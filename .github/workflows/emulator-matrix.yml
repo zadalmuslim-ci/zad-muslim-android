@@ -184,6 +184,10 @@ jobs:
                   print((x1 + x2) // 2, (y1 + y2) // 2)
                   break
           PY
+          # الأسماء دي هي اللي في الشجرة فعلاً: SKIN_C_DOCK_LABELS (Screens.kt:50) =
+          # الرئيسية · المصحف · الأذكار · المكتبة · الإعدادات. «القرآن» و«البحث» مكانوش
+          # عناصر تنقّل أصلاً (القرآن اسم بحث/ScreenSearch، والبحث مالوش ليبل ظاهر)،
+          # فكانوا مستحيل يتلاقوا.
           # أول تشغيل بيفتح شاشة استيراد حزمة المحتوى (MainActivity:309 → CorpusImport.needed)،
           # ومفيش أي تنقّل قبلها. بنضغط «بعدين» (testTag=import_skip) عشان التطبيق يفتح على واجهته،
           # وبعدها بنعمل dump ابتدائي — الحلقة القديمة كانت بتضغط قبل أول dump أصلاً.
@@ -198,7 +202,7 @@ jobs:
             echo "TAP_SKIP_IMPORT=NOT_FOUND"
           fi
           : > nav.tsv
-          for want in "المصحف" "القرآن" "الإعدادات" "البحث" "الأذكار" "الرئيسية"; do
+          for want in "الرئيسية" "المصحف" "الأذكار" "المكتبة" "الإعدادات"; do
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
             adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
             xy="$(python3 tap.py "$want" 2>/dev/null)"
