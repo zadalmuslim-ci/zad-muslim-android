@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- الودجت: الصلاة القادمة من نفس مصدر الشاشة، وتحتها سطر التاريخ القبطي/الهجري.
-     كل النصوص بتتحدد من ZadWidget.views — مفيش android:text مكتوب هنا. -->
+     كل النصوص بتتحدد من ZadWidget.views — مفيش android:text مكتوب هنا.
+     `widget_count` هو العدّاد التنازلي: `Chronometer` أصلي بيتحرك جوّه النظام، فمش محتاج ولا تحديث من التطبيق.
+     في مقاس ١×١ بيتعرض لوحده (الباقي مخفي من الكود) — نفس الملف بيخدم المقاسين. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -16,6 +18,14 @@
         android:textSize="14sp"
         android:maxLines="1"
         android:textColor="#FF141A18" />
+    <Chronometer
+        android:id="@+id/widget_count"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:maxLines="1"
+        android:textColor="#FF0E5A46" />
     <TextView
         android:id="@+id/widget_time"
         android:layout_width="wrap_content"

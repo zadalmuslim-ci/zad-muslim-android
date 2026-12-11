@@ -36,9 +36,12 @@ class ZadWidget : AppWidgetProvider() {
         class Render(val views: RemoteViews, val prayer: String, val time: String, val dates: String)
 
         /** الودجت الحالي كـRemoteViews — بيتبنى من نفس دالة الشاشة، فمفيش نص مكتوب بالإيد. */
-        fun views(context: Context): RemoteViews = render(context).views
+        fun views(context: Context): RemoteViews = render(context, false).views
 
-        fun render(context: Context): Render {
+        /**
+         * @param small مقاس ١×١: العدّاد لوحده، وباقي السطور مخفية — نفس الـlayout، صفر ملف res زيادة.
+         */
+        fun render(context: Context, small: Boolean = false): Render {
             // 2026-12-11 (المالك): الودجت كان بيقرا hijri.js من الـassets بلا فحص توقيع — APK معدّل =
             // تاريخ هجري غلط = صلاة غلط. الفحص قبل أي قراءة، والفشل بيقول السبب بدل ما يعرض تاريخًا كاذبًا.
             if (!SignatureGuard.verify(context)) {
@@ -47,6 +50,11 @@ class ZadWidget : AppWidgetProvider() {
                 bad.setTextViewText(R.id.widget_time, "—")
                 bad.setTextViewText(R.id.widget_dates, "افتح التطبيق")
                 bad.setOnClickPendingIntent(R.id.widget_root, open(context))
+                if (small) {
+                    bad.setViewVisibility(R.id.widget_prayer, android.view.View.GONE)
+                    bad.setViewVisibility(R.id.widget_time, android.view.View.GONE)
+                    bad.setViewVisibility(R.id.widget_dates, android.view.View.GONE)
+                }
                 return Render(bad, "التطبيق اتعدّل", "—", "افتح التطبيق")
             }
             val v = RemoteViews(context.packageName, R.layout.widget_zad)
@@ -58,8 +66,24 @@ class ZadWidget : AppWidgetProvider() {
             v.setTextViewText(R.id.widget_prayer, pair.first)
             v.setTextViewText(R.id.widget_time, pair.second)
             v.setTextViewText(R.id.widget_dates, dates)
+            // العدّاد: `Chronometer` أصلي بعدّ تنازلي — النظام بيحرّكه، فمفيش ولا تحديث من التطبيق عشان يمشي.
+            // الـbase بتوقيت `elapsedRealtime`، والهدف من **نفس** الحلقة اللي طلعت الاسم والوقت ([NextPrayer.nextAt]).
+            val at = Guard.safe("widget-next-at", null as Long?) { NextPrayer.nextAt(context) }
+            if (at != null) {
+                val base = android.os.SystemClock.elapsedRealtime() + (at - System.currentTimeMillis())
+                v.setChronometer(R.id.widget_count, base, null, true)
+                v.setChronometerCountDown(R.id.widget_count, true)
+            } else {
+                v.setViewVisibility(R.id.widget_count, android.view.View.GONE)
+            }
+            if (small) {
+                // ١×١: العدّاد بس. نفس الملف، فمفيش نسخة تانية من النصوص تتعارض مع دي.
+                v.setViewVisibility(R.id.widget_prayer, android.view.View.GONE)
+                v.setViewVisibility(R.id.widget_time, android.view.View.GONE)
+                v.setViewVisibility(R.id.widget_dates, android.view.View.GONE)
+            }
             v.setOnClickPendingIntent(R.id.widget_root, open(context))
-            return Render(v, pair.first, pair.second, dates)
+            return Render(v, pair.first, pair.second, dates + "\u0000" + (at ?: 0L))
         }
 
         /** «٢٦ هاتور ١٧٤٣ · ٢٥/٦/١٤٤٨ هـ» — both halves read from data, never typed by hand. */
@@ -78,16 +102,28 @@ class ZadWidget : AppWidgetProvider() {
             val mgr = AppWidgetManager.getInstance(context)
             val ids = mgr.getAppWidgetIds(ComponentName(context, ZadWidget::class.java))
             if (ids.isEmpty()) return
-            val r = render(context)
-            val key = r.prayer + "\u0000" + r.time + "\u0000" + r.dates
-            val last = lastPushed
-            var pushed = last
+            var pushed = lastPushed
             for (id in ids) {
-                if (last[id] == key) continue
+                val small = isSmall(mgr, id)
+                val r = render(context, small)
+                val key = (if (small) "s" else "l") + "\u0000" + r.prayer + "\u0000" + r.time + "\u0000" + r.dates
+                if (lastPushed[id] == key) continue
                 mgr.updateAppWidget(id, r.views)
                 pushed = pushed + (id to key)
             }
             lastPushed = pushed
+        }
+
+        /**
+         * مقاس الودجت من خيارات النظام. خيارات فاضية (أو صفر) معناها «مش معروف» ⇒ المقاس الكامل،
+         * مش ١×١ — وإلا ودجت على لانشر مش بيدّي خيارات كان هيبقى ناقص من غير سبب.
+         */
+        private fun isSmall(mgr: AppWidgetManager, id: Int): Boolean {
+            val o = runCatching { mgr.getAppWidgetOptions(id) }.getOrNull() ?: return false
+            val w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
+            val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
+            if (w <= 0 || h <= 0) return false
+            return w < 180 || h < 110
         }
 
         fun line(context: Context, today: LocalDate): String {

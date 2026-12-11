@@ -865,6 +865,8 @@ private fun HomeTimelineRow(
  */
 object NextPrayer {
     fun compute(ctx: android.content.Context): Triple<String, String, Boolean> = nextPrayer(ctx)
+    /** لحظة الصلاة القادمة بالمللي — نفس الحلقة اللي بتطلع الاسم والوقت، عشان العدّاد يتحسب من نفس المصدر. */
+    fun nextAt(ctx: android.content.Context): Long? = nextPrayerAt(ctx)?.second
 }
 
 /** أسماء المواقيت الستة بترتيب اليوم — مصدر واحد للصلاة القادمة وللخط الزمني. */
@@ -873,8 +875,11 @@ private val PRAYER_NAMES: List<Pair<String, String>> = listOf(
     "asr" to "العصر", "maghrib" to "المغرب", "isha" to "العشاء",
 )
 
-/** الاسم والوقت (والعلم إن الحساب فشل) — قراءة واحدة من PrayerSettings + displayFor. */
-private fun nextPrayer(ctx: android.content.Context): Triple<String, String, Boolean> {
+/**
+ * الاسم ولحظة الصلاة القادمة — حلقة واحدة هي مصدر الاسم والوقت **والعدّاد**.
+ * الودجت بياخد منها التلاتة (اسم · وقت · `base` العدّاد)، فمستحيل العدّاد يعدّ لصلاة والودجت يكتب صلاة تانية.
+ */
+private fun nextPrayerAt(ctx: android.content.Context): Pair<String, Long>? {
     // «الآن» من ساعة التطبيق (الفارق اليدوي). وبعد العشاء بنقرا مواقيت بكرة بدل «غير متاحة الآن».
     val now = AppClock.nowMillis(ctx)
     val s = PrayerSettings.load(ctx)
@@ -882,10 +887,16 @@ private fun nextPrayer(ctx: android.content.Context): Triple<String, String, Boo
         val t = Guard.safe("home-prayer", emptyMap<String, Long?>()) { PrayerAlarms.displayFor(dayStart, s) }
         for ((k, label) in PRAYER_NAMES) {
             val at = t[k] ?: continue
-            if (at > now) return Triple(label, clock(at), true)
+            if (at > now) return label to at
         }
     }
-    return Triple("المواقيت", "غير متاحة الآن", false)
+    return null
+}
+
+/** الاسم والوقت (والعلم إن الحساب فشل) — قراءة واحدة من PrayerSettings + displayFor. */
+private fun nextPrayer(ctx: android.content.Context): Triple<String, String, Boolean> {
+    val n = nextPrayerAt(ctx) ?: return Triple("المواقيت", "غير متاحة الآن", false)
+    return Triple(n.first, clock(n.second), true)
 }
 
 /** كل مواقيت اليوم كخط زمني: الاسم والوقت، وعلم على الميقات القادم. */

@@ -46,11 +46,12 @@ class WidgetTest {
     }
 
     @Test fun layoutHasEveryIdTheCodeWritesAndNoHardcodedText() {
-        for (id in listOf("widget_root", "widget_prayer", "widget_time", "widget_dates"))
+        // widget_count: العدّاد التنازلي بقى `Chronometer` في نفس الملف — التست بيمنع اختفاءه.
+        for (id in listOf("widget_root", "widget_prayer", "widget_count", "widget_time", "widget_dates"))
             assertTrue("layout missing @+id/$id", layout.contains("@+id/$id"))
         assertFalse("text must come from code, not from the layout",
             Regex("android:text=\"(?!@string/)").containsMatchIn(layout))
-        println("WIDGET_IDS=4 HARDCODED_TEXT=0")
+        println("WIDGET_IDS=5 HARDCODED_TEXT=0")
     }
 
     @Test fun widgetShowsTheSamePrayerTheHomeScreenComputes() {
