@@ -297,7 +297,11 @@ fun AdhanSettings(ctx: Context, onPreview: (String) -> Unit = {}) {
         when (NotificationGate.step(Build.VERSION.SDK_INT, notifOk)) {
             NotificationGate.Step.REQUEST -> {
                 NotificationGate.onRequestForTest?.invoke(NotificationGate.PERMISSION)
-                askNotif.launch(NotificationGate.PERMISSION)
+                // 2026-12-11: لو إطلاق حوار الإذن رمى (سجل نتائج مش جاهز، أو نشاط اتقفل في النص)
+                // الاستثناء كان بيطلع من onCheckedChange ويبلع اختيار المستخدم — الصلاة تفضل مقفولة
+                // والمفتاح يرجع مكانه من غير ما حد يقول ليه. الطلب رفاهية؛ الاختيار مش رفاهية.
+                runCatching { askNotif.launch(NotificationGate.PERMISSION) }
+                    .onFailure { ErrLog.log("ADHAN", "permission launcher failed: " + it.javaClass.simpleName) }
             }
             NotificationGate.Step.SETTINGS -> NotificationGate.openSettings(ctx)
             NotificationGate.Step.NONE -> Unit
@@ -344,8 +348,10 @@ fun AdhanSettings(ctx: Context, onPreview: (String) -> Unit = {}) {
             Switch(checked = s.isOn(p), onCheckedChange = { on ->
                 // 2026-12-11 (قرار المالك): أول ما المستخدم يفعّل صلاة وهو مش ممنوح له، اطلب الإذن هنا —
                 // ده المكان الطبيعي، مش حوار مخفي في شاشة تانية. لو رفض، السطر الأحمر والزرار فوق بيفضلوا.
-                if (on && !notifOk) askNotification()
+                // 2026-12-11: الاختيار بيتحفظ الأول وبعدين يُطلب الإذن. الترتيب القديم كان بيخلي
+                // أي فشل في طلب الإذن يبلع التفعيل نفسه — المفتاح يرجع «مقفول» والمستخدم مش فاهم.
                 st.setOn(p, on)
+                if (on && !notifOk) askNotification()
             }, modifier = Modifier.testTag("prayer_on_" + p))
             Text(PrayerAlarms.LABEL[p] ?: p, Modifier.weight(1f).padding(top = Pad.s12))
             Picker("prayer_voice_" + p, voices, s.voiceOf(p)) { st.setVoice(p, it) }

@@ -367,7 +367,16 @@ class AdhanSettingsState(val ctx: Context) {
     // SAFE-MAIN: بيتنادى من init الكلاس ومن شاشة الأذان — الاتنين على الـmain
     fun rearm(): Int { scheduled = PrayerAlarms.armAll(ctx); return scheduled }
     // SAFE-MAIN: كل مناديه دوال الأكشنز بتاعة الشاشة (toggle/setOn/setVoice…) — على الـmain
-    private fun commit(n: PrayerSettings.S): Int { s = n; PrayerSettings.save(ctx, n); return rearm() }
+    // 2026-12-11: التسليح (armAll) بيتكلم مع AlarmManager. لو رمى، الاستثناء كان بيطلع من زرار الشاشة
+    // ويبلع الاختيار اللي المستخدم لسه عمله — المفتاح يرجع مكانه والمستخدم مش فاهم ليه.
+    // القرار بيتحفظ ويتعرض؛ فشل التسليح يتسجل ويظهر في سطر الحالة، مش يقلب الاختيار.
+    private fun commit(n: PrayerSettings.S): Int {
+        s = n
+        PrayerSettings.save(ctx, n)
+        return runCatching { rearm() }.getOrElse {
+            ErrLog.log("PRAYER", "rearm after change failed: " + it.javaClass.simpleName); scheduled
+        }
+    }
 
     fun togglePrayer(p: String): Int = commit(s.withOn(p, !s.isOn(p)))
     fun setOn(p: String, on: Boolean): Int = commit(s.withOn(p, on))

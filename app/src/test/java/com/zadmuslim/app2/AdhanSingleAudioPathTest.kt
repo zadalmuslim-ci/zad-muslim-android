@@ -11,6 +11,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
@@ -47,7 +48,7 @@ class AdhanSingleAudioPathTest {
 
         // نفتح الخدمة بنفس اللي AlarmReceiver بيعمله.
         val i = AdhanService.startIntent(c, "fajr", voice)
-        AdhanService().onStartCommand(i, 0, 1)
+        Robolectric.buildService(AdhanService::class.java).create().get().onStartCommand(i, 0, 1)
 
         assertEquals("مسار صوت واحد بس: الخدمة شغّالة والقناة ساكتة", 1, players)
         assertTrue("قناة الإشعار لازم تكون ساكتة، وإلا الصوت بيتكرر", channelSound == null)

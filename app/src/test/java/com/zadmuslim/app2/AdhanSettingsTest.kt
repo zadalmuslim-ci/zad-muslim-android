@@ -9,6 +9,9 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performClick
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -27,7 +30,7 @@ import org.robolectric.annotation.Config
  * المنبّهات تُقرأ من AlarmManager الخاص بالـActivity نفسه الذي رسم الشاشة (Robolectric يعطى نسخة لكل Context).
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], qualifiers = "w400dp-h800dp-xhdpi")
+@Config(sdk = [34], qualifiers = "w400dp-h2400dp-xhdpi")
 class AdhanSettingsTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
     private lateinit var app: Context
@@ -80,7 +83,10 @@ class AdhanSettingsTest {
         rule.waitForIdle()
         rule.onNodeWithTag("adhan_perm_warning").assertExists()
         rule.onNodeWithTag("adhan_perm_button").assertExists()
-        assertTrue(PrayerAlarms.status(app).contains("ممنوعة"))
+        assertTrue("سطر الحالة لازم يقول إن الإشعارات مقفولة مش شغالة",
+            PrayerAlarms.status(app).contains("الإشعارات مقفولة"))
+        assertFalse("سطر الحالة ما يقولش إن الإشعارات شغالة وهو ممنوع",
+            PrayerAlarms.status(app).contains("الإشعارات شغالة"))
         // 2026-12-11: النص بيقول ليه قبل الزرار، والزرار بيدّي على الطلب الحقيقي مش على الإعدادات.
         rule.onNodeWithText("الإشعارات ممنوعة — الأذان مش هيرن. أندرويد ١٣ وأعلى مش بيسمح بأي تنبيه من غير إذن الإشعارات.", substring = true).assertExists()
         rule.onNodeWithText("اسمح بالإشعارات", substring = true).assertExists()
@@ -110,7 +116,9 @@ class AdhanSettingsTest {
             content()
             rule.waitForIdle()
             assertEquals("مفيش طلب قبل ما المستخدم يفعّل", 0, asked.size)
-            rule.onNodeWithTag("prayer_on_fajr").performClick()
+            rule.onNodeWithTag("prayer_on_fajr").assertIsOff().performClick()
+            rule.waitForIdle()
+            rule.onNodeWithTag("prayer_on_fajr").assertIsOn()
             rule.waitForIdle()
             assertEquals("الطلب لازم يتبعت مرة واحدة", 1, asked.size)
             assertEquals(NotificationGate.PERMISSION, asked[0])
@@ -126,7 +134,9 @@ class AdhanSettingsTest {
         try {
             content()
             rule.waitForIdle()
-            rule.onNodeWithTag("prayer_on_fajr").performClick()
+            rule.onNodeWithTag("prayer_on_fajr").assertIsOff().performClick()
+            rule.waitForIdle()
+            rule.onNodeWithTag("prayer_on_fajr").assertIsOn()
             rule.waitForIdle()
             assertEquals("مفيش طلب والإذن ممنوح", 0, asked.size)
         } finally { NotificationGate.onRequestForTest = null }
