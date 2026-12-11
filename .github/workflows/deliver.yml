@@ -89,35 +89,7 @@ jobs:
 
       - name: Download it back with no cookies and compare
         if: steps.up.outputs.link != ''
-        run: |
-          set -euo pipefail
-          PAGE="${{ steps.up.outputs.link }}"
-          # صفحة gofile بتحتاج توكن الملف من الـHTML؛ بنجيبه من الـAPI بنفس الـguest token اللي رجع مع الرفع.
-          CODE=$(echo "$PAGE" | sed 's#.*/##')
-          curl -sS -c /tmp/cj -b /tmp/cj "https://api.gofile.io/contents/${CODE}?wt=4fd6sg89d7s6" -o OUT/meta.json || true
-          cat OUT/meta.json | head -c 400 || true
-          DIRECT=$(python3 - <<'PY'
-import json
-try:
-    d = json.load(open('OUT/meta.json'))
-    c = d.get('data', {})
-    ch = c.get('children') or {}
-    for k, v in ch.items():
-        print(v.get('link', ''))
-        break
-except Exception:
-    print('')
-PY
-)
-          echo "direct: $DIRECT"
-          if [ -n "$DIRECT" ]; then
-            curl -sSL --retry 3 -o OUT/back.apk "$DIRECT"
-            ls -l OUT/back.apk
-            sha256sum OUT/back.apk | tee OUT/back.sha
-            grep -q "$(cut -d' ' -f1 OUT/sha.txt)" OUT/back.sha && echo "ROUNDTRIP=MATCH" || { echo "ROUNDTRIP=MISMATCH"; exit 1; }
-          else
-            echo "ROUNDTRIP=UNVERIFIED (no direct link in the api response)"
-          fi
+        run: python3 tools/gofile_roundtrip.py "${{ steps.up.outputs.link }}" OUT/zad-ship.apk OUT
 
       - name: Summary
         if: always()
