@@ -72,7 +72,10 @@ jobs:
           python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest \
             --unmeasured app/build/test-out/unmeasured.txt | tee -a build.log
           APK="$(ls app/build/outputs/apk/debug/*.apk 2>/dev/null | head -1)"
-          if [ -n "$APK" ]; then echo "DEBUG_APK=$APK BYTES=$(stat -c%s "$APK")" | tee -a build.log; fi
+          if [ -n "$APK" ]; then
+            echo "DEBUG_APK=$APK BYTES=$(stat -c%s "$APK")" | tee -a build.log
+            python3 tools/apk_assets_report.py "$APK" | tee -a build.log
+          fi
           echo "BUILD_EXIT=$rc" | tee -a build.log
           exit 0
       - name: Upload APK and log
