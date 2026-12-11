@@ -210,10 +210,38 @@ object PrayerAlarms {
         st.compMillis
     }
 
+    /**
+     * 2026-12-11: كانت بتقرا **الصلاحية** بس، فتقول «شغالة» والتطبيق مقفول من النظام أو قناة الصلاة
+     * مبلّكة — والتنبيه بيتشال بصمت. الحالة الحقيقية = التطبيق مسموح **و** القناة مفتوحة.
+     */
     fun canNotify(context: Context): Boolean {
+        val nm = context.getSystemService(NotificationManager::class.java)
+        if (nm != null && !nm.areNotificationsEnabled()) return false
         if (Build.VERSION.SDK_INT < 33) return true
         return context.checkSelfPermission("android.permission.POST_NOTIFICATIONS") == PackageManager.PERMISSION_GRANTED
     }
+
+    /** ليه التنبيه مش هيظهر — مش «شغال/مش شغال» بس. */
+    enum class NotifyState { OK, PERMISSION_DENIED, CHANNEL_BLOCKED }
+
+    fun notifyState(context: Context): NotifyState = notifyState(context, PrayerSettings.load(context))
+
+    fun notifyState(context: Context, s: PrayerSettings.S): NotifyState {
+        if (!canNotify(context)) return NotifyState.PERMISSION_DENIED
+        return if (blockedPrayer(context, s) != null) NotifyState.CHANNEL_BLOCKED else NotifyState.OK
+    }
+
+    /** قناة الصلاة نفسها مبلّكة من إعدادات النظام (أهمية NONE). */
+    fun channelBlocked(context: Context, p: String, voice: String): Boolean {
+        if (Build.VERSION.SDK_INT < 26) return false
+        val nm = context.getSystemService(NotificationManager::class.java) ?: return false
+        val ch = nm.getNotificationChannel(channelId(p, voice)) ?: return false
+        return ch.importance == NotificationManager.IMPORTANCE_NONE
+    }
+
+    /** أول صلاة **مفعّلة** وقناتها مقفولة. الصلاة المتوقفة مش عيب: مش هتنبّه أصلًا. */
+    fun blockedPrayer(context: Context, s: PrayerSettings.S): String? =
+        PRAYERS.firstOrNull { s.isOn(it) && channelBlocked(context, it, s.voiceOf(it)) }
 
     fun exactAllowed(context: Context): Boolean = AlarmScheduler.canExactNow(context)
 
@@ -222,7 +250,12 @@ object PrayerAlarms {
         val s = PrayerSettings.load(context)
         val open = PRAYERS.count { s.isOn(it) }
         val exact = if (exactAllowed(context)) "دقيق" else "غير دقيق (إذن المنبّه الدقيق مقفول)"
-        val notif = if (canNotify(context)) "الإشعارات شغالة" else "الإشعارات مقفولة — التنبيهات مش هتظهر"
+        val blocked = if (canNotify(context)) blockedPrayer(context, s) else null
+        val notif = when {
+            !canNotify(context) -> "الإشعارات مقفولة — التنبيهات مش هتظهر"
+            blocked != null -> "قناة أذان " + (LABEL[blocked] ?: blocked) + " مقفولة من إعدادات النظام — التنبيه مش هيظهر"
+            else -> "الإشعارات شغالة"
+        }
         val n = if (scheduled >= 0) scheduled else open
         return "منبّهات الصلاة: $n من $open · $exact · $notif"
     }
