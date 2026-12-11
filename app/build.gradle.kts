@@ -288,6 +288,9 @@ android {
   // compileSdk=36 بيطلع APK، وcompileSdk=37 بيفشل (Failed to find Platform SDK with path: platforms;android-37).
   // السقف الرسمي للـAGP ده 34، فالتحذير مكتوم صراحة في gradle.properties بالسبب. رفع 37 محتاج AGP 9.5 + Gradle 9.6.
   compileSdk = 36
+  // AGP بيبني androidTest لواحد build type بس (الافتراضي debug). نسخة الـCI هي ciTest، فبنقدر نختارها
+  // بفلاج صريح -Pzad.testBuildType=ciTest من غير ما نغيّر الافتراضي لأي بناء تاني.
+  testBuildType = (project.findProperty("zad.testBuildType") as String?) ?: "debug"
   defaultConfig {
     applicationId = "com.zadmuslim.app2"; minSdk = 24; targetSdk = 36; versionCode = 1; versionName = "1.0.0"; testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     // بصمة شهادة الـCI. فاضية في كل build type غير ciTest (الـworkflow بيبني ciTest بـ-Pzad.ciCertSha).

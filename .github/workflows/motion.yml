@@ -139,7 +139,7 @@ jobs:
             --from-pin "$RELEASE_CERT_PIN" --to-pin "$CI_CERT_SHA" --out app/src/ciTest/assets/keys.bin
       - name: Build the ciTest APK and its test APK
         run: |
-          gradle :app:assembleCiTest :app:assembleCiTestAndroidTest -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace
+          gradle :app:assembleCiTest :app:assembleCiTestAndroidTest -Pzad.ciCertSha="$CI_CERT_SHA" -Pzad.testBuildType=ciTest --no-daemon --stacktrace
           ls -l app/build/outputs/apk/ciTest/ app/build/outputs/apk/androidTest/ciTest/ 2>/dev/null || true
       - name: Enable KVM
         run: |
