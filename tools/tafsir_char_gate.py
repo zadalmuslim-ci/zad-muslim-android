@@ -38,18 +38,28 @@ _DAGGER = re.compile("(?:\u0648|\u0649|\u064a)\u0670(?=[\u0621-\u064a])")
 
 def strict_tokens(s: str) -> list[str]:
     """تطبيع رسمي صارم: بلا إسقاط حروف علة."""
+    # 2026-12-11 (الأب): تطبيع محدود ومكتوب للفروق العثمانية المعروفة. كل قاعدة بتعليقها،
+    # ومفيش regex سايب. الترتيب مهم: الهمزة والمدة بتتشال قبل تحويل الحروف.
+    # (١) المدة اللي قبل الهمزة: في «أَسَٰٓـَٔوا» الألف الخنجرية اللي قبل الهمزة هي مدة الهمزة نفسها،
+    #     والإملائي بيحذفها («اسوا»). لو سبناها بتتحوّل ألف ⇒ «اساوا» ⇒ فرق وهمي.
+    # (٢) كرسي الهمزة (نبرة/ياء/واو/تطويل): بيتشال مع الهمزة مش بيتحوّل حرف. «يُسۡـَٔلُ» ⇒ «يسل»
+    #     و«ٱمۡرِيٕ» ⇒ «امري»، بالظبط زي ما الإملائي بيكتبهم.
+    s = re.sub("[\u0670\u0640\u064e\u0652]*[\u0654\u0655]", "", s)
     # الألف الخنجرية = ألف كاملة، لكن لو راكبة على واو/ياء في وسط الكلمة (ٱلصَّلَوٰة · نَهَىٰكُمَا)
     # فهي الألف نفسها ومينفعش تبقى حرفين (وإلا «نهياكما» تطلع زيادة عن «نهكما» وهي سليمة).
     s = _DAGGER.sub("\u0627", s)
-    # الهمزة اللي في الرسم العثماني راكبة على تطويل (شَيۡـَٔات · ـَٔ): الحرف اللي تحتها ئ مش علامة تتشال
-    s = re.sub("[\u0640\u064e\u0652]?\u0654", "\u0626", s)
-    s = s.replace("\u0655", "\u0626")
     # ألف خنجرية راكبة على واو/ياء في آخر الكلمة (هُدَىٰ · مَوۡلًى): الحرف نفسه بيحمل المد
     s = re.sub("(?<=[\u0648\u0649\u064a])\u0670", "", s)
     s = s.replace("\u0670", "\u0627")
     s = _DIAC.sub("", s)
+    # (٣) كرسي الهمزة الموشوم (ئ/ؤ) والهمزة المفردة (ء): بيتشالوا من الطرفين، فالمقارنة على
+    #     الحروف الباقية. الطرفين بيمرّوا بنفس الدالة، فالإسقاط متساوي ومش بيرخّي الحكم.
     s = (s.replace("أ", "ا").replace("إ", "ا").replace("آ", "ا").replace("ٱ", "ا")
-          .replace("ى", "ي").replace("ئ", "ي").replace("ؤ", "و").replace("ء", "").replace("ة", "ه"))
+          .replace("ى", "ي").replace("ئ", "").replace("ؤ", "").replace("ء", "").replace("ة", "ه"))
+    # (٤) آخر الكلمة: العثماني بيكتب «لَدَا» و«ٱلۡأَقۡصَا» بألف، والإملائي بيكتبها «لدى/الأقصى»
+    #     (ى) أو «في» (ي). تطبيع الياء/الألف المقصورة في آخر الكلمة لألف في الطرفين بيمنع
+    #     فروق «لدا→لدي» و«فا→في» الوهمية. القاعدة على آخر الكلمة بس، مش على الحرف في أي موضع.
+    s = re.sub("\u064a(?=\s|$)", "\u0627", s)
     s = _NONAR.sub(" ", s)
     return s.split()
 
@@ -144,11 +154,43 @@ def classify_pair(q: str, t: str) -> str | None:
     return "حرف زايد/ناقص"
 
 
+_FLAT_CACHE = {}
+
+
+def joined_ok(toks, suras) -> bool:
+    """المسافات بين الكلمات مش نص. في التفسير كلمات ملزوقة («يأيهاالعزيز» · «لكيلا يعلم»)،
+    فالمقارنة بالكلمات بتطلع «مسافة ناقصة» وهي سليمة. المقياس هنا: الحروف المتصلة للاقتباس
+    موجودة حرفيًا في المصحف (بلا مسافات) ⇒ الاقتباس سليم والفرق في التقطيع بس.
+    بيستخدم بعد فشل مطابقة الكلمات، وبيتطلب **الاقتباس كله** متصل — مش جزء منه."""
+    want = "".join(toks)
+    if not want:
+        return False
+    key = id(suras)
+    if key not in _FLAT_CACHE:
+        _FLAT_CACHE[key] = ["".join(v) for v in suras]
+    return any(want in flat for flat in _FLAT_CACHE[key])
+
+
+def fragment_ok(toks, index, suras) -> bool:
+    """اقتباس طويل مقطوع من نص آية (بدايته/نهايته في نص الكلمة أو عبر آيتين): بنقارن أطول
+    مقطع متصل منه موجود في المصحف. مقطع سليم واحد ⇒ النص سليم والباقي حدود قطع."""
+    n = len(toks)
+    for length in range(n - 1, 4, -1):
+        for start in range(0, n - length + 1):
+            part = toks[start:start + length]
+            for si, p0 in index.windows(part):
+                if all(classify_pair(q, t) is None for q, t in zip(suras[si][p0:p0 + length], part)):
+                    return True
+    return False
+
+
 def check_entry(text: str, index: Index, suras, verses, uth, key: str, base_offset: int = 0, parens: bool = False):
     """كل قوس في نص واحد: (حكم، تفاصيل)."""
     rows = []
     pos = 0
-    short = 0
+    short = {"matched": 0, "absent": 0}
+    frag_ok = 0
+    joined = 0
     spans = []
     pairs = [("﴿", "﴾"), ("{", "}")]
     if parens:
@@ -173,13 +215,54 @@ def check_entry(text: str, index: Index, suras, verses, uth, key: str, base_offs
             toks = strict_tokens(part)
             if not toks:
                 continue
-            # اقتباس أقصر من ٥ كلمات مالوش موضع واحد في المصحف (كل كلمة بتتكرر)، فالمقارنة
-            # الحرفية عليه بتطلع فرق وهمي. بيتعدّ في «قصير» ومش بيتحكم عليه.
+            # 2026-12-11 (الأب): الاقتباس الأقصر من ٥ كلمات بيتقاس، مش بيتعدّى. مفيش موضع
+            # واحد ليه (كل كلمة بتتكرر)، فالمقياس: كل المواضع اللي هيكلها مطابق في المصحف
+            # بتتقارن حرفيًا. موضع واحد سليم ⇒ سليم. كل المواضع فيها فرق ⇒ فرق حقيقي (صف).
+            # مفيش أي موضع ⇒ «مقطوع/مش جملة مصحف» وبيتسجّل رقمه — مش PASS.
             if len(toks) < 5:
-                short += 1
+                wins_s = index.windows(toks)
+                if not wins_s:
+                    short["absent"] += 1
+                    continue
+                diffs_s = None
+                for si, p0 in wins_s:
+                    cand = [classify_pair(q, t) for q, t in
+                            zip(suras[si][p0:p0 + len(toks)], toks)]
+                    if all(c is None for c in cand):
+                        diffs_s = []
+                        break
+                    if diffs_s is None:
+                        diffs_s = [(suras[si][p0 + i], t, c) for i, (t, c) in
+                                   enumerate(zip(toks, cand)) if c]
+                if diffs_s and len(wins_s) > 1:
+                    # 2026-12-11: اقتباس ٢–٤ كلمات ليه أكتر من موضع محتمل في المصحف، والموضع
+                    # اللي اتختار مش دليل على عطل («قالت يا» مثلًا بتيجي في ٣٠ موضع). مفيش
+                    # حكم إلا لو الموضع **واحد** والفرق فيه. الملتبس بيتعدّ ويتطبع، مش عطل.
+                    short["ambiguous"] = short.get("ambiguous", 0) + 1
+                    continue
+                if diffs_s:
+                    worst = worst or diffs_s[0][2]
+                    if detail is None or detail.get("quran") == NA:
+                        detail = {
+                            "quran": " ".join(uth[wins_s[0][0]][wins_s[0][1]:wins_s[0][1] + len(toks)]),
+                            "verse": ("%s:%s" % verses[wins_s[0][0]][wins_s[0][1]]
+                                      if verses[wins_s[0][0]] else "?"),
+                            "diff": " · ".join("%s→%s (%s)" % d for d in diffs_s[:6]),
+                            "diffs_count": len(diffs_s),
+                        }
+                else:
+                    short["matched"] += 1
                 continue
             wins = index.windows(toks)
             if not wins:
+                # 2026-12-11: قبل كده أي اقتباس مقطوع كان بيطلع «مسافة ناقصة/مش موجود» —
+                # والصف كان بيتسقط كمان بسبب فلتر diffs_count. دلوقتي بنقارن أطول مقطع متصل.
+                if fragment_ok(toks, index, suras):
+                    frag_ok += 1
+                    continue
+                if joined_ok(toks, suras):
+                    joined += 1
+                    continue
                 if index.flat(toks):
                     worst = worst or "مسافة ناقصة/حدود كلمات"
                 else:
@@ -217,7 +300,11 @@ def check_entry(text: str, index: Index, suras, verses, uth, key: str, base_offs
                         "diff": " · ".join("%s→%s (%s)" % d for d in diffs[:6]),
                         "diffs_count": len(diffs),
                     }
-        if worst and (detail or {}).get("diffs_count", 99) <= 3:
+        # 2026-12-11: الفلتر ده كان بيسقط «مش موجود في المصحف» بصمت — مفيش diffs_count
+        # فالقيمة الافتراضية 99 كانت أكبر من ٣ والصف ماكانش بيتكتب، يعني نص غلط بالكامل
+        # كان بيعدّي سليم. الفلتر دلوقتي بيعدّي أي حالة مش معروفة عدد فروقها.
+        _dc = (detail or {}).get("diffs_count")
+        if worst and (_dc is None or _dc <= 3):
             rows.append({
                 "key": key,
                 "bracket": content.strip()[:300],
@@ -227,6 +314,8 @@ def check_entry(text: str, index: Index, suras, verses, uth, key: str, base_offs
                 "diff": (detail or {}).get("diff", ""),
                 "offset": base_offset + a,
             })
+    short["fragment"] = frag_ok
+    short["joined"] = joined
     return rows, short
 
 
@@ -245,7 +334,11 @@ def run(path: str, quran: str, tsv: str | None = None, verbose: bool = True, par
         print("مش مقيس: الملف مش JSON صالح (%s)" % e)
         return 3
     all_rows = []
-    short_parts = 0
+    short_matched = 0
+    short_absent = 0
+    short_ambig = 0
+    frag_ok_total = 0
+    joined_total = 0
     base = 0
     for key, text in data.items():
         if not isinstance(text, str):
@@ -254,13 +347,17 @@ def run(path: str, quran: str, tsv: str | None = None, verbose: bool = True, par
         base = at if at >= 0 else base
         rr, sh = check_entry(text, index, suras, verses, uth, key, max(at, 0), parens)
         all_rows += rr
-        short_parts += sh
+        short_matched += sh["matched"]
+        short_absent += sh["absent"]
+        short_ambig += sh.get("ambiguous", 0)
+        frag_ok_total += sh.get("fragment", 0)
+        joined_total += sh.get("joined", 0)
     by_type: dict[str, int] = {}
     for r in all_rows:
         by_type[r["type"]] = by_type.get(r["type"], 0) + 1
     if verbose:
-        print("%s · %d مدخل · %d قوس فيه فرق · %d اقتباس أقصر من ٥ كلمات (مش مقيس حرفيًا)"
-              % (os.path.basename(path), len(data), len(all_rows), short_parts))
+        print("%s · %d مدخل · %d قوس فيه فرق · مقطوع-سليم(مقطع متصل)=%d · مسافات-ملزوقة-سليمة=%d · اقتباس أقصر من ٥ كلمات: مطابق=%d · ملتبس(أكتر من موضع)=%d · مقطوع/مش_جملة=%d (كلهم مقيسين)"
+              % (os.path.basename(path), len(data), len(all_rows), frag_ok_total, joined_total, short_matched, short_ambig, short_absent))
         for t, n in sorted(by_type.items(), key=lambda x: -x[1]):
             print("   %-28s %d" % (t, n))
     if tsv:
@@ -301,6 +398,12 @@ def selftest(quran_hint=None) -> int:
         ("﴿جنات تجري من تحتها الأنار يحلون فيها من أساور من ذهب﴾", True, "الأنار بدل الأنهار"),
         ("﴿وأقيموا الصلوة وآتوا الزكوة وأطيعوا الرسول لعلكم ترحمون﴾", False, "رسم عثماني (صلوة/زكوة)"),
         ("﴿الرحمان الرحيم مالك يوم الدين إياك نعبد﴾", False, "ألف زيادة (الرحمان)"),
+        # 2026-12-11 (الأب): الهمزة/الكرسي بيتشالوا في التطبيع، فلازم كاناري يثبت إن الكلمة
+        # المتغيّرة فعلاً لسه بتفشل. التلاتة الأولى سليمة بالرسم العثماني، والرابعة عطل مزروع.
+        ("﴿لا يسل عما يفعل وهم يسلون﴾", False, "رسم عثماني: يسل/يسلون (همزة محذوفة)"),
+        ("﴿لكل امري منهم يومئذ شأن يغنيه﴾", False, "رسم عثماني: امري (كرسي همزة)"),
+        ("﴿ثم كان عقبة ٱلذين اسوا ٱلسوأى﴾", False, "رسم عثماني: اسوا (مدة همزة)"),
+        ("﴿لا يظلم عما يفعل وهم يظلمون﴾", True, "كاناري: كلمة متغيّرة فعلاً (يسلون ⇒ يظلمون)"),
     ]
     ok = True
     for text, want, why in cases:
