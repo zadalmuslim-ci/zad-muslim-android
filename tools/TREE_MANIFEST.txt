@@ -180,6 +180,7 @@ a0209a165452fd8148e03435c07e1352c4fa1816b89932773b081188caf0d457  ./app/src/main
 6bf164744a6d1c0863e873d53d1d103fc8f9cfc5284d37f63e79f2f6fcca60a1  ./app/src/main/assets/quran.js
 c8db55605e7ce96a0edb4e97df658c3e96558defa339a8d1277cf5001584e44a  ./app/src/main/assets/quran_pages.json
 e9a2e4e9b00d352bbf373a4f4e95597b60bac00c7b8e6a0f1b78866d1568579d  ./app/src/main/assets/riyad.js
+fc9954187bcdd0bd216e70521c85f565be7ced7d88585d1f914982ff0c7103c0  ./app/src/main/assets/topic_index.js
 d85f85a7f85b9db5a29c20fb2a43b1c8d1783c6d44c8e263141eb58e804b87ad  ./app/src/main/assets/screens_snap.json
 e9776eed6288cc3825a6f9fbdbed2ab892d35f84292f420ee7e71205c8c33c96  ./app/src/main/assets/topic_index.js
 d1cda097d2a5513c3a8a87bf1bc150cb2c3d5952cc4000e12c27aa4145b78c74  ./app/src/main/assets/vol/data/arbaeen_sharh.js
