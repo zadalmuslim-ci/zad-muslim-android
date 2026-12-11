@@ -34,7 +34,10 @@ def main():
     loose = set()
     if loose_dir and os.path.isdir(loose_dir):
         loose = {f[:-5] for f in os.listdir(loose_dir) if f.endswith('.lzma')}
-    ok, dead, miss, noreason = check(books, allp, loose, decisions)
+    # جذر الأصول: صفوف src=direct ملفاتها مشحونة سايبة في assets/ أو assets/vol/، مش في الباكات.
+    # قبل كده البوابة كانت بتدوّر عليها في المانيفست بس، فكانت تعلنها ناقصة وهي موجودة على القرص.
+    assets = os.path.dirname(os.path.dirname(loose_dir)) if loose_dir else ''
+    ok, dead, miss, noreason = check(books, allp, loose, decisions, assets)
     print('كتب=%d سليم=%d ميت=%d غير_متاح_بسبب=%d غير_متاح_بلا_سبب=%d'
           % (len(books), ok, dead, miss, len(noreason)))
     if noreason:
@@ -42,28 +45,42 @@ def main():
         return 2
     return 0
 
-def _present(b, allp, loose):
+def _on_disk(fs, assets):
+    """ملف مشحون سايب: assets/<f> أو assets/vol/<f>. ملف مذكور ومش موجود ⇒ مش حاضر."""
+    if not assets:
+        return False
+    def one(f):
+        if os.path.isfile(os.path.join(assets, f)) or os.path.isfile(os.path.join(assets, 'vol', f)):
+            return True
+        if f.startswith('data/'):
+            r = f[5:]
+            return os.path.isfile(os.path.join(assets, r)) or os.path.isfile(os.path.join(assets, 'vol', r))
+        return False
+    return all(one(f) for f in fs)
+
+
+def _present(b, allp, loose, assets=''):
     k = b.get('key', '?')
     if b.get('src') == 'direct':
         fs = b.get('files') or []
-        return bool(fs) and all(f in allp for f in fs)
+        return bool(fs) and (all(f in allp for f in fs) or _on_disk(fs, assets))
     return (k in loose
             or any(re.fullmatch(re.escape(k) + r'\d{2}', x) for x in loose)
             or any('/oi_lz/%s' % k in p for p in allp)
             or any(re.search(r'/oi_lz/%s\d{2}\.lzma$' % re.escape(k), p) for p in allp))
 
 
-def check(books, allp, loose, decisions):
+def check(books, allp, loose, decisions, assets=''):
     ok = dead = miss = 0; noreason = []
     by = {b.get('key'): b for b in books}
     for b in books:
         k = b.get('key', '?')
         al = b.get('alias')
-        if al and int(b.get('n') or 0) <= 1 and al in by and _present(by[al], allp, loose):
+        if al and int(b.get('n') or 0) <= 1 and al in by and _present(by[al], allp, loose, assets):
             ok += 1; continue
         if b.get('src') == 'direct':
             fs = b.get('files') or []
-            present = bool(fs) and all(f in allp for f in fs)
+            present = bool(fs) and (all(f in allp for f in fs) or _on_disk(fs, assets))
         else:
             present = (k in loose
                        or any(re.fullmatch(re.escape(k) + r'\d{2}', x) for x in loose)
