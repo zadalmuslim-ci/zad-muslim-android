@@ -121,7 +121,9 @@ object Packs {
         is zpk.ZpkTooLargeException -> "الحزمة فيها كتاب أكبر من ذاكرة الجهاز"
         is zpk.ZpkSealException -> "الختم مش بيتفتح — مفتاح غلط أو حزمة اتغيّرت"
         is zpk.ZpkCorruptException -> "الحزمة تالفة"
-        else -> "فشل فتح الحزمة: " + e.javaClass.simpleName
+        // 2026-12-11: الفرع ده كان بيوري المستخدم **اسم كلاس جافا بالإنجليزي** تحت «الحزمة: ».
+        // اسم الكلاس بيتسجل في ErrLog فوق (سطر catch)، فالسطر اللي بيشوفه المستخدم يبقى عربي وبخطوة.
+        else -> "مش قادرة تتفتح — اقفل التطبيق وافتحه تاني"
     }
 
     fun init(ctx: Context) {
