@@ -266,14 +266,17 @@ val nonPackageAllowlist = setOf(
     "bundleReleaseClassesToCompileJar", "bundleReleaseClassesToRuntimeJar")
 tasks.matching { (it.name.startsWith("package") || it.name.startsWith("assemble") || it.name.startsWith("bundle"))
     && it.name !in nonPackageAllowlist }
-    .configureEach { t -> t.doFirst {
+    .configureEach {
+      doFirst {
         // ciTest بيتوقّع بمفتاحه المؤقت: غياب مفتاح الإصدار مايوقفوش، وغياب مفتاحه هو اللي يوقفه.
-        if (t.name == "assembleCiTest" || t.name == "packageCiTest") {
+        val taskName = this.name
+        if (taskName == "assembleCiTest" || taskName == "packageCiTest") {
             ciSigningProblem?.let { m -> throw GradleException("refusing to package ciTest: " + m) }
         } else {
             signingProblem?.let { m -> throw GradleException("refusing to package: " + m) }
         }
-    } }
+      }
+    }
 
 android {
   namespace = "com.zadmuslim.app2"
