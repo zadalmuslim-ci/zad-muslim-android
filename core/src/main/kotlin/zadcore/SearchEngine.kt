@@ -29,6 +29,30 @@ class SearchHit(
  * الترتيب: BM25 بـ k1 = 1.2 و b = 0.75، وكسر التعادل بعدد المصطلحات المطابقة في القسم (سؤال من كلمتين
  * الاتنين فيه بيتقدّم على قسم فيه كلمة واحدة مكرّرة).
  */
+/**
+ * أوزان حقل العنوان في الترتيب — كلها في مكان واحد عشان تتقاس وتتظبط من غير ما تتفرّق في الكود.
+ *
+ * العنوان في كتب التراجم هو اسم المترجم له، فمطابقته أقوى إشارة عندنا؛ ولما العنوان ما يتخزّنش في
+ * الفهرس (`storeTitle = false`) كل الأوزان دي بتتخطّى بصمت والترتيب بيرجع لمجرد BM25 على المتن.
+ * القيم الافتراضية مقيسة على ٣٩ سؤال مبني بالقراءة (`tools/questions40_read_gold.tsv`).
+ */
+class TitleWeights(
+    /** الاسم بيبدأ العنوان وكلمات السؤال كلها موجودة في أول العنوان. */
+    val prefix: Double = 4.0,
+    /** إضافة Σ idf لكلمات السؤال اللي في العنوان (BM25F مبسّط، بلا تطبيع لطول النص). */
+    val additive: Double = 1.5,
+    /** العبارة كاملة في العنوان. */
+    val exact: Double = 8.0,
+    /** كل كلمات السؤال بالترتيب في العنوان. */
+    val ordered: Double = 5.0,
+    /** كل الكلمات إلا واحدة (سؤال ٣ كلمات أو أكتر). */
+    val partial: Double = 2.0,
+    /** العنوان بيبدأ بعلامة سند («أخبرنا · حدثنا · عن · رواه») والكتب تراجم. */
+    val isnadPenalty: Double = 0.25
+) {
+    override fun toString(): String = "prefix=$prefix add=$additive exact=$exact ord=$ordered part=$partial isnad=$isnadPenalty"
+}
+
 object BookSearch {
     const val K1 = 1.2
     const val B = 0.75
@@ -88,6 +112,7 @@ object BookSearch {
         limit: Int = 10,
         maxCandidates: Int = 20_000,
         wantClarify: Boolean = false,
+        w: TitleWeights = TitleWeights(),
         textOf: ((bookKey: String, ordinal: Int) -> String?)? = null
     ): List<SearchHit> {
         val ts = terms(query)
@@ -142,10 +167,42 @@ object BookSearch {
             }
             .sortedByDescending { it.value }
             .take(maxOf(limit * 20, 200))
+            .toMutableList()
+
+        /* أقسام عنوانها فيه **كل** كلمات السؤال بتتدخل الترشيح بالقوة.
+           السبب مقيس: مكافأة العنوان بتتطبّق بعد ما BM25 يقطع المرشحين، فقسم عنوانه هو اسم السؤال
+           بالحرف ممكن ما يوصلش للمكافأة أصلًا. على ٣٩ سؤال مبني بالقراءة: ٧ من ٧ من أخطاء التلاتة
+           الأولى كانت أقسام عنوانها فيه كل كلمات السؤال وBM25 ما وصّلهاش (ترتيب > ٦٠). */
+        if (ts.size >= 2) {
+            val rare = ts.minByOrNull { index.docFreq(it).coerceAtLeast(1) }
+            if (rare != null) {
+                val post = index.postings(rare) ?: IntArray(0)
+                val have = HashSet<Int>(cand.size * 2)
+                for (e in cand) have.add(e.key)
+                var i = 0
+                while (i < post.size) {
+                    val doc = post[i]
+                    if (doc !in have) {
+                        val m = index.docMeta(doc)
+                        if (m != null && m.title.isNotEmpty()) {
+                            val tn = SearchNorm.norm(m.title.replace('\u0670', 'ا'))
+                            var all = true
+                            for (t in ts) if (!tn.contains(t)) { all = false; break }
+                            if (all) {
+                                val base = score[doc] ?: 0.0
+                                cand.add(java.util.AbstractMap.SimpleEntry(doc, base))
+                                have.add(doc)
+                            }
+                        }
+                    }
+                    i += 2
+                }
+            }
+        }
 
         // العنوان في كتب التراجم هو اسم المترجم له. فمطابقة كلمات السؤال بالترتيب
         // جوه العنوان (مع سماح بكلمتين فاصلتين زي «بن» و«أبو») إشارة قوية إن ده القسم المطلوب.
-        for (e in cand.take(48)) {
+        for (e in cand) {
             val m = index.docMeta(e.key) ?: continue
             if (m.title.isEmpty()) continue
             val tw = SearchNorm.norm(m.title.replace('\u0670', 'ا')).split(' ').filter { it.isNotEmpty() }
@@ -164,23 +221,23 @@ object BookSearch {
                 for (i in startIdx until minOf(tw.size, startIdx + ts.size + 2)) {
                     if (kk < ts.size && tw[i].contains(ts[kk])) kk++
                 }
-                if (kk == ts.size) e.setValue(e.value * 4.0)
+                if (kk == ts.size) e.setValue(e.value * w.prefix)
             }
             // درجة حقل العنوان (BM25F مبسّط): كلمات السؤال اللي في عنوان الترجمة، موزونة بـidf،
             // من غير أي تطبيع لطول النص. ده بيفصل «مين صاحب الترجمة» عن «مين النص بتاعه أطول».
             var tw2 = 0.0
             for (t in ts) if (tw.any { it.contains(t) }) tw2 += idfOf(t)
-            if (tw2 > 0.0) e.setValue(e.value + 1.5 * tw2)
+            if (tw2 > 0.0) e.setValue(e.value + w.additive * tw2)
             if (nameQuery) {
                 var nt = SearchNorm.norm(m.title.replace('\u0670', 'ا')).trim()
                 while (nt.startsWith("و") || nt.startsWith("ف")) nt = nt.substring(1).trim()
-                if (ISNAD.any { nt.startsWith(it) }) e.setValue(e.value * 0.25)
+                if (ISNAD.any { nt.startsWith(it) }) e.setValue(e.value * w.isnadPenalty)
             }
             if (k == ts.size) {
                 val exact = tw.joinToString(" ").contains(phrase)
-                e.setValue(e.value * (if (exact) 8.0 else 5.0))
+                e.setValue(e.value * (if (exact) w.exact else w.ordered))
             } else if (k >= ts.size - 1 && ts.size >= 3) {
-                e.setValue(e.value * 2.0)
+                e.setValue(e.value * w.partial)
             }
         }
 
