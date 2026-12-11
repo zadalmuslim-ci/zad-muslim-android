@@ -143,7 +143,7 @@ object TopicIndex {
                 val idx = prev and 0x3FFFFFFF
                 val resolves = when (type) {
                     0 -> idx / 1_000_000 < books.size
-                    1 -> idx / 1_000_000 < hadithBooks.size
+                    1 -> idx / 1_000_000 < had.size
                     2 -> idx / 1000 < surahs.size
                     else -> false
                 }
@@ -152,7 +152,7 @@ object TopicIndex {
             }
         }
         postingsCount = counted
-        var ram = blob.size + o.size * 4 + (books.size + hadithBooks.size + surahs.size) * 24
+        var ram = blob.size + o.size * 4 + (books.size + had.size + surahs.size) * 24
         for (name in t) ram += name.length * 2
         for (row in x) for (name in row) ram += name.length * 2
         ramEstimate = ram
