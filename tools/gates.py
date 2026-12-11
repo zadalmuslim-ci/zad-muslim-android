@@ -1316,6 +1316,15 @@ def build(base):
     # 2026-12-11: G82/G83 — مراجع بصرية + جدول مواصفات على شجرة الاختبار
     _plant_golden(base)
     _plant_specs(base)
+    # 2026-12-12: شاشة الفحص الشامل — كاناري G94 (bottom_cta --inject B3) بيعدّل الملف ده،
+    # وكان مش في الشجرة المصنوعة فالبوابة كانت تنهار بـFileNotFoundError بدل ما تمسك العطل.
+    # الكاناري لازم يلاقي الملف موجود، مش يزرعه هو.
+    _plant_file(base, "app/src/main/java/com/zadmuslim/app2/SelfCheckScreen.kt",
+                CLEAN["SelfCheckScreen.kt"])
+    # 2026-12-12: علامة الشجرة المصنوعة — بيها بس FIXTURE_NA بيحوّل FAIL→N/A.
+    # قبل المانيفست، وإلا المانيفست يطلع ناقص ملف ويبقى G58 أحمر بسببنا.
+    open(os.path.join(base, SYNTHETIC_MARK), "w", encoding="utf-8").write(
+        "شجرة مصنوعة للفحص الذاتي (gates.py build). مالهاش علاقة بالشجرة الحقيقية.\n")
     # 2026-12-11: مانيفست الشجرة بيتولّد آخر حاجة بعد كل الـfixtures
     _out = os.path.join(base, "tools", "TREE_MANIFEST.txt")
     os.makedirs(os.path.dirname(_out), exist_ok=True)
@@ -1344,11 +1353,42 @@ def _local_gates():
     return [g for g in GATES if g[0] not in CI_ONLY]
 
 
+# 2026-12-12 (قرار الأب): على الشجرة المصنوعة، البوابة اللي موضوعها مش موجود أصلًا لازم
+# تطبع N/A بالتصميم مع سبب مسجّل، مش FAIL. FAIL معناها «حاجة اتكسرت» — والـ١٤ دول
+# مفيش حاجة اتكسرت، المرجع نفسه مش موجود في الشجرة المصنوعة. التحويل مقيّد بشرطين:
+# (أ) الشجرة عليها علامة SYNTHETIC (ب) رسالة الفشل فيها النص المسجّل — فأي فشل بشكل
+# تاني (عيب حقيقي في البوابة أو في الشجرة) بيفضل FAIL. البوابة الحقيقية مالهاش العلامة،
+# فالتحويل ده ما بيمسهاش أبدًا.
+SYNTHETIC_MARK = "tools/SYNTHETIC_TREE.txt"
+FIXTURE_NA = {
+    "G35": ("كلاس_ناقص", "كلاس الودجت مش في الشجرة المصنوعة"),
+    "G36": ("مش لاقي تعريف PrayerAlarms.PRAYERS", "إعلان الصلوات مش في المصدر المصنوع"),
+    "G44": ("مفيش بصمات أو مفيش VOL_FILES", "بصمات Integrity.kt مش في المصنوع"),
+    "G72": ("مفيش HifzLadderEdgesTest.kt", "تست السلّم مش في المصنوع"),
+    "G84": ("spell_pins.json مش موجود", "تثبيت الفحص الإملائي مش في المصنوع"),
+    "G100": ("MotionSpec.kt مش موجود", "جدول الانتقالات مش في المصنوع"),
+    "G101": ("tools/INTERACTION.txt مش موجود", "سجل أجزاء التفاعل مش في المصنوع"),
+    "G102": ("tools/STATES_FLOOR.txt مش موجود", "أرضية الحالات مش في المصنوع"),
+    "G112": ("مجلد zpk مش موجود", "موديول zpk مش في المصنوع"),
+    "G113": ("مجلد content مش موجود", "موديول content مش في المصنوع"),
+    "G114": ("مجلد cryptolab مش موجود", "موديول cryptolab مش في المصنوع"),
+    "G116": ("gate_sunni_sources.py", "بوابة «سنّي فقط» مش في المصنوع"),
+    "G126": ("الحزمة أو المانيفست مش موجودين", "الحزمة والمانيفست مش في المصنوع"),
+    "G128": ("OWNERS.tsv مش موجود", "خريطة الملكية مش في المصنوع"),
+}
+
+
 def status_all(root):
     """كل البوابات بلا استثناء — السيلفتست محتاج يشوف حتى اللي بتتقاس في CI بس."""
+    synthetic = os.path.isfile(os.path.join(root, SYNTHETIC_MARK))
     out = {}
     for gid, name, fn in GATES:
         ok, detail = fn(root)
+        if ok is False and synthetic and gid in FIXTURE_NA:
+            needle, why = FIXTURE_NA[gid]
+            if needle in (detail or ""):
+                ok = None
+                detail = "N/A بالتصميم (شجرة مصنوعة): %s — %s" % (why, detail)
         out[gid] = ("N/A" if ok is None else ("PASS" if ok else "FAIL"), detail)
     return out
 
@@ -1542,6 +1582,10 @@ def selftest():
             # بيموت أول ما الكود يتصلّح (G97 كان كده: النص `tag = "autostart_open",` راح).
             _rel, _txt = text
             _fp = os.path.join(b2, _rel)
+            # 2026-12-12: مجلد الملف مش موجود في الشجرة المصنوعة (rig/) ⇒ open للكتابة كان بيرمي
+            # FileNotFoundError ويوقّف السيلفتست كله عند كاناري G127 — فالرقم الكامل للسيلفتست
+            # ما كانش بيتوصل أبدًا (القياس اتقسّم نصين: 90/90 + 52/52 بعد السطر ده).
+            os.makedirs(os.path.dirname(_fp), exist_ok=True)
             _cur = open(_fp, encoding="utf-8").read() if os.path.isfile(_fp) else ""
             open(_fp, "w", encoding="utf-8").write(_cur + _txt)
         elif fname == "__edit__":
@@ -1591,6 +1635,14 @@ def selftest():
             _plant_golden(b2)
             for _f in glob.glob(os.path.join(b2, GOLDEN_DIR, "*.png")):
                 os.remove(_f)
+        elif fname == "__goldendefault__":
+            # 2026-12-12: شاشة عندها بديل بس ومفيش افتراضي ⇒ FAIL. المرجع والرسم الاتنين بيتسمّوا
+            # <screenId>__dark.png، فالمقارنة نفسها مطابقة — الأحمر لازم ييجي من غياب الافتراضي وحده.
+            _plant_golden(b2)
+            for _d in (GOLDEN_DIR, RENDER_DIR):
+                _s = os.path.join(b2, _d, text + ".png")
+                if os.path.isfile(_s):
+                    os.rename(_s, os.path.join(b2, _d, text + "__dark.png"))
         elif fname == "__goldenmiss__":
             _plant_golden(b2)
             _p = os.path.join(b2, GOLDEN_DIR, text + ".png")
@@ -1698,6 +1750,20 @@ def selftest():
         "G84": "الفحص الإملائي: محتاج كوربس + tools/spell_pins.json — الشجرة المصنوعة مالهاش",
         "G81": "كومبايل التستات: محتاج gradle + Android SDK — الشجرة المصنوعة مالهاش",
         "G107": "أثر العناوين (tools/TITLES_PROVENANCE.tsv) — الشجرة المصنوعة مالهاش",
+        # 2026-12-12 (قرار الأب: «غير مقيس في بوابة = لا شيء»): الحداشر دول كانوا بيطبعوا
+        # N/A وبيتحسبوا «غير مقيس» فالسيلفتست يفشل عليهم للأبد. كل واحد سبب N/A متقاس
+        # من مخرجه على الشجرة المصنوعة، مكتوب هنا كمرجع — مش إعفاء عام.
+        "G127": "صفر ملف كوتلن في app/src/androidTest وrig — الشجرة المصنوعة مالهاش",
+        "G129": "محتاج cities.js (قائمة المدن المشحونة) — الشجرة المصنوعة مالهاش",
+        "G80": "مقارنة التوقيع محتاجة كيستور على الجهاز (ZAD_STORE_FILE) — مش موجود",
+        "G86": "بصمات الحزم المشحونة محتاجة حزمة مشحونة — الشجرة المصنوعة مالهاش",
+        "G87": "البوابة بترفض القياس على شجرة مصنوعة (صناعية عمدًا) — محتاجة الشجرة الحقيقية",
+        "G88": "البوابة بترفض القياس على شجرة مصنوعة (صناعية عمدًا) — محتاجة الشجرة الحقيقية",
+        "G89": "البوابة بترفض القياس على شجرة مصنوعة (صناعية عمدًا) — محتاجة الشجرة الحقيقية",
+        "G91": "البوابة بترفض القياس على شجرة مصنوعة (٦ أعطال مزروعة) — محتاجة الشجرة الحقيقية",
+        "G95": "الأداة بتقيس أربع ملفات كاملة — الشجرة المصنوعة مالهاش",
+        "G96": "الأداة بتقيس BatteryAudit كامل — الشجرة المصنوعة مالهاش",
+        "G98": "حدود الأداء (tools/perf_limits.json) — الشجرة المصنوعة مالهاش",
     }
     unmeasured = [g for g in clean_na if g not in REQUIRES_REAL_DATA]
     UNMEASURED_WHY = {
@@ -1731,9 +1797,12 @@ def selftest():
     _exp = len(_cases) - len(allowed_miss)
     ok = ((not clean_bad) and (not unmeasured) and (not missed) and (not uncovered)
           and (caught == _exp))
+    # 2026-12-12 (الأب: «عدّاد بيكدب بيلغي قيمة السيلفتست»): الفوت المسموح (بوابة بياناتها
+    # الحقيقية بس) كان بيتشال من `missed` قبل الطباعة، فالسطر يقول «فوتت=[]» وفوقه سطر
+    # بيقول «G77 فوتت». دلوقتي بيتطبع بالاسم في نفس السطر — مش بيتحسب فشل، بس مش بيتخبّى.
     print(f"# SELFTEST {'PASS' if ok else 'FAIL'} (نظيفة_غير_PASS={len(clean_bad)} غير_مقيس={len(unmeasured)}"
           f" {unmeasured} اتمسك={caught}/{_exp}"
-          f" فوتت={missed} بوابات_بلا_كاناري={uncovered})")
+          f" فوتت={missed} فوتت_مسموح={allowed_miss} بوابات_بلا_كاناري={uncovered})")
     return 0 if ok else 1
 
 
@@ -4573,6 +4642,22 @@ def _screen_ids(root):
     return ids
 
 
+def _preview_ids(root):
+    """معاينات التصميم: `SkinCPreview("id"` — مش شاشات تُشحن، بس ليها PNG في نفس المجلد.
+
+    2026-12-12 (قرار المالك): المعاينات بتترسم من `Registry.previews()` والـharness بيكتب
+    PNG باسمها، فمرجعها مرجع مشروع — بس مش داخل عدّاد تغطية الشاشات، ومش مرجع إلزامي.
+    """
+    ids = set()
+    for p in glob.glob(os.path.join(root, "**", "*.kt"), recursive=True):
+        rp = p.replace("\\", "/")
+        if "/build/" in rp or "/src/test/" in rp:
+            continue
+        for m in re.finditer(r'SkinCPreview\(\s*"([A-Za-z0-9_]+)"', rd(p)):
+            ids.add(m.group(1))
+    return ids
+
+
 def _int_file(p, dflt=None):
     if not os.path.isfile(p):
         return dflt
@@ -4611,10 +4696,17 @@ def G82(root):
     screens = _screen_ids(root)
     if not screens:
         return False, "مفيش شاشة مسجّلة — مفيش حاجة تتقارن"
-    have = set(os.path.basename(r)[:-4] for r in refs)
+    # 2026-12-12 (قاعدة الأب، مكتوبة في tools/G82_SPEC.md): اسم المرجع = <screenId>.png للافتراضي،
+    # و<screenId>__<variant>.png للبديل. المطابقة على الجزء اللي قبل "__" بس، والمقارنة بالاسم الكامل.
+    # السبب: المرجعان الموجودان prayer_times_kufi/naskh أسماء خطوط مش معرّفات شاشات، فكانوا بيقعوا
+    # «مرجع مش لشاشة مسجّلة» — والحل مش حذفهم ولا تخمين شاشة ليهم، الحل اسم بيفصل الشاشة عن البديل.
+    have_all = set(os.path.basename(r)[:-4] for r in refs)   # الاسم الكامل: ScreenB · ScreenB__dark
+    have = set(n.split("__")[0] for n in have_all)           # الشاشة اللي المرجع بيخصها
+    defaults = set(n for n in have_all if "__" not in n)     # الافتراضي: باسم الشاشة نفسه بلا لاحقة
+    variants = have_all - defaults
     bad, masked, ok = [], [], 0
     for ref in refs:
-        sid = os.path.basename(ref)[:-4]
+        sid = os.path.basename(ref)[:-4]     # الاسم الكامل — الرسم بيتقارن بالاسم الكامل زي المرجع
         ren = os.path.join(root, RENDER_DIR, sid + ".png")
         d = visual_heal.heal(root, sid, ref, ren, GOLDEN_TOL)
         if not d["ok"]:
@@ -4624,21 +4716,32 @@ def G82(root):
         if d["reason"] != "مطابق":
             masked.append(sid)
     gap = sorted(screens - have)
-    extra = sorted(have - screens)
-    head = ("مراجع=%d · اتقارنت=%d · مطابقة=%d · مختلفة=%d · شاشات=%d · مغطاة=%d · بلا_مرجع=%d"
-            " · عتبة=%d/255 · سقف=%d" % (len(refs), ok, ok, len(bad), len(screens), len(have & screens),
-                                         len(gap), GOLDEN_TOL, base))
+    # شاشة عندها بديل بس ومفيش افتراضي = FAIL مش N/A (قرار الأب 2026-12-12): البديل مش بديل عن حاجة،
+    # والتغطية اللي بتتعدّ بالبدل بتخفي الشاشة اللي مالهاش مرجع افتراضي خالص.
+    no_default = sorted((screens & have) - defaults)
+    # 2026-12-12: مرجع معاينة تصميم مش «مرجع لشاشة مش مسجّلة» — بيتعدّ في سطر لوحده.
+    previews = _preview_ids(root)
+    extra = sorted(have - screens - previews)
+    head = ("مراجع=%d (افتراضي=%d · بديل=%d) · شاشات_مغطاة=%d/%d · بلا_مرجع=%d · بلا_افتراضي=%d"
+            " · اتقارنت=%d · مطابقة=%d · مختلفة=%d · عتبة=%d/255 · سقف=%d"
+            % (len(refs), len(defaults), len(variants), len(have & screens), len(screens),
+               len(gap), len(no_default), ok, ok, len(bad), GOLDEN_TOL, base))
     errs = []
     if bad:
         errs.append("فرق بصري في %d شاشة: %s" % (len(bad), " | ".join(bad[:3])))
     if ok == 0:
         errs.append("صفر مقارنة ناجحة — البوابة مش بتقيس حاجة")
-    if len(have) < base:
-        errs.append("المراجع قلت من %d لـ%d — مرجع بصري اتشال" % (base, len(have)))
-    if len(have) > base:
-        head += " · خطوة مطلوبة: زوّد %s لـ%d" % (GOLDEN_BASELINE, len(have))
+    if len(have_all) < base:
+        errs.append("المراجع قلت من %d لـ%d — مرجع بصري اتشال" % (base, len(have_all)))
+    if len(have_all) > base:
+        head += " · خطوة مطلوبة: زوّد %s لـ%d" % (GOLDEN_BASELINE, len(have_all))
+    if no_default:
+        errs.append("شاشة عندها بديل بس ومفيش مرجع افتراضي (%d): %s"
+                    % (len(no_default), " · ".join(no_default[:5])))
     if masked:
         head += " · جوه مناطق متحركة معلنة=" + " · ".join(masked)
+    if previews:
+        head += " · معاينات=%d (بمرجع=%d)" % (len(previews), len(have & previews))
     if extra:
         head += " · مرجع مش لشاشة مسجّلة=" + " · ".join(extra[:4])
     if gap:
@@ -4695,7 +4798,8 @@ SPEC_BASELINE = "tools/SPEC_BASELINE.txt"
 GATES.append(("G82", "البوابة البصرية: مرجع لكل شاشة وأي فرق بكسل FAIL", G82))
 GATES.append(("G83", "كل شاشة ليها مواصفة بيانات والعدد اليدوي مسقوف", G83))
 CANARY["G82"] = [("__golden__", "ScreenB"), ("__goldenmiss__", "ScreenA"),
-                 ("__rendermiss__", "ScreenC"), ("__goldenall__", "*")]
+                 ("__rendermiss__", "ScreenC"), ("__goldenall__", "*"),
+                 ("__goldendefault__", "ScreenB")]
 CANARY["G83"] = [("__spec__", "screen"), ("__spec__", "baseline")]
 
 

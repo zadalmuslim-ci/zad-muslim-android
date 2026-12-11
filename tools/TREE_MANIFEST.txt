@@ -1,5 +1,5 @@
 628e331cf7fa98a0ed5bce7e39f0c238ec7fbeb16f1651852bb9c73075832a44  ./.github/workflows/ci-apk.yml
-6ab2f64a5e17d8bdf61362e31d37da17b24a1efd87df8720b17ac89e31bc5b56  ./.github/workflows/ci.yml
+2e16d1c2533d8f7916d5165d97a51dcf78756ad0fa507d2807906798939cf290  ./.github/workflows/ci.yml
 572bba8472d4bdaccaab8667b35dc4263aa3c59a3f784a1177e82b8e7ad132e1  ./.github/workflows/deliver.yml
 f7bbcd3b95b182a2aa74952b5666a7ee45139bca03d0d8f3c65fb4e5c9a73b27  ./.github/workflows/emulator-matrix.yml
 49c010c0cf20a97bc103886afaaec294d78581480f8ca1db55abf4bb9ac17fae  ./.github/workflows/emulator.yml
@@ -1210,6 +1210,7 @@ d867d3f88fa20d7cb936ecd93651adeedf473a6177218cd0987f462ff5511cb6  ./tools/APK_CE
 93a09583b840c5abdbdbfa267850215cee8f5890341603d248d4fec649c11b4e  ./tools/DECISIONS.tsv
 16f86c360b05e8f3c930a96c79ea59bbcdedb4d87908f2d820b1af5a84a14559  ./tools/DEFECTS.tsv
 d340b9e1e26344918ae0972a221e35a88e13fe4a905c05a5a19d1c3c8b475e3a  ./tools/DRAWABLE_RESERVED.txt
+0abf9f4b137a8e2c485ff136cffb68fdaa78188e1cb604e8fb8460d42a6e149a  ./tools/G82_SPEC.md
 b668602d1c69d6f55629ea984135358284c0f9f362996c62571ea5df2510123f  ./tools/G85_EXCEPTIONS.tsv
 53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3  ./tools/GOLDEN_BASELINE.txt
 be0d25720c68e17c81a6010b642ffc15311aa4b9b5369093bff7ba1258fd09b4  ./tools/ICON_PNG_BASELINE.txt
@@ -1346,7 +1347,7 @@ fd9cdec0478bc48bf1af5850542a59d5fcbf934cec5ddc56c370e5fe1efb49d4  ./tools/gate_r
 4c03baee5a86417528de45c602c4208c5e4f81ea0da6e2ac0c338acaf256f4c8  ./tools/gate_screens_snap.py
 d90d9048fa4febdd1d2ba6098a1eac4164fc574e42b3a5f0ef2e4f715a3f8a3f  ./tools/gate_snap_keys.py
 47bfe97ce7244a2eadc379612d85527f73181497fa3e62a7ddba930f93bfdb75  ./tools/gate_theme_fields.py
-42561d603528e13490d6b4e1f49df9793463daec10f52d530022751b8c927185  ./tools/gates.py
+9ffc777a8396b19eb1e625b6461ae78c4b056543ab851554e11dfcff583660fa  ./tools/gates.py
 b022bc25505a8dee890e0fcf64d5a17fbd23796bee23f17fc7133465bc65710a  ./tools/gen_app_icons.py
 3c641aa396744a28907f04e3ab0e471264f66d79a510e291fb9e88e489951120  ./tools/gen_catalogue.py
 a66a0e8e15e6f2f66b172e1db7075d4df5db1418426945a7767b98c61957ba5e  ./tools/gen_packs_manifest.py
