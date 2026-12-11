@@ -47,9 +47,9 @@ jobs:
       - name: Run the gates
         run: |
           set +e
-          python3 tools/gates.py . 2>&1 | tee gates.log
+          python3 tools/gates.py . 2>&1 | tee "$RUNNER_TEMP/gates.log"
           rc=${PIPESTATUS[0]}
-          echo "GATES_EXIT=$rc" | tee -a gates.log
+          echo "GATES_EXIT=$rc" | tee -a "$RUNNER_TEMP/gates.log"
           exit $rc
 
       - name: Upload the gate log
@@ -57,7 +57,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: gates-log
-          path: gates.log
+          path: ${{ runner.temp }}/gates.log
           if-no-files-found: warn
 
   screens:
@@ -89,10 +89,10 @@ jobs:
         run: |
           set +e
           gradle :app:testDebugUnitTest --tests '*GoldenScreensTest*' --tests '*ZadShotsTest*' \
-            --no-daemon --stacktrace 2>&1 | tee shots.log
+            --no-daemon --stacktrace 2>&1 | tee "$RUNNER_TEMP/shots.log"
           rc=${PIPESTATUS[0]}
-          echo "SHOTS_EXIT=$rc" | tee -a shots.log
-          python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest --unmeasured app/build/test-out/unmeasured.txt | tee -a shots.log
+          echo "SHOTS_EXIT=$rc" | tee -a "$RUNNER_TEMP/shots.log"
+          python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest --unmeasured app/build/test-out/unmeasured.txt | tee -a "$RUNNER_TEMP/shots.log"
           mkdir -p shots-out
           for d in app/build/test-out/screens/render /tmp/shots; do
             [ -d "$d" ] && cp -a "$d"/. shots-out/ 2>/dev/null
@@ -107,5 +107,5 @@ jobs:
           name: screens-render
           path: |
             shots-out/
-            shots.log
+            ${{ runner.temp }}/shots.log
           if-no-files-found: warn
