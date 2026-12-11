@@ -363,7 +363,7 @@ d5cd985217760325da791f0cd97f2597ffe112df6b8949b74e801cfa4513883c  ./app/src/main
 cb0efd141d31cf229e3fde240e4b978fedd109b3b3741324cfbbbc75b91ad8e5  ./app/src/main/java/com/zadmuslim/app2/GlassV2.kt
 e292c8c064daf2a59860c088631fc1adad6e3e1bb85d993c3e99b359a27b9bc9  ./app/src/main/java/com/zadmuslim/app2/Guard.kt
 355cff88aedddba427b28044828fdbcc5faa24d69e8c882c033487d1068c12b7  ./app/src/main/java/com/zadmuslim/app2/Guide.kt
-1a00da1932b3e5d296af83b861332b82dde2f8c454e5831de8bd0f1900c998bd  ./app/src/main/java/com/zadmuslim/app2/Hadith.kt
+f0f53ed2eea2bb3f89b19344f5bd59d9c6e1a00db57b744f430d3a3194435a5f  ./app/src/main/java/com/zadmuslim/app2/Hadith.kt
 2bf145cf2d0d2d026959585854ffc41323b0cb2fb492c5dcb8d8dfabb3985777  ./app/src/main/java/com/zadmuslim/app2/HadithText.kt
 74c27adf19fc98e5e9bc085668a1fbf376d9d3789d813639ed3d552657b646cf  ./app/src/main/java/com/zadmuslim/app2/HajjGuide.kt
 b43153af5bc9a19f812643b579715aee3cb460a1a251e20db3442142fe519a06  ./app/src/main/java/com/zadmuslim/app2/HajjGuideUi.kt
@@ -500,7 +500,7 @@ ad2be70099dfe03214a2fcea5a7418a365c08b3bcda6ed5e411b00ab0a2fdb3b  ./app/src/main
 2b1ec15f43e80ea9be1a5fa42218ef06ec5f6dd78dfdcb1b11d5b27a7b0be578  ./app/src/main/java/com/zadmuslim/app2/ZadStates.kt
 1301d9d9e95e33be78a5a44c556135e98e17d8560988e057b467fd162c82cefe  ./app/src/main/java/com/zadmuslim/app2/ZadStyle.kt
 3f18c34ed80b47fe6d3f6221a9485af5159fc8baf24240a4bfac15b83c4dbd83  ./app/src/main/java/com/zadmuslim/app2/ZadVectorIcons.kt
-2fb451bc29346106654d033b2d45be0665e526bcaf87086a1978cd04480fded0  ./app/src/main/java/com/zadmuslim/app2/ZadWidget.kt
+8c73e7ca6a6f361d5e79d66371970b82cd72f439ebf71c69227642cc29339ef1  ./app/src/main/java/com/zadmuslim/app2/ZadWidget.kt
 7dbb031b82f83eb6c7e177582c5d91a6e34c38063de9dd9acb9e5893082832c4  ./app/src/main/java/com/zadmuslim/app2/harmony_gate.py
 df0eac8dbb2d3cc7be18938655460160093d3ed3eb421c2d290a320fa64abe26  ./app/src/main/java/com/zadmuslim/app2/task_sweep.py
 ad08df4e0dfa4af7361e296aa308d7c83b7c398ac4f876f2656bd09403800607  ./app/src/main/java/com/zadmuslim/app2/ui/Pad.kt

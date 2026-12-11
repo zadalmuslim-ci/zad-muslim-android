@@ -20,7 +20,7 @@ import kotlinx.coroutines.withContext
 import zadcore.Json
 
 /** Hadith collections (had_bukhari / had_muslim / had_tirmidhi in the pack): window.HAD_X={"name","kits","babs","h":[[num,kit,bab,text]],"src"}; each row gets idx = its position in "h". FailClosed. */
-class HadithBook(val name: String, val src: String, val kits: List<String>, val babs: List<String>, val hadiths: List<HadithRow>) {
+class HadithBook(val name: String, val src: String, val kits: List<String>, val babs: List<String>, val hadiths: List<HadithRow>, val parts: Int = 1) {
     /** أرقام الحديث المكررة داخل الكتاب نفسه: تكرار في المصدر، يتعلَّم «مكرر في المصدر» وميتصلحش. */
     val dupNums: Set<Int> by lazy {
         val seen = HashSet<Int>(); val dup = HashSet<Int>()
@@ -55,6 +55,7 @@ object Hadiths {
         val name = str(root["name"]); val src = str(root["src"])
         val kits = strs(root["kits"]); val babs = strs(root["babs"]); val hs = root["h"]
         if (name == null || src == null || kits == null || babs == null || hs !is List<*>) return null
+        val parts = num(root["parts"]) ?: 1
         val rows = ArrayList<HadithRow>(hs.size)
         for (r in hs) {
             if (r !is List<*> || r.size < 4) return null
@@ -62,7 +63,7 @@ object Hadiths {
             if (n == null || kit == null || bab == null || t == null) return null
             rows.add(HadithRow(rows.size, n, kit, bab, t))
         }
-        return HadithBook(name, src, kits, babs, rows)
+        return HadithBook(name, src, kits, babs, rows, parts)
     }
 
     /** Cheap data-derived name for the screen probe: the file's own "name" field (first key), no full parse. */
@@ -71,8 +72,30 @@ object Hadiths {
         return m.groupValues[1]
     }
 
-    /** Load one collection from the pack by its js variable name. */
-    fun load(varName: String, file: String): HadithBook? = parse(BookPack.volumeJs(file) ?: "", varName)
+    /**
+     * Load one collection from the pack by its js variable name.
+     *
+     * الكتب الكبيرة بتتشحن أجزاءً `data/had_x__p01.js` … عشان كل مدخل يفضل تحت سقف القارئ (٨ ميجا).
+     * الجزء الأول بيحمل `parts`، والباقي بيتقرا ويتدمج: الصفوف بتتجمّع بالترتيب، و`idx` بيفضل ترتيب
+     * الصف في الكتاب كامل، و`kits`/`babs` من الجزء الأول. أي جزء ناقص ⇒ `null` (FailClosed) بدل كتاب مبتور.
+     */
+    fun load(varName: String, file: String): HadithBook? {
+        val first = parse(BookPack.volumeJs(file) ?: "", varName) ?: return null
+        if (first.parts <= 1) return first
+        val rows = ArrayList<HadithRow>(first.hadiths.size * first.parts)
+        rows.addAll(first.hadiths)
+        val dir = file.substringBeforeLast('/', "")
+        val base = file.substringAfterLast('/').removeSuffix(".js")
+        for (p in 2..first.parts) {
+            val suffix = "__p" + p.toString().padStart(2, '0')
+            val name = (if (dir.isEmpty()) "" else dir + "/") + base + suffix + ".js"
+            val js = BookPack.volumeJs(name)
+            if (js == null) { ErrLog.log("HADITH", "part missing: $name"); return null }
+            val part = parse(js, varName + suffix) ?: return null
+            for (r in part.hadiths) rows.add(HadithRow(rows.size, r.num, r.kit, r.bab, r.text))
+        }
+        return HadithBook(first.name, first.src, first.kits, first.babs, rows, first.parts)
+    }
 }
 
 private sealed class HadithView {

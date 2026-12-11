@@ -28,6 +28,16 @@ class ZadWidget : AppWidgetProvider() {
     companion object {
         /** الودجت الحالي كـRemoteViews — بيتبنى من نفس دالة الشاشة، فمفيش نص مكتوب بالإيد. */
         fun views(context: Context): RemoteViews {
+            // 2026-12-11 (المالك): الودجت كان بيقرا hijri.js من الـassets بلا فحص توقيع — APK معدّل =
+            // تاريخ هجري غلط = صلاة غلط. الفحص قبل أي قراءة، والفشل بيقول السبب بدل ما يعرض تاريخًا كاذبًا.
+            if (!SignatureGuard.verify(context)) {
+                val bad = RemoteViews(context.packageName, R.layout.widget_zad)
+                bad.setTextViewText(R.id.widget_prayer, "التطبيق اتعدّل")
+                bad.setTextViewText(R.id.widget_time, "—")
+                bad.setTextViewText(R.id.widget_dates, "افتح التطبيق")
+                bad.setOnClickPendingIntent(R.id.widget_root, open(context))
+                return bad
+            }
             val v = RemoteViews(context.packageName, R.layout.widget_zad)
             val pair = Guard.safe("widget-prayer", "المواقيت" to "غير متاحة الآن") {
                 val t = NextPrayer.compute(context)
