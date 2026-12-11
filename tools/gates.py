@@ -5444,6 +5444,92 @@ CANARY["G111"] = ("__files__", [
 ])
 
 
+# ======================= G117/G118: بصمات الملفات مقابل القرص =======================
+_PIN_ENTRY = re.compile(r'^\s*"([^"]+)" to Pair\("([0-9a-f]{64})", (\d+)L\)', re.M)
+_PIN_ROOTS = ("app/src/main/assets", "app/src/main", "app/src/main/assets/vol")
+
+
+def _pin_entries(root):
+    kt = os.path.join(root, "app/src/main/java/com/zadmuslim/app2/Integrity.kt")
+    if not os.path.isfile(kt):
+        return None, "مفيش Integrity.kt — N/A مش PASS"
+    ent = _PIN_ENTRY.findall(rd(kt))
+    if not ent:
+        return None, "Integrity.FILES فاضية — البوابة عمياء"
+    return ent, ""
+
+
+def _pin_resolve(root, rel):
+    for base in _PIN_ROOTS:
+        q = os.path.join(root, base, rel)
+        if os.path.isfile(q):
+            return q
+    return None
+
+
+def G117(root):
+    """كل بصمة في Integrity.kt لازم تطابق الملف اللي على القرص — بالاسم والرقم.
+
+    2026-12-11 (الأب): ١٠١ بصمة من ٢٠٧ كانت قديمة، ففحص النزاهة الداخلي كان هيرفض نص
+    الكتب عند التشغيل. البوابة دي هي اللي كانت هتمسكها من الأول.
+    """
+    ent, why = _pin_entries(root)
+    if ent is None:
+        return None, why
+    import hashlib
+    bad, missing = [], []
+    for rel, sha, size in ent:
+        p = _pin_resolve(root, rel)
+        if p is None:
+            missing.append(rel)
+            continue
+        h = hashlib.sha256()
+        with open(p, "rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                h.update(chunk)
+        got = os.path.getsize(p)
+        if h.hexdigest() != sha or got != int(size):
+            bad.append("%s (مثبّت %s/%s · فعلى %s/%d)" % (rel, sha[:8], size, h.hexdigest()[:8], got))
+    if bad or missing:
+        return False, "بصمات مش مطابقة=%d · مفقود=%d — %s" % (
+            len(bad), len(missing), " | ".join((bad + missing)[:3]))
+    return True, "بصمات=%d كلها مطابقة للقرص" % len(ent)
+
+
+GATES.append(("G117", "بصمات Integrity.kt مطابقة للملفات على القرص", G117))
+CANARY["G117"] = ("__files__", [
+    ("app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+     'object Integrity {\n    val FILES: Map<String, Pair<String, Long>> = mapOf(\n'
+     '        "x.js" to Pair("' + "0" * 64 + '", 5L),\n    )\n}\n'),
+    ("app/src/main/assets/x.js", "window.DB=window.DB||{};\n"),
+])
+
+
+def G118(root):
+    """ممنوع مسار مكرّر في Integrity.FILES: المكرر بيخلي البصمة الأولى ميتة مش بتتقاس."""
+    ent, why = _pin_entries(root)
+    if ent is None:
+        return None, why
+    seen, dups = set(), []
+    for rel, _sha, _size in ent:
+        if rel in seen:
+            dups.append(rel)
+        seen.add(rel)
+    if dups:
+        return False, "مسارات مكرّرة=%d — %s" % (len(dups), " · ".join(dups[:5]))
+    return True, "مسارات=%d بلا تكرار" % len(seen)
+
+
+GATES.append(("G118", "ممنوع مسار مكرّر في بصمات Integrity.kt", G118))
+CANARY["G118"] = ("__files__", [
+    ("app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+     'object Integrity {\n    val FILES: Map<String, Pair<String, Long>> = mapOf(\n'
+     '        "x.js" to Pair("' + "0" * 64 + '", 5L),\n'
+     '        "x.js" to Pair("' + "1" * 64 + '", 5L),\n    )\n}\n'),
+    ("app/src/main/assets/x.js", "window.DB=window.DB||{};\n"),
+])
+
+
 # ================= G112–G114: نطاق البوابات على zpk · content · cryptolab =================
 def _funcs(t):
     """(اسم, بداية, نص_الپاراميترات) لكل دالة — حدود الدالة بتتقاس على بداية الدالة اللي بعدها."""

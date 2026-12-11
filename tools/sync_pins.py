@@ -336,4 +336,13 @@ def main():
     return 0
 
 if __name__ == '__main__':
-    sys.exit(main())
+    _rc = main()
+    # 2026-12-11 (الأب): `sync_pins` بيكتب Integrity.FILES من الشجرة، وفيه مسارات بتتكرر
+    # (٣٠٩ صف مقابل ٢٠٧ مسار فريد) — والتكرار بيخلي نص البصمات ميتة. `pin_sync` هو اللي
+    # بيضمن إن كل مسار مرة واحدة وبصمته من القرص، فبيتشغّل بعد الكتابة مباشرة.
+    try:
+        import pin_sync
+        pin_sync.main(['pin_sync', ROOT])
+    except BaseException as e:
+        print('pin_sync: ' + str(e)[:80])
+    sys.exit(_rc)

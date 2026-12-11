@@ -1,4 +1,4 @@
-0273f9e8b51304a46f33d16a0a1054a57348a6297fd2c99d7f69e234414ab29f  ./.github/workflows/ci-apk.yml
+76388a88f68451559029ca05cb64c8370dc62ce1d0dd2343c597ae1b5aca35cc  ./.github/workflows/ci-apk.yml
 3f3eca57d096979e8a0a22a2c694e30e243097cf86702296023e89fbf8c24f5e  ./.github/workflows/ci.yml
 46fd288de784d1b658d9cb7393cfb2adec82ebe262641ecabf790269b065822c  ./.github/workflows/emulator.yml
 28167e16e18a49d20ebaccd9743f4d83b9e892c677dcd8655a49a5a3409d5521  ./.github/workflows/gates.yml
@@ -420,7 +420,7 @@ e3a2ad0e04af62d92c589c08886869cd0c7f4a0335ad653e484e826eef616ea1  ./app/src/main
 6b84280ac97d4cb63765520eca7275ca2678db4f4e0670cc817d922c4236f10e  ./app/src/main/java/com/zadmuslim/app2/Hisn.kt
 29128dd612e88757d0517c6e1a51d56faeff32cc1169eb6ebe99e4cef77a1a38  ./app/src/main/java/com/zadmuslim/app2/HomeLayout.kt
 3b012ddb29d68732b8a7ea2807c3cdef0a71c72d95ccedda0ac05ee4def24a01  ./app/src/main/java/com/zadmuslim/app2/HomeScreen.kt
-959e77f06228c305b4231de5c0455491b62b70baab080ae54931e1956605734e  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
+840f68dca13223c8c8b817ec241d3668eb12c5690a4c4d891d643e9fa821bb74  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
 25fd78df28d2376abff3dac8795a14487bd8ee45ea1ecf3fa8001a2488267d46  ./app/src/main/java/com/zadmuslim/app2/IqamaAlarms.kt
 aeabad8d25c6db0949fd9f7cd298ea9cecd1b284dc8a28e29b9dfe5920cd0960  ./app/src/main/java/com/zadmuslim/app2/IqamaRules.kt
 9359376e10c4198b619526861fed37092030d4362272ab248d57739e8617aab3  ./app/src/main/java/com/zadmuslim/app2/Jumua.kt
@@ -1255,7 +1255,7 @@ d8b76f9e7ded5db48e6d83064a78dbdc17339a83d670befc2aba2a71afeb13bf  ./tools/gate/r
 e374b59eee550fcb51deef018248a794f7d8fed7b6ae9afd8a5652e10d1a0a24  ./tools/gate_screens_snap.py
 d90d9048fa4febdd1d2ba6098a1eac4164fc574e42b3a5f0ef2e4f715a3f8a3f  ./tools/gate_snap_keys.py
 47bfe97ce7244a2eadc379612d85527f73181497fa3e62a7ddba930f93bfdb75  ./tools/gate_theme_fields.py
-5f6bf5d3b9e88454f7b9b723bb15ffd61a3ab06f058b77337d271cabce2194cc  ./tools/gates.py
+41f75aabf0c708b764bea6aea31d8b1353a0e66b2a4defb841ac62371b12694a  ./tools/gates.py
 5978a92c9f9ccedc12ae1ebad3f46ca98bf894a88fc9cddd820f9cfd155425da  ./tools/gates.py.orig
 b022bc25505a8dee890e0fcf64d5a17fbd23796bee23f17fc7133465bc65710a  ./tools/gen_app_icons.py
 3c641aa396744a28907f04e3ab0e471264f66d79a510e291fb9e88e489951120  ./tools/gen_catalogue.py
@@ -1299,6 +1299,7 @@ f219be43392911e638cc4ffced819d5b0b007cccf5c76d940a6a32c0b9df2917  ./tools/pack_w
 163cd7e63465562393868d2bd7bfa29492e491829d3af588e30c4ac4574c26e3  ./tools/perf_limits.json
 9bc58e885b721917f5bd259caa8e83bcd434a6e2f34e5a6d63c4972bed136d2b  ./tools/perf_publish.py
 1d0afe396c2f01740822040c114a74b7128d5c2c4437b24c4432c87e21863473  ./tools/permissions.json
+42cc89813e8c4c4758e3f6a362eaff9faf6d6fafce116df938da0d7ee934df50  ./tools/pin_sync.py
 a36f099455cc8f67af4d36fffcbd4ad33991c79793f072725565be051d178245  ./tools/pngdiff.py
 e8cc9ea88e1907ef24562ed640f775db267ae816cb27a768ff428efb3369498a  ./tools/power_audit.py
 04537474cb20079dc77ba6d4f220803bf86a812e1cb0381fc0ae24602a043852  ./tools/prefix_check.py
@@ -1329,8 +1330,8 @@ f507d918b5003e30c7686befd8bc1348d2f6e064c233e31753113328f5ae86bf  ./tools/spell_
 4f3130c5db55247361a1a60408e93f1599af99f4bb72e0e21967dbb5b630aae3  ./tools/sweep.py
 d84b9d57ab9c5fd3de14f5d0849c40b426e464384ef8f1cb85de6c86eaaf7bec  ./tools/sweep2.py
 5a64a83b12b1b14f7530ed289601337e52f77230a199cf3c4223f8a26757496e  ./tools/sync_cert.py
-a366090cbab9cfddd07d4d6513ad5e192cce5095fda3bb2b0c71aa67a8bdb34f  ./tools/sync_pins.py
-7bb166da89dee82edd65e9b780b6f90a236dc127e69796a1cca8f445a88419cd  ./tools/tafsir_char_gate.py
+9796824ee7d73ce31c668b2ee21d75693e2f84222fb2ca8164d53382853abc1d  ./tools/sync_pins.py
+4d306ec0a1a6fadcfe3dadd56b6d5abbf81d16f9fdec32dd12c2739e1296f837  ./tools/tafsir_char_gate.py
 3895c6ba09de08c27e0068aeafa6a90f4f774d6eeadca629febf97e5319e7d82  ./tools/tafsir_quote_gate.py
 daf9c01c0114a2ee2936a176841fbdbc57fe69851b0e809355c1b4f85eef8964  ./tools/tashkeel_audit.py
 0af5d6f4d0fc4714327614de70e96b08ef1131e45fa9ba2d5146e54a70abd3f0  ./tools/tashkeel_batch.py
