@@ -1,5 +1,17 @@
 package com.zadmuslim.app2
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+
 /**
  * المعاينات الأربع لتصميم (ج) — شاشات حقيقية لكن **خارج سجل الشاشات**: مش في `Registry.all()`،
  * فمش بتتعد في عدّاد التغطية ولا في G46 ولا بتظهر في قائمة الشاشات للمستخدم.
@@ -119,3 +131,27 @@ val SkinCPreviews: List<ScreenDef> = listOf(
             },
     )
 
+
+/**
+ * مدخل «معاينات التصميم» في الإعدادات. **صادق عن نفسه:** السطر الأول بيقول للمالك إن ده تصميم
+ * مقترح مش شاشة شغّالة، قبل ما يفتح أي واحدة. ضغطة الصف بتفتح المعاينة نفسها بالـid.
+ */
+@Composable
+fun SkinCPreviewsList() {
+    Column(Modifier.fillMaxSize().padding(16.dp).testTag("skin_previews_list")) {
+        Text(
+            "أربع معاينات لتصميم (ج). دي أشكال مقترحة للتصميم — مش شاشات شغّالة، ومش بتقرا بياناتك.",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        SkinCPreviews.forEach { p ->
+            Text(
+                p.title,
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.fillMaxWidth()
+                    .testTag("preview_" + p.id)
+                    .clickable { Nav.go(p.id, 1) }
+                    .padding(vertical = 12.dp),
+            )
+        }
+    }
+}

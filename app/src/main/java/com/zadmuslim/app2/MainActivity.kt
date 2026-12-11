@@ -294,7 +294,8 @@ fun ScreenQuarantined(id: String, onClear: () -> Unit) {
 
 @Composable
 fun App(quran: List<Surah>) {
-    val defs = remember(Registry.extra.size) { Registry.all() + Registry.extra.toList() }
+    // المعاينات الأربع برّه سجل الشاشات (G46) لكن لازم تكون قابلة للفتح بالـid من مدخل الإعدادات (G79).
+    val defs = remember(Registry.extra.size) { Registry.all() + SkinCPreviews + Registry.extra.toList() }
     // شكل التنقّل من السمة الشغالة: ٨ أشكال معلنة في حقل `layout`، و`NavShape.ofTheme` بيحوّلها.
     // الدوك القديم بقى الشكل ١ منها، فمفيش سمة اتغيّر شكلها من غير ما الشكل يبقى منفّذ.
     val navShape = NavShape.ofTheme(Theme22Material.active())

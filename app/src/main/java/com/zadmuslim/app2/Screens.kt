@@ -47,6 +47,7 @@ object Registry {
     private fun firstText(v: Any?, key: String): String = firstMap(v)?.get(key)?.toString() ?: "—"
     private fun firstStr(v: Any?): String = Casts.listOr(v)?.firstOrNull()?.toString() ?: "—"
     private fun quranFirst(): String = Data.quran.firstOrNull()?.name ?: "—"
+    private fun previewCount(): String { val n = SkinCPreviews.size; if (n <= 0) throw IllegalStateException("no previews"); return "معاينات التصميم: " + n }
     /** A probe must touch the data its screen draws. A probe that returns a constant passes while the body throws,
      *  and the process dies in the body instead (V81). Empty or missing data is a failed probe, never a green one. */
     private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateException("no data for $what"); return what + " " + n }
@@ -82,6 +83,11 @@ object Registry {
                         monthLabel = "إحصاء الشهر الحالي",
                     )
                 }
+            },
+            // مدخل المعاينات: بيعدّ المعاينات من القايمة نفسها (مش رقم مكتوب)، فلو اتغيّر عددهم
+            // البروب بيتحرّج قبل ما الشاشة تتفتح.
+            ScreenDef("skinPreviews", "معاينات التصميم", { previewCount() }) {
+                ZadGlassPage { SkinCPreviewsList() }
             },
             ScreenDef("settings", "الإعدادات", { "الإعدادات" }) { ZadGlassPage { SettingsHub() } },
             ScreenDef("autostart", "التشغيل التلقائي", { "التشغيل التلقائي" }) { ZadGlassPage { AutostartScreen() } },

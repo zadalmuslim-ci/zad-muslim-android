@@ -36,6 +36,7 @@ class BehaviorCoverageTest {
         "bigclear" to "bigclearExitsBackToSettings",
         "gharib" to "gharibSearchFiltersToNothing",
         "hajj" to "hajjSwitchesTrackAndShowsItsRites",
+        "skinPreviews" to "skinPreviewsListsTheFourDesignPreviews",
         "masjid" to "masjidShowsItsRowsAndBackClosesIt",
         "prayerWeek" to "prayerWeekShowsSevenDaysFromTheTracker"
     )
