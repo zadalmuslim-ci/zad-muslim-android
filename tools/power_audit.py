@@ -12,6 +12,9 @@
   · الصلاحيات والمكوّنات اللي بتوقّظ التطبيق، وفترة تحديث الودجت.
   · غياب أي شغل خلفي تاني: خدمات، JobScheduler، WorkManager، WakeLock، مؤقّتات.
   · مستويات compileSdk/targetSdk، وتوافق المنبّه الدقيق مع أندرويد ١٣+، وedge-to-edge.
+  · **أرضية minSdk** مقارنة بأعلى API مستعمل فعليًا في الكود (API_SYMBOLS)، و**مصدر واحد للصلاحيات**
+    (AppPermissions.kt) مقارنة بالمانيفست وبقائمة البوابة G1 — البندان اللي كانوا ناقصين ولادهم
+    العيبين اللي اتقاسوا 2026-12-11 (minSdk 24 مع java.time، وفحص صلاحيات بيتوقع ٣ والمخالف ٤).
 
 الاستخدام:
     python3 tools/power_audit.py <tree>            # جدول مقروء
@@ -46,6 +49,27 @@ MODERN = (
     ("isPowerSaveMode", 21),
     ("setExactAndAllowWhileIdle", 23),
     ("setAndAllowWhileIdle", 23),
+)
+
+# أقل API لكل رمز مستعمل في الكود. الجدول ده هو تعريف «أرضية minSdk»: لو minSdk أقل من أعلى رمز
+# موجود، البند بيفشل ويسمّي الرمز والملف. مقصود إنه أعلى حد بلا بحث عن فحص إصدار: الفحص اللي بيفشل
+# زيادة أرخص بكتير من الفحص اللي بيعدّي على كود هيكسر على جهاز المستخدم.
+API_SYMBOLS = (
+    (r"\bjava\.time\.", 26, "java.time"),
+    (r"\bjava\.nio\.file\.", 26, "java.nio.file"),
+    (r"\bjava\.util\.function\.", 24, "java.util.function"),
+    (r"NotificationChannel\(", 26, "NotificationChannel"),
+    (r"createNotificationChannel\(", 26, "createNotificationChannel"),
+    (r"setShowBadge\(", 26, "setShowBadge"),
+    (r"Notification\.Builder\(\s*[A-Za-z_][\w.]*\s*,\s*[^)]*\)", 26, "Notification.Builder(ctx, channelId)"),
+    (r"canScheduleExactAlarms\(", 31, "canScheduleExactAlarms"),
+    (r"ACTION_REQUEST_SCHEDULE_EXACT_ALARM", 31, "ACTION_REQUEST_SCHEDULE_EXACT_ALARM"),
+    (r"ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED", 31, "ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"),
+    (r"setExactAndAllowWhileIdle\(", 23, "setExactAndAllowWhileIdle"),
+    (r"setAndAllowWhileIdle\(", 23, "setAndAllowWhileIdle"),
+    (r"FLAG_IMMUTABLE", 23, "FLAG_IMMUTABLE"),
+    (r"enableEdgeToEdge\(", 21, "enableEdgeToEdge"),
+    (r"isPowerSaveMode", 21, "isPowerSaveMode"),
 )
 
 
@@ -93,6 +117,65 @@ def kt_files(root):
     return sorted(os.path.join(base, f) for f in os.listdir(base) if f.endswith(".kt"))
 
 
+APP_PERMS = os.path.join(MAIN_SRC, "AppPermissions.kt")
+GATES_PY = os.path.join("tools", "gates.py")
+
+
+def api_floor(sources_ns):
+    """(أعلى API مستعمل, [شواهد "رمز@ملف"]) — من الكود بعد شيل التعليقات والمتون النصية.
+
+    أعلى حد مقصود: رمز واحد موجود = الأرضية لازم تغطيه، حتى لو في مكان تاني محمي بفحص إصدار.
+    """
+    hits = []
+    for name in sorted(sources_ns):
+        t = sources_ns[name]
+        for pat, api, label in API_SYMBOLS:
+            if re.search(pat, t):
+                hits.append((api, label + "@" + name))
+    if not hits:
+        return 0, []
+    top = max(a for a, _ in hits)
+    return top, sorted({ev for a, ev in hits if a == top})
+
+
+def declared_permissions(root):
+    """الصلاحيات من المصدر الواحد (AppPermissions.kt)، أو [] لو الملف غايب/فاضي."""
+    p = os.path.join(root, APP_PERMS)
+    if not os.path.isfile(p):
+        return []
+    t = code_only(rd(p))
+    i = t.find("val declared")
+    if i < 0:
+        return []
+    j = t.find("(", i)
+    if j < 0:
+        return []
+    depth = 0
+    for k in range(j, len(t)):
+        if t[k] == "(":
+            depth += 1
+        elif t[k] == ")":
+            depth -= 1
+            if depth == 0:
+                return re.findall(r'"([A-Z][A-Z_]{3,})"', t[j:k])
+    return []
+
+
+def gate_allowed(root):
+    """قائمة الصلاحيات المسموحة في بوابة G1 (tools/gates.py) — أو [] لو مش مقروءة."""
+    p = os.path.join(root, GATES_PY)
+    if not os.path.isfile(p):
+        return []
+    t = rd(p)
+    m = re.search(r'def G1\(root\):(.*?)\n\ndef ', t, re.S)
+    if not m:
+        return []
+    a = re.search(r'allowed\s*=\s*\{(.*?)\}', m.group(1), re.S)
+    if not a:
+        return []
+    return re.findall(r'"android\.permission\.([A-Z_]+)"', a.group(1))
+
+
 def facts(root):
     man = rd(os.path.join(root, MANIFEST))
     perms = re.findall(r'uses-permission[^>]*android:name="([^"]+)"', man)
@@ -105,7 +188,9 @@ def facts(root):
     period = re.search(r'updatePeriodMillis="(\d+)"', widget)
     widget_period = int(period.group(1)) if period else -1
 
-    gradle = rd(os.path.join(root, BUILD_GRADLE))
+    # التعليقات بتتشال قبل قراءة الأرقام: تعليق بيقول «كان minSdk = 24» كان بيخلّي القارئ ياخد الرقم القديم
+    # ويقول PASS على قيمة مش موجودة (اتمسك 2026-12-11 على نفس التعديل اللي بيوثّق التغيير).
+    gradle = code_only(rd(os.path.join(root, BUILD_GRADLE)))
 
     def gv(k):
         m = re.search(r'\b' + k + r'\s*=\s*(\d+)', gradle)
@@ -146,17 +231,19 @@ def facts(root):
             if b in t:
                 banned.append(name + ":" + b)
 
-    # الواجهات الحديثة: كل واحدة لازم تكون داخل دالة فيها فحص إصدار، إلا لو الـAPI بتاعها
-    # أقدم من minSdk أصلًا (ساعتها الفحص مالوش معنى، ووجود API أحد من minSdk مستحيل).
+    # الواجهات الحديثة: كل واحدة موجودة بتتسجل. اللي API بتاعها فوق minSdk لازم تكون داخل دالة فيها
+    # فحص Build.VERSION.SDK_INT؛ واللي API بتاعها ≤ minSdk مش محتاجة فحص أصلًا (بس بتفضل محسوبة،
+    # عشان البند ما يبقاش PASS على صفر بعد ما minSdk طلع لـ٣٣ — «PASS على صفر = تدليس»).
     modern = []
     for name, t in sources_ns.items():
         for sym, api in MODERN:
-            if sym not in t or api <= min_sdk:
+            if sym not in t:
                 continue
             guarded = any(sym in body and "Build.VERSION.SDK_INT" in body for _, body in fun_blocks(t))
-            modern.append({"file": name, "symbol": sym, "api": api, "guarded": guarded})
+            modern.append({"file": name, "symbol": sym, "api": api, "guarded": guarded, "needs": api > min_sdk})
 
     main_activity = sources.get("MainActivity.kt", "")
+    floor, floor_ev = api_floor(sources_ns)
     per_day = prayer_count + (24.0 / friday_every if friday_every else 0.0)
     exact_per_day = prayer_count + ((24.0 / friday_every) if (friday_every and friday_exact) else 0.0)
     inexact_per_day = per_day - exact_per_day
@@ -181,11 +268,16 @@ def facts(root):
         "permissions": sorted(p.rsplit(".", 1)[-1] for p in perms),
         "widget_period_ms": widget_period,
         "banned": sorted(banned),
-        "modern_unguarded": [m for m in modern if not m["guarded"]],
+        "modern_unguarded": [m for m in modern if m["needs"] and not m["guarded"]],
         "modern_count": len(modern),
+        "modern_above": len([m for m in modern if m["needs"]]),
         "compile_sdk": gv("compileSdk"),
         "target_sdk": gv("targetSdk"),
         "min_sdk": min_sdk,
+        "api_floor": floor,
+        "api_floor_evidence": floor_ev,
+        "declared_permissions": declared_permissions(root),
+        "gate_allowed": gate_allowed(root),
         "use_exact_alarm": any(p.endswith("USE_EXACT_ALARM") for p in perms),
         "schedule_exact_alarm_max_sdk": (re.search(r'SCHEDULE_EXACT_ALARM"[^>]*maxSdkVersion="(\d+)"', man) or [None, None])[1],
         "edge_to_edge": "enableEdgeToEdge(" in main_activity and "windowInsetsPadding(WindowInsets.safeDrawing)" in main_activity,
@@ -210,10 +302,25 @@ def audit(root):
     out.append(("energy_no_wakelock_permission", not bad_perm, "صلاحيات ممنوعة: %s" % (bad_perm or "لا شيء")))
     out.append(("energy_widget_no_timer", f["widget_period_ms"] == 0,
                 "updatePeriodMillis=%d" % f["widget_period_ms"]))
-    out.append(("energy_modern_apis_guarded", not f["modern_unguarded"],
-                "%d واجهة حديثة، غير محمية: %s" % (f["modern_count"], f["modern_unguarded"][:3] or "لا شيء")))
-    out.append(("compat_sdk_levels", f["compile_sdk"] == 36 and f["target_sdk"] == 36 and f["min_sdk"] == 24,
+    out.append(("energy_modern_apis_guarded",
+                f["modern_count"] > 0 and not f["modern_unguarded"],
+                "%d واجهة حديثة موجودة · %d منها فوق minSdk · غير محمي: %s"
+                % (f["modern_count"], f["modern_above"], f["modern_unguarded"][:3] or "لا شيء")))
+    out.append(("compat_sdk_levels", f["compile_sdk"] == 36 and f["target_sdk"] == 36 and f["min_sdk"] == 33,
                 "compileSdk=%d targetSdk=%d minSdk=%d" % (f["compile_sdk"], f["target_sdk"], f["min_sdk"])))
+    # 2026-12-11 (قرار المالك: أرضية أندرويد ١٣): minSdk مش رقم يتنقل لوحده — لازم يغطي أعلى API
+    # مستعمل في الكود فعلًا. قبل البند ده كان minSdk=24 وjava.time (26) شغالة في ٢٠ ملف، ومفيش حاجة شافتها.
+    out.append(("compat_min_sdk_covers_apis", f["api_floor"] > 0 and f["min_sdk"] >= f["api_floor"],
+                "minSdk=%d · أعلى API مستعمل=%d · %s" % (f["min_sdk"], f["api_floor"],
+                                                          "، ".join(f["api_floor_evidence"][:4]) or "مفيش رمز مقيس")))
+    # 2026-12-11: الصلاحيات كانت متعرّفة في ٤ أماكن بإجابتين مختلفتين (المانيفست ٤ · البوابة ٤ · فحص
+    # perm_declared ٣ · نص شاشة الصلاحيات ٣). البند ده بيمنع التعارض يتكرر: كلهم لازم يساووا AppPermissions.kt.
+    perms_same = (len(f["declared_permissions"]) > 0
+                  and set(f["declared_permissions"]) == set(f["permissions"]) == set(f["gate_allowed"]))
+    out.append(("compat_permissions_single_source", perms_same,
+                "AppPermissions=%d · المانيفست=%d · البوابة=%d%s" % (
+                    len(f["declared_permissions"]), len(f["permissions"]), len(f["gate_allowed"]),
+                    "" if perms_same else " · المانيفست=%s · البوابة=%s" % (f["permissions"], f["gate_allowed"]))))
     out.append(("compat_exact_alarm_permission", f["use_exact_alarm"] and f["schedule_exact_alarm_max_sdk"] == "32",
                 "USE_EXACT_ALARM=%s SCHEDULE_EXACT_ALARM maxSdkVersion=%s"
                 % (f["use_exact_alarm"], f["schedule_exact_alarm_max_sdk"])))
@@ -238,9 +345,12 @@ def render(f):
         ("صلاحيات", " · ".join(f["permissions"])),
         ("فترة تحديث الودجت", "%d ms" % f["widget_period_ms"]),
         ("شغل خلفي ممنوع", " · ".join(f["banned"]) or "لا شيء"),
-        ("واجهات حديثة محمية", "%d كلها محمية" % f["modern_count"] if not f["modern_unguarded"]
-            else "%d، غير محمي: %s" % (f["modern_count"], f["modern_unguarded"])),
+        ("واجهات حديثة محمية", "%d موجودة · %d فوق minSdk · غير محمي: %d" % (f["modern_count"], f["modern_above"], len(f["modern_unguarded"]))),
         ("compileSdk/targetSdk/minSdk", "%d / %d / %d" % (f["compile_sdk"], f["target_sdk"], f["min_sdk"])),
+        ("أرضية API المستعملة", "%d (minSdk %d) — %s" % (f["api_floor"], f["min_sdk"],
+                                                    "مغطاة" if f["min_sdk"] >= f["api_floor"] else "أقل من المطلوب")),
+        ("مصدر الصلاحيات", "AppPermissions=%d · المانيفست=%d · البوابة=%d" % (
+            len(f["declared_permissions"]), len(f["permissions"]), len(f["gate_allowed"]))),
         ("USE_EXACT_ALARM / SCHEDULE maxSdk", "%s / %s" % (f["use_exact_alarm"], f["schedule_exact_alarm_max_sdk"])),
         ("edge-to-edge", "نعم" if f["edge_to_edge"] else "لا"),
     ]

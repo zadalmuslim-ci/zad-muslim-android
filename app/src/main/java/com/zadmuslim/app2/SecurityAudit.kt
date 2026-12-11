@@ -74,14 +74,10 @@ object SecurityAudit {
         for (c in (pi.providers ?: emptyArray())) comps.add(ExportedPolicy.Comp("provider", c.name, c.exported, c.readPermission ?: c.writePermission))
         val surface = ExportedPolicy.surface(comps)
 
-        val schemes = Guard.safe("sec-sig", 0) {
-            val si = pi.signingInfo ?: return@safe 0
-            var n = 0
-            if (si.apkContentsSigners.isNotEmpty()) n += 2                 // v2/v3 block present in the APK
-            if (android.os.Build.VERSION.SDK_INT >= 28 && si.hasMultipleSigners()) n += 0
-            if (android.os.Build.VERSION.SDK_INT >= 28 && si.signingCertificateHistory.isNotEmpty()) n += 1
-            n
-        }
+        // 2026-12-11 (F20/F21): البند كان بيعدّ «خطط» مش توقيع: `signingCertificateHistory` تاريخ تدوير الشهادة،
+        // وسطر `n += 0` كان ميت، فالبند ما كانش ينفع يفشل — تدليس. دلوقتى بيقرا بلوك توقيع الـAPK نفسه
+        // (v2 = 0x7109871a، v3 = 0xf05368c0) وبيسمّى اللى لقاه، ولو مش قادر يقرا الملف بيقول «مش مقيس».
+        val scheme = Guard.safe("sec-sig", null as ApkScheme.Found?) { ApkScheme.of(java.io.File(app.sourceDir)) }
         val pk = packKeyState()
         val storage = scanStorage(ctx).size
         listOf(
@@ -90,7 +86,7 @@ object SecurityAudit {
             Item("sec_allow_backup", !allowBackup, if (allowBackup) "allowBackup=true" else "allowBackup=false"),
             Item("sec_exported", surface.unguarded.isEmpty(), "exported=${surface.exported} unguarded=${surface.unguarded.size} [" + surface.names.joinToString("; ") + "]"),
             Item("sec_cleartext", !cleartext, if (cleartext) "cleartext=true" else "cleartext=false"),
-            Item("sec_signature_scheme", schemes >= 2, "schemes=$schemes"),
+            Item("sec_signature_scheme", scheme?.signedV2orV3 == true, scheme?.line() ?: "مش مقيس: مش قادر أقرا ملف الـAPK"),
             Item("sec_keys_sealed", packKeyOk(pk.first, pk.second, pk.third), "deks=${pk.third.size} sealed=${pk.first.sorted()} open=${pk.second.sorted()}"),
             // 2026-12-11 (F11): مفتاح الجهاز اتغيّر ⇒ الحالة القديمة اتحفظت في enc/stale. ده مش «نضيف» ولا «ضياع صامت».
             Item("sec_state", CryptoStore.stale.isEmpty(), "stale=" + CryptoStore.stale.size),

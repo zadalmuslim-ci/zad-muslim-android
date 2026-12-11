@@ -292,7 +292,12 @@ android {
   // بفلاج صريح -Pzad.testBuildType=ciTest من غير ما نغيّر الافتراضي لأي بناء تاني.
   testBuildType = (project.findProperty("zad.testBuildType") as String?) ?: "debug"
   defaultConfig {
-    applicationId = "com.zadmuslim.app2"; minSdk = 24; targetSdk = 36; versionCode = 1; versionName = "1.0.0"; testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    // 2026-12-11: versionCode من مكان واحد: ١٠٠ + رقم بناء الـCI (ZAD_BUILD أو خاصية zad.build).
+    // أي نسخة تتبعت لمحمد لازم تبقى أعلى من اللي على جهازه، وكل بناء بيزيد ١ تلقائيًا.
+    val zadBuild = (providers.environmentVariable("ZAD_BUILD").orNull
+        ?: providers.gradleProperty("zad.build").orNull)?.toIntOrNull() ?: 0
+    applicationId = "com.zadmuslim.app2"; minSdk = 24; targetSdk = 36
+    versionCode = 100 + zadBuild; versionName = "1.0.0"; testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     // بصمة شهادة الـCI. فاضية في كل build type غير ciTest (الـworkflow بيبني ciTest بـ-Pzad.ciCertSha).
     buildConfigField("String", "CI_CERT_SHA", "\"" + ciCertSha + "\"")
   }

@@ -456,7 +456,13 @@ object CryptoStore {
         }
     }
     /** 2026-12-11: الـAAD هو اسم الملف (F4)، والعدّاد جوّه البلوب (F4)، والفشل بيتحفظ وبيتسجل (F11). */
-    fun read(name: String): ByteArray? { val f = File(dir, name); if (!f.isFile) return null
+    fun read(name: String): ByteArray? {
+        /* 2026-12-11 (red team، المصرف التالت، كان مفتوح لحد هنا): الحراسة كانت على `commit` بس. `read`
+           كانت لسه بتحوّل الاسم مسارًا: `read("../zad_corpus.pack")` بيفتح ملف بره المجلد، والاسم المتخزن
+           في `stale/` محمي، لكن **المصدر** مش محمي — ولما الفك يفشل `keepStale` بينقل الملف من مكانه.
+           يعني قراءة واحدة باسم فيه `../` بتشيل الكوربس. التحقق هنا قبل أي `File(dir, name)` وقبل `keepStale`. */
+        if (!nameOk(name)) { ErrLog.log("STATE", "enc-read: refused name " + LogRedact.clean(name).take(80)); return null }
+        val f = File(dir, name); if (!f.isFile) return null
         var legacy = false
         val raw = Guard.safe("enc-read", null as ByteArray?) { SafeRead.bytesOrNull(f, SafeRead.MAX_PACK)?.let { b ->
             KeyHolder.keys.decrypt(b, name) ?: KeyHolder.keys.decrypt(b, "").also { if (it != null) legacy = true } } }

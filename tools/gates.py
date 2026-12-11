@@ -109,10 +109,26 @@ def G1(root):
         mf = manifest_files(root)
         return None, ("المانيفست اللي اتقرا مفيهوش ولا صلاحية (%s) — البوابة بتبص على الملف الغلط، "
                       "غير مقيس" % (mf[0] if mf else "?"))
-    allowed = {"android.permission.POST_NOTIFICATIONS", "android.permission.SCHEDULE_EXACT_ALARM",
-               "android.permission.RECEIVE_BOOT_COMPLETED", "android.permission.USE_EXACT_ALARM"}
-    unknown = [p for p in perms if p not in allowed]
-    return (not bad and not unknown), f"perms={len(perms)} غير_مسجّلة={unknown} network={bad}"
+    # 2026-12-11: القايمة بقت في مكان واحد (tools/permissions.json) بسبب مكتوب لكل صلاحية،
+    # والعدد بيتحسب منها مش مكتوب بالإيد. صلاحية زيادة في المانيفست = FAIL، وصلاحية مسجّلة
+    # ومالهاش وجود في المانيفست = FAIL كمان (قايمة بتكدب في الاتجاه التاني).
+    import json as _json
+    reg_p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "permissions.json")
+    if not os.path.isfile(reg_p):
+        return None, "tools/permissions.json مش موجود — الصلاحيات مش مسجّلة في مكان واحد (N/A مش PASS)"
+    try:
+        reg = _json.loads(open(reg_p, encoding="utf-8").read())
+    except Exception as e:
+        return False, "tools/permissions.json مش مقروء: %s" % e
+    declared = reg.get("permissions") or {}
+    if not declared:
+        return False, "tools/permissions.json مفيهوش صلاحيات معلنة"
+    unknown = [p for p in perms if p not in declared]
+    absent = [p for p in declared if p not in perms]
+    bad = [p for p in perms if any(k in p for k in (reg.get("banned_substrings") or {}))]
+    ok = not bad and not unknown and not absent
+    return ok, ("perms=%d/%d مسجّلة · غير_مسجّلة=%s · مسجّلة_وغايبة=%s · ممنوعة=%s"
+                % (len(perms) - len(unknown), len(declared), unknown, absent, bad))
 
 def G2(root):
     """المكوّنات المكشوفة: كل exported=true لازم معاه permission"""
@@ -1025,7 +1041,7 @@ def _plant_file(base, rel, text):
 def _put(base, k, v):
     """يكتب ملف فى الشجرة الصناعية. المفتاح ممكن يكون مسار نسبى زى res/xml/widget_info.xml."""
     app = os.path.join(base, "app", "src", "main")
-    if k in ("MushafFlow.kt", "DesignSpec.kt"):
+    if k in ("MushafFlow.kt", "DesignSpec.kt", "CertPolicy.kt"):
         d = os.path.join(app, "java", "com", "zadmuslim", "app2")
         os.makedirs(d, exist_ok=True)
         p2 = os.path.join(d, k)
@@ -3901,32 +3917,91 @@ def _cert_sha256(ks, pwfile, alias):
     return None, "مفيش SHA256 فى مخرجات keytool (كلمة سر أو اسم مفتاح غلط؟)"
 
 
-def G80(root):
-    cp = os.path.join(root, "app/src/main/java/com/zadmuslim/app2/CertPolicy.kt")
+def _g80_pin(root):
+    """(البصمة أو None, السبب, الحالة) من CertPolicy.kt — الملف اللي SignatureGuard بياخد منه الثابت."""
+    app2 = os.path.join(root, "app/src/main/java/com/zadmuslim/app2")
+    cp = os.path.join(app2, "CertPolicy.kt")
     if not os.path.isfile(cp):
-        # N/A مسموح بس لو الشجرة مش شجرة تطبيق أصلًا. لو app/src/main/java موجود والملف مش موجود
-        # يبقى الملف اتشال أو اتغيّر اسمه — ده FAIL، مش N/A، وإلا البوابة تختفي للأبد.
-        if os.path.isdir(os.path.join(root, "app/src/main/java")):
-            return False, "CertPolicy.kt مش موجود — الملف اتشال أو اتغيّر اسمه (مش N/A)"
-        return None, "شجرة من غير تطبيق — مفيش CertPolicy.kt (N/A)"
-    m = re.search(r'EXPECTED_CERT_SHA256\s*=\s*"([0-9a-fA-F]{64})"', rd(cp))
-    if not m: return False, "مفيش EXPECTED_CERT_SHA256 مقروء فى CertPolicy.kt"
-    pin = m.group(1).lower()
-    ks, pw = _signing_key(root)
-    if not os.path.isfile(ks): return False, "الكيستور مش موجود: " + ks + " (ظبّط ZAD_STORE_FILE)"
-    if not os.path.isfile(pw): return False, "ملف كلمة السر مش موجود: " + pw + " (ظبّط ZAD_STORE_PASSWORD_FILE)"
-    fp, why = _cert_sha256(ks, pw, os.environ.get("ZAD_KEY_ALIAS") or "zad")
-    if fp is None: return False, why + " · الكيستور=" + ks
+        # شجرة الفحص الذاتي الصناعية بتبني app2 من غير كود التطبيق الحقيقي: «مش مقاسة»، مش «فشلت».
+        if not os.path.isfile(os.path.join(app2, "MainActivity.kt")):
+            return None, "الشجرة مش فيها كود التطبيق الحقيقي — البوابة مش مقاسة (N/A مش PASS)", "synthetic"
+        return None, "CertPolicy.kt مش موجود: " + cp, "missing"
+    m = re.search(r'EXPECTED_CERT_SHA256\s*(?::\s*String)?\s*=\s*"([0-9a-fA-F]{64})"', rd(cp))
+    if not m:
+        return None, "مفيش EXPECTED_CERT_SHA256 بشكل ٦٤ خانة hex في CertPolicy.kt", "missing"
+    return m.group(1).lower(), "", "ok"
+
+
+def _g80_key():
+    """(كيستور, كلمة سر, المسارات اللي دوّرنا فيها) بنفس ترتيب app/build.gradle.kts."""
+    ks_c = [os.environ.get("ZAD_STORE_FILE"),
+            "/downloads/zadbuild/keys/zad-release.jks",
+            "/tmp/kt/keys/zad-release.jks"]
+    ks = next((k for k in ks_c if k and os.path.isfile(k)), None)
+    if ks is None:
+        return None, None, [k for k in ks_c if k]
+    pw_c = [os.environ.get("ZAD_STORE_PASSWORD_FILE"),
+            os.path.join(os.path.dirname(ks), "store.pw"),
+            "/tmp/kt/keys/store.pw"]
+    pw = next((p for p in pw_c if p and os.path.isfile(p)), None)
+    return ks, pw, [p for p in pw_c if p]
+
+
+def _g80_cert_sha256(ks, pwfile, alias):
+    """بصمة شهادة المفتاح اللي هيوقّع، من keytool. (None, السبب) لو ما اتقريتش."""
+    import subprocess
+    try:
+        pw = open(pwfile, encoding="utf-8").read().strip()
+    except Exception as e:
+        return None, "كلمة السر مش مقروءة: " + pwfile + " (" + e.__class__.__name__ + ")"
+    for args in ([alias] if alias else []) + [None]:
+        cmd = ["keytool", "-list", "-v", "-keystore", ks, "-storepass", pw]
+        if args:
+            cmd += ["-alias", args]
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+        except FileNotFoundError:
+            return None, "keytool مش موجود (محتاج JDK على البوكس)"
+        except Exception as e:
+            return None, "keytool: " + e.__class__.__name__
+        m = re.search(r"SHA256:\s*((?:[0-9A-Fa-f]{2}:){31}[0-9A-Fa-f]{2})", r.stdout)
+        if m:
+            return m.group(1).replace(":", "").lower(), ""
+    return None, "مفيش SHA256 في مخرجات keytool (كلمة سر أو اسم مفتاح غلط؟)"
+
+
+def G80(root):
+    """2026-12-11: النسخة الأنضج — بتفشل كمان على pin مكان بديل، ومش بترجع PASS من غير كيستور."""
+    pin, why, state = _g80_pin(root)
+    if state == "synthetic":
+        return None, why
+    if pin is None:
+        return False, why
+    # مكان بديل (كل الخانات زي بعضها) = الـpin متعطّل، وده عيب على أي بوكس حتى بلا كيستور.
+    if len(set(pin)) == 1:
+        return False, "الثابت مكان بديل مش بصمة: " + pin + " — التوقيع مش متقيس"
+    ks, pw, tried = _g80_key()
+    if ks is None:
+        return None, ("مفيش كيستور على الجهاز — المقارنة مش مقاسة (N/A مش PASS) · دوّرنا في: "
+                      + " · ".join(tried) + " · ظبّط ZAD_STORE_FILE")
+    if pw is None:
+        return False, ("الكيستور موجود (" + ks + ") وملف كلمة السر مش موجود · دوّرنا في: "
+                       + " · ".join(tried) + " · ظبّط ZAD_STORE_PASSWORD_FILE")
+    fp, why = _g80_cert_sha256(ks, pw, os.environ.get("ZAD_KEY_ALIAS") or "zad")
+    if fp is None:
+        return False, why + " · الكيستور=" + ks
     if fp != pin:
-        return False, "الكيستور=" + fp + " · الثابت=" + pin + " — الإصدار هيطلع بمحتوى مقفول"
+        return False, ("الكيستور=" + fp + " · الثابت=" + pin
+                       + " — الإصدار هيطلع بمحتوى مقفول والتطبيق بيدخل الوضع الآمن · الكيستور=" + ks)
     return True, "الكيستور=" + fp + " · الثابت=" + pin
 
 
 GATES.append(("G80", "بصمة الكيستور تطابق الـpin الثابت", G80))
 # كاناري G80: الـpin الثابت بيتغيّر لحرف واحد، والبوابة لازم تفشل لأن الكيستور الحقيقي مش هيطابقه
-CANARY["G80"] = ("__edit__", [("app/src/main/java/com/zadmuslim/app2/CertPolicy.kt",
-                               'EXPECTED_CERT_SHA256 = "0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad4"',
-                               'EXPECTED_CERT_SHA256 = "0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad5"')])
+# 2026-12-11: الكاناري بيزرع pin مكان بديل (كل الخانات زي بعضها) — البوابة بتفشل بسببه على أي بوكس،
+# مش بشرط وجود كيستور. الكاناري القديم (تعديل خانة واحدة) ما كانش بيتلقط على بوكس بلا كيستور.
+CANARY["G80"] = ("__files__", [("CertPolicy.kt",
+    'object CertPolicy { const val EXPECTED_CERT_SHA256 = "' + "0" * 64 + '" }')])
 
 
 
