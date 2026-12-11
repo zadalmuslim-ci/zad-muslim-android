@@ -184,8 +184,20 @@ object Registry {
             }) { ZadGlassPage { TalqeenScreen() } })
         val skip = hand.map { it.id }.toSet()
         lastSkip = skip
-        return hand + genDefs(skip)
+        val gen = genDefs(skip)
+        // 2026-12-11 (قرار المالك): الشاشة اللي مالهاش محتوى متتعرضش — الشاشة اللي بتفتح على
+        // «تعذّر التحميل» مش شاشة، دي باب مقفول. مفيش شاشة بتتشال من السجل، بتتخبى من العرض بس.
+        lastHidden = gen.filterNot { Showable.yes(it.id, false) }.map { it.id }
+        return hand + gen.filter { Showable.yes(it.id, false) }
     }
+
+    var lastHidden: List<String> = emptyList()
+}
+
+/** المعروض = اليدوي، أو له مدخل في screens_snap، أو له مسار تنقّل قديم معروف. */
+object Showable {
+    fun yes(id: String, hand: Boolean): Boolean =
+        hand || Snaps.map.containsKey(id) || LegacyRoutes.destinations.containsKey(id)
 }
 
 fun rowsOf(v: Any?, f: (Map<*, *>) -> Row): List<Row> = Casts.listOr(v)?.mapNotNull { Casts.mapOr(it)?.let(f) } ?: emptyList()

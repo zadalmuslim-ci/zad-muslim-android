@@ -35,8 +35,13 @@ fun RoutedLegacyScreen(id: String, destination: String, title: String = id) {
         Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(dpx(ZadIdentity.space(4))))
         Text("هذا المدخل يفتح القسم الحالي. النص المحفوظ القديم متاح منفصلًا، وقد لا يطابق حالة التطبيق الآن.", modifier = Modifier.padding(dpx(ZadIdentity.space(4))))
         ZadTextButton({ Nav.go(destination, 1) }, modifier = Modifier.testTag("route_open_$id")) { Text("افتح القسم") }
-        ZadTextButton({ archive = !archive }, modifier = Modifier.testTag("route_archive_$id")) { Text(if (archive) "إخفاء النص القديم" else "عرض النص القديم") }
-        if (archive) Box(Modifier.weight(1f)) { ContentScreen(id) }
+        // 2026-12-11 (قرار المالك): زر الأرشيف يظهر بس لو فيه أرشيف فعلًا — شاشة أرشيفها فاضي
+        // بتفتح على صندوق فاضي، والزر بيوعد بحاجة مش موجودة.
+        val hasArchive = Snaps.map.containsKey(id)
+        if (hasArchive) {
+            ZadTextButton({ archive = !archive }, modifier = Modifier.testTag("route_archive_$id")) { Text(if (archive) "إخفاء النص القديم" else "عرض النص القديم") }
+            if (archive) Box(Modifier.weight(1f)) { ContentScreen(id) }
+        }
     }
 }
 
