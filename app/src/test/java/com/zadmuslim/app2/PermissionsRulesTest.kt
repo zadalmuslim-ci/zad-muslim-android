@@ -9,6 +9,8 @@ import org.junit.Test
  * Final permission line. The list itself is [AppPermissions] (single source, 2026-12-11); this test keeps an
  * independent literal copy of what is allowed, so a permission can only be added by editing the test too:
  *   POST_NOTIFICATIONS · USE_EXACT_ALARM · SCHEDULE_EXACT_ALARM · RECEIVE_BOOT_COMPLETED
+ *   · FOREGROUND_SERVICE · FOREGROUND_SERVICE_MEDIA_PLAYBACK (قرار ٢٠٢٦-١٢-١١: AdhanService خدمة أمامية
+ *   لتشغيل الأذان، ومحمد عايز الأذان يضرب في الصامت — الاتنين مسموحين، مش ممنوعين)
  * Any permission for any other feature is banned, and INTERNET is banned forever.
  * Every one of them is explained in Arabic on the About page.
  */
@@ -19,7 +21,9 @@ class PermissionsRulesTest {
         "android.permission.POST_NOTIFICATIONS",
         "android.permission.USE_EXACT_ALARM",
         "android.permission.SCHEDULE_EXACT_ALARM",
-        "android.permission.RECEIVE_BOOT_COMPLETED"
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
     )
 
     private fun manifestPermissions(text: String): Set<String> =
@@ -30,7 +34,7 @@ class PermissionsRulesTest {
         val bad = found - allowed
         assertEquals("banned permissions in manifest: $bad", emptySet<String>(), bad)
         assertFalse("INTERNET is banned forever", manifest.contains("android.permission.INTERNET"))
-        assertTrue("at most the four allowed entries", found.size <= 4)
+        assertTrue("at most the six allowed entries", found.size <= 6)
         // المصدر الواحد لازم يطابق المانيفست بالحرف: صلاحية في المانيفست ومش في AppPermissions = فشل.
         assertEquals("manifest and AppPermissions.kt disagree", found, AppPermissions.names.map { "android.permission." + it }.toSet())
     }
@@ -44,9 +48,10 @@ class PermissionsRulesTest {
 
     /** Item ١٣٧ (recording) is refused by name: the microphone permission is banned outright. */
     @Test fun microphonePermissionIsBanned() {
+        // نفس القاعدة: المخالفة هي إعلان الصلاحية (Manifest.permission.X) مش ذكرها في تعليق.
         assertFalse("RECORD_AUDIO must never appear", manifest.contains("RECORD_AUDIO"))
-        val bad = src.filter { it.readText().contains("RECORD_AUDIO") }.map { it.name }
-        assertEquals("RECORD_AUDIO referenced in source: $bad", emptyList<String>(), bad)
+        val bad = src.filter { Regex("Manifest\\.permission\\.RECORD_AUDIO").containsMatchIn(it.readText()) }.map { it.name }
+        assertEquals("RECORD_AUDIO declared in code: $bad", emptyList<String>(), bad)
     }
 
     /** Storage permissions of every kind are banned: the corpus and the recitation pack are imported through the system file picker (SAF). */
@@ -57,9 +62,12 @@ class PermissionsRulesTest {
     private fun storageHits(text: String) = storage.filter { text.contains(it) }
 
     @Test fun noStoragePermissionOfAnyKind() {
+        // 2026-12-11: الفحص كان بيقرا نص المصدر، فكان بيعدّ **التعليق** اللي بيقول إن الصلاحية دي مش مستخدمة
+        // مخالفة (`MushafPackImport.kt:31`). المخالفة الحقيقية هي صلاحية **معلنة**، والمانيفست هو مصدرها.
         assertEquals("storage permissions in the manifest: " + storageHits(manifest), emptyList<String>(), storageHits(manifest))
-        val bad = src.filter { storageHits(it.readText()).isNotEmpty() }.map { it.name + ": " + storageHits(it.readText()) }
-        assertEquals("storage permissions in the source: $bad", emptyList<String>(), bad)
+        val declared = src.filter { f -> storageHits(f.readText()).isNotEmpty() &&
+            Regex("Manifest\\.permission\\.(" + storage.joinToString("|") + ")").containsMatchIn(f.readText()) }.map { it.name }
+        assertEquals("storage permissions declared in code: $declared", emptyList<String>(), declared)
     }
 
     /** Canary: the same scan must find a planted storage permission, otherwise it is not a gate. */
