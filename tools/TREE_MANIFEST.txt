@@ -32,7 +32,7 @@ a93fc69b146d83f64a6aac3748d479c79b85124c84c6fa1c765522450933162c  ./app/src/main
 2ae3c07843a2b9d52bed3f7070e8398de9ee581ad7ff73257e919104710fb48d  ./app/src/main/assets/asma.js
 6f84dc4fd11585666e3302c8bf05c35f0392a0711ac312337efe068fb97aafa9  ./app/src/main/assets/azkar.js
 803dee27b5a9ddf866112eac2f8a34e5bd83ca08015ec4acaaffeba25a378352  ./app/src/main/assets/basmala.txt
-2f313f4a07b12388cf38e208459a7209311d1e4104c9f35ded43b07bd312800a  ./app/src/main/assets/bid_index.js
+35e3f85724794424770fa51a27320c41015ed55625c52f45befc4167c4645465  ./app/src/main/assets/bid_index.js
 c41470a04134e9e717f146bb0107af352e6b7242d355d97efb87c2c7e561a6f6  ./app/src/main/assets/bz_index.js
 b9faf4c981e1935bfbeda931857c269a000ec380b66daffeb2aa21af82773a9f  ./app/src/main/assets/bzd_index.js
 f0a810fd85c475be708a228643a22c4b1a8a463db85a556f9d33be549952cd22  ./app/src/main/assets/bzj_index.js
