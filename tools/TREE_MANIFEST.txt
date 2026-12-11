@@ -11,6 +11,7 @@ a29fb9b469fea72b03ef16194649aa25ad02c19d0c439a2dd9ba89b516d24c45  ./.github/work
 5ab7da7bd4d970809b0a68f99126fb266635a8921331c3700a9dfb69be961703  ./.github/workflows/release-size.yml
 edf58b92ec0796dd2322316ef8cde13a928849f1a52971f0803475a84304312f  ./.github/workflows/single-test.yml
 81870da645e4a62e30f9711e177e79e4e6238d3523665e48f4bbdf16892faaa9  ./.github/workflows/spell-report.yml
+22a5bd7d14cda4e980edb5e691491f4f328ace10b257532de024ec86f4409f47  ./.github/workflows/ui-audit.yml
 6e4403bb3e92e1b9903c6adf61071257119189becddc79f1a356954e759bd69f  ./.github/workflows/verify.yml
 77003c89d1580af97ba4ebbc048c444f4943dea80e658f048994c4232cd3365f  ./.gitignore
 ad15943a906488675ce71ade4a92f97036dd26fd6df32e8114433523645d78c5  ./ASSETS_SIZES.txt
@@ -1397,6 +1398,7 @@ daf9c01c0114a2ee2936a176841fbdbc57fe69851b0e809355c1b4f85eef8964  ./tools/tashke
 3711897b9b879d05fae8fb40cf774dcd9a2525e3d9088b8e279d1fee2d03834a  ./tools/tokens_gate.py
 42cd2d1309a7d70e9b528d3550bdc5c2fb7af40c65d42969951d0a25aab18d3c  ./tools/topics_build.py
 43ce5518ea59037b4a13886a0a5c82bfeb767bdb46c5ef58041f2decef4f7913  ./tools/ui_audit.py
+a106ef0aca63554fd1bad5642ad1473829614f0871cf5ea1ffb4fa346fad2730  ./tools/ui_pins.json
 8c7d479fb0f097b8973042685b4e11b1569875bc7ea23f742e27789e69d0300b  ./tools/unref_analyse.py
 2902b2fc678c3ea606ea231e63c7b6a7f07b7c5f06f0c504b6dbd7cf2465332f  ./tools/unref_integrity.py
 1b77d833edce1abde4988c4c3f45fac23f178d4dda4de429d43716556509eeda  ./tools/v17_accepted_all_drops.txt

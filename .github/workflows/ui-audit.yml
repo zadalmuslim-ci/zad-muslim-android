@@ -1,0 +1,32 @@
+# بوابة الواجهة: tools/ui_audit.py gate — بتمنع أي شجرة من غير tools/ui_pins.json،
+# وأي ملف واجهة اتغيّر من غير ما يتثبّت (pin) في نفس الـPR.
+name: UI audit
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ui-audit:
+    name: "ui_audit.py gate"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: The pins file is tracked
+        run: |
+          set -euo pipefail
+          test -f tools/ui_pins.json || { echo "FAIL: tools/ui_pins.json مش موجود في الشجرة"; exit 1; }
+          git ls-files --error-unmatch tools/ui_pins.json
+      - name: Gate
+        run: |
+          set -euo pipefail
+          python3 tools/ui_audit.py gate . 2>&1 | tail -20
