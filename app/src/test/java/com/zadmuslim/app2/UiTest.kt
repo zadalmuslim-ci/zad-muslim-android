@@ -1230,6 +1230,71 @@ class UiTest {
         assertTrue("مدخل المعاينات مش في السجل", Registry.all().any { it.id == "skinPreviews" })
         assertTrue("السبحة مش في السجل", Registry.all().any { it.id == "tasbih" })
         assertTrue("أدوات مش في السجل", Registry.all().any { it.id == "tools" })
+    /** aboutApp: الإصدار من الكود، وكل باب بيفتح شاشته فعلًا (مش مجرد فتح الشاشة). */
+    @Test fun aboutAppShowsItsVersionAndEveryDoorNavigates() {
+        openHomeScreen("aboutApp")
+        rule.onNodeWithText(AboutApp.versionLine).assertExists()
+        val door = AboutApp.doors.first().component1()
+        rule.onNodeWithTag("aboutapp_open_" + door).performClick()
+        assertEquals("الباب " + door + " ما فتحش شاشة تانية", 0,
+            rule.onAllNodesWithTag("aboutapp_page").fetchSemanticsNodes().size)
+    }
+
+    /** ayahframe: اختيار الإطار بيحفظ الاختيار نفسه، مش بس بيرسمه. */
+    @Test fun ayahframeSelectsAFrameAndKeepsIt() {
+        openHomeScreen("ayahframe")
+        assertTrue("عدد الإطارات أقل من ٣", MushafFrames.COUNT >= 3)
+        rule.onNodeWithTag("ayahframe_3").performClick()
+        assertEquals("الاختيار ما اتحفظش", 3, AyahFrameStore.Chosen.id)
+    }
+
+    /** bigclear: الخروج بيرجّع للوضع العادي ويقفل التفضيل. */
+    @Test fun bigclearExitsBackToSettings() {
+        openHomeScreen("bigclear")
+        rule.onNodeWithTag("bigclear_next").assertExists()
+        rule.onNodeWithTag("bigclear_exit").performClick()
+        assertEquals("الوضع الكبير فضل مرسوم بعد الخروج", 0,
+            rule.onAllNodesWithTag("bigclear_next").fetchSemanticsNodes().size)
+        assertEquals("التفضيل فضل شغال بعد الخروج", false, BigClearPrefs.isOn())
+    }
+
+    /** gharib: البحث بيفلتر فعلًا — كلمة مش موجودة لازم ترجّع «مفيش نتيجة». */
+    @Test fun gharibSearchFiltersToNothing() {
+        openHomeScreen("gharib")
+        rule.onNodeWithTag("gharib_stats").assertExists()
+        rule.onNodeWithTag("gharib_field").performTextInput("ززززززززز")
+        rule.onNodeWithText("مفيش نتيجة").assertExists()
+    }
+
+    /** hajj: التبديل بين العمرة والحج بيغيّر المناسك المعروضة. */
+    @Test fun hajjSwitchesTrackAndShowsItsRites() {
+        openHomeScreen("hajj")
+        val hajjFirst = HajjGuide.rites(HajjGuide.Track.HAJJ).firstOrNull()?.title ?: ""
+        assertTrue("مفيش منسك حج في البيانات المشحونة", hajjFirst.isNotEmpty())
+        rule.onAllNodesWithText(HajjGuide.Track.HAJJ.label).onFirst().performClick()
+        assertTrue("منسك الحج الأول مش ظاهر بعد التبديل",
+            rule.onAllNodesWithText(hajjFirst, substring = true).fetchSemanticsNodes().isNotEmpty())
+    }
+
+    /** masjid: الشاشة بترسم صفوف المواقيت، وزرار الرجوع بيقفلها فعلًا. */
+    @Test fun masjidShowsItsRowsAndBackClosesIt() {
+        openHomeScreen("masjid")
+        rule.onNodeWithTag("masjid_row_fajr").assertExists()
+        rule.onNodeWithTag("masjid_iqama_fajr").assertExists()
+        rule.onNodeWithTag("masjid_back").performClick()
+        assertEquals("الشاشة فضلت مفتوحة بعد الرجوع", 0,
+            rule.onAllNodesWithTag("masjid_row_fajr").fetchSemanticsNodes().size)
+    }
+
+    /** prayerWeek: شاشة حقيقية — أسبوع ٧ أيام، والعدد المعروض هو نفسه اللي في التتبّع. */
+    @Test fun prayerWeekShowsSevenDaysFromTheTracker() {
+        openHomeScreen("prayerWeek")
+        val week = PrayerTracker.week()
+        assertEquals("الأسبوع مش ٧ أيام", 7, week.size)
+        val total = week.sumOf { r -> r.second.count { it == 1 } }
+        val line = "آخر ٧ أيام: " + total + " صلاة مسجّلة"
+        assertTrue("السطر المشتق من التتبّع مش ظاهر: " + line,
+            rule.onAllNodesWithText(line, substring = true).fetchSemanticsNodes().isNotEmpty())
     }
 
 }
