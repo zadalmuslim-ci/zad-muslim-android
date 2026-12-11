@@ -74,7 +74,8 @@ fun AdhkarScreen(
                         .clickable(
                             indication = LocalIndication.current,
                             interactionSource = remember { MutableInteractionSource() },
-                        ) { tab = i },
+                        ) { tab = i }
+                        .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(

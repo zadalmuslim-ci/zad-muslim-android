@@ -80,7 +80,8 @@ fun HajjGuideScreen(
                         .clickable(
                             indication = LocalIndication.current,
                             interactionSource = remember { MutableInteractionSource() },
-                        ) { track = t; tick++ },
+                        ) { track = t; tick++ }
+                        .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(t.label, style = SkinC.style(SkinC.Role.LABEL, if (on) p.bg else p.inkSoft, fonts), maxLines = 1)
