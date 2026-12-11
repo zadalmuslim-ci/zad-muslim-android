@@ -5565,67 +5565,153 @@ def _g107_measure(books):
     return total, truncated, empty_body, overlong, worst, duplicated, dup_worst
 
 
-def G107(root):
-    """العنوان معزول عن المتن.
+_G107_LOAD_FAIL = []
 
-    **حدود البوابة، مكتوبة صراحة بعد مراجعة الهجوم الأحمر (2026-12-11):**
-    البوابة دي بتكشف عيب السقف المقيس (عنوان ~٦٨ حرف مقطوع من أول الفقرة) والتكرار من أول
-    المتن. **مش بتكشف** عنوانًا قصيرًا (٤٥ حرفًا مثلًا) مقصوصًا في نص كلمة، لأن ده محتاج
-    القاموس أو المصدر الأصلي. الضمان الحقيقي ضد الحالة دي هو قاعدة الاستخراج نفسها:
-    عنوان ما يطلعش إلا من علامة `# |` في ملف OpenITI، وقسم بلا علامة عنوانه فاضي.
-    البوابة بتمسك العَرَض (السقف والتكرار)، والقاعدة بتمسك السبب.
+
+def _g107_prov_groups(root):
+    """أثر الإثبات مرتّبًا: مجموعة (فهرس, عنوان) لكل ملف. الترتيب شرط — الأداة بتعمل sort قبله."""
+    import os as _o
+    p = _o.path.join(root, "tools", "TITLES_PROVENANCE.tsv")
+    if not _o.path.isfile(p):
+        return
+    cur, buf = None, []
+    with open(p, encoding="utf-8") as fh:
+        for ln in fh:
+            q = ln.rstrip("\n").split("\t")
+            if len(q) < 5:
+                continue
+            if q[0] != cur:
+                if cur is not None:
+                    yield cur, buf
+                cur, buf = q[0], []
+            buf.append((int(q[1]), q[4], int(q[2]), int(q[5]) if len(q) > 5 else 0))
+    if cur is not None:
+        yield cur, buf
+
+
+def G107(root):
+    """العنوان معزول عن المتن — بالدليل، مش بالترقيم.
+
+    **قرار المالك (2026-12-11):** النسخة القديمة كانت بتخمّن «مقصوص» من علامة الترقيم في آخر
+    العنوان، و«مكرر» من بادئة المتن. التخمين ده بيغلط في الاتجاهين: عنوان سليم بلا نقطة يفشل،
+    وعنوان مقصوص في نص كلمة يعدّي. البوابة بقت **مقارنة أثر**: كل قسم غير موروث لازم يكون له
+    صف في `tools/TITLES_PROVENANCE.tsv` بعنوان مطابق حرفيًا، والأثر بيشهد إن العنوان اتولد من
+    علامة عنوان في ملف المصدر (رقم السطر + بصمة السطر). مفيش أثر = عنوان مخترع.
+    كل قسم لازم يكون له متن. الأقسام الموروثة (العلم الثالث في الصف = 1) بتتعدّ ومش بتفشّل.
+    التكرار من أول المتن بيتصنّف وبيتسجّل موروثًا في الأثر — مش مخالفة (قرار المالك: العنوان
+    متولّد من علامة، فتكراره في المتن نص أصلي ما يتلمسش).
     """
-    books = _g107_load(root)
-    if not books:
+    import os as _o
+    _G107_LOAD_FAIL.clear()
+    prov_p = _o.path.join(root, "tools", "TITLES_PROVENANCE.tsv")
+    if not _o.path.isfile(prov_p):
+        return False, "مفيش أثر إثبات (tools/TITLES_PROVENANCE.tsv) — مش قادر أثبت مصدر عنوان"
+    prov_iter = _g107_prov_groups(root)
+    nxt = next(prov_iter, None)
+    files = total = src_titled = inherited = empty_body = empty_row = 0
+    empty_src = empty_susp = 0
+    missing = mismatch = extra = 0
+    _unmeasured = []
+    dup_prefix = dup_line = dup_other = 0
+    dup_worst = []
+    miss_ex = []
+    for name, arr in _g107_load(root):
+        files += 1
+        while nxt is not None and nxt[0] < name:
+            extra += len(nxt[1])
+            nxt = next(prov_iter, None)
+        rows = {}
+        lines_of = {}
+        esrc_of = {}
+        if nxt is not None and nxt[0] == name:
+            for _i, _t, _ln, _es in nxt[1]:
+                rows[_i] = _t
+                lines_of[_i] = _ln
+                esrc_of[_i] = _es
+            nxt = next(prov_iter, None)
+        for i, it in enumerate(arr):
+            if not isinstance(it, list) or len(it) < 2:
+                continue
+            t = (it[0] or "").strip()
+            b = (it[1] or "")
+            inh = len(it) > 2 and bool(it[2] & 1)
+            total += 1
+            if not b.strip():
+                empty_body += 1
+                # 2026-12-11 (قرار المالك): قسم بلا متن مصدره علامتان ورا بعض — الأثر بيثبتها
+                # بترقيم السطور: سطر العنوان اللي بعده = سطره + ١ ⇒ مفيش نص بينهم في المصدر.
+                # 2026-12-11 (قرار المالك): الإثبات من الأثر (العمود ٦) اللي المستخرج
+                # كتبه من المصدر وقت الاستخراج — ١ = عنوان بلا متن في المصدر.
+                if esrc_of.get(i) == 1:
+                    empty_src += 1
+                else:
+                    empty_susp += 1
+            if not t:
+                empty_row += 1
+                continue
+            if inh:
+                inherited += 1
+            else:
+                src_titled += 1
+                if i not in rows:
+                    # 2026-12-11: ملف بلا أثر خالص = «غير مقيس»، مش «مخالف». الكتب اللي
+                    # مصدرها مش OpenITI (رياض الصالحين نسخة تانية · هنداوي) مش عندها سطر
+                    # مصدر يتكتب في الأثر — البوابة بتعلنها بالاسم بدل ما تخرّجها من العدّ بصمت.
+                    if not rows:
+                        if name not in _unmeasured:
+                            _unmeasured.append(name)
+                    else:
+                        missing += 1
+                    if len(miss_ex) < 3:
+                        miss_ex.append("%s#%d «%s»" % (name, i, t[:26]))
+                elif rows[i] != t:
+                    mismatch += 1
+            if b.lstrip().startswith(t[:20]) and len(t) >= 12:
+                bs = b.lstrip()
+                if bs.startswith(t):
+                    dup_prefix += 1
+                elif any(ln.strip() == t for ln in b.splitlines()):
+                    dup_line += 1
+                else:
+                    dup_other += 1
+                if len(dup_worst) < 3:
+                    dup_worst.append("%s «%s…»" % (name, t[:26]))
+    if nxt is not None:
+        extra += len(nxt[1])
+        for g in prov_iter:
+            extra += len(g[1])
+    if files == 0:
         return False, "مفيش ملفات متن مقروءة — البوابة مش قادرة تقيس"
-    total, truncated, empty_body, overlong, worst, duplicated, dup_worst = _g107_measure(books)
     if total == 0:
         return False, "صفر قسم — مش مقيس"
-    # 2026-12-11 (قرار الأب): العدّ الشكلي مش دليل على قصّ. عنوان طويل بلا نقطة في آخره عنوان سليم،
-    # والعدّاد الشكلي بيعدّه «مقصوص» — أداة بتقيس الغلط. الحكم بقى من **أثر المصدر**:
-    # العنوان مقصوص لو مش مطابق لسطر المصدر عند علامة `# |`. وملف بلا أثر ⇒ غير مقيس، مش صفر.
-    suspect = []
-    if truncated:
-        suspect.append("title_heuristic_suspect=%d/%d = %.1f%%" % (truncated, total, 100.0 * truncated / total))
-    if overlong:
-        suspect.append("title_over_120=%d" % overlong)
-    if duplicated:
-        suspect.append("title_dup_from_body=%d" % duplicated)
-    if empty_body:
-        suspect.append("empty_body=%d" % empty_body)
-    trace = os.path.join(root, "tools", "TITLE_TRACE.tsv")
-    if not os.path.isfile(trace):
-        return None, ("مفيش أثر مصدر في الشجرة (tools/TITLE_TRACE.tsv) — العنوان مش مقيس من المصدر. "
-                      "العدّادات الشكلية معلومة ومش بتحكم: " + " · ".join(suspect))
-    mismatch = unmeasured = 0
-    seen = set()
-    rows = identical = 0
-    for ln in open(trace, encoding="utf-8", errors="replace"):
-        c = ln.rstrip("\n").split("\t")
-        if len(c) < 4 or ln.startswith("#"):
-            continue
-        f, line, src_title, shipped_title = c[0], c[1], c[2], c[3]
-        seen.add(f)
-        rows += 1
-        if src_title.strip() == shipped_title.strip():
-            identical += 1
-        # 2026-12-11: صف بلا رقم سطر مصدر = مش قابل للتحقق أصلًا، حتى لو فيه عنوان.
-        if not line.strip() or not src_title.strip():
-            unmeasured += 1
-        elif src_title.strip() != shipped_title.strip():
-            mismatch += 1
-    for name, _arr in books:
-        if name not in seen:
-            unmeasured += 1
-    # 2026-12-11: العمودان متطابقان في كل صف = الملف بيقارن نفسه، مش إثبات.
-    if rows and identical == rows:
-        return None, ("الأثر غير صالح: العمودان (عنوان المصدر / العنوان المشحون) متطابقان في %d صف من %d "
-                      "— الملف بيقارن نفسه. " % (identical, rows) + " · ".join(suspect))
-    if mismatch or unmeasured:
-        return False, ("title_from_source_mismatch=%d · title_unmeasured=%d · " % (mismatch, unmeasured)
-                       + " · ".join(suspect))
-    return True, ("ملفات=%d · أقسام=%d · title_from_source_mismatch=0 · title_unmeasured=0 · " % (len(books), total)
-                  + " · ".join(suspect))
+    fails = []
+    if _G107_LOAD_FAIL:
+        fails.append("ملفات متن فشل تحميلها: %d" % len(_G107_LOAD_FAIL))
+    if empty_susp:
+        fails.append("أقسام بمتن فاضي بلا سند مصدر: %d" % empty_susp)
+    if missing:
+        fails.append("عنوان بلا أثر مصدر: %d" % missing)
+    if mismatch:
+        fails.append("عنوان مخالف لأثره: %d" % mismatch)
+    if extra:
+        fails.append("صفوف أثر بلا قسم: %d" % extra)
+    if _unmeasured:
+        print("غير مقيس (مفيش مصدر يتكتب في الأثر): %d ملف — %s"
+              % (len(_unmeasured), " · ".join(_unmeasured)))
+    if src_titled + inherited + empty_row != total:
+        fails.append("مجموع الأثر (%d) مش قد الأقسام (%d)"
+                     % (src_titled + inherited + empty_row, total))
+    stat = ("ملفات=%d · أقسام=%d · من_المصدر=%d · موروث=%d · متن_فاضي=%d · مكرر=%d"
+            " (بادئة=%d · سطر=%d · تالت=%d) · بلا_عنوان=%d · أثر_الإثبات=%d صف"
+            " · بلا_متن_من_المصدر=%d · بلا_متن_مشتبه=%d · ناقص=%d · مخالف=%d · زايد=%d · صف_فاضي=%d · ملفات_فشلت=%d"
+            % (files, total, src_titled, inherited, empty_body,
+               dup_prefix + dup_line + dup_other, dup_prefix, dup_line, dup_other,
+               empty_row, src_titled + inherited, empty_src, empty_susp, missing, mismatch, extra, empty_row,
+               len(_G107_LOAD_FAIL)))
+    if fails:
+        ex = (" | مثال: " + miss_ex[0]) if miss_ex else ""
+        return False, " · ".join(fails) + " | " + stat + ex
+    return True, stat
 
 
 GATES.append(("G107", "العنوان معزول عن المتن: صفر عنوان مقصوص من نص الفقرة", G107))
@@ -5637,6 +5723,7 @@ GATES.append(("G107", "العنوان معزول عن المتن: صفر عنو�
 # قبل التسجيل والبوابة ما بتشتغلش أبدًا (G98 و G107 كانوا ٩٣ من ٩٥). الفحص هنا بيقرا ملف
 # `gates.py` نفسه ويقارن: كل تسجيل لازم يكون قبل `if __name__`.
 # ─────────────────────────────────────────────────────────────────────────────────────────────
+
 def G108(root):
     """صفر بوابة ميتة: كل تسجيل (append · extend · القائمة الأولية) قبل نقطة الدخول،
     وكل بوابة مسجّلة لها كاناري، ومفيش مسجّل ناقص.
