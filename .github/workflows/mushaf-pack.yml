@@ -18,6 +18,13 @@ on:
       quality:
         description: 'webp quality'
         default: '50'
+  # GitHub بيحل workflow_dispatch من الفرع الافتراضي بس، فالملف اللي لسه على فرع شغل مش بيتشغّل من الـAPI.
+  # المسار ده بيخلّي الدفع نفسه هو اللي يشغّله على فرع الشغل.
+  push:
+    branches: [wip/9e845a0-fixes, main]
+    paths:
+      - 'tools/mushaf/**'
+      - '.github/workflows/mushaf-pack.yml'
 
 concurrency:
   group: mushaf-pack-${{ github.ref }}
