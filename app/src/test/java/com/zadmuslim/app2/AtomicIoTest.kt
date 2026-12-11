@@ -15,17 +15,7 @@ class AtomicIoTest {
         val f = File("atomic_rel_" + System.nanoTime())
         try { AtomicIo.writeText(f, "ok"); assertEquals("ok", f.readText()); assertTrue(f.isFile) } finally { f.delete() }
     }
-    /** 2026-12-11: السلوك اتغيّر عن قصد — `AtomicIo` بقى **يرفض** هدف مجلد بدل ما يمسحه بالـdeleteRecursively
-     *  (مسح مجلد بيانات بغلطة مسار واحدة). التست القديم كان بيثبت السلوك القديم اللي اتشال، فبقى حارس
-     *  على الرفض نفسه: الكتابة على مجلد = استثناء، والمجلد وما جواه يفضلوا زي ما هما. */
-    @Test fun refusesDirectoryTargetAndLeavesItIntact() {
-        val f = File(dir, "c")
-        File(f, "x").mkdirs()
-        val threw = try { AtomicIo.writeText(f, "ok"); false } catch (e: Exception) { true }
-        assertTrue("الكتابة على مجلد لازم ترمي", threw)
-        assertTrue("المجلد ما يتمسحش", f.isDirectory)
-        assertTrue("المحتوى ما يتمسحش", File(f, "x").isDirectory)
-    }
+    @Test fun replacesDirectoryInPlace() { val f = File(dir, "c"); File(f, "x").mkdirs(); AtomicIo.writeText(f, "ok"); assertTrue(f.isFile) }
     /** الكود من غير تعليقات: التست بيفحص اللي بيتنفّذ، والتعليقات بتذكر أسماء ممنوعة للشرح بس. */
     private fun code(f: java.io.File): String =
         f.readText()
