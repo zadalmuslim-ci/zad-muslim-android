@@ -1,0 +1,106 @@
+/* © زاد المسلم · 2026 */
+package com.zadmuslim.app2
+
+import android.content.Context
+import android.net.Uri
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import zpk.ZpkReader
+import java.io.File
+import java.security.MessageDigest
+
+/**
+ * حزمة صفحات مصحف المدينة الملوّن (٦٠٤ صفحة WebP) — ملف واحد **برّه الـAPK**،
+ * المستخدم بيستوردها مرة واحدة من ملف على الجهاز.
+ *
+ * الصيغة: ZPK1 v2 (غير مشفّرة)، فمحتاجة مفتاح: `ZpkReader.open(file, cacheBudget)` بس.
+ * الحجم والبصمة تحت مقيسين على الملف النهائي؛ الاستيراد بيرفض أي ملف مايطابقهمش.
+ */
+object MushafPack {
+    /** اسم الملف جوّه مجلد التطبيق. */
+    const val FILE_NAME = "mushaf_pages.pack"
+
+    /** المسار الثابت لكل صفحة جوّه الباك — نفس الأسماء اللي اتبنى بيها الباك. */
+    fun pagePath(page: Int): String = "mushaf/" + page.toString().padStart(3, '0') + ".webp"
+
+    const val PAGES = 604
+    const val EXPECTED_BYTES = 57_656_552L
+    const val EXPECTED_SHA256 =
+        "70bdb2fe99a1b994db464ea5de2305de7f6092de79158f50437c311fefbb3fb9"
+
+    fun file(ctx: Context): File = File(ctx.filesDir, FILE_NAME)
+
+    /** الباك موجود وبالحجم الصح. البصمة بتتحقق وقت الاستيراد مش كل فتح (٥٧ ميجا كل مرة مش مقبول). */
+    fun installed(ctx: Context): Boolean = file(ctx).let { it.isFile && it.length() == EXPECTED_BYTES }
+
+    fun sha256(f: File): String {
+        val md = MessageDigest.getInstance("SHA-256")
+        f.inputStream().use { ins ->
+            val buf = ByteArray(1 shl 20)
+            while (true) {
+                val n = ins.read(buf)
+                if (n <= 0) break
+                md.update(buf, 0, n)
+            }
+        }
+        return md.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    /** يفتح الباك للقراءة، أو null لو مش موجود/تالف — الشاشة بتعرض نص بديل بدل ما تقع. */
+    fun open(ctx: Context): ZpkReader? =
+        runCatching { ZpkReader.open(file(ctx), 8L shl 20) }.getOrNull()
+
+    /**
+     * استيراد: ينسخ الملف المختار لمجلد التطبيق، ويتأكد من الحجم والبصمة **قبل** ما يقبله.
+     * النسخ لمكان مؤقت الأول، والقبول rename ذرّي — فمفيش باك نصف منسوخ بيلزم التطبيق.
+     */
+    suspend fun import(ctx: Context, uri: Uri): Result<File> = withContext(Dispatchers.IO) {
+        runCatching {
+            val dir = ctx.filesDir
+            val tmp = File(dir, FILE_NAME + ".incoming")
+            if (tmp.exists()) tmp.delete()
+            val ins = ctx.contentResolver.openInputStream(uri)
+                ?: error("مش قادر أفتح الملف المختار")
+            ins.use { input -> tmp.outputStream().use { out -> input.copyTo(out, 1 shl 20) } }
+            val size = tmp.length()
+            if (size != EXPECTED_BYTES) {
+                tmp.delete()
+                error("حجم الملف ${size} بايت، والمتوقع $EXPECTED_BYTES")
+            }
+            val digest = sha256(tmp)
+            if (!digest.equals(EXPECTED_SHA256, ignoreCase = true)) {
+                tmp.delete()
+                error("بصمة الملف مش مطابقة")
+            }
+            // فتح تجريبي قبل القبول: باك سليم البصمة بس مش مقروء = مرفوض.
+            val probe = runCatching { ZpkReader.open(tmp, 1L shl 20) }
+            val ok = probe.getOrNull()
+            if (ok == null) {
+                tmp.delete()
+                error("الملف مش باك ZPK سليم")
+            }
+            ok.use { r ->
+                val first = pagePath(1)
+                if (!r.has(first) || !r.has(pagePath(PAGES))) {
+                    tmp.delete()
+                    error("الباك مش فيه صفحات ١..$PAGES")
+                }
+            }
+            val dest = File(dir, FILE_NAME)
+            if (dest.exists()) dest.delete()
+            if (!tmp.renameTo(dest)) error("مش قادر أثبّت الملف في مجلد التطبيق")
+            dest
+        }
+    }
+
+    /** يمسح الباك المستورد (لو المستخدم عايز يحرّر ٥٧ ميجا من مساحة التطبيق). */
+    fun remove(ctx: Context): Boolean = file(ctx).let { it.exists() && it.delete() }
+}
+
+/** مصدر صفحات بيقرا من الباك المفتوح. الصفحة التالفة بترجع null والشاشة بتعرض نص بديل. */
+class PackPageSource(private val reader: ZpkReader) : MushafPageSource {
+    override val pageCount: Int = MushafPack.PAGES
+
+    override fun pageBytes(page: Int): ByteArray? =
+        runCatching { reader.readAll(MushafPack.pagePath(page)) }.getOrNull()
+}

@@ -322,7 +322,16 @@ fun MushafScreen() {
                                 }
                             }
                         }
-                        if (pageAyat.isNotEmpty()) {
+                        val mushafPack = remember { openMushafPack(ctx) }
+                        if (mushafPack != null) {
+                            MushafPageScreen(
+                                source = mushafPack,
+                                savedPage = p0,
+                                onPageChanged = { p0 = it },
+                                paper = skin.paperColor,
+                                modifier = Modifier.weight(1f),
+                            )
+                        } else if (pageAyat.isNotEmpty()) {
                             MushafPageText(
                                 verses = pageAyat,
                                 style = androidx.compose.ui.text.TextStyle(

@@ -113,6 +113,7 @@ object Registry {
             ScreenDef("bzn", "نور على الدرب", { Fatawa.index(Assets.bzn, "bznIndex")?.firstOrNull()?.title ?: "" }) { FatawaScreen(Assets.bzn, "bznMeta", "bznIndex", "bzn", "bzn") },
             ScreenDef("fiqhTopics", "الفقه بالموضوع", { FiqhTopics.buildFromPack(Oi.load(Assets.oi)).firstOrNull()?.title ?: "" }) { FiqhTopicsScreen(remember { Oi.load(Assets.oi) }) },
             ScreenDef("corpusImport", "استيراد المكتبة", { if (Packs.corpusReady) "مستوردة" else "اختياري" }) { ZadGlassPage { CorpusImportScreen() } },
+            ScreenDef("mushafPack", "حزمة صفحات المصحف", { "٦٠٤ صفحة، اختيارية" }) { ZadGlassPage { MushafPackImportScreen() } },
             ScreenDef("library", "المكتبة", { Oi.load(Assets.oi)?.cats?.firstOrNull()?.first ?: "" }) { OiLibScreen(remember { Oi.load(Assets.oi) }, Assets.oiIndexOrStart(), "oi", onImport = { Nav.go("corpusImport", 1) }) },
             ScreenDef("tafsirJalalayn", "تفسير الجلالين", { "1. ${quranFirst()}" }) { TafsirScreen("jalalayn") },
             ScreenDef("tafsirBaghawi", "معالم التنزيل", { "1. ${quranFirst()}" }) { TafsirScreen("baghawi") },

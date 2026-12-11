@@ -209,6 +209,7 @@ object ZadIcons {
         "changelog" -> R.drawable.ic_list_96
         "kbank" -> R.drawable.ic_search_96
         "corpusImport" -> R.drawable.ic_download_96
+        "mushafPack" -> R.drawable.ic_download_96
         "licenses" -> R.drawable.ic_lock_96
         "dedication" -> R.drawable.ic_heart_96
         "themes22" -> R.drawable.ic_sun_96
