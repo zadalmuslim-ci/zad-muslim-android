@@ -55,6 +55,8 @@ object MushafMap {
             load(txt)
             raw != null
         } catch (t: Throwable) {
+            // الخريطة بتفضل فاضية والمستهلك بيتعامل — بس «الخريطة مش مقروءة» كانت مجهولة السبب تمامًا.
+            ErrLog.log("MUSHAFMAP", "ensure failed: " + t.javaClass.simpleName)
             false
         }
     }

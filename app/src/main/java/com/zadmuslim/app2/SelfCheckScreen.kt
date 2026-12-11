@@ -73,7 +73,11 @@ fun SelfCheckScreen() {
                 ZadOutlinedButton(onClick = {
                     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, report())
                     runCatching { ctx.startActivity(Intent.createChooser(send, "مشاركة التقرير")) }
-                        .onFailure { note = "لا يوجد تطبيق للمشاركة" }
+                        .onFailure {
+                            // المستخدم بيتبلّغ بالفعل؛ بنسجّل السبب عشان «لا يوجد تطبيق» تبقى مش تشخيصًا كاذبًا.
+                            ErrLog.log("SELFCHECK", "share report failed: " + it.javaClass.simpleName)
+                            note = "لا يوجد تطبيق للمشاركة"
+                        }
                 }, Modifier.testTag("share_report")) { Text("مشاركة") }
             }
 

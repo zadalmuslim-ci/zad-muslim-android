@@ -51,8 +51,11 @@ object AppShare {
             ctx.startActivity(Intent.createChooser(i, "مشاركة التطبيق").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             true
         } catch (e: android.content.ActivityNotFoundException) {
+            // الشاشة بتقول «فشلت المشاركة» — والسبب (مفيش تطبيق / رفض أمني) بيتسجّل بدل ما يضيع.
+            ErrLog.log("SHARE", "no activity for share: " + e.javaClass.simpleName)
             false
         } catch (e: SecurityException) {
+            ErrLog.log("SHARE", "share blocked: " + e.javaClass.simpleName)
             false
         }
     }

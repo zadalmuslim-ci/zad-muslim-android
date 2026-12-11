@@ -110,7 +110,16 @@ object Registry {
             // `autostart_roms` (AutostartScreen.kt:187). `App.ctx` ممكن يكون null وقت بناء السجل،
             // فبنرجع لعنوان الشاشة اللي مطبوع في نفس الشاشة (سطر ٦٤) — الاتنين بيظهروا، فالتست مش بيتأثر.
             ScreenDef("autostart", "التشغيل التلقائي", {
-                val n = App.ctx?.let { c -> runCatching { OemAutostart.roms(c).size }.getOrDefault(0) } ?: 0
+                // ده بروب العنوان الفرعي بس — الشاشة نفسها متسجّلة قبل وبعد. فشل البروب = عنوان ثابت،
+                // مش شاشة ناقصة. السبب بيتسجّل عشان الفرق ما يضيعش.
+                val n = App.ctx?.let { c ->
+                    try {
+                        OemAutostart.roms(c).size
+                    } catch (e: Throwable) {
+                        ErrLog.log("SCREENS", "roms probe failed: " + e.javaClass.simpleName)
+                        0
+                    }
+                } ?: 0
                 if (n > 0) "الرومات المدعومة (" + n + ")" else "التشغيل التلقائي"
             }) { ZadGlassPage { AutostartScreen() } },
             // «أدوات» كانت مواصفة كاملة في SpecRegistry ومش موصولة بالشجرة (DEFECTS.tsv).
@@ -190,7 +199,15 @@ object Registry {
             // نفس تعبير الشاشة (`NextPrayer.compute`)، ولو `App.ctx` مش متاح بنرجع للعنوان المطبوع
             // (`nextLabel` = «الصلاة الجاية» في BigClearMode.kt:104).
             ScreenDef("bigclear", "الوضع الكبير", {
-                App.ctx?.let { c -> runCatching { NextPrayer.compute(c).second }.getOrNull() } ?: "الصلاة الجاية"
+                App.ctx?.let { c ->
+                    try {
+                        NextPrayer.compute(c).second
+                    } catch (e: Throwable) {
+                        // نفس الحالة: بروب العنوان الفرعي؛ الشاشة موجودة، والسبب مسجّل.
+                        ErrLog.log("SCREENS", "next prayer probe failed: " + e.javaClass.simpleName)
+                        null
+                    }
+                } ?: "الصلاة الجاية"
             }) { BigClearHost() },
             ScreenDef("unifiedSearch", "بحث شامل", { need("مصدر", ZadIndex.labels().size) }) { ZadGlassPage { UnifiedSearchScreen() } },
             ScreenDef("hisn", "حصن المسلم", { Hisn.chapters().probeTitle({ it.texts.joinToString("") }, { it.title }) }) { HisnScreen() },

@@ -74,12 +74,20 @@ object CorpusSearchIndex {
                 if (builder.capped) break
                 val vols = try {
                     if (b.src == "direct") Direct.volumes(b) else Oi.volumes(b, oiIndexJs)
-                } catch (e: Exception) { null } ?: continue
+                } catch (e: Exception) {
+                    // كتاب مش بيتحمّل = صفر نتايج منه في البحث، وكان بيعدّي بـ`continue` بلا أثر.
+                    ErrLog.log("SEARCH", "volumes failed for " + b.toString() + ": " + e.javaClass.simpleName)
+                    null
+                } ?: continue
                 for (v in vols) {
                     if (builder.capped) break
                     val secs = try {
                         if (b.src == "direct") Direct.sections(b, v) else Oi.sections(b, v.id)
-                    } catch (e: Exception) { null } ?: continue
+                    } catch (e: Exception) {
+                        // مجلد مش بيتقرأ = قسم كامل غايب من البحث بلا أثر.
+                        ErrLog.log("SEARCH", "sections failed for volume " + v.id + ": " + e.javaClass.simpleName)
+                        null
+                    } ?: continue
                     for ((si, s) in secs.withIndex()) {
                         if (s.text.isEmpty()) continue
                         val chunks = Paragraphs.split(s.text)

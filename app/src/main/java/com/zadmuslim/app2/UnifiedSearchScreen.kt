@@ -90,7 +90,15 @@ fun UnifiedSearchScreen() {
             corpusResult = null; corpusBusy = false; return@LaunchedEffect
         }
         corpusBusy = true
-        corpusResult = withContext(Dispatchers.IO) { runCatching { CorpusSearchIndex.search(q) }.getOrNull() }
+        corpusResult = withContext(Dispatchers.IO) {
+            try {
+                CorpusSearchIndex.search(q)
+            } catch (e: Throwable) {
+                // بحث بيرمي استثناء كان بيظهر «صفر نتيجة» — والفرق بين «مفيش نتايج» و«البحث وقع» هو كل حاجة.
+                ErrLog.log("SEARCH", "corpus search threw: " + e.javaClass.simpleName)
+                null
+            }
+        }
         corpusFault = CorpusSearchIndex.lastQueryFault
         corpusBusy = false
     }

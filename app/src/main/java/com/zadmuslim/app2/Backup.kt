@@ -135,7 +135,8 @@ object Backup {
         if (!constantTimeEquals(actual, shaMatch.groupValues[1])) return reject(BackupMessages.checksum())
 
         val payload = openBody(body, password) ?: return reject(
-            if (isSealed(body)) BackupMessages.needPassword() else BackupMessages.checksum()
+            // `null` (جسم تالف) بيتعامل كأنه مقفول — والرسالة بتقول «محتاج كلمة سر» بدل ما تفتح جسم تالف كأنه نص.
+            if (isSealed(body) != false) BackupMessages.needPassword() else BackupMessages.checksum()
         )
         if (payload.startsWith("__SEALED__")) return reject(payload.removePrefix("__SEALED__"))
 
@@ -209,9 +210,18 @@ object Backup {
 
     // ───────────── طبقة كلمة السر (جاهزة، والبنية ما بتتغيّرش) ─────────────
 
-    /** حاوية مقفولة = كائن JSON فيه mode="password" و ct. الشكل هو الحكم، مش وجود كلمة في نص. */
-    private fun isSealed(body: String): Boolean {
-        val o = try { BJson.parse(body).asObj() } catch (e: BJsonError) { null } ?: return false
+    /**
+     * حاوية مقفولة = كائن JSON فيه mode="password" و ct. الشكل هو الحكم، مش وجود كلمة في نص.
+     * تلات حالات: `true` مقفول · `false` مش مقفول · `null` **مش عارف** (الجسم مش JSON صالح).
+     * `null` بيتعامل كأنه مقفول: `false` على جسم تالف معناها «افتحه»، وده بيودّي لقراءة جسم مقفول كأنه نص.
+     */
+    private fun isSealed(body: String): Boolean? {
+        val o = try {
+            BJson.parse(body).asObj()
+        } catch (e: BJsonError) {
+            ErrLog.log("BAK", "seal state unknown, treated as sealed: " + e.javaClass.simpleName)
+            return null
+        } ?: return null
         return o.fields["mode"]?.asStr() == "password" && o.fields["ct"]?.asStr() != null
     }
 
@@ -242,7 +252,7 @@ object Backup {
      * «محتاج كلمة سر» و«كلمة السر غلط»)، أو null لو الجسم مش مفهوم.
      */
     private fun openBody(body: String, password: CharArray?): String? {
-        if (!isSealed(body)) return body
+        if (isSealed(body) == false) return body
         if (password == null || password.isEmpty()) return "__SEALED__" + BackupMessages.needPassword()
         val head = try {
             BJson.parse(body).asObj()

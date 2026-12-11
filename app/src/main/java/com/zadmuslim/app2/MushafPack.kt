@@ -84,7 +84,13 @@ object MushafPack {
         if (!f.isFile || f.length() != EXPECTED_BYTES) return false
         val stamp = f.length().toString() + ":" + f.lastModified()
         if (stamp == hashStamp) return hashVerdict
-        val ok = runCatching { sha256(f.inputStream()).equals(EXPECTED_SHA256, ignoreCase = true) }.getOrDefault(false)
+        val ok = try {
+            sha256(f.inputStream()).equals(EXPECTED_SHA256, ignoreCase = true)
+        } catch (e: Throwable) {
+            // تعذّر حساب البصمة = «مش متحقق» (اتجاه آمن)، بس السبب بيتسجّل بدل ما يبان «الملف غلط».
+            ErrLog.log("MUSHAF", "verify sha of pack failed: " + e.javaClass.simpleName)
+            false
+        }
         hashStamp = stamp; hashVerdict = ok
         return ok
     }
@@ -125,10 +131,14 @@ object MushafPack {
      */
     fun bundled(ctx: Context): Boolean = bundledVerdict ?: synchronized(this) {
         bundledVerdict ?: run {
-            val v = runCatching {
+            val v = try {
                 val len = ctx.assets.openFd(ASSET_NAME).use { it.length }
                 len == EXPECTED_BYTES && sha256(ctx.assets.open(ASSET_NAME)).equals(EXPECTED_SHA256, ignoreCase = true)
-            }.getOrDefault(false)
+            } catch (e: Throwable) {
+                // فشل الفتح من الـAPK كان بيبان «الحزمة مش مدمجة» ⇒ التطبيق يطلب استيراد من المستخدم بلا سبب.
+                ErrLog.log("MUSHAF", "bundled probe failed: " + e.javaClass.simpleName)
+                false
+            }
             bundledVerdict = v
             v
         }
@@ -143,7 +153,7 @@ object MushafPack {
      * 44,495,963 بايت زيادة على القرص. البايتات دي متجرّدة (noCompress "pack" في `app/build.gradle.kts:390`)،
      * فـ`openFd` بيرجّع واصف جوّه الـAPK — والبصمة اتأكدت على الستريم في [bundled] قبل أي فتح.
      */
-    internal fun openBundled(ctx: Context, cacheBudget: Long = 8L shl 20): ZpkReader? = runCatching {
+    internal fun openBundled(ctx: Context, cacheBudget: Long = 8L shl 20): ZpkReader? = try {
         val afd = ctx.assets.openFd(ASSET_NAME)
         try {
             val ch = android.os.ParcelFileDescriptor.AutoCloseInputStream(
@@ -153,7 +163,11 @@ object MushafPack {
         } finally {
             afd.close()
         }
-    }.getOrNull()
+    } catch (e: Throwable) {
+        // الرسالة اللي بيشوفها المستخدم «الحزمة المدمجة مش مقروءة» — والسبب الحقيقي بيتسجّل هنا.
+        ErrLog.log("MUSHAF", "openBundled failed: " + e.javaClass.simpleName)
+        null
+    }
 
     /** فحص مدخلات الحزمة المدمجة — مرة واحدة للعملية، زي `scanDone` للملف المستورد. */
     @Volatile private var bundledScanDone = false
@@ -219,11 +233,15 @@ object MushafPack {
      */
     internal fun manifest(ctx: Context): List<Entry> = mushafEntries ?: synchronized(this) {
         mushafEntries ?: run {
-            val mine = runCatching {
+            // مانيفست مش مقروء ⇒ صفر مدخل ⇒ `firstBad` على صفر مدخل = «صفر عيوب» = شهادة سلامة كدب.
+            val mine = try {
                 ctx.assets.open(MANIFEST_ASSET).use { i ->
                     Manifest.parse(i.readBytes().toString(Charsets.UTF_8))
                 }
-            }.getOrDefault(emptyList()).filter { it.path.startsWith("mushaf/") }
+            } catch (e: Throwable) {
+                ErrLog.log("MUSHAF", "manifest unreadable: " + e.javaClass.simpleName)
+                emptyList()
+            }.filter { it.path.startsWith("mushaf/") }
             mushafEntries = mine
             mine
         }
@@ -565,7 +583,13 @@ class PackPageSource(private val reader: ZpkReader) : MushafPageSource {
     @Synchronized
     override fun pageBytes(page: Int): ByteArray? {
         window[page]?.let { return it }
-        val b = runCatching { reader.readAll(MushafPack.pagePath(page)) }.getOrNull() ?: return null
+        val b = try {
+            reader.readAll(MushafPack.pagePath(page))
+        } catch (e: Throwable) {
+            // الشاشة بتقول «الصفحة مش متاحة» — والسبب (صفحة ناقصة من الباك؟ فك فشل؟) بيتسجّل هنا.
+            ErrLog.log("MUSHAF", "page " + page + " read failed: " + e.javaClass.simpleName)
+            null
+        } ?: return null
         window[page] = b
         return b
     }

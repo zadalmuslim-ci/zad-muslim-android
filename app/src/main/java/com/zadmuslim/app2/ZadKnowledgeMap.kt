@@ -330,11 +330,17 @@ object KMapData {
 @Composable
 fun rememberMapView(initialScale: Float = 1f): MapViewState {
     val st = remember {
-        val v = runCatching {
-            val raw = CryptoStore.read(MAPVIEW_KEY)?.let { String(it) } ?: return@runCatching null
-            val p = raw.split(",")
-            if (p.size != 3) null else floatArrayOf(p[0].toFloatOrNull() ?: 1f, p[1].toFloatOrNull() ?: 0f, p[2].toFloatOrNull() ?: 0f)
-        }.getOrNull() ?: floatArrayOf(initialScale, 0f, 0f)
+        val v = try {
+            val raw = CryptoStore.read(MAPVIEW_KEY)?.let { String(it) }
+            if (raw == null) null else {
+                val p = raw.split(",")
+                if (p.size != 3) null else floatArrayOf(p[0].toFloatOrNull() ?: 1f, p[1].toFloatOrNull() ?: 0f, p[2].toFloatOrNull() ?: 0f)
+            }
+        } catch (e: Throwable) {
+            // موضع الخريطة المحفوظ مش مقروء ⇒ بيرجع للموضع الابتدائي. السبب مسجّل بدل ما يبان «المستخدم مش بيحفظ».
+            ErrLog.log("MAPVIEW", "saved view unreadable: " + e.javaClass.simpleName)
+            null
+        } ?: floatArrayOf(initialScale, 0f, 0f)
         MapViewState(v[0], v[1], v[2])
     }
     LaunchedEffect(st.scale, st.dx, st.dy) {

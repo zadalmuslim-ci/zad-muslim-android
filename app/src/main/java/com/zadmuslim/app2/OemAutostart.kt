@@ -153,8 +153,11 @@ object OemAutostart {
         ctx.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         true
     } catch (e: ActivityNotFoundException) {
+        // `launch` بترجّع false والشاشة بتعرض `OemOutcome` — الناقص هو السبب: مفيش شاشة نظام ≠ رفض أمني.
+        ErrLog.log("OEM", "launch: no activity for " + intent.action + ": " + e.javaClass.simpleName)
         false
     } catch (e: SecurityException) {
+        ErrLog.log("OEM", "launch blocked for " + intent.action + ": " + e.javaClass.simpleName)
         false
     }
 

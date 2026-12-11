@@ -115,7 +115,13 @@ object Muezzins {
             ?: return Report(emptyList(), listOf("muezzins.json لا يُقرأ"), emptyList(), emptyList())
         val healthy = ArrayList<Muezzin>(); val dropped = ArrayList<String>(); val broken = ArrayList<String>(); val seen = HashSet<String>()
         for (i in 0 until arr.length()) {
-            val o = runCatching { arr.getJSONObject(i) }.getOrNull() ?: continue
+            val o = try {
+                arr.getJSONObject(i)
+            } catch (e: Throwable) {
+                // قبل كده العنصر كان بيتشال بـ`continue` **بلا أي أثر**: مؤذن بيختفي من القايمة ومحدش يعرف.
+                broken.add("عنصر " + (i + 1) + ": " + e.javaClass.simpleName)
+                continue
+            }
             val m = Muezzin(o.optInt("n"), o.optString("key"), o.optString("name"), o.optString("note"), o.optString("country"),
                 o.optDouble("sec"), o.optString("file"), o.optLong("size"), o.optString("source"), o.optString("licence"))
             if (m.key.isEmpty()) { dropped.add("مدخل " + m.n + " بلا مفتاح"); continue }

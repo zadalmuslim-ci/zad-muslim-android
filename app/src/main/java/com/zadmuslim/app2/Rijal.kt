@@ -130,7 +130,13 @@ object Rijal {
                 val js = BookPack.volumeJs(f) ?: continue
                 val start = js.indexOfFirst { it == '{' || it == '[' }
                 if (start < 0) continue
-                val root = try { Json(js.substring(start)).parsePrefix() } catch (e: Exception) { null } ?: continue
+                val root = try {
+                    Json(js.substring(start)).parsePrefix()
+                } catch (e: Exception) {
+                    // ملف رتب مش بيتقرأ = رجال غايبين من الفهرس بلا أثر.
+                    ErrLog.log("RIJAL", "rank file unreadable " + f + ": " + e.javaClass.simpleName)
+                    null
+                } ?: continue
                 val pairs = ArrayList<Pair<String, String>>(1 shl 14)
                 collect(root, pairs, 0)
                 val label = f.substringAfterLast('/')

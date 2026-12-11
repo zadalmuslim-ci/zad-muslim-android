@@ -119,7 +119,14 @@ class ZadWidget : AppWidgetProvider() {
          * مش ١×١ — وإلا ودجت على لانشر مش بيدّي خيارات كان هيبقى ناقص من غير سبب.
          */
         private fun isSmall(mgr: AppWidgetManager, id: Int): Boolean {
-            val o = runCatching { mgr.getAppWidgetOptions(id) }.getOrNull() ?: return false
+            // فشل قراءة الخيارات ⇒ المقاس الكامل (نفس قرار الخيارات الفاضية فوق) — والاتنين ليهم سبب مسجّل
+            // دلوقتي، عشان «ودجت كبير» ما يبقاش تفسيره مجهول لما اللانشر يرفض يرد.
+            val o = try {
+                mgr.getAppWidgetOptions(id)
+            } catch (e: Throwable) {
+                ErrLog.log("WIDGET", "appWidgetOptions " + id + " unreadable: " + e.javaClass.simpleName)
+                return false
+            }
             val w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
             val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
             if (w <= 0 || h <= 0) return false
