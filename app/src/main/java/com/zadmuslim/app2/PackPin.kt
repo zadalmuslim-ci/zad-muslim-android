@@ -30,4 +30,23 @@ object PackPin {
 
     /** ملف البصمة اللى بيتحفظ جنب الباك المستخرج لما البناء ما بيثبّتش بصمته. */
     fun sidecar(dir: File, name: String): File = File(dir, name + ".sha")
+
+    /** نتيجة قرار التثبيت. RECORD = أول استخراج لباك مش مثبَّت في البناء: تتقاس بصمته وتتحفظ جنبه. */
+    enum class Verdict { RECORD, ACCEPT, REFUSE }
+
+    /**
+     * القرار كله في مكان واحد، و`Packs.extract` بينادي عليه — عشان الموديول يبقى له مستهلك حقيقي
+     * (G79/G99 كانوا بيمسكوه ميت) والقرار يبقى مقيس بـJVM من غير أندرويد.
+     * البصمة بتتاخد من البناء الأول، ولو البناء مش مثبّت بيقوم مقامها الـsidecar. مفيش حد فيهم ⇒ RECORD
+     * (مرة واحدة بس: بعدها الـsidecar موجود وبيتقارن). أى بصمة مقيسة مش سليمة ⇒ REFUSE على طول.
+     */
+    fun verdict(buildPin: String?, sidecar: String?, measured: String?): Verdict {
+        val m = normalise(measured) ?: return Verdict.REFUSE
+        val w = normalise(buildPin) ?: normalise(sidecar)
+        return when {
+            w == null -> Verdict.RECORD
+            w == m -> Verdict.ACCEPT
+            else -> Verdict.REFUSE
+        }
+    }
 }

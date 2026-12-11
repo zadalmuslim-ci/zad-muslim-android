@@ -65,11 +65,33 @@ object Packs {
         // "bigger than zero bytes" is not a check: a truncated copy stays forever and the pack is then closed for good.
         // The extracted file must match the sha256 this build pins; a mismatch is deleted and extracted again (V76).
         val want = Integrity.FILES[name]?.first
-        val matches = f.isFile && f.length() > 0 && (want == null || Guard.safe("sha:$name", false) { SafeRead.sha256(f) == want })
+        // 2026-12-11 (F13): «مفيش بصمة» بقت عمرها ما تبقى «موثوق». البصمة من البناء، ولو البناء مش مثبّت
+        // بيقوم مقامها الـsidecar اللى بيتكتب جنب الملف أول استخراج (PackPin.sidecar). القرار في PackPin.verdict.
+        val pinFile = PackPin.sidecar(dir, name)
+        fun sidecarSha(): String? = runCatching { pinFile.takeIf { it.isFile }?.readText(Charsets.US_ASCII) }.getOrNull()
+        val matches = f.isFile && f.length() > 0 && Guard.safe("sha:$name", false) {
+            PackPin.verdict(want, sidecarSha(), SafeRead.sha256(f)) == PackPin.Verdict.ACCEPT
+        }
         if (matches && man.isFile) return@packTry f
         if (f.isFile && !matches) { ErrLog.log("PACKS", "extracted $name does not match its pin — extracting again"); f.delete() }
-        dir.listFiles()?.forEach { old -> if (old.name.startsWith(name) && old.name != f.name && old.name != man.name) old.delete() }
+        dir.listFiles()?.forEach { old -> if (old.name.startsWith(name) && old.name != f.name && old.name != man.name && old.name != pinFile.name) old.delete() }
         ctx.assets.open(name).use { i -> f.outputStream().use { o -> i.copyTo(o, 1 shl 16) } }
+        // النسخة اللى لسه مستخرجة تتقاس دلوقتي: مقيسة سليمة ومطابقة، أو تتكتب بصمتها مرة واحدة، أو تترفض وتتمسح.
+        val measured = Guard.safe("sha-new:$name", null as String?) { SafeRead.sha256(f) }
+        when (PackPin.verdict(want, sidecarSha(), measured)) {
+            PackPin.Verdict.ACCEPT -> { }
+            PackPin.Verdict.RECORD -> {
+                val m = PackPin.normalise(measured)
+                if (m == null || !runCatching { pinFile.writeText(m) }.isSuccess) {
+                    ErrLog.log("PACKS", "no pin and no recorded sha for $name — " + PACK_REFUSED_MARKER); error = PackFault.MANIFEST; f.delete(); return@packTry null
+                }
+                ErrLog.log("PACKS", "no build pin for $name — measured sha recorded beside it")
+            }
+            PackPin.Verdict.REFUSE -> {
+                ErrLog.log("PACKS", "extracted $name does not match its pin after copy — " + PACK_REFUSED_MARKER)
+                error = PackFault.MANIFEST; f.delete(); return@packTry null
+            }
+        }
         val manOk = Guard.safe("man:$name", false) {
             ctx.assets.open(extractedManifestName(name)).use { i -> man.outputStream().use { o -> i.copyTo(o, 1 shl 16) } }; true
         }

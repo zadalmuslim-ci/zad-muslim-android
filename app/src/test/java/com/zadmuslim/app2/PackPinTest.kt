@@ -45,4 +45,26 @@ class PackPinTest {
         val dir = File("/tmp/data")
         assertEquals("/tmp/data/quran.pack.sha", PackPin.sidecar(dir, "quran.pack").path)
     }
+
+    /* 2026-12-11 (F13 wiring): القرار اللى `Packs.extract` بينادي عليه. قبل كده `accept` كان مكتوب
+       ومحدش بيناديه — البوابة كانت بتشوف الموديول «بلا مستهلك» بحق. */
+
+    @Test fun verdictRecordsTheFirstExtractOfAnUnpinnedPack() {
+        assertEquals("مفيش بصمة من البناء ولا جنبه ⇒ تقاس وتتحفظ مرة واحدة",
+            PackPin.Verdict.RECORD, PackPin.verdict(null, null, sha))
+        assertEquals(PackPin.Verdict.RECORD, PackPin.verdict("", "  ", sha))
+    }
+
+    @Test fun verdictAcceptsOnlyAMatch() {
+        assertEquals(PackPin.Verdict.ACCEPT, PackPin.verdict(sha, null, sha))
+        assertEquals("البصمة المحفوظة جنبه بتقوم مقام بصمة البناء",
+            PackPin.Verdict.ACCEPT, PackPin.verdict(null, sha, sha.uppercase()))
+        assertEquals(PackPin.Verdict.REFUSE, PackPin.verdict(sha, null, "f".repeat(64)))
+        assertEquals("بصمة البناء أهم من الـsidecar",
+            PackPin.Verdict.REFUSE, PackPin.verdict(sha, "f".repeat(64), "f".repeat(64)))
+        assertEquals("بصمة مقيسة مش سليمة ⇒ رفض حتى لو فيه بصمة متوقعة",
+            PackPin.Verdict.REFUSE, PackPin.verdict(sha, null, null))
+        assertEquals(PackPin.Verdict.REFUSE, PackPin.verdict(sha, null, "not-a-hash"))
+        assertEquals(PackPin.Verdict.REFUSE, PackPin.verdict(null, null, "not-a-hash"))
+    }
 }
