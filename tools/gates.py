@@ -6546,13 +6546,44 @@ def G123(root):
 
 
 def G124(root):
-    """قسم بمتن فاضي — عنوان بلا متن: إما قسم عنواني مقصود أو متن ضاع في الاستخراج."""
-    c, err = _g12x_counts(root)
-    if c is None:
-        return False, err
-    head = "أقسام=%d · متن_فاضي=%d · شكلي=%d/%d" % (c["total"], c["empty"], c["truncated"], c["total"])
-    if c["empty"]:
-        return False, head + " || كل قسم لازم يكون معاه متنه"
+    """قسم بمتن فاضي — **يفشل على اللي بلا سند من المصدر بس**.
+
+    2026-12-11 (قرار المالك): العمود السادس في الأثر = ١ معناه «المصدر نفسه فيه عنوان بلا متن»
+    (علامتان ورا بعض، والسطر اللي بعد عنوان بسطر واحد). الأقسام دي مش عيب عندنا — العيب هو قسم
+    فاضي **بلا سند**: عنوان ومتنه ضاع في الاستخراج. الرقم الخام بيتعرض كله، والفشل على بلا_سند.
+    """
+    books = list(_g107_load(root))
+    if not books:
+        return False, "مفيش ملفات متن مقروءة — البوابة مش قادرة تقيس"
+    prov = {}
+    for name, rows in _g107_prov_groups(root):
+        prov[name] = {r[0]: r[3] for r in rows}
+    total = 0
+    empty = 0
+    from_src = 0
+    unsourced = 0
+    examples = []
+    for name, arr in books:
+        rows = prov.get(name, {})
+        for i, it in enumerate(arr):
+            if not isinstance(it, list) or len(it) < 2:
+                continue
+            total += 1
+            if (it[1] or "").strip():
+                continue
+            empty += 1
+            if rows.get(i) == 1:
+                from_src += 1
+            else:
+                unsourced += 1
+                if len(examples) < 5:
+                    examples.append("%s#%d «%s…»" % (name, i, (it[0] or "")[:24]))
+    if total == 0:
+        return False, "صفر قسم — مش مقيس"
+    head = "أقسام=%d · متن_فاضي=%d · فاضي_بسند_من_المصدر=%d · فاضي_بلا_سند=%d" % (
+        total, empty, from_src, unsourced)
+    if unsourced:
+        return False, head + " || " + " · ".join(examples)
     return True, head
 
 
