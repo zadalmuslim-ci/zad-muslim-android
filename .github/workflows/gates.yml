@@ -114,6 +114,27 @@ jobs:
             ${{ runner.temp }}/shots.log
           if-no-files-found: warn
 
+  cryptolab:
+    name: "cryptolab - mandatory vectors (crypto gate)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      # 2026-12-11: cryptolab was outside every gate. Vectors are mandatory now and an empty
+      # run is measurable, so a failed vector (or no vectors at all) exits non-zero.
+      - name: cryptolab run (committed vectors.txt)
+        run: gradle :cryptolab:run --no-daemon --stacktrace --args="cryptolab/vectors.txt"
+
   char-gate:
     name: "بوابة الأخطاء الحرفية في أقواس الآيات"
     runs-on: ubuntu-latest
