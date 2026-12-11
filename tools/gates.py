@@ -452,13 +452,29 @@ def G21(root):
     f=[p for p in kt_files(root) if os.path.basename(p)=="Packs.kt"]
     if not f: return None,"مفيش Packs.kt"
     t=code_only(rd(f[0]))
-    marker = "PACK_REFUSED_MARKER" in t
-    refuses = marker and ("manifest missing for" in t)
-    copy_logged = t.count('ErrLog.log("PACKS"') >= 2
+    # 2026-12-11 (تدقيق بنية المشروع): الرسالة كانت بوليان — «True» مش عدّاد. دلوقتي كل شرط
+    # بيطبع عدده، وأي عدّاد صفر = FAIL: بوابة عدّادها صفر مش بوابة.
+    markers = t.count("PACK_REFUSED_MARKER")
+    refusal_msgs = t.count("manifest missing for")
+    pack_logs = t.count('ErrLog.log("PACKS"')
+    marker, refuses, copy_logged = markers > 0, (markers > 0 and refusal_msgs > 0), pack_logs >= 2
     # مانيفست اختيارى بأى صيغة: takeIf{isFile}?.let{bytesOrNull} / runCatching{bytesOrNull} / if (f.isFile)
     optional = bool(re.search(r'(?:takeIf|isFile|runCatching)[^\n]{0,90}bytesOrNull'
                               r'|bytesOrNull[^\n]{0,90}(?:takeIf|isFile|runCatching)', t))
-    return (refuses and copy_logged and not optional), f"ثابت_الرفض={marker} رفض_بلا_مانيفست={refuses} تسجيل_الفشل={copy_logged} مانيفست_اختيارى={optional}"
+    optional = int(optional)
+    head = ("مواضع_الرفض=%d · رسالة_الرفض=%d · سجلات_الفشل=%d · مانيفست_اختيارى=%d"
+            % (markers, refusal_msgs, pack_logs, optional))
+    bad = []
+    if markers == 0:
+        bad.append("ثابت الرفض مش موجود — الباك بيتقبل بلا مانيفست")
+    if refusal_msgs == 0:
+        bad.append("مفيش رسالة رفض للمانيفست الناقص")
+    # العتبة ٢ مقصودة: مسار النسخ له موضعا نجاح/فشل، وموضع واحد معناه إن فرع الفشل مش مسجّل.
+    if pack_logs < 2:
+        bad.append("سجلات الفشل=%d (<2) — فشل نسخ المانيفست مش متسجل" % pack_logs)
+    if optional:
+        bad.append("مانيفست اختيارى في %d موضع" % optional)
+    return (not bad), head + ("" if not bad else " || " + " · ".join(bad))
 
 def G22(root):
     """V47: كل كتابة حالة مشفّرة لازم تتفوّض لخيط منفصل. القاعدة على الشجرة كلها (مش Store.kt بس):
@@ -3761,7 +3777,11 @@ def G74(root):
         miss.append("Snippet مش بيحترم حدود الكلمة")
     if miss:
         return False, " · ".join(miss)
-    return True, "normalize+تشكيل · تماثل مثبت في التست · Snippet بحدود كلمة"
+    # 2026-12-11: الرسالة كانت كلام بلا رقم. العدّادات بقت مطبوعة، وأي واحد صفر = FAIL (فوق).
+    return True, ("تعريفات_التطبيع=%d · تعامل_التشكيل=%d · إثبات_التماثل=%d · حدود_الكلمة=%d"
+                  % (len(re.findall(r"fun normalize\(", t)), len(re.findall(r"isMark\(|isInvisible\(", t)),
+                     len(re.findall(r"normalize\(\s*ArabicNorm\.normalize|normalize\(normalize", tt)),
+                     len(re.findall(r"isWhitespace|isLetter|boundary", sn))))
 
 
 def G75(root):
@@ -5619,12 +5639,40 @@ def _pin_entries(root):
     return ent, ""
 
 
-def _pin_resolve(root, rel):
+def _pin_resolve(root, rel, base=None):
+    """base محدد ⇒ مسار واحد بالظبط. من غير base ⇒ يدوّر في الجذور التلاتة (سلوك قديم)."""
+    if base is not None:
+        q = os.path.join(root, base, rel)
+        return q if os.path.isfile(q) else None
     for base in _PIN_ROOTS:
         q = os.path.join(root, base, rel)
         if os.path.isfile(q):
             return q
     return None
+
+
+def _pin_entries_rooted(root):
+    """[(الاسم, البصمة, الحجم, الجذر)] — والجذر هو اللي **التطبيق** بيقرا منه، مش أي جذر يلاقي فيه الملف.
+
+    2026-12-11 (الأب): البوابة كانت بتدوّر في تلات جذور لحد ما تلاقي الملف. فبصمة `data/oi_lz/z04301.lzma`
+    كانت في VOL_FILES (يعني التطبيق بيدوّرها في assets/vol) والملف موجود في assets/data — والبوابة
+    قالت PASS لأنها لقيته في الجذر التاني، و`verifyIntegrityPins` في Gradle رفض البناء.
+    **بوابة بتدوّر لحد ما تلاقي حاجة = بوابة بتخفي الغلطة اللي بتدور عليها.**
+    القاعدة دلوقتي زي التطبيق بالحرف: FILES ⇒ assets/ · VOL_FILES ⇒ assets/vol/.
+    """
+    kt = os.path.join(root, "app/src/main/java/com/zadmuslim/app2/Integrity.kt")
+    if not os.path.isfile(kt):
+        return None, "مفيش Integrity.kt — N/A مش PASS"
+    src = rd(kt)
+    vol_at = src.find("VOL_FILES")
+    out = []
+    for m in _PIN_ENTRY.finditer(src):
+        base = ("app/src/main/assets/vol" if (vol_at >= 0 and m.start() > vol_at)
+                else "app/src/main/assets")
+        out.append((m.group(1), m.group(2), m.group(3), base))
+    if not out:
+        return None, "Integrity.FILES فاضية — البوابة عمياء"
+    return out, ""
 
 
 def G117(root):
@@ -5633,15 +5681,15 @@ def G117(root):
     2026-12-11 (الأب): ١٠١ بصمة من ٢٠٧ كانت قديمة، ففحص النزاهة الداخلي كان هيرفض نص
     الكتب عند التشغيل. البوابة دي هي اللي كانت هتمسكها من الأول.
     """
-    ent, why = _pin_entries(root)
+    ent, why = _pin_entries_rooted(root)
     if ent is None:
         return None, why
     import hashlib
     bad, missing = [], []
-    for rel, sha, size in ent:
-        p = _pin_resolve(root, rel)
+    for rel, sha, size, base in ent:
+        p = _pin_resolve(root, rel, base)
         if p is None:
-            missing.append(rel)
+            missing.append(rel + " (التطبيق بيدوّرها في " + base + ")")
             continue
         h = hashlib.sha256()
         with open(p, "rb") as f:
@@ -5653,7 +5701,9 @@ def G117(root):
     if bad or missing:
         return False, "بصمات مش مطابقة=%d · مفقود=%d — %s" % (
             len(bad), len(missing), " | ".join((bad + missing)[:3]))
-    return True, "بصمات=%d كلها مطابقة للقرص" % len(ent)
+    n_vol = len([1 for _r, _s, _z, b in ent if b.endswith("/vol")])
+    return True, ("بصمات=%d كلها مطابقة للقرص · منها %d في assets/vol و%d في assets/"
+                  % (len(ent), n_vol, len(ent) - n_vol))
 
 
 GATES.append(("G117", "بصمات Integrity.kt مطابقة للملفات على القرص", G117))
