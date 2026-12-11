@@ -16,7 +16,20 @@ object TzOffset {
         init { require(manualMinutes in -MAX_MANUAL_MIN..MAX_MANUAL_MIN) { "manual offset beyond ±60" } }
     }
 
-    fun dstActive(tz: TimeZone, nowMillis: Long): Boolean = tz.inDaylightTime(java.util.Date(nowMillis))
+    /**
+     * 2026-12-11 (قرار المالك): لمصر القاعدة من القانون ٢٤/٢٠٢٣ (`zadcore.EgyptDst`) — آخر جمعة في
+     * أبريل لآخر خميس في أكتوبر — مش من توقيت الجهاز. جهاز بمنطقة غلط أو بقاعدة توقيت قديمة كان
+     * بيخلّي المواقيت تفرق ساعة، وده عيب خطير في تطبيق صلاة. قراءة الجهاز بقت احتياطي للأماكن التانية.
+     */
+    fun dstActive(tz: TimeZone, nowMillis: Long): Boolean {
+        val id = tz.id
+        if (id == "Africa/Cairo" || id == "Egypt") {
+            val day = java.time.Instant.ofEpochMilli(nowMillis)
+                .atZone(java.time.ZoneId.of(id)).toLocalDate()
+            return zadcore.EgyptDst.isActive(day)
+        }
+        return tz.inDaylightTime(java.util.Date(nowMillis))
+    }
 
     /** Total display offset in minutes: manual + 60 when auto DST is on and the zone is in DST now. */
     fun effectiveMinutes(s: Settings, tz: TimeZone, nowMillis: Long): Int =
