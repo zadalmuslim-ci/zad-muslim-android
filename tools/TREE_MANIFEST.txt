@@ -1,7 +1,7 @@
 b6061853686a5c2934c84deae2f523cae4188639da2d58fa7837df8027b7ab06  ./.github/workflows/ci-apk.yml
 3f3eca57d096979e8a0a22a2c694e30e243097cf86702296023e89fbf8c24f5e  ./.github/workflows/ci.yml
 572bba8472d4bdaccaab8667b35dc4263aa3c59a3f784a1177e82b8e7ad132e1  ./.github/workflows/deliver.yml
-8b39cd3abdc5bf0f2a0dc20db7ad4bc919698e324e030704220104455e4a59e5  ./.github/workflows/emulator-matrix.yml
+db83ea194229b03cae97680ea4c64191ff4c26b1d53735cbbc14a1f9440ebb3a  ./.github/workflows/emulator-matrix.yml
 49c010c0cf20a97bc103886afaaec294d78581480f8ca1db55abf4bb9ac17fae  ./.github/workflows/emulator.yml
 3e224bbf0adbf3ea9758633f321dfc45569f2c96946cc62eb191bd52fb96f66c  ./.github/workflows/gates.yml
 c17818f5259bbfab83527a3356ab226999fde85cdac440e6b23837f6eec12269  ./.github/workflows/measures.yml
@@ -27,7 +27,7 @@ ff918842909ab7b88a029970ec27c908a0e0fd8789421dc623f4a7f1cd96f684  ./app/build.gr
 4018004be2b3bf034c358308cf7759812ffefb2b2da5922f6189235259b5fa15  ./app/src/androidTest/java/com/zadmuslim/app2/HarmonyProbeActivity.kt
 f689525dd25ca4ac6319f7e62fccf21bd3e40b5d467750ff43686f4cca7bc83a  ./app/src/androidTest/java/com/zadmuslim/app2/MushafPageLinesTest.kt
 90660e1a2d6104fc592928ecb7da0ce2ee12135b81e7517a243073402b77b4f4  ./app/src/androidTest/java/com/zadmuslim/app2/ZadDesignSweepTest.kt
-8842ba899fdf439ad06d8856199a1b73d01e9a44efb330733fd02eff2255c1f4  ./app/src/androidTest/java/com/zadmuslim/app2/ZadLiveSweepTest.kt
+1e7c4388fd2840572de51ad4e026cc4e4dae24a355d89e9537bc5642b762fc21  ./app/src/androidTest/java/com/zadmuslim/app2/ZadLiveSweepTest.kt
 9e760aace304839e7467a41d9c7ad75d304d155291dadd55cea66c3bd836ab35  ./app/src/main/AndroidManifest.xml
 a85f5f797763e90c58a0444815635a9c67e8e3c0f89914df83be7583c4ab12d1  ./app/src/main/assets/LICENSES.txt
 f67f93390ca5bfd45f2d2684c0bb881e665625fb4255d5ca0aed366066e5fc50  ./app/src/main/assets/MISSING_BOOKS.txt
@@ -1248,7 +1248,7 @@ cd10edd9ed7e54630b1958c1fe2a7003918638e02c161e71120238dfe3554525  ./tools/direct
 cdf1137e7f96080dc22b30461c5dee533dcc35c403e79902ac7295245ca0aa3f  ./tools/direct_shape2.py
 372e314c0815a34eb3e5f6c28608ae12a466cbbd1146e7694888b3bcc243a8d1  ./tools/drop_phantom_books.py
 d0295a287f2690634425b3a2ea6ac3f706a9a561a488456be352d6b7c2bdf17c  ./tools/dupcheck.py
-79969e400989b30c3519a660e22f56e673b2c00e9b258cf89011fede17b5e8d2  ./tools/emulator_matrix.trigger
+f257af389a0c949bef418404e051a8b263335c3938ef850d93b825f3b91aa85f  ./tools/emulator_matrix.trigger
 94642de27802507c0d80a1bd71ed31a04b9c80a29724efd336d6d94efa295dff  ./tools/emulator_measure.sh
 dc19c33c6c3c6cba78ecab352ec65abed11296e67d727b6df59f285f6cfd65a9  ./tools/evidence_gate.py
 63ae2a31c99f5249b98bade979007881ee20338c2191bfa24ab9217137df84be  ./tools/export2.py

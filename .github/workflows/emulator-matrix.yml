@@ -212,6 +212,12 @@ jobs:
           adb logcat -d > full-logcat.txt 2>/dev/null || true
           echo "--- crash buffer ---"; tail -40 crash.txt
 
+          # 2026-12-11 (طلب محمد): صورة حقيقية لكل شاشة اتفتحت في الـsweep + صورة الرئيسية.
+          rm -rf shots; mkdir -p shots
+          adb pull "/sdcard/Android/data/$APP_ID/files/screens/." shots/ 2>/dev/null || true
+          echo "SHOTS=$(ls shots/*.png 2>/dev/null | wc -l)"
+          ls shots | head -5
+
           python3 - "$API" "$ARCH" "$((T1 - T0))" <<'PY'
           import re, sys, os
           api, arch, secs = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -282,6 +288,7 @@ jobs:
           name: matrix-api${{ matrix.api }}-${{ matrix.arch }}
           path: |
             row.tsv
+            shots/
             nav.tsv
             start.txt
             instr.txt

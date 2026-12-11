@@ -79,6 +79,28 @@ class ZadLiveSweepTest {
         rows.add("$screen,$fontScale,$density,$clipped,$out,$small,$clickables,${if (backOnRight) 1 else 0},${if (threw) 1 else 0}")
     }
 
+    /**
+     * 2026-12-11 (طلب محمد: «سكرين شوت لكل شاشة، ولو مش بتفتح تكون صورة الخطأ نفسها»):
+     * بترسم الـdecorView الحالية لـPNG في مجلد التطبيق الخارجي، والـworkflow بيسحبها بـadb pull.
+     * أي فشل في الرسم بيتكتب SHOT_FAIL في اللوج وما بيسقّطش التست — القياس مش متوقّف على الصورة.
+     */
+    private fun shot(id: String) {
+        try {
+            rule.runOnUiThread {
+                val v = rule.activity.window.decorView
+                if (v.width <= 0 || v.height <= 0) { println("SHOT_SKIP $id (0x0)"); return@runOnUiThread }
+                val bmp = android.graphics.Bitmap.createBitmap(v.width, v.height, android.graphics.Bitmap.Config.ARGB_8888)
+                v.draw(android.graphics.Canvas(bmp))
+                val dir = java.io.File(rule.activity.getExternalFilesDir(null), "screens").apply { mkdirs() }
+                java.io.FileOutputStream(java.io.File(dir, id + ".png")).use {
+                    bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 90, it)
+                }
+            }
+        } catch (e: Throwable) {
+            println("SHOT_FAIL $id ${e.javaClass.simpleName}: ${e.message}")
+        }
+    }
+
     @Test fun everyRegisteredScreenIsMeasuredOnThisDevice() {
         rule.waitUntil(timeoutMillis = 120_000) {
             rule.onAllNodesWithTag("home_scroller").fetchSemanticsNodes().isNotEmpty() ||
@@ -100,6 +122,7 @@ class ZadLiveSweepTest {
             ?: androidx.test.platform.app.InstrumentationRegistry.getArguments().getString("zad.screens"))
             ?.split(',')?.filter { it.isNotBlank() }
         val defs = Registry.all().filter { only == null || it.id in only }
+        shot("00_home")
         rows.add("screen,font_scale,density,clipped_text,outside_root,small_touch,clickables,back_on_right,body_threw")
 
         for (d in defs) {
@@ -107,6 +130,7 @@ class ZadLiveSweepTest {
             rule.onNodeWithTag("home_" + d.id).performClick()
             rule.waitForIdle()
             measure(d.id)
+            shot(d.id)
             rule.onNodeWithTag("back_home").performClick()
             rule.waitForIdle()
         }
