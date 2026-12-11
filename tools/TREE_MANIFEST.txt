@@ -80,7 +80,7 @@ c4ce526777d6c7073ee6023c50e1e1966abc9898e1529aa67854ff4acc82977c  ./app/src/main
 ee13dffbe59204732f2690b9923dd5fbfd54efb777e9fbd6ad83282d0f86374f  ./app/src/main/assets/mushaf_frames/d08.png
 9c6cb5da1c49151f4c03770525ba50c07025af5bb2b51b1646a7d2a31d1be9be  ./app/src/main/assets/mushaf_frames/d09.png
 f1969f59491ed58e0f656ac768e8da35c5cd8919403b6664822e77461c43eb8a  ./app/src/main/assets/mushaf_frames/d10.png
-42fe9238585f83fb16680acf322f2ac6ba74b892d2842814351cd0a9ef21fc23  ./app/src/main/assets/mushaf_pages.pack
+2a9feae29aceb1b166482660474ab79c9fb5f20e3941bf26cb34bde6af0405b8  ./app/src/main/assets/mushaf_pages.pack
 cc7121945f7fbc6e9cb44cb3dd5db5dec079ded0092e4639871594a5112523ca  ./app/src/main/assets/oem_autostart.json
 9ac578d2eddddd68258cc124ab54b2c18784155b553d5304864275be86893a45  ./app/src/main/assets/oi_books.json
 6ebeef8af27185624817133b19784b5809a3be9e238bd2a7e78fe6af97dfc8e9  ./app/src/main/assets/oi_index.js
@@ -374,7 +374,7 @@ e3a2ad0e04af62d92c589c08886869cd0c7f4a0335ad653e484e826eef616ea1  ./app/src/main
 6b84280ac97d4cb63765520eca7275ca2678db4f4e0670cc817d922c4236f10e  ./app/src/main/java/com/zadmuslim/app2/Hisn.kt
 29128dd612e88757d0517c6e1a51d56faeff32cc1169eb6ebe99e4cef77a1a38  ./app/src/main/java/com/zadmuslim/app2/HomeLayout.kt
 52ebc1b06406ac65add5f5fdcfda7624ae20c4d3ac385fae726ed671d0b6aa32  ./app/src/main/java/com/zadmuslim/app2/HomeScreen.kt
-2c2c8aae6b34ac10f13170d48ea2b2e86104055e4a8da1a5184f0765d928c8db  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
+6214addc6e04d7abf12b4601cf38f65faf252f0cbb97899773037d9d75a3f0a3  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
 ac7513f2fc98ed0972934dae1d41e004623778135c0e2320c9fdc0ba74e5b8b3  ./app/src/main/java/com/zadmuslim/app2/IqamaAlarms.kt
 aeabad8d25c6db0949fd9f7cd298ea9cecd1b284dc8a28e29b9dfe5920cd0960  ./app/src/main/java/com/zadmuslim/app2/IqamaRules.kt
 9359376e10c4198b619526861fed37092030d4362272ab248d57739e8617aab3  ./app/src/main/java/com/zadmuslim/app2/Jumua.kt
@@ -399,7 +399,7 @@ abdfa33dfef0294c1a3d4c060f583b9aa312f0c5188bbc5021d0f72c2d8e1abf  ./app/src/main
 8fbda8ef9fd5576497e1efcbcafe6ae5e8e168be6b58817c0604b34d9cfb8505  ./app/src/main/java/com/zadmuslim/app2/MushafFlow.kt
 083436e7da70c2058c0eee4c5d98f185171abe97f13694f281ee615f576b0b05  ./app/src/main/java/com/zadmuslim/app2/MushafFrames.kt
 9fc4426fafa4ad374af7da611224986d487e36bf497565785133b3fd318a6088  ./app/src/main/java/com/zadmuslim/app2/MushafMap.kt
-e8f50b69b025d7f334745be33b32c2d41fa02b1476d08529ebd36e7e4e874166  ./app/src/main/java/com/zadmuslim/app2/MushafPack.kt
+ece1f87af519cbc05fd7c6bef0aeeefad2bc6dbe26f7be79bb870afe6a40dee1  ./app/src/main/java/com/zadmuslim/app2/MushafPack.kt
 912d0ff5424d18528451a32d723b885dd3ba567ad1dcdc794e467a94b4f45d72  ./app/src/main/java/com/zadmuslim/app2/MushafPackImport.kt
 468bd1f586c1d8f49214780f14724fc05f06963091b19ca299665a76893c3649  ./app/src/main/java/com/zadmuslim/app2/MushafPageImage.kt
 a9bf2eb2093d13e8b01f997db86234fc65d06ae8cc47c234fab9bc6353fa02e9  ./app/src/main/java/com/zadmuslim/app2/NavShapes.kt
@@ -1382,8 +1382,8 @@ baa7a6d0f6eec879bb8fcba556b0af2e9d08ef5bcb8c2eb2ba71ccb91740ff53  ./tools/spell_
 8ce7222321b8d1c2760757ebd52dea2b1c0ee6badbd755aa5af05a54e0d21db7  ./tools/spell_manifest_76e92e3.json
 d1b9efea2099050583fce5d3b77081358401d323b68923eac843d4ff8361f09f  ./tools/spell_manifest_baseline.json
 6115102da85486599c76943c0d86fdf480aa4eba80b92b4f5b9b0440426a70a3  ./tools/spell_pairs.json
-96acdb671d734a0f95e3ffc1a0c980687704b389ca50d0fc24d058955a1f7191  ./tools/spell_pins.json
-4a478c9df88ae499d514657093dd01c856816526c99dc45c1dec95027112dbaa  ./tools/spell_pins.json.bak
+6b448220b89c8eba739cd4f5c1a6c3a32c6d5b719b62312aaf4d45ee7140de72  ./tools/spell_pins.json
+96acdb671d734a0f95e3ffc1a0c980687704b389ca50d0fc24d058955a1f7191  ./tools/spell_pins.json.bak
 c7e1ea983c3ed27d85118c289814bf86ec21653810e972c7fbcb08a740eeedaf  ./tools/spell_r026_table.tsv
 47843113d2738ca5ea61825d885e1f74ab5a01dababc5933672cb0e736c26dcf  ./tools/spell_refused_sample.tsv
 5d2f408456f6545a3ef5b1b702d5a43b64e7b4f9c430f6fa88eb7cdb8b2b33d7  ./tools/stage_packs.py
