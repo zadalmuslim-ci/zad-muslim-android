@@ -455,7 +455,7 @@ b8deec495e22f3deef9de18fed18e82faba4246557297bd9d7a082017d65dca0  ./app/src/main
 83e24cb7d958f78be596963ddd8cec8ca26385ee678527d72b737fab2ef57dab  ./app/src/main/java/com/zadmuslim/app2/Licences.kt
 769d84c2c80d8c61b264e93da08d8795c743689735a2e16c47e77e7aa2fa0f2d  ./app/src/main/java/com/zadmuslim/app2/LockPolicy.kt
 0394f0dabe079e22237dddaaf6bb5cb00b856a82c9f94d4604b5a321c6630331  ./app/src/main/java/com/zadmuslim/app2/LogRedact.kt
-49889972845760b30370c523ee5ed3ca2b0b1aee6e47f90980dca5873b68d3b7  ./app/src/main/java/com/zadmuslim/app2/MainActivity.kt
+f40e9e67a6ecda86e1e065b340e0bd87fc9b370a46d05a495b14f6949022da98  ./app/src/main/java/com/zadmuslim/app2/MainActivity.kt
 da37b3984b9f8c573255d90670b108e092bb8f9dcefb8300ba137e1f58eb0a15  ./app/src/main/java/com/zadmuslim/app2/Masjid.kt
 bfe9b09d58c7896dbe2c10fb16662f15823b311b64b9d14a791191fcbb597fb0  ./app/src/main/java/com/zadmuslim/app2/MasjidScreen.kt
 abdfa33dfef0294c1a3d4c060f583b9aa312f0c5188bbc5021d0f72c2d8e1abf  ./app/src/main/java/com/zadmuslim/app2/MonthGrid.kt

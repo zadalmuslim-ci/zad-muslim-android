@@ -56,8 +56,12 @@ fun assetText(ctx: android.content.Context, p: String, preferVol: Boolean = fals
                     // V43: VolIntegrity had 238 pins and zero callers, so a replaced volume shipped unnoticed.
                     // The read path now refuses a pinned volume whose bytes do not match, and says so on screen.
                     val ok = VolIntegrity.verify(v, r.v)
-                    if (ok == false) {
-                        ErrLog.log("VOL", v + " does not match its pin")
+                    // V44: fail closed for volumes. verify() returns null when the path carries no pin, and the
+                    // old check rejected `false` only — so a volume shipped without a pin was read and shown
+                    // unchecked. Scope is `vol/`: paths outside it are pinned by Integrity.ASSETS, not here.
+                    // Every vol file on disk is pinned (149/149), so no legitimate read hits this.
+                    if (ok == false || (ok == null && v.startsWith("vol/"))) {
+                        ErrLog.log("VOL", v + " has no pin or does not match it")
                         Faults.bad(tag, Faults.MSG_CONTENT, java.io.IOException(v + ": integrity mismatch"))
                         return null
                     }
@@ -84,8 +88,12 @@ fun assetBytes(ctx: android.content.Context, p: String, preferVol: Boolean = fal
             when (val r = SafeRead.bytes(ctx.assets.open(v), SafeRead.MAX_CONTENT)) {
                 is Res.Ok -> {
                     val ok = VolIntegrity.verify(v, r.v)
-                    if (ok == false) {
-                        ErrLog.log("VOL", v + " does not match its pin")
+                    // V44: fail closed for volumes. verify() returns null when the path carries no pin, and the
+                    // old check rejected `false` only — so a volume shipped without a pin was read and shown
+                    // unchecked. Scope is `vol/`: paths outside it are pinned by Integrity.ASSETS, not here.
+                    // Every vol file on disk is pinned (149/149), so no legitimate read hits this.
+                    if (ok == false || (ok == null && v.startsWith("vol/"))) {
+                        ErrLog.log("VOL", v + " has no pin or does not match it")
                         Faults.bad(tag, Faults.MSG_CONTENT, java.io.IOException(v + ": integrity mismatch"))
                         return null
                     }
