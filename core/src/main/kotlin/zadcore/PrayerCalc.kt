@@ -70,7 +70,6 @@ object PrayerCalc {
             tm[5] = if (ishaParam.indexOf("min") > 0) tm[4] + ishaParam.substringBefore(" ").toDouble() / 60
                     else angleTime(ishaParam.toDouble(), tm[5] / 24, false)
         }
-        tm[2] += 1.0 / 60
         val keys = listOf("fajr", "shurouq", "dhuhr", "asr", "maghrib", "isha")
         val out = LinkedHashMap<String, Double>()
         fun a(k: String): Double { val v = adj[k] ?: return 0.0; return if (!v.isFinite() || abs(v) > 120) 0.0 else v }

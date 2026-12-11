@@ -45,7 +45,7 @@ c41470a04134e9e717f146bb0107af352e6b7242d355d97efb87c2c7e561a6f6  ./app/src/main
 b9faf4c981e1935bfbeda931857c269a000ec380b66daffeb2aa21af82773a9f  ./app/src/main/assets/bzd_index.js
 f0a810fd85c475be708a228643a22c4b1a8a463db85a556f9d33be549952cd22  ./app/src/main/assets/bzj_index.js
 1c0fb030a3bde22b9328a4980d9ed09a0dd92c7334eaf1cf0084413e3aa0bbb1  ./app/src/main/assets/bzn_index.js
-3b0739ee348f9e0c2fff4a7068c440c7e87280f9fc74ffe976d48a4f5ad68e67  ./app/src/main/assets/cities.js
+095626b1788da527abf5b06c4bbf99a5bb0220c9632c8e0f6a0cc5802ffaafff  ./app/src/main/assets/cities.js
 099d9c1b22cb33a4891c8d8cf945e8a0bcd617f29fd2179861d00510f291c26c  ./app/src/main/assets/content1.js
 83e817c282b9111ac8ae8a5c03d80bb4c54a4fff18846428248712660e3e5acb  ./app/src/main/assets/content2.js
 50803d271a06635902390bfe9e9a9f44a8f014d6ca731c2627a07bfc30e22559  ./app/src/main/assets/content3.js
@@ -413,7 +413,7 @@ e3a2ad0e04af62d92c589c08886869cd0c7f4a0335ad653e484e826eef616ea1  ./app/src/main
 6b84280ac97d4cb63765520eca7275ca2678db4f4e0670cc817d922c4236f10e  ./app/src/main/java/com/zadmuslim/app2/Hisn.kt
 29128dd612e88757d0517c6e1a51d56faeff32cc1169eb6ebe99e4cef77a1a38  ./app/src/main/java/com/zadmuslim/app2/HomeLayout.kt
 eb1d0b821d3558d5471cbfd3022203712965cb56bdbfa67a2f3be9f2f4fb61dd  ./app/src/main/java/com/zadmuslim/app2/HomeScreen.kt
-04a0826c500c0d30de2c72e7e6346ea2a4eeef0c9b182fbf3a2d2ef4ad238c07  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
+1b8e00586f3690ead6aa25a8e59d2dc89401b3d113d596fa67215d40144ae5e0  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
 ac7513f2fc98ed0972934dae1d41e004623778135c0e2320c9fdc0ba74e5b8b3  ./app/src/main/java/com/zadmuslim/app2/IqamaAlarms.kt
 aeabad8d25c6db0949fd9f7cd298ea9cecd1b284dc8a28e29b9dfe5920cd0960  ./app/src/main/java/com/zadmuslim/app2/IqamaRules.kt
 9359376e10c4198b619526861fed37092030d4362272ab248d57739e8617aab3  ./app/src/main/java/com/zadmuslim/app2/Jumua.kt
@@ -1118,7 +1118,7 @@ ef2f17fde93cd4b2d0eb59d281c353903c763f74d5e1f097db51b77b6345d351  ./core/src/mai
 d7046cdd3b1f667db76f0dcfe080146209dec17edcac628731b65d2f2aec7b77  ./core/src/main/kotlin/zadcore/P6Check.kt
 a4c0ef147ca880f82dbd49bb91a42f58fc9d1c612bd6e7cc5372b8259930268b  ./core/src/main/kotlin/zadcore/P7Check.kt
 ffa597bc71a137a7ba7bda6c10ced87e2646469b998c70b70fa478adbacc7f66  ./core/src/main/kotlin/zadcore/PracticalTools.kt
-ec94b67773b07a2c6bb511f79a792fd274d27a5144670de6f9b74c229fd847a0  ./core/src/main/kotlin/zadcore/PrayerCalc.kt
+e2a79c80e94d353a07810f000665a20e913121aeee5d3347aa59698099d6a82b  ./core/src/main/kotlin/zadcore/PrayerCalc.kt
 bcbfcbab68e5791f763ffa761aa47ac6533935916b2070bec5f3008ead8f5fbd  ./core/src/main/kotlin/zadcore/QAsk.kt
 664257200147ad8eac2b64ecf2ca49b97940bfe95c8af95eff70bffd120e7ee4  ./core/src/main/kotlin/zadcore/QTools.kt
 fd7783314d014c2ea75f0ec54c71174f8b45c46945581f6fa0c3919b172047da  ./core/src/main/kotlin/zadcore/Quran.kt

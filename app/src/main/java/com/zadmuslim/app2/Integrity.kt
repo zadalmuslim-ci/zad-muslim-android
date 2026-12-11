@@ -28,7 +28,7 @@ object Integrity {
         "bzd_index.js" to Pair("b9faf4c981e1935bfbeda931857c269a000ec380b66daffeb2aa21af82773a9f", 692934L),
         "bzj_index.js" to Pair("f0a810fd85c475be708a228643a22c4b1a8a463db85a556f9d33be549952cd22", 177540L),
         "bzn_index.js" to Pair("1c0fb030a3bde22b9328a4980d9ed09a0dd92c7334eaf1cf0084413e3aa0bbb1", 1497966L),
-        "cities.js" to Pair("3b0739ee348f9e0c2fff4a7068c440c7e87280f9fc74ffe976d48a4f5ad68e67", 4159L),
+        "cities.js" to Pair("095626b1788da527abf5b06c4bbf99a5bb0220c9632c8e0f6a0cc5802ffaafff", 7536L),
         "content1.js" to Pair("099d9c1b22cb33a4891c8d8cf945e8a0bcd617f29fd2179861d00510f291c26c", 34462L),
         "content2.js" to Pair("83e817c282b9111ac8ae8a5c03d80bb4c54a4fff18846428248712660e3e5acb", 22740L),
         "content3.js" to Pair("50803d271a06635902390bfe9e9a9f44a8f014d6ca731c2627a07bfc30e22559", 37575L),
