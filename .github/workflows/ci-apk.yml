@@ -88,6 +88,22 @@ jobs:
       - name: Build the ciTest APK
         run: gradle :app:assembleCiTest -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace
 
+      - name: Measure the APK with and without the adhan audio
+        # قياس صريح لسؤال محمد: الـAPK كبر قد إيه بسبب res/raw؟ بناءين في نفس الـjob، نفس كل حاجة غير المجلد.
+        run: |
+          set -euo pipefail
+          WITH="$(ls app/build/outputs/apk/ciTest/*.apk | head -1)"
+          cp "$WITH" /tmp/with-audio.apk
+          mv app/src/main/res/raw /tmp/raw-audio
+          gradle :app:assembleCiTest -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon -q || true
+          WITHOUT="$(ls app/build/outputs/apk/ciTest/*.apk | head -1)"
+          cp "$WITHOUT" /tmp/without-audio.apk
+          mv /tmp/raw-audio app/src/main/res/raw
+          A=$(stat -c%s /tmp/with-audio.apk); B=$(stat -c%s /tmp/without-audio.apk)
+          echo "APK with adhan audio: $A bytes"
+          echo "APK without audio   : $B bytes"
+          echo "DELTA               : $((A-B)) bytes"
+
       - name: Name the APK zad-ciTest-<sha>.apk
         run: |
           set -euo pipefail

@@ -31,14 +31,6 @@ class AdhanIntegrityTest {
         App.forget(); App.boot(ctx)
     }
 
-    /**
-     * 2026-12-11: ملفات الأذان (res/raw/azan_*.ogg) مش في الشجرة — نقص مؤكد، مش فشل. التستات اللي بتقيس
-     * الصوت نفسه بتتسجل UNMEASURED بالاسم بدل ما تعدّي كأنها اتقاست أو تفشل بسبب ملف مش موجود.
-     */
-    private fun needAudio(name: String): Boolean = Unmeasured.gate(
-        name, java.io.File("src/main/res/raw/azan_16616952.ogg"),
-        "res/raw adhan audio is not in this repository (confirmed gap, 2026-12-11)")
-
     private fun entries(): JSONArray = JSONArray(
         ctx.assets.open("adhan/muezzins.json").use { it.readBytes().toString(Charsets.UTF_8) })
 
@@ -47,7 +39,6 @@ class AdhanIntegrityTest {
 
     /** ١ — كل مدخل فى JSON له ملف فى res/raw، والاسم R.raw.azan_<key> يُحل فعلًا. */
     @Test fun everyEntryResolvesToARawFile() {
-        if (!needAudio("AdhanIntegrityTest.everyEntryResolvesToARawFile")) return
         val arr = entries()
         assertTrue("muezzins.json فاضى", arr.length() > 0)
         for (i in 0 until arr.length()) {
@@ -61,10 +52,8 @@ class AdhanIntegrityTest {
 
     /** ٢ — كل ملف azan_*.ogg له مدخل، ولا مدخل بلا ملف: الطرفان متساويان بالضبط. */
     @Test fun entriesAndRawFilesAreTheSameSet() {
-        if (!needAudio("AdhanIntegrityTest.entriesAndRawFilesAreTheSameSet")) return
         val keys = keys(entries()).toSet()
-        // R.raw مش بيتولّد من غير ملفات، فالمفاتيح بتيجي من مداخل المانيفست اللي بتتحقق من جدول الموارد.
-        val raw = Muezzins.rawKeys(ctx, keys(entries()))
+        val raw = Muezzins.rawKeys()
         assertEquals("ملفات فى res/raw بلا مدخل فى muezzins.json", emptySet<String>(), raw - keys)
         assertEquals("مداخل فى muezzins.json بلا ملف فى res/raw", emptySet<String>(), keys - raw)
     }
@@ -87,7 +76,6 @@ class AdhanIntegrityTest {
 
     /** ٤ — كل ملف يُفتح ويبدأ بتوقيع OggS وطوله غير صفر. يُقاس هنا مباشرة من المورد، لا عبر كود التطبيق. */
     @Test fun everyFileOpensAsAValidOgg() {
-        if (!needAudio("AdhanIntegrityTest.everyFileOpensAsAValidOgg")) return
         val arr = entries()
         for (i in 0 until arr.length()) {
             val key = arr.getJSONObject(i).optString("key")
@@ -102,7 +90,6 @@ class AdhanIntegrityTest {
 
     /** ٥ — الفحص لا يُسقط شيئًا ولا يجد يتيمًا على الشجرة السليمة، والقائمة المعروضة = السليمة. */
     @Test fun theAppShowsTheWholeListAndNothingIsDropped() {
-        if (!needAudio("AdhanIntegrityTest.theAppShowsTheWholeListAndNothingIsDropped")) return
         val arr = entries()
         val rep = Muezzins.inspect(ctx)
         assertEquals("مداخل أُسقطت: " + rep.dropped, emptyList<String>(), rep.dropped)
