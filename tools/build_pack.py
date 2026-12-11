@@ -215,6 +215,9 @@ def main():
     ap.add_argument('--repro', action='store_true', help='ابني مرتين وقارن البايتات')
     ap.add_argument('--forbid-prefix', action='append', default=[],
                     help='افشل لو أي مفتاح بيبدأ بالبادئة دي (مثال: had_ عشان الحديث مش في حزمة المحتوى)')
+    ap.add_argument('--exclude-path', action='append', default=[],
+                    help='استبعد مسار مدخل بعينه (مثال: data/asbab.js — ملف .js بيشحن كأصل عادي، مش مدخل حزمة). '
+                         'الفشل لو المسار مش موجود في المداخل')
     ap.add_argument('--allow-unmeasured', action='store_true',
                     help='اقبل ملفات غير مقيسة (الافتراضي: فشل)')
     ap.add_argument('--json', action='store_true', help='ملخص للـCI بصيغة JSON')
@@ -308,6 +311,19 @@ def main():
             mine = [r for r in entries if claimed.get(r) == key]
             print('  %-24s %3d ملف  %s' % (key, len(mine), mine[0] if mine else '—'))
         print()
+
+    # استبعاد مسار بعينه: ملف مش من شكل مدخلات الحزمة (مثال: data/asbab.js اللي بيشحن كأصل في assets)
+    if a.exclude_path:
+        want = set(a.exclude_path)
+        present = {r for r in entries if r in want}
+        absent = want - present
+        if absent:
+            sys.stderr.write('build_pack.py: مسار مطلوب استبعاده مش في المداخل: %s\n'
+                             % ' · '.join(sorted(absent)))
+            sys.exit(9)
+        entries = [r for r in entries if r not in want]
+        for r in sorted(want):
+            print('  مستبعد بالمسار: %s' % r)
 
     # القياس من البايتات
     stats = {'works': sum(1 for k in key_kind if key_kind[k] == 'book'),
