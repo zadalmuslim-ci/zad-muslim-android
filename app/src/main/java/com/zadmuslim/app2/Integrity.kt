@@ -32,7 +32,7 @@ object Integrity {
         "content1.js" to Pair("099d9c1b22cb33a4891c8d8cf945e8a0bcd617f29fd2179861d00510f291c26c", 34462L),
         "content2.js" to Pair("83e817c282b9111ac8ae8a5c03d80bb4c54a4fff18846428248712660e3e5acb", 22740L),
         "content3.js" to Pair("50803d271a06635902390bfe9e9a9f44a8f014d6ca731c2627a07bfc30e22559", 37575L),
-        "content_manifest.txt" to Pair("dcd99524c4198960d3b51ef3d1c8859f160774b2d2d92fb33a257f93a9e63af9", 36671L),
+        "content_manifest.txt" to Pair("cb6fa31c5338643b54da3066043a4ae70639066abe4cd281111fdbe2a729474b", 36671L),
         "data/content-lines.json" to Pair("921639486f230dd39a06925a9ea0a4e3c91c7fb657122b38447ba49cc0217ee1", 6534L),
         "data/oi_lz/dalayl01.lzma" to Pair("a190fae78d8defa9319d11fce7290838c615f11ae646a8774f64c642f4551506", 206068L),
         "data/oi_lz/dalayl02.lzma" to Pair("c4e5c87d4d0a4cc2fa38ef13e8b1972727779050238ba6df2fef61fd707bd315", 200853L),
