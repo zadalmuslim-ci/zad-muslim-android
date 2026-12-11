@@ -314,10 +314,14 @@ object Registry {
             // 2026-12-11: وضع التلقين كان مبني (منطق + شاشة) ومفيش مدخل ليه في أي مكان — الطفل ماكانش يقدر يوصله.
             // البروب من منطق التلقين نفسه: عدّاد الآية محسوب من عدد آيات السورة المشحونة.
             ScreenDef("talqeen", "التلقين", {
-                val n = Data.quran.getOrNull(TALQEEN_DEFAULT_SURAH - 1)?.verses?.size ?: 0
-                Talqeen.counterLabel(Talqeen.start(TALQEEN_DEFAULT_SURAH, n))
+                val verses = Data.quran.getOrNull(TALQEEN_DEFAULT_SURAH - 1)?.verses ?: emptyList()
+                // 2026-12-11: البروب من نفس قرار الشاشة. قبل كده كان بيقول «آية ١ من ١» على سورة فاضية.
+                if (Talqeen.textAt(verses, 1) == null) Talqeen.emptyReason(TALQEEN_DEFAULT_SURAH)
+                else Talqeen.counterLabel(Talqeen.start(TALQEEN_DEFAULT_SURAH, verses.size))
             }) { ZadGlassPage { TalqeenScreen() } })
-        val skip = hand.map { it.id }.toSet()
+        // 2026-12-11: «مدرّب التلقين للأطفال» (b2Talqin) مدخل مولّد بيفتح شاشة أرشيف نصية، مش وضع التلقين.
+        // المدخل الحقيقي هو «التلقين» فوق، فالمولّد بيتشال عشان ما يبقاش زرارين بوعدين مختلفين.
+        val skip = hand.map { it.id }.toSet() + "b2Talqin"
         lastSkip = skip
         val gen = genDefs(skip)
         // 2026-12-11 (قرار المالك): الشاشة اللي مالهاش محتوى متتعرضش — الشاشة اللي بتفتح على

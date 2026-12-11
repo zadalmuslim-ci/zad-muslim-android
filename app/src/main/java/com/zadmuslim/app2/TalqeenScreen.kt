@@ -43,8 +43,28 @@ fun TalqeenScreen(surah: Int = TALQEEN_DEFAULT_SURAH) {
     val p = zadPalette(d)
     val verses = remember(surah) { Data.quran.getOrNull(surah - 1)?.verses ?: emptyList() }
     var st by remember(surah) { mutableStateOf(Talqeen.start(surah, verses.size)) }
-    val verse = verses.getOrNull(st.ayah - 1) ?: ""
+    val verse = Talqeen.textAt(verses, st.ayah)
     val quran = d.type.of(ZadIdentity.Role.QURAN)
+
+    // 2026-12-11: قبل كده السورة الفاضية كانت بتطلع آية فاضية مع عدّاد «آية ١ من ١» وزرار بيكرّر
+    // حاجة مش موجودة. دلوقتى الشاشة بتقول السبب، وما بتوعدش بحاجة مش هناك.
+    if (verse == null) {
+        Column(Modifier.fillMaxSize()) {
+            ZadLargeTitle(
+                "التلقين",
+                d, p,
+                tag = "talqeen_title",
+                sub = "آية واحدة، خط كبير، وزرار واحد. اضغط، كرّر، واللي بعدها بتيجي لوحدها",
+            )
+            ZadType(
+                Talqeen.emptyReason(surah),
+                ZadIdentity.Role.LABEL, d, p.ink,
+                tag = "talqeen_empty",
+            )
+            Spacer(Modifier.height(dockReserve()))
+        }
+        return
+    }
 
     Column(Modifier.fillMaxSize()) {
         ZadLargeTitle(

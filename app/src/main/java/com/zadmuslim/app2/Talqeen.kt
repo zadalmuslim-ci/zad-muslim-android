@@ -94,6 +94,19 @@ object Talqeen {
     fun progress(s: State): Float =
         if (s.repeatTarget <= 0) 0f else (s.repeats.toFloat() / s.repeatTarget).coerceIn(0f, 1f)
 
+    /**
+     * نص الآية رقم [ayah] من السورة، أو `null` لو مفيش نص.
+     *
+     * الفرق بين `null` ونص فاضي مقصود: الشاشة كانت بتعرض آية فاضية مع عدّاد «آية ١ من ١»،
+     * فالطفل يشوف شاشة بيضا وزرار بيكرّر حاجة مش موجودة. `null` معناها «مفيش نص» فالشاشة تقول السبب.
+     */
+    fun textAt(verses: List<String>, ayah: Int): String? =
+        verses.getOrNull(ayah - 1)?.trim()?.takeIf { it.isNotEmpty() }
+
+    /** سبب مكتوب بدل آية فاضية — بأرقام عربية وبلا لوم. */
+    fun emptyReason(surah: Int): String =
+        "مفيش نص للسورة " + ar(surah.coerceIn(MIN_SURAH, MAX_SURAH)) + " فى النسخة دى. جرّب سورة تانية."
+
     /** «آية ٣ من ٧» — بأرقام عربية. */
     fun counterLabel(s: State): String = "آية " + ar(s.ayah) + " من " + ar(s.ayahCount)
 
