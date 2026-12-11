@@ -52,7 +52,7 @@ class MushafPageLinesTest {
             val lines = MushafFlow.layoutFixed(verses, blockPx) { text ->
                 measurer.measure(text, style).size.width.toFloat()
             }
-            val widest = lines.maxOfOrNull { measurer.measure(it.text, style).size.width } ?: 0f
+            val widest = lines.maxOfOrNull { measurer.measure(it.text, style).size.width } ?: 0
             val pct = String.format("%.1f", 100f * widest / blockPx)
             report.append("page ").append(p)
                 .append(" lines=").append(lines.size)

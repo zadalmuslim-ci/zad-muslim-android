@@ -10,11 +10,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.semantics.unclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -65,7 +66,7 @@ class ZadDesignSweepTest {
         val r = root.boundsInRoot
         var clipped = 0; var outside = 0; var small = 0
         for (n in all) {
-            val b = n.boundsInRoot; val u = n.unclippedBoundsInRoot
+            val b = n.boundsInRoot; val u = n.unclippedBounds()
             if (isText(n) && (u.height > b.height + 1f || u.width > b.width + 1f)) clipped++
             if (b.right > r.right + 1f || b.bottom > r.bottom + 1f || b.left < r.left - 1f || b.top < r.top - 1f) outside++
             if (n.config.getOrNull(SemanticsActions.OnClick) != null && (b.width / d < 48f || b.height / d < 48f)) small++
@@ -111,4 +112,8 @@ class ZadDesignSweepTest {
         File(f, "zad-design-sweep.csv").writeText(out.joinToString("\n") + "\n")
         println("ZAD_DESIGN_TOTAL violations=$total")
     }
+
+/** 2026-12-11: الحدود غير المقصوصة = الموضع في الجذر + المقاس الكامل (boundsInRoot مقصوصة على الأب). */
+private fun SemanticsNode.unclippedBounds(): Rect = Rect(positionInRoot, size.toSize())
+
 }

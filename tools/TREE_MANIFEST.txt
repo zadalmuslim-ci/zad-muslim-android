@@ -17,9 +17,9 @@ b68b1f9f112cbb30859a85ca9a5181bd90a4fb89ab81dfbcc1e90f8e886b99e9  ./RESULTS/perf
 1791e367a99e27e105244c0f80ecdccc7590ce8e0be962f5ef7f179d809a06fb  ./app/src/androidTest/AndroidManifest.xml
 3c341ed6cbcf59f525e217669c086360c736ad2a002f8725c5189971e9846a98  ./app/src/androidTest/java/com/zadmuslim/app2/HarmonyProbe.kt
 4018004be2b3bf034c358308cf7759812ffefb2b2da5922f6189235259b5fa15  ./app/src/androidTest/java/com/zadmuslim/app2/HarmonyProbeActivity.kt
-1d854baa96e3e92368681fd147939928fc9290661f0428d9278ba300f39abad8  ./app/src/androidTest/java/com/zadmuslim/app2/MushafPageLinesTest.kt
-528fede443e93866070bdec0f4d2398ae8268c6e403ba538bd4194e72141658a  ./app/src/androidTest/java/com/zadmuslim/app2/ZadDesignSweepTest.kt
-d1aad56ee8f408634c0fa242c6b02deebf81783c62bd80db7d7ab3e0c000ed9d  ./app/src/androidTest/java/com/zadmuslim/app2/ZadLiveSweepTest.kt
+f689525dd25ca4ac6319f7e62fccf21bd3e40b5d467750ff43686f4cca7bc83a  ./app/src/androidTest/java/com/zadmuslim/app2/MushafPageLinesTest.kt
+90660e1a2d6104fc592928ecb7da0ce2ee12135b81e7517a243073402b77b4f4  ./app/src/androidTest/java/com/zadmuslim/app2/ZadDesignSweepTest.kt
+be0ef5449f07f71f52b7db08c4ca693197fcaf9015007c6bf947b6c3b95f97a0  ./app/src/androidTest/java/com/zadmuslim/app2/ZadLiveSweepTest.kt
 f28c6d82df85d9cbdcb742f1206fc1bd15b5a15724b7991c65d6b35a85818865  ./app/src/main/AndroidManifest.xml
 a85f5f797763e90c58a0444815635a9c67e8e3c0f89914df83be7583c4ab12d1  ./app/src/main/assets/LICENSES.txt
 f67f93390ca5bfd45f2d2684c0bb881e665625fb4255d5ca0aed366066e5fc50  ./app/src/main/assets/MISSING_BOOKS.txt

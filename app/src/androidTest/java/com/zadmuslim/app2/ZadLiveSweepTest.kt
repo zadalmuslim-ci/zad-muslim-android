@@ -1,11 +1,11 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.semantics.unclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.toSize
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -63,7 +64,7 @@ class ZadLiveSweepTest {
         walk(rule.onRoot().fetchSemanticsNode(), all)
         var clipped = 0; var out = 0; var small = 0; var clickables = 0
         for (n in all) {
-            val b = n.boundsInRoot; val u = n.unclippedBoundsInRoot
+            val b = n.boundsInRoot; val u = n.unclippedBounds()
             if (isText(n) && (u.height > b.height + 1f || u.width > b.width + 1f)) clipped++
             if (b.right > rootW + 1f || b.bottom > rootH + 1f || b.left < -1f || b.top < -1f) out++
             if (n.config.getOrNull(SemanticsActions.OnClick) != null) {
@@ -88,7 +89,7 @@ class ZadLiveSweepTest {
 
         val rootNode = rule.onRoot().fetchSemanticsNode()
         density = rootNode.layoutInfo.density.density
-        fontScale = rootNode.layoutInfo.fontScale
+        fontScale = rootNode.layoutInfo.density.fontScale
         rootW = rootNode.boundsInRoot.width; rootH = rootNode.boundsInRoot.height; rootCx = rootW / 2f
 
         assertEquals("اتجاه التخطيط لازم Rtl لكل التطبيق", LayoutDirection.Rtl, rootNode.layoutInfo.layoutDirection)
@@ -122,4 +123,8 @@ class ZadLiveSweepTest {
         assertEquals("شاشة رمت استثناء: $threw", 0, threw)
         assertEquals("شاشة مقلوبة (الرجوع مش على اليمين): $flipped", 0, flipped)
     }
+
+/** 2026-12-11: الحدود غير المقصوصة = الموضع في الجذر + المقاس الكامل (boundsInRoot مقصوصة على الأب). */
+private fun SemanticsNode.unclippedBounds(): Rect = Rect(positionInRoot, size.toSize())
+
 }
