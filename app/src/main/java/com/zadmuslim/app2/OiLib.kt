@@ -27,7 +27,7 @@ import androidx.compose.ui.platform.testTag
 import zadcore.DataJs
 import zadcore.Json
 
-/** The OpenITI library (283 books + 33 aliases = 316 catalogue rows), metadata from the derived oi_books.json asset, texts as lzma in the pack. FailClosed throughout. */
+/** The OpenITI library (284 books + 129 aliases = 413 catalogue rows), metadata from the derived oi_books.json asset, texts as lzma in the pack. FailClosed throughout. */
 class OiBook(val key: String, val cat: String, val name: String, val note: String, val flag: String, val lic: String, val n: Int, val idxGroup: String?,
              val src: String = "oi", val shape: String = "", val glob: String = "", val files: List<String> = emptyList(),
              val ed: String = "", val parts: List<String> = emptyList(), val aka: List<String> = emptyList())
