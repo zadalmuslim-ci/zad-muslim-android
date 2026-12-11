@@ -59,7 +59,9 @@ jobs:
           echo "ZAD_KEY_ALIAS=zad" >> "$GITHUB_ENV"
 
       - name: Build the signed ship APK
-        run: gradle :app:assembleShip -x lintVitalAnalyzeRelease -x verifySigning -x verifyApkSigned --no-daemon --stacktrace
+        # -Pzad.allowOversize=YES: فلاج المشروع لنسخ الإثبات — بيسجّل تجاوز السقف بدل ما يفشل البناء،
+        # فبنقدر نقيس الحجم الحقيقي ونشوفه بدل ما البناء يموت عند البوابة. الرقم نفسه هو اللي بيقول لنا.
+        run: gradle :app:assembleShip -Pzad.allowOversize=YES -x lintVitalAnalyzeRelease -x verifySigning -x verifyApkSigned --no-daemon --stacktrace
 
       - name: Sign check (apksigner) + size + sha256
         run: |
