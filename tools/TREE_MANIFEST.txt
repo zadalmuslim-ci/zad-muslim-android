@@ -414,7 +414,7 @@ e3a2ad0e04af62d92c589c08886869cd0c7f4a0335ad653e484e826eef616ea1  ./app/src/main
 9359376e10c4198b619526861fed37092030d4362272ab248d57739e8617aab3  ./app/src/main/java/com/zadmuslim/app2/Jumua.kt
 4c41c479a95b78da1f908bfcc60779f66578a26853625e3ddcf9222336d22018  ./app/src/main/java/com/zadmuslim/app2/KBank.kt
 14e43345af89fef6937ee4cd46ebd3fe176bf399b5630cefe8227c21b716283a  ./app/src/main/java/com/zadmuslim/app2/KeyGen.kt
-5fd6c314d8940b6b314f0cc4e75d9f1b8f8061847a3ef9c61e91f43c79cabb66  ./app/src/main/java/com/zadmuslim/app2/KhatmaScreen.kt
+d513a43e17e2e29afbcbe450ccd56f56faf939573a6d47eed032e53ac44c3a0f  ./app/src/main/java/com/zadmuslim/app2/KhatmaScreen.kt
 18ab13764ff992169d434a7719d8f09e5fe3af7c5d0fb51cb9af8c7a7819d8c8  ./app/src/main/java/com/zadmuslim/app2/LazyData.kt
 51b8b3b45acb553a18a05e407fcdb189a913f65c99a82d068d7311c7f9011873  ./app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt
 b8deec495e22f3deef9de18fed18e82faba4246557297bd9d7a082017d65dca0  ./app/src/main/java/com/zadmuslim/app2/LibTabs.kt

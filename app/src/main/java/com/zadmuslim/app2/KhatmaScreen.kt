@@ -140,11 +140,13 @@ fun KhatmaScreen() {
                     Modifier.fillMaxWidth().padding(horizontal = dpx(d.rowPadDp), vertical = dpx(ZadIdentity.space(1)))
                         .testTag("khatma_empty"),
                 ) {
-                    ZadType("لسه مفيش خطة", ZadIdentity.Role.TITLE, d, p.ink, tag = "khatma_empty_title")
-                    ZadType(
-                        "اختار تاريخ ختام من فوق أو اكتبه، والتطبيق هيقولك وردك اليومي",
-                        ZadIdentity.Role.LABEL, d, p.inkMuted,
-                    )
+                    /* 2026-12-11 (G102): الحالة الفاضية على المكوّن الموحّد — نفس النص بالحرف، ومكوّن
+                       واحد لكل الشاشات. الكارت اللي برّه سايبه عشان `khatma_empty` (UiTest:1052). */
+                    ZadStateView(
+                        kind = ZadStateKind.EMPTY,
+                        emptyTitle = "لسه مفيش خطة",
+                        emptyBody = "اختار تاريخ ختام من فوق أو اكتبه، والتطبيق هيقولك وردك اليومي",
+                    ) { }
                 }
             }
         }
