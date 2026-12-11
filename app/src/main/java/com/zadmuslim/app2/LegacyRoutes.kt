@@ -55,9 +55,30 @@ fun tasbihStep(count: Int, delta: Int): Int =
 @Composable
 fun TasbihCounterScreen() {
     var count by rememberSaveable { mutableIntStateOf(0) }
+    // هدف اختياري يختاره المستخدم بنفسه (صفر = بلا هدف). سقف للعدّ، مش عدد شرعي.
+    var target by rememberSaveable { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize().padding(dpx(ZadIdentity.space(5))), verticalArrangement = Arrangement.spacedBy(dpx(ZadIdentity.space(4)))) {
         Text("السبحة الإلكترونية", style = MaterialTheme.typography.headlineSmall)
         Text(ar(count), style = MaterialTheme.typography.displayLarge, modifier = Modifier.testTag("tasbih_count"))
+        Text(
+            when {
+                target <= 0 -> "بلا هدف محدد"
+                count >= target -> "بلغت الهدف: " + ar(target)
+                else -> "من " + ar(target) + " — باقي " + ar(target - count)
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.testTag("tasbih_progress")
+        )
+        Text("هدف اختياري", style = MaterialTheme.typography.labelLarge)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(dpx(ZadIdentity.space(2)))) {
+            listOf(0, 33, 99, 100).forEach { t ->
+                val on = target == t
+                val label = if (t == 0) "بلا هدف" else ar(t)
+                val tag = if (t == 0) "tasbih_target_none" else "tasbih_target_" + t
+                if (on) ZadFilledButton({ target = t }, Modifier.weight(1f).testTag(tag)) { Text(label) }
+                else ZadTextButton({ target = t }, modifier = Modifier.weight(1f).testTag(tag)) { Text(label) }
+            }
+        }
         ZadFilledButton({ count = tasbihStep(count, +1) }, Modifier.fillMaxWidth().height(dpx(ZadIdentity.TASBIH_H_DP.toFloat())).testTag("tasbih_add")) { Text("زيادة واحدة") }
         ZadTextButton({ count = tasbihStep(count, -1) }, modifier = Modifier.testTag("tasbih_less")) { Text("تراجع عن واحدة") }
         ZadTextButton({ count = 0 }, modifier = Modifier.testTag("tasbih_reset")) { Text("تصفير العداد") }
