@@ -21,9 +21,11 @@ object TzOffset {
      * أبريل لآخر خميس في أكتوبر — مش من توقيت الجهاز. جهاز بمنطقة غلط أو بقاعدة توقيت قديمة كان
      * بيخلّي المواقيت تفرق ساعة، وده عيب خطير في تطبيق صلاة. قراءة الجهاز بقت احتياطي للأماكن التانية.
      */
+    /** هل المنطقة الزمنية دي توقيت مصر؟ القاعدة القانونية تخصّها؛ أي بلد تاني على قاعدة الجهاز. */
+    fun isEgypt(tz: TimeZone): Boolean = tz.id == "Africa/Cairo" || tz.id == "Egypt"
+
     fun dstActive(tz: TimeZone, nowMillis: Long): Boolean {
-        val id = tz.id
-        if (id == "Africa/Cairo" || id == "Egypt") {
+        if (isEgypt(tz)) {
             // تاريخ محايد: التحويل بـUTC مش بقاعدة توقيت الجهاز — وإلا القاعدة البايظة اللي بنحسب
             // عشانها بترجع من الباب في خطوة التحويل نفسها.
             val day = java.time.Instant.ofEpochMilli(nowMillis)

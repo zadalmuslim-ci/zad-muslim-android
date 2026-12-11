@@ -7,7 +7,10 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // The shipped APK carries the whole corpus. Staging is part of the build, not a manual step: a build with no
 // corpus source fails here instead of quietly producing a smaller APK.
 // Default = the file whose sha256 CorpusImport.kt pins (verified below by :app:verifyCorpusSha).
-val corpusSource = file(System.getenv("ZAD_CORPUS") ?: "/downloads/zad_corpus.pack")
+// مصدر الحزمة: ZAD_CORPUS لو موجود، وإلا مسار نسبي جوه الريبو. مفيش مسار ساندبوكس مطلق هنا، عشان البناء على CI
+// ما يعتمدش على /downloads. لو مفيش حزمة، البناء بيفشل بصوت عالي (stageCorpus/contentPack تحت) مش يبني نسخة ناقصة.
+val corpusEnv = System.getenv("ZAD_CORPUS")
+val corpusSource = file(corpusEnv ?: "content/zad_corpus.pack")
 /**
  * الكوربس **مش** جوّه الـAPK الافتراضي. مقيس ٢٠٢٦-١٢-١٠: الـpack ٢٩١٬٩٢٤٬٦٣٤ بايت (٢٧٨٫٤٠ ميجا) ومضغوط أصلًا
  * (deflate على ٤ ميجا من نصّه = ضغط ١٫٠٠٠)، فـAPK فيه الكوربس = ٣١٥ ميجا على الأقل = ٣٫١٥× سقف المية ميجا.
@@ -32,6 +35,16 @@ val verifySigning by tasks.registering {
     doLast {
         val py = file("../tools/gate/gate_signkey.py")
         if (!py.isFile) throw GradleException("signing gate missing: " + py.path + " — a build without its gate is not a build")
+        // 2026-12-11 (بند ٤٠): البوابة بتتفحص **قبل** ما تفحص. gate_signkey.py فيه ١٩ حالة مصنوعة (نسخة واحدة ·
+        // مسارين متطابقين · محتوى مختلف · بصمة مش مطابقة · v1 بس · v2 بس · أداة غايبة · توقيع غايب)، وكل حالة
+        // لازم تطلع بقرارها المتوقع. بوابة بتقول PASS على كل حاجة ما بتفرقش بين صح وغلط، وده أسوأ من غيابها.
+        // تشغيلها هنا معناه إنها بتتفحص مع كل بناء موقّع، مش لما حد يفتكر.
+        val st = ByteArrayOutputStream()
+        val stRc = exec { commandLine("python3", py.path, "--selftest"); standardOutput = st; errorOutput = st; isIgnoreExitValue = true }.exitValue
+        val stText = st.toString()
+        logger.lifecycle(stText.trim().lines().lastOrNull() ?: "")
+        if (stRc != 0 || !stText.contains("verdict=PASS"))
+            throw GradleException("signing gate selftest failed (exit " + stRc + ") — البوابة نفسها مش مثبتة إنها بتمسك")
         val ks1 = (project.findProperty("zad.keystore") as String?) ?: System.getenv("ZAD_STORE_FILE") ?: "/tmp/kt/keys/zad-release.jks"
         val ks2 = (project.findProperty("zad.keystore2") as String?) ?: "/tmp/kt/keys_backup/zad-release.jks"
         val pw = System.getenv("ZAD_STORE_PASSWORD_FILE") ?: "/tmp/kt/keys/store.pw"
@@ -123,8 +136,13 @@ val contentPack by tasks.registering(Copy::class) {
         val pin = Regex("EXPECTED_SHA = \"([0-9a-f]{64})\"").find(file("src/main/java/com/zadmuslim/app2/CorpusImport.kt").readText())?.groupValues?.get(1)
         if (pin == null) throw GradleException("CorpusImport.EXPECTED_SHA not found — the content pack would ship unverified")
         if (sha != pin) throw GradleException("content pack sha mismatch: file=" + sha + " pin=" + pin)
+        // الحجم كمان: شاشة الاستيراد بتقول للمستخدم «٣٣٩ ميجا»، ولو BYTES اتفرّق عن الملف الحقيقي الرقم ده يبقى كذب.
+        val pinBytes = Regex("BYTES = ([0-9_]+)L").find(file("src/main/java/com/zadmuslim/app2/CorpusImport.kt").readText())
+            ?.groupValues?.get(1)?.replace("_", "")?.toLongOrNull()
+        if (pinBytes == null) throw GradleException("CorpusImport.BYTES not found — the size shown to the user would be unverified")
+        if (f.length() != pinBytes) throw GradleException("content pack size mismatch: file=" + f.length() + " pin=" + pinBytes)
         f.parentFile.resolve("zad_corpus.pack.sha256").writeText(sha + "  zad_corpus.pack" + "\n")
-        logger.lifecycle("content pack: " + f.name + " " + f.length() + " bytes sha256=" + sha + " (matches CorpusImport.kt)")
+        logger.lifecycle("content pack: " + f.name + " " + f.length() + " bytes sha256=" + sha + " (matches CorpusImport.kt sha+bytes, source=" + corpusSource.path + ")")
     }
 }
 

@@ -24,7 +24,8 @@ class BehaviorCoverageTest {
         "onthisday" to "onThisDayShowsTodayEventWithItsSource", "facts" to "factsShowsAFactWithItsSourceAndNextChangesIt",
         "takhrij" to "takhrijRefusesShortQueryAndSaysSo", "wird" to "wirdReviewOpensTheMushafAtTheSavedPage",
         "askCalc" to "askCalcComputesACountAndRefusesTheUnknown",
-        "folkSira" to "folkSiraOffersOnlyCleanTextAndRefusesScans"
+        "folkSira" to "folkSiraOffersOnlyCleanTextAndRefusesScans",
+        "aboutApp" to "pageCarriesVersionDedicationSourcesAndChanges"
     )
     private val ui = File("src/test/java/com/zadmuslim/app2/UiTest.kt").readText()
     // 2026-12-11: الشاشة الموصوفة بتتسجّل بـ`SpecRegistry.of("id")` كمان، وإلا هتتعدّ مش مسجّلة.

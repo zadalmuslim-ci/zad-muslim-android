@@ -62,9 +62,17 @@ object PrayerAlarms {
             set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
         }.timeInMillis
         // V41: dstAuto=false يعنى «وقت قياسى ثابت» — الإزاحة القياسية للمنطقة بدون تحويل صيفى.
-        val tz = if (tzHours.isNaN()) {
-            if (s.dstAuto) tzone.getOffset(noon) / 3_600_000.0 else tzone.rawOffset / 3_600_000.0
-        } else tzHours
+        // 2026-12-11 (بند ١٤): مصر بتاخد الصيفي من `TzOffset.dstActive` — وهي بترجع لقانون ٢٤/٢٠٢٣
+        // (`zadcore.EgyptDst`) مش لقاعدة بيانات الجهاز. قبل كده السطر ده كان بيقرا `tzone.getOffset`
+        // على طول، فالقاعدة القانونية كانت موصولة في TzOffset ومتخطّاة في حساب المواقيت نفسه.
+        // غير مصر: نفس الفرق اللي الجهاز بيقوله (getOffset − rawOffset) — بيغطي مناطق بتقديم نص ساعة.
+        val stdHours = tzone.rawOffset / 3_600_000.0
+        val dstHours = when {
+            !s.dstAuto -> 0.0
+            TzOffset.isEgypt(tzone) -> if (TzOffset.dstActive(tzone, noon)) 1.0 else 0.0
+            else -> (tzone.getOffset(noon) - tzone.rawOffset) / 3_600_000.0
+        }
+        val tz = if (tzHours.isNaN()) stdHours + dstHours else tzHours
         val t = PrayerCalc.computeTimes(c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH),
             s.lat, s.lng, tz, s.method)
         val day = java.time.LocalDate.of(c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH))

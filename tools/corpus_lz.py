@@ -222,7 +222,7 @@ class Source:
             except BaseException as e:
                 self.pack_err[os.path.basename(p)] = str(e)[:70]
 
-    def _raw_one(self, path):
+    def raw(self, path):
         """(bytes, مصدر) أو (None, سبب).
         2026-12-11: السبب بقى بيفرّق بين تلات حالات مختلفة كانت بتطلع كلها «مش على الشجرة ولا في باك»:
         باك مقفول (مفتاحه مش في keys.bin) · امتداد مختلف (.lzma في الباك والكتالوج بيطلب .js أو العكس) ·
@@ -256,22 +256,6 @@ class Source:
             return open(self.samples[b], "rb").read(), "samples"
         return None, "مش على الشجرة ولا في باك"
 
-    def raw(self, path):
-        """(bytes, مصدر) أو (None, سبب) — بنفس ترتيب بحث القارئ.
-        2026-12-11 (توجيه المالك): `corpus_lz` كان بيبني `<key><vol>.lzma` بس، والقارئ
-        (`OiLib.kt:193`) بيرجع للاسم المجرد `<key>.lzma` لو ملف المجلد مش موجود. ف٦ كتب
-        في `oi_new6.pack` (ابن خزيمة، السنة، الأم…) كانت البوابة بتغلط في حقها.
-        دلوقتي البوابة بتجرّب نفس الاسمين بنفس الترتيب."""
-        tried = []
-        for cand in [path] + _bare_volume_alt(path):
-            raw, why = self._raw_one(cand)
-            if raw is not None:
-                if cand != path:
-                    why = why + " · بالاسم المجرد " + cand
-                return raw, why
-            tried.append(why)
-        return None, tried[0]
-
     def text(self, path):
         raw, why = self.raw(path)
         if raw is None:
@@ -284,15 +268,6 @@ class Source:
                     continue
             return None, "فك lzma فشل (%d بايت)" % len(raw)
         return raw.decode("utf-8", "replace"), why
-
-
-def _bare_volume_alt(path):
-    """الاسم المجرد اللي القارئ بيرجع له: `data/oi_lz/<key><vol>.lzma` ⇒ `data/oi_lz/<key>.lzma`.
-    مصدر السلوك: `OiLib.kt:193` — مفيش تخمين، ده نفس المسار اللي التطبيق بيقرأه."""
-    m = re.match(r"^(data/oi_lz/)(.+?)(\d{1,2})\.lzma$", path)
-    if not m:
-        return []
-    return [m.group(1) + m.group(2) + ".lzma"]
 
 
 def _cat_path(root):
@@ -364,20 +339,8 @@ def scan(root, extra_packs=()):
             if key in seen:
                 res["سليم"] += 1
                 continue
-            # 2026-12-11: مجلد متعدد الأجزاء ماركره هو `<key><vol>` مش `<key>`، والملف
-            # اللي بالاسم المجرد بيحمل ماركر المجلد اللي جواه. من غير ده ١٧ مجلد سليم
-            # كان بيتحسب «ميت» بعد ما الـfallback بقى يلاقي الملف.
-            mks_file = list(mks)
-            if "بالاسم المجرد" in (why or ""):
-                mks_file.insert(0, 'DB.fiqhBooks["%s"]=' % (b.get("key") or ""))
-            _vm = re.search(r"(\d{1,2})\.lzma$", f)
-            if _vm and b.get("key"):
-                _vmk = 'DB.oi["%s%d"]=' % (b["key"], int(_vm.group(1)))
-                if _vmk not in mks_file:
-                    mks_file.insert(0, _vmk)
-            hit = next((m for m in mks_file if m in txt), None)
-            if hit:
-                seen.add((f, hit))
+            if mk in txt:
+                seen.add(key)
                 res["سليم"] += 1
             else:
                 res["ميت"].append({"كتاب": b["key"], "ملف": f, "ماركر": mk,
@@ -422,13 +385,8 @@ def scan_oi(root, src=None, limit=None):
             res["مصادر"][why] = res["مصادر"].get(why, 0) + 1
             mk = 'DB.oi["%s"]=' % dbkey
             # نفس اللي القارئ بيعمله بعد إصلاح 11 ديسمبر: الكتاب أحادي المجلد ممكن يخزّن المفتاح المجرّد.
-            bk = (b.get("parts") or [""])[0].split("|")[0].strip() or b["key"]
-            bare = 'DB.oi["%s"]=' % bk
+            bare = 'DB.oi["%s"]=' % ((b.get("parts") or [""])[0].split("|")[0].strip() or b["key"])
             marks = [mk] if bare == mk else [mk, bare]
-            # 2026-12-11 (توجيه المالك): المسار التاني في `OiLib.kt:193` (`<key>.lzma` بالاسم
-            # المجرد) مش بيتقرا بـ`DB.oi` خالص — `Books.fiqhSections` بيدوّر على
-            # `DB.fiqhBooks["<key>"]`. من غير الماركر ده ١٧ مجلد شغال كان بيتحسب «ميت».
-            marks.append('DB.fiqhBooks["%s"]=' % bk)
             if any(m in txt for m in marks):
                 res["سليم"] += 1
             else:

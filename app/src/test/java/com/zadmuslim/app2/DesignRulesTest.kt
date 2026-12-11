@@ -43,6 +43,50 @@ class DesignRulesTest {
         assertTrue("the gate measured nothing, it is blind", n > 0)
         assertTrue("grew to $n", n <= BASE_DP)
     }
+    /**
+     * قرار ١١ ديسمبر (بند ٩): سقف **حجم** النص المكتوب بالإيد — ٤٠ للعناوين (TITLE · HEADLINE · DISPLAY)
+     * و٣٠ للباقي. السبب مقيس: الحجم بيتحوّل لـdp بالضرب في fontScale، وعلى إعداد خط ٢٫٠ (شائع عند كبار
+     * السن) ٧١sp = ١٤٢dp لسطر واحد — سطر واحد ياخد خُمس الشاشة.
+     *
+     * القياس على الحجم مش على عدد المواضع (العدّاد له تست تاني: [handWrittenDpSpDoNotGrow]، وبيسقط لما
+     * يقل — مش بيتغيّر بسبب التست ده). `lineHeight` و`letterSpacing` مش أحجام نص، فمش داخلين في السقف.
+     * الدور بيتقرا من أقرب `Role.X` في ±٦ أسطر؛ ولو مفيش دور، السطر بيتحسب BODY — يعني القراءة التقريبية
+     * بتغلط في اتجاه المنع مش في اتجاه السماح.
+     */
+    @Test fun handWrittenTextSizeStaysUnderItsRoleCeiling() {
+        val headingCeiling = 40.0
+        val bodyCeiling = 30.0
+        val headings = setOf("TITLE", "HEADLINE", "DISPLAY")
+        val size = Regex("([0-9]+(?:\\.[0-9]+)?)\\.sp\\b|\\bspx\\(([0-9]+(?:\\.[0-9]+)?)|\\bTextUnit\\(([0-9]+(?:\\.[0-9]+)?)")
+        val role = Regex("Role\\.(CAPTION|LABEL|BODY|TITLE|HEADLINE|DISPLAY|QURAN)")
+        val notASize = Regex("(lineHeight|letterSpacing)\\s*=\\s*$")
+        val bad = ArrayList<String>()
+        var seen = 0
+        for (f in src) {
+            val lines = f.readLines()
+            for (i in lines.indices) {
+                for (m in size.findAll(lines[i])) {
+                    if (notASize.containsMatchIn(lines[i].substring(0, m.range.first))) continue
+                    seen++
+                    val v = (m.groupValues[1].ifEmpty { m.groupValues[2] }.ifEmpty { m.groupValues[3] }).toDouble()
+                    var nearest: String? = null
+                    var dist = Int.MAX_VALUE
+                    for (j in maxOf(0, i - 6)..minOf(lines.size - 1, i + 6)) {
+                        val r = role.find(lines[j])?.groupValues?.get(1) ?: continue
+                        if (kotlin.math.abs(j - i) < dist) { dist = kotlin.math.abs(j - i); nearest = r }
+                    }
+                    val ceiling = if (nearest != null && nearest in headings) headingCeiling else bodyCeiling
+                    if (v > ceiling) {
+                        bad.add(f.name + ":" + (i + 1) + " " + v + "sp دور=" + (nearest ?: "بلا دور") + " سقف=" + ceiling)
+                    }
+                }
+            }
+        }
+        println("TEXT_SIZE_CEILING seen=" + seen + " bad=" + bad.size)
+        assertTrue("التست مقاسش حاجة — أعمى", seen > 0)
+        assertEquals("نص أكبر من سقف دوره", emptyList<String>(), bad)
+    }
+
     companion object {
         const val BASE_KEYS = 18
         // Measured with the three regexes above over this file set after the 29 conversions: 21 ".dp"/".sp"

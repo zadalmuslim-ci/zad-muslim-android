@@ -182,6 +182,11 @@ def _kind(pos, spans):
     return None
 
 
+def _mc(posmap, c):
+    """موضع العمود في السطر الأصلي (بعد ما نشيل كشيدة أو محارف غير مرئية)."""
+    return posmap[c] if posmap and 0 <= c < len(posmap) else c
+
+
 def scan_line(raw, freq, opts):
     """(fixes, reviews) لسطر واحد. كل عنصر: (rule, col, original, proposed, reason)."""
     fixes, reviews = [], []
@@ -189,6 +194,7 @@ def scan_line(raw, freq, opts):
         return fixes, reviews
     spans = _spans(raw)
 
+    posmap = list(range(len(raw)))          # موضع كل حرف بعد التنظيف -> موضعه في السطر الأصلي
     kept, removed = [], Counter()
     for ch in raw:
         if ch in INVISIBLE:
@@ -196,6 +202,7 @@ def scan_line(raw, freq, opts):
         else:
             kept.append(ch)
     if removed:
+        posmap = [q for q, ch in zip(posmap, raw) if ch not in INVISIBLE]
         new = ''.join(kept)
         fixes.append(('R014', 0, raw[:200], new[:200],
                       'محارف غير مرئية: ' + '، '.join(f'{k}×{v}' for k, v in sorted(removed.items()))))
@@ -215,6 +222,7 @@ def scan_line(raw, freq, opts):
         n = raw.count(TATWEEL)
         fixes.append(('R016', 0, raw[:200], raw.replace(TATWEEL, '')[:200],
                       f'تطويل (كشيدة) زائد ×{n}'))
+        posmap = [q for q, ch in zip(posmap, raw) if ch != TATWEEL]
         raw = raw.replace(TATWEEL, '')
 
     for rx, rep, why in PHRASES:
@@ -222,7 +230,7 @@ def scan_line(raw, freq, opts):
             k = _kind(m.start(), spans)
             if k == 'q':
                 continue
-            rec = ('R002', m.start(), m.group(0), rep or '', why)
+            rec = ('R002', _mc(posmap, m.start()), m.group(0), rep or '', why)
             (reviews if (k == 't' or rep is None) else fixes).append(rec)
 
     for m in MULTISPACE.finditer(raw):
@@ -269,15 +277,17 @@ def scan_line(raw, freq, opts):
             else:
                 new = _rewrite(tok, pairs)
             if new != tok:
-                rec = ('R001', col, tok, new, f'صيغة إملائية غير قياسية؛ القياسي «{base_of(new)}»')
+                rec = ('R001', _mc(posmap, col), tok, new,
+                       f'صيغة إملائية غير قياسية؛ القياسي «{base_of(new)}»')
                 (reviews if k == 't' else fixes).append(rec)
             continue
         hint = REVIEW_MAP.get(base)
         if hint:
-            reviews.append(('R026', col, tok, hint, 'همزة/صيغة ملتبسة: تحتاج نظرًا في السياق'))
+            reviews.append(('R026', _mc(posmap, col), tok, hint,
+                            'همزة/صيغة ملتبسة: تحتاج نظرًا في السياق'))
             continue
         if REPEAT_LETTER.search(base):
-            reviews.append(('R021', col, tok, '', 'حرف مكرر أكثر من مرتين'))
+            reviews.append(('R021', _mc(posmap, col), tok, '', 'حرف مكرر أكثر من مرتين'))
             continue
         if base in TANWIN_WORDS and opts.get('vocalized') and base.endswith('ا'):
             reviews.append(('R024', col, tok, tok[:-1] + 'ًا', 'تنوين منصوب غير مرسوم في نص مشكول'))
@@ -291,24 +301,24 @@ def scan_line(raw, freq, opts):
                     fl = freq.get(norm_key(left), 0)
                     fr = freq.get(norm_key(right), 0)
                     if fl >= opts['min_freq'] and fr >= opts['min_freq']:
-                        reviews.append(('R020', col, tok, left + ' ' + right,
+                        reviews.append(('R020', _mc(posmap, col), tok, left + ' ' + right,
                                         f'كلمتان ملزوقتان (كل واحدة ترد منفصلة {fl} و{fr} مرة)'))
                         break
         if len(base) >= 3 and base.endswith('ه'):
             fa = freq.get(norm_key(base[:-1] + 'ة'), 0)
             if fa >= opts['min_freq'] * 10 and ftok <= 2:
-                reviews.append(('R022', col, tok, tok[:-1] + 'ة',
+                reviews.append(('R022', _mc(posmap, col), tok, tok[:-1] + 'ة',
                                 f'تاء مربوطة مرسومة هاءً (بالتاء {fa} مرة، وهذه {ftok})'))
         if len(base) >= 3 and base.endswith('ي'):
             fa = freq.get(norm_key(base[:-1] + 'ى'), 0)
             if fa >= opts['min_freq'] * 20 and ftok <= 2:
-                reviews.append(('R023', col, tok, tok[:-1] + 'ى',
+                reviews.append(('R023', _mc(posmap, col), tok, tok[:-1] + 'ى',
                                 f'ألف مقصورة مرسومة ياءً (بالألف {fa} مرة، وهذه {ftok})'))
         if len(base) >= 4 and base[0] == '\u0627' and ftok <= 2:
             for h in ('\u0623', '\u0625'):
                 fa = freq.get(norm_key(h + base[1:]), 0)
                 if fa >= opts['min_freq'] * 20:
-                    reviews.append(('R025', col, tok, h + tok[1:],
+                    reviews.append(('R025', _mc(posmap, col), tok, h + tok[1:],
                                     f'همزة قطع ساقطة (بالصيغة المشكولة {fa} مرة، وهذه {ftok})'))
                     break
     return fixes, reviews
@@ -351,11 +361,16 @@ def tree_files(root):
                     skipped.append({'file': rel, 'why': 'فهرس عناوين مش نص'})
                     continue
                 out.append(rel)
-    for dirpath, dirnames, filenames in os.walk(os.path.join(base, 'oi_lz')) \
-            if os.path.isdir(os.path.join(base, 'oi_lz')) else []:
-        for fn in sorted(filenames):
-            if fn.endswith('.lzma'):
-                out.append(os.path.relpath(os.path.join(dirpath, fn), root))
+    # مدخلات lzma المشحونة: assets/data/oi_lz (المسار الحقيقي) و vol/data/oi_lz لو موجود
+    for sub in (os.path.join('app', 'src', 'main', 'assets', 'data', 'oi_lz'),
+                os.path.join(base, 'oi_lz')):
+        d = os.path.join(root, sub)
+        if not os.path.isdir(d):
+            continue
+        for dirpath, _dn, filenames in os.walk(d):
+            for fn in sorted(filenames):
+                if fn.endswith('.lzma'):
+                    out.append(os.path.relpath(os.path.join(dirpath, fn), root))
     return sorted(set(out)), skipped
 
 
@@ -449,6 +464,7 @@ def _audit_unit(rel, txt, freq, opts):
         if not secs:
             continue
         st['dbkeys'].append(target)
+        tp = title_paths(obj)
         for path, body in secs:
             st['sections'] += 1
             st['words'] += len(body.split())
@@ -460,7 +476,8 @@ def _audit_unit(rel, txt, freq, opts):
                         recs.append({'file': rel, 'dbkey': target, 'sec': path, 'line': ln,
                                      'off': off + col, 'col': col, 'rule': rule,
                                      'severity': sev, 'original': orig,
-                                     'proposed': prop, 'reason': why})
+                                     'proposed': prop, 'reason': why,
+                                     'in_title': path in tp})
                 st['fix'] += len(fixes)
                 st['review'] += len(reviews)
                 off += len(line) + 1
@@ -475,7 +492,7 @@ def cmd_audit(src, out, freq_path=None, min_freq=25):
     units = files + pack_entries(src)
     ledger = os.path.join(out, 'spell_ledger.jsonl')
     by_rule, by_file = Counter(), {}
-    tot = {'units': 0, 'sections': 0, 'words': 0, 'fix': 0, 'review': 0}
+    tot = {'units': 0, 'sections': 0, 'words': 0, 'fix': 0, 'review': 0, 'fix_title': 0}
     unavailable = []
     with open(ledger, 'w', encoding='utf-8') as lf:
         for rel in units:
@@ -491,14 +508,22 @@ def cmd_audit(src, out, freq_path=None, min_freq=25):
             tot['sections'] += st['sections']
             tot['words'] += st['words']
             tot['fix'] += st['fix']
+            tot['fix_title'] += sum(1 for r in recs if r['severity'] == 'fix' and r.get('in_title'))
             tot['review'] += st['review']
-            if st['fix'] or st['review']:
+            if st['fix'] or st['review'] or st['sections']:
+                fr = Counter(r['rule'] for r in recs if r['severity'] == 'fix')
+                rv = Counter(r['rule'] for r in recs if r['severity'] == 'review')
                 by_file[rel] = {'fix': st['fix'], 'review': st['review'],
-                                'sections': st['sections'], 'dbkeys': st['dbkeys']}
+                                'sections': st['sections'], 'words': st['words'],
+                                'fix_by_rule': dict(sorted(fr.items())),
+                                'review_by_rule': dict(sorted(rv.items())),
+                                'dbkeys': st['dbkeys']}
     summary = {'schema': SCHEMA, 'corpus_sha256': _corpus_sha(src, units),
                'units_total': len(units), 'units_audited': tot['units'],
                'sections': tot['sections'], 'words': tot['words'],
-               'fix_total': tot['fix'], 'review_total': tot['review'],
+               'fix_total': tot['fix'], 'fix_in_titles': tot['fix_title'],
+               'fix_applied': tot['fix'] - tot['fix_title'],
+               'review_total': tot['review'],
                'by_rule': dict(sorted(by_rule.items())),
                'by_file': {k: by_file[k] for k in sorted(by_file)},
                'units_note': 'الوحدة = ملف .js واحد أو مدخل واحد جوّه باك',
@@ -523,6 +548,66 @@ def _corpus_sha(src, units):
     return h.hexdigest()
 
 
+def _enc(s):
+    """تمثيل النص جوّه ملف JS (سطر جديد \\n، اقتباس \\")."""
+    return s.replace('\\', '\\\\').replace('\n', '\\n').replace('"', '\\"')
+
+
+def title_paths(obj, path=''):
+    """مسارات النصوص اللي هي عناوين: أول عنصر في زوج [عنوان, نص] أو مفتاح t/title.
+
+    العناوين بتتقارن بفهرس التطبيق حرفًا بحرف، فأي تصحيح جوّاها بيكسر المطابقة —
+    فبتتخطى في التصحيح (وبتتعدّد في الفحص عشان الأرقام تفضل صادقة).
+    """
+    out = set()
+    if isinstance(obj, list):
+        if len(obj) >= 2 and isinstance(obj[0], str) and isinstance(obj[1], str):
+            out.add(f'{path}[0]')
+            return out
+        for k, v in enumerate(obj):
+            out |= title_paths(v, f'{path}[{k}]')
+    elif isinstance(obj, dict):
+        strs = {k: v for k, v in obj.items() if isinstance(v, str) and v.strip()}
+        for k, v in obj.items():
+            if k == 'title' and isinstance(v, str):
+                out.add(f'{path}.{k}')
+            elif k == 't' and isinstance(v, str):
+                # «t» عنوان لما يكون معاه نص أطول منه بكتير (t + x)؛ لو هو أطول قيمة
+                # في القاموس (زي متون الشعر) فهو المتن نفسه ومش عنوان.
+                longer = [len(o) for kk, o in strs.items() if kk != k]
+                if longer and max(longer) > 3 * max(1, len(v)):
+                    out.add(f'{path}.{k}')
+                else:
+                    out |= title_paths(v, f'{path}.{k}')
+            else:
+                out |= title_paths(v, f'{path}.{k}')
+    return out
+
+
+def _fix_file(txt, freq, opts):
+    """يصحح نصوص الوحدات جوّه الملف ويحافظ على كل بايت تاني كما هو.
+
+    مش بنمرّر الملف كله على الماسح: أقواس JS كانت هتتحسب أقواس آية. بنفك الإسنادات،
+    بنصحح كل نص لوحده، وبنستبدل النص الأصلي بتمثيله في الملف.
+    """
+    out, cursor = txt, 0
+    for _target, obj in assignments(txt):
+        skip = title_paths(obj)
+        for _path, body in sections_of(obj):
+            enc = _enc(body)
+            i = out.find(enc, cursor)
+            if i < 0:
+                continue
+            fixed = body if _path in skip else _fix_text(body, freq, opts)
+            if fixed != body:
+                fenc = _enc(fixed)
+                out = out[:i] + fenc + out[i + len(enc):]
+                cursor = i + len(fenc)
+            else:
+                cursor = i + len(enc)
+    return out
+
+
 def cmd_patch(src, out):
     """يكتب الوحدات المصححة في <out>/fixed/ بنفس المسارات. الأصل ما يتلمسش."""
     freq = load_freq(os.path.join(out, 'spell_freq.json'))
@@ -535,7 +620,7 @@ def cmd_patch(src, out):
         txt, why = read_unit(src, rel)
         if txt is None:
             continue
-        new = _fix_text(txt, freq, opts)
+        new = _fix_file(txt, freq, opts)
         if new == txt:
             continue
         dst = os.path.join(dst_root, rel)
@@ -557,6 +642,29 @@ def cmd_patch(src, out):
     return report
 
 
+def _apply_at(new, col, orig, prop):
+    """يستبدل orig بـprop عند col، وبيتسامح مع كشيدة/محارف غير مرئية جوّه الأصل.
+
+    الماسح بيشيل الكشيدة قبل مطابقة الصيغة، فالموضع بيرجع للسطر الأصلي اللي لسه فيه
+    الكشيدة. المطابقة المباشرة بتفشل، فبنطابق مع تجاهل الكشيدة والمحارف غير المرئية.
+    """
+    if new[col:col + len(orig)] == orig:
+        return new[:col] + prop + new[col + len(orig):]
+    j, k = col, 0
+    while j < len(new) and k < len(orig):
+        ch = new[j]
+        if ch == TATWEEL or ch in INVISIBLE:
+            j += 1
+            continue
+        if ch != orig[k]:
+            return None
+        j += 1
+        k += 1
+    if k == len(orig):
+        return new[:col] + prop + new[j:]
+    return None
+
+
 def _fix_text(txt, freq, opts):
     """يطبّق تصحيحات severity=fix على نص الوحدة، سطرًا سطرًا، من الآخر للأول."""
     out_lines = []
@@ -569,8 +677,9 @@ def _fix_text(txt, freq, opts):
         for rule, col, orig, prop, _why in sorted(fixes, key=lambda x: -x[1]):
             if rule in ('R014', 'R015', 'R016'):
                 continue
-            if new[col:col + len(orig)] == orig:
-                new = new[:col] + prop + new[col + len(orig):]
+            got = _apply_at(new, col, orig, prop)
+            if got is not None:
+                new = got
         for ch in INVISIBLE:
             new = new.replace(ch, '')
         for ch, rep in FOREIGN_MAP.items():
@@ -578,6 +687,17 @@ def _fix_text(txt, freq, opts):
         new = new.replace(TATWEEL, '')
         out_lines.append(new)
     return '\n'.join(out_lines)
+
+
+def _diff_proof(orig, fixed, freq=None, opts=None):
+    """إثبات إن اللي اتغيّر هو التصحيحات المسجّلة بس — بلا difflib (ملفات ميجا)."""
+    expect = _fix_file(orig, freq or {}, opts or {'min_freq': 25, 'vocalized': False})
+    exact = expect == fixed
+    strip = lambda t: ''.join(c for c in t if c != TATWEEL and c not in INVISIBLE)
+    return {'exact_apply': exact, 'ok': exact,
+            'letters_same_after_strip': strip(orig) == strip(fixed),
+            'chars_before': len(orig), 'chars_after': len(fixed),
+            'delta': len(fixed) - len(orig)}
 
 
 def cmd_verify(src, out):
@@ -600,18 +720,60 @@ def cmd_verify(src, out):
                 rec['readable'] = True
                 rec['sections_after'] = sum(len(sections_of(a)) for _k, a in assignments(txt))
                 rec['chars'] = len(txt)
-                rec['fix_left'] = sum(len(scan_line(ln, freq, opts)[0]) for ln in txt.split('\n'))
+                # أخطاء باقية = خارج العناوين بس؛ تصحيحات العناوين بتتخطى عن قصد
+                left, skipped = 0, 0
+                for _k, o in assignments(txt):
+                    tp = title_paths(o)
+                    for _p, _b in sections_of(o):
+                        _fx, _ = scan_line(_b, freq, opts)
+                        if _p in tp:
+                            skipped += len(_fx)
+                        else:
+                            left += len(_fx)
+                rec['fix_left'] = left
+                rec['title_fixes_skipped'] = skipped
                 orig, _why = read_unit(src, rel)
                 if orig is not None:
                     rec['sections_before'] = sum(len(sections_of(a)) for _k, a in assignments(orig))
                     rec['chars_before'] = len(orig)
                     rec['same_structure'] = rec['sections_before'] == rec['sections_after']
+                    # الإثبات: كل فرق بين الأصل والمصحح لازم يكون زوجًا مسجّلًا
+                    rec['diff'] = _diff_proof(orig, txt, freq, opts)
+                    def _counts(t):
+                        n_str = n_ttl = 0
+                        for _k, o in assignments(t):
+                            tp = title_paths(o)
+                            for _p, _b in sections_of(o):
+                                n_str += 1
+                                n_ttl += 1 if _p in tp else 0
+                        return n_str, n_ttl
+                    rec['strings_before'], rec['headings_before'] = _counts(orig)
+                    rec['strings_after'], rec['headings_after'] = _counts(txt)
+                    # عنوان بعنوان، مش عدّاد: أي عنوان اتغيّر أو اختفى = FAIL
+                    def _titles(t):
+                        out = []
+                        for _k, o in assignments(t):
+                            tp = title_paths(o)
+                            for _p, _b in sections_of(o):
+                                if _p in tp:
+                                    out.append(_b)
+                        return out
+                    tb, ta_ = _titles(orig), _titles(txt)
+                    rec['titles_before'] = len(tb)
+                    rec['titles_after'] = len(ta_)
+                    rec['titles_changed'] = sorted(set(tb) - set(ta_))[:10]
+                    rec['titles_added'] = sorted(set(ta_) - set(tb))[:10]
+                    rec['titles_same'] = (tb == ta_)
             except Exception as e:
                 rec['readable'] = False
                 rec['error'] = f'{e.__class__.__name__}: {e}'
             res.append(rec)
     bad = [r for r in res if not r.get('readable') or r.get('fix_left', 1) != 0
-           or r.get('same_structure') is False]
+           or r.get('same_structure') is False
+           or r.get('strings_before') != r.get('strings_after')
+           or r.get('headings_before') != r.get('headings_after')
+           or r.get('titles_same') is False
+           or (r.get('diff') and not r['diff'].get('ok'))]
     with open(os.path.join(out, 'verify.json'), 'w', encoding='utf-8') as f:
         json.dump(res, f, ensure_ascii=False, indent=1, sort_keys=True)
     print(json.dumps({'files': len(res), 'bad': len(bad), 'sample_bad': bad[:3]},
@@ -680,7 +842,28 @@ def _text_assets(root):
     return out
 
 
-def cmd_pin(src, out):
+def cmd_pin(src, out, force=False, reason='', audit=True):
+    """يثبّت الحالة الحالية. **قبل** ما يثبّت، بيفحصها: تثبيت حالة فيها خطأ بيخلّي البوابة تقول PASS
+    للأبد، والخطأ يبقى مثبتًا كأنه صحيح — وده أسوأ من غياب البوابة. --force --reason لازم يكونوا مع
+    بعض لو الحالة فيها أخطاء مقصودة (زي أثر منقول من المصدر)."""
+    if audit:
+        import tempfile
+        with tempfile.TemporaryDirectory(prefix='spellpin_') as td:
+            summ = cmd_audit(src, td)
+        bad = summ['fix_total'] + summ['review_total']
+        if bad and not force:
+            print(json.dumps({'pins': None, 'refused': True,
+                              'fix_total': summ['fix_total'], 'review_total': summ['review_total'],
+                              'why': 'الحالة فيها أخطاء — ما اتحفظش تثبيت. أصلح الأول، أو --force --reason "..." لو الأخطاء مقصودة ومعروفة'},
+                             ensure_ascii=False))
+            return None
+        if bad and force and not reason.strip():
+            print(json.dumps({'pins': None, 'refused': True,
+                              'why': '--force بلا --reason: التثبيت المقصود لأخطاء لازم يتكتب سببه'},
+                             ensure_ascii=False))
+            return None
+    else:
+        summ, bad = None, 0
     pins = {'schema': 'spell-pins/2', 'files': {}, 'packs': {}}
     files, _sk = tree_files(src.root)
     for rel in files:
@@ -695,10 +878,17 @@ def cmd_pin(src, out):
             for chunk in iter(lambda: f.read(1 << 20), b''):
                 h.update(chunk)
         pins['packs'][z.name] = {'size': os.path.getsize(z.path), 'sha256': h.hexdigest()}
+    if audit and summ is not None:
+        pins['audit'] = {'fix_total': summ['fix_total'], 'review_total': summ['review_total'],
+                         'units_audited': summ['units_audited']}
+        if bad:
+            pins['forced'] = {'fix_total': summ['fix_total'], 'review_total': summ['review_total'],
+                              'reason': reason.strip()}
     p = os.path.join(HERE, 'spell_pins.json')
     with open(p, 'w', encoding='utf-8') as f:
         json.dump(pins, f, ensure_ascii=False, indent=0, sort_keys=True)
-    print(json.dumps({'pins': p, 'files': len(pins['files']), 'packs': len(pins['packs'])},
+    print(json.dumps({'pins': p, 'files': len(pins['files']), 'packs': len(pins['packs']),
+                      'fix_total': (summ or {}).get('fix_total'), 'forced': bool(bad)},
                      ensure_ascii=False))
     return pins
 
@@ -885,6 +1075,11 @@ def main():
     ap.add_argument('--jobs', type=int, default=1)
     ap.add_argument('--samples', type=int, default=20)
     ap.add_argument('--min-freq', type=int, default=25)
+    ap.add_argument('--force', action='store_true', help='يثبّت رغم وجود أخطاء (لازم معاه --reason)')
+    ap.add_argument('--reason', default='', help='سبب تثبيت حالة فيها أخطاء — بيتكتب جوه الملف')
+    ap.add_argument('--no-audit', action='store_true', help='يتخطى الفحص قبل التثبيت (مش مستحب)')
+    ap.add_argument('--apply', action='store_true',
+                    help='all: يكتب النسخة المصححة ويعمل verify (افتراضيًا مفيش كتابة)')
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     if a.cmd == 'gate':
@@ -900,12 +1095,13 @@ def main():
         cmd_audit(src, a.out, a.freq, a.min_freq)
     if a.cmd in ('report', 'all'):
         cmd_report(src, a.out, a.samples)
-    if a.cmd in ('patch', 'all'):
+    if a.cmd == 'patch' or (a.cmd == 'all' and a.apply):
         cmd_patch(src, a.out)
-    if a.cmd in ('verify', 'all'):
+    if a.cmd == 'verify' or (a.cmd == 'all' and a.apply):
         cmd_verify(src, a.out)
     if a.cmd == 'pin':
-        cmd_pin(src, a.out)
+        if cmd_pin(src, a.out, force=a.force, reason=a.reason, audit=not a.no_audit) is None:
+            return 1
     return 0
 
 

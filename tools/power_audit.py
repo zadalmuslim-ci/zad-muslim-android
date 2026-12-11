@@ -34,6 +34,12 @@ BUILD_GRADLE = os.path.join("app", "build.gradle.kts")
 # 2026-12-11: الخدمة الأمامية الوحيدة المسموحة، بسبب مكتوب — خدمة أذان أمامية فيها زرار إيقاف (أندرويد ١٤+).
 ALLOWED_SERVICES = ("AdhanService",)
 
+# 2026-12-11: FileProvider مسموح بسبب مكتوب — مكوّن تصريحي، مفيش كود بيتنفّذ،
+# مفيش استيقاظ، مفيش خدمة خلفية. بيربط مسار ملف محلي بـURI لمشاركة يبدأها
+# المستخدم بنفسه (AyahShareScreen). مش مكوّن طاقة.
+ALLOWED_PROVIDERS = {"androidx.core.content.FileProvider"}
+
+
 # 2026-12-11: صلاحيات خدمة الأذان الأمامية مسموحة بسبب مكتوب، مش ممنوعة:
 # «خدمة أذان أمامية — إشعار دائم فيه زرار إيقاف، مطلوبة من أندرويد ١٤». من غيرها الأذان مش هيشتغل.
 ALLOWED_REASONED = {
@@ -327,9 +333,10 @@ def audit(root):
                 "تسليح خارج AlarmScheduler: %s" % (f["alarm_outside_scheduler"][:4] or "لا شيء")))
     # 2026-12-11: خدمة واحدة مسموحة بالاسم: AdhanService كخدمة أمامية معلنة foregroundServiceType=mediaPlayback.
     # المزوّدات تفضل صفر، وأي خدمة تانية غير المعلنة دي تفشّل البند.
-    out.append(("energy_no_service", f["providers"] == 0 and f["services"] <= len(ALLOWED_SERVICES),
-                "خدمات=%d (مسموح %d: %s) مزوّدات=%d" % (f["services"], len(ALLOWED_SERVICES),
-                                                       ", ".join(ALLOWED_SERVICES) or "لا شيء", f["providers"])))
+    out.append(("energy_no_service", f["providers"] <= len(ALLOWED_PROVIDERS) and f["services"] <= len(ALLOWED_SERVICES),
+                "خدمات=%d (مسموح %d: %s) مزوّدات=%d (مسموح %d: %s)" % (
+                    f["services"], len(ALLOWED_SERVICES), ", ".join(ALLOWED_SERVICES) or "لا شيء",
+                    f["providers"], len(ALLOWED_PROVIDERS), ", ".join(ALLOWED_PROVIDERS) or "لا شيء")))
     bad_perm = [p for p in f["permissions"]
                 if p in ("WAKE_LOCK", "INTERNET")
                 or (p.startswith("FOREGROUND_SERVICE") and p not in ALLOWED_REASONED)]

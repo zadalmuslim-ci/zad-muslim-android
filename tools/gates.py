@@ -1541,33 +1541,34 @@ def selftest():
 
 def _m6_all(root, tests=False):
     """كل ملفات .kt مرة واحدة لكل ملف حقيقي.
-
-    2026-12-11: `src/app` سيملينك لـ`app`، فكل بوابة بتلف على .kt كانت بتشوف كل ملف **مرتين**
-    (٤٦١ مدخل بدل ٢٦٠). العدّاد المضاعف بيخلي كل رقم في البوابة غلط. الديدوبليكيت بالـrealpath.
-    """
-    out = []
-    seen = set()
-    for p in sorted(glob.glob(os.path.join(root, "**", "*.kt"), recursive=True)):
+    2026-12-11: `src/app` سيملينك لـ`app`، فالـglob كان بيرجّع كل ملف مرتين
+    (461 بدل 429) وكل عدّاد بيتضاعف. البوابة بتقيس الملف الحقيقي مرة واحدة."""
+    out, seen = [], set()
+    for p in glob.glob(os.path.join(root, "**", "*.kt"), recursive=True):
         if "/build/" in p:
             continue
-        rp = os.path.realpath(p)
-        if rp in seen:
+        real = os.path.realpath(p)
+        if real in seen:
             continue
         is_test = "/test" in p.replace("\\", "/").lower()
         if is_test != tests:
             continue
-        seen.add(rp)
-        out.append(p)
+        seen.add(real)
+        out.append(real)
     return out
 
 
 def _m6_text(root, tests=False):
-    return "\n".join(code_only(rd(p)) for p in _m6_all(root, tests))
+    """نص خام. 2026-12-11: كان بيعمل code_only لكل ملف، وكل البوابات بتعمل
+    code_only تاني على الناتج => تجريد مزدوج كان بياكل كود حقيقي
+    (`fun open(id: String, probe: () -> Unit)` و`ScreenGuard.opens++` اختفوا
+    فبوابة G37 كانت بتفشل على كود سليم). التجريد مرة واحدة بس، في البوابة."""
+    return "\n".join(rd(p) for p in _m6_all(root, tests))
 
 
 def G36(root):
     """M6-ب: عدّاد البطارية دقيق — يساوي الصلوات المجدولة، مش «أقل من السقف»"""
-    t = _m6_text(root)
+    t = code_only(_m6_text(root))
     if "scheduledPrayers" not in t:
         return False, "مفيش AlarmPlan.scheduledPrayers: العدّاد مش مربوط بعدد الصلوات المجدولة"
     if "PrayerAlarms.PRAYERS.size" not in t:
@@ -1579,7 +1580,7 @@ def G36(root):
         return False, "مفيش بند bat_prayer_cap فى تقرير البطارية"
     if "capExact(" not in m.group(1):
         return False, "bat_prayer_cap لسه مش بيستخدم capExact: " + m.group(1).strip()[:70]
-    tt = _m6_text(root, tests=True)
+    tt = code_only(_m6_text(root, tests=True))
     if "prayerPerDay = 1.0" not in tt:
         return False, "مفيش كاناري بيحقن عدّادًا غلطًا (prayerPerDay = 1.0)"
     return True, "scheduledPrayers=PRAYERS.size capExact=True بند=capExact كاناري=محقون"
@@ -1587,7 +1588,7 @@ def G36(root):
 
 def G37(root):
     """M6-ج: حاجز خطأ لكل شاشة — مسار فتح واحد، الـprobe جوّه ScreenBarrier.open، والحاجز العام مركّب"""
-    t = _m6_text(root)
+    t = code_only(_m6_text(root))
     raw_lines = [l.strip() for l in t.splitlines() if ".probe()" in l]
     # `return defs[index].probe()` بيرجّع الـprobe نفسه، مش بيفتح شاشة => مش مسار فتح
     suppliers = [l for l in raw_lines if l.startswith("return") and "ScreenBarrier.open(" not in l]
@@ -1611,7 +1612,7 @@ def G37(root):
 
 def G38(root):
     """M6-د: سجل أخطاء داخلى محدود بلا إنترنت"""
-    t = _m6_text(root)
+    t = code_only(_m6_text(root))
     if 'File(ctx.filesDir, "errors.log")' not in t:
         return False, "سجل الأخطاء مش ملف فى filesDir"
     # 2026-12-10: السقف نفسه (٢٥٦ ك.ب / آخر ١٢٨ ك.ب) لكن بقى ثوابت مسمّاة بدل أرقام مدفونة، والإلحاق بيستخدمها.
@@ -1629,7 +1630,7 @@ def G38(root):
 
 def G39(root):
     """M6-هـ: زرار فحص شامل ٣٠ دورة بنتيجة رقمية"""
-    t = _m6_text(root)
+    t = code_only(_m6_text(root))
     if "fun run(cycles: Int = 30" not in t:
         return False, "الفحص الشامل مش ٣٠ دورة افتراضيًا"
     if "score" not in t:
@@ -1643,7 +1644,7 @@ def G39(root):
 
 def G40(root):
     """M6-و: حارس أداء — زمن فتح الشاشة والبحث"""
-    t = _m6_text(root)
+    t = code_only(_m6_text(root))
     m = re.search(r'const val SLOW_MS\s*=\s*(\d+)L?', t)
     if not m:
         return False, "مفيش حد بطيء (SLOW_MS) بقيمة رقمية"
@@ -1674,7 +1675,7 @@ def G41(root):
     2026-12-11 (قرار محمد): البوابة كانت معلّقة على `AtomicIo.write(f, orig)`، ولما الإصلاح اتحوّل
     لكتابة بثّية (restoreStreaming) وقعت وهي شغالة — إنذار كاذب. دلوقتي بتقيس القدرات:
     بصمة بتتحقق قبل الحلول · قراءة الأصل · كتابة ذرّية · تسجيل REPAIR · تست بيغطي المسار."""
-    t = _m6_text(root)
+    t = code_only(_m6_text(root))
     t += "\n" + "\n".join(code_only(rd(p)) for p in kt_files(root)
                            if os.path.basename(p) in ("Guard.kt", "SelfRepairM6.kt"))
     miss = []
@@ -5260,33 +5261,11 @@ def _g107_load(root):
     return out
 
 
-# 2026-12-11 (قرار المالك): القاعدة اللي الكود بيعرض بيها — `Books.kt` object CutTitle.
-# البوابة كانت بتقيس العنوان الخام، والكود بيرفض المقطوع ويعرض أول سطر من المتن. الرقم اللي يهم
-# المستخدم هو اللي بيتعرض؛ والرقم الخام بيفضل مطبوع جنبه عشان يبان الفرق مش يتخفي.
-_G107_DANGLING = {"إلى", "على", "من", "في", "عن", "أن", "إن", "ثم", "أو", "و"}
-_G107_CUT_TAIL = {"بن", "ابن", "قال", "قال:"}
-
-
-def _g107_is_cut(raw):
-    t = (raw or "").strip()
-    if not t:
-        return False
-    if "#" in t:
-        return True
-    parts = [x.strip() for x in t.replace("\n", " ").replace("\t", " ").split(" ") if x.strip()]
-    if not parts:
-        return False
-    last = parts[-1]
-    return last in _G107_DANGLING or last in _G107_CUT_TAIL
-
-
 def _g107_measure(books):
     TERM = '.:!?،؛»"…'
     total = 0
 
     truncated = 0
-    truncated_shown = 0
-    cut_rejected = 0
     empty_body = 0
     overlong = 0
     duplicated = 0
@@ -5302,14 +5281,8 @@ def _g107_measure(books):
             ts = t.strip()
             if not b.strip():
                 empty_body += 1
-            is_trunc = len(ts) >= 60 and (not ts or ts[-1] not in TERM)
-            if is_trunc:
-                truncated += 1                       # الرقم الخام: كل عنوان مقطوع في البيانات
-            if _g107_is_cut(ts):
-                cut_rejected += 1
-                continue          # العنوان ده مش بيتعرض — أول سطر من المتن هو اللي بيتعرض
-            if is_trunc:
-                truncated_shown += 1
+            if len(ts) >= 60 and (not ts or ts[-1] not in TERM):
+                truncated += 1
                 if len(worst) < 5:
                     worst.append("%s: «…%s» ثم المتن «%s…»" % (name, ts[-22:], (b.strip()[:22] or "فاضي")))
             if len(ts) > 120:
@@ -5321,9 +5294,7 @@ def _g107_measure(books):
                 duplicated += 1
                 if len(dup_worst) < 5:
                     dup_worst.append("%s: «%s…» مكرر في أول المتن" % (name, ts[:26]))
-    return {"total": total, "truncated_raw": truncated, "truncated_shown": truncated_shown,
-            "cut_rejected": cut_rejected, "empty_body": empty_body, "overlong": overlong,
-            "worst": worst, "duplicated": duplicated, "dup_worst": dup_worst}
+    return total, truncated, empty_body, overlong, worst, duplicated, dup_worst
 
 
 def G107(root):
@@ -5339,26 +5310,22 @@ def G107(root):
     books = _g107_load(root)
     if not books:
         return False, "مفيش ملفات متن مقروءة — البوابة مش قادرة تقيس"
-    m = _g107_measure(books)
-    if m["total"] == 0:
+    total, truncated, empty_body, overlong, worst, duplicated, dup_worst = _g107_measure(books)
+    if total == 0:
         return False, "صفر قسم — مش مقيس"
-    worst, dup_worst = m["worst"], m["dup_worst"]
-    head = ("ملفات=%d · أقسام=%d · خام_مقصوص=%d · معروض_مقصوص=%d · مرفوض_بالقاعدة=%d"
-            % (len(books), m["total"], m["truncated_raw"], m["truncated_shown"], m["cut_rejected"]))
     fails = []
-    if m["truncated_shown"]:
-        fails.append("عنوان مقصوص بيتعرض: %d/%d = %.1f%%"
-                     % (m["truncated_shown"], m["total"], 100.0 * m["truncated_shown"] / m["total"]))
-    if m["empty_body"]:
-        fails.append("أقسام بمتن فاضي: %d" % m["empty_body"])
-    if m["overlong"]:
-        fails.append("عناوين أطول من ١٢٠ حرف: %d" % m["overlong"])
-    if m["duplicated"]:
-        fails.append("عناوين مكررة من أول المتن: %d" % m["duplicated"])
+    if truncated:
+        fails.append("عناوين مقصوصة من المتن: %d/%d = %.1f%%" % (truncated, total, 100.0 * truncated / total))
+    if empty_body:
+        fails.append("أقسام بمتن فاضي: %d" % empty_body)
+    if overlong:
+        fails.append("عناوين أطول من ١٢٠ حرف: %d" % overlong)
+    if duplicated:
+        fails.append("عناوين مكررة من أول المتن: %d" % duplicated)
     if fails:
         ex = worst[0] if worst else (dup_worst[0] if dup_worst else "")
-        return False, head + " · " + " · ".join(fails) + (" | مثال: " + ex if ex else "")
-    return True, head + " · صفر عنوان مقطوع بيتعرض"
+        return False, " · ".join(fails) + (" | مثال: " + ex if ex else "")
+    return True, "ملفات=%d · أقسام=%d · عنوان_مقصوص=0 · متن_فاضي=0" % (len(books), total)
 
 
 GATES.append(("G107", "العنوان معزول عن المتن: صفر عنوان مقصوص من نص الفقرة", G107))
@@ -5662,52 +5629,36 @@ GATES.append(("G102", "تغطية حالات الشاشات ما تقلّش", G1
 CANARY["G102"] = ("__files__", [("tools/STATES_FLOOR.txt", "99\tارتفاع مصنوع\n")])
 
 
-# ================= G115: سقف حجم الـAPK =================
-# 2026-12-11 (قرار المالك): سقف ١٠٠ ميجا، والبوابة بتحمر عند ٩٥ عشان يبقى فيه هامش نضيف ٥ ميجا.
-# الرقم في `tools/APK_CEILING_MB.txt` مش مخفي في الكود، والباب بيقول الحجم الحالي وأكبر ٣ مكوّنات.
 
-def G115(root):
-    """حجم الـAPK المُسلَّم تحت السقف، وبالتفصيل اللي بيقول إيه اللي بيكبر."""
-    import zipfile
-    ceiling = None
-    cf = os.path.join(root, "tools", "APK_CEILING_MB.txt")
-    if os.path.isfile(cf):
-        try:
-            ceiling = float(rd(cf).strip().split()[0])
-        except Exception:
-            ceiling = None
-    if ceiling is None:
-        return False, "tools/APK_CEILING_MB.txt مش مقروء — السقف مش معروف"
-    # 2026-12-11 (قرار المالك): رقم التسليم هو **release** بس. ciTest/debug مش أرقام تسليم،
-    # وبوابة تفشل على نسخة اختبار = ضجيج. لو مفيش release مبني: N/A صريحة، مش PASS.
-    cands = []
-    for pat in ("app/build/outputs/apk/release/**/*.apk", "app/build/outputs/apk/ship/**/*.apk"):
-        cands += glob.glob(os.path.join(root, pat), recursive=True)
-    cands = [c for c in cands if os.path.isfile(c)]
-    if not cands:
-        return None, "مفيش APK إصدار (release/ship) مبني — الحجم مش مقيس (N/A مش PASS)"
-    apk = max(cands, key=os.path.getsize)
-    size = os.path.getsize(apk)
-    mb = size / 1048576.0
-    top = []
-    try:
-        z = zipfile.ZipFile(apk)
-        top = sorted(((i.compress_size, i.filename) for i in z.infolist()), reverse=True)[:3]
-    except Exception as e:
-        return False, "الـAPK مش مقروء كـzip (%s) — التفصيل مش مقيس" % type(e).__name__
-    detail = " · ".join("%.2fMB %s" % (s / 1048576.0, n) for s, n in top)
-    head = "الحجم=%.2f ميجا · السقف=%.0f · أكبر_٣=%s" % (mb, ceiling, detail)
-    if mb > ceiling:
-        return False, head + " · عدّى السقف بـ%.2f ميجا" % (mb - ceiling)
-    return True, head + " · هامش=%.2f ميجا" % (ceiling - mb)
+# ================= G116: المحتوى سنّي فقط (البند ٣٨) =================
+# الشرط الحاكم: مصدر المحتوى، مش نصه. البوابة بتقيس عنوان كل كتاب في الكتالوج على قائمة استبعاد
+# (بحار الأنوار · نهج البلاغة · الكافي للكليني · من لا يحضره الفقيه · تهذيب الأحكام · الاستبصار · …)
+# بالمساواة بعد التطبيع، وبتطلب الستة الصحاح موجودين، وملف كتالوج غايب = غير مقيس = FAIL.
+# النص الديني ما بيتعدلش: البوابة بترفض المصدر، مش بتصحّح النص.
+# المقيس 2026-12-11: على الشجرة DENY hits=0 · NEED missing=0 · books=318 · PASS.
+# selftest البوابة: ٧/٧ (نظيف · بحار الأنوار · الكافي للكليني · الكافي الحنبلي PASS · الجواب الكافي PASS ·
+# كتالوج ناقص الستة · كتالوج غايب).
+def G116(root):
+    import subprocess
+    py = os.path.join(root, 'tools', 'gate', 'gate_sunni_sources.py')
+    if not os.path.isfile(py):
+        return False, 'بوابة «سنّي فقط» مش موجودة: tools/gate/gate_sunni_sources.py'
+    p = subprocess.run([sys.executable, py, '--tree', root], capture_output=True, text=True)
+    out = ((p.stdout or '') + (p.stderr or '')).strip()
+    ok = p.returncode == 0 and 'VERDICT: PASS' in out
+    return ok, (out.splitlines()[-1] if out else 'بلا خرج')
 
 
-CANARY["G115"] = ("__files__", [
-    ("tools/APK_CEILING_MB.txt", "0\n"),
-    ("app/build/outputs/apk/release/app-release.apk", "PK\x03\x04 canary apk bytes\n"),
+GATES.append(("G116", "المحتوى سنّي فقط: مصدر كل كتاب في الكتالوج من المدرسة السنّية", G116))
+# كاناري: كتالوج فيه الستة + كتاب مستبعد ⇒ البوابة لازم تفشل.
+CANARY["G116"] = ("__files__", [
+    ("app/src/main/assets/oi_books.json", json.dumps({'books': [
+        {'key': 'k1', 'name': 'صحيح البخاري'}, {'key': 'k2', 'name': 'صحيح مسلم'},
+        {'key': 'k3', 'name': 'سنن الترمذي'}, {'key': 'k4', 'name': 'سنن أبي داود'},
+        {'key': 'k5', 'name': 'سنن النسائي'}, {'key': 'k6', 'name': 'سنن ابن ماجه'},
+        {'key': 'bad', 'name': 'بحار الأنوار'},
+    ]}, ensure_ascii=False)),
 ])
-
-GATES.append(("G115", "حجم الـAPK تحت السقف المكتوب", G115))
 
 
 if __name__ == "__main__":

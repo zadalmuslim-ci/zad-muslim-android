@@ -137,6 +137,8 @@ object Registry {
             ScreenDef("kbank", "بنك المعرفة", { KBank.manifest(); "الحديث" }) { ZadGlassPage { KBankScreen() } },
             ScreenDef("sirpop139", "سير وقصص", { Folk139.WARNING.take(20) }) { Folk139Screen() },
             ScreenDef("folkSira", "السير الشعبية", { FolkSira.available[0].name }) { FolkSiraScreen() },
+            ScreenDef("aboutApp", "عن التطبيق", { AboutApp.versionLine }) { ZadGlassPage { AboutAppScreen(onOpen = { Nav.go(it, 1) }) } },
+            ScreenDef("zakat", "حاسبة الزكاة", { ZakatCalc.rateText() }) { ZakatHost() },
             ScreenDef("about", "الصلاحيات", { AboutPermissions.items[0].title }) { ZadGlassPage { AboutPermissionsScreen() } },
             ScreenDef("jumua", "تذكير الجمعة", { need("جمعة", Jumua.nextLabel(System.currentTimeMillis()).length) }) { ZadGlassPage { JumuaScreen() } },
             ScreenDef("bukhari", "صحيح البخاري", { Hadiths.nameOf(BookPack.volumeJs("data/had_bukhari.js") ?: "") }) { HadithScreen("HAD_BUKHARI", "data/had_bukhari.js", "bkh") },
@@ -208,6 +210,20 @@ fun rowsOf(v: Any?, f: (Map<*, *>) -> Row): List<Row> = Casts.listOr(v)?.mapNotN
  * الوضع الكبير: شاشة واحدة بخط ضخم و٣ أزرار — لكبير السن واللي إيده مش متظبطة.
  * الصلاة الجاية من [NextPrayer] (نفس مصدر الشاشة والودجت)، فمفيش حساب تاني.
  */
+/** حاسبة الزكاة: الشاشة بتاخد الخط والوضع من نفس مصدر باقي الشاشات، والنصاب معروض من [ZakatCalc] مش مكتوب هنا. */
+@androidx.compose.runtime.Composable
+private fun ZakatHost() {
+    ZakatScreen(
+        dark = Theme22Material.active().mode == "dark",
+        fonts = rememberSkinCFonts(),
+        title = "حاسبة الزكاة",
+        needPriceText = "أدخل سعر جرام الذهب أو الفضة",
+        sourceNote = "النصاب: " + SkinC.num(ZakatCalc.GOLD_NISAB_G.toInt()) + " جرام ذهب أو " +
+            SkinC.num(ZakatCalc.SILVER_NISAB_G.toInt()) + " جرام فضة، والأقل هو المعتبر. " +
+            "المقدار " + ZakatCalc.rateText() + ". سعر الجرام يدخله المستخدم.",
+    )
+}
+
 @androidx.compose.runtime.Composable
 private fun BigClearHost() {
     val ctx = androidx.compose.ui.platform.LocalContext.current
