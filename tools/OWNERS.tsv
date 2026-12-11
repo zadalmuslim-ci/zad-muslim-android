@@ -55,3 +55,6 @@ spelling_log.csv	content
 zad_cp.init.gradle	struct
 zad_unit_test_cp.args	struct
 zad_unit_test_cp.txt	struct
+SOURCES.md	content	مرجع الأصول — المحتوى بيملكه
+tools/gate/gate_sources_pin.py	ci	بوابة تثبيت الأصول
+tools/gate_cities.py	ci	بوابة المدن

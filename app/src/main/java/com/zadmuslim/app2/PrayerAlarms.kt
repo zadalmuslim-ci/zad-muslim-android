@@ -85,7 +85,7 @@ object PrayerAlarms {
             // و٢٣:٥٩:٣٠+ كانت بتلف لـ٠٠:٠٠ في نفس اليوم، فتبقى في الماضي ويضيع منبّه الليلة.
             // V43: ساعة حقيقية بعد نص الليل (عشاء في مدينة عالية العرض بترجع ٢٤+) كانت بتترفض وتختفي من الجدول.
             // دلوقتي: أي ساعة في [0,48) بتتجدول باليوم المزاح، والـNaN والسالبة بس هي اللي تترفض.
-            val inst = instantFor(day, h, zone, s.manualMin + AppClock.get())
+            val inst = instantFor(day, h, zone, s.manualMin + AppClock.get(), fajr = p == "fajr")
             if (inst == null) {
                 ErrLog.log("ALARM", "hour refused: " + p + "=" + h)
                 continue
@@ -100,12 +100,14 @@ object PrayerAlarms {
      * ترجع null للساعة المرفوضة (NaN أو سالبة أو ≥٤٨)، وأي ساعة في [0,48) بتتجدول مع اليوم المزاح،
      * وبالطبع لفوق لأقرب دقيقة (LIMITS.md §10).
      */
-    internal fun instantFor(day: java.time.LocalDate, h: Double, zone: java.time.ZoneId, manualMin: Int): Long? {
+    internal fun instantFor(day: java.time.LocalDate, h: Double, zone: java.time.ZoneId, manualMin: Int, fajr: Boolean = false): Long? {
         if (!h.isFinite() || h < 0.0 || h >= 48.0) return null
         // 2026-12-11 (قرار المالك): الإعلان في أول دقيقة **عند** الوقت المحسوب أو بعده، أبدًا قبله.
         // كان Math.round (لأقرب دقيقة)، فالفجر ٠٥:٠٤:١٣ كان بيتضبط ٠٥:٠٤:٠٠ — ١٣ ثانية قبل دخول الوقت.
         // 1e-9 بتشيل ضجيج الفاصلة العائمة بس: قيمة صحيحة زي 300.0000000001 ما تطلعش دقيقة زيادة.
-        val totalMins = Math.ceil(h * 60.0 - 1e-9).toInt()
+        // 2026-12-12 (قرار محمد: «أي حاجة في التوقيتات متظبطة ١٠٠٪»): الفجر **يتقدّم** مش يتأخر.
+        // ceil كان بيأخّر الفجر لحد ٥٩ ثانية — وده بيسمح بأكل بعد دخول الوقت. الفجر floor، والباقي ceil.
+        val totalMins = if (fajr) Math.floor(h * 60.0 + 1e-9).toInt() else Math.ceil(h * 60.0 - 1e-9).toInt()
         val dayShift = totalMins / 1440
         val mins = totalMins - dayShift * 1440
         val hh = mins / 60; val mm = mins % 60
