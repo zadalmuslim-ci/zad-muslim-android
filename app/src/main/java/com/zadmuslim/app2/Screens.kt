@@ -327,7 +327,23 @@ object Registry {
                 val g = RgData.guides()
                 if (g.isEmpty()) throw IllegalStateException("no guides")
                 "دليل " + ar(g.size) + " · " + g.first().title
-            }) { ZadGlassPage { GuidesScreen() } })
+            }) { ZadGlassPage { GuidesScreen() } },
+            // 2026-12-11 (دفعة ٢): مشاركة التطبيق — النص من AppShare نفسه، والرابط ثابت واحد.
+            ScreenDef("shareApp", "شارك التطبيق", {
+                if (AppShare.shareText().isBlank()) throw IllegalStateException("no share text")
+                if (AppShare.hasLink()) "مع رابط" else "بلا رابط"
+            }) { ZadGlassPage { ShareAppScreen() } },
+            // بحث بجذر الكلمة: نفس محرك QAsk (ZadAsk.ask) — الشاشة بتضيف عرض الجذر واسم الكتاب.
+            ScreenDef("rootSearch", "بحث بجذر الكلمة", {
+                val r = RootSearchData.rootOf("الصابرين")
+                if (r.isBlank()) throw IllegalStateException("root engine returned empty")
+                "الجذر: " + r
+            }) { ZadGlassPage { RootSearchScreen() } },
+            // وضع قارئ للمكفوفين: نفس Speaker، قراءة متتابعة مع تنقّل. البروب من المصحف المحمّل.
+            ScreenDef("blindReader", "القراءة المتتابعة", {
+                val s = Data.quran.firstOrNull() ?: throw IllegalStateException("no quran")
+                BlindReaderData.label(s.name, s.verses.size)
+            }) { ZadGlassPage { BlindReaderScreen() } })
         // 2026-12-11: «مدرّب التلقين للأطفال» (b2Talqin) مدخل مولّد بيفتح شاشة أرشيف نصية، مش وضع التلقين.
         // المدخل الحقيقي هو «التلقين» فوق، فالمولّد بيتشال عشان ما يبقاش زرارين بوعدين مختلفين.
         val skip = hand.map { it.id }.toSet() + "b2Talqin"

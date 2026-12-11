@@ -748,6 +748,7 @@ class UiTest {
     @Test fun recoveryShowsStepsFromContent() {
         openHomeScreen("recovery")
         rule.onNodeWithTag("recovery_title").assertExists()
+        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("recovery_step_0"))
         rule.onNodeWithTag("recovery_step_0").performClick()
         rule.onNodeWithTag("recovery_body_0").assertExists()
     }
@@ -755,8 +756,30 @@ class UiTest {
     @Test fun guidesOpensAStepFromContent() {
         openHomeScreen("guides")
         rule.onNodeWithTag("guides_title").assertExists()
+        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("guide_open_wudu"))
         rule.onNodeWithTag("guide_open_wudu").performClick()
         rule.onNodeWithTag("guide_step_wudu_0").assertExists()
+    }
+
+    @Test fun shareAppShowsTheInviteTextAndTheLinkState() {
+        openHomeScreen("shareApp")
+        rule.onNodeWithTag("share_title").assertExists()
+        rule.onNodeWithTag("share_text").assertExists()
+        // الرابط مش معلن في الشجرة ⇒ الشاشة بتقولها بالنص، مش بتوعد برابط مش موجود.
+        rule.onNodeWithTag("share_no_link").assertExists()
+    }
+
+    @Test fun rootSearchShowsTheRootOfATypedWord() {
+        openHomeScreen("rootSearch")
+        rule.onNodeWithTag("root_search_field").performTextInput("الصابرين")
+        rule.onNodeWithTag("root_search_root").assertTextContains("صبر", substring = true)
+    }
+
+    @Test fun blindReaderMovesBetweenSurahs() {
+        openHomeScreen("blindReader")
+        rule.onNodeWithTag("blind_surah").assertTextContains("الفاتحة", substring = true)
+        rule.onNodeWithTag("blind_next").performClick()
+        rule.onNodeWithTag("blind_surah").assertTextContains("البقرة", substring = true)
     }
 
     @Test fun calcComputesAllFourOpsAndRejectsBadInput() {

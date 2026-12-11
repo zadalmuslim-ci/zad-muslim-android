@@ -78,10 +78,30 @@ object Backup {
 
     // ───────────── القراءة ─────────────
 
+    /** طول النص بالبايتات UTF-8 بلا تخصيص مصفوفة (السقف بيقيس بايتات مش حروف). */
+    internal fun utf8Bytes(s: String): Long {
+        var n = 0L
+        var i = 0
+        while (i < s.length) {
+            val c = s[i]
+            n += when {
+                c.code < 0x80 -> 1
+                c.code < 0x800 -> 2
+                Character.isHighSurrogate(c) && i + 1 < s.length && Character.isLowSurrogate(s[i + 1]) -> { i++; 4 }
+                else -> 3
+            }
+            i++
+        }
+        return n
+    }
+
     /** بيقرا ويتحقق ويرجع الحالة. **مش بيكتب أي حاجة ومش بيلمس أي مخزن.** */
     fun read(text: String, password: CharArray? = null): Outcome {
         if (text.isEmpty()) return reject(BackupMessages.empty())
+        // السقف بالبايتات UTF-8 مش بالحروف: العربي حرفين للبايت، فـ`text.length` كان بيسمح بضعف السقف.
+        // `text.length` فحص رخيص أول (البايتات ≥ الحروف دايمًا) قبل حساب الطول الحقيقي.
         if (text.length > MAX_BYTES) return reject(BackupMessages.tooLarge(MAX_BYTES.toLong()))
+        if (utf8Bytes(text) > MAX_BYTES) return reject(BackupMessages.tooLarge(MAX_BYTES.toLong()))
 
         val clean = normalize(text)
         if (clean.isBlank()) return reject(BackupMessages.empty())

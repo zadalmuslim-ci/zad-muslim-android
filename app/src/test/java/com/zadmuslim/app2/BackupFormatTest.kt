@@ -302,4 +302,31 @@ class BackupFormatTest {
             assertTrue("لازم يرفض: <$bad>", threw)
         }
     }
+
+    /** مفتاح مكرر في كائن واحد = رفض صريح، مش آخر قيمة تكسب بصمت. */
+    @Test fun duplicateKeyIsRejectedNotSilentlyOverwritten() {
+        val dup = "{\"format\":\"zad-backup\",\"format\":\"other\"}"
+        val threw = try { BJson.parse(dup); false } catch (e: BJsonError) { true }
+        assertTrue("مفتاح مكرر لازم يترفض", threw)
+        assertNotNull(BJson.parse("{\"format\":\"zad-backup\"}"))
+    }
+
+    /** مصفوفة أكبر من السقف = رفض قبل أي بناء كامل في الذاكرة. */
+    @Test fun arrayOverItemCapIsRejected() {
+        val n = BJson.MAX_ARRAY_ITEMS + 1
+        val sb = StringBuilder(n * 2 + 2).append('[')
+        for (i in 0 until n) { if (i > 0) sb.append(','); sb.append('0') }
+        sb.append(']')
+        val threw = try { BJson.parse(sb.toString()); false } catch (e: BJsonError) { true }
+        assertTrue("مصفوفة فوق ${BJson.MAX_ARRAY_ITEMS} عنصر لازم تترفض", threw)
+    }
+
+    /** السقف بالبايتات UTF-8: ٣٢ مليون حرف عربي = ~٦٤ ميجا بايت، فلازم يترفض. */
+    @Test fun arabicTextOverByteCapIsRejected() {
+        val chars = 32_000_000
+        val text = "ا".repeat(chars)
+        assertTrue("الحروف أقل من السقف", chars.toLong() < Backup.MAX_BYTES)
+        assertTrue("لكن بايتاته أكتر من السقف", Backup.utf8Bytes(text) > Backup.MAX_BYTES)
+        assertTrue("٣٢ مليون حرف عربي لازم يترفض", Backup.read(text) is Backup.Outcome.Rejected)
+    }
 }

@@ -1,0 +1,97 @@
+/* © زاد المسلم · 2026 */
+package com.zadmuslim.app2
+
+import android.content.Context
+import android.content.Intent
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+
+/**
+ * مشاركة التطبيق: نص دعوة قصير + رابط التطبيق، بيتفتح في قائمة مشاركة النظام
+ * (`createChooser`، نفس نمط الشاشات التانية) فيختار المستخدم الطريقة بنفسه.
+ *
+ * **مفيش مشاركة للـAPK نفسه** — النص والرابط بس.
+ * الرابط ثابت واحد ([LINK]) بيتغيّر مع كل إصدار: مفيش رابط مبني جوّه الكود، ولو مش متظبط
+ * النص بيتشارك من غير رابط بدل ما يبعت رابط غلط.
+ */
+object AppShare {
+
+    /** رابط التطبيق المعلن. فاضي = مفيش رابط منشور، والنص بيتشارك من غيره. */
+    const val LINK = ""
+
+    const val INVITE = "«زاد المسلم» — تطبيق إسلامي كامل يعمل بلا إنترنت: مصحف وتفسير وحديث وفقه وأذكار وحفظ، عربي بالكامل، بلا إعلانات وبلا حسابات."
+
+    /** النص اللي بيتشارك فعلًا. دالة نقية عشان تتقاس على JVM. */
+    fun shareText(link: String = LINK): String =
+        if (link.isBlank()) INVITE else INVITE + "\n" + link
+
+    /** هل فيه رابط معلن؟ الشاشة بتقولها بالنص بدل ما توعد برابط مش موجود. */
+    fun hasLink(link: String = LINK): Boolean = link.isNotBlank()
+
+    /** بيفتح قائمة مشاركة النظام. `false` لو مفيش تطبيق بيستقبل — الشاشة بتقول للمستخدم مش بتقع. */
+    fun share(ctx: Context, link: String = LINK): Boolean {
+        val i = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, shareText(link))
+        }
+        return try {
+            ctx.startActivity(Intent.createChooser(i, "مشاركة التطبيق").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            true
+        } catch (e: android.content.ActivityNotFoundException) {
+            false
+        } catch (e: SecurityException) {
+            false
+        }
+    }
+}
+
+/** شاشة «شارك التطبيق»: النص اللي هيتشارك ظاهر قبل الضغط، والزرار بيفتح قائمة مشاركة النظام. */
+@Composable
+fun ShareAppScreen() {
+    val ctx = LocalContext.current
+    var fail by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize().padding(horizontal = dpx(16f))) {
+        Text(
+            "شارك التطبيق",
+            style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier.fillMaxWidth().padding(vertical = dpx(12f)).testTag("share_title"),
+        )
+        Text(
+            AppShare.shareText(),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.fillMaxWidth().padding(vertical = dpx(8f)).testTag("share_text"),
+        )
+        if (!AppShare.hasLink()) {
+            Text(
+                "الرابط مش متظبط في هذه النسخة، فالنص بيتشارك من غير رابط.",
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.fillMaxWidth().padding(vertical = dpx(6f)).testTag("share_no_link"),
+            )
+        }
+        if (fail) {
+            Text(
+                "مفيش تطبيق على الجهاز بيقدر يستقبل المشاركة.",
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.fillMaxWidth().padding(vertical = dpx(6f)).testTag("share_fail"),
+            )
+        }
+        ZadBottomAction(Modifier.padding(bottom = dockReserve())) {
+            ZadFilledButton(
+                { fail = !AppShare.share(ctx) },
+                Modifier.fillMaxWidth().padding(vertical = dpx(8f)).testTag("share_go"),
+            ) { Text("مشاركة") }
+        }
+    }
+}

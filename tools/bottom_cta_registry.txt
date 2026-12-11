@@ -18,3 +18,5 @@ SpecScreen.kt:SpecBlockView|exempt|بلوك تشغيل جوه نموذج موا�
 TalqeenScreen.kt:TalqeenScreen|exempt|زر بعد الآية مباشرة في شاشة التلقين
 LegacyRoutes.kt:TasbihCounterScreen|exempt|عدّاد: الزر جوه مساحة الضغط المتكرّرة
 AyahShareScreen.kt:AyahShareScreen|exempt|شاشة مشاركة آية: «شارك» و«احفظ في الجهاز» جوه الكارت تحت المعاينة مباشرة — مش شريط سفلي، لأن المعاينة هي اللي بيبصلها المستخدم وقت الضغط
+BlindReader.kt:BlindReaderScreen|bottom|زر «اقرأ بالتتابع» إجراء الشاشة الأساسي — في الشريط السفلي
+AppShare.kt:ShareAppScreen|bottom|زر «مشاركة» إجراء الشاشة الأساسي — في الشريط السفلي

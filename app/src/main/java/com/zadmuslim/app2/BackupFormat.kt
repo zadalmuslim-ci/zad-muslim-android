@@ -41,6 +41,8 @@ class BJsonError(message: String) : Exception(message)
 
 object BJson {
     private const val MAX_DEPTH = 64
+    /** سقف عناصر أي مصفوفة — فوق كده رفض، عشان ملف صغير بسخاء عناصر ميوصلش لـOOM. */
+    const val MAX_ARRAY_ITEMS = 100_000
     private val HEX = "0123456789abcdef".toCharArray()
 
     fun parse(text: String): BVal {
@@ -222,6 +224,7 @@ object BJson {
             skipWs()
             if (!atEnd() && s[pos] == ']') { pos++; return BVal.Arr(out) }
             while (true) {
+                if (out.size >= MAX_ARRAY_ITEMS) throw BJsonError("مصفوفة أكبر من السقف: " + MAX_ARRAY_ITEMS)
                 out.add(value(depth + 1))
                 skipWs()
                 if (atEnd()) throw BJsonError("مصفوفة مقطوعة")
@@ -244,6 +247,7 @@ object BJson {
                 skipWs()
                 if (atEnd() || s[pos] != ':') throw BJsonError("متوقع : بعد المفتاح عند " + pos)
                 pos++
+                if (out.containsKey(key)) throw BJsonError("مفتاح مكرر: " + key)
                 out[key] = value(depth + 1)
                 skipWs()
                 if (atEnd()) throw BJsonError("كائن مقطوع")
@@ -261,13 +265,19 @@ object BJson {
 
 fun bObj(vararg pairs: Pair<String, BVal>): BVal.Obj {
     val m = LinkedHashMap<String, BVal>(pairs.size * 2)
-    for ((k, v) in pairs) m[k] = v
+    for ((k, v) in pairs) {
+        if (m.containsKey(k)) throw BJsonError("مفتاح مكرر: " + k)
+        m[k] = v
+    }
     return BVal.Obj(m)
 }
 
 fun bObjOf(pairs: List<Pair<String, BVal>>): BVal.Obj {
     val m = LinkedHashMap<String, BVal>(pairs.size * 2)
-    for ((k, v) in pairs) m[k] = v
+    for ((k, v) in pairs) {
+        if (m.containsKey(k)) throw BJsonError("مفتاح مكرر: " + k)
+        m[k] = v
+    }
     return BVal.Obj(m)
 }
 
