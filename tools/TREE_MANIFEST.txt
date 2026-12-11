@@ -856,7 +856,7 @@ b44fe590f3f282b987521ba86656102e8e9624c2139beaf05cd67d84a5b97cab  ./app/src/test
 f9817b80d5e38290d9158e1d141b7a6383645fde56d9a3642e3553c3c33233dd  ./app/src/test/java/com/zadmuslim/app2/FolkEpicsResolverTest.kt
 635160aca8ffb4d42577199e2b5b557e59507af916d19057be7d3c3c5bf1b2bd  ./app/src/test/java/com/zadmuslim/app2/FolkSiraTest.kt
 826b6b53900696ee29619c013b26a46c3ccc60fbef01329379818a39e1075d4d  ./app/src/test/java/com/zadmuslim/app2/FridayTest.kt
-256b6b59041143b00637b261c8354433f22fb336c3bcabb1dbf1869a08ee9f46  ./app/src/test/java/com/zadmuslim/app2/FullDayAlarmTest.kt
+837bbc137de8ed3cfe79dd493d8d031538d334750d737397491041aaec7e768f  ./app/src/test/java/com/zadmuslim/app2/FullDayAlarmTest.kt
 e21c01ccdfb3c29c3531afb7aa6cee93ba6a0562bdea027ea1081caa024790d9  ./app/src/test/java/com/zadmuslim/app2/FuzzTest.kt
 c9466b3d4f44f7d8ff19d3ab98107bca7e84b45365e99e713604d9ef758f01fd  ./app/src/test/java/com/zadmuslim/app2/GharibCoverageTest.kt
 5532efe366a7b274d9e1c225b8f183693fdfd89a4f7aa01454063b49d7525fd9  ./app/src/test/java/com/zadmuslim/app2/GharibTest.kt

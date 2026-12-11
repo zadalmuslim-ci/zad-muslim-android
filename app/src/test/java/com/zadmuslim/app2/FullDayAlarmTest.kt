@@ -131,7 +131,7 @@ class FullDayAlarmTest {
         val actions = am().scheduledAlarms.map { shadowOf(it.operation).savedIntent.action }
         assertEquals("١٠ منبّهات مجدولة في بداية اليوم: " + actions, 10, actions.size)
         assertTrue("كلها أذان أو إقامة (يعني من المسار الدقيق): " + actions,
-            actions.all { it.startsWith(PrayerAlarms.ACTION) || it.startsWith(IqamaAlarms.ACTION) })
+            actions.all { it != null && (it.startsWith(PrayerAlarms.ACTION) || it.startsWith(IqamaAlarms.ACTION)) })
 
         val fired = runDay(day, day, day + 24 * 3_600_000L)
 
