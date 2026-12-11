@@ -28,7 +28,7 @@ class ReaderWiringTest {
         Tool("Notes", "Notes.write(", "_note", "!note.on"),
         Tool("DualReader", "DualReader(", "_dual", "!dual.on"),
         Tool("ReadingRuler", "ReadingRuler(", "_ruler", "!ruler.on"),
-        Tool("ReadAloud", "Speaker(", "_listen", "speaker.stop()"),
+        Tool("Listen", "Speaker(", "_listen", "speaker.stop()"),
         Tool("BiometricLock", "BiometricGate.confirm(", "_lock", "BiometricLock.setEnabled(it)"),
         Tool("PaperMode", "ReaderModes.PAPER", "_paper", "!paper.on"),
         Tool("InkMode", "ReaderModes.INK", "_ink", "!ink.on"),
@@ -75,7 +75,7 @@ class ReaderWiringTest {
 
     @Test fun theVoiceToolReallyUsesTheSystemEngine() {
         val rt = text("ReaderTools.kt")
-        assertTrue("ReadAloud must use the real TextToSpeech engine", "TextToSpeech(" in rt)
+        assertTrue("the listen tool must use the real TextToSpeech engine", "TextToSpeech(" in rt)
         assertTrue("speech must be stoppable", "fun stop(" in rt)
         assertTrue("speech must be released with the screen", "shutdown()" in rt)
         assertFalse("no network speech service", "http" in rt.lowercase().replace("https://schemas", ""))

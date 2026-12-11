@@ -38,8 +38,9 @@ import androidx.compose.ui.text.style.TextOverflow
  * الملف ده بيحط الثمانية كلهم في مكان واحد، كل واحدة:
  *  - **أوفلاين**: مفيش `INTERNET`، مفيش `WebView`، مفيش مكتبة خارجية، مفيش `Bitmap` من الشبكة.
  *  - **بلا إذن جديد** إلا البصمة، وهى **اختيارية ومقفولة افتراضيًا**.
- *  - **قابلة للقياس**: كل قدرة ليها دالة نقية (`QuoteCard.fit`، `BookMap.cells`، `Ruler.band`، `ReadAloud.chunks`،
- *    `Notes.key`) بتتقاس من غير جهاز — القياس في `spec/reader_capabilities.csv` و`READER.md`.
+ *  - **قابلة للقياس**: كل قدرة ليها دالة نقية (`QuoteCard.fit`، `BookMap.cells`، `Ruler.band`، `Notes.key`؛
+ *    وتقسيم نص القراءة الصوتية في `zadcore.Speech.pieces` مع `SpeechTest`) بتتقاس من غير جهاز —
+ *    القياس في `spec/reader_capabilities.csv` و`READER.md`.
  *  - **زجاج صفر تحت النص الشرعى**: مفيش `zadGlass` ولا `GlassBackdrop` جوه أى قدرة هنا؛ الزجاج في الـchrome بس.
  */
 object ReaderKit {
@@ -192,34 +193,6 @@ fun BookMapView(lengths: List<Int>, readTo: List<Int>, paragraphs: List<Int>, on
                     fontSize = spx(d.type.of(ZadIdentity.Role.CAPTION).size), modifier = Modifier.padding(start = dpx(ZadIdentity.space(2))))
             }
         }
-    }
-}
-
-// ───── ٤ · القراءة الصوتية ─────────────────────────
-/**
- * قراءة صوتية أوفلاين بنظام الجهاز (`TextToSpeech`): مفيش شبكة، مفيش خدمة مدفوعة.
- * النص بيتقسم لجمل قصيرة عشان الوقف والاستئناف يبقوا على حدود جملة، مش في نص كلمة.
- */
-object ReadAloud {
-    const val MAX_CHUNK = 380
-
-    /** تقسيم النص لجمل بحد أقصى [MAX_CHUNK] حرف، من غير ما نكسر جملة لو ممكن. */
-    fun chunks(text: String): List<String> {
-        val parts = text.split('۔', '،', '.', '؟', '!', '\n').map { it.trim() }.filter { it.isNotEmpty() }
-        val out = ArrayList<String>()
-        val sb = StringBuilder()
-        for (p in parts) {
-            val piece = if (p.length > MAX_CHUNK) p.chunked(MAX_CHUNK).joinToString("\u0000") else p
-            for (seg in piece.split('\u0000')) {
-                if (sb.isNotEmpty() && sb.length + 1 + seg.length > MAX_CHUNK) {
-                    out.add(sb.toString()); sb.clear()
-                }
-                if (sb.isNotEmpty()) sb.append(' ')
-                sb.append(seg)
-            }
-        }
-        if (sb.isNotEmpty()) out.add(sb.toString())
-        return out
     }
 }
 

@@ -8,8 +8,6 @@ capability,check,measured,pass_,line,note
 خريطة الكتاب,مجموع نسب الأبواب,1.000000,1,150,
 خريطة الكتاب,خلايا الأبواب (١..٤٠),"[24, 16, 1, 40, 18, 5]",1,156,
 خريطة الكتاب,تقدّم القراءة عند ٧٥/٣٠٠,0.25,1,162,
-القراءة الصوتية,أقصى طول مقطع (السقف ٣٨٠),380 حرف,1,204,
-القراءة الصوتية,كلمات داخلة = خارجة (صفر ضياع),840/840,1,204,12 مقطع
 الملاحظات المشفّرة,شكل المفتاح,note:bukhari:12:3,1,231,
 الملاحظات المشفّرة,سقف الملاحظة,2000 حرف,1,229,
 القفل بالبصمة,مقفول افتراضيًا,DEFAULT_ON = false,1,255,
@@ -21,4 +19,4 @@ capability,check,measured,pass_,line,note
 المسطرة,تثبيت الموضع أسفل الشاشة,1811 px,1,321,
 كل القدرات,مفيش INTERNET / WebView / http فى الملف,INTERNET=0 WebView=0 http=0,1,1,
 كل القدرات,زجاج صفر جوه قدرات القارئ (G33),zadGlass=0 GlassBackdrop=0,1,1,
-كل القدرات,الثمانية موجودين بالاسم,"DualReader:1, QuoteCardView:1, BookMapView:1, ReadAloud:2, Notes:2, BiometricLock:1, ScannedPageView:1, ReadingRuler:1",1,1,
+كل القدرات,السبعة الموجودين بالاسم بعد حذف ReadAloud (التقسيم انتقل لـzadcore.Speech),"DualReader:1, QuoteCardView:1, BookMapView:1, Notes:2, BiometricLock:1, ScannedPageView:1, ReadingRuler:1",1,1,

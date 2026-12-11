@@ -50,17 +50,6 @@ class ReaderKitBehaviorTest {
         assertEquals(0f, BookMap.progress(5, 0), 0.0001f)        // قسمة على صفر بترجع صفر
     }
 
-    // ───── ٤ · القراءة الصوتية: التقسيم ─────
-    @Test fun readAloudKeepsEveryLetterAndTheChunkCap() {
-        assertTrue("النص الفاضى مفيش فيه حاجة تتقرا", ReadAloud.chunks("").isEmpty())
-        assertEquals(listOf("أ ب ج"), ReadAloud.chunks("أ. ب. ج"))
-        val one = "ا".repeat(800)
-        val c = ReadAloud.chunks(one)
-        assertEquals(3, c.size)
-        assertTrue("جزء أطول من السقف: ${c.map { it.length }}", c.all { it.length <= ReadAloud.MAX_CHUNK })
-        assertEquals("حرف ضاع أو زاد في التقسيم", 800, c.joinToString("") { it }.length)
-    }
-
     // ───── ٥ · الملاحظات ─────
     @Test fun notesKeyIsStableAndTextIsCapped() {
         assertEquals("note:book:1:2", Notes.key(" book ", " 1:2 "))

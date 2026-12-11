@@ -276,14 +276,12 @@ class BackupFormatTest {
     @Test
     fun jsonRoundTripsNumbersAndArabic() {
         val v = bObj(
-            "big" to bLong(9_007_199_254_740_993L),
             "neg" to bInt(-42),
             "d" to bDouble(2.6),
             "ar" to bStr("وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ"),
             "esc" to bStr("سطر\nجدول\t\"اقتباس\""),
         )
         val back = BJson.parse(BJson.write(v)).asObj()!!
-        assertEquals(9_007_199_254_740_993L, back.long("big"))
         assertEquals(-42, back.int("neg"))
         assertEquals(2.6, back.double("d")!!, 0.0)
         assertEquals("وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ", back.str("ar"))

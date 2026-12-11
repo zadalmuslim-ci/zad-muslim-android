@@ -52,54 +52,6 @@ object MushafFrames {
 }
 
 /**
- * كارت الآية: الإطار كأصل، والآية في النص الوسط، والتذييل اسم السورة ورقم الآية.
- * النص بيتقاس على المساحة المتاحة، فالسطر الطويل بيصغّر مش بيتقص.
- */
-@Composable
-fun AyahCard(
-    frameId: Int,
-    frame: BitmapPainter,
-    ayahText: String,
-    caption: String,
-    ink: Color,
-    captionColor: Color,
-    modifier: Modifier = Modifier,
-    textScale: Float = 1f,
-) {
-    Box(modifier.fillMaxSize().background(Color.White), contentAlignment = Alignment.Center) {
-        Image(
-            painter = frame,
-            contentDescription = "إطار ${MushafFrames.name(frameId)}",
-            contentScale = ContentScale.FillBounds,
-            modifier = Modifier.fillMaxSize(),
-        )
-        // مساحة النص: جوّه الإطار، بعيد عن الحواف بنسبة ٨٪ — نفس نسب المصحف.
-        Box(
-            Modifier.fillMaxSize().padding(
-                horizontal = dpx(84f), vertical = dpx(190f),
-            ),
-            contentAlignment = Alignment.Center,
-        ) {
-            V2Type(
-                ayahText,
-                V2.Role.BODY,
-                ink,
-                textAlign = TextAlign.Center,
-                tag = "ayahcard_text",
-            )
-        }
-        V2Type(
-            caption,
-            V2.Role.CAPTION,
-            captionColor,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.align(Alignment.TopCenter).padding(top = dpx(64f)),
-            tag = "ayahcard_caption",
-        )
-    }
-}
-
-/**
  * اختيار الإطار محفوظ بنفس نمط [Themes22]: [CryptoStore] بمفتاح ثابت، وقيمة مقروءة مرة عند
  * الإقلاع، وكل اختيار بيتكتب async. مش نمط جديد — نفس اللي السمات بتعمله.
  */

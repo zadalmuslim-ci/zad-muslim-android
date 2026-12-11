@@ -13,8 +13,6 @@ fun sha256Hex(b: ByteArray): String = hexOf(MessageDigest.getInstance("SHA-256")
 const val MAX_ASSET_BYTES = 8 shl 20
 /** سقف قراءة ملف ختم صغير (ختم الكوربس): أسطر نصية قصيرة، والسقف ميجا. */
 const val MAX_STAMP_BYTES = 1 shl 20
-/** سقف قراءة ملف حالة (وضع الأمان): أسماء أسباب قصيرة، والسقف ٦٤ ك.ب. */
-const val MAX_STATE_BYTES = 64 shl 10
 
 /** قراءة الأستريم كله بسقف صريح. تعدّي السقف بيرمي IOException بدل ما يكمّل قراءة. */
 fun readCapped(ins: java.io.InputStream, max: Int): ByteArray {

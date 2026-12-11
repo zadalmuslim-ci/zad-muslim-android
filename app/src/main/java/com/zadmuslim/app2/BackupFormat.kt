@@ -283,7 +283,6 @@ fun bObjOf(pairs: List<Pair<String, BVal>>): BVal.Obj {
 
 fun bStr(s: String): BVal = BVal.Str(s)
 fun bInt(v: Int): BVal = BVal.Num(v.toString())
-fun bLong(v: Long): BVal = BVal.Num(v.toString())
 fun bBool(v: Boolean): BVal = BVal.Bool(v)
 fun bDouble(v: Double): BVal {
     require(!v.isNaN() && !v.isInfinite()) { "رقم غير منتهٍ" }
@@ -292,7 +291,6 @@ fun bDouble(v: Double): BVal {
 
 fun BVal.Obj.field(key: String): BVal? = fields[key]
 fun BVal.Obj.str(key: String): String? = fields[key]?.asStr()
-fun BVal.Obj.long(key: String): Long? = fields[key]?.asLong()
 fun BVal.Obj.int(key: String): Int? = fields[key]?.asInt()
 fun BVal.Obj.double(key: String): Double? = fields[key]?.asDouble()
 fun BVal.Obj.bool(key: String): Boolean? = fields[key]?.asBool()
