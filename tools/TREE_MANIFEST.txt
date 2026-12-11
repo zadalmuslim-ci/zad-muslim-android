@@ -1122,7 +1122,7 @@ c17c8c91c33d749fc8fec9a77685864c7ce33885d0897704237d26f1d46fd7f7  ./core/src/tes
 1c859e40456e632a68871c690c66f6bb7b398ed56928fd397ec072e9b9bd0f43  ./core/src/test/kotlin/zadcore/KhatmaWiringTest.kt
 743ff5c0f551e7face4191db7ffe306c3cf25f193db22409fc50c8fe37e73f71  ./core/src/test/kotlin/zadcore/LibSearchTest.kt
 94a1bc7f35c169a1bafa46ae0647f4a43cbf1768c9292da0fb45059987972191  ./core/src/test/kotlin/zadcore/QAskTest.kt
-7ff30c589d3c12fda41040dccf49146f13ae2b09b4fc85e2c5be3ccd9d33289e  ./core/src/test/kotlin/zadcore/SearchNormTest.kt
+7844b681a11ef24ed56570811c20e6ee7c09335adcd1df3c9f33423e48756bea  ./core/src/test/kotlin/zadcore/SearchNormTest.kt
 d0ff9d208f4dc13d1e3f1201c47ebe482fa36072dff7f4b74e3e0511da5ecc03  ./core/src/test/kotlin/zadcore/SpeechTest.kt
 0f3718491a37ddef8276c797a56536b5b6c339ebd84f57313b68a8a6e803caf8  ./core/src/test/kotlin/zadcore/TakhrijTest.kt
 2638d86f92b327aa159013e538b077ac26876f04f3cb243669b3dc491e1415df  ./core/src/test/kotlin/zadcore/search/ArabicNormTest.kt
