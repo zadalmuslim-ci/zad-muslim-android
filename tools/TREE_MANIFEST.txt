@@ -1023,7 +1023,7 @@ f406e55f592679b4b1c5702344dadcca61e9234f44e722d9b24cd4e8ba63e08d  ./app/src/test
 1866242a96e9ea0b8522d677ea448ba727fcf73440fad377b204761447396ff6  ./app/src/test/java/com/zadmuslim/app2/TalqeenEntryPointsTest.kt
 09655840953577e77e9a84521c7d50f93a13817505c01402bcf211ee16caaa13  ./app/src/test/java/com/zadmuslim/app2/TalqeenTest.kt
 312ea6d129da6786c557806424aa069901944565a9c7b5cae050541674051b5c  ./app/src/test/java/com/zadmuslim/app2/TamperPolicyTest.kt
-bbfdea31a27d073f143f88eb9b499090a7f4653adc309848b2f1e104204a148c  ./app/src/test/java/com/zadmuslim/app2/TestPacks.kt
+b464093c10b809c20d2cc7b4662cfe2f2c1deb14707e7c9c14cded7f62b0f265  ./app/src/test/java/com/zadmuslim/app2/TestPacks.kt
 aa4f069058f474ab7597675472216570dbe8c5e72a431c153ffe50e1078e337d  ./app/src/test/java/com/zadmuslim/app2/TestPaths.kt
 0135ea9d5c9ae91b0d849a96ebbadcf7644db97013e2120f0a45adb45b340dde  ./app/src/test/java/com/zadmuslim/app2/ThemeCatalogueTest.kt
 ef96174f6ac6fc1812b02b168052d8d5eabb0efcdf313d58ad90162195e6ebc8  ./app/src/test/java/com/zadmuslim/app2/Themes22ScreenTest.kt
@@ -1035,7 +1035,7 @@ c23ca17165c9cc8f6a3f9addf0925e5130aa0ccc3dd417e12178bbea05068f4f  ./app/src/test
 64fc1307c842371f0efe0a8a4b1ca10a88d77aa78af3f7d879ffc63fd5ea976a  ./app/src/test/java/com/zadmuslim/app2/TopicScreenTest.kt
 fe1cdf00adfdbd8bb5a74724edfbe47c8c866d5f3b26a3aa9a1c008c99d9ecee  ./app/src/test/java/com/zadmuslim/app2/TzOffsetTest.kt
 53eedb79fc4dcb7fd0402ff9350b37d76dee237c24e7fc93b68f37e02892194b  ./app/src/test/java/com/zadmuslim/app2/TzOffsetWiringTest.kt
-9f5222e9c6156a3fb5fef5ac5e7bc9376c81452cc8f7fc55a6150300cb270636  ./app/src/test/java/com/zadmuslim/app2/UiTest.kt
+f139e03a801dd4c1e45b67e0c72092ec12b085df9d0cd183de18974d9ed3aa9d  ./app/src/test/java/com/zadmuslim/app2/UiTest.kt
 6dc8e716e53ab26c2ab0df83e702c9d11cb038a1f2fea8b8a8b927226b1a87f2  ./app/src/test/java/com/zadmuslim/app2/UiTestFast.kt
 0a68ec8249f5e3c7ca4975ecb443a620741f82a4392ac9f116abd68ff6fcc625  ./app/src/test/java/com/zadmuslim/app2/UiTextRulesTest.kt
 6d1a195a4f5ad17a9983ab23aa8d2ad7c381afaa34f8fa77b1e5c73a39e594ea  ./app/src/test/java/com/zadmuslim/app2/Unmeasured.kt

@@ -12,6 +12,13 @@ import java.io.File
  * 2026-12-10: VolIntegrityTest threw ZpkCorruptException on a sealed tree). This opens either shape: a plaintext
  * container as it is, a sealed one with its DEK from the shipped keys.bin under the release-certificate pin, which is
  * a constant in the code — no keystore, no device key.
+ *
+ * مقيس 2026-12-11: المفتاح **مشتق من مادة منشورة** — البصمة `0bb9dec6…` مكتوبة في
+ * `CertPolicy.kt` وفي `.github/workflows/ci-apk.yml`، و`keys.bin` مشحون مع الـAPK. يعني ده
+ * **تشويش (obfuscation) مش سر**: اللي معاه الـAPK بيشتق نفس الـDEK. القيمة إن إعادة تغليف
+ * الـAPK بمفتاح تاني ما بتفتحش الباكات — ده اللي بيتحقق منه التست، مش سرية المحتوى.
+ * وفكّيت `keys.bin` بالخوارزمية دي نفسها: 2/2 مفتوح بالـpin ده (المعرّفين `fatawa_plain` و
+ * `oi_new6` — وهما الوحيدين في الملف)، فـ`dekFor` مش بترجّع null إلا لمعرّف مش موجود فيه.
  */
 object TestPacks {
     private const val BUDGET = 32L shl 20

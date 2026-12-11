@@ -1453,7 +1453,7 @@ class UiTest {
     @Test fun topicsShowsThreeGroupsAndCountFromTheModel() {
         val asset = TestPaths.asset(TopicIndex.ASSET)
         if (!Unmeasured.gate("UiTest.topics", asset, "topic_index.js مش في الشجرة")) return
-        val loaded = TopicIndex.load { p -> runCatching { File(TestPaths.asset(p).path).readText() }.getOrNull() }
+        val loaded = TopicIndex.load { p -> runCatching { TestPaths.asset(p).readText() }.getOrNull() }
         assertTrue("الفهرس لازم يتحمّل من الملف المشحون", loaded)
         val count = TopicIndex.topicCount()
         assertTrue("عدد الموضوعات لازم يكون موجب، وطلع $count", count > 0)
