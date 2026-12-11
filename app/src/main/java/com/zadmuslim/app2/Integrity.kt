@@ -163,7 +163,7 @@ object Integrity {
         "keys.bin" to Pair("582bde7c7a8159e6ec80512193006dcb7e9a418d454b3c748ad28c3ae0fad49b", 658L),
         "mosques_eg.tsv.gz" to Pair("d5999ca5bbaa1d5abdb43bbf11e8c13acdbcf201a5c6dab74e877aa637f4c482", 26707L),
         "oem_autostart.json" to Pair("cc7121945f7fbc6e9cb44cb3dd5db5dec079ded0092e4639871594a5112523ca", 11513L),
-        "oi_books.json" to Pair("fe31ef6a5257b189b0f983ab57ac5b717a9f787c5740670a58e9e2a260f97062", 302318L),
+        "oi_books.json" to Pair("6d799c1eb32d5e227e8c3405343e70f21cc7bdc423f0eab0eb40e69f7cd80ab6", 302476L),
         "oi_index.js" to Pair("26426252a7d415c933065417bb17bfbd87221564ca6b8e233a34df58c8029e09", 19217988L),
         "oi_new6.manifest" to Pair("2c8c48164fa05d472a8f4d55fca3d03d508e245def7589323f40f566d365a3dd", 620L),
         "oi_new6.pack" to Pair("719604fdd48b6416142bd036f8d7c111368eedc83046faf69a884c88de3ddf7b", 2628829L),

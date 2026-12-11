@@ -184,7 +184,7 @@ ee13dffbe59204732f2690b9923dd5fbfd54efb777e9fbd6ad83282d0f86374f  ./app/src/main
 9c6cb5da1c49151f4c03770525ba50c07025af5bb2b51b1646a7d2a31d1be9be  ./app/src/main/assets/mushaf_frames/d09.png
 f1969f59491ed58e0f656ac768e8da35c5cd8919403b6664822e77461c43eb8a  ./app/src/main/assets/mushaf_frames/d10.png
 cc7121945f7fbc6e9cb44cb3dd5db5dec079ded0092e4639871594a5112523ca  ./app/src/main/assets/oem_autostart.json
-fe31ef6a5257b189b0f983ab57ac5b717a9f787c5740670a58e9e2a260f97062  ./app/src/main/assets/oi_books.json
+6d799c1eb32d5e227e8c3405343e70f21cc7bdc423f0eab0eb40e69f7cd80ab6  ./app/src/main/assets/oi_books.json
 26426252a7d415c933065417bb17bfbd87221564ca6b8e233a34df58c8029e09  ./app/src/main/assets/oi_index.js
 2c8c48164fa05d472a8f4d55fca3d03d508e245def7589323f40f566d365a3dd  ./app/src/main/assets/oi_new6.manifest
 719604fdd48b6416142bd036f8d7c111368eedc83046faf69a884c88de3ddf7b  ./app/src/main/assets/oi_new6.pack
@@ -441,7 +441,7 @@ e3a2ad0e04af62d92c589c08886869cd0c7f4a0335ad653e484e826eef616ea1  ./app/src/main
 6b84280ac97d4cb63765520eca7275ca2678db4f4e0670cc817d922c4236f10e  ./app/src/main/java/com/zadmuslim/app2/Hisn.kt
 29128dd612e88757d0517c6e1a51d56faeff32cc1169eb6ebe99e4cef77a1a38  ./app/src/main/java/com/zadmuslim/app2/HomeLayout.kt
 52ebc1b06406ac65add5f5fdcfda7624ae20c4d3ac385fae726ed671d0b6aa32  ./app/src/main/java/com/zadmuslim/app2/HomeScreen.kt
-994f1565a845df1a85565a4ed924c42e4b5caa5675fbd488d92316b35bd566b4  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
+19419a95a287c70aea114afc988d4649a01b9a7de9b02dbf62b15e8bf55fb528  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
 ac7513f2fc98ed0972934dae1d41e004623778135c0e2320c9fdc0ba74e5b8b3  ./app/src/main/java/com/zadmuslim/app2/IqamaAlarms.kt
 aeabad8d25c6db0949fd9f7cd298ea9cecd1b284dc8a28e29b9dfe5920cd0960  ./app/src/main/java/com/zadmuslim/app2/IqamaRules.kt
 9359376e10c4198b619526861fed37092030d4362272ab248d57739e8617aab3  ./app/src/main/java/com/zadmuslim/app2/Jumua.kt
