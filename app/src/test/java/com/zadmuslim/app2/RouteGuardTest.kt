@@ -26,13 +26,22 @@ class RouteGuardTest {
     /** الصفحات المسجّلة: جدول ٧١٣ + جدول الشاشات. */
     private fun registered(): Set<String> =
         ids(Regex("GenEntry\\(\"([^\"]+)\""), "Gen713.kt") +
-            ids(Regex("ScreenDef\\(\"([^\"]+)\""), "Screens.kt")
+            ids(Regex("ScreenDef\\(\"([^\"]+)\""), "Screens.kt") +
+            // 2026-12-11: الصفحات المبنية من المواصفات بتتسجّل بـSpecRegistry.of(...) — كانت ناقصة من العدّ،
+            // فكانت بتتحسب «مش مسجّلة» والتست بيحمرّ على كود سليم.
+            ids(Regex("SpecRegistry\\.of\\(\"([^\"]+)\"\\)"), "Screens.kt")
 
     @Test fun everyLegacyAliasPointsAtARegisteredScreen() {
         val targets = ids(Regex("\"\\s*to\\s*\"([^\"]+)\""), "LegacyRoutes.kt")
         assertTrue("جدول الروابط القديمة فاضي — التعبير النمطى بقى مش لاقي حاجة", targets.isNotEmpty())
         assertEquals("روابط قديمة بتشاور على اسم مش مسجّل", emptyList<String>(), (targets - registered()).sorted())
     }
+
+    /** مفاتيح الأيقونات بتخدم الأقسام كمان (`ZadIcons.section("boost")` في الإعدادات) — مش شاشات بس. */
+    private fun sectionKeys(): Set<String> =
+        (File("src/main/java/com/zadmuslim/app2").listFiles { x -> x.name.endsWith(".kt") } ?: emptyArray())
+            .flatMap { f -> Regex("ZadIcons\\.section\\(\"([^\"]+)\"\\)").findAll(f.readText()).map { it.groupValues[1] } }
+            .toSet()
 
     @Test fun everyDockEntryAndIconPointsAtARegisteredScreen() {
         val known = registered()
@@ -41,6 +50,6 @@ class RouteGuardTest {
         assertTrue("الدوك فاضي — التعبير النمطى بقى مش لاقي حاجة", dock.isNotEmpty())
         assertTrue("جدول الأيقونات فاضي — التعبير النمطى بقى مش لاقي حاجة", icons.isNotEmpty())
         assertEquals("مدخلات دوك بتشاور على اسم مش مسجّل", emptyList<String>(), (dock - known).sorted())
-        assertEquals("صفوف أيقونات بتشاور على اسم مش مسجّل", emptyList<String>(), (icons - known).sorted())
+        assertEquals("صفوف أيقونات بتشاور على اسم مش مسجّل", emptyList<String>(), (icons - known - sectionKeys()).sorted())
     }
 }
