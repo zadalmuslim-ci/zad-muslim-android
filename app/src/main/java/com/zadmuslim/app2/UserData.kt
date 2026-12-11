@@ -55,7 +55,7 @@ object UserData {
     }
 
     fun put(id: String, body: String) {
-        Guard.safe("ud-write:$id", Unit) { CryptoStore.write(key(id), body.toByteArray(Charset.forName("UTF-8"))) }
+        Guard.safe("ud-write:$id", Unit) { CryptoStore.writeWait(key(id), body.toByteArray(Charset.forName("UTF-8"))) }
     }
 
     /** صفوف السجل. قائمة فاضية = سجل فاضي، مش عطل. */

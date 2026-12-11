@@ -181,7 +181,7 @@ object BackupIo {
             if (local.userdata[name] == value) continue
             if (!name.startsWith(UserData.PREFIX)) { ErrLog.log("BAK", "ud key refused"); refused++; continue }
             Guard.safe("bak-apply-ud", Unit) {
-                CryptoStore.write(name, value.toByteArray(Charsets.UTF_8))
+                CryptoStore.writeWait(name, value.toByteArray(Charsets.UTF_8))
             }
         }
         return refused
