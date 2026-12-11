@@ -795,7 +795,7 @@ e60cc6d37f96c570cdd155b7f9121956052fd7b597e5df8b74277729cd11ba14  ./app/src/test
 d6782cf456ba9acaf463d2e60eeff1d19cc5995f1f8cbadc08212fbf47a0ea02  ./app/src/test/java/com/zadmuslim/app2/AppClockTest.kt
 5a695719a30e5a55a490df38bf153f712041517cd9f8f334a1dc6ad9509c1808  ./app/src/test/java/com/zadmuslim/app2/AppIconsStaticTest.kt
 31de2cccfe7ff6230937846e10c48ac0bf15d4fb20ec97d169f0d24c6ad47f63  ./app/src/test/java/com/zadmuslim/app2/AppIconsTest.kt
-41e0083d67513fdea07ddfdddf82608b2ff816f474e1d789538102f7915248e3  ./app/src/test/java/com/zadmuslim/app2/AppStandbyIqamaTest.kt
+f647fbebb0358c14aa6e6d29c68c4dcde15f112af189c77348237b00e57eaa90  ./app/src/test/java/com/zadmuslim/app2/AppStandbyIqamaTest.kt
 cc099749712e2e4a2637ae6897b7650d7289e2c017481daff7307236b981a667  ./app/src/test/java/com/zadmuslim/app2/ArchiveFingerprintFullTest.kt
 5278247dea9c0acba5e751b538e882f88bb6d62cf8bf8bb7f6475b9d440b24c7  ./app/src/test/java/com/zadmuslim/app2/ArchiveFingerprintTest.kt
 71273794a88f36489ab223d9141eb061bc356c213141dc344c605bf40283b42f  ./app/src/test/java/com/zadmuslim/app2/AsdShipsTest.kt
