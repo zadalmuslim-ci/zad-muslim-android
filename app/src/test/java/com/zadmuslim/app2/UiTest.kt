@@ -488,6 +488,24 @@ class UiTest {
     @Test fun muslimKitBabHadithFromRealPack() = withRealPack { hadithFlow("muslim", "HAD_MUSLIM", "data/had_muslim.js", "msl") }
     @Test fun tirmidhiKitBabHadithFromRealPack() = withRealPack { hadithFlow("tirmidhi", "HAD_TIRMIDHI", "data/had_tirmidhi.js", "trm") }
 
+    /**
+     * 2026-12-11: قارئ الحديث الواحد ([HadithScreen]) كان مبنيًا ومفيش مسار تنقّل بيوصله. الشاشة
+     * «كتب الحديث» بتعرض الكتب الأحد عشر من [TakhrijIndex.BOOKS]، والضغط على أول كتاب بيفتحه بنفس
+     * تاجات [HadithScreen]، والاسم اللي بيتعرض هو اسم الكتاب من الباك نفسه — مش نص مكتوب في الشاشة.
+     */
+    @Test fun hadithBooksOpensACollectionFromTheList() = withRealPack {
+        openHome("hadithBooks")
+        rule.waitUntil(30_000) { rule.onAllNodesWithTag("hadithBooks_row_0").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("hadithBooks_row_0").performClick()
+        rule.waitForIdle()
+        val book = Hadiths.load("HAD_BUKHARI", "data/had_bukhari.js")!!
+        rule.waitUntil(30_000) { rule.onAllNodesWithTag("hadithBooks_bukhari_kit_0").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("hadithBooks_bukhari_name").assertTextEquals(book.name)
+        rule.onNodeWithTag("hadithBooks_all").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("hadithBooks_row_0").assertExists()
+    }
+
     /** M2 item 20: the five books all open from home (3 hadith collections + riyad + its commentary dalil140). */
     @Test fun fiveBooksAllOpen() = withRealPack {
         openHome("bukhari"); rule.waitUntil(30_000) { rule.onAllNodesWithTag("bkh_kit_0").fetchSemanticsNodes().isNotEmpty() }

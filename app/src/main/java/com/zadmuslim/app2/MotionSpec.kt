@@ -2,6 +2,7 @@
 package com.zadmuslim.app2
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
@@ -87,13 +88,17 @@ object MotionSpec {
  *
  * [ZadScreenSwitch] (cross-fade) فضل مكانه في المسار الحالي؛ ده المسار الجديد للشاشات اللي تعرف
  * اتجاهها (الشاشة اللي جاية من بلاطة أو من قائمة).
+ *
+ * 2026-12-11: الـ`content` بقى بياخد `AnimatedContentScope` — عشان المحتوى يقدر يستخدم
+ * [ZadSharedBounds] (محتاج `AnimatedVisibilityScope` من نفس الـAnimatedContent). أول مستهلك:
+ * `AyahNowScreen` — كارت الآية عنصر مشترك بين حالتي الحالة المزاجية.
  */
 @Composable
 fun <S> ZadDirectedSwitch(
     target: S,
     forward: Boolean,
     modifier: Modifier = Modifier,
-    content: @Composable (S) -> Unit,
+    content: @Composable AnimatedContentScope.(S) -> Unit,
 ) {
     val sign = if (forward) 1 else -1
     AnimatedContent(

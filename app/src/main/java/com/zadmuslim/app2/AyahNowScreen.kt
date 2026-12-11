@@ -1,7 +1,9 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
-import androidx.compose.foundation.layout.heightIn
+import androidx.activity.compose.PredictiveBackHandler
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,11 +26,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -47,108 +50,200 @@ private val MOODS = listOf(
     Mood("شاكر", 14, 7, "الشكر مش كلام، الشكر وعد من ربنا بالزيادة.")
 )
 
+/**
+ * 2026-12-11 (أول شاشة على نظام v2 كامل): الشاشة دي بقت مرجع الوصل، مش شكل جديد:
+ *
+ *  · **[ZadThemeV2]** بيلبس اللوحة والـMaterialTheme بألوان v2 — قبل كده الشاشة كانت بتاخد التوكنز من
+ *    `zadPalette` بس، وأي مكوّن Material3 جوّاها كان بياخد ألوان السمة القديمة.
+ *  · **[v2Background]** بيرسم تدرّج الخلفية من الطبقة نفسها، بدل `Brush.verticalGradient(page, surface)`
+ *    اللي كان مكتوب بالإيد في الشاشة.
+ *  · **[v2space]** بياخد المسافات من شبكة ٨ بالاسم — مكان `dpx(V2.Space.Sn.toFloat())` المتكرر.
+ *  · **[GlassV2]** بيشيل صف أزرار الحالة (تحكّم، مش نص شرعي). **كارت الآية والتفكير بيفضلوا على سطح مصمت**
+ *    (`p.raised`) — قاعدة G33: النص الشرعي مش على زجاج.
+ *  · **[ZadDirectedSwitch]** بيحوّل بين الآيات باتجاه الحركة (تقدّم/رجوع) بدل التبديل الفوري.
+ *  · **[ZadSharedBounds]** بيخلّي كارت الآية هو العنصر المشترك بين الحالتين، فنطاقه بيتحوّل مش يختفي.
+ *  · **[ZadStateLayer]** بيحمل حالة تحميل التفسير: المحتوى بيفضل في مكانه والمؤشر فوقه.
+ *  · **[rememberBackProgress]** + `PredictiveBackHandler`: سحبة الرجوع بتحرّك لوح التفسير مع صباع
+ *    المستخدم، وإتمامها بيقفل اللوح — الرجوع التالي بيخرج من الشاشة زي العادي.
+ */
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun AyahNowScreen() {
     val d = ZadIdentity.current
+    val theme = Theme22Material.active()
     val p = zadPalette(d)
-    var mood by remember { mutableStateOf(MOODS[0]) }
+    var moodIdx by remember { mutableStateOf(0) }
+    var forward by remember { mutableStateOf(true) }
     var share by remember { mutableStateOf(false) }
-
-    val surah = Data.quran.getOrNull(mood.surah - 1)
-    val ayahText = surah?.verses?.getOrNull(mood.ayah - 1).orEmpty()
+    var tafsirOpen by remember { mutableStateOf(true) }
     // التفسير بيتقرا من حزمة مشحونة (٧ ميجا) — لو اتحمّل جوه التركيب الشاشة بتتعلّق أول فريم.
-    // فبيتحمّل في LaunchedEffect على IO، والشاشة بتظهر فورًا وبعدها التفسير بيوصل.
-    var tafsir by remember(mood) { mutableStateOf<String?>(null) }
-    LaunchedEffect(mood) {
-        tafsir = withContext(Dispatchers.IO) {
+    // فبيتحمّل في LaunchedEffect على IO لكل حالة على حدة، والشاشة بتظهر فورًا والتفسير بيوصل بعدها.
+    var tafsirByMood by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    val mood = MOODS[moodIdx]
+    LaunchedEffect(mood.label) {
+        if (tafsirByMood.containsKey(mood.label)) return@LaunchedEffect
+        val t = withContext(Dispatchers.IO) {
             Tafsir.text("sadi_qenc", mood.surah, mood.ayah) ?: Tafsir.text("muyassar", mood.surah, mood.ayah)
+        }
+        // "" معناها «اتقرا ومفيش تفسير» — تفرق عن null اللي معناها «لسه بيتحمّل»، فالتحميل ما يفضلش معلق.
+        tafsirByMood = tafsirByMood + (mood.label to (t ?: ""))
+    }
+
+    // الرجوع التنبئي: النسبة بتيجي من سحبة النظام نفسها، فاللوح بيتحرّك مع الصباع (صفر نابض أثناء السحب).
+    val back = rememberBackProgress()
+    PredictiveBackHandler(enabled = tafsirOpen) { events ->
+        try {
+            events.collect { e -> back.drag(e.progress) }
+            back.complete()
+            tafsirOpen = false
+        } catch (c: CancellationException) {
+            back.cancel()
+            throw c
         }
     }
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(p.page, p.surface)))
-            .padding(horizontal = dpx(V2.Space.S3.toFloat()), vertical = dpx(V2.Space.S4.toFloat()))
-            .testTag("ayah_now")
-    ) {
-        V2Type("قول حالك بكلمة، وهيوصلك آية واحدة بس.", V2.Role.BODY, p.inkMuted)
-        Spacer(Modifier.height(dpx(V2.Space.S3.toFloat())))
+    ZadThemeV2(V2.forTheme(theme)) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(v2Background(theme))
+                .testTag("ayah_now")
+        ) {
+            SharedTransitionLayout {
+                val shared = this
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = v2space(3), vertical = v2space(4))
+                ) {
+                    V2Type("قول حالك بكلمة، وهيوصلك آية واحدة بس.", V2.Role.BODY, p.inkMuted)
+                    Spacer(Modifier.height(v2space(3)))
 
-        // صفّين تلاتة-تلاتة: الصف الواحد بسحب أفقي كان بيقطع «شاكر» عند حرف الشاشة.
-        MOODS.chunked(3).forEach { row ->
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(dpx(V2.Space.S1.toFloat())),
-            ) {
-                for (m in row) {
-                    val on = m.label == mood.label
-                    Box(
-                        Modifier
-                            .weight(1f)
-                            .background(if (on) p.primary else p.raised, V2.Shape.card())
-                            .border(dpx(V2.Shape.HAIRLINE.toFloat()), p.border, V2.Shape.card())
-                            .clickable { mood = m }
-                            // حد اللمس من التوكن بعد الـclickable (G87/L1): مساحة اللمس مش الشكل.
-                            .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
-                            .padding(vertical = dpx(V2.Space.S2.toFloat()))
-                            .testTag("mood_" + m.label),
-                        contentAlignment = Alignment.Center
+                    // الزجاج هنا على أزرار التحكّم بس — مش على النص الشرعي.
+                    GlassV2(
+                        modifier = Modifier.fillMaxWidth().testTag("ayah_now_chips"),
+                        shape = V2.Shape.card(),
                     ) {
-                        V2Type(m.label, V2.Role.H2, if (on) p.onPrimary else p.ink)
+                        Column(Modifier.padding(v2space(2))) {
+                            // صفّين تلاتة-تلاتة: الصف الواحد بسحب أفقي كان بيقطع «شاكر» عند حرف الشاشة.
+                            MOODS.chunked(3).forEach { row ->
+                                Row(
+                                    Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(v2space(1)),
+                                ) {
+                                    for (m in row) {
+                                        val on = m.label == mood.label
+                                        Box(
+                                            Modifier
+                                                .weight(1f)
+                                                .background(if (on) p.primary else p.raised, V2.Shape.card())
+                                                .border(dpx(V2.Shape.HAIRLINE.toFloat()), p.border, V2.Shape.card())
+                                                .clickable {
+                                                    val to = MOODS.indexOf(m)
+                                                    if (to != moodIdx) {
+                                                        forward = to > moodIdx
+                                                        moodIdx = to
+                                                    }
+                                                }
+                                                // حد اللمس من التوكن بعد الـclickable (G87/L1): مساحة اللمس مش الشكل.
+                                                .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
+                                                .padding(vertical = v2space(2))
+                                                .testTag("mood_" + m.label),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            V2Type(m.label, V2.Role.H2, if (on) p.onPrimary else p.ink)
+                                        }
+                                    }
+                                }
+                                Spacer(Modifier.height(v2space(1)))
+                            }
+                        }
                     }
+
+                    Spacer(Modifier.height(v2space(4)))
+
+                    ZadDirectedSwitch(target = moodIdx, forward = forward) { idx ->
+                        // AnimatedContentScope هو الـAnimatedVisibilityScope اللي بيتلزم لـSharedBounds.
+                        val vis = this
+                        val m = MOODS[idx]
+                        val surah = Data.quran.getOrNull(m.surah - 1)
+                        val ayahText = surah?.verses?.getOrNull(m.ayah - 1).orEmpty()
+                        val tf = tafsirByMood[m.label]
+                        with(shared) {
+                            ZadSharedBounds(
+                                key = "ayah_now_card",
+                                visibilityScope = vis,
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Column(
+                                    Modifier
+                                        .fillMaxWidth()
+                                        // سطح مصمت للنص الشرعي (G33) — الزجاج مش هنا.
+                                        .background(p.raised, V2.Shape.card())
+                                        .border(dpx(V2.Shape.HAIRLINE.toFloat()), p.border, V2.Shape.card())
+                                        .padding(horizontal = v2space(4), vertical = v2space(4))
+                                        .testTag("ayah_card")
+                                ) {
+                                    // نص قرآني: ٢٧/٥٢ مقاس مالك، ما اتغيّرش.
+                                    Text(
+                                        ayahText,
+                                        color = p.ink,
+                                        fontSize = 27.sp,
+                                        lineHeight = 52.sp,
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                    Spacer(Modifier.height(v2space(2)))
+                                    V2Type(
+                                        "سورة " + (surah?.name ?: "") + " · آية " + m.ayah,
+                                        V2.Role.LABEL, p.primary,
+                                        modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
+                                    )
+                                    Spacer(Modifier.height(v2space(3)))
+                                    if (tafsirOpen) {
+                                        ZadStateLayer(
+                                            enabled = !tf.isNullOrBlank(),
+                                            loading = tf == null,
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .heightIn(min = dpx(48f))
+                                                .graphicsLayer { alpha = 1f - back.value },
+                                        ) {
+                                            V2Type(
+                                                if (tf.isNullOrBlank()) "التفسير مش متاح في الحزمة المشحونة" else tf.take(260),
+                                                V2.Role.BODY, p.inkMuted,
+                                                modifier = Modifier.testTag("ayah_now_tafsir"),
+                                            )
+                                        }
+                                    } else {
+                                        ZadTextButton(
+                                            { tafsirOpen = true },
+                                            modifier = Modifier.testTag("ayah_now_tafsir_again"),
+                                        ) { Text("اعرض التفسير") }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Spacer(Modifier.height(v2space(3)))
+                    V2Type(mood.why, V2.Role.BODY, p.ink)
+                    Spacer(Modifier.height(v2space(2)))
+                    V2Type(
+                        "آية واحدة كل مرة — مفيش قايمة تلخبطك.",
+                        V2.Role.CAPTION, p.inkMuted,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(v2space(3)))
+                    // مشاركة الآية كصورة: نفس الآية اللي قدامه، بالخط والزخرفة بتاعة المصحف.
+                    ZadTextButton(
+                        onClick = { share = true },
+                        modifier = Modifier.testTag("ayah_now_share"),
+                    ) { Text("شارك الآية كصورة") }
+                    Spacer(Modifier.weight(1f))
                 }
             }
-            Spacer(Modifier.height(dpx(V2.Space.S1.toFloat())))
         }
-
-        Spacer(Modifier.height(dpx(V2.Space.S4.toFloat())))
-
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .background(p.raised, V2.Shape.card())
-                .border(dpx(V2.Shape.HAIRLINE.toFloat()), p.border, V2.Shape.card())
-                .padding(horizontal = dpx(V2.Space.S4.toFloat()), vertical = dpx(V2.Space.S4.toFloat()))
-                .testTag("ayah_card")
-        ) {
-            // نص قرآني: ٢٧/٥٢ مقاس مالك، ما اتغيّرش.
-            Text(
-                ayahText,
-                color = p.ink,
-                fontSize = 27.sp,
-                lineHeight = 52.sp,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(Modifier.height(dpx(V2.Space.S2.toFloat())))
-            V2Type(
-                "سورة " + (surah?.name ?: "") + " · آية " + mood.ayah,
-                V2.Role.LABEL, p.primary,
-                modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
-            )
-            Spacer(Modifier.height(dpx(V2.Space.S3.toFloat())))
-            val tf = tafsir
-            if (!tf.isNullOrBlank()) {
-                V2Type(tf.take(260), V2.Role.BODY, p.inkMuted)
-            }
-        }
-
-        Spacer(Modifier.height(dpx(V2.Space.S3.toFloat())))
-        V2Type(mood.why, V2.Role.BODY, p.ink)
-        Spacer(Modifier.height(dpx(V2.Space.S2.toFloat())))
-        V2Type(
-            "آية واحدة كل مرة — مفيش قايمة تلخبطك.",
-            V2.Role.CAPTION, p.inkMuted,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(Modifier.height(dpx(V2.Space.S3.toFloat())))
-        // مشاركة الآية كصورة: نفس الآية اللي قدامه، بالخط والزخرفة بتاعة المصحف.
-        ZadTextButton(
-            onClick = { share = true },
-            modifier = Modifier.testTag("ayah_now_share"),
-        ) { Text("شارك الآية كصورة") }
-        Spacer(Modifier.weight(1f))
     }
     if (share) {
         AyahShareScreen(surah = mood.surah, ayah = mood.ayah, tag = "ayah_now_share_sheet")

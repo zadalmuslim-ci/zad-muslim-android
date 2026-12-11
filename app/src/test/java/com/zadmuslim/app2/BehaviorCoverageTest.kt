@@ -50,6 +50,7 @@ class BehaviorCoverageTest {
         "recovery" to "recoveryShowsStepsFromContent", "guides" to "guidesOpensAStepFromContent",
         "shareApp" to "shareAppShowsTheInviteTextAndTheLinkState", "rootSearch" to "rootSearchShowsTheRootOfATypedWord",
         "blindReader" to "blindReaderMovesBetweenSurahs",
+        "hadithBooks" to "hadithBooksOpensACollectionFromTheList",
     )
     private val ui = File("src/test/java/com/zadmuslim/app2/UiTest.kt").readText()
     // 2026-12-11: الشاشة الموصوفة بتتسجّل بـ`SpecRegistry.of("id")` كمان، وإلا هتتعدّ مش مسجّلة.
