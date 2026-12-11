@@ -164,7 +164,7 @@ class PrayerAlarmsTest {
     /** ٦) الإشعار مسموح ⇒ تنبيه واحد، وقناته مربوطة بصوت الأذان من res/raw. */
     /** 2026-12-11: ملفات الأذان مش في الشجرة — القناة بتقع على نغمة النظام، والتست بيتسجل UNMEASURED. */
     private fun needAdhanAudio(name: String): Boolean = Unmeasured.gate(
-        name, java.io.File("src/main/res/raw/azan_" + PrayerAlarms.DEFAULT_VOICE + ".ogg"),
+        name, java.io.File("src/main/res/raw/azan_" + PrayerSettings.DEFAULT_VOICE + ".ogg"),
         "res/raw adhan audio is not in this repository (confirmed gap, 2026-12-11)")
 
     @Test fun allowedNotificationUsesAdhanSound() {
