@@ -184,7 +184,7 @@ fun SelfCheckScreen() {
                                     scope.launch {
                                         val msg = withContext(Dispatchers.IO) { Guard.safe("bak-import-pw", "فشل الاستيراد") {
                                             val c = pass.toCharArray()
-                                            try { withContext(Dispatchers.IO) { BackupIo.importBody(text, ctx, c) } } finally { c.fill('\u0000') } } }
+                                            try { BackupIo.importBody(text, ctx, c) } finally { c.fill('\u0000') } } }
                                         note = msg
                                         pendingImport = null
                                         pwImport = ""
