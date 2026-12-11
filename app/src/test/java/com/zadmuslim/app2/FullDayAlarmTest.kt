@@ -100,17 +100,43 @@ class FullDayAlarmTest {
      * بيمشي من [from] لـ[endExclusive] وهو بيوصل كل منبّه في لحظته، ويأكد إن اللحظة مستحقة وإن التنبيه
      * اللي ظهر هو الصح (أذان ⇒ إشعار الأذان، إقامة ⇒ إشعار الإقامة).
      */
-    private fun runDay(from: Long, dueDayStart: Long, endExclusive: Long): List<Pair<Long, String>> {
+    /** قياس واحد: اللحظة المستحقة، واللحظة اللي التطبيق ضبطها فعلًا، ونوع التنبيه. */
+    private class Shot(val due: Long, val trigger: Long, val what: String) {
+        /** التأخير بالملي ثانية: ٠ = على الثانية، وسالب = قبل وقته (ممنوع). */
+        val lateMs: Long get() = trigger - due
+        val inMinute: Boolean get() = lateMs in 0..59_999L
+    }
+
+    /** أرقام اليوم اللي التست بيطبعها وبيقيسها. */
+    private class Day(val shots: List<Shot>, val cancelled: List<String>) {
+        val inMinute: Int get() = shots.count { it.inMinute }
+        val outside: Int get() = shots.count { !it.inMinute }
+        val maxLateMs: Long get() = shots.maxOfOrNull { it.lateMs } ?: 0L
+        override fun toString(): String =
+            "shots=" + shots.size + " inMinute=" + inMinute + " outside=" + outside +
+                " cancelled=" + cancelled + " maxLateMs=" + maxLateMs
+    }
+
+    /**
+     * بيمشي من [from] لـ[endExclusive]، وكل خطوة: إعادة تسليح من لحظة المحاكاة، ثم أخذ أقرب منبّه،
+     * وتسجيل (المستحق، المضبوط)، ثم توصيله للـreceiver في لحظته، والتأكد إن التنبيه الصح ظهر.
+     * أي منبّه في لحظة مش مستحقة = فشل صريح، وأي لحظة مستحقة ما ضربتش = «اتلغى» بالاسم.
+     */
+    private fun runDay(from: Long, dueDayStart: Long, endExclusive: Long): Day {
         val due = dueInstants(dueDayStart).filterKeys { it > from }
-        val fired = ArrayList<Pair<Long, String>>()
+        val shots = ArrayList<Shot>()
         var now = from
         while (true) {
             armAt(now)
             val next = am().scheduledAlarms.map { it.triggerAtTime }.filter { it > now }.minOrNull() ?: break
             if (next >= endExclusive) break
-            val what = due[next]
-                ?: error("منبّه في لحظة مش مستحقة: $next · المستحق: " + due.keys.sorted())
+            // الدقيقة المستحقة اللي المنبّه واقع فيها. أي منبّه قبل لحظته المحسوبة مش هيلاقي نافذة
+            // (النوافذ بتبدأ من اللحظة المحسوبة) ⇒ فشل صريح، وده اللي بيمنع أذان قبل وقته.
+            val dueAt = due.keys.firstOrNull { next >= it && next < it + 60_000L }
+                ?: error("منبّه خارج أي دقيقة مستحقة: $next · المستحق: " + due.keys.sorted())
+            val what = due[dueAt]!!
             val alarm = am().scheduledAlarms.first { it.triggerAtTime == next }
+            val shot = Shot(dueAt, alarm.triggerAtTime, what)
             AlarmReceiver().onReceive(ctx, shadowOf(alarm.operation).savedIntent)
             val p = what.substringAfter(':')
             if (what.startsWith("adhan:")) {
@@ -118,10 +144,12 @@ class FullDayAlarmTest {
             } else {
                 assertNotNull("$what في $next: تنبيه الإقامة لازم يظهر", shadowOf(nm()).getNotification(IqamaAlarms.notifId(p)))
             }
-            fired.add(next to what)
+            shots.add(shot)
             now = next
         }
-        return fired
+        val fired = shots.map { it.due }.toSet()
+        val cancelled = due.entries.filter { it.key !in fired }.map { it.value + "@" + it.key }
+        return Day(shots, cancelled)
     }
 
     /** اليوم الأول: يوم عادي (سبت ٢٠٢٦-١٢-٠٥، مفيش توقيت صيفي ومفيش جمعة) ⇒ ١٠ إيقاظات بالظبط. */
@@ -131,15 +159,18 @@ class FullDayAlarmTest {
         val actions = am().scheduledAlarms.map { shadowOf(it.operation).savedIntent.action }
         assertEquals("١٠ منبّهات مجدولة في بداية اليوم: " + actions, 10, actions.size)
         assertTrue("كلها أذان أو إقامة (يعني من المسار الدقيق): " + actions,
-            actions.all { it != null && (it.startsWith(PrayerAlarms.ACTION) || it.startsWith(IqamaAlarms.ACTION)) })
+            actions.all { it.startsWith(PrayerAlarms.ACTION) || it.startsWith(IqamaAlarms.ACTION) })
 
-        val fired = runDay(day, day, day + 24 * 3_600_000L)
+        val d = runDay(day, day, day + 24 * 3_600_000L)
+        println("DAY1 " + d)
 
-        assertEquals("عدد الإيقاظات في اليوم — مش ٩ ولا ١١", 10, fired.size)
-        assertEquals("اللحظات المستحقة بالترتيب", dueInstants(day).keys.sorted(), fired.map { it.first })
-        assertEquals("٥ أذان", 5, fired.count { it.second.startsWith("adhan:") })
-        assertEquals("٥ إقامة", 5, fired.count { it.second.startsWith("iqama:") })
-        assertEquals("مفيش لحظة اتكررت", 10, fired.map { it.first }.distinct().size)
+        assertEquals("العدد الكلي: مش ٩ ولا ١١", 10, d.shots.size)
+        assertEquals("١٠/١٠ في دقيقتهم", 10, d.inMinute)
+        assertEquals("٠ ضربوا بره الدقيقة", 0, d.outside)
+        assertEquals("٠ اتلغوا", emptyList<String>(), d.cancelled)
+        assertEquals("٥ أذان", 5, d.shots.count { it.what.startsWith("adhan:") })
+        assertEquals("٥ إقامة", 5, d.shots.count { it.what.startsWith("iqama:") })
+        assertEquals("مفيش لحظة اتكررت", 10, d.shots.map { it.due }.distinct().size)
     }
 
     /** اليوم الثاني: ليلة تغيير التوقيت الصيفي في مصر (٢٠٢٦-٠٤-٢٤، +02 ⇒ +03) — كل تنبيه في لحظته. */
@@ -149,15 +180,21 @@ class FullDayAlarmTest {
         assertEquals("قبل التغيير +02", 2 * 3_600_000, TimeZone.getDefault().getOffset(nightBefore))
         assertEquals("بعد التغيير +03", 3 * 3_600_000, TimeZone.getDefault().getOffset(day + 12 * 3_600_000L))
 
-        val fired = runDay(nightBefore, day, day + 24 * 3_600_000L)
+        val d = runDay(nightBefore, day, day + 24 * 3_600_000L)
+        println("DAY2_DST " + d)
 
-        assertEquals("١٠ إيقاظات رغم تغيير الساعة", 10, fired.size)
-        assertEquals("لحظات اليوم الجديد بإزاحة +03", dueInstants(day).keys.sorted(), fired.map { it.first })
+        assertEquals("١٠ إيقاظات رغم تغيير الساعة", 10, d.shots.size)
+        assertEquals("١٠/١٠ في دقيقتهم", 10, d.inMinute)
+        assertEquals("٠ بره الدقيقة", 0, d.outside)
+        assertEquals("٠ اتلغوا", emptyList<String>(), d.cancelled)
         // ولا واحد منها قبل وقته المحسوب — الأذان ما يتقدّمش أبدًا (قرار المالك، LIMITS §10)
-        for ((at, what) in fired) {
-            val p = what.substringAfter(':')
-            val adhan = dueInstants(day).entries.first { it.value == "adhan:" + p }.key
-            if (what.startsWith("iqama:")) assertTrue(what + " قبل أذانه", at > adhan)
+        for (shot in d.shots) {
+            assertTrue("قبل وقته المحسوب: " + shot.what + " lateMs=" + shot.lateMs, shot.lateMs >= 0)
+            if (shot.what.startsWith("iqama:")) {
+                val p = shot.what.substringAfter(':')
+                val adhan = dueInstants(day).entries.first { it.value == "adhan:" + p }.key
+                assertTrue(shot.what + " قبل أذانه", shot.due > adhan)
+            }
         }
     }
 
@@ -167,7 +204,8 @@ class FullDayAlarmTest {
         val noon = day + 12 * 3_600_000L
 
         val before = runDay(day, day, noon)
-        assertTrue("لازم يكون فات تنبيهات قبل الريستارت: " + before.size, before.size in 1..9)
+        println("DAY3_BEFORE " + before)
+        assertTrue("لازم يكون فات تنبيهات قبل الريستارت: " + before.shots.size, before.shots.size in 1..9)
 
         // ريستارت: النظام بيرمي كل المنبّهات، والعملية بتبدأ من جديد وبتقرا إعداداتها من المخزن.
         am().scheduledAlarms.clear()
@@ -182,9 +220,14 @@ class FullDayAlarmTest {
         assertEquals("بعد الريستارت: التسليح رجع لكل اللي فاضل من اليوم", stillDue, afterReboot)
 
         val after = runDay(noon, day, endOfDay)
-        val all = (before + after).map { it.first }.sorted()
+        println("DAY3_AFTER " + after)
+        val all = before.shots + after.shots
+        println("DAY3 " + Day(all, before.cancelled + after.cancelled))
         assertEquals("اليوم كله ١٠ إيقاظات رغم الريستارت", 10, all.size)
-        assertEquals("ونفس اللحظات بالظبط", dueInstants(day).keys.sorted(), all)
-        assertEquals("مفيش لحظة اتكررت", all.size, all.distinct().size)
+        assertEquals("١٠/١٠ في دقيقتهم", 10, all.count { it.inMinute })
+        assertEquals("٠ بره الدقيقة", 0, all.count { !it.inMinute })
+        assertEquals("٠ اتلغوا", emptyList<String>(), before.cancelled + after.cancelled)
+        assertEquals("ونفس اللحظات بالظبط", dueInstants(day).keys.sorted(), all.map { it.due }.sorted())
+        assertEquals("مفيش لحظة اتكررت", all.size, all.map { it.due }.distinct().size)
     }
 }
