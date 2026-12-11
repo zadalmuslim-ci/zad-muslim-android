@@ -397,7 +397,7 @@ abdfa33dfef0294c1a3d4c060f583b9aa312f0c5188bbc5021d0f72c2d8e1abf  ./app/src/main
 146b93e3f5e745ae05bd853c8fe9f458987d35a891a321af8c8f852ceb496055  ./app/src/main/java/com/zadmuslim/app2/MosqueIndex.kt
 7eeb350adb0864f6b0d80fd08021656b517f89f2ec41484ace9c392ddf0a4ac5  ./app/src/main/java/com/zadmuslim/app2/MotionSpec.kt
 8814c63b451f200be1063c197d2e28315dbc57efa4f14f0bc50a5e15da44b32f  ./app/src/main/java/com/zadmuslim/app2/MuezzinScreen.kt
-e7d288e13ee4c40f800951861a4cc1d01b1c88b04e2157ff3c601522e3177dd8  ./app/src/main/java/com/zadmuslim/app2/MushafFlow.kt
+958ca2cc8ea4502eb8f6c0c364a20b11720396274c3a4bc49e205fda13464e4f  ./app/src/main/java/com/zadmuslim/app2/MushafFlow.kt
 083436e7da70c2058c0eee4c5d98f185171abe97f13694f281ee615f576b0b05  ./app/src/main/java/com/zadmuslim/app2/MushafFrames.kt
 9fc4426fafa4ad374af7da611224986d487e36bf497565785133b3fd318a6088  ./app/src/main/java/com/zadmuslim/app2/MushafMap.kt
 d78b0789d8bb079621a9a522b566a66993294d427586601bdcc1496d2848de2a  ./app/src/main/java/com/zadmuslim/app2/MushafPack.kt
