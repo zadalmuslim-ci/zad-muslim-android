@@ -387,7 +387,13 @@ android {
   }
   testOptions { unitTests { isIncludeAndroidResources = true; all { it.maxHeapSize = (project.findProperty("testHeap") as String?) ?: "1600m"; it.extensions.configure(org.gradle.testing.jacoco.plugins.JacocoTaskExtension::class.java) { isIncludeNoLocationClasses = true; excludes = listOf("jdk.internal.*") }; it.jvmArgs("-XX:MaxMetaspaceSize=300m"); if (project.hasProperty("openOne")) it.systemProperty("openOne", project.property("openOne") as String); if (project.hasProperty("reviewPasses")) it.systemProperty("reviewPasses", project.property("reviewPasses") as String); if (project.hasProperty("fuzzCycles")) it.systemProperty("fuzzCycles", project.property("fuzzCycles") as String); if (project.hasProperty("fuzzSeed")) it.systemProperty("fuzzSeed", project.property("fuzzSeed") as String); if (project.hasProperty("booksRange")) it.systemProperty("booksRange", project.property("booksRange") as String); if (project.hasProperty("books")) it.systemProperty("books", project.property("books") as String)
           if (project.hasProperty("openSabotage")) it.systemProperty("openSabotage", "1"); if (project.hasProperty("repairSabotage")) it.systemProperty("repairSabotage", "1") } } }
-  androidResources { noCompress += listOf("pack", "manifest") }
+  androidResources {
+    noCompress += listOf("pack", "manifest")
+    // 2026-12-11 (سقف محمد: APK < 100 ميجا): حزمة صفحات المصحف (44,495,963 = 32% من الحزمة)
+    // مش بتتشحن جوّه الـAPK. التطبيق عنده مسار الاستيراد أصلاً (MushafPack.FILE_NAME في filesDir
+    // + شاشة MushafPackImportScreen)، والملف بيفضل في الشجرة عشان البصمات والبوابات ما تتغيّرش.
+    ignoreAssetsPatterns += "!mushaf_pages.pack"
+  }
   // rig/: منتج قياس الانتقالات (MotionPerfTest) تست أجهزة، فبيتحوّل لمصدر androidTest.
   // من غيره الملف كان قاعد في الشجرة ومش بيتنفّذ ولا بيتقاس.
   sourceSets.getByName("androidTest").java.srcDir(rootProject.file("rig"))
