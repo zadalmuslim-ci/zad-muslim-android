@@ -1,6 +1,9 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import com.zadmuslim.app2.deeds.DeedsBackup
+import com.zadmuslim.app2.deeds.DeedsStore
+
 import android.content.Context
 import zadcore.Hifz
 import zadcore.Khatma

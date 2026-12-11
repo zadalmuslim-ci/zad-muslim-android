@@ -1,0 +1,75 @@
+name: Compile on-device tests
+
+# 2026-12-11: رن قصير (٤ دقايق) لغرض واحد — يصرّف تستات الجهاز ويطبع الـ`e:` بالحرف.
+# خطأ التصريف ده كان بيوقف المصفوفة كلها بعد ٣ دقايق من البناء واللوج بيتقطع، فما كنّاش بنشوفه.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    name: ":app:compileCiTestAndroidTestKotlin"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Make the throwaway ciTest signing key
+        run: |
+          set -euo pipefail
+          mkdir -p .ci/ci-key
+          KS="$GITHUB_WORKSPACE/.ci/ci-key/zad-ci.jks"
+          PW="$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
+          keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias zad-ci -keyalg RSA -keysize 3072 \
+            -validity 2 -storepass "$PW" -keypass "$PW" \
+            -dname "CN=Zad CI Test, OU=CI, O=Zad al-Muslim, C=EG" > /dev/null 2>&1
+          printf '%s' "$PW" > .ci/ci-key/store.pw
+          chmod 600 "$KS" .ci/ci-key/store.pw
+          PIN="$(keytool -exportcert -keystore "$KS" -alias zad-ci -storepass "$PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
+          echo "CI_CERT_SHA=$PIN" >> "$GITHUB_ENV"
+          echo "ZAD_CI_STORE_FILE=$KS" >> "$GITHUB_ENV"
+          echo "ZAD_CI_STORE_PW_FILE=$GITHUB_WORKSPACE/.ci/ci-key/store.pw" >> "$GITHUB_ENV"
+      - name: Re-wrap keys.bin under the ciTest certificate
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet --break-system-packages cryptography 2>/dev/null \
+            || python3 -m pip install --quiet cryptography 2>/dev/null || true
+          python3 tools/zpk_unseal.py \
+            --keys-bin app/src/main/assets/keys.bin \
+            --from-pin 0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad4 \
+            --to-pin "$CI_CERT_SHA" \
+            --out app/src/ciTest/assets/keys.bin
+      - name: Compile the on-device tests
+        run: |
+          set -o pipefail
+          gradle :app:compileCiTestAndroidTestKotlin -Pzad.testBuildType=ciTest \
+            -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace > androidtest.log 2>&1 || true
+          echo "=== e: lines ==="
+          grep -E "^e: |Unresolved|error:" androidtest.log | head -60 || echo "(none)"
+          echo "=== tail ==="
+          tail -20 androidtest.log
+          if grep -qE "^e: " androidtest.log; then exit 1; fi
+          echo "ONDEVICE_TESTS_COMPILE=ok"
+      - name: Upload the compile log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: androidtest-compile-log
+          path: androidtest.log
+          if-no-files-found: warn
