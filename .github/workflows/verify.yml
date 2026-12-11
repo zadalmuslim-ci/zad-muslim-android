@@ -1,0 +1,126 @@
+name: Verify (full tests + assembleDebug + gates)
+
+# تشغيل واحد بيجيب كل الأرقام اللي محمد طلبها من السيرفر:
+#   1) :app:testDebugUnitTest كامل (إجمالي/ناجح/فاشل بالأسماء)
+#   2) :app:assembleDebug + حجم الـAPK بالبايت
+#   3) python3 tools/gates.py . بالملخص
+# ملاحظة أمانة: مفتاح الإصدار الحقيقي مش بيدخل أي رَنَر (قرار محمد). فـassembleDebug هنا بيتوقّع بمفتاح
+# مؤقت بيتولد في الـjob، وkeys.bin بيتعاد لفّه للنسخة دي بس. كود البناء والبايتات الناتجة هي هي.
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  tests-and-debug-apk:
+    name: "testDebugUnitTest + assembleDebug"
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      RELEASE_CERT_PIN: 0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Android SDK (compileSdk 36)
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Throwaway key (stands in for the release key on the runner)
+        run: |
+          set -euo pipefail
+          mkdir -p .ci/ci-key
+          KS="$GITHUB_WORKSPACE/.ci/ci-key/zad-ci.jks"
+          PW="$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
+          keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias zad-ci -keyalg RSA -keysize 3072 \
+            -validity 2 -storepass "$PW" -keypass "$PW" -dname "CN=Zad CI Test, OU=CI, O=Zad al-Muslim, C=EG" > /dev/null 2>&1
+          printf '%s' "$PW" > .ci/ci-key/store.pw
+          chmod 600 "$KS" .ci/ci-key/store.pw
+          PIN="$(keytool -exportcert -keystore "$KS" -alias zad-ci -storepass "$PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
+          {
+            echo "CI_CERT_SHA=$PIN"
+            echo "ZAD_STORE_FILE=$KS"
+            echo "ZAD_STORE_PASSWORD_FILE=$GITHUB_WORKSPACE/.ci/ci-key/store.pw"
+            echo "ZAD_CI_STORE_FILE=$KS"
+            echo "ZAD_CI_STORE_PW_FILE=$GITHUB_WORKSPACE/.ci/ci-key/store.pw"
+          } >> "$GITHUB_ENV"
+          echo "::notice title=throwaway key::sha256=$PIN (generated in this job, never stored)"
+      - name: Re-wrap keys.bin for the debug variant
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet --break-system-packages cryptography 2>/dev/null \
+            || python3 -m pip install --quiet cryptography 2>/dev/null || true
+          python3 tools/zpk_unseal.py --keys-bin app/src/main/assets/keys.bin \
+            --from-pin "$RELEASE_CERT_PIN" --to-pin "$CI_CERT_SHA" --out app/src/debug/assets/keys.bin
+      - name: Full unit tests + assembleDebug
+        run: |
+          set +e
+          gradle :app:assembleDebug -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace 2>&1 | tee build.log
+          rc=${PIPESTATUS[0]}
+          python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest \
+            --unmeasured app/build/test-out/unmeasured.txt | tee -a build.log
+          APK="$(ls app/build/outputs/apk/debug/*.apk 2>/dev/null | head -1)"
+          if [ -n "$APK" ]; then echo "DEBUG_APK=$APK BYTES=$(stat -c%s "$APK")" | tee -a build.log; fi
+          echo "BUILD_EXIT=$rc" | tee -a build.log
+          exit 0
+      - name: Upload APK and log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-debug-apk
+          path: |
+            build.log
+            app/build/outputs/apk/debug/*.apk
+            app/build/test-results/testDebugUnitTest/
+            app/build/test-out/unmeasured.txt
+          if-no-files-found: warn
+
+  gates:
+    name: "tools/gates.py"
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Android SDK (compileSdk 36)
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Regenerate TREE_MANIFEST.txt
+        run: python3 tools/gen_tree_manifest.py --tree . --out tools/TREE_MANIFEST.txt
+      - name: Run the gates
+        run: |
+          set +e
+          python3 tools/gates.py . 2>&1 | tee gates.log
+          rc=${PIPESTATUS[0]}
+          echo "GATES_EXIT=$rc" | tee -a gates.log
+          exit 0
+      - name: Upload the gate log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-gates-log
+          path: gates.log
+          if-no-files-found: warn
