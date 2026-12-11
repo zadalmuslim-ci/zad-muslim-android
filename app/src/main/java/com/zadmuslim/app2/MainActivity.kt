@@ -279,10 +279,15 @@ fun LoadFailedScreen(onRetry: () -> Unit) {
 /** شاشة عزلت بعد عطل: بتتعرض بدل ما تتفتح وتوقع تاني. المستخدم بيفكّ العزل بنفسه بعد ما يشوف السبب. */
 @Composable
 fun ScreenQuarantined(id: String, onClear: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(Pad.s16), verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center) {
-        Text("الشاشة دي قفلت التطبيق آخر مرة", style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("screen_quarantined"))
-        Text("اتعزلت مؤقتًا لحد ما تتأكد إن المشكلة اتصلحت. العطل مسجّل في سجل الأخطاء بالاسم.", style = MaterialTheme.typography.bodyMedium)
-        ZadFilledButton(onClick = onClear, modifier = Modifier.padding(top = Pad.s16).testTag("screen_unquarantine")) { Text("افتحها تاني") }
+    // 2026-12-11: الشاشة دي كانت آخر سطح في التطبيق مرسوم على أرضية مسطّحة. بقت على GlassV2 —
+    // الزجاج بتلات طبقات بقى مستعمل فعلًا (كان معرّف ومحدش بيناديه، G79/G99 كانوا بيمسكوه ميت)،
+    // ومحور العزل نفسه هو أنسب مكان: شاشة نادرة، مش قارئة، ومش بتغيّر شكل أي شاشة تانية.
+    GlassV2(modifier = Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().padding(Pad.s16), verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center) {
+            Text("الشاشة دي قفلت التطبيق آخر مرة", style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("screen_quarantined"))
+            Text("اتعزلت مؤقتًا لحد ما تتأكد إن المشكلة اتصلحت. العطل مسجّل في سجل الأخطاء بالاسم.", style = MaterialTheme.typography.bodyMedium)
+            ZadFilledButton(onClick = onClear, modifier = Modifier.padding(top = Pad.s16).testTag("screen_unquarantine")) { Text("افتحها تاني") }
+        }
     }
 }
 

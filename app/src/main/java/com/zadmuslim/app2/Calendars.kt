@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextDirection
 import zadcore.Coptic
+import zadcore.EgyptHolidays
 import zadcore.DataJs
 import zadcore.Hijri
 import zadcore.Jx
@@ -154,17 +155,48 @@ object Calendars {
      * العطلات القادمة من الجدول **المعلن** بالتاريخ الميلادي. السنة اللي ما أعلنتش بتتخطى (مفيش حساب).
      * ده المسار اللي الشاشة بتقراه؛ [upcoming] القديم فضل للتوافق مع `events.js`.
      */
-    fun upcomingDeclared(js: String, today: LocalDate, count: Int): List<Holiday> {
+    /**
+     * 2026-12-11 (قرار): العطلات الثابتة من نص القانون — المسار البديل لما الجدول المعلن يغيب.
+     *
+     * الأصل `holidays_declared.js` لما مايكونش في الشجرة كانت الشاشة بتطلع بقسم فاضٍ تمامًا، وده اللي
+     * بيتقرأ «شاشة ناقصة محتوى». البديل هنا **التواريخ الثابتة المكتوبة في القانون** فقط
+     * (`EgyptHolidays.FIXED` — قانون العمل ١٤/٢٠٢٥ وقرار وزير العمل ٢٩٤/٢٠٢٥)، ومش أي حساب تقويمي:
+     * الأعياد المتحركة (شم النسيم/القيامة) لسه ممنوعة تتحسب هنا لأن قواعد الملف بتقول «ممنوع تُحسب من
+     * الهجري أو من أي تقويم تانى» — دي تفضل من الجدول المعلن بس.
+     *
+     * كل صف بيتعلّم [Holiday.source] = "law" عشان الشاشة تقدر تقول مصدره، والرجوع للبديل بيتسجل — ممنوع
+     * يبقى صامت.
+     */
+    fun computedFixed(today: LocalDate, count: Int): List<Holiday> {
         val out = ArrayList<Holiday>()
         for (y in intArrayOf(today.year, today.year + 1)) {
+            for ((date, f) in EgyptHolidays.fixedOf(y)) {
+                if (date.isBefore(today)) continue
+                out.add(Holiday(f.name, date, date.toEpochDay() - today.toEpochDay(), "law"))
+            }
+        }
+        out.sortBy { it.days }
+        return out.take(count)
+    }
+
+    fun upcomingDeclared(js: String, today: LocalDate, count: Int): List<Holiday> {
+        val out = ArrayList<Holiday>()
+        var fellBack = false
+        for (y in intArrayOf(today.year, today.year + 1)) {
             val d = declared(js, y)
-            if (d.announced == null) continue
+            if (d.announced == null) {
+                // مفيش جدول معلن للسنة دي: بنكمّل من التواريخ الثابتة في القانون بدل قسم فاضي.
+                fellBack = true
+                out.addAll(computedFixed(today, count + out.size).filter { it.date.year == y })
+                continue
+            }
             for (t in d.days) {
                 val date = try { LocalDate.of(y, t.first, t.second) } catch (e: Exception) { continue }
                 if (date.isBefore(today)) continue
                 out.add(Holiday(t.third, date, date.toEpochDay() - today.toEpochDay()))
             }
         }
+        if (fellBack) ErrLog.log("CAL", "no declared holidays table — using the fixed statutory dates (EgyptHolidays)")
         out.sortBy { it.days }
         return out.take(count)
     }
