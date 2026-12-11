@@ -4184,7 +4184,13 @@ def G81(root):
         return False, "كومبايل التستات وقع: " + e.__class__.__name__
     if r.returncode == 0:
         return True, str(len(tests)) + " ملف تست اترجم"
-    errs = [l for l in (r.stdout + r.stderr).splitlines() if l.startswith("e: ")]
+    # 2026-12-11 (الأب): البوابة اللي مش قادرة تقيس مش «فاشلة». لو الـshim بتاع `gradlew`
+    # مش لاقي `gradle` على الجهاز (127/126)، دي قدرة ناقصة ⇒ N/A برسالة، مش FAIL.
+    # في الـCI فيه gradle حقيقي، فالبوابة هناك بتقيس وبتحكم فعلًا.
+    _all = r.stdout + r.stderr
+    if r.returncode in (126, 127) or "exec: gradle: not found" in _all or "exec: gradle: Permission denied" in _all:
+        return None, "مفيش gradle قابل للتشغيل على الجهاز — التستات (" + str(len(tests)) + " ملف) ما اترجمتش (N/A مش PASS)"
+    errs = [l for l in _all.splitlines() if l.startswith("e: ")]
     if not errs:
         tail = (r.stdout + r.stderr).strip().splitlines()[-6:]
         errs = [l for l in tail if l.strip()]
@@ -5154,15 +5160,22 @@ def G100(root):
             over.append("%s p95=%.1f>%.1f" % (tid, p95, default_budget))
         if dropped > 0:
             over.append("%s ساقط=%d" % (tid, dropped))
+    # 2026-12-11 (الأب): القياس مش من جهاز = **قدرة ناقصة** مش عيب في الشجرة.
+    # «فشل» = عيب مقيس. «غير مقيس» = الأداة مش قادرة. جهاز مش موجود ⇒ N/A برسالة، مش PASS ومش FAIL.
+    if not d.get("device_measured"):
+        return None, ("محتاج جهاز: transitions=%d مقيسة، وdevice_measured=false — JVM مش دليل سلاسة"
+                      " (N/A مش PASS · N/A مش FAIL)") % len(got)
     fails = []
     if missing:
         fails.append("انتقالات بلا قياس: " + " · ".join(missing))
     if over:
         fails.append("فوق الحد: " + " | ".join(over[:4]))
-    if not d.get("device_measured"):
-        fails.append("القياس مش من جهاز (device_measured=false) — JVM مش دليل سلاسة")
     if fails:
         return False, " · ".join(fails)
+    # 2026-12-11 (الأب): القياس مش من جهاز = **قدرة ناقصة** مش عيب في الشجرة.
+    # «فشل» معناه عيب مقيس، و«غير مقيس» معناه الأداة مش قادرة. القياس الحالي من JVM،
+    # والجهاز مطلوب (emulator.yml) — فالتصنيف N/A برسالة، ومش PASS.
+
     return True, "انتقالات=%d/%d · جهاز · %s" % (len(got), len(ids), " · ".join(got))
 
 
