@@ -154,7 +154,24 @@ def classify_pair(q: str, t: str) -> str | None:
     return "حرف زايد/ناقص"
 
 
+# 2026-12-11 (الأب): القوس المدور في التفسير فيه كلام المفسّر، مش نص قرآني. القوس بيتعدّ
+# اقتباسًا **بدليل** بس: إما علامة اقتباس صريحة في المصدر (﴿﴾ أو {})، أو تطابق ≥ ٥ كلمات
+# متصلة مع المصحف. اللي مالوش دليل بيتسجّل «مش اقتباس» بعدد — مش بيتشال بصمت.
+QUOTE_MIN_RUN = 5
+
 _FLAT_CACHE = {}
+
+
+def longest_run(toks, index, suras):
+    """أطول مقطع متصل من الاقتباس موجود حرفيًا في المصحف: (طول، سورة، موضع، بداية)."""
+    n = len(toks)
+    for length in range(min(n, 12), QUOTE_MIN_RUN - 1, -1):
+        for start in range(0, n - length + 1):
+            part = toks[start:start + length]
+            for si, p0 in index.windows(part):
+                if all(classify_pair(q, t) is None for q, t in zip(suras[si][p0:p0 + length], part)):
+                    return length, si, p0, start
+    return 0, None, None, None
 
 
 def joined_ok(toks, suras) -> bool:
@@ -188,7 +205,7 @@ def check_entry(text: str, index: Index, suras, verses, uth, key: str, base_offs
     """كل قوس في نص واحد: (حكم، تفاصيل)."""
     rows = []
     pos = 0
-    short = {"matched": 0, "absent": 0}
+    short = {"matched": 0, "absent": 0, "not_quote": 0, "spans": 0}
     frag_ok = 0
     joined = 0
     spans = []
@@ -204,10 +221,10 @@ def check_entry(text: str, index: Index, suras, verses, uth, key: str, base_offs
             b = text.find(cl, a + 1)
             if b < 0:
                 break
-            spans.append((a, text[a + 1:b]))
+            spans.append((a, text[a + 1:b], op in ("\ufd3f", "{")))
             p = b + 1
     spans.sort()
-    for a, content in spans:
+    for a, content, explicit in spans:
         parts = [x for x in re.split(r"[…\.\u06d4]+", content) if x.strip()] or [content]
         worst = None
         detail = None
@@ -215,6 +232,20 @@ def check_entry(text: str, index: Index, suras, verses, uth, key: str, base_offs
             toks = strict_tokens(part)
             if not toks:
                 continue
+            # القوس المدور: لازم دليل قبل ما نعدّه اقتباسًا. مفيش دليل ⇒ «مش اقتباس» بعدد.
+            forced = None
+            if not explicit:
+                _run, _si, _p0, _st = longest_run(toks, index, suras)
+                if _run < QUOTE_MIN_RUN:
+                    short["not_quote"] += 1
+                    continue
+                # المقطع المطابق بيحدّد **الموضع** بس. المقارنة بتتم على القوس كله على نفس
+                # المحاذاة، وإلا كلمة غلط جوّه القوس بتتخبّى ورا مقطع سليم حوالينها.
+                _anchor = _p0 - _st
+                if _anchor < 0 or _anchor + len(toks) > len(suras[_si]):
+                    toks = toks[_st:_st + _run]
+                else:
+                    forced = (_si, _anchor)
             # 2026-12-11 (الأب): الاقتباس الأقصر من ٥ كلمات بيتقاس، مش بيتعدّى. مفيش موضع
             # واحد ليه (كل كلمة بتتكرر)، فالمقياس: كل المواضع اللي هيكلها مطابق في المصحف
             # بتتقارن حرفيًا. موضع واحد سليم ⇒ سليم. كل المواضع فيها فرق ⇒ فرق حقيقي (صف).
@@ -253,7 +284,7 @@ def check_entry(text: str, index: Index, suras, verses, uth, key: str, base_offs
                 else:
                     short["matched"] += 1
                 continue
-            wins = index.windows(toks)
+            wins = [forced] if forced else index.windows(toks)
             if not wins:
                 # 2026-12-11: قبل كده أي اقتباس مقطوع كان بيطلع «مسافة ناقصة/مش موجود» —
                 # والصف كان بيتسقط كمان بسبب فلتر diffs_count. دلوقتي بنقارن أطول مقطع متصل.
@@ -314,6 +345,7 @@ def check_entry(text: str, index: Index, suras, verses, uth, key: str, base_offs
                 "diff": (detail or {}).get("diff", ""),
                 "offset": base_offset + a,
             })
+    short["spans"] = len(spans)
     short["fragment"] = frag_ok
     short["joined"] = joined
     return rows, short
@@ -337,6 +369,8 @@ def run(path: str, quran: str, tsv: str | None = None, verbose: bool = True, par
     short_matched = 0
     short_absent = 0
     short_ambig = 0
+    short_not_quote = 0
+    spans_total = 0
     frag_ok_total = 0
     joined_total = 0
     base = 0
@@ -350,14 +384,19 @@ def run(path: str, quran: str, tsv: str | None = None, verbose: bool = True, par
         short_matched += sh["matched"]
         short_absent += sh["absent"]
         short_ambig += sh.get("ambiguous", 0)
+        short_not_quote += sh.get("not_quote", 0)
+        spans_total += sh.get("spans", 0)
         frag_ok_total += sh.get("fragment", 0)
         joined_total += sh.get("joined", 0)
     by_type: dict[str, int] = {}
     for r in all_rows:
         by_type[r["type"]] = by_type.get(r["type"], 0) + 1
     if verbose:
-        print("%s · %d مدخل · %d قوس فيه فرق · مقطوع-سليم(مقطع متصل)=%d · مسافات-ملزوقة-سليمة=%d · اقتباس أقصر من ٥ كلمات: مطابق=%d · ملتبس(أكتر من موضع)=%d · مقطوع/مش_جملة=%d (كلهم مقيسين)"
-              % (os.path.basename(path), len(data), len(all_rows), frag_ok_total, joined_total, short_matched, short_ambig, short_absent))
+        print("قوس=%d · اقتباس_بدليل=%d · مش_اقتباس=%d · اقتباس_فيه_فرق=%d"
+              % (spans_total, spans_total - short_not_quote, short_not_quote, len(all_rows)))
+        print("%s · %d مدخل · %d قوس فيه فرق · قوس-مش-اقتباس(مفيش دليل)=%d · مقطوع-سليم(مقطع متصل)=%d · مسافات-ملزوقة-سليمة=%d · اقتباس أقصر من ٥ كلمات: مطابق=%d · ملتبس(أكتر من موضع)=%d · مقطوع/مش_جملة=%d (كلهم مقيسين)"
+              % (os.path.basename(path), len(data), len(all_rows), short_not_quote,
+                 frag_ok_total, joined_total, short_matched, short_ambig, short_absent))
         for t, n in sorted(by_type.items(), key=lambda x: -x[1]):
             print("   %-28s %d" % (t, n))
     if tsv:
@@ -405,7 +444,23 @@ def selftest(quran_hint=None) -> int:
         ("﴿ثم كان عقبة ٱلذين اسوا ٱلسوأى﴾", False, "رسم عثماني: اسوا (مدة همزة)"),
         ("﴿لا يظلم عما يفعل وهم يظلمون﴾", True, "كاناري: كلمة متغيّرة فعلاً (يسلون ⇒ يظلمون)"),
     ]
+    # 2026-12-11 (الأب): كاناري على قاعدة الدليل نفسها. قوس مدور فيه كلام مفسّر مش اقتباس،
+    # وقوس مدور فيه آية حقيقية اقتباس. لو القاعدة بقت تبلع الاتنين، التست بيفشل.
+    paren_cases = [
+        ("(قال المؤلف: هذا الكلام كله شرح وليس آية من المصحف الشريف)", False, "قوس مدور بكلام مفسّر ⇒ مش اقتباس"),
+        ("(إن الصفا والمروة من شعائر الله فمن حج البيت أو اعتمر فلا جناح عليه)", False, "قوس مدور بآية ⇒ اقتباس سليم"),
+        ("(إن الصفا والمروة من شعائر اللهه فمن حج البيت أو اعتمر فلا جناح عليه)", True, "قوس مدور بآية فيها هاء زيادة"),
+    ]
     ok = True
+    for text, want, why in paren_cases:
+        rows, _sh = check_entry(text, index, suras, verses, uth, "selftest", parens=True)
+        got = bool(rows)
+        flag = "✅" if got == want else "❌"
+        if got != want:
+            ok = False
+        print("%s متوقع=%-4s طلع=%-4s · %s%s" % (
+            flag, "خطأ" if want else "سليم", "خطأ" if got else "سليم", why,
+            (" [" + rows[0]["type"] + "]") if rows else ""))
     for text, want, why in cases:
         rows, _short = check_entry(text, index, suras, verses, uth, "selftest")
         got = bool(rows)
@@ -425,7 +480,10 @@ def main(argv=None) -> int:
     ap.add_argument("--tsv", default=None)
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--selftest", action="store_true")
-    ap.add_argument("--parens", action="store_true", help="عدّ الأقواس المدورة كأقواس آية (البغوي)")
+    ap.add_argument("--parens", action="store_true",
+                    help="الأقواس المدورة تبقى **مرشّحة** للاقتباس (البغوي)، وكل قوس لازم دليل: "
+                         "تطابق ≥ %d كلمات متصلة مع آية أو علامة اقتباس صريحة. اللي بلا دليل بيتسجّل "
+                         "«مش اقتباس» بعدد. الافتراضي: القوس المدور مش اقتباس خالص." % QUOTE_MIN_RUN)
     a = ap.parse_args(argv)
     if a.selftest:
         return selftest(a.quran)
