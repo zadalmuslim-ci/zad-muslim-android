@@ -24,9 +24,16 @@ object TzOffset {
     fun dstActive(tz: TimeZone, nowMillis: Long): Boolean {
         val id = tz.id
         if (id == "Africa/Cairo" || id == "Egypt") {
+            // تاريخ محايد: التحويل بـUTC مش بقاعدة توقيت الجهاز — وإلا القاعدة البايظة اللي بنحسب
+            // عشانها بترجع من الباب في خطوة التحويل نفسها.
             val day = java.time.Instant.ofEpochMilli(nowMillis)
-                .atZone(java.time.ZoneId.of(id)).toLocalDate()
-            return zadcore.EgyptDst.isActive(day)
+                .atZone(java.time.ZoneOffset.UTC).toLocalDate()
+            // استثناء واحد هنا كان بيسقّط المواقيت كلها (بتتنادى من effectiveMinutes).
+            // والاحتياطي بيتسجل — رجوع صامت ممنوع.
+            return runCatching { zadcore.EgyptDst.isActive(day) }.getOrElse { e ->
+                ErrLog.log("DST", "EgyptDst failed: " + e.javaClass.simpleName + " — device zone fallback")
+                tz.inDaylightTime(java.util.Date(nowMillis))
+            }
         }
         return tz.inDaylightTime(java.util.Date(nowMillis))
     }
