@@ -322,7 +322,7 @@ fun MushafScreen() {
                                 }
                             }
                         }
-                        val mushafPack = remember { openMushafPack(ctx) }
+                        val mushafPack = rememberMushafSource { openMushafPack(ctx) }
                         if (mushafPack != null) {
                             MushafPageScreen(
                                 source = mushafPack,

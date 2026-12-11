@@ -131,14 +131,30 @@ object MushafPack {
                 }
             }
             val dest = File(dir, FILE_NAME)
-            if (dest.exists()) dest.delete()
-            if (!tmp.renameTo(dest)) error("مش قادر أثبّت الملف في مجلد التطبيق")
+            if (!installFile(tmp, dest)) error("مش قادر أثبّت الملف في مجلد التطبيق")
             dest
         }
     }
 
     /** يمسح الباك المستورد (لو المستخدم عايز يحرّر ٥٧ ميجا من مساحة التطبيق). */
-    fun remove(ctx: Context): Boolean = file(ctx).let { it.exists() && it.delete() }
+    /** 2026-12-11 (red team #5): install used to delete the old pack before the rename. */
+    internal fun installFile(tmp: File, dest: File): Boolean {
+        val prev = File(dest.parentFile, dest.name + ".prev")
+        if (prev.exists()) prev.delete()
+        val hadOld = dest.exists()
+        if (hadOld && !dest.renameTo(prev)) return false
+        if (!tmp.renameTo(dest)) {
+            if (hadOld) prev.renameTo(dest)
+            return false
+        }
+        if (prev.exists()) prev.delete()
+        return true
+    }
+
+    fun remove(ctx: Context): Boolean {
+        File(ctx.filesDir, FILE_NAME + ".prev").delete()
+        return file(ctx).let { it.exists() && it.delete() }
+    }
 }
 
 /** مصدر صفحات بيقرا من الباك المفتوح. الصفحة التالفة بترجع null والشاشة بتعرض نص بديل. */
@@ -147,4 +163,7 @@ class PackPageSource(private val reader: ZpkReader) : MushafPageSource {
 
     override fun pageBytes(page: Int): ByteArray? =
         runCatching { reader.readAll(MushafPack.pagePath(page)) }.getOrNull()
+
+    /** 2026-12-11 (red team #4): ZpkReader holds a FileChannel. */
+    override fun close() { runCatching { reader.close() } }
 }

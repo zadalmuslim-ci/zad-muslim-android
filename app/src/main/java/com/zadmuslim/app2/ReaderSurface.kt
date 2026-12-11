@@ -131,7 +131,7 @@ fun BookReaderSurface(paras: List<String>, bookKey: String, source: String, tag:
             )
             ZadTextButton(onClick = {
                 BiometricGate.confirm(ctx, "تأكيد حفظ الملاحظة",
-                    ok = { Notes.write(bookId, SECTION_REF, noteText); noteState = "تم حفظ الملاحظة" },
+                    ok = { noteState = if (Notes.write(bookId, SECTION_REF, noteText)) "تم حفظ الملاحظة" else "الملاحظة ما اتحفظتش — جرّب تاني" },
                     fail = { why -> noteState = why })
             }, modifier = Modifier.testTag(tag + "_note_save")) {
                 Text("حفظ الملاحظة", color = bar, fontSize = Type.body)

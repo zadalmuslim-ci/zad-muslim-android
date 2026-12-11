@@ -90,7 +90,7 @@ fun SelfCheckScreen() {
                 val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
                     if (uri == null) note = "لم يتم اختيار ملف" else scope.launch {
                         val text = withContext(Dispatchers.IO) { Guard.safe("bak-read", "") {
-                            ctx.contentResolver.openInputStream(uri)?.use { i -> String(i.readBytes()) } ?: "" } }
+                            ctx.contentResolver.openInputStream(uri)?.let { i -> String(SafeRead.bytesOrNull(i, SafeRead.MAX_PACK) ?: ByteArray(0)) } ?: "" } }
                         note = if (text.isBlank()) "الملف مش بيتقرأ" else BackupIo.importBody(text)
                     }
                 }

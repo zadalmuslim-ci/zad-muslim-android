@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Text
@@ -63,14 +64,14 @@ fun WhereAmIScreen() {
                 for (c in 0 until PER_ROW) {
                     val page = r * PER_ROW + c + 1
                     if (page > total) {
-                        Box(Modifier.weight(1f).height(34.dp))
+                        Box(Modifier.weight(1f).heightIn(min = 34.dp))
                     } else {
                         val isLast = page == last
                         val isMark = marks.contains(page)
                         Box(
                             Modifier
                                 .weight(1f)
-                                .height(34.dp)
+                                .heightIn(min = 34.dp)
                                 .background(if (isLast) p.primary else p.raised, zadShape(d, 8))
                                 .border(1.dp, if (isMark) p.primary else p.border, zadShape(d, 8))
                                 .clickable { Nav.go("mushaf", page) }
@@ -81,6 +82,7 @@ fun WhereAmIScreen() {
                                 "$page",
                                 color = if (isLast) p.onPrimary else p.inkMuted,
                                 fontSize = 11.sp,
+                                modifier = Modifier.padding(vertical = 4.dp),
                                 fontWeight = if (isMark || isLast) FontWeight.Bold else FontWeight.Normal,
                                 textAlign = TextAlign.Center
                             )

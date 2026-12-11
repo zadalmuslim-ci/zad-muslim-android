@@ -10,6 +10,7 @@ import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -34,6 +35,17 @@ interface MushafPageSource {
 
     /** بايتات صفحة واحدة (WebP) أو null لو الصفحة مش موجودة/الصفحة تالفة. */
     fun pageBytes(page: Int): ByteArray?
+
+    /** 2026-12-11 (red team #4): the source opens a file channel; closing is part of the contract. */
+    fun close() {}
+}
+
+/** 2026-12-11 (red team #4): opens once and closes when it leaves composition. */
+@Composable
+fun <T : MushafPageSource> rememberMushafSource(open: () -> T?): T? {
+    val src = remember { open() }
+    DisposableEffect(src) { onDispose { runCatching { src?.close() } } }
+    return src
 }
 
 /**

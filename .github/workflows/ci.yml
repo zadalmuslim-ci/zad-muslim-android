@@ -45,6 +45,11 @@ jobs:
         run: |
           python3 tools/ci_summary.py core/build/test-results/test
           python3 tools/ci_summary.py zpk/build/test-results/test
+      # 2026-12-11: بوابات «عدم الرجوع» (regression_gates.py) — بايثون نقي، ٠٫٢ ثانية، وrc=1 = فشل.
+      # إجبارية: كل عيب اتقفل لازم يفضل مقفول.
+      - name: Regression gates (no fix may come back)
+        run: python3 tools/regression_gates.py .
+
 
       - name: Upload test reports
         if: always()

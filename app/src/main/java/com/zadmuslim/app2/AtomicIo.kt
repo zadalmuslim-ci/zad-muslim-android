@@ -14,7 +14,7 @@ object AtomicIo {
     /** خطّاف للتست فقط: فشل بعد كتابة الملف المؤقت وقبل النقل، لإثبات إن المؤقت بيتشال. */
     internal var failAfterTempForTest = false
 
-    fun write(target: File, bytes: ByteArray) {
+    fun write(target: File, bytes: ByteArray, root: File? = null) {
         try {
             // The temp file must sit in the target's own directory: a rename is only atomic inside one filesystem, and
             // createTempFile with a null parent writes to the system temp dir, which can be a different one. A relative
@@ -26,12 +26,17 @@ object AtomicIo {
             // (نسخة احتياطية مثلًا) بيبقى `../data` فيمسح مجلد البيانات كله ويخليه ملف عادي،
             // والتطبيق مبقاش يقدر يستخرج أو يصلح أي محتوى. الكتابة على مجلد = رفض، مش مسح.
             if (target.isDirectory) throw IllegalArgumentException("AtomicIo.write refuses a directory target: " + target.name)
+            if (root != null) {
+                val box = root.canonicalPath + File.separator
+                if (!dest.canonicalPath.startsWith(box)) throw IllegalArgumentException("AtomicIo.write refuses a target outside its root: " + target.name)
+            }
             // A fixed temp name means two concurrent writers to the same target share one temp file and overwrite
             // each other's bytes, so the atomic rename publishes a mixture (V57).
             // createTempFile requires a prefix of at least 3 characters. A one-character name ("a") built the
             // prefix "a.", so the only writer in the app threw IllegalArgumentException and nothing was written
             // at all (measured: AtomicIoTest, 3 failures, java.lang.IllegalArgumentException).
-            val prefix = (if (target.name.length >= 2) target.name else target.name + "_") + "."
+            // 2026-12-11: prefix was the target name itself; a 240-byte name overflowed 255.
+            val prefix = "io." + java.lang.Integer.toHexString(target.name.hashCode()) + "."
             val tmp = File.createTempFile(prefix, ".tmp", parent)
             try {
                 FileOutputStream(tmp).use { it.write(bytes); it.flush(); it.fd.sync() }

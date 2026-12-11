@@ -477,12 +477,14 @@ object CryptoStore {
         if (name.startsWith(".")) return false
         if (name.contains('\\')) return false
         if (name.contains("..")) return false
+        // `x-` reserved for the derived name.
+        if (name.startsWith("x-")) return false
         // محارف التحكّم بتكسر اللوحة (سطر جديد = مدخل وهمى باسم تانى) وبتخلى الاسم غير قابل للتسجيل.
         for (c in name) if (c.code < 0x20 || c.code == 0x7f) return false
         // السقف بالبايت مش بالحرف: حد اسم الملف على أندرويد ٢٥٥ بايت، و١٢٠ حرف عربى = ٢٤٠ بايت.
         // الاسم اللي فيه `/` بيتحوّل base64url (٤/٣ من الحجم)، فسقفه أوطى عشان المشتق يفضل تحت ٢٥٥.
         val bytes = name.toByteArray(Charsets.UTF_8).size
-        return bytes <= (if (name.contains('/')) 180 else 200)
+        return bytes <= (if (name.contains('/')) 180 else 240)
     }
 
     /* 2026-12-11 (red team، مراجعة باتش ١): الاسم المنطقي بقى حاجة، واسم الملف حاجة تانية. الاسم اللي فيه `/`
@@ -495,9 +497,12 @@ object CryptoStore {
         else "x-" + java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(name.toByteArray(Charsets.UTF_8))
 
     /** الاسم المنطقي من اسم الملف (للنسخة الاحتياطية وسرد العائلات). */
-    fun logicalName(disk: String): String =
-        if (!disk.startsWith("x-")) disk
-        else Guard.safe("enc-logical", disk) { String(java.util.Base64.getUrlDecoder().decode(disk.substring(2)), Charsets.UTF_8) }
+    fun logicalName(disk: String): String {
+        if (!disk.startsWith("x-")) return disk
+        val decoded = Guard.safe("enc-logical", "") { String(java.util.Base64.getUrlDecoder().decode(disk.substring(2)), Charsets.UTF_8) }
+        // الاسم المنطقى ممنوع يبدأ بـ`x-`، فالمشتق هو الوحيد.
+        return if (decoded.isNotEmpty() && diskName(decoded) == disk) decoded else disk
+    }
 
     /** الملف اسمه المشتق الصح (مش نسخة قديمة بالاسم الخام). */
     fun isCanonical(disk: String): Boolean = diskName(logicalName(disk)) == disk
@@ -531,7 +536,7 @@ object CryptoStore {
             val prev = seqs[key] ?: 0L
             val n = nextSeq(key)
             val ok = Guard.safe(tag, false) {
-                AtomicIo.write(File(dir, key), KeyHolder.keys.encrypt(Seq.frame(n, plain), name)); true
+                AtomicIo.write(File(dir, key), KeyHolder.keys.encrypt(Seq.frame(n, plain), name), dir); true
             }
             // البلوب (temp + fsync + rename) قبل اللوحة، واللوحة قبل ما نعلن النجاح. ولو البلوب ما وصلش
             // الحجز بيرجع مكانه، عشان اللوحة ما تسبقش القرص من الناحية التانية.

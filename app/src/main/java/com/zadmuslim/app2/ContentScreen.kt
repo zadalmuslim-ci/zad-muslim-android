@@ -225,7 +225,7 @@ fun ContentScreen(id: String) {
             )
             ZadTextButton(onClick = {
                 BiometricGate.confirm(ctx, "تأكيد حفظ الملاحظة",
-                    ok = { Notes.write(id, "screen", noteText); noteState = "تم حفظ الملاحظة" },
+                    ok = { noteState = if (Notes.write(id, "screen", noteText)) "تم حفظ الملاحظة" else "الملاحظة ما اتحفظتش — جرّب تاني" },
                     fail = { why -> noteState = why })
             }, modifier = Modifier.testTag("cs_note_save")) {
                 Text("حفظ الملاحظة", color = ink, fontSize = Type.body)
