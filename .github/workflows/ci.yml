@@ -137,6 +137,10 @@ jobs:
 
       - name: Unit tests (app, Robolectric)
         if: steps.assets.outputs.present == 'true'
+        # 2026-12-12 (قرار المالك): الخطوة دي قعدت ٥٠+ دقيقة متعلّقة على run 48890752247 والـjob
+        # كله مسموح له ١٥٠ دقيقة، فالانتظار كان بلا فايدة. ٢٠ دقيقة سقف للخطوة: الفشل السريع أنفع،
+        # وسقف الـjob (١٥٠) بيفضل زي ما هو. ده سقف وقت مش سقف نتيجة — مفيش عتبة نجاح اتغيّرت.
+        timeout-minutes: 20
         run: gradle :app:testDebugUnitTest --no-daemon --stacktrace --max-workers=2
 
       - name: Summarize the run (counts + first 10 failures)
