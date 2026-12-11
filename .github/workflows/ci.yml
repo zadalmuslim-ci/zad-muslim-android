@@ -55,7 +55,18 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
+      - name: Android SDK (compileSdk 36)
+        # android-actions/setup-android@v3 fails on this runner image: it asks sdkmanager for a package named
+        # 'tools' that no longer exists and exits 1. The SDK is preinstalled; it only needs licenses accepted
+        # and the platform compileSdk 36 asks for.
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+          echo "platforms:"; ls "$SDK/platforms"
 
       - uses: gradle/actions/setup-gradle@v4
         with:
@@ -106,7 +117,18 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
+      - name: Android SDK (compileSdk 36)
+        # android-actions/setup-android@v3 fails on this runner image: it asks sdkmanager for a package named
+        # 'tools' that no longer exists and exits 1. The SDK is preinstalled; it only needs licenses accepted
+        # and the platform compileSdk 36 asks for.
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+          echo "platforms:"; ls "$SDK/platforms"
 
       - uses: gradle/actions/setup-gradle@v4
         with:
