@@ -51,7 +51,10 @@ jobs:
       - name: Run the gates
         run: |
           set +e
-          python3 tools/gates.py . 2>&1 | tee "$RUNNER_TEMP/gates.log"
+          # 2026-12-11 (المالك): G125 حمرا بقصد — ١٤ تعريف خامل لسه ما اتشالوش. بنشغّلها بالاسم
+          # في اللوج ومستثناة من الفشل لحد ما الـ١٤ يخلصوا، وبعدها تترجع blocking.
+          echo "SKIPPED BY NAME: G125 (idle definitions) — deliberately red, 14 idle on this tree"
+          python3 tools/gates.py . --skip G125 2>&1 | tee "$RUNNER_TEMP/gates.log"
           rc=${PIPESTATUS[0]}
           echo "GATES_EXIT=$rc" | tee -a "$RUNNER_TEMP/gates.log"
           exit $rc

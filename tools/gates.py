@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """بوابات منع الرجوع (regression gates) لبنود اتقفلت أو اتأكدت.
 كل بوابة بتقيس قيمة من الشجرة وبتفشل لو الإصلاح اترجع.
-usage: gates.py <tree>  |  gates.py --selftest
+usage: gates.py <tree> [--skip G125,...]  |  gates.py --selftest
 """
 import sys, os, re, glob, tempfile, shutil, json, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -1059,18 +1059,28 @@ GATES = [("G1","الصلاحيات",G1),("G2","المكوّنات المكشوف
          ("G7","V56 init محمى",G7),("G8","V69 بلا !!",G8),("G9","V86 decode آمن",G9),("G10","V60/V62 شاشات بلا cast",G10),("G11","V71 loadFailed مقروء",G11),("G12","V74 juz مفحوص",G12),("G13","V75 manifest فاضى",G13),("G14","Data.kt بلا فشل صامت",G14),("G15","Hijri.table مفحوص",G15),("G16","V51 كل باك فى ready",G16),("G17","V80 كل ملف له schema",G17),("G18","V46 حدود الفهرس",G18),("G19","صفر catch فاضى",G19),("G20","V45 وضعان للنسخة",G20),("G21","V76/V78 مانيفست إلزامى",G21),("G22","V47 كتابة على خيط منفصل",G22),("G23","V73 أدوات الفحص مش متشحنة",G23),("G24","V59 قراءة الباك بتتحقق",G24),("G25","V44 تحويل بالمنطقة الزمنية",G25),("G26","V67 كاش شارد بلا سباق",G26),("G27","V89 باك مُتحقَّق ومُسجَّل",G27),("G28","فهرس محسوب مفحوص",G28),("G29","V89 مسار واحد للباكات",G29),("G35","ودجت معلن ومكمّل",G35),("G30","الزجاج منفّذ",G30),("G33","القارئات مصمتة",G33),("G53","كل كتاب ماركره موجود",G53),("G54","ماركر الكتب جوّه الباك",G54),("G55","كل صف direct بيفتح فعلًا ومفيش ملف يتيم",G55)]
 
 
-def run(root):
+def run(root, skip=()):
     gates = _local_gates()
     print(f"# tree={root} gates={len(gates)}")
     if not os.environ.get("ZAD_CI") and CI_ONLY:
         print("# CI-only (مش بتتقاس محليًا): " + " · ".join(sorted(CI_ONLY)))
-    fails = 0; na = 0
+    # 2026-12-11 (المالك): بوابة ممكن تتشغّل ومتوقفش البناء **باسمها في اللوج** — مش N/A صامت.
+    # المستثنى بيتطبع سطره، وبيخرج من العدّادات كلها، ولسه بيتقاس وبيتطبع FAIL/PASS بتاعه.
+    skip = {x.strip() for x in skip if x.strip()}
+    if skip:
+        print("# SKIP BY NAME (still measured, not counted): " + ", ".join(sorted(skip)))
+    fails = 0; na = 0; skipped = 0
     for gid, name, fn in gates:
         ok, detail = fn(root)
+        if gid in skip:
+            skipped += 1
+            verdict = "N/A" if ok is None else ("PASS" if ok else "FAIL")
+            print(f"{gid} SKIP({verdict}) {name} — مش محسوبة في النتيجة بطلب المالك · {detail}")
+            continue
         if ok is None: na += 1; print(f"{gid} N/A {name} — غير مقيس: {detail}")
         elif ok: print(f"{gid} PASS {name} — {detail}")
         else: fails += 1; print(f"{gid} FAIL {name} — {detail}")
-    print(f"# PASS={len(gates)-fails-na} FAIL={fails} N/A={na}")
+    print(f"# PASS={len(gates)-fails-na-skipped} FAIL={fails} N/A={na} SKIP={skipped}")
     if fails:
         return 1
     if na:
@@ -4161,6 +4171,13 @@ object Screens {
 import gate_qask as _gqask
 GATES.append(("G76", "محرك الأسئلة المحسوب: ٤ أنواع و٤٠ سؤالًا مطبَّعة بـSearchNorm", _gqask.G75))
 
+# ===== G125: صفر تعريف خامل (2026-12-11) — ملف مستقل tools/gate_reach.py =====
+# بوابة في ملفها ما بتستبدلش gates.py. شرط الأب: تفشل لما تعريف علوي في main مالهاش مستهلك،
+# والكاناري ملف مزروع بلا مستهلك لازم يخليها تحمرّ باسمه.
+import gate_reach as _g125
+GATES.append(("G125", _g125.NAME, _g125.gate_reach))
+CANARY.update(_g125.CANARY)
+
 
 # ================= G77: ميزانية الطاقة وتوافق أندرويد (2026-12-11) =================
 # طلب المالك: «عزز استهلاك البطارية بدون حدوث مشاكل نهائيا» + «استفيد من جميع جوانب اندرويد 17 و18».
@@ -6673,5 +6690,14 @@ CANARY["G124"] = [
 ]
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2: print(__doc__); sys.exit(2)
-    sys.exit(selftest() if sys.argv[1] == "--selftest" else run(sys.argv[1]))
+    argv = sys.argv[1:]
+    skip_ids = []
+    if "--skip" in argv:
+        i = argv.index("--skip")
+        if i + 1 >= len(argv): print("--skip محتاج قايمة IDs مفصولة بفواصل"); sys.exit(2)
+        skip_ids = [x for x in argv[i + 1].split(",")]
+        del argv[i:i + 2]
+    if argv == ["--selftest"]:
+        sys.exit(selftest())
+    if len(argv) != 1: print(__doc__); sys.exit(2)
+    sys.exit(run(argv[0], skip_ids))

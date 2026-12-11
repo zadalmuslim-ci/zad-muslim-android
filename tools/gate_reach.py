@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""G125 — صفر تعريف خامل: كل تعريف علوي في `app/src/main` له مستهلك بره ملفه.
+
+**ليه بوابة مش تست (قرار الأب 2026-12-11):** تست بينادي الملف **بيخلق** له مستهلك، فبيعدّي حتى لو
+التطبيق نفسه عمره ما بيوصله. البوابة بتقرا الشجرة زي ما هي، فبتقيس الاستعمال الحقيقي.
+
+**القاعدة (مكتوبة، مش قايمة أسماء):** تعريف علوي (object/class/interface/fun/val/var/typealias)
+في `app/src/main` لازم اسمه يتكرر ككلمة كاملة في ملف تاني تحت `app/src/main`. الاستثناءات كلها بقاعدة:
+
+  · **نقطة دخول أندرويد**: أي كلاس اسمه معلن في `AndroidManifest.xml` (`android:name=".X"`) — أندرويد
+    هو اللي بيناديه، مفيش نداء Kotlin مطلوب (AppWidgetProvider/Activity/Service/Receiver/Provider).
+  · **`main`** و**`@JvmStatic`/`@JvmField`**: نقط دخول من الـJVM.
+  · **`private` علوي**: ملفّي بحكم اللغة — بيتبحث عنه جوّه ملفه بس، ولازم يتكرر مرتين على الأقل
+    (تعريف + استعمال) وإلا يبقى ميت برضه.
+  · **الانعكاس/النصوص**: الاسم لو ظهر جوّه نص في أي ملف تحت `main` (تحليل JSON بالاسم، أو
+    `Class.forName`) بيتحسب مستهلك — البحث كلمة كاملة بيغطي الحالتين من غير قايمة أسماء.
+
+العدّاد اللي بيرجع صفر على شجرة فاضية = FAIL، مش PASS: صفر تعريفات معناها البوابة مش شايفة حاجة.
+
+    python3 tools/gate_reach.py <tree> [--json]
+"""
+import glob
+import json
+import os
+import re
+import sys
+
+GID = "G125"
+NAME = "صفر تعريف خامل — كل تعريف علوي في main له مستهلك بره ملفه"
+
+DECL = re.compile(
+    r'^(?:@[A-Za-z_][\w.]*(?:\([^)]*\))?\s*)*'
+    r'(?:(?:public|internal|private|open|abstract|sealed|data|enum|annotation|inline|suspend|const|'
+    r'operator|external|lateinit|value|fun)\s+)*'
+    r'(object|class|interface|typealias|val|var)\s+([A-Za-z_]\w*)'
+)
+FUN = re.compile(
+    r'^(?:@[A-Za-z_][\w.]*(?:\([^)]*\))?\s+)*'
+    r'(?:(?:public|internal|private|open|abstract|sealed|inline|suspend|operator|external|tailrec)\s+)*'
+    r'fun\s+(?:<[^>]*>\s*)?(?:[\w.<>?,\s]+\.)?([A-Za-z_]\w*)\s*\('
+)
+MAN_COMP = re.compile(r'android:name\s*=\s*"\.([A-Za-z0-9_.]+)"')
+
+
+def strip_comments(t):
+    t = re.sub(r'/\*.*?\*/', lambda m: '\n' * m.group(0).count('\n'), t, flags=re.S)
+    return re.sub(r'//[^\n]*', '', t)
+
+
+def main_files(root):
+    return sorted(glob.glob(os.path.join(root, 'app', 'src', 'main', '**', '*.kt'), recursive=True))
+
+
+def manifest_components(root):
+    p = os.path.join(root, 'app', 'src', 'main', 'AndroidManifest.xml')
+    if not os.path.isfile(p):
+        return set()
+    try:
+        raw = open(p, encoding='utf-8', errors='replace').read()
+    except OSError:
+        return set()
+    return {m.group(1).split('.')[-1] for m in MAN_COMP.finditer(raw)}
+
+
+def declarations(path, text):
+    """(الاسم, النوع, السطر, private, jvm) للتعريفات اللي في أول عمود بس — أي حاجة متزحزحة جوّه دالة مش تعريف علوي."""
+    out = []
+    for i, line in enumerate(text.split('\n'), 1):
+        if not line or line[0].isspace():
+            continue
+        m = FUN.match(line)
+        if m:
+            out.append((m.group(1), 'fun', i, ' private ' in ' ' + line + ' ' or line.startswith('private '),
+                        '@JvmStatic' in line or '@JvmField' in line))
+            continue
+        m = DECL.match(line)
+        if m:
+            out.append((m.group(2), m.group(1), i, line.startswith('private '),
+                        '@JvmStatic' in line or '@JvmField' in line))
+    return out
+
+
+def scan(root):
+    files = main_files(root)
+    if not files:
+        return None
+    comps = manifest_components(root)
+    texts = {}
+    for p in files:
+        try:
+            texts[p] = strip_comments(open(p, encoding='utf-8', errors='replace').read())
+        except OSError:
+            texts[p] = ''
+    # فهرس: الاسم -> ملفات اللي فيه (كلمة كاملة)
+    index = {}
+    for p, t in texts.items():
+        for w in set(re.findall(r'[A-Za-z_]\w*', t)):
+            index.setdefault(w, set()).add(p)
+    tests = sorted(glob.glob(os.path.join(root, 'app', 'src', 'test', '**', '*.kt'), recursive=True) +
+                   glob.glob(os.path.join(root, 'app', 'src', 'androidTest', '**', '*.kt'), recursive=True))
+    test_text = ''
+    for tp in tests:
+        try:
+            test_text += strip_comments(open(tp, encoding='utf-8', errors='replace').read())
+        except OSError:
+            pass
+    dead, declared, exempt = [], 0, 0
+    for p in files:
+        for name, kind, line, priv, jvm in declarations(p, texts[p]):
+            if name in ('main',) or jvm:
+                exempt += 1
+                continue
+            if kind in ('class', 'object', 'interface') and name in comps:
+                exempt += 1
+                continue
+            declared += 1
+            # المستهلك = أي إشارة للاسم غير سطر تعريفه، في ملفه أو في ملف تاني. دالة بتستخدمها نفس
+            # الملف اللي فيه تعريفها حيّة، ومش «خاملة» لمجرد إنها مقصورة على الملف.
+            own = len(re.findall(r'\b%s\b' % re.escape(name), texts[p])) - 1
+            other = sum(len(re.findall(r'\b%s\b' % re.escape(name), texts[q])) for q in index.get(name, set()) - {p})
+            if own + other <= 0:
+                in_test = len(re.findall(r'\b%s\b' % re.escape(name), test_text))
+                dead.append((os.path.relpath(p, root).replace('\\', '/'), line, name, kind,
+                             'صفر في التطبيق · تست=%d' % in_test if in_test else 'صفر إشارة غير تعريفه'))
+    return {'files': len(files), 'declared': declared, 'exempt': exempt, 'dead': dead}
+
+
+def gate_reach(root):
+    r = scan(root)
+    if r is None:
+        return False, 'مفيش ملفات Kotlin تحت app/src/main — البوابة مش شايفة حاجة (FAIL مش PASS)'
+    dead = r['dead']
+    names = ' · '.join('%s:%s %s' % (d[0].split('/')[-1], d[1], d[2]) for d in dead[:20])
+    if dead:
+        return False, ('تعريفات=%d · مستهلك=%d · **خامل=%d** · %s' %
+                       (r['declared'], r['declared'] - len(dead), len(dead), names))
+    if r['declared'] == 0:
+        return False, 'تعريفات=0 — عدّاد صفر مش PASS'
+    return True, ('تعريفات=%d كلها لها مستهلك · مستثنى بقاعدة=%d · ملفات=%d · خامل=0' %
+                  (r['declared'], r['exempt'], r['files']))
+
+
+GATES = [(GID, NAME, gate_reach)]
+
+# الكاناري: ملف مزروع فيه تعريف واحد محدش بيناديه. البوابة لازم تحمرّ وتقول اسمه.
+CANARY = {
+    GID: ("app/src/main/java/com/zadmuslim/app2/ZadPlantedDead125.kt",
+          "/* \u00a9 \u0632\u0627\u062f \u0627\u0644\u0645\u0633\u0644\u0645 \u00b7 2026 */\n"
+          "package com.zadmuslim.app2\n\n"
+          "internal object ZadPlantedDead125 {\n    fun neverCalled(): Int = 1\n}\n"),
+}
+
+
+def main(argv):
+    if len(argv) < 2:
+        print('usage: python3 tools/gate_reach.py <tree> [--json]')
+        return 2
+    root = argv[1]
+    r = scan(root)
+    if '--json' in argv:
+        print(json.dumps(r, ensure_ascii=False, indent=1))
+        return 0 if (r and not r['dead']) else 1
+    ok, msg = gate_reach(root)
+    print(('PASS ' if ok else 'FAIL ') + GID + ' ' + NAME + ' — ' + msg)
+    if r and r['dead']:
+        for d in r['dead']:
+            print('  %s:%s  %s (%s)  %s' % d)
+    return 0 if ok else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv))

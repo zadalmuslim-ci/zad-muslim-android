@@ -115,6 +115,10 @@ class MainActivity : ComponentActivity() {
     /** Loads every content file. One damaged file is logged and skipped: the rest still load, and the home screen
      *  says how many were missed. Returns how many failed. */
     private fun loadAll(): Int {
+        // 2026-12-11 (طلب المالك: «الفحص المتأخر مش فحص»): التوقيع أول سطر في الدالة — قبل OpLedger،
+        // وقبل SelfHeal.boot، وقبل App.boot. مفيش إقلاع ولا تحميل محتوى قبل ما الفحص يجاوب، وأي شهادة
+        // غلط بترجّع من هنا على طول. (النداء التاني تحت مقصود: بيثبت النتيجة في تقرير الإقلاع.)
+        if (!SignatureGuard.verify(applicationContext)) return 0
         // 2026-12-10: المهمة دي مسجّلة قبل ما تبدأ — لو العملية اتقتلت في نصها، الإقلاع اللي بعده بيقول كده.
         val opLoad = OpLedger.begin(applicationContext, "loadAll")
         // 2026-12-10: أول حاجة — تقرير الإقلاع: عطل سابق؟ شاشة تت عزل؟ كل خطوة إصلاح بعد كده بتتعدّ في نفس التقرير.
