@@ -12,7 +12,14 @@ import java.io.File
  * the same content on purpose (proving a re-packed corpus), and that override is named in the result.
  */
 object CorpusPath {
-    val SHIPPED: String get() = TestPaths.ref("zad_corpus.pack").path
+    /**
+     * `ZAD_CORPUS` points straight at the pack the app ships (CI sets it). Without it we fall back to testdata,
+     * which is where the reference copy lives on a dev machine. A set-but-missing ZAD_CORPUS is ignored on purpose:
+     * the test then fails on the testdata path with the name it looked for, instead of on a stale env var.
+     */
+    private val envCorpus: String? = System.getenv("ZAD_CORPUS")?.takeIf { it.isNotBlank() && File(it).isFile }
+
+    val SHIPPED: String get() = envCorpus ?: "testdata/zad_corpus.pack"
 
     private val override: String? = System.getProperty("zad.corpus")?.takeIf { it.isNotBlank() }
 
