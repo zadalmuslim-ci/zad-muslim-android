@@ -5913,9 +5913,11 @@ def G119(root):
     if not files:
         return False, "مفيش أي *Test.kt في الشجرة — صفر تغطية مش PASS"
     bare = []
+    # المسار المعروض بالـrealpath: `src/app` سيملينك لـ`app`، فالاسم كان بيطلع `src/app/src/test/...`.
+    _root_rp = os.path.realpath(root)
     for q in files:
         if "@Test" not in code_only(rd(q)):
-            bare.append(os.path.relpath(q, root))
+            bare.append(os.path.relpath(os.path.realpath(q), _root_rp))
     if bare:
         return False, ("%d ملف Test بلا @Test: %s"
                        % (len(bare), " · ".join(sorted(bare)[:5])))
