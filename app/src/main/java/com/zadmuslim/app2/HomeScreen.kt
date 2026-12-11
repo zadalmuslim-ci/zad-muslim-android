@@ -122,9 +122,6 @@ fun HomeScreen(defs: List<ScreenDef>, modifier: Modifier = Modifier, onOpen: (Sc
                         day = PrayerTracker.today(),
                         dark = theme.mode == "dark",
                         fonts = rememberSkinCFonts(),
-                        onOpenWeek = {
-                            Registry.all().firstOrNull { it.id == "prayerWeek" }?.let { onOpen(it) }
-                        },
                     )
                 }
             }
