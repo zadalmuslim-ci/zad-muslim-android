@@ -111,6 +111,18 @@ jobs:
             echo "::notice title=assets not in repo::app/src/main/assets is missing from this repository. :app:testDebugUnitTest needs it; skipping rather than reporting a false red."
           fi
 
+      # 2026-12-11: تستات الجهاز ما بتترجمش في :app:testDebugUnitTest، فخطأ فيها كان بيوقّف
+      # المصفوفة عند البناء بعد ٣ دقايق من غير ما حد يشوف السطر. الخطوة دي بتصرّفها وبتطبع e: بالحرف.
+      - name: Compile the on-device tests (ciTest)
+        run: |
+          if ! gradle :app:compileCiTestAndroidTestKotlin -Pzad.testBuildType=ciTest \
+              -Pzad.ciCertSha="${CI_CERT_SHA:-}" --no-daemon > androidtest.log 2>&1; then
+            echo "::error::on-device tests do not compile:"
+            grep -E "^e: |Unresolved|error:" androidtest.log | head -40
+            exit 1
+          fi
+          echo "ONDEVICE_TESTS_COMPILE=ok"
+
       - name: Unit tests (app, Robolectric)
         if: steps.assets.outputs.present == 'true'
         run: gradle :app:testDebugUnitTest --no-daemon --stacktrace --max-workers=2
