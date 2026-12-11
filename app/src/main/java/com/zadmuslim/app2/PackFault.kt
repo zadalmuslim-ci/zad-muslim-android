@@ -18,6 +18,8 @@ object PackFault {
     const val OUT_OF_RANGE = "الباك فيه مدى أكبر من اللى التطبيق يقدر يقراه"
     const val SEALED = "المحتوى مش بيفتح: المفتاح مش بتاعه أو بايتات الشريحة اتغيّرت"
     const val CORRUPT = "ملف الباك تالف"
+    /** 2026-12-11 (V5): الحزمة سليمة، بس فيها كتاب أكبر من ذاكرة الجهاز — سطر يفرّق عن «تالف». */
+    const val TOO_LARGE = "الحزمة فيها كتاب أكبر من ذاكرة الجهاز — التطبيق بيقفله ويفتح الباقى"
     const val UNKNOWN = "تعذّر فتح المحتوى"
 
     /** سطر المستخدم للنوع ده، أو null لو الخطأ مش بتاع الباك. */
@@ -25,6 +27,7 @@ object PackFault {
         is zpk.ZpkNoKeyException -> NO_KEY
         is zpk.ZpkManifestException -> MANIFEST
         is zpk.ZpkRangeException -> OUT_OF_RANGE
+        is zpk.ZpkTooLargeException -> TOO_LARGE
         is zpk.ZpkSealException -> SEALED
         is zpk.ZpkCorruptException -> CORRUPT
         else -> null
@@ -35,6 +38,7 @@ object PackFault {
         is zpk.ZpkNoKeyException -> "no-key"
         is zpk.ZpkManifestException -> "manifest"
         is zpk.ZpkRangeException -> "range"
+        is zpk.ZpkTooLargeException -> "too-large"
         is zpk.ZpkSealException -> "seal"
         is zpk.ZpkCorruptException -> "corrupt"
         else -> "other"

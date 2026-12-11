@@ -184,7 +184,7 @@ object PrayerAlarms {
         val s = PrayerSettings.load(context)
         val open = PRAYERS.count { s.isOn(it) }
         val exact = if (exactAllowed(context)) "دقيق" else "غير دقيق (إذن المنبّه الدقيق مقفول)"
-        val notif = if (canNotify(context)) "الإشعارات مسموحة" else "الإشعارات ممنوعة — التنبيهات لن تظهر"
+        val notif = if (canNotify(context)) "الإشعارات شغالة" else "الإشعارات مقفولة — التنبيهات مش هتظهر"
         val n = if (scheduled >= 0) scheduled else open
         return "منبّهات الصلاة: $n من $open · $exact · $notif"
     }

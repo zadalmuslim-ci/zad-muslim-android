@@ -24,7 +24,7 @@ object BackupMessages {
         "الملف تالف: البصمة مش مطابقة للمحتوى، يعني حاجة فيه اتغيّرت بعد ما اتكتب. " + NOTHING_CHANGED
 
     fun badJson(detail: String?): String =
-        "الملف مش نسخة احتياطية سليمة — المحتوى اللي جواه مش مقروء. " + NOTHING_CHANGED +
+        "الملف مش نسخة احتياطية مظبوطة — المحتوى اللي جواه مش بيتقرأ. " + NOTHING_CHANGED +
             (detail?.let { " (" + it + ")" } ?: "")
 
     fun missingSection(name: String): String =

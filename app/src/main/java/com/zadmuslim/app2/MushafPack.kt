@@ -46,6 +46,18 @@ object MushafPack {
         object Ready : State
     }
 
+    /**
+     * سطر حالة رخيص للـprobe وللشاشة: بيفحص وجود الملف وحجمه بس (stat، بلا فتح وبلا هاش).
+     * null = مفيش ملف مستورد. السبب الكامل بيتحسب في [state] لما الشاشة تتفتح.
+     */
+    fun statusLine(ctx: Context): String? {
+        val f = file(ctx)
+        if (!f.isFile) return null
+        if (f.length() != EXPECTED_BYTES) return "الحزمة مرفوضة: حجمها " +
+            ar("%,d".format(java.util.Locale.US, f.length())) + " بايت بدل " + ar("%,d".format(java.util.Locale.US, EXPECTED_BYTES))
+        return "الحزمة مستوردة"
+    }
+
     /** يقرا الحالة فعليًا: الحجم، ثم فتح الباك، ثم وجود الصفحتين الطرفيتين. */
     fun state(ctx: Context): State {
         val f = file(ctx)
@@ -92,7 +104,7 @@ object MushafPack {
             val tmp = File(dir, FILE_NAME + ".incoming")
             if (tmp.exists()) tmp.delete()
             val ins = ctx.contentResolver.openInputStream(uri)
-                ?: error("مش قادر أفتح الملف المختار")
+                ?: error("مش قادر أفتح الملف اللي اخترته")
             ins.use { input -> tmp.outputStream().use { out -> input.copyTo(out, 1 shl 20) } }
             val size = tmp.length()
             if (size != EXPECTED_BYTES) {

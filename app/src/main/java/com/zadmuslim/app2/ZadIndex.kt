@@ -37,7 +37,13 @@ internal object ZadIndex {
     /** اسم مجموعة الشاشات في الفهرس — الشاشة بتظهر بعنوانها تحت الاسم ده. */
     const val SCREENS = "الشاشات"
 
-    /** السجل مرة واحدة: [Registry.all] بيبني ٦٨٦ كائن، ومش معقول يتبني مع كل حرف في البحث. */
+    /**
+     * السجل مرة واحدة: [Registry.all] بيبني ٦٨٦ كائن، ومش معقول يتبني مع كل حرف في البحث.
+     *
+     * مش قارئ [Registry.extra] بقصد: ده قناة حقن للتستات (`openSabotage`/`openOne` في UiTest)، مش شاشات
+     * إنتاج — كل شاشة حقيقية بتتسجّل في [Screens]/[Registry.all]. مش عيب، ولو حد حب يشوف الإضافات في البحث
+     * يبقى ده قرار منتج مش إصلاح.
+     */
     private val registered: List<ScreenDef> by lazy { Registry.all() }
 
     /**

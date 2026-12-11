@@ -102,7 +102,7 @@ fun FatawaScreen(idxJs: String, metaName: String, idxName: String, coll: String,
             LazyColumn {
                 items(cur.rows.size, key = { cur.rows[it].n }) { i ->
                     val e = cur.rows[i]
-                    ZadListRow(d, p, e.title, tag = "${tag}_item_$i",
+                    ZadListRow(d, p, e.title.ifBlank { "فتوى ${e.n}" }, tag = "${tag}_item_$i",
                         onClick = {
                             val f = load(e.file)?.firstOrNull { it.n == e.n }
                             view = FatwaView.Detail(cur.cat, cur.rows, f)
@@ -115,7 +115,7 @@ fun FatawaScreen(idxJs: String, metaName: String, idxName: String, coll: String,
             val f = cur.f
             if (f == null) Text("ملف بيانات هذه الفتوى غير متاح الآن", Modifier.testTag("${tag}_missing"))
             else {
-                Text(f.t, style = ZadStyle(ZadIdentity.Role.TITLE, d), modifier = Modifier.testTag("${tag}_title"))
+                Text(f.t.ifBlank { "فتوى ${f.n}" }, style = ZadStyle(ZadIdentity.Role.TITLE, d), modifier = Modifier.testTag("${tag}_title"))
                 LazyColumn {
                     item(key = "q") { Text(f.q, Modifier.testTag("${tag}_q")) }
                     item(key = "a") { Text(f.a, Modifier.testTag("${tag}_a")) }

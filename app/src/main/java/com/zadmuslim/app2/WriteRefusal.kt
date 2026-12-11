@@ -10,7 +10,7 @@ package com.zadmuslim.app2
  */
 object WriteRefusal {
     const val SAFE = "الوضع الآمن: الحفظ متوقف — القراءة شغالة، والملفات ما بتتكتبش"
-    const val NO_KEY = "المفتاح غير متاح — الحفظ متوقف على الجهاز ده"
+    const val NO_KEY = "المفتاح مش موجود — الحفظ متوقف على الجهاز ده"
 
     /** null معناها «اتكتب»؛ غير كده النص اللي بيتعرض للمستخدم. */
     fun reason(safeMode: Boolean, readOnly: Boolean, why: String): String? = when {

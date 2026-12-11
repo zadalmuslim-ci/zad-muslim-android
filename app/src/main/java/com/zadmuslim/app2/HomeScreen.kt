@@ -52,10 +52,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import kotlinx.coroutines.launch
 import zadcore.Hijri
 import java.util.Calendar
-import kotlin.math.PI
-import kotlin.math.cos
 import kotlin.math.roundToInt
-import kotlin.math.sin
 
 /**
  * الواجهة الرئيسية — بند M4، والنسخة اللي بترسم التخطيط اللي السمة بتعلنه فعلًا.
@@ -611,8 +608,9 @@ private fun HomeCarousel(
 /**
  * «دائرة مركزية + أيقونات حولها»: أول شاشة في الشريحة في النص، والباقي موزّعين على دايرة حولها.
  *
- * المواضع محسوبة: نصف القطر ١٫٥ × ارتفاع البلاطة، والزاوية بتتقسم بالتساوي من فوق (−٩٠°).
- * المحيط ٢π×١٫٥ ≈ ٩٫٤٢ بلاطة، فسبع بلاطات على المحيط سايبة مسافة كافية بين كل بلاطتين (مفيش تراكب).
+ * المواضع محسوبة في [HomeRing]: نصف القطر ١٫٥ × ضلع البلاطة، والزاوية بتتقسم بالتساوي من فوق (−٩٠°).
+ * عدم التراكب بيتقاس بالشرط الحقيقي للمربعات: `|dx| < tile && |dy| < tile` معًا — مش الوتر بين المركزين.
+ * المقيس: ٢..٨ بلاطات على المحيط ⇒ صفر تراكب، و٩ ⇒ ٦ أزواج. والـRADIAL بيرسم ٧.
  */
 @Composable
 private fun HomeRingBand(
@@ -626,8 +624,11 @@ private fun HomeRingBand(
     // ٥١٠px — مستحيل يدخل في ٩٢dp ثابتة. والتراكب القديم (٨ أزواج) جه من بلاطات بأحجام مختلفة في نفس
     // المحيط، مش من التكبير. القاعدة دلوقتي:
     //  - مقاس واحد للدايرة كلها = أقصى احتياج بين الثمانية (مقاس مش تقدير)، وكلهم مربعات بنفس الضلع.
-    //  - نصف القطر ١٫٥ × الضلع زي معادلة المواضع الأصلية: المسافة بين الجيران ٣×tile×sin(π/٨) =
-    //    ١٫١٤٨×tile > tile، فمفيش تراكب مهما كبر النص.
+    //  - نصف القطر ١٫٥ × الضلع زي معادلة المواضع الأصلية، والمواضع من [HomeRing.offsets].
+    //    الشرط الصح للمربعات: تراكب لو |dx| < tile **و** |dy| < tile معًا. الوتر بين الجيران
+    //    (٣×tile×sin(π/n)) مش هو الحكم — عند ٨ بلاطات الوتر ١٫١٤٨×tile والمربعات لسه سليمة لأن
+    //    أوسع زوج |dx|=١٫٣٨٥ أو |dy|=١٫٣٨٥، وعند ٩ بلاطات أول زوج بيبقى |dx|=٠٫٩٦٤ و|dy|=٠٫٣٥١ ⇒ تراكب.
+    //    القياس على الأرقام دي في HomeRingGeometryTest.
     //  - الشريحة بتطول مع الضلع، والقائمة بتتمرر — مفيش قص.
     val density = LocalDensity.current
     val fontScale = density.fontScale
@@ -638,9 +639,9 @@ private fun HomeRingBand(
         labelLines(measurer, baseStyle, d, page.map { it.title }, ringW - 2f * d.cardPadDp, density)
     }
     val tile = maxOf(ringW, tileMinHeightDp(d, ZadIdentity.Role.BODY, maxOf(ringLines, TILE_LABEL_LINES), fontScale))
-    val centerTile = tile * 1.15f
-    val radius = tile * 1.5f
-    val band = radius * 2f + centerTile
+    // نفس الثوابت اللي HomeRingGeometryTest بيقيسها — رقم واحد، مش رقم في الكود ورقم في التعليق.
+    val centerTile = tile * HomeRing.CENTER_UNITS
+    val band = HomeRing.BAND_UNITS * tile
 
     Box(
         Modifier.fillMaxWidth().heightIn(min = dpx(band)).padding(horizontal = dpx(d.rowPadDp)),
@@ -661,12 +662,13 @@ private fun HomeRingBand(
                 )
             }
             val around = page.drop(1)
+            val offs = remember(around.size) { HomeRing.offsets(around.size) }
             around.forEachIndexed { i, def ->
-                val angle = (-90.0 + 360.0 * i / around.size) * PI / 180.0
+                val o = offs[i]
                 Box(
                     Modifier.offset(
-                        x = dpx((cos(angle) * radius).toFloat()),
-                        y = dpx((sin(angle) * radius).toFloat()),
+                        x = dpx(o.first * tile),
+                        y = dpx(o.second * tile),
                     )
                 ) {
                     ZadTile(

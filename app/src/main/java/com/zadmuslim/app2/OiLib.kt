@@ -160,7 +160,7 @@ object Oi {
         val extra = ArrayList<BookVolume>()
         while (extra.size < 200) {
             val s = sections(book, next) ?: break
-            extra.add(BookVolume(next, "", s.map { it.title }))
+            extra.add(BookVolume(next, "", s.mapIndexed { i, x -> x.title.ifBlank { "مقطع ${i + 1}" } }))
             next++
         }
         return if (extra.isEmpty()) vols else vols + extra
@@ -171,7 +171,7 @@ object Oi {
         val out = ArrayList<BookVolume>()
         for (id in 1..maxOf(book.n, 1)) {
             val secs = sections(book, id) ?: continue
-            out.add(BookVolume(id, partLabel(book, id), secs.map { it.title }))
+            out.add(BookVolume(id, partLabel(book, id), secs.mapIndexed { i, x -> x.title.ifBlank { "مقطع ${i + 1}" } }))
         }
         return if (out.isEmpty()) null else out
     }
@@ -215,7 +215,7 @@ object Oi {
             val parsed = if (idxJs != null) {
                 try { parseVolumes(DataJs.parse(idxJs, "oiIdx[\"$k\"]")) } catch (e: Exception) { Faults.bad("oi.volumes.part", Faults.MSG_LIB, e); null }
             } else null
-            val titles = parsed?.firstOrNull()?.secs ?: sections(book, id)?.map { it.title }
+            val titles = parsed?.firstOrNull()?.secs ?: sections(book, id)?.mapIndexed { i, x -> x.title.ifBlank { "مقطع ${i + 1}" } }
             if (titles == null) continue
             out.add(BookVolume(id, partLabel(book, id), titles))
         }
@@ -261,7 +261,7 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
             ZadCard(dd, pp, Modifier.fillMaxWidth()) {
                 ZadType("تعذّر قراءة فهرس المكتبة", ZadIdentity.Role.TITLE, dd, pp.ink, tag = "${tag}_bad")
                 ZadType(
-                    "الفهرس ملف مشحون مع التطبيق ولازم يتقرأ قبل عرض التصنيفات. دي حالة خطأ في القراءة، غير مكتبة بلا كتب.",
+                    "الفهرس ملف مشحون مع التطبيق ولازم يتقرأ قبل عرض التصنيفات. دي حالة خطأ في القراءة، مش مكتبة بلا كتب.",
                     ZadIdentity.Role.CAPTION, dd, pp.inkMuted, maxLines = 4,
                     modifier = Modifier.padding(top = dpx(ZadIdentity.space(1))),
                     tag = "${tag}_bad_note",
@@ -432,13 +432,13 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
             is OiView.Sections -> Column(Modifier.fillMaxSize()) {
                 ZadTextButton({ view = OiView.Book(cur.cat, cur.books, cur.b, vols(cur.b)) }, Modifier.testTag("${tag}_back3")) { Text("الأجزاء") }
                 val all = cur.secs
-                if (all == null) Text("ملف هذا الجزء غير متاح الآن", Modifier.testTag("${tag}_missing2"))
+                if (all == null) Text("ملف الجزء ده مش متاح دلوقتي", Modifier.testTag("${tag}_missing2"))
                 else {
                     val shown = remember(all) { all.filter { it.text.isNotBlank() } }
                     val hidden = all.size - shown.size
                     if (hidden > 0) Text("$hidden عنوانًا بلا نص — مخفي", Modifier.testTag("${tag}_hidden_count"))
                     LazyColumn {
-                        items(shown.size, key = { shown[it].title + "#" + it }) { i -> ListItem(headlineContent = { Text(shown[i].title) },
+                        items(shown.size, key = { shown[it].title + "#" + it }) { i -> ListItem(headlineContent = { Text(shown[i].title.ifBlank { "${cur.b.name}، مقطع ${i + 1}" }) },
                             modifier = Modifier.zadClickable { view = OiView.Reader(cur.cat, cur.books, cur.b, cur.v, shown[i]) }.testTag("${tag}_sec_$i")) }
                     }
                 }
@@ -446,7 +446,7 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
             is OiView.Search -> LibTextSearchPane(lib, oiIndexJs, tag, searchState)
             is OiView.Reader -> Column(Modifier.fillMaxSize()) {
                 ZadTextButton({ view = OiView.Sections(cur.cat, cur.books, cur.b, cur.v, secs(cur.b, cur.v.id)) }, Modifier.testTag("${tag}_back4")) { Text("الفصول") }
-                Text(cur.s.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("${tag}_title"))
+                Text(cur.s.title.ifBlank { "${cur.b.name}، مقطع" }, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("${tag}_title"))
                 val paras = cur.s.text.split("\n")
                 // فهرس الجزء (من الفهرس المشحون أو ملف الكتاب المباشر) لأبواب خريطة الكتاب.
                 val chapterSecs = remember(cur.b, cur.v) { secs(cur.b, cur.v.id) }

@@ -99,7 +99,11 @@ object BookPack {
     fun volumeBytes(path: String): ByteArray? {
         for (r in readers) {
             if (!r.has(path)) continue
-            return try { r.readAll(path) } catch (e: Exception) {
+            return try { r.readAll(path) } catch (e: zpk.ZpkTooLargeException) {
+                // 2026-12-11 (V5): كتاب فوق سقف ذاكرة الجهاز — سطر بيقول السبب، مش «الملف تالف».
+                Faults.bad("books.volumeBytes", Faults.MSG_BOOK_TOO_LARGE, e)
+                null
+            } catch (e: Exception) {
                 Faults.bad("books.volumeBytes", Faults.MSG_BOOK_BAD, e)
                 null
             }
@@ -117,7 +121,10 @@ object BookPack {
     fun volumeJs(path: String): String? {
         for (r in readers) {
             if (!r.has(path)) continue
-            return try { String(r.readAll(path), Charsets.UTF_8) } catch (e: Exception) {
+            return try { String(r.readAll(path), Charsets.UTF_8) } catch (e: zpk.ZpkTooLargeException) {
+                Faults.bad("books.volumeJs", Faults.MSG_BOOK_TOO_LARGE, e)
+                null
+            } catch (e: Exception) {
                 Faults.bad("books.volumeJs", Faults.MSG_BOOK_BAD, e)
                 null
             }

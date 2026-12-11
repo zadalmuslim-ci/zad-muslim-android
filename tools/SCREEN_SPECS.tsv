@@ -28,13 +28,13 @@ changelog	Changelog.entries.first().version · ChangelogScreen() في app/src/ma
 muezzin	Muezzins.cached.firstOrNull()?.name ?: Muezzins.originalLabel · MuezzinScreen() في app/src/main/java/com/zadmuslim/app2/MuezzinScreen.kt:180	spec	—	غير مقيس: حالة الفراغ جوه MuezzinScreen — مش معلنة في أول 220 سطر
 bidaya	Books.volumes(Assets.bid, "bidIdx")?.firstOrNull()?.name ?: "" · ملفات: data/bid/bid%02d.js	spec	bidIdx	غير مقيس: حالة الفراغ جوه جسم الشاشة — مش معلنة في أول 220 سطر
 asd	Oi.load(Assets.oi)?.book("usdg")?.name ?: ""	spec	usdg	غير مقيس: حالة الفراغ جوه جسم الشاشة — مش معلنة في أول 220 سطر
-bz	Fatawa.index(Assets.bz, "bzIndex")?.firstOrNull()?.title ?: "" · FatawaScreen(Assets.bz, "bzMeta", "bzIndex", "bz", "bz") في app/src/main/java/com/zadmuslim/app2/Fatawa.kt:74	spec	bzIndex	نص بديل في الكود: "تعذّر قراءة فهرس المجموعة"
-bzd	Fatawa.index(Assets.bzd, "bzdIndex")?.firstOrNull()?.title ?: "" · FatawaScreen(Assets.bzd, "bzdMeta", "bzdIndex", "bzd", "bzd") في app/src/main/java/com/zadmuslim/app2/Fatawa.kt:74	spec	bzdIndex	نص بديل في الكود: "تعذّر قراءة فهرس المجموعة"
-bzj	Fatawa.index(Assets.bzj, "bzjIndex")?.firstOrNull()?.title ?: "" · FatawaScreen(Assets.bzj, "bzjMeta", "bzjIndex", "bzj", "bzj") في app/src/main/java/com/zadmuslim/app2/Fatawa.kt:74	spec	bzjIndex	نص بديل في الكود: "تعذّر قراءة فهرس المجموعة"
-bzn	Fatawa.index(Assets.bzn, "bznIndex")?.firstOrNull()?.title ?: "" · FatawaScreen(Assets.bzn, "bznMeta", "bznIndex", "bzn", "bzn") في app/src/main/java/com/zadmuslim/app2/Fatawa.kt:74	spec	bznIndex	نص بديل في الكود: "تعذّر قراءة فهرس المجموعة"
-fiqhTopics	FiqhTopics.buildFromPack(Oi.load(Assets.oi)).firstOrNull()?.title ?: ""	spec	—	غير مقيس: حالة الفراغ جوه جسم الشاشة — مش معلنة في أول 220 سطر
+bz	Fatawa.index(Assets.bz, "bzIndex").orEmpty().probeTitle({ it.file }, { it.title }) · FatawaScreen(Assets.bz, "bzMeta", "bzIndex", "bz", "bz") في app/src/main/java/com/zadmuslim/app2/Fatawa.kt:74	spec	bzIndex	نص بديل في الكود: "تعذّر قراءة فهرس المجموعة"
+bzd	Fatawa.index(Assets.bzd, "bzdIndex").orEmpty().probeTitle({ it.file }, { it.title }) · FatawaScreen(Assets.bzd, "bzdMeta", "bzdIndex", "bzd", "bzd") في app/src/main/java/com/zadmuslim/app2/Fatawa.kt:74	spec	bzdIndex	نص بديل في الكود: "تعذّر قراءة فهرس المجموعة"
+bzj	Fatawa.index(Assets.bzj, "bzjIndex").orEmpty().probeTitle({ it.file }, { it.title }) · FatawaScreen(Assets.bzj, "bzjMeta", "bzjIndex", "bzj", "bzj") في app/src/main/java/com/zadmuslim/app2/Fatawa.kt:74	spec	bzjIndex	نص بديل في الكود: "تعذّر قراءة فهرس المجموعة"
+bzn	Fatawa.index(Assets.bzn, "bznIndex").orEmpty().probeTitle({ it.file }, { it.title }) · FatawaScreen(Assets.bzn, "bznMeta", "bznIndex", "bzn", "bzn") في app/src/main/java/com/zadmuslim/app2/Fatawa.kt:74	spec	bznIndex	نص بديل في الكود: "تعذّر قراءة فهرس المجموعة"
+fiqhTopics	FiqhTopics.buildFromPack(Oi.load(Assets.oi)).probeTitle({ it.items.firstOrNull()?.title ?: "" }, { it.title })	spec	—	غير مقيس: حالة الفراغ جوه جسم الشاشة — مش معلنة في أول 220 سطر
 corpusImport	if (Packs.corpusReady) "مستوردة" else "اختياري" · CorpusImportScreen() في app/src/main/java/com/zadmuslim/app2/CorpusImport.kt:179	spec	—	غير مقيس: حالة الفراغ جوه CorpusImportScreen — مش معلنة في أول 220 سطر
-mushafPack	MushafPackImportScreen() في app/src/main/java/com/zadmuslim/app2/MushafPackImport.kt:44	spec	—	غير مقيس: حالة الفراغ جوه MushafPackImportScreen — مش معلنة في أول 220 سطر
+mushafPack	MushafPack.statusLine(App.ctx) ?: "مفيش حزمة مستوردة" · MushafPackImportScreen() في app/src/main/java/com/zadmuslim/app2/MushafPackImport.kt:44	spec	—	غير مقيس: حالة الفراغ جوه MushafPackImportScreen — مش معلنة في أول 220 سطر
 library	Oi.load(Assets.oi)?.cats?.firstOrNull()?.first ?: ""	spec	—	غير مقيس: حالة الفراغ جوه جسم الشاشة — مش معلنة في أول 220 سطر
 tafsirJalalayn	TafsirScreen("jalalayn") في app/src/main/java/com/zadmuslim/app2/Tafsir.kt:69	spec	—	لا يوجد تفسير لهذه الآية في
 tafsirBaghawi	TafsirScreen("baghawi") في app/src/main/java/com/zadmuslim/app2/Tafsir.kt:69	spec	—	لا يوجد تفسير لهذه الآية في
@@ -49,13 +49,13 @@ ayahComplete	AyahCompleteScreen() في app/src/main/java/com/zadmuslim/app2/Ayah
 tafsirCompare	TafsirCompareScreen() في app/src/main/java/com/zadmuslim/app2/TafsirCompareScreen.kt:50	spec	—	نص بديل في الكود: "لا يوجد تفسير لهذه الآية في $title"
 ayahNow	AyahNowScreen() في app/src/main/java/com/zadmuslim/app2/AyahNowScreen.kt:50	spec	—	نص بديل في الكود: "آية واحدة كل مرة — مفيش قايمة تلخبطك."
 unifiedSearch	need("مصدر", ZadIndex.labels().size) · UnifiedSearchScreen() في app/src/main/java/com/zadmuslim/app2/UnifiedSearchScreen.kt:59	spec	—	شرط فراغ في الجسم (isEmpty) من غير نص بديل — الفراغ بيترسم فاضي
-hisn	Hisn.chapters().firstOrNull()?.title ?: "" · HisnScreen() في app/src/main/java/com/zadmuslim/app2/Hisn.kt:46	spec	—	غير مقيس: حالة الفراغ جوه HisnScreen — مش معلنة في أول 220 سطر
+hisn	Hisn.chapters().probeTitle({ it.texts.joinToString("") }, { it.title }) · HisnScreen() في app/src/main/java/com/zadmuslim/app2/Hisn.kt:46	spec	—	غير مقيس: حالة الفراغ جوه HisnScreen — مش معلنة في أول 220 سطر
 wd117	Wd117.entries().firstOrNull()?.name ?: "" · Wd117Screen() في app/src/main/java/com/zadmuslim/app2/Sources.kt:72	spec	—	غير مقيس: حالة الفراغ جوه Wd117Screen — مش معلنة في أول 220 سطر
-wiki118	Wiki118.articles().firstOrNull()?.title ?: "" · Wiki118Screen() في app/src/main/java/com/zadmuslim/app2/Sources.kt:84	spec	—	غير مقيس: حالة الفراغ جوه Wiki118Screen — مش معلنة في أول 220 سطر
+wiki118	Wiki118.articles().probeTitle({ it.body }, { it.title }) · Wiki118Screen() في app/src/main/java/com/zadmuslim/app2/Sources.kt:84	spec	—	غير مقيس: حالة الفراغ جوه Wiki118Screen — مش معلنة في أول 220 سطر
 wikt120	Wikt120.words().firstOrNull()?.word ?: "" · Wikt120Screen() في app/src/main/java/com/zadmuslim/app2/Sources.kt:132	spec	—	غير مقيس: حالة الفراغ جوه Wikt120Screen — مش معلنة في أول 220 سطر
 kbank	KBank.manifest(); "الحديث" · KBankScreen() في app/src/main/java/com/zadmuslim/app2/KBank.kt:158	spec	—	غير مقيس: حالة الفراغ جوه KBankScreen — مش معلنة في أول 220 سطر
 sirpop139	Folk139.WARNING.take(20) · Folk139Screen() في app/src/main/java/com/zadmuslim/app2/Folk139.kt:26	spec	—	نص بديل في الكود: "تعذّر تحميل نص السيرة من المكتبة"
-folkSira	FolkSira.available[0].name · FolkSiraScreen() في app/src/main/java/com/zadmuslim/app2/FolkSira.kt:71	spec	—	نص بديل في الكود: "غير متاح بترخيص مفتوح"
+folkSira	FolkSira.available[0].name · FolkSiraScreen() في app/src/main/java/com/zadmuslim/app2/FolkSira.kt:71	spec	—	نص بديل في الكود: "تعذّر تحميل نص السيرة من المكتبة"
 about	AboutPermissions.items[0].title · AboutPermissionsScreen() في app/src/main/java/com/zadmuslim/app2/AboutPermissions.kt:45	spec	—	غير مقيس: حالة الفراغ جوه AboutPermissionsScreen — مش معلنة في أول 220 سطر
 jumua	need("جمعة", Jumua.nextLabel(System.currentTimeMillis()).length) · JumuaScreen() في app/src/main/java/com/zadmuslim/app2/Jumua.kt:32	spec	—	نص بديل في الكود: "تعذّر تسجيل المنبّه على هذا الجهاز"
 bukhari	Hadiths.nameOf(BookPack.volumeJs("data/had_bukhari.js") ?: "") · HadithScreen("HAD_BUKHARI", "data/had_bukhari.js", "bkh") في app/src/main/java/com/zadmuslim/app2/Hadith.kt:87 · ملفات: data/had_bukhari.js	spec	—	نص بديل في الكود: "ملف هذا الكتاب غير متاح الآن"
@@ -74,7 +74,7 @@ guide	need("قسم", Guide.sections(Assets.guide).size)	spec	—	غير مقيس
 emergencyCorner	need("رقم", EmergencyCorner.count()) · EmergencyCornerScreen() في app/src/main/java/com/zadmuslim/app2/EmergencyCorner.kt:133	spec	—	اختر شركتك من القائمة
 themes22	need("سمة", Themes37.all().size) · Themes22Screen() في app/src/main/java/com/zadmuslim/app2/Themes22Screen.kt:29	spec	—	غير مقيس: حالة الفراغ جوه Themes22Screen — مش معلنة في أول 220 سطر
 hifz	HifzReviewScreen() في app/src/main/java/com/zadmuslim/app2/HifzReviewScreen.kt:37	spec	—	اكتب اسم اللي بتحفظه الأول
-khatma	KhatmaScreen() في app/src/main/java/com/zadmuslim/app2/KhatmaScreen.kt:35	spec	—	غير مقيس: حالة الفراغ جوه KhatmaScreen — مش معلنة في أول 220 سطر
+khatma	KhatmaScreen() في app/src/main/java/com/zadmuslim/app2/KhatmaScreen.kt:36	spec	—	غير مقيس: حالة الفراغ جوه KhatmaScreen — مش معلنة في أول 220 سطر
 takhrij	TakhrijScreen() في app/src/main/java/com/zadmuslim/app2/TakhrijScreen.kt:32	spec	—	نص بديل في الكود: "المطابقة عالية فقط: مفيش تخمين، ومفيش رقم حديث مش من الكتاب."
 onthisday	OnThisDay.pickFor(AppClock.today())?.title ?: OnThisDay.EMPTY · OnThisDayScreen() في app/src/main/java/com/zadmuslim/app2/OnThisDay.kt:120	spec	—	غير مقيس: حالة الفراغ جوه OnThisDayScreen — مش معلنة في أول 220 سطر
 facts	DailyFacts.pick(AppClock.today())?.title ?: DailyFacts.EMPTY · FactsScreen() في app/src/main/java/com/zadmuslim/app2/DailyFacts.kt:91	spec	—	غير مقيس: حالة الفراغ جوه FactsScreen — مش معلنة في أول 220 سطر

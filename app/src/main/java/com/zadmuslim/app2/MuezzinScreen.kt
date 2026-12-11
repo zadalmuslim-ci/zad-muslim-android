@@ -199,6 +199,10 @@ fun MuezzinScreen() {
         Text("المؤذن", style = MaterialTheme.typography.titleMedium)
         AdhanSettings(ctx) { preview(it) }
         Text("${ar(list.size)} صوتًا مسجّلًا • الافتراضي: القطامى", Modifier.testTag("muezzin_count"))
+        // 2026-12-11: مفيش أي ملف صوت في هذه النسخة. الشاشة تقولها صريحة بدل قائمة فاضية بلا تفسير.
+        if (list.isEmpty()) Text(
+            "الصوت مش مرفق بالنسخة دي — ملفات الأذان (res/raw/azan_*.ogg) مش موجودة، والإشعار هيستخدم نغمة النظام.",
+            style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = Pad.s8).testTag("muezzin_no_audio"))
 
         for (m in list) {
             Row(Modifier.padding(vertical = Pad.s4)) {
@@ -283,7 +287,7 @@ fun AdhanSettings(ctx: Context, onPreview: (String) -> Unit = {}) {
     val exactOk = PrayerAlarms.exactAllowed(ctx)
     Text(PrayerAlarms.status(ctx, if (scheduled < 0) -1 else scheduled), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("adhan_status"))
     if (!notifOk || !exactOk) {
-        Text(if (!notifOk) "الإشعارات ممنوعة — لن تظهر التنبيهات. افتح إعدادات النظام واسمح بها."
+        Text(if (!notifOk) "الإشعارات مقفولة — التنبيهات مش هتظهر. افتح إعدادات النظام واسمح بيها."
              else "المنبّه الدقيق مقفول — التنبيهات هتوصل متأخرة. افتح إعدادات النظام واسمح به.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("adhan_perm_warning"))
         ZadTextButton({

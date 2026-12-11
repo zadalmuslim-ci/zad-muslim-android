@@ -29,6 +29,8 @@ object Faults {
     const val MSG_HADITH = "تعذّر فتح كتب الحديث"
     const val MSG_BOOK = "تعذّر فتح الكتاب"
     const val MSG_BOOK_BAD = "تعذّر فتح الكتاب — الملف تالف أو ناقص"
+    /** 2026-12-11 (V5): الحزمة سليمة والكتاب أكبر من ذاكرة الجهاز — سطر مش اتهام بالتلف. */
+    const val MSG_BOOK_TOO_LARGE = "الكتاب ده أكبر من ذاكرة الجهاز — مقدرتش أفتحه"
     const val MSG_CAL = "تعذّر تحميل التقويم"
 
     /** The newest failure, shown as one line on the screen the reader is on. */

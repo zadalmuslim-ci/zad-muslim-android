@@ -25,6 +25,10 @@ class ZpkManifestException(m: String) : ZpkCorruptException(m)
 /** مدى مش موجود في الحزمة (طلب بره الحد) — مش تلف. */
 class ZpkRangeException(m: String) : ZpkCorruptException(m)
 
+/** 2026-12-11 (V5): ملف واحد أكبر من اللى ذاكرة الجهاز تحجزه مرة واحدة. الحزمة سليمة، والقراءة هى المرفوضة،
+ *  و`PackFault` بيحوّلها لسطر عربى. قبل كده كانت `ByteArray(f.len)` بتضرب `OutOfMemoryError` وتسقّط العملية. */
+class ZpkTooLargeException(m: String) : ZpkCorruptException(m)
+
 /** Kotlin reader for ZPK1 v2 — the only ZPK reader in this tree. Never extracts to disk.
  *  crc32 catches accidents only; the sha256 manifest check (setManifest) is what ties each file to the build. */
 class ZpkReader(private val ch: FileChannel, private val length: Long, cacheBudget: Long = 8L shl 20,
@@ -42,6 +46,10 @@ class ZpkReader(private val ch: FileChannel, private val length: Long, cacheBudg
     private val cLen: IntArray
     private val cCrc: IntArray
     private val files = HashMap<String, F>()
+    /** 2026-12-11 (V5): أطول مدخل فى الفهرس، معروف من الفهرس وقت الفتح قبل أى حجز. */
+    private var largest = 0L
+    /** سقف الحجز الواحد على ذاكرة العملية دى. */
+    private val entryLimit = EntryCap.limitFor(Runtime.getRuntime().maxMemory())
     private val verified = HashSet<String>()
     private val budget = maxOf(1L, cacheBudget)
     private val lru = object : LinkedHashMap<Int, ByteArray>(16, 0.75f, true) {}
@@ -122,6 +130,7 @@ class ZpkReader(private val ch: FileChannel, private val length: Long, cacheBudg
                 if (po != ppos || pl < 1 || pl > 1024 || po + pl > poolLen) throw bad("path table")
                 ppos += pl
                 if (st < 0 || ln < 0 || st + ln > total) throw bad("file $i range")
+                if (ln > largest) largest = ln
                 starts[i] = st; lens[i] = ln
                 val name = String(ia, poolStart + po.toInt(), pl.toInt(), Charsets.UTF_8)
                 if (!okPath(name)) throw bad("illegal path")
@@ -148,6 +157,16 @@ class ZpkReader(private val ch: FileChannel, private val length: Long, cacheBudg
 
     val paths: Set<String> get() = files.keys
     fun length(path: String): Long = (files[path] ?: throw java.io.FileNotFoundException(path)).len
+
+    /** أطول مدخل معلن فى الفهرس. معروف من الفتح، فالسقف بيتطبّق قبل أى `ByteArray`. */
+    val largestEntry: Long get() = largest
+    /** سقف الحجز الواحد على الجهاز ده (ربع ذاكرة العملية، بأرضية ١٦ ميجا). */
+    fun entryLimitBytes(): Long = entryLimit
+
+    /** بيرمي `ZpkTooLargeException` قبل الحجز لو المدخل فوق سقف الجهاز. */
+    private fun cap(path: String, f: F) {
+        EntryCap.refusal(f.len, entryLimit)?.let { throw ZpkTooLargeException(path + ": " + it) }
+    }
 
     /** True when this pack carries the entry (no decompression). */
     fun has(path: String): Boolean = files.containsKey(path)
@@ -238,12 +257,14 @@ class ZpkReader(private val ch: FileChannel, private val length: Long, cacheBudg
     fun readUnverified(path: String): ByteArray {
         val f = files[path] ?: throw java.io.FileNotFoundException(path)
         if (f.len > Int.MAX_VALUE) throw rng("file too large")
+        cap(path, f)
         return readRaw(f, 0, f.len.toInt())
     }
 
     fun readAll(path: String): ByteArray {
         val f = files[path] ?: throw java.io.FileNotFoundException(path)
         if (f.len > Int.MAX_VALUE) throw rng("file too large")
+        cap(path, f)
         verify(path, f); return readRaw(f, 0, f.len.toInt())
     }
 

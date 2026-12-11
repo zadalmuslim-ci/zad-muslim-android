@@ -89,7 +89,7 @@ object Backup {
         val lines = clean.split('\n')
         val magic = MAGIC_RE.matchEntire(lines[0].trim())
             ?: return reject(
-                BackupMessages.notBackup(if (lines[0].trim().startsWith(MAGIC)) "سطر الإصدار مش مقروء" else null)
+                BackupMessages.notBackup(if (lines[0].trim().startsWith(MAGIC)) "سطر الإصدار مش بيتقرأ" else null)
             )
         val version = magic.groupValues[1].toIntOrNull()
             ?: return reject(BackupMessages.notBackup("رقم إصدار مش صالح"))
@@ -135,12 +135,12 @@ object Backup {
 
         val sections = obj.obj("sections") ?: return reject(BackupMessages.badJson("مفيش أقسام"))
         val state = if (migrating) {
-            BackupStateCodec.decodeLenient(sections) ?: return reject(BackupMessages.badJson("قسم مش مقروء"))
+            BackupStateCodec.decodeLenient(sections) ?: return reject(BackupMessages.badJson("قسم مش بيتقرأ"))
         } else {
             for (name in BackupSchema.SECTIONS) {
                 if (!sections.has(name)) return reject(BackupMessages.missingSection(name))
             }
-            BackupStateCodec.decode(sections) ?: return reject(BackupMessages.badJson("قسم مش مقروء"))
+            BackupStateCodec.decode(sections) ?: return reject(BackupMessages.badJson("قسم مش بيتقرأ"))
         }
 
         return Outcome.Ok(

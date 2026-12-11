@@ -91,7 +91,7 @@ fun SelfCheckScreen() {
                     if (uri == null) note = "لم يتم اختيار ملف" else scope.launch {
                         val text = withContext(Dispatchers.IO) { Guard.safe("bak-read", "") {
                             ctx.contentResolver.openInputStream(uri)?.use { i -> String(i.readBytes()) } ?: "" } }
-                        note = if (text.isBlank()) "الملف مش مقروء" else BackupIo.importBody(text)
+                        note = if (text.isBlank()) "الملف مش بيتقرأ" else BackupIo.importBody(text)
                     }
                 }
                 ZadOutlinedButton(onClick = { save.launch("zad-backup.json") }, Modifier.testTag("export_settings")) { Text("تصدير الإعدادات") }

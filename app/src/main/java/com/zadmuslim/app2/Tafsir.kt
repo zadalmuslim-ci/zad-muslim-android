@@ -75,7 +75,10 @@ fun TafsirScreen(id: String) {
     val rows = remember(surahs) { surahs.mapIndexed { i, s -> Row("${i + 1}. ${s.name}") } }
     CategoryTemplate(rows, d = d, p = p) { r ->
         // فهرس محسوب من نص بلا فحص حدود: قائمة فاضية أو رقم أكبر من عدد السور = IndexOutOfBounds.
-        val idx = (r.title.substringBefore('.').toIntOrNull() ?: 1).coerceIn(1, maxOf(1, surahs.size))
+        // العنوان بلا رقم سورة = مفيش تفسير نعرضه. الأول كان بيرجع سورة ١ بصمت، فالتفسير يطلع غلط.
+        val idx = r.title.substringBefore('.').trim().toIntOrNull()
+            ?.takeIf { it in 1..maxOf(1, surahs.size) }
+            ?: return@CategoryTemplate listOf(Row("رقم السورة مش معروف في العنوان", "افتح السورة من الفهرس."))
         val s = surahs.getOrNull(idx - 1)
         if (s == null) emptyList() else Tafsir.ayahs(id, idx, s.verses.size).map { (a, t) ->
             Row("الآية $a", null, t ?: "لا يوجد تفسير لهذه الآية في " + Tafsir.title(id))

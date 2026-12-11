@@ -10,8 +10,8 @@ package com.zadmuslim.app2
  * the full-check screen is offered. Pure, so the rule is testable without Android.
  */
 object ContentGate {
-    const val SEALED = "المحتوى غير جاهز — هذه النسخة غير موقّعة بالمفتاح الصحيح. نزّل النسخة الأصلية."
-    const val PACKS = "المحتوى غير جاهز — الحزمة مقفولة. افتح الفحص الشامل وأرسل التقرير."
+    const val SEALED = "المحتوى مش جاهز — النسخة دي مش متوقّعة بالمفتاح الصح. نزّل النسخة الأصلية."
+    const val PACKS = "المحتوى مش جاهز — الحزمة مقفولة. افتح الفحص الشامل وابعت التقرير."
 
     /** The sentence to show on home, or null when the content is open and readable. */
     fun message(keyCount: Int, keyState: String, packsReady: Boolean, packError: String?): String? = when {

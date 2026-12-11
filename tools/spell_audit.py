@@ -836,10 +836,124 @@ def cmd_install(root):
 
 # ---------------------------------------------------------------- CLI
 
+
+# ---------------------------------------------------------------- نص الواجهة
+# تدقيق نص التطبيق المعروض (Compose + values/*.xml). التعديلات التلاتة المتفق عليها:
+#   ١) ${...} بيتشال بقوس متوازن — قوالب Kotlin مش نص معروض وبتولّد إنذارات كاذبة.
+#   ٢) قاعدة العامية (AR015) مش موجودة في المحرك ده أصلاً (بتاعة ar_rules.py)، فمفيش حاجة تتعطّل هنا؛
+#      اللي بيتعمل بدلها فحص خلط فصحى/عامي في نفس النص (MIX).
+#   ٣) \n و \t بيتحوّلوا مسافة قبل التدقيق.
+KT_LIT = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
+XML_LIT = re.compile(r'<string[^>]*>([^<]+)</string>')
+ARABIC = re.compile('[\u0621-\u064a]')
+LATIN_WORD = re.compile(r'[A-Za-z]{3,}')
+COLLOQ = re.compile(r'(?<![\u0621-\u064a])(مش|مفيش|اللي|باللي|جوه|دي|ده|كده|بس|أوي|خالص|بتاع|بتاعة|علشان|عشان|لسه|برضه|شغال|شغالة|هيوضح|هيفتح|هيتقبل|هتظهر|هتحتاج|بيتنسخ|بيتحقق|بتشتغل|اتغيّر|دوس|نزّل|بعدين)(?![\u0621-\u064a])')
+MSA = re.compile(r'(?<![\u0621-\u064a])(تعذّر|تعذر|جارٍ|يُرجى|يرجى|الرجاء|سيتم|تم|إذ|لقد|ليس|كي|حيث|بالإضافة|لديه|يمكنك|يتعيّن|ينبغي|بإمكانك|تستطيع|يجب|هذه|هذا|غير|التي|الذي|موقّعة|سليمة|مقروء|المختار|المتوقع|القبول|لاحقًا|حمّل|حدّث|أى)(?![\u0621-\u064a])')
+
+
+def strip_kotlin_templates(s):
+    """شيل ${...} بقوس متوازن."""
+    out, i = [], 0
+    while i < len(s):
+        if s.startswith('${', i):
+            depth, j = 1, i + 2
+            while j < len(s) and depth:
+                if s[j] == '{':
+                    depth += 1
+                elif s[j] == '}':
+                    depth -= 1
+                j += 1
+            out.append('X')
+            i = j
+        else:
+            out.append(s[i])
+            i += 1
+    return ''.join(out)
+
+
+def ui_strings(root):
+    """(ملف، سطر، النص) لكل نص عربي معروض في التطبيق."""
+    main = os.path.join(root, 'app', 'src', 'main')
+    rows = []
+    for dp, dn, fn in os.walk(main):
+        low = dp.replace(os.sep, '/')
+        if '/assets' in low or '/build' in low:
+            continue
+        for name in sorted(fn):
+            p = os.path.join(dp, name)
+            rel = os.path.relpath(p, root)
+            try:
+                txt = open(p, encoding='utf-8', errors='replace').read()
+            except OSError:
+                continue
+            if name.endswith('.kt'):
+                rx = KT_LIT
+            elif name.endswith('.xml') and 'values' in low:
+                rx = XML_LIT
+            else:
+                continue
+            for m in rx.finditer(txt):
+                body = m.group(1)
+                if ARABIC.search(body):
+                    rows.append((rel, txt[:m.start()].count('\n') + 1, body))
+    return rows
+
+
+def cmd_ui(root, out, min_freq=25):
+    """تدقيق نص الواجهة. بيرجّع 1 لو فيه خطأ حقيقي، 0 لو نضيف."""
+    os.makedirs(out, exist_ok=True)
+    try:
+        freq = load_freq(os.path.join(out, 'spell_freq.json'))
+    except Exception:
+        freq = Counter()
+    opts = {'min_freq': min_freq, 'vocalized': False}
+    strings = ui_strings(root)
+    ledger = os.path.join(out, 'ui_ledger.jsonl')
+    by_rule, fixes_n, reviews_n, mix_n, eng_n = Counter(), 0, 0, 0, 0
+    with open(ledger, 'w', encoding='utf-8') as lf:
+        for rel, line, raw in strings:
+            norm = strip_kotlin_templates(raw).replace('\\n', ' ').replace('\\t', ' ')
+            fixes, reviews = scan_line(norm, freq, opts)
+            recs = [('fix',) + r for r in fixes] + [('review',) + r for r in reviews]
+            if COLLOQ.search(norm) and MSA.search(norm):
+                recs.append(('review', 'MIX', 0, COLLOQ.search(norm).group(0), MSA.search(norm).group(0),
+                             'خلط فصحى وعامي في نفس النص'))
+            if not ARABIC.search(norm) and LATIN_WORD.search(norm):
+                recs.append(('review', 'ENG', 0, norm[:120], '', 'نص إنجليزي معروض للمستخدم'))
+            for kind, rule, col, orig, prop, why in recs:
+                # الكشيدة في نص الواجهة غالبًا وصل بادئة (الـAPK · بـKotlin · لـ٦٠٤ · هـ)،
+                # فقرار المالك إنها W مش E: بتنزل مراجعة مش خطأ.
+                if rule == 'R016':
+                    kind = 'review'
+                by_rule[rule] += 1
+                if kind == 'fix':
+                    fixes_n += 1
+                elif rule == 'MIX':
+                    mix_n += 1
+                elif rule == 'ENG':
+                    eng_n += 1
+                else:
+                    reviews_n += 1
+                lf.write(json.dumps({'file': rel, 'line': line, 'kind': kind, 'rule': rule,
+                                     'col': col, 'orig': orig, 'prop': prop, 'why': why,
+                                     'text': raw[:300]}, ensure_ascii=False, sort_keys=True) + '\n')
+    summary = {'schema': 'ui-audit/1', 'strings': len(strings), 'fixes': fixes_n,
+               'reviews': reviews_n, 'mix': mix_n, 'english': eng_n,
+               'by_rule': dict(sorted(by_rule.items()))}
+    with open(os.path.join(out, 'ui_summary.json'), 'w', encoding='utf-8') as fh:
+        json.dump(summary, fh, ensure_ascii=False, indent=1, sort_keys=True)
+    print('# نص الواجهة: %d نص · أخطاء حقيقية %d · مراجعة %d · خلط فصحى/عامي %d · إنجليزي ظاهر %d'
+          % (len(strings), fixes_n, reviews_n, mix_n, eng_n))
+    for rule, n in sorted(by_rule.items()):
+        print('  %-5s %d' % (rule, n))
+    print('السجل: %s' % ledger)
+    return 1 if fixes_n else 0
+
+
 def main():
     ap = argparse.ArgumentParser(description='تدقيق إملائي حتمي لنصوص الكتب')
     ap.add_argument('cmd', choices=['freq', 'audit', 'report', 'patch', 'verify', 'pin',
-                                    'gate', 'install', 'all'])
+                                    'gate', 'install', 'all', 'ui'])
     ap.add_argument('root', nargs='?', default='.')
     ap.add_argument('--out', default='/tmp/spell')
     ap.add_argument('--freq', default=None)
@@ -852,6 +966,8 @@ def main():
         return cmd_gate(a.root)
     if a.cmd == 'install':
         return cmd_install(a.root)
+    if a.cmd == 'ui':
+        return cmd_ui(a.root, a.out, a.min_freq)
     src = CL.Source(a.root)
     if a.cmd in ('freq', 'all'):
         cmd_freq(src, a.out)

@@ -25,7 +25,7 @@ import kotlinx.coroutines.withContext
 /**
  * تخريج الحديث: المستخدم بيكتب حديثًا أو جزءًا منه، والشاشة تقول له في أي كتب وأبواب ورد وبرقمه في كل كتاب.
  *
- * كل الأرقام اللي بتظهر جاية من ملفات الكتب نفسها. لو المطابقة مش عالية، الشاشة بتقول «مفيش تطابق موثوق»
+ * كل الأرقام اللي بتظهر جاية من ملفات الكتب نفسها. لو المطابقة مش عالية، الشاشة بتقول «مفيش تطابق مضبوط»
  * ومش بتعرض أقرب حاجة شبهه — التخمين في حديث النبي أخطر من إننا نقول مش عارفين.
  */
 @Composable
@@ -88,7 +88,7 @@ fun TakhrijScreen() {
         if (r != null && r.booksMissing > 0) {
             item(key = "m") {
                 Text(
-                    "حزمة المحتوى فيها " + ar(r.booksMissing) + " كتاب مش مقروء دلوقتي — استورد حزمة المحتوى وارجع",
+                    "حزمة المحتوى فيها " + ar(r.booksMissing) + " كتاب مش بيتقرأ دلوقتي — استورد حزمة المحتوى وارجع",
                     color = p.inkMuted, fontSize = Type.caption,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = Pad.s12, vertical = Pad.s4)
                         .testTag("takhrij_missing"),
@@ -122,7 +122,7 @@ fun TakhrijScreen() {
         if (r != null && !r.reliable && r.reason.isNotEmpty()) {
             item(key = "none") {
                 Text(
-                    "مفيش تطابق موثوق. جرّب جزءًا أطول من نص الحديث، أو اكتبه من غير تشكيل.",
+                    "مفيش تطابق مضبوط. جرّب جزء أطول من نص الحديث، أو اكتبه من غير تشكيل.",
                     color = p.inkMuted, fontSize = Type.caption,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = Pad.s12, vertical = Pad.s6)
                         .testTag("takhrij_none"),

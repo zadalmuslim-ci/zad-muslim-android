@@ -34,7 +34,7 @@ object FolkSira {
     const val LIC = "CC BY-NC-SA 4.0 — عبر مشروع OpenITI"
 
     /** نص البانر النهائي: يُعرض مرة واحدة على القسم كله. */
-    const val MISSING = "السير الأصلية الكاملة لعنترة والظاهر بيبرس وسيف بن ذي يزن مش متاحة بترخيص مفتوح في نسخة سليمة. المتاح نسخ مسح آلي غير مصحّحة فيها أخطاء بالآلاف، فمش بنعرضها. النص المعروض هنا تعريف بالسيرة مش السيرة نفسها.\n" + "سيرة سيف بن ذي يزن نفسها موجودة كاملة جوه «سيرة الملوك التباعنة» في قسم «متاح كاملًا»."
+    const val MISSING = "السير الأصلية الكاملة لعنترة والظاهر بيبرس وسيف بن ذي يزن مش متاحة بترخيص مفتوح في نسخة مظبوطة. اللي موجود نسخ مسح آلي غير مصحّحة فيها أخطاء بالآلاف، فمش بنعرضها. النص اللي معروض هنا تعريف بالسيرة مش السيرة نفسها."
 
     class Entry(val key: String, val name: String, val note: String, val lic: String, val available: Boolean)
 
@@ -97,7 +97,7 @@ fun FolkSiraScreen() {
                     }
                 }
                 item(key = "have_not") {
-                    ZadGroup(d, p, title = "غير متاح بترخيص مفتوح", tag = "folksira_have_not") {
+                    ZadGroup(d, p, title = "مش متاح بترخيص مفتوح", tag = "folksira_have_not") {
                         FolkSira.unavailable.forEachIndexed { i, e ->
                             ZadRow(
                                 d = d, p = p, icon = ZadIcons.BOOK,

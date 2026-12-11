@@ -118,6 +118,7 @@ object Packs {
     /** سبب عربي واضح لفشل فتح حزمة — «المفتاح مش محمّل» غير «الحزمة تالفة» غير «الختم مش بيتفتح». */
     fun reasonOf(e: Throwable): String = when (e) {
         is zpk.ZpkNoKeyException -> "المفتاح مش محمّل — المحتوى سليم"
+        is zpk.ZpkTooLargeException -> "الحزمة فيها كتاب أكبر من ذاكرة الجهاز"
         is zpk.ZpkSealException -> "الختم مش بيتفتح — مفتاح غلط أو حزمة اتغيّرت"
         is zpk.ZpkCorruptException -> "الحزمة تالفة"
         else -> "فشل فتح الحزمة: " + e.javaClass.simpleName
@@ -168,6 +169,16 @@ object Packs {
             // Only the packs this build ships decide readiness. The retired legacy packs stay null and are never
             // counted: a null reader there used to hold the whole gate shut on every build.
             ready = BookPack.newReader != null && BookPack.fatawaReader != null
+            // 2026-12-11 (V5): أطول مدخل فى كل حزمة و سقف الجهاز، قبل أى حجز. الفهرس معروف من الفتح،
+            // فالسطر ده بيقول للمستخدم مقدّمًا إن فيه كتاب مش هيتفتح على الجهاز ده — بدل OOM عند الضغط.
+            var tooLarge = false
+            for ((n, r) in listOf("oi_new6.pack" to BookPack.newReader, "fatawa_plain.pack" to BookPack.fatawaReader, "corpus" to BookPack.corpusReader)) {
+                val rr = r ?: continue
+                val over = rr.largestEntry > rr.entryLimitBytes()
+                if (over) tooLarge = true
+                ErrLog.log("PACK", "entry sizes $n largest=" + rr.largestEntry + " limit=" + rr.entryLimitBytes() + " over=" + over)
+            }
+            if (tooLarge) error = PackFault.TOO_LARGE
             ErrLog.log("PACK", "init: done ${ms()} ms ready=$ready corpus=$corpusReady new=" + (BookPack.newReader != null) + " fatawa=" + (BookPack.fatawaReader != null))
             step = "finished"
             if (!ready) error = "pack open failed"

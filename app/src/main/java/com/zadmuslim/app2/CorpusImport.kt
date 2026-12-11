@@ -184,7 +184,7 @@ fun CorpusImportScreen() {
     Column(Modifier.fillMaxSize()) {
         Text("ملف المحتوى (كتب التراث)", style = ZadStyle(ZadIdentity.Role.HEADLINE, d))
         Text("التطبيق محتاج ملف واحد اسمه ${CorpusImport.name}، حجمه ${CorpusImport.sizeLine()}، فيه ${1724} ملف من كتب التراث.")
-        Text("اضغط «استيراد» واختر الملف من التنزيلات. يُنسخ مرة واحدة في مجلد التطبيق، ومحتاجهوش تاني. لا يوجد أي صلاحية تخزين: التطبيق بيقرأ الملف اللي بتختاره بنفسك بس.")
+        Text("دوس «استيراد» واختار الملف من التنزيلات. بيتنسخ مرة واحدة في مجلد التطبيق، ومش هتحتاجه تاني. التطبيق مش محتاج أي صلاحية تخزين: بيقرأ الملف اللي بتختاره انت بس.")
         Text("يتحقق من بصمة الملف قبل القبول، فلو الملف ناقص أو متغيّر لن يُقبل.")
         if (CorpusImport.busy) {
             LinearProgressIndicator(progress = { CorpusImport.progress }, modifier = Modifier.fillMaxWidth().testTag("import_progress"))
@@ -193,7 +193,7 @@ fun CorpusImportScreen() {
         // المحتوى فوق والإجراء الأساسي على الحافة السفلية في مدى الإبهام (G94).
         Spacer(Modifier.weight(1f))
         CorpusImport.message?.let { Text(it, style = ZadStyle(ZadIdentity.Role.BODY, d)) }
-        ZadTextButton(onClick = { CorpusImport.skipped = true; CorpusImport.needed = false /* safe-main: Compose click handler runs on the main thread */ }, modifier = Modifier.testTag("import_skip")) { Text("لاحقًا (التطبيق سيفتح بما داخل الـAPK)") }
+        ZadTextButton(onClick = { CorpusImport.skipped = true; CorpusImport.needed = false /* safe-main: Compose click handler runs on the main thread */ }, modifier = Modifier.testTag("import_skip")) { Text("بعدين (التطبيق هيفتح باللي جوه الـAPK)") }
         if (!CorpusImport.busy) {
             ZadBottomAction {
                 ZadFilledButton(onClick = { pick.launch(arrayOf("*/*")) }, modifier = Modifier.testTag("import_button"), kind = HapticKind.COMMIT) { Text("استيراد") }

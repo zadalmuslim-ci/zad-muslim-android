@@ -313,12 +313,12 @@ object KeyHolder {
             keys = SoftKeys(); readOnly = false; persistent = false; why = ""; ErrLog.log("KEYS", "test runtime: in-memory key, nothing written to disk"); return
         }
         // No key file, ever: read-only with a reason the user can see, never a silent weak key.
-        keys = SoftKeys(); readOnly = true; persistent = false; why = "المفتاح غير متاح — التفضيلات للقراءة فقط"
+        keys = SoftKeys(); readOnly = true; persistent = false; why = "المفتاح مش موجود — التفضيلات للقراءة بس"
         ErrLog.log("KEYS", "Android Keystore failed: preferences are read-only, no key file is written")
     }
 
     /** The state a device reaches when the Keystore fails. Tests only. */
-    internal fun simulateKeystoreFailure() { keys = SoftKeys(); readOnly = true; persistent = false; why = "المفتاح غير متاح — التفضيلات للقراءة فقط" }
+    internal fun simulateKeystoreFailure() { keys = SoftKeys(); readOnly = true; persistent = false; why = "المفتاح مش موجود — التفضيلات للقراءة بس" }
     internal fun resetAfterTest() { keys = SoftKeys(); readOnly = false; persistent = false; why = "" }
     /** A key that pretends to survive a restart, so the keys.enc path can be measured on the JVM. Tests only. */
     internal fun persistentForTest() = keysForTest(SoftKeys(), true)

@@ -153,14 +153,14 @@ fun EmergencyCornerScreen() {
     LazyColumn(Modifier.fillMaxSize().padding(Pad.s8).testTag("emergency_corner")) {
         item {
             Column(Modifier.padding(bottom = Pad.s12)) {
-                Text(model.title, style = MaterialTheme.typography.titleLarge)
+                Text(model.title.ifBlank { "ركن الطوارئ" }, style = MaterialTheme.typography.titleLarge)
                 Text("${model.sections.size} قسم · ${model.sections.sumOf { s -> s.rows.count { it.number.isNotBlank() } }} رقم · ${model.emails.size} بريد · ${model.directories.size} جهة · ${model.unconfirmed.size} غير مؤكد",
                     style = MaterialTheme.typography.bodySmall)
             }
         }
         for (s in model.sections) {
             item {
-                Text(s.title, style = MaterialTheme.typography.titleMedium,
+                Text(s.title.ifBlank { "قسم ${s.id}" }, style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(top = Pad.s12, bottom = Pad.s4).testTag("sec_" + s.id))
             }
             for (r in s.rows) {

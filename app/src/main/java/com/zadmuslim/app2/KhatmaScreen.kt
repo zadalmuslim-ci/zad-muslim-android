@@ -1,6 +1,7 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -149,11 +150,16 @@ fun KhatmaScreen() {
         }
         when (s) {
             is Khatma.State.Planned -> {
+                // 2026-12-11: البند الفاضل من التكليف — «خطة الختمة» كانت بتعرض الورد وتعدّه بس ومش بتوصل
+                // للمصحف. صفحة اليوم = plan.nextPage (الصفحة الواقف عليها)، ونفس نمط ورد المراجعة:
+                // WirdKhatma.kt:113-115 → Nav.go("mushaf", page).
+                val todayPage = s.plan.nextPage.coerceIn(1, Khatma.TOTAL_PAGES)
                 item(key = "plan") {
                     ZadCard(
                         d, p,
                         Modifier.fillMaxWidth().padding(horizontal = dpx(d.rowPadDp), vertical = dpx(ZadIdentity.space(1)))
-                            .testTag("khatma_plan"),
+                            .testTag("khatma_plan")
+                            .clickable { Nav.go("mushaf", todayPage) },
                     ) {
                         ZadType("ورد النهاردة", ZadIdentity.Role.LABEL, d, p.inkMuted, tag = "khatma_portion_head")
                         ZadType(ar(s.portion) + " صفحة", ZadIdentity.Role.DISPLAY, d, p.primary, tag = "khatma_portion")
@@ -170,6 +176,11 @@ fun KhatmaScreen() {
                             ZadIdentity.Role.LABEL, d, p.inkMuted,
                             tag = "khatma_finish",
                         )
+                        Spacer(Modifier.height(dpx(ZadIdentity.space(1))))
+                        ZadTextButton(
+                            onClick = { Nav.go("mushaf", todayPage) },
+                            modifier = Modifier.fillMaxWidth().testTag("khatma_open_mushaf"),
+                        ) { Text("افتح المصحف عند صفحة " + ar(todayPage)) }
                     }
                 }
                 item(key = "advance") {
