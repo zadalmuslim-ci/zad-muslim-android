@@ -72,6 +72,33 @@ fun assetText(ctx: android.content.Context, p: String, preferVol: Boolean = fals
     return null
 }
 
+/** نفس `assetText` بالحرف بس للبايتات: نفس ترتيب المتغيرات، نفس سقف `MAX_CONTENT`، نفس رفض
+ *  الملف اللي بصمته ما بتطابقش. الملفات المضغوطة (`lzma`) مش نص، فمحتاجة المسار ده. */
+fun assetBytes(ctx: android.content.Context, p: String, preferVol: Boolean = false): ByteArray? {
+    val variants = AssetPaths.variants(p, preferVol)
+    val tag0 = if (variants[0].startsWith("vol/")) "assets.vol" else "assets.root"
+    var err: Exception? = null
+    for (v in variants) {
+        val tag = if (v.startsWith("vol/")) "assets.vol" else "assets.root"
+        try {
+            when (val r = SafeRead.bytes(ctx.assets.open(v), SafeRead.MAX_CONTENT)) {
+                is Res.Ok -> {
+                    val ok = VolIntegrity.verify(v, r.v)
+                    if (ok == false) {
+                        ErrLog.log("VOL", v + " does not match its pin")
+                        Faults.bad(tag, Faults.MSG_CONTENT, java.io.IOException(v + ": integrity mismatch"))
+                        return null
+                    }
+                    return r.v
+                }
+                is Res.Bad -> err = java.io.IOException("$v: " + r.reason)
+            }
+        } catch (e: Exception) { err = e }
+    }
+    Faults.bad(tag0, Faults.MSG_CONTENT, err ?: java.io.IOException("$p: not found in any asset variant"))
+    return null
+}
+
 class MainActivity : ComponentActivity() {
     /** Everything that reads files or parses data. Runs on a background thread, never on the main thread. */
     /** Number of content files that failed to load on the last attempt, so the UI can say so instead of hanging. */
@@ -155,6 +182,7 @@ class MainActivity : ComponentActivity() {
         Assets.hijri = txtG("hijri.js"); Assets.events = txtG("events.js"); Assets.guide = txtG("guide.js")
         Assets.holidays = txtG("holidays_declared.js")
         BookPack.assetLoader = { p -> assetText(applicationContext, p, preferVol = true) }
+        BookPack.assetBytesLoader = { p -> assetBytes(applicationContext, p, preferVol = true) }
         BookPack.rootLoader = { p -> assetText(applicationContext, p) }
         // Each step in its own guard: one failure must not skip the import screen (a missing corpus would then be silent).
         Thread {

@@ -5,7 +5,7 @@
 c17818f5259bbfab83527a3356ab226999fde85cdac440e6b23837f6eec12269  ./.github/workflows/measures.yml
 f7a56b4d4571d284c19fc3d75f6790a7c3ed614b59c6af8709c5a2dccefe29ec  ./.github/workflows/motion.yml
 5ab7da7bd4d970809b0a68f99126fb266635a8921331c3700a9dfb69be961703  ./.github/workflows/release-size.yml
-5c5456844009a1a1acbfc1f15fa4f519476a1b90a08806c58bd4bf3eaa3a58df  ./.github/workflows/single-test.yml
+edf58b92ec0796dd2322316ef8cde13a928849f1a52971f0803475a84304312f  ./.github/workflows/single-test.yml
 aed94b8aa553a645be1c1ee97ef4aadd86f2a5f7eb1b2428aa0f9dfc2d138c21  ./.github/workflows/spell-report.yml
 05b9a95b001a16f0e71426b11510f0aa10782db6facb5eb5b8d1725dc004ffaa  ./.github/workflows/verify.yml
 77003c89d1580af97ba4ebbc048c444f4943dea80e658f048994c4232cd3365f  ./.gitignore
@@ -387,7 +387,7 @@ d0ba068313eb9fd2453696f33d1e1b7e7e429865aadcc1baa1dd8d1571b7eaa0  ./app/src/main
 3c713a6be40fe25730a5ff6b71e93fb86497c0be7ac3fcade6b786f8e2b73d0f  ./app/src/main/java/com/zadmuslim/app2/BatteryAudit.kt
 e7cafce6471634dd43da507cf741b642399ae77e84a3bbc4ea191fa586d14657  ./app/src/main/java/com/zadmuslim/app2/BigClearMode.kt
 42ac7ac06ba4a89d23253b91f033af153a84218c6644c76ae9e98809ede975ea  ./app/src/main/java/com/zadmuslim/app2/BioPrompt.kt
-144f61b1461c1501977903b6a47543872439e29319043ed2de8e019e174ee5cc  ./app/src/main/java/com/zadmuslim/app2/Books.kt
+b3f3bd8a2aa8153a57d1924f820a412bea3be364003846cc514e5b3eae1a30c1  ./app/src/main/java/com/zadmuslim/app2/Books.kt
 1efe0df2d2ce77791954fb51f974ac0e9f68136c39b7757fd3d884b5a9740241  ./app/src/main/java/com/zadmuslim/app2/CalSettings.kt
 ceb3701fb3c2ef270e5b0e030161bad280b2a256ff3c0f06583deb9b53997696  ./app/src/main/java/com/zadmuslim/app2/Calendars.kt
 81d4e581b9dd58d2d67cd24e2bbc7df380e8f27c4da7d4f55002d68c1947c709  ./app/src/main/java/com/zadmuslim/app2/Casts.kt
@@ -455,7 +455,7 @@ b8deec495e22f3deef9de18fed18e82faba4246557297bd9d7a082017d65dca0  ./app/src/main
 83e24cb7d958f78be596963ddd8cec8ca26385ee678527d72b737fab2ef57dab  ./app/src/main/java/com/zadmuslim/app2/Licences.kt
 769d84c2c80d8c61b264e93da08d8795c743689735a2e16c47e77e7aa2fa0f2d  ./app/src/main/java/com/zadmuslim/app2/LockPolicy.kt
 0394f0dabe079e22237dddaaf6bb5cb00b856a82c9f94d4604b5a321c6630331  ./app/src/main/java/com/zadmuslim/app2/LogRedact.kt
-6fec94fe58b0e0c1f062b08f95aca4778a529ae6d8dabb894b59e90b1d29209c  ./app/src/main/java/com/zadmuslim/app2/MainActivity.kt
+46e58d22411f4c3620b465d65544daefa1b7bfdfe76c61a584df3e98c38404bc  ./app/src/main/java/com/zadmuslim/app2/MainActivity.kt
 da37b3984b9f8c573255d90670b108e092bb8f9dcefb8300ba137e1f58eb0a15  ./app/src/main/java/com/zadmuslim/app2/Masjid.kt
 bfe9b09d58c7896dbe2c10fb16662f15823b311b64b9d14a791191fcbb597fb0  ./app/src/main/java/com/zadmuslim/app2/MasjidScreen.kt
 abdfa33dfef0294c1a3d4c060f583b9aa312f0c5188bbc5021d0f72c2d8e1abf  ./app/src/main/java/com/zadmuslim/app2/MonthGrid.kt
@@ -831,6 +831,8 @@ f93e16129c0ad538413c3803bf671c69b411ac36e3792642882ebece39a5a835  ./app/src/test
 1d56c00ef053f46d3d84efcbe170cd29eafafefb162a3936461e6020ca12b74d  ./app/src/test/java/com/zadmuslim/app2/BehaviorCoverageTest.kt
 8794aeff3367a56e52595a1668052ceb35b8511429bebbda709f5c88e5c2b985  ./app/src/test/java/com/zadmuslim/app2/BioPromptTest.kt
 3c50f7a7c84dde257d30e141c6155de0afeee3fe75e3fb8844766552c8c02330  ./app/src/test/java/com/zadmuslim/app2/BiometricLockFailClosedTest.kt
+51ffb28f1e67e4e676492d38502ea5b8d2030870032284e84f95b032f0ee83f5  ./app/src/test/java/com/zadmuslim/app2/BookOpenMatrix.kt
+f92ff4aace3137f7dd612ffe686684fd9a64e07b7fc81ba322ba73704f1967e0  ./app/src/test/java/com/zadmuslim/app2/BookOpenMatrixTest.kt
 4a5d992982728e6025c9b9ad1ff8285446ea9b51e5ea294f2db39abbdab3e492  ./app/src/test/java/com/zadmuslim/app2/BooksDiffTest.kt
 b6c463d6439953069d7151b1688bbdcfde280785b2ed39ce67465b8bb6c072b6  ./app/src/test/java/com/zadmuslim/app2/BooksPack20261206Test.kt
 ee9888a0ed271b7cce839512b5a397262a101ee7b20585fffcbc0d5516d4e53d  ./app/src/test/java/com/zadmuslim/app2/BootRearmTest.kt

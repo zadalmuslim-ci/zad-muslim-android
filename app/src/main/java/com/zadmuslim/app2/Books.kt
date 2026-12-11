@@ -122,6 +122,8 @@ object BookPack {
      *  فلو نفس المسار موجود في أكتر من حزمة، النسخة دي هي اللي بتظهر — هي أحدث نسخة مُنسَّقة. */
     @Volatile var coreReader: zpk.ZpkReader? = null
     @Volatile var assetLoader: ((String) -> String?)? = null
+    /** نفس عقد `assetLoader` بس بالبايتات — المسار اللي `volumeBytes` بيحتاجه. حزمة `.lzma` مش نص. */
+    @Volatile var assetBytesLoader: ((String) -> ByteArray?)? = null
     /** Root assets loader (files shipped at the assets root, e.g. had_arbaeen.js). */
     @Volatile var rootLoader: ((String) -> String?)? = null
     /**
@@ -146,7 +148,13 @@ object BookPack {
                 null
             }
         }
-        return null
+        // 2026-12-11: مفيش حزمة فيها الملف — الأصول مصدر محتوى زي أي مصدر. قبل كده كان بيرجع null
+        // و١٥ كتاب نسختهم الوحيدة في الأصول كانوا بيفتحوا شاشة فاضية.
+        val a = assetBytesLoader ?: return null
+        return try { a(path) } catch (e: Exception) {
+            ErrLog.log("BOOKS", "asset bytes failed: " + path)
+            null
+        }
     }
     /** Can this file be read right now from anything the app already has open (its own packs, or the imported
      *  corpus)? The library asks this before a tap, to say which books arrive with the content pack. */

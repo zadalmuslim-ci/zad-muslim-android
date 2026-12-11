@@ -28,6 +28,9 @@ class BookOpenMatrixTest {
         assertTrue("الكتالوج مش موجود: " + catalogue.absolutePath, catalogue.isFile)
         val ctx = RuntimeEnvironment.getApplication()
         Packs.init(ctx)
+        // نفس التسليك اللي MainActivity بيعمله — التست لازم يمشي نفس مسار الشاشة، مش مسار أسهل.
+        BookPack.assetLoader = { p -> assetText(ctx, p, preferVol = true) }
+        BookPack.assetBytesLoader = { p -> assetBytes(ctx, p, preferVol = true) }
 
         val rows = BookOpenMatrix.measure(catalogue.readText(Charsets.UTF_8))
         assertTrue("الكتالوج فاضي — القياس أعمى", rows.isNotEmpty())
