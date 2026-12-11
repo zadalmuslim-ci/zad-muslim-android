@@ -106,6 +106,14 @@ fun LibTextSearchPane(lib: OiLib, oiIndexJs: String, tag: String, state: LibSear
             color = bar, fontSize = Type.caption,
             modifier = Modifier.padding(vertical = Pad.s4).testTag(tag + "_libsearch_state")
         )
+        ZadListState(
+            count = state.hits.size,
+            modifier = Modifier.fillMaxSize(),
+            // البحث هنا فعليًا async (withContext(Default) على كل المكتبة)، فالتحميل حقيقي مش سبينر وهمي.
+            loading = state.running && state.hits.isEmpty(),
+            emptyTitle = if (state.q.isBlank()) "اكتب كلمة تدوّر بيها" else "مفيش نتايج للكلمة دي",
+            emptyBody = if (state.q.isBlank()) null else "جرّب كلمة أقصر أو بدون تشكيل",
+        ) {
         LazyColumn(Modifier.fillMaxSize().testTag(tag + "_libsearch_hits"), state = state.list) {
             items(state.hits.size, key = { it }) { i ->
                 val h = state.hits[i]
@@ -116,6 +124,7 @@ fun LibTextSearchPane(lib: OiLib, oiIndexJs: String, tag: String, state: LibSear
                         modifier = Modifier.testTag(tag + "_hit_text_" + i))
                 }
             }
+        }
         }
     }
 }

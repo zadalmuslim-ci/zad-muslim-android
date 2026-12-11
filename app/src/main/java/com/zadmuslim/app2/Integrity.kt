@@ -15,7 +15,7 @@ object Integrity {
     val CORPUS_PACKS = listOf("fatawa_plain.pack", "oi_new6.pack")   // alphabetical, fixed: the two packs this build ships
 
     val FILES: Map<String, Pair<String, Long>> = mapOf(
-        "LICENSES.txt" to Pair("b4a12268e2194330a6287b9657411a6c2349a7c26cbe6b98a3888ddb7df92b18", 424329L),
+        "LICENSES.txt" to Pair("90314c37fb5c4dc9f6b364848c6aac659b60377095bc53338a2bbb7a798a7220", 426213L),
         "MISSING_BOOKS.txt" to Pair("f67f93390ca5bfd45f2d2684c0bb881e665625fb4255d5ca0aed366066e5fc50", 1929L),
         "REPAIR2_REPORT.json" to Pair("6476b9940be294ef2e6f7dbac2fe655d9291b2bffd6cb4dc89d4b6442edafa7d", 11905L),
         "adhan/muezzins.json" to Pair("d7a79ba74c309177e4384d4f3419e2d3ccd3318a432026d44d2ee561f841c309", 2889L),
@@ -32,7 +32,7 @@ object Integrity {
         "content1.js" to Pair("099d9c1b22cb33a4891c8d8cf945e8a0bcd617f29fd2179861d00510f291c26c", 34462L),
         "content2.js" to Pair("83e817c282b9111ac8ae8a5c03d80bb4c54a4fff18846428248712660e3e5acb", 22740L),
         "content3.js" to Pair("50803d271a06635902390bfe9e9a9f44a8f014d6ca731c2627a07bfc30e22559", 37575L),
-        "content_manifest.txt" to Pair("3c16ff1419fa0ec2ba678f952098cf68f421641d3d9f66a95c50e95083c1b9e3", 37166L),
+        "content_manifest.txt" to Pair("7ab3d0c0bbad06e1f4e3d6cf30e78f1156cf84fbac92a33cf63eaf071af81510", 37166L),
         "data/content-lines.json" to Pair("921639486f230dd39a06925a9ea0a4e3c91c7fb657122b38447ba49cc0217ee1", 6534L),
         "data/oi_lz/dalayl01.lzma" to Pair("749cf9fdefa6604d41771b918db692e90348a681cd187457acc7ada73bcff019", 272229L),
         "data/oi_lz/dalayl02.lzma" to Pair("3a83bcd8360004f73b8a5753e0225d4593e4a376def285045dec47ff36723fc3", 268556L),
@@ -337,7 +337,7 @@ object Integrity {
         "data/omda.js" to Pair("5a4272bd948faec95a9b4dea4ac13a6dab6690930bcda547ba7a313d47dc115b", 811263L),
         "data/qis.js" to Pair("cf917ce37c73108999a663ca523ee356117dc77c4834a0720bb6d06bd0fa4fbb", 1511816L),
         "data/tafsir_baghawi.js" to Pair("54a19529c3267fe41b6c7ae1a18f939b30cd72a67452b09910a0dab5e13c3073", 38342292L),
-        "data/tafsir_jalalayn.js" to Pair("8bd113c0ea4fb2e7aa70689134565e765dafdd0cf014ae1421e9aea339ead193", 2804465L),
+        "data/tafsir_jalalayn.js" to Pair("6bcaa4f22fb366969a64aad2428690629c14304e19a1e22982426cd4d3500fbf", 2057535L),
         "data/tafsir_mokhtasar.js" to Pair("bf31414d8b0ad2109d0391e660b10d786d84a5358c05e3d45547ef52d00b5c52", 1971133L),
         "data/tafsir_muyassar.js" to Pair("0f7ea7ef90f90cf0f306f21862df84862a55260def155f5f087f33ec4bbf3f37", 2863811L),
         "manifest.json" to Pair("78a10c9a4c398bdb0a41b2311f15569ed857f4664bde7a27694105227d3133da", 26349L),

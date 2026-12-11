@@ -3058,7 +3058,7 @@ def G68(root):
     if errors:
         return False, " | ".join(errors)[:400]
     return True, ("الجدول 604 صفحة بالتوزيع المقيس · FIXED_LINES=15 · SIZE_RATIO=0.036 · "
-                  "HEIGHT_FILL=0.94 · KASHIDA_MAX=8 · PAGE_TEXT_W_F=%s" % _G68.BLOCK_FRACTION)
+                  "HEIGHT_FILL=0.94 · KASHIDA_MAX=%d · PAGE_TEXT_W_F=%s" % (_G68.KASHIDA_MAX, _G68.BLOCK_FRACTION))
 
 
 def G69(root):

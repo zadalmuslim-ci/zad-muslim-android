@@ -113,3 +113,63 @@ jobs:
             shots-out/
             ${{ runner.temp }}/shots.log
           if-no-files-found: warn
+
+  char-gate:
+    name: "بوابة الأخطاء الحرفية في أقواس الآيات"
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+
+      # التست الذاتي الأول: لو البوابة نفسها معطّلة، باقي الخطوات مش بتشهد بحاجة.
+      - name: التست الذاتي للبوابة (٦ حالات)
+        run: python3 tools/tafsir_char_gate.py --selftest --quran app/src/main/assets/quran.js
+
+      # الجلالين: بوابة. أي فرق حرف واحد = فشل، والملف بيتحفظ كـartifact.
+      - name: بوابة — الجلالين (حرف بحرف)
+        run: |
+          python3 tools/tafsir_char_gate.py \
+            --file app/src/main/assets/vol/data/tafsir_jalalayn.js \
+            --quran app/src/main/assets/quran.js \
+            --tsv jalalayn-char.tsv
+
+      # البغوي: تقرير مش بوابة — أقواسه المدورة فيها اقتباسات المفسر، فالفشل هنا
+      # بيسمّي الأخطاء ويمشي، ومش بيوقف الشحن. القرار: ١١ ديسمبر ٢٠٢٦.
+      - name: تقرير — البغوي (أقواس مدورة، مش بوابة)
+        continue-on-error: true
+        run: |
+          python3 tools/tafsir_char_gate.py \
+            --file app/src/main/assets/vol/data/tafsir_baghawi.js \
+            --quran app/src/main/assets/quran.js \
+            --parens --tsv baghawi-char.tsv || true
+
+      - name: التست الذاتي لبوابة الاقتباس (٦ حالات)
+        run: python3 tools/tafsir_quote_gate.py --selftest
+
+      # «كلام مش قرآن جوّه قوس» + رمز U+FDFA: بوابة للجلالين (صفر كلمة بره القرآن).
+      - name: بوابة — كلام المفسر جوّه قوس الآية (الجلالين)
+        run: |
+          python3 tools/tafsir_quote_gate.py \
+            --file app/src/main/assets/vol/data/tafsir_jalalayn.js \
+            --quran app/src/main/assets/quran.js
+
+      - name: الأرقام في ملخّص التشغيل
+        if: always()
+        run: |
+          for f in jalalayn-char.tsv baghawi-char.tsv; do
+            if [ -f "$f" ]; then
+              echo "$f: $(( $(wc -l < "$f") - 1 )) صف فرق حرفي" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "$f: صفر فرق (أو البوابة ماشتغلتش — شوف اللوج)" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tafsir-char-defects
+          path: "*-char.tsv"
+          if-no-files-found: warn
