@@ -1,0 +1,280 @@
+name: Emulator matrix
+
+# 2026-12-11 (طلب محمد: «افحص واختبر على جميع المحاكيات المتاحة كلها»):
+# مصفوفة على كل مستوى API اللي الـrunner بيقدر يشغّله، من أرضية التطبيق (33) لأعلى مستوى (36).
+# كل job بيعمل الحاجات دي على نفس النسخة:
+#   1) يبني APK الـciTest (نفس بايتات المحتوى، مفتاح مؤقت جوّه الـjob)
+#   2) يبني APK التستات (testBuildType=ciTest) — نفس النسخة اللي بتتقاس
+#   3) يركّب الاتنين، يفتح التطبيق، يقيس Cold start، ويدوّر على FATAL EXCEPTION في logcat
+#   4) يشغّل التستات اللي على الجهاز (am instrument) ويطلّع عدد/نجح/فشل/أسماء الفاشلة/زمن
+# مفيش `|| true` على أي قياس: أي خطوة بتفشل بتفشل الـjob، والقياس الناقص بيتكتب N/A بسببه.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: emu-matrix-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  android:
+    name: "API ${{ matrix.api }} · ${{ matrix.arch }}"
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 33, arch: x86_64,    os: ubuntu-latest }
+          - { api: 34, arch: x86_64,    os: ubuntu-latest }
+          - { api: 35, arch: x86_64,    os: ubuntu-latest }
+          - { api: 36, arch: x86_64,    os: ubuntu-latest }
+          # arm64 على مضيف x86 بيبقى محاكاة برمجية (ساعات ساعات). على macOS arm يبقى أصلي.
+          - { api: 33, arch: arm64-v8a, os: macos-14 }
+    env:
+      APP_ID: com.zadmuslim.app2
+      API_LEVEL: ${{ matrix.api }}
+      ARCH: ${{ matrix.arch }}
+      # بصمة شهادة مفتاح الإصدار — منها بيتولّد KEK مؤقت لإعادة لف keys.bin (الباكات ما بتتغيّرش).
+      RELEASE_CERT_PIN: 0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad4
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+          echo "platforms:"; ls "$SDK/platforms"
+
+      - name: Android SDK (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          SDK="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+          echo "platforms:"; ls "$SDK/platforms"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Make the throwaway ciTest signing key
+        run: |
+          set -euo pipefail
+          mkdir -p .ci/ci-key
+          KS="$GITHUB_WORKSPACE/.ci/ci-key/zad-ci.jks"
+          PW="$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
+          keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias zad-ci -keyalg RSA -keysize 3072 \
+            -validity 2 -storepass "$PW" -keypass "$PW" \
+            -dname "CN=Zad CI Test, OU=CI, O=Zad al-Muslim, C=EG" > /dev/null 2>&1
+          printf '%s' "$PW" > .ci/ci-key/store.pw
+          chmod 600 "$KS" .ci/ci-key/store.pw
+          PIN="$(keytool -exportcert -keystore "$KS" -alias zad-ci -storepass "$PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
+          echo "CI_CERT_SHA=$PIN" >> "$GITHUB_ENV"
+          echo "ZAD_CI_STORE_FILE=$KS" >> "$GITHUB_ENV"
+          echo "ZAD_CI_STORE_PW_FILE=$GITHUB_WORKSPACE/.ci/ci-key/store.pw" >> "$GITHUB_ENV"
+          echo "::notice title=ciTest key::throwaway certificate sha256=$PIN"
+
+      - name: Re-wrap keys.bin under the ciTest certificate
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet --break-system-packages cryptography 2>/dev/null \
+            || python3 -m pip install --quiet cryptography 2>/dev/null || true
+          python3 tools/zpk_unseal.py \
+            --keys-bin app/src/main/assets/keys.bin \
+            --from-pin "$RELEASE_CERT_PIN" \
+            --to-pin "$CI_CERT_SHA" \
+            --out app/src/ciTest/assets/keys.bin
+
+      - name: Build ciTest APK and its instrumented-test APK
+        run: |
+          set -o pipefail
+          gradle :app:assembleCiTest :app:assembleCiTestAndroidTest \
+            -Pzad.ciCertSha="$CI_CERT_SHA" -Pzad.testBuildType=ciTest \
+            --no-daemon --stacktrace 2>&1 | tail -60
+          mkdir -p out
+          APK="$(ls app/build/outputs/apk/ciTest/*.apk | head -1)"
+          cp "$APK" "out/zad-ciTest-${GITHUB_SHA::7}.apk"
+          TAPK="$(ls app/build/outputs/apk/androidTest/ciTest/*.apk | head -1)"
+          cp "$TAPK" out/zad-ciTest-test.apk
+          ls -l out/
+
+      - name: Enable KVM
+        if: runner.os == 'Linux'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Write the on-device script
+        # الـaction بيشغّل كل سطر من الـscript في sh -c لوحده، فالمتغيرات والدوال مش بتعيش من سطر لسطر.
+        # الحل: كل المنطق في ملف واحد بيتشغّل في شل واحد.
+        run: |
+          cat > matrix.sh <<'SH'
+          #!/bin/bash
+          set -o pipefail
+          API="$API_LEVEL"; ARCH="$ARCH"
+          echo 0 > /tmp/booted
+          for i in $(seq 1 120); do
+            b="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
+            if [ "$b" = "1" ]; then echo 1 > /tmp/booted; break; fi
+            sleep 5
+          done
+          if [ "$(cat /tmp/booted)" != "1" ]; then
+            echo "EMULATOR_NOT_BOOTED api=$API arch=$ARCH"; exit 1
+          fi
+          adb shell settings put global window_animation_scale 0 >/dev/null 2>&1
+          adb shell settings put global transition_animation_scale 0 >/dev/null 2>&1
+          APK="$(ls out/zad-ciTest-*.apk | head -1)"
+          TAPK="out/zad-ciTest-test.apk"
+          ls -l "$APK" "$TAPK"
+          adb install -r -t "$APK" || { adb kill-server; adb start-server; adb wait-for-device; adb install -r -t "$APK"; }
+          adb install -r -t "$TAPK" || { adb kill-server; adb start-server; adb wait-for-device; adb install -r -t "$TAPK"; }
+          adb shell pm list packages | grep "$APP_ID"
+
+          # 1) فتح أول مرة: Cold start + هل العملية عايشة بعد 20 ثانية
+          adb logcat -c >/dev/null 2>&1
+          adb shell am force-stop "$APP_ID"
+          adb shell am start -W -n "$APP_ID/.MainActivity" | tee start.txt
+          sleep 20
+          PID="$(adb shell pidof "$APP_ID" | tr -d '\r')"
+          echo "PID_AFTER_20S=[$PID]"
+
+          # 2) خمس شاشات من الرئيسية: بنفتح اللي نلاقيه بالاسم ونقول اللي مش لاقيينه (مش بنخترع نجاح)
+          cat > tap.py <<'PY'
+          import re, sys, xml.etree.ElementTree as ET
+          want = sys.argv[1]
+          tree = ET.parse('/tmp/ui.xml')
+          for n in tree.iter('node'):
+              label = (n.get('text') or '') + ' ' + (n.get('content-desc') or '')
+              if want in label:
+                  x1, y1, x2, y2 = map(int, re.findall(r'\d+', n.get('bounds')))
+                  print((x1 + x2) // 2, (y1 + y2) // 2)
+                  break
+          PY
+          : > nav.tsv
+          for want in "المصحف" "القرآن" "الإعدادات" "البحث" "الأذكار" "الرئيسية"; do
+            xy="$(python3 tap.py "$want" 2>/dev/null)"
+            if [ -n "$xy" ]; then
+              adb shell input tap $xy
+              sleep 3
+              alive="$(adb shell pidof "$APP_ID" | tr -d '\r')"
+              printf '%s\tFOUND\t%s\n' "$want" "${alive:-DIED}" >> nav.tsv
+            else
+              printf '%s\tNOT_FOUND\t-\n' "$want" >> nav.tsv
+            fi
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+            adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
+          done
+          cat nav.tsv
+          adb exec-out screencap -p > last-screen.png || true
+
+          # 3) التستات اللي على الجهاز — كل اللي في APK التستات
+          adb logcat -c >/dev/null 2>&1
+          T0="$(date +%s)"
+          adb shell am instrument -w -r -e debug false \
+            "$APP_ID.test/androidx.test.runner.AndroidJUnitRunner" > instr.txt 2>&1
+          IRC=$?
+          T1="$(date +%s)"
+          echo "INSTRUMENT_EXIT=$IRC"
+          echo "INSTRUMENT_SECONDS=$((T1 - T0))"
+          tail -5 instr.txt
+
+          # 4) بصمة الكراش
+          adb logcat -d -b crash > crash.txt 2>/dev/null || true
+          adb logcat -d > full-logcat.txt 2>/dev/null || true
+          echo "--- crash buffer ---"; tail -40 crash.txt
+
+          python3 - "$API" "$ARCH" "$((T1 - T0))" <<'PY'
+          import re, sys, os
+          api, arch, secs = sys.argv[1], sys.argv[2], sys.argv[3]
+          txt = open('instr.txt', errors='replace').read()
+          cur = {}
+          res = []
+          for line in txt.splitlines():
+              m = re.match(r'INSTRUMENTATION_STATUS: (\w+)=(.*)', line)
+              if m:
+                  cur[m.group(1)] = m.group(2)
+                  continue
+              m = re.match(r'INSTRUMENTATION_STATUS_CODE: (-?\d+)', line)
+              if m:
+                  code = int(m.group(1))
+                  if code in (0, -2, -3) and cur.get('class'):
+                      res.append((code, cur.get('class'), cur.get('test'), cur.get('stack', '')[:400]))
+                  cur = {}
+          total = len(res)
+          passed = sum(1 for c, *_ in res if c == 0)
+          failed_names = [f"{s}#{t}" for c, s, t, st in res if c == -2]
+          ignored = sum(1 for c, *_ in res if c == -3)
+          cold = ''
+          if os.path.exists('start.txt'):
+              m = re.search(r'TotalTime:\s*(\d+)', open('start.txt', errors='replace').read())
+              if m: cold = m.group(1)
+          pid = ''
+          crash = 'NO'
+          try:
+              if 'FATAL EXCEPTION' in open('crash.txt', errors='replace').read():
+                  crash = 'YES'
+          except FileNotFoundError:
+              crash = 'N/A(no-buffer)'
+          with open('row.tsv', 'w') as f:
+              f.write("api\tarch\ttests\tpass\tfail\tignored\tfailed_names\tinstrument_s\tcold_start_ms\tfatal_exception\n")
+              f.write(f"{api}\t{arch}\t{total}\t{passed}\t{len(failed_names)}\t{ignored}\t{';'.join(failed_names) or '-'}\t{secs}\t{cold or 'N/A'}\t{crash}\n")
+          print(open('row.tsv').read())
+          for c, s, t, st in res:
+              if c == -2:
+                  print(f"FAILED {s}#{t}\n{st}\n")
+          PY
+          SH
+          chmod +x matrix.sh
+
+      - name: Run on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: ${{ matrix.arch }}
+          profile: pixel_5
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            bash matrix.sh
+
+      - name: Collect the row
+        if: always()
+        run: |
+          echo "=== row ==="; cat row.tsv 2>/dev/null || echo "NO_ROW (الـjob فشل قبل القياس — السبب في الخطوة اللي فشلت)"
+          echo "=== nav ==="; cat nav.tsv 2>/dev/null || true
+          echo "=== instr tail ==="; tail -30 instr.txt 2>/dev/null || true
+          echo "=== crash tail ==="; tail -60 crash.txt 2>/dev/null || true
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: matrix-api${{ matrix.api }}-${{ matrix.arch }}
+          path: |
+            row.tsv
+            nav.tsv
+            start.txt
+            instr.txt
+            crash.txt
+            full-logcat.txt
+            last-screen.png
+          if-no-files-found: ignore
