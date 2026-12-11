@@ -219,6 +219,29 @@ fun KhatmaScreen() {
                         )
                     }
                 }
+                // 2026-12-11: الاقتراح المحسوب كان بيتكتب في النص بس ومفيش زرار بيحفظه.
+                // الزرار بيظهر فقط لما الحالة فيها اقتراح فعلي (canApply)، وبيحفظ الخطة الجديدة
+                // من نفس الصفحة ونفس السقف — الشاشة بتقرا الخطة من التخزين تاني بعده.
+                val view = HifzStore.planView(today)
+                if (view.canApply) {
+                    item(key = "suggest") {
+                        Column(
+                            Modifier.fillMaxWidth().padding(horizontal = dpx(d.rowPadDp), vertical = dpx(ZadIdentity.space(1)))
+                        ) {
+                            ZadType(view.text, ZadIdentity.Role.LABEL, d, p.ink, tag = "khatma_suggestion")
+                            Spacer(Modifier.height(dpx(ZadIdentity.space(1))))
+                            ZadFilledButton(
+                                {
+                                    if (HifzStore.applySuggestion(today)) {
+                                        plan = HifzStore.loadPlan()
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth().testTag("khatma_apply_suggestion"),
+                                kind = HapticKind.COMMIT,
+                            ) { Text("اعتمد الاقتراح") }
+                        }
+                    }
+                }
             }
             is Khatma.State.Done -> {
                 item(key = "done") {

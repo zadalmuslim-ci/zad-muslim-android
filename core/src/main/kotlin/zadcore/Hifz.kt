@@ -1,8 +1,6 @@
 /* © زاد المسلم · 2026 */
 package zadcore
 
-import kotlin.math.roundToInt
-
 /**
  * مراجعة الحفظ بالتباعد — SM-2 الحقيقي، منطق نقي بلا ساعة ولا منطقة زمنية ولا أندرويد.
  *
@@ -32,8 +30,6 @@ object Hifz {
 
     /** أول فاصل بعد أول مراجعة ناجحة. */
     const val FIRST_INTERVAL = 1
-
-    /** تاني فاصل في SM-2. */
 
     /** سقف الفاصل بالأيام. */
     const val MAX_INTERVAL_DAYS = 365
@@ -134,6 +130,8 @@ object Hifz {
             // (فاصل مش على السلّم زي ٦ أو ١٠ أو ٣٠٠). الأكبر هو الصحيح، ومفيش درجة تخرج من السلّم.
             rawInterval = HifzLadder.daysOf(HifzLadder.stepFor(reps0, interval0))
         }
+        // شبكة أمان مقصودة: السلّم بيسقف عند ٦٠ يوم، فالحد ٣٦٥ ما بيتلمسش في المسار العادي.
+        // سايبه عشان أي درجة جديدة تدخل السلّم ما تطلعش فاصل أكبر من سنة بصمت.
         val interval = rawInterval.coerceIn(FIRST_INTERVAL, HifzLadder.MAX_INTERVAL_DAYS)
         val ease = (ease0 + (0.1 - gap * (0.08 + gap * 0.02))).coerceAtLeast(MIN_EASE)
         return item.copy(

@@ -113,7 +113,7 @@ object Registry {
             ScreenDef("bzn", "نور على الدرب", { Fatawa.index(Assets.bzn, "bznIndex").orEmpty().probeTitle({ it.file }, { it.title }) }) { FatawaScreen(Assets.bzn, "bznMeta", "bznIndex", "bzn", "bzn") },
             ScreenDef("fiqhTopics", "الفقه بالموضوع", { FiqhTopics.buildFromPack(Oi.load(Assets.oi)).probeTitle({ it.items.firstOrNull()?.title ?: "" }, { it.title }) }) { FiqhTopicsScreen(remember { Oi.load(Assets.oi) }) },
             ScreenDef("corpusImport", "استيراد المكتبة", { if (Packs.corpusReady) "مستوردة" else "اختياري" }) { ZadGlassPage { CorpusImportScreen() } },
-            ScreenDef("mushafPack", "حزمة صفحات المصحف", { MushafPack.statusLine(App.ctx) ?: "مفيش حزمة مستوردة" }) { ZadGlassPage { MushafPackImportScreen() } },
+            ScreenDef("mushafPack", "حزمة صفحات المصحف", { App.ctx?.let { MushafPack.statusLine(it) } ?: "مفيش حزمة مستوردة" }) { ZadGlassPage { MushafPackImportScreen() } },
             ScreenDef("library", "المكتبة", { Oi.load(Assets.oi)?.cats?.firstOrNull()?.first ?: "" }) { OiLibScreen(remember { Oi.load(Assets.oi) }, Assets.oiIndexOrStart(), "oi", onImport = { Nav.go("corpusImport", 1) }) },
             ScreenDef("tafsirJalalayn", "تفسير الجلالين", { "1. ${quranFirst()}" }) { TafsirScreen("jalalayn") },
             ScreenDef("tafsirBaghawi", "معالم التنزيل", { "1. ${quranFirst()}" }) { TafsirScreen("baghawi") },

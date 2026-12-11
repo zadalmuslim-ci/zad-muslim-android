@@ -4,6 +4,7 @@ package com.zadmuslim.app2
 import zadcore.Hifz
 import zadcore.HifzCodec
 import zadcore.Khatma
+import zadcore.KhatmaWard
 
 /**
  * تخزين «ورد المراجعة» و«خطة الختمة» في المخزن المشفّر — **مفتاح واحد لكل ميزة**، زي السمة ووضع العرض.
@@ -160,19 +161,84 @@ object HifzStore {
         return if (s.overdue > 0) base + "، منهم " + ar(s.overdue) + " فات موعده" else base
     }
 
+    // ───── ٢٠٢٦-١٢-١١: حالة الخطة من محرّك Khatma نفسه ─────
+    // قبل كده كان `planStatus` بيطبع `plan.maxDailyPages` على إنه «وردك». ده سقف المستخدم مش الورد:
+    // الورد بيتحسب كل يوم فى [Khatma.reschedule]، والسقف الافتراضى ٣٠ فأى خطة ٣٠ يوم كانت بتقول
+    // «٣٠ صفحة» والصح ٢١. دلوقتى الأرقام كلها من `reschedule`، والحالة المستحيلة ليها نص واقتراح.
+
+    /** حالة الخطة للعرض: نص جاهز، واقتراح تاريخ جديد لما الخطة تبقى مستحيلة. */
+    class PlanView(
+        val text: String,
+        val suggestDays: Int,
+        val suggestTargetDay: Int,
+        val suggestPages: Int,
+        val suggestMinutes: Int,
+    ) {
+        /** فيه اقتراح جاهز يتحفظ بزرار واحد. */
+        val canApply: Boolean get() = suggestDays > 0 && suggestTargetDay > 0
+    }
+
+    /** أطول خطة بنقترحها افتراضيًا: ٣٠ يوم (ختمة الشهر). */
+    private const val SUGGEST_DAYS = 30
+
     /**
-     * حالة الخطة بكلام واحد: الورد اليومي والباقي على الهدف. مفيش حساب جديد هنا: الأرقام المحفوظة
-     * هي اللي بتتقال، فلو الخطة اتظبطت من الشاشة النص بيتغيّر معاها. لو الهدف فات، الخطة بتفضل شغالة
-     * والنص بيقول كده بلا لوم.
+     * حالة الخطة بكلام واحد — من [Khatma.reschedule]، مفيش حساب تانى هنا.
+     * لو الهدف فات: مفيش «ورد ٦٠٤ صفحة»، فيه جملة إن الهدف فات واقتراح محسوب.
      */
-    fun planStatus(today: Int = today()): String {
-        val plan = loadPlan() ?: return "مفيش خطة ختمة بعد."
-        val days = plan.targetDay - today
-        val tail = when {
-            days > 0 -> "باقي " + dayPhrase(days) + " على الهدف"
-            days == 0 -> "الهدف النهاردة"
-            else -> "الهدف كان قبل " + dayPhrase(-days) + "، والخطة لسه شغالة"
+    fun planView(today: Int = today()): PlanView {
+        val plan = loadPlan() ?: return PlanView(
+            "مفيش خطة ختمة بعد. حدد تاريخ الختام، والورد هيطلع لوحده من الباقى والأيام.",
+            0, 0, 0, 0,
+        )
+        return when (val s = Khatma.reschedule(plan, today)) {
+            is Khatma.State.Done -> PlanView(
+                "ختمت المصحف. لو عايز ختمة جديدة، حدد تاريخ جديد.",
+                0, 0, 0, 0,
+            )
+            is Khatma.State.Planned -> PlanView(
+                "وردك " + ar(s.portion) + " صفحة كل يوم (" + ar(KhatmaWard.minutesFor(s.portion)) + " دقيقة)،" +
+                    " وباقي " + dayPhrase((s.daysLeft - 1).coerceAtLeast(1)) + " على الهدف.",
+                0, 0, 0, 0,
+            )
+            is Khatma.State.Impossible -> impossible(plan, s, today)
         }
-        return "وردك " + ar(plan.maxDailyPages) + " صفحة كل يوم، و" + tail + "."
+    }
+
+    /**
+     * الخطة المستحيلة: نص بيقول الحقيقة، واقتراح تاريخ جديد مضمون إنه ممكن بالسقف الحالى.
+     * الأيام المقترحة = الأكبر بين [SUGGEST_DAYS] وأقل أيام ممكنة بالسقف — فالاقتراح ما بيرجعش مستحيل تانى.
+     */
+    private fun impossible(plan: Khatma.Plan, s: Khatma.State.Impossible, today: Int): PlanView {
+        val maxDaily = plan.maxDailyPages.coerceIn(1, Khatma.MAX_DAILY_PAGES)
+        val need = Khatma.ceilDiv(s.remaining, maxDaily).coerceAtLeast(1)
+        val days = if (need > SUGGEST_DAYS) need else SUGGEST_DAYS
+        val target = today + days - 1
+        val fresh = Khatma.reschedule(Khatma.start(target, plan.nextPage, plan.maxDailyPages), today)
+        val pages = (fresh as? Khatma.State.Planned)?.portion ?: 0
+        val minutes = KhatmaWard.minutesFor(pages)
+        val head = when (s.reason) {
+            Khatma.Reason.DEADLINE_PASSED ->
+                "الهدف فات قبل النهاردة بـ" + dayPhrase((today - plan.targetDay).coerceAtLeast(1)) + "."
+            Khatma.Reason.PACE_ABOVE_CEILING ->
+                "الهدف اللى اخترته محتاج ورد أكبر من سقفك اليومى (" + ar(maxDaily) + " صفحة)."
+        }
+        val body = if (pages <= 0) "حدد تاريخ جديد من الشاشة." else
+            " ختمة على " + ar(days) + " يوم = " + ar(pages) + " صفحة كل يوم (" + ar(minutes) + " دقيقة)."
+        return PlanView(head + body, days, target, pages, minutes)
+    }
+
+    /** حالة الخطة كنص — نفس التوقيع القديم، والنص بقى من [planView]. */
+    fun planStatus(today: Int = today()): String = planView(today).text
+
+    /**
+     * الزرار الواحد: بياخد الاقتراح ويحفظه كخطة جديدة من نفس الصفحة ونفس السقف.
+     * بيرجع false لو مفيش اقتراح (خطة شغالة أو مفيش خطة) — فالشاشة تقدر تخفى الزرار.
+     */
+    fun applySuggestion(today: Int = today()): Boolean {
+        val v = planView(today)
+        if (!v.canApply) return false
+        val plan = loadPlan() ?: return false
+        savePlan(Khatma.start(v.suggestTargetDay, plan.nextPage, plan.maxDailyPages))
+        return true
     }
 }

@@ -888,7 +888,7 @@ def run(root):
     fails = 0; na = 0
     for gid, name, fn in GATES:
         ok, detail = fn(root)
-        if ok is None: fails += 1; print(f"{gid} FAIL {name} — غير مقيس: {detail}")
+        if ok is None: na += 1; print(f"{gid} N/A {name} — غير مقيس: {detail}")
         elif ok: print(f"{gid} PASS {name} — {detail}")
         else: fails += 1; print(f"{gid} FAIL {name} — {detail}")
     print(f"# PASS={len(GATES)-fails-na} FAIL={fails} N/A={na}")

@@ -429,6 +429,16 @@ tasks.withType<Test>().configureEach {
             if (r.skippedTestCount > 0) throw GradleException("${r.skippedTestCount} test(s) were skipped; a skip is not allowed (use assertTrue or Unmeasured.gate)")
         }
     }))
+    // 2026-12-11: فلتر Gradle الافتراضي بيدخل *Test/*Tests/*TestCase بس. كلاسين حقيقيين اسمهم غير كده
+    // (ContentCycleSuite = ٧٥ تست · UiTestFast = ٢٨) كانوا بره التشغيل خالص وعددهم لسه بيتحسب في الإجمالي.
+    // بنوسّع الفلتر بدل ما نعيد التسمية: الأسماء موصوفة في تعليقاتها وملفات تانية بتشاور عليها.
+    filter {
+        includeTestsMatching("*Test")
+        includeTestsMatching("*Tests")
+        includeTestsMatching("*TestCase")
+        includeTestsMatching("com.zadmuslim.app2.ContentCycleSuite")
+        includeTestsMatching("com.zadmuslim.app2.UiTestFast")
+    }
     // -PexcludeTests='*FuzzTest' leaves the slow fuzz suite for its own run; the XML of the rest is evidence on its own.
     val ex = providers.gradleProperty("excludeTests").orNull
     if (ex != null) filter { ex.split(",").forEach { excludeTestsMatching(it.trim()) } }
