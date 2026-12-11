@@ -1471,8 +1471,9 @@ a1d60ff9176d99ff841e18c8f09e110f41edea4d9349f6759c44b2869db03c45  ./zpk/src/main
 6b00aeb3a60524c41ad262e7044673233b2f674770ae4bdb8724bb5e534529f3  ./zpk/src/main/kotlin/zpk/EntryCap.kt
 c9b3cce65c9f87c39a0a171fd5b108a7682c3f43aed98b26a46bed761f3ebc0b  ./zpk/src/main/kotlin/zpk/K1Check.kt
 07511755f3abe5054393439af3d60d1c291194092aa3b23001be62b7aba1edf0  ./zpk/src/main/kotlin/zpk/Verify.kt
-3a41cb9c86729b4e63e119a27a958827105a4c254400dd7e9298862d7cf428e2  ./zpk/src/main/kotlin/zpk/ZpkReader.kt
+9516accfa5044ea05f9f4e77ba5d78f6ecc4fbce4f4184d81ea7bf0fca501014  ./zpk/src/main/kotlin/zpk/ZpkReader.kt
 cc3366e747248f601b6570e63d034125e0b8f1570fb7f59e907b3db651ca27c1  ./zpk/src/test/kotlin/zpk/EntryCapTest.kt
+d2d50ef92cdfd54540d8d58a897106d6034f6b351f86d5d4f5a1c4cf22d3d354  ./zpk/src/test/kotlin/zpk/ManifestSafetyTest.kt
 687a46e7771a76a71f383c035846eb7520e6f13a03e651e1acf8aa7620759803  ./zpk/src/test/kotlin/zpk/ReaderRegressionTest.kt
 2ce236055523636452924f01727bd1f3b29b208ff62c98cb9bfa9114db3424b4  ./zpk/src/test/kotlin/zpk/ShippedPackOpenTest.kt
 5d53054e0b1420dae443b11b5b0a69f08faf77bbea7e699179d408f9c73d2fb2  ./zpk/src/test/kotlin/zpk/ZpkWriterRoundTripTest.kt

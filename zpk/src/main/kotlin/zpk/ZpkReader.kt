@@ -312,7 +312,16 @@ class ZpkReader(private val ch: FileChannel, private val length: Long, cacheBudg
                 // instead of the typed corrupt-file exception the caller catches (V75).
                 val i = l.indexOf(' ')
                 if (i <= 0 || i == l.length - 1) throw ZpkManifestException("manifest line without name or hash")
-                m[l.substring(i + 1)] = l.substring(0, i)
+                val name = l.substring(i + 1)
+                val hash = l.substring(0, i)
+                // A name has to be the same plain relative path the in-pack index accepts (okPath at the index
+                // read): `../x` walks out of the pack, a NUL byte ends the string at the filesystem layer, a
+                // trailing dot or a doubled slash names a different file than it prints. The manifest used to skip
+                // that check, so a pack could claim a name its own index would have refused.
+                if (!okPath(name)) throw ZpkManifestException("manifest name is not a safe path")
+                // A repeated name overwrote the earlier hash in silence, and the count check then passed against
+                // the smaller map: two different files claimed one name with nothing in the pack showing it.
+                if (m.put(name, hash) != null) throw ZpkManifestException("manifest duplicate name")
             }
             if (m.size != n) throw ZpkManifestException("manifest count")
             return m
