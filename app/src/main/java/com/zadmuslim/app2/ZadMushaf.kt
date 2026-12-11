@@ -406,19 +406,38 @@ fun ZadPageAyah(
     d: ZadIdentity.Direction,
     ink: Color,
     tag: String? = null,
+    /** ضغط على كلمة: الكلمة نفسها بحركاتها. null يعني النص للقراءة بس (زي صفحة المصحف). */
+    onWord: ((String) -> Unit)? = null,
 ) {
-    Text(
-        text = ayahLine(verse, n),
-        color = ink,
-        fontFamily = zadQuranFamily(),
-        fontSize = spx(d.type.of(ZadIdentity.Role.QURAN).size),
-        lineHeight = spx(d.type.of(ZadIdentity.Role.QURAN).line),
-        textAlign = TextAlign.Justify,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = dpx(ZadIdentity.space(0)))
-            .let { if (tag == null) it else it.testTag(tag) },
-    )
+    val mod = Modifier
+        .fillMaxWidth()
+        .padding(vertical = dpx(ZadIdentity.space(0)))
+    val size = spx(d.type.of(ZadIdentity.Role.QURAN).size)
+    val line = spx(d.type.of(ZadIdentity.Role.QURAN).line)
+    val body = ayahLine(verse, n)
+    if (onWord == null) {
+        Text(
+            text = body,
+            color = ink,
+            fontFamily = zadQuranFamily(),
+            fontSize = size,
+            lineHeight = line,
+            textAlign = TextAlign.Justify,
+            modifier = mod.let { if (tag == null) it else it.testTag(tag) },
+        )
+    } else {
+        WordTapText(
+            text = body,
+            color = ink,
+            fontSize = size,
+            lineHeight = line,
+            fontFamily = zadQuranFamily(),
+            textAlign = TextAlign.Justify,
+            modifier = mod,
+            tag = tag,
+            onWord = onWord,
+        )
+    }
 }
 
 /** تذييل الورقة: شريط جوه الإطار — رقم الصفحة في وردة صغيرة في الوسط، واسم السورة في الهامش. */

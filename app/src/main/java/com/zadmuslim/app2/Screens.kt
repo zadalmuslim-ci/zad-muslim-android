@@ -162,6 +162,11 @@ object Registry {
             ScreenDef("hifz", "ورد المراجعة", { "ورد المراجعة" }) { ZadGlassPage { HifzReviewScreen() } },
             ScreenDef("khatma", "خطة الختمة", { "خطة الختمة" }) { ZadGlassPage { KhatmaScreen() } },
             ScreenDef("takhrij", "تخريج الحديث", { "تخريج الحديث" }) { ZadGlassPage { TakhrijScreen() } },
+            // معجم الغريب: الشكل من نفس الملف المشحون (data/gharib6.js)، والبروب من عدّاد القارئ نفسه.
+            ScreenDef("gharib", "معجم الغريب", {
+                val st = Gharib.stats()
+                if (st.accepted > 0) "مواد " + ar(st.accepted) else "معجم الغريب"
+            }) { ZadGlassPage { GharibScreen() } },
             // 2026-12-11: حدث اليوم والحقائق — البروب نص من الأصول المشحونة.
             ScreenDef("onthisday", "حدث في مثل هذا اليوم", { OnThisDay.pickFor(AppClock.today())?.title ?: OnThisDay.EMPTY }) { ZadGlassPage { OnThisDayScreen() } },
             ScreenDef("facts", "حقائق إسلامية وتاريخية", { DailyFacts.pick(AppClock.today())?.title ?: DailyFacts.EMPTY }) { ZadGlassPage { FactsScreen() } },
