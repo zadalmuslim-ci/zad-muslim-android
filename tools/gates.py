@@ -1933,30 +1933,41 @@ def G43(root):
 
 
 def G44(root):
-    """M8: بوابة البصمات بتقيس البايتات اللي هتتشحن (جذرين) وبعد الختم.
-    2026-12-11: كان `cands[0]` — أول ملف فيه verifyIntegrityPins بس."""
+    """M8: بوابة البصمات بتقيس البايتات اللي هتتشحن، ومفاتيحها نسبة لجذر assets.
+    2026-12-11: كانت بتشترط `root = if (volAt...) "vol/" else ""` — وده كان العيب نفسه: مفاتيح
+    `VOL_FILES` مكتوبة أصلًا بـ"vol/…" فالبادئة بتعمل "vol/vol/…" وتفشّل ١٤٩ بصمة كاذبة في البناء.
+    البوابة دلوقتي بتتأكد من الحقيقة اللي بتخلّي البادئة غلط: كل مفتاح في VOL_FILES بيبدأ بـ"vol/"
+    وكل مفتاح في FILES ما بيبدأش، والبناء بياخد المفتاح زي ما هو، وبعد الختم."""
     cands = [p for p in glob.glob(os.path.join(root, "**", "build.gradle.kts"), recursive=True) if "/build/" not in p]
     cands = [p for p in cands if "verifyIntegrityPins" in rd(p)]
     if not cands:
         return False, "مفيش verifyIntegrityPins في build.gradle.kts"
-    bad = []; conds = []
+    integ = os.path.join(root, "app", "src", "main", "java", "com", "zadmuslim", "app2", "Integrity.kt")
+    if not os.path.isfile(integ):
+        return False, "مفيش Integrity.kt"
+    src = rd(integ)
+    vol_at = src.find("VOL_FILES")
+    keys = [(m.start(), m.group(1)) for m in re.finditer(r'"([^"]+)" to Pair\("[0-9a-f]{64}"', src)]
+    if not keys or vol_at < 0:
+        return False, "مفيش بصمات أو مفيش VOL_FILES في Integrity.kt"
+    vol_keys = [k for at, k in keys if at > vol_at]
+    plain_keys = [k for at, k in keys if at < vol_at]
+    bad_keys = [k for k in vol_keys if not k.startswith("vol/")][:2] + [k for k in plain_keys if k.startswith("vol/")][:2]
+    if bad_keys:
+        return False, "مفاتيح مش على جذرها: " + " | ".join(bad_keys)[:200]
+    bad = []
     for c in cands:
         name = os.path.relpath(c, root).replace("\\", "/")
         t = code_only(rd(c))
-        if 'indexOf("VOL_FILES")' not in t:
-            bad.append(name + ": بصمات VOL_FILES على جذر واحد"); continue
-        mr = re.search(r'val root\s*=\s*if\s*\(([^)]*)\)\s*"vol/"\s*else\s*""', t)
-        if not mr:
-            bad.append(name + ": مفيش تمييز جذر vol/ للبصمات"); continue
-        cond = mr.group(1)
-        if "volAt" not in cond or re.search(r'\bfalse\b', cond):
-            bad.append(name + ": شرط جذر vol ميّت أو مش بيستخدم volAt"); continue
+        if re.search(r'if\s*\([^)]*volAt[^)]*\)\s*"vol/"\s*else\s*""', t):
+            bad.append(name + ": بادئة vol/ مضافة فوق مفتاح مبدوء بـvol/"); continue
         if 'tasks.named("verifyIntegrityPins") { dependsOn(stagePacks) }' not in t:
             bad.append(name + ": بوابة البصمات مش بعد الختم"); continue
-        conds.append(cond.strip()[:50])
+        if 'val pins = Regex' not in t or 'File(assetsDir, name)' not in t:
+            bad.append(name + ": البصمات مش بتتقاس على ملفات assets"); continue
     if bad:
         return False, " | ".join(bad[:3])[:300]
-    return True, "ملفات_مفحوصة=%d · جذرين=نعم vol_مميّز=نعم(شرط=%s) بعد_الختم=نعم" % (len(cands), conds[0])
+    return True, "ملفات_مفحوصة=%d · مفاتيح_vol=%d · مفاتيح_جذر=%d · المفتاح_زي_ما_هو=نعم · بعد_الختم=نعم" % (len(cands), len(vol_keys), len(plain_keys))
 
 
 def G45(root):
