@@ -6682,6 +6682,9 @@ GATES.append(("G123", "عنوان مكرر من أول المتن", G123))
 GATES.append(("G124", "قسم بمتن فاضي", G124))
 
 # الإزاحة ٨ مسافات مش ٤ — G108 بتقرا `^\s{4}\("ID"` كتسجيل بوابة.
+# G125 (تعريف خامل): كاناري بيزرع دالة علوية محدش بيناديها — لازم البوابة تمسكها.
+CANARY["G125"] = ("__append__", ("app/src/main/java/com/zadmuslim/app2/CanaryDead.kt",
+                                 "package com.zadmuslim.app2\n\nfun canaryDeadHelper(): Int = 1\n"))
 CANARY["G122"] = [
         ("__g107__", "ع" * 130 + "."),
 ]

@@ -361,6 +361,9 @@ def R15(f):
 def R16(f):
     """`run()` بيرجّع 2 لـ«مش مقيس»، مش 1 ولا 0."""
     src = need(f, "tools/gates.py")
+    # 2026-12-11: التوقيع بقى def run(root, skip=()) لما --skip اتضاف، والبوابة كانت بتدور على
+    # النص الحرفي القديم فتقول «مفيش run». بنوحّد التوقيع قبل البحث بدل ما نغيّر التوقيع نفسه.
+    src = src.replace("def run(root, skip=())", "def run(root)")
     r = pbody(src, "def run(root)")
     if not r:
         return False, "مفيش run"
@@ -508,7 +511,7 @@ CANARY = {
             "fun WhereAmIScreen() { val _c = listOf(" + ", ".join("%d.dp" % i for i in range(1, 33)) + ")"),
     "R13": (K % "MainActivity", "super.onCreate(savedInstanceState)", "super.onCreate(savedInstanceState)\n        loadAll()"),
     "R14": ("tools/gates.py", 'GATES.append(("G85", "', 'GATES.append(("G85", "TODO'),
-    "R15": ("tools/gates.py", '\nif __name__ == "__main__":\n    if len(sys.argv)', '\nif __name__ == "__main__":\n    GATES.append(("G999", "ميتة", G1))\n    if len(sys.argv)'),
+    "R15": ("tools/gates.py", '\nif __name__ == "__main__":\n    _args = sys.argv[1:]', '\nif __name__ == "__main__":\n    GATES.append(("G999", "ميتة", G1))\n    _args = sys.argv[1:]'),
     "R16": ("tools/gates.py", "        return 2", "        return 1"),
     "R17": ("tools/reach_map.py", "def gate(root):", "def gate(root):\n    return True, \"ok\"\n\ndef _dead_gate(root):"),
     "R18": (".github/workflows/verify.yml", "    steps:", "    steps:\n      - run: ./gradlew assembleRelease || true"),
