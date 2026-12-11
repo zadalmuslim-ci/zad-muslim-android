@@ -1,4 +1,3 @@
-cef6851eed8912686ad7cb17b5508833c29430f3ecffebac6d4417f8a69b1af4  ./.git
 628e331cf7fa98a0ed5bce7e39f0c238ec7fbeb16f1651852bb9c73075832a44  ./.github/workflows/ci-apk.yml
 2e16d1c2533d8f7916d5165d97a51dcf78756ad0fa507d2807906798939cf290  ./.github/workflows/ci.yml
 572bba8472d4bdaccaab8667b35dc4263aa3c59a3f784a1177e82b8e7ad132e1  ./.github/workflows/deliver.yml
@@ -1564,7 +1563,7 @@ b37fdabe207238b2851e2d9aa923ff7068005961ad04c16c5662a51007ef6d66  ./spec/themes_
 e4eb4295b5fa4e8b9a87292d7e2ba1f7525b35930c6382ca7737d95d4e945b34  ./spec/themes_all22.json
 af7b0e1c5c0ee70ca13847ea4bfddf6a73c92819bf0e56d748a03d21b668a111  ./spec/token_fixes.csv
 c7074850cd629f769dbf9ad1fa60536a8405339a6ddfb4ae357e7d86b1f54687  ./spelling_log.csv
-d867d3f88fa20d7cb936ecd93651adeedf473a6177218cd0987f462ff5511cb6  ./tools/APK_CEILING_MB.txt
+251afbc1fe2e0118f21efcd99a65edefb597b294c5b10ed79b7c46017614e8db  ./tools/APK_CEILING_MB.txt
 00f4549bdec276b747f6e6850aedf4918ee8fbe15a7ecfc31012eaf8151e6853  ./tools/CATALOGUE_354.tsv
 82535e93cb5837ebbed7139758e948cfe41bc8145ad8bdd0f1875843aaf76a59  ./tools/CONTENT_BACKLOG.tsv
 93a09583b840c5abdbdbfa267850215cee8f5890341603d248d4fec649c11b4e  ./tools/DECISIONS.tsv
@@ -1821,6 +1820,7 @@ aac692ac5ef34e97ef85aab847323759b7624c06133d928f1d14a9fd50fa1d2e  ./tools/test_b
 42cd2d1309a7d70e9b528d3550bdc5c2fb7af40c65d42969951d0a25aab18d3c  ./tools/topics_build.py
 43ce5518ea59037b4a13886a0a5c82bfeb767bdb46c5ef58041f2decef4f7913  ./tools/ui_audit.py
 f8f72f35652f045e4368c12ca40c54aa8affba36d609e511c3f8bd31d27fe9ca  ./tools/ui_pins.json
+9a4eb3df5686030b340b647c5b18c70758812e5bc9bc4150be7fb3de9a7439c6  ./tools/ui_pins.json.bak
 8c7d479fb0f097b8973042685b4e11b1569875bc7ea23f742e27789e69d0300b  ./tools/unref_analyse.py
 2902b2fc678c3ea606ea231e63c7b6a7f07b7c5f06f0c504b6dbd7cf2465332f  ./tools/unref_integrity.py
 1b77d833edce1abde4988c4c3f45fac23f178d4dda4de429d43716556509eeda  ./tools/v17_accepted_all_drops.txt
