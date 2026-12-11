@@ -307,8 +307,12 @@ fun App(quran: List<Surah>) {
     // والشاشة الخارجة بتفضل موجودة لحد ما التلاشى يخلص.
     // V93: زر رجوع الهاتف. مكانش فيه BackHandler في الشجرة كلها، فالرجوع من أي شاشة كان بيقفل التطبيق.
     // دلوقتي: رجوع من شاشة ⇒ الرئيسية. رجوع من الرئيسية ⇒ سلوك النظام (خروج)، وده المتوقع.
+    // الاتجاه: داخل لشاشة = لقدام، رجوع للرئيسية = لورا. الاتجاه هو اللي بيميّز الانتقال، مش مدة أطول.
+    var wasOpen by remember { mutableStateOf<String?>(null) }
+    val forward = o != null || wasOpen == null
+    LaunchedEffect(o?.id) { wasOpen = o?.id }
     BackHandler(enabled = o != null) { open = null; Nav.target = null }
-    ZadScreenSwitch(o, Modifier.fillMaxSize()) { target ->
+    ZadDirectedSwitch(o, forward = forward, modifier = Modifier.fillMaxSize()) { target ->
         when (target) {
             null -> GlassSurface(level = "surface", modifier = Modifier.fillMaxSize()) {
                 // قرار المالك: نظام زجاج واحد (Glass.kt). HomeScreen بيرسم الـbackdrop المموّه،
@@ -440,7 +444,8 @@ fun QuranHost(q: List<Surah>) {
     var open by remember { mutableStateOf<Surah?>(null) }
     val s = open
     // التنقل جوه المصحف (قائمة السور ↔ القارئ) بنفس انتقال الشاشات، مش قطع فجائى.
-    ZadScreenSwitch(s?.n, Modifier.fillMaxSize()) { n ->
+    // دخول القارئ لقدام، والرجوع لقائمة السور لورا — نفس قاعدة الشاشات الكبيرة.
+    ZadDirectedSwitch(s?.n, forward = s != null, modifier = Modifier.fillMaxSize()) { n ->
         if (n == null) SurahList(q) { open = it } else {
             val surah = q.firstOrNull { it.n == n } ?: s
             if (surah != null) Reader(surah) { open = null } else SurahList(q) { open = it }

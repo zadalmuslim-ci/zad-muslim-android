@@ -68,9 +68,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 150
     # 2026-12-11 (قرار المالك): 6 test runs overlapped on 6 commits and fought over the same
-    # runners, so every run looked slow. Cancellation is on the TEST job only, not the build:
-    # the build still completes so the APK exists, and the tests measure the newest commit.
-    # Trade-off: each push cancels the previous test run, so batches are grouped 3-4 edits.
+    # 2026-12-11 (red team, R19 بعد التعديل): الإلغاء التلقائي مسموح على job تستات وممنوع على أي
+    # job بينتج ملف بيتسلّم. الـtest job مش بينتج ملف تسليم، فالإلغاء هنا صح: ٦ رنات اتزامنوا على
+    # نفس الـrunners وبقوا بيتنافسوا. مهمة البناء مش في المجموعة دي، فمفيش حاجة بتتقتل في نصّها.
     concurrency:
       group: ci-tests-${{ github.ref }}
       cancel-in-progress: true

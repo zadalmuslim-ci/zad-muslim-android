@@ -802,23 +802,42 @@ def G53(root):
     import corpus_lz as _cl
     def marker(b):
         return _cl.markers_for(b.get("shape") or "", b.get("glob") or "", b.get("key") or "")
-    checked = 0; missing_file = 0; dead = []
+    # 2026-12-11: المسار كان بيتحل بالنسبة لمجلد الكتالوج بس (assets/). التطبيق بيقرا من
+    # assets/vol/ (مفاتيح Integrity.VOL_FILES = "data/...") ومن الباكات المشحونة. كتالوج
+    # بمسارات "data/asbab.js" كان بيتحسب كله «مش على الشجرة» والبوابة تقول FAIL على شجرة سليمة.
+    bases = [base, os.path.join(base, "vol")]
+    pack = set()
+    man = os.path.join(root, "tools", "MANIFEST_ALL.tsv")
+    if os.path.isfile(man):
+        for l in open(man, encoding="utf-8"):
+            c = l.rstrip("\n").split("\t")
+            if len(c) > 1 and not l.startswith("#"): pack.add(c[1])
+    checked = 0; missing_file = 0; in_pack = 0; dead = []
     for b in rows:
         files = b.get("files") or []
         if not files: continue
         mks = marker(b)
-        found = False; saw_any = False
+        found = False; saw_any = False; packed = False
         for f in files[:3]:
-            fp = os.path.join(base, f)
-            if not os.path.isfile(fp): continue
+            fp = None
+            for bs in bases:
+                q = os.path.join(bs, f)
+                if os.path.isfile(q): fp = q; break
+            if fp is None:
+                if f in pack: packed = True
+                continue
             saw_any = True
             head = _read_any(fp)[:4000]
             if any(m in head for m in mks): found = True; break
-        if not saw_any: missing_file += 1; continue
+        if not saw_any:
+            if packed: in_pack += 1
+            else: missing_file += 1
+            continue
         checked += 1
         if not found: dead.append(b.get("key") or b.get("name") or "?")
     if checked == 0: return False, "مفيش كتاب واحد اتفحص ملفه"
-    return (not dead), f"كتب_اتفحصت={checked} ماركر_ميت={len(dead)} {dead[:3]} · ملف_مش_على_الشجرة={missing_file}"
+    return (not dead), (f"كتب_اتفحصت={checked} ماركر_ميت={len(dead)} {dead[:3]} · "
+                        f"في_الباك_ماركره_مش_مقيس={in_pack} · ملف_مش_على_الشجرة_ولا_في_الباك={missing_file}")
 
 def G54(root):
     """حضور الكتاب من **مانيفست الباكات**، مش من فك الباكات.
@@ -5234,6 +5253,7 @@ def _g107_load(root):
 def _g107_measure(books):
     TERM = '.:!?،؛»"…'
     total = 0
+
     truncated = 0
     empty_body = 0
     overlong = 0
@@ -5411,6 +5431,191 @@ CANARY["G111"] = ("__files__", [
      'val screens = listOf(ScreenDef("other", "x", { "" }) { })\n'),
     ("app/src/main/assets/screens_snap.json", '{}'),
 ])
+
+
+# ================= G112–G114: نطاق البوابات على zpk · content · cryptolab =================
+def _funcs(t):
+    """(اسم, بداية, نص_الپاراميترات) لكل دالة — حدود الدالة بتتقاس على بداية الدالة اللي بعدها."""
+    return [(m.group(1), m.start(), m.group(2)) for m in
+            re.finditer(r'(?m)^\s*(?:private\s+|internal\s+|public\s+|override\s+)?fun\s+([A-Za-z0-9_]+)\s*\(([^)]*)', t)]
+
+
+def G112(root):
+    """zpk: كل قراءة بحجم معلن من الفهرس بيتسبق بسقف الجهاز قبل الحجز."""
+    base = os.path.join(root, "zpk", "src", "main", "kotlin", "zpk")
+    if not os.path.isdir(base):
+        return False, "مجلد zpk مش موجود — البوابة عمياء"
+    reader = os.path.join(base, "ZpkReader.kt")
+    if not os.path.isfile(reader):
+        return False, "ZpkReader.kt مش موجود في zpk — البوابة عمياء"
+    t = code_only(rd(reader))
+    bad = []
+    if "entryLimit = EntryCap.limitFor(" not in t:
+        bad.append("السقف مش من ذاكرة الجهاز (EntryCap.limitFor)")
+    if "EntryCap.refusal(" not in t:
+        bad.append("مفيش رفض بالسبب (EntryCap.refusal)")
+    if "throw ZpkTooLargeException(" not in t:
+        bad.append("مفيش استثناء مخصص قبل الحجز")
+    fs = _funcs(t)
+    # السقف مطلوب على مدخل القراءة العام (اللي باراميتره الأول مسار). الدالة الداخلية اللي بتاخد
+    # `F` مسقوفة سلفًا من اللي ناداها، وعدّها «بلا سقف» كان هيخلي البوابة تفشل على شجرة سليمة.
+    reads, inner, leaky = 0, 0, []
+    for i, (name, st, pars) in enumerate(fs):
+        if not name.startswith("read"):
+            continue
+        end = fs[i + 1][1] if i + 1 < len(fs) else len(t)
+        body = t[st:end]
+        if not pars.strip().startswith("path: String"):
+            inner += 1
+            continue
+        reads += 1
+        if "cap(" not in body:
+            leaky.append(name)
+    if reads == 0:
+        bad.append("مفيش دالة قراءة بتحجز — القياس أعمى")
+    if leaky:
+        bad.append("قراءة_بلا_سقف=%d %s" % (len(leaky), leaky[:3]))
+    if bad:
+        return False, "zpk: " + " · ".join(bad)
+    return True, ("zpk: قراءات_مسقوفة=%d · داخلية_مسقوفة_سلفًا=%d · السقف=EntryCap.limitFor(maxMemory) · "
+                  "رفض=refusal · استثناء=ZpkTooLarge قبل الحجز" % (reads, inner))
+
+
+CANARY["G112"] = ("__files__", [
+    ("zpk/src/main/kotlin/zpk/ZpkReader.kt",
+     'package zpk\n\nobject EntryCap { fun limitFor(m: Long): Long = m; fun refusal(l: Long, c: Long): String? = null }\n\nclass ZpkTooLargeException(m: String) : Exception(m)\n\nprivate val entryLimit = EntryCap.limitFor(1L)\n\nprivate fun cap(path: String) { EntryCap.refusal(1L, entryLimit)?.let { throw ZpkTooLargeException(it) } }\n\nfun readAll(path: String): ByteArray = ByteArray(8)\n'),
+])
+
+
+def G113(root):
+    """content: كل فشل قراءة باك بيتسجل بالاسم — صفر catch صامت، والسجل مسقوف."""
+    base = os.path.join(root, "content", "src", "main", "kotlin", "com", "zadmuslim", "content")
+    if not os.path.isdir(base):
+        return False, "مجلد content مش موجود — البوابة عمياء"
+    files = sorted(glob.glob(os.path.join(base, "*.kt")))
+    if not files:
+        return False, "مفيش ملفات في content — البوابة عمياء"
+    pe = os.path.join(base, "PackErrors.kt")
+    if not os.path.isfile(pe):
+        return False, "PackErrors.kt مش موجود — الفشل هيرجع صامت"
+    cap_ok = bool(re.search(r'const\s+val\s+CAP\s*=', code_only(rd(pe))))
+    silent, catches = [], 0
+    for p in files:
+        if os.path.basename(p) == "PackErrors.kt":
+            continue
+        t = code_only(rd(p))
+        for m in re.finditer(r'catch\s*\([^)]*\)\s*\{', t):
+            catches += 1
+            depth, i = 1, m.end()
+            while i < len(t) and depth:
+                if t[i] == '{':
+                    depth += 1
+                elif t[i] == '}':
+                    depth -= 1
+                i += 1
+            if "PackErrors.note(" not in t[m.end():i]:
+                silent.append("%s:%d" % (os.path.basename(p), t.count("\n", 0, m.start()) + 1))
+    bad = []
+    if not cap_ok:
+        bad.append("سجل الفشل بلا سقف (CAP)")
+    if catches == 0:
+        bad.append("مفيش catch يتقاس — القياس أعمى")
+    if silent:
+        bad.append("catch_صامت=%d %s" % (len(silent), silent[:3]))
+    if bad:
+        return False, "content: " + " · ".join(bad)
+    return True, "content: ملفات=%d · catch_مسجَّل=%d · صفر_صامت · السجل مسقوف" % (len(files), catches)
+
+
+CANARY["G113"] = ("__files__", [
+    ("content/src/main/kotlin/com/zadmuslim/content/PackErrors.kt",
+     'package com.zadmuslim.content\n\nobject PackErrors {\n    private const val CAP = 200\n    fun note(p: String, why: String) { }\n}\n'),
+    ("content/src/main/kotlin/com/zadmuslim/content/PackSource.kt",
+     'package com.zadmuslim.content\n\nclass PackSource {\n    fun has(path: String): Boolean = try { true } catch (e: Exception) { false }\n}\n'),
+])
+
+
+def G114(root):
+    """cryptolab: مخبر تشفير على الـJVM بس — ممنوع أي موديول يشحنه أو كود التطبيق يستورده."""
+    d = os.path.join(root, "cryptolab")
+    if not os.path.isdir(d):
+        return False, "مجلد cryptolab مش موجود — البوابة عمياء"
+    mains = glob.glob(os.path.join(d, "src", "main", "**", "*.kt"), recursive=True)
+    if not mains:
+        return False, "مفيش كود في cryptolab/src/main — القياس أعمى"
+    deps = []
+    for g in glob.glob(os.path.join(root, "**", "build.gradle.kts"), recursive=True):
+        if "/build/" in g:
+            continue
+        rel = os.path.relpath(g, root).replace("\\", "/")
+        if rel.startswith("cryptolab/"):
+            continue
+        if re.search(r'project\(\s*":cryptolab"\s*\)', rd(g)):
+            deps.append(rel)
+    shipped = []
+    for p in glob.glob(os.path.join(root, "app", "src", "main", "**", "*.kt"), recursive=True):
+        if re.search(r'(?m)^\s*import\s+cryptolab\.', rd(p)):
+            shipped.append(os.path.basename(p))
+    bad = []
+    if deps:
+        bad.append("موديول بيشحنه=%d %s" % (len(deps), deps[:3]))
+    if shipped:
+        bad.append("كود_التطبيق_بيستورده=%d %s" % (len(shipped), shipped[:3]))
+    if bad:
+        return False, "cryptolab: " + " · ".join(bad)
+    return True, "cryptolab: ملفات=%d · مشحون_في_موديول=0 · مستورد_من_app=0" % len(mains)
+
+
+CANARY["G114"] = ("__files__", [
+    ("cryptolab/src/main/kotlin/cryptolab/Main.kt", 'package cryptolab\n\nfun main() { }\n'),
+    ("app/build.gradle.kts", 'dependencies {\n  implementation(project(":cryptolab"))\n}\n'),
+])
+
+
+GATES.append(("G112", "zpk: سقف الجهاز قبل أي حجز من الفهرس", G112))
+GATES.append(("G113", "content: فشل قراءة الباك مسجَّل مش صامت", G113))
+GATES.append(("G114", "cryptolab: مخبر JVM مش بيتشحن ومش بيتستورد", G114))
+
+
+def G102(root):
+    """تغطية الحالات: عدد شاشات القوايم اللي بتستخدم مكوّن الحالات الموحّد ما يقلّش.
+
+    أمر 2026-12-11: «فاضي + خطأ على الشاشات اللي فيها قوايم». الشاشات بتتربط على دفعات، والبوابة دي
+    بتمنع التراجع: لو ربط اتشال أو ملف اترجع لنسخة قديمة، العدد بينزل والبوابة بتحمر. الرقم الأرضي
+    بيتحدّث في `tools/STATES_FLOOR.txt` مع كل دفعة بتزوّد التغطية — مش بيقلّ أبدًا.
+    """
+    R = os.path.join(root, "app", "src", "main", "java", "com", "zadmuslim", "app2")
+    if not os.path.isdir(R):
+        return None, "مفيش مجلد الشاشات"
+    wired = []
+    for f in sorted(os.listdir(R)):
+        if not f.endswith(".kt"):
+            continue
+        body = rd(os.path.join(R, f))
+        if "ZadListState" in body or "ZadStateView" in body:
+            wired.append(f[:-3])
+    wired = [w for w in wired if w != "ZadStates"]
+    p = os.path.join(root, "tools", "STATES_FLOOR.txt")
+    if not os.path.exists(p):
+        return False, "tools/STATES_FLOOR.txt مش موجود — مفيش أرضية مسجّلة"
+    floor = 0
+    for line in open(p, encoding="utf-8"):
+        line = line.strip()
+        if line.startswith("#") or not line:
+            continue
+        try:
+            floor = int(line.split("\t")[0])
+        except ValueError:
+            continue
+    if floor <= 0:
+        return False, "الأرضية مش مقروءة في STATES_FLOOR.txt"
+    if len(wired) < floor:
+        return False, "تغطية نزلت: %d < الأرضية %d (%s)" % (len(wired), floor, " · ".join(wired))
+    return True, "شاشات_مربوطة=%d · الأرضية=%d · %s" % (len(wired), floor, " · ".join(wired))
+
+
+GATES.append(("G102", "تغطية حالات الشاشات ما تقلّش", G102))
+CANARY["G102"] = ("__files__", [("tools/STATES_FLOOR.txt", "99\tارتفاع مصنوع\n")])
 
 
 if __name__ == "__main__":

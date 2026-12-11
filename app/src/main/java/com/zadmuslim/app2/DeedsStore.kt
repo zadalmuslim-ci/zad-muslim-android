@@ -30,7 +30,7 @@ object DeedsStore {
         val plan = DeedsMigration.plan(CryptoStore.read(ENC)?.let { String(it) }, p.getString(KEY, null))
         if (plan.write != null) {
             // بنمسح القديم **بس** لو الكتابة المشفّرة نجحت — وإلا النص يفضل مكانه لحد ما تنجح.
-            if (CryptoStore.write(ENC, plan.write.toByteArray(Charsets.UTF_8))) p.edit().remove(KEY).apply()
+            if (CryptoStore.writeWait(ENC, plan.write.toByteArray(Charsets.UTF_8))) p.edit().remove(KEY).apply()
         } else if (plan.clearPrefs) {
             p.edit().remove(KEY).apply()
         }
@@ -45,7 +45,7 @@ object DeedsStore {
     /** true = اتكتبت. false = الخزنة رفضت (وضع آمن/مقفولة) — الشاشة لازم تقول للمستخدم. */
     fun save(ctx: Context, log: DeedLog): Boolean {
         migrate(ctx)
-        return CryptoStore.write(ENC, DeedCodec.encode(log).toByteArray(Charsets.UTF_8))
+        return CryptoStore.writeWait(ENC, DeedCodec.encode(log).toByteArray(Charsets.UTF_8))
     }
 
     /** النهارده بتوقيت الجهاز كرقم يوم. التحويل الوحيد من الزمن لليوم بيحصل هنا. */

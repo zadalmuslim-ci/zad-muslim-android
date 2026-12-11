@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -112,9 +114,10 @@ fun ZadKnowledgeMap(
 ) {
     val d = ZadIdentity.current
     val p = zadPalette(d)
-    var scale by rememberSaveable { mutableFloatStateOf(initialScale) }
-    var dx by rememberSaveable { mutableFloatStateOf(0f) }
-    var dy by rememberSaveable { mutableFloatStateOf(0f) }
+    val view = rememberMapView(initialScale)
+    var scale by view::scale
+    var dx by view::dx
+    var dy by view::dy
     var picked by remember { mutableStateOf<KCountry?>(null) }
     var focused by remember { mutableStateOf(false) }
     val tapRadius = dpx(22f)
@@ -314,4 +317,40 @@ object KMapData {
         }
         return out
     }
+}
+
+/**
+ * موضع الخريطة المحفوظ: (تكبير، إزاحة أفقية، إزاحة رأسية) في ملف مشفّر مستقل باسم `mapview`.
+ *
+ * **ليه ملف مستقل:** حالة [Store] شكلها ثابت (`lastread;bm;r`) وليها مستوردون وتستات — زيادة حقل جواها
+ * بتكسر الترميز. الملف ده مستقل، فمفيش أي مساس بحالة المستخدم المحفوظة.
+ *
+ * القراءة مرة واحدة عند أول بناء، والكتابة مؤجّلة ٤٠٠ms بعد آخر حركة على خيط منفصل — مش على الـmain.
+ */
+@Composable
+fun rememberMapView(initialScale: Float = 1f): MapViewState {
+    val st = remember {
+        val v = runCatching {
+            val raw = CryptoStore.read(MAPVIEW_KEY)?.let { String(it) } ?: return@runCatching null
+            val p = raw.split(",")
+            if (p.size != 3) null else floatArrayOf(p[0].toFloatOrNull() ?: 1f, p[1].toFloatOrNull() ?: 0f, p[2].toFloatOrNull() ?: 0f)
+        }.getOrNull() ?: floatArrayOf(initialScale, 0f, 0f)
+        MapViewState(v[0], v[1], v[2])
+    }
+    LaunchedEffect(st.scale, st.dx, st.dy) {
+        delay(400)
+        val line = "${st.scale},${st.dx},${st.dy}"
+        // writeAsync بيكتب على خيط الكاتب الوحيد بتاع CryptoStore (V47) — مفيش كتابة قرص على الـmain.
+        runCatching { CryptoStore.writeAsync(MAPVIEW_KEY, line.toByteArray()) }
+    }
+    return st
+}
+
+private const val MAPVIEW_KEY = "mapview"
+
+/** حالة عرض الخريطة: تكبير + إزاحة، قابلة للتعديل من اللمس. */
+class MapViewState(scale0: Float, dx0: Float, dy0: Float) {
+    var scale by mutableFloatStateOf(scale0)
+    var dx by mutableFloatStateOf(dx0)
+    var dy by mutableFloatStateOf(dy0)
 }

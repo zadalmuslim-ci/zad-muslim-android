@@ -117,7 +117,13 @@ fun FiqhTopicsScreen(lib: OiLib?, tag: String = "fiqhTopics") {
     val target = open
     if (target != null) { OiLibScreen(lib, Assets.oiIndexOrStart(), tag, target); return }
     if (topics.isEmpty()) { Text("لا موضوعات متاحة الآن", Modifier.testTag("${tag}_empty")); return }
-    LazyColumn(Modifier.fillMaxSize()) {
+    ZadListState(
+            count = topics.size,
+            modifier = Modifier.fillMaxSize(),
+            emptyTitle = "مفيش مواضيع في هذا الباب",
+            emptyBody = "حزمة المحتوى ناقصة — استوردها من الإعدادات",
+        ) {
+        LazyColumn(Modifier.fillMaxSize()) {
         items(topics.size, key = { topics[it].title }) { i ->
             val t = topics[i]
             Column {
@@ -138,4 +144,5 @@ fun FiqhTopicsScreen(lib: OiLib?, tag: String = "fiqhTopics") {
             }
         }
     }
+        }
 }

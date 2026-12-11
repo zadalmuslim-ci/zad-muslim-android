@@ -17,3 +17,11 @@ state_list_component	ZadStates.kt	fun ZadListState(
 state_order	ZadStates.kt	loading -> ZadStateKind.LOADING
 state_wired_libsearch	LibTextSearch.kt	ZadListState(
 state_wired_qsearch	QScreens.kt	ZadListState(
+state_wired_hadith	Hadith.kt	ZadListState(
+state_wired_books	Books.kt	ZadListState(
+state_wired_fatawa	Fatawa.kt	ZadListState(
+state_wired_fiqh	FiqhTopics.kt	ZadListState(
+state_wired_guide	Guide.kt	ZadListState(
+map_component	ZadKnowledgeMap.kt	fun ZadKnowledgeMap(
+map_polygons	ZadKnowledgeMap.kt	drawPath(land
+map_touch_44	ZadKnowledgeMap.kt	dpx(22f)

@@ -34,9 +34,33 @@ def main():
     loose = set()
     if loose_dir and os.path.isdir(loose_dir):
         loose = {f[:-5] for f in os.listdir(loose_dir) if f.endswith('.lzma')}
+    ok, dead, miss, noreason = check(books, allp, loose, decisions)
+    print('كتب=%d سليم=%d ميت=%d غير_متاح_بسبب=%d غير_متاح_بلا_سبب=%d'
+          % (len(books), ok, dead, miss, len(noreason)))
+    if noreason:
+        print('بلا_سبب:', '، '.join(noreason[:20]))
+        return 2
+    return 0
+
+def _present(b, allp, loose):
+    k = b.get('key', '?')
+    if b.get('src') == 'direct':
+        fs = b.get('files') or []
+        return bool(fs) and all(f in allp for f in fs)
+    return (k in loose
+            or any(re.fullmatch(re.escape(k) + r'\d{2}', x) for x in loose)
+            or any('/oi_lz/%s' % k in p for p in allp)
+            or any(re.search(r'/oi_lz/%s\d{2}\.lzma$' % re.escape(k), p) for p in allp))
+
+
+def check(books, allp, loose, decisions):
     ok = dead = miss = 0; noreason = []
+    by = {b.get('key'): b for b in books}
     for b in books:
         k = b.get('key', '?')
+        al = b.get('alias')
+        if al and int(b.get('n') or 0) <= 1 and al in by and _present(by[al], allp, loose):
+            ok += 1; continue
         if b.get('src') == 'direct':
             fs = b.get('files') or []
             present = bool(fs) and all(f in allp for f in fs)
@@ -49,12 +73,29 @@ def main():
         if b.get('flag') == 'dead': dead += 1; continue
         if (b.get('reason') or '').strip() or decisions.get(k): miss += 1
         else: noreason.append(k)
-    print('كتب=%d سليم=%d ميت=%d غير_متاح_بسبب=%d غير_متاح_بلا_سبب=%d'
-          % (len(books), ok, dead, miss, len(noreason)))
-    if noreason:
-        print('بلا_سبب:', '، '.join(noreason[:20]))
-        return 2
-    return 0
+    return ok, dead, miss, noreason
+
+
+def selftest():
+    """كاناري: صف غير متاح بلا سبب لازم يوقّع الفحص. وصف بسبب مكتوب لازم يعدّي."""
+    books = [{'key': 'x_present', 'src': 'direct', 'files': ['data/a.js']},
+             {'key': 'x_gone', 'src': 'oi', 'n': 1}]
+    allp = {'data/a.js'}
+    ok, dead, miss, nr = check(books, allp, set(), {})
+    c1 = (ok == 1 and miss == 0 and nr == ['x_gone'])
+    print('كاناري ١ (بلا سبب ⇒ فشل):', 'اتمسك' if c1 else 'ضاع', '|', ok, dead, miss, nr)
+    ok, dead, miss, nr = check(books, allp, set(), {'x_gone': 'missing_file_no_record'})
+    c2 = (ok == 1 and miss == 1 and not nr)
+    print('كاناري ٢ (سبب مكتوب ⇒ يعدّي):', 'سليم' if c2 else 'غلط', '|', ok, dead, miss, nr)
+    books3 = [{'key': 'x_loose', 'src': 'oi', 'n': 1}]
+    ok, dead, miss, nr = check(books3, set(), {'x_loose'}, {})
+    c3 = (ok == 1 and not nr)
+    print('كاناري ٣ (ملف سايب ⇒ سليم):', 'سليم' if c3 else 'غلط', '|', ok, dead, miss, nr)
+    print('النتيجة:', 'PASS' if (c1 and c2 and c3) else 'FAIL')
+    return 0 if (c1 and c2 and c3) else 1
+
 
 if __name__ == '__main__':
+    if len(sys.argv) > 1 and sys.argv[1] == '--selftest':
+        sys.exit(selftest())
     sys.exit(main())

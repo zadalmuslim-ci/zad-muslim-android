@@ -3,7 +3,7 @@
 كل بوابة بتقيس قيمة من الشجرة وبتفشل لو الإصلاح اترجع.
 usage: gates.py <tree>  |  gates.py --selftest
 """
-import sys, os, re, glob, tempfile, shutil
+import sys, os, re, glob, tempfile, shutil, json, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 try:
     import pngdiff, visual_heal
@@ -109,10 +109,26 @@ def G1(root):
         mf = manifest_files(root)
         return None, ("المانيفست اللي اتقرا مفيهوش ولا صلاحية (%s) — البوابة بتبص على الملف الغلط، "
                       "غير مقيس" % (mf[0] if mf else "?"))
-    allowed = {"android.permission.POST_NOTIFICATIONS", "android.permission.SCHEDULE_EXACT_ALARM",
-               "android.permission.RECEIVE_BOOT_COMPLETED", "android.permission.USE_EXACT_ALARM"}
-    unknown = [p for p in perms if p not in allowed]
-    return (not bad and not unknown), f"perms={len(perms)} غير_مسجّلة={unknown} network={bad}"
+    # 2026-12-11: القايمة بقت في مكان واحد (tools/permissions.json) بسبب مكتوب لكل صلاحية،
+    # والعدد بيتحسب منها مش مكتوب بالإيد. صلاحية زيادة في المانيفست = FAIL، وصلاحية مسجّلة
+    # ومالهاش وجود في المانيفست = FAIL كمان (قايمة بتكدب في الاتجاه التاني).
+    import json as _json
+    reg_p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "permissions.json")
+    if not os.path.isfile(reg_p):
+        return None, "tools/permissions.json مش موجود — الصلاحيات مش مسجّلة في مكان واحد (N/A مش PASS)"
+    try:
+        reg = _json.loads(open(reg_p, encoding="utf-8").read())
+    except Exception as e:
+        return False, "tools/permissions.json مش مقروء: %s" % e
+    declared = reg.get("permissions") or {}
+    if not declared:
+        return False, "tools/permissions.json مفيهوش صلاحيات معلنة"
+    unknown = [p for p in perms if p not in declared]
+    absent = [p for p in declared if p not in perms]
+    bad = [p for p in perms if any(k in p for k in (reg.get("banned_substrings") or {}))]
+    ok = not bad and not unknown and not absent
+    return ok, ("perms=%d/%d مسجّلة · غير_مسجّلة=%s · مسجّلة_وغايبة=%s · ممنوعة=%s"
+                % (len(perms) - len(unknown), len(declared), unknown, absent, bad))
 
 def G2(root):
     """المكوّنات المكشوفة: كل exported=true لازم معاه permission"""
@@ -403,7 +419,10 @@ def G19(root):
             seen.add(tag)
             if not body.strip():                          # فاضي فعلًا
                 n+=1; where.append(tag); continue
-            if re.search(r'failclosed', body, re.I):      # تعليق بسبب مسجّل (اصطلاح الشجرة نفسه)
+            # 2026-12-11 (red team، عيب B): الكلمة لوحدها كانت عذرًا، فـ`catch { /* failclosed */ }`
+            # بيعدّي بلا سجل والعيب بيعيش (FridayScheduler.kt:63 كان مثالًا حيًّا). العذر دلوقتي مشروط
+            # بإن الاستثناء يتسجل فعلًا في نفس الـcatch.
+            if re.search(r'failclosed', body, re.I) and ('ErrLog' in body or 'Log.' in body):
                 allowed.append(tag); continue
             n+=1; where.append(tag)                       # تعليق بلا سبب مسجّل
     if scanned == 0:
@@ -802,32 +821,49 @@ def G53(root):
     return (not dead), f"كتب_اتفحصت={checked} ماركر_ميت={len(dead)} {dead[:3]} · ملف_مش_على_الشجرة={missing_file}"
 
 def G54(root):
-    """ماركر كل كتاب جوّه الباك: بيفتح الباكات (v2/v3 مقفولة AES-GCM) ويفك `.lzma` جوّاها،
-    ويقيس كل مجلد في الكتالوج (شجرة + باكات). كتاب ماركره مش موجود = كتاب ميت محدش بيلاقيه.
-    اللي مش مقيس بيطلع بعدده وسببه في السطر — مش بيتخبّى ورا PASS."""
-    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
+    """حضور الكتاب من **مانيفست الباكات**، مش من فك الباكات.
+
+    2026-12-11 (قرار المالك): النسخة القديمة كانت بتفك الباكات v3 المقفولة AES-GCM بلا مفتاح،
+    فتقرا صفر وتعلن مئات الكتب ناقصة وهي مشحونة («١٣١٢ غير متاح» على شجرة سليمة). البوابة كانت
+    بتقيس غير اللي اسمها. البديل بيقرا `tools/MANIFEST_ALL.tsv` (المسار ⇒ الباك) ويسأل: الكتاب
+    موجود في مانيفست، ولا مش موجود وله سبب مكتوب في `tools/DECISIONS.tsv`؟
+
+    ثلاث حالات: صف بلا سبب مكتوب = FAIL · مفيش مانيفست خالص = N/A · كله له حضور أو سبب = PASS.
+    """
+    here = os.path.dirname(os.path.abspath(__file__))
+    sys.path.insert(0, here)
     try:
-        import corpus_lz as _cl
+        import g54_presence as _g
     except Exception as e:
-        return False, "corpus_lz مش موجود/مش بيتحمّل: %s" % (e,)
-    has_cat = any("/build/" not in q for q in glob.glob(os.path.join(root, "**", "oi_books.json"), recursive=True))
-    if not has_cat:
+        return False, "g54_presence.py مش موجود/مش بيتحمّل: %s" % (e,)
+    cat = os.path.join(root, "app", "src", "main", "assets", "oi_books.json")
+    man = os.path.join(here, "MANIFEST_ALL.tsv")
+    if not os.path.isfile(man):
+        man = os.path.join(root, "tools", "MANIFEST_ALL.tsv")
+    if not os.path.isfile(cat):
         return None, "مفيش كتالوج في الشجرة — غير مقيس (N/A مش PASS)"
+    if not os.path.isfile(man):
+        # 2026-12-11: الباك بيتولّد وقت الـstage و`.packs/` مش محفوظ (.gitignore)، فالمانيفست
+        # هو مصدر الحضور. من غيره البوابة مش قادرة تقيس — N/A بسبب مكتوب، مش FAIL برقم مضلل.
+        return None, "مفيش MANIFEST_ALL.tsv — الباك مش مبني في الشجرة (بيتولّد وقت الـstage) — غير مقيس"
+    dec = os.path.join(here, "DECISIONS.tsv")
+    loose = os.path.join(root, "app", "src", "main", "assets", "vol", "data")
+    # الأداة بتتنادى كسكربت (عقدها argv مش دالة) — والخرج بيتقرا كنص واحد مقيس.
     try:
-        verdict, line, det = _cl.gate(root)
-    except Exception as e:
+        r = subprocess.run([sys.executable, os.path.join(here, "g54_presence.py"),
+                            cat, man, loose, dec], capture_output=True, text=True, timeout=300)
+    except BaseException as e:
         return False, "الفحص وقع: %s" % (e,)
-    # النص "FAIL" حقيقي في بايثون، فلو رجّعناه زي ما هو البوابة بتقراه PASS — لازم bool صريح.
-    ok = (verdict == "PASS")
-    keys = (det.get("direct") or {}).get("مفاتيح") or 0
-    packs = (det.get("direct") or {}).get("باكات") or 0
-    if packs > 0 and keys == 0:
-        return False, "مقفول: صفر مفاتيح — الباك مش بيتفتح (%s)" % ((det.get("direct") or {}).get("سبب_المفاتيح"),)
-    miss = (det.get("direct") or {}).get("غير_متاح", []) + (det.get("oi") or {}).get("غير_متاح", [])
-    books = sorted(set(m.get("كتاب", "?") for m in miss))
-    if books:
-        line += " · كتب_ناقصة=%d (%s)" % (len(books), "، ".join(books[:4]))
-    return ok, line
+    out = (r.stdout or "") + (r.stderr or "")
+    m = re.search(r"غير_متاح_بلا_سبب=(\d+)", out)
+    if not m:
+        return None, "مخرج الأداة مش مفهوم — غير مقيس: " + out.strip()[:160]
+    no_reason = int(m.group(1))
+    summary = out.strip().splitlines()[0] if out.strip() else ""
+    if no_reason:
+        return False, "%d كتاب غير متاح بلا سبب مكتوب · %s" % (no_reason, summary)
+    return True, summary
+
 
 def G55(root):
     """صفوف `src:"direct"` لازم تكون قابلة للفتح فعلًا: shape وglob وfiles، وعدد الأجزاء قد عدد الملفات.
@@ -888,7 +924,7 @@ def run(root):
     fails = 0; na = 0
     for gid, name, fn in GATES:
         ok, detail = fn(root)
-        if ok is None: fails += 1; print(f"{gid} FAIL {name} — غير مقيس: {detail}")
+        if ok is None: na += 1; print(f"{gid} N/A {name} — غير مقيس: {detail}")
         elif ok: print(f"{gid} PASS {name} — {detail}")
         else: fails += 1; print(f"{gid} FAIL {name} — {detail}")
     print(f"# PASS={len(GATES)-fails-na} FAIL={fails} N/A={na}")
@@ -1025,7 +1061,7 @@ def _plant_file(base, rel, text):
 def _put(base, k, v):
     """يكتب ملف فى الشجرة الصناعية. المفتاح ممكن يكون مسار نسبى زى res/xml/widget_info.xml."""
     app = os.path.join(base, "app", "src", "main")
-    if k in ("MushafFlow.kt", "DesignSpec.kt"):
+    if k in ("MushafFlow.kt", "DesignSpec.kt", "CertPolicy.kt"):
         d = os.path.join(app, "java", "com", "zadmuslim", "app2")
         os.makedirs(d, exist_ok=True)
         p2 = os.path.join(d, k)
@@ -1040,6 +1076,57 @@ def _put(base, k, v):
     os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, "w", encoding="utf-8").write(v)
     return p
+
+def _plant_fonts(root):
+    """G90: سقف التكبير موجود ومطبَّق على شجرة الاختبار — بقيم صحيحة، والكاناري بيكسرها.
+
+    2026-12-11 (red team): G90 كانت N/A على الشجرة المصنوعة («ملفات الخط مش موجودة»)،
+    وبوابة ما بتقيسش على الـfixture ما ينفعش يبقى لها كاناري — يعني ما ينفعش نعرف لو بتكشف.
+    الملفان الجديدان تحت `pkg` مش `app2` عن قصد: `_plant_wiring_hub` بيوصل كل `pkg`، فما بيكبروش
+    عدد «موديولات بلا مستهلك» في `app2` (G79).
+    """
+    app = os.path.join(root, "app", "src", "main")
+    spec = os.path.join(app, "java", "com", "zadmuslim", "app2", "DesignSpec.kt")
+    cur = rd(spec) if os.path.isfile(spec) else CLEAN["DesignSpec.kt"]
+    if "TYPE_SCALE_CAP" not in cur:
+        cur = cur.replace(
+            "const val PAGE_TEXT_W_F = 0.84f",
+            "const val PAGE_TEXT_W_F = 0.84f\n    val TYPE_SCALE_CAP = floatArrayOf("
+            "1.80f, 1.70f, 1.60f, 1.40f, 1.25f, 1.15f, 1.30f)", 1)
+        os.makedirs(os.path.dirname(spec), exist_ok=True)
+        open(spec, "w", encoding="utf-8").write(cur)
+    _plant_file(root, "app/src/main/java/pkg/ZadIdentity.kt",
+                "package pkg\n\nobject TypeScale {\n    fun capOf(role: Int): Float = 1.8f\n}\n")
+    _plant_file(root, "app/src/main/java/pkg/ZadKit.kt",
+                "package pkg\n\nobject ZadType {\n"
+                "    fun sp(x: Float, fontScale: Float) = x * fontScale.coerceAtMost(2f)\n}\n")
+
+
+_OEM_REAL = ("app/src/main/AndroidManifest.xml",
+             "app/src/main/assets/oem_autostart.json",
+             "app/src/main/java/com/zadmuslim/app2/OemAutostart.kt")
+
+
+def _plant_oem(root):
+    """G92: المانيفست + جدول الرومات + الكود + الأداة، منسوخين من التطبيق الحقيقي.
+
+    2026-12-11 (red team): G92 كانت N/A («tools/oem_gate.py مش موجود»). النسخ من التطبيق
+    الحقيقي مقصود: البوابة بتقيس جدول الرومات الحقيقي و`<queries>` الحقيقية، فالشجرة المصنوعة
+    لازم تشيل نفس الملفات، مش نسخة مصغّرة تخلّي A9 يفشل («مصانع مطلوبة بلا روم»).
+    لو التطبيق الحقيقي مش موجود (شجرة فاضية) البوابة تفضل N/A — ما بنخترعش جدولًا.
+    """
+    real = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    for rel in _OEM_REAL:
+        src = os.path.join(real, rel)
+        if os.path.isfile(src):
+            dst = os.path.join(root, rel)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            open(dst, "wb").write(open(src, "rb").read())
+    gate = os.path.join(real, "tools", "oem_gate.py")
+    if os.path.isfile(gate):
+        os.makedirs(os.path.join(root, "tools"), exist_ok=True)
+        open(os.path.join(root, "tools", "oem_gate.py"), "wb").write(open(gate, "rb").read())
+
 
 def build(base):
     for k, v in CLEAN.items():
@@ -1062,6 +1149,10 @@ def build(base):
     # 2026-12-11: fixtures التسليمات الخمسة عشان G72–G75 تقيس على شجرة الاختبار
     _plant_deliveries(base)
     # 2026-12-11: G71 — الشجرة المصنوعة زي التطبيق: كل موديول بيوصل من شاشة (مفيش يتيم في الـfixture)
+    # 2026-12-11 (red team): G90 وG92 كانوا N/A على الشجرة المصنوعة، فما كانش ينفع يبقى لهم كاناري.
+    # لازم قبل الـhub: الـhub بيقرا أسماء الموديولات ويوصلها، فلو اتكتبوا بعده يبقوا يتامى (G79).
+    _plant_fonts(base)
+    _plant_oem(base)
     _plant_wiring_hub(base)
     # 2026-12-11: G82/G83 — مراجع بصرية + جدول مواصفات على شجرة الاختبار
     _plant_golden(base)
@@ -1245,10 +1336,18 @@ def selftest():
     results = []
     for gid, fname, text in _cases:
         b2 = tempfile.mkdtemp(); build(b2)
+        override = None
         if fname == "__pack__":
             _plant_bad_pack(b2)
         elif fname == "__shadow__":
             _plant_shadow(b2)
+        elif fname == "__append__":
+            # 2026-12-11 (red team): كاناري بالبنية — بيلزق سطر/نداء جديد بدل ما يدوّر على نص قديم
+            # بيموت أول ما الكود يتصلّح (G97 كان كده: النص `tag = "autostart_open",` راح).
+            _rel, _txt = text
+            _fp = os.path.join(b2, _rel)
+            _cur = open(_fp, encoding="utf-8").read() if os.path.isfile(_fp) else ""
+            open(_fp, "w", encoding="utf-8").write(_cur + _txt)
         elif fname == "__edit__":
             # كاناري تعديل: (مسار نسبي، القديم، الجديد) على fixture موجود — مش كتابة ملف من الأول
             for rel, old, new in text:
@@ -1291,6 +1390,11 @@ def selftest():
             # كاناري بصري: نزحزح بكسل واحد في المرجع — عين بشرية مش هتشوفه، والبوابة لازم تشوفه
             _plant_golden(b2)
             _shift_one_pixel(os.path.join(b2, GOLDEN_DIR, text + ".png"))
+        elif fname == "__goldenall__":
+            # كل المراجع اتشالت: صفر مرجع لازم يكون FAIL، مش PASS
+            _plant_golden(b2)
+            for _f in glob.glob(os.path.join(b2, GOLDEN_DIR, "*.png")):
+                os.remove(_f)
         elif fname == "__goldenmiss__":
             _plant_golden(b2)
             _p = os.path.join(b2, GOLDEN_DIR, text + ".png")
@@ -1314,9 +1418,36 @@ def selftest():
         elif fname == "__files__":
             for rel, txt in text:
                 _plant_file(b2, rel, txt)
+        elif fname == "__g107__":
+            # كاناري بوابة المتن: ملف .lzma فيه عنوان ٨٠ حرفًا بلا علامة نهاية ⇒ عنوان مقصوص
+            import lzma as _lz, json as _j2
+            d4 = os.path.join(b2, "app/src/main/assets/data/oi_lz")
+            os.makedirs(d4, exist_ok=True)
+            raw = 'DB.oi["canary"]=' + _j2.dumps([[text, "متن تجريبي قصير"]], ensure_ascii=False)
+            open(os.path.join(d4, "oi_canary.lzma"), "wb").write(_lz.compress(raw.encode("utf-8")))
+        elif fname == "__self__":
+            # كاناري بوابة بتقرا ملفها من القرص: نسخة كاملة من tools/ في مجلد مؤقت، تتعدّل، وتتشنّغل
+            import subprocess as _sp
+            _here = os.path.dirname(os.path.abspath(__file__))
+            _d3 = tempfile.mkdtemp()
+            for _py in glob.glob(os.path.join(_here, "*.py")):
+                open(os.path.join(_d3, os.path.basename(_py)), "wb").write(open(_py, "rb").read())
+            _gp = os.path.join(_d3, "gates.py")
+            _cur = open(_gp, encoding="utf-8").read()
+            _o, _n = text
+            if _o not in _cur:
+                print("!! كاناري __self__ مالقاش النص في gates.py")
+            open(_gp, "w", encoding="utf-8").write(_cur.replace(_o, _n, 1))
+            _rr = _sp.run([sys.executable, _gp, b2], capture_output=True, text=True)
+            _line = [l for l in (_rr.stdout or "").splitlines() if l.startswith(gid + " ")]
+            override = (("FAIL", _line[0]) if (_line and " FAIL " in _line[0])
+                        else ("PASS", _line[0] if _line else "مفيش سطر من النسخة المعدّلة"))
+            shutil.rmtree(_d3)
         else:
             _put(b2, fname, text)
         st = status(b2); shutil.rmtree(b2)
+        if override is not None:
+            st[gid] = override
         others = [g for g in st if st[g][0] == "FAIL" and g != gid]
         hit = st[gid][0] == "FAIL"
         results.append((gid, fname, hit))
@@ -1345,6 +1476,7 @@ def selftest():
         "G77": "ميزانية الطاقة: بتحتاج build.gradle.kts فيه compileSdk + إعلان الصلوات + صفوف الخطة — الشجرة المصنوعة مالهاش",
         "G76": "محرك الأسئلة المحسوب: QAsk.kt/QAskTest.kt الحقيقيين — الشجرة المصنوعة مالهاش",
         "G84": "الفحص الإملائي: محتاج كوربس + tools/spell_pins.json — الشجرة المصنوعة مالهاش",
+        "G81": "كومبايل التستات: محتاج gradle + Android SDK — الشجرة المصنوعة مالهاش",
     }
     unmeasured = [g for g in clean_na if g not in REQUIRES_REAL_DATA]
     UNMEASURED_WHY = {
@@ -1359,6 +1491,7 @@ def selftest():
         "G63": "محتاج quran.js + quran_pages.json",
         "G65": "محتاج فهرس ٣٠ جزء/٦٠ حزب/٢٤٠ ربع — بيانات حقيقية",
         "G77": "محتاج build.gradle.kts فيه compileSdk وإعلان صلوات — شجرة التطبيق نفسها",
+        "G81": "محتاج gradle + Android SDK لكومبايل التستات — مش متاح على شجرة الاختبار",
         "G76": "محتاج QAsk.kt + QAskTest.kt الحقيقيين",
     }
     for g in unmeasured:
@@ -1499,7 +1632,16 @@ def G40(root):
 
 
 def G41(root):
-    """M6-أ: فحص بصمة عند البدء + إصلاح من الأصل — **بالسلوك مش بنص حرفي**.
+    """M6-أ: فحص بصمة عند البدء + إصلاح من الأصل.
+
+    **تصحيح للوصف (مراجعة الهجوم الأحمر 2026-12-11):** العبارة القديمة «بالسلوك مش بنص حرفي»
+    كانت مبالغة. اللي البوابة بتعمله فعلاً فحص نصي (regex) على ٤ ملفات: وجود فحص بصمة،
+    قراءة من الأصل، كتابة ذرّية، تسجيل REPAIR، وتست بيغطي المسار. **وفحص الترتيب ترتيب نصي
+    في الملف مش ترتيب تنفيذ**، ومحصور في ٤ أسماء ملفات فأي مسار إصلاح في ملف خامس غير مرئي.
+    يعني البوابة بتمنع *الرجوع* لغياب القدرات، مش بتثبت إن الترتيب صح وقت التشغيل.
+    الإثبات السلوكي مكانه التست (٦ تستات مغطية للمسار)، والبوابة بتتأكد إن التستات موجودة.
+
+    السلوك الأصلي:
     2026-12-11 (قرار محمد): البوابة كانت معلّقة على `AtomicIo.write(f, orig)`، ولما الإصلاح اتحوّل
     لكتابة بثّية (restoreStreaming) وقعت وهي شغالة — إنذار كاذب. دلوقتي بتقيس القدرات:
     بصمة بتتحقق قبل الحلول · قراءة الأصل · كتابة ذرّية · تسجيل REPAIR · تست بيغطي المسار."""
@@ -1513,11 +1655,21 @@ def G41(root):
         miss.append("الإصلاح مش بيقرا الأصل من الأصول")
     if not re.search(r"ATOMIC_MOVE|AtomicIo\.write", t):
         miss.append("الإصلاح مش بيكتب ذرّي")
-    # البصمة بتتحقق **قبل** ما الملف يتحلّ: مقارنة الهاش لازم تسبق النقل الذرّي
-    dm = re.search(r"hexOf\(\s*md\.digest\(\)\s*\)\s*[!=]=", t)
-    mv = re.search(r"ATOMIC_MOVE", t)
-    if dm and mv and dm.start() > mv.start():
-        miss.append("النقل الذرّي بيحصل قبل التحقق من البصمة")
+    # البصمة بتتحقق **قبل** ما الملف يتحلّ: مقارنة الهاش لازم تسبق النقل الذرّي.
+    # 2026-12-11 (fix): المقارنة كانت في نص ملزوق من ملفات متعددة، فترتيب glob هو اللي كان
+    # بيحدد النتيجة — البوابة كانت بتتقلب مع نفس الكود. دلوقتي المقارنة جوّه كل ملف لوحده،
+    # وبنفحص بس الملفات اللي فيها الاتنين (ملف فيه ATOMIC_MOVE بس مش شرط يكون فيه التحقق).
+    order_bad = []
+    for p_ in kt_files(root):
+        if os.path.basename(p_) not in ("Guard.kt", "SelfRepairM6.kt", "AtomicIo.kt", "Repair.kt"):
+            continue
+        ft = code_only(rd(p_))
+        dm_ = re.search(r"hexOf\(\s*md\.digest\(\)\s*\)\s*[!=]=", ft)
+        mv_ = re.search(r"ATOMIC_MOVE", ft)
+        if dm_ and mv_ and dm_.start() > mv_.start():
+            order_bad.append(os.path.basename(p_))
+    if order_bad:
+        miss.append("النقل الذرّي بيحصل قبل التحقق من البصمة في: " + " · ".join(order_bad))
     if not re.search(r"SafeRead\.bytesOrNull\(\s*it\s*,\s*exp\.second\s*\+\s*1\)|hexOf\(\s*md\.digest", t):
         miss.append("مفيش حد للقراءة بالحجم المتوقع أو تحقق بثّي")
     if "restored.add(name)" not in t:
@@ -3016,7 +3168,7 @@ def G68(root):
     if errors:
         return False, " | ".join(errors)[:400]
     return True, ("الجدول 604 صفحة بالتوزيع المقيس · FIXED_LINES=15 · SIZE_RATIO=0.036 · "
-                  "HEIGHT_FILL=0.94 · KASHIDA_MAX=8 · PAGE_TEXT_W_F=%s" % _G68.BLOCK_FRACTION)
+                  "HEIGHT_FILL=0.94 · KASHIDA_MAX=%d · PAGE_TEXT_W_F=%s" % (_G68.KASHIDA_MAX, _G68.BLOCK_FRACTION))
 
 
 def G69(root):
@@ -3461,12 +3613,17 @@ def G72(root):
     miss = []
     if not re.search(r"MAX_INTERVAL_DAYS\s*=\s*365\b", t):
         miss.append("سقف الفاصل مش 365 يوم")
-    if "coerceIn(FIRST_INTERVAL, MAX_INTERVAL_DAYS)" not in t:
+    if not re.search(r"coerceIn\(FIRST_INTERVAL, (?:HifzLadder\.)?MAX_INTERVAL_DAYS\)", t):
         miss.append("الفاصل مش مسقوف")
     if not re.search(r"require\(grade in 0\.\.TOP_GRADE\)", t):
         miss.append("التقييم بره ٠–٥ مش بيرمي")
-    if "if (grade < PASS)" not in t or "rawInterval = FIRST_INTERVAL" not in t:
-        miss.append("الفشل مش بيرجّع الفاصل لأول قيمة")
+    # 2026-12-11: الفاصل بقى من سلّم التكرار الثابت (١·٣·٧·٢١·٦٠) مش من حساب SM-2 بالـease.
+    if "if (grade < PASS)" not in t or "HifzLadder.nextDays(HifzLadder.FIRST_STEP, false)" not in t:
+        miss.append("الفشل مش بيرجّع الفاصل لأول درجة")
+    if "HifzLadder.stepFor(" not in t or "HifzLadder.daysOf(" not in t:
+        miss.append("النجاح مش بيحسب الدرجة من السلّم")
+    if not _kt_test(root, "HifzLadderEdgesTest.kt"):
+        miss.append("مفيش HifzLadderEdgesTest.kt يغطي حالات السلّم")
     if not re.search(r"coerceAtLeast\(MIN_EASE\)", t):
         miss.append("ease مش محكوم بـMIN_EASE")
     if "isNaN()" not in t or "isInfinite()" not in t:
@@ -3477,7 +3634,7 @@ def G72(root):
         miss.append("مفيش HifzReviewTest.kt يغطي القواعد")
     if miss:
         return False, " · ".join(miss)
-    return True, "سقف=365 · الفشل يرجّع ليوم · ease>=1.3 · تقييم بره ٠–٥ يرمي · تست=HifzReviewTest"
+    return True, "سقف=365 · سلم ١·٣·٧·٢١·٦٠ · الفشل يرجّع ليوم · ease>=1.3 · تقييم بره ٠–٥ يرمي · تست=HifzReviewTest+HifzLadderEdgesTest"
 
 
 def G73(root):
@@ -3870,32 +4027,91 @@ def _cert_sha256(ks, pwfile, alias):
     return None, "مفيش SHA256 فى مخرجات keytool (كلمة سر أو اسم مفتاح غلط؟)"
 
 
-def G80(root):
-    cp = os.path.join(root, "app/src/main/java/com/zadmuslim/app2/CertPolicy.kt")
+def _g80_pin(root):
+    """(البصمة أو None, السبب, الحالة) من CertPolicy.kt — الملف اللي SignatureGuard بياخد منه الثابت."""
+    app2 = os.path.join(root, "app/src/main/java/com/zadmuslim/app2")
+    cp = os.path.join(app2, "CertPolicy.kt")
     if not os.path.isfile(cp):
-        # N/A مسموح بس لو الشجرة مش شجرة تطبيق أصلًا. لو app/src/main/java موجود والملف مش موجود
-        # يبقى الملف اتشال أو اتغيّر اسمه — ده FAIL، مش N/A، وإلا البوابة تختفي للأبد.
-        if os.path.isdir(os.path.join(root, "app/src/main/java")):
-            return False, "CertPolicy.kt مش موجود — الملف اتشال أو اتغيّر اسمه (مش N/A)"
-        return None, "شجرة من غير تطبيق — مفيش CertPolicy.kt (N/A)"
-    m = re.search(r'EXPECTED_CERT_SHA256\s*=\s*"([0-9a-fA-F]{64})"', rd(cp))
-    if not m: return False, "مفيش EXPECTED_CERT_SHA256 مقروء فى CertPolicy.kt"
-    pin = m.group(1).lower()
-    ks, pw = _signing_key(root)
-    if not os.path.isfile(ks): return False, "الكيستور مش موجود: " + ks + " (ظبّط ZAD_STORE_FILE)"
-    if not os.path.isfile(pw): return False, "ملف كلمة السر مش موجود: " + pw + " (ظبّط ZAD_STORE_PASSWORD_FILE)"
-    fp, why = _cert_sha256(ks, pw, os.environ.get("ZAD_KEY_ALIAS") or "zad")
-    if fp is None: return False, why + " · الكيستور=" + ks
+        # شجرة الفحص الذاتي الصناعية بتبني app2 من غير كود التطبيق الحقيقي: «مش مقاسة»، مش «فشلت».
+        if not os.path.isfile(os.path.join(app2, "MainActivity.kt")):
+            return None, "الشجرة مش فيها كود التطبيق الحقيقي — البوابة مش مقاسة (N/A مش PASS)", "synthetic"
+        return None, "CertPolicy.kt مش موجود: " + cp, "missing"
+    m = re.search(r'EXPECTED_CERT_SHA256\s*(?::\s*String)?\s*=\s*"([0-9a-fA-F]{64})"', rd(cp))
+    if not m:
+        return None, "مفيش EXPECTED_CERT_SHA256 بشكل ٦٤ خانة hex في CertPolicy.kt", "missing"
+    return m.group(1).lower(), "", "ok"
+
+
+def _g80_key():
+    """(كيستور, كلمة سر, المسارات اللي دوّرنا فيها) بنفس ترتيب app/build.gradle.kts."""
+    ks_c = [os.environ.get("ZAD_STORE_FILE"),
+            "/downloads/zadbuild/keys/zad-release.jks",
+            "/tmp/kt/keys/zad-release.jks"]
+    ks = next((k for k in ks_c if k and os.path.isfile(k)), None)
+    if ks is None:
+        return None, None, [k for k in ks_c if k]
+    pw_c = [os.environ.get("ZAD_STORE_PASSWORD_FILE"),
+            os.path.join(os.path.dirname(ks), "store.pw"),
+            "/tmp/kt/keys/store.pw"]
+    pw = next((p for p in pw_c if p and os.path.isfile(p)), None)
+    return ks, pw, [p for p in pw_c if p]
+
+
+def _g80_cert_sha256(ks, pwfile, alias):
+    """بصمة شهادة المفتاح اللي هيوقّع، من keytool. (None, السبب) لو ما اتقريتش."""
+    import subprocess
+    try:
+        pw = open(pwfile, encoding="utf-8").read().strip()
+    except Exception as e:
+        return None, "كلمة السر مش مقروءة: " + pwfile + " (" + e.__class__.__name__ + ")"
+    for args in ([alias] if alias else []) + [None]:
+        cmd = ["keytool", "-list", "-v", "-keystore", ks, "-storepass", pw]
+        if args:
+            cmd += ["-alias", args]
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+        except FileNotFoundError:
+            return None, "keytool مش موجود (محتاج JDK على البوكس)"
+        except Exception as e:
+            return None, "keytool: " + e.__class__.__name__
+        m = re.search(r"SHA256:\s*((?:[0-9A-Fa-f]{2}:){31}[0-9A-Fa-f]{2})", r.stdout)
+        if m:
+            return m.group(1).replace(":", "").lower(), ""
+    return None, "مفيش SHA256 في مخرجات keytool (كلمة سر أو اسم مفتاح غلط؟)"
+
+
+def G80(root):
+    """2026-12-11: النسخة الأنضج — بتفشل كمان على pin مكان بديل، ومش بترجع PASS من غير كيستور."""
+    pin, why, state = _g80_pin(root)
+    if state == "synthetic":
+        return None, why
+    if pin is None:
+        return False, why
+    # مكان بديل (كل الخانات زي بعضها) = الـpin متعطّل، وده عيب على أي بوكس حتى بلا كيستور.
+    if len(set(pin)) == 1:
+        return False, "الثابت مكان بديل مش بصمة: " + pin + " — التوقيع مش متقيس"
+    ks, pw, tried = _g80_key()
+    if ks is None:
+        return None, ("مفيش كيستور على الجهاز — المقارنة مش مقاسة (N/A مش PASS) · دوّرنا في: "
+                      + " · ".join(tried) + " · ظبّط ZAD_STORE_FILE")
+    if pw is None:
+        return False, ("الكيستور موجود (" + ks + ") وملف كلمة السر مش موجود · دوّرنا في: "
+                       + " · ".join(tried) + " · ظبّط ZAD_STORE_PASSWORD_FILE")
+    fp, why = _g80_cert_sha256(ks, pw, os.environ.get("ZAD_KEY_ALIAS") or "zad")
+    if fp is None:
+        return False, why + " · الكيستور=" + ks
     if fp != pin:
-        return False, "الكيستور=" + fp + " · الثابت=" + pin + " — الإصدار هيطلع بمحتوى مقفول"
+        return False, ("الكيستور=" + fp + " · الثابت=" + pin
+                       + " — الإصدار هيطلع بمحتوى مقفول والتطبيق بيدخل الوضع الآمن · الكيستور=" + ks)
     return True, "الكيستور=" + fp + " · الثابت=" + pin
 
 
 GATES.append(("G80", "بصمة الكيستور تطابق الـpin الثابت", G80))
 # كاناري G80: الـpin الثابت بيتغيّر لحرف واحد، والبوابة لازم تفشل لأن الكيستور الحقيقي مش هيطابقه
-CANARY["G80"] = ("__edit__", [("app/src/main/java/com/zadmuslim/app2/CertPolicy.kt",
-                               'EXPECTED_CERT_SHA256 = "0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad4"',
-                               'EXPECTED_CERT_SHA256 = "0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad5"')])
+# 2026-12-11: الكاناري بيزرع pin مكان بديل (كل الخانات زي بعضها) — البوابة بتفشل بسببه على أي بوكس،
+# مش بشرط وجود كيستور. الكاناري القديم (تعديل خانة واحدة) ما كانش بيتلقط على بوكس بلا كيستور.
+CANARY["G80"] = ("__files__", [("CertPolicy.kt",
+    'object CertPolicy { const val EXPECTED_CERT_SHA256 = "' + "0" * 64 + '" }')])
 
 
 
@@ -3992,10 +4208,15 @@ def G82(root):
         # وبتمنع أي مرجع يتسجل بلا مقارنة، بس مش بتقفل البناء كله قبل ما أول مرجع يتولد.
         # أول مرجع يتسجل ⇒ السقف لازم يترفع ⇒ أي مرجع بعد كده بلا رسم أو بلا مقارنة = FAIL.
         base0 = _int_file(os.path.join(root, GOLDEN_BASELINE))
+        if base0 is None:
+            # كان %d بيتحط فيه None ⇒ TypeError بدل رسالة. البوابة كانت بتنهار بدل ما تفشل
+            return False, "%s مش موجود أو فاضي — سقف المراجع مش مسقوف" % GOLDEN_BASELINE
         if base0 == 0:
+            # 2026-12-11 (قاعدة الأب: «أي بوابة بترجع PASS وعدّادها صفر، لازم تبقى FAIL»):
+            # هنا كانت بترجّع True مع مراجع=0 — أخضر على صفر مرجع. صفر مرجع = صفر قياس.
             n = len(_screen_ids(root))
-            return True, ("مراجع=0 · تغطية=0/%d شاشة · سقف=0 — الغطاء البصري ٠٪: البوابة بتمنع "
-                          "أي مرجع يتسجل بلا مقارنة، لكن مش بتحمي ولا شاشة لسه" % n)
+            return False, ("مراجع=0 · تغطية=0/%d شاشة · سقف=0 — الغطاء البصري ٠٪: مفيش ولا لقطة "
+                           "مرجعية، فالبوابة دي مش بتحمي ولا شاشة" % n)
         return False, "مفيش ولا مرجع بصري في %s والسقف=%d — مراجع اتشالت" % (GOLDEN_DIR, base0)
     if not os.path.isdir(os.path.join(root, RENDER_DIR)):
         return None, ("مفيش رسم متولد (%s) — التست مرسمش، فالمراجع مش مقارنة (N/A مش PASS)"
@@ -4089,7 +4310,8 @@ SPEC_BASELINE = "tools/SPEC_BASELINE.txt"
 
 GATES.append(("G82", "البوابة البصرية: مرجع لكل شاشة وأي فرق بكسل FAIL", G82))
 GATES.append(("G83", "كل شاشة ليها مواصفة بيانات والعدد اليدوي مسقوف", G83))
-CANARY["G82"] = [("__golden__", "ScreenB"), ("__goldenmiss__", "ScreenA"), ("__rendermiss__", "ScreenC")]
+CANARY["G82"] = [("__golden__", "ScreenB"), ("__goldenmiss__", "ScreenA"),
+                 ("__rendermiss__", "ScreenC"), ("__goldenall__", "*")]
 CANARY["G83"] = [("__spec__", "screen"), ("__spec__", "baseline")]
 
 
@@ -4315,7 +4537,882 @@ def G92(root):
 GATES.append(("G92", "شاشة التشغيل التلقائي: جدول رومات + queries + رجوع — صفر زر ميت", G92))
 
 
+# ================= نهج آبل: الحدود الرقمية التلاتة (G87 · G88 · G89) =================
+# 2026-12-11: أمر المالك «استفيد من نهج آبل وطبّقه». التلاتة اللي اتقاسوا هنا:
+#   G87 اللمس ٤٤ · G88 التباين ٤٫٥ · G89 الحركة ٢٠٠–٣٠٠ بمنحنى واحد.
+# القياس نفسه في tools/apple_limits.py (بيقرا الكود والتوكنز والسمات)، والبوابة هنا بتشترط
+# إن الأداة **تمسك عطل مزروع** في شجرتها المستقلة، وبعدها بتشغّل الفحص على الشجرة الحقيقية.
+# الكاناري هنا جوه الأداة (--inject-fixture) مش في CANARY: الشجرة الصناعية مفيهاش التوكنز،
+# فحقن عطل فيها كان هيختبر حاجة تانية خالص.
+
+def _apple_tool(root, cid, label):
+    import subprocess
+    here = os.path.dirname(os.path.abspath(__file__))
+    tool = os.path.join(here, "apple_limits.py")
+    if not os.path.isfile(tool):
+        return None, "apple_limits.py مش موجود — %s غير مقيس" % label
+    src = rd(tool)
+    missing = [n for n in ('("%s",' % cid, "def %s(" % cid.lower(), "--inject-fixture") if n not in src]
+    if missing:
+        return False, "الأداة ناقصة: " + " · ".join(missing)
+    r = subprocess.run([sys.executable, tool, root, "--inject-fixture", cid],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        return False, "عطل مزروع مش متمسك: " + (r.stdout or r.stderr).strip().splitlines()[-1][:160]
+    # على الشجرة الحقيقية (اللي فيها توكنز) لازم الفحص يعدّي كمان
+    spec = os.path.join(root, "app", "src", "main", "java", "com", "zadmuslim", "app2", "DesignSpec.kt")
+    real = os.path.isfile(spec) and "TOUCH_TARGET_DP" in rd(spec)
+    if not real:
+        return None, "الشجرة دي صناعية: البوابة مزروعة عمدًا، مفيش قياس حقيقي — N/A مش PASS"
+    r2 = subprocess.run([sys.executable, tool, root, "--only", cid], capture_output=True, text=True)
+    line = [l for l in (r2.stdout or "").splitlines() if l.startswith(cid)]
+    detail = line[0].split("—", 1)[-1].strip() if line else ""
+    if r2.returncode != 0:
+        return False, detail[:280] or "الفحص فشل على الشجرة"
+    return True, "عطل مزروع اتمسك · " + detail[:240]
+
+
+def G87(root):
+    """لمس ٤٤: حد اللمس من توكن ≥ ٤٤، وكل مسار ضغط بياخده بعد الـclickable (قبله مساحة اللمس بتفضل صغيرة)."""
+    return _apple_tool(root, "L1", "لمس ٤٤")
+
+
+def G88(root):
+    """تباين ٤٫٥: محسوب على لوحة الأدوار اللي الشاشات بترسم بيها لكل سمة واتجاه، + قاعدة إن التمييز (٣٫٠) ما يتلوّنش بيه نص صغير."""
+    return _apple_tool(root, "L2", "تباين ٤٫٥")
+
+
+def G89(root):
+    """حركة ٢٠٠–٣٠٠ بمنحنى واحد: كل انتقال في المدى، صفر مدة مكتوبة بالإيد، منحنى واحد، والضغط والتتابع بحدودهم."""
+    return _apple_tool(root, "L3", "حركة ٢٠٠–٣٠٠")
+
+
+GATES.append(("G87", "لمس ٤٤: توكن + كل مسار ضغط", G87))
+GATES.append(("G88", "تباين ٤٫٥ على كل سمة واتجاه", G88))
+GATES.append(("G89", "حركة ٢٠٠–٣٠٠ بمنحنى واحد", G89))
+
+# الكاناري هنا بيزرع العطل في **الشجرة الصناعية** بنفس الملفات اللي الفحص بيقراها،
+# فالبوابة بتفشل للسبب الصح مش لأن ملف ناقص. الحقن الجوّه الأداة (--inject-fixture) دليل تاني.
+_APPLE_DIR = "app/src/main/java/com/zadmuslim/app2/"
+_APPLE_SPEC_TOKENS = """object DesignTokens {
+    const val TOUCH_TARGET_DP = %d
+    const val ROW_MIN_DP = 48f
+    const val ENTER_A_MS = %d
+    const val SWITCH_A_MS = 280
+    const val PRESS_DOWN_MS = 120
+    const val STAGGER_A_MS = 50
+    const val INK_MIN_A = 7.0; const val INK_MIN_B = 10.0; const val INK_MIN_C = 8.0
+    const val RAISE_A_MIX = 0.0f; const val RAISE_B_MIX = 0.06f; const val RAISE_C_MIX = 0.04f
+    const val MUTED_CAP_A = 0.70f; const val MUTED_CAP_B = 0.84f; const val MUTED_CAP_C = 0.80f
+    const val MUTED_TARGET_A = 4.5f; const val MUTED_TARGET_B = 7.0f; const val MUTED_TARGET_C = 5.5f
+    const val CONTRAST_TEXT_SMALL_MIN = 4.5f; const val CONTRAST_LARGE_MIN = 3.0f
+}
+"""
+_APPLE_THEMES = """object Themes22 {
+    class Theme22(val name: String, val primary: String, val background: String, val surface: String,
+                  val text: String = "#141A18", val bgTop: String = background,
+                  val bgBottom: String = background)
+    val ALL: List<Theme22> = listOf(
+        Theme22("الزمرد", "#22774D", "#F5FAF7", "#E8F3ED"),
+        Theme22("كسوة", "#C9A227", "#121214", "#121214", text = "#F2EFE9"),
+    )
+}
+"""
+_APPLE_MOTION_BAD = """object ZadMotion {
+    const val DUR_FAST_MS = 120
+    const val DUR_SLOW_MS = 420
+    const val ENTER_MS = DUR_SLOW_MS
+    val EASING = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+}
+"""
+CANARY["G87"] = ("DesignSpec.kt", _APPLE_SPEC_TOKENS % (32, 300))
+# 2026-12-11 (الأب، 08:49): «أي بوابة بلا عزل مزروع مش بتتثبت». G81 كانت البوابة الوحيدة بلا كاناري.
+# العزل: تست مزروع بخطأ كومبايل (نص في مكان Int) — كومبايل التستات لازم يقع.
+# على شجرة مالهاش gradle/SDK البوابة N/A والكاناري بتتسجّل «غير مقيس (مسموح)» بسببها، مش «فوتت».
+CANARY["G81"] = ("__files__", [
+    ("app/src/test/java/pkg/PlantedBrokenTest.kt",
+     "package pkg\n\nclass PlantedBrokenTest {\n    @Test fun broken() { val n: Int = \"نص مش رقم\" }\n}\n"),
+])
+
+CANARY["G88"] = ("__files__", [
+    (_APPLE_DIR + "DesignSpec.kt", _APPLE_SPEC_TOKENS % (48, 300)),
+    (_APPLE_DIR + "Themes22.kt", _APPLE_THEMES),
+    (_APPLE_DIR + "HomeScreen.kt",
+     'fun _bad() { ZadType("نص", ZadIdentity.Role.LABEL, d, p.primary) }\n'),
+])
+CANARY["G89"] = ("__files__", [
+    (_APPLE_DIR + "DesignSpec.kt", _APPLE_SPEC_TOKENS % (48, 300)),
+    (_APPLE_DIR + "ZadMotion.kt", _APPLE_MOTION_BAD),
+])
+
+
+# ================= G91 المحتوى هو البطل (نهج آبل: المحتوى قبل الكروم) =================
+# 2026-12-11: القياس في tools/content_hero.py — من التوكنز نفسها اللي شاشة المصحف بترسم بيها
+# (DesignSpec + ThemeV2) ومن كتلة الورقة في QuranScreens.kt. ستة فحوص H1..H6، وكل واحد
+# ليه عطل مزروع جوه الأداة (--inject-fixture) لازم يتمسك قبل ما البوابة تعلن PASS.
+
+_HERO_IDS = ("H1", "H2", "H3", "H4", "H5", "H6")
+
+
+def G91(root):
+    """المحتوى هو البطل: نص الورقة واخد عرضها وطولها، شريط السورة تزيين صغير، الكروم برّه الورقة محدود، دور المحتوى أكبر دور، ومفيش زر جوّه الورقة."""
+    import subprocess
+    here = os.path.dirname(os.path.abspath(__file__))
+    tool = os.path.join(here, "content_hero.py")
+    if not os.path.isfile(tool):
+        return None, "content_hero.py مش موجود — المحتوى البطل غير مقيس"
+    src = rd(tool)
+    missing = [c for c in _HERO_IDS if ('("%s",' % c) not in src or ("def %s(" % c.lower()) not in src]
+    if missing or "--inject-fixture" not in src:
+        return False, "الأداة ناقصة: " + " · ".join(missing or ["--inject-fixture"])
+    for cid in _HERO_IDS:
+        r = subprocess.run([sys.executable, tool, root, "--inject-fixture", cid],
+                           capture_output=True, text=True)
+        if r.returncode != 0:
+            return False, "عطل مزروع %s مش متمسك: %s" % (
+                cid, (r.stdout or r.stderr).strip().splitlines()[-1][:140] if (r.stdout or r.stderr).strip() else "")
+    spec = os.path.join(root, "app", "src", "main", "java", "com", "zadmuslim", "app2", "DesignSpec.kt")
+    _need = ("PAGE_TEXT_W_F", "PAGE_TEXT_TOP_F", "PAGE_INSET_DP", "PAGE_PAD_DP", "PAGE_BOX_H_F", "ROW_MIN_DP")
+    if not (os.path.isfile(spec) and all(n in rd(spec) for n in _need)):
+        return None, "الشجرة دي صناعية: ٦ أعطال مزروعة، مفيش قياس حقيقي — N/A مش PASS"
+    r2 = subprocess.run([sys.executable, tool, root], capture_output=True, text=True)
+    lines = [l for l in (r2.stdout or "").splitlines() if l[:2] in _HERO_IDS]
+    if r2.returncode != 0:
+        bad = [l for l in lines if " FAIL " in l or " N/A " in l]
+        return False, (" · ".join(bad)[:300] or "الفحص فشل على الشجرة")
+    detail = {
+        "H1": "النص %.0f%% من عرض الورقة" % (0.84 * 100),
+        "H2": "", "H3": "", "H4": "", "H5": "", "H6": "",
+    }
+    got = {}
+    for l in lines:
+        cid = l[:2]
+        body = l.split("PASS", 1)[-1].strip() if "PASS" in l else l.strip()
+        got[cid] = body
+    return True, "٦ أعطال مزروعة اتمسكت · " + " · ".join(
+        got.get(c, c) for c in ("H1", "H2", "H4", "H5", "H6"))[:420]
+
+
+GATES.append(("G91", "المحتوى هو البطل: الورقة نص، الكروم محدود", G91))
+
+_HERO_SPEC_BAD = """object DesignTokens {
+    const val PAGE_TEXT_W_F = 0.50f
+    const val PAGE_TEXT_TOP_F = 0.1311f
+    const val PAGE_INSET_DP = 6f
+    const val PAGE_PAD_DP = 14f
+    const val PAGE_BOX_H_F = 0.0799f
+    const val ROW_MIN_DP = 48f
+    const val PAGE_PAPER_RATIO = 379f / 581f
+}
+"""
+_HERO_THEME = """object V2 {
+    object Space {
+        const val S1 = 8
+    }
+    enum class Role(val size: Float) {
+        H1(26f),
+        BODY(13f),
+        LABEL(12f),
+        CAPTION(11f),
+        QURAN(18f),
+    }
+}
+"""
+_HERO_SCREEN = """fun MushafScreen() {
+    BoxWithConstraints(Modifier.weight(1f)) {
+        BoxWithConstraints(paper) {
+            ZadSurahBand(name = "الفاتحة")
+            Column { MushafPageText(tag = "mpage") }
+        }
+    }
+}
+"""
+CANARY["G91"] = ("__files__", [
+    (_APPLE_DIR + "DesignSpec.kt", _HERO_SPEC_BAD),
+    (_APPLE_DIR + "ThemeV2.kt", _HERO_THEME),
+    (_APPLE_DIR + "QuranScreens.kt", _HERO_SCREEN),
+])
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# G90 · سقف تكبير الخط لكل دور — العنوان مايبلعش الشاشة عند ٢٫٠
+# ═══════════════════════════════════════════════════════════════════════════════
+def G90(root):
+    """سقف تكبير لكل دور موجود، ومطبَّق فعلاً في رسم النص، ومتزايد مع صغر الدور."""
+    spec = _kt_one(root, "DesignSpec.kt")
+    ident = _kt_one(root, "ZadIdentity.kt")
+    kit = _kt_one(root, "ZadKit.kt")
+    if not (spec and ident and kit):
+        return None, "ملفات الخط مش موجودة — سقف التكبير غير مقيس"
+    miss = []
+    m = re.search(r"TYPE_SCALE_CAP\s*=\s*floatArrayOf\(([^)]*)\)", spec)
+    if not m:
+        miss.append("مفيش TYPE_SCALE_CAP")
+    else:
+        caps = [float(x.strip().rstrip('f')) for x in m.group(1).split(",") if x.strip()]
+        if len(caps) != 7:
+            miss.append("عدد السقوف " + str(len(caps)) + " مش ٧ أدوار")
+        if any(c > 2.0 or c < 1.0 for c in caps):
+            miss.append("سقف بره ١٫٠–٢٫٠")
+        # الاستثناء الموثّق: QURAN (آخر دور) مثبّت عند ١٫٣ لأن ارتفاع صف الآية عقد ثابت،
+        # فمابيخضعش للتنازل — التنازل مطلوب للستة اللي قبله بس.
+        if caps[:6] != sorted(caps[:6], reverse=True):
+            miss.append("السقف مش متنازل مع كبر الدور (العنوان لازم يقل عن النص)")
+        if caps[6] > max(caps[:6]):
+            miss.append("سقف المصحف أكبر من كل الأدوار — ارتفاع الصف هيتكسر")
+    if "fun capOf(" not in ident:
+        miss.append("مفيش capOf في TypeScale")
+    if "fontScale.coerceAtMost(" not in kit:
+        miss.append("ZadType مش بيقص تكبير النظام")
+    if miss:
+        return False, " · ".join(miss)
+    return True, "٧ أدوار · سقف متنازل · مطبَّق في ZadType عبر LocalDensity"
+
+
+GATES.append(("G90", "سقف تكبير الخط لكل دور", G90))
+
+
+# ================= G95 توافق النسخ الاحتياطي v3→v2 =================
+# 2026-12-11: أمر المالك «ملف مستخدم على جهاز قديم مش يتقرأ = بياناته ضاعت». القياس في
+# tools/backup_compat.py: الملف الأقدم بيتقرا بترحيل، والأقسام الناقصة بتاخد الافتراضي،
+# والحفظ بلا تخمين (عنصر تالف = الملف كله يترفض)، والبصمة والمفاتيح الممنوعة قبل الترحيل،
+# والأحدث لسه مرفوض. سبعة أعطال مزروعة، كل واحد لازم يتمسك.
+
+_BAK_IDS = ("C1", "C2", "C3", "C4", "C5", "C6", "C7")
+
+
+def G95(root):
+    """توافق النسخ الاحتياطي: الملف القديم بيتقرا ويتنقل، مش بيضيع — وبلا تخمين في الحفظ."""
+    import subprocess
+    here = os.path.dirname(os.path.abspath(__file__))
+    tool = os.path.join(here, "backup_compat.py")
+    if not os.path.isfile(tool):
+        return None, "backup_compat.py مش موجود — توافق النسخ الاحتياطي غير مقيس"
+    src_t = rd(tool)
+    missing = [c for c in _BAK_IDS if ('("%s",' % c) not in src_t or ("def %s(" % c.lower()) not in src_t]
+    if missing or "--inject" not in src_t:
+        return False, "الأداة ناقصة: " + " · ".join(missing or ["--inject"])
+    bak = os.path.join(root, "app", "src", "main", "java", "com", "zadmuslim", "app2", "Backup.kt")
+    if not (os.path.isfile(bak) and "decodeLenient" in rd(bak)):
+        # شجرة صناعية مفيهاش مسار الترحيل: الحقن هنا بيختبر ملفات ناقصة مش السلوك.
+        return None, "الشجرة دي صناعية: الأداة بتقيس الأربع ملفات كاملة، مفيش قياس — N/A مش PASS"
+    for cid in _BAK_IDS:
+        r = subprocess.run([sys.executable, tool, root, "--inject", cid], capture_output=True, text=True)
+        if r.returncode != 0:
+            last = (r.stdout or r.stderr).strip().splitlines()
+            return False, "عطل مزروع %s مش متمسك: %s" % (cid, last[-1][:140] if last else "")
+    r2 = subprocess.run([sys.executable, tool, root], capture_output=True, text=True)
+    lines = [l for l in (r2.stdout or "").splitlines() if l[:2] in _BAK_IDS]
+    if r2.returncode != 0:
+        bad = [l for l in lines if " FAIL " in l or " N/A " in l]
+        return False, (" · ".join(bad)[:300] or "الفحص فشل على الشجرة")
+    got = {l[:2]: l.split("PASS", 1)[-1].strip() for l in lines}
+    return True, "٧ أعطال مزروعة اتمسكت · " + " · ".join(got.get(c, c) for c in ("C1", "C2", "C3", "C4", "C5"))[:380]
+
+
+GATES.append(("G95", "توافق النسخ الاحتياطي: v2 بيتقرا بترحيل", G95))
+
+_BAK_OLD = """package com.zadmuslim.app2
+
+object Backup {
+    const val VERSION = 3
+    fun read(text: String): Outcome {
+        val version = 2
+        if (version > VERSION) return reject(BackupMessages.newVersion(version, VERSION))
+        if (version < VERSION) return reject(BackupMessages.oldVersion(version, VERSION))
+        val state = BackupStateCodec.decodeLenient(sections)
+        return Outcome.Ok(state, migratedFrom = null)
+    }
+}
+"""
+CANARY["G95"] = ("__files__", [
+    (_APPLE_DIR + "Backup.kt", _BAK_OLD),
+])
+
+
+# ================= G94 الإجراء الأساسي في النص السفلي (نهج One UI / سامسونج) =================
+# 2026-12-11: القياس في tools/bottom_cta.py. كل زر أساسي (ZadFilledButton) لازم يكون مصنّف:
+# «تحت» (جوّه ZadBottomAction على الحافة السفلية) أو «مستثنى» بسبب مكتوب. زر جديد من غير
+# تصنيف = البوابة تفشل، فمفيش موقع بيتفلت بالصمت. الأربعة B1..B4 كل واحد ليه عطل مزروع.
+
+_CTA_IDS = ("B1", "B2", "B3", "B4")
+
+
+def G94(root):
+    """الإجراء الأساسي في النص السفلي: الشريط موجود ومظبوط، كل زر مصنّف، والمصنّف «تحت» جوّه الشريط فعلاً."""
+    import subprocess
+    here = os.path.dirname(os.path.abspath(__file__))
+    tool = os.path.join(here, "bottom_cta.py")
+    if not os.path.isfile(tool):
+        return None, "bottom_cta.py مش موجود — أزرار النص السفلي غير مقيسة"
+    src = rd(tool)
+    missing = [c for c in _CTA_IDS if ('("%s",' % c) not in src or ("def %s(" % c.lower()) not in src]
+    if missing or "--inject" not in src:
+        return False, "الأداة ناقصة: " + " · ".join(missing or ["--inject"])
+    for cid in _CTA_IDS:
+        r = subprocess.run([sys.executable, tool, root, "--inject", cid], capture_output=True, text=True)
+        if r.returncode != 0:
+            last = (r.stdout or r.stderr).strip().splitlines()
+            return False, "عطل مزروع %s مش متمسك: %s" % (cid, last[-1][:140] if last else "")
+    haptic = os.path.join(root, "app", "src", "main", "java", "com", "zadmuslim", "app2", "ZadHaptic.kt")
+    if not (os.path.isfile(haptic) and "ZadBottomAction" in rd(haptic)):
+        return None, "الشجرة دي صناعية: ٤ أعطال مزروعة، مفيش قياس حقيقي — N/A مش PASS"
+    r2 = subprocess.run([sys.executable, tool, root], capture_output=True, text=True)
+    lines = [l for l in (r2.stdout or "").splitlines() if l[:2] in _CTA_IDS]
+    if r2.returncode != 0:
+        bad = [l for l in lines if " FAIL " in l or " N/A " in l]
+        return False, (" · ".join(bad)[:300] or "الفحص فشل على الشجرة")
+    got = {l[:2]: l.split("PASS", 1)[-1].strip() for l in lines}
+    return True, "٤ أعطال مزروعة اتمسكت · " + " · ".join(got.get(c, c) for c in ("B1", "B2", "B3"))[:380]
+
+
+GATES.append(("G94", "الإجراء الأساسي في النص السفلي: كل زر مصنّف", G94))
+
+_HAPTIC_OK = """package com.zadmuslim.app2
+
+@Composable
+fun ZadBottomAction(
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Column(modifier.fillMaxWidth()) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
+                .padding(horizontal = dpx(ZadIdentity.space(4))),
+            horizontalArrangement = Arrangement.Center,
+            content = content,
+        )
+    }
+}
+"""
+_CANARY_UNCLASSIFIED = """package com.zadmuslim.app2
+
+@Composable
+fun _injectedScreen() {
+    ZadFilledButton({ }) { Text("زر من غير تصنيف") }
+}
+"""
+CANARY["G94"] = ("__files__", [
+    (_APPLE_DIR + "ZadHaptic.kt", _HAPTIC_OK),
+    (_APPLE_DIR + "ZzInjected.kt", _CANARY_UNCLASSIFIED),
+])
+
+
+# ================= G96 أرقام البطارية مقيسة (درس نوكيا) =================
+# 2026-12-11: «نوكيا — أوفلاين وبطارية مقيسة. عندك الأوفلاين، ناقص القياس.» القياس في
+# tools/battery_numbers.py: مفيش رقم بطارية مكتوب بالإيد في نص للمستخدم، وصفوف الخطة ليها مصدر
+# والـperDay محسوب من الكود، والفحص بيقيس من الجهاز (صلاحيات · خدمات · targetSdk · وقت CPU).
+
+_BAT_IDS = ("D1", "D2", "D3")
+
+
+def G96(root):
+    """أرقام البطارية مقيسة: صفر رقم مكتوب بالإيد، الخطة محسوبة من الكود، والفحص بيقرا من الجهاز."""
+    import subprocess
+    here = os.path.dirname(os.path.abspath(__file__))
+    tool = os.path.join(here, "battery_numbers.py")
+    if not os.path.isfile(tool):
+        return None, "battery_numbers.py مش موجود — أرقام البطارية غير مقيسة"
+    src_t = rd(tool)
+    missing = [c for c in _BAT_IDS if ('("%s",' % c) not in src_t or ("def %s(" % c.lower()) not in src_t]
+    if missing or "--inject" not in src_t:
+        return False, "الأداة ناقصة: " + " · ".join(missing or ["--inject"])
+    audit = os.path.join(root, "app", "src", "main", "java", "com", "zadmuslim", "app2", "BatteryAudit.kt")
+    if not (os.path.isfile(audit) and "object BatteryAudit" in rd(audit)):
+        return None, "الشجرة دي صناعية: الأداة بتقيس BatteryAudit كامل، مفيش قياس — N/A مش PASS"
+    for cid in _BAT_IDS:
+        r = subprocess.run([sys.executable, tool, root, "--inject", cid], capture_output=True, text=True)
+        if r.returncode != 0:
+            last = (r.stdout or r.stderr).strip().splitlines()
+            return False, "عطل مزروع %s مش متمسك: %s" % (cid, last[-1][:140] if last else "")
+    r2 = subprocess.run([sys.executable, tool, root], capture_output=True, text=True)
+    lines = [l for l in (r2.stdout or "").splitlines() if l[:2] in _BAT_IDS]
+    if r2.returncode != 0:
+        bad = [l for l in lines if " FAIL " in l or " N/A " in l]
+        return False, (" · ".join(bad)[:300] or "الفحص فشل على الشجرة")
+    got = {l[:2]: l.split("PASS", 1)[-1].strip() for l in lines}
+    return True, "٣ أعطال مزروعة اتمسكت · " + " · ".join(got.get(c, c) for c in ("D1", "D2", "D3"))[:360]
+
+
+GATES.append(("G96", "أرقام البطارية مقيسة: صفر رقم مكتوب بالإيد", G96))
+
+_BAT_BAD = """package com.zadmuslim.app2
+
+object BatteryAudit {
+    class Item(val name: String, val ok: Boolean, val value: String)
+    fun run(): List<Item> = listOf(Item("bat_claim", true, "التطبيق بيوفر ٤٠٪ من البطارية"))
+}
+"""
+CANARY["G96"] = ("__files__", [
+    (_APPLE_DIR + "BatteryAudit.kt", _BAT_BAD),
+])
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# G97 · صفر زر ميت — زر بيوعد بفعل ومابيعملش حاجة أسوأ من مفيش زر
+# ═══════════════════════════════════════════════════════════════════════════════
+def G97(root):
+    """أي `onClick = {}` في كود التطبيق = زر ميت. والنص القرائي لازم يبقى كارت مش صف قابل للضغط."""
+    src = os.path.join(root, "app", "src", "main")
+    if not os.path.isdir(src):
+        return None, "مفيش app/src/main (N/A)"
+    dead = []
+    rows_without_handler = []
+    files = 0
+    for p in glob.glob(os.path.join(src, "**", "*.kt"), recursive=True):
+        if "/build/" in p:
+            continue
+        files += 1
+        text = rd(p)
+        for i, line in enumerate(text.splitlines(), 1):
+            if re.search(r"onClick\s*=\s*\{\s*\}\s*[,)]?\s*$", line.strip()) or "onClick = {}" in line:
+                dead.append(os.path.basename(p) + ":" + str(i))
+        for m in re.finditer(r"ZadRow\(", text):
+            seg = text[m.start(): m.start() + 1200]
+            depth = 0
+            end = len(seg)
+            for j, ch in enumerate(seg):
+                if ch == "(":
+                    depth += 1
+                elif ch == ")":
+                    depth -= 1
+                    if depth == 0:
+                        end = j
+                        break
+            call = seg[:end]
+            if "onClick" not in call:
+                rows_without_handler.append(os.path.basename(p))
+    if dead:
+        return False, "أزرار ميتة (" + str(len(dead)) + "): " + ", ".join(dead[:8])
+    if rows_without_handler:
+        return False, "صفوف من غير فعل: " + ", ".join(sorted(set(rows_without_handler))[:6])
+    return True, str(files) + " ملف · صفر onClick فاضي · صفر صف بلا فعل"
+
+
+GATES.append(("G97", "صفر زر ميت", G97))
+# كاناري بالبنية: زر ميت ملزوق في آخر الملف، مش نص قديم بيدوّر عليه.
+CANARY["G97"] = ("__append__", ("app/src/main/java/com/zadmuslim/app2/AutostartScreen.kt",
+                                "\n// canary (red team): زر ميت ملزوق بالبنية\n"
+                                "private fun canaryDeadButton() { Button(onClick = {}) { } }\n"))
+
+
+def G98(root):
+    """أداء: أول فتح · أول فتح للمصحف · p95 لكل الشاشات · الرام — من قياس حقيقي، والحدود من tools/perf_limits.json.
+
+    الأرقام من RESULTS/perf.json اللي بيكتبه tools/perf_publish.py (من rig/ScreenPerfTest أو perf_device.sh).
+    الرقم الناقص بيتقال عليه **«محتاج جهاز»** بالاسم، ومابيتقراش صفر ولا PASS: بوابة خضرا على رقم مش موجود
+    أسوأ من بوابة حمرا. الحقوق: null أو صفر أو غياب = مش مقيس.
+    """
+    DEVICE_ONLY = {"startup_ms": "أول فتح", "mushaf_first_open_ms": "أول فتح للمصحف", "heap_peak_mb": "الرام (PSS)"}
+    lim_p = os.path.join(root, "tools", "perf_limits.json")
+    perf_p = os.path.join(root, "RESULTS", "perf.json")
+    if not os.path.isfile(lim_p):
+        return None, "tools/perf_limits.json مش موجود — مفيش حدود يعني مفيش بوابة"
+    if not os.path.isfile(perf_p):
+        return None, "محتاج جهاز: مفيش RESULTS/perf.json — شغّل tools/perf_device.sh أو rig/ScreenPerfTest + perf_publish.py"
+    try:
+        lim = json.loads(open(lim_p, encoding="utf-8").read())
+        perf = json.loads(open(perf_p, encoding="utf-8").read())
+    except Exception as e:
+        return False, "قراءة فاشلة: %s" % e
+    sec = lim.get("device" if perf.get("device_measured") else "jvm") or {}
+    bad = []; seen = 0; got = []; need_device = []; need_run = []
+    for key, limkey in (("startup_ms", "startup_ms_max"), ("mushaf_first_open_ms", "mushaf_ms_max"),
+                        ("screen_ms_p95", "screen_p95_ms_max"), ("heap_peak_mb", "heap_peak_mb_max")):
+        v = perf.get(key); cap = sec.get(limkey)
+        measured = isinstance(v, (int, float)) and v > 0
+        if not measured:
+            (need_device if key in DEVICE_ONLY else need_run).append(DEVICE_ONLY.get(key, key))
+            continue
+        if cap is None:
+            bad.append("%s: مفيش حد %s" % (key, limkey)); continue
+        seen += 1
+        got.append("%s=%s/حد %s" % (key, v, cap))
+        if v > cap:
+            bad.append("%s=%s فوق الحد %s" % (key, v, cap))
+    if need_device or need_run:
+        parts = []
+        if need_device:
+            parts.append("محتاج جهاز: " + " · ".join(need_device) + " (tools/perf_device.sh: am start -W · dumpsys meminfo)")
+        if need_run:
+            parts.append("مش مقيس: " + " · ".join(need_run) + " (rig/ScreenPerfTest + perf_publish.py)")
+        if bad:
+            parts.append("وفوق كده: " + " | ".join(bad))
+        return None, " — ".join(parts)
+    where = "جهاز" if perf.get("device_measured") else "JVM"
+    if bad:
+        return False, where + " · " + " | ".join(bad)
+    return True, where + " · " + " · ".join(got)
+
+
+# ─────────────────────────────────────────────────────────────────────────────────────────────
+# G99 — «مستهلك مباشر»: الرقم التاني جانب G79. G79 بيسأل «فيه مسار من شاشة؟» (تعدّي)،
+# G81 بيسأل «مين بينادي الملف ده مباشرة؟» (in-degree خطوة واحدة على رسم الاستدعاء،
+# وبيتجاهل كل نداء داخلي من الملف لنفسه). الموديول اللي بيوصل من شاشة عن طريق محطة عامة بس
+# بيبان في G79 ومش بيبان هنا — فالرقمين مع بعض بيمنعوا الغلط في الاتجاهين.
+# ─────────────────────────────────────────────────────────────────────────────────────────────
+def G99(root):
+    """كل موديول له نداء مباشر من ملف تاني، أو مسجّل بالاسم كقرار في INTEGRATION_BASELINE.tsv."""
+    if _reach is None:
+        return False, "reach_map مش موجود/مش بيتحمّل"
+    # 2026-12-11 (red team، R20): شجرة بلا ملفات مصدر كانت بتطلع PASS — «كل موديول له مستهلك»
+    # على صفر موديول مش قياس. N/A، مش نجاح.
+    import glob as _glob
+    if not _glob.glob(os.path.join(root, "**", "*.kt"), recursive=True):
+        return None, "مفيش ملفات .kt في الشجرة — N/A مش PASS"
+    return _reach.gate_direct(root)
+
+
+GATES.append(("G99", "مستهلك مباشر: كل موديول له نداء من ملف تاني أو قرار مسجّل", G99))
+
+CANARY["G99"] = [
+    # موديول جديد محدش بيناديه خالص (مش من شاشة ولا من أي ملف) ⇒ بلا مستهلك مباشر
+    ("__files__", [("app/src/main/java/pkg/Screens.kt", _CANARY_SCREENS),
+                   ("app/src/main/java/pkg/OrphanThing.kt",
+                    "package pkg\n\nobject OrphanThing { fun x(): Int = 1 }\n"),
+                   ("tools/INTEGRATION_BASELINE.tsv", "kind\tname\tvalue\treason\n")]),
+]
+
+
+
+def G100(root):
+    """الانتقالات: كل انتقال معلن في MotionSpec.kt لازم له قياس من جهاز تحت سقف الإطار.
+
+    أمر 2026-12-11 («حدّث الرسومات والأنيميشن… قفزة نوعية»): مفيش انتقال من غير قياس، وأي jank فوق
+    الحد بيفشل. البوابة بتقرا جدول الانتقالات من الكود نفسه (`MotionSpec.T`) فإضافة انتقال بتطلب قياس
+    تلقائيًا، وبتقرا الأرقام من `RESULTS/motion.json` (مصدرها `rig/MotionPerfTest` عبر
+    `tools/motion_publish.py`).
+
+    قواعد الفشل:
+      * `RESULTS/motion.json` مش موجود، أو انتقال معلن بلا صف → FAIL (مش N/A).
+      * p95 فوق سقف الإطار (١٦٫٦٧ms) أو أي إطار ساقط → FAIL باسم الانتقال ورقمه.
+      * القياس مش من جهاز (`device_measured=false`) → FAIL: قياس JVM مش دليل سلاسة.
+    """
+    import json as _json
+    spec_p = None
+    for p in kt_files(root):
+        if os.path.basename(p) == "MotionSpec.kt":
+            spec_p = p
+    if not spec_p:
+        return False, "MotionSpec.kt مش موجود — مفيش جدول انتقالات"
+    body = code_only(rd(spec_p))
+    m = re.search(r'FRAME_BUDGET_MS\s*=\s*([0-9.]+)', body)
+    if not m:
+        return False, "سقف الإطار مش معرّف في MotionSpec"
+    default_budget = float(m.group(1))
+    ids = re.findall(r'^\s*([A-Z][A-Z0-9_]*)\("([a-z0-9_]+)"', body, re.M)
+    if not ids:
+        return False, "جدول الانتقالات فاضي — مفيش انتقال معلن"
+    path = os.path.join(root, "RESULTS", "motion.json")
+    if not os.path.exists(path):
+        return False, "RESULTS/motion.json مش موجود — شغّل rig/MotionPerfTest + tools/motion_publish.py --device"
+    try:
+        d = _json.loads(open(path, encoding="utf-8").read())
+    except Exception as e:
+        return False, "قراءة فاشلة: %s" % e
+    trans = d.get("transitions") or {}
+    missing = []; over = []; got = []
+    for _enum, tid in ids:
+        e = trans.get(tid)
+        if not isinstance(e, dict) or not isinstance(e.get("p95_ms"), (int, float)) or e.get("p95_ms", 0) <= 0:
+            missing.append(tid); continue
+        p95 = float(e["p95_ms"]); dropped = int(e.get("dropped", 0) or 0)
+        got.append("%s=%.1f/%.1f" % (tid, p95, default_budget))
+        if p95 > default_budget:
+            over.append("%s p95=%.1f>%.1f" % (tid, p95, default_budget))
+        if dropped > 0:
+            over.append("%s ساقط=%d" % (tid, dropped))
+    fails = []
+    if missing:
+        fails.append("انتقالات بلا قياس: " + " · ".join(missing))
+    if over:
+        fails.append("فوق الحد: " + " | ".join(over[:4]))
+    if not d.get("device_measured"):
+        fails.append("القياس مش من جهاز (device_measured=false) — JVM مش دليل سلاسة")
+    if fails:
+        return False, " · ".join(fails)
+    return True, "انتقالات=%d/%d · جهاز · %s" % (len(got), len(ids), " · ".join(got))
+
+
+GATES.append(("G100", "الانتقالات: كل انتقال مقيس من جهاز تحت سقف الإطار", G100))
+CANARY["G100"] = ("__files__", [("RESULTS/motion.json",
+    '{"device_measured": true, "transitions": {"screen": {"frames": 30, "p95_ms": 999, "max_ms": 1200, "dropped": 9}}}')])
+
+
+
+def G101(root):
+    """رد الفعل على اللمس والأيقونات: كل جزء معلن في tools/INTERACTION.txt موجود في ملفه،
+    والأيقونات من مصدر واحد، وكل سطح لمس له هالة.
+
+    أمر 2026-12-11 («حدّث الرسومات… حالات مضغوط/معطّل/محمّل»). الفشل مش N/A: الجزء الغايب بيفشل باسمه.
+    """
+    p = os.path.join(root, "tools", "INTERACTION.txt")
+    if not os.path.exists(p):
+        return False, "tools/INTERACTION.txt مش موجود — مفيش سجل لأجزاء التفاعل"
+    rows = []
+    for line in open(p, encoding="utf-8"):
+        if line.startswith("#") or not line.strip():
+            continue
+        parts = line.rstrip("\n").split("\t")
+        if len(parts) >= 3:
+            rows.append((parts[0], parts[1], parts[2]))
+    if not rows:
+        return False, "سجل التفاعل فاضي"
+    by_name = {}
+    for f in kt_files(root):
+        by_name.setdefault(os.path.basename(f), f)
+    missing = []
+    for part, fname, needle in rows:
+        fp = by_name.get(fname)
+        if not fp or needle not in rd(fp):
+            missing.append(part + "(" + fname + ")")
+    stray = []
+    for f in kt_files(root):
+        base = os.path.basename(f)
+        if base in ("ZadDesign.kt", "AppIcons.kt"):
+            continue
+        body = code_only(rd(f)).replace("android.R.drawable", "")
+        if "R.drawable." in body:
+            stray.append(base)
+    no_ripple = []
+    for f in kt_files(root):
+        body = rd(f)
+        if "indication = null" in body and "zadTouchRipple" not in body:
+            no_ripple.append(os.path.basename(f))
+    uses = sum(rd(f).count("ZadIcons.") for f in kt_files(root))
+    fails = []
+    if missing:
+        fails.append("أجزاء غايبة: " + " · ".join(missing))
+    if stray:
+        fails.append("أيقونات بره المصدر الواحد: " + " · ".join(stray[:5]))
+    if no_ripple:
+        fails.append("لمس بلا هالة: " + " · ".join(no_ripple[:5]))
+    if uses < 25:
+        fails.append("استعمال ZadIcons قليل: %d" % uses)
+    if fails:
+        return False, " · ".join(fails)
+    return True, "أجزاء=%d/%d · أيقونات_من_مصدر_واحد=%d_استعمال · لمس_بلا_هالة=0" % (len(rows), len(rows), uses)
+
+
+GATES.append(("G101", "التفاعل والأيقونات: كل جزء موجود ومربوط", G101))
+CANARY["G101"] = ("__files__", [("tools/INTERACTION.txt", "press_scale\tZadDesign.kt\tZadMotion.PRESS_SCALE_GHOST\n")])
+
+
+
+
+GATES.append(("G98", "أداء: أول فتح وأول فتح للمصحف وp95 والرام تحت الحدود", G98))
+CANARY["G98"] = ("__files__", [("RESULTS/perf.json",
+    '{"device_measured": false, "startup_ms": 999999, "mushaf_first_open_ms": 10, "screen_ms_p95": 10, "heap_peak_mb": 10}')])
+
+
+# ---------------- G107: عزل العنوان عن المتن (لا عنوان = سطر مقصوص من المتن) ----------------
+def _g107_load(root):
+    import lzma, json as _j, re as _re, glob as _g, os as _o
+    out = []
+    for base in ("app/src/main/assets/data/oi_lz", "app/src/main/assets/vol/data/oi_lz"):
+        d = _o.path.join(root, base)
+        for f in sorted(_g.glob(_o.path.join(d, "*.lzma"))):
+            if "_idx" in _o.path.basename(f):
+                continue
+            try:
+                raw = lzma.decompress(open(f, "rb").read(), format=lzma.FORMAT_AUTO).decode("utf-8", "replace")
+            except Exception:
+                continue
+            m = _re.search(r'DB\.oi\["([^"]+)"\]=', raw)
+            if not m:
+                continue
+            try:
+                arr = _j.loads(raw[m.end():].rstrip().rstrip(";"))
+            except Exception:
+                continue
+            out.append((_o.path.basename(f), arr))
+    return out
+
+
+def _g107_measure(books):
+    TERM = '.:!?،؛»"…'
+    total = 0
+    truncated = 0
+    empty_body = 0
+    overlong = 0
+    duplicated = 0
+    worst = []
+    dup_worst = []
+    for name, arr in books:
+        for it in arr:
+            if not isinstance(it, list) or len(it) < 2:
+                continue
+            t = (it[0] or "")
+            b = (it[1] or "")
+            total += 1
+            ts = t.strip()
+            if not b.strip():
+                empty_body += 1
+            if len(ts) >= 60 and (not ts or ts[-1] not in TERM):
+                truncated += 1
+                if len(worst) < 5:
+                    worst.append("%s: «…%s» ثم المتن «%s…»" % (name, ts[-22:], (b.strip()[:22] or "فاضي")))
+            if len(ts) > 120:
+                overlong += 1
+            # 2026-12-11 (بعد مراجعة الهجوم الأحمر): العنوان مش بس ما يكونش مقصوص،
+            # كمان ما يكونش مكرر من أول المتن — التكرار معناه إن العنوان محسوب من الفقرة
+            # مش من علامة عنوان، وده نفس العيب بشكل تاني.
+            if ts and b.lstrip().startswith(ts[:20]) and len(ts) >= 12:
+                duplicated += 1
+                if len(dup_worst) < 5:
+                    dup_worst.append("%s: «%s…» مكرر في أول المتن" % (name, ts[:26]))
+    return total, truncated, empty_body, overlong, worst, duplicated, dup_worst
+
+
+def G107(root):
+    """العنوان معزول عن المتن.
+
+    **حدود البوابة، مكتوبة صراحة بعد مراجعة الهجوم الأحمر (2026-12-11):**
+    البوابة دي بتكشف عيب السقف المقيس (عنوان ~٦٨ حرف مقطوع من أول الفقرة) والتكرار من أول
+    المتن. **مش بتكشف** عنوانًا قصيرًا (٤٥ حرفًا مثلًا) مقصوصًا في نص كلمة، لأن ده محتاج
+    القاموس أو المصدر الأصلي. الضمان الحقيقي ضد الحالة دي هو قاعدة الاستخراج نفسها:
+    عنوان ما يطلعش إلا من علامة `# |` في ملف OpenITI، وقسم بلا علامة عنوانه فاضي.
+    البوابة بتمسك العَرَض (السقف والتكرار)، والقاعدة بتمسك السبب.
+    """
+    books = _g107_load(root)
+    if not books:
+        return False, "مفيش ملفات متن مقروءة — البوابة مش قادرة تقيس"
+    total, truncated, empty_body, overlong, worst, duplicated, dup_worst = _g107_measure(books)
+    if total == 0:
+        return False, "صفر قسم — مش مقيس"
+    fails = []
+    if truncated:
+        fails.append("عناوين مقصوصة من المتن: %d/%d = %.1f%%" % (truncated, total, 100.0 * truncated / total))
+    if empty_body:
+        fails.append("أقسام بمتن فاضي: %d" % empty_body)
+    if overlong:
+        fails.append("عناوين أطول من ١٢٠ حرف: %d" % overlong)
+    if duplicated:
+        fails.append("عناوين مكررة من أول المتن: %d" % duplicated)
+    if fails:
+        ex = worst[0] if worst else (dup_worst[0] if dup_worst else "")
+        return False, " · ".join(fails) + (" | مثال: " + ex if ex else "")
+    return True, "ملفات=%d · أقسام=%d · عنوان_مقصوص=0 · متن_فاضي=0" % (len(books), total)
+
+
+GATES.append(("G107", "العنوان معزول عن المتن: صفر عنوان مقصوص من نص الفقرة", G107))
+
+
+# ─────────────────────────────────────────────────────────────────────────────────────────────
+# G108 — بوابة البوابات: مفيش بوابة ميتة.
+# عيب مقيس في أكتر من شجرة: `GATES.append` مكتوب بعد نقطة الدخول، فالبرنامج بيعمل `sys.exit`
+# قبل التسجيل والبوابة ما بتشتغلش أبدًا (G98 و G107 كانوا ٩٣ من ٩٥). الفحص هنا بيقرا ملف
+# `gates.py` نفسه ويقارن: كل تسجيل لازم يكون قبل `if __name__`.
+# ─────────────────────────────────────────────────────────────────────────────────────────────
+def G108(root):
+    """صفر بوابة ميتة: كل تسجيل (append · extend · القائمة الأولية) قبل نقطة الدخول،
+    وكل بوابة مسجّلة لها كاناري، ومفيش مسجّل ناقص.
+
+    2026-12-11 (قرار المالك): النسخة القديمة كانت بتعدّ `GATES.append` بس (٤٧) وتعلن إنها
+    فحصت كل التسجيلات (٩٧) — ١٥ تسجيل بـ`extend` و٣٥ في القائمة الأولية كانوا خارج العدّ،
+    وشرط الفشل `47 - 47` بيساوي صفر دايمًا فالبوابة ماكانتش تقدر تفشل. نفس نمط ciTest:
+    تقرير أخضر وهو مش بيقيس. العدّ بقى على كل أشكال التسجيل، والفشل بقى ممكن فعلًا."""
+    src = rd(os.path.abspath(__file__))
+    marker = 'if __name__ == "__main__":'
+    if marker not in src:
+        return False, "مفيش نقطة دخول في gates.py — مش قادر أفحص"
+    head, after = src.rsplit(marker, 1)
+
+    def forms(t):
+        return (re.findall(r'GATES\.append\(\("([A-Za-z0-9_]+)"', t)
+                + re.findall(r'GATES\.extend\(\[\("([A-Za-z0-9_]+)"', t)
+                + re.findall(r'^\s{4}\("([A-Za-z0-9_]+)",\s*"', t, re.M))
+
+    dead = forms(after)
+    written = forms(head)
+    reg = [g[0] for g in GATES]
+    missing = [n for n in written if n not in reg]
+    nocanary = sorted({g for g in reg if g not in CANARY})
+    dups = sorted({n for n in reg if reg.count(n) > 1})
+    if dead:
+        return False, ("بوابات مسجّلة بعد نقطة الدخول (مش بتتنفّذ أبدًا): " + " · ".join(dead)
+                       + " · المكتوب قبلها=%d · المسجّل=%d" % (len(written), len(reg)))
+    if missing:
+        return False, "%d بوابة مكتوبة قبل نقطة الدخول ومش مسجّلة وقت التشغيل: %s" % (
+            len(missing), " · ".join(missing[:6]))
+    if dups:
+        return False, "بوابات مسجّلة أكتر من مرة: " + " · ".join(dups)
+    if nocanary:
+        return False, "%d بوابة بلا كاناري (ما ينفعش نعرف لو بتكشف): %s" % (
+            len(nocanary), " · ".join(nocanary))
+    return True, ("المكتوب=%d · المسجّل=%d · كاناري=%d · مسجّلة_بعد_نقطة_الدخول=0"
+                  % (len(written), len(reg), len(CANARY)))
+
+
+GATES.append(("G108", "صفر بوابة ميتة: كل تسجيل قبل نقطة الدخول ومسجّل وقت التشغيل", G108))
+
+
+# ================= G85: نصوص التطبيق — أي خطأ إملائي اتصلح ما يرجعش =================
+# نصوص الكتب خارج البوابة بقرار المالك: النص الديني لا يُعدَّل، فمفيش تصحيح يتطبق عليها.
+# البوابة بتقرا نصوص التطبيق بس (كوتلن + res/values*) وبتفشل لو رجع أي زوج من قايمة
+# الأخطاء المؤكدة (spell_audit.EXACT ناقص الصيغ اللي ليها وجه ديني/قديم في REVIEW_MAP).
+def G85(root):
+    try:
+        import ui_audit as _ua
+    except BaseException as e:
+        return False, "أداة تدقيق نصوص التطبيق مش موجودة: " + str(e)[:60]
+    return _ua.G85(root)
+
+
+GATES.append(("G85", "نصوص التطبيق: أي خطأ إملائي اتصلح ما يرجعش", G85))
+# كاناري G85: ملف كوتلن مزروع فيه «فى» و«هذة» ⇒ البوابة لازم تفشل
+CANARY["G85"] = ("__files__", [
+    ("app/src/main/java/com/zadmuslim/app2/UiCanary.kt",
+     'package com.zadmuslim.app2\n\nval uiCanary = "قال المؤلف فى هذا الباب: هذة المسئلة"\n'),
+])
+
+
+# ================= 2026-12-11 (red team): كاناري الأربع بوابات اللي كانت بلا عطل مزروع =================
+# السبب الجذري: G90 وG92 كانوا N/A على الشجرة المصنوعة، وG107 ما كانش فيه متن يتحقن، وG108 بتقرا
+# ملفها من القرص فالتعديل في الذاكرة ما بيوصلّهاش. الحلول: fixtures للاتنين الأولانيين، نوع كاناري
+# بيكتب .lzma للتالتة، ونوع __self__ بياخد نسخة من tools/ على القرص ويعدّلها ويشغّلها للرابعة.
+CANARY["G90"] = ("__edit__", [("app/src/main/java/com/zadmuslim/app2/DesignSpec.kt",
+                               "floatArrayOf(1.80f, 1.70f, 1.60f",
+                               "floatArrayOf(1.20f, 1.70f, 1.60f")])
+CANARY["G92"] = ("__edit__", [("app/src/main/assets/oem_autostart.json",
+                               '"pkg": "com.miui.securitycenter"',
+                               '"pkg": "com.miui.unlisted.canary"')])
+CANARY["G107"] = ("__g107__",
+                  "عنوان مقصوص بلا علامة نهاية في آخره تماما ولا نقطة ولا فاصلة ولا أي علامة تخليه عنوانا كاملا")
+# النص بيتجمّع بالجمع عن قصد: لو ظهر حرفيًا في الملف، G108 نفسه بيعدّه تسجيلًا حقيقيًا ويفشل على الشجرة
+# النظيفة (حصّلها فعلاً في أول محاولة). الـ__self__ بياخد النسخة المعدّلة على القرص، فالقيمة وقت التشغيل كاملة.
+_G108_OLD = 'if __name__ == "__main__":\n'
+_G108_NEW = _G108_OLD + '    GATES.' + 'append(("G999", "x", G1))\n'
+CANARY["G108"] = ("__self__", (_G108_OLD, _G108_NEW))
+
+# نقطة الدخول آخر الملف عن قصد: كل GATES.append لازم يكون اتنفّذ قبل run()،
+# وإلا البوابة بتتسجل بعد ما البرنامج خلص (G98 و G107 كانوا مش بيشتغلوا خالص).
+# ================= G111: مفاتيح الشاشات المولّدة =================
+# 2026-12-11 (قرار المالك): رقم G111 محجوز مركزيًا — G99 مستخدمة («مستهلك مباشر») وG110
+# لبوابة آثار المصدر. الملف من وكيل الشاشات، والتسجيل هنا قبل نقطة الدخول عشان G108 تعدّه.
+import gate_snap_keys as _g111
+
+
+def G111(root):
+    """كل شاشة مولّدة بتقرا من screens_snap.json لازم يكون لها مفتاح بنفس معرّفها."""
+    return _g111.audit(root)
+
+
+GATES.append(("G111", "مفاتيح الشاشات المولّدة — صفر شاشة بلا مدخل", G111))
+
+# الكاناري بالبنية: GenEntry بلا مفتاح في الـsnap ⇒ البوابة لازم تفشل. مفيش نص حرفي
+# من ملف إنتاج، فما بيموتش لو الملفات اتغيّرت (درس R05 وG97).
+CANARY["G111"] = ("__files__", [
+    ("app/src/main/java/com/zadmuslim/app2/Gen713.kt",
+     'val snapProbe111 = GenEntry("snapProbe111")\n'),
+    ("app/src/main/java/com/zadmuslim/app2/Screens.kt",
+     'val screens = listOf(ScreenDef("other", "x", { "" }) { })\n'),
+    ("app/src/main/assets/screens_snap.json", '{}'),
+])
+
+
 if __name__ == "__main__":
     if len(sys.argv) != 2: print(__doc__); sys.exit(2)
     sys.exit(selftest() if sys.argv[1] == "--selftest" else run(sys.argv[1]))
-

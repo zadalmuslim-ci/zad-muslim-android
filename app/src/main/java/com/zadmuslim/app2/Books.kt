@@ -151,12 +151,19 @@ fun BookScreen(idxJs: String, idxName: String, volPath: (Int) -> String, volName
     if (vols == null) { Text("تعذّر قراءة فهرس الكتاب", Modifier.testTag("${tag}_bad")); return }
     fun load(v: BookVolume): List<BookSection>? = Books.sections(BookPack.volumeJs(volPath(v.id)) ?: "", volName(v.id))
     when (val cur = view) {
-        is BookView.Volumes -> LazyColumn(Modifier.fillMaxSize()) {
+        is BookView.Volumes -> ZadListState(
+            count = vols.size,
+            modifier = Modifier.fillMaxSize(),
+            emptyTitle = "مفيش أجزاء في هذا الكتاب",
+            emptyBody = "ملف بيانات الجزء مش موجود",
+        ) {
+        LazyColumn(Modifier.fillMaxSize()) {
             items(vols.size, key = { vols[it].id }) { i ->
                 val v = vols[i]
                 ZadListRow(d, p, v.name, "${v.secs.size}", tag = "${tag}_vol_${v.id}",
                     onClick = { view = BookView.Sections(v, load(v)) }, showDivider = i != vols.size - 1)
             }
+        }
         }
         is BookView.Sections -> Column(Modifier.fillMaxSize()) {
             ZadTextButton({ view = BookView.Volumes }, Modifier.testTag("${tag}_back")) { Text("الأجزاء") }

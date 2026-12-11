@@ -89,13 +89,20 @@ fun FatawaScreen(idxJs: String, metaName: String, idxName: String, coll: String,
         return items
     }
     when (val cur = view) {
-        is FatwaView.Cats -> LazyColumn(Modifier.fillMaxSize()) {
+        is FatwaView.Cats -> ZadListState(
+            count = cats.size,
+            modifier = Modifier.fillMaxSize(),
+            emptyTitle = "مفيش أقسام في هذه المجموعة",
+            emptyBody = "حزمة المحتوى ناقصة — استوردها من الإعدادات",
+        ) {
+        LazyColumn(Modifier.fillMaxSize()) {
             items(cats.size, key = { cats[it] }) { i ->
                 val c = cats[i]
                 val rows = byCat[c] ?: emptyList()
                 ZadListRow(d, p, c, "${rows.size}", tag = "${tag}_cat_$i",
                     onClick = { view = FatwaView.Items(c, rows) }, showDivider = i != cats.size - 1)
             }
+        }
         }
         is FatwaView.Items -> Column(Modifier.fillMaxSize()) {
             ZadTextButton({ view = FatwaView.Cats }, Modifier.testTag("${tag}_back")) { Text("الأقسام") }

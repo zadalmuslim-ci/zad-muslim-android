@@ -24,6 +24,7 @@ FILES = [
     K % "SelfCheckScreen", K % "MainActivity",
     "tools/gates.py", "tools/gate/gate_core.py", "tools/reach_map.py",
     ".github/workflows/verify.yml", ".github/workflows/ci.yml",
+    ".github/workflows/ci-apk.yml",
 ]
 
 
@@ -415,19 +416,50 @@ def R18(f):
 
 # ───────────────────────── ١٩ · cancel-in-progress ─────────────────────────
 def R19(f):
-    """التشغيلات الطويلة ما بتتلغيش بدفعة جديدة."""
-    bad = []
-    for rel in (".github/workflows/ci.yml", ".github/workflows/verify.yml"):
-        t = f.get(rel)
-        if not t:
+    """إلغاء تلقائي مسموح للتستات، ممنوع على أي بناء بينتج artifact يتسلّم.
+
+    2026-12-11 (قرار المالك): `cancel-in-progress: true` على job تستات **صح** — ٦ رنات اتزامنوا
+    على نفس الـrunners وبقوا بيتنافسوا. اللي غلط: إلغاء بناء بينتج artifact، لأن الـAPK اللي
+    بيتسلّم لازم يكون من كوميت معروف ومكتمل. البوابة بتفشل على التاني بس.
+    """
+    import re as _re
+    allowed, bad, scanned = [], [], 0
+    for rel in (".github/workflows/ci.yml", ".github/workflows/verify.yml",
+                ".github/workflows/ci-apk.yml", ".github/workflows/gates.yml"):
+        txt = f.get(rel)
+        if txt is None:
             continue
-        for ln in t.splitlines():
-            s = ln.strip()
-            if s.startswith("cancel-in-progress:") and "false" not in s:
-                bad.append("%s: %s" % (os.path.basename(rel), s))
+        scanned += 1
+        short = rel.split("/")[-1]
+        head = txt.split("\njobs:")[0]
+        if _re.search(r'cancel-in-progress:\s*true', head) and \
+           _re.search(r'assemble\w*|bundle\w*|\.apk|\.aab|release', txt, _re.I):
+            bad.append(short + ":workflow")
+            continue
+        job, buf, jobs = None, [], []
+        for ln in txt.splitlines():
+            m = _re.match(r'^  ([A-Za-z0-9_-]+):\s*$', ln)
+            if m:
+                if job:
+                    jobs.append((job, "\n".join(buf)))
+                job, buf = m.group(1), []
+                continue
+            if job is not None:
+                buf.append(ln)
+        if job:
+            jobs.append((job, "\n".join(buf)))
+        for name, body in jobs:
+            if not _re.search(r'cancel-in-progress:\s*true', body):
+                continue
+            if _re.search(r'assemble\w*|bundle\w*|\.apk|\.aab|release', body, _re.I):
+                bad.append("%s:%s" % (short, name))
+            else:
+                allowed.append("%s:%s" % (short, name))
+    if scanned == 0:
+        return None, "مفيش workflows — مفيش حاجة تتقاس"
     if bad:
-        return False, "إلغاء تلقائي شغّال: " + " · ".join(bad)
-    return True, "cancel-in-progress=false في المسارات الطويلة"
+        return False, "إلغاء تلقائي على بناء بينتج artifact: " + " · ".join(bad)
+    return True, "ملغي مسموح (تستات)=%d · على بناء=0 · ملفات=%d" % (len(allowed), scanned)
 
 
 GATES = [
@@ -480,7 +512,13 @@ CANARY = {
     "R16": ("tools/gates.py", "        return 2", "        return 1"),
     "R17": ("tools/reach_map.py", "def gate(root):", "def gate(root):\n    return True, \"ok\"\n\ndef _dead_gate(root):"),
     "R18": (".github/workflows/verify.yml", "    steps:", "    steps:\n      - run: ./gradlew assembleRelease || true"),
-    "R19": (".github/workflows/ci.yml", "cancel-in-progress: false", "cancel-in-progress: true"),
+    # 2026-12-11: الكاناري القديم كان بيقلب `cancel-in-progress` في ci.yml — والموضع ده بقى job
+    # تستات ومسموح بقرار المالك، فالبوابة كانت بتعدّيه (كاناري بايت). الجديد بيلزق job **بيبني
+    # APK** بإلغاء شغّال، والبوابة لازم تفشل عليه.
+    "R19": (".github/workflows/ci.yml", "__APPEND__",
+            "\n  canary-apk-build:\n    name: canary build\n    concurrency:\n"
+            "      group: canary\n      cancel-in-progress: true\n    steps:\n"
+            "      - run: gradle :app:assembleCiTest\n"),
 }
 
 
@@ -613,9 +651,14 @@ CANARY.update({
             'def _lie(root):\n    return True, "\u063a\u064a\u0631 \u0645\u0642\u064a\u0633: \u0645\u0641\u064a\u0634 \u0645\u0644\u0641\u0627\u062a"\n\n\nif __name__ == "__main__":'),
     "R22": (K % "MainActivity", "@Volatile var content", "var content"),
     "R23": (K % "Security", "        if (!ready) return null\n", ""),
-    "R24": (K % "Packs",
-            'no usable manifest for $id \u2014 pack not opened"); error = PackFault.MANIFEST; runCatching { r.close() }; return@packTry null',
-            'no usable manifest for $id \u2014 pack not opened"); error = PackFault.MANIFEST; return@packTry null'),
+    # 2026-12-11: كاناري بالبنية — بيلزق دالة بتفتح قناة وترجع بلا close()، بدل ما يشيل
+    # `runCatching { r.close() }` من نص موجود (كان بيموت مع أول تعديل في Packs.kt).
+    "R24": (K % "Packs", "__APPEND__",
+            "\n    // canary (red team): opens a channel then returns on failure without closing\n"
+            "    private fun canaryLeak(f: File, id: String): zpk.ZpkReader? = packTry {\n"
+            "        val r = zpk.ZpkReader.open(f, CACHE_BUDGET, id, KeyRing.dek(id))\n"
+            "        if (id.isEmpty()) { return@packTry null }\n"
+            "        r\n    }\n"),
 })
 
 # ───────────────────────── ٢١ · تسجيل البوابات نفسه ─────────────────────────
@@ -827,6 +870,49 @@ def R27(f):
 GATES.append(("R27", "نطاق البوابات: مجلد مصدر بره أي بوابة = FAIL", R27))
 
 CANARY["R27"] = ("__tmptree__", "app/src/main/java/p/A.kt", "package p\nobject A\n")
+
+
+# ───────────────────────── ٢٨ · موديول مختبَر بلا نداء إنتاجي ─────────────────────────
+def R28(f):
+    """موديول له تست ومالوش ولا نداء من كود الإنتاج = حماية نظرية.
+
+    أول نسخة رمت `EgyptDst` على `0cfcac1` — وكان **صح على الشجرة دي**: هناك مفيش `TzOffset`
+    بيناديه. على `4f6ee82` هو موصول (`TzOffset.kt:33` ← `PrayerAlarms.kt:105`) والبوابة بتخضر.
+    يعني البوابة بتقيس الشجرة اللي قدامها، مش الذاكرة.
+    """
+    import re as _re
+    root = f.get("__root__", ".")
+    paths = glob_all_kt(root)
+    texts, prod = {}, {}
+    for path in paths:
+        rel = os.path.relpath(path, root)
+        s = io.open(path, encoding="utf-8", errors="replace").read()
+        texts[rel] = s
+        if "/test" in rel.lower() or rel.endswith("Test.kt"):
+            continue
+        for m in _re.finditer(r'^(?:internal\s+|private\s+|public\s+)?object\s+([A-Za-z_]\w*)', s, _re.M):
+            prod.setdefault(m.group(1), set()).add(rel)
+    if not prod:
+        return None, "مفيش موديولات — مفيش حاجة تتقاس"
+    orphans = []
+    for name, files in sorted(prod.items()):
+        refs = 0
+        for rel, s in texts.items():
+            if rel in files or "/test" in rel.lower():
+                continue
+            refs += len(_re.findall(r'\b' + _re.escape(name) + r'\b', s))
+        tested = any(name in s for rel, s in texts.items() if "/test" in rel.lower())
+        if refs == 0 and tested:
+            orphans.append(name)
+    if orphans:
+        return False, "%d موديول مختبَر وبلا نداء إنتاجي: %s" % (len(orphans), " · ".join(orphans[:6]))
+    return True, "موديولات مقيسة=%d · صفر مختبَر بلا نداء" % len(prod)
+
+
+GATES.append(("R28", "موديول مختبَر بلا نداء إنتاجي — حماية نظرية", R28))
+
+CANARY["R28"] = ("__tmptree__", "core/src/main/kotlin/z/CanaryOnly.kt",
+                 "package z\nobject CanaryOnly { fun f() = 1 }\n")
 
 
 def run(root):

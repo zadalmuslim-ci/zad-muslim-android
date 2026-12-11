@@ -351,6 +351,10 @@ object CryptoStore {
         Thread(r, "crypto-writer").apply { isDaemon = true }
     }
     fun writeAsync(name: String, plain: ByteArray) { writer.execute { write(name, plain) } }
+    /** زي `writeAsync` بس بترجّع النتيجة: المستدعي محتاج يعرف نجحت ولا لأ. التشفير والقرص على
+     *  `crypto-writer`، والمستدعي واقف مستني النتيجة — مش بيكتب هو (G22). */
+    fun writeWait(name: String, plain: ByteArray): Boolean =
+        try { writer.submit<Boolean> { write(name, plain) }.get() } catch (e: Exception) { ErrLog.log("STATE", "enc-write-wait", e); false }
 
     /** 2026-12-11 (F4): عدّاد لكل اسم + ملف `.seq` موقّع بـHMAC بمفتاح الجهاز. إرجاع بلوب أقدم بيترفض. */
     private val seqs = java.util.concurrent.ConcurrentHashMap<String, Long>()

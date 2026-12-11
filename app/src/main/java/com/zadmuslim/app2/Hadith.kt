@@ -111,7 +111,13 @@ fun HadithScreen(varName: String, file: String, tag: String) {
     fun babsOf(kit: Int): List<Int> = index.first[kit] ?: emptyList()
     fun rowsOf(kit: Int, bab: Int): List<HadithRow> = index.second[kit]?.get(bab) ?: emptyList()
     when (val cur = view) {
-        is HadithView.Kits -> LazyColumn(Modifier.fillMaxSize()) {
+        is HadithView.Kits -> ZadListState(
+            count = b.kits.size,
+            modifier = Modifier.fillMaxSize(),
+            emptyTitle = "مفيش كتب في هذه المجموعة",
+            emptyBody = "حزمة المحتوى ناقصة — استوردها من الإعدادات",
+        ) {
+        LazyColumn(Modifier.fillMaxSize()) {
             item(key = "hdr") {
                 Column {
                     Text(b.name, style = ZadStyle(ZadIdentity.Role.TITLE, d), modifier = Modifier.testTag("${tag}_name"))
@@ -122,6 +128,7 @@ fun HadithScreen(varName: String, file: String, tag: String) {
                 ZadListRow(d, p, b.kits[i], "${kitCounts[i]}", tag = "${tag}_kit_$i",
                     onClick = { view = HadithView.Babs(i) }, showDivider = i != b.kits.size - 1)
             }
+        }
         }
         is HadithView.Babs -> Column(Modifier.fillMaxSize()) {
             ZadTextButton({ view = HadithView.Kits }, Modifier.testTag("${tag}_back")) { Text("الأبواب") }

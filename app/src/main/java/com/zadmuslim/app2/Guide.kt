@@ -40,6 +40,12 @@ object Guide {
 fun GuideScreen(onOpen: (String) -> Unit = {}, tag: String = "guide") {
     val secs = androidx.compose.runtime.remember { Guide.sections(Assets.guide) }
     if (secs.isEmpty()) { Text("الدليل غير متاح الآن", Modifier.testTag("${tag}_bad")); return }
+    ZadListState(
+        count = secs.size,
+        modifier = Modifier.fillMaxSize(),
+        emptyTitle = "مفيش أقسام في هذا الدليل",
+        emptyBody = "حزمة المحتوى ناقصة — استوردها من الإعدادات",
+    ) {
     LazyColumn(Modifier.fillMaxSize().testTag("${tag}_list")) {
         item(key = "h") { Text("دليل الاستخدام", fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.TITLE)), modifier = Modifier.padding(Pad.s12).testTag("${tag}_head")) }
         items(secs.size, key = { secs[it].id }) { i ->
@@ -50,5 +56,6 @@ fun GuideScreen(onOpen: (String) -> Unit = {}, tag: String = "guide") {
                 ZadTextButton({ onOpen(s.id) }, Modifier.testTag("${tag}_open_${s.id}")) { Text("افتح الشاشة") }
             }
         }
+    }
     }
 }

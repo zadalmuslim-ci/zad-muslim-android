@@ -1,2 +1,5 @@
 key	name	status	reason	decision
-data/arbaeen_sharh	شروح الأربعين النووية (٤٢ شرحًا)	absent	missing_file_no_record	يفضل في الكتالوج ويتسجل «ملف مش في أي باك» — مفيش حذف محتوى ديني؛ يحتاج توليد الملف أو ربطه بمصدر ويكي مصدر revid 500107
+ghrb	غريب القرآن	absent	file_present_shape_unverified	الملف data/gharib6.js موجود في zad_corpus.pack وصف الكتالوج نفسه بيسمّيه، بس مفيش files/shape في الصف ومفيش قارئ متحقَّق — محتاج تحديد shape قبل الربط (مش هخترع shape)
+icro	إعراب القرآن — النحاس	absent	file_present_shape_unverified	الملف data/icrab.js موجود في zad_corpus.pack، والقارئ في Gen713 (b7Icrab) — الربط محتاج shape متحقَّق من الكود
+oir_tabacina	سيرة الملوك التَّبَاعِنَة	absent	missing_file_no_record	مصدره موثّق (OpenITI 2025.1.9 · CC BY-NC-SA 4.0 · هنداوي) والملف مش في أي باك — يحتاج توليد من المصدر
+data/arbaeen_sharh	شروح الأربعين النووية (٤٢ شرحًا)	absent	missing_file_no_record	مفيش ملف شروح في أي باك (الموجود had_arbaeen.js وhc_arbaeen.js = المتن) — يفضل في الكتالوج بسببه، مفيش حذف محتوى
