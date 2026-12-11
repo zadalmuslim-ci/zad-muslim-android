@@ -1,412 +1,712 @@
-screen	kind	title	draws	reads	sources_reached	modules	test	test_present	snap_entry	status
-prayerWeek	hand	تتبّع الصلاة — الأسبوع	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	14	215	prayerWeekShowsSevenDaysFromTheTracker	yes	no	wired
-skinPreviews	hand	معاينات التصميم	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	37	215	skinPreviewsGalleryShowsTheFourDesignPreviews	yes	no	wired
-tasbih	hand	السبحة الإلكترونية	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	5	215	tasbihCountsUndoesAndResets	yes	no	wired
-settings	hand	الإعدادات	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	2	215	settingsRowsOpenTheirScreensAndTheDirectionSwitchSticks	yes	no	wired
-autostart	hand	التشغيل التلقائي	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	2	215	autostartShowsTheDetectedRomItsStepsAndReportsWhatHappened	yes	no	wired
-tools	hand	أدوات	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	-	27	215	toolsHubOpensEachOfItsFourTools	yes	no	wired
-calc	hand	الحاسبة	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	-	30	215	calcComputesAllFourOpsAndRejectsBadInput	yes	no	wired
-datecalc	hand	الفرق بين تاريخين	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	-	30	215	dateCalcCountsDaysAndFlagsBadDate	yes	no	wired
-qibla	hand	اتجاه القبلة	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	-	30	215	qiblaShowsTheBearingComputedFromTheSavedCity	yes	no	wired
-quran	hand	المصحف	app/src/main/java/com/zadmuslim/app2/MainActivity.kt	-	34	215	quranListOpensReaderWithFirstVerse	yes	no	wired
-asma	hand	الأسماء	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	Data	37	215	asmaListsAll99FromData	yes	no	wired
-azkar	hand	الأذكار	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	Data	37	215	azkarCategoryOpensItsItems	yes	no	wired
-duaJami	hand	الأدعية	app/src/main/java/com/zadmuslim/app2/Templates.kt	-	2	215	duaCategoryOpensItsItems	yes	no	wired
-emergency	hand	الطوارئ	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	Data	34	215	emergencyListsLastEntryFromData	yes	no	wired
-wisdom	hand	حكمة اليوم	app/src/main/java/com/zadmuslim/app2/Templates.kt	Wisdom	17	215	wisdomShowsTodaysEntryFromData	yes	no	wired
-riyad	hand	رياض الصالحين	app/src/main/java/com/zadmuslim/app2/Templates.kt	-	2	215	riyadChapterOpensHadithAndText	yes	no	wired
-cities	hand	المدن	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	Data	37	215	citiesListsLastCityFromData	yes	no	wired
-qisas	hand	قصص الأنبياء	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	Data	37	215	qisasItemOpensItsBody	yes	no	wired
-seerah	hand	السيرة	app/src/main/java/com/zadmuslim/app2/Templates.kt	-	37	215	seerahItemOpensItsBody	yes	no	wired
-ulum	hand	العلوم	app/src/main/java/com/zadmuslim/app2/Templates.kt	-	37	215	ulumItemOpensItsBody	yes	no	wired
-healthy	hand	الصحة	app/src/main/java/com/zadmuslim/app2/Templates.kt	-	37	215	healthyItemOpensItsBody	yes	no	wired
-sunan	hand	السنن	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	Data	37	215	sunanItemOpensItsBody	yes	no	wired
-occasions	hand	المناسبات	app/src/main/java/com/zadmuslim/app2/Templates.kt	-	37	215	occasionsItemOpensItsBody	yes	no	wired
-dalil	hand	دليل حياة المسلم	app/src/main/java/com/zadmuslim/app2/Templates.kt	-	2	215	dalilStageOpensItemAndDetail	yes	no	wired
-surahSearch	hand	بحث في السور	app/src/main/java/com/zadmuslim/app2/QScreens.kt	-	12	215	surahSearchFilters	yes	no	wired
-juzMap	hand	خريطة سور الأجزاء	app/src/main/java/com/zadmuslim/app2/QScreens.kt	-	12	215	juzMapReachesJuz30	yes	no	wired
-qTour	hand	جولة المصحف	app/src/main/java/com/zadmuslim/app2/QScreens.kt	-	12	215	qTourNext	yes	no	wired
-textStats	hand	إحصاءات عددية من النص	app/src/main/java/com/zadmuslim/app2/QScreens.kt	-	12	215	textStatsShowsTotalsFromData	yes	no	wired
-bookmarks	hand	علاماتي في المصحف	app/src/main/java/com/zadmuslim/app2/Store.kt	-	14	215	bookmarkSavedFromReader	yes	no	wired
-surah	hand	سورة	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt	-	14	215	surahBehaviour	yes	no	wired
-mushaf	hand	المصحف بالصفحات	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt	-	14	215	mushafBehaviour	yes	no	wired
-selfcheck	hand	فحص شامل	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	11	215	selfCheckRunsThirtyCyclesAndShowsNumbers	yes	no	wired
-sources	hand	المراجع والمصادر	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	8	215	sourcesListsEveryMuezzinWithItsLicenceStatusAndTheFatwaTerms	yes	no	wired
-dedication	hand	الإهداء	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	4	215	dedicationShowsTheFourFixedLinesExactly	yes	no	wired
-changelog	hand	سجل التغييرات	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	4	215	changelogShowsEveryVersionWithAllItsLines	yes	no	wired
-muezzin	hand	المؤذن	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	17	215	muezzinListsEveryVoiceAndSelectingOneMarksIt	yes	no	wired
-bidaya	hand	البداية والنهاية	app/src/main/java/com/zadmuslim/app2/Books.kt	Assets	10	215	bidayaVolumeSectionReaderFromRealPack	yes	no	wired
-asd	hand	أسد الغابة	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	215	asdVolumeSectionReaderFromRealData	yes	no	wired
-bz	hand	مجموع فتاوى ومقالات الشيخ ابن باز	app/src/main/java/com/zadmuslim/app2/Fatawa.kt	Assets	11	215	bzCategoryItemDetailFromRealData	yes	no	wired
-bzd	hand	فتاوى الدروس	app/src/main/java/com/zadmuslim/app2/Fatawa.kt	Assets	11	215	bzdCategoryItemDetailFromRealData	yes	no	wired
-bzj	hand	فتاوى الجامع الكبير	app/src/main/java/com/zadmuslim/app2/Fatawa.kt	Assets	11	215	bzjCategoryItemDetailFromRealData	yes	no	wired
-bzn	hand	نور على الدرب	app/src/main/java/com/zadmuslim/app2/Fatawa.kt	Assets	11	215	bznCategoryItemDetailFromRealData	yes	no	wired
-fiqhTopics	hand	الفقه بالموضوع	app/src/main/java/com/zadmuslim/app2/FiqhTopics.kt	Oi,Assets	16	215	fiqhTopicsListsTopicsAndOpensABookFromThem	yes	no	wired
-corpusImport	hand	استيراد المكتبة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	12	215	corpusImportOffersImportAndSkipClearsTheNeed	yes	no	wired
-mushafPack	hand	حزمة صفحات المصحف	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	3	215	mushafPackShowsOneRealStateAndButtonsThatFollowIt	yes	no	wired
-library	hand	المكتبة	app/src/main/java/com/zadmuslim/app2/OiLib.kt	Oi,Assets	19	215	libraryBookSectionReaderFromRealPack	yes	no	wired
-tafsirJalalayn	hand	تفسير الجلالين	app/src/main/java/com/zadmuslim/app2/Tafsir.kt	-	17	215	tafsirJalalaynOpensSurahAndAyah	yes	no	wired
-tafsirBaghawi	hand	معالم التنزيل	app/src/main/java/com/zadmuslim/app2/Tafsir.kt	-	17	215	tafsirBaghawiOpensSurahAndAyah	yes	no	wired
-tafsirSadi	hand	تيسير الكريم الرحمن	app/src/main/java/com/zadmuslim/app2/Tafsir.kt	-	17	215	tafsirSadiOpensSurahAndAyah	yes	no	wired
-tafsirMuyassar	hand	التفسير الميسر	app/src/main/java/com/zadmuslim/app2/Tafsir.kt	-	17	215	tafsirMuyassarOpensSurahAndAyah	yes	no	wired
-tafsirMokhtasar	hand	المختصر في التفسير	app/src/main/java/com/zadmuslim/app2/Tafsir.kt	-	17	215	tafsirMokhtasarOpensSurahAndAyah	yes	no	wired
-whereAmI	hand	أنا فين	app/src/main/java/com/zadmuslim/app2/WhereAmIScreen.kt	-	4	215	whereAmIShowsTheSavedPageAndOpensItInTheMushaf	yes	no	wired
-answer	hand	اسأل التطبيق	app/src/main/java/com/zadmuslim/app2/AnswerScreen.kt	-	6	215	answerShowsAyahCardAndLibraryHitsAfterTyping	yes	no	wired
-askCalc	hand	اسأل التطبيق — محسوب	app/src/main/java/com/zadmuslim/app2/AskComputed.kt	-	11	215	askCalcComputesACountAndRefusesTheUnknown	yes	no	wired
-situation	hand	اسأل بموقفك	app/src/main/java/com/zadmuslim/app2/SituationScreen.kt	-	13	215	situationShowsAVerseCardOnlyAfterTyping	yes	no	wired
-ayahComplete	hand	كمّل الآية	app/src/main/java/com/zadmuslim/app2/AyahCompleteScreen.kt	-	13	215	ayahCompleteSearchesTheShippedMushaf	yes	no	wired
-tafsirCompare	hand	مقارنة التفاسير	app/src/main/java/com/zadmuslim/app2/TafsirCompareScreen.kt	-	13	215	tafsirCompareOpensAViewForAChosenVerse	yes	no	wired
-ayahNow	hand	آية اللحظة	app/src/main/java/com/zadmuslim/app2/AyahNowScreen.kt	-	14	215	ayahNowShowsTheMoodVerseAndChangesWithTheMood	yes	no	wired
-ayahframe	hand	إطار مشاركة الآية	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	4	215	ayahframeSelectsAFrameAndKeepsIt	yes	no	wired
-bigclear	hand	الوضع الكبير	app/src/main/java/com/zadmuslim/app2/Screens.kt	-	37	215	bigclearExitsBackToSettings	yes	no	wired
-unifiedSearch	hand	بحث شامل	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	12	215	unifiedSearchCountsResultsFromTheIndex	yes	no	wired
-hisn	hand	حصن المسلم	app/src/main/java/com/zadmuslim/app2/Hisn.kt	-	7	215	hisnChapterOpensItsTexts	yes	no	wired
-wd117	hand	ويكي بيانات	app/src/main/java/com/zadmuslim/app2/Sources.kt	-	9	215	wd117ShowsEntriesFromWikidata	yes	no	wired
-wiki118	hand	مقتطفات من ويكيبيديا	app/src/main/java/com/zadmuslim/app2/Sources.kt	-	9	215	wiki118OpensArticleBodyFromData	yes	no	wired
-wikt120	hand	ويكاموس	app/src/main/java/com/zadmuslim/app2/Sources.kt	-	9	215	wikt120ShowsWordDefinitions	yes	no	wired
-kbank	hand	بنك المعرفة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	11	215	kbankIndexShowsGroupsAndCounts	yes	no	wired
-sirpop139	hand	سير وقصص	app/src/main/java/com/zadmuslim/app2/Folk139.kt	-	8	215	sirpop139OpensTheLicensedFolkEpicWithWarning	yes	no	wired
-folkSira	hand	السير الشعبية	app/src/main/java/com/zadmuslim/app2/FolkSira.kt	-	9	215	folkSiraOffersOnlyCleanTextAndRefusesScans	yes	no	wired
-aboutApp	hand	عن التطبيق	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	19	215	aboutAppShowsItsVersionAndEveryDoorNavigates	yes	no	wired
-adhkarHisn	hand	أذكار الصباح والمساء	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	37	215	adhkarHisnOpensItsListWithRealItems	yes	no	wired
-hajj	hand	الحج والعمرة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	37	215	hajjSwitchesTrackAndShowsItsRites	yes	no	wired
-masjid	hand	مسجدي والإقامة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	15	215	masjidShowsItsRowsAndBackClosesIt	yes	no	wired
-about	hand	الصلاحيات	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	2	215	aboutExplainsTheThreePermissions	yes	no	wired
-jumua	hand	تذكير الجمعة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	3	215	jumuaShowsNextFridayAndArmsTheAlarm	yes	no	wired
-bukhari	hand	صحيح البخاري	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	215	bukhariKitBabHadithFromRealPack	yes	no	wired
-muslim	hand	صحيح مسلم	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	215	muslimKitBabHadithFromRealPack	yes	no	wired
-tirmidhi	hand	سنن الترمذي	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	215	tirmidhiKitBabHadithFromRealPack	yes	no	wired
-abudawud	hand	سنن أبي داود	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	215	abudawudKitBabHadithFromRealPack	yes	no	wired
-nasai	hand	سنن النسائي	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	215	nasaiKitBabHadithFromRealPack	yes	no	wired
-ibnmajah	hand	سنن ابن ماجه	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	215	ibnmajahKitBabHadithFromRealPack	yes	no	wired
-malik	hand	موطأ مالك	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	215	malikKitBabHadithFromRealPack	yes	no	wired
-darimi	hand	سنن الدارمي	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	215	darimiKitBabHadithFromRealPack	yes	no	wired
-ibnhibban	hand	صحيح ابن حبان	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	215	ibnhibbanKitBabHadithFromRealPack	yes	no	wired
-ibnkhuzaymah	hand	صحيح ابن خزيمة	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	215	ibnkhuzaymahKitBabHadithFromRealPack	yes	no	wired
-adabmufrad	hand	الأدب المفرد	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	215	adabmufradKitBabHadithFromRealPack	yes	no	wired
-licenses	hand	التراخيص	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	11	215	licensesListsEveryBookAndTheFontLicence	yes	no	wired
-guide	hand	دليل الاستخدام	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	18	215	guideEverySectionPointsAtARealScreenAndOpensIt	yes	no	wired
-emergencyCorner	hand	ركن الطوارئ	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	16	215	emergencyCornerListsItsSectionsFromTheDataFile	yes	no	wired
-themes22	hand	السمات	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	4	215	themes22ListsAllThemesAndPickingOneChangesTheCurrentTheme	yes	no	wired
-hifz	hand	مراجعة المحفوظ	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	4	215	hifzReviewAddsGradesAndClearsTheDueItem	yes	no	wired
-khatma	hand	خطة الختمة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	4	215	khatmaPlansThePortionAdvancesAndRefusesAnImpossibleTarget	yes	no	wired
-takhrij	hand	تخريج الحديث	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	6	215	takhrijRefusesShortQueryAndSaysSo	yes	no	wired
-gharib	hand	معجم الغريب	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	11	215	gharibSearchFiltersToNothing	yes	no	wired
-topics	hand	الفهرس الموضوعي	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	5	215	topicsShowsThreeGroupsAndCountFromTheModel	yes	no	wired
-numbersVault	hand	خزانة الأرقام	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	14	215	numbersVaultScansTheQuranAndFindsByValue	yes	no	wired
-onthisday	hand	حدث في مثل هذا اليوم	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	10	215	onThisDayShowsTodayEventWithItsSource	yes	no	wired
-facts	hand	حقائق إسلامية وتاريخية	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	10	215	factsShowsAFactWithItsSourceAndNextChangesIt	yes	no	wired
-appIcons	hand	أيقونة التطبيق	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	2	215	appIconsListsTenAndPickingOneSticks	yes	no	wired
-calendars	hand	التقويمات	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	33	215	calendarsShowTodayInFourCalendarsAndTheDeclaredHolidays	yes	no	wired
-hijri	hand	التاريخ	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	34	215	hijriShowsTodaysConvertedDateFromTheTable	yes	no	wired
-prayer	hand	المواقيت	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	34	215	prayerShowsAllSixTimesFromTheCalculator	yes	no	wired
-clock	hand	المؤقّت والمنبّه	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	2	215	clockTimerArmsAndShowsTheCountdownFromTheScreen	yes	no	wired
-ruler	hand	مسطرة ٢٠ سم	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	8	215	rulerDrawsTwentyCentimetresAndCalibrationSticks	yes	no	wired
-wird	hand	ورد القراءة	app/src/main/java/com/zadmuslim/app2/WirdKhatma.kt	-	14	215	wirdReviewOpensTheMushafAtTheSavedPage	yes	no	wired
-clockdate	hand	الساعة والتاريخ	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	12	215	clockDateManualOffsetAndMonthCorrection	yes	no	wired
-deeds	hand	خزنة الأعمال	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	4	215	deedsShowsTodaysDateAndTogglingADeedChangesTheStoredLog	yes	no	wired
-talqeen	hand	التلقين	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	14	215	talqeenShowsTheFirstVerseAndSkipMovesToTheNext	yes	no	wired
-recovery	hand	ركن التعافي	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	14	215	recoveryShowsStepsFromContent	yes	no	wired
-guides	hand	الأدلة خطوة بخطوة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	14	215	guidesOpensAStepFromContent	yes	no	wired
-home	gen	السلام عليكم ورحمة الله وبركاته	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	yes	wired
-lastread	gen	مَكِّيَّة سَبْع آيات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	yes	wired
-ilmHome	gen	صحيح مسلم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-ilm	gen	صحيح مسلم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-riyadCh	gen	هذه الصفحة تُفتح من داخل التطبيق.	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-qisa	gen	نوح عليه السلام	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	yes	wired
-recoveryTrack	gen	الإقلاع عن التدخين	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-ibadah	gen	عبادتي اليومية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-adhkar	gen	عبادتي اليومية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-adhkarCat	gen	1	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-program	gen	برنامجك اليومي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-tracker	gen	متابعة صلوات اليوم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-weather	gen	الطقس	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-calendar	gen	التقويم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-mosques	gen	مساجد قريبة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-securityCenter	gen	مركز الأمان الشخصي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-appHealth	gen	صحة التطبيق	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-protectionLimits	gen	الحماية والإصلاح: الحدود الحقيقية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-deviceCheck	gen	فحص الجهاز	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-salahLog	gen	سجلي وإنجازاتي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-prayerGuard	gen	الصامت والتنبيهات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-sadaqaCounter	gen	صدقة جارية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	yes	wired
-prophet	gen	إدريس عليه السلام	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	yes	wired
-qstory	gen	فسار موسى والخَضِر حتى أتيا أهل قرية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	yes	wired
-guideDetail	gen	كيفية الوضوء	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-spiritDash	gen	لوحتي الروحية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-lifeChart	gen	لوحة الحياة الإيمانية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-placeItem	gen	المدينة المنورة (يثرب)	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-ptreeItem	gen	إدريس عليه السلام	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	yes	wired
-futuhat	gen	أطلس الفتوحات والمدن عبر الزمن	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-mylib	gen	مكتبتي الشخصية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-budget	gen	الميزانية والزكاة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-budgetPlan	gen	الادخار وصندوق الطوارئ	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-imgindex144	gen	فهرس الصور الداخلية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-qmetrics145	gen	مقاييس الجودة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-dict	gen	القاموس	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-assistant	gen	مساعدي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	yes	wired
-asmaOrder	gen	ترتيب الأسماء	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-hRep	gen	مكرّر الحفظ	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-monthChallenge	gen	تحدّي الشهر	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-noteTags	gen	ملاحظاتي بالوسوم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-honorBoard	gen	اللوحة الشرفية للحفظ	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-mutashabih	gen	المتشابهات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	yes	wired
-hifzHide	gen	مصحف يتكيّف مع حفظك	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-wirdBuddy	gen	رفيق الورد	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-tadabburLog	gen	مفكرة التدبّر	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-boolSearch	gen	بحث متقدم بالعبارات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-dayPath	gen	مسار اليوم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-fontarch	gen	أرشيف الخطوط	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-hifzSrs	gen	مراجعة الحفظ بالصفحات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-journal	gen	دفتري الخاص	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-cards	gen	بطاقات للمشاركة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-timescmp	gen	مقارنة طرق الحساب	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-duanames	gen	الدعاء لمتوفّى بالاسم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-sadaqa	gen	أرشيف الصدقة الجارية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-niyyat	gen	دفتر نيّات الختمات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-marks	gen	مظلَّلاتي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-hcards	gen	بطاقات الحفظ الجاهزة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-hcard	gen	بطاقة: الفاتحة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-matn	gen	إنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	yes	wired
-fatVol	gen	جارٍ تحميل الآثار عن السلف (كثير منها ضعيف الإسناد) • 	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-notes	gen	ملاحظاتي وقوائمي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-expenses	gen	دفتر المصاريف	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-contacts	gen	دفتر الأرقام والأسماء	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-qr	gen	الباركود و QR	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-qiyam	gen	قيام الليل والسحور	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	yes	wired
-kb	gen	بنك المعرفة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-kbArt	gen	بنك المعرفة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-kbLic	gen	تراخيص بنك المعرفة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-qnItem	gen	وَٱلتِّينِ وَٱلزَّيۡتُونِ	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	yes	wired
-sirpop139Item	gen	سير وقصص	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-protect	gen	الحماية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	yes	wired
-adhkarRem	gen	تذكير الأذكار	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-focus	gen	وضع التركيز	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-silat	gen	صلة الرحم وتذكير الجمعة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-duaIndex	gen	فهرس الأدعية المأثورة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-saver	gen	توفير البطارية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-hadithHome	gen	كتب الحديث	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-hadithBook	gen	حديث	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	yes	wired
-hadithKit	gen	حديث	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	yes	wired
-hadithPage	gen	حديث	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	yes	wired
-hadithCmp	gen	مقارنة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	yes	wired
-tdPage	gen	صفحة ١	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	yes	wired
-ideas	gen	صندوق الأفكار	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-debts	gen	الديون والسلف	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-meds	gen	تذكير الدواء	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-dates	gen	دفتر المناسبات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-health	gen	متتبع صحتي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-goals	gen	أهدافي ومراحلها	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-timetrack	gen	ساعة المشاريع	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-plans	gen	قوالب الخطط	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-skydome	gen	السماء والمواقيت	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-famQuiz	gen	المسابقة العائلية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-arbaeen	gen	الأربعينيات — مسارات موضوعية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-arbaeenT	gen	الأربعينيات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	yes	wired
-rawiItem	gen	الراوي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	yes	wired
-hEvents	gen	فهرس الغزوات والفتوح والوقائع	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-ulamaItem	gen	بطاقة عالم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-bzList	gen	فتاوى ابن باز	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-bzjList	gen	فتاوى الجامع الكبير (ابن باز)	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-bznList	gen	نور على الدرب (ابن باز)	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-bzdList	gen	فتاوى الدروس (ابن باز)	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-oiAbout	gen	إسناد نصوص OpenITI	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-pdfReader	gen	قارئ PDF	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-imam169	gen	خروج	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	yes	wired
-fadlCal	gen	تقويم الأيام الفاضلة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-khNet	gen	ختمة الإخوة الجماعية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-semSearch	gen	البحث بالمعنى	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-sndXfer	gen	نقل بين جهازين بالصوت	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-mans188One	gen	مخطوطة برمنغهام — ورقة ١ وجه	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-haram190One	gen	المسجد الحرام	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	yes	wired
-afp	gen	بصمة التلاوة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-usageGuide	gen	دليل الاستخدام	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-packCenter	gen	مركز سلامة المحتوى	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-depScan	gen	ماسح التبعيات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-changeLog	gen	سجل تغيّرات المحتوى	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-relReady	gen	تقرير جاهزية الإصدار	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-qualSimple	gen	تقرير الجودة ببساطة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-howBuilt	gen	كيف بُني «زاد المسلم»	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-thanks	gen	ركن الشكر	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-srcCards	gen	شهادة المصدر لكل قسم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-packs	gen	حزم المحتوى الموقعة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-suraCmp	gen	مقارنة سورتين	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-makkiMadani	gen	المكي والمدني وترتيب النزول	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-hisn106	gen	حصن المسلم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-khilaf	gen	المقارنة بين الأقوال	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-khilafBab	gen	المسألة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	yes	wired
-dalil47Bab	gen	الباب	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	yes	wired
-nightThird	gen	بوصلة الصلاة الليلية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-qada	gen	حاسبة قضاء الصيام	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-ahMarks	gen	آياتي المظلَّلة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-fastCal	gen	جدول الصيام التطوعي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-mushafDual	gen	المصحف — صفحتان ١ و٢ من ٦٠٤	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-tajweed	gen	أحكام التجويد بأمثلة من المصحف	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-tajcoach	gen	محلل التجويد	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-recorder	gen	تسجيلاتي للمراجعة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-rec137	gen	تسجيل تلاوتي ومقارنتها	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-rec137Cmp	gen	مقارنة تلاوتي بالقارئ	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-srcInfo	gen	مصدر الشاشة وترخيصها	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-reports	gen	التقارير	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-tasmee57	gen	تسميع كتابي — من حفظك بلا ميكروفون	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-mutunLib	gen	متون ومنظومات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-siyarQisas	gen	سير وقصص	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-devicecheck149	gen	اختبار الجهاز	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-srcbrowser148	gen	استعراض المصادر	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b1hub	gen	مختبرات وأدوات إضافية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-darkRead202	gen	بِسۡمِ	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	yes	wired
-mutashabihHuffaz210	gen	مصحف المتشابهات للحفّاظ	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-multiCity217	gen	مواقيت مدن متعددة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-hijriSight218	gen	التقويم الهجري والرؤية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-tajLab248	gen	مختبر التجويد	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-sarfsearch	gen	البحث الصرفي الذكي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-khatmagen	gen	مولّد الختمة الشخصية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-hifzpath	gen	مسار الحافظ المتقدّم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-famquiz	gen	مسابقة الأسرة المحلية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-sharecodes	gen	مجتمع التجارب — تبادل برموز بلا خادم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-tilacmp	gen	التلاوة المقسّمة للمقارنة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-topiccmp	gen	المقارنة الموضوعية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-ayahgraph	gen	شبكة العلاقات بين الآيات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b2hub	gen	أدوات إضافية — الحزمة ب٢	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b2Talqin	gen	مدرّب التلقين للأطفال	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b2Weekly	gen	المسابقة الأسبوعية الهادئة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b2Uthmani	gen	عرض مطابق للمصحف	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b2Jamaa	gen	الجماعة والسنن الرواتب	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b2QiblaHist	gen	القبلة: ثلاث طرق حسابية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b2RootIdx	gen	بحث جذري شامل	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b2TopicIdx	gen	مفهرس الموضوعات الذاتي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b2QuoteCard	gen	بطاقات الاقتباس	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b2WirdAdapt	gen	ورد متكيّف مع السفر والإجازة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-silence	gen	وضع الصمت الكامل	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-myGloss	gen	قاموسي الشخصي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-tawaf	gen	عدّاد الطواف	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b10hub	gen	ميزات بأذونات الجهاز	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b10snd	gen	نقل بياناتك بالصوت	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b10sndSend	gen	إرسال البيانات بالصوت	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b10sndRecv	gen	استقبال البيانات بالصوت	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b10lab	gen	مختبر التلاوة بالطيف الصوتي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b10madd	gen	قياس المدود في تلاوتك	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b10wake	gen	منبه الفجر الذي يتأكد من استيقاظك	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b10geo	gen	تنبيه دخول مسجد محفوظ	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b10dnd	gen	الكتم التلقائي وقت الصلاة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b10compass	gen	بوصلة أقرب مسجد	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b10vnote	gen	ملاحظات على الآيات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b8Seg	gen	مقطع	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	yes	wired
-b8Sit	gen	الأذكار بالموقف	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b8Cat	gen	1	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b8Nahi	gen	الأوقات المنهي عن الصلاة والصيام فيها	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b8GOrder	gen	رتّب كلمات الآية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b8GMatch	gen	بطاقات مطابقة السور	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b8Read	gen	مسار تعلّم القراءة الصحيحة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b8Quote	gen	اقتباس اليوم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b8MirathTree	gen	شجرة المواريث المصوّرة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b8Timeline	gen	الخط الزمني للأحداث	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b7Home	gen	فهارس ونصوص وتحليل (حزمة ٧)	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b7Qiraat	gen	مصحف مقارنة الروايات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b7QPlace	gen	المدينة المنورة (يثرب)	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b7Awamir	gen	فهرس الأوامر والنواهي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b7Faq	gen	مرشد الأسئلة المتكررة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b7Safar	gen	صلاة المريض والمسافر	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b7Calc	gen	حاسبة الخمس والنصاب والكفارات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b7Khatm	gen	صفحة الخاتمين	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b7Sahw	gen	تذكير سجود السهو	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b7Closed	gen	وضع الأسئلة المغلقة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b7AlamItem	gen	طلحة بن عبيد الله	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	yes	wired
-b7Mutun	gen	كتب المتون	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b7AsbabCards	gen	قدم وفد نجران	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	yes	wired
-b7TafCmp	gen	يُحمَّل المصدر من ملفات التطبيق…	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b7Gharib	gen	حلّال الألفاظ الغريبة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b7Qisas	gen	يُحمَّل المصدر من ملفات التطبيق…	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b7Spell	gen	المدقق الإملائي العربي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b7SpellMulti	gen	المدقق العربي متعدد المعاجم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b15Hub	gen	مكتبة النصوص والأدوات (الدفعة ١٥)	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b15Read	gen	قراءة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	yes	wired
-b18Adhan	gen	مؤذنون إضافيون	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b18Kaaba	gen	الكعبة المشرفة: تمثيل تعليمي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b17Diff	gen	وضع المراجع — تدقيق نسختين	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b17Perf	gen	اختبار الاستهلاك لكل إصدار	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b17Hub	gen	أدوات المراجعة والإصدار — ب١٧	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-fiqhLib	gen	فقه المذاهب واللغة — مصادر OpenITI	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-fiqhTopic	gen	باب	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-fiqhBook	gen	كتاب	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-fiqhSec	gen	مقطع	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-libCat	gen	المكتبة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-sirAalam	gen	أعلام وسير	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-holidays	gen	الإجازات والأعياد الرسمية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-kbQuiz	gen	اختبار بنك المعرفة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-highs	gen	مظلَّلاتي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-mnq	gen	من القائل؟	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	yes	wired
-authline	gen	خط زمني للمؤلفين	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-alim	gen	بطاقة عالم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-glossAr	gen	مسرد النحو والصرف والبلاغة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-duas14	gen	أدعية منقولة من حلية الأولياء	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-shelves	gen	رفوف مكتبتي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-muthad	gen	متشابه الأحاديث	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-orderg	gen	رتّب المؤلفين زمنيًا	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-cloud	gen	سحابة كلمات الكتاب	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-kidswise	gen	حكايات وحكم للأطفال	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-libAll	gen	المكتبة الكاملة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-khatmaleft	gen	كم بقي لأختم؟	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-hday	gen	يومك الهجري	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-iweek	gen	أسبوعك الإيماني	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-shuruh	gen	مسرد الشروح	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-lib16a	gen	إضافات الدفعة السادسة (أ)	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-patientcomp	gen	رفيق المريض	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-qfauna	gen	حيوانات ونباتات القرآن	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-harammonths	gen	الأشهر الحرم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	yes	wired
-readturath	gen	كيف تقرأ كتابًا تراثيًا؟	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-hijriage	gen	عمرك بالهجري	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-babsum	gen	خلاصة الباب	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-khayr16	gen	عداد الخيرات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-lb16b	gen	إضافات الدفعة السادسة (ب)	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-nm30	gen	مسلم جديد: ٣٠ يومًا	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-travelAll	gen	وضع السفر الموحد	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-hajjDay	gen	رفيق الحج يومًا بيوم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-majlis	gen	مجلس علم: الأربعون النووية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-sharedMatn	gen	أمرت أن أقاتل الناس حتى يشهدوا أن لا إله إلا الله	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-hadithAnalytics	gen	تحليلات الحديث والإسناد	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-lib19	gen	فهارس الفقه والفتوى والقرآن	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-patterns383	gen	أنماط أخطائك في الحفظ	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-tajQuiz427	gen	اختبار أحكام التجويد	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-verDiff384	gen	مقارنة النصوص بين الإصدارات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-readOnly388	gen	النسخة التعليمية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-iqamaAlert447	gen	تنبيه قبل الإقامة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-licenseGate393	gen	وثيقة الترخيص	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b3Topic	gen	قراءة بالمحور	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b3Word	gen	قراءة باللفظ	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b3Teacher	gen	سجل الطالب	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b3Cert	gen	بطاقة شكر	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b3Group	gen	خطط الحفظ الجماعية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b3KidsHome	gen	أقسام الأطفال	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b3Time	gen	مكتبة حسب وقتك	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b3Breath	gen	تنفّس مع الذكر	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b3Dead	gen	سجل الأموات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b3Horizon	gen	وضع الجبل والصحراء	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b3Mosques	gen	المساجد المحفوظة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b3Install	gen	أول تثبيت للتطبيق	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b3Profile	gen	ملف الإعدادات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b3Shared	gen	الجهاز المشترك	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b3Prio	gen	أولويات اليوم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b3Compare2	gen	مقارنة آلية بين نسختين	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b3Mem	gen	الذاكرة والأجهزة الضعيفة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b12Hub	gen	أدوات الأسرة والعبادة والنظام	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b12Ramadan	gen	مسار رمضان ٣٠ يومًا	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b12Tawba	gen	الذنوب والتوبة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b12Mem	gen	وضع الذاكرة المحدودة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b12Quiet	gen	إشعارات لطيفة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b12Elder	gen	النطق لوضع كبار السن	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b12Azkar	gen	اختبار: أكمل الذكر	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b11plist	gen	قائمة تشغيل التلاوة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b11follow	gen	النص مع التلاوة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b20Ibadah	gen	سجل العبادات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b20Hadith	gen	مكتبة الحديث	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b20Meds	gen	تذكير الدواء	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b20Shop	gen	قائمة المشتريات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b20Mawarith	gen	حاسبة المواريث	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b20Tools	gen	أدواتي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	yes	wired
-b20Countdown	gen	المناسبات الهجرية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b20Sadaqa	gen	بطاقة صدقة جارية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b20Mashaeri	gen	هذه الميزة تعمل عبر «مصحف يراعي حالتك» (	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-b20Mutash	gen	المتشابهات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	yes	wired
-g_ayamem	gen	ذاكرة الآيات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
-screenIndex	gen	فهرس كل الشاشات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	216	-	-	no	wired+no_snap
+screen	kind	title	draws	reads	sources_reached	modules	test	test_present	snap_entry	status	removed_reason	removed_ref
+prayerWeek	hand	تتبّع الصلاة — الأسبوع	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	14	222	prayerWeekShowsSevenDaysFromTheTracker	yes	no	wired	-	-
+skinPreviews	hand	معاينات التصميم	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	37	222	skinPreviewsGalleryShowsTheFourDesignPreviews	yes	no	wired	-	-
+tasbih	hand	السبحة الإلكترونية	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	5	222	tasbihCountsUndoesAndResets	yes	no	wired	-	-
+settings	hand	الإعدادات	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	2	222	settingsRowsOpenTheirScreensAndTheDirectionSwitchSticks	yes	no	wired	-	-
+autostart	hand	التشغيل التلقائي	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	2	222	autostartShowsTheDetectedRomItsStepsAndReportsWhatHappened	yes	no	wired	-	-
+tools	hand	أدوات	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	-	27	222	toolsHubOpensEachOfItsFourTools	yes	no	wired	-	-
+calc	hand	الحاسبة	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	-	30	222	calcComputesAllFourOpsAndRejectsBadInput	yes	no	wired	-	-
+datecalc	hand	الفرق بين تاريخين	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	-	30	222	dateCalcCountsDaysAndFlagsBadDate	yes	no	wired	-	-
+qibla	hand	اتجاه القبلة	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	-	30	222	qiblaShowsTheBearingComputedFromTheSavedCity	yes	no	wired	-	-
+quran	hand	المصحف	app/src/main/java/com/zadmuslim/app2/MainActivity.kt	-	34	222	quranListOpensReaderWithFirstVerse	yes	no	wired	-	-
+asma	hand	الأسماء	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	Data	37	222	asmaListsAll99FromData	yes	no	wired	-	-
+azkar	hand	الأذكار	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	Data	37	222	azkarCategoryOpensItsItems	yes	no	wired	-	-
+duaJami	hand	الأدعية	app/src/main/java/com/zadmuslim/app2/Templates.kt	-	2	222	duaCategoryOpensItsItems	yes	no	wired	-	-
+emergency	hand	الطوارئ	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	Data	34	222	emergencyListsLastEntryFromData	yes	no	wired	-	-
+wisdom	hand	حكمة اليوم	app/src/main/java/com/zadmuslim/app2/Templates.kt	Wisdom	17	222	wisdomShowsTodaysEntryFromData	yes	no	wired	-	-
+riyad	hand	رياض الصالحين	app/src/main/java/com/zadmuslim/app2/Templates.kt	-	2	222	riyadChapterOpensHadithAndText	yes	no	wired	-	-
+cities	hand	المدن	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	Data	37	222	citiesListsLastCityFromData	yes	no	wired	-	-
+qisas	hand	قصص الأنبياء	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	Data	37	222	qisasItemOpensItsBody	yes	no	wired	-	-
+seerah	hand	السيرة	app/src/main/java/com/zadmuslim/app2/Templates.kt	-	37	222	seerahItemOpensItsBody	yes	no	wired	-	-
+ulum	hand	العلوم	app/src/main/java/com/zadmuslim/app2/Templates.kt	-	37	222	ulumItemOpensItsBody	yes	no	wired	-	-
+healthy	hand	الصحة	app/src/main/java/com/zadmuslim/app2/Templates.kt	-	37	222	healthyItemOpensItsBody	yes	no	wired	-	-
+sunan	hand	السنن	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	Data	37	222	sunanItemOpensItsBody	yes	no	wired	-	-
+occasions	hand	المناسبات	app/src/main/java/com/zadmuslim/app2/Templates.kt	-	37	222	occasionsItemOpensItsBody	yes	no	wired	-	-
+dalil	hand	دليل حياة المسلم	app/src/main/java/com/zadmuslim/app2/Templates.kt	-	2	222	dalilStageOpensItemAndDetail	yes	no	wired	-	-
+surahSearch	hand	بحث في السور	app/src/main/java/com/zadmuslim/app2/QScreens.kt	-	12	222	surahSearchFilters	yes	no	wired	-	-
+juzMap	hand	خريطة سور الأجزاء	app/src/main/java/com/zadmuslim/app2/QScreens.kt	-	12	222	juzMapReachesJuz30	yes	no	wired	-	-
+qTour	hand	جولة المصحف	app/src/main/java/com/zadmuslim/app2/QScreens.kt	-	12	222	qTourNext	yes	no	wired	-	-
+textStats	hand	إحصاءات عددية من النص	app/src/main/java/com/zadmuslim/app2/QScreens.kt	-	12	222	textStatsShowsTotalsFromData	yes	no	wired	-	-
+bookmarks	hand	علاماتي في المصحف	app/src/main/java/com/zadmuslim/app2/Store.kt	-	14	222	bookmarkSavedFromReader	yes	no	wired	-	-
+surah	hand	سورة	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt	-	14	222	surahBehaviour	yes	no	wired	-	-
+mushaf	hand	المصحف بالصفحات	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt	-	14	222	mushafBehaviour	yes	no	wired	-	-
+selfcheck	hand	فحص شامل	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	11	222	selfCheckRunsThirtyCyclesAndShowsNumbers	yes	no	wired	-	-
+sources	hand	المراجع والمصادر	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	8	222	sourcesListsEveryMuezzinWithItsLicenceStatusAndTheFatwaTerms	yes	no	wired	-	-
+dedication	hand	الإهداء	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	4	222	dedicationShowsTheFourFixedLinesExactly	yes	no	wired	-	-
+changelog	hand	سجل التغييرات	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	4	222	changelogShowsEveryVersionWithAllItsLines	yes	no	wired	-	-
+muezzin	hand	المؤذن	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	17	222	muezzinListsEveryVoiceAndSelectingOneMarksIt	yes	no	wired	-	-
+bidaya	hand	البداية والنهاية	app/src/main/java/com/zadmuslim/app2/Books.kt	Assets	15	222	bidayaVolumeSectionReaderFromRealPack	yes	no	wired	-	-
+asd	hand	أسد الغابة	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	222	asdVolumeSectionReaderFromRealData	yes	no	wired	-	-
+bz	hand	مجموع فتاوى ومقالات الشيخ ابن باز	app/src/main/java/com/zadmuslim/app2/Fatawa.kt	Assets	16	222	bzCategoryItemDetailFromRealData	yes	no	wired	-	-
+bzd	hand	فتاوى الدروس	app/src/main/java/com/zadmuslim/app2/Fatawa.kt	Assets	16	222	bzdCategoryItemDetailFromRealData	yes	no	wired	-	-
+bzj	hand	فتاوى الجامع الكبير	app/src/main/java/com/zadmuslim/app2/Fatawa.kt	Assets	16	222	bzjCategoryItemDetailFromRealData	yes	no	wired	-	-
+bzn	hand	نور على الدرب	app/src/main/java/com/zadmuslim/app2/Fatawa.kt	Assets	16	222	bznCategoryItemDetailFromRealData	yes	no	wired	-	-
+fiqhTopics	hand	الفقه بالموضوع	app/src/main/java/com/zadmuslim/app2/FiqhTopics.kt	Oi,Assets	19	222	fiqhTopicsListsTopicsAndOpensABookFromThem	yes	no	wired	-	-
+corpusImport	hand	استيراد المكتبة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	12	222	corpusImportOffersImportAndSkipClearsTheNeed	yes	no	wired	-	-
+mushafPack	hand	حزمة صفحات المصحف	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	3	222	mushafPackShowsOneRealStateAndButtonsThatFollowIt	yes	no	wired	-	-
+library	hand	المكتبة	app/src/main/java/com/zadmuslim/app2/OiLib.kt	Oi,Assets	19	222	libraryBookSectionReaderFromRealPack	yes	no	wired	-	-
+tafsirJalalayn	hand	تفسير الجلالين	app/src/main/java/com/zadmuslim/app2/Tafsir.kt	-	17	222	tafsirJalalaynOpensSurahAndAyah	yes	no	wired	-	-
+tafsirBaghawi	hand	معالم التنزيل	app/src/main/java/com/zadmuslim/app2/Tafsir.kt	-	17	222	tafsirBaghawiOpensSurahAndAyah	yes	no	wired	-	-
+tafsirSadi	hand	تيسير الكريم الرحمن	app/src/main/java/com/zadmuslim/app2/Tafsir.kt	-	17	222	tafsirSadiOpensSurahAndAyah	yes	no	wired	-	-
+tafsirMuyassar	hand	التفسير الميسر	app/src/main/java/com/zadmuslim/app2/Tafsir.kt	-	17	222	tafsirMuyassarOpensSurahAndAyah	yes	no	wired	-	-
+tafsirMokhtasar	hand	المختصر في التفسير	app/src/main/java/com/zadmuslim/app2/Tafsir.kt	-	17	222	tafsirMokhtasarOpensSurahAndAyah	yes	no	wired	-	-
+whereAmI	hand	أنا فين	app/src/main/java/com/zadmuslim/app2/WhereAmIScreen.kt	-	4	222	whereAmIShowsTheSavedPageAndOpensItInTheMushaf	yes	no	wired	-	-
+answer	hand	اسأل التطبيق	app/src/main/java/com/zadmuslim/app2/AnswerScreen.kt	-	6	222	answerShowsAyahCardAndLibraryHitsAfterTyping	yes	no	wired	-	-
+askCalc	hand	اسأل التطبيق — محسوب	app/src/main/java/com/zadmuslim/app2/AskComputed.kt	-	15	222	askCalcComputesACountAndRefusesTheUnknown	yes	no	wired	-	-
+situation	hand	اسأل بموقفك	app/src/main/java/com/zadmuslim/app2/SituationScreen.kt	-	13	222	situationShowsAVerseCardOnlyAfterTyping	yes	no	wired	-	-
+ayahComplete	hand	كمّل الآية	app/src/main/java/com/zadmuslim/app2/AyahCompleteScreen.kt	-	13	222	ayahCompleteSearchesTheShippedMushaf	yes	no	wired	-	-
+tafsirCompare	hand	مقارنة التفاسير	app/src/main/java/com/zadmuslim/app2/TafsirCompareScreen.kt	-	13	222	tafsirCompareOpensAViewForAChosenVerse	yes	no	wired	-	-
+ayahNow	hand	آية اللحظة	app/src/main/java/com/zadmuslim/app2/AyahNowScreen.kt	-	14	222	ayahNowShowsTheMoodVerseAndChangesWithTheMood	yes	no	wired	-	-
+ayahframe	hand	إطار مشاركة الآية	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	4	222	ayahframeSelectsAFrameAndKeepsIt	yes	no	wired	-	-
+bigclear	hand	الوضع الكبير	app/src/main/java/com/zadmuslim/app2/Screens.kt	-	37	222	bigclearExitsBackToSettings	yes	no	wired	-	-
+unifiedSearch	hand	بحث شامل	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	12	222	unifiedSearchCountsResultsFromTheIndex	yes	no	wired	-	-
+hisn	hand	حصن المسلم	app/src/main/java/com/zadmuslim/app2/Hisn.kt	-	7	222	hisnChapterOpensItsTexts	yes	no	wired	-	-
+wd117	hand	ويكي بيانات	app/src/main/java/com/zadmuslim/app2/Sources.kt	-	9	222	wd117ShowsEntriesFromWikidata	yes	no	wired	-	-
+wiki118	hand	مقتطفات من ويكيبيديا	app/src/main/java/com/zadmuslim/app2/Sources.kt	-	9	222	wiki118OpensArticleBodyFromData	yes	no	wired	-	-
+wikt120	hand	ويكاموس	app/src/main/java/com/zadmuslim/app2/Sources.kt	-	9	222	wikt120ShowsWordDefinitions	yes	no	wired	-	-
+kbank	hand	بنك المعرفة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	11	222	kbankIndexShowsGroupsAndCounts	yes	no	wired	-	-
+sirpop139	hand	سير وقصص	app/src/main/java/com/zadmuslim/app2/Folk139.kt	-	8	222	sirpop139OpensTheLicensedFolkEpicWithWarning	yes	no	wired	-	-
+folkSira	hand	السير الشعبية	app/src/main/java/com/zadmuslim/app2/FolkSira.kt	-	9	222	folkSiraOffersOnlyCleanTextAndRefusesScans	yes	no	wired	-	-
+aboutApp	hand	عن التطبيق	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	19	222	aboutAppShowsItsVersionAndEveryDoorNavigates	yes	no	wired	-	-
+adhkarHisn	hand	أذكار الصباح والمساء	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	37	222	adhkarHisnOpensItsListWithRealItems	yes	no	wired	-	-
+hajj	hand	الحج والعمرة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	37	222	hajjSwitchesTrackAndShowsItsRites	yes	no	wired	-	-
+masjid	hand	مسجدي والإقامة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	15	222	masjidShowsItsRowsAndBackClosesIt	yes	no	wired	-	-
+about	hand	الصلاحيات	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	2	222	aboutExplainsTheThreePermissions	yes	no	wired	-	-
+jumua	hand	تذكير الجمعة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	3	222	jumuaShowsNextFridayAndArmsTheAlarm	yes	no	wired	-	-
+bukhari	hand	صحيح البخاري	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	222	bukhariKitBabHadithFromRealPack	yes	no	wired	-	-
+muslim	hand	صحيح مسلم	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	222	muslimKitBabHadithFromRealPack	yes	no	wired	-	-
+tirmidhi	hand	سنن الترمذي	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	222	tirmidhiKitBabHadithFromRealPack	yes	no	wired	-	-
+abudawud	hand	سنن أبي داود	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	222	abudawudKitBabHadithFromRealPack	yes	no	wired	-	-
+nasai	hand	سنن النسائي	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	222	nasaiKitBabHadithFromRealPack	yes	no	wired	-	-
+ibnmajah	hand	سنن ابن ماجه	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	222	ibnmajahKitBabHadithFromRealPack	yes	no	wired	-	-
+malik	hand	موطأ مالك	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	222	malikKitBabHadithFromRealPack	yes	no	wired	-	-
+darimi	hand	سنن الدارمي	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	222	darimiKitBabHadithFromRealPack	yes	no	wired	-	-
+ibnhibban	hand	صحيح ابن حبان	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	222	ibnhibbanKitBabHadithFromRealPack	yes	no	wired	-	-
+ibnkhuzaymah	hand	صحيح ابن خزيمة	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	222	ibnkhuzaymahKitBabHadithFromRealPack	yes	no	wired	-	-
+adabmufrad	hand	الأدب المفرد	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	222	adabmufradKitBabHadithFromRealPack	yes	no	wired	-	-
+licenses	hand	التراخيص	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	11	222	licensesListsEveryBookAndTheFontLicence	yes	no	wired	-	-
+guide	hand	دليل الاستخدام	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	18	222	guideEverySectionPointsAtARealScreenAndOpensIt	yes	no	wired	-	-
+emergencyCorner	hand	ركن الطوارئ	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	16	222	emergencyCornerListsItsSectionsFromTheDataFile	yes	no	wired	-	-
+themes22	hand	السمات	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	4	222	themes22ListsAllThemesAndPickingOneChangesTheCurrentTheme	yes	no	wired	-	-
+hifz	hand	مراجعة المحفوظ	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	4	222	hifzReviewAddsGradesAndClearsTheDueItem	yes	no	wired	-	-
+khatma	hand	خطة الختمة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	4	222	khatmaPlansThePortionAdvancesAndRefusesAnImpossibleTarget	yes	no	wired	-	-
+takhrij	hand	تخريج الحديث	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	5	222	takhrijRefusesShortQueryAndSaysSo	yes	no	wired	-	-
+hadithBooks	hand	كتب الحديث	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	6	222	hadithBooksOpensACollectionFromTheList	yes	no	wired	-	-
+gharib	hand	معجم الغريب	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	11	222	gharibSearchFiltersToNothing	yes	no	wired	-	-
+topics	hand	الفهرس الموضوعي	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	5	222	topicsShowsThreeGroupsAndCountFromTheModel	yes	no	wired	-	-
+numbersVault	hand	خزانة الأرقام	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	14	222	numbersVaultScansTheQuranAndFindsByValue	yes	no	wired	-	-
+onthisday	hand	حدث في مثل هذا اليوم	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	10	222	onThisDayShowsTodayEventWithItsSource	yes	no	wired	-	-
+facts	hand	حقائق إسلامية وتاريخية	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	10	222	factsShowsAFactWithItsSourceAndNextChangesIt	yes	no	wired	-	-
+appIcons	hand	أيقونة التطبيق	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	2	222	appIconsListsTenAndPickingOneSticks	yes	no	wired	-	-
+calendars	hand	التقويمات	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	33	222	calendarsShowTodayInFourCalendarsAndTheDeclaredHolidays	yes	no	wired	-	-
+hijri	hand	التاريخ	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	34	222	hijriShowsTodaysConvertedDateFromTheTable	yes	no	wired	-	-
+prayer	hand	المواقيت	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	34	222	prayerShowsAllSixTimesFromTheCalculator	yes	no	wired	-	-
+clock	hand	المؤقّت والمنبّه	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	7	222	clockTimerArmsAndShowsTheCountdownFromTheScreen	yes	no	wired	-	-
+ruler	hand	مسطرة ٢٠ سم	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	12	222	rulerDrawsTwentyCentimetresAndCalibrationSticks	yes	no	wired	-	-
+wird	hand	ورد القراءة	app/src/main/java/com/zadmuslim/app2/WirdKhatma.kt	-	14	222	wirdReviewOpensTheMushafAtTheSavedPage	yes	no	wired	-	-
+clockdate	hand	الساعة والتاريخ	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	12	222	clockDateManualOffsetAndMonthCorrection	yes	no	wired	-	-
+deeds	hand	خزنة الأعمال	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	4	222	deedsShowsTodaysDateAndTogglingADeedChangesTheStoredLog	yes	no	wired	-	-
+talqeen	hand	التلقين	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	14	222	talqeenShowsTheFirstVerseAndSkipMovesToTheNext	yes	no	wired	-	-
+recovery	hand	ركن التعافي	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	14	222	recoveryShowsStepsFromContent	yes	no	wired	-	-
+guides	hand	الأدلة خطوة بخطوة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	14	222	guidesOpensAStepFromContent	yes	no	wired	-	-
+shareApp	hand	شارك التطبيق	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	3	222	shareAppShowsTheInviteTextAndTheLinkState	yes	no	wired	-	-
+rootSearch	hand	بحث بجذر الكلمة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	5	222	rootSearchShowsTheRootOfATypedWord	yes	no	wired	-	-
+blindReader	hand	القراءة المتتابعة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	14	222	blindReaderMovesBetweenSurahs	yes	no	wired	-	-
+home	gen	السلام عليكم ورحمة الله وبركاته	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
+lastread	gen	مَكِّيَّة سَبْع آيات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
+ilmHome	gen	صحيح مسلم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+ilm	gen	صحيح مسلم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+riyadCh	gen	هذه الصفحة تُفتح من داخل التطبيق.	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+qisa	gen	نوح عليه السلام	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
+ibadah	gen	عبادتي اليومية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+adhkar	gen	عبادتي اليومية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+adhkarCat	gen	1	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+program	gen	برنامجك اليومي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+tracker	gen	متابعة صلوات اليوم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+calendar	gen	التقويم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+mosques	gen	مساجد قريبة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+securityCenter	gen	مركز الأمان الشخصي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+appHealth	gen	صحة التطبيق	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+protectionLimits	gen	الحماية والإصلاح: الحدود الحقيقية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+deviceCheck	gen	فحص الجهاز	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+salahLog	gen	سجلي وإنجازاتي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+prayerGuard	gen	الصامت والتنبيهات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+sadaqaCounter	gen	صدقة جارية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
+prophet	gen	إدريس عليه السلام	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
+qstory	gen	فسار موسى والخَضِر حتى أتيا أهل قرية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
+spiritDash	gen	لوحتي الروحية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+lifeChart	gen	لوحة الحياة الإيمانية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+placeItem	gen	المدينة المنورة (يثرب)	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+ptreeItem	gen	إدريس عليه السلام	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
+futuhat	gen	أطلس الفتوحات والمدن عبر الزمن	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+mylib	gen	مكتبتي الشخصية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+budget	gen	الميزانية والزكاة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+budgetPlan	gen	الادخار وصندوق الطوارئ	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+imgindex144	gen	فهرس الصور الداخلية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+qmetrics145	gen	مقاييس الجودة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+assistant	gen	مساعدي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
+asmaOrder	gen	ترتيب الأسماء	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+monthChallenge	gen	تحدّي الشهر	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+noteTags	gen	ملاحظاتي بالوسوم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+honorBoard	gen	اللوحة الشرفية للحفظ	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+mutashabih	gen	المتشابهات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
+hifzHide	gen	مصحف يتكيّف مع حفظك	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+tadabburLog	gen	مفكرة التدبّر	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+fontarch	gen	أرشيف الخطوط	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+hifzSrs	gen	مراجعة الحفظ بالصفحات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+journal	gen	دفتري الخاص	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+cards	gen	بطاقات للمشاركة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+duanames	gen	الدعاء لمتوفّى بالاسم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+sadaqa	gen	أرشيف الصدقة الجارية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+niyyat	gen	دفتر نيّات الختمات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+marks	gen	مظلَّلاتي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+hcards	gen	بطاقات الحفظ الجاهزة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+matn	gen	إنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
+notes	gen	ملاحظاتي وقوائمي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+expenses	gen	دفتر المصاريف	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+contacts	gen	دفتر الأرقام والأسماء	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+qr	gen	الباركود و QR	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+qiyam	gen	قيام الليل والسحور	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
+kb	gen	بنك المعرفة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+kbArt	gen	بنك المعرفة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+kbLic	gen	تراخيص بنك المعرفة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+qnItem	gen	وَٱلتِّينِ وَٱلزَّيۡتُونِ	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
+sirpop139Item	gen	سير وقصص	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+protect	gen	الحماية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
+adhkarRem	gen	تذكير الأذكار	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+focus	gen	وضع التركيز	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+silat	gen	صلة الرحم وتذكير الجمعة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+duaIndex	gen	فهرس الأدعية المأثورة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+saver	gen	توفير البطارية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+hadithHome	gen	كتب الحديث	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+hadithBook	gen	حديث	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
+hadithKit	gen	حديث	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
+hadithPage	gen	حديث	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
+hadithCmp	gen	مقارنة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
+tdPage	gen	صفحة ١	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
+ideas	gen	صندوق الأفكار	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+debts	gen	الديون والسلف	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+meds	gen	تذكير الدواء	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+dates	gen	دفتر المناسبات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+health	gen	متتبع صحتي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+goals	gen	أهدافي ومراحلها	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+timetrack	gen	ساعة المشاريع	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+plans	gen	قوالب الخطط	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+arbaeenT	gen	الأربعينيات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
+rawiItem	gen	الراوي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
+bzList	gen	فتاوى ابن باز	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+bzjList	gen	فتاوى الجامع الكبير (ابن باز)	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+bznList	gen	نور على الدرب (ابن باز)	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+bzdList	gen	فتاوى الدروس (ابن باز)	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+oiAbout	gen	إسناد نصوص OpenITI	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+pdfReader	gen	قارئ PDF	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+imam169	gen	خروج	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
+haram190One	gen	المسجد الحرام	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
+usageGuide	gen	دليل الاستخدام	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+packCenter	gen	مركز سلامة المحتوى	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+changeLog	gen	سجل تغيّرات المحتوى	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+srcCards	gen	شهادة المصدر لكل قسم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+hisn106	gen	حصن المسلم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+khilafBab	gen	المسألة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
+dalil47Bab	gen	الباب	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
+qada	gen	حاسبة قضاء الصيام	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+ahMarks	gen	آياتي المظلَّلة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+srcInfo	gen	مصدر الشاشة وترخيصها	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+reports	gen	التقارير	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+siyarQisas	gen	سير وقصص	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+devicecheck149	gen	اختبار الجهاز	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+srcbrowser148	gen	استعراض المصادر	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+darkRead202	gen	بِسۡمِ	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
+sharecodes	gen	مجتمع التجارب — تبادل برموز بلا خادم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+b2QuoteCard	gen	بطاقات الاقتباس	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+silence	gen	وضع الصمت الكامل	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+myGloss	gen	قاموسي الشخصي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+b10dnd	gen	الكتم التلقائي وقت الصلاة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+b10vnote	gen	ملاحظات على الآيات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+b8Seg	gen	مقطع	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
+b8Sit	gen	الأذكار بالموقف	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+b8Cat	gen	1	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+b8Quote	gen	اقتباس اليوم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+b8MirathTree	gen	شجرة المواريث المصوّرة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+b7Calc	gen	حاسبة الخمس والنصاب والكفارات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+b7AlamItem	gen	طلحة بن عبيد الله	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
+b7AsbabCards	gen	قدم وفد نجران	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
+b15Read	gen	قراءة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
+b18Adhan	gen	مؤذنون إضافيون	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+fiqhLib	gen	فقه المذاهب واللغة — مصادر OpenITI	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+fiqhTopic	gen	باب	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+fiqhBook	gen	كتاب	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+fiqhSec	gen	مقطع	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+libCat	gen	المكتبة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+holidays	gen	الإجازات والأعياد الرسمية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+highs	gen	مظلَّلاتي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+mnq	gen	من القائل؟	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
+duas14	gen	أدعية منقولة من حلية الأولياء	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+shelves	gen	رفوف مكتبتي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+libAll	gen	المكتبة الكاملة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+hday	gen	يومك الهجري	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+iweek	gen	أسبوعك الإيماني	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+harammonths	gen	الأشهر الحرم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
+hijriage	gen	عمرك بالهجري	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+licenseGate393	gen	وثيقة الترخيص	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+b3Teacher	gen	سجل الطالب	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+b3Cert	gen	بطاقة شكر	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+b3Group	gen	خطط الحفظ الجماعية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+b3Dead	gen	سجل الأموات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+b3Profile	gen	ملف الإعدادات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+b3Shared	gen	الجهاز المشترك	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+b3Prio	gen	أولويات اليوم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+b12Quiet	gen	إشعارات لطيفة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+b12Elder	gen	النطق لوضع كبار السن	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+b20Ibadah	gen	سجل العبادات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+b20Hadith	gen	مكتبة الحديث	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+b20Meds	gen	تذكير الدواء	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+b20Shop	gen	قائمة المشتريات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+b20Mawarith	gen	حاسبة المواريث	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+b20Tools	gen	أدواتي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
+b20Countdown	gen	المناسبات الهجرية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+b20Sadaqa	gen	بطاقة صدقة جارية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+b20Mashaeri	gen	هذه الميزة تعمل عبر «مصحف يراعي حالتك» (	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
+b20Mutash	gen	المتشابهات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
+tafsirSurah	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:2
+riyadH	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:3
+arkan	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:4
+janaizWork	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:5
+hajjWork	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:6
+recoveryPsy	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:7
+drive	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:8
+_weatherCard	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:9
+zakat	removed	-	-	-	0	0	-	-	-	REMOVED	شاشة الزكاة اتشالت بقرار المالك (7913688) — مش وعد بشاشة فاضية	tools/SCREENS_REMOVED.tsv:10
+monthly	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:11
+appShare	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:12
+dhikrHour	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:13
+heartLog	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:14
+ramadan	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:15
+memTest	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:16
+quranStories	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:17
+dalilStage	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:18
+mirath	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:19
+traveler	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:20
+quranQuiz	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:21
+places	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:22
+hquiz	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:23
+qsday	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:24
+travel	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:25
+sahaba	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:26
+ptree	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:27
+notrace	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:28
+hajjSteps	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:29
+hajjSeg	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:30
+honest	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:31
+tarbiya	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:32
+tarbiyaItem	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:33
+storage141	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:34
+signlang	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:35
+saverMode	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:36
+wordmap	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:37
+homePick	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:38
+wirdCalc	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:39
+sadaqaLog	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:40
+nurMap	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:41
+customWird	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:42
+masail	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:43
+masailItem	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:44
+fontLab	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:45
+habits	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:46
+anyday	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:47
+mutun	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:48
+fatawa	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:49
+fatPage	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:50
+timer	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:52
+myduas	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:53
+school	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:54
+qnature	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:55
+qstories	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:56
+prayRem	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:57
+weekly	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:59
+womenItem	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:60
+studyPlan	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:61
+shareCard	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:62
+asmaQuiz	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:63
+kids	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:64
+meanings	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:65
+moodq	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:66
+moodq2	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:67
+duaDay	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:68
+shortHadith	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:69
+tdLib	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:70
+checklist	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:71
+nightly	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:72
+ramTrip	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:73
+sanadStats	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:74
+rawi	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:75
+dayMirror	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:76
+hadTrip	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:78
+makhraj	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:79
+makhrajDoors	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:80
+wudu	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:81
+hNames	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:82
+hRead	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:83
+hTime	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:84
+ulama	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:85
+seerahcal	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:86
+wavecmp	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:87
+wirdAdv	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:88
+salahSim	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:89
+asbabIndex	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:90
+asbabSurah	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:91
+report185	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:92
+wordAssistant	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:93
+sndSend184	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:94
+sndRecv184	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:95
+mans188	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:96
+fonts189	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:97
+fonts189One	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:98
+haram190	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:99
+tilawa	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:100
+tilawaPlay	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:101
+khushuroom	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:102
+qmap	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:103
+sizeGuard	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:104
+amthal	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:105
+duas	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:106
+mustalah	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:107
+khilafKitab	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:108
+dalil47	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:109
+ayatidx135	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:110
+seraj	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:111
+watch96	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:112
+readTimer	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:113
+readLog	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:114
+namesIndex	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:115
+tajweedRule	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:116
+asmaAyat	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:117
+goalGuide	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:118
+practice	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:119
+wordday150	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:120
+roottree152	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:121
+shadowclock155	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:122
+starmap156	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:123
+proptline158	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:124
+hijra157	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:125
+ayaorder164	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:126
+asmaDaily165	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:127
+duaOccasions	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:128
+dhikrNow167	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:129
+conflict198	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:130
+spell200	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:131
+famMushaf205	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:132
+famReader205	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:133
+timeGuard206	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:134
+travelPrayer215	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:135
+ayahHadith223	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:136
+tafsirStrip228	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:137
+weeklyChallenge233	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:138
+lastTen235	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:139
+quotecheck	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:140
+sleepcast	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:141
+famsched	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:142
+tajcustom	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:143
+lesson	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:144
+tadabburx	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:145
+b2HifzMem	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:146
+b2PrayerPage	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:147
+b2MirathViz	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:148
+b2HajjBook	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:149
+b2Guard	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:150
+b6hub	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:151
+favAll	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:152
+readProg	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:153
+b10lock	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:154
+b8Guides	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:155
+b8Guide	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:156
+b8Hajj	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:157
+b8HajjSeg	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:158
+b8Crisis	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:159
+b8Grief	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:160
+b8Rusum	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:161
+b8Muallim	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:162
+b8Games	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:163
+b8GFill	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:164
+b8Course	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:165
+b8Beginner	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:166
+b8Stories	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:167
+b8Story	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:168
+b8Surahs	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:169
+b8Surah	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:170
+b8TimeEra	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:171
+b8Sites	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:172
+b8Tarajim	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:173
+b8Wasaya	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:174
+b8Hikam	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:175
+b7QiraatSura	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:176
+b7Rasm	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:177
+b7Icrab	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:178
+b7Sarf	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:179
+b7Waqf	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:180
+b7WaqfAt	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:181
+b7Matrix	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:182
+b7QMap	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:183
+b7Ctx	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:184
+b7Amthal	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:185
+b7Aqaid	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:186
+b7Adab	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:187
+b7HadCheck	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:188
+b7DhikrPos	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:189
+b7AdabMufrad	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:190
+b7SalahGuide	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:191
+b7FaqCat	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:192
+b7FatSrc	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:193
+b7Alam	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:194
+b7Gloss	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:195
+b7GharibAyah	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:196
+b7Shuyukh	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:197
+b7Raqaiq	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:198
+b7Sahaba	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:199
+b15Lisan	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:200
+b15Kids	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:201
+b15Kawni	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:202
+b15Fonts	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:203
+b15Display	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:204
+b18Sign	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:205
+b17Tri	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:206
+b17Quote	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:207
+b17Audio	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:208
+b17Board	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:209
+srs	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:210
+fayda	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:211
+mawsem	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:212
+jumaa	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:213
+top100	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:214
+bookCards	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:215
+qduas	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:216
+prov	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:217
+rpath	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:218
+khutba	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:219
+maqadir	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:220
+qudsi	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:221
+akmil	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:222
+tibbgloss	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:223
+alqab	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:224
+suralqab	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:225
+ghazwat	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:226
+guest	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:227
+heartdeeds	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:228
+sajdat	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:229
+qnations	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:230
+memchal	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:231
+fadl16	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:232
+malak16	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:233
+harf16	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:234
+fiqhg16	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:235
+asmaN16	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:236
+nuzul16	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:237
+kitab16	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:238
+jalsat16	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:239
+aqida16	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:240
+citeNet	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:241
+isnadMap	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:242
+rawiDay	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:243
+cmpTarajim	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:244
+fiqhAdilla	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:245
+qawl	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:246
+bzTopics	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:247
+hapaxQ	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:248
+recitalTools412	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:249
+layers502	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:250
+meaningMap504	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:251
+calExport442	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:252
+perf493	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:253
+b3Hub	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:254
+b3Nuzul	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:255
+b3Story	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:256
+b3Compare	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:257
+b3State	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:258
+b3Pause	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:259
+b3Hour	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:260
+b3Week	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:261
+b3Kids	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:262
+b3QA	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:263
+b3Free	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:264
+b3NoAcct	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:265
+b3Cover	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:266
+b12Wird	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:267
+b12Gharib	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:268
+b9hub	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:269
+b11lib	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:270
+b20Moon	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:271
+b20Zakat	removed	-	-	-	0	0	-	-	-	REMOVED	شاشة الزكاة اتشالت بقرار المالك (7913688) — مش وعد بشاشة فاضية	tools/SCREENS_REMOVED.tsv:272
+b20Guides	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:273
+b20Health	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:274
+b20History	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:275
+b20Hub	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:276
+kidsHome	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:277
+g_hub	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:278
+g_akmil	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:279
+g_asmaorder	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:280
+g_ayanum	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:281
+g_ayaorder	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:282
+g_azkarmem	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:283
+g_crossword	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:284
+g_events	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:285
+g_fatwamap	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:286
+g_hadithcloze	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:287
+g_hijrifocus	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:288
+g_juzhizb	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:289
+g_minsura	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:290
+g_mutashabih	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:291
+g_nahw	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:292
+g_pairs	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:293
+g_quickchain	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:294
+g_rawi	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:295
+g_sahabi	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:296
+g_scramble	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:297
+g_seeratf	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:298
+g_wordsearch2	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:299
+_cdTick	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:300
+recoveryTrack	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:308
+weather	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:309
+guideDetail	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:310
+dict	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:311
+hRep	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:312
+wirdBuddy	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:313
+boolSearch	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:314
+dayPath	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:315
+timescmp	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:316
+hcard	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:317
+fatVol	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:318
+skydome	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:319
+famQuiz	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:320
+arbaeen	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:321
+hEvents	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:322
+ulamaItem	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:323
+fadlCal	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:324
+khNet	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:325
+semSearch	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:326
+sndXfer	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:327
+mans188One	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:328
+afp	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:329
+depScan	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:330
+relReady	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:331
+qualSimple	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:332
+howBuilt	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:333
+thanks	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:334
+packs	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:335
+suraCmp	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:336
+makkiMadani	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:337
+khilaf	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:338
+nightThird	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:339
+fastCal	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:340
+mushafDual	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:341
+tajweed	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:342
+tajcoach	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:343
+recorder	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:344
+rec137	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:345
+rec137Cmp	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:346
+tasmee57	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:347
+mutunLib	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:348
+b1hub	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:349
+mutashabihHuffaz210	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:350
+multiCity217	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:351
+hijriSight218	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:352
+tajLab248	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:353
+sarfsearch	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:354
+khatmagen	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:355
+hifzpath	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:356
+famquiz	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:357
+tilacmp	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:358
+topiccmp	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:359
+ayahgraph	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:360
+b2hub	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:361
+b2Talqin	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:362
+b2Weekly	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:363
+b2Uthmani	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:364
+b2Jamaa	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:365
+b2QiblaHist	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:366
+b2RootIdx	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:367
+b2TopicIdx	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:368
+b2WirdAdapt	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:369
+tawaf	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:370
+b10hub	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:371
+b10snd	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:372
+b10sndSend	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:373
+b10sndRecv	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:374
+b10lab	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:375
+b10madd	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:376
+b10wake	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:377
+b10geo	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:378
+b10compass	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:379
+b8Nahi	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:380
+b8GOrder	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:381
+b8GMatch	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:382
+b8Read	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:383
+b8Timeline	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:384
+b7Home	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:385
+b7Qiraat	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:386
+b7QPlace	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:387
+b7Awamir	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:388
+b7Faq	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:389
+b7Safar	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:390
+b7Khatm	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:391
+b7Sahw	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:392
+b7Closed	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:393
+b7Mutun	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:394
+b7TafCmp	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:395
+b7Gharib	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:396
+b7Qisas	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:397
+b7Spell	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:398
+b7SpellMulti	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:399
+b15Hub	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:400
+b18Kaaba	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:401
+b17Diff	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:402
+b17Perf	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:403
+b17Hub	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:404
+sirAalam	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:405
+kbQuiz	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:406
+authline	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:407
+alim	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:408
+glossAr	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:409
+muthad	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:410
+orderg	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:411
+cloud	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:412
+kidswise	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:413
+khatmaleft	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:414
+shuruh	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:415
+lib16a	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:416
+patientcomp	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:417
+qfauna	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:418
+readturath	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:419
+babsum	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:420
+khayr16	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:421
+lb16b	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:422
+nm30	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:423
+travelAll	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:424
+hajjDay	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:425
+majlis	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:426
+sharedMatn	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:427
+hadithAnalytics	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:428
+lib19	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:429
+patterns383	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:430
+tajQuiz427	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:431
+verDiff384	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:432
+readOnly388	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:433
+iqamaAlert447	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:434
+b3Topic	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:435
+b3Word	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:436
+b3KidsHome	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:437
+b3Time	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:438
+b3Breath	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:439
+b3Horizon	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:440
+b3Mosques	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:441
+b3Install	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:442
+b3Compare2	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:443
+b3Mem	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:444
+b12Hub	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:445
+b12Ramadan	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:446
+b12Tawba	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:447
+b12Mem	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:448
+b12Azkar	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:449
+b11plist	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:450
+b11follow	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:451
+g_ayamem	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:452
+screenIndex	removed	-	-	-	0	0	-	-	-	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:453

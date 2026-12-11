@@ -6905,3 +6905,12 @@ if __name__ == "__main__":
         elif _a.startswith("--skip="):
             _skip = {x.strip() for x in _a.split("=", 1)[1].split(",") if x.strip()}
     sys.exit(run(_args[0], _skip))
+
+# ================= G133: سجل الحذف =================
+import gate_removed as _g133
+
+def G133(root):
+    """سجل الحذف: كل بند اتقرر حذفه غايب من الكود والموارد والحزمة والشجرة، ومفيش بند بيرجع."""
+    return _g133.gate_removed(root)
+
+GATES.append(("G133", "سجل الحذف", G133))

@@ -41,6 +41,10 @@ def walk(root, exclude):
     for dp, dirs, files in os.walk(root):
         dirs[:] = sorted(d for d in dirs if d not in exclude)
         for f in files:
+            # ‏`.git` في worktree ملف مش مجلد (مؤشر لـgitdir)، فبيدخل المانيفست ببصمة
+            # بتختلف من نسخة لنسخة ⇒ G58 بتحمرّ في أي worktree وبتخضر في clone. الاستثناء بالاسم.
+            if f == '.git':
+                continue
             full = os.path.join(dp, f)
             if os.path.islink(full):
                 continue
