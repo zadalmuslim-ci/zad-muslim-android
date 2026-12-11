@@ -1,0 +1,10 @@
+key	reason	blocks_topics
+z077	لا يوجد URL في oi_meta.csv — المصدر غير متاح	1
+z145	لا يوجد URL في oi_meta.csv — المصدر غير متاح	3
+
+topic	needs_book	reason
+السلم	z145	محتاج z145 ومصدره مش موجود (لا URL في oi_meta.csv)
+السلام	z145	محتاج z145 ومصدره مش موجود (لا URL في oi_meta.csv)
+التجاره	z145	محتاج z145 ومصدره مش موجود (لا URL في oi_meta.csv)
+
+ملاحظة: السلم والسلام اتشالوا من topic_v18.js (v18 = 311 موضوعًا). التجاره لسه في الفهرس وناقص.

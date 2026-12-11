@@ -79,7 +79,7 @@ object Integrity {
         "quran_pages.json" to Pair("c8db55605e7ce96a0edb4e97df658c3e96558defa339a8d1277cf5001584e44a", 156512L),
         "riyad.js" to Pair("e9a2e4e9b00d352bbf373a4f4e95597b60bac00c7b8e6a0f1b78866d1568579d", 1500829L),
         "screens_snap.json" to Pair("c3115de18dedf4bc889a6539768fcf995f78f1a03ac4ff52b52611796b26ff23", 93636L),
-        "topic_index.js" to Pair("45838ca5576892ce3360b2fad3a7c7ff8f1f98f18defc18bcc5c50f984825706", 262464L),
+        "topic_index.js" to Pair("9a51fdcc6ae6ee3144de686270ba44d1682466ce16380cf14bb94667c5f48112", 260236L),
         "wisdom.js" to Pair("e7d06fdfce83c74f9809f1ef23e3103e39059d62b18649eaa264de83fe6ea778", 1481L),
         "world_map.js" to Pair("31fa5888fa8d93910f08aec92f74bf9dfb92b70d8c965f9d665e57bd53291649", 167749L),
         "zad_core.manifest" to Pair("fe426eaec5ec98e9fb30816bb5c6b09420619eee0ce49e4991e05b4ea197dd48", 6608L),
