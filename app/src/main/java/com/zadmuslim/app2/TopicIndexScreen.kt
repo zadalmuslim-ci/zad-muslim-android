@@ -53,8 +53,12 @@ fun surahNumberOf(surahName: String): Int {
 fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: String) {
     val p = SkinC.pal(dark)
     var q by remember { mutableStateOf("") }
-    val results = remember(q) {
-        if (q.isBlank()) null else if (!TopicIndex.isLoaded()) { TopicIndex.load(); TopicIndex.search(q) } else TopicIndex.search(q)
+    // V45: النتيجة كانت بتترمي - load() بترجع false وبنكمل لـsearch على موديل فاضي، فالمستخدم
+    // بيشوف «مفيش نتيجة» وهو ده مش صحيح: الفهرس ما اتقراش أصلًا. بنقرا fault() ونعرض السبب.
+    val loaded = remember { if (TopicIndex.isLoaded()) true else TopicIndex.load() }
+    val fault = if (loaded) null else TopicIndex.fault()
+    val results = remember(q, loaded) {
+        if (!loaded || q.isBlank()) null else TopicIndex.search(q)
     }
     Column(Modifier.fillMaxSize().background(p.bg).padding(horizontal = SkinC.S.gutter)) {
         Spacer(Modifier.height(SkinC.S.g16))
@@ -76,7 +80,15 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
         )
         Spacer(Modifier.height(SkinC.S.g8))
         val r = results
-        if (r == null) {
+        if (fault != null) {
+            // حالة الخطأ معلنة بالسبب، مش شاشة فاضية بتقول «مفيش نتيجة».
+            Spacer(Modifier.height(SkinC.S.g16))
+            Text(
+                "الفهرس ما اتقراش: " + fault,
+                style = SkinC.style(SkinC.Role.BODY, p.inkSoft, fonts),
+                modifier = Modifier.testTag("topic_fault"),
+            )
+        } else if (r == null) {
             Spacer(Modifier.height(SkinC.S.g16))
         } else if (r.empty) {
             Spacer(Modifier.height(SkinC.S.g16))
