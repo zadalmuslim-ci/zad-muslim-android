@@ -109,6 +109,7 @@ e4b6efb55e81ab2011d7d550aa8529798c6989960d013eccdc6c7bed2189347f  ./app/src/main
 927e2e6d271ab8f15fa1ba5acae12fcdaa4fe43f3a2cb409bf64e3c6691b0c49  ./app/src/main/assets/holidays_declared.js
 582bde7c7a8159e6ec80512193006dcb7e9a418d454b3c748ad28c3ae0fad49b  ./app/src/main/assets/keys.bin
 d5999ca5bbaa1d5abdb43bbf11e8c13acdbcf201a5c6dab74e877aa637f4c482  ./app/src/main/assets/mosques_eg.tsv.gz
+5197751f0d5ec957e8c337402e1eee39833342b6926a7c12835cded171ce6ea4  ./app/src/main/assets/mushaf/frame_d09_1332x2808.webp
 ad4c84e25ea84cb0f69bc00f037e348ab21e55ac09f879321e90a09b6d5ab2e6  ./app/src/main/assets/mushaf_frames/d01.png
 5bc47c28d3bccc5737b980ad8f92caa6a7da8e9acef786bbee9498e5954d3986  ./app/src/main/assets/mushaf_frames/d02.png
 224b3d4f7b0dc50133e92528ee2e0cae11c5a5463e6a6f447519ceb2e6bd596b  ./app/src/main/assets/mushaf_frames/d03.png
@@ -552,6 +553,7 @@ e7d06fdfce83c74f9809f1ef23e3103e39059d62b18649eaa264de83fe6ea778  ./app/src/main
 31fa5888fa8d93910f08aec92f74bf9dfb92b70d8c965f9d665e57bd53291649  ./app/src/main/assets/world_map.js
 fe426eaec5ec98e9fb30816bb5c6b09420619eee0ce49e4991e05b4ea197dd48  ./app/src/main/assets/zad_core.manifest
 45179e4a5e788d203897ca1aef22449c4e0f1ae6f397266fe669a77db9af97c2  ./app/src/main/assets/zad_core.pack
+02e3157eb5ebcfc89fa20c3afb864f4715f6a2ba70ce088320c407a7ccf3f8e7  ./app/src/main/java/com/zad/mushaf/ui/MushafFrame.kt
 9faafc70d8ca1f436f1b68aba862f4ba0500c296ca37774a175122f6f7df1a75  ./app/src/main/java/com/zadmuslim/app2/AboutApp.kt
 301a888eb307b6c7536256f34472586ec3c66e5cb78edaea0791c2caa4c291c9  ./app/src/main/java/com/zadmuslim/app2/AboutPermissions.kt
 5a828a4876fb483f8d7ceae7d9429e9e95d9135a5970b233dbf3e8f6fe6508e1  ./app/src/main/java/com/zadmuslim/app2/AdhanPrefs.kt
@@ -1000,6 +1002,7 @@ c59edbc3461b54e8818e5988a749addfd4e3de5c85182b47742aed5e471425e4  ./app/src/main
 81d080570cdf0d5cebfb984d3a644d8227fa0e73c16650183f990db659f92b3f  ./app/src/main/res/xml/network_security_config.xml
 e1d268cd9f0e9e0dedcef493c3adb2692e7389158eed042862e156a6623c9b5b  ./app/src/main/res/xml/widget_zad_info.xml
 dde314295b2fa9f52fcefebe972cc86abd8b2ab624ede2d9a8aaaceda7a89798  ./app/src/main/res/xml/zad_share_paths.xml
+e9d218e2a80e27e8bb034465245a219f0b6a230c14f96ba66849f8820457cfea  ./app/src/test/java/com/zad/mushaf/ui/MushafFrameTest.kt
 c140018d2bf0bb19879cf5ef790c5472a620015fa9c5e47dbc45b3bde7b2893e  ./app/src/test/java/com/zadmuslim/app2/AboutAppTest.kt
 8eacebb849df46e78f254ffc53e3dc7b6276277ed57f301f21105b2a5162db6f  ./app/src/test/java/com/zadmuslim/app2/AdhanChannelUsageTest.kt
 e5eebbd5848072035116300d851f4f3e2260df8309f04f1593683d4f69f64112  ./app/src/test/java/com/zadmuslim/app2/AdhanIntegrityTest.kt
@@ -1314,6 +1317,7 @@ bf1357198f7f7a13f5f0c8b4d9e6261e6d8f647a819fe878b9a239e7ecd068fd  ./app/src/test
 ae258a3df1206e379b9a011aa296ded118aaebc0c3f704978db4475bfa65983c  ./app/src/test/resources/lzma_samples/oi_lz__x113_idx.lzma
 079a46a959a5bb4c83e8d8099ffc35da146c1dc11c5761c7e994e6c8af087f7e  ./app/src/test/resources/oi/oir_antara01.lzma
 3221738d3b48034d2e8e22ae2f182e7d55bbcd85ed43e52f9728a9796503c5e0  ./app/src/test/resources/oi/oir_antara_idx.lzma
+922b9f01b1ade88c847314f83856c4ab2334a952aaccfb69b841bb9037fbadaa  ./app/src/test/resources/page293_crop.png
 346c0343f36a9c6fe032cf9ac1915c542239ea896d02e363cd292434ba0f4a9c  ./app/testdata/README.md
 9515e620e2c93af03aae314c39b8fa3d58baffa510d4f38c9830697a1d66363e  ./app/testdata/books_20261206.manifest
 544d631222544a5c3ae8f5928599bcbededf2139b4bfde04bd607a1a5f152cac  ./app/testdata/cal_ref_20261205.csv
