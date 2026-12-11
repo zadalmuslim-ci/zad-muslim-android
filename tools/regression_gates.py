@@ -27,6 +27,16 @@ FILES = [
 ]
 
 
+def glob_all_kt(root):
+    import glob as _g
+    out = []
+    for p in _g.glob(os.path.join(root, "**", "*.kt"), recursive=True):
+        if "/build/" in p or "/test" in p.lower():
+            continue
+        out.append(p)
+    return out
+
+
 def load(root):
     out = {}
     out["__root__"] = root
@@ -779,6 +789,44 @@ def R26(f):
 GATES.append(("R26", "كاناري ميت: نصه راح من الشجرة والبوابة بتقول PASS", R26))
 
 CANARY["R26"] = ("__deadcanary__", None, None)
+
+
+# ───────────────────────── ٢٧ · نطاق البوابات ─────────────────────────
+def R27(f):
+    """كل مجلد مصدر فيه كود لازم يكون جوه نطاق بوابة — مجلد بره النطاق = FAIL.
+
+    `G79`/`G99` بيعّدوا `app2` بس، و`core/zadcore` (٥٥ ملفًا) و`zpk` (١١) مكانوش بيتقاسوا
+    خالص: `EgyptDst` و`EgyptHolidays` عاشوا مكتوبين ومش موصولين ومحدش مسكهم.
+    """
+    import re as _re
+    root = f.get("__root__", ".")
+    gates = f.get("tools/gates.py")
+    if gates is None:
+        gates = io.open(os.path.join(root, "tools", "gates.py"), encoding="utf-8", errors="replace").read()
+    dirs = {}
+    for path in glob_all_kt(root):
+        rel = os.path.relpath(path, root).split(os.sep)
+        if len(rel) < 2:
+            continue
+        dirs[rel[0]] = dirs.get(rel[0], 0) + 1
+    for skip in ("tools", "src", "rig", "build"):
+        dirs.pop(skip, None)
+    if not dirs:
+        return None, "مفيش مجلدات مصدر — مفيش حاجة تتقاس"
+    outside = []
+    for d, n in sorted(dirs.items()):
+        pat1 = r'join\(\s*root\s*,\s*"%s"' % _re.escape(d)
+        pat2 = r'"%s[/\\]' % _re.escape(d)
+        if not (_re.search(pat1, gates) or _re.search(pat2, gates)):
+            outside.append("%s(%d)" % (d, n))
+    if outside:
+        return False, "مجلدات مصدر بره نطاق أي بوابة: " + " · ".join(outside)
+    return True, "مجلدات مقيسة=%d · صفر بره النطاق" % len(dirs)
+
+
+GATES.append(("R27", "نطاق البوابات: مجلد مصدر بره أي بوابة = FAIL", R27))
+
+CANARY["R27"] = ("__tmptree__", "app/src/main/java/p/A.kt", "package p\nobject A\n")
 
 
 def run(root):
