@@ -1095,7 +1095,7 @@ bcbfcbab68e5791f763ffa761aa47ac6533935916b2070bec5f3008ead8f5fbd  ./core/src/mai
 fd7783314d014c2ea75f0ec54c71174f8b45c46945581f6fa0c3919b172047da  ./core/src/main/kotlin/zadcore/Quran.kt
 3b82909cd732f15bfff6fb5416e350c263f4dcf82d3f070ce7d2d978542c92be  ./core/src/main/kotlin/zadcore/SearchEngine.kt
 230d9c2eedf64501aa278ae167d3c88e28bed572068ad22c6a112ea2be89dc72  ./core/src/main/kotlin/zadcore/SearchIndex.kt
-89139bed89dc35781dea8a7ea163ed150c2631bffcc24cf03ac11bcde7ec34cf  ./core/src/main/kotlin/zadcore/SearchNorm.kt
+1309b004d4c285441982e4d21b7566b1a809f433ffe57521b5a199f62121f5fa  ./core/src/main/kotlin/zadcore/SearchNorm.kt
 9747fd42984e9ad34a573937df1d88090e165c47c5755fa0c04e7646fa0b4ef9  ./core/src/main/kotlin/zadcore/Speech.kt
 80846a1a468f3ed5b42f6fa6c036275df4b96c8e272a33cbabf562be357a365e  ./core/src/main/kotlin/zadcore/Struct.kt
 8f1f4dda991190c199a2425c7354931ddf37a35a7b34d5030f107dc82b25fded  ./core/src/main/kotlin/zadcore/Takhrij.kt
