@@ -156,6 +156,9 @@ jobs:
           TAPK="out/zad-ciTest-test.apk"
           ls -l "$APK" "$TAPK"
           adb install -r -t "$APK" || { adb kill-server; adb start-server; adb wait-for-device; adb install -r -t "$APK"; }
+          # حوار أذونات الإشعارات كان بيغطي الشجرة كلها، فـuiautomator مكانش شايف ولا عنصر
+          # من عناصر التطبيق وnav.tsv طلع NOT_FOUND على الستة. منمنح الصلاحية قبل التشغيل.
+          adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS || true
           adb install -r -t "$TAPK" || { adb kill-server; adb start-server; adb wait-for-device; adb install -r -t "$TAPK"; }
           adb shell pm list packages | grep "$APP_ID"
 
@@ -179,8 +182,23 @@ jobs:
                   print((x1 + x2) // 2, (y1 + y2) // 2)
                   break
           PY
+          # أول تشغيل بيفتح شاشة استيراد حزمة المحتوى (MainActivity:309 → CorpusImport.needed)،
+          # ومفيش أي تنقّل قبلها. بنضغط «بعدين» (testTag=import_skip) عشان التطبيق يفتح على واجهته،
+          # وبعدها بنعمل dump ابتدائي — الحلقة القديمة كانت بتضغط قبل أول dump أصلاً.
+          adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+          adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
+          SKIP_XY="$(python3 tap.py "بعدين" 2>/dev/null)"
+          if [ -n "$SKIP_XY" ]; then
+            echo "TAP_SKIP_IMPORT=[$SKIP_XY]"
+            adb shell input tap $SKIP_XY
+            sleep 3
+          else
+            echo "TAP_SKIP_IMPORT=NOT_FOUND"
+          fi
           : > nav.tsv
           for want in "المصحف" "القرآن" "الإعدادات" "البحث" "الأذكار" "الرئيسية"; do
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+            adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
             xy="$(python3 tap.py "$want" 2>/dev/null)"
             if [ -n "$xy" ]; then
               adb shell input tap $xy
@@ -190,8 +208,6 @@ jobs:
             else
               printf '%s\tNOT_FOUND\t-\n' "$want" >> nav.tsv
             fi
-            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-            adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
           done
           cat nav.tsv
           adb exec-out screencap -p > last-screen.png || true
