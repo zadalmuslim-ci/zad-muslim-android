@@ -26,6 +26,10 @@ object Packs {
     /** The one place the manifest name is derived from the pack name: extract, open and the tests all use it. */
     internal fun extractedManifestName(name: String): String = name.replace(".pack", ".manifest")
     const val CORPUS = "zad_corpus.pack"
+
+    /** الحزم اللي البناء بيشحنها، بالترتيب. **المصدر الوحيد لعددها** — كان مكتوب ٢ بالإيد في تلات مواضع،
+     *  وأي حزمة جديدة كانت بتخلّي `mode` غلط وتخلّي تنظيف نسخ filesDir ما يشتغلش. */
+    private val SHIPPED_PACKS = listOf("oi_new6.pack", "fatawa_plain.pack", "zad_core.pack")
     /** Decoded-chunk budget for every reader. 32 MB holds four 8 MB chunks and nothing more, so a long reading
      *  session cannot grow the heap without limit; the oldest chunk is dropped first. */
     const val CACHE_BUDGET = 32L shl 20
@@ -155,13 +159,16 @@ object Packs {
             }
             one("oi_new6.pack", "oi_new6") { BookPack.newReader = it }
             one("fatawa_plain.pack", "fatawa_plain") { BookPack.fatawaReader = it }
-            mode = if (fromAssets == 2) "assets" else "extracted:$fromAssets/2"
+            one("zad_core.pack", "zad_core") { BookPack.coreReader = it }
+            // 2026-12-11: العدد كان ٢ مكتوب بالإيد في تلات مواضع. أي حزمة جديدة كانت بتخلّي mode غلط
+            // وتخلّي تنظيف نسخ filesDir ما يشتغلش. القايمة دي هي المصدر الوحيد للعدد.
+            mode = if (fromAssets == SHIPPED_PACKS.size) "assets" else "extracted:$fromAssets/${SHIPPED_PACKS.size}"
             ErrLog.log("PACK", "pack open mode=" + mode)
             /* 2026-12-11 (fix 4): earlier builds copied each pack into filesDir before reading it. When both packs open
                in place from the APK, that copy is dead weight on the user's storage (up to 95.9 MB), so it goes now.
                It is rebuilt from the APK at any time, and only when the in-place path is what actually opened them. */
-            if (fromAssets == 2 && DataStore.isReady()) {
-                for (n in listOf("oi_new6.pack", "fatawa_plain.pack")) {
+            if (fromAssets == SHIPPED_PACKS.size && DataStore.isReady()) {
+                for (n in SHIPPED_PACKS) {
                     val f = File(DataStore.dir, n)
                     if (f.isFile) { val kb = f.length() / 1024; val gone = f.delete(); ErrLog.log("PACKS", "stale filesDir copy of $n ($kb KB) removed=$gone") }
                 }
@@ -171,11 +178,12 @@ object Packs {
             corpusReady = openCorpus(ctx)
             // Only the packs this build ships decide readiness. The retired legacy packs stay null and are never
             // counted: a null reader there used to hold the whole gate shut on every build.
-            ready = BookPack.newReader != null && BookPack.fatawaReader != null
+            ready = BookPack.newReader != null && BookPack.fatawaReader != null && BookPack.coreReader != null
             // 2026-12-11 (V5): أطول مدخل فى كل حزمة و سقف الجهاز، قبل أى حجز. الفهرس معروف من الفتح،
             // فالسطر ده بيقول للمستخدم مقدّمًا إن فيه كتاب مش هيتفتح على الجهاز ده — بدل OOM عند الضغط.
             var tooLarge = false
-            for ((n, r) in listOf("oi_new6.pack" to BookPack.newReader, "fatawa_plain.pack" to BookPack.fatawaReader, "corpus" to BookPack.corpusReader)) {
+            for ((n, r) in listOf("oi_new6.pack" to BookPack.newReader, "fatawa_plain.pack" to BookPack.fatawaReader,
+                                  "zad_core.pack" to BookPack.coreReader, "corpus" to BookPack.corpusReader)) {
                 val rr = r ?: continue
                 val over = rr.largestEntry > rr.entryLimitBytes()
                 if (over) tooLarge = true
@@ -256,9 +264,9 @@ object Packs {
         if (signed) {
             bound ?: return "stamp unreadable"
             if (bound.second != f.length()) return "length does not match the stamp"
-            // st_ctime بالثواني **بلا كسور**: android.system.StructStat مفيهوش st_ctime_nsec (المرجع
-            // مش موجود في الـSDK، وأول نسخة من الكود ده استخدمته وكسرت البناء). الدقة الأقل بتتعوّض
-            // بهامش ثانية في CorpusFastPath.verdict، مش هنا.
+            // st_ctime بالثواني **بلا كسور**: android.system.StructStat مفيهوش st_ctime_nsec (المرجع مش
+            // موجود في الـSDK، وأول نسخة من الكود ده استخدمته وكسرت البناء). الدقة الأقل بتتعوّض بهامش
+            // ثانية في CorpusFastPath.verdict، مش هنا.
             val ctimeMs = Guard.safe("corpus-ctime", 0L) { Os.stat(f.path).st_ctime * 1000L } ?: 0L
             if (CorpusFastPath.verdict(bound.first, bound.second, stamp.lastModified(), f.length(), ctimeMs, corpusPin)
                 == CorpusFastPath.Verdict.TRUST_STAMP) {

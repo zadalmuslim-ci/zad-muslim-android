@@ -42,10 +42,10 @@ class SelfRepairTest {
         val dir = File("src/main/assets/vol")
         assertTrue("no vol/ tree at " + dir.absolutePath, dir.isDirectory)
         val names = dir.walkTopDown().filter { it.isFile }
-            .map { it.relativeTo(dir).invariantSeparatorsPath }.toSet()
+            .map { "vol/" + it.relativeTo(dir).invariantSeparatorsPath }.toSet()
         assertEquals(names.sorted(), Integrity.VOL_FILES.keys.sorted())
         for ((n, e) in Integrity.VOL_FILES) {
-            val b = File(dir, n).readBytes()
+            val b = File(dir, n.removePrefix("vol/")).readBytes()
             assertEquals(n, e.first, sha256Hex(b))
             assertEquals(n, e.second, b.size.toLong())
         }

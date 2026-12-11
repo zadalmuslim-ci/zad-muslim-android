@@ -347,6 +347,8 @@ bf31414d8b0ad2109d0391e660b10d786d84a5358c05e3d45547ef52d00b5c52  ./app/src/main
 e9a2e4e9b00d352bbf373a4f4e95597b60bac00c7b8e6a0f1b78866d1568579d  ./app/src/main/assets/vol/riyad.js
 e7d06fdfce83c74f9809f1ef23e3103e39059d62b18649eaa264de83fe6ea778  ./app/src/main/assets/wisdom.js
 31fa5888fa8d93910f08aec92f74bf9dfb92b70d8c965f9d665e57bd53291649  ./app/src/main/assets/world_map.js
+fe426eaec5ec98e9fb30816bb5c6b09420619eee0ce49e4991e05b4ea197dd48  ./app/src/main/assets/zad_core.manifest
+45179e4a5e788d203897ca1aef22449c4e0f1ae6f397266fe669a77db9af97c2  ./app/src/main/assets/zad_core.pack
 9faafc70d8ca1f436f1b68aba862f4ba0500c296ca37774a175122f6f7df1a75  ./app/src/main/java/com/zadmuslim/app2/AboutApp.kt
 301a888eb307b6c7536256f34472586ec3c66e5cb78edaea0791c2caa4c291c9  ./app/src/main/java/com/zadmuslim/app2/AboutPermissions.kt
 cf3d3ce95689cc881df5afa38a354679ba693a370639eefea931ee3e721b945c  ./app/src/main/java/com/zadmuslim/app2/AdhanPrefs.kt
@@ -386,7 +388,7 @@ d0ba068313eb9fd2453696f33d1e1b7e7e429865aadcc1baa1dd8d1571b7eaa0  ./app/src/main
 3c713a6be40fe25730a5ff6b71e93fb86497c0be7ac3fcade6b786f8e2b73d0f  ./app/src/main/java/com/zadmuslim/app2/BatteryAudit.kt
 e7cafce6471634dd43da507cf741b642399ae77e84a3bbc4ea191fa586d14657  ./app/src/main/java/com/zadmuslim/app2/BigClearMode.kt
 42ac7ac06ba4a89d23253b91f033af153a84218c6644c76ae9e98809ede975ea  ./app/src/main/java/com/zadmuslim/app2/BioPrompt.kt
-30f67d82e97e8d2303d9cb7b6c310f7df9305123eb00674bc7a85e3c2aade25a  ./app/src/main/java/com/zadmuslim/app2/Books.kt
+144f61b1461c1501977903b6a47543872439e29319043ed2de8e019e174ee5cc  ./app/src/main/java/com/zadmuslim/app2/Books.kt
 1efe0df2d2ce77791954fb51f974ac0e9f68136c39b7757fd3d884b5a9740241  ./app/src/main/java/com/zadmuslim/app2/CalSettings.kt
 ceb3701fb3c2ef270e5b0e030161bad280b2a256ff3c0f06583deb9b53997696  ./app/src/main/java/com/zadmuslim/app2/Calendars.kt
 81d4e581b9dd58d2d67cd24e2bbc7df380e8f27c4da7d4f55002d68c1947c709  ./app/src/main/java/com/zadmuslim/app2/Casts.kt
@@ -440,7 +442,7 @@ e3a2ad0e04af62d92c589c08886869cd0c7f4a0335ad653e484e826eef616ea1  ./app/src/main
 6b84280ac97d4cb63765520eca7275ca2678db4f4e0670cc817d922c4236f10e  ./app/src/main/java/com/zadmuslim/app2/Hisn.kt
 29128dd612e88757d0517c6e1a51d56faeff32cc1169eb6ebe99e4cef77a1a38  ./app/src/main/java/com/zadmuslim/app2/HomeLayout.kt
 52ebc1b06406ac65add5f5fdcfda7624ae20c4d3ac385fae726ed671d0b6aa32  ./app/src/main/java/com/zadmuslim/app2/HomeScreen.kt
-9d990f7982bfcc3f21aeeaad76e03db6c2b37995948ace8a7cb25e50eed4c333  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
+e8c8e3930184feaf353f9a6c692659db8e75baa79ac1881e3b5c538b2c52a419  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
 ac7513f2fc98ed0972934dae1d41e004623778135c0e2320c9fdc0ba74e5b8b3  ./app/src/main/java/com/zadmuslim/app2/IqamaAlarms.kt
 aeabad8d25c6db0949fd9f7cd298ea9cecd1b284dc8a28e29b9dfe5920cd0960  ./app/src/main/java/com/zadmuslim/app2/IqamaRules.kt
 9359376e10c4198b619526861fed37092030d4362272ab248d57739e8617aab3  ./app/src/main/java/com/zadmuslim/app2/Jumua.kt
@@ -479,7 +481,7 @@ bdf2d17e4e929eaed605e06018ca08e03012e806531d94c36de1fc0189d8e3d8  ./app/src/main
 db78fa6ef86a0f8def40572df87f757e080b0de23945b9f0d1788c313ad1eff7  ./app/src/main/java/com/zadmuslim/app2/PackFault.kt
 6b4d6e2f8773d8d9e3d0aa17c37fe08ca62a78e90841d21a35676de10537fcae  ./app/src/main/java/com/zadmuslim/app2/PackNames.kt
 0908d518430c1af0d4718f0a50ce706e06e76b47ff5432bb2772cd0a7a07e209  ./app/src/main/java/com/zadmuslim/app2/PackPin.kt
-f571066f3fe47d6faa6a742c27ee7ded952926cdd65923e9d5baa26e10128c48  ./app/src/main/java/com/zadmuslim/app2/Packs.kt
+78d46654fe0c47860e22fbc53572cd5bf651e5ac9ec5d1d2e203407fd0ece1ab  ./app/src/main/java/com/zadmuslim/app2/Packs.kt
 0de8b1da05d077a4cdcddcd4b440766ae69d62d86a5c73c71e620cfb6713b100  ./app/src/main/java/com/zadmuslim/app2/PracticalScreens.kt
 adbba7c280c55fe3fd711a04d92d58d818be763eb2f6c87ed2bf2b0ffc233b49  ./app/src/main/java/com/zadmuslim/app2/PrayerAlarms.kt
 80ae60ae30d5726e03adeecd4613da148ba842db8cffe9f0b52b27e7ab3af08f  ./app/src/main/java/com/zadmuslim/app2/PrayerTrackUi.kt
@@ -1000,7 +1002,7 @@ c6be7edf733ed87abbe5727fd46b69b5c730913a0299bd8f2d0684a1bda77e2e  ./app/src/test
 e148df9e282fb26765d040f5645a739c87b6469e99a259109d71cb5d2619240b  ./app/src/test/java/com/zadmuslim/app2/SelfCheckButtonsTest.kt
 a3f6cfa92fbaec53644ec889e0b7be7d3bf16ff9cb8180d0b54396ce3cf97327  ./app/src/test/java/com/zadmuslim/app2/SelfCheckDiagnosticsTest.kt
 520252e3766c3707ce01fd5f671802f849ec64ec727f3557c2b9b25908d0ba7c  ./app/src/test/java/com/zadmuslim/app2/SelfCheckTimingTest.kt
-be43f028b6d43c027bfd773f903a4a306f73ffd11a1915bd8bb257b405d3e980  ./app/src/test/java/com/zadmuslim/app2/SelfRepairTest.kt
+f3122baf32e9c4cd0d7dd07424a3c5463f850f58d1b06c226fe1fde7aaba296e  ./app/src/test/java/com/zadmuslim/app2/SelfRepairTest.kt
 e0e5adcfa2a01528e34d486e165fb9c2e4450854117a5ec9a8151ae72942bd84  ./app/src/test/java/com/zadmuslim/app2/SeqTest.kt
 9cb095f4b5a4b05e4bdf69ae4e1ff53140351e75412bb5a10472308c66041025  ./app/src/test/java/com/zadmuslim/app2/ShotTest.kt
 f12d7bcdedaa769bc1c13c1ecfd112ab474ea08865148cf6b3e411a28c21200d  ./app/src/test/java/com/zadmuslim/app2/SilentWriteIsVisibleTest.kt

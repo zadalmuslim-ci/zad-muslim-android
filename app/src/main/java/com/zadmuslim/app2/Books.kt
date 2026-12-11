@@ -118,10 +118,22 @@ object BookPack {
     @Volatile var newReader: zpk.ZpkReader? = null
     /** The fatawa pack (fatawa_plain.pack): plain, not sealed, so it opens without the keyring. */
     @Volatile var fatawaReader: zpk.ZpkReader? = null
+    /** الحزمة الأساسية (zad_core.pack): الكتب المُعاد بناؤها بترتيب أبوابها الصحيح. بتتقرا **الأول**،
+     *  فلو نفس المسار موجود في أكتر من حزمة، النسخة دي هي اللي بتظهر — هي أحدث نسخة مُنسَّقة. */
+    @Volatile var coreReader: zpk.ZpkReader? = null
     @Volatile var assetLoader: ((String) -> String?)? = null
     /** Root assets loader (files shipped at the assets root, e.g. had_arbaeen.js). */
     @Volatile var rootLoader: ((String) -> String?)? = null
-    private val readers get() = listOfNotNull(gapReader, volReader, reader, newReader, fatawaReader, corpusReader)
+    /**
+     * ترتيب الأولوية، وكل خانة فيه قرار مكتوب:
+     *  ١. `coreReader` (zad_core.pack) — أحدث حزمة مُنسَّقة، بتتغيّر كل دفعة محتوى ⇒ بتاخد الأولوية.
+     *  ٢. الباكات القديمة (gap/vol/main) — فاضية دلوقتي، وسايبينها في مكانها لأن لسه فيه مسارات بتشاور عليها.
+     *  ٣. `newReader` و`fatawaReader` — حزم صغيرة ثابتة المحتوى.
+     *  ٤. `corpusReader` **الأخير قبل الـassets**: الكوربس أكبر حزمة وأقلها تحديثًا (٣٣٩ ميجا مش بتتعاد كل يوم)،
+     *     وفي ١١ ديسمبر ظهر إن نسخته من التفسير كانت قديمة وهي اللي بتظهر بدل الـasset المحدَّث. أي كتاب
+     *     بيتحدّث لازم يبقى في حزمة **قبل** الكوربس، وإلا التحديث مش بيوصل.
+     */
+    private val readers get() = listOfNotNull(coreReader, gapReader, volReader, reader, newReader, fatawaReader, corpusReader)
     fun volumeBytes(path: String): ByteArray? {
         for (r in readers) {
             if (!r.has(path)) continue
@@ -142,7 +154,7 @@ object BookPack {
         for (r in readers) { if (r.has(path)) return true }
         // What the APK itself ships is already listed by Integrity, so this is a lookup, not a file read:
         // asking the loader would decode a whole volume for every row of the library list.
-        return Integrity.VOL_FILES.containsKey(path) || Integrity.FILES.containsKey(path)
+        return Integrity.FILES.containsKey(path) || Integrity.VOL_FILES.containsKey("vol/" + path)
     }
     fun volumeJs(path: String): String? {
         for (r in readers) {
