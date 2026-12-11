@@ -5528,12 +5528,16 @@ def G107(root):
                       "العدّادات الشكلية معلومة ومش بتحكم: " + " · ".join(suspect))
     mismatch = unmeasured = 0
     seen = set()
+    rows = identical = 0
     for ln in open(trace, encoding="utf-8", errors="replace"):
         c = ln.rstrip("\n").split("\t")
         if len(c) < 4 or ln.startswith("#"):
             continue
         f, line, src_title, shipped_title = c[0], c[1], c[2], c[3]
         seen.add(f)
+        rows += 1
+        if src_title.strip() == shipped_title.strip():
+            identical += 1
         if not src_title.strip():
             unmeasured += 1
         elif src_title.strip() != shipped_title.strip():
@@ -5541,6 +5545,10 @@ def G107(root):
     for name, _arr in books:
         if name not in seen:
             unmeasured += 1
+    # 2026-12-11: العمودان متطابقان في كل صف = الملف بيقارن نفسه، مش إثبات.
+    if rows and identical == rows:
+        return None, ("الأثر غير صالح: العمودان (عنوان المصدر / العنوان المشحون) متطابقان في %d صف من %d "
+                      "— الملف بيقارن نفسه. " % (identical, rows) + " · ".join(suspect))
     if mismatch or unmeasured:
         return False, ("title_from_source_mismatch=%d · title_unmeasured=%d · " % (mismatch, unmeasured)
                        + " · ".join(suspect))
