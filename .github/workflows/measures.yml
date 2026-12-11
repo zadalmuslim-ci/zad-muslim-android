@@ -22,8 +22,11 @@ jobs:
       - name: Generate screens_snap.json from the shipped assets
         run: |
           set -euo pipefail
+          # --out/--report بره الشجرة: الكتابة جوه الشجرة بتخلي G58 (مانيفست الشجرة) تفشل
+          # بانحراف ملف، والملف اللي عايزينه بييجي كـartifact ونثبّته بإيدنا.
           timeout 900 python3 tools/gen_screens_snap.py \
-            --dir app/src/main/assets --search --assets app/src/main/assets 2>&1 | tail -40
+            --dir app/src/main/assets --search --assets app/src/main/assets \
+            --out /tmp/screens_snap.json --report /tmp/screens_snap_report.tsv 2>&1 | tail -40
       - name: Count the keys G111 needs
         if: always()
         run: |
@@ -34,8 +37,8 @@ jobs:
         with:
           name: screens-snap
           path: |
-            app/src/main/assets/screens_snap.json
-            tools/SCREENS_SNAP_REPORT.tsv
+            /tmp/screens_snap.json
+            /tmp/screens_snap_report.tsv
 
   spell-pin:
     name: "G84 spell pin"
