@@ -1080,6 +1080,7 @@ bbcb2ffbfea5be48deed0980ea4da36b19c1fffe463537058d624ff9242eac0b  ./core/src/mai
 fe5486dcbe7615a5c8f23afc99e9bee62f1966ab2166567b4859b2793510abdb  ./core/src/main/kotlin/zadcore/Jx.kt
 f5473912448476772ea2ed9929dfb381f31cd2d70979e1b9fb757809e823a896  ./core/src/main/kotlin/zadcore/Khatma.kt
 2b7c45813ccf4fca01deea1494158e10d949cd808cb99384e6ea0ef0d206ef0a  ./core/src/main/kotlin/zadcore/KhatmaWard.kt
+d6b83654cefea00f651885b0f6d36105c1fdc1825a49c9f28ebd515ec5416779  ./core/src/main/kotlin/zadcore/LibFast.kt
 9cea3d0917c8e8fcce9c0d8df5a16c44f2cd8c710ae5a3298ca9993fe9ecb577  ./core/src/main/kotlin/zadcore/LibSearch.kt
 7f686d21cb7f81ac39abbd273c5162c2bf16853961a95ce64860e453ddc81731  ./core/src/main/kotlin/zadcore/P3Check.kt
 b10782d179c9edee1ea85c9096319121c2b86ba78dfa0874aa74801fa919fa27  ./core/src/main/kotlin/zadcore/P4Check.kt
@@ -1092,6 +1093,8 @@ ec94b67773b07a2c6bb511f79a792fd274d27a5144670de6f9b74c229fd847a0  ./core/src/mai
 bcbfcbab68e5791f763ffa761aa47ac6533935916b2070bec5f3008ead8f5fbd  ./core/src/main/kotlin/zadcore/QAsk.kt
 664257200147ad8eac2b64ecf2ca49b97940bfe95c8af95eff70bffd120e7ee4  ./core/src/main/kotlin/zadcore/QTools.kt
 fd7783314d014c2ea75f0ec54c71174f8b45c46945581f6fa0c3919b172047da  ./core/src/main/kotlin/zadcore/Quran.kt
+3b82909cd732f15bfff6fb5416e350c263f4dcf82d3f070ce7d2d978542c92be  ./core/src/main/kotlin/zadcore/SearchEngine.kt
+230d9c2eedf64501aa278ae167d3c88e28bed572068ad22c6a112ea2be89dc72  ./core/src/main/kotlin/zadcore/SearchIndex.kt
 89139bed89dc35781dea8a7ea163ed150c2631bffcc24cf03ac11bcde7ec34cf  ./core/src/main/kotlin/zadcore/SearchNorm.kt
 9747fd42984e9ad34a573937df1d88090e165c47c5755fa0c04e7646fa0b4ef9  ./core/src/main/kotlin/zadcore/Speech.kt
 80846a1a468f3ed5b42f6fa6c036275df4b96c8e272a33cbabf562be357a365e  ./core/src/main/kotlin/zadcore/Struct.kt
@@ -1114,9 +1117,10 @@ f1881cfdfeadda2f59d7e542d75cfc73de7fba3c504a4903d30fd6e4a80f4a89  ./core/src/tes
 6f329fa8e66c12a86e977c10dda854a7ba1d1f4eb4a215c167e2e86a8aff7f15  ./core/src/test/kotlin/zadcore/KhatmaPlanTest.kt
 c17c8c91c33d749fc8fec9a77685864c7ce33885d0897704237d26f1d46fd7f7  ./core/src/test/kotlin/zadcore/KhatmaWardTest.kt
 1c859e40456e632a68871c690c66f6bb7b398ed56928fd397ec072e9b9bd0f43  ./core/src/test/kotlin/zadcore/KhatmaWiringTest.kt
+0cc9bcd349a81bdd627f5d439705d1d47f7adc651b13c46d54522d1b02ee2654  ./core/src/test/kotlin/zadcore/LibFastTest.kt
 743ff5c0f551e7face4191db7ffe306c3cf25f193db22409fc50c8fe37e73f71  ./core/src/test/kotlin/zadcore/LibSearchTest.kt
 94a1bc7f35c169a1bafa46ae0647f4a43cbf1768c9292da0fb45059987972191  ./core/src/test/kotlin/zadcore/QAskTest.kt
-71d3da484453aa0be57709de391c7001c9b9eec2deec30b861ce50afc7a7af1e  ./core/src/test/kotlin/zadcore/SearchNormTest.kt
+893b245ffd2ba4173e21d31b168a64201ac94c4f5626da6c1b3ad0dbe472a92a  ./core/src/test/kotlin/zadcore/SearchNormTest.kt
 d0ff9d208f4dc13d1e3f1201c47ebe482fa36072dff7f4b74e3e0511da5ecc03  ./core/src/test/kotlin/zadcore/SpeechTest.kt
 0f3718491a37ddef8276c797a56536b5b6c339ebd84f57313b68a8a6e803caf8  ./core/src/test/kotlin/zadcore/TakhrijTest.kt
 2638d86f92b327aa159013e538b077ac26876f04f3cb243669b3dc491e1415df  ./core/src/test/kotlin/zadcore/search/ArabicNormTest.kt
@@ -1181,6 +1185,7 @@ f4734af55edc8117e3b271d1e796eb688cb33a9ad4e3cfdeed2de3caf19d247d  ./tools/INTEGR
 0b17646da70dfa4ad0e09f9d659a574af595aeaf09970f658f6f4f52a0b495fa  ./tools/INTEGRATION_MAP.tsv
 cb4022467ffcb1a0efdbe3f170facd8e38faa6077fb939698e3c20ccb09ae6d2  ./tools/INTERACTION.txt
 3ff46b412ba4e11703ee8912cc3b7f0114af4e8d24f363040d3e0cd27fbccc2d  ./tools/MANIFEST_ALL.tsv
+158f09036665282b5363059777d80c98e3f1248b7631a15df1bbba8df5772b8d  ./tools/MeasureGold2.kt
 9c804641aae6d98d8dfe7ff98754d48007911eebc88e36338ba1df36058215c7  ./tools/ONTHISDAY_COVERAGE.tsv
 b7488c309393e803f69c48a1d85be4a41abd7178ce28c8c0992f31d7acf7589c  ./tools/PACK_ASSETS_MATCH.tsv
 c1236b0beaaa33781c0d569af85a909ad08bed2d39de958ef9a8fd4b953efc38  ./tools/PACK_ONLY.tsv
@@ -1327,6 +1332,7 @@ ec0f2340f34f1d644770c128af7367c2339a72a069685a1f5c93350bd9f4df19  ./tools/previe
 edc34d2fa7b58855df6491e4be4806bb83046fd349cd5a551fed676ea458f948  ./tools/preview/V2Preview.kt
 7d0e392084120e623a0ab56b468445577765abee3850f0cc4c0814a57a2cdb2c  ./tools/proof_axes170.csv
 7a8e683839d21ba6349816417fc714cb305e9f91b88cdec7826a9cccff43f1a8  ./tools/proof_ledger.json
+5aa1339096032de19fbd118ecf34976838f445e450a8e2b5ed6570f1c4acef52  ./tools/questions40_rederived.tsv
 41ebf6f0e4bbaddce4ea187d188ac060b19324a843367e02c33f1612f150a076  ./tools/reach_map.py
 a8be87845deb114101a955a3d5952cbbfd944478bc077fc6e495415bf13dba98  ./tools/regression_gates.py
 dede5c0d3b80f5509b59f18fe1bf06f6e04d4758752ed4868761f61e6fa775ea  ./tools/report.md
