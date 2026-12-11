@@ -69,11 +69,11 @@ fun TafsirCompareScreen() {
                 Text(
                     "${i + 1}. ${sr.name}",
                     color = p.ink,
-                    fontSize = 16.sp,
+                    fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.BODY)),
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { surah = i + 1 }
-                        .padding(horizontal = 20.dp, vertical = 14.dp)
+                        .padding(horizontal = dpx(ZadIdentity.space(6)), vertical = dpx(ScreenTokens.PAD_14_DP))
                         .testTag("cmp_surah_${i + 1}")
                 )
             }
@@ -94,12 +94,12 @@ fun TafsirCompareScreen() {
                 Text(
                     "${i + 1}. ${sr.verses[i]}",
                     color = p.ink,
-                    fontSize = 16.sp,
-                    lineHeight = 30.sp,
+                    fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.BODY)),
+                    lineHeight = spx(ScreenTokens.CMP_BODY_LINE_SP),
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { ayah = i + 1 }
-                        .padding(horizontal = 20.dp, vertical = 12.dp)
+                        .padding(horizontal = dpx(ZadIdentity.space(6)), vertical = dpx(ZadIdentity.space(4)))
                         .testTag("cmp_ayah_${i + 1}")
                 )
             }
@@ -120,35 +120,35 @@ fun TafsirCompareScreen() {
         Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp)
-            .padding(top = 12.dp, bottom = dockReserve())
+            .padding(horizontal = dpx(ZadIdentity.space(5)))
+            .padding(top = dpx(ZadIdentity.space(4)), bottom = dockReserve())
             .testTag("cmp_view")
     ) {
-        Text("سورة ${sr.name} · آية $a", color = p.primary, fontSize = 13.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
-        Spacer(Modifier.height(10.dp))
+        Text("سورة ${sr.name} · آية $a", color = p.primary, fontSize = spx(ScreenTokens.CMP_LABEL_SP), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+        Spacer(Modifier.height(dpx(ScreenTokens.PAD_10_DP)))
         Column(
             Modifier
                 .fillMaxWidth()
                 .background(p.raised, zadShape(d, 24))
-                .border(1.dp, p.border, zadShape(d, 24))
-                .padding(horizontal = 18.dp, vertical = 20.dp)
+                .border(dpx(DesignTokens.HAIRLINE_DP), p.border, zadShape(d, 24))
+                .padding(horizontal = dpx(ScreenTokens.PAD_18_DP), vertical = dpx(ZadIdentity.space(6)))
                 .testTag("cmp_ayah_card")
         ) {
-            Text(ayahText, color = p.ink, fontSize = 23.sp, lineHeight = 44.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            Text(ayahText, color = p.ink, fontSize = spx(ScreenTokens.CMP_AYAH_SP), lineHeight = spx(ScreenTokens.CMP_AYAH_LINE_SP), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(dpx(ZadIdentity.space(5))))
         COMPARE_BOOKS.forEachIndexed { i, (_, title) ->
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 14.dp)
+                    .padding(bottom = dpx(ScreenTokens.PAD_14_DP))
                     .background(p.surface, zadShape(d, 20))
-                    .border(1.dp, p.border, zadShape(d, 20))
-                    .padding(horizontal = 16.dp, vertical = 14.dp)
+                    .border(dpx(DesignTokens.HAIRLINE_DP), p.border, zadShape(d, 20))
+                    .padding(horizontal = dpx(ZadIdentity.space(5)), vertical = dpx(ScreenTokens.PAD_14_DP))
                     .testTag("cmp_book_${COMPARE_BOOKS[i].first}")
             ) {
-                Text(title, color = p.primary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(6.dp))
+                Text(title, color = p.primary, fontSize = spx(ScreenTokens.CMP_TITLE_SP), fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(dpx(ZadIdentity.space(2))))
                 val t = texts.getOrNull(i)
                 Text(
                     when {
@@ -157,8 +157,8 @@ fun TafsirCompareScreen() {
                         else -> "لا يوجد تفسير لهذه الآية في $title"
                     },
                     color = p.inkMuted,
-                    fontSize = 15.sp,
-                    lineHeight = 27.sp
+                    fontSize = spx(ScreenTokens.CMP_TEXT_SP),
+                    lineHeight = spx(ScreenTokens.CMP_TEXT_LINE_SP)
                 )
             }
         }

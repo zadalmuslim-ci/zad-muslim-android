@@ -106,9 +106,10 @@ class DesignRulesTest {
         const val BASE_KEYS = 18
         // Measured with the three regexes above over this file set after the 29 conversions: 21 ".dp"/".sp"
         // literals (Themes22Screen 19, MainActivity 2) + 9 dpx/spx numbers + 0 TextUnit/Dp. May only fall.
-        // قياس 2026-12-11، نص منزوع التعليقات وسطور import، بنفس التلات regexes فوق: ١٧٧.
-        // التوزيع: UnifiedSearchScreen ٥٢ · AskComputed ٢٩ · TafsirCompareScreen ٢٥ · Gharib ١٤ · WhereAmIScreen ١٣ · الباقي ٤٤.
-        // الـ١١٦ اللي كان هنا أقل من قياس كوميته نفسه (١٦٦ في 537475f)، فما كانش سقف حقيقي. من هنا: ١٧٧ وممنوع يزيد.
-        const val BASE_DP = 177
+        // قياس 2026-12-11، نص منزوع التعليقات وسطور import، بنفس التلات regexes فوق: ٧١.
+        // الرحلة: ١٦٦ في 537475f (والثابت كان ١١٦ — أقل من قياسه نفسه) → ١٧٧ بعد دخول تلات شاشات جديدة
+        // → ٧١ بعد ما الـ١٠٦ اللي فيهم بقوا ٢١ توكن مسمّى في ScreenTokens (وكيل الواجهة، مقيس قبل/بعد لكل ملف).
+        // الفاضل: Gharib ١٤ · WhereAmIScreen ١٣ · AyahShareScreen ٧ · DeedsScreen ٧ · ZadKnowledgeMap ٧ · الباقي ٢٣.
+        const val BASE_DP = 71
     }
 }

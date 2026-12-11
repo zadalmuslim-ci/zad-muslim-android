@@ -139,7 +139,7 @@ fun UnifiedSearchScreen() {
                 modifier = Modifier
                     .zadFieldGlass()
                     .fillMaxWidth()
-                    .padding(horizontal = 18.dp, vertical = 8.dp)
+                    .padding(horizontal = dpx(ScreenTokens.PAD_18_DP), vertical = dpx(ZadIdentity.space(3)))
                     .testTag("unified_field"),
             )
         }
@@ -165,8 +165,8 @@ fun UnifiedSearchScreen() {
                         else -> ""
                     },
                     color = p.inkMuted,
-                    fontSize = 13.sp,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp).testTag("unified_status"),
+                    fontSize = spx(ScreenTokens.SEARCH_LABEL_SP),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = dpx(ZadIdentity.space(6)), vertical = dpx(ZadIdentity.space(2))).testTag("unified_status"),
                 )
             }
             var gi = 0
@@ -174,19 +174,19 @@ fun UnifiedSearchScreen() {
                 val g = gi++
                 item(key = "src_$g") {
                     Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp),
+                        Modifier.fillMaxWidth().padding(horizontal = dpx(ScreenTokens.PAD_18_DP), vertical = dpx(ZadIdentity.space(3))),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(r.source, color = p.primary, fontSize = 15.sp, modifier = Modifier.testTag("unified_src_$g"))
-                        Text("  ·  ${ar("${r.total}")} نتيجة", color = p.inkMuted, fontSize = 12.sp)
+                        Text(r.source, color = p.primary, fontSize = spx(ScreenTokens.SEARCH_RESULT_SP), modifier = Modifier.testTag("unified_src_$g"))
+                        Text("  ·  ${ar("${r.total}")} نتيجة", color = p.inkMuted, fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.CAPTION)))
                         Spacer(Modifier.weight(1f))
                         Text(
                             "افتح القسم",
                             color = p.primary,
-                            fontSize = 12.sp,
+                            fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.CAPTION)),
                             modifier = Modifier
                                 .zadClickable { Nav.go(r.route, 1) }
-                                .padding(horizontal = 6.dp, vertical = 4.dp)
+                                .padding(horizontal = dpx(ZadIdentity.space(2)), vertical = dpx(ZadIdentity.space(1)))
                                 .testTag("unified_open_$g"),
                         )
                     }
@@ -197,18 +197,18 @@ fun UnifiedSearchScreen() {
                     Column(
                         Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 5.dp)
+                            .padding(horizontal = dpx(ZadIdentity.space(5)), vertical = dpx(ScreenTokens.PAD_5_DP))
                             .background(p.raised, zadShape(d, 18))
-                            .border(1.dp, p.border, zadShape(d, 18))
+                            .border(dpx(DesignTokens.HAIRLINE_DP), p.border, zadShape(d, 18))
                             .zadClickable { Nav.go(h.route, h.routeArg) }
-                            .padding(horizontal = 14.dp, vertical = 12.dp)
+                            .padding(horizontal = dpx(ScreenTokens.PAD_14_DP), vertical = dpx(ZadIdentity.space(4)))
                             .testTag("unified_hit_${g}_$i"),
                     ) {
                         if (h.title.isNotEmpty()) {
-                            Text(h.title, color = p.primary, fontSize = 12.sp)
-                            Spacer(Modifier.height(4.dp))
+                            Text(h.title, color = p.primary, fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.CAPTION)))
+                            Spacer(Modifier.height(dpx(ZadIdentity.space(1))))
                         }
-                        Text(h.text, color = p.ink, fontSize = 16.sp, lineHeight = 30.sp, maxLines = 6)
+                        Text(h.text, color = p.ink, fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.BODY)), lineHeight = spx(ScreenTokens.SEARCH_BODY_LINE_SP), maxLines = 6)
                     }
                 }
             }
@@ -222,14 +222,14 @@ private fun UnifiedTabs(tab: Int, onPick: (Int) -> Unit) {
     val accent = zadPalette().primary
     val ink = zadPalette().ink
     val labels = listOf("كتب المكتبة", "محتوى التطبيق")
-    Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = dpx(ScreenTokens.PAD_18_DP)), horizontalArrangement = Arrangement.spacedBy(dpx(ZadIdentity.space(5)))) {
         labels.forEachIndexed { i, label ->
             Column(Modifier.testTag("unified_tab_$i")) {
                 ZadTextButton({ onPick(i) }, Modifier.testTag("unified_tab_btn_$i")) {
                     Text(label, fontSize = Type.label, color = if (i == tab) accent else ink.copy(alpha = 0.70f))
                 }
                 Spacer(
-                    Modifier.fillMaxWidth().height(if (i == tab) 2.dp else 1.dp)
+                    Modifier.fillMaxWidth().height(if (i == tab) dpx(ZadIdentity.space(0)) else dpx(DesignTokens.HAIRLINE_DP))
                         .background(if (i == tab) accent else ink.copy(alpha = 0.12f))
                         .testTag("unified_tab_rule_$i")
                 )
@@ -253,12 +253,12 @@ private fun CorpusStatus(q: String, busy: Boolean, r: SearchResult?, st: CorpusS
             " · ${ar("${r.ms}")} مللي ثانية"
         else -> "${ar("${r.total}")} فقرة · ${ar("${r.ms}")} مللي ثانية"
     }
-    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp)) {
-        Text(line, color = p.inkMuted, fontSize = 13.sp, modifier = Modifier.testTag("unified_corpus_status"))
+    Column(Modifier.fillMaxWidth().padding(horizontal = dpx(ZadIdentity.space(6)), vertical = dpx(ZadIdentity.space(2)))) {
+        Text(line, color = p.inkMuted, fontSize = spx(ScreenTokens.SEARCH_LABEL_SP), modifier = Modifier.testTag("unified_corpus_status"))
         if (st is CorpusSearchIndex.State.Ready && st.capped) {
             Text(
                 "الفهرس وقف عند سقف الذاكرة (${ar("${st.books}")} من ${ar("${st.total}")} كتابًا) — البحث بيغطي اللي اتفهرس.",
-                color = p.inkMuted, fontSize = 11.sp, modifier = Modifier.testTag("unified_corpus_capped"),
+                color = p.inkMuted, fontSize = spx(ScreenTokens.SEARCH_HINT_SP), modifier = Modifier.testTag("unified_corpus_capped"),
             )
         }
     }
@@ -278,24 +278,24 @@ private fun CorpusHitCard(
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 5.dp)
+            .padding(horizontal = dpx(ZadIdentity.space(5)), vertical = dpx(ScreenTokens.PAD_5_DP))
             .background(p.raised, zadShape(d, 18))
-            .border(1.dp, p.border, zadShape(d, 18))
+            .border(dpx(DesignTokens.HAIRLINE_DP), p.border, zadShape(d, 18))
             .zadClickable(onClick = onClick)
             .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
-            .padding(horizontal = 14.dp, vertical = 12.dp)
+            .padding(horizontal = dpx(ScreenTokens.PAD_14_DP), vertical = dpx(ZadIdentity.space(4)))
             .testTag("unified_corpus_hit_$i"),
     ) {
         Text(
             "$book · الجزء ${ar("${h.volume}")} · الفقرة ${ar("${h.line + 1}")}" +
                 if (r.partial) " · ${ar("${h.matched}")} من ${ar("${r.terms.size}")} كلمة" else "",
-            color = p.primary, fontSize = 12.sp,
+            color = p.primary, fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.CAPTION)),
             modifier = Modifier.testTag("unified_corpus_src_$i"),
         )
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(dpx(ZadIdentity.space(1))))
         Text(
             highlighted(h.snippet, h.ranges, p.primary, p.ink),
-            color = p.ink, fontSize = 16.sp, lineHeight = 28.sp,
+            color = p.ink, fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.BODY)), lineHeight = spx(ScreenTokens.SEARCH_HADITH_LINE_SP),
             modifier = Modifier.testTag("unified_corpus_text_$i"),
         )
     }
@@ -333,11 +333,11 @@ private fun LazyListScope.positionView(
     onBack: () -> Unit,
 ) {
     item(key = "pos_head") {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = dpx(ScreenTokens.PAD_18_DP), vertical = dpx(ScreenTokens.PAD_10_DP))) {
             ZadTextButton(onBack, Modifier.testTag("unified_pos_back")) { Text("رجوع للنتائج") }
             Text(
                 CorpusSearchIndex.bookName(h.book) + " · الجزء " + ar("${h.volume}") + " · الفقرة " + ar("${h.line + 1}"),
-                color = p.primary, fontSize = 13.sp, modifier = Modifier.testTag("unified_pos_title"),
+                color = p.primary, fontSize = spx(ScreenTokens.SEARCH_LABEL_SP), modifier = Modifier.testTag("unified_pos_title"),
             )
         }
     }
@@ -346,7 +346,7 @@ private fun LazyListScope.positionView(
             Text(
                 "بقرأ نص الموضع من الحزمة…",
                 color = p.inkMuted,
-                modifier = Modifier.padding(20.dp).testTag("unified_pos_missing"),
+                modifier = Modifier.padding(dpx(ZadIdentity.space(6))).testTag("unified_pos_missing"),
             )
         }
         return
@@ -359,23 +359,23 @@ private fun LazyListScope.positionView(
         val isTarget = i == at
         // المدى بيتحسب على السطر كامل (مدايات المقتطف محسوبة على المقتطف، مش على السطر).
         val marks = if (isTarget) Snippet.ranges(lines[i], terms) else emptyList()
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = dpx(ZadIdentity.space(5)), vertical = dpx(ZadIdentity.space(2)))) {
             Text(
                 if (isTarget) highlighted(lines[i], marks, p.primary, p.ink) else AnnotatedString(lines[i]),
                 color = if (isTarget) p.ink else p.inkMuted.copy(alpha = 0.75f),
-                fontSize = if (isTarget) 17.sp else 15.sp,
-                lineHeight = 30.sp,
+                fontSize = if (isTarget) spx(ScreenTokens.SEARCH_TARGET_SP) else spx(ScreenTokens.SEARCH_RESULT_SP),
+                lineHeight = spx(ScreenTokens.SEARCH_BODY_LINE_SP),
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(if (isTarget) p.raised else p.surface, zadShape(d, 16))
-                    .border(1.dp, if (isTarget) p.border else p.surface, zadShape(d, 16))
-                    .padding(horizontal = 14.dp, vertical = 10.dp)
+                    .border(dpx(DesignTokens.HAIRLINE_DP), if (isTarget) p.border else p.surface, zadShape(d, 16))
+                    .padding(horizontal = dpx(ScreenTokens.PAD_14_DP), vertical = dpx(ScreenTokens.PAD_10_DP))
                     .testTag(if (isTarget) "unified_pos_text" else "unified_pos_ctx_$k"),
             )
         }
     }
     item(key = "pos_open") {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = dpx(ScreenTokens.PAD_18_DP), vertical = dpx(ScreenTokens.PAD_14_DP))) {
             ZadTextButton({ Nav.go("library", 1) }, Modifier.testTag("unified_pos_library")) {
                 Text("افتح في المكتبة", color = p.primary)
             }
