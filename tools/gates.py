@@ -197,26 +197,35 @@ def G6(root):
     return fixed == 0, f'مؤقت ثابت={fixed} · كود_مقيس={len(t.strip())} حرف'
 
 def G7(root):
-    """V56: DataStore.init محمى (synchronized/علم) ومش جوه مسار بيتنادى مع كل onCreate"""
+    """V56: DataStore.init محمى (synchronized/علم) ومش جوه مسار بيتنادى مع كل onCreate
+
+    2026-12-11: كانت بتطبع بوليان بس. دلوقتي كل شرط بيطبع عدده، وأي عدّاد صفر = FAIL.
+    """
     f = [p for p in kt_files(root) if os.path.basename(p) == "Guard.kt"]
-    if not f: return None, "مفيش Guard.kt"
-    t = code_only(rd(f[0]))  # تعليق فيه @Synchronized كان بيرضّي البوابة
+    if not f:
+        return None, "مفيش Guard.kt"
+    t = code_only(rd(f[0]))
     sp = block_spans(t, "fun init(")
-    if not sp: return None, "مفيش fun init في Guard.kt"
-    # 2026-12-11: كان `t[i:i+1500]` والدالة ٤٦٤٦ حرف ⇒ ٦٨٪ منها مش مقيس.
+    if not sp:
+        return None, "مفيش fun init في Guard.kt"
     s0, e0 = sp[0]
     body = t[s0:e0 + 1]
-    # والأنّوتيشن كان بيتقرا من نافذة ٦٠ حرف قبله، فـ`@Synchronized` على دالة تانية فوقه
-    # كان بيخلّي init «محمي» وهو مش محمي. الشرط: نفس السطر، أو سطر أنّوتيشن لوحده فوقه.
     pos = t.index("fun init(")
     ls = t.rfind("\n", 0, pos) + 1
     same = t[ls:pos]
     prev = t[t.rfind("\n", 0, ls - 1) + 1:ls - 1] if ls > 1 else ""
-    sync = ("@Synchronized" in same) or bool(re.fullmatch(r'\s*@\w+(\([^)]*\))?\s*', prev or ""))
-    flag = bool(re.search(r'if\s*\(\s*(inited|initialized|done|started)\b', body))
-    guarded = sync or flag
-    return guarded, f"@Synchronized={sync} علم_داخلى={flag}"
-
+    sync = 1 if (("@Synchronized" in same) or bool(re.fullmatch(r'\s*@\w+(\([^)]*\))?\s*', prev or ""))) else 0
+    flag = len(re.findall(r'if\s*\(\s*(inited|initialized|done|started)\b', body))
+    lines = len([l for l in body.splitlines() if l.strip()])
+    head = "ملفات_مطابقة=%d · أسطر_init=%d · حماية_متزامنة=%d · علم_داخلى=%d" % (len(f), lines, sync, flag)
+    bad = []
+    if len(f) > 1:
+        bad.append("أكتر من ملف بنفس الاسم: %s" % f)
+    if lines == 0:
+        bad.append("جسم init فاضي — مفيش حاجة مقاسة")
+    if sync + flag == 0:
+        bad.append("init مش محمي: مفيش @Synchronized ولا علم داخلي")
+    return (not bad), head + ("" if not bad else " || " + " · ".join(bad))
 def G8(root):
     """V69: مفيش !! في كود كوتلن — في الشجرة كلها، مش في ملف واحد.
 
@@ -329,17 +338,32 @@ def G12(root):
     return raw==0, f"فهرسة_غير_مفحوصة={raw} · فهارس_مقيسة={idx}"
 
 def G13(root):
-    """V75: parseManifest بيتعامل مع ملف فاضى قبل lines[0]"""
-    f=[p for p in kt_files(root) if os.path.basename(p)=="ZpkReader.kt"]
-    if not f: return None,"مفيش ZpkReader.kt"
-    t=code_only(rd(f[0]))
-    _sp=block_spans(t,"fun parseManifest(")
-    if not _sp: return None,"مفيش parseManifest"
-    body=t[_sp[0][0]:_sp[0][1]+1]   # 2026-12-11: نافذة ٢٥٠٠ → الدالة كاملة
-    empty_ok = "lines.isEmpty()" in body
-    line_ok = bool(re.search(r'if \(i <= 0', body))
-    return (empty_ok and line_ok), f"فحص_الفراغ={empty_ok} فحص_سطر_بلا_مسافة={line_ok}"
+    """V75: parseManifest بيتعامل مع ملف فاضى قبل lines[0]
 
+    2026-12-11: كانت بتطبع بوليان بس. دلوقتي كل شرط بيطبع عدده، وأي عدّاد صفر = FAIL.
+    """
+    f = [p for p in kt_files(root) if os.path.basename(p) == "ZpkReader.kt"]
+    if not f:
+        return None, "مفيش ZpkReader.kt"
+    t = code_only(rd(f[0]))
+    _sp = block_spans(t, "fun parseManifest(")
+    if not _sp:
+        return None, "مفيش parseManifest"
+    body = t[_sp[0][0]:_sp[0][1] + 1]
+    lines = len([l for l in body.splitlines() if l.strip()])
+    empty = body.count("lines.isEmpty()")
+    line_ok = len(re.findall(r'if \(i <= 0', body))
+    head = "ملفات_مطابقة=%d · أسطر_الدالة=%d · فحص_الفراغ=%d · فحص_سطر_بلا_مسافة=%d" % (len(f), lines, empty, line_ok)
+    bad = []
+    if len(f) > 1:
+        bad.append("أكتر من ملف بنفس الاسم: %s" % f)
+    if lines == 0:
+        bad.append("جسم parseManifest فاضي — مفيش حاجة مقاسة")
+    if empty == 0:
+        bad.append("مفيش فحص lines.isEmpty() قبل lines[0]")
+    if line_ok == 0:
+        bad.append("مفيش فحص i<=0 لسطر بلا مسافة")
+    return (not bad), head + ("" if not bad else " || " + " · ".join(bad))
 def G14(root):
     """فشل صامت: Data.kt ميفقدش مفتاح بلا إشعار"""
     f=[p for p in kt_files(root) if os.path.basename(p)=="Data.kt"]
@@ -547,26 +571,37 @@ def G23(root):
 def G24(root):
     """V59: مفيش قراءة باك بلا تحقق من كود التطبيق.
     2026-12-10: الاستثناء بقى **ملف واحد** (اللي بيعرّف readUnverified) + أدوات الفحص بالاسم.
-    قبل كده أي ملف فيه `fun readUnverified` كان بيتخطّى بالكامل، فحط الدالة في ملفك واقرا براحتك."""
+
+    2026-12-11: كانت بتطبع اسم الملف وقايمة فاضية من غير أي عدد. دلوقتي كل بند بيطبع عدده،
+    وملفات مقروءة=0 = FAIL (البوابة مش مقاسة).
+    """
     TOOLS = ("K1Check.kt", "Bench.kt", "Verify.kt")
-    defs, calls = [], []
+    defs, calls, scanned = [], [], 0
     for p in kt_files(root):
+        scanned += 1
         n = os.path.basename(p)
         t = code_only(rd(p))
         if "fun readUnverified" in t:
-            defs.append(n); continue
+            defs.append(n)
+            continue
         if "readUnverified(" in t:
             calls.append(n)
+    head = "ملفات_مقروءة=%d · تعريف=%s · نداءات=%d" % (scanned, defs[0] if defs else "-", len(calls))
     if not defs:
         if calls:
-            return False, "نداءات readUnverified ومالقيتش تعريفها في الشجرة: %s" % calls
-        return None, "مفيش readUnverified في الشجرة"
+            return False, head + " || نداءات readUnverified ومالقيتش تعريفها في الشجرة: %s" % calls
+        return None, head + " || مفيش readUnverified في الشجرة"
     if len(defs) > 1:
-        return False, "أكتر من ملف بيعرّف readUnverified (الاستثناء لملف واحد): %s" % defs
+        return False, head + " || أكتر من ملف بيعرّف readUnverified (الاستثناء لملف واحد): %s" % defs
     bad = [n for n in calls if n not in TOOLS]
-    return (not bad), "ملف_التعريف=%s نداءات_بلا_تحقق=%s" % (defs[0], bad)
-
-
+    bad_total = len(bad)
+    head += " · نداءات_ممنوعة=%d" % bad_total
+    problems = []
+    if scanned == 0:
+        problems.append("صفر ملف مقروء — البوابة مش مقاسة")
+    if bad_total:
+        problems.append("نداءات بلا تحقق: " + " · ".join(bad[:4]))
+    return (not problems), head + ("" if not problems else " || " + " · ".join(problems))
 def G25(root):
     """V44: المواقيت بتتحول للمنطقة الزمنية مش بجمع حسابى على منتصف الليل"""
     f=[p for p in kt_files(root) if os.path.basename(p)=="PrayerAlarms.kt"]
@@ -577,50 +612,97 @@ def G25(root):
     return (zone and not arith), f"جمع_حسابى={arith} تحويل_بالمنطقة={zone}"
 
 def G26(root):
-    """V67: حالة الكاش زوج واحد غير قابل للتغيير (مفيش سباق بين حقلين)"""
-    f=[p for p in kt_files(root) if os.path.basename(p)=="KBank.kt"]
-    if not f: return None,"مفيش KBank.kt"
-    t=rd(f[0])
-    code="\n".join(l for l in t.splitlines() if not l.strip().startswith(("//","*","/*")))
+    """V67: حالة الكاش زوج واحد غير قابل للتغيير (مفيش سباق بين حقلين)
+
+    2026-12-11: كانت بتطبع بوليان بس. دلوقتي كل بند بيطبع عدده، وصفر @Volatile = FAIL
+    (يعني البوابة ما لقتش حاجة تقيسها).
+    """
+    f = [p for p in kt_files(root) if os.path.basename(p) == "KBank.kt"]
+    if not f:
+        return None, "مفيش KBank.kt"
+    t = rd(f[0])
+    code = "\n".join(l for l in t.splitlines() if not l.strip().startswith(("//", "*", "/*")))
     two = ("lastShard" in code) or ("lastEntries" in code)
     pair = "last: Pair<" in code
-    # أى @Volatile تانى (غير المانيفست) لازم يكون هو الزوج نفسه — حقل شارد = سباق بين حقلين
     vol = re.findall(r'@Volatile\s+(?:private\s+|internal\s+)?var\s+(\w+)\s*:\s*([^=\n]+)', code)
     stray = [n for n, ty in vol if "Pair<" not in ty and n != "man"]
-    return (pair and not two and not stray), f"حقلين_منفصلين={two} زوج_واحد={pair} حقول_شاردة={stray}"
-
+    head = ("ملفات_مطابقة=%d · حقول_متزامنة=%d · زوج_واحد=%d · حقلين_منفصلين=%d · حقول_شاردة=%d"
+            % (len(f), len(vol), 1 if pair else 0, 1 if two else 0, len(stray)))
+    bad = []
+    if len(f) > 1:
+        bad.append("أكتر من ملف بنفس الاسم: %s" % f)
+    if not vol:
+        bad.append("مفيش @Volatile في KBank.kt — الكاش مش مقاس")
+    if two:
+        bad.append("حقلين منفصلين = سباق")
+    if not pair:
+        bad.append("مفيش زوج last: Pair<")
+    if stray:
+        bad.append("حقول شاردة: " + " · ".join(stray[:4]))
+    return (not bad), head + ("" if not bad else " || " + " · ".join(bad))
 def G27(root):
-    """V89: الباك بيمر على التحقق جوه DataStore.init (مش بيتخطى) وهاشه مسجّل في التقرير"""
-    f=[p for p in kt_files(root) if os.path.basename(p)=="Guard.kt"]
-    if not f: return None,"مفيش Guard.kt"
-    t=rd(f[0])
-    # 2026-12-11: كان `t[i:i+4000]` والدالة ٤٦٤٦ حرف ⇒ آخر ٦٤٦ حرف (فيهم التخطّي) مش مقيس.
-    _sp = block_spans(t,"fun init(")
-    if not _sp: return None,"مفيش fun init"
-    body=t[_sp[0][0]:_sp[0][1]+1]
-    hashed = "packHash[name]" in body
-    fc, fh = body.find("continue"), body.find("packHash[")
-    if fc >= 0 and (fh < 0 or fh > fc):
-        return False, "تخطّي قبل تسجيل الباك — الباك بيتخطى بلا هاش (أول continue قبل packHash[)"
+    """V89: الباك بيمر على التحقق جوه DataStore.init (مش بيتخطى) وهاشه مسجّل في التقرير
+
+    2026-12-11: كانت بتطبع بوليان بس. دلوقتي كل بند بيطبع عدده، وأي عدّاد صفر = FAIL.
+    """
+    f = [p for p in kt_files(root) if os.path.basename(p) == "Guard.kt"]
+    if not f:
+        return None, "مفيش Guard.kt"
+    t = rd(f[0])
+    _sp = block_spans(t, "fun init(")
+    if not _sp:
+        return None, "مفيش fun init"
+    body = t[_sp[0][0]:_sp[0][1] + 1]
+    lines = len([l for l in body.splitlines() if l.strip()])
+    hashed = body.count("packHash[")
+    packs = len(re.findall(r'endsWith\("\.pack"\)', body))
     skipped = False
     for m in re.finditer(r'endsWith\("\.pack"\)', body):
-        tail = body[m.end():m.end()+240]; cut = tail.split("continue")
-        if len(cut) > 1 and "packHash" not in cut[0] and "sha256" not in cut[0]: skipped = True
-    return (hashed and not skipped), f"هاش_الباك={hashed} تخطّى_الباك={skipped}"
-
+        tail = body[m.end():m.end() + 240]
+        cut = tail.split("continue")
+        if len(cut) > 1 and "packHash" not in cut[0] and "sha256" not in cut[0]:
+            skipped = True
+    fc, fh = body.find("continue"), body.find("packHash[")
+    early = 1 if (fc >= 0 and (fh < 0 or fh > fc)) else 0
+    head = ("ملفات_مطابقة=%d · أسطر_init=%d · باكات_مفحوصة=%d · تسجيل_الهاش=%d · تخطّي_قبل_الهاش=%d"
+            % (len(f), lines, packs, hashed, early))
+    bad = []
+    if len(f) > 1:
+        bad.append("أكتر من ملف بنفس الاسم: %s" % f)
+    if lines == 0 or packs == 0:
+        bad.append("مفيش باك مقاس جوه init (أسطر=%d · باكات=%d)" % (lines, packs))
+    if hashed == 0:
+        bad.append("هاش الباك مش مسجّل (packHash[ غايب)")
+    if early:
+        bad.append("تخطّي قبل تسجيل الباك — الباك بيتخطى بلا هاش")
+    if skipped:
+        bad.append("باكات بتتخطى بلا هاش ولا sha256")
+    return (not bad), head + ("" if not bad else " || " + " · ".join(bad))
 def G29(root):
-    """V89: مسار واحد للباكات — القارئ بياخد من DataStore.dir ومفيش نسخة تانية في filesDir/packs"""
-    f=[p for p in kt_files(root) if os.path.basename(p)=="Packs.kt"]
-    if not f: return None,"مفيش Packs.kt"
-    t=rd(f[0])
-    # 2026-12-11: كان `t[i:i+1200]` والدالة ١٧٤٩ حرف ⇒ ٣١٪ منها (فيه المسار التاني) مش مقيس.
-    _sp=block_spans(t,"private fun extract(")
-    if not _sp: return None,"مفيش extract"
-    body=t[_sp[0][0]:_sp[0][1]+1]
-    unified = "DataStore.dir" in body
-    second = 'File(ctx.filesDir, "packs")' in body
-    return (unified and not second), f"يقرا_من_DataStore_dir={unified} مسار_تانى={second}"
+    """V89: مسار واحد للباكات — القارئ بياخد من DataStore.dir ومفيش نسخة تانية في filesDir/packs
 
+    2026-12-11: كانت بتطبع بوليان بس. دلوقتي كل بند بيطبع عدده، وأي عدّاد صفر = FAIL.
+    """
+    f = [p for p in kt_files(root) if os.path.basename(p) == "Packs.kt"]
+    if not f:
+        return None, "مفيش Packs.kt"
+    t = rd(f[0])
+    _sp = block_spans(t, "private fun extract(")
+    if not _sp:
+        return None, "مفيش extract"
+    body = t[_sp[0][0]:_sp[0][1] + 1]
+    lines = len([l for l in body.splitlines() if l.strip()])
+    unified = body.count("DataStore.dir")
+    second = body.count('File(ctx.filesDir, "packs")')
+    head = "ملفات_مطابقة=%d · أسطر_extract=%d · مسار_موحّد=%d · مسار_تانى=%d" % (len(f), lines, unified, second)
+    bad = []
+    if len(f) > 1:
+        bad.append("أكتر من ملف بنفس الاسم: %s" % f)
+    if lines == 0 or unified == 0:
+        bad.append("مفيش مسار مقاس جوه extract (أسطر=%d · DataStore.dir=%d)" % (lines, unified))
+    if second:
+        bad.append("مسار تاني للباكات في filesDir/packs (%d موضع)" % second)
+    return (not bad), head + ("" if not bad else " || " + " · ".join(bad))
 def G28(root):
     """فهرس محسوب (فيه + أو -) داخل مسار الرسم بلا فحص حدود — لازم getOrNull/indices/coerceIn."""
     bad = []; comps = 0; tot = 0
@@ -6011,6 +6093,16 @@ GATES.append(("G119", "كل ملف Test فيه @Test — الاسم لوحده �
 CANARY["G119"] = ("__files__", [("app/src/test/java/pkg/EmptyTest.kt",
                                  "package pkg\n\nclass EmptyTest {\n    fun nothing() { }\n}\n")])
 
+
+# 2026-12-11: كاناري «اسمين في مكانين» — نفس اسم الملف في مسار ميت ⇒ البوابة لازم تحمر.
+# القاعدة (من الأب): ممنوع بوابة تاخد أول ملف تلاقيه بالسكوت؛ مكان تاني = أحمر.
+for _gid, _nm in (("G7", "Guard.kt"), ("G13", "ZpkReader.kt"), ("G26", "KBank.kt"),
+                  ("G27", "Guard.kt"), ("G29", "Packs.kt")):
+    _cur = CANARY[_gid]
+    _cur = list(_cur) if isinstance(_cur, list) else [_cur]
+    CANARY[_gid] = _cur + [("__files__", [
+        ("app/src/main/java/com/zadmuslim/app2/dead_dup/" + _nm,
+         "package com.zadmuslim.app2\n\nobject DupOf_%s {}\n" % _gid)])]
 
 if __name__ == "__main__":
     if len(sys.argv) != 2: print(__doc__); sys.exit(2)
