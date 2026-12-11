@@ -34,6 +34,22 @@ object IqamaAlarms {
     /** معرّف إشعار الإقامة — داخلي عشان التست يقيس الإشعار اللي ظهر فعلًا (زي `reqOf` للأذان). */
     internal fun notifId(p: String): Int = NOTIF_BASE + PrayerAlarms.PRAYERS.indexOf(p)
 
+    /**
+     * اختبار فقط (كاناري): تعطيل احترام وضع التقييد لإثبات إن الشرط نفسه هو اللي بيوقّف الإقامة،
+     * مش حاجة تانية في المسار.
+     */
+    @Volatile var honorStandby: Boolean = true
+
+    /** النظام في وضع بيخنق المنبّهات لدرجة إن تنبيه الإقامة مش هينفع؟ */
+    fun suppressedByStandby(context: Context): Boolean = honorStandby && AppStandby.throttlesIqama(context)
+
+    /** سطر للمستخدم لما الإقامة بتتنازل — بيقول السبب، ما بيسكتش. null = مفيش تقييد. */
+    fun statusLine(context: Context): String? =
+        if (suppressedByStandby(context))
+            "تنبيه الإقامة مش مسلّح: النظام حاطط التطبيق في وضع " + AppStandby.label(context) +
+                " (حد المنبّهات ساعة واحدة) — الأذان شغّال، والإقامة بتتأجل لحد ما تفتح التطبيق."
+        else null
+
     private fun pending(context: Context, p: String): PendingIntent {
         val i = Intent(context, AlarmReceiver::class.java).setAction(actionFor(p))
         return PendingIntent.getBroadcast(context, reqOf(p), i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
@@ -64,6 +80,13 @@ object IqamaAlarms {
      */
     fun armAll(context: Context, now: Long = AppClock.nowMillis()): Int = Guard.safe("iqama-arm", 0) {
         App.boot(context)
+        // 2026-12-11 (App Standby): في وضع التقييد النظام بيسمح بمنبّه واحد في الساعة، والأذان+إقامته
+        // اتنين في نفس الساعة. الفرض بيفضل (الأذان بيتسلّح من PrayerAlarms)، والتذكير بيتنازل هنا.
+        if (suppressedByStandby(context)) {
+            for (p in PrayerAlarms.PRAYERS) AlarmScheduler.cancel(context, pending(context, p))
+            ErrLog.log("IQAMA", "iqama alerts not armed: app standby bucket = " + AppStandby.label(context))
+            return@safe 0
+        }
         val s = PrayerSettings.load(context)
         val m = MasjidStore.load(context)
         val plan = PrayerAlarms.plan(now, s)

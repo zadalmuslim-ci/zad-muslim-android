@@ -69,6 +69,13 @@ fun MasjidScreen(onBack: () -> Unit = {}) {
             )
         }
 
+        // 2026-12-11 (App Standby): لو النظام في وضع تقييد، تنبيه الإقامة بيتنازل — والمستخدم لازم
+        // يعرف السبب بدل ما يستغرب إن الإقامة مش بتناديه. الأذان نفسه شغّال.
+        IqamaAlarms.statusLine(ctx)?.let { why ->
+            Text(why, style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(bottom = Pad.s8).testTag("masjid_iqama_standby"))
+        }
+
         // الأذان والإقامة جنب بعض — نفس مصدر الحساب اللي بيغذّي المنبّه.
         val today = remember {
             Calendar.getInstance().apply {
