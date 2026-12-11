@@ -67,6 +67,13 @@ jobs:
     name: ":app:testDebugUnitTest (Robolectric)"
     runs-on: ubuntu-latest
     timeout-minutes: 150
+    # 2026-12-11 (قرار المالك): 6 test runs overlapped on 6 commits and fought over the same
+    # runners, so every run looked slow. Cancellation is on the TEST job only, not the build:
+    # the build still completes so the APK exists, and the tests measure the newest commit.
+    # Trade-off: each push cancels the previous test run, so batches are grouped 3-4 edits.
+    concurrency:
+      group: ci-tests-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
 
