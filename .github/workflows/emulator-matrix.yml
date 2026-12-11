@@ -105,9 +105,13 @@ jobs:
       - name: Build ciTest APK and its instrumented-test APK
         run: |
           set -o pipefail
-          gradle :app:assembleCiTest :app:assembleCiTestAndroidTest \
-            -Pzad.ciCertSha="$CI_CERT_SHA" -Pzad.testBuildType=ciTest \
-            --no-daemon --stacktrace 2>&1 | tail -60
+          if ! gradle :app:assembleCiTest :app:assembleCiTestAndroidTest \
+              -Pzad.ciCertSha="$CI_CERT_SHA" -Pzad.testBuildType=ciTest \
+              --no-daemon --stacktrace 2>&1 | tail -60; then
+            echo "::error::build failed — اسم تاسك التستات المتاح فعلًا:"
+            gradle :app:tasks --all 2>&1 | grep -iE "androidtest" | head -20 || true
+            exit 1
+          fi
           mkdir -p out
           APK="$(ls app/build/outputs/apk/ciTest/*.apk | head -1)"
           cp "$APK" "out/zad-ciTest-${GITHUB_SHA::7}.apk"
