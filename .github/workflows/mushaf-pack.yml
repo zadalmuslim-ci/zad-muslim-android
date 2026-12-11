@@ -1,0 +1,109 @@
+name: Mushaf pack 800
+
+# بناء حزمة صفحات المصحف بعرض ٨٠٠ — بيحتاج شبكة (٦٠٤ ملفات SVG من GitHub الخام) وImageMagick 7 مع
+# librsvg، فبيتشغّل هنا مش على الساندبوكس. الحزمة بتطلع كـartifact، ومش بتتحط في الريبو (٧٢+ ميجا).
+#
+# المعاملات من قرار المالك (٢٠٢٦-١٢-١١): عرض ٨٠٠ · ارتفاع ١٧٨٤ · جودة ٥٠ · خلفية بيضاء وإزالة الألفا.
+# البصمة النهائية تتكتب في MushafPack.kt بعد البناء، مش قبله.
+
+on:
+  workflow_dispatch:
+    inputs:
+      width:
+        description: 'page width'
+        default: '800'
+      height:
+        description: 'page height'
+        default: '1784'
+      quality:
+        description: 'webp quality'
+        default: '50'
+
+concurrency:
+  group: mushaf-pack-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tools (ImageMagick 7 + librsvg + PIL)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq imagemagick librsvg2-bin python3-pil
+          echo "=== ImageMagick ==="; magick -version | head -3 || convert -version | head -3
+          echo "=== librsvg ==="; rsvg-convert --version
+          echo "=== python PIL ==="; python3 -c "import PIL; print(PIL.__version__)"
+
+      - name: Download 604 SVG pages
+        run: |
+          mkdir -p /tmp/svg
+          seq -f "%03g" 1 604 | xargs -P 12 -I{} sh -c 'curl -sSL --retry 3 -o /tmp/svg/{}.svg https://raw.githubusercontent.com/NextTokens/quransvg/main/mushaf-v4/page-{}.svg'
+          echo "svg files: $(ls /tmp/svg | wc -l)"
+          echo "svg bytes: $(du -sb /tmp/svg | cut -f1)"
+          # صفحة واحدة على الأقل لازم تكون SVG حقيقي مش صفحة 404
+          head -c 120 /tmp/svg/001.svg; echo
+          grep -c "<svg" /tmp/svg/001.svg || { echo "001.svg is not an SVG"; exit 1; }
+
+      - name: Render 604 WebP pages
+        env:
+          W: ${{ inputs.width }}
+          H: ${{ inputs.height }}
+          Q: ${{ inputs.quality }}
+        run: |
+          mkdir -p /tmp/pages800
+          export W H Q
+          seq -f "%03g" 1 604 | xargs -P 8 -I{} sh -c 'magick -background white /tmp/svg/{}.svg -alpha remove -resize ${W}x${H}! -quality ${Q} /tmp/pages800/{}.webp'
+          echo "webp files: $(ls /tmp/pages800 | wc -l)"
+          echo "webp bytes: $(du -sb /tmp/pages800 | cut -f1)"
+
+      - name: Check pages (604 · no blank · no duplicate)
+        env:
+          W: ${{ inputs.width }}
+          H: ${{ inputs.height }}
+        run: |
+          python3 tools/mushaf/check_pages.py /tmp/pages800 "$W" "$H" | tee /tmp/check.txt
+          grep -q "^pages 604$" /tmp/check.txt || { echo "NOT 604 pages"; exit 1; }
+          grep -q "^bad 0 " /tmp/check.txt || { echo "bad pages"; exit 1; }
+          grep -q "^blank 0 " /tmp/check.txt || { echo "blank pages"; exit 1; }
+          grep -q "^dups 0$" /tmp/check.txt || { echo "duplicate pages"; exit 1; }
+
+      - name: Build the pack
+        run: python3 tools/mushaf/mkpack.py /tmp/pages800 /tmp/mushaf_pages.pack | tee /tmp/pack.txt
+
+      - name: Verify the pack (byte for byte, 604/604)
+        run: |
+          python3 tools/mushaf/verify_pack.py /tmp/mushaf_pages.pack /tmp/pages800 | tee /tmp/verify.txt
+          grep -q "^entries 604 " /tmp/verify.txt || { echo "entries != 604"; exit 1; }
+          grep -q "^entries 604 byte_mismatch 0 " /tmp/verify.txt || { echo "byte mismatch"; exit 1; }
+
+      - name: Record versions and size
+        if: always()
+        run: |
+          {
+            echo "### mushaf pack"
+            echo '```'
+            magick -version | head -2 || true
+            rsvg-convert --version || true
+            python3 -c "import PIL; print('Pillow', PIL.__version__)" || true
+            echo "--- check ---"; cat /tmp/check.txt || true
+            echo "--- pack ---"; cat /tmp/pack.txt || true
+            echo "--- verify ---"; cat /tmp/verify.txt || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          ls -l /tmp/mushaf_pages.pack || true
+          sha256sum /tmp/mushaf_pages.pack || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mushaf-pages-800
+          path: |
+            /tmp/mushaf_pages.pack
+            /tmp/check.txt
+            /tmp/pack.txt
+            /tmp/verify.txt
+          if-no-files-found: warn

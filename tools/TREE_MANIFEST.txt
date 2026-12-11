@@ -4,6 +4,7 @@
 28167e16e18a49d20ebaccd9743f4d83b9e892c677dcd8655a49a5a3409d5521  ./.github/workflows/gates.yml
 c17818f5259bbfab83527a3356ab226999fde85cdac440e6b23837f6eec12269  ./.github/workflows/measures.yml
 f7a56b4d4571d284c19fc3d75f6790a7c3ed614b59c6af8709c5a2dccefe29ec  ./.github/workflows/motion.yml
+a406687130bb3ef5f9e6805b3a41ecff7b09650fa1382743d3c6556529add8ef  ./.github/workflows/mushaf-pack.yml
 5ab7da7bd4d970809b0a68f99126fb266635a8921331c3700a9dfb69be961703  ./.github/workflows/release-size.yml
 edf58b92ec0796dd2322316ef8cde13a928849f1a52971f0803475a84304312f  ./.github/workflows/single-test.yml
 aed94b8aa553a645be1c1ee97ef4aadd86f2a5f7eb1b2428aa0f9dfc2d138c21  ./.github/workflows/spell-report.yml
@@ -1373,6 +1374,9 @@ c52e9718ea0df106f784fc6c1c0eb289f91db9bb84add3f8fe1f47aa7bc42e61  ./tools/make_b
 1b124a48a2fe42e4d6c845b74826a81660d55d9354cd490d13cf88c3d3a4fc61  ./tools/measure.py
 93f2c250fd9f8076615a288472139ae22dceffbdd6c2235ee42e4fe14a987e03  ./tools/measure_apk.sh
 d99f7eecac7625d0f4cce6be97268f1d405575a6ed125058d02ef6c784ec7c6d  ./tools/motion_publish.py
+bf5db5779cd1664b8850442d21c5936ec21c0a64400e4964e46a11797b630411  ./tools/mushaf/check_pages.py
+563afb2282a459b970c154fb0a38f843bd7e9e2903107f553fe5fb38582ebf4f  ./tools/mushaf/mkpack.py
+be474936558668082414ed8ae74fd6d9526bfeefd2b2ef353e0aa5f08855fbc7  ./tools/mushaf/verify_pack.py
 548b1f87a4d691e1b9eb06bd56389df8ba351c64ef115379efe1fd0f34c2306a  ./tools/mutation_check.py
 4f9010c31529c8a33eaf4c749b3ba1d570ae8772e71512a7614af67ed2bbe603  ./tools/oem_gate.py
 6f37851fe1e7aeafeab7aea3ba79519bea80b27e5cfafffc329498cbf6081997  ./tools/oi_index_patch.py
