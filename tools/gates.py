@@ -5763,6 +5763,38 @@ CANARY["G116"] = ("__files__", [
 ])
 
 
+# ─────────────────────────────────────────────────────────────────────────────────────────────
+# G119 — كل ملف *Test.kt فيه @Test. ملف اسمه Test ومفيهوش ولا @Test بيعدّي كأنه تغطية.
+# البوابة بتقرا الكود بعد شيل التعليقات، فـ«@Test» في تعليق مش بيعدّي.
+# ─────────────────────────────────────────────────────────────────────────────────────────────
+def G119(root):
+    """كل *Test.kt فيه @Test واحد على الأقل — الاسم لوحده مش دليل."""
+    # `src/app` سيملينك لـ`app`: نفس الملف كان بيتحسب مرتين (6 بدل 3). التصفية بالـrealpath.
+    seen, files = set(), []
+    for q in glob.glob(os.path.join(root, "**", "*Test.kt"), recursive=True):
+        if "/build/" in q.replace("\\", "/"):
+            continue
+        rp = os.path.realpath(q)
+        if rp in seen:
+            continue
+        seen.add(rp); files.append(q)
+    if not files:
+        return False, "مفيش أي *Test.kt في الشجرة — صفر تغطية مش PASS"
+    bare = []
+    for q in files:
+        if "@Test" not in code_only(rd(q)):
+            bare.append(os.path.relpath(q, root))
+    if bare:
+        return False, ("%d ملف Test بلا @Test: %s"
+                       % (len(bare), " · ".join(sorted(bare)[:5])))
+    return True, "%d ملف Test · كلهم فيهم @Test" % len(files)
+
+
+GATES.append(("G119", "كل ملف Test فيه @Test — الاسم لوحده مش تغطية", G119))
+CANARY["G119"] = ("__files__", [("app/src/test/java/pkg/EmptyTest.kt",
+                                 "package pkg\n\nclass EmptyTest {\n    fun nothing() { }\n}\n")])
+
+
 if __name__ == "__main__":
     if len(sys.argv) != 2: print(__doc__); sys.exit(2)
     sys.exit(selftest() if sys.argv[1] == "--selftest" else run(sys.argv[1]))
