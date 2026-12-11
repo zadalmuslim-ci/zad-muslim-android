@@ -104,6 +104,35 @@ fun ZadSettingsScreen(d: ZadIdentity.Direction = ZadIdentity.current) {
                 sub = "الصلاحيات والنسخ الاحتياطي والمصادر، كل واحدة في مجموعتها",
             )
         }
+        item(key = "reading") {
+            Box(Modifier.zadEnterD(d, 0)) {
+                ZadGroup(d = d, p = p, tag = "settings_group_reading") {
+                    Box(Modifier.padding(dpx(ZadIdentity.space(4)))) {
+                        ZadReadingSection(
+                            dark = Theme22Material.active().mode == "dark",
+                            fonts = rememberSkinCFonts(),
+                            title = "طرق القراءة",
+                            sample = "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ",
+                            prose = "تفسير ميسر: الحمد لله رب العالمين",
+                            modes = DisplayModes.ALL,
+                        )
+                    }
+                }
+            }
+        }
+        item(key = "adhan_notify") {
+            Box(Modifier.zadEnterD(d, 0)) {
+                ZadGroup(d = d, p = p, tag = "settings_group_adhan_notify") {
+                    Box(Modifier.padding(dpx(ZadIdentity.space(4)))) {
+                        ZadAdhanSection(
+                            dark = Theme22Material.active().mode == "dark",
+                            fonts = rememberSkinCFonts(),
+                            title = "إشعارات الصلاة",
+                        )
+                    }
+                }
+            }
+        }
         ZAD_SETTINGS_GROUPS.forEachIndexed { gi, group ->
             val list = ZAD_SETTINGS.filter { it.group == group }
             if (list.isEmpty()) return@forEachIndexed

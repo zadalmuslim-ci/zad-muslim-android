@@ -161,8 +161,17 @@ object MushafPack {
 class PackPageSource(private val reader: ZpkReader) : MushafPageSource {
     override val pageCount: Int = MushafPack.PAGES
 
-    override fun pageBytes(page: Int): ByteArray? =
-        runCatching { reader.readAll(MushafPack.pagePath(page)) }.getOrNull()
+    private val window = object : LinkedHashMap<Int, ByteArray>(4, 0.75f, true) {
+        override fun removeEldestEntry(e: MutableMap.MutableEntry<Int, ByteArray>?): Boolean = size > 3
+    }
+
+    @Synchronized
+    override fun pageBytes(page: Int): ByteArray? {
+        window[page]?.let { return it }
+        val b = runCatching { reader.readAll(MushafPack.pagePath(page)) }.getOrNull() ?: return null
+        window[page] = b
+        return b
+    }
 
     /** 2026-12-11 (red team #4): ZpkReader holds a FileChannel. */
     override fun close() { runCatching { reader.close() } }

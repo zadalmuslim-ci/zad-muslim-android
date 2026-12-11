@@ -1,0 +1,223 @@
+/* © زاد المسلم · 2026 */
+package com.zadmuslim.app2
+
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
+
+/**
+ * قسم «الصلاة والأذان» — إشعارات الصلاة، **لكل صلاة لوحدها**، ومعه زرار «اختبر الإشعار دلوقتي».
+ *
+ * كل صلاة ليها تلات إعدادات: التنبيه قبل الأذان (٠/٥/١٠/١٥) · الصامت · الصوت. القيم بتتخزن في
+ * [AdhanPrefs] (نفس المخزن المشفّر)، والقراءة منها مباشرة — الشاشة مالهاش نسخة تانية من الحالة.
+ *
+ * **زرار الاختبار** بيقول نتيجة حقيقية مش «تم»: بيدوّر على ملف الصوت المختار بـ
+ * `PrayerAlarms.soundUri`، ولو مش موجود بيقول فشل وليه (مفيش أصل صوت)، ولو موجود بيشغّل نفس مسار
+ * الأذان (`AdhanService.start`) وبيكتب الصوت ومستوى الصوت من [AdhanPrefs.describe].
+ */
+@Composable
+fun ZadAdhanSection(
+    dark: Boolean,
+    fonts: SkinCFonts,
+    title: String,
+    onChanged: () -> Unit = {},
+) {
+    val p = SkinC.pal(dark)
+    val ctx = LocalContext.current
+    var tick by remember { mutableIntStateOf(0) }
+    var result by remember { mutableStateOf("") }
+
+    Column(Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.size(dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
+                    .clip(RoundedCornerShape(SkinC.R.iconSquare))
+                    .background(p.gold.copy(alpha = DesignTokens.ICON_SLOT_TINT_ALPHA)),
+                contentAlignment = Alignment.Center,
+            ) { Icon(ZadVectors.of(VIcon.BELL), null, Modifier.size(SkinC.S.rowIcon), tint = p.gold) }
+            Spacer(Modifier.width(SkinC.S.g12))
+            Text(title, style = SkinC.style(SkinC.Role.TITLE, p.ink, fonts), maxLines = 1)
+        }
+        Spacer(Modifier.height(SkinC.S.g8))
+
+        PrayerTracker.Prayer.values().forEachIndexed { i, pr ->
+            val lead = remember(pr, tick) { AdhanPrefs.lead(pr) }
+            val silent = remember(pr, tick) { AdhanPrefs.silent(pr) }
+            val voice = remember(pr, tick) { AdhanPrefs.voice(pr) }
+            Column(Modifier.fillMaxWidth().padding(vertical = SkinC.S.g8)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        pr.label,
+                        style = SkinC.style(SkinC.Role.LABEL, p.ink, fonts),
+                        maxLines = 1,
+                        modifier = Modifier.weight(1f),
+                    )
+                    // الصامت: مفتاح واحد لكل صلاة
+                    Box(
+                        Modifier
+                            .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
+                            .clip(RoundedCornerShape(SkinC.R.chip))
+                            .background(if (silent) p.gold else p.surface)
+                            .border(
+                                dpx(DesignTokens.DIVIDER_DP),
+                                if (silent) p.gold else p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA),
+                                RoundedCornerShape(SkinC.R.chip),
+                            )
+                            .clickable(
+                                indication = LocalIndication.current,
+                                interactionSource = remember { MutableInteractionSource() },
+                            ) {
+                                AdhanPrefs.setSilent(pr, !silent)
+                                tick++
+                                onChanged()
+                            }
+                            .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
+                            .padding(horizontal = SkinC.S.g12),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            if (silent) "صامت" else "مسموع",
+                            style = SkinC.style(SkinC.Role.CAPTION, if (silent) p.bg else p.inkSoft, fonts),
+                        )
+                    }
+                }
+                Spacer(Modifier.height(SkinC.S.g6))
+                // التنبيه قبل الأذان
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    AdhanPrefs.LEADS.forEach { m ->
+                        val on = m == lead
+                        Box(
+                            Modifier
+                                .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
+                                .clip(RoundedCornerShape(SkinC.R.chip))
+                                .background(if (on) p.gold.copy(alpha = DesignTokens.ICON_SLOT_TINT_ALPHA) else p.surface)
+                                .border(
+                                    dpx(DesignTokens.DIVIDER_DP),
+                                    if (on) p.gold else p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA),
+                                    RoundedCornerShape(SkinC.R.chip),
+                                )
+                                .clickable(
+                                    indication = LocalIndication.current,
+                                    interactionSource = remember { MutableInteractionSource() },
+                                ) {
+                                    AdhanPrefs.setLead(pr, m)
+                                    tick++
+                                    onChanged()
+                                }
+                                .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
+                                .padding(horizontal = SkinC.S.g12),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                if (m == 0) "بدون" else SkinC.num(m) + " د",
+                                style = SkinC.style(SkinC.Role.CAPTION, if (on) p.gold else p.inkSoft, fonts),
+                                maxLines = 1,
+                            )
+                        }
+                        Spacer(Modifier.width(SkinC.S.g8))
+                    }
+                }
+                Spacer(Modifier.height(SkinC.S.g6))
+                // الصوت
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    AdhanPrefs.VOICES.forEach { v ->
+                        val on = v == voice
+                        Box(
+                            Modifier
+                                .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
+                                .clip(RoundedCornerShape(SkinC.R.chip))
+                                .background(if (on) p.gold else p.surface)
+                                .clickable(
+                                    indication = LocalIndication.current,
+                                    interactionSource = remember { MutableInteractionSource() },
+                                ) {
+                                    AdhanPrefs.setVoice(pr, v)
+                                    tick++
+                                    onChanged()
+                                }
+                                .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
+                                .padding(horizontal = SkinC.S.g8),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                v,
+                                style = SkinC.style(SkinC.Role.CAPTION, if (on) p.bg else p.inkSoft, fonts),
+                                maxLines = 1,
+                            )
+                        }
+                        Spacer(Modifier.width(SkinC.S.g6))
+                    }
+                }
+            }
+            if (i < PrayerTracker.Prayer.values().size - 1) SkinC.Hairline(p)
+        }
+
+        Spacer(Modifier.height(SkinC.S.g12))
+        // «اختبر الإشعار دلوقتي» — نتيجة حقيقية: نجح ولا فشل وليه.
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
+                .clip(RoundedCornerShape(SkinC.R.button))
+                .background(p.gold)
+                .clickable(
+                    indication = LocalIndication.current,
+                    interactionSource = remember { MutableInteractionSource() },
+                ) {
+                    val pr = PrayerTracker.Prayer.FAJR
+                    val v = AdhanPrefs.voice(pr)
+                    val uri = PrayerAlarms.soundUri(ctx, v)
+                    result = if (uri == null) {
+                        "فشل: مفيش ملف صوت لـ" + v + " — التنبيه بيوصل، الصوت لأ"
+                    } else {
+                        AdhanService.start(ctx, pr.id, v)
+                        "نجح · " + AdhanPrefs.describe(pr)
+                    }
+                }
+                .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                "اختبر الإشعار دلوقتي",
+                style = SkinC.style(SkinC.Role.LABEL, p.bg, fonts),
+                maxLines = 1,
+            )
+        }
+        if (result.isNotEmpty()) {
+            Spacer(Modifier.height(SkinC.S.g8))
+            Text(
+                result,
+                style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}

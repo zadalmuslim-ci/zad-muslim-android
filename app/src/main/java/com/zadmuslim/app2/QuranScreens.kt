@@ -347,6 +347,13 @@ fun MushafScreen() {
                                 page = p0,
                             )
                         } else {
+                            // الحزمة مش مستوردة: المستخدم لازم يعرف إن اللي قدامه نص مش صفحة مطبوعة.
+                            Text(
+                                text = "الحزمة مش مستوردة — عرض نصّي",
+                                color = skin.goldColor,
+                                fontSize = spx(d.type.of(ZadIdentity.Role.CAPTION).size),
+                                modifier = Modifier.fillMaxWidth().padding(bottom = dpx(4f)).testTag("mpacknote"),
+                            )
                             Text(
                                 text = pageFlow,
                                 color = skin.inkColor,

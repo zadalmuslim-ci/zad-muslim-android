@@ -1,0 +1,170 @@
+/* © زاد المسلم · 2026 */
+package com.zadmuslim.app2
+
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+/**
+ * واجهة تتبّع الصلاة — **مستهلك [PrayerTracker]** (البوابة G79/G99 بتطلب مستهلك مباشر).
+ *
+ * [PrayerTrackChips] = ٥ خانات في الرئيسية: ضغطة واحدة، والحالة ظاهرة (ذهبي = اتصلّت).
+ * [PrayerWeekScreen] = أسبوع ٧ أيام × ٥ صلوات + إحصاء الشهر. كل الأرقام من الطبقة المحلية،
+ * ومفيش أي نداء شبكة هنا.
+ */
+@Composable
+fun PrayerTrackChips(
+    day: String,
+    dark: Boolean,
+    fonts: SkinCFonts,
+    onChanged: () -> Unit = {},
+) {
+    val p = SkinC.pal(dark)
+    var tick by remember(day) { mutableIntStateOf(0) }
+    val mask = remember(day, tick) { PrayerTracker.read(day) }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        PrayerTracker.Prayer.values().forEachIndexed { i, pr ->
+            if (i > 0) Spacer(Modifier.width(SkinC.S.g8))
+            val on = mask[i] == 1
+            Box(
+                Modifier.weight(1f)
+                    .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
+                    .clip(RoundedCornerShape(SkinC.R.chip))
+                    .background(if (on) p.gold else p.surface)
+                    .border(
+                        dpx(DesignTokens.DIVIDER_DP),
+                        if (on) p.gold else p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA),
+                        RoundedCornerShape(SkinC.R.chip),
+                    )
+                    .clickable(
+                        indication = LocalIndication.current,
+                        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                    ) {
+                        PrayerTracker.toggle(day, pr)
+                        tick++
+                        onChanged()
+                    }
+                    .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())),
+                contentAlignment = Alignment.Center,
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                    Text(
+                        pr.label,
+                        style = SkinC.style(SkinC.Role.CAPTION, if (on) p.bg else p.inkSoft, fonts),
+                        maxLines = 1,
+                    )
+                    Spacer(Modifier.height(SkinC.S.g2))
+                    Icon(
+                        ZadVectors.of(if (on) VIcon.HEART else VIcon.CLOCK),
+                        null,
+                        Modifier.size(SkinC.S.inlineIcon),
+                        tint = if (on) p.bg else p.inkSoft,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** شاشة الأسبوع: ٧ أيام × ٥ صلوات، آخر ٧ أيام فوق، وإحصاء الشهر تحت. */
+@Composable
+fun PrayerWeekScreen(
+    dark: Boolean,
+    fonts: SkinCFonts,
+    title: String,
+    monthLabel: String,
+) {
+    val p = SkinC.pal(dark)
+    val today = LocalDate.now()
+    val week = remember { PrayerTracker.week(today) }
+    val month = remember { PrayerTracker.monthCounts(YearMonth.now()) }
+    val fmt = DateTimeFormatter.ofPattern("EEEE d", Locale("ar"))
+    Column(Modifier.fillMaxSize().background(p.bg).padding(horizontal = SkinC.S.gutter)) {
+        Spacer(Modifier.height(SkinC.S.g20))
+        Text(title, style = SkinC.style(SkinC.Role.HEADLINE, p.ink, fonts), maxLines = 1)
+        Spacer(Modifier.height(SkinC.S.g6))
+        Text(monthLabel, style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts), maxLines = 1)
+        Spacer(Modifier.height(SkinC.S.g20))
+
+        Row(Modifier.fillMaxWidth()) {
+            Spacer(Modifier.width(SkinC.S.g48 + SkinC.S.g8))
+            PrayerTracker.Prayer.values().forEach { pr ->
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    Text(pr.label, style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts), maxLines = 1)
+                }
+            }
+        }
+        Spacer(Modifier.height(SkinC.S.g8))
+        week.forEachIndexed { row, (day, mask) ->
+            Row(Modifier.fillMaxWidth().heightIn(min = SkinC.S.touch), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    LocalDate.parse(day).format(fmt),
+                    style = SkinC.style(SkinC.Role.CAPTION, if (row == 0) p.ink else p.inkSoft, fonts),
+                    maxLines = 1,
+                    modifier = Modifier.width(SkinC.S.g48 + SkinC.S.g8),
+                )
+                PrayerTracker.Prayer.values().forEachIndexed { i, pr ->
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                        Box(
+                            Modifier.size(SkinC.S.g20).clip(RoundedCornerShape(SkinC.R.chip))
+                                .background(if (mask[i] == 1) p.gold else p.surface)
+                                .border(
+                                    dpx(DesignTokens.DIVIDER_DP),
+                                    if (mask[i] == 1) p.gold else p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA),
+                                    RoundedCornerShape(SkinC.R.chip),
+                                )
+                                .clickable(
+                                    indication = LocalIndication.current,
+                                    interactionSource = remember {
+                                        androidx.compose.foundation.interaction.MutableInteractionSource()
+                                    },
+                                ) { PrayerTracker.toggle(day, pr) }
+                                .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())),
+                        )
+                    }
+                }
+            }
+            if (row < week.size - 1) SkinC.Hairline(p)
+        }
+
+        Spacer(Modifier.height(SkinC.S.g24))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            PrayerTracker.Prayer.values().forEachIndexed { i, pr ->
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(SkinC.num(month[i]), style = SkinC.style(SkinC.Role.TITLE, p.ink, fonts))
+                    Spacer(Modifier.height(SkinC.S.g2))
+                    Text(pr.label, style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts), maxLines = 1)
+                }
+            }
+        }
+    }
+}

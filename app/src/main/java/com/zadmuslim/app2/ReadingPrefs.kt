@@ -1,0 +1,60 @@
+/* © زاد المسلم · 2026 */
+package com.zadmuslim.app2
+
+import kotlin.math.roundToInt
+
+/**
+ * حجم خط القراءة — سلّم خمس درجات، محفوظ **لكل نوع نص على حدة**: مصحف · تفسير · كتب.
+ *
+ * **المشكلة اللي بيحلها:** الحجم كان مثبّت في `DisplayModes.fontSp()` (٢٢/١٩/١٧/١٦) ومفيش تحكم
+ * للمستخدم. هنا المستخدم بيختار درجة، والاختيار بيتكتب **متزامن** في نفس مخزن الإعدادات المشفّر
+ * اللي بيستخدمه التطبيق ([CryptoStore.writeNow])، فالقارئ بيقراه في نفس اللحظة — مفيش إعادة تشغيل.
+ *
+ * **الوضع بيفضل معناه:** «مكبّر» بياخد درجة واحدة فوق اختيار المستخدم (مش بيصفّر الاختيار)، والباقي
+ * بيقف على الاختيار. الحجم المطلق من [SCALE]، وارتفاع السطر نسبة منه، فالأسطر ما بتتقصّش.
+ */
+object ReadingPrefs {
+
+    enum class TextKind(val key: String, val label: String) {
+        MUSHAF("mushaf", "المصحف"),
+        TAFSIR("tafsir", "التفسير"),
+        BOOKS("books", "الكتب"),
+    }
+
+    /** سلّم واحد للبرنامج كله: خمس درجات، أصغرها ١٤ وأكبرها ٢٤. */
+    val SCALE = intArrayOf(14, 16, 18, 20, 24)
+
+    /** الدرجة الافتراضية = ١٦، نفس حجم القارئ الحالي، فالتغيير مش بيقلب الشكل قبل ما المستخدم يلمس. */
+    const val DEFAULT_INDEX = 1
+
+    /** ارتفاع السطر نسبة من الحجم — ١٫٦ زي القارئ الحالي. */
+    const val LINE_RATIO = 1.6f
+
+    private fun storeKey(kind: TextKind) = "readsize_" + kind.key
+
+    /** الدرجة المحفوظة (٠..٤). أي قيمة تالفة أو غايبة بترجع للافتراضي — القراءة ما بتقعش. */
+    fun index(kind: TextKind): Int = Guard.safe("readsize-read", DEFAULT_INDEX) {
+        val raw = CryptoStore.read(storeKey(kind))?.let { String(it) }?.trim()?.toIntOrNull()
+        (raw ?: DEFAULT_INDEX).coerceIn(0, SCALE.size - 1)
+    }
+
+    /** الحفظ فوري ومتزامن: بيرجع بعد ما القيمة على القرص. */
+    fun setIndex(kind: TextKind, i: Int) {
+        val v = i.coerceIn(0, SCALE.size - 1)
+        Guard.safe("readsize-write", false) { CryptoStore.writeNow(storeKey(kind), v.toString().toByteArray()) }
+    }
+
+    fun spFor(kind: TextKind): Int = SCALE[index(kind)]
+
+    /** «مكبّر» بيزحزح درجة واحدة فوق اختيار المستخدم، وبيفضل جوّه السلّم. */
+    fun spFor(kind: TextKind, large: Boolean = false): Int {
+        val shift = if (large) 1 else 0
+        return SCALE[(index(kind) + shift).coerceIn(0, SCALE.size - 1)]
+    }
+
+    fun lineHeightFor(kind: TextKind, large: Boolean = false): Int = (spFor(kind, large) * LINE_RATIO).roundToInt()
+
+    /** كل الدرجات الخمس — الشاشة بتلفّ عليها بدل ما تكتب أرقام. */
+    fun steps(): List<Int> = SCALE.toList()
+}
+

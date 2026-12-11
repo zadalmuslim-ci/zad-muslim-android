@@ -127,6 +127,8 @@ object Registry {
             ScreenDef("ayahComplete", "كمّل الآية", { "قل هو الله" }) { AyahCompleteScreen() },
             ScreenDef("tafsirCompare", "مقارنة التفاسير", { "1. ${quranFirst()}" }) { TafsirCompareScreen() },
             ScreenDef("ayahNow", "آية اللحظة", { "خايف" }) { AyahNowScreen() },
+            ScreenDef("ayahframe", "إطار مشاركة الآية", { need("إطار", MushafFrames.COUNT) }) { ZadGlassPage { AyahFrameScreen() } },
+            ScreenDef("bigclear", "الوضع الكبير", { "الصلاة الجاية" }) { BigClearHost() },
             ScreenDef("unifiedSearch", "بحث شامل", { need("مصدر", ZadIndex.labels().size) }) { ZadGlassPage { UnifiedSearchScreen() } },
             ScreenDef("hisn", "حصن المسلم", { Hisn.chapters().probeTitle({ it.texts.joinToString("") }, { it.title }) }) { HisnScreen() },
             ScreenDef("wd117", "ويكي بيانات", { Wd117.entries().firstOrNull()?.name ?: "" }) { Wd117Screen() },
@@ -201,3 +203,30 @@ object Showable {
 }
 
 fun rowsOf(v: Any?, f: (Map<*, *>) -> Row): List<Row> = Casts.listOr(v)?.mapNotNull { Casts.mapOr(it)?.let(f) } ?: emptyList()
+
+/**
+ * الوضع الكبير: شاشة واحدة بخط ضخم و٣ أزرار — لكبير السن واللي إيده مش متظبطة.
+ * الصلاة الجاية من [NextPrayer] (نفس مصدر الشاشة والودجت)، فمفيش حساب تاني.
+ */
+@androidx.compose.runtime.Composable
+private fun BigClearHost() {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val np = NextPrayer.compute(ctx)
+    BigClearScreen(
+        dark = Theme22Material.active().mode == "dark",
+        fonts = rememberSkinCFonts(),
+        nextLabel = "الصلاة الجاية",
+        nextName = np.first,
+        nextTime = np.second,
+        nextRemaining = if (np.third) "الحساب مش متاح" else "",
+        mushafLabel = "المصحف",
+        mushafPage = "آخر صفحة وقفت عندها",
+        azkarLabel = "الأذكار",
+        azkarMeta = "الصباح · المساء",
+        backLabel = "رجوع للوضع العادي",
+        onNextPrayer = { Nav.go("prayer", 1) },
+        onMushaf = { Nav.go("mushaf", 1) },
+        onAzkar = { Nav.go("azkar", 1) },
+        onExit = { BigClearPrefs.set(false); Nav.go("settings", 1) },
+    )
+}

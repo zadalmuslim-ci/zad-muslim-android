@@ -3,6 +3,7 @@ package com.zadmuslim.app2
 
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -88,6 +89,16 @@ fun WirdScreen() {
         Modifier.fillMaxSize().testTag("wird_list"),
         contentPadding = PaddingValues(bottom = dockReserve()),
     ) {
+        item(key = "srs") {
+            Box(Modifier.padding(horizontal = dpx(ZadIdentity.space(4)), vertical = dpx(ZadIdentity.space(2)))) {
+                HifzDueToday(
+                    dark = Theme22Material.active().mode == "dark",
+                    fonts = rememberSkinCFonts(),
+                    title = "الحفظ بالتباعد",
+                    emptyText = "مفيش مراجعة مستحقة النهارده",
+                )
+            }
+        }
         item(key = "head") {
             Column(Modifier.fillMaxWidth().padding(dpx(ZadIdentity.space(4)))) {
                 Text("ورد المراجعة", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.testTag("wird_title"))

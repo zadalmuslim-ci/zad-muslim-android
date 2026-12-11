@@ -73,6 +73,12 @@ class AlarmReceiver : BroadcastReceiver() {
         if (intent.action == FridayScheduler.ACTION_FRIDAY) {
             FridayScheduler.notifyFriday(context); FridayScheduler.armNext(context); return
         }
+        // تنبيه «قبل الأذان»: فرع مستقل بيخرج قبل مسار الأذان — إشعار بس، بلا خدمة وبلا صوت.
+        val pre = PrayerAlarms.prayerOfPre(intent.action)
+        if (pre != null) {
+            Guard.safe("pre-adhan-receive", Unit) { App.boot(context); PreAdhanNotify.show(context, pre) }
+            return
+        }
         val p = PrayerAlarms.prayerOf(intent.action) ?: return
         Guard.safe("adhan-receive", Unit) {
             App.boot(context)
@@ -90,6 +96,53 @@ class AlarmReceiver : BroadcastReceiver() {
         // الصلاة عدّت ⇒ الصلاة القادمة اتغيّرت: الودجت يتحدّث في نفس اللحظة بدل ما يقف على صلاة قديمة.
         // في Guard لوحده عشان لو الإشعار أو التسليح وقع، تحديث الودجت يفضل بيحصل.
         Guard.safe("adhan-widget", Unit) { ZadWidget.refresh(context) }
+    }
+}
+
+/**
+ * تنبيه «قبل الأذان» — **إشعار عادي على قناة عادية**: بلا `AdhanService`، بلا صوت، بلا `startForeground`.
+ *
+ * **ليه منفصل:** مسار الأذان في [AlarmReceiver] ما اتلمسش. الفرع بتاع التنبيه المسبق بيخرج قبله،
+ * وكل اللي بيعمله إشعار. لو أي حاجة هنا رمت، الأذان نفسه بيتسلّح ويتنادى من مساره زي ما هو.
+ */
+object PreAdhanNotify {
+    const val CHANNEL = "prayer_pre"
+    private const val REQ_BASE = 9200
+
+    private fun req(p: String): Int = REQ_BASE + PrayerAlarms.PRAYERS.indexOf(p)
+
+    private fun channel(context: Context): String {
+        if (Build.VERSION.SDK_INT < 26) return CHANNEL
+        val nm = context.getSystemService(NotificationManager::class.java) ?: return CHANNEL
+        if (nm.getNotificationChannel(CHANNEL) == null) {
+            val ch = NotificationChannel(CHANNEL, "تنبيه قبل الأذان", NotificationManager.IMPORTANCE_DEFAULT)
+            ch.description = "تنبيه قبل الأذان بعدد دقايق يختاره المستخدم لكل صلاة"
+            nm.createNotificationChannel(ch)
+        }
+        return CHANNEL
+    }
+
+    fun show(context: Context, prayer: String) {
+        val nm = context.getSystemService(NotificationManager::class.java) ?: return
+        val label = PrayerAlarms.LABEL[prayer] ?: prayer
+        val m = PrayerTracker.byId(prayer)?.let { AdhanPrefs.lead(it) } ?: 0
+        if (m <= 0) return
+        val open = PendingIntent.getActivity(
+            context, req(prayer), Intent(context, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val n = android.app.Notification.Builder(context, channel(context))
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle("بعد " + m + " دقيقة: " + label)
+            .setContentText("استعد للصلاة — الأذان في ميعاده زي ما هو")
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .build()
+        try {
+            nm.notify(req(prayer), n)
+        } catch (e: Exception) {
+            ErrLog.log("PRE", "notify failed: " + e.javaClass.simpleName + ": " + (e.message ?: "").take(120))
+        }
     }
 }
 

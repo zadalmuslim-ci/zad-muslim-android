@@ -1557,7 +1557,7 @@ def _m6_text(root, tests=False):
 
 def G36(root):
     """M6-ب: عدّاد البطارية دقيق — يساوي الصلوات المجدولة، مش «أقل من السقف»"""
-    t = code_only(_m6_text(root))
+    t = _m6_text(root)
     if "scheduledPrayers" not in t:
         return False, "مفيش AlarmPlan.scheduledPrayers: العدّاد مش مربوط بعدد الصلوات المجدولة"
     if "PrayerAlarms.PRAYERS.size" not in t:
@@ -1569,7 +1569,7 @@ def G36(root):
         return False, "مفيش بند bat_prayer_cap فى تقرير البطارية"
     if "capExact(" not in m.group(1):
         return False, "bat_prayer_cap لسه مش بيستخدم capExact: " + m.group(1).strip()[:70]
-    tt = code_only(_m6_text(root, tests=True))
+    tt = _m6_text(root, tests=True)
     if "prayerPerDay = 1.0" not in tt:
         return False, "مفيش كاناري بيحقن عدّادًا غلطًا (prayerPerDay = 1.0)"
     return True, "scheduledPrayers=PRAYERS.size capExact=True بند=capExact كاناري=محقون"
@@ -1577,7 +1577,7 @@ def G36(root):
 
 def G37(root):
     """M6-ج: حاجز خطأ لكل شاشة — مسار فتح واحد، الـprobe جوّه ScreenBarrier.open، والحاجز العام مركّب"""
-    t = code_only(_m6_text(root))
+    t = _m6_text(root)
     raw_lines = [l.strip() for l in t.splitlines() if ".probe()" in l]
     # `return defs[index].probe()` بيرجّع الـprobe نفسه، مش بيفتح شاشة => مش مسار فتح
     suppliers = [l for l in raw_lines if l.startswith("return") and "ScreenBarrier.open(" not in l]
@@ -1601,7 +1601,7 @@ def G37(root):
 
 def G38(root):
     """M6-د: سجل أخطاء داخلى محدود بلا إنترنت"""
-    t = code_only(_m6_text(root))
+    t = _m6_text(root)
     if 'File(ctx.filesDir, "errors.log")' not in t:
         return False, "سجل الأخطاء مش ملف فى filesDir"
     # 2026-12-10: السقف نفسه (٢٥٦ ك.ب / آخر ١٢٨ ك.ب) لكن بقى ثوابت مسمّاة بدل أرقام مدفونة، والإلحاق بيستخدمها.
@@ -1619,7 +1619,7 @@ def G38(root):
 
 def G39(root):
     """M6-هـ: زرار فحص شامل ٣٠ دورة بنتيجة رقمية"""
-    t = code_only(_m6_text(root))
+    t = _m6_text(root)
     if "fun run(cycles: Int = 30" not in t:
         return False, "الفحص الشامل مش ٣٠ دورة افتراضيًا"
     if "score" not in t:
@@ -1633,7 +1633,7 @@ def G39(root):
 
 def G40(root):
     """M6-و: حارس أداء — زمن فتح الشاشة والبحث"""
-    t = code_only(_m6_text(root))
+    t = _m6_text(root)
     m = re.search(r'const val SLOW_MS\s*=\s*(\d+)L?', t)
     if not m:
         return False, "مفيش حد بطيء (SLOW_MS) بقيمة رقمية"
@@ -1664,7 +1664,7 @@ def G41(root):
     2026-12-11 (قرار محمد): البوابة كانت معلّقة على `AtomicIo.write(f, orig)`، ولما الإصلاح اتحوّل
     لكتابة بثّية (restoreStreaming) وقعت وهي شغالة — إنذار كاذب. دلوقتي بتقيس القدرات:
     بصمة بتتحقق قبل الحلول · قراءة الأصل · كتابة ذرّية · تسجيل REPAIR · تست بيغطي المسار."""
-    t = code_only(_m6_text(root))
+    t = _m6_text(root)
     t += "\n" + "\n".join(code_only(rd(p)) for p in kt_files(root)
                            if os.path.basename(p) in ("Guard.kt", "SelfRepairM6.kt"))
     miss = []

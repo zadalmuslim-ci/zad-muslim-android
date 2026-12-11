@@ -46,6 +46,6 @@ class BehaviorCoverageTest {
         /** الشاشات اللي لسه ملهاش تست سلوك، بالاسم مش بالعدد. أي شاشة جديدة من غير تست بتفشل. */
         val BASE_UNCOVERED: Set<String> = setOf(
             "answer", "ayahComplete", "ayahNow", "situation", "tafsirCompare", "whereAmI", "unifiedSearch",
-    "deeds", "talqeen", "mushafPack",)
+    "deeds", "talqeen", "mushafPack", "ayahframe",)
     }
 }

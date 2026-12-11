@@ -151,6 +151,11 @@ class AdhanService : Service() {
         try {
             val mp = MediaPlayer()
             mp.setAudioAttributes(playbackAttributes())
+            // «صامت للصلاة دي» (AdhanPrefs): مستوى صوت صفر — التنبيه بيوصل والخدمة شغالة زي ما هي.
+            // السطر ده بعد فحص `uri == null` فوق، فالفشل (مفيش أصل صوت) بيفضل مسموع ١٫٠ مش صامت،
+            // ومفيش `return` جديد هنا ولا لمسة على USAGE_ALARM ولا على القناة.
+            val vol = AdhanPrefs.volumeFor(PrayerTracker.byId(prayer) ?: PrayerTracker.Prayer.FAJR)
+            mp.setVolume(vol, vol)
             mp.setDataSource(this, uri)
             mp.setOnCompletionListener { finishPlayback() }
             mp.setOnErrorListener { _, _, _ -> finishPlayback(); true }

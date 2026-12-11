@@ -130,8 +130,9 @@ object DisplayModes {
 
     fun pageOf(index: Int): Int = index / WORDS_PER_PAGE
 
-    fun fontSp(m: Mode): Int = when (m) { Mode.Large -> 22; Mode.TextOnly -> 19; Mode.Night -> 17; else -> 16 }
-    fun lineHeight(m: Mode): Int = when (m) { Mode.TextOnly -> 34; Mode.Large -> 34; else -> 26 }
+    /** الحجم بقى من سلّم المستخدم (ReadingPrefs: ٥ درجات لكل نوع نص)، و«مكبّر» بيزحزح درجة فوقه. */
+    fun fontSp(m: Mode): Int = ReadingPrefs.spFor(ReadingPrefs.TextKind.MUSHAF, m == Mode.Large)
+    fun lineHeight(m: Mode): Int = ReadingPrefs.lineHeightFor(ReadingPrefs.TextKind.MUSHAF, m == Mode.Large)
     fun background(m: Mode, page: Color): Color = if (m == Mode.Night) Color(DesignTokens.NIGHT_BG) else page
     fun ink(m: Mode, onPage: Color): Color = if (m == Mode.Night) Color(DesignTokens.NIGHT_INK) else onPage
 }

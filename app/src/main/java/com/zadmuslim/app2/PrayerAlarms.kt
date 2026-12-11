@@ -130,6 +130,23 @@ object PrayerAlarms {
     /** V42: the instant we asked the platform for, carried to the receiver so the real drift can be measured. */
     const val EXTRA_SCHEDULED_AT = "scheduled_at"
 
+    /**
+     * تنبيه «قبل الأذان» — **مسار مستقل تمامًا** عن تنبيه الأذان.
+     * [reqOf] بترجّع BASE_REQ + indexOf(p)، وأي اسم مش في [PRAYERS] بيرجّع -1، فلو استعملنا نفس الدالة
+     * للتنبيه المسبق كل الصلوات هتتشارك كود طلب واحد (وبيتصادم كمان). عشان كده كود طلب وقناة خاصين.
+     */
+    const val PRE_REQ_BASE = 9000
+    fun reqOfPre(p: String): Int = PRE_REQ_BASE + PRAYERS.indexOf(p)
+    fun actionForPre(p: String): String = ACTION + ".pre." + p
+    fun prayerOfPre(action: String?): String? =
+        if (action == null) null else PRAYERS.firstOrNull { actionForPre(it) == action }
+
+    private fun pendingPre(context: Context, p: String, scheduledAt: Long = 0L): PendingIntent {
+        val i = Intent(context, AlarmReceiver::class.java).setAction(actionForPre(p))
+            .putExtra(EXTRA_SCHEDULED_AT, scheduledAt)
+        return PendingIntent.getBroadcast(context, reqOfPre(p), i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    }
+
     private fun pending(context: Context, p: String, scheduledAt: Long = 0L): PendingIntent {
         val i = Intent(context, AlarmReceiver::class.java).setAction(actionFor(p))
             .putExtra(EXTRA_SCHEDULED_AT, scheduledAt)
@@ -153,6 +170,15 @@ object PrayerAlarms {
         for ((p, at) in plan(now, s)) {
             val when_ = DriftGuard.adjustTrigger(at, comp, now)
             if (AlarmScheduler.scheduleOnce(context, when_, pending(context, p, when_)) != "failed") n++
+            // التنبيه المسبق **إضافي**: الأذان فوقه اتجدول بالفعل ومستقل. الـtry لوحده وبيسجّل الفشل،
+            // فلو أي حاجة هنا رمت الأذان بيفضل مجدول — الشرط ده مش تفصيلة، ده اللي بيمنع كسر الضمان.
+            try {
+                val pr = PrayerTracker.byId(p)
+                val pre = if (pr == null) null else AdhanPrefs.preAdhanAt(when_, pr)
+                if (pre != null && pre > now) AlarmScheduler.scheduleOnce(context, pre, pendingPre(context, p, pre))
+            } catch (e: Exception) {
+                ErrLog.log("ADHAN", "pre-adhan schedule skipped: " + e.javaClass.simpleName)
+            }
         }
         for (p in PRAYERS) if (!s.isOn(p)) AlarmScheduler.cancel(context, pending(context, p))
         return n

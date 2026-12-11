@@ -77,6 +77,12 @@ object DesignTokens {
     val FONT_SCALES = floatArrayOf(1.0f, 1.3f, 1.6f)
 
     const val TOUCH_TARGET_DP = 48
+    // الوضع الكبير: خط ضخم وهدف لمس ضعف الحد العام — لكبير السن واللي إيده مش متظبطة.
+    const val BIG_VALUE_SP = 64
+    const val BIG_LABEL_SP = 28
+    const val BIG_HEADLINE_SP = 40
+    const val BIG_TOUCH_DP = 96
+    const val BIG_MIN_CONTRAST = 4.5f
     const val SCREEN_MARGIN = 14; const val PANEL_INNER_X = 20; const val NAV_PILL_HEIGHT = 48
 
     const val PRESS_DOWN_MS = 120; const val PRESS_RELEASE_MS = 240; const val STAGGER_STEP_MS = 40
@@ -268,6 +274,31 @@ object DesignTokens {
     const val HOME_DOT_COL_DP = 28f
     const val HOME_DOT_DP = 8f
     const val HOME_PAGE_DOT_DP = 6f
+
+    // ===================== أيقونات vector (قرار 2026-12-11) =====================
+    /**
+     * كل أيقونة في التطبيق `ImageVector` على شبكة ٢٤، سماكة ١٫٥ عند ٢٤dp، طرف وزاوية مستديرين،
+     * ومسار واحد بلا تعبئة. [ICON_SAFE_DP] هو مربّع الحماية: أي إحداثي برّه ٢..٢٢ بيترسب في G115
+     * لأن الأيقونة بتتقص على حدود الـCanvas في الدوك. أيقونات PNG ممنوعة من دلوقتي (نفس البوابة).
+     */
+    const val ICON_GRID_DP = 24
+    const val ICON_STROKE_DP = 1.5f
+    const val ICON_SAFE_DP = 2f
+
+    // ===================== الظل الواحد =====================
+    /**
+     * ظل واحد في التطبيق كله: ارتفاع ٤ ساكن، ١ وقت الضغط، والضغط بينزّل العنصر ٢dp.
+     * ٣ هالات = عيب، والفرق بين الحالات في الارتفاع مش في لون الظل.
+     */
+    const val SHADOW_ELEVATION_IDLE = 4
+    const val SHADOW_ELEVATION_PRESSED = 1
+    const val PRESS_DROP_DP = 2f
+
+    // ===================== الشبكة =====================
+    /** هامش الشاشة رقم واحد (١٤) لكل الشاشات، وبين المجموعتين ٢٤، وجوّه المجموعة صفر والفاصل بيفصل. */
+    const val SPACE_GUTTER = SCREEN_MARGIN
+    const val SPACE_GROUP = GROUP_GAP_DP
+    const val SPACE_IN_GROUP = 0
 }
 
 /** One theme is a palette AND a font AND a button shape AND a card shape AND a layout.

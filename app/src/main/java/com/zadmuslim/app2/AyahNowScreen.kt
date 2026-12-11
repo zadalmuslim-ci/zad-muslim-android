@@ -51,6 +51,7 @@ fun AyahNowScreen() {
     val d = ZadIdentity.current
     val p = zadPalette(d)
     var mood by remember { mutableStateOf(MOODS[0]) }
+    var share by remember { mutableStateOf(false) }
 
     val surah = Data.quran.getOrNull(mood.surah - 1)
     val ayahText = surah?.verses?.getOrNull(mood.ayah - 1).orEmpty()
@@ -138,6 +139,15 @@ fun AyahNowScreen() {
             V2.Role.CAPTION, p.inkMuted,
             modifier = Modifier.fillMaxWidth(),
         )
+        Spacer(Modifier.height(dpx(V2.Space.S3.toFloat())))
+        // مشاركة الآية كصورة: نفس الآية اللي قدامه، بالخط والزخرفة بتاعة المصحف.
+        ZadTextButton(
+            onClick = { share = true },
+            modifier = Modifier.testTag("ayah_now_share"),
+        ) { Text("شارك الآية كصورة") }
         Spacer(Modifier.weight(1f))
+    }
+    if (share) {
+        AyahShareScreen(surah = mood.surah, ayah = mood.ayah, tag = "ayah_now_share_sheet")
     }
 }

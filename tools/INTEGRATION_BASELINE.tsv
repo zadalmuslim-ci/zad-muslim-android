@@ -7,3 +7,5 @@ module	app/src/main/java/com/zadmuslim/app2/GlassV2.kt	-	طبقة زجاج v2 م
 count	dead_snap	573	الشاشات المولّدة اللي مالهاش مدخل في screens_snap.json (المولّد gen_reg.py مش في الشجرة). الرقم مقيس ٢٠٢٦-١٢-١١ على 637c290؛ الزيادة عليه تفشل، والنقص مسموح.
 module	app/src/main/java/com/zadmuslim/app2/MonthGrid.kt	-	قرار 2026-12-11: يفضل استثناء مكتوب. نسخة كاملة من شبكة الشهر (٢٤٦ سطر) مكرّرة: DeedsScreen بيرسم MonthGrid خاص بيه — توصيلها كان هيخلي نسختين بيرسموا نفس الشبكة. تتشال أو تتحوّل لشاشة تقويم بقرار من محمد، ومش هتتوصل صامت.
 module	app/src/main/java/com/zadmuslim/app2/MoonPhases.kt	-	قرار 2026-12-11: يفضل استثناء مكتوب. المحاق والبدر محسوبين (Meeus) وفيه نداء مباشر، بس مفيش شاشة بتعرضهم — عرضهم في التقويم قرار شكلي لمحمد، مش توصيل صامت.
+module	app/src/main/java/com/zadmuslim/app2/RamadanWidget.kt	-	مكوّن AppWidget: مستهلكه هو APPWIDGET_UPDATE في المانيفست، مش نداء من شاشة (زي .ZadWidget)
+module	app/src/main/java/com/zadmuslim/app2/RamadanCountdown.kt	-	مكتبة حسابية بتستدعيها RamadanWidget

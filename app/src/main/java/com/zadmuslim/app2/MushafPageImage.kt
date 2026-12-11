@@ -10,6 +10,7 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -115,7 +116,7 @@ fun MushafPageImage(
                 }
                 .pointerInput(page) {
                     detectTransformGestures { _, pan, zoom, _ ->
-                        val next = (scale * zoom).coerceIn(1f, 4f)
+                        val next = (scale * zoom).coerceIn(1f, 3f)
                         scale = next
                         offset = if (next <= 1.001f) {
                             Offset.Zero
@@ -160,6 +161,8 @@ fun MushafPageScreen(
     onPageChanged: (Int) -> Unit,
     modifier: Modifier = Modifier,
     paper: Color = Color.White,
+    printed: Boolean = false,
+    spread: Boolean = false,
     chrome: @Composable (page: Int) -> Unit = {},
 ) {
     var page by remember { mutableIntStateOf(savedPage.coerceIn(1, source.pageCount)) }
@@ -202,15 +205,29 @@ fun MushafPageScreen(
                 )
             },
     ) {
-        ZadMushafPage(page = page, dir = dir, modifier = Modifier.fillMaxSize()) { p ->
-            MushafPageImage(
-                page = p,
-                source = source,
-                paper = paper,
-                onZoomChanged = { zoomed = it },
-                cache = cache,
-            )
+        if (spread) {
+            // وضع الصفحتين: الزوجية شمال والفردية يمين — ترتيب المصحف المطبوع.
+            val odd = if (page % 2 == 1) page else page + 1
+            val even = if (page % 2 == 0) page else page - 1
+            Row(Modifier.fillMaxSize()) {
+                if (even >= 1) {
+                    MushafPageImage(even, source, Modifier.weight(1f), paper, cache = cache)
+                }
+                if (odd <= source.pageCount) {
+                    MushafPageImage(odd, source, Modifier.weight(1f), paper, cache = cache)
+                }
+            }
+        } else {
+            ZadMushafPage(page = page, dir = dir, modifier = Modifier.fillMaxSize()) { p ->
+                MushafPageImage(
+                    page = p,
+                    source = source,
+                    paper = paper,
+                    onZoomChanged = { zoomed = it },
+                    cache = cache,
+                )
+            }
         }
-        chrome(page)
+        if (!printed) chrome(page)
     }
 }

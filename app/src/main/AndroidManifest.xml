@@ -90,8 +90,9 @@
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity-alias>
     <!-- BATTERY-OK: أذان الصلاة والجمعة — منبّه واحد لمرة واحدة لكل صلاة، Doze-safe، ومفيش أي poll دوري -->
-    <receiver android:name=".AlarmReceiver" android:exported="false"><intent-filter><action android:name="com.zadmuslim.app2.FRIDAY"/><action android:name="com.zadmuslim.app2.PRAYER.fajr"/><action android:name="com.zadmuslim.app2.PRAYER.dhuhr"/><action android:name="com.zadmuslim.app2.PRAYER.asr"/><action android:name="com.zadmuslim.app2.PRAYER.maghrib"/><action android:name="com.zadmuslim.app2.PRAYER.isha"/></intent-filter></receiver>
+    <receiver android:name=".AlarmReceiver" android:exported="false"><intent-filter><action android:name="com.zadmuslim.app2.FRIDAY"/><action android:name="com.zadmuslim.app2.PRAYER.fajr"/><action android:name="com.zadmuslim.app2.PRAYER.pre.fajr"/><action android:name="com.zadmuslim.app2.PRAYER.pre.dhuhr"/><action android:name="com.zadmuslim.app2.PRAYER.pre.asr"/><action android:name="com.zadmuslim.app2.PRAYER.pre.maghrib"/><action android:name="com.zadmuslim.app2.PRAYER.pre.isha"/><action android:name="com.zadmuslim.app2.PRAYER.dhuhr"/><action android:name="com.zadmuslim.app2.PRAYER.asr"/><action android:name="com.zadmuslim.app2.PRAYER.maghrib"/><action android:name="com.zadmuslim.app2.PRAYER.isha"/></intent-filter></receiver>
     <!-- BATTERY-OK: تحديث الودجت عند وصول منبّه أو فتح التطبيق — updatePeriodMillis=0 فمافيش مؤقّت -->
+    <receiver android:name=".RamadanWidget" android:exported="false"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_zad_info"/></receiver>
     <receiver android:name=".ZadWidget" android:exported="true" android:permission="android.permission.BIND_APPWIDGET"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_zad_info"/></receiver>
     <!-- BATTERY-OK: أحداث نظام (BOOT/TIMEZONE/TIME_SET) — إعادة تسليح المنبّهات، صفر إيقاظ في الخمول
          2026-12-11 (قرار المالك): اتضاف عليهم حدثين لازمين عشان الأذان ما يقفش بصمت:
@@ -108,5 +109,6 @@
          removed and the shipped APK keeps two exported components: the launcher and the widget. BootReceiver stays
          exported=false on purpose: the system delivers the protected boot/time broadcasts to it anyway. -->
     <activity android:name="androidx.activity.ComponentActivity" android:exported="false" tools:replace="android:exported" />
+    <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.fileprovider" android:exported="false" android:grantUriPermissions="true"><meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/zad_share_paths"/></provider>
   </application>
 </manifest>

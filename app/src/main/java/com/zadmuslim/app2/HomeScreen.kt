@@ -110,6 +110,20 @@ fun HomeScreen(defs: List<ScreenDef>, modifier: Modifier = Modifier, onOpen: (Sc
             item(key = "head") {
                 Box(Modifier.zadEnterD(d, 0)) { HomeHead(d, p, date, user, next, d.grid || layout.hero) }
             }
+            // تتبّع الصلاة: ٥ خانات، ضغطة واحدة، والحالة ظاهرة. البيانات محلية (PrayerTracker) —
+            // البوابة G79/G99 بتطلب مدخل من الواجهة، وده المدخل.
+            item(key = "prayer_track") {
+                Box(
+                    Modifier.zadEnterD(d, 1)
+                        .padding(horizontal = dpx(DesignTokens.SCREEN_MARGIN.toFloat()), vertical = dpx(DesignTokens.SPACE[3].toFloat())),
+                ) {
+                    PrayerTrackChips(
+                        day = PrayerTracker.today(),
+                        dark = theme.mode == "dark",
+                        fonts = rememberSkinCFonts(),
+                    )
+                }
+            }
             // V93: «متابعة القراءة». الموضع كان محفوظ في Store.lastRead ومفيش أي طريق للرجوع له من الرئيسية،
             // فالمستخدم كان لازم يفتكر رقم السورة كل مرة. بيظهر بس لما يكون فيه موضع محفوظ فعلاً.
             val lastRead = Store.lastRead
