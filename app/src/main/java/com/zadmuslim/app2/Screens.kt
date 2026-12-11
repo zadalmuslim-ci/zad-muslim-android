@@ -56,12 +56,9 @@ object Registry {
 
     /** Extra screens added at run time (used by tests to prove a failing screen does not close the app). */
     val extra = androidx.compose.runtime.mutableStateListOf<ScreenDef>()
-    fun all(): List<ScreenDef> {
-        val d = Data
-        // A key that is missing must not crash the screen list: the registry is built at start-up for every screen,
-        // so one absent map used to take the whole home screen down with a NullPointerException (Screens.kt:23).
-        val duaItems: List<*> = Casts.listOr(d.dua["items"]) ?: emptyList<Any?>()
-        val hand = listOf(
+    /** المعاينات الأربع لتصميم (ج): شاشات حقيقية لكن **خارج سجل الشاشات** — مش في `hand`،
+     *  فمش بتتعد في عدّاد التغطية ولا في G46. جوه `object Registry` عشان `need`/`quranFirst` خاصّين. */
+    val previews: List<ScreenDef> = listOf(
             ScreenDef("skinCHome", "معاينة (ج) — الرئيسية", { "معاينة تصميم (ج) · الرئيسية" }) {
                 val dark = Theme22Material.active().mode == "dark"
                 val fonts = rememberSkinCFonts()
@@ -164,6 +161,14 @@ object Registry {
                     progress = 1f / 604f,
                 )
             },
+    )
+
+    fun all(): List<ScreenDef> {
+        val d = Data
+        // A key that is missing must not crash the screen list: the registry is built at start-up for every screen,
+        // so one absent map used to take the whole home screen down with a NullPointerException (Screens.kt:23).
+        val duaItems: List<*> = Casts.listOr(d.dua["items"]) ?: emptyList<Any?>()
+        val hand = listOf(
             // تتبّع الصلاة — الأسبوع. البروب بيقرا من PrayerTracker نفسه (مش نص ثابت)،
             // فالشاشة بتتحرّج لو البيانات مقطوعة.
             ScreenDef("prayerWeek", "تتبّع الصلاة — الأسبوع", {
