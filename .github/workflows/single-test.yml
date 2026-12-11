@@ -37,7 +37,16 @@ jobs:
       - name: Run the one test
         run: |
           set -o pipefail
-          gradle :app:testDebugUnitTest --tests "${{ github.event.inputs.filter }}" --no-daemon 2>&1 | tail -60
+          gradle :app:testDebugUnitTest --tests "${{ github.event.inputs.filter }}" --no-daemon 2>&1 | tail -200
+      - name: Upload matrix + results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: book-open-matrix
+          path: |
+            app/build/test-out/
+            app/build/test-results/
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
         with:
