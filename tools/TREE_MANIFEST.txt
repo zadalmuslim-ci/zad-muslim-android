@@ -459,7 +459,7 @@ dacbe8a7e3b46293c16410cb839146b69ddedd15eddf7f11ee9f7125a4b07873  ./app/src/main
 a554ccde692bd4c73abe309948c28368ca4a950983a7ce4b1f8e4ae9793260db  ./app/src/main/java/com/zadmuslim/app2/Screens.kt
 50d6a5023b0aa39c99e45eb08393b39c9cc574102b2e7be91e093906d9cef27b  ./app/src/main/java/com/zadmuslim/app2/Seal.kt
 babbe69df31ea6ba0bb70b7d62b2001d12133c0df2eee0578706cdd701b0739e  ./app/src/main/java/com/zadmuslim/app2/SecureScreen.kt
-530969a0551ff34e32e1364bad2f6d84c5630aec925e077866f9c48fd9a125f9  ./app/src/main/java/com/zadmuslim/app2/Security.kt
+c647799c8a07612ce1355f0cad06832a2dec423b6e76f7cd3ca159c699553b92  ./app/src/main/java/com/zadmuslim/app2/Security.kt
 69fed0e7a7770f03619d3278654a67c37ecfb33ba824d2cc099ac03358217d44  ./app/src/main/java/com/zadmuslim/app2/SecurityAudit.kt
 940a45294e43a6abcc807628f5b850bc5eef554d8702034419f35e41dd2a20b6  ./app/src/main/java/com/zadmuslim/app2/SelfCheckScreen.kt
 e1175d276883948def8ec1e6a4709e6b73c81d6174795df1575b6f70f93de60b  ./app/src/main/java/com/zadmuslim/app2/SelfHeal.kt
@@ -496,7 +496,7 @@ b56ea2aeb8c5481b59aff80c26f319708e2d1734ce025a4ae4b339df65a9d1f0  ./app/src/main
 fb6b9ed500ccaa93733c055a31b8cca2bc336188232a087a4a649ca105f42a33  ./app/src/main/java/com/zadmuslim/app2/ZadBoost.kt
 874b7e791b98013d51f8cd84687e137e5700d123cb10e8da579616aabcf67756  ./app/src/main/java/com/zadmuslim/app2/ZadButton.kt
 cb07e163339a60fb349cba1cbc1cb93b39785e4fc12cfd6ad2df4a819bc2de04  ./app/src/main/java/com/zadmuslim/app2/ZadChrome.kt
-9ab0c271e9add5d9f748357fb3f18829bd15c86003e9afc80bb48e8a21347b03  ./app/src/main/java/com/zadmuslim/app2/ZadDesign.kt
+9292d0b5fa254dfab9ceae4db0aecc0ca20a2de08536559611c1b010c866c6e7  ./app/src/main/java/com/zadmuslim/app2/ZadDesign.kt
 0ae1cdf28c91684a2b4d2ff86ffa4cf578f611fe3d8a6ded15cd2ba4dbfb5f09  ./app/src/main/java/com/zadmuslim/app2/ZadHaptic.kt
 1526f245641d127ec8628695f0827e64d6b16187e2ee1f1247f95b15dfdf21be  ./app/src/main/java/com/zadmuslim/app2/ZadIconV2.kt
 bb29f5d602ae9edf029b96010ae9cdb5f1d4213b76ab9b3b3786ed9725802c3c  ./app/src/main/java/com/zadmuslim/app2/ZadIdentity.kt
