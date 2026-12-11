@@ -270,8 +270,11 @@ tasks.matching { (it.name.startsWith("package") || it.name.startsWith("assemble"
       doFirst {
         // ciTest بيتوقّع بمفتاحه المؤقت: غياب مفتاح الإصدار مايوقفوش، وغياب مفتاحه هو اللي يوقفه.
         val taskName = this.name
-        if (taskName == "assembleCiTest" || taskName == "packageCiTest") {
-            ciSigningProblem?.let { m -> throw GradleException("refusing to package ciTest: " + m) }
+        // كل تاسكات ciTest (packageCiTestResources وmergeCiTestAssets كذلك) بتخرج من بوابة مفتاح الإصدار،
+        // ومفتاحها المؤقت بيتفحص في التغليف نفسه بس.
+        if (taskName.contains("CiTest")) {
+            if (taskName == "assembleCiTest" || taskName == "packageCiTest")
+                ciSigningProblem?.let { m -> throw GradleException("refusing to package ciTest: " + m) }
         } else {
             signingProblem?.let { m -> throw GradleException("refusing to package: " + m) }
         }

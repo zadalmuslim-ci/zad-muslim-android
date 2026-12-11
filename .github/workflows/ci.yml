@@ -12,9 +12,11 @@ on:
   pull_request:
   workflow_dispatch:
 
+# 2026-12-11: cancel-in-progress اتقفل. مجموعة :app كاملة بتاخد وقت طويل، ودَفعة جديدة كانت بتقتلها في نصّها
+# فما كنّاش بنشوف نتيجة كاملة أبدًا. الدقايق على ريبو عام ببلاش، فالرنّين يتكمّلوا.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   core-tests:
@@ -109,82 +111,3 @@ jobs:
             app/build/reports/tests/testDebugUnitTest/
             app/build/test-out/
           if-no-files-found: ignore
-
-  ci-apk:
-    name: "assembleCiTest (APK, no secrets)"
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    env:
-      RELEASE_CERT_PIN: 0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad4
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Android SDK (compileSdk 36)
-        # android-actions/setup-android@v3 fails on this runner image: it asks sdkmanager for a package named
-        # 'tools' that no longer exists and exits 1. The SDK is preinstalled; it only needs licenses accepted
-        # and the platform compileSdk 36 asks for.
-        run: |
-          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
-          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
-          yes | "$SM" --licenses > /dev/null || true
-          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
-          echo "platforms:"; ls "$SDK/platforms"
-
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.7'
-
-      # debug/release بيتوقّعوا بمفتاح الإصدار الحقيقي (الباكات مختومة بيه) — ومفتاح الإصدار مش بيدخل ريبو عام
-      # أبدًا. فالمخرج اللي بيتبني هنا هو ciTest: مفتاح مؤقت بيتولد جوّه الـjob، وبايتات المحتوى ما بتتغيّرش.
-      - name: Make the throwaway ciTest signing key
-        run: |
-          set -euo pipefail
-          mkdir -p .ci/ci-key
-          KS="$GITHUB_WORKSPACE/.ci/ci-key/zad-ci.jks"
-          PW="$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
-          keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias zad-ci -keyalg RSA -keysize 3072 \
-            -validity 2 -storepass "$PW" -keypass "$PW" \
-            -dname "CN=Zad CI Test, OU=CI, O=Zad al-Muslim, C=EG" > /dev/null 2>&1
-          printf '%s' "$PW" > .ci/ci-key/store.pw
-          chmod 600 "$KS" .ci/ci-key/store.pw
-          PIN="$(keytool -exportcert -keystore "$KS" -alias zad-ci -storepass "$PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
-          echo "CI_CERT_SHA=$PIN" >> "$GITHUB_ENV"
-          echo "ZAD_CI_STORE_FILE=$KS" >> "$GITHUB_ENV"
-          echo "ZAD_CI_STORE_PW_FILE=$GITHUB_WORKSPACE/.ci/ci-key/store.pw" >> "$GITHUB_ENV"
-          echo "::notice title=ciTest key::throwaway certificate sha256=$PIN — generated in this job, never stored"
-
-      - name: Re-wrap keys.bin under the ciTest certificate
-        run: |
-          set -euo pipefail
-          python3 -m pip install --quiet --break-system-packages cryptography 2>/dev/null \
-            || python3 -m pip install --quiet cryptography 2>/dev/null || true
-          python3 tools/zpk_unseal.py \
-            --keys-bin app/src/main/assets/keys.bin \
-            --from-pin "$RELEASE_CERT_PIN" \
-            --to-pin "$CI_CERT_SHA" \
-            --out app/src/ciTest/assets/keys.bin
-
-      - name: Build the ciTest APK
-        run: gradle :app:assembleCiTest -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace
-
-      - name: Name the APK zad-ciTest-<sha>.apk
-        run: |
-          set -euo pipefail
-          mkdir -p out
-          APK="$(ls app/build/outputs/apk/ciTest/*.apk | head -1)"
-          cp "$APK" "out/zad-ciTest-${GITHUB_SHA::7}.apk"
-          ls -l out/
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: zad-ciTest-apk
-          path: out/zad-ciTest-*.apk
-          if-no-files-found: error
