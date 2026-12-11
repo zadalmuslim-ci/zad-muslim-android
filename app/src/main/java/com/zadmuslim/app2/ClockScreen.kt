@@ -1,6 +1,8 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -54,7 +56,9 @@ fun ClockScreen(tag: String = "clock", nowMillis: Long = System.currentTimeMilli
         Text("المنبّه", style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("${tag}_alarmhead"))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ZadTextButton({ hour = (hour + 1) % 24 }, Modifier.heightIn(min = 48.dp).testTag("${tag}_h_plus")) { Text("ساعة +") }
-            Text(arDigits(String.format(java.util.Locale.US, "%02d:%02d", hour, minute)), modifier = Modifier.testTag("${tag}_time"))
+            Text(arDigits(String.format(java.util.Locale.US, "%02d:%02d", hour, minute)),
+                modifier = Modifier.weight(1f, fill = false).testTag("${tag}_time"),
+                maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
             ZadTextButton({ minute = (minute + 5) % 60 }, Modifier.heightIn(min = 48.dp).testTag("${tag}_m_plus")) { Text("دقيقة +") }
         }
         ZadTextButton({ ClockAlarms.armAlarm(ctx, nowMillis, hour, minute); saved++ }, Modifier.heightIn(min = 48.dp).testTag("${tag}_alarm_set")) {

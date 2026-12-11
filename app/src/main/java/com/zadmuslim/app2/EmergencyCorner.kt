@@ -1,5 +1,6 @@
 package com.zadmuslim.app2
 
+import androidx.compose.ui.text.style.TextAlign
 import com.zadmuslim.app2.ui.Pad
 
 import androidx.compose.foundation.layout.*
@@ -169,9 +170,14 @@ fun EmergencyCornerScreen() {
                         Column(Modifier.padding(Pad.s12)) {
                             Text(r.entity, style = MaterialTheme.typography.bodyMedium)
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text(r.number, style = MaterialTheme.typography.titleMedium)
+                                Text(r.number, style = MaterialTheme.typography.titleMedium,
+                                    modifier = Modifier.weight(1f, fill = false).testTag("em_number"),
+                                    maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 if (!r.flagged) ZadTextButton(onClick = { dial(r.number) }) { Text("اتصال") }
-                                else Text(if (!r.dialSafe) "تأكد قبل الاتصال" else "رقم كما ورد — بلا اتصال", style = MaterialTheme.typography.bodySmall)
+                                else Text(if (!r.dialSafe) "تأكد قبل الاتصال" else "رقم كما ورد — بلا اتصال",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    modifier = Modifier.weight(1f, fill = false).testTag("em_dial_note"),
+                                    maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End)
                             }
                             if (r.email.isNotEmpty()) Text(r.email, style = MaterialTheme.typography.bodySmall)
                             if (r.kind.isNotEmpty() || r.scope.isNotEmpty())
@@ -236,7 +242,9 @@ fun EmergencyCornerScreen() {
                         Text(e.name, style = MaterialTheme.typography.bodyMedium)
                         if (e.address.isNotEmpty()) Text(e.address, style = MaterialTheme.typography.bodySmall)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(e.phone, style = MaterialTheme.typography.titleSmall)
+                            Text(e.phone, style = MaterialTheme.typography.titleSmall,
+                            modifier = Modifier.weight(1f, fill = false).testTag("em_phone"),
+                            maxLines = 1, overflow = TextOverflow.Ellipsis)
                             if (EmergencyCorner.dialable(e.phone)) ZadTextButton(onClick = { dial(e.phone) }) { Text("اتصال") }
                         }
                         if (e.email.isNotEmpty()) Text(e.email, style = MaterialTheme.typography.bodySmall)

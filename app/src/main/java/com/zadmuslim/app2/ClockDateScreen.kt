@@ -1,6 +1,8 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -63,11 +65,13 @@ fun ClockDateScreen(tag: String = "clockdate") {
         ZadGroup(d, p, title = "الساعة الآن", tag = tag + "_group_now") {
             Row(Modifier.fillMaxWidth().padding(horizontal = rowPad, vertical = rowV), verticalAlignment = Alignment.CenterVertically) {
                 Text("ساعة التطبيق", Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                Text(nowLabel, Modifier.testTag(tag + "_now"), style = MaterialTheme.typography.titleMedium)
+                Text(nowLabel, Modifier.weight(1f, fill = false).testTag(tag + "_now"), style = MaterialTheme.typography.titleMedium,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End)
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = rowPad, vertical = rowV), verticalAlignment = Alignment.CenterVertically) {
                 Text("ساعة الجهاز", Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                Text(deviceLabel, Modifier.testTag(tag + "_device"), style = MaterialTheme.typography.titleMedium)
+                Text(deviceLabel, Modifier.weight(1f, fill = false).testTag(tag + "_device"), style = MaterialTheme.typography.titleMedium,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End)
             }
         }
 
@@ -109,11 +113,16 @@ fun ClockDateScreen(tag: String = "clockdate") {
         ZadGroup(d, p, title = "التاريخ المعروض بعد التعديل", tag = tag + "_group_shown") {
             Row(Modifier.fillMaxWidth().padding(horizontal = rowPad, vertical = rowV), verticalAlignment = Alignment.CenterVertically) {
                 Text("ميلادي", Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                Text(ar("${gregToday.dayOfMonth}/${gregToday.monthValue}/${gregToday.year}"), Modifier.testTag(tag + "_today"), style = MaterialTheme.typography.titleMedium)
+                Text(ar("${gregToday.dayOfMonth}/${gregToday.monthValue}/${gregToday.year}"),
+                Modifier.weight(1f, fill = false).testTag(tag + "_today"),
+                style = MaterialTheme.typography.titleMedium, maxLines = 1,
+                overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End)
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = rowPad, vertical = rowV), verticalAlignment = Alignment.CenterVertically) {
                 Text("هجري", Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                Text(hijriLine, Modifier.testTag(tag + "_hijri"), style = MaterialTheme.typography.titleMedium)
+                Text(hijriLine, Modifier.weight(1f, fill = false).testTag(tag + "_hijri"),
+                style = MaterialTheme.typography.titleMedium, maxLines = 1,
+                overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End)
             }
         }
 

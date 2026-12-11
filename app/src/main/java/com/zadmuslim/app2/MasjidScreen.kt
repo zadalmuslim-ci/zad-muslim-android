@@ -1,6 +1,8 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import android.content.Context
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -92,11 +94,14 @@ fun MasjidScreen(onBack: () -> Unit = {}) {
             val adhan = adhans[p]
             val iqama = if (m == null || adhan == null) null else m.iqamaAt(p, adhan)
             Row(Modifier.fillMaxWidth().padding(vertical = Pad.s4)) {
-                Text(PrayerAlarms.LABEL[p] ?: p, Modifier.weight(1.2f).testTag("masjid_row_" + p))
-                Text(if (adhan == null) "—" else hhmm(adhan), Modifier.weight(1f).testTag("masjid_adhan_" + p))
+                Text(PrayerAlarms.LABEL[p] ?: p, Modifier.weight(1.2f).testTag("masjid_row_" + p),
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(if (adhan == null) "—" else hhmm(adhan), Modifier.weight(1f).testTag("masjid_adhan_" + p),
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
                 Text(
                     if (iqama == null) "مش معروفة" else hhmm(iqama),
                     Modifier.weight(1f).testTag("masjid_iqama_" + p),
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
                 )
             }
         }
@@ -115,6 +120,7 @@ fun MasjidScreen(onBack: () -> Unit = {}) {
                     Text(
                         if (m.offset(p) == IqamaRules.NONE) "مش محددة" else IqamaRules.label(m.offset(p)),
                         Modifier.padding(top = Pad.s12).testTag("masjid_off_" + p),
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     ZadTextButton({ setMasjid(m.withOffset(p, m.offset(p) + 1)) }, Modifier.testTag("masjid_plus_" + p)) { Text("+") }
                 }

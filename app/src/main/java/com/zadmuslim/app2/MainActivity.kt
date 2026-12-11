@@ -295,7 +295,7 @@ class MainActivity : ComponentActivity() {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 // السمة المختارة بتتقرا من state، فتغييرها بيعيد الرسم فورًا (V46: صفر سمة مطبقة قبل كده).
                 MaterialTheme(colorScheme = Theme22Material.scheme(Theme22Material.active())) {
-                    Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+                    Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).testTagsAsResourceIds()) {
                     // The corpus is a separate file the user imports once. When it is missing the import screen is
                     // shown first — it always carries a working skip button, so it is an offer and never a wall.
                     // الأولوية القصوى: شهادة غلط ⇒ الشاشة دي بس، قبل أي تحميل وقبل أي شاشة تانية.
