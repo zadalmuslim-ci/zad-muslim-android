@@ -29,7 +29,19 @@ object TakhrijIndex {
      * (بعض الكتب رقم الحديث في أول القسم وبعضها رقم صفحة). ربط `HadithRow.num` بترقيم OpenITI محتاج إثبات
      * على الكتاب نفسه — قبل كده أي رقم بيتحسب تخمين، والتخريج بيطبع أرقام.
      */
-    val BOOKS: List<Book> = emptyList()
+    val BOOKS: List<Book> = listOf(
+        Book("bukhari", "صحيح البخاري", "HAD_BUKHARI", "data/had_bukhari.js"),
+        Book("muslim", "صحيح مسلم", "HAD_MUSLIM", "data/had_muslim.js"),
+        Book("ibnhibban", "صحيح ابن حبان", "HAD_IBNHIBBAN", "data/had_ibnhibban.js"),
+        Book("nasai", "سنن النسائي", "HAD_NASAI", "data/had_nasai.js"),
+        Book("abudawud", "سنن أبي داود", "HAD_ABUDAWUD", "data/had_abudawud.js"),
+        Book("ibnmajah", "سنن ابن ماجه", "HAD_IBNMAJAH", "data/had_ibnmajah.js"),
+        Book("tirmidhi", "سنن الترمذي", "HAD_TIRMIDHI", "data/had_tirmidhi.js"),
+        Book("darimi", "سنن الدارمي", "HAD_DARIMI", "data/had_darimi.js"),
+        Book("ibnkhuzaymah", "صحيح ابن خزيمة", "HAD_IBNKHUZAYMAH", "data/had_ibnkhuzaymah.js"),
+        Book("malik", "موطأ مالك", "HAD_MALIK", "data/had_malik.js"),
+        Book("adabmufrad", "الأدب المفرد", "HAD_ADABMUFRAD", "data/had_adabmufrad.js"),
+    )
 
     /** نتيجة بحث واحد: المطابقات، وعدد الكتب اللي اتقرت فعلًا، والأحاديث اللي اتفحصت، والزمن المقيس. */
     class Run(

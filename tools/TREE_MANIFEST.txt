@@ -459,7 +459,7 @@ fd0e7f434388110c0d562028dd862b90d9697f1eccfeabf658befc9d7b1cf726  ./app/src/main
 a462b0e688a0008d4e60e0214aab04d1d3f6e0a4ebe9b654dab5e9c3f8a3f522  ./app/src/main/java/com/zadmuslim/app2/Store.kt
 f8eeafde7f5832e65be95da5b690e2c079605044b94cb9b6a17be9a43e5ee601  ./app/src/main/java/com/zadmuslim/app2/Tafsir.kt
 9cac320f10a472ecc37d757eb95db38365303c651a0c9279755f8b62b9bd1cde  ./app/src/main/java/com/zadmuslim/app2/TafsirCompareScreen.kt
-fcb26b1e63e3d31e4498d09e9c92095e332ef8aece045c703ed6d1378c1d56a3  ./app/src/main/java/com/zadmuslim/app2/TakhrijIndex.kt
+2fd81688523d7e7334feaf2fcbd51ba50e47676ba8f406e8fa6f977330e79ba5  ./app/src/main/java/com/zadmuslim/app2/TakhrijIndex.kt
 f72c34593564f97d7fec661fa1cdc8adace34802e914798e0357bca3345c676e  ./app/src/main/java/com/zadmuslim/app2/TakhrijScreen.kt
 4be03c9a1c9131a63afcbeb071ede1be870e0edeec36dc22132be22c513bf8a6  ./app/src/main/java/com/zadmuslim/app2/Talqeen.kt
 f4cbe7595929d510d1ebd5454460b16e344f267be230910f01b668637df57d9d  ./app/src/main/java/com/zadmuslim/app2/TalqeenScreen.kt
