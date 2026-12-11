@@ -33,7 +33,7 @@ fun main(a: Array<String>) {
     for (w in configs) {
         var top1 = 0; var top3 = 0; var top10 = 0
         for ((qid, q) in qs) {
-            val g = gold[qid]!!
+            val g = gold[qid] ?: run { println("MISSING_GOLD qid=$qid"); continue }
             val want = (listOf(g.first) + g.second).toSet()
             val hits = BookSearch.search(idx, q, limit = 60, w = w) { bk, ord -> byKey[bk + "#" + ord]?.body }
             val ids = hits.map { it.bookKey + "#" + it.ordinal }

@@ -23,7 +23,7 @@ fun main(a: Array<String>) {
         val ids = hits.map { it.bookKey + "#" + it.ordinal }
         if (ids.take(3).any { it in want }) continue
         val terms = BookSearch.terms(q)
-        val goldDoc = byKey[want.first()]!!
+        val goldDoc = byKey[want.first()] ?: run { println("MISSING_DOC $qid"); continue }
         val tn = SearchNorm.norm(goldDoc.title)
         val allInTitle = terms.isNotEmpty() && terms.all { tn.contains(it) }
         val titleStartsName = terms.isNotEmpty() && tn.contains(terms.first())
