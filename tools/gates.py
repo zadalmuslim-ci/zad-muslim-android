@@ -6892,6 +6892,18 @@ CANARY["G124"] = [
         ("__g107__", ("عنوان سليم.", "")),
 ]
 
+CANARY["G133"] = ("__files__", [
+    ("tools/REMOVED.tsv",
+     "key\tname\tkind\tdate\tsource\tstate\tnote\n"
+     "canary_ghost\tعطل مزروع\tfeature\t2026-12-12\tselftest\tgone\t\n"),
+    ("tools/REMOVED_PATHS.tsv",
+     "key\tplane\ttype\tlocator\twhere\tnote\n"
+     "canary_ghost\tcode\ttext\tpackage \tcode\t\n"),
+])
+# ================= G133: سجل الحذف =================
+import gate_removed as _g133
+GATES.append(("G133", _g133.NAME, _g133.gate_removed))
+
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):
@@ -6906,6 +6918,3 @@ if __name__ == "__main__":
             _skip = {x.strip() for x in _a.split("=", 1)[1].split(",") if x.strip()}
     sys.exit(run(_args[0], _skip))
 
-# ================= G133: سجل الحذف =================
-import gate_removed as _g133
-GATES.append(("G133", _g133.NAME, _g133.gate_removed))

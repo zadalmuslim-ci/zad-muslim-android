@@ -17,7 +17,7 @@ object Integrity {
     val FILES: Map<String, Pair<String, Long>> = mapOf(
         "HADITH_CODE_MAP.tsv" to Pair("baa9907c0f04436868971a854bbcc286481896e25fc292a392713c74d914c212", 1549L),
         "LICENSES.txt" to Pair("a85f5f797763e90c58a0444815635a9c67e8e3c0f89914df83be7583c4ab12d1", 427709L),
-        "MISSING_BOOKS.txt" to Pair("f67f93390ca5bfd45f2d2684c0bb881e665625fb4255d5ca0aed366066e5fc50", 1929L),
+        "MISSING_BOOKS.txt" to Pair("b6b8b6be0a6d3c6945546e774df7b8831aabe77c3ed0d17f6613aacc8e80a1d2", 1924L),
         "adhan/muezzins.json" to Pair("d7a79ba74c309177e4384d4f3419e2d3ccd3318a432026d44d2ee561f841c309", 2889L),
         "adhkar_hisn61.json" to Pair("bf12fa6a56e62884ad6cfa7f2c5959c87e114fd511bf66ee43981b61532d1b0e", 33683L),
         "asd_index.js" to Pair("a93fc69b146d83f64a6aac3748d479c79b85124c84c6fa1c765522450933162c", 484418L),
@@ -32,7 +32,7 @@ object Integrity {
         "content1.js" to Pair("099d9c1b22cb33a4891c8d8cf945e8a0bcd617f29fd2179861d00510f291c26c", 34462L),
         "content2.js" to Pair("83e817c282b9111ac8ae8a5c03d80bb4c54a4fff18846428248712660e3e5acb", 22740L),
         "content3.js" to Pair("50803d271a06635902390bfe9e9a9f44a8f014d6ca731c2627a07bfc30e22559", 37575L),
-        "content_manifest.txt" to Pair("6df1d3206b8e474b3809119dbe800f6c90166e3f4009abb1e184c12ff23f72d5", 111047L),
+        "content_manifest.txt" to Pair("ffb3b4e4cd4e67fe051cef45636f3710bbaf038a9c2c96eb8eb0fbd11d5ef825", 109287L),
         "data/HADITH_LICENSE.txt" to Pair("d86686f7718c9fe81ee40111c39dfdeb812aae216143b178071cbe4a4fe9ad9a", 3814L),
         "data/content-lines.json" to Pair("921639486f230dd39a06925a9ea0a4e3c91c7fb657122b38447ba49cc0217ee1", 6534L),
         "data/dropped_empty.tsv" to Pair("68d4345a5c13138c6df2726b72761e62bfc77be05a4f2d7c7f0e0ca87c88646e", 2331L),
@@ -104,7 +104,7 @@ object Integrity {
         "mushaf_frames/d10.png" to Pair("f1969f59491ed58e0f656ac768e8da35c5cd8919403b6664822e77461c43eb8a", 146506L),
         "mushaf_pages.pack" to Pair("2a9feae29aceb1b166482660474ab79c9fb5f20e3941bf26cb34bde6af0405b8", 44495963L),
         "oem_autostart.json" to Pair("cc7121945f7fbc6e9cb44cb3dd5db5dec079ded0092e4639871594a5112523ca", 11513L),
-        "oi_books.json" to Pair("9bcca08e23f9e15dc931b382cf4aceaae28bd51227f53dca28e90a63a8a8b61f", 309020L),
+        "oi_books.json" to Pair("206a41c2e474dc74bbb8261bd86426f7f3e7db0ebe6485d0eed35ce1f243e1d7", 306629L),
         "oi_index.js" to Pair("6ebeef8af27185624817133b19784b5809a3be9e238bd2a7e78fe6af97dfc8e9", 19217974L),
         "oi_new6.manifest" to Pair("2c8c48164fa05d472a8f4d55fca3d03d508e245def7589323f40f566d365a3dd", 620L),
         "oi_new6.pack" to Pair("719604fdd48b6416142bd036f8d7c111368eedc83046faf69a884c88de3ddf7b", 2628829L),
@@ -117,8 +117,8 @@ object Integrity {
         "topic_index.js" to Pair("9a51fdcc6ae6ee3144de686270ba44d1682466ce16380cf14bb94667c5f48112", 260236L),
         "wisdom.js" to Pair("e7d06fdfce83c74f9809f1ef23e3103e39059d62b18649eaa264de83fe6ea778", 1481L),
         "world_map.js" to Pair("31fa5888fa8d93910f08aec92f74bf9dfb92b70d8c965f9d665e57bd53291649", 167749L),
-        "zad_core.manifest" to Pair("fe426eaec5ec98e9fb30816bb5c6b09420619eee0ce49e4991e05b4ea197dd48", 6608L),
-        "zad_core.pack" to Pair("45179e4a5e788d203897ca1aef22449c4e0f1ae6f397266fe669a77db9af97c2", 9857230L),
+        "zad_core.manifest" to Pair("bce3830275ef297c43866754ff256f005072046095cf53218915c73373bdf635", 4848L),
+        "zad_core.pack" to Pair("10b0c23acac1799eebccf8801c905b580e22118ac33e081fc8cd0d9af9c2cf10", 5697150L),
     )
 
     /**

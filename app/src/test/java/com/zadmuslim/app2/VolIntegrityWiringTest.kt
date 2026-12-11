@@ -8,7 +8,7 @@ import org.junit.Test
 
 /** V43: the pins existed with two tests and no caller. These cases drive the function the read path calls. */
 class VolIntegrityWiringTest {
-    private val path = "vol/data/bid/bid01.js"
+    private val path = "vol/data/arbaeen_sharh.js"
 
     @Test fun aGoodVolumePassesItsPin() {
         val pin = VolIntegrity.pin(path)!!
