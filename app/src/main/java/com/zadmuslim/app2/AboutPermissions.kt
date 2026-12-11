@@ -35,6 +35,10 @@ fun AboutPermissionsScreen() {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Pad.s16)) {
         Text("الصلاحيات", style = MaterialTheme.typography.titleLarge)
         Text(AboutPermissions.intro, style = MaterialTheme.typography.bodyMedium)
+        // 2026-12-11: إسناد ODbL في «عن التطبيق» نفسه، مش في صفحة التراخيص بس — الشرط ده على عرض البيانات.
+        Text("بيانات المساجد: © OpenStreetMap contributors — رخصة ODbL 1.0",
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.padding(top = Pad.s8).testTag("about_osm_credit"))
         for (it in AboutPermissions.items) {
             Text(it.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = Pad.s12))
             Text(it.permission, style = MaterialTheme.typography.bodySmall)
