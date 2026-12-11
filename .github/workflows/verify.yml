@@ -136,3 +136,18 @@ jobs:
           name: verify-gates-log
           path: ${{ runner.temp }}/gates.log
           if-no-files-found: warn
+
+  # 2026-12-12: أمر بناء الحزمة الوحيد (tools/build_pack.py) لازم يثبت إنه حتمي قبل أي شحن:
+  # نفس المفاتيح + نفس المصدر ⇒ نفس sha256. التست صناعي وصغير (ثوانٍ) — الأصول الكبيرة مش في الريبو،
+  # وبناء الـ٦٢ مفتاحًا الحقيقي بيتشغّل على الشجرة الكاملة بمعايير القبول في أمره.
+  pack-determinism:
+    name: "build_pack حتمي (تشغيلين ⇒ نفس البصمة)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Determinism + zero-loss test (build_pack)
+        run: python3 tools/test_build_pack.py

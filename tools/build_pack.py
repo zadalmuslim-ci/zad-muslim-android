@@ -48,10 +48,31 @@
   أعمال · مداخل · مجلدات · ملفات فهرس · أقسام · بايت · sha256 · مانيفست sha256 · غير مقيس · chunk/preset/lzma
 أكواد الخروج: 0 تمام · 2 مفتاح ناقص · 3 اسم في أكتر من مسار · 4 ملف غير مقيس · 5 مجموعة مش موجودة · 6 الكاتب فشل · 7 مفتاح ممنوع · 8 مش مطابق للمتوقع.
 """
-import argparse, hashlib, json, lzma, os, re, subprocess, sys, tempfile
+import argparse, ctypes, ctypes.util, hashlib, json, lzma, os, re, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WRITER = os.path.join(HERE, 'zpk_write.py')
+
+def liblzma_version():
+    """إصدار liblzma — بصمة الحزمة بتعتمد عليه، فالحراسة لازم تعرف البيئة."""
+    try:
+        lib = ctypes.CDLL(ctypes.util.find_library('lzma') or 'liblzma.so.5')
+        lib.lzma_version_string.restype = ctypes.c_char_p
+        return lib.lzma_version_string().decode()
+    except Exception:
+        return 'unknown'
+
+
+def env_line(chunk, preset):
+    return 'liblzma=%s chunk=%d preset=%d' % (liblzma_version(), chunk, preset)
+
+
+def read_env(path):
+    try:
+        return open(path, encoding='utf-8').read().strip()
+    except Exception:
+        return ''
+
 
 VOL_LZMA = re.compile(r'^(?P<key>.+?)(?P<id>\d{2})\.lzma$')
 AUX_EXT = ('.txt', '.tsv', '.json', '.md', '.csv')
@@ -198,9 +219,16 @@ def main():
                     help='اقبل ملفات غير مقيسة (الافتراضي: فشل)')
     ap.add_argument('--json', action='store_true', help='ملخص للـCI بصيغة JSON')
     ap.add_argument('--dry-run', action='store_true', help='حلّل المفاتيح واطبع الأرقام بلا كتابة باك')
+    ap.add_argument('--explain', action='store_true', help='اطبع كل مفتاح وكام ملف اتفتح منه (شكل المفتاح)')
     ap.add_argument('--expect-entries', type=int, default=0, help='افشل لو عدد المداخل مش الرقم ده')
-    ap.add_argument('--expect-bytes', type=int, default=0, help='افشل لو حجم الباك مش الرقم ده')
-    ap.add_argument('--expect-sha256', default='', help='افشل لو بصمة الباك مش دي')
+    ap.add_argument('--expect-manifest', default='',
+                    help='افشل لو بصمة المانيفست مش دي — حراسة المحتوى، مستقلة عن إصدار liblzma')
+    ap.add_argument('--expect-bytes', type=int, default=0,
+                    help='افشل لو حجم الباك مش الرقم ده (بيتقارن لما البيئة تطابق)')
+    ap.add_argument('--expect-sha256', default='', help='افشل لو بصمة الباك مش دي (محتوى مختلف)')
+    ap.add_argument('--expect-env', default='',
+                    help='ملف بيئة البصمة المتوقعة (liblzma/chunk/preset). بيئة مختلفة ⇒ SKIP بسبب مكتوب')
+    ap.add_argument('--write-env', default='', help='اكتب بيئة البناء الحالية في الملف ده')
     a = ap.parse_args()
 
     if not os.path.isdir(a.src):
@@ -223,8 +251,9 @@ def main():
     groups = sorted({g for _k, _l, g in keys})
     for g in a.exclude_group + a.group:
         if g not in groups:
-            sys.exit('build_pack.py: المجموعة «%s» مش موجودة في %s — المجموعات: %s'
-                     % (g, a.keys, ' · '.join(groups) or '(بلا)'))
+            sys.stderr.write('build_pack.py: المجموعة «%s» مش موجودة في %s — المجموعات: %s\n'
+                             % (g, a.keys, ' · '.join(groups) or '(بلا)'))
+            sys.exit(5)
     if a.group:
         keys = [t for t in keys if t[2] in a.group]
     if a.exclude_group:
@@ -272,6 +301,13 @@ def main():
             sys.stderr.write('  سطر %d: %s  (مفيش %s.js ولا %s__p*.js ولا %s<NN>.lzma ولا %s/)\n'
                              % (line, key, key, key, key, key))
         sys.exit(2)
+
+    if a.explain:
+        print('== explain (شكل المفتاح ⇒ ملفاته)')
+        for key, line, g in keys:
+            mine = [r for r in entries if claimed.get(r) == key]
+            print('  %-24s %3d ملف  %s' % (key, len(mine), mine[0] if mine else '—'))
+        print()
 
     # القياس من البايتات
     stats = {'works': sum(1 for k in key_kind if key_kind[k] == 'book'),
@@ -342,19 +378,48 @@ def main():
         if rc != 0:
             if os.path.exists(tmpout):
                 os.remove(tmpout)
-            sys.exit('build_pack.py: الكاتب فشل (كود %d) — مفيش باك اتكتب' % rc)
+            sys.stderr.write('build_pack.py: الكاتب فشل (كود %d) — مفيش باك اتكتب\n' % rc)
+            sys.exit(6)
         os.replace(tmpout, a.out)
         stats['bytes'] = os.path.getsize(a.out)
         stats['sha256'] = hashlib.sha256(open(a.out, 'rb').read()).hexdigest()
 
+    env_now = env_line(a.chunk_size, a.preset)
+    if a.write_env:
+        with open(a.write_env, 'w', encoding='utf-8') as f:
+            f.write(env_now + '\n')
+
     # مطابقة المتوقع: معايير القبول بتمشي مع الأمر، مش في راس اللي بيشغّله
+    skip = ''
     exp = []
     if a.expect_entries and stats['entries'] != a.expect_entries:
         exp.append('مداخل: متوقع %d · طلع %d' % (a.expect_entries, stats['entries']))
+    man_sha = hashlib.sha256(open(a.manifest_out, 'rb').read()).hexdigest() if a.manifest_out else ''
+    if a.expect_manifest:
+        if not man_sha:
+            exp.append('مانيفست: مطلوب --manifest-out عشان يتحرس')
+        elif man_sha != a.expect_manifest:
+            exp.append('مانيفست: متوقع %s · طلع %s — محتوى مختلف' % (a.expect_manifest, man_sha))
+    # البايت والبصمة بيتغيّروا مع إصدار liblzma: بيتقارنوا لما البيئة تطابق بس
+    same_env = (not a.expect_env) or read_env(a.expect_env) == env_now
     if a.expect_bytes and stats['bytes'] != a.expect_bytes:
-        exp.append('بايت: متوقع %d · طلع %s' % (a.expect_bytes, stats['bytes']))
+        if same_env:
+            exp.append('بايت: متوقع %d · طلع %s' % (a.expect_bytes, stats['bytes']))
+        else:
+            skip = skip or ('بايت: متوقع %d (بيئة %s) · طلع %s (بيئة %s)'
+                            % (a.expect_bytes, read_env(a.expect_env), stats['bytes'], env_now))
     if a.expect_sha256 and stats['sha256'] != a.expect_sha256:
-        exp.append('sha256: متوقع %s · طلع %s' % (a.expect_sha256, stats['sha256']))
+        env_then = read_env(a.expect_env) if a.expect_env else ''
+        if env_then and env_then != env_now:
+            # مش عطل: liblzma مختلف بيغيّر البايتات. الحراسة الحقيقية = المانيفست (مستقل عن الإصدار).
+            skip = ('بصمة الحزمة: متوقع %s (بيئة %s) · طلع %s (بيئة %s)'
+                    % (a.expect_sha256[:16], env_then, stats['sha256'][:16], env_now))
+        elif env_then:
+            exp.append('sha256: نفس البيئة (%s) وبرضه مختلف: متوقع %s · طلع %s'
+                       % (env_now, a.expect_sha256, stats['sha256']))
+        else:
+            exp.append('sha256: متوقع %s · طلع %s (مفيش --expect-env، فمش عارف أفرّق بين محتوى مختلف '
+                       'وإصدار liblzma مختلف)' % (a.expect_sha256, stats['sha256']))
     if exp:
         sys.stderr.write('build_pack.py: البناء مش مطابق للمتوقع:\n')
         for e in exp:
@@ -382,7 +447,6 @@ def main():
             f.writelines(kept)
 
     # التقرير
-    lzma_ver = lzma.__dict__.get('_lzma', 'liblzma')
     if a.json:
         out = dict(stats)
         out['keys_file'] = a.keys
@@ -415,7 +479,10 @@ def main():
     print('  مداخل: %d' % stats['entries'])
     if a.forbid_prefix:
         print('  ممنوع: %s (صفر)' % ' · '.join(a.forbid_prefix))
-    if a.expect_entries or a.expect_bytes or a.expect_sha256:
+    if skip:
+        print('  SKIP حجم/بصمة الحزمة: %s' % skip)
+        print('  (الحراسة الصلبة: مانيفست المحتوى — مستقل عن إصدار liblzma)')
+    elif a.expect_entries or a.expect_bytes or a.expect_sha256:
         print('  مطابق للمتوقع: أيوه')
     if stats['bytes'] is not None:
         print('  بايت: %d' % stats['bytes'])
@@ -424,7 +491,7 @@ def main():
             print('  مانيفست: %s' % hashlib.sha256(open(a.manifest_out, 'rb').read()).hexdigest())
     if a.under:
         print('  مقصور على: %s' % ' · '.join(a.under))
-    print('  chunkSize=%d preset=%d lzma=%s' % (a.chunk_size, a.preset, lzma_ver))
+    print('  بيئة: %s' % env_now)
     return 0
 
 
