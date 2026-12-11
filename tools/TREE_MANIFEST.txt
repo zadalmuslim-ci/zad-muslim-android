@@ -1187,9 +1187,6 @@ e4eb4295b5fa4e8b9a87292d7e2ba1f7525b35930c6382ca7737d95d4e945b34  ./spec/themes_
 af7b0e1c5c0ee70ca13847ea4bfddf6a73c92819bf0e56d748a03d21b668a111  ./spec/token_fixes.csv
 c7074850cd629f769dbf9ad1fa60536a8405339a6ddfb4ae357e7d86b1f54687  ./spelling_log.csv
 0500fbde27b5089d5fd417a11a4835daf0d92804039ac933a35b352a81124cb5  ./src/LIMITS.md
-8347ddadbe50222757b2b8dd15a713af3749ccbd53c1784714146bf9875d3ad2  ./src/main/java/com/zadmuslim/app2/MushafPack.kt
-3c45852ef96dc72ee2ce32ff5d32b4d316a7c55cbaf25d47f867c3cc907072d4  ./src/main/java/com/zadmuslim/app2/MushafPackImport.kt
-92c79dc4896b350d55e2867b86fd29ea63015a217d1bddcf3cb04fd80d6594b0  ./src/main/java/com/zadmuslim/app2/MushafPageImage.kt
 d867d3f88fa20d7cb936ecd93651adeedf473a6177218cd0987f462ff5511cb6  ./tools/APK_CEILING_MB.txt
 00f4549bdec276b747f6e6850aedf4918ee8fbe15a7ecfc31012eaf8151e6853  ./tools/CATALOGUE_354.tsv
 c185ce76d46fed057b93015ffe03c3be13bdca83b0acb45962c40d2e21c778ab  ./tools/CONTENT_BACKLOG.tsv
