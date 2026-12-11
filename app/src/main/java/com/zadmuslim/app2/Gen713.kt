@@ -607,7 +607,6 @@ val GEN_ENTRIES: List<GenEntry> = listOf(
     GenEntry("b20Shop", 0, "قائمة المشتريات"),
     GenEntry("b20Moon", 0, "مراحل القمر"),
     GenEntry("b20Mawarith", 0, "حاسبة المواريث"),
-    GenEntry("b20Zakat", 1, "حاسبة الزكاة"),
     GenEntry("b20Tools", 1, "أدواتي"),
     GenEntry("b20Countdown", 0, "المناسبات الهجرية"),
     GenEntry("b20Sadaqa", 0, "بطاقة صدقة جارية"),
