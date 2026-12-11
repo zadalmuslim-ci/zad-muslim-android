@@ -126,7 +126,38 @@ def scan(root):
     return {'files': len(files), 'declared': declared, 'exempt': exempt, 'dead': dead}
 
 
+def _positive_control():
+    """التحكّم الإيجابي: كلاس في نفس الپاكدج، بيتنادى **مؤهّل** (`X.y`) من ملف تاني **بلا import**،
+    لازم يتحسب مستهلك. كاناري الزرع بيثبت اتجاه واحد بس (عطل ⇒ FAIL)؛ ده بيثبت الاتجاه التاني.
+    2026-12-11: الحالة دي بالذات اتشكّ فيها، والفحص بيقرا الأسماء ككلمات كاملة مش `import`، فالتحكّم ده
+    بيتأكد من القاعدة في كل تشغيل بدل ما يبقى كلام في تعليق.
+    """
+    import shutil as _sh
+    import tempfile as _tf
+    d = _tf.mkdtemp()
+    try:
+        src = os.path.join(d, 'app', 'src', 'main', 'java', 'com', 'zadmuslim', 'app2')
+        os.makedirs(src, exist_ok=True)
+        with open(os.path.join(src, 'ZadCtlUsed.kt'), 'w', encoding='utf-8') as f:
+            f.write('package com.zadmuslim.app2\n\nobject ZadCtlUsed { const val KEY = "k"; fun go(v: Int): Int = v }\n')
+        with open(os.path.join(src, 'ZadCtlCaller.kt'), 'w', encoding='utf-8') as f:
+            f.write('package com.zadmuslim.app2\n\nobject ZadCtlCaller {\n'
+                    '    fun a(v: Int): Int = ZadCtlUsed.go(v)\n'
+                    '    fun b(): String = ZadCtlUsed.KEY\n}\n')
+        r = scan(d)
+        dead = [x for x in (r['dead'] if r else []) if x[2] == 'ZadCtlUsed']
+        return (r is not None and not dead), (dead or 'اتشاف كمستهلك')
+    except Exception as e:  # noqa: BLE001
+        return False, 'التحكّم وقع: %s' % (e,)
+    finally:
+        _sh.rmtree(d, ignore_errors=True)
+
+
 def gate_reach(root):
+    _ctl, _ctl_why = _positive_control()
+    if not _ctl:
+        return False, ('عيب في البوابة نفسها: كلاس مزروع بيتنادى مؤهّل من ملف تاني (نفس الپاكدج، بلا import) '
+                       'واتحسب خامل — الكاشف مش شايف المراجع المؤهّلة (%s)' % (_ctl_why,))
     r = scan(root)
     if r is None:
         return False, 'مفيش ملفات Kotlin تحت app/src/main — البوابة مش شايفة حاجة (FAIL مش PASS)'

@@ -149,12 +149,20 @@ class Tree:
             self.edges[p] = out
 
     def by_name(self, name):
-        """الملف اللي معرّف الاسم — ولو معرّف في أكتر من ملف بيرجّع كلهم (مش بيختار)."""
+        """كل الملفات اللي معرّفة الاسم.
+
+        2026-12-11 (عيب مقيس في G99): قبل كده كان بيرجّع ملف واحد بس، والاسم اللي معرّف في أكتر من ملف
+        (`decl_multi`) كان بيرجّع **قايمة فاضية** — يعني أي اسم متكرر مكانش بيعمل حرف واحد في رسم الاستدعاء،
+        فموديول مستخدم بيبان «بلا مستهلك». بقى بيرجّع كلهم: التكرار بيزوّد مستهلكين مش بيشيلهم.
+        """
+        out = []
         if name in self.decl:
-            return [self.decl[name]]
+            out.append(self.decl[name])
+        out.extend(self.decl_multi.get(name, []))
         if name in self.fun:
-            return [self.fun[name]]
-        return []
+            out.append(self.fun[name])
+        out.extend(self.fun_multi.get(name, []))
+        return out
 
     def closure(self, roots, limit=None):
         seen, stack = set(), [r for r in roots if r in self.edges]

@@ -307,8 +307,36 @@ def _baseline_modules(root):
     return out
 
 
+def _positive_control():
+    """التحكّم الإيجابي: موديول مزروع **بمستهلك واضح** لازم البوابة تشوفه.
+
+    2026-12-11: كاناري G99 بيثبت اتجاه واحد بس (عطل مزروع ⇒ FAIL). الاتجاه التاني (مستهلك موجود ⇒ PASS)
+    ماكانش مقيس، وده اللي خلّى عيب `by_name` يعدّي: البوابة كانت بتقول عن موديول مستخدم إنه بلا مستهلك.
+    التحكّم ده بيتنفّذ في كل تشغيل؛ لو فشل، الرسالة بتقول «عيب في البوابة» مش «عيب في الشجرة».
+    """
+    import tempfile as _tf, shutil as _sh
+    d = _tf.mkdtemp()
+    try:
+        src = os.path.join(d, im.SRC)
+        os.makedirs(src, exist_ok=True)
+        with open(os.path.join(src, 'ZadControlUsed.kt'), 'w', encoding='utf-8') as f:
+            f.write('package com.zadmuslim.app2\n\nobject ZadControlUsed { fun a(): Int = 1 }\n')
+        with open(os.path.join(src, 'ZadControlCaller.kt'), 'w', encoding='utf-8') as f:
+            f.write('package com.zadmuslim.app2\n\nobject ZadControlCaller { fun b(): Int = ZadControlUsed.a() }\n')
+        r = direct_consumers(d)
+        return not [z for z in r['zero'] if 'ZadControlUsed' in z], r
+    except Exception as e:  # noqa: BLE001
+        return False, str(e)
+    finally:
+        _sh.rmtree(d, ignore_errors=True)
+
+
 def gate_direct(root):
     """بوابة G81: مفيش موديول بيقعد من غير أي نداء مباشر إلا لو مسجّل بالاسم كقرار."""
+    _ctl, _ctl_r = _positive_control()
+    if not _ctl:
+        return False, ("عيب في البوابة نفسها: موديول مزروع بمستهلك واضح ما اتشافش كمستهلك (%s) — "
+                       "البوابة مش مقاسة في الاتجاه الإيجابي، مش الشجرة هي الغلط" % (_ctl_r,))
     try:
         r = direct_consumers(root)
     except Exception as e:  # noqa: BLE001
@@ -330,6 +358,12 @@ def gate_direct(root):
     line = ("موديولات=%d · لها مستهلك مباشر=%d · بلا مستهلك مباشر=%d · استثناءات=%d · "
             "أسماء: %s" % (r["modules"], r["with_direct"], len(r["zero"]), len(base),
                            "، ".join(os.path.basename(z) for z in r["zero"]) or "مفيش"))
+    # 2026-12-11: عدّاد الأسماء المعرّفة في أكتر من ملف — الرقم اللي كان بيخفّي المستهلك قبل الإصلاح.
+    try:
+        _t = im.Tree(root)
+        line += " · أسماء_متكررة_التعريف=%d" % (len(_t.decl_multi) + len(_t.fun_multi))
+    except Exception:  # noqa: BLE001
+        pass
     if unexplained:
         line += " | بلا سبب مسجّل: " + "، ".join(unexplained[:8])
         return False, line
