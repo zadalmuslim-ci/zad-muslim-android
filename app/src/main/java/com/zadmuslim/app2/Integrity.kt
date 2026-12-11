@@ -168,7 +168,7 @@ object Integrity {
         "oi_new6.manifest" to Pair("2c8c48164fa05d472a8f4d55fca3d03d508e245def7589323f40f566d365a3dd", 620L),
         "oi_new6.pack" to Pair("719604fdd48b6416142bd036f8d7c111368eedc83046faf69a884c88de3ddf7b", 2628829L),
         "zad_core.pack" to Pair("45179e4a5e788d203897ca1aef22449c4e0f1ae6f397266fe669a77db9af97c2", 9857230L),
-        "zad_core.manifest" to Pair("cf85e839363e1f3e5dcb87f6d7713c41e3201c149993e149c8308be21682f105", 3384L),
+        "zad_core.manifest" to Pair("fe426eaec5ec98e9fb30816bb5c6b09420619eee0ce49e4991e05b4ea197dd48", 6608L),
         "onthisday.json" to Pair("87691f736d64d80d6a8b7d93fda77d926d70ea4bc3c34706cd8af39c2d529ca6", 220887L),
         "pages.js" to Pair("a0209a165452fd8148e03435c07e1352c4fa1816b89932773b081188caf0d457", 7301L),
         "quran.js" to Pair("6bf164744a6d1c0863e873d53d1d103fc8f9cfc5284d37f63e79f2f6fcca60a1", 1368557L),
