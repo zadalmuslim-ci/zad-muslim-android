@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedTextField
@@ -176,7 +177,25 @@ fun KBankScreen() {
         }
         if (generation == my) running = false
     }
+    // خريطة «كنوز المعرفة»: جزء من الشاشة نفسها (مفيش ScreenDef جديد)، وبتظهر لما مربع البحث فاضي.
+    val kmap = remember { KMapData.parse(Assets.kmap) }
     Column(Modifier.fillMaxSize()) {
+        if (query.isBlank()) {
+            if (kmap.isNotEmpty()) {
+                ZadKnowledgeMap(
+                    countries = kmap,
+                    modifier = Modifier.fillMaxWidth().height(dpx(300f)),
+                )
+            } else {
+                // ملف المحتوى مش موجود: بنقولها بالنص، مش بنرسم خريطة فاضية توهم إن فيه بيانات.
+                Text(
+                    "خريطة كنوز المعرفة محتاجة ملف knowledge_map.json في الأصول",
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = Pad.s12, vertical = Pad.s6)
+                        .testTag("kmap_missing"),
+                )
+            }
+        }
         OutlinedTextField(query, { query = it; generation++ }, label = { Text("ابحث في كتب التطبيق") },
             textStyle = AppFont.fieldTextStyle(),
             singleLine = true, modifier = Modifier.zadFieldGlass().fillMaxWidth().testTag("kbank_q"))

@@ -186,7 +186,7 @@ fun BookScreen(idxJs: String, idxName: String, volPath: (Int) -> String, volName
 }
 
 /** Index files carried as byte-identical assets (loaded off the main thread with the other data). */
-object Assets { @Volatile var bid: String = ""; @Volatile var asd: String = ""; @Volatile var bz: String = ""; @Volatile var bzd: String = ""; @Volatile var bzj: String = ""; @Volatile var bzn: String = ""; @Volatile var oi: String = ""; @Volatile var hijri: String = ""; @Volatile var events: String = ""; @Volatile var holidays: String = ""; @Volatile var guide: String = ""
+object Assets { @Volatile var bid: String = ""; @Volatile var asd: String = ""; @Volatile var bz: String = ""; @Volatile var bzd: String = ""; @Volatile var bzj: String = ""; @Volatile var bzn: String = ""; @Volatile var oi: String = ""; @Volatile var hijri: String = ""; @Volatile var events: String = ""; @Volatile var holidays: String = ""; @Volatile var guide: String = ""; @Volatile var kmap: String = ""
     /* 2026-12-11 (fix 5): oi_index.js is 19 MB of text - about 25 MB of heap held as a String - and only the library
        screen reads it. It used to be read and shape-checked on every boot for a screen most launches never open.
        Read on first use, once, here. DataStore.txtG never throws, so a missing file is "" and the library says so. */

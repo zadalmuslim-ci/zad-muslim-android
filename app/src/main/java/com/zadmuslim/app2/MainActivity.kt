@@ -154,6 +154,7 @@ class MainActivity : ComponentActivity() {
         // when the library screen opens. It used to be read and validated on every boot for a screen most launches
         // never reach; it is now read on first use, once, from Assets.oiIndex.
         Assets.hijri = txtG("hijri.js"); Assets.events = txtG("events.js"); Assets.guide = txtG("guide.js")
+        Assets.kmap = txtG("world_map.js")   // خريطة كنوز المعرفة — ملف محلي، صفر شبكة
         Assets.holidays = txtG("holidays_declared.js")
         BookPack.assetLoader = { p -> assetText(applicationContext, p, preferVol = true) }
         BookPack.rootLoader = { p -> assetText(applicationContext, p) }

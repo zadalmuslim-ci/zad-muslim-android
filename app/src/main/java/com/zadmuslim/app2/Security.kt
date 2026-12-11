@@ -159,7 +159,7 @@ object SchemaGuard {
         "quran.js", "emergency.json", "screens_snap.json", "pages.js", "riyad.js", "cities.js", "asma.js", "basmala.txt",
         "azkar.js", "dua_jami107.js", "hijri.js", "wisdom.js", "content1.js", "content2.js", "content3.js", "bid_index.js",
         "asd_index.js", "bz_index.js", "bzd_index.js", "bzj_index.js", "bzn_index.js", "oi_index.js", "oi_books.json",
-        "events.js", "guide.js", "holidays_declared.js")
+        "events.js", "guide.js", "holidays_declared.js", "world_map.js")
     fun known(name: String): Boolean = name in schemas
     /** What the reader must do with a file. There are two outcomes and no third: a file with a schema is validated,
      *  a file without one is read and reported. "Refuse" is what hung the app and it no longer exists (V80). */
@@ -207,6 +207,18 @@ object SchemaGuard {
                 val mo = Casts.listOr(u["months"])
                 mo != null && mo.size == 540 && mo.all { Casts.numOr(it)?.toInt().let { d -> d == 29 || d == 30 } } && text.trimEnd().endsWith("};") }
             "wisdom.js" -> Casts.list(js("wisdom.js", text, "wisdomQ")).isNotEmpty() && text.trimEnd().endsWith("];")
+            "world_map.js" -> {
+                // خريطة العالم: ملف JS مش JSON نضيف (`DB.worldMap={…};`) فبيتحلّل بالـDataJs زي باقي الأصول،
+                // والشرط: ١٧٧ دولة كل واحدة بمفتاح k وحلقات حدود غير فاضية. ملف فاضي = الميزة مش متاحة، مش تالف.
+                if (text.isBlank()) true else {
+                    val m = Casts.map(js("world_map.js", text, "worldMap"))
+                    val cs = Casts.list(m["countries"])
+                    cs.isNotEmpty() && cs.all { c ->
+                        val o = Casts.map(c)
+                        Casts.numOr(o["k"]) != null && Casts.list(o["g"]).isNotEmpty()
+                    }
+                }
+            }
             // العطلات المعلنة: نفس تحليل Calendars.declared. أى سنة معلنة لازم أيامها [شهر، يوم، اسم] صحيحة،
             // وأى انحراف في الشكل بيرمي ClassCastException جوه Guard.safe ويرجّع false (ملف تالف يتكشف).
             "holidays_declared.js" -> {
