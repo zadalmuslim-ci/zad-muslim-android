@@ -184,7 +184,7 @@ ee13dffbe59204732f2690b9923dd5fbfd54efb777e9fbd6ad83282d0f86374f  ./app/src/main
 9c6cb5da1c49151f4c03770525ba50c07025af5bb2b51b1646a7d2a31d1be9be  ./app/src/main/assets/mushaf_frames/d09.png
 f1969f59491ed58e0f656ac768e8da35c5cd8919403b6664822e77461c43eb8a  ./app/src/main/assets/mushaf_frames/d10.png
 cc7121945f7fbc6e9cb44cb3dd5db5dec079ded0092e4639871594a5112523ca  ./app/src/main/assets/oem_autostart.json
-e40f0591cd9463fe588261ed5f5fa1c619067a5c7c34960dd98f6cc4c5139d5e  ./app/src/main/assets/oi_books.json
+1d36b12c36109e60353c46354d5e7e154bb9dee969cca7862e07c25844da09ac  ./app/src/main/assets/oi_books.json
 26426252a7d415c933065417bb17bfbd87221564ca6b8e233a34df58c8029e09  ./app/src/main/assets/oi_index.js
 2c8c48164fa05d472a8f4d55fca3d03d508e245def7589323f40f566d365a3dd  ./app/src/main/assets/oi_new6.manifest
 719604fdd48b6416142bd036f8d7c111368eedc83046faf69a884c88de3ddf7b  ./app/src/main/assets/oi_new6.pack
@@ -440,7 +440,7 @@ e3a2ad0e04af62d92c589c08886869cd0c7f4a0335ad653e484e826eef616ea1  ./app/src/main
 6b84280ac97d4cb63765520eca7275ca2678db4f4e0670cc817d922c4236f10e  ./app/src/main/java/com/zadmuslim/app2/Hisn.kt
 29128dd612e88757d0517c6e1a51d56faeff32cc1169eb6ebe99e4cef77a1a38  ./app/src/main/java/com/zadmuslim/app2/HomeLayout.kt
 52ebc1b06406ac65add5f5fdcfda7624ae20c4d3ac385fae726ed671d0b6aa32  ./app/src/main/java/com/zadmuslim/app2/HomeScreen.kt
-2a932234f27709a05225c2dd4052df347dd45fcfeed953c4840c3c5b28b9af2c  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
+24ae294dbd942d86d36978db1cef572639a34c8f3f62232498d5bc5aacbc2994  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
 ac7513f2fc98ed0972934dae1d41e004623778135c0e2320c9fdc0ba74e5b8b3  ./app/src/main/java/com/zadmuslim/app2/IqamaAlarms.kt
 aeabad8d25c6db0949fd9f7cd298ea9cecd1b284dc8a28e29b9dfe5920cd0960  ./app/src/main/java/com/zadmuslim/app2/IqamaRules.kt
 9359376e10c4198b619526861fed37092030d4362272ab248d57739e8617aab3  ./app/src/main/java/com/zadmuslim/app2/Jumua.kt
@@ -1212,7 +1212,7 @@ c7074850cd629f769dbf9ad1fa60536a8405339a6ddfb4ae357e7d86b1f54687  ./spelling_log
 d867d3f88fa20d7cb936ecd93651adeedf473a6177218cd0987f462ff5511cb6  ./tools/APK_CEILING_MB.txt
 00f4549bdec276b747f6e6850aedf4918ee8fbe15a7ecfc31012eaf8151e6853  ./tools/CATALOGUE_354.tsv
 c185ce76d46fed057b93015ffe03c3be13bdca83b0acb45962c40d2e21c778ab  ./tools/CONTENT_BACKLOG.tsv
-957720109cfc7b724f1465c3176f4a1bfa510a3f72981d4548aeb7d64116a8ab  ./tools/DECISIONS.tsv
+c4556e80b88746ec96f7b55e8fc6177b48da05d1549c624712ab0ad9c50250e6  ./tools/DECISIONS.tsv
 05a07ca7d7aaa09f8a36df9674a4bc9880439ad9b67da12cebd2f1550ab84d95  ./tools/DEFECTS.tsv
 d340b9e1e26344918ae0972a221e35a88e13fe4a905c05a5a19d1c3c8b475e3a  ./tools/DRAWABLE_RESERVED.txt
 53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3  ./tools/GOLDEN_BASELINE.txt
