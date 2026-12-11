@@ -1,174 +1,148 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 /**
- * «فهرس موضوعي» — واجهة فوق [TopicIndex] الموجود (قارئ `data/topic_index.js`: ٣٠٠ موضوع مبني).
+ * ترتيب المواضع بالمصحف: سورة ثم آية. الدالة دي بتتنادى من `UiTest` بالاسم، فهي جزء من العقد
+ * ومالهاش بديل داخل الشاشة.
+ */
+fun inMushafOrder(hits: List<TopicIndex.Hit>): List<TopicIndex.Hit> =
+    hits.sortedWith(compareBy({ surahNumberOf(it.book) }, { it.index }))
+
+/**
+ * رقم السورة من اسمها (١..١١٤)، أو ٠ لو الاسم مش من أسماء السور المشحونة.
+ * المصدر: نفس جدول السور اللي الفهرس اتبنى بيه ([TopicIndex.surahName]) — مفيش جدول تاني في التطبيق.
+ */
+fun surahNumberOf(surahName: String): Int {
+    for (i in 0 until 200) {
+        val n = TopicIndex.surahName(i)
+        if (n == "?") return 0
+        if (n == surahName) return i + 1
+    }
+    return 0
+}
+
+/**
+ * الفهرس الموضوعي — موضوع (١) → نتيجة في مجموعتها (٢) → النص (٣).
  *
- * **مفيش منطق بحث هنا.** كل حاجة من القارئ: `topics()` للقائمة، `search()` للنتائج،
- * `topicCount()`/`postings()` للأرقام، و`fault()` لو الملف مرفوض. الشاشة بتعرض وبتنقّل بس.
+ * **٣ مجموعات منفصلة بعدّاد، والفصل في التخطيط مش باللون:** كل مجموعة عنوانها وعدّادها في سطر،
+ * وتحتها صفوفها. مفيش لون بيفرّق بين آية وحديث وباب — الترتيب والمسافة والعنوان هما الفصل.
  *
- * ثلاث قواعد ظاهرة للمستخدم:
- *  ١. المجموعات التلاتة منفصلة بعدّاد لكل واحدة (آيات · أحاديث · أبواب) — ممنوع الخلط في قايمة واحدة.
- *  ٢. الآيات معروضة **بالترتيب المصحفي** (سورة ثم آية)، مش بدرجة الصلة: اللي بيدوّر على موضوع
- *     عايز يمشي عليه في المصحف. [inMushafOrder] هي اللي بتعمل الترتيب ده وهي دالة نقية مقيسة.
- *  ٣. أي رفض للملف بيتقال بنصه ([TopicIndex.fault]) بدل نتيجة فاضية غامضة.
+ * العدّادات من `Results` (العدد الكلي مش المعروض). ومواضع الآيات بتتعرض **بالترتيب المصحفي**
+ * ([inMushafOrder]) مش بترتيب الدرجة.
  */
 @Composable
-fun TopicIndexScreen() {
-    val d = ZadIdentity.current
-    val p = v2Palette(d)
-    var loaded by remember { mutableStateOf(TopicIndex.isLoaded()) }
-    var fault by remember { mutableStateOf(TopicIndex.fault()) }
+fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: String) {
+    val p = SkinC.pal(dark)
     var q by remember { mutableStateOf("") }
-    var picked by remember { mutableStateOf<String?>(null) }
-
-    LaunchedEffect(Unit) {
-        if (!loaded) {
-            val ok = withContext(Dispatchers.IO) { TopicIndex.load() }
-            loaded = ok
-            fault = TopicIndex.fault()
-        }
+    val results = remember(q) {
+        if (q.isBlank()) null else if (!TopicIndex.isLoaded()) { TopicIndex.load(); TopicIndex.search(q) } else TopicIndex.search(q)
     }
-
-    val topic = picked ?: q.trim().ifEmpty { null }
-    val res = remember(topic, loaded) { if (topic == null || !loaded) null else TopicIndex.search(topic) }
-    val ayat = remember(res) { res?.let { inMushafOrder(it.ayat) } ?: emptyList() }
-
-    LazyColumn(
-        Modifier.fillMaxSize().testTag("topic_screen"),
-        contentPadding = PaddingValues(bottom = dockReserve()),
-    ) {
-        item(key = "t") {
-            ZadLargeTitle(
-                "فهرس موضوعي", d, p, tag = "topic_title",
-                sub = "٣٠٠ موضوع مبني من data/topic_index.js. اكتب موضوع أو اختار من القائمة: تطلع آياته بالترتيب المصحفي، والأحاديث والأبواب اللي اتكلمت عنه، كل مجموعة بعدّادها.",
-            )
-        }
-        item(key = "s") {
-            val line = when {
-                !loaded -> fault ?: "بيقرا ملف الفهرس…"
-                topic == null -> ar(TopicIndex.topicCount()) + " موضوع · " + ar(TopicIndex.postings()) + " موضع · اختار موضوع من القائمة"
-                res == null || res.empty -> "مفيش مواضع للموضوع «" + topic + "» في الفهرس"
-                else -> ar(res.total) + " موضع: " + ar(res.ayatCount) + " آية · " + ar(res.ahadithCount) + " حديث · " + ar(res.abwabCount) + " باب"
-            }
+    Column(Modifier.fillMaxSize().background(p.bg).padding(horizontal = SkinC.S.gutter)) {
+        Spacer(Modifier.height(SkinC.S.g16))
+        Text(title, style = SkinC.style(SkinC.Role.TITLE, p.ink, fonts), maxLines = 1)
+        Spacer(Modifier.height(SkinC.S.g4))
+        Text(
+            SkinC.num(TopicIndex.topicCount()) + " موضوع",
+            style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts),
+            maxLines = 1,
+            modifier = Modifier.testTag("topic_status"),
+        )
+        Spacer(Modifier.height(SkinC.S.g8))
+        OutlinedTextField(
+            value = q,
+            onValueChange = { q = it },
+            singleLine = true,
+            label = { Text(hint) },
+            modifier = Modifier.zadFieldGlass().fillMaxWidth().testTag("topic_field"),
+        )
+        Spacer(Modifier.height(SkinC.S.g8))
+        val r = results
+        if (r == null) {
+            Spacer(Modifier.height(SkinC.S.g16))
+        } else if (r.empty) {
+            Spacer(Modifier.height(SkinC.S.g16))
             Text(
-                line, color = p.inkMuted, fontSize = 13.sp,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp).testTag("topic_status"),
+                "مفيش نتيجة — الموضوع ده مش في الفهرس",
+                style = SkinC.style(SkinC.Role.BODY, p.inkSoft, fonts),
+                modifier = Modifier.testTag("topic_none"),
             )
-        }
-        item(key = "f") {
-            OutlinedTextField(
-                value = q,
-                onValueChange = { q = it; picked = null },
-                singleLine = true,
-                label = { Text("موضوع (الصبر · الزكاة · النكاح)") },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp).testTag("topic_field"),
-            )
-        }
-        if (topic == null) {
-            val all = if (loaded) TopicIndex.topics() else emptyList()
-            itemsIndexed(all) { i, name ->
-                Text(
-                    ar(i + 1) + ". " + name,
-                    color = p.ink, fontSize = 15.sp,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 7.dp)
-                        .testTag("topic_topic_$i")
-                        .zadClickable { picked = name; q = name },
-                )
-            }
         } else {
-            if (ayat.isNotEmpty()) {
-                item(key = "h_ayat") { GroupHeader("آيات — بالترتيب المصحفي", ar(res?.ayatCount ?: 0), p) }
-                itemsIndexed(ayat) { i, h ->
-                    val n = surahNumberOf(h.book)
-                    Column(
-                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp).testTag("topic_ayah_$i")
-                            .zadClickable { if (n > 0) { Store.setResume(n, h.index); Nav.go("surah", n) } }
-                            .padding(horizontal = 14.dp, vertical = 9.dp),
-                    ) {
+            LazyColumn(Modifier.fillMaxSize().testTag("topic_results")) {
+                item(key = "g_ayat") { GroupHead("آيات", r.ayatCount, p, fonts, "ayat") }
+                val ayat = inMushafOrder(r.ayat)
+                items(ayat.size) { i ->
+                    val h = ayat[i]
+                    Column(Modifier.fillMaxWidth().testTag("topic_ayah_$i")) {
                         Text(
-                            "سورة " + h.book,
-                            color = p.primary, fontSize = 12.sp,
+                            h.book,
+                            style = SkinC.style(SkinC.Role.BODY, p.ink, fonts),
+                            maxLines = 1,
                             modifier = Modifier.testTag("topic_ayah_src_$i"),
                         )
+                        // رقم الآية زي ما هو: الفهرس مخزّن ١-based (أصغر مؤشر في الملف = ١، ومفيش مؤشر صفر).
                         Text(
-                            ar("آية " + h.index),
-                            color = p.ink, fontSize = 16.sp,
+                            SkinC.num(h.index),
+                            style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts),
+                            maxLines = 1,
                             modifier = Modifier.testTag("topic_ayah_num_$i"),
                         )
                     }
+                    SkinC.Hairline(p)
                 }
-            }
-            if (res != null && res.ahadith.isNotEmpty()) {
-                item(key = "h_had") { GroupHeader("أحاديث", ar(res.ahadithCount), p) }
-                itemsIndexed(res.ahadith) { i, h ->
+                item(key = "g_hadith") { GroupHead("أحاديث", r.ahadithCount, p, fonts, "ahadith") }
+                items(r.ahadith.size) { i ->
+                    val h = r.ahadith[i]
                     Text(
-                        h.book + " · " + ar(h.index),
-                        color = p.ink, fontSize = 14.sp,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 6.dp).testTag("topic_hadith_$i"),
+                        // رقم الحديث في مجموعته ١-based في الفهرس ⇒ يتعرض زي ما هو.
+                        h.book + " · " + SkinC.num(h.index),
+                        style = SkinC.style(SkinC.Role.BODY, p.ink, fonts), maxLines = 2,
+                        modifier = Modifier.testTag("topic_hadith_$i"),
                     )
+                    SkinC.Hairline(p)
                 }
-            }
-            if (res != null && res.abwab.isNotEmpty()) {
-                item(key = "h_bab") { GroupHeader("أبواب", ar(res.abwabCount), p) }
-                itemsIndexed(res.abwab) { i, h ->
+                item(key = "g_abwab") { GroupHead("أبواب", r.abwabCount, p, fonts, "abwab") }
+                items(r.abwab.size) { i ->
+                    val h = r.abwab[i]
                     Text(
-                        h.book + " · " + ar(h.index),
-                        color = p.ink, fontSize = 14.sp,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 6.dp).testTag("topic_bab_$i"),
+                        // فهرس القسم في الكتاب ٠-based ⇒ +1 للعرض.
+                        h.book + " · " + SkinC.num(h.index + 1),
+                        style = SkinC.style(SkinC.Role.BODY, p.ink, fonts), maxLines = 2,
+                        modifier = Modifier.testTag("topic_bab_$i"),
                     )
+                    SkinC.Hairline(p)
                 }
-            }
-            if (res != null && res.empty) {
-                item(key = "none") {
-                    Text(
-                        "مفيش مواضع للموضوع ده في الفهرس",
-                        color = p.inkMuted, fontSize = 13.sp,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp).testTag("topic_none"),
-                    )
-                }
+                item(key = "tail") { Spacer(Modifier.height(SkinC.S.g24)) }
             }
         }
     }
 }
 
+/** عنوان مجموعة + عدّادها في سطر واحد — الفصل بالتخطيط مش باللون. */
 @Composable
-private fun GroupHeader(title: String, count: String, p: ZadIdentity.Palette) {
-    Text(
-        title + " (" + count + ")",
-        color = p.primary, fontSize = 13.sp,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp),
-    )
+private fun GroupHead(label: String, count: Int, p: SkinC.Pal, fonts: SkinCFonts, tag: String) {
+    Box(Modifier.fillMaxWidth().padding(top = SkinC.S.g16).testTag("topic_group_" + tag)) {
+        Text(
+            label + " · " + SkinC.num(count),
+            style = SkinC.style(SkinC.Role.TITLE, p.ink, fonts), maxLines = 1,
+        )
+    }
 }
-
-/** رقم السورة من اسمها في الفهرس، أو ٠ لو الاسم مش معروف. */
-internal fun surahNumberOf(name: String): Int = Data.quran.indexOfFirst { it.name == name } + 1
-
-/**
- * ترتيب الآيات المصحفي: السورة ثم الآية. دالة نقية — التست بيقيسها على قايمة مزروعة.
- * الاسم اللي مش في المصحف بيروح الآخر (بدل ما يرمي أو يتشال).
- */
-internal fun inMushafOrder(hits: List<TopicIndex.Hit>): List<TopicIndex.Hit> =
-    hits.sortedWith(compareBy({ surahNumberOf(it.book).let { n -> if (n > 0) n else Int.MAX_VALUE } }, { it.index }))

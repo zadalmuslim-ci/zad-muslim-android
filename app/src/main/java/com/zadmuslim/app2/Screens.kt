@@ -245,7 +245,30 @@ object Registry {
             }) { ZadGlassPage { GharibScreen() } },
             // فهرس موضوعي: الشاشة فوق القارئ المبني (data/topic_index.js · ٣٠٠ موضوع). البروب عنوان ثابت
             // لأن التحميل بيحصل بعد أول فريم؛ الأرقام الحقيقية على الشاشة نفسها (topic_status).
-            ScreenDef("topicIndex", "فهرس موضوعي", { "فهرس موضوعي" }) { ZadGlassPage { TopicIndexScreen() } },
+            // الفهرس الموضوعي: موضوع → نتيجة في مجموعتها → النص. ٣ مجموعات بعدّاد، والعدد من الفهرس مش ثابت.
+            ScreenDef("topicIndex", "الفهرس الموضوعي", {
+                if (!TopicIndex.isLoaded()) TopicIndex.load()
+                need("موضوع", TopicIndex.topicCount())
+            }) {
+                ZadGlassPage {
+                    val dark = Theme22Material.active().mode == "dark"
+                    val fonts = rememberSkinCFonts()
+                    TopicIndexScreen(dark = dark, fonts = fonts, title = "الفهرس الموضوعي", hint = "اكتب موضوعًا")
+                }
+            },
+            // النسخة اللي بتبحث في المواضيع وتفتح الآية/الحديث/الباب.
+            ScreenDef("topics", "الفهرس الموضوعي", {
+                if (!TopicIndex.isLoaded()) TopicIndex.load()
+                need("موضوع", TopicIndex.topicCount())
+            }) {
+                ZadGlassPage {
+                    val dark = Theme22Material.active().mode == "dark"
+                    val fonts = rememberSkinCFonts()
+                    // التوقيع الفعلي في الشجرة: (dark, fonts, title, hint) — الشحنة كانت بتنادي ١٠
+                    // باراميترات مش موجودة في الملف اللي جاي معاها، فالتوقيع هنا هو الحقيقي.
+                    TopicIndexScreen(dark = dark, fonts = fonts, title = "الفهرس الموضوعي", hint = "ابحث في المواضيع")
+                }
+            },
             // خزانة الأرقام: البروب بيعدّ الألفاظ العددية في المصحف المشحون بنفس دالة الشاشة.
             ScreenDef("numbersVault", "خزانة الأرقام", {
                 val n = zadcore.NumberIndex.scan(Data.quran).size
