@@ -2,6 +2,7 @@
 package com.zadmuslim.app2
 
 import java.io.File
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -12,19 +13,31 @@ import org.junit.Test
  * الرئيسية · الإعدادات · القرآن · المصحف · المكتبة · أدوات. لو حد شال تاج بالغلط، الاختبار بيفشل قبل البناء.
  */
 class ZadScreensTagsTest {
-
-    /** النص بلا تعليقات وبلا سطور import: تعليق أو import بيذكر نداء مش نداء. */
-    private fun stripComments(t: String): String =
+    /** كود بلا تعليقات وبلا سطور import: تعليق بيذكر نداء مش نداء، و`import ...clickable` مش نداء. */
+    private fun code(t: String): String =
         t.replace(Regex("/\\*.*?\\*/", RegexOption.DOT_MATCHES_ALL), " ")
-            .lines().filter { !it.trimStart().startsWith("import ") }
+            .lines().filterNot { it.trimStart().startsWith("import ") }
             .joinToString("\n") { it.substringBefore("//") }
+
+    /** عدّ ظهور نص في الكود — عدّ مش «موجود/مش موجود». */
+    private fun count(hay: String, needle: String): Int = if (needle.isEmpty()) 0 else hay.split(needle).size - 1
+
+    /** كاناري: تعليق أو سطر import فيه نفس النص لازم يرجّع صفر. */
+    @Test fun canaryCommentsAndImportsAreNotCode() {
+        val fake = "import a.b.clickable\n// ZadHaptic.fire(view, kind)\n/* TextButton( */\nfun x() { }\n"
+        assertEquals("تعليق/import اتحسب كود", 0, count(code(fake), "ZadHaptic.fire(view, kind)"))
+        assertEquals("import اتحسب نداء", 0, count(code(fake), ".clickable"))
+        assertEquals("تعليق بلوك اتحسب نداء", 0, count(code(fake), "TextButton("))
+        assertEquals("الكود الحقيقي ما اتحسبش", 1, count(code("fun x() { ZadHaptic.fire(view, kind) }"), "ZadHaptic.fire(view, kind)"))
+    }
+
 
     private val root = File("src/main/java/com/zadmuslim/app2")
 
     private fun src(name: String): String {
         val f = File(root, name)
         assertTrue("الملف مش موجود: " + name, f.exists())
-        return stripComments(f.readText())
+        return code(f.readText())
     }
 
     private fun mustHave(file: String, tags: List<String>) {
@@ -112,12 +125,11 @@ class ZadScreensTagsTest {
         assertTrue("تاج فهرس المكتبة اختفى", lib.contains("\"\${tag}_cat_\$i\""))
         assertTrue("تاج الكتاب اختفى", lib.contains("\"\${tag}_book_\$i\""))
         assertTrue("تاج الخطأ اختفى", lib.contains("\"\${tag}_bad\""))
-        // شاشة الأدوات انتقلت للمواصفات: تاجاتها في SpecRegistry.kt وصفوفها من SpecRow/SpecBlock.
-        val spec = src("SpecRegistry.kt")
-        for (tag in listOf("tools_title", "tools_group", "tools_calc", "tools_datecalc", "tools_qibla", "tools_tasbih")) {
-            assertTrue("تاج أدوات اختفى: " + tag, spec.contains("\"" + tag + "\""))
-        }
-        assertTrue("شاشة الأدوات مش من المكوّن الموحّد", spec.contains("SpecRow(") && src("SpecScreen.kt").contains("SpecRow("))
+        // 2026-12-11: كان بيدوّر على "tools_" + في LegacyRoutes.kt — ملف الشاشة القديمة اللي اتشالت.
+        val tools = src("SpecRegistry.kt")
+        for (tag in listOf("tools_title", "tools_group", "tools_calc", "tools_datecalc", "tools_qibla", "tools_tasbih"))
+            assertTrue("تاج أدوات اختفى: " + tag, count(tools, "\"" + tag + "\"") >= 1)
+        assertTrue("شاشة الأدوات مش من المكوّن الموحّد", count(tools, "SpecRow(") >= 1 && count(tools, "SpecBlock.") >= 1)
     }
 
     @Test fun noHandWrittenSizeInTheSixScreens() {
