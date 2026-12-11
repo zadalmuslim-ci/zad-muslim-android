@@ -1230,6 +1230,8 @@ class UiTest {
         assertTrue("مدخل المعاينات مش في السجل", Registry.all().any { it.id == "skinPreviews" })
         assertTrue("السبحة مش في السجل", Registry.all().any { it.id == "tasbih" })
         assertTrue("أدوات مش في السجل", Registry.all().any { it.id == "tools" })
+    }
+
     /** aboutApp: الإصدار من الكود، وكل باب بيفتح شاشته فعلًا (مش مجرد فتح الشاشة). */
     @Test fun aboutAppShowsItsVersionAndEveryDoorNavigates() {
         openHomeScreen("aboutApp")
