@@ -50,7 +50,13 @@ fun OiBookHost(key: String, title: String, tag: String, onImport: () -> Unit = {
     // التفصيل للسجل فقط — رسالة واحدة للمستخدم.
     LaunchedEffect(key, state) { if (state != BookState.READY) ErrLog.log("OIBOOK", "$key ${state.name}") }
     when (state) {
-        BookState.READY -> OiLibScreen(lib!!, Assets.oiIndexOrStart(), tag, startBook = book, onImport = onImport)
+        BookState.READY -> {
+            // 2026-12-11: كان فيه تأكيد-عدم-فراغ على lib — والحالة دي بتتحسب من قراءة فعلية، فلو رجعت null
+            // لازم الشاشة تقول كده، مش التطبيق يقع.
+            val l = lib
+            if (l == null) BookUnavailableCard(title, tag, "الكتاب مش جاهز. بييجي مع حزمة المحتوى.", onImport)
+            else OiLibScreen(l, Assets.oiIndexOrStart(), tag, startBook = book, onImport = onImport)
+        }
         BookState.LOADING -> Column(Modifier.fillMaxSize().padding(horizontal = dpx(ZadIdentity.current.rowPadDp))) {
             ZadType(title, ZadIdentity.Role.TITLE, ZadIdentity.current, zadPalette().ink, tag = "${tag}_loading_title")
             ZadType("جارٍ التحميل…", ZadIdentity.Role.CAPTION, ZadIdentity.current, zadPalette().inkMuted, tag = "${tag}_loading")

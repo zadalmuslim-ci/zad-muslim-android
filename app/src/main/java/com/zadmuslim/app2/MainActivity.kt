@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
@@ -154,7 +153,6 @@ class MainActivity : ComponentActivity() {
         // when the library screen opens. It used to be read and validated on every boot for a screen most launches
         // never reach; it is now read on first use, once, from Assets.oiIndex.
         Assets.hijri = txtG("hijri.js"); Assets.events = txtG("events.js"); Assets.guide = txtG("guide.js")
-        Assets.kmap = txtG("world_map.js")   // خريطة كنوز المعرفة — ملف محلي، صفر شبكة
         Assets.holidays = txtG("holidays_declared.js")
         BookPack.assetLoader = { p -> assetText(applicationContext, p, preferVol = true) }
         BookPack.rootLoader = { p -> assetText(applicationContext, p) }
@@ -164,7 +162,10 @@ class MainActivity : ComponentActivity() {
             OpLedger.tracked(applicationContext, "packs") { Guard.safe("packs", Unit) { Packs.init(applicationContext) } }
             OpLedger.tracked(applicationContext, "muezzins") { Guard.safe("muezzins", Unit) { Muezzins.cached = Muezzins.list(applicationContext) } }
             OpLedger.tracked(applicationContext, "corpus") { Guard.safe("corpus", Unit) { CorpusImport.check(applicationContext) } }
-            OpLedger.tracked(applicationContext, "content") { Guard.safe("content", Unit) { ContentCount.refresh(applicationContext) } }
+            // 2026-12-11 (V127): سطر «المحتوى: X من Y مقروء» اتشال من الإقلاع. عدّه بالاسم (`where`) كان
+            // بيرجع رقم أعلى من الحقيقة، وعدّه بالقراءة بيفكّ 2814 ملف في الخلفية عند كل فتح للتطبيق. رقم صح
+            // وبطيء عند الإقلاع أسوأ من رقم عند الطلب، فالحساب بقى في شاشة الفحص الشامل (SelfCheckScreen،
+            // زرار «ابدأ الفحص») والرقم ما بقاش بيظهر قبل كده.
             // 2026-12-11 (fix 12): the mushaf's 604-page map is parsed here, off the main thread, instead of inside the
             // first composition of the mushaf screen, which parsed a 156 KB JSON and built the page index while the
             // frame was being drawn.
@@ -280,15 +281,10 @@ fun LoadFailedScreen(onRetry: () -> Unit) {
 /** شاشة عزلت بعد عطل: بتتعرض بدل ما تتفتح وتوقع تاني. المستخدم بيفكّ العزل بنفسه بعد ما يشوف السبب. */
 @Composable
 fun ScreenQuarantined(id: String, onClear: () -> Unit) {
-    // 2026-12-11: الشاشة دي كانت آخر سطح في التطبيق مرسوم على أرضية مسطّحة. بقت على GlassV2 —
-    // الزجاج بتلات طبقات بقى مستعمل فعلًا (كان معرّف ومحدش بيناديه، G79/G99 كانوا بيمسكوه ميت)،
-    // ومحور العزل نفسه هو أنسب مكان: شاشة نادرة، مش قارئة، ومش بتغيّر شكل أي شاشة تانية.
-    GlassV2(modifier = Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().padding(Pad.s16), verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center) {
-            Text("الشاشة دي قفلت التطبيق آخر مرة", style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("screen_quarantined"))
-            Text("اتعزلت مؤقتًا لحد ما تتأكد إن المشكلة اتصلحت. العطل مسجّل في سجل الأخطاء بالاسم.", style = MaterialTheme.typography.bodyMedium)
-            ZadFilledButton(onClick = onClear, modifier = Modifier.padding(top = Pad.s16).testTag("screen_unquarantine")) { Text("افتحها تاني") }
-        }
+    Column(Modifier.fillMaxSize().padding(Pad.s16), verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center) {
+        Text("الشاشة دي قفلت التطبيق آخر مرة", style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("screen_quarantined"))
+        Text("اتعزلت مؤقتًا لحد ما تتأكد إن المشكلة اتصلحت. العطل مسجّل في سجل الأخطاء بالاسم.", style = MaterialTheme.typography.bodyMedium)
+        ZadFilledButton(onClick = onClear, modifier = Modifier.padding(top = Pad.s16).testTag("screen_unquarantine")) { Text("افتحها تاني") }
     }
 }
 
@@ -299,6 +295,18 @@ fun App(quran: List<Surah>) {
     // الدوك القديم بقى الشكل ١ منها، فمفيش سمة اتغيّر شكلها من غير ما الشكل يبقى منفّذ.
     val navShape = NavShape.ofTheme(Theme22Material.active())
     var open by remember { mutableStateOf<ScreenDef?>(null) }
+    // V93: إذن الإشعارات. المانيفست كان بيعلنه والكود بيفحصه ويسلّم، لكن محدش بيطلبه أبدًا — يعني على أندرويد ١٣+
+    // الأذان ماكانش هيرن غير لو المستخدم راح بنفسه لإعدادات النظام. بنطلبه مرة واحدة عند أول فتح، ونسجّل الجواب.
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val askNotif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        ErrLog.log("ADHAN", "POST_NOTIFICATIONS granted=" + granted)
+        if (!granted) ErrLog.log("ADHAN", "user declined notifications; prayer alerts will not show until it is enabled in system settings")
+    }
+    LaunchedEffect(Unit) {
+        if (android.os.Build.VERSION.SDK_INT >= 33 && !PrayerAlarms.canNotify(ctx)) {
+            Guard.safe("ask-notif", Unit) { askNotif.launch("android.permission.POST_NOTIFICATIONS") }
+        }
+    }
     val nt = Nav.target
     if (nt != null && open?.id != nt) { open = defs.firstOrNull { it.id == nt } }
     val o = open
@@ -307,12 +315,8 @@ fun App(quran: List<Surah>) {
     // والشاشة الخارجة بتفضل موجودة لحد ما التلاشى يخلص.
     // V93: زر رجوع الهاتف. مكانش فيه BackHandler في الشجرة كلها، فالرجوع من أي شاشة كان بيقفل التطبيق.
     // دلوقتي: رجوع من شاشة ⇒ الرئيسية. رجوع من الرئيسية ⇒ سلوك النظام (خروج)، وده المتوقع.
-    // الاتجاه: داخل لشاشة = لقدام، رجوع للرئيسية = لورا. الاتجاه هو اللي بيميّز الانتقال، مش مدة أطول.
-    var wasOpen by remember { mutableStateOf<String?>(null) }
-    val forward = o != null || wasOpen == null
-    LaunchedEffect(o?.id) { wasOpen = o?.id }
     BackHandler(enabled = o != null) { open = null; Nav.target = null }
-    ZadDirectedSwitch(o, forward = forward, modifier = Modifier.fillMaxSize()) { target ->
+    ZadScreenSwitch(o, Modifier.fillMaxSize()) { target ->
         when (target) {
             null -> GlassSurface(level = "surface", modifier = Modifier.fillMaxSize()) {
                 // قرار المالك: نظام زجاج واحد (Glass.kt). HomeScreen بيرسم الـbackdrop المموّه،
@@ -403,39 +407,59 @@ fun ContentNotReadyLine(onCheck: () -> Unit) {
 
 @Composable
 fun FaultLine() {
-    val b = Faults.last ?: return
-    // خطأ شاشة تانية مش مشكلة الشاشة دى.
-    if (Faults.where != Nav.target) return
-    // الإشعار كان بيفضل على الشاشة للأبد، فأى خطأ بحث قديم كان بيظهر فوق المصحف وغيره.
-    // بقى إشعار لحظى: بيختفى لوحده بعد ثوانى.
-    LaunchedEffect(b) { delay(6000); if (Faults.last === b) Faults.clear() }
-    // السطر ده كان نص عريض على أول الشاشة بنفس وزن عنوانها، فكان بيتقري كعنوان شاشة («تعذّر البحث»).
-    // دلوقتي إشعار مصغّر: خلفية خفيفة + أيقونة + سطر صغير + لمسة تقفله. التاج fault_line فضل على النص
-    // نفسه، لأن FaultLineTest بيقيس نصه بالحرف.
-    Row(
-        Modifier.fillMaxWidth()
-            .padding(horizontal = Pad.s12, vertical = Pad.s4)
-            .clip(RoundedCornerShape(Pad.s12))
-            .background(zadPalette().ink.copy(alpha = 0.06f))
-            .zadClickable { Faults.clear() }
-            .padding(horizontal = Pad.s12, vertical = Pad.s6)
-            .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
-            .testTag("fault_notice"),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Image(
-            painter = painterResource(ZadIcons.INFO),
-            contentDescription = null,
-            modifier = Modifier.size(dpx(DesignTokens.ICON_INLINE_DP)),
-        )
-        Text(
-            b.msg,
-            style = MaterialTheme.typography.bodySmall,
-            color = zadPalette().ink,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f).padding(horizontal = Pad.s8).testTag("fault_line"),
-        )
+    // 2026-12-11 (V127): كان إشعار واحد بيختفي بعد ٦ ثواني، وكان بيعرض `msg` بس. عطل بيختفي قبل ما المستخدم
+    // يقراه = مفيش بلاغ، والسبب الحقيقي (اسم الملف + ليه) كان بيفضل في errors.log لوحده. بقى:
+    //  · بيعرض نوع العطل بالعربي (`Faults.arabic`) فوق، و`msg` تحته زي ما كان. السبب الخام في ErrLog بس.
+    //  · بيختفي بلمسة المستخدم بس، مش بمؤقت.
+    //  · بيشيل لحد ٣ إعطالات مع بعض (Faults.recent)، لأن الخانة الواحدة كانت بتخلي آخر عطل هو اللي بيتشاف،
+    //    والسبب الأول — اللي هو العطل الحقيقي — عمره ما بيتقري.
+    //  · التاج fault_line فضل على نص `msg` بتاع الأحدث، لأن FaultLineTest.kt:58 بيقيس نصه بالحرف.
+    val target = Nav.target
+    val shown = Faults.recent.filter { it.where == target }.take(Faults.KEPT)
+    if (shown.isEmpty()) return
+    Column(Modifier.fillMaxWidth()) {
+        for ((i, n) in shown.withIndex()) {
+            Row(
+                Modifier.fillMaxWidth()
+                    .padding(horizontal = Pad.s12, vertical = Pad.s4)
+                    .clip(RoundedCornerShape(Pad.s12))
+                    .background(zadPalette().ink.copy(alpha = 0.06f))
+                    .zadClickable { Faults.clear() }
+                    .padding(horizontal = Pad.s12, vertical = Pad.s6)
+                    .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
+                    .testTag(if (i == 0) "fault_notice" else "fault_notice_$i"),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Image(
+                    painter = painterResource(ZadIcons.INFO),
+                    contentDescription = null,
+                    modifier = Modifier.size(dpx(DesignTokens.ICON_INLINE_DP)),
+                )
+                Column(Modifier.weight(1f).padding(horizontal = Pad.s8)) {
+                    // V127: النوع المعروف بالعربي بس. السبب الخام الإنجليزي بيفضل في ErrLog، ومش بيتعرض
+                    // للمستخدم. لو النوع مش في جدول `Faults.arabic`، السطر ده ما بيطلعش وسطر الرسالة العربي
+                    // لوحده هو اللي بيقول اللي حصل.
+                    Faults.arabic(n.tag, n.reason)?.let { why ->
+                        Text(
+                            why,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = zadPalette().ink,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.testTag(if (i == 0) "fault_reason" else "fault_reason_$i"),
+                        )
+                    }
+                    Text(
+                        n.msg,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = zadPalette().ink,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.testTag(if (i == 0) "fault_line" else "fault_line_$i"),
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -444,8 +468,7 @@ fun QuranHost(q: List<Surah>) {
     var open by remember { mutableStateOf<Surah?>(null) }
     val s = open
     // التنقل جوه المصحف (قائمة السور ↔ القارئ) بنفس انتقال الشاشات، مش قطع فجائى.
-    // دخول القارئ لقدام، والرجوع لقائمة السور لورا — نفس قاعدة الشاشات الكبيرة.
-    ZadDirectedSwitch(s?.n, forward = s != null, modifier = Modifier.fillMaxSize()) { n ->
+    ZadScreenSwitch(s?.n, Modifier.fillMaxSize()) { n ->
         if (n == null) SurahList(q) { open = it } else {
             val surah = q.firstOrNull { it.n == n } ?: s
             if (surah != null) Reader(surah) { open = null } else SurahList(q) { open = it }
@@ -649,7 +672,7 @@ fun Prayer() {
 private fun snap(block: () -> Unit) {
     try { androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot { block() } } catch (t: Throwable) { block() }
 }
-object Data { val ready = androidx.compose.runtime.mutableStateOf(false); val loadFailed = androidx.compose.runtime.mutableStateOf(false); val failedFiles = androidx.compose.runtime.mutableStateOf(0); @Volatile var content: Map<*, *> = emptyMap<Any, Any>(); @Volatile var cities: List<*> = emptyList<Any>(); @Volatile var riyad: Map<*, *> = emptyMap<Any, Any>(); @Volatile var emergency: List<*> = emptyList<Any>(); @Volatile var ws: List<zadcore.WsEntry> = emptyList(); @Volatile var quran: List<Surah> = emptyList(); @Volatile var pages: List<IntArray> = emptyList(); @Volatile var juz: List<IntArray> = emptyList(); @Volatile var asma: List<*> = emptyList<Any>(); @Volatile var azkar: Map<*, *> = emptyMap<Any, Any>(); @Volatile var dua: Map<*, *> = emptyMap<Any, Any>(); @Volatile lateinit var hij: Hijri.Table }
+object Data { val ready = androidx.compose.runtime.mutableStateOf(false); val loadFailed = androidx.compose.runtime.mutableStateOf(false); val failedFiles = androidx.compose.runtime.mutableStateOf(0); var content: Map<*, *> = emptyMap<Any, Any>(); var cities: List<*> = emptyList<Any>(); var riyad: Map<*, *> = emptyMap<Any, Any>(); var emergency: List<*> = emptyList<Any>(); var ws: List<zadcore.WsEntry> = emptyList(); var quran: List<Surah> = emptyList(); var pages: List<IntArray> = emptyList(); var juz: List<IntArray> = emptyList(); var asma: List<*> = emptyList<Any>(); var azkar: Map<*, *> = emptyMap<Any, Any>(); var dua: Map<*, *> = emptyMap<Any, Any>(); lateinit var hij: Hijri.Table }
 
 
 

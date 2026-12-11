@@ -79,161 +79,24 @@ fun SelfCheckScreen() {
 
             // No cloud backup (allowBackup=false), so this is the only way settings and bookmarks travel to a new phone.
             // No new permission: the user picks the file, the app never sees a path it chose.
-            // نسختان: بلا كلمة سر (تفتح على أي جهاز، ونصها مقروء) وبكلمة سر (حاوية مشفّرة).
-            // النقل لجهاز تاني بيمشي في الحالتين؛ كلمة السر بتمنع أي حد يقرا الملف في السكة.
-            var pendingExportPw by remember { mutableStateOf<String?>(null) }
-            var askExportPw by remember { mutableStateOf(false) }
-            var pwExport by remember { mutableStateOf("") }
-            var askImportPw by remember { mutableStateOf(false) }
-            var pwImport by remember { mutableStateOf("") }
-            var pendingImport by remember { mutableStateOf<String?>(null) }
-            val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-                if (uri == null) note = "لم يتم اختيار ملف" else scope.launch {
-                    val pw = pendingExportPw
-                    val ok = withContext(Dispatchers.IO) { Guard.safe("bak-save", false) {
-                        val body = if (pw == null) BackupIo.exportBody() else {
-                            val c = pw.toCharArray()
-                            try { BackupIo.exportBody(c) } finally { c.fill('\u0000') }
-                        }
-                        ctx.contentResolver.openOutputStream(uri)?.use { it.write(body.toByteArray()) }; true } }
-                    note = when {
-                        !ok -> "فشل التصدير"
-                        pw == null -> "تم تصدير البيانات إلى الملف"
-                        else -> "تم تصدير نسخة محمية بكلمة سر — بتتفتح بكلمة السر على أي جهاز"
-                    }
-                    pendingExportPw = null
-                }
-            }
-            val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-                if (uri == null) note = "لم يتم اختيار ملف" else scope.launch {
-                    val text = withContext(Dispatchers.IO) { Guard.safe("bak-read", "") {
-                        ctx.contentResolver.openInputStream(uri)?.let { i -> String(SafeRead.bytesOrNull(i, SafeRead.MAX_PACK) ?: ByteArray(0)) } ?: "" } }
-                    when {
-                        text.isBlank() -> note = "الملف مش بيتقرأ"
-                        // ملف محمي بكلمة سر: بنسأل قبل ما نحاول نفتح
-                        sealedBody(text) -> { pendingImport = text; pwImport = ""; askImportPw = true }
-                        else -> note = withContext(Dispatchers.IO) { BackupIo.importBody(text, ctx) }
-                    }
-                }
-            }
             Row(Modifier.padding(top = Pad.s8)) {
-                ZadOutlinedButton(onClick = { pendingExportPw = null; save.launch("zad-backup.json") }, Modifier.testTag("export_settings")) { Text("تصدير الإعدادات") }
-                Spacer(Modifier.width(Pad.s8))
-                ZadOutlinedButton(onClick = { askExportPw = true }, Modifier.testTag("export_password")) { Text("نسخة محمية بكلمة سر") }
+                val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+                    if (uri == null) note = "لم يتم اختيار ملف" else scope.launch {
+                        val ok = withContext(Dispatchers.IO) { Guard.safe("bak-save", false) {
+                            ctx.contentResolver.openOutputStream(uri)?.use { it.write(BackupIo.exportBody().toByteArray()) }; true } }
+                        note = if (ok) "تم تصدير الإعدادات والعلامات إلى الملف" else "فشل التصدير"
+                    }
+                }
+                val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+                    if (uri == null) note = "لم يتم اختيار ملف" else scope.launch {
+                        val text = withContext(Dispatchers.IO) { Guard.safe("bak-read", "") {
+                            ctx.contentResolver.openInputStream(uri)?.let { i -> String(SafeRead.bytesOrNull(i, SafeRead.MAX_PACK) ?: ByteArray(0)) } ?: "" } }
+                        note = if (text.isBlank()) "الملف مش بيتقرأ" else BackupIo.importBody(text)
+                    }
+                }
+                ZadOutlinedButton(onClick = { save.launch("zad-backup.json") }, Modifier.testTag("export_settings")) { Text("تصدير الإعدادات") }
                 Spacer(Modifier.width(Pad.s8))
                 ZadOutlinedButton(onClick = { open.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }, Modifier.testTag("import_settings")) { Text("استيراد الإعدادات") }
-            }
-            Text(
-                "النسخة المحمية بكلمة سر هي اللي تنفع لو الملف هيمشي في مكان مش آمن — بتتفتح بكلمة السر على أي جهاز.",
-                modifier = Modifier.padding(top = Pad.s4).testTag("backup_hint"),
-                style = MaterialTheme.typography.bodySmall
-            )
-
-            if (askExportPw) {
-                AlertDialog(
-                    onDismissRequest = { askExportPw = false },
-                    title = { Text("كلمة سر للنسخة") },
-                    text = {
-                        Column {
-                            Text(
-                                "النسخة دي بتتفتح بكلمة السر على أي جهاز. اختار كلمة سر طويلة تفتكرها — مش بنخزنها ولا بنقدر نرجّعها.",
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                            OutlinedTextField(
-                                value = pwExport, onValueChange = { pwExport = it },
-                                singleLine = true, label = { Text("كلمة السر") },
-                                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                                modifier = Modifier.padding(top = Pad.s8).testTag("pw_export_field")
-                            )
-                        }
-                    },
-                    confirmButton = {
-                        TextButton(
-                            enabled = pwExport.length >= 8,
-                            onClick = { askExportPw = false; pendingExportPw = pwExport; save.launch("zad-backup-محمية.json") },
-                            modifier = Modifier.testTag("pw_export_ok")
-                        ) { Text(if (pwExport.length >= 8) "حفظ الملف" else "٨ حروف على الأقل") }
-                    },
-                    dismissButton = { TextButton(onClick = { askExportPw = false }) { Text("إلغاء") } }
-                )
-            }
-
-            if (askImportPw) {
-                AlertDialog(
-                    onDismissRequest = { askImportPw = false; pendingImport = null },
-                    title = { Text("الملف محمي بكلمة سر") },
-                    text = {
-                        Column {
-                            Text("الملف اللي اخترته محمي بكلمة سر — اكتبها لاستيراده.", style = MaterialTheme.typography.bodySmall)
-                            OutlinedTextField(
-                                value = pwImport, onValueChange = { pwImport = it },
-                                singleLine = true, label = { Text("كلمة السر") },
-                                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                                modifier = Modifier.padding(top = Pad.s8).testTag("pw_import_field")
-                            )
-                        }
-                    },
-                    confirmButton = {
-                        TextButton(
-                            enabled = pwImport.isNotEmpty(),
-                            onClick = {
-                                val text = pendingImport
-                                if (text != null) {
-                                    askImportPw = false
-                                    val pass = pwImport
-                                    scope.launch {
-                                        val msg = withContext(Dispatchers.IO) { Guard.safe("bak-import-pw", "فشل الاستيراد") {
-                                            val c = pass.toCharArray()
-                                            try { BackupIo.importBody(text, ctx, c) } finally { c.fill('\u0000') } } }
-                                        note = msg
-                                        pendingImport = null
-                                        pwImport = ""
-                                    }
-                                }
-                            },
-                            modifier = Modifier.testTag("pw_import_ok")
-                        ) { Text("استيراد") }
-                    },
-                    dismissButton = { TextButton(onClick = { askImportPw = false; pendingImport = null }) { Text("إلغاء") } }
-                )
-            }
-
-            // حالة القفل (patch2c): الحالة مقفولة لأن ملف العدّاد مش موجود أو مش سليم — بنقولها وبنعطي طريقين.
-            // الاسترجاع **ما بيفتحش الحالة** غير لما الملف يكون مقروء فعلًا؛ إعادة التهيئة بتأكيد على ضغطتين.
-            if (CryptoStore.locked) {
-                Text(
-                    "الحالة اتقفلت: ملف العدّاد مش موجود أو مش سليم. المحتوى موجود بس مقفول، ومواقيت الصلاة والإعدادات " +
-                        "رجعت للافتراضي، وأي حفظ جديد مش هيتم.",
-                    Modifier.padding(top = Pad.s8).testTag("state_locked"),
-                    color = MaterialTheme.colorScheme.error
-                )
-                val restoreLocked = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-                    if (uri == null) note = "لم يتم اختيار ملف" else scope.launch {
-                        val text = withContext(Dispatchers.IO) { Guard.safe("bak-read-locked", "") {
-                            ctx.contentResolver.openInputStream(uri)?.let { i -> String(SafeRead.bytesOrNull(i, SafeRead.MAX_PACK) ?: ByteArray(0)) } ?: "" } }
-                        when {
-                            text.isBlank() -> note = "الملف مش مقروء — الحالة زي ما هي"
-                            sealedBody(text) -> { pendingImport = text; pwImport = ""; askImportPw = true }
-                            else -> {
-                                val opened = CryptoStore.reinitLocked()
-                                note = opened + " " + withContext(Dispatchers.IO) { BackupIo.importBody(text, ctx) }
-                            }
-                        }
-                    }
-                }
-                var confirmReinit by remember { mutableStateOf(false) }
-                Row(Modifier.padding(top = Pad.s8)) {
-                    ZadOutlinedButton(onClick = {
-                        restoreLocked.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
-                    }, Modifier.testTag("locked_restore")) { Text("استرجاع من نسخة احتياطية") }
-                    Spacer(Modifier.width(Pad.s8))
-                    ZadOutlinedButton(onClick = {
-                        if (!confirmReinit) {
-                            confirmReinit = true
-                            note = "إعادة التهيئة بتفتح الحالة بلا حفظ جديد، والملفات القديمة بتتحفظ في سلة الحالة ومش بتتمسح. اضغط تاني للتأكيد."
-                        } else { note = CryptoStore.reinitLocked(); confirmReinit = false }
-                    }, Modifier.testTag("locked_reinit")) { Text(if (confirmReinit) "تأكيد إعادة التهيئة" else "إعادة تهيئة") }
-                }
             }
             note?.let { Text(it, Modifier.testTag("sc_note")) }
 
@@ -246,18 +109,15 @@ fun SelfCheckScreen() {
             ZadFilledButton(onClick = {
                 busy = true; note = null
                 scope.launch {
-                    withContext(Dispatchers.IO) { Guard.safe("selfcheck", null) { SelfCheck.run(30, ctx) } }; busy = false
+                    withContext(Dispatchers.IO) {
+                        Guard.safe("selfcheck", null) { SelfCheck.run(30, ctx) }
+                        // 2026-12-11 (V127): رقم المحتوى الحقيقي بيتحسب هنا وبس — المستخدم طالب فحص، والانتظار
+                        // مفهوم. اتشال من الإقلاع: عدّه بالاسم كان بيرجع رقم أعلى من الحقيقة، وعدّه بالقراءة
+                        // بيفكّ 2814 ملف في الخلفية عند كل فتح للتطبيق. النتيجة بتظهر في تقرير الحالة تحت.
+                        Guard.safe("content-count", Unit) { ContentCount.refresh(ctx) }
+                    }; busy = false
                 }
             }, Modifier.testTag("run_check"), enabled = !busy) { Text(if (busy) "جارٍ الفحص…" else "ابدأ الفحص (٣٠ دورة)") }
         }
     }
-}
-
-/**
- * الملف المحمي بكلمة سر جسمه حاوية JSON فيها `"mode":"password"` (Backup.seal). بنكشفه من غير ما نحاول
- * نفتحه، عشان نسأل عن كلمة السر قبل أي محاولة فك.
- */
-private fun sealedBody(text: String): Boolean {
-    val body = text.substringAfter('\n', "").trimStart()
-    return body.startsWith("{") && body.contains("\"mode\"") && body.contains("password")
 }

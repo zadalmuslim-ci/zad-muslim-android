@@ -4032,7 +4032,7 @@
    "src": "direct",
    "ed": "",
    "files": [
-    "hisn106.js"
+    "data/hisn106.js"
    ],
    "shape": "azkar",
    "glob": "hisn106"

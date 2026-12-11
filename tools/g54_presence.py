@@ -64,6 +64,11 @@ def _present(b, allp, loose, assets=''):
     if b.get('src') == 'direct':
         fs = b.get('files') or []
         return bool(fs) and (all(f in allp for f in fs) or _on_disk(fs, assets))
+    # 2026-12-11: صف غير direct بس عنده files مشحونة على القرص (زي hisn → hisn106.js في جذر assets)
+    # كان بيتحسب «مش موجود» لأن الفرع ده مكانش بيبص على files خالص. الحضور من القرص حضور.
+    fs = b.get('files') or []
+    if fs and _on_disk(fs, assets):
+        return True
     return (k in loose
             or any(re.fullmatch(re.escape(k) + r'\d{2}', x) for x in loose)
             or any('/oi_lz/%s' % k in p for p in allp)

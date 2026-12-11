@@ -22,19 +22,65 @@ sealed class Res<out T> {
 /** Every caught read failure passes through here: logged with its own reason, and shown to the reader. */
 object Faults {
     const val MSG_ALARM = "تعذّر ضبط المنبّه — راجع صلاحية المنبّهات"
-    const val MSG_CONTENT = "تعذّر تحميل المحتوى — أعد التثبيت"
-    const val MSG_SEARCH = "تعذّر البحث — جرّب كلمة تانية"
-    const val MSG_LIB = "تعذّر فتح المكتبة — ارجع للرئيسية وافتحها تاني"
-    const val MSG_FATAWA = "تعذّر فتح الفتاوى — الملف تالف، أعد تثبيت التطبيق"
-    const val MSG_HADITH = "تعذّر فتح كتب الحديث — أعد تثبيت التطبيق"
-    const val MSG_BOOK = "تعذّر فتح الكتاب — جرّب كتاب تاني"
-    const val MSG_BOOK_BAD = "تعذّر فتح الكتاب — الملف تالف أو ناقص، أعد تثبيت التطبيق"
+    /* 2026-12-11 (V127): النص القديم كان «تعذّر تحميل المحتوى — أعد التثبيت»، وده كان بيطلب فعل مش هيفيد في
+       السبع مواضع اللي بيستخدموه: ستة منهم حتميين من الملف اللي جوه الـAPK (فوق سقف القراءة، أو بصمة الأصل مش
+       مطابقة، أو الأصل مش موجود أصلًا، أو ناتج فكّ فوق السقف، أو فشل قراءة سطور المصحف)، والسابع استثناء I/O
+       ممكن يتحل بإعادة التثبيت وممكن لأ. النص الجديد بيقول اللي حصل من غير نصيحة غلط، ونوع العطل بالعربي في
+       `arabic()` تحت. */
+    const val MSG_CONTENT = "تعذّر تحميل المحتوى — ملف البيانات مش مقروء"
+    const val MSG_SEARCH = "تعذّر البحث"
+    const val MSG_LIB = "تعذّر فتح المكتبة"
+    /* V127: «الملف تالف» كان اتهام بلا دليل — نفس النداء بيتنادى على أي استثناء، ومنهم الحجم والذاكرة وI/O
+       وملف مش موجود. الكتاب ممكن يكون سليم تمامًا. الرسالة بتقول اللي حصل فعلًا: القراءة ما تمتش. */
+    const val MSG_FATAWA = "تعذّر فتح الفتاوى — ملف البيانات مش مقروء"
+    const val MSG_HADITH = "تعذّر فتح كتب الحديث"
+    const val MSG_BOOK = "تعذّر فتح الكتاب"
+    /** V127: نفس السبب — «تالف أو ناقص» على أي استثناء كان بيوهم المستخدم إن الكتاب بايظ وهو سليم. */
+    const val MSG_BOOK_BAD = "تعذّر فتح الكتاب — ملف البيانات مش مقروء"
     /** 2026-12-11 (V5): الحزمة سليمة والكتاب أكبر من ذاكرة الجهاز — سطر مش اتهام بالتلف. */
     const val MSG_BOOK_TOO_LARGE = "الكتاب ده أكبر من ذاكرة الجهاز — مقدرتش أفتحه"
-    const val MSG_CAL = "تعذّر تحميل التقويم — ارجع للرئيسية وافتحه تاني"
+    const val MSG_CAL = "تعذّر تحميل التقويم"
+
+    /** الأنواع المعروفة بس. كل نص هنا بلا اسم ملف وبلا رقم، فما فيش حاجة محتاجة ترجمة في السطر اللي بيطلع. */
+    const val WHY_TOO_BIG = "الملف أكبر من الحد المسموح"
+    const val WHY_MISMATCH = "ملف البيانات مش مطابق"
+    const val WHY_MISSING = "ملف البيانات مش موجود"
+    const val WHY_READ_FAILED = "تعذّر قراءة ملف البيانات"
+
+    /**
+     * 2026-12-11 (V127): السبب الخام اللي الكود سجّله إنجليزي تقني من نص الاستثناءات («stream over the 8388608
+     * byte limit»، «vol/data/x.js: integrity mismatch»). كان بيتعرض للمستخدم زي ما هو. بقى بيتحوّل لنوع معروف
+     * بالعربي، والسبب الخام بيفضل في `ErrLog` بس. النوع اللي مش في الجدول بيرجّع null، والشاشة بتعرض سطر الرسالة
+     * العربي بس (اللي بيقول اللي حصل) — مش النص الإنجليزي ومش تخمين نوع.
+     * مفيش اسم ملف ولا رقم في أي نص من الأربعة، فمفيش حاجة محتاجة تحويل مسار لاسم كتاب.
+     */
+    fun arabic(tag: String, reason: String): String? {
+        val r = reason.lowercase()
+        return when {
+            tag == "read_big" || tag == "file_big" || tag == "lzma_bomb" -> WHY_TOO_BIG
+            r.contains("byte limit") || r.contains("bytes, over the") -> WHY_TOO_BIG
+            r.contains("integrity mismatch") || r.contains("does not match its pin") -> WHY_MISMATCH
+            r.contains("not found in any asset variant") || r.contains("assets unavailable") -> WHY_MISSING
+            tag == "read_io" -> WHY_READ_FAILED
+            else -> null
+        }
+    }
+
+    /** One failure as the screen shows it: the tag and reason the code recorded, the reader's line, and where it
+     *  happened. The tag is what [arabic] classifies on; the reason stays raw for the log and for a device report. */
+    data class Notice(val tag: String, val reason: String, val msg: String, val where: String?)
+
+    /** How many notices are kept and shown. Three: one cause usually fires two or three of these, and a single slot
+     *  showed only the last one, so the first (the real cause) was never read. */
+    const val KEPT = 3
 
     /** The newest failure, shown as one line on the screen the reader is on. */
     var last by mutableStateOf<Res.Bad?>(null)
+
+    /** The newest first, at most [KEPT]. Additive: `last` stays for the callers and tests that read it, so nothing
+     *  that asked for "the newest failure" changed meaning. Cleared by [clear] together with `last`. */
+    var recent by mutableStateOf<List<Notice>>(emptyList())
+        private set
 
     /** الشاشة اللى حصل فيها الخطأ. الإشعار كان بيظهر فوق كل الشاشات، فخطأ بحث قديم كان بيفضل
      *  فوق المصحف والإعدادات. بقى يظهر على شاشته بس. */
@@ -44,15 +90,27 @@ object Faults {
         val reason = (e.message ?: e.javaClass.simpleName).take(160)
         ErrLog.log(tag, reason)
         val b = Res.Bad(reason, msg)
-        where = Nav.target
+        val here = Nav.target
+        where = here
+        val n = Notice(tag, reason, msg, here)
         // V88: بنكتب بس لما القيمة تتغيّر، فالخطأ المتكرر نفسه مبيبطّلش التركيب.
-        // V113: الكتابة مش من خيط واحد. الـ٢٥ موضع نداء لـFaults.bad منهم اللي بيتنادى من خيط التحميل
+        // V113: الكتابة مش من خيط واحد. الـ٣٤ موضع نداء لـFaults.bad منهم اللي بيتنادى من خيط التحميل
         // (MainActivity.startLoad -> loadAll -> assetText/SafeRead/Books/Fatawa/Hadith/OiLib) ومنهم اللي
         // بيتنادى من التركيب على الـMain (Calendars.hijriLabel جوّه remember). withMutableSnapshot آمن من
-        // الاتنين، فبنلف الكتابة مرة واحدة هنا بدل ما نلف ٢٥ موضع.
-        if (b != last) androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot { last = b }
+        // الاتنين، فبنلف الكتابة مرة واحدة هنا بدل ما نلف ٣٤ موضع.
+        if (b != last || recent.firstOrNull() != n) {
+            androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot {
+                last = b
+                if (recent.firstOrNull() != n) recent = (listOf(n) + recent).take(KEPT)
+            }
+        }
         return b
     }
 
-    fun clear() { androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot { last = null } }
+    fun clear() {
+        androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot {
+            last = null
+            recent = emptyList()
+        }
+    }
 }

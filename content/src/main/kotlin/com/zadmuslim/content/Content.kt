@@ -32,7 +32,11 @@ object Content {
         val snapshot = synchronized(sources) { sources.toList() }
         for (s in snapshot) {
             if (!s.has(path)) continue
-            val b = try { s.bytes(path) } catch (t: Throwable) { null } ?: continue
+            val b = try { s.bytes(path) } catch (t: Throwable) {
+                // 2026-12-11: المصدر قال «عندي» والقراءة وقعت — ده مش صمت، ده سبب لازم يتسجل.
+                PackErrors.note(path, t)
+                null
+            } ?: continue
             return b
         }
         return null
