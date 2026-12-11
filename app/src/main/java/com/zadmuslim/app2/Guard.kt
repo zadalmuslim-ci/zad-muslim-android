@@ -655,3 +655,55 @@ object StatusReport {
             "سجل الأخطاء: ${synchronized(ErrLog.memory) { ErrLog.memory.size }} سطر • البطيء: ${synchronized(ErrLog.memory) { ErrLog.memory.count { it.contains(" SLOW ") } }}"
     }
 }
+
+/**
+ * 2026-12-11 (V128): بصمات محتوى الحديث — تحقق بلا نسخ وبلا ذاكرة تقيلة.
+ *
+ * الملفات دي مشحونة في الأصول وبتتقرا من مكانها. التحقق منها بيحصل أول مرة يُفتح المجلد: الستريم بيتقرا في
+ * بافر ٦٤ كيلو، البصمة بتتحسب وهو بيتقرا، مفيش `String` ومفيش كتابة على القرص. النتيجة بتتخزّن هنا لعمر
+ * العملية، فالتكلفة مرة واحدة لكل مجلد (أكبر مجلد 7,499,780 بايت).
+ *
+ * ليه أصلًا: توقيع الـAPK بيحمي من التلاعب في الملف المُنزَّل، مش من نسخة اتغيّرت على القرص بعد التثبيت.
+ * اللي بيتحقق هنا هو إن البايتات اللي التطبيق بيقراها هي نفسها اللي اتبصمت وقت البناء.
+ */
+object AssetPins {
+    /** OK = مطابق أو غير مثبّت · MISSING = الأصل مش موجود · MISMATCH = موجود ومش مطابق. */
+    enum class State { OK, MISSING, MISMATCH }
+
+    private val verified: MutableSet<String> = java.util.Collections.synchronizedSet(HashSet<String>())
+
+    /** ينسى نتيجة ملف واحد، فالتحقق اللي بعده يعيد البصمة من الأول (زرار «أصلح»). */
+    fun forget(name: String) { verified.remove(name) }
+
+    fun state(ctx: android.content.Context, name: String, again: Boolean = false): State {
+        val exp = Integrity.HADITH_FILES[name] ?: return State.OK   // غير مثبّت: مفيش بصمة نقارن بيها
+        if (!again && name in verified) return State.OK
+        var opened: java.io.InputStream? = null
+        for (v in AssetPaths.variants(name, preferVol = true)) {
+            opened = Guard.safe<java.io.InputStream?>("pin:open:$v", null) { ctx.assets.open(v) }
+            if (opened != null) break
+        }
+        val ins = opened ?: return State.MISSING
+        val md = java.security.MessageDigest.getInstance("SHA-256")
+        var total = 0L
+        try {
+            ins.use { s ->
+                val buf = ByteArray(1 shl 16)
+                while (true) {
+                    val n = s.read(buf); if (n < 0) break
+                    total += n
+                    // أطول من البصمة ما يطابقهاش: وقف بدل ما تقرا أصل غير محدود.
+                    if (total > exp.second) return State.MISMATCH
+                    md.update(buf, 0, n)
+                }
+            }
+        } catch (e: Exception) {
+            ErrLog.log("PIN", "read failed: " + name + " " + e.javaClass.simpleName)
+            return State.MISMATCH
+        }
+        if (total != exp.second) return State.MISMATCH
+        if (!hexOf(md.digest()).equals(exp.first, ignoreCase = true)) return State.MISMATCH
+        verified.add(name)
+        return State.OK
+    }
+}

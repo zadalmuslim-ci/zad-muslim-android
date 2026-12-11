@@ -277,6 +277,53 @@ object Integrity {
     )
 
     /**
+     * 2026-12-11 (V128): مجلدات الحديث المشحونة في `assets/data/` — بصمة بلا نسخ.
+     *
+     * **مش في [FILES] بقصد.** أي اسم في `FILES` معناه إن لوب الإقلاع في `DataStore.init` بينسخه لـ`filesDir`
+     * ويبصمه، والملفات دي محتوى شرعي ثابت للقراءة بس: مفيش حاجة بتكتبه. النسخ كان بيضاعف مساحة التطبيق على
+     * الجهاز (139,666,685 بايت في الـAPK + نفسها في `filesDir`) ويضيف 139.7 ميجا بصمة على أول تشغيل وبعد كل
+     * كراش (`deepRepair`). القياس: 32 ملفًا، 139666685 بايت.
+     *
+     * التحقق هنا **كسول وعلى الستريم**: أول مرة يُفتح مجلد، بيتقرا من الأصول في بافر ٦٤ كيلو، البصمة بتتحسب
+     * وهو بيتقرا، صفر كتابة وصفر String، والنتيجة بتتخزّن في `AssetPins` لعمر العملية. `deepRepair` ما بيلمسهمش
+     * لأن مفيش نسخة على القرص تتصلح.
+     */
+    val HADITH_FILES: Map<String, Pair<String, Long>> = mapOf(
+        "data/had_abdurrazzaq.js" to Pair("408cc07095612314ea7e74f2244e0bd663c0552e047330456b488b0898173882", 6989872L),
+        "data/had_abudawud.js" to Pair("3f50ce3bc08e4796fe25c5b0d0b541f247bdceb512993d051124bb637163bda3", 3009202L),
+        "data/had_abuyala.js" to Pair("0b43027b1c0ccb0b6615b3c44ce04a5d51a6291844dde5f75b74211abe0fc88c", 3805019L),
+        "data/had_adabmufrad.js" to Pair("db2e0f86ea699c1f44660832c8117f7be9abeb6323d026541c916e7c4b1832e8", 669831L),
+        "data/had_ahmad.js" to Pair("cbe54651ba874778f9f6a5d84d8dc334ea82b267c588a8ba1177985b42d7e87a", 7490702L),
+        "data/had_ahmad__p02.js" to Pair("696909e97f2fdd19df97569f3b4c0d0ab112d8193ec8ddce62dee515d38e9087", 6528593L),
+        "data/had_bayhaqi.js" to Pair("d076de6db0ba4623d4c573367c103c4b712bc791d0b38f18462084c7a2e2dd5e", 7499780L),
+        "data/had_bayhaqi__p02.js" to Pair("87eed79b402f8f92c7b5013fb109d2f665b9caf9f3592bb252f7449788ca0004", 7499728L),
+        "data/had_bayhaqi__p03.js" to Pair("047ca8c0331ec446137726a01f400f735b87709f57dee2726228dca4f79f0d5c", 3919358L),
+        "data/had_bazzar.js" to Pair("f9c1a6f7ade4b8a3ee197905e8177a39ce9d2304f0d058b17d0dff6d02af661a", 6071510L),
+        "data/had_bukhari.js" to Pair("bbc7a12a09c5dc4aa5e4aa7a3630d62e3242333bdec5e18011ca0e1f4cd86a70", 4657459L),
+        "data/had_daraqutni.js" to Pair("c8841f4240774319dacba7275aff2c54dda5cf3e2d2edad3837e13e9050c5c74", 2607713L),
+        "data/had_darimi.js" to Pair("dec69c600013b48a432dde930221a9ace877ad626193e90b7a26c909ebe039e1", 1569154L),
+        "data/had_hakim.js" to Pair("306972c8ea73eab231b40016b910a6c7e55e2c65afa8a301ed8f081f71356760", 7289584L),
+        "data/had_humaydi.js" to Pair("249424925f12af66a9fdf7ac0d336cf42c2d0a597132534abe2b1aa40edce550", 698186L),
+        "data/had_ibnabishaybah.js" to Pair("443b1c991f2b2eeddb5e64fb568cb65170c3c97c9148a5e11aa7a9291b7843aa", 7499593L),
+        "data/had_ibnabishaybah__p02.js" to Pair("0e74ce8c7e6ae2772135b5c25be34224ffd78eb7bd529ad7a13dceb0525d7a49", 4867676L),
+        "data/had_ibnhibban.js" to Pair("634c1351a84ecafee307098a3b2f4d57eb2a926a2488000c487feb29777e2029", 6122602L),
+        "data/had_ibnjarud.js" to Pair("cb6a0efafc61ad64265a470e2613a8d65a17d8871c1e5bab286f62fb1616b01b", 616605L),
+        "data/had_ibnkhuzaymah.js" to Pair("dcaee8110d9926f85c43f2e3f6775f78c90ba916fb5559ff5c124dc1379ea861", 2539552L),
+        "data/had_ibnmajah.js" to Pair("b7a65be267d76c7160b6d4a8d3346b5afe62e197b67b3dc19da544945c35e055", 2252129L),
+        "data/had_malik.js" to Pair("453e9d87e3efcb148e431b5264f4001c761d19423b8627762215ef0cc5f61f6b", 1218661L),
+        "data/had_muslim.js" to Pair("dedd6d997ff4e1aba06dcb715885b2ce7898f25db007751e497bac8c4149679d", 4365679L),
+        "data/had_nasai.js" to Pair("90d7814cfc83b4f84abda4c1d060d6dec88f4ef2946a3bbd6c5e0c9027ebf904", 3103476L),
+        "data/had_nasaikubra.js" to Pair("94bbc4c5cba8bd3301b2b367a26d19afbab0cde71eedbceb7bb66e8e48e08252", 6768844L),
+        "data/had_tabaraniawsat.js" to Pair("5fe23230a353eeb85b570f0814c17a0d857aec2d333a117190b994e1a4e520cc", 5978939L),
+        "data/had_tabaranikabir.js" to Pair("4e4ef2058211db4bae7aadd2497b316a0a7efd787bd88e47c2446899e5d3c4b4", 7499212L),
+        "data/had_tabaranikabir__p02.js" to Pair("dfe20eef19b071b915e4aee5e88cb712b0b56fbaec02195fee97d376d371874b", 6123915L),
+        "data/had_tabaranisaghir.js" to Pair("79b8f3a80cfee9c58fcc997f62c1da45bd402935b541dcc7c22fc11e69c0afee", 828768L),
+        "data/had_tahawi.js" to Pair("a1d6072d667ad113ebf81d6e26715a38b3170ede909cf707df4175d4a1d2dad7", 4866570L),
+        "data/had_tayalisi.js" to Pair("f5cf638f56583556e5264d308d9bd15e1a30d22203f45844b67c837ed08e4b12", 1471885L),
+        "data/had_tirmidhi.js" to Pair("ab145bbbf07b9dcb65eca7c4d75fade12a933ecc07e9f02a9604788c12d17c4f", 3236888L),
+    )
+
+    /**
      * Names this tree pins but does not ship. The four sealed packs and keys.bin belong to the sealed corpus
      * delivery, which is not part of this tree. Their absence is by design, so DataStore.init neither restores them nor reports them as damage. Every name stays in FILES, so the
      * day one of them lands it is verified against the sealed original instead of being trusted. A name listed here

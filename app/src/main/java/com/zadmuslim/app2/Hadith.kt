@@ -79,7 +79,10 @@ object Hadiths {
      * الجزء الأول بيحمل `parts`، والباقي بيتقرا ويتدمج: الصفوف بتتجمّع بالترتيب، و`idx` بيفضل ترتيب
      * الصف في الكتاب كامل، و`kits`/`babs` من الجزء الأول. أي جزء ناقص ⇒ `null` (FailClosed) بدل كتاب مبتور.
      */
-    fun load(varName: String, file: String): HadithBook? {
+    fun load(varName: String, file: String, verify: (String) -> Boolean = { true }): HadithBook? {
+        // V128: بصمة الأصل بتتأكد على الستريم قبل القراءة — مرة واحدة لكل ملف في عمر العملية، بلا نسخ وبلا String.
+        // الشاشة بتمرّر التحقق؛ التستات بتستخدم الافتراضي (مفيش تحقق) فما بتتكسرش.
+        if (!verify(file)) { ErrLog.log("HADITH", "pin mismatch: " + file); return null }
         val first = parse(BookPack.volumeJs(file) ?: "", varName) ?: return null
         if (first.parts <= 1) return first
         val rows = ArrayList<HadithRow>(first.hadiths.size * first.parts)
@@ -89,6 +92,7 @@ object Hadiths {
         for (p in 2..first.parts) {
             val suffix = "__p" + p.toString().padStart(2, '0')
             val name = (if (dir.isEmpty()) "" else dir + "/") + base + suffix + ".js"
+            if (!verify(name)) { ErrLog.log("HADITH", "pin mismatch: " + name); return null }
             val js = BookPack.volumeJs(name)
             if (js == null) { ErrLog.log("HADITH", "part missing: $name"); return null }
             val part = parse(js, varName + suffix) ?: return null
@@ -111,14 +115,34 @@ fun HadithScreen(varName: String, file: String, tag: String) {
     val d = ZadIdentity.current
     val p = zadPalette(d)
 
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     var book by remember { mutableStateOf<HadithBook?>(null) }
     var failed by remember { mutableStateOf(false) }
-    LaunchedEffect(varName) {
-        val b = withContext(Dispatchers.Default) { Hadiths.load(varName, file) }
+    var broken by remember { mutableStateOf(false) }
+    var attempt by remember { mutableStateOf(0) }
+    LaunchedEffect(varName, attempt) {
+        failed = false; broken = false; book = null
+        // V128: البصمة قبل القراءة. الستريم بيتقرا ويتحسب في بافر ٦٤ كيلو، صفر نسخ وصفر String.
+        val st = withContext(Dispatchers.IO) { AssetPins.state(ctx, file) }
+        if (st != AssetPins.State.OK) { broken = st == AssetPins.State.MISMATCH; failed = true; return@LaunchedEffect }
+        val b = withContext(Dispatchers.Default) {
+            Hadiths.load(varName, file) { n -> AssetPins.state(ctx, n) == AssetPins.State.OK }
+        }
         if (b == null) failed = true else book = b
     }
     val b = book
-    if (failed) { Text("ملف هذا الكتاب غير متاح الآن", Modifier.testTag("${tag}_missing")); return }
+    if (failed) {
+        // صفر صفحة بيضا: سطر بيقول اللي حصل، وزرار بيعيد التحقق من الأصل المشحون.
+        Column(Modifier.fillMaxSize()) {
+            Text(
+                if (broken) "ملف الكتاب مش مطابق للنسخة المشحونة، والتطبيق ما بيفتحش نصًا مش متحقق منه. اضغط «أصلح»؛ ولو فضل كده فالنسخة اللي جوه التطبيق هي التالفة."
+                else "ملف هذا الكتاب غير متاح الآن",
+                Modifier.testTag("${tag}_missing"),
+            )
+            TextButton(onClick = { AssetPins.forget(file); attempt++ }, Modifier.testTag("${tag}_repair")) { Text("أصلح") }
+        }
+        return
+    }
     if (b == null) { Text("جارٍ التحميل…", Modifier.testTag("${tag}_loading")); return }
     var view by remember { mutableStateOf<HadithView>(HadithView.Kits) }
     // فهرس واحد لكل كتاب: مرور واحد على الأحاديث (١٨٩٦ في رياض الصالحين) بدل ما كل بناء

@@ -2031,8 +2031,19 @@ def G44(root):
     keys = [(m.start(), m.group(1)) for m in re.finditer(r'"([^"]+)" to Pair\("[0-9a-f]{64}"', src)]
     if not keys or vol_at < 0:
         return False, "مفيش بصمات أو مفيش VOL_FILES في Integrity.kt"
-    vol_keys = [k for at, k in keys if at > vol_at]
-    plain_keys = [k for at, k in keys if at < vol_at]
+    # 2026-12-11 (تاني): نفس عيب G117 — التصنيف بالموضع. خريطة HADITH_FILES بعد VOL_FILES
+    # فمفاتيحها (data/had_*.js) اتحسبت vol_keys وطالبت ببادئة vol/. التصنيف بقى باسم الخريطة.
+    _mapdecl = list(re.finditer(r"val\s+(\w+)\s*:\s*Map<", src))
+    def _map_of(pos):
+        name = ""
+        for d in _mapdecl:
+            if d.start() < pos:
+                name = d.group(1)
+            else:
+                break
+        return name
+    vol_keys = [k for at, k in keys if _map_of(at) == "VOL_FILES"]
+    plain_keys = [k for at, k in keys if _map_of(at) != "VOL_FILES"]
     bad_keys = [k for k in vol_keys if not k.startswith("vol/")][:2] + [k for k in plain_keys if k.startswith("vol/")][:2]
     if bad_keys:
         return False, "مفاتيح مش على جذرها: " + " | ".join(bad_keys)[:200]
@@ -6083,11 +6094,23 @@ def _pin_entries_rooted(root):
     if not os.path.isfile(kt):
         return None, "مفيش Integrity.kt — N/A مش PASS"
     src = rd(kt)
+    # 2026-12-11 (تاني): التصنيف كان **بالموضع** — أي مدخل بعد كلمة VOL_FILES يتحسب assets/vol.
+    # أول ما اتضافت خريطة HADITH_FILES بعدها، ٣٢ بصمة سليمة (data/had_*.js) اتحسبت مفقودة،
+    # والبوابة حمّرّت على ملفات موجودة. التصنيف بقى **باسم الخريطة اللي المدخل جواها**.
     vol_at = src.find("VOL_FILES")
     out = []
+    _mapdecl = list(re.finditer(r"val\s+(\w+)\s*:\s*Map<", src))
+    def _map_of(pos):
+        name = ""
+        for d in _mapdecl:
+            if d.start() < pos:
+                name = d.group(1)
+            else:
+                break
+        return name
     for m in _PIN_ENTRY.finditer(src):
-        base = ("app/src/main/assets/vol" if (vol_at >= 0 and m.start() > vol_at)
-                else "app/src/main/assets")
+        in_vol = (_map_of(m.start()) == "VOL_FILES")
+        base = ("app/src/main/assets/vol" if in_vol else "app/src/main/assets")
         # 2026-12-11: مفاتيح VOL_FILES بقت المسار الكامل بـ`vol/` (التمييز بين ملفين بنفس الاسم
         # في data/ وvol/). الجذر فضل زي ما التطبيق بيقرا (assets/vol)، فالبادئة بتتجرّد قبل الحل.
         rel = m.group(1)

@@ -397,9 +397,9 @@ e46d23fbfb103fb32350eca96a1dd1e9f2940080a59867b94d02a7a040169859  ./app/src/main
 d5cd985217760325da791f0cd97f2597ffe112df6b8949b74e801cfa4513883c  ./app/src/main/java/com/zadmuslim/app2/GlassPage.kt
 259faaafbed30ac311ee372e5380d4d1b1b98f2c9cd949482539f0a5aa41078d  ./app/src/main/java/com/zadmuslim/app2/GlassSurface.kt
 cb0efd141d31cf229e3fde240e4b978fedd109b3b3741324cfbbbc75b91ad8e5  ./app/src/main/java/com/zadmuslim/app2/GlassV2.kt
-825e4fb64387a4cec432ddf5b8f45545629a1ae8017b899390d495fa5faf2ef4  ./app/src/main/java/com/zadmuslim/app2/Guard.kt
+34393417efffb0b6fde63c28d4058c5a6b32739a097770f17e6c9f031bb5e63c  ./app/src/main/java/com/zadmuslim/app2/Guard.kt
 355cff88aedddba427b28044828fdbcc5faa24d69e8c882c033487d1068c12b7  ./app/src/main/java/com/zadmuslim/app2/Guide.kt
-f0f53ed2eea2bb3f89b19344f5bd59d9c6e1a00db57b744f430d3a3194435a5f  ./app/src/main/java/com/zadmuslim/app2/Hadith.kt
+5b46e773ef9443ef769a72a2d60b0546bda0056983ee9f6a535d668197fd4eb2  ./app/src/main/java/com/zadmuslim/app2/Hadith.kt
 1fbcdb4136149e93b78de81cb583f7cea221cabca33b31d4fa857926dc55d366  ./app/src/main/java/com/zadmuslim/app2/HadithBooksScreen.kt
 2bf145cf2d0d2d026959585854ffc41323b0cb2fb492c5dcb8d8dfabb3985777  ./app/src/main/java/com/zadmuslim/app2/HadithText.kt
 74c27adf19fc98e5e9bc085668a1fbf376d9d3789d813639ed3d552657b646cf  ./app/src/main/java/com/zadmuslim/app2/HajjGuide.kt
@@ -412,7 +412,7 @@ e3a2ad0e04af62d92c589c08886869cd0c7f4a0335ad653e484e826eef616ea1  ./app/src/main
 6b84280ac97d4cb63765520eca7275ca2678db4f4e0670cc817d922c4236f10e  ./app/src/main/java/com/zadmuslim/app2/Hisn.kt
 29128dd612e88757d0517c6e1a51d56faeff32cc1169eb6ebe99e4cef77a1a38  ./app/src/main/java/com/zadmuslim/app2/HomeLayout.kt
 eb1d0b821d3558d5471cbfd3022203712965cb56bdbfa67a2f3be9f2f4fb61dd  ./app/src/main/java/com/zadmuslim/app2/HomeScreen.kt
-94742e65944d67c9f8b804cce48d4e71b04a36a6d78a86441ac4d90dd54a5ac2  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
+dfef54cb517ccc361689bc4de40d1ee631eef5593f692617684fe03731fe93e0  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
 ac7513f2fc98ed0972934dae1d41e004623778135c0e2320c9fdc0ba74e5b8b3  ./app/src/main/java/com/zadmuslim/app2/IqamaAlarms.kt
 aeabad8d25c6db0949fd9f7cd298ea9cecd1b284dc8a28e29b9dfe5920cd0960  ./app/src/main/java/com/zadmuslim/app2/IqamaRules.kt
 9359376e10c4198b619526861fed37092030d4362272ab248d57739e8617aab3  ./app/src/main/java/com/zadmuslim/app2/Jumua.kt
@@ -1335,7 +1335,7 @@ fd9cdec0478bc48bf1af5850542a59d5fcbf934cec5ddc56c370e5fe1efb49d4  ./tools/gate_r
 4c03baee5a86417528de45c602c4208c5e4f81ea0da6e2ac0c338acaf256f4c8  ./tools/gate_screens_snap.py
 d90d9048fa4febdd1d2ba6098a1eac4164fc574e42b3a5f0ef2e4f715a3f8a3f  ./tools/gate_snap_keys.py
 47bfe97ce7244a2eadc379612d85527f73181497fa3e62a7ddba930f93bfdb75  ./tools/gate_theme_fields.py
-355a69579134305086e7e2a167c48e754fe0e631979f3fd8699bd8e1b37ee99b  ./tools/gates.py
+5741098e5a44f0738a2719632051c96a344c649579be0545b48c9e05af9d3235  ./tools/gates.py
 b022bc25505a8dee890e0fcf64d5a17fbd23796bee23f17fc7133465bc65710a  ./tools/gen_app_icons.py
 3c641aa396744a28907f04e3ab0e471264f66d79a510e291fb9e88e489951120  ./tools/gen_catalogue.py
 a66a0e8e15e6f2f66b172e1db7075d4df5db1418426945a7767b98c61957ba5e  ./tools/gen_packs_manifest.py
@@ -1440,7 +1440,8 @@ daf9c01c0114a2ee2936a176841fbdbc57fe69851b0e809355c1b4f85eef8964  ./tools/tashke
 3711897b9b879d05fae8fb40cf774dcd9a2525e3d9088b8e279d1fee2d03834a  ./tools/tokens_gate.py
 42cd2d1309a7d70e9b528d3550bdc5c2fb7af40c65d42969951d0a25aab18d3c  ./tools/topics_build.py
 43ce5518ea59037b4a13886a0a5c82bfeb767bdb46c5ef58041f2decef4f7913  ./tools/ui_audit.py
-424d98cf7dd54f526880ec50b24d548d0edfaf43004d0180bf94789af34e203c  ./tools/ui_pins.json
+8225af3c57cb720b8757c2a9c094b1b103936b674b2dd23bbe080010bd8e6530  ./tools/ui_pins.json
+424d98cf7dd54f526880ec50b24d548d0edfaf43004d0180bf94789af34e203c  ./tools/ui_pins.json.bak
 8c7d479fb0f097b8973042685b4e11b1569875bc7ea23f742e27789e69d0300b  ./tools/unref_analyse.py
 2902b2fc678c3ea606ea231e63c7b6a7f07b7c5f06f0c504b6dbd7cf2465332f  ./tools/unref_integrity.py
 1b77d833edce1abde4988c4c3f45fac23f178d4dda4de429d43716556509eeda  ./tools/v17_accepted_all_drops.txt
