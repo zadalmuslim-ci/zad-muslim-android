@@ -121,6 +121,18 @@ jobs:
           cp "$APK" "out/zad-ciTest-${GITHUB_SHA::7}.apk"
           ls -l out/
 
+      # الرفع قبل الهجوم وبـ always(): الحزمة المبنية لازم تفضل موجودة حتى لو بوابة الهجوم حمّرّت،
+      # عشان الملف يتنزّل ويتقاس. الهجوم بوابة على نفس الملف، مش شرط لوجوده.
+      - name: Upload APK
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zad-ciTest-apk
+          path: |
+            out/zad-ciTest-*.apk
+            attack50.txt
+          if-no-files-found: warn
+
       # 2026-12-11 (طلب محمد: «هاجم بناؤك… واجعل البنية مصفّحة»): الهجمات الخمسون بتشتغل على
       # نفس الـAPK اللي طلع من نفس الشجرة — الشرط اللي السكربت نفسه بيحطه (هجمات ٢٣/٢٤ بتقارن نسخة).
       # أي PASSED = كود خروج ١ = الـCI يحمرّ. ده تصفيح: البوابة بتمنع الرجوع.
@@ -130,12 +142,3 @@ jobs:
           APK="$(ls out/zad-ciTest-*.apk | head -1)"
           python3 tools/attack50_any.py --apk "$APK" --tree . 2>&1 | tee attack50.txt
           echo "ATTACK_EXIT=${PIPESTATUS[0]}"
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: zad-ciTest-apk
-          path: |
-            out/zad-ciTest-*.apk
-            attack50.txt
-          if-no-files-found: error
