@@ -270,7 +270,14 @@ object Registry {
             }) { ZadGlassPage { GharibScreen() } },
             ScreenDef("topics", "الفهرس الموضوعي", {
                 if (!TopicIndex.isLoaded()) TopicIndex.load()
-                need("موضوع", TopicIndex.topicCount())
+                // فشل التحميل مش «تعذّر فتح هذه الشاشة»: الشاشة بتفتح وبتعرض السبب في `topic_fault`.
+                val f = TopicIndex.fault()
+                if (f != null) "الفهرس ما اتقراش" else {
+                    // نص البروب لازم يطابق اللي على الشاشة بالحرف: الشاشة بتطبع «٣١٣ موضوع» بأرقام عربية.
+                    val n = TopicIndex.topicCount()
+                    if (n <= 0) throw IllegalStateException("no data for موضوع")
+                    ar(n) + " موضوع"
+                }
             }) {
                 ZadGlassPage {
                     val dark = Theme22Material.active().mode == "dark"

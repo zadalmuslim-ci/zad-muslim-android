@@ -60,6 +60,8 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
     val results = remember(q, loaded) {
         if (!loaded || q.isBlank()) null else TopicIndex.search(q)
     }
+    // ط٣ مخفية لحد ما المستخدم يضغط «وسّع البحث» — والحالة بترجع مقفولة مع كل استعلام جديد.
+    var wide by remember(q) { mutableStateOf(false) }
     // العقد: كل شاشة بتحمل تاج معرّفها. المعرّف المعتمد `topics` (Screens.kt:271) — عليه بيعتمد
     // `UiTest` بعد `openHomeScreen("topics")`.
     Column(Modifier.fillMaxSize().background(p.bg).padding(horizontal = SkinC.S.gutter).testTag("topics")) {
@@ -94,15 +96,48 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
             Spacer(Modifier.height(SkinC.S.g16))
         } else if (r.empty) {
             Spacer(Modifier.height(SkinC.S.g16))
-            Text(
-                "مفيش نتيجة — الموضوع ده مش في الفهرس",
-                style = SkinC.style(SkinC.Role.BODY, p.inkSoft, fonts),
-                modifier = Modifier.testTag("topic_none"),
-            )
+            Column(Modifier.fillMaxWidth().padding(top = SkinC.S.g16)) {
+                Text(
+                    "مفيش نتايج للموضوع ده",
+                    style = SkinC.style(SkinC.Role.BODY, p.inkSoft, fonts),
+                    modifier = Modifier.testTag("topic_none"),
+                )
+                // أقرب ٣ عناوين بالتطبيع — الشاشة الفاضية ما تسيبش المستخدم تايه.
+                val near = TopicIndex.nearest(q, 3)
+                if (near.isNotEmpty()) {
+                    Text(
+                        "يمكن تقصد:",
+                        style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts),
+                        modifier = Modifier.padding(top = SkinC.S.g8).testTag("topic_near_head"),
+                    )
+                    near.forEachIndexed { i, name ->
+                        Text(
+                            name,
+                            style = SkinC.style(SkinC.Role.BODY, p.ink, fonts),
+                            modifier = Modifier.padding(top = SkinC.S.g4).testTag("topic_near_$i"),
+                        )
+                    }
+                }
+            }
         } else {
+            // الآيات: **ترتيب مصحفي بحت**، الطبقات ما بتحكمش فيها (قرار المالك 2026-12-11: آية بعد آية
+            // بترتيب غير المصحف غلط). الطبقات بتحكم الأبواب والأحاديث بس.
+            val ayat = inMushafOrder(r.ayat.filter { it.tier != 0 })
+            val ahadithRows = tiered(r.ahadith, wide)
+            val abwabRows = tiered(r.abwab, wide)
+            val hiddenThird = r.hiddenThirdTier(0) + r.hiddenThirdTier(1) + r.hiddenThirdTier(2)
             LazyColumn(Modifier.fillMaxSize().testTag("topic_results")) {
-                if (r.ayatCount > 0) item(key = "g_ayat") { GroupHead("آيات", r.ayatCount, p, fonts, "ayat") }
-                val ayat = inMushafOrder(r.ayat)
+                // ٩٤٫٣٪ رقم واحد للملف كله (من تقرير القياس، ٣٠٠ صف) — مرة واحدة فوق، مش على كل نتيجة.
+                item(key = "precision") {
+                    Text(
+                        "دقة الطبقة الأولى ٩٤٫٣٪ — مقيسة على ٣٠٠ صف",
+                        style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts), maxLines = 1,
+                        modifier = Modifier.padding(top = SkinC.S.g8).testTag("topic_precision"),
+                    )
+                }
+                if (r.ayatCount > 0) item(key = "g_ayat") {
+                    GroupHead("آيات", ayat.size, r.ayatCount, 0, r.tierCount(2, 1), r.tierCount(2, 2), p, fonts, "ayat")
+                }
                 items(ayat.size) { i ->
                     val h = ayat[i]
                     Column(Modifier.fillMaxWidth().testTag("topic_ayah_$i")) {
@@ -124,9 +159,11 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
                 }
                 // 2026-12-11: الفهرس الجديد كله آيات (١٤٤٧ موضع كلهم نوع «آية»)، فمجموعة فاضية ما تتعرضش
                 // بعنوان وعدّاد صفر — الشاشة ما تفترضش وجود أنواع مش موجودة في الملف.
-                if (r.ahadithCount > 0) item(key = "g_hadith") { GroupHead("أحاديث", r.ahadithCount, p, fonts, "ahadith") }
-                items(r.ahadith.size) { i ->
-                    val h = r.ahadith[i]
+                if (r.ahadithCount > 0) item(key = "g_hadith") {
+                    GroupHead("أحاديث", ahadithRows.size, r.ahadithCount, r.hiddenThirdTier(1), r.tierCount(1, 1), r.tierCount(1, 2), p, fonts, "ahadith")
+                }
+                items(ahadithRows.size) { i ->
+                    val h = ahadithRows[i]
                     Text(
                         // رقم الحديث في مجموعته ١-based في الفهرس ⇒ يتعرض زي ما هو.
                         h.book + " · " + SkinC.num(h.index),
@@ -135,9 +172,11 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
                     )
                     SkinC.Hairline(p)
                 }
-                if (r.abwabCount > 0) item(key = "g_abwab") { GroupHead("أبواب", r.abwabCount, p, fonts, "abwab") }
-                items(r.abwab.size) { i ->
-                    val h = r.abwab[i]
+                if (r.abwabCount > 0) item(key = "g_abwab") {
+                    GroupHead("أبواب", abwabRows.size, r.abwabCount, r.hiddenThirdTier(0), r.tierCount(0, 1), r.tierCount(0, 2), p, fonts, "abwab")
+                }
+                items(abwabRows.size) { i ->
+                    val h = abwabRows[i]
                     Text(
                         // فهرس القسم في الكتاب ٠-based ⇒ +1 للعرض.
                         h.book + " · " + SkinC.num(h.index + 1),
@@ -146,19 +185,62 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
                     )
                     SkinC.Hairline(p)
                 }
+                if (hiddenThird > 0 && !wide) item(key = "more") {
+                    Column(Modifier.fillMaxWidth().padding(top = SkinC.S.g16).testTag("topic_more_wrap")) {
+                        ZadTextButton({ wide = true }, Modifier.testTag("topic_more")) { Text("وسّع البحث") }
+                        Text(
+                            "نتايج أقل صلة · " + SkinC.num(hiddenThird),
+                            style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts), maxLines = 1,
+                            modifier = Modifier.testTag("topic_more_hint"),
+                        )
+                    }
+                }
+                if (hiddenThird > 0 && wide) item(key = "more_on") {
+                    Text(
+                        "النتايج الأقل صلة معروضة · " + SkinC.num(hiddenThird),
+                        style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts), maxLines = 1,
+                        modifier = Modifier.padding(top = SkinC.S.g16).testTag("topic_more_on"),
+                    )
+                }
                 item(key = "tail") { Spacer(Modifier.height(SkinC.S.g24)) }
             }
         }
     }
 }
 
-/** عنوان مجموعة + عدّادها في سطر واحد — الفصل بالتخطيط مش باللون. */
+/** عنوان مجموعة + عدّادها + شارة الطبقات في سطرين — الفصل بالتخطيط مش باللون. */
 @Composable
-private fun GroupHead(label: String, count: Int, p: SkinC.Pal, fonts: SkinCFonts, tag: String) {
-    Box(Modifier.fillMaxWidth().padding(top = SkinC.S.g16).testTag("topic_group_" + tag)) {
+private fun GroupHead(
+    label: String, shown: Int, total: Int, hidden: Int, tier1: Int, tier2: Int,
+    p: SkinC.Pal, fonts: SkinCFonts, tag: String,
+) {
+    Column(Modifier.fillMaxWidth().padding(top = SkinC.S.g16).testTag("topic_group_" + tag)) {
         Text(
-            label + " · " + SkinC.num(count),
+            label + " · " + SkinC.num(total),
             style = SkinC.style(SkinC.Role.TITLE, p.ink, fonts), maxLines = 1,
         )
+        Text(
+            "ط١ " + SkinC.num(tier1) + " · ط٢ " + SkinC.num(tier2) +
+                " · معروض " + SkinC.num(shown) + " من " + SkinC.num(total) +
+                if (hidden > 0) " · ط٣ مخفي " + SkinC.num(hidden) else "",
+            style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts), maxLines = 2,
+            modifier = Modifier.testTag("topic_group_badge_" + tag),
+        )
     }
+}
+
+/**
+ * صفوف نوع واحد بترتيب الطبقات: ط١ الأول، ط٢ بعدها، وط٣ بس لما «وسّع البحث».
+ * غير المصنّفة (tier = ٠) ما تدخلش القايمة أصلًا.
+ */
+private fun tiered(
+    list: List<TopicIndex.Hit>,
+    wide: Boolean,
+    order: (List<TopicIndex.Hit>) -> List<TopicIndex.Hit> = { it },
+): List<TopicIndex.Hit> {
+    val out = ArrayList<TopicIndex.Hit>(list.size)
+    out.addAll(order(list.filter { it.tier == 1 }))
+    out.addAll(order(list.filter { it.tier == 2 }))
+    if (wide) out.addAll(order(list.filter { it.tier == 3 }))
+    return out
 }

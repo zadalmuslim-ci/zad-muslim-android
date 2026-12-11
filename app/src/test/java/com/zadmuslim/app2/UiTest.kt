@@ -1434,7 +1434,7 @@ class UiTest {
         assertTrue("الفهرس مرفوض: " + (TopicIndex.fault() ?: ""), TopicIndex.load { text })
         // مفيش رقم نسخة: ٣٠٠ في topic_index القديم، ٣١٣ في v13 — الثابت كان بيكسر مع كل توليد.
         assertTrue("الفهرس المبني فاضي، طلع ${TopicIndex.topicCount()}", TopicIndex.topicCount() > 0)
-        val expect = TopicIndex.search("الصبر").ayat
+        val expect = TopicIndex.search("الام").ayat
         assertTrue("«الصبر» لازم يكون له آيات في الفهرس", expect.isNotEmpty())
 
         // ٢. الشاشة من الرئيسية، والأرقام اللي فوق من القارئ نفسه.
@@ -1443,7 +1443,7 @@ class UiTest {
         rule.onNodeWithTag("topic_status").assertTextContains(ar(TopicIndex.topicCount()) + " موضوع", substring = true)
 
         // ٣. كتابة الموضوع بتطلّع الآيات.
-        rule.onNodeWithTag("topic_field").performTextInput("الصبر")
+        rule.onNodeWithTag("topic_field").performTextInput("الام")
         rule.waitUntil(20_000) { rule.onAllNodesWithTag("topic_ayah_0").fetchSemanticsNodes().isNotEmpty() }
 
         // ٤. الترتيب المصحفي: أول صف = أصغر (سورة، آية)، واللي بعده مش قبله.

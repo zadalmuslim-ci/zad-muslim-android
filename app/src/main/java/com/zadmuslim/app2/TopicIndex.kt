@@ -14,12 +14,12 @@ import java.security.MessageDigest
  * كل موضع = varint لفرق المعرّف + بايت درجة؛ المعرّف = نوع × 2^30 + فهرس (٠ قسم · ١ حديث · ٢ آية).
  * البحث بيرجّع **٣ مجموعات منفصلة بعدّاد لكل واحدة** — ممنوع الخلط في قائمة واحدة (شرط المالك).
  *
- * صفر شبكة · قراءة مرة واحدة · التخزين في الرام مقيس ومعلن في [RAM_BYTES].
+ * صفر شبكة · قراءة مرة واحدة · تقدير الرام بيتحسب من الموديل المحمّل نفسه في [ramBytes] (مش رقم ثابت).
  */
 object TopicIndex {
     const val ASSET = "topic_index.js"
-    const val BYTES = 70478
-    const val SHA256 = "696e803f5cdfe84ad1f2a3d1bcbca9c43a4e9bee6dcd533ce1895e987ba0d9d9"
+    const val BYTES = 300073
+    const val SHA256 = "9663e8c59f3a0f24dacff01beea1f29812c3c3cd9645d4b28977332ecad5c7fb"
 
     /** سقف الملف: أي ملف أكبر من ده بيترفض قبل القراءة. */
     /** سقف مواضع الموضوع الواحد (نفس سقف الباني). */
@@ -27,17 +27,38 @@ object TopicIndex {
     /** سقف المعروض في كل مجموعة — العدّاد بيفضل العدد الكلي. */
     const val MAX_SHOWN = 200
     /** الذاكرة المقاسة: ٥٠٦٬٠٠٢ بايت blob + أسماء وصيغ وإزاحات ≈ ٠٫٦ م.ب فوق نص الملف. */
-    const val RAM_BYTES = 1_250_000
 
     const val G_AYAT = 0
     const val G_AHADITH = 1
     const val G_ABWAB = 2
 
-    data class Hit(val group: Int, val book: String, val index: Int, val score: Int)
+    /** طبقة الموضع: ١ و٢ و٣ زي ما هي في بايت الثقة، و٠ = غير مصنّفة (ما تتعرضش). */
+    data class Hit(val group: Int, val book: String, val index: Int, val score: Int, val tier: Int = 0)
+
     data class Results(val ayat: List<Hit>, val ahadith: List<Hit>, val abwab: List<Hit>,
-                       val ayatCount: Int, val ahadithCount: Int, val abwabCount: Int) {
+                       val ayatCount: Int, val ahadithCount: Int, val abwabCount: Int,
+                       /** عدّادات الطبقات: [type * 4 + tier] — المجموع الكلي مش المعروض. */
+                       val tiers: IntArray = IntArray(12)) {
         val total: Int get() = ayatCount + ahadithCount + abwabCount
         val empty: Boolean get() = total == 0
+
+        /** عدد مواضع نوع (٠ أبواب · ١ أحاديث · ٢ آيات) في طبقة (١..٣). */
+        fun tierCount(type: Int, tier: Int): Int =
+            if (type in 0..2 && tier in 0..3) tiers[type * 4 + tier] else 0
+
+        /** الطبقة ٣ لنوع — اللي بتظهر بعد «وسّع البحث». */
+        fun hiddenThirdTier(type: Int): Int = tierCount(type, 3)
+    }
+
+    /**
+     * الطبقة من بايت الثقة — الترميز المعلن من صاحب الفهرس (v15.7):
+     * ط١ ٢٠٠–٢٣٩ · ط٢ ١٢٠–١٥٩ · ط٣ ٤٠–٧٩. أي قيمة برّه المديات دي **غير مصنّفة** (ترجع ٠) وما تتعرضش.
+     */
+    fun tierOf(score: Int): Int = when {
+        score in 200..239 -> 1
+        score in 120..159 -> 2
+        score in 40..79 -> 3
+        else -> 0
     }
 
     class BadAsset(m: String) : Exception(m)
@@ -48,6 +69,10 @@ object TopicIndex {
 
     @Volatile private var model: Model? = null
     @Volatile private var loadFault: String? = null
+    /** عدد المواضع الفعلي — اتعادّ من الـblob مرة واحدة عند التحميل. */
+    @Volatile private var postingsCount = 0
+    /** تقدير الرام من الموديل المحمّل (بايت) — بيتحسب وقت التحميل، مش رقم مكتوب في الكود. */
+    @Volatile private var ramEstimate = 0
 
     /** آخر سبب رفض — الواجهة بتعرضه بدل نتيجة فاضية غامضة. */
     fun fault(): String? = loadFault
@@ -86,8 +111,52 @@ object TopicIndex {
         val had = (root["had"] as? List<*>)?.map { it as? String ?: "" } ?: emptyList()
         val surahs = (root["surahs"] as? List<*>)?.map { it as? String ?: "" } ?: emptyList()
         if (o.size != t.size + 1) throw BadAsset("جدول الإزاحات ${o.size} مقابل ${t.size} موضوعًا")
+        if (x.size != t.size) throw BadAsset("قوايم الصيغ ${x.size} مقابل ${t.size} موضوعًا")
         val blob = b64(p)
         if (o.last() != blob.size) throw BadAsset("آخر إزاحة ${o.last()} مش حجم الـblob ${blob.size}")
+        // كل إزاحة في المدى ومتزايدة (مش آخر واحدة بس زي قبل كده).
+        var lastOff = -1
+        for (k in o.indices) {
+            val v = o[k]
+            if (v < 0 || v > blob.size) throw BadAsset("إزاحة $k خارج المدى: $v (حجم الـblob ${blob.size})")
+            if (v < lastOff) throw BadAsset("جدول الإزاحات مش متزايد عند $k: $v بعد $lastOff")
+            lastOff = v
+        }
+        // مسح واحد: يعدّ المواضع فعلًا، ويتحقق إن كل معرّف بيشاور على مصدر موجود في قوايم الملف.
+        var counted = 0
+        for (ti in t.indices) {
+            var i = o[ti]; val end = o[ti + 1]; var prev = 0
+            while (i < end) {
+                var delta = 0; var shift = 0
+                while (true) {
+                    if (i >= end) throw BadAsset("فارينت مقطوع في الموضوع $ti")
+                    val b = blob[i].toInt() and 0xFF; i++
+                    delta = delta or ((b and 0x7F) shl shift)
+                    if (b and 0x80 == 0) break
+                    shift += 7
+                    if (shift > 28) throw BadAsset("فارينت أطول من ٤ بايت في الموضوع $ti")
+                }
+                prev += delta
+                if (i >= end) throw BadAsset("بايت الدرجة ناقص في الموضوع $ti")
+                i++
+                val type = prev ushr 30
+                val idx = prev and 0x3FFFFFFF
+                val resolves = when (type) {
+                    0 -> idx / 1_000_000 < books.size
+                    1 -> idx / 1_000_000 < hadithBooks.size
+                    2 -> idx / 1000 < surahs.size
+                    else -> false
+                }
+                if (!resolves) throw BadAsset("معرّف $prev في الموضوع $ti بيشاور على مصدر مش موجود (نوع $type)")
+                counted++
+            }
+        }
+        postingsCount = counted
+        var ram = blob.size + o.size * 4 + (books.size + hadithBooks.size + surahs.size) * 24
+        for (name in t) ram += name.length * 2
+        for (row in x) for (name in row) ram += name.length * 2
+        ramEstimate = ram
+        loadFault = null
         return Model(t, x, o, blob, books, had, surahs)
     }
 
@@ -97,14 +166,7 @@ object TopicIndex {
         val q = SearchNorm.norm(query)
         if (q.isEmpty()) return Results(emptyList(), emptyList(), emptyList(), 0, 0, 0)
         val matched = ArrayList<Int>()
-        for (i in m.topics.indices) {
-            var hit = false
-            for (v in m.variants[i]) {
-                val nv = SearchNorm.norm(v)
-                if (nv == q || nv.startsWith(q + " ") || q.startsWith(nv + " ")) { hit = true; break }
-            }
-            if (hit) matched.add(i)
-        }
+        for (i in m.topics.indices) if (matches(q, m.variants[i])) matched.add(i)
         val best = HashMap<Int, Int>()
         for (ti in matched) {
             var i = m.offsets[ti]; val end = m.offsets[ti + 1]; var prev = 0; var seen = 0
@@ -118,21 +180,25 @@ object TopicIndex {
             }
         }
         val ayat = ArrayList<Hit>(); val ahadith = ArrayList<Hit>(); val abwab = ArrayList<Hit>()
+        // عدّادات الطبقات من كل المواضع، مش من المعروض (المعروض مقصوص على MAX_SHOWN).
+        val tierTally = IntArray(12)
         for ((id, sc) in best) {
             val type = id ushr 30
             val idx = id and 0x3FFFFFFF
+            val tier = tierOf(sc)
+            if (type in 0..2) tierTally[type * 4 + tier]++
             when (type) {
-                0 -> abwab.add(Hit(G_ABWAB, m.books.getOrElse(idx / 1_000_000) { "?" }, idx % 1_000_000, sc))
-                1 -> ahadith.add(Hit(G_AHADITH, m.hadithBooks.getOrElse(idx / 1_000_000) { "?" }, idx % 1_000_000, sc))
+                0 -> abwab.add(Hit(G_ABWAB, m.books.getOrElse(idx / 1_000_000) { "?" }, idx % 1_000_000, sc, tier))
+                1 -> ahadith.add(Hit(G_AHADITH, m.hadithBooks.getOrElse(idx / 1_000_000) { "?" }, idx % 1_000_000, sc, tier))
                 // 2026-12-11: الترميز في topic_v11 هو سورة ٠-based × ١٠٠٠ + آية ٠-based (مقيس: بفرضية
                 // ١-based بيطلع ٤١٣ مرجع مستحيل، وبـ٠-based صفر). العرض ١-based، فبنزوّد واحد هنا مرة واحدة
                 // بدل ما كل مستهلك يفتكر. من غيرها المستخدم يشوف «البقرة ٤١» بدل «٤٢».
-                2 -> ayat.add(Hit(G_AYAT, m.surahs.getOrElse(idx / 1000) { "?" }, ayahNumber(idx), sc))
+                2 -> ayat.add(Hit(G_AYAT, m.surahs.getOrElse(idx / 1000) { "?" }, ayahNumber(idx), sc, tier))
             }
         }
         ayat.sortByDescending { it.score }; ahadith.sortByDescending { it.score }; abwab.sortByDescending { it.score }
         return Results(ayat.take(MAX_SHOWN), ahadith.take(MAX_SHOWN), abwab.take(MAX_SHOWN),
-                       ayat.size, ahadith.size, abwab.size)
+                       ayat.size, ahadith.size, abwab.size, tierTally)
     }
 
     /** أسماء الكتب/الأحاديث/السور — الواجهة بتعرضها مع الموضع. */
@@ -142,6 +208,48 @@ object TopicIndex {
     fun bookName(i: Int): String = model?.books?.getOrNull(i) ?: "?"
     fun hadithBookName(i: Int): String = model?.hadithBooks?.getOrNull(i) ?: "?"
     fun surahName(i: Int): String = model?.surahs?.getOrNull(i) ?: "?"
+    /**
+     * مطابقة الاستعلام على صيغ الموضوع بعد التطبيع: مساواة، أو بداية كلمة، أو **احتواء**
+     * (الاستعلام جوّه العنوان) — عشان «صبر» يلاقي «الصبر»، و«حج» يلاقي «الحج» و«الحجر».
+     * شرط المالك 2026-12-11: المساواة التامة لوحدها كانت بترجّع صفر لكلمة من غير «ال».
+     */
+    private fun matches(q: String, variants: List<String>): Boolean {
+        for (v in variants) {
+            val nv = SearchNorm.norm(v)
+            if (nv == q || nv.startsWith(q + " ") || q.startsWith(nv + " ") || nv.contains(q)) return true
+        }
+        return false
+    }
+
+    /**
+     * أقرب ٣ عناوين موضوعات لاستعلام مفيش له نتايج — الاقتراح في الشاشة الفاضية.
+     * مسافة تحرير على النص المطبَّع (٣١٣ عنوانًا، فالحساب رخيص)، والأقرب الأول.
+     */
+    fun nearest(query: String, limit: Int = 3): List<String> {
+        val m = model ?: return emptyList()
+        val q = SearchNorm.norm(query)
+        if (q.isEmpty()) return emptyList()
+        val scored = ArrayList<Pair<Int, String>>(m.topics.size)
+        for (t in m.topics) scored.add(editDistance(q, SearchNorm.norm(t)) to t)
+        scored.sortBy { it.first }
+        return scored.take(limit).map { it.second }
+    }
+
+    private fun editDistance(a: String, b: String): Int {
+        if (a == b) return 0
+        var prev = IntArray(b.length + 1) { it }
+        var cur = IntArray(b.length + 1)
+        for (i in 1..a.length) {
+            cur[0] = i
+            for (j in 1..b.length) {
+                val cost = if (a[i - 1] == b[j - 1]) 0 else 1
+                cur[j] = minOf(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost)
+            }
+            val swap = prev; prev = cur; cur = swap
+        }
+        return prev[b.length]
+    }
+
     fun topicCount(): Int = model?.topics?.size ?: 0
 
     /**
@@ -149,7 +257,14 @@ object TopicIndex {
      * (الإضافة الوحيدة على الملف: كان فيه `topicCount()` بس، فالشاشة كانت هتعرض عدد ومش تعرض الأسماء.)
      */
     fun topics(): List<String> = model?.topics ?: emptyList()
-    fun postings(): Int = model?.offsets?.let { it.last() } ?: 0
+    /**
+     * عدد المواضع الفعلي — بيتعدّ من الـblob وقت التحميل.
+     * قبل كده كان بيرجّع `offsets.last()`، وده **حجم الـblob بالبايت** مش عدد المواضع (العيب اللي اتقال في الهجوم).
+     */
+    fun postings(): Int = postingsCount
+
+    /** تقدير الرام من الموديل المحمّل (blob + الإزاحات + نصوص الموضوعات والصيغ والمصادر). */
+    fun ramBytes(): Int = ramEstimate
 
 
     // ======================= إضافات 2026-12-11 (بند الفهرس الموضوعي) =======================
@@ -173,12 +288,7 @@ object TopicIndex {
         val q = SearchNorm.norm(query)
         if (q.isEmpty()) return 0
         var n = 0
-        for (i in m.topics.indices) {
-            for (v in m.variants[i]) {
-                val nv = SearchNorm.norm(v)
-                if (nv == q || nv.startsWith(q + " ") || q.startsWith(nv + " ")) { n++; break }
-            }
-        }
+        for (i in m.topics.indices) if (matches(q, m.variants[i])) n++
         return n
     }
 
