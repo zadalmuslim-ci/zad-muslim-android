@@ -3,6 +3,7 @@ package com.zadmuslim.app2
 
 import android.content.Context
 import java.io.File
+import android.system.Os
 
 /**
  * Content packs. The APK carries two packs (no permissions needed):
@@ -232,14 +233,44 @@ object Packs {
         return v
     }
 
+    /**
+     * 2026-12-11: الثقة بالختم الموقّع بدل هاش ٣٣٩ ميجا في كل إقلاع.
+     *
+     * الختم (`CorpusStamp`) موقّع بـHMAC بمفتاح الجهاز، وفيه بصمة الملف وطوله. لو الملف ما اتغيّرش بعده
+     * (`ctime` ≤ وقت كتابة الختم) والختم شايل **بصمة البناء** (`corpusPin` = `CorpusImport.EXPECTED_SHA`)
+     * فالثقة بيه بتحفظ نفس الربط اللي الهاش الكامل بيعمله، من غير قراءة الملف كله.
+     *
+     * الحدود: الثقة دي مشوبة. بتمنع العبث العادي (ملف مستبدل، sidecar مستبدل، ملف أحدث من الختم)،
+     * **مش مهاجم بصلاحيات root** — اللي يقدر يكتب في مجلد التطبيق ويعدّل `ctime` يقدر على أي حاجة.
+     * مفيش فحص في التطبيق بيمنع ده، والكود ده مش بيدّعي عكسه.
+     *
+     * أي حالة مش واضحة (ختم غايب، `Os.stat` بيرمي، طول مختلف، بصمة الختم ≠ بصمة البناء) ⇒ **هاش كامل**.
+     * الافتراضي الآمن هو الهاش، مش الثقة.
+     */
     private fun corpusVerdictUncached(ctx: Context, f: File): String? {
         val stamp = corpusStamp(ctx)
         val text = Guard.safe("corpus-stamp-read", null as String?) { if (stamp.isFile) stamp.readText() else null }
             ?: return "no stamp"
+        val signed = CorpusStamp.authentic(text, KeyHolder.keys::hmac)
+        val bound = if (signed) CorpusStamp.binding(text) else null
+        if (signed) {
+            bound ?: return "stamp unreadable"
+            if (bound.second != f.length()) return "length does not match the stamp"
+            // st_ctime بالثواني وst_ctime_nsec بالنانو — الوحدة هنا بتقلب الفحص كله لو غلطت.
+            val ctimeMs = Guard.safe("corpus-ctime", 0L) {
+                val st = Os.stat(f.path)
+                st.st_ctime * 1000L + st.st_ctime_nsec / 1_000_000L
+            } ?: 0L
+            if (CorpusFastPath.verdict(bound.first, bound.second, stamp.lastModified(), f.length(), ctimeMs, corpusPin)
+                == CorpusFastPath.Verdict.TRUST_STAMP) {
+                ErrLog.log("PACKS", "corpus accepted on the signed stamp: unchanged since verification, no full hash")
+                return null
+            }
+        }
         val t0 = System.nanoTime()
         val sha = Guard.safe("corpus-sha", null as String?) { SafeRead.sha256(f) } ?: return "corpus unreadable"
         ErrLog.log("PACKS", "corpus hash measured in " + ((System.nanoTime() - t0) / 1_000_000) + " ms")
-        if (!CorpusStamp.authentic(text, KeyHolder.keys::hmac)) {
+        if (!signed) {
             // ترقية مرة واحدة: ختم النسخة القديمة (بلا توقيع) بيتقبل **بس** لو بصمة الملف كامل مطابقة للـpin،
             // وبعدها بيتكتب موقّع. من غير ده كل من استورد قبل التحديث كانت مكتبته هتختفى.
             val legacy = CorpusStamp.legacyBinding(text) ?: return "stamp not signed by this device"
@@ -253,9 +284,8 @@ object Packs {
             }
             return null
         }
-        val bound = CorpusStamp.binding(text) ?: return "stamp unreadable"
-        if (bound.second != f.length()) return "length does not match the stamp"
-        if (!bound.first.equals(sha, true)) return "hash does not match the stamp"
+        val b = bound ?: return "stamp unreadable"
+        if (!b.first.equals(sha, true)) return "hash does not match the stamp"
         if (!sha.equals(corpusPin, true)) return "hash does not match the build pin"
         return null
     }
