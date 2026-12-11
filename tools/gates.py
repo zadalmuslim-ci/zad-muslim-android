@@ -4224,6 +4224,10 @@ def G127(root):
                     break
     if hits:
         return False, "مكتبات سطح المكتب في مدخل أندرويد: " + " · ".join(hits[:6])
+    # 2026-12-12 (R20): بوابة بتقول PASS وهي ما قاستش = بوابة بتكذب. على شجرة فاضية مفيش ملف
+    # فمتقدرش تقول «صفر استيراد» — دي N/A بسبب مكتوب، مش PASS.
+    if scanned == 0:
+        return None, "صفر ملف كوتلن في app/src/androidTest وrig — مفيش حاجة تتقاس (N/A مش PASS)"
     return True, "ملفات مفحوصة=%d · صفر استيراد سطح مكتب" % scanned
 
 
@@ -4234,12 +4238,12 @@ GATES.append(("G127", "مفيش مكتبة سطح مكتب في مدخل android
 # و`gate_owners.py --check-patch X --author Y` بيرفض پاتش بيلمس ملف مش بتاع صاحبه.
 import gate_owners as _g128
 GATES.append(("G128", _g128.NAME, _g128.gate_owners))
-CANARY.update(_g128.CANARY)
+CANARY["G128"] = _g128.CANARY["G128"]
 
 # ===== G129: المدن — إحداثي متحقق لكل مدينة، ومفيش مدينة بره مصر، والعدد ما ينقصش =====
 import gate_cities as _g129
 GATES.append(("G129", _g129.NAME, _g129.gate_cities))
-CANARY.update(_g129.CANARY)
+CANARY["G129"] = _g129.CANARY["G129"]
 CANARY.update(_g125.CANARY)
 
 # 2026-12-12: مانيفست حزمة المصحف مولَّد من بايتات الحزمة، وأي انحراف = أحمر.
