@@ -337,6 +337,13 @@ fun App(quran: List<Surah>) {
     }
     val nt = Nav.target
     if (nt != null && open?.id != nt) { open = defs.firstOrNull { it.id == nt } }
+    // 2026-12-11: كبير وواضح — مفتاح محفوظ ⇒ التطبيق يفتح على الشاشة الكبيرة زي ما المستخدم سابه.
+    // القراءة هنا هي «نقطة الدخول» اللي بتخلّي الحفظ له معنى بعد إغلاق التطبيق.
+    LaunchedEffect(Unit) {
+        if (BigClearPrefs.isOn() && open == null && Nav.target == null) {
+            open = defs.firstOrNull { it.id == "bigclear" }
+        }
+    }
     val o = open
     // بند M4 (الحركة): انتقال واحد لكل الشاشات — cross-fade بمدة ZadMotion.SWITCH_MS بين الرئيسية وأى شاشة
     // وبين شاشة وشاشة، وجوّاه صعود/تكبير المحتوى الداخل بمواصفة ZadMotion. مفيش شاشة بتظهر فجأة،
