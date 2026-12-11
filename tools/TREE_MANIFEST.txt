@@ -986,7 +986,7 @@ d909258e48bac933a5c9c23e24773727de5446e3ed9019819a597edc68aac7c8  ./app/src/test
 136955881ef4dad10143629906f6754b2bb3b55246b39d1db7797808d06fcb38  ./app/src/test/java/com/zadmuslim/app2/WidgetTest.kt
 4bb89452c71ca620dd47b0d178b99869c6bc60e4658bc04cd2ac6fd0874f126b  ./app/src/test/java/com/zadmuslim/app2/WordTapTest.kt
 f77de5859a296af8fb42379e1888ac10cf4a9039a487fcf27fa55e5a60822674  ./app/src/test/java/com/zadmuslim/app2/WriteRefusalTest.kt
-1f9168e915d11199cee36ebfa99503c99675bd79e0154dedcde06d674d95c36f  ./app/src/test/java/com/zadmuslim/app2/ZadButtonTest.kt
+c55632f8260d4f60c83ae7827505049bc80b22f9253313606023544896bc8dd1  ./app/src/test/java/com/zadmuslim/app2/ZadButtonTest.kt
 d4a2076fd5719097ef7a9f88fb615f9850f1a1484bd557925c42f35e0a823763  ./app/src/test/java/com/zadmuslim/app2/ZadDesignTest.kt
 a2822e3e48f61682d2a6a00f2de6d59955eba998f6899cef3670729d5ec93e56  ./app/src/test/java/com/zadmuslim/app2/ZadDockTest.kt
 a554db4a0832e6b3ed08d9431b1879a57ad98798d032a97aadc95fbfb78a6831  ./app/src/test/java/com/zadmuslim/app2/ZadIdentityTest.kt
