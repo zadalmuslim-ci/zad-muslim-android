@@ -164,6 +164,12 @@ object MushafFlow {
     const val HEIGHT_FILL = 0.94f
 
     /**
+     * V96: السطر اللي عرضه الطبيعي أقل من النسبة دي من عرض السطر بيتوسّط بدل ما يتشد.
+     * الرقم من المطبوع: نهايات السور والصحف متوسّطة، مش متمدّدة لآخر السطر.
+     */
+    const val CENTRE_BELOW = 0.75f
+
+    /**
      * كسر السطور: أطول بادئة كلمات بتدخل العرض، والكلمة ما بتتكسرش.
      * [breaks] مواضع إجبارية لبداية سطر جديد (سطر البسملة). كلمة أعرض من السطر بتاخد سطر لوحدها.
      */
@@ -493,7 +499,13 @@ object MushafFlow {
         }
         return ranges.map { r ->
             val raw = tokens.subList(u[r.first].from, u[r.last].to + 1).joinToString(" ")
-            val centre = u[r.first].basmala && r.first == r.last
+            val lone = u[r.first].basmala && r.first == r.last
+            // V96 (مراجعة المصحف): السطر القصير بطبيعته — آخر سورة أو آخر الصفحة — بيتوسّط زي المطبوع،
+            // مش بيتشدّ بالكشيدة لحد ما يقرب من العرض. قبل كده كان بيطلع ناقص عن الشبكة (ص٦٠٤ س١٠
+            // ناقص ٢٢٫١٦دب) لأن الكشيدة عندها سقف KASHIDA_MAX، فالسطر اللي محتاج أكتر من السقف بيفضل ناقص.
+            // العتبة ٠٫٧٥ مقاسة على خرائط الصفحات: ١٨٧ سطر من ٨٨٢٠ تحت ٠٫٧٥×وسيط الحروف، وكلهم
+            // نهايات سور/صفحات — ودي السطور اللي المطبوع بيوسّطها فعلًا.
+            val centre = lone || measure(raw) < maxWidth * CENTRE_BELOW
             PageLine(if (centre) raw else justify(raw, maxWidth, measure, delta, wide), centre)
         }
     }
