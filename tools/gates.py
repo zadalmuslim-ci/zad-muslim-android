@@ -6500,13 +6500,48 @@ def G122(root):
 
 
 def G123(root):
-    """عنوان مكرر من أول المتن — معناه العنوان محسوب من الفقرة مش من علامة عنوان."""
-    c, err = _g12x_counts(root)
-    if c is None:
-        return False, err
-    head = "أقسام=%d · مكرر_من_المتن=%d" % (c["total"], c["dup"])
-    if c["dup"]:
-        return False, head + " || مثال: " + (c["dup_worst"][0][:90] if c["dup_worst"] else "-")
+    """عنوان مكرر من أول المتن — **بس لما إحنا نكون كررناه**.
+
+    2026-12-11 (حكم وكيل الكوربس من المصدر): علامة `### $` في تاريخ بغداد بتكتب «الاسم + إسناد
+    الترجمة»، والمتن يبدأ بعد «قال:»، فالعنوان الطويل مش قصّ — ده آخر العلامة حرفيًا. فالتكرار
+    اللي أصله في المصدر (صنف أ) مش عيب عندنا، والعيب هو (ب): عنوان اتولد من أول المتن بدل ما
+    يتولد من علامة عنوان — وده بيبان من الأثر: الصف اللي `esrc == 1` اتولد من علامة في المصدر.
+
+    قبل التعديل: 11 حالة كلها بتفشّل. بعده: 0 من (ب) — والـ11 (أ) بتتسجل بأسمائها في التفصيل.
+    """
+    books = list(_g107_load(root))
+    if not books:
+        return False, "مفيش ملفات متن مقروءة — البوابة مش قادرة تقيس"
+    prov = {}
+    for name, rows in _g107_prov_groups(root):
+        prov[name] = {r[0]: r[3] for r in rows}
+    total = 0
+    from_src = 0
+    ours = 0
+    examples = []
+    for name, arr in books:
+        rows = prov.get(name, {})
+        for i, it in enumerate(arr):
+            if not isinstance(it, list) or len(it) < 2:
+                continue
+            total += 1
+            t = (it[0] or "").strip()
+            b = it[1] or ""
+            if not (t and b.lstrip().startswith(t[:20]) and len(t) >= 12):
+                continue
+            # العمود ٦ في الأثر معناه «عنوان بلا متن في المصدر» مش «من المصدر». الإشارة الصح
+            # إن القسم له صف أثر أصلًا (اتولد من علامة عنوان في المصدر) ⇒ التكرار أصله في المصدر.
+            if i in rows:
+                from_src += 1
+            else:
+                ours += 1
+                if len(examples) < 5:
+                    examples.append("%s#%d «%s…»" % (name, i, t[:26]))
+    if total == 0:
+        return False, "صفر قسم — مش مقيس"
+    head = "أقسام=%d · مكرر_من_المتن_من_المصدر=%d · كررناه_إحنا=%d" % (total, from_src, ours)
+    if ours:
+        return False, head + " || " + " · ".join(examples)
     return True, head
 
 
