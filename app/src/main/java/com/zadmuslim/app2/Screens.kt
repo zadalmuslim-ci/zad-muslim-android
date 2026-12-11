@@ -22,6 +22,7 @@ import com.zadmuslim.app2.deeds.DeedCalendar
 import com.zadmuslim.app2.deeds.DeedsStore
 import zadcore.Coptic
 import zadcore.Hijri
+import zadcore.Hifz
 import zadcore.PrayerCalc
 import zadcore.Wisdom
 import java.util.Calendar

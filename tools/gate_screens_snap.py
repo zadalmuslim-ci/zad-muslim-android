@@ -25,6 +25,7 @@
 الخروج: 0 PASS · 1 FAIL · 2 N/A
 """
 import json
+import re
 import os
 import shutil
 import sys
@@ -34,9 +35,11 @@ SNAP = os.path.join("app", "src", "main", "assets", "screens_snap.json")
 ASSETS = os.path.join("app", "src", "main", "assets")
 MANIFEST_ALL = os.path.join("tools", "MANIFEST_ALL.tsv")
 
-# مقيس عند صاحب الشجرة على 61053f1: ٦٣٤ إجمالي − ٧٣ مكتوبة باليد − ٥٠ ليها مسار.
-# ثابت مُنسوب مش محسوب: الحساب هنا بيدوّر على GenEntry في شجرة تانية وبيدي رقم تاني.
-NEED_DEFAULT = 556
+# 2026-12-11 (قرار المالك): المولّدة المسجّلة = اللي ليها نص في snap + اللي ليها مسار في LegacyRoutes.
+# على 9e845a0: ٣٣٥ GenEntry − ٢٢ مملوكة لشاشة يدوية = ٣١٣، منها ٣٣ بنص (دي اللي البوابة بتقيسها)
+# و٥٠ بمسار في LegacyRoutes ⇒ ٨٣ مولّدة مسجّلة. الـ٢٣٠ الباقية مش بتتسجّل أصلًا فمش داخلة الحساب.
+# الـ٢٣٠ الباقية مش بتتسجّل أصلًا (genDefs) فمفيش «محتاج» بيتسأل عنها هنا.
+NEED_DEFAULT = 33
 
 
 def _hex64(s):
@@ -108,6 +111,18 @@ def _bad_file(name):
     if norm.startswith("../") or norm == ".." or "/../" in norm:
         return "file فيه هروب من الأصول: %s" % name
     return None
+
+
+def gen_entry_ids(root):
+    """ids الـGenEntry من Gen713.kt — عشان مفتاح في snap مش موجود فيهم يبقى ميت."""
+    p = os.path.join(root, "app", "src", "main", "java", "com", "zadmuslim", "app2", "Gen713.kt")
+    if not os.path.isfile(p):
+        return None
+    try:
+        with open(p, encoding="utf-8", errors="replace") as f:
+            return set(re.findall(r'GenEntry\("([^"]+)"', f.read()))
+    except Exception:
+        return None
 
 
 def run(root, need=NEED_DEFAULT):

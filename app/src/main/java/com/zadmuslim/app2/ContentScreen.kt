@@ -56,6 +56,17 @@ object SnapReader {
         return listOf(FALLBACK)
     }
 
+    /**
+     * 2026-12-11 (قرار المالك): هل الشاشة المولّدة دي عندها نص فعلًا؟ نفس شرط [lines] بالحرف —
+     * مدخل موجود، و`l` قائمة نصوص، وفيه سطر مش فاضي. الشاشة اللي إجابتها `false` **مبتتسجّلش**،
+     * لأنها كانت بترسم [FALLBACK] والسبب بيضيع في اللوج.
+     */
+    fun hasText(id: String): Boolean = Guard.safe("snap-has:$id", false) {
+        val e = Jx.map(Snaps.map[id]) ?: return@safe false
+        val l = Jx.strings(e["l"]) ?: return@safe false
+        l.isNotEmpty() && l.any { it.isNotBlank() }
+    }
+
     fun total(id: String): Int = Guard.safe("snap-total:$id", 0) {
         val e = Jx.map(Snaps.map[id]) ?: return@safe 0
         Jx.int(e["n"]) ?: 0

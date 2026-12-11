@@ -20,8 +20,21 @@ object Snaps {
 }
 
 
+/**
+ * 2026-12-11 (قرار المالك، مكتوب هنا كقاعدة دائمة): **مفيش `ScreenDef` بيتسجّل وهو معروف إنه هيرسم
+ * `SnapReader.FALLBACK`.** لو النص مش موجود، الشاشة مش موجودة.
+ *
+ * السبب: ٢٣٠ شاشة مولّدة مالهاش نص في `screens_snap.json` ومالهاش مسار في `LegacyRoutes`، وكانت
+ * بتفتح على «تعذّر تحميل محتوى هذه الشاشة» — رسالة تقول للمستخدم «فيه حاجة بايظة» في تطبيق سليم.
+ *
+ * `GEN_ENTRIES` بتفضل زي ما هي (٣٣٥): البيانات تفضل، الظهور يتوقف. الرجوع لأي شاشة = سطر واحد
+ * لما يبقى لها نص أو مسار.
+ */
 fun genDefs(skip: Set<String>): List<ScreenDef> =
-    GEN_ENTRIES.filter { it.id !in skip }.map { g -> ScreenDef(g.id, g.probe.takeIf { it.isNotBlank() && it != "undefined" } ?: "شاشة إضافية", { g.probe }) {
+    GEN_ENTRIES
+        .filter { it.id !in skip }
+        .filter { SnapReader.hasText(it.id) || LegacyRoutes.destinations.containsKey(it.id) }
+        .map { g -> ScreenDef(g.id, g.probe.takeIf { it.isNotBlank() && it != "undefined" } ?: "شاشة إضافية", { g.probe }) {
         val route = LegacyRoutes.destinations[g.id]
         if (route != null) RoutedLegacyScreen(g.id, route, g.probe) else ContentScreen(g.id)
     } }

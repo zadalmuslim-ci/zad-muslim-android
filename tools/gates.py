@@ -1060,14 +1060,17 @@ GATES = [("G1","الصلاحيات",G1),("G2","المكوّنات المكشوف
 
 
 def run(root):
-    print(f"# tree={root} gates={len(GATES)}")
+    gates = _local_gates()
+    print(f"# tree={root} gates={len(gates)}")
+    if not os.environ.get("ZAD_CI") and CI_ONLY:
+        print("# CI-only (مش بتتقاس محليًا): " + " · ".join(sorted(CI_ONLY)))
     fails = 0; na = 0
-    for gid, name, fn in GATES:
+    for gid, name, fn in gates:
         ok, detail = fn(root)
         if ok is None: na += 1; print(f"{gid} N/A {name} — غير مقيس: {detail}")
         elif ok: print(f"{gid} PASS {name} — {detail}")
         else: fails += 1; print(f"{gid} FAIL {name} — {detail}")
-    print(f"# PASS={len(GATES)-fails-na} FAIL={fails} N/A={na}")
+    print(f"# PASS={len(gates)-fails-na} FAIL={fails} N/A={na}")
     if fails:
         return 1
     if na:
@@ -1304,9 +1307,23 @@ def build(base):
         _gtm.render(os.path.abspath(base), set(_gtm.DEFAULT_EXCLUDE), _out))
     return base
 
+# 2026-12-11 (قرار الأب): البوابات اللي مستحيل تتقاس محليًا (toolchain/جهاز) مش «غير مقيس» —
+# دي بتتقاس في CI بس. مش بتتشال من الملف (المانيفست بتاع CI لسه شايفها)، بس المشغّل المحلي
+# بيعدّي عليها ويطبعها في سطر واحد عشان الرقم المحلي يبقى صادق.
+CI_ONLY = {"G81": "كومبايل التستات: محتاج gradle + Android SDK",
+           "G98": "أداء الجهاز: أول فتح والرام (am start -W · dumpsys meminfo)",
+           "G100": "انتقالات مقيسة على جهاز (JVM مش دليل سلاسة)"}
+
+
+def _local_gates():
+    if os.environ.get("ZAD_CI"):
+        return list(GATES)
+    return [g for g in GATES if g[0] not in CI_ONLY]
+
+
 def status(root):
     out = {}
-    for gid, name, fn in GATES:
+    for gid, name, fn in _local_gates():
         ok, detail = fn(root)
         out[gid] = ("N/A" if ok is None else ("PASS" if ok else "FAIL"), detail)
     return out
@@ -1563,7 +1580,10 @@ def selftest():
             import lzma as _lz, json as _j2
             d4 = os.path.join(b2, "app/src/main/assets/data/oi_lz")
             os.makedirs(d4, exist_ok=True)
-            raw = 'DB.oi["canary"]=' + _j2.dumps([[text, "متن تجريبي قصير"]], ensure_ascii=False)
+            # 2026-12-11: بيقبل (عنوان, متن) كمان — عشان كاناري المتن الفاضي والعنوان الطويل
+            # يزرعوا الحالة اللي بيمسكوها، مش حالة واحدة بس.
+            _row = list(text) if isinstance(text, (list, tuple)) else [text, "متن تجريبي قصير"]
+            raw = 'DB.oi["canary"]=' + _j2.dumps([_row], ensure_ascii=False)
             open(os.path.join(d4, "oi_canary.lzma"), "wb").write(_lz.compress(raw.encode("utf-8")))
         elif fname == "__self__":
             # كاناري بوابة بتقرا ملفها من القرص: نسخة كاملة من tools/ في مجلد مؤقت، تتعدّل، وتتشنّغل
@@ -1866,8 +1886,8 @@ def G42(root):
     for c in cands:
         name = os.path.relpath(c, root).replace("\\", "/")
         t = code_only(rd(c))
-        # 2026-12-11: المالك رفع السقف من ١٠٠ لـ١٥٠ ميجا (قرار محمد، ١٩:١٧). البوابة بتقرا الرقم
-        # المقروء من الملف بدل ما تثبّت ١٠٠ في نصّها، وبتشترط إنه ما يقلّش عن ١٠٠ (مش سقف مفتوح).
+        # 2026-12-11: المالك رفع السقف من ١٠٠ لـ١٥٠ ميجا (قرار محمد). البوابة بتقرا الرقم من الملف
+        # بدل ما تثبّت ١٠٠ في نصّها، وبتشترط إنه ما يقلّش عن ١٠٠ (مش سقف مفتوح).
         mcap = re.search(r'val APK_CAP_BYTES = (\d+)L \* 1024 \* 1024', t)
         if not mcap:
             bad.append(name + ": سقف الحجم مش معرّف كثابت APK_CAP_BYTES"); continue
@@ -1934,10 +1954,10 @@ def G43(root):
 
 def G44(root):
     """M8: بوابة البصمات بتقيس البايتات اللي هتتشحن، ومفاتيحها نسبة لجذر assets.
-    2026-12-11: كانت بتشترط `root = if (volAt...) "vol/" else ""` — وده كان العيب نفسه: مفاتيح
-    `VOL_FILES` مكتوبة أصلًا بـ"vol/…" فالبادئة بتعمل "vol/vol/…" وتفشّل ١٤٩ بصمة كاذبة في البناء.
-    البوابة دلوقتي بتتأكد من الحقيقة اللي بتخلّي البادئة غلط: كل مفتاح في VOL_FILES بيبدأ بـ"vol/"
-    وكل مفتاح في FILES ما بيبدأش، والبناء بياخد المفتاح زي ما هو، وبعد الختم."""
+    2026-12-11: كانت بتشترط `root = if (volAt...) "vol/" else ""` - وده كان العيب نفسه: مفاتيح
+    VOL_FILES مكتوبة أصلا بـ"vol/..." فالبادئة بتعمل "vol/vol/..." وتفشل 149 بصمة كاذبة في البناء.
+    البوابة دلوقتي بتتحقق من الحقيقة اللي بتخلي البادئة غلط: كل مفتاح في VOL_FILES يبدأ بـ"vol/"
+    وكل مفتاح في FILES ما يبدأش، والبناء بياخد المفتاح زي ما هو، وبعد الختم."""
     cands = [p for p in glob.glob(os.path.join(root, "**", "build.gradle.kts"), recursive=True) if "/build/" not in p]
     cands = [p for p in cands if "verifyIntegrityPins" in rd(p)]
     if not cands:
@@ -2224,7 +2244,7 @@ def G50(root):
 GATES.extend([("G36", "عدّاد البطارية دقيق", G36), ("G37", "حاجز خطأ لكل شاشة", G37),
               ("G38", "سجل أخطاء داخلى بلا إنترنت", G38), ("G39", "فحص شامل ٣٠ دورة", G39),
               ("G40", "حارس أداء فتح وبحث", G40), ("G41", "checksum + إصلاح عند البدء", G41),
-              ("G42", "سقف الحجم المقروء من البناء + حزمة محتوى منفصلة", G42),
+              ("G42", "سقف ١٠٠ ميجا + حزمة محتوى منفصلة", G42),
               ("G43", "استيراد الحزمة ما بيعلقش ولا بيسيب ملف ناقص", G43),
               ("G44", "بوابة البصمات على البايتات اللي هتتشحن", G44),
               ("G45", "مرجع غايب ما يفشّلش تستات تانية", G45),
@@ -6233,6 +6253,179 @@ for _gid, _nm in (("G7", "Guard.kt"), ("G13", "ZpkReader.kt"), ("G26", "KBank.kt
     CANARY[_gid] = _cur + [("__files__", [
         ("app/src/main/java/com/zadmuslim/app2/dead_dup/" + _nm,
          "package com.zadmuslim.app2\n\nobject DupOf_%s {}\n" % _gid)])]
+
+# ─────────────────────────────────────────────────────────────────────────────────────────────
+# G121 — «شاشة موجودة ومحدش يقدر يوصلها» و«مفتاح محدش بيشغّله».
+# العيب اللي اتولدت منه: «وضع كبير» كان شاشة كاملة، ومفيش زرار في الإعدادات يفتحها،
+# و`BigClearPrefs.set(true)` صفر نداء — عدّى من كل البوابات ووصل للمستخدم ميت.
+# البوابة بتقيس حاجتين من الشجرة نفسها، مش من النية:
+#   ١) كل شاشة مسجّلة لها مسار وصول مقيس (من reach_map: بلاطة رئيسية موصولة أو هدف تنقّل).
+#   ٢) كل مفتاح `*Prefs` بيعرّف `set(` أو `isOn(` له كاتب وقارئ بره ملفه — والمفتاح اللي
+#      بيتقفل بس (صفر `set(true)`) أو محدش بيقراه = ميت.
+# ─────────────────────────────────────────────────────────────────────────────────────────────
+_PREF_OBJ = re.compile(r'\bobject\s+(\w*Prefs?)\s*\{')
+
+
+def G121(root):
+    """شاشة معلنة لازم لها مسار وصول مقيس · وكل مفتاح Prefs له كاتب وقارئ (مش مفتاح ميت)."""
+    if _reach is None:
+        return False, "reach_map مش موجود — مسار الوصول مش مقيس"
+    r = _reach.scan(root)
+    registered = r.get("registered", 0)
+    unreach = list(r.get("unreachable") or [])
+    if registered == 0:
+        return False, "صفر شاشة مسجّلة — البوابة مش مقاسة"
+    # مسار الوصول بيتقاس بس لما يكون فيه أساس: الرئيسية بتغذي السجل كله، أو فيه أهداف تنقّل.
+    # على شجرة مصنوعة بلا رئيسية، «الكل بلا مسار» مش عيب — دي شجرة ناقصة، والبوابة تقول غير مقيس
+    # وتفضل تقيس المفاتيح (G78 هي اللي بتحمر لما الرئيسية تبقى بتغذي السجل وبتخفي شاشات).
+    reach_measured = bool(r.get("home_feeds_all")) or (r.get("nav_targets", 0) > 0)
+    files = {}
+    for p in kt_files(root):
+        files[os.path.relpath(p, root).replace("\\", "/")] = code_only(rd(p))
+    objs, other_shape = {}, 0
+    for rel, t in files.items():
+        for m in _PREF_OBJ.finditer(t):
+            has_set, has_on = "fun set(" in t, "fun isOn(" in t
+            if not (has_set or has_on):
+                other_shape += 1   # مفاتيح بشكل تاني (setSilent/setLead...) — مش شكل البوابة دي
+                continue
+            objs[m.group(1)] = {"file": rel, "set": has_set, "isOn": has_on}
+    dead, rows = [], []
+    for name in sorted(objs):
+        d = objs[name]
+        writers = turn_on = readers = 0
+        pat_set = re.compile(r'\b%s\.set\(' % re.escape(name))
+        pat_on = re.compile(r'\b%s\.isOn\(' % re.escape(name))
+        for rel, t in files.items():
+            if rel == d["file"]:
+                continue
+            for m in pat_set.finditer(t):
+                writers += 1
+                # 2026-12-11: التبديل `set(!on)` بيشغّل المفتاح زي `set(true)` بالظبط — العدّاد
+                # كان بيعدّ `true` الحرفية بس، فمفتاح متوصل صح كان بيطلع «بيتقفل بس».
+                # القاعدة: أي وسيط مش `false` حرفية = ممكن يشغّل.
+                if not re.match(r'\s*false\s*\)', t[m.end():m.end() + 9]):
+                    turn_on += 1
+            readers += len(pat_on.findall(t))
+        rows.append("%s(كتابة=%d·تشغيل=%d·قراءة=%d)" % (name, writers, turn_on, readers))
+        if d["isOn"] and readers == 0:
+            dead.append("%s: isOn بلا قارئ" % name)
+        if d["set"] and writers == 0:
+            dead.append("%s: set بلا كاتب" % name)
+        elif d["set"] and readers > 0 and turn_on == 0:
+            dead.append("%s: بيتقفل بس — صفر set(true)" % name)
+    # شاشة بتقرا مفتاح ميت: بتترسم كبلاطة، بس الباب اللي بيفتحها مقفول للأبد ⇒ مش مسار وصول.
+    dead_names = set(d.split(":")[0] for d in dead)
+    gated, gated_ids = [], []
+    for rel, t in files.items():
+        if "ScreenDef(" not in t:
+            continue
+        for m in re.finditer(r'ScreenDef\("([A-Za-z0-9_]+)"', t):
+            tail = t[m.end():m.end() + 1200]
+            for dn in dead_names:
+                if dn + ".isOn(" in tail:
+                    gated.append("%s←%s" % (m.group(1), dn))
+                    gated_ids.append(m.group(1))
+    if gated_ids:
+        unreach = sorted(set(unreach) | set(gated_ids))
+    head = ("شاشات=%d · بلا_مسار_وصول=%d · مفاتيح=%d (وبشكل تاني=%d) · مفاتيح_ميتة=%d · شاشات_على_مفتاح_ميت=%d"
+            % (registered, len(unreach), len(objs), other_shape, len(dead), len(gated)))
+    if rows:
+        head += " · " + " · ".join(rows[:6])
+    if not reach_measured:
+        head = head.replace("بلا_مسار_وصول=%d" % len(unreach), "بلا_مسار_وصول=غير مقيس")
+        unreach = []
+    bad = []
+    if unreach:
+        bad.append("شاشة بلا مسار: " + " · ".join(unreach[:6]))
+    if dead:
+        bad.append("مفاتيح ميتة: " + " · ".join(dead[:4]))
+    if gated:
+        bad.append("شاشات مربوطة بمفتاح ميت: " + " · ".join(gated[:4]))
+    return (not bad), head + ("" if not bad else " || " + " | ".join(bad))
+
+
+GATES.append(("G121", "كل شاشة لها مسار وصول مقيس وكل مفتاح Prefs له كاتب وقارئ", G121))
+
+# كاناري (أ): شاشة مسجّلة + مفتاح بلا كاتب — لازم تفشل بالاسمين.
+CANARY["G121"] = [
+    ("__files__", [
+        ("app/src/main/java/pkg/Screens.kt",
+         "package pkg\n\nobject Screens {\n    val hand = listOf(\n"
+         "        ScreenDef(\"ScreenA\", \"أ\", { \"a\" }) { if (DeadPrefs.isOn()) Data.quran },\n"
+         "    )\n}\n"),
+        ("app/src/main/java/pkg/DeadPrefs.kt",
+         "package pkg\n\nobject DeadPrefs {\n    fun isOn(): Boolean = false\n"
+         "    fun set(on: Boolean) { }\n}\n"),
+    ]),
+]
+
+
+
+# ─────────────────────────────────────────────────────────────────────────────────────────────
+# G122 · G123 · G124 — عيوب محتوى العنوان، كل واحد ببوابة وبرقم لوحده (قرار الأب 2026-12-11):
+#   G122 عنوان أطول من ١٢٠ حرفًا · G123 عنوان مكرر من أول المتن · G124 قسم بمتن فاضي.
+# الأرقام دي كانت بتتطبع جوه G107 وتضيع مع رسالته؛ دلوقتي كل واحد له حكمه وقبل/بعد.
+# العدّاد «الشكلي» (عنوان طويل بلا علامة نهاية) بيتطبع للمعلومة ومش حكم: طويل ≠ مقصوص.
+# ─────────────────────────────────────────────────────────────────────────────────────────────
+def _g12x_counts(root):
+    books = _g107_load(root)
+    if not books:
+        return None, "مفيش ملفات متن مقروءة — البوابة مش قادرة تقيس"
+    total, truncated, empty_body, overlong, worst, duplicated, dup_worst = _g107_measure(books)
+    if total == 0:
+        return None, "صفر قسم — مش مقيس"
+    return {"total": total, "truncated": truncated, "empty": empty_body,
+            "overlong": overlong, "worst": worst, "dup": duplicated, "dup_worst": dup_worst}, ""
+
+
+def G122(root):
+    """عنوان أطول من ١٢٠ حرفًا — عنوان مش عنوان، ده فقرة اتاخدت مكان العنوان."""
+    c, err = _g12x_counts(root)
+    if c is None:
+        return False, err
+    head = "أقسام=%d · عنوان>120=%d" % (c["total"], c["overlong"])
+    if c["overlong"]:
+        return False, head + " || أطول مثال: " + (c["worst"][0][:90] if c["worst"] else "-")
+    return True, head
+
+
+def G123(root):
+    """عنوان مكرر من أول المتن — معناه العنوان محسوب من الفقرة مش من علامة عنوان."""
+    c, err = _g12x_counts(root)
+    if c is None:
+        return False, err
+    head = "أقسام=%d · مكرر_من_المتن=%d" % (c["total"], c["dup"])
+    if c["dup"]:
+        return False, head + " || مثال: " + (c["dup_worst"][0][:90] if c["dup_worst"] else "-")
+    return True, head
+
+
+def G124(root):
+    """قسم بمتن فاضي — عنوان بلا متن: إما قسم عنواني مقصود أو متن ضاع في الاستخراج."""
+    c, err = _g12x_counts(root)
+    if c is None:
+        return False, err
+    head = "أقسام=%d · متن_فاضي=%d · شكلي=%d/%d" % (c["total"], c["empty"], c["truncated"], c["total"])
+    if c["empty"]:
+        return False, head + " || كل قسم لازم يكون معاه متنه"
+    return True, head
+
+
+GATES.append(("G122", "عنوان أطول من ١٢٠ حرفًا", G122))
+GATES.append(("G123", "عنوان مكرر من أول المتن", G123))
+GATES.append(("G124", "قسم بمتن فاضي", G124))
+
+# الإزاحة ٨ مسافات مش ٤ — G108 بتقرا `^\s{4}\("ID"` كتسجيل بوابة.
+CANARY["G122"] = [
+        ("__g107__", "ع" * 130 + "."),
+]
+CANARY["G123"] = [
+        ("__g107__", ("ذكر نسب سيد البشر وفضائله.", "ذكر نسب سيد البشر وفضائله. ثم المتن")),
+]
+CANARY["G124"] = [
+        ("__g107__", ("عنوان سليم.", "")),
+]
 
 if __name__ == "__main__":
     if len(sys.argv) != 2: print(__doc__); sys.exit(2)
