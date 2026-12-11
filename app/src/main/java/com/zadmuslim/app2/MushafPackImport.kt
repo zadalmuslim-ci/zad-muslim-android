@@ -73,7 +73,7 @@ fun MushafPackImportScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        V2Type("صفحات المصحف", V2.Role.TITLE, zadPalette(ZadIdentity.current).ink, tag = "mimp_title")
+        V2Type("صفحات المصحف", V2.Role.H1, zadPalette(ZadIdentity.current).ink, tag = "mimp_title")
         Spacer(Modifier.height(dpx(8f)))
         V2Type(
             "الحزمة فيها ٦٠٤ صفحة مصحف المدينة الملوّن (٥٧٫٦ ميجا). نزّلها مرة واحدة واختارها من الجهاز.",
