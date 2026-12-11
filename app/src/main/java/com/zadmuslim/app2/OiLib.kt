@@ -501,8 +501,8 @@ private fun MissingBooksRow(tag: String) {
                 Text(if (open) "اخفِ القائمة" else "اعرض القائمة")
             }
         }
-        if (open) LazyColumn(Modifier.fillMaxWidth().height(dpx(220f)).testTag("${tag}_missing_list")) {
-            items(missing) { b -> ZadType(b, ZadIdentity.Role.CAPTION, d, p.inkMuted, modifier = Modifier.padding(vertical = dpx(2f))) }
+        if (open) LazyColumn(Modifier.fillMaxWidth().height(dpx(DesignTokens.MISSING_LIST_H_DP)).testTag("${tag}_missing_list")) {
+            items(missing) { b -> ZadType(b, ZadIdentity.Role.CAPTION, d, p.inkMuted, modifier = Modifier.padding(vertical = dpx(DesignTokens.MISSING_ROW_PAD_DP))) }
         }
     }
 }

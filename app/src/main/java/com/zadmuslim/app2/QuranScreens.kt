@@ -150,7 +150,7 @@ fun SurahScreen() {
         text = {
             val body = tafsirBody
             if (body.isNullOrBlank()) Text(Tafsir.NO_TAFSIR, Modifier.testTag("tafsir_none"))
-            else Text(body, Modifier.heightIn(max = dpx(360f)).verticalScroll(rememberScrollState()).testTag("tafsir_text"))
+            else Text(body, Modifier.heightIn(max = dpx(DesignTokens.TAFSIR_TEXT_MAX_H_DP)).verticalScroll(rememberScrollState()).testTag("tafsir_text"))
         },
         confirmButton = {
             ZadTextButton({
@@ -373,7 +373,7 @@ fun MushafScreen() {
                                 text = "الحزمة مش مستوردة — عرض نصّي",
                                 color = skin.goldColor,
                                 fontSize = spx(d.type.of(ZadIdentity.Role.CAPTION).size),
-                                modifier = Modifier.fillMaxWidth().padding(bottom = dpx(4f)).testTag("mpacknote"),
+                                modifier = Modifier.fillMaxWidth().padding(bottom = dpx(DesignTokens.PACK_NOTE_PAD_DP)).testTag("mpacknote"),
                             )
                             Text(
                                 text = pageFlow,
