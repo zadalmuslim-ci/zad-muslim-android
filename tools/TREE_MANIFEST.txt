@@ -486,7 +486,7 @@ c0e6e47b19b05973e971c7e8cfc356db00e96d35c702c2c98bac2012bd902127  ./app/src/main
 fed0a7c375e12453e73264904598b1d79b8e65bcba4f9e809a7f91b2a26745f5  ./app/src/main/java/com/zadmuslim/app2/WordTap.kt
 0b2fb28d560c55f8953aa9d8bd08b0d5a8a013eb089ce04592a9901860fa1fac  ./app/src/main/java/com/zadmuslim/app2/WriteRefusal.kt
 fb6b9ed500ccaa93733c055a31b8cca2bc336188232a087a4a649ca105f42a33  ./app/src/main/java/com/zadmuslim/app2/ZadBoost.kt
-874b7e791b98013d51f8cd84687e137e5700d123cb10e8da579616aabcf67756  ./app/src/main/java/com/zadmuslim/app2/ZadButton.kt
+9f5d4407da025eb4af6715600c6246c43a1723341519a696bf3aa626a266cfac  ./app/src/main/java/com/zadmuslim/app2/ZadButton.kt
 cb07e163339a60fb349cba1cbc1cb93b39785e4fc12cfd6ad2df4a819bc2de04  ./app/src/main/java/com/zadmuslim/app2/ZadChrome.kt
 7238e43786b356c9ff45f9f43725c5633e7ee6492485a407892576880c89a17c  ./app/src/main/java/com/zadmuslim/app2/ZadDesign.kt
 0ae1cdf28c91684a2b4d2ff86ffa4cf578f611fe3d8a6ded15cd2ba4dbfb5f09  ./app/src/main/java/com/zadmuslim/app2/ZadHaptic.kt
