@@ -5510,19 +5510,42 @@ def G107(root):
     total, truncated, empty_body, overlong, worst, duplicated, dup_worst = _g107_measure(books)
     if total == 0:
         return False, "صفر قسم — مش مقيس"
-    fails = []
+    # 2026-12-11 (قرار الأب): العدّ الشكلي مش دليل على قصّ. عنوان طويل بلا نقطة في آخره عنوان سليم،
+    # والعدّاد الشكلي بيعدّه «مقصوص» — أداة بتقيس الغلط. الحكم بقى من **أثر المصدر**:
+    # العنوان مقصوص لو مش مطابق لسطر المصدر عند علامة `# |`. وملف بلا أثر ⇒ غير مقيس، مش صفر.
+    suspect = []
     if truncated:
-        fails.append("عناوين مقصوصة من المتن: %d/%d = %.1f%%" % (truncated, total, 100.0 * truncated / total))
-    if empty_body:
-        fails.append("أقسام بمتن فاضي: %d" % empty_body)
+        suspect.append("title_heuristic_suspect=%d/%d = %.1f%%" % (truncated, total, 100.0 * truncated / total))
     if overlong:
-        fails.append("عناوين أطول من ١٢٠ حرف: %d" % overlong)
+        suspect.append("title_over_120=%d" % overlong)
     if duplicated:
-        fails.append("عناوين مكررة من أول المتن: %d" % duplicated)
-    if fails:
-        ex = worst[0] if worst else (dup_worst[0] if dup_worst else "")
-        return False, " · ".join(fails) + (" | مثال: " + ex if ex else "")
-    return True, "ملفات=%d · أقسام=%d · عنوان_مقصوص=0 · متن_فاضي=0" % (len(books), total)
+        suspect.append("title_dup_from_body=%d" % duplicated)
+    if empty_body:
+        suspect.append("empty_body=%d" % empty_body)
+    trace = os.path.join(root, "tools", "TITLE_TRACE.tsv")
+    if not os.path.isfile(trace):
+        return None, ("مفيش أثر مصدر في الشجرة (tools/TITLE_TRACE.tsv) — العنوان مش مقيس من المصدر. "
+                      "العدّادات الشكلية معلومة ومش بتحكم: " + " · ".join(suspect))
+    mismatch = unmeasured = 0
+    seen = set()
+    for ln in open(trace, encoding="utf-8", errors="replace"):
+        c = ln.rstrip("\n").split("\t")
+        if len(c) < 4 or ln.startswith("#"):
+            continue
+        f, line, src_title, shipped_title = c[0], c[1], c[2], c[3]
+        seen.add(f)
+        if not src_title.strip():
+            unmeasured += 1
+        elif src_title.strip() != shipped_title.strip():
+            mismatch += 1
+    for name, _arr in books:
+        if name not in seen:
+            unmeasured += 1
+    if mismatch or unmeasured:
+        return False, ("title_from_source_mismatch=%d · title_unmeasured=%d · " % (mismatch, unmeasured)
+                       + " · ".join(suspect))
+    return True, ("ملفات=%d · أقسام=%d · title_from_source_mismatch=0 · title_unmeasured=0 · " % (len(books), total)
+                  + " · ".join(suspect))
 
 
 GATES.append(("G107", "العنوان معزول عن المتن: صفر عنوان مقصوص من نص الفقرة", G107))
