@@ -510,7 +510,7 @@ c647799c8a07612ce1355f0cad06832a2dec423b6e76f7cd3ca159c699553b92  ./app/src/main
 8153b72c86433bee7e1c7505867eb9645ac8f57c6f5753de30f13e14e9a88c68  ./app/src/main/java/com/zadmuslim/app2/SelfCheckScreen.kt
 e1175d276883948def8ec1e6a4709e6b73c81d6174795df1575b6f70f93de60b  ./app/src/main/java/com/zadmuslim/app2/SelfHeal.kt
 3a0e668c0ef94b7256bb2c764b5ad7a752d9260bed28b00343225f3fbbdfad9d  ./app/src/main/java/com/zadmuslim/app2/Seq.kt
-3e99a850f59dbf5d4e0ecddd5e00fc75ef18980c797548adfce3222883c011fd  ./app/src/main/java/com/zadmuslim/app2/SettingsV2.kt
+effe053e9c5607ded7eb9ad8186620727bebf66237705b0b6a11445727cdbd3d  ./app/src/main/java/com/zadmuslim/app2/SettingsV2.kt
 8b9e2b8965fb7d1103ee817d6f365cd8a11e9a175deddcc95725bb1dbcc114a5  ./app/src/main/java/com/zadmuslim/app2/SituationScreen.kt
 46c9206024ef1c0e12d4c687bd7ba8a234e649512b26d702ea16dcf327e7a860  ./app/src/main/java/com/zadmuslim/app2/SkinC.kt
 9c01d421f145a89c58db2b93a9607face4c3ded87158d93780940ace96c148ca  ./app/src/main/java/com/zadmuslim/app2/SkinCFont.kt
@@ -533,7 +533,7 @@ bea3562b9acb8c40eb4aabbec8dbe773c0e6f3a5cdbab6b01d9479e54c7a3e22  ./app/src/main
 d6a793566e36dc31785c183f84a49f545de9f671f33eb5b93e34d7eb5e710b7a  ./app/src/main/java/com/zadmuslim/app2/Themes22Screen.kt
 0f32995dae3d8e42600be190031f0d112a1cd94f9cd8ce91a521ac8adbd07552  ./app/src/main/java/com/zadmuslim/app2/Themes37.kt
 43ebf93848ff09077d97687dce093f1229aac05b3076081bbb13c6ac4945e07d  ./app/src/main/java/com/zadmuslim/app2/TirmidhiGrades.kt
-be9fc433364c37e10a45f4fee6dc5fdf962dcd938858f4b52095081b102e15b1  ./app/src/main/java/com/zadmuslim/app2/TopicIndex.kt
+6a91e9bc8fa30a029415fe98089a3c40f91373460fde15e344c5808025af539c  ./app/src/main/java/com/zadmuslim/app2/TopicIndex.kt
 16d8ed7b4ed9b7518a8ee376212a17b0a9dd52956c9062a4945ebb9d32dccffe  ./app/src/main/java/com/zadmuslim/app2/TopicIndexScreen.kt
 ab991489451337c431f95e2edd6d666295c5b5e2fc4c770630bf1e52e255e1a6  ./app/src/main/java/com/zadmuslim/app2/TzOffset.kt
 482080df94943f4bb6453438ea8adef8965c796010bee233657267c39f23eb81  ./app/src/main/java/com/zadmuslim/app2/UiUnits.kt
@@ -1030,6 +1030,7 @@ ef96174f6ac6fc1812b02b168052d8d5eabb0efcdf313d58ad90162195e6ebc8  ./app/src/test
 3e01d9fa41f818068f4364018301ddf34fae08559837f4e29defde160b0e0486  ./app/src/test/java/com/zadmuslim/app2/Themes22Test.kt
 1b394ce0761c91b3dace30a30425051d69f539f02d41a0e529b234bbc5df75b6  ./app/src/test/java/com/zadmuslim/app2/TirmidhiGradesTest.kt
 6190abc6fadacb690e4f8ec22db60877b451757baffa1ebefc7f0cb77dfac523  ./app/src/test/java/com/zadmuslim/app2/ToolsTasbihReachTest.kt
+e16ecdc3ca454f82dad8924b27ee70933434eb0a5811e6c8dcc81b64b7f17323  ./app/src/test/java/com/zadmuslim/app2/TopicIndexMergeTest.kt
 64564a2df6b0e2bfc21e19e72f9ba8227e786882b43d115ba401fbe4f56749d7  ./app/src/test/java/com/zadmuslim/app2/TopicIndexTest.kt
 fe1cdf00adfdbd8bb5a74724edfbe47c8c866d5f3b26a3aa9a1c008c99d9ecee  ./app/src/test/java/com/zadmuslim/app2/TzOffsetTest.kt
 53eedb79fc4dcb7fd0402ff9350b37d76dee237c24e7fc93b68f37e02892194b  ./app/src/test/java/com/zadmuslim/app2/TzOffsetWiringTest.kt

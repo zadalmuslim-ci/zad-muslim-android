@@ -1,6 +1,8 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -105,6 +107,29 @@ fun ZadSettingsScreen(d: ZadIdentity.Direction = ZadIdentity.current) {
                 tag = "settings_title",
                 sub = "الصلاحيات والنسخ الاحتياطي والمصادر، كل واحدة في مجموعتها",
             )
+        }
+        item(key = "big_clear") {
+            Box(Modifier.zadEnterD(d, 0)) {
+                ZadGroup(d = d, p = p, tag = "settings_group_big_clear") {
+                    val on = BigClearPrefs.isOn()
+                    Box(
+                        Modifier.fillMaxWidth()
+                            .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
+                            .zadClickable { BigClearPrefs.set(!on) }
+                            .padding(dpx(ZadIdentity.space(4)))
+                            .testTag("settings_big_clear"),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        Column {
+                            ZadType("كبير وواضح", ZadIdentity.Role.TITLE, d, p.ink, tag = "settings_big_clear_title")
+                            ZadType(
+                                if (on) "مفتوح — اضغط عشان تقفله" else "مقفول — اضغط عشان تفتحه",
+                                ZadIdentity.Role.CAPTION, d, p.inkMuted, tag = "settings_big_clear_state",
+                            )
+                        }
+                    }
+                }
+            }
         }
         item(key = "reading") {
             Box(Modifier.zadEnterD(d, 0)) {
