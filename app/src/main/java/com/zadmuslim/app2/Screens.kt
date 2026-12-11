@@ -63,7 +63,7 @@ object Registry {
         val duaItems: List<*> = Casts.listOr(d.dua["items"]) ?: emptyList<Any?>()
         // معاينات تصميم (ج) — بيانات تجريبية، مش شاشات منتج (قرار الأب 2026-12-11).
         // مكانها جوه Registry عن قصد: بينادوا need/quranFirst وهما private جوه الـobject.
-        internal val SKIN_C_PREVIEWS: List<Preview> = listOf(
+        val SKIN_C_PREVIEWS: List<Preview> = listOf(
                 Preview("skinCHome", "معاينة (ج) — الرئيسية", { "معاينة تصميم (ج) · الرئيسية" }) {
                     val dark = Theme22Material.active().mode == "dark"
                     val fonts = rememberSkinCFonts()
