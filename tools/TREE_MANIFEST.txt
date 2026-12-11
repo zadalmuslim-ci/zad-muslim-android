@@ -1,4 +1,4 @@
-4ada78f9588e98ad0bc623c4832dfb8c2f62c80684266a1a28e458afb88dbbf6  ./.git
+cef6851eed8912686ad7cb17b5508833c29430f3ecffebac6d4417f8a69b1af4  ./.git
 628e331cf7fa98a0ed5bce7e39f0c238ec7fbeb16f1651852bb9c73075832a44  ./.github/workflows/ci-apk.yml
 2e16d1c2533d8f7916d5165d97a51dcf78756ad0fa507d2807906798939cf290  ./.github/workflows/ci.yml
 572bba8472d4bdaccaab8667b35dc4263aa3c59a3f784a1177e82b8e7ad132e1  ./.github/workflows/deliver.yml
@@ -134,6 +134,7 @@ e9a2e4e9b00d352bbf373a4f4e95597b60bac00c7b8e6a0f1b78866d1568579d  ./app/src/main
 c3115de18dedf4bc889a6539768fcf995f78f1a03ac4ff52b52611796b26ff23  ./app/src/main/assets/screens_snap.json
 9a51fdcc6ae6ee3144de686270ba44d1682466ce16380cf14bb94667c5f48112  ./app/src/main/assets/topic_index.js
 b75fd8e5e63e3e34ec48db4220de3c3c92689f1ac2fe66eda254b14084345915  ./app/src/main/assets/vol/data/arbaeen_sharh.js
+bb540a07d3f48be6fdd8401967ec3147323d12d36931c3cb7ba7d8d8fe08a1ab  ./app/src/main/assets/vol/data/asbab.js
 c0167feaa37a8c3a4c855ddee5a491dacfcdfe44b08af31382f9c6f301a35957  ./app/src/main/assets/vol/data/bid/bid01.js
 3069af5792caed5664aa7d9bb6562796ae26fe78715b2d60eb9ae4483727a40a  ./app/src/main/assets/vol/data/bid/bid02.js
 500e79e373dbccc87a8a84392704dec8dfa090f076b57dcb165946514e29c7a3  ./app/src/main/assets/vol/data/bid/bid03.js
@@ -1400,7 +1401,6 @@ d0ff9d208f4dc13d1e3f1201c47ebe482fa36072dff7f4b74e3e0511da5ecc03  ./core/src/tes
 b98eb102583e31d035bd1a18f6642ec88bb47ce3cffd5831bfd1b0c88a0bc5b0  ./core/src/test/kotlin/zadcore/search/CorpusIndexMeasureTest.kt
 abd1af4f5570e097445ffd4d528136329b6f8aa83f794eee35c1feadccf9028d  ./core/src/test/kotlin/zadcore/search/CorpusSearchTest.kt
 379cd83a89b43f8a243f67237d9eea72cef582052da1bcd7a3492335e4353712  ./core/src/test/kotlin/zadcore/search/ParagraphsTest.kt
-bb540a07d3f48be6fdd8401967ec3147323d12d36931c3cb7ba7d8d8fe08a1ab  ./corpus/archive/asbab.js
 d818289b280d95274444ae4b882d12773d66143bc138bf62e82e75fe262638ec  ./corpus/archive/oi_lz/dalayl02.lzma
 10720652b503129ce20ea6b313b42d83b9b5961f7e7ab32be552b5c13f5aeb17  ./corpus/archive/oi_lz/dalayl03.lzma
 83fe5b98138951bb71cca2a3265b10a058f60c332309ee53d3245b1c8d8925bb  ./corpus/archive/oi_lz/dalayl04.lzma
