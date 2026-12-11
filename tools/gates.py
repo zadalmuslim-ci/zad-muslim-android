@@ -4179,6 +4179,34 @@ GATES.append(("G76", "محرك الأسئلة المحسوب: ٤ أنواع و٤
 # والكاناري ملف مزروع بلا مستهلك لازم يخليها تحمرّ باسمه.
 import gate_reach as _g125
 GATES.append(("G125", _g125.NAME, _g125.gate_reach))
+# ===== G127: مفيش مكتبة سطح مكتب في مدخل أندرويد (2026-12-11) =====
+# السبب: rig/SkinCRender.kt كان بيستورد skiko/Compose Desktop، وrig/ متحوّل لمصدر androidTest
+# (build.gradle.kts:393)، فتصريف تستات الجهاز كان بيفشل والصور ما كانتش بتطلع.
+def G127(root):
+    """أي ملف في مدخل androidTest (app/src/androidTest أو rig) بيستورد سطح مكتب ⇒ FAIL."""
+    pats = ("org.jetbrains.skia", "toComposeImageBitmap", "ImageComposeScene",
+            "EncodedImageFormat", "asSkiaBitmap")
+    hits = []
+    scanned = 0
+    for base in ("app/src/androidTest", "rig"):
+        d = os.path.join(root, base)
+        if not os.path.isdir(d):
+            continue
+        for f in glob.glob(os.path.join(d, "**", "*.kt"), recursive=True):
+            if "/build/" in f.replace("\\", "/"):
+                continue
+            scanned += 1
+            t = rd(f)
+            for pat in pats:
+                if pat in t:
+                    hits.append(os.path.relpath(f, root) + " :: " + pat)
+                    break
+    if hits:
+        return False, "مكتبات سطح المكتب في مدخل أندرويد: " + " · ".join(hits[:6])
+    return True, "ملفات مفحوصة=%d · صفر استيراد سطح مكتب" % scanned
+
+
+GATES.append(("G127", "مفيش مكتبة سطح مكتب في مدخل androidTest", G127))
 CANARY.update(_g125.CANARY)
 
 
@@ -6683,6 +6711,7 @@ GATES.append(("G124", "قسم بمتن فاضي", G124))
 
 # الإزاحة ٨ مسافات مش ٤ — G108 بتقرا `^\s{4}\("ID"` كتسجيل بوابة.
 # G125 (تعريف خامل): كاناري بيزرع دالة علوية محدش بيناديها — لازم البوابة تمسكها.
+CANARY["G127"] = ("__append__", ("rig/CanaryDesktop.kt", "\nimport org.jetbrains.skia.Image\n"))
 CANARY["G125"] = ("__append__", ("app/src/main/java/com/zadmuslim/app2/CanaryDead.kt",
                                  "package com.zadmuslim.app2\n\nfun canaryDeadHelper(): Int = 1\n"))
 CANARY["G122"] = [
