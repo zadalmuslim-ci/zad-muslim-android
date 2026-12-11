@@ -5485,21 +5485,87 @@ import gate_snap_keys as _g111
 
 
 def G111(root):
-    """كل شاشة مولّدة بتقرا من screens_snap.json لازم يكون لها مفتاح بنفس معرّفها."""
-    return _g111.audit(root)
+    """كل شاشة المستخدم بيشوفها فعلاً (`Registry.all`) لها محتوى حقيقي.
+
+    2026-12-11 (قرار المالك): النطاق بقى اللي المستخدم بيوصله، مش الـ٦٣٢ مدخل مولّد.
+    المعروض = كل `ScreenDef`/`SpecRegistry` + المولّد اللي له مدخل في `screens_snap.json`
+    بأسطر حقيقية أو مسار في `LegacyRoutes` بيوصل لشاشة معروفة. الباقي **مخزون محتوى**:
+    بيتسجّل بالاسم في `tools/CONTENT_BACKLOG.tsv` وبينزل رقمه في السطر — ومش بيتحسب أخضر.
+    """
+    hand = _screen_ids(root)
+    spec = set()
+    for q in glob.glob(os.path.join(root, "app", "src", "main", "**", "*.kt"), recursive=True):
+        spec |= set(re.findall(r'SpecRegistry\.of\(\s*"([A-Za-z0-9_]+)"', rd(q)))
+    known = hand | spec
+    snap_p = os.path.join(root, "app", "src", "main", "assets", "screens_snap.json")
+    snap = {}
+    if os.path.isfile(snap_p):
+        try:
+            snap = json.loads(rd(snap_p))
+        except Exception:
+            snap = {}
+    snap_ok = set(k for k, v in snap.items()
+                  if isinstance(v, dict) and [x for x in (v.get("l") or []) if str(x).strip()])
+    lr_p = os.path.join(root, "app", "src", "main", "java", "com", "zadmuslim", "app2", "LegacyRoutes.kt")
+    routes = dict(re.findall(r'"([A-Za-z0-9_]+)"\s*to\s*"([^"]+)"', rd(lr_p))) if os.path.isfile(lr_p) else {}
+    gen_p = os.path.join(root, "app", "src", "main", "java", "com", "zadmuslim", "app2", "Gen713.kt")
+    gen = set(re.findall(r'GenEntry\("([A-Za-z0-9_]+)"', rd(gen_p))) if os.path.isfile(gen_p) else set()
+    exposed = known | (snap_ok & gen) | (set(routes) & gen)
+    if not exposed:
+        return False, "صفر شاشة معروضة — البوابة مش بتقيس حاجة"
+    bad = sorted(i for i in exposed
+                 if i not in known and i not in snap_ok and routes.get(i) not in known)
+    backlog = sorted(gen - known - snap_ok - set(routes))
+    head = ("معروض=%d (يدوي=%d · مواصفة=%d · مولّد بمحتوى/مسار=%d) · بلا محتوى=%d · مخزون=%d"
+            % (len(exposed), len(hand), len(spec), len(exposed - known), len(bad), len(backlog)))
+    bl_p = os.path.join(root, "tools", "CONTENT_BACKLOG.tsv")
+    listed = set()
+    if os.path.isfile(bl_p):
+        for line in open(bl_p, encoding="utf-8"):
+            if line.startswith("#") or line.startswith("screen\t") or not line.strip():
+                continue
+            listed.add(line.split("\t")[0])
+    errs = []
+    if bad:
+        errs.append("شاشة معروضة بلا محتوى=%d: %s" % (len(bad), " · ".join(bad[:6])))
+    if backlog and not os.path.isfile(bl_p):
+        errs.append("tools/CONTENT_BACKLOG.tsv مش موجود — المخزون مش مسجّل")
+    elif backlog:
+        miss = sorted(set(backlog) - listed)
+        extra = sorted(listed - set(backlog))
+        if miss:
+            errs.append("مخزون مش مسجّل=%d: %s" % (len(miss), " · ".join(miss[:5])))
+        if extra:
+            errs.append("السجل فيه شاشات ليها محتوى=%d: %s" % (len(extra), " · ".join(extra[:5])))
+    return (not errs), (head + ("" if not errs else " || " + " || ".join(errs)))
 
 
 GATES.append(("G111", "مفاتيح الشاشات المولّدة — صفر شاشة بلا مدخل", G111))
 
 # الكاناري بالبنية: GenEntry بلا مفتاح في الـsnap ⇒ البوابة لازم تفشل. مفيش نص حرفي
 # من ملف إنتاج، فما بيموتش لو الملفات اتغيّرت (درس R05 وG97).
-CANARY["G111"] = ("__files__", [
-    ("app/src/main/java/com/zadmuslim/app2/Gen713.kt",
-     'val snapProbe111 = GenEntry("snapProbe111")\n'),
-    ("app/src/main/java/com/zadmuslim/app2/Screens.kt",
-     'val screens = listOf(ScreenDef("other", "x", { "" }) { })\n'),
-    ("app/src/main/assets/screens_snap.json", '{}'),
-])
+# الكاناري بقت على النطاق الجديد: شاشة مولّدة **معروضة** (لها مدخل في الـsnap) بس المدخل بلا سطور
+# ⇒ محتواها فاضي وهي بتظهر للمستخدم ⇒ لازم تفشل. (الشكل القديم كان بيزرع شاشة مش معروضة،
+# وده بقى «مخزون» مش عيب.)
+CANARY["G111"] = [
+    # (أ) شاشة مولّدة **معروضة** بمسار بيوصل لشاشة مش موجودة ⇒ المستخدم بيدوس ويلاقي لا شيء
+    ("__files__", [
+        ("app/src/main/java/com/zadmuslim/app2/Gen713.kt",
+         'val genEntries111 = listOf(GenEntry("ghost111", 0, ""))\n'),
+        ("app/src/main/java/com/zadmuslim/app2/Screens.kt",
+         'val screens = listOf(ScreenDef("other", "x", { "" }) { })\n'),
+        ("app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt",
+         'object LegacyRoutes { val destinations = mapOf("ghost111" to "nowhere") }\n'),
+        ("app/src/main/assets/screens_snap.json", '{}'),
+    ]),
+    # (ب) مخزون مش مسجّل في السجل ⇒ الرقم بيتحسب أخضر من غير تسجيل
+    ("__files__", [
+        ("app/src/main/java/com/zadmuslim/app2/Gen713.kt",
+         'val genEntries111 = listOf(GenEntry("ghost111", 0, ""))\n'),
+        ("app/src/main/assets/screens_snap.json", '{}'),
+        ("tools/CONTENT_BACKLOG.tsv", "screen\tstate\tmissing_source\n"),
+    ]),
+]
 
 
 # ======================= G117/G118: بصمات الملفات مقابل القرص =======================
