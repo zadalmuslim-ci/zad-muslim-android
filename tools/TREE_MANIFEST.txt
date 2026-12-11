@@ -997,7 +997,7 @@ e8f89a37f3fae3cc16649ad561df6320f4adf7c11b54fe553e2acb68c7ee8ac8  ./app/src/test
 79eda283325dc9acc2ea24f08834e1a86fcf89f0aebfacca35b41e81587d2269  ./app/src/test/java/com/zadmuslim/app2/ZadSettingsUiTest.kt
 20a5dc0df675cc6c49152c7fe65216eca2c769657d7bab707871967025f1e7bf  ./app/src/test/java/com/zadmuslim/app2/ZadShotsTest.kt
 1be74badd0a90ffc75645c235b118f387a042ce4a4af5e853a0490fd157900eb  ./app/src/test/java/com/zadmuslim/app2/ZadStatesTest.kt
-77ace2ce2290333f44f0c937b15b8a7b54c3ed7fa71c01017e8b3ff49b0b086a  ./app/src/test/java/com/zadmuslim/app2/ZakatCalcTest.kt
+0fd5df1bb588c6fa049bff327b1e747b487bd28e80a5a0965a86f6dd3061dc15  ./app/src/test/java/com/zadmuslim/app2/ZakatCalcTest.kt
 4644b161188fff2a720e09cfb5bbdf66b7528b5ab6bdea95e39f5ccb286e6b9b  ./app/src/test/java/zadcore/SearchNormTest.kt
 8737a4826a4403f89cec7266d28c5e930eee99226ec094f072fa475a3fc6ec73  ./app/src/test/resources/golden/prayer_times_kufi.png
 05d0b951a27c6b9bd861f7f34cc149fffc7f3928ad4aba5f6bd3ab1deef2a356  ./app/src/test/resources/golden/prayer_times_naskh.png
