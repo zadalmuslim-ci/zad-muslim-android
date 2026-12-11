@@ -181,7 +181,11 @@ def walk_vol():
 
 
 def vol_pins():
-    return {n: (sha_file(p), os.path.getsize(p)) for n, p in walk_vol().items()}
+    """مفاتيح VOL_FILES **بالبادئة `vol/`** — ده الشكل اللي التطبيق بيقرا بيه:
+    `Integrity.VOL_FILES.containsKey("vol/" + path)` في Books.kt. النسخة القديمة كانت بتكتب
+    الاسم نسبةً لـassets/vol بلا بادئة، فكل تشغيل كان بيحوّل ١٤٩+ مفتاح لشكل ما بيتقراش،
+    ويكسر G44 وG47 ويحتاج تصليح يدوي بعد كل تشغيل."""
+    return {"vol/" + n: (sha_file(p), os.path.getsize(p)) for n, p in walk_vol().items()}
 
 
 def parse_map(cur, name):

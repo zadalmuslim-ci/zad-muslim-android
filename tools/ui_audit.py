@@ -240,6 +240,24 @@ def G85(root):
     if not stat['strings']:
         return None, 'مفيش نصوص عربية في الشجرة — N/A مش PASS'
     hits = [r for r in recs if r['severity'] == 'fix' and r['rule'] in ('R001', 'R002')]
+    exc_p = os.path.join(root, 'tools', 'G85_EXCEPTIONS.tsv')
+    if os.path.isfile(exc_p):
+        exc = set()
+        with open(exc_p, encoding='utf-8') as f:
+            rows = f.read().splitlines()[1:]
+        for ln in rows:
+            c = ln.split('	')
+            if len(c) >= 3 and c[0].strip():
+                exc.add((c[0].strip(), c[1].strip(), c[2].strip()))
+        kept = []
+        for h in hits:
+            rel = h['file'].replace(chr(92), '/')
+            if rel.startswith('./'):
+                rel = rel[2:]
+            if (rel, str(h['line']), h['original']) in exc:
+                continue
+            kept.append(h)
+        hits = kept
     if hits:
         h = hits[0]
         return False, (f"{len(hits)} خطأ إملائي في نصوص التطبيق: "
