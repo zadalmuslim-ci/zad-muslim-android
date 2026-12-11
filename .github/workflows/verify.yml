@@ -11,7 +11,9 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: verify-${{ github.ref }}
+  # 2026-12-11: المجموعة كانت على الـref بس، فكل دفع جديد بيشارك نفس المجموعة ويلغي/يحجز اللي قبله
+  # (١٧ تشغيل ciTest، صفر نجاح). بالـsha كل كوميت بيجري لوحده وما بيلغيش حد.
+  group: verify-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
