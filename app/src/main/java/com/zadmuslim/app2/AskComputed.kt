@@ -44,7 +44,8 @@ object ZadAskReader : Reader {
     /** الملفات اللي المحرك بيقراها. المصحف وخريطة السجدات في الأصول، والأحاديث من الباك أو الأصول. */
     private val PATHS = listOf(
         "quran.js", "quran_pages.json",
-        "data/had_bukhari.js", "data/had_muslim.js", "data/had_tirmidhi.js",
+        // 2026-12-11: اتشالوا `data/had_bukhari.js` و`had_muslim.js` و`had_tirmidhi.js` — ملفات مش في الشجرة،
+        // وكانت بترجع null كل مرة فمكانها في القايمة كان وعد كاذب. كتب الحديث بقت على قارئ المكتبة بمفاتيحها.
         "had_arbaeen.js", "riyad.js"
     )
 

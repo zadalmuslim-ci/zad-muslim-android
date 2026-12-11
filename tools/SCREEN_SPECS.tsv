@@ -45,7 +45,7 @@ tafsirMuyassar	TafsirScreen("muyassar") في app/src/main/java/com/zadmuslim/app
 tafsirMokhtasar	TafsirScreen("mokhtasar") في app/src/main/java/com/zadmuslim/app2/Tafsir.kt:84	spec	—	لا يوجد تفسير لهذه الآية في
 whereAmI	Store.lastRead.toString() · WhereAmIScreen() في app/src/main/java/com/zadmuslim/app2/WhereAmIScreen.kt:38	spec	—	غير مقيس: حالة الفراغ جوه WhereAmIScreen — مش معلنة في أول 220 سطر
 answer	AnswerScreen() في app/src/main/java/com/zadmuslim/app2/AnswerScreen.kt:40	spec	—	بيدوّر في المكتبة…
-askCalc	AskComputedScreen() في app/src/main/java/com/zadmuslim/app2/AskComputed.kt:94	spec	—	شرط فراغ في الجسم (isEmpty) من غير نص بديل — الفراغ بيترسم فاضي
+askCalc	AskComputedScreen() في app/src/main/java/com/zadmuslim/app2/AskComputed.kt:95	spec	—	شرط فراغ في الجسم (isEmpty) من غير نص بديل — الفراغ بيترسم فاضي
 situation	SituationScreen() في app/src/main/java/com/zadmuslim/app2/SituationScreen.kt:81	spec	—	نص بديل في الكود: "اكتب اللي حصل لك بكلامك، والتطبيق يرجّع لك آية وتفسيرها"
 ayahComplete	AyahCompleteScreen() في app/src/main/java/com/zadmuslim/app2/AyahCompleteScreen.kt:69	spec	—	مفيش آية فيها النص ده
 tafsirCompare	TafsirCompareScreen() في app/src/main/java/com/zadmuslim/app2/TafsirCompareScreen.kt:50	spec	—	نص بديل في الكود: "لا يوجد تفسير لهذه الآية في $title"

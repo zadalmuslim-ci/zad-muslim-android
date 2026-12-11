@@ -170,6 +170,17 @@ def pick(src, candidates, what):
     raise Unverified('missing %s (جرّبت: %s)' % (what, ', '.join(candidates)))
 
 
+# 2026-12-11: كتب الحديث في الحزمة هي كتب OpenITI بمفاتيحها، مش `data/had_*.js` الوهمية.
+# الخريطة من وكيل الكوربس: ٨ من ٨ موجودين في الكتالوج.
+HAD_KEY = {
+    'buk': 'bk110', 'm': 'ms109', 'abu': 'daud', 'nas': 'nasi',
+    'dar': 'darm', 'hib': 'olf', 'khu': 'khuz', 'mal': 'mwt',
+}
+# إحالات ميتة: الرقم مش موجود في الكتاب. بتتشال ومبتتحولش لكتاب تاني بالتخمين.
+DEAD_REFS = {
+    ('darm', 3543): 'الدارمي ٣٥٠٣ سجل — الرقم ٣٥٤٣ مش موجود',
+}
+
 HAD_FILE = {'buk': ('bukhari', 'HAD_BUKHARI'), 'm': ('muslim', 'HAD_MUSLIM'), 'abu': ('abudawud', 'HAD_ABUDAWUD'),
             'nas': ('nasai', 'HAD_NASAI'), 'maj': ('ibnmajah', 'HAD_IBNMAJAH'), 'mal': ('malik', 'HAD_MALIK'),
             'dar': ('darimi', 'HAD_DARIMI'), 'khu': ('ibnkhuzaymah', 'HAD_IBNKHUZAYMAH'),
@@ -232,6 +243,14 @@ def resolve(src, ref, cache):
         b = ref.get('to', len(lines) - 1)
         return f, 'sec%d' % si, lines[a:b + 1]
     if s == 'hadith':
+        k = ref.get('k', '')
+        num = ref.get('a')
+        if (k, num) in DEAD_REFS:
+            raise Unverified('dead_ref: %s' % DEAD_REFS[(k, num)])
+        if k in HAD_KEY:
+            # المفتاح اتحوّل للكتاب الحقيقي، بس السجل لسه مش متحقق: ترقيم الكتب مش موحّد
+            # (بعضها رقم حديث في أول القسم وبعضها رقم صفحة)، فمفيش «محلول» بلا تحقق.
+            raise Unverified('hadith_unverified: %s:hadith%s' % (HAD_KEY[k], num))
         f = hadith_file(ref['k'])
         if not src.has(f):
             raise Unverified('missing %s' % f)
@@ -439,21 +458,38 @@ def main():
             report.append((i, 'مش_محلول', 'no_ref', 0, 0))
             continue
         lines, srow, why = [], [], ''
+        # إحالة واحدة مش موجودة = المفتاح كله مش محلول، مش المفتاح ناقص سطور.
+        # قبل كده كان بيعدّي على الإحالة المكسورة ويكمّل بالباقي، فطلع مفتاح بإحالات وهمية
+        # (`olr01:sec23851` في ملف فيه ٢٧٧٤ سجل) وبأسطر من أماكن تانية.
+        bad_ref = ''
+        emitted = set()
         for ref in refs:
             try:
                 f, rec, ls = resolve(src, ref, cache)
             except Unverified as e:
-                why = why or str(e)
-                continue
+                bad_ref = str(e)
+                why = why or bad_ref
+                break
             for n, ln in enumerate(ls, 1):
                 if not ln.strip():
                     continue
                 if len(lines) >= args.max_lines:
                     break
+                # 2026-12-11: نفس (ملف · سجل · سطر) ميتكررش. كان السجل الواحد بيغطي ٣ أسطر
+                # في الشاشة الواحدة (b20Tools: hadith3927 ×٣)، وده تكرار من المولّد مش من المصدر.
+                if (f, rec, n) in emitted:
+                    continue
+                emitted.add((f, rec, n))
                 lines.append(ln)
                 srow.append({'file': f, 'rec': rec, 'line': n})
             if len(lines) >= args.max_lines:
                 break
+        if bad_ref:
+            # بنرمي اللي اتجمع: نص مبني على إحالة مكسورة أسوأ من مفتاح غايب.
+            lines, srow = [], []
+            unresolved.append(i)
+            report.append((i, 'مش_محلول', 'bad_ref: ' + bad_ref, len(refs), 0))
+            continue
         if not lines:
             unresolved.append(i)
             report.append((i, 'مش_محلول', why or 'no_lines', len(refs), 0))

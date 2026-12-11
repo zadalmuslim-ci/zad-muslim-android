@@ -27,7 +27,7 @@ import androidx.compose.ui.platform.testTag
 import zadcore.DataJs
 import zadcore.Json
 
-/** The OpenITI library (284 books + 129 aliases = 413 catalogue rows), metadata from the derived oi_books.json asset, texts as lzma in the pack. FailClosed throughout. */
+/** The OpenITI library (252 books + 32 aliases = 284 catalogue rows), metadata from the derived oi_books.json asset, texts as lzma in the pack. FailClosed throughout. */
 class OiBook(val key: String, val cat: String, val name: String, val note: String, val flag: String, val lic: String, val n: Int, val idxGroup: String?,
              val src: String = "oi", val shape: String = "", val glob: String = "", val files: List<String> = emptyList(),
              val ed: String = "", val parts: List<String> = emptyList(), val aka: List<String> = emptyList())
@@ -427,8 +427,13 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
                 if (cur.b.flag.isNotEmpty()) Text(cur.b.flag, Modifier.testTag("${tag}_flag"))
                 Text(cur.b.lic, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("${tag}_lic"))
                 val vols = cur.vols
-                if (vols == null) Column(Modifier.testTag("${tag}_missing")) {
-                    Text("هذا الكتاب يوصل مع حزمة المحتوى")
+                // 2026-12-11: قبل أي محاولة فتح — لو ملفات الكتاب مش مقروءة دلوقتي (`Books.readableNow` عن طريق
+                // `Oi.needsPack`)، الشاشة بتقول إن الكتاب بييجي مع حزمة المحتوى وبتدي زر استيراد. من غير الشرط ده
+                // كان ممكن الفهرس يوري أجزاء والضغط عليها يطلّع «الجزء مش متاح» — رسالة متأخرة بدل سبب واضح.
+                // الحساب مش متخزّن في remember عن قصد: استيراد الحزمة والشاشة مفتوحة لازم يغيّر الرسالة فورًا.
+                val needsPack = Oi.needsPack(cur.b)
+                if (vols == null || needsPack) Column(Modifier.testTag("${tag}_missing")) {
+                    Text(if (needsPack) "هذا الكتاب بييجي مع حزمة المحتوى" else "هذا الكتاب يوصل مع حزمة المحتوى")
                     ZadTextButton({ onImport() }, Modifier.testTag("${tag}_missing_import")) { Text("استيراد حزمة المحتوى") }
                 }
                 else LazyColumn {
