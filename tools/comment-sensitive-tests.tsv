@@ -1,0 +1,40 @@
+ملف	@Test	عدد النصوص المفحوصة	تعارض مع تعليق (نص ← ملف)
+ApkOnlyCharsTest	1	0	لا
+AppCharsTest	1	0	لا
+AppIconsStaticTest	3	2	لا
+AppIconsTest	3	1	لا
+BehaviorCoverageTest	2	0	لا
+CalendarGapsTest	3	0	لا
+CalendarTest	3	0	لا
+CastRatchetTest	1	0	لا
+ContentScreenTest	8	0	لا
+DesignRulesTest	4	2	key ← Themes22.kt
+DumpDirectTest	1	0	لا
+FuzzTest	2	0	لا
+GuideScreenTest	1	0	لا
+GuideTest	2	0	لا
+Hadith8Test	1	0	لا
+HapticWiringTest	7	8	LONG_PRESS ← ZadHaptic.kt · Vibrator ← ZadHaptic.kt · performHapticFeedback ← ZadHaptic.kt
+LibraryAltTest	2	1	لا
+LicencesTest	5	15	 |  ← ReaderKit.kt · مراجَع ← Sources.kt · CC BY-NC-SA ← FolkSira.kt
+ManifestTaskAffinityTest	2	0	لا
+OiBooksAssetTest	2	0	لا
+OiBooksShapeTest	2	0	لا
+OnThisDayTest	7	0	لا
+PermissionsRulesTest	7	4	AppPermissions.declared ← AboutPermissions.kt
+PracticalScreensRegressionTest	5	0	لا
+ReaderWiringTest	7	3	لا
+RepairLayerAuditTest	14	12	home ← MainActivity.kt · basmala.txt ← MushafFlow.kt · data ← AssetSource.kt
+Review1000Test	1	0	لا
+RouteGuardTest	2	0	لا
+ScreenContentGateTest	4	0	لا
+ScreenProbeDataTest	1	0	لا
+ScreensSnapPinRemovedTest	3	0	لا
+SecurityAuditShippedTest	1	2	لا
+SecurityTest	9	13	cities.js ← MainActivity.kt · lastread ← Store.kt · HMAC ← MainActivity.kt
+SelfRepairTest	19	15	DB. ← KBank.kt · cities.js ← MainActivity.kt · after ← MainActivity.kt
+ShotTest	1	0	لا
+SmoothnessRulesTest	8	1	key ← Themes22.kt
+UiTest	107	1	مللي ← SettingsV2.kt
+WidgetTest	6	5	@xml/widget_zad_info ← ZadWidget.kt
+ZadScreensTagsTest	6	14	GlassBackdrop ← Glass.kt · KFQPC_ASSET ← ZadMushaf.kt · drawBehind ← GlassSurface.kt
