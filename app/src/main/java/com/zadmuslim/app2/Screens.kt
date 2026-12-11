@@ -14,6 +14,7 @@ import zadcore.Hijri
 import zadcore.PrayerCalc
 import zadcore.Wisdom
 import java.util.Calendar
+import androidx.compose.ui.graphics.asImageBitmap
 
 /** مصدر بحث معلَن على الشاشة نفسها: [key] مفتاحه في [Data]، و[label] الاسم اللي بيظهر في «بحث شامل». */
 class ScreenSearch(val key: String, val label: String)
@@ -32,6 +33,10 @@ class ScreenDef(
     val search: ScreenSearch? = null,
     val content: @Composable () -> Unit,
 )
+
+/** أزرار الدوك في معاينات (ج) — نفس الخمسة ونفس الترتيب. */
+private val SKIN_C_DOCK_LABELS = listOf("الرئيسية", "المصحف", "الأذكار", "المكتبة", "الإعدادات")
+private val SKIN_C_DOCK_ICONS = listOf(VIcon.HOME, VIcon.MUSHAF, VIcon.AZKAR, VIcon.LIBRARY, VIcon.SETTINGS)
 
 object Registry {
     // One validation layer between the stored content and the screen list. A probe is a deferred lambda that runs when
@@ -57,6 +62,127 @@ object Registry {
         // so one absent map used to take the whole home screen down with a NullPointerException (Screens.kt:23).
         val duaItems: List<*> = Casts.listOr(d.dua["items"]) ?: emptyList<Any?>()
         val hand = listOf(
+            ScreenDef("skinCHome", "معاينة (ج) — الرئيسية", { "معاينة تصميم (ج) · الرئيسية" }) {
+                val dark = Theme22Material.active().mode == "dark"
+                val fonts = rememberSkinCFonts()
+                SkinC.SkinCHome(
+                    dark = dark,
+                    fonts = fonts,
+                    date = "معاينة تصميم (ج)",
+                    title = "اليوم",
+                    subtitle = "بيانات تجريبية — مش الرئيسية",
+                    nextLabel = "الصلاة القادمة",
+                    nextName = "العصر",
+                    nextTime = "٣:٤٢",
+                    nextRemaining = "بعد ١ س ٢٠ د",
+                    prayers = listOf(
+                        "الفجر" to "٥:١٢", "الشروق" to "٦:٣٨", "الظهر" to "١١:٥٦",
+                        "العصر" to "٣:٤٢", "المغرب" to "٥:٥٠", "العشاء" to "٧:١٤",
+                    ),
+                    prayersTitle = "مواقيت اليوم",
+                    continueTitle = "متابعة القراءة",
+                    continueBook = "سورة البقرة · الآية ١٦",
+                    continueMeta = "ورد أمس: ٤ صفحات · ١٨٠ آية",
+                    azkarTitle = "أذكار",
+                    azkar = listOf(
+                        "أذكار الصباح" to "١٢ ذكر · ٣ دقائق",
+                        "أذكار المساء" to "١٢ ذكر · ٣ دقائق",
+                        "الرقية الشرعية" to "٧ أذكار · ٢ دقائق",
+                    ),
+                    wirdTitle = "ورد اليوم",
+                    wirdDone = 3,
+                    wirdTotal = 10,
+                    dockLabels = SKIN_C_DOCK_LABELS,
+                    dockIcons = SKIN_C_DOCK_ICONS,
+                    dockActive = 0,
+                )
+            },
+            ScreenDef("skinCLibrary", "معاينة (ج) — المكتبة", {
+                val n = Oi.load(Assets.oi)?.books?.size ?: 0
+                need("كتب الفهرس", n)
+            }) {
+                val dark = Theme22Material.active().mode == "dark"
+                val fonts = rememberSkinCFonts()
+                val lib = remember { Oi.load(Assets.oi) }
+                SkinC.SkinCLibrary(
+                    dark = dark,
+                    fonts = fonts,
+                    title = "المكتبة",
+                    countLabel = ar(lib?.books?.size ?: 0) + " كتابًا · " + ar(lib?.cats?.size ?: 0) + " قسمًا",
+                    searchHint = "ابحث في المكتبة",
+                    chips = (lib?.cats ?: emptyList()).take(4).map { it.first },
+                    chipActive = 0,
+                    listTitle = "كل الكتب",
+                    books = (lib?.books ?: emptyList()).take(7).map { Triple(it.name, it.note, ar(it.n) + " ص") },
+                    dockLabels = SKIN_C_DOCK_LABELS,
+                    dockIcons = SKIN_C_DOCK_ICONS,
+                    dockActive = 3,
+                )
+            },
+            ScreenDef("skinCSettings", "معاينة (ج) — الإعدادات", { "معاينة تصميم (ج) · الإعدادات" }) {
+                val dark = Theme22Material.active().mode == "dark"
+                val fonts = rememberSkinCFonts()
+                SkinC.SkinCSettings(
+                    dark = dark,
+                    fonts = fonts,
+                    title = "الإعدادات",
+                    caption = "معاينة تصميم (ج)",
+                    readingTitle = "القراءة",
+                    sample = "نموذج نص للقراءة — الحجم ده هو اللي هيقعد عليه القارئ",
+                    explain = "المعاينة عرض شكل بس؛ الإعدادات الحقيقية في شاشة الإعدادات.",
+                    modes = listOf(
+                        "مزدوج" to SkinC.Preview.DUAL,
+                        "سمة" to SkinC.Preview.THEME,
+                        "حجم" to SkinC.Preview.SIZE,
+                    ),
+                    groups = listOf(
+                        Triple("القراءة", "حجم الخط والمصحف", VIcon.READING),
+                        Triple("الصلاة", "الأذان والتنبيه", VIcon.BELL),
+                        Triple("البيانات", "نسخ احتياطي", VIcon.DATA),
+                    ),
+                    dockLabels = SKIN_C_DOCK_LABELS,
+                    dockIcons = SKIN_C_DOCK_ICONS,
+                    dockActive = 4,
+                )
+            },
+            ScreenDef("skinCMushaf", "معاينة (ج) — المصحف", { "1. " + quranFirst() }) {
+                val dark = Theme22Material.active().mode == "dark"
+                val fonts = rememberSkinCFonts()
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                val source = remember { openMushafPack(ctx) }
+                // صفحة مطبوعة حقيقية من باك المصحف لو متسطّب؛ وإلا الكروم لوحده.
+                val page = remember(source) {
+                    source?.let { decodeMushafPage(it, 1)?.asImageBitmap() }
+                }
+                SkinC.SkinCMushafImage(
+                    dark = dark,
+                    fonts = fonts,
+                    surahName = quranFirst(),
+                    juzLabel = "الجزء ١",
+                    pageNo = 1,
+                    page = page,
+                    progress = 1f / 604f,
+                )
+            },
+            // تتبّع الصلاة — الأسبوع. البروب بيقرا من PrayerTracker نفسه (مش نص ثابت)،
+            // فالشاشة بتتحرّج لو البيانات مقطوعة.
+            ScreenDef("prayerWeek", "تتبّع الصلاة — الأسبوع", {
+                val week = PrayerTracker.week()
+                val total = week.sumOf { r -> r.second.count { it == 1 } }
+                "آخر ٧ أيام: " + total + " صلاة مسجّلة"
+            }) {
+                ZadGlassPage {
+                    // الوسائط في متغيرات قبل النداء: قارئ المواصفات بيتابع النداء المستوي بس.
+                    val dark = Theme22Material.active().mode == "dark"
+                    val fonts = rememberSkinCFonts()
+                    PrayerWeekScreen(
+                        dark = dark,
+                        fonts = fonts,
+                        title = "صلاتي هذا الأسبوع",
+                        monthLabel = "إحصاء الشهر الحالي",
+                    )
+                }
+            },
             ScreenDef("settings", "الإعدادات", { "الإعدادات" }) { ZadGlassPage { SettingsHub() } },
             ScreenDef("autostart", "التشغيل التلقائي", { "التشغيل التلقائي" }) { ZadGlassPage { AutostartScreen() } },
             SpecRegistry.of("calc"),

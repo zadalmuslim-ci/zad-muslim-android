@@ -2,9 +2,11 @@
 package com.zadmuslim.app2
 
 import androidx.compose.foundation.LocalIndication
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,6 +29,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import java.time.LocalDate
@@ -47,11 +52,36 @@ fun PrayerTrackChips(
     dark: Boolean,
     fonts: SkinCFonts,
     onChanged: () -> Unit = {},
+    onOpenWeek: () -> Unit = {},
 ) {
     val p = SkinC.pal(dark)
     var tick by remember(day) { mutableIntStateOf(0) }
     val mask = remember(day, tick) { PrayerTracker.read(day) }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        // سهم صغير يفتح شاشة الأسبوع — المدخل من الكروت نفسها، مش من الإعدادات.
+        Box(
+            Modifier
+                .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
+                .clip(RoundedCornerShape(SkinC.R.chip))
+                .clickable(
+                    indication = LocalIndication.current,
+                    interactionSource = remember { MutableInteractionSource() },
+                ) { onOpenWeek() }
+                .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
+                .padding(horizontal = SkinC.S.g4)
+                .testTag("prayer_week_open"),
+            contentAlignment = Alignment.Center,
+        ) {
+            // السهم بيتقلب في RTL: «افتح التفاصيل» بيشاور ناحية نهاية السطر.
+            val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+            Icon(
+                ZadVectors.of(VIcon.CHEVRON),
+                null,
+                Modifier.size(SkinC.S.inlineIcon).graphicsLayer { scaleX = if (rtl) -1f else 1f },
+                tint = p.inkSoft,
+            )
+        }
+        Spacer(Modifier.width(SkinC.S.g8))
         PrayerTracker.Prayer.values().forEachIndexed { i, pr ->
             if (i > 0) Spacer(Modifier.width(SkinC.S.g8))
             val on = mask[i] == 1
@@ -108,6 +138,8 @@ fun PrayerWeekScreen(
     val week = remember { PrayerTracker.week(today) }
     val month = remember { PrayerTracker.monthCounts(YearMonth.now()) }
     val fmt = DateTimeFormatter.ofPattern("EEEE d", Locale("ar"))
+    // الأيام اللي فيها صلاة واحدة على الأقل — منها بتتقرر حالة الفراغ.
+    val loggedDays = remember(week) { week.filter { r -> r.second.any { it == 1 } } }
     Column(Modifier.fillMaxSize().background(p.bg).padding(horizontal = SkinC.S.gutter)) {
         Spacer(Modifier.height(SkinC.S.g20))
         Text(title, style = SkinC.style(SkinC.Role.HEADLINE, p.ink, fonts), maxLines = 1)
@@ -123,9 +155,16 @@ fun PrayerWeekScreen(
                 }
             }
         }
+        // حالة فراغ معلنة: مفيش ولا صلاة مسجّلة في الأسبوع.
+        if (loggedDays.isEmpty()) {
+            Spacer(Modifier.height(SkinC.S.g12))
+            val txt = "مفيش تسجيل لسه — سجّل صلاة من الرئيسية"
+            Text(txt, style = SkinC.style(SkinC.Role.BODY, p.inkSoft, fonts), maxLines = 2)
+        }
         Spacer(Modifier.height(SkinC.S.g8))
+        Column(Modifier.weight(1f)) {
         week.forEachIndexed { row, (day, mask) ->
-            Row(Modifier.fillMaxWidth().heightIn(min = SkinC.S.touch), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().weight(1f).heightIn(min = SkinC.S.touch), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     LocalDate.parse(day).format(fmt),
                     style = SkinC.style(SkinC.Role.CAPTION, if (row == 0) p.ink else p.inkSoft, fonts),
@@ -155,8 +194,18 @@ fun PrayerWeekScreen(
             }
             if (row < week.size - 1) SkinC.Hairline(p)
         }
+        }
 
-        Spacer(Modifier.height(SkinC.S.g24))
+        Spacer(Modifier.height(SkinC.S.g16))
+        Box(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(SkinC.R.card)).background(p.surface)
+                .border(
+                    dpx(DesignTokens.DIVIDER_DP),
+                    p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA),
+                    RoundedCornerShape(SkinC.R.card),
+                )
+                .padding(SkinC.S.g16),
+        ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             PrayerTracker.Prayer.values().forEachIndexed { i, pr ->
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -166,5 +215,7 @@ fun PrayerWeekScreen(
                 }
             }
         }
+        }
+        Spacer(Modifier.height(SkinC.S.g16))
     }
 }
