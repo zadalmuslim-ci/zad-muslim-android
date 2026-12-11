@@ -247,7 +247,7 @@ def G85(root):
     return True, f"{stat['strings']} نص عربي · صفر خطأ من {len(bad)} صيغة محظورة"
 
 
-def install_gate(root):
+def install_gate(root, write=False):
     gp = os.path.join(root, 'tools', 'gates.py')
     if not os.path.isfile(gp):
         return 1, 'مفيش tools/gates.py تحت ' + root
@@ -279,9 +279,18 @@ def install_gate(root):
         compile(new, gp, 'exec')
     except SyntaxError as e:
         return 1, 'النتيجة مش هتترجم فمفيش كتابة: ' + str(e)[:120]
+    gp_abs = os.path.abspath(gp)
+    if not gp_abs.startswith(os.path.abspath(root) + os.sep):
+        return 1, 'المسار بره الشجرة، مفيش كتابة: ' + gp_abs
+    if not write:
+        return 0, ('dry-run: هيكتب %d بايت في %s — استعمل --write'
+                   % (len(new.encode('utf-8')), gp_abs))
+    import shutil
+    shutil.copy2(gp, gp + '.bak')
     with open(gp, 'w', encoding='utf-8') as f:
         f.write(new)
-    return 0, 'G85 اتركبت: سطر في REQUIRES_REAL_DATA + بلوك البوابة والكاناري قبل __main__'
+    print('wrote: ' + gp_abs)
+    return 0, 'G85 اتركبت في ' + gp_abs + ' (احتياطي: ' + gp_abs + '.bak)'
 
 
 def main():
@@ -290,10 +299,12 @@ def main():
     ap.add_argument('root', nargs='?', default='.')
     ap.add_argument('--out', default='/tmp/ui_out')
     ap.add_argument('--include-tests', action='store_true')
+    ap.add_argument('--write', action='store_true',
+                    help='ينفّذ الكتابة فعلاً في pin/install (افتراضيًا dry-run)')
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     if a.cmd == 'install':
-        rc, msg = install_gate(a.root)
+        rc, msg = install_gate(a.root, write=a.write)
         print(('OK ' if rc == 0 else 'FAIL ') + msg)
         return rc
     dirs = SRC_DIRS + (TEST_DIRS if a.include_tests else [])
@@ -320,13 +331,58 @@ def main():
             rel = os.path.relpath(p, a.root)
             with open(p, 'rb') as f:
                 pins['files'][rel] = hashlib.sha256(f.read()).hexdigest()
-        with open(os.path.join(a.root, 'tools', 'ui_pins.json'), 'w', encoding='utf-8') as f:
+        pp = os.path.abspath(os.path.join(a.root, 'tools', 'ui_pins.json'))
+        if not pp.startswith(os.path.abspath(a.root) + os.sep):
+            print(json.dumps({'error': 'المسار بره الشجرة: ' + pp}, ensure_ascii=False))
+            return 1
+        if not a.write:
+            print(json.dumps({'dry_run': True, 'would_write': pp,
+                              'pinned_files': len(pins['files'])}, ensure_ascii=False))
+            return 0
+        os.makedirs(os.path.dirname(pp), exist_ok=True)
+        if os.path.isfile(pp):
+            import shutil
+            shutil.copy2(pp, pp + '.bak')
+        with open(pp, 'w', encoding='utf-8') as f:
             json.dump(pins, f, ensure_ascii=False, indent=1, sort_keys=True)
-        print(json.dumps({'pinned_files': len(pins['files'])}, ensure_ascii=False))
+        print('wrote: ' + pp)
+        print(json.dumps({'pinned_files': len(pins['files']), 'path': pp}, ensure_ascii=False))
         return 0
-    print(json.dumps({'fix_total': stat['fix'], 'note': 'G85 بتتنفذ من tools/gates.py'},
-                     ensure_ascii=False))
-    return 0
+    # ---------- البوابة: بتقرا التثبيت فعلاً ----------
+    if stat['strings'] == 0:
+        print(json.dumps({'fix_total': 0, 'strings': 0,
+                          'error': 'مفيش نصوص اتفحصت — مفيش قياس'}, ensure_ascii=False))
+        return 1
+    pins_path = os.path.join(a.root, 'tools', 'ui_pins.json')
+    if not os.path.isfile(pins_path):
+        print(json.dumps({'fix_total': stat['fix'], 'strings': stat['strings'],
+                          'error': 'شجرة بلا تثبيت واجهة (%s) — شغّل pin --write'
+                                   % os.path.abspath(pins_path)}, ensure_ascii=False))
+        return 1
+    with open(pins_path, encoding='utf-8') as f:
+        pins = json.load(f)
+    cur = {}
+    for _p in kt_files(a.root, dirs):
+        with open(_p, 'rb') as f:
+            cur[os.path.relpath(_p, a.root)] = hashlib.sha256(f.read()).hexdigest()
+    unpinned = sorted(r for r in cur if r not in pins.get('files', {}))
+    changed = sorted(r for r in cur if r in pins.get('files', {})
+                     and pins['files'][r] != cur[r])
+    if unpinned:
+        print(json.dumps({'unpinned': unpinned[:10], 'count': len(unpinned),
+                          'error': 'ملفات واجهة بلا تثبيت — FAIL'}, ensure_ascii=False))
+        return 1
+    if not changed:
+        print(json.dumps({'fix_total': 0, 'changed': 0, 'strings': stat['strings'],
+                          'note': 'كل ملفات الواجهة مطابقة للتثبيت — صفر فحص مطلوب'},
+                         ensure_ascii=False))
+        return 0
+    _cs = set(changed)
+    fixes = [r for r in recs if r['severity'] == 'fix' and r['file'] in _cs]
+    print(json.dumps({'fix_total': len(fixes), 'changed': len(changed),
+                      'changed_files': changed[:10],
+                      'note': 'G85 بتتنفذ من tools/gates.py'}, ensure_ascii=False))
+    return 1 if fixes else 0
 
 
 if __name__ == '__main__':

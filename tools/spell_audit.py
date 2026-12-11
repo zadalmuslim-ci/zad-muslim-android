@@ -63,6 +63,7 @@ FOREIGN_BAD = {'\u067e': 'پ', '\u0686': 'چ', '\u0698': 'ژ', '\u06af': 'گ',
 ARABIC_LETTERS = set('ءآأؤإئابةتثجحخدذرزسشصضطظعغفقكلمنهوىي')
 TOKEN_RE = re.compile(r'[\u0621-\u063a\u0641-\u064a\u064b-\u065f\u0670\u0671-\u06d3\u06fa-\u06ff\u0640]+')
 QURAN_SPAN = re.compile(r'[{\u06de\u06e9][^{}\u06de\u06e9]{0,400}[}\u06dd]')
+AYAH_SPAN = re.compile('\ufd3f[^\ufd3e]{0,600}\ufd3e')
 QUOTE_SPAN = re.compile(r'\u00ab[^\u00bb]{0,600}\u00bb')
 MULTISPACE = re.compile(r'(?<=\S)[ \t]{2,}(?=\S)')
 SPACE_BEFORE_PUNCT = re.compile(r'[ \t]+([،؛؟:!.,])')
@@ -172,6 +173,7 @@ def _rewrite(tok, pairs):
 
 def _spans(line):
     s = [(m.start(), m.end(), 'q') for m in QURAN_SPAN.finditer(line)]
+    s += [(m.start(), m.end(), 'q') for m in AYAH_SPAN.finditer(line)]
     s += [(m.start(), m.end(), 't') for m in QUOTE_SPAN.finditer(line)]
     return sorted(s)
 
@@ -289,9 +291,10 @@ def scan_line(raw, freq, opts):
         for m in rx.finditer(raw):
             k = _kind(m.start(), spans)
             if k == 'q':
-                _w, _ev = exempt_reason(raw, opts)
-                exempts.append(('R002', _mc(posmap, m.start()), m.group(0), rep or '',
-                                _w + ' — ' + _ev))
+                if rep:
+                    _w, _ev = exempt_reason(raw, opts)
+                    exempts.append(('R002', _mc(posmap, m.start()), m.group(0), rep,
+                                    'كلمة جوّه آية — ' + _w + ' — ' + _ev))
                 continue
             rec = ('R002', _mc(posmap, m.start()), m.group(0), rep or '', why)
             (reviews if (k == 't' or rep is None) else fixes).append(rec)
@@ -314,10 +317,7 @@ def scan_line(raw, freq, opts):
             continue
         col = m.start()
         k = _kind(col, spans)
-        if k == 'q':
-            _w, _ev = exempt_reason(raw, opts)
-            exempts.append(('R001', _mc(posmap, col), tok, tok, _w + ' — ' + _ev))
-            continue
+        _inq = (k == 'q')
         if base in PROTECTED:
             continue
         hit = _PAIRS.get(base)
@@ -344,9 +344,14 @@ def scan_line(raw, freq, opts):
             else:
                 new = _rewrite(tok, pairs)
             if new != tok:
-                rec = ('R001', _mc(posmap, col), tok, new,
-                       f'صيغة إملائية غير قياسية؛ القياسي «{base_of(new)}»')
-                (reviews if k == 't' else fixes).append(rec)
+                if _inq:
+                    _w, _ev = exempt_reason(raw, opts)
+                    exempts.append(('R001', _mc(posmap, col), tok, new,
+                                    'كلمة جوّه آية — ' + _w + ' — ' + _ev))
+                else:
+                    rec = ('R001', _mc(posmap, col), tok, new,
+                           f'صيغة إملائية غير قياسية؛ القياسي «{base_of(new)}»')
+                    (reviews if k == 't' else fixes).append(rec)
             continue
         hint = REVIEW_MAP.get(base)
         if hint:
@@ -593,7 +598,8 @@ def _audit_unit(rel, txt, freq, opts, index=None):
             for ln, line in enumerate(body.split('\n'), 1):
                 fixes, reviews, exempts = scan_line(line, freq, opts)
                 for sev, items in (('fix', fixes), ('review', reviews),
-                                   ('exempt', exempts)):
+                                   ('exempt', [e for e in exempts if not e[4].startswith('كلمة جوّه آية')]),
+                                   ('qword', [e for e in exempts if e[4].startswith('كلمة جوّه آية')])):
                     for rule, col, orig, prop, why in items:
                         recs.append({'file': rel, 'dbkey': target, 'sec': path, 'line': ln,
                                      'off': off + col, 'col': col, 'rule': rule,
@@ -642,6 +648,8 @@ def cmd_audit(src, out, freq_path=None, min_freq=25):
                     tot['typo'] += 1
                 if r['severity'] == 'exempt':
                     tot['exempt'] = tot.get('exempt', 0) + 1
+                if r['severity'] == 'qword':
+                    tot['qword'] = tot.get('qword', 0) + 1
             tot['units'] += 1
             tot['sections'] += st['sections']
             tot['words'] += st['words']
@@ -668,6 +676,8 @@ def cmd_audit(src, out, freq_path=None, min_freq=25):
         except Exception:
             return ''
 
+    if tot['units'] == 0:
+        incomplete = True
     summary = {'schema': SCHEMA, 'corpus_sha256': _corpus_sha(src, units),
                'freq_sha256': _fp(freq_path) if freq_path else '',
                'pairs_sha256': _fp(os.path.join(HERE, 'spell_pairs.json')),
@@ -676,6 +686,7 @@ def cmd_audit(src, out, freq_path=None, min_freq=25):
                'sections': tot['sections'], 'words': tot['words'],
                'fix_total': tot['fix'], 'fix_in_titles': tot['fix_title'],
                'fix_exempt_rules': tot.get('exempt', 0),
+               'quran_words_skipped': tot.get('qword', 0),
                'fix_exempt_packs': tot.get('fix_pack', 0),
                'fix_editable': tot['fix'] - tot.get('fix_pack', 0),
                'fix_applied': tot['fix'] - tot['fix_title'],
@@ -692,9 +703,10 @@ def cmd_audit(src, out, freq_path=None, min_freq=25):
                       ('units_total', 'units_audited', 'sections', 'words', 'fix_total',
                        'review_total', 'by_rule', 'incomplete',
                        'fix_exempt_rules', 'fix_exempt_packs', 'fix_editable',
+                       'quran_words_skipped',
                        'freq_sha256', 'pairs_sha256')}, ensure_ascii=False), flush=True)
     if incomplete:
-        print('FAIL: %d من %d ملف اتقرأوا بس — مفيش نتيجة كاملة، ومفيش تثبيت'
+        print('FAIL: %d من %d ملف اتقرأوا — مفيش نتيجة كاملة، ومفيش تثبيت'
               % (tot['units'], len(units)), flush=True)
     return summary
 
@@ -792,6 +804,11 @@ def _fix_file(txt, freq, opts, index=None):
 
 
 def cmd_patch(src, out):
+    if not tree_files(src.root)[0] and not pack_entries(src):
+        print(json.dumps({'patched_files': 0, 'error': 'مفيش وحدات على المسار — مفيش ترقيع'},
+                         ensure_ascii=False))
+        return 1
+
     """يكتب الوحدات المصححة في <out>/fixed/ بنفس المسارات. الأصل ما يتلمسش."""
     freq = load_freq(os.path.join(out, 'spell_freq.json'))
     opts = {'min_freq': 25, 'vocalized': False}
@@ -895,6 +912,11 @@ def cmd_verify(src, out):
     os.makedirs(root, exist_ok=True)
     index = load_index(src.root)
     res = []
+    _n = sum(len(fs) for _, _, fs in os.walk(root))
+    if not _n:
+        print(json.dumps({'files': 0, 'error': 'مفيش ملفات مصححة في %s — مفيش تحقق' % root},
+                         ensure_ascii=False))
+        return 1
     for dirpath, _, filenames in os.walk(root):
         for fn in sorted(filenames):
             p = os.path.join(dirpath, fn)
@@ -970,6 +992,10 @@ def cmd_verify(src, out):
 
 
 def cmd_report(src, out, samples=20):
+    if not os.path.isfile(os.path.join(out, 'spell_summary.json')):
+        print(json.dumps({'error': 'شغّل audit الأول — مفيش spell_summary.json'}, ensure_ascii=False))
+        return 1
+
     with open(os.path.join(out, 'spell_summary.json'), encoding='utf-8') as f:
         s = json.load(f)
     recs = [json.loads(l) for l in open(os.path.join(out, 'spell_ledger.jsonl'), encoding='utf-8')]
@@ -1030,8 +1056,8 @@ def _text_assets(root):
     return out
 
 
-def cmd_pin(root, out):
-    """يثبّت خط الأساس — بشرط صفر خطأ باقي. مفيش تثبيت على شجرة فيها أخطاء."""
+def cmd_pin(root, out, write=False):
+    """يثبّت خط الأساس — بشرط صفر خطأ باقي. dry-run افتراضي، والكتابة بـ--write."""
     summ = os.path.join(out, 'spell_summary.json')
     if not os.path.isfile(summ):
         print(json.dumps({'pins': None, 'error': 'شغّل audit الأول — مفيش spell_summary.json'},
@@ -1039,24 +1065,49 @@ def cmd_pin(root, out):
         return 1
     with open(summ, encoding='utf-8') as f:
         sm = json.load(f)
-    left = sm.get('fix_total', 0) - sm.get('fix_in_titles', 0)
+    left = sm.get('fix_editable', sm.get('fix_total', 0) - sm.get('fix_exempt_packs', 0))
+    left = left - sm.get('fix_in_titles', 0)
     if left:
         top = sorted(((v['fix'], k) for k, v in sm.get('by_file', {}).items()), reverse=True)[:5]
         print(json.dumps({'pins': None, 'fix_total': sm.get('fix_total'),
+                          'fix_editable': sm.get('fix_editable'),
+                          'fix_exempt_packs': sm.get('fix_exempt_packs'),
                           'error': 'مفيش تثبيت: %d خطأ باقي — صلّحهم الأول' % left,
                           'top_files': [f'{k}: {v}' for v, k in top]}, ensure_ascii=False))
         return 1
     files, _sk = tree_files(root)
+    if not files:
+        print(json.dumps({'pins': None, 'files': 0,
+                          'error': 'مفيش ملفات على المسار %s — مفيش تثبيت' % root},
+                         ensure_ascii=False))
+        return 1
     pins = {'files': {}, 'packs': {}, 'schema': 'spell-pins/2'}
     for rel in files:
         pth = os.path.join(root, rel)
         with open(pth, 'rb') as f:
             pins['files'][rel] = hashlib.sha256(f.read()).hexdigest()
-    out_p = os.path.join(root, 'tools', 'spell_pins.json')
+    for pp in CL.find_packs(root):
+        with open(pp, 'rb') as f:
+            pins['packs'][os.path.relpath(pp, root)] = hashlib.sha256(f.read()).hexdigest()
+    out_p = os.path.abspath(os.path.join(root, 'tools', 'spell_pins.json'))
+    if not out_p.startswith(os.path.abspath(root) + os.sep):
+        print(json.dumps({'pins': None, 'error': 'المسار بره الشجرة: ' + out_p},
+                         ensure_ascii=False))
+        return 1
+    if not write:
+        print(json.dumps({'dry_run': True, 'would_write': out_p,
+                          'files': len(pins['files']), 'packs': len(pins.get('packs', {}))},
+                         ensure_ascii=False))
+        return 0
     os.makedirs(os.path.dirname(out_p), exist_ok=True)
+    if os.path.isfile(out_p):
+        import shutil
+        shutil.copy2(out_p, out_p + '.bak')
     with open(out_p, 'w', encoding='utf-8') as f:
         json.dump(pins, f, ensure_ascii=False, indent=1, sort_keys=True)
-    print(json.dumps({'pins': out_p, 'files': len(pins['files'])}, ensure_ascii=False))
+    print('wrote: ' + out_p)
+    print(json.dumps({'pins': out_p, 'files': len(pins['files']),
+                      'packs': len(pins.get('packs', {}))}, ensure_ascii=False))
     return 0
 
 
@@ -1150,6 +1201,10 @@ def cmd_refused(root, out):
         print(json.dumps({'error': 'شغّل audit الأول'}, ensure_ascii=False))
         return 1
     rows = [json.loads(l) for l in open(led, encoding='utf-8')]
+    if not rows:
+        print(json.dumps({'error': 'السجل فاضي — مفيش صف واحد اتفحص', 'rows': 0},
+                         ensure_ascii=False))
+        return 1
     WHY = {'R026': 'همزة/صيغة ملتبسة — نظر في السياق',
            'R020': 'كلمة ملزوقة — ترجيح بالقاموس', 'R021': 'حرف مكرر',
            'R022': 'تاء مربوطة/هاء — ترجيح', 'R023': 'ألف مقصورة/ياء — ترجيح',
@@ -1211,9 +1266,8 @@ def G84(root):
     tdir = os.path.join(root, 'tools')
     pins_path = os.path.join(tdir, 'spell_pins.json')
     if not os.path.isfile(pins_path):
-        pins_path = os.path.join(HERE, 'spell_pins.json')
-    if not os.path.isfile(pins_path):
-        return None, 'لا يوجد تثبيت إملائي (tools/spell_pins.json) — شغّل spell_audit.py pin'
+        return False, ('شجرة بلا تثبيت: %s مش موجود — FAIL، ومش بيتقاس على تثبيت الأداة'
+                       % pins_path)
     with open(pins_path, encoding='utf-8') as f:
         pins = json.load(f)
     freq = load_freq(os.path.join(tdir, 'spell_freq.json'))
@@ -1223,6 +1277,16 @@ def G84(root):
     if not books_dir(root):
         return None, 'مفيش مجلد نصوص كتب على الشجرة (%s) — N/A مش PASS' % BOOKS_DIR
     files, _sk = tree_files(root)
+    # الباكات: أي باك اتغيّر أو جديد بلا بصمة = FAIL (المحتوى جوّاه مش بيتفحص هنا)
+    pinned_packs = pins.get('packs') or {}
+    if not pinned_packs and CL.find_packs(root):
+        return False, 'التثبيت مفيهوش بصمات باكات — أعد pin'
+    for pp in CL.find_packs(root):
+        relp = os.path.relpath(pp, root)
+        with open(pp, 'rb') as f:
+            h = hashlib.sha256(f.read()).hexdigest()
+        if pinned_packs.get(relp) != h:
+            return False, ('باك اتغيّر أو جديد بلا تثبيت: %s — أعد التدقيق وpin' % relp)
     bad, changed, unpinned = [], 0, []
     for rel in files:
         p = os.path.join(root, rel)
@@ -1254,6 +1318,10 @@ _SRC_CACHE = {}
 
 
 def cmd_pairs(root):
+    if not os.path.isfile(os.path.join(HERE, 'spell_pairs.json')):
+        print(json.dumps({'error': 'مفيش spell_pairs.json جنب الأداة'}, ensure_ascii=False))
+        return 1
+
     """مصدر واحد لقايمة الصيغ: tools/spell_pairs.json — بتقراه بوابة G85 وبوابة G84."""
     out = {'schema': 'spell-pairs/1',
            'fix': dict(sorted((w, r) for w, r in EXACT.items()
@@ -1273,6 +1341,10 @@ def cmd_coverage(root, out):
     files, skipped = tree_files(root)
     packs = pack_entries(src)
     units = files + packs
+    if not units:
+        print(json.dumps({'error': 'مفيش وحدات على المسار %s — مفيش قياس' % root,
+                          'units_total': 0}, ensure_ascii=False))
+        return 1
     freq = load_freq(os.path.join(root, 'tools', 'spell_freq.json')) or \
         load_freq(os.path.join(out, 'spell_freq.json'))
     opts = {'min_freq': 25, 'vocalized': False}
@@ -1315,7 +1387,8 @@ def cmd_gate(root):
     ok, detail = G84(root)
     label = 'N/A' if ok is None else ('PASS' if ok else 'FAIL')
     print(f'{label} {detail}')
-    return 0 if ok in (True, None) else 1
+    # N/A = مفيش قياس، ومفيش قياس مش نجاح
+    return 0 if ok is True else 1
 
 
 # ---------------------------------------------------------------- تركيب البوابة
@@ -1347,7 +1420,7 @@ CANARY["G84"] = ("__files__", [
 REQ_LINE = '"G84": "الفحص الإملائي: محتاج كوربس + tools/spell_pins.json — الشجرة المصنوعة مالهاش",'
 
 
-def install_gate(root):
+def install_gate(root, write=False):
     """يركّب بوابة G84 في tools/gates.py بلا patch سياقي: الشجرة بتتغيّر تحته.
 
     idempotent: لو G84 موجودة مفيش أي تغيير. ولو الناتج مش هيترجم، مش بيكتب حاجة.
@@ -1384,13 +1457,23 @@ def install_gate(root):
         compile(new, gp, 'exec')
     except SyntaxError as e:
         return 1, 'النتيجة مش هتترجم فمفيش كتابة: ' + str(e)[:120]
+    gp_abs = os.path.abspath(gp)
+    if not gp_abs.startswith(os.path.abspath(root) + os.sep):
+        return 1, 'المسار بره الشجرة، مفيش كتابة: ' + gp_abs
+    if not write:
+        return 0, ('dry-run: هيكتب %d بايت في %s — استعمل --write'
+                   % (len(new.encode('utf-8')), gp_abs))
+    if os.path.isfile(gp):
+        import shutil
+        shutil.copy2(gp, gp + '.bak')
     with open(gp, 'w', encoding='utf-8') as f:
         f.write(new)
-    return 0, 'G84 اتركبت: سطر في REQUIRES_REAL_DATA + بلوك البوابة والكاناري قبل __main__'
+    print('wrote: ' + gp_abs)
+    return 0, 'G84 اتركبت في ' + gp_abs + ' (احتياطي: ' + gp_abs + '.bak)'
 
 
-def cmd_install(root):
-    rc, msg = install_gate(root)
+def cmd_install(root, write=False):
+    rc, msg = install_gate(root, write=write)
     print(('OK ' if rc == 0 else 'FAIL ') + msg)
     return rc
 
@@ -1412,6 +1495,8 @@ def main():
     ap.add_argument('--hold', action='append', default=[])
     ap.add_argument('--apply', action='store_true',
                     help='all: يكتب النسخة المصححة ويعمل verify (افتراضيًا مفيش كتابة)')
+    ap.add_argument('--write', action='store_true',
+                    help='ينفّذ الكتابة فعلاً في pin/install (افتراضيًا dry-run)')
     a = ap.parse_args()
     if a.deadline:
         os.environ['SPELL_DEADLINE'] = str(a.deadline)
@@ -1419,12 +1504,11 @@ def main():
     if a.cmd == 'gate':
         return cmd_gate(a.root)
     if a.cmd == 'install':
-        return cmd_install(a.root)
+        return cmd_install(a.root, write=a.write)
     if a.cmd == 'pairs':
         return cmd_pairs(a.root)
     if a.cmd == 'coverage':
-        cmd_coverage(a.root, a.out)
-        return 0
+        return cmd_coverage(a.root, a.out)
     if a.cmd == 'refused':
         return cmd_refused(a.root, a.out)
     if a.cmd == 'approve':
@@ -1438,13 +1522,13 @@ def main():
         if _sm.get('incomplete'):
             rc = 2
     if a.cmd in ('report', 'all'):
-        cmd_report(src, a.out, a.samples)
+        rc = cmd_report(src, a.out, a.samples) or rc
     if a.cmd == 'patch' or (a.cmd == 'all' and a.apply):
-        cmd_patch(src, a.out)
+        rc = cmd_patch(src, a.out) or rc
     if a.cmd == 'verify' or (a.cmd == 'all' and a.apply):
-        cmd_verify(src, a.out)
+        rc = cmd_verify(src, a.out) or rc
     if a.cmd == 'pin':
-        return cmd_pin(a.root, a.out)
+        return cmd_pin(a.root, a.out, write=a.write)
     return rc
 
 

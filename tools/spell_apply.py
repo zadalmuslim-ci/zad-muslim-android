@@ -141,7 +141,7 @@ def main():
     ap.add_argument('--strict-manifest', action='store_true',
                     help='يتخطى أي ملف مش في المانيفست (الافتراضي: يعالجه ويسجّله)')
     ap.add_argument('--allow-skip-over', action='store_true',
-                    help='يسمح بالتخطي فوق 10% (الافتراضي: يوقف قبل أي كتابة)')
+                    help='يسمح بالتخطي فوق 10%% (الافتراضي: يوقف قبل أي كتابة)')
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     src = CL.Source(a.root)
@@ -410,6 +410,8 @@ def main():
                                str(r['line']), str(r['off']), r['rule'],
                                _clean(r['original']), _clean(r['proposed']),
                                _clean(r.get('reason', ''))]) + '\n')
+    if a.apply:
+        print('wrote: ' + os.path.abspath(os.path.join(a.out, 'fixed')))
     _unexp = sum(1 for r in residual if r['why'] == 'غير مفسّر')
     print(json.dumps({'units': len(units), 'skipped_units': len(skipped_units),
                       'quran_protected': quran_skipped,

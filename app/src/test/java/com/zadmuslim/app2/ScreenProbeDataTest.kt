@@ -182,6 +182,8 @@ class ScreenProbeDataTest {
             emptyList<String>(), missing - allowedMissing.keys)
         assertEquals("screens that came back UNVERIFIED outside the known list",
             emptyList<String>(), unverified - allowedUnverified)
-        assertEquals("a screen fell out of every bucket", 105, (confirmed + unverified + missing).size)
+        // 2026-12-11: الرقم كان ١٠٥ هنا و١٠٤ فوق — رقمين مكتوبين بالإيد بيتناقضوا مع أول تعديل.
+        // الشرط الحقيقي: التلات مجموعات تغطي mine بالظبط، فبيتقاس على mine.size مش على رقم ثابت.
+        assertEquals("a screen fell out of every bucket", mine.size, (confirmed + unverified + missing).size)
     }
 }

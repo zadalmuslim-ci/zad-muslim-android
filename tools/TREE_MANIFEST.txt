@@ -933,7 +933,7 @@ df1b387bb4404332fd5f346476bc0011bcea3ad9d902a455caaffe78d29ef298  ./app/src/test
 4f54fc0d8680b8ea26711104d04b1b3f471aebcb99f16eeb494ffadb86c7d15c  ./app/src/test/java/com/zadmuslim/app2/SchemaGateTest.kt
 d151b7c1ee97e12fc9a636572c324e234204c652c222a4b2971c9f8127b5a8a8  ./app/src/test/java/com/zadmuslim/app2/ScreenContentGateTest.kt
 2c1656361c079bcfd31e1623095d129fec5eb0e51153710c260e7f0648912d41  ./app/src/test/java/com/zadmuslim/app2/ScreenModelTest.kt
-a4180cd494921c2ed6169c96af2bd57bbdbe2f8bedc07cc4fffcb3db73d5688d  ./app/src/test/java/com/zadmuslim/app2/ScreenProbeDataTest.kt
+e3cfae0231468a50c802628778ee13e3778ffff5f3d1be997e70841fec636584  ./app/src/test/java/com/zadmuslim/app2/ScreenProbeDataTest.kt
 c6be7edf733ed87abbe5727fd46b69b5c730913a0299bd8f2d0684a1bda77e2e  ./app/src/test/java/com/zadmuslim/app2/ScreenRenderTest.kt
 6f3816c2e7cba158be5b35ba8b876de46d1cf005124e215347a492341d0e78ae  ./app/src/test/java/com/zadmuslim/app2/ScreensSnapPinRemovedTest.kt
 82766fef400fc85d385dd8bddc20043cd9a9e3e30674209ed9e9db61b6683bb3  ./app/src/test/java/com/zadmuslim/app2/SealTest.kt
@@ -1374,8 +1374,8 @@ c11c8774eeeb7501f42f63badd3ba2c4537b0ec6c70110c695f32f783c4c069b  ./tools/source
 3d45b9c5899615abe7acfc1d12b60cd3bc10a4e99e936dd58ab1267e25629d42  ./tools/spell/arabic_ortho.py
 1107810190c855e2bfdb9aef6bfb946fb1876ec28712bce43447e4d150ef600e  ./tools/spell/gates_spell.py
 1fff0b290627b658acc203210de2747532d275898477d048430ef0171b026052  ./tools/spell/run_all.sh
-88544b2f247f05368d453178674f2629fb9c38fdf8940ae14349fb6cd1147010  ./tools/spell_apply.py
-4beecdeb9e5bcf5757f96faf962d3da932228df0c51c8c9708fd85a56604ace9  ./tools/spell_audit.py
+31e4d9e609314476ff2cb06974282129a9a829f48b8763f6d24e5914f7f1d5e9  ./tools/spell_apply.py
+d2257f29301b5831c2166de6f84776e8b2cb58c54f91be131e94e03e47be3939  ./tools/spell_audit.py
 c442cc4a913b56e61d740978e14cdb473fb0aa089b23dce33f5c749c88e77832  ./tools/spell_batch.py
 baa7a6d0f6eec879bb8fcba556b0af2e9d08ef5bcb8c2eb2ba71ccb91740ff53  ./tools/spell_freq.json
 8ce7222321b8d1c2760757ebd52dea2b1c0ee6badbd755aa5af05a54e0d21db7  ./tools/spell_manifest_76e92e3.json
@@ -1396,7 +1396,7 @@ daf9c01c0114a2ee2936a176841fbdbc57fe69851b0e809355c1b4f85eef8964  ./tools/tashke
 0dade18c58dedc53ab37d80c5b0903f8fd4409c0480c79c8c2d145d11d56abd3  ./tools/text_audit.py
 3711897b9b879d05fae8fb40cf774dcd9a2525e3d9088b8e279d1fee2d03834a  ./tools/tokens_gate.py
 42cd2d1309a7d70e9b528d3550bdc5c2fb7af40c65d42969951d0a25aab18d3c  ./tools/topics_build.py
-5d34092f12281e69453a641777564531ec02720fe2dd69d6f95a42f10e6eb94c  ./tools/ui_audit.py
+82bef4459317a7424193df19493aa7028b80331a6f22c8b24e77d635c86f6548  ./tools/ui_audit.py
 8c7d479fb0f097b8973042685b4e11b1569875bc7ea23f742e27789e69d0300b  ./tools/unref_analyse.py
 2902b2fc678c3ea606ea231e63c7b6a7f07b7c5f06f0c504b6dbd7cf2465332f  ./tools/unref_integrity.py
 1b77d833edce1abde4988c4c3f45fac23f178d4dda4de429d43716556509eeda  ./tools/v17_accepted_all_drops.txt
