@@ -104,9 +104,35 @@ object CorpusSearchIndex {
 
     /** بحث واحد على الفهرس. بيرجع `null` لو الفهرس لسه ما اتبناش. */
     fun search(query: String, limit: Int = 40): SearchResult? {
+        lastQueryFault = null
         val s = searcher ?: return null
         if (query.trim().length < 2) return null
-        return try { s.search(query, limit) { doc -> textOf(doc) } } catch (e: Throwable) { ErrLog.log("search.run", "query failed: " + e.javaClass.simpleName + " — " + e.message); null }
+        return try {
+            val r = s.search(query, limit) { doc -> textOf(doc) }
+            lastQueryFault = null
+            r
+        } catch (e: Throwable) {
+            ErrLog.log("search.run", "query failed: " + e.javaClass.simpleName + " — " + e.message)
+            lastQueryFault = e.javaClass.simpleName + (e.message?.let { ": " + it.take(120) } ?: "")
+            null
+        }
+    }
+
+    /**
+     * 2026-12-11: «قايمة فاضية» كانت بتتعرض للمستخدم كـ«مفيش نتايج»، والفرق بين «دورت ومفيش» و«البحث وقع»
+     * كان بيضيع. السبب اللي التطبيق مسجّله في آخر استعلام — null يعني الاستعلام الأخير ما وقعش.
+     */
+    @Volatile var lastQueryFault: String? = null
+        private set
+
+    /** الحالة اللي الشاشة بتعرضها من (فشل الاستعلام، عدد النتايج). مفصولة عن Compose عشان تتقاس بتست. */
+    enum class QueryState { BROKEN, IDLE, EMPTY, HITS }
+
+    fun queryState(fault: String?, total: Int?): QueryState = when {
+        fault != null -> QueryState.BROKEN
+        total == null -> QueryState.IDLE
+        total == 0 -> QueryState.EMPTY
+        else -> QueryState.HITS
     }
 
     /** اسم الكتاب لرقم الفقرة (رقم الفهرس جوه [books] اللي اتبنى عليه). */

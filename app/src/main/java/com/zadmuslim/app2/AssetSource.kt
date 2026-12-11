@@ -31,12 +31,28 @@ class AssetSource(private val ctx: Context) : ByteSource {
         into
     }
 
+    /**
+     * 2026-12-11: فشل سرد الأصول كان بيرجّع مجموعة فاضية، والمجموعة الفاضية بتقرا عند المشتري كـ«الملف مش
+     * موجود» — يعني «الكتاب مش في النسخة» وهو موجود. الفشل بقى متسجّل هنا وفي قناة أخطاء المحتوى مع بعض.
+     */
+    @Volatile var walkFault: String? = null
+        private set
+
     private fun walk(dir: String, into: MutableSet<String>, depth: Int) {
         if (depth > 12) return
-        val kids: Array<String> = try { ctx.assets.list(dir) } catch (t: Throwable) { ErrLog.log("asset.walk", "list(\"" + dir + "\") failed: " + t.javaClass.simpleName); null } ?: return
+        val kids: Array<String> = try { ctx.assets.list(dir) } catch (t: Throwable) {
+            ErrLog.log("asset.walk", "list(\"" + dir + "\") failed: " + t.javaClass.simpleName)
+            walkFault = t.javaClass.simpleName + (t.message?.let { ": " + it.take(120) } ?: "")
+            com.zadmuslim.content.PackErrors.note("assets:" + dir, t)
+            null
+        } ?: return
         for (k in kids) {
             val path = if (dir.isEmpty()) k else "$dir/$k"
-            val sub: Array<String>? = try { ctx.assets.list(path) } catch (t: Throwable) { ErrLog.log("asset.walk", "list(\"" + path + "\") failed: " + t.javaClass.simpleName); null }
+            val sub: Array<String>? = try { ctx.assets.list(path) } catch (t: Throwable) {
+                ErrLog.log("asset.walk", "list(\"" + path + "\") failed: " + t.javaClass.simpleName)
+                walkFault = t.javaClass.simpleName + (t.message?.let { ": " + it.take(120) } ?: "")
+                null
+            }
             if (sub != null && sub.isNotEmpty()) walk(path, into, depth + 1)
             into.add(path)
         }

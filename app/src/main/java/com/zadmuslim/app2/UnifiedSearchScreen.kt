@@ -76,6 +76,8 @@ fun UnifiedSearchScreen() {
 
     // بحث الكتب
     var corpusResult by remember { mutableStateOf<SearchResult?>(null) }
+    // 2026-12-11: فشل الاستعلام مش «مفيش نتايج». بيتخزن لوحده عشان الشاشة تقول «البحث مش شغال».
+    var corpusFault by remember { mutableStateOf<String?>(null) }
     var corpusBusy by remember { mutableStateOf(false) }
     var open by remember { mutableStateOf<SearchHit?>(null) }
     var openLines by remember { mutableStateOf<List<String>?>(null) }
@@ -87,6 +89,7 @@ fun UnifiedSearchScreen() {
         }
         corpusBusy = true
         corpusResult = withContext(Dispatchers.IO) { runCatching { CorpusSearchIndex.search(q) }.getOrNull() }
+        corpusFault = CorpusSearchIndex.lastQueryFault
         corpusBusy = false
     }
     // نص الفصل بيتقرأ من الحزمة على خيط خلفي وقت فتح الموضع بس (فك ضغط جزء مش شغل الـmain).
@@ -144,7 +147,7 @@ fun UnifiedSearchScreen() {
             )
         }
         if (tab == 0) {
-            item(key = "cstatus") { CorpusStatus(q, corpusBusy, corpusResult, indexState, p) }
+            item(key = "cstatus") { CorpusStatus(q, corpusBusy, corpusResult, corpusFault, indexState, p) }
             val r = corpusResult
             if (r != null) {
                 items(r.hits.size) { i ->
@@ -240,12 +243,15 @@ private fun UnifiedTabs(tab: Int, onPick: (Int) -> Unit) {
 
 /** سطر حالة فهرس الكتب: بجهّز كام كتاب / الفهرس جاهز بكام فقرة / مفيش تطابق / تطابق جزئي. */
 @Composable
-private fun CorpusStatus(q: String, busy: Boolean, r: SearchResult?, st: CorpusSearchIndex.State, p: ZadIdentity.Palette) {
+private fun CorpusStatus(q: String, busy: Boolean, r: SearchResult?, fault: String?, st: CorpusSearchIndex.State, p: ZadIdentity.Palette) {
+    // 2026-12-11: تلات حالات منفصلة — لقيت / مفيش نتايج فعلًا / البحث مش شغال. التالتة كانت بتتعرض كقايمة فاضية.
+    val qs = CorpusSearchIndex.queryState(fault, r?.total)
     val line = when {
         st is CorpusSearchIndex.State.Idle || st is CorpusSearchIndex.State.Building || st is CorpusSearchIndex.State.Failed ->
             CorpusSearchIndex.statusLine()
         busy -> "بدوّر…"
         q.trim().length < 2 -> "اكتب حرفين على الأقل · " + CorpusSearchIndex.statusLine()
+        qs == CorpusSearchIndex.QueryState.BROKEN -> "البحث مش شغال — تعذّر تنفيذ الاستعلام. جرّب تاني، ولو فضل كده افتح التطبيق من جديد."
         r == null -> CorpusSearchIndex.statusLine()
         r.total == 0 -> "مفيش فقرة فيها " + r.terms.joinToString(" ")
         r.partial -> "مفيش فقرة فيها كل الكلمات. أقرب ${ar("${r.hits.size}")} نتيجة" +

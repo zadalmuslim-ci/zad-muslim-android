@@ -299,7 +299,7 @@ d7ed5dd16ec36fde5c9e2897f9e9e1f898a4c086c127e3d72d278a02c6f496ca  ./app/src/main
 7f8c8bd28dcc8cc4e0558e4569b0ca428c6a2d5b14ebc1a25618dbb08dce48de  ./app/src/main/java/com/zadmuslim/app2/AskCatalog.kt
 1d491230daab6ea9172ccb3aaf31ca674a0fe358b606a98fd531631471ac1bb5  ./app/src/main/java/com/zadmuslim/app2/AskComputed.kt
 8a4df1fe236fc6916099d1cf2a894f70aab517bfe1dc6d36f36ae75c54aa769f  ./app/src/main/java/com/zadmuslim/app2/AssetPaths.kt
-e8ed4f003de7729a7fe19c6ef2cffc284b7038568d37dc18cf68153f20924177  ./app/src/main/java/com/zadmuslim/app2/AssetSource.kt
+eaa5a81beb719c40f8029abbda2ffd844fb55d6e5ef84d55fd185ed4083d8b9f  ./app/src/main/java/com/zadmuslim/app2/AssetSource.kt
 6a1570597712ada3db449fb24d9a4a88d38371b23bc9dbbf83edb1b53ef9e698  ./app/src/main/java/com/zadmuslim/app2/AtomicIo.kt
 7f06eeb7e91ffd7c472f4296baeb9ec25b903c3344fc7465bbe1f7db8b9b4fb7  ./app/src/main/java/com/zadmuslim/app2/AutostartScreen.kt
 d165e21e0846c505890156916f971e2a2b1757c6ab1abf724031f524bb63e1b4  ./app/src/main/java/com/zadmuslim/app2/AyahCardGenerator.kt
@@ -335,7 +335,7 @@ ceb3701fb3c2ef270e5b0e030161bad280b2a256ff3c0f06583deb9b53997696  ./app/src/main
 e89f56793a545ca5090d6a963a3fef1ce94cb8925f1d047a889d633e742d2ba2  ./app/src/main/java/com/zadmuslim/app2/CorpusFastPath.kt
 75da5c04087cd7eecbae73435f14642eb08c456f1fed222df4d5c417da851e26  ./app/src/main/java/com/zadmuslim/app2/CorpusImport.kt
 6a7d589ec705af0b6b7f9a6c924c9ecb17695105535be5226abae4a30a609eb2  ./app/src/main/java/com/zadmuslim/app2/CorpusImportPolicy.kt
-fab85cd9545019cd1f84851bd585381dc9fe651c1ff389dbe80fdda74dbfa86b  ./app/src/main/java/com/zadmuslim/app2/CorpusSearchIndex.kt
+d88ca8830bc7747da2e03ef4dfc897e387093973df21873f56e7b92c26bf89d6  ./app/src/main/java/com/zadmuslim/app2/CorpusSearchIndex.kt
 b52e32b595276d7c089dcb420f5905eac31000a6601a0a9fffd33a743a383494  ./app/src/main/java/com/zadmuslim/app2/CorpusStamp.kt
 72d8bb7dcdecea8f539efea972c0faa0ce49486377b5c0abc89555fdec3cadee  ./app/src/main/java/com/zadmuslim/app2/DailyFacts.kt
 25a3bf0265ebcd8eb83bbeba4459fdd25fc876f16f83bc82dbaaf27f8c16eebe  ./app/src/main/java/com/zadmuslim/app2/Dedication.kt
@@ -475,7 +475,7 @@ a2e0e94c75e3a23743cd3d9a3e6d5790a3d3df1f43aff3426288f7d40fb4aa63  ./app/src/main
 7f4dca4d1d625b7f6168efca11c77f83554110c806fc92a4c90fa35a4ccecda8  ./app/src/main/java/com/zadmuslim/app2/TopicIndexScreen.kt
 ab991489451337c431f95e2edd6d666295c5b5e2fc4c770630bf1e52e255e1a6  ./app/src/main/java/com/zadmuslim/app2/TzOffset.kt
 482080df94943f4bb6453438ea8adef8965c796010bee233657267c39f23eb81  ./app/src/main/java/com/zadmuslim/app2/UiUnits.kt
-3a7e3ccc1c8ec0de0e9950662b6b20967de41ddc65b1bfc98124a76e4430a331  ./app/src/main/java/com/zadmuslim/app2/UnifiedSearchScreen.kt
+2e0f9198977816fbe0f4a52314723a62be4ddb9c9b67917c10f4977b4e763fc3  ./app/src/main/java/com/zadmuslim/app2/UnifiedSearchScreen.kt
 c851d3dd8949610b8a123b30d4f4ea92d7e7705d10a053c8f468a232bd440ac1  ./app/src/main/java/com/zadmuslim/app2/UserData.kt
 caafb56f538e767ae20b4b5ddfe9f3f3566f1eb82469f0c55de6dc77dedd5a6f  ./app/src/main/java/com/zadmuslim/app2/UserDataScreens.kt
 83fadeabe85647b3a14391f114341851d0f6b55784a2df0d9c0f2f674d8e9391  ./app/src/main/java/com/zadmuslim/app2/V2Bridge.kt
@@ -789,6 +789,7 @@ ac612eaf925fae983f18c0d8e5caccd3a30e4f6d314a10d2086272fcec21f6e1  ./app/src/test
 f1b13769d60837c4b471ef4bfcbd2c865a677d24ca71a329cbcefdc3f6defa92  ./app/src/test/java/com/zadmuslim/app2/CorpusImportPolicyTest.kt
 788e8e400b82c955f7c4636aed94985de33ceff7f2d9a43205e7a98d3f846318  ./app/src/test/java/com/zadmuslim/app2/CorpusPath.kt
 7adfd031c914c859463e0510408038de6b59096dd805b46ed4cba99a42f1d1fe  ./app/src/test/java/com/zadmuslim/app2/CorpusPathTest.kt
+bb3f38d9ddcc86712713804b69e05cfbacb0a4cfb8ae321d74f0c59ae55208e0  ./app/src/test/java/com/zadmuslim/app2/CorpusQueryStateTest.kt
 e3ea7606623a03b72707a21a1b4b1c8ec75e531bc5665c2f2f4fb9d3bdead4b9  ./app/src/test/java/com/zadmuslim/app2/CorpusSearchGateTest.kt
 dea7c52e101ea402d99f4684e551f10bc9f218972b40e24806cc91aec1543596  ./app/src/test/java/com/zadmuslim/app2/CorpusStampTest.kt
 570f1691c1def65e8fcd8be4587441a0ce676d0ec4c32f49f39b0cc6333ef51b  ./app/src/test/java/com/zadmuslim/app2/CorpusStampWiringTest.kt
