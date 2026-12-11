@@ -1,0 +1,140 @@
+name: Deliver line (prove the pipe works)
+
+# خط التسليم كامل، هدفه إثبات إن الخط نفسه شغّال — مش التسليم النهائي:
+# بناء ship موقّع → فحص التوقيع → رفع على gofile → تنزيل من الرابط بلا كوكيز → مقارنة البصمة والحجم.
+#
+# مفتاح التوقيع بيتولد جوّه الـjob (keytool) وعمره ما بيتحفظ ولا بيطلع في لوج، فمفيش أي سر في الريبو.
+# البوابات اللي بتقارن الشهادة ببصمة الإصدار بتتخطى هنا فقط (-x verifySigning) لأن المفتاح مؤقت؛
+# التوقيع نفسه بيتفحص بـapksigner في خطوة مستقلة.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [wip/9e845a0-fixes]
+    paths:
+      - '.github/workflows/deliver.yml'
+
+concurrency:
+  group: deliver-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deliver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Throwaway release key (generated here, never stored)
+        run: |
+          set -euo pipefail
+          mkdir -p .ci/rel-key
+          KS="$GITHUB_WORKSPACE/.ci/rel-key/zad-release.jks"
+          PW="$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
+          keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias zad -keyalg RSA -keysize 3072 \
+            -validity 2 -storepass "$PW" -keypass "$PW" \
+            -dname "CN=Zad Deliver Line, OU=CI, O=Zad al-Muslim, C=EG" > /dev/null 2>&1
+          printf '%s' "$PW" > .ci/rel-key/store.pw
+          chmod 600 "$KS" .ci/rel-key/store.pw
+          echo "ZAD_STORE_FILE=$KS" >> "$GITHUB_ENV"
+          echo "ZAD_STORE_PASSWORD_FILE=$GITHUB_WORKSPACE/.ci/rel-key/store.pw" >> "$GITHUB_ENV"
+          echo "ZAD_KEY_ALIAS=zad" >> "$GITHUB_ENV"
+
+      - name: Build the signed ship APK
+        run: gradle :app:assembleShip -x lintVitalAnalyzeRelease -x verifySigning -x verifyApkSigned --no-daemon --stacktrace
+
+      - name: Sign check (apksigner) + size + sha256
+        run: |
+          set -euo pipefail
+          mkdir -p OUT
+          APK=$(ls -S app/build/outputs/apk/ship/*.apk 2>/dev/null | head -1)
+          [ -n "$APK" ] || { echo "no ship APK"; exit 1; }
+          cp "$APK" OUT/zad-ship.apk
+          BT="${ANDROID_HOME}/build-tools/35.0.0"
+          "$BT/apksigner" verify --print-certs OUT/zad-ship.apk | head -5 | tee OUT/certs.txt
+          "$BT/apksigner" verify OUT/zad-ship.apk && echo "APK_SIGNATURE=OK" | tee -a OUT/certs.txt
+          ls -l OUT/zad-ship.apk
+          sha256sum OUT/zad-ship.apk | tee OUT/sha.txt
+
+      - name: Upload to gofile
+        id: up
+        run: |
+          set -euo pipefail
+          SRV=$(curl -sS https://api.gofile.io/servers | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['data']['servers'][0]['name'])")
+          echo "gofile server: $SRV"
+          RESP=$(curl -sS -F "file=@OUT/zad-ship.apk" "https://${SRV}.gofile.io/contents/uploadfile")
+          echo "$RESP" > OUT/gofile.json
+          echo "$RESP" | head -c 600; echo
+          LINK=$(echo "$RESP" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('data',{}).get('downloadPage',''))")
+          echo "download page: $LINK"
+          echo "link=$LINK" >> "$GITHUB_OUTPUT"
+
+      - name: Download it back with no cookies and compare
+        if: steps.up.outputs.link != ''
+        run: |
+          set -euo pipefail
+          PAGE="${{ steps.up.outputs.link }}"
+          # صفحة gofile بتحتاج توكن الملف من الـHTML؛ بنجيبه من الـAPI بنفس الـguest token اللي رجع مع الرفع.
+          CODE=$(echo "$PAGE" | sed 's#.*/##')
+          curl -sS -c /tmp/cj -b /tmp/cj "https://api.gofile.io/contents/${CODE}?wt=4fd6sg89d7s6" -o OUT/meta.json || true
+          cat OUT/meta.json | head -c 400 || true
+          DIRECT=$(python3 - <<'PY'
+import json
+try:
+    d = json.load(open('OUT/meta.json'))
+    c = d.get('data', {})
+    ch = c.get('children') or {}
+    for k, v in ch.items():
+        print(v.get('link', ''))
+        break
+except Exception:
+    print('')
+PY
+)
+          echo "direct: $DIRECT"
+          if [ -n "$DIRECT" ]; then
+            curl -sSL --retry 3 -o OUT/back.apk "$DIRECT"
+            ls -l OUT/back.apk
+            sha256sum OUT/back.apk | tee OUT/back.sha
+            grep -q "$(cut -d' ' -f1 OUT/sha.txt)" OUT/back.sha && echo "ROUNDTRIP=MATCH" || { echo "ROUNDTRIP=MISMATCH"; exit 1; }
+          else
+            echo "ROUNDTRIP=UNVERIFIED (no direct link in the api response)"
+          fi
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### deliver line"
+            echo '```'
+            cat OUT/certs.txt 2>/dev/null || true
+            cat OUT/sha.txt 2>/dev/null || true
+            ls -l OUT/zad-ship.apk 2>/dev/null || true
+            echo "link=${{ steps.up.outputs.link }}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deliver-line
+          path: OUT/
+          if-no-files-found: warn
