@@ -64,7 +64,8 @@
    "aka": [
     "الفصول في اختصار سيرة الرسول"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "z145",
@@ -76,7 +77,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "z146",
@@ -91,7 +93,8 @@
    "aka": [
     "فضائل الخلفاء الراشدين"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "z147",
@@ -106,7 +109,8 @@
    "aka": [
     "التقريب والتيسير لمعرفة سنن البشير النذير (مصطلح الحديث)"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "z148",
@@ -118,7 +122,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "z149",
@@ -130,7 +135,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "z150",
@@ -158,7 +164,8 @@
    "aka": [
     "الدعاء"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "z152",
@@ -170,7 +177,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "z153",
@@ -219,7 +227,8 @@
    "n": 7,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "z143",
@@ -231,7 +240,8 @@
    "n": 3,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "z043",
@@ -246,7 +256,8 @@
    "aka": [
     "زاد المستقنع في اختصار المقنع"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "z105",
@@ -258,7 +269,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x101",
@@ -270,7 +282,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x102",
@@ -282,7 +295,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x103",
@@ -297,7 +311,8 @@
    "aka": [
     "دلائل الإعجاز"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x104",
@@ -324,7 +339,8 @@
    "aka": [
     "تحفة الأطفال"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x109",
@@ -339,7 +355,8 @@
    "aka": [
     "المقدمة الجزرية"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x110",
@@ -354,7 +371,8 @@
    "aka": [
     "حرز الأماني ووجه التهاني (الشاطبية)"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x111",
@@ -369,7 +387,8 @@
    "aka": [
     "طيبة النشر في القراءات العشر"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x113",
@@ -384,7 +403,8 @@
    "aka": [
     "البيقونية في مصطلح الحديث"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x087",
@@ -396,7 +416,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x090",
@@ -408,7 +429,8 @@
    "n": 2,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x091",
@@ -420,7 +442,8 @@
    "n": 2,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x092",
@@ -435,7 +458,8 @@
    "aka": [
     "الآداب الشرعية"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x093",
@@ -447,7 +471,8 @@
    "n": 6,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x094",
@@ -459,7 +484,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x095",
@@ -471,7 +497,8 @@
    "n": 40,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x096",
@@ -483,7 +510,8 @@
    "n": 15,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x097",
@@ -495,7 +523,8 @@
    "n": 5,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x098",
@@ -510,7 +539,8 @@
    "aka": [
     "الآجرومية"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x099",
@@ -525,7 +555,8 @@
    "aka": [
     "ألفية ابن مالك مع شرح ابن عقيل"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x100",
@@ -540,7 +571,8 @@
    "aka": [
     "قطر الندى وبل الصدى"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x057",
@@ -618,7 +650,8 @@
    "n": 10,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x066",
@@ -630,7 +663,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x073",
@@ -642,7 +676,8 @@
    "n": 8,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x074",
@@ -654,7 +689,8 @@
    "n": 4,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x085",
@@ -678,7 +714,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x034",
@@ -690,7 +727,8 @@
    "n": 9,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x035",
@@ -705,7 +743,8 @@
    "aka": [
     "الكشاف"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x036",
@@ -756,7 +795,8 @@
    "n": 6,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x052",
@@ -771,7 +811,8 @@
    "aka": [
     "المستصفى من علم الأصول"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x053",
@@ -786,7 +827,8 @@
    "aka": [
     "روضة الناظر وجنة المناظر"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x054",
@@ -802,7 +844,8 @@
     "مجموع فتاوى شيخ الإسلام ابن تيمية"
    ],
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x056",
@@ -817,7 +860,8 @@
    "aka": [
     "العقيدة الطحاوية وشرحها"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x022",
@@ -844,7 +888,8 @@
    "n": 4,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x026",
@@ -856,7 +901,8 @@
    "n": 6,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x027",
@@ -871,7 +917,8 @@
    "aka": [
     "روح المعاني"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x028",
@@ -883,7 +930,8 @@
    "n": 32,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x029",
@@ -898,7 +946,8 @@
    "aka": [
     "البحر المحيط"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x030",
@@ -910,7 +959,8 @@
    "n": 5,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x031",
@@ -925,7 +975,8 @@
    "aka": [
     "مدارك التنزيل وحقائق التأويل"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x032",
@@ -941,7 +992,8 @@
     "الكشف والبيان عن تفسير القرآن",
     "تفسير الثعالبي"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x033",
@@ -956,7 +1008,8 @@
    "aka": [
     "النكت والعيون (تفسير الماوردي)"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x014",
@@ -971,7 +1024,8 @@
    "aka": [
     "تلخيص الحبير في تخريج أحاديث الرافعي الكبير"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x016",
@@ -983,7 +1037,8 @@
    "n": 10,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x017",
@@ -995,7 +1050,8 @@
    "n": 7,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x018",
@@ -1007,7 +1063,8 @@
    "n": 16,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "x019",
@@ -1034,7 +1091,8 @@
    "n": 13,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "otuhf",
@@ -1046,7 +1104,8 @@
    "n": 10,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "osndn",
@@ -1073,7 +1132,8 @@
    "aka": [
     "حاشية السندي على سنن ابن ماجه (كفاية الحاجة)"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqyzad",
@@ -1109,7 +1169,8 @@
    "n": 2,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqyaclam",
@@ -1121,7 +1182,8 @@
    "n": 4,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqybadai",
@@ -1133,7 +1195,8 @@
    "n": 4,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqysawaiq",
@@ -1145,7 +1208,8 @@
    "n": 4,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqyighatha",
@@ -1157,7 +1221,8 @@
    "n": 2,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqyshifa",
@@ -1169,7 +1234,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqytahdhib",
@@ -1181,7 +1247,8 @@
    "n": 2,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqyhashiya",
@@ -1193,7 +1260,8 @@
    "n": 9,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqyhijratayn",
@@ -1205,7 +1273,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqyruh",
@@ -1217,7 +1286,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqywabil",
@@ -1229,7 +1299,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqydawa",
@@ -1241,7 +1312,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqyfawaid",
@@ -1253,7 +1325,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqyrawda",
@@ -1265,7 +1338,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqytuhfa",
@@ -1277,7 +1351,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqydhimma",
@@ -1289,7 +1364,8 @@
    "n": 3,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqykafiya",
@@ -1301,7 +1377,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqytibb",
@@ -1313,7 +1390,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqytibyan",
@@ -1325,7 +1403,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqysabirin",
@@ -1349,7 +1428,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqyturuq",
@@ -1361,7 +1441,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqyjala",
@@ -1373,7 +1454,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqyijtima",
@@ -1385,7 +1467,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqyhadi",
@@ -1397,7 +1480,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqymanar",
@@ -1409,7 +1493,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqyfurus",
@@ -1421,7 +1506,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqysalat",
@@ -1433,7 +1519,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqytafsir",
@@ -1445,7 +1532,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqysamac",
@@ -1457,7 +1545,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqynaqd",
@@ -1469,7 +1558,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqyrafc",
@@ -1481,7 +1571,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqytabuk",
@@ -1493,7 +1584,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqyamthal",
@@ -1505,7 +1597,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqyasrar",
@@ -1517,7 +1610,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqyfawhad",
@@ -1529,7 +1623,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqymunaf",
@@ -1541,7 +1636,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqyasma",
@@ -1553,7 +1649,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqyhamd",
@@ -1565,7 +1662,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqyfutya",
@@ -1577,7 +1675,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqyikhwan",
@@ -1589,7 +1688,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ibnqyjalila",
@@ -1601,7 +1701,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "mishk",
@@ -1644,7 +1745,8 @@
    "idx": null,
    "src": "oi",
    "alias": "z077",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ojc",
@@ -1660,7 +1762,8 @@
     "سير أعلام النبلاء للذهبي"
    ],
    "chapters": 6235,
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ojd",
@@ -1675,7 +1778,8 @@
    "aka": [
     "السيرة الحلبية (إنسان العيون)"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "oje",
@@ -1687,7 +1791,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ojf",
@@ -1699,7 +1804,8 @@
    "n": 10,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ojg",
@@ -1715,7 +1821,8 @@
     "مروج الذهب ومعادن الجوهر للمسعودي"
    ],
    "chapters": 1613,
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ojh",
@@ -1727,7 +1834,8 @@
    "n": 10,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "oji",
@@ -1739,7 +1847,8 @@
    "n": 4,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ojj",
@@ -1751,7 +1860,8 @@
    "n": 7,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ojk",
@@ -1767,7 +1877,8 @@
     "تاريخ الخلفاء للسيوطي"
    ],
    "chapters": 155,
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ojl",
@@ -1782,7 +1893,6 @@
    "aka": [
     "الأم للشافعي"
    ],
-   "alias": "umm",
    "files": []
   },
   {
@@ -1795,7 +1905,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ojn",
@@ -1807,7 +1918,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ojo",
@@ -1823,7 +1935,8 @@
     "بداية المبتدي للمرغيناني",
     "بداية المبتدي"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ojp",
@@ -1839,7 +1952,8 @@
     "منهاج الطالبين للنووي",
     "منهاج الطالبين"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ojq",
@@ -1851,7 +1965,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ojr",
@@ -1867,7 +1982,8 @@
     "زاد المستقنع للحجاوي"
    ],
    "alias": "z043",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ola",
@@ -1895,7 +2011,8 @@
    "aka": [
     "السنن الكبرى للبيهقي"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "olc",
@@ -1911,7 +2028,8 @@
     "المستدرك على الصحيحين للحاكم"
    ],
    "alias": "z004",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "old",
@@ -1926,7 +2044,8 @@
    "aka": [
     "مصنف عبد الرزاق الصنعاني"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ole",
@@ -1979,7 +2098,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "oli",
@@ -1991,7 +2111,8 @@
    "n": 2,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "olj",
@@ -2003,7 +2124,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "olk",
@@ -2018,7 +2140,8 @@
    "aka": [
     "شرح معاني الآثار للطحاوي"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "oll",
@@ -2030,7 +2153,8 @@
    "n": 4,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "olm",
@@ -2089,7 +2213,8 @@
    "n": 2,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "olq",
@@ -2105,7 +2230,8 @@
     "تاريخ بغداد للخطيب البغدادي"
    ],
    "chapters": 7901,
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ols",
@@ -2117,7 +2243,8 @@
    "n": 7,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "olt",
@@ -2129,7 +2256,8 @@
    "n": 16,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "olu",
@@ -2156,7 +2284,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "olw",
@@ -2172,7 +2301,8 @@
     "رسالة ابن أبي زيد القيرواني (فقه مالكي)",
     "رسالة القيرواني"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "olx",
@@ -2188,7 +2318,8 @@
     "الكافي لابن عبد البر (فقه مالكي)",
     "الكافي لابن عبدالبر"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "oly",
@@ -2204,7 +2335,8 @@
     "المهذب للشيرازي (فقه شافعي)",
     "المهذب"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "olz",
@@ -2219,7 +2351,8 @@
    "aka": [
     "اختلاف الأئمة العلماء لابن هبيرة"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "oma",
@@ -2235,7 +2368,8 @@
     "الهداية شرح بداية المبتدي (فقه حنفي)",
     "الهداية شرح البداية"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "omb",
@@ -2250,7 +2384,8 @@
    "aka": [
     "عمدة الفقه لابن قدامة (فقه حنبلي)"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "omc",
@@ -2266,7 +2401,8 @@
     "الكافي لابن قدامة (فقه حنبلي)",
     "الكافي في فقه ابن حنبل"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "omd",
@@ -2313,7 +2449,8 @@
    "aka": [
     "الإقناع للحجاوي (فقه حنبلي)"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "omg",
@@ -2328,7 +2465,8 @@
    "aka": [
     "الشرح الكبير للدردير (فقه مالكي)"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "omh",
@@ -2371,7 +2509,8 @@
     "المبسوط للسرخسي (فقه حنفي)",
     "المبسوط للسرخسي"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "oml",
@@ -2387,7 +2526,8 @@
     "الحاوي الكبير للماوردي (فقه شافعي)",
     "الحاوي الكبير"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "olr",
@@ -2403,7 +2543,8 @@
     "تاريخ الإسلام ووفيات المشاهير والأعلام للذهبي"
    ],
    "chapters": 31929,
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "omm",
@@ -2427,7 +2568,8 @@
    "n": 13,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "omo",
@@ -2439,7 +2581,8 @@
    "n": 9,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "omp",
@@ -2451,7 +2594,8 @@
    "n": 2,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "omq",
@@ -2463,7 +2607,8 @@
    "n": 35,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "mizan",
@@ -2479,7 +2624,8 @@
     "ميزان الاعتدال في نقد الرجال للذهبي"
    ],
    "chapters": 11031,
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "kath",
@@ -2507,7 +2653,8 @@
     "معجم مقاييس اللغة لابن فارس",
     "مقاييس اللغة"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "sadi",
@@ -2534,7 +2681,8 @@
    "aka": [
     "معجم البلدان لياقوت الحموي"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "daud",
@@ -2565,7 +2713,8 @@
     "سنن النسائي — نسخة OpenITI",
     "سنن النسائي (المجتبى)"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "maja",
@@ -2658,7 +2807,8 @@
    "aka": [
     "المنهاج شرح صحيح مسلم للنووي"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "oumd",
@@ -2671,7 +2821,8 @@
    "idx": null,
    "src": "oi",
    "alias": "umdat",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "nihaya",
@@ -2687,7 +2838,8 @@
     "النهاية في الفتن والملاحم لابن كثير",
     "النهاية في الملاحم والفتن"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "tadhkira",
@@ -2702,7 +2854,8 @@
    "aka": [
     "التذكرة بأحوال الموتى وأمور الآخرة للقرطبي"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ishaa",
@@ -2714,7 +2867,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "fitan",
@@ -2726,7 +2880,8 @@
    "n": 2,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "lisan",
@@ -2741,7 +2896,8 @@
    "aka": [
     "لسان العرب لابن منظور"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "hmsa",
@@ -2756,7 +2912,8 @@
    "aka": [
     "الحماسة لأبي تمام (بشرح المرزوقي)"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "bayan",
@@ -2771,7 +2928,8 @@
    "aka": [
     "البيان والتبيين للجاحظ"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "kaml",
@@ -2786,7 +2944,8 @@
    "aka": [
     "الكامل في اللغة والأدب للمبرد"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "iqd",
@@ -2801,7 +2960,8 @@
    "aka": [
     "العقد الفريد لابن عبد ربه"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "mtb",
@@ -2816,7 +2976,8 @@
    "aka": [
     "ديوان المتنبي (بشرح الواحدي)"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "sham",
@@ -2831,7 +2992,8 @@
    "aka": [
     "الشمائل المحمدية للترمذي"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "dalayl",
@@ -2872,7 +3034,8 @@
    "n": 3,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "uyun",
@@ -2884,7 +3047,8 @@
    "n": 2,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "nuryaq",
@@ -2896,7 +3060,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ansab",
@@ -2911,7 +3076,8 @@
    "aka": [
     "الأنساب للسمعاني"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "asbahan",
@@ -2926,7 +3092,8 @@
    "aka": [
     "تاريخ أصبهان (أخبار أصبهان) لأبي نعيم"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "tadhkirat",
@@ -2941,7 +3108,8 @@
    "aka": [
     "تذكرة الحفاظ للذهبي"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "tabaqat_huffaz",
@@ -2956,7 +3124,8 @@
    "aka": [
     "طبقات الحفاظ للسيوطي (ليس للذهبي)"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "muntazam",
@@ -2971,7 +3140,8 @@
    "aka": [
     "المنتظم في تاريخ الملوك والأمم لابن الجوزي"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "fbari",
@@ -2985,7 +3155,8 @@
    "ed": "نسخة مقابلة على طبعة JK000166 — مطابقة (فرق ١٤ كلمة)",
    "src": "oi",
    "alias": "fb166",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "miraat",
@@ -2997,7 +3168,8 @@
    "n": 22,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "dimashq",
@@ -3013,7 +3185,8 @@
     "تاريخ دمشق لابن عساكر",
     "تاريخ مدينة دمشق"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "fbmq",
@@ -3025,7 +3198,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ishq",
@@ -3037,7 +3211,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "shamjk",
@@ -3068,7 +3243,8 @@
    "aka": [
     "السيرة النبوية لابن كثير"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "dalil140",
@@ -3095,7 +3271,8 @@
    "n": 6,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "umdat",
@@ -3107,7 +3284,8 @@
    "n": 25,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "fb166",
@@ -3135,7 +3313,8 @@
    "n": 8,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "mufhim",
@@ -3147,7 +3326,8 @@
    "n": 7,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ry12014",
@@ -3167,7 +3347,8 @@
    "glob": "riyad",
    "files": [
     "riyad.js"
-   ]
+   ],
+   "hidden": true
   },
   {
    "key": "bk110",
@@ -3179,7 +3360,8 @@
    "n": 6,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "bk1681",
@@ -3207,7 +3389,8 @@
    "aka": [
     "صحيح مسلم — نسخة OpenITI"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ms1727",
@@ -3244,7 +3427,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "khuz",
@@ -3289,7 +3473,6 @@
    "aka": [
     "أسباب النزول — نسخة OpenITI"
    ],
-   "alias": "data:أسباب النزول",
    "files": []
   },
   {
@@ -3302,7 +3485,8 @@
    "n": 8,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "risala",
@@ -3314,7 +3498,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "kitsunna",
@@ -3330,7 +3515,8 @@
     "كتاب السنة",
     "السنة لابن أبي عاصم"
    ],
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "data:أسباب النزول",
@@ -3347,7 +3533,8 @@
    "files": [
     "data/asbab.js"
    ],
-   "ed": "١ مجلد · ٨٢ قسمًا (المقدمة + عنوان المصدر + ٨٠ سورة)"
+   "ed": "١ مجلد · ٨٢ قسمًا (المقدمة + عنوان المصدر + ٨٠ سورة)",
+   "hidden": true
   },
   {
    "key": "data/bid",
@@ -3364,7 +3551,8 @@
    "files": [],
    "ed": "",
    "pending": "نسخة تانية من «البداية والنهاية» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
-   "alias": "sirk"
+   "alias": "sirk",
+   "hidden": true
   },
   {
    "key": "data:بداية المجتهد ونهاية المقتصد",
@@ -3379,7 +3567,8 @@
    "ed": "",
    "files": [],
    "pending": "نسخة تانية من «بداية المجتهد ونهاية المقتصد» — مصدرها مختلف (Shamela0021739-ara1) ومش في الحزمة",
-   "alias": "bidaya"
+   "alias": "bidaya",
+   "hidden": true
   },
   {
    "key": "dp:شرح العقيدة الطحاوية لابن أبي العز",
@@ -3394,7 +3583,8 @@
    "ed": "",
    "files": [],
    "pending": "نسخة تانية من «شرح العقيدة الطحاوية» — مصدرها مختلف (JK000146-ara1) ومش في الحزمة",
-   "alias": "x056"
+   "alias": "x056",
+   "hidden": true
   },
   {
    "key": "dp:العقيدة الواسطية",
@@ -3409,7 +3599,8 @@
    "ed": "",
    "files": [],
    "pending": "نسخة تانية من «العقيدة الواسطية: اعتقاد الفرقة الناجية المنصورة إلى قيام الساعة أهل السنة والجماعة» — مصدرها مختلف (JK000359-ara1) ومش في الحزمة",
-   "alias": "x057"
+   "alias": "x057",
+   "hidden": true
   },
   {
    "key": "dp:الفقه الأكبر",
@@ -3424,7 +3615,8 @@
    "ed": "",
    "files": [],
    "pending": "نسخة تانية من «الفقه الأكبر» — مصدرها مختلف (JK001085-ara1) ومش في الحزمة",
-   "alias": "x063"
+   "alias": "x063",
+   "hidden": true
   },
   {
    "key": "dp:تهذيب التهذيب لابن حجر",
@@ -3440,7 +3632,8 @@
    "alias": "taht",
    "shape": "dp",
    "glob": "dp",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "tqrb",
@@ -3458,7 +3651,8 @@
     "data/dp/rijal_taqrib_1.js",
     "data/dp/rijal_taqrib_2.js",
     "data/dp/rijal_taqrib_3.js"
-   ]
+   ],
+   "hidden": true
   },
   {
    "key": "dp:السيرة النبوية لابن هشام",
@@ -3476,7 +3670,8 @@
    "glob": "dp",
    "files": [
     "data/dp/sira_hisham.js"
-   ]
+   ],
+   "hidden": true
   },
   {
    "key": "ghrb",
@@ -3489,7 +3684,8 @@
    "idx": null,
    "src": "oi",
    "ed": "",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "data:سنن أبي داود",
@@ -3506,7 +3702,8 @@
    "files": [],
    "ed": "",
    "pending": "نسخة تانية من «سنن أبي داود» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
-   "alias": "daud"
+   "alias": "daud",
+   "hidden": true
   },
   {
    "key": "data:الأدب المفرد",
@@ -3523,7 +3720,8 @@
    "files": [],
    "ed": "",
    "pending": "نسخة تانية من «الأدب المفرد» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
-   "alias": "admuf"
+   "alias": "admuf",
+   "hidden": true
   },
   {
    "key": "data:الأربعون النووية",
@@ -3540,7 +3738,8 @@
    "files": [
     "data/had_arbaeen.js"
    ],
-   "ed": ""
+   "ed": "",
+   "hidden": true
   },
   {
    "key": "data:صحيح البخاري",
@@ -3557,7 +3756,8 @@
    "files": [],
    "ed": "",
    "pending": "نسخة تانية من «صحيح البخاري — نسخة OpenITI» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
-   "alias": "bk110"
+   "alias": "bk110",
+   "hidden": true
   },
   {
    "key": "data:سنن الدارمي",
@@ -3574,7 +3774,8 @@
    "files": [],
    "ed": "",
    "pending": "نسخة تانية من «سنن الدارمي» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
-   "alias": "darm"
+   "alias": "darm",
+   "hidden": true
   },
   {
    "key": "data:صحيح ابن حبان",
@@ -3591,7 +3792,8 @@
    "files": [],
    "ed": "",
    "pending": "نسخة تانية من «صحيح ابن حبان بترتيب ابن بلبان (الإحسان)» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
-   "alias": "olf"
+   "alias": "olf",
+   "hidden": true
   },
   {
    "key": "data:صحيح ابن خزيمة",
@@ -3608,7 +3810,8 @@
    "files": [],
    "ed": "",
    "pending": "نسخة تانية من «صحيح ابن خزيمة» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
-   "alias": "khuz"
+   "alias": "khuz",
+   "hidden": true
   },
   {
    "key": "data:سنن ابن ماجه",
@@ -3625,7 +3828,8 @@
    "files": [],
    "ed": "",
    "pending": "نسخة تانية من «سنن ابن ماجه» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
-   "alias": "maja"
+   "alias": "maja",
+   "hidden": true
   },
   {
    "key": "data:موطأ مالك",
@@ -3642,7 +3846,8 @@
    "files": [],
    "ed": "",
    "pending": "نسخة تانية من «موطأ الإمام مالك» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
-   "alias": "mwt"
+   "alias": "mwt",
+   "hidden": true
   },
   {
    "key": "data:صحيح مسلم",
@@ -3659,7 +3864,8 @@
    "files": [],
    "ed": "",
    "pending": "نسخة تانية من «صحيح مسلم» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
-   "alias": "ms109"
+   "alias": "ms109",
+   "hidden": true
   },
   {
    "key": "data:سنن النسائي",
@@ -3676,7 +3882,8 @@
    "files": [],
    "ed": "",
    "pending": "نسخة تانية من «المجتبى من السنن» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
-   "alias": "nasi"
+   "alias": "nasi",
+   "hidden": true
   },
   {
    "key": "data:سنن الترمذي",
@@ -3693,7 +3900,8 @@
    "files": [],
    "ed": "",
    "pending": "نسخة تانية من «سنن الترمذي — نسخة OpenITI» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
-   "alias": "tm140"
+   "alias": "tm140",
+   "hidden": true
   },
   {
    "key": "icro",
@@ -3724,7 +3932,8 @@
     "data/jazariyya.js"
    ],
    "ed": "",
-   "alias": "data/jazariyya"
+   "alias": "data/jazariyya",
+   "hidden": true
   },
   {
    "key": "data:متون الحفظ: الأربعون النووية وتحفة الأطفال",
@@ -3742,7 +3951,8 @@
     "data/mutun.js"
    ],
    "ed": "",
-   "alias": "data/mutun"
+   "alias": "data/mutun",
+   "hidden": true
   },
   {
    "key": "data:أبواب الطهارة من «شرح العمدة في الفقه» لشيخ الإسلام ابن تيمية (ت ٧٢٨هـ",
@@ -3760,7 +3970,8 @@
     "data/omda.js"
    ],
    "ed": "",
-   "alias": "data/omda"
+   "alias": "data/omda",
+   "hidden": true
   },
   {
    "key": "bagh",
@@ -3792,7 +4003,8 @@
    "files": [
     "data/tafsir_jalalayn.js"
    ],
-   "ed": ""
+   "ed": "",
+   "hidden": true
   },
   {
    "key": "x063",
@@ -3804,7 +4016,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "taht",
@@ -3824,7 +4037,8 @@
     "data/dp/rijal_tahdhib_5.js",
     "data/dp/rijal_tahdhib_6.js"
    ],
-   "alias": null
+   "alias": null,
+   "hidden": true
   },
   {
    "key": "bidaya",
@@ -3865,7 +4079,8 @@
    "files": [
     "data/omda.js"
    ],
-   "ed": "١ مجلد · ١٠ أبواب"
+   "ed": "١ مجلد · ١٠ أبواب",
+   "hidden": true
   },
   {
    "key": "data/qis",
@@ -3882,7 +4097,8 @@
    "files": [
     "data/qis.js"
    ],
-   "ed": "٢ مجلد · ٨٧ قسمًا"
+   "ed": "٢ مجلد · ٨٧ قسمًا",
+   "hidden": true
   },
   {
    "key": "data/mutun",
@@ -3899,7 +4115,8 @@
    "files": [
     "data/mutun.js"
    ],
-   "ed": "٢ مجلد · ٥٢ متنًا"
+   "ed": "٢ مجلد · ٥٢ متنًا",
+   "hidden": true
   },
   {
    "key": "data/arbaeen_sharh",
@@ -3916,7 +4133,8 @@
    "files": [
     "data/arbaeen_sharh.js"
    ],
-   "ed": "١ مجلد · ٤٢ شرحًا"
+   "ed": "١ مجلد · ٤٢ شرحًا",
+   "hidden": true
   },
   {
    "key": "data/jazariyya",
@@ -3933,7 +4151,8 @@
    "files": [
     "data/jazariyya.js"
    ],
-   "ed": "١ مجلد · ١٦ بابًا · ١٠٨ أبيات"
+   "ed": "١ مجلد · ١٦ بابًا · ١٠٨ أبيات",
+   "hidden": true
   },
   {
    "key": "data/dp/burda_busiri",
@@ -3950,7 +4169,8 @@
    "files": [
     "data/dp/burda_busiri.js"
    ],
-   "ed": "١ مجلد · ١٥٩ بيتًا"
+   "ed": "١ مجلد · ١٥٩ بيتًا",
+   "hidden": true
   },
   {
    "key": "dp:تقريب التهذيب لابن حجر",
@@ -3966,7 +4186,8 @@
    "glob": "dp",
    "files": [],
    "ed": "",
-   "alias": "tqrb"
+   "alias": "tqrb",
+   "hidden": true
   },
   {
    "key": "oir_hilal",
@@ -3978,7 +4199,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "oir_tabacina",
@@ -3990,7 +4212,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "mkht",
@@ -4007,7 +4230,8 @@
     "data/tafsir_mokhtasar.js"
    ],
    "shape": "ayah",
-   "glob": "tafsir_mokhtasar"
+   "glob": "tafsir_mokhtasar",
+   "hidden": true
   },
   {
    "key": "mysr",
@@ -4024,7 +4248,8 @@
     "data/tafsir_muyassar.js"
    ],
    "shape": "ayah",
-   "glob": "tafsir_muyassar"
+   "glob": "tafsir_muyassar",
+   "hidden": true
   },
   {
    "key": "hisn",
@@ -4041,7 +4266,42 @@
     "data/hisn106.js"
    ],
    "shape": "azkar",
-   "glob": "hisn106"
+   "glob": "hisn106",
+   "hidden": true
+  },
+  {
+   "key": "okg",
+   "cat": "soul",
+   "name": "الجواب الكافي (الداء والدواء) لابن القيم",
+   "note": "علاج أمراض القلوب والذنوب.",
+   "flag": "",
+   "lic": "المؤلف: ابن القيم (ت ٧٥١هـ)، والنص الأصلي في الملك العام. الملف: 0751IbnQayyimJawziyya.DaWaDawa.JK000062. النص الرقمي من مشروع OpenITI (الإصدار 2025.1.9)؛ رخصة النص كما أقرّتها ترويسة ملف المصدر: CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/ (تحقق ١٠ ديسمبر ٢٠٢٦). عُدِّل شكله فقط: أُزيلت الرموز وأرقام الصفحات وعلامات الترميز. حالة ترخيص الطبعة الحديثة المنقول عنها غير مؤكدة، وحواشي المحقق إن وُجدت لم يُتحقق منها. لم يُراجَع شرعيًا.",
+   "n": 1,
+   "idx": null,
+   "src": "oi"
+  },
+  {
+   "key": "okh",
+   "cat": "soul",
+   "name": "الوابل الصيب من الكلم الطيب لابن القيم",
+   "note": "في الذكر وفوائده.",
+   "flag": "",
+   "lic": "المؤلف: ابن القيم (ت ٧٥١هـ)، والنص الأصلي في الملك العام. الملف: 0751IbnQayyimJawziyya.WabilSayyib.JK000069. النص الرقمي من مشروع OpenITI (الإصدار 2025.1.9)؛ رخصة النص كما أقرّتها ترويسة ملف المصدر: CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/ (تحقق ١٠ ديسمبر ٢٠٢٦). عُدِّل شكله فقط: أُزيلت الرموز وأرقام الصفحات وعلامات الترميز. حالة ترخيص الطبعة الحديثة المنقول عنها غير مؤكدة، وحواشي المحقق إن وُجدت لم يُتحقق منها. لم يُراجَع شرعيًا.",
+   "n": 1,
+   "idx": null,
+   "src": "oi"
+  },
+  {
+   "key": "usul",
+   "cat": "aqida",
+   "name": "ثلاثة الأصول وأدلتها",
+   "note": "(ت 1206هـ)",
+   "flag": "",
+   "lic": "المصدر: OpenITI 1206IbnCabdWahhab.ThalathatUsul.JK006872-ara1؛ الرخصة: المتن في الملك العام؛ النسخة الرقمية من OpenITI؛ بلا رخصة في المستودع: لا ملف LICENSE في المستودع ولا بيان رخصة في ترويسة الملف (تحقق ١٠ ديسمبر ٢٠٢٦)؛ الملف: data/dp/thalathat_usul.js؛ النص كما هو فى ملفات التطبيق بلا تعديل. قرار ١٠ ديسمبر ٢٠٢٦: الصف كان بيشاور على ملف مش موجود فاتبنى من مشروع OpenITI — الملف: 1206IbnCabdWahhab.ThalathatUsul.JK006872-ara1؛ المؤلف: محمد بن عبد الوهاب (ت 1206هـ) والنص في الملك العام بحكم عمر المؤلف؛ بلا ملف رخصة في المستودع ولا بيان رخصة في ترويسة الملف (تحقق ١٠ ديسمبر ٢٠٢٦)؛ عُدِّل شكله فقط (أزيلت الرموز وأرقام الصفحات وعلامات الترميز وواسمات HTML)؛ الطبعة: غير محددة في الملف الرقمي؛ لم تُقابل بطبعة مطبوعة ولم يُراجَع شرعيًا.أقسام=4 · حروف_المصدر=11424=حروف_دخلت (فحص أمانة). ",
+   "n": 1,
+   "idx": null,
+   "src": "oi",
+   "ed": ""
   }
  ]
 }

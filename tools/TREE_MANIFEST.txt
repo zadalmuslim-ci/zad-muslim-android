@@ -121,7 +121,7 @@ ee13dffbe59204732f2690b9923dd5fbfd54efb777e9fbd6ad83282d0f86374f  ./app/src/main
 f1969f59491ed58e0f656ac768e8da35c5cd8919403b6664822e77461c43eb8a  ./app/src/main/assets/mushaf_frames/d10.png
 2a9feae29aceb1b166482660474ab79c9fb5f20e3941bf26cb34bde6af0405b8  ./app/src/main/assets/mushaf_pages.pack
 cc7121945f7fbc6e9cb44cb3dd5db5dec079ded0092e4639871594a5112523ca  ./app/src/main/assets/oem_autostart.json
-9ac578d2eddddd68258cc124ab54b2c18784155b553d5304864275be86893a45  ./app/src/main/assets/oi_books.json
+0f333eb1b8d7876327ac67363391c7dd42d64a15ec427ccb0f5d6532e933ebf0  ./app/src/main/assets/oi_books.json
 6ebeef8af27185624817133b19784b5809a3be9e238bd2a7e78fe6af97dfc8e9  ./app/src/main/assets/oi_index.js
 2c8c48164fa05d472a8f4d55fca3d03d508e245def7589323f40f566d365a3dd  ./app/src/main/assets/oi_new6.manifest
 719604fdd48b6416142bd036f8d7c111368eedc83046faf69a884c88de3ddf7b  ./app/src/main/assets/oi_new6.pack
