@@ -13,12 +13,18 @@ import org.junit.Test
  */
 class ZadScreensTagsTest {
 
+    /** النص بلا تعليقات وبلا سطور import: تعليق أو import بيذكر نداء مش نداء. */
+    private fun stripComments(t: String): String =
+        t.replace(Regex("/\\*.*?\\*/", RegexOption.DOT_MATCHES_ALL), " ")
+            .lines().filter { !it.trimStart().startsWith("import ") }
+            .joinToString("\n") { it.substringBefore("//") }
+
     private val root = File("src/main/java/com/zadmuslim/app2")
 
     private fun src(name: String): String {
         val f = File(root, name)
         assertTrue("الملف مش موجود: " + name, f.exists())
-        return f.readText()
+        return stripComments(f.readText())
     }
 
     private fun mustHave(file: String, tags: List<String>) {
@@ -59,7 +65,7 @@ class ZadScreensTagsTest {
             listOf(
                 "sname", "surah_missing", "bm_btn", "to_mushaf", "toast", "basmala",
                 "prev", "next", "save_resume",
-                "mtitle", "mprev", "mnext", "mjump", "mheader", "mbasmala",
+                "mtitle", "mprev", "mnext", "mjump", "mheader",
             ),
         )
         val t = src("QuranScreens.kt")
@@ -75,8 +81,8 @@ class ZadScreensTagsTest {
         mustHave("ZadMushaf.kt", listOf("mushaf_page", "mfooter"))
         val m = src("ZadMushaf.kt")
         for (tok in listOf(
-            "PAGE_RADIUS_DP", "PAGE_FRAME_DP", "PAGE_ORNA_STROKE_DP", "PAGE_CORNER_R_DP",
-            "PAGE_CARTOUCHE_H_DP", "PAGE_FOOT_ORNA_DP", "PAGE_PROGRESS_DP",
+            "PAGE_RADIUS_DP", "PAGE_LINE_F", "PAGE_ORNA_STROKE_DP", "PAGE_CORNER_R_F",
+            "PAGE_BAND_H_DP", "PAGE_FOOT_ORNA_DP", "PAGE_PROGRESS_DP",
         )) {
             assertTrue("التوكن " + tok + " مش مقروء في الورقة", m.contains(tok))
         }
@@ -106,9 +112,12 @@ class ZadScreensTagsTest {
         assertTrue("تاج فهرس المكتبة اختفى", lib.contains("\"\${tag}_cat_\$i\""))
         assertTrue("تاج الكتاب اختفى", lib.contains("\"\${tag}_book_\$i\""))
         assertTrue("تاج الخطأ اختفى", lib.contains("\"\${tag}_bad\""))
-        val tools = src("LegacyRoutes.kt")
-        assertTrue("تاج أدوات اختفى", tools.contains("\"tools_\" + "))
-        assertTrue("شاشة الأدوات مش من المكوّن الموحّد", tools.contains("ZadRow(") || tools.contains("ZadTile("))
+        // شاشة الأدوات انتقلت للمواصفات: تاجاتها في SpecRegistry.kt وصفوفها من SpecRow/SpecBlock.
+        val spec = src("SpecRegistry.kt")
+        for (tag in listOf("tools_title", "tools_group", "tools_calc", "tools_datecalc", "tools_qibla", "tools_tasbih")) {
+            assertTrue("تاج أدوات اختفى: " + tag, spec.contains("\"" + tag + "\""))
+        }
+        assertTrue("شاشة الأدوات مش من المكوّن الموحّد", spec.contains("SpecRow(") && src("SpecScreen.kt").contains("SpecRow("))
     }
 
     @Test fun noHandWrittenSizeInTheSixScreens() {

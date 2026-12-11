@@ -226,6 +226,7 @@ object Integrity {
         "data/oi_lz/oir_hilal_idx.lzma" to Pair("1ad22f9294fcbc843697e45a713144a81775a7adf0b84b0897899337dcd51f61", 507L),
         "data/oi_lz/oir_tabacina01.lzma" to Pair("e281b315afb7be19119e0448338b4130d3a6f1ca3c825e1082263930c2b15d59", 126624L),
         "data/oi_lz/oir_tabacina_idx.lzma" to Pair("4058c3d6e066fdcdf3f84601a90b2ab828bc47908d304b37850f03f05f2f5f96", 662L),
+        "data/oi_lz/z04301.lzma" to Pair("415ae609c596e18f9215acb3ee0dfad91e62c515ef4b8390d8e34833fcd4a1f2", 66940L),
         "data/omda.js" to Pair("5a4272bd948faec95a9b4dea4ac13a6dab6690930bcda547ba7a313d47dc115b", 811263L),
         "data/qis.js" to Pair("55578aa71e3256957713ab4e3a437d2b8d06481883a4e7d2132e09df39704785", 1511814L),
         "data/tafsir_baghawi.js" to Pair("54a19529c3267fe41b6c7ae1a18f939b30cd72a67452b09910a0dab5e13c3073", 38342292L),

@@ -206,13 +206,10 @@ object DesignTokens {
     const val PAGE_JUMP_W_DP = 72f
 
     /** زخرفة الصفحة: سُمك الإطار الخارجي، وسُمك خط الزخرفة، ونصف قطر وردة الركن. */
-    const val PAGE_FRAME_DP = 2f
     const val PAGE_ORNA_STROKE_DP = 1f
-    const val PAGE_CORNER_R_DP = 15f
     /** نسبة النقطة الملوّنة في وسط وردة الركن (من نصف قطرها). */
     const val PAGE_ORNA_DOT_RATIO = 0.34f
     /** خرطوش اسم السورة: ارتفاع الشريط وحشوه الأفقي. */
-    const val PAGE_CARTOUCHE_H_DP = 34f
     const val PAGE_CARTOUCHE_PAD_DP = 16f
     /** قطر وردة رقم الصفحة في التذييل. */
     const val PAGE_FOOT_ORNA_DP = 36f
@@ -299,6 +296,14 @@ object DesignTokens {
     const val SPACE_GUTTER = SCREEN_MARGIN
     const val SPACE_GROUP = GROUP_GAP_DP
     const val SPACE_IN_GROUP = 0
+    /** سقف ارتفاع نص التفسير في القارئ قبل ما يبدأ السكرول. */
+    const val TAFSIR_TEXT_MAX_H_DP = 360f
+    /** حشو سطر ملاحظة الحزمة أسفل شاشة القرآن. */
+    const val PACK_NOTE_PAD_DP = 4f
+    /** ارتفاع قائمة الكتب المفقودة في فهرس المكتبة. */
+    const val MISSING_LIST_H_DP = 220f
+    /** حشو صف واحد في قائمة المفقود. */
+    const val MISSING_ROW_PAD_DP = 2f
 }
 
 /** One theme is a palette AND a font AND a button shape AND a card shape AND a layout.

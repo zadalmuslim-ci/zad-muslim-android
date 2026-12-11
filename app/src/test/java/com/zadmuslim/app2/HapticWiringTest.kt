@@ -14,9 +14,15 @@ import org.junit.Test
  * فى `spec/haptic_wiring.csv` معلَّم «غير مقيس على جهاز».
  */
 class HapticWiringTest {
+
+    /** النص بلا تعليقات وبلا سطور import: تعليق أو import بيذكر نداء مش نداء. */
+    private fun stripComments(t: String): String =
+        t.replace(Regex("/\\*.*?\\*/", RegexOption.DOT_MATCHES_ALL), " ")
+            .lines().filter { !it.trimStart().startsWith("import ") }
+            .joinToString("\n") { it.substringBefore("//") }
     private val dir = File("src/main/java/com/zadmuslim/app2")
     private fun files() = dir.listFiles { f -> f.name.endsWith(".kt") }!!
-    private fun text(n: String) = File(dir, n).readText()
+    private fun text(n: String) = stripComments(File(dir, n).readText())
 
     /** الملفات اللى مسموح فيها النداء الخام: التعريف نفسه بس. */
     private val defs = setOf("ZadHaptic.kt", "ZadDesign.kt", "ZadButton.kt")
@@ -29,7 +35,7 @@ class HapticWiringTest {
 
     @Test fun noButtonBypassesTheHapticHelper() {
         val bad = files().filter { it.name !in defs }.filter { f ->
-            val s = f.readText()
+            val s = stripComments(f.readText())
             rawPatterns.sumOf { r -> r.findAll(s).count() } > 0
         }.map { it.name }
         assertEquals("buttons that bypass ZadHaptic: $bad", emptyList<String>(), bad)
@@ -78,7 +84,7 @@ class HapticWiringTest {
         var filled = 0
         var surf = 0
         for (f in files()) {
-            val s = f.readText()
+            val s = stripComments(f.readText())
             tb += Regex("ZadTextButton\\(").findAll(s).count()
             filled += Regex("ZadFilledButton\\(").findAll(s).count()
             surf += Regex("zadClickable").findAll(s).count()
