@@ -748,6 +748,39 @@ CANARY["R25"] = ("__tmptree__",
                  None)
 
 
+# ───────────────────────── ٢٦ · كاناري ميت ─────────────────────────
+def R26(f):
+    """كاناري نصّي نصه راح من الشجرة = عيب: البوابة بتقول PASS وهي مش بتقيس.
+
+    حصل فعلًا مرتين: `R05` (النص اتصلّح فما زرش العيب) و`G97` في gates.py. الكاناري النصّي
+    الحيّ مش عيب — بيمسك عطله — فده رقم مقيس مش فشل. الفشل على الميت بس.
+    """
+    entries = f.get("__canary__") or CANARY
+    live, dead, structural, deads = 0, 0, 0, []
+    for gid, entry in sorted(entries.items()):
+        rel, old = entry[0], entry[1]
+        if old in ("__APPEND__", "__tmptree__"):
+            structural += 1
+            continue
+        cur = f.get(rel)
+        if cur is None:
+            structural += 1
+            continue
+        if old in cur:
+            live += 1
+        else:
+            dead += 1
+            deads.append(gid)
+    if dead:
+        return False, "كاناري ميت %d: %s · نصّي حيّ=%d · بنيوي=%d" % (dead, " · ".join(deads), live, structural)
+    return True, "نصّي حيّ=%d · نصّي ميت=0 · بنيوي=%d" % (live, structural)
+
+
+GATES.append(("R26", "كاناري ميت: نصه راح من الشجرة والبوابة بتقول PASS", R26))
+
+CANARY["R26"] = ("__deadcanary__", None, None)
+
+
 def run(root):
     f = load(root)
     fails = 0
@@ -780,6 +813,15 @@ def selftest(root):
             missed.append(gid + "(clean)")
             continue
         rel, old, new = CANARY[gid]
+        if rel == "__deadcanary__":
+            try:
+                ok2, detail = fn(dict(f, __canary__={"R99": ("tools/gates.py", "نص-مش-موجود-خالص", "")}))
+            except BaseException as e:  # noqa: BLE001
+                ok2, detail = False, "استثناء: %s" % str(e)[:60]
+            print("%s %s %s — %s" % (gid, "CAUGHT" if not ok2 else "MISSED", title, detail))
+            if ok2:
+                missed.append(gid)
+            continue
         if rel == "__tmptree__":
             import tempfile as _tf, shutil as _sh
             _d = _tf.mkdtemp()
