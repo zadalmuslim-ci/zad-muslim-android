@@ -21,6 +21,8 @@ fun main(args: Array<String>) {
     var out = ""
     var tmp = ""
     var text = "title"
+    var storeTitle = true
+    var titleCap = 0
     var i = 0
     while (i < args.size) {
         when (args[i]) {
@@ -28,6 +30,8 @@ fun main(args: Array<String>) {
             "--out" -> { out = args[i + 1]; i++ }
             "--tmp" -> { tmp = args[i + 1]; i++ }
             "--text" -> { text = args[i + 1]; i++ }
+            "--store-title" -> { storeTitle = args[i + 1].equals("true", true); i++ }
+            "--title-cap" -> { titleCap = args[i + 1].toInt(); i++ }
         }
         i++
     }
@@ -42,6 +46,11 @@ fun main(args: Array<String>) {
     val outFile = File(out)
     val tmpDir = File(if (tmp.isEmpty()) File(outFile.absoluteFile.parentFile, "idx_tmp").path else tmp)
 
+    // `--title-cap`: the shipped index keeps only the first 40 characters of the title. Titles in the
+    // tarajim books are the name the user asks about, so they must be indexed and stored; the tail is a
+    // death-date/grade trailer that only adds terms. 0 keeps the whole title.
+    fun cut(t: String): String = if (titleCap > 0 && t.length > titleCap) t.substring(0, titleCap) else t
+
     val it = File(docs).readLines(Charsets.UTF_8).asSequence()
         .filter { it.isNotEmpty() }
         .map { l ->
@@ -49,12 +58,12 @@ fun main(args: Array<String>) {
             val title = p.getOrElse(3) { "" }
             val body = p.getOrElse(4) { "" }
             when (text) {
-                "title" -> DocText(p[0], p[1], p[2].toInt(), title, title)
+                "title" -> DocText(p[0], p[1], p[2].toInt(), cut(title), cut(title))
                 "body" -> DocText(p[0], p[1], p[2].toInt(), "", body)
-                else -> DocText(p[0], p[1], p[2].toInt(), title, body)
+                else -> DocText(p[0], p[1], p[2].toInt(), cut(title), body)
             }
         }.iterator()
 
-    val st = SearchIndex.build(it, outFile, tmpDir, buckets = 32, sparseStep = 32, minDf = 1, storeTitle = false)
-    println("BUILD docs=${st.docs} terms=${st.terms} pairs=${st.pairs} bytes=${st.bytes} ms=${st.buildMs} text=$text")
+    val st = SearchIndex.build(it, outFile, tmpDir, buckets = 32, sparseStep = 32, minDf = 1, storeTitle = storeTitle)
+    println("BUILD docs=${st.docs} terms=${st.terms} pairs=${st.pairs} bytes=${st.bytes} ms=${st.buildMs} text=$text storeTitle=$storeTitle titleCap=$titleCap")
 }
