@@ -11,9 +11,10 @@
   ٢. يقطّع كل كتاب أقسام: التراجم (`mizan` · `ojc` · `olr` · `z153`) بتتقطّع على علامة الترجمة `$ nnnn`،
      وباقي الكتب كل زوج `[عنوان، نص]` قسم.
   ٣. يكتب `docs.tsv`: `bookKey · bookName · ordinal · title · body`.
-  ٤. يبني الفهرس بـ`SearchIndex.build` من `tools/SearchIndexBuild.kt` (ZSI1). الافتراضي `--text title`:
-     الفهرس المشحون بيفهرس العناوين بس (الاسم اللي المستخدم بيسأل عنه)، والنص الكامل بيتقرأ من الباك
-     وقت العرض. `--text body` بيبني فهرس النصوص الكاملة لو حد عايز يقيسه.
+  ٤. يبني الفهرس بـ`SearchIndex.build` من `tools/SearchIndexBuild.kt` (ZSI1). الافتراضي، والمشحون:
+     **النص الكامل + أول ٤٠ حرف من العنوان** (`--text both --title-cap 40`). العنوان لازم يتخزن لأن
+     `SearchEngine` بيبني عليه مكافأة الترتيب (`if (m.title.isEmpty()) continue`) — وبمن غير ما يتخزن
+     كانت المكافأة بتتخطّى بصمت في كل بناء، والترتيب بيقع ٤-٧ مراتب في top-1 (مقيس).
   ٥. يضغطه `gzip -9n` ويكتب `oi_search.idx.gz`.
 
 الاستخدام:
@@ -185,9 +186,10 @@ def compile_builder(tree, kotlinc, work):
     return cp
 
 
-def run_builder(cp, docs, out, tmp, text='title'):
+def run_builder(cp, docs, out, tmp, text='both', store_title=True, title_cap=40):
     r = subprocess.run([os.environ.get('JAVA', 'java'), '-Xmx2g', '-Dfile.encoding=UTF-8', '-cp', cp,
-                        'SearchIndexBuildKt', '--docs', docs, '--out', out, '--tmp', tmp, '--text', text],
+                        'SearchIndexBuildKt', '--docs', docs, '--out', out, '--tmp', tmp, '--text', text,
+                        '--store-title', 'true' if store_title else 'false', '--title-cap', str(title_cap)],
                        capture_output=True, text=True)
     if r.returncode != 0:
         sys.exit('فشل بناء الفهرس:\n' + (r.stderr or r.stdout)[-2000:])
@@ -216,7 +218,9 @@ def main():
     ap.add_argument('--work', default=None, help='افتراضي: <tree>/build/search_index')
     ap.add_argument('--docs-only', action='store_true')
     ap.add_argument('--check', action='store_true', help='قارن بالبصمة المثبّتة في tools/oi_search.idx.md5')
-    ap.add_argument('--text', default='title', choices=['title', 'body', 'both'])
+    ap.add_argument('--text', default='both', choices=['title', 'body', 'both'])
+    ap.add_argument('--title-cap', type=int, default=40, help='أول كام حرف من العنوان يتخزن في جدول المستندات (0 = كامل)')
+    ap.add_argument('--no-store-title', action='store_true')
     ap.add_argument('--kotlinc', default=None)
     a = ap.parse_args()
 
@@ -238,7 +242,7 @@ def main():
     kotlinc = find_kotlinc(a.kotlinc)
     cp = compile_builder(tree, kotlinc, work)
     raw = os.path.join(work, 'oi_search.idx')
-    print(run_builder(cp, docs, raw, os.path.join(work, 'tmp'), a.text))
+    print(run_builder(cp, docs, raw, os.path.join(work, 'tmp'), a.text, not a.no_store_title, a.title_cap))
     gz = os.path.join(work, 'oi_search.idx.gz')
     gzip_index(raw, gz)
     print('INDEX raw=%d bytes raw_md5=%s' % (os.path.getsize(raw), md5(raw)))
