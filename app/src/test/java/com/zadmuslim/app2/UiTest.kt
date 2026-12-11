@@ -1221,4 +1221,15 @@ class UiTest {
         rule.onNodeWithTag("adhkar_list").assertExists()
     }
 
+
+    /** مدخل «معاينات التصميم»: الشاشة في السجل، وبتقول إنها معاينة مش شاشة شغّالة، والأربع موجودين. */
+    @Test fun skinPreviewsGalleryShowsTheFourDesignPreviews() {
+        assertEquals(4, SkinCPreviews.size)
+        assertEquals(4, SkinCPreviews.map { it.id }.distinct().size)
+        assertTrue("المعاينات رجعت لسجل الشاشات", Registry.all().none { it.id.startsWith("skinC") })
+        assertTrue("مدخل المعاينات مش في السجل", Registry.all().any { it.id == "skinPreviews" })
+        assertTrue("السبحة مش في السجل", Registry.all().any { it.id == "tasbih" })
+        assertTrue("أدوات مش في السجل", Registry.all().any { it.id == "tools" })
+    }
+
 }

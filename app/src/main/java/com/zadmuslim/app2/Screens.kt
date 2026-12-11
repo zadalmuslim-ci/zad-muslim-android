@@ -47,6 +47,7 @@ object Registry {
     private fun firstText(v: Any?, key: String): String = firstMap(v)?.get(key)?.toString() ?: "—"
     private fun firstStr(v: Any?): String = Casts.listOr(v)?.firstOrNull()?.toString() ?: "—"
     private fun quranFirst(): String = Data.quran.firstOrNull()?.name ?: "—"
+    private fun previewCount(): String { val n = SkinCPreviews.size; if (n <= 0) throw IllegalStateException("no previews"); return "معاينات التصميم: " + n }
     /** A probe must touch the data its screen draws. A probe that returns a constant passes while the body throws,
      *  and the process dies in the body instead (V81). Empty or missing data is a failed probe, never a green one. */
     private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateException("no data for $what"); return what + " " + n }
@@ -62,108 +63,6 @@ object Registry {
         // so one absent map used to take the whole home screen down with a NullPointerException (Screens.kt:23).
         val duaItems: List<*> = Casts.listOr(d.dua["items"]) ?: emptyList<Any?>()
         val hand = UserDataSpecs.defs() + listOf(
-            ScreenDef("skinCHome", "معاينة (ج) — الرئيسية", { "معاينة تصميم (ج) · الرئيسية" }) {
-                val dark = Theme22Material.active().mode == "dark"
-                val fonts = rememberSkinCFonts()
-                SkinC.SkinCHome(
-                    dark = dark,
-                    fonts = fonts,
-                    date = "معاينة تصميم (ج)",
-                    title = "اليوم",
-                    subtitle = "بيانات تجريبية — مش الرئيسية",
-                    nextLabel = "الصلاة القادمة",
-                    nextName = "العصر",
-                    nextTime = "٣:٤٢",
-                    nextRemaining = "بعد ١ س ٢٠ د",
-                    prayers = listOf(
-                        "الفجر" to "٥:١٢", "الشروق" to "٦:٣٨", "الظهر" to "١١:٥٦",
-                        "العصر" to "٣:٤٢", "المغرب" to "٥:٥٠", "العشاء" to "٧:١٤",
-                    ),
-                    prayersTitle = "مواقيت اليوم",
-                    continueTitle = "متابعة القراءة",
-                    continueBook = "سورة البقرة · الآية ١٦",
-                    continueMeta = "ورد أمس: ٤ صفحات · ١٨٠ آية",
-                    azkarTitle = "أذكار",
-                    azkar = listOf(
-                        "أذكار الصباح" to "١٢ ذكر · ٣ دقائق",
-                        "أذكار المساء" to "١٢ ذكر · ٣ دقائق",
-                        "الرقية الشرعية" to "٧ أذكار · ٢ دقائق",
-                    ),
-                    wirdTitle = "ورد اليوم",
-                    wirdDone = 3,
-                    wirdTotal = 10,
-                    dockLabels = SKIN_C_DOCK_LABELS,
-                    dockIcons = SKIN_C_DOCK_ICONS,
-                    dockActive = 0,
-                )
-            },
-            ScreenDef("skinCLibrary", "معاينة (ج) — المكتبة", {
-                val n = Oi.load(Assets.oi)?.books?.size ?: 0
-                need("كتب الفهرس", n)
-            }) {
-                val dark = Theme22Material.active().mode == "dark"
-                val fonts = rememberSkinCFonts()
-                val lib = remember { Oi.load(Assets.oi) }
-                SkinC.SkinCLibrary(
-                    dark = dark,
-                    fonts = fonts,
-                    title = "المكتبة",
-                    countLabel = ar(lib?.books?.size ?: 0) + " كتابًا · " + ar(lib?.cats?.size ?: 0) + " قسمًا",
-                    searchHint = "ابحث في المكتبة",
-                    chips = (lib?.cats ?: emptyList()).take(4).map { it.first },
-                    chipActive = 0,
-                    listTitle = "كل الكتب",
-                    books = (lib?.books ?: emptyList()).take(7).map { Triple(it.name, it.note, ar(it.n) + " ص") },
-                    dockLabels = SKIN_C_DOCK_LABELS,
-                    dockIcons = SKIN_C_DOCK_ICONS,
-                    dockActive = 3,
-                )
-            },
-            ScreenDef("skinCSettings", "معاينة (ج) — الإعدادات", { "معاينة تصميم (ج) · الإعدادات" }) {
-                val dark = Theme22Material.active().mode == "dark"
-                val fonts = rememberSkinCFonts()
-                SkinC.SkinCSettings(
-                    dark = dark,
-                    fonts = fonts,
-                    title = "الإعدادات",
-                    caption = "معاينة تصميم (ج)",
-                    readingTitle = "القراءة",
-                    sample = "نموذج نص للقراءة — الحجم ده هو اللي هيقعد عليه القارئ",
-                    explain = "المعاينة عرض شكل بس؛ الإعدادات الحقيقية في شاشة الإعدادات.",
-                    modes = listOf(
-                        "مزدوج" to SkinC.Preview.DUAL,
-                        "سمة" to SkinC.Preview.THEME,
-                        "حجم" to SkinC.Preview.SIZE,
-                    ),
-                    groups = listOf(
-                        Triple("القراءة", "حجم الخط والمصحف", VIcon.READING),
-                        Triple("الصلاة", "الأذان والتنبيه", VIcon.BELL),
-                        Triple("البيانات", "نسخ احتياطي", VIcon.DATA),
-                    ),
-                    dockLabels = SKIN_C_DOCK_LABELS,
-                    dockIcons = SKIN_C_DOCK_ICONS,
-                    dockActive = 4,
-                )
-            },
-            ScreenDef("skinCMushaf", "معاينة (ج) — المصحف", { "1. " + quranFirst() }) {
-                val dark = Theme22Material.active().mode == "dark"
-                val fonts = rememberSkinCFonts()
-                val ctx = androidx.compose.ui.platform.LocalContext.current
-                val source = remember { openMushafPack(ctx) }
-                // صفحة مطبوعة حقيقية من باك المصحف لو متسطّب؛ وإلا الكروم لوحده.
-                val page = remember(source) {
-                    source?.let { decodeMushafPage(it, 1)?.asImageBitmap() }
-                }
-                SkinC.SkinCMushafImage(
-                    dark = dark,
-                    fonts = fonts,
-                    surahName = quranFirst(),
-                    juzLabel = "الجزء ١",
-                    pageNo = 1,
-                    page = page,
-                    progress = 1f / 604f,
-                )
-            },
             // تتبّع الصلاة — الأسبوع. البروب بيقرا من PrayerTracker نفسه (مش نص ثابت)،
             // فالشاشة بتتحرّج لو البيانات مقطوعة.
             ScreenDef("prayerWeek", "تتبّع الصلاة — الأسبوع", {
@@ -183,8 +82,21 @@ object Registry {
                     )
                 }
             },
+            ScreenDef("skinPreviews", "معاينات التصميم", { previewCount() }) {
+                ZadGlassPage { SkinCPreviewsGallery() }
+            },
+            // السبحة: صف «السبحة الإلكترونية» في شاشة أدوات بيروح لـ`tasbih`، فالسجل لازم يعرفها.
+            ScreenDef("tasbih", "السبحة الإلكترونية", {
+                val n = tasbihStep(0, 1)
+                if (n != 1) throw IllegalStateException("عدّاد السبحة مش شغّال")
+                "عدّاد السبحة جاهز"
+            }) {
+                ZadGlassPage { TasbihCounterScreen() }
+            },
             ScreenDef("settings", "الإعدادات", { "الإعدادات" }) { ZadGlassPage { SettingsHub() } },
             ScreenDef("autostart", "التشغيل التلقائي", { "التشغيل التلقائي" }) { ZadGlassPage { AutostartScreen() } },
+            // «أدوات» كانت مواصفة كاملة في SpecRegistry ومش موصولة بالشجرة (DEFECTS.tsv).
+            SpecRegistry.of("tools"),
             SpecRegistry.of("calc"),
             SpecRegistry.of("datecalc"),
             SpecRegistry.of("qibla"),

@@ -20,6 +20,7 @@ class BehaviorCoverageTest {
         "calendars" to "calendarsShowTodayInFourCalendarsAndTheDeclaredHolidays", "clockdate" to "clockDateManualOffsetAndMonthCorrection", "corpusImport" to "corpusImportOffersImportAndSkipClearsTheNeed", "emergencyCorner" to "emergencyCornerListsItsSectionsFromTheDataFile", "fiqhTopics" to "fiqhTopicsListsTopicsAndOpensABookFromThem", "muezzin" to "muezzinListsEveryVoiceAndSelectingOneMarksIt", "settings" to "settingsRowsOpenTheirScreensAndTheDirectionSwitchSticks", "themes22" to "themes22ListsAllThemesAndPickingOneChangesTheCurrentTheme",
         "adhkarHisn" to "adhkarHisnOpensItsListWithRealItems",
         "appIcons" to "appIconsListsTenAndPickingOneSticks",
+        "skinPreviews" to "skinPreviewsGalleryShowsTheFourDesignPreviews",
         "autostart" to "autostartShowsTheDetectedRomItsStepsAndReportsWhatHappened",
         "hifz" to "hifzReviewAddsGradesAndClearsTheDueItem", "khatma" to "khatmaPlansThePortionAdvancesAndRefusesAnImpossibleTarget",
         "onthisday" to "onThisDayShowsTodayEventWithItsSource", "facts" to "factsShowsAFactWithItsSourceAndNextChangesIt",

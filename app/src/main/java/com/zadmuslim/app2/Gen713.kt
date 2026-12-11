@@ -45,7 +45,7 @@ val GEN_ENTRIES: List<GenEntry> = listOf(
     GenEntry("qibla", 0, "اتجاه القبلة"),
     GenEntry("calendar", 0, "التقويم"),
     GenEntry("mosques", 0, "مساجد قريبة"),
-    GenEntry("tools", 0, "الوقت والتذكير"),
+    GenEntry("tools", 0, "أدوات"),
     GenEntry("settings", 0, "الإعدادات"),
     GenEntry("securityCenter", 0, "مركز الأمان الشخصي"),
     GenEntry("appHealth", 0, "صحة التطبيق"),
