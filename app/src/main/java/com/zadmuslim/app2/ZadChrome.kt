@@ -102,7 +102,7 @@ fun ZadGlassTopBar(id: String, title: String, onBack: () -> Unit, modifier: Modi
         ZadTextButton(
             onClick = onBack,
             modifier = Modifier.testTag("back_home"),
-        ) { Text("الرئيسية", color = p.ink) }
+        ) { Text("الرئيسية", color = p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         ZadIcon(id, title, "top_icon_" + id, p.primary, d.iconRowDp,
             Modifier.padding(horizontal = dpx(ZadIdentity.space(2))))
         Text(
@@ -152,10 +152,14 @@ fun ZadGlassDock(id: String, onPick: (String) -> Unit, modifier: Modifier = Modi
                     contentDescription = item.label,
                     modifier = Modifier.size(dpx(d.iconRowDp)),
                 )
+                // 2026-12-11: كان بلا `maxLines`/`overflow`، فاسم المحطة الطويل بيلفّ سطرين ويخرج
+                // بره صندوق الدوك (ده واحد من النصوص السبعة اللي ZadDesignSweepTest بيقيسها).
                 Text(
                     item.label,
                     style = ZadStyle(ZadIdentity.Role.CAPTION, d),
                     color = p.ink,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = dpx(ZadIdentity.space(0))),
                 )
             }

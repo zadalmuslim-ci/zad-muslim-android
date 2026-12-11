@@ -335,7 +335,7 @@ ceb3701fb3c2ef270e5b0e030161bad280b2a256ff3c0f06583deb9b53997696  ./app/src/main
 56c85ea4c5d30df57374caa2458b726003740ae9e0db77bd8893c014e5c587f2  ./app/src/main/java/com/zadmuslim/app2/ContentScreen.kt
 83dd060d0b16f9211191cf308cd55d8a0ed5b9e36b180338585aab8eda0ad3d4  ./app/src/main/java/com/zadmuslim/app2/ContentSources.kt
 e89f56793a545ca5090d6a963a3fef1ce94cb8925f1d047a889d633e742d2ba2  ./app/src/main/java/com/zadmuslim/app2/CorpusFastPath.kt
-75da5c04087cd7eecbae73435f14642eb08c456f1fed222df4d5c417da851e26  ./app/src/main/java/com/zadmuslim/app2/CorpusImport.kt
+7711572ec5960baca9863888307c2aeac71081a39892bc3dc19efbe037f35511  ./app/src/main/java/com/zadmuslim/app2/CorpusImport.kt
 6a7d589ec705af0b6b7f9a6c924c9ecb17695105535be5226abae4a30a609eb2  ./app/src/main/java/com/zadmuslim/app2/CorpusImportPolicy.kt
 d88ca8830bc7747da2e03ef4dfc897e387093973df21873f56e7b92c26bf89d6  ./app/src/main/java/com/zadmuslim/app2/CorpusSearchIndex.kt
 b52e32b595276d7c089dcb420f5905eac31000a6601a0a9fffd33a743a383494  ./app/src/main/java/com/zadmuslim/app2/CorpusStamp.kt
@@ -488,7 +488,7 @@ fed0a7c375e12453e73264904598b1d79b8e65bcba4f9e809a7f91b2a26745f5  ./app/src/main
 0b2fb28d560c55f8953aa9d8bd08b0d5a8a013eb089ce04592a9901860fa1fac  ./app/src/main/java/com/zadmuslim/app2/WriteRefusal.kt
 fb6b9ed500ccaa93733c055a31b8cca2bc336188232a087a4a649ca105f42a33  ./app/src/main/java/com/zadmuslim/app2/ZadBoost.kt
 9f5d4407da025eb4af6715600c6246c43a1723341519a696bf3aa626a266cfac  ./app/src/main/java/com/zadmuslim/app2/ZadButton.kt
-cb07e163339a60fb349cba1cbc1cb93b39785e4fc12cfd6ad2df4a819bc2de04  ./app/src/main/java/com/zadmuslim/app2/ZadChrome.kt
+a1e7f28c7ed7416f887de64ad676446987c54a15bf38ccf00a5c193739a77511  ./app/src/main/java/com/zadmuslim/app2/ZadChrome.kt
 7238e43786b356c9ff45f9f43725c5633e7ee6492485a407892576880c89a17c  ./app/src/main/java/com/zadmuslim/app2/ZadDesign.kt
 0ae1cdf28c91684a2b4d2ff86ffa4cf578f611fe3d8a6ded15cd2ba4dbfb5f09  ./app/src/main/java/com/zadmuslim/app2/ZadHaptic.kt
 3b767b069a3663793c1aef3d07ce049946bdacbd85250d78595dcea2dc85a014  ./app/src/main/java/com/zadmuslim/app2/ZadIconV2.kt

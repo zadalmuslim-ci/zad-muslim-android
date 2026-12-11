@@ -183,11 +183,17 @@ fun CorpusImportScreen() {
 
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) CorpusImport.import(ctx, uri) }
-    Column(Modifier.fillMaxSize()) {
-        Text("ملف المحتوى (كتب التراث)", style = ZadStyle(ZadIdentity.Role.HEADLINE, d))
-        Text("التطبيق محتاج ملف واحد اسمه ${CorpusImport.name}، حجمه ${CorpusImport.sizeLine()}، فيه ${1724} ملف من كتب التراث.")
-        Text("دوس «استيراد» واختار الملف من التنزيلات. بيتنسخ مرة واحدة في مجلد التطبيق، ومش هتحتاجه تاني. التطبيق مش محتاج أي صلاحية تخزين: بيقرأ الملف اللي بتختاره أنت بس.")
-        Text("يتحقق من بصمة الملف قبل القبول، فلو الملف ناقص أو متغيّر لن يُقبل.")
+    // 2026-12-11: الشاشة دي كانت بتترسم **بلا أي هامش أفقي**، فالنص بيوصل لحافة الشاشة ويتقص
+    // (مقيس بالصورة: x = 1077 من 1080 على pixel_5 · 440dpi). الهامش من التوكن، مش رقم مكتوب.
+    Column(
+        Modifier.fillMaxSize()
+            .padding(horizontal = dpx(ZadIdentity.space(4)), vertical = dpx(ZadIdentity.space(2)))
+            .testTag("corpus_import")
+    ) {
+        Text("ملف المحتوى (كتب التراث)", style = ZadStyle(ZadIdentity.Role.HEADLINE, d), softWrap = true)
+        Text("التطبيق محتاج ملف واحد اسمه ${CorpusImport.name}، حجمه ${CorpusImport.sizeLine()}، فيه ${1724} ملف من كتب التراث.", softWrap = true)
+        Text("دوس «استيراد» واختار الملف من التنزيلات. بيتنسخ مرة واحدة في مجلد التطبيق، ومش هتحتاجه تاني. التطبيق مش محتاج أي صلاحية تخزين: بيقرأ الملف اللي بتختاره أنت بس.", softWrap = true)
+        Text("يتحقق من بصمة الملف قبل القبول، فلو الملف ناقص أو متغيّر لن يُقبل.", softWrap = true)
         if (CorpusImport.busy) {
             LinearProgressIndicator(progress = { CorpusImport.progress }, modifier = Modifier.fillMaxWidth().testTag("import_progress"))
             Text("جارٍ النسخ… ${(CorpusImport.progress * 100).toInt()}٪")
