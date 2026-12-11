@@ -1572,9 +1572,25 @@ def selftest():
                 open(_p, "w", encoding="utf-8").write(cur)
         elif fname == "__text__":
             _plant_text(b2, text)
+        elif fname == "__g107prov__":
+            # 2026-12-11: كاناري G107 لازم يزرع الأثر كمان — من غيره البوابة «غير مقيسة»
+            # والكاناري بيفوّت. (عنوان مشحون, متن, عنوان في الأثر) — الأثر بيخالفه ⇒ لازم تفشل.
+            import lzma as _lz5, json as _j5
+            _t5, _b5, _pt5 = text
+            _d5 = os.path.join(b2, "app/src/main/assets/data/oi_lz")
+            os.makedirs(_d5, exist_ok=True)
+            _raw5 = 'DB.oi["canary"]=' + _j5.dumps([[_t5, _b5]], ensure_ascii=False)
+            open(os.path.join(_d5, "oi_canary.lzma"), "wb").write(_lz5.compress(_raw5.encode("utf-8")))
+            _tp5 = os.path.join(b2, "tools")
+            os.makedirs(_tp5, exist_ok=True)
+            with open(os.path.join(_tp5, "TITLES_PROVENANCE.tsv"), "w", encoding="utf-8") as _f5:
+                _f5.write("data/oi_lz/oi_canary.lzma\t0\t1\tdeadbeef\t%s\t0\n" % _pt5)
         elif fname == "__files__":
             for rel, txt in text:
-                _plant_file(b2, rel, txt)
+                _fp = _plant_file(b2, rel, txt)
+                # كاناري G81 بيزرع gradlew مزيف — لازم يتنفذ، وإلا البوابة ترمي PermissionError.
+                if os.path.basename(rel) == "gradlew":
+                    os.chmod(_fp, 0o755)
         elif fname == "__g107__":
             # كاناري بوابة المتن: ملف .lzma فيه عنوان ٨٠ حرفًا بلا علامة نهاية ⇒ عنوان مقصوص
             import lzma as _lz, json as _j2
@@ -1637,6 +1653,7 @@ def selftest():
         "G76": "محرك الأسئلة المحسوب: QAsk.kt/QAskTest.kt الحقيقيين — الشجرة المصنوعة مالهاش",
         "G84": "الفحص الإملائي: محتاج كوربس + tools/spell_pins.json — الشجرة المصنوعة مالهاش",
         "G81": "كومبايل التستات: محتاج gradle + Android SDK — الشجرة المصنوعة مالهاش",
+        "G107": "أثر العناوين (tools/TITLES_PROVENANCE.tsv) — الشجرة المصنوعة مالهاش",
     }
     unmeasured = [g for g in clean_na if g not in REQUIRES_REAL_DATA]
     UNMEASURED_WHY = {
@@ -4901,9 +4918,15 @@ CANARY["G87"] = ("DesignSpec.kt", _APPLE_SPEC_TOKENS % (32, 300))
 # 2026-12-11 (الأب، 08:49): «أي بوابة بلا عزل مزروع مش بتتثبت». G81 كانت البوابة الوحيدة بلا كاناري.
 # العزل: تست مزروع بخطأ كومبايل (نص في مكان Int) — كومبايل التستات لازم يقع.
 # على شجرة مالهاش gradle/SDK البوابة N/A والكاناري بتتسجّل «غير مقيس (مسموح)» بسببها، مش «فوتت».
+# 2026-12-11 (fix): الكاناري كان بيزرع تست مكسور بس، والبوابة ما بتشوفهوش لأن مفيش gradle
+# ⇒ «غير مقيس» ⇒ فوتت. دلوقتي بيزرع gradlew مزيف بيرجّع خطأ كومبايل حقيقي ورمز خروج 1،
+# والـrunner بيعمل chmod +x — يعني الكاناري بيمتحن مسار الحكم نفسه.
 CANARY["G81"] = ("__files__", [
     ("app/src/test/java/pkg/PlantedBrokenTest.kt",
      "package pkg\n\nclass PlantedBrokenTest {\n    @Test fun broken() { val n: Int = \"نص مش رقم\" }\n}\n"),
+        # إزاحة ٨ مسافات: G108 بتقرا `^\s{4}\("ID"` كتسجيل بوابة، وكانت هتعدّ "gradlew" بوابة.
+        ("gradlew",
+         "#!/bin/sh\necho 'e: file:///w/app/src/test/java/pkg/PlantedBrokenTest.kt:3:23 type mismatch'\nexit 1\n"),
 ])
 
 CANARY["G88"] = ("__files__", [
@@ -5609,7 +5632,9 @@ def G107(root):
     _G107_LOAD_FAIL.clear()
     prov_p = _o.path.join(root, "tools", "TITLES_PROVENANCE.tsv")
     if not _o.path.isfile(prov_p):
-        return False, "مفيش أثر إثبات (tools/TITLES_PROVENANCE.tsv) — مش قادر أثبت مصدر عنوان"
+        # 2026-12-11: شجرة مصنوعة مفيهاش الأثر ⇒ «غير مقيس»، مش فشل. الفشل الحقيقي هو قسم
+        # غير موروث بلا صف في الأثر — وده بيتقاس لما الأثر موجود.
+        return None, "مفيش أثر إثبات (tools/TITLES_PROVENANCE.tsv) — مش قادر أثبت مصدر عنوان (N/A مش PASS)"
     prov_iter = _g107_prov_groups(root)
     nxt = next(prov_iter, None)
     files = total = src_titled = inherited = empty_body = empty_row = 0
@@ -5822,8 +5847,11 @@ CANARY["G90"] = ("__edit__", [("app/src/main/java/com/zadmuslim/app2/DesignSpec.
 CANARY["G92"] = ("__edit__", [("app/src/main/assets/oem_autostart.json",
                                '"pkg": "com.miui.securitycenter"',
                                '"pkg": "com.miui.unlisted.canary"')])
-CANARY["G107"] = ("__g107__",
-                  "عنوان مقصوص بلا علامة نهاية في آخره تماما ولا نقطة ولا فاصلة ولا أي علامة تخليه عنوانا كاملا")
+# 2026-12-11: الكاناري بيزرع الأثر كمان (__g107prov__) — من غير أثر، البوابة «غير مقيسة»
+# والكاناري بيفوّت. الأثر هنا بيخالف العنوان المشحون ⇒ البوابة لازم تفشل بمخالفة.
+CANARY["G107"] = ("__g107prov__",
+                  ("عنوان مقصوص بلا علامة نهاية في آخره تماما ولا نقطة ولا فاصلة",
+                   "متن قصير", "عنوان مختلف في الأثر"))
 # النص بيتجمّع بالجمع عن قصد: لو ظهر حرفيًا في الملف، G108 نفسه بيعدّه تسجيلًا حقيقيًا ويفشل على الشجرة
 # النظيفة (حصّلها فعلاً في أول محاولة). الـ__self__ بياخد النسخة المعدّلة على القرص، فالقيمة وقت التشغيل كاملة.
 _G108_OLD = 'if __name__ == "__main__":\n'
@@ -6328,8 +6356,6 @@ def _pkg_dir(root):
 
 def G120(root):
     d = _pkg_dir(root)
-    if not os.path.isdir(d):
-        return None, "مفيش مجلد الشاشات — البوابة مش مقاسة"
     defined = set()
     scanned = 0
     for base in (os.path.join(root, "app", "src", "main"), os.path.join(root, "core", "src", "main")):
@@ -6339,10 +6365,14 @@ def G120(root):
             defined |= set(_SNAKE_DEF.findall(code_only(txt)))
             for imp in re.findall(r'^import\s+([\w.]+)', txt, re.M):
                 defined.add(imp.rsplit('.', 1)[-1])
-    kt = [os.path.join(d, f) for f in sorted(os.listdir(d)) if f.endswith(".kt")]
+    kt = [os.path.join(d, f) for f in sorted(os.listdir(d)) if f.endswith(".kt")] if os.path.isdir(d) else []
     screen_files = [q for q in kt if 'ScreenDef(' in rd(q)]
     if not screen_files:
-        return None, "مفيش ملف بيسجّل شاشات (ScreenDef) — البوابة مش مقاسة"
+        # 2026-12-11: قياس مجلد واحد بس كان بيدي «غير مقيس» على أي شجرة تانية.
+        screen_files = [q for q in glob.glob(os.path.join(root, "**", "*.kt"), recursive=True)
+                        if "/build/" not in q and 'ScreenDef(' in rd(q)]
+    if not screen_files:
+        return None, "مفيش ملف بيسجّل شاشات (ScreenDef) في الشجرة — البوابة مش مقاسة"
     bad = []
     for q in screen_files:
         src = re.sub(r'"(?:[^"\\]|\\.)*"', '""', code_only(rd(q)))
@@ -6361,8 +6391,12 @@ def G120(root):
 
 
 GATES.append(("G120", "مُعرِّف SCREAMING_SNAKE مستخدم لازم تعريف في نفس الـpackage (مش تحليل أنواع)", G120))
+# 2026-12-11 (fix): الكاناري كان بيزرع ملف من غير `ScreenDef`، والبوابة بتفلتر بـ`ScreenDef(`
+# — فالملف المزروع بيتشال من القياس والنتيجة «غير مقيس» ⇒ «فوتت» وهو شغال.
 CANARY["G120"] = ("__files__", [("app/src/main/java/com/zadmuslim/app2/Screens.kt",
-                                "package com.zadmuslim.app2\n\nval x = UNDEFINED_DOCK_LABELS\n")])
+                                "package com.zadmuslim.app2\n\n"
+                                "val c120 = ScreenDef(\"c120\", \"x\", { \"\" }) { }\n"
+                                "val y120 = UNDEFINED_DOCK_LABELS\n")])
 
 CANARY["G119"] = ("__files__", [("app/src/test/java/pkg/EmptyTest.kt",
                                  "package pkg\n\nclass EmptyTest {\n    fun nothing() { }\n}\n")])
