@@ -3,7 +3,7 @@
 كل بوابة بتقيس قيمة من الشجرة وبتفشل لو الإصلاح اترجع.
 usage: gates.py <tree>  |  gates.py --selftest
 """
-import sys, os, re, glob, tempfile, shutil, json
+import sys, os, re, glob, tempfile, shutil, json, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 try:
     import pngdiff, visual_heal
@@ -821,32 +821,49 @@ def G53(root):
     return (not dead), f"كتب_اتفحصت={checked} ماركر_ميت={len(dead)} {dead[:3]} · ملف_مش_على_الشجرة={missing_file}"
 
 def G54(root):
-    """ماركر كل كتاب جوّه الباك: بيفتح الباكات (v2/v3 مقفولة AES-GCM) ويفك `.lzma` جوّاها،
-    ويقيس كل مجلد في الكتالوج (شجرة + باكات). كتاب ماركره مش موجود = كتاب ميت محدش بيلاقيه.
-    اللي مش مقيس بيطلع بعدده وسببه في السطر — مش بيتخبّى ورا PASS."""
-    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
+    """حضور الكتاب من **مانيفست الباكات**، مش من فك الباكات.
+
+    2026-12-11 (قرار المالك): النسخة القديمة كانت بتفك الباكات v3 المقفولة AES-GCM بلا مفتاح،
+    فتقرا صفر وتعلن مئات الكتب ناقصة وهي مشحونة («١٣١٢ غير متاح» على شجرة سليمة). البوابة كانت
+    بتقيس غير اللي اسمها. البديل بيقرا `tools/MANIFEST_ALL.tsv` (المسار ⇒ الباك) ويسأل: الكتاب
+    موجود في مانيفست، ولا مش موجود وله سبب مكتوب في `tools/DECISIONS.tsv`؟
+
+    ثلاث حالات: صف بلا سبب مكتوب = FAIL · مفيش مانيفست خالص = N/A · كله له حضور أو سبب = PASS.
+    """
+    here = os.path.dirname(os.path.abspath(__file__))
+    sys.path.insert(0, here)
     try:
-        import corpus_lz as _cl
+        import g54_presence as _g
     except Exception as e:
-        return False, "corpus_lz مش موجود/مش بيتحمّل: %s" % (e,)
-    has_cat = any("/build/" not in q for q in glob.glob(os.path.join(root, "**", "oi_books.json"), recursive=True))
-    if not has_cat:
+        return False, "g54_presence.py مش موجود/مش بيتحمّل: %s" % (e,)
+    cat = os.path.join(root, "app", "src", "main", "assets", "oi_books.json")
+    man = os.path.join(here, "MANIFEST_ALL.tsv")
+    if not os.path.isfile(man):
+        man = os.path.join(root, "tools", "MANIFEST_ALL.tsv")
+    if not os.path.isfile(cat):
         return None, "مفيش كتالوج في الشجرة — غير مقيس (N/A مش PASS)"
+    if not os.path.isfile(man):
+        # 2026-12-11: الباك بيتولّد وقت الـstage و`.packs/` مش محفوظ (.gitignore)، فالمانيفست
+        # هو مصدر الحضور. من غيره البوابة مش قادرة تقيس — N/A بسبب مكتوب، مش FAIL برقم مضلل.
+        return None, "مفيش MANIFEST_ALL.tsv — الباك مش مبني في الشجرة (بيتولّد وقت الـstage) — غير مقيس"
+    dec = os.path.join(here, "DECISIONS.tsv")
+    loose = os.path.join(root, "app", "src", "main", "assets", "vol", "data")
+    # الأداة بتتنادى كسكربت (عقدها argv مش دالة) — والخرج بيتقرا كنص واحد مقيس.
     try:
-        verdict, line, det = _cl.gate(root)
-    except Exception as e:
+        r = subprocess.run([sys.executable, os.path.join(here, "g54_presence.py"),
+                            cat, man, loose, dec], capture_output=True, text=True, timeout=300)
+    except BaseException as e:
         return False, "الفحص وقع: %s" % (e,)
-    # النص "FAIL" حقيقي في بايثون، فلو رجّعناه زي ما هو البوابة بتقراه PASS — لازم bool صريح.
-    ok = (verdict == "PASS")
-    keys = (det.get("direct") or {}).get("مفاتيح") or 0
-    packs = (det.get("direct") or {}).get("باكات") or 0
-    if packs > 0 and keys == 0:
-        return False, "مقفول: صفر مفاتيح — الباك مش بيتفتح (%s)" % ((det.get("direct") or {}).get("سبب_المفاتيح"),)
-    miss = (det.get("direct") or {}).get("غير_متاح", []) + (det.get("oi") or {}).get("غير_متاح", [])
-    books = sorted(set(m.get("كتاب", "?") for m in miss))
-    if books:
-        line += " · كتب_ناقصة=%d (%s)" % (len(books), "، ".join(books[:4]))
-    return ok, line
+    out = (r.stdout or "") + (r.stderr or "")
+    m = re.search(r"غير_متاح_بلا_سبب=(\d+)", out)
+    if not m:
+        return None, "مخرج الأداة مش مفهوم — غير مقيس: " + out.strip()[:160]
+    no_reason = int(m.group(1))
+    summary = out.strip().splitlines()[0] if out.strip() else ""
+    if no_reason:
+        return False, "%d كتاب غير متاح بلا سبب مكتوب · %s" % (no_reason, summary)
+    return True, summary
+
 
 def G55(root):
     """صفوف `src:"direct"` لازم تكون قابلة للفتح فعلًا: shape وglob وfiles، وعدد الأجزاء قد عدد الملفات.

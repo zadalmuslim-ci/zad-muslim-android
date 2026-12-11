@@ -1,5 +1,5 @@
 0273f9e8b51304a46f33d16a0a1054a57348a6297fd2c99d7f69e234414ab29f  ./.github/workflows/ci-apk.yml
-a70b7b61a4429c29d98fb2295d30a67e36b9581f0e7a96cd9f2b4dddd0ad7510  ./.github/workflows/ci.yml
+cd17b5c275ec5d7afca2ca10866ff748559c2fee7592af7b999ccfa88d91fb13  ./.github/workflows/ci.yml
 46fd288de784d1b658d9cb7393cfb2adec82ebe262641ecabf790269b065822c  ./.github/workflows/emulator.yml
 28167e16e18a49d20ebaccd9743f4d83b9e892c677dcd8655a49a5a3409d5521  ./.github/workflows/gates.yml
 f7a56b4d4571d284c19fc3d75f6790a7c3ed614b59c6af8709c5a2dccefe29ec  ./.github/workflows/motion.yml
@@ -1111,6 +1111,7 @@ af7b0e1c5c0ee70ca13847ea4bfddf6a73c92819bf0e56d748a03d21b668a111  ./spec/token_f
 c7074850cd629f769dbf9ad1fa60536a8405339a6ddfb4ae357e7d86b1f54687  ./spelling_log.csv
 0500fbde27b5089d5fd417a11a4835daf0d92804039ac933a35b352a81124cb5  ./src/LIMITS.md
 00f4549bdec276b747f6e6850aedf4918ee8fbe15a7ecfc31012eaf8151e6853  ./tools/CATALOGUE_354.tsv
+3297f96f551a485f4e8137bc66fad0b41c680645cbd9ad706d6a8f92f4f26a21  ./tools/DECISIONS.tsv
 d340b9e1e26344918ae0972a221e35a88e13fe4a905c05a5a19d1c3c8b475e3a  ./tools/DRAWABLE_RESERVED.txt
 53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3  ./tools/GOLDEN_BASELINE.txt
 2ea4ac04e30587c2dc33908d8b434b3f84559174559e46a31c058511991028ad  ./tools/INTEGRATION_BASELINE.tsv
@@ -1173,6 +1174,7 @@ dc19c33c6c3c6cba78ecab352ec65abed11296e67d727b6df59f285f6cfd65a9  ./tools/eviden
 240290daa985acc271fd2911a2d2082c94cbaf7c97a158895d2f6030c187a32a  ./tools/fire_drill.py
 8909dcff01908174580fef17642146a5e6bc0a5112c1eedf2fc06b58722c26a7  ./tools/g53_proof.py
 38abb6f07023f00c656d082c1a77992faae9879d2dd42ccf68929e2379cf6011  ./tools/g54_diag.py
+973390e3b2c630392985ebda9008c9f67f828719e674890d010e23ef6c3c5628  ./tools/g54_presence.py
 5237944e1460ab883b1f4b5c79ab562f0afd2e70d43cb4a6a3a02aa5644d20c0  ./tools/g68_content_lines.py
 8a4b687ffef8c8655a909b87e78414206e447fac7d8967c9e67633c7345210e7  ./tools/g69_bid_titles.py
 588d2445bb4c7c51969d303703ec0343ff58776b53d253ab75b7984ea1673e58  ./tools/gate/apk_cert.py
@@ -1204,7 +1206,7 @@ d8b76f9e7ded5db48e6d83064a78dbdc17339a83d670befc2aba2a71afeb13bf  ./tools/gate/r
 e374b59eee550fcb51deef018248a794f7d8fed7b6ae9afd8a5652e10d1a0a24  ./tools/gate_screens_snap.py
 d90d9048fa4febdd1d2ba6098a1eac4164fc574e42b3a5f0ef2e4f715a3f8a3f  ./tools/gate_snap_keys.py
 47bfe97ce7244a2eadc379612d85527f73181497fa3e62a7ddba930f93bfdb75  ./tools/gate_theme_fields.py
-3e4922ecb40ef7f3d058212752591ed16ed2821f885686c5c9d3107b1f9a36fe  ./tools/gates.py
+5978a92c9f9ccedc12ae1ebad3f46ca98bf894a88fc9cddd820f9cfd155425da  ./tools/gates.py
 764a0597246bc9be012187cfd4c21ec7192cb7c3a7a5fdaf8b5aa7b6c74785c7  ./tools/gates.py.orig
 b022bc25505a8dee890e0fcf64d5a17fbd23796bee23f17fc7133465bc65710a  ./tools/gen_app_icons.py
 3c641aa396744a28907f04e3ab0e471264f66d79a510e291fb9e88e489951120  ./tools/gen_catalogue.py
