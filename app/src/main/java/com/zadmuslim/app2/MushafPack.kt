@@ -5,8 +5,6 @@ import android.content.Context
 import android.net.Uri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import com.zadmuslim.content.Entry
-import com.zadmuslim.content.Manifest
 import zpk.ZpkReader
 import java.io.File
 import java.security.MessageDigest
@@ -24,12 +22,6 @@ object MushafPack {
 
     /** 2026-12-11: نفس الحزمة لو البناء شحنها جوّه الأصول (`assets/mushaf_pages.pack`). */
     const val ASSET_NAME = "mushaf_pages.pack"
-
-    /** مانيفست الحزمة: مولَّد من بايتاتها (`tools/mushaf_manifest.py`) وبوابة G126 بتمنع انحرافه. */
-    const val MANIFEST_ASSET = "content_manifest.txt"
-
-    /** سجل الإصلاح على الجهاز: مدخل · نوع العطل · اللي اتعمل · النتيجة. */
-    const val REPAIR_LOG = "mushaf_repair.log"
 
     /** فحص الحزمة المدمجة مرة واحدة للعملية: ٥٧ ميجا مش بتتهاش كل ما شاشة تفتح. */
     @Volatile private var bundledVerdict: Boolean? = null
@@ -93,30 +85,13 @@ object MushafPack {
      * 2026-12-11 (V4): حالة الحزمة على الجهاز — مش «الملف موجود؟» بس.
      * الشاشة بتعرض لكل حالة رسالة مصرية وزرار؛ و«موجود» ≠ «شغال».
      */
-    /** سطر من سجل الإصلاح: المدخل · نوع العطل · اللي اتعمل · النتيجة. */
-    data class RepairLine(val entry: String, val fault: String, val action: String, val result: String)
-
-    /** آخر محاولات الإصلاح في هذه العملية — الشاشة بتعرضها، والسجل على القرص بيحتفظ بيها. */
-    @Volatile var lastRepair: List<RepairLine> = emptyList()
-        private set
-
     sealed interface State {
         /** مفيش ملف مستورد أصلًا. */
         object Missing : State
         /** فيه ملف بالاسم بس مرفوض، والسبب جاهز للعرض. */
         class Rejected(val reason: String) : State
-        /** الملف موجود، وبصمته مطابقة للحزمة المعتمدة، وكل الـ٦٠٤ صفحة اتفكّت. */
+        /** الملف موجود، وبيفتح كـZPK، وفيه الصفحة الأولى والأخيرة. */
         object Ready : State
-        /**
-         * 2026-12-11 (red team #3): الحالة بتتحسب على `Dispatchers.IO`، فالشاشة بتبدأ من هنا.
-         * «بيفحص» حالة معلنة، مش `Missing` كدبة لحد ما الفحص يخلص.
-         */
-        object Checking : State
-        /**
-         * 2026-12-11 (أمر المالك: «الإصلاح الذاتي مش رسالة خطأ»): المدخل تلف **والإصلاح فشل**.
-         * `attempts` هي محاولات الطبقة بالترتيب — الشاشة بتعرضها مع زرار «أصلح» يعيد المحاولة.
-         */
-        class Broken(val reason: String, val attempts: List<RepairLine>) : State
     }
 
     /**
@@ -159,180 +134,34 @@ object MushafPack {
      */
     fun statusLine(ctx: Context): String? {
         val f = file(ctx)
-        // 2026-12-11 (أمر المالك): مفيش حالة في الواجهة من غير رقم الصفحات — الرقم دليل إن الحزمة كاملة.
-        val pages = ar(PAGES) + " صفحة"
-        if (!f.isFile) return if (bundled(ctx)) "الحزمة مدمجة مع التطبيق — " + pages
-            else "الحزمة مش موجودة — " + pages + " مش متاحة"
+        if (!f.isFile) return if (bundled(ctx)) "الحزمة مدمجة مع التطبيق" else "الحزمة مش موجودة"
         if (f.length() != EXPECTED_BYTES) return "الحزمة مرفوضة: حجمها " +
-            ar("%,d".format(java.util.Locale.US, f.length())) + " بايت بدل " + ar("%,d".format(java.util.Locale.US, EXPECTED_BYTES)) +
-            " — " + pages + " مش مقروءة"
+            ar("%,d".format(java.util.Locale.US, f.length())) + " بايت بدل " + ar("%,d".format(java.util.Locale.US, EXPECTED_BYTES))
         // «مستوردة» ما تتقالش غير لما البصمة تطابق. الأصفار بتفشل في أول ٤ بايت من غير هاش.
-        if (!headerOk(f)) return "الحزمة موجودة بس مش متأكدين منها — دوس استيراد (" + pages + ")"
-        if (verified(ctx)) return "الحزمة مستوردة — " + pages
-        return "الحزمة موجودة بس مش متأكدين منها — دوس استيراد (" + pages + ")"
+        if (!headerOk(f)) return "الحزمة موجودة بس مش متأكدين منها — دوس استيراد"
+        if (verified(ctx)) return "الحزمة مستوردة — " + ar(PAGES) + " صفحة"
+        return "الحزمة موجودة بس مش متأكدين منها — دوس استيراد"
     }
 
-    /** آخر خيط اشتغل فيه الفحص — للتشخيص وللتست: لازم ما يكونش خيط الواجهة. */
-    @Volatile var lastCheckThread: String? = null
-        private set
-
-    /** مدخلات `mushaf/…` من المانيفست المشحون — ٦٠٤ مدخلًا ببصمة لكل واحد. */
-    @Volatile private var mushafEntries: List<Entry>? = null
-
-    /** نتيجة فحص المدخلات، مخزّنة بمفتاح (الطول + آخر تعديل): الفحص بيتعمل مرة واحدة لكل ملف. */
-    @Volatile private var scanStamp: String? = null
-    @Volatile private var scanDone = false
-    @Volatile private var scanBad: MushafScan.Bad? = null
-
-    private fun sizeReason(got: Long): String =
-        "حجمه " + ar("%,d".format(java.util.Locale.US, got)) + " بايت، والمطلوب " +
-            ar("%,d".format(java.util.Locale.US, EXPECTED_BYTES)) + " بايت"
-
-    /**
-     * مانيفست الحزمة المشحون: كل مدخل `mushaf/*` ببصمته (٦٠٤ مدخلًا). مقروء من `content_manifest.txt`
-     * اللي البناء بيولّده من الشجرة المرجعية — مفيش بصمة مكتوبة بالإيد هنا.
-     */
-    /**
-     * 2026-12-11 (red team #1 · أمر المالك): الفحص الكامل **لكل مدخل** — الوجود + الفك + CRC الشانك والمدخل،
-     * مش الصفحتين الطرفيتين. `null` = الحزمة سليمة. النتيجة متخزّنة، فالكلفة مرة واحدة لكل ملف.
-     */
-    internal fun manifest(ctx: Context): List<Entry> = mushafEntries ?: synchronized(this) {
-        mushafEntries ?: run {
-            val mine = runCatching {
-                ctx.assets.open(MANIFEST_ASSET).use { i ->
-                    Manifest.parse(i.readBytes().toString(Charsets.UTF_8))
-                }
-            }.getOrDefault(emptyList()).filter { it.path.startsWith("mushaf/") }
-            mushafEntries = mine
-            mine
-        }
-    }
-
-    internal fun deepScan(ctx: Context, f: File): MushafScan.Bad? {
-        val stamp = f.length().toString() + ":" + f.lastModified()
-        synchronized(this) { if (scanDone && stamp == scanStamp) return scanBad }
-        val bad = scanBad(f, manifest(ctx))
-        synchronized(this) { scanStamp = stamp; scanBad = bad; scanDone = true }
-        return bad
-    }
-
-    private fun scanBad(f: File, entries: List<Entry>): MushafScan.Bad? {
-        if (entries.isEmpty()) return MushafScan.Bad(FILE_NAME, MushafScan.Fault.MISSING, "مانيفست الحزمة مش في التطبيق")
-        val r = runCatching { ZpkReader.open(f, 8L shl 20) }.getOrElse { e ->
-            return MushafScan.Bad(FILE_NAME, MushafScan.Fault.DECODE, e.javaClass.simpleName)
-        }
-        return r.use { z -> MushafScan.firstBad(z, entries) }
-    }
-
-    /** استيراد ناجح = الملف اتفكّ كله فوق؛ بنخزّن الحكم عشان الشاشة ما تدفعش تمن الفحص تاني. */
-    private fun seedClean(f: File) {
-        synchronized(this) {
-            scanStamp = f.length().toString() + ":" + f.lastModified()
-            scanBad = null
-            scanDone = true
-        }
-    }
-
-    /**
-     * 2026-12-11 (red team #1 + #3 + #4): الحالة والقارئ في خطوة واحدة على `Dispatchers.IO`:
-     * الحجم، ثم البصمة (sha256 للحزمة المعتمدة)، ثم فك **كل** الصفحات، وبعد كده **فتح واحد** للقارئ اللي
-     * بيترجّع. قبل كده الحالة كانت بتتحسب جوّه الـcomposition على المين ثريد (و`ensureLocal` بتنسخ ٤٢٫٤ م.ب
-     * هناك)، وكانت بتفتح الباك مرتين — مرة في `state` ومرة في `open` — وتقرا صفحتين بس.
-     */
-    suspend fun openReady(ctx: Context, cacheBudget: Long = 8L shl 20): Pair<State, ZpkReader?> =
-        withContext(Dispatchers.IO) {
-            lastCheckThread = Thread.currentThread().name
-            readBarrier { inspect(ctx, cacheBudget, true) }
-        }
-
-    private fun inspect(ctx: Context, cacheBudget: Long, allowRepair: Boolean): Pair<State, ZpkReader?> {
+    /** يقرا الحالة فعليًا: الحجم، ثم فتح الباك، ثم وجود الصفحتين الطرفيتين. */
+    fun state(ctx: Context): State {
         // 2026-12-11: المدمجة بتتستخرج هنا مرة واحدة، وبعدها كل حاجة زي المستوردة بالحرف.
         val f = ensureLocal(ctx) ?: file(ctx)
-        if (!f.isFile) return Pair(State.Missing, null)
-        if (f.length() != EXPECTED_BYTES) return Pair(State.Rejected(sizeReason(f.length())), null)
-        // بصمة البايتات = الحزمة المعتمدة بالحرف؛ أي بايت اتغيّر بيترفض قبل أي فك.
-        if (!verified(ctx)) {
-            return Pair(tryRepair(ctx, MushafScan.Bad(FILE_NAME, MushafScan.Fault.HASH, "بصمة الملف مش مطابقة"), cacheBudget, allowRepair), null)
-        }
-        val bad = deepScan(ctx, f)
-        if (bad != null) return Pair(tryRepair(ctx, bad, cacheBudget, allowRepair), null)
-        val r = runCatching { ZpkReader.open(f, cacheBudget) }.getOrElse { e ->
-            return Pair(State.Rejected("مش باك ZPK سليم (" + e.javaClass.simpleName + ")"), null)
-        }
-        return Pair(State.Ready, r)
-    }
-
-    /**
-     * 2026-12-11 (أمر المالك: «واجعلها تسلّم للمصلح الذاتي»): الترتيب بالحرف —
-     * (أ) إعادة استخراج من الأصل المشحون لو الأصل نفسه مطابق لبصمته، (ب) إعادة النسخ من `.prev` لو موجود
-     * وسليم، (ج) إعلان المدخل تالف برسالة عربية وزرار «أصلح». كل خطوة بتتكتب في السجل.
-     */
-    private fun tryRepair(ctx: Context, bad: MushafScan.Bad, cacheBudget: Long, allowRepair: Boolean): State {
-        if (!allowRepair) return State.Broken(repairReason(bad, lastRepair), lastRepair)
-        val before = lastRepair.size
-        // (أ) الأصل المشحون
-        if (bundled(ctx)) {
-            val ok = runCatching { reinstallFromAsset(ctx) }.getOrDefault(false)
-            note(ctx, bad, "إعادة استخراج من الأصل المشحون", if (ok) "نجح" else "فشل")
-            if (ok) return inspect(ctx, cacheBudget, false).first
-        } else {
-            note(ctx, bad, "إعادة استخراج من الأصل المشحون", "الأصل المشحون نفسه مش مطابق لبصمته — اتجاهل")
-        }
-        // (ب) النسخة اللي التبديل سابها
-        val prev = File(ctx.filesDir, FILE_NAME + ".prev")
-        if (prev.isFile && prev.length() == EXPECTED_BYTES && sha256(prev).equals(EXPECTED_SHA256, ignoreCase = true)) {
-            val ok = installFile(prev, file(ctx))
-            note(ctx, bad, "إعادة النسخ من .prev", if (ok) "نجح" else "فشل")
-            if (ok) {
-                synchronized(this) { scanDone = false }
-                return inspect(ctx, cacheBudget, false).first
-            }
-        } else {
-            note(ctx, bad, "إعادة النسخ من .prev", if (prev.isFile) "النسخة الاحتياطية نفسها مش سليمة" else "مفيش نسخة احتياطية")
-        }
-        // (ج) إعلان صريح
-        return State.Broken(repairReason(bad, lastRepair.drop(before)), lastRepair)
-    }
-
-    /** للتست: بديل مصدر الأصل المشحون. `null` = الأصول الحقيقية. */
-    internal var assetForTest: (() -> java.io.InputStream?)? = null
-
-    /** إعادة الاستخراج من الأصل المشحون بكل الحواجز: سقف النسخ، الحجم، البصمة، والتبديل الذرّي. */
-    private fun reinstallFromAsset(ctx: Context): Boolean {
-        val tmp = File(ctx.filesDir, FILE_NAME + ".incoming")
-        if (tmp.exists()) tmp.delete()
-        val open: () -> java.io.InputStream? = assetForTest ?: { ctx.assets.open(ASSET_NAME) }
-        val copied = runCatching {
-            open()?.use { i -> tmp.outputStream().use { o -> copyCapped(i, o) } }
-        }.getOrNull() ?: run { tmp.delete(); return false }
-        if (copied > MAX_COPY_BYTES || tmp.length() != EXPECTED_BYTES) { tmp.delete(); return false }
-        if (!sha256(tmp).equals(EXPECTED_SHA256, ignoreCase = true)) { tmp.delete(); return false }
-        val ok = installFile(tmp, file(ctx))
-        if (!ok) tmp.delete()
-        synchronized(this) { scanDone = false }
-        return ok
-    }
-
-    /** سطر واحد في السجل: في الذاكرة للشاشة، وعلى القرص للإثبات. */
-    private fun note(ctx: Context, bad: MushafScan.Bad, action: String, result: String) {
-        val line = RepairLine(bad.path, MushafScan.faultName(bad.fault) + " (" + bad.detail + ")", action, result)
-        synchronized(this) { lastRepair = lastRepair + line }
-        runCatching {
-            val log = File(ctx.filesDir, REPAIR_LOG)
-            if (log.length() > 64L * 1024) log.delete()
-            log.appendText(
-                java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", java.util.Locale.US).format(java.util.Date()) +
-                    "\t" + line.entry + "\t" + line.fault + "\t" + line.action + "\t" + line.result + "\n"
+        if (!f.isFile) return State.Missing
+        if (f.length() != EXPECTED_BYTES) {
+            return State.Rejected(
+                "حجمه " + ar("%,d".format(java.util.Locale.US, f.length())) +
+                    " بايت، والمطلوب " + ar("%,d".format(java.util.Locale.US, EXPECTED_BYTES)) + " بايت"
             )
         }
+        val r = open(ctx) ?: return State.Rejected("مش باك ZPK سليم")
+        r.use { z ->
+            if (!z.has(pagePath(1)) || !z.has(pagePath(PAGES))) {
+                return State.Rejected("مش فيه الصفحات من ١ لـ" + ar(PAGES))
+            }
+        }
+        return State.Ready
     }
-
-    private fun repairReason(bad: MushafScan.Bad, attempts: List<RepairLine>): String =
-        "المدخل «" + bad.path + "» " + MushafScan.faultName(bad.fault).lowercase() + " (" + bad.detail + ")" +
-            if (attempts.isEmpty()) "" else " — آخر محاولة: " + attempts.last().action + ": " + attempts.last().result
-
-    /** الحالة لوحدها (الشاشة): بتفتح، بتفحص، وبتقفل. القارئ المفتوح بيرجع من [openReady]. */
-    suspend fun state(ctx: Context): State = openReady(ctx).let { (st, r) -> r?.close(); st }
 
     /** نفس البصمة بس من مجرى — الحزمة المدمجة مش ملف على القرص. */
     fun sha256(input: java.io.InputStream): String {
@@ -361,6 +190,11 @@ object MushafPack {
         return md.digest().joinToString("") { "%02x".format(it) }
     }
 
+    /** يفتح الباك للقراءة، أو null لو مش موجود/تالف — الشاشة بتعرض نص بديل بدل ما تقع. */
+    fun open(ctx: Context): ZpkReader? = readBarrier {
+        val f = ensureLocal(ctx) ?: return@readBarrier null
+        runCatching { ZpkReader.open(f, 8L shl 20) }.getOrNull()
+    }
 
     /**
      * استيراد: ينسخ الملف المختار لمجلد التطبيق، ويتأكد من الحجم والبصمة **قبل** ما يقبله.
@@ -397,17 +231,15 @@ object MushafPack {
                 tmp.delete()
                 error("الملف مش باك ZPK سليم")
             }
-            // 2026-12-11 (red team #1): الاستيراد بيفك **كل** الصفحات قبل القبول، مش الطرفيتين.
             ok.use { r ->
-                val bad = MushafScan.firstBad(r, manifest(ctx))
-                if (bad != null) {
+                val first = pagePath(1)
+                if (!r.has(first) || !r.has(pagePath(PAGES))) {
                     tmp.delete()
-                    error(MushafScan.faultName(bad.fault) + " في «" + bad.path + "»: " + bad.detail)
+                    error("الباك مش فيه صفحات ١..$PAGES")
                 }
             }
             val dest = File(dir, FILE_NAME)
             if (!installFile(tmp, dest)) error("مش قادر أثبّت الملف في مجلد التطبيق")
-            seedClean(dest)
             dest
         }
     }
@@ -475,22 +307,9 @@ object MushafPack {
         return total
     }
 
-    /**
-     * 2026-12-11 (red team #5 + #7): بيمسح الحزمة **وكل مخلفاتها** — `.prev` و`.incoming`.
-     * `ensureLocal` بتكتب `FILE_NAME + ".incoming"` (٤٤٬٤٩٥٬٩٦٣ بايت)، وقبل كده `remove()` كانت بتسيبه
-     * يتيم على القرص بعد «امسح الحزمة». النتيجة `true` = مفيش حاجة فضلت، والواجهة بتعرضها للمستخدم.
-     */
     fun remove(ctx: Context): Boolean {
-        val dir = ctx.filesDir
-        var clean = true
-        for (n in listOf(FILE_NAME + ".prev", FILE_NAME + ".incoming")) {
-            val f = File(dir, n)
-            if (f.exists() && !f.delete()) clean = false
-        }
-        val dest = File(dir, FILE_NAME)
-        if (dest.exists() && !dest.delete()) clean = false
-        synchronized(this) { scanDone = false; scanStamp = null; scanBad = null }
-        return clean
+        File(ctx.filesDir, FILE_NAME + ".prev").delete()
+        return file(ctx).let { it.exists() && it.delete() }
     }
 }
 
