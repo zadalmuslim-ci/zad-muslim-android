@@ -136,6 +136,12 @@ object TopicIndex {
     fun hadithBookName(i: Int): String = model?.hadithBooks?.getOrNull(i) ?: "?"
     fun surahName(i: Int): String = model?.surahs?.getOrNull(i) ?: "?"
     fun topicCount(): Int = model?.topics?.size ?: 0
+
+    /**
+     * أسماء الموضوعات زي ما هي في الملف — للعرض والاختيار في الشاشة.
+     * (الإضافة الوحيدة على الملف: كان فيه `topicCount()` بس، فالشاشة كانت هتعرض عدد ومش تعرض الأسماء.)
+     */
+    fun topics(): List<String> = model?.topics ?: emptyList()
     fun postings(): Int = model?.offsets?.let { it.last() } ?: 0
 
     private fun varint(b: ByteArray, from: Int): Pair<Int, Int> {

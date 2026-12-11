@@ -105,7 +105,7 @@ object MushafMap {
     }
 
     /** علامات هامش الصفحة. */
-    fun marks(p: Int): PageMarks? {
+    fun pageMarks(p: Int): PageMarks? {
         val list = page(p)
         if (list.isEmpty()) return null
         val first = list.first().meta

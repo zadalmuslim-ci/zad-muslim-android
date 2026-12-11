@@ -108,7 +108,7 @@ class ScreenProbeDataTest {
         // 2026-12-11: الشاشة الموصوفة بتتسجّل بـ`SpecRegistry.of("id")` كمان، والعدد ٨٢ ما اتغيّرش
         // لأنها لسه شاشات يد (بقت موصوفة، مش مولّدة).
         val text = src.readText()
-        return (Regex("ScreenDef\\(\"([a-zA-Z0-9]+)\"\\)").findAll(text).map { it.groupValues[1] } +
+        return (Regex("ScreenDef\\(\"([a-zA-Z0-9]+)\"").findAll(text).map { it.groupValues[1] } +
             Regex("SpecRegistry\\.of\\(\"([a-zA-Z0-9_]+)\"\\)").findAll(text).map { it.groupValues[1] }).toSet()
     }
 
@@ -138,6 +138,8 @@ class ScreenProbeDataTest {
         "khatma", "wird",
         "sirpop139", "sources", "surah", "surahSearch", "tafsirBaghawi", "tafsirJalalayn", "tafsirMokhtasar",
         "tafsirMuyassar", "tafsirSadi", "tasbih", "textStats", "themes22", "wisdom",
+        // بروبات محسوبة من الدالة نفسها (مش نصًا في الأصول): الغريب · فهرس موضوعي · خزانة الأرقام
+        "gharib", "topicIndex", "numbersVault",
     )
 
     /**
@@ -170,13 +172,13 @@ class ScreenProbeDataTest {
 
         // 2026-12-11: الرقم كان ٧٣ والسجل فيه ٨٠ (سبع شاشات اتضافت من غير ما الرقم يتحدّث)،
         // وبعد تسجيل «خطة الختمة» و«ورد المراجعة» بقى ٨٢. الرقم لازم يطابق السجل، وإلا التست مش بيقيس حاجة.
-        assertEquals("every hand-registered screen must be probed exactly once", 82, mine.size)
+        assertEquals("every hand-registered screen must be probed exactly once", 105, mine.size)
         assertTrue("no screen confirmed from the data at all: assets=" + assetRoot.path +
             " -> the measurement itself is broken", confirmed.size >= confirmedFloor)
         assertEquals("screens with no data that are not in the known list",
             emptyList<String>(), missing - allowedMissing.keys)
         assertEquals("screens that came back UNVERIFIED outside the known list",
             emptyList<String>(), unverified - allowedUnverified)
-        assertEquals("a screen fell out of every bucket", 82, (confirmed + unverified + missing).size)
+        assertEquals("a screen fell out of every bucket", 105, (confirmed + unverified + missing).size)
     }
 }

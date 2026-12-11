@@ -79,7 +79,7 @@ private sealed class HadithView {
     object Kits : HadithView()
     class Babs(val kit: Int) : HadithView()
     class List(val kit: Int, val bab: Int) : HadithView()
-    class Text(val kit: Int, val bab: Int, val row: HadithRow) : HadithView()
+    class HadithTextData(val kit: Int, val bab: Int, val row: HadithRow) : HadithView()
 }
 
 /** One collection: kits -> babs -> hadiths -> text. Parsed off the main thread (4-5 MB per collection). */
@@ -147,10 +147,10 @@ fun HadithScreen(varName: String, file: String, tag: String) {
             LazyColumn {
                 items(rows.size, key = { rows[it].idx }) { j -> val r = rows[j]
                     ZadListRow(d, p, r.text.take(90), if (r.num in b.dupNums) "${r.num} · مكرر في المصدر" else "${r.num}", tag = "${tag}_h_$j",
-                        onClick = { view = HadithView.Text(cur.kit, cur.bab, r) }, showDivider = j != rows.size - 1) }
+                        onClick = { view = HadithView.HadithTextData(cur.kit, cur.bab, r) }, showDivider = j != rows.size - 1) }
             }
         }
-        is HadithView.Text -> HadithTextView(d, p, cur.row, tag, if (cur.row.num in b.dupNums) ar("${cur.row.num}") + " · مكرر في المصدر" else ar("${cur.row.num}")) {
+        is HadithView.HadithTextData -> HadithTextView(d, p, cur.row, tag, if (cur.row.num in b.dupNums) ar("${cur.row.num}") + " · مكرر في المصدر" else ar("${cur.row.num}")) {
             view = HadithView.List(cur.kit, cur.bab)
         }
     }

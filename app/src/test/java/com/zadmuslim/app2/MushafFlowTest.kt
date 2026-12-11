@@ -86,8 +86,8 @@ class MushafFlowTest {
         assertEquals("صفحة الفاتحة", 2, MushafMap.page(1).size)
         assertEquals("صفحة البقرة", 2, MushafMap.page(2).size)
         assertEquals("ترقيم الآية", 2, MushafMap.pageOf(2, 1))
-        assertEquals("الجزء", 1, MushafMap.marks(2)?.juz)
-        assertEquals("آيات السجدة", listOf(2), MushafMap.marks(2)?.sajda)
+        assertEquals("الجزء", 1, MushafMap.pageMarks(2)?.juz)
+        assertEquals("آيات السجدة", listOf(2), MushafMap.pageMarks(2)?.sajda)
         assertEquals("سور الصفحة", listOf(2), MushafMap.surahsOn(2))
         MushafMap.clear()
     }

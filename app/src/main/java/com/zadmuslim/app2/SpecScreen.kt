@@ -69,7 +69,7 @@ sealed interface SpecBlock {
     class Group(val title: String?, val tag: String, val rows: () -> List<SpecRow>) : SpecBlock
 
     /** سطر نص ثابت. */
-    class Text(val text: String, val tag: String? = null, val role: SpecText = SpecText.Plain) : SpecBlock
+    class SpecTextData(val text: String, val tag: String? = null, val role: SpecText = SpecText.Plain) : SpecBlock
 
     /** سطر نص محسوب من حالة الجهاز وقت الرسم (زي إحداثيات المدينة). */
     class Computed(val tag: String, val role: SpecText = SpecText.Plain, val of: @Composable () -> String) : SpecBlock
@@ -192,7 +192,7 @@ private fun SpecBlockView(
                 )
             }
         }
-        is SpecBlock.Text -> Text(b.text, style = specStyle(b.role, d), modifier = tagOf(b.tag))
+        is SpecBlock.SpecTextData -> Text(b.text, style = specStyle(b.role, d), modifier = tagOf(b.tag))
         is SpecBlock.Computed -> Text(b.of(), style = specStyle(b.role, d), modifier = Modifier.testTag(b.tag))
         is SpecBlock.Field -> OutlinedTextField(
             value = fields[b.key] ?: "",

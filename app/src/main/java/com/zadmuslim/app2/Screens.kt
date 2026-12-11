@@ -214,6 +214,14 @@ object Registry {
                 val st = Gharib.stats()
                 if (st.accepted > 0) "مواد " + ar(st.accepted) else "معجم الغريب"
             }) { ZadGlassPage { GharibScreen() } },
+            // فهرس موضوعي: الشاشة فوق القارئ المبني (data/topic_index.js · ٣٠٠ موضوع). البروب عنوان ثابت
+            // لأن التحميل بيحصل بعد أول فريم؛ الأرقام الحقيقية على الشاشة نفسها (topic_status).
+            ScreenDef("topicIndex", "فهرس موضوعي", { "فهرس موضوعي" }) { ZadGlassPage { TopicIndexScreen() } },
+            // خزانة الأرقام: البروب بيعدّ الألفاظ العددية في المصحف المشحون بنفس دالة الشاشة.
+            ScreenDef("numbersVault", "خزانة الأرقام", {
+                val n = zadcore.NumberIndex.scan(Data.quran).size
+                if (n > 0) ar(n) + " موضع" else "خزانة الأرقام"
+            }) { ZadGlassPage { NumbersVaultScreen() } },
             // 2026-12-11: حدث اليوم والحقائق — البروب نص من الأصول المشحونة.
             ScreenDef("onthisday", "حدث في مثل هذا اليوم", { OnThisDay.pickFor(AppClock.today())?.title ?: OnThisDay.EMPTY }) { ZadGlassPage { OnThisDayScreen() } },
             ScreenDef("facts", "حقائق إسلامية وتاريخية", { DailyFacts.pick(AppClock.today())?.title ?: DailyFacts.EMPTY }) { ZadGlassPage { FactsScreen() } },

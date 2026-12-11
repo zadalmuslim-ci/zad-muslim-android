@@ -134,7 +134,7 @@ fun DeedsScreen() {
                     if (shownMonth == 12) { shownMonth = 1; shownYear += 1 } else shownMonth += 1
                 },
             )
-            MonthGrid(log = log, year = shownYear, month = shownMonth, today = today, ink = p.ink, muted = p.inkMuted)
+            DeedMonthGrid(log = log, year = shownYear, month = shownMonth, today = today, ink = p.ink, muted = p.inkMuted)
             ZadType(
                 monthLine(log.summary(shownYear, shownMonth)),
                 ZadIdentity.Role.CAPTION,
@@ -263,7 +263,7 @@ private fun MonthHeader(
 
 /** شبكة الشهر: خانة فاضية في الأول، وبعدها رقم اليوم وتحته أربع خانات للأعمال الأربعة. */
 @Composable
-private fun MonthGrid(
+private fun DeedMonthGrid(
     log: DeedLog, year: Int, month: Int, today: Int,
     ink: Color, muted: Color,
 ) {

@@ -109,7 +109,7 @@ object SpecRegistry {
             coverage = "qiblaShowsTheBearingComputedFromTheSavedCity",
             blocks = listOf(
                 SpecBlock.Title("اتجاه القبلة", large = false),
-                SpecBlock.Text("الحساب من إحداثيات المدينة المحفوظة في إعدادات الأذان."),
+                SpecBlock.SpecTextData("الحساب من إحداثيات المدينة المحفوظة في إعدادات الأذان."),
                 SpecBlock.Computed("qibla_coords") {
                     val c = PrayerSettings.load(LocalContext.current)
                     "خط العرض: ${c.lat}، خط الطول: ${c.lng}"
@@ -120,7 +120,7 @@ object SpecRegistry {
                     if (deg == null) "لا يمكن تحديد اتجاه واحد من هذه النقطة."
                     else String.format(java.util.Locale.US, "%.1f", deg) + "° من الشمال الحقيقي، مع اتجاه عقارب الساعة."
                 },
-                SpecBlock.Text("هذا اتجاه حسابي، وليس بوصلة حية. تدوير الهاتف لا يغيّر القراءة. لا تُطلب صلاحية موقع أو حساسات."),
+                SpecBlock.SpecTextData("هذا اتجاه حسابي، وليس بوصلة حية. تدوير الهاتف لا يغيّر القراءة. لا تُطلب صلاحية موقع أو حساسات."),
                 SpecBlock.Nav("تغيير المدينة", "qibla_city", "muezzin"),
             ),
         ),
