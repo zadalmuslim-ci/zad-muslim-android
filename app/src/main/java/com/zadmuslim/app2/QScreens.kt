@@ -1,5 +1,6 @@
 package com.zadmuslim.app2
 
+import androidx.compose.foundation.layout.heightIn
 import com.zadmuslim.app2.ui.Pad
 
 import androidx.compose.foundation.clickable
@@ -31,7 +32,8 @@ fun SurahSearch() {
         ) {
         LazyColumn(Modifier.fillMaxSize()) { items(hits.size, key = { i -> hits[i] }) { i -> val n = hits[i]; val s = Data.quran.getOrNull(n - 1) ?: return@items
             ListItem(
-                modifier = Modifier.zadFieldGlass().clickable { Nav.go("surah", n) }.testTag("qsearch_hit_$n"),
+                modifier = Modifier.zadFieldGlass().clickable { Nav.go("surah", n) }
+                    .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())).testTag("qsearch_hit_$n"),
                 headlineContent = { Text(ar("$n. ${s.name}")) },
                 supportingContent = { Text(ar("${s.type} • ${s.total}")) }) } }
         }

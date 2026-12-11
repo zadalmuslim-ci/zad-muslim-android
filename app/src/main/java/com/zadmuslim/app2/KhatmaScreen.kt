@@ -1,6 +1,7 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -161,7 +162,8 @@ fun KhatmaScreen() {
                         d, p,
                         Modifier.fillMaxWidth().padding(horizontal = dpx(d.rowPadDp), vertical = dpx(ZadIdentity.space(1)))
                             .testTag("khatma_plan")
-                            .clickable { Nav.go("mushaf", todayPage) },
+                            .clickable { Nav.go("mushaf", todayPage) }
+                            .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())),
                     ) {
                         ZadType("ورد النهاردة", ZadIdentity.Role.LABEL, d, p.inkMuted, tag = "khatma_portion_head")
                         ZadType(ar(s.portion) + " صفحة", ZadIdentity.Role.DISPLAY, d, p.primary, tag = "khatma_portion")

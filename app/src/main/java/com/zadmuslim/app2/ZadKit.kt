@@ -264,12 +264,14 @@ fun ZadIconSlot(
     d: ZadIdentity.Direction,
     icon: Int,
     sizeDp: Float,
+    /** وصف عربي لوظيفة الصف/البطاقة اللي الأيقونة جواها. إلزامي — الوضع الأعمى. */
+    desc: String,
     tag: String? = null,
     tint: Color = Color.Unspecified,
 ) {
     val box = if (tag == null) Modifier else Modifier.testTag(tag)
     if (d.paper) {
-        Image(painter = painterResource(icon), contentDescription = null, modifier = box.size(dpx(sizeDp)))
+        Image(painter = painterResource(icon), contentDescription = desc, modifier = box.size(dpx(sizeDp)))
     } else {
         val slot = sizeDp + ZadIdentity.space(3)
         Box(
@@ -279,7 +281,7 @@ fun ZadIconSlot(
                 .background(tint.copy(alpha = DesignTokens.ICON_SLOT_TINT_ALPHA)),
             contentAlignment = Alignment.Center,
         ) {
-            Image(painter = painterResource(icon), contentDescription = null, modifier = Modifier.size(dpx(sizeDp)))
+            Image(painter = painterResource(icon), contentDescription = desc, modifier = Modifier.size(dpx(sizeDp)))
         }
     }
 }
@@ -321,7 +323,7 @@ fun ZadRow(
                 .padding(horizontal = dpx(d.rowPadDp), vertical = dpx(DesignTokens.ROW_V_PAD_DP)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ZadIconSlot(d, icon, d.iconRowDp, tag + "_icon", tint = p.primary)
+            ZadIconSlot(d, icon, d.iconRowDp, desc = title, tag = tag + "_icon", tint = p.primary)
             Column(Modifier.weight(1f).padding(start = dpx(ZadIdentity.space(3)))) {
                 ZadType(
                     text = title,
@@ -346,7 +348,7 @@ fun ZadRow(
             if (trailing) {
                 Image(
                     painter = painterResource(ZadIcons.BACK),
-                    contentDescription = null,
+                    contentDescription = "افتح",
                     modifier = Modifier
                         .padding(start = dpx(ZadIdentity.space(2)))
                         .size(dpx(d.iconInlineDp))
@@ -450,7 +452,7 @@ fun ZadTile(
                 Modifier.fillMaxWidth().padding(dpx(d.cardPadDp)),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ZadIconSlot(d, icon, d.iconTileDp, tag + "_icon", tint = p.primary)
+                ZadIconSlot(d, icon, d.iconTileDp, desc = title, tag = tag + "_icon", tint = p.primary)
                 ZadType(
                     text = title,
                     role = labelRole,
@@ -463,13 +465,13 @@ fun ZadTile(
                 )
                 Image(
                     painter = painterResource(ZadIcons.BACK),
-                    contentDescription = null,
+                    contentDescription = "افتح",
                     modifier = Modifier.padding(start = dpx(ZadIdentity.space(2))).size(dpx(d.iconInlineDp)).testTag(tag + "_chevron"),
                 )
             }
         } else {
             Column(Modifier.padding(dpx(d.cardPadDp))) {
-                ZadIconSlot(d, icon, d.iconTileDp, tag + "_icon", tint = p.primary)
+                ZadIconSlot(d, icon, d.iconTileDp, desc = title, tag = tag + "_icon", tint = p.primary)
                 ZadType(
                     text = title,
                     role = labelRole,

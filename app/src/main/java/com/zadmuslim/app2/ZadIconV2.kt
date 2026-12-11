@@ -14,6 +14,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 
 /**
  * أيقونات v2 — شبكة ٢٤ واحدة، سماكة ١٫٩، أطراف مستديرة، بلا تعبئة، لون واحد لكل أيقونة
@@ -29,10 +31,20 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 fun IconV2(
     kind: V2Icon,
     tint: Color,
+    /**
+     * وصف عربي **لوظيفة الزرار** مش لشكل الأيقونة («افتح الإعدادات» مش «ترس»).
+     * إلزامي بلا قيمة افتراضية: وضع المكفوفين في التطبيق، وأيقونة بلا وصف = زرار أعمى.
+     */
+    desc: String,
     modifier: Modifier = Modifier,
     sizeDp: Int = V2.Icon.SIZE_DP,
 ) {
-    Canvas(modifier.size(dpx(sizeDp.toFloat()))) { drawIconV2(kind, tint) }
+    require(desc.isNotBlank()) { "أيقونة بلا وصف — الوضع الأعمى مكسور" }
+    Canvas(
+        modifier
+            .size(dpx(sizeDp.toFloat()))
+            .semantics { contentDescription = desc }
+    ) { drawIconV2(kind, tint) }
 }
 
 /** الرسم نفسه، منفصل عن الـComposable عشان يتقاس في تست على DrawScope بلا شاشة. */

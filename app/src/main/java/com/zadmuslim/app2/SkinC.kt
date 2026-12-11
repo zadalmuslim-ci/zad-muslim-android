@@ -537,7 +537,7 @@ object SkinC {
                 if (page != null) {
                     Image(
                         bitmap = page,
-                        contentDescription = null,
+                        contentDescription = "صفحة المصحف",
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Fit,
                     )

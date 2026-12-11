@@ -311,7 +311,7 @@ private fun HomeHead(
                         ZadType(next.first, ZadIdentity.Role.LABEL, d, p.inkMuted, tag = "home_next_name")
                         ZadType(next.second, ZadIdentity.Role.DISPLAY, d, p.primary, tag = "home_next_time")
                     }
-                    ZadIconSlot(d, ZadIcons.CLOCK, d.iconTileDp, tint = p.primary)
+                    ZadIconSlot(d, ZadIcons.CLOCK, d.iconTileDp, desc = "المواقيت", tint = p.primary)
                 }
             }
         }
@@ -734,7 +734,7 @@ private fun HomeFold(
             )
             Image(
                 painter = painterResource(ZadIcons.BACK),
-                contentDescription = null,
+                contentDescription = if (open) "مفتوح" else "مقفول",
                 modifier = Modifier.size(dpx(d.iconInlineDp)).graphicsLayer {
                     rotationZ = if (open) 90f else 270f
                 },
@@ -841,7 +841,7 @@ private fun HomeTimelineRow(
                 .padding(horizontal = dpx(ZadIdentity.space(2))),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ZadIconSlot(d, ZadIcons.section(def.id) ?: ZadIcons.BOOK, d.iconRowDp, tint = p.primary)
+            ZadIconSlot(d, ZadIcons.section(def.id) ?: ZadIcons.BOOK, d.iconRowDp, desc = def.title, tint = p.primary)
             // 2026-12-11: التاج home_<id> كان على الصف بس والنص مالوش `_label`، فقياس الـ٤٠ سمة ما لقاش
             // بلاطة يقيسها في التلات تخطيطات دي وطلع «غير مقيس». والنص كان سطر واحد (maxLines=1) وده مصدر
             // قص تاني. الاتنين اتصلحوا: تاج على النص، وأدنى سطرين مفتوحين فوقهم.

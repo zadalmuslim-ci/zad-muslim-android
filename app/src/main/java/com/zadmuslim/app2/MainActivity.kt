@@ -124,6 +124,8 @@ class MainActivity : ComponentActivity() {
         App.boot(applicationContext)
         // كل خطوة في مظروفها المقيس: الفشل بيتسجل باسمه وبيرجّع البديل، والتقرير بيعدّه.
         SelfHeal.step("sig-verify", Unit) { SignatureGuard.verify(applicationContext) }
+        // الشهادة مش مطابقة ⇒ مفيش تحميل محتوى خالص. المستخدم يشوف شاشة واحدة، مش شاشة فاضية.
+        if (SignatureGuard.blocked) return 0
         SelfHeal.step("antitamper", Unit) { AntiTamper.check(applicationContext) }
         SelfHeal.step("safe-sync", Unit) { SafeMode.sync() }
         SelfHeal.step("nodyn", Unit) { NoDynamicCode.purge(applicationContext) }
@@ -292,10 +294,18 @@ class MainActivity : ComponentActivity() {
                     Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
                     // The corpus is a separate file the user imports once. When it is missing the import screen is
                     // shown first — it always carries a working skip button, so it is an offer and never a wall.
-                    if (Data.loadFailed.value) LoadFailedScreen(onRetry = { startLoad() })
-                    else if (!Data.ready.value) androidx.compose.material3.Text("جارٍ التحميل…", Modifier.testTag("loading"))
-                    else if (CorpusImport.needed && !CorpusImport.skipped) CorpusImportScreen()
-                    else App(Data.quran)
+                    // الأولوية القصوى: شهادة غلط ⇒ الشاشة دي بس، قبل أي تحميل وقبل أي شاشة تانية.
+                    if (SignatureGuard.blocked) SigBlockedScreen(onExit = { finish() })
+                    else Column(Modifier.fillMaxSize()) {
+                        // وضع القراءة فقط: شريط واضح فوق كل الشاشات وسببه من SafeMode.line().
+                        if (SafeMode.uiOn) SafeModeBar()
+                        Box(Modifier.weight(1f)) {
+                            if (Data.loadFailed.value) LoadFailedScreen(onRetry = { startLoad() })
+                            else if (!Data.ready.value) androidx.compose.material3.Text("جارٍ التحميل…", Modifier.testTag("loading"))
+                            else if (CorpusImport.needed && !CorpusImport.skipped) CorpusImportScreen()
+                            else App(Data.quran)
+                        }
+                    }
                     }
                 }
             }
@@ -475,7 +485,7 @@ fun FaultLine() {
             ) {
                 Image(
                     painter = painterResource(ZadIcons.INFO),
-                    contentDescription = null,
+                    contentDescription = "تنبيه",
                     modifier = Modifier.size(dpx(DesignTokens.ICON_INLINE_DP)),
                 )
                 Column(Modifier.weight(1f).padding(horizontal = Pad.s8)) {

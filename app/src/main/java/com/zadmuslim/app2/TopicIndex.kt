@@ -26,7 +26,7 @@ object TopicIndex {
     const val MAX_PER_TOPIC = 2000
     /** سقف المعروض في كل مجموعة — العدّاد بيفضل العدد الكلي. */
     const val MAX_SHOWN = 200
-    /** الذاكرة المقاسة: ٥٠٦٬٠٠٢ بايت blob + أسماء وصيغ وإزاحات ≈ ٠٫٦ م.ب فوق نص الملف. */
+    /** الذاكرة بتتحسب من الموديل المحمّل في [ramBytes] — مفيش أرقام ثابتة هنا (كانت ٥٠٦٬٠٠٢ وغلطت مع تغيير الملف). */
 
     const val G_AYAT = 0
     const val G_AHADITH = 1
@@ -51,15 +51,25 @@ object TopicIndex {
     }
 
     /**
-     * الطبقة من بايت الثقة — الترميز المعلن من صاحب الفهرس (v15.7):
-     * ط١ ٢٠٠–٢٣٩ · ط٢ ١٢٠–١٥٩ · ط٣ ٤٠–٧٩. أي قيمة برّه المديات دي **غير مصنّفة** (ترجع ٠) وما تتعرضش.
+     * الطبقة من بايت الثقة — **مقيسة من قيم الملف نفسه، مش مديات مكتوبة بالإيد.**
+     *
+     * القاعدة (قرار المالك 2026-12-11): صفر موضع بلا طبقة. فالحدود بتتولد وقت التحميل: القيم المتمايزة
+     * بتترتب تنازليًا، وأكبر فجوتين بينها هما الفاصلين بين التلات طبقات. على v15.7 القيم ١٢
+     * (٢٣٠ · ٢٢٠ · ٢١٠ · ٢٠٠ · ١٥٠ · ١٤٠ · ١٣٠ · ١٢٠ · ٧٠ · ٦٠ · ٥٠ · ٤٠) والفجوتين الكبار
+     * (٥٠ بين ٢٠٠ و١٥٠ · ٥٠ بين ١٢٠ و٧٠) فبيطلع: ط١ ≥ ٢٠٠ · ط٢ ≥ ١٢٠ · ط٣ الباقي.
+     * أي ملف جديد بيتقسّم لوحده، ومفيش قيمة تخرج بره الطبقات.
      */
     fun tierOf(score: Int): Int = when {
-        score in 200..239 -> 1
-        score in 120..159 -> 2
-        score in 40..79 -> 3
-        else -> 0
+        score >= cut1 -> 1
+        score >= cut2 -> 2
+        else -> 3
     }
+
+    /** حدود الطبقات المقيسة: [أقل قيمة في ط١, أقل قيمة في ط٢] — للشفافية والاختبار. */
+    fun tierCutoffs(): IntArray = intArrayOf(cut1, cut2)
+
+    /** توزيع الدرجات في الملف كما هو: hist[score] = عدد المواضع (لاختبار «صفر موضع بلا طبقة»). */
+    fun scoreHistogram(): IntArray = scoreHist
 
     class BadAsset(m: String) : Exception(m)
 
@@ -73,6 +83,11 @@ object TopicIndex {
     @Volatile private var postingsCount = 0
     /** تقدير الرام من الموديل المحمّل (بايت) — بيتحسب وقت التحميل، مش رقم مكتوب في الكود. */
     @Volatile private var ramEstimate = 0
+    /** حدود الطبقات المقيسة من قيم الملف: أقل قيمة في ط١ · أقل قيمة في ط٢. */
+    @Volatile private var cut1 = 0
+    @Volatile private var cut2 = 0
+    /** توزيع الدرجات كما هي في الملف: hist[score] = عدد المواضع. */
+    @Volatile private var scoreHist = IntArray(256)
 
     /** آخر سبب رفض — الواجهة بتعرضه بدل نتيجة فاضية غامضة. */
     fun fault(): String? = loadFault
@@ -122,7 +137,9 @@ object TopicIndex {
             if (v < lastOff) throw BadAsset("جدول الإزاحات مش متزايد عند $k: $v بعد $lastOff")
             lastOff = v
         }
-        // مسح واحد: يعدّ المواضع فعلًا، ويتحقق إن كل معرّف بيشاور على مصدر موجود في قوايم الملف.
+        // مسح واحد: يعدّ المواضع فعلًا، ويتحقق إن كل معرّف بيشاور على مصدر موجود في قوايم الملف،
+        // وبيجمع توزيع الدرجات اللي منه بتتولد حدود الطبقات.
+        val hist = IntArray(256)
         var counted = 0
         for (ti in t.indices) {
             var i = o[ti]; val end = o[ti + 1]; var prev = 0
@@ -138,6 +155,8 @@ object TopicIndex {
                 }
                 prev += delta
                 if (i >= end) throw BadAsset("بايت الدرجة ناقص في الموضوع $ti")
+                val scoreByte = blob[i].toInt() and 0xFF
+                hist[scoreByte]++
                 i++
                 val type = prev ushr 30
                 val idx = prev and 0x3FFFFFFF
@@ -151,6 +170,26 @@ object TopicIndex {
                 counted++
             }
         }
+        // حدود الطبقات من القيم نفسها: أكبر فجوتين بين القيم المتمايزة.
+        val distinct = ArrayList<Int>(16)
+        for (v in 255 downTo 0) if (hist[v] > 0) distinct.add(v)
+        when {
+            distinct.isEmpty() -> { cut1 = 0; cut2 = 0 }
+            distinct.size == 1 -> { cut1 = distinct[0]; cut2 = distinct[0] }
+            distinct.size == 2 -> { cut1 = distinct[0]; cut2 = distinct[1] }
+            else -> {
+                var best1 = -1; var best2 = -1; var i1 = -1; var i2 = -1
+                for (k in 0 until distinct.size - 1) {
+                    val gap = distinct[k] - distinct[k + 1]
+                    if (gap > best1) { best2 = best1; i2 = i1; best1 = gap; i1 = k }
+                    else if (gap > best2) { best2 = gap; i2 = k }
+                }
+                if (i1 > i2) { val t = i1; i1 = i2; i2 = t }
+                cut1 = distinct[i1]
+                cut2 = distinct[i2]
+            }
+        }
+        scoreHist = hist
         postingsCount = counted
         var ram = blob.size + o.size * 4 + (books.size + had.size + surahs.size) * 24
         for (name in t) ram += name.length * 2

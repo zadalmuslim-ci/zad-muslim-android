@@ -111,10 +111,13 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
                         modifier = Modifier.padding(top = SkinC.S.g8).testTag("topic_near_head"),
                     )
                     near.forEachIndexed { i, name ->
+                        // الاقتراح بيتدوس عليه فيبحث عنه على طول.
                         Text(
                             name,
                             style = SkinC.style(SkinC.Role.BODY, p.ink, fonts),
-                            modifier = Modifier.padding(top = SkinC.S.g4).testTag("topic_near_$i"),
+                            modifier = Modifier.padding(top = SkinC.S.g4)
+                                .zadClickable { q = name }
+                                .testTag("topic_near_$i"),
                         )
                     }
                 }
@@ -123,16 +126,22 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
             // الآيات: **ترتيب مصحفي بحت**، الطبقات ما بتحكمش فيها (قرار المالك 2026-12-11: آية بعد آية
             // بترتيب غير المصحف غلط). الطبقات بتحكم الأبواب والأحاديث بس.
             val ayat = inMushafOrder(r.ayat.filter { it.tier != 0 })
-            val ahadithRows = tiered(r.ahadith, wide)
-            val abwabRows = tiered(r.abwab, wide)
-            val hiddenThird = r.hiddenThirdTier(0) + r.hiddenThirdTier(1) + r.hiddenThirdTier(2)
+            // عدّاد المخفي = المواضع اللي هتظهر فعلًا لو اتفتح wide: الأبواب والأحاديث بس.
+            // الآيات بتتعرض دايمًا بترتيب مصحفي، فما بتدخلش العدّاد (كان بيعدّها ⇒ المستخدم يدوس ومفيش جديد).
+            val hiddenThird = r.hiddenThirdTier(0) + r.hiddenThirdTier(1)
+            // ٩ موضوعات كل مواضعهم ط٣ (المقيس: كيفيه · ولايه · فضايل · سوال · استيذان · المومن · الملايكه ·
+            // الفرايض · الجنايز): من غير الفتح التلقائي المستخدم يشوف عنوان مجموعة وفراغ تحته.
+            val visibleRows = r.tierCount(0, 1) + r.tierCount(0, 2) + r.tierCount(1, 1) + r.tierCount(1, 2)
+            val wideNow = wide || visibleRows == 0
+            val ahadithRows = tiered(r.ahadith, wideNow)
+            val abwabRows = tiered(r.abwab, wideNow)
             LazyColumn(Modifier.fillMaxSize().testTag("topic_results")) {
-                // ٩٤٫٣٪ رقم واحد للملف كله (من تقرير القياس، ٣٠٠ صف) — مرة واحدة فوق، مش على كل نتيجة.
-                item(key = "precision") {
+                // أرقام الملف المقيسة مرة واحدة فوق — مفيش رقم دقة بلا سند في الكود.
+                item(key = "counts") {
                     Text(
-                        "دقة الطبقة الأولى ٩٤٫٣٪ — مقيسة على ٣٠٠ صف",
+                        SkinC.num(TopicIndex.topicCount()) + " موضوعًا · " + SkinC.num(TopicIndex.postings()) + " موضعًا",
                         style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts), maxLines = 1,
-                        modifier = Modifier.padding(top = SkinC.S.g8).testTag("topic_precision"),
+                        modifier = Modifier.padding(top = SkinC.S.g8).testTag("topic_counts"),
                     )
                 }
                 if (r.ayatCount > 0) item(key = "g_ayat") {
@@ -147,7 +156,9 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
                             maxLines = 1,
                             modifier = Modifier.testTag("topic_ayah_src_$i"),
                         )
-                        // رقم الآية زي ما هو: الفهرس مخزّن ١-based (أصغر مؤشر في الملف = ١، ومفيش مؤشر صفر).
+                        // رقم الآية من `ayahNumber` = raw % 1000 + 1. الفهرس v15.7 مخزّن **٠-based**:
+                        // المقيس على الملف أصغر raw = ٠ وفيه ٤ مواضع بـraw = ٠، فالتعليق القديم («١-based ومفيش صفر»)
+                        // كان بيوصف ملف أقدم — لو حد «صلّح» الكود على كلامه كان زحزح كل أرقام الآيات واحد.
                         Text(
                             SkinC.num(h.index),
                             style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts),
@@ -185,7 +196,7 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
                     )
                     SkinC.Hairline(p)
                 }
-                if (hiddenThird > 0 && !wide) item(key = "more") {
+                if (hiddenThird > 0 && !wideNow) item(key = "more") {
                     Column(Modifier.fillMaxWidth().padding(top = SkinC.S.g16).testTag("topic_more_wrap")) {
                         ZadTextButton({ wide = true }, Modifier.testTag("topic_more")) { Text("وسّع البحث") }
                         Text(
@@ -195,7 +206,7 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
                         )
                     }
                 }
-                if (hiddenThird > 0 && wide) item(key = "more_on") {
+                if (hiddenThird > 0 && wideNow) item(key = "more_on") {
                     Text(
                         "النتايج الأقل صلة معروضة · " + SkinC.num(hiddenThird),
                         style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts), maxLines = 1,
@@ -219,10 +230,14 @@ private fun GroupHead(
             label + " · " + SkinC.num(total),
             style = SkinC.style(SkinC.Role.TITLE, p.ink, fonts), maxLines = 1,
         )
+        // العدّاد الصفري ما يتكتبش: «ط١ ٠» تحت الأحاديث ضجيج مش معلومة.
+        val parts = ArrayList<String>(4)
+        if (tier1 > 0) parts.add("ط١ " + SkinC.num(tier1))
+        if (tier2 > 0) parts.add("ط٢ " + SkinC.num(tier2))
+        parts.add("معروض " + SkinC.num(shown) + " من " + SkinC.num(total))
+        if (hidden > 0) parts.add("ط٣ مخفي " + SkinC.num(hidden))
         Text(
-            "ط١ " + SkinC.num(tier1) + " · ط٢ " + SkinC.num(tier2) +
-                " · معروض " + SkinC.num(shown) + " من " + SkinC.num(total) +
-                if (hidden > 0) " · ط٣ مخفي " + SkinC.num(hidden) else "",
+            parts.joinToString(" · "),
             style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts), maxLines = 2,
             modifier = Modifier.testTag("topic_group_badge_" + tag),
         )

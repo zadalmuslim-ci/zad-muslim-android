@@ -1,6 +1,7 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -88,6 +89,8 @@ fun AyahNowScreen() {
                             .background(if (on) p.primary else p.raised, V2.Shape.card())
                             .border(dpx(V2.Shape.HAIRLINE.toFloat()), p.border, V2.Shape.card())
                             .clickable { mood = m }
+                            // حد اللمس من التوكن بعد الـclickable (G87/L1): مساحة اللمس مش الشكل.
+                            .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                             .padding(vertical = dpx(V2.Space.S2.toFloat()))
                             .testTag("mood_" + m.label),
                         contentAlignment = Alignment.Center

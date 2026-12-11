@@ -278,7 +278,7 @@ private fun NavIconItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        IconV2(dockIcon(id), if (on) p.primary else p.ink, sizeDp = sizeDp)
+        IconV2(dockIcon(id), if (on) p.primary else p.ink, desc = label, sizeDp = sizeDp)
         Box(
             Modifier.padding(top = dpx(V2.Space.S1.toFloat() / 2f))
                 .width(dpx((if (on) V2.Space.S2 else V2.Space.S1).toFloat()))
@@ -383,7 +383,7 @@ private fun NavDockCenter(current: String?, onPick: (String) -> Unit, modifier: 
                 .testTag("nav_center_button"),
             contentAlignment = Alignment.Center,
         ) {
-            IconV2(V2Icon.MUSHAF, p.onPrimary, sizeDp = V2.Icon.SIZE_DP)
+            IconV2(V2Icon.MUSHAF, p.onPrimary, desc = "افتح المصحف", sizeDp = V2.Icon.SIZE_DP)
         }
         items.drop(2).forEach { item ->
             NavIconItem(item.id, item.label, item.id == current, V2.Icon.SIZE_DP, onPick, "center")
@@ -476,7 +476,7 @@ private fun NavDrawerFab(
                 .testTag("nav_fab"),
             contentAlignment = Alignment.Center,
         ) {
-            IconV2(V2Icon.TOOLS, p.onPrimary, sizeDp = V2.Icon.SIZE_DP)
+            IconV2(V2Icon.TOOLS, p.onPrimary, desc = "افتح الأدوات", sizeDp = V2.Icon.SIZE_DP)
         }
 
         // الحجاب: بيقفل الدرج باللمس عليه، وبيمنع الوصول للمحتوى وراه.

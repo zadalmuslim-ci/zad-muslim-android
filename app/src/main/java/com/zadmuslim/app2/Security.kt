@@ -21,13 +21,17 @@ private val HEX: CharArray = "0123456789abcdef".toCharArray()
 /** Safe mode: read-only (nothing is written) plus one line for the user. The app keeps running. */
 object SafeMode {
     var on = false; val reasons = ArrayList<String>()
+    /** مرآة لـ[on] للواجهة: `on` متغيّر عادى مش Compose state، فالشريط ما كانش هيعيد الرسم لوحده. */
+    private val ui = androidx.compose.runtime.mutableStateOf(false)
+    /** وضع القراءة فقط كما هو للحظة الرسم. */
+    val uiOn: Boolean get() = ui.value
     /** ملف الحالة: نص عادى بقصد — الحالة دى بتتولد لما المفتاح نفسه مش موثوق، فمفيش مفتاح نشفّر بيه. */
     private var file: java.io.File? = null
     /** الأسباب اللى اتلقطت فى التشغيل ده وحده — هى اللى بتقرر الحالة تفضل ولا تتشال. */
     private val fresh = ArrayList<String>()
 
     fun enter(why: String) {
-        on = true
+        on = true; ui.value = true
         if (why !in reasons) reasons.add(why)
         if (why !in fresh) fresh.add(why)
         ErrLog.log("SAFEMODE", why)
@@ -45,7 +49,7 @@ object SafeMode {
         val f = file ?: return
         if (reasons.isNotEmpty()) return   // فيه سبب اتلقط قبل الاسترجاع — ما نمسحوش
         val kept = SafeState.decode(Guard.safe("safemode-read", null as String?) { if (f.isFile) f.readText() else null })
-        if (kept.isNotEmpty()) { on = true; reasons.clear(); reasons.addAll(kept) }
+        if (kept.isNotEmpty()) { on = true; ui.value = true; reasons.clear(); reasons.addAll(kept) }
     }
 
     /**
@@ -55,10 +59,10 @@ object SafeMode {
     fun sync(): Boolean {
         val now = fresh.toList()
         if (!SafeState.keeps(now)) { reset(); return false }
-        reasons.clear(); reasons.addAll(now); on = true; persist(); return true
+        reasons.clear(); reasons.addAll(now); on = true; ui.value = true; persist(); return true
     }
 
-    fun reset() { on = false; reasons.clear(); fresh.clear(); wipe() }
+    fun reset() { on = false; ui.value = false; reasons.clear(); fresh.clear(); wipe() }
 
     fun line() = "الوضع الآمن: التطبيق يعمل للقراءة فقط (${reasons.joinToString("، ")})."
 
@@ -73,11 +77,20 @@ object SafeMode {
     }
 
     /** للاختبارات: بنمسح الذاكرة وبنسيب الملف — زى عملية جديدة بتبدأ. */
-    internal fun forgetForTest() { on = false; reasons.clear(); fresh.clear() }
+    internal fun forgetForTest() { on = false; ui.value = false; reasons.clear(); fresh.clear() }
 }
 
 /** Level: SignatureGuard. The expected signing certificate SHA-256 is embedded; a mismatch on a non-debuggable build means safe mode, not a crash. */
 object SignatureGuard {
+    /**
+     * الشهادة مش مطابقة ⇒ التطبيق بيقف: صفر تحميل محتوى، وشاشة واحدة بس (`sig_blocked`).
+     * Compose state عشان الشاشة تتغيّر أول ما الفحص يفشل على خيط الخلفية.
+     */
+    private val blockedState = androidx.compose.runtime.mutableStateOf(false)
+    val blocked: Boolean get() = blockedState.value
+    /** للتست فقط: بتحاكي شهادة غلط من غير ما تعيد توقيع الـAPK. */
+    internal fun blockForTest(on: Boolean) { blockedState.value = on }
+
     /** The pinned certificate lives in CertPolicy, which has no Android in it, so a plain JVM test can hold it. */
     const val EXPECTED_CERT_SHA256 = CertPolicy.EXPECTED_CERT_SHA256
     fun actual(ctx: Context): String? = Guard.safe("signature", null as String?) {
@@ -110,6 +123,7 @@ object SignatureGuard {
         if (actualSha != null && BuildConfig.CI_CERT_SHA.isNotEmpty() && actualSha == BuildConfig.CI_CERT_SHA) {
             ErrLog.log("SIGNATURE", "ciTest build, certificate matches the CI pin injected at build time"); return true
         }
+        blockedState.value = true
         SafeMode.enter("توقيع التطبيق غير مطابق"); return false
     }
     /** A debug build cannot carry the release certificate. This is a fact about the build, never a switch a caller sets. */

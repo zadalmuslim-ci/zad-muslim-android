@@ -145,7 +145,7 @@ fun Modifier.zadClickable(enabled: Boolean = true, kind: HapticKind = HapticKind
     return this
         // 2026-12-11: ٣٣ هدف لمس كانوا أقل من ٤٤ نقطة، والسبب كان واحد: الدالة دي مفيهاش حد أدنى
         // للمقاس. الحد هنا بيصلح الـ٣٣ كلهم من نقطة واحدة، مش واحد واحد.
-        .sizeIn(minWidth = 44.dp, minHeight = 44.dp)
+        .sizeIn(minWidth = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()), minHeight = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
         .graphicsLayer {
             val sc = 1f - ZadMotion.PRESS_SCALE * p
             scaleX = sc; scaleY = sc

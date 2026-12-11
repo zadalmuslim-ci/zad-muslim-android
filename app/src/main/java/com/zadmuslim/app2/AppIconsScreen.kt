@@ -104,7 +104,7 @@ fun AppIconsScreen(tag: String = "appicons") {
             ) {
                 Image(
                     painter = painterResource(icon?.mipmap ?: R.mipmap.ic_launcher),
-                    contentDescription = null,
+                    contentDescription = if (icon == null) "أيقونة التطبيق الأصلية" else "معاينة أيقونة التطبيق",
                     modifier = Modifier
                         .size(dpx(ZadIdentity.space(14)))
                         .clip(zadShape(d, 16))

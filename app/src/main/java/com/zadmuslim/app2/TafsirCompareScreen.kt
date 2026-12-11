@@ -1,6 +1,7 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -73,6 +74,7 @@ fun TafsirCompareScreen() {
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { surah = i + 1 }
+                        .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                         .padding(horizontal = dpx(ZadIdentity.space(6)), vertical = dpx(ScreenTokens.PAD_14_DP))
                         .testTag("cmp_surah_${i + 1}")
                 )
@@ -99,6 +101,7 @@ fun TafsirCompareScreen() {
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { ayah = i + 1 }
+                        .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                         .padding(horizontal = dpx(ZadIdentity.space(6)), vertical = dpx(ZadIdentity.space(4)))
                         .testTag("cmp_ayah_${i + 1}")
                 )
