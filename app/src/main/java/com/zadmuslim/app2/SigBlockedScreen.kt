@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.zadmuslim.app2.ui.Pad
 
 /**
  * شاشة واحدة لما شهادة التوقيع مش مطابقة (`SignatureGuard.blocked`).
@@ -34,7 +35,7 @@ fun SigBlockedScreen(onExit: () -> Unit) {
         Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
-            .padding(24.dp)
+            .padding(dpx(DesignTokens.GROUP_GAP_DP))
             .testTag("sig_blocked"),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -45,7 +46,7 @@ fun SigBlockedScreen(onExit: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(Pad.s12))
         Text(
             "نزّل النسخة الأصلية من المصدر اللي جبت منه دي",
             style = MaterialTheme.typography.bodyLarge,
@@ -53,7 +54,7 @@ fun SigBlockedScreen(onExit: () -> Unit) {
             textAlign = TextAlign.Center,
             modifier = Modifier.testTag("sig_blocked_why"),
         )
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(dpx(DesignTokens.GROUP_GAP_DP)))
         Button(
             onClick = onExit,
             modifier = Modifier
@@ -73,7 +74,7 @@ fun SafeModeBar() {
         Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.errorContainer)
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .padding(horizontal = Pad.s16, vertical = Pad.s8)
             .testTag("safemode_bar"),
         verticalAlignment = Alignment.CenterVertically,
     ) {

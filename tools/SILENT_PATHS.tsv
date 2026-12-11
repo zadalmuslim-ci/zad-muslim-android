@@ -1,0 +1,22 @@
+# مسارات فشل بلا Faults/ErrLog/Guard.safe — جرد ٢٠٢٦-١٢-١١ (مسحة النظافة، الرأس 3a93337)
+# القاعدة: أي مسار بيرجع null أو بياكل استثناء لازم يا يقول للمستخدم يا يتسجّل هنا بسبب مكتوب.
+# العمود verdict: مش_صمت = الفشل بيوصل للمستخدم أو بيتحوّل لقيمة آمنة معروفة · استثناء_مكتوب = صمت مقصود وموثّق.
+# الملفات اللي كانت في الجرد واتصلحت: UnifiedSearchScreen.kt (فشل بحث/موضع) · MushafPageImage.kt (صفحة بيضاء) · ZadIndex.kt (سجل) · AdhkarData.kt (رسالة).
+file	count	verdict	reason
+BackupState.kt	82	مش_صمت	كوديك صارم: شكل مش مطابق ⇒ null ⇒ الاستيراد يرفض الملف كله برسالة عربية
+MushafPack.kt	15	مش_صمت	الحالة بتتعرض من state/statusLine بالسبب؛ وفشل ensureLocal بيوصل لسطر «تعذّر عرض الصفحة»
+AyahCardGenerator.kt	9	مش_صمت	render بيرجّع CardResult.Failed برسالة، وwriteToCache null ⇒ «مش قادر أجهّز الصورة»
+ZadKnowledgeMap.kt	8	مش_صمت	null = مفيش موضع محفوظ ⇒ افتراضي (initialScale)، مش فشل
+WisdomText.kt	7	مش_صمت	null = المرسَل مش موجود في المصدر (نتيجة بحث فاشلة)، مش خطأ قراءة
+AutostartScreen.kt	7	مش_صمت	OemOutcome.NOTHING ليه سطر «الجهاز رفض فتح الإعدادات — افتحها بإيدك»
+CorpusStamp.kt	7	مش_صمت	null = مفيش ختم؛ التحقق بعده بيفشل بصوت عالي
+SkinCFont.kt	6	استثناء_مكتوب	null = الخط مش موجود ⇒ خط المنصة بدل ما الشاشة تقع (موثّق في رأس الملف)
+ZadIdentity.kt	3	مش_صمت	null = مفيش اتجاه محفوظ ⇒ الافتراضي
+VolIntegrity.kt	3	مش_صمت	false = فشل تحقق — الاتجاه الآمن
+ZadMushaf.kt	2	استثناء_مكتوب	خط المصحف مش موجود ⇒ Typeface الافتراضي (بديل مقصود)
+Deeds.kt	2	مش_صمت	null = سطر تالف في السجل، بيتخطّى والسجل بيرجع
+WordTap.kt	2	مش_صمت	getOffsetForPosition null = مفيش كلمة تحت الصباع، مش فشل
+SituationScreen.kt	2	مش_صمت	null = الآية مش موجودة في المصدر ⇒ «مفيش موضع»
+MushafPackImport.kt	1	مش_صمت	نتيجة الفتح بتتعرض في الشاشة بالسبب
+AppFont.kt	1	استثناء_مكتوب	فشل Typeface.Builder ⇒ createFromAsset (بديل مكتوب)
+MushafMap.kt	1	مش_صمت	مفتاح مش موجود في خريطة المواضع ⇒ مفيش موضع

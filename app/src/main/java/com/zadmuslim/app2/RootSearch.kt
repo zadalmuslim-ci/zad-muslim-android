@@ -25,6 +25,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import zadcore.ArWord
 import zadcore.AskAnswer
+import com.zadmuslim.app2.ui.Pad
 
 /**
  * «بحث بجذر الكلمة»: شاشة مستقلة على **نفس محرك** `QAsk` اللي «اسأل التطبيق» بيستخدمه
@@ -78,12 +79,12 @@ fun RootSearchScreen() {
             Text(
                 "بحث بجذر الكلمة",
                 style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = dpx(16f), vertical = dpx(12f))
+                modifier = Modifier.fillMaxWidth().padding(horizontal = Pad.s16, vertical = Pad.s12)
                     .testTag("root_search_title"),
             )
         }
         item(key = "f") {
-            Column(Modifier.fillMaxWidth().padding(horizontal = dpx(16f))) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = Pad.s16)) {
                 OutlinedTextField(
                     value = q,
                     onValueChange = { q = it.take(RootSearchData.MAX_QUERY + 1) },
@@ -97,14 +98,14 @@ fun RootSearchScreen() {
                         else -> "الجذر: " + root
                     },
                     style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = dpx(6f)).testTag("root_search_root"),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = Pad.s6).testTag("root_search_root"),
                 )
                 ZadTextButton({ if (q.isNotBlank()) gen++ }, modifier = Modifier.testTag("root_search_go")) { Text("ابحث") }
             }
         }
         if (busy) {
             item(key = "busy") {
-                Text("بيدوّر…", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = dpx(16f)).testTag("root_search_busy"))
+                Text("بيدوّر…", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = Pad.s16).testTag("root_search_busy"))
             }
         }
         val a = answer
@@ -113,11 +114,11 @@ fun RootSearchScreen() {
                 Text(
                     RootSearchData.line(a),
                     style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = dpx(16f), vertical = dpx(8f)).testTag("root_search_line"),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = Pad.s16, vertical = Pad.s8).testTag("root_search_line"),
                 )
             }
             itemsIndexed(a.positions) { i, pos ->
-                Column(Modifier.fillMaxWidth().padding(horizontal = dpx(16f), vertical = dpx(6f))) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = Pad.s16, vertical = Pad.s6)) {
                     Text(pos.text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("root_search_text_$i"))
                     Text(
                         RootSearchData.bookOf(pos.book, pos.ref),

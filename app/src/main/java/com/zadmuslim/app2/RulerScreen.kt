@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import zadcore.Ruler
+import com.zadmuslim.app2.ui.Pad
 
 /**
  * مسطرة ٢٠ سم على الشاشة. الطول بيتحسب من DisplayMetrics.xdpi الحقيقي (البوصة الفيزيائية) مش من
@@ -49,15 +50,15 @@ fun RulerScreen(tag: String = "ruler") {
     val perCm = Ruler.pxPerCm(xdpi, cal)
     val total = Ruler.cmToPx(Ruler.MAX_CM, xdpi, cal)
     val screenCm = Ruler.pxToCm(dm.widthPixels.toFloat(), xdpi, cal)
-    Column(Modifier.fillMaxWidth().padding(8.dp)) {
+    Column(Modifier.fillMaxWidth().padding(Pad.s8)) {
         Text("مسطرة ٢٠ سم", style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag(tag + "_head"))
         val info = String.format(java.util.Locale.US, "xdpi=%.1f · بكسل/سم=%.2f · ٢٠ سم=%.1f بكسل · عرض الشاشة=%.1f سم", xdpi, perCm, total, screenCm)
         Text(arDigits(info), style = MaterialTheme.typography.labelSmall, modifier = Modifier.testTag(tag + "_info"))
         val scroll = rememberScrollState()
         Row(
-            Modifier.fillMaxWidth().height(96.dp).background(Color.White).horizontalScroll(scroll).testTag(tag + "_canvas"),
+            Modifier.fillMaxWidth().height(dpx(ScreenTokens.RULER_CANVAS_H_DP)).background(Color.White).horizontalScroll(scroll).testTag(tag + "_canvas"),
         ) {
-            Canvas(Modifier.width((total / dm.density).dp).height(96.dp)) {
+            Canvas(Modifier.width((total / dm.density).dp).height(dpx(ScreenTokens.RULER_CANVAS_H_DP))) {
                 val pxPerCm = Ruler.pxPerCm(xdpi, cal)
                 val d = density
                 val baseY = size.height - 18f * d
@@ -94,9 +95,9 @@ fun RulerScreen(tag: String = "ruler") {
             }
         }
         Row(Modifier.fillMaxWidth()) {
-            ZadTextButton({ RulerCal.nudge(ctx, -0.005f); calStep++ }, Modifier.heightIn(min = 48.dp).testTag(tag + "_minus")) { Text("أصغر") }
-            ZadTextButton({ RulerCal.reset(ctx); calStep++ }, Modifier.heightIn(min = 48.dp).testTag(tag + "_reset")) { Text("معايرة افتراضية") }
-            ZadTextButton({ RulerCal.nudge(ctx, 0.005f); calStep++ }, Modifier.heightIn(min = 48.dp).testTag(tag + "_plus")) { Text("أكبر") }
+            ZadTextButton({ RulerCal.nudge(ctx, -0.005f); calStep++ }, Modifier.heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())).testTag(tag + "_minus")) { Text("أصغر") }
+            ZadTextButton({ RulerCal.reset(ctx); calStep++ }, Modifier.heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())).testTag(tag + "_reset")) { Text("معايرة افتراضية") }
+            ZadTextButton({ RulerCal.nudge(ctx, 0.005f); calStep++ }, Modifier.heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())).testTag(tag + "_plus")) { Text("أكبر") }
         }
         val calText = String.format(java.util.Locale.US, "معايرة يدوية: ×%.3f", cal) + " — قيس بمسطرة حقيقية وظبّط لحد ما الـ٢٠ سم يطابقوا"
         Text(arDigits(calText), style = MaterialTheme.typography.labelSmall, modifier = Modifier.testTag(tag + "_cal"))

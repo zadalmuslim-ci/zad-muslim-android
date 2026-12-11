@@ -81,6 +81,8 @@ fun UnifiedSearchScreen() {
     var corpusBusy by remember { mutableStateOf(false) }
     var open by remember { mutableStateOf<SearchHit?>(null) }
     var openLines by remember { mutableStateOf<List<String>?>(null) }
+    // 2026-12-11 (مسحة): فشل قراءة نص الموضع كان بيتعرض «بقرأ…» للأبد — انتظار بلا نهاية مكان رسالة.
+    var openFault by remember { mutableStateOf(false) }
     val indexState = CorpusSearchIndex.state
     LaunchedEffect(q, tab, indexState) {
         if (tab != 0) return@LaunchedEffect
@@ -95,7 +97,13 @@ fun UnifiedSearchScreen() {
     // نص الفصل بيتقرأ من الحزمة على خيط خلفي وقت فتح الموضع بس (فك ضغط جزء مش شغل الـmain).
     LaunchedEffect(open) {
         val h = open
-        openLines = if (h == null) null else withContext(Dispatchers.IO) { runCatching { CorpusSearchIndex.sectionLines(h.doc) }.getOrNull() }
+        openFault = false
+        openLines = if (h == null) null else withContext(Dispatchers.IO) {
+            runCatching { CorpusSearchIndex.sectionLines(h.doc) }
+                .onFailure { Faults.bad("search.position", Faults.MSG_BOOK, it) }
+                .getOrNull()
+        }
+        openFault = h != null && openLines == null
     }
 
     // البحث القديم في محتوى التطبيق
@@ -103,15 +111,19 @@ fun UnifiedSearchScreen() {
     var appBusy by remember { mutableStateOf(false) }
     var results by remember { mutableStateOf<List<ZadIndex.Result>>(emptyList()) }
     var searched by remember { mutableStateOf(false) }
+    // 2026-12-11 (مسحة): نفس عيب تبويب الكتب اللي اتصلّح فوق — فشل البحث كان بيظهر «مفيش نتيجة».
+    var appFault by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) { runCatching { ZadIndex.ensure() } }
         ready = true
     }
     LaunchedEffect(q, ready, tab) {
         if (tab != 1) return@LaunchedEffect
-        if (!ready || q.trim().length < 2) { results = emptyList(); searched = false; appBusy = false; return@LaunchedEffect }
+        if (!ready || q.trim().length < 2) { results = emptyList(); searched = false; appBusy = false; appFault = null; return@LaunchedEffect }
         appBusy = true
-        results = withContext(Dispatchers.IO) { runCatching { ZadIndex.search(q) }.getOrDefault(emptyList()) }
+        val found = withContext(Dispatchers.IO) { runCatching { ZadIndex.search(q) } }
+        appFault = found.exceptionOrNull()?.let { Faults.bad("search.app", Faults.MSG_SEARCH, it).reason }
+        results = found.getOrDefault(emptyList())
         searched = true
         appBusy = false
     }
@@ -122,7 +134,7 @@ fun UnifiedSearchScreen() {
     ) {
         val hit = open
         if (hit != null) {
-            positionView(hit, corpusResult?.terms ?: emptyList(), openLines, d, p, onBack = { open = null })
+            positionView(hit, corpusResult?.terms ?: emptyList(), openLines, openFault, d, p, onBack = { open = null })
             return@LazyColumn
         }
         item(key = "t") {
@@ -163,6 +175,7 @@ fun UnifiedSearchScreen() {
                         !ready -> "بجهّز الفهرس…"
                         appBusy -> "بدوّر…"
                         q.trim().length < 2 -> "اكتب حرفين على الأقل"
+                        appFault != null -> "البحث مش شغال — تعذّر تنفيذ الاستعلام. جرّب تاني، ولو فضل كده افتح التطبيق من جديد."
                         searched && total == 0 -> "مفيش نتيجة في ${ar("${ZadIndex.labels().size}")} مصدر"
                         searched -> "${ar("$total")} نتيجة في ${ar("${results.size}")} مصدر"
                         else -> ""
@@ -334,6 +347,7 @@ private fun LazyListScope.positionView(
     h: SearchHit,
     terms: List<String>,
     lines: List<String>?,
+    fault: Boolean,
     d: ZadIdentity.Direction,
     p: ZadIdentity.Palette,
     onBack: () -> Unit,
@@ -350,9 +364,10 @@ private fun LazyListScope.positionView(
     if (lines == null) {
         item(key = "pos_missing") {
             Text(
-                "بقرأ نص الموضع من الحزمة…",
+                if (fault) "تعذّر قراءة نص الموضع — جرّب تفتح الكتاب من المكتبة" else "بقرأ نص الموضع من الحزمة…",
                 color = p.inkMuted,
-                modifier = Modifier.padding(dpx(ZadIdentity.space(6))).testTag("unified_pos_missing"),
+                modifier = Modifier.padding(dpx(ZadIdentity.space(6)))
+                    .testTag(if (fault) "unified_pos_fault" else "unified_pos_missing"),
             )
         }
         return

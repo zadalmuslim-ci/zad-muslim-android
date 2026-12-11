@@ -357,4 +357,19 @@ object ScreenTokens {
     const val CMP_AYAH_SP = 23f
     /** ٤٤sp: ارتفاع سطر الآية — مثبّت مع [CMP_AYAH_SP]. */
     const val CMP_AYAH_LINE_SP = 44f
+
+    /** ٢٠dp: حشو أفقي لسطر حالة في شاشة الأرقام — بين ١٨ و٢٤. */
+    const val PAD_20_DP = 20f
+
+    // ——— أحجام نص عامة ظهرت في شاشات دخلت بعد خط الأساس (٢٠٢٦-١٢-١١) ———
+    /** ١٢sp: تسمية صغيرة. */
+    const val TEXT_12_SP = 12f
+    /** ١٣sp: سطر حالة أو تسمية. */
+    const val TEXT_13_SP = 13f
+    /** ١٥sp: نص عادي. */
+    const val TEXT_15_SP = 15f
+    /** ٢٨sp: ارتفاع سطر لنص متعدد الأسطر. */
+    const val LINE_28_SP = 28f
+    /** ٩٦dp: ارتفاع مسطرة القياس. */
+    const val RULER_CANVAS_H_DP = 96f
 }

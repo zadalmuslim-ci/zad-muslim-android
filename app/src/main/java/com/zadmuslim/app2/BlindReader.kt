@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import com.zadmuslim.app2.ui.Pad
 
 /**
  * وضع قارئ للمكفوفين: نفس [Speaker] اللي القارئ بيستخدمه (`ReaderTools.kt`)، لكن الشاشة
@@ -55,21 +56,21 @@ fun BlindReaderScreen() {
     val s = surahs.getOrNull(idx)
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = dpx(16f)),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Pad.s16),
     ) {
         Text(
             "القراءة المتتابعة",
             style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.fillMaxWidth().padding(vertical = dpx(12f)).testTag("blind_title"),
+            modifier = Modifier.fillMaxWidth().padding(vertical = Pad.s12).testTag("blind_title"),
         )
         Text(
             if (s == null) "المصحف مش محمّل" else BlindReaderData.label(s.name, s.verses.size),
             style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.fillMaxWidth().padding(vertical = dpx(6f)).testTag("blind_surah"),
+            modifier = Modifier.fillMaxWidth().padding(vertical = Pad.s6).testTag("blind_surah"),
         )
         Row(Modifier.fillMaxWidth()) {
             ZadTextButton({ idx = BlindReaderData.index(surahs.size, idx - 1); started = -1 }, modifier = Modifier.testTag("blind_prev")) { Text("السابق") }
-            Spacer(Modifier.height(dpx(4f)))
+            Spacer(Modifier.height(Pad.s4))
             ZadTextButton({ idx = BlindReaderData.index(surahs.size, idx + 1); started = -1 }, modifier = Modifier.testTag("blind_next")) { Text("التالي") }
         }
         ZadBottomAction(Modifier.padding(bottom = dockReserve())) {
@@ -80,7 +81,7 @@ fun BlindReaderScreen() {
                         speaker.startParagraphs(s.verses, 0)
                     }
                 },
-                Modifier.fillMaxWidth().padding(vertical = dpx(8f)).testTag("blind_play"),
+                Modifier.fillMaxWidth().padding(vertical = Pad.s8).testTag("blind_play"),
             ) { Text("اقرأ بالتتابع من أول السورة") }
         }
         ZadTextButton({ speaker.stop(); started = -1 }, modifier = Modifier.testTag("blind_stop")) { Text("إيقاف") }
@@ -92,13 +93,13 @@ fun BlindReaderScreen() {
                 else -> "جاهز"
             },
             style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.fillMaxWidth().padding(vertical = dpx(8f)).testTag("blind_state"),
+            modifier = Modifier.fillMaxWidth().padding(vertical = Pad.s8).testTag("blind_state"),
         )
         if (s != null) {
             Text(
                 s.verses.firstOrNull() ?: "",
                 style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.fillMaxWidth().padding(vertical = dpx(8f)).testTag("blind_first_verse"),
+                modifier = Modifier.fillMaxWidth().padding(vertical = Pad.s8).testTag("blind_first_verse"),
             )
         }
     }

@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import com.zadmuslim.app2.ui.Pad
 
 /**
  * مشاركة التطبيق: نص دعوة قصير + رابط التطبيق، بيتفتح في قائمة مشاركة النظام
@@ -62,35 +63,35 @@ object AppShare {
 fun ShareAppScreen() {
     val ctx = LocalContext.current
     var fail by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().padding(horizontal = dpx(16f))) {
+    Column(Modifier.fillMaxSize().padding(horizontal = Pad.s16)) {
         Text(
             "شارك التطبيق",
             style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.fillMaxWidth().padding(vertical = dpx(12f)).testTag("share_title"),
+            modifier = Modifier.fillMaxWidth().padding(vertical = Pad.s12).testTag("share_title"),
         )
         Text(
             AppShare.shareText(),
             style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.fillMaxWidth().padding(vertical = dpx(8f)).testTag("share_text"),
+            modifier = Modifier.fillMaxWidth().padding(vertical = Pad.s8).testTag("share_text"),
         )
         if (!AppShare.hasLink()) {
             Text(
                 "الرابط مش متظبط في هذه النسخة، فالنص بيتشارك من غير رابط.",
                 style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.fillMaxWidth().padding(vertical = dpx(6f)).testTag("share_no_link"),
+                modifier = Modifier.fillMaxWidth().padding(vertical = Pad.s6).testTag("share_no_link"),
             )
         }
         if (fail) {
             Text(
                 "مفيش تطبيق على الجهاز بيقدر يستقبل المشاركة.",
                 style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.fillMaxWidth().padding(vertical = dpx(6f)).testTag("share_fail"),
+                modifier = Modifier.fillMaxWidth().padding(vertical = Pad.s6).testTag("share_fail"),
             )
         }
         ZadBottomAction(Modifier.padding(bottom = dockReserve())) {
             ZadFilledButton(
                 { fail = !AppShare.share(ctx) },
-                Modifier.fillMaxWidth().padding(vertical = dpx(8f)).testTag("share_go"),
+                Modifier.fillMaxWidth().padding(vertical = Pad.s8).testTag("share_go"),
             ) { Text("مشاركة") }
         }
     }

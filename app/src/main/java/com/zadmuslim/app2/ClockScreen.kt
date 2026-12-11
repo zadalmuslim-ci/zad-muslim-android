@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import zadcore.ClockPlan
+import com.zadmuslim.app2.ui.Pad
 
 /**
  * شاشة المؤقّت والمنبّه: عدّ تنازلي بمُدد جاهزة، ومنبّه بساعة ودقيقة. التسليح كله في [ClockAlarms]،
@@ -35,33 +36,33 @@ fun ClockScreen(tag: String = "clock", nowMillis: Long = System.currentTimeMilli
     var minute by remember { mutableIntStateOf(0) }
     val s = remember(saved) { ClockAlarms.saved(ctx) }
     val remaining = if (s == null) 0L else ClockPlan.remaining(nowMillis, s.fireAt)
-    Column(Modifier.fillMaxWidth().padding(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth().padding(Pad.s8), verticalArrangement = Arrangement.spacedBy(Pad.s8)) {
         Text("المؤقّت", style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("${tag}_timerhead"))
         ListItem(
             headlineContent = { Text(if (s == null) "مفيش مؤقّت شغال" else "الباقي") },
             supportingContent = { Text(if (s == null) "—" else ClockPlan.countdown(remaining)) },
             modifier = Modifier.testTag("${tag}_remaining"),
         )
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Pad.s8)) {
             for (sec in intArrayOf(60, 300, 1500)) {
                 ZadTextButton(
                     { ClockAlarms.armTimer(ctx, nowMillis, sec); saved++ },
-                    Modifier.heightIn(min = 48.dp).testTag("${tag}_start_$sec"),
+                    Modifier.heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())).testTag("${tag}_start_$sec"),
                 ) { Text(if (sec < 60) "$sec ثانية" else "${sec / 60} دقيقة") }
             }
-            ZadTextButton({ ClockAlarms.cancel(ctx); saved++ }, Modifier.heightIn(min = 48.dp).testTag("${tag}_cancel")) {
+            ZadTextButton({ ClockAlarms.cancel(ctx); saved++ }, Modifier.heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())).testTag("${tag}_cancel")) {
                 Text("إلغاء")
             }
         }
         Text("المنبّه", style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("${tag}_alarmhead"))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ZadTextButton({ hour = (hour + 1) % 24 }, Modifier.heightIn(min = 48.dp).testTag("${tag}_h_plus")) { Text("ساعة +") }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Pad.s8)) {
+            ZadTextButton({ hour = (hour + 1) % 24 }, Modifier.heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())).testTag("${tag}_h_plus")) { Text("ساعة +") }
             Text(arDigits(String.format(java.util.Locale.US, "%02d:%02d", hour, minute)),
                 modifier = Modifier.weight(1f, fill = false).testTag("${tag}_time"),
                 maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
-            ZadTextButton({ minute = (minute + 5) % 60 }, Modifier.heightIn(min = 48.dp).testTag("${tag}_m_plus")) { Text("دقيقة +") }
+            ZadTextButton({ minute = (minute + 5) % 60 }, Modifier.heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())).testTag("${tag}_m_plus")) { Text("دقيقة +") }
         }
-        ZadTextButton({ ClockAlarms.armAlarm(ctx, nowMillis, hour, minute); saved++ }, Modifier.heightIn(min = 48.dp).testTag("${tag}_alarm_set")) {
+        ZadTextButton({ ClockAlarms.armAlarm(ctx, nowMillis, hour, minute); saved++ }, Modifier.heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())).testTag("${tag}_alarm_set")) {
             Text("عيّن المنبّه")
         }
         // المصدر مكتوب صريح: نفس صلاحية المنبّه الدقيقة الموجودة، ومفيش خدمة خلفية.

@@ -138,7 +138,9 @@ internal object ZadIndex {
 
     /** نص الشاشات المحفوظ في `screens_snap.json`: بيتفهرس مرة واحدة، وكل سطر بيرجع لشاشته. */
     private fun snapHits(out: MutableList<IndexHit>, registered: Set<String>) {
-        val m = runCatching { Snaps.map }.getOrNull() ?: return
+        val m = runCatching { Snaps.map }
+            .onFailure { ErrLog.log("search.snap", it.message ?: it.javaClass.simpleName) }
+            .getOrNull() ?: return
         for ((id, entry) in m) {
             val sid = id?.toString() ?: continue
             if (sid !in registered) continue

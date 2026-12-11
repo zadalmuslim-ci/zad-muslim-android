@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import com.zadmuslim.app2.ui.Pad
 
 /**
  * ركن التعافي والأدلة خطوة بخطوة — المحتوى المشحون موجود في `content2.js`
@@ -143,7 +144,7 @@ fun RecoveryScreen() {
             Text(
                 "ركن التعافي",
                 style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = dpx(16f), vertical = dpx(12f))
+                modifier = Modifier.fillMaxWidth().padding(horizontal = Pad.s16, vertical = Pad.s12)
                     .testTag("recovery_title"),
             )
         }
@@ -152,7 +153,7 @@ fun RecoveryScreen() {
                 Text(
                     intro,
                     style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = dpx(16f)).testTag("recovery_intro"),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = Pad.s16).testTag("recovery_intro"),
                 )
             }
         }
@@ -160,7 +161,7 @@ fun RecoveryScreen() {
             Text(
                 "خطوات التعافي",
                 style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = dpx(16f), vertical = dpx(8f))
+                modifier = Modifier.fillMaxWidth().padding(horizontal = Pad.s16, vertical = Pad.s8)
                     .testTag("recovery_steps_head"),
             )
         }
@@ -168,9 +169,9 @@ fun RecoveryScreen() {
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = dpx(48f))
+                    .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                     .clickable { openStep = if (openStep == i) -1 else i }
-                    .padding(horizontal = dpx(16f), vertical = dpx(8f)),
+                    .padding(horizontal = Pad.s16, vertical = Pad.s8),
             ) {
                 Text(s.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.testTag("recovery_step_$i"))
                 if (openStep == i && s.body.isNotBlank()) {
@@ -187,12 +188,12 @@ fun RecoveryScreen() {
                 Text(
                     "مسارات مخصوصة",
                     style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = dpx(16f), vertical = dpx(8f))
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = Pad.s16, vertical = Pad.s8)
                         .testTag("recovery_tracks_head"),
                 )
             }
             itemsIndexed(tracks) { i, t ->
-                Column(Modifier.fillMaxWidth().padding(horizontal = dpx(16f), vertical = dpx(6f))) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = Pad.s16, vertical = Pad.s6)) {
                     Text(t.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.testTag("recovery_track_$i"))
                     if (t.body.isNotBlank()) Text(t.body, style = MaterialTheme.typography.bodySmall)
                 }
@@ -203,7 +204,7 @@ fun RecoveryScreen() {
                 Text(
                     "أدعية التعافي",
                     style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = dpx(16f), vertical = dpx(8f))
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = Pad.s16, vertical = Pad.s8)
                         .testTag("recovery_duas_head"),
                 )
             }
@@ -211,7 +212,7 @@ fun RecoveryScreen() {
                 Text(
                     s,
                     style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = dpx(16f), vertical = dpx(4f))
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = Pad.s16, vertical = Pad.s4)
                         .testTag("recovery_dua_$i"),
                 )
             }
@@ -221,7 +222,7 @@ fun RecoveryScreen() {
                 Text(
                     privacy,
                     style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = dpx(16f), vertical = dpx(8f))
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = Pad.s16, vertical = Pad.s8)
                         .testTag("recovery_privacy"),
                 )
             }
@@ -231,7 +232,7 @@ fun RecoveryScreen() {
                 Text(
                     disclaimer,
                     style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = dpx(16f), vertical = dpx(8f))
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = Pad.s16, vertical = Pad.s8)
                         .testTag("recovery_disclaimer"),
                 )
             }
@@ -253,7 +254,7 @@ fun GuidesScreen() {
             Text(
                 "الأدلة خطوة بخطوة",
                 style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = dpx(16f), vertical = dpx(12f))
+                modifier = Modifier.fillMaxWidth().padding(horizontal = Pad.s16, vertical = Pad.s12)
                     .testTag("guides_title"),
             )
         }
@@ -262,16 +263,16 @@ fun GuidesScreen() {
                 Column(
                     Modifier
                         .fillMaxWidth()
-                        .heightIn(min = dpx(48f))
+                        .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                         .clickable { open = if (open == i) -1 else i }
-                        .padding(horizontal = dpx(16f), vertical = dpx(8f)),
+                        .padding(horizontal = Pad.s16, vertical = Pad.s8),
                 ) {
                     Text(g.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.testTag("guide_open_${g.id}"))
                     if (g.sub.isNotBlank()) Text(g.sub, style = MaterialTheme.typography.bodySmall)
                 }
                 if (open == i) {
                     g.steps.forEachIndexed { k, st ->
-                        Column(Modifier.fillMaxWidth().padding(start = dpx(24f), end = dpx(16f), top = dpx(4f), bottom = dpx(4f))) {
+                        Column(Modifier.fillMaxWidth().padding(start = dpx(DesignTokens.GROUP_GAP_DP), end = Pad.s16, top = Pad.s4, bottom = Pad.s4)) {
                             Text(st.title, style = MaterialTheme.typography.labelLarge, modifier = Modifier.testTag("guide_step_${g.id}_$k"))
                             if (st.body.isNotBlank()) Text(st.body, style = MaterialTheme.typography.bodyMedium)
                         }
@@ -280,7 +281,7 @@ fun GuidesScreen() {
                         Text(
                             g.note,
                             style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = dpx(24f), vertical = dpx(6f))
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = dpx(DesignTokens.GROUP_GAP_DP), vertical = Pad.s6)
                                 .testTag("guide_note_${g.id}"),
                         )
                     }

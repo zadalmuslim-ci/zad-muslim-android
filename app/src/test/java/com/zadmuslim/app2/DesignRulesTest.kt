@@ -106,10 +106,13 @@ class DesignRulesTest {
         const val BASE_KEYS = 18
         // Measured with the three regexes above over this file set after the 29 conversions: 21 ".dp"/".sp"
         // literals (Themes22Screen 19, MainActivity 2) + 9 dpx/spx numbers + 0 TextUnit/Dp. May only fall.
-        // قياس 2026-12-11، نص منزوع التعليقات وسطور import، بنفس التلات regexes فوق: ٧١.
+        // قياس 2026-12-11 (مسحة النظافة، الرأس 3a93337)، نص منزوع التعليقات وسطور import، بنفس التلات regexes: ٦٩.
         // الرحلة: ١٦٦ في 537475f (والثابت كان ١١٦ — أقل من قياسه نفسه) → ١٧٧ بعد دخول تلات شاشات جديدة
-        // → ٧١ بعد ما الـ١٠٦ اللي فيهم بقوا ٢١ توكن مسمّى في ScreenTokens (وكيل الواجهة، مقيس قبل/بعد لكل ملف).
-        // الفاضل: Gharib ١٤ · WhereAmIScreen ١٣ · AyahShareScreen ٧ · DeedsScreen ٧ · ZadKnowledgeMap ٧ · الباقي ٢٣.
-        const val BASE_DP = 71
+        // → ٧١ بعد ما الـ١٠٦ اللي فيهم بقوا ٢١ توكن مسمّى في ScreenTokens (وكيل الواجهة، مقيس قبل/بعد لكل ملف)
+        // → ١٦٠ لما دخلت ٨ شاشات بأرقام مكتوبة بالإيد → ٦٩ بعد تحويل الـ٩١ موضع بتوعها لتوكنات
+        // (Pad.sN · ScreenTokens.PAD_* · DesignTokens.TOUCH_TARGET_DP/GROUP_GAP_DP · ScreenTokens.TEXT_*_SP).
+        // الفاضل: Gharib ١٤ · WhereAmIScreen ١٣ · AyahShareScreen ٧ · DeedsScreen ٧ · ZadKnowledgeMap ٧
+        // · MushafFrames ٥ · ZadStates ٤ · الباقي ١٢.
+        const val BASE_DP = 69
     }
 }

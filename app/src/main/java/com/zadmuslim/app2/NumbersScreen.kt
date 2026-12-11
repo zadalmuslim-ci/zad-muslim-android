@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import zadcore.NumberIndex
+import com.zadmuslim.app2.ui.Pad
 
 /**
  * «خزانة الأرقام» — كل لفظ عددي في المصحف: قيمته، كام مرة، والألفاظ اللي جت بيها، وكل موضع بنصه.
@@ -65,8 +66,8 @@ fun NumbersVaultScreen() {
                 else -> ar(shown.size) + " موضع"
             }
             Text(
-                line, color = p.inkMuted, fontSize = 13.sp,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp).testTag("numbers_status"),
+                line, color = p.inkMuted, fontSize = spx(ScreenTokens.TEXT_13_SP),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = dpx(ScreenTokens.PAD_20_DP), vertical = Pad.s6).testTag("numbers_status"),
             )
         }
         item(key = "f") {
@@ -75,20 +76,20 @@ fun NumbersVaultScreen() {
                 onValueChange = { q = it },
                 singleLine = true,
                 label = { Text("رقم (٧) أو لفظ (سبع · سبعون)") },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp).testTag("numbers_field"),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = dpx(ScreenTokens.PAD_18_DP), vertical = Pad.s8).testTag("numbers_field"),
             )
         }
         if (q.isBlank()) {
             items(rows.size) { i ->
                 val r = rows[i]
                 Column(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).testTag("numbers_row_$i")
+                    Modifier.fillMaxWidth().padding(horizontal = Pad.s16, vertical = Pad.s6).testTag("numbers_row_$i")
                         .zadClickable { q = r.value.toString() }
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                        .padding(horizontal = dpx(ScreenTokens.PAD_14_DP), vertical = dpx(ScreenTokens.PAD_10_DP)),
                 ) {
-                    Text(ar(r.value) + " · " + ar(r.count) + " مرة", color = p.primary, fontSize = 15.sp,
+                    Text(ar(r.value) + " · " + ar(r.count) + " مرة", color = p.primary, fontSize = spx(ScreenTokens.TEXT_15_SP),
                         modifier = Modifier.testTag("numbers_row_value_$i"))
-                    Text(r.words.joinToString(" · "), color = p.inkMuted, fontSize = 12.sp,
+                    Text(r.words.joinToString(" · "), color = p.inkMuted, fontSize = spx(ScreenTokens.TEXT_12_SP),
                         modifier = Modifier.testTag("numbers_row_words_$i"))
                 }
             }
@@ -96,16 +97,16 @@ fun NumbersVaultScreen() {
             items(shown.size) { i ->
                 val h = shown[i]
                 Column(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).testTag("numbers_hit_$i")
+                    Modifier.fillMaxWidth().padding(horizontal = Pad.s16, vertical = Pad.s6).testTag("numbers_hit_$i")
                         .zadClickable {
                             Store.setResume(h.surah, h.ayah)
                             Nav.go("surah", h.surah)
                         }
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                        .padding(horizontal = dpx(ScreenTokens.PAD_14_DP), vertical = dpx(ScreenTokens.PAD_10_DP)),
                 ) {
                     Text(ar("سورة " + h.surahName + " · آية " + h.ayah) + " · " + h.word + " = " + ar(h.value),
-                        color = p.primary, fontSize = 12.sp, modifier = Modifier.testTag("numbers_hit_src_$i"))
-                    Text(h.text, color = p.ink, fontSize = 15.sp, lineHeight = 28.sp, maxLines = 3)
+                        color = p.primary, fontSize = spx(ScreenTokens.TEXT_12_SP), modifier = Modifier.testTag("numbers_hit_src_$i"))
+                    Text(h.text, color = p.ink, fontSize = spx(ScreenTokens.TEXT_15_SP), lineHeight = spx(ScreenTokens.LINE_28_SP), maxLines = 3)
                 }
             }
         }

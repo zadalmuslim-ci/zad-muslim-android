@@ -584,7 +584,7 @@ fun Prayer() {
     Column(
         Modifier.fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = dpx(V2.Space.S1.toFloat())),
+            .padding(horizontal = v2space(1)),
     ) {
         V2Type("المواقيت", V2.Role.H1, v.ink, tag = "prayer_title")
         V2Type(
@@ -596,11 +596,11 @@ fun Prayer() {
         // بطاقة الصلاة القادمة: الاسم بالذهبي والوقت بالحبر الكبير.
         Column(
             Modifier.fillMaxWidth()
-                .padding(top = dpx(V2.Space.S2.toFloat()))
+                .padding(top = v2space(2))
                 .clip(V2.Shape.card())
                 .background(v.card)
                 .border(hair, v.cardEdge, V2.Shape.card())
-                .padding(dpx(V2.Space.S3.toFloat())),
+                .padding(v2space(3)),
         ) {
             V2Type("الصلاة القادمة", V2.Role.LABEL, v.ink3)
             val nk = next
@@ -608,11 +608,11 @@ fun Prayer() {
                 V2Type("مفيش مواقيت محسوبة", V2.Role.BODY, v.ink2, tag = "prayer_empty")
             } else {
                 Row(
-                    Modifier.fillMaxWidth().padding(top = dpx(V2.Space.S1.toFloat())),
+                    Modifier.fillMaxWidth().padding(top = v2space(1)),
                     verticalAlignment = Alignment.Bottom,
                 ) {
                     V2Type(names.first { it.first == nk }.second, V2.Role.H2, v.gold, modifier = Modifier.alignByBaseline())
-                    Spacer(Modifier.width(dpx(V2.Space.S1.toFloat())))
+                    Spacer(Modifier.width(v2space(1)))
                     V2Type(
                         rows.first { it.first == nk }.third,
                         V2.Role.DISPLAY, v.ink,
@@ -626,11 +626,11 @@ fun Prayer() {
         // جدول المواقيت: كارت واحد بفواصل شعرة. الشروق مش صلاة ومالوش أذان، فبيبقى أبهت من الخمسة.
         Column(
             Modifier.fillMaxWidth()
-                .padding(top = dpx(V2.Space.S2.toFloat()))
+                .padding(top = v2space(2))
                 .clip(V2.Shape.card())
                 .background(v.card)
                 .border(hair, v.cardEdge, V2.Shape.card())
-                .padding(dpx(V2.Space.S1.toFloat())),
+                .padding(v2space(1)),
         ) {
             rows.forEachIndexed { i, row ->
                 if (i > 0) {
@@ -643,7 +643,7 @@ fun Prayer() {
                     Modifier.fillMaxWidth()
                         .clip(V2.Shape.iconSquare())
                         .background(if (isNext) v.bg2 else Color.Transparent)
-                        .padding(horizontal = dpx(V2.Space.S2.toFloat()), vertical = dpx(V2.Space.S2.toFloat())),
+                        .padding(horizontal = v2space(2), vertical = v2space(2)),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     val nameColor = if (isNext) v.ink else if (isSun) v.ink3 else v.ink2
@@ -664,11 +664,11 @@ fun Prayer() {
         val notifOk = PrayerAlarms.canNotify(ctx)
         Column(
             Modifier.fillMaxWidth()
-                .padding(top = dpx(V2.Space.S2.toFloat()))
+                .padding(top = v2space(2))
                 .clip(V2.Shape.card())
                 .background(v.card)
                 .border(hair, v.cardEdge, V2.Shape.card())
-                .padding(dpx(V2.Space.S3.toFloat())),
+                .padding(v2space(3)),
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 V2Type("الأذان", V2.Role.LABEL, v.ink3)
@@ -683,7 +683,7 @@ fun Prayer() {
                 modifier = Modifier.padding(top = dpx(V2.Space.S1.toFloat() / 2f)),
             )
             Row(
-                Modifier.fillMaxWidth().padding(top = dpx(V2.Space.S2.toFloat())),
+                Modifier.fillMaxWidth().padding(top = v2space(2)),
                 horizontalArrangement = Arrangement.spacedBy(dpx(V2.Space.S1.toFloat() / 2f)),
             ) {
                 for (p in PrayerAlarms.PRAYERS) {
@@ -692,7 +692,7 @@ fun Prayer() {
                         Modifier.weight(1f).clip(V2.Shape.iconSquare())
                             .background(if (on) v.bg2 else Color.Transparent)
                             .border(hair, if (on) v.cardEdge else v.ink3.copy(alpha = 0.35f), V2.Shape.iconSquare())
-                            .padding(vertical = dpx(V2.Space.S1.toFloat())),
+                            .padding(vertical = v2space(1)),
                         contentAlignment = Alignment.Center,
                     ) {
                         V2Type(
@@ -706,7 +706,7 @@ fun Prayer() {
                 }
             }
             Row(
-                Modifier.fillMaxWidth().padding(top = dpx(V2.Space.S2.toFloat())),
+                Modifier.fillMaxWidth().padding(top = v2space(2)),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 V2Type("المدينة والطريقة والأصوات", V2.Role.CAPTION, v.ink3)
@@ -715,11 +715,11 @@ fun Prayer() {
                     Modifier.clip(V2.Shape.pill())
                         .border(hair, v.gold.copy(alpha = 0.45f), V2.Shape.pill())
                         .clickable { Nav.go("muezzin", 1) }
-                        .padding(horizontal = dpx(V2.Space.S2.toFloat()), vertical = dpx(V2.Space.S1.toFloat())),
+                        .padding(horizontal = v2space(2), vertical = v2space(1)),
                 ) { V2Type("إعدادات الأذان", V2.Role.LABEL, v.gold, tag = "prayer_adhan_settings") }
             }
         }
-        Spacer(Modifier.height(dpx(V2.Space.S2.toFloat())))
+        Spacer(Modifier.height(v2space(2)))
     }
 }
 

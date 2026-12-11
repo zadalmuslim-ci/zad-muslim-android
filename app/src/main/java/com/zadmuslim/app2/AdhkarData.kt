@@ -50,7 +50,9 @@ object AdhkarData {
      * قراءة الأصل. أي عنصر تالف بيتخطّى (بلا رمي)، والترتيب زي الأصل: `chapter_index` ثم `item_index`.
      */
     fun parse(json: String): List<Dhikr> {
-        val rows = runCatching { MiniJson.objects(json) }.getOrElse { emptyList() }
+        val rows = runCatching { MiniJson.objects(json) }
+            .onFailure { Faults.bad("adhkar.parse", Faults.MSG_CONTENT, it) }
+            .getOrElse { emptyList() }
         val out = ArrayList<Dhikr>()
         for ((i, o) in rows.withIndex()) {
             val text = o["text"]?.takeIf { !it.isNull }?.str ?: ""
