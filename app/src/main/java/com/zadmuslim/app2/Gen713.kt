@@ -45,7 +45,6 @@ val GEN_ENTRIES: List<GenEntry> = listOf(
     GenEntry("_weatherCard", 0, "المدينة"),
     GenEntry("weather", 0, "الطقس"),
     GenEntry("qibla", 0, "اتجاه القبلة"),
-    GenEntry("zakat", 0, "حاسبة الزكاة"),
     GenEntry("monthly", 0, "مواقيت الشهر"),
     GenEntry("calendar", 0, "التقويم"),
     GenEntry("mosques", 0, "مساجد قريبة"),

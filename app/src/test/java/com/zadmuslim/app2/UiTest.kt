@@ -729,24 +729,6 @@ class UiTest {
     private fun tagText(tag: String): String =
         rule.onNodeWithTag(tag).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString("") { it.text }
 
-    // حاسبة الزكاة: بلا سعر محفوظ الشاشة بتقول «محتاج سعر» ومش بتخترع رقم،
-    // وبعد إدخال الأرقام بتطلع المقدار ٢٫٥٪ من الصافي فوق النصاب (الأقل بين الذهب والفضة).
-    @Test fun zakatScreenComputesDueFromTypedNumbersAndRefusesWithoutPrice() {
-        openHomeScreen("zakat")
-        assertEquals("محتاج سعر", tagText("zakat_status"))
-        assertTrue("النصاب لازم يبقى «—» قبل السعر: " + tagText("zakat_nisab"), tagText("zakat_nisab").contains("—"))
-        fun fill(tag: String, v: String) {
-            rule.onNodeWithTag(tag).performScrollTo()
-            rule.onNodeWithTag(tag).performTextClearance()
-            rule.onNodeWithTag(tag).performTextInput(v)
-        }
-        fill("zakat_gold", "100"); fill("zakat_goldprice", "3000"); fill("zakat_silverprice", "35")
-        fill("zakat_cash", "50000"); fill("zakat_debts", "10000")
-        assertEquals("الزكاة الواجبة", tagText("zakat_status"))
-        // ١٠٠جم×٣٠٠٠×(٢١÷٢٤)=٢٦٢٥٠٠ + ٥٠٠٠٠ − ١٠٠٠٠ = ٣٠٢٥٠٠ · النصاب = ٥٩٥×٣٥ = ٢٠٨٢٥ (الأقل) ⇒ ÷٤٠
-        assertEquals("٧٬٥٦٢٫٥٠", tagText("zakat_due"))
-        assertTrue("النصاب لازم يكون الأقل (الفضة): " + tagText("zakat_nisab"), tagText("zakat_nisab").contains("٢٠٬٨٢٥"))
-    }
 
     // الوضع الكبير: الأهداف الضخمة الثلاثة موجودة، والخروج بيرجّع الوضع العادي فعلًا (الشاشة بتختفي).
     @Test fun bigClearShowsTheThreeBigTargetsAndLeavesTheNormalMode() {

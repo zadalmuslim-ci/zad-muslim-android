@@ -61,7 +61,6 @@ folkSira	FolkSira.available[0].name · FolkSiraScreen() في app/src/main/java/c
 aboutApp	AboutApp.versionLine	spec	—	غير مقيس: حالة الفراغ جوه جسم الشاشة — مش معلنة في أول 220 سطر
 hajj	HajjGuide.rites(HajjGuide.Track.OMRA).size.toString() + "/" + HajjGuide.rites(HajjGuide.Track.HAJJ).size · HajjHost() في app/src/main/java/com/zadmuslim/app2/Screens.kt:218	spec	—	غير مقيس: حالة الفراغ جوه HajjHost — مش معلنة في أول 220 سطر
 masjid	MosqueIndex.ASSET + " " + MosqueIndex.BYTES	spec	—	غير مقيس: حالة الفراغ جوه جسم الشاشة — مش معلنة في أول 220 سطر
-zakat	ZakatCalc.rateText() · ZakatHost() في app/src/main/java/com/zadmuslim/app2/Screens.kt:232	spec	—	غير مقيس: حالة الفراغ جوه ZakatHost — مش معلنة في أول 220 سطر
 about	AboutPermissions.items[0].title · AboutPermissionsScreen() في app/src/main/java/com/zadmuslim/app2/AboutPermissions.kt:34	spec	—	غير مقيس: حالة الفراغ جوه AboutPermissionsScreen — مش معلنة في أول 220 سطر
 jumua	need("جمعة", Jumua.nextLabel(System.currentTimeMillis()).length) · JumuaScreen() في app/src/main/java/com/zadmuslim/app2/Jumua.kt:32	spec	—	نص بديل في الكود: "تعذّر تسجيل المنبّه على هذا الجهاز"
 bukhari	Hadiths.nameOf(BookPack.volumeJs("data/had_bukhari.js") ?: "") · HadithScreen("HAD_BUKHARI", "data/had_bukhari.js", "bkh") في app/src/main/java/com/zadmuslim/app2/Hadith.kt:87 · ملفات: data/had_bukhari.js	spec	—	نص بديل في الكود: "ملف هذا الكتاب غير متاح الآن"

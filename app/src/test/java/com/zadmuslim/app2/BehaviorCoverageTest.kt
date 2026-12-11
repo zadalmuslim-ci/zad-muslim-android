@@ -25,7 +25,6 @@ class BehaviorCoverageTest {
         "takhrij" to "takhrijRefusesShortQueryAndSaysSo", "wird" to "wirdReviewOpensTheMushafAtTheSavedPage",
         "askCalc" to "askCalcComputesACountAndRefusesTheUnknown",
         "folkSira" to "folkSiraOffersOnlyCleanTextAndRefusesScans",
-        "zakat" to "zakatScreenComputesDueFromTypedNumbersAndRefusesWithoutPrice",
         "bigclear" to "bigClearShowsTheThreeBigTargetsAndLeavesTheNormalMode",
         "aboutApp" to "aboutAppPageShowsVersionDedicationSourcesAndChanges",
         "masjid" to "masjidScreenShowsItsFiveRowsAndReturns",
