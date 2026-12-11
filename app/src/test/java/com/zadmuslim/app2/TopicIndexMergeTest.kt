@@ -36,7 +36,13 @@ class TopicIndexMergeTest {
     fun loadFromTheShippedTextIsTheSamePathAsLoad() {
         assertTrue("الأصل المشحون لازم يتحمّل", TopicIndex.loadFrom(assetText()))
         assertTrue("عدد الموضوعات لازم يكون بالمئات، طلع ${TopicIndex.topicCount()}", TopicIndex.topicCount() >= 200)
-        assertEquals("عدد المواضع", 506002, TopicIndex.postings())
+        // 2026-12-11: كان رقمًا مثبّتًا (506002) لملف ٣٠٠ موضوع؛ الملف بيتولّد من جديد فالعدد بيتغيّر.
+        // الحكم على العلاقة: المواضع موجودة، وكل موضوع له موضع واحد على الأقل.
+        assertTrue("عدد المواضع موجب، طلع ${TopicIndex.postings()}", TopicIndex.postings() > 0)
+        assertTrue(
+            "المواضع لازم تكون >= عدد الموضوعات (${TopicIndex.postings()} < ${TopicIndex.topicCount()})",
+            TopicIndex.postings() >= TopicIndex.topicCount(),
+        )
     }
 
     @Test
@@ -50,17 +56,25 @@ class TopicIndexMergeTest {
     fun reachableBooksIsMeasuredFromThePostings() {
         TopicIndex.loadFrom(assetText())
         val books = TopicIndex.reachableBooks()
-        assertEquals("مصادر موصولة (كتب + كتب حديث + سور)", 335, books.size)
-        assertTrue("فيه كتب", books.isNotEmpty())
+        // 2026-12-11: الرقم 335 كان مثبّتًا لملف ٣٠٠ موضوع. الحكم على العلاقة مش على العدد.
+        assertTrue("فيه مصادر موصولة، طلع ${books.size}", books.isNotEmpty())
+        assertEquals("مفيش مصدر مكرر", books.size, books.toSet().size)
     }
 
     @Test
     fun searchGroupsStaySeparateAndTheCountsMatchTheLists() {
         TopicIndex.loadFrom(assetText())
         val r = TopicIndex.search("الصبر")
-        assertEquals("آيات", 27, r.ayatCount)
-        assertEquals("أحاديث", 199, r.ahadithCount)
-        assertEquals("أبواب", 274, r.abwabCount)
+        // 2026-12-11: 27 / 199 / 274 كانت أرقام ملف ٣٠٠ موضوع. العدّاد لازم يساوي طول قائمته.
+        assertEquals("عدّاد الآيات = طول القايمة", r.ayat.size, r.ayatCount)
+        assertEquals("عدّاد الأحاديث = طول القايمة", r.ahadith.size, r.ahadithCount)
+        assertEquals("عدّاد الأبواب = طول القايمة", r.abwab.size, r.abwabCount)
+        assertEquals(
+            "المجموع = مجموع العدّادات",
+            r.ayatCount + r.ahadithCount + r.abwabCount,
+            r.total,
+        )
+        assertTrue("«الصبر» لازم يرجّع شيء، طلع ${r.total}", r.total > 0)
         assertEquals("مجموعة الآيات لوحدها", 0, r.ayat.count { it.group != TopicIndex.G_AYAT })
         assertEquals("مجموعة الأحاديث لوحدها", 0, r.ahadith.count { it.group != TopicIndex.G_AHADITH })
         assertEquals("مجموعة الأبواب لوحدها", 0, r.abwab.count { it.group != TopicIndex.G_ABWAB })

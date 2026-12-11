@@ -223,7 +223,8 @@ object DataStore {
      * ("data/asbab.js") while the APK stores it under "vol/data/", so a raw assets.open(name)
      * could never restore those files and reported them as damaged on every launch.
      */
-    private fun assetVariants(name: String): List<String> = AssetPaths.variants(name)
+    // 2026-12-11 (قرار المالك): vol أولا - نفس ترتيب مسار القراءة الحقيقي.
+    private fun assetVariants(name: String): List<String> = AssetPaths.variants(name, preferVol = true)
 
     /** Open the first variant that exists, or null. Never throws: a missing asset is a fact, not a crash. */
     private fun assetOpen(name: String): java.io.InputStream? {

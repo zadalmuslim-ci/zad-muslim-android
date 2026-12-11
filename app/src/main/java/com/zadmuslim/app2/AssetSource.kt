@@ -12,7 +12,9 @@ import com.zadmuslim.content.Origin
 class AssetSource(private val ctx: Context) : ByteSource {
     override val origin: Origin get() = Origin.APK
 
-    private fun variants(path: String): List<String> = AssetPaths.variants(path)
+    // 2026-12-11 (قرار المالك): vol أولا، نفس اللي المستخدم بيقراه عبر BookPack.assetLoader
+    // (preferVol = true). فحص المحتوى على نسخة والمستخدم على نسخة تانية = نفس الفخ.
+    private fun variants(path: String): List<String> = AssetPaths.variants(path, preferVol = true)
 
     /**
      * Every asset path the APK carries, listed once.
