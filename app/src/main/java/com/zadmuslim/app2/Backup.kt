@@ -149,10 +149,30 @@ object Backup {
         if (obj.str("format") != FORMAT) return reject(BackupMessages.badJson("النوع مش " + FORMAT))
         if (obj.int("version") != version) return reject(BackupMessages.badJson("رقم الإصدار جوه المحتوى مش مطابق"))
 
-        for (k in obj.fields.keys) {
-            val name = k.lowercase()
-            if (FORBIDDEN.any { it == name }) return reject(BackupMessages.hasKeyField(name))
+        // المفاتيح الممنوعة: أي عمق، مش المستوى الأعلى بس — وقبل أي فك ترميز للأقسام.
+        fun forbiddenIn(v: BVal, depth: Int = 0): String? {
+            if (depth > 64) return null
+            return when (v) {
+                is BVal.Obj -> {
+                    var hit: String? = null
+                    for ((k, child) in v.fields) {
+                        val name = k.lowercase()
+                        if (FORBIDDEN.any { it == name }) { hit = name; break }
+                        hit = forbiddenIn(child, depth + 1)
+                        if (hit != null) break
+                    }
+                    hit
+                }
+                is BVal.Arr -> {
+                    var hit: String? = null
+                    for (c in v.items) { hit = forbiddenIn(c, depth + 1); if (hit != null) break }
+                    hit
+                }
+                else -> null
+            }
         }
+
+        forbiddenIn(obj)?.let { return reject(BackupMessages.hasKeyField(it)) }
 
         val sections = obj.obj("sections") ?: return reject(BackupMessages.badJson("مفيش أقسام"))
         val state = if (migrating) {
@@ -189,9 +209,13 @@ object Backup {
 
     // ───────────── طبقة كلمة السر (جاهزة، والبنية ما بتتغيّرش) ─────────────
 
-    private fun isSealed(body: String): Boolean =
-        body.trimStart().startsWith("{") && body.contains("\"mode\"") && body.contains("\"password\"")
+    /** حاوية مقفولة = كائن JSON فيه mode="password" و ct. الشكل هو الحكم، مش وجود كلمة في نص. */
+    private fun isSealed(body: String): Boolean {
+        val o = try { BJson.parse(body).asObj() } catch (e: BJsonError) { null } ?: return false
+        return o.fields["mode"]?.asStr() == "password" && o.fields["ct"]?.asStr() != null
+    }
 
+    /** أي حقل ممنوع في أي عمق — جوه sections كمان، مش المستوى الأعلى بس. */
     private fun seal(payload: String, password: CharArray): String {
         val salt = ByteArray(16).also { java.security.SecureRandom().nextBytes(it) }
         val iv = ByteArray(12).also { java.security.SecureRandom().nextBytes(it) }
@@ -226,14 +250,15 @@ object Backup {
             ErrLog.log("backup.open", "sealed body head is not JSON: " + (e.message ?: e.javaClass.simpleName))
             null
         } ?: return null
-        if (head.str("mode") != "password") return null
-        val kdf = head.obj("kdf") ?: return null
-        if (kdf.str("algo") != "PBKDF2WithHmacSHA256") return null
-        val iter = kdf.int("iter") ?: return null
-        if (iter < KDF_ITER || iter > 4_000_000) return null
-        val salt = unb64(kdf.str("salt") ?: return null) ?: return null
-        val iv = unb64(head.str("iv") ?: return null) ?: return null
-        val ct = unb64(head.str("ct") ?: return null) ?: return null
+        fun damaged(): String = "__SEALED__" + BackupMessages.damaged()
+        if (head.str("mode") != "password") return damaged()
+        val kdf = head.obj("kdf") ?: return damaged()
+        if (kdf.str("algo") != "PBKDF2WithHmacSHA256") return damaged()
+        val iter = kdf.int("iter") ?: return damaged()
+        if (iter < KDF_ITER || iter > 4_000_000) return damaged()
+        val salt = unb64(kdf.str("salt") ?: return damaged()) ?: return damaged()
+        val iv = unb64(head.str("iv") ?: return damaged()) ?: return damaged()
+        val ct = unb64(head.str("ct") ?: return damaged()) ?: return damaged()
         return try {
             val key = javax.crypto.spec.SecretKeySpec(deriveKey(password, salt, iter), "AES")
             val cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")

@@ -155,7 +155,7 @@ object BackupStateCodec {
         val readingObj = o.obj(K_READING) ?: return null
         val bookmarks = readingObj.arr("bookmarks")?.items?.map { it.asInt() ?: return null } ?: return null
         val reading = ReadingState(
-            lastRead = readingObj.int("lastRead") ?: return null,
+            lastRead = (readingObj.int("lastRead") ?: return null).coerceIn(0, Khatma.FINISHED_PAGE),
             bookmarks = bookmarks,
             resume = intMap(readingObj.obj("resume") ?: return null) ?: return null,
         )
@@ -242,11 +242,11 @@ object BackupStateCodec {
                 val c = r.asObj() ?: return null
                 val lastRead = when (val lr = c.field("lastRead")) {
                     null, is BVal.Null -> 0
-                    else -> lr.asInt() ?: return null
+                    else -> (lr.asInt() ?: return null).coerceIn(0, Khatma.FINISHED_PAGE)
                 }
                 val bookmarks = when (val b = c.field("bookmarks")) {
                     null, is BVal.Null -> emptyList()
-                    else -> b.asArr()?.items?.map { it.asInt() ?: return null } ?: return null
+                    else -> Backup.saneBookmarks(b.asArr()?.items?.map { it.asInt() ?: return null } ?: return null)
                 }
                 val resume = when (val m = c.field("resume")) {
                     null, is BVal.Null -> emptyMap()
