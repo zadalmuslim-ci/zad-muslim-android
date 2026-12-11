@@ -47,6 +47,7 @@ class BehaviorCoverageTest {
         "unifiedSearch" to "unifiedSearchCountsResultsFromTheIndex",
         "talqeen" to "talqeenShowsTheFirstVerseAndSkipMovesToTheNext",
         "tafsirCompare" to "tafsirCompareOpensAViewForAChosenVerse",
+        "recovery" to "recoveryShowsStepsFromContent", "guides" to "guidesOpensAStepFromContent",
     )
     private val ui = File("src/test/java/com/zadmuslim/app2/UiTest.kt").readText()
     // 2026-12-11: الشاشة الموصوفة بتتسجّل بـ`SpecRegistry.of("id")` كمان، وإلا هتتعدّ مش مسجّلة.

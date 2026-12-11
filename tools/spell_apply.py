@@ -69,9 +69,42 @@ EXPLICIT = {
 }
 
 
+def load_pairs(path=None):
+    """الأزواج المراجَعة من tools/spell_pairs.json — المصدر الوحيد المسموح."""
+    path = path or os.path.join(HERE, 'spell_pairs.json')
+    if not os.path.isfile(path):
+        return set()
+    with open(path, encoding='utf-8') as f:
+        d = json.load(f)
+    fix = d.get('fix', {})
+    if isinstance(fix, dict):
+        out = {(a, b) for a, b in fix.items() if a and b}
+        # جدول المحرك المراجَع (EXACT) مصدر مراجَع كمان — لازم يبقى مسموح
+        out |= {(a, b) for a, b in SA.EXACT.items() if a and b}
+        return out
+    out = set()
+    for row in fix:
+        if isinstance(row, (list, tuple)) and len(row) >= 2:
+            out.add((row[0], row[1]))
+    return out
+
+
+PAIRS_CACHE = {}
+
+
 def allowed(orig, prop):
     if (orig, prop) in EXPLICIT:
         return True, ''
+    pairs = PAIRS_CACHE.get('fix')
+    if pairs is None:
+        pairs = PAIRS_CACHE['fix'] = load_pairs()
+    if pairs and (orig, prop) not in pairs:
+        # البادئات (و/ف/ب/ل/ك/ال…) بتتجرّد قبل المطابقة، فالسطح بيختلف والجذر واحد
+        for pre in ('وال', 'بال', 'فال', 'كال', 'لل', 'ال', 'و', 'ف', 'ب', 'ل', 'ك'):
+            if orig.startswith(pre) and prop.startswith(pre) \
+                    and (orig[len(pre):], prop[len(pre):]) in pairs:
+                return True, ''
+        return False, 'قاعدة بره spell_pairs.json — مرفوضة'
     if orig == prop:
         return False, 'مفيش تغيير'
     if norm(orig) == norm(prop):

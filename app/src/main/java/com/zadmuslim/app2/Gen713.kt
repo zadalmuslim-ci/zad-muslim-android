@@ -230,7 +230,7 @@ val GEN_ENTRIES: List<GenEntry> = listOf(
     GenEntry("b10geo", 0, "تنبيه دخول مسجد محفوظ"),
     GenEntry("b10dnd", 0, "الكتم التلقائي وقت الصلاة"),
     GenEntry("b10compass", 0, "بوصلة أقرب مسجد"),
-    GenEntry("b10vnote", 0, "ملاحظات صوتية على الآيات"),
+    GenEntry("b10vnote", 0, "ملاحظات على الآيات"),
     GenEntry("b8Seg", 1, "مقطع"),
     GenEntry("b8Sit", 1, "الأذكار بالموقف"),
     GenEntry("b8Cat", 1, "1"),

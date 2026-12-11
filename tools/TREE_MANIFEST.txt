@@ -349,7 +349,7 @@ cf6ae37d611caaa5cdf2032c58c419d2251ace0e5509ae5c858c242152eb3d2d  ./app/src/main
 9fca6701df372686a86704c2ec98c11d21d9d788b810cbe5ea9deeff97502d88  ./app/src/main/java/com/zadmuslim/app2/FolkSira.kt
 9fe16f6056514d0107e51f956b07ec5fadc8cfedb614a8b1220e13d3a6e0f1d3  ./app/src/main/java/com/zadmuslim/app2/Friday.kt
 9851f1ebf309a4255e70b97f6aa3a2123b92ba2991275cfa92fa92065c682e54  ./app/src/main/java/com/zadmuslim/app2/FridayScheduler.kt
-b81130ff7041ff41e0643ee5dbd24585f0c4bbb734c747489c3291298db4f142  ./app/src/main/java/com/zadmuslim/app2/Gen713.kt
+dcb85d7165af6b2aea73f0ffa6313097122e359265bed0290d26c9faec53adc5  ./app/src/main/java/com/zadmuslim/app2/Gen713.kt
 93161113a2bd6f73a24bb9566f0b7602e7052444fbc69cf77cf0b658a996bd0e  ./app/src/main/java/com/zadmuslim/app2/GenScreens.kt
 c78b592eeda7adae1cd0140acb4a40662e2a8eca33d739ce182b038b057753cb  ./app/src/main/java/com/zadmuslim/app2/Gharib.kt
 334a3151aeabee68f88ca55dc2bb99fb9ea22d7171578e4717408f801e016ce5  ./app/src/main/java/com/zadmuslim/app2/Glass.kt
@@ -426,12 +426,13 @@ b392ff7aae7fc3ea30eb5070f0145fcd7a7da5a8868a638f4116bc0e9e56cc49  ./app/src/main
 d0aacead494c3b8927bf10a41fbb51474dbaa90b7f35452ce687764ff78d9aab  ./app/src/main/java/com/zadmuslim/app2/ReaderTools.kt
 ae816dd7194784b4c248a0c2cc1749c54352af32403e3168a4555cf4580712d2  ./app/src/main/java/com/zadmuslim/app2/ReadingPrefs.kt
 1dce22e3a2a229218436927afd4a9d4c839358cd79a9413bcf667fdd7e88aab8  ./app/src/main/java/com/zadmuslim/app2/ReadingSection.kt
+5c276cc98ed783713ebd679ec905b5e7d8b7e59c24a1977744f55204a1660450  ./app/src/main/java/com/zadmuslim/app2/RecoveryGuide.kt
 789ddfd673920d8fe0435aa040e11325547f532865f159da83923fb2c63646b6  ./app/src/main/java/com/zadmuslim/app2/ReferencesScreen.kt
 52a961d69a98e4975f4fd85d8eec63d03a81e747302aebc9664b629b9678313e  ./app/src/main/java/com/zadmuslim/app2/Res.kt
 d94ea9563d03ff2d2204969647432e1330a406548044975778ef6da5eb8fe58f  ./app/src/main/java/com/zadmuslim/app2/Rijal.kt
 279992a718a85dabe524692ebd760accc294e13a7f01e610e649eac87a479da4  ./app/src/main/java/com/zadmuslim/app2/SafeRead.kt
 dacbe8a7e3b46293c16410cb839146b69ddedd15eddf7f11ee9f7125a4b07873  ./app/src/main/java/com/zadmuslim/app2/SafeState.kt
-2ffe2c348d9b06748c852bc10e68795820bd15ad2af9ffd1c32fd57285ff7e9b  ./app/src/main/java/com/zadmuslim/app2/Screens.kt
+79548eb7ba3cd283c9242b3655873e2cbd5d10147e359856aacdd89dd4469197  ./app/src/main/java/com/zadmuslim/app2/Screens.kt
 50d6a5023b0aa39c99e45eb08393b39c9cc574102b2e7be91e093906d9cef27b  ./app/src/main/java/com/zadmuslim/app2/Seal.kt
 babbe69df31ea6ba0bb70b7d62b2001d12133c0df2eee0578706cdd701b0739e  ./app/src/main/java/com/zadmuslim/app2/SecureScreen.kt
 c647799c8a07612ce1355f0cad06832a2dec423b6e76f7cd3ca159c699553b92  ./app/src/main/java/com/zadmuslim/app2/Security.kt
@@ -467,7 +468,7 @@ d6a793566e36dc31785c183f84a49f545de9f671f33eb5b93e34d7eb5e710b7a  ./app/src/main
 ab991489451337c431f95e2edd6d666295c5b5e2fc4c770630bf1e52e255e1a6  ./app/src/main/java/com/zadmuslim/app2/TzOffset.kt
 482080df94943f4bb6453438ea8adef8965c796010bee233657267c39f23eb81  ./app/src/main/java/com/zadmuslim/app2/UiUnits.kt
 3a7e3ccc1c8ec0de0e9950662b6b20967de41ddc65b1bfc98124a76e4430a331  ./app/src/main/java/com/zadmuslim/app2/UnifiedSearchScreen.kt
-a2bd240584362fb07eb9aa694d339eef0ec9ac524c9cbe0ab8ed7fb713547e63  ./app/src/main/java/com/zadmuslim/app2/UserData.kt
+c851d3dd8949610b8a123b30d4f4ea92d7e7705d10a053c8f468a232bd440ac1  ./app/src/main/java/com/zadmuslim/app2/UserData.kt
 caafb56f538e767ae20b4b5ddfe9f3f3566f1eb82469f0c55de6dc77dedd5a6f  ./app/src/main/java/com/zadmuslim/app2/UserDataScreens.kt
 83fadeabe85647b3a14391f114341851d0f6b55784a2df0d9c0f2f674d8e9391  ./app/src/main/java/com/zadmuslim/app2/V2Bridge.kt
 b56ea2aeb8c5481b59aff80c26f319708e2d1734ce025a4ae4b339df65a9d1f0  ./app/src/main/java/com/zadmuslim/app2/VolIntegrity.kt
@@ -757,7 +758,7 @@ cc8fe36a3636555afdb89347e1e52cef135e331ad7a661a6df25a33c50eab8de  ./app/src/test
 6cea07e7dd17244a028776354219ac8bf28eb3a5bcb198bc09ed1973f3ef702e  ./app/src/test/java/com/zadmuslim/app2/BatteryIdleTest.kt
 e08ba9d9c68035b4ad29d1043a3004aa843c1849150cbe3e011f19c9837f73d7  ./app/src/test/java/com/zadmuslim/app2/BatteryPlanTest.kt
 f93e16129c0ad538413c3803bf671c69b411ac36e3792642882ebece39a5a835  ./app/src/test/java/com/zadmuslim/app2/BatteryRulesTest.kt
-b5ecf38c32d3417e931835ae2d74a6dfdb9c02d46b77a6d8d8ffc962dc3975d8  ./app/src/test/java/com/zadmuslim/app2/BehaviorCoverageTest.kt
+0a3dcc34a7423a73b106cb2bc7ded568231bdd0298b598ac9b64bb3e29404c01  ./app/src/test/java/com/zadmuslim/app2/BehaviorCoverageTest.kt
 8794aeff3367a56e52595a1668052ceb35b8511429bebbda709f5c88e5c2b985  ./app/src/test/java/com/zadmuslim/app2/BioPromptTest.kt
 3c50f7a7c84dde257d30e141c6155de0afeee3fe75e3fb8844766552c8c02330  ./app/src/test/java/com/zadmuslim/app2/BiometricLockFailClosedTest.kt
 51ffb28f1e67e4e676492d38502ea5b8d2030870032284e84f95b032f0ee83f5  ./app/src/test/java/com/zadmuslim/app2/BookOpenMatrix.kt
@@ -967,7 +968,7 @@ c23ca17165c9cc8f6a3f9addf0925e5130aa0ccc3dd417e12178bbea05068f4f  ./app/src/test
 64fc1307c842371f0efe0a8a4b1ca10a88d77aa78af3f7d879ffc63fd5ea976a  ./app/src/test/java/com/zadmuslim/app2/TopicScreenTest.kt
 fe1cdf00adfdbd8bb5a74724edfbe47c8c866d5f3b26a3aa9a1c008c99d9ecee  ./app/src/test/java/com/zadmuslim/app2/TzOffsetTest.kt
 53eedb79fc4dcb7fd0402ff9350b37d76dee237c24e7fc93b68f37e02892194b  ./app/src/test/java/com/zadmuslim/app2/TzOffsetWiringTest.kt
-f139e03a801dd4c1e45b67e0c72092ec12b085df9d0cd183de18974d9ed3aa9d  ./app/src/test/java/com/zadmuslim/app2/UiTest.kt
+2879f622a7dbc08fbb95683a4b8ef5b46f000a1a782d1d5d0664559bdf1a16af  ./app/src/test/java/com/zadmuslim/app2/UiTest.kt
 6dc8e716e53ab26c2ab0df83e702c9d11cb038a1f2fea8b8a8b927226b1a87f2  ./app/src/test/java/com/zadmuslim/app2/UiTestFast.kt
 0a68ec8249f5e3c7ca4975ecb443a620741f82a4392ac9f116abd68ff6fcc625  ./app/src/test/java/com/zadmuslim/app2/UiTextRulesTest.kt
 6d1a195a4f5ad17a9983ab23aa8d2ad7c381afaa34f8fa77b1e5c73a39e594ea  ./app/src/test/java/com/zadmuslim/app2/Unmeasured.kt
@@ -1150,7 +1151,7 @@ c7074850cd629f769dbf9ad1fa60536a8405339a6ddfb4ae357e7d86b1f54687  ./spelling_log
 0500fbde27b5089d5fd417a11a4835daf0d92804039ac933a35b352a81124cb5  ./src/LIMITS.md
 d867d3f88fa20d7cb936ecd93651adeedf473a6177218cd0987f462ff5511cb6  ./tools/APK_CEILING_MB.txt
 00f4549bdec276b747f6e6850aedf4918ee8fbe15a7ecfc31012eaf8151e6853  ./tools/CATALOGUE_354.tsv
-05daa1a21d0ff095bb3b6cd078f89cde8c475d85e6c78ca7199feb2ba8862e3e  ./tools/CONTENT_BACKLOG.tsv
+fa2298a193f0727ab3783951057f661e6a6885753c08e837bad29e0b02292d38  ./tools/CONTENT_BACKLOG.tsv
 727e28328eb871d5732e6805e01161739ae9efc06d691299dd97de5764bdf4a5  ./tools/DECISIONS.tsv
 05a07ca7d7aaa09f8a36df9674a4bc9880439ad9b67da12cebd2f1550ab84d95  ./tools/DEFECTS.tsv
 d340b9e1e26344918ae0972a221e35a88e13fe4a905c05a5a19d1c3c8b475e3a  ./tools/DRAWABLE_RESERVED.txt
@@ -1175,7 +1176,7 @@ c1236b0beaaa33781c0d569af85a909ad08bed2d39de958ef9a8fd4b953efc38  ./tools/PACK_O
 d5ecbc57f4f2ac311a00a0bbac10e5e2c44d78338573754a4685f9b6754b3476  ./tools/SCREENS_BASELINE.tsv
 2c85f92e90f0f5b21ba5f4ca1449d6ffd3343f74228f2c32c01f475e392443f0  ./tools/SCREENS_REMOVED.tsv
 a70fe34c6de49e63276c957183c70df30e639441b56695ef90c6f27464ea6153  ./tools/SCREENS_SNAP_REPORT.tsv
-58f4e94a0adfe31454e67105fbc06d7fb39e25d3ccbcba15439cf88e1cf49ecc  ./tools/SCREEN_SPECS.tsv
+9f5768ba813a970b940a30b6f6e67e6957f184dcbff14887572bbe38e939c7bd  ./tools/SCREEN_SPECS.tsv
 24bfff87a3fabb62efd54eaf78becce9a4bf948ad8e3fe8159b47324dd0bbdbc  ./tools/SEARCH_LIMITS.md
 2b840aed8e3f6dcc933e62677dd5c0f2a9ea8b2e18a1317fb4b5dadd9421c8e4  ./tools/SOURCE_MATCH_STANDARD.md
 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  ./tools/SPEC_BASELINE.txt
@@ -1359,11 +1360,12 @@ c11c8774eeeb7501f42f63badd3ba2c4537b0ec6c70110c695f32f783c4c069b  ./tools/source
 3d45b9c5899615abe7acfc1d12b60cd3bc10a4e99e936dd58ab1267e25629d42  ./tools/spell/arabic_ortho.py
 1107810190c855e2bfdb9aef6bfb946fb1876ec28712bce43447e4d150ef600e  ./tools/spell/gates_spell.py
 1fff0b290627b658acc203210de2747532d275898477d048430ef0171b026052  ./tools/spell/run_all.sh
-c6d478909b127d22cb73d113f647f05136d217e3d5e7bd0b7d3a0a98d54c73b7  ./tools/spell_apply.py
+0812391f1779eb0de1d98e4c4f154482224584bbe924084a6fa8a1b165856c58  ./tools/spell_apply.py
 6dfa8a227f8ed3defd9f6c6127aee4208b29a05472f57bb364444b6e3178177b  ./tools/spell_audit.py
 c442cc4a913b56e61d740978e14cdb473fb0aa089b23dce33f5c749c88e77832  ./tools/spell_batch.py
 baa7a6d0f6eec879bb8fcba556b0af2e9d08ef5bcb8c2eb2ba71ccb91740ff53  ./tools/spell_freq.json
 8ce7222321b8d1c2760757ebd52dea2b1c0ee6badbd755aa5af05a54e0d21db7  ./tools/spell_manifest_76e92e3.json
+d1b9efea2099050583fce5d3b77081358401d323b68923eac843d4ff8361f09f  ./tools/spell_manifest_baseline.json
 6115102da85486599c76943c0d86fdf480aa4eba80b92b4f5b9b0440426a70a3  ./tools/spell_pairs.json
 4a478c9df88ae499d514657093dd01c856816526c99dc45c1dec95027112dbaa  ./tools/spell_pins.json
 c7e1ea983c3ed27d85118c289814bf86ec21653810e972c7fbcb08a740eeedaf  ./tools/spell_r026_table.tsv

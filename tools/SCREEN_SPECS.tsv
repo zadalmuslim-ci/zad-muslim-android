@@ -3,11 +3,11 @@
 # empty = حالة فراغ معلنة · «نص بديل في الكود» = نص موجود بس مش مربوط بشرط · «غير مقيس» = مفيش دليل
 screen	source	spec	fields	empty
 prayerWeek	val week = PrayerTracker.week() · val total = week.sumOf { r -> r.second.count { it == 1 } } · "آخر ٧ أيام: " + total + " صلاة مسجّلة" · PrayerWeekScreen(dark = dark, · fonts = fonts, · title = "صلاتي هذا الأسبوع", · monthLabel = "إحصاء الشهر الحالي",) في app/src/main/java/com/zadmuslim/app2/PrayerTrackUi.kt:130	spec	—	مفيش تسجيل لسه — سجّل صلاة من الرئيسية
-skinPreviews	previewCount() · SkinCPreviewsGallery() في app/src/main/java/com/zadmuslim/app2/Screens.kt:518	spec	—	غير مقيس: حالة الفراغ جوه SkinCPreviewsGallery — مش معلنة في أول 220 سطر
+skinPreviews	previewCount() · SkinCPreviewsGallery() في app/src/main/java/com/zadmuslim/app2/Screens.kt:542	spec	—	غير مقيس: حالة الفراغ جوه SkinCPreviewsGallery — مش معلنة في أول 220 سطر
 tasbih	val n = tasbihStep(0, 1) · if (n != 1) throw IllegalStateException("عدّاد السبحة مش شغّال") · "عدّاد السبحة جاهز" · TasbihCounterScreen() في app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt:56	spec	—	غير مقيس: حالة الفراغ جوه TasbihCounterScreen — مش معلنة في أول 220 سطر
 settings	SettingsHub() في app/src/main/java/com/zadmuslim/app2/PracticalScreens.kt:21	spec	—	غير مقيس: حالة الفراغ جوه SettingsHub — مش معلنة في أول 220 سطر
-autostart	AutostartScreen() في app/src/main/java/com/zadmuslim/app2/AutostartScreen.kt:34	spec	—	روم مش معروف
-quran	QuranHost(d.quran) في app/src/main/java/com/zadmuslim/app2/MainActivity.kt:502	spec	—	غير مقيس: حالة الفراغ جوه QuranHost — مش معلنة في أول 220 سطر
+autostart	val n = App.ctx?.let { c -> runCatching { OemAutostart.roms(c).size }.getOrDefault(0) } ?: 0 · if (n > 0) "الرومات المدعومة (" + n + ")" else "التشغيل التلقائي" · AutostartScreen() في app/src/main/java/com/zadmuslim/app2/AutostartScreen.kt:34	spec	—	روم مش معروف
+quran	QuranHost(d.quran) في app/src/main/java/com/zadmuslim/app2/MainActivity.kt:510	spec	—	غير مقيس: حالة الفراغ جوه QuranHost — مش معلنة في أول 220 سطر
 duaJami	firstStr(d.dua["cats"])	spec	cats	غير مقيس: حالة الفراغ جوه جسم الشاشة — مش معلنة في أول 220 سطر
 wisdom	need("حكمة", d.ws.size)	spec	—	غير مقيس: حالة الفراغ جوه جسم الشاشة — مش معلنة في أول 220 سطر
 riyad	firstText(d.riyad["chapters"], "title")	spec	chapters · title	غير مقيس: حالة الفراغ جوه جسم الشاشة — مش معلنة في أول 220 سطر
@@ -29,7 +29,7 @@ dedication	need("إهداء", Dedication.LINE.length) · DedicationScreen() في
 changelog	Changelog.entries.first().version · ChangelogScreen() في app/src/main/java/com/zadmuslim/app2/Dedication.kt:70	spec	—	غير مقيس: حالة الفراغ جوه ChangelogScreen — مش معلنة في أول 220 سطر
 muezzin	Muezzins.cached.firstOrNull()?.name ?: Muezzins.originalLabel · MuezzinScreen() في app/src/main/java/com/zadmuslim/app2/MuezzinScreen.kt:182	spec	—	غير مقيس: حالة الفراغ جوه MuezzinScreen — مش معلنة في أول 220 سطر
 bidaya	Books.volumes(Assets.bid, "bidIdx")?.firstOrNull()?.name ?: "" · ملفات: data/bid/bid%02d.js	spec	bidIdx	غير مقيس: حالة الفراغ جوه جسم الشاشة — مش معلنة في أول 220 سطر
-asd	OiBookHost("usdg", "أسد الغابة", "asdlib") في app/src/main/java/com/zadmuslim/app2/OiBookHost.kt:34	spec	—	غير مقيس: حالة الفراغ جوه OiBookHost — مش معلنة في أول 220 سطر
+asd	Oi.load(Assets.oi)?.book("usdg")?.name ?: "" · OiBookHost("usdg", "أسد الغابة", "asdlib") في app/src/main/java/com/zadmuslim/app2/OiBookHost.kt:34	spec	usdg	غير مقيس: حالة الفراغ جوه OiBookHost — مش معلنة في أول 220 سطر
 bz	Fatawa.index(Assets.bz, "bzIndex").orEmpty().probeTitle({ it.file }, { it.title }) · FatawaScreen(Assets.bz, "bzMeta", "bzIndex", "bz", "bz") في app/src/main/java/com/zadmuslim/app2/Fatawa.kt:74	spec	bzIndex	نص بديل في الكود: "تعذّر قراءة فهرس المجموعة"
 bzd	Fatawa.index(Assets.bzd, "bzdIndex").orEmpty().probeTitle({ it.file }, { it.title }) · FatawaScreen(Assets.bzd, "bzdMeta", "bzdIndex", "bzd", "bzd") في app/src/main/java/com/zadmuslim/app2/Fatawa.kt:74	spec	bzdIndex	نص بديل في الكود: "تعذّر قراءة فهرس المجموعة"
 bzj	Fatawa.index(Assets.bzj, "bzjIndex").orEmpty().probeTitle({ it.file }, { it.title }) · FatawaScreen(Assets.bzj, "bzjMeta", "bzjIndex", "bzj", "bzj") في app/src/main/java/com/zadmuslim/app2/Fatawa.kt:74	spec	bzjIndex	نص بديل في الكود: "تعذّر قراءة فهرس المجموعة"
@@ -51,7 +51,7 @@ ayahComplete	AyahCompleteScreen() في app/src/main/java/com/zadmuslim/app2/Ayah
 tafsirCompare	TafsirCompareScreen() في app/src/main/java/com/zadmuslim/app2/TafsirCompareScreen.kt:50	spec	—	نص بديل في الكود: "لا يوجد تفسير لهذه الآية في $title"
 ayahNow	AyahNowScreen() في app/src/main/java/com/zadmuslim/app2/AyahNowScreen.kt:50	spec	—	نص بديل في الكود: "آية واحدة كل مرة — مفيش قايمة تلخبطك."
 ayahframe	need("إطار", MushafFrames.COUNT) · AyahFrameScreen() في app/src/main/java/com/zadmuslim/app2/MushafFrames.kt:131	spec	—	غير مقيس: حالة الفراغ جوه AyahFrameScreen — مش معلنة في أول 220 سطر
-bigclear	BigClearHost() في app/src/main/java/com/zadmuslim/app2/Screens.kt:366	spec	—	غير مقيس: حالة الفراغ جوه BigClearHost — مش معلنة في أول 220 سطر
+bigclear	App.ctx?.let { c -> runCatching { NextPrayer.compute(c).second }.getOrNull() } ?: "الصلاة الجاية" · BigClearHost() في app/src/main/java/com/zadmuslim/app2/Screens.kt:390	spec	—	غير مقيس: حالة الفراغ جوه BigClearHost — مش معلنة في أول 220 سطر
 unifiedSearch	need("مصدر", ZadIndex.labels().size) · UnifiedSearchScreen() في app/src/main/java/com/zadmuslim/app2/UnifiedSearchScreen.kt:59	spec	—	شرط فراغ في الجسم (isEmpty) من غير نص بديل — الفراغ بيترسم فاضي
 hisn	Hisn.chapters().probeTitle({ it.texts.joinToString("") }, { it.title }) · HisnScreen() في app/src/main/java/com/zadmuslim/app2/Hisn.kt:46	spec	—	غير مقيس: حالة الفراغ جوه HisnScreen — مش معلنة في أول 220 سطر
 wd117	Wd117.entries().firstOrNull()?.name ?: "" · Wd117Screen() في app/src/main/java/com/zadmuslim/app2/Sources.kt:72	spec	—	غير مقيس: حالة الفراغ جوه Wd117Screen — مش معلنة في أول 220 سطر
@@ -62,7 +62,7 @@ sirpop139	Folk139.WARNING.take(20) · Folk139Screen() في app/src/main/java/com
 folkSira	FolkSira.available[0].name · FolkSiraScreen() في app/src/main/java/com/zadmuslim/app2/FolkSira.kt:71	spec	—	نص بديل في الكود: "تعذّر تحميل نص السيرة من المكتبة"
 aboutApp	AboutApp.versionLine	spec	—	غير مقيس: حالة الفراغ جوه جسم الشاشة — مش معلنة في أول 220 سطر
 adhkarHisn	AdhkarHost.items().size.toString()	spec	—	غير مقيس: حالة الفراغ جوه جسم الشاشة — مش معلنة في أول 220 سطر
-hajj	HajjGuide.rites(HajjGuide.Track.OMRA).size.toString() + "/" + HajjGuide.rites(HajjGuide.Track.HAJJ).size · HajjHost() في app/src/main/java/com/zadmuslim/app2/Screens.kt:352	spec	—	غير مقيس: حالة الفراغ جوه HajjHost — مش معلنة في أول 220 سطر
+hajj	HajjGuide.rites(HajjGuide.Track.OMRA).size.toString() + "/" + HajjGuide.rites(HajjGuide.Track.HAJJ).size · HajjHost() في app/src/main/java/com/zadmuslim/app2/Screens.kt:376	spec	—	غير مقيس: حالة الفراغ جوه HajjHost — مش معلنة في أول 220 سطر
 masjid	MosqueIndex.ASSET + " " + MosqueIndex.BYTES	spec	—	غير مقيس: حالة الفراغ جوه جسم الشاشة — مش معلنة في أول 220 سطر
 about	AboutPermissions.items[0].title · AboutPermissionsScreen() في app/src/main/java/com/zadmuslim/app2/AboutPermissions.kt:35	spec	—	غير مقيس: حالة الفراغ جوه AboutPermissionsScreen — مش معلنة في أول 220 سطر
 jumua	need("جمعة", Jumua.nextLabel(System.currentTimeMillis()).length) · JumuaScreen() في app/src/main/java/com/zadmuslim/app2/Jumua.kt:32	spec	—	نص بديل في الكود: "تعذّر تسجيل المنبّه على هذا الجهاز"
@@ -81,20 +81,21 @@ licenses	LicencesScreen() في app/src/main/java/com/zadmuslim/app2/Licences.kt:
 guide	need("قسم", Guide.sections(Assets.guide).size)	spec	—	غير مقيس: حالة الفراغ جوه جسم الشاشة — مش معلنة في أول 220 سطر
 emergencyCorner	need("رقم", EmergencyCorner.count()) · EmergencyCornerScreen() في app/src/main/java/com/zadmuslim/app2/EmergencyCorner.kt:133	spec	—	اختر شركتك من القائمة
 themes22	need("سمة", Themes37.all().size) · Themes22Screen() في app/src/main/java/com/zadmuslim/app2/Themes22Screen.kt:29	spec	—	غير مقيس: حالة الفراغ جوه Themes22Screen — مش معلنة في أول 220 سطر
-hifz	HifzReviewScreen() في app/src/main/java/com/zadmuslim/app2/HifzReviewScreen.kt:37	spec	—	اكتب اسم اللي بتحفظه الأول
-khatma	KhatmaScreen() في app/src/main/java/com/zadmuslim/app2/KhatmaScreen.kt:36	spec	—	غير مقيس: حالة الفراغ جوه KhatmaScreen — مش معلنة في أول 220 سطر
+hifz	"مستحق النهاردة: " + ar(Hifz.stats(HifzStore.loadDeck(), HifzStore.today()).due) · HifzReviewScreen() في app/src/main/java/com/zadmuslim/app2/HifzReviewScreen.kt:37	spec	—	اكتب اسم اللي بتحفظه الأول
+khatma	if (HifzStore.loadPlan() == null) "لسه مفيش خطة" else "ورد النهاردة" · KhatmaScreen() في app/src/main/java/com/zadmuslim/app2/KhatmaScreen.kt:36	spec	—	غير مقيس: حالة الفراغ جوه KhatmaScreen — مش معلنة في أول 220 سطر
 takhrij	TakhrijScreen() في app/src/main/java/com/zadmuslim/app2/TakhrijScreen.kt:32	spec	—	نص بديل في الكود: "المطابقة عالية فقط: مفيش تخمين، ومفيش رقم حديث مش من الكتاب."
 gharib	val st = Gharib.stats() · if (st.accepted > 0) "مواد " + ar(st.accepted) else "معجم الغريب" · GharibScreen() في app/src/main/java/com/zadmuslim/app2/Gharib.kt:420	spec	—	شرط فراغ في الجسم (isEmpty) من غير نص بديل — الفراغ بيترسم فاضي
-topicIndex	if (!TopicIndex.isLoaded()) TopicIndex.load() · need("موضوع", TopicIndex.topicCount()) · TopicIndexScreen(dark = dark, fonts = fonts, title = "الفهرس الموضوعي", hint = "اكتب موضوعًا") في app/src/main/java/com/zadmuslim/app2/TopicIndexScreen.kt:53	spec	—	نص بديل في الكود: "مفيش نتيجة — الموضوع ده مش في الفهرس"
 topics	if (!TopicIndex.isLoaded()) TopicIndex.load() · need("موضوع", TopicIndex.topicCount()) · TopicIndexScreen(dark = dark, fonts = fonts, title = "الفهرس الموضوعي", hint = "ابحث في المواضيع") في app/src/main/java/com/zadmuslim/app2/TopicIndexScreen.kt:53	spec	—	نص بديل في الكود: "مفيش نتيجة — الموضوع ده مش في الفهرس"
 numbersVault	val n = zadcore.NumberIndex.scan(Data.quran).size · if (n > 0) ar(n) + " موضع" else "خزانة الأرقام" · NumbersVaultScreen() في app/src/main/java/com/zadmuslim/app2/NumbersScreen.kt:33	spec	—	مفيش ألفاظ عددية مقروءة
 onthisday	OnThisDay.pickFor(AppClock.today())?.title ?: OnThisDay.EMPTY · OnThisDayScreen() في app/src/main/java/com/zadmuslim/app2/OnThisDay.kt:120	spec	—	غير مقيس: حالة الفراغ جوه OnThisDayScreen — مش معلنة في أول 220 سطر
 facts	DailyFacts.pick(AppClock.today())?.title ?: DailyFacts.EMPTY · FactsScreen() في app/src/main/java/com/zadmuslim/app2/DailyFacts.kt:91	spec	—	غير مقيس: حالة الفراغ جوه FactsScreen — مش معلنة في أول 220 سطر
 appIcons	AppIcons.labelOf(AppIcons.current) · AppIconsScreen() في app/src/main/java/com/zadmuslim/app2/AppIconsScreen.kt:42	spec	—	نص بديل في الكود: "اختر أيقونة، بتتغيّر على شاشة التطبيقات على طول"
 calendars	Coptic.monthName(Coptic.fromGregorian(AppClock.gregorianToday())[1]) · CalendarsScreen() في app/src/main/java/com/zadmuslim/app2/Calendars.kt:245	spec	—	غير مقيس: حالة الفراغ جوه CalendarsScreen — مش معلنة في أول 220 سطر
-hijri	need("شهر", d.hij.months.size) · HijriHost() في app/src/main/java/com/zadmuslim/app2/MainActivity.kt:514	spec	—	غير مقيس: حالة الفراغ جوه HijriHost — مش معلنة في أول 220 سطر
-prayer	need("موقّت", PrayerCalc.computeTimes(2026, 1, 1, 30.0444, 31.2357, 2.0, "egypt").size) · PrayerHost() في app/src/main/java/com/zadmuslim/app2/MainActivity.kt:515	spec	—	غير مقيس: حالة الفراغ جوه PrayerHost — مش معلنة في أول 220 سطر
+hijri	need("شهر", d.hij.months.size) · HijriHost() في app/src/main/java/com/zadmuslim/app2/MainActivity.kt:522	spec	—	غير مقيس: حالة الفراغ جوه HijriHost — مش معلنة في أول 220 سطر
+prayer	need("موقّت", PrayerCalc.computeTimes(2026, 1, 1, 30.0444, 31.2357, 2.0, "egypt").size) · PrayerHost() في app/src/main/java/com/zadmuslim/app2/MainActivity.kt:523	spec	—	غير مقيس: حالة الفراغ جوه PrayerHost — مش معلنة في أول 220 سطر
 wird	ar(Store.resume.size) + " موضعًا محفوظًا" · WirdScreen() في app/src/main/java/com/zadmuslim/app2/WirdKhatma.kt:84	spec	—	شرط فراغ في الجسم (isEmpty) من غير نص بديل — الفراغ بيترسم فاضي
 clockdate	AppClock.label(AppClock.get(App.ctx)) · ClockDateScreen() في app/src/main/java/com/zadmuslim/app2/ClockDateScreen.kt:36	spec	—	التاريخ الهجري غير متاح
 deeds	val c = DeedCalendar.civilOf(DeedsStore.today()) · "${ar(c.day)} / ${ar(c.month)} / ${ar(c.year)}" · DeedsScreen() في app/src/main/java/com/zadmuslim/app2/DeedsScreen.kt:51	spec	—	غير مقيس: حالة الفراغ جوه DeedsScreen — مش معلنة في أول 220 سطر
 talqeen	val verses = Data.quran.getOrNull(TALQEEN_DEFAULT_SURAH - 1)?.verses ?: emptyList() · // 2026-12-11: البروب من نفس قرار الشاشة. قبل كده كان بيقول «آية ١ من ١» على سورة فاضية. · if (Talqeen.textAt(verses, 1) == null) Talqeen.emptyReason(TALQEEN_DEFAULT_SURAH) · else Talqeen.counterLabel(Talqeen.start(TALQEEN_DEFAULT_SURAH, verses.size)) · TalqeenScreen() في app/src/main/java/com/zadmuslim/app2/TalqeenScreen.kt:41	spec	—	غير مقيس: حالة الفراغ جوه TalqeenScreen — مش معلنة في أول 220 سطر
+recovery	val steps = RgData.recoverySteps().size · val tracks = RgData.tracks().size · if (steps <= 0 && tracks <= 0) throw IllegalStateException("no recovery content") · "خطوات " + ar(steps) + " · مسارات " + ar(tracks) · RecoveryScreen() في app/src/main/java/com/zadmuslim/app2/RecoveryGuide.kt:129	spec	—	غير مقيس: حالة الفراغ جوه RecoveryScreen — مش معلنة في أول 220 سطر
+guides	val g = RgData.guides() · if (g.isEmpty()) throw IllegalStateException("no guides") · "دليل " + ar(g.size) + " · " + g.first().title · GuidesScreen() في app/src/main/java/com/zadmuslim/app2/RecoveryGuide.kt:244	spec	—	غير مقيس: حالة الفراغ جوه GuidesScreen — مش معلنة في أول 220 سطر

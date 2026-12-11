@@ -312,7 +312,20 @@ object Registry {
                 // 2026-12-11: البروب من نفس قرار الشاشة. قبل كده كان بيقول «آية ١ من ١» على سورة فاضية.
                 if (Talqeen.textAt(verses, 1) == null) Talqeen.emptyReason(TALQEEN_DEFAULT_SURAH)
                 else Talqeen.counterLabel(Talqeen.start(TALQEEN_DEFAULT_SURAH, verses.size))
-            }) { ZadGlassPage { TalqeenScreen() } })
+            }) { ZadGlassPage { TalqeenScreen() } },
+            // 2026-12-11 (جرد الميزات): المحتوى كان مشحون ومفيش شاشة بتعرضه. البروب بيعدّ اللي الشاشة بترسمه
+            // من نفس المصدر (`Data.content["recovery"]` و`content3.js`) — مش نص مكتوب بالإيد.
+            ScreenDef("recovery", "ركن التعافي", {
+                val steps = RgData.recoverySteps().size
+                val tracks = RgData.tracks().size
+                if (steps <= 0 && tracks <= 0) throw IllegalStateException("no recovery content")
+                "خطوات " + ar(steps) + " · مسارات " + ar(tracks)
+            }) { ZadGlassPage { RecoveryScreen() } },
+            ScreenDef("guides", "الأدلة خطوة بخطوة", {
+                val g = RgData.guides()
+                if (g.isEmpty()) throw IllegalStateException("no guides")
+                "دليل " + ar(g.size) + " · " + g.first().title
+            }) { ZadGlassPage { GuidesScreen() } })
         // 2026-12-11: «مدرّب التلقين للأطفال» (b2Talqin) مدخل مولّد بيفتح شاشة أرشيف نصية، مش وضع التلقين.
         // المدخل الحقيقي هو «التلقين» فوق، فالمولّد بيتشال عشان ما يبقاش زرارين بوعدين مختلفين.
         val skip = hand.map { it.id }.toSet() + "b2Talqin"

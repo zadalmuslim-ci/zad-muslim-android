@@ -745,6 +745,20 @@ class UiTest {
         rule.onNodeWithTag("tasbih_count").assertTextEquals("٠")
     }
 
+    @Test fun recoveryShowsStepsFromContent() {
+        openHomeScreen("recovery")
+        rule.onNodeWithTag("recovery_title").assertExists()
+        rule.onNodeWithTag("recovery_step_0").performClick()
+        rule.onNodeWithTag("recovery_body_0").assertExists()
+    }
+
+    @Test fun guidesOpensAStepFromContent() {
+        openHomeScreen("guides")
+        rule.onNodeWithTag("guides_title").assertExists()
+        rule.onNodeWithTag("guide_open_wudu").performClick()
+        rule.onNodeWithTag("guide_step_wudu_0").assertExists()
+    }
+
     @Test fun calcComputesAllFourOpsAndRejectsBadInput() {
         openHomeScreen("calc")
         fun run(a: String, op: String, b: String): String {
