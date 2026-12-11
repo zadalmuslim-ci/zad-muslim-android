@@ -1,0 +1,173 @@
+/* © زاد المسلم · 2026 */
+package com.zadmuslim.app2
+
+import android.content.Context
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.OutlinedTextField
+import com.zadmuslim.app2.ui.Pad
+import java.util.Calendar
+import java.util.Locale
+
+/**
+ * شاشة «مسجدي» (٢٠٢٦-١٢-١١، قرار محمد): الأذان والإقامة جنب بعض، والإقامة **من إدخال المستخدم بس**.
+ *
+ * مفيش رقم إقامة تقديري: أي صلاة مالهاش فرق مسجّل بتظهر «مش معروفة» وسطرها في التنبيه بيتشال.
+ * القائمة اللي تحت اختيار مسجد بس (من ملف OSM الأوفلاين)، ومسافة «الأقرب» من إحداثيات المدينة
+ * اللي المستخدم اختارها للمواقيت — التطبيق مابيقراش الموقع (صفر صلاحية موقع).
+ */
+@Composable
+fun MasjidScreen(onBack: () -> Unit = {}) {
+    val ctx = LocalContext.current
+    var masjid by remember { mutableStateOf(MasjidStore.load(ctx)) }
+    var query by remember { mutableStateOf("") }
+    var picking by remember { mutableStateOf(masjid == null) }
+    val s = PrayerSettings.load(ctx)
+
+    fun setMasjid(next: Masjid?) {
+        masjid = next
+        if (next == null) { MasjidStore.clear(ctx); IqamaAlarms.cancelAll(ctx) }
+        else { MasjidStore.save(ctx, next); IqamaAlarms.armAll(ctx) }
+    }
+
+    Column(Modifier.fillMaxSize().padding(Pad.s16).verticalScroll(rememberScrollState())) {
+        Row {
+            Text("مسجدي", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).testTag("masjid_title"))
+            ZadTextButton({ onBack() }, Modifier.testTag("masjid_back")) { Text("رجوع") }
+        }
+
+        val m = masjid
+        if (m == null) {
+            Text(
+                "مفيش مسجد مسجّل — مفيش فروق إقامة، فالتطبيق بيعرض الأذان بس.",
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(vertical = Pad.s8).testTag("masjid_none"),
+            )
+        } else {
+            Text(m.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = Pad.s4).testTag("masjid_name"))
+            Text(
+                if (m.source == IqamaSource.KNOWN) "الإقامة: فروق مسجدك" else "الإقامة: مش معروفة (ما فيش فروق مسجّلة)",
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(bottom = Pad.s8).testTag("masjid_source"),
+            )
+        }
+
+        // الأذان والإقامة جنب بعض — نفس مصدر الحساب اللي بيغذّي المنبّه.
+        val today = remember {
+            Calendar.getInstance().apply {
+                set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+            }.timeInMillis
+        }
+        val adhans = remember(today, s) { PrayerAlarms.timesFor(today, s) }
+        Row(Modifier.fillMaxWidth().padding(vertical = Pad.s4)) {
+            Text("الصلاة", Modifier.weight(1.2f), style = MaterialTheme.typography.labelMedium)
+            Text("الأذان", Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
+            Text("الإقامة", Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
+        }
+        for (p in PrayerAlarms.PRAYERS) {
+            val adhan = adhans[p]
+            val iqama = if (m == null || adhan == null) null else m.iqamaAt(p, adhan)
+            Row(Modifier.fillMaxWidth().padding(vertical = Pad.s4)) {
+                Text(PrayerAlarms.LABEL[p] ?: p, Modifier.weight(1.2f).testTag("masjid_row_" + p))
+                Text(if (adhan == null) "—" else hhmm(adhan), Modifier.weight(1f).testTag("masjid_adhan_" + p))
+                Text(
+                    if (iqama == null) "مش معروفة" else hhmm(iqama),
+                    Modifier.weight(1f).testTag("masjid_iqama_" + p),
+                )
+            }
+        }
+
+        if (m != null) {
+            Text("عدّل فروق مسجدي", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = Pad.s12).testTag("masjid_edit_title"))
+            Text(
+                "بالدقايق بعد الأذان. الصفر أو «مش محددة» معناه مفيش إقامة معروفة لهذه الصلاة.",
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(bottom = Pad.s4),
+            )
+            for (p in PrayerAlarms.PRAYERS) {
+                Row(Modifier.fillMaxWidth().padding(vertical = Pad.s3)) {
+                    Text(PrayerAlarms.LABEL[p] ?: p, Modifier.weight(1f))
+                    ZadTextButton({ setMasjid(m.withOffset(p, m.offset(p) - 1)) }, Modifier.testTag("masjid_minus_" + p)) { Text("−") }
+                    Text(
+                        if (m.offset(p) == IqamaRules.NONE) "مش محددة" else IqamaRules.label(m.offset(p)),
+                        Modifier.padding(top = Pad.s12).testTag("masjid_off_" + p),
+                    )
+                    ZadTextButton({ setMasjid(m.withOffset(p, m.offset(p) + 1)) }, Modifier.testTag("masjid_plus_" + p)) { Text("+") }
+                }
+            }
+            ZadTextButton({ setMasjid(null); picking = true }, Modifier.testTag("masjid_clear")) { Text("امسح مسجدي") }
+        }
+
+        if (!picking) {
+            ZadTextButton({ picking = true }, Modifier.testTag("masjid_pick_open")) { Text("اختار مسجد تاني") }
+        } else {
+            Text("اختار مسجدك", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = Pad.s12).testTag("masjid_pick_title"))
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                label = { Text("دوّر باسم المسجد") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
+                modifier = Modifier.fillMaxWidth().testTag("masjid_search"),
+            )
+            // 2026-12-11: مسجد المستخدم غالبًا مش في ملف OSM (فاقوس فيها ٨ مساجد في المدينة، ٥ بأسماء)،
+            // فلازم يقدر يضيفه باسمه من غير إحداثيات — الإقامة مش محتاجة إحداثيات أصلًا.
+            if (query.trim().length >= 2) {
+                ZadTextButton({
+                    setMasjid(Masjid(query.trim(), 0.0, 0.0, masjid?.offsets ?: emptyMap()))
+                    picking = false
+                }, Modifier.testTag("masjid_add_named")) { Text("أضف «" + query.trim() + "» كمسجدي") }
+            }
+            val anchorLat = s.lat
+            val anchorLon = s.lng
+            val found = remember(query, anchorLat, anchorLon) {
+                if (query.trim().length >= 2) MosqueIndex.search(ctx, query, anchorLat, anchorLon, 15)
+                else MosqueIndex.nearest(ctx, anchorLat, anchorLon, 12)
+            }
+            Text(
+                if (query.trim().length >= 2) "نتائج البحث" else "أقرب المساجد لمدينتك (" + ar(MosqueIndex.count(ctx)) + " مسجدًا في الملف)",
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(top = Pad.s8).testTag("masjid_list_title"),
+            )
+            for ((mosque, km) in found) {
+                Row(Modifier.fillMaxWidth().padding(vertical = Pad.s3)) {
+                    ZadTextButton({
+                        setMasjid(Masjid(mosque.name.ifBlank { "مسجد بلا اسم" }, mosque.lat, mosque.lon, masjid?.offsets ?: emptyMap()))
+                        picking = false
+                    }, Modifier.weight(1f).testTag("masjid_pick_" + mosque.name.hashCode())) {
+                        Text(mosque.name.ifBlank { "مسجد (بلا اسم)" })
+                    }
+                    Text(String.format(Locale.US, "%.1f كم", km), Modifier.padding(top = Pad.s12), style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            Text(
+                "بيانات المساجد: © OpenStreetMap contributors — رخصة ODbL 1.0. اختيار المسجد بس؛ فروق الإقامة من إدخالك.",
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(top = Pad.s8).testTag("masjid_osm_credit"),
+            )
+        }
+    }
+}
+
+/** ساعة:دقيقة بصيغة ٢٤ ساعة من لحظة حقيقية. */
+private fun hhmm(millis: Long): String {
+    val c = Calendar.getInstance().apply { timeInMillis = millis }
+    return String.format(Locale.US, "%02d:%02d", c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE))
+}

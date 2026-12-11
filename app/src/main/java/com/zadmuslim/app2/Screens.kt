@@ -138,6 +138,7 @@ object Registry {
             ScreenDef("sirpop139", "سير وقصص", { Folk139.WARNING.take(20) }) { Folk139Screen() },
             ScreenDef("folkSira", "السير الشعبية", { FolkSira.available[0].name }) { FolkSiraScreen() },
             ScreenDef("aboutApp", "عن التطبيق", { AboutApp.versionLine }) { ZadGlassPage { AboutAppScreen(onOpen = { Nav.go(it, 1) }) } },
+            ScreenDef("masjid", "مسجدي والإقامة", { MosqueIndex.ASSET + " " + MosqueIndex.BYTES }) { ZadGlassPage { MasjidScreen(onBack = { Nav.go("settings", 1) }) } },
             ScreenDef("zakat", "حاسبة الزكاة", { ZakatCalc.rateText() }) { ZakatHost() },
             ScreenDef("about", "الصلاحيات", { AboutPermissions.items[0].title }) { ZadGlassPage { AboutPermissionsScreen() } },
             ScreenDef("jumua", "تذكير الجمعة", { need("جمعة", Jumua.nextLabel(System.currentTimeMillis()).length) }) { ZadGlassPage { JumuaScreen() } },

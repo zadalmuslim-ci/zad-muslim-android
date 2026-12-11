@@ -734,6 +734,7 @@ class UiTest {
     @Test fun zakatScreenComputesDueFromTypedNumbersAndRefusesWithoutPrice() {
         openHomeScreen("zakat")
         assertEquals("محتاج سعر", tagText("zakat_status"))
+        assertTrue("النصاب لازم يبقى «—» قبل السعر: " + tagText("zakat_nisab"), tagText("zakat_nisab").contains("—"))
         fun fill(tag: String, v: String) {
             rule.onNodeWithTag(tag).performScrollTo()
             rule.onNodeWithTag(tag).performTextClearance()
@@ -747,14 +748,6 @@ class UiTest {
         assertTrue("النصاب لازم يكون الأقل (الفضة): " + tagText("zakat_nisab"), tagText("zakat_nisab").contains("٢٠٬٨٢٥"))
     }
 
-    // «عن التطبيق»: كل مدخل موجود، ومدخل سجل التغييرات بيفتح شاشته فعلًا.
-    @Test fun aboutAppPageShowsVersionDedicationSourcesAndChanges() {
-        openHomeScreen("aboutApp")
-        for (t in listOf("aboutapp_head", "aboutapp_version", "aboutapp_dedication", "aboutapp_sources", "aboutapp_changes")) rule.onNodeWithTag(t).assertExists()
-        rule.onNodeWithTag("aboutapp_open_changelog").performClick()
-        rule.onNodeWithTag("aboutapp_head").assertDoesNotExist()
-    }
-
     // الوضع الكبير: الأهداف الضخمة الثلاثة موجودة، والخروج بيرجّع الوضع العادي فعلًا (الشاشة بتختفي).
     @Test fun bigClearShowsTheThreeBigTargetsAndLeavesTheNormalMode() {
         openHomeScreen("bigclear")
@@ -763,6 +756,23 @@ class UiTest {
         rule.onNodeWithTag("bigclear_exit").performClick()
         rule.onNodeWithTag("bigclear_next").assertDoesNotExist()
         assertTrue("الخروج بيطفي الوضع الكبير", !BigClearPrefs.isOn())
+    }
+
+    // «عن التطبيق»: كل مدخل موجود، ومدخل سجل التغييرات بيفتح شاشته فعلًا.
+    @Test fun aboutAppPageShowsVersionDedicationSourcesAndChanges() {
+        openHomeScreen("aboutApp")
+        for (t in listOf("aboutapp_head", "aboutapp_version", "aboutapp_dedication", "aboutapp_sources", "aboutapp_changes")) rule.onNodeWithTag(t).assertExists()
+        rule.onNodeWithTag("aboutapp_open_changelog").performClick()
+        rule.onNodeWithTag("aboutapp_head").assertDoesNotExist()
+    }
+
+    // مواقيت المسجد: الشاشة بتفتح، الخمس صلوات معروضين، والرجوع بيرجّع للهوم.
+    @Test fun masjidScreenShowsItsFiveRowsAndReturns() {
+        openHomeScreen("masjid")
+        rule.onNodeWithTag("masjid_title").assertExists()
+        for (p in listOf("fajr", "dhuhr", "asr", "maghrib", "isha")) rule.onNodeWithTag("masjid_row_$p").assertExists()
+        rule.onNodeWithTag("masjid_back").performClick()
+        rule.onNodeWithTag("masjid_title").assertDoesNotExist()
     }
 
     @Test fun tasbihCountsUndoesAndResets() {

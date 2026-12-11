@@ -73,6 +73,18 @@ class AlarmReceiver : BroadcastReceiver() {
         if (intent.action == FridayScheduler.ACTION_FRIDAY) {
             FridayScheduler.notifyFriday(context); FridayScheduler.armNext(context); return
         }
+        // إقامة المسجد: فرع مستقل بيخرج قبل مسار الأذان — إشعار بس، بلا خدمة وبلا صوت.
+        // الأذان بيفتح الخدمة الأمامية للصوت؛ الإقامة مش محتاجة صوت، فمفيش استيقاظ زيادة.
+        val iq = IqamaAlarms.prayerOf(intent.action)
+        if (iq != null) {
+            Guard.safe("iqama-receive", Unit) {
+                App.boot(context)
+                IqamaAlarms.ensureChannel(context)
+                IqamaAlarms.notifyIqama(context, iq)
+                IqamaAlarms.armAll(context)
+            }
+            return
+        }
         // تنبيه «قبل الأذان»: فرع مستقل بيخرج قبل مسار الأذان — إشعار بس، بلا خدمة وبلا صوت.
         val pre = PrayerAlarms.prayerOfPre(intent.action)
         if (pre != null) {

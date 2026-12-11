@@ -27,7 +27,8 @@ class BehaviorCoverageTest {
         "folkSira" to "folkSiraOffersOnlyCleanTextAndRefusesScans",
         "zakat" to "zakatScreenComputesDueFromTypedNumbersAndRefusesWithoutPrice",
         "bigclear" to "bigClearShowsTheThreeBigTargetsAndLeavesTheNormalMode",
-        "aboutApp" to "aboutAppPageShowsVersionDedicationSourcesAndChanges"
+        "aboutApp" to "aboutAppPageShowsVersionDedicationSourcesAndChanges",
+        "masjid" to "masjidScreenShowsItsFiveRowsAndReturns"
     )
     private val ui = File("src/test/java/com/zadmuslim/app2/UiTest.kt").readText()
     // 2026-12-11: الشاشة الموصوفة بتتسجّل بـ`SpecRegistry.of("id")` كمان، وإلا هتتعدّ مش مسجّلة.
