@@ -49,6 +49,10 @@ MAX_TOTAL = 2 ** 31 - 1          # ZpkReader بيرفض أي total فوق كده
 MAX_PAD_GAP = 1 << 20
 MAX_PATH = 512
 MAX_POOL_ENTRY = 1024
+# 2026-12-11: سقف المدخل الواحد. القارئ بيرفض أي مدخل فوق ربع ذاكرة العملية (EntryCap)، فالكتاب الكبير
+# بيختفي على الأجهزة الضعيفة بدل ما يفتح. السقف هنا ٨ ميجا عند البناء — **رفض**، مش تحذير: كتاب ٣٫٥ مليون
+# كلمة (~٢١ ميجا) لازم يتقسم أجزاء `<bookId>__p01` قبل ما يدخل الحزمة، وإلا بيوصل المستخدم ملف ما يفتحش.
+MAX_ENTRY = 8 << 20
 
 
 # ---------------------------------------------------------------- قواعد المسار (نفس okPath في القارئ)
@@ -276,7 +280,8 @@ class Chunker:
             del self.buf[:]
 
 
-def build(entries, out_path, cs=2 << 20, preset=6, version=2, pack_id='', dek=None, index_out=None):
+def build(entries, out_path, cs=2 << 20, preset=6, version=2, pack_id='', dek=None, index_out=None,
+          max_entry=MAX_ENTRY):
     """entries: [(path, opener)] بترتيب نهائي، opener() بيرجّع مكرر بايتات (أو bytes).
     بيرجّع (rows, stats): rows = [(path, sha256, bytes)] بالترتيب، stats = أرقام للطباعة."""
     tmp = out_path + '.tmp'
@@ -300,6 +305,14 @@ def build(entries, out_path, cs=2 << 20, preset=6, version=2, pack_id='', dek=No
                 c = zlib.crc32(block, c)
                 n += len(block)
                 ch.feed(block)
+            if n > max_entry:
+                d, base = os.path.split(path)
+                stem, ext = os.path.splitext(base)
+                d = (d + '/') if d else ''
+                raise SystemExit('entry too large: %s is %.2f MB, the cap is %.0f MB — split it into parts '
+                                 '(%s%s__p01%s, %s%s__p02%s, ...) before packing'
+                                 % (path, n / 1048576.0, max_entry / 1048576.0,
+                                    d, stem, ext, d, stem, ext))
             total += n
             files.append((path, start, n, c & 0xffffffff))
             rows.append((path, h.hexdigest(), n))
@@ -395,6 +408,8 @@ def main():
     ap.add_argument('--index-out', default='')
     ap.add_argument('--chunk-size', type=int, default=2 << 20)
     ap.add_argument('--preset', type=int, default=6)
+    ap.add_argument('--max-entry', type=int, default=MAX_ENTRY,
+                    help='سقف المدخل الواحد بالبايت (افتراضي 8 ميجا) — فوقه البناء يرفض ويقول المسار والحجم')
     ap.add_argument('--verify', action='store_true', help='round-trip: الباك الجديد يتقرا ويتقارن بالبصمات')
     ap.add_argument('--repro', action='store_true', help='ابني مرتين وقارن البايتات')
     ap.add_argument('--keep-order', action='store_true',
@@ -474,7 +489,7 @@ def main():
 
     t0 = __import__('time').time()
     rows, stats = build(entries, a.out, cs=a.chunk_size, preset=a.preset,
-                        version=2, index_out=a.index_out)
+                        version=2, index_out=a.index_out, max_entry=a.max_entry)
     dt = __import__('time').time() - t0
     pack_sha = sha256_file(a.out)
 
