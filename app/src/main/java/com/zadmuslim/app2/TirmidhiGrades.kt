@@ -38,7 +38,7 @@ object TirmidhiGrades {
         if (loaded) return map
         synchronized(this) {
             if (loaded) return map
-            val js = try { source(FILE) } catch (e: Exception) { null }
+            val js = try { source(FILE) } catch (e: Exception) { ErrLog.log("tirmidhi.source", FILE + ": " + e.javaClass.simpleName + " — " + e.message); null }
             if (js == null) {
                 stats = Stats("—", 0, 0, 0, "الملف غير موجود: " + FILE)
                 loaded = true

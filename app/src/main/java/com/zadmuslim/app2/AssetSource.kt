@@ -33,10 +33,10 @@ class AssetSource(private val ctx: Context) : ByteSource {
 
     private fun walk(dir: String, into: MutableSet<String>, depth: Int) {
         if (depth > 12) return
-        val kids: Array<String> = try { ctx.assets.list(dir) } catch (t: Throwable) { null } ?: return
+        val kids: Array<String> = try { ctx.assets.list(dir) } catch (t: Throwable) { ErrLog.log("asset.walk", "list(\"" + dir + "\") failed: " + t.javaClass.simpleName); null } ?: return
         for (k in kids) {
             val path = if (dir.isEmpty()) k else "$dir/$k"
-            val sub: Array<String>? = try { ctx.assets.list(path) } catch (t: Throwable) { null }
+            val sub: Array<String>? = try { ctx.assets.list(path) } catch (t: Throwable) { ErrLog.log("asset.walk", "list(\"" + path + "\") failed: " + t.javaClass.simpleName); null }
             if (sub != null && sub.isNotEmpty()) walk(path, into, depth + 1)
             into.add(path)
         }

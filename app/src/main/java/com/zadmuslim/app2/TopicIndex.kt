@@ -318,7 +318,10 @@ object TopicIndex {
         if (bytes.size != BYTES) { loadFault = "حجم غير مطابق: ${bytes.size} بدل $BYTES"; return false }
         val sha = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
         if (!sha.equals(SHA256, ignoreCase = true)) { loadFault = "بصمة غير مطابقة: $sha"; return false }
-        return try { model = parse(text); true } catch (e: Exception) { loadFault = "فك الترميز فشل: ${e.message}"; false }
+        return try { model = parse(text); true } catch (e: Exception) {
+            ErrLog.log("topic.parse", "parse failed: " + e.javaClass.simpleName + " — " + e.message)
+            loadFault = "فك الترميز فشل: ${e.message}"; false
+        }
     }
 
     /** عدد المواضيع اللي بتطابق استعلام — العدّاد اللي الشاشة بتعرضه قبل ما تفتح. */

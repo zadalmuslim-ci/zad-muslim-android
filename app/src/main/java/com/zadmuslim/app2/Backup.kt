@@ -142,6 +142,7 @@ object Backup {
         val obj = try {
             BJson.parse(payload).asObj()
         } catch (e: BJsonError) {
+            ErrLog.log("backup.parse", "payload is not JSON: " + (e.message ?: e.javaClass.simpleName))
             null
         } ?: return reject(BackupMessages.badJson(null))
 
@@ -222,6 +223,7 @@ object Backup {
         val head = try {
             BJson.parse(body).asObj()
         } catch (e: BJsonError) {
+            ErrLog.log("backup.open", "sealed body head is not JSON: " + (e.message ?: e.javaClass.simpleName))
             null
         } ?: return null
         if (head.str("mode") != "password") return null

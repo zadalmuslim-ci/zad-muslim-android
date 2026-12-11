@@ -106,7 +106,7 @@ object CorpusSearchIndex {
     fun search(query: String, limit: Int = 40): SearchResult? {
         val s = searcher ?: return null
         if (query.trim().length < 2) return null
-        return try { s.search(query, limit) { doc -> textOf(doc) } } catch (e: Throwable) { null }
+        return try { s.search(query, limit) { doc -> textOf(doc) } } catch (e: Throwable) { ErrLog.log("search.run", "query failed: " + e.javaClass.simpleName + " — " + e.message); null }
     }
 
     /** اسم الكتاب لرقم الفقرة (رقم الفهرس جوه [books] اللي اتبنى عليه). */
@@ -144,7 +144,7 @@ object CorpusSearchIndex {
             val b = books.getOrNull(book) ?: return null
             secs = try {
                 if (b.src == "direct") Direct.sections(b, BookVolume(vol, "", emptyList())) else Oi.sections(b, vol)
-            } catch (e: Exception) { null } ?: return null
+            } catch (e: Exception) { ErrLog.log("search.sections", "book " + book + " volume " + vol + " failed: " + e.javaClass.simpleName); null } ?: return null
             synchronized(sectionCache) { sectionCache[key] = secs }
         }
         return secs.getOrNull(idx.section(doc))

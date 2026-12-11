@@ -34,7 +34,10 @@ object LazyData {
             }
             Result.Ok(out.toByteArray())
         }
-    } catch (e: Exception) { Result.Bad("decode failed: " + e.javaClass.simpleName) }
+    } catch (e: Exception) {
+        ErrLog.log("lazy.decode", "decode failed: " + e.javaClass.simpleName + " — " + e.message)
+        Result.Bad("decode failed: " + e.javaClass.simpleName)
+    }
     /** FailClosed: any mismatch returns Bad and nothing is cached. */
     fun load(key: String, compressed: ByteArray, expectedSha: String?): Result {
         cache[key]?.let { return Result.Ok(it) }

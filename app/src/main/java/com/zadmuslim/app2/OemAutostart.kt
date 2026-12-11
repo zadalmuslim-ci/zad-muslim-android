@@ -133,6 +133,7 @@ object OemAutostart {
         val bat = try {
             pm?.isIgnoringBatteryOptimizations(ctx.packageName) ?: false
         } catch (e: Exception) {
+            ErrLog.log("oem.battery", "isIgnoringBatteryOptimizations failed: " + e.javaClass.simpleName)
             false
         }
         return listOf(

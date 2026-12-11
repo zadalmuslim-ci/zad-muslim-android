@@ -73,7 +73,7 @@ object Gharib {
         if (loaded) return list
         synchronized(this) {
             if (loaded) return list
-            val js = try { source(FILE) } catch (e: Exception) { null }
+            val js = try { source(FILE) } catch (e: Exception) { ErrLog.log("gharib.source", FILE + ": " + e.javaClass.simpleName + " — " + e.message); null }
             if (js == null) {
                 stats = Stats("—", 0, 0, 0, "الملف غير موجود: " + FILE)
                 loaded = true
