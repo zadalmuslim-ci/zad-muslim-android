@@ -1,10 +1,11 @@
 76388a88f68451559029ca05cb64c8370dc62ce1d0dd2343c597ae1b5aca35cc  ./.github/workflows/ci-apk.yml
 3f3eca57d096979e8a0a22a2c694e30e243097cf86702296023e89fbf8c24f5e  ./.github/workflows/ci.yml
-0230d3723dad8393f39dc2a2acaf65af6d60a49d684fc9c1b5fbd306020c0270  ./.github/workflows/emulator.yml
+aaa72dc97feaaec4cfe5fcd9459e4ecc8f6c5eccff47a2f0dcc576adf7add36c  ./.github/workflows/emulator.yml
 28167e16e18a49d20ebaccd9743f4d83b9e892c677dcd8655a49a5a3409d5521  ./.github/workflows/gates.yml
 c17818f5259bbfab83527a3356ab226999fde85cdac440e6b23837f6eec12269  ./.github/workflows/measures.yml
 f7a56b4d4571d284c19fc3d75f6790a7c3ed614b59c6af8709c5a2dccefe29ec  ./.github/workflows/motion.yml
 5ab7da7bd4d970809b0a68f99126fb266635a8921331c3700a9dfb69be961703  ./.github/workflows/release-size.yml
+5c5456844009a1a1acbfc1f15fa4f519476a1b90a08806c58bd4bf3eaa3a58df  ./.github/workflows/single-test.yml
 aed94b8aa553a645be1c1ee97ef4aadd86f2a5f7eb1b2428aa0f9dfc2d138c21  ./.github/workflows/spell-report.yml
 05b9a95b001a16f0e71426b11510f0aa10782db6facb5eb5b8d1725dc004ffaa  ./.github/workflows/verify.yml
 77003c89d1580af97ba4ebbc048c444f4943dea80e658f048994c4232cd3365f  ./.gitignore
@@ -23,7 +24,7 @@ b68b1f9f112cbb30859a85ca9a5181bd90a4fb89ab81dfbcc1e90f8e886b99e9  ./RESULTS/perf
 4018004be2b3bf034c358308cf7759812ffefb2b2da5922f6189235259b5fa15  ./app/src/androidTest/java/com/zadmuslim/app2/HarmonyProbeActivity.kt
 f689525dd25ca4ac6319f7e62fccf21bd3e40b5d467750ff43686f4cca7bc83a  ./app/src/androidTest/java/com/zadmuslim/app2/MushafPageLinesTest.kt
 90660e1a2d6104fc592928ecb7da0ce2ee12135b81e7517a243073402b77b4f4  ./app/src/androidTest/java/com/zadmuslim/app2/ZadDesignSweepTest.kt
-be0ef5449f07f71f52b7db08c4ca693197fcaf9015007c6bf947b6c3b95f97a0  ./app/src/androidTest/java/com/zadmuslim/app2/ZadLiveSweepTest.kt
+8842ba899fdf439ad06d8856199a1b73d01e9a44efb330733fd02eff2255c1f4  ./app/src/androidTest/java/com/zadmuslim/app2/ZadLiveSweepTest.kt
 f4b42f7424969c6163c7d488e5d948f23dc869bd3342a38f30933ea3f8f1634d  ./app/src/main/AndroidManifest.xml
 a85f5f797763e90c58a0444815635a9c67e8e3c0f89914df83be7583c4ab12d1  ./app/src/main/assets/LICENSES.txt
 f67f93390ca5bfd45f2d2684c0bb881e665625fb4255d5ca0aed366066e5fc50  ./app/src/main/assets/MISSING_BOOKS.txt

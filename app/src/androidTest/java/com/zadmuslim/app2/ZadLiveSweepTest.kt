@@ -94,7 +94,11 @@ class ZadLiveSweepTest {
 
         assertEquals("اتجاه التخطيط لازم Rtl لكل التطبيق", LayoutDirection.Rtl, rootNode.layoutInfo.layoutDirection)
 
-        val only = System.getProperty("zad.screens")?.split(',')?.filter { it.isNotBlank() }
+        // الفلتر كان بيقرا System.getProperty بس، والـinstrumentation args مش بتوصل كده —
+        // فكل تشغيل كان بيلف على كل الشاشات. الاتنين بيتقروا دلوقتي.
+        val only = (System.getProperty("zad.screens")
+            ?: androidx.test.platform.app.InstrumentationRegistry.getArguments().getString("zad.screens"))
+            ?.split(',')?.filter { it.isNotBlank() }
         val defs = Registry.all().filter { only == null || it.id in only }
         rows.add("screen,font_scale,density,clipped_text,outside_root,small_touch,clickables,back_on_right,body_threw")
 
