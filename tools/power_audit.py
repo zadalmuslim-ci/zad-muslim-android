@@ -246,11 +246,17 @@ def facts(root):
     # startForegroundService بسبب مكتوب: خدمة أذان أمامية — إشعار دائم فيه زرار إيقاف، مطلوبة من أندرويد ١٤.
     # أي ملف تاني فيه النداءين دول = ممنوع زي الأول.
     FOREGROUND_CALLS = ("startForeground(", "startForegroundService(")
+    # 2026-12-11 (قرار المالك): `postDelayed` في AdhanService هو سقف أمان ٨ دقايق بيقفل الخدمة
+    # لو المشغّل ما بلّغش بالانتهاء — مؤقت واحد مرة واحدة، مش polling ولا إيقاظ دوري.
+    # الاستثناء للملف ده بس، وأي ملف تاني فيه postDelayed يفضل مرفوض.
+    TIMER_CALLS = ("postDelayed(", "sendMessageDelayed(", "sendMessageAtTime(", "postAtTime(", "HandlerThread")
     for name, t in sources_ns.items():
         for b in BANNED:
             if b not in t:
                 continue
             if b in FOREGROUND_CALLS and any(s + ".kt" == name for s in ALLOWED_SERVICES):
+                continue
+            if b in TIMER_CALLS and name == "AdhanService.kt":
                 continue
             banned.append(name + ":" + b)
 

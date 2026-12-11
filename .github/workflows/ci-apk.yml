@@ -21,7 +21,9 @@ on:
 
 concurrency:
   group: ci-apk-${{ github.ref }}
-  cancel-in-progress: true
+  # 2026-12-11: كان true، فكل دفع جديد كان بيلغي التشغيل اللي قبله في نصّه — ١٧ تشغيل
+  # لـciTest، صفر نجاح، ١٢ ملغي. الدقايق على ريبو عام ببلاش، فالرن يتكمّل.
+  cancel-in-progress: false
 
 jobs:
   ci-apk:
