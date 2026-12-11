@@ -105,7 +105,13 @@ object Registry {
                 ZadGlassPage { TasbihCounterScreen() }
             },
             ScreenDef("settings", "الإعدادات", { "الإعدادات" }) { ZadGlassPage { SettingsHub() } },
-            ScreenDef("autostart", "التشغيل التلقائي", { "التشغيل التلقائي" }) { ZadGlassPage { AutostartScreen() } },
+            // 2026-12-11: بروب بيانات بدل نص ثابت — عدد الرومات المدعومة اللي الشاشة بتعرضه في
+            // `autostart_roms` (AutostartScreen.kt:187). `App.ctx` ممكن يكون null وقت بناء السجل،
+            // فبنرجع لعنوان الشاشة اللي مطبوع في نفس الشاشة (سطر ٦٤) — الاتنين بيظهروا، فالتست مش بيتأثر.
+            ScreenDef("autostart", "التشغيل التلقائي", {
+                val n = App.ctx?.let { c -> runCatching { OemAutostart.roms(c).size }.getOrDefault(0) } ?: 0
+                if (n > 0) "الرومات المدعومة (" + n + ")" else "التشغيل التلقائي"
+            }) { ZadGlassPage { AutostartScreen() } },
             // «أدوات» كانت مواصفة كاملة في SpecRegistry ومش موصولة بالشجرة (DEFECTS.tsv).
             SpecRegistry.of("tools"),
             SpecRegistry.of("calc"),
@@ -154,7 +160,10 @@ object Registry {
             // والشاشة بتفتح الكتاب من صفّه في الكتالوج، وبتقول «يتطلب استيراد المكتبة» لو الحزمة لسه مااستوردتش.
             // 2026-12-11: `usdg` اتشال من الكتالوج (ملفاته `data/asd/asd01..34.js` مش موجودة؛ الموجود `asd_index.js` فهرس).
             // البروب نص ثابت مش مفتاح ميت، والشاشة بتعرض كارت «الكتاب مش جاهز» لحد ما الكتاب يوصل الحزمة.
-            ScreenDef("asd", "أسد الغابة", { "أسد الغابة" }) { OiBookHost("usdg", "أسد الغابة", "asdlib") },
+            // 2026-12-11: كان نصًا ثابتًا، وأخوه `bukhari` بيقرا اسم الكتاب من الكتالوج (`Oi.load`).
+            // بقى نفس النوع: الاسم من الكتالوج، ولو الكتالوج مش محمّل بيرجع فراغ (و`asd` مسجّل في
+            // `allowedMissing` بسببه، زي باقي كتب المكتبة).
+            ScreenDef("asd", "أسد الغابة", { Oi.load(Assets.oi)?.book("usdg")?.name ?: "" }) { OiBookHost("usdg", "أسد الغابة", "asdlib") },
             ScreenDef("bz", "مجموع فتاوى ومقالات الشيخ ابن باز", { Fatawa.index(Assets.bz, "bzIndex").orEmpty().probeTitle({ it.file }, { it.title }) }) { FatawaScreen(Assets.bz, "bzMeta", "bzIndex", "bz", "bz") },
             ScreenDef("bzd", "فتاوى الدروس", { Fatawa.index(Assets.bzd, "bzdIndex").orEmpty().probeTitle({ it.file }, { it.title }) }) { FatawaScreen(Assets.bzd, "bzdMeta", "bzdIndex", "bzd", "bzd") },
             ScreenDef("bzj", "فتاوى الجامع الكبير", { Fatawa.index(Assets.bzj, "bzjIndex").orEmpty().probeTitle({ it.file }, { it.title }) }) { FatawaScreen(Assets.bzj, "bzjMeta", "bzjIndex", "bzj", "bzj") },
@@ -176,7 +185,12 @@ object Registry {
             ScreenDef("tafsirCompare", "مقارنة التفاسير", { "1. ${quranFirst()}" }) { TafsirCompareScreen() },
             ScreenDef("ayahNow", "آية اللحظة", { "خايف" }) { AyahNowScreen() },
             ScreenDef("ayahframe", "إطار مشاركة الآية", { need("إطار", MushafFrames.COUNT) }) { ZadGlassPage { AyahFrameScreen() } },
-            ScreenDef("bigclear", "الوضع الكبير", { "الصلاة الجاية" }) { BigClearHost() },
+            // 2026-12-11: بروب بيانات: وقت الصلاة الجاية اللي الشاشة بتطبعه في `bigclear_next_time`.
+            // نفس تعبير الشاشة (`NextPrayer.compute`)، ولو `App.ctx` مش متاح بنرجع للعنوان المطبوع
+            // (`nextLabel` = «الصلاة الجاية» في BigClearMode.kt:104).
+            ScreenDef("bigclear", "الوضع الكبير", {
+                App.ctx?.let { c -> runCatching { NextPrayer.compute(c).second }.getOrNull() } ?: "الصلاة الجاية"
+            }) { BigClearHost() },
             ScreenDef("unifiedSearch", "بحث شامل", { need("مصدر", ZadIndex.labels().size) }) { ZadGlassPage { UnifiedSearchScreen() } },
             ScreenDef("hisn", "حصن المسلم", { Hisn.chapters().probeTitle({ it.texts.joinToString("") }, { it.title }) }) { HisnScreen() },
             ScreenDef("wd117", "ويكي بيانات", { Wd117.entries().firstOrNull()?.name ?: "" }) { Wd117Screen() },
@@ -235,28 +249,24 @@ object Registry {
             ScreenDef("emergencyCorner", "ركن الطوارئ", { need("رقم", EmergencyCorner.count()) }) { ZadGlassPage { EmergencyCornerScreen() } },
             ScreenDef("themes22", "السمات", { need("سمة", Themes37.all().size) }) { ZadGlassPage { Themes22Screen() } },
             // 2026-12-11: الورد والخطة بيتخزنوا في المخزن المشفر، فمحتواهم مش من الأصول.
-            ScreenDef("hifz", "ورد المراجعة", { "ورد المراجعة" }) { ZadGlassPage { HifzReviewScreen() } },
-            ScreenDef("khatma", "خطة الختمة", { "خطة الختمة" }) { ZadGlassPage { KhatmaScreen() } },
-            ScreenDef("takhrij", "تخريج الحديث", { "تخريج الحديث" }) { ZadGlassPage { TakhrijScreen() } },
+            // 2026-12-11: البروب كان نصًا ثابتًا («ورد المراجعة»)، والرقم اللي على الشاشة (`hifz_due_count`)
+            // حالة حقيقية من السجل. بقى من نفس المصدر اللي الشاشة بتقرا منه: مستحق النهاردة من الـdeck.
+            ScreenDef("hifz", "مراجعة المحفوظ", {
+                "مستحق النهاردة: " + ar(Hifz.stats(HifzStore.loadDeck(), HifzStore.today()).due)
+            }) { ZadGlassPage { HifzReviewScreen() } },
+            // 2026-12-11: بروب حالة معلنة بدل نص ثابت: «لسه مفيش خطة» (khatma_empty) أو «ورد النهاردة»
+            // (khatma_portion_head) — الاتنين مطبوعين على الشاشة، فالتست بيمسك إن الشاشة بتعرض حالتها.
+            ScreenDef("khatma", "خطة الختمة", {
+                if (HifzStore.loadPlan() == null) "لسه مفيش خطة" else "ورد النهاردة"
+            }) { ZadGlassPage { KhatmaScreen() } },
+            // 2026-12-11: «تخريج الحديث» كان عنوانًا مكررًا للشاشة. الحالة المعلنة على الشاشة هي
+            // «اكتب حديثًا أو جزءًا منه» (sub العنوان، `TakhrijScreen.kt:62`) — البروب بقى عليها.
+            ScreenDef("takhrij", "تخريج الحديث", { "اكتب حديثًا أو جزءًا منه" }) { ZadGlassPage { TakhrijScreen() } },
             // معجم الغريب: الشكل من نفس الملف المشحون (data/gharib6.js)، والبروب من عدّاد القارئ نفسه.
             ScreenDef("gharib", "معجم الغريب", {
                 val st = Gharib.stats()
                 if (st.accepted > 0) "مواد " + ar(st.accepted) else "معجم الغريب"
             }) { ZadGlassPage { GharibScreen() } },
-            // فهرس موضوعي: الشاشة فوق القارئ المبني (data/topic_index.js · ٣٠٠ موضوع). البروب عنوان ثابت
-            // لأن التحميل بيحصل بعد أول فريم؛ الأرقام الحقيقية على الشاشة نفسها (topic_status).
-            // الفهرس الموضوعي: موضوع → نتيجة في مجموعتها → النص. ٣ مجموعات بعدّاد، والعدد من الفهرس مش ثابت.
-            ScreenDef("topicIndex", "الفهرس الموضوعي", {
-                if (!TopicIndex.isLoaded()) TopicIndex.load()
-                need("موضوع", TopicIndex.topicCount())
-            }) {
-                ZadGlassPage {
-                    val dark = Theme22Material.active().mode == "dark"
-                    val fonts = rememberSkinCFonts()
-                    TopicIndexScreen(dark = dark, fonts = fonts, title = "الفهرس الموضوعي", hint = "اكتب موضوعًا")
-                }
-            },
-            // النسخة اللي بتبحث في المواضيع وتفتح الآية/الحديث/الباب.
             ScreenDef("topics", "الفهرس الموضوعي", {
                 if (!TopicIndex.isLoaded()) TopicIndex.load()
                 need("موضوع", TopicIndex.topicCount())
@@ -285,7 +295,7 @@ object Registry {
             // 2026-12-11: الشاشتان كانتا مولّدتين بلا مدخل في screens_snap (بتظهر «تعذّر تحميل محتوى هذه الشاشة»).
             // بقوا شاشتين حقيقيتين: الخطة بتتحسب من عدد صفحات المصحف المشحون، والورد من مواضع القراءة المحفوظة،
             // والضغط على أي صف بيفتح المصحف على الصفحة الصح (Nav.go("mushaf", page)).
-            ScreenDef("wird", "ورد المراجعة", { ar(Store.resume.size) + " موضعًا محفوظًا" }) { WirdScreen() },
+            ScreenDef("wird", "ورد القراءة", { ar(Store.resume.size) + " موضعًا محفوظًا" }) { WirdScreen() },
             // أمر ٤ ديسمبر ٢٠٢٦: تعديل يدوي للساعة، ولليوم الهجري والميلادي.
             ScreenDef("clockdate", "الساعة والتاريخ", { AppClock.label(AppClock.get(App.ctx)) }) { ZadGlassPage { ClockDateScreen() } },
             // 2026-12-11: خزنة الأعمال كانت مبنية وموجودة في الشجرة بس مفيش مدخل ليها — الشاشة ماكانتش بتتفتح من أي مكان.

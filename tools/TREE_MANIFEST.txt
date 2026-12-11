@@ -502,7 +502,7 @@ ae816dd7194784b4c248a0c2cc1749c54352af32403e3168a4555cf4580712d2  ./app/src/main
 d94ea9563d03ff2d2204969647432e1330a406548044975778ef6da5eb8fe58f  ./app/src/main/java/com/zadmuslim/app2/Rijal.kt
 279992a718a85dabe524692ebd760accc294e13a7f01e610e649eac87a479da4  ./app/src/main/java/com/zadmuslim/app2/SafeRead.kt
 dacbe8a7e3b46293c16410cb839146b69ddedd15eddf7f11ee9f7125a4b07873  ./app/src/main/java/com/zadmuslim/app2/SafeState.kt
-3779abc1b96e10617fd73cf7f0d606d63997ad8371e57ba925758e93dd403f6b  ./app/src/main/java/com/zadmuslim/app2/Screens.kt
+87c23c68f7ae5435557117b20b4fdc444888b1f692f32b2d229121d0edf46b5d  ./app/src/main/java/com/zadmuslim/app2/Screens.kt
 50d6a5023b0aa39c99e45eb08393b39c9cc574102b2e7be91e093906d9cef27b  ./app/src/main/java/com/zadmuslim/app2/Seal.kt
 babbe69df31ea6ba0bb70b7d62b2001d12133c0df2eee0578706cdd701b0739e  ./app/src/main/java/com/zadmuslim/app2/SecureScreen.kt
 c647799c8a07612ce1355f0cad06832a2dec423b6e76f7cd3ca159c699553b92  ./app/src/main/java/com/zadmuslim/app2/Security.kt
@@ -888,6 +888,7 @@ e21c01ccdfb3c29c3531afb7aa6cee93ba6a0562bdea027ea1081caa024790d9  ./app/src/test
 c9466b3d4f44f7d8ff19d3ab98107bca7e84b45365e99e713604d9ef758f01fd  ./app/src/test/java/com/zadmuslim/app2/GharibCoverageTest.kt
 5532efe366a7b274d9e1c225b8f183693fdfd89a4f7aa01454063b49d7525fd9  ./app/src/test/java/com/zadmuslim/app2/GharibTest.kt
 a5f54ba3b70d6ed24059342fd2e6786053d1a84000208efb6b54983930aef28c  ./app/src/test/java/com/zadmuslim/app2/GlassCardContrastTest.kt
+a48f3a473ac6a1b9f610cc50c35a2515d38be47f60d58ee2ca063ae8e5b70356  ./app/src/test/java/com/zadmuslim/app2/GlassV2Test.kt
 9f9cc064117e15fa60c72c72a2691e48875f45231ecdd565c6d298fcad6fea0b  ./app/src/test/java/com/zadmuslim/app2/GoldenScreensTest.kt
 971e371b8e1c073502ac7fc55b15efcbe5e2081a5a184aa732b8822a2136af85  ./app/src/test/java/com/zadmuslim/app2/GuideScreenTest.kt
 f9025b45f131620b9299e7d34c9934b50fc5b0c19a3500714970730c578e92f7  ./app/src/test/java/com/zadmuslim/app2/GuideTest.kt
@@ -994,7 +995,7 @@ df1b387bb4404332fd5f346476bc0011bcea3ad9d902a455caaffe78d29ef298  ./app/src/test
 4f54fc0d8680b8ea26711104d04b1b3f471aebcb99f16eeb494ffadb86c7d15c  ./app/src/test/java/com/zadmuslim/app2/SchemaGateTest.kt
 d151b7c1ee97e12fc9a636572c324e234204c652c222a4b2971c9f8127b5a8a8  ./app/src/test/java/com/zadmuslim/app2/ScreenContentGateTest.kt
 2c1656361c079bcfd31e1623095d129fec5eb0e51153710c260e7f0648912d41  ./app/src/test/java/com/zadmuslim/app2/ScreenModelTest.kt
-3eade84ceada265f57c3e63d2c950fda25a1ae4a6c44b0db7b8b0d470ebfd7d8  ./app/src/test/java/com/zadmuslim/app2/ScreenProbeDataTest.kt
+a4180cd494921c2ed6169c96af2bd57bbdbe2f8bedc07cc4fffcb3db73d5688d  ./app/src/test/java/com/zadmuslim/app2/ScreenProbeDataTest.kt
 c6be7edf733ed87abbe5727fd46b69b5c730913a0299bd8f2d0684a1bda77e2e  ./app/src/test/java/com/zadmuslim/app2/ScreenRenderTest.kt
 6f3816c2e7cba158be5b35ba8b876de46d1cf005124e215347a492341d0e78ae  ./app/src/test/java/com/zadmuslim/app2/ScreensSnapPinRemovedTest.kt
 82766fef400fc85d385dd8bddc20043cd9a9e3e30674209ed9e9db61b6683bb3  ./app/src/test/java/com/zadmuslim/app2/SealTest.kt

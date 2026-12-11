@@ -119,6 +119,7 @@ class ScreenProbeDataTest {
     private val allowedMissing = mapOf(
         "hisn" to "book text lives in the pack",
         "library" to "book text lives in the pack",
+        "asd" to "كتالوج المكتبة (Oi.load) — البروب من الكتالوج زي باقي الكتب",
         "bukhari" to "pack", "muslim" to "pack", "tirmidhi" to "pack",
         "abudawud" to "pack", "nasai" to "pack", "ibnmajah" to "pack",
         "malik" to "pack", "darimi" to "pack", "ibnhibban" to "pack",
@@ -139,7 +140,7 @@ class ScreenProbeDataTest {
         "sirpop139", "sources", "surah", "surahSearch", "tafsirBaghawi", "tafsirJalalayn", "tafsirMokhtasar",
         "tafsirMuyassar", "tafsirSadi", "tasbih", "textStats", "themes22", "wisdom",
         // بروبات محسوبة من الدالة نفسها (مش نصًا في الأصول): الغريب · فهرس موضوعي · خزانة الأرقام
-        "gharib", "topicIndex", "numbersVault",
+        "gharib", "numbersVault",
     )
 
     /**
@@ -172,7 +173,9 @@ class ScreenProbeDataTest {
 
         // 2026-12-11: الرقم كان ٧٣ والسجل فيه ٨٠ (سبع شاشات اتضافت من غير ما الرقم يتحدّث)،
         // وبعد تسجيل «خطة الختمة» و«ورد المراجعة» بقى ٨٢. الرقم لازم يطابق السجل، وإلا التست مش بيقيس حاجة.
-        assertEquals("every hand-registered screen must be probed exactly once", 105, mine.size)
+        // 2026-12-11: كان ١٠٥؛ شاشة `topicIndex` المكرّرة اتشالت من Screens.kt (بقى `topics` بس)،
+        // فالعدد نزل واحد. الرقم ده لازم يطابق عدد الشاشات اليدوية في السجل، وإلا التست مش بيقيس حاجة.
+        assertEquals("every hand-registered screen must be probed exactly once", 104, mine.size)
         assertTrue("no screen confirmed from the data at all: assets=" + assetRoot.path +
             " -> the measurement itself is broken", confirmed.size >= confirmedFloor)
         assertEquals("screens with no data that are not in the known list",
