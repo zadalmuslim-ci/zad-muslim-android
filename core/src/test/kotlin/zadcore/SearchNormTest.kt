@@ -1,6 +1,7 @@
 /* © زاد المسلم · 2026 */
 package zadcore
 
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -60,5 +61,20 @@ class SearchNormTest {
         assertEquals("الصلاه", key[0])
         assertTrue(shown[0] == 'ا' && shown[4] == 'ا' && shown[5] == 'ة')
         assertTrue(key[0] != shown.split(" ")[0])
+    }
+
+
+    @Test fun daggerAlefIsAlefNotDiacritic() {
+        assertEquals("ابراهيم", SearchNorm.norm("\u0625\u0650\u0628\u06E1\u0631\u064E\u0670\u0647\u0650\u064A\u0645\u064E"))
+        assertEquals(7, SearchNorm.norm("\u0625\u0650\u0628\u06E1\u0631\u064E\u0670\u0647\u0650\u064A\u0645\u064E").length)
+        // الإملاء الحديث ما اتغيرش
+        assertEquals("ابراهيم", SearchNorm.norm("إبراهيم"))
+    }
+
+    @Test fun uthmaniAndModernSpellingsMeet() {
+        // الرسم العثماني والحديث لنفس الكلمة لازم يتطابقوا بعد التطبيع
+        assertEquals(SearchNorm.norm("إبراهيم"), SearchNorm.norm("\u0625\u0650\u0628\u06E1\u0631\u064E\u0670\u0647\u0650\u064A\u0645\u064E"))
+        // التشكيل العادي لسه بيتشال
+        assertEquals("الصبر", SearchNorm.norm("الصَّبْرُ"))
     }
 }

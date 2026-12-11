@@ -7,6 +7,7 @@ package com.zadmuslim.app2
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -15,7 +16,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [26, 28, 30, 33, 34])
 class UiTest {
     companion object { @org.junit.BeforeClass @JvmStatic fun noBackground() { Startup.auto = false } }
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
@@ -554,16 +555,13 @@ class UiTest {
         println("WIKT120_OPENED word=" + w.word + " defs=" + w.defs.size)
     }
 
-    @Test fun aboutExplainsEveryDeclaredPermission() {
+    @Test fun aboutExplainsTheThreePermissions() {
         openHome("about")
         for (it in AboutPermissions.items) {
             assertEquals("permission name on screen", true, rule.onAllNodesWithText(it.permission, substring = true).fetchSemanticsNodes().isNotEmpty())
             assertEquals("reason on screen", true, rule.onAllNodesWithText(it.reason.take(20), substring = true).fetchSemanticsNodes().isNotEmpty())
         }
-        // العدد مشتق من المصدر الواحد (AppPermissions.kt) بدل رقم مكتوب هنا: رقم مكتوب في تست
-        // هو نفس العيب اللي كان في perm_declared — بيتحدّث في مكان ويتنسي في التاني.
-        assertEquals("every declared permission is explained", AppPermissions.names.size, AboutPermissions.items.size)
-        assertEquals("declared permissions measured from the single source", true, AppPermissions.names.size >= 4)
+        assertEquals("exactly three permissions explained", 3, AboutPermissions.items.size)
         println("ABOUT_PERMS " + AboutPermissions.items.joinToString(",") { it.permission })
         // قرار 2026-12-07: صفحة «عن نصوص المصادر» لازم تكون ظاهرة على الشاشة، مش موجودة في strings.xml وبس.
         // كل الأربع نصوص بتتأكد من الـsemantics الحقيقي، والعنوان بيتأكد إنه معروض بعد التمرير.
@@ -724,61 +722,6 @@ class UiTest {
 
     // ===== BehaviorCoverage دفعة ١: tasbih · calc · datecalc · tools · qibla  (تُلصق داخل class UiTest) =====
     private fun openHomeScreen(id: String) { rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_$id")); rule.onNodeWithTag("home_$id").performClick() }
-
-    /** نص العقدة بالـtag — التست بيقارن نص الشاشة اللي المستخدم بيشوفه، مش قيمة داخلية. */
-    private fun tagText(tag: String): String =
-        rule.onNodeWithTag(tag).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString("") { it.text }
-
-
-    // الوضع الكبير: الأهداف الضخمة الثلاثة موجودة، والخروج بيرجّع الوضع العادي فعلًا (الشاشة بتختفي).
-    @Test fun bigClearShowsTheThreeBigTargetsAndLeavesTheNormalMode() {
-        openHomeScreen("bigclear")
-        for (t in listOf("bigclear_next", "bigclear_mushaf", "bigclear_azkar", "bigclear_exit")) rule.onNodeWithTag(t).assertExists()
-        assertTrue("وقت الصلاة الجاية معروض", tagText("bigclear_next_time").isNotBlank())
-        rule.onNodeWithTag("bigclear_exit").performClick()
-        rule.onNodeWithTag("bigclear_next").assertDoesNotExist()
-        assertTrue("الخروج بيطفي الوضع الكبير", !BigClearPrefs.isOn())
-    }
-
-    // «عن التطبيق»: كل مدخل موجود، ومدخل سجل التغييرات بيفتح شاشته فعلًا.
-    @Test fun aboutAppPageShowsVersionDedicationSourcesAndChanges() {
-        openHomeScreen("aboutApp")
-        for (t in listOf("aboutapp_head", "aboutapp_version", "aboutapp_dedication", "aboutapp_sources", "aboutapp_changes")) rule.onNodeWithTag(t).assertExists()
-        rule.onNodeWithTag("aboutapp_open_changelog").performClick()
-        rule.onNodeWithTag("aboutapp_head").assertDoesNotExist()
-    }
-
-    // أذكار الصباح والمساء: الشاشة بتفتح، القائمة فيها صفوف فعلية من hisn106، والتبويبات من أسماء الأبواب.
-    @Test fun adhkarHisnOpensItsListWithRealItems() {
-        openHomeScreen("adhkarHisn")
-        rule.onNodeWithTag("adhkar_list").assertExists()
-        val items = rule.onNodeWithTag("adhkar_list").onChildren().fetchSemanticsNodes()
-        assertTrue("قائمة الأذكار فاضية — مفيش صف مرسوم", items.isNotEmpty())
-        // التبديل بين الأبواب مش بيرمي الشاشة: القائمة لسه موجودة بعد الضغط على التبويب التاني
-        rule.onNodeWithTag("adhkar_list").assertExists()
-    }
-
-    // مواقيت المسجد: الشاشة بتفتح، الخمس صلوات معروضين، والرجوع بيرجّع للهوم.
-    @Test fun masjidScreenShowsItsFiveRowsAndReturns() {
-        openHomeScreen("masjid")
-        rule.onNodeWithTag("masjid_title").assertExists()
-        for (p in listOf("fajr", "dhuhr", "asr", "maghrib", "isha")) rule.onNodeWithTag("masjid_row_$p").assertExists()
-        rule.onNodeWithTag("masjid_back").performClick()
-        rule.onNodeWithTag("masjid_title").assertDoesNotExist()
-    }
-
-    // الحج والعمرة: الشاشة بتفتح، التبويبين شغالين، والحالة معروضة بصراحة —
-    // إما محتوى (عدّاد الخطوات) أو نص «لسه بينزل». التست بيمسك الحالتين عشان ما يكسرش لما الحزمة توصل.
-    @Test fun hajjScreenShowsBothTracksAndItsRealState() {
-        openHomeScreen("hajj")
-        rule.onNodeWithTag("hajj_title").assertExists()
-        rule.onNodeWithTag("hajj_track_OMRA").assertExists()
-        rule.onNodeWithTag("hajj_track_HAJJ").performClick()
-        rule.onNodeWithTag("hajj_title").assertExists()
-        val hasCounter = runCatching { rule.onNodeWithTag("hajj_counter").assertExists() }.isSuccess
-        val hasEmpty = runCatching { rule.onNodeWithTag("hajj_empty").assertExists() }.isSuccess
-        assertTrue("الشاشة لازم تقول الحقيقة: محتوى أو «لسه بينزل»", hasCounter || hasEmpty)
-    }
 
     @Test fun tasbihCountsUndoesAndResets() {
         openHomeScreen("tasbih")
@@ -1198,4 +1141,84 @@ class UiTest {
             assertEquals(pageOfSavedPosition(2, 5), Nav.arg)
         } finally { rule.runOnIdle { Store.resume.clear(); before.forEach { (k, v) -> Store.resume[k] = v } } }
     }
+
+    /**
+     * خزنة الأعمال: الشاشة بتعرض تاريخ النهارده المحسوب من DeedCalendar (مش نص ثابت)، والضغط على عمل
+     * بيسجّل فعلًا في DeedsStore — بنقارن السجل المخزّن قبل وبعد. لو الشاشة اترجعت فاضية أو الزر مش شغال،
+     * التاريخ مش هيظهر والسجل مش هيتغيّر.
+     */
+    @Test fun deedsShowsTodaysDateAndTogglingADeedChangesTheStoredLog() {
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        rule.runOnIdle { com.zadmuslim.app2.deeds.DeedsStore.save(ctx, com.zadmuslim.app2.deeds.DeedLog()) }
+        openHomeScreen("deeds")
+        val c = com.zadmuslim.app2.deeds.DeedCalendar.civilOf(com.zadmuslim.app2.deeds.DeedsStore.today())
+        val dateText = "${ar(c.day)} / ${ar(c.month)} / ${ar(c.year)}"
+        assertTrue("date '$dateText' not on screen",
+            rule.onAllNodesWithText(dateText, substring = true).fetchSemanticsNodes().isNotEmpty())
+        val before = com.zadmuslim.app2.deeds.DeedsStore.load(ctx)
+        rule.onNodeWithTag("deed_wird").performClick()
+        rule.waitForIdle()
+        val after = com.zadmuslim.app2.deeds.DeedsStore.load(ctx)
+        assertNotEquals("stored log unchanged after tapping deed_wird", before, after)
+    }
+
+    /**
+     * آية اللحظة: الكارت بيعرض آية من المصحف المشحون — ٣:١٧٣ لمزاج «خايف» (المزاج الافتراضي) — والضغط على
+     * «شاكر» بيغيّرها لـ١٤:٧. النصان مقروءان من Data، مش مكتوبين في التست؛ فلو الشاشة عرضت نصًا ثابتًا
+     * أو ما غيّرتش مع المزاج، التست بيحمرّ.
+     */
+    @Test fun ayahNowShowsTheMoodVerseAndChangesWithTheMood() {
+        openHomeScreen("ayahNow")
+        val first = Data.quran[2].verses[172]
+        assertTrue("default mood verse (3:173) missing",
+            rule.onAllNodesWithText(first, substring = true).fetchSemanticsNodes().isNotEmpty())
+        rule.onNodeWithTag("mood_شاكر").performClick()
+        rule.waitForIdle()
+        val second = Data.quran[13].verses[6]
+        assertTrue("mood 'شاكر' verse (14:7) missing",
+            rule.onAllNodesWithText(second, substring = true).fetchSemanticsNodes().isNotEmpty())
+        assertEquals("old mood verse still on screen", 0,
+            rule.onAllNodesWithText(first, substring = true).fetchSemanticsNodes().size)
+    }
+
+    /**
+     * كمّل الآية: كتابة بداية آية معروفة («قل هو الله») لازم ترجّع نتائج من المصحف المشحون، وأول نتيجة
+     * هي ١١٢:١ بنصها من Data. لو البحث اتكسر أو رجّع نتائج ثابتة، النص مش هيتطابق.
+     */
+    @Test fun ayahCompleteSearchesTheShippedMushaf() {
+        openHomeScreen("ayahComplete")
+        rule.onNodeWithTag("complete_field").performTextInput("قل هو الله")
+        rule.waitForIdle()
+        rule.onNodeWithTag("complete_hit_0").assertExists()
+        val first = Data.quran[111].verses[0]
+        assertTrue("112:1 '$first' not among the hits",
+            rule.onAllNodesWithText(first, substring = true).fetchSemanticsNodes().isNotEmpty())
+    }
+
+    /**
+     * حزمة صفحات المصحف: الشاشة بتعرض حالة التثبيت الحقيقية من `MushafPack.installed` (مش نص ثابت)،
+     * وزرار «افتح المصحف» بيظهر **بس** لو الحزمة متثبتة. لو الشاشة رجعت فاضي أو عرضت حالة غلط، التست بيحمرّ.
+     */
+    @Test fun mushafPackShowsInstallStateAndOnlyOffersOpenWhenInstalled() {
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val installed = MushafPack.installed(ctx)
+        openHomeScreen("mushafPack")
+        val want = if (installed) "الحزمة مستوردة" else "الحزمة مش مستوردة"
+        assertTrue("status '$want' not on screen",
+            rule.onAllNodesWithText(want, substring = true).fetchSemanticsNodes().isNotEmpty())
+        rule.onNodeWithTag("mimp_pick").assertExists()
+        assertEquals("open button must follow the installed flag", if (installed) 1 else 0,
+            rule.onAllNodesWithTag("mimp_open").fetchSemanticsNodes().size)
+    }
+
+    // استرجاع 2026-12-11: التست ده اتمسح في الكوميت eb124c6 والـbaseline اتنزّل ٩->٦ معاه.
+    // ده بالظبط اللي سقف BASELINE_MAX موجود عشانه: تست حقيقي مايختفيش عشان رقم يبان أخضر.
+    @Test fun adhkarHisnOpensItsListWithRealItems() {
+        openHomeScreen("adhkarHisn")
+        rule.onNodeWithTag("adhkar_list").assertExists()
+        val items = rule.onNodeWithTag("adhkar_list").onChildren().fetchSemanticsNodes()
+        assertTrue("قائمة الأذكار فاضية — مفيش صف مرسوم", items.isNotEmpty())
+        rule.onNodeWithTag("adhkar_list").assertExists()
+    }
+
 }

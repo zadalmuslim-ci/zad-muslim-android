@@ -13,11 +13,12 @@ import org.junit.Test
 class BehaviorCoverageTest {
     private val behaviour = mapOf(
         "surahSearch" to "surahSearchFilters", "qTour" to "qTourNext", "bookmarks" to "bookmarkSavedFromReader",
-        "duaJami" to "duaCategoryOpensItsItems", "emergency" to "emergencyListsLastEntryFromData", "cities" to "citiesListsLastCityFromData", "qisas" to "qisasItemOpensItsBody", "seerah" to "seerahItemOpensItsBody", "ulum" to "ulumItemOpensItsBody", "healthy" to "healthyItemOpensItsBody", "sunan" to "sunanItemOpensItsBody", "occasions" to "occasionsItemOpensItsBody", "riyad" to "riyadChapterOpensHadithAndText", "dalil" to "dalilStageOpensItemAndDetail", "selfcheck" to "selfCheckRunsThirtyCyclesAndShowsNumbers", "textStats" to "textStatsShowsTotalsFromData", "juzMap" to "juzMapReachesJuz30", "quran" to "quranListOpensReaderWithFirstVerse", "bidaya" to "bidayaVolumeSectionReaderFromRealPack", "asd" to "asdVolumeSectionReaderFromRealData", "bz" to "bzCategoryItemDetailFromRealData", "bzd" to "bzdCategoryItemDetailFromRealData", "bzj" to "bzjCategoryItemDetailFromRealData", "bzn" to "bznCategoryItemDetailFromRealData", "library" to "libraryBookSectionReaderFromRealPack", "kbank" to "kbankIndexShowsGroupsAndCounts", "about" to "aboutExplainsEveryDeclaredPermission", "jumua" to "jumuaShowsNextFridayAndArmsTheAlarm", "sirpop139" to "sirpop139OpensTheLicensedFolkEpicWithWarning", "tafsirJalalayn" to "tafsirJalalaynOpensSurahAndAyah", "tafsirBaghawi" to "tafsirBaghawiOpensSurahAndAyah", "hisn" to "hisnChapterOpensItsTexts", "wd117" to "wd117ShowsEntriesFromWikidata", "wiki118" to "wiki118OpensArticleBodyFromData", "wikt120" to "wikt120ShowsWordDefinitions", "bukhari" to "bukhariKitBabHadithFromRealPack", "muslim" to "muslimKitBabHadithFromRealPack", "tirmidhi" to "tirmidhiKitBabHadithFromRealPack", "hijri" to "hijriShowsTodaysConvertedDateFromTheTable", "prayer" to "prayerShowsAllSixTimesFromTheCalculator", "wisdom" to "wisdomShowsTodaysEntryFromData", "asma" to "asmaListsAll99FromData", "azkar" to "azkarCategoryOpensItsItems", "surah" to "surahBehaviour", "mushaf" to "mushafBehaviour",
+        "duaJami" to "duaCategoryOpensItsItems", "emergency" to "emergencyListsLastEntryFromData", "cities" to "citiesListsLastCityFromData", "qisas" to "qisasItemOpensItsBody", "seerah" to "seerahItemOpensItsBody", "ulum" to "ulumItemOpensItsBody", "healthy" to "healthyItemOpensItsBody", "sunan" to "sunanItemOpensItsBody", "occasions" to "occasionsItemOpensItsBody", "riyad" to "riyadChapterOpensHadithAndText", "dalil" to "dalilStageOpensItemAndDetail", "selfcheck" to "selfCheckRunsThirtyCyclesAndShowsNumbers", "textStats" to "textStatsShowsTotalsFromData", "juzMap" to "juzMapReachesJuz30", "quran" to "quranListOpensReaderWithFirstVerse", "bidaya" to "bidayaVolumeSectionReaderFromRealPack", "asd" to "asdVolumeSectionReaderFromRealData", "bz" to "bzCategoryItemDetailFromRealData", "bzd" to "bzdCategoryItemDetailFromRealData", "bzj" to "bzjCategoryItemDetailFromRealData", "bzn" to "bznCategoryItemDetailFromRealData", "library" to "libraryBookSectionReaderFromRealPack", "kbank" to "kbankIndexShowsGroupsAndCounts", "about" to "aboutExplainsTheThreePermissions", "jumua" to "jumuaShowsNextFridayAndArmsTheAlarm", "sirpop139" to "sirpop139OpensTheLicensedFolkEpicWithWarning", "tafsirJalalayn" to "tafsirJalalaynOpensSurahAndAyah", "tafsirBaghawi" to "tafsirBaghawiOpensSurahAndAyah", "hisn" to "hisnChapterOpensItsTexts", "wd117" to "wd117ShowsEntriesFromWikidata", "wiki118" to "wiki118OpensArticleBodyFromData", "wikt120" to "wikt120ShowsWordDefinitions", "bukhari" to "bukhariKitBabHadithFromRealPack", "muslim" to "muslimKitBabHadithFromRealPack", "tirmidhi" to "tirmidhiKitBabHadithFromRealPack", "hijri" to "hijriShowsTodaysConvertedDateFromTheTable", "prayer" to "prayerShowsAllSixTimesFromTheCalculator", "wisdom" to "wisdomShowsTodaysEntryFromData", "asma" to "asmaListsAll99FromData", "azkar" to "azkarCategoryOpensItsItems", "surah" to "surahBehaviour", "mushaf" to "mushafBehaviour",
         "tasbih" to "tasbihCountsUndoesAndResets", "calc" to "calcComputesAllFourOpsAndRejectsBadInput", "datecalc" to "dateCalcCountsDaysAndFlagsBadDate", "tools" to "toolsHubOpensEachOfItsFourTools", "qibla" to "qiblaShowsTheBearingComputedFromTheSavedCity",
         "changelog" to "changelogShowsEveryVersionWithAllItsLines", "dedication" to "dedicationShowsTheFourFixedLinesExactly", "licenses" to "licensesListsEveryBookAndTheFontLicence", "guide" to "guideEverySectionPointsAtARealScreenAndOpensIt", "sources" to "sourcesListsEveryMuezzinWithItsLicenceStatusAndTheFatwaTerms", "tafsirMuyassar" to "tafsirMuyassarOpensSurahAndAyah", "tafsirMokhtasar" to "tafsirMokhtasarOpensSurahAndAyah",
         "abudawud" to "abudawudKitBabHadithFromRealPack", "nasai" to "nasaiKitBabHadithFromRealPack", "ibnmajah" to "ibnmajahKitBabHadithFromRealPack", "malik" to "malikKitBabHadithFromRealPack", "darimi" to "darimiKitBabHadithFromRealPack", "ibnhibban" to "ibnhibbanKitBabHadithFromRealPack", "ibnkhuzaymah" to "ibnkhuzaymahKitBabHadithFromRealPack", "adabmufrad" to "adabmufradKitBabHadithFromRealPack", "tafsirSadi" to "tafsirSadiOpensSurahAndAyah",
         "calendars" to "calendarsShowTodayInFourCalendarsAndTheDeclaredHolidays", "clockdate" to "clockDateManualOffsetAndMonthCorrection", "corpusImport" to "corpusImportOffersImportAndSkipClearsTheNeed", "emergencyCorner" to "emergencyCornerListsItsSectionsFromTheDataFile", "fiqhTopics" to "fiqhTopicsListsTopicsAndOpensABookFromThem", "muezzin" to "muezzinListsEveryVoiceAndSelectingOneMarksIt", "settings" to "settingsRowsOpenTheirScreensAndTheDirectionSwitchSticks", "themes22" to "themes22ListsAllThemesAndPickingOneChangesTheCurrentTheme",
+        "adhkarHisn" to "adhkarHisnOpensItsListWithRealItems",
         "appIcons" to "appIconsListsTenAndPickingOneSticks",
         "autostart" to "autostartShowsTheDetectedRomItsStepsAndReportsWhatHappened",
         "hifz" to "hifzReviewAddsGradesAndClearsTheDueItem", "khatma" to "khatmaPlansThePortionAdvancesAndRefusesAnImpossibleTarget",
@@ -25,11 +26,10 @@ class BehaviorCoverageTest {
         "takhrij" to "takhrijRefusesShortQueryAndSaysSo", "wird" to "wirdReviewOpensTheMushafAtTheSavedPage",
         "askCalc" to "askCalcComputesACountAndRefusesTheUnknown",
         "folkSira" to "folkSiraOffersOnlyCleanTextAndRefusesScans",
-        "bigclear" to "bigClearShowsTheThreeBigTargetsAndLeavesTheNormalMode",
-        "aboutApp" to "aboutAppPageShowsVersionDedicationSourcesAndChanges",
-        "masjid" to "masjidScreenShowsItsFiveRowsAndReturns",
-        "adhkarHisn" to "adhkarHisnOpensItsListWithRealItems",
-        "hajj" to "hajjScreenShowsBothTracksAndItsRealState"
+        "deeds" to "deedsShowsTodaysDateAndTogglingADeedChangesTheStoredLog",
+        "ayahNow" to "ayahNowShowsTheMoodVerseAndChangesWithTheMood",
+        "ayahComplete" to "ayahCompleteSearchesTheShippedMushaf",
+        "mushafPack" to "mushafPackShowsInstallStateAndOnlyOffersOpenWhenInstalled"
     )
     private val ui = File("src/test/java/com/zadmuslim/app2/UiTest.kt").readText()
     // 2026-12-11: الشاشة الموصوفة بتتسجّل بـ`SpecRegistry.of("id")` كمان، وإلا هتتعدّ مش مسجّلة.
@@ -46,11 +46,17 @@ class BehaviorCoverageTest {
         val grown = uncovered - BASE_UNCOVERED
         assertTrue("uncovered hand screens grew by ${grown.size}: ${grown.sorted()}", grown.isEmpty())
         assertTrue("covered fell", behaviour.size >= 22)
+        // 2026-12-11: الـbaseline نفسه كان ثقب — أي حد يزوّد اسم ويفضل أخضر. الرقم ده بينزل بس.
+        assertTrue("baseline grew: ${BASE_UNCOVERED.size} > $BASELINE_MAX — الـbaseline ينزل مش يطلع",
+            BASE_UNCOVERED.size <= BASELINE_MAX)
     }
     companion object {
+        /** سقف الـbaseline: بينزل كل مرة شاشة تتغطى، ومينفعش يطلع. */
+        const val BASELINE_MAX = 6
+
         /** الشاشات اللي لسه ملهاش تست سلوك، بالاسم مش بالعدد. أي شاشة جديدة من غير تست بتفشل. */
         val BASE_UNCOVERED: Set<String> = setOf(
-            "answer", "ayahComplete", "ayahNow", "situation", "tafsirCompare", "whereAmI", "unifiedSearch",
-    "deeds", "talqeen", "mushafPack", "ayahframe",)
+            "answer", "situation", "tafsirCompare", "whereAmI", "unifiedSearch",
+    "talqeen",)
     }
 }

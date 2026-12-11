@@ -1,0 +1,274 @@
+#!/usr/bin/env python3
+# © زاد المسلم · 2026
+"""مولّد فهرس البحث المشحون (`oi_search.idx.gz`) — من أصول الشجرة للفهرس، من غير أي خطوة في الساندبوكس.
+
+قبل الملف ده كان الفهرس بيتولد بأوامر مكتوبة في تيرمنال، فمفيش حاجة في الشجرة بتبنيه: الفهرس ممكن
+يفضل زي ما هو والتطبيع يتغيّر، ومحدش ياخد باله. الملف ده هو المولّد، وبوابته `--check` هي اللي
+بتمسك الانحراف.
+
+الخطوات:
+  ١. يفك ضغط `app/src/main/assets/data/oi_lz/*.lzma` (١٣ ملف `_idx` فهرسة مش نص، بتتخطى).
+  ٢. يقطّع كل كتاب أقسام: التراجم (`mizan` · `ojc` · `olr` · `z153`) بتتقطّع على علامة الترجمة `$ nnnn`،
+     وباقي الكتب كل زوج `[عنوان، نص]` قسم.
+  ٣. يكتب `docs.tsv`: `bookKey · bookName · ordinal · title · body`.
+  ٤. يبني الفهرس بـ`SearchIndex.build` من `tools/SearchIndexBuild.kt` (ZSI1). الافتراضي `--text title`:
+     الفهرس المشحون بيفهرس العناوين بس (الاسم اللي المستخدم بيسأل عنه)، والنص الكامل بيتقرأ من الباك
+     وقت العرض. `--text body` بيبني فهرس النصوص الكاملة لو حد عايز يقيسه.
+  ٥. يضغطه `gzip -9n` ويكتب `oi_search.idx.gz`.
+
+الاستخدام:
+  python3 tools/search_index_build.py --tree .                      # يبني في build/
+  python3 tools/search_index_build.py --tree . --check               # يعيد البناء ويقارن بالبصمة المثبّتة
+  python3 tools/search_index_build.py --tree . --docs-only           # كوربس بس، من غير بناء
+
+`--check` بيرجع exit 1 لو الفهرس اللي طلع مش مطابق لـ`tools/oi_search.idx.md5`. يعني أي تغيير في
+`SearchNorm` (أو في التقطيع) من غير إعادة بناء الفهرس = فشل واضح، مش انحراف صامت.
+
+المتطلبات: python3 · kotlinc على الـPATH (أو `--kotlinc` / `$KOTLINC`) · java.
+"""
+import argparse
+import glob
+import gzip
+import hashlib
+import json
+import lzma
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+# ---------- ١ · التقطيع ----------
+
+H1 = re.compile(r'^\$\s*\d+\s*\[\s*\d+\s*\]\s*')
+H2 = re.compile(r'^-\s*\d+\s*-\s*')
+MARK = re.compile(r'\$\s*(?:BIO_MAN\$|\d+)\s*')
+TARAJIM = {'mizan', 'ojc', 'olr', 'z153'}
+
+
+def heading(t):
+    t = t.strip()
+    for r in (H1, H2):
+        m = r.match(t)
+        if m:
+            return t[m.end():].strip()
+    return ''
+
+
+def cl(s):
+    return re.sub(r'[\t\r\n]+', ' ', s)
+
+
+def clean(t):
+    t = re.sub(r'^[\s\-\$\d\(\)\[\]\.]+', '', t)
+    t = re.sub(r'\(\s*[\d\.\s]*[تخمسق]*\s*\)', '', t)
+    return re.sub(r'^[\s\-\$\.]+', '', t).strip()[:70]
+
+
+def book_names(names_path):
+    names = {}
+    if not os.path.exists(names_path):
+        return names
+    books = json.load(open(names_path, encoding='utf-8'))
+    for b in (books if isinstance(books, list) else books.get('books', [])):
+        if isinstance(b, dict) and 'key' in b:
+            names[b['key']] = b.get('name') or b['key']
+    return names
+
+
+def parse_payload(path):
+    """`DB.oi["key"]=[[title, body], …]` ← (key, list) أو (None, None) لو الملف مش نص."""
+    d = lzma.open(path).read().decode('utf-8', errors='replace')
+    m = re.search(r'DB\.oi\["([^"]+)"\]\s*=\s*', d)
+    if not m:
+        return None, None
+    key = m.group(1)
+    body = d[m.end():]
+    start = body.index('[')
+    i = start
+    depth = 0
+    instr = False
+    esc = False
+    while i < len(body):
+        c = body[i]
+        if instr:
+            if esc:
+                esc = False
+            elif c == '\\':
+                esc = True
+            elif c == '"':
+                instr = False
+        else:
+            if c == '"':
+                instr = True
+            elif c == '[':
+                depth += 1
+            elif c == ']':
+                depth -= 1
+                if depth == 0:
+                    break
+        i += 1
+    return key, json.loads(body[start:i + 1])
+
+
+def build_corpus(assets, names_path, out_path):
+    names = book_names(names_path)
+    files = sorted(f for f in glob.glob(os.path.join(assets, '*.lzma')) if '_idx' not in os.path.basename(f))
+    n = 0
+    chars = 0
+    per = {}
+    skipped = []
+    cnt = {}
+    with open(out_path, 'w', encoding='utf-8') as out:
+        for f in files:
+            key, arr = parse_payload(f)
+            if key is None:
+                skipped.append(os.path.basename(f))
+                continue
+            bn = names.get(key, key)
+            for pair in arr:
+                if not isinstance(pair, list) or len(pair) < 2:
+                    continue
+                t, x = pair[0], pair[1]
+                h = heading(t) or heading(x)
+                body = cl(t + ' ' + x)
+                if key in TARAJIM:
+                    pos = [m.start() for m in MARK.finditer(body)]
+                    if pos:
+                        for i, p in enumerate(pos):
+                            e = pos[i + 1] if i + 1 < len(pos) else len(body)
+                            seg = body[p:e].strip()
+                            if len(seg) < 40:
+                                continue
+                            c = cnt.get(key, 0)
+                            cnt[key] = c + 1
+                            out.write('\t'.join([key, bn, str(c), cl(clean(MARK.sub('', seg)[:120])), seg]) + '\n')
+                            n += 1
+                            chars += len(seg)
+                            per[key] = per.get(key, 0) + 1
+                        continue
+                c = cnt.get(key, 0)
+                cnt[key] = c + 1
+                out.write('\t'.join([key, bn, str(c), cl(h if h else t), body]) + '\n')
+                n += 1
+                chars += len(body)
+                per[key] = per.get(key, 0) + 1
+    return dict(files=len(files), docs=n, chars=chars, per=per, skipped=skipped)
+
+
+# ---------- ٢ · البناء ----------
+
+CORE = ['SearchNorm.kt', 'SearchIndex.kt', 'SearchEngine.kt']
+
+
+def find_kotlinc(explicit):
+    k = explicit or os.environ.get('KOTLINC') or shutil.which('kotlinc')
+    if not k:
+        sys.exit('مفيش kotlinc. حدّده بـ--kotlinc أو $KOTLINC.')
+    return k
+
+
+def compile_builder(tree, kotlinc, work):
+    classes = os.path.join(work, 'classes')
+    os.makedirs(classes, exist_ok=True)
+    srcs = [os.path.join(tree, 'core/src/main/kotlin/zadcore', f) for f in CORE]
+    srcs.append(os.path.join(tree, 'tools/SearchIndexBuild.kt'))
+    for s in srcs:
+        if not os.path.exists(s):
+            sys.exit('مصدر ناقص: %s' % s)
+    r = subprocess.run([kotlinc, '-nowarn', '-d', classes] + srcs, capture_output=True, text=True)
+    if r.returncode != 0:
+        sys.exit('فشل ترجمة الباني:\n' + (r.stderr or r.stdout)[-2000:])
+    stdlib = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(kotlinc))), 'lib', 'kotlin-stdlib.jar')
+    cp = classes + (os.pathsep + stdlib if os.path.exists(stdlib) else '')
+    return cp
+
+
+def run_builder(cp, docs, out, tmp, text='title'):
+    r = subprocess.run([os.environ.get('JAVA', 'java'), '-Xmx2g', '-Dfile.encoding=UTF-8', '-cp', cp,
+                        'SearchIndexBuildKt', '--docs', docs, '--out', out, '--tmp', tmp, '--text', text],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        sys.exit('فشل بناء الفهرس:\n' + (r.stderr or r.stdout)[-2000:])
+    return r.stdout.strip()
+
+
+def gzip_index(raw, gz_path):
+    with open(raw, 'rb') as fi, gzip.GzipFile(filename='', mode='wb', fileobj=open(gz_path, 'wb'),
+                                              compresslevel=9, mtime=0) as fo:
+        shutil.copyfileobj(fi, fo)
+
+
+def md5(path):
+    h = hashlib.md5()
+    with open(path, 'rb') as f:
+        for b in iter(lambda: f.read(1 << 20), b''):
+            h.update(b)
+    return h.hexdigest()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--tree', default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    ap.add_argument('--assets', default=None, help='افتراضي: <tree>/app/src/main/assets/data/oi_lz')
+    ap.add_argument('--names', default=None, help='افتراضي: <tree>/app/src/main/assets/oi_books.json')
+    ap.add_argument('--work', default=None, help='افتراضي: <tree>/build/search_index')
+    ap.add_argument('--docs-only', action='store_true')
+    ap.add_argument('--check', action='store_true', help='قارن بالبصمة المثبّتة في tools/oi_search.idx.md5')
+    ap.add_argument('--text', default='title', choices=['title', 'body', 'both'])
+    ap.add_argument('--kotlinc', default=None)
+    a = ap.parse_args()
+
+    tree = os.path.abspath(a.tree)
+    assets = a.assets or os.path.join(tree, 'app/src/main/assets/data/oi_lz')
+    names = a.names or os.path.join(tree, 'app/src/main/assets/oi_books.json')
+    work = os.path.abspath(a.work or os.path.join(tree, 'build/search_index'))
+    os.makedirs(work, exist_ok=True)
+    docs = os.path.join(work, 'docs.tsv')
+
+    st = build_corpus(assets, names, docs)
+    print('CORPUS files=%d docs=%d chars=%d bytes=%d md5=%s' % (st['files'], st['docs'], st['chars'],
+                                                               os.path.getsize(docs), md5(docs)))
+    print('CORPUS books=%d unparsed=%d' % (len(st['per']), len(st['skipped'])))
+    print('CORPUS per_book=' + ' '.join('%s:%d' % (k, v) for k, v in sorted(st['per'].items(), key=lambda x: -x[1])))
+    if a.docs_only:
+        return 0
+
+    kotlinc = find_kotlinc(a.kotlinc)
+    cp = compile_builder(tree, kotlinc, work)
+    raw = os.path.join(work, 'oi_search.idx')
+    print(run_builder(cp, docs, raw, os.path.join(work, 'tmp'), a.text))
+    gz = os.path.join(work, 'oi_search.idx.gz')
+    gzip_index(raw, gz)
+    print('INDEX raw=%d bytes raw_md5=%s' % (os.path.getsize(raw), md5(raw)))
+    print('INDEX gz=%d bytes gz_md5=%s' % (os.path.getsize(gz), md5(gz)))
+
+    pin_path = os.path.join(tree, 'tools/oi_search.idx.md5')
+    if a.check:
+        if not os.path.exists(pin_path):
+            print('CHECK لا بصمة مثبّتة في %s — اكتبها من بناء مقبول.' % pin_path)
+            return 1
+        pin = {}
+        for line in open(pin_path, encoding='utf-8'):
+            line = line.strip()
+            if line and not line.startswith('#'):
+                parts = line.split()
+                if len(parts) == 2:
+                    pin[parts[1]] = parts[0]
+        bad = []
+        for name, path in (('oi_search.idx', raw), ('oi_search.idx.gz', gz), ('docs.tsv', docs)):
+            want = pin.get(name)
+            got = md5(path)
+            print('CHECK %s want=%s got=%s %s' % (name, want, got, 'OK' if want == got else 'DRIFT'))
+            if want != got:
+                bad.append(name)
+        if bad:
+            print('CHECK FAIL — الفهرس مش مطابق للبصمة المثبّتة: ' + ', '.join(bad))
+            return 1
+        print('CHECK PASS')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

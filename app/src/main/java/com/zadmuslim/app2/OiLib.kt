@@ -178,6 +178,14 @@ object Oi {
 
     /** Sections of one volume: DB.oi["<key><n>"]=[[title, text], ...] from "<key><NN>.lzma", or a single-file book
      *  held in DB.fiqhBooks["<sub>"]={secs:[{t,x}]} inside "<key>.lzma". */
+    /** مراسي `ms01`…`ms172` جوّه متن السير: مش في ملف المصدر ولا ليها حواشي، فهي علامات معلّقة
+     *  بتظهر للمستخدم نصًا («أحداثms01سيرة»). بتتشال وتتحول لمسافة، لأنها كانت فاصل كلمة،
+     *  وبعدها المسافات المزدوجة بتتوحّد. مقتصرة على السير: أي كتاب تاني مش متأثر. */
+    private val MS_ANCHOR = Regex("ms\\d+")
+    fun stripAnchors(text: String): String =
+        if (!text.contains("ms")) text
+        else MS_ANCHOR.replace(text, " ").replace(Regex(" {2,}"), " ")
+
     fun sections(book: OiBook, volId: Int): List<BookSection>? {
         val k = partKey(book, volId)
         val js = lz(volumePath(book, volId))
@@ -188,6 +196,7 @@ object Oi {
             val key = OiPaths.dbKeys(book, volId).firstOrNull { js.contains("oi[\"$it\"]") } ?: return null
             val secs = Books.sections(js, "oi[\"$key\"]") ?: return null
             if (book.key == "dalil140") return secs.map { BookSection(dalilTitle(it.title, it.text), it.text) }
+            if (book.cat == "sira") return secs.map { BookSection(it.title, stripAnchors(it.text)) }
             return secs
         }
         val single = lz("data/oi_lz/$k.lzma") ?: return null
@@ -255,7 +264,7 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
     // (اللقطة اللي وصلت كانت شاشة فاضية تمامًا، وده اللي بيخلّي المستخدم يفتكر إن المكتبة بلا كتب.)
     if (lib == null) {
         val dd = ZadIdentity.current
-        val pp = zadPalette(dd)
+        val pp = SkinC.skinCPalette(Theme22Material.active().mode == "dark")
         Column(Modifier.fillMaxSize().padding(horizontal = dpx(dd.rowPadDp))) {
             ZadLargeTitle("المكتبة", dd, pp, tag = "${tag}_title", sub = "فهرس الكتب المشحون مع التطبيق")
             ZadCard(dd, pp, Modifier.fillMaxWidth()) {
@@ -281,7 +290,7 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
     fun vols(b: OiBook) = if (b.src == "direct") Direct.volumes(b) else Oi.volumes(b, oiIndexJs)
     fun secs(b: OiBook, v: Int) = if (b.src == "direct") Direct.sections(b, BookVolume(v, "", emptyList())) else Oi.sections(b, v)
     val d = ZadIdentity.current
-    val p = zadPalette(d)
+    val p = SkinC.skinCPalette(Theme22Material.active().mode == "dark")
     // تبويبات المكتبة (قرار المالك 2026-12-10): التصنيفات · الكتب · بحث النص. الاختيار محفوظ،
     // وكل تبويب بموضع تمرير مستقل عشان التبديل ما يرجّعش القايمة لأولها.
     var tab by remember { mutableIntStateOf(if (startBook == null) LibTabs.read() else 0) }
@@ -483,7 +492,7 @@ private fun MissingBooksRow(tag: String) {
     val missing = remember { MissingBooks.list(ctx) }
     if (missing.isEmpty()) return
     val d = ZadIdentity.current
-    val p = zadPalette(d)
+    val p = SkinC.skinCPalette(Theme22Material.active().mode == "dark")
     var open by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(horizontal = dpx(d.rowPadDp))) {
         Row(verticalAlignment = Alignment.CenterVertically) {

@@ -31,7 +31,8 @@ object IqamaAlarms {
     fun actionFor(p: String): String = "$ACTION.$p"
     fun prayerOf(action: String?): String? =
         if (action == null) null else PrayerAlarms.PRAYERS.firstOrNull { actionFor(it) == action }
-    private fun notifId(p: String): Int = NOTIF_BASE + PrayerAlarms.PRAYERS.indexOf(p)
+    /** معرّف إشعار الإقامة — داخلي عشان التست يقيس الإشعار اللي ظهر فعلًا (زي `reqOf` للأذان). */
+    internal fun notifId(p: String): Int = NOTIF_BASE + PrayerAlarms.PRAYERS.indexOf(p)
 
     private fun pending(context: Context, p: String): PendingIntent {
         val i = Intent(context, AlarmReceiver::class.java).setAction(actionFor(p))

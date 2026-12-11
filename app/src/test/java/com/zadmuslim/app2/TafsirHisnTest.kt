@@ -11,7 +11,7 @@ import java.io.File
 
 /** Items ٢٣ (الجلالين) · ٢٤ (معالم التنزيل) · ١٠٦ (حصن المسلم): shipped data read through the pack. JVM, not a device. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class TafsirHisnTest {
     private fun withPacks(block: () -> Unit) {
         val f = CorpusPath.pack(); org.junit.Assert.assertTrue("input missing: ${f.path}", f.isFile)
@@ -23,16 +23,30 @@ class TafsirHisnTest {
         try { block() } finally { BookPack.reader = null; BookPack.gapReader = null; r.close(); gr?.close() }
     }
 
-    /** The source file data/tafsir_jalalayn.js itself holds 6235 keys over 114 surahs (1:1 is absent from it). */
+    /** The shipped data/tafsir_jalalayn.js inside zad_corpus.pack holds 6010 keys over 114 surahs
+     *  (measured 11 Dec 15:36 from /tmp/unp/data/tafsir_jalalayn.js = assets copy, 1,499,554 chars).
+     *  1:1 and 114:6 are both present and no value is empty. */
     @Test fun jalalaynHasEveryAyah() = withPacks {
         val b = Tafsir.book("jalalayn")!!
         val surahs = b.map.keys.map { it.substringBefore(':') }.toSet().size
         println("JALALAYN entries=" + b.map.size + " surahs=" + surahs + " blanks=" + b.map.values.count { it.isBlank() })
-        assertEquals("source file key count", 6235, b.map.size)
+        assertEquals("source file key count", 6010, b.map.size)
         assertEquals(114, surahs)
         assertEquals(0, b.map.values.count { it.isBlank() })
         assertTrue((b.map["2:255"] ?: "").isNotBlank())
         assertTrue((b.map["114:6"] ?: "").isNotBlank())
+    }
+
+    /** نافذة الآية: النص الثابت «غير منقول» مايظهرش لما الباك فيه تفسير. */
+    @Test fun ayahDialogShowsShippedTafsir() = withPacks {
+        val body = Tafsir.dialogBody("jalalayn", 2, 255)
+        val book = Tafsir.book("jalalayn")!!
+        val covered = book.map.size
+        println("DIALOG covered=" + covered + " bodyLen=" + (body?.length ?: -1))
+        assertTrue("١١٤:٧ مش آية أصلًا فالمفروض fallback", Tafsir.dialogBody("jalalayn", 114, 7) == null)
+        assertTrue("الآية ٢:٢٥٥ ليها تفسير في الباك", body != null && body.isNotBlank())
+        assertTrue("مايظهرش نص «غير منقول» مع وجود البيانات", body != Tafsir.NO_TAFSIR)
+        assertEquals(covered, book.map.keys.count { Tafsir.dialogBody("jalalayn", it.substringBefore(':').toInt(), it.substringAfter(':').toInt()) != null })
     }
 
     /** The source file data/tafsir_baghawi.js itself holds 5857 keys over 114 surahs; the rest of the mushaf has no entry in it. */

@@ -1,8 +1,20 @@
-import com.zadmuslim.app2.BJson
-import com.zadmuslim.app2.BJsonError
+/* © زاد المسلم · 2026 */
+package com.zadmuslim.app2
 
-fun main() {
-    val cases = listOf(
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Test
+
+/**
+ * كان `fun main()` مش تست — G119 مسكته: ملف باسم Test ومش بيتشغّل في البناء، فكان بيعدّي
+ * من غير ما يقيس حاجة. الحالات نفسها اللي كانت في الدريفر، بس كل واحدة بترمي BJsonError
+ * أو تفشل التست.
+ */
+class BJsonContractTest {
+
+    /** مدخل مقطوع أو تالف: لازم BJsonError بس، مش أي استثناء تاني. */
+    private val broken = listOf(
         "[" to "[",
         "{" to "{",
         "{\"a\"" to "{\"a\"",
@@ -17,11 +29,28 @@ fun main() {
         "1e+" to "1e+",
         "deep nesting 5000" to "[".repeat(5000),
         "control char in string" to "\"a\u0001b\"",
-        "ref: 5" to "5"
     )
-    println("%-26s | %s".format("input", "exception"))
-    for ((label, s) in cases) {
-        val kind = try { BJson.parse(s); "VALUE" } catch (e: BJsonError) { "BJsonError" } catch (e: Throwable) { e.javaClass.simpleName }
-        println("%-26s | %s".format(label, kind))
+
+    @Test fun everyBrokenInputRaisesBJsonErrorAndNothingElse() {
+        val wrong = mutableListOf<String>()
+        for ((label, s) in broken) {
+            try {
+                BJson.parse(s)
+                wrong += "$label: parsed instead of failing"
+            } catch (e: BJsonError) {
+                // المتوقع
+            } catch (e: Throwable) {
+                wrong += "$label: ${e.javaClass.simpleName} instead of BJsonError"
+            }
+        }
+        assertTrue("مداخل مقطوعة عدّت أو رمت استثناء غلط: $wrong", wrong.isEmpty())
+    }
+
+    @Test fun theBrokenSetIsNotSilentlyEmpty() {
+        assertEquals(14, broken.size)
+    }
+
+    @Test fun aValidValueStillParses() {
+        assertEquals(5, BJson.parse("5"))
     }
 }

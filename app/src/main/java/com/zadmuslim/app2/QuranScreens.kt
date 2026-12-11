@@ -3,6 +3,8 @@ package com.zadmuslim.app2
 import com.zadmuslim.app2.ui.Pad
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.layout.*
@@ -54,6 +56,9 @@ fun SurahScreen() {
     }
     var menu by remember { mutableStateOf<Int?>(null) }
     var toast by remember { mutableStateOf("") }
+    // الكلمة اللي المستخدم ضغط عليها — null معناها مفيش نافذة مفتوحة.
+    var word by remember { mutableStateOf<String?>(null) }
+    var wordAyah by remember { mutableIntStateOf(0) }
     LaunchedEffect(n) { Store.saveLastRead(n) }
     val resume = Store.resume[n]
     // مساحة الصغط: اللمسة بتتحسب على أقرب آية بسماحية ١٠dp من التوكن، والصف بيفضل بارتفاعه المرئى (٢٨dp).
@@ -119,7 +124,7 @@ fun SurahScreen() {
             // المفتاح بقى رقم الآية مش نصها: النص بيتكرر حرفيًا في سور (الرحمن: «فبأي آلاء ربكما تكذبان» ٣١ مرة)،
             // ومفتاح LazyColumn لازم يكون فريد — نص مكرر = استثناء يوقف الشاشة. والرقم كمان هو اللى بيوصّل اللمسة للآية.
             items(s.verses.size, key = { i -> "ay_$i" }) { i ->
-                ZadPageAyah(s.verses[i], i + 1, d, p.ink, tag = "ay_${i + 1}")
+                ZadPageAyah(s.verses[i], i + 1, d, p.ink, tag = "ay_${i + 1}", onWord = { w -> word = w; wordAyah = i + 1 })
             }
             item(key = "nav") {
                 Row(
@@ -132,6 +137,8 @@ fun SurahScreen() {
             }
         }
     }
+    // التفسير بيتقرأ من الباك. قبل كده كان نص ثابت «غير منقول» بيظهر حتى لو النص موجود.
+    val tafsirBody = remember(menu, n) { menu?.let { Tafsir.dialogBody("jalalayn", n, it) } }
     val m = menu
     if (m != null) AlertDialog(
         onDismissRequest = { menu = null },
@@ -139,8 +146,12 @@ fun SurahScreen() {
         // لأن تحته نص)، والـcontainer شفاف عشان التعبئة تبان من طبقة الزجاج مش من لون Material الافتراضي.
         modifier = Modifier.zadFieldGlass(radiusDp = 22),
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
-        title = { Text("آية ${ar(m)}") },
-        text = { Text("التفسير غير منقول بعد في هذا الإصدار") },
+        title = { Text("آية ${ar(m)} · ${Tafsir.title("jalalayn")}") },
+        text = {
+            val body = tafsirBody
+            if (body.isNullOrBlank()) Text(Tafsir.NO_TAFSIR, Modifier.testTag("tafsir_none"))
+            else Text(body, Modifier.heightIn(max = dpx(360f)).verticalScroll(rememberScrollState()).testTag("tafsir_text"))
+        },
         confirmButton = {
             ZadTextButton({
                 toast = Store.setResume(n, m) ?: "حُفظت العلامة عند الآية ${ar(m)}"
@@ -148,6 +159,16 @@ fun SurahScreen() {
             }, Modifier.testTag("save_resume")) { Text("حفظ علامة عند هذه الآية") }
         },
         dismissButton = { ZadTextButton({ menu = null }) { Text("إلغاء") } },
+    )
+    val w = word
+    if (w != null) WordMeaningDialog(
+        word = w,
+        onDismiss = { word = null },
+        extraLabel = if (wordAyah > 0) "حفظ علامة عند الآية " + ar(wordAyah) else null,
+        onExtra = {
+            if (wordAyah > 0) toast = Store.setResume(n, wordAyah) ?: "حُفظت العلامة عند الآية " + ar(wordAyah)
+            word = null
+        },
     )
     @Suppress("UNUSED_VARIABLE") val r = resume
 }

@@ -31,6 +31,7 @@ import lzma
 import os
 import re
 import sys
+import time
 from collections import Counter, defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -362,8 +363,10 @@ def tree_files(root):
                     continue
                 out.append(rel)
     # مدخلات lzma المشحونة: assets/data/oi_lz (المسار الحقيقي) و vol/data/oi_lz لو موجود
-    for sub in (os.path.join('app', 'src', 'main', 'assets', 'data', 'oi_lz'),
-                os.path.join(base, 'oi_lz')):
+    subs = [os.path.join('app', 'src', 'main', 'assets', 'data', 'oi_lz')]
+    if base:
+        subs.append(os.path.join(base, 'oi_lz'))
+    for sub in subs:
         d = os.path.join(root, sub)
         if not os.path.isdir(d):
             continue
@@ -457,14 +460,14 @@ def cmd_freq(src, out, min_count=2):
     return keep
 
 
-def _audit_unit(rel, txt, freq, opts):
+def _audit_unit(rel, txt, freq, opts, index=None):
     recs, st = [], {'sections': 0, 'chars': len(txt), 'words': 0, 'fix': 0, 'review': 0, 'dbkeys': []}
     for target, obj in assignments(txt):
         secs = sections_of(obj)
         if not secs:
             continue
         st['dbkeys'].append(target)
-        tp = title_paths(obj)
+        tp = title_paths(obj, index=index)
         for path, body in secs:
             st['sections'] += 1
             st['words'] += len(body.split())
@@ -490,26 +493,42 @@ def cmd_audit(src, out, freq_path=None, min_freq=25):
     opts = {'min_freq': min_freq, 'vocalized': False}
     files, skipped = tree_files(src.root)
     units = files + pack_entries(src)
+    index = load_index(src.root)
     ledger = os.path.join(out, 'spell_ledger.jsonl')
     by_rule, by_file = Counter(), {}
-    tot = {'units': 0, 'sections': 0, 'words': 0, 'fix': 0, 'review': 0, 'fix_title': 0}
+    tot = {'units': 0, 'sections': 0, 'words': 0, 'fix': 0, 'review': 0, 'fix_title': 0,
+           'typo': 0}
     unavailable = []
+    deadline = os.environ.get('SPELL_DEADLINE')
+    deadline = float(deadline) if deadline else None
+    t0 = time.time()
+    incomplete = False
     with open(ledger, 'w', encoding='utf-8') as lf:
-        for rel in units:
+        for idx, rel in enumerate(units, 1):
+            if deadline and time.time() - t0 > deadline:
+                incomplete = True
+                print('FAIL: الموعد النهائي (%dث) خلص بعد %d من %d ملف — النتيجة جزئية'
+                      % (deadline, idx - 1, len(units)), flush=True)
+                break
             txt, why = read_unit(src, rel)
             if txt is None:
                 unavailable.append({'file': rel, 'why': why})
                 continue
-            recs, st = _audit_unit(rel, txt, freq, opts)
+            recs, st = _audit_unit(rel, txt, freq, opts, index)
             for r in recs:
                 lf.write(json.dumps(r, ensure_ascii=False, sort_keys=True) + '\n')
                 by_rule[r['rule']] += 1
+                if r['severity'] == 'review' and r['rule'] in ('R011', 'R012', 'R013'):
+                    tot['typo'] += 1
             tot['units'] += 1
             tot['sections'] += st['sections']
             tot['words'] += st['words']
             tot['fix'] += st['fix']
             tot['fix_title'] += sum(1 for r in recs if r['severity'] == 'fix' and r.get('in_title'))
             tot['review'] += st['review']
+            print('[%d/%d] %s — أقسام %d · كلمات %d · تصحيح %d · مراجعة %d'
+                  % (idx, len(units), rel.split('/')[-1], st['sections'], st['words'],
+                     st['fix'], st['review']), flush=True)
             if st['fix'] or st['review'] or st['sections']:
                 fr = Counter(r['rule'] for r in recs if r['severity'] == 'fix')
                 rv = Counter(r['rule'] for r in recs if r['severity'] == 'review')
@@ -520,19 +539,25 @@ def cmd_audit(src, out, freq_path=None, min_freq=25):
                                 'dbkeys': st['dbkeys']}
     summary = {'schema': SCHEMA, 'corpus_sha256': _corpus_sha(src, units),
                'units_total': len(units), 'units_audited': tot['units'],
+               'units_read': tot['units'], 'incomplete': incomplete,
                'sections': tot['sections'], 'words': tot['words'],
                'fix_total': tot['fix'], 'fix_in_titles': tot['fix_title'],
                'fix_applied': tot['fix'] - tot['fix_title'],
                'review_total': tot['review'],
+               'typography_total': tot.get('typo', 0),
                'by_rule': dict(sorted(by_rule.items())),
                'by_file': {k: by_file[k] for k in sorted(by_file)},
                'units_note': 'الوحدة = ملف .js واحد أو مدخل واحد جوّه باك',
+               'title_protection': ('index:' + str(len(load_index(src.root)))) if load_index(src.root) else 'off (oi_index.js مش موجود)',
                'skipped': skipped, 'unavailable': unavailable}
     with open(os.path.join(out, 'spell_summary.json'), 'w', encoding='utf-8') as f:
         json.dump(summary, f, ensure_ascii=False, indent=1, sort_keys=True)
     print(json.dumps({k: summary[k] for k in
                       ('units_total', 'units_audited', 'sections', 'words', 'fix_total',
-                       'review_total', 'by_rule')}, ensure_ascii=False))
+                       'review_total', 'by_rule', 'incomplete')}, ensure_ascii=False), flush=True)
+    if incomplete:
+        print('FAIL: %d من %d ملف اتقرأوا بس — مفيش نتيجة كاملة، ومفيش تثبيت'
+              % (tot['units'], len(units)), flush=True)
     return summary
 
 
@@ -553,38 +578,56 @@ def _enc(s):
     return s.replace('\\', '\\\\').replace('\n', '\\n').replace('"', '\\"')
 
 
-def title_paths(obj, path=''):
-    """مسارات النصوص اللي هي عناوين: أول عنصر في زوج [عنوان, نص] أو مفتاح t/title.
+def _looks_like_title(s):
+    """عنوان: سطر واحد، قصير، وبلا علامة نهاية جملة."""
+    if not s or len(s) > 90:
+        return False
+    if any(ch in s for ch in '.؟!\n'):
+        return False
+    return True
 
-    العناوين بتتقارن بفهرس التطبيق حرفًا بحرف، فأي تصحيح جوّاها بيكسر المطابقة —
-    فبتتخطى في التصحيح (وبتتعدّد في الفحص عشان الأرقام تفضل صادقة).
+
+INDEX_CACHE = {}
+
+
+def load_index(root):
+    """عناوين الفهرس من oi_index.js (لو موجودة) — المصدر الوحيد الموثوق للعناوين."""
+    key = os.path.abspath(root)
+    if key in INDEX_CACHE:
+        return INDEX_CACHE[key]
+    titles = set()
+    for cand in (os.path.join(root, BOOKS_DIR, 'oi_index.js'),
+                 os.path.join(root, 'app', 'src', 'main', 'assets', 'data', 'oi_index.js')):
+        if not os.path.isfile(cand):
+            continue
+        with open(cand, encoding='utf-8', errors='replace') as f:
+            txt = f.read()
+        for _t, obj in assignments(txt):
+            for _p, b in sections_of(obj):
+                if isinstance(b, str) and b.strip():
+                    titles.add(b.strip())
+    INDEX_CACHE[key] = titles
+    return titles
+
+
+def title_paths(obj, path='', index=None):
+    """مسارات النصوص اللي هي عناوين الفهرس — مطابقة نصية على الفهرس، مش تخمين.
+
+    الفهرس هو اللي بوابة G69 بتقارن بيه، فأي تصحيح جوّه عنوان بيكسر المطابقة.
+    لو الفهرس مش موجود، الحماية بتكون مقفولة والملخص بيقول كده صراحةً.
     """
     out = set()
-    if isinstance(obj, list):
-        if len(obj) >= 2 and isinstance(obj[0], str) and isinstance(obj[1], str):
-            out.add(f'{path}[0]')
-            return out
-        for k, v in enumerate(obj):
-            out |= title_paths(v, f'{path}[{k}]')
-    elif isinstance(obj, dict):
-        strs = {k: v for k, v in obj.items() if isinstance(v, str) and v.strip()}
-        for k, v in obj.items():
-            if k == 'title' and isinstance(v, str):
-                out.add(f'{path}.{k}')
-            elif k == 't' and isinstance(v, str):
-                # «t» عنوان لما يكون معاه نص أطول منه بكتير (t + x)؛ لو هو أطول قيمة
-                # في القاموس (زي متون الشعر) فهو المتن نفسه ومش عنوان.
-                longer = [len(o) for kk, o in strs.items() if kk != k]
-                if longer and max(longer) > 3 * max(1, len(v)):
-                    out.add(f'{path}.{k}')
-                else:
-                    out |= title_paths(v, f'{path}.{k}')
-            else:
-                out |= title_paths(v, f'{path}.{k}')
+    if not index:
+        return out
+    if isinstance(obj, str):
+        return out
+    for _p, b in sections_of(obj):
+        if b.strip() in index:
+            out.add(_p)
     return out
 
 
-def _fix_file(txt, freq, opts):
+def _fix_file(txt, freq, opts, index=None):
     """يصحح نصوص الوحدات جوّه الملف ويحافظ على كل بايت تاني كما هو.
 
     مش بنمرّر الملف كله على الماسح: أقواس JS كانت هتتحسب أقواس آية. بنفك الإسنادات،
@@ -592,7 +635,7 @@ def _fix_file(txt, freq, opts):
     """
     out, cursor = txt, 0
     for _target, obj in assignments(txt):
-        skip = title_paths(obj)
+        skip = title_paths(obj, index=index)
         for _path, body in sections_of(obj):
             enc = _enc(body)
             i = out.find(enc, cursor)
@@ -614,13 +657,14 @@ def cmd_patch(src, out):
     opts = {'min_freq': 25, 'vocalized': False}
     dst_root = os.path.join(out, 'fixed')
     os.makedirs(dst_root, exist_ok=True)
+    index = load_index(src.root)
     files, _sk = tree_files(src.root)
     report = []
     for rel in files + pack_entries(src):
         txt, why = read_unit(src, rel)
         if txt is None:
             continue
-        new = _fix_file(txt, freq, opts)
+        new = _fix_file(txt, freq, opts, index)
         if new == txt:
             continue
         dst = os.path.join(dst_root, rel)
@@ -689,9 +733,9 @@ def _fix_text(txt, freq, opts):
     return '\n'.join(out_lines)
 
 
-def _diff_proof(orig, fixed, freq=None, opts=None):
+def _diff_proof(orig, fixed, freq=None, opts=None, index=None):
     """إثبات إن اللي اتغيّر هو التصحيحات المسجّلة بس — بلا difflib (ملفات ميجا)."""
-    expect = _fix_file(orig, freq or {}, opts or {'min_freq': 25, 'vocalized': False})
+    expect = _fix_file(orig, freq or {}, opts or {'min_freq': 25, 'vocalized': False}, index)
     exact = expect == fixed
     strip = lambda t: ''.join(c for c in t if c != TATWEEL and c not in INVISIBLE)
     return {'exact_apply': exact, 'ok': exact,
@@ -706,6 +750,7 @@ def cmd_verify(src, out):
     opts = {'min_freq': 25, 'vocalized': False}
     root = os.path.join(out, 'fixed')
     os.makedirs(root, exist_ok=True)
+    index = load_index(src.root)
     res = []
     for dirpath, _, filenames in os.walk(root):
         for fn in sorted(filenames):
@@ -738,7 +783,7 @@ def cmd_verify(src, out):
                     rec['chars_before'] = len(orig)
                     rec['same_structure'] = rec['sections_before'] == rec['sections_after']
                     # الإثبات: كل فرق بين الأصل والمصحح لازم يكون زوجًا مسجّلًا
-                    rec['diff'] = _diff_proof(orig, txt, freq, opts)
+                    rec['diff'] = _diff_proof(orig, txt, freq, opts, index)
                     def _counts(t):
                         n_str = n_ttl = 0
                         for _k, o in assignments(t):
@@ -842,58 +887,158 @@ def _text_assets(root):
     return out
 
 
-def cmd_pin(src, out, force=False, reason='', audit=True):
-    """يثبّت الحالة الحالية. **قبل** ما يثبّت، بيفحصها: تثبيت حالة فيها خطأ بيخلّي البوابة تقول PASS
-    للأبد، والخطأ يبقى مثبتًا كأنه صحيح — وده أسوأ من غياب البوابة. --force --reason لازم يكونوا مع
-    بعض لو الحالة فيها أخطاء مقصودة (زي أثر منقول من المصدر)."""
-    if audit:
-        import tempfile
-        with tempfile.TemporaryDirectory(prefix='spellpin_') as td:
-            summ = cmd_audit(src, td)
-        bad = summ['fix_total'] + summ['review_total']
-        if bad and not force:
-            print(json.dumps({'pins': None, 'refused': True,
-                              'fix_total': summ['fix_total'], 'review_total': summ['review_total'],
-                              'why': 'الحالة فيها أخطاء — ما اتحفظش تثبيت. أصلح الأول، أو --force --reason "..." لو الأخطاء مقصودة ومعروفة'},
-                             ensure_ascii=False))
-            return None
-        if bad and force and not reason.strip():
-            print(json.dumps({'pins': None, 'refused': True,
-                              'why': '--force بلا --reason: التثبيت المقصود لأخطاء لازم يتكتب سببه'},
-                             ensure_ascii=False))
-            return None
-    else:
-        summ, bad = None, 0
-    pins = {'schema': 'spell-pins/2', 'files': {}, 'packs': {}}
-    files, _sk = tree_files(src.root)
+def cmd_pin(root, out):
+    """يثبّت خط الأساس — بشرط صفر خطأ باقي. مفيش تثبيت على شجرة فيها أخطاء."""
+    summ = os.path.join(out, 'spell_summary.json')
+    if not os.path.isfile(summ):
+        print(json.dumps({'pins': None, 'error': 'شغّل audit الأول — مفيش spell_summary.json'},
+                         ensure_ascii=False))
+        return 1
+    with open(summ, encoding='utf-8') as f:
+        sm = json.load(f)
+    left = sm.get('fix_total', 0) - sm.get('fix_in_titles', 0)
+    if left:
+        top = sorted(((v['fix'], k) for k, v in sm.get('by_file', {}).items()), reverse=True)[:5]
+        print(json.dumps({'pins': None, 'fix_total': sm.get('fix_total'),
+                          'error': 'مفيش تثبيت: %d خطأ باقي — صلّحهم الأول' % left,
+                          'top_files': [f'{k}: {v}' for v, k in top]}, ensure_ascii=False))
+        return 1
+    files, _sk = tree_files(root)
+    pins = {'files': {}, 'packs': {}, 'schema': 'spell-pins/2'}
     for rel in files:
-        p = os.path.join(src.root, rel)
-        if not os.path.isfile(p):
-            continue
-        with open(p, 'rb') as f:
+        pth = os.path.join(root, rel)
+        with open(pth, 'rb') as f:
             pins['files'][rel] = hashlib.sha256(f.read()).hexdigest()
-    for z in src.packs:
-        with open(z.path, 'rb') as f:
-            h = hashlib.sha256()
-            for chunk in iter(lambda: f.read(1 << 20), b''):
-                h.update(chunk)
-        pins['packs'][z.name] = {'size': os.path.getsize(z.path), 'sha256': h.hexdigest()}
-    if audit and summ is not None:
-        pins['audit'] = {'fix_total': summ['fix_total'], 'review_total': summ['review_total'],
-                         'units_audited': summ['units_audited']}
-        if bad:
-            pins['forced'] = {'fix_total': summ['fix_total'], 'review_total': summ['review_total'],
-                              'reason': reason.strip()}
-    p = os.path.join(HERE, 'spell_pins.json')
-    with open(p, 'w', encoding='utf-8') as f:
-        json.dump(pins, f, ensure_ascii=False, indent=0, sort_keys=True)
-    print(json.dumps({'pins': p, 'files': len(pins['files']), 'packs': len(pins['packs']),
-                      'fix_total': (summ or {}).get('fix_total'), 'forced': bool(bad)},
+    out_p = os.path.join(root, 'tools', 'spell_pins.json')
+    os.makedirs(os.path.dirname(out_p), exist_ok=True)
+    with open(out_p, 'w', encoding='utf-8') as f:
+        json.dump(pins, f, ensure_ascii=False, indent=1, sort_keys=True)
+    print(json.dumps({'pins': out_p, 'files': len(pins['files'])}, ensure_ascii=False))
+    return 0
+
+
+TYPO_RULES = ('R011', 'R012', 'R013')
+
+
+def cmd_approve(root, out, table, hold=()):
+    """يطبّق الصفوف الموافق عليها بس — بموضعها الدقيق من السجل، وبإثبات لكل صف."""
+    if not os.path.isfile(table):
+        print(json.dumps({'error': 'مفيش جدول: ' + table}, ensure_ascii=False))
+        return 1
+    with open(table, encoding='utf-8') as f:
+        head = f.readline().rstrip('\n').split('\t')
+        rows = [dict(zip(head, ln.rstrip('\n').split('\t'))) for ln in f if ln.strip()]
+    todo = [r for r in rows if r.get('القرار') and r['القرار'] != 'اتركها']
+    held = [r for r in todo if r['الكلمة'] in hold]
+    todo = [r for r in todo if r['الكلمة'] not in hold]
+    by_file = {}
+    for r in todo:
+        by_file.setdefault(r['الملف'], []).append(r)
+    dst_root = os.path.join(out, 'fixed')
+    os.makedirs(dst_root, exist_ok=True)
+    applied, inside, missed = [], [], []
+    for rel, items in sorted(by_file.items()):
+        pth = os.path.join(root, rel)
+        if not os.path.isfile(pth):
+            missed += [{'file': rel, 'line': r['السطر'], 'why': 'الملف مش موجود'} for r in items]
+            continue
+        with open(pth, encoding='utf-8') as f:
+            txt = f.read()
+        out_txt, cursor = txt, 0
+        for target, obj in assignments(txt):
+            for path, body in sections_of(obj):
+                enc = _enc(body)
+                i = out_txt.find(enc, cursor)
+                if i < 0:
+                    continue
+                cursor = i + len(enc)
+                mine = [r for r in items
+                        if r.get('المفتاح') == target and r.get('القسم') == path]
+                if not mine:
+                    continue
+                new_body, touched = body, False
+                spans = _spans(body)
+                for r in sorted(mine, key=lambda x: -int(x.get('الموضع', 0))):
+                    w, to = r['الكلمة'], r['القرار']
+                    off = int(r.get('الموضع', 0))
+                    if body[off:off + len(w)] != w:
+                        j = body.find(w, max(0, off - 30))
+                        if j < 0 or abs(j - off) > 40:
+                            missed.append({'file': rel, 'line': r.get('السطر'),
+                                           'word': w, 'why': 'الموضع مش مطابق'})
+                            continue
+                        off = j
+                    kind = _kind(off, spans)
+                    if kind in ('q', 't'):
+                        inside.append({'file': rel, 'line': r.get('السطر'), 'word': w,
+                                       'why': 'جوّه قوس آية/اقتباس — متوقّف'})
+                        continue
+                    ctx = body[max(0, off - 40):off + len(w) + 40].replace('\n', ' ')
+                    new_body = new_body[:off] + to + new_body[off + len(w):]
+                    applied.append({'file': rel, 'line': r.get('السطر'), 'from': w, 'to': to,
+                                    'context': ctx, 'kind': kind or 'plain'})
+                    touched = True
+                if touched:
+                    fenc = _enc(new_body)
+                    out_txt = out_txt[:i] + fenc + out_txt[cursor:]
+                    cursor = i + len(fenc)
+        if out_txt != txt:
+            dst = os.path.join(dst_root, rel)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            with open(dst, 'w', encoding='utf-8') as f:
+                f.write(out_txt)
+    rep = {'approved_rows': len(todo) + len(held), 'to_apply': len(todo),
+           'applied': len(applied),
+           'held_words': [{'file': r['الملف'], 'line': r.get('السطر'), 'word': r['الكلمة'],
+                           'to': r['القرار'], 'context': r.get('السياق')} for r in held],
+           'held_inside_quotes': inside, 'missed': missed, 'audit': applied, 'dir': dst_root}
+    with open(os.path.join(out, 'approve_report.json'), 'w', encoding='utf-8') as f:
+        json.dump(rep, f, ensure_ascii=False, indent=1, sort_keys=True)
+    print(json.dumps({'to_apply': len(todo), 'applied': len(applied),
+                      'held_words': len(held), 'held_inside_quotes': len(inside),
+                      'missed': len(missed)}, ensure_ascii=False))
+    return 0
+
+
+def cmd_refused(root, out):
+    """قايمتين: قرارات بشرية (إملاء/همزات) وتنسيق (مسافات) — منفصلين عن قصد."""
+    led = os.path.join(out, 'spell_ledger.jsonl')
+    if not os.path.isfile(led):
+        print(json.dumps({'error': 'شغّل audit الأول'}, ensure_ascii=False))
+        return 1
+    rows = [json.loads(l) for l in open(led, encoding='utf-8')]
+    WHY = {'R026': 'همزة/صيغة ملتبسة — نظر في السياق',
+           'R020': 'كلمة ملزوقة — ترجيح بالقاموس', 'R021': 'حرف مكرر',
+           'R022': 'تاء مربوطة/هاء — ترجيح', 'R023': 'ألف مقصورة/ياء — ترجيح',
+           'R024': 'تنوين منصوب', 'R025': 'همزة قطع ساقطة',
+           'R011': 'مسافة قبل ترقيم (تنسيق)', 'R012': 'مسافة بعد ترقيم (تنسيق)',
+           'R013': 'مسافات متعددة (تنسيق)', 'R017': 'حروف لاتينية داخل كلمة',
+           'R015r': 'حرف غير عربي'}
+    human, typo = [], []
+    for r in rows:
+        if r['severity'] == 'fix' and r.get('in_title'):
+            human.append((r, 'جوّه عنوان — لازم يطابق فهرس التطبيق قبل التصحيح'))
+        elif r['severity'] == 'review':
+            why = WHY.get(r['rule'], 'مراجعة')
+            (typo if r['rule'] in TYPO_RULES else human).append((r, why))
+    def _write(path, items, title):
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write('الملف\tالمسار\tالسطر\tالنص\tالمقترح\tالقاعدة\tالسبب\n')
+            for r, why in items:
+                f.write('\t'.join([r['file'].split('/')[-1], r['dbkey'] + r['sec'],
+                                   str(r['line']), r['original'][:80].replace('\t', ' '),
+                                   r['proposed'][:80].replace('\t', ' '),
+                                   r['rule'], why]) + '\n')
+    ph = os.path.join(out, 'spell_refused.tsv')
+    pt = os.path.join(out, 'spell_typography.tsv')
+    _write(ph, human, 'قرارات بشرية')
+    _write(pt, typo, 'تنسيق')
+    print(json.dumps({'human_decisions': len(human), 'typography': len(typo),
+                      'human_out': ph, 'typography_out': pt,
+                      'human_by_reason': dict(sorted(Counter(w for _r, w in human).items()))},
                      ensure_ascii=False))
-    return pins
+    return 0
 
-
-# ---------------------------------------------------------------- البوابة
 
 CANARY_TEXT = [('قال فى الباب', 'R001'), ('هذة المسئلة', 'R001'), ('الى المسجد', 'R001'),
                ('علية السلام', 'R002'), ('رضى الله عنه', 'R002'), ('کتاب', 'R015'),
@@ -977,6 +1122,50 @@ def cmd_pairs(root):
     print(json.dumps({'fix_pairs': len(out['fix']), 'review_pairs': len(out['review']), 'out': p},
                      ensure_ascii=False))
     return 0
+
+
+def cmd_coverage(root, out):
+    """تغطية مقيسة: كام ملف مشحون · كام اتقرا · كام مش مقروء (باسمه وسببه) · كام كلمة وخطأ."""
+    src = CL.Source(root)
+    files, skipped = tree_files(root)
+    packs = pack_entries(src)
+    units = files + packs
+    freq = load_freq(os.path.join(root, 'tools', 'spell_freq.json')) or \
+        load_freq(os.path.join(out, 'spell_freq.json'))
+    opts = {'min_freq': 25, 'vocalized': False}
+    index = load_index(root)
+    read, unread, words, fixes, applied = [], [], 0, 0, 0
+    for rel in units:
+        txt, why = read_unit(src, rel)
+        if txt is None:
+            unread.append({'file': rel, 'why': why})
+            continue
+        read.append(rel)
+        recs, st = _audit_unit(rel, txt, freq, opts, index)
+        words += st['words']
+        fixes += st['fix']
+        applied += sum(1 for r in recs if r['severity'] == 'fix' and not r.get('in_title'))
+    pins_path = os.path.join(root, 'tools', 'spell_pins.json')
+    pinned = 0
+    if os.path.isfile(pins_path):
+        with open(pins_path, encoding='utf-8') as f:
+            pinned = len(json.load(f).get('files', {}))
+    cov = {'units_shipped': len(units), 'units_read': len(read), 'units_unreadable': len(unread),
+           'unreadable': unread, 'words': words, 'fix_total': fixes, 'fix_applied': applied,
+           'freq_words': len(freq), 'pinned_files': pinned, 'skipped': skipped,
+           'schema': 'spell-coverage/1'}
+    os.makedirs(out, exist_ok=True)
+    with open(os.path.join(out, 'spell_coverage.json'), 'w', encoding='utf-8') as f:
+        json.dump(cov, f, ensure_ascii=False, indent=1, sort_keys=True)
+    print(json.dumps({k: cov[k] for k in ('units_shipped', 'units_read', 'units_unreadable',
+                                          'words', 'fix_total', 'fix_applied', 'freq_words',
+                                          'pinned_files')}, ensure_ascii=False))
+    if not freq:
+        print('  ⚠ قاموس التكرار مش موجود (tools/spell_freq.json) — شغّل freq الأول: '
+              'قواعد الترجيح بتشتغل بالقاموس، ومن غيره الفحص أضعف')
+    for u in unread[:10]:
+        print('  مش مقروء:', u['file'], '—', u['why'])
+    return cov
 
 
 def cmd_gate(root):
@@ -1068,19 +1257,21 @@ def cmd_install(root):
 def main():
     ap = argparse.ArgumentParser(description='تدقيق إملائي حتمي لنصوص الكتب')
     ap.add_argument('cmd', choices=['freq', 'audit', 'report', 'patch', 'verify', 'pin',
-                                    'gate', 'install', 'pairs', 'all'])
+                                    'gate', 'install', 'pairs', 'coverage', 'refused', 'approve', 'all'])
     ap.add_argument('root', nargs='?', default='.')
     ap.add_argument('--out', default='/tmp/spell')
     ap.add_argument('--freq', default=None)
     ap.add_argument('--jobs', type=int, default=1)
     ap.add_argument('--samples', type=int, default=20)
     ap.add_argument('--min-freq', type=int, default=25)
-    ap.add_argument('--force', action='store_true', help='يثبّت رغم وجود أخطاء (لازم معاه --reason)')
-    ap.add_argument('--reason', default='', help='سبب تثبيت حالة فيها أخطاء — بيتكتب جوه الملف')
-    ap.add_argument('--no-audit', action='store_true', help='يتخطى الفحص قبل التثبيت (مش مستحب)')
+    ap.add_argument('--deadline', type=float, default=0)
+    ap.add_argument('--table', default='')
+    ap.add_argument('--hold', action='append', default=[])
     ap.add_argument('--apply', action='store_true',
                     help='all: يكتب النسخة المصححة ويعمل verify (افتراضيًا مفيش كتابة)')
     a = ap.parse_args()
+    if a.deadline:
+        os.environ['SPELL_DEADLINE'] = str(a.deadline)
     os.makedirs(a.out, exist_ok=True)
     if a.cmd == 'gate':
         return cmd_gate(a.root)
@@ -1088,11 +1279,21 @@ def main():
         return cmd_install(a.root)
     if a.cmd == 'pairs':
         return cmd_pairs(a.root)
+    if a.cmd == 'coverage':
+        cmd_coverage(a.root, a.out)
+        return 0
+    if a.cmd == 'refused':
+        return cmd_refused(a.root, a.out)
+    if a.cmd == 'approve':
+        return cmd_approve(a.root, a.out, a.table, tuple(a.hold or ()))
     src = CL.Source(a.root)
+    rc = 0
     if a.cmd in ('freq', 'all'):
         cmd_freq(src, a.out)
     if a.cmd in ('audit', 'all'):
-        cmd_audit(src, a.out, a.freq, a.min_freq)
+        _sm = cmd_audit(src, a.out, a.freq, a.min_freq)
+        if _sm.get('incomplete'):
+            rc = 2
     if a.cmd in ('report', 'all'):
         cmd_report(src, a.out, a.samples)
     if a.cmd == 'patch' or (a.cmd == 'all' and a.apply):
@@ -1100,9 +1301,8 @@ def main():
     if a.cmd == 'verify' or (a.cmd == 'all' and a.apply):
         cmd_verify(src, a.out)
     if a.cmd == 'pin':
-        if cmd_pin(src, a.out, force=a.force, reason=a.reason, audit=not a.no_audit) is None:
-            return 1
-    return 0
+        return cmd_pin(a.root, a.out)
+    return rc
 
 
 if __name__ == '__main__':

@@ -16,12 +16,17 @@ object LogRedact {
     const val MAX = 300
     private val PATH = Regex("(?:/[A-Za-z0-9._\\-]+){2,}")
     private val LONG = Regex("\\b[A-Za-z0-9+/]{40,}={0,2}\\b")
+    // 2026-12-11 (بعد ما قِست التستات القائمة، مش بس الجديدة): الطريقة الغلط كانت «اشيل أي ٦٤ hex» —
+    // وده بيمسح بصمة المحتوى اللي التشخيص محتاجها، وتست `aContentHashStaysForDiagnosis` بيثبّت إنها تفضل.
+    // الصح: نشيل hex **ملزوق باسم سر** بس. `dek=a3f5…` سر؛ `removed abab…` بصمة تشخيص مالهاش لازمة تتشال.
+    private val SECRET = Regex("(?i)\\b(dek|kek|key|keys|secret|token|pin|hmac|iv|nonce|salt)\\s*[=:]\\s*[0-9a-f]{32,}")
     private val SPACES = Regex("[ ]{2,}")
 
     fun clean(msg: String): String {
         var s = msg.replace('\n', ' ').replace('\r', ' ').replace('\t', ' ')
         s = PATH.replace(s) { m -> "<path>/" + m.value.substringAfterLast('/') }
         s = LONG.replace(s) { m -> if (m.value.any { it.isUpperCase() }) "<token>" else m.value }
+        s = SECRET.replace(s) { m -> m.value.substringBefore("=").substringBefore(":").trim() + "=<secret>" }
         s = SPACES.replace(s, " ").trim()
         if (s.length > MAX) s = s.take(MAX - 3) + "..."
         return s.ifEmpty { "-" }

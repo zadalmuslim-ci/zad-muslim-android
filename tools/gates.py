@@ -2458,6 +2458,33 @@ CLEAN["harmony_gate.py"] = (
 _G61_CANARY = {}
 
 
+def _code_chars(root):
+    """حجم كود التطبيق الفعلي (حروف) — صفر معناه الشجرة بلا كود، وأي بوابة بتدّعي إنها قاست
+    حاجة عن التطبيق بترجّع «غير مقيس» مش PASS. اتضافت 2026-12-11 بعد ما 7 بوابات عدّت
+    على شجرة كل ملفاتها صفر بايت."""
+    n = 0
+    for base in ("app/src/main", "core"):
+        d = os.path.join(root, base)
+        if not os.path.isdir(d):
+            continue
+        for q in glob.glob(os.path.join(d, "**", "*.kt"), recursive=True):
+            if "/build/" in q.replace("\\", "/"):
+                continue
+            try:
+                n += len(rd(q))
+            except Exception:
+                pass
+    return n
+
+
+def _no_code(root, gate):
+    """None + سبب لو الشجرة بلا كود — الواجهة الموحّدة اللي البوابات بترجّعها."""
+    if _code_chars(root) == 0:
+        return (None, "صفر حرف كود في الشجرة (app/src/main + core) — %s مش مقيسة، "
+                      "وPASS على كود فاضي تدليس" % gate)
+    return (False, "")
+
+
 def G61(root):
     """بوابة التناغم: الأداة موجودة، وبتقيس التلاتة، **وبتمسك عطل مزروع في كل واحدة**.
 
@@ -2466,6 +2493,9 @@ def G61(root):
     نتيجة الحقن بتتخزن بالمحتوى: الشجرة النظيفة بتتفحص ٦٠+ مرة في الـselftest، ومش معقول
     نعيد نفس الحقن كل مرة — نفس الأداة = نفس النتيجة.
     """
+    _g = _no_code(root, "G61")
+    if _g[0] is None:
+        return _g
     import hashlib
     import shutil
     import subprocess
@@ -4140,8 +4170,13 @@ GATES.append(("G80", "بصمة الكيستور تطابق الـpin الثاب�
 # كاناري G80: الـpin الثابت بيتغيّر لحرف واحد، والبوابة لازم تفشل لأن الكيستور الحقيقي مش هيطابقه
 # 2026-12-11: الكاناري بيزرع pin مكان بديل (كل الخانات زي بعضها) — البوابة بتفشل بسببه على أي بوكس،
 # مش بشرط وجود كيستور. الكاناري القديم (تعديل خانة واحدة) ما كانش بيتلقط على بوكس بلا كيستور.
-CANARY["G80"] = ("__files__", [("CertPolicy.kt",
-    'object CertPolicy { const val EXPECTED_CERT_SHA256 = "' + "0" * 64 + '" }')])
+# 2026-12-11: الكاناري كانت بتزرع `CertPolicy.kt` في **جذر الشجرة**، والبوابة بتقراه من
+# `app/src/main/java/com/zadmuslim/app2/` — فالملف ما كانش بيتشاف والكاناري «فوتت» في كل تشغيل.
+# وكمان البصمة المزروعة كلها أصفار (مكان بديل) ⇒ تفشل **بلا كيستور**، فالكاناري بتتثبت على أي جهاز.
+CANARY["G80"] = ("__files__", [
+    ("app/src/main/java/com/zadmuslim/app2/CertPolicy.kt",
+     'object CertPolicy { const val EXPECTED_CERT_SHA256 = "' + "0" * 64 + '" }'),
+])
 
 
 
@@ -4994,6 +5029,9 @@ CANARY["G96"] = ("__files__", [
 # ═══════════════════════════════════════════════════════════════════════════════
 def G97(root):
     """أي `onClick = {}` في كود التطبيق = زر ميت. والنص القرائي لازم يبقى كارت مش صف قابل للضغط."""
+    _g = _no_code(root, "G97")
+    if _g[0] is None:
+        return _g
     src = os.path.join(root, "app", "src", "main")
     if not os.path.isdir(src):
         return None, "مفيش app/src/main (N/A)"
@@ -5057,7 +5095,7 @@ def G98(root):
     except Exception as e:
         return False, "قراءة فاشلة: %s" % e
     sec = lim.get("device" if perf.get("device_measured") else "jvm") or {}
-    bad = []; seen = 0; got = []; need_device = []; need_run = []
+    bad = []; seen = 0; measured_n = 0; got = []; need_device = []; need_run = []
     for key, limkey in (("startup_ms", "startup_ms_max"), ("mushaf_first_open_ms", "mushaf_ms_max"),
                         ("screen_ms_p95", "screen_p95_ms_max"), ("heap_peak_mb", "heap_peak_mb_max")):
         v = perf.get(key); cap = sec.get(limkey)
@@ -5065,12 +5103,18 @@ def G98(root):
         if not measured:
             (need_device if key in DEVICE_ONLY else need_run).append(DEVICE_ONLY.get(key, key))
             continue
+        measured_n += 1
         if cap is None:
-            bad.append("%s: مفيش حد %s" % (key, limkey)); continue
+            bad.append("%s: مقيس بلا حد %s — رقم مش محمي" % (key, limkey)); continue
         seen += 1
         got.append("%s=%s/حد %s" % (key, v, cap))
         if v > cap:
             bad.append("%s=%s فوق الحد %s" % (key, v, cap))
+    if bad and measured_n:
+        # 2026-12-11: رقم مقيس فوق حده كان بيتحط جوه «غير مقيس» لما باقي الأرقام ناقصة،
+        # فالبوابة ماكانتش تقدر تفشل على تجاوز حقيقي. التجاوز = FAIL مهما كان الناقص.
+        return False, ("%s · وفوق كده ناقص: %s"
+                       % (" | ".join(bad), " · ".join(need_device + need_run) or "لا شيء"))
     if need_device or need_run:
         parts = []
         if need_device:
@@ -5094,6 +5138,9 @@ def G98(root):
 # ─────────────────────────────────────────────────────────────────────────────────────────────
 def G99(root):
     """كل موديول له نداء مباشر من ملف تاني، أو مسجّل بالاسم كقرار في INTEGRATION_BASELINE.tsv."""
+    _g = _no_code(root, "G99")
+    if _g[0] is None:
+        return _g
     if _reach is None:
         return False, "reach_map مش موجود/مش بيتحمّل"
     # 2026-12-11 (red team، R20): شجرة بلا ملفات مصدر كانت بتطلع PASS — «كل موديول له مستهلك»
@@ -5249,8 +5296,15 @@ CANARY["G101"] = ("__files__", [("tools/INTERACTION.txt", "press_scale\tZadDesig
 
 
 GATES.append(("G98", "أداء: أول فتح وأول فتح للمصحف وp95 والرام تحت الحدود", G98))
-CANARY["G98"] = ("__files__", [("RESULTS/perf.json",
-    '{"device_measured": false, "startup_ms": 999999, "mushaf_first_open_ms": 10, "screen_ms_p95": 10, "heap_peak_mb": 10}')])
+# 2026-12-11: الكاناري كانت بتزرع perf.json بس؛ الشجرة المصنوعة مالهاش tools/perf_limits.json
+# فالبوابة كانت بترجع «مفيش حدود» وتفوت في كل تشغيل. بقت تزرع الحدود كمان، والرقم المزروع فوق الحد ⇒ FAIL.
+CANARY["G98"] = ("__files__", [
+    ("tools/perf_limits.json",
+     '{"jvm": {"screen_p95_ms_max": 100, "startup_ms_max": 100, "mushaf_ms_max": 100, "heap_peak_mb_max": 100},'
+     ' "device": {"screen_p95_ms_max": 100, "startup_ms_max": 100, "mushaf_ms_max": 100, "heap_peak_mb_max": 100}}'),
+    ("RESULTS/perf.json",
+     '{"device_measured": false, "startup_ms": 999999, "mushaf_first_open_ms": 10, "screen_ms_p95": 10, "heap_peak_mb": 10}'),
+])
 
 
 # ---------------- G107: عزل العنوان عن المتن (لا عنوان = سطر مقصوص من المتن) ----------------
@@ -5361,6 +5415,9 @@ def G108(root):
     فحصت كل التسجيلات (٩٧) — ١٥ تسجيل بـ`extend` و٣٥ في القائمة الأولية كانوا خارج العدّ،
     وشرط الفشل `47 - 47` بيساوي صفر دايمًا فالبوابة ماكانتش تقدر تفشل. نفس نمط ciTest:
     تقرير أخضر وهو مش بيقيس. العدّ بقى على كل أشكال التسجيل، والفشل بقى ممكن فعلًا."""
+    _g = _no_code(root, "G108")
+    if _g[0] is None:
+        return _g
     src = rd(os.path.abspath(__file__))
     marker = 'if __name__ == "__main__":'
     if marker not in src:
@@ -5401,6 +5458,9 @@ GATES.append(("G108", "صفر بوابة ميتة: كل تسجيل قبل نقط
 # البوابة بتقرا نصوص التطبيق بس (كوتلن + res/values*) وبتفشل لو رجع أي زوج من قايمة
 # الأخطاء المؤكدة (spell_audit.EXACT ناقص الصيغ اللي ليها وجه ديني/قديم في REVIEW_MAP).
 def G85(root):
+    _g = _no_code(root, "G85")
+    if _g[0] is None:
+        return _g
     try:
         import ui_audit as _ua
     except BaseException as e:
@@ -5443,21 +5503,87 @@ import gate_snap_keys as _g111
 
 
 def G111(root):
-    """كل شاشة مولّدة بتقرا من screens_snap.json لازم يكون لها مفتاح بنفس معرّفها."""
-    return _g111.audit(root)
+    """كل شاشة المستخدم بيشوفها فعلاً (`Registry.all`) لها محتوى حقيقي.
+
+    2026-12-11 (قرار المالك): النطاق بقى اللي المستخدم بيوصله، مش الـ٦٣٢ مدخل مولّد.
+    المعروض = كل `ScreenDef`/`SpecRegistry` + المولّد اللي له مدخل في `screens_snap.json`
+    بأسطر حقيقية أو مسار في `LegacyRoutes` بيوصل لشاشة معروفة. الباقي **مخزون محتوى**:
+    بيتسجّل بالاسم في `tools/CONTENT_BACKLOG.tsv` وبينزل رقمه في السطر — ومش بيتحسب أخضر.
+    """
+    hand = _screen_ids(root)
+    spec = set()
+    for q in glob.glob(os.path.join(root, "app", "src", "main", "**", "*.kt"), recursive=True):
+        spec |= set(re.findall(r'SpecRegistry\.of\(\s*"([A-Za-z0-9_]+)"', rd(q)))
+    known = hand | spec
+    snap_p = os.path.join(root, "app", "src", "main", "assets", "screens_snap.json")
+    snap = {}
+    if os.path.isfile(snap_p):
+        try:
+            snap = json.loads(rd(snap_p))
+        except Exception:
+            snap = {}
+    snap_ok = set(k for k, v in snap.items()
+                  if isinstance(v, dict) and [x for x in (v.get("l") or []) if str(x).strip()])
+    lr_p = os.path.join(root, "app", "src", "main", "java", "com", "zadmuslim", "app2", "LegacyRoutes.kt")
+    routes = dict(re.findall(r'"([A-Za-z0-9_]+)"\s*to\s*"([^"]+)"', rd(lr_p))) if os.path.isfile(lr_p) else {}
+    gen_p = os.path.join(root, "app", "src", "main", "java", "com", "zadmuslim", "app2", "Gen713.kt")
+    gen = set(re.findall(r'GenEntry\("([A-Za-z0-9_]+)"', rd(gen_p))) if os.path.isfile(gen_p) else set()
+    exposed = known | (snap_ok & gen) | (set(routes) & gen)
+    if not exposed:
+        return False, "صفر شاشة معروضة — البوابة مش بتقيس حاجة"
+    bad = sorted(i for i in exposed
+                 if i not in known and i not in snap_ok and routes.get(i) not in known)
+    backlog = sorted(gen - known - snap_ok - set(routes))
+    head = ("معروض=%d (يدوي=%d · مواصفة=%d · مولّد بمحتوى/مسار=%d) · بلا محتوى=%d · مخزون=%d"
+            % (len(exposed), len(hand), len(spec), len(exposed - known), len(bad), len(backlog)))
+    bl_p = os.path.join(root, "tools", "CONTENT_BACKLOG.tsv")
+    listed = set()
+    if os.path.isfile(bl_p):
+        for line in open(bl_p, encoding="utf-8"):
+            if line.startswith("#") or line.startswith("screen\t") or not line.strip():
+                continue
+            listed.add(line.split("\t")[0])
+    errs = []
+    if bad:
+        errs.append("شاشة معروضة بلا محتوى=%d: %s" % (len(bad), " · ".join(bad[:6])))
+    if backlog and not os.path.isfile(bl_p):
+        errs.append("tools/CONTENT_BACKLOG.tsv مش موجود — المخزون مش مسجّل")
+    elif backlog:
+        miss = sorted(set(backlog) - listed)
+        extra = sorted(listed - set(backlog))
+        if miss:
+            errs.append("مخزون مش مسجّل=%d: %s" % (len(miss), " · ".join(miss[:5])))
+        if extra:
+            errs.append("السجل فيه شاشات ليها محتوى=%d: %s" % (len(extra), " · ".join(extra[:5])))
+    return (not errs), (head + ("" if not errs else " || " + " || ".join(errs)))
 
 
 GATES.append(("G111", "مفاتيح الشاشات المولّدة — صفر شاشة بلا مدخل", G111))
 
 # الكاناري بالبنية: GenEntry بلا مفتاح في الـsnap ⇒ البوابة لازم تفشل. مفيش نص حرفي
 # من ملف إنتاج، فما بيموتش لو الملفات اتغيّرت (درس R05 وG97).
-CANARY["G111"] = ("__files__", [
-    ("app/src/main/java/com/zadmuslim/app2/Gen713.kt",
-     'val snapProbe111 = GenEntry("snapProbe111")\n'),
-    ("app/src/main/java/com/zadmuslim/app2/Screens.kt",
-     'val screens = listOf(ScreenDef("other", "x", { "" }) { })\n'),
-    ("app/src/main/assets/screens_snap.json", '{}'),
-])
+# الكاناري بقت على النطاق الجديد: شاشة مولّدة **معروضة** (لها مدخل في الـsnap) بس المدخل بلا سطور
+# ⇒ محتواها فاضي وهي بتظهر للمستخدم ⇒ لازم تفشل. (الشكل القديم كان بيزرع شاشة مش معروضة،
+# وده بقى «مخزون» مش عيب.)
+CANARY["G111"] = [
+    # (أ) شاشة مولّدة **معروضة** بمسار بيوصل لشاشة مش موجودة ⇒ المستخدم بيدوس ويلاقي لا شيء
+    ("__files__", [
+        ("app/src/main/java/com/zadmuslim/app2/Gen713.kt",
+         'val genEntries111 = listOf(GenEntry("ghost111", 0, ""))\n'),
+        ("app/src/main/java/com/zadmuslim/app2/Screens.kt",
+         'val screens = listOf(ScreenDef("other", "x", { "" }) { })\n'),
+        ("app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt",
+         'object LegacyRoutes { val destinations = mapOf("ghost111" to "nowhere") }\n'),
+        ("app/src/main/assets/screens_snap.json", '{}'),
+    ]),
+    # (ب) مخزون مش مسجّل في السجل ⇒ الرقم بيتحسب أخضر من غير تسجيل
+    ("__files__", [
+        ("app/src/main/java/com/zadmuslim/app2/Gen713.kt",
+         'val genEntries111 = listOf(GenEntry("ghost111", 0, ""))\n'),
+        ("app/src/main/assets/screens_snap.json", '{}'),
+        ("tools/CONTENT_BACKLOG.tsv", "screen\tstate\tmissing_source\n"),
+    ]),
+]
 
 
 # ======================= G117/G118: بصمات الملفات مقابل القرص =======================
@@ -5650,6 +5776,9 @@ CANARY["G113"] = ("__files__", [
 
 def G114(root):
     """cryptolab: مخبر تشفير على الـJVM بس — ممنوع أي موديول يشحنه أو كود التطبيق يستورده."""
+    _g = _no_code(root, "G114")
+    if _g[0] is None:
+        return _g
     d = os.path.join(root, "cryptolab")
     if not os.path.isdir(d):
         return False, "مجلد cryptolab مش موجود — البوابة عمياء"
@@ -5741,6 +5870,9 @@ CANARY["G102"] = ("__files__", [("tools/STATES_FLOOR.txt", "99\tارتفاع م�
 # selftest البوابة: ٧/٧ (نظيف · بحار الأنوار · الكافي للكليني · الكافي الحنبلي PASS · الجواب الكافي PASS ·
 # كتالوج ناقص الستة · كتالوج غايب).
 def G116(root):
+    _g = _no_code(root, "G116")
+    if _g[0] is None:
+        return _g
     import subprocess
     py = os.path.join(root, 'tools', 'gate', 'gate_sunni_sources.py')
     if not os.path.isfile(py):
@@ -5761,6 +5893,38 @@ CANARY["G116"] = ("__files__", [
         {'key': 'bad', 'name': 'بحار الأنوار'},
     ]}, ensure_ascii=False)),
 ])
+
+
+# ─────────────────────────────────────────────────────────────────────────────────────────────
+# G119 — كل ملف *Test.kt فيه @Test. ملف اسمه Test ومفيهوش ولا @Test بيعدّي كأنه تغطية.
+# البوابة بتقرا الكود بعد شيل التعليقات، فـ«@Test» في تعليق مش بيعدّي.
+# ─────────────────────────────────────────────────────────────────────────────────────────────
+def G119(root):
+    """كل *Test.kt فيه @Test واحد على الأقل — الاسم لوحده مش دليل."""
+    # `src/app` سيملينك لـ`app`: نفس الملف كان بيتحسب مرتين (6 بدل 3). التصفية بالـrealpath.
+    seen, files = set(), []
+    for q in glob.glob(os.path.join(root, "**", "*Test.kt"), recursive=True):
+        if "/build/" in q.replace("\\", "/"):
+            continue
+        rp = os.path.realpath(q)
+        if rp in seen:
+            continue
+        seen.add(rp); files.append(q)
+    if not files:
+        return False, "مفيش أي *Test.kt في الشجرة — صفر تغطية مش PASS"
+    bare = []
+    for q in files:
+        if "@Test" not in code_only(rd(q)):
+            bare.append(os.path.relpath(q, root))
+    if bare:
+        return False, ("%d ملف Test بلا @Test: %s"
+                       % (len(bare), " · ".join(sorted(bare)[:5])))
+    return True, "%d ملف Test · كلهم فيهم @Test" % len(files)
+
+
+GATES.append(("G119", "كل ملف Test فيه @Test — الاسم لوحده مش تغطية", G119))
+CANARY["G119"] = ("__files__", [("app/src/test/java/pkg/EmptyTest.kt",
+                                 "package pkg\n\nclass EmptyTest {\n    fun nothing() { }\n}\n")])
 
 
 if __name__ == "__main__":
