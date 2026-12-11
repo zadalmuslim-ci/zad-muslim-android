@@ -454,7 +454,7 @@ abdfa33dfef0294c1a3d4c060f583b9aa312f0c5188bbc5021d0f72c2d8e1abf  ./app/src/main
 083436e7da70c2058c0eee4c5d98f185171abe97f13694f281ee615f576b0b05  ./app/src/main/java/com/zadmuslim/app2/MushafFrames.kt
 404716bd8fdb7aff951b377e4cb1dfd7d184e363f2f58132a47a154a22ad4ebc  ./app/src/main/java/com/zadmuslim/app2/MushafMap.kt
 68fe18b70f838b8b4b01bb95407e94297f241e0631b19bffc91081df22dc4a7f  ./app/src/main/java/com/zadmuslim/app2/MushafPack.kt
-dbad5b502ab4a466d9b9e5e4f9500730833e4840f74b2c1a3ab342a3e9994912  ./app/src/main/java/com/zadmuslim/app2/MushafPackImport.kt
+2fec313371aae9a091dd33d932b2a5c309f6fc9b9be4257f00c785d57eb89e73  ./app/src/main/java/com/zadmuslim/app2/MushafPackImport.kt
 468bd1f586c1d8f49214780f14724fc05f06963091b19ca299665a76893c3649  ./app/src/main/java/com/zadmuslim/app2/MushafPageImage.kt
 a9bf2eb2093d13e8b01f997db86234fc65d06ae8cc47c234fab9bc6353fa02e9  ./app/src/main/java/com/zadmuslim/app2/NavShapes.kt
 ef182274888dabbb20a87303f6243f06c080239301aff1a0268792818bd29db6  ./app/src/main/java/com/zadmuslim/app2/NotificationGate.kt
@@ -466,7 +466,7 @@ bdf2d17e4e929eaed605e06018ca08e03012e806531d94c36de1fc0189d8e3d8  ./app/src/main
 db78fa6ef86a0f8def40572df87f757e080b0de23945b9f0d1788c313ad1eff7  ./app/src/main/java/com/zadmuslim/app2/PackFault.kt
 6b4d6e2f8773d8d9e3d0aa17c37fe08ca62a78e90841d21a35676de10537fcae  ./app/src/main/java/com/zadmuslim/app2/PackNames.kt
 0908d518430c1af0d4718f0a50ce706e06e76b47ff5432bb2772cd0a7a07e209  ./app/src/main/java/com/zadmuslim/app2/PackPin.kt
-823300fae85a3ea7bb492054e1aad684d2038eb65554398df54de391cc2307a1  ./app/src/main/java/com/zadmuslim/app2/Packs.kt
+f7b7591b95b7f82b52caa030603ddca27c40738f8dd3dc4ede5282c78e7a9d28  ./app/src/main/java/com/zadmuslim/app2/Packs.kt
 0de8b1da05d077a4cdcddcd4b440766ae69d62d86a5c73c71e620cfb6713b100  ./app/src/main/java/com/zadmuslim/app2/PracticalScreens.kt
 adbba7c280c55fe3fd711a04d92d58d818be763eb2f6c87ed2bf2b0ffc233b49  ./app/src/main/java/com/zadmuslim/app2/PrayerAlarms.kt
 80ae60ae30d5726e03adeecd4613da148ba842db8cffe9f0b52b27e7ab3af08f  ./app/src/main/java/com/zadmuslim/app2/PrayerTrackUi.kt
@@ -483,7 +483,7 @@ d0aacead494c3b8927bf10a41fbb51474dbaa90b7f35452ce687764ff78d9aab  ./app/src/main
 ae816dd7194784b4c248a0c2cc1749c54352af32403e3168a4555cf4580712d2  ./app/src/main/java/com/zadmuslim/app2/ReadingPrefs.kt
 1dce22e3a2a229218436927afd4a9d4c839358cd79a9413bcf667fdd7e88aab8  ./app/src/main/java/com/zadmuslim/app2/ReadingSection.kt
 789ddfd673920d8fe0435aa040e11325547f532865f159da83923fb2c63646b6  ./app/src/main/java/com/zadmuslim/app2/ReferencesScreen.kt
-21e804f00a3201a8a8ea6b211e722ef055b4ef6b08b73ab232c60cc928383840  ./app/src/main/java/com/zadmuslim/app2/Res.kt
+96077775b8769859ee6fd35f8992ab6708429f06530962821ace8203c92cf9f5  ./app/src/main/java/com/zadmuslim/app2/Res.kt
 d94ea9563d03ff2d2204969647432e1330a406548044975778ef6da5eb8fe58f  ./app/src/main/java/com/zadmuslim/app2/Rijal.kt
 279992a718a85dabe524692ebd760accc294e13a7f01e610e649eac87a479da4  ./app/src/main/java/com/zadmuslim/app2/SafeRead.kt
 dacbe8a7e3b46293c16410cb839146b69ddedd15eddf7f11ee9f7125a4b07873  ./app/src/main/java/com/zadmuslim/app2/SafeState.kt

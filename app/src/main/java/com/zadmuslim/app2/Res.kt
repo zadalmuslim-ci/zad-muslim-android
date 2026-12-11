@@ -23,15 +23,15 @@ sealed class Res<out T> {
 object Faults {
     const val MSG_ALARM = "تعذّر ضبط المنبّه — راجع صلاحية المنبّهات"
     const val MSG_CONTENT = "تعذّر تحميل المحتوى — أعد التثبيت"
-    const val MSG_SEARCH = "تعذّر البحث"
-    const val MSG_LIB = "تعذّر فتح المكتبة"
-    const val MSG_FATAWA = "تعذّر فتح الفتاوى — الملف تالف"
-    const val MSG_HADITH = "تعذّر فتح كتب الحديث"
-    const val MSG_BOOK = "تعذّر فتح الكتاب"
-    const val MSG_BOOK_BAD = "تعذّر فتح الكتاب — الملف تالف أو ناقص"
+    const val MSG_SEARCH = "تعذّر البحث — جرّب كلمة تانية"
+    const val MSG_LIB = "تعذّر فتح المكتبة — ارجع للرئيسية وافتحها تاني"
+    const val MSG_FATAWA = "تعذّر فتح الفتاوى — الملف تالف، أعد تثبيت التطبيق"
+    const val MSG_HADITH = "تعذّر فتح كتب الحديث — أعد تثبيت التطبيق"
+    const val MSG_BOOK = "تعذّر فتح الكتاب — جرّب كتاب تاني"
+    const val MSG_BOOK_BAD = "تعذّر فتح الكتاب — الملف تالف أو ناقص، أعد تثبيت التطبيق"
     /** 2026-12-11 (V5): الحزمة سليمة والكتاب أكبر من ذاكرة الجهاز — سطر مش اتهام بالتلف. */
     const val MSG_BOOK_TOO_LARGE = "الكتاب ده أكبر من ذاكرة الجهاز — مقدرتش أفتحه"
-    const val MSG_CAL = "تعذّر تحميل التقويم"
+    const val MSG_CAL = "تعذّر تحميل التقويم — ارجع للرئيسية وافتحه تاني"
 
     /** The newest failure, shown as one line on the screen the reader is on. */
     var last by mutableStateOf<Res.Bad?>(null)
