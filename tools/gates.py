@@ -1540,13 +1540,23 @@ def selftest():
 # بتقرا الشجرة كلها (مش ملف بعينه) عشان تفضل شغالة لو الملفات اتحركت.
 
 def _m6_all(root, tests=False):
+    """كل ملفات .kt مرة واحدة لكل ملف حقيقي.
+
+    2026-12-11: `src/app` سيملينك لـ`app`، فكل بوابة بتلف على .kt كانت بتشوف كل ملف **مرتين**
+    (٤٦١ مدخل بدل ٢٦٠). العدّاد المضاعف بيخلي كل رقم في البوابة غلط. الديدوبليكيت بالـrealpath.
+    """
     out = []
-    for p in glob.glob(os.path.join(root, "**", "*.kt"), recursive=True):
+    seen = set()
+    for p in sorted(glob.glob(os.path.join(root, "**", "*.kt"), recursive=True)):
         if "/build/" in p:
+            continue
+        rp = os.path.realpath(p)
+        if rp in seen:
             continue
         is_test = "/test" in p.replace("\\", "/").lower()
         if is_test != tests:
             continue
+        seen.add(rp)
         out.append(p)
     return out
 
