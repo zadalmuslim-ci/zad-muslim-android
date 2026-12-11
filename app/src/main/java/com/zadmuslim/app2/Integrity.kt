@@ -15,7 +15,7 @@ object Integrity {
     val CORPUS_PACKS = listOf("fatawa_plain.pack", "oi_new6.pack")   // alphabetical, fixed: the two packs this build ships
 
     val FILES: Map<String, Pair<String, Long>> = mapOf(
-        "LICENSES.txt" to Pair("90314c37fb5c4dc9f6b364848c6aac659b60377095bc53338a2bbb7a798a7220", 426213L),
+        "LICENSES.txt" to Pair("a85f5f797763e90c58a0444815635a9c67e8e3c0f89914df83be7583c4ab12d1", 427709L),
         "MISSING_BOOKS.txt" to Pair("f67f93390ca5bfd45f2d2684c0bb881e665625fb4255d5ca0aed366066e5fc50", 1929L),
         "REPAIR2_REPORT.json" to Pair("6476b9940be294ef2e6f7dbac2fe655d9291b2bffd6cb4dc89d4b6442edafa7d", 11905L),
         "adhan/muezzins.json" to Pair("d7a79ba74c309177e4384d4f3419e2d3ccd3318a432026d44d2ee561f841c309", 2889L),
@@ -32,13 +32,14 @@ object Integrity {
         "content1.js" to Pair("099d9c1b22cb33a4891c8d8cf945e8a0bcd617f29fd2179861d00510f291c26c", 34462L),
         "content2.js" to Pair("83e817c282b9111ac8ae8a5c03d80bb4c54a4fff18846428248712660e3e5acb", 22740L),
         "content3.js" to Pair("50803d271a06635902390bfe9e9a9f44a8f014d6ca731c2627a07bfc30e22559", 37575L),
-        "content_manifest.txt" to Pair("ee36c0f7bd20edb94d4bfce3d5b4dda47509f3bacd95aeef8711c29e49d0eb3a", 36407L),
+        "content_manifest.txt" to Pair("82d0536aa1237f9191e8bb4a9b3cbd9fb29d55333d1592355d1423525db06716", 36499L),
         "data/content-lines.json" to Pair("921639486f230dd39a06925a9ea0a4e3c91c7fb657122b38447ba49cc0217ee1", 6534L),
         "data/oi_lz/dalayl01.lzma" to Pair("749cf9fdefa6604d41771b918db692e90348a681cd187457acc7ada73bcff019", 272229L),
         "data/oi_lz/dalayl02.lzma" to Pair("3a83bcd8360004f73b8a5753e0225d4593e4a376def285045dec47ff36723fc3", 268556L),
         "data/oi_lz/dalayl03.lzma" to Pair("b9dd748e9203a3f03a7ab9e702729c08b728ddd492e6944bf51717f0fef194a8", 270435L),
         "data/oi_lz/dalayl04.lzma" to Pair("f53f83441fa32de95c45236d34c8a2f2e59f487a6d81f2fb78d639e65d605746", 59331L),
         "data/oi_lz/dalayl_idx.lzma" to Pair("dc91431cd15d52084246b4ebe929814b8bf1934a9e51b8786723fa3c76fb85c4", 125520L),
+        "data/oi_lz/dalil14008.lzma" to Pair("31ff93992937ea9949583741996b46d4829eb0fa0a8fb9860082126262e41af7", 175630L),
         "data/oi_lz/mizan01.lzma" to Pair("8a0747a4f56873a6fc2c82ec0890ea62298d9b04bdc5a654886b5b7f70434329", 285416L),
         "data/oi_lz/mizan02.lzma" to Pair("3750b1a330d1e8cd2143be19ad505d10eaf5c2b4cc42781cc3294d8d6e8249b4", 277366L),
         "data/oi_lz/mizan03.lzma" to Pair("2861d64d8a888d09d6f95013047ed06026f0c1875831fdfbfc842c2fca20bf1a", 279599L),
@@ -161,7 +162,7 @@ object Integrity {
         "holidays_declared.js" to Pair("927e2e6d271ab8f15fa1ba5acae12fcdaa4fe43f3a2cb409bf64e3c6691b0c49", 2026L),
         "keys.bin" to Pair("582bde7c7a8159e6ec80512193006dcb7e9a418d454b3c748ad28c3ae0fad49b", 658L),
         "oem_autostart.json" to Pair("cc7121945f7fbc6e9cb44cb3dd5db5dec079ded0092e4639871594a5112523ca", 11513L),
-        "oi_books.json" to Pair("8c10909e886c30bc756f792b99556b7d53e12527e33868d4d4240eeebbd4bebd", 315233L),
+        "oi_books.json" to Pair("7d89dffbec524eeda95a8ce424b8693d19fcea796e9f6e6c26ff550f89fa8591", 315469L),
         "oi_index.js" to Pair("26426252a7d415c933065417bb17bfbd87221564ca6b8e233a34df58c8029e09", 19217988L),
         "oi_new6.manifest" to Pair("2c8c48164fa05d472a8f4d55fca3d03d508e245def7589323f40f566d365a3dd", 620L),
         "oi_new6.pack" to Pair("719604fdd48b6416142bd036f8d7c111368eedc83046faf69a884c88de3ddf7b", 2628829L),
