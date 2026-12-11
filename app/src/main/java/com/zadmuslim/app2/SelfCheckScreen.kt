@@ -112,7 +112,7 @@ fun SelfCheckScreen() {
                         text.isBlank() -> note = "الملف مش بيتقرأ"
                         // ملف محمي بكلمة سر: بنسأل قبل ما نحاول نفتح
                         sealedBody(text) -> { pendingImport = text; pwImport = ""; askImportPw = true }
-                        else -> note = BackupIo.importBody(text, ctx)
+                        else -> note = withContext(Dispatchers.IO) { BackupIo.importBody(text, ctx) }
                     }
                 }
             }
@@ -184,7 +184,7 @@ fun SelfCheckScreen() {
                                     scope.launch {
                                         val msg = withContext(Dispatchers.IO) { Guard.safe("bak-import-pw", "فشل الاستيراد") {
                                             val c = pass.toCharArray()
-                                            try { BackupIo.importBody(text, ctx, c) } finally { c.fill('\u0000') } } }
+                                            try { withContext(Dispatchers.IO) { BackupIo.importBody(text, ctx, c) } } finally { c.fill('\u0000') } } }
                                         note = msg
                                         pendingImport = null
                                         pwImport = ""
@@ -216,7 +216,7 @@ fun SelfCheckScreen() {
                             sealedBody(text) -> { pendingImport = text; pwImport = ""; askImportPw = true }
                             else -> {
                                 val opened = CryptoStore.reinitLocked()
-                                note = opened + " " + BackupIo.importBody(text, ctx)
+                                note = opened + " " + withContext(Dispatchers.IO) { BackupIo.importBody(text, ctx) }
                             }
                         }
                     }
