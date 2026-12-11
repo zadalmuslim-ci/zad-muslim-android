@@ -1503,7 +1503,8 @@ class UiTest {
         assertTrue("الموضوع الأول في الملف لازم يرجّع نتائج", !r.empty)
 
         openHomeScreen("topics")
-        rule.onNodeWithTag("topicIndex").assertExists()
+        // التاج على جذر الشاشة = معرّفها `topics` (TopicIndexScreen.kt). التأكيد باقي زي ما هو.
+        rule.onNodeWithTag("topics").assertExists()
         // الرقم من الموديل مش من ثابت.
         rule.onNodeWithTag("topic_status").assertTextContains(ar(count), substring = true)
         rule.onNodeWithTag("topic_field").assertExists()

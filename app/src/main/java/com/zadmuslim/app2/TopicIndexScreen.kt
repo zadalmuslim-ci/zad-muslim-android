@@ -60,7 +60,9 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
     val results = remember(q, loaded) {
         if (!loaded || q.isBlank()) null else TopicIndex.search(q)
     }
-    Column(Modifier.fillMaxSize().background(p.bg).padding(horizontal = SkinC.S.gutter)) {
+    // العقد: كل شاشة بتحمل تاج معرّفها. المعرّف المعتمد `topics` (Screens.kt:271) — عليه بيعتمد
+    // `UiTest` بعد `openHomeScreen("topics")`.
+    Column(Modifier.fillMaxSize().background(p.bg).padding(horizontal = SkinC.S.gutter).testTag("topics")) {
         Spacer(Modifier.height(SkinC.S.g16))
         Text(title, style = SkinC.style(SkinC.Role.TITLE, p.ink, fonts), maxLines = 1)
         Spacer(Modifier.height(SkinC.S.g4))
