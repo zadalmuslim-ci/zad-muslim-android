@@ -42,7 +42,7 @@ f0a810fd85c475be708a228643a22c4b1a8a463db85a556f9d33be549952cd22  ./app/src/main
 099d9c1b22cb33a4891c8d8cf945e8a0bcd617f29fd2179861d00510f291c26c  ./app/src/main/assets/content1.js
 83e817c282b9111ac8ae8a5c03d80bb4c54a4fff18846428248712660e3e5acb  ./app/src/main/assets/content2.js
 50803d271a06635902390bfe9e9a9f44a8f014d6ca731c2627a07bfc30e22559  ./app/src/main/assets/content3.js
-dcd99524c4198960d3b51ef3d1c8859f160774b2d2d92fb33a257f93a9e63af9  ./app/src/main/assets/content_manifest.txt
+cb6fa31c5338643b54da3066043a4ae70639066abe4cd281111fdbe2a729474b  ./app/src/main/assets/content_manifest.txt
 921639486f230dd39a06925a9ea0a4e3c91c7fb657122b38447ba49cc0217ee1  ./app/src/main/assets/data/content-lines.json
 a190fae78d8defa9319d11fce7290838c615f11ae646a8774f64c642f4551506  ./app/src/main/assets/data/oi_lz/dalayl01.lzma
 c4e5c87d4d0a4cc2fa38ef13e8b1972727779050238ba6df2fef61fd707bd315  ./app/src/main/assets/data/oi_lz/dalayl02.lzma
@@ -1192,7 +1192,7 @@ d867d3f88fa20d7cb936ecd93651adeedf473a6177218cd0987f462ff5511cb6  ./tools/APK_CE
 00f4549bdec276b747f6e6850aedf4918ee8fbe15a7ecfc31012eaf8151e6853  ./tools/CATALOGUE_354.tsv
 c185ce76d46fed057b93015ffe03c3be13bdca83b0acb45962c40d2e21c778ab  ./tools/CONTENT_BACKLOG.tsv
 957720109cfc7b724f1465c3176f4a1bfa510a3f72981d4548aeb7d64116a8ab  ./tools/DECISIONS.tsv
-dd12f27d7a111fa095c431a5b9597ea0fcecc7c5052b238c8dbe61953ac44844  ./tools/DEFECTS.tsv
+05a07ca7d7aaa09f8a36df9674a4bc9880439ad9b67da12cebd2f1550ab84d95  ./tools/DEFECTS.tsv
 d340b9e1e26344918ae0972a221e35a88e13fe4a905c05a5a19d1c3c8b475e3a  ./tools/DRAWABLE_RESERVED.txt
 53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3  ./tools/GOLDEN_BASELINE.txt
 be0d25720c68e17c81a6010b642ffc15311aa4b9b5369093bff7ba1258fd09b4  ./tools/ICON_PNG_BASELINE.txt
@@ -1200,6 +1200,7 @@ f4734af55edc8117e3b271d1e796eb688cb33a9ad4e3cfdeed2de3caf19d247d  ./tools/INTEGR
 0b17646da70dfa4ad0e09f9d659a574af595aeaf09970f658f6f4f52a0b495fa  ./tools/INTEGRATION_MAP.tsv
 cb4022467ffcb1a0efdbe3f170facd8e38faa6077fb939698e3c20ccb09ae6d2  ./tools/INTERACTION.txt
 f94a2aae7e4b893bdd2460fe67dd8be1e44b6a604a83395eea04d765dcdbc15b  ./tools/MANIFEST_ALL.tsv
+8d8a3f1ecbedcb4f5250c432e60dfb2065559a7b182f9751756cd43fced02e59  ./tools/MEASUREMENT_RULES.md
 158f09036665282b5363059777d80c98e3f1248b7631a15df1bbba8df5772b8d  ./tools/MeasureGold2.kt
 4bd1ae2faeb1571b4edfacc2cdcf1ffaa91c8d8308f58b9ea79140c320d2d526  ./tools/MeasureRead.kt
 88a649dbd2f8f5ded7c5aaeeb3ff24e3140dd09acb751a3603eda773e92a1348  ./tools/MissWhy.kt
@@ -1228,6 +1229,7 @@ a49d316b351c0a2539ccacd9940d26c4b0090677c3f9f93fd2e9c7113ef618d7  ./tools/add_si
 8e0b95e81c7c20fc0ca6bcebcaf5deebf903be346989d5d28bcedfd933ce6161  ./tools/adhan_check.py
 fd2bfc2449c13590848a24e3b03048f8725bdc40ac619f9fd582c035f5808db3  ./tools/apk_assets_report.py
 0c47de9ab43d18f1cbb00ed45172ef94cbad2102301e7e95d4d02c12b24d1bb9  ./tools/apk_manifest_gate.py
+0d4ecc08967e61e433b6ff7b7cbdc3c074d071f96f967dd278d441c9df5447d1  ./tools/apk_sign_attacks.py
 90eab062d938f86b166d4e87a78f9ccc5f7f317f1f434ed43b6e930c7df62671  ./tools/apk_sign_gate.py
 e1c3046f871dc49b5754874c2be3a103b89c867db40222e9eb996a9203dfe331  ./tools/apk_size_report.py
 029c87fec512dbd75f59b84dc75852ae7ac5f2a37eb245d2ef06b13bc695e787  ./tools/apple_limits.py
