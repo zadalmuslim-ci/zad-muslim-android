@@ -19,7 +19,7 @@ import java.security.MessageDigest
 object TopicIndex {
     const val ASSET = "topic_index.js"
     const val BYTES = 300073
-    const val SHA256 = "9663e8c59f3a0f24dacff01beea1f29812c3c3cd9645d4b28977332ecad5c7fb"
+    const val SHA256 = "160638a7107d4339a03977c0019693185052a7fd2189bf7a807681f2ff3bffd7"
 
     /** سقف الملف: أي ملف أكبر من ده بيترفض قبل القراءة. */
     /** سقف مواضع الموضوع الواحد (نفس سقف الباني). */
