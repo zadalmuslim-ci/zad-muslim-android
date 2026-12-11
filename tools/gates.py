@@ -5250,11 +5250,33 @@ def _g107_load(root):
     return out
 
 
+# 2026-12-11 (قرار المالك): القاعدة اللي الكود بيعرض بيها — `Books.kt` object CutTitle.
+# البوابة كانت بتقيس العنوان الخام، والكود بيرفض المقطوع ويعرض أول سطر من المتن. الرقم اللي يهم
+# المستخدم هو اللي بيتعرض؛ والرقم الخام بيفضل مطبوع جنبه عشان يبان الفرق مش يتخفي.
+_G107_DANGLING = {"إلى", "على", "من", "في", "عن", "أن", "إن", "ثم", "أو", "و"}
+_G107_CUT_TAIL = {"بن", "ابن", "قال", "قال:"}
+
+
+def _g107_is_cut(raw):
+    t = (raw or "").strip()
+    if not t:
+        return False
+    if "#" in t:
+        return True
+    parts = [x.strip() for x in t.replace("\n", " ").replace("\t", " ").split(" ") if x.strip()]
+    if not parts:
+        return False
+    last = parts[-1]
+    return last in _G107_DANGLING or last in _G107_CUT_TAIL
+
+
 def _g107_measure(books):
     TERM = '.:!?،؛»"…'
     total = 0
 
     truncated = 0
+    truncated_shown = 0
+    cut_rejected = 0
     empty_body = 0
     overlong = 0
     duplicated = 0
@@ -5270,8 +5292,14 @@ def _g107_measure(books):
             ts = t.strip()
             if not b.strip():
                 empty_body += 1
-            if len(ts) >= 60 and (not ts or ts[-1] not in TERM):
-                truncated += 1
+            is_trunc = len(ts) >= 60 and (not ts or ts[-1] not in TERM)
+            if is_trunc:
+                truncated += 1                       # الرقم الخام: كل عنوان مقطوع في البيانات
+            if _g107_is_cut(ts):
+                cut_rejected += 1
+                continue          # العنوان ده مش بيتعرض — أول سطر من المتن هو اللي بيتعرض
+            if is_trunc:
+                truncated_shown += 1
                 if len(worst) < 5:
                     worst.append("%s: «…%s» ثم المتن «%s…»" % (name, ts[-22:], (b.strip()[:22] or "فاضي")))
             if len(ts) > 120:
@@ -5283,7 +5311,9 @@ def _g107_measure(books):
                 duplicated += 1
                 if len(dup_worst) < 5:
                     dup_worst.append("%s: «%s…» مكرر في أول المتن" % (name, ts[:26]))
-    return total, truncated, empty_body, overlong, worst, duplicated, dup_worst
+    return {"total": total, "truncated_raw": truncated, "truncated_shown": truncated_shown,
+            "cut_rejected": cut_rejected, "empty_body": empty_body, "overlong": overlong,
+            "worst": worst, "duplicated": duplicated, "dup_worst": dup_worst}
 
 
 def G107(root):
@@ -5299,22 +5329,26 @@ def G107(root):
     books = _g107_load(root)
     if not books:
         return False, "مفيش ملفات متن مقروءة — البوابة مش قادرة تقيس"
-    total, truncated, empty_body, overlong, worst, duplicated, dup_worst = _g107_measure(books)
-    if total == 0:
+    m = _g107_measure(books)
+    if m["total"] == 0:
         return False, "صفر قسم — مش مقيس"
+    worst, dup_worst = m["worst"], m["dup_worst"]
+    head = ("ملفات=%d · أقسام=%d · خام_مقصوص=%d · معروض_مقصوص=%d · مرفوض_بالقاعدة=%d"
+            % (len(books), m["total"], m["truncated_raw"], m["truncated_shown"], m["cut_rejected"]))
     fails = []
-    if truncated:
-        fails.append("عناوين مقصوصة من المتن: %d/%d = %.1f%%" % (truncated, total, 100.0 * truncated / total))
-    if empty_body:
-        fails.append("أقسام بمتن فاضي: %d" % empty_body)
-    if overlong:
-        fails.append("عناوين أطول من ١٢٠ حرف: %d" % overlong)
-    if duplicated:
-        fails.append("عناوين مكررة من أول المتن: %d" % duplicated)
+    if m["truncated_shown"]:
+        fails.append("عنوان مقصوص بيتعرض: %d/%d = %.1f%%"
+                     % (m["truncated_shown"], m["total"], 100.0 * m["truncated_shown"] / m["total"]))
+    if m["empty_body"]:
+        fails.append("أقسام بمتن فاضي: %d" % m["empty_body"])
+    if m["overlong"]:
+        fails.append("عناوين أطول من ١٢٠ حرف: %d" % m["overlong"])
+    if m["duplicated"]:
+        fails.append("عناوين مكررة من أول المتن: %d" % m["duplicated"])
     if fails:
         ex = worst[0] if worst else (dup_worst[0] if dup_worst else "")
-        return False, " · ".join(fails) + (" | مثال: " + ex if ex else "")
-    return True, "ملفات=%d · أقسام=%d · عنوان_مقصوص=0 · متن_فاضي=0" % (len(books), total)
+        return False, head + " · " + " · ".join(fails) + (" | مثال: " + ex if ex else "")
+    return True, head + " · صفر عنوان مقطوع بيتعرض"
 
 
 GATES.append(("G107", "العنوان معزول عن المتن: صفر عنوان مقصوص من نص الفقرة", G107))

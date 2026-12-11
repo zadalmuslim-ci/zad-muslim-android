@@ -323,9 +323,9 @@ android {
       // A build with no key is a failed build, not a build that quietly goes out unsigned: the content packs are
       // sealed to this certificate, so an unsigned or debug-signed APK cannot read its own corpus. The check runs
       // at packaging time (doFirst), so unit tests and static gates still run on a machine without the key.
-      // 2026-12-11 (قرار المالك): v3 مفتوح صراحة. القياس على APK الـciTest طلّع v2 بس
-      // (0x7109871a موجود · 0xf05368c0 غايب) رغم إنه افتراضي AGP — فالأعلام مش موجودة أصلًا.
-      // الفايدة: تدوير المفتاح بعدين من غير كسر التحديثات، والمفتاح عمره ١٠٠٠٠ يوم.
+      // 2026-12-11 (قياس على APK الـciTest): لما v3 اتفتح صراحة، v2 اختفى (0x7109871a غايب).
+      // التوافق الأوسع = الاتنين مع بعض: v2 لأجهزة أندرويد ٧–٨، وv3 لتدوير المفتاح.
+      enableV2Signing = true
       enableV3Signing = true
       if (file(ks).exists() && file(pw).exists()) {
         storeFile = file(ks); storePassword = file(pw).readText().trim()
@@ -339,6 +339,7 @@ android {
     create("ciTest") {
       val ks = System.getenv("ZAD_CI_STORE_FILE")
       val pwf = System.getenv("ZAD_CI_STORE_PW_FILE")
+      enableV2Signing = true
       enableV3Signing = true
       if (ks != null && pwf != null && file(ks).isFile && file(pwf).isFile) {
         storeFile = file(ks); storePassword = file(pwf).readText().trim()

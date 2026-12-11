@@ -17,7 +17,6 @@ object Integrity {
     val FILES: Map<String, Pair<String, Long>> = mapOf(
         "LICENSES.txt" to Pair("a85f5f797763e90c58a0444815635a9c67e8e3c0f89914df83be7583c4ab12d1", 427709L),
         "MISSING_BOOKS.txt" to Pair("f67f93390ca5bfd45f2d2684c0bb881e665625fb4255d5ca0aed366066e5fc50", 1929L),
-        "REPAIR2_REPORT.json" to Pair("6476b9940be294ef2e6f7dbac2fe655d9291b2bffd6cb4dc89d4b6442edafa7d", 11905L),
         "adhan/muezzins.json" to Pair("d7a79ba74c309177e4384d4f3419e2d3ccd3318a432026d44d2ee561f841c309", 2889L),
         "asd_index.js" to Pair("a93fc69b146d83f64a6aac3748d479c79b85124c84c6fa1c765522450933162c", 484418L),
         "asma.js" to Pair("2ae3c07843a2b9d52bed3f7070e8398de9ee581ad7ff73257e919104710fb48d", 13660L),
@@ -32,7 +31,7 @@ object Integrity {
         "content1.js" to Pair("099d9c1b22cb33a4891c8d8cf945e8a0bcd617f29fd2179861d00510f291c26c", 34462L),
         "content2.js" to Pair("83e817c282b9111ac8ae8a5c03d80bb4c54a4fff18846428248712660e3e5acb", 22740L),
         "content3.js" to Pair("50803d271a06635902390bfe9e9a9f44a8f014d6ca731c2627a07bfc30e22559", 37575L),
-        "content_manifest.txt" to Pair("82d0536aa1237f9191e8bb4a9b3cbd9fb29d55333d1592355d1423525db06716", 36499L),
+        "content_manifest.txt" to Pair("0aeb2d7cebdff6b870f93dcb44dfdcd64a9d645935be5fee7627275fd911bcd4", 36409L),
         "data/content-lines.json" to Pair("921639486f230dd39a06925a9ea0a4e3c91c7fb657122b38447ba49cc0217ee1", 6534L),
         "data/oi_lz/dalayl01.lzma" to Pair("749cf9fdefa6604d41771b918db692e90348a681cd187457acc7ada73bcff019", 272229L),
         "data/oi_lz/dalayl02.lzma" to Pair("3a83bcd8360004f73b8a5753e0225d4593e4a376def285045dec47ff36723fc3", 268556L),
@@ -155,7 +154,6 @@ object Integrity {
         "fonts/OFL-ReadexPro.txt" to Pair("b41267a3903a45955f77b44596e080480c577fb7221df59672d0bc8cd8cd4b6f", 4444L),
         "fonts/OFL-ScheherazadeNew.txt" to Pair("5b9fd21ce2377fc542debebd9edfe1c48f2d3525e78a2a8abdba4a0ec3280163", 4495L),
         "fonts/ReadexProVar.ttf" to Pair("268bba7e1e8f3b14d798b3fb0e40ebaa3fc39308c9ac0020e2faf6df181cc30e", 278544L),
-        "gap252.manifest" to Pair("28f256ed9d5533d3ce70504f89902cf15e45a15f405d171449f7f0879d787c60", 20842L),
         "guide.js" to Pair("c216c9ed7074b545d2d308d75c7735d2b8d89dde2bd3998ffe7af412ebacc8aa", 2180L),
         "had_arbaeen.js" to Pair("e4b6efb55e81ab2011d7d550aa8529798c6989960d013eccdc6c7bed2189347f", 43660L),
         "hijri.js" to Pair("7b8356df83890d74b69e7f22edf9e2beb7efc28706019c6718c315e4b872c82f", 2030L),
@@ -174,8 +172,6 @@ object Integrity {
         "screens_snap.json" to Pair("d85f85a7f85b9db5a29c20fb2a43b1c8d1783c6d44c8e263141eb58e804b87ad", 76332L),
         "wisdom.js" to Pair("e7d06fdfce83c74f9809f1ef23e3103e39059d62b18649eaa264de83fe6ea778", 1481L),
         "world_map.js" to Pair("31fa5888fa8d93910f08aec92f74bf9dfb92b70d8c965f9d665e57bd53291649", 167749L),
-        "zadlib_apk.manifest" to Pair("514f587b74cf3a9ac106e9986c63e7bf6d92ef8fb518f7a49eceb705cf66ef55", 17996L),
-        "zadlib_vol2.manifest" to Pair("0ddeea24e7108e86dd550df164e762dc2f7ed403ce62508f5dfe3871305e382b", 6884L),
     )
 
     /**
