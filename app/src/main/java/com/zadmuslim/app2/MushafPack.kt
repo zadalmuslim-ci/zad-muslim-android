@@ -165,13 +165,17 @@ object MushafPack {
      */
     fun statusLine(ctx: Context): String? {
         val f = file(ctx)
-        if (!f.isFile) return if (bundled(ctx)) "الحزمة مدمجة مع التطبيق" else "الحزمة مش موجودة"
+        // 2026-12-11 (أمر المالك): مفيش حالة في الواجهة من غير رقم الصفحات — الرقم دليل إن الحزمة كاملة.
+        val pages = ar(PAGES) + " صفحة"
+        if (!f.isFile) return if (bundled(ctx)) "الحزمة مدمجة مع التطبيق — " + pages
+            else "الحزمة مش موجودة — " + pages + " مش متاحة"
         if (f.length() != EXPECTED_BYTES) return "الحزمة مرفوضة: حجمها " +
-            ar("%,d".format(java.util.Locale.US, f.length())) + " بايت بدل " + ar("%,d".format(java.util.Locale.US, EXPECTED_BYTES))
+            ar("%,d".format(java.util.Locale.US, f.length())) + " بايت بدل " + ar("%,d".format(java.util.Locale.US, EXPECTED_BYTES)) +
+            " — " + pages + " مش مقروءة"
         // «مستوردة» ما تتقالش غير لما البصمة تطابق. الأصفار بتفشل في أول ٤ بايت من غير هاش.
-        if (!headerOk(f)) return "الحزمة موجودة بس مش متأكدين منها — دوس استيراد"
-        if (verified(ctx)) return "الحزمة مستوردة — " + ar(PAGES) + " صفحة"
-        return "الحزمة موجودة بس مش متأكدين منها — دوس استيراد"
+        if (!headerOk(f)) return "الحزمة موجودة بس مش متأكدين منها — دوس استيراد (" + pages + ")"
+        if (verified(ctx)) return "الحزمة مستوردة — " + pages
+        return "الحزمة موجودة بس مش متأكدين منها — دوس استيراد (" + pages + ")"
     }
 
     /** آخر خيط اشتغل فيه الفحص — للتشخيص وللتست: لازم ما يكونش خيط الواجهة. */

@@ -59,7 +59,7 @@ fun NumbersVaultScreen() {
         }
         item(key = "s") {
             val line = when {
-                !ready -> "بيفحص المصحف…"
+                !ready -> "بيفحص المصحف — ٦٠٤ صفحة…"
                 hits.isEmpty() -> "مفيش ألفاظ عددية مقروءة"
                 q.isBlank() -> ar(hits.size) + " موضع · " + ar(rows.size) + " قيمة · اضغط قيمة تشوف مواضعها"
                 shown.isEmpty() -> "مفيش موضع للرقم أو اللفظ ده"

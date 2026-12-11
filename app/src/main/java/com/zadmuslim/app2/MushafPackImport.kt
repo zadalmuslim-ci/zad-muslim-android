@@ -123,7 +123,8 @@ fun MushafPackImportScreen(
         when (s) {
             is MushafPack.State.Checking -> {
                 V2Type(
-                    "بيتحقق من الحزمة…",
+                    // 2026-12-11 (أمر المالك): حالة الفحص بالرقم كمان — «بيفحص ٦٠٤ صفحة…» مش «بيفحص…».
+                    "بيتحقق من الحزمة — ٦٠٤ صفحة…",
                     V2.Role.BODY,
                     zadPalette(ZadIdentity.current).inkMuted,
                     textAlign = TextAlign.Center,

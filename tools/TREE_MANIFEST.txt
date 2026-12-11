@@ -437,13 +437,13 @@ d1f6ce5683b58f53827a90472371dce9f71e76b705430b97273e662f4f7d82eb  ./app/src/main
 958ca2cc8ea4502eb8f6c0c364a20b11720396274c3a4bc49e205fda13464e4f  ./app/src/main/java/com/zadmuslim/app2/MushafFlow.kt
 e54c93d16e426a94673cfb923ff0af354f1415c18fc944751b8d0f2af7782047  ./app/src/main/java/com/zadmuslim/app2/MushafFrames.kt
 6b20796622ce8bd344d3794bdeadf1038447f93692b5132505a6ec3ee1299ca4  ./app/src/main/java/com/zadmuslim/app2/MushafMap.kt
-570d1f07535fdf9a660523031f1c988bddbcce22e500c152f6452b123aac4858  ./app/src/main/java/com/zadmuslim/app2/MushafPack.kt
-8f3b3d9b4107604f7d78dc35bbcf84f0867b93231c7871351a7fb2a726d47855  ./app/src/main/java/com/zadmuslim/app2/MushafPackImport.kt
+5f71b84449dce2dc6f83ac8a2f421faf55a3e86e2c16c96c76cee49057ffbd2a  ./app/src/main/java/com/zadmuslim/app2/MushafPack.kt
+ca7002488d3f10dc0267cc15bb44d75351da464cf2d831fbc4971d9e1c2b5088  ./app/src/main/java/com/zadmuslim/app2/MushafPackImport.kt
 3c9ede86c6a8a8ff4674b83b21a15f1049bf94d6197af9953c7a4e7ea93c1136  ./app/src/main/java/com/zadmuslim/app2/MushafPageImage.kt
 9a2b2f321907221a327fa621ce48ad181960839101b1f442f9cd40ffb2f16586  ./app/src/main/java/com/zadmuslim/app2/MushafScan.kt
 cca419809986840df4dcb94b18ed0ea72fac83ae3cae99a0845af08ac5912fc5  ./app/src/main/java/com/zadmuslim/app2/NavShapes.kt
 ef182274888dabbb20a87303f6243f06c080239301aff1a0268792818bd29db6  ./app/src/main/java/com/zadmuslim/app2/NotificationGate.kt
-3f4a10af5eaa7747c57fa94a72324aa4657ad3263d66d1077ae2999424619720  ./app/src/main/java/com/zadmuslim/app2/NumbersScreen.kt
+741111bd9a15c4d65cef94af30b0dc1642c9652295e0361868cac7cb44c45963  ./app/src/main/java/com/zadmuslim/app2/NumbersScreen.kt
 b0d6d2a9633ab7800fd555ea6eebd3ae50495bd8d4c08c3dec032dc1401b2ac3  ./app/src/main/java/com/zadmuslim/app2/OemAutostart.kt
 1e858da76c5feb173df8270d151312e8c0f73ac40f9364f14fbae376872048ea  ./app/src/main/java/com/zadmuslim/app2/OiBookHost.kt
 c93c203ee2b90f738a6f81556065a4a02b91f5ec96f0367aa4e2fa5e42e0951d  ./app/src/main/java/com/zadmuslim/app2/OiLib.kt
@@ -1440,8 +1440,8 @@ daf9c01c0114a2ee2936a176841fbdbc57fe69851b0e809355c1b4f85eef8964  ./tools/tashke
 3711897b9b879d05fae8fb40cf774dcd9a2525e3d9088b8e279d1fee2d03834a  ./tools/tokens_gate.py
 42cd2d1309a7d70e9b528d3550bdc5c2fb7af40c65d42969951d0a25aab18d3c  ./tools/topics_build.py
 43ce5518ea59037b4a13886a0a5c82bfeb767bdb46c5ef58041f2decef4f7913  ./tools/ui_audit.py
-00d72a038327f6790944837251e5e9e8fa9a426b15130e58b6f54feb7176bfa0  ./tools/ui_pins.json
-8225af3c57cb720b8757c2a9c094b1b103936b674b2dd23bbe080010bd8e6530  ./tools/ui_pins.json.bak
+f2b7a0450655f1077f11d93392300369df1d0752d32bb54c61ea2bcac6231ad1  ./tools/ui_pins.json
+00d72a038327f6790944837251e5e9e8fa9a426b15130e58b6f54feb7176bfa0  ./tools/ui_pins.json.bak
 8c7d479fb0f097b8973042685b4e11b1569875bc7ea23f742e27789e69d0300b  ./tools/unref_analyse.py
 2902b2fc678c3ea606ea231e63c7b6a7f07b7c5f06f0c504b6dbd7cf2465332f  ./tools/unref_integrity.py
 1b77d833edce1abde4988c4c3f45fac23f178d4dda4de429d43716556509eeda  ./tools/v17_accepted_all_drops.txt
