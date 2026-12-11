@@ -127,7 +127,6 @@ object UserDataSpecs {
         UDSpec("budgetPlan", "الادخار وصندوق الطوارئ", UDKind.CALC, listOf("المدخل")),
         UDSpec("hijriage", "عمرك بالهجري", UDKind.CALC, listOf("المدخل")),
         UDSpec("qada", "حاسبة قضاء الصيام", UDKind.CALC, listOf("المدخل")),
-        UDSpec("zakatCalc", "حاسبة الزكاة", UDKind.CALC, listOf("المدخل")),
         UDSpec("ahMarks", "آياتي المظلَّلة", UDKind.RECORDS, listOf("العنوان", "النص", "التاريخ")),
         UDSpec("b10vnote", "ملاحظات صوتية على الآيات", UDKind.RECORDS, listOf("العنوان", "النص", "التاريخ")),
         UDSpec("b20Countdown", "المناسبات الهجرية", UDKind.RECORDS, listOf("العنوان", "النص", "التاريخ")),

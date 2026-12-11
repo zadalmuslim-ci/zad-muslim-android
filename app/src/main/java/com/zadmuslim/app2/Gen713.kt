@@ -68,7 +68,6 @@ val GEN_ENTRIES: List<GenEntry> = listOf(
     GenEntry("futuhat", 0, "أطلس الفتوحات والمدن عبر الزمن"),
     GenEntry("mylib", 0, "مكتبتي الشخصية"),
     GenEntry("budget", 0, "الميزانية والزكاة"),
-    GenEntry("zakatCalc", 0, "حاسبة الزكاة"),
     GenEntry("budgetPlan", 0, "الادخار وصندوق الطوارئ"),
     GenEntry("imgindex144", 0, "فهرس الصور الداخلية"),
     GenEntry("qmetrics145", 0, "مقاييس الجودة"),

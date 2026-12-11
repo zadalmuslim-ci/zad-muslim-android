@@ -87,7 +87,6 @@ def norm_key(t):
 # ---------------------------------------------------------------- قواعد قطعية
 EXACT = {
     'إسم': 'اسم', 'الإسم': 'الاسم', 'إسمه': 'اسمه', 'إسمها': 'اسمها',
-    'إبن': 'ابن', 'الإبن': 'الابن', 'إبنه': 'ابنه', 'إبنة': 'ابنة', 'إبنته': 'ابنته',
     'إجتماع': 'اجتماع', 'إجتماعي': 'اجتماعي', 'إجتماعية': 'اجتماعية',
     'إجتماعات': 'اجتماعات', 'إجتماعهم': 'اجتماعهم', 'إجتماعًا': 'اجتماعًا',
     'إحتجاج': 'احتجاج', 'إحترام': 'احترام', 'إحترامي': 'احترامي',
@@ -132,6 +131,7 @@ REVIEW_MAP = {
     'اسلام': 'إسلام', 'اسلامي': 'إسلامي', 'اسلامية': 'إسلامية', 'اثر': 'أثر',
     'ارض': 'أرض', 'اصحاب': 'أصحاب', 'اهل': 'أهل', 'امر': 'أمر', 'انس': 'أنس',
     'اية': 'آية', 'ايات': 'آيات', 'فان': 'فإن', 'فانه': 'فإنه', 'فانها': 'فإنها',
+    'إبن': 'ابن', 'الإبن': 'الابن', 'إبنه': 'ابنه', 'إبنة': 'ابنة', 'إبنته': 'ابنته',
 }
 TANWIN_WORDS = {'شكرا', 'ايضا', 'أيضا', 'ابدا', 'أبدا', 'كثيرا', 'جميعا', 'مثلا',
                 'حقا', 'تقريبا', 'جدا', 'فعلا', 'طبعا', 'أولا', 'اولا', 'ثانيا',
@@ -373,6 +373,10 @@ def tree_files(root):
         for dirpath, _dn, filenames in os.walk(d):
             for fn in sorted(filenames):
                 if fn.endswith('.lzma'):
+                    if fn[:-5].endswith('_idx'):
+                        skipped.append({'file': os.path.relpath(os.path.join(dirpath, fn), root),
+                                        'why': 'فهرس مداخل مش نص'})
+                        continue
                     out.append(os.path.relpath(os.path.join(dirpath, fn), root))
     return sorted(set(out)), skipped
 
@@ -402,6 +406,47 @@ def _target_of(txt, i):
     return txt[j + 1:i].strip()
 
 
+def _span(txt, start):
+    """آخر موضع للقوس اللي بدأ عند start (مع احترام النصوص)."""
+    open_ch = txt[start]
+    close_ch = ']' if open_ch == '[' else '}'
+    depth, i, n = 0, start, len(txt)
+    quote = None
+    while i < n:
+        c = txt[i]
+        if quote:
+            if c == '\\':
+                i += 2
+                continue
+            if c == quote:
+                quote = None
+        elif c in '"\'':
+            quote = c
+        elif c == open_ch:
+            depth += 1
+        elif c == close_ch:
+            depth -= 1
+            if depth == 0:
+                return i + 1
+        i += 1
+    return -1
+
+
+def _js_literal(chunk):
+    """يحوّل نص JS (مفرد/مزدوج/مفاتيح بلا اقتباس) لكائن بايثون. للبيانات بس."""
+    import ast
+    fixed = chunk.replace('true', 'True').replace('false', 'False').replace('null', 'None')
+    try:
+        return ast.literal_eval(fixed)
+    except Exception:
+        pass
+    quoted = re.sub(r'([{,]\s*)([A-Za-z_$][\w$]*)\s*:', r'\1"\2":', fixed)
+    try:
+        return ast.literal_eval(quoted)
+    except Exception:
+        return None
+
+
 def assignments(txt):
     """كل إسناد JS في الملف: (الاسم, الكائن). يغطي window.x=… · DB.x=… · window.bid["01"]=…"""
     out, i = [], 0
@@ -410,9 +455,14 @@ def assignments(txt):
         if i < 0:
             return out
         if i + 1 < len(txt) and txt[i + 1] in '[{':
+            obj = None
             try:
                 obj = json.JSONDecoder().raw_decode(txt, i + 1)[0]
             except Exception:
+                end = _span(txt, i + 1)
+                if end > 0:
+                    obj = _js_literal(txt[i + 1:end])
+            if obj is None:
                 i += 1
                 continue
             out.append((_target_of(txt, i), obj))
@@ -597,6 +647,7 @@ def load_index(root):
         return INDEX_CACHE[key]
     titles = set()
     for cand in (os.path.join(root, BOOKS_DIR, 'oi_index.js'),
+                 os.path.join(root, 'app', 'src', 'main', 'assets', 'oi_index.js'),
                  os.path.join(root, 'app', 'src', 'main', 'assets', 'data', 'oi_index.js')):
         if not os.path.isfile(cand):
             continue

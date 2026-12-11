@@ -34,7 +34,6 @@ khatma	متابعة الختمة
 _weatherCard	المدينة
 weather	الطقس
 qibla	اتجاه القبلة
-zakat	حاسبة الزكاة
 monthly	مواقيت الشهر
 calendar	التقويم
 mosques	مساجد قريبة
@@ -81,7 +80,6 @@ hajjSteps	الحج والعمرة خطوة بخطوة
 hajjSeg	من شرح العمدة — كتاب الحج
 honest	الخلاصة الصادقة
 budget	الميزانية والزكاة
-zakatCalc	حاسبة الزكاة
 budgetPlan	الادخار وصندوق الطوارئ
 tarbiya	تربية الأولاد
 tarbiyaItem	الصلاة: التدرج لا الإكراه
@@ -597,7 +595,6 @@ b20Meds	تذكير الدواء
 b20Shop	قائمة المشتريات
 b20Moon	مراحل القمر
 b20Mawarith	حاسبة المواريث
-b20Zakat	حاسبة الزكاة
 b20Tools	أدواتي
 b20Countdown	المناسبات الهجرية
 b20Sadaqa	بطاقة صدقة جارية

@@ -104,7 +104,6 @@ program	gen	برنامجك اليومي	app/src/main/java/com/zadmuslim/app2/Con
 tracker	gen	متابعة صلوات اليوم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	121	-	-	no	wired+no_snap
 _weatherCard	gen	المدينة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	121	-	-	no	wired+no_snap
 weather	gen	الطقس	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	121	-	-	no	wired+no_snap
-zakat	gen	حاسبة الزكاة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	121	-	-	no	wired+no_snap
 monthly	gen	مواقيت الشهر	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	121	-	-	no	wired+no_snap
 calendar	gen	التقويم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	121	-	-	no	wired+no_snap
 mosques	gen	مساجد قريبة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	121	-	-	no	wired+no_snap
@@ -145,7 +144,6 @@ hajjSteps	gen	الحج والعمرة خطوة بخطوة	app/src/main/java/com/
 hajjSeg	gen	من شرح العمدة — كتاب الحج	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	121	-	-	no	wired+no_snap
 honest	gen	الخلاصة الصادقة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	121	-	-	no	wired+no_snap
 budget	gen	الميزانية والزكاة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	121	-	-	no	wired+no_snap
-zakatCalc	gen	حاسبة الزكاة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	121	-	-	no	wired+no_snap
 budgetPlan	gen	الادخار وصندوق الطوارئ	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	121	-	-	no	wired+no_snap
 tarbiya	gen	تربية الأولاد	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	121	-	-	no	wired+no_snap
 tarbiyaItem	gen	الصلاة: التدرج لا الإكراه	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	121	-	-	no	wired+no_snap
@@ -649,7 +647,6 @@ b20Meds	gen	تذكير الدواء	app/src/main/java/com/zadmuslim/app2/Content
 b20Shop	gen	قائمة المشتريات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	121	-	-	no	wired+no_snap
 b20Moon	gen	مراحل القمر	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	121	-	-	no	wired+no_snap
 b20Mawarith	gen	حاسبة المواريث	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	121	-	-	no	wired+no_snap
-b20Zakat	gen	حاسبة الزكاة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	121	-	-	no	wired+no_snap
 b20Tools	gen	أدواتي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	121	-	-	yes	wired
 b20Countdown	gen	المناسبات الهجرية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	121	-	-	no	wired+no_snap
 b20Sadaqa	gen	بطاقة صدقة جارية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	121	-	-	no	wired+no_snap
