@@ -13,3 +13,6 @@ __pycache__/
 
 # ScheherazadeNew ships only when it is wired as a reading font (binaries break patch-based sync)
 app/src/main/assets/fonts/ScheherazadeNew-*.ttf
+*.bak
+*.orig
+*.rej
