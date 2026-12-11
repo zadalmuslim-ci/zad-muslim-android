@@ -45,7 +45,7 @@ object LibTabs {
 
     fun write(i: Int) {
         val v = clamp(i).toString()
-        writer.execute { Guard.safe("libtab-write", Unit) { CryptoStore.write(KEY, v.toByteArray()) } }
+        writer.execute { Guard.safe("libtab-write", false) { CryptoStore.write(KEY, v.toByteArray()) } }
     }
 }
 

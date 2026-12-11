@@ -21,7 +21,12 @@ import zadcore.Jx
 
 /** Typed access to the old tree's book files (DB.<name>= JS data). No unsafe casts: every shape is checked and a wrong shape returns null (FailClosed). */
 class BookVolume(val id: Int, val name: String, val secs: List<String>)
-class BookSection(val title: String, val text: String)
+class BookSection(val title: String, val text: String) {
+    /* 2026-12-11 (G107): بعد إعادة الاستخراج من علامات OpenITI، الأقسام اللي مالهاش علامة عنوان
+       بتبقى عنوانها فاضي — والعنوان الفاضي مش عيب، العيب إن السطر في القائمة يطلع فاضي.
+       فالسطر بياخد أول سطر من المتن، بلا قطع وبلا تخمين. والمتن بيفضل كامل زي ما هو. */
+    val label: String = title.ifBlank { text.lineSequence().firstOrNull { it.isNotBlank() }?.trim().orEmpty() }
+}
 
 object Books {
     private fun num(x: Any?): Int? = zadcore.Jx.int(x)
@@ -151,21 +156,22 @@ fun BookScreen(idxJs: String, idxName: String, volPath: (Int) -> String, volName
             val secs = cur.secs
             if (secs == null) Text("ملف بيانات هذا الجزء غير متاح الآن", Modifier.testTag("${tag}_missing"))
             else LazyColumn {
-                items(secs.size, key = { it }) { i -> ZadListRow(d, p, secs[i].title, tag = "${tag}_sec_$i",
+                items(secs.size, key = { it }) { i -> ZadListRow(d, p, secs[i].label, tag = "${tag}_sec_$i",
                     onClick = { view = BookView.Reader(cur.v, secs[i]) }, showDivider = i != secs.size - 1) }
             }
         }
         is BookView.Reader -> Column(Modifier.fillMaxSize()) {
             ZadTextButton({ view = BookView.Sections(cur.v, load(cur.v)) }, Modifier.testTag("${tag}_back2")) { Text("الفصول") }
-            Text(cur.s.title, style = ZadStyle(ZadIdentity.Role.TITLE, d), modifier = Modifier.testTag("${tag}_title"))
+            // G107: قسم بلا علامة عنوان مبيطبعش عنوان فاضي فوق متنه.
+            if (cur.s.title.isNotBlank()) Text(cur.s.title, style = ZadStyle(ZadIdentity.Role.TITLE, d), modifier = Modifier.testTag("${tag}_title"))
             val paras = cur.s.text.split("\n")
             // فهرس الجزء: خريطة الكتاب بتتقاس بأطوال أبوابه الحقيقية، والدوس على باب بيفتحه.
             val chapterSecs = remember(cur.v) { load(cur.v) }
             // Item 19: six display modes over the same paragraphs، وعليها أدوات القارئ العشرة.
-            BookReaderSurface(paras, bookKey = tag + ":" + cur.v.id + ":" + cur.s.title,
-                source = cur.v.name + " · " + cur.s.title,
-                chapters = chapterSecs?.map { it.title to it.text.length } ?: emptyList(),
-                chapterAt = chapterSecs?.indexOfFirst { it.title == cur.s.title } ?: -1,
+            BookReaderSurface(paras, bookKey = tag + ":" + cur.v.id + ":" + cur.s.label,
+                source = if (cur.s.title.isBlank()) cur.v.name else cur.v.name + " · " + cur.s.title,
+                chapters = chapterSecs?.map { it.label to it.text.length } ?: emptyList(),
+                chapterAt = chapterSecs?.indexOfFirst { it.label == cur.s.label && it.text == cur.s.text } ?: -1,
                 onChapter = { i -> chapterSecs?.getOrNull(i)?.let { s -> view = BookView.Reader(cur.v, s) } },
                 tag = tag)
         }

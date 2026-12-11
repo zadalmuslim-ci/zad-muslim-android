@@ -1506,7 +1506,16 @@ def G40(root):
 
 
 def G41(root):
-    """M6-أ: فحص بصمة عند البدء + إصلاح من الأصل — **بالسلوك مش بنص حرفي**.
+    """M6-أ: فحص بصمة عند البدء + إصلاح من الأصل.
+
+    **تصحيح للوصف (مراجعة الهجوم الأحمر 2026-12-11):** العبارة القديمة «بالسلوك مش بنص حرفي»
+    كانت مبالغة. اللي البوابة بتعمله فعلاً فحص نصي (regex) على ٤ ملفات: وجود فحص بصمة،
+    قراءة من الأصل، كتابة ذرّية، تسجيل REPAIR، وتست بيغطي المسار. **وفحص الترتيب ترتيب نصي
+    في الملف مش ترتيب تنفيذ**، ومحصور في ٤ أسماء ملفات فأي مسار إصلاح في ملف خامس غير مرئي.
+    يعني البوابة بتمنع *الرجوع* لغياب القدرات، مش بتثبت إن الترتيب صح وقت التشغيل.
+    الإثبات السلوكي مكانه التست (٦ تستات مغطية للمسار)، والبوابة بتتأكد إن التستات موجودة.
+
+    السلوك الأصلي:
     2026-12-11 (قرار محمد): البوابة كانت معلّقة على `AtomicIo.write(f, orig)`، ولما الإصلاح اتحوّل
     لكتابة بثّية (restoreStreaming) وقعت وهي شغالة — إنذار كاذب. دلوقتي بتقيس القدرات:
     بصمة بتتحقق قبل الحلول · قراءة الأصل · كتابة ذرّية · تسجيل REPAIR · تست بيغطي المسار."""
@@ -1520,11 +1529,21 @@ def G41(root):
         miss.append("الإصلاح مش بيقرا الأصل من الأصول")
     if not re.search(r"ATOMIC_MOVE|AtomicIo\.write", t):
         miss.append("الإصلاح مش بيكتب ذرّي")
-    # البصمة بتتحقق **قبل** ما الملف يتحلّ: مقارنة الهاش لازم تسبق النقل الذرّي
-    dm = re.search(r"hexOf\(\s*md\.digest\(\)\s*\)\s*[!=]=", t)
-    mv = re.search(r"ATOMIC_MOVE", t)
-    if dm and mv and dm.start() > mv.start():
-        miss.append("النقل الذرّي بيحصل قبل التحقق من البصمة")
+    # البصمة بتتحقق **قبل** ما الملف يتحلّ: مقارنة الهاش لازم تسبق النقل الذرّي.
+    # 2026-12-11 (fix): المقارنة كانت في نص ملزوق من ملفات متعددة، فترتيب glob هو اللي كان
+    # بيحدد النتيجة — البوابة كانت بتتقلب مع نفس الكود. دلوقتي المقارنة جوّه كل ملف لوحده،
+    # وبنفحص بس الملفات اللي فيها الاتنين (ملف فيه ATOMIC_MOVE بس مش شرط يكون فيه التحقق).
+    order_bad = []
+    for p_ in kt_files(root):
+        if os.path.basename(p_) not in ("Guard.kt", "SelfRepairM6.kt", "AtomicIo.kt", "Repair.kt"):
+            continue
+        ft = code_only(rd(p_))
+        dm_ = re.search(r"hexOf\(\s*md\.digest\(\)\s*\)\s*[!=]=", ft)
+        mv_ = re.search(r"ATOMIC_MOVE", ft)
+        if dm_ and mv_ and dm_.start() > mv_.start():
+            order_bad.append(os.path.basename(p_))
+    if order_bad:
+        miss.append("النقل الذرّي بيحصل قبل التحقق من البصمة في: " + " · ".join(order_bad))
     if not re.search(r"SafeRead\.bytesOrNull\(\s*it\s*,\s*exp\.second\s*\+\s*1\)|hexOf\(\s*md\.digest", t):
         miss.append("مفيش حد للقراءة بالحجم المتوقع أو تحقق بثّي")
     if "restored.add(name)" not in t:
@@ -4989,11 +5008,108 @@ GATES.append(("G101", "التفاعل والأيقونات: كل جزء موجو
 CANARY["G101"] = ("__files__", [("tools/INTERACTION.txt", "press_scale\tZadDesign.kt\tZadMotion.PRESS_SCALE_GHOST\n")])
 
 
-if __name__ == "__main__":
-    if len(sys.argv) != 2: print(__doc__); sys.exit(2)
-    sys.exit(selftest() if sys.argv[1] == "--selftest" else run(sys.argv[1]))
 
 
 GATES.append(("G98", "أداء: أول فتح وأول فتح للمصحف وp95 والرام تحت الحدود", G98))
 CANARY["G98"] = ("__files__", [("RESULTS/perf.json",
     '{"device_measured": false, "startup_ms": 999999, "mushaf_first_open_ms": 10, "screen_ms_p95": 10, "heap_peak_mb": 10}')])
+
+
+# ---------------- G107: عزل العنوان عن المتن (لا عنوان = سطر مقصوص من المتن) ----------------
+def _g107_load(root):
+    import lzma, json as _j, re as _re, glob as _g, os as _o
+    out = []
+    for base in ("app/src/main/assets/data/oi_lz", "app/src/main/assets/vol/data/oi_lz"):
+        d = _o.path.join(root, base)
+        for f in sorted(_g.glob(_o.path.join(d, "*.lzma"))):
+            if "_idx" in _o.path.basename(f):
+                continue
+            try:
+                raw = lzma.decompress(open(f, "rb").read(), format=lzma.FORMAT_AUTO).decode("utf-8", "replace")
+            except Exception:
+                continue
+            m = _re.search(r'DB\.oi\["([^"]+)"\]=', raw)
+            if not m:
+                continue
+            try:
+                arr = _j.loads(raw[m.end():].rstrip().rstrip(";"))
+            except Exception:
+                continue
+            out.append((_o.path.basename(f), arr))
+    return out
+
+
+def _g107_measure(books):
+    TERM = '.:!?،؛»"…'
+    total = 0
+    truncated = 0
+    empty_body = 0
+    overlong = 0
+    duplicated = 0
+    worst = []
+    dup_worst = []
+    for name, arr in books:
+        for it in arr:
+            if not isinstance(it, list) or len(it) < 2:
+                continue
+            t = (it[0] or "")
+            b = (it[1] or "")
+            total += 1
+            ts = t.strip()
+            if not b.strip():
+                empty_body += 1
+            if len(ts) >= 60 and (not ts or ts[-1] not in TERM):
+                truncated += 1
+                if len(worst) < 5:
+                    worst.append("%s: «…%s» ثم المتن «%s…»" % (name, ts[-22:], (b.strip()[:22] or "فاضي")))
+            if len(ts) > 120:
+                overlong += 1
+            # 2026-12-11 (بعد مراجعة الهجوم الأحمر): العنوان مش بس ما يكونش مقصوص،
+            # كمان ما يكونش مكرر من أول المتن — التكرار معناه إن العنوان محسوب من الفقرة
+            # مش من علامة عنوان، وده نفس العيب بشكل تاني.
+            if ts and b.lstrip().startswith(ts[:20]) and len(ts) >= 12:
+                duplicated += 1
+                if len(dup_worst) < 5:
+                    dup_worst.append("%s: «%s…» مكرر في أول المتن" % (name, ts[:26]))
+    return total, truncated, empty_body, overlong, worst, duplicated, dup_worst
+
+
+def G107(root):
+    """العنوان معزول عن المتن.
+
+    **حدود البوابة، مكتوبة صراحة بعد مراجعة الهجوم الأحمر (2026-12-11):**
+    البوابة دي بتكشف عيب السقف المقيس (عنوان ~٦٨ حرف مقطوع من أول الفقرة) والتكرار من أول
+    المتن. **مش بتكشف** عنوانًا قصيرًا (٤٥ حرفًا مثلًا) مقصوصًا في نص كلمة، لأن ده محتاج
+    القاموس أو المصدر الأصلي. الضمان الحقيقي ضد الحالة دي هو قاعدة الاستخراج نفسها:
+    عنوان ما يطلعش إلا من علامة `# |` في ملف OpenITI، وقسم بلا علامة عنوانه فاضي.
+    البوابة بتمسك العَرَض (السقف والتكرار)، والقاعدة بتمسك السبب.
+    """
+    books = _g107_load(root)
+    if not books:
+        return False, "مفيش ملفات متن مقروءة — البوابة مش قادرة تقيس"
+    total, truncated, empty_body, overlong, worst, duplicated, dup_worst = _g107_measure(books)
+    if total == 0:
+        return False, "صفر قسم — مش مقيس"
+    fails = []
+    if truncated:
+        fails.append("عناوين مقصوصة من المتن: %d/%d = %.1f%%" % (truncated, total, 100.0 * truncated / total))
+    if empty_body:
+        fails.append("أقسام بمتن فاضي: %d" % empty_body)
+    if overlong:
+        fails.append("عناوين أطول من ١٢٠ حرف: %d" % overlong)
+    if duplicated:
+        fails.append("عناوين مكررة من أول المتن: %d" % duplicated)
+    if fails:
+        ex = worst[0] if worst else (dup_worst[0] if dup_worst else "")
+        return False, " · ".join(fails) + (" | مثال: " + ex if ex else "")
+    return True, "ملفات=%d · أقسام=%d · عنوان_مقصوص=0 · متن_فاضي=0" % (len(books), total)
+
+
+GATES.append(("G107", "العنوان معزول عن المتن: صفر عنوان مقصوص من نص الفقرة", G107))
+
+
+# نقطة الدخول آخر الملف عن قصد: كل GATES.append لازم يكون اتنفّذ قبل run()،
+# وإلا البوابة بتتسجل بعد ما البرنامج خلص (G98 و G107 كانوا مش بيشتغلوا خالص).
+if __name__ == "__main__":
+    if len(sys.argv) != 2: print(__doc__); sys.exit(2)
+    sys.exit(selftest() if sys.argv[1] == "--selftest" else run(sys.argv[1]))

@@ -160,6 +160,8 @@ object BackupIo {
             val book = rest.substringBefore(":")
             val ref = rest.substringAfter(":", "")
             if (book.isEmpty()) continue
+            // 2026-12-11 (red team): مفتاح جاي من الملف = مسار محتمل؛ المخزن بيرفضه، ونسجّل الرفض صريحًا.
+            if (!CryptoStore.nameOk(Notes.key(book, ref))) { ErrLog.log("BAK", "note key refused: " + LogRedact.clean(name).take(80)); continue }
             Guard.safe("bak-apply-note", Unit) { Notes.write(book, ref, value) }
         }
         for ((name, value) in merged.readers) {
@@ -190,6 +192,7 @@ object BackupIo {
 
     /** كتابة إعداد قارئ واحد (rf · rn · rb_* · rp_*). العائلة معلنة في BackupSchema.DYNAMIC_WRITE_SITES. */
     private fun applyReader(name: String, value: String) {
+        if (!CryptoStore.nameOk(name)) { ErrLog.log("BAK", "reader key refused: " + LogRedact.clean(name).take(80)); return }
         CryptoStore.writeAsync(name, value.toByteArray(Charsets.UTF_8))
     }
 

@@ -33,6 +33,38 @@ object MushafPack {
     /** الباك موجود وبالحجم الصح. البصمة بتتحقق وقت الاستيراد مش كل فتح (٥٧ ميجا كل مرة مش مقبول). */
     fun installed(ctx: Context): Boolean = file(ctx).let { it.isFile && it.length() == EXPECTED_BYTES }
 
+    /**
+     * 2026-12-11 (V4): حالة الحزمة على الجهاز — مش «الملف موجود؟» بس.
+     * الشاشة بتعرض لكل حالة رسالة مصرية وزرار؛ و«موجود» ≠ «شغال».
+     */
+    sealed interface State {
+        /** مفيش ملف مستورد أصلًا. */
+        object Missing : State
+        /** فيه ملف بالاسم بس مرفوض، والسبب جاهز للعرض. */
+        class Rejected(val reason: String) : State
+        /** الملف موجود، وبيفتح كـZPK، وفيه الصفحة الأولى والأخيرة. */
+        object Ready : State
+    }
+
+    /** يقرا الحالة فعليًا: الحجم، ثم فتح الباك، ثم وجود الصفحتين الطرفيتين. */
+    fun state(ctx: Context): State {
+        val f = file(ctx)
+        if (!f.isFile) return State.Missing
+        if (f.length() != EXPECTED_BYTES) {
+            return State.Rejected(
+                "حجمه " + ar("%,d".format(java.util.Locale.US, f.length())) +
+                    " بايت، والمطلوب " + ar("%,d".format(java.util.Locale.US, EXPECTED_BYTES)) + " بايت"
+            )
+        }
+        val r = open(ctx) ?: return State.Rejected("مش باك ZPK سليم")
+        r.use { z ->
+            if (!z.has(pagePath(1)) || !z.has(pagePath(PAGES))) {
+                return State.Rejected("مش فيه الصفحات من ١ لـ" + ar(PAGES))
+            }
+        }
+        return State.Ready
+    }
+
     fun sha256(f: File): String {
         val md = MessageDigest.getInstance("SHA-256")
         f.inputStream().use { ins ->

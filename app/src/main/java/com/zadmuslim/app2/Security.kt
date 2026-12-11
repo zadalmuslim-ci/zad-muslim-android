@@ -363,18 +363,48 @@ object CryptoStore {
         }
     }
     private fun nextSeq(name: String): Long { ledgerLoad(); val n = (seqs[name] ?: 0L) + 1; seqs[name] = n; ledgerSave(); return n }
+    /* 2026-12-11 (هجوم أحمر، المصرف التالت): الاسم الخام كان بيتحط في مسار `stale/`، فاسم فيه `../`
+       بينقل الملف بره المجلد — قراءة واحدة كانت كفاية تودّي الكوربس. الاسم المتخزن بقى مشتق:
+       كل محرف مش [A-Za-z0-9._-] بيتحوّل لـ`_`، والنقاط البادئة بتتشال، والطول مسقوف. */
+    private fun staleName(name: String): String {
+        val cleaned = name.replace(Regex("[^A-Za-z0-9._-]"), "_").trimStart('.')
+        val safe = if (cleaned.isEmpty()) "state" else cleaned.take(80)
+        return safe + "." + System.currentTimeMillis()
+    }
     private fun keepStale(name: String, f: File, why: String) {
         val d = File(dir, "stale").apply { mkdirs() }
-        val dest = File(d, name + "." + System.currentTimeMillis())
+        val dest = File(d, staleName(name))
         val moved = Guard.safe("stale", false) { f.renameTo(dest) }
         if (moved) { stale.add(name + " (" + why + ")"); ErrLog.log("STATE", name + " could not be opened (" + why + "); kept at stale/" + dest.name) }
         else ErrLog.log("STATE", name + " could not be opened (" + why + "); could not be moved aside")
     }
 
-    /** كتابة متزامنة: بترجع بعد ما البايتات تتفلش على القرص. */
-    fun writeNow(name: String, plain: ByteArray) { if (SafeMode.on || KeyHolder.readOnly) return
-        Guard.safe("enc-write-now", Unit) { AtomicIo.write(File(dir, name), KeyHolder.keys.encrypt(Seq.frame(nextSeq(name), plain), name)) } }
-    fun write(name: String, plain: ByteArray) { if (SafeMode.on || KeyHolder.readOnly) return; Guard.safe("enc-write", Unit) { AtomicIo.write(File(dir, name), KeyHolder.keys.encrypt(Seq.frame(nextSeq(name), plain), name)) } }
+    /**
+     * 2026-12-11 (red team، عيب عالي): الاسم كان بيتحوّل مسارًا كاملًا في `File(dir, name)`، ومفتاح
+     * `readers` في ملف نسخة احتياطية بيوصل هنا كما هو. `../zad_corpus.pack` كان بيستبدل الكوربس المستورد،
+     * و`../data` كان بيمسح مجلد البيانات كله (AtomicIo.write بيمسح أي target مجلد قبل الكتابة).
+     * الحراسة هنا في المخزن نفسه، فكل مستدعٍ (Notes · BackupIo · أي مسار جديد) محمي بالبناء.
+     */
+    fun nameOk(name: String): Boolean {
+        if (name.isEmpty() || name.length > 120) return false
+        if (name.startsWith(".")) return false
+        if (name.contains('/') || name.contains('\\')) return false
+        if (name.contains("..")) return false
+        return true
+    }
+
+    /** كتابة متزامنة: بترجع بعد ما البايتات تتفلش على القرص. false = الاسم اترفض، أو الحفظ مقفول، أو الكتابة فشلت. */
+    fun writeNow(name: String, plain: ByteArray): Boolean = commit(name, plain, "enc-write-now")
+
+    fun write(name: String, plain: ByteArray): Boolean = commit(name, plain, "enc-write")
+
+    private fun commit(name: String, plain: ByteArray, tag: String): Boolean {
+        if (!nameOk(name)) { ErrLog.log("STATE", tag + ": refused name " + LogRedact.clean(name).take(80)); return false }
+        if (SafeMode.on || KeyHolder.readOnly) return false
+        return Guard.safe(tag, false) {
+            AtomicIo.write(File(dir, name), KeyHolder.keys.encrypt(Seq.frame(nextSeq(name), plain), name)); true
+        }
+    }
     /** 2026-12-11: الـAAD هو اسم الملف (F4)، والعدّاد جوّه البلوب (F4)، والفشل بيتحفظ وبيتسجل (F11). */
     fun read(name: String): ByteArray? { val f = File(dir, name); if (!f.isFile) return null
         var legacy = false

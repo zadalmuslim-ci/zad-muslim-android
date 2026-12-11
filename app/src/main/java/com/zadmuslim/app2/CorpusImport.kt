@@ -44,16 +44,34 @@ object CorpusImport {
     fun sizeLine(): String = ar("%.1f".format(java.util.Locale.US, BYTES / 1_048_576.0)) + " ميجابايت (" +
         ar("%,d".format(java.util.Locale.US, BYTES)) + " بايت)"
 
-    /** True when the corpus is already in place (imported earlier). */
+    /**
+     * هل المكتبة جاهزة؟
+     * 2026-12-11 (V4): قبل كده الشرط كان `Packs.corpusReady || corpusFile(ctx).isFile` — و«الملف موجود» مش دليل
+     * إنه بيفتح. لو الملف تلف أو اتغيّر، الباك بيتقفل (صح) والشاشة ما كانتش تظهر تانى (غلط)، فالمكتبة كلها
+     * تختفى بلا سبب ظاهر. دلوقتى: الجاهزية هى `corpusReady`، ولو فيه ملف مرفوض الشاشة بترجع تظهر **ومعاها سبب**.
+     * الفحص بيستعمل نفس `Packs.corpusVerdict` (نتيجته متخزنة من `Packs.init`، فمفيش هاش تانى لـ٣٣٩ ميجا).
+     */
     fun check(ctx: Context) {
-        if (Packs.corpusReady || Packs.corpusFile(ctx).isFile) { Snapshot.withMutableSnapshot { needed = false }; return }
-        // A user who went on without the corpus is not asked again on the next start.
-        if (skipped) { Snapshot.withMutableSnapshot { needed = false }; return }
-        Snapshot.withMutableSnapshot { needed = true }
+        if (Packs.corpusReady) { Snapshot.withMutableSnapshot { needed = false }; return }
+        val f = Packs.corpusFile(ctx)
+        if (!f.isFile) {
+            // A user who went on without the corpus is not asked again on the next start.
+            Snapshot.withMutableSnapshot { needed = !skipped; if (!skipped) message = null }
+            return
+        }
+        val why = Guard.safe<String?>("corpus-verdict", "corpus unreadable") { Packs.corpusVerdict(ctx, f) }
+        val line = if (why == null) CorpusImportPolicy.openFailedLine() else CorpusImportPolicy.rejectionLine(why)
+        ErrLog.log("CORPUS", "imported corpus present but not open: " + (why ?: "verdict ok, open failed"))
+        Snapshot.withMutableSnapshot { message = line; needed = !skipped }
     }
 
     /** Set when the user chose to go on without the corpus; the app then shows the count it can actually read. */
     var skipped by mutableStateOf(false)
+
+    /** Tests only: the object keeps its state across tests in one JVM, so every test starts from a known screen state. */
+    internal fun resetForTest() {
+        Snapshot.withMutableSnapshot { needed = false; busy = false; progress = 0f; message = null; skipped = false }
+    }
 
     fun import(ctx: Context, uri: Uri) {
         if (busy) return
@@ -61,6 +79,7 @@ object CorpusImport {
         Thread {
             val tmp = File(ctx.filesDir, "$name.part")
             try {
+            var finished = false
             Guard.safe("import", Unit) {
                 // فحص مساحة قبل نسخ ٣٣٩ ميجا: من غير الفحص ده الجهاز ممكن يمتلي في نص النسخ،
                 // والتطبيق يسيب ملف ناقص والمستخدم مش فاهم حصل إيه.
@@ -73,19 +92,41 @@ object CorpusImport {
                     }
                     return@safe
                 }
+                // 2026-12-11 (V2): الختم بيتوقّع بمفتاح دائم. لو المفتاح مش دائم (كيستور فشل)، الملف هيتقبل
+                // النهارده ويترفض بكره — فبنرفض من الأول برسالة بدل ما نضيّع ٣٣٩ ميجا نسخ.
+                if (!KeyHolder.persistent) {
+                    Snapshot.withMutableSnapshot {
+                        message = "مفتاح الجهاز غير متاح، فالملف ما ينفعش يتحقق منه بعد الاستيراد. جرّب بعد إعادة تشغيل التطبيق."
+                    }
+                    return@safe
+                }
                 val total = Guard.safe("size", 0L) { ctx.contentResolver.openAssetFileDescriptor(uri, "r")?.use { it.length } } ?: 0L
                 var done = 0L
+                var oversize = false
                 ctx.contentResolver.openInputStream(uri)?.use { i ->
                     tmp.outputStream().use { o ->
                         val buf = ByteArray(1 shl 16)
                         var n = i.read(buf)
-                        while (n > 0) {
+                        // 2026-12-11 (V3): سقف نسخ. الملف المختار ممكن يكون أى حاجة (فيديو ٣ جيجا)؛ قبل كده
+                        // كنا بننسخه كله ونبصمه كله وبعدها نرفضه. بنقف أول ما نتعدى الحجم المتوقع بالظبط.
+                        while (n > 0 && !CorpusImportPolicy.exceedsCap(done, n, BYTES)) {
                             o.write(buf, 0, n); done += n
                             if (total > 0) Snapshot.withMutableSnapshot { progress = (done.toFloat() / total).coerceIn(0f, 0.99f) }
                             n = i.read(buf)
                         }
+                        if (n > 0) oversize = true
                     }
                 } ?: run { Snapshot.withMutableSnapshot { message = "تعذّر قراءة الملف المختار"; busy = false }; return@safe }
+                if (oversize) {
+                    tmp.delete()
+                    Snapshot.withMutableSnapshot { message = CorpusImportPolicy.oversizeLine(BYTES); busy = false }
+                    return@safe
+                }
+                if (!CorpusImportPolicy.lengthMatches(done, BYTES)) {
+                    tmp.delete()
+                    Snapshot.withMutableSnapshot { message = CorpusImportPolicy.shortLine(done, BYTES); busy = false }
+                    return@safe
+                }
                 val md = MessageDigest.getInstance("SHA-256")
                 tmp.inputStream().use { i ->
                     val b = ByteArray(1 shl 16)
@@ -99,17 +140,36 @@ object CorpusImport {
                     Snapshot.withMutableSnapshot { busy = false }; return@safe
                 }
                 val dst = Packs.corpusFile(ctx)
-                if (!tmp.renameTo(dst)) { tmp.copyTo(dst, overwrite = true); tmp.delete() }
                 // V93: ختم الاستيراد. من غيره الباك المستورد ما بيفتحش (Packs.openImportedCorpus).
-                Guard.safe("corpus-stamp", Unit) { Packs.corpusStamp(ctx).writeText(EXPECTED_SHA + " " + dst.length()) }
+                // 2026-12-11 (V1/V2): الختم بقى موقّع بـHMAC بمفتاح الجهاز على (بصمة الملف، طوله)،
+                // والفتح بيحسب بصمة الملف كامل ويتحقق. من غير توقيع، أى ملف بنفس الطول كان بيفتح.
+                // 2026-12-11 (V3): الختم بيتكتب **قبل** النقل، وفشله بيمنع النقل. قبله كان النقل بيحصل
+                // وكتابة الختم بتتبلع، فملف ٣٣٩ ميجا يستقر بلا ختم ويترفض على الإقلاع اللى بعده — مكتبة
+                // تختفى والمستخدم مش عارف ليه. الطول ما بيتغيّرش بالنقل، فالختم صالح للمكان الجديد.
+                val stamped = Guard.safe("corpus-stamp", false) {
+                    val s = Packs.corpusStamp(ctx)
+                    s.writeText(CorpusStamp.seal(sha, tmp.length(), KeyHolder.keys::hmac))
+                    s.isFile && s.length() > 0
+                }
+                if (!stamped) {
+                    tmp.delete()
+                    Snapshot.withMutableSnapshot { message = "تعذّر تسجيل ختم التحقق بعد النسخ (مساحة أو صلاحية)، فالملف ما اتحفظش. فضّى مساحة وجرّب تانى."; busy = false }
+                    return@safe
+                }
+                if (!tmp.renameTo(dst)) { tmp.copyTo(dst, overwrite = true); tmp.delete() }
+                Packs.forgetCorpusVerdict()
                 Snapshot.withMutableSnapshot { progress = 1f }
-                if (Packs.openCorpus(ctx)) Snapshot.withMutableSnapshot { needed = false; message = "تم استيراد ملف المحتوى والتحقق منه." } else Snapshot.withMutableSnapshot { message = "تم النسخ لكن تعذّر فتح الملف." }
+                if (Packs.openCorpus(ctx)) Snapshot.withMutableSnapshot { needed = false; message = "تم استيراد ملف المحتوى والتحقق منه."; finished = true } else Snapshot.withMutableSnapshot { message = "تم النسخ لكن تعذّر فتح الملف." }
             }
+                // 2026-12-11 (V3): أى استثناء غير متوقع كان بيتبلع هنا: الشاشة ترجع لحالتها وكأن مفيش حاجة
+                // حصلت. السجل بياخد التفاصيل، والمستخدم لازم ياخد سطر يقول إن العملية ما كمّلتش.
+                if (!finished && message == null) Snapshot.withMutableSnapshot { message = CorpusImportPolicy.failedLine() }
             } finally {
                 // busy لازم يرجع في كل الحالات: أي استثناء كان بيسيب الشاشة معلّقة على «جارٍ الاستيراد».
                 Snapshot.withMutableSnapshot { busy = false }
-                // ولو الملف المؤقت فضل بعد فشل، بيتشال — مش نسيب ٣٣٩ ميجا يتامى.
-                if (tmp.isFile && !Packs.corpusFile(ctx).isFile) tmp.delete()
+                // ولو الملف المؤقت فضل بعد فشل، بيتشال — مش نسيب ٣٣٩ ميجا يتامى. (بعد نجاح النقل مش بيكون
+                // موجود أصلًا، فالشرط القديم اللى كان بيشترط غياب الملف النهائى كان بيسيب المؤقت لما ملف قديم موجود.)
+                if (tmp.isFile) tmp.delete()
             }
         }.apply { isDaemon = true }.start()
     }

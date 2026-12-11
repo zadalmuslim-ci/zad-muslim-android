@@ -76,13 +76,13 @@ object DisplayModes {
     }
 
     private fun persist(m: Mode) {
-        Guard.safe("viewmode-persist", Unit) { CryptoStore.writeNow("viewmode", m.id.toByteArray()) }
+        Guard.safe("viewmode-persist", false) { CryptoStore.writeNow("viewmode", m.id.toByteArray()) }
     }
 
     /** للاختبارات: بتستنى الكتابة تخلص وترجّع لما تكون على القرص. مش مستخدمة في الواجهة. */
     suspend fun writeAndWait(m: Mode) {
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            Guard.safe("viewmode-write", Unit) { CryptoStore.writeNow("viewmode", m.id.toByteArray()) }
+            Guard.safe("viewmode-write", false) { CryptoStore.writeNow("viewmode", m.id.toByteArray()) }
         }
     }
 

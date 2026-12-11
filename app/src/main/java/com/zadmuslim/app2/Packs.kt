@@ -175,8 +175,16 @@ object Packs {
     }
 
     /** Opens the imported corpus if the user has already put it in place. */
-    /** الختم اللي بيتكتب بعد استيراد ناجح: sha الملف + طوله. غيابه = ملف مستورد مش متحقق منه. */
+    /** الختم اللي بيتكتب بعد استيراد ناجح: بصمة الملف وطوله موقّعين بمفتاح الجهاز. غيابه = ملف مستورد مش متحقق منه. */
     fun corpusStamp(ctx: Context) = File(ctx.filesDir, "zad_corpus.verified")
+
+    /** pin المصحف المستورد. داخلى عشان تست التوصيل يقدر يحطه على بصمة ملف صغير. */
+    internal var corpusPin: String = CorpusImport.EXPECTED_SHA
+
+    /** نتيجة آخر فحص للكوربس فى العملية دى، مربوطة بـ(الطول، وقت التعديل) عشان ما نعيدش هاش ٣٣٩ ميجا كل نداء. */
+    private var corpusVerdictCache: Triple<String?, Long, Long>? = null
+
+    internal fun forgetCorpusVerdict() { corpusVerdictCache = null }
 
     /**
      * V93: الباك المستورد (zad_corpus.pack) ماكانش بيفتح خالص. open() بيطلب مانيفست جانبي من البناء
@@ -186,13 +194,56 @@ object Packs {
      * من غير ختم، أو لو الطول اتغيّر، الباك مقفول.
      */
     private fun openImportedCorpus(ctx: Context, f: File): zpk.ZpkReader? = orNull {
-        val stamp = corpusStamp(ctx)
-        val want = if (stamp.isFile) Guard.safe("corpus-stamp", "") { stamp.readText().trim() } else ""
-        val ok = want == CorpusImport.EXPECTED_SHA + " " + f.length()
-        if (!ok) { ErrLog.log("PACKS", "imported corpus has no valid import stamp — " + PACK_REFUSED_MARKER); error = "corpus unverified"; return@orNull null }
+        val why = corpusVerdict(ctx, f)
+        if (why != null) {
+            ErrLog.log("PACKS", "imported corpus refused: " + why + " — " + PACK_REFUSED_MARKER)
+            error = "corpus unverified: " + why
+            return@orNull null
+        }
         val r = zpk.ZpkReader.open(f, CACHE_BUDGET, "corpus", KeyRing.dek("corpus"))
-        ErrLog.log("PACKS", "imported corpus opened under its whole-file sha256 stamp")
+        ErrLog.log("PACKS", "imported corpus opened: full-file sha256 equals the pin and the stamp HMAC verifies")
         r
+    }
+
+    /**
+     * 2026-12-11 (V1/V2): الفتح كان بيقارن ختمًا نصيًا بالطول بس — أى ملف بنفس الطول بيفتح «متحقَّق منه»،
+     * والختم نفسه ما كانش موقّع. دلوقتى: التوقيع بيتحقق، وبصمة الملف **كامل** بتتحسب وتتقارن باللى فى الختم
+     * وبالـpin. مفيش مسار بيقبل على الطول لوحده.
+     * null = الملف مطابق. أى حاجة تانية = سبب الرفض.
+     */
+    internal fun corpusVerdict(ctx: Context, f: File): String? {
+        val c = corpusVerdictCache
+        if (c != null && c.second == f.length() && c.third == f.lastModified()) return c.first
+        val v = corpusVerdictUncached(ctx, f)
+        corpusVerdictCache = Triple(v, f.length(), f.lastModified())
+        return v
+    }
+
+    private fun corpusVerdictUncached(ctx: Context, f: File): String? {
+        val stamp = corpusStamp(ctx)
+        val text = Guard.safe("corpus-stamp-read", null as String?) { if (stamp.isFile) stamp.readText() else null }
+            ?: return "no stamp"
+        val t0 = System.nanoTime()
+        val sha = Guard.safe("corpus-sha", null as String?) { SafeRead.sha256(f) } ?: return "corpus unreadable"
+        ErrLog.log("PACKS", "corpus hash measured in " + ((System.nanoTime() - t0) / 1_000_000) + " ms")
+        if (!CorpusStamp.authentic(text, KeyHolder.keys::hmac)) {
+            // ترقية مرة واحدة: ختم النسخة القديمة (بلا توقيع) بيتقبل **بس** لو بصمة الملف كامل مطابقة للـpin،
+            // وبعدها بيتكتب موقّع. من غير ده كل من استورد قبل التحديث كانت مكتبته هتختفى.
+            val legacy = CorpusStamp.legacyBinding(text) ?: return "stamp not signed by this device"
+            if (!legacy.first.equals(sha, true) || legacy.second != f.length() || !sha.equals(corpusPin, true)) {
+                return "stamp not signed by this device"
+            }
+            if (KeyHolder.persistent) {
+                Guard.safe("corpus-stamp-upgrade", Unit) { stamp.writeText(CorpusStamp.seal(sha, f.length(), KeyHolder.keys::hmac)) }
+                ErrLog.log("PACKS", "legacy corpus stamp upgraded after a full-file hash match")
+            }
+            return null
+        }
+        val bound = CorpusStamp.binding(text) ?: return "stamp unreadable"
+        if (bound.second != f.length()) return "length does not match the stamp"
+        if (!bound.first.equals(sha, true)) return "hash does not match the stamp"
+        if (!sha.equals(corpusPin, true)) return "hash does not match the build pin"
+        return null
     }
 
     fun openCorpus(ctx: Context): Boolean {

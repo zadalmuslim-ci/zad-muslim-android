@@ -22,7 +22,10 @@ object AtomicIo {
             val dest = target.absoluteFile
             val parent = dest.parentFile ?: throw IllegalArgumentException("AtomicIo.write needs a parent directory: $target")
             parent.mkdirs()
-            if (target.isDirectory) target.deleteRecursively()
+            // 2026-12-11 (هجوم أحمر، بند ١): كان بيمسح أي هدف مجلد بالكامل. الاسم لو جاي من محتوى
+            // (نسخة احتياطية مثلًا) بيبقى `../data` فيمسح مجلد البيانات كله ويخليه ملف عادي،
+            // والتطبيق مبقاش يقدر يستخرج أو يصلح أي محتوى. الكتابة على مجلد = رفض، مش مسح.
+            if (target.isDirectory) throw IllegalArgumentException("AtomicIo.write refuses a directory target: " + target.name)
             // A fixed temp name means two concurrent writers to the same target share one temp file and overwrite
             // each other's bytes, so the atomic rename publishes a mixture (V57).
             // createTempFile requires a prefix of at least 3 characters. A one-character name ("a") built the

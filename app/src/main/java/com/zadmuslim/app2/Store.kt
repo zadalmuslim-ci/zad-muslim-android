@@ -27,7 +27,7 @@ object Store {
     }
     private fun encodeState(): ByteArray =
         ("lastread=$lastRead;bm=${bookmarks.joinToString(",")};r=${resume.entries.sortedBy { it.key }.joinToString(",") { "${it.key}:${it.value}" }}").toByteArray()
-    fun persist() { val b = encodeState(); writer.execute { Guard.safe("store-write", Unit) { CryptoStore.write("state", b) } } }
+    fun persist() { val b = encodeState(); writer.execute { Guard.safe("store-write", false) { CryptoStore.write("state", b) } } }
     /** كتابة فورية: للاستيراد والاختبارات — ما ترجعش قبل ما الملف يتكتب. */
     fun persistNow() { CryptoStore.write("state", encodeState()) }
     // SAFE-MAIN: منادى وحيد: LaunchedEffect في QuranScreens.kt:36 — على الـmain
