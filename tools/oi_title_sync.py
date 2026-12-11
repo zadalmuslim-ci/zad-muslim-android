@@ -24,7 +24,7 @@ import spell_apply as AP  # noqa: E402
 
 def fix_title(t, freq):
     """(العنوان بعد التصحيح, عدد التصحيحات) — بنفس قواعد spell_apply."""
-    fixes, _reviews = SA.scan_line(t, freq, {'min_freq': 25, 'vocalized': False})
+    fixes, _reviews, _ex = SA.scan_line(t, freq, {'min_freq': 25, 'vocalized': False})
     out = t
     n = 0
     for rule, col, orig, prop, _why in sorted(fixes, key=lambda x: -x[1]):

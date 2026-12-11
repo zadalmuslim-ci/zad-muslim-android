@@ -15,6 +15,7 @@
 import argparse
 import hashlib
 import json
+import re
 import os
 import sys
 
@@ -119,9 +120,6 @@ def allowed(orig, prop):
     return False, 'فيه حرف غير همزة/ياء/كشيدة اتغيّر — بره نطاق التصحيح الإملائي'
 
 
-QURAN_FILES = ('hisn106.js',)   # أذكار/أدعية/قرآن — مفيش كشيدة ولا محارف غير مرئية تتلمس
-
-
 def fix_line(line):
     """(السطر بعد التنظيف, عدد الكشيدة, عدد المحارف غير المرئية) — «هـ» الهجرية محفوظة."""
     k = line.count(SA.TATWEEL)
@@ -159,6 +157,8 @@ def main():
         units = [u for u in units if a.only in u]
     rows, blocked, suspects, patched, skipped_units = [], [], [], [], []
     quran_skipped = 0
+    residual = []
+    exempt = []
     manifest = {}
     if a.manifest and os.path.isfile(a.manifest):
         with open(a.manifest, encoding='utf-8') as f:
@@ -228,8 +228,10 @@ def main():
     for rel in plan['process'] + plan['new']:
         txt, _how = SA.read_unit(src, rel)
         if txt is None:
+            skipped_units.append({'file': rel, 'why': 'قراءة فشلت: ' + str(_how)})
             continue
         recs, st = SA._audit_unit(rel, txt, freq, opts, index=index)
+        exempt.extend(dict(r, file=rel) for r in recs if r['severity'] == 'exempt')
         suspects.extend(r for r in recs if r['severity'] == 'review')
         approved = {}
         for r in recs:
@@ -251,7 +253,7 @@ def main():
             for path, body in SA.sections_of(obj):
                 enc = SA._enc(body)
                 quran_lines = {k + 1 for k, ln in enumerate(body.split('\n'))
-                               if '\ufd3e' in ln or '\ufd3f' in ln}
+                               if SA._qprot(ln, {})}
                 quran_skipped += len(quran_lines)
                 i = out_txt.find(enc, cursor)
                 if i < 0:
@@ -272,9 +274,6 @@ def main():
                             continue
                         for r in rs:
                             if r['rule'] in LINE_RULES:
-                                continue
-                            if ln in quran_lines:
-                                blocked.append(dict(r, why='داخل سطر قرآني — محمي'))
                                 continue
                             pos = r['off']
                             if lines[ln - 1][pos - line_start[ln - 1]:
@@ -304,9 +303,10 @@ def main():
                             continue
                         if not any(r['rule'] in LINE_RULES for r in rs):
                             continue
-                        if ln in quran_lines or os.path.basename(rel) in QURAN_FILES:
+                        if ln in quran_lines or os.path.basename(rel) in SA.QURAN_FILES:
                             quran_skipped += 1
                             continue
+
                         before = lines[ln - 1]
                         after, k, inv = fix_line(before)
                         if after != before:
@@ -325,6 +325,24 @@ def main():
                     cursor = i + len(nenc)
                 else:
                     cursor = i + len(enc)
+        _blocked_keys = {(b['file'], b['sec'], b['line'], b['original'], b['proposed']):
+                         b.get('why', '') for b in blocked}
+        _recs2, _st2 = SA._audit_unit(rel, out_txt, freq, opts, index=index)
+        for _r in _recs2:
+            if _r['severity'] != 'fix':
+                continue
+            if _r['rule'] in LINE_RULES:
+                _why = 'قاعدة سطر — محمي/مش مطبّق'
+            else:
+                _k = (rel, _r['sec'], _r['line'], _r['original'], _r['proposed'])
+                _ok, _w = allowed(_r['original'], _r['proposed'])
+                if _k in _blocked_keys:
+                    _why = _blocked_keys[_k]
+                elif not _ok:
+                    _why = 'مش في الجدول: ' + _w
+                else:
+                    _why = 'غير مفسّر'
+            residual.append(dict(_r, why=_why))
         if out_txt != txt:
             n = sum(1 for r in rows if r['file'] == rel)
             patched.append({'file': rel, 'changes': n,
@@ -374,13 +392,37 @@ def main():
     if skipped_units:
         with open(os.path.join(a.out, 'skipped_units.json'), 'w', encoding='utf-8') as f:
             json.dump(skipped_units, f, ensure_ascii=False, indent=1)
+    with open(os.path.join(a.out, 'residual.tsv'), 'w', encoding='utf-8') as f:
+        f.write('\t'.join(['الملف', 'السطر', 'الموضع', 'القاعدة', 'قبل', 'بعد',
+                            'ليه فاضل']) + '\n')
+        for r in residual:
+            f.write('\t'.join([r['file'].replace('app/src/main/assets/vol/data/', ''),
+                               str(r['line']), str(r['off']), r['rule'],
+                               cut(r['original']), cut(r['proposed']), r['why']]) + '\n')
+    def _clean(t):
+        return str(t).replace('\t', ' ').replace('\n', ' ').replace('\r', ' ')
+
+    with open(os.path.join(a.out, 'exemptions.tsv'), 'w', encoding='utf-8') as f:
+        f.write('\t'.join(['الملف', 'السطر', 'الموضع', 'القاعدة', 'قبل', 'بعد',
+                            'السبب والدليل']) + '\n')
+        for r in exempt:
+            f.write('\t'.join([r['file'].replace('app/src/main/assets/vol/data/', ''),
+                               str(r['line']), str(r['off']), r['rule'],
+                               _clean(r['original']), _clean(r['proposed']),
+                               _clean(r.get('reason', ''))]) + '\n')
+    _unexp = sum(1 for r in residual if r['why'] == 'غير مفسّر')
     print(json.dumps({'units': len(units), 'skipped_units': len(skipped_units),
                       'quran_protected': quran_skipped,
                       'books_changed': len(patched),
                       'changes': len(rows), 'blocked': len(blocked),
                       'suspects_spelling': len(spell), 'typography': len(typo),
                       'applied': bool(a.apply),
-                      'title_protection': 'on' if index else 'off'}, ensure_ascii=False))
+                      'title_protection': 'on' if index else 'off',
+                      'residual_total': len(residual), 'residual_unexplained': _unexp,
+                      'exemptions_total': len(exempt),
+                      'freq_sha256': (sha256(fpath)[:16] if os.path.isfile(fpath) else ''),
+                      'pairs_sha256': sha256(os.path.join(HERE, 'spell_pairs.json'))[:16]},
+                     ensure_ascii=False))
     return 0
 
 

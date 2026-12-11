@@ -156,7 +156,10 @@ class FullDayAlarmTest {
     @Test fun aFullDayFiresTenExactAlarmsInTheirMinute() {
         val day = midnight(2026, 12, 5)
         armAt(day)
-        val actions = am().scheduledAlarms.map { shadowOf(it.operation).savedIntent.action }
+        // 2026-12-11 (V127b): `Intent.getAction()` بترجع String?، فالقايمة كانت List<String?> والكومبايلر رفض
+        // `it.startsWith`. orEmpty() مش mapNotNull: الفلترة كانت هتشيل منبّه بلا action من العدّ نفسه،
+        // والعدّ (١٠) جزء من اللي التست بيثبته.
+        val actions = am().scheduledAlarms.map { shadowOf(it.operation).savedIntent.action.orEmpty() }
         assertEquals("١٠ منبّهات مجدولة في بداية اليوم: " + actions, 10, actions.size)
         assertTrue("كلها أذان أو إقامة (يعني من المسار الدقيق): " + actions,
             actions.all { it.startsWith(PrayerAlarms.ACTION) || it.startsWith(IqamaAlarms.ACTION) })

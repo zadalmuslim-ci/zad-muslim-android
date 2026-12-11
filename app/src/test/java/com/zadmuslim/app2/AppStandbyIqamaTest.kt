@@ -33,6 +33,12 @@ class AppStandbyIqamaTest {
     private val offsets = mapOf("fajr" to 20, "dhuhr" to 14, "asr" to 14, "maghrib" to 6, "isha" to 12)
 
     private fun am() = shadowOf(ctx.getSystemService(AlarmManager::class.java))
+    /* 2026-12-11 (V127b): Robolectric 4.13 (app/build.gradle.kts:371) عنده في ShadowUsageStatsManager
+       `setAppStandbyBucket(String packageName, int)` بس، ودي بتكتب في خريطة الحزم (`appStandbyBuckets`)
+       اللي `getAppStandbyBucket()` بلا معامل **مش** بيقرا منها. اللي بيقرا منها هو `currentAppStandbyBucket`،
+       ومكتوبه بـ`setCurrentAppStandbyBucket(int)` (نفس المصدر: ShadowUsageStatsManager.java سطور 570-577).
+       والكود الإنتاجي بينادي `UsageStatsManager.getAppStandbyBucket()` بلا معامل (AppStandby.kt:10)، فلو
+       استخدمنا النسخة بمعاملين كنا هنعدّي الكومبايلر والباكِت ما يتغيّرش والتست يعدّي كدّاب. */
     private fun usm() = shadowOf(ctx.getSystemService(UsageStatsManager::class.java))
 
     private fun actions(): List<String> =
@@ -46,7 +52,7 @@ class AppStandbyIqamaTest {
         IqamaAlarms.honorStandby = true
         AlarmScheduler.forceInexactForTest = false
         am().scheduledAlarms.clear()
-        usm().setAppStandbyBucket(UsageStatsManager.STANDBY_BUCKET_ACTIVE)
+        usm().setCurrentAppStandbyBucket(UsageStatsManager.STANDBY_BUCKET_ACTIVE)
     }
 
     @After fun tearDown() {
@@ -56,7 +62,7 @@ class AppStandbyIqamaTest {
 
     /** RARE ⇒ صفر تنبيه إقامة، والأذان الخمسة بيتسلّحوا زي ما هم، والسطر بيقول السبب. */
     @Test fun rareBucketKeepsTheAdhanAndDropsTheIqamaAlert() {
-        usm().setAppStandbyBucket(UsageStatsManager.STANDBY_BUCKET_RARE)
+        usm().setCurrentAppStandbyBucket(UsageStatsManager.STANDBY_BUCKET_RARE)
 
         assertEquals("الإقامة مش بتتسلّح في Rare", 0, IqamaAlarms.armAll(ctx))
         assertTrue("مفيش أي تنبيه إقامة: " + actions(), actions().none { it.startsWith(IqamaAlarms.ACTION) })
@@ -72,7 +78,7 @@ class AppStandbyIqamaTest {
 
     /** ACTIVE ⇒ الاتنين بيتسلّحوا (٥ أذان + ٥ إقامة)، ومفيش سطر تقييد. */
     @Test fun activeBucketArmsBoth() {
-        usm().setAppStandbyBucket(UsageStatsManager.STANDBY_BUCKET_ACTIVE)
+        usm().setCurrentAppStandbyBucket(UsageStatsManager.STANDBY_BUCKET_ACTIVE)
 
         assertEquals("٥ إقامة في النشط", 5, IqamaAlarms.armAll(ctx))
         assertEquals("٥ أذان", 5, PrayerAlarms.armAll(ctx))
@@ -82,14 +88,14 @@ class AppStandbyIqamaTest {
 
     /** WORKING SET (١٠/ساعة) ⇒ الإقامة بتتسلّح عادي: الحد مش ضيّق. */
     @Test fun workingSetIsNotThrottled() {
-        usm().setAppStandbyBucket(UsageStatsManager.STANDBY_BUCKET_WORKING_SET)
+        usm().setCurrentAppStandbyBucket(UsageStatsManager.STANDBY_BUCKET_WORKING_SET)
         assertEquals(5, IqamaAlarms.armAll(ctx))
         assertNull(IqamaAlarms.statusLine(ctx))
     }
 
     /** كاناري: نفس وضع RARE مع تعطيل الشرط ⇒ الإقامة بتترجع — يعني الشرط هو اللي بيوقّفها، مش حاجة تانية. */
     @Test fun theStandbyConditionIsWhatDropsTheIqama() {
-        usm().setAppStandbyBucket(UsageStatsManager.STANDBY_BUCKET_RARE)
+        usm().setCurrentAppStandbyBucket(UsageStatsManager.STANDBY_BUCKET_RARE)
         IqamaAlarms.honorStandby = false
         assertEquals("بلا شرط: الإقامة بتتسلّح حتى في Rare", 5, IqamaAlarms.armAll(ctx))
         assertNull("ومفيش سطر", IqamaAlarms.statusLine(ctx))

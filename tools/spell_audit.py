@@ -191,11 +191,38 @@ def _mc(posmap, c):
 HIJRI_TAIL = re.compile('\\d+ه(ـ)')   # «852هـ»: التطويل بعد الهاء علامة هجري، مش كشيدة
 
 
+QURAN_FILES = ('hisn106.js',)   # أذكار/أدعية/قرآن: مفيش كشيدة ولا محارف غير مرئية
+
+
+def hijri_keep(line):
+    """مواضع التطويل اللي لازم تفضل (تطويل «هـ» بعد رقم = علامة هجري)."""
+    return {m.start(1) for m in HIJRI_TAIL.finditer(line)}
+
+
+def _qprot(raw, opts):
+    """سطر محمي: ملف قرآن/أذكار، أو سطر فيه علامة آية."""
+    return bool(opts.get('quran_file')) or '\ufd3e' in raw or '\ufd3f' in raw
+
+
+AYAH_NUM = re.compile('\ufd3f\s*[0-9\u0660-\u0669]+\s*\ufd3e')
+
+
+def exempt_reason(line, opts):
+    """سبب الاستثناء المسجّل لسطر محمي — واحد من تلاتة بس، ومعاه دليله."""
+    m = AYAH_NUM.search(line)
+    if m:
+        return 'سطر قرآني برقم سورة/آية', m.group(0)
+    if '\ufd3f' in line or '\ufd3e' in line:
+        return 'سطر قرآني برقم سورة/آية', 'علامة آية بلا رقم'
+    h = HIJRI_TAIL.search(line)
+    if h:
+        return 'نمط «(ت 852هـ)»', h.group(0)
+    return 'كشيدة/تطويل في الموضع', 'كشيدة ×%d' % line.count(TATWEEL)
+
+
 def strip_tatweel(line):
     """يشيل الكشيدة ويسيب «هـ» اللي بعد رقم (علامة سنة هجرية)."""
-    keep = []
-    for m in HIJRI_TAIL.finditer(line):
-        keep.append(m.start(1))
+    keep = hijri_keep(line)
     out = []
     for i, ch in enumerate(line):
         if ch == TATWEEL and i not in keep:
@@ -206,9 +233,9 @@ def strip_tatweel(line):
 
 def scan_line(raw, freq, opts):
     """(fixes, reviews) لسطر واحد. كل عنصر: (rule, col, original, proposed, reason)."""
-    fixes, reviews = [], []
+    fixes, reviews, exempts = [], [], []
     if not raw.strip():
-        return fixes, reviews
+        return fixes, reviews, exempts
     spans = _spans(raw)
 
     posmap = list(range(len(raw)))          # موضع كل حرف بعد التنظيف -> موضعه في السطر الأصلي
@@ -218,10 +245,13 @@ def scan_line(raw, freq, opts):
             removed[INVISIBLE[ch]] += 1
         else:
             kept.append(ch)
-    if removed:
+    if removed and _qprot(raw, opts):
+        _w, _ev = exempt_reason(raw, opts)
+        exempts.append(('R014', 0, raw, ''.join(kept), _w + ' — ' + _ev))
+    elif removed:
         posmap = [q for q, ch in zip(posmap, raw) if ch not in INVISIBLE]
         new = ''.join(kept)
-        fixes.append(('R014', 0, raw[:200], new[:200],
+        fixes.append(('R014', 0, raw, new,
                       'محارف غير مرئية: ' + '، '.join(f'{k}×{v}' for k, v in sorted(removed.items()))))
         raw = new
         spans = _spans(raw)
@@ -235,17 +265,33 @@ def scan_line(raw, freq, opts):
         if ch in raw:
             reviews.append(('R015r', raw.index(ch), f'{ch!r}×{raw.count(ch)}', '',
                             f'حرف غير عربي «{shown}» داخل نص عربي'))
-    if TATWEEL in raw:
+    if TATWEEL in raw and _qprot(raw, opts):
+        _w, _ev = exempt_reason(raw, opts)
+        if strip_tatweel(raw) != raw:
+            exempts.append(('R016', 0, raw, strip_tatweel(raw), _w + ' — ' + _ev))
+    elif TATWEEL in raw:
         n = raw.count(TATWEEL)
-        fixes.append(('R016', 0, raw[:200], strip_tatweel(raw)[:200],
-                      f'تطويل (كشيدة) زائد ×{n}'))
-        posmap = [q for q, ch in zip(posmap, raw) if ch != TATWEEL]
-        raw = raw.replace(TATWEEL, '')
+        stripped = strip_tatweel(raw)
+        if stripped != raw:
+            keep = hijri_keep(raw)
+            fixes.append(('R016', 0, raw, stripped,
+                          f'تطويل (كشيدة) زائد ×{n}'))
+            posmap = [q for i, (q, ch) in enumerate(zip(posmap, raw))
+                      if ch != TATWEEL or i in keep]
+            raw = stripped
+        else:
+            _h = HIJRI_TAIL.search(raw)
+            if _h:
+                exempts.append(('R016', 0, raw, raw,
+                                'نمط «(ت 852هـ)» — ' + _h.group(0)))
 
     for rx, rep, why in PHRASES:
         for m in rx.finditer(raw):
             k = _kind(m.start(), spans)
             if k == 'q':
+                _w, _ev = exempt_reason(raw, opts)
+                exempts.append(('R002', _mc(posmap, m.start()), m.group(0), rep or '',
+                                _w + ' — ' + _ev))
                 continue
             rec = ('R002', _mc(posmap, m.start()), m.group(0), rep or '', why)
             (reviews if (k == 't' or rep is None) else fixes).append(rec)
@@ -268,7 +314,11 @@ def scan_line(raw, freq, opts):
             continue
         col = m.start()
         k = _kind(col, spans)
-        if k == 'q' or base in PROTECTED:
+        if k == 'q':
+            _w, _ev = exempt_reason(raw, opts)
+            exempts.append(('R001', _mc(posmap, col), tok, tok, _w + ' — ' + _ev))
+            continue
+        if base in PROTECTED:
             continue
         hit = _PAIRS.get(base)
         pre = ''
@@ -338,7 +388,7 @@ def scan_line(raw, freq, opts):
                     reviews.append(('R025', _mc(posmap, col), tok, h + tok[1:],
                                     f'همزة قطع ساقطة (بالصيغة المشكولة {fa} مرة، وهذه {ftok})'))
                     break
-    return fixes, reviews
+    return fixes, reviews, exempts
 
 
 # ---------------------------------------------------------------- المصادر
@@ -527,6 +577,8 @@ def cmd_freq(src, out, min_count=2):
 
 
 def _audit_unit(rel, txt, freq, opts, index=None):
+    opts = dict(opts)
+    opts['quran_file'] = os.path.basename(rel) in QURAN_FILES
     recs, st = [], {'sections': 0, 'chars': len(txt), 'words': 0, 'fix': 0, 'review': 0, 'dbkeys': []}
     for target, obj in assignments(txt):
         secs = sections_of(obj)
@@ -539,8 +591,9 @@ def _audit_unit(rel, txt, freq, opts, index=None):
             st['words'] += len(body.split())
             off = 0
             for ln, line in enumerate(body.split('\n'), 1):
-                fixes, reviews = scan_line(line, freq, opts)
-                for sev, items in (('fix', fixes), ('review', reviews)):
+                fixes, reviews, exempts = scan_line(line, freq, opts)
+                for sev, items in (('fix', fixes), ('review', reviews),
+                                   ('exempt', exempts)):
                     for rule, col, orig, prop, why in items:
                         recs.append({'file': rel, 'dbkey': target, 'sec': path, 'line': ln,
                                      'off': off + col, 'col': col, 'rule': rule,
@@ -559,6 +612,7 @@ def cmd_audit(src, out, freq_path=None, min_freq=25):
     opts = {'min_freq': min_freq, 'vocalized': False}
     files, skipped = tree_files(src.root)
     units = files + pack_entries(src)
+    _packs = set(pack_entries(src))
     index = load_index(src.root)
     ledger = os.path.join(out, 'spell_ledger.jsonl')
     by_rule, by_file = Counter(), {}
@@ -586,10 +640,14 @@ def cmd_audit(src, out, freq_path=None, min_freq=25):
                 by_rule[r['rule']] += 1
                 if r['severity'] == 'review' and r['rule'] in ('R011', 'R012', 'R013'):
                     tot['typo'] += 1
+                if r['severity'] == 'exempt':
+                    tot['exempt'] = tot.get('exempt', 0) + 1
             tot['units'] += 1
             tot['sections'] += st['sections']
             tot['words'] += st['words']
             tot['fix'] += st['fix']
+            if rel in _packs:
+                tot['fix_pack'] = tot.get('fix_pack', 0) + st['fix']
             tot['fix_title'] += sum(1 for r in recs if r['severity'] == 'fix' and r.get('in_title'))
             tot['review'] += st['review']
             print('[%d/%d] %s — أقسام %d · كلمات %d · تصحيح %d · مراجعة %d'
@@ -603,11 +661,23 @@ def cmd_audit(src, out, freq_path=None, min_freq=25):
                                 'fix_by_rule': dict(sorted(fr.items())),
                                 'review_by_rule': dict(sorted(rv.items())),
                                 'dbkeys': st['dbkeys']}
+    def _fp(path):
+        try:
+            with open(path, 'rb') as _f:
+                return hashlib.sha256(_f.read()).hexdigest()[:16]
+        except Exception:
+            return ''
+
     summary = {'schema': SCHEMA, 'corpus_sha256': _corpus_sha(src, units),
+               'freq_sha256': _fp(freq_path) if freq_path else '',
+               'pairs_sha256': _fp(os.path.join(HERE, 'spell_pairs.json')),
                'units_total': len(units), 'units_audited': tot['units'],
                'units_read': tot['units'], 'incomplete': incomplete,
                'sections': tot['sections'], 'words': tot['words'],
                'fix_total': tot['fix'], 'fix_in_titles': tot['fix_title'],
+               'fix_exempt_rules': tot.get('exempt', 0),
+               'fix_exempt_packs': tot.get('fix_pack', 0),
+               'fix_editable': tot['fix'] - tot.get('fix_pack', 0),
                'fix_applied': tot['fix'] - tot['fix_title'],
                'review_total': tot['review'],
                'typography_total': tot.get('typo', 0),
@@ -620,7 +690,9 @@ def cmd_audit(src, out, freq_path=None, min_freq=25):
         json.dump(summary, f, ensure_ascii=False, indent=1, sort_keys=True)
     print(json.dumps({k: summary[k] for k in
                       ('units_total', 'units_audited', 'sections', 'words', 'fix_total',
-                       'review_total', 'by_rule', 'incomplete')}, ensure_ascii=False), flush=True)
+                       'review_total', 'by_rule', 'incomplete',
+                       'fix_exempt_rules', 'fix_exempt_packs', 'fix_editable',
+                       'freq_sha256', 'pairs_sha256')}, ensure_ascii=False), flush=True)
     if incomplete:
         print('FAIL: %d من %d ملف اتقرأوا بس — مفيش نتيجة كاملة، ومفيش تثبيت'
               % (tot['units'], len(units)), flush=True)
@@ -781,7 +853,10 @@ def _fix_text(txt, freq, opts):
     """يطبّق تصحيحات severity=fix على نص الوحدة، سطرًا سطرًا، من الآخر للأول."""
     out_lines = []
     for line in txt.split('\n'):
-        fixes, _ = scan_line(line, freq, opts)
+        if _qprot(line, opts):
+            out_lines.append(line)
+            continue
+        fixes, _, _ = scan_line(line, freq, opts)
         if not fixes:
             out_lines.append(line)
             continue
@@ -796,7 +871,7 @@ def _fix_text(txt, freq, opts):
             new = new.replace(ch, '')
         for ch, rep in FOREIGN_MAP.items():
             new = new.replace(ch, rep)
-        new = new.replace(TATWEEL, '')
+        new = strip_tatweel(new)
         out_lines.append(new)
     return '\n'.join(out_lines)
 
@@ -838,7 +913,7 @@ def cmd_verify(src, out):
                 for _k, o in assignments(txt):
                     tp = title_paths(o)
                     for _p, _b in sections_of(o):
-                        _fx, _ = scan_line(_b, freq, opts)
+                        _fx, _, _ = scan_line(_b, freq, opts)
                         if _p in tp:
                             skipped += len(_fx)
                         else:
@@ -1115,39 +1190,10 @@ CANARY_TEXT = [('قال فى الباب', 'R001'), ('هذة المسئلة', 'R0
 
 def scanner_works():
     for text, rule in CANARY_TEXT:
-        f, r = scan_line(text, {}, {'min_freq': 25})
+        f, r, _ = scan_line(text, {}, {'min_freq': 25})
         if rule not in {x[0] for x in f} | {x[0] for x in r}:
             return False, f'الماسح مش بيمسك العطل المحقون {rule} في «{text}»'
     return True, 'الماسح بيمسك كل الأعطال المحقونة'
-
-
-def _spell_exceptions(root):
-    """الاستثناءات المسجّلة في tools/SPELLING_EXCEPTIONS.tsv.
-
-    الغرض: وحدات محتواها جوّه باك مختوم (zad_core.pack وأخواته) وأداة الإملاء مش بتعيد
-    التغليف، فمش ممكن تتصلّح كملف. الاستثناء لازم يكون مسجّل ومرئي في الشجرة، وممنوع
-    يستثني ملف نصي موجود في الشجرة — لو حصل كده البوابة تفشل، مش تتخطى.
-    """
-    p = os.path.join(root, 'tools', 'SPELLING_EXCEPTIONS.tsv')
-    if not os.path.isfile(p):
-        p = os.path.join(HERE, 'SPELLING_EXCEPTIONS.tsv')
-    if not os.path.isfile(p):
-        return {}, []
-    with open(p, encoding='utf-8') as f:
-        rows = f.read().split('\n')[1:]
-    paths, bad = {}, []
-    for ln in rows:
-        if not ln.strip():
-            continue
-        c = ln.split('\t')
-        if len(c) < 2 or not c[0].strip() or not c[1].strip():
-            continue
-        rel = c[0].strip()
-        paths[rel] = c[1].strip()
-        for cand in ('app/src/main/assets/vol/' + rel, 'app/src/main/assets/' + rel):
-            if os.path.isfile(os.path.join(root, cand)):
-                bad.append(rel)
-    return paths, bad
 
 
 def G84(root):
@@ -1177,10 +1223,6 @@ def G84(root):
     if not books_dir(root):
         return None, 'مفيش مجلد نصوص كتب على الشجرة (%s) — N/A مش PASS' % BOOKS_DIR
     files, _sk = tree_files(root)
-    exc, exc_bad = _spell_exceptions(root)
-    if exc_bad:
-        return False, ('استثناء إملائي على ملف موجود في الشجرة (ممنوع): '
-                       + '، '.join(exc_bad[:3]))
     bad, changed, unpinned = [], 0, []
     for rel in files:
         p = os.path.join(root, rel)
@@ -1205,8 +1247,7 @@ def G84(root):
         return False, f'{len(unpinned)} ملف نصي جديد بلا تثبيت إملائي: ' + '، '.join(unpinned[:3])
     if bad:
         return False, 'رجوع أخطاء إملائية: ' + ' · '.join(bad[:3])
-    return True, (f'{changed} ملف متغيّر مفصول · {len(pins.get("files", {}))} ملف مثبَّت'
-                 f' · صفر خطأ إملائي · مستثنى_بسبب_مسجل={len(exc)}')
+    return True, f'{changed} ملف متغيّر مفصول · {len(pins.get("files", {}))} ملف مثبَّت · صفر خطأ إملائي'
 
 
 _SRC_CACHE = {}
