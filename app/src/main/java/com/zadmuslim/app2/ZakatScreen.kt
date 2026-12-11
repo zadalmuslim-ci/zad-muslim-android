@@ -31,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.text.KeyboardOptions
@@ -88,7 +89,8 @@ fun ZakatScreen(
         ) {
             Column {
                 Text(
-                    when (r.status) {
+                    modifier = Modifier.testTag("zakat_status"),
+                    text = when (r.status) {
                         ZakatCalc.Status.DUE -> "الزكاة الواجبة"
                         ZakatCalc.Status.BELOW_NISAB -> "تحت النصاب"
                         ZakatCalc.Status.NEED_PRICE -> "محتاج سعر"
@@ -98,7 +100,8 @@ fun ZakatScreen(
                 )
                 Spacer(Modifier.height(SkinC.S.g4))
                 Text(
-                    when (r.status) {
+                    modifier = Modifier.testTag("zakat_due"),
+                    text = when (r.status) {
                         ZakatCalc.Status.DUE -> money(r.due)
                         ZakatCalc.Status.BELOW_NISAB -> money(r.net)
                         ZakatCalc.Status.NEED_PRICE -> needPriceText
@@ -109,7 +112,8 @@ fun ZakatScreen(
                 )
                 Spacer(Modifier.height(SkinC.S.g8))
                 Text(
-                    (if (r.status == ZakatCalc.Status.NEED_PRICE) "النصاب: —" else "النصاب: " + money(r.nisab)) +
+                    modifier = Modifier.testTag("zakat_nisab"),
+                    text = (if (r.status == ZakatCalc.Status.NEED_PRICE) "النصاب: —" else "النصاب: " + money(r.nisab)) +
                         " · المقدار " + ZakatCalc.rateText(),
                     style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts),
                     maxLines = 1,
@@ -119,7 +123,7 @@ fun ZakatScreen(
 
         Spacer(Modifier.height(SkinC.S.g16))
         // المدخلات: كل وعاء بسطر، والسعر بحقل مستقل بيتحفظ.
-        ZakatField("الذهب (جرام)", goldG, { goldG = it }, p, fonts)
+        ZakatField("الذهب (جرام)", goldG, { goldG = it }, p, fonts, tag = "zakat_gold")
         Row(Modifier.fillMaxWidth().padding(vertical = SkinC.S.g4), verticalAlignment = Alignment.CenterVertically) {
             Text("العيار", style = SkinC.style(SkinC.Role.LABEL, p.ink, fonts), modifier = Modifier.weight(1f))
             ZakatCalc.KARATS.forEach { k ->
@@ -128,6 +132,7 @@ fun ZakatScreen(
                 Box(
                     Modifier.heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                         .clip(RoundedCornerShape(SkinC.R.chip))
+                        .testTag("zakat_karat_" + k)
                         .background(if (on) p.gold else p.surface)
                         .clickable(
                             indication = LocalIndication.current,
@@ -139,13 +144,13 @@ fun ZakatScreen(
                 ) { Text(SkinC.num(k), style = SkinC.style(SkinC.Role.CAPTION, if (on) p.bg else p.inkSoft, fonts)) }
             }
         }
-        ZakatField("سعر جرام الذهب عيار ٢٤", goldPrice, { goldPrice = it; ZakatCalc.savePrice("gold", num(it)) }, p, fonts)
-        ZakatField("الفضة (جرام)", silverG, { silverG = it }, p, fonts)
-        ZakatField("سعر جرام الفضة", silverPrice, { silverPrice = it; ZakatCalc.savePrice("silver", num(it)) }, p, fonts)
-        ZakatField("النقد", cash, { cash = it }, p, fonts)
-        ZakatField("عروض التجارة", business, { business = it }, p, fonts)
-        ZakatField("ديون لك", receivables, { receivables = it }, p, fonts)
-        ZakatField("ديون عليك", debts, { debts = it }, p, fonts)
+        ZakatField("سعر جرام الذهب عيار ٢٤", goldPrice, { goldPrice = it; ZakatCalc.savePrice("gold", num(it)) }, p, fonts, tag = "zakat_goldprice")
+        ZakatField("الفضة (جرام)", silverG, { silverG = it }, p, fonts, tag = "zakat_silver")
+        ZakatField("سعر جرام الفضة", silverPrice, { silverPrice = it; ZakatCalc.savePrice("silver", num(it)) }, p, fonts, tag = "zakat_silverprice")
+        ZakatField("النقد", cash, { cash = it }, p, fonts, tag = "zakat_cash")
+        ZakatField("عروض التجارة", business, { business = it }, p, fonts, tag = "zakat_business")
+        ZakatField("ديون لك", receivables, { receivables = it }, p, fonts, tag = "zakat_receivables")
+        ZakatField("ديون عليك", debts, { debts = it }, p, fonts, tag = "zakat_debts")
 
         Spacer(Modifier.height(SkinC.S.g16))
         // المصدر مكتوب على الشاشة — الأرقام دي مش من عندنا.
@@ -161,6 +166,7 @@ private fun ZakatField(
     onChange: (String) -> Unit,
     p: SkinC.Pal,
     fonts: SkinCFonts,
+    tag: String = "",
 ) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
@@ -181,7 +187,7 @@ private fun ZakatField(
                 singleLine = true,
                 textStyle = SkinC.style(SkinC.Role.BODY, p.ink, fonts),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag(tag),
             )
         }
     }

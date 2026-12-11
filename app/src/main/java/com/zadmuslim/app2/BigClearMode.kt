@@ -27,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -96,12 +97,12 @@ fun BigClearScreen(
         // ١) الصلاة الجاية: الاسم والوقت بخط ضخم، والعدّاد تحته.
         BigButton(
             p, pressed == 0, DesignTokens.BIG_TOUCH_DP * 2,
-            onClick = { pressed = 0; onNextPrayer() }, modifier = Modifier.weight(2f),
+            onClick = { pressed = 0; onNextPrayer() }, modifier = Modifier.weight(2f).testTag("bigclear_next"),
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(nextLabel, style = bigStyle(DesignTokens.BIG_LABEL_SP, p.inkSoft, fonts), maxLines = 1)
                 Spacer(Modifier.height(SkinC.S.g4))
-                Text(nextTime, style = bigStyle(DesignTokens.BIG_VALUE_SP, p.ink, fonts), maxLines = 1)
+                Text(nextTime, style = bigStyle(DesignTokens.BIG_VALUE_SP, p.ink, fonts), maxLines = 1, modifier = Modifier.testTag("bigclear_next_time"))
                 Spacer(Modifier.height(SkinC.S.g2))
                 Text(
                     nextName + " · " + nextRemaining,
@@ -116,7 +117,7 @@ fun BigClearScreen(
         // ٢) المصحف: آخر صفحة وقف عندها.
         BigButton(
             p, pressed == 1, DesignTokens.BIG_TOUCH_DP,
-            onClick = { pressed = 1; onMushaf() }, modifier = Modifier.weight(1f),
+            onClick = { pressed = 1; onMushaf() }, modifier = Modifier.weight(1f).testTag("bigclear_mushaf"),
         ) {
             Row3(VIcon.MUSHAF, p) {
                 Text(mushafLabel, style = bigStyle(DesignTokens.BIG_HEADLINE_SP, p.ink, fonts), maxLines = 1)
@@ -129,7 +130,7 @@ fun BigClearScreen(
         // ٣) الأذكار.
         BigButton(
             p, pressed == 2, DesignTokens.BIG_TOUCH_DP,
-            onClick = { pressed = 2; onAzkar() }, modifier = Modifier.weight(1f),
+            onClick = { pressed = 2; onAzkar() }, modifier = Modifier.weight(1f).testTag("bigclear_azkar"),
         ) {
             Row3(VIcon.AZKAR, p) {
                 Text(azkarLabel, style = bigStyle(DesignTokens.BIG_HEADLINE_SP, p.ink, fonts), maxLines = 1)
@@ -149,6 +150,7 @@ fun BigClearScreen(
                     indication = LocalIndication.current,
                     interactionSource = remember { MutableInteractionSource() },
                 ) { onExit() }
+                .testTag("bigclear_exit")
                 .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())),
             contentAlignment = Alignment.Center,
         ) {

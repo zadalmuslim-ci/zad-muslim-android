@@ -725,6 +725,46 @@ class UiTest {
     // ===== BehaviorCoverage دفعة ١: tasbih · calc · datecalc · tools · qibla  (تُلصق داخل class UiTest) =====
     private fun openHomeScreen(id: String) { rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_$id")); rule.onNodeWithTag("home_$id").performClick() }
 
+    /** نص العقدة بالـtag — التست بيقارن نص الشاشة اللي المستخدم بيشوفه، مش قيمة داخلية. */
+    private fun tagText(tag: String): String =
+        rule.onNodeWithTag(tag).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString("") { it.text }
+
+    // حاسبة الزكاة: بلا سعر محفوظ الشاشة بتقول «محتاج سعر» ومش بتخترع رقم،
+    // وبعد إدخال الأرقام بتطلع المقدار ٢٫٥٪ من الصافي فوق النصاب (الأقل بين الذهب والفضة).
+    @Test fun zakatScreenComputesDueFromTypedNumbersAndRefusesWithoutPrice() {
+        openHomeScreen("zakat")
+        assertEquals("محتاج سعر", tagText("zakat_status"))
+        fun fill(tag: String, v: String) {
+            rule.onNodeWithTag(tag).performScrollTo()
+            rule.onNodeWithTag(tag).performTextClearance()
+            rule.onNodeWithTag(tag).performTextInput(v)
+        }
+        fill("zakat_gold", "100"); fill("zakat_goldprice", "3000"); fill("zakat_silverprice", "35")
+        fill("zakat_cash", "50000"); fill("zakat_debts", "10000")
+        assertEquals("الزكاة الواجبة", tagText("zakat_status"))
+        // ١٠٠جم×٣٠٠٠×(٢١÷٢٤)=٢٦٢٥٠٠ + ٥٠٠٠٠ − ١٠٠٠٠ = ٣٠٢٥٠٠ · النصاب = ٥٩٥×٣٥ = ٢٠٨٢٥ (الأقل) ⇒ ÷٤٠
+        assertEquals("٧٬٥٦٢٫٥٠", tagText("zakat_due"))
+        assertTrue("النصاب لازم يكون الأقل (الفضة): " + tagText("zakat_nisab"), tagText("zakat_nisab").contains("٢٠٬٨٢٥"))
+    }
+
+    // «عن التطبيق»: كل مدخل موجود، ومدخل سجل التغييرات بيفتح شاشته فعلًا.
+    @Test fun aboutAppPageShowsVersionDedicationSourcesAndChanges() {
+        openHomeScreen("aboutApp")
+        for (t in listOf("aboutapp_head", "aboutapp_version", "aboutapp_dedication", "aboutapp_sources", "aboutapp_changes")) rule.onNodeWithTag(t).assertExists()
+        rule.onNodeWithTag("aboutapp_open_changelog").performClick()
+        rule.onNodeWithTag("aboutapp_head").assertDoesNotExist()
+    }
+
+    // الوضع الكبير: الأهداف الضخمة الثلاثة موجودة، والخروج بيرجّع الوضع العادي فعلًا (الشاشة بتختفي).
+    @Test fun bigClearShowsTheThreeBigTargetsAndLeavesTheNormalMode() {
+        openHomeScreen("bigclear")
+        for (t in listOf("bigclear_next", "bigclear_mushaf", "bigclear_azkar", "bigclear_exit")) rule.onNodeWithTag(t).assertExists()
+        assertTrue("وقت الصلاة الجاية معروض", tagText("bigclear_next_time").isNotBlank())
+        rule.onNodeWithTag("bigclear_exit").performClick()
+        rule.onNodeWithTag("bigclear_next").assertDoesNotExist()
+        assertTrue("الخروج بيطفي الوضع الكبير", !BigClearPrefs.isOn())
+    }
+
     @Test fun tasbihCountsUndoesAndResets() {
         openHomeScreen("tasbih")
         rule.onNodeWithTag("tasbih_count").assertTextEquals("٠")
