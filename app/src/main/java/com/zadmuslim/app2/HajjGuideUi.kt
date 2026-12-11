@@ -31,7 +31,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 
 /**
@@ -61,7 +60,7 @@ fun HajjGuideScreen(
 
     Column(Modifier.fillMaxSize().background(p.bg).padding(horizontal = SkinC.S.gutter)) {
         Spacer(Modifier.height(SkinC.S.g20))
-        Text(title, style = SkinC.style(SkinC.Role.HEADLINE, p.ink, fonts), maxLines = 1, modifier = Modifier.testTag("hajj_title"))
+        Text(title, style = SkinC.style(SkinC.Role.HEADLINE, p.ink, fonts), maxLines = 1)
         Spacer(Modifier.height(SkinC.S.g12))
 
         // التبويبين: نفس عرض الشريحة، والحالة بلون + حد (مش لون بس).
@@ -81,24 +80,23 @@ fun HajjGuideScreen(
                         .clickable(
                             indication = LocalIndication.current,
                             interactionSource = remember { MutableInteractionSource() },
-                        ) { track = t; tick++ }
-                        .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())),
+                        ) { track = t; tick++ },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(t.label, style = SkinC.style(SkinC.Role.LABEL, if (on) p.bg else p.inkSoft, fonts), maxLines = 1, modifier = Modifier.testTag("hajj_track_" + t.name))
+                    Text(t.label, style = SkinC.style(SkinC.Role.LABEL, if (on) p.bg else p.inkSoft, fonts), maxLines = 1)
                 }
             }
         }
 
         Spacer(Modifier.height(SkinC.S.g16))
         if (rite == null) {
-            Text(emptyText, style = SkinC.style(SkinC.Role.BODY, p.inkSoft, fonts), maxLines = 3, modifier = Modifier.testTag("hajj_empty"))
+            Text(emptyText, style = SkinC.style(SkinC.Role.BODY, p.inkSoft, fonts), maxLines = 3)
             return@Column
         }
 
         // شريط التقدّم + العدد
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(HajjGuide.counter(track), style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts), maxLines = 1, modifier = Modifier.testTag("hajj_counter"))
+            Text(HajjGuide.counter(track), style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts), maxLines = 1)
             Spacer(Modifier.weight(1f))
             Box(Modifier.width(dpx(DesignTokens.PAGE_JUMP_W_DP)).height(dpx(DesignTokens.DIVIDER_DP))
                 .background(p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA))) {

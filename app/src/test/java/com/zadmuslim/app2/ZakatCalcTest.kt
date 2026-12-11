@@ -19,7 +19,7 @@ class ZakatCalcTest {
             cash = 50_000.0, business = 0.0, receivables = 0.0, debts = 10_000.0,
         )
         // ١٠٠ جم عيار ٢١ = ١٠٠ × ٣٠٠٠ × (٢١÷٢٤)
-        assertEquals(262_500.0, r.gold, 0.01)
+        assertEquals(262_500.0, r.goldValue, 0.01)
         assertEquals(302_500.0, r.net, 0.01)
         assertEquals(255_000.0, r.goldNisab, 0.01)
         // ٥٩٥ جم × ٣٥ = ٢٠٨٢٥ — الأقل هو المعتبر
