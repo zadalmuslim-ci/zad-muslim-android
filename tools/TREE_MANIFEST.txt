@@ -310,10 +310,10 @@ c388bd9f3f1b10cdc4819c5843b2b1484aab88c70910f7b741dfbe1bef5a5621  ./app/src/main
 1901d30b948dfde5ae167ca8602b37f293022e5ab97b40216ac572267362e310  ./app/src/main/java/com/zadmuslim/app2/B64.kt
 df5b14bcb4827b41233990311449ee54c373e132cd3e3b42adfc346d0ebdf5e1  ./app/src/main/java/com/zadmuslim/app2/Backup.kt
 65583ded76aeb6094883a0d8edcf8baaa601bf2ad4a7f29f6a749867361c0b90  ./app/src/main/java/com/zadmuslim/app2/BackupFormat.kt
-32137338799b753bdc1d36f30b30f1101421d8505f671a5a1f8fbe2566152083  ./app/src/main/java/com/zadmuslim/app2/BackupIo.kt
+dc8250526f8f577c88f6a4de9279de5a31c44085e334077743bca8613fa969f9  ./app/src/main/java/com/zadmuslim/app2/BackupIo.kt
 fc26e10e04320d48a27ae1dd2fa45e0ba6d0baae6151f12d54174d7acb502712  ./app/src/main/java/com/zadmuslim/app2/BackupMerge.kt
 ed46d5936275332c7dc631de21edeffcc71b51690bd9dcd64ac3ca0976f04b5d  ./app/src/main/java/com/zadmuslim/app2/BackupMessages.kt
-d0ba068313eb9fd2453696f33d1e1b7e7e429865aadcc1baa1dd8d1571b7eaa0  ./app/src/main/java/com/zadmuslim/app2/BackupSchema.kt
+32641b32fad11c28f9e1006bf05dc9efbbd30d181c92b65d07c86c47d3ab9661  ./app/src/main/java/com/zadmuslim/app2/BackupSchema.kt
 4706078121b77f477b722018901aab5734aa67f6c2523ac7ec2fa520f6470227  ./app/src/main/java/com/zadmuslim/app2/BackupState.kt
 3c713a6be40fe25730a5ff6b71e93fb86497c0be7ac3fcade6b786f8e2b73d0f  ./app/src/main/java/com/zadmuslim/app2/BatteryAudit.kt
 e7cafce6471634dd43da507cf741b642399ae77e84a3bbc4ea191fa586d14657  ./app/src/main/java/com/zadmuslim/app2/BigClearMode.kt
@@ -340,6 +340,7 @@ b52e32b595276d7c089dcb420f5905eac31000a6601a0a9fffd33a743a383494  ./app/src/main
 72d8bb7dcdecea8f539efea972c0faa0ce49486377b5c0abc89555fdec3cadee  ./app/src/main/java/com/zadmuslim/app2/DailyFacts.kt
 25a3bf0265ebcd8eb83bbeba4459fdd25fc876f16f83bc82dbaaf27f8c16eebe  ./app/src/main/java/com/zadmuslim/app2/Dedication.kt
 29a27d2555c4ad791576cabee7d730d90abec724ff64e98d8af5732fb6fe2963  ./app/src/main/java/com/zadmuslim/app2/Deeds.kt
+bb8ad13b7c92d73302093c8302272257f0b2b9723cc4608691f53a7572a5bad8  ./app/src/main/java/com/zadmuslim/app2/DeedsBackup.kt
 fa8dcdcb879076c56927dc6c08087ef43f483150613f790e003a8decf3028d60  ./app/src/main/java/com/zadmuslim/app2/DeedsScreen.kt
 41a3eaadd4bc3d0355e103ae4ee9cd304f4124af36a665da2a590f94839000f2  ./app/src/main/java/com/zadmuslim/app2/DeedsStore.kt
 dc608edbc48d8e2231434fb6e0cd1be366db5bcb0cc1266143dd40cdf547927b  ./app/src/main/java/com/zadmuslim/app2/DesignSpec.kt

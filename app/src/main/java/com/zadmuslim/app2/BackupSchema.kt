@@ -53,6 +53,7 @@ object BackupSchema {
         "note:" to NOTES,            // Notes.key(book, ref)
         "rb_" to READERS,            // Reader.setBookmark(id)
         "rp_" to READERS,            // Reader.savePos(id)
+        "deeds_v1" to USERDATA,     // DeedsBackup: خزنة الأعمال (عقدها في DeedsBackup، دمج اتحاد)
         "ud:" to USERDATA,           // UserData.key(id): سجل/مفاتيح/مدخلات شاشات بيانات المستخدم
     )
 
