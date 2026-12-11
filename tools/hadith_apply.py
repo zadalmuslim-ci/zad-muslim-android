@@ -57,6 +57,10 @@ def main():
     ap.add_argument('--out', required=True, help='مجلد الناتج (بنسخة الملفات المصححة)')
     ap.add_argument('--freq', default='')
     ap.add_argument('--apply', action='store_true', help='ينفّذ الكتابة (افتراضيًا dry-run)')
+    ap.add_argument('--until-stable', action='store_true',
+                    help='يلف لحد ما مفيش تغيير: نصوص الأحاديث، وبعدها كل الأقسام (عناوين)')
+    ap.add_argument('--all-sections', action='store_true',
+                    help='يصلّح كل الأقسام (عناوين الكتب والأبواب كمان) مش نصوص الأحاديث بس')
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     freq = SA.load_freq(a.freq) if a.freq else {}
@@ -66,13 +70,40 @@ def main():
         print(json.dumps({'error': 'مفيش ملفات .js في ' + a.root}, ensure_ascii=False))
         return 1
     applied, per_file = [], []
+    rounds = 0
+    if a.until_stable:
+        import subprocess
+        cur = a.root
+        while rounds < 6:
+            rounds += 1
+            out = os.path.join(a.out, '_r%d' % rounds)
+            cmd = [sys.executable, os.path.abspath(__file__), cur, '--out', out,
+                   '--freq', a.freq, '--apply']
+            if rounds >= 2:
+                cmd.append('--all-sections')
+            r = subprocess.run(cmd, capture_output=True, text=True)
+            if r.returncode != 0:
+                print(r.stdout[-400:], r.stderr[-400:])
+                return 1
+            try:
+                n = json.loads(r.stdout.strip().split('\n')[0])['applied_total']
+            except Exception:
+                n = 0
+            print('جولة %d: %d تغيير' % (rounds, n))
+            if not n:
+                break
+            cur = out
+        print('wrote: ' + os.path.abspath(cur))
+        return 0
     for fn in files:
         src = os.path.join(a.root, fn)
         txt = open(src, encoding='utf-8').read()
         before_n = len(applied)
         cursor = 0
         for _t, obj in SA.assignments(txt):
-            for num, body, _path in hadiths_of(obj):
+            _items = ([(pth, b, pth) for pth, b in SA.sections_of(obj)]
+                      if a.all_sections else hadiths_of(obj))
+            for num, body, _path in _items:
                 enc = SA._enc(body)
                 i = txt.find(enc, cursor)
                 if i < 0:
