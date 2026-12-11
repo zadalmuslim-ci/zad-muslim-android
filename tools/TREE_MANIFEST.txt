@@ -7,7 +7,7 @@ af75fd81efd335d1373ca941c95ca9206efc287a5792f63234d94c8268d384f8  ./.github/work
 c17818f5259bbfab83527a3356ab226999fde85cdac440e6b23837f6eec12269  ./.github/workflows/measures.yml
 f7a56b4d4571d284c19fc3d75f6790a7c3ed614b59c6af8709c5a2dccefe29ec  ./.github/workflows/motion.yml
 a29fb9b469fea72b03ef16194649aa25ad02c19d0c439a2dd9ba89b516d24c45  ./.github/workflows/mushaf-pack.yml
-5ab7da7bd4d970809b0a68f99126fb266635a8921331c3700a9dfb69be961703  ./.github/workflows/release-size.yml
+1b25e4e9e03b40737f3c26088eaa716c6717772d0d71d577809486cee0154e65  ./.github/workflows/release-size.yml
 edf58b92ec0796dd2322316ef8cde13a928849f1a52971f0803475a84304312f  ./.github/workflows/single-test.yml
 81870da645e4a62e30f9711e177e79e4e6238d3523665e48f4bbdf16892faaa9  ./.github/workflows/spell-report.yml
 22a5bd7d14cda4e980edb5e691491f4f328ace10b257532de024ec86f4409f47  ./.github/workflows/ui-audit.yml

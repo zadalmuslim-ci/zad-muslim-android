@@ -76,7 +76,7 @@ jobs:
         # بوابات التوقيع بتقارن الشهادة ببصمة مثبّتة، والمفتاح المؤقت مش هيعدهاش — وده بالظبط سبب
         # فشل الرن الأول (`:app:verifySigning`): البناء فشل فمافيش APK يتحسب. بنتخطاهم هنا فقط،
         # لأن الهدف رقم الحجم مش التحقق من الشهادة.
-        run: gradle :app:assembleShip -Pzad.allowOversize=YES -x lintVitalAnalyzeRelease -x verifySigning -x verifyApkSigned --no-daemon --stacktrace
+        run: gradle :app:assembleShip -Pzad.allowOversize=YES -x lintVitalAnalyzeRelease -x lintVitalAnalyzeShip -x verifySigning -x verifyApkSigned --no-daemon --stacktrace
 
       - name: Measure size, top entries, dex and class counts
         run: |
