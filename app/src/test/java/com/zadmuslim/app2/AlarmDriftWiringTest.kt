@@ -8,11 +8,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import java.io.File
 
 /** V42: DriftGuard existed with tests but nothing in main called it. This test drives the wired path:
  *  a drift log on disk -> PrayerAlarms.driftComp -> the instant handed to the scheduler. */
 @RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
 class AlarmDriftWiringTest {
 
     /** أرقام التست نفسها، مسمّاة عشان البوابة تشوف مصدرها. */
