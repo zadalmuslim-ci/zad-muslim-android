@@ -84,6 +84,45 @@ object SkinC {
 
     fun pal(dark: Boolean): Pal = if (dark) night else day
 
+    /**
+     * لوحة (ج) بنوع [ZadIdentity.Palette] — عشان أي شاشة قايمة تاخد ألوان (ج) بسطر واحد
+     * (`val p = skinCPalette(dark)`) بدل ما تتكتب من الأول. الحساب مش مكتوب بالإيد:
+     * التباينات بتتحسب بـ[V2.contrast]، والحد بيتخلط على الأرضية بنسبة [DesignTokens.DIVIDER_ALPHA].
+     *
+     * **ليه نص الحبر على الذهبي مش أبيض:** أبيض على #B4883B = ٣٫٢٢:١، وتحت حد النص الصغير (٤٫٥)؛
+     * وحبر (ج) على نفس الذهبي = ٥٫٣٩:١. فالذهبي بيتفضل كتلة، والنص اللي فوقه حبر.
+     */
+    fun skinCPalette(dark: Boolean): ZadIdentity.Palette {
+        val s = pal(dark)
+        fun mix(fg: Color, bg: Color, a: Float): Color = Color(
+            red = fg.red * a + bg.red * (1f - a),
+            green = fg.green * a + bg.green * (1f - a),
+            blue = fg.blue * a + bg.blue * (1f - a),
+        )
+        fun hex(c: Color) = v2Hex(c)
+        val ground = s.bg
+        val border = mix(s.ink, s.bg, DesignTokens.DIVIDER_ALPHA)
+        return ZadIdentity.Palette(
+            ZadIdentity.Roles(
+                page = hex(s.bg),
+                surface = hex(s.surface),
+                raised = hex(s.surface),
+                ink = hex(s.ink),
+                inkMuted = hex(s.inkSoft),
+                primary = hex(s.gold),
+                onPrimary = hex(s.ink),
+                border = hex(border),
+                ground = hex(ground),
+                inkContrast = V2.contrast(s.ink, ground),
+                mutedContrast = V2.contrast(s.inkSoft, ground),
+                primaryContrast = V2.contrast(s.gold, ground),
+                borderContrast = V2.contrast(border, ground),
+                mutedAlpha = 1f,
+                raiseContrast = V2.contrast(s.ink, s.surface),
+            )
+        )
+    }
+
     // ============================== الأدوار السبعة ==============================
 
     enum class Role { CAPTION, LABEL, BODY, TITLE, HEADLINE, DISPLAY, QURAN }

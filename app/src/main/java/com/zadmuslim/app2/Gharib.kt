@@ -54,6 +54,8 @@ object Gharib {
     }
 
     const val FILE = "data/gharib6.js"
+    /** سقف النص المقروء (٤ ميجا). الملف المشحون ١.١٣ ميجا، فالسقف واسع ليه وضيّق على أي قراءة غلط. */
+    const val MAX_BYTES = 4_000_000
     const val NOT_FOUND = "مفيش معنى لهذه الكلمة في كتب الغريب المشحونة"
     const val NOT_LOADED = "ملف الغريب مش مقروء"
 
@@ -77,6 +79,14 @@ object Gharib {
                 loaded = true
                 return list
             }
+            // سقف الحجم: الملف المشحون ١,١٣٤,١٦١ بايت. أي حاجة أكبر بكتير معناها إن المصدر رجّع
+            // حاوية كاملة بدل المجلد — بنرفضها بالرقم بدل ما نفهرسها ونعلّق الشاشة.
+            if (js.length > MAX_BYTES) {
+                stats = Stats("—", 0, 0, 0, "الملف أكبر من السقف: " + js.length + " حرف (السقف " + MAX_BYTES + ")")
+                loaded = true
+                ErrLog.log("GHARIB", "refused oversized source: " + js.length + " chars")
+                return list
+            }
             adopt(parse(js))
             return list
         }
@@ -96,11 +106,9 @@ object Gharib {
 
     fun entries(): List<Entry> = load()
 
-    fun stats(): Stats {
-        // parse() بيحط الأرقام بنفسه؛ مفيش إعادة قراءة بتمسحها.
-        if (!loaded && stats.seen == 0 && stats.accepted == 0) load()
-        return stats
-    }
+    /** تقرير الشكل الحالي. **ما بيقراش الملف**: كان بينادي load() لما الأرقام أصفار، فـstats() في تست
+     *  بقت قراءة باك كامل — وده اللي وقّف GharibTest. اللي عايز قراءة بينادي [load] صريح. */
+    fun stats(): Stats = stats
 
     /** معنى الكلمة، أو null لو مش موجودة. مفيش تخمين. */
     fun meaning(word: String): Entry? {
@@ -131,19 +139,34 @@ object Gharib {
         return out
     }
 
-    /** المفاتيح اللي بنجرّبها لكلمة من نص المصحف: هي، وبعد شيل سابقة أو اتنين. */
+    /**
+     * المفاتيح اللي بنجرّبها لكلمة من نص المصحف — في الاتجاهين:
+     *  ١. هي، وبعد شيل سابقة أو اتنين: «وبالصبر» ⇒ الصبر ⇒ صبر.
+     *  ٢. وبزيادة سابقة: «صبر» ⇒ الصبر · وصبر · بالصبر … لأن القاموس بيرتّب على الرسم القرآني اللي
+     *     بيغلب فيه «ال»، والكلمة في النص ساعات بتيجي مجرّدة. من غير الاتجاه التاني «صبر» كانت مش بتلاقي
+     *     «الصبر» — وده اللي فشّل meaningIsExactAndStripsOneOrTwoPrefixes.
+     * عدد المحاولات محدود (≤ ٣×٨ مفتاح)، فالتكلفة ثابتة مهما كبر المعجم.
+     */
     internal fun keysFor(word: String): List<String> {
         val out = LinkedHashSet<String>()
-        var w = norm(word)
-        if (w.isEmpty()) return out.toList()
-        out.add(w)
+        val base = norm(word)
+        if (base.isEmpty()) return out.toList()
+        out.add(base)
+        var w = base
         for (i in 0 until 2) {
             val cut = stripPrefix(w) ?: break
             w = cut
             if (w.length >= 2) out.add(w)
         }
+        for (b in out.toList()) {
+            if (b.startsWith("ال")) continue
+            for (pre in ADD_PREFIX) out.add(pre + b)
+        }
         return out.toList()
     }
+
+    /** السوابق اللي بتتزوّد للكلمة المجرّدة (الاتجاه التاني). */
+    private val ADD_PREFIX = listOf("ال", "و", "ب", "ف", "ك", "ل", "وال", "بال")
 
     /** سابقة واحدة بس: «ال» أو حرف جر/عطف. الشيل بيحصل على خطوات عشان المفاتيح الوسيطة تفضل متاحة. */
     internal fun stripPrefix(w: String): String? {
