@@ -1288,4 +1288,16 @@ class UiTest {
             rule.onAllNodesWithText(line, substring = true).fetchSemanticsNodes().isNotEmpty())
     }
 
+
+    /** مدخل «معاينات التصميم»: الشاشة موجودة في السجل، بتقول إنها معاينة مش شاشة شغّالة، وبترسم الأربع. */
+    @Test fun skinPreviewsGalleryShowsTheFourDesignPreviews() {
+        assertEquals(4, SkinCPreviews.size)
+        assertEquals(4, SkinCPreviews.map { it.id }.distinct().size)
+        assertTrue("المعاينات رجعت لسجل الشاشات", Registry.all().none { it.id.startsWith("skinC") })
+        assertTrue("مدخل المعاينات مش في السجل", Registry.all().any { it.id == "skinPreviews" })
+        rule.onNodeWithTag("home_skinPreviews").performClick()
+        rule.onNodeWithTag("skin_previews_gallery").assertExists()
+        assertEquals(4, rule.onAllNodesWithText("معاينة (ج)", substring = true).fetchSemanticsNodes().size)
+    }
+
 }

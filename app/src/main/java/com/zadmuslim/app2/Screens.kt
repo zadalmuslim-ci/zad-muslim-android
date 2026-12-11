@@ -65,6 +65,14 @@ object Registry {
         // so one absent map used to take the whole home screen down with a NullPointerException (Screens.kt:23).
         val duaItems: List<*> = Casts.listOr(d.dua["items"]) ?: emptyList<Any?>()
         val hand = listOf(
+            // السبحة: صف «السبحة الإلكترونية» في شاشة أدوات بيروح لـ`tasbih`، فالسجل لازم يعرفها.
+            ScreenDef("tasbih", "السبحة الإلكترونية", {
+                val n = tasbihStep(0, 1)
+                if (n != 1) throw IllegalStateException("عدّاد السبحة مش شغّال")
+                "عدّاد السبحة جاهز"
+            }) {
+                ZadGlassPage { TasbihCounterScreen() }
+            },
             // تتبّع الصلاة — الأسبوع. البروب بيقرا من PrayerTracker نفسه (مش نص ثابت)،
             // فالشاشة بتتحرّج لو البيانات مقطوعة.
             ScreenDef("prayerWeek", "تتبّع الصلاة — الأسبوع", {
@@ -91,6 +99,9 @@ object Registry {
             },
             ScreenDef("settings", "الإعدادات", { "الإعدادات" }) { ZadGlassPage { SettingsHub() } },
             ScreenDef("autostart", "التشغيل التلقائي", { "التشغيل التلقائي" }) { ZadGlassPage { AutostartScreen() } },
+            // «أدوات» كانت مواصفة كاملة في SpecRegistry ومش موصولة بالشجرة: المستخدم مكانش يقدر يفتحها
+            // (UiTest كان بيحقنها في Registry.extra فالاختبار كان بيقيس حقن نفسه).
+            SpecRegistry.of("tools"),
             SpecRegistry.of("calc"),
             SpecRegistry.of("datecalc"),
             SpecRegistry.of("qibla"),

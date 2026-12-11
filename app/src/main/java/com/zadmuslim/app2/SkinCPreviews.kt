@@ -7,7 +7,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -26,8 +31,8 @@ private fun previewNeed(what: String, n: Int): String {
     return what + " " + n
 }
 
-val SkinCPreviews: List<ScreenDef> = listOf(
-            ScreenDef("skinCHome", "معاينة (ج) — الرئيسية", { "معاينة تصميم (ج) · الرئيسية" }) {
+val SkinCPreviews: List<SkinCPreview> = listOf(
+            SkinCPreview("skinCHome", "معاينة (ج) — الرئيسية", { "معاينة تصميم (ج) · الرئيسية" }) {
                 val dark = Theme22Material.active().mode == "dark"
                 val fonts = rememberSkinCFonts()
                 SkinC.SkinCHome(
@@ -62,7 +67,7 @@ val SkinCPreviews: List<ScreenDef> = listOf(
                     dockActive = 0,
                 )
             },
-            ScreenDef("skinCLibrary", "معاينة (ج) — المكتبة", {
+            SkinCPreview("skinCLibrary", "معاينة (ج) — المكتبة", {
                 val n = Oi.load(Assets.oi)?.books?.size ?: 0
                 previewNeed("كتب الفهرس", n)
             }) {
@@ -84,7 +89,7 @@ val SkinCPreviews: List<ScreenDef> = listOf(
                     dockActive = 3,
                 )
             },
-            ScreenDef("skinCSettings", "معاينة (ج) — الإعدادات", { "معاينة تصميم (ج) · الإعدادات" }) {
+            SkinCPreview("skinCSettings", "معاينة (ج) — الإعدادات", { "معاينة تصميم (ج) · الإعدادات" }) {
                 val dark = Theme22Material.active().mode == "dark"
                 val fonts = rememberSkinCFonts()
                 SkinC.SkinCSettings(
@@ -110,7 +115,7 @@ val SkinCPreviews: List<ScreenDef> = listOf(
                     dockActive = 4,
                 )
             },
-            ScreenDef("skinCMushaf", "معاينة (ج) — المصحف", { "1. " + previewQuranFirst() }) {
+            SkinCPreview("skinCMushaf", "معاينة (ج) — المصحف", { "1. " + previewQuranFirst() }) {
                 val dark = Theme22Material.active().mode == "dark"
                 val fonts = rememberSkinCFonts()
                 val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -136,22 +141,49 @@ val SkinCPreviews: List<ScreenDef> = listOf(
  * مدخل «معاينات التصميم» في الإعدادات. **صادق عن نفسه:** السطر الأول بيقول للمالك إن ده تصميم
  * مقترح مش شاشة شغّالة، قبل ما يفتح أي واحدة. ضغطة الصف بتفتح المعاينة نفسها بالـid.
  */
+/** عنصر معرض: معاينة واحدة كبيانات (مش ScreenDef — قرار الأب: مش شاشات، فمش بتتعد في G46/G83). */
+class SkinCPreview(
+    val id: String,
+    val title: String,
+    val probe: () -> String,
+    val content: @Composable () -> Unit,
+)
+
+/**
+ * معرض المعاينات: شاشة واحدة جوه مدخل الإعدادات. أول سطر بيقول للمالك الحقيقة قبل أي ضغطة:
+ * دي أشكال مقترحة للتصميم، مش شاشات شغّالة. الضغط على صف بيفتح المعاينة **جوه المعرض**،
+ * فمفيش شاشات مسجّلة ولا مسارات تنقّل جديدة.
+ */
 @Composable
-fun SkinCPreviewsList() {
-    Column(Modifier.fillMaxSize().padding(16.dp).testTag("skin_previews_list")) {
+fun SkinCPreviewsGallery() {
+    var open by remember { mutableStateOf<String?>(null) }
+    val cur = SkinCPreviews.firstOrNull { it.id == open }
+    Column(Modifier.fillMaxSize().padding(16.dp).testTag("skin_previews_gallery")) {
         Text(
             "أربع معاينات لتصميم (ج). دي أشكال مقترحة للتصميم — مش شاشات شغّالة، ومش بتقرا بياناتك.",
             style = MaterialTheme.typography.bodyMedium,
         )
-        SkinCPreviews.forEach { p ->
+        if (cur == null) {
+            SkinCPreviews.forEach { p ->
+                Text(
+                    p.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.fillMaxWidth()
+                        .testTag("preview_" + p.id)
+                        .clickable { open = p.id }
+                        .padding(vertical = 12.dp),
+                )
+            }
+        } else {
             Text(
-                p.title,
-                style = MaterialTheme.typography.titleMedium,
+                "رجوع للمعرض",
+                style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.fillMaxWidth()
-                    .testTag("preview_" + p.id)
-                    .clickable { Nav.go(p.id, 1) }
+                    .testTag("preview_back")
+                    .clickable { open = null }
                     .padding(vertical = 12.dp),
             )
+            Box(Modifier.fillMaxSize().testTag("preview_body_" + cur.id)) { cur.content() }
         }
     }
 }
