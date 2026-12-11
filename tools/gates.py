@@ -4170,8 +4170,13 @@ GATES.append(("G80", "بصمة الكيستور تطابق الـpin الثاب�
 # كاناري G80: الـpin الثابت بيتغيّر لحرف واحد، والبوابة لازم تفشل لأن الكيستور الحقيقي مش هيطابقه
 # 2026-12-11: الكاناري بيزرع pin مكان بديل (كل الخانات زي بعضها) — البوابة بتفشل بسببه على أي بوكس،
 # مش بشرط وجود كيستور. الكاناري القديم (تعديل خانة واحدة) ما كانش بيتلقط على بوكس بلا كيستور.
-CANARY["G80"] = ("__files__", [("CertPolicy.kt",
-    'object CertPolicy { const val EXPECTED_CERT_SHA256 = "' + "0" * 64 + '" }')])
+# 2026-12-11: الكاناري كانت بتزرع `CertPolicy.kt` في **جذر الشجرة**، والبوابة بتقراه من
+# `app/src/main/java/com/zadmuslim/app2/` — فالملف ما كانش بيتشاف والكاناري «فوتت» في كل تشغيل.
+# وكمان البصمة المزروعة كلها أصفار (مكان بديل) ⇒ تفشل **بلا كيستور**، فالكاناري بتتثبت على أي جهاز.
+CANARY["G80"] = ("__files__", [
+    ("app/src/main/java/com/zadmuslim/app2/CertPolicy.kt",
+     'object CertPolicy { const val EXPECTED_CERT_SHA256 = "' + "0" * 64 + '" }'),
+])
 
 
 
@@ -5090,7 +5095,7 @@ def G98(root):
     except Exception as e:
         return False, "قراءة فاشلة: %s" % e
     sec = lim.get("device" if perf.get("device_measured") else "jvm") or {}
-    bad = []; seen = 0; got = []; need_device = []; need_run = []
+    bad = []; seen = 0; measured_n = 0; got = []; need_device = []; need_run = []
     for key, limkey in (("startup_ms", "startup_ms_max"), ("mushaf_first_open_ms", "mushaf_ms_max"),
                         ("screen_ms_p95", "screen_p95_ms_max"), ("heap_peak_mb", "heap_peak_mb_max")):
         v = perf.get(key); cap = sec.get(limkey)
@@ -5098,12 +5103,18 @@ def G98(root):
         if not measured:
             (need_device if key in DEVICE_ONLY else need_run).append(DEVICE_ONLY.get(key, key))
             continue
+        measured_n += 1
         if cap is None:
-            bad.append("%s: مفيش حد %s" % (key, limkey)); continue
+            bad.append("%s: مقيس بلا حد %s — رقم مش محمي" % (key, limkey)); continue
         seen += 1
         got.append("%s=%s/حد %s" % (key, v, cap))
         if v > cap:
             bad.append("%s=%s فوق الحد %s" % (key, v, cap))
+    if bad and measured_n:
+        # 2026-12-11: رقم مقيس فوق حده كان بيتحط جوه «غير مقيس» لما باقي الأرقام ناقصة،
+        # فالبوابة ماكانتش تقدر تفشل على تجاوز حقيقي. التجاوز = FAIL مهما كان الناقص.
+        return False, ("%s · وفوق كده ناقص: %s"
+                       % (" | ".join(bad), " · ".join(need_device + need_run) or "لا شيء"))
     if need_device or need_run:
         parts = []
         if need_device:
@@ -5285,8 +5296,15 @@ CANARY["G101"] = ("__files__", [("tools/INTERACTION.txt", "press_scale\tZadDesig
 
 
 GATES.append(("G98", "أداء: أول فتح وأول فتح للمصحف وp95 والرام تحت الحدود", G98))
-CANARY["G98"] = ("__files__", [("RESULTS/perf.json",
-    '{"device_measured": false, "startup_ms": 999999, "mushaf_first_open_ms": 10, "screen_ms_p95": 10, "heap_peak_mb": 10}')])
+# 2026-12-11: الكاناري كانت بتزرع perf.json بس؛ الشجرة المصنوعة مالهاش tools/perf_limits.json
+# فالبوابة كانت بترجع «مفيش حدود» وتفوت في كل تشغيل. بقت تزرع الحدود كمان، والرقم المزروع فوق الحد ⇒ FAIL.
+CANARY["G98"] = ("__files__", [
+    ("tools/perf_limits.json",
+     '{"jvm": {"screen_p95_ms_max": 100, "startup_ms_max": 100, "mushaf_ms_max": 100, "heap_peak_mb_max": 100},'
+     ' "device": {"screen_p95_ms_max": 100, "startup_ms_max": 100, "mushaf_ms_max": 100, "heap_peak_mb_max": 100}}'),
+    ("RESULTS/perf.json",
+     '{"device_measured": false, "startup_ms": 999999, "mushaf_first_open_ms": 10, "screen_ms_p95": 10, "heap_peak_mb": 10}'),
+])
 
 
 # ---------------- G107: عزل العنوان عن المتن (لا عنوان = سطر مقصوص من المتن) ----------------
