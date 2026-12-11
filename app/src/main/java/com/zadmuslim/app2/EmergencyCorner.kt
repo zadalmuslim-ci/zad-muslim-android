@@ -64,7 +64,7 @@ object EmergencyCorner {
         synchronized(this) {
             cached?.let { return it }
             val text = try {
-                context.applicationContext.assets.open("emergency_v3.json").use { String(it.readBytes(), Charsets.UTF_8) }
+                context.applicationContext.assets.open("emergency_v3.json").use { String(readCapped(it, MAX_ASSET_BYTES), Charsets.UTF_8) }
             } catch (e: Exception) { lastError = "assets: " + e.javaClass.simpleName; ErrLog.log("EMERG", "open failed: " + e.message); return null }
             val m = try { zadcore.Jx.map(zadcore.Json(text).parse()) } catch (e: Exception) { lastError = "json: " + e.javaClass.simpleName; ErrLog.log("EMERG", "parse failed: " + e.message); return null }
             if (m == null) { lastError = "json: not an object"; return null }

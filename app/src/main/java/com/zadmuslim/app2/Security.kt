@@ -48,7 +48,7 @@ object SafeMode {
     fun restore() {
         val f = file ?: return
         if (reasons.isNotEmpty()) return   // فيه سبب اتلقط قبل الاسترجاع — ما نمسحوش
-        val kept = SafeState.decode(Guard.safe("safemode-read", null as String?) { if (f.isFile) f.readText() else null })
+        val kept = SafeState.decode(Guard.safe("safemode-read", null as String?) { if (f.isFile) String(SafeRead.bytesOrNull(f.inputStream(), SafeRead.MAX_BYTES) ?: ByteArray(0), Charsets.UTF_8) else null })
         if (kept.isNotEmpty()) { on = true; ui.value = true; reasons.clear(); reasons.addAll(kept) }
     }
 

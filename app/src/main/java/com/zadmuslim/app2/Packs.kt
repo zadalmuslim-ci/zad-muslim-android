@@ -257,7 +257,7 @@ object Packs {
      */
     private fun corpusVerdictUncached(ctx: Context, f: File): String? {
         val stamp = corpusStamp(ctx)
-        val text = Guard.safe("corpus-stamp-read", null as String?) { if (stamp.isFile) stamp.readText() else null }
+        val text = Guard.safe("corpus-stamp-read", null as String?) { if (stamp.isFile) String(readCapped(stamp.inputStream(), MAX_STAMP_BYTES), Charsets.UTF_8) else null }
             ?: return "no stamp"
         val signed = CorpusStamp.authentic(text, KeyHolder.keys::hmac)
         val bound = if (signed) CorpusStamp.binding(text) else null

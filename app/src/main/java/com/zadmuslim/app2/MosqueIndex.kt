@@ -45,7 +45,7 @@ object MosqueIndex {
     private fun parse(context: Context): List<Mosque> {
         // التحقق قبل أي قراءة: الحجم ثم البصمة. ملف مستبدل أو ناقص ⇒ فهرس فاضي + سطر في السجل،
         // والشاشة بتقول «مفيش مساجد» بدل ما تعرض أسماء مساجد مش من عندنا.
-        val packed = context.assets.open(ASSET).use { it.readBytes() }
+        val packed = context.assets.open(ASSET).use { readCapped(it, BYTES) }
         if (packed.size != BYTES) {
             ErrLog.log("MASJID", "mosque index size " + packed.size + " != " + BYTES + " — refused")
             return emptyList()

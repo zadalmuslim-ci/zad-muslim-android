@@ -7,6 +7,30 @@ import java.security.MessageDigest
 
 fun sha256Hex(b: ByteArray): String = hexOf(MessageDigest.getInstance("SHA-256").digest(b))
 
+/** سقف قراءة أصل من assets — من غير سقف، الملف اللي على القرص هو اللي بيحدد حجم الذاكرة.
+ *  مقاسات مقيسة على 441959a: facts.json 30,461 · onthisday.json 220,887 · emergency_v3.json 144,005 ·
+ *  oem_autostart.json 11,513 · oi_books.json 302,621 · MISSING_BOOKS.txt 1,929. أكبرهم ٣٠٢ ك.ب، والسقف ٨ ميجا. */
+const val MAX_ASSET_BYTES = 8 shl 20
+/** سقف قراءة ملف ختم صغير (ختم الكوربس): أسطر نصية قصيرة، والسقف ميجا. */
+const val MAX_STAMP_BYTES = 1 shl 20
+/** سقف قراءة ملف حالة (وضع الأمان): أسماء أسباب قصيرة، والسقف ٦٤ ك.ب. */
+const val MAX_STATE_BYTES = 64 shl 10
+
+/** قراءة الأستريم كله بسقف صريح. تعدّي السقف بيرمي IOException بدل ما يكمّل قراءة. */
+fun readCapped(ins: java.io.InputStream, max: Int): ByteArray {
+    val out = java.io.ByteArrayOutputStream(minOf(max, 64 * 1024))
+    val chunk = ByteArray(16 * 1024)
+    var total = 0
+    while (true) {
+        val n = ins.read(chunk)
+        if (n < 0) break
+        total += n
+        if (total > max) throw java.io.IOException("read over cap: " + max + " bytes")
+        out.write(chunk, 0, n)
+    }
+    return out.toByteArray()
+}
+
 private val HEX_DIGITS = "0123456789abcdef".toCharArray()
 
 /** Lowercase hex of a byte array, without String.format: `"%02x".format` was measured at 70 us per 32-byte digest
@@ -53,7 +77,15 @@ object ErrLog {
                 // 2026-12-11 (V122): السقف بالبايتات. `takeLast` على String بيمسك حروف، والعربي حرفين للبايت،
                 // فالسقف الحقيقي كان ممكن يبقى ضعف المطلوب. والقطع على بايت بيكسر محرف في نصه، فبنعدّي أول
                 // بايت استمراري (10xxxxxx) لحد أول محرف سليم.
-                AtomicIo.write(f, utf8Tail(f.readBytes(), KEEP_BYTES.toLong()))
+                // 2026-12-11: بنقرا الذيل بس. القراءة الكاملة عشان نحتفظ بآخره كانت بتخلي حجم الملف هو سقف الذاكرة.
+                val keep = KEEP_BYTES.toLong()
+                val tail = java.io.RandomAccessFile(f, "r").use { raf ->
+                    val len = raf.length()
+                    val start = (len - keep).coerceAtLeast(0L)
+                    raf.seek(start)
+                    ByteArray((len - start).toInt()).also { raf.readFully(it) }
+                }
+                AtomicIo.write(f, utf8Tail(tail, keep))
             }
             java.io.FileOutputStream(f, true).use { it.write((line + "\n").toByteArray(Charsets.UTF_8)); it.flush() }
         } catch (t: Throwable) { synchronized(memory) { memory.add("LOG-FAIL " + t.javaClass.simpleName) } }

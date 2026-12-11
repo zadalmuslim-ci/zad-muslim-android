@@ -62,7 +62,7 @@ object DailyFacts {
         synchronized(this) {
             if (loaded) return list
             val text = try {
-                context.applicationContext.assets.open(FILE).use { String(it.readBytes(), Charsets.UTF_8) }
+                context.applicationContext.assets.open(FILE).use { String(readCapped(it, MAX_ASSET_BYTES), Charsets.UTF_8) }
             } catch (e: Exception) {
                 lastError = "assets: " + e.javaClass.simpleName
                 ErrLog.log("FACTS", "open failed: " + e.message)
