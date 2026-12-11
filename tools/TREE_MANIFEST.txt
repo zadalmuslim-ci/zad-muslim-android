@@ -437,7 +437,7 @@ d1f6ce5683b58f53827a90472371dce9f71e76b705430b97273e662f4f7d82eb  ./app/src/main
 958ca2cc8ea4502eb8f6c0c364a20b11720396274c3a4bc49e205fda13464e4f  ./app/src/main/java/com/zadmuslim/app2/MushafFlow.kt
 e54c93d16e426a94673cfb923ff0af354f1415c18fc944751b8d0f2af7782047  ./app/src/main/java/com/zadmuslim/app2/MushafFrames.kt
 6b20796622ce8bd344d3794bdeadf1038447f93692b5132505a6ec3ee1299ca4  ./app/src/main/java/com/zadmuslim/app2/MushafMap.kt
-291b6eaaf9f3926cde2d08f0a0debdea13f3b8983222c55510461b2772eb1188  ./app/src/main/java/com/zadmuslim/app2/MushafPack.kt
+570d1f07535fdf9a660523031f1c988bddbcce22e500c152f6452b123aac4858  ./app/src/main/java/com/zadmuslim/app2/MushafPack.kt
 8f3b3d9b4107604f7d78dc35bbcf84f0867b93231c7871351a7fb2a726d47855  ./app/src/main/java/com/zadmuslim/app2/MushafPackImport.kt
 3c9ede86c6a8a8ff4674b83b21a15f1049bf94d6197af9953c7a4e7ea93c1136  ./app/src/main/java/com/zadmuslim/app2/MushafPageImage.kt
 9a2b2f321907221a327fa621ce48ad181960839101b1f442f9cd40ffb2f16586  ./app/src/main/java/com/zadmuslim/app2/MushafScan.kt
@@ -1440,8 +1440,8 @@ daf9c01c0114a2ee2936a176841fbdbc57fe69851b0e809355c1b4f85eef8964  ./tools/tashke
 3711897b9b879d05fae8fb40cf774dcd9a2525e3d9088b8e279d1fee2d03834a  ./tools/tokens_gate.py
 42cd2d1309a7d70e9b528d3550bdc5c2fb7af40c65d42969951d0a25aab18d3c  ./tools/topics_build.py
 43ce5518ea59037b4a13886a0a5c82bfeb767bdb46c5ef58041f2decef4f7913  ./tools/ui_audit.py
-8225af3c57cb720b8757c2a9c094b1b103936b674b2dd23bbe080010bd8e6530  ./tools/ui_pins.json
-424d98cf7dd54f526880ec50b24d548d0edfaf43004d0180bf94789af34e203c  ./tools/ui_pins.json.bak
+00d72a038327f6790944837251e5e9e8fa9a426b15130e58b6f54feb7176bfa0  ./tools/ui_pins.json
+8225af3c57cb720b8757c2a9c094b1b103936b674b2dd23bbe080010bd8e6530  ./tools/ui_pins.json.bak
 8c7d479fb0f097b8973042685b4e11b1569875bc7ea23f742e27789e69d0300b  ./tools/unref_analyse.py
 2902b2fc678c3ea606ea231e63c7b6a7f07b7c5f06f0c504b6dbd7cf2465332f  ./tools/unref_integrity.py
 1b77d833edce1abde4988c4c3f45fac23f178d4dda4de429d43716556509eeda  ./tools/v17_accepted_all_drops.txt

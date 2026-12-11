@@ -135,23 +135,29 @@ object MushafPack {
     }
 
     /**
-     * 2026-12-11: الملف المحلي الصالح — إما المستورد، أو نسخة من الحزمة المدمجة بتتستخرج مرة واحدة.
-     * `ZpkReader` بيقرا من ملف، فالمدمجة لازم تنزل لـ`filesDir` قبل الفتح. الاستخراج بنفس الحاجز
-     * (`copyCapped`) ونفس التحقق (الحجم بعد النسخ) — والنسخة المدمجة اتفحصت بالبصمة في [bundled].
+     * 2026-12-11 (V129): الباك المدمج بيتفتح من الـAPK **في مكانه** — صفر نسخ لـ`filesDir`.
+     *
+     * `ZpkReader` بياخد `FileChannel` + الطول + الإزاحة (`zpk/ZpkReader.kt:34`)، مش مسار ملف، و`Packs.openAsset`
+     * بيفتح التلات باكات التانية من الأصول بنفس الطريقة (`Packs.kt:311-317`). الكومنت اللي كان هنا
+     * («`ZpkReader` بيقرا من ملف، فالمدمجة لازم تنزل لـfilesDir») كان غلط، والنسخة كانت بتكلّف المستخدم
+     * 44,495,963 بايت زيادة على القرص. البايتات دي متجرّدة (noCompress "pack" في `app/build.gradle.kts:390`)،
+     * فـ`openFd` بيرجّع واصف جوّه الـAPK — والبصمة اتأكدت على الستريم في [bundled] قبل أي فتح.
      */
-    fun ensureLocal(ctx: Context): File? {
-        val f = file(ctx)
-        if (f.isFile && f.length() == EXPECTED_BYTES) return f
-        if (!bundled(ctx)) return null
-        val tmp = File(ctx.filesDir, FILE_NAME + ".incoming")
-        val copied = runCatching {
-            if (tmp.exists()) tmp.delete()
-            ctx.assets.open(ASSET_NAME).use { i -> tmp.outputStream().use { o -> copyCapped(i, o) } }
-        }.getOrNull() ?: return null
-        if (copied > MAX_COPY_BYTES || tmp.length() != EXPECTED_BYTES) { tmp.delete(); return null }
-        if (!installFile(tmp, f)) { tmp.delete(); return null }
-        return f
-    }
+    internal fun openBundled(ctx: Context, cacheBudget: Long = 8L shl 20): ZpkReader? = runCatching {
+        val afd = ctx.assets.openFd(ASSET_NAME)
+        try {
+            val ch = android.os.ParcelFileDescriptor.AutoCloseInputStream(
+                android.os.ParcelFileDescriptor.dup(afd.fileDescriptor)
+            ).channel
+            ZpkReader(ch, afd.declaredLength, cacheBudget, afd.startOffset)
+        } finally {
+            afd.close()
+        }
+    }.getOrNull()
+
+    /** فحص مدخلات الحزمة المدمجة — مرة واحدة للعملية، زي `scanDone` للملف المستورد. */
+    @Volatile private var bundledScanDone = false
+    @Volatile private var bundledScanBad: MushafScan.Bad? = null
 
     /**
      * سطر حالة رخيص للـprobe وللشاشة: بيفحص وجود الملف وحجمه بس (stat، بلا فتح وبلا هاش).
@@ -232,8 +238,8 @@ object MushafPack {
     /**
      * 2026-12-11 (red team #1 + #3 + #4): الحالة والقارئ في خطوة واحدة على `Dispatchers.IO`:
      * الحجم، ثم البصمة (sha256 للحزمة المعتمدة)، ثم فك **كل** الصفحات، وبعد كده **فتح واحد** للقارئ اللي
-     * بيترجّع. قبل كده الحالة كانت بتتحسب جوّه الـcomposition على المين ثريد (و`ensureLocal` بتنسخ ٤٢٫٤ م.ب
-     * هناك)، وكانت بتفتح الباك مرتين — مرة في `state` ومرة في `open` — وتقرا صفحتين بس.
+     * بيترجّع. قبل كده الحالة كانت بتتحسب جوّه الـcomposition على المين ثريد (ونسخ الباك المدمج ٤٢٫٤ م.ب كان
+     * بيحصل هناك)، وكانت بتفتح الباك مرتين — مرة في `state` ومرة في `open` — وتقرا صفحتين بس.
      */
     suspend fun openReady(ctx: Context, cacheBudget: Long = 8L shl 20): Pair<State, ZpkReader?> =
         withContext(Dispatchers.IO) {
@@ -242,8 +248,29 @@ object MushafPack {
         }
 
     private fun inspect(ctx: Context, cacheBudget: Long, allowRepair: Boolean): Pair<State, ZpkReader?> {
-        // 2026-12-11: المدمجة بتتستخرج هنا مرة واحدة، وبعدها كل حاجة زي المستوردة بالحرف.
-        val f = ensureLocal(ctx) ?: file(ctx)
+        // 2026-12-11 (V129): مفيش ملف مستورد؟ الباك المدمج بيتقرا من الـAPK في مكانه — بلا نسخة على القرص.
+        // البصمة (حجم + sha256) اتأكدت في [bundled] على ستريم الأصل، والفحص الكامل بيتعمل مرة واحدة هنا
+        // على قارئ مؤقت، وبعدها بيتفتح قارئ جديد للاستخدام — نفس شكل مسار الملف المستورد بالحرف.
+        val f = file(ctx)
+        if (!f.isFile && bundled(ctx)) {
+            val entries = manifest(ctx)
+            if (entries.isEmpty()) return Pair(State.Rejected("مانيفست الحزمة مش في التطبيق"), null)
+            if (!bundledScanDone) {
+                val probe = openBundled(ctx, cacheBudget)
+                bundledScanBad = if (probe == null) {
+                    MushafScan.Bad(FILE_NAME, MushafScan.Fault.DECODE, "الحزمة المدمجة مش مقروءة")
+                } else {
+                    runCatching { MushafScan.firstBad(probe, entries) }.getOrNull().also { runCatching { probe.close() } }
+                }
+                bundledScanDone = true
+            }
+            bundledScanBad?.let { bad ->
+                return Pair(State.Broken(repairReason(bad, emptyList()), emptyList()), null)
+            }
+            val r = openBundled(ctx, cacheBudget)
+                ?: return Pair(State.Rejected("الحزمة المدمجة مش مقروءة"), null)
+            return Pair(State.Ready, r)
+        }
         if (!f.isFile) return Pair(State.Missing, null)
         if (f.length() != EXPECTED_BYTES) return Pair(State.Rejected(sizeReason(f.length())), null)
         // بصمة البايتات = الحزمة المعتمدة بالحرف؛ أي بايت اتغيّر بيترفض قبل أي فك.
@@ -473,7 +500,7 @@ object MushafPack {
 
     /**
      * 2026-12-11 (red team #5 + #7): بيمسح الحزمة **وكل مخلفاتها** — `.prev` و`.incoming`.
-     * `ensureLocal` بتكتب `FILE_NAME + ".incoming"` (٤٤٬٤٩٥٬٩٦٣ بايت)، وقبل كده `remove()` كانت بتسيبه
+     * إعادة الاستخراج بتكتب `FILE_NAME + ".incoming"` (٤٤٬٤٩٥٬٩٦٣ بايت)، وقبل كده `remove()` كانت بتسيبه
      * يتيم على القرص بعد «امسح الحزمة». النتيجة `true` = مفيش حاجة فضلت، والواجهة بتعرضها للمستخدم.
      */
     fun remove(ctx: Context): Boolean {
