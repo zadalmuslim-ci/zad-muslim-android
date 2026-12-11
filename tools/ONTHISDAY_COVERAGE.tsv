@@ -3,6 +3,6 @@
 # لو التغطية زادت لازم السطر ده يتحدّث بقرار، ولو نقصت البوابة بتفشل.
 # المصدر: app/src/main/assets/onthisday.json و facts.json (قُرئا ١١ ديسمبر ٢٠٢٦)
 days_covered	366
-events_total	371
+events_total	372
 facts_total	67
-unique_sources	369
+unique_sources	370
