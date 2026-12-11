@@ -87,17 +87,52 @@ class PowerBudgetTest {
 
     // ---------------- ٢) ما يمكنش يمسك قفل ولا يشغّل خدمة ----------------
 
-    @Test fun noWakeLockAndNoServiceCanEverBeHeld() {
-        val perms = Regex("uses-permission[^>]*android:name=\"android\\.permission\\.([A-Za-z_]+)\"")
-            .findAll(manifest).map { it.groupValues[1] }.toSet()
+    /** صلاحيات المانيفست في نص معيّن — عشان الكاناري يقدر يزرع صلاحية على نفس العدّ. */
+    private fun permsOf(text: String): Set<String> =
+        Regex("uses-permission[^>]*android:name=\"android\\.permission\\.([A-Za-z_]+)\"").findAll(text).map { it.groupValues[1] }.toSet()
+
+    /** الخدمات المعلنة في نص معيّن، بلا المستثنى بـtools:node="remove". */
+    private fun servicesOf(text: String): List<String> =
+        Regex("<service[^>]*android:name=\"([^\"]+)\"([^>]*)>").findAll(text)
+            .filter { !it.groupValues[2].contains("tools:node=\"remove\"") }
+            .map { it.groupValues[1] }.toList()
+
+    /** الصلاحيتان المسموحتان لخدمة الأذان الأمامية — قرار المالك 2026-12-11. */
+    private val allowedServicePerms = setOf("FOREGROUND_SERVICE", "FOREGROUND_SERVICE_MEDIA_PLAYBACK")
+
+    /**
+     * 2026-12-11 (قرار المالك): خدمة أمامية **واحدة** لتشغيل الأذان مسموحة، ونوعها mediaPlayback، ومحمد عايز
+     * الأذان يضرب في الصامت. قبل كده التست ده كان بيمنع أي خدمة أصلًا — كانت سياسة أقدم من `AdhanService`.
+     * اللي فضل ممنوع زي ما هو: قفل WakeLock، وأي خدمة تانية، وأي تشغيل لخدمة من بره `AdhanService`.
+     */
+    @Test fun noWakeLockAndOnlyTheAdhanForegroundService() {
+        val perms = permsOf(manifest)
         assertFalse("WAKE_LOCK معلنة: التطبيق يقدر يمسك قفلًا", "WAKE_LOCK" in perms)
-        assertFalse("FOREGROUND_SERVICE معلنة", perms.any { it.startsWith("FOREGROUND_SERVICE") })
-        assertEquals("خدمة معلنة في المانيفست", 0, Regex("<service").findAll(manifest).count())
-        // القاعدة العامة: أي wakeLock أو خدمة أمامية في المصدر = عيب، حتى لو الصلاحية مش معلنة.
-        val banned = listOf("newWakeLock", "PARTIAL_WAKE_LOCK", ".acquire(", "startForeground(", "startForegroundService(")
+        assertEquals("صلاحيات خدمة غير الأذان", allowedServicePerms, perms.filter { it.startsWith("FOREGROUND_SERVICE") }.toSet())
+        assertEquals("خدمات معلنة (المسموح واحدة: الأذان)", listOf(".AdhanService"), servicesOf(manifest))
+        assertTrue("نوع الخدمة لازم mediaPlayback",
+            Regex("<service[^>]*AdhanService[^>]*foregroundServiceType=\"mediaPlayback\"").containsMatchIn(manifest))
+        // قفل في المصدر = عيب، حتى لو الصلاحية مش معلنة.
+        val lockBanned = listOf("newWakeLock", "PARTIAL_WAKE_LOCK", ".acquire(")
         val bad = ArrayList<String>()
-        for ((name, text) in code()) for (b in banned) if (text.contains(b)) bad.add("$name: $b")
-        assertEquals("قفل/خدمة أمامية في المصدر: " + bad, emptyList<String>(), bad)
+        for ((name, text) in code()) for (b in lockBanned) if (text.contains(b)) bad.add("$name: $b")
+        assertEquals("قفل في المصدر: " + bad, emptyList<String>(), bad)
+        // خدمة أمامية من بره AdhanService = عيب.
+        val fg = code().filterKeys { it != "AdhanService.kt" }
+            .filterValues { t -> t.contains("startForeground(") || t.contains("startForegroundService(") }
+        assertEquals("خدمة أمامية من بره AdhanService: " + fg.keys, emptyList<String>(), fg.keys.toList())
+    }
+
+    /** الكاناري: نفس العدّ لازم يكشف خدمة تانية وصلاحية خدمة تانية — وإلا فهو مش بوابة. */
+    @Test fun canaryASecondServiceOrAnExtraServicePermissionIsCaught() {
+        val twoServices = manifest.replace("</application>", "<service android:name=\".Other\" android:exported=\"false\"/></application>")
+        assertNotEquals("العدّ ما كشفش خدمة تانية", listOf(".AdhanService"), servicesOf(twoServices))
+        val extraPerm = manifest.replace("</manifest>",
+            "<uses-permission android:name=\"android.permission.FOREGROUND_SERVICE_DATA_SYNC\"/></manifest>")
+        assertNotEquals("العدّ ما كشفش صلاحية خدمة تانية", allowedServicePerms,
+            permsOf(extraPerm).filter { it.startsWith("FOREGROUND_SERVICE") }.toSet())
+        // وكاناري على القفل: نص فيه acquire لازم يتكشف بالفحص نفسه
+        assertTrue("فحص القفل ما كشفش acquire(", listOf("newWakeLock", "PARTIAL_WAKE_LOCK", ".acquire(").any { "pm.newWakeLock(1, x).acquire()".contains(it) })
     }
 
     // ---------------- ٣) موضع تسليح واحد ----------------
@@ -201,7 +236,9 @@ class PowerBudgetTest {
      *  السقف المقيس: AGP 8.5.2 بيبني على 36 (مشروع فاضي بنفس الـAGP: BUILD SUCCESSFUL + app-debug.apk)،
      *  و37 بيفشل (Failed to find Platform SDK with path: platforms;android-37). فالرقم 36 مش تخمين. */
     @Test fun sdkLevelsAreTheMeasuredCeiling() {
-        val gradle = File("build.gradle.kts").readText()
+        // 2026-12-11: الفحص كان بيقرا نص الملف كله، فالتعليق «كان minSdk = 24» (سطر ٢٩٩) كان بيتقرا كقيمة
+        // والتست بيحمرّ على كود سليم. القيمة بتتقرا من الكود بعد شيل التعليقات.
+        val gradle = stripComments(File("build.gradle.kts").readText())
         fun value(k: String): Int =
             Regex("\\b" + k + "\\s*=\\s*(\\d+)").find(gradle)?.groupValues?.get(1)?.toInt() ?: -1
         assertEquals("compileSdk لازم يبقى ٣٦ — سقف AGP 8.5.2 المقيس", 36, value("compileSdk"))
