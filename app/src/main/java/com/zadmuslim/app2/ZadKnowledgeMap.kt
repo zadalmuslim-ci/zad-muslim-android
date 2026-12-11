@@ -342,6 +342,7 @@ fun rememberMapView(initialScale: Float = 1f): MapViewState {
         val line = "${st.scale},${st.dx},${st.dy}"
         // writeAsync بيكتب على خيط الكاتب الوحيد بتاع CryptoStore (V47) — مفيش كتابة قرص على الـmain.
         runCatching { CryptoStore.writeAsync(MAPVIEW_KEY, line.toByteArray()) }
+            .onFailure { ErrLog.log("STATE", "mapview write rejected: " + (it.message ?: it.javaClass.simpleName)) }
     }
     return st
 }

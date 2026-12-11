@@ -16,10 +16,17 @@ import androidx.compose.ui.platform.LocalContext
 fun rememberSkinCFonts(): SkinCFonts {
     val ctx = LocalContext.current
     return remember(ctx) {
+        // كل وجه بيرجع للخط الافتراضي لو فشل — وده مقصود، بس بلا تسجيل كان الفشل بيبان كأن الخط «مختار».
+        fun face(f: AppFont.Face, bold: Boolean) = try {
+            AppFont.familyOf(ctx, f, bold)
+        } catch (e: Throwable) {
+            ErrLog.log("FONT", "familyOf " + f + " bold=" + bold + " failed: " + e.javaClass.simpleName)
+            null
+        }
         SkinCFonts(
-            regular = runCatching { AppFont.familyOf(ctx, AppFont.Face.SANS, false) }.getOrNull(),
-            bold = runCatching { AppFont.familyOf(ctx, AppFont.Face.SANS, true) }.getOrNull(),
-            quran = runCatching { AppFont.familyOf(ctx, AppFont.Face.QURAN, false) }.getOrNull(),
+            regular = face(AppFont.Face.SANS, false),
+            bold = face(AppFont.Face.SANS, true),
+            quran = face(AppFont.Face.QURAN, false),
         )
     }
 }

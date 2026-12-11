@@ -347,7 +347,7 @@ fun AdhanSettings(ctx: Context, onPreview: (String) -> Unit = {}) {
                 val i = if (Build.VERSION.SDK_INT >= 31) Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + ctx.packageName))
                         else Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + ctx.packageName))
                 i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); ctx.startActivity(i)
-            }
+            }.onFailure { ErrLog.log("adhan.settings", "settings intent refused: " + (it.message ?: it.javaClass.simpleName)) }
         }, Modifier.testTag("adhan_perm_button")) {
             Text(if (!notifOk && Build.VERSION.SDK_INT >= 33) "اسمح بالإشعارات" else "افتح إعدادات النظام")
         }

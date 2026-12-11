@@ -137,8 +137,14 @@ object OemAutostart {
             false
         }
         return listOf(
-            Check("notif", "إذن الإشعارات", runCatching { PrayerAlarms.canNotify(ctx) }.getOrDefault(false), "POST_NOTIFICATIONS"),
-            Check("exact", "منبّه دقيق", runCatching { PrayerAlarms.exactAllowed(ctx) }.getOrDefault(false), "canScheduleExactAlarms"),
+            // استثناء في الفحص = «مش ممنوح» (اتجاه آمن)، بس السبب بيتسجّل: غير كده المستخدم بيشوف
+            // «الإذن مقفول» وهو مفتوح، ومحدش يعرف ليه.
+            Check("notif", "إذن الإشعارات", try { PrayerAlarms.canNotify(ctx) } catch (e: Throwable) {
+                ErrLog.log("OEM", "canNotify threw: " + e.javaClass.simpleName); false
+            }, "POST_NOTIFICATIONS"),
+            Check("exact", "منبّه دقيق", try { PrayerAlarms.exactAllowed(ctx) } catch (e: Throwable) {
+                ErrLog.log("OEM", "exactAllowed threw: " + e.javaClass.simpleName); false
+            }, "canScheduleExactAlarms"),
             Check("battery", "بلا قيود بطارية", bat, "isIgnoringBatteryOptimizations"),
         )
     }

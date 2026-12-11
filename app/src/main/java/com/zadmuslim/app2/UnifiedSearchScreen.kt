@@ -114,7 +114,10 @@ fun UnifiedSearchScreen() {
     // 2026-12-11 (مسحة): نفس عيب تبويب الكتب اللي اتصلّح فوق — فشل البحث كان بيظهر «مفيش نتيجة».
     var appFault by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) {
-        withContext(Dispatchers.IO) { runCatching { ZadIndex.ensure() } }
+        withContext(Dispatchers.IO) {
+            runCatching { ZadIndex.ensure() }
+                .onFailure { ErrLog.log("search.index", "ensure failed: " + (it.message ?: it.javaClass.simpleName)) }
+        }
         ready = true
     }
     LaunchedEffect(q, ready, tab) {

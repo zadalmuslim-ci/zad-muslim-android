@@ -265,6 +265,8 @@ object Backup {
             cipher.init(javax.crypto.Cipher.DECRYPT_MODE, key, javax.crypto.spec.GCMParameterSpec(128, iv))
             String(cipher.doFinal(ct), Charsets.UTF_8)
         } catch (e: Throwable) {
+            // GCM ما بيفرّقش «كلمة سر غلط» عن «المشفّر اتغيّر»: الاتنين tag mismatch. السبب بيتسجل، والرسالة بتقول الاتنين.
+            ErrLog.log("BAK", "sealed body open failed: " + e.javaClass.simpleName)
             "__SEALED__" + BackupMessages.wrongPassword()
         }
     }
@@ -276,9 +278,11 @@ object Backup {
     // عبر B64 (Security seam) — android.util.Base64 على الجهاز، وjava.util.Base64 في التستات.
     private fun b64(b: ByteArray): String = B64.enc(b)
 
+    /** base64 مش سليم = تلف في القسم، مش «مفيش بيانات». بيرجّع null والمستدعي بيسمّي القسم التالف. */
     private fun unb64(s: String): ByteArray? = try {
         B64.dec(s)
     } catch (e: Throwable) {
+        ErrLog.log("BAK", "bad base64 field: " + e.javaClass.simpleName)
         null
     }
 

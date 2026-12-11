@@ -90,12 +90,25 @@ class MushafPageCache(private val pages: Int = WINDOW) : LruCache<Int, Bitmap>(p
 
 /** بيفكّ صفحة من الباك بـRGB_565 (نص الرام) — القراءة من المصدر، والفك على اللي عنده الكاش. */
 fun decodeMushafPage(source: MushafPageSource, page: Int): Bitmap? {
-    val bytes = source.pageBytes(page) ?: return null
+    val bytes = source.pageBytes(page)
+    if (bytes == null) {
+        ErrLog.log("MUSHAF", "page " + page + ": no bytes from the pack")
+        return null
+    }
     val opts = BitmapFactory.Options().apply {
         inPreferredConfig = Bitmap.Config.RGB_565
         inScaled = false
     }
-    return runCatching { BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts) }.getOrNull()
+    // 2026-12-12: الفك كان `runCatching{…}.getOrNull()` — استثناء أو بايتات مش صورة الاتنين بيوصلوا
+    // `null` واحد، والشاشة بتقول «الصفحة مش متاحة» بلا سبب. السبب بيتسجّل دلوقتي، والرسالة زي ما هي.
+    val bmp = try {
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
+    } catch (e: Throwable) {
+        ErrLog.log("MUSHAF", "page " + page + ": decode threw " + e.javaClass.simpleName)
+        null
+    }
+    if (bmp == null) ErrLog.log("MUSHAF", "page " + page + ": decode returned null (" + bytes.size + " bytes)")
+    return bmp
 }
 
 @Composable

@@ -384,12 +384,38 @@ def analyse(root):
     }
 
 
-HEADER = ["screen", "kind", "title", "draws", "reads", "sources_reached", "modules", "test", "test_present", "snap_entry", "status"]
+HEADER = ["screen", "kind", "title", "draws", "reads", "sources_reached", "modules", "test", "test_present", "snap_entry", "status",
+          "removed_reason", "removed_ref"]
+
+REMOVED = os.path.join("tools", "SCREENS_REMOVED.tsv")
 
 
-def write_tsv(res, path):
+def removed_rows(root, live):
+    """سطور الشاشات المشالة: **مش بتتشال من الخريطة، بتتعلّم** (قرار الأب 2026-12-12).
+
+    المصدر الوحيد للحقيقة هو `tools/SCREENS_REMOVED.tsv` (الاسم + السبب). أي id فيه ومش في الشجرة
+    بيطلع سطرًا بحالة `REMOVED`، وسببه، ومرجع سطره في السجل — فحد يقرا الخريطة ما يفتكرش إنه شغال.
+    """
+    p = os.path.join(root, REMOVED)
+    if not os.path.isfile(p):
+        return []
+    out = []
+    for i, line in enumerate(open(p, encoding="utf-8").read().split("\n"), 1):
+        if not line.strip() or line.startswith("#"):
+            continue
+        f = line.split("\t")
+        sid = f[0].strip()
+        if not sid or sid in live:
+            continue
+        out.append((sid, f[1].strip() if len(f) > 1 else "", "%s:%d" % (REMOVED.replace(os.sep, "/"), i)))
+    return out
+
+
+def write_tsv(res, path, root="."):
     lines = ["\t".join(HEADER)]
+    live = set()
     for s in res["rows"]:
+        live.add(s["id"])
         status = "wired" if s["sources"] else "orphan"
         if s["kind"] == "gen" and s["snap_entry"] is False:
             status += "+no_snap"
@@ -400,11 +426,15 @@ def write_tsv(res, path):
             ",".join(s.get("reads") or []) or "-", str(len(s["sources"])), str(s["modules"]), s["test"] or "-",
             "yes" if s["test_present"] else ("-" if not s["test"] else "NO"),
             "-" if s["snap_entry"] is None else ("yes" if s["snap_entry"] else "no"),
-            status,
+            status, "-", "-",
         ]))
+    for sid, reason, ref in removed_rows(root, live):
+        lines.append("\t".join([sid, "removed", "-", "-", "-", "0", "0", "-", "-", "-",
+                                "REMOVED", reason or "-", ref]))
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
+    return len(lines) - 1
 
 
 def summary(res):
@@ -426,7 +456,7 @@ def main(argv):
         out = argv[argv.index("--out") + 1]
     res = analyse(root)
     if out:
-        write_tsv(res, out if os.path.isabs(out) else os.path.join(root, out))
+        write_tsv(res, out if os.path.isabs(out) else os.path.join(root, out), root)
     if "--json" in argv:
         print(json.dumps({
             "screens": res["screens"], "hand": res["hand"], "gen": res["gen"], "wired": res["wired"],

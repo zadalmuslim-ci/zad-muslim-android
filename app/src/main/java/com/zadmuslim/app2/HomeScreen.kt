@@ -932,10 +932,5 @@ private fun clock(at: Long): String {
 private fun hijriLine(ctx: android.content.Context): String = Guard.safe("home-date", "التاريخ الهجري غير متاح") {
     // تاريخ اليوم من ساعة التطبيق + تصحيح اليوم الهجري المحفوظ، مش من ساعة الجهاز مباشرة.
     val t = AppClock.hijriToday(ctx)
-    val r = Hijri.g2h(Data.hij, t.year, t.monthValue, t.dayOfMonth)
-    val months = listOf(
-        "محرم", "صفر", "ربيع الأول", "ربيع الآخرة", "جمادى الأولى", "جمادى الآخرة",
-        "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة",
-    )
-    if (r == null) "التاريخ الهجري غير متاح" else "${r[2]} ${months.getOrNull(r[1] - 1) ?: "شهر ${r[1]}"} ${r[0]} هـ"
+    HijriLabel.of(Data.hijOrNull(), t.year, t.monthValue, t.dayOfMonth)
 }

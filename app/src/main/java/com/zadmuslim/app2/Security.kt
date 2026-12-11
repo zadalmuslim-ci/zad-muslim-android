@@ -317,7 +317,11 @@ class SoftKeys : Keys {
     private val raw: ByteArray = ByteArray(64).also { java.security.SecureRandom().nextBytes(it) }
     private val aes: SecretKey = SecretKeySpec(raw.copyOf(32), "AES"); private val mac: SecretKey = SecretKeySpec(raw.copyOfRange(32, 64), "HmacSHA256")
     override fun encrypt(plain: ByteArray, aad: String): ByteArray { val iv = ByteArray(Seal.IV).also { java.security.SecureRandom().nextBytes(it) }; return Seal.encrypt(aes, plain, aad, iv) }
-    override fun decrypt(blob: ByteArray, aad: String): ByteArray? = Seal.decrypt(aes, blob, aad)
+    override fun decrypt(blob: ByteArray, aad: String): ByteArray? {
+        val r = Seal.open(aes, blob, aad)
+        if (!r.ok) ErrLog.log("SEAL", "open " + aad + ": " + r.fault + " " + r.why)
+        return r.plain
+    }
     override fun hmac(data: ByteArray): ByteArray = Mac.getInstance("HmacSHA256").also { it.init(mac) }.doFinal(data)
 }
 
@@ -341,7 +345,14 @@ class KeystoreKeys : Keys {
         return ks.getKey("zad_hmac", null) as SecretKey
     }
     override fun encrypt(plain: ByteArray, aad: String): ByteArray { val c = Cipher.getInstance("AES/GCM/NoPadding"); c.init(Cipher.ENCRYPT_MODE, aesKey()); c.updateAAD(aad.toByteArray(Charsets.UTF_8)); return c.iv + c.doFinal(plain) }
-    override fun decrypt(blob: ByteArray, aad: String): ByteArray? = try { val c = Cipher.getInstance("AES/GCM/NoPadding"); c.init(Cipher.DECRYPT_MODE, aesKey(), GCMParameterSpec(128, blob.copyOf(12))); c.updateAAD(aad.toByteArray(Charsets.UTF_8)); c.doFinal(blob.copyOfRange(12, blob.size)) } catch (_: Throwable) { null }
+    override fun decrypt(blob: ByteArray, aad: String): ByteArray? = try {
+        val c = Cipher.getInstance("AES/GCM/NoPadding"); c.init(Cipher.DECRYPT_MODE, aesKey(), GCMParameterSpec(128, blob.copyOf(12)))
+        c.updateAAD(aad.toByteArray(Charsets.UTF_8)); c.doFinal(blob.copyOfRange(12, blob.size))
+    } catch (e: Throwable) {
+        // المفتاح في الكيستور مش بيطلع بره، فالتشخيص هنا هو اسم الاستثناء بس — ومن غيره كان `null` بلا سبب.
+        ErrLog.log("KEYSTORE", "decrypt " + aad + ": " + e.javaClass.simpleName)
+        null
+    }
     override fun hmac(data: ByteArray): ByteArray = Mac.getInstance("HmacSHA256").also { it.init(macKey()) }.doFinal(data)
 }
 

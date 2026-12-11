@@ -30,12 +30,21 @@ import androidx.compose.ui.platform.testTag
  * دوس (`OemOutcome`) — مش اللي كنا ناوي نعمله. لو الروم مالوش مسار مباشر، الزر بيفتح بيانات التطبيق
  * أو إعدادات البطارية، واللي حصل بيتكتب تحت الزرار.
  */
+
+/** نفس القيمة الاحتياطية بالحرف، بس الفشل بيتسجّل باسمه بدل ما يختفي جوه `getOrNull`. */
+private inline fun <T> quiet(label: String, fallback: T, block: () -> T): T = try {
+    block()
+} catch (e: Throwable) {
+    ErrLog.log("AUTOSTART", label + ": " + e.javaClass.simpleName)
+    fallback
+}
+
 @Composable
 fun AutostartScreen(d: ZadIdentity.Direction = ZadIdentity.current) {
     val p = v2Palette(d)
     val ctx = LocalContext.current
-    val rom = remember { runCatching { OemAutostart.match(ctx) }.getOrNull() }
-    val all = remember { runCatching { OemAutostart.roms(ctx) }.getOrDefault(emptyList()) }
+    val rom = remember { quiet("match", null) { OemAutostart.match(ctx) } }
+    val all = remember { quiet("roms", emptyList()) { OemAutostart.roms(ctx) } }
     var outcome by remember { mutableStateOf<OemOutcome?>(null) }
     var openedRom by remember { mutableStateOf<String?>(null) }
     // 2026-12-11 (قرار المالك): حالة استثناء البطارية الحقيقية من النظام، مش تخمين. بتتقرأ تاني كل مرة
@@ -84,7 +93,7 @@ fun AutostartScreen(d: ZadIdentity.Direction = ZadIdentity.current) {
                         // 2026-12-11 (G97): كان معالج فاضي — صف بيقول «دوس» ومش بيعمل حاجة.
                         // بقى بيفتح نفس اللي بيغطيه زرار الشريط السفلي، فالكتابة والسلوك متطابقين.
                         onClick = {
-                            outcome = runCatching { OemAutostart.open(ctx, rom) }.getOrDefault(OemOutcome.NOTHING)
+                            outcome = quiet("open", OemOutcome.NOTHING) { OemAutostart.open(ctx, rom) }
                         },
                         showDivider = false,
                     )
@@ -128,7 +137,7 @@ fun AutostartScreen(d: ZadIdentity.Direction = ZadIdentity.current) {
                 }
             }
             item(key = "checks") {
-                val checks = remember { runCatching { OemAutostart.status(ctx) }.getOrDefault(emptyList()) }
+                val checks = remember { quiet("status", emptyList()) { OemAutostart.status(ctx) } }
                 if (checks.isNotEmpty()) {
                     val missing = checks.count { !it.granted }
                     ZadGroup(d, p, title = "اللي التطبيق بيقيسه بنفسه", tag = "autostart_checks") {
@@ -196,8 +205,7 @@ fun AutostartScreen(d: ZadIdentity.Direction = ZadIdentity.current) {
                                 tag = "autostart_rom_" + r.id,
                                 onClick = {
                                     openedRom = r.label
-                                    outcome = runCatching { OemAutostart.open(ctx, r) }
-                                        .getOrDefault(OemOutcome.NOTHING)
+                                    outcome = quiet("open", OemOutcome.NOTHING) { OemAutostart.open(ctx, r) }
                                 },
                                 showDivider = i < all.size - 1,
                             )
@@ -211,8 +219,7 @@ fun AutostartScreen(d: ZadIdentity.Direction = ZadIdentity.current) {
             ZadFilledButton(
                 onClick = {
                     openedRom = rom?.label
-                    outcome = runCatching { OemAutostart.open(ctx, rom) }
-                        .getOrDefault(OemOutcome.NOTHING)
+                    outcome = quiet("open", OemOutcome.NOTHING) { OemAutostart.open(ctx, rom) }
                 },
                 modifier = Modifier.fillMaxWidth().testTag("autostart_open"),
                 kind = HapticKind.COMMIT,

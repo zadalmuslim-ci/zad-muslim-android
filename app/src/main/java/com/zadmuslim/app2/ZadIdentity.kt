@@ -214,7 +214,13 @@ object ZadIdentity {
     private fun load() {
         loaded = true
         if (!CryptoStore.ready) return
-        val saved = runCatching { CryptoStore.read("uiDir")?.let { String(it) } }.getOrNull()
+        val saved = try {
+            CryptoStore.read("uiDir")?.let { String(it) }
+        } catch (e: Throwable) {
+            // اتجاه الواجهة المحفوظ مش مقروء ⇒ بترجع للافتراضي. السبب مسجّل عشان ما يبانش «المستخدم غيّر رأيه».
+            ErrLog.log("IDENTITY", "saved uiDir unreadable: " + e.javaClass.simpleName)
+            null
+        }
         // SAFE-MAIN: load() بتتنادى من الـgetter جوه التركيب (composition) — على الـmain
         if (saved != null && ALL.any { it.id == saved }) picked.value = saved
     }
@@ -234,6 +240,7 @@ object ZadIdentity {
         // الاختيار بيفضل شغّال في الذاكرة ومش بيرمي.
         if (CryptoStore.ready) {
             runCatching { CryptoStore.writeAsync("uiDir", id.toByteArray()) }
+                .onFailure { ErrLog.log("STATE", "uiDir write rejected: " + (it.message ?: it.javaClass.simpleName)) }
         }
     }
 

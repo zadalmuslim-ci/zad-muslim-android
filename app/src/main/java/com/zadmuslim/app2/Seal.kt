@@ -24,13 +24,34 @@ object Seal {
         return iv + c.doFinal(plain)
     }
 
-    /** null on any failure: wrong name, wrong key, flipped byte, truncated blob. Never throws. */
-    fun decrypt(key: SecretKey, blob: ByteArray, aad: String): ByteArray? = try {
-        if (blob.size < IV + 16) null else {
+    /**
+     * سبب فشل الفتح: «بلوب مبتور» غير «اتلعب فيه أو المفتاح/AAD غلط» غير «المزوّد مش متاح».
+     * قبل كده كان الكل `null` واحد، فالتلف والتلاعب كانوا بيبانوا كـ«مفيش بيانات».
+     */
+    enum class Fault { NONE, TOO_SHORT, TAG_MISMATCH, UNAVAILABLE }
+
+    /** نتيجة الفتح: النص أو السبب. `why` فني بس — بيتسجل، وما بيتعرضش للمستخدم. */
+    class Open(val plain: ByteArray?, val fault: Fault, val why: String) {
+        val ok: Boolean get() = plain != null
+    }
+
+    /** يفتح الظرف ويرجّع السبب مع النتيجة — مش `null` صامت. */
+    fun open(key: SecretKey, blob: ByteArray, aad: String): Open {
+        if (blob.size < IV + 16) return Open(null, Fault.TOO_SHORT, "blob=" + blob.size + " < " + (IV + 16))
+        return try {
             val c = Cipher.getInstance("AES/GCM/NoPadding")
             c.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(TAG_BITS, blob.copyOf(IV)))
             c.updateAAD(aad.toByteArray(Charsets.UTF_8))
-            c.doFinal(blob, IV, blob.size - IV)
+            Open(c.doFinal(blob, IV, blob.size - IV), Fault.NONE, "")
+        } catch (e: javax.crypto.AEADBadTagException) {
+            Open(null, Fault.TAG_MISMATCH, e.javaClass.simpleName)
+        } catch (e: java.security.GeneralSecurityException) {
+            Open(null, Fault.TAG_MISMATCH, e.javaClass.simpleName)
+        } catch (e: Throwable) {
+            Open(null, Fault.UNAVAILABLE, e.javaClass.simpleName)
         }
-    } catch (_: Throwable) { null }
+    }
+
+    /** توافق للخلف بنفس العقد القديم (`null` عند أي فشل). أي مستدعي محتاج يفرّق يستخدم [open]. */
+    fun decrypt(key: SecretKey, blob: ByteArray, aad: String): ByteArray? = open(key, blob, aad).plain
 }

@@ -732,16 +732,19 @@ fun Prayer() {
 private fun snap(block: () -> Unit) {
     try { androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot { block() } } catch (t: Throwable) { block() }
 }
-object Data { val ready = androidx.compose.runtime.mutableStateOf(false); val loadFailed = androidx.compose.runtime.mutableStateOf(false); val failedFiles = androidx.compose.runtime.mutableStateOf(0); @Volatile var content: Map<*, *> = emptyMap<Any, Any>(); @Volatile var cities: List<*> = emptyList<Any>(); @Volatile var riyad: Map<*, *> = emptyMap<Any, Any>(); @Volatile var emergency: List<*> = emptyList<Any>(); @Volatile var ws: List<zadcore.WsEntry> = emptyList(); @Volatile var quran: List<Surah> = emptyList(); @Volatile var pages: List<IntArray> = emptyList(); @Volatile var juz: List<IntArray> = emptyList(); @Volatile var asma: List<*> = emptyList<Any>(); @Volatile var azkar: Map<*, *> = emptyMap<Any, Any>(); @Volatile var dua: Map<*, *> = emptyMap<Any, Any>(); @Volatile lateinit var hij: Hijri.Table }
+object Data { val ready = androidx.compose.runtime.mutableStateOf(false); val loadFailed = androidx.compose.runtime.mutableStateOf(false); val failedFiles = androidx.compose.runtime.mutableStateOf(0); @Volatile var content: Map<*, *> = emptyMap<Any, Any>(); @Volatile var cities: List<*> = emptyList<Any>(); @Volatile var riyad: Map<*, *> = emptyMap<Any, Any>(); @Volatile var emergency: List<*> = emptyList<Any>(); @Volatile var ws: List<zadcore.WsEntry> = emptyList(); @Volatile var quran: List<Surah> = emptyList(); @Volatile var pages: List<IntArray> = emptyList(); @Volatile var juz: List<IntArray> = emptyList(); @Volatile var asma: List<*> = emptyList<Any>(); @Volatile var azkar: Map<*, *> = emptyMap<Any, Any>(); @Volatile var dua: Map<*, *> = emptyMap<Any, Any>(); @Volatile lateinit var hij: Hijri.Table
+    /** الجدول أو null — `isInitialized` ما بيتقراش من برّه الكائن، فالمدخل الرسمي ده (نفس نمط DataStore.isReady). */
+    fun hijOrNull(): Hijri.Table? = if (this::hij.isInitialized) hij else null
+}
 
 
 
 
 @Composable
 fun HijriScreen() {
-    val t = AppClock.hijriToday(); val r = Hijri.g2h(Data.hij, t.year, t.monthValue, t.dayOfMonth)
-    val mn = listOf("محرم", "صفر", "ربيع الأول", "ربيع الآخرة", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة")
-    Column(Modifier.fillMaxSize().padding(Pad.s16)) { Text(if (r == null) "خارج الجدول" else "${r[2]} ${mn.getOrNull(r[1] - 1) ?: "شهر ${r[1]}"} ${r[0]} هـ", style = MaterialTheme.typography.headlineMedium) }
+    val t = AppClock.hijriToday()
+    val line = HijriLabel.of(Data.hijOrNull(), t.year, t.monthValue, t.dayOfMonth)
+    Column(Modifier.fillMaxSize().padding(Pad.s16)) { Text(line, style = MaterialTheme.typography.headlineMedium) }
 }
 
 

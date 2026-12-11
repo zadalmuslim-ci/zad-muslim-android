@@ -163,8 +163,15 @@ object MushafPack {
     private fun scanBundled(ctx: Context, entries: List<Entry>, cacheBudget: Long): MushafScan.Bad? {
         val probe = openBundled(ctx, cacheBudget)
             ?: return MushafScan.Bad(FILE_NAME, MushafScan.Fault.DECODE, "الحزمة المدمجة مش مقروءة")
-        return runCatching { MushafScan.firstBad(probe, entries) }.getOrNull()
-            .also { runCatching { probe.close() } }
+        // فشل الفحص نفسه (استثناء) مش «سليمة»: `getOrNull` كانت بترجّع null = صفر عيوب = شهادة سلامة كدب.
+        val bad = try {
+            MushafScan.firstBad(probe, entries)
+        } catch (e: Throwable) {
+            ErrLog.log("MUSHAF", "bundled scan failed: " + e.javaClass.simpleName)
+            MushafScan.Bad(FILE_NAME, MushafScan.Fault.DECODE, "فحص الحزمة المدمجة فشل: " + e.javaClass.simpleName)
+        }
+        runCatching { probe.close() }.onFailure { ErrLog.log("MUSHAF", "probe close failed: " + it.javaClass.simpleName) }
+        return bad
     }
 
     /**
@@ -315,7 +322,12 @@ object MushafPack {
         val before = lastRepair.size
         // (أ) الأصل المشحون
         if (bundled(ctx)) {
-            val ok = runCatching { reinstallFromAsset(ctx) }.getOrDefault(false)
+            val ok = try {
+                reinstallFromAsset(ctx)
+            } catch (e: Throwable) {
+                ErrLog.log("MUSHAF", "reinstall from asset threw: " + e.javaClass.simpleName)
+                false
+            }
             note(ctx, bad, "إعادة استخراج من الأصل المشحون", if (ok) "نجح" else "فشل")
             if (ok) return inspect(ctx, cacheBudget, false).first
         } else {
@@ -345,9 +357,13 @@ object MushafPack {
         val tmp = File(ctx.filesDir, FILE_NAME + ".incoming")
         if (tmp.exists()) tmp.delete()
         val open: () -> java.io.InputStream? = assetForTest ?: { ctx.assets.open(ASSET_NAME) }
-        val copied = runCatching {
+        val copied = try {
             open()?.use { i -> tmp.outputStream().use { o -> copyCapped(i, o) } }
-        }.getOrNull() ?: run { tmp.delete(); return false }
+        } catch (e: Throwable) {
+            // فشل النسخ بسببه — قبل كده كان null واحد معناه «فشل» بلا أي أثر.
+            ErrLog.log("MUSHAF", "copy from asset failed: " + e.javaClass.simpleName)
+            null
+        } ?: run { tmp.delete(); return false }
         if (copied > MAX_COPY_BYTES || tmp.length() != EXPECTED_BYTES) { tmp.delete(); return false }
         if (!sha256(tmp).equals(EXPECTED_SHA256, ignoreCase = true)) { tmp.delete(); return false }
         val ok = installFile(tmp, file(ctx))
@@ -367,7 +383,7 @@ object MushafPack {
                 java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", java.util.Locale.US).format(java.util.Date()) +
                     "\t" + line.entry + "\t" + line.fault + "\t" + line.action + "\t" + line.result + "\n"
             )
-        }
+        }.onFailure { ErrLog.log("mushaf.repair", "repair log not written: " + (it.message ?: it.javaClass.simpleName)) }
     }
 
     private fun repairReason(bad: MushafScan.Bad, attempts: List<RepairLine>): String =
@@ -434,11 +450,12 @@ object MushafPack {
                 error("بصمة الملف مش مطابقة")
             }
             // فتح تجريبي قبل القبول: باك سليم البصمة بس مش مقروء = مرفوض.
-            val probe = runCatching { ZpkReader.open(tmp, 1L shl 20) }
-            val ok = probe.getOrNull()
-            if (ok == null) {
+            val ok = try {
+                ZpkReader.open(tmp, 1L shl 20)
+            } catch (e: Throwable) {
+                ErrLog.log("MUSHAF", "import probe failed: " + e.javaClass.simpleName)
                 tmp.delete()
-                error("الملف مش باك ZPK سليم")
+                error("الملف مش باك ZPK سليم (" + e.javaClass.simpleName + ")")
             }
             // 2026-12-11 (red team #1): الاستيراد بيفك **كل** الصفحات قبل القبول، مش الطرفيتين.
             ok.use { r ->
