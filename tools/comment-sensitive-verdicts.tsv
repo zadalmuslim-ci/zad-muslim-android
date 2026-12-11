@@ -1,0 +1,14 @@
+# حكم على الـ١١ مرشّح — 2026-12-11 · المنهج: النص اللي التست بيدوّر عليه + هل هو جوه تعليق في الملف اللي بيقراه + هل التأكيد بيمرّ لو الكود اتشال
+# الحكم: أحمر = التأكيد بيمرّ بلا الكود (خضّار كذّاب) · هشّ = سليم اليوم بس بنيته بتخضّر لو تعليق اقتبس النداء · سليم = بيأكد غياب أو بيشيل التعليقات
+ملف	بيقرا نص مصدر؟	بيشيل تعليقات؟	الحكم	السبب
+SelfRepairTest	لا	—	سليم	كل الـcontains على ErrLog.snapshot() وملفات بيانات مؤقتة، مش على نص مصدر
+RepairLayerAuditTest	أيوه	جزئيًا (code() بيشيل سطور تبدأ بـ// أو * أو /*)	سليم	تأكيداته أعداد (calls(n)) مش وجود؛ تعليق بيزوّد العدّ فيحمرّ، مش يخضّر. ناقص: تعليق في آخر سطر كود
+SecurityTest	أيوه	لا	سليم للحراسة	بيأكد غياب أسماء API ممنوعة (DexClassLoader/WebView/...)، فالتعليق بيزوّد ويحمرّ بس. فحصت القائمة: مفيش تعليق فيها أي اسم
+HapticWiringTest	أيوه	لا	هشّ	اللي بيدوّر عليه (ZadHaptic.fire(view, kind) · HAPTIC_FEEDBACK_ENABLED · KEYBOARD_TAP) مش في أي تعليق اليوم، لكن التأكيدات presence (count >= 2 · in s) — أول تعليق يقتبس النداء يخضّرها كذّاب
+LicencesTest	لا (assets)	—	سليم	بيقرا oi_books.json و LICENSES.txt مش كود
+DesignRulesTest	أيوه	لا	هشّ	startLoad() و Thread { مش في تعليقات MainActivity.kt اليوم؛ التأكيد presence
+SmoothnessRulesTest	أيوه	لا	سليم	تأكيداته أعداد على items(/key؛ مفيش تعليق فيهم في الشجرة
+ZadScreensTagsTest	أيوه	لا	هشّ	ZadRow( · settings_dir_ · ZadPageAyah(...) مش في تعليقات اليوم؛ التأكيد presence
+WidgetTest	أيوه	لا	سليم	بيأكد غياب AlarmManager/setRepeating — مش موجودين في كود ولا تعليق
+UiTest	أيوه	لا	سليم	ScreenDef(" مش في تعليقات Screens.kt
+PermissionsRulesTest	أيوه	لا	كان أحمر فعلاً — اتصلح	تعليق READ_EXTERNAL_STORAGE في MushafPackImport.kt:31 كان بيتقرا مخالفة؛ بقى الفحص على إعلان الصلاحية والمانيفست
