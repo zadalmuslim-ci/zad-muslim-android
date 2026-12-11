@@ -5618,6 +5618,52 @@ GATES.append(("G102", "تغطية حالات الشاشات ما تقلّش", G1
 CANARY["G102"] = ("__files__", [("tools/STATES_FLOOR.txt", "99\tارتفاع مصنوع\n")])
 
 
+# ================= G115: سقف حجم الـAPK =================
+# 2026-12-11 (قرار المالك): سقف ١٠٠ ميجا، والبوابة بتحمر عند ٩٥ عشان يبقى فيه هامش نضيف ٥ ميجا.
+# الرقم في `tools/APK_CEILING_MB.txt` مش مخفي في الكود، والباب بيقول الحجم الحالي وأكبر ٣ مكوّنات.
+
+def G115(root):
+    """حجم الـAPK المُسلَّم تحت السقف، وبالتفصيل اللي بيقول إيه اللي بيكبر."""
+    import zipfile
+    ceiling = None
+    cf = os.path.join(root, "tools", "APK_CEILING_MB.txt")
+    if os.path.isfile(cf):
+        try:
+            ceiling = float(rd(cf).strip().split()[0])
+        except Exception:
+            ceiling = None
+    if ceiling is None:
+        return False, "tools/APK_CEILING_MB.txt مش مقروء — السقف مش معروف"
+    cands = []
+    for pat in ("app/build/outputs/apk/**/*.apk", "app/build/outputs/**/*.apk"):
+        cands += glob.glob(os.path.join(root, pat), recursive=True)
+    cands = [c for c in cands if os.path.isfile(c)]
+    if not cands:
+        return None, "مفيش APK مبني في الشجرة — الحجم مش مقيس (N/A مش PASS)"
+    apk = max(cands, key=os.path.getsize)
+    size = os.path.getsize(apk)
+    mb = size / 1048576.0
+    top = []
+    try:
+        z = zipfile.ZipFile(apk)
+        top = sorted(((i.compress_size, i.filename) for i in z.infolist()), reverse=True)[:3]
+    except Exception as e:
+        return False, "الـAPK مش مقروء كـzip (%s) — التفصيل مش مقيس" % type(e).__name__
+    detail = " · ".join("%.2fMB %s" % (s / 1048576.0, n) for s, n in top)
+    head = "الحجم=%.2f ميجا · السقف=%.0f · أكبر_٣=%s" % (mb, ceiling, detail)
+    if mb > ceiling:
+        return False, head + " · عدّى السقف بـ%.2f ميجا" % (mb - ceiling)
+    return True, head + " · هامش=%.2f ميجا" % (ceiling - mb)
+
+
+CANARY["G115"] = ("__files__", [
+    ("tools/APK_CEILING_MB.txt", "0\n"),
+    ("app/build/outputs/apk/ciTest/app-ciTest.apk", "PK\x03\x04 canary apk bytes\n"),
+])
+
+GATES.append(("G115", "حجم الـAPK تحت السقف المكتوب", G115))
+
+
 if __name__ == "__main__":
     if len(sys.argv) != 2: print(__doc__); sys.exit(2)
     sys.exit(selftest() if sys.argv[1] == "--selftest" else run(sys.argv[1]))
