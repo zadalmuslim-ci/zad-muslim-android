@@ -197,6 +197,39 @@ QUOTE_MIN_RUN = 5
 _FLAT_CACHE = {}
 
 
+def best_in_verse(toks, si, ayah, suras, verses):
+    """أفضل موضع للاقتباس **داخل الآية اللي المدخل بيتكلم عنها** (المفتاح S:A).
+
+    2026-12-11 (الأب): البحث الحر بيلاقي نفس الكلمات في آية تانية، فكلمة غلط في الآية
+    المقصودة بتتخبّى (٧:١٧٣ «يقولوا» مقابل «تقولوا»). التثبيت على آية المدخل بيمنع ده.
+    بيرجّع (عدد الفروق، الموضع، قائمة الفروق) أو None لو الآية مش في المصحف.
+    """
+    if si is None or si >= len(suras) or not verses[si]:
+        return None
+    n = len(toks)
+    best = None
+    for p0 in range(0, max(0, len(suras[si]) - n + 1)):
+        if verses[si][p0][1] != ayah:
+            continue
+        # الاقتباس لازم **يبدأ** في الآية المقصودة: أول كلمة لازم تطابق. غير كده الاقتباس
+        # من آية تانية (استشهاد)، والتثبيت بيخلق فرق وهمي.
+        if classify_pair(suras[si][p0], toks[0]) is not None:
+            continue
+        diffs = []
+        for i, tt in enumerate(toks):
+            if p0 + i >= len(suras[si]):
+                diffs.append((NA, tt, "حرف زايد/ناقص"))
+                break
+            c = classify_pair(suras[si][p0 + i], tt)
+            if c:
+                diffs.append((suras[si][p0 + i], tt, c))
+        if best is None or len(diffs) < len(best[0]):
+            best = (diffs, p0)
+            if not diffs:
+                break
+    return best
+
+
 def longest_run(toks, index, suras):
     """أطول مقطع متصل من الاقتباس موجود حرفيًا في المصحف: (طول، سورة، موضع، بداية)."""
     n = len(toks)
@@ -243,6 +276,11 @@ def check_entry(text: str, index: Index, suras, verses, uth, key: str, base_offs
     rows = []
     pos = 0
     short = {"matched": 0, "absent": 0, "not_quote": 0, "spans": 0}
+    anchored_ok = 0
+    # مفتاح المدخل = «سورة:آية» — التثبيت عليه بيمنع البحث الحر من إخفاء فرق حقيقي.
+    _km = re.match(r"^(\d{1,3}):(\d{1,3})$", (key or "").strip())
+    _key_sura = int(_km.group(1)) - 1 if _km else None
+    _key_ayah = int(_km.group(2)) if _km else None
     frag_ok = 0
     joined = 0
     spans = []
@@ -344,6 +382,28 @@ def check_entry(text: str, index: Index, suras, verses, uth, key: str, base_offs
                     short["matched"] += 1
                 continue
             wins = [forced] if forced else index.windows(toks)
+            # 2026-12-11 (الأب): قبل أي حكم، جرّب **آية المدخل** — بس لو البحث الحر مالاقاش
+            # مطابقة كاملة في مكان تاني (لو لقى، يبقى استشهاد بآية تانية وده سليم)، ولو أغلب
+            # كلمات الاقتباس (≥ ٢⁄٣) موجودة في الآية المقصودة بفرق ≤ ٣. ده اللي بيمنع
+            # «يقولوا» مقابل «تقولوا» (٧:١٧٣) من إنها تتخبّى في آية تانية.
+            _clean_global = False
+            for _ws, _wp in wins:
+                if all(classify_pair(_q, _t) is None
+                       for _q, _t in zip(suras[_ws][_wp:_wp + len(toks)], toks)):
+                    _clean_global = True
+                    break
+            if not _clean_global:
+                _anch = best_in_verse(toks, _key_sura, _key_ayah, suras, verses)
+                if _anch is not None and _anch[0] and len(_anch[0]) * 3 <= len(toks):
+                    _diffs, _p0 = _anch
+                    worst = worst or _diffs[0][2]
+                    detail = detail or {
+                        "quran": " ".join(uth[_key_sura][_p0:_p0 + len(toks)]),
+                        "verse": "%s:%s" % (_key_sura + 1, _key_ayah),
+                        "diff": " · ".join("%s→%s (%s)" % d for d in _diffs[:6]),
+                        "diffs_count": len(_diffs),
+                    }
+                    continue
             if not wins:
                 # 2026-12-11: قبل كده أي اقتباس مقطوع كان بيطلع «مسافة ناقصة/مش موجود» —
                 # والصف كان بيتسقط كمان بسبب فلتر diffs_count. دلوقتي بنقارن أطول مقطع متصل.
@@ -353,6 +413,7 @@ def check_entry(text: str, index: Index, suras, verses, uth, key: str, base_offs
                 if joined_ok(toks, suras):
                     joined += 1
                     continue
+
                 if index.flat(toks):
                     worst = worst or "مسافة ناقصة/حدود كلمات"
                 else:
@@ -405,6 +466,7 @@ def check_entry(text: str, index: Index, suras, verses, uth, key: str, base_offs
                 "offset": base_offset + a,
             })
     short["spans"] = len(spans)
+    short["anchored"] = anchored_ok
     short["fragment"] = frag_ok
     short["joined"] = joined
     return rows, short
