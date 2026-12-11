@@ -136,61 +136,11 @@ jobs:
           profile: pixel_5
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          # 2026-12-11: الaction بيشغل كل سطر في sh -c لوحده، فالمتغيرات والدوال مش بتعيش من سطر لسطر
+          # (وقعنا فيها مرتين: BOOTED فاضي، و APK فاضي => adb: filename doesn't end .apk).
+          # الحل الجذري: السكربت كله في ملف واحد tools/emulator_measure.sh وبيتشغل في شل واحد.
           script: |
-            set -x
-            # 2026-12-11: الرن الثاني فشل بخطأ صياغة عندي، مش عند الرانر: الـaction بيشغّل كل سطر
-            # من الـscript في `sh -c` لوحده، فحلقة for متعددة السطور بتتقطع. الحل: كل بناء في سطر واحد.
-            # والمحاكي أصلاً بيقلع (Boot completed in 38450 ms) وadb بيشتغل — فالانتظار ده شبكة أمان فقط.
-            adb devices -l
-            # كل سطر في sh -c لوحده، فالمتغيّر BOOTED مش بيعيش للسطر اللي بعده — بنكتبه في ملف.
-            echo 0 > /tmp/booted; for i in $(seq 1 120); do b="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"; if [ "$b" = "1" ]; then echo 1 > /tmp/booted; break; fi; sleep 5; done; echo "BOOT_COMPLETED=$(cat /tmp/booted) after $((i*5))s"
-            adb devices -l
-            if [ "$(cat /tmp/booted)" != "1" ]; then echo "EMULATOR_NOT_BOOTED — لا قياس، الأجهزة فوق"; exit 1; fi
-            APK="$(ls out/zad-ciTest-*.apk | head -1)"
-            adb install -r "$APK" || { adb kill-server; adb start-server; adb wait-for-device; adb install -r "$APK"; }
-            adb shell pm list packages | grep "$APP_ID"
-
-            tap_text() {
-              want="$1"
-              i=0
-              while [ "$i" -lt 8 ]; do
-                adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-                adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
-                xy="$(python3 tap.py "$want")"
-                if [ -n "$xy" ]; then adb shell input tap $xy; return 0; fi
-                adb shell input swipe 540 1700 540 700 300
-                sleep 1
-                i=$((i + 1))
-              done
-              echo "NOT FOUND: $want"
-              return 1
-            }
-
-            # Cold start, timed by the platform
-            adb shell am force-stop "$APP_ID"
-            adb logcat -c
-            adb shell am start -W -n "$APP_ID/.MainActivity" | tee start.txt
-            sleep 25
-            adb shell dumpsys meminfo "$APP_ID" > meminfo-home.txt
-            adb shell dumpsys meminfo "$APP_ID" | grep -E "TOTAL PSS|TOTAL RSS|Java Heap|Native Heap" | tee meminfo-home.txt
-            adb exec-out screencap -p > 01-home.png
-            adb shell uiautomator dump /sdcard/ui.xml && adb pull /sdcard/ui.xml ui-home.xml || true
-
-            # Settings
-            tap_text "الإعدادات" && sleep 4 && adb exec-out screencap -p > 02-settings.png \
-              && adb shell uiautomator dump /sdcard/ui.xml && adb pull /sdcard/ui.xml ui-settings.xml || true
-            adb shell input keyevent KEYCODE_BACK; sleep 2
-
-            # Page mushaf
-            tap_text "المصحف بالصفحات" && sleep 6 && adb exec-out screencap -p > 03-mushaf.png \
-              && adb shell uiautomator dump /sdcard/ui.xml && adb pull /sdcard/ui.xml ui-mushaf.xml || true
-            adb shell dumpsys meminfo "$APP_ID" > meminfo-mushaf.txt
-            adb shell dumpsys meminfo "$APP_ID" | grep -E "TOTAL PSS|TOTAL RSS" | tee -a meminfo-mushaf.txt
-
-            # Anything that crashed is evidence, not noise
-            adb logcat -d -s AndroidRuntime:E ZAD:V *:F | tail -200 > logcat.txt || true
-            ls -l *.png *.txt 2>/dev/null
-
+            bash tools/emulator_measure.sh
       - name: Collect measurements
         if: always()
         uses: actions/upload-artifact@v4

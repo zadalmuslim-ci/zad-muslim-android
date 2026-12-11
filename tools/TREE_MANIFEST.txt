@@ -1,6 +1,6 @@
 76388a88f68451559029ca05cb64c8370dc62ce1d0dd2343c597ae1b5aca35cc  ./.github/workflows/ci-apk.yml
 3f3eca57d096979e8a0a22a2c694e30e243097cf86702296023e89fbf8c24f5e  ./.github/workflows/ci.yml
-aaa72dc97feaaec4cfe5fcd9459e4ecc8f6c5eccff47a2f0dcc576adf7add36c  ./.github/workflows/emulator.yml
+49c010c0cf20a97bc103886afaaec294d78581480f8ca1db55abf4bb9ac17fae  ./.github/workflows/emulator.yml
 28167e16e18a49d20ebaccd9743f4d83b9e892c677dcd8655a49a5a3409d5521  ./.github/workflows/gates.yml
 c17818f5259bbfab83527a3356ab226999fde85cdac440e6b23837f6eec12269  ./.github/workflows/measures.yml
 f7a56b4d4571d284c19fc3d75f6790a7c3ed614b59c6af8709c5a2dccefe29ec  ./.github/workflows/motion.yml
@@ -1281,6 +1281,7 @@ f1d2b3cc570a9306a8e8c46768892a4d3dab4acdcff71009c930d405df707091  ./tools/corpus
 cd10edd9ed7e54630b1958c1fe2a7003918638e02c161e71120238dfe3554525  ./tools/direct_shape.py
 cdf1137e7f96080dc22b30461c5dee533dcc35c403e79902ac7295245ca0aa3f  ./tools/direct_shape2.py
 d0295a287f2690634425b3a2ea6ac3f706a9a561a488456be352d6b7c2bdf17c  ./tools/dupcheck.py
+94642de27802507c0d80a1bd71ed31a04b9c80a29724efd336d6d94efa295dff  ./tools/emulator_measure.sh
 dc19c33c6c3c6cba78ecab352ec65abed11296e67d727b6df59f285f6cfd65a9  ./tools/evidence_gate.py
 63ae2a31c99f5249b98bade979007881ee20338c2191bfa24ab9217137df84be  ./tools/export2.py
 540df3c1164fc10f496575737332185ed8466e478e3d92331b61e0691dfbdfa7  ./tools/extract_first.py
