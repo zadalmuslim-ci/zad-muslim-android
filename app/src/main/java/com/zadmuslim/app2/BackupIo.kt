@@ -166,12 +166,12 @@ object BackupIo {
             val ref = rest.substringAfter(":", "")
             if (book.isEmpty()) continue
             // 2026-12-11 (red team): مفتاح جاي من الملف = مسار محتمل؛ المخزن بيرفضه، ونسجّل الرفض صريحًا.
-            if (!CryptoStore.nameOk(Notes.key(book, ref))) { ErrLog.log("BAK", "note key refused: " + LogRedact.clean(name).take(80)); refused++; continue }
+            if (!noteNameOk(name)) { ErrLog.log("BAK", "note key refused: " + LogRedact.clean(name).take(80)); refused++; continue }
             if (!Guard.safe("bak-apply-note", false) { Notes.write(book, ref, value) }) refused++
         }
         for ((name, value) in merged.readers) {
             if (local.readers[name] == value) continue
-            if (!CryptoStore.nameOk(name)) { ErrLog.log("BAK", "reader key refused: " + LogRedact.clean(name).take(80)); refused++; continue }
+            if (!readerNameOk(name)) { ErrLog.log("BAK", "reader key refused: " + LogRedact.clean(name).take(80)); refused++; continue }
             // إعدادات القارئ بتتكتب على نفس المفتاح؛ النسخة اللي في ذاكرة العملية بتتحدّث مع أول إعادة فتح.
             Guard.safe("bak-apply-reader", Unit) { applyReader(name, value) }
         }
@@ -200,9 +200,28 @@ object BackupIo {
         return out
     }
 
+    /* 2026-12-11 (red team، 1-B): التحقق عند الحدود. المخزن بيقبل كل اسم الكود بينتجه، والتحقق الضيق هنا
+       على الأسماء الوحيدة غير الموثوقة: اللي جاية من ملف نسخة احتياطية. العائلات المعلنة بس، وأى اسم تانى
+       بيترفض بعدّ ورسالة — فمفيش ملف مستورد يقدر يكتب فوق `state` أو `prayer` أو أى حالة حقيقية. */
+    fun readerNameOk(name: String): Boolean = when {
+        name == "rf" || name == "rn" -> true
+        name.startsWith("rb_") || name.startsWith("rp_") -> name.length > 3 && CryptoStore.nameOk(name)
+        else -> false
+    }
+
+    /** `note:<book>:<ref>` بعائلاتها: الجزئين مش فاضيين، والاسم كله صالح. */
+    fun noteNameOk(name: String): Boolean {
+        if (!name.startsWith("note:")) return false
+        val rest = name.removePrefix("note:")
+        val book = rest.substringBefore(":")
+        val ref = rest.substringAfter(":", "")
+        if (book.isEmpty() || ref.isEmpty()) return false
+        return CryptoStore.nameOk(name)
+    }
+
     /** كتابة إعداد قارئ واحد (rf · rn · rb_* · rp_*). العائلة معلنة في BackupSchema.DYNAMIC_WRITE_SITES. */
     private fun applyReader(name: String, value: String) {
-        if (!CryptoStore.nameOk(name)) { ErrLog.log("BAK", "reader key refused: " + LogRedact.clean(name).take(80)); return }
+        if (!readerNameOk(name)) { ErrLog.log("BAK", "reader key refused: " + LogRedact.clean(name).take(80)); return }
         CryptoStore.writeAsync(name, value.toByteArray(Charsets.UTF_8))
     }
 
