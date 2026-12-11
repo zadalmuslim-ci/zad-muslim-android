@@ -20,7 +20,7 @@ K = APP + "%s.kt"
 
 FILES = [
     K % "Security", K % "BackupIo", K % "ReaderSurface", K % "ContentScreen",
-    K % "MushafPack", K % "MushafPageImage", K % "QuranScreens", K % "WhereAmIScreen",
+    K % "Packs", K % "MushafPack", K % "MushafPageImage", K % "QuranScreens", K % "WhereAmIScreen",
     K % "SelfCheckScreen", K % "MainActivity",
     "tools/gates.py", "tools/gate/gate_core.py", "tools/reach_map.py",
     ".github/workflows/verify.yml", ".github/workflows/ci.yml",
@@ -29,6 +29,7 @@ FILES = [
 
 def load(root):
     out = {}
+    out["__root__"] = root
     for rel in FILES:
         p = os.path.join(root, rel)
         out[rel] = io.open(p, encoding="utf-8", errors="replace").read() if os.path.isfile(p) else None
@@ -466,6 +467,221 @@ CANARY = {
     "R18": (".github/workflows/verify.yml", "    steps:", "    steps:\n      - run: ./gradlew assembleRelease || true"),
     "R19": (".github/workflows/ci.yml", "cancel-in-progress: false", "cancel-in-progress: true"),
 }
+
+
+# ───────────────────────── ٢٠ · بوابة بتقول PASS وهي ما قاستش ─────────────────────────
+NOT_MEASURED = ("مفيش قياس", "غير مقيس", "not measured", "الشجرة دي صناعية", "مش قادرة تقيس")
+# بوابات مستقلة عن الشجرة بطبيعتها (بتقرا الملف نفسه، مش الشجرة)
+TREE_FREE = {"G108"}
+
+
+def R20(f):
+    """بوابة ما بتقولش PASS وهي معلنة إنها ما قاستش — لا بالنص ولا بالسلوك."""
+    src = need(f, "tools/gates.py")
+    import re as _re
+    lies = []
+    for m in _re.finditer(r'return True,\s*"([^"]*)"', src):
+        msg = m.group(1)
+        if any(p in msg for p in NOT_MEASURED):
+            lies.append(msg[:60])
+    if lies:
+        return False, "نصوص PASS بتعلن إنها ما قاستش: " + " · ".join(lies[:3])
+
+    # سلوكيًا: شغّل كل بوابة على شجرة فاضية — أي PASS يعني البوابة ما بتقيسش وجود المدخل
+    import tempfile, importlib.util, sys as _sys
+    empty = tempfile.mkdtemp()
+    saved = _sys.path[:]
+    root = f.get("__root__", ".")
+    _sys.path.insert(0, os.path.join(root, "tools"))
+    try:
+        spec = importlib.util.spec_from_file_location("gates_probe", os.path.join(root, "tools", "gates.py"))
+        g = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(g)
+    except BaseException as e:  # noqa: BLE001
+        return False, "gates.py مش بيتحمّل: " + str(e)[:60]
+    finally:
+        _sys.path[:] = saved
+    passing = []
+    for gid, name, fn in g.GATES:
+        if gid in TREE_FREE:
+            continue
+        try:
+            ok, _d = fn(empty)
+        except BaseException:  # noqa: BLE001
+            continue
+        if ok is True:
+            passing.append(gid)
+    if passing:
+        return False, "بوابات PASS على شجرة فاضية (%d): %s" % (len(passing), " ".join(passing))
+    return True, "صفر بوابة بتعدّي بلا مدخل · صفر نص PASS بيعلن إنه ما قاسش"
+
+
+# ───────────────────────── ٢٢ · حالة مشتركة بلا @Volatile ─────────────────────────
+def R22(f):
+    """كل `var` في `object Data` موسوم `@Volatile`، و`hij` كمان."""
+    t = need(f, K % "MainActivity")
+    i = t.find("object Data {")
+    if i < 0:
+        return False, "مفيش object Data"
+    j = t.find("\n", i)
+    line = t[i:j if j > 0 else len(t)]
+    import re as _re
+    decls = [d for d in line.split(";") if _re.search(r"\bvar\s", d)]
+    bare = [d.strip()[:40] for d in decls if "@Volatile" not in d]
+    if bare:
+        return False, "متغيّرات بلا @Volatile في object Data: %d — %s" % (len(bare), bare[0])
+    if "var " not in line:
+        return False, "object Data بقى بلا أي var — البوابة مش قادرة تقيس"
+    return True, "object Data: كل var موسوم @Volatile (%d)" % line.count("@Volatile")
+
+
+# ───────────────────────── ٢٣ · المخزن بيتحقق من ready ─────────────────────────
+def R23(f):
+    """`read` و`commit` بيرجّعوا حالة فارغة قبل `init`، مش استثناء."""
+    t = need(f, K % "Security")
+    r = code(body(t, "fun read(name: String)") or "")
+    c = code(body(t, "private fun commit(") or "")
+    if "if (!ready) return null" not in r:
+        return False, "read بلا حارس ready"
+    if "if (!ready) return false" not in c:
+        return False, "commit بلا حارس ready"
+    if not order(r, "if (!ready) return null", "File(dir"):
+        return False, "حارس read بعد استخدام dir"
+    return True, "read/commit بيرجّعوا قبل أي لمس لـdir"
+
+
+# ───────────────────────── ٢٤ · قناة الباك بتتقفل عند الفشل ─────────────────────────
+def R24(f):
+    """كل دالة في `Packs` بتفتح `ZpkReader`: كل مسار فشل بعد الفتح بيقفل القناة."""
+    t = need(f, K % "Packs")
+    leaks, checked, seen = [], 0, set()
+    idx = 0
+    while True:
+        i = t.find("ZpkReader.open(", idx)
+        if i < 0:
+            break
+        idx = i + 1
+        j = t.rfind("fun ", 0, i)
+        k = t.find("{", i)
+        if j < 0 or k < 0:
+            continue
+        sig = t[j:k]
+        if sig in seen:
+            continue
+        seen.add(sig)
+        ob = body(t, sig)
+        if not ob:
+            continue
+        checked += 1
+        tail = ob[ob.find("ZpkReader.open("):]
+        returns = tail.count("return@packTry null") + tail.count("return@orNull null")
+        closes = tail.count("close()")
+        if returns > closes:
+            name = sig.split("(")[0].replace("fun", "").strip()
+            leaks.append("%s: %d مسار فشل · %d close()" % (name, returns, closes))
+    if not checked:
+        return None, "مفيش دالة بتفتح ZpkReader — مفيش حاجة تتقاس"
+    if leaks:
+        return False, "تسريب قناة: " + " · ".join(leaks)
+    return True, "%d دالة بتفتح قناة — كل مسار فشل بعد الفتح بيقفل" % checked
+
+
+GATES.extend([
+    ("R20", "بوابة ما بتقولش PASS وهي ما قاستش", R20),
+    ("R22", "object Data: كل var موسوم @Volatile", R22),
+    ("R23", "المخزن بيتحقق من ready", R23),
+    ("R24", "قناة الباك بتتقفل عند الفشل", R24),
+])
+
+CANARY.update({
+    "R20": ("tools/gates.py", 'if __name__ == "__main__":',
+            'def _lie(root):\n    return True, "\u063a\u064a\u0631 \u0645\u0642\u064a\u0633: \u0645\u0641\u064a\u0634 \u0645\u0644\u0641\u0627\u062a"\n\n\nif __name__ == "__main__":'),
+    "R22": (K % "MainActivity", "@Volatile var content", "var content"),
+    "R23": (K % "Security", "        if (!ready) return null\n", ""),
+    "R24": (K % "Packs",
+            'no usable manifest for $id \u2014 pack not opened"); error = PackFault.MANIFEST; runCatching { r.close() }; return@packTry null',
+            'no usable manifest for $id \u2014 pack not opened"); error = PackFault.MANIFEST; return@packTry null'),
+})
+
+# ───────────────────────── ٢١ · تسجيل البوابات نفسه ─────────────────────────
+def R21(f):
+    """`tools/gates.py`: كل بوابة مسجّلة لها كاناري، مفيش معرّف مكرر، ومفيش تسجيل بعد نقطة الدخول.
+
+    G108 بيحسب `GATES.append((` بس، فباقي التسجيلات (`GATES.extend([...])` والقائمة الأولية)
+    مش داخلة في العدّ: بيقول «المكتوب=47 · المسجّل=97» وبيعُدّ نفسه ناجحًا. البوابة دي بتقرا
+    كل أشكال التسجيل، وبتطلب كاناري لكل معرّف — وهو اللي G108 ما بيفحصهوش أبدًا.
+    """
+    import re as _re
+    src = need(f, "tools/gates.py")
+    marker = 'if __name__ == "__main__":'
+    if marker not in src:
+        return False, "مفيش نقطة دخول في gates.py — مش قادر أفحص"
+    head, after = src.rsplit(marker, 1)
+
+    def ids_in(block):
+        return _re.findall(r'\("(G\d+)"\s*,', block)
+
+    def brace_block(text, start):
+        """من أول '{' بعد start لحد قوسه المقابل."""
+        i = text.find("{", start)
+        if i < 0:
+            return ""
+        d = 0
+        for k in range(i, len(text)):
+            if text[k] == "{":
+                d += 1
+            elif text[k] == "}":
+                d -= 1
+                if d == 0:
+                    return text[i:k + 1]
+        return text[i:]
+
+    reg = _re.findall(r'GATES\.append\(\("(G\d+)"', head)
+    def bracket_block(text, start):
+        """من أول '[' بعد start لحد قوسه المقابل — مش أول ']' في أول العمود."""
+        i = text.find("[", start)
+        if i < 0:
+            return ""
+        d = 0
+        for k in range(i, len(text)):
+            if text[k] == "[":
+                d += 1
+            elif text[k] == "]":
+                d -= 1
+                if d == 0:
+                    return text[i:k + 1]
+        return text[i:]
+
+    for m in _re.finditer(r'GATES\.extend\(', head):
+        reg += ids_in(bracket_block(head, m.end()))
+    for m in _re.finditer(r'^GATES = ', head, flags=_re.M):
+        reg += ids_in(bracket_block(head, m.end()))
+    dead = _re.findall(r'GATES\.append\(\("(G\d+)"', after)
+
+    # الكاناري بيتكتب بشكلين: CANARY["Gx"] = ... أو مفتاح جوه CANARY = { / CANARY.update({.
+    # العدّ سطري عن قصد: عدّ الأقواس بيتلغبط لأن نصوص الكاناري نفسها فيها أقواس كوتلن.
+    can = set(_re.findall(r'CANARY\["(G\d+)"\]\s*=', src))
+    can |= set(_re.findall(r'^\s*"(G\d+)"\s*:', src, flags=_re.M))
+
+    if not reg:
+        return False, "صفر تسجيل مقروء — البوابة مش قادرة تقيس"
+    if dead:
+        return False, "تسجيل بعد نقطة الدخول (عمره ما بيتنفّذ): " + " · ".join(sorted(set(dead)))
+    dupes = sorted(set(i for i in reg if reg.count(i) > 1))
+    if dupes:
+        return False, "معرّفات مكرّرة: " + " · ".join(dupes)
+    missing = sorted(set(reg) - can)
+    if missing:
+        return False, "%d بوابة بلا كاناري (ما ينفعش نعرف لو بتكشف): %s" % (len(missing), " · ".join(missing))
+    orphan = sorted(can - set(reg))
+    if orphan:
+        return False, "كاناري لبوابة مش مسجّلة: " + " · ".join(orphan)
+    return True, "مسجّل=%d · كاناري=%d · مكرّر=0 · ميت=0" % (len(set(reg)), len(can))
+
+
+GATES.append(("R21", "تسجيل البوابات: كل مسجّل له كاناري، مفيش مكرر ولا ميت", R21))
+
+CANARY["R21"] = ("tools/gates.py", 'CANARY["G99"] = [', '_UNUSED_G99_CANARY = [')
 
 
 def run(root):

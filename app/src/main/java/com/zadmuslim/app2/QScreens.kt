@@ -22,11 +22,19 @@ fun SurahSearch() {
         OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth().testTag("qsearch"), singleLine = true, label = { Text("ابحث في السور أو رقم السورة…") }, textStyle = AppFont.fieldTextStyle())
         // V93: نتائج البحث كانت نص ساكن — بتدور على سورة ومافيش طريقة تفتحها، مع إن بند «بحث» في الدوك بيفتح الشاشة دي
         // بالذات. دلوقتي كل صف بيفتح السورة نفسها بـNav.go("surah", n)، وله تاج مستقل للاختبار.
+        // الفلترة متزامنة (remember(q)) فمفيش حالة تحميل هنا: N/A بسبب مكتوب، مش سبينر وهمي.
+        ZadListState(
+            count = hits.size,
+            modifier = Modifier.fillMaxSize(),
+            emptyTitle = if (q.isBlank()) "اكتب اسم سورة أو رقمها" else "مفيش سورة بالاسم ده",
+            emptyBody = if (q.isBlank()) null else "جرّب جزء من الاسم أو رقم السورة",
+        ) {
         LazyColumn(Modifier.fillMaxSize()) { items(hits.size, key = { i -> hits[i] }) { i -> val n = hits[i]; val s = Data.quran.getOrNull(n - 1) ?: return@items
             ListItem(
                 modifier = Modifier.zadFieldGlass().clickable { Nav.go("surah", n) }.testTag("qsearch_hit_$n"),
                 headlineContent = { Text(ar("$n. ${s.name}")) },
                 supportingContent = { Text(ar("${s.type} • ${s.total}")) }) } }
+        }
     }
 }
 

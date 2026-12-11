@@ -13,3 +13,7 @@ icons_identity	ZadDesign.kt	fun identity(id: String): Int
 icons_section	ZadDesign.kt	fun section(id: String): Int?
 field_glass	Glass.kt	fun Modifier.zadFieldGlass(
 dialog_glass	QuranScreens.kt	Modifier.zadFieldGlass(radiusDp = 22)
+state_list_component	ZadStates.kt	fun ZadListState(
+state_order	ZadStates.kt	loading -> ZadStateKind.LOADING
+state_wired_libsearch	LibTextSearch.kt	ZadListState(
+state_wired_qsearch	QScreens.kt	ZadListState(

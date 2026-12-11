@@ -4453,7 +4453,7 @@ def _apple_tool(root, cid, label):
     spec = os.path.join(root, "app", "src", "main", "java", "com", "zadmuslim", "app2", "DesignSpec.kt")
     real = os.path.isfile(spec) and "TOUCH_TARGET_DP" in rd(spec)
     if not real:
-        return True, "عطل مزروع اتمسك · الشجرة دي صناعية فمفيش قياس حقيقي هنا"
+        return None, "الشجرة دي صناعية: البوابة مزروعة عمدًا، مفيش قياس حقيقي — N/A مش PASS"
     r2 = subprocess.run([sys.executable, tool, root, "--only", cid], capture_output=True, text=True)
     line = [l for l in (r2.stdout or "").splitlines() if l.startswith(cid)]
     detail = line[0].split("—", 1)[-1].strip() if line else ""
@@ -4564,7 +4564,7 @@ def G91(root):
     spec = os.path.join(root, "app", "src", "main", "java", "com", "zadmuslim", "app2", "DesignSpec.kt")
     _need = ("PAGE_TEXT_W_F", "PAGE_TEXT_TOP_F", "PAGE_INSET_DP", "PAGE_PAD_DP", "PAGE_BOX_H_F", "ROW_MIN_DP")
     if not (os.path.isfile(spec) and all(n in rd(spec) for n in _need)):
-        return True, "٦ أعطال مزروعة اتمسكت · الشجرة دي صناعية فمفيش قياس حقيقي هنا"
+        return None, "الشجرة دي صناعية: ٦ أعطال مزروعة، مفيش قياس حقيقي — N/A مش PASS"
     r2 = subprocess.run([sys.executable, tool, root], capture_output=True, text=True)
     lines = [l for l in (r2.stdout or "").splitlines() if l[:2] in _HERO_IDS]
     if r2.returncode != 0:
@@ -4685,7 +4685,7 @@ def G95(root):
     bak = os.path.join(root, "app", "src", "main", "java", "com", "zadmuslim", "app2", "Backup.kt")
     if not (os.path.isfile(bak) and "decodeLenient" in rd(bak)):
         # شجرة صناعية مفيهاش مسار الترحيل: الحقن هنا بيختبر ملفات ناقصة مش السلوك.
-        return True, "الشجرة دي صناعية فمفيش قياس حقيقي هنا (الأداة بتقيس الأربع ملفات كاملة)"
+        return None, "الشجرة دي صناعية: الأداة بتقيس الأربع ملفات كاملة، مفيش قياس — N/A مش PASS"
     for cid in _BAK_IDS:
         r = subprocess.run([sys.executable, tool, root, "--inject", cid], capture_output=True, text=True)
         if r.returncode != 0:
@@ -4746,7 +4746,7 @@ def G94(root):
             return False, "عطل مزروع %s مش متمسك: %s" % (cid, last[-1][:140] if last else "")
     haptic = os.path.join(root, "app", "src", "main", "java", "com", "zadmuslim", "app2", "ZadHaptic.kt")
     if not (os.path.isfile(haptic) and "ZadBottomAction" in rd(haptic)):
-        return True, "٤ أعطال مزروعة اتمسكت · الشجرة دي صناعية فمفيش قياس حقيقي هنا"
+        return None, "الشجرة دي صناعية: ٤ أعطال مزروعة، مفيش قياس حقيقي — N/A مش PASS"
     r2 = subprocess.run([sys.executable, tool, root], capture_output=True, text=True)
     lines = [l for l in (r2.stdout or "").splitlines() if l[:2] in _CTA_IDS]
     if r2.returncode != 0:
@@ -4811,7 +4811,7 @@ def G96(root):
         return False, "الأداة ناقصة: " + " · ".join(missing or ["--inject"])
     audit = os.path.join(root, "app", "src", "main", "java", "com", "zadmuslim", "app2", "BatteryAudit.kt")
     if not (os.path.isfile(audit) and "object BatteryAudit" in rd(audit)):
-        return True, "الشجرة دي صناعية فمفيش قياس حقيقي هنا (الأداة بتقيس BatteryAudit كامل)"
+        return None, "الشجرة دي صناعية: الأداة بتقيس BatteryAudit كامل، مفيش قياس — N/A مش PASS"
     for cid in _BAT_IDS:
         r = subprocess.run([sys.executable, tool, root, "--inject", cid], capture_output=True, text=True)
         if r.returncode != 0:
@@ -4945,6 +4945,11 @@ def G99(root):
     """كل موديول له نداء مباشر من ملف تاني، أو مسجّل بالاسم كقرار في INTEGRATION_BASELINE.tsv."""
     if _reach is None:
         return False, "reach_map مش موجود/مش بيتحمّل"
+    # 2026-12-11 (red team، R20): شجرة بلا ملفات مصدر كانت بتطلع PASS — «كل موديول له مستهلك»
+    # على صفر موديول مش قياس. N/A، مش نجاح.
+    import glob as _glob
+    if not _glob.glob(os.path.join(root, "**", "*.kt"), recursive=True):
+        return None, "مفيش ملفات .kt في الشجرة — N/A مش PASS"
     return _reach.gate_direct(root)
 
 
@@ -5190,23 +5195,43 @@ GATES.append(("G107", "العنوان معزول عن المتن: صفر عنو�
 # `gates.py` نفسه ويقارن: كل تسجيل لازم يكون قبل `if __name__`.
 # ─────────────────────────────────────────────────────────────────────────────────────────────
 def G108(root):
-    """صفر بوابة ميتة: كل GATES.append مكتوب قبل نقطة الدخول، وعدد المسجّل وقت التشغيل = عدد المكتوب."""
+    """صفر بوابة ميتة: كل تسجيل (append · extend · القائمة الأولية) قبل نقطة الدخول،
+    وكل بوابة مسجّلة لها كاناري، ومفيش مسجّل ناقص.
+
+    2026-12-11 (قرار المالك): النسخة القديمة كانت بتعدّ `GATES.append` بس (٤٧) وتعلن إنها
+    فحصت كل التسجيلات (٩٧) — ١٥ تسجيل بـ`extend` و٣٥ في القائمة الأولية كانوا خارج العدّ،
+    وشرط الفشل `47 - 47` بيساوي صفر دايمًا فالبوابة ماكانتش تقدر تفشل. نفس نمط ciTest:
+    تقرير أخضر وهو مش بيقيس. العدّ بقى على كل أشكال التسجيل، والفشل بقى ممكن فعلًا."""
     src = rd(os.path.abspath(__file__))
     marker = 'if __name__ == "__main__":'
     if marker not in src:
         return False, "مفيش نقطة دخول في gates.py — مش قادر أفحص"
-    # rsplit مش split: النص الحرفي بيظهر جوه دالة الفحص نفسها، فالتقسيم على أول ظهور بيحسب كل حاجة بعدها.
     head, after = src.rsplit(marker, 1)
-    dead = re.findall(r'GATES\.append\(\("([A-Za-z0-9_]+)"', after)
-    written = len(re.findall(r'GATES\.append\(\(', head))
-    # المسجّل وقت التشغيل لازم يغطي المكتوب قبل نقطة الدخول (الأولية في GATES = [...] مش append).
-    missing = written - len([g for g in GATES if g[0] in re.findall(r'GATES\.append\(\("([A-Za-z0-9_]+)"', head)])
+
+    def forms(t):
+        return (re.findall(r'GATES\.append\(\("([A-Za-z0-9_]+)"', t)
+                + re.findall(r'GATES\.extend\(\[\("([A-Za-z0-9_]+)"', t)
+                + re.findall(r'^\s{4}\("([A-Za-z0-9_]+)",\s*"', t, re.M))
+
+    dead = forms(after)
+    written = forms(head)
+    reg = [g[0] for g in GATES]
+    missing = [n for n in written if n not in reg]
+    nocanary = sorted({g for g in reg if g not in CANARY})
+    dups = sorted({n for n in reg if reg.count(n) > 1})
     if dead:
         return False, ("بوابات مسجّلة بعد نقطة الدخول (مش بتتنفّذ أبدًا): " + " · ".join(dead)
-                       + " · المكتوب قبلها=%d · المسجّل=%d" % (written, len(GATES)))
-    if missing > 0:
-        return False, "%d بوابة مكتوبة قبل نقطة الدخول ومش مسجّلة وقت التشغيل" % missing
-    return True, "المكتوب=%d · المسجّل=%d · مسجّلة_بعد_نقطة_الدخول=0" % (written, len(GATES))
+                       + " · المكتوب قبلها=%d · المسجّل=%d" % (len(written), len(reg)))
+    if missing:
+        return False, "%d بوابة مكتوبة قبل نقطة الدخول ومش مسجّلة وقت التشغيل: %s" % (
+            len(missing), " · ".join(missing[:6]))
+    if dups:
+        return False, "بوابات مسجّلة أكتر من مرة: " + " · ".join(dups)
+    if nocanary:
+        return False, "%d بوابة بلا كاناري (ما ينفعش نعرف لو بتكشف): %s" % (
+            len(nocanary), " · ".join(nocanary))
+    return True, ("المكتوب=%d · المسجّل=%d · كاناري=%d · مسجّلة_بعد_نقطة_الدخول=0"
+                  % (len(written), len(reg), len(CANARY)))
 
 
 GATES.append(("G108", "صفر بوابة ميتة: كل تسجيل قبل نقطة الدخول ومسجّل وقت التشغيل", G108))

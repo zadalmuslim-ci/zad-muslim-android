@@ -108,7 +108,7 @@ object Packs {
         val parsed = if (m.isFile) Guard.safe("manifest:" + id, null as Map<String, String>?) {
             SafeRead.bytesOrNull(m, SafeRead.MAX_MANIFEST)?.let { zpk.ZpkReader.parseManifest(it.toString(Charsets.US_ASCII)) }
         } else null
-        if (parsed == null) { ErrLog.log("PACKS", "no usable manifest for $id — pack not opened"); error = PackFault.MANIFEST; return@packTry null }
+        if (parsed == null) { ErrLog.log("PACKS", "no usable manifest for $id — pack not opened"); error = PackFault.MANIFEST; runCatching { r.close() }; return@packTry null }
         r.setManifest(parsed)
         r
     }

@@ -521,6 +521,7 @@ object CryptoStore {
     fun write(name: String, plain: ByteArray): Boolean = commit(name, plain, "enc-write")
 
     private fun commit(name: String, plain: ByteArray, tag: String): Boolean {
+        if (!ready) return false
         if (!nameOk(name)) { ErrLog.log("STATE", tag + ": refused name " + LogRedact.clean(name).take(80)); return false }
         if (SafeMode.on || KeyHolder.readOnly) return false
         val key = diskName(name)
@@ -546,6 +547,9 @@ object CryptoStore {
     }
     /** 2026-12-11: الـAAD هو اسم الملف (F4)، والعدّاد جوّه البلوب (F4)، والفشل بيتحفظ وبيتسجل (F11). */
     fun read(name: String): ByteArray? {
+        // 2026-12-11 (red team): `dir` هو lateinit؛ أي نداء قبل init كان بيرمي
+        // UninitializedPropertyAccessException بدل ما يرجّع «مفيش حالة».
+        if (!ready) return null
         /* 2026-12-11 (red team، المصرف التالت، كان مفتوح لحد هنا): الحراسة كانت على `commit` بس. `read`
            كانت لسه بتحوّل الاسم مسارًا: `read("../zad_corpus.pack")` بيفتح ملف بره المجلد، والاسم المتخزن
            في `stale/` محمي، لكن **المصدر** مش محمي — ولما الفك يفشل `keepStale` بينقل الملف من مكانه.

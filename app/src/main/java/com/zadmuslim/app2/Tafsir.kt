@@ -7,9 +7,18 @@ import zadcore.Jx
 import zadcore.Json
 
 /**
- * آية بآية tafsir from the shipped data files (proof-contract items ٢٣ الجلالين and ٢٤ معالم التنزيل):
- *  data/tafsir_jalalayn.js -> DB.tafsir_jalalayn={"1:2":"…"} (1,955,809 bytes, "نص حرفي كامل" per its own header)
- *  data/tafsir_baghawi.js  -> DB.tafsir_baghawi={"1:1":"…"}  (7,436,687 bytes, OpenITI JK000464-ara1)
+ * آية بآية tafsir: `data/tafsir_jalalayn.js` -> DB.tafsir_jalalayn={"1:2":"…"} و
+ * `data/tafsir_baghawi.js` -> DB.tafsir_baghawi={"1:1":"…"}.
+ *
+ * منين بيتقروا — ده اللي التعليق القديم كان بيغلط فيه: مش من `zadlib_apk.pack` (باك متقاعد، مش مشحون).
+ * `book()` بينادي `BookPack.volumeJs`، وده بيدوّر بالترتيب: الباكات المفتوحة (oi_new6 · fatawa_plain ·
+ * كوربس المستخدم لو مستورد) وبعدهم نسخة `assets/vol/data/`. يعني:
+ *  - مستخدم مستورد `zad_corpus.pack`: النسخة اللي جوّه الكوربس هي اللي بتظهر.
+ *  - مستخدم مش مستورد: نسخة الـasset هي اللي بتظهر.
+ * فأي تحديث لتفسير لازم يروح للاتنين — الأداة `tools/pack_update.py` بتعمل الاتنين في تشغيل واحد.
+ *
+ * الأحجام هنا **مقيسة من الملفات نفسها** (2026-12-11: الجلالين 2,804,465 · البغوي 38,342,292) وبتتغير
+ * لما المحتوى يتحدث — المرجع هو البصمات في `Integrity.VOL_FILES` مش رقم في تعليق.
  * Parsed on first open, off the main thread, cached; no text is written by hand.
  */
 object Tafsir {
