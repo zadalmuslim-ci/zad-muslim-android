@@ -178,6 +178,14 @@ object Oi {
 
     /** Sections of one volume: DB.oi["<key><n>"]=[[title, text], ...] from "<key><NN>.lzma", or a single-file book
      *  held in DB.fiqhBooks["<sub>"]={secs:[{t,x}]} inside "<key>.lzma". */
+    /** مراسي `ms01`…`ms172` جوّه متن السير: مش في ملف المصدر ولا ليها حواشي، فهي علامات معلّقة
+     *  بتظهر للمستخدم نصًا («أحداثms01سيرة»). بتتشال وتتحول لمسافة، لأنها كانت فاصل كلمة،
+     *  وبعدها المسافات المزدوجة بتتوحّد. مقتصرة على السير: أي كتاب تاني مش متأثر. */
+    private val MS_ANCHOR = Regex("ms\\d+")
+    fun stripAnchors(text: String): String =
+        if (!text.contains("ms")) text
+        else MS_ANCHOR.replace(text, " ").replace(Regex(" {2,}"), " ")
+
     fun sections(book: OiBook, volId: Int): List<BookSection>? {
         val k = partKey(book, volId)
         val js = lz(volumePath(book, volId))
@@ -188,6 +196,7 @@ object Oi {
             val key = OiPaths.dbKeys(book, volId).firstOrNull { js.contains("oi[\"$it\"]") } ?: return null
             val secs = Books.sections(js, "oi[\"$key\"]") ?: return null
             if (book.key == "dalil140") return secs.map { BookSection(dalilTitle(it.title, it.text), it.text) }
+            if (book.cat == "sira") return secs.map { BookSection(it.title, stripAnchors(it.text)) }
             return secs
         }
         val single = lz("data/oi_lz/$k.lzma") ?: return null
