@@ -194,6 +194,25 @@ def classify_pair(q: str, t: str) -> str | None:
 # متصلة مع المصحف. اللي مالوش دليل بيتسجّل «مش اقتباس» بعدد — مش بيتشال بصمت.
 QUOTE_MIN_RUN = 5
 
+# 2026-12-11: كتير من الأقواس بتقفل في نص الكلمة («…القتال أ» · «…فيقول يا»)، فآخر كلمة
+# بتكون جزء من الكلمة الجاية. مقارنتها بالمصحف بتطلع فرق وهمي. القاعدة: آخر كلمة في القوس
+# لو حرف واحد (أو حرفين مش كلمة كاملة) بتتسجّل «قوس مقطوع» بعدد، مش عطل.
+TRUNCATED = {"n": 0}
+
+
+def drop_truncated(diffs, toks):
+    """يشيل فرق آخر كلمة لو القوس مقفول في نصها، ويعدّه في TRUNCATED."""
+    if not diffs or not toks:
+        return diffs
+    last = len(toks) - 1
+    kept = []
+    for i, d in enumerate(diffs):
+        if d[0] == toks[last] or (len(d[1]) <= 2 and len(d[0]) > len(d[1])):
+            TRUNCATED["n"] += 1
+            continue
+        kept.append(d)
+    return kept
+
 _FLAT_CACHE = {}
 
 
@@ -223,6 +242,7 @@ def best_in_verse(toks, si, ayah, suras, verses):
             c = classify_pair(suras[si][p0 + i], tt)
             if c:
                 diffs.append((suras[si][p0 + i], tt, c))
+        diffs = drop_truncated(diffs, toks)
         if best is None or len(diffs) < len(best[0]):
             best = (diffs, p0)
             if not diffs:
@@ -428,6 +448,7 @@ def check_entry(text: str, index: Index, suras, verses, uth, key: str, base_offs
                     c = classify_pair(qt, tt)
                     if c:
                         diffs.append((qt, tt, c))
+                diffs = drop_truncated(diffs, toks)
                 if best is None or len(diffs) < len(best[2]):
                     best = (si, p0, diffs)
             si, p0, diffs = best
@@ -492,6 +513,7 @@ def run(path: str, quran: str, tsv: str | None = None, verbose: bool = True, par
     short_ambig = 0
     short_not_quote = 0
     spans_total = 0
+    TRUNCATED["n"] = 0
     frag_ok_total = 0
     joined_total = 0
     base = 0
@@ -513,8 +535,9 @@ def run(path: str, quran: str, tsv: str | None = None, verbose: bool = True, par
     for r in all_rows:
         by_type[r["type"]] = by_type.get(r["type"], 0) + 1
     if verbose:
-        print("قوس=%d · اقتباس_بدليل=%d · مش_اقتباس=%d · اقتباس_فيه_فرق=%d"
-              % (spans_total, spans_total - short_not_quote, short_not_quote, len(all_rows)))
+        print("قوس=%d · اقتباس_بدليل=%d · مش_اقتباس=%d · قوس_مقطوع(حدود)=%d · اقتباس_فيه_فرق=%d"
+              % (spans_total, spans_total - short_not_quote, short_not_quote,
+                 TRUNCATED["n"], len(all_rows)))
         print("%s · %d مدخل · %d قوس فيه فرق · قوس-مش-اقتباس(مفيش دليل)=%d · مقطوع-سليم(مقطع متصل)=%d · مسافات-ملزوقة-سليمة=%d · اقتباس أقصر من ٥ كلمات: مطابق=%d · ملتبس(أكتر من موضع)=%d · مقطوع/مش_جملة=%d (كلهم مقيسين)"
               % (os.path.basename(path), len(data), len(all_rows), short_not_quote,
                  frag_ok_total, joined_total, short_matched, short_ambig, short_absent))
