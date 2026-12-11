@@ -117,59 +117,59 @@ fun AskComputedScreen() {
                 sub = "سؤال محسوب من المصحف والكتب المشحونة: رقم + المواضع + طريقة الحساب")
         }
         item(key = "f") {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp)) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = dpx(ScreenTokens.PAD_18_DP), vertical = dpx(ZadIdentity.space(3)))) {
                 OutlinedTextField(
                     value = q,
                     onValueChange = { q = it },
                     label = { Text("مثال: كم مرة ذكر الصبر في القرآن") },
                     modifier = Modifier.zadFieldGlass().fillMaxWidth().testTag("ask_calc_field")
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(dpx(ZadIdentity.space(3))))
                 ZadTextButton({ if (q.isNotBlank()) gen++ }, Modifier.testTag("ask_calc_go")) { Text("احسب") }
             }
         }
         val a = answer
         if (busy) {
-            item(key = "busy") { Text("بيحسب…", color = p.inkMuted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp).testTag("ask_calc_busy")) }
+            item(key = "busy") { Text("بيحسب…", color = p.inkMuted, fontSize = spx(ScreenTokens.ASK_LABEL_SP), modifier = Modifier.padding(horizontal = dpx(ZadIdentity.space(6)), vertical = dpx(ZadIdentity.space(3))).testTag("ask_calc_busy")) }
         }
         if (a != null && !busy) {
             if (!a.understood) {
                 item(key = "no") {
-                    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
-                        .background(p.raised, zadShape(d, 24)).border(1.dp, p.border, zadShape(d, 24))
-                        .padding(horizontal = 18.dp, vertical = 18.dp).testTag("ask_calc_no")) {
-                        Text(a.note, color = p.ink, fontSize = 18.sp)
-                        Spacer(Modifier.height(10.dp))
+                    Column(Modifier.fillMaxWidth().padding(horizontal = dpx(ZadIdentity.space(5)), vertical = dpx(ZadIdentity.space(3)))
+                        .background(p.raised, zadShape(d, 24)).border(dpx(DesignTokens.HAIRLINE_DP), p.border, zadShape(d, 24))
+                        .padding(horizontal = dpx(ScreenTokens.PAD_18_DP), vertical = dpx(ScreenTokens.PAD_18_DP)).testTag("ask_calc_no")) {
+                        Text(a.note, color = p.ink, fontSize = spx(ScreenTokens.ASK_NOTE_SP))
+                        Spacer(Modifier.height(dpx(ScreenTokens.PAD_10_DP)))
                         for (alt in a.alternatives) {
                             ZadTextButton({ q = alt; gen++ }, Modifier.testTag("ask_calc_alt_" + a.alternatives.indexOf(alt))) {
-                                Text(alt, color = p.primary, fontSize = 15.sp)
+                                Text(alt, color = p.primary, fontSize = spx(ScreenTokens.ASK_DETAIL_SP))
                             }
                         }
                     }
                 }
             } else {
                 item(key = "num") {
-                    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
-                        .background(p.raised, zadShape(d, 24)).border(1.dp, p.border, zadShape(d, 24))
-                        .padding(horizontal = 18.dp, vertical = 18.dp).testTag("ask_calc_number")) {
-                        Text(ar(a.number) + " " + (a.unit?.label ?: ""), color = p.ink, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                    Column(Modifier.fillMaxWidth().padding(horizontal = dpx(ZadIdentity.space(5)), vertical = dpx(ZadIdentity.space(3)))
+                        .background(p.raised, zadShape(d, 24)).border(dpx(DesignTokens.HAIRLINE_DP), p.border, zadShape(d, 24))
+                        .padding(horizontal = dpx(ScreenTokens.PAD_18_DP), vertical = dpx(ScreenTokens.PAD_18_DP)).testTag("ask_calc_number")) {
+                        Text(ar(a.number) + " " + (a.unit?.label ?: ""), color = p.ink, fontSize = spx(ScreenTokens.ASK_NUMBER_SP), fontWeight = FontWeight.Bold)
                         if (a.note.isNotEmpty()) {
-                            Spacer(Modifier.height(6.dp))
-                            Text(a.note, color = p.inkMuted, fontSize = 15.sp)
+                            Spacer(Modifier.height(dpx(ZadIdentity.space(2))))
+                            Text(a.note, color = p.inkMuted, fontSize = spx(ScreenTokens.ASK_DETAIL_SP))
                         }
-                        Spacer(Modifier.height(10.dp))
-                        Text(a.method, color = p.inkMuted, fontSize = 12.sp)
-                        Text("النطاق: " + (a.scope?.label ?: "—"), color = p.inkMuted, fontSize = 12.sp)
+                        Spacer(Modifier.height(dpx(ScreenTokens.PAD_10_DP)))
+                        Text(a.method, color = p.inkMuted, fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.CAPTION)))
+                        Text("النطاق: " + (a.scope?.label ?: "—"), color = p.inkMuted, fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.CAPTION)))
                         /* الإجماليات (عدد المصحف/الكتاب كله) حالة خاصة: رقم + سطر واضح، وبلا قائمة مواضع
                            — ممنوع تطلع قائمة فاضية كأنها عطل. */
-                        if (a.total) Text("إجمالي الكتاب كله", color = p.primary, fontSize = 13.sp,
+                        if (a.total) Text("إجمالي الكتاب كله", color = p.primary, fontSize = spx(ScreenTokens.ASK_LABEL_SP),
                             fontWeight = FontWeight.Bold, modifier = Modifier.testTag("ask_calc_total"))
                     }
                 }
                 if (a.positions.isNotEmpty()) {
                     item(key = "hdr") {
-                        Text("المواضع — " + ar(a.positions.size), color = p.inkMuted, fontSize = 13.sp,
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp).testTag("ask_calc_pos_hdr"))
+                        Text("المواضع — " + ar(a.positions.size), color = p.inkMuted, fontSize = spx(ScreenTokens.ASK_LABEL_SP),
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = dpx(ZadIdentity.space(6)), vertical = dpx(ZadIdentity.space(3))).testTag("ask_calc_pos_hdr"))
                     }
                     items(a.positions.size) { i ->
                         val pos = a.positions[i]

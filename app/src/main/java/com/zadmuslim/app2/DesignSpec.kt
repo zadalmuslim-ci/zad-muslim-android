@@ -309,3 +309,52 @@ object DesignTokens {
 /** One theme is a palette AND a font AND a button shape AND a card shape AND a layout.
  *  A theme that differs in colour alone is not a theme (صاحب المشروع, six times). */
 
+object ScreenTokens {
+    // ——— مسافات مش على شبكة SPACE (٢·٤·٦·٨·١٢·١٦·٢٠·٢٤·٣٢·٤٠·٤٨) ———
+    /** ٥dp: حشو رأسي لشريحة صغيرة (chip) — أصغر من أول درجة في الشبكة بعد ٤. */
+    const val PAD_5_DP = 5f
+    /** ١٠dp: حشو رأسي بين صفين نصّيين — بين ٨ و١٢ على الشبكة، والشكل الحالي عليه. */
+    const val PAD_10_DP = 10f
+    /** ١٤dp: حشو أفقي/رأسي لكارت نتيجة — بين ١٢ و١٦، والقيمة دي هي المقاسة في الشاشة. */
+    const val PAD_14_DP = 14f
+    /** ١٨dp: حشو الشاشة الأفقي في البحث الشامل والحاسبة — مش على الشبكة، و١٨ هو اللي مرسوم. */
+    const val PAD_18_DP = 18f
+
+    // ——— أحجام نص مش على سلّم TYPE في التلات اتجاهات ———
+    /** ١١sp: سطر تنبيه صغير (سقف النتائج). */
+    const val SEARCH_HINT_SP = 11f
+    /** ١٣sp: تسمية/حالة (مصدر، حالة الفهرس، عنوان موضع). */
+    const val SEARCH_LABEL_SP = 13f
+    /** ١٥sp: نص نتيجة عادية. */
+    const val SEARCH_RESULT_SP = 15f
+    /** ١٧sp: السطر اللي جه عليه البحث (مميّز عن العادي). */
+    const val SEARCH_TARGET_SP = 17f
+    /** ٢٨sp: ارتفاع سطر الحديث في نتيجة البحث. */
+    const val SEARCH_HADITH_LINE_SP = 28f
+    /** ٣٠sp: ارتفاع سطر متن البحث. */
+    const val SEARCH_BODY_LINE_SP = 30f
+
+    /** ١٣sp: تسمية في الحاسبة. */
+    const val ASK_LABEL_SP = 13f
+    /** ١٥sp: تفصيل/شرح الحساب. */
+    const val ASK_DETAIL_SP = 15f
+    /** ١٨sp: ملاحظة الحاسبة. */
+    const val ASK_NOTE_SP = 18f
+    /** ٣٠sp: الرقم المحسوب (بطل الكارت). */
+    const val ASK_NUMBER_SP = 30f
+
+    /** ١٣sp: سطر «سورة · آية». */
+    const val CMP_LABEL_SP = 13f
+    /** ١٤sp: عنوان كارت التفسير. */
+    const val CMP_TITLE_SP = 14f
+    /** ١٥sp: متن التفسير. */
+    const val CMP_TEXT_SP = 15f
+    /** ٢٧sp: ارتفاع سطر متن التفسير. */
+    const val CMP_TEXT_LINE_SP = 27f
+    /** ٣٠sp: ارتفاع سطر متن المقارنة. */
+    const val CMP_BODY_LINE_SP = 30f
+    /** ٢٣sp: نص الآية — **مثبّت بقرار المالك**، التوكن تسمية مش تغيير. */
+    const val CMP_AYAH_SP = 23f
+    /** ٤٤sp: ارتفاع سطر الآية — مثبّت مع [CMP_AYAH_SP]. */
+    const val CMP_AYAH_LINE_SP = 44f
+}
