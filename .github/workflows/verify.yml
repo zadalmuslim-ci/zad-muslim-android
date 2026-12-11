@@ -127,7 +127,8 @@ jobs:
           python3 tools/gates.py . --skip G125 2>&1 | tee "$RUNNER_TEMP/gates.log"
           rc=${PIPESTATUS[0]}
           echo "GATES_EXIT=$rc" | tee -a "$RUNNER_TEMP/gates.log"
-          exit 0
+          # 2026-12-12 (الأب): `exit 0` كان بيموّه فشل البوابات. rc بينتشر زي ما هو.
+          exit $rc
       - name: Upload the gate log
         if: always()
         uses: actions/upload-artifact@v4

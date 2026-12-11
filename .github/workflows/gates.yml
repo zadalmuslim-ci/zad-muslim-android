@@ -106,7 +106,10 @@ jobs:
             [ -d "$d" ] && cp -a "$d"/. shots-out/ 2>/dev/null
           done
           ls -l shots-out | head -40
-          exit 0
+          # 2026-12-12 (الأب): كان `exit 0` هنا، فالجوب طلع success و2 تستات فاشلة وهو مش راسم ولا صورة.
+          # أخضر كدّاب أخطر من أحمر. rc بينتشر: تست فشل ⇒ job فشل. جمع المخرجات فوق بيحصل قبل الخروج.
+          echo "SHOTS_EXIT=$rc (بتتنشر كـexit code)"
+          exit $rc
 
       - name: Upload the rendered screens
         if: always()
