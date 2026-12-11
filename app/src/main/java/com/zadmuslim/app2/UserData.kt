@@ -55,7 +55,12 @@ object UserData {
     }
 
     fun put(id: String, body: String) {
-        Guard.safe("ud-write:$id", Unit) { CryptoStore.writeWait(key(id), body.toByteArray(Charset.forName("UTF-8"))) }
+        // 2026-12-11 (G22): الكتابة بتتفوّض لخيط `crypto-writer` اللي جوه CryptoStore (`writeWait`) — مش
+        // بنفتح executor رابع: التلاتة اللي موجودة (LibTabs · CryptoStore · Store) كفاية، وواحد مشترك هنا
+        // معناه ترتيب غير مضمون بين كتابتين على نفس الاسم.
+        // `writeWait` **بتستنى** النتيجة عن قصد: `add`/`removeAt`/`setFlag`/`setInput` كلهم بيقروا ثم يكتبوا،
+        // فلو الكتابة بقت fire-and-forget كان آخر نداءين هيقروا نفس القيمة القديمة ويضيّعوا الأولى.
+        Guard.safe("ud-write:$id", false) { CryptoStore.writeWait(key(id), body.toByteArray(Charset.forName("UTF-8"))) }
     }
 
     /** صفوف السجل. قائمة فاضية = سجل فاضي، مش عطل. */
