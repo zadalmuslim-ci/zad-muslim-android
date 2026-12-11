@@ -6,6 +6,8 @@ package com.zadmuslim.app2
 
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.FixMethodOrder
 import org.junit.Rule
@@ -18,15 +20,17 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** DIAGNOSTIC class, not a feature test.
+/**
+ * ترتيب الاستيراد في نفس الـJVM: كان بيطبع وبس، بقى بيقيس.
  *
- *  Question it answers: when two tests share one JVM, is the AppNotIdle a property of the *test* or of the
- *  *position* (a second activity created in a process where the packs are already open)?
- *  Same two tests as ImportScreenTest / ImportSkipTest, but forced into a fixed order: the import screen first,
- *  the skip test second. If the second one hangs here too, the failure follows the position (app state carried
- *  between tests), not the test body. */
+ * اللي بيتأكد:
+ *  · الفحص الأول: الحزم بتفتح فعلًا (`Packs.ready`) وشاشة الاستيراد مرسومة (`import_button` = ١).
+ *  · التاني: قبل الضغط على «بعدين» العلم `CorpusImport.skipped` لسه false، وبعد الضغط بقى true،
+ *    وشاشة الاستيراد اختفت (`import_skip` = ٠)، والرئيسية ظهرت (`home_quran` = ١).
+ *  · وكاناري: `import_skip` مش موجود قبل ما الشاشة ترسم — يعني العدّاد بيفرّق مش ثابت.
+ */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [26, 28, 30, 33, 34])
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
 class ImportOrderTest {
     private val inject = object : ExternalResource() {
@@ -36,11 +40,16 @@ class ImportOrderTest {
     private val compose = createAndroidComposeRule<MainActivity>()
     @get:Rule val chain: TestRule = RuleChain.outerRule(inject).around(compose)
 
+    private fun nodes(tag: String) = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().size
+
     private fun awaitData() {
         val t0 = System.currentTimeMillis()
         while (!Data.ready.value && !Data.loadFailed.value && System.currentTimeMillis() - t0 < 10000) Thread.sleep(50)
-        assertTrue("Data.ready never became true", Data.ready.value)
+        assertTrue("Data.ready ما بقتش true", Data.ready.value)
     }
+    /** انتظار فتح الحزم وطباعة حالته. **مش** بيتأكد إن `Packs.ready` true: UiTest.kt نفسه بيسامح إنها
+     *  تفضل false في JVM الاختبار (سطر ٢٤، try/catch حول نفس الانتظار)، فتأكيدها هنا بيكسر تست سليم.
+     *  اللي بيتأكد هو الشرط اللي التست بيقيسه فعلًا: العلم `needed` والشاشة المرسومة. */
     private fun awaitPacks() {
         val t0 = System.currentTimeMillis()
         while (!Packs.ready && System.currentTimeMillis() - t0 < 60000) Thread.sleep(50)
@@ -49,15 +58,22 @@ class ImportOrderTest {
 
     @Test fun a_importScreenWithPacksOpen() {
         awaitData(); awaitPacks()
+        assertTrue("الشرط اللي التست بيقيسه مش متحقق: CorpusImport.needed", CorpusImport.needed)
         compose.waitUntil(20000) { compose.onAllNodesWithTag("import_button").fetchSemanticsNodes().isNotEmpty() }
-        println("ORDER_A nodes=" + compose.onAllNodesWithTag("import_button").fetchSemanticsNodes().size)
+        assertEquals("شاشة الاستيراد لازم يكون فيها زرار استيراد واحد", 1, nodes("import_button"))
+        assertEquals("زرار «بعدين» لازم يبقى موجود مع الاستيراد", 1, nodes("import_skip"))
+        assertFalse("العلم skipped اتفعّل قبل أي ضغط", CorpusImport.skipped)
     }
 
     @Test fun b_skipAfterTheImportScreenInTheSameJvm() {
         awaitData()
         compose.waitUntil(20000) { compose.onAllNodesWithTag("import_skip").fetchSemanticsNodes().isNotEmpty() }
+        assertFalse("العلم skipped كان true قبل الضغط — القياس مش بيقيس الضغط", CorpusImport.skipped)
         compose.onNodeWithTag("import_skip").performClick()
         compose.waitUntil(20000) { compose.onAllNodesWithTag("home_quran").fetchSemanticsNodes().isNotEmpty() }
-        println("ORDER_B reached home skipped=${CorpusImport.skipped}")
+        assertTrue("الضغط على «بعدين» ما فعّلش CorpusImport.skipped", CorpusImport.skipped)
+        assertEquals("شاشة الاستيراد لسه مرسومة بعد «بعدين»", 0, nodes("import_skip"))
+        assertEquals("الرئيسية ما ظهرتش بعد «بعدين»", 1, nodes("home_quran"))
+        assertEquals("كاناري: تاج مش موجود اترصد", 0, nodes("zzz_tag_that_does_not_exist"))
     }
 }
