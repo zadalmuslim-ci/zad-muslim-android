@@ -1,6 +1,7 @@
 import java.util.Locale
 import java.io.ByteArrayOutputStream
 import java.security.MessageDigest
+import java.time.Duration
 
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id("org.jetbrains.kotlin.plugin.compose"); id("jacoco") }
 // The shipped APK carries the whole corpus. Staging is part of the build, not a manual step: a build with no
@@ -419,7 +420,7 @@ tasks.withType<Test>().configureEach {
     /* 2026-12-11: رن `ab1b16d` قعد ٢٩+ دقيقة على `:app:testDebugUnitTest` بلا أي نتيجة — يعني تست معلّق،
        مش بطيء. الحد الزمني هنا بيمنع التعليق الأبدي، و`started` في اللوج بيسمّي آخر تست بدأ قبل السقف،
        فالتست المعلّق بيتحدد من رن واحد بدل ما نخمّن. */
-    timeout.set(java.time.Duration.ofMinutes(
+    timeout.set(Duration.ofMinutes(
         (project.findProperty("testTimeoutMin") as String?)?.toLong() ?: 45L))
     testLogging { events("started", "failed", "skipped") }
     val c = providers.systemProperty("zad.corpus").orNull
