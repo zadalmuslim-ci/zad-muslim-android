@@ -5,6 +5,16 @@
 package com.zadmuslim.app2
 
 import androidx.compose.material3.*
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.zadmuslim.app2.deeds.DeedCalendar
@@ -312,4 +322,167 @@ private fun BigClearHost() {
         onAzkar = { Nav.go("azkar", 1) },
         onExit = { BigClearPrefs.set(false); Nav.go("settings", 1) },
     )
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+// معاينات تصميم (ج): أربع معاينات **مش شاشات** — بيانات `SkinCPreview`، مش `ScreenDef`،
+// فمش بتتحسب في سجل الشاشات ولا في G46/G83. بتتعرض من معرض واحد جوه الإعدادات.
+// مكانها في نفس الملف عشان `SKIN_C_DOCK_LABELS`/`SKIN_C_DOCK_ICONS` خاصّين بالملف ده.
+// ══════════════════════════════════════════════════════════════════
+class SkinCPreview(
+    val id: String,
+    val title: String,
+    val probe: () -> String,
+    val content: @Composable () -> Unit,
+)
+
+private fun previewQuranFirst(): String = Data.quran.firstOrNull()?.name ?: "—"
+
+private fun previewNeed(what: String, n: Int): String {
+    if (n <= 0) throw IllegalStateException("no data for $what")
+    return what + " " + n
+}
+
+val SkinCPreviews: List<SkinCPreview> = listOf(
+    SkinCPreview("skinCHome", "معاينة (ج) — الرئيسية", { "معاينة تصميم (ج) · الرئيسية" }) {
+        val dark = Theme22Material.active().mode == "dark"
+        val fonts = rememberSkinCFonts()
+        SkinC.SkinCHome(
+            dark = dark,
+            fonts = fonts,
+            date = "معاينة تصميم (ج)",
+            title = "اليوم",
+            subtitle = "بيانات تجريبية — مش الرئيسية",
+            nextLabel = "الصلاة القادمة",
+            nextName = "العصر",
+            nextTime = "٣:٤٢",
+            nextRemaining = "بعد ١ س ٢٠ د",
+            prayers = listOf(
+                "الفجر" to "٥:١٢", "الشروق" to "٦:٣٨", "الظهر" to "١١:٥٦",
+                "العصر" to "٣:٤٢", "المغرب" to "٥:٥٠", "العشاء" to "٧:١٤",
+            ),
+            prayersTitle = "مواقيت اليوم",
+            continueTitle = "متابعة القراءة",
+            continueBook = "سورة البقرة · الآية ١٦",
+            continueMeta = "ورد أمس: ٤ صفحات · ١٨٠ آية",
+            azkarTitle = "أذكار",
+            azkar = listOf(
+                "أذكار الصباح" to "١٢ ذكر · ٣ دقائق",
+                "أذكار المساء" to "١٢ ذكر · ٣ دقائق",
+                "الرقية الشرعية" to "٧ أذكار · ٢ دقائق",
+            ),
+            wirdTitle = "ورد اليوم",
+            wirdDone = 3,
+            wirdTotal = 10,
+            dockLabels = SKIN_C_DOCK_LABELS,
+            dockIcons = SKIN_C_DOCK_ICONS,
+            dockActive = 0,
+        )
+    },
+    SkinCPreview("skinCLibrary", "معاينة (ج) — المكتبة", {
+        val n = Oi.load(Assets.oi)?.books?.size ?: 0
+        previewNeed("كتب الفهرس", n)
+    }) {
+        val dark = Theme22Material.active().mode == "dark"
+        val fonts = rememberSkinCFonts()
+        val lib = remember { Oi.load(Assets.oi) }
+        SkinC.SkinCLibrary(
+            dark = dark,
+            fonts = fonts,
+            title = "المكتبة",
+            countLabel = ar(lib?.books?.size ?: 0) + " كتابًا · " + ar(lib?.cats?.size ?: 0) + " قسمًا",
+            searchHint = "ابحث في المكتبة",
+            chips = (lib?.cats ?: emptyList()).take(4).map { it.first },
+            chipActive = 0,
+            listTitle = "كل الكتب",
+            books = (lib?.books ?: emptyList()).take(7).map { Triple(it.name, it.note, ar(it.n) + " ص") },
+            dockLabels = SKIN_C_DOCK_LABELS,
+            dockIcons = SKIN_C_DOCK_ICONS,
+            dockActive = 3,
+        )
+    },
+    SkinCPreview("skinCSettings", "معاينة (ج) — الإعدادات", { "معاينة تصميم (ج) · الإعدادات" }) {
+        val dark = Theme22Material.active().mode == "dark"
+        val fonts = rememberSkinCFonts()
+        SkinC.SkinCSettings(
+            dark = dark,
+            fonts = fonts,
+            title = "الإعدادات",
+            caption = "معاينة تصميم (ج)",
+            readingTitle = "القراءة",
+            sample = "نموذج نص للقراءة — الحجم ده هو اللي هيقعد عليه القارئ",
+            explain = "المعاينة عرض شكل بس؛ الإعدادات الحقيقية في شاشة الإعدادات.",
+            modes = listOf(
+                "مزدوج" to SkinC.Preview.DUAL,
+                "سمة" to SkinC.Preview.THEME,
+                "حجم" to SkinC.Preview.SIZE,
+            ),
+            groups = listOf(
+                Triple("القراءة", "حجم الخط والمصحف", VIcon.READING),
+                Triple("الصلاة", "الأذان والتنبيه", VIcon.BELL),
+                Triple("البيانات", "نسخ احتياطي", VIcon.DATA),
+            ),
+            dockLabels = SKIN_C_DOCK_LABELS,
+            dockIcons = SKIN_C_DOCK_ICONS,
+            dockActive = 4,
+        )
+    },
+    SkinCPreview("skinCMushaf", "معاينة (ج) — المصحف", { "1. " + previewQuranFirst() }) {
+        val dark = Theme22Material.active().mode == "dark"
+        val fonts = rememberSkinCFonts()
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        val source = remember { openMushafPack(ctx) }
+        // صفحة مطبوعة حقيقية من باك المصحف لو متسطّب؛ وإلا الكروم لوحده.
+        val page = remember(source) {
+            source?.let { decodeMushafPage(it, 1)?.asImageBitmap() }
+        }
+        SkinC.SkinCMushafImage(
+            dark = dark,
+            fonts = fonts,
+            surahName = previewQuranFirst(),
+            juzLabel = "الجزء ١",
+            pageNo = 1,
+            page = page,
+            progress = 1f / 604f,
+        )
+    },
+)
+
+/**
+ * معرض المعاينات. أول سطر بيقول للمالك الحقيقة قبل أي ضغطة: دي أشكال مقترحة للتصميم،
+ * مش شاشات شغّالة. الضغط بيفتح المعاينة جوه المعرض، فمفيش مسارات تنقّل جديدة.
+ */
+@Composable
+fun SkinCPreviewsGallery() {
+    var open by remember { mutableStateOf<String?>(null) }
+    val cur = SkinCPreviews.firstOrNull { it.id == open }
+    Column(Modifier.fillMaxSize().padding(dpx(ZadIdentity.space(4))).testTag("skin_previews_gallery")) {
+        Text(
+            "أربع معاينات لتصميم (ج). دي أشكال مقترحة للتصميم — مش شاشات شغّالة، ومش بتقرا بياناتك.",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        if (cur == null) {
+            SkinCPreviews.forEach { pr ->
+                Text(
+                    pr.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.fillMaxWidth()
+                        .testTag("preview_" + pr.id)
+                        .clickable { open = pr.id }
+                        .padding(vertical = dpx(ZadIdentity.space(3))),
+                )
+            }
+        } else {
+            Text(
+                "رجوع للمعرض",
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.fillMaxWidth()
+                    .testTag("preview_back")
+                    .clickable { open = null }
+                    .padding(vertical = dpx(ZadIdentity.space(3))),
+            )
+            Box(Modifier.fillMaxSize().testTag("preview_body_" + cur.id)) { cur.content() }
+        }
+    }
 }
