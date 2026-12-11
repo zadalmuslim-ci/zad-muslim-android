@@ -116,6 +116,16 @@ fun TakhrijScreen() {
                         h.snippet, color = p.inkMuted, fontSize = Type.caption,
                         modifier = Modifier.testTag("takhrij_hit_text_$i"),
                     )
+                    // درجة الترمذي من ملف مشحون، ولو مفيش نص حكم بنقول كده — مفيش حكم من عندنا.
+                    if (h.book.contains("الترمذي")) {
+                        val g = TirmidhiGrades.grade(h.num)
+                        Text(
+                            if (g != null) "درجة الترمذي: " + g else TirmidhiGrades.UNKNOWN,
+                            color = if (g != null) p.primary else p.inkMuted,
+                            fontSize = Type.caption,
+                            modifier = Modifier.testTag("takhrij_hit_grade_$i"),
+                        )
+                    }
                 }
             }
         }
