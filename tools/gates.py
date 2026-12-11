@@ -6905,3 +6905,7 @@ if __name__ == "__main__":
         elif _a.startswith("--skip="):
             _skip = {x.strip() for x in _a.split("=", 1)[1].split(",") if x.strip()}
     sys.exit(run(_args[0], _skip))
+
+# ================= G133: سجل الحذف =================
+import gate_removed as _g133
+GATES.append(("G133", _g133.NAME, _g133.gate_removed))
