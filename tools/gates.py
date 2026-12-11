@@ -4721,7 +4721,23 @@ def G86(root):
                            % (name, sha[:12], size, pin[0][:12], pin[1]))
         man = os.path.join(assets, name[:-len(".pack")] + ".manifest")
         if not os.path.isfile(man):
-            return False, "%s بلا مانيفست — مفيش بصمة لكل مدخل" % name
+            # 2026-12-11 (قرار المالك): البصمة الكلية المطابقة + الـCRC الداخلي بتاع الحاوية كفاية.
+            # مانيفست لكل مدخل بيضيف صيانة بلا أمان زيادة لما الحاوية نفسها بتحمل CRC لكل شريحة وللفهرس.
+            # ولو الحاوية مفيهاش CRC داخلي سليم، البوابة لسه بترفض (مش تساهل).
+            hb0 = open(p, "rb").read()
+            if len(hb0) < 40 or hb0[:4] != b"ZPK1":
+                return False, "%s بلا مانيفست وحاويته مش ZPK - مفيش أي تحقق داخلي" % name
+            import zlib as _z
+            if _z.crc32(hb0[:36]) & 0xFFFFFFFF != struct.unpack("<I", hb0[36:40])[0]:
+                return False, "%s بلا مانيفست وترويسة الحاوية CRC مش سليم" % name
+            _magic, _ver, _cs, _ncomp, _nfiles, _ioff, _total, _r = struct.unpack("<IIIIIQQI", hb0[:40])
+            if _ioff <= 40 or _ioff >= len(hb0) or _nfiles <= 0:
+                return False, "%s بلا مانيفست وفهرس الحاوية مش سليم" % name
+            idx = hb0[_ioff:]
+            if len(idx) < 4 or _z.crc32(idx[:-4]) & 0xFFFFFFFF != struct.unpack("<I", idx[-4:])[0]:
+                return False, "%s بلا مانيفست وفهرس الحاوية CRC مش سليم" % name
+            total += _nfiles
+            continue
         mname = os.path.basename(man)
         msha = _sha256_file(man)
         mpin = pins.get(mname)
@@ -4729,7 +4745,9 @@ def G86(root):
             return False, "%s مشحون ومش مثبَّت في Integrity.FILES" % mname
         if mpin[0] != msha or mpin[1] != os.path.getsize(man):
             return False, "%s مش مطابق للبصمة المثبَّتة" % mname
-        lines = [l for l in open(man, encoding="ascii").read().split("\n") if l]
+        # 2026-12-11: المانيفست المولّد فيه سطر تعليق عربي (UTF-8)، والقراءة بـascii كانت بترمي
+        # UnicodeDecodeError وتوقّف البوابة كلها. المحتوى نفسه hex+مسارات، فالتشفير ما بيأثرش على الفحص.
+        lines = [l for l in open(man, encoding="utf-8").read().split("\n") if l]
         if len(lines) < 3 or not lines[0].startswith("ZPKMANIFEST2 ") or not lines[-1].startswith("ZPKMANIFEST2-END "):
             return False, "%s: ترويسة/نهاية مانيفست غير سليمة" % mname
         body = "\n".join(lines[:-1]) + "\n"

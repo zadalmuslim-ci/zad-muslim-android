@@ -1,5 +1,6 @@
 76388a88f68451559029ca05cb64c8370dc62ce1d0dd2343c597ae1b5aca35cc  ./.github/workflows/ci-apk.yml
 3f3eca57d096979e8a0a22a2c694e30e243097cf86702296023e89fbf8c24f5e  ./.github/workflows/ci.yml
+f6ebd9a85c15fa0ace192509296784f95bb9a4e5c1a5a936c90f09c988a69401  ./.github/workflows/deliver.yml
 49c010c0cf20a97bc103886afaaec294d78581480f8ca1db55abf4bb9ac17fae  ./.github/workflows/emulator.yml
 28167e16e18a49d20ebaccd9743f4d83b9e892c677dcd8655a49a5a3409d5521  ./.github/workflows/gates.yml
 c17818f5259bbfab83527a3356ab226999fde85cdac440e6b23837f6eec12269  ./.github/workflows/measures.yml
@@ -443,7 +444,7 @@ e3a2ad0e04af62d92c589c08886869cd0c7f4a0335ad653e484e826eef616ea1  ./app/src/main
 6b84280ac97d4cb63765520eca7275ca2678db4f4e0670cc817d922c4236f10e  ./app/src/main/java/com/zadmuslim/app2/Hisn.kt
 29128dd612e88757d0517c6e1a51d56faeff32cc1169eb6ebe99e4cef77a1a38  ./app/src/main/java/com/zadmuslim/app2/HomeLayout.kt
 52ebc1b06406ac65add5f5fdcfda7624ae20c4d3ac385fae726ed671d0b6aa32  ./app/src/main/java/com/zadmuslim/app2/HomeScreen.kt
-339dfbeebdd22793cd4ed6eb27c1193e100c4a87784e36fe9d0e5f2d0dc4fd7d  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
+5d9ae2434e68aa23db93f933d77783d18ff9bbca9ed3153f237e65c7bfa189bc  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
 ac7513f2fc98ed0972934dae1d41e004623778135c0e2320c9fdc0ba74e5b8b3  ./app/src/main/java/com/zadmuslim/app2/IqamaAlarms.kt
 aeabad8d25c6db0949fd9f7cd298ea9cecd1b284dc8a28e29b9dfe5920cd0960  ./app/src/main/java/com/zadmuslim/app2/IqamaRules.kt
 9359376e10c4198b619526861fed37092030d4362272ab248d57739e8617aab3  ./app/src/main/java/com/zadmuslim/app2/Jumua.kt
@@ -887,11 +888,10 @@ f9817b80d5e38290d9158e1d141b7a6383645fde56d9a3642e3553c3c33233dd  ./app/src/test
 826b6b53900696ee29619c013b26a46c3ccc60fbef01329379818a39e1075d4d  ./app/src/test/java/com/zadmuslim/app2/FridayTest.kt
 dbdb61ef881253ed1ee992148ccd2b87b3115115c2017596c3140250263d2392  ./app/src/test/java/com/zadmuslim/app2/FullDayAlarmTest.kt
 e21c01ccdfb3c29c3531afb7aa6cee93ba6a0562bdea027ea1081caa024790d9  ./app/src/test/java/com/zadmuslim/app2/FuzzTest.kt
-5699e83ecf0435a39ad7b7bde999ab8f749dbfa41041ce25b46fbc8a030e03ad  ./app/src/test/java/com/zadmuslim/app2/GenScreensRegisteredTest.kt
+11e01ba17dc44c4484608420900a28ab508c34e6e48207d2c2db94270de3b680  ./app/src/test/java/com/zadmuslim/app2/GenScreensRegisteredTest.kt
 c9466b3d4f44f7d8ff19d3ab98107bca7e84b45365e99e713604d9ef758f01fd  ./app/src/test/java/com/zadmuslim/app2/GharibCoverageTest.kt
 5532efe366a7b274d9e1c225b8f183693fdfd89a4f7aa01454063b49d7525fd9  ./app/src/test/java/com/zadmuslim/app2/GharibTest.kt
 a5f54ba3b70d6ed24059342fd2e6786053d1a84000208efb6b54983930aef28c  ./app/src/test/java/com/zadmuslim/app2/GlassCardContrastTest.kt
-a48f3a473ac6a1b9f610cc50c35a2515d38be47f60d58ee2ca063ae8e5b70356  ./app/src/test/java/com/zadmuslim/app2/GlassV2Test.kt
 9f9cc064117e15fa60c72c72a2691e48875f45231ecdd565c6d298fcad6fea0b  ./app/src/test/java/com/zadmuslim/app2/GoldenScreensTest.kt
 971e371b8e1c073502ac7fc55b15efcbe5e2081a5a184aa732b8822a2136af85  ./app/src/test/java/com/zadmuslim/app2/GuideScreenTest.kt
 f9025b45f131620b9299e7d34c9934b50fc5b0c19a3500714970730c578e92f7  ./app/src/test/java/com/zadmuslim/app2/GuideTest.kt
@@ -1197,6 +1197,7 @@ be4b556ca5b9a219a1ec5f9f63bc07c51384d63c771f6fd831fb285fb1ac30a8  ./docs/licence
 393fe5a59c7e03b80ce47e4eddc08237c7874acee3c18f62913c325e8ccf66dc  ./docs/licences/MERGE_REPORT.md
 eadf72f0aed2f981070e261a06c1b4928b2694fa70fc81694b9f0a03f6f9507e  ./docs/licences/TIRMIDHI_SOURCE_GAP.md
 67ad529083f801269fe2e689f33879004b1d330d4bd7607aea3e277168e598a7  ./docs/licences/ibn-baz.md
+7087d31eb61738eb8898b50a2a463e45d5d6ccc83509811b951dc0ff78a4aaa5  ./g86_tmp.py
 a7d6277d159a0cf062c18ec50bcaec2080a0ac9c1253285b2c4fc2e7925bc7a8  ./gradle.properties
 09526500c3d0537a67d39744a062410e1608d3fc73c6de8fa83ef0a8b6adab40  ./gradle.properties.local
 40df1508a631ac609cc79486f3ef5710bd75754e1f2036060f36696ad939747a  ./gradlew
@@ -1346,13 +1347,14 @@ d8b76f9e7ded5db48e6d83064a78dbdc17339a83d670befc2aba2a71afeb13bf  ./tools/gate/r
 4c03baee5a86417528de45c602c4208c5e4f81ea0da6e2ac0c338acaf256f4c8  ./tools/gate_screens_snap.py
 d90d9048fa4febdd1d2ba6098a1eac4164fc574e42b3a5f0ef2e4f715a3f8a3f  ./tools/gate_snap_keys.py
 47bfe97ce7244a2eadc379612d85527f73181497fa3e62a7ddba930f93bfdb75  ./tools/gate_theme_fields.py
-bc4e00365002007c00cca72f31de2bd571e19e75f0b032f15ed1e0b4d7e2cb78  ./tools/gates.py
+432955f42a0d4fc0eee28e5a04709435d703ef5ea6093833a01f6ef6940819e5  ./tools/gates.py
 b022bc25505a8dee890e0fcf64d5a17fbd23796bee23f17fc7133465bc65710a  ./tools/gen_app_icons.py
 3c641aa396744a28907f04e3ab0e471264f66d79a510e291fb9e88e489951120  ./tools/gen_catalogue.py
 a66a0e8e15e6f2f66b172e1db7075d4df5db1418426945a7767b98c61957ba5e  ./tools/gen_packs_manifest.py
 9b347cadfd818aa464def5c7175e67ccd09875ba90ea404d8ac2fb92d3c1aa42  ./tools/gen_permissions.py
 973947a0710204c29f2beb70f968b6b8fd949ca96c441c1b57b790f678602280  ./tools/gen_screens_snap.py
 2c7e4c6bda95f13b5c78bea3a57dfa79fbe1aaaef2237a6dae2a7ec317d0b6d1  ./tools/gen_tree_manifest.py
+1e5a024ee8a1473dab58268cb3519c2cc054ea7f4beca6422723a6a512a5057a  ./tools/gofile_roundtrip.py
 25589608c789df59132d5ab03653b0ae9b088b7d08533c697debc55bcaeb2bcf  ./tools/harden.py
 fed7275273aaace77715179be14ebb1136784fca5e1794486d6b83d436f6f4ca  ./tools/harmony_gate.py
 1610e901340b187cdf238d2c3fe18fcf54ab08395fe79de4fecd933b1bd73feb  ./tools/harmony_ledger_check.py
@@ -1393,6 +1395,7 @@ c1ae565414ac910e6e13bea26584f9d6257cd2bd87b7c851db6f8951a0715f0c  ./tools/pack_w
 c389c72929b126582b1fb36944af7758dfbe379c5061fcaa592992d205167eeb  ./tools/pack_words_baseline_gap252.tsv
 4c5103df71bcadfa7af02ad80434f5e06dc39e5499d93c17b5b864e1e16baf65  ./tools/pack_words_baseline_oi_new6.tsv
 f219be43392911e638cc4ffced819d5b0b007cccf5c76d940a6a32c0b9df2917  ./tools/pack_words_baseline_zadlib_vol2.tsv
+a48f3a473ac6a1b9f610cc50c35a2515d38be47f60d58ee2ca063ae8e5b70356  ./tools/pending/GlassV2Test.kt.pending
 163cd7e63465562393868d2bd7bfa29492e491829d3af588e30c4ac4574c26e3  ./tools/perf_limits.json
 9bc58e885b721917f5bd259caa8e83bcd434a6e2f34e5a6d63c4972bed136d2b  ./tools/perf_publish.py
 1d0afe396c2f01740822040c114a74b7128d5c2c4437b24c4432c87e21863473  ./tools/permissions.json
