@@ -65,14 +65,22 @@ object AyahCardGenerator {
             ?: return CardResult.Failed("الآية " + ar(spec.ayah) + " من سورة " + ar(spec.surah) + " مش موجودة")
         if (!MushafFrames.valid(spec.template)) return CardResult.Failed("قالب غير معروف: " + spec.template)
 
-        val frame = runCatching {
+        // فشل الإطار بيرجع للرسم اليدوي (احتياطي مقصود)، بس السبب بيتسجّل: إطار مش بيتقرأ = شكل مختلف للمستخدم.
+        val frame = try {
             ctx.assets.open(MushafFrames.assetPath(spec.template)).use { BitmapFactory.decodeStream(it) }
-        }.getOrNull()
+        } catch (e: Throwable) {
+            ErrLog.log("AYAH", "frame decode failed (" + spec.template + "): " + e.javaClass.simpleName)
+            null
+        }
 
         val w = spec.size.w
         val h = spec.size.h
-        val out = runCatching { Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888) }.getOrNull()
-            ?: return CardResult.Failed("مش قادر أجهّز مساحة الصورة")
+        val out = try {
+            Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        } catch (e: Throwable) {
+            ErrLog.log("AYAH", "createBitmap " + w + "x" + h + " failed: " + e.javaClass.simpleName)
+            null
+        } ?: return CardResult.Failed("مش قادر أجهّز مساحة الصورة")
         val c = Canvas(out)
         if (frame != null) {
             c.drawColor(Color.WHITE)
@@ -81,9 +89,13 @@ object AyahCardGenerator {
             AyahFramePainter.draw(c, w, h, spec.template)
         }
 
-        val type = runCatching {
+        val type = try {
             Typeface.createFromAsset(ctx.assets, "fonts/KFGQPCUthmanicScriptHAFS.ttf")
-        }.getOrNull() ?: Typeface.SERIF
+        } catch (e: Throwable) {
+            // خط المصحف مش مقروء ⇒ الخط العام (احتياطي مقصود) — والسبب مسجّل عشان يبان في التشخيص.
+            ErrLog.log("AYAH", "mushaf font unavailable, falling back to SERIF: " + e.javaClass.simpleName)
+            null
+        } ?: Typeface.SERIF
 
         val cap = caption(spec.surah, spec.ayah)
         val capPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -142,14 +154,18 @@ object AyahCardGenerator {
             .build()
     }
 
-    fun writeToCache(ctx: Context, bmp: Bitmap, name: String): Uri? = runCatching {
+    fun writeToCache(ctx: Context, bmp: Bitmap, name: String): Uri? = try {
         val dir = File(ctx.cacheDir, "ayah_cards").apply { mkdirs() }
         val f = File(dir, name)
         f.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         FileProvider.getUriForFile(ctx, ctx.packageName + ".fileprovider", f)
-    }.getOrNull()
+    } catch (e: Throwable) {
+        // الشاشة بتقول «مش قادر أجهّز الصورة» — والسبب الحقيقي (قرص/FileProvider) بيتسجّل هنا.
+        ErrLog.log("AYAH", "writeToCache " + name + " failed: " + e.javaClass.simpleName)
+        null
+    }
 
-    fun share(ctx: Context, uri: Uri): Boolean = runCatching {
+    fun share(ctx: Context, uri: Uri): Boolean = try {
         val i = Intent(Intent.ACTION_SEND).apply {
             type = "image/png"
             putExtra(Intent.EXTRA_STREAM, uri)
@@ -157,7 +173,11 @@ object AyahCardGenerator {
         }
         ctx.startActivity(Intent.createChooser(i, "مشاركة صورة الآية").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         true
-    }.getOrDefault(false)
+    } catch (e: Throwable) {
+        // «مفيش تطبيق بيقبل مشاركة الصور» مش دايماً السبب — ممكن يكون رفض FileProvider أو ActivityNotFound.
+        ErrLog.log("AYAH", "share failed: " + e.javaClass.simpleName)
+        false
+    }
 }
 
 /** ألوان القوالب العشرة: ورق · إطار · ذهبي. تُستخدم لما ملف الإطار مش موجود. */

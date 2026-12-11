@@ -73,7 +73,13 @@ object Packs {
         // 2026-12-11 (F13): «مفيش بصمة» بقت عمرها ما تبقى «موثوق». البصمة من البناء، ولو البناء مش مثبّت
         // بيقوم مقامها الـsidecar اللى بيتكتب جنب الملف أول استخراج (PackPin.sidecar). القرار في PackPin.verdict.
         val pinFile = PackPin.sidecar(dir, name)
-        fun sidecarSha(): String? = runCatching { pinFile.takeIf { it.isFile }?.readText(Charsets.US_ASCII) }.getOrNull()
+        fun sidecarSha(): String? = try {
+            pinFile.takeIf { it.isFile }?.readText(Charsets.US_ASCII)
+        } catch (e: Throwable) {
+            // sidecar مش مقروء = مفيش بصمة جانبية ⇒ القرار بيرجع لبصمة البناء، والسبب مسجّل.
+            ErrLog.log("PACKS", "sidecar unreadable for " + name + ": " + e.javaClass.simpleName)
+            null
+        }
         val matches = f.isFile && f.length() > 0 && Guard.safe("sha:$name", false) {
             PackPin.verdict(want, sidecarSha(), SafeRead.sha256(f)) == PackPin.Verdict.ACCEPT
         }

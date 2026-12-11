@@ -123,7 +123,13 @@ fun WordTapText(
             .pointerInput(text) {
                 detectTapGestures { pos ->
                     val l = layout ?: return@detectTapGestures
-                    val off = runCatching { l.getOffsetForPosition(pos) }.getOrNull() ?: return@detectTapGestures
+                    val off = try {
+                        l.getOffsetForPosition(pos)
+                    } catch (e: Throwable) {
+                        // ضغطة مش قادرة تتحوّل لكلمة = الضغطة بتضيع بلا أثر. السبب بيتسجّل بدل ما تختفي.
+                        ErrLog.log("TAP", "getOffsetForPosition failed: " + e.javaClass.simpleName)
+                        return@detectTapGestures
+                    }
                     val w = AyahWords.at(text, off) ?: return@detectTapGestures
                     onWord(w)
                 }

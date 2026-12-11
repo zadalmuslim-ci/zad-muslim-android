@@ -155,7 +155,13 @@ private fun kfqpcTypeface(ctx: Context): Typeface? {
     if (kfqpcLoaded) return kfqpcTf
     synchronized(kfqpcLock) {
         if (!kfqpcLoaded) {
-            kfqpcTf = runCatching { Typeface.createFromAsset(ctx.assets, KFQPC_ASSET) }.getOrNull()
+            kfqpcTf = try {
+                Typeface.createFromAsset(ctx.assets, KFQPC_ASSET)
+            } catch (e: Throwable) {
+                // خط المصحف مش مقروء ⇒ الشاشة بتكمل بخط تاني، والمستخدم لازم يبان في التشخيص إن ده حصل.
+                ErrLog.log("MUSHAF", "kfqpc typeface unavailable: " + e.javaClass.simpleName)
+                null
+            }
             kfqpcLoaded = true
         }
     }
