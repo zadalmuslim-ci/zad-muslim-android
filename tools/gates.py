@@ -5913,9 +5913,11 @@ def G119(root):
     if not files:
         return False, "مفيش أي *Test.kt في الشجرة — صفر تغطية مش PASS"
     bare = []
+    # المسار المعروض بالـrealpath: `src/app` سيملينك لـ`app`، فالاسم كان بيطلع `src/app/src/test/...`.
+    _root_rp = os.path.realpath(root)
     for q in files:
         if "@Test" not in code_only(rd(q)):
-            bare.append(os.path.relpath(q, root))
+            bare.append(os.path.relpath(os.path.realpath(q), _root_rp))
     if bare:
         return False, ("%d ملف Test بلا @Test: %s"
                        % (len(bare), " · ".join(sorted(bare)[:5])))
@@ -5923,6 +5925,57 @@ def G119(root):
 
 
 GATES.append(("G119", "كل ملف Test فيه @Test — الاسم لوحده مش تغطية", G119))
+
+# G120 — مُعرِّف SCREAMING_SNAKE مستخدم في ملف شاشة لازم تعريف في نفس الـpackage.
+#   الحادثة (2026-12-11): SKIN_C_DOCK_LABELS اتستخدم ٣ مرات وصفر تعريف والكومبايل فشل مرتين.
+#   الحدود: مش تحليل أنواع ومش كومبايلر — بتمسك الأسماء الكبيرة في ملفات الشاشات بلا تعريف
+#   في app/src/main أو core/src/main أو في import. مش بتمسك أخطاء الأنواع ولا camelCase.
+_SNAKE = re.compile(r'\b([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)\b')
+_SNAKE_DEF = re.compile(r'\b(?:val|var|const\s+val|object|class|fun|enum\s+class)\s+([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)\b')
+
+
+def _pkg_dir(root):
+    return os.path.join(root, "app", "src", "main", "java", "com", "zadmuslim", "app2")
+
+
+def G120(root):
+    d = _pkg_dir(root)
+    if not os.path.isdir(d):
+        return None, "مفيش مجلد الشاشات — البوابة مش مقاسة"
+    defined = set()
+    scanned = 0
+    for base in (os.path.join(root, "app", "src", "main"), os.path.join(root, "core", "src", "main")):
+        for q in glob.glob(os.path.join(base, "**", "*.kt"), recursive=True):
+            txt = rd(q)
+            scanned += 1
+            defined |= set(_SNAKE_DEF.findall(code_only(txt)))
+            for imp in re.findall(r'^import\s+([\w.]+)', txt, re.M):
+                defined.add(imp.rsplit('.', 1)[-1])
+    kt = [os.path.join(d, f) for f in sorted(os.listdir(d)) if f.endswith(".kt")]
+    screen_files = [q for q in kt if 'ScreenDef(' in rd(q)]
+    if not screen_files:
+        return None, "مفيش ملف بيسجّل شاشات (ScreenDef) — البوابة مش مقاسة"
+    bad = []
+    for q in screen_files:
+        src = re.sub(r'"(?:[^"\\]|\\.)*"', '""', code_only(rd(q)))
+        for m in _SNAKE.finditer(src):
+            name = m.group(1)
+            if name in defined:
+                continue
+            if src[max(0, m.start() - 1):m.start()] == '.':
+                continue
+            line = src[:m.start()].count('\n') + 1
+            bad.append("%s:%d %s" % (os.path.basename(q), line, name))
+    if bad:
+        return False, "مُعرِّف كبير مستخدم بلا تعريف=%d (%s)" % (len(bad), " · ".join(bad[:5]))
+    return True, "ملفات شاشات=%d · ملفات مقروءة=%d · أسماء كبيرة معرّفة=%d · صفر استخدام بلا تعريف" % (
+        len(screen_files), scanned, len(defined))
+
+
+GATES.append(("G120", "مُعرِّف SCREAMING_SNAKE مستخدم لازم تعريف في نفس الـpackage (مش تحليل أنواع)", G120))
+CANARY["G120"] = ("__files__", [("app/src/main/java/com/zadmuslim/app2/Screens.kt",
+                                "package com.zadmuslim.app2\n\nval x = UNDEFINED_DOCK_LABELS\n")])
+
 CANARY["G119"] = ("__files__", [("app/src/test/java/pkg/EmptyTest.kt",
                                  "package pkg\n\nclass EmptyTest {\n    fun nothing() { }\n}\n")])
 
