@@ -158,8 +158,11 @@ class FullDayAlarmTest {
         armAt(day)
         val actions = am().scheduledAlarms.map { shadowOf(it.operation).savedIntent.action }
         assertEquals("١٠ منبّهات مجدولة في بداية اليوم: " + actions, 10, actions.size)
+        // V87: `savedIntent.action` نوعه String? — منبّه بلا action منبّه ميت، فلازم يفشل هنا صريح
+        // مش يتخطّى بـmapNotNull (ساعتها العدد ١٠ يبقى كذبة). العمودين اللي وقعوا الكومبايل كانوا هنا.
+        assertTrue("فيه منبّه مجدول بلا action: " + actions, actions.none { a -> a == null })
         assertTrue("كلها أذان أو إقامة (يعني من المسار الدقيق): " + actions,
-            actions.all { it.startsWith(PrayerAlarms.ACTION) || it.startsWith(IqamaAlarms.ACTION) })
+            actions.all { a -> a != null && (a.startsWith(PrayerAlarms.ACTION) || a.startsWith(IqamaAlarms.ACTION)) })
 
         val d = runDay(day, day, day + 24 * 3_600_000L)
         println("DAY1 " + d)
