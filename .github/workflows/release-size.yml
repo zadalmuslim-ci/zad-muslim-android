@@ -1,0 +1,137 @@
+name: Release size
+
+# رقم التسليم هو APK الإصدار الموقّع، مش ciTest ومش debug. المفتاح بيتولد جوّه الـjob بـkeytool
+# وعمره ما بيتحفظ ولا بيطلع في لوج — فمفيش أي سر في الريبو. الهوية مش مهمة لقياس الحجم.
+#
+# الأرقام اللي بتطلع من هنا: حجم الـAPK بالبايت · أكبر ١٠ مداخل مضغوطة · عدد ملفات dex وعدد الكلاسات.
+# كله بيتحفظ في RESULTS/ كـartifact، وصفر رقم من غير وسم الجهاز.
+#
+# الـjob ده منفصل تمامًا عن رن التستات: مفيش مجموعة مشتركة معاه، فمستحيل يتلغي بـcancel-in-progress.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'core/**'
+      - 'zpk/**'
+      - 'content/**'
+      - 'cryptolab/**'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - 'gradle.properties'
+
+concurrency:
+  group: release-size-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  release-size:
+    name: assembleRelease (size + breakdown)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK (compileSdk 36)
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Make a throwaway release signing key (generated in this job, never stored)
+        run: |
+          set -euo pipefail
+          mkdir -p .ci/rel-key
+          KS="$GITHUB_WORKSPACE/.ci/rel-key/zad-release.jks"
+          PW="$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
+          keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias zad -keyalg RSA -keysize 3072 \
+            -validity 2 -storepass "$PW" -keypass "$PW" \
+            -dname "CN=Zad Release Size, OU=CI, O=Zad al-Muslim, C=EG" > /dev/null 2>&1
+          printf '%s' "$PW" > .ci/rel-key/store.pw
+          chmod 600 "$KS" .ci/rel-key/store.pw
+          echo "ZAD_STORE_FILE=$KS" >> "$GITHUB_ENV"
+          echo "ZAD_STORE_PASSWORD_FILE=$GITHUB_WORKSPACE/.ci/rel-key/store.pw" >> "$GITHUB_ENV"
+          echo "ZAD_KEY_ALIAS=zad" >> "$GITHUB_ENV"
+          echo "::notice title=release key::throwaway key generated in this job — size measurement only"
+
+      - name: Build the signed release APK
+        run: gradle :app:assembleRelease -x lintVitalAnalyzeRelease --no-daemon --stacktrace
+
+      - name: Measure size, top entries, dex and class counts
+        run: |
+          set -euo pipefail
+          mkdir -p RESULTS
+          python3 - "$GITHUB_SHA" <<'PY'
+          import glob, json, os, struct, sys, zipfile
+          sha = sys.argv[1]
+          apks = sorted(glob.glob('app/build/outputs/apk/release/*.apk'))
+          if not apks:
+              print('no release APK produced'); sys.exit(1)
+          apk = max(apks, key=os.path.getsize)
+          size = os.path.getsize(apk)
+          z = zipfile.ZipFile(apk)
+          inf = z.infolist()
+          top = sorted(((i.compress_size, i.file_size, i.filename) for i in inf), reverse=True)[:10]
+          dex = [i for i in inf if i.filename.endswith('.dex')]
+          classes = 0
+          for d in dex:
+              head = z.read(d.filename)[:112]
+              classes += struct.unpack_from('<I', head, 96)[0]
+          out = {
+              'commit': sha, 'apk': apk, 'bytes': size, 'MiB': round(size / 1048576.0, 2),
+              'entries': len(inf),
+              'compressed_total': sum(i.compress_size for i in inf),
+              'uncompressed_total': sum(i.file_size for i in inf),
+              'dex_files': len(dex), 'classes': classes,
+              'top10': [{'compressed': c, 'raw': r, 'name': n} for c, r, n in top],
+          }
+          with open('RESULTS/release_size.json', 'w', encoding='utf-8') as f:
+              json.dump(out, f, ensure_ascii=False, indent=1)
+          print('RELEASE_APK bytes=%d MiB=%.2f dex=%d classes=%d entries=%d' % (size, size / 1048576.0, len(dex), classes, len(inf)))
+          for c, r, n in top:
+              print('  %8.2f MiB  raw %8.2f MiB  %s' % (c / 1048576.0, r / 1048576.0, n))
+          PY
+
+      - name: Signature block pairs
+        run: |
+          set -euo pipefail
+          APK="$(ls app/build/outputs/apk/release/*.apk | head -1)"
+          python3 - "$APK" <<'PY' | tee RESULTS/signature_pairs.txt
+          import sys
+          b = open(sys.argv[1], 'rb').read()
+          # APK Signing Block: right before the central directory, magic "APK Sig Block 42"
+          magic = b'APK Sig Block 42'
+          i = b.rfind(magic)
+          if i < 0:
+              print('no APK Signing Block'); sys.exit(0)
+          size_footer = int.from_bytes(b[i - 8:i], 'little')
+          start = i + 16 - size_footer - 8
+          pos = start + 8
+          end = i - 8
+          while pos + 12 <= end:
+              ln = int.from_bytes(b[pos:pos + 8], 'little')
+              pid = int.from_bytes(b[pos + 8:pos + 12], 'little')
+              print('0x%08x size=%d' % (pid, ln))
+              pos += 8 + ln
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-size-${{ github.sha }}
+          path: RESULTS/
+          if-no-files-found: warn

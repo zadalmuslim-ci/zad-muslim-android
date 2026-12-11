@@ -5668,12 +5668,14 @@ def G115(root):
             ceiling = None
     if ceiling is None:
         return False, "tools/APK_CEILING_MB.txt مش مقروء — السقف مش معروف"
+    # 2026-12-11 (قرار المالك): رقم التسليم هو **release** بس. ciTest/debug مش أرقام تسليم،
+    # وبوابة تفشل على نسخة اختبار = ضجيج. لو مفيش release مبني: N/A صريحة، مش PASS.
     cands = []
-    for pat in ("app/build/outputs/apk/**/*.apk", "app/build/outputs/**/*.apk"):
+    for pat in ("app/build/outputs/apk/release/**/*.apk", "app/build/outputs/apk/ship/**/*.apk"):
         cands += glob.glob(os.path.join(root, pat), recursive=True)
     cands = [c for c in cands if os.path.isfile(c)]
     if not cands:
-        return None, "مفيش APK مبني في الشجرة — الحجم مش مقيس (N/A مش PASS)"
+        return None, "مفيش APK إصدار (release/ship) مبني — الحجم مش مقيس (N/A مش PASS)"
     apk = max(cands, key=os.path.getsize)
     size = os.path.getsize(apk)
     mb = size / 1048576.0
@@ -5692,7 +5694,7 @@ def G115(root):
 
 CANARY["G115"] = ("__files__", [
     ("tools/APK_CEILING_MB.txt", "0\n"),
-    ("app/build/outputs/apk/ciTest/app-ciTest.apk", "PK\x03\x04 canary apk bytes\n"),
+    ("app/build/outputs/apk/release/app-release.apk", "PK\x03\x04 canary apk bytes\n"),
 ])
 
 GATES.append(("G115", "حجم الـAPK تحت السقف المكتوب", G115))
