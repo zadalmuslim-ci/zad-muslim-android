@@ -118,10 +118,22 @@ jobs:
           if ! gradle :app:compileCiTestAndroidTestKotlin -Pzad.testBuildType=ciTest \
               -Pzad.ciCertSha="${CI_CERT_SHA:-}" --no-daemon > androidtest.log 2>&1; then
             echo "::error::on-device tests do not compile:"
-            grep -E "^e: |Unresolved|error:" androidtest.log | head -40
+            echo "--- e: lines ---"
+            grep -E "^e: |Unresolved|error:" androidtest.log | head -40 || true
+            echo "--- count: $(grep -cE '^e: ' androidtest.log || true) ---"
+            echo "--- tail 80 (why the task failed, not only the compiler lines) ---"
+            tail -80 androidtest.log || true
             exit 1
           fi
           echo "ONDEVICE_TESTS_COMPILE=ok"
+
+      - name: Keep the on-device compile log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: androidtest-compile-log
+          path: androidtest.log
+          if-no-files-found: warn
 
       - name: Unit tests (app, Robolectric)
         if: steps.assets.outputs.present == 'true'

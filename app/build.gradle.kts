@@ -261,6 +261,11 @@ val verifyCorpusSha by tasks.registering {
 }
 // الكوربس بيتفحص ويتدرّج **بس** لو طلبنا ندخّله الـAPK (-Pzad.embedCorpus=YES). غير كده الفحص بيتبع الحزمة
 // المنفصلة: `contentPack` بتقارن بصمة الملف اللي هيتسلّم بالـpin، و`verifyCorpusSha` تفضل قابلة للتشغيل لوحدها.
+// 2026-12-12 (قرار الأب): الفحص بيحصل لما الباك يبقى داخل اللعبة أصلًا — إما embedCorpus،
+// أو ZAD_CORPUS مضبوط. غير كده مفيش باك يتقرا، فمفيش حاجة تتفشل.
+if (!embedCorpus && corpusEnv != null) {
+    tasks.named("stageCorpus") { dependsOn(verifyCorpusSha) }
+}
 if (embedCorpus) {
     tasks.matching { it.name == "packageShip" || it.name == "assembleShip" || it.name == "mergeShipAssets" }.configureEach { dependsOn(verifyCorpusSha) }
     tasks.matching { it.name == "packageShip" || it.name == "assembleShip" || it.name == "mergeShipAssets" }.configureEach { dependsOn(stageCorpus) }
