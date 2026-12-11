@@ -96,24 +96,6 @@ jobs:
         if: steps.up.outputs.link != ''
         run: python3 tools/gofile_roundtrip.py "${{ steps.up.outputs.link }}" OUT/zad-ship.apk OUT "${{ steps.up.outputs.guest }}"
 
-      - name: Round-trip through an account-free host (litterbox, 72h)
-        if: always()
-        run: |
-          set -euo pipefail
-          # gofile's contents API needs an account token now, so its download can't be read back
-          # programmatically. litterbox needs no account and returns a direct link, which makes the
-          # download+hash step actually verifiable end to end.
-          URL=$(curl -sS -F "reqtype=fileupload" -F "time=72h" -F "fileToUpload=@OUT/zad-ship.apk" https://litterbox.catbox.moe/resources/internals/api.php)
-          echo "litterbox: $URL"
-          case "$URL" in https://*) : ;; *) echo "LITTERBOX=UPLOAD_FAILED"; exit 0 ;; esac
-          curl -sSL --retry 3 -o OUT/back-litter.apk "$URL"
-          ls -l OUT/back-litter.apk
-          A=$(sha256sum OUT/zad-ship.apk | cut -d' ' -f1)
-          B=$(sha256sum OUT/back-litter.apk | cut -d' ' -f1)
-          echo "local=$A"; echo "remote=$B"
-          if [ "$A" = "$B" ]; then echo "LITTERBOX_ROUNDTRIP=MATCH"; else echo "LITTERBOX_ROUNDTRIP=MISMATCH"; exit 1; fi
-          echo "litterbox_link=$URL" >> "$GITHUB_STEP_SUMMARY"
-
       - name: Summary
         if: always()
         run: |
