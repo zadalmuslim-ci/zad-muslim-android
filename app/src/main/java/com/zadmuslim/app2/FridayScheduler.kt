@@ -115,6 +115,8 @@ class AlarmReceiver : BroadcastReceiver() {
         // الصلاة عدّت ⇒ الصلاة القادمة اتغيّرت: الودجت يتحدّث في نفس اللحظة بدل ما يقف على صلاة قديمة.
         // في Guard لوحده عشان لو الإشعار أو التسليح وقع، تحديث الودجت يفضل بيحصل.
         Guard.safe("adhan-widget", Unit) { ZadWidget.refresh(context) }
+        // نفس المسار للودجت رمضان: كان `refresh` مالهاش مستدعي خالص، فالعدّاد بيقف على أول قيمة.
+        Guard.safe("adhan-widget-ramadan", Unit) { RamadanWidget.refresh(context) }
     }
 }
 

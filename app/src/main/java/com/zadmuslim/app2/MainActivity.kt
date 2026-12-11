@@ -278,6 +278,9 @@ class MainActivity : ComponentActivity() {
             OpLedger.tracked(applicationContext, "rearm-open") {
                 Guard.safe("rearm-open", Unit) { PrayerAlarms.armAll(applicationContext) }
                 Guard.safe("rearm-open-friday", Unit) { FridayScheduler.armNext(applicationContext) }
+                // 2026-12-11: الودجت يتحدّث أول ما التطبيق يفتح. الخيط ده شغال أصلًا، فالتكلفة الإضافية صفر.
+                Guard.safe("widget-open", Unit) { ZadWidget.refresh(applicationContext) }
+                Guard.safe("widget-open-ramadan", Unit) { RamadanWidget.refresh(applicationContext) }
             }
         }.start()
         // 2026-12-11 (targetSdk 36، طلب محمد: استفادة من أندرويد ١٧/١٨ بدون مشاكل): من أندرويد ١٥ التطبيق بيمتد

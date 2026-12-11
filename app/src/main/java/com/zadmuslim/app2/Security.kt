@@ -125,6 +125,20 @@ object SignatureGuard {
     private fun sameSha(a: String, b: String): Boolean =
         java.security.MessageDigest.isEqual(a.lowercase().toByteArray(Charsets.US_ASCII), b.lowercase().toByteArray(Charsets.US_ASCII))
     /** true when OK (or when running a debuggable build, which is logged and never put in safe mode). */
+    /**
+     * 2026-12-11: `actual(ctx)` نداء IPC لـPackageManager + هاش شهادة، وكان بيتدفع في **كل** بناء ودجت
+     * (`ZadWidget.views`). التوقيع ما بيتغيّرش والتطبيق ما بيتحدّثش وهو شغال، فالحكم الموجب بيتخزّن للعملية.
+     * الحكم السالب ما بيتخزّنش: `blockedState`/`SafeMode` هي اللي بتثبّته، وإحنا مش بنخفّفها.
+     */
+    @Volatile private var verifiedOk: Boolean = false
+
+    fun verify(ctx: Context): Boolean {
+        if (verifiedOk) return true
+        val ok = verify(ctx, actual(ctx), EXPECTED_CERT_SHA256)
+        if (ok) verifiedOk = true
+        return ok
+    }
+
     fun verify(ctx: Context, actualSha: String? = actual(ctx), expected: String = EXPECTED_CERT_SHA256): Boolean {
         if (decide(isDebuggable(ctx), actualSha, expected)) return true
         // ciTest فقط: نسخة القياس على المحاكي موقّعة بمفتاح مؤقت اتولد جوّه الـjob، وبصمته محقونة في BuildConfig

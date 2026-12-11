@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ودجت رمضان: نفس هندسة `widget_zad` بالحرف، والفرق الوحيد إن خانة الوقت `Chronometer`
+     بدل `TextView`. السبب مقيس: العدّاد كان `setTextViewText` بنص محسوب لحظة البناء، فالودجت
+     بيفضل على «باقي ٤:٣٥» للأبد لحد ما حد يفتح التطبيق. الـChronometer بيتحرك جوه النظام
+     بلا أي تحديث من التطبيق — صفر استيقاظ وصفر IPC. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_vertical"
+    android:background="@drawable/widget_glass"
+    android:padding="14dp">
+    <TextView
+        android:id="@+id/widget_prayer"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="14sp"
+        android:maxLines="1"
+        android:textColor="#FF141A18" />
+    <Chronometer
+        android:id="@+id/widget_time"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:maxLines="1"
+        android:textColor="#FF0E5A46" />
+    <TextView
+        android:id="@+id/widget_dates"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="12sp"
+        android:maxLines="1"
+        android:textColor="#FF3A4A45" />
+</LinearLayout>
