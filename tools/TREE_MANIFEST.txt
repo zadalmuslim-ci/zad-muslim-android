@@ -864,7 +864,7 @@ b44fe590f3f282b987521ba86656102e8e9624c2139beaf05cd67d84a5b97cab  ./app/src/test
 f9817b80d5e38290d9158e1d141b7a6383645fde56d9a3642e3553c3c33233dd  ./app/src/test/java/com/zadmuslim/app2/FolkEpicsResolverTest.kt
 635160aca8ffb4d42577199e2b5b557e59507af916d19057be7d3c3c5bf1b2bd  ./app/src/test/java/com/zadmuslim/app2/FolkSiraTest.kt
 826b6b53900696ee29619c013b26a46c3ccc60fbef01329379818a39e1075d4d  ./app/src/test/java/com/zadmuslim/app2/FridayTest.kt
-8099c9e438c8d5f7281db8a5fb2a7040a872e41ddf71f8e91f1dedc8f7901c98  ./app/src/test/java/com/zadmuslim/app2/FullDayAlarmTest.kt
+dbdb61ef881253ed1ee992148ccd2b87b3115115c2017596c3140250263d2392  ./app/src/test/java/com/zadmuslim/app2/FullDayAlarmTest.kt
 e21c01ccdfb3c29c3531afb7aa6cee93ba6a0562bdea027ea1081caa024790d9  ./app/src/test/java/com/zadmuslim/app2/FuzzTest.kt
 c9466b3d4f44f7d8ff19d3ab98107bca7e84b45365e99e713604d9ef758f01fd  ./app/src/test/java/com/zadmuslim/app2/GharibCoverageTest.kt
 5532efe366a7b274d9e1c225b8f183693fdfd89a4f7aa01454063b49d7525fd9  ./app/src/test/java/com/zadmuslim/app2/GharibTest.kt
@@ -953,7 +953,7 @@ f7334b435427fa87c2779f3670867e47e0cead35373a20ae26e7be18f6faecc1  ./app/src/test
 24478d512e8c740b2c484f55e8afb868854399feb366b35988de26e5d255d3d4  ./app/src/test/java/com/zadmuslim/app2/PrayerInstantTest.kt
 022ba42a376327a64d6e628266cd81f4f901f6af547848d5d4ca3dc1ea38f8f9  ./app/src/test/java/com/zadmuslim/app2/PrayerLineRenderTest.kt
 b8c0eb3f928432ddfd835e4991f71203b4c95e7e5b37a9b15536c00db5a078a6  ./app/src/test/java/com/zadmuslim/app2/PrayerSourceTest.kt
-ed557a791e2705cf2223d7a8b8ddafa6f1b99503ccbcc2da80f6af79e9e8e068  ./app/src/test/java/com/zadmuslim/app2/PrayerTimesCairoTest.kt
+7170b87f483261a437a567472538a6606141a80a5efe7ca003b458870119ec8c  ./app/src/test/java/com/zadmuslim/app2/PrayerTimesCairoTest.kt
 56ba0aba9c253faeb358d9d4101cf1a6d004892b05e7e6c93feae5d92ffb4a25  ./app/src/test/java/com/zadmuslim/app2/PrayerTrackerTest.kt
 00f7f5989fcdcf88373e98ed7cf60785d4bf0a3a9d87017cd66a8ce2676e5971  ./app/src/test/java/com/zadmuslim/app2/PrayerWeekScreenTest.kt
 4c3aea057444f3b54a06f3d7e0267b2d96b7958e386f4599149ba79e96c0226f  ./app/src/test/java/com/zadmuslim/app2/ProbeEmptyTitleTest.kt
