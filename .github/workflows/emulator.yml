@@ -142,9 +142,10 @@ jobs:
             # من الـscript في `sh -c` لوحده، فحلقة for متعددة السطور بتتقطع. الحل: كل بناء في سطر واحد.
             # والمحاكي أصلاً بيقلع (Boot completed in 38450 ms) وadb بيشتغل — فالانتظار ده شبكة أمان فقط.
             adb devices -l
-            BOOTED=0; for i in $(seq 1 120); do b="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"; if [ "$b" = "1" ]; then BOOTED=1; break; fi; sleep 5; done; echo "BOOT_COMPLETED=$BOOTED after $((i*5))s"
+            # كل سطر في sh -c لوحده، فالمتغيّر BOOTED مش بيعيش للسطر اللي بعده — بنكتبه في ملف.
+            echo 0 > /tmp/booted; for i in $(seq 1 120); do b="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"; if [ "$b" = "1" ]; then echo 1 > /tmp/booted; break; fi; sleep 5; done; echo "BOOT_COMPLETED=$(cat /tmp/booted) after $((i*5))s"
             adb devices -l
-            if [ "$BOOTED" != "1" ]; then echo "EMULATOR_NOT_BOOTED — لا قياس، الأجهزة فوق"; exit 1; fi
+            if [ "$(cat /tmp/booted)" != "1" ]; then echo "EMULATOR_NOT_BOOTED — لا قياس، الأجهزة فوق"; exit 1; fi
             APK="$(ls out/zad-ciTest-*.apk | head -1)"
             adb install -r "$APK" || { adb kill-server; adb start-server; adb wait-for-device; adb install -r "$APK"; }
             adb shell pm list packages | grep "$APP_ID"
