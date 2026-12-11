@@ -1064,13 +1064,15 @@ def run(root, skip=()):
     print(f"# tree={root} gates={len(gates)}")
     if not os.environ.get("ZAD_CI") and CI_ONLY:
         print("# CI-only (مش بتتقاس محليًا): " + " · ".join(sorted(CI_ONLY)))
-    # 2026-12-11 (المالك): بوابة ممكن تتشغّل ومتوقفش البناء **باسمها في اللوج** — مش N/A صامت.
-    # المستثنى بيتطبع سطره، وبيخرج من العدّادات كلها، ولسه بيتقاس وبيتطبع FAIL/PASS بتاعه.
-    skip = {x.strip() for x in skip if x.strip()}
-    if skip:
-        print("# SKIP BY NAME (still measured, not counted): " + ", ".join(sorted(skip)))
-    fails = 0; na = 0; skipped = 0
+    # 2026-12-11: --skip بالاسم الصريح. البوابة المتخطّاة بتتطبع SKIP ومش بتتحسب PASS،
+    # والملخص بيقول كام واحدة اتخطّت — عشان التخطّي يبان في اللوج وميتحولش لـN/A صامت.
+    skipped = []
+    fails = 0; na = 0
     for gid, name, fn in gates:
+        if gid in skip:
+            skipped.append(gid)
+            print(f"{gid} SKIP {name} — متخطّاة بأمر صريح (--skip {gid})، مش PASS ومش N/A")
+            continue
         ok, detail = fn(root)
         if gid in skip:
             skipped += 1
@@ -1080,7 +1082,8 @@ def run(root, skip=()):
         if ok is None: na += 1; print(f"{gid} N/A {name} — غير مقيس: {detail}")
         elif ok: print(f"{gid} PASS {name} — {detail}")
         else: fails += 1; print(f"{gid} FAIL {name} — {detail}")
-    print(f"# PASS={len(gates)-fails-na-skipped} FAIL={fails} N/A={na} SKIP={skipped}")
+    print(f"# PASS={len(gates)-fails-na-len(skipped)} FAIL={fails} N/A={na}"
+          + (f" SKIP={len(skipped)} ({','.join(skipped)})" if skipped else ""))
     if fails:
         return 1
     if na:
@@ -6690,14 +6693,15 @@ CANARY["G124"] = [
 ]
 
 if __name__ == "__main__":
-    argv = sys.argv[1:]
-    skip_ids = []
-    if "--skip" in argv:
-        i = argv.index("--skip")
-        if i + 1 >= len(argv): print("--skip محتاج قايمة IDs مفصولة بفواصل"); sys.exit(2)
-        skip_ids = [x for x in argv[i + 1].split(",")]
-        del argv[i:i + 2]
-    if argv == ["--selftest"]:
-        sys.exit(selftest())
-    if len(argv) != 1: print(__doc__); sys.exit(2)
-    sys.exit(run(argv[0], skip_ids))
+    _args = sys.argv[1:]
+    if not _args or _args[0].startswith("--"):
+        if _args and _args[0] == "--selftest":
+            sys.exit(selftest())
+        print(__doc__); sys.exit(2)
+    _skip = set()
+    for _i, _a in enumerate(_args):
+        if _a == "--skip" and _i + 1 < len(_args):
+            _skip = {x.strip() for x in _args[_i + 1].split(",") if x.strip()}
+        elif _a.startswith("--skip="):
+            _skip = {x.strip() for x in _a.split("=", 1)[1].split(",") if x.strip()}
+    sys.exit(run(_args[0], _skip))

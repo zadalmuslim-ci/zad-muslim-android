@@ -118,9 +118,12 @@ jobs:
       - name: Regenerate TREE_MANIFEST.txt
         run: python3 tools/gen_tree_manifest.py --tree . --out tools/TREE_MANIFEST.txt
       - name: Run the gates
+      # 2026-12-11: G125 (صفر تعريف خامل) متخطّاة بالاسم لحد ما الـ٨ تعريفات الخاملة تتربط:
+      # DeedsBackup · HadithScreen · ZadDirectedSwitch · ZadSharedBounds · ZadStateLayer ·
+      # rememberBackProgress · AyahCard · ReadAloud. التخطّي بيطبع SKIP في اللوج ومش بيتحسب PASS،
+      # وأول ما الـ٨ يخلصوا السطر ده يتشال وترجع blocking.
         run: |
           set +e
-          echo "SKIPPED BY NAME: G125 (idle definitions) — deliberately red, 14 idle on this tree"
           python3 tools/gates.py . --skip G125 2>&1 | tee "$RUNNER_TEMP/gates.log"
           rc=${PIPESTATUS[0]}
           echo "GATES_EXIT=$rc" | tee -a "$RUNNER_TEMP/gates.log"
