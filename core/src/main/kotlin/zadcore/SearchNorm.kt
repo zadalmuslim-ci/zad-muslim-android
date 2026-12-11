@@ -50,6 +50,9 @@ object SearchNorm {
             if (isInvisible(c)) continue
             val h = HON[c]
             if (h != null) { sb.append(' ').append(h).append(' '); continue }
+            // الألف الخنجرية (U+0670) في الرسم العثماني ألف مقصورة، مش تشكيل:
+            // «إِبۡرَٰهِيمَ» = إبراهيم. شيلها بيخلّي الكلمة ٦ حروف بدل ٧ وما تتطابقش مع الإملاء الحديث.
+            if (c.code == 0x0670) { sb.append('ا'); continue }
             if (isDiacritic(c)) continue
             val m = TBL[c]
             if (m != null) { sb.append(m); continue }
