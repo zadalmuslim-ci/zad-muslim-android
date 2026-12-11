@@ -168,6 +168,8 @@ def fold(w: str) -> str:
     """طي الرسم: هيكل حروف الكلمة بعد إسقاط حروف العلة (ا و ي ى) والهمزات.
     الفرق اللي بيختفي بالطي = رسم/إملاء مش عطل (صلوة↔صلاة · داوود↔داود · الربوا↔الربا).
     الطي **للحكم على الفرق بس**؛ البحث عن الموضع في المصحف بيفضل بالكلمة المطبَّعة الصارمة."""
+    # (٥) «اللّاتِي» و«اللّائِي» في الرسم/الإملاء = «ٱلَّٰتِي» في المصحف. قاعدة واحدة معلَنة.
+    w = w.replace("اللاتي", "التي").replace("اللائي", "التي")
     return "".join(c for c in w.translate(_FOLD_MAP) if c not in _FOLD_DROP)
 
 
@@ -216,6 +218,29 @@ def drop_truncated(diffs, toks):
 _FLAT_CACHE = {}
 
 
+def align_diffs(qtoks, ttoks):
+    """فروق المحاذاة بين نص المصحف والاقتباس: **الاستبدال بس** هو الفرق.
+
+    2026-12-11: المقارنة كلمة-بكلمة كانت بتعدّي الإزاحة فرقًا («اعبدوا→قوم» · «ما→الله»)
+    لما القوس يبدأ/يقف قبل الكلمة بكلمة. المحاذاة بتفرّق بين:
+      * replace ⇒ فرق حقيقي في الكلمة (بيتحسب).
+      * insert/delete ⇒ كلمة زيادة أو ناقصة في الحدود (بيتسجّل «حدود» مش عطل).
+    """
+    import difflib
+    sm = difflib.SequenceMatcher(None, list(qtoks), list(ttoks), autojunk=False)
+    out = []
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag != 'replace':
+            continue
+        for k in range(min(i2 - i1, j2 - j1)):
+            q = qtoks[i1 + k]
+            t = ttoks[j1 + k]
+            c = classify_pair(q, t)
+            if c:
+                out.append((q, t, c))
+    return out
+
+
 def best_in_verse(toks, si, ayah, suras, verses):
     """أفضل موضع للاقتباس **داخل الآية اللي المدخل بيتكلم عنها** (المفتاح S:A).
 
@@ -226,6 +251,16 @@ def best_in_verse(toks, si, ayah, suras, verses):
     if si is None or si >= len(suras) or not verses[si]:
         return None
     n = len(toks)
+    # تسامح إزاحة: لو نفس الكلمات موجودة في الآية بإزاحة ≤ ٢، الفرق في مكان القطع مش في النص.
+    for _shift in (-2, -1, 1, 2):
+        for p0 in range(0, max(0, len(suras[si]) - n + 1)):
+            if verses[si][p0][1] != ayah:
+                continue
+            q0 = p0 + _shift
+            if q0 < 0 or q0 + n > len(suras[si]):
+                continue
+            if all(classify_pair(a, b) is None for a, b in zip(suras[si][q0:q0 + n], toks)):
+                return ([], p0)
     best = None
     for p0 in range(0, max(0, len(suras[si]) - n + 1)):
         if verses[si][p0][1] != ayah:
@@ -234,14 +269,7 @@ def best_in_verse(toks, si, ayah, suras, verses):
         # من آية تانية (استشهاد)، والتثبيت بيخلق فرق وهمي.
         if classify_pair(suras[si][p0], toks[0]) is not None:
             continue
-        diffs = []
-        for i, tt in enumerate(toks):
-            if p0 + i >= len(suras[si]):
-                diffs.append((NA, tt, "حرف زايد/ناقص"))
-                break
-            c = classify_pair(suras[si][p0 + i], tt)
-            if c:
-                diffs.append((suras[si][p0 + i], tt, c))
+        diffs = align_diffs(suras[si][p0:p0 + n], toks)
         diffs = drop_truncated(diffs, toks)
         if best is None or len(diffs) < len(best[0]):
             best = (diffs, p0)
@@ -443,12 +471,7 @@ def check_entry(text: str, index: Index, suras, verses, uth, key: str, base_offs
             best = None
             for si, p0 in wins:
                 q = suras[si][p0:p0 + len(toks)]
-                diffs = []
-                for qt, tt in zip(q, toks):
-                    c = classify_pair(qt, tt)
-                    if c:
-                        diffs.append((qt, tt, c))
-                diffs = drop_truncated(diffs, toks)
+                diffs = drop_truncated(align_diffs(q, toks), toks)
                 if best is None or len(diffs) < len(best[2]):
                     best = (si, p0, diffs)
             si, p0, diffs = best
