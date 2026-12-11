@@ -10,4 +10,3 @@ module	app/src/main/java/com/zadmuslim/app2/MoonPhases.kt	-	قرار 2026-12-11:
 module	app/src/main/java/com/zadmuslim/app2/RamadanWidget.kt	-	مكوّن AppWidget: مستهلكه هو APPWIDGET_UPDATE في المانيفست، مش نداء من شاشة (زي .ZadWidget)
 module	app/src/main/java/com/zadmuslim/app2/RamadanCountdown.kt	-	مكتبة حسابية بتستدعيها RamadanWidget
 module	app/src/main/java/com/zadmuslim/app2/TopicIndex.kt	-	قارئ الفهرس الموضوعي (٣٠٠ موضوع · ٢٠٩٤٥٧ موضع) معاه ٥ تستات في TopicIndexTest.kt، ومالوش مستهلك في الواجهة لسه — شاشة البحث الموضوعي بتتكتب عند وكيل المحتوى. القرار: يتوصل أو يتشال.
-module	app/src/main/java/com/zadmuslim/app2/CorpusPath.kt	-	مساعد مسار الباك للاختبارات فقط: كل مستهلكيه في app/src/test (AppCharsTest · ArchiveFingerprintTest · AllContentReachableTest)، ومفيش أي كود في app/src/main بيناديه. القرار المطلوب: ينقل لـapp/src/test (الأصح) أو يتوصل. مسجّل بالاسم مش بالسكوت — 2026-12-11.

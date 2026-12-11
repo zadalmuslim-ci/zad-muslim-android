@@ -385,7 +385,6 @@ ceb3701fb3c2ef270e5b0e030161bad280b2a256ff3c0f06583deb9b53997696  ./app/src/main
 83dd060d0b16f9211191cf308cd55d8a0ed5b9e36b180338585aab8eda0ad3d4  ./app/src/main/java/com/zadmuslim/app2/ContentSources.kt
 75da5c04087cd7eecbae73435f14642eb08c456f1fed222df4d5c417da851e26  ./app/src/main/java/com/zadmuslim/app2/CorpusImport.kt
 6a7d589ec705af0b6b7f9a6c924c9ecb17695105535be5226abae4a30a609eb2  ./app/src/main/java/com/zadmuslim/app2/CorpusImportPolicy.kt
-788e8e400b82c955f7c4636aed94985de33ceff7f2d9a43205e7a98d3f846318  ./app/src/main/java/com/zadmuslim/app2/CorpusPath.kt
 a0f198b24f222ef827e2258b8f3af96d3b1ab25a65921f86e00f41d95b1841d2  ./app/src/main/java/com/zadmuslim/app2/CorpusSearchIndex.kt
 b52e32b595276d7c089dcb420f5905eac31000a6601a0a9fffd33a743a383494  ./app/src/main/java/com/zadmuslim/app2/CorpusStamp.kt
 72d8bb7dcdecea8f539efea972c0faa0ce49486377b5c0abc89555fdec3cadee  ./app/src/main/java/com/zadmuslim/app2/DailyFacts.kt
@@ -829,7 +828,7 @@ f7829187ab4ad273cc5caf75928070d9a06b5abaa8cdbd464a3318620bfe682a  ./app/src/test
 3ad0fc4816560cc65fb828ea8b0ef0576155e698cbf89932c347a3a095afcab5  ./app/src/test/java/com/zadmuslim/app2/ContentServeIntegrityTest.kt
 19d54f25a5f17f2e77a8f893bcea75551a3961ea3dbef7a6bde203f3e402512e  ./app/src/test/java/com/zadmuslim/app2/CorpusImportCheckTest.kt
 f1b13769d60837c4b471ef4bfcbd2c865a677d24ca71a329cbcefdc3f6defa92  ./app/src/test/java/com/zadmuslim/app2/CorpusImportPolicyTest.kt
-c45d012a9be4f4b1a885aec75a77ad9c66f14d1a640670392f2754b610229a05  ./app/src/test/java/com/zadmuslim/app2/CorpusPath.kt
+788e8e400b82c955f7c4636aed94985de33ceff7f2d9a43205e7a98d3f846318  ./app/src/test/java/com/zadmuslim/app2/CorpusPath.kt
 7adfd031c914c859463e0510408038de6b59096dd805b46ed4cba99a42f1d1fe  ./app/src/test/java/com/zadmuslim/app2/CorpusPathTest.kt
 e3ea7606623a03b72707a21a1b4b1c8ec75e531bc5665c2f2f4fb9d3bdead4b9  ./app/src/test/java/com/zadmuslim/app2/CorpusSearchGateTest.kt
 dea7c52e101ea402d99f4684e551f10bc9f218972b40e24806cc91aec1543596  ./app/src/test/java/com/zadmuslim/app2/CorpusStampTest.kt
@@ -1177,7 +1176,7 @@ d867d3f88fa20d7cb936ecd93651adeedf473a6177218cd0987f462ff5511cb6  ./tools/APK_CE
 d340b9e1e26344918ae0972a221e35a88e13fe4a905c05a5a19d1c3c8b475e3a  ./tools/DRAWABLE_RESERVED.txt
 53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3  ./tools/GOLDEN_BASELINE.txt
 be0d25720c68e17c81a6010b642ffc15311aa4b9b5369093bff7ba1258fd09b4  ./tools/ICON_PNG_BASELINE.txt
-8f8294758a01b024e4311c9cb310d56397144a795f8ffc0f0fb450ca15f4fa6c  ./tools/INTEGRATION_BASELINE.tsv
+f4734af55edc8117e3b271d1e796eb688cb33a9ad4e3cfdeed2de3caf19d247d  ./tools/INTEGRATION_BASELINE.tsv
 0b17646da70dfa4ad0e09f9d659a574af595aeaf09970f658f6f4f52a0b495fa  ./tools/INTEGRATION_MAP.tsv
 cb4022467ffcb1a0efdbe3f170facd8e38faa6077fb939698e3c20ccb09ae6d2  ./tools/INTERACTION.txt
 3ff46b412ba4e11703ee8912cc3b7f0114af4e8d24f363040d3e0cd27fbccc2d  ./tools/MANIFEST_ALL.tsv
