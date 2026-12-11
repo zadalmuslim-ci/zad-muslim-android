@@ -416,6 +416,12 @@ afterEvaluate { tasks.named("assembleDebug") { dependsOn("testDebugUnitTest") } 
 
 // -Dzad.corpus=<pack> lets a test run read a different build of the same corpus (K1 re-pack proof).
 tasks.withType<Test>().configureEach {
+    /* 2026-12-11: رن `ab1b16d` قعد ٢٩+ دقيقة على `:app:testDebugUnitTest` بلا أي نتيجة — يعني تست معلّق،
+       مش بطيء. الحد الزمني هنا بيمنع التعليق الأبدي، و`started` في اللوج بيسمّي آخر تست بدأ قبل السقف،
+       فالتست المعلّق بيتحدد من رن واحد بدل ما نخمّن. */
+    timeout.set(java.time.Duration.ofMinutes(
+        (project.findProperty("testTimeoutMin") as String?)?.toLong() ?: 25L))
+    testLogging { events("started", "failed", "skipped") }
     val c = providers.systemProperty("zad.corpus").orNull
     if (c != null) systemProperty("zad.corpus", c)
     // TestPaths needs its two roots forwarded: a property set on the Gradle command line does not reach a forked
