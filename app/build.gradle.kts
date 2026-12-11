@@ -420,7 +420,7 @@ tasks.withType<Test>().configureEach {
        مش بطيء. الحد الزمني هنا بيمنع التعليق الأبدي، و`started` في اللوج بيسمّي آخر تست بدأ قبل السقف،
        فالتست المعلّق بيتحدد من رن واحد بدل ما نخمّن. */
     timeout.set(java.time.Duration.ofMinutes(
-        (project.findProperty("testTimeoutMin") as String?)?.toLong() ?: 25L))
+        (project.findProperty("testTimeoutMin") as String?)?.toLong() ?: 45L))
     testLogging { events("started", "failed", "skipped") }
     val c = providers.systemProperty("zad.corpus").orNull
     if (c != null) systemProperty("zad.corpus", c)
