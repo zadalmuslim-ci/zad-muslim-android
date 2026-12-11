@@ -10,7 +10,7 @@ package com.zadmuslim.app2
  * EDITED BY HAND (2026-12-11): 297 rows moved to tools/CONTENT_BACKLOG.tsv — each one was a screen
  * the app advertised with nothing behind it (no content source, no navigation reference, no body).
  * GEN_ENTRIES went 632 -> 335. 16 of the 313 candidates were restored: their files ship in the
- * content pack (data/had_muslim.js and data/oi_lz/tafsir_sadi_qenc.lzma, both declared in
+ * content pack (the hadith volume and data/oi_lz/tafsir_sadi_qenc.lzma, both declared in
  * tools/PACK_ONLY.tsv), so the row is a real promise once the pack is extracted. Only asbabSurah
  * (data/oi_lz/asbab01.lzma) has no declared pack and stays in the backlog.
  */

@@ -152,8 +152,9 @@ object Registry {
             ScreenDef("bidaya", "البداية والنهاية", { Books.volumes(Assets.bid, "bidIdx")?.firstOrNull()?.name ?: "" }) { BookScreen(Assets.bid, "bidIdx", { "data/bid/bid%02d.js".format(it) }, { "bid[$it]" }, "bid") },
             // أسد الغابة بقى الطبعة الكاملة (usdg) من المكتبة: النسخة الجزئية السبعة أجزاء اتشالت من الأصول،
             // والشاشة بتفتح الكتاب من صفّه في الكتالوج، وبتقول «يتطلب استيراد المكتبة» لو الحزمة لسه مااستوردتش.
-            ScreenDef("asd", "أسد الغابة", { Oi.load(Assets.oi)?.book("usdg")?.name ?: "" }) {
-                OiLibScreen(remember { Oi.load(Assets.oi) }, Assets.oiIndexOrStart(), "asdlib", startBook = remember { Oi.load(Assets.oi)?.book("usdg") }, onImport = { Nav.go("corpusImport", 1) }) },
+            // 2026-12-11: `usdg` اتشال من الكتالوج (ملفاته `data/asd/asd01..34.js` مش موجودة؛ الموجود `asd_index.js` فهرس).
+            // البروب نص ثابت مش مفتاح ميت، والشاشة بتعرض كارت «الكتاب مش جاهز» لحد ما الكتاب يوصل الحزمة.
+            ScreenDef("asd", "أسد الغابة", { "أسد الغابة" }) { OiBookHost("usdg", "أسد الغابة", "asdlib") },
             ScreenDef("bz", "مجموع فتاوى ومقالات الشيخ ابن باز", { Fatawa.index(Assets.bz, "bzIndex").orEmpty().probeTitle({ it.file }, { it.title }) }) { FatawaScreen(Assets.bz, "bzMeta", "bzIndex", "bz", "bz") },
             ScreenDef("bzd", "فتاوى الدروس", { Fatawa.index(Assets.bzd, "bzdIndex").orEmpty().probeTitle({ it.file }, { it.title }) }) { FatawaScreen(Assets.bzd, "bzdMeta", "bzdIndex", "bzd", "bzd") },
             ScreenDef("bzj", "فتاوى الجامع الكبير", { Fatawa.index(Assets.bzj, "bzjIndex").orEmpty().probeTitle({ it.file }, { it.title }) }) { FatawaScreen(Assets.bzj, "bzjMeta", "bzjIndex", "bzj", "bzj") },
@@ -185,22 +186,50 @@ object Registry {
             ScreenDef("sirpop139", "سير وقصص", { Folk139.WARNING.take(20) }) { Folk139Screen() },
             ScreenDef("folkSira", "السير الشعبية", { FolkSira.available[0].name }) { FolkSiraScreen() },
             ScreenDef("aboutApp", "عن التطبيق", { AboutApp.versionLine }) { ZadGlassPage { AboutAppScreen(onOpen = { Nav.go(it, 1) }) } },
-            ScreenDef("adhkarHisn", "أذكار الصباح والمساء", { AdhkarHost.items().size.toString() }) { ZadGlassPage { AdhkarScreen(dark = Theme22Material.active().mode == "dark", fonts = rememberSkinCFonts(), title = "الأذكار", items = AdhkarHost.items()) } },
+            // 2026-12-11: نفس قاعدة «null من قارئ محتوى = مش جاهز»: لو ملف الأذكار مش مقروء، الشاشة كانت بتترسم
+            // فاضية (التبويبات والأبواب من نفس القايمة). الكارت بيقول السبب ويدّي زر استيراد.
+            ScreenDef("adhkarHisn", "أذكار الصباح والمساء", { AdhkarHost.items().size.toString() }) { ZadGlassPage {
+                val adhkarItems = remember { AdhkarHost.items() }
+                if (adhkarItems.isEmpty()) BookUnavailableCard("أذكار الصباح والمساء", "adhkarHisn", "محتوى الأذكار مش جاهز. بييجي مع حزمة المحتوى.", { Nav.go("corpusImport", 1) })
+                else AdhkarScreen(dark = Theme22Material.active().mode == "dark", fonts = rememberSkinCFonts(), title = "الأذكار", items = adhkarItems)
+            } },
             ScreenDef("hajj", "الحج والعمرة", { HajjGuide.rites(HajjGuide.Track.OMRA).size.toString() + "/" + HajjGuide.rites(HajjGuide.Track.HAJJ).size }) { ZadGlassPage { HajjHost() } },
             ScreenDef("masjid", "مسجدي والإقامة", { MosqueIndex.ASSET + " " + MosqueIndex.BYTES }) { ZadGlassPage { MasjidScreen(onBack = { Nav.go("settings", 1) }) } },
             ScreenDef("about", "الصلاحيات", { AboutPermissions.items[0].title }) { ZadGlassPage { AboutPermissionsScreen() } },
             ScreenDef("jumua", "تذكير الجمعة", { need("جمعة", Jumua.nextLabel(System.currentTimeMillis()).length) }) { ZadGlassPage { JumuaScreen() } },
-            ScreenDef("bukhari", "صحيح البخاري", { Hadiths.nameOf(BookPack.volumeJs("data/had_bukhari.js") ?: "") }) { HadithScreen("HAD_BUKHARI", "data/had_bukhari.js", "bkh") },
-            ScreenDef("muslim", "صحيح مسلم", { Hadiths.nameOf(BookPack.volumeJs("data/had_muslim.js") ?: "") }) { HadithScreen("HAD_MUSLIM", "data/had_muslim.js", "msl") },
-            ScreenDef("tirmidhi", "سنن الترمذي", { Hadiths.nameOf(BookPack.volumeJs("data/had_tirmidhi.js") ?: "") }) { HadithScreen("HAD_TIRMIDHI", "data/had_tirmidhi.js", "trm") },
-            ScreenDef("abudawud", "سنن أبي داود", { Hadiths.nameOf(BookPack.volumeJs("data/had_abudawud.js") ?: "") }) { HadithScreen("HAD_ABUDAWUD", "data/had_abudawud.js", "abd") },
-            ScreenDef("nasai", "سنن النسائي", { Hadiths.nameOf(BookPack.volumeJs("data/had_nasai.js") ?: "") }) { HadithScreen("HAD_NASAI", "data/had_nasai.js", "nsa") },
-            ScreenDef("ibnmajah", "سنن ابن ماجه", { Hadiths.nameOf(BookPack.volumeJs("data/had_ibnmajah.js") ?: "") }) { HadithScreen("HAD_IBNMAJAH", "data/had_ibnmajah.js", "imj") },
-            ScreenDef("malik", "موطأ مالك", { Hadiths.nameOf(BookPack.volumeJs("data/had_malik.js") ?: "") }) { HadithScreen("HAD_MALIK", "data/had_malik.js", "mlk") },
-            ScreenDef("darimi", "سنن الدارمي", { Hadiths.nameOf(BookPack.volumeJs("data/had_darimi.js") ?: "") }) { HadithScreen("HAD_DARIMI", "data/had_darimi.js", "drm") },
-            ScreenDef("ibnhibban", "صحيح ابن حبان", { Hadiths.nameOf(BookPack.volumeJs("data/had_ibnhibban.js") ?: "") }) { HadithScreen("HAD_IBNHIBBAN", "data/had_ibnhibban.js", "hib") },
-            ScreenDef("ibnkhuzaymah", "صحيح ابن خزيمة", { Hadiths.nameOf(BookPack.volumeJs("data/had_ibnkhuzaymah.js") ?: "") }) { HadithScreen("HAD_IBNKHUZAYMAH", "data/had_ibnkhuzaymah.js", "khz") },
-            ScreenDef("adabmufrad", "الأدب المفرد", { Hadiths.nameOf(BookPack.volumeJs("data/had_adabmufrad.js") ?: "") }) { HadithScreen("HAD_ADABMUFRAD", "data/had_adabmufrad.js", "adb") },
+            // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
+            // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
+            ScreenDef("bukhari", "صحيح البخاري", { Oi.load(Assets.oi)?.book("bk110")?.name ?: "" }) { OiBookHost("bk110", "صحيح البخاري", "bkh") },
+            // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
+            // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
+            ScreenDef("muslim", "صحيح مسلم", { Oi.load(Assets.oi)?.book("ms109")?.name ?: "" }) { OiBookHost("ms109", "صحيح مسلم", "msl") },
+            // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
+            // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
+            ScreenDef("tirmidhi", "سنن الترمذي", { Oi.load(Assets.oi)?.book("tm140")?.name ?: "" }) { OiBookHost("tm140", "سنن الترمذي", "trm") },
+            // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
+            // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
+            ScreenDef("abudawud", "سنن أبي داود", { Oi.load(Assets.oi)?.book("daud")?.name ?: "" }) { OiBookHost("daud", "سنن أبي داود", "abd") },
+            // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
+            // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
+            ScreenDef("nasai", "سنن النسائي", { Oi.load(Assets.oi)?.book("nasi")?.name ?: "" }) { OiBookHost("nasi", "سنن النسائي", "nsa") },
+            // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
+            // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
+            ScreenDef("ibnmajah", "سنن ابن ماجه", { Oi.load(Assets.oi)?.book("maja")?.name ?: "" }) { OiBookHost("maja", "سنن ابن ماجه", "imj") },
+            // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
+            // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
+            ScreenDef("malik", "موطأ مالك", { Oi.load(Assets.oi)?.book("mwt")?.name ?: "" }) { OiBookHost("mwt", "موطأ مالك", "mlk") },
+            // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
+            // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
+            ScreenDef("darimi", "سنن الدارمي", { Oi.load(Assets.oi)?.book("darm")?.name ?: "" }) { OiBookHost("darm", "سنن الدارمي", "drm") },
+            // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
+            // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
+            ScreenDef("ibnhibban", "صحيح ابن حبان", { Oi.load(Assets.oi)?.book("olf")?.name ?: "" }) { OiBookHost("olf", "صحيح ابن حبان", "hib") },
+            // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
+            // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
+            ScreenDef("ibnkhuzaymah", "صحيح ابن خزيمة", { Oi.load(Assets.oi)?.book("khuz")?.name ?: "" }) { OiBookHost("khuz", "صحيح ابن خزيمة", "khz") },
+            // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
+            // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
+            ScreenDef("adabmufrad", "الأدب المفرد", { Oi.load(Assets.oi)?.book("admuf")?.name ?: "" }) { OiBookHost("admuf", "الأدب المفرد", "adb") },
             ScreenDef("licenses", "التراخيص", { "${ar(Licences.rows(Assets.oi).size)} كتابًا" }) { ZadGlassPage { LicencesScreen() } },
             ScreenDef("guide", "دليل الاستخدام", { need("قسم", Guide.sections(Assets.guide).size) }) { ZadGlassPage { GuideScreen(onOpen = { Nav.go(it, 1) }) } },
             ScreenDef("emergencyCorner", "ركن الطوارئ", { need("رقم", EmergencyCorner.count()) }) { ZadGlassPage { EmergencyCornerScreen() } },

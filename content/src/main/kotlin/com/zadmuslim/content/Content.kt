@@ -24,9 +24,17 @@ object Content {
 
     fun has(path: String): Boolean = where(path) != null
 
+    /**
+     * 2026-12-11: مصدر بيقول «عندي» وقراءته بترجع `null` (فوق سقف الذاكرة، أو ملف تالف) كان بيقفل الطريق على
+     * المصادر اللي بعده — فنسخة الكوربس اللي كانت هتشتغل مكانه كانت بتضيع. دلوقتي بنكمّل للمصدر اللي بعده.
+     */
     fun bytes(path: String): ByteArray? {
         val snapshot = synchronized(sources) { sources.toList() }
-        for (s in snapshot) if (s.has(path)) return s.bytes(path)
+        for (s in snapshot) {
+            if (!s.has(path)) continue
+            val b = try { s.bytes(path) } catch (t: Throwable) { null } ?: continue
+            return b
+        }
         return null
     }
 

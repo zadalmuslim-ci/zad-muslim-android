@@ -1,8 +1,17 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import zadcore.Jx
 import zadcore.Json
 
@@ -34,6 +43,9 @@ object Tafsir {
     private val packed = mapOf("sadi_qenc" to "data/oi_lz/tafsir_sadi_qenc.lzma")
 
     fun title(id: String) = titles[id] ?: id
+
+    /** المسار اللي الكتاب بيتقرا منه فعلًا — نفس اللي `book()` بيجرّبه، بترتيب واحد. */
+    fun path(id: String): String = packed[id] ?: "data/tafsir_$id.js"
 
     fun book(id: String): Book? {
         cache[id]?.let { return it }
@@ -84,6 +96,21 @@ object Tafsir {
 fun TafsirScreen(id: String) {
     val d = ZadIdentity.current
     val p = zadPalette(d)
+
+    // 2026-12-11: الدليل **قراءة فعلية** مش خريطة بصمات. `Books.readableNow` بتجاوب من `Integrity`، فالبغوي
+    // (٣٨ ميجا، فوق سقف القراءة) بتقول عنه «موجود» وقراءته بترجع null — يعني الشاشة الفاضية كانت هتفضل.
+    // `Tafsir.book` هو اللي بيقرا فعلًا ويرجّع null لما القراءة تفشل، فبنستنى نتيجته في الخلفية.
+    var ready by remember(id) { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(id) { ready = withContext(Dispatchers.Default) { Tafsir.book(id) != null } }
+    when (ready) {
+        null -> { Text("جارٍ التحميل…", Modifier.testTag("tafsir_" + id + "_loading")); return }
+        false -> {
+            ErrLog.log("TAFSIR", id + " NOT_READY path=" + Tafsir.path(id))
+            BookUnavailableCard(Tafsir.title(id), "tafsir_" + id, "التفسير مش جاهز. بييجي مع حزمة المحتوى.", { Nav.go("corpusImport", 1) })
+            return
+        }
+        else -> Unit
+    }
 
     val surahs = Data.quran
     // ١١٤ صف سور مرة واحدة، مش كل بناء.

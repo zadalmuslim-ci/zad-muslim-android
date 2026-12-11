@@ -927,6 +927,13 @@ def G53(root):
             saw_any = True
             head = _read_any(fp)[:4000]
             if any(m in head for m in mks): found = True; break
+            # 2026-12-11: الماركر المشتق من shape/glob/key بيرجع `DB.=` لما الاتنين فاضيين —
+            # ماركر قمامة بيطابق أي ملف، فمش بيثبت حاجة. القاعدة: الملف يعلن نفسه.
+            stem = os.path.basename(f).rsplit(".", 1)[0]
+            declared = set(re.findall(r'DB\.\w+\["([^"]+)"\]\s*=', head))
+            declared |= {w.lower() for w in re.findall(r'window\.(\w+)\s*=', head)}
+            if stem in declared or stem.lower() in declared:
+                found = True; break
         if not saw_any:
             if packed: in_pack += 1
             else: missing_file += 1
