@@ -256,11 +256,10 @@ object Packs {
         if (signed) {
             bound ?: return "stamp unreadable"
             if (bound.second != f.length()) return "length does not match the stamp"
-            // st_ctime بالثواني وst_ctime_nsec بالنانو — الوحدة هنا بتقلب الفحص كله لو غلطت.
-            val ctimeMs = Guard.safe("corpus-ctime", 0L) {
-                val st = Os.stat(f.path)
-                st.st_ctime * 1000L + st.st_ctime_nsec / 1_000_000L
-            } ?: 0L
+            // st_ctime بالثواني **بلا كسور**: android.system.StructStat مفيهوش st_ctime_nsec (المرجع
+            // مش موجود في الـSDK، وأول نسخة من الكود ده استخدمته وكسرت البناء). الدقة الأقل بتتعوّض
+            // بهامش ثانية في CorpusFastPath.verdict، مش هنا.
+            val ctimeMs = Guard.safe("corpus-ctime", 0L) { Os.stat(f.path).st_ctime * 1000L } ?: 0L
             if (CorpusFastPath.verdict(bound.first, bound.second, stamp.lastModified(), f.length(), ctimeMs, corpusPin)
                 == CorpusFastPath.Verdict.TRUST_STAMP) {
                 ErrLog.log("PACKS", "corpus accepted on the signed stamp: unchanged since verification, no full hash")

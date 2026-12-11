@@ -4,34 +4,42 @@ package com.zadmuslim.app2
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** 2026-12-11: قرار تخطي هاش الـ٣٣٩ ميجا. الخمس حالات اللي بتحمي التعديل. */
+/**
+ * 2026-12-11: قرار تخطي هاش الـ٣٣٩ ميجا. الست حالات اللي بتحمي التعديل.
+ *
+ * الحالة ٣ (تعديل في نفس ثانية الختم) موجودة لأن `StructStat.st_ctime` في أندرويد ثواني بلا كسور —
+ * أول نسخة من الكود ده استخدمت `st_ctime_nsec` اللي مش موجود في الـSDK، وكسرت البناء الرسمي.
+ */
 class CorpusFastPathTest {
     private val pin = "da2488b15b584ee48ae676dddbce383ee3b12ff5b10c7780c926529b3b4774e4"
     private val t0 = 1_700_000_000_000L
 
     @Test fun unchangedFileTrustsTheStamp() {
         assertEquals(CorpusFastPath.Verdict.TRUST_STAMP,
-            CorpusFastPath.verdict(pin, 339_132_509, t0, 339_132_509, t0 - 1000, pin))
+            CorpusFastPath.verdict(pin, 339_132_509, t0, 339_132_509, t0 - 5000, pin))
     }
 
     @Test fun contentChangedAfterTheStampGoesToFullHash() {
-        // ctime أحدث من الختم: الملف اتكتب بعد التحقق ⇒ ما ينفعش نثق، والهاش هو اللي يقرر
         assertEquals(CorpusFastPath.Verdict.FULL_HASH,
-            CorpusFastPath.verdict(pin, 339_132_509, t0, 339_132_509, t0 + 1, pin))
+            CorpusFastPath.verdict(pin, 339_132_509, t0, 339_132_509, t0 + 1000, pin))
+    }
+
+    @Test fun changeInTheSameSecondAsTheStampGoesToFullHash() {
+        // ثانية واحدة بالظبط مش كفاية: st_ctime بلا كسور، فتعديل في نفس الثانية لازم يروح للهاش الكامل.
+        assertEquals(CorpusFastPath.Verdict.FULL_HASH,
+            CorpusFastPath.verdict(pin, 339_132_509, t0, 339_132_509, t0, pin))
     }
 
     @Test fun differentLengthGoesToFullHash() {
         assertEquals(CorpusFastPath.Verdict.FULL_HASH,
-            CorpusFastPath.verdict(pin, 339_132_509, t0, 339_132_508, t0 - 1000, pin))
+            CorpusFastPath.verdict(pin, 339_132_509, t0, 339_132_508, t0 - 5000, pin))
     }
 
     @Test fun packAndSidecarReplacedTogetherGoesToFullHash() {
-        // أخطر حالة: الحزمة والـsidecar اتستبدلوا مع بعض، والختم مكتوب من جديد ببصمة المهاجم.
-        // الختم موقّع بمفتاح الجهاز، فمين يقدر يكتبه؟ ده اللي بيتحقق منه `CorpusStamp.authentic` قبلنا.
-        // اللي بتضمنه الدالة دي: حتى لو الختم مكتوب، لازم يحمل بصمة البناء نفسها.
+        // أخطر حالة: الحزمة والـsidecar اتستبدلوا مع بعض، والختم شايل بصمة المهاجم مش بصمة البناء.
         val attackerSha = "0".repeat(64)
         assertEquals(CorpusFastPath.Verdict.FULL_HASH,
-            CorpusFastPath.verdict(attackerSha, 339_132_509, t0, 339_132_509, t0 - 1000, pin))
+            CorpusFastPath.verdict(attackerSha, 339_132_509, t0, 339_132_509, t0 - 5000, pin))
     }
 
     @Test fun missingStampGoesToFullHash() {
