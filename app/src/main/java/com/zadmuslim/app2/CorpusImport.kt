@@ -148,7 +148,9 @@ object CorpusImport {
                 // تختفى والمستخدم مش عارف ليه. الطول ما بيتغيّرش بالنقل، فالختم صالح للمكان الجديد.
                 val stamped = Guard.safe("corpus-stamp", false) {
                     val s = Packs.corpusStamp(ctx)
-                    s.writeText(CorpusStamp.seal(sha, tmp.length(), KeyHolder.keys::hmac))
+                    // 2026-12-11 (بوابة AtomicIoTest): كل كتابة فى الشجرة تمر من AtomicIo — الملف المؤقت + fsync + rename.
+                    // ختم مقطوع (انقطاع فى نص الكتابة) = مصحف مقفول على الإقلاع اللى بعده، فالكتابة العادية مش كفاية.
+                    AtomicIo.writeText(s, CorpusStamp.seal(sha, tmp.length(), KeyHolder.keys::hmac))
                     s.isFile && s.length() > 0
                 }
                 if (!stamped) {

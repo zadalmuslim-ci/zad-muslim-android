@@ -249,6 +249,25 @@ def a8_no_action_only(root, roms):
     return True, "كل المسارات صريحة (pkg + cls)"
 
 
+# المصانع اللي طلبها المالك بالاسم (2026-12-11). أي واحد فيهم بلا روم أو بلا خطوات = FAIL،
+# لأن معناه إن صاحب الجهاز ده مش هلاقي في التطبيق خطوة واحدة يقولها له.
+OWNER_BRANDS = ["xiaomi", "huawei", "oppo", "realme", "vivo", "samsung", "nokia"]
+
+
+def a9_owner_brands(roms):
+    by_brand = {}
+    for r in roms:
+        for b in (r.get("brands") or []):
+            by_brand[b.lower()] = r
+    missing = [b for b in OWNER_BRANDS if b not in by_brand]
+    thin = [b for b in OWNER_BRANDS if b in by_brand and len(by_brand[b].get("steps") or []) < 2]
+    if missing:
+        return False, "مصانع مطلوبة بلا روم: " + ", ".join(missing)
+    if thin:
+        return False, "مصانع بخطوات أقل من ٢: " + ", ".join(thin)
+    return True, "المصانع المطلوبة كلها معلنة: " + ", ".join(OWNER_BRANDS)
+
+
 CHECKS = [
     ("A1", "جدول الرومات سليم", lambda root, roms: a1_table(roms)),
     ("A2", "مكوّن واحد لروم واحد", lambda root, roms: a2_unique(roms)),
@@ -258,6 +277,7 @@ CHECKS = [
     ("A6", "سلسلة رجوع بالترتيب", a6_fallback),
     ("A7", "الكود بيقرا نفس الأصل", a7_asset_name),
     ("A8", "كل مسار صريح pkg+cls", a8_no_action_only),
+    ("A9", "كل مصنّع مطلوب ليه خطوات معلنة", lambda root, roms: a9_owner_brands(roms)),
 ]
 
 

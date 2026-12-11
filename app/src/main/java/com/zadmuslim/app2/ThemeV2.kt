@@ -83,6 +83,33 @@ object V2 {
         fun glassTint(): Color = Color.White.copy(alpha = glassTintAlpha)
         fun glassRim(): Color = Color.White.copy(alpha = glassRimAlpha)
 
+        /**
+         * يمزج لونين: [f] = ٠ يرجّع [a] و١ يرجّع [b].
+         * مستخدم في [fitInk] عشان نقرّب الحبر من الأبيض/الأسود لحد ما يعدّي حد التباين.
+         */
+        fun blend(a: Color, b: Color, f: Float): Color = Color(
+            red = a.red + (b.red - a.red) * f,
+            green = a.green + (b.green - a.green) * f,
+            blue = a.blue + (b.blue - a.blue) * f,
+        )
+
+        /**
+         * يرجّع [ink] زي ما هو لو عدّى [floor] على كل أرضيات [grounds]، وإلا بيقرّبه من الأبيض
+         * (لو الحبر غامق) أو من الأسود (لو فاتح) بأول درجة بتعدّي — بخطوة ١٪.
+         * الحساب هو نفسه [contrast] (WCAG 2.1) اللي البوابة والتستات بتستعمله.
+         */
+        fun fitInk(ink: Color, grounds: List<Color>, floor: Double): Color {
+            if (grounds.isEmpty()) return ink
+            if (grounds.minOf { contrast(ink, it) } >= floor) return ink
+            val towardWhite = luminance(ink) < 0.5
+            for (i in 1..100) {
+                val f = i / 100f
+                val mixed = if (towardWhite) blend(ink, Color.White, f) else blend(ink, Color.Black, f)
+                if (grounds.minOf { contrast(mixed, it) } >= floor) return mixed
+            }
+            return if (towardWhite) Color.White else Color.Black
+        }
+
         /** نسخة بلوحة سمة قائمة: نفس أدوار v2 المقيسة، وبحركة هوية السمة (خلفيتها ولكنتها). */
         fun withTheme(t: Themes22.Theme22): Palette {
             val top = hex(t.bgTop)
@@ -91,9 +118,19 @@ object V2 {
             // اللكنة بتبقى الذهبي بتاع v2 بس لو عدّت ٤٫٥:١ على أغمق أرضية في السمة.
             val ground = if (luminance(bottom) < luminance(top)) bottom else top
             val gold = if (contrast(accent, ground) >= Rules.CONTRAST_INK) accent else Color(goldHex)
+            // أطقم الحبر كانت بتتاخت من نص الوضع (`t.mode`) — وسمة مكتوب عليها "light" وخلفيتها خضراء
+            // غامقة كانت بتاخد حبر النهار الغامق على أرضية غامقة: مقيس بالبكسل على شاشة التشغيل التلقائي
+            // ‏١٫٢٣:١ لعناوين المجموعات. القرار بقى بالقياس: نختار الطقم على سطوع الأرضية الفعلي،
+            // وبعدها [fitInk] بيقرّب أي حبر لسه ما عدّاش الحد (٤٫٥:١ للنص، و٤٫٥ للتسميات).
+            val grounds = listOf(top, bottom)
+            val darkGround = luminance(ground) < 0.4
+            val base = if (darkGround) NIGHT else DAY
+            val inkFit = fitInk(base.ink, grounds, Rules.CONTRAST_INK)
+            val ink2Fit = fitInk(base.ink2, grounds, Rules.CONTRAST_INK)
+            val ink3Fit = fitInk(base.ink3, grounds, Rules.CONTRAST_LABEL)
             return Palette(
                 name = t.name, dark = t.mode == "dark",
-                inkHex = inkHex, ink2Hex = ink2Hex, ink3Hex = ink3Hex,
+                inkHex = argb(inkFit), ink2Hex = argb(ink2Fit), ink3Hex = argb(ink3Fit),
                 bg0Hex = argb(bottom), bg1Hex = argb(top), bg2Hex = argb(hex(t.surface)),
                 goldHex = argb(gold),
                 gold2Hex = gold2Hex, mintHex = mintHex,
@@ -263,7 +300,11 @@ object V2 {
         const val TEXT_MIN = 11f
         const val TEXT_MAX = 30f
         const val CONTRAST_INK = 4.5
-        const val CONTRAST_LABEL = 3.0
+        /**
+         * حد التسميات: كان ٣٫٠ (حد «النص الكبير» في WCAG) والتسميات ١٣sp — يعني نص عادي مش كبير،
+         * فحدها الصح ٤٫٥:١. اتظبطت 2026-12-11 بعد ما عناوين المجموعات طلعت ١٫٢٣:١ على شاشة حقيقية.
+         */
+        const val CONTRAST_LABEL = 4.5
         const val SHADOWS_PER_CARD = 1
         /** الشريط السفلي: ٦٦dp · هامش ١٨ · حبة · شرطة العنصر النشط ١٨×٣. */
         const val DOCK_HEIGHT = 66

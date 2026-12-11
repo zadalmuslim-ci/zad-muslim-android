@@ -346,15 +346,45 @@ object CryptoStore {
     private fun ledgerLoad() {
         if (seqs.isNotEmpty()) return
         Guard.safe("seq-load", Unit) {
-            val f = ledgerFile(); if (!f.isFile) return@safe
-            val t = SafeRead.text(f); val i = t.indexOf('\n'); if (i < 0) return@safe
-            val body = t.substring(i + 1)
-            if (t.substring(0, i) != KeyHolder.keys.hmac(body.toByteArray()).joinToString("") { "%02x".format(it) }) {
-                ErrLog.log("SEQ", "counter ledger failed its HMAC check; counters reseed from the blobs"); return@safe
+            val f = ledgerFile()
+            var ok = false
+            if (f.isFile) {
+                val t = SafeRead.text(f); val i = t.indexOf('\n')
+                if (i >= 0) {
+                    val body = t.substring(i + 1)
+                    if (t.substring(0, i) == KeyHolder.keys.hmac(body.toByteArray()).joinToString("") { "%02x".format(it) }) {
+                        for (l in body.lines()) if (l.isNotEmpty()) { val q = l.split('|'); if (q.size == 2) q[1].toLongOrNull()?.let { seqs[q[0]] = it } }
+                        ok = true
+                    }
+                }
             }
-            for (l in body.lines()) if (l.isNotEmpty()) { val q = l.split('|'); if (q.size == 2) q[1].toLongOrNull()?.let { seqs[q[0]] = it } }
+            /* 2026-12-11 (red team، عيب عالي): لما الـHMAC يفشل أو الملف يتمسح، اللوحة كانت بتفضل فاضية
+               و`seen=0` لكل اسم، فمسح `.seq` كان بيرجّع الحماية للصفر: أي بلوب قديم بيبقى مقبول، والعدّاد
+               بيرجع لـ1 تاني (نفس الرقم لبلوبين). العدّاد الحقيقي جوّه البلوب نفسه، مختوم بمفتاح الجهاز،
+               فاللوحة كاش مش مصدر. الكاش لما يضيع بيتبنى من البلوبات. */
+            if (!ok) {
+                val n = reseedFromBlobs()
+                ErrLog.log("SEQ", "counter ledger missing or failed its HMAC check; reseeded " + n + " counters from the sealed blobs")
+            }
         }
     }
+
+    /** أقصى عدّاد في كل بلوب على القرص. بيتنادى مرة واحدة بس، ولما اللوحة تضيع. بيرجّع عدد البلوبات المقروءة. */
+    private fun reseedFromBlobs(): Int {
+        val files = Guard.safe("seq-reseed-list", emptyArray<File>()) { dir.listFiles() ?: emptyArray<File>() }
+        var n = 0
+        for (f in files) {
+            if (!f.isFile || f.name == ledgerFile().name) continue
+            val name = f.name
+            if (!nameOk(name)) continue
+            val c = Guard.safe("seq-reseed", null as Long?) {
+                SafeRead.bytesOrNull(f, SafeRead.MAX_PACK)?.let { b -> KeyHolder.keys.decrypt(b, name)?.let { raw -> Seq.unframe(raw).first } }
+            }
+            if (c != null) { if (c > (seqs[name] ?: 0L)) seqs[name] = c; n++ }
+        }
+        return n
+    }
+
     private fun ledgerSave() {
         if (SafeMode.on || KeyHolder.readOnly) return
         Guard.safe("seq-save", Unit) {
@@ -362,7 +392,18 @@ object CryptoStore {
             AtomicIo.writeText(ledgerFile(), KeyHolder.keys.hmac(body.toByteArray()).joinToString("") { "%02x".format(it) } + "\n" + body)
         }
     }
-    private fun nextSeq(name: String): Long { ledgerLoad(); val n = (seqs[name] ?: 0L) + 1; seqs[name] = n; ledgerSave(); return n }
+    /* 2026-12-11 (red team، عيب عالي): `nextSeq` كان بيفلّش اللوحة على القرص **قبل** ما البلوب يتكتب. قتل
+       العملية بين الاتنين بيخلّي اللوحة تقول n والبلوب السليم على القرص عدّاده n-1، فالقراءة بعد كده بترفضه
+       وتنقله `stale/` — فقدان آخر قيمة سليمة من مجرد إغلاق التطبيق. الحجز بقى في الذاكرة بس، والفلش بعد
+       البلوب في commit. */
+    private fun nextSeq(name: String): Long { ledgerLoad(); val n = (seqs[name] ?: 0L) + 1; seqs[name] = n; return n }
+
+    /** خيط الرسم (writeNow) وخيط `crypto-writer` (write) بيكتبوا نفس الاسم في نفس اللحظة. */
+    private val seqLocks = java.util.concurrent.ConcurrentHashMap<String, Any>()
+    private fun seqLock(name: String): Any = seqLocks.computeIfAbsent(name) { Any() }
+
+    /** للتست فقط: الذاكرة تضيع والقرص يفضل — زي إعادة تشغيل العملية. */
+    internal fun forgetSeqsForTest() { seqs.clear() }
     /* 2026-12-11 (هجوم أحمر، المصرف التالت): الاسم الخام كان بيتحط في مسار `stale/`، فاسم فيه `../`
        بينقل الملف بره المجلد — قراءة واحدة كانت كفاية تودّي الكوربس. الاسم المتخزن بقى مشتق:
        كل محرف مش [A-Za-z0-9._-] بيتحوّل لـ`_`، والنقاط البادئة بتتشال، والطول مسقوف. */
@@ -401,8 +442,17 @@ object CryptoStore {
     private fun commit(name: String, plain: ByteArray, tag: String): Boolean {
         if (!nameOk(name)) { ErrLog.log("STATE", tag + ": refused name " + LogRedact.clean(name).take(80)); return false }
         if (SafeMode.on || KeyHolder.readOnly) return false
-        return Guard.safe(tag, false) {
-            AtomicIo.write(File(dir, name), KeyHolder.keys.encrypt(Seq.frame(nextSeq(name), plain), name)); true
+        synchronized(seqLock(name)) {
+            ledgerLoad()
+            val prev = seqs[name] ?: 0L
+            val n = nextSeq(name)
+            val ok = Guard.safe(tag, false) {
+                AtomicIo.write(File(dir, name), KeyHolder.keys.encrypt(Seq.frame(n, plain), name)); true
+            }
+            // البلوب (temp + fsync + rename) قبل اللوحة، واللوحة قبل ما نعلن النجاح. ولو البلوب ما وصلش
+            // الحجز بيترجع مكانه، عشان اللوحة ما تسبقش القرص من الناحية التانية.
+            if (ok) ledgerSave() else if ((seqs[name] ?: 0L) == n) seqs[name] = prev
+            return ok
         }
     }
     /** 2026-12-11: الـAAD هو اسم الملف (F4)، والعدّاد جوّه البلوب (F4)، والفشل بيتحفظ وبيتسجل (F11). */

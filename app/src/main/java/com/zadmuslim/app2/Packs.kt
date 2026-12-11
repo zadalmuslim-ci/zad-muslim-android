@@ -245,7 +245,8 @@ object Packs {
                 return "stamp not signed by this device"
             }
             if (KeyHolder.persistent) {
-                Guard.safe("corpus-stamp-upgrade", Unit) { stamp.writeText(CorpusStamp.seal(sha, f.length(), KeyHolder.keys::hmac)) }
+                // 2026-12-11 (بوابة AtomicIoTest): عبر AtomicIo، مش كتابة مباشرة — الختم بيتكتب مرة واحدة وهيتقرى كل إقلاع.
+                Guard.safe("corpus-stamp-upgrade", Unit) { AtomicIo.writeText(stamp, CorpusStamp.seal(sha, f.length(), KeyHolder.keys::hmac)) }
                 ErrLog.log("PACKS", "legacy corpus stamp upgraded after a full-file hash match")
             }
             return null

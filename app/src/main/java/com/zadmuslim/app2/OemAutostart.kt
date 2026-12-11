@@ -118,6 +118,29 @@ object OemAutostart {
         return OemOutcome.NOTHING
     }
 
+    /**
+     * اللي التطبيق يقدر يقيسه بنفسه فعلًا — من غير ما يسأل المستخدم «فعّلت؟».
+     *
+     * ليه تلاتة بس: حالة «التشغيل التلقائي» عند شاومي/أوبو/فيفو… مالهاش أي API عام في أندرويد،
+     * فالتطبيق ما يقدرش يعرفها ولا يعرض «ناقصة» عليها بصدق. اللي يقدر يقيسه هو التلاتة دول،
+     * وكل واحد فيهم ليه دالة نظام موثّقة (مكتوبة في [Check.how] كدليل).
+     */
+    data class Check(val id: String, val label: String, val granted: Boolean, val how: String)
+
+    fun status(ctx: Context): List<Check> {
+        val pm = ctx.getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager
+        val bat = try {
+            pm?.isIgnoringBatteryOptimizations(ctx.packageName) ?: false
+        } catch (e: Exception) {
+            false
+        }
+        return listOf(
+            Check("notif", "إذن الإشعارات", runCatching { PrayerAlarms.canNotify(ctx) }.getOrDefault(false), "POST_NOTIFICATIONS"),
+            Check("exact", "منبّه دقيق", runCatching { PrayerAlarms.exactAllowed(ctx) }.getOrDefault(false), "canScheduleExactAlarms"),
+            Check("battery", "بلا قيود بطارية", bat, "isIgnoringBatteryOptimizations"),
+        )
+    }
+
     private fun launch(ctx: Context, intent: Intent): Boolean = try {
         ctx.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         true

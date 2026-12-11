@@ -478,7 +478,7 @@ object SelfCheck {
                 chk("perm_declared", Guard.safe("sc:perm_declared", false) {
                     @Suppress("DEPRECATION") val pi = ctx.packageManager.getPackageInfo(ctx.packageName, android.content.pm.PackageManager.GET_PERMISSIONS)
                     val got = (pi.requestedPermissions ?: emptyArray()).map { it.substringAfterLast('.') }.toSet()
-                    got == setOf("POST_NOTIFICATIONS", "SCHEDULE_EXACT_ALARM", "RECEIVE_BOOT_COMPLETED") })
+                    got == setOf("POST_NOTIFICATIONS", "USE_EXACT_ALARM", "SCHEDULE_EXACT_ALARM", "RECEIVE_BOOT_COMPLETED", "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_MEDIA_PLAYBACK") })
                 // Structural, not a fixed number: every sealed pack must have a key, and every key must belong to an
                 // open sealed pack. Adding or dropping a pack never needs this line edited (V-pack_key).
                 val packsById = linkedMapOf(

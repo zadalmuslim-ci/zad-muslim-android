@@ -1,7 +1,7 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxSize
@@ -40,13 +40,12 @@ fun AutostartScreen(d: ZadIdentity.Direction = ZadIdentity.current) {
 
     // الإجراء الأساسي («افتح إعدادات التشغيل التلقائي») مثبّت تحت في مدى الإبهام، فوق الدوك،
     // مش مدفون في أول كارت فوق (G94 · نهج One UI).
-    Box(Modifier.fillMaxSize()) {
+    // شريط الإجراء بقى صف في تخطيط الشاشة مش طبقة عائمة فوقها: القائمة بتاخد الباقي بالـweight،
+    // فمفيش كارت بيتغطى في أي سعة (مقيس: ٣٢٠×٤٨٠ و٤٠٠×٨٠٠ و٨٠٠×١٢٨٠).
+    Column(Modifier.fillMaxSize()) {
         LazyColumn(
-            Modifier.fillMaxSize().testTag("autostart_screen"),
-            // مساحة الدوك + شريط الإجراء، فآخر صف في القائمة ما يغطّيهوش الشريط.
-            contentPadding = PaddingValues(
-                bottom = dockReserve() + dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()) + dpx(ZadIdentity.space(4)),
-            ),
+            Modifier.weight(1f).fillMaxWidth().testTag("autostart_screen"),
+            contentPadding = PaddingValues(bottom = dpx(ZadIdentity.space(4))),
         ) {
             item(key = "title") {
                 ZadLargeTitle(
@@ -101,6 +100,42 @@ fun AutostartScreen(d: ZadIdentity.Direction = ZadIdentity.current) {
                     }
                 }
             }
+            item(key = "checks") {
+                val checks = remember { runCatching { OemAutostart.status(ctx) }.getOrDefault(emptyList()) }
+                if (checks.isNotEmpty()) {
+                    val missing = checks.count { !it.granted }
+                    ZadGroup(d, p, title = "اللي التطبيق بيقيسه بنفسه", tag = "autostart_checks") {
+                        ZadCard(d = d, p = p) {
+                            ZadType(
+                                text = if (missing == 0) "التلاتة ممنوحين على الجهاز ده"
+                                else "ناقص " + missing + " من " + checks.size + " — والباقي بيتقيس من النظام مش منك",
+                                role = ZadIdentity.Role.BODY,
+                                d = d,
+                                color = p.ink,
+                                tag = "autostart_checks_summary",
+                            )
+                            checks.forEachIndexed { i, c ->
+                                ZadType(
+                                    text = (if (c.granted) "✓ " else "✗ ") + c.label + " · " + c.how,
+                                    role = ZadIdentity.Role.CAPTION,
+                                    d = d,
+                                    color = if (c.granted) p.inkMuted else p.ink,
+                                    tag = "autostart_check_" + c.id,
+                                )
+                            }
+                            // الخطوات اللي تحت بتاعة الروم نفسه، وأندرويد ما بيديش أي طريقة نعرف بيها
+                            // إن المستخدم عملها — فبنقولها صريح بدل ما نعلّم عليها «تم» من غير دليل.
+                            ZadType(
+                                text = "خطوات الروم تحت مش قابلة للقياس من التطبيق — مفيش API بيقول إن التشغيل التلقائي اتفعّل، فبنعرضها كلها.",
+                                role = ZadIdentity.Role.CAPTION,
+                                d = d,
+                                color = p.inkMuted,
+                                tag = "autostart_checks_limit",
+                            )
+                        }
+                    }
+                }
+            }
             if (rom != null && rom.steps.isNotEmpty()) {
                 item(key = "steps") {
                     ZadGroup(d, p, title = "الخطوات عندك بالاسم", tag = "autostart_steps") {
@@ -145,7 +180,7 @@ fun AutostartScreen(d: ZadIdentity.Direction = ZadIdentity.current) {
             }
         }
 
-        ZadBottomAction(Modifier.align(Alignment.BottomCenter).padding(bottom = dockReserve())) {
+        ZadBottomAction(Modifier.padding(bottom = dockReserve())) {
             ZadFilledButton(
                 onClick = {
                     openedRom = rom?.label
