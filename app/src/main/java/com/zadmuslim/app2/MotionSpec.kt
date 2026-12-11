@@ -1,0 +1,199 @@
+/* © زاد المسلم · 2026 */
+package com.zadmuslim.app2
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.SpringSpec
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.matchParentSize
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+
+/**
+ * جدول الانتقالات — المكان الوحيد اللي بيقول إيه الانتقالات الموجودة وإيه سقف زمن الإطار لكل واحد.
+ *
+ * **ليه ملف تاني غير [ZadMotion]:** [ZadMotion] فيه الأرقام (مدتين ومنحنى ومسافات). الملف ده فيه
+ * **الأنواع**: كل انتقال اسمه إيه، بيستخدم أنهي مواصفة، وسقفه كام. البوابة G99 بتقرا [ALL] من هنا
+ * وبتطلب لكل اسم قياس في `RESULTS/motion.json` تحت سقفه — فمفيش انتقال جديد من غير قياس.
+ *
+ * **الحد:** [FRAME_BUDGET_MS] = ١٦٫٦٧ms = إطار واحد على ٦٠Hz. نفس السقف لكل الانتقالات، والفرق بينهم
+ * في المواصفة مش في الحد. أي انتقال p95 فوق السقف = البوابة حمرا، ومكتوب فيها اسمه ورقمه.
+ */
+object MotionSpec {
+
+    /** إطار واحد على ٦٠Hz. أي انتقال p95 فوق الرقم ده = تقطيع مرئي. */
+    const val FRAME_BUDGET_MS = 16.67
+
+    /** سقف الإطارات الساقطة من كل انتقال: صفر. إطار واحد ساقط = البوابة حمرا. */
+    const val DROPPED_MAX = 0
+
+    /** كل انتقال معلن، بسقفه وبوصفه. البوابة بتقرا [ALL] — إضافة انتقال هنا بتطلب قياس. */
+    enum class T(val id: String, val budgetMs: Double, val ar: String) {
+        SCREEN("screen", FRAME_BUDGET_MS, "شاشة → شاشة"),
+        SHARED("shared", FRAME_BUDGET_MS, "عنصر مشترك بين شاشتين"),
+        MUSHAF("mushaf", FRAME_BUDGET_MS, "قلب صفحة المصحف"),
+        ENTER("enter", FRAME_BUDGET_MS, "دخول عناصر الشاشة"),
+        PRESS("press", FRAME_BUDGET_MS, "رد فعل اللمس"),
+        STATE("state", FRAME_BUDGET_MS, "حالات: مضغوط/معطل/محمّل"),
+        BACK("back", FRAME_BUDGET_MS, "الرجوع التنبؤي"),
+    }
+
+    val ALL: List<T> = T.values().toList()
+
+    /**
+     * نابض الدخول: بلا مدة مكتوبة (النابض بيتحدد بالصلابة والتخميد)، فمش بنضيف مدة تالتة للمواصفة.
+     * التخميد ٠٫٨٦ بيدي استقرار سريع بلا ارتداد مرئي، والصلابة متوسطة-منخفضة عشان الإحساس يبقى هادي.
+     */
+    fun enterSpring(): SpringSpec<Float> =
+        spring(dampingRatio = 0.86f, stiffness = Spring.StiffnessMediumLow)
+
+    /** نابض الرجوع: أسرع شوية، لأن الرجوع لازم يبان فوري. */
+    fun backSpring(): SpringSpec<Float> =
+        spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMedium)
+
+    /** اتجاه قلب المصحف: لقدام ولا لورا. */
+    enum class Dir { FORWARD, BACKWARD }
+}
+
+/**
+ * انتقال الشاشات بإحساس اتجاه: الجديدة تزحف من ناحية حركة المستخدم، والقديمة تخرج للجهة التانية
+ * وتتلاشى. الاتجاه معكوس في RTL لأن القراءة من اليمين للشمال.
+ *
+ * [ZadScreenSwitch] (cross-fade) فضل مكانه في المسار الحالي؛ ده المسار الجديد للشاشات اللي تعرف
+ * اتجاهها (الشاشة اللي جاية من بلاطة أو من قائمة).
+ */
+@Composable
+fun <S> ZadDirectedSwitch(
+    target: S,
+    forward: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable (S) -> Unit,
+) {
+    val sign = if (forward) 1 else -1
+    AnimatedContent(
+        targetState = target,
+        modifier = modifier,
+        transitionSpec = {
+            (slideInHorizontally(MotionSpec.enterSpring()) { it / 6 * sign } +
+                fadeIn(tween(ZadMotion.DUR_SLOW_MS)))
+                .togetherWith(
+                    slideOutHorizontally(tween(ZadMotion.DUR_FAST_MS)) { -it / 6 * sign } +
+                        fadeOut(tween(ZadMotion.DUR_FAST_MS))
+                )
+        },
+        label = "zad-directed-switch",
+    ) { t -> content(t) }
+}
+
+/**
+ * العنصر المشترك بين شاشتين (بلاطة → شاشة، بطاقة → تفاصيل): نطاقه بيتحوّل بدل ما يختفي ويظهر.
+ *
+ * لازم يتلف في `SharedTransitionLayout` (في `App()`)، والطرفين بيلبسوا نفس الـ[key]، وكل طرف بيبعت
+ * الـ[visibilityScope] بتاعه (من `AnimatedContent`/`AnimatedVisibility`) عشان النطاق يعرف يشتغل.
+ */
+@Composable
+fun SharedTransitionScope.ZadSharedBounds(
+    key: String,
+    visibilityScope: AnimatedVisibilityScope,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        modifier.sharedBounds(
+            sharedContentState = rememberSharedContentState(key = key),
+            animatedVisibilityScope = visibilityScope,
+        )
+    ) { content() }
+}
+
+/** قلب صفحة المصحف: الصفحة الجديدة تزحف من ناحية القلب وتظهر، والقديمة تخرج للجهة التانية. */
+@Composable
+fun ZadMushafPage(
+    page: Int,
+    dir: MotionSpec.Dir,
+    modifier: Modifier = Modifier,
+    content: @Composable (Int) -> Unit,
+) {
+    val sign = if (dir == MotionSpec.Dir.FORWARD) 1 else -1
+    AnimatedContent(
+        targetState = page,
+        modifier = modifier,
+        transitionSpec = {
+            (slideInHorizontally(MotionSpec.enterSpring()) { it * sign } +
+                fadeIn(tween(ZadMotion.DUR_FAST_MS)))
+                .togetherWith(
+                    slideOutHorizontally(tween(ZadMotion.DUR_SLOW_MS)) { -it * sign } +
+                        fadeOut(tween(ZadMotion.DUR_FAST_MS))
+                )
+        },
+        label = "zad-mushaf-page",
+    ) { p -> content(p) }
+}
+
+/**
+ * حالات العنصر التفاعلي: معطّل / محمّل — على نفس الطبقة وبلا حركة لا نهائية.
+ *
+ * المعطّل بيخفّ للـ٤٦٪، والمحمّل بيحط مؤشر على الطبقة العليا بس (مش بيغيّر مقاس العنصر، فمفيش إعادة
+ * تخطيط أثناء التحميل). المضغوط شغل [zadClickable] نفسه (نزول + تصغير)، مش طبقة تانية.
+ */
+@Composable
+fun ZadStateLayer(
+    enabled: Boolean,
+    loading: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Box(modifier) {
+        Box(Modifier.alpha(if (enabled) 1f else 0.46f)) { content() }
+        if (loading) {
+            Box(Modifier.matchParentSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(
+                    modifier = Modifier.fillMaxSize(0.28f),
+                    strokeWidth = dpx(2f),
+                    color = zadPalette(ZadIdentity.current).primary,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * الرجوع التنبؤي: نسبة تقدّم ٠..١ بتتحرك بنفس سحب المستخدم من حرف الشاشة.
+ *
+ * الشاشة بتحرّك بيها الانتقال (إزاحة/تلاشى)، ولما السحب يخلص بترجع ١. الرجوع العادي (زر) بيوصل ١
+ * فورًا عبر [complete]. مفيش أنيميشن لا نهائي: النابض بيستقر.
+ */
+class BackProgress internal constructor(private val a: Animatable<Float, AnimationVector1D>) {
+    val value: Float get() = a.value
+
+    /** السحب بيمشي بالنسبة اللي المستخدم سحبها — بلا نابض، عشان الصباع هو اللي بيقود. */
+    suspend fun drag(fraction: Float) = a.snapTo(fraction.coerceIn(0f, 1f))
+
+    /** السحب خلص (اتقفل الشاشة): النابض بيكمّل لـ١. */
+    suspend fun complete() = a.animateTo(1f, MotionSpec.backSpring())
+
+    /** المستخدم ساب السحب (رجع): النابض بيرجع لـ٠. */
+    suspend fun cancel() = a.animateTo(0f, MotionSpec.backSpring())
+}
+
+@Composable
+fun rememberBackProgress(): BackProgress {
+    val a = remember { Animatable(0f) }
+    return remember(a) { BackProgress(a) }
+}

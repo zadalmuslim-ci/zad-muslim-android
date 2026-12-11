@@ -1,0 +1,7 @@
+{
+  "measured_at": null,
+  "source": null,
+  "device_measured": false,
+  "method_note": "قالب. الأرقام بتيجي من rig/MotionPerfTest على جهاز، وبعدها tools/motion_publish.py <motion.tsv> --device. البوابة G99 بتفشل لحد ما ده يحصل، ومش بتعدّي صفر ولا قياس JVM.",
+  "transitions": {}
+}

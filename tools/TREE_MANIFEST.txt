@@ -6,6 +6,7 @@ ad15943a906488675ce71ade4a92f97036dd26fd6df32e8114433523645d78c5  ./ASSETS_SIZES
 89317ab70f6bc3e584e4822491e4d9e01a9f2a09f71f710f0ef7eee906d48f4f  ./MANIFEST.md
 bea69b40fef7ab6b8ff17b8c02673dbaac39df31161d5a6ca164f4156a3bc99c  ./README.txt
 ad327796da8ea1989787c6ad428e801a6d1d919bc561c4dfd292afdaeb8de55b  ./RESULTS/harmony_ledger.json
+dd504249173b565b155bbc514e222f9b6f64f1bbe7952174ebd26c8b24e30ad7  ./RESULTS/motion.json
 b68b1f9f112cbb30859a85ca9a5181bd90a4fb89ab81dfbcc1e90f8e886b99e9  ./RESULTS/perf.json
 5404cfba559c9a495fe8e045df9f93ebe5d95d8e1d0fb12acd90479782f7341e  ./app/build.gradle.kts
 389071b0d9dea5ffc1bd770b18741a9c01d573dac8229a02c251fadaa29422a5  ./app/proguard-rules.pro
@@ -318,6 +319,7 @@ ca4af713a236a7ebae2fa520c8f924a53d702017db03be525922458f94375e3a  ./app/src/main
 f02628d593ee4ecfd8000c5d06ef025bccd77fbe09674eb8225cc7fd937a24f1  ./app/src/main/java/com/zadmuslim/app2/MainActivity.kt
 abdfa33dfef0294c1a3d4c060f583b9aa312f0c5188bbc5021d0f72c2d8e1abf  ./app/src/main/java/com/zadmuslim/app2/MonthGrid.kt
 8404c41f8894eeaadf77ad897d9990946e633cf85101ca73caa19fafb77162db  ./app/src/main/java/com/zadmuslim/app2/MoonPhases.kt
+ed8bc0638255c6ea37b960248060c4873049a1d7fdd2dd2441c50a130aadcddd  ./app/src/main/java/com/zadmuslim/app2/MotionSpec.kt
 17b13afcd063b3c1166c3195bd43826b34d4dca5e21aea37395b4c343319853e  ./app/src/main/java/com/zadmuslim/app2/MuezzinScreen.kt
 cf98f32bc99950a21eeced39c8d6a38ec09ae5cb4dd2577ce4e49c55f08e366d  ./app/src/main/java/com/zadmuslim/app2/MushafFlow.kt
 404716bd8fdb7aff951b377e4cb1dfd7d184e363f2f58132a47a154a22ad4ebc  ./app/src/main/java/com/zadmuslim/app2/MushafMap.kt
@@ -729,6 +731,7 @@ ecf8a241ee39e5534b84f8dea7d8c49598a0cbb69a44b7cf5ea15ae0326bab66  ./app/src/test
 f5a0620a5ea12dc35942c0c940f1810eb4ba9aea0e708071f62cc64f11d65a99  ./app/src/test/java/com/zadmuslim/app2/LzmaBombTest.kt
 808308f027b875a9f251c9f6efe34ed142a558fed3b1c5030430dbc345eefb9b  ./app/src/test/java/com/zadmuslim/app2/ManifestTaskAffinityTest.kt
 d6d9b3b6eda466dc0502870d4311c0350269762f8c841bd16271036569c3beee  ./app/src/test/java/com/zadmuslim/app2/MemProbeTest.kt
+9b6b3af692039bd4bc575931dc49705dad24b43aaf9228e269c88cff4a1ef50e  ./app/src/test/java/com/zadmuslim/app2/MotionBehaviorTest.kt
 5cdb1789f22aee9b739c62fe9fd4da6c1b0dcf1e1749d58b1e8f2c4b0b1eb805  ./app/src/test/java/com/zadmuslim/app2/MushafFlowTest.kt
 b770a24efecab3e6beda538a51e70f00f36acf35aafe6bea4bb593e7a8fee5e6  ./app/src/test/java/com/zadmuslim/app2/MushafWordIntegrityTest.kt
 6724b2ec8d321ba9679960866b2a945d923ea02182876ca47ebf724fcc31a163  ./app/src/test/java/com/zadmuslim/app2/NavDiagTest.kt
@@ -984,6 +987,7 @@ eadf72f0aed2f981070e261a06c1b4928b2694fa70fc81694b9f0a03f6f9507e  ./docs/licence
 09526500c3d0537a67d39744a062410e1608d3fc73c6de8fa83ef0a8b6adab40  ./gradle.properties.local
 98c1aa8f42da717d5fcefb8127c8f1071cc7f1c84745a24d5ae3f4332ed5689b  ./gradlew
 d3d73cbbcca8989f3c682506032722a2bd293c904f62d0f40f1eb34b190db1e7  ./local.properties
+fbd65371b35c777600625b7a4389f08f27b1861cf259153bf7dd31ebedea4603  ./rig/MotionPerfTest.kt
 e40a1a187a8bdd75a3c495680b34be929c0ea2222e99c993b7b04a8d30afcc70  ./settings.gradle.kts
 0fcb95cf17e84c01742aa8daaf39da3d41dc7bc41f960aafd5134e06e4a16c47  ./spec/adhan_sources.csv
 838fb00635171c192bcd498a71ecb26bef6b89f04144706c443a2f858f1bb350  ./spec/contrast_37x5.csv
@@ -1119,6 +1123,7 @@ c52e9718ea0df106f784fc6c1c0eb289f91db9bb84add3f8fe1f47aa7bc42e61  ./tools/make_b
 260e12876b0c2010e612a5b3b800cf727ebf8c98b55a78b135b2ae240730a590  ./tools/marker_scan_fast.py
 1b124a48a2fe42e4d6c845b74826a81660d55d9354cd490d13cf88c3d3a4fc61  ./tools/measure.py
 93f2c250fd9f8076615a288472139ae22dceffbdd6c2235ee42e4fe14a987e03  ./tools/measure_apk.sh
+d99f7eecac7625d0f4cce6be97268f1d405575a6ed125058d02ef6c784ec7c6d  ./tools/motion_publish.py
 548b1f87a4d691e1b9eb06bd56389df8ba351c64ef115379efe1fd0f34c2306a  ./tools/mutation_check.py
 619ffe2d45cda41118fe69ccd77e7efdefe2acbd2b796d924fa81b45f357cda5  ./tools/oem_gate.py
 5b0100c19ed9832b4e3dace7b0fdf75d45aed95f038ea7e4761d8ecc3dc7bc83  ./tools/otd_missing.txt
