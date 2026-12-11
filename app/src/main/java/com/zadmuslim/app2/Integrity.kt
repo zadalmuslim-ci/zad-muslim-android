@@ -23,7 +23,7 @@ object Integrity {
         "asma.js" to Pair("2ae3c07843a2b9d52bed3f7070e8398de9ee581ad7ff73257e919104710fb48d", 13660L),
         "azkar.js" to Pair("6f84dc4fd11585666e3302c8bf05c35f0392a0711ac312337efe068fb97aafa9", 147427L),
         "basmala.txt" to Pair("803dee27b5a9ddf866112eac2f8a34e5bd83ca08015ec4acaaffeba25a378352", 73L),
-        "bid_index.js" to Pair("2f313f4a07b12388cf38e208459a7209311d1e4104c9f35ded43b07bd312800a", 232910L),
+        "bid_index.js" to Pair("35e3f85724794424770fa51a27320c41015ed55625c52f45befc4167c4645465", 232910L),
         "bz_index.js" to Pair("c41470a04134e9e717f146bb0107af352e6b7242d355d97efb87c2c7e561a6f6", 557908L),
         "bzd_index.js" to Pair("b9faf4c981e1935bfbeda931857c269a000ec380b66daffeb2aa21af82773a9f", 692934L),
         "bzj_index.js" to Pair("f0a810fd85c475be708a228643a22c4b1a8a463db85a556f9d33be549952cd22", 177540L),
