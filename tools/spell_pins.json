@@ -1,0 +1,66 @@
+{
+"files": {
+"app/src/main/assets/vol/data/arbaeen_sharh.js": "ce582243e61f38e3e98e8cc68cffe88968a3e4e5b20d15962812cf67df4149e0",
+"app/src/main/assets/vol/data/asbab.js": "cd065ef95d47d41d930fc3db68f731b860e06bfd48f71f63d62853e1a703eb65",
+"app/src/main/assets/vol/data/bid/bid01.js": "c0167feaa37a8c3a4c855ddee5a491dacfcdfe44b08af31382f9c6f301a35957",
+"app/src/main/assets/vol/data/bid/bid02.js": "61932d46a8f18e212cb992c89286e44cacc63ed131de9f738a80d0d8c505e805",
+"app/src/main/assets/vol/data/bid/bid03.js": "500e79e373dbccc87a8a84392704dec8dfa090f076b57dcb165946514e29c7a3",
+"app/src/main/assets/vol/data/bid/bid04.js": "d22d17ed03286c2342f34f0f71078ba68ce67c49026d7c8c4e992cc8cece77c4",
+"app/src/main/assets/vol/data/bid/bid05.js": "10846435abd3ff95de6a9b7c95e71b4ce2d39159aa5348ac0f176462b3388806",
+"app/src/main/assets/vol/data/bid/bid06.js": "7dd0732c749d4452dc3e710c0f404fe0972c5a2f59b11fdeb8297dd418d68811",
+"app/src/main/assets/vol/data/bid/bid07.js": "e23223418d5b6da93660c8c5d4697baebbe3d2104ae853182edf9f0616fc37fa",
+"app/src/main/assets/vol/data/bid/bid08.js": "3df6d7616958733b5dfa5e44bc1c82157fd1ef065d0e1122beab9c4d7afd4175",
+"app/src/main/assets/vol/data/bid/bid09.js": "9c43d9a739622f7ca501c7a30d56a60e60bd2a5311615b57c0b2b69536588097",
+"app/src/main/assets/vol/data/bid/bid10.js": "be9b5b2e2baa2b8e07d2eb75564718155d16858fda9669513ba6d28b33cd8268",
+"app/src/main/assets/vol/data/bid/bid11.js": "710911067e81cfa238fc9c1c761547f46e6db79745f56b58a3a815092c6fecbc",
+"app/src/main/assets/vol/data/bid/bid12.js": "6bf518f56951ac7090be104152d49d16d4cb93e14c4155baee2ec52e8db27c96",
+"app/src/main/assets/vol/data/bid/bid13.js": "b649b92ab95edb426ead1e52a85f44339397046d9f9cea8109cf30130b7e08c7",
+"app/src/main/assets/vol/data/bid/bid14.js": "1a42a2536455876b977959089916ff685f4c3476a621cfc90fed7e8629616143",
+"app/src/main/assets/vol/data/bid/bid15.js": "3c13a68a8a5539b9d5be0962675988e1b1c8b47d60085ed64edb0920541a0ed2",
+"app/src/main/assets/vol/data/bid/bid16.js": "e616dc2deee988f445bb978ec273c917bc40f63dd3710af86dd8736122744f7d",
+"app/src/main/assets/vol/data/bid/bid17.js": "d0bf5310a9982bf58230a8996e87573b8a8bb991425f00084e5d0fc121fbdc8b",
+"app/src/main/assets/vol/data/bid/bid18.js": "7889ee919486a8c27bb27189aa902eaef9bc823b4c782ff0fc193876bbe704e5",
+"app/src/main/assets/vol/data/bid/bid19.js": "299e2a4a81fe2d439978b60d1ea1c0b83a49c83307e966fe94e581003fb13a73",
+"app/src/main/assets/vol/data/bid/bid20.js": "5077d5ee65a819d9f7c0e3f8d961410154a966d7b0ea74b3fb47822907f05da2",
+"app/src/main/assets/vol/data/dp/burda_busiri.js": "5ca676a20f106f16e92882d5f148b5ae46b190ad0b0b19926371f1b274d7ce69",
+"app/src/main/assets/vol/data/dp/rijal_tahdhib_1.js": "260a4cbfe96fce1b25a1dfc30940b77df39e8edf0ae2102686219373aeecfec4",
+"app/src/main/assets/vol/data/dp/rijal_tahdhib_2.js": "2ffd0e37439d78b18e90d97a811cf67163ee939a2795686a4ea630cbbde6ced2",
+"app/src/main/assets/vol/data/dp/rijal_tahdhib_3.js": "17071bd90e8139c66b4c1bbf8475d01f446f7439678adce8d94ddf32fd7353e7",
+"app/src/main/assets/vol/data/dp/rijal_tahdhib_4.js": "314f5435b81a1e1ff6ce3cefef20eb36613e9acaa727121f8a73c3b0ca19466d",
+"app/src/main/assets/vol/data/dp/rijal_tahdhib_5.js": "dd4b16e35a413a7e7c1fb9cb6e3dcf5677e84a28fa9f16f583f686f2f48ee4f4",
+"app/src/main/assets/vol/data/dp/rijal_tahdhib_6.js": "9a1dfcb256cc490edc1b1b21abe9b957567e2513090c9508989645c53903ff28",
+"app/src/main/assets/vol/data/dp/rijal_taqrib_1.js": "9264461c176d87cc088cf64ec04a300d15d3b9545727c5a883195a609a1b9d57",
+"app/src/main/assets/vol/data/dp/rijal_taqrib_2.js": "da91cc419cd9bbfd250009919c07d6021aafd863453001eb155810b463e0ddce",
+"app/src/main/assets/vol/data/dp/rijal_taqrib_3.js": "62fec817da077e504dc689b2fd93efc4b3f2d78f7d5c7e95f1dfb6e1302df5ea",
+"app/src/main/assets/vol/data/dp/sira_hisham.js": "a06b90fb903a59b5a849044b28d65faff366835b86e2d81d06454de07c66ffa0",
+"app/src/main/assets/vol/data/had_arbaeen.js": "e4b6efb55e81ab2011d7d550aa8529798c6989960d013eccdc6c7bed2189347f",
+"app/src/main/assets/vol/data/hisn106.js": "9789d49d2d52a5dcb0c3b9a6bf1e83f25b3a67a849b28ed2db7c74ab80babb3f",
+"app/src/main/assets/vol/data/jazariyya.js": "1af6b255a883c362d5dd55b271e44ad7f9759746e5ceda4cad804a80f36bf8c2",
+"app/src/main/assets/vol/data/mutun.js": "4ce4dedd0968f0f79d8a550ebc8eb486a18f99445bf7bb9a1dfbd9cdf23a7c95",
+"app/src/main/assets/vol/data/oi_lz/oir_hilal01.lzma": "1a40fc0b378217a343b5edb0930ade85142538c3068c7443a4fe7e6d64235dbe",
+"app/src/main/assets/vol/data/oi_lz/oir_hilal_idx.lzma": "1ad22f9294fcbc843697e45a713144a81775a7adf0b84b0897899337dcd51f61",
+"app/src/main/assets/vol/data/oi_lz/oir_tabacina01.lzma": "e281b315afb7be19119e0448338b4130d3a6f1ca3c825e1082263930c2b15d59",
+"app/src/main/assets/vol/data/oi_lz/oir_tabacina_idx.lzma": "4058c3d6e066fdcdf3f84601a90b2ab828bc47908d304b37850f03f05f2f5f96",
+"app/src/main/assets/vol/data/omda.js": "5a4272bd948faec95a9b4dea4ac13a6dab6690930bcda547ba7a313d47dc115b",
+"app/src/main/assets/vol/data/qis.js": "cf917ce37c73108999a663ca523ee356117dc77c4834a0720bb6d06bd0fa4fbb",
+"app/src/main/assets/vol/data/tafsir_baghawi.js": "54a19529c3267fe41b6c7ae1a18f939b30cd72a67452b09910a0dab5e13c3073",
+"app/src/main/assets/vol/data/tafsir_jalalayn.js": "8bd113c0ea4fb2e7aa70689134565e765dafdd0cf014ae1421e9aea339ead193",
+"app/src/main/assets/vol/data/tafsir_mokhtasar.js": "bf31414d8b0ad2109d0391e660b10d786d84a5358c05e3d45547ef52d00b5c52",
+"app/src/main/assets/vol/data/tafsir_muyassar.js": "0f7ea7ef90f90cf0f306f21862df84862a55260def155f5f087f33ec4bbf3f37"
+},
+"packs": {
+"fatawa_plain.pack": {
+"sha256": "a6fc42b4d9d1ab983742dd38105a9a59f0407f8ac5c1265b95e849b24a29f89e",
+"size": 9078238
+},
+"oi_new6.pack": {
+"sha256": "719604fdd48b6416142bd036f8d7c111368eedc83046faf69a884c88de3ddf7b",
+"size": 2628829
+},
+"zad_corpus.pack": {
+"sha256": "da2488b15b584ee48ae676dddbce383ee3b12ff5b10c7780c926529b3b4774e4",
+"size": 339132509
+}
+},
+"schema": "spell-pins/2"
+}

@@ -145,7 +145,7 @@ private fun HomeScreen(p: V2.Palette, night: Boolean) {
             Spacer(Modifier.height(V2.Insets.STATUS_DP.dp))
             V2Text("السلام عليكم ورحمة الله وبركاته", V2.Role.H1, p.ink)
             V2Text("الجمعة ١١ ديسمبر · ٢١ جمادى الآخرة", V2.Role.CAPTION, p.ink3, modifier = Modifier.padding(top = 2.dp))
-            V2Text("زاد المسلم", V2.Role.CAPTION, p.ink3)
+            V2Text("اسم تجريبي · مدينة تجريبية", V2.Role.CAPTION, p.ink3)
 
             Spacer(Modifier.height(V2.Space.S2.dp))
             PrayerCard(p)

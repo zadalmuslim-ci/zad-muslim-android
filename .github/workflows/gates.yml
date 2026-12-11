@@ -1,0 +1,111 @@
+name: Gates and screens
+
+# بوابات منع الرجوع + صور الشاشة الحقيقية من السيرفر.
+# منفصل عن ci.yml: تشغيله مش بيقتل رنّ التستات الطويل، وينفع يتشغّل لوحده (workflow_dispatch).
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/**'
+      - '.github/workflows/gates.yml'
+
+concurrency:
+  group: gates-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gates:
+    name: "tools/gates.py"
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK (compileSdk 36)
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Regenerate TREE_MANIFEST.txt
+        run: python3 tools/gen_tree_manifest.py --tree . --out tools/TREE_MANIFEST.txt
+
+      - name: Run the gates
+        run: |
+          set +e
+          python3 tools/gates.py . 2>&1 | tee gates.log
+          rc=${PIPESTATUS[0]}
+          echo "GATES_EXIT=$rc" | tee -a gates.log
+          exit $rc
+
+      - name: Upload the gate log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gates-log
+          path: gates.log
+          if-no-files-found: warn
+
+  screens:
+    name: "GoldenScreensTest + ZadShotsTest (real renders)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK (compileSdk 36)
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Render the screens
+        run: |
+          set +e
+          gradle :app:testDebugUnitTest --tests '*GoldenScreensTest*' --tests '*ZadShotsTest*' \
+            --no-daemon --stacktrace 2>&1 | tee shots.log
+          rc=${PIPESTATUS[0]}
+          echo "SHOTS_EXIT=$rc" | tee -a shots.log
+          python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest --unmeasured app/build/test-out/unmeasured.txt | tee -a shots.log
+          mkdir -p shots-out
+          for d in app/build/test-out/screens/render /tmp/shots; do
+            [ -d "$d" ] && cp -a "$d"/. shots-out/ 2>/dev/null
+          done
+          ls -l shots-out | head -40
+          exit 0
+
+      - name: Upload the rendered screens
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens-render
+          path: |
+            shots-out/
+            shots.log
+          if-no-files-found: warn

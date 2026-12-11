@@ -250,3 +250,87 @@ def main():
 
 if __name__ == '__main__':
     sys.exit(main())
+
+# ─────────────────────────────────────────────────────────────────────────────────────────────
+# G81 — «مستهلك مباشر»: محور تاني جانب G79 مش بديل عنه.
+# G79 بيسأل: «هل فيه مسار من شاشة للملف ده؟» (تعدّي) — بيمسك الموديول الميت.
+# G81 بيسأل: «مين بينادي الملف ده مباشرة، ملف بملف؟» (in-degree على رسم الاستدعاء، خطوة واحدة)
+# — بيمسك الموديول اللي بيوصل من شاشة عن طريق محطة عامة بس، ومحدش بيناديه هو نفسه.
+# الرقمين مع بعض بيمنعوا الغلط في الاتجاهين: التعدّي بيفضل واسع (كل حاجة موصولة)،
+# والمباشر بيفضل ضيق (كل ملف له نداء). ومين بيتنده من AndroidManifest بيتحسب مستهلك.
+# ─────────────────────────────────────────────────────────────────────────────────────────────
+def direct_consumers(root):
+    tree = im.Tree(root)
+    src = tree.src
+    files = [f for f in tree.files if f.startswith(src)]
+    refs = {}
+    for f in files:
+        names = set(im.IDENT.findall(im.code_only(tree.raw.get(f, ''))))
+        out = set()
+        for n in names:
+            out.update(tree.by_name(n))
+        out.discard(f)
+        refs[f] = out
+    indeg = {}
+    for f, out in refs.items():
+        for g in out:
+            indeg[g] = indeg.get(g, 0) + 1
+    man = ''
+    mp = os.path.join(root, 'app', 'src', 'main', 'AndroidManifest.xml')
+    if os.path.isfile(mp):
+        man = im.read(mp)
+    man_names = set(re.findall(r'android:name="\.?([A-Za-z0-9_.]+)"', man))
+    zero = []
+    for f in files:
+        rel = tree.rel[f]
+        if indeg.get(f, 0) > 0:
+            continue
+        decls = set(re.findall(r'(?:object|class|interface)\s+([A-Za-z_]\w*)', im.code_only(tree.raw.get(f, ''))))
+        if decls & man_names:
+            continue
+        zero.append(rel)
+    return {"modules": len(files), "zero": sorted(zero),
+            "with_direct": len(files) - len(zero), "manifest_classes": len(man_names)}
+
+
+def _baseline_modules(root):
+    """استثناءات الموديولات المسجّلة بالاسم في tools/INTEGRATION_BASELINE.tsv."""
+    p = os.path.join(root, 'tools', 'INTEGRATION_BASELINE.tsv')
+    out = set()
+    if os.path.isfile(p):
+        for line in im.read(p).splitlines():
+            if not line or line.startswith('#') or line.startswith('kind'):
+                continue
+            parts = line.split('\t')
+            if len(parts) >= 2 and parts[0].strip() == 'module':
+                out.add(parts[1].strip())
+    return out
+
+
+def gate_direct(root):
+    """بوابة G81: مفيش موديول بيقعد من غير أي نداء مباشر إلا لو مسجّل بالاسم كقرار."""
+    try:
+        r = direct_consumers(root)
+    except Exception as e:  # noqa: BLE001
+        return False, "الفحص وقع: %s" % (e,)
+    if r["modules"] == 0:
+        return True, "غير مقيس: مفيش ملفات مصدر في الشجرة"
+    # المحور ده بيقيس على تطبيق: لازم يكون فيه سجل شاشات وبازلاين مسجّل. شجرة مصنوعة بلا
+    # INTEGRATION_BASELINE.tsv مش تطبيق — بتتقال «غير مقيس» بصراحة بدل ما تفشل أو تعدّي كدب.
+    try:
+        hand = im.hand_screens(im.Tree(root))
+    except Exception:  # noqa: BLE001
+        hand = []
+    if not hand or not os.path.isfile(os.path.join(root, 'tools', 'INTEGRATION_BASELINE.tsv')):
+        return True, ("غير مقيس: محتاج سجل شاشات + tools/INTEGRATION_BASELINE.tsv "
+                      "(الموجود: شاشات=%d · بازلاين=%s)" % (
+                          len(hand), os.path.isfile(os.path.join(root, 'tools', 'INTEGRATION_BASELINE.tsv'))))
+    base = _baseline_modules(root)
+    unexplained = [z for z in r["zero"] if z not in base]
+    line = ("موديولات=%d · لها مستهلك مباشر=%d · بلا مستهلك مباشر=%d · استثناءات=%d · "
+            "أسماء: %s" % (r["modules"], r["with_direct"], len(r["zero"]), len(base),
+                           "، ".join(os.path.basename(z) for z in r["zero"]) or "مفيش"))
+    if unexplained:
+        line += " | بلا سبب مسجّل: " + "، ".join(unexplained[:8])
+        return False, line
+    return True, line

@@ -1291,6 +1291,11 @@ def selftest():
             # كاناري بصري: نزحزح بكسل واحد في المرجع — عين بشرية مش هتشوفه، والبوابة لازم تشوفه
             _plant_golden(b2)
             _shift_one_pixel(os.path.join(b2, GOLDEN_DIR, text + ".png"))
+        elif fname == "__goldenall__":
+            # كل المراجع اتشالت: صفر مرجع لازم يكون FAIL، مش PASS
+            _plant_golden(b2)
+            for _f in glob.glob(os.path.join(b2, GOLDEN_DIR, "*.png")):
+                os.remove(_f)
         elif fname == "__goldenmiss__":
             _plant_golden(b2)
             _p = os.path.join(b2, GOLDEN_DIR, text + ".png")
@@ -1345,6 +1350,7 @@ def selftest():
         "G77": "ميزانية الطاقة: بتحتاج build.gradle.kts فيه compileSdk + إعلان الصلوات + صفوف الخطة — الشجرة المصنوعة مالهاش",
         "G76": "محرك الأسئلة المحسوب: QAsk.kt/QAskTest.kt الحقيقيين — الشجرة المصنوعة مالهاش",
         "G84": "الفحص الإملائي: محتاج كوربس + tools/spell_pins.json — الشجرة المصنوعة مالهاش",
+        "G81": "كومبايل التستات: محتاج gradle + Android SDK — الشجرة المصنوعة مالهاش",
     }
     unmeasured = [g for g in clean_na if g not in REQUIRES_REAL_DATA]
     UNMEASURED_WHY = {
@@ -1359,6 +1365,7 @@ def selftest():
         "G63": "محتاج quran.js + quran_pages.json",
         "G65": "محتاج فهرس ٣٠ جزء/٦٠ حزب/٢٤٠ ربع — بيانات حقيقية",
         "G77": "محتاج build.gradle.kts فيه compileSdk وإعلان صلوات — شجرة التطبيق نفسها",
+        "G81": "محتاج gradle + Android SDK لكومبايل التستات — مش متاح على شجرة الاختبار",
         "G76": "محتاج QAsk.kt + QAskTest.kt الحقيقيين",
     }
     for g in unmeasured:
@@ -3997,10 +4004,15 @@ def G82(root):
         # وبتمنع أي مرجع يتسجل بلا مقارنة، بس مش بتقفل البناء كله قبل ما أول مرجع يتولد.
         # أول مرجع يتسجل ⇒ السقف لازم يترفع ⇒ أي مرجع بعد كده بلا رسم أو بلا مقارنة = FAIL.
         base0 = _int_file(os.path.join(root, GOLDEN_BASELINE))
+        if base0 is None:
+            # كان %d بيتحط فيه None ⇒ TypeError بدل رسالة. البوابة كانت بتنهار بدل ما تفشل
+            return False, "%s مش موجود أو فاضي — سقف المراجع مش مسقوف" % GOLDEN_BASELINE
         if base0 == 0:
+            # 2026-12-11 (قاعدة الأب: «أي بوابة بترجع PASS وعدّادها صفر، لازم تبقى FAIL»):
+            # هنا كانت بترجّع True مع مراجع=0 — أخضر على صفر مرجع. صفر مرجع = صفر قياس.
             n = len(_screen_ids(root))
-            return True, ("مراجع=0 · تغطية=0/%d شاشة · سقف=0 — الغطاء البصري ٠٪: البوابة بتمنع "
-                          "أي مرجع يتسجل بلا مقارنة، لكن مش بتحمي ولا شاشة لسه" % n)
+            return False, ("مراجع=0 · تغطية=0/%d شاشة · سقف=0 — الغطاء البصري ٠٪: مفيش ولا لقطة "
+                           "مرجعية، فالبوابة دي مش بتحمي ولا شاشة" % n)
         return False, "مفيش ولا مرجع بصري في %s والسقف=%d — مراجع اتشالت" % (GOLDEN_DIR, base0)
     if not os.path.isdir(os.path.join(root, RENDER_DIR)):
         return None, ("مفيش رسم متولد (%s) — التست مرسمش، فالمراجع مش مقارنة (N/A مش PASS)"
@@ -4094,7 +4106,8 @@ SPEC_BASELINE = "tools/SPEC_BASELINE.txt"
 
 GATES.append(("G82", "البوابة البصرية: مرجع لكل شاشة وأي فرق بكسل FAIL", G82))
 GATES.append(("G83", "كل شاشة ليها مواصفة بيانات والعدد اليدوي مسقوف", G83))
-CANARY["G82"] = [("__golden__", "ScreenB"), ("__goldenmiss__", "ScreenA"), ("__rendermiss__", "ScreenC")]
+CANARY["G82"] = [("__golden__", "ScreenB"), ("__goldenmiss__", "ScreenA"),
+                 ("__rendermiss__", "ScreenC"), ("__goldenall__", "*")]
 CANARY["G83"] = [("__spec__", "screen"), ("__spec__", "baseline")]
 
 
@@ -4409,6 +4422,14 @@ _APPLE_MOTION_BAD = """object ZadMotion {
 }
 """
 CANARY["G87"] = ("DesignSpec.kt", _APPLE_SPEC_TOKENS % (32, 300))
+# 2026-12-11 (الأب، 08:49): «أي بوابة بلا عزل مزروع مش بتتثبت». G81 كانت البوابة الوحيدة بلا كاناري.
+# العزل: تست مزروع بخطأ كومبايل (نص في مكان Int) — كومبايل التستات لازم يقع.
+# على شجرة مالهاش gradle/SDK البوابة N/A والكاناري بتتسجّل «غير مقيس (مسموح)» بسببها، مش «فوتت».
+CANARY["G81"] = ("__files__", [
+    ("app/src/test/java/pkg/PlantedBrokenTest.kt",
+     "package pkg\n\nclass PlantedBrokenTest {\n    @Test fun broken() { val n: Int = \"نص مش رقم\" }\n}\n"),
+])
+
 CANARY["G88"] = ("__files__", [
     (_APPLE_DIR + "DesignSpec.kt", _APPLE_SPEC_TOKENS % (48, 300)),
     (_APPLE_DIR + "Themes22.kt", _APPLE_THEMES),
@@ -4818,6 +4839,30 @@ def G98(root):
     if bad:
         return False, where + " · " + " | ".join(bad)
     return True, where + " · " + " · ".join(got)
+
+
+# ─────────────────────────────────────────────────────────────────────────────────────────────
+# G99 — «مستهلك مباشر»: الرقم التاني جانب G79. G79 بيسأل «فيه مسار من شاشة؟» (تعدّي)،
+# G81 بيسأل «مين بينادي الملف ده مباشرة؟» (in-degree خطوة واحدة على رسم الاستدعاء،
+# وبيتجاهل كل نداء داخلي من الملف لنفسه). الموديول اللي بيوصل من شاشة عن طريق محطة عامة بس
+# بيبان في G79 ومش بيبان هنا — فالرقمين مع بعض بيمنعوا الغلط في الاتجاهين.
+# ─────────────────────────────────────────────────────────────────────────────────────────────
+def G99(root):
+    """كل موديول له نداء مباشر من ملف تاني، أو مسجّل بالاسم كقرار في INTEGRATION_BASELINE.tsv."""
+    if _reach is None:
+        return False, "reach_map مش موجود/مش بيتحمّل"
+    return _reach.gate_direct(root)
+
+
+GATES.append(("G99", "مستهلك مباشر: كل موديول له نداء من ملف تاني أو قرار مسجّل", G99))
+
+CANARY["G99"] = [
+    # موديول جديد محدش بيناديه خالص (مش من شاشة ولا من أي ملف) ⇒ بلا مستهلك مباشر
+    ("__files__", [("app/src/main/java/pkg/Screens.kt", _CANARY_SCREENS),
+                   ("app/src/main/java/pkg/OrphanThing.kt",
+                    "package pkg\n\nobject OrphanThing { fun x(): Int = 1 }\n"),
+                   ("tools/INTEGRATION_BASELINE.tsv", "kind\tname\tvalue\treason\n")]),
+]
 
 
 if __name__ == "__main__":
