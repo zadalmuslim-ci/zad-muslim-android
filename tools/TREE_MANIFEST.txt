@@ -374,7 +374,7 @@ e3a2ad0e04af62d92c589c08886869cd0c7f4a0335ad653e484e826eef616ea1  ./app/src/main
 6b84280ac97d4cb63765520eca7275ca2678db4f4e0670cc817d922c4236f10e  ./app/src/main/java/com/zadmuslim/app2/Hisn.kt
 29128dd612e88757d0517c6e1a51d56faeff32cc1169eb6ebe99e4cef77a1a38  ./app/src/main/java/com/zadmuslim/app2/HomeLayout.kt
 52ebc1b06406ac65add5f5fdcfda7624ae20c4d3ac385fae726ed671d0b6aa32  ./app/src/main/java/com/zadmuslim/app2/HomeScreen.kt
-882ca61c070507979239c164653a9a2404428662b3d16a1f84d7239a77f93c78  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
+b0ecf7e8e5684bf75e5d4cc60c0bfd2c7c90a31f5c68e68a73aaecf60d336192  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
 ac7513f2fc98ed0972934dae1d41e004623778135c0e2320c9fdc0ba74e5b8b3  ./app/src/main/java/com/zadmuslim/app2/IqamaAlarms.kt
 aeabad8d25c6db0949fd9f7cd298ea9cecd1b284dc8a28e29b9dfe5920cd0960  ./app/src/main/java/com/zadmuslim/app2/IqamaRules.kt
 9359376e10c4198b619526861fed37092030d4362272ab248d57739e8617aab3  ./app/src/main/java/com/zadmuslim/app2/Jumua.kt
