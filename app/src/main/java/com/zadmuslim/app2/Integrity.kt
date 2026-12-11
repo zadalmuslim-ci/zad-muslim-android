@@ -269,7 +269,7 @@ object Integrity {
         "vol/data/oi_lz/z153_idx.lzma" to Pair("f07f58e894a859031ea9dbfb95a692d3a0910880b8eb5066872dbf41da2eb18e", 12958L),
         "vol/data/omda.js" to Pair("5a4272bd948faec95a9b4dea4ac13a6dab6690930bcda547ba7a313d47dc115b", 811263L),
         "vol/data/qis.js" to Pair("55578aa71e3256957713ab4e3a437d2b8d06481883a4e7d2132e09df39704785", 1511814L),
-        "vol/data/tafsir_jalalayn.js" to Pair("f3e1c164aed184f04f145ec92850a2a281b72e53439131927e7dd42ad3851669", 2804465L),
+        "vol/data/tafsir_jalalayn.js" to Pair("1cc9997a6e7d6c5ea4ad9973df626999fb117e25111c39a8381a4842bc1ae0f0", 2804559L),
         "vol/data/tafsir_mokhtasar.js" to Pair("bf31414d8b0ad2109d0391e660b10d786d84a5358c05e3d45547ef52d00b5c52", 1971133L),
         "vol/data/tafsir_muyassar.js" to Pair("98bf5df3b3bd304113fecf0993c2cfbc241100ccddc5a67840bd564505053883", 2863775L),
         "vol/manifest.json" to Pair("78a10c9a4c398bdb0a41b2311f15569ed857f4664bde7a27694105227d3133da", 26349L),

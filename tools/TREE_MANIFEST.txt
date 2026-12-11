@@ -307,7 +307,7 @@ f3bfc057fbfab07bdda122c7bcb68237a9c12cfe1e7b654b03353f406642b141  ./app/src/main
 f07f58e894a859031ea9dbfb95a692d3a0910880b8eb5066872dbf41da2eb18e  ./app/src/main/assets/vol/data/oi_lz/z153_idx.lzma
 5a4272bd948faec95a9b4dea4ac13a6dab6690930bcda547ba7a313d47dc115b  ./app/src/main/assets/vol/data/omda.js
 55578aa71e3256957713ab4e3a437d2b8d06481883a4e7d2132e09df39704785  ./app/src/main/assets/vol/data/qis.js
-f3e1c164aed184f04f145ec92850a2a281b72e53439131927e7dd42ad3851669  ./app/src/main/assets/vol/data/tafsir_jalalayn.js
+1cc9997a6e7d6c5ea4ad9973df626999fb117e25111c39a8381a4842bc1ae0f0  ./app/src/main/assets/vol/data/tafsir_jalalayn.js
 bf31414d8b0ad2109d0391e660b10d786d84a5358c05e3d45547ef52d00b5c52  ./app/src/main/assets/vol/data/tafsir_mokhtasar.js
 98bf5df3b3bd304113fecf0993c2cfbc241100ccddc5a67840bd564505053883  ./app/src/main/assets/vol/data/tafsir_muyassar.js
 78a10c9a4c398bdb0a41b2311f15569ed857f4664bde7a27694105227d3133da  ./app/src/main/assets/vol/manifest.json
@@ -414,7 +414,7 @@ e3a2ad0e04af62d92c589c08886869cd0c7f4a0335ad653e484e826eef616ea1  ./app/src/main
 6b84280ac97d4cb63765520eca7275ca2678db4f4e0670cc817d922c4236f10e  ./app/src/main/java/com/zadmuslim/app2/Hisn.kt
 29128dd612e88757d0517c6e1a51d56faeff32cc1169eb6ebe99e4cef77a1a38  ./app/src/main/java/com/zadmuslim/app2/HomeLayout.kt
 eb1d0b821d3558d5471cbfd3022203712965cb56bdbfa67a2f3be9f2f4fb61dd  ./app/src/main/java/com/zadmuslim/app2/HomeScreen.kt
-52f9f54cd8fff1030d66c0feb1c1949a7b3815697713d42b8ccfdae1abee5f4c  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
+2e82092b15c70aa93b5c18d8d0be9e08ad049fefb51ace836eeff1a7d0c9f608  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
 ac7513f2fc98ed0972934dae1d41e004623778135c0e2320c9fdc0ba74e5b8b3  ./app/src/main/java/com/zadmuslim/app2/IqamaAlarms.kt
 aeabad8d25c6db0949fd9f7cd298ea9cecd1b284dc8a28e29b9dfe5920cd0960  ./app/src/main/java/com/zadmuslim/app2/IqamaRules.kt
 9359376e10c4198b619526861fed37092030d4362272ab248d57739e8617aab3  ./app/src/main/java/com/zadmuslim/app2/Jumua.kt
