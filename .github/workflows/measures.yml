@@ -22,8 +22,11 @@ jobs:
       - name: Generate screens_snap.json from the shipped assets
         run: |
           set -euo pipefail
+          # --out/--report بره الشجرة: الكتابة جوه الشجرة بتخلي G58 (مانيفست الشجرة) تفشل
+          # بانحراف ملف، والملف اللي عايزينه بييجي كـartifact ونثبّته بإيدنا.
           timeout 900 python3 tools/gen_screens_snap.py \
-            --dir app/src/main/assets --search --assets app/src/main/assets 2>&1 | tail -40
+            --dir app/src/main/assets --search --assets app/src/main/assets \
+            --out /tmp/screens_snap.json --report /tmp/screens_snap_report.tsv 2>&1 | tail -40
       - name: Count the keys G111 needs
         if: always()
         run: |
@@ -34,25 +37,46 @@ jobs:
         with:
           name: screens-snap
           path: |
-            app/src/main/assets/screens_snap.json
-            tools/SCREENS_SNAP_REPORT.tsv
+            /tmp/screens_snap.json
+            /tmp/screens_snap_report.tsv
 
   spell-pin:
     name: "G84 spell pin"
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      # `pin` بيدقّق الشجرة كلها الأول ويرفض التثبيت لو فيه أخطاء — مفيش pin أعمى.
-      - name: Audit then pin
+      - name: Dictionary size
+        run: |
+          python3 -c "import json;d=json.load(open('tools/spell_freq.json',encoding='utf-8'));print('DICT words=%d'%len(d))"
+      # كل الأرقام من الفحص نفسه، وكل ملف مش مقروء بيتسجّل باسمه: مفيش تعدية صامتة.
+      - name: Audit (numbers + every unreadable file by name)
+        run: |
+          set -o pipefail
+          python3 tools/spell_audit.py audit . --out /tmp/spell --jobs 4 2>&1 | tail -3
+          python3 tools/ci_spell_report.py /tmp/spell/spell_summary.json
+      # مفيش pin أعمى: لو الفحص لقى أخطاء، الجوب يقف ويطبع الأرقام بدل ما يثبّت حالة فيها خطأ.
+      - name: Refuse to pin when the audit found errors
+        run: |
+          python3 tools/ci_spell_report.py /tmp/spell/spell_summary.json --require-clean
+      - name: Pin (the audit already ran, so no second pass)
         run: |
           set -euo pipefail
-          python3 tools/spell_audit.py pin . --jobs 4 2>&1 | tail -20
+          python3 tools/spell_audit.py pin . --out /tmp/spell --no-audit 2>&1 | tail -3
+      - name: G84 after the pin
+        if: always()
+        run: |
+          set -o pipefail
+          python3 tools/spell_audit.py gate . 2>&1 | tail -5 || true
+          python3 tools/gates.py . 2>&1 | grep -E '^G84' || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: spell-pins
-          path: tools/spell_pins.json
+          path: |
+            tools/spell_pins.json
+            /tmp/spell/spell_summary.json
+            /tmp/spell/spell_ledger.jsonl
