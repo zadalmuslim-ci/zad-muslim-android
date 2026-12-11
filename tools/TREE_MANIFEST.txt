@@ -162,6 +162,8 @@ dc8114a49f5bb53bad3d99ee52cbb245e98076438d59428a258720258494de68  ./app/src/main
 b41267a3903a45955f77b44596e080480c577fb7221df59672d0bc8cd8cd4b6f  ./app/src/main/assets/fonts/OFL-ReadexPro.txt
 5b9fd21ce2377fc542debebd9edfe1c48f2d3525e78a2a8abdba4a0ec3280163  ./app/src/main/assets/fonts/OFL-ScheherazadeNew.txt
 268bba7e1e8f3b14d798b3fb0e40ebaa3fc39308c9ac0020e2faf6df181cc30e  ./app/src/main/assets/fonts/ReadexProVar.ttf
+91363517a63dbc7448b5814226d33d845b26b32a461cd159ea0b3f23c7effd2d  ./app/src/main/assets/fonts/ScheherazadeNew-Bold.ttf
+794bac8dc9e83d1d620bc471ea694f5f31d0965ce8006490a79dfc51a2d283b3  ./app/src/main/assets/fonts/ScheherazadeNew-Regular.ttf
 c216c9ed7074b545d2d308d75c7735d2b8d89dde2bd3998ffe7af412ebacc8aa  ./app/src/main/assets/guide.js
 e4b6efb55e81ab2011d7d550aa8529798c6989960d013eccdc6c7bed2189347f  ./app/src/main/assets/had_arbaeen.js
 7b8356df83890d74b69e7f22edf9e2beb7efc28706019c6718c315e4b872c82f  ./app/src/main/assets/hijri.js
@@ -479,7 +481,11 @@ ae816dd7194784b4c248a0c2cc1749c54352af32403e3168a4555cf4580712d2  ./app/src/main
 d94ea9563d03ff2d2204969647432e1330a406548044975778ef6da5eb8fe58f  ./app/src/main/java/com/zadmuslim/app2/Rijal.kt
 279992a718a85dabe524692ebd760accc294e13a7f01e610e649eac87a479da4  ./app/src/main/java/com/zadmuslim/app2/SafeRead.kt
 dacbe8a7e3b46293c16410cb839146b69ddedd15eddf7f11ee9f7125a4b07873  ./app/src/main/java/com/zadmuslim/app2/SafeState.kt
+<<<<<<< HEAD
 c1aef61418137fb967d66485d394cc2727daf5f97aec0f0244fbe67fdbd57def  ./app/src/main/java/com/zadmuslim/app2/Screens.kt
+=======
+e9e1780dedd9f4b97fcc7c0eb7e9e9f488d74b3909f4207edf63c9683b9dfd0f  ./app/src/main/java/com/zadmuslim/app2/Screens.kt
+>>>>>>> 61fc9df (fix leftover conflict markers in BehaviorCoverageTest (test source set would not compile); baseline stays 11 — ceiling not raised; ZakatCalcTest with 6 measured cases; regenerate TREE_MANIFEST)
 50d6a5023b0aa39c99e45eb08393b39c9cc574102b2e7be91e093906d9cef27b  ./app/src/main/java/com/zadmuslim/app2/Seal.kt
 babbe69df31ea6ba0bb70b7d62b2001d12133c0df2eee0578706cdd701b0739e  ./app/src/main/java/com/zadmuslim/app2/SecureScreen.kt
 c647799c8a07612ce1355f0cad06832a2dec423b6e76f7cd3ca159c699553b92  ./app/src/main/java/com/zadmuslim/app2/Security.kt
@@ -509,7 +515,10 @@ bea3562b9acb8c40eb4aabbec8dbe773c0e6f3a5cdbab6b01d9479e54c7a3e22  ./app/src/main
 4b61fab15e95d2476282ee88e04889dd679cdf313851d2eb07b1410e4d881243  ./app/src/main/java/com/zadmuslim/app2/Themes22.kt
 d6a793566e36dc31785c183f84a49f545de9f671f33eb5b93e34d7eb5e710b7a  ./app/src/main/java/com/zadmuslim/app2/Themes22Screen.kt
 30705a22ea7924a6ab532f624951f8923cf2428a3f3dce89cd61660bc3b7ba08  ./app/src/main/java/com/zadmuslim/app2/Themes37.kt
+<<<<<<< HEAD
 7fdb7ac909116bdda20c5d073260fd48ee78f4f1feac14ad7d8f951027fa201f  ./app/src/main/java/com/zadmuslim/app2/TopicIndex.kt
+=======
+>>>>>>> 61fc9df (fix leftover conflict markers in BehaviorCoverageTest (test source set would not compile); baseline stays 11 — ceiling not raised; ZakatCalcTest with 6 measured cases; regenerate TREE_MANIFEST)
 ab991489451337c431f95e2edd6d666295c5b5e2fc4c770630bf1e52e255e1a6  ./app/src/main/java/com/zadmuslim/app2/TzOffset.kt
 482080df94943f4bb6453438ea8adef8965c796010bee233657267c39f23eb81  ./app/src/main/java/com/zadmuslim/app2/UiUnits.kt
 bf3140f7b9353d6042dd9bd71b424764c82f3bf4483e02c0a248e54540035ebf  ./app/src/main/java/com/zadmuslim/app2/UnifiedSearchScreen.kt
@@ -535,6 +544,8 @@ ad2be70099dfe03214a2fcea5a7418a365c08b3bcda6ed5e411b00ab0a2fdb3b  ./app/src/main
 1301d9d9e95e33be78a5a44c556135e98e17d8560988e057b467fd162c82cefe  ./app/src/main/java/com/zadmuslim/app2/ZadStyle.kt
 3f18c34ed80b47fe6d3f6221a9485af5159fc8baf24240a4bfac15b83c4dbd83  ./app/src/main/java/com/zadmuslim/app2/ZadVectorIcons.kt
 2fb451bc29346106654d033b2d45be0665e526bcaf87086a1978cd04480fded0  ./app/src/main/java/com/zadmuslim/app2/ZadWidget.kt
+d5ec4aff65d2eaca1323f6f2c765bab562e1339cc0165d5012c4066fe33ab584  ./app/src/main/java/com/zadmuslim/app2/ZakatCalc.kt
+00a51f8a55ae408d0d95fae234db1db6e437856e01638bc6de4d882ae634f362  ./app/src/main/java/com/zadmuslim/app2/ZakatScreen.kt
 7dbb031b82f83eb6c7e177582c5d91a6e34c38063de9dd9acb9e5893082832c4  ./app/src/main/java/com/zadmuslim/app2/harmony_gate.py
 df0eac8dbb2d3cc7be18938655460160093d3ed3eb421c2d290a320fa64abe26  ./app/src/main/java/com/zadmuslim/app2/task_sweep.py
 ad08df4e0dfa4af7361e296aa308d7c83b7c398ac4f876f2656bd09403800607  ./app/src/main/java/com/zadmuslim/app2/ui/Pad.kt
@@ -999,6 +1010,7 @@ e8f89a37f3fae3cc16649ad561df6320f4adf7c11b54fe553e2acb68c7ee8ac8  ./app/src/test
 79eda283325dc9acc2ea24f08834e1a86fcf89f0aebfacca35b41e81587d2269  ./app/src/test/java/com/zadmuslim/app2/ZadSettingsUiTest.kt
 20a5dc0df675cc6c49152c7fe65216eca2c769657d7bab707871967025f1e7bf  ./app/src/test/java/com/zadmuslim/app2/ZadShotsTest.kt
 1be74badd0a90ffc75645c235b118f387a042ce4a4af5e853a0490fd157900eb  ./app/src/test/java/com/zadmuslim/app2/ZadStatesTest.kt
+77ace2ce2290333f44f0c937b15b8a7b54c3ed7fa71c01017e8b3ff49b0b086a  ./app/src/test/java/com/zadmuslim/app2/ZakatCalcTest.kt
 4644b161188fff2a720e09cfb5bbdf66b7528b5ab6bdea95e39f5ccb286e6b9b  ./app/src/test/java/zadcore/SearchNormTest.kt
 8737a4826a4403f89cec7266d28c5e930eee99226ec094f072fa475a3fc6ec73  ./app/src/test/resources/golden/prayer_times_kufi.png
 05d0b951a27c6b9bd861f7f34cc149fffc7f3928ad4aba5f6bd3ab1deef2a356  ./app/src/test/resources/golden/prayer_times_naskh.png
@@ -1129,6 +1141,7 @@ eadf72f0aed2f981070e261a06c1b4928b2694fa70fc81694b9f0a03f6f9507e  ./docs/licence
 a7d6277d159a0cf062c18ec50bcaec2080a0ac9c1253285b2c4fc2e7925bc7a8  ./gradle.properties
 09526500c3d0537a67d39744a062410e1608d3fc73c6de8fa83ef0a8b6adab40  ./gradle.properties.local
 40df1508a631ac609cc79486f3ef5710bd75754e1f2036060f36696ad939747a  ./gradlew
+7b522d4c781604d0d3fde0b68bf8e73f69a693a1b0209aee56493858c2b8edd9  ./local.properties
 e21c679d4670e7e4c2d74780bb25079f4bea778ff76af791223a9dc1f8bcf3a9  ./rig/MotionPerfTest.kt
 3fff4d43074e4155642d7242e2adcf3906ceac53940fd8f44eaf4ec993678440  ./rig/SkinCRender.kt
 e40a1a187a8bdd75a3c495680b34be929c0ea2222e99c993b7b04a8d30afcc70  ./settings.gradle.kts
@@ -1159,7 +1172,11 @@ d867d3f88fa20d7cb936ecd93651adeedf473a6177218cd0987f462ff5511cb6  ./tools/APK_CE
 d340b9e1e26344918ae0972a221e35a88e13fe4a905c05a5a19d1c3c8b475e3a  ./tools/DRAWABLE_RESERVED.txt
 53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3  ./tools/GOLDEN_BASELINE.txt
 be0d25720c68e17c81a6010b642ffc15311aa4b9b5369093bff7ba1258fd09b4  ./tools/ICON_PNG_BASELINE.txt
+<<<<<<< HEAD
 f4734af55edc8117e3b271d1e796eb688cb33a9ad4e3cfdeed2de3caf19d247d  ./tools/INTEGRATION_BASELINE.tsv
+=======
+4d7a8aeb3e10f30903fb086c79e12ac87b7113bdf8fdca9b2b6749a4fcc008d0  ./tools/INTEGRATION_BASELINE.tsv
+>>>>>>> 61fc9df (fix leftover conflict markers in BehaviorCoverageTest (test source set would not compile); baseline stays 11 — ceiling not raised; ZakatCalcTest with 6 measured cases; regenerate TREE_MANIFEST)
 0b17646da70dfa4ad0e09f9d659a574af595aeaf09970f658f6f4f52a0b495fa  ./tools/INTEGRATION_MAP.tsv
 cb4022467ffcb1a0efdbe3f170facd8e38faa6077fb939698e3c20ccb09ae6d2  ./tools/INTERACTION.txt
 3ff46b412ba4e11703ee8912cc3b7f0114af4e8d24f363040d3e0cd27fbccc2d  ./tools/MANIFEST_ALL.tsv
@@ -1168,8 +1185,13 @@ c1236b0beaaa33781c0d569af85a909ad08bed2d39de958ef9a8fd4b953efc38  ./tools/PACK_O
 17c09cf61b702324f2cabc3ed9fe9fe13d10512ae22efe411ce1893863c8efb1  ./tools/PACK_SHA256.txt
 6a79935fa23a564844fb266a7116ff350044e5d0c4059dcac4eba1f3a58ea817  ./tools/SCREENS_BASELINE.tsv
 abb0f8e7117c7b9373bb242058a07e4d89f286bb46ae0149c535b325c5722416  ./tools/SCREENS_REMOVED.tsv
+<<<<<<< HEAD
 e26a54f5156d7a3379f4a1084283f67671d4084f520f30dd5cf257a92d8c0b46  ./tools/SCREENS_SNAP_REPORT.tsv
 bac9d3efc36d64a1d6ef7d748ce871377baf38a5744a20b552fc1dc421d1472a  ./tools/SCREEN_SPECS.tsv
+=======
+0802cbcdb167f4748f2fc55305fcfd4b0ba29d5b8ccfb4911ec3bfc4a250e6fa  ./tools/SCREENS_SNAP_REPORT.tsv
+d83d3294ee17378d393e0f1c766d0d3722c3e934edc1494c5721eb8fbdc802fd  ./tools/SCREEN_SPECS.tsv
+>>>>>>> 61fc9df (fix leftover conflict markers in BehaviorCoverageTest (test source set would not compile); baseline stays 11 — ceiling not raised; ZakatCalcTest with 6 measured cases; regenerate TREE_MANIFEST)
 2b840aed8e3f6dcc933e62677dd5c0f2a9ea8b2e18a1317fb4b5dadd9421c8e4  ./tools/SOURCE_MATCH_STANDARD.md
 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  ./tools/SPEC_BASELINE.txt
 7a097be15417d3be63b2eb632ecdba58f48053494c7ee9be5d49e07027943fc3  ./tools/STATES_FLOOR.txt
@@ -1323,7 +1345,10 @@ c11c8774eeeb7501f42f63badd3ba2c4537b0ec6c70110c695f32f783c4c069b  ./tools/source
 1107810190c855e2bfdb9aef6bfb946fb1876ec28712bce43447e4d150ef600e  ./tools/spell/gates_spell.py
 1fff0b290627b658acc203210de2747532d275898477d048430ef0171b026052  ./tools/spell/run_all.sh
 ce0be60b37c1eceef55f96bed1903f706c3fa0c6339896ce7dfe2ed89b403e72  ./tools/spell_audit.py
+<<<<<<< HEAD
 baa7a6d0f6eec879bb8fcba556b0af2e9d08ef5bcb8c2eb2ba71ccb91740ff53  ./tools/spell_freq.json
+=======
+>>>>>>> 61fc9df (fix leftover conflict markers in BehaviorCoverageTest (test source set would not compile); baseline stays 11 — ceiling not raised; ZakatCalcTest with 6 measured cases; regenerate TREE_MANIFEST)
 6115102da85486599c76943c0d86fdf480aa4eba80b92b4f5b9b0440426a70a3  ./tools/spell_pairs.json
 f507d918b5003e30c7686befd8bc1348d2f6e064c233e31753113328f5ae86bf  ./tools/spell_pins.json
 5d2f408456f6545a3ef5b1b702d5a43b64e7b4f9c430f6fa88eb7cdb8b2b33d7  ./tools/stage_packs.py

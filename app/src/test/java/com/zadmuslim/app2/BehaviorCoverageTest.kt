@@ -50,10 +50,6 @@ class BehaviorCoverageTest {
         /** الشاشات اللي لسه ملهاش تست سلوك، بالاسم مش بالعدد. أي شاشة جديدة من غير تست بتفشل. */
         val BASE_UNCOVERED: Set<String> = setOf(
             "answer", "ayahComplete", "ayahNow", "situation", "tafsirCompare", "whereAmI", "unifiedSearch",
-<<<<<<< HEAD
     "deeds", "talqeen", "mushafPack", "ayahframe",)
-=======
-    "deeds", "talqeen", "mushafPack", "ayahframe", "bigclear", "aboutApp", "zakat",)
->>>>>>> e638137 (zakat calculator screen + bigclear spec + G116 sunni gate + m6 symlink dedupe + single code_only pass + egypt DST wiring in PrayerAlarms + spell pin refusal + text size ceiling test + FileProvider allowed with reason + Scheherazade fonts)
     }
 }
