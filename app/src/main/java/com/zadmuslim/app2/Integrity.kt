@@ -175,7 +175,7 @@ object Integrity {
         "quran_pages.json" to Pair("c8db55605e7ce96a0edb4e97df658c3e96558defa339a8d1277cf5001584e44a", 156512L),
         "riyad.js" to Pair("e9a2e4e9b00d352bbf373a4f4e95597b60bac00c7b8e6a0f1b78866d1568579d", 1500829L),
         "screens_snap.json" to Pair("c3115de18dedf4bc889a6539768fcf995f78f1a03ac4ff52b52611796b26ff23", 93636L),
-        "topic_index.js" to Pair("4010ad67cb51bad5368a92529a3cdb85cc85ae338f5ecee9370df6a7f74f3fc3", 166015L),
+        "topic_index.js" to Pair("696e803f5cdfe84ad1f2a3d1bcbca9c43a4e9bee6dcd533ce1895e987ba0d9d9", 70478L),
         "wisdom.js" to Pair("e7d06fdfce83c74f9809f1ef23e3103e39059d62b18649eaa264de83fe6ea778", 1481L),
         "world_map.js" to Pair("31fa5888fa8d93910f08aec92f74bf9dfb92b70d8c965f9d665e57bd53291649", 167749L),
         "mushaf_frames/d01.png" to Pair("ad4c84e25ea84cb0f69bc00f037e348ab21e55ac09f879321e90a09b6d5ab2e6", 141680L),
@@ -188,6 +188,7 @@ object Integrity {
         "mushaf_frames/d08.png" to Pair("ee13dffbe59204732f2690b9923dd5fbfd54efb777e9fbd6ad83282d0f86374f", 150413L),
         "mushaf_frames/d09.png" to Pair("9c6cb5da1c49151f4c03770525ba50c07025af5bb2b51b1646a7d2a31d1be9be", 139816L),
         "mushaf_frames/d10.png" to Pair("f1969f59491ed58e0f656ac768e8da35c5cd8919403b6664822e77461c43eb8a", 146506L),
+        "mushaf_pages.pack" to Pair("a2d3bbb80a64e76b4a2f64ff6c4ffdbc33e5fbd1ebb8d6b440b172894212ad1a", 73696975L),
     )
 
     /**

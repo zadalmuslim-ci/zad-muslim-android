@@ -30,15 +30,15 @@ object MushafPack {
     fun pagePath(page: Int): String = "mushaf/" + page.toString().padStart(3, '0') + ".webp"
 
     const val PAGES = 604
-    const val EXPECTED_BYTES = 57_656_552L
+    const val EXPECTED_BYTES = 73_696_975L
     /** أقصى بايتات تتنسخ قبل الرفض: بايت زيادة عن المتوقع = مرفوض، والباقي ما بينسخش. */
     const val MAX_COPY_BYTES = EXPECTED_BYTES + 1
     const val EXPECTED_SHA256 =
-        "70bdb2fe99a1b994db464ea5de2305de7f6092de79158f50437c311fefbb3fb9"
+        "a2d3bbb80a64e76b4a2f64ff6c4ffdbc33e5fbd1ebb8d6b440b172894212ad1a"
 
     fun file(ctx: Context): File = File(ctx.filesDir, FILE_NAME)
 
-    /** الباك موجود وبالحجم الصح. البصمة بتتحقق وقت الاستيراد مش كل فتح (٥٧ ميجا كل مرة مش مقبول). */
+    /** الباك موجود وبالحجم الصح. البصمة بتتحقق وقت الاستيراد مش كل فتح (٧٣٫٧ ميجا كل مرة مش مقبول). */
     fun installed(ctx: Context): Boolean = file(ctx).let { it.isFile && it.length() == EXPECTED_BYTES }
 
     /**

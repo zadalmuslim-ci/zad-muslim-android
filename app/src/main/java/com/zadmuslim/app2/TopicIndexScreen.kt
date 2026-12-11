@@ -99,7 +99,7 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
             )
         } else {
             LazyColumn(Modifier.fillMaxSize().testTag("topic_results")) {
-                item(key = "g_ayat") { GroupHead("آيات", r.ayatCount, p, fonts, "ayat") }
+                if (r.ayatCount > 0) item(key = "g_ayat") { GroupHead("آيات", r.ayatCount, p, fonts, "ayat") }
                 val ayat = inMushafOrder(r.ayat)
                 items(ayat.size) { i ->
                     val h = ayat[i]
@@ -120,7 +120,9 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
                     }
                     SkinC.Hairline(p)
                 }
-                item(key = "g_hadith") { GroupHead("أحاديث", r.ahadithCount, p, fonts, "ahadith") }
+                // 2026-12-11: الفهرس الجديد كله آيات (١٤٤٧ موضع كلهم نوع «آية»)، فمجموعة فاضية ما تتعرضش
+                // بعنوان وعدّاد صفر — الشاشة ما تفترضش وجود أنواع مش موجودة في الملف.
+                if (r.ahadithCount > 0) item(key = "g_hadith") { GroupHead("أحاديث", r.ahadithCount, p, fonts, "ahadith") }
                 items(r.ahadith.size) { i ->
                     val h = r.ahadith[i]
                     Text(
@@ -131,7 +133,7 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
                     )
                     SkinC.Hairline(p)
                 }
-                item(key = "g_abwab") { GroupHead("أبواب", r.abwabCount, p, fonts, "abwab") }
+                if (r.abwabCount > 0) item(key = "g_abwab") { GroupHead("أبواب", r.abwabCount, p, fonts, "abwab") }
                 items(r.abwab.size) { i ->
                     val h = r.abwab[i]
                     Text(

@@ -15,8 +15,8 @@ import org.robolectric.annotation.Config
  * الدوال الأربعة اللي اتضافت على [TopicIndex] الأصلي (بند الفهرس الموضوعي) — على نفس الأصل المشحون،
  * من غير ما تتلمس الـ٥ تستات الأصلية في `TopicIndexTest`.
  *
- * الأرقام مقيسة من الأصل اللي في الشجرة (٣٠٠ موضوع · ٥٠٦٬٠٠٢ بايت blob · ٣٣٥ مصدرًا موصولًا)،
- * ومكتوبة هنا كوصف مش كتأكيد: الملف بيتولّد من جديد فالأعداد بتتغيّر (النسخة الجديدة عند المالك ٣١٣ موضوعًا).
+ * الأعداد هنا مشتقة من الملف المحمّل، مش مثبّتة: الملف بيتولّد من جديد فالأعداد بتتغيّر.
+ * الوحيد المثبّت هو عقد الفهرس: topicCount == 313 (وشكل المرجع: صفر مرجع مستحيل).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33, 34])
@@ -35,8 +35,9 @@ class TopicIndexMergeTest {
     @Test
     fun loadFromTheShippedTextIsTheSamePathAsLoad() {
         assertTrue("الأصل المشحون لازم يتحمّل", TopicIndex.loadFrom(assetText()))
-        assertTrue("عدد الموضوعات لازم يكون بالمئات، طلع ${TopicIndex.topicCount()}", TopicIndex.topicCount() >= 200)
-        // 2026-12-11: كان رقمًا مثبّتًا (506002) لملف ٣٠٠ موضوع؛ الملف بيتولّد من جديد فالعدد بيتغيّر.
+        // عقد الفهرس: 313 موضوعا - الرقم الوحيد المثبت هنا (باقي الأعداد مشتقة).
+        assertEquals("عدد الموضوعات", 313, TopicIndex.topicCount())
+        // 2026-12-11: العدد كان مثبّتًا لملف أقدم؛ الملف بيتولّد من جديد فالعدد بيتغيّر.
         // الحكم على العلاقة: المواضع موجودة، وكل موضوع له موضع واحد على الأقل.
         assertTrue("عدد المواضع موجب، طلع ${TopicIndex.postings()}", TopicIndex.postings() > 0)
         assertTrue(
@@ -56,7 +57,7 @@ class TopicIndexMergeTest {
     fun reachableBooksIsMeasuredFromThePostings() {
         TopicIndex.loadFrom(assetText())
         val books = TopicIndex.reachableBooks()
-        // 2026-12-11: الرقم 335 كان مثبّتًا لملف ٣٠٠ موضوع. الحكم على العلاقة مش على العدد.
+        // 2026-12-11: العدد كان مثبّتًا لملف أقدم. الحكم على العلاقة مش على العدد.
         assertTrue("فيه مصادر موصولة، طلع ${books.size}", books.isNotEmpty())
         assertEquals("مفيش مصدر مكرر", books.size, books.toSet().size)
     }

@@ -18,8 +18,8 @@ import java.security.MessageDigest
  */
 object TopicIndex {
     const val ASSET = "topic_index.js"
-    const val BYTES = 166015
-    const val SHA256 = "4010ad67cb51bad5368a92529a3cdb85cc85ae338f5ecee9370df6a7f74f3fc3"
+    const val BYTES = 70478
+    const val SHA256 = "696e803f5cdfe84ad1f2a3d1bcbca9c43a4e9bee6dcd533ce1895e987ba0d9d9"
 
     /** سقف الملف: أي ملف أكبر من ده بيترفض قبل القراءة. */
     /** سقف مواضع الموضوع الواحد (نفس سقف الباني). */
@@ -124,7 +124,10 @@ object TopicIndex {
             when (type) {
                 0 -> abwab.add(Hit(G_ABWAB, m.books.getOrElse(idx / 1_000_000) { "?" }, idx % 1_000_000, sc))
                 1 -> ahadith.add(Hit(G_AHADITH, m.hadithBooks.getOrElse(idx / 1_000_000) { "?" }, idx % 1_000_000, sc))
-                2 -> ayat.add(Hit(G_AYAT, m.surahs.getOrElse(idx / 1000) { "?" }, idx % 1000, sc))
+                // 2026-12-11: الترميز في topic_v11 هو سورة ٠-based × ١٠٠٠ + آية ٠-based (مقيس: بفرضية
+                // ١-based بيطلع ٤١٣ مرجع مستحيل، وبـ٠-based صفر). العرض ١-based، فبنزوّد واحد هنا مرة واحدة
+                // بدل ما كل مستهلك يفتكر. من غيرها المستخدم يشوف «البقرة ٤١» بدل «٤٢».
+                2 -> ayat.add(Hit(G_AYAT, m.surahs.getOrElse(idx / 1000) { "?" }, ayahNumber(idx), sc))
             }
         }
         ayat.sortByDescending { it.score }; ahadith.sortByDescending { it.score }; abwab.sortByDescending { it.score }
@@ -133,6 +136,9 @@ object TopicIndex {
     }
 
     /** أسماء الكتب/الأحاديث/السور — الواجهة بتعرضها مع الموضع. */
+    /** رقم الآية للعرض من الترميز المخزّن (آية ٠-based) — دالة واحدة عشان التست يقيسها. */
+    internal fun ayahNumber(raw: Int): Int = raw % 1000 + 1
+
     fun bookName(i: Int): String = model?.books?.getOrNull(i) ?: "?"
     fun hadithBookName(i: Int): String = model?.hadithBooks?.getOrNull(i) ?: "?"
     fun surahName(i: Int): String = model?.surahs?.getOrNull(i) ?: "?"
