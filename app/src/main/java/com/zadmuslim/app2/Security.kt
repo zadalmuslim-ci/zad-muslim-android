@@ -111,10 +111,19 @@ object SignatureGuard {
     }
     /** The decision alone: right certificate, or a debug build (logged, never blocked). No side effects. */
     fun decide(debuggable: Boolean, actualSha: String?, expected: String = EXPECTED_CERT_SHA256): Boolean {
-        if (actualSha == expected) return true
-        if (debuggable) { ErrLog.log("SIGNATURE", "debug build, certificate differs from the release certificate"); return true }
+        if (actualSha != null && sameSha(actualSha, expected)) return true
+        // 2026-12-11 (قرار المالك): التجاوز وقت التشغيل اتشال. الاستثناء الوحيد علامة وقت البناء
+        // (`ALLOW_DEBUG_CERT`، افتراضيًا false، والـCI ما بيولّدوش) — مش `debuggable` نفسه.
+        if (debuggable && BuildConfig.ALLOW_DEBUG_CERT) {
+            ErrLog.log("SIGNATURE", "debug build with ALLOW_DEBUG_CERT: certificate differs from the release certificate")
+            return true
+        }
         return false
     }
+
+    /** مقارنة بصمة شهادة بزمن ثابت. `==` على String بيقف عند أول بايت مختلف. */
+    private fun sameSha(a: String, b: String): Boolean =
+        java.security.MessageDigest.isEqual(a.lowercase().toByteArray(Charsets.US_ASCII), b.lowercase().toByteArray(Charsets.US_ASCII))
     /** true when OK (or when running a debuggable build, which is logged and never put in safe mode). */
     fun verify(ctx: Context, actualSha: String? = actual(ctx), expected: String = EXPECTED_CERT_SHA256): Boolean {
         if (decide(isDebuggable(ctx), actualSha, expected)) return true

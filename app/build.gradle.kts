@@ -323,6 +323,9 @@ android {
     versionCode = 100 + zadBuild; versionName = "1.0.0"; testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     // بصمة شهادة الـCI. فاضية في كل build type غير ciTest (الـworkflow بيبني ciTest بـ-Pzad.ciCertSha).
     buildConfigField("String", "CI_CERT_SHA", "\"" + ciCertSha + "\"")
+    // 2026-12-11 (قرار المالك): استثناء بناء التطوير بيبقى وقت البناء، مش وقت التشغيل.
+    // الافتراضي false، والـCI ما بيولّدوش أبدًا. أي build من غير العلامة دي بيتفحص توقيعه دايمًا.
+    buildConfigField("Boolean", "ALLOW_DEBUG_CERT", "false")
   }
   buildFeatures { compose = true; buildConfig = true }
   signingConfigs {

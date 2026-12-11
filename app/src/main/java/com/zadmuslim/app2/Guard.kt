@@ -475,7 +475,12 @@ object SelfCheck {
             val ks = listOf("fajr", "shurouq", "dhuhr", "asr", "maghrib", "isha"); val vs = ks.map { t[it] ?: 0.0 }
             chk("prayer_order", vs.zipWithNext().all { (a, b) -> a < b } && vs.all { it.isFinite() })
             if (ctx != null) {
-                chk("signature", Guard.safe("sc:signature", false) { SignatureGuard.actual(ctx) == SignatureGuard.EXPECTED_CERT_SHA256 || SignatureGuard.isDebuggable(ctx) })
+                chk("signature", Guard.safe("sc:signature", false) {
+                    val a = SignatureGuard.actual(ctx)
+                    a != null && java.security.MessageDigest.isEqual(
+                        a.lowercase().toByteArray(Charsets.US_ASCII),
+                        SignatureGuard.EXPECTED_CERT_SHA256.lowercase().toByteArray(Charsets.US_ASCII))
+                })
                 chk("perm_declared", Guard.safe("sc:perm_declared", false) {
                     @Suppress("DEPRECATION") val pi = ctx.packageManager.getPackageInfo(ctx.packageName, android.content.pm.PackageManager.GET_PERMISSIONS)
                     val got = (pi.requestedPermissions ?: emptyArray()).map { it.substringAfterLast('.') }.toSet()
