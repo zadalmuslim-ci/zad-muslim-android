@@ -138,24 +138,13 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
             set -x
-            # 2026-12-11: الرن الأول فشل بـ«Unable to connect to adb daemon on port: 5037» — المحاكي قام
-            # بس الـadb server ما كانش شغال. الترتيب هنا بقى: adb الأول، وبعدين انتظار إقلاع حقيقي
-            # (sys.boot_completed=1) قبل أي قياس، وطباعة adb devices -l عشان الفشل يبان بالأجهزة مش برسالة.
-            adb kill-server || true
-            adb start-server || true
-            adb wait-for-device || true
-            BOOTED=0
-            for i in $(seq 1 120); do
-              b="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
-              if [ "$b" = "1" ]; then BOOTED=1; break; fi
-              sleep 5
-            done
-            echo "BOOT_COMPLETED=$BOOTED after $((i*5))s"
+            # 2026-12-11: الرن الثاني فشل بخطأ صياغة عندي، مش عند الرانر: الـaction بيشغّل كل سطر
+            # من الـscript في `sh -c` لوحده، فحلقة for متعددة السطور بتتقطع. الحل: كل بناء في سطر واحد.
+            # والمحاكي أصلاً بيقلع (Boot completed in 38450 ms) وadb بيشتغل — فالانتظار ده شبكة أمان فقط.
             adb devices -l
-            if [ "$BOOTED" != "1" ]; then
-              echo "EMULATOR_NOT_BOOTED — لا قياس، الأجهزة فوق"
-              exit 1
-            fi
+            BOOTED=0; for i in $(seq 1 120); do b="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"; if [ "$b" = "1" ]; then BOOTED=1; break; fi; sleep 5; done; echo "BOOT_COMPLETED=$BOOTED after $((i*5))s"
+            adb devices -l
+            if [ "$BOOTED" != "1" ]; then echo "EMULATOR_NOT_BOOTED — لا قياس، الأجهزة فوق"; exit 1; fi
             APK="$(ls out/zad-ciTest-*.apk | head -1)"
             adb install -r "$APK" || { adb kill-server; adb start-server; adb wait-for-device; adb install -r "$APK"; }
             adb shell pm list packages | grep "$APP_ID"
