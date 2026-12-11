@@ -1,0 +1,1036 @@
+{
+ "generated": "2026-12-11",
+ "source": "OpenITI RELEASE master",
+ "format": "DB.oi[\"<key><n>\"]=[[title,body],...] LZMA-alone lc2/lp0/pb0 dict2MiB",
+ "books": {
+  "ojc": {
+   "name": "سير أعلام النبلاء",
+   "src": "ojc.mARkdown",
+   "vols": 16,
+   "chapters": 6235,
+   "titled": 6233,
+   "avgTitle": 45.6,
+   "maxTitle": 100,
+   "emptyBodies": null,
+   "emptyBodiesWithSubhead": null,
+   "droppedEmptyHeads": 57,
+   "letterDiff": 0,
+   "cutTitles": 0,
+   "dupTitles": 0,
+   "verdict": "PASS",
+   "files": [
+    {
+     "file": "ojc01.lzma",
+     "key": "ojc1",
+     "chapters": 138,
+     "bytes": 259251,
+     "decoded": 1329131,
+     "sha256": "1314c9adc04636e60a1ed235f9601d6d252376168c49425643aeeba1e85e26b8"
+    },
+    {
+     "file": "ojc02.lzma",
+     "key": "ojc2",
+     "chapters": 125,
+     "bytes": 262660,
+     "decoded": 1336586,
+     "sha256": "a529b350940394fab137b009cc7e0bcd6f78e3b1f82f470a792bfe14251d4d74"
+    },
+    {
+     "file": "ojc03.lzma",
+     "key": "ojc3",
+     "chapters": 202,
+     "bytes": 261431,
+     "decoded": 1356139,
+     "sha256": "e28e5f038caf603547f39729cbed193390f65f8d31023759e4427ae1021759b5"
+    },
+    {
+     "file": "ojc04.lzma",
+     "key": "ojc4",
+     "chapters": 257,
+     "bytes": 271481,
+     "decoded": 1368342,
+     "sha256": "6a0bc2aa514b6b479558e6d9cd470935f89ba9133bc1d92334eec19eb3d96cde"
+    },
+    {
+     "file": "ojc05.lzma",
+     "key": "ojc5",
+     "chapters": 342,
+     "bytes": 251063,
+     "decoded": 1329885,
+     "sha256": "5344cff390433bcc6293f81041991530c8081280ff778232c96c15e7e624074f"
+    },
+    {
+     "file": "ojc06.lzma",
+     "key": "ojc6",
+     "chapters": 306,
+     "bytes": 250647,
+     "decoded": 1357547,
+     "sha256": "1a0b31174a84d4074336762ac686f21d58af2573433d05bf763c6dae90f6c8b0"
+    },
+    {
+     "file": "ojc07.lzma",
+     "key": "ojc7",
+     "chapters": 266,
+     "bytes": 252459,
+     "decoded": 1354200,
+     "sha256": "ada8033a596d15f3d3ccbdb56405c6fbcc1aedfb5e8147f0a9df0a9b8f25c903"
+    },
+    {
+     "file": "ojc08.lzma",
+     "key": "ojc8",
+     "chapters": 380,
+     "bytes": 248125,
+     "decoded": 1351969,
+     "sha256": "aec96ac1fc4b52e506f0bd5ed5736fa1cdd0bb83233505591b2013d59e0e45b0"
+    },
+    {
+     "file": "ojc09.lzma",
+     "key": "ojc9",
+     "chapters": 288,
+     "bytes": 248932,
+     "decoded": 1352579,
+     "sha256": "07f59b780dbecdc582fecc17b5f26d81ec0e716ce60b47ab16b707f0e6e19c45"
+    },
+    {
+     "file": "ojc10.lzma",
+     "key": "ojc10",
+     "chapters": 437,
+     "bytes": 247766,
+     "decoded": 1345160,
+     "sha256": "87eccdf9a43080155cd5980d2504c6f59df5ee6fd4a935e83c2ad4fc634cfb63"
+    },
+    {
+     "file": "ojc11.lzma",
+     "key": "ojc11",
+     "chapters": 488,
+     "bytes": 253942,
+     "decoded": 1351288,
+     "sha256": "89ba779aa1533b764c3a67840452b9c07d63eed3ab0583aa3ac51bb2dcecde91"
+    },
+    {
+     "file": "ojc12.lzma",
+     "key": "ojc12",
+     "chapters": 671,
+     "bytes": 234925,
+     "decoded": 1351705,
+     "sha256": "72a91fcc4f11629fd1f009f50567474a0ed164da3903fb490398d8370e161a01"
+    },
+    {
+     "file": "ojc13.lzma",
+     "key": "ojc13",
+     "chapters": 615,
+     "bytes": 247295,
+     "decoded": 1346062,
+     "sha256": "27f25baca83135f778bd35310c941d5b17a6082f2a850630ca8e2c18d27ee66d"
+    },
+    {
+     "file": "ojc14.lzma",
+     "key": "ojc14",
+     "chapters": 589,
+     "bytes": 250186,
+     "decoded": 1346701,
+     "sha256": "4d70a5f89d5c7e2009ff91695b8ab9d0a142584cd8d428eb16183a46706639d7"
+    },
+    {
+     "file": "ojc15.lzma",
+     "key": "ojc15",
+     "chapters": 551,
+     "bytes": 255914,
+     "decoded": 1348080,
+     "sha256": "8bfeb73a8b18f45aca7c79ddaf93c7977ba1ba0665b1b6dc1ce566ab74fd4e1d"
+    },
+    {
+     "file": "ojc16.lzma",
+     "key": "ojc16",
+     "chapters": 580,
+     "bytes": 253538,
+     "decoded": 1351541,
+     "sha256": "9826156973b91af4368e22a4bbe1e17a48fdb2a687a0100b1ab7369e6676e83a"
+    },
+    {
+     "file": "ojc_idx.lzma",
+     "key": "oiIdx[\"ojc\"]",
+     "chapters": 6235,
+     "bytes": 79491,
+     "decoded": 501095,
+     "sha256": "38489561dcf4d30938e0e18a3dcf54eec9d6cac3cd30b8bd8f38ced20799e538"
+    }
+   ]
+  },
+  "ojg": {
+   "name": "مروج الذهب",
+   "src": "ojg.completed",
+   "vols": 3,
+   "chapters": 1613,
+   "titled": 1492,
+   "avgTitle": 18.3,
+   "maxTitle": 100,
+   "emptyBodies": null,
+   "emptyBodiesWithSubhead": null,
+   "droppedEmptyHeads": 137,
+   "letterDiff": 0,
+   "cutTitles": 0,
+   "dupTitles": 0,
+   "verdict": "PASS",
+   "files": [
+    {
+     "file": "ojg01.lzma",
+     "key": "ojg1",
+     "chapters": 493,
+     "bytes": 259358,
+     "decoded": 1239093,
+     "sha256": "f7947074286055fa2d188e9db6dce7c6e338ac65fcbb1520754e370792cf11c3"
+    },
+    {
+     "file": "ojg02.lzma",
+     "key": "ojg2",
+     "chapters": 593,
+     "bytes": 269972,
+     "decoded": 1238410,
+     "sha256": "e1cd738e9275388512fa99b7d9bd9ba38d4d78dce6f6ae2e0f1dd2f9751399e3"
+    },
+    {
+     "file": "ojg03.lzma",
+     "key": "ojg3",
+     "chapters": 527,
+     "bytes": 267630,
+     "decoded": 1234391,
+     "sha256": "0160de46ef7701f6713c16e50bb7a8fdf1e682d6fbfc3a31f1e88d41e0576289"
+    },
+    {
+     "file": "ojg_idx.lzma",
+     "key": "oiIdx[\"ojg\"]",
+     "chapters": 1613,
+     "bytes": 14792,
+     "decoded": 61676,
+     "sha256": "7b3cca4ca238616b81f64f80147ce0173982e049c53bd402307b1825468af618"
+    }
+   ]
+  },
+  "ojk": {
+   "name": "تاريخ الخلفاء",
+   "src": "ojk.completed",
+   "vols": 1,
+   "chapters": 155,
+   "titled": 155,
+   "avgTitle": 29.7,
+   "maxTitle": 86,
+   "emptyBodies": null,
+   "emptyBodiesWithSubhead": null,
+   "droppedEmptyHeads": 4,
+   "letterDiff": 0,
+   "cutTitles": 0,
+   "dupTitles": 0,
+   "verdict": "PASS",
+   "files": [
+    {
+     "file": "ojk01.lzma",
+     "key": "ojk1",
+     "chapters": 155,
+     "bytes": 263294,
+     "decoded": 1264878,
+     "sha256": "45112cb7d1495ae08b587a3e324bf627eea7c2e49d01a2ca12e3414196d2a885"
+    },
+    {
+     "file": "ojk_idx.lzma",
+     "key": "oiIdx[\"ojk\"]",
+     "chapters": 155,
+     "bytes": 2074,
+     "decoded": 9367,
+     "sha256": "991e2d5b1c93012a30f065ff06f4f15c2bef4f3fbd692de428c3e65bdd8b5d03"
+    }
+   ]
+  },
+  "ola": {
+   "name": "مسند الإمام أحمد بن حنبل",
+   "src": "ola.mARkdown",
+   "vols": 11,
+   "chapters": 1326,
+   "titled": 1325,
+   "avgTitle": 27.3,
+   "maxTitle": 99,
+   "emptyBodies": null,
+   "emptyBodiesWithSubhead": null,
+   "droppedEmptyHeads": 16,
+   "letterDiff": 0,
+   "cutTitles": 0,
+   "dupTitles": 0,
+   "verdict": "PASS",
+   "files": [
+    {
+     "file": "ola01.lzma",
+     "key": "ola1",
+     "chapters": 27,
+     "bytes": 293077,
+     "decoded": 2041875,
+     "sha256": "f98e896a71ec3f95b2b27b1507fe7dfe5b77c2e4d1c24bd3af6b63b51fcf25b5"
+    },
+    {
+     "file": "ola02.lzma",
+     "key": "ola2",
+     "chapters": 2,
+     "bytes": 188492,
+     "decoded": 1385568,
+     "sha256": "74f7aaa19180ad71503e0c261d206a5cda539fb2a00cca833b2f84d7fe77a1ac"
+    },
+    {
+     "file": "ola03.lzma",
+     "key": "ola3",
+     "chapters": 3,
+     "bytes": 273378,
+     "decoded": 2147987,
+     "sha256": "8302c50d6e63079c046c167539c979f2193ef3547057943802084ac6db006b0d"
+    },
+    {
+     "file": "ola04.lzma",
+     "key": "ola4",
+     "chapters": 1,
+     "bytes": 11106,
+     "decoded": 64092,
+     "sha256": "1ff4afc237c6f080550074781915f48a7ef41f22d0c5aa14edca90fb4b0a38ef"
+    },
+    {
+     "file": "ola05.lzma",
+     "key": "ola5",
+     "chapters": 2,
+     "bytes": 223172,
+     "decoded": 1609324,
+     "sha256": "7330330f2c4fc403a1293b6070afb04539a9a9cca74402f60ae58f7714f9a2f8"
+    },
+    {
+     "file": "ola06.lzma",
+     "key": "ola6",
+     "chapters": 228,
+     "bytes": 163695,
+     "decoded": 1081920,
+     "sha256": "1d75ecc9fb27ff5acf5c77111c6d8739b121b9909b0778b763323c0c1f7eb0f9"
+    },
+    {
+     "file": "ola07.lzma",
+     "key": "ola7",
+     "chapters": 371,
+     "bytes": 202066,
+     "decoded": 1349420,
+     "sha256": "2fe76543de28209455973c52a2d042da4c1579a8c50078619df5607738a3f3cb"
+    },
+    {
+     "file": "ola08.lzma",
+     "key": "ola8",
+     "chapters": 224,
+     "bytes": 196618,
+     "decoded": 1337645,
+     "sha256": "4b2a1deafb9c75a62feb129fc71ef7ae96be9f8413fdc8ebf3ac8986b060f327"
+    },
+    {
+     "file": "ola09.lzma",
+     "key": "ola9",
+     "chapters": 164,
+     "bytes": 207479,
+     "decoded": 1396833,
+     "sha256": "5718e516cbf394a45074489dd2f394be24eb8f1f530f236816eb5a11776fdb3c"
+    },
+    {
+     "file": "ola10.lzma",
+     "key": "ola10",
+     "chapters": 141,
+     "bytes": 284056,
+     "decoded": 1978418,
+     "sha256": "85371ef59282844d44539b1baaaaf72792096b84109370562c604d13f1bb72cd"
+    },
+    {
+     "file": "ola11.lzma",
+     "key": "ola11",
+     "chapters": 163,
+     "bytes": 117782,
+     "decoded": 755395,
+     "sha256": "7b4c06334f3b511cec2f9d9880ce0486caec3e6196a2f9b5040c4bb6e764a563"
+    },
+    {
+     "file": "ola_idx.lzma",
+     "key": "oiIdx[\"ola\"]",
+     "chapters": 1326,
+     "bytes": 9897,
+     "decoded": 71504,
+     "sha256": "38ee990390c14c1ac3d1c692b0640170e61ee8bee826a2ea16e295bf59356bd5"
+    }
+   ]
+  },
+  "ole": {
+   "name": "مصنف ابن أبي شيبة",
+   "src": "ole.completed",
+   "vols": 8,
+   "chapters": 5321,
+   "titled": 5321,
+   "avgTitle": 40.7,
+   "maxTitle": 100,
+   "emptyBodies": null,
+   "emptyBodiesWithSubhead": null,
+   "droppedEmptyHeads": 38,
+   "letterDiff": 0,
+   "cutTitles": 0,
+   "dupTitles": 0,
+   "verdict": "PASS",
+   "files": [
+    {
+     "file": "ole01.lzma",
+     "key": "ole1",
+     "chapters": 718,
+     "bytes": 201852,
+     "decoded": 1424660,
+     "sha256": "7423e9d2c1c94c024b3807da500f9256670e6040a0d01ccc5279d8fc69ed85ad"
+    },
+    {
+     "file": "ole02.lzma",
+     "key": "ole2",
+     "chapters": 764,
+     "bytes": 208353,
+     "decoded": 1421285,
+     "sha256": "057776729c54bcc8aef8af71be9a0bb416139367de062b0a40c332ad27c96841"
+    },
+    {
+     "file": "ole03.lzma",
+     "key": "ole3",
+     "chapters": 888,
+     "bytes": 202668,
+     "decoded": 1413132,
+     "sha256": "eb56c16ea0836c420abf49231cc43553edd84fcd86c43b60b5212f066c41a3fd"
+    },
+    {
+     "file": "ole04.lzma",
+     "key": "ole4",
+     "chapters": 751,
+     "bytes": 205121,
+     "decoded": 1422744,
+     "sha256": "1c5f6ea1e28b64e27df7869b6c6167794f9436e0aa89c2523eff6cb9517a1943"
+    },
+    {
+     "file": "ole05.lzma",
+     "key": "ole5",
+     "chapters": 914,
+     "bytes": 209176,
+     "decoded": 1421280,
+     "sha256": "de6857c8dff892fc736a647273770d9693c1a56f49caa3f60f26c03b6fbc812b"
+    },
+    {
+     "file": "ole06.lzma",
+     "key": "ole6",
+     "chapters": 821,
+     "bytes": 216906,
+     "decoded": 1424698,
+     "sha256": "30b70949c73b8a07928390020045919d08f8175467aca51c7899610f12771160"
+    },
+    {
+     "file": "ole07.lzma",
+     "key": "ole7",
+     "chapters": 380,
+     "bytes": 240915,
+     "decoded": 1427028,
+     "sha256": "8228711c259208e9f210db399b74f126a31f03d68e78e971a18c26d1445aeaf2"
+    },
+    {
+     "file": "ole08.lzma",
+     "key": "ole8",
+     "chapters": 85,
+     "bytes": 249644,
+     "decoded": 1421079,
+     "sha256": "8b1ea8e8f32c584a5251590e7c16ae698ee1208bad84669dc228a7bb2459813c"
+    },
+    {
+     "file": "ole_idx.lzma",
+     "key": "oiIdx[\"ole\"]",
+     "chapters": 5321,
+     "bytes": 69348,
+     "decoded": 372787,
+     "sha256": "59c36f7b26f83e98d7156367492593f0fa4d84eac00181aab5f40ebfe582f9a0"
+    }
+   ]
+  },
+  "olq": {
+   "name": "تاريخ بغداد",
+   "src": "olq.mARkdown",
+   "vols": 13,
+   "chapters": 7901,
+   "titled": 7900,
+   "avgTitle": 84.1,
+   "maxTitle": 100,
+   "emptyBodies": null,
+   "emptyBodiesWithSubhead": null,
+   "droppedEmptyHeads": 602,
+   "letterDiff": 0,
+   "cutTitles": 0,
+   "dupTitles": 0,
+   "verdict": "PASS",
+   "files": [
+    {
+     "file": "olq01.lzma",
+     "key": "olq1",
+     "chapters": 522,
+     "bytes": 216276,
+     "decoded": 1360492,
+     "sha256": "263ed9de0cc77770d3693d3dc7b19ce03913b04ca0342529bdd3c3b31ec91236"
+    },
+    {
+     "file": "olq02.lzma",
+     "key": "olq2",
+     "chapters": 677,
+     "bytes": 205527,
+     "decoded": 1353849,
+     "sha256": "6090f47dca68a48b7c158e2aaba8fa08ee46fc9b9b56568f3a9e839ad52d49ea"
+    },
+    {
+     "file": "olq03.lzma",
+     "key": "olq3",
+     "chapters": 730,
+     "bytes": 207058,
+     "decoded": 1356174,
+     "sha256": "f7c89b0d0590ee43eed61901537473b380311e649c0fd0564cfe7ddae2ca7d7d"
+    },
+    {
+     "file": "olq04.lzma",
+     "key": "olq4",
+     "chapters": 838,
+     "bytes": 202728,
+     "decoded": 1354913,
+     "sha256": "e4934ad772bb6c391398f19684c476ac1064f828b59fe603e620fea39e4187f7"
+    },
+    {
+     "file": "olq05.lzma",
+     "key": "olq5",
+     "chapters": 637,
+     "bytes": 203638,
+     "decoded": 1354209,
+     "sha256": "9518f87c65bd451f99c50406f561f3e1e86d9f916df8c6ba64ad2605e5d0dc57"
+    },
+    {
+     "file": "olq06.lzma",
+     "key": "olq6",
+     "chapters": 594,
+     "bytes": 208972,
+     "decoded": 1360522,
+     "sha256": "2893fa6fe7870a39e1eef69c2aeec52c8ae150fd8e564ce8539381eb5bb6ee06"
+    },
+    {
+     "file": "olq07.lzma",
+     "key": "olq7",
+     "chapters": 599,
+     "bytes": 206518,
+     "decoded": 1345404,
+     "sha256": "a8f9528b9925e6d07fa14c4810208c4c48b1055c96b4ec24f9bfc3dbd91ddc09"
+    },
+    {
+     "file": "olq08.lzma",
+     "key": "olq8",
+     "chapters": 494,
+     "bytes": 198327,
+     "decoded": 1352470,
+     "sha256": "f32a5600b9ffd8b7f40e1a8c39ee62cad374d2f3c8e7d1b1a79866a9b5381cce"
+    },
+    {
+     "file": "olq09.lzma",
+     "key": "olq9",
+     "chapters": 535,
+     "bytes": 200003,
+     "decoded": 1354674,
+     "sha256": "715b0a02fdc35bbe82df7193bd651d402d649a13015caccb305d93fe3680af6b"
+    },
+    {
+     "file": "olq10.lzma",
+     "key": "olq10",
+     "chapters": 769,
+     "bytes": 194481,
+     "decoded": 1359094,
+     "sha256": "f2ae0ba55db09089694937050402ec9a189c487843096460575bf5751864b5be"
+    },
+    {
+     "file": "olq11.lzma",
+     "key": "olq11",
+     "chapters": 590,
+     "bytes": 203586,
+     "decoded": 1350118,
+     "sha256": "189f0aab7b7bf7630b1a00b60bcfdf3c28b2871bcfd04024adacf7da256245bb"
+    },
+    {
+     "file": "olq12.lzma",
+     "key": "olq12",
+     "chapters": 400,
+     "bytes": 205315,
+     "decoded": 1353793,
+     "sha256": "19f2c59867e1eba0a532e5c3a9671fded2ecb9bff24bf456129a0c4d625f2e4c"
+    },
+    {
+     "file": "olq13.lzma",
+     "key": "olq13",
+     "chapters": 516,
+     "bytes": 202105,
+     "decoded": 1340120,
+     "sha256": "ddc565c1de193f8ea3c8d342f76af38aa02a6a8fdac76f0021c27e42245cb894"
+    },
+    {
+     "file": "olq_idx.lzma",
+     "key": "oiIdx[\"olq\"]",
+     "chapters": 7901,
+     "bytes": 154240,
+     "decoded": 1229158,
+     "sha256": "fa09893efe74a66ec32ececfe3f9263fb1ded0d37334f26bc9cad773187aa6b5"
+    }
+   ]
+  },
+  "olr": {
+   "name": "تاريخ الإسلام ووفيات المشاهير والأعلام",
+   "src": "olr.mARkdown",
+   "vols": 24,
+   "chapters": 31929,
+   "titled": 31832,
+   "avgTitle": 73.8,
+   "maxTitle": 100,
+   "emptyBodies": null,
+   "emptyBodiesWithSubhead": null,
+   "droppedEmptyHeads": 535,
+   "letterDiff": 0,
+   "cutTitles": 0,
+   "dupTitles": 0,
+   "verdict": "FAIL",
+   "files": [
+    {
+     "file": "olr01.lzma",
+     "key": "olr1",
+     "chapters": 23,
+     "bytes": 396673,
+     "decoded": 2106412,
+     "sha256": "82576e243083e959b727f310c55a43009ba9786f75507c3fb9e025bf51cc9d06"
+    },
+    {
+     "file": "olr02.lzma",
+     "key": "olr2",
+     "chapters": 271,
+     "bytes": 134836,
+     "decoded": 657402,
+     "sha256": "02d44a2313d8ea0a19b62d9600ac550aeb5b498addc68aa1318bbedcccf0fc04"
+    },
+    {
+     "file": "olr03.lzma",
+     "key": "olr3",
+     "chapters": 670,
+     "bytes": 265318,
+     "decoded": 1382107,
+     "sha256": "8b63476f991b448a07431944cb6f1dda0a9ca14eebd4fd3e1088f7852558176f"
+    },
+    {
+     "file": "olr04.lzma",
+     "key": "olr4",
+     "chapters": 1261,
+     "bytes": 248200,
+     "decoded": 1381310,
+     "sha256": "bbf30774a6708d5a017d771f4069bab517bab8aa507a99e8cc9f70edd95ecf07"
+    },
+    {
+     "file": "olr05.lzma",
+     "key": "olr5",
+     "chapters": 1372,
+     "bytes": 245262,
+     "decoded": 1389248,
+     "sha256": "b236ab40cb5c4a1529da943857dc4faf562c81e43394100320315a69384eee6d"
+    },
+    {
+     "file": "olr06.lzma",
+     "key": "olr6",
+     "chapters": 1252,
+     "bytes": 246229,
+     "decoded": 1402317,
+     "sha256": "54629879232bfd7f12f2fb1cfb4581d800d7ff87aeb3a8dfaddddf0aabb6d1f2"
+    },
+    {
+     "file": "olr07.lzma",
+     "key": "olr7",
+     "chapters": 1235,
+     "bytes": 244417,
+     "decoded": 1384959,
+     "sha256": "6b37a6d9c2e4efa4cbea86825b87b4a31426dd0f36c47fa4af6c4b519a82d0ec"
+    },
+    {
+     "file": "olr08.lzma",
+     "key": "olr8",
+     "chapters": 1350,
+     "bytes": 236450,
+     "decoded": 1388986,
+     "sha256": "be0d90f9831cd21367fcc70ed7ff99901bb21bdfadf2be8dcd19d513e2d74a27"
+    },
+    {
+     "file": "olr09.lzma",
+     "key": "olr9",
+     "chapters": 1367,
+     "bytes": 240047,
+     "decoded": 1390520,
+     "sha256": "00b1d09b9b598129565dc458d3a1d12c19a93a6781d6f8d24458d94b4364e9a2"
+    },
+    {
+     "file": "olr10.lzma",
+     "key": "olr10",
+     "chapters": 1816,
+     "bytes": 232592,
+     "decoded": 1392314,
+     "sha256": "a074d1f5ac8c0f828c41f68002a21842ee63b563cc59adebfc0f89bf1c0bb8b5"
+    },
+    {
+     "file": "olr11.lzma",
+     "key": "olr11",
+     "chapters": 2011,
+     "bytes": 238650,
+     "decoded": 1399492,
+     "sha256": "e0d6f5c29d0721bb11c3879239416765390b07433f58094ef8a2b031898e41c7"
+    },
+    {
+     "file": "olr12.lzma",
+     "key": "olr12",
+     "chapters": 1851,
+     "bytes": 243385,
+     "decoded": 1396777,
+     "sha256": "6a9fa0109f19b9d77a7d50622107b08cd6d37f3442c5420e4b120c653b9bbf9b"
+    },
+    {
+     "file": "olr13.lzma",
+     "key": "olr13",
+     "chapters": 1854,
+     "bytes": 237440,
+     "decoded": 1389574,
+     "sha256": "d5053d28aca3f23d6d3dbe0d6afb6698b877f32f57b0baa79a3e5c3a418c0e47"
+    },
+    {
+     "file": "olr14.lzma",
+     "key": "olr14",
+     "chapters": 1798,
+     "bytes": 246069,
+     "decoded": 1394210,
+     "sha256": "14a15afd5a881aa0416bd8d5e3dcffd4144f03fd8bc71d3ad0de5b06d303f77f"
+    },
+    {
+     "file": "olr15.lzma",
+     "key": "olr15",
+     "chapters": 1476,
+     "bytes": 254360,
+     "decoded": 1394020,
+     "sha256": "da74d42ec463210f6b78663194c904367dcb5fcec6743a18487b015e7a7202f7"
+    },
+    {
+     "file": "olr16.lzma",
+     "key": "olr16",
+     "chapters": 1329,
+     "bytes": 254790,
+     "decoded": 1394416,
+     "sha256": "9d3d8de14b57db9f0293f02d138df73d5036f08d2aff1d2a7473793f4a346e4f"
+    },
+    {
+     "file": "olr17.lzma",
+     "key": "olr17",
+     "chapters": 1464,
+     "bytes": 252476,
+     "decoded": 1396670,
+     "sha256": "f04954988a6d41b43eace2885c761d17ffebaa0dcd5588311bbcfc536a892dc9"
+    },
+    {
+     "file": "olr18.lzma",
+     "key": "olr18",
+     "chapters": 1304,
+     "bytes": 261906,
+     "decoded": 1412303,
+     "sha256": "89fd3a75ef7c2e04cd32676f054ac2074370542bba5cd52a68bf92547f0da686"
+    },
+    {
+     "file": "olr19.lzma",
+     "key": "olr19",
+     "chapters": 1188,
+     "bytes": 265306,
+     "decoded": 1377762,
+     "sha256": "8e166b8de0ff0dc5698e0be7c28ef060956ef3ba067417ac68687a504ec0ea45"
+    },
+    {
+     "file": "olr20.lzma",
+     "key": "olr20",
+     "chapters": 1286,
+     "bytes": 260162,
+     "decoded": 1395689,
+     "sha256": "825d60906373f3e9343284e87be951845afbedf4ea558ce1e6bfcdac549d5f48"
+    },
+    {
+     "file": "olr21.lzma",
+     "key": "olr21",
+     "chapters": 1340,
+     "bytes": 257132,
+     "decoded": 1392652,
+     "sha256": "22e64315324622b91d7cb6efb629c9a8921729df222de198347361305fa78791"
+    },
+    {
+     "file": "olr22.lzma",
+     "key": "olr22",
+     "chapters": 1289,
+     "bytes": 252804,
+     "decoded": 1397340,
+     "sha256": "25b908aa451ea7fcc410e14d9c1bf650020f6c039bc25c58ef60287cb5f03c4a"
+    },
+    {
+     "file": "olr23.lzma",
+     "key": "olr23",
+     "chapters": 1419,
+     "bytes": 261985,
+     "decoded": 1395777,
+     "sha256": "9ca9f68ff956c0b0a5b83520bd86be45789db88e617866c325f7b4172f2c57c3"
+    },
+    {
+     "file": "olr24.lzma",
+     "key": "olr24",
+     "chapters": 1703,
+     "bytes": 260757,
+     "decoded": 1402236,
+     "sha256": "c167bc1ed75185dfbce1157891baf56b392dddc5b133f8ffb8925f534009d22a"
+    },
+    {
+     "file": "olr_idx.lzma",
+     "key": "oiIdx[\"olr\"]",
+     "chapters": 31929,
+     "bytes": 499242,
+     "decoded": 4078500,
+     "sha256": "e794c0e3596330936bafa509fedd7c7002e39ce785d60a1cde41bcb7ef4df577"
+    }
+   ]
+  },
+  "dalayl": {
+   "name": "دلائل النبوة",
+   "src": "dalayl.mARkdown",
+   "vols": 4,
+   "chapters": 688,
+   "titled": 688,
+   "avgTitle": 74.7,
+   "maxTitle": 100,
+   "emptyBodies": null,
+   "emptyBodiesWithSubhead": null,
+   "droppedEmptyHeads": 14,
+   "letterDiff": 0,
+   "cutTitles": 0,
+   "dupTitles": 0,
+   "verdict": "PASS",
+   "files": [
+    {
+     "file": "dalayl01.lzma",
+     "key": "dalayl1",
+     "chapters": 111,
+     "bytes": 208079,
+     "decoded": 1186844,
+     "sha256": "fb57e749ac43d442f21fb67346c7f33733756e70054e8daebfd8d221d53c428b"
+    },
+    {
+     "file": "dalayl02.lzma",
+     "key": "dalayl2",
+     "chapters": 120,
+     "bytes": 202299,
+     "decoded": 1199220,
+     "sha256": "b9cd5384c6900c26962ac2b655a27b30ec62972e4cb6878f31bce6aaa07fda19"
+    },
+    {
+     "file": "dalayl03.lzma",
+     "key": "dalayl3",
+     "chapters": 151,
+     "bytes": 207070,
+     "decoded": 1169003,
+     "sha256": "15ff3cfc901a0d65e94ecc1b14c493d30b4a5916e10285ff4ef76847a790d7ad"
+    },
+    {
+     "file": "dalayl04.lzma",
+     "key": "dalayl4",
+     "chapters": 306,
+     "bytes": 194977,
+     "decoded": 1164985,
+     "sha256": "755a2ee403800448c22e232bf9dc51178d4ff16fb65b6bf8fe558aaef71e8a93"
+    },
+    {
+     "file": "dalayl_idx.lzma",
+     "key": "oiIdx[\"dalayl\"]",
+     "chapters": 688,
+     "bytes": 18836,
+     "decoded": 95117,
+     "sha256": "f5af1276bf14926d7db05fa20b9025296cff1486d1ea513ad6dd7f6151b6ec60"
+    }
+   ]
+  },
+  "mizan": {
+   "name": "ميزان الاعتدال في نقد الرجال",
+   "src": "mizan.mARkdown",
+   "vols": 4,
+   "chapters": 11031,
+   "titled": 11030,
+   "avgTitle": 74.2,
+   "maxTitle": 100,
+   "emptyBodies": null,
+   "emptyBodiesWithSubhead": null,
+   "droppedEmptyHeads": 810,
+   "letterDiff": 0,
+   "cutTitles": 0,
+   "dupTitles": 0,
+   "verdict": "PASS",
+   "files": [
+    {
+     "file": "mizan01.lzma",
+     "key": "mizan1",
+     "chapters": 2478,
+     "bytes": 244826,
+     "decoded": 1315995,
+     "sha256": "544cbf44b396dfb78904c5da44d05039d9da63a52a186048645a99c3893b70bb"
+    },
+    {
+     "file": "mizan02.lzma",
+     "key": "mizan2",
+     "chapters": 2568,
+     "bytes": 237892,
+     "decoded": 1320411,
+     "sha256": "e46f8493438eacf0cd2146dcf78bbf4cf50c0abf2aa35f4a1485b042ce894f25"
+    },
+    {
+     "file": "mizan03.lzma",
+     "key": "mizan3",
+     "chapters": 2689,
+     "bytes": 236874,
+     "decoded": 1312336,
+     "sha256": "38dcd576e39bf5f9965d5aa15e7a1495173693404f45c259aff6c418ab2199de"
+    },
+    {
+     "file": "mizan04.lzma",
+     "key": "mizan4",
+     "chapters": 3296,
+     "bytes": 238285,
+     "decoded": 1321295,
+     "sha256": "1d282969898b0f00cbc48dfbf88d7b612197b6a82e978c9ea03fa965c0641393"
+    },
+    {
+     "file": "mizan_idx.lzma",
+     "key": "oiIdx[\"mizan\"]",
+     "chapters": 11031,
+     "bytes": 236579,
+     "decoded": 1387922,
+     "sha256": "48a28c71f2ad707f252f5c0926e47281f18dcafa0f95c0b06f2b4130265987b5"
+    }
+   ]
+  },
+  "ry12014": {
+   "name": "رياض الصالحين",
+   "status": "EXCLUDED",
+   "why": "ليس من OpenITI — المصدر riyad.js (نسخة مكررة من riyad.js)"
+  },
+  "shifa": {
+   "name": "الشفا بتعريف حقوق المصطفى",
+   "src": "shifa.completed",
+   "vols": 1,
+   "chapters": 176,
+   "titled": 176,
+   "avgTitle": 50.1,
+   "maxTitle": 100,
+   "emptyBodies": null,
+   "emptyBodiesWithSubhead": null,
+   "droppedEmptyHeads": 9,
+   "letterDiff": 0,
+   "cutTitles": 0,
+   "dupTitles": 0,
+   "verdict": "PASS",
+   "files": [
+    {
+     "file": "shifa01.lzma",
+     "key": "shifa1",
+     "chapters": 176,
+     "bytes": 248734,
+     "decoded": 1190842,
+     "sha256": "838515ea239e80ea907062e09134dfbed3ab7bc89626ffd945bf8c7dccdb46a7"
+    },
+    {
+     "file": "shifa_idx.lzma",
+     "key": "oiIdx[\"shifa\"]",
+     "chapters": 176,
+     "bytes": 3795,
+     "decoded": 17313,
+     "sha256": "e7b4ea26dc314e056519a1e98c829d953debdbbf3ac7be68e66d1c09da859923"
+    }
+   ]
+  },
+  "z150": {
+   "name": "الزهد الكبير",
+   "src": "z150.completed",
+   "vols": 1,
+   "chapters": 18,
+   "titled": 13,
+   "avgTitle": 16.9,
+   "maxTitle": 52,
+   "emptyBodies": null,
+   "emptyBodiesWithSubhead": null,
+   "droppedEmptyHeads": 4,
+   "letterDiff": 0,
+   "cutTitles": 0,
+   "dupTitles": 0,
+   "verdict": "PASS",
+   "files": [
+    {
+     "file": "z15001.lzma",
+     "key": "z1501",
+     "chapters": 18,
+     "bytes": 95693,
+     "decoded": 534966,
+     "sha256": "dee659493e3343a83a4a064fdea95b9b6d0307b27dc100ae270102c4482fba1c"
+    },
+    {
+     "file": "z150_idx.lzma",
+     "key": "oiIdx[\"z150\"]",
+     "chapters": 18,
+     "bytes": 480,
+     "decoded": 936,
+     "sha256": "62f0266a26542b0ff6425a6954237dc05e220eb559d0484dcc848a6eaf45aead"
+    }
+   ]
+  },
+  "z153": {
+   "name": "صفة الصفوة",
+   "src": "z153.mARkdown",
+   "vols": 3,
+   "chapters": 1232,
+   "titled": 1232,
+   "avgTitle": 26.0,
+   "maxTitle": 94,
+   "emptyBodies": null,
+   "emptyBodiesWithSubhead": null,
+   "droppedEmptyHeads": 180,
+   "letterDiff": 0,
+   "cutTitles": 0,
+   "dupTitles": 0,
+   "verdict": "PASS",
+   "files": [
+    {
+     "file": "z15301.lzma",
+     "key": "z1531",
+     "chapters": 360,
+     "bytes": 204300,
+     "decoded": 989022,
+     "sha256": "1fafb2abd15dbeb5e3af0e18f2b15722c374f94ee33c64a4e6932fcd7b305a5c"
+    },
+    {
+     "file": "z15302.lzma",
+     "key": "z1532",
+     "chapters": 349,
+     "bytes": 212719,
+     "decoded": 988398,
+     "sha256": "e3cb3969895b28187ba2a188b86fe746c975cb510379a2135d5ae896ab43ecf3"
+    },
+    {
+     "file": "z15303.lzma",
+     "key": "z1533",
+     "chapters": 523,
+     "bytes": 214729,
+     "decoded": 984850,
+     "sha256": "e2534e87489ade7e8709529734ffa550d5cf7cacc9cfbe5679830236d4b45dd7"
+    },
+    {
+     "file": "z153_idx.lzma",
+     "key": "oiIdx[\"z153\"]",
+     "chapters": 1232,
+     "bytes": 11898,
+     "decoded": 59574,
+     "sha256": "a7516e4464a668feef4306ee973761f5d36f870524df0026aaa0675d4c7df88a"
+    }
+   ]
+  }
+ }
+}

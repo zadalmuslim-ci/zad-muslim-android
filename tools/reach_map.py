@@ -194,7 +194,7 @@ def gate(root):
     for d in dead_data:
         line += " — من بيانات:%s(%s)" % (d["file"], "،".join(d["dead"][:6]))
     if r["registered"] == 0:
-        return True, "غير مقيس: الشجرة دي مالهاش سجل شاشات (Screens.kt بلا `val hand = listOf(...)`) — مفيش هدف تنقّل يتقاس"
+        return False, "صفر شاشة مسجّلة (Screens.kt بلا `val hand = listOf(...)`) — مفيش هدف تنقّل يتقاس"
     if not r["registry_used"]:
         # مفيش host ⇒ محور «الوصول من الرئيسية» مش مقيس، بس الروابط الميتة لسه بتتحاسب.
         dead_only = len(r["dead_nav"]) + len(r["dead_legacy"]) + len(dead_data)

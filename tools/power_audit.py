@@ -180,10 +180,16 @@ def gate_allowed(root):
     m = re.search(r'def G1\(root\):(.*?)\n\ndef ', t, re.S)
     if not m:
         return []
-    a = re.search(r'allowed\s*=\s*\{(.*?)\}', m.group(1), re.S)
-    if not a:
+    # 2026-12-11: قائمة G1 بقت مولّدة (tools/gen_permissions.py من AppPermissions.kt)،
+    # فالقراءة بقت من الملف المولّد مباشرةً — مصدر واحد للكود وللبوابة، مفيش نسخة تالتة.
+    gen = os.path.join(root, "tools", "permissions.json")
+    if not os.path.isfile(gen):
         return []
-    return re.findall(r'"android\.permission\.([A-Z_]+)"', a.group(1))
+    try:
+        reg = json.loads(rd(gen))
+    except Exception:
+        return []
+    return [k.replace("android.permission.", "") for k in (reg.get("permissions") or {})]
 
 
 def facts(root):
@@ -236,10 +242,17 @@ def facts(root):
                                                or "setAndAllowWhileIdle" in t)]
 
     banned = []
+    # 2026-12-11: الخدمة الأمامية المعلنة (ALLOWED_SERVICES) مسموح لها تنادي startForeground/
+    # startForegroundService بسبب مكتوب: خدمة أذان أمامية — إشعار دائم فيه زرار إيقاف، مطلوبة من أندرويد ١٤.
+    # أي ملف تاني فيه النداءين دول = ممنوع زي الأول.
+    FOREGROUND_CALLS = ("startForeground(", "startForegroundService(")
     for name, t in sources_ns.items():
         for b in BANNED:
-            if b in t:
-                banned.append(name + ":" + b)
+            if b not in t:
+                continue
+            if b in FOREGROUND_CALLS and any(s + ".kt" == name for s in ALLOWED_SERVICES):
+                continue
+            banned.append(name + ":" + b)
 
     # الواجهات الحديثة: كل واحدة موجودة بتتسجل. اللي API بتاعها فوق minSdk لازم تكون داخل دالة فيها
     # فحص Build.VERSION.SDK_INT؛ واللي API بتاعها ≤ minSdk مش محتاجة فحص أصلًا (بس بتفضل محسوبة،
