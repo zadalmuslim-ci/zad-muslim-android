@@ -31,6 +31,7 @@ import lzma
 import os
 import re
 import sys
+import time
 from collections import Counter, defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -495,10 +496,20 @@ def cmd_audit(src, out, freq_path=None, min_freq=25):
     index = load_index(src.root)
     ledger = os.path.join(out, 'spell_ledger.jsonl')
     by_rule, by_file = Counter(), {}
-    tot = {'units': 0, 'sections': 0, 'words': 0, 'fix': 0, 'review': 0, 'fix_title': 0}
+    tot = {'units': 0, 'sections': 0, 'words': 0, 'fix': 0, 'review': 0, 'fix_title': 0,
+           'typo': 0}
     unavailable = []
+    deadline = os.environ.get('SPELL_DEADLINE')
+    deadline = float(deadline) if deadline else None
+    t0 = time.time()
+    incomplete = False
     with open(ledger, 'w', encoding='utf-8') as lf:
-        for rel in units:
+        for idx, rel in enumerate(units, 1):
+            if deadline and time.time() - t0 > deadline:
+                incomplete = True
+                print('FAIL: الموعد النهائي (%dث) خلص بعد %d من %d ملف — النتيجة جزئية'
+                      % (deadline, idx - 1, len(units)), flush=True)
+                break
             txt, why = read_unit(src, rel)
             if txt is None:
                 unavailable.append({'file': rel, 'why': why})
@@ -507,12 +518,17 @@ def cmd_audit(src, out, freq_path=None, min_freq=25):
             for r in recs:
                 lf.write(json.dumps(r, ensure_ascii=False, sort_keys=True) + '\n')
                 by_rule[r['rule']] += 1
+                if r['severity'] == 'review' and r['rule'] in ('R011', 'R012', 'R013'):
+                    tot['typo'] += 1
             tot['units'] += 1
             tot['sections'] += st['sections']
             tot['words'] += st['words']
             tot['fix'] += st['fix']
             tot['fix_title'] += sum(1 for r in recs if r['severity'] == 'fix' and r.get('in_title'))
             tot['review'] += st['review']
+            print('[%d/%d] %s — أقسام %d · كلمات %d · تصحيح %d · مراجعة %d'
+                  % (idx, len(units), rel.split('/')[-1], st['sections'], st['words'],
+                     st['fix'], st['review']), flush=True)
             if st['fix'] or st['review'] or st['sections']:
                 fr = Counter(r['rule'] for r in recs if r['severity'] == 'fix')
                 rv = Counter(r['rule'] for r in recs if r['severity'] == 'review')
@@ -523,10 +539,12 @@ def cmd_audit(src, out, freq_path=None, min_freq=25):
                                 'dbkeys': st['dbkeys']}
     summary = {'schema': SCHEMA, 'corpus_sha256': _corpus_sha(src, units),
                'units_total': len(units), 'units_audited': tot['units'],
+               'units_read': tot['units'], 'incomplete': incomplete,
                'sections': tot['sections'], 'words': tot['words'],
                'fix_total': tot['fix'], 'fix_in_titles': tot['fix_title'],
                'fix_applied': tot['fix'] - tot['fix_title'],
                'review_total': tot['review'],
+               'typography_total': tot.get('typo', 0),
                'by_rule': dict(sorted(by_rule.items())),
                'by_file': {k: by_file[k] for k in sorted(by_file)},
                'units_note': 'الوحدة = ملف .js واحد أو مدخل واحد جوّه باك',
@@ -536,7 +554,10 @@ def cmd_audit(src, out, freq_path=None, min_freq=25):
         json.dump(summary, f, ensure_ascii=False, indent=1, sort_keys=True)
     print(json.dumps({k: summary[k] for k in
                       ('units_total', 'units_audited', 'sections', 'words', 'fix_total',
-                       'review_total', 'by_rule')}, ensure_ascii=False))
+                       'review_total', 'by_rule', 'incomplete')}, ensure_ascii=False), flush=True)
+    if incomplete:
+        print('FAIL: %d من %d ملف اتقرأوا بس — مفيش نتيجة كاملة، ومفيش تثبيت'
+              % (tot['units'], len(units)), flush=True)
     return summary
 
 
@@ -896,36 +917,126 @@ def cmd_pin(root, out):
     return 0
 
 
+TYPO_RULES = ('R011', 'R012', 'R013')
+
+
+def cmd_approve(root, out, table, hold=()):
+    """يطبّق الصفوف الموافق عليها بس — بموضعها الدقيق من السجل، وبإثبات لكل صف."""
+    if not os.path.isfile(table):
+        print(json.dumps({'error': 'مفيش جدول: ' + table}, ensure_ascii=False))
+        return 1
+    with open(table, encoding='utf-8') as f:
+        head = f.readline().rstrip('\n').split('\t')
+        rows = [dict(zip(head, ln.rstrip('\n').split('\t'))) for ln in f if ln.strip()]
+    todo = [r for r in rows if r.get('القرار') and r['القرار'] != 'اتركها']
+    held = [r for r in todo if r['الكلمة'] in hold]
+    todo = [r for r in todo if r['الكلمة'] not in hold]
+    by_file = {}
+    for r in todo:
+        by_file.setdefault(r['الملف'], []).append(r)
+    dst_root = os.path.join(out, 'fixed')
+    os.makedirs(dst_root, exist_ok=True)
+    applied, inside, missed = [], [], []
+    for rel, items in sorted(by_file.items()):
+        pth = os.path.join(root, rel)
+        if not os.path.isfile(pth):
+            missed += [{'file': rel, 'line': r['السطر'], 'why': 'الملف مش موجود'} for r in items]
+            continue
+        with open(pth, encoding='utf-8') as f:
+            txt = f.read()
+        out_txt, cursor = txt, 0
+        for target, obj in assignments(txt):
+            for path, body in sections_of(obj):
+                enc = _enc(body)
+                i = out_txt.find(enc, cursor)
+                if i < 0:
+                    continue
+                cursor = i + len(enc)
+                mine = [r for r in items
+                        if r.get('المفتاح') == target and r.get('القسم') == path]
+                if not mine:
+                    continue
+                new_body, touched = body, False
+                spans = _spans(body)
+                for r in sorted(mine, key=lambda x: -int(x.get('الموضع', 0))):
+                    w, to = r['الكلمة'], r['القرار']
+                    off = int(r.get('الموضع', 0))
+                    if body[off:off + len(w)] != w:
+                        j = body.find(w, max(0, off - 30))
+                        if j < 0 or abs(j - off) > 40:
+                            missed.append({'file': rel, 'line': r.get('السطر'),
+                                           'word': w, 'why': 'الموضع مش مطابق'})
+                            continue
+                        off = j
+                    kind = _kind(off, spans)
+                    if kind in ('q', 't'):
+                        inside.append({'file': rel, 'line': r.get('السطر'), 'word': w,
+                                       'why': 'جوّه قوس آية/اقتباس — متوقّف'})
+                        continue
+                    ctx = body[max(0, off - 40):off + len(w) + 40].replace('\n', ' ')
+                    new_body = new_body[:off] + to + new_body[off + len(w):]
+                    applied.append({'file': rel, 'line': r.get('السطر'), 'from': w, 'to': to,
+                                    'context': ctx, 'kind': kind or 'plain'})
+                    touched = True
+                if touched:
+                    fenc = _enc(new_body)
+                    out_txt = out_txt[:i] + fenc + out_txt[cursor:]
+                    cursor = i + len(fenc)
+        if out_txt != txt:
+            dst = os.path.join(dst_root, rel)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            with open(dst, 'w', encoding='utf-8') as f:
+                f.write(out_txt)
+    rep = {'approved_rows': len(todo) + len(held), 'to_apply': len(todo),
+           'applied': len(applied),
+           'held_words': [{'file': r['الملف'], 'line': r.get('السطر'), 'word': r['الكلمة'],
+                           'to': r['القرار'], 'context': r.get('السياق')} for r in held],
+           'held_inside_quotes': inside, 'missed': missed, 'audit': applied, 'dir': dst_root}
+    with open(os.path.join(out, 'approve_report.json'), 'w', encoding='utf-8') as f:
+        json.dump(rep, f, ensure_ascii=False, indent=1, sort_keys=True)
+    print(json.dumps({'to_apply': len(todo), 'applied': len(applied),
+                      'held_words': len(held), 'held_inside_quotes': len(inside),
+                      'missed': len(missed)}, ensure_ascii=False))
+    return 0
+
+
 def cmd_refused(root, out):
-    """كل موضع ما اتصححش آليًا — بالسبب، عشان بني آدم يقرر."""
+    """قايمتين: قرارات بشرية (إملاء/همزات) وتنسيق (مسافات) — منفصلين عن قصد."""
     led = os.path.join(out, 'spell_ledger.jsonl')
     if not os.path.isfile(led):
         print(json.dumps({'error': 'شغّل audit الأول'}, ensure_ascii=False))
         return 1
     rows = [json.loads(l) for l in open(led, encoding='utf-8')]
-    refused = []
+    WHY = {'R026': 'همزة/صيغة ملتبسة — نظر في السياق',
+           'R020': 'كلمة ملزوقة — ترجيح بالقاموس', 'R021': 'حرف مكرر',
+           'R022': 'تاء مربوطة/هاء — ترجيح', 'R023': 'ألف مقصورة/ياء — ترجيح',
+           'R024': 'تنوين منصوب', 'R025': 'همزة قطع ساقطة',
+           'R011': 'مسافة قبل ترقيم (تنسيق)', 'R012': 'مسافة بعد ترقيم (تنسيق)',
+           'R013': 'مسافات متعددة (تنسيق)', 'R017': 'حروف لاتينية داخل كلمة',
+           'R015r': 'حرف غير عربي'}
+    human, typo = [], []
     for r in rows:
         if r['severity'] == 'fix' and r.get('in_title'):
-            refused.append((r, 'جوّه عنوان — لازم يطابق فهرس التطبيق قبل التصحيح'))
+            human.append((r, 'جوّه عنوان — لازم يطابق فهرس التطبيق قبل التصحيح'))
         elif r['severity'] == 'review':
-            why = {'R026': 'همزة/صيغة ملتبسة — نظر في السياق',
-                   'R020': 'كلمة ملزوقة — ترجيح بالقاموس',
-                   'R021': 'حرف مكرر', 'R022': 'تاء مربوطة/هاء — ترجيح',
-                   'R023': 'ألف مقصورة/ياء — ترجيح', 'R024': 'تنوين منصوب',
-                   'R025': 'همزة قطع ساقطة', 'R011': 'مسافة قبل ترقيم',
-                   'R012': 'مسافة بعد ترقيم', 'R013': 'مسافات متعددة',
-                   'R017': 'حروف لاتينية داخل كلمة', 'R015r': 'حرف غير عربي'}.get(r['rule'], 'مراجعة')
-            refused.append((r, why))
-    p = os.path.join(out, 'spell_refused.tsv')
-    with open(p, 'w', encoding='utf-8') as f:
-        f.write('الملف\tالمسار\tالسطر\tالنص\tالمقترح\tالقاعدة\tالسبب\n')
-        for r, why in refused:
-            f.write('\t'.join([r['file'].split('/')[-1], r['dbkey'] + r['sec'], str(r['line']),
-                               r['original'][:80].replace('\t', ' '),
-                               r['proposed'][:80].replace('\t', ' '), r['rule'], why]) + '\n')
-    by = Counter(why for _r, why in refused)
-    print(json.dumps({'refused': len(refused), 'out': p,
-                      'by_reason': dict(sorted(by.items()))}, ensure_ascii=False))
+            why = WHY.get(r['rule'], 'مراجعة')
+            (typo if r['rule'] in TYPO_RULES else human).append((r, why))
+    def _write(path, items, title):
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write('الملف\tالمسار\tالسطر\tالنص\tالمقترح\tالقاعدة\tالسبب\n')
+            for r, why in items:
+                f.write('\t'.join([r['file'].split('/')[-1], r['dbkey'] + r['sec'],
+                                   str(r['line']), r['original'][:80].replace('\t', ' '),
+                                   r['proposed'][:80].replace('\t', ' '),
+                                   r['rule'], why]) + '\n')
+    ph = os.path.join(out, 'spell_refused.tsv')
+    pt = os.path.join(out, 'spell_typography.tsv')
+    _write(ph, human, 'قرارات بشرية')
+    _write(pt, typo, 'تنسيق')
+    print(json.dumps({'human_decisions': len(human), 'typography': len(typo),
+                      'human_out': ph, 'typography_out': pt,
+                      'human_by_reason': dict(sorted(Counter(w for _r, w in human).items()))},
+                     ensure_ascii=False))
     return 0
 
 
@@ -1146,16 +1257,21 @@ def cmd_install(root):
 def main():
     ap = argparse.ArgumentParser(description='تدقيق إملائي حتمي لنصوص الكتب')
     ap.add_argument('cmd', choices=['freq', 'audit', 'report', 'patch', 'verify', 'pin',
-                                    'gate', 'install', 'pairs', 'coverage', 'refused', 'all'])
+                                    'gate', 'install', 'pairs', 'coverage', 'refused', 'approve', 'all'])
     ap.add_argument('root', nargs='?', default='.')
     ap.add_argument('--out', default='/tmp/spell')
     ap.add_argument('--freq', default=None)
     ap.add_argument('--jobs', type=int, default=1)
     ap.add_argument('--samples', type=int, default=20)
     ap.add_argument('--min-freq', type=int, default=25)
+    ap.add_argument('--deadline', type=float, default=0)
+    ap.add_argument('--table', default='')
+    ap.add_argument('--hold', action='append', default=[])
     ap.add_argument('--apply', action='store_true',
                     help='all: يكتب النسخة المصححة ويعمل verify (افتراضيًا مفيش كتابة)')
     a = ap.parse_args()
+    if a.deadline:
+        os.environ['SPELL_DEADLINE'] = str(a.deadline)
     os.makedirs(a.out, exist_ok=True)
     if a.cmd == 'gate':
         return cmd_gate(a.root)
@@ -1168,11 +1284,16 @@ def main():
         return 0
     if a.cmd == 'refused':
         return cmd_refused(a.root, a.out)
+    if a.cmd == 'approve':
+        return cmd_approve(a.root, a.out, a.table, tuple(a.hold or ()))
     src = CL.Source(a.root)
+    rc = 0
     if a.cmd in ('freq', 'all'):
         cmd_freq(src, a.out)
     if a.cmd in ('audit', 'all'):
-        cmd_audit(src, a.out, a.freq, a.min_freq)
+        _sm = cmd_audit(src, a.out, a.freq, a.min_freq)
+        if _sm.get('incomplete'):
+            rc = 2
     if a.cmd in ('report', 'all'):
         cmd_report(src, a.out, a.samples)
     if a.cmd == 'patch' or (a.cmd == 'all' and a.apply):
@@ -1181,7 +1302,7 @@ def main():
         cmd_verify(src, a.out)
     if a.cmd == 'pin':
         return cmd_pin(a.root, a.out)
-    return 0
+    return rc
 
 
 if __name__ == '__main__':

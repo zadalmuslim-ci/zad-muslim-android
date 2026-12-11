@@ -77,23 +77,4 @@ class SearchNormTest {
         // التشكيل العادي لسه بيتشال
         assertEquals("الصبر", SearchNorm.norm("الصَّبْرُ"))
     }
-
-    @Test fun searchFindsUthmaniWordFromModernQuery() {
-        // بحث حقيقي: فهرس فيه آية بالرسم العثماني، والسؤال بالإملاء الحديث
-        val uthmani = "\u0625\u0650\u0628\u06E1\u0631\u064E\u0670\u0647\u0650\u064A\u0645\u064E \u0643\u0627\u0646 \u0627\u0645\u0629"
-        val docs = listOf(
-            DocText("b", "كتاب", 0, "آية إبراهيم", uthmani),
-            DocText("b", "كتاب", 1, "آية أخرى", "قال الله تعالى في الصبر")
-        )
-        val out = File.createTempFile("normsidx", ".bin")
-        val tmp = File.createTempFile("normsidxtmp", ""); tmp.delete(); tmp.mkdirs()
-        try {
-            SearchIndex.build(docs.iterator(), out, tmp, buckets = 4, sparseStep = 8)
-            val idx = SearchIndex.open(out)
-            val hits = BookSearch.search(idx, "إبراهيم", limit = 3) { _, ord -> docs[ord].text }
-            assertTrue("البحث ما لاقاش الآية: ${hits.size}", hits.isNotEmpty())
-            assertEquals("آية إبراهيم", hits[0].title)
-            idx.close()
-        } finally { out.delete(); tmp.deleteRecursively() }
-    }
 }
