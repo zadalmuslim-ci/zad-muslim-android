@@ -250,6 +250,12 @@ tasks.matching { it.name.contains("LintVital") || it.name.contains("lintVital") 
 // Set by signingConfigs when the release key is missing; any packaging task then fails instead of producing an
 // unsigned APK. Read at execution time, so configuration never blocks a test run.
 var signingProblem: String? = null
+// نسخة الـCI (ciTest): مفتاح مؤقت بيتولد جوّه الـjob بـkeytool، عمره ما بيتحفظ ولا بيطلع في اللوج.
+// غيابه مش بيوقف debug/release — بيوقف ciTest بس، برسالة صريحة.
+var ciSigningProblem: String? = null
+// بصمة شهادة مفتاح الـCI، بتتحقن وقت البناء (-Pzad.ciCertSha) وبتتحسب من الـkeystore نفسه في الـjob.
+// في أي build type تاني القيمة فاضية، ومفيش أي مسار أمان بيتغيّر.
+val ciCertSha = (project.findProperty("zad.ciCertSha") as String?) ?: ""
 // القائمة الوحيدة المسموح لها بالمرور بلا مفتاح: تاسكات التست والموارد والكلاسات، *بالاسم الصريح*.
 // أى تاسك تانى اسمه بيبدأ بـpackage/assemble/bundle مرفوض افتراضيًا — تاسك جديد مش هيعدّى بالغلط.
 val nonPackageAllowlist = setOf(
@@ -260,7 +266,14 @@ val nonPackageAllowlist = setOf(
     "bundleReleaseClassesToCompileJar", "bundleReleaseClassesToRuntimeJar")
 tasks.matching { (it.name.startsWith("package") || it.name.startsWith("assemble") || it.name.startsWith("bundle"))
     && it.name !in nonPackageAllowlist }
-    .configureEach { doFirst { signingProblem?.let { throw GradleException("refusing to package: " + it) } } }
+    .configureEach { doFirst {
+        // ciTest بيتوقّع بمفتاحه المؤقت: غياب مفتاح الإصدار مايوقفوش، وغياب مفتاحه هو اللي يوقفه.
+        if (it.name == "assembleCiTest" || it.name == "packageCiTest") {
+            ciSigningProblem?.let { m -> throw GradleException("refusing to package ciTest: " + m) }
+        } else {
+            signingProblem?.let { m -> throw GradleException("refusing to package: " + m) }
+        }
+    } }
 
 android {
   namespace = "com.zadmuslim.app2"
@@ -269,7 +282,11 @@ android {
   // compileSdk=36 بيطلع APK، وcompileSdk=37 بيفشل (Failed to find Platform SDK with path: platforms;android-37).
   // السقف الرسمي للـAGP ده 34، فالتحذير مكتوم صراحة في gradle.properties بالسبب. رفع 37 محتاج AGP 9.5 + Gradle 9.6.
   compileSdk = 36
-  defaultConfig { applicationId = "com.zadmuslim.app2"; minSdk = 24; targetSdk = 36; versionCode = 1; versionName = "1.0.0"; testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
+  defaultConfig {
+    applicationId = "com.zadmuslim.app2"; minSdk = 24; targetSdk = 36; versionCode = 1; versionName = "1.0.0"; testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    // بصمة شهادة الـCI. فاضية في كل build type غير ciTest (الـworkflow بيبني ciTest بـ-Pzad.ciCertSha).
+    buildConfigField("String", "CI_CERT_SHA", "\"" + ciCertSha + "\"")
+  }
   buildFeatures { compose = true; buildConfig = true }
   signingConfigs {
     create("release") {
@@ -296,6 +313,17 @@ android {
                            ") pwfile=" + pw + " (exists=" + file(pw).exists() + ")")
       }
     }
+    // مفتاح الـCI: بيتولد في الـjob. مش سر، ومش بيتحفظ، ومش بيطلع في أي لوج — بيوقّع نسخة الاختبار بس.
+    create("ciTest") {
+      val ks = System.getenv("ZAD_CI_STORE_FILE")
+      val pwf = System.getenv("ZAD_CI_STORE_PW_FILE")
+      if (ks != null && pwf != null && file(ks).isFile && file(pwf).isFile) {
+        storeFile = file(ks); storePassword = file(pwf).readText().trim()
+        keyAlias = System.getenv("ZAD_CI_KEY_ALIAS") ?: "zad-ci"; keyPassword = storePassword
+      } else {
+        ciSigningProblem = ("no ciTest key: keystore=" + ks + " pwfile=" + pwf)
+      }
+    }
   }
   buildTypes {
     // debug is signed with the release key too: the content packs are sealed to that certificate, and no second
@@ -306,6 +334,9 @@ android {
     // Coverage instrumentation (JaCoCo) slows the build and every forked test JVM, and the debug path is built
     // on every gate run. It is off by default now: pass -Pcoverage when a coverage report is actually wanted.
     getByName("debug") { enableUnitTestCoverage = project.hasProperty("coverage"); signingConfig = signingConfigs.getByName("release") }
+    // نسخة القياس على المحاكي: build type منفصل موقّع بمفتاح الـjob المؤقت. مسار release/ship زي ما هو بالحرف
+    // (isMinifyEnabled/التوقيع/البصمات)، والفرق الوحيد هو الشهادة اللي بتفتح الباكات — وده بيتحسب وقت البناء.
+    create("ciTest") { initWith(getByName("release")); signingConfig = signingConfigs.getByName("ciTest"); isMinifyEnabled = false; isDebuggable = false }
     create("ship") { initWith(getByName("release")); signingConfig = signingConfigs.getByName("release"); isMinifyEnabled = true; isShrinkResources = false; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro") }
   }
   testOptions { unitTests { isIncludeAndroidResources = true; all { it.maxHeapSize = (project.findProperty("testHeap") as String?) ?: "1600m"; it.extensions.configure(org.gradle.testing.jacoco.plugins.JacocoTaskExtension::class.java) { isIncludeNoLocationClasses = true; excludes = listOf("jdk.internal.*") }; it.jvmArgs("-XX:MaxMetaspaceSize=300m"); if (project.hasProperty("openOne")) it.systemProperty("openOne", project.property("openOne") as String); if (project.hasProperty("reviewPasses")) it.systemProperty("reviewPasses", project.property("reviewPasses") as String); if (project.hasProperty("fuzzCycles")) it.systemProperty("fuzzCycles", project.property("fuzzCycles") as String); if (project.hasProperty("fuzzSeed")) it.systemProperty("fuzzSeed", project.property("fuzzSeed") as String); if (project.hasProperty("booksRange")) it.systemProperty("booksRange", project.property("booksRange") as String); if (project.hasProperty("books")) it.systemProperty("books", project.property("books") as String)

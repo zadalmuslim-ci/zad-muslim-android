@@ -1,7 +1,10 @@
 name: CI
 
-# Unit tests and the debug APK build run on GitHub's runners instead of the 2 GB local box.
+# Unit tests and the ciTest APK build run on GitHub's runners instead of the 2 GB local box.
 # The emulator smoke test is a separate workflow (emulator.yml) so it never burns minutes on a push.
+#
+# 2026-12-11: نسخة الـAPK اللي بتتبني هنا هي `ciTest`: مفتاح مؤقت بيتولد جوّه الـjob، وبايتات المحتوى هي هي.
+# مفيش أي سر في الريبو ولا في اللوج، ومفيش أي وسيلة دفع ولا spending limit مطلوبة.
 
 on:
   push:
@@ -32,6 +35,10 @@ jobs:
 
       - name: Unit tests (core)
         run: gradle :core:test --no-daemon --stacktrace
+
+      - name: Summarize the run (counts + first 10 failures)
+        if: always()
+        run: python3 tools/ci_summary.py core/build/test-results/test
 
       - name: Upload test reports
         if: always()
@@ -88,6 +95,10 @@ jobs:
         if: steps.assets.outputs.present == 'true'
         run: gradle :app:testDebugUnitTest --no-daemon --stacktrace
 
+      - name: Summarize the run (counts + first 10 failures)
+        if: always() && steps.assets.outputs.present == 'true'
+        run: python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest --unmeasured app/build/test-out/unmeasured.txt
+
       - name: Upload test reports
         if: always() && steps.assets.outputs.present == 'true'
         uses: actions/upload-artifact@v4
@@ -99,16 +110,12 @@ jobs:
             app/build/test-out/
           if-no-files-found: ignore
 
-  debug-apk:
-    name: "assembleDebug (APK)"
+  ci-apk:
+    name: "assembleCiTest (APK, no secrets)"
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      HAS_KEY: ${{ secrets.ZAD_KEYSTORE_B64 != '' && secrets.ZAD_STORE_PW != '' }}
-      ZAD_KEYSTORE_B64: ${{ secrets.ZAD_KEYSTORE_B64 }}
-      ZAD_STORE_PW: ${{ secrets.ZAD_STORE_PW }}
-      ZAD_STORE_FILE: ${{ github.workspace }}/.ci/keystore/zad-release.jks
-      ZAD_STORE_PASSWORD_FILE: ${{ github.workspace }}/.ci/keystore/store.pw
+      RELEASE_CERT_PIN: 0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad4
     steps:
       - uses: actions/checkout@v4
 
@@ -134,36 +141,50 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      # The debug build is signed with the release certificate on purpose (the content packs are sealed to it),
-      # so the build refuses to package without it. The key lives in repository secrets, never in the tree.
-      - name: Write the release keystore from secrets
-        if: env.HAS_KEY == 'true'
+      # debug/release بيتوقّعوا بمفتاح الإصدار الحقيقي (الباكات مختومة بيه) — ومفتاح الإصدار مش بيدخل ريبو عام
+      # أبدًا. فالمخرج اللي بيتبني هنا هو ciTest: مفتاح مؤقت بيتولد جوّه الـjob، وبايتات المحتوى ما بتتغيّرش.
+      - name: Make the throwaway ciTest signing key
         run: |
-          mkdir -p .ci/keystore
-          printf '%s' "$ZAD_KEYSTORE_B64" | base64 -d > "$ZAD_STORE_FILE"
-          printf '%s' "$ZAD_STORE_PW" > "$ZAD_STORE_PASSWORD_FILE"
-          chmod 600 "$ZAD_STORE_FILE" "$ZAD_STORE_PASSWORD_FILE"
+          set -euo pipefail
+          mkdir -p .ci/ci-key
+          KS="$GITHUB_WORKSPACE/.ci/ci-key/zad-ci.jks"
+          PW="$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
+          keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias zad-ci -keyalg RSA -keysize 3072 \
+            -validity 2 -storepass "$PW" -keypass "$PW" \
+            -dname "CN=Zad CI Test, OU=CI, O=Zad al-Muslim, C=EG" > /dev/null 2>&1
+          printf '%s' "$PW" > .ci/ci-key/store.pw
+          chmod 600 "$KS" .ci/ci-key/store.pw
+          PIN="$(keytool -exportcert -keystore "$KS" -alias zad-ci -storepass "$PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
+          echo "CI_CERT_SHA=$PIN" >> "$GITHUB_ENV"
+          echo "ZAD_CI_STORE_FILE=$KS" >> "$GITHUB_ENV"
+          echo "ZAD_CI_STORE_PW_FILE=$GITHUB_WORKSPACE/.ci/ci-key/store.pw" >> "$GITHUB_ENV"
+          echo "::notice title=ciTest key::throwaway certificate sha256=$PIN — generated in this job, never stored"
 
-      - name: Check assets and key are present
-        id: ready
+      - name: Re-wrap keys.bin under the ciTest certificate
         run: |
-          ok=true
-          [ -f app/src/main/assets/quran.js ] || { echo "::warning title=assets missing::app/src/main/assets is not in this repo yet"; ok=false; }
-          [ "$HAS_KEY" = "true" ] || { echo "::warning title=keystore secret missing::ZAD_KEYSTORE_B64 / ZAD_STORE_PW are not set in repository secrets"; ok=false; }
-          echo "ok=$ok" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          python3 -m pip install --quiet --break-system-packages cryptography 2>/dev/null \
+            || python3 -m pip install --quiet cryptography 2>/dev/null || true
+          python3 tools/zpk_unseal.py \
+            --keys-bin app/src/main/assets/keys.bin \
+            --from-pin "$RELEASE_CERT_PIN" \
+            --to-pin "$CI_CERT_SHA" \
+            --out app/src/ciTest/assets/keys.bin
 
-      - name: Build debug APK
-        if: steps.ready.outputs.ok == 'true'
-        run: gradle :app:assembleDebug -x testDebugUnitTest --no-daemon --stacktrace
+      - name: Build the ciTest APK
+        run: gradle :app:assembleCiTest -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace
+
+      - name: Name the APK zad-ciTest-<sha>.apk
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          APK="$(ls app/build/outputs/apk/ciTest/*.apk | head -1)"
+          cp "$APK" "out/zad-ciTest-${GITHUB_SHA::7}.apk"
+          ls -l out/
 
       - name: Upload APK
-        if: steps.ready.outputs.ok == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: app-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: zad-ciTest-apk
+          path: out/zad-ciTest-*.apk
           if-no-files-found: error
-
-      - name: Report what was skipped
-        if: steps.ready.outputs.ok != 'true'
-        run: echo "::notice title=APK build skipped::missing $( [ -f app/src/main/assets/quran.js ] || echo 'assets' ) $( [ "$HAS_KEY" = "true" ] || echo 'keystore-secrets' )"

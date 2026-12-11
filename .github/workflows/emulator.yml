@@ -2,10 +2,13 @@ name: Emulator smoke test
 
 # Runs on any tag and on manual dispatch; it does not run on an ordinary push, because a ~20 minute AVD run
 # on every commit would drown the unit-test signal. A tag is the deliberate "measure this build" action.
+#
+# 2026-12-11: النسخة اللي بتتقاس هنا هي `ciTest`، مش debug ولا release. المفتاح بيتولد جوّه الـjob بـkeytool،
+# وبيتلفّ حوله `keys.bin` بس (الباكات نفسها ما بتتغيّرش) — فمفيش أي سر في الريبو ولا في اللوج.
 # What it measures (the numbers the local box cannot produce):
 #   - cold start of the app: `am start -W` TotalTime
 #   - RAM after start and after opening the mushaf: `dumpsys meminfo` TOTAL PSS
-#   - mushaf first paint: logcat line emitted by the mushaf screen
+#   - real screenshots of: home, settings, the page mushaf
 
 on:
   workflow_dispatch:
@@ -27,13 +30,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      HAS_KEY: ${{ secrets.ZAD_KEYSTORE_B64 != '' && secrets.ZAD_STORE_PW != '' }}
-      ZAD_KEYSTORE_B64: ${{ secrets.ZAD_KEYSTORE_B64 }}
-      ZAD_STORE_PW: ${{ secrets.ZAD_STORE_PW }}
-      ZAD_STORE_FILE: ${{ github.workspace }}/.ci/keystore/zad-release.jks
-      ZAD_STORE_PASSWORD_FILE: ${{ github.workspace }}/.ci/keystore/store.pw
       APP_ID: com.zadmuslim.app2
       API_LEVEL: ${{ github.event.inputs.api_level || '34' }}
+      RELEASE_CERT_PIN: 0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad4
     steps:
       - uses: actions/checkout@v4
 
@@ -59,15 +58,47 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Write the release keystore from secrets
+      - name: Make the throwaway ciTest signing key
+        # مفتاح مؤقت، عمره دقيقتين صلاحية بالزيادة، بيتولد في الـjob ومش بيتحفظ في أي مكان.
+        # البصمة اللي بتتحقن في البناء هي sha256 على DER — نفس صيغة CertPolicy.sha256Hex.
         run: |
-          mkdir -p .ci/keystore
-          printf '%s' "$ZAD_KEYSTORE_B64" | base64 -d > "$ZAD_STORE_FILE"
-          printf '%s' "$ZAD_STORE_PW" > "$ZAD_STORE_PASSWORD_FILE"
-          chmod 600 "$ZAD_STORE_FILE" "$ZAD_STORE_PASSWORD_FILE"
+          set -euo pipefail
+          mkdir -p .ci/ci-key
+          KS="$GITHUB_WORKSPACE/.ci/ci-key/zad-ci.jks"
+          PW="$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
+          keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias zad-ci -keyalg RSA -keysize 3072 \
+            -validity 2 -storepass "$PW" -keypass "$PW" \
+            -dname "CN=Zad CI Test, OU=CI, O=Zad al-Muslim, C=EG" > /dev/null 2>&1
+          printf '%s' "$PW" > .ci/ci-key/store.pw
+          chmod 600 "$KS" .ci/ci-key/store.pw
+          PIN="$(keytool -exportcert -keystore "$KS" -alias zad-ci -storepass "$PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
+          echo "CI_CERT_SHA=$PIN" >> "$GITHUB_ENV"
+          echo "ZAD_CI_STORE_FILE=$KS" >> "$GITHUB_ENV"
+          echo "ZAD_CI_STORE_PW_FILE=$GITHUB_WORKSPACE/.ci/ci-key/store.pw" >> "$GITHUB_ENV"
+          echo "::notice title=ciTest key::throwaway certificate sha256=$PIN — generated in this job, never stored"
 
-      - name: Build debug APK
-        run: gradle :app:assembleDebug -x testDebugUnitTest --no-daemon --stacktrace
+      - name: Re-wrap keys.bin under the ciTest certificate
+        # الباكات ما بتتغيّرش: نفس الـDEKs، ملفوفة بـKEK مشتق من بصمة الشهادة المؤقتة. مسار الإصدار زي ما هو.
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet --break-system-packages cryptography 2>/dev/null \
+            || python3 -m pip install --quiet cryptography 2>/dev/null || true
+          python3 tools/zpk_unseal.py \
+            --keys-bin app/src/main/assets/keys.bin \
+            --from-pin "$RELEASE_CERT_PIN" \
+            --to-pin "$CI_CERT_SHA" \
+            --out app/src/ciTest/assets/keys.bin
+
+      - name: Build the ciTest APK
+        run: gradle :app:assembleCiTest -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace
+
+      - name: Name the APK zad-ciTest-<sha>.apk
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          APK="$(ls app/build/outputs/apk/ciTest/*.apk | head -1)"
+          cp "$APK" "out/zad-ciTest-${GITHUB_SHA::7}.apk"
+          ls -l out/
 
       # KVM is available on ubuntu-latest runners; without this the AVD falls back to software rendering
       # and the timing numbers mean nothing.
@@ -76,6 +107,21 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+
+      - name: Write the tap helper
+        # يفتح شجرة uiautomator ويدوّر على نص عربي ويطبع مركزه — التنقل بالإحداثيات الثابتة بيتكسر مع أي تغيير واجهة.
+        run: |
+          cat > tap.py <<'PY'
+          import re, sys, xml.etree.ElementTree as ET
+          want = sys.argv[1]
+          tree = ET.parse('/tmp/ui.xml')
+          for n in tree.iter('node'):
+              label = (n.get('text') or '') + ' ' + (n.get('content-desc') or '')
+              if want in label:
+                  x1, y1, x2, y2 = map(int, re.findall(r'\d+', n.get('bounds')))
+                  print((x1 + x2) // 2, (y1 + y2) // 2)
+                  break
+          PY
 
       - name: Run the app on an emulator and measure it
         uses: reactivecircus/android-emulator-runner@v2
@@ -88,21 +134,50 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
             set -x
-            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            APK="$(ls out/zad-ciTest-*.apk | head -1)"
+            adb install -r "$APK"
             adb shell pm list packages | grep "$APP_ID"
+
+            tap_text() {
+              want="$1"
+              i=0
+              while [ "$i" -lt 8 ]; do
+                adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+                adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
+                xy="$(python3 tap.py "$want")"
+                if [ -n "$xy" ]; then adb shell input tap $xy; return 0; fi
+                adb shell input swipe 540 1700 540 700 300
+                sleep 1
+                i=$((i + 1))
+              done
+              echo "NOT FOUND: $want"
+              return 1
+            }
+
             # Cold start, timed by the platform
             adb shell am force-stop "$APP_ID"
             adb logcat -c
             adb shell am start -W -n "$APP_ID/.MainActivity" | tee start.txt
-            sleep 20
-            # RAM after the first screen settles
-            adb shell dumpsys meminfo "$APP_ID" | tee meminfo-start.txt
-            adb shell dumpsys meminfo "$APP_ID" | grep -E "TOTAL PSS|TOTAL RSS|Java Heap|Native Heap" | tee -a meminfo-start.txt
-            # Open the mushaf through the UI: home -> the quran section -> the page mushaf
-            adb exec-out screencap -p > screen-home.png
+            sleep 25
+            adb shell dumpsys meminfo "$APP_ID" > meminfo-home.txt
+            adb shell dumpsys meminfo "$APP_ID" | grep -E "TOTAL PSS|TOTAL RSS|Java Heap|Native Heap" | tee meminfo-home.txt
+            adb exec-out screencap -p > 01-home.png
             adb shell uiautomator dump /sdcard/ui.xml && adb pull /sdcard/ui.xml ui-home.xml || true
-            echo "--- ui dump (home) ---"; head -c 4000 ui-home.xml || true
-            adb shell dumpsys meminfo "$APP_ID" | grep -E "TOTAL PSS|TOTAL RSS" | tee -a meminfo-start.txt
+
+            # Settings
+            tap_text "الإعدادات" && sleep 4 && adb exec-out screencap -p > 02-settings.png \
+              && adb shell uiautomator dump /sdcard/ui.xml && adb pull /sdcard/ui.xml ui-settings.xml || true
+            adb shell input keyevent KEYCODE_BACK; sleep 2
+
+            # Page mushaf
+            tap_text "المصحف بالصفحات" && sleep 6 && adb exec-out screencap -p > 03-mushaf.png \
+              && adb shell uiautomator dump /sdcard/ui.xml && adb pull /sdcard/ui.xml ui-mushaf.xml || true
+            adb shell dumpsys meminfo "$APP_ID" > meminfo-mushaf.txt
+            adb shell dumpsys meminfo "$APP_ID" | grep -E "TOTAL PSS|TOTAL RSS" | tee -a meminfo-mushaf.txt
+
+            # Anything that crashed is evidence, not noise
+            adb logcat -d -s AndroidRuntime:E ZAD:V *:F | tail -200 > logcat.txt || true
+            ls -l *.png *.txt 2>/dev/null
 
       - name: Collect measurements
         if: always()
@@ -111,7 +186,21 @@ jobs:
           name: emulator-measurements
           path: |
             start.txt
-            meminfo-start.txt
-            screen-home.png
+            meminfo-home.txt
+            meminfo-mushaf.txt
+            logcat.txt
+            01-home.png
+            02-settings.png
+            03-mushaf.png
             ui-home.xml
+            ui-settings.xml
+            ui-mushaf.xml
+          if-no-files-found: ignore
+
+      - name: Collect the APK
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zad-ciTest-apk
+          path: out/zad-ciTest-*.apk
           if-no-files-found: ignore

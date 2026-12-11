@@ -51,10 +51,18 @@ object Muezzins {
         val ok: Boolean get() = healthy.isNotEmpty()
     }
 
-    /** كل مفاتيح res/raw اللي اسمها يبدأ بـazan_ — من الموردين نفسهم لا من قائمة مكتوبة بالإيد. */
-    fun rawKeys(): Set<String> = Guard.safe("muezzin-raw", emptySet()) {
+    /**
+     * مفاتيح res/raw الموجودة فعلًا. المصدر هو مداخل `muezzins.json` (مش قائمة مكتوبة بالإيد)، وكل واحد بيتأكد
+     * من جدول الموارد بـ[hasAudio].
+     *
+     * 2026-12-11: الملفات الصوتية (res/raw/azan_*.ogg) **مش في الشجرة**، و`R.raw` مش بيتولّد أصلًا لما المجلد
+     * فاضي — فالسطر القديم `R.raw::class.java.fields` كان بيكسر الترجمة. القراءة من مداخل المانيفست بتشتغل في
+     * الحالتين: النهاردة بترجّع فاضية، ولما الصوت يرجع بترجّع كل مفتاح ليه ملف. الثمن: «اليتيم» (ملف في
+     * res/raw بلا مدخل) مش بيتكشف من غير `R.raw`؛ المداخل الغلط بتتسقط عادي بـ`hasAudio`.
+     */
+    fun rawKeys(ctx: Context, declared: Collection<String>): Set<String> = Guard.safe("muezzin-raw", emptySet()) {
         val out = LinkedHashSet<String>()
-        for (f in R.raw::class.java.fields) if (f.name.startsWith("azan_")) out.add(f.name.removePrefix("azan_"))
+        for (k in declared) if (k.isNotEmpty() && hasAudio(ctx, k)) out.add(k)
         out
     }
 
@@ -91,7 +99,9 @@ object Muezzins {
         val text = Guard.safe("muezzin-json", "") {
             ctx.assets.open("adhan/muezzins.json").use { SafeRead.bytesOrNull(it, SafeRead.MAX_MANIFEST)?.toString(Charsets.UTF_8) } ?: ""
         }
-        inspectFrom(text, rawKeys(), { k -> hasAudio(ctx, k) }, { k -> playable(ctx, k) })
+        val declared = runCatching { org.json.JSONArray(text) }.getOrNull()
+            ?.let { a -> (0 until a.length()).map { a.getJSONObject(it).optString("key") } } ?: emptyList()
+        inspectFrom(text, rawKeys(ctx, declared), { k -> hasAudio(ctx, k) }, { k -> playable(ctx, k) })
     }
 
     /**
@@ -199,6 +209,10 @@ fun MuezzinScreen() {
         Text("المؤذن", style = MaterialTheme.typography.titleMedium)
         AdhanSettings(ctx) { preview(it) }
         Text("${ar(list.size)} صوتًا مسجّلًا • الافتراضي: القطامى", Modifier.testTag("muezzin_count"))
+        // 2026-12-11: مفيش أي ملف صوت في هذه النسخة. الشاشة تقولها صريحة بدل قائمة فاضية بلا تفسير.
+        if (list.isEmpty()) Text(
+            "الصوت غير مرفق بهذه النسخة — ملفات الأذان (res/raw/azan_*.ogg) مش موجودة، والإشعار هيستخدم نغمة النظام.",
+            style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = Pad.s8).testTag("muezzin_no_audio"))
 
         for (m in list) {
             Row(Modifier.padding(vertical = Pad.s4)) {

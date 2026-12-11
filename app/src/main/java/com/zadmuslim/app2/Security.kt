@@ -105,6 +105,11 @@ object SignatureGuard {
     /** true when OK (or when running a debuggable build, which is logged and never put in safe mode). */
     fun verify(ctx: Context, actualSha: String? = actual(ctx), expected: String = EXPECTED_CERT_SHA256): Boolean {
         if (decide(isDebuggable(ctx), actualSha, expected)) return true
+        // ciTest فقط: نسخة القياس على المحاكي موقّعة بمفتاح مؤقت اتولد جوّه الـjob، وبصمته محقونة في BuildConfig
+        // وقت البناء. القيمة فاضية في كل نسخة تانية، فمسار الإصدار ما اتغيّرش ولا بايت.
+        if (actualSha != null && BuildConfig.CI_CERT_SHA.isNotEmpty() && actualSha == BuildConfig.CI_CERT_SHA) {
+            ErrLog.log("SIGNATURE", "ciTest build, certificate matches the CI pin injected at build time"); return true
+        }
         SafeMode.enter("توقيع التطبيق غير مطابق"); return false
     }
     /** A debug build cannot carry the release certificate. This is a fact about the build, never a switch a caller sets. */
