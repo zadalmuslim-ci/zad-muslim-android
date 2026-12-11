@@ -1583,7 +1583,25 @@ def G36(root):
     tt = code_only(_m6_text(root, tests=True))
     if "prayerPerDay = 1.0" not in tt:
         return False, "مفيش كاناري بيحقن عدّادًا غلطًا (prayerPerDay = 1.0)"
-    return True, "scheduledPrayers=PRAYERS.size capExact=True بند=capExact كاناري=محقون"
+    # 2026-12-11 (تدقيق بنية المشروع): الرسالة كانت بتطبع أسماء رمزية (`scheduledPrayers=PRAYERS.size`)
+    # مش رقم، فالبوابة عمرها ما قالت العددين اللي قارنتهم. دلوقتي بتقرا عدد الصلوات من تعريفه
+    # الحقيقي والسقف من قيمته، وبتطبعهم — ولو السقف أقل من العدد البوابة بتحمر (العدّاد الصح
+    # هيتقفل ساعتها ويبقى capExact=false دايمًا).
+    mp = re.search(r'val PRAYERS\s*=\s*listOf\(([^)]*)\)', t)
+    if not mp:
+        return False, "مش لاقي تعريف PrayerAlarms.PRAYERS في المصدر — العدد مش مقيس"
+    n_prayers = len([x for x in mp.group(1).split(',') if x.strip()])
+    if n_prayers <= 0:
+        return False, "PRAYERS فاضي: صفر صلوات، فالعدّاد بيقيس صفر"
+    mc = re.search(r'val prayerCap\s*:\s*Double\s*=\s*([\d.]+)', t)
+    if not mc:
+        return False, "مفيش prayerCap كرقم في AlarmPlan — السقف مش مقيس"
+    cap_v = float(mc.group(1))
+    if cap_v < n_prayers:
+        return False, ("السقف %g أقل من عدد الصلوات %d: العدّاد الصح هيتقفل وcapExact=false دايمًا"
+                       % (cap_v, n_prayers))
+    return True, ("صلوات=%d · سقف=%g · مقارنة=مساواة · بند=capExact · كاناري=محقون"
+                  % (n_prayers, cap_v))
 
 
 def G37(root):
@@ -5879,8 +5897,25 @@ def G116(root):
         return False, 'بوابة «سنّي فقط» مش موجودة: tools/gate/gate_sunni_sources.py'
     p = subprocess.run([sys.executable, py, '--tree', root], capture_output=True, text=True)
     out = ((p.stdout or '') + (p.stderr or '')).strip()
-    ok = p.returncode == 0 and 'VERDICT: PASS' in out
-    return ok, (out.splitlines()[-1] if out else 'بلا خرج')
+    if p.returncode != 0 or 'VERDICT: PASS' not in out:
+        return False, (out.splitlines()[-1] if out else 'بلا خرج')
+    # 2026-12-11 (تدقيق بنية المشروع): كانت بتقبل «VERDICT: PASS» وخلاص وترجّع آخر سطر،
+    # فالابن كان بيطبع `DENY: hits=0 · NEED: missing=0 · CAT: books=318` والبوابة **بترميه**.
+    # حكم على كتالوج الكتب كله من غير رقم واحد. دلوقتي: مفيش عدّاد = FAIL، والعدّادات
+    # الثلاثة لازم تكون متسقة مع الحكم، والرسالة بتطبعهم من خرج الابن مش من الحكم.
+    mh = re.search(r'hits=(\d+)', out)
+    mm = re.search(r'missing=(\d+)', out)
+    mb = re.search(r'books=(\d+)', out)
+    if not (mh and mm and mb):
+        return False, ('PASS بلا عدّاد: الابن طبع VERDICT: PASS ومفيش سطر hits/missing/books — '
+                       'مفيش كتاب اتقاس، والحكم لوحده مش دليل')
+    hits, missing, books = int(mh.group(1)), int(mm.group(1)), int(mb.group(1))
+    if books <= 0:
+        return False, 'books=0 — الكتالوج فاضي، فالبوابة بتقيس صفر كتاب'
+    if hits or missing:
+        return False, ('الحكم PASS والعدّادات بتقول غير كده: hits=%d · missing=%d · books=%d'
+                       % (hits, missing, books))
+    return True, ('books=%d · مستبعد=0 · ناقص=0 — من عدّادات الابن، مش من حكمه' % books)
 
 
 GATES.append(("G116", "المحتوى سنّي فقط: مصدر كل كتاب في الكتالوج من المدرسة السنّية", G116))
