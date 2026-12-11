@@ -2,9 +2,10 @@
 3f3eca57d096979e8a0a22a2c694e30e243097cf86702296023e89fbf8c24f5e  ./.github/workflows/ci.yml
 46fd288de784d1b658d9cb7393cfb2adec82ebe262641ecabf790269b065822c  ./.github/workflows/emulator.yml
 28167e16e18a49d20ebaccd9743f4d83b9e892c677dcd8655a49a5a3409d5521  ./.github/workflows/gates.yml
-d1cb28a324249493f7ad1c8491c7ed960ee45e49684edc8361928e5740468ebb  ./.github/workflows/measures.yml
+c17818f5259bbfab83527a3356ab226999fde85cdac440e6b23837f6eec12269  ./.github/workflows/measures.yml
 f7a56b4d4571d284c19fc3d75f6790a7c3ed614b59c6af8709c5a2dccefe29ec  ./.github/workflows/motion.yml
 5ab7da7bd4d970809b0a68f99126fb266635a8921331c3700a9dfb69be961703  ./.github/workflows/release-size.yml
+aed94b8aa553a645be1c1ee97ef4aadd86f2a5f7eb1b2428aa0f9dfc2d138c21  ./.github/workflows/spell-report.yml
 05b9a95b001a16f0e71426b11510f0aa10782db6facb5eb5b8d1725dc004ffaa  ./.github/workflows/verify.yml
 77003c89d1580af97ba4ebbc048c444f4943dea80e658f048994c4232cd3365f  ./.gitignore
 ad15943a906488675ce71ade4a92f97036dd26fd6df32e8114433523645d78c5  ./ASSETS_SIZES.txt
@@ -365,7 +366,7 @@ aad41598c18cbd6d114c227fed45bc5bc6bc758f39daba073fc3effd53365533  ./app/src/main
 1901d30b948dfde5ae167ca8602b37f293022e5ab97b40216ac572267362e310  ./app/src/main/java/com/zadmuslim/app2/B64.kt
 008474f81474f5d09572e69e5859a2be57bc1788e2aad8ccab70421fa7387ccb  ./app/src/main/java/com/zadmuslim/app2/Backup.kt
 a3b07ab06b1f508b246926c0b9e43ef8a807c50700604c453c929e8499b0a36f  ./app/src/main/java/com/zadmuslim/app2/BackupFormat.kt
-1e50678c48b4c713040f1ab4901b16e8a2fd20e7bf3f217b7ececb9ed45cbfd6  ./app/src/main/java/com/zadmuslim/app2/BackupIo.kt
+32137338799b753bdc1d36f30b30f1101421d8505f671a5a1f8fbe2566152083  ./app/src/main/java/com/zadmuslim/app2/BackupIo.kt
 fc26e10e04320d48a27ae1dd2fa45e0ba6d0baae6151f12d54174d7acb502712  ./app/src/main/java/com/zadmuslim/app2/BackupMerge.kt
 3f9ba076db242bfe7f4a9f21d4ca660bb2c7aeb8965b77efef1219e03f7ee711  ./app/src/main/java/com/zadmuslim/app2/BackupMessages.kt
 d0ba068313eb9fd2453696f33d1e1b7e7e429865aadcc1baa1dd8d1571b7eaa0  ./app/src/main/java/com/zadmuslim/app2/BackupSchema.kt
@@ -520,7 +521,7 @@ d6a793566e36dc31785c183f84a49f545de9f671f33eb5b93e34d7eb5e710b7a  ./app/src/main
 ab991489451337c431f95e2edd6d666295c5b5e2fc4c770630bf1e52e255e1a6  ./app/src/main/java/com/zadmuslim/app2/TzOffset.kt
 482080df94943f4bb6453438ea8adef8965c796010bee233657267c39f23eb81  ./app/src/main/java/com/zadmuslim/app2/UiUnits.kt
 3a7e3ccc1c8ec0de0e9950662b6b20967de41ddc65b1bfc98124a76e4430a331  ./app/src/main/java/com/zadmuslim/app2/UnifiedSearchScreen.kt
-bb9ea982f122f36efc8602e403c21380c617c4a5bbb872513318165191c2eb84  ./app/src/main/java/com/zadmuslim/app2/UserData.kt
+1900599f2e711cb781e26e27516f47d622cff3390cc63667625929d1557724b6  ./app/src/main/java/com/zadmuslim/app2/UserData.kt
 caafb56f538e767ae20b4b5ddfe9f3f3566f1eb82469f0c55de6dc77dedd5a6f  ./app/src/main/java/com/zadmuslim/app2/UserDataScreens.kt
 83fadeabe85647b3a14391f114341851d0f6b55784a2df0d9c0f2f674d8e9391  ./app/src/main/java/com/zadmuslim/app2/V2Bridge.kt
 b56ea2aeb8c5481b59aff80c26f319708e2d1734ce025a4ae4b339df65a9d1f0  ./app/src/main/java/com/zadmuslim/app2/VolIntegrity.kt
@@ -809,7 +810,7 @@ cc8fe36a3636555afdb89347e1e52cef135e331ad7a661a6df25a33c50eab8de  ./app/src/test
 6cea07e7dd17244a028776354219ac8bf28eb3a5bcb198bc09ed1973f3ef702e  ./app/src/test/java/com/zadmuslim/app2/BatteryIdleTest.kt
 e08ba9d9c68035b4ad29d1043a3004aa843c1849150cbe3e011f19c9837f73d7  ./app/src/test/java/com/zadmuslim/app2/BatteryPlanTest.kt
 f93e16129c0ad538413c3803bf671c69b411ac36e3792642882ebece39a5a835  ./app/src/test/java/com/zadmuslim/app2/BatteryRulesTest.kt
-012c14d99690e15433e591c72331652ed7edd03beae5f9ebbb27ad1d639653e4  ./app/src/test/java/com/zadmuslim/app2/BehaviorCoverageTest.kt
+9cce3d75f76f083edd7cbecc33f0b709fc59817b4fd51675227356216cddd8b3  ./app/src/test/java/com/zadmuslim/app2/BehaviorCoverageTest.kt
 8794aeff3367a56e52595a1668052ceb35b8511429bebbda709f5c88e5c2b985  ./app/src/test/java/com/zadmuslim/app2/BioPromptTest.kt
 3c50f7a7c84dde257d30e141c6155de0afeee3fe75e3fb8844766552c8c02330  ./app/src/test/java/com/zadmuslim/app2/BiometricLockFailClosedTest.kt
 4a5d992982728e6025c9b9ad1ff8285446ea9b51e5ea294f2db39abbdab3e492  ./app/src/test/java/com/zadmuslim/app2/BooksDiffTest.kt
@@ -1008,7 +1009,7 @@ ef96174f6ac6fc1812b02b168052d8d5eabb0efcdf313d58ad90162195e6ebc8  ./app/src/test
 64564a2df6b0e2bfc21e19e72f9ba8227e786882b43d115ba401fbe4f56749d7  ./app/src/test/java/com/zadmuslim/app2/TopicIndexTest.kt
 fe1cdf00adfdbd8bb5a74724edfbe47c8c866d5f3b26a3aa9a1c008c99d9ecee  ./app/src/test/java/com/zadmuslim/app2/TzOffsetTest.kt
 53eedb79fc4dcb7fd0402ff9350b37d76dee237c24e7fc93b68f37e02892194b  ./app/src/test/java/com/zadmuslim/app2/TzOffsetWiringTest.kt
-016c7f8630037cf2c64412528c662a84586ae4d2f983b6cf5920e78b4d252162  ./app/src/test/java/com/zadmuslim/app2/UiTest.kt
+97be6b1680074c30c6db4686fcc9f2984c825ca778046c6888c5d4045265ce50  ./app/src/test/java/com/zadmuslim/app2/UiTest.kt
 6dc8e716e53ab26c2ab0df83e702c9d11cb038a1f2fea8b8a8b927226b1a87f2  ./app/src/test/java/com/zadmuslim/app2/UiTestFast.kt
 0a68ec8249f5e3c7ca4975ecb443a620741f82a4392ac9f116abd68ff6fcc625  ./app/src/test/java/com/zadmuslim/app2/UiTextRulesTest.kt
 6d1a195a4f5ad17a9983ab23aa8d2ad7c381afaa34f8fa77b1e5c73a39e594ea  ./app/src/test/java/com/zadmuslim/app2/Unmeasured.kt
@@ -1191,7 +1192,7 @@ d867d3f88fa20d7cb936ecd93651adeedf473a6177218cd0987f462ff5511cb6  ./tools/APK_CE
 00f4549bdec276b747f6e6850aedf4918ee8fbe15a7ecfc31012eaf8151e6853  ./tools/CATALOGUE_354.tsv
 c185ce76d46fed057b93015ffe03c3be13bdca83b0acb45962c40d2e21c778ab  ./tools/CONTENT_BACKLOG.tsv
 957720109cfc7b724f1465c3176f4a1bfa510a3f72981d4548aeb7d64116a8ab  ./tools/DECISIONS.tsv
-039394be69dfb4c126c4ec3de7888abe52dd779fc2f36b83a8d202ed0316c3b1  ./tools/DEFECTS.tsv
+dd12f27d7a111fa095c431a5b9597ea0fcecc7c5052b238c8dbe61953ac44844  ./tools/DEFECTS.tsv
 d340b9e1e26344918ae0972a221e35a88e13fe4a905c05a5a19d1c3c8b475e3a  ./tools/DRAWABLE_RESERVED.txt
 53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3  ./tools/GOLDEN_BASELINE.txt
 be0d25720c68e17c81a6010b642ffc15311aa4b9b5369093bff7ba1258fd09b4  ./tools/ICON_PNG_BASELINE.txt

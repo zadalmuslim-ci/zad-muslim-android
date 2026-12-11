@@ -1,0 +1,39 @@
+# تقرير إملائي بس — مش بيثبّت (pin) ومش بيطبّق (approve). الأب بيراجع الجدول ويوافق صف صف.
+name: Spell report
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # تقرير بس — مش بيثبّت ومش بيطبّق. بيطلّع جدول الرفض (قرارات بشرية) اللي الأب بيراجعه
+  # ويوافق عليه صف صف. التسع خطوات بتاخد ~٥ دقايق فمكانها هنا، مش على بوكس ٢ جيجا.
+  spell-refused:
+    name: "G84 spell audit (report only)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Audit (no writes)
+        run: |
+          set -euo pipefail
+          python3 tools/spell_audit.py audit . --jobs 4 2>&1 | tail -30
+      - name: Refused table (human decisions)
+        run: |
+          set -euo pipefail
+          python3 tools/spell_audit.py refused . 2>&1 | tail -10
+          echo "--- rows:"
+          wc -l tools/spell_refused.tsv tools/spell_typography.tsv 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: spell-refused
+          path: |
+            tools/spell_refused.tsv
+            tools/spell_typography.tsv
+            tools/spell_ledger.jsonl

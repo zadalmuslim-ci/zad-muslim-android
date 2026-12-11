@@ -180,8 +180,10 @@ object BackupIo {
         for ((name, value) in merged.userdata) {
             if (local.userdata[name] == value) continue
             if (!name.startsWith(UserData.PREFIX)) { ErrLog.log("BAK", "ud key refused"); refused++; continue }
-            Guard.safe("bak-apply-ud", Unit) {
-                CryptoStore.write(name, value.toByteArray(Charsets.UTF_8))
+            // 2026-12-11 (G22): نفس السبب — التفويض لخيط `crypto-writer` بلا executor جديد. بنستنى كل كتابة
+            // عشان الاستيراد ما يرجّعش قبل ما القيم تتفلش، والشاشة اللي بعدها تقرا اللي اتكتب فعلًا.
+            Guard.safe("bak-apply-ud", false) {
+                CryptoStore.writeWait(name, value.toByteArray(Charsets.UTF_8))
             }
         }
         return refused

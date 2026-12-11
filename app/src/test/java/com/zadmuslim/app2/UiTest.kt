@@ -1297,4 +1297,73 @@ class UiTest {
             rule.onAllNodesWithText(line, substring = true).fetchSemanticsNodes().isNotEmpty())
     }
 
+
+    /** «اسأل التطبيق»: قبل الكتابة مفيش كارت آية، وبعد كتابة كلمة: كارت آية بمصدره من المصحف. */
+    @Test fun answerShowsAyahCardAndLibraryHitsAfterTyping() {
+        openHomeScreen("answer")
+        assertEquals("كارت آية قبل الكتابة", 0, rule.onAllNodesWithTag("answer_ayah_card").fetchSemanticsNodes().size)
+        rule.onNodeWithTag("answer_field").performTextInput("الصبر")
+        rule.waitUntil(30_000) { rule.onAllNodesWithTag("answer_ayah_card").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("answer_ayah_src").assertExists()
+        assertTrue("مصدر الآية مش ظاهر", rule.onAllNodesWithText("من القرآن", substring = true).fetchSemanticsNodes().isNotEmpty())
+        assertTrue("كارت الآية فاضي", rule.onNodeWithTag("answer_ayah_card").fetchSemanticsNode().children.isNotEmpty())
+    }
+
+    /** «اسأل بموقفك»: صفر كارت قبل الكتابة، وكارت فيه سورة وآية بعدها. */
+    @Test fun situationShowsAVerseCardOnlyAfterTyping() {
+        openHomeScreen("situation")
+        assertEquals("كارت قبل الكتابة", 0, rule.onAllNodesWithTag("situation_card").fetchSemanticsNodes().size)
+        rule.onNodeWithTag("situation_field").performTextInput("أنا خايف")
+        rule.waitUntil(30_000) { rule.onAllNodesWithTag("situation_card").fetchSemanticsNodes().isNotEmpty() }
+        assertTrue("مرجع السورة مش ظاهر", rule.onAllNodesWithText("سورة", substring = true).fetchSemanticsNodes().isNotEmpty())
+        assertTrue("كارت الموقف فاضي", rule.onNodeWithTag("situation_card").fetchSemanticsNode().children.isNotEmpty())
+    }
+
+    /** «أنا فين»: الصفحة المحفوظة بتظهر برقمها، والضغط عليها بيفتح المصحف على نفس الصفحة. */
+    @Test fun whereAmIShowsTheSavedPageAndOpensItInTheMushaf() {
+        val before = Store.lastRead
+        try {
+            rule.runOnIdle { Store.lastRead = 42 }
+            openHomeScreen("whereAmI")
+            rule.waitUntil(10_000) { rule.onAllNodesWithText("وقفت عند صفحة 42", substring = true).fetchSemanticsNodes().isNotEmpty() }
+            rule.onNodeWithTag("where_screen").performScrollToNode(hasTestTag("where_page_42"))
+            rule.onNodeWithTag("where_page_42").performClick()
+            rule.waitForIdle()
+            assertEquals("وجهة النقر", "mushaf", Nav.target)
+            assertEquals("صفحة الوجهة", 42, Nav.arg)
+        } finally { rule.runOnIdle { Store.lastRead = before } }
+    }
+
+    /** «بحث شامل»: تبويب محتوى التطبيق بيدّي عدّاد نتايج حقيقي بعد حرفين، ومش بيفضل على تلميح البداية. */
+    @Test fun unifiedSearchCountsResultsFromTheIndex() {
+        openHomeScreen("unifiedSearch")
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("unified_field").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("unified_tab_btn_1").performClick()
+        rule.waitUntil(30_000) { rule.onAllNodesWithText("اكتب حرفين على الأقل", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("unified_field").performTextInput("الصبر")
+        rule.waitUntil(30_000) { rule.onAllNodesWithText("نتيجة في", substring = true).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    /** «التلقين»: الآية المعروضة من المصحف المشحون (سورة الملك)، و«اللي بعدها» بتنقّل لآية تانية فعلًا. */
+    @Test fun talqeenShowsTheFirstVerseAndSkipMovesToTheNext() {
+        openHomeScreen("talqeen")
+        val verses = Data.quran[TALQEEN_DEFAULT_SURAH - 1].verses
+        assertTrue("آية واحدة على الأقل", verses.size >= 2)
+        assertTrue("الآية الأولى مش ظاهرة", rule.onAllNodesWithText(verses[0], substring = true).fetchSemanticsNodes().isNotEmpty())
+        rule.onNodeWithTag("talqeen_skip").performClick()
+        rule.waitForIdle()
+        assertTrue("الآية التانية مش ظاهرة بعد «اللي بعدها»", rule.onAllNodesWithText(verses[1], substring = true).fetchSemanticsNodes().isNotEmpty())
+    }
+
+    /** «مقارنة التفاسير»: اختيار سورة ثم آية بيفتح العرض، والعرض فيه كارت الآية ومرجعها. */
+    @Test fun tafsirCompareOpensAViewForAChosenVerse() {
+        openHomeScreen("tafsirCompare")
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("cmp_surah_1").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("cmp_surah_1").performClick()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("cmp_ayah_1").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("cmp_ayah_1").performClick()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("cmp_view").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("cmp_ayah_card").assertExists()
+        assertTrue("مرجع الآية مش ظاهر", rule.onAllNodesWithText("آية 1", substring = true).fetchSemanticsNodes().isNotEmpty())
+    }
 }

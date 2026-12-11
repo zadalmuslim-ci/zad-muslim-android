@@ -38,6 +38,12 @@ class BehaviorCoverageTest {
         "ayahNow" to "ayahNowShowsTheMoodVerseAndChangesWithTheMood",
         "ayahComplete" to "ayahCompleteSearchesTheShippedMushaf",
         "mushafPack" to "mushafPackShowsInstallStateAndOnlyOffersOpenWhenInstalled"
+        "answer" to "answerShowsAyahCardAndLibraryHitsAfterTyping",
+        "situation" to "situationShowsAVerseCardOnlyAfterTyping",
+        "whereAmI" to "whereAmIShowsTheSavedPageAndOpensItInTheMushaf",
+        "unifiedSearch" to "unifiedSearchCountsResultsFromTheIndex",
+        "talqeen" to "talqeenShowsTheFirstVerseAndSkipMovesToTheNext",
+        "tafsirCompare" to "tafsirCompareOpensAViewForAChosenVerse",
     )
     private val ui = File("src/test/java/com/zadmuslim/app2/UiTest.kt").readText()
     // 2026-12-11: الشاشة الموصوفة بتتسجّل بـ`SpecRegistry.of("id")` كمان، وإلا هتتعدّ مش مسجّلة.
@@ -50,7 +56,7 @@ class BehaviorCoverageTest {
     }
     @Test fun uncoveredHandScreensDoNotGrow() {
         val uncovered = handIds - behaviour.keys
-        println("BEHAVIOR_COVERED=${behaviour.size} HAND_SCREENS=${handIds.size} HAND_UNCOVERED=${uncovered.size} baseline=${BASE_UNCOVERED} uncovered=${uncovered.sorted()}")
+        println("mapped_hand=${(handIds intersect behaviour.keys).size} BEHAVIOR_COVERED=${behaviour.size} HAND_SCREENS=${handIds.size} HAND_UNCOVERED=${uncovered.size} baseline=${BASE_UNCOVERED} uncovered=${uncovered.sorted()}")
         val grown = uncovered - BASE_UNCOVERED
         assertTrue("uncovered hand screens grew by ${grown.size}: ${grown.sorted()}", grown.isEmpty())
         assertTrue("covered fell", behaviour.size >= 22)
@@ -60,11 +66,9 @@ class BehaviorCoverageTest {
     }
     companion object {
         /** سقف الـbaseline: بينزل كل مرة شاشة تتغطى، ومينفعش يطلع. */
-        const val BASELINE_MAX = 6
+        const val BASELINE_MAX = 0
 
         /** الشاشات اللي لسه ملهاش تست سلوك، بالاسم مش بالعدد. أي شاشة جديدة من غير تست بتفشل. */
-        val BASE_UNCOVERED: Set<String> = setOf(
-            "answer", "situation", "tafsirCompare", "whereAmI", "unifiedSearch",
-    "talqeen",)
+        val BASE_UNCOVERED: Set<String> = setOf()  // فاضي بقصد: كل الشاشات اليدوية بقت مغطاة. مكتوب setOf() مش emptySet() عشان G46 بتقرا الشكل ده.
     }
 }
