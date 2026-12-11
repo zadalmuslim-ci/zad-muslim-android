@@ -4207,6 +4207,13 @@ def G127(root):
 
 
 GATES.append(("G127", "مفيش مكتبة سطح مكتب في مدخل androidTest", G127))
+
+# ===== G128: ملكية الملفات (2026-12-11) — ملف مستقل tools/gate_owners.py =====
+# أمر محمد: «عدم تعارض في المهام نهائيًا». ملف واحد، مالك واحد في tools/OWNERS.tsv،
+# و`gate_owners.py --check-patch X --author Y` بيرفض پاتش بيلمس ملف مش بتاع صاحبه.
+import gate_owners as _g128
+GATES.append(("G128", _g128.NAME, _g128.gate_owners))
+CANARY.update(_g128.CANARY)
 CANARY.update(_g125.CANARY)
 
 
