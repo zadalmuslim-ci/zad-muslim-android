@@ -1004,6 +1004,13 @@ def G55(root):
         books = _json.load(open(hit, encoding="utf-8")).get("books") or []
     except Exception as e:
         return False, "الكتالوج مش بيتقرأ: %s" % (e,)
+    # 2026-12-11: صف له قرار مكتوب في DECISIONS.tsv مش «ناقص files» — القرار نفسه هو السبب.
+    dec = {}
+    _dp = os.path.join(root, "tools", "DECISIONS.tsv")
+    if os.path.isfile(_dp):
+        import csv as _csv
+        for _r in _csv.DictReader(open(_dp, encoding="utf-8"), delimiter="\t"):
+            dec[_r.get("key", "")] = _r
     direct = [b for b in books if isinstance(b, dict) and b.get("src") == "direct"]
     if not direct:
         return False, "مفيش ولا صف direct — الفحص أعمى"
@@ -1018,6 +1025,9 @@ def G55(root):
             # صف alias اسمه بس (مفيش نسخة خاصة بيه، n=1) مش مطالَب بملفات: البحث بيوصّل للكتاب الأصلي.
             if b.get("alias") is not None and int(b.get("n") or 0) <= 1:
                 continue
+            _d = dec.get(k)
+            if _d and _d.get("status") in ("absent", "content_pack", "alias") and (_d.get("decision") or "").strip():
+                continue
             bad.append("%s: ناقص files" % k)
             continue
         if not b.get("shape") or not b.get("glob"):
@@ -1025,6 +1035,12 @@ def G55(root):
             continue
         if b.get("shape") in ("dp", "zm", "vols") and int(b.get("n") or 0) != len(files):
             bad.append("%s: n=%s وfiles=%d" % (k, b.get("n"), len(files)))
+    # 2026-12-11: «مربوط» يعني أي صف في الكتالوج بيشاور على الملف — مش صفوف direct بس.
+    # `taht` مثلاً src=oi وبيعلن `data/dp/rijal_tahdhib_*.js`، والبوابة كانت بتعدّهم يتامى.
+    for _b in books:
+        if isinstance(_b, dict):
+            for _f in (_b.get("files") or []):
+                claimed.add(_f)
     orph = []
     for d in glob.glob(os.path.join(root, "**", "vol", "data", "dp", "*.js"), recursive=True):
         if "/build/" in d:
@@ -5538,7 +5554,8 @@ def G107(root):
         rows += 1
         if src_title.strip() == shipped_title.strip():
             identical += 1
-        if not src_title.strip():
+        # 2026-12-11: صف بلا رقم سطر مصدر = مش قابل للتحقق أصلًا، حتى لو فيه عنوان.
+        if not line.strip() or not src_title.strip():
             unmeasured += 1
         elif src_title.strip() != shipped_title.strip():
             mismatch += 1
