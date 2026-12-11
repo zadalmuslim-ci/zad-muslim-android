@@ -62,14 +62,28 @@ object AyahWords {
         return clean
     }
 
-    /** شيل الحركات والعلامات من الطرفين، مع الحفاظ على حروف الكلمة نفسها. */
+    /**
+     * شيل علامات المصحف والتطويل من الطرفين، و**سيب حركات آخر حرف مكانها**.
+     *
+     * الكلمة اللي المستخدم بيضغط عليها لازم ترجع زي ما هي مطبوعة بحركة آخرها: «بِسْمِ» مش «بِسْم».
+     * اللي بيتشال من الآخر هو اللي مش من الكلمة: علامات الوقف (0x06D6..0x06ED) والتطويل (0x0640).
+     * أما الفتحة/الضمة/الكسرة/السكون/التنوين/الشدة/الألف الخنجرية اللي على آخر حرف فبتفضل.
+     */
     fun clean(raw: String): String {
         var a = 0
-        var b = raw.length - 1
-        while (a <= b && !isBaseLetter(raw[a])) a++
-        while (b >= a && !isBaseLetter(raw[b])) b--
-        if (a > b) return ""
+        var last = raw.length - 1
+        while (a <= last && !isBaseLetter(raw[a])) a++
+        while (last >= a && !isBaseLetter(raw[last])) last--
+        if (a > last) return ""
+        var b = last
+        while (b + 1 < raw.length && isHaraka(raw[b + 1])) b++
         return raw.substring(a, b + 1)
+    }
+
+    /** حركة على حرف (مش علامة وقف ولا تطويل). */
+    private fun isHaraka(c: Char): Boolean {
+        val x = c.code
+        return x in 0x064B..0x0652 || x in 0x0653..0x0655 || x == 0x0670
     }
 
     /** حرف له جسم (مش حركة ولا تطويل) — الطرفين بيتحسبوا بيه. */
