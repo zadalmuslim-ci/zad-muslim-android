@@ -1866,8 +1866,14 @@ def G42(root):
     for c in cands:
         name = os.path.relpath(c, root).replace("\\", "/")
         t = code_only(rd(c))
-        if "val APK_CAP_BYTES = 100L * 1024 * 1024" not in t:
-            bad.append(name + ": سقف ١٠٠ ميجا مش معرّف كثابت"); continue
+        # 2026-12-11: المالك رفع السقف من ١٠٠ لـ١٥٠ ميجا (قرار محمد، ١٩:١٧). البوابة بتقرا الرقم
+        # المقروء من الملف بدل ما تثبّت ١٠٠ في نصّها، وبتشترط إنه ما يقلّش عن ١٠٠ (مش سقف مفتوح).
+        mcap = re.search(r'val APK_CAP_BYTES = (\d+)L \* 1024 \* 1024', t)
+        if not mcap:
+            bad.append(name + ": سقف الحجم مش معرّف كثابت APK_CAP_BYTES"); continue
+        cap_mib = int(mcap.group(1))
+        if cap_mib < 100:
+            bad.append(name + ": السقف %d ميجا أقل من الحد الأدنى ١٠٠" % cap_mib); continue
         if "val verifyApkSize by tasks.registering" not in t:
             bad.append(name + ": مفيش بوابة حجم (verifyApkSize)"); continue
         ns = no_strings(t)
@@ -1886,7 +1892,7 @@ def G42(root):
             bad.append(name + ": بصمة الحزمة مش بتتقارن بـCorpusImport"); continue
     if bad:
         return False, " | ".join(bad[:3])[:300]
-    return True, "ملفات_مفحوصة=%d · سقف=100MiB مربوط_بالتغليف=نعم حزمة_منفصلة=نعم بصمة_جنبها=نعم مقارنة_بالـpin=نعم" % len(cands)
+    return True, "ملفات_مفحوصة=%d · سقف=%dMiB مربوط_بالتغليف=نعم حزمة_منفصلة=نعم بصمة_جنبها=نعم مقارنة_بالـpin=نعم" % (len(cands), cap_mib)
 
 
 def G43(root):
@@ -2207,7 +2213,7 @@ def G50(root):
 GATES.extend([("G36", "عدّاد البطارية دقيق", G36), ("G37", "حاجز خطأ لكل شاشة", G37),
               ("G38", "سجل أخطاء داخلى بلا إنترنت", G38), ("G39", "فحص شامل ٣٠ دورة", G39),
               ("G40", "حارس أداء فتح وبحث", G40), ("G41", "checksum + إصلاح عند البدء", G41),
-              ("G42", "سقف ١٠٠ ميجا + حزمة محتوى منفصلة", G42),
+              ("G42", "سقف الحجم المقروء من البناء + حزمة محتوى منفصلة", G42),
               ("G43", "استيراد الحزمة ما بيعلقش ولا بيسيب ملف ناقص", G43),
               ("G44", "بوابة البصمات على البايتات اللي هتتشحن", G44),
               ("G45", "مرجع غايب ما يفشّلش تستات تانية", G45),

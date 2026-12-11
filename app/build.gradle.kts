@@ -94,7 +94,7 @@ tasks.matching { it.name == "packageRelease" || it.name == "packageShip" }.confi
  * بعد التغليف، وفوق السقف = البناء يفشل، مش تحذير في الـlog. نسخة الإثبات اللي فيها الكوربس (ship) بتتقاس
  * بالفلاج `-Pzad.allowOversize=YES`، وساعتها بتتكتب صريحة إنها **مش نسخة تسليم**.
  */
-val APK_CAP_BYTES = 100L * 1024 * 1024
+val APK_CAP_BYTES = 150L * 1024 * 1024
 val verifyApkSize by tasks.registering {
     doLast {
         val out = layout.buildDirectory.dir("outputs/apk").get().asFile
@@ -114,7 +114,7 @@ val verifyApkSize by tasks.registering {
                 over++
             }
         }
-        if (over > 0) throw GradleException(over.toString() + " APK(s) over the 100 MiB cap — التسليم هو APK التطبيق + zad_corpus.pack منفصلة؛ لنسخة الإثبات زوّد -Pzad.allowOversize=YES")
+        if (over > 0) throw GradleException(over.toString() + " APK(s) over the 150 MiB cap — التسليم هو APK التطبيق + zad_corpus.pack منفصلة؛ لنسخة الإثبات زوّد -Pzad.allowOversize=YES")
     }
 }
 tasks.matching { it.name == "packageRelease" || it.name == "packageShip" || it.name == "packageDebug" }.configureEach { finalizedBy(verifyApkSize) }

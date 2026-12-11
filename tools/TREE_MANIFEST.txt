@@ -17,7 +17,7 @@ bea69b40fef7ab6b8ff17b8c02673dbaac39df31161d5a6ca164f4156a3bc99c  ./README.txt
 ad327796da8ea1989787c6ad428e801a6d1d919bc561c4dfd292afdaeb8de55b  ./RESULTS/harmony_ledger.json
 dd504249173b565b155bbc514e222f9b6f64f1bbe7952174ebd26c8b24e30ad7  ./RESULTS/motion.json
 b68b1f9f112cbb30859a85ca9a5181bd90a4fb89ab81dfbcc1e90f8e886b99e9  ./RESULTS/perf.json
-91933cfce203e00a6fa8b77c8734113f6fd53a1a97cb4093f9cccecf2007abd1  ./app/build.gradle.kts
+83b755008f02afd0add60b736afa6d3720be564a825bf6b6c24f4fca036571a3  ./app/build.gradle.kts
 389071b0d9dea5ffc1bd770b18741a9c01d573dac8229a02c251fadaa29422a5  ./app/proguard-rules.pro
 1791e367a99e27e105244c0f80ecdccc7590ce8e0be962f5ef7f179d809a06fb  ./app/src/androidTest/AndroidManifest.xml
 3c341ed6cbcf59f525e217669c086360c736ad2a002f8725c5189971e9846a98  ./app/src/androidTest/java/com/zadmuslim/app2/HarmonyProbe.kt
@@ -466,8 +466,8 @@ abdfa33dfef0294c1a3d4c060f583b9aa312f0c5188bbc5021d0f72c2d8e1abf  ./app/src/main
 8fbda8ef9fd5576497e1efcbcafe6ae5e8e168be6b58817c0604b34d9cfb8505  ./app/src/main/java/com/zadmuslim/app2/MushafFlow.kt
 083436e7da70c2058c0eee4c5d98f185171abe97f13694f281ee615f576b0b05  ./app/src/main/java/com/zadmuslim/app2/MushafFrames.kt
 9fc4426fafa4ad374af7da611224986d487e36bf497565785133b3fd318a6088  ./app/src/main/java/com/zadmuslim/app2/MushafMap.kt
-68fe18b70f838b8b4b01bb95407e94297f241e0631b19bffc91081df22dc4a7f  ./app/src/main/java/com/zadmuslim/app2/MushafPack.kt
-2fec313371aae9a091dd33d932b2a5c309f6fc9b9be4257f00c785d57eb89e73  ./app/src/main/java/com/zadmuslim/app2/MushafPackImport.kt
+a071e831d9df2f181d9ad3f3bd38442d7e146003006fbc857abc579dc919572f  ./app/src/main/java/com/zadmuslim/app2/MushafPack.kt
+912d0ff5424d18528451a32d723b885dd3ba567ad1dcdc794e467a94b4f45d72  ./app/src/main/java/com/zadmuslim/app2/MushafPackImport.kt
 468bd1f586c1d8f49214780f14724fc05f06963091b19ca299665a76893c3649  ./app/src/main/java/com/zadmuslim/app2/MushafPageImage.kt
 a9bf2eb2093d13e8b01f997db86234fc65d06ae8cc47c234fab9bc6353fa02e9  ./app/src/main/java/com/zadmuslim/app2/NavShapes.kt
 ef182274888dabbb20a87303f6243f06c080239301aff1a0268792818bd29db6  ./app/src/main/java/com/zadmuslim/app2/NotificationGate.kt
@@ -944,6 +944,7 @@ bf50ef042a057a15ce0826c1906f092e901774f7ebfa5a5d7ac364cf307e1b90  ./app/src/test
 06b6ab746affdf490fd38a9e2ed75186abf9671f564f033b7e5d58427ab5ed1a  ./app/src/test/java/com/zadmuslim/app2/MushafPackInstallTest.kt
 5ee355ef901894e11482225bb43d6f33dbd22714cee0beb2fceb1b33adf29910  ./app/src/test/java/com/zadmuslim/app2/MushafPackSwapTest.kt
 a2c6a3665f95f5201a797e185b65ee7f1ed639425e12953bf652c5f8b582735e  ./app/src/test/java/com/zadmuslim/app2/MushafPageCacheTest.kt
+c4d9affa7ed4057bb4493da25113da7b62c87004ff2b321b9c1858a8f2f7f85b  ./app/src/test/java/com/zadmuslim/app2/MushafRealPageTest.kt
 575461a99a8ee4c839875cc33dff0b021552fdd982c44e26059688a16f16280d  ./app/src/test/java/com/zadmuslim/app2/MushafSourceCloseTest.kt
 b770a24efecab3e6beda538a51e70f00f36acf35aafe6bea4bb593e7a8fee5e6  ./app/src/test/java/com/zadmuslim/app2/MushafWordIntegrityTest.kt
 1cb902dcdbcda61dc09635cd78a3bd97ede6771cd68a9ba23b5e6b4671109244  ./app/src/test/java/com/zadmuslim/app2/NavDiagTest.kt
@@ -1340,7 +1341,7 @@ d8b76f9e7ded5db48e6d83064a78dbdc17339a83d670befc2aba2a71afeb13bf  ./tools/gate/r
 e374b59eee550fcb51deef018248a794f7d8fed7b6ae9afd8a5652e10d1a0a24  ./tools/gate_screens_snap.py
 d90d9048fa4febdd1d2ba6098a1eac4164fc574e42b3a5f0ef2e4f715a3f8a3f  ./tools/gate_snap_keys.py
 47bfe97ce7244a2eadc379612d85527f73181497fa3e62a7ddba930f93bfdb75  ./tools/gate_theme_fields.py
-fe2a8db239f624943407cf0cd037a5021c4332440408e6495d96ed1f9cd76bc8  ./tools/gates.py
+0bddf8b9a025719171a4165ec8c471f0181cf38057385538e78ce7712ee4459d  ./tools/gates.py
 b022bc25505a8dee890e0fcf64d5a17fbd23796bee23f17fc7133465bc65710a  ./tools/gen_app_icons.py
 3c641aa396744a28907f04e3ab0e471264f66d79a510e291fb9e88e489951120  ./tools/gen_catalogue.py
 a66a0e8e15e6f2f66b172e1db7075d4df5db1418426945a7767b98c61957ba5e  ./tools/gen_packs_manifest.py

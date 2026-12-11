@@ -20,6 +20,12 @@ object MushafPack {
     /** اسم الملف جوّه مجلد التطبيق. */
     const val FILE_NAME = "mushaf_pages.pack"
 
+    /** 2026-12-11: نفس الحزمة لو البناء شحنها جوّه الأصول (`assets/mushaf_pages.pack`). */
+    const val ASSET_NAME = "mushaf_pages.pack"
+
+    /** فحص الحزمة المدمجة مرة واحدة للعملية: ٥٧ ميجا مش بتتهاش كل ما شاشة تفتح. */
+    @Volatile private var bundledVerdict: Boolean? = null
+
     /** المسار الثابت لكل صفحة جوّه الباك — نفس الأسماء اللي اتبنى بيها الباك. */
     fun pagePath(page: Int): String = "mushaf/" + page.toString().padStart(3, '0') + ".webp"
 
@@ -49,12 +55,46 @@ object MushafPack {
     }
 
     /**
+     * 2026-12-11: الحزمة مدمجة مع التطبيق؟ الحجم **والبصمة** بنفس صرامة الاستيراد — «موجود» ≠ «سليم».
+     * النتيجة بتتخزن للعملية كلها: ٥٧ ميجا هاش مش بيتكرر مع كل فتح شاشة.
+     */
+    fun bundled(ctx: Context): Boolean = bundledVerdict ?: synchronized(this) {
+        bundledVerdict ?: run {
+            val v = runCatching {
+                val len = ctx.assets.openFd(ASSET_NAME).use { it.length }
+                len == EXPECTED_BYTES && sha256(ctx.assets.open(ASSET_NAME)).equals(EXPECTED_SHA256, ignoreCase = true)
+            }.getOrDefault(false)
+            bundledVerdict = v
+            v
+        }
+    }
+
+    /**
+     * 2026-12-11: الملف المحلي الصالح — إما المستورد، أو نسخة من الحزمة المدمجة بتتستخرج مرة واحدة.
+     * `ZpkReader` بيقرا من ملف، فالمدمجة لازم تنزل لـ`filesDir` قبل الفتح. الاستخراج بنفس الحاجز
+     * (`copyCapped`) ونفس التحقق (الحجم بعد النسخ) — والنسخة المدمجة اتفحصت بالبصمة في [bundled].
+     */
+    fun ensureLocal(ctx: Context): File? {
+        val f = file(ctx)
+        if (f.isFile && f.length() == EXPECTED_BYTES) return f
+        if (!bundled(ctx)) return null
+        val tmp = File(ctx.filesDir, FILE_NAME + ".incoming")
+        val copied = runCatching {
+            if (tmp.exists()) tmp.delete()
+            ctx.assets.open(ASSET_NAME).use { i -> tmp.outputStream().use { o -> copyCapped(i, o) } }
+        }.getOrNull() ?: return null
+        if (copied > MAX_COPY_BYTES || tmp.length() != EXPECTED_BYTES) { tmp.delete(); return null }
+        if (!installFile(tmp, f)) { tmp.delete(); return null }
+        return f
+    }
+
+    /**
      * سطر حالة رخيص للـprobe وللشاشة: بيفحص وجود الملف وحجمه بس (stat، بلا فتح وبلا هاش).
      * null = مفيش ملف مستورد. السبب الكامل بيتحسب في [state] لما الشاشة تتفتح.
      */
     fun statusLine(ctx: Context): String? {
         val f = file(ctx)
-        if (!f.isFile) return null
+        if (!f.isFile) return if (bundled(ctx)) "الحزمة مدمجة مع التطبيق" else null
         if (f.length() != EXPECTED_BYTES) return "الحزمة مرفوضة: حجمها " +
             ar("%,d".format(java.util.Locale.US, f.length())) + " بايت بدل " + ar("%,d".format(java.util.Locale.US, EXPECTED_BYTES))
         return "الحزمة مستوردة"
@@ -62,7 +102,8 @@ object MushafPack {
 
     /** يقرا الحالة فعليًا: الحجم، ثم فتح الباك، ثم وجود الصفحتين الطرفيتين. */
     fun state(ctx: Context): State {
-        val f = file(ctx)
+        // 2026-12-11: المدمجة بتتستخرج هنا مرة واحدة، وبعدها كل حاجة زي المستوردة بالحرف.
+        val f = ensureLocal(ctx) ?: file(ctx)
         if (!f.isFile) return State.Missing
         if (f.length() != EXPECTED_BYTES) {
             return State.Rejected(
@@ -79,6 +120,20 @@ object MushafPack {
         return State.Ready
     }
 
+    /** نفس البصمة بس من مجرى — الحزمة المدمجة مش ملف على القرص. */
+    fun sha256(input: java.io.InputStream): String {
+        val md = MessageDigest.getInstance("SHA-256")
+        input.use { ins ->
+            val buf = ByteArray(1 shl 20)
+            while (true) {
+                val n = ins.read(buf)
+                if (n <= 0) break
+                md.update(buf, 0, n)
+            }
+        }
+        return md.digest().joinToString("") { "%02x".format(it) }
+    }
+
     fun sha256(f: File): String {
         val md = MessageDigest.getInstance("SHA-256")
         f.inputStream().use { ins ->
@@ -93,8 +148,10 @@ object MushafPack {
     }
 
     /** يفتح الباك للقراءة، أو null لو مش موجود/تالف — الشاشة بتعرض نص بديل بدل ما تقع. */
-    fun open(ctx: Context): ZpkReader? =
-        readBarrier { runCatching { ZpkReader.open(file(ctx), 8L shl 20) }.getOrNull() }
+    fun open(ctx: Context): ZpkReader? = readBarrier {
+        val f = ensureLocal(ctx) ?: return@readBarrier null
+        runCatching { ZpkReader.open(f, 8L shl 20) }.getOrNull()
+    }
 
     /**
      * استيراد: ينسخ الملف المختار لمجلد التطبيق، ويتأكد من الحجم والبصمة **قبل** ما يقبله.

@@ -160,8 +160,11 @@ fun MushafPackImportScreen(
                 }
             }
             else -> {
+                // 2026-12-11: لو الحزمة مدمجة مع التطبيق، مفيش استيراد ولا مسح — الحزمة مش ملك المستخدم.
+                val bundled = MushafPack.bundled(ctx)
                 V2Type(
-                    "الحزمة مستوردة وجاهزة (٦٠٤ صفحة)",
+                    if (bundled) "الحزمة مدمجة مع التطبيق (٦٠٤ صفحة) — مش محتاجة استيراد"
+                    else "الحزمة مستوردة وجاهزة (٦٠٤ صفحة)",
                     V2.Role.BODY,
                     zadPalette(ZadIdentity.current).ink,
                     textAlign = TextAlign.Center,
@@ -172,6 +175,7 @@ fun MushafPackImportScreen(
                     ZadTextButton(onClick = { onDone() }, modifier = Modifier.testTag("mimp_open")) {
                         Text("افتح المصحف", color = zadPalette(ZadIdentity.current).primary)
                     }
+                    if (bundled) return@Row
                     ZadTextButton(
                         onClick = {
                             MushafPack.remove(ctx)
