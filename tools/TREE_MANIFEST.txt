@@ -359,7 +359,7 @@ d7ed5dd16ec36fde5c9e2897f9e9e1f898a4c086c127e3d72d278a02c6f496ca  ./app/src/main
 20989868029c2ae6a8e7e266abe07b2469749ac569003bf3bbccbdba7e6b4028  ./app/src/main/java/com/zadmuslim/app2/AssetSource.kt
 6a1570597712ada3db449fb24d9a4a88d38371b23bc9dbbf83edb1b53ef9e698  ./app/src/main/java/com/zadmuslim/app2/AtomicIo.kt
 7f06eeb7e91ffd7c472f4296baeb9ec25b903c3344fc7465bbe1f7db8b9b4fb7  ./app/src/main/java/com/zadmuslim/app2/AutostartScreen.kt
-3c37b06fba62d9e7eeb208f8152fb0f5ddf44d2ebe4b2aab23ebce58cdb60719  ./app/src/main/java/com/zadmuslim/app2/AyahCardGenerator.kt
+d165e21e0846c505890156916f971e2a2b1757c6ab1abf724031f524bb63e1b4  ./app/src/main/java/com/zadmuslim/app2/AyahCardGenerator.kt
 4092a117d302c48530fb6038304a91344fd9f95bcd115ec38b2dc54a39dc8f94  ./app/src/main/java/com/zadmuslim/app2/AyahCompleteScreen.kt
 aad41598c18cbd6d114c227fed45bc5bc6bc758f39daba073fc3effd53365533  ./app/src/main/java/com/zadmuslim/app2/AyahNowScreen.kt
 60bf708164ecd5557b1dc734a159ac26829aac88d433a7fd907f3cd0f5cd6c69  ./app/src/main/java/com/zadmuslim/app2/AyahShareScreen.kt
@@ -801,7 +801,7 @@ cc099749712e2e4a2637ae6897b7650d7289e2c017481daff7307236b981a667  ./app/src/test
 71273794a88f36489ab223d9141eb061bc356c213141dc344c605bf40283b42f  ./app/src/test/java/com/zadmuslim/app2/AsdShipsTest.kt
 d8fc8dbe39c1d059eaa61c7360682789e4bbfb6ba754bbde17db15b511d4d6a3  ./app/src/test/java/com/zadmuslim/app2/AtomicIoRootTest.kt
 f5891e04b8d431a0a4270770f67781396fbc10f71ef4aebcb24b319f88320094  ./app/src/test/java/com/zadmuslim/app2/AtomicIoTest.kt
-35293bc6f60f1aafcb39962747ddc29aac60ea10e80aa3858eb16a1c86dee3ca  ./app/src/test/java/com/zadmuslim/app2/AyahCardTest.kt
+139a5139ba4cd9209a2772ced6699f6bf242ded5d3abc6ea0cc7b6798162a75c  ./app/src/test/java/com/zadmuslim/app2/AyahCardTest.kt
 d5dd80abcb63b12dc7fca2ccf0bd414c515d7572a089644fc22e5ee130d14031  ./app/src/test/java/com/zadmuslim/app2/AyahTapSlopTest.kt
 015b85564855e3e8fb541a9fd50258840acbf1784250de0cc5541bbe12fb118e  ./app/src/test/java/com/zadmuslim/app2/BJsonContractTest.kt
 f3c640775ac615e3dea675a94b0e5726a18c437126396330f1c7a340ac42630c  ./app/src/test/java/com/zadmuslim/app2/BackupCrossDeviceTest.kt

@@ -67,14 +67,19 @@ object AyahCardGenerator {
 
         val frame = runCatching {
             ctx.assets.open(MushafFrames.assetPath(spec.template)).use { BitmapFactory.decodeStream(it) }
-        }.getOrNull() ?: return CardResult.Failed("ملف الإطار مش موجود: " + MushafFrames.assetPath(spec.template))
+        }.getOrNull()
 
         val w = spec.size.w
         val h = spec.size.h
-        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val out = runCatching { Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888) }.getOrNull()
+            ?: return CardResult.Failed("مش قادر أجهّز مساحة الصورة")
         val c = Canvas(out)
-        c.drawColor(Color.WHITE)
-        c.drawBitmap(frame, null, android.graphics.Rect(0, 0, w, h), Paint(Paint.FILTER_BITMAP_FLAG))
+        if (frame != null) {
+            c.drawColor(Color.WHITE)
+            c.drawBitmap(frame, null, android.graphics.Rect(0, 0, w, h), Paint(Paint.FILTER_BITMAP_FLAG))
+        } else {
+            AyahFramePainter.draw(c, w, h, spec.template)
+        }
 
         val type = runCatching {
             Typeface.createFromAsset(ctx.assets, "fonts/KFGQPCUthmanicScriptHAFS.ttf")
@@ -153,4 +158,41 @@ object AyahCardGenerator {
         ctx.startActivity(Intent.createChooser(i, "مشاركة صورة الآية").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         true
     }.getOrDefault(false)
+}
+
+/** ألوان القوالب العشرة: ورق · إطار · ذهبي. تُستخدم لما ملف الإطار مش موجود. */
+internal val AYAH_FRAME_COLORS: Array<IntArray> = arrayOf(
+    intArrayOf(0xFFF6F1E4.toInt(), 0xFF1B2547.toInt(), 0xFFC9A227.toInt()),
+    intArrayOf(0xFFF7F2E6.toInt(), 0xFF0E3B33.toInt(), 0xFFD2B25E.toInt()),
+    intArrayOf(0xFFF8EFE2.toInt(), 0xFF4A1220.toInt(), 0xFFC58A5A.toInt()),
+    intArrayOf(0xFFF5F3EA.toInt(), 0xFF1E2A4A.toInt(), 0xFFB8B8C0.toInt()),
+    intArrayOf(0xFFEEF2F7.toInt(), 0xFF22304F.toInt(), 0xFFA8B6C8.toInt()),
+    intArrayOf(0xFFEFF5F3.toInt(), 0xFF14363B.toInt(), 0xFF9FB8AE.toInt()),
+    intArrayOf(0xFFF7EEF0.toInt(), 0xFF3A1C2A.toInt(), 0xFFC79AA6.toInt()),
+    intArrayOf(0xFFF2F4EA.toInt(), 0xFF2A331C.toInt(), 0xFFA8AE6E.toInt()),
+    intArrayOf(0xFFF4EFE2.toInt(), 0xFF1B2547.toInt(), 0xFFC9A227.toInt()),
+    intArrayOf(0xFFF3F3F1.toInt(), 0xFF2B2B2B.toInt(), 0xFFA9A9A9.toInt()),
+)
+/** يرسم إطار بالكود لما أصل PNG مش موجود — ورق + إطار مزدوج + أربع دوائر زوايا. */
+object AyahFramePainter {
+    fun draw(c: Canvas, w: Int, h: Int, template: Int) {
+        val col = AYAH_FRAME_COLORS[(template - 1).coerceIn(0, AYAH_FRAME_COLORS.size - 1)]
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        c.drawColor(col[0])
+        val band = w * 0.021f
+        p.style = Paint.Style.STROKE
+        p.color = col[1]
+        p.strokeWidth = band
+        c.drawRect(band / 2, band / 2, w - band / 2f, h - band / 2f, p)
+        p.color = col[2]
+        p.strokeWidth = band * 0.18f
+        c.drawRect(band * 1.6f, band * 1.6f, w - band * 1.6f, h - band * 1.6f, p)
+        p.style = Paint.Style.FILL
+        val r = band * 1.9f
+        for (cx in floatArrayOf(band * 1.6f, w - band * 1.6f)) {
+            for (cy in floatArrayOf(band * 1.6f, h - band * 1.6f)) {
+                c.drawCircle(cx, cy, r, p)
+            }
+        }
+    }
 }

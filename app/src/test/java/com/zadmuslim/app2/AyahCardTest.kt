@@ -54,4 +54,22 @@ class AyahCardTest {
     fun tenTemplates() {
         assertEquals(10, MushafFrames.COUNT)
     }
+
+    @Test
+    fun noAssetDeadEnd() {
+        assertFalse(src("AyahCardGenerator.kt").contains("CardResult.Failed(\"ملف الإطار"))
+    }
+
+    @Test
+    fun fallsBackToDrawnFrame() {
+        val s = src("AyahCardGenerator.kt")
+        assertTrue(s.contains("if (frame != null)"))
+        assertTrue(s.contains("AyahFramePainter.draw(c, w, h, spec.template)"))
+    }
+
+    @Test
+    fun onlyThreeFailurePaths() {
+        val s = src("AyahCardGenerator.kt")
+        assertEquals(3, Regex("CardResult[.]Failed[(]").findAll(s).count())
+    }
 }
