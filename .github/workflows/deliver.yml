@@ -88,10 +88,13 @@ jobs:
           LINK=$(echo "$RESP" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('data',{}).get('downloadPage',''))")
           echo "download page: $LINK"
           echo "link=$LINK" >> "$GITHUB_OUTPUT"
+          GUEST=$(echo "$RESP" | python3 -c "import sys,json; print(json.load(sys.stdin).get('data',{}).get('guestToken',''))")
+          echo "::add-mask::$GUEST"
+          echo "guest=$GUEST" >> "$GITHUB_OUTPUT"
 
       - name: Download it back with no cookies and compare
         if: steps.up.outputs.link != ''
-        run: python3 tools/gofile_roundtrip.py "${{ steps.up.outputs.link }}" OUT/zad-ship.apk OUT
+        run: python3 tools/gofile_roundtrip.py "${{ steps.up.outputs.link }}" OUT/zad-ship.apk OUT "${{ steps.up.outputs.guest }}"
 
       - name: Summary
         if: always()

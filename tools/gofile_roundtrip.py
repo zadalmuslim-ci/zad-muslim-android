@@ -1,7 +1,10 @@
 """Round-trip check for a gofile upload: resolve the direct link with no cookies, download it,
 compare sha256 + byte size with the file we uploaded.
 
-Usage: python3 tools/gofile_roundtrip.py <downloadPageUrl> <localFile> <outDir>
+Usage: python3 tools/gofile_roundtrip.py <downloadPageUrl> <localFile> <outDir> [guestToken]
+
+gofile gives every upload its own guest token in the upload response; the contents API only returns the
+file's direct link when that token is presented (the old shared web token stopped working).
 Exit 0 = match, 1 = mismatch or unverifiable (prints why).
 """
 import hashlib
@@ -29,12 +32,13 @@ def sha256(path):
 
 def main():
     page, local, out = sys.argv[1], sys.argv[2], sys.argv[3]
+    guest = sys.argv[4] if len(sys.argv) > 4 else ""
     os.makedirs(out, exist_ok=True)
     code = page.rstrip("/").split("/")[-1]
     print("content code:", code)
 
     direct = ""
-    for wt in (WT, ""):
+    for wt in ([guest] if guest else []) + [WT, ""]:
         url = "https://api.gofile.io/contents/%s" % code + (("?wt=" + wt) if wt else "")
         try:
             raw = get(url)
