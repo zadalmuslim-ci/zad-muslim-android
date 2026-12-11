@@ -85,7 +85,8 @@ import kotlin.math.roundToInt
 fun HomeScreen(defs: List<ScreenDef>, modifier: Modifier = Modifier, onOpen: (ScreenDef) -> Unit) {
     val d = ZadIdentity.current
     val theme = Theme22Material.active()
-    val p = v2Palette(d)
+    // ألوان (ج): نفس اللوحة اللي الرندرات اتعملت بيها، بدل لوحة السمة.
+    val p = SkinC.skinCPalette(theme.mode == "dark")
     val budget = rememberGlassBudget()
     val ctx = LocalContext.current
     val next = remember(Data.ready.value, ctx) { nextPrayer(ctx) }
@@ -101,7 +102,7 @@ fun HomeScreen(defs: List<ScreenDef>, modifier: Modifier = Modifier, onOpen: (Sc
     // المجموعات المفتوحة في «أقسام قابلة للطي». الافتراضي مفتوح: التخطيط بيقفل بإيد المستخدم،
     // مش بيخبّي محتوى من أول مرة.
     val folded = remember(pages.size) { mutableStateMapOf<Int, Boolean>() }
-    Box(modifier.fillMaxSize().background(v2Background(theme))) {
+    Box(modifier.fillMaxSize().background(SkinC.pal(theme.mode == "dark").bg)) {
         GlassBackdrop(budget, ZadSurface.blobs(theme), Modifier.fillMaxSize())
         LazyColumn(
             Modifier.fillMaxSize().testTag("home_scroller"),
@@ -121,6 +122,9 @@ fun HomeScreen(defs: List<ScreenDef>, modifier: Modifier = Modifier, onOpen: (Sc
                         day = PrayerTracker.today(),
                         dark = theme.mode == "dark",
                         fonts = rememberSkinCFonts(),
+                        onOpenWeek = {
+                            Registry.all().firstOrNull { it.id == "prayerWeek" }?.let { onOpen(it) }
+                        },
                     )
                 }
             }

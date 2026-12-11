@@ -40,9 +40,15 @@ class GharibCoverageTest {
         } else null
         BookPack.reader = r
         BookPack.gapReader = gr
+        // القارئ الحقيقي كان بيفضل مربوط بعد التست، فأي تست JVM بعديه (GharibTest) بيقرا باك حقيقي.
+        // ده اللي وقّف الطاقم: قراءة حاوية ١٩ ميجا من جوه تست وحدة. بنرجّع المصدر زي ما كان.
+        val savedSource = Gharib.source
+        Gharib.source = { p -> BookPack.volumeJs(p) }
         try {
             block()
         } finally {
+            Gharib.source = savedSource
+            Gharib.forget()
             BookPack.reader = null
             BookPack.gapReader = null
             r.close()
@@ -51,7 +57,6 @@ class GharibCoverageTest {
     }
 
     @Test fun measuresTheShippedGharibAgainstTheWholeQuran() = withPacks {
-        Gharib.source = { p -> BookPack.volumeJs(p) }
         Gharib.forget()
         val t0 = System.nanoTime()
         val entries = Gharib.load()

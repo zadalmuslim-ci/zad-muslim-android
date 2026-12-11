@@ -2458,6 +2458,33 @@ CLEAN["harmony_gate.py"] = (
 _G61_CANARY = {}
 
 
+def _code_chars(root):
+    """حجم كود التطبيق الفعلي (حروف) — صفر معناه الشجرة بلا كود، وأي بوابة بتدّعي إنها قاست
+    حاجة عن التطبيق بترجّع «غير مقيس» مش PASS. اتضافت 2026-12-11 بعد ما 7 بوابات عدّت
+    على شجرة كل ملفاتها صفر بايت."""
+    n = 0
+    for base in ("app/src/main", "core"):
+        d = os.path.join(root, base)
+        if not os.path.isdir(d):
+            continue
+        for q in glob.glob(os.path.join(d, "**", "*.kt"), recursive=True):
+            if "/build/" in q.replace("\\", "/"):
+                continue
+            try:
+                n += len(rd(q))
+            except Exception:
+                pass
+    return n
+
+
+def _no_code(root, gate):
+    """None + سبب لو الشجرة بلا كود — الواجهة الموحّدة اللي البوابات بترجّعها."""
+    if _code_chars(root) == 0:
+        return (None, "صفر حرف كود في الشجرة (app/src/main + core) — %s مش مقيسة، "
+                      "وPASS على كود فاضي تدليس" % gate)
+    return (False, "")
+
+
 def G61(root):
     """بوابة التناغم: الأداة موجودة، وبتقيس التلاتة، **وبتمسك عطل مزروع في كل واحدة**.
 
@@ -2466,6 +2493,9 @@ def G61(root):
     نتيجة الحقن بتتخزن بالمحتوى: الشجرة النظيفة بتتفحص ٦٠+ مرة في الـselftest، ومش معقول
     نعيد نفس الحقن كل مرة — نفس الأداة = نفس النتيجة.
     """
+    _g = _no_code(root, "G61")
+    if _g[0] is None:
+        return _g
     import hashlib
     import shutil
     import subprocess
@@ -4994,6 +5024,9 @@ CANARY["G96"] = ("__files__", [
 # ═══════════════════════════════════════════════════════════════════════════════
 def G97(root):
     """أي `onClick = {}` في كود التطبيق = زر ميت. والنص القرائي لازم يبقى كارت مش صف قابل للضغط."""
+    _g = _no_code(root, "G97")
+    if _g[0] is None:
+        return _g
     src = os.path.join(root, "app", "src", "main")
     if not os.path.isdir(src):
         return None, "مفيش app/src/main (N/A)"
@@ -5094,6 +5127,9 @@ def G98(root):
 # ─────────────────────────────────────────────────────────────────────────────────────────────
 def G99(root):
     """كل موديول له نداء مباشر من ملف تاني، أو مسجّل بالاسم كقرار في INTEGRATION_BASELINE.tsv."""
+    _g = _no_code(root, "G99")
+    if _g[0] is None:
+        return _g
     if _reach is None:
         return False, "reach_map مش موجود/مش بيتحمّل"
     # 2026-12-11 (red team، R20): شجرة بلا ملفات مصدر كانت بتطلع PASS — «كل موديول له مستهلك»
@@ -5361,6 +5397,9 @@ def G108(root):
     فحصت كل التسجيلات (٩٧) — ١٥ تسجيل بـ`extend` و٣٥ في القائمة الأولية كانوا خارج العدّ،
     وشرط الفشل `47 - 47` بيساوي صفر دايمًا فالبوابة ماكانتش تقدر تفشل. نفس نمط ciTest:
     تقرير أخضر وهو مش بيقيس. العدّ بقى على كل أشكال التسجيل، والفشل بقى ممكن فعلًا."""
+    _g = _no_code(root, "G108")
+    if _g[0] is None:
+        return _g
     src = rd(os.path.abspath(__file__))
     marker = 'if __name__ == "__main__":'
     if marker not in src:
@@ -5401,6 +5440,9 @@ GATES.append(("G108", "صفر بوابة ميتة: كل تسجيل قبل نقط
 # البوابة بتقرا نصوص التطبيق بس (كوتلن + res/values*) وبتفشل لو رجع أي زوج من قايمة
 # الأخطاء المؤكدة (spell_audit.EXACT ناقص الصيغ اللي ليها وجه ديني/قديم في REVIEW_MAP).
 def G85(root):
+    _g = _no_code(root, "G85")
+    if _g[0] is None:
+        return _g
     try:
         import ui_audit as _ua
     except BaseException as e:
@@ -5650,6 +5692,9 @@ CANARY["G113"] = ("__files__", [
 
 def G114(root):
     """cryptolab: مخبر تشفير على الـJVM بس — ممنوع أي موديول يشحنه أو كود التطبيق يستورده."""
+    _g = _no_code(root, "G114")
+    if _g[0] is None:
+        return _g
     d = os.path.join(root, "cryptolab")
     if not os.path.isdir(d):
         return False, "مجلد cryptolab مش موجود — البوابة عمياء"
@@ -5741,6 +5786,9 @@ CANARY["G102"] = ("__files__", [("tools/STATES_FLOOR.txt", "99\tارتفاع م�
 # selftest البوابة: ٧/٧ (نظيف · بحار الأنوار · الكافي للكليني · الكافي الحنبلي PASS · الجواب الكافي PASS ·
 # كتالوج ناقص الستة · كتالوج غايب).
 def G116(root):
+    _g = _no_code(root, "G116")
+    if _g[0] is None:
+        return _g
     import subprocess
     py = os.path.join(root, 'tools', 'gate', 'gate_sunni_sources.py')
     if not os.path.isfile(py):
