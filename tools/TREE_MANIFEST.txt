@@ -513,7 +513,7 @@ fc50e5fb1e5be0f90936e69c30596658819dd224687f4c87250ee497be6009c2  ./app/src/main
 bea3562b9acb8c40eb4aabbec8dbe773c0e6f3a5cdbab6b01d9479e54c7a3e22  ./app/src/main/java/com/zadmuslim/app2/ThemeV2.kt
 4b61fab15e95d2476282ee88e04889dd679cdf313851d2eb07b1410e4d881243  ./app/src/main/java/com/zadmuslim/app2/Themes22.kt
 d6a793566e36dc31785c183f84a49f545de9f671f33eb5b93e34d7eb5e710b7a  ./app/src/main/java/com/zadmuslim/app2/Themes22Screen.kt
-30705a22ea7924a6ab532f624951f8923cf2428a3f3dce89cd61660bc3b7ba08  ./app/src/main/java/com/zadmuslim/app2/Themes37.kt
+0f32995dae3d8e42600be190031f0d112a1cd94f9cd8ce91a521ac8adbd07552  ./app/src/main/java/com/zadmuslim/app2/Themes37.kt
 43ebf93848ff09077d97687dce093f1229aac05b3076081bbb13c6ac4945e07d  ./app/src/main/java/com/zadmuslim/app2/TirmidhiGrades.kt
 7fdb7ac909116bdda20c5d073260fd48ee78f4f1feac14ad7d8f951027fa201f  ./app/src/main/java/com/zadmuslim/app2/TopicIndex.kt
 ab991489451337c431f95e2edd6d666295c5b5e2fc4c770630bf1e52e255e1a6  ./app/src/main/java/com/zadmuslim/app2/TzOffset.kt
@@ -919,6 +919,7 @@ a2c6a3665f95f5201a797e185b65ee7f1ed639425e12953bf652c5f8b582735e  ./app/src/test
 575461a99a8ee4c839875cc33dff0b021552fdd982c44e26059688a16f16280d  ./app/src/test/java/com/zadmuslim/app2/MushafSourceCloseTest.kt
 b770a24efecab3e6beda538a51e70f00f36acf35aafe6bea4bb593e7a8fee5e6  ./app/src/test/java/com/zadmuslim/app2/MushafWordIntegrityTest.kt
 3684daddb0ba667245468985eb710a0c380232f7a8e20b0aee71ddb11d725022  ./app/src/test/java/com/zadmuslim/app2/NavDiagTest.kt
+9ec99a673491f74875688eba7c62899f64dba70754b1e2e97861ecca5c3aec64  ./app/src/test/java/com/zadmuslim/app2/NavShapeRenderTest.kt
 8a81477f3c902fce589a241dbb6b3c9a96fe7e196f9b02b6b79afbc0c2d8dd89  ./app/src/test/java/com/zadmuslim/app2/NavShapeTest.kt
 454daeb77696e94eae57d929788a1da2c21fba64be79e6e819c3ab0956096523  ./app/src/test/java/com/zadmuslim/app2/NotificationGateTest.kt
 274650652a5db46a25c2af098e6ca2a96a914ec17b8ff0c0ff73dd7961759fbf  ./app/src/test/java/com/zadmuslim/app2/OiBooksAssetTest.kt
