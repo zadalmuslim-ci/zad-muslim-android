@@ -3,6 +3,8 @@ package com.zadmuslim.app2
 import com.zadmuslim.app2.ui.Pad
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.layout.*
@@ -135,6 +137,8 @@ fun SurahScreen() {
             }
         }
     }
+    // التفسير بيتقرأ من الباك. قبل كده كان نص ثابت «غير منقول» بيظهر حتى لو النص موجود.
+    val tafsirBody = remember(menu, n) { menu?.let { Tafsir.dialogBody("jalalayn", n, it) } }
     val m = menu
     if (m != null) AlertDialog(
         onDismissRequest = { menu = null },
@@ -142,8 +146,12 @@ fun SurahScreen() {
         // لأن تحته نص)، والـcontainer شفاف عشان التعبئة تبان من طبقة الزجاج مش من لون Material الافتراضي.
         modifier = Modifier.zadFieldGlass(radiusDp = 22),
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
-        title = { Text("آية ${ar(m)}") },
-        text = { Text("التفسير غير منقول بعد في هذا الإصدار") },
+        title = { Text("آية ${ar(m)} · ${Tafsir.title("jalalayn")}") },
+        text = {
+            val body = tafsirBody
+            if (body.isNullOrBlank()) Text(Tafsir.NO_TAFSIR, Modifier.testTag("tafsir_none"))
+            else Text(body, Modifier.heightIn(max = dpx(360f)).verticalScroll(rememberScrollState()).testTag("tafsir_text"))
+        },
         confirmButton = {
             ZadTextButton({
                 toast = Store.setResume(n, m) ?: "حُفظت العلامة عند الآية ${ar(m)}"

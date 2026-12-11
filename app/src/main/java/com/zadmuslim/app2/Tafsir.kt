@@ -61,6 +61,12 @@ object Tafsir {
 
     fun text(id: String, surah: Int, ayah: Int): String? = book(id)?.map?.get("$surah:$ayah")
 
+    /** رسالة واحدة للآية اللي ملهاش مدخل، عشان الشاشة والتست يقروا نفس النص. */
+    const val NO_TAFSIR = "التفسير غير متاح لهذه الآية في هذا الإصدار"
+
+    /** نص التفسير للآية من الباك، أو null لو مفيش مدخل. الفراغ بيتعامل كغياب. */
+    fun dialogBody(id: String, surah: Int, ayah: Int): String? = text(id, surah, ayah)?.takeIf { it.isNotBlank() }
+
     /**
      * Every ayah of the surah, with its tafsir or null. A book that covers 6187 of 6236 ayahs used to make the screen
      * show a shorter surah than the one the user opened: the missing ayahs were filtered out instead of listed as
