@@ -283,9 +283,9 @@ object MushafPack {
                             ?: return Pair(State.Rejected("الحزمة المدمجة مش مقروءة"), null)
                         return Pair(State.Ready, r)
                     }
-                    return Pair(State.Broken(repairReason(again, lastRepair), lastRepair))
+                    return Pair(State.Broken(repairReason(again, lastRepair), lastRepair), null)
                 }
-                return Pair(State.Broken(repairReason(bad, lastRepair), lastRepair))
+                return Pair(State.Broken(repairReason(bad, lastRepair), lastRepair), null)
             }
             val r = openBundled(ctx, cacheBudget)
                 ?: return Pair(State.Rejected("الحزمة المدمجة مش مقروءة"), null)
