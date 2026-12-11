@@ -1,0 +1,25 @@
+{
+ "files": {
+  "app/src/main/assets/vol/data/arbaeen_sharh.js": "b75fd8e5e63e3e34ec48db4220de3c3c92689f1ac2fe66eda254b14084345915",
+  "app/src/main/assets/vol/data/asbab.js": "bb540a07d3f48be6fdd8401967ec3147323d12d36931c3cb7ba7d8d8fe08a1ab",
+  "app/src/main/assets/vol/data/bid/bid01.js": "c0167feaa37a8c3a4c855ddee5a491dacfcdfe44b08af31382f9c6f301a35957",
+  "app/src/main/assets/vol/data/bid/bid02.js": "3069af5792caed5664aa7d9bb6562796ae26fe78715b2d60eb9ae4483727a40a",
+  "app/src/main/assets/vol/data/bid/bid03.js": "500e79e373dbccc87a8a84392704dec8dfa090f076b57dcb165946514e29c7a3",
+  "app/src/main/assets/vol/data/bid/bid04.js": "724a8982c0d0aa3982469fcf214110a4a7ec3c5a204fdadaaf67c1b440b8d3cc",
+  "app/src/main/assets/vol/data/bid/bid05.js": "f9d75c346eef99f0ee141d29fad9ea84272da4d4f4eb19ef6255e083f566707a",
+  "app/src/main/assets/vol/data/bid/bid06.js": "d990e95b66f33740ab2b9efb6db3825fff4c69d1003b218dfa934d420352b99f",
+  "app/src/main/assets/vol/data/bid/bid07.js": "b522da895d936ba78194a72ab4fdb251c05234b02954cfd251866c881db534d0",
+  "app/src/main/assets/vol/data/bid/bid08.js": "eff62bb6073a54e5c404b119601e2a0a5335badc11f31f99c52076c86835caeb",
+  "app/src/main/assets/vol/data/bid/bid09.js": "cb50e8924d7128aae6883a28223f4e95ca718d2387e223e166a912a82e4de9be",
+  "app/src/main/assets/vol/data/bid/bid10.js": "453f775546381bb41a3e20b5d78c6bcb250ee1551c2080081f094acc9ebfe8bd",
+  "app/src/main/assets/vol/data/bid/bid11.js": "9807caa6b06f020eb88b4e30bf14e5765488e54249622d1da138afc199cdb37c",
+  "app/src/main/assets/vol/data/bid/bid12.js": "16d33ef41ba362f1873434399911c92677f9685a7c1ba3d49cb1a8b4805d3ee2",
+  "app/src/main/assets/vol/data/bid/bid13.js": "c6f6fd5fb598de9ae5caae09d485d45f18233fb773cc17d64ec5c9563acaabb6",
+  "app/src/main/assets/vol/data/bid/bid14.js": "a7e303d26b62baa0d72791a7fadd4aae6447438d280fe6daf58d2c9ebb7e11f0",
+  "app/src/main/assets/vol/data/had_arbaeen.js": "58b24d94f2ed43174a92a7da6807017d53c19dc811c3db31a323b91e787f6f72",
+  "app/src/main/assets/vol/data/mutun.js": "95c1f2d011261fea1f8674dfce0d6c203c1797180d38e566326bc3754e8cc528",
+  "app/src/main/assets/vol/data/qis.js": "55578aa71e3256957713ab4e3a437d2b8d06481883a4e7d2132e09df39704785"
+ },
+ "packs": {},
+ "schema": "spell-pins/2"
+}
