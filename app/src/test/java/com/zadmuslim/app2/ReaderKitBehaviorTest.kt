@@ -75,17 +75,8 @@ class ReaderKitBehaviorTest {
         assertEquals(0x12, BiometricLock.authenticators())   // BIOMETRIC_STRONG or DEVICE_CREDENTIAL
     }
 
-    // ───── ٧ · عارض الصفحات ─────
-    @Test fun pageViewerCachesOnePageAndClampsTheZoom() {
-        assertEquals(3_499_200L, PageViewer.pageBytes())                 // ١٠٨٠×١٦٢٠×٢ بايت
-        assertEquals(PageViewer.pageBytes(), PageViewer.cacheBytes())     // صفحة واحدة في الذاكرة
-        assertEquals(1f, PageViewer.clampScale(0.2f), 0.0001f)
-        assertEquals(4f, PageViewer.clampScale(9f), 0.0001f)
-        assertEquals(1160f, PageViewer.maxOffsetPx(1000, 2f), 0.0001f)
-        assertEquals(0f, PageViewer.maxOffsetPx(5000, 1f), 0.0001f)      // صورة أصغر من الشاشة ما بتتسحبش
-    }
 
-    // ───── ٨ · المسطرة ─────
+    // ───── ٧ · المسطرة ─────
     @Test fun theRulerBandIsOnePointSixLinesAndStaysOnScreen() {
         assertEquals(160f, Ruler.band(100f), 0.0001f)
         assertEquals(0f, Ruler.top(-50f, 1000f, 100f), 0.0001f)
@@ -93,7 +84,7 @@ class ReaderKitBehaviorTest {
         assertEquals(500f, Ruler.top(500f, 1000f, 100f), 0.0001f)
     }
 
-    // ───── ٩ · وضعا الورق والحبر ─────
+    // ───── ٨ · وضعا الورق والحبر ─────
     @Test fun readerModesMeetTheContrastFloor() {
         val ink = ReaderModes.contrast(ReaderModes.INK.ink, ReaderModes.INK.bg)
         val paper = ReaderModes.contrast(ReaderModes.PAPER.ink, ReaderModes.PAPER.bg)
@@ -102,7 +93,7 @@ class ReaderKitBehaviorTest {
         assertTrue("الحبر لازم يبقى أعلى تباين من الورق", ink > paper)
     }
 
-    // ───── ١٠ · تبويبات المكتبة ─────
+    // ───── ٩ · تبويبات المكتبة ─────
     @Test fun libTabsKeepTheChoiceInsideTheThreeTabs() {
         assertEquals(3, LibTabs.COUNT)
         assertEquals(3, LibTabs.LABELS.size)

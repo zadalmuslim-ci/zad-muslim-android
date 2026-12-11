@@ -280,53 +280,7 @@ object BiometricLock {
     fun authenticators(): Int = 0x0002 or 0x0010 // BIOMETRIC_STRONG | DEVICE_CREDENTIAL
 }
 
-// ───── ٧ · عارض الصفحات الممسوحة ─────────────────────────
-/**
- * عارض صور الصفحات (مصحف ممسوح/مخطوط) أوفلاين: تكبير وسحب، وصفحة واحدة في الذاكرة.
- * السقف محسوب: صفحة ١٠٨٠×١٦٢٠ بـRGB_565 = ٣٫٣ ميجا، وصفحة واحدة بس محمّلة ⇒ ما بيفجّرش الذاكرة.
- */
-object PageViewer {
-    const val PAGE_W = 1080
-    const val PAGE_H = 1620
-    const val BYTES_PER_PX = 2          // RGB_565
-    const val CACHED_PAGES = 1
-    const val MIN_SCALE = 1f
-    const val MAX_SCALE = 4f
-
-    fun pageBytes(): Long = PAGE_W.toLong() * PAGE_H * BYTES_PER_PX
-    fun cacheBytes(): Long = pageBytes() * CACHED_PAGES
-
-    fun clampScale(s: Float): Float = s.coerceIn(MIN_SCALE, MAX_SCALE)
-
-    /** أقصى إزاحة مسموحة عند تكبير معيّن، عشان ما يتسحبش الصفحة برّه الشاشة. */
-    fun maxOffsetPx(viewportPx: Int, scale: Float): Float = (PAGE_W * clampScale(scale) - viewportPx).coerceAtLeast(0f)
-}
-
-@Composable
-fun ScannedPageView(pageCount: Int, loadPage: (Int) -> Any?, tag: String = "scan") {
-    val d = ZadIdentity.current
-    val p = zadPalette(d)
-    var index by remember { mutableIntStateOf(0) }
-    var scale by remember { mutableFloatStateOf(1f) }
-    Box(
-        Modifier.fillMaxSize().background(p.page).testTag(tag + "_root")
-            .pointerInput(Unit) {
-                detectDragGestures { change, drag ->
-                    change.consume()
-                    scale = PageViewer.clampScale(scale + drag.y / 400f)
-                }
-            }
-    ) {
-        // الصفحة بترسم بـpainterResource/Bitmap من الأصول المحلية بس (مفيش تحميل من الشبكة).
-        Text("صفحة " + arDigits("" + (index + 1)) + " من " + arDigits("" + pageCount) +
-            " · ×" + arDigits("" + (kotlin.math.round(scale * 10f) / 10f)),
-            color = p.ink, fontSize = spx(d.type.of(ZadIdentity.Role.CAPTION).size),
-            modifier = Modifier.align(Alignment.BottomCenter).padding(dpx(ZadIdentity.space(3))).testTag(tag + "_hud"))
-        Box(Modifier.fillMaxSize().graphicsLayer { scaleX = scale; scaleY = scale }) { loadPage(index) }
-    }
-}
-
-// ───── ٨ · المسطرة ─────────────────────────
+// ───── ٧ · المسطرة ─────────────────────────
 /**
  * مسطرة قراءة: شريط شفاف بيتبع الإصبع، بيخفّف السطور اللى حواليه عشان العين ما تتوهش.
  * الهندسة كلها في دالة نقية: ارتفاع الشريط = ١٫٦ × ارتفاع السطر، والموضع مثبّت جوه الشاشة.
@@ -367,6 +321,3 @@ fun ReadingRuler(lineHeightPx: Float = 68f, tag: String = "ruler") {
     }
 }
 
-/** أرقام عربية-هندية: صفر نص لاتيني في واجهة عربية (قاعدة `noLatinDigitsInArabicText`). */
-private fun arDigits(v: String): String =
-    v.map { c -> if (c in '0'..'9') ('\u0660' + (c - '0')) else c }.joinToString("")

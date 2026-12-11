@@ -154,15 +154,12 @@ fun ContentScreen(id: String) {
     var dual by remember(id) { mutableStateOf(false) }
     var ruler by remember(id) { mutableStateOf(false) }
     var noteText by remember(id) { mutableStateOf(Notes.read(id, "screen")) }
-    // الأربعة اللى كانت ناقصة + مفتاح القفل + عارض الصفحات
+    // الأربعة اللى كانت ناقصة + مفتاح القفل
     var paper by remember(id) { mutableStateOf(false) }
     var inkMode by remember(id) { mutableStateOf(false) }
-    var scan by remember(id) { mutableStateOf(false) }
     var lockOn by remember(id) { mutableStateOf(BiometricLock.enabled()) }
     var noteState by remember(id) { mutableStateOf("") }
     val speaker = remember(id) { Speaker(ctx) }
-    // مفيش مصدر صفحات ممسوحة في هذه النسخة، فالمدخل بيظهر حالة فاضية صادقة بدل صفحة وهمية.
-    val scanCount = 0
     DisposableEffect(id) { onDispose { speaker.release() } }
     val scope = rememberCoroutineScope()
     val shown = remember(id, q) { SnapReader.hits(all, q) }
@@ -238,18 +235,6 @@ fun ContentScreen(id: String) {
             }
         }
     }
-    val scanPane: @Composable () -> Unit = {
-        Column(Modifier.fillMaxSize().padding(Pad.s12)) {
-            Text("الصفحات الممسوحة", color = ink, fontSize = Type.caption,
-                modifier = Modifier.testTag("cs_scan_title"))
-            if (scanCount > 0) {
-                ScannedPageView(pageCount = scanCount, loadPage = { null }, tag = "cs_scan_view")
-            } else {
-                Text("لا توجد نسخة ممسوحة محفوظة لهذه الشاشة.", color = ink, fontSize = Type.caption,
-                    modifier = Modifier.testTag("cs_scan_empty"))
-            }
-        }
-    }
     Column(Modifier.fillMaxSize().background(bg).testTag("cs_root")) {
         Text("نص محفوظ من العرض القديم. الأزرار داخل النص ليست عناصر تفاعلية، والأدوات المتاحة هنا تخص القراءة فقط.", color = ink, fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.CAPTION)), modifier = Modifier.padding(dpx(ZadIdentity.space(3))).testTag("cs_archive_notice"))
         if (all.size == 1 && all[0] == SnapReader.FALLBACK) {
@@ -302,11 +287,7 @@ fun ContentScreen(id: String) {
             searchLabel = "بحث داخل الشاشة",
             searchPad = dpx(ZadIdentity.space(3)),
             countLine = "${shown.size} من ${all.size} سطرًا" + if (book) " · علامة محفوظة" else "",
-        ) {
-            ZadTextButton(onClick = { scan = !scan }, modifier = Modifier.testTag("cs_scan")) {
-                Text("صفحات", color = ink, fontSize = Type.body)
-            }
-        }
+        )
         Box(Modifier.fillMaxSize()) {
             when {
                 dual -> DualReader(tag = "cs_dual_panes", left = { textPane() }, right = { notePane() })
@@ -315,7 +296,6 @@ fun ContentScreen(id: String) {
                     onOpen = { i -> scope.launch { list.scrollToItem((i * secLen).coerceIn(0, (all.size - 1).coerceAtLeast(0))) } }
                 )
                 note -> notePane()
-                scan -> scanPane()
                 else -> textPane()
             }
             if (ruler) ReadingRuler(lineHeightPx = 68f, tag = "cs_ruler_view")
