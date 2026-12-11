@@ -1,0 +1,6 @@
+# بصمة فهرس البحث المشحون — بيتحقق منها `python3 tools/search_index_build.py --tree . --check`.
+# أي تغيير في SearchNorm أو في تقطيع الكوربس من غير إعادة بناء = DRIFT و exit 1.
+# المستندات 304,599 · مصطلحات 126,954 · الفهرس 14,341,492 بايت · gzip 5,745,389 بايت.
+67e1d6e6b34ada9344be94fbb2b8689c  oi_search.idx
+caa614faa5e7e34e17749e72f0129cb1  oi_search.idx.gz
+8fb3d9b1a33743243bf8197d47b813b5  docs.tsv
