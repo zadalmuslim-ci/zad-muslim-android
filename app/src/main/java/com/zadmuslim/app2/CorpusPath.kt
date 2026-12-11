@@ -19,7 +19,7 @@ object CorpusPath {
      */
     private val envCorpus: String? = System.getenv("ZAD_CORPUS")?.takeIf { it.isNotBlank() && File(it).isFile }
 
-    val SHIPPED: String get() = envCorpus ?: TestPaths.ref("zad_corpus.pack").path
+    val SHIPPED: String get() = envCorpus ?: "testdata/zad_corpus.pack"
 
     private val override: String? = System.getProperty("zad.corpus")?.takeIf { it.isNotBlank() }
 
