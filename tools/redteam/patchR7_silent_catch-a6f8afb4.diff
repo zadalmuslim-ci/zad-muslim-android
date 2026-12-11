@@ -1,0 +1,25 @@
+--- a/app/src/main/java/com/zadmuslim/app2/FridayScheduler.kt
++++ b/app/src/main/java/com/zadmuslim/app2/FridayScheduler.kt
+@@ -60,7 +60,7 @@
+             .setContentIntent(open)
+             .setAutoCancel(true)
+             .build()
+-        try { nm.notify(REQ, n) } catch (e: Exception) { /* FailClosed: التنبيه ليس حرجًا */ }
++        try { nm.notify(REQ, n) } catch (e: Exception) { ErrLog.log("FRIDAY", "notify failed: " + e.javaClass.simpleName + ": " + (e.message ?: "").take(120)) }
+     }
+ }
+ 
+--- a/tools/gates.py
++++ b/tools/gates.py
+@@ -419,7 +419,10 @@
+             seen.add(tag)
+             if not body.strip():                          # فاضي فعلًا
+                 n+=1; where.append(tag); continue
+-            if re.search(r'failclosed', body, re.I):      # تعليق بسبب مسجّل (اصطلاح الشجرة نفسه)
++            # 2026-12-11 (red team، عيب B): الكلمة لوحدها كانت عذرًا، فـ`catch { /* failclosed */ }`
++            # بيعدّي بلا سجل والعيب بيعيش (FridayScheduler.kt:63 كان مثالًا حيًّا). العذر دلوقتي مشروط
++            # بإن الاستثناء يتسجل فعلًا في نفس الـcatch.
++            if re.search(r'failclosed', body, re.I) and ('ErrLog' in body or 'Log.' in body):
+                 allowed.append(tag); continue
+             n+=1; where.append(tag)                       # تعليق بلا سبب مسجّل
+     if scanned == 0:

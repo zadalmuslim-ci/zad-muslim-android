@@ -1,0 +1,101 @@
+--- a/app/src/main/java/com/zadmuslim/app2/MainActivity.kt
++++ b/app/src/main/java/com/zadmuslim/app2/MainActivity.kt
+@@ -650,7 +650,7 @@
+ private fun snap(block: () -> Unit) {
+     try { androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot { block() } } catch (t: Throwable) { block() }
+ }
+-object Data { val ready = androidx.compose.runtime.mutableStateOf(false); val loadFailed = androidx.compose.runtime.mutableStateOf(false); val failedFiles = androidx.compose.runtime.mutableStateOf(0); var content: Map<*, *> = emptyMap<Any, Any>(); var cities: List<*> = emptyList<Any>(); var riyad: Map<*, *> = emptyMap<Any, Any>(); var emergency: List<*> = emptyList<Any>(); var ws: List<zadcore.WsEntry> = emptyList(); var quran: List<Surah> = emptyList(); var pages: List<IntArray> = emptyList(); var juz: List<IntArray> = emptyList(); var asma: List<*> = emptyList<Any>(); var azkar: Map<*, *> = emptyMap<Any, Any>(); var dua: Map<*, *> = emptyMap<Any, Any>(); lateinit var hij: Hijri.Table }
++object Data { val ready = androidx.compose.runtime.mutableStateOf(false); val loadFailed = androidx.compose.runtime.mutableStateOf(false); val failedFiles = androidx.compose.runtime.mutableStateOf(0); @Volatile var content: Map<*, *> = emptyMap<Any, Any>(); @Volatile var cities: List<*> = emptyList<Any>(); @Volatile var riyad: Map<*, *> = emptyMap<Any, Any>(); @Volatile var emergency: List<*> = emptyList<Any>(); @Volatile var ws: List<zadcore.WsEntry> = emptyList(); @Volatile var quran: List<Surah> = emptyList(); @Volatile var pages: List<IntArray> = emptyList(); @Volatile var juz: List<IntArray> = emptyList(); @Volatile var asma: List<*> = emptyList<Any>(); @Volatile var azkar: Map<*, *> = emptyMap<Any, Any>(); @Volatile var dua: Map<*, *> = emptyMap<Any, Any>(); @Volatile lateinit var hij: Hijri.Table }
+ 
+ 
+ 
+--- a/app/src/main/java/com/zadmuslim/app2/Security.kt
++++ b/app/src/main/java/com/zadmuslim/app2/Security.kt
+@@ -521,6 +521,7 @@
+     fun write(name: String, plain: ByteArray): Boolean = commit(name, plain, "enc-write")
+ 
+     private fun commit(name: String, plain: ByteArray, tag: String): Boolean {
++        if (!ready) return false
+         if (!nameOk(name)) { ErrLog.log("STATE", tag + ": refused name " + LogRedact.clean(name).take(80)); return false }
+         if (SafeMode.on || KeyHolder.readOnly) return false
+         val key = diskName(name)
+@@ -546,6 +547,9 @@
+     }
+     /** 2026-12-11: الـAAD هو اسم الملف (F4)، والعدّاد جوّه البلوب (F4)، والفشل بيتحفظ وبيتسجل (F11). */
+     fun read(name: String): ByteArray? {
++        // 2026-12-11 (red team): `dir` هو lateinit؛ أي نداء قبل init كان بيرمي
++        // UninitializedPropertyAccessException بدل ما يرجّع «مفيش حالة».
++        if (!ready) return null
+         /* 2026-12-11 (red team، المصرف التالت، كان مفتوح لحد هنا): الحراسة كانت على `commit` بس. `read`
+            كانت لسه بتحوّل الاسم مسارًا: `read("../zad_corpus.pack")` بيفتح ملف بره المجلد، والاسم المتخزن
+            في `stale/` محمي، لكن **المصدر** مش محمي — ولما الفك يفشل `keepStale` بينقل الملف من مكانه.
+--- a/app/src/main/java/com/zadmuslim/app2/Packs.kt
++++ b/app/src/main/java/com/zadmuslim/app2/Packs.kt
+@@ -108,7 +108,7 @@
+         val parsed = if (m.isFile) Guard.safe("manifest:" + id, null as Map<String, String>?) {
+             SafeRead.bytesOrNull(m, SafeRead.MAX_MANIFEST)?.let { zpk.ZpkReader.parseManifest(it.toString(Charsets.US_ASCII)) }
+         } else null
+-        if (parsed == null) { ErrLog.log("PACKS", "no usable manifest for $id — pack not opened"); error = PackFault.MANIFEST; return@packTry null }
++        if (parsed == null) { ErrLog.log("PACKS", "no usable manifest for $id — pack not opened"); error = PackFault.MANIFEST; runCatching { r.close() }; return@packTry null }
+         r.setManifest(parsed)
+         r
+     }
+--- a/tools/gates.py
++++ b/tools/gates.py
+@@ -4453,7 +4453,7 @@
+     spec = os.path.join(root, "app", "src", "main", "java", "com", "zadmuslim", "app2", "DesignSpec.kt")
+     real = os.path.isfile(spec) and "TOUCH_TARGET_DP" in rd(spec)
+     if not real:
+-        return True, "عطل مزروع اتمسك · الشجرة دي صناعية فمفيش قياس حقيقي هنا"
++        return None, "الشجرة دي صناعية: البوابة مزروعة عمدًا، مفيش قياس حقيقي — N/A مش PASS"
+     r2 = subprocess.run([sys.executable, tool, root, "--only", cid], capture_output=True, text=True)
+     line = [l for l in (r2.stdout or "").splitlines() if l.startswith(cid)]
+     detail = line[0].split("—", 1)[-1].strip() if line else ""
+@@ -4564,7 +4564,7 @@
+     spec = os.path.join(root, "app", "src", "main", "java", "com", "zadmuslim", "app2", "DesignSpec.kt")
+     _need = ("PAGE_TEXT_W_F", "PAGE_TEXT_TOP_F", "PAGE_INSET_DP", "PAGE_PAD_DP", "PAGE_BOX_H_F", "ROW_MIN_DP")
+     if not (os.path.isfile(spec) and all(n in rd(spec) for n in _need)):
+-        return True, "٦ أعطال مزروعة اتمسكت · الشجرة دي صناعية فمفيش قياس حقيقي هنا"
++        return None, "الشجرة دي صناعية: ٦ أعطال مزروعة، مفيش قياس حقيقي — N/A مش PASS"
+     r2 = subprocess.run([sys.executable, tool, root], capture_output=True, text=True)
+     lines = [l for l in (r2.stdout or "").splitlines() if l[:2] in _HERO_IDS]
+     if r2.returncode != 0:
+@@ -4685,7 +4685,7 @@
+     bak = os.path.join(root, "app", "src", "main", "java", "com", "zadmuslim", "app2", "Backup.kt")
+     if not (os.path.isfile(bak) and "decodeLenient" in rd(bak)):
+         # شجرة صناعية مفيهاش مسار الترحيل: الحقن هنا بيختبر ملفات ناقصة مش السلوك.
+-        return True, "الشجرة دي صناعية فمفيش قياس حقيقي هنا (الأداة بتقيس الأربع ملفات كاملة)"
++        return None, "الشجرة دي صناعية: الأداة بتقيس الأربع ملفات كاملة، مفيش قياس — N/A مش PASS"
+     for cid in _BAK_IDS:
+         r = subprocess.run([sys.executable, tool, root, "--inject", cid], capture_output=True, text=True)
+         if r.returncode != 0:
+@@ -4746,7 +4746,7 @@
+             return False, "عطل مزروع %s مش متمسك: %s" % (cid, last[-1][:140] if last else "")
+     haptic = os.path.join(root, "app", "src", "main", "java", "com", "zadmuslim", "app2", "ZadHaptic.kt")
+     if not (os.path.isfile(haptic) and "ZadBottomAction" in rd(haptic)):
+-        return True, "٤ أعطال مزروعة اتمسكت · الشجرة دي صناعية فمفيش قياس حقيقي هنا"
++        return None, "الشجرة دي صناعية: ٤ أعطال مزروعة، مفيش قياس حقيقي — N/A مش PASS"
+     r2 = subprocess.run([sys.executable, tool, root], capture_output=True, text=True)
+     lines = [l for l in (r2.stdout or "").splitlines() if l[:2] in _CTA_IDS]
+     if r2.returncode != 0:
+@@ -4811,7 +4811,7 @@
+         return False, "الأداة ناقصة: " + " · ".join(missing or ["--inject"])
+     audit = os.path.join(root, "app", "src", "main", "java", "com", "zadmuslim", "app2", "BatteryAudit.kt")
+     if not (os.path.isfile(audit) and "object BatteryAudit" in rd(audit)):
+-        return True, "الشجرة دي صناعية فمفيش قياس حقيقي هنا (الأداة بتقيس BatteryAudit كامل)"
++        return None, "الشجرة دي صناعية: الأداة بتقيس BatteryAudit كامل، مفيش قياس — N/A مش PASS"
+     for cid in _BAT_IDS:
+         r = subprocess.run([sys.executable, tool, root, "--inject", cid], capture_output=True, text=True)
+         if r.returncode != 0:
+@@ -4945,6 +4945,11 @@
+     """كل موديول له نداء مباشر من ملف تاني، أو مسجّل بالاسم كقرار في INTEGRATION_BASELINE.tsv."""
+     if _reach is None:
+         return False, "reach_map مش موجود/مش بيتحمّل"
++    # 2026-12-11 (red team، R20): شجرة بلا ملفات مصدر كانت بتطلع PASS — «كل موديول له مستهلك»
++    # على صفر موديول مش قياس. N/A، مش نجاح.
++    import glob as _glob
++    if not _glob.glob(os.path.join(root, "**", "*.kt"), recursive=True):
++        return None, "مفيش ملفات .kt في الشجرة — N/A مش PASS"
+     return _reach.gate_direct(root)
+ 
+ 

@@ -1,0 +1,29 @@
+--- a/tools/gates.py
++++ b/tools/gates.py
+@@ -1324,6 +1324,13 @@
+             _plant_bad_pack(b2)
+         elif fname == "__shadow__":
+             _plant_shadow(b2)
++        elif fname == "__append__":
++            # 2026-12-11 (red team): كاناري بالبنية — بيلزق سطر/نداء جديد بدل ما يدوّر على نص قديم
++            # بيموت أول ما الكود يتصلّح (G97 كان كده: النص `tag = "autostart_open",` راح).
++            _rel, _txt = text
++            _fp = os.path.join(b2, _rel)
++            _cur = open(_fp, encoding="utf-8").read() if os.path.isfile(_fp) else ""
++            open(_fp, "w", encoding="utf-8").write(_cur + _txt)
+         elif fname == "__edit__":
+             # كاناري تعديل: (مسار نسبي، القديم، الجديد) على fixture موجود — مش كتابة ملف من الأول
+             for rel, old, new in text:
+@@ -4968,8 +4975,10 @@
+ 
+ 
+ GATES.append(("G97", "صفر زر ميت", G97))
+-CANARY["G97"] = ("__edit__", [("app/src/main/java/com/zadmuslim/app2/AutostartScreen.kt",
+-                             'tag = "autostart_open",', 'tag = "autostart_open", onClick = {},')])
++# كاناري بالبنية: زر ميت ملزوق في آخر الملف، مش نص قديم بيدوّر عليه.
++CANARY["G97"] = ("__append__", ("app/src/main/java/com/zadmuslim/app2/AutostartScreen.kt",
++                                "\n// canary (red team): زر ميت ملزوق بالبنية\n"
++                                "private fun canaryDeadButton() { Button(onClick = {}) { } }\n"))
+ 
+ 
+ def G98(root):
