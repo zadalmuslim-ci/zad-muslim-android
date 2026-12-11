@@ -1,0 +1,512 @@
+[
+ {
+  "file": "azkar.js",
+  "markers": {},
+  "char_fixes": 0,
+  "skipped": [
+   [
+    "context_mismatch",
+    "ُ"
+   ],
+   [
+    "context_mismatch",
+    "ُ"
+   ]
+  ],
+  "strings_before": 2687,
+  "strings_after": 2687,
+  "keys_before": 1517,
+  "keys_after": 1517,
+  "bytes_before": 147433,
+  "bytes_after": 147433,
+  "sha_before": "78770fc46f0299267523acf06608ef9d117c651a6486291acc3147a9c09b6c1d",
+  "sha_after": "78770fc46f0299267523acf06608ef9d117c651a6486291acc3147a9c09b6c1d",
+  "shapes_ok": true
+ },
+ {
+  "file": "bzd_index.js",
+  "markers": {},
+  "char_fixes": 4,
+  "skipped": [
+   [
+    "context_mismatch",
+    "ُيقال"
+   ],
+   [
+    "double_unsure",
+    "البََيِّعان\t158784\t238990\t2\t16515\tfatha+"
+   ],
+   [
+    "double_unsure",
+    "دَْين؟"
+   ],
+   [
+    "double_unsure",
+    "وسَْبْق"
+   ],
+   [
+    "double_unsure",
+    "مُحْرًِما"
+   ]
+  ],
+  "strings_before": 17015,
+  "strings_after": 17015,
+  "keys_before": 4,
+  "keys_after": 4,
+  "bytes_before": 692950,
+  "bytes_after": 692942,
+  "sha_before": "f9e6d04eae184119eec563f22239b2ccf4570c4a406985ed2940b3e0ff3397d4",
+  "sha_after": "3d84cbb731f74f62babb71a73e80554d54aba5497dcae095e5402bc0b0bc727f",
+  "shapes_ok": true
+ },
+ {
+  "file": "bzn_index.js",
+  "markers": {},
+  "char_fixes": 1,
+  "skipped": [
+   [
+    "double_unsure",
+    "مقسطاًَ"
+   ]
+  ],
+  "strings_before": 36824,
+  "strings_after": 36824,
+  "keys_before": 4,
+  "keys_after": 4,
+  "bytes_before": 1497970,
+  "bytes_after": 1497968,
+  "sha_before": "030866f7769daa3535a48009d2a0f6904cdad3e388ef8a3cab5791b92866ea46",
+  "sha_after": "fb039136a4ae29ab597af9a40b392b04a00ed93a5cb78bd3050d5a96767cffa6",
+  "shapes_ok": true
+ },
+ {
+  "file": "content1.js",
+  "markers": {},
+  "char_fixes": 1,
+  "skipped": [],
+  "strings_before": 135,
+  "strings_after": 135,
+  "keys_before": 0,
+  "keys_after": 0,
+  "bytes_before": 34464,
+  "bytes_after": 34462,
+  "sha_before": "73012ec2c65e578703c2f886a7ccbec840d9b8ed3205e2418db9672df3be01d3",
+  "sha_after": "099d9c1b22cb33a4891c8d8cf945e8a0bcd617f29fd2179861d00510f291c26c",
+  "shapes_ok": true
+ },
+ {
+  "file": "had_arbaeen.js",
+  "markers": {},
+  "char_fixes": 1,
+  "skipped": [],
+  "strings_before": 51,
+  "strings_after": 51,
+  "keys_before": 5,
+  "keys_after": 5,
+  "bytes_before": 43662,
+  "bytes_after": 43660,
+  "sha_before": "2b3853f323c52b37051932dede6cbd95feab81f49a90171e756590513b9e38fa",
+  "sha_after": "e4b6efb55e81ab2011d7d550aa8529798c6989960d013eccdc6c7bed2189347f",
+  "shapes_ok": true
+ },
+ {
+  "file": "oi_index.js",
+  "markers": {},
+  "char_fixes": 2,
+  "skipped": [],
+  "strings_before": 492354,
+  "strings_after": 492354,
+  "keys_before": 3239,
+  "keys_after": 3239,
+  "bytes_before": 19353053,
+  "bytes_after": 19353049,
+  "sha_before": "27160e29d4842642dd287a8832b528d80ce0fdf7f20a74448396e06475f13918",
+  "sha_after": "60ea2c5079a6e0fba9d71f1c36a31b16cfee29e32ca9de31c3fa7713a78355f2",
+  "shapes_ok": true
+ },
+ {
+  "file": "riyad.js",
+  "markers": {},
+  "char_fixes": 1,
+  "skipped": [
+   [
+    "no_stray_near",
+    "ِ"
+   ]
+  ],
+  "strings_before": 12793,
+  "strings_after": 12793,
+  "keys_before": 8529,
+  "keys_after": 8529,
+  "bytes_before": 1500834,
+  "bytes_after": 1500832,
+  "sha_before": "988751c10aaee26048e4420e551b058e8ca56823ded5daf8551d540de8274ed6",
+  "sha_after": "3953e635e056eeb0ea0b2df05b803c4a0675ae86ea6f8eaec8935fb4c7621703",
+  "shapes_ok": true
+ },
+ {
+  "file": "vol/data/arbaeen_sharh.js",
+  "markers": {},
+  "char_fixes": 11,
+  "skipped": [
+   [
+    "no_stray_near",
+    "ُ"
+   ],
+   [
+    "context_mismatch",
+    "َ}"
+   ],
+   [
+    "no_stray_near",
+    "ٍ}"
+   ],
+   [
+    "no_stray_near",
+    "ٍ}"
+   ],
+   [
+    "no_stray_near",
+    "ٍ}[الحشر:"
+   ],
+   [
+    "double_unsure",
+    "سُْبحَان"
+   ],
+   [
+    "double_unsure",
+    "قُِبلَ"
+   ],
+   [
+    "double_unsure",
+    "تُؤِْمُنوا"
+   ],
+   [
+    "double_unsure",
+    "المسِْلمِينَ"
+   ],
+   [
+    "double_unsure",
+    "مُعْتَِقداً"
+   ]
+  ],
+  "strings_before": 168,
+  "strings_after": 168,
+  "keys_before": 84,
+  "keys_after": 84,
+  "bytes_before": 136993,
+  "bytes_after": 136971,
+  "sha_before": "5a99afdbbcb4b48f88623d85c42583a386070d768f73dbbfc45061e7434c9a5d",
+  "sha_after": "136ceb691dc85d7aa7e3e56eceb35772999aa9c5bf15ac119c71007609ada1a5",
+  "shapes_ok": true
+ },
+ {
+  "file": "vol/data/bid/bid01.js",
+  "markers": {},
+  "char_fixes": 9,
+  "skipped": [],
+  "strings_before": 114,
+  "strings_after": 114,
+  "keys_before": 0,
+  "keys_after": 0,
+  "bytes_before": 937419,
+  "bytes_after": 937258,
+  "sha_before": "c995cdf25b1754fe081fe0aeb48e27b5ca34c6f30a13147cf0c1940217bcb94a",
+  "sha_after": "f8a04deef678cd4bb28326272f7bd5ed911374fbe0dc4f9e1465c5bebdd021d7",
+  "shapes_ok": true
+ },
+ {
+  "file": "vol/data/bid/bid02.js",
+  "markers": {},
+  "char_fixes": 60,
+  "skipped": [],
+  "strings_before": 138,
+  "strings_after": 138,
+  "keys_before": 53,
+  "keys_after": 53,
+  "bytes_before": 1040152,
+  "bytes_after": 1038961,
+  "sha_before": "f261ae32236341cf70dcf0adfcd709b2183239da7f57750500fda0bfd67364dd",
+  "sha_after": "61932d46a8f18e212cb992c89286e44cacc63ed131de9f738a80d0d8c505e805",
+  "shapes_ok": true
+ },
+ {
+  "file": "vol/data/bid/bid03.js",
+  "markers": {},
+  "char_fixes": 1,
+  "skipped": [],
+  "strings_before": 160,
+  "strings_after": 160,
+  "keys_before": 1,
+  "keys_after": 1,
+  "bytes_before": 904729,
+  "bytes_after": 904706,
+  "sha_before": "5c64d2f37ae9f62832666fd9b66329b01ad6e49b25053e49a0e134e98dc49b4b",
+  "sha_after": "76738aa448eedd906423513b51c3b842ad7a9c2d14bb5975ed3573f3168533f3",
+  "shapes_ok": true
+ },
+ {
+  "file": "vol/data/bid/bid07.js",
+  "markers": {},
+  "char_fixes": 1,
+  "skipped": [],
+  "strings_before": 292,
+  "strings_after": 292,
+  "keys_before": 30,
+  "keys_after": 30,
+  "bytes_before": 1116562,
+  "bytes_after": 1116543,
+  "sha_before": "a5a8a49fa59a90f16be73036b034e9ab55162347f697d04245269956faf4945c",
+  "sha_after": "e415f573c34526c218fa69bf1920cbbdf64c08ec831e2d8f05614cf3e02ab624",
+  "shapes_ok": true
+ },
+ {
+  "file": "vol/data/bid/bid09.js",
+  "markers": {},
+  "char_fixes": 2,
+  "skipped": [],
+  "strings_before": 270,
+  "strings_after": 270,
+  "keys_before": 40,
+  "keys_after": 40,
+  "bytes_before": 1179629,
+  "bytes_after": 1179594,
+  "sha_before": "d6977e65a7ddf4b8730fe13e2ca614f44aa2b3f74e659bc2716a0c3966f11fe1",
+  "sha_after": "db918e4fd70415b61d0c09f8e930f9f054a1a665276e2d2d9aa40c7ae1061b77",
+  "shapes_ok": true
+ },
+ {
+  "file": "vol/data/bid/bid10.js",
+  "markers": {},
+  "char_fixes": 3,
+  "skipped": [],
+  "strings_before": 276,
+  "strings_after": 276,
+  "keys_before": 17,
+  "keys_after": 17,
+  "bytes_before": 1060794,
+  "bytes_after": 1060744,
+  "sha_before": "d2bc520b15ef841c9434432a09f133e7a4561a2ebb6c6ba0baa2a6e370771b4a",
+  "sha_after": "be9b5b2e2baa2b8e07d2eb75564718155d16858fda9669513ba6d28b33cd8268",
+  "shapes_ok": true
+ },
+ {
+  "file": "vol/data/bid/bid13.js",
+  "markers": {},
+  "char_fixes": 1,
+  "skipped": [],
+  "strings_before": 482,
+  "strings_after": 482,
+  "keys_before": 6,
+  "keys_after": 6,
+  "bytes_before": 1013663,
+  "bytes_after": 1013644,
+  "sha_before": "ec48a9e1fe546d8a11fb18df1bc70f06123c57d8b61506af13ac956e8460e342",
+  "sha_after": "aba65c339358d25482ad0fc76e0e01bd9634db3640dc2dcfa04a632996c22b69",
+  "shapes_ok": true
+ },
+ {
+  "file": "vol/data/bid/bid15.js",
+  "markers": {},
+  "char_fixes": 1,
+  "skipped": [],
+  "strings_before": 924,
+  "strings_after": 924,
+  "keys_before": 17,
+  "keys_after": 17,
+  "bytes_before": 1175750,
+  "bytes_after": 1175731,
+  "sha_before": "cc0fcbb448634b5f89259718539ff05c3247b960918fe039f6bad0a11c95a101",
+  "sha_after": "e1d2e49609a281ada6d2cee42bb5b8e48f7e78cf3631537661409d93d4876881",
+  "shapes_ok": true
+ },
+ {
+  "file": "vol/data/bid/bid19.js",
+  "markers": {},
+  "char_fixes": 7,
+  "skipped": [],
+  "strings_before": 442,
+  "strings_after": 442,
+  "keys_before": 53,
+  "keys_after": 53,
+  "bytes_before": 872689,
+  "bytes_after": 872569,
+  "sha_before": "ff0b1965a1d83cc83aa4a195a97b6d9a5927798dfb5c51751cfc81b1b37f7149",
+  "sha_after": "299e2a4a81fe2d439978b60d1ea1c0b83a49c83307e966fe94e581003fb13a73",
+  "shapes_ok": true
+ },
+ {
+  "file": "vol/data/bid/bid20.js",
+  "markers": {},
+  "char_fixes": 5,
+  "skipped": [],
+  "strings_before": 418,
+  "strings_after": 418,
+  "keys_before": 40,
+  "keys_after": 40,
+  "bytes_before": 702651,
+  "bytes_after": 702557,
+  "sha_before": "997b50344beabba6d91279ec45c7bbb79e0e78e74c9ecb9b9d61d24545521098",
+  "sha_after": "5077d5ee65a819d9f7c0e3f8d961410154a966d7b0ea74b3fb47822907f05da2",
+  "shapes_ok": true
+ },
+ {
+  "file": "vol/data/had_arbaeen.js",
+  "markers": {},
+  "char_fixes": 1,
+  "skipped": [],
+  "strings_before": 51,
+  "strings_after": 51,
+  "keys_before": 5,
+  "keys_after": 5,
+  "bytes_before": 43662,
+  "bytes_after": 43660,
+  "sha_before": "2b3853f323c52b37051932dede6cbd95feab81f49a90171e756590513b9e38fa",
+  "sha_after": "e4b6efb55e81ab2011d7d550aa8529798c6989960d013eccdc6c7bed2189347f",
+  "shapes_ok": true
+ },
+ {
+  "file": "vol/data/hisn106.js",
+  "markers": {},
+  "char_fixes": 0,
+  "skipped": [
+   [
+    "context_mismatch",
+    "ُ"
+   ],
+   [
+    "context_mismatch",
+    "ُ"
+   ]
+  ],
+  "strings_before": 1096,
+  "strings_after": 1096,
+  "keys_before": 616,
+  "keys_after": 616,
+  "bytes_before": 132323,
+  "bytes_after": 132323,
+  "sha_before": "d0f945d94f23beedd7a935efe0a9716ffa549ec2c48c60f5805ff8f9bbb6d3f4",
+  "sha_after": "d0f945d94f23beedd7a935efe0a9716ffa549ec2c48c60f5805ff8f9bbb6d3f4",
+  "shapes_ok": true
+ },
+ {
+  "file": "vol/data/mutun.js",
+  "markers": {},
+  "char_fixes": 0,
+  "skipped": [
+   [
+    "context_mismatch",
+    "ًتَـقَـارَبَـا"
+   ]
+  ],
+  "strings_before": 266,
+  "strings_after": 266,
+  "keys_before": 160,
+  "keys_after": 160,
+  "bytes_before": 38929,
+  "bytes_after": 38929,
+  "sha_before": "4e89ad61d2969647205887cf5a09741e57af06436dacb50c81ac8a678dfd37d3",
+  "sha_after": "4e89ad61d2969647205887cf5a09741e57af06436dacb50c81ac8a678dfd37d3",
+  "shapes_ok": true
+ },
+ {
+  "file": "vol/data/tafsir_baghawi.js",
+  "markers": {},
+  "char_fixes": 7,
+  "skipped": [
+   [
+    "no_stray_near",
+    "ٌٌٌ!"
+   ],
+   [
+    "no_stray_near",
+    "ٌٌٌ!"
+   ],
+   [
+    "context_mismatch",
+    "ُ"
+   ],
+   [
+    "context_mismatch",
+    "ُ"
+   ],
+   [
+    "context_mismatch",
+    "ُ"
+   ],
+   [
+    "context_mismatch",
+    "ُ"
+   ],
+   [
+    "context_mismatch",
+    "ُ"
+   ],
+   [
+    "no_pair_near",
+    "ٌٌٌ!"
+   ],
+   [
+    "no_pair_near",
+    "ٌٌٌ!"
+   ],
+   [
+    "no_pair_near",
+    "ٌٌٌ!"
+   ],
+   [
+    "no_pair_near",
+    "ٌٌٌ!"
+   ]
+  ],
+  "strings_before": 12472,
+  "strings_after": 12472,
+  "keys_before": 8736,
+  "keys_after": 8736,
+  "bytes_before": 38342335,
+  "bytes_after": 38342321,
+  "sha_before": "5b9ee492f3bd730dd9250e5bd659edef66982475e05ef0a8d76d8ab2ea161c76",
+  "sha_after": "69f3ec7d94c2395b0f545d522639d8fdc16af3219a71f8a8387492ce3a3133b4",
+  "shapes_ok": true
+ },
+ {
+  "file": "vol/data/tafsir_mokhtasar.js",
+  "markers": {},
+  "char_fixes": 0,
+  "skipped": [
+   [
+    "no_stray_near",
+    "ٍ"
+   ]
+  ],
+  "strings_before": 12472,
+  "strings_after": 12472,
+  "keys_before": 6236,
+  "keys_after": 6236,
+  "bytes_before": 1971134,
+  "bytes_after": 1971134,
+  "sha_before": "cc14217e780e6bcdc9cf6954fe6c1a840ef2cb0319c27dfd94edd51534ab9445",
+  "sha_after": "cc14217e780e6bcdc9cf6954fe6c1a840ef2cb0319c27dfd94edd51534ab9445",
+  "shapes_ok": true
+ },
+ {
+  "file": "vol/riyad.js",
+  "markers": {},
+  "char_fixes": 1,
+  "skipped": [
+   [
+    "no_stray_near",
+    "ِ"
+   ]
+  ],
+  "strings_before": 12793,
+  "strings_after": 12793,
+  "keys_before": 8529,
+  "keys_after": 8529,
+  "bytes_before": 1500834,
+  "bytes_after": 1500832,
+  "sha_before": "988751c10aaee26048e4420e551b058e8ca56823ded5daf8551d540de8274ed6",
+  "sha_after": "3953e635e056eeb0ea0b2df05b803c4a0675ae86ea6f8eaec8935fb4c7621703",
+  "shapes_ok": true
+ }
+]

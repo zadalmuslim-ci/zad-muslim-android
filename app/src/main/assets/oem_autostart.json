@@ -1,0 +1,214 @@
+{
+  "schema": 1,
+  "updated": "2026-12-11",
+  "note": "مسارات شاشة التشغيل التلقائي على رومات الشركات. كل مسار اتجمع من مصادر حيّة مذكورة في sources، مش من الذاكرة. الترتيب داخل كل روم من الأحدث للأقدم.",
+  "sources": [
+    "https://raw.githubusercontent.com/judemanutd/AutoStarter/master/autostarter/src/main/java/com/judemanutd/autostarter/AutoStartPermissionHelper.kt",
+    "https://raw.githubusercontent.com/juanamd/react-native-battery-whitelist/master/android/src/main/java/os/juanamd/batteryWhitelist/Constants.java",
+    "https://raw.githubusercontent.com/iardelian/Revive-S/master/revives/src/main/java/com/iardelian/revives/utils/AutoStartPermission.java",
+    "https://dontkillmyapp.com/xiaomi",
+    "https://dontkillmyapp.com/huawei",
+    "https://dontkillmyapp.com/samsung",
+    "https://dontkillmyapp.com/oppo",
+    "https://dontkillmyapp.com/vivo",
+    "https://dontkillmyapp.com/realme",
+    "https://dontkillmyapp.com/oneplus",
+    "https://dontkillmyapp.com/tecno",
+    "https://dontkillmyapp.com/nokia"
+  ],
+  "roms": [
+    {
+      "id": "xiaomi",
+      "label": "شاومي وريدمي وبوكو (MIUI و HyperOS)",
+      "brands": ["xiaomi", "redmi", "poco"],
+      "candidates": [
+        {"pkg": "com.miui.securitycenter", "cls": "com.miui.permcenter.autostart.AutoStartManagementActivity"}
+      ],
+      "steps": [
+        "الإعدادات ← التطبيقات ← إدارة التطبيقات ← زاد المسلم ← الأذونات ← التشغيل التلقائي في الخلفية: مفعّل",
+        "تطبيق الأمان ← الأذونات ← التشغيل التلقائي: فعّل زاد المسلم",
+        "الإعدادات ← البطارية والتخزين ← توفير الطاقة في الخلفية ← زاد المسلم ← بلا قيود",
+        "من التطبيقات الأخيرة: اسحب كارت زاد المسلم لتحت لحد ما يظهر القفل، فيتقفل ومش بيتقفل مع الباقي"
+      ]
+    },
+    {
+      "id": "samsung",
+      "label": "سامسونج (One UI)",
+      "brands": ["samsung"],
+      "candidates": [
+        {"pkg": "com.samsung.android.lool", "cls": "com.samsung.android.sm.ui.battery.BatteryActivity"},
+        {"pkg": "com.samsung.android.lool", "cls": "com.samsung.android.sm.battery.ui.BatteryActivity"},
+        {"pkg": "com.samsung.android.lool", "cls": "com.samsung.android.sm.battery.ui.usage.CheckableAppListActivity"},
+        {"pkg": "com.samsung.android.sm", "cls": "com.samsung.android.sm.ui.battery.BatteryActivity"}
+      ],
+      "steps": [
+        "الإعدادات ← العناية بالبطارية والأجهزة ← البطارية ← التطبيقات النائمة: شيل زاد المسلم من القائمة",
+        "الإعدادات ← التطبيقات ← زاد المسلم ← البطارية ← غير مقيّد",
+        "الإعدادات ← العناية بالبطارية ← إيقاف «تحسين البطارية التلقائي» و«إضافة التطبيقات غير المستخدمة للنوم»"
+      ]
+    },
+    {
+      "id": "huawei",
+      "label": "هواوي (EMUI)",
+      "family": "huawei-emui",
+      "brands": ["huawei"],
+      "candidates": [
+        {"pkg": "com.huawei.systemmanager", "cls": "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"},
+        {"pkg": "com.huawei.systemmanager", "cls": "com.huawei.systemmanager.optimize.process.ProtectActivity"},
+        {"pkg": "com.huawei.systemmanager", "cls": "com.huawei.systemmanager.appcontrol.activity.StartupAppControlActivity"}
+      ],
+      "steps": [
+        "الإعدادات ← البطارية ← تشغيل التطبيقات ← زاد المسلم ← إدارة يدوية، وكل المفاتيح مفعّلة",
+        "مدير الهاتف ← الترس ← إيقاف «التحسين الذكي» (Smart tune-up)",
+        "الإعدادات ← الكل ← Startup manager: اسمح لزاد المسلم"
+      ]
+    },
+    {
+      "id": "honor",
+      "label": "هونر (MagicOS)",
+      "family": "huawei-emui",
+      "brands": ["honor"],
+      "candidates": [
+        {"pkg": "com.huawei.systemmanager", "cls": "com.huawei.systemmanager.optimize.process.ProtectActivity"}
+      ],
+      "steps": [
+        "الإعدادات ← البطارية ← تشغيل التطبيقات ← زاد المسلم ← إدارة يدوية وكل المفاتيح مفعّلة",
+        "الإعدادات ← البطارية ← إيقاف تحسين البطارية التلقائي"
+      ]
+    },
+    {
+      "id": "oppo",
+      "label": "أوبو (ColorOS)",
+      "brands": ["oppo", "oplus"],
+      "candidates": [
+        {"pkg": "com.coloros.safecenter", "cls": "com.coloros.safecenter.permission.startup.StartupAppListActivity"},
+        {"pkg": "com.coloros.safecenter", "cls": "com.coloros.safecenter.startupapp.StartupAppListActivity"},
+        {"pkg": "com.oplus.safe", "cls": "com.oplus.safe.permission.startup.StartupAppListActivity"},
+        {"pkg": "com.oplus.safecenter", "cls": "com.oplus.safecenter.startupapp.view.StartupAppListActivity"},
+        {"pkg": "com.oppo.safe", "cls": "com.oppo.safe.permission.startup.StartupAppListActivity"}
+      ],
+      "steps": [
+        "الإعدادات ← البطارية ← استهلاك الطاقة في الخلفية ← زاد المسلم ← اسمح",
+        "إدارة التطبيقات ← التشغيل التلقائي: فعّل زاد المسلم",
+        "اقفل زاد المسلم في التطبيقات الأخيرة"
+      ]
+    },
+    {
+      "id": "realme",
+      "label": "ريلمي (realme UI)",
+      "brands": ["realme"],
+      "candidates": [
+        {"pkg": "com.realme.security", "cls": "com.realme.security.permission.startup.StartupAppListActivity"}
+      ],
+      "steps": [
+        "الإعدادات ← البطارية ← إدارة بطارية التطبيقات ← زاد المسلم: اسمح بالتشغيل التلقائي والنشاط في الخلفية",
+        "إيقاف وضع توفير الطاقة القوي (Super power saving) لأنه بيقفل التطبيقات اللي مش في القائمة",
+        "اقفل زاد المسلم في التطبيقات الأخيرة"
+      ]
+    },
+    {
+      "id": "oneplus",
+      "label": "ون بلس (OxygenOS)",
+      "brands": ["oneplus"],
+      "candidates": [
+        {"pkg": "com.oneplus.security", "cls": "com.oneplus.security.chainlaunch.view.ChainLaunchAppListActivity"}
+      ],
+      "steps": [
+        "الإعدادات ← البطارية ← تحسين البطارية ← القائمة (⋮) ← التحسين المتقدم ← إيقاف Deep optimization و Sleep standby optimization",
+        "الإعدادات ← التطبيقات ← الوصول الخاص ← تحسين البطارية ← زاد المسلم ← لا تُحسّن",
+        "اقفل زاد المسلم في التطبيقات الأخيرة"
+      ]
+    },
+    {
+      "id": "vivo",
+      "label": "فيفو وآي كو (Funtouch و OriginOS)",
+      "brands": ["vivo", "iqoo"],
+      "candidates": [
+        {"pkg": "com.vivo.permissionmanager", "cls": "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"},
+        {"pkg": "com.iqoo.secure", "cls": "com.iqoo.secure.ui.phoneoptimize.AddWhiteListActivity"},
+        {"pkg": "com.iqoo.secure", "cls": "com.iqoo.secure.ui.phoneoptimize.BgStartUpManager"}
+      ],
+      "steps": [
+        "الإعدادات ← المزيد من الإعدادات ← التطبيقات ← التشغيل التلقائي: فعّل زاد المسلم",
+        "الإعدادات ← البطارية ← استهلاك الطاقة العالي في الخلفية: فعّله لزاد المسلم",
+        "اقفل زاد المسلم في شريط المهام أو في التطبيقات الأخيرة"
+      ]
+    },
+    {
+      "id": "transsion",
+      "label": "تكنو وإنفينكس وآيتل (HiOS و XOS)",
+      "brands": ["tecno", "infinix", "itel", "transsion"],
+      "candidates": [
+        {"pkg": "com.transsion.phonemaster", "cls": "com.transsion.phonemaster.startupmanager.StartupManagerActivity"},
+        {"pkg": "com.transsion.phonemaster", "cls": "com.cyin.himgr.autostart.AutoStartActivity"}
+      ],
+      "steps": [
+        "Phone Master ← Power Marathon ← إيقاف Power Boost",
+        "Auto-start Management: فعّل زاد المسلم",
+        "إيقاف Screen off push block و Screen off sleep"
+      ]
+    },
+    {
+      "id": "nokia",
+      "label": "نوكيا (HMD)",
+      "brands": ["nokia", "hmd"],
+      "candidates": [
+        {"pkg": "com.evenwell.powersaving.g3", "cls": "com.evenwell.powersaving.g3.exception.PowerSaverExceptionActivity"}
+      ],
+      "steps": [
+        "الإعدادات ← التطبيقات ← قائمة الزاوية ← إظهار تطبيقات النظام ← Power saver ← إيقاف قسري",
+        "الإعدادات ← البطارية ← تحسين البطارية ← زاد المسلم ← غير مقيّد"
+      ]
+    },
+    {
+      "id": "asus",
+      "label": "أسوس (ROG و ZenFone)",
+      "brands": ["asus"],
+      "candidates": [
+        {"pkg": "com.asus.mobilemanager", "cls": "com.asus.mobilemanager.autostart.AutoStartActivity"},
+        {"pkg": "com.asus.mobilemanager", "cls": "com.asus.mobilemanager.powersaver.PowerSaverSettings"},
+        {"pkg": "com.asus.mobilemanager", "cls": "com.asus.mobilemanager.entry.FunctionActivity", "data": "mobilemanager://function/entry/AutoStart"}
+      ],
+      "steps": [
+        "Mobile Manager ← Power Saver ← Auto-start: فعّل زاد المسلم",
+        "Mobile Manager ← Power Saver: خلي زاد المسلم بره قايمة الإيقاف"
+      ]
+    },
+    {
+      "id": "meizu",
+      "label": "ميزو (Flyme)",
+      "brands": ["meizu"],
+      "candidates": [
+        {"pkg": "com.meizu.safe", "cls": "com.meizu.safe.security.SHOW_APPSEC", "default_category": true}
+      ],
+      "steps": [
+        "تطبيق الأمان ← الأذونات ← إدارة تطبيقات الخلفية: اسمح لزاد المسلم",
+        "الإعدادات ← البطارية ← إيقاف وضع توفير الطاقة لزاد المسلم"
+      ]
+    },
+    {
+      "id": "letv",
+      "label": "لتفي (LeEco)",
+      "brands": ["letv", "leeco"],
+      "candidates": [
+        {"pkg": "com.letv.android.letvsafe", "cls": "com.letv.android.letvsafe.AutobootManageActivity"}
+      ],
+      "steps": [
+        "LetvSafe ← إدارة التشغيل التلقائي: فعّل زاد المسلم",
+        "الإعدادات ← البطارية: خلي زاد المسلم بره قايمة الإيقاف"
+      ]
+    },
+    {
+      "id": "htc",
+      "label": "إتش تي سي (Sense)",
+      "brands": ["htc"],
+      "candidates": [
+        {"pkg": "com.htc.pitroad", "cls": "com.htc.pitroad.landingpage.activity.LandingPageActivity"}
+      ],
+      "steps": [
+        "الإعدادات ← البطارية ← تحسين الطاقة: استثني زاد المسلم",
+        "الإعدادات ← التطبيقات ← زاد المسلم ← البطارية ← غير مقيّد"
+      ]
+    }
+  ]
+}
