@@ -9,9 +9,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -19,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -29,6 +35,9 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -46,10 +55,15 @@ interface MushafPageSource {
     fun close() {}
 }
 
-/** 2026-12-11 (red team #4): opens once and closes when it leaves composition. */
+/**
+ * 2026-12-11 (red team #4): opens once and closes when it leaves composition.
+ *
+ * 2026-12-11 (red team #3): بقى **غير حاجز** — الفتح والفحص بيتعملوا في coroutine، والشاشة بترسم البديل
+ * النصي في اللحظة اللي الفحص فيها شغال بدل ما المين ثريد يستنى (فحص الحزمة بيفك ٤٤٬٤٩٥٬٩٦٣ بايت مرة واحدة).
+ */
 @Composable
-fun <T : MushafPageSource> rememberMushafSource(open: () -> T?): T? {
-    val src = remember { open() }
+fun <T : MushafPageSource> rememberMushafSource(open: suspend () -> T?): T? {
+    val src by produceState<T?>(initialValue = null) { value = open() }
     DisposableEffect(src) { onDispose { runCatching { src?.close() } } }
     return src
 }
@@ -101,7 +115,36 @@ fun MushafPageImage(
     var offset by remember(page) { mutableStateOf(Offset.Zero) }
 
     Box(modifier.fillMaxSize().background(paper), contentAlignment = Alignment.Center) {
-        val bmp = bitmap ?: return@Box
+        val bmp = bitmap
+        if (bmp == null) {
+            // 2026-12-11 (red team #1-أ): الصفحة اللي مش بتتفتح كانت بتسيب **مستطيل فاضي** بلون الورق،
+            // بلا نص وبلا `contentDescription` — أسوأ حاجة في التطبيق: صمت. دلوقتي فيه رسالة ووصف.
+            val text = MushafScan.brokenPageText(page)
+            val hint = MushafScan.brokenPageHint()
+            Column(
+                Modifier.fillMaxSize().padding(dpx(24f))
+                    .semantics { contentDescription = text + " — " + hint },
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                V2Type(
+                    text,
+                    V2.Role.BODY,
+                    zadPalette(ZadIdentity.current).primary,
+                    textAlign = TextAlign.Center,
+                    tag = "mpage_broken",
+                )
+                Spacer(Modifier.height(dpx(6f)))
+                V2Type(
+                    hint,
+                    V2.Role.CAPTION,
+                    zadPalette(ZadIdentity.current).inkMuted,
+                    textAlign = TextAlign.Center,
+                    tag = "mpage_broken_hint",
+                )
+            }
+            return@Box
+        }
         Image(
             bitmap = bmp.asImageBitmap(),
             contentDescription = "صفحة ${ar(page)} من المصحف",

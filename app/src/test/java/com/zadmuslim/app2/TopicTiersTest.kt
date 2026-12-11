@@ -35,19 +35,20 @@ class TopicTiersTest {
         assertTrue("الأصل مش متحمّل: " + (TopicIndex.fault() ?: ""), TopicIndex.load { assetText() })
         val hist = TopicIndex.scoreHistogram()
         var inFile = 0
-        var untiered = 0
         for (score in hist.indices) {
             val n = hist[score]
             if (n == 0) continue
             inFile += n
-            val tier = TopicIndex.tierOf(score)
-            if (tier !in 1..3) untiered += n
         }
         assertTrue("توزيع الدرجات فاضي — القياس أعمى", inFile > 0)
         assertEquals("المواضع في التوزيع لازم تساوي postings()", TopicIndex.postings(), inFile)
-        assertEquals("مواضع بلا طبقة (tier = 0)", 0, untiered)
+        // 2026-12-11 (red team #10): العدّاد القديم (`tier !in 1..3` على درجات الملف) كان **فرعًا ميتًا**:
+        // `tierOf` مبقى فيه `else -> 0`، فكل درجة بتقع في طبقة بالبناء. الفحص اتحوّل على **الدالة نفسها** لكل
+        // درجة ممكنة (٠..٢٥٥) بدل الدرجات اللي في الملف بس — أي تعديل بيرجّع `tier = 0` هيفشل هنا.
+        val outside = (0..255).filter { TopicIndex.tierOf(it) !in 1..3 }
+        assertEquals("درجات بلا طبقة في tierOf: " + outside, 0, outside.size)
         val cuts = TopicIndex.tierCutoffs()
-        println("TIER_CUTS=" + cuts.joinToString(",") + " POSTINGS=$inFile TIER0=$untiered")
+        println("TIER_CUTS=" + cuts.joinToString(",") + " POSTINGS=$inFile TIER0=" + outside.size)
     }
 
     @Test

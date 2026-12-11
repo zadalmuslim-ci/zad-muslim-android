@@ -32,7 +32,7 @@ object Integrity {
         "content1.js" to Pair("099d9c1b22cb33a4891c8d8cf945e8a0bcd617f29fd2179861d00510f291c26c", 34462L),
         "content2.js" to Pair("83e817c282b9111ac8ae8a5c03d80bb4c54a4fff18846428248712660e3e5acb", 22740L),
         "content3.js" to Pair("50803d271a06635902390bfe9e9a9f44a8f014d6ca731c2627a07bfc30e22559", 37575L),
-        "content_manifest.txt" to Pair("1f86c81af792c9408c8daf509ea1af776309e7ff9e31e7101043e99b86362e06", 86812L),
+        "content_manifest.txt" to Pair("f746159646cb300c7d9ee9c3a3bf24db09b5ba50fcee89f17d637ee860fc9323", 86812L),
         "data/content-lines.json" to Pair("921639486f230dd39a06925a9ea0a4e3c91c7fb657122b38447ba49cc0217ee1", 6534L),
         "dua_jami107.js" to Pair("920319fc855f96b7931c254f7397f46cf96b2945f73e88921d29ca8be02fa973", 38812L),
         "emergency.json" to Pair("19b8cb2fbd3a857f399198aaec5c2e0bc163a86c11ffe06b9f81a55537b5ec91", 2432L),
@@ -273,6 +273,7 @@ object Integrity {
         "vol/data/tafsir_mokhtasar.js" to Pair("bf31414d8b0ad2109d0391e660b10d786d84a5358c05e3d45547ef52d00b5c52", 1971133L),
         "vol/data/tafsir_muyassar.js" to Pair("98bf5df3b3bd304113fecf0993c2cfbc241100ccddc5a67840bd564505053883", 2863775L),
         "vol/manifest.json" to Pair("78a10c9a4c398bdb0a41b2311f15569ed857f4664bde7a27694105227d3133da", 26349L),
+        "vol/riyad.js" to Pair("e9a2e4e9b00d352bbf373a4f4e95597b60bac00c7b8e6a0f1b78866d1568579d", 1500829L),
     )
 
     /**

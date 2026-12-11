@@ -40,7 +40,7 @@ class BehaviorCoverageTest {
         "deeds" to "deedsShowsTodaysDateAndTogglingADeedChangesTheStoredLog",
         "ayahNow" to "ayahNowShowsTheMoodVerseAndChangesWithTheMood",
         "ayahComplete" to "ayahCompleteSearchesTheShippedMushaf",
-        "mushafPack" to "mushafPackShowsInstallStateAndOnlyOffersOpenWhenInstalled",
+        "mushafPack" to "mushafPackShowsOneRealStateAndButtonsThatFollowIt",
         "answer" to "answerShowsAyahCardAndLibraryHitsAfterTyping",
         "situation" to "situationShowsAVerseCardOnlyAfterTyping",
         "whereAmI" to "whereAmIShowsTheSavedPageAndOpensItInTheMushaf",

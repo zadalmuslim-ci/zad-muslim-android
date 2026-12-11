@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -22,7 +23,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * استيراد حزمة صفحات المصحف — مرة واحدة من ملف على الجهاز، بلا أي صلاحية جديدة.
@@ -48,11 +51,27 @@ fun MushafPackImportScreen(
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
-    var state by remember { mutableStateOf(MushafPack.state(ctx)) }
+    // 2026-12-11 (red team #3): الحالة بتبدأ «بيفحص» وبتتحسب على Dispatchers.IO — قبل كده كانت بتتحسب
+    // جوّه الـcomposition على المين ثريد، و`ensureLocal` كانت بتنسخ ٤٤٬٤٩٥٬٩٦٣ بايت (٤٢٫٤ م.ب) هناك.
+    var state by remember { mutableStateOf<MushafPack.State>(MushafPack.State.Checking) }
+    // الحزمة المدمجة كمان بتتفحص بالبصمة (٤٤ م.ب) — مكانها الخيط الخلفي مش الـcomposition.
+    var bundled by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var failed by remember { mutableStateOf(false) }
     // حالة الفراغ المعلنة: «مفيش ملف» و«ملف مرفوض» ليهم رسالتين مختلفتين وزرارين مختلفين.
-    val rejectedReason = (state as? MushafPack.State.Rejected)?.reason ?: "مفيش حزمة مستوردة على الجهاز"
+    val rejectedReason = when (val st = state) {
+        is MushafPack.State.Rejected -> st.reason
+        is MushafPack.State.Broken -> st.reason
+        else -> "مفيش حزمة مستوردة على الجهاز"
+    }
+
+    suspend fun refresh() {
+        val (st, b) = withContext(Dispatchers.IO) { MushafPack.state(ctx) to MushafPack.bundled(ctx) }
+        state = st
+        bundled = b
+    }
+
+    LaunchedEffect(ctx) { refresh() }
 
     val picker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
@@ -64,7 +83,7 @@ fun MushafPackImportScreen(
         scope.launch {
             val r = MushafPack.import(ctx, uri)
             busy = false
-            state = MushafPack.state(ctx)
+            refresh()
             r.fold(
                 onSuccess = {
                     failed = false
@@ -102,6 +121,47 @@ fun MushafPackImportScreen(
         )
         Spacer(Modifier.height(dpx(16f)))
         when (s) {
+            is MushafPack.State.Checking -> {
+                V2Type(
+                    "بيتحقق من الحزمة…",
+                    V2.Role.BODY,
+                    zadPalette(ZadIdentity.current).inkMuted,
+                    textAlign = TextAlign.Center,
+                    tag = "mimp_state_checking",
+                )
+            }
+            is MushafPack.State.Broken -> {
+                // 2026-12-11 (أمر المالك): المدخل تلف والإصلاح الذاتي فشل ⇒ إعلان صريح + زرار «أصلح».
+                // ممنوع: صفحة بيضا · return null بلا رسالة · Ready كذّاب.
+                V2Type(
+                    "الحزمة تالفة: $rejectedReason",
+                    V2.Role.BODY,
+                    zadPalette(ZadIdentity.current).primary,
+                    textAlign = TextAlign.Center,
+                    tag = "mimp_state_broken",
+                )
+                Spacer(Modifier.height(dpx(4f)))
+                V2Type(
+                    "جرّبنا نصلّحها لوحدنا: " + s.attempts.joinToString(" · ") { it.action + ": " + it.result },
+                    V2.Role.CAPTION,
+                    zadPalette(ZadIdentity.current).inkMuted,
+                    textAlign = TextAlign.Center,
+                    tag = "mimp_repair_log",
+                )
+                Spacer(Modifier.height(dpx(12f)))
+                Row(horizontalArrangement = Arrangement.spacedBy(dpx(12f))) {
+                    ZadFilledButton(
+                        onClick = { scope.launch { busy = true; refresh(); busy = false } },
+                        modifier = Modifier.testTag("mimp_repair"),
+                        enabled = !busy,
+                    ) { Text(if (busy) "بيصلّح…" else "أصلح") }
+                    ZadFilledButton(
+                        onClick = { pick() },
+                        modifier = Modifier.testTag("mimp_pick"),
+                        enabled = !busy,
+                    ) { Text("اختار حزمة تانية") }
+                }
+            }
             is MushafPack.State.Missing -> {
                 V2Type(
                     "مفيش حزمة مستوردة",
@@ -145,15 +205,19 @@ fun MushafPackImportScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(dpx(12f))) {
                     ZadFilledButton(
                         onClick = { pick() },
-                        modifier = Modifier.testTag("mimp_pick_again"),
+                        modifier = Modifier.testTag("mimp_pick"),
                         enabled = !busy,
                     ) { Text(if (busy) "بيستورد…" else "اختار حزمة تانية") }
                     ZadTextButton(
                         onClick = {
-                            MushafPack.remove(ctx)
-                            state = MushafPack.state(ctx)
-                            message = "تم مسح الملف المرفوض"
-                            failed = false
+                            scope.launch {
+                                // 2026-12-11 (red team #7): نتيجة remove() كانت بتترمي. بقت تتعرض للمستخدم.
+                                val gone = withContext(Dispatchers.IO) { MushafPack.remove(ctx) }
+                                refresh()
+                                failed = !gone
+                                message = if (gone) "تم مسح الملف المرفوض"
+                                else "المسح ما نجحش — الملف لسه على الجهاز"
+                            }
                         },
                         modifier = Modifier.testTag("mimp_remove_rejected"),
                     ) { Text("امسح الملف المرفوض") }
@@ -161,7 +225,6 @@ fun MushafPackImportScreen(
             }
             else -> {
                 // 2026-12-11: لو الحزمة مدمجة مع التطبيق، مفيش استيراد ولا مسح — الحزمة مش ملك المستخدم.
-                val bundled = MushafPack.bundled(ctx)
                 V2Type(
                     if (bundled) "الحزمة مدمجة مع التطبيق (٦٠٤ صفحة) — مش محتاجة استيراد"
                     else "الحزمة مستوردة وجاهزة (٦٠٤ صفحة)",
@@ -178,10 +241,13 @@ fun MushafPackImportScreen(
                     if (bundled) return@Row
                     ZadTextButton(
                         onClick = {
-                            MushafPack.remove(ctx)
-                            state = MushafPack.state(ctx)
-                            message = "تم مسح الحزمة"
-                            failed = false
+                            scope.launch {
+                                val gone = withContext(Dispatchers.IO) { MushafPack.remove(ctx) }
+                                refresh()
+                                failed = !gone
+                                message = if (gone) "تم مسح الحزمة"
+                                else "المسح ما نجحش — الملف لسه على الجهاز"
+                            }
                         },
                         modifier = Modifier.testTag("mimp_remove"),
                     ) { Text("امسح الحزمة") }
@@ -202,9 +268,14 @@ fun MushafPackImportScreen(
     }
 }
 
-/** فتح المصحف من الحزمة المستوردة، أو null لو الحزمة مش موجودة — الشاشة اللي بتنادي بتعرض البديل النصي. */
-fun openMushafPack(ctx: Context): MushafPageSource? {
-    if (MushafPack.state(ctx) != MushafPack.State.Ready) return null
-    val r = MushafPack.open(ctx) ?: return null
+/**
+ * فتح المصحف من الحزمة المستوردة، أو null لو الحزمة مش موجودة/تالفة — الشاشة اللي بتنادي بتعرض البديل النصي.
+ *
+ * 2026-12-11 (red team #4): **فتح واحد**. قبل كده كان `state(ctx)` بيفتح الباك ويتقفله، وبعدها `open(ctx)`
+ * بيفتحه تاني — ٢ فتح و٢ قراءة هيدر+فهرس لنفس الحزمة. دلوقتي القارئ اللي بيرجع هو نفسه اللي اتحقّق منه.
+ */
+suspend fun openMushafPack(ctx: Context): MushafPageSource? {
+    val (st, r) = MushafPack.openReady(ctx)
+    if (st != MushafPack.State.Ready || r == null) { r?.close(); return null }
     return PackPageSource(r)
 }

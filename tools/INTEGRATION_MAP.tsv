@@ -43,7 +43,7 @@ bzj	hand	فتاوى الجامع الكبير	app/src/main/java/com/zadmuslim/ap
 bzn	hand	نور على الدرب	app/src/main/java/com/zadmuslim/app2/Fatawa.kt	Assets	11	215	bznCategoryItemDetailFromRealData	yes	no	wired
 fiqhTopics	hand	الفقه بالموضوع	app/src/main/java/com/zadmuslim/app2/FiqhTopics.kt	Oi,Assets	16	215	fiqhTopicsListsTopicsAndOpensABookFromThem	yes	no	wired
 corpusImport	hand	استيراد المكتبة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	12	215	corpusImportOffersImportAndSkipClearsTheNeed	yes	no	wired
-mushafPack	hand	حزمة صفحات المصحف	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	3	215	mushafPackShowsInstallStateAndOnlyOffersOpenWhenInstalled	yes	no	wired
+mushafPack	hand	حزمة صفحات المصحف	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	3	215	mushafPackShowsOneRealStateAndButtonsThatFollowIt	yes	no	wired
 library	hand	المكتبة	app/src/main/java/com/zadmuslim/app2/OiLib.kt	Oi,Assets	19	215	libraryBookSectionReaderFromRealPack	yes	no	wired
 tafsirJalalayn	hand	تفسير الجلالين	app/src/main/java/com/zadmuslim/app2/Tafsir.kt	-	17	215	tafsirJalalaynOpensSurahAndAyah	yes	no	wired
 tafsirBaghawi	hand	معالم التنزيل	app/src/main/java/com/zadmuslim/app2/Tafsir.kt	-	17	215	tafsirBaghawiOpensSurahAndAyah	yes	no	wired

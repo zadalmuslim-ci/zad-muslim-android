@@ -1242,19 +1242,27 @@ class UiTest {
     }
 
     /**
-     * حزمة صفحات المصحف: الشاشة بتعرض حالة التثبيت الحقيقية من `MushafPack.installed` (مش نص ثابت)،
-     * وزرار «افتح المصحف» بيظهر **بس** لو الحزمة متثبتة. لو الشاشة رجعت فاضي أو عرضت حالة غلط، التست بيحمرّ.
+     * حزمة صفحات المصحف: الشاشة بتعرض حالة واحدة معلنة، وأزرارها على قد الحالة.
+     *
+     * 2026-12-11 (red team #2): التست القديم كان **مستحيل يعدّي في أي فرع**: `want` كان بيقارن
+     * «الحزمة مش مستوردة» — سلسلة مش موجودة في `MushafPackImport.kt` أصلًا — و«الحزمة مستوردة» موجودة في
+     * فرع `Ready` اللي مفيهوش `mimp_pick`، و`mimp_pick` كان في فرع `Missing` بس. دلوقتي التست بيمشي على
+     * الحالات والتاجات الحقيقية: حالة واحدة بس ظاهرة، «افتح المصحف» في الجاهزية بس، وزرار الاختيار في
+     * الحالتين التانيتين بس — والحالة نفسها بتتحسب على IO (red team #3) فالتست بيستناها.
      */
-    @Test fun mushafPackShowsInstallStateAndOnlyOffersOpenWhenInstalled() {
-        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
-        val installed = MushafPack.installed(ctx)
+    @Test fun mushafPackShowsOneRealStateAndButtonsThatFollowIt() {
         openHomeScreen("mushafPack")
-        val want = if (installed) "الحزمة مستوردة" else "الحزمة مش مستوردة"
-        assertTrue("status '$want' not on screen",
-            rule.onAllNodesWithText(want, substring = true).fetchSemanticsNodes().isNotEmpty())
-        rule.onNodeWithTag("mimp_pick").assertExists()
-        assertEquals("open button must follow the installed flag", if (installed) 1 else 0,
+        val tags = listOf("mimp_state_missing", "mimp_state_rejected", "mimp_state_ready")
+        rule.waitUntil(30_000L) {
+            tags.any { rule.onAllNodesWithTag(it).fetchSemanticsNodes().isNotEmpty() }
+        }
+        val shown = tags.filter { rule.onAllNodesWithTag(it).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals("لازم حالة واحدة معلنة بس، وظهر: $shown", 1, shown.size)
+        val ready = shown.single() == "mimp_state_ready"
+        assertEquals("زرار «افتح المصحف» في حالة الجاهزية بس", if (ready) 1 else 0,
             rule.onAllNodesWithTag("mimp_open").fetchSemanticsNodes().size)
+        assertEquals("زرار اختيار الحزمة في حالتي «مفيش» و«مرفوض» بس", if (ready) 0 else 1,
+            rule.onAllNodesWithTag("mimp_pick").fetchSemanticsNodes().size)
     }
 
     // استرجاع 2026-12-11: التست ده اتمسح في الكوميت eb124c6 والـbaseline اتنزّل ٩->٦ معاه.

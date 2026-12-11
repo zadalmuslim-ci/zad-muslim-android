@@ -542,7 +542,7 @@ val SkinCPreviews: List<SkinCPreview> = listOf(
         val dark = Theme22Material.active().mode == "dark"
         val fonts = rememberSkinCFonts()
         val ctx = androidx.compose.ui.platform.LocalContext.current
-        val source = remember { openMushafPack(ctx) }
+        val source = rememberMushafSource { openMushafPack(ctx) }
         // صفحة مطبوعة حقيقية من باك المصحف لو متسطّب؛ وإلا الكروم لوحده.
         val page = remember(source) {
             source?.let { decodeMushafPage(it, 1)?.asImageBitmap() }
