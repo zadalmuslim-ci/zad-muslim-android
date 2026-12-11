@@ -74,13 +74,14 @@ def main():
     if a.until_stable:
         import subprocess
         cur = a.root
+        last_written = ''
         while rounds < 6:
             rounds += 1
             out = os.path.join(a.out, '_r%d' % rounds)
+            # كل جولة على **كل** الأقسام: نصوص الأحاديث + عناوين الكتب والأبواب.
+            # مفيش توقف لأن الأحاديث نضيفة — العناوين بتتقاس في نفس الجولة.
             cmd = [sys.executable, os.path.abspath(__file__), cur, '--out', out,
-                   '--freq', a.freq, '--apply']
-            if rounds >= 2:
-                cmd.append('--all-sections')
+                   '--freq', a.freq, '--apply', '--all-sections']
             r = subprocess.run(cmd, capture_output=True, text=True)
             if r.returncode != 0:
                 print(r.stdout[-400:], r.stderr[-400:])
@@ -93,7 +94,11 @@ def main():
             if not n:
                 break
             cur = out
-        print('wrote: ' + os.path.abspath(cur))
+            last_written = out
+        if last_written:
+            print('wrote: ' + os.path.abspath(last_written))
+        else:
+            print('no changes — مفيش كتابة')
         return 0
     for fn in files:
         src = os.path.join(a.root, fn)
@@ -118,7 +123,12 @@ def main():
         n_file = len(applied) - before_n
         per_file.append({'file': fn, 'applied': n_file})
         if n_file and a.apply:
-            open(os.path.join(a.out, fn), 'w', encoding='utf-8').write(txt)
+            dst = os.path.abspath(os.path.join(a.out, fn))
+            if not dst.startswith(os.path.abspath(a.out) + os.sep):
+                print(json.dumps({'error': 'مسار الكتابة بره --out: ' + dst},
+                                 ensure_ascii=False))
+                return 1
+            open(dst, 'w', encoding='utf-8').write(txt)
     with open(os.path.join(a.out, 'applied.tsv'), 'w', encoding='utf-8') as f:
         f.write('\t'.join(['الملف', 'رقم الحديث', 'السطر', 'القاعدة', 'قبل', 'بعد']) + '\n')
         for r in applied:
