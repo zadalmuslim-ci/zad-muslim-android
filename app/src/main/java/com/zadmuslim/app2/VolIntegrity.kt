@@ -15,16 +15,43 @@ object VolIntegrity {
     /** The pin for a path, or null when the pack carries that volume (nothing to check here). */
     fun pin(path: String): Pair<String, Long>? = FILES[path]
 
-    /** V43: the check the read path calls. Size first (cheap), then sha256 (the real proof).
-     *  Returns null when the path is not pinned, true when the bytes match the pin, false when they do not. */
-    fun verify(path: String, bytes: ByteArray): Boolean? {
-        val p = FILES[path] ?: return null
-        if (bytes.size.toLong() != p.second) return false
-        // فشل حساب البصمة مش "مطابق": لو الخوارزمية مش متاحة، البايتات غير مُتحقَّقة، والصح نرفض (fail closed).
-        val sum = runCatching {
+    /** نتيجة الفحص — تلات حالات صريحة. مفيش `null` معناه «سليم»، ومفيش «فشل» بلا سبب. */
+    sealed class Check {
+        /** البايتات مطابقة للبصمة المثبّتة. */
+        object Ok : Check()
+        /** المسار مش مثبّت: مفيش فحص — ومش معناها «سليم». */
+        object NotPinned : Check()
+        /** فشل الفحص بسببه: حجم مختلف · بصمة مختلفة · تعذّر حساب البصمة. */
+        class Bad(val reason: String) : Check()
+    }
+
+    /**
+     * V43: الفحص اللي مسار القراءة بينادي عليه. الحجم الأول (رخيص) وبعده sha256 (الإثبات).
+     * 2026-12-12: `runCatching{…}.getOrNull()` كان بيحوّل «تعذّر حساب البصمة» لـ`false` — نفس نتيجة
+     * «البايتات متلاعب فيها». الاتجاه آمن (الاتنين بيرفضوا) بس السبب كان بيضيع. بقى [Check.Bad] بسببه.
+     */
+    fun check(path: String, bytes: ByteArray): Check {
+        val p = FILES[path] ?: return Check.NotPinned
+        if (bytes.size.toLong() != p.second) return Check.Bad("size " + bytes.size + " != pinned " + p.second)
+        val sum = try {
             java.security.MessageDigest.getInstance("SHA-256").digest(bytes)
                 .joinToString("") { "%02x".format(it) }
-        }.getOrNull() ?: return false
-        return sum == p.first
+        } catch (e: Throwable) {
+            // بايتات غير مُتحقَّقة ⇒ رفض (fail closed) مع السبب — مش «مطابق» ومش «متلاعب فيه» بلا تمييز.
+            ErrLog.log("VOL", path + ": digest unavailable: " + e.javaClass.simpleName)
+            return Check.Bad("digest unavailable: " + e.javaClass.simpleName)
+        }
+        if (sum != p.first) return Check.Bad("sha256 " + sum.take(12) + "… != pinned " + p.first.take(12) + "…")
+        return Check.Ok
+    }
+
+    /** توافق للخلف: `null` = مش مثبّت · `true` = مطابق · `false` = فشل (والسبب بيتسجل). التفريق عبر [check]. */
+    fun verify(path: String, bytes: ByteArray): Boolean? = when (val c = check(path, bytes)) {
+        is Check.Ok -> true
+        is Check.NotPinned -> null
+        is Check.Bad -> {
+            ErrLog.log("VOL", path + ": " + c.reason)
+            false
+        }
     }
 }

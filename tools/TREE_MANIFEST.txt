@@ -677,9 +677,9 @@ e5d59ce98446da0fc44ec27e0e56311f801dd64b636a4b8c3271ebd19821d023  ./app/src/main
 958ca2cc8ea4502eb8f6c0c364a20b11720396274c3a4bc49e205fda13464e4f  ./app/src/main/java/com/zadmuslim/app2/MushafFlow.kt
 3b302053a86d46c6992465883c8e4dd0ad15fa4cce899f7812ee2858fe40278b  ./app/src/main/java/com/zadmuslim/app2/MushafFrames.kt
 6b20796622ce8bd344d3794bdeadf1038447f93692b5132505a6ec3ee1299ca4  ./app/src/main/java/com/zadmuslim/app2/MushafMap.kt
-3b0cf71f10c3c9ba473a942a0a367397613ac1634a96b59ba3ae926850b280a0  ./app/src/main/java/com/zadmuslim/app2/MushafPack.kt
+42b511ed0250ecf065039a336b3967b765afd88dd30757da0b351ed9c2fcf959  ./app/src/main/java/com/zadmuslim/app2/MushafPack.kt
 ca7002488d3f10dc0267cc15bb44d75351da464cf2d831fbc4971d9e1c2b5088  ./app/src/main/java/com/zadmuslim/app2/MushafPackImport.kt
-3c9ede86c6a8a8ff4674b83b21a15f1049bf94d6197af9953c7a4e7ea93c1136  ./app/src/main/java/com/zadmuslim/app2/MushafPageImage.kt
+f7b9a0144c4eae2584bf54566af1e631962eedae75252fe7500c660f429f5db9  ./app/src/main/java/com/zadmuslim/app2/MushafPageImage.kt
 9a2b2f321907221a327fa621ce48ad181960839101b1f442f9cd40ffb2f16586  ./app/src/main/java/com/zadmuslim/app2/MushafScan.kt
 cca419809986840df4dcb94b18ed0ea72fac83ae3cae99a0845af08ac5912fc5  ./app/src/main/java/com/zadmuslim/app2/NavShapes.kt
 ef182274888dabbb20a87303f6243f06c080239301aff1a0268792818bd29db6  ./app/src/main/java/com/zadmuslim/app2/NotificationGate.kt
@@ -757,7 +757,7 @@ ef4e00d1798d70c20c752059368da996b7e101dc30023a964ccd3004c17180bc  ./app/src/main
 c851d3dd8949610b8a123b30d4f4ea92d7e7705d10a053c8f468a232bd440ac1  ./app/src/main/java/com/zadmuslim/app2/UserData.kt
 caafb56f538e767ae20b4b5ddfe9f3f3566f1eb82469f0c55de6dc77dedd5a6f  ./app/src/main/java/com/zadmuslim/app2/UserDataScreens.kt
 83fadeabe85647b3a14391f114341851d0f6b55784a2df0d9c0f2f674d8e9391  ./app/src/main/java/com/zadmuslim/app2/V2Bridge.kt
-b56ea2aeb8c5481b59aff80c26f319708e2d1734ce025a4ae4b339df65a9d1f0  ./app/src/main/java/com/zadmuslim/app2/VolIntegrity.kt
+d499b4bf069215254a804a789d48caf3311d5840a580226d4205675e06fb9851  ./app/src/main/java/com/zadmuslim/app2/VolIntegrity.kt
 0bda6a32d3721446c337eb06c7e8f4f872cb88b8ba6bef594539ee721cf6bf4e  ./app/src/main/java/com/zadmuslim/app2/WhereAmIScreen.kt
 c0e6e47b19b05973e971c7e8cfc356db00e96d35c702c2c98bac2012bd902127  ./app/src/main/java/com/zadmuslim/app2/WirdKhatma.kt
 632ffc8f0091df5650818e243a9bea462c81d6d020e89fa08c12fe4fbfc56dc4  ./app/src/main/java/com/zadmuslim/app2/WisdomText.kt
@@ -1264,6 +1264,7 @@ fe1cdf00adfdbd8bb5a74724edfbe47c8c866d5f3b26a3aa9a1c008c99d9ecee  ./app/src/test
 6d1a195a4f5ad17a9983ab23aa8d2ad7c381afaa34f8fa77b1e5c73a39e594ea  ./app/src/test/java/com/zadmuslim/app2/Unmeasured.kt
 48aa65522e37c68c91957a9334c4636176c184ae7a70ad30b21512ca8ddf3792  ./app/src/test/java/com/zadmuslim/app2/UserDataTest.kt
 9cc5df6a088c78ecf5b870842f7e10d5e57bcb4f290c6953d261441bfad6332a  ./app/src/test/java/com/zadmuslim/app2/V2WiringTest.kt
+d2c4f1f9b8300b18d417fcc187bd434c22062cd8c7e6b7f42c1d293a8e217c85  ./app/src/test/java/com/zadmuslim/app2/VolIntegrityCheckTest.kt
 4628de04d4077216d61d42dd1bd8ac849f85fe44cf42f988e0cc16c898679324  ./app/src/test/java/com/zadmuslim/app2/VolIntegrityTest.kt
 cae41eaae351c6d39b21adc67fad54ba0ef013d42362ed5edbac00464ed20c61  ./app/src/test/java/com/zadmuslim/app2/VolIntegrityWiringTest.kt
 add4322f8ed985635887fdc5ee9f14e2eb36b8dfd407eef0ab9e49ce4a65a818  ./app/src/test/java/com/zadmuslim/app2/VolPackTest.kt
