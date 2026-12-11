@@ -22,7 +22,10 @@ jobs:
       - name: Audit (no writes)
         run: |
           set -euo pipefail
-          python3 tools/spell_audit.py audit . --jobs 4 2>&1 | tail -30
+          mkdir -p /tmp/ship
+          python3 tools/spell_audit.py audit . --out /tmp/ship --freq tools/spell_freq.json --jobs 4 2>&1 | tail -40
+          echo '--- summary:'
+          cat /tmp/ship/spell_summary.json | head -5
       - name: Refused table (human decisions)
         run: |
           set -euo pipefail
@@ -37,3 +40,5 @@ jobs:
             tools/spell_refused.tsv
             tools/spell_typography.tsv
             tools/spell_ledger.jsonl
+            /tmp/ship/spell_summary.json
+            /tmp/ship/spell_ledger.jsonl
