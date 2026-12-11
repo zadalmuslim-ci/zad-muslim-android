@@ -92,5 +92,5 @@ def main():
     print('content_fingerprint=%s' % hashlib.sha256('\n'.join(lines).encode('utf-8')).hexdigest())
     print('pack_sha256=%s' % hashlib.sha256(open(pack_path, 'rb').read()).hexdigest())
 
-
-main()
+if __name__ == "__main__":
+    main()

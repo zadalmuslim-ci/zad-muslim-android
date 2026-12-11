@@ -4313,6 +4313,14 @@ CANARY["G128"] = _g128.CANARY["G128"]
 import gate_cities as _g129
 GATES.append(("G129", _g129.NAME, _g129.gate_cities))
 CANARY["G129"] = _g129.CANARY["G129"]
+
+# ===== G130: الحزمة والشجرة نفس المحتوى (2026-12-12) — ملف مستقل tools/gate/gate_pack_tree.py =====
+# مانيفست v7 (372 مدخل) مقابل الشجرة: 0 مطابق · 359 مش موجود · 14 مختلف. الشجرة كانت خضرا
+# والحزمة محتواها مش اللي في الريبو — البوابة دي بتمنع العطل ده يرجع.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "gate"))
+import gate_pack_tree as _g130
+GATES.append(("G130", _g130.NAME, _g130.gate_pack_tree))
+CANARY["G130"] = _g130.CANARY["G130"]
 CANARY.update(_g125.CANARY)
 
 # 2026-12-12: مانيفست حزمة المصحف مولَّد من بايتات الحزمة، وأي انحراف = أحمر.

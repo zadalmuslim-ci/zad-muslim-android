@@ -1321,6 +1321,7 @@ a54879e7e0228266bcbad01ca8765b0bfe30ca3acbd120e793aba6837906b76f  ./tools/gate/g
 48704d7af16bfe5a8e890551c37e5e1f96b1f443e49b6ada8c5e3720b01e62cd  ./tools/gate/gate_font_cov.py
 2a6a51080e6ad7a9d349e9bd3900c38f2060af8347a5ccc080a37a8c1e8162ac  ./tools/gate/gate_loadability.py
 8680d3f4d98e8a2f29f262542b66eaf8d5a63afbc1215797c5d9600c92b705f6  ./tools/gate/gate_manifest_selftest.py
+a4b938412ae60d8df2eac5677018a1a856cc29da5d90a9de2912782093d0b35a  ./tools/gate/gate_pack_tree.py
 a64e818673ed897965c9136d7c94d94bd07d359257fac059445641fbf977d171  ./tools/gate/gate_pins_complete.py
 86953dbff0318ccd7f233e36995f16d569190258f8f4d35dca02bd847000670b  ./tools/gate/gate_rtl_keys.py
 09e201585dc13e2d81ef475b2323579cb8eb1ee9691026906bc506f9e18c1bc3  ./tools/gate/gate_run.py
@@ -1347,7 +1348,7 @@ fd9cdec0478bc48bf1af5850542a59d5fcbf934cec5ddc56c370e5fe1efb49d4  ./tools/gate_r
 4c03baee5a86417528de45c602c4208c5e4f81ea0da6e2ac0c338acaf256f4c8  ./tools/gate_screens_snap.py
 d90d9048fa4febdd1d2ba6098a1eac4164fc574e42b3a5f0ef2e4f715a3f8a3f  ./tools/gate_snap_keys.py
 47bfe97ce7244a2eadc379612d85527f73181497fa3e62a7ddba930f93bfdb75  ./tools/gate_theme_fields.py
-9ffc777a8396b19eb1e625b6461ae78c4b056543ab851554e11dfcff583660fa  ./tools/gates.py
+f9c1f1fd3d518c3784e5183ffb2ac9d969b958ee1784bb115f3eaee71c777c6b  ./tools/gates.py
 b022bc25505a8dee890e0fcf64d5a17fbd23796bee23f17fc7133465bc65710a  ./tools/gen_app_icons.py
 3c641aa396744a28907f04e3ab0e471264f66d79a510e291fb9e88e489951120  ./tools/gen_catalogue.py
 a66a0e8e15e6f2f66b172e1db7075d4df5db1418426945a7767b98c61957ba5e  ./tools/gen_packs_manifest.py
@@ -1471,7 +1472,7 @@ abfe70a5dde675cc87d9eddef94925e21cff3ef897470a9383c765a73ea7686e  ./tools/wc_exa
 29ac547a8f68f0844751bc0cdd5364c09e04579a5a818fee4c1cb457cb6fe158  ./tools/zpk_build.py
 a63a8004d53220b0163672acfcddf274020cfab0b5ad8419a9f5d1841f64fbff  ./tools/zpk_encrypt.py
 7df9e196d08359571b68ee80c7a670c2b93ff8183785e84c72cdc51a216f4feb  ./tools/zpk_index.py
-1898686921ae997fd640b2ec9f37c7a71a50a5794fe178f30bc113c809739c22  ./tools/zpk_unpack.py
+edc564e517e07dbe1dcb955adfa2e09f5ec6a77fe884da0d36285158ab2b3c57  ./tools/zpk_unpack.py
 a8c2a469543eea8c4e1bbcfb59a5ade8f9e2ddd22976179b3035fc74e7485ce8  ./tools/zpk_unseal.py
 23f6a6d7fd655571473c17c37940752ec4c4cdf53fac58c8d620a0c48833bdee  ./tools/zpk_v2.py
 7487d9f6c3cd106c8d308378a6817b83aa0dec4c6a12c6f3378f0ddfe0d679a9  ./tools/zpk_write.py
