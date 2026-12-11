@@ -176,6 +176,16 @@ object Integrity {
         "topic_index.js" to Pair("e9776eed6288cc3825a6f9fbdbed2ab892d35f84292f420ee7e71205c8c33c96", 737087L),
         "wisdom.js" to Pair("e7d06fdfce83c74f9809f1ef23e3103e39059d62b18649eaa264de83fe6ea778", 1481L),
         "world_map.js" to Pair("31fa5888fa8d93910f08aec92f74bf9dfb92b70d8c965f9d665e57bd53291649", 167749L),
+        "mushaf_frames/d01.png" to Pair("ad4c84e25ea84cb0f69bc00f037e348ab21e55ac09f879321e90a09b6d5ab2e6", 141680L),
+        "mushaf_frames/d02.png" to Pair("5bc47c28d3bccc5737b980ad8f92caa6a7da8e9acef786bbee9498e5954d3986", 149272L),
+        "mushaf_frames/d03.png" to Pair("224b3d4f7b0dc50133e92528ee2e0cae11c5a5463e6a6f447519ceb2e6bd596b", 148920L),
+        "mushaf_frames/d04.png" to Pair("bafb3ee1a6b43255fd0daf016fdfd24010e7fd7eb21ebe876fc9aac781bb1352", 146515L),
+        "mushaf_frames/d05.png" to Pair("36a3bb90736e40e13f69e519c661317502491e81e997ac8f998322458694b5d9", 152337L),
+        "mushaf_frames/d06.png" to Pair("42cfc4d4235e86677700a2c5c9e007df94f65453ce255420b06ecd1afb63b133", 146043L),
+        "mushaf_frames/d07.png" to Pair("c4ce526777d6c7073ee6023c50e1e1966abc9898e1529aa67854ff4acc82977c", 148489L),
+        "mushaf_frames/d08.png" to Pair("ee13dffbe59204732f2690b9923dd5fbfd54efb777e9fbd6ad83282d0f86374f", 150413L),
+        "mushaf_frames/d09.png" to Pair("9c6cb5da1c49151f4c03770525ba50c07025af5bb2b51b1646a7d2a31d1be9be", 139816L),
+        "mushaf_frames/d10.png" to Pair("f1969f59491ed58e0f656ac768e8da35c5cd8919403b6664822e77461c43eb8a", 146506L),
     )
 
     /**
