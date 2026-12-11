@@ -2,6 +2,8 @@ package com.zadmuslim.app2
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -17,7 +19,9 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 
 import zadcore.DataJs
@@ -296,6 +300,8 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
     }
     Column(Modifier.fillMaxSize()) {
         LibTabBar(tab, { goTab(it) }, tag)
+        // 2026-12-11: ٢٨١ كتاب في الكتالوج مش موجودين في ملفات النسخة دي — سطر واحد صادق بدل كتالوج بيدّعي كتبًا مش موجودة.
+        MissingBooksRow(tag)
         when (val cur = view) {
             is OiView.Cats -> LazyColumn(
                 Modifier.fillMaxSize(),
@@ -451,6 +457,43 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
                     onChapter = { i -> chapterSecs?.getOrNull(i)?.let { s -> view = OiView.Reader(cur.cat, cur.books, cur.b, cur.v, s) } },
                     tag = tag)
             }
+        }
+    }
+}
+
+/** الكتب اللي الكتالوج بيذكرها ومش موجودة في ملفات النسخة دي (من MISSING_BOOKS.txt المشحون مع الأصول). */
+object MissingBooks {
+    @Volatile private var cache: List<String>? = null
+
+    fun list(ctx: android.content.Context): List<String> {
+        cache?.let { return it }
+        val out = Guard.safe("missing-books", emptyList<String>()) {
+            ctx.assets.open("MISSING_BOOKS.txt").use { it.readBytes().toString(Charsets.UTF_8) }
+                .lines().map { it.trim() }.filter { it.isNotEmpty() }
+        }
+        cache = out
+        return out
+    }
+}
+
+/** سطر واحد + زرار بيفتح القائمة جوّه نفس الشاشة (مفيش شاشة جديدة، ومفيش كتاب بيتشال من الكتالوج بصمت). */
+@Composable
+private fun MissingBooksRow(tag: String) {
+    val ctx = LocalContext.current
+    val missing = remember { MissingBooks.list(ctx) }
+    if (missing.isEmpty()) return
+    val d = ZadIdentity.current
+    val p = zadPalette(d)
+    var open by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().padding(horizontal = dpx(d.rowPadDp))) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            ZadType("${ar(missing.size)} كتاب مش متاحين في النسخة دي", ZadIdentity.Role.CAPTION, d, p.inkMuted, tag = "${tag}_missing")
+            ZadTextButton({ open = !open }, Modifier.testTag("${tag}_missing_btn")) {
+                Text(if (open) "اخفِ القائمة" else "اعرض القائمة")
+            }
+        }
+        if (open) LazyColumn(Modifier.fillMaxWidth().height(dpx(220f)).testTag("${tag}_missing_list")) {
+            items(missing) { b -> ZadType(b, ZadIdentity.Role.CAPTION, d, p.inkMuted, modifier = Modifier.padding(vertical = dpx(2f))) }
         }
     }
 }

@@ -20,7 +20,7 @@ qTour	need("صفحة", d.pages.size) · QTour() في app/src/main/java/com/zadmu
 textStats	TextStats() في app/src/main/java/com/zadmuslim/app2/QScreens.kt:58	spec	—	غير مقيس: حالة الفراغ جوه TextStats — مش معلنة في أول 220 سطر
 bookmarks	need("سورة", d.quran.size) · Bookmarks() في app/src/main/java/com/zadmuslim/app2/Store.kt:72	spec	—	لا علامات بعد. افتح أي سورة واضغط رقم أي آية لتحفظ مكانك.
 surah	need("سورة", d.quran.size) · SurahScreen() في app/src/main/java/com/zadmuslim/app2/QuranScreens.kt:46	spec	—	حُفظت العلامة عند الآية ${ar(m)}
-mushaf	need("صفحة", d.pages.size) · MushafScreen() في app/src/main/java/com/zadmuslim/app2/QuranScreens.kt:157	spec	—	صفحة
+mushaf	need("صفحة", d.pages.size) · MushafScreen() في app/src/main/java/com/zadmuslim/app2/QuranScreens.kt:161	spec	—	صفحة
 selfcheck	need("سورة", d.quran.size) · SelfCheckScreen() في app/src/main/java/com/zadmuslim/app2/SelfCheckScreen.kt:27	spec	—	غير مقيس: حالة الفراغ جوه SelfCheckScreen — مش معلنة في أول 220 سطر
 sources	RefTexts.OPENITI.substringBefore(":") · ReferencesScreen() في app/src/main/java/com/zadmuslim/app2/ReferencesScreen.kt:42	spec	—	غير مقيس: حالة الفراغ جوه ReferencesScreen — مش معلنة في أول 220 سطر
 dedication	need("إهداء", Dedication.LINE.length) · DedicationScreen() في app/src/main/java/com/zadmuslim/app2/Dedication.kt:42	spec	—	غير مقيس: حالة الفراغ جوه DedicationScreen — مش معلنة في أول 220 سطر
@@ -34,6 +34,7 @@ bzj	Fatawa.index(Assets.bzj, "bzjIndex")?.firstOrNull()?.title ?: "" · FatawaSc
 bzn	Fatawa.index(Assets.bzn, "bznIndex")?.firstOrNull()?.title ?: "" · FatawaScreen(Assets.bzn, "bznMeta", "bznIndex", "bzn", "bzn") في app/src/main/java/com/zadmuslim/app2/Fatawa.kt:74	spec	bznIndex	نص بديل في الكود: "تعذّر قراءة فهرس المجموعة"
 fiqhTopics	FiqhTopics.buildFromPack(Oi.load(Assets.oi)).firstOrNull()?.title ?: ""	spec	—	غير مقيس: حالة الفراغ جوه جسم الشاشة — مش معلنة في أول 220 سطر
 corpusImport	if (Packs.corpusReady) "مستوردة" else "اختياري" · CorpusImportScreen() في app/src/main/java/com/zadmuslim/app2/CorpusImport.kt:119	spec	—	غير مقيس: حالة الفراغ جوه CorpusImportScreen — مش معلنة في أول 220 سطر
+mushafPack	MushafPackImportScreen() في app/src/main/java/com/zadmuslim/app2/MushafPackImport.kt:37	spec	—	غير مقيس: حالة الفراغ جوه MushafPackImportScreen — مش معلنة في أول 220 سطر
 library	Oi.load(Assets.oi)?.cats?.firstOrNull()?.first ?: ""	spec	—	غير مقيس: حالة الفراغ جوه جسم الشاشة — مش معلنة في أول 220 سطر
 tafsirJalalayn	TafsirScreen("jalalayn") في app/src/main/java/com/zadmuslim/app2/Tafsir.kt:69	spec	—	لا يوجد تفسير لهذه الآية في
 tafsirBaghawi	TafsirScreen("baghawi") في app/src/main/java/com/zadmuslim/app2/Tafsir.kt:69	spec	—	لا يوجد تفسير لهذه الآية في

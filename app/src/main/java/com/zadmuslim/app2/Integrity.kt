@@ -16,6 +16,7 @@ object Integrity {
 
     val FILES: Map<String, Pair<String, Long>> = mapOf(
         "LICENSES.txt" to Pair("b4a12268e2194330a6287b9657411a6c2349a7c26cbe6b98a3888ddb7df92b18", 424329L),
+        "MISSING_BOOKS.txt" to Pair("f67f93390ca5bfd45f2d2684c0bb881e665625fb4255d5ca0aed366066e5fc50", 1929L),
         "REPAIR2_REPORT.json" to Pair("6476b9940be294ef2e6f7dbac2fe655d9291b2bffd6cb4dc89d4b6442edafa7d", 11905L),
         "adhan/muezzins.json" to Pair("d7a79ba74c309177e4384d4f3419e2d3ccd3318a432026d44d2ee561f841c309", 2889L),
         "asd_index.js" to Pair("a93fc69b146d83f64a6aac3748d479c79b85124c84c6fa1c765522450933162c", 484418L),
@@ -31,7 +32,7 @@ object Integrity {
         "content1.js" to Pair("099d9c1b22cb33a4891c8d8cf945e8a0bcd617f29fd2179861d00510f291c26c", 34462L),
         "content2.js" to Pair("83e817c282b9111ac8ae8a5c03d80bb4c54a4fff18846428248712660e3e5acb", 22740L),
         "content3.js" to Pair("50803d271a06635902390bfe9e9a9f44a8f014d6ca731c2627a07bfc30e22559", 37575L),
-        "content_manifest.txt" to Pair("e47d12e526b54cdcc4a4904e8b3f7ad07ff14dd90a15b506efcb32eb651b86ee", 27235L),
+        "content_manifest.txt" to Pair("79040266966bf20f81c0d90136dd6a001d9151c5fd26f8e419e435c6e1feb150", 27323L),
         "data/content-lines.json" to Pair("921639486f230dd39a06925a9ea0a4e3c91c7fb657122b38447ba49cc0217ee1", 6534L),
         "data/oi_lz/dalayl01.lzma" to Pair("749cf9fdefa6604d41771b918db692e90348a681cd187457acc7ada73bcff019", 272229L),
         "data/oi_lz/dalayl02.lzma" to Pair("3a83bcd8360004f73b8a5753e0225d4593e4a376def285045dec47ff36723fc3", 268556L),
