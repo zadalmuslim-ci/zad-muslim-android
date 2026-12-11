@@ -3,7 +3,7 @@
 # empty = حالة فراغ معلنة · «نص بديل في الكود» = نص موجود بس مش مربوط بشرط · «غير مقيس» = مفيش دليل
 screen	source	spec	fields	empty
 prayerWeek	val week = PrayerTracker.week() · val total = week.sumOf { r -> r.second.count { it == 1 } } · "آخر ٧ أيام: " + total + " صلاة مسجّلة" · PrayerWeekScreen(dark = dark, · fonts = fonts, · title = "صلاتي هذا الأسبوع", · monthLabel = "إحصاء الشهر الحالي",) في app/src/main/java/com/zadmuslim/app2/PrayerTrackUi.kt:130	spec	—	مفيش تسجيل لسه — سجّل صلاة من الرئيسية
-skinPreviews	previewCount() · SkinCPreviewsGallery() في app/src/main/java/com/zadmuslim/app2/SkinCPreviews.kt:157	spec	—	غير مقيس: حالة الفراغ جوه SkinCPreviewsGallery — مش معلنة في أول 220 سطر
+skinPreviews	previewCount() · SkinCPreviewsGallery() في app/src/main/java/com/zadmuslim/app2/Screens.kt:466	spec	—	غير مقيس: حالة الفراغ جوه SkinCPreviewsGallery — مش معلنة في أول 220 سطر
 tasbih	val n = tasbihStep(0, 1) · if (n != 1) throw IllegalStateException("عدّاد السبحة مش شغّال") · "عدّاد السبحة جاهز" · TasbihCounterScreen() في app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt:56	spec	—	غير مقيس: حالة الفراغ جوه TasbihCounterScreen — مش معلنة في أول 220 سطر
 settings	SettingsHub() في app/src/main/java/com/zadmuslim/app2/PracticalScreens.kt:21	spec	—	غير مقيس: حالة الفراغ جوه SettingsHub — مش معلنة في أول 220 سطر
 autostart	AutostartScreen() في app/src/main/java/com/zadmuslim/app2/AutostartScreen.kt:34	spec	—	روم مش معروف
@@ -51,7 +51,7 @@ ayahComplete	AyahCompleteScreen() في app/src/main/java/com/zadmuslim/app2/Ayah
 tafsirCompare	TafsirCompareScreen() في app/src/main/java/com/zadmuslim/app2/TafsirCompareScreen.kt:50	spec	—	نص بديل في الكود: "لا يوجد تفسير لهذه الآية في $title"
 ayahNow	AyahNowScreen() في app/src/main/java/com/zadmuslim/app2/AyahNowScreen.kt:50	spec	—	نص بديل في الكود: "آية واحدة كل مرة — مفيش قايمة تلخبطك."
 ayahframe	need("إطار", MushafFrames.COUNT) · AyahFrameScreen() في app/src/main/java/com/zadmuslim/app2/MushafFrames.kt:131	spec	—	غير مقيس: حالة الفراغ جوه AyahFrameScreen — مش معلنة في أول 220 سطر
-bigclear	BigClearHost() في app/src/main/java/com/zadmuslim/app2/Screens.kt:295	spec	—	غير مقيس: حالة الفراغ جوه BigClearHost — مش معلنة في أول 220 سطر
+bigclear	BigClearHost() في app/src/main/java/com/zadmuslim/app2/Screens.kt:314	spec	—	غير مقيس: حالة الفراغ جوه BigClearHost — مش معلنة في أول 220 سطر
 unifiedSearch	need("مصدر", ZadIndex.labels().size) · UnifiedSearchScreen() في app/src/main/java/com/zadmuslim/app2/UnifiedSearchScreen.kt:59	spec	—	شرط فراغ في الجسم (isEmpty) من غير نص بديل — الفراغ بيترسم فاضي
 hisn	Hisn.chapters().probeTitle({ it.texts.joinToString("") }, { it.title }) · HisnScreen() في app/src/main/java/com/zadmuslim/app2/Hisn.kt:46	spec	—	غير مقيس: حالة الفراغ جوه HisnScreen — مش معلنة في أول 220 سطر
 wd117	Wd117.entries().firstOrNull()?.name ?: "" · Wd117Screen() في app/src/main/java/com/zadmuslim/app2/Sources.kt:72	spec	—	غير مقيس: حالة الفراغ جوه Wd117Screen — مش معلنة في أول 220 سطر
@@ -62,7 +62,7 @@ sirpop139	Folk139.WARNING.take(20) · Folk139Screen() في app/src/main/java/com
 folkSira	FolkSira.available[0].name · FolkSiraScreen() في app/src/main/java/com/zadmuslim/app2/FolkSira.kt:71	spec	—	نص بديل في الكود: "تعذّر تحميل نص السيرة من المكتبة"
 aboutApp	AboutApp.versionLine	spec	—	غير مقيس: حالة الفراغ جوه جسم الشاشة — مش معلنة في أول 220 سطر
 adhkarHisn	AdhkarHost.items().size.toString()	spec	—	غير مقيس: حالة الفراغ جوه جسم الشاشة — مش معلنة في أول 220 سطر
-hajj	HajjGuide.rites(HajjGuide.Track.OMRA).size.toString() + "/" + HajjGuide.rites(HajjGuide.Track.HAJJ).size · HajjHost() في app/src/main/java/com/zadmuslim/app2/Screens.kt:281	spec	—	غير مقيس: حالة الفراغ جوه HajjHost — مش معلنة في أول 220 سطر
+hajj	HajjGuide.rites(HajjGuide.Track.OMRA).size.toString() + "/" + HajjGuide.rites(HajjGuide.Track.HAJJ).size · HajjHost() في app/src/main/java/com/zadmuslim/app2/Screens.kt:300	spec	—	غير مقيس: حالة الفراغ جوه HajjHost — مش معلنة في أول 220 سطر
 masjid	MosqueIndex.ASSET + " " + MosqueIndex.BYTES	spec	—	غير مقيس: حالة الفراغ جوه جسم الشاشة — مش معلنة في أول 220 سطر
 about	AboutPermissions.items[0].title · AboutPermissionsScreen() في app/src/main/java/com/zadmuslim/app2/AboutPermissions.kt:35	spec	—	غير مقيس: حالة الفراغ جوه AboutPermissionsScreen — مش معلنة في أول 220 سطر
 jumua	need("جمعة", Jumua.nextLabel(System.currentTimeMillis()).length) · JumuaScreen() في app/src/main/java/com/zadmuslim/app2/Jumua.kt:32	spec	—	نص بديل في الكود: "تعذّر تسجيل المنبّه على هذا الجهاز"
@@ -85,6 +85,8 @@ hifz	HifzReviewScreen() في app/src/main/java/com/zadmuslim/app2/HifzReviewScre
 khatma	KhatmaScreen() في app/src/main/java/com/zadmuslim/app2/KhatmaScreen.kt:36	spec	—	غير مقيس: حالة الفراغ جوه KhatmaScreen — مش معلنة في أول 220 سطر
 takhrij	TakhrijScreen() في app/src/main/java/com/zadmuslim/app2/TakhrijScreen.kt:32	spec	—	نص بديل في الكود: "المطابقة عالية فقط: مفيش تخمين، ومفيش رقم حديث مش من الكتاب."
 gharib	val st = Gharib.stats() · if (st.accepted > 0) "مواد " + ar(st.accepted) else "معجم الغريب" · GharibScreen() في app/src/main/java/com/zadmuslim/app2/Gharib.kt:420	spec	—	شرط فراغ في الجسم (isEmpty) من غير نص بديل — الفراغ بيترسم فاضي
+topicIndex	TopicIndexScreen() في app/src/main/java/com/zadmuslim/app2/TopicIndexScreen.kt:39	spec	—	بيقرا ملف الفهرس…
+numbersVault	val n = zadcore.NumberIndex.scan(Data.quran).size · if (n > 0) ar(n) + " موضع" else "خزانة الأرقام" · NumbersVaultScreen() في app/src/main/java/com/zadmuslim/app2/NumbersScreen.kt:33	spec	—	مفيش ألفاظ عددية مقروءة
 onthisday	OnThisDay.pickFor(AppClock.today())?.title ?: OnThisDay.EMPTY · OnThisDayScreen() في app/src/main/java/com/zadmuslim/app2/OnThisDay.kt:120	spec	—	غير مقيس: حالة الفراغ جوه OnThisDayScreen — مش معلنة في أول 220 سطر
 facts	DailyFacts.pick(AppClock.today())?.title ?: DailyFacts.EMPTY · FactsScreen() في app/src/main/java/com/zadmuslim/app2/DailyFacts.kt:91	spec	—	غير مقيس: حالة الفراغ جوه FactsScreen — مش معلنة في أول 220 سطر
 appIcons	AppIcons.labelOf(AppIcons.current) · AppIconsScreen() في app/src/main/java/com/zadmuslim/app2/AppIconsScreen.kt:42	spec	—	نص بديل في الكود: "اختر أيقونة، بتتغيّر على شاشة التطبيقات على طول"

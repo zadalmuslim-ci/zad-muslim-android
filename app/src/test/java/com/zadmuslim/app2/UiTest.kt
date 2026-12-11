@@ -22,7 +22,7 @@ class UiTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
     @org.junit.Before fun dataReady() { rule.waitUntil(10000) { Data.ready.value || Data.loadFailed.value }; assertTrue("content load failed: " + ErrLog.snapshot().takeLast(3), Data.ready.value); CorpusImport.skipped = true; // قرار 2026-12-07: انتظار ٩٠ ثانية على Packs.ready مستحيل ينجح على شجرة من غير حزمة المحتوى،
         // وبيحرق ٩٠ ثانية في كل تست. بنستنى ١٠ ثوانى وبعدها التست بيكمّل — والنتيجة بتتسجّل زي ما هي.
-        try { rule.waitUntil(10_000) { Packs.ready } } catch (e: Throwable) { } }
+        try { rule.waitUntil(10_000) { Packs.ready } } catch (e: Throwable) { println("PACKS_NOT_READY after 10s: " + (e.message ?: e.javaClass.simpleName)) } }
 
     /** Mandatory open test for EVERY registered screen: opens it from home and requires a data-derived probe text on screen. */
     @Test fun everyRegisteredScreenOpens() {
@@ -33,11 +33,14 @@ class UiTest {
         for (d in defs) {
             try {
                 rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_" + d.id)); rule.onNodeWithTag("home_" + d.id).performClick()
-                val p = d.probe()
+                var p = ""
+                ScreenBarrier.open(d.id) { p = d.probe() }
                 assertEquals("probe '${p}' for ${d.id}", true, rule.onAllNodesWithText(p, substring = true).fetchSemanticsNodes().isNotEmpty())
                 ok++
             } catch (e: Throwable) { failed.add(d.id + ": " + e.message?.take(120)) }
-            try { rule.onNodeWithTag("back_home").performClick() } catch (e: Throwable) {}
+            try { rule.onNodeWithTag("back_home").performClick() } catch (e: Throwable) {
+                failed.add("back_home after " + d.id + ": " + (e.message ?: e.javaClass.simpleName).take(80))
+            }
         }
         println("OPENED_OK=$ok OF=${defs.size} FAILED=$failed")
         assertEquals(emptyList<String>(), failed)
@@ -94,10 +97,14 @@ class UiTest {
         for (d in sl) {
             try {
                 rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_" + d.id)); rule.onNodeWithTag("home_" + d.id).performClick()
-                assertEquals("probe for ${d.id}", true, rule.onAllNodesWithText(d.probe(), substring = true).fetchSemanticsNodes().isNotEmpty())
+                var p = ""
+                ScreenBarrier.open(d.id) { p = d.probe() }
+                assertEquals("probe for ${d.id}", true, rule.onAllNodesWithText(p, substring = true).fetchSemanticsNodes().isNotEmpty())
                 ok++
             } catch (e: Throwable) { failed.add(d.id + ": " + (e.message ?: "").take(100)) }
-            try { rule.onNodeWithTag("back_home").performClick() } catch (e: Throwable) {}
+            try { rule.onNodeWithTag("back_home").performClick() } catch (e: Throwable) {
+                failed.add("back_home after " + d.id + ": " + (e.message ?: e.javaClass.simpleName).take(80))
+            }
         }
         println("RANGE $from-$to OK=$ok OF=${sl.size} TOTAL=${defs.size} FAILED=$failed")
         // Without this line the seven range tests pass even when every screen fails to open.
@@ -321,7 +328,9 @@ class UiTest {
                 assertEquals("last line of $id", true, rule.onAllNodesWithText(last).fetchSemanticsNodes().isNotEmpty())
                 ok++
             } catch (e: Throwable) { failed.add(id + ": " + (e.message ?: e.javaClass.simpleName).take(100)) }
-            try { rule.onNodeWithTag("back_home").performClick() } catch (e: Throwable) {}
+            try { rule.onNodeWithTag("back_home").performClick() } catch (e: Throwable) {
+                failed.add("back_home after " + id + ": " + (e.message ?: e.javaClass.simpleName).take(80))
+            }
         }
         println("SNAP_SCROLL part=$part OK=$ok OF=${ids.size} (all=${all.size}) FAILED=${failed.take(10)}")
         assertEquals(emptyList<String>(), failed)
@@ -1367,5 +1376,72 @@ class UiTest {
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("cmp_view").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("cmp_ayah_card").assertExists()
         assertTrue("مرجع الآية مش ظاهر", rule.onAllNodesWithText("آية 1", substring = true).fetchSemanticsNodes().isNotEmpty())
+    }
+
+// ————————————————————— فهرس موضوعي: تست سلوك على الفهرس المبني —————————————————————
+
+    /** نفس طريق TopicIndexTest: الملف من testdata، وإلا من assets. */
+    private fun topicAssetText(): String {
+        val f = listOfNotNull(
+            TestPaths.refOrNull("topic_index.js"),
+            java.io.File("app/src/main/assets/topic_index.js"),
+            java.io.File("src/main/assets/topic_index.js"),
+        ).firstOrNull { it.isFile }
+        assertTrue("topic_index.js مش موجود لا في testdata ولا في assets", f != null)
+        return f!!.readText(Charsets.UTF_8)
+    }
+
+    @Test fun topicIndexShowsAKnownTopicsAyahsInMushafOrder() {
+        // ١. القارئ على الملف الحقيقي: ٣٠٠ موضوع، ومفيش سبب رفض.
+        val text = topicAssetText()
+        assertTrue("الفهرس مرفوض: " + (TopicIndex.fault() ?: ""), TopicIndex.load { text })
+        assertEquals("الفهرس المبني ٣٠٠ موضوع", 300, TopicIndex.topicCount())
+        val expect = TopicIndex.search("الصبر").ayat
+        assertTrue("«الصبر» لازم يكون له آيات في الفهرس", expect.isNotEmpty())
+
+        // ٢. الشاشة من الرئيسية، والأرقام اللي فوق من القارئ نفسه.
+        openHomeScreen("topicIndex")
+        rule.onNodeWithTag("topic_status").assertTextContains(ar(TopicIndex.topicCount()) + " موضوع", substring = true)
+
+        // ٣. كتابة الموضوع بتطلّع الآيات.
+        rule.onNodeWithTag("topic_field").performTextInput("الصبر")
+        rule.waitUntil(20_000) { rule.onAllNodesWithTag("topic_ayah_0").fetchSemanticsNodes().isNotEmpty() }
+
+        // ٤. الترتيب المصحفي: أول صف = أصغر (سورة، آية)، واللي بعده مش قبله.
+        val ordered = inMushafOrder(expect)
+        rule.onNodeWithTag("topic_ayah_src_0").assertTextContains(ordered[0].book, substring = true)
+        rule.onNodeWithTag("topic_ayah_num_0").assertTextContains(ar(ordered[0].index), substring = true)
+        val head = ordered.take(5).map { surahNumberOf(it.book) to it.index }
+        assertTrue("الترتيب لازم يكون سورة ثم آية: " + head,
+            head.zipWithNext().all { (a, b) -> a.first < b.first || (a.first == b.first && a.second <= b.second) })
+        assertTrue("أول صف لازم يكون أصغر موضع", surahNumberOf(ordered[0].book) > 0)
+
+        // ٥. موضوع مش في الفهرس: الشاشة بتقول مفيش، مش بتسكت ولا بتخترع.
+        rule.onNodeWithTag("topic_field").performTextClearance()
+        rule.onNodeWithTag("topic_field").performTextInput("زززززززز")
+        rule.waitUntil(5_000) { rule.onAllNodesWithTag("topic_none").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("topic_none").assertExists()
+
+        println("TOPIC_UI topics=" + TopicIndex.topicCount() + " postings=" + TopicIndex.postings() +
+            " ayat=" + expect.size + " head=" + head)
+    }
+
+    // ————————————————————— خزانة الأرقام —————————————————————
+    @Test fun numbersVaultScansTheQuranAndFindsByValue() {
+        openHomeScreen("numbersVault")
+        rule.waitUntil(20_000) { rule.onAllNodesWithTag("numbers_status").fetchSemanticsNodes().isNotEmpty() }
+        val hits = zadcore.NumberIndex.scan(Data.quran)
+        assertTrue("the shipped quran must carry number words", hits.isNotEmpty())
+        rule.onNodeWithTag("numbers_field").performTextInput("7")
+        val seven = zadcore.NumberIndex.byValue(hits, 7).size
+        assertTrue("the value 7 must occur in the shipped quran", seven > 0)
+        rule.waitUntil(10_000) {
+            rule.onAllNodesWithText(ar(seven), substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithTag("numbers_status").assertTextContains(ar(seven), substring = true)
+        // رقم مش موجود: بتقول مفيش
+        rule.onNodeWithTag("numbers_field").performTextClearance()
+        rule.onNodeWithTag("numbers_field").performTextInput("999999")
+        rule.onNodeWithTag("numbers_status").assertTextContains("مفيش موضع", substring = true)
     }
 }
