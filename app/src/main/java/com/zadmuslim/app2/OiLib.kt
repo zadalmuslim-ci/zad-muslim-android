@@ -247,7 +247,7 @@ object Oi {
     }
 }
 
-private sealed class OiView {
+internal sealed class OiView {
     object Cats : OiView()
     object Search : OiView()
     object AllBooks : OiView()

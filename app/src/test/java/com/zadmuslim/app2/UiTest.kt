@@ -1444,4 +1444,45 @@ class UiTest {
         rule.onNodeWithTag("numbers_field").performTextInput("999999")
         rule.onNodeWithTag("numbers_status").assertTextContains("مفيش موضع", substring = true)
     }
+    /**
+     * 2026-12-11: تست سلوك لشاشة الفهرس الموضوعي (`topics`).
+     * العقد: الشاشة بتقرا من `TopicIndex` (`load` · `search` · `Results`)، والرقم اللي جوه `topic_status`
+     * من `topicCount()` مش ثابت (الملف هيزيد من ٣٠٠ لـ٣١٩)، وكل موضوع بيرجّع تلات مجموعات منفصلة بعدّاد.
+     * كل حاجة هنا مشتقة من الموديل: العدد من `topicCount()`، والاستعلام من أول موضوع في `topic_index.js`.
+     */
+    @Test fun topicsShowsThreeGroupsAndCountFromTheModel() {
+        val asset = TestPaths.asset(TopicIndex.ASSET)
+        if (!Unmeasured.gate("UiTest.topics", asset, "topic_index.js مش في الشجرة")) return
+        val loaded = TopicIndex.load { p -> runCatching { File(TestPaths.asset(p).path).readText() }.getOrNull() }
+        assertTrue("الفهرس لازم يتحمّل من الملف المشحون", loaded)
+        val count = TopicIndex.topicCount()
+        assertTrue("عدد الموضوعات لازم يكون موجب، وطلع $count", count > 0)
+        val js = asset.readText()
+        val first = Regex("\"t\":\\s*\\[\\s*\"([^\"]+)\"").find(js)?.groupValues?.get(1)
+        assertTrue("مش لاقي أول موضوع في topic_index.js", first != null)
+        val r = TopicIndex.search(first!!)
+        assertTrue("الموضوع الأول في الملف لازم يرجّع نتائج", !r.empty)
+
+        openHomeScreen("topics")
+        rule.onNodeWithTag("topicIndex").assertExists()
+        // الرقم من الموديل مش من ثابت.
+        rule.onNodeWithTag("topic_status").assertTextContains(ar(count), substring = true)
+        rule.onNodeWithTag("topic_field").assertExists()
+
+        rule.onNodeWithTag("topic_field").performTextInput(first)
+        rule.waitForIdle()
+        if (r.ayatCount > 0) {
+            rule.onNodeWithTag("topic_ayah_0").assertExists()
+            rule.onNodeWithTag("topic_ayah_src_0").assertExists()
+            rule.onNodeWithTag("topic_ayah_num_0").assertExists()
+        }
+
+        // الطريق الفاضي: استعلام مفيش له موضوع ⇒ حالة «مفيش» معلنة، مش شاشة فاضية.
+        rule.onNodeWithTag("topic_field").performTextClearance()
+        rule.onNodeWithTag("topic_field").performTextInput("زززززززززززز")
+        rule.waitForIdle()
+        rule.onNodeWithTag("topic_none").assertExists()
+    }
+
+
 }

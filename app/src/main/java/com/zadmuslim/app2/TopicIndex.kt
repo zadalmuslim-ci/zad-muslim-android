@@ -144,6 +144,82 @@ object TopicIndex {
     fun topics(): List<String> = model?.topics ?: emptyList()
     fun postings(): Int = model?.offsets?.let { it.last() } ?: 0
 
+
+    // ======================= إضافات 2026-12-11 (بند الفهرس الموضوعي) =======================
+    // الأصل فوق ما اتغيّرش: نفس القراءة الثنائية ونفس `search` ونفس السقوف. اللي اتضاف بس:
+    // تحميل من نص (للتست ولمصدر غير BookPack)، وعدّ بالموضوع، والكتب الموصولة، وأول مقطع لكتاب.
+
+    /** تحميل من نص الأصل مباشرة — نفس الحمايات (الحجم والبصمة) اللي في [load]، من غير BookPack. */
+    @Synchronized
+    fun loadFrom(text: String): Boolean {
+        if (model != null) return true
+        val bytes = text.toByteArray(Charsets.UTF_8)
+        if (bytes.size != BYTES) { loadFault = "حجم غير مطابق: ${bytes.size} بدل $BYTES"; return false }
+        val sha = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+        if (!sha.equals(SHA256, ignoreCase = true)) { loadFault = "بصمة غير مطابقة: $sha"; return false }
+        return try { model = parse(text); true } catch (e: Exception) { loadFault = "فك الترميز فشل: ${e.message}"; false }
+    }
+
+    /** عدد المواضيع اللي بتطابق استعلام — العدّاد اللي الشاشة بتعرضه قبل ما تفتح. */
+    fun topicCount(query: String): Int {
+        val m = model ?: return 0
+        val q = SearchNorm.norm(query)
+        if (q.isEmpty()) return 0
+        var n = 0
+        for (i in m.topics.indices) {
+            for (v in m.variants[i]) {
+                val nv = SearchNorm.norm(v)
+                if (nv == q || nv.startsWith(q + " ") || q.startsWith(nv + " ")) { n++; break }
+            }
+        }
+        return n
+    }
+
+    /**
+     * الكتب اللي ليها موضع واحد على الأقل في الفهرس — بمسح واحد للـblob ومحفوظة.
+     * الرقم ده هو «كام كتاب موصول» اللي بيتقال في التقرير.
+     */
+    private var reachableCache: Set<String>? = null
+
+    fun reachableBooks(): Set<String> {
+        reachableCache?.let { return it }
+        val m = model ?: return emptySet()
+        val out = HashSet<String>()
+        for (ti in m.topics.indices) {
+            var i = m.offsets[ti]; val end = m.offsets[ti + 1]
+            // المواضع مخزّنة **بفروق**: كل معرّف = اللي قبله + الفرق (زي `search` بالحرف).
+            var prev = 0
+            while (i < end) {
+                val (d, ni) = varint(m.blob, i); i = ni
+                prev += d
+                i += 1 // بايت الدرجة — مش محتاجينه هنا
+                val id = prev
+                val type = id ushr 30
+                val idx = id and 0x3FFFFFFF
+                when (type) {
+                    0 -> m.books.getOrNull(idx / 1_000_000)?.let { out.add(it) }
+                    1 -> m.hadithBooks.getOrNull(idx / 1_000_000)?.let { out.add(it) }
+                    2 -> m.surahs.getOrNull(idx / 1000)?.let { out.add(it) }
+                }
+            }
+        }
+        reachableCache = out
+        return out
+    }
+
+    /**
+     * أول مقطع في كتاب من فهرس المكتبة — اللمسة التالتة لما المستخدم يختار كتابًا بالاسم.
+     * `null` لو الكتاب مش في الفهرس أو ملفه مش مقروء.
+     */
+    internal fun firstPassage(bookKey: String, lib: OiLib?, oiIndexJs: String): OiView.Reader? {
+        val book = lib?.book(bookKey) ?: return null
+        val vols = if (book.src == "direct") Direct.volumes(book) else Oi.volumes(book, oiIndexJs)
+        val v = vols?.firstOrNull() ?: return null
+        val secs = if (book.src == "direct") Direct.sections(book, v) else Oi.sections(book, v.id)
+        val s = secs?.firstOrNull() ?: return null
+        return OiView.Reader(book.cat, listOf(book), book, v, s)
+    }
+
     private fun varint(b: ByteArray, from: Int): Pair<Int, Int> {
         var n = 0; var sh = 0; var i = from
         while (true) {

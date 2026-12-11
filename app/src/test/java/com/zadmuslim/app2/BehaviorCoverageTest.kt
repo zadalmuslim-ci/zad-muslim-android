@@ -35,6 +35,7 @@ class BehaviorCoverageTest {
         "onthisday" to "onThisDayShowsTodayEventWithItsSource", "facts" to "factsShowsAFactWithItsSourceAndNextChangesIt",
         "takhrij" to "takhrijRefusesShortQueryAndSaysSo", "wird" to "wirdReviewOpensTheMushafAtTheSavedPage",
         "askCalc" to "askCalcComputesACountAndRefusesTheUnknown",
+        "topics" to "topicsShowsThreeGroupsAndCountFromTheModel",
         "folkSira" to "folkSiraOffersOnlyCleanTextAndRefusesScans",
         "deeds" to "deedsShowsTodaysDateAndTogglingADeedChangesTheStoredLog",
         "ayahNow" to "ayahNowShowsTheMoodVerseAndChangesWithTheMood",
