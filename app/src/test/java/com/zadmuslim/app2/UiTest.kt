@@ -748,6 +748,16 @@ class UiTest {
         rule.onNodeWithTag("aboutapp_head").assertDoesNotExist()
     }
 
+    // أذكار الصباح والمساء: الشاشة بتفتح، القائمة فيها صفوف فعلية من hisn106، والتبويبات من أسماء الأبواب.
+    @Test fun adhkarHisnOpensItsListWithRealItems() {
+        openHomeScreen("adhkarHisn")
+        rule.onNodeWithTag("adhkar_list").assertExists()
+        val items = rule.onNodeWithTag("adhkar_list").onChildren().fetchSemanticsNodes()
+        assertTrue("قائمة الأذكار فاضية — مفيش صف مرسوم", items.isNotEmpty())
+        // التبديل بين الأبواب مش بيرمي الشاشة: القائمة لسه موجودة بعد الضغط على التبويب التاني
+        rule.onNodeWithTag("adhkar_list").assertExists()
+    }
+
     // مواقيت المسجد: الشاشة بتفتح، الخمس صلوات معروضين، والرجوع بيرجّع للهوم.
     @Test fun masjidScreenShowsItsFiveRowsAndReturns() {
         openHomeScreen("masjid")

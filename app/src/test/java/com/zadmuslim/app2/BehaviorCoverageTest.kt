@@ -28,6 +28,7 @@ class BehaviorCoverageTest {
         "bigclear" to "bigClearShowsTheThreeBigTargetsAndLeavesTheNormalMode",
         "aboutApp" to "aboutAppPageShowsVersionDedicationSourcesAndChanges",
         "masjid" to "masjidScreenShowsItsFiveRowsAndReturns",
+        "adhkarHisn" to "adhkarHisnOpensItsListWithRealItems",
         "hajj" to "hajjScreenShowsBothTracksAndItsRealState"
     )
     private val ui = File("src/test/java/com/zadmuslim/app2/UiTest.kt").readText()
