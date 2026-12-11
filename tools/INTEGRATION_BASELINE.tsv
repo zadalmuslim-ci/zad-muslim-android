@@ -9,3 +9,4 @@ module	app/src/main/java/com/zadmuslim/app2/MonthGrid.kt	-	قرار 2026-12-11: 
 module	app/src/main/java/com/zadmuslim/app2/MoonPhases.kt	-	قرار 2026-12-11: يفضل استثناء مكتوب. المحاق والبدر محسوبين (Meeus) وفيه نداء مباشر، بس مفيش شاشة بتعرضهم — عرضهم في التقويم قرار شكلي لمحمد، مش توصيل صامت.
 module	app/src/main/java/com/zadmuslim/app2/RamadanWidget.kt	-	مكوّن AppWidget: مستهلكه هو APPWIDGET_UPDATE في المانيفست، مش نداء من شاشة (زي .ZadWidget)
 module	app/src/main/java/com/zadmuslim/app2/RamadanCountdown.kt	-	مكتبة حسابية بتستدعيها RamadanWidget
+module	app/src/main/java/com/zadmuslim/app2/TopicIndex.kt	-	قارئ الفهرس الموضوعي (٣٠٠ موضوع · ٢٠٩٤٥٧ موضع) معاه ٥ تستات في TopicIndexTest.kt، ومالوش مستهلك في الواجهة لسه — شاشة البحث الموضوعي بتتكتب عند وكيل المحتوى. القرار: يتوصل أو يتشال.

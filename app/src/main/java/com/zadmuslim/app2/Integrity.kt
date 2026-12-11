@@ -31,7 +31,7 @@ object Integrity {
         "content1.js" to Pair("099d9c1b22cb33a4891c8d8cf945e8a0bcd617f29fd2179861d00510f291c26c", 34462L),
         "content2.js" to Pair("83e817c282b9111ac8ae8a5c03d80bb4c54a4fff18846428248712660e3e5acb", 22740L),
         "content3.js" to Pair("50803d271a06635902390bfe9e9a9f44a8f014d6ca731c2627a07bfc30e22559", 37575L),
-        "content_manifest.txt" to Pair("da74c287d569a598e78bc5b01e9b101f92b4dbe52a526ef4c437e46c9f386d07", 36582L),
+        "content_manifest.txt" to Pair("4a65f225881d8214c96b7d662e97de9903d1737384ea7fd346e69dcf57e4c88e", 36582L),
         "data/content-lines.json" to Pair("921639486f230dd39a06925a9ea0a4e3c91c7fb657122b38447ba49cc0217ee1", 6534L),
         "data/oi_lz/dalayl01.lzma" to Pair("749cf9fdefa6604d41771b918db692e90348a681cd187457acc7ada73bcff019", 272229L),
         "data/oi_lz/dalayl02.lzma" to Pair("3a83bcd8360004f73b8a5753e0225d4593e4a376def285045dec47ff36723fc3", 268556L),
@@ -171,7 +171,7 @@ object Integrity {
         "quran_pages.json" to Pair("c8db55605e7ce96a0edb4e97df658c3e96558defa339a8d1277cf5001584e44a", 156512L),
         "riyad.js" to Pair("e9a2e4e9b00d352bbf373a4f4e95597b60bac00c7b8e6a0f1b78866d1568579d", 1500829L),
         "screens_snap.json" to Pair("d85f85a7f85b9db5a29c20fb2a43b1c8d1783c6d44c8e263141eb58e804b87ad", 76332L),
-        "topic_index.js" to Pair("fc9954187bcdd0bd216e70521c85f565be7ced7d88585d1f914982ff0c7103c0", 754978L),
+        "topic_index.js" to Pair("e9776eed6288cc3825a6f9fbdbed2ab892d35f84292f420ee7e71205c8c33c96", 737087L),
         "wisdom.js" to Pair("e7d06fdfce83c74f9809f1ef23e3103e39059d62b18649eaa264de83fe6ea778", 1481L),
         "world_map.js" to Pair("31fa5888fa8d93910f08aec92f74bf9dfb92b70d8c965f9d665e57bd53291649", 167749L),
     )

@@ -775,6 +775,19 @@ class UiTest {
         rule.onNodeWithTag("masjid_title").assertDoesNotExist()
     }
 
+    // الحج والعمرة: الشاشة بتفتح، التبويبين شغالين، والحالة معروضة بصراحة —
+    // إما محتوى (عدّاد الخطوات) أو نص «لسه بينزل». التست بيمسك الحالتين عشان ما يكسرش لما الحزمة توصل.
+    @Test fun hajjScreenShowsBothTracksAndItsRealState() {
+        openHomeScreen("hajj")
+        rule.onNodeWithTag("hajj_title").assertExists()
+        rule.onNodeWithTag("hajj_track_OMRA").assertExists()
+        rule.onNodeWithTag("hajj_track_HAJJ").performClick()
+        rule.onNodeWithTag("hajj_title").assertExists()
+        val hasCounter = runCatching { rule.onNodeWithTag("hajj_counter").assertExists() }.isSuccess
+        val hasEmpty = runCatching { rule.onNodeWithTag("hajj_empty").assertExists() }.isSuccess
+        assertTrue("الشاشة لازم تقول الحقيقة: محتوى أو «لسه بينزل»", hasCounter || hasEmpty)
+    }
+
     @Test fun tasbihCountsUndoesAndResets() {
         openHomeScreen("tasbih")
         rule.onNodeWithTag("tasbih_count").assertTextEquals("٠")
