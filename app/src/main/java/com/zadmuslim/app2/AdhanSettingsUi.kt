@@ -145,7 +145,8 @@ fun ZadAdhanSection(
                     }
                 }
                 Spacer(Modifier.height(SkinC.S.g6))
-                // الصوت
+                // الصوت — الاسم من `adhan/muezzins.json`، والمفاتيح من الملفات نفسها (مفيش قايمة بالإيد).
+                val voiceNames = remember { Muezzins.list(ctx).associate { it.key to it.name } }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     AdhanPrefs.VOICES.forEach { v ->
                         val on = v == voice
@@ -167,7 +168,7 @@ fun ZadAdhanSection(
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                v,
+                                voiceNames[v] ?: Muezzins.nameOf(v),
                                 style = SkinC.style(SkinC.Role.CAPTION, if (on) p.bg else p.inkSoft, fonts),
                                 maxLines = 1,
                             )

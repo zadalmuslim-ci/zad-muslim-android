@@ -53,12 +53,21 @@ object Muezzins {
         val ok: Boolean get() = healthy.isNotEmpty()
     }
 
-    /** كل مفاتيح res/raw اللي اسمها يبدأ بـazan_ — من الموردين نفسهم لا من قائمة مكتوبة بالإيد. */
-    fun rawKeys(): Set<String> = Guard.safe("muezzin-raw", emptySet()) {
+    /**
+     * كل مفاتيح res/raw اللي اسمها يبدأ بـazan_ — من الموردين نفسهم لا من قائمة مكتوبة بالإيد.
+     * متخزّنة بعد أول قراءة: `AdhanPrefs.VOICES` بتقراها في كل نداء، و`voiceOf` بتتنادى في مسار المنبّه.
+     */
+    @Volatile private var rawCache: Set<String>? = null
+    fun rawKeys(): Set<String> = rawCache ?: Guard.safe("muezzin-raw", emptySet()) {
         val out = LinkedHashSet<String>()
         for (f in R.raw::class.java.fields) if (f.name.startsWith("azan_")) out.add(f.name.removePrefix("azan_"))
+        rawCache = out
         out
     }
+
+    /** اسم المؤذن لمفتاحه من `adhan/muezzins.json` (الكاش المحمّل في بدء التشغيل). لو مش موجود، المفتاح نفسه. */
+    fun nameOf(key: String): String =
+        cached.firstOrNull { it.key == key }?.name?.takeIf { it.isNotBlank() } ?: key
 
     /** لا يظهر للمستخدم إلا مؤذن له ملف صوت فعلى في res/raw. */
     fun hasAudio(ctx: Context, key: String): Boolean =
@@ -131,6 +140,15 @@ object Muezzins {
      */
     fun chosen(ctx: Context): String = Guard.safe("muezzin-get", DEFAULT_ID) {
         pick(CryptoStore.read("muezzin")?.let { String(it) } ?: DEFAULT_ID, list(ctx).map { it.key })
+    }
+
+    /**
+     * 2026-12-11 (أمر المالك: «الشاشة كذابة» لو الاختيار العام ما وصلش للمنبّه): نفس اختيار [chosen] بس
+     * بلا `Context` — المفاتيح السليمة من [rawKeys] بدل فحص الملفات، والحفظ من نفس مخزن [chosen].
+     * `PrayerSettings.voiceOf` بترجع لها قبل الافتراضي، فاللي يختار مؤذن عام بيسمعه في المنبّه.
+     */
+    fun chosenOrRaw(): String = Guard.safe("muezzin-fallback", DEFAULT_ID) {
+        pick(CryptoStore.read("muezzin")?.let { String(it) } ?: DEFAULT_ID, rawKeys().toList())
     }
 
     /**

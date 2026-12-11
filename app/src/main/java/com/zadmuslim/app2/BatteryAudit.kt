@@ -89,7 +89,11 @@ object BatteryAudit {
                 @Suppress("DEPRECATION")
                 val pi = ctx.packageManager.getPackageInfo(ctx.packageName, PackageManager.GET_PERMISSIONS)
                 val perms = (pi.requestedPermissions ?: emptyArray()).map { it.substringAfterLast('.') }.toSet()
-                out.add(Item("bat_no_wakelock", "WAKE_LOCK" !in perms && "FOREGROUND_SERVICE" !in perms,
+                // 2026-12-11 (أمر المالك: «البند اللي بيدّعي إنه بيقيس حاجة وبيقيس غيرها = بوابة بتكذب»):
+                // الشرط كان بيقيس FOREGROUND_SERVICE كمان، والمانيفست بيعلنه (سطور ٣٦-٣٧) لأن `AdhanService`
+                // خدمة أمامية من نوع mediaPlayback (سطر ١٠٣) — فالبند كان بيطلع أحمر كذّاب على صلاحية
+                // التطبيق محتاجها. البند اسمه `bat_no_wakelock`، فبيقيس WAKE_LOCK بس. القيمة بتعرض الاتنين.
+                out.add(Item("bat_no_wakelock", "WAKE_LOCK" !in perms,
                     "WAKE_LOCK=" + ("WAKE_LOCK" in perms) + " FOREGROUND_SERVICE=" + ("FOREGROUND_SERVICE" in perms)))
                 @Suppress("DEPRECATION")
                 val si = ctx.packageManager.getPackageInfo(ctx.packageName, PackageManager.GET_SERVICES)

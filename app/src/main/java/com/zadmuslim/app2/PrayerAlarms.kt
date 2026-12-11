@@ -319,7 +319,12 @@ object PrayerSettings {
             val manualMin: Int = 0, val dstAuto: Boolean = true) {
         init { require(manualMin in -TzOffset.MAX_MANUAL_MIN..TzOffset.MAX_MANUAL_MIN) { "manual offset beyond ±60" } }
         fun isOn(p: String) = p in on
-        fun voiceOf(p: String) = voice[p] ?: DEFAULT_VOICE
+        /**
+         * صوت الصلاة: المخصص لو موجود، وإلا **الاختيار العام للمؤذن** ([Muezzins.chosenOrRaw])، وإلا الافتراضي.
+         * 2026-12-11 (أمر المالك): قبل كده كان بيرجع للافتراضي مباشرة، فالاختيار العام كان بيتقرأ في النسخ
+         * الاحتياطي بس — المستخدم يختار مؤذن والشاشة تعرضه والمنبّه يمشي على القطامي.
+         */
+        fun voiceOf(p: String) = voice[p] ?: Muezzins.chosenOrRaw()
         fun withCity(lat: Double, lng: Double) = S(lat, lng, method, on, voice, manualMin, dstAuto)
         fun withMethod(m: String) = S(lat, lng, m, on, voice, manualMin, dstAuto)
         fun withOn(p: String, yes: Boolean) = S(lat, lng, method, if (yes) (on + p).distinct() else on.filter { it != p }, voice, manualMin, dstAuto)

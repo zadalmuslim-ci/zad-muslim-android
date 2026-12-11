@@ -17,10 +17,16 @@ object AdhanPrefs {
     /** درجات التنبيه المسموحة — ٥ · ١٠ · ١٥ · صفر (مقفول). */
     val LEADS = intArrayOf(0, 5, 10, 15)
 
-    /** الأصوات المتاحة — المعرّفات زي ما `PrayerAlarms.soundUri` بيقراها. */
-    val VOICES = listOf("makkah", "madinah", "egypt", "alaqsa")
+    /**
+     * 2026-12-11 (عيب مقيس · أمر المالك): القايمة كانت `["makkah","madinah","egypt","alaqsa"]` مكتوبة بالإيد،
+     * ومفيش `res/raw/azan_makkah.ogg` ولا أي واحد منهم — فكل صوت في الشاشة كان بلا ملف، والمعاينة بترجّع
+     * «فشل: مفيش ملف صوت». القايمة بقت **من الملفات نفسها**: [Muezzins.rawKeys] بيقرا حقول `R.raw` اللي
+     * اسمها `azan_*`، فأي مفتاح هنا له ملف بالضرورة، وأي ملف جديد بيظهر لوحده بلا كود.
+     * والافتراضي هو نفسه اللي المنبّه بيمشي عليه ([PrayerSettings.DEFAULT_VOICE]) — مصدر واحد للقرار.
+     */
+    val VOICES: List<String> get() = Muezzins.rawKeys().sorted()
 
-    const val DEFAULT_VOICE = "makkah"
+    const val DEFAULT_VOICE = PrayerSettings.DEFAULT_VOICE
 
     private fun k(p: PrayerTracker.Prayer, f: String) = "adhan_" + f + "_" + p.id
 
@@ -79,6 +85,7 @@ object AdhanPrefs {
         val vol = if (silent(p)) "صامت (مستوى ٠)" else "مسموع"
         val l = lead(p)
         val leadTxt = if (l > 0) "تنبيه قبل $l دقيقة" else "بلا تنبيه مسبق"
-        return "صوت: $v · $vol · $leadTxt"
+        // الاسم من `adhan/muezzins.json`، مش المفتاح الإنجليزي/الهاش.
+        return "صوت: " + Muezzins.nameOf(v) + " · $vol · $leadTxt"
     }
 }

@@ -58,10 +58,14 @@ class AdhanPrefsTest {
 
     @Test fun voiceOnlyFromTheAllowedList() {
         assertEquals(AdhanPrefs.DEFAULT_VOICE, AdhanPrefs.voice(fajr))
-        AdhanPrefs.setVoice(fajr, "egypt")
-        assertEquals("egypt", AdhanPrefs.voice(fajr))
+        // 2026-12-11: القايمة بقت من `res/raw` نفسها، فالصوت المقبول لازم يكون مفتاح مؤذن له ملف
+        // (`azan_16dce64a.ogg`). «egypt» مكانت في القايمة المكتوبة بالإيد ومفيش لها ملف — بقت مرفوضة.
+        AdhanPrefs.setVoice(fajr, "16dce64a")
+        assertEquals("16dce64a", AdhanPrefs.voice(fajr))
         AdhanPrefs.setVoice(fajr, "صوت مش موجود")
-        assertEquals("صوت برّه القايمة مالهوش أثر", "egypt", AdhanPrefs.voice(fajr))
+        assertEquals("صوت برّه القايمة مالهوش أثر", "16dce64a", AdhanPrefs.voice(fajr))
+        AdhanPrefs.setVoice(fajr, "egypt")
+        assertEquals("مفتاح بلا ملف صوت مرفوض", "16dce64a", AdhanPrefs.voice(fajr))
         CryptoStore.writeNow("adhan_voice_fajr", "hacked".toByteArray())
         assertEquals("صوت تالف في المخزن يرجع للافتراضي", AdhanPrefs.DEFAULT_VOICE, AdhanPrefs.voice(fajr))
     }
