@@ -1277,4 +1277,15 @@ class UiTest {
             rule.onAllNodesWithTag("masjid_row_fajr").fetchSemanticsNodes().size)
     }
 
+    /** prayerWeek: شاشة حقيقية — أسبوع ٧ أيام، والعدد المعروض هو نفسه اللي في التتبّع. */
+    @Test fun prayerWeekShowsSevenDaysFromTheTracker() {
+        openHomeScreen("prayerWeek")
+        val week = PrayerTracker.week()
+        assertEquals("الأسبوع مش ٧ أيام", 7, week.size)
+        val total = week.sumOf { r -> r.second.count { it == 1 } }
+        val line = "آخر ٧ أيام: " + total + " صلاة مسجّلة"
+        assertTrue("السطر المشتق من التتبّع مش ظاهر: " + line,
+            rule.onAllNodesWithText(line, substring = true).fetchSemanticsNodes().isNotEmpty())
+    }
+
 }

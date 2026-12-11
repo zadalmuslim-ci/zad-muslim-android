@@ -36,7 +36,8 @@ class BehaviorCoverageTest {
         "bigclear" to "bigclearExitsBackToSettings",
         "gharib" to "gharibSearchFiltersToNothing",
         "hajj" to "hajjSwitchesTrackAndShowsItsRites",
-        "masjid" to "masjidShowsItsRowsAndBackClosesIt"
+        "masjid" to "masjidShowsItsRowsAndBackClosesIt",
+        "prayerWeek" to "prayerWeekShowsSevenDaysFromTheTracker"
     )
     private val ui = File("src/test/java/com/zadmuslim/app2/UiTest.kt").readText()
     // 2026-12-11: الشاشة الموصوفة بتتسجّل بـ`SpecRegistry.of("id")` كمان، وإلا هتتعدّ مش مسجّلة.
