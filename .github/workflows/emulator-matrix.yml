@@ -40,7 +40,9 @@ jobs:
           - { api: 35, arch: x86_64,    os: ubuntu-latest }
           - { api: 36, arch: x86_64,    os: ubuntu-latest }
           # arm64 على مضيف x86 بيبقى محاكاة برمجية (ساعات ساعات). على macOS arm يبقى أصلي.
-          - { api: 33, arch: arm64-v8a, os: macos-14 }
+          # macos-14 اتقفل نهائيًا من GitHub في 2026-11-02، فالـjob كان بيفضل بلا runner
+          # ويتلغي بصفر خطوات (runner_name=null). البديل الحالي arm64 هو macos-15.
+          - { api: 33, arch: arm64-v8a, os: macos-15 }
     env:
       APP_ID: com.zadmuslim.app2
       API_LEVEL: ${{ matrix.api }}
