@@ -1,6 +1,5 @@
 628e331cf7fa98a0ed5bce7e39f0c238ec7fbeb16f1651852bb9c73075832a44  ./.github/workflows/ci-apk.yml
 f242951b6e501c2c9326830fefe66880c47a5417df123d2245703cae109120e8  ./.github/workflows/ci.yml
-02d4f2e35c42669e274628eb7cc453b85f99f980c673ca8bf82e20061324cd91  ./.github/workflows/compile-androidtest.yml
 572bba8472d4bdaccaab8667b35dc4263aa3c59a3f784a1177e82b8e7ad132e1  ./.github/workflows/deliver.yml
 f7bbcd3b95b182a2aa74952b5666a7ee45139bca03d0d8f3c65fb4e5c9a73b27  ./.github/workflows/emulator-matrix.yml
 49c010c0cf20a97bc103886afaaec294d78581480f8ca1db55abf4bb9ac17fae  ./.github/workflows/emulator.yml
@@ -1240,6 +1239,7 @@ d5a88bd6792bdd24100554b2c03d21fb917e206d4c89b11fca570297c0d4f3a5  ./tools/TITLES
 5ff7c33cd408751800719d5b37e1b25ca2859c0e8bfb69cf3c7239a5252f433c  ./tools/TITLE_TRACE.tsv
 097879b43fd8d6f8ba1fc51ad24ab267f379e8a4f1ba5f05f00909fa5c6bc3e2  ./tools/UI_COMPONENTS.txt
 5bf8555dc07bc601b85c595f73f32836b667b7a21138c21736103c03d6bcaf46  ./tools/UI_RUNBOOK.md
+b134b13201add64a14a26f7829e3b0af86a71c012083a038fb9a57730fbcba30  ./tools/WORKFLOWS.tsv
 cb415d2b43af15118af293f2ea00c05111bc59e2b68249413b126f18bdca20fa  ./tools/add_pack_pins.py
 a49d316b351c0a2539ccacd9940d26c4b0090677c3f9f93fd2e9c7113ef618d7  ./tools/add_sira_books.py
 8e0b95e81c7c20fc0ca6bcebcaf5deebf903be346989d5d28bcedfd933ce6161  ./tools/adhan_check.py
@@ -1425,7 +1425,6 @@ baa7a6d0f6eec879bb8fcba556b0af2e9d08ef5bcb8c2eb2ba71ccb91740ff53  ./tools/spell_
 d1b9efea2099050583fce5d3b77081358401d323b68923eac843d4ff8361f09f  ./tools/spell_manifest_baseline.json
 6115102da85486599c76943c0d86fdf480aa4eba80b92b4f5b9b0440426a70a3  ./tools/spell_pairs.json
 6b448220b89c8eba739cd4f5c1a6c3a32c6d5b719b62312aaf4d45ee7140de72  ./tools/spell_pins.json
-96acdb671d734a0f95e3ffc1a0c980687704b389ca50d0fc24d058955a1f7191  ./tools/spell_pins.json.bak
 c7e1ea983c3ed27d85118c289814bf86ec21653810e972c7fbcb08a740eeedaf  ./tools/spell_r026_table.tsv
 47843113d2738ca5ea61825d885e1f74ab5a01dababc5933672cb0e736c26dcf  ./tools/spell_refused_sample.tsv
 5d2f408456f6545a3ef5b1b702d5a43b64e7b4f9c430f6fa88eb7cdb8b2b33d7  ./tools/stage_packs.py
@@ -1442,7 +1441,6 @@ daf9c01c0114a2ee2936a176841fbdbc57fe69851b0e809355c1b4f85eef8964  ./tools/tashke
 42cd2d1309a7d70e9b528d3550bdc5c2fb7af40c65d42969951d0a25aab18d3c  ./tools/topics_build.py
 43ce5518ea59037b4a13886a0a5c82bfeb767bdb46c5ef58041f2decef4f7913  ./tools/ui_audit.py
 424d98cf7dd54f526880ec50b24d548d0edfaf43004d0180bf94789af34e203c  ./tools/ui_pins.json
-5e1e1543d982058a691aa3096485f840b59bab19bd94c6f63c0bd390cf8a468f  ./tools/ui_pins.json.bak
 8c7d479fb0f097b8973042685b4e11b1569875bc7ea23f742e27789e69d0300b  ./tools/unref_analyse.py
 2902b2fc678c3ea606ea231e63c7b6a7f07b7c5f06f0c504b6dbd7cf2465332f  ./tools/unref_integrity.py
 1b77d833edce1abde4988c4c3f45fac23f178d4dda4de429d43716556509eeda  ./tools/v17_accepted_all_drops.txt

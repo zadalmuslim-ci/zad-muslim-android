@@ -1,0 +1,16 @@
+workflow	last_run	status	verdict
+ci-apk.yml	12-11T21:36	None	شغّال — يبني ciTest APK ويرفعه قبل الهجوم
+ci.yml	12-11T21:36	None	شغّال — كومبايل + تستات الوحدة
+compile-androidtest.yml	12-11T20:49	success	محذوف — سقالة مؤقتة، ci-apk بيغطيه
+deliver.yml	12-11T19:36	failure	معطّل — عمره ما طلّع APK (فشل 19:36)؛ مش بوابة
+emulator-matrix.yml	12-11T21:09	failure	شغّال — مصفوفة APIs (arm64 بقى macos-15)
+emulator.yml	12-11T21:15	success	شغّال — محاكي واحد
+gates.yml	12-11T21:36	None	شغّال — tools/gates.py على كل دفعة
+measures.yml	12-11T13:19	failure	معطّل — فشل 13:19؛ القياسات اتنقلت لـci-apk
+motion.yml	12-11T21:34	None	شغّال — قياسات الحركة
+mushaf-pack.yml	12-11T20:32	failure	يحتاج مراجعة — فشل 20:32 والحزمة اتغيّرت بعده
+release-size.yml	12-11T21:36	None	شغّال — حجم الإصدار
+single-test.yml	12-11T20:27	failure	أداة dispatch يدوية — بتفشل لو الفلتر مش مطابق؛ مش بوابة
+spell-report.yml	12-11T20:58	failure	شغّال — تقرير إملائي (بيفشل لما يلاقي صفوف مرفوضة)
+ui-audit.yml	12-11T21:36	success	شغّال — ui_audit.py gate (نجاح 21:36)
+verify.yml	12-11T07:34	failure	معطّل — فشل 07:34؛ حلّت محله gates.yml + ci.yml
