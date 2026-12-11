@@ -30,11 +30,11 @@ object MushafPack {
     fun pagePath(page: Int): String = "mushaf/" + page.toString().padStart(3, '0') + ".webp"
 
     const val PAGES = 604
-    const val EXPECTED_BYTES = 73_696_975L
+    const val EXPECTED_BYTES = 63_097_853L
     /** أقصى بايتات تتنسخ قبل الرفض: بايت زيادة عن المتوقع = مرفوض، والباقي ما بينسخش. */
     const val MAX_COPY_BYTES = EXPECTED_BYTES + 1
     const val EXPECTED_SHA256 =
-        "a2d3bbb80a64e76b4a2f64ff6c4ffdbc33e5fbd1ebb8d6b440b172894212ad1a"
+        "42fe9238585f83fb16680acf322f2ac6ba74b892d2842814351cd0a9ef21fc23"
 
     fun file(ctx: Context): File = File(ctx.filesDir, FILE_NAME)
 

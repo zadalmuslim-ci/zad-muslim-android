@@ -1,6 +1,6 @@
 76388a88f68451559029ca05cb64c8370dc62ce1d0dd2343c597ae1b5aca35cc  ./.github/workflows/ci-apk.yml
 3f3eca57d096979e8a0a22a2c694e30e243097cf86702296023e89fbf8c24f5e  ./.github/workflows/ci.yml
-ea9f7213c9f39fa9ca64880f3a643dbdb8459fefcd00f50774c9b9245b05f252  ./.github/workflows/deliver.yml
+572bba8472d4bdaccaab8667b35dc4263aa3c59a3f784a1177e82b8e7ad132e1  ./.github/workflows/deliver.yml
 49c010c0cf20a97bc103886afaaec294d78581480f8ca1db55abf4bb9ac17fae  ./.github/workflows/emulator.yml
 28167e16e18a49d20ebaccd9743f4d83b9e892c677dcd8655a49a5a3409d5521  ./.github/workflows/gates.yml
 c17818f5259bbfab83527a3356ab226999fde85cdac440e6b23837f6eec12269  ./.github/workflows/measures.yml
@@ -80,7 +80,7 @@ c4ce526777d6c7073ee6023c50e1e1966abc9898e1529aa67854ff4acc82977c  ./app/src/main
 ee13dffbe59204732f2690b9923dd5fbfd54efb777e9fbd6ad83282d0f86374f  ./app/src/main/assets/mushaf_frames/d08.png
 9c6cb5da1c49151f4c03770525ba50c07025af5bb2b51b1646a7d2a31d1be9be  ./app/src/main/assets/mushaf_frames/d09.png
 f1969f59491ed58e0f656ac768e8da35c5cd8919403b6664822e77461c43eb8a  ./app/src/main/assets/mushaf_frames/d10.png
-a2d3bbb80a64e76b4a2f64ff6c4ffdbc33e5fbd1ebb8d6b440b172894212ad1a  ./app/src/main/assets/mushaf_pages.pack
+42fe9238585f83fb16680acf322f2ac6ba74b892d2842814351cd0a9ef21fc23  ./app/src/main/assets/mushaf_pages.pack
 cc7121945f7fbc6e9cb44cb3dd5db5dec079ded0092e4639871594a5112523ca  ./app/src/main/assets/oem_autostart.json
 9ac578d2eddddd68258cc124ab54b2c18784155b553d5304864275be86893a45  ./app/src/main/assets/oi_books.json
 6ebeef8af27185624817133b19784b5809a3be9e238bd2a7e78fe6af97dfc8e9  ./app/src/main/assets/oi_index.js
@@ -370,7 +370,7 @@ e3a2ad0e04af62d92c589c08886869cd0c7f4a0335ad653e484e826eef616ea1  ./app/src/main
 6b84280ac97d4cb63765520eca7275ca2678db4f4e0670cc817d922c4236f10e  ./app/src/main/java/com/zadmuslim/app2/Hisn.kt
 29128dd612e88757d0517c6e1a51d56faeff32cc1169eb6ebe99e4cef77a1a38  ./app/src/main/java/com/zadmuslim/app2/HomeLayout.kt
 52ebc1b06406ac65add5f5fdcfda7624ae20c4d3ac385fae726ed671d0b6aa32  ./app/src/main/java/com/zadmuslim/app2/HomeScreen.kt
-aff2dcb18811b0a799cbf37b265f308a60a1f004c6698df7da97677ad357c6f6  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
+d519cf533f5083bd1b5356cc509782d813bb020079101cafc1eead83f5d50ec2  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
 ac7513f2fc98ed0972934dae1d41e004623778135c0e2320c9fdc0ba74e5b8b3  ./app/src/main/java/com/zadmuslim/app2/IqamaAlarms.kt
 aeabad8d25c6db0949fd9f7cd298ea9cecd1b284dc8a28e29b9dfe5920cd0960  ./app/src/main/java/com/zadmuslim/app2/IqamaRules.kt
 9359376e10c4198b619526861fed37092030d4362272ab248d57739e8617aab3  ./app/src/main/java/com/zadmuslim/app2/Jumua.kt
@@ -395,7 +395,7 @@ abdfa33dfef0294c1a3d4c060f583b9aa312f0c5188bbc5021d0f72c2d8e1abf  ./app/src/main
 8fbda8ef9fd5576497e1efcbcafe6ae5e8e168be6b58817c0604b34d9cfb8505  ./app/src/main/java/com/zadmuslim/app2/MushafFlow.kt
 083436e7da70c2058c0eee4c5d98f185171abe97f13694f281ee615f576b0b05  ./app/src/main/java/com/zadmuslim/app2/MushafFrames.kt
 9fc4426fafa4ad374af7da611224986d487e36bf497565785133b3fd318a6088  ./app/src/main/java/com/zadmuslim/app2/MushafMap.kt
-a1cbd4366d1eb969a665c1e2e14d8fe1aabed5e3432191ac6e4ebd969a4fd894  ./app/src/main/java/com/zadmuslim/app2/MushafPack.kt
+e8f50b69b025d7f334745be33b32c2d41fa02b1476d08529ebd36e7e4e874166  ./app/src/main/java/com/zadmuslim/app2/MushafPack.kt
 912d0ff5424d18528451a32d723b885dd3ba567ad1dcdc794e467a94b4f45d72  ./app/src/main/java/com/zadmuslim/app2/MushafPackImport.kt
 468bd1f586c1d8f49214780f14724fc05f06963091b19ca299665a76893c3649  ./app/src/main/java/com/zadmuslim/app2/MushafPageImage.kt
 a9bf2eb2093d13e8b01f997db86234fc65d06ae8cc47c234fab9bc6353fa02e9  ./app/src/main/java/com/zadmuslim/app2/NavShapes.kt
@@ -1276,7 +1276,7 @@ d8b76f9e7ded5db48e6d83064a78dbdc17339a83d670befc2aba2a71afeb13bf  ./tools/gate/r
 4c03baee5a86417528de45c602c4208c5e4f81ea0da6e2ac0c338acaf256f4c8  ./tools/gate_screens_snap.py
 d90d9048fa4febdd1d2ba6098a1eac4164fc574e42b3a5f0ef2e4f715a3f8a3f  ./tools/gate_snap_keys.py
 47bfe97ce7244a2eadc379612d85527f73181497fa3e62a7ddba930f93bfdb75  ./tools/gate_theme_fields.py
-3c5c2a532d18bdbeb1ba6ca1c4207a9626de79e4de9ffa841c6fd156af17547d  ./tools/gates.py
+2663fb559a2f991e3d559373391bd33dd635e88f26dab26ad2a31e8d3869e2e1  ./tools/gates.py
 b022bc25505a8dee890e0fcf64d5a17fbd23796bee23f17fc7133465bc65710a  ./tools/gen_app_icons.py
 3c641aa396744a28907f04e3ab0e471264f66d79a510e291fb9e88e489951120  ./tools/gen_catalogue.py
 a66a0e8e15e6f2f66b172e1db7075d4df5db1418426945a7767b98c61957ba5e  ./tools/gen_packs_manifest.py

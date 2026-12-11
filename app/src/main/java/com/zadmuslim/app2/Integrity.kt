@@ -83,7 +83,7 @@ object Integrity {
         "mushaf_frames/d08.png" to Pair("ee13dffbe59204732f2690b9923dd5fbfd54efb777e9fbd6ad83282d0f86374f", 150413L),
         "mushaf_frames/d09.png" to Pair("9c6cb5da1c49151f4c03770525ba50c07025af5bb2b51b1646a7d2a31d1be9be", 139816L),
         "mushaf_frames/d10.png" to Pair("f1969f59491ed58e0f656ac768e8da35c5cd8919403b6664822e77461c43eb8a", 146506L),
-        "mushaf_pages.pack" to Pair("a2d3bbb80a64e76b4a2f64ff6c4ffdbc33e5fbd1ebb8d6b440b172894212ad1a", 73696975L),
+        "mushaf_pages.pack" to Pair("42fe9238585f83fb16680acf322f2ac6ba74b892d2842814351cd0a9ef21fc23", 63097853L),
     )
 
     /**

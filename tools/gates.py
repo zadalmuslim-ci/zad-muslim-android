@@ -5580,10 +5580,14 @@ def _g107_prov_groups(root):
             q = ln.rstrip("\n").split("\t")
             if len(q) < 5:
                 continue
-            if q[0] != cur:
+            # 2026-12-11: الأثر بيكتب المسار الكامل (`vol/data/oi_lz/dalayl01.lzma`) و`_g107_load`
+            # بيرجّع الاسم بس (`dalayl01.lzma`)، فالمقارنة كانت بتفشل لكل ملف: كل الصفوف بتتحسب «زايد»
+            # (مقيس: 105,432) بينما كل ملف مطابق صفًا بصف (dalayl01: 113 صف و113 قسم). التوحيد على basename.
+            _k = _o.path.basename(q[0])
+            if _k != cur:
                 if cur is not None:
                     yield cur, buf
-                cur, buf = q[0], []
+                cur, buf = _k, []
             buf.append((int(q[1]), q[4], int(q[2]), int(q[5]) if len(q) > 5 else 0))
     if cur is not None:
         yield cur, buf
