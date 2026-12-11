@@ -27,7 +27,7 @@ fun main(a: Array<String>) {
     var top1 = 0; var top3 = 0; var top10 = 0
     val times = ArrayList<Long>()
     for ((qid, q) in qs) {
-        val g = gold[qid]!!
+        val g = gold[qid] ?: run { println("MISSING_GOLD qid=$qid"); continue }
         val want = (listOf(g.first) + g.second).toSet()
         val t0 = System.nanoTime()
         val hits = BookSearch.search(idx, q, limit = 60) { bk, ord -> byKey[bk + "#" + ord] }
