@@ -106,7 +106,7 @@ jobs:
 
       - name: Unit tests (app, Robolectric)
         if: steps.assets.outputs.present == 'true'
-        run: gradle :app:testDebugUnitTest --no-daemon --stacktrace
+        run: gradle :app:testDebugUnitTest --no-daemon --stacktrace --max-workers=2
 
       - name: Summarize the run (counts + first 10 failures)
         if: always() && steps.assets.outputs.present == 'true'

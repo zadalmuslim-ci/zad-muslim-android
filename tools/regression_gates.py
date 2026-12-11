@@ -448,7 +448,12 @@ CANARY = {
     "R02": (K % "Security", "if (!nameOk(name)) { ErrLog.log(\"STATE\", \"enc-read:", "if (false) { ErrLog.log(\"STATE\", \"enc-read:"),
     "R03": (K % "Security", "if (ok) ledgerSave()", "if (false) ledgerSave()"),
     "R04": (K % "Security", "locked = true", "locked = false"),
-    "R05": (K % "SelfCheckScreen", "withContext(Dispatchers.IO) { Guard.safe(\"bak-read\"", "Guard.safe(\"bak-read\""),
+    # 2026-12-11 (red team): كاناري R05 كان بيدوّر على نص حرفي في SelfCheckScreen.kt — ولما
+    # صاحب الشجرة صلّح المواضع التلاتة بقى النص مش موجود، فما زرش العيب والبوابة قالت PASS (كاناري ميت).
+    # دلوقتي بيلزق نداء جديد بلا لف في آخر الملف: ما بيعتمدش على أي نص قديم.
+    "R05": (K % "SelfCheckScreen", "__APPEND__",
+            "\n" + ("// " + ("حشوة كاناري " * 8) + "\n") * 8 +
+            "private fun canaryImport() { BackupIo.importBody(null) }\n"),
     "R06": (K % "MushafPageImage", "DisposableEffect(src) { onDispose { runCatching { src?.close() } } }", "Unit"),
     "R07": (K % "MushafPack", "renameTo(prev)", "delete()"),
     "R08": (K % "SelfCheckScreen", "SafeRead.bytesOrNull(i, SafeRead.MAX_PACK)", "i.readBytes()"),
@@ -636,6 +641,8 @@ def R21(f):
                     return text[i:k + 1]
         return text[i:]
 
+    # معرّف البوابة نفسه نص حرفي، فما ينفعش نشيل النصوص كلها. الكاناري اللي بيكتب تسجيلًا حرفيًا
+    # بيتكتب بالجمع (شوف CANARY["G108"]) عشان ما يتحسبش تسجيلًا هنا.
     reg = _re.findall(r'GATES\.append\(\("(G\d+)"', head)
     def bracket_block(text, start):
         """من أول '[' بعد start لحد قوسه المقابل — مش أول ']' في أول العمود."""
@@ -681,7 +688,64 @@ def R21(f):
 
 GATES.append(("R21", "تسجيل البوابات: كل مسجّل له كاناري، مفيش مكرر ولا ميت", R21))
 
-CANARY["R21"] = ("tools/gates.py", 'CANARY["G99"] = [', '_UNUSED_G99_CANARY = [')
+# كاناري بالبنية: بيلزق تسجيل في آخر الملف (بعد نقطة الدخول) بدل ما يمسح نص حرفي موجود.
+CANARY["R21"] = ("tools/gates.py", "__APPEND__", '\nGATES.' + 'append(("G999", "x", G1))\n')
+
+
+# ───────────────────────── ٢٥ · catch بياكل استثناء بلا سجل ─────────────────────────
+def R25(f):
+    """صفر `catch` بياكل الاستثناء بلا سجل — و«failclosed» في تعليق مش سجل.
+
+    G19 بتعفي أي catch فيه كلمة failclosed، فالعيب بيعيش والبوابة بتقول PASS
+    (`FridayScheduler.kt:63` مثال حي). البوابة دي ما بتعفيش بالكلمة: لازم نداء تسجيل جوه نفس الـcatch.
+    """
+    import re as _re
+    import glob as _glob
+    root = f.get("__root__", ".")
+    bad, scanned = [], 0
+    for path in sorted(_glob.glob(os.path.join(root, "**", "*.kt"), recursive=True)):
+        rel = os.path.relpath(path, root)
+        if "/build/" in rel or "/test/" in rel or rel.startswith("src/"):
+            continue
+        try:
+            src = io.open(path, encoding="utf-8", errors="replace").read()
+        except OSError:
+            continue
+        for m in _re.finditer(r'catch\s*\(\s*\w+\s*:\s*[\w.<>?]+\s*\)\s*\{', src):
+            i = src.find("{", m.start())
+            d, end = 0, None
+            for k in range(i, len(src)):
+                if src[k] == "{":
+                    d += 1
+                elif src[k] == "}":
+                    d -= 1
+                    if d == 0:
+                        end = k
+                        break
+            if end is None:
+                continue
+            scanned += 1
+            body = src[i:end + 1]
+            body_nc = _re.sub(r'/\*.*?\*/|//[^\n]*', '', body, flags=_re.S)
+            if body_nc.strip("{} \t\r\n"):
+                continue
+            if "ErrLog" in body or "Log." in body or "record(" in body:
+                continue
+            line = src[:m.start()].count("\n") + 1
+            bad.append("%s:%d" % (rel, line))
+    if scanned == 0:
+        return None, "مفيش catch في الشجرة — مفيش حاجة تتقاس"
+    if bad:
+        return False, "%d catch بياكل استثناء بلا سجل: %s" % (len(bad), " · ".join(bad[:5]))
+    return True, "catch مقيس=%d · صفر بلا سجل" % scanned
+
+
+GATES.append(("R25", "catch بياكل استثناء بلا سجل — failclosed مش عذر", R25))
+
+CANARY["R25"] = ("__tmptree__",
+                 "package p\n\nobject A {\n    fun f() {\n"
+                 "        try { g() } catch (e: Exception) { /* failclosed: مش حرج */ }\n    }\n}\n",
+                 None)
 
 
 def run(root):
@@ -716,17 +780,33 @@ def selftest(root):
             missed.append(gid + "(clean)")
             continue
         rel, old, new = CANARY[gid]
+        if rel == "__tmptree__":
+            import tempfile as _tf, shutil as _sh
+            _d = _tf.mkdtemp()
+            os.makedirs(os.path.join(_d, "app", "src", "main", "java", "p"))
+            io.open(os.path.join(_d, "app", "src", "main", "java", "p", "Canary.kt"), "w",
+                    encoding="utf-8").write(old)
+            try:
+                ok2, detail = fn({"__root__": _d})
+            except BaseException as e:  # noqa: BLE001
+                ok2, detail = False, "استثناء: %s" % str(e)[:60]
+            _sh.rmtree(_d)
+            print("%s %s %s — %s" % (gid, "CAUGHT" if not ok2 else "MISSED", title, detail))
+            if ok2:
+                missed.append(gid)
+            continue
         if rel not in f or f[rel] is None:
             print("%s !! كاناري على ملف مش موجود: %s" % (gid, rel))
             missed.append(gid + "(nofile)")
             continue
         cur = f[rel]
-        if old not in cur:
+        if old != "__APPEND__" and old not in cur:
             print("%s !! كاناري مالقاش النص في %s — الكاناري بايت" % (gid, rel))
             missed.append(gid + "(stale)")
             continue
         g = dict(f)
-        g[rel] = cur.replace(old, new, 1)
+        # كاناري بالبنية: بيلزق نداء/تسجيل جديد بدل ما يدوّر على نص قديم بيموت مع أول إصلاح
+        g[rel] = (cur + new) if old == "__APPEND__" else cur.replace(old, new, 1)
         try:
             ok2, detail = fn(g)
         except BaseException as e:  # noqa: BLE001

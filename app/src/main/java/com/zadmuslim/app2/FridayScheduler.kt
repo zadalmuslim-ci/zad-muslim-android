@@ -60,7 +60,7 @@ object FridayScheduler {
             .setContentIntent(open)
             .setAutoCancel(true)
             .build()
-        try { nm.notify(REQ, n) } catch (e: Exception) { /* FailClosed: التنبيه ليس حرجًا */ }
+        try { nm.notify(REQ, n) } catch (e: Exception) { ErrLog.log("FRIDAY", "notify failed: " + e.javaClass.simpleName + ": " + (e.message ?: "").take(120)) }
     }
 }
 

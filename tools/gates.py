@@ -419,7 +419,10 @@ def G19(root):
             seen.add(tag)
             if not body.strip():                          # فاضي فعلًا
                 n+=1; where.append(tag); continue
-            if re.search(r'failclosed', body, re.I):      # تعليق بسبب مسجّل (اصطلاح الشجرة نفسه)
+            # 2026-12-11 (red team، عيب B): الكلمة لوحدها كانت عذرًا، فـ`catch { /* failclosed */ }`
+            # بيعدّي بلا سجل والعيب بيعيش (FridayScheduler.kt:63 كان مثالًا حيًّا). العذر دلوقتي مشروط
+            # بإن الاستثناء يتسجل فعلًا في نفس الـcatch.
+            if re.search(r'failclosed', body, re.I) and ('ErrLog' in body or 'Log.' in body):
                 allowed.append(tag); continue
             n+=1; where.append(tag)                       # تعليق بلا سبب مسجّل
     if scanned == 0:
@@ -1057,6 +1060,57 @@ def _put(base, k, v):
     open(p, "w", encoding="utf-8").write(v)
     return p
 
+def _plant_fonts(root):
+    """G90: سقف التكبير موجود ومطبَّق على شجرة الاختبار — بقيم صحيحة، والكاناري بيكسرها.
+
+    2026-12-11 (red team): G90 كانت N/A على الشجرة المصنوعة («ملفات الخط مش موجودة»)،
+    وبوابة ما بتقيسش على الـfixture ما ينفعش يبقى لها كاناري — يعني ما ينفعش نعرف لو بتكشف.
+    الملفان الجديدان تحت `pkg` مش `app2` عن قصد: `_plant_wiring_hub` بيوصل كل `pkg`، فما بيكبروش
+    عدد «موديولات بلا مستهلك» في `app2` (G79).
+    """
+    app = os.path.join(root, "app", "src", "main")
+    spec = os.path.join(app, "java", "com", "zadmuslim", "app2", "DesignSpec.kt")
+    cur = rd(spec) if os.path.isfile(spec) else CLEAN["DesignSpec.kt"]
+    if "TYPE_SCALE_CAP" not in cur:
+        cur = cur.replace(
+            "const val PAGE_TEXT_W_F = 0.84f",
+            "const val PAGE_TEXT_W_F = 0.84f\n    val TYPE_SCALE_CAP = floatArrayOf("
+            "1.80f, 1.70f, 1.60f, 1.40f, 1.25f, 1.15f, 1.30f)", 1)
+        os.makedirs(os.path.dirname(spec), exist_ok=True)
+        open(spec, "w", encoding="utf-8").write(cur)
+    _plant_file(root, "app/src/main/java/pkg/ZadIdentity.kt",
+                "package pkg\n\nobject TypeScale {\n    fun capOf(role: Int): Float = 1.8f\n}\n")
+    _plant_file(root, "app/src/main/java/pkg/ZadKit.kt",
+                "package pkg\n\nobject ZadType {\n"
+                "    fun sp(x: Float, fontScale: Float) = x * fontScale.coerceAtMost(2f)\n}\n")
+
+
+_OEM_REAL = ("app/src/main/AndroidManifest.xml",
+             "app/src/main/assets/oem_autostart.json",
+             "app/src/main/java/com/zadmuslim/app2/OemAutostart.kt")
+
+
+def _plant_oem(root):
+    """G92: المانيفست + جدول الرومات + الكود + الأداة، منسوخين من التطبيق الحقيقي.
+
+    2026-12-11 (red team): G92 كانت N/A («tools/oem_gate.py مش موجود»). النسخ من التطبيق
+    الحقيقي مقصود: البوابة بتقيس جدول الرومات الحقيقي و`<queries>` الحقيقية، فالشجرة المصنوعة
+    لازم تشيل نفس الملفات، مش نسخة مصغّرة تخلّي A9 يفشل («مصانع مطلوبة بلا روم»).
+    لو التطبيق الحقيقي مش موجود (شجرة فاضية) البوابة تفضل N/A — ما بنخترعش جدولًا.
+    """
+    real = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    for rel in _OEM_REAL:
+        src = os.path.join(real, rel)
+        if os.path.isfile(src):
+            dst = os.path.join(root, rel)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            open(dst, "wb").write(open(src, "rb").read())
+    gate = os.path.join(real, "tools", "oem_gate.py")
+    if os.path.isfile(gate):
+        os.makedirs(os.path.join(root, "tools"), exist_ok=True)
+        open(os.path.join(root, "tools", "oem_gate.py"), "wb").write(open(gate, "rb").read())
+
+
 def build(base):
     for k, v in CLEAN.items():
         _put(base, k, v)
@@ -1078,6 +1132,10 @@ def build(base):
     # 2026-12-11: fixtures التسليمات الخمسة عشان G72–G75 تقيس على شجرة الاختبار
     _plant_deliveries(base)
     # 2026-12-11: G71 — الشجرة المصنوعة زي التطبيق: كل موديول بيوصل من شاشة (مفيش يتيم في الـfixture)
+    # 2026-12-11 (red team): G90 وG92 كانوا N/A على الشجرة المصنوعة، فما كانش ينفع يبقى لهم كاناري.
+    # لازم قبل الـhub: الـhub بيقرا أسماء الموديولات ويوصلها، فلو اتكتبوا بعده يبقوا يتامى (G79).
+    _plant_fonts(base)
+    _plant_oem(base)
     _plant_wiring_hub(base)
     # 2026-12-11: G82/G83 — مراجع بصرية + جدول مواصفات على شجرة الاختبار
     _plant_golden(base)
@@ -1261,6 +1319,7 @@ def selftest():
     results = []
     for gid, fname, text in _cases:
         b2 = tempfile.mkdtemp(); build(b2)
+        override = None
         if fname == "__pack__":
             _plant_bad_pack(b2)
         elif fname == "__shadow__":
@@ -1335,9 +1394,36 @@ def selftest():
         elif fname == "__files__":
             for rel, txt in text:
                 _plant_file(b2, rel, txt)
+        elif fname == "__g107__":
+            # كاناري بوابة المتن: ملف .lzma فيه عنوان ٨٠ حرفًا بلا علامة نهاية ⇒ عنوان مقصوص
+            import lzma as _lz, json as _j2
+            d4 = os.path.join(b2, "app/src/main/assets/data/oi_lz")
+            os.makedirs(d4, exist_ok=True)
+            raw = 'DB.oi["canary"]=' + _j2.dumps([[text, "متن تجريبي قصير"]], ensure_ascii=False)
+            open(os.path.join(d4, "oi_canary.lzma"), "wb").write(_lz.compress(raw.encode("utf-8")))
+        elif fname == "__self__":
+            # كاناري بوابة بتقرا ملفها من القرص: نسخة كاملة من tools/ في مجلد مؤقت، تتعدّل، وتتشنّغل
+            import subprocess as _sp
+            _here = os.path.dirname(os.path.abspath(__file__))
+            _d3 = tempfile.mkdtemp()
+            for _py in glob.glob(os.path.join(_here, "*.py")):
+                open(os.path.join(_d3, os.path.basename(_py)), "wb").write(open(_py, "rb").read())
+            _gp = os.path.join(_d3, "gates.py")
+            _cur = open(_gp, encoding="utf-8").read()
+            _o, _n = text
+            if _o not in _cur:
+                print("!! كاناري __self__ مالقاش النص في gates.py")
+            open(_gp, "w", encoding="utf-8").write(_cur.replace(_o, _n, 1))
+            _rr = _sp.run([sys.executable, _gp, b2], capture_output=True, text=True)
+            _line = [l for l in (_rr.stdout or "").splitlines() if l.startswith(gid + " ")]
+            override = (("FAIL", _line[0]) if (_line and " FAIL " in _line[0])
+                        else ("PASS", _line[0] if _line else "مفيش سطر من النسخة المعدّلة"))
+            shutil.rmtree(_d3)
         else:
             _put(b2, fname, text)
         st = status(b2); shutil.rmtree(b2)
+        if override is not None:
+            st[gid] = override
         others = [g for g in st if st[g][0] == "FAIL" and g != gid]
         hit = st[gid][0] == "FAIL"
         results.append((gid, fname, hit))
@@ -5256,6 +5342,24 @@ CANARY["G85"] = ("__files__", [
      'package com.zadmuslim.app2\n\nval uiCanary = "قال المؤلف فى هذا الباب: هذة المسئلة"\n'),
 ])
 
+
+# ================= 2026-12-11 (red team): كاناري الأربع بوابات اللي كانت بلا عطل مزروع =================
+# السبب الجذري: G90 وG92 كانوا N/A على الشجرة المصنوعة، وG107 ما كانش فيه متن يتحقن، وG108 بتقرا
+# ملفها من القرص فالتعديل في الذاكرة ما بيوصلّهاش. الحلول: fixtures للاتنين الأولانيين، نوع كاناري
+# بيكتب .lzma للتالتة، ونوع __self__ بياخد نسخة من tools/ على القرص ويعدّلها ويشغّلها للرابعة.
+CANARY["G90"] = ("__edit__", [("app/src/main/java/com/zadmuslim/app2/DesignSpec.kt",
+                               "floatArrayOf(1.80f, 1.70f, 1.60f",
+                               "floatArrayOf(1.20f, 1.70f, 1.60f")])
+CANARY["G92"] = ("__edit__", [("app/src/main/assets/oem_autostart.json",
+                               '"pkg": "com.miui.securitycenter"',
+                               '"pkg": "com.miui.unlisted.canary"')])
+CANARY["G107"] = ("__g107__",
+                  "عنوان مقصوص بلا علامة نهاية في آخره تماما ولا نقطة ولا فاصلة ولا أي علامة تخليه عنوانا كاملا")
+# النص بيتجمّع بالجمع عن قصد: لو ظهر حرفيًا في الملف، G108 نفسه بيعدّه تسجيلًا حقيقيًا ويفشل على الشجرة
+# النظيفة (حصّلها فعلاً في أول محاولة). الـ__self__ بياخد النسخة المعدّلة على القرص، فالقيمة وقت التشغيل كاملة.
+_G108_OLD = 'if __name__ == "__main__":\n'
+_G108_NEW = _G108_OLD + '    GATES.' + 'append(("G999", "x", G1))\n'
+CANARY["G108"] = ("__self__", (_G108_OLD, _G108_NEW))
 
 # نقطة الدخول آخر الملف عن قصد: كل GATES.append لازم يكون اتنفّذ قبل run()،
 # وإلا البوابة بتتسجل بعد ما البرنامج خلص (G98 و G107 كانوا مش بيشتغلوا خالص).
