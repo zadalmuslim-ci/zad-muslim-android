@@ -105,7 +105,7 @@ object Talqeen {
 
     /** سبب مكتوب بدل آية فاضية — بأرقام عربية وبلا لوم. */
     fun emptyReason(surah: Int): String =
-        "مفيش نص للسورة " + ar(surah.coerceIn(MIN_SURAH, MAX_SURAH)) + " فى النسخة دى. جرّب سورة تانية."
+        "مفيش نص للسورة " + ar(surah.coerceIn(MIN_SURAH, MAX_SURAH)) + " في النسخة دي. جرّب سورة تانية."
 
     /** «آية ٣ من ٧» — بأرقام عربية. */
     fun counterLabel(s: State): String = "آية " + ar(s.ayah) + " من " + ar(s.ayahCount)
