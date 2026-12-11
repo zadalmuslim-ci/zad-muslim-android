@@ -21,7 +21,7 @@ import java.io.File
  * Robolectric: JVM only, not a device.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class LicencesTest {
     @get:Rule val rule = createComposeRule()
 

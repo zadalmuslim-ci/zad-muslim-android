@@ -13,7 +13,7 @@ import org.robolectric.annotation.Config
  *  files ("oir_antara01.lzma" + "oir_antara_idx.lzma"), so a resolver that only knows "<bookkey><NN>" finds nothing
  *  and the book never opens. This proves the path and then reads a real page from the real file. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class FolkEpicsResolverTest {
     private val parts = listOf("oir_antara|سيرة عنترة بن شداد", "oir_baybars|السيرة الظاهرية — الظاهر بيبرس", "oir_dhat|سيرة الأميرة ذات الهمة", "oir_hamza|سيرة الأمير حمزة البهلوان", "oir_hilal|السيرة الهلالية", "oir_sayf|سيرة سيف بن ذي يزن", "oir_zaybaq|سيرة علي الزيبق")
     private fun book() = OiBook(key = "folk_epics", cat = "sira", name = "السير الشعبية العربية", note = "", flag = "",

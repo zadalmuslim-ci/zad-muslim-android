@@ -17,7 +17,7 @@ import org.robolectric.annotation.Config
 import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class SelfRepairTest {
     companion object { @org.junit.BeforeClass @JvmStatic fun noBackground() { Startup.auto = false } }
     @org.junit.Before fun dataReady() {

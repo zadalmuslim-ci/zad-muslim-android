@@ -20,7 +20,7 @@ import java.io.File
  * على نفس الملفات المصدرية: ٨/٨ نجحت، و٧ طفرات (واحدة لكل إصلاح) كلها اتمسكت.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class RepairLayerAuditTest {
 
     private val ctx get() = org.robolectric.RuntimeEnvironment.getApplication()

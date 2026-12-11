@@ -14,7 +14,7 @@ import java.io.File
  * Packs are the shipped ones: the corpus (zad_corpus.pack) plus fatawa_plain.pack and oi_new6.pack.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class ContentCheckTest {
     private fun readers(): List<zpk.ZpkReader> {
         val specs = listOf(

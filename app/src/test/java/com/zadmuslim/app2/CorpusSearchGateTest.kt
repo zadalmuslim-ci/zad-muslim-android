@@ -12,7 +12,7 @@ import java.io.File
  * Two numbers per query: the time to the FIRST hit, and the time for a full pass. JVM on this machine, not a phone.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class CorpusSearchGateTest {
 
     /** أرقام التست نفسها، مسمّاة عشان البوابة تشوف مصدرها. */

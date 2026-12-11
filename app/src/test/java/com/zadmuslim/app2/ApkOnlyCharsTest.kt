@@ -12,7 +12,7 @@ import java.io.File
  * Writes the counts to build/test-out/app_chars_apk.csv and prints them. JVM (Robolectric), not a device.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class ApkOnlyCharsTest {
     private fun letters(s: String): Int {
         var n = 0

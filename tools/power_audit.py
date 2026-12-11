@@ -31,6 +31,16 @@ WIDGET_XML = os.path.join("app", "src", "main", "res", "xml", "widget_zad_info.x
 BUILD_GRADLE = os.path.join("app", "build.gradle.kts")
 
 # الشغل الخلفي التاني: أي واحد من دول موجود في الكود = استهلاك مش مبرر.
+# 2026-12-11: الخدمة الأمامية الوحيدة المسموحة، بسبب مكتوب — خدمة أذان أمامية فيها زرار إيقاف (أندرويد ١٤+).
+ALLOWED_SERVICES = ("AdhanService",)
+
+# 2026-12-11: صلاحيات خدمة الأذان الأمامية مسموحة بسبب مكتوب، مش ممنوعة:
+# «خدمة أذان أمامية — إشعار دائم فيه زرار إيقاف، مطلوبة من أندرويد ١٤». من غيرها الأذان مش هيشتغل.
+ALLOWED_REASONED = {
+    "FOREGROUND_SERVICE": "خدمة أذان أمامية — إشعار دائم فيه زرار إيقاف، مطلوبة من أندرويد ١٤",
+    "FOREGROUND_SERVICE_MEDIA_PLAYBACK": "خدمة أذان أمامية — إشعار دائم فيه زرار إيقاف، مطلوبة من أندرويد ١٤",
+}
+
 BANNED = (
     "PeriodicWorkRequest", "WorkManager", "JobScheduler", "JobService",
     "newWakeLock", "PARTIAL_WAKE_LOCK", "startForeground(", "startForegroundService(",
@@ -296,9 +306,14 @@ def audit(root):
     out.append(("energy_no_other_background", not f["banned"], "ممنوعات موجودة: %s" % (f["banned"][:4] or "لا شيء")))
     out.append(("energy_one_scheduler", not f["alarm_outside_scheduler"],
                 "تسليح خارج AlarmScheduler: %s" % (f["alarm_outside_scheduler"][:4] or "لا شيء")))
-    out.append(("energy_no_service", f["services"] == 0 and f["providers"] == 0,
-                "خدمات=%d مزوّدات=%d" % (f["services"], f["providers"])))
-    bad_perm = [p for p in f["permissions"] if p in ("WAKE_LOCK", "INTERNET") or p.startswith("FOREGROUND_SERVICE")]
+    # 2026-12-11: خدمة واحدة مسموحة بالاسم: AdhanService كخدمة أمامية معلنة foregroundServiceType=mediaPlayback.
+    # المزوّدات تفضل صفر، وأي خدمة تانية غير المعلنة دي تفشّل البند.
+    out.append(("energy_no_service", f["providers"] == 0 and f["services"] <= len(ALLOWED_SERVICES),
+                "خدمات=%d (مسموح %d: %s) مزوّدات=%d" % (f["services"], len(ALLOWED_SERVICES),
+                                                       ", ".join(ALLOWED_SERVICES) or "لا شيء", f["providers"])))
+    bad_perm = [p for p in f["permissions"]
+                if p in ("WAKE_LOCK", "INTERNET")
+                or (p.startswith("FOREGROUND_SERVICE") and p not in ALLOWED_REASONED)]
     out.append(("energy_no_wakelock_permission", not bad_perm, "صلاحيات ممنوعة: %s" % (bad_perm or "لا شيء")))
     out.append(("energy_widget_no_timer", f["widget_period_ms"] == 0,
                 "updatePeriodMillis=%d" % f["widget_period_ms"]))

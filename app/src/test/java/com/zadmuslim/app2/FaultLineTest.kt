@@ -20,7 +20,7 @@ import java.time.LocalDate
  *  Logging is not proof: every case here drives a real reader with a broken input, then asserts the line the app
  *  shows. Nine cases cover the nine distinct messages the nineteen catch sites carry. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class FaultLineTest {
     companion object { @org.junit.BeforeClass @JvmStatic fun noBackground() { Startup.auto = false } }
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()

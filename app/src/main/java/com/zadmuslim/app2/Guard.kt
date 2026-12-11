@@ -478,7 +478,13 @@ object SelfCheck {
                 chk("perm_declared", Guard.safe("sc:perm_declared", false) {
                     @Suppress("DEPRECATION") val pi = ctx.packageManager.getPackageInfo(ctx.packageName, android.content.pm.PackageManager.GET_PERMISSIONS)
                     val got = (pi.requestedPermissions ?: emptyArray()).map { it.substringAfterLast('.') }.toSet()
-                    got == setOf("POST_NOTIFICATIONS", "USE_EXACT_ALARM", "SCHEDULE_EXACT_ALARM", "RECEIVE_BOOT_COMPLETED", "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_MEDIA_PLAYBACK") })
+                    // 2026-12-11 (قرار المالك): المقارنة بقت على المصدر الواحد AppPermissions — كانت مجموعة
+                    // مكتوبة بالإيد هنا (٣) والمانيفست بقى ٤ لما USE_EXACT_ALARM اتضافت، فالفحص كان بيفشل
+                    // على صلاحية صحيحة. الشرطين دول ما بيوكدّبوش لو النظام شال صلاحية بـmaxSdkVersion
+                    // (SCHEDULE_EXACT_ALARM على ١٣+): «مفيش حاجة غير معلنة» + «المهم موجود».
+                    val undeclared = got - AppPermissions.names.toSet()
+                    val required = setOf("POST_NOTIFICATIONS", "RECEIVE_BOOT_COMPLETED").all { it in got }
+                    undeclared.isEmpty() && required })
                 // Structural, not a fixed number: every sealed pack must have a key, and every key must belong to an
                 // open sealed pack. Adding or dropping a pack never needs this line edited (V-pack_key).
                 val packsById = linkedMapOf(

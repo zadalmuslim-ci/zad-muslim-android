@@ -18,7 +18,7 @@ import org.robolectric.annotation.Config
  *  unidentified ones must stay out, and the library link must exist for a book that is in the catalogue.
  *  Robolectric: JVM only, not a device. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class FiqhTopicsTest {
     companion object {
         val CORPUS_SRC: String get() = TestPaths.ref("zad_corpus_2m_v2.pack").path

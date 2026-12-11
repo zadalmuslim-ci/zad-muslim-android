@@ -37,7 +37,7 @@ import kotlin.math.roundToInt
  * Robolectric: JVM مش جهاز. الأرقام بالـdp من حدود العقد الحقيقية، مش من ثوابت مكتوبة.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class AyahTapSlopTest {
 
     @get:Rule val rule = createComposeRule()

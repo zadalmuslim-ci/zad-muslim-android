@@ -19,7 +19,7 @@ import org.robolectric.annotation.Config
  * JVM (Robolectric), not a device. The share step is checked at the intent level (no other app exists on a JVM).
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class SelfCheckButtonsTest {
     companion object { @org.junit.BeforeClass @JvmStatic fun noBackground() { Startup.auto = false } }
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()

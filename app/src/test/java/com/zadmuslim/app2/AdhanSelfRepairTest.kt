@@ -26,7 +26,7 @@ import org.robolectric.annotation.Config
  * ٤) كل الأصوات تالفة    ⇒ رجوع لنغمة النظام (الصوت الأصلى ⇒ قناة بلا صوت مخصص).
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class AdhanSelfRepairTest {
     private lateinit var ctx: Context
 

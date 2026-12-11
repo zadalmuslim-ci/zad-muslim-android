@@ -21,7 +21,7 @@ import zadcore.Json
  * does not fail the class: the number that matters is how much the parse needs against the heap it was given.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class MemProbeTest {
     private fun usedMb(): Double {
         val rt = Runtime.getRuntime()

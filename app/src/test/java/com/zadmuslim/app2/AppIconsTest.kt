@@ -21,7 +21,7 @@ import org.robolectric.annotation.Config
  *  ٤. الاختيار بيفعّل الـalias المطلوب ويعطّل الباقي فعليًا عند النظام — مش تخزين رقم وبس.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class AppIconsTest {
 
     private val manifest = File("src/main/AndroidManifest.xml").readText()

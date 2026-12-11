@@ -89,11 +89,15 @@ object PrayerAlarms {
 
     /**
      * V44: التحويل من ساعة محسوبة إلى لحظة حقيقية، دالة نقية بلا أندرويد ولا PrayerCalc — عشان تتقاس بتست JVM عادي.
-     * ترجع null للساعة المرفوضة (NaN أو سالبة أو ≥٤٨)، وأي ساعة في [0,48) بتتجدول مع اليوم المزاح.
+     * ترجع null للساعة المرفوضة (NaN أو سالبة أو ≥٤٨)، وأي ساعة في [0,48) بتتجدول مع اليوم المزاح،
+     * وبالطبع لفوق لأقرب دقيقة (LIMITS.md §10).
      */
     internal fun instantFor(day: java.time.LocalDate, h: Double, zone: java.time.ZoneId, manualMin: Int): Long? {
         if (!h.isFinite() || h < 0.0 || h >= 48.0) return null
-        val totalMins = Math.round(h * 60).toInt()
+        // 2026-12-11 (قرار المالك): الإعلان في أول دقيقة **عند** الوقت المحسوب أو بعده، أبدًا قبله.
+        // كان Math.round (لأقرب دقيقة)، فالفجر ٠٥:٠٤:١٣ كان بيتضبط ٠٥:٠٤:٠٠ — ١٣ ثانية قبل دخول الوقت.
+        // 1e-9 بتشيل ضجيج الفاصلة العائمة بس: قيمة صحيحة زي 300.0000000001 ما تطلعش دقيقة زيادة.
+        val totalMins = Math.ceil(h * 60.0 - 1e-9).toInt()
         val dayShift = totalMins / 1440
         val mins = totalMins - dayShift * 1440
         val hh = mins / 60; val mm = mins % 60

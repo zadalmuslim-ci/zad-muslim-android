@@ -16,7 +16,7 @@ import org.robolectric.annotation.Config
  * Robolectric، JVM فقط.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class KBankStreamTest {
     private fun withPacks(block: () -> Unit) {
         val f = CorpusPath.pack(); org.junit.Assert.assertTrue("pack missing: " + f.path, f.isFile)

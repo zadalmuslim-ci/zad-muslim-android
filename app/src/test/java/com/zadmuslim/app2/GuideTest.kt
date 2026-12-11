@@ -21,7 +21,7 @@ import java.io.File
  * each one, and the section's own link fires with that screen's id. Robolectric: JVM only, not a device.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class GuideTest {
     companion object { @org.junit.BeforeClass @JvmStatic fun noBackground() { Startup.auto = false } }
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()

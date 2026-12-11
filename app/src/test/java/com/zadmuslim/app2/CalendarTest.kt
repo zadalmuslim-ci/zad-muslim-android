@@ -15,7 +15,7 @@ import java.time.LocalDate
 /** Item 13: four calendars against a saved reference — Gregorian, Coptic, the Egyptian seasons, and Umm al-Qura Hijri.
  *  Reference: cal_ref_20261205.csv (10 dates) through TestPaths. Robolectric: JVM only, not a device. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class CalendarTest {
     private val ref by lazy { File(TestPaths.ref("cal_ref_20261205.csv").path) }
 

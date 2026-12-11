@@ -17,7 +17,7 @@ import org.robolectric.annotation.Config
 /** Item 12: the theme screen opens, lists twenty-two themes, and a tap changes the chosen one.
  *  Robolectric: JVM only, not a device. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class Themes22ScreenTest {
     @get:Rule val rule = createComposeRule()
 

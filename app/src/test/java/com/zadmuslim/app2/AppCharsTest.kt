@@ -15,7 +15,7 @@ import java.io.File
  * JVM (Robolectric), not a device.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class AppCharsTest {
     private fun arabicLetters(s: String): Int {
         var n = 0

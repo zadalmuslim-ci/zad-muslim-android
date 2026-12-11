@@ -15,7 +15,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class UiTest {
     companion object { @org.junit.BeforeClass @JvmStatic fun noBackground() { Startup.auto = false } }
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
@@ -554,13 +554,16 @@ class UiTest {
         println("WIKT120_OPENED word=" + w.word + " defs=" + w.defs.size)
     }
 
-    @Test fun aboutExplainsTheThreePermissions() {
+    @Test fun aboutExplainsEveryDeclaredPermission() {
         openHome("about")
         for (it in AboutPermissions.items) {
             assertEquals("permission name on screen", true, rule.onAllNodesWithText(it.permission, substring = true).fetchSemanticsNodes().isNotEmpty())
             assertEquals("reason on screen", true, rule.onAllNodesWithText(it.reason.take(20), substring = true).fetchSemanticsNodes().isNotEmpty())
         }
-        assertEquals("exactly three permissions explained", 3, AboutPermissions.items.size)
+        // العدد مشتق من المصدر الواحد (AppPermissions.kt) بدل رقم مكتوب هنا: رقم مكتوب في تست
+        // هو نفس العيب اللي كان في perm_declared — بيتحدّث في مكان ويتنسي في التاني.
+        assertEquals("every declared permission is explained", AppPermissions.names.size, AboutPermissions.items.size)
+        assertEquals("declared permissions measured from the single source", true, AppPermissions.names.size >= 4)
         println("ABOUT_PERMS " + AboutPermissions.items.joinToString(",") { it.permission })
         // قرار 2026-12-07: صفحة «عن نصوص المصادر» لازم تكون ظاهرة على الشاشة، مش موجودة في strings.xml وبس.
         // كل الأربع نصوص بتتأكد من الـsemantics الحقيقي، والعنوان بيتأكد إنه معروض بعد التمرير.

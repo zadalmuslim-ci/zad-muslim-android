@@ -18,7 +18,7 @@ import java.security.MessageDigest
  * Prints CONTENT_NONPACK_OK=n OF=398 BAD=k MISSING=[...]. Robolectric, JVM only, not a device.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class AllContentReachableTest {
     private fun sha(b: ByteArray): String = MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }
 

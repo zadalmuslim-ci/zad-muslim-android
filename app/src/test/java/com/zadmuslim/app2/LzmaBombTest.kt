@@ -10,7 +10,7 @@ import org.robolectric.annotation.Config
 /** V8: a small compressed file whose decoded output is 64 MiB must be refused as one Bad, not take the process down.
  *  JVM (Robolectric), not a device. The cap is on the OUTPUT: capping the compressed input would not bound it. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class LzmaBombTest {
 
     /** أرقام التست نفسها، مسمّاة عشان البوابة تشوف مصدرها. */

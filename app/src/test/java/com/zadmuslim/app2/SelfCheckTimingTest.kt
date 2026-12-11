@@ -12,7 +12,7 @@ import org.robolectric.annotation.Config
  * The number is printed as SELFCHECK_MS= so it can be read from the XML instead of guessed.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class SelfCheckTimingTest {
     @Test fun runThirtyCycles() {
         Startup.auto = false

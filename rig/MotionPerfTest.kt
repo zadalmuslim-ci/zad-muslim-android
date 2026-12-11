@@ -41,7 +41,7 @@ import java.util.concurrent.TimeUnit
  * أي ملف مش من جهاز.
  */
 @RunWith(AndroidJUnit4::class)
-@SdkSuppress(minSdkVersion = 24)
+@SdkSuppress(minSdkVersion = 33)
 class MotionPerfTest {
 
     @get:Rule

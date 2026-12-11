@@ -26,7 +26,7 @@ import org.robolectric.annotation.Config
  *
  *  A screen count only passes when every category row was read: the assertion is n = rendered of total. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class LibraryCountTest {
     companion object { @org.junit.BeforeClass @JvmStatic fun noBackground() { Startup.auto = false } }
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()

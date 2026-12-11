@@ -11,7 +11,7 @@ import java.io.File
 
 /** Items ٢٣ (الجلالين) · ٢٤ (معالم التنزيل) · ١٠٦ (حصن المسلم): shipped data read through the pack. JVM, not a device. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class TafsirHisnTest {
     private fun withPacks(block: () -> Unit) {
         val f = CorpusPath.pack(); org.junit.Assert.assertTrue("input missing: ${f.path}", f.isFile)

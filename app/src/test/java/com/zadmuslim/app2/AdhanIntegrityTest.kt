@@ -22,7 +22,7 @@ import org.robolectric.annotation.Config
  * كل الأرقام تُقرأ من الملفين نفسيهما فى وقت التست، فإضافة صوت جديد بلا مدخل تفشل بنفسها.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class AdhanIntegrityTest {
     private lateinit var ctx: Context
 

@@ -9,7 +9,7 @@ import org.robolectric.annotation.Config
 
 /** Diagnostic only: how long Packs.init actually takes on this box (JVM, not a device). */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class PacksTimingProbeTest {
 
     /** أرقام التست نفسها، مسمّاة عشان البوابة تشوف مصدرها. */

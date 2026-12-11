@@ -21,7 +21,7 @@ import org.robolectric.annotation.Config
  * Robolectric، JVM فقط. الصوت نفسه على جهاز: غير مقيس.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class AdhanSettingsStateTest {
     private lateinit var ctx: Context
 

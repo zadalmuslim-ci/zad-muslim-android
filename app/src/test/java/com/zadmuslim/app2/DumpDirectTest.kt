@@ -10,7 +10,7 @@ import java.io.File
 
 /** Dumps the text the app itself shows for every direct (non-OpenITI) book, so the audit measures the shipped text. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class DumpDirectTest {
     @Test fun dump() {
         val app = org.robolectric.RuntimeEnvironment.getApplication()

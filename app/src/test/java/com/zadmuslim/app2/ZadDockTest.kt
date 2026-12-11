@@ -22,7 +22,7 @@ import org.robolectric.annotation.Config
  * المساحة اللي [dockReserve] بتحجزها، وإلا آخر سطر هيتقطع عند حد الدوك.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class ZadDockTest {
     companion object {
         @org.junit.BeforeClass

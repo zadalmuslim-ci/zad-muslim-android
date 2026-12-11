@@ -6,16 +6,18 @@ import org.junit.Assert.*
 import org.junit.Test
 
 /**
- * Final permission line (user decision, 2026-12-05): exactly THREE permissions, all of them for the adhan:
- *   POST_NOTIFICATIONS · SCHEDULE_EXACT_ALARM · RECEIVE_BOOT_COMPLETED
+ * Final permission line. The list itself is [AppPermissions] (single source, 2026-12-11); this test keeps an
+ * independent literal copy of what is allowed, so a permission can only be added by editing the test too:
+ *   POST_NOTIFICATIONS · USE_EXACT_ALARM · SCHEDULE_EXACT_ALARM · RECEIVE_BOOT_COMPLETED
  * Any permission for any other feature is banned, and INTERNET is banned forever.
- * The three are explained in Arabic on the About page (AboutPermissions.kt).
+ * Every one of them is explained in Arabic on the About page.
  */
 class PermissionsRulesTest {
     private val src = File("src/main/java/com/zadmuslim/app2").listFiles { x -> x.name.endsWith(".kt") }!!
     private val manifest = File("src/main/AndroidManifest.xml").readText()
     private val allowed = setOf(
         "android.permission.POST_NOTIFICATIONS",
+        "android.permission.USE_EXACT_ALARM",
         "android.permission.SCHEDULE_EXACT_ALARM",
         "android.permission.RECEIVE_BOOT_COMPLETED"
     )
@@ -23,12 +25,14 @@ class PermissionsRulesTest {
     private fun manifestPermissions(text: String): Set<String> =
         Regex("android:name=\"(android\\.permission\\.[A-Z_]+)\"").findAll(text).map { it.groupValues[1] }.toSet()
 
-    @Test fun manifestHasOnlyTheThreeAdhanPermissions() {
+    @Test fun manifestHasOnlyTheAdhanPermissions() {
         val found = manifestPermissions(manifest)
         val bad = found - allowed
         assertEquals("banned permissions in manifest: $bad", emptySet<String>(), bad)
         assertFalse("INTERNET is banned forever", manifest.contains("android.permission.INTERNET"))
-        assertTrue("at most the three allowed entries", found.size <= 3)
+        assertTrue("at most the four allowed entries", found.size <= 4)
+        // المصدر الواحد لازم يطابق المانيفست بالحرف: صلاحية في المانيفست ومش في AppPermissions = فشل.
+        assertEquals("manifest and AppPermissions.kt disagree", found, AppPermissions.names.map { "android.permission." + it }.toSet())
     }
 
     /** Canary: the same scan must catch a planted permission of a feature that is not the adhan. */
@@ -77,11 +81,16 @@ class PermissionsRulesTest {
         assertEquals("banned permission machinery: $bad", emptyList<String>(), bad)
     }
 
-    /** The About page must name all three in Arabic, with the reason for each. */
-    @Test fun aboutPageExplainsTheThreePermissions() {
-        val t = src.first { it.name == "AboutPermissions.kt" }.readText()
-        for (p in listOf("POST_NOTIFICATIONS", "SCHEDULE_EXACT_ALARM", "RECEIVE_BOOT_COMPLETED"))
-            assertTrue("About page missing $p", p in t)
-        assertTrue("About page must be Arabic", t.contains("\u0627\u0644\u0625\u0634\u0639\u0627\u0631\u0627\u062a"))
+    /** The About page must name every declared permission in Arabic, with the reason for each. */
+    @Test fun aboutPageExplainsEveryDeclaredPermission() {
+        // 2026-12-11: القائمة انتقلت لـAppPermissions.kt (مصدر واحد) وAboutPermissions بتشتق منها،
+        // فالفحص بيقرا المصدر وبيرفض أي صلاحية معلنة مش مشروحة.
+        val single = src.first { it.name == "AppPermissions.kt" }.readText()
+        val about = src.first { it.name == "AboutPermissions.kt" }.readText()
+        for (p in listOf("POST_NOTIFICATIONS", "USE_EXACT_ALARM", "SCHEDULE_EXACT_ALARM", "RECEIVE_BOOT_COMPLETED"))
+            assertTrue("AppPermissions missing $p", p in single)
+        assertTrue("About page must be Arabic", single.contains("\u0627\u0644\u0625\u0634\u0639\u0627\u0631\u0627\u062a"))
+        assertTrue("About page must derive from the single source, not carry its own list", about.contains("AppPermissions.declared"))
+        assertFalse("About page must not hard-code a permission name again", about.contains("\"POST_NOTIFICATIONS\""))
     }
 }

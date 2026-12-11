@@ -59,7 +59,7 @@ wiki118	hand	مقتطفات من ويكيبيديا	app/src/main/java/com/zadmus
 wikt120	hand	ويكاموس	app/src/main/java/com/zadmuslim/app2/Sources.kt	-	9	120	wikt120ShowsWordDefinitions	yes	no	wired
 kbank	hand	بنك المعرفة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	11	120	kbankIndexShowsGroupsAndCounts	yes	no	wired
 sirpop139	hand	سير وقصص	app/src/main/java/com/zadmuslim/app2/Folk139.kt	-	8	120	sirpop139OpensTheLicensedFolkEpicWithWarning	yes	no	wired
-about	hand	الصلاحيات	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	2	120	aboutExplainsTheThreePermissions	yes	no	wired
+about	hand	الصلاحيات	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	2	120	aboutExplainsEveryDeclaredPermission	yes	no	wired
 jumua	hand	تذكير الجمعة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	3	120	jumuaShowsNextFridayAndArmsTheAlarm	yes	no	wired
 bukhari	hand	صحيح البخاري	app/src/main/java/com/zadmuslim/app2/Hadith.kt	-	29	120	bukhariKitBabHadithFromRealPack	yes	no	wired
 muslim	hand	صحيح مسلم	app/src/main/java/com/zadmuslim/app2/Hadith.kt	-	29	120	muslimKitBabHadithFromRealPack	yes	no	wired

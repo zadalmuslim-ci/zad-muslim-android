@@ -22,7 +22,7 @@ import org.robolectric.annotation.Config
  *  between tests that share a JVM - sharing this class with the node test made the second test hang after the first
  *  one finished (AppNotIdle 2,445,175 attempts / 60 s). Alone, both tests pass. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class ImportSkipTest {
     private val inject = object : ExternalResource() {
         override fun before() {

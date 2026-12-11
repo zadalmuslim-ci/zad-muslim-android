@@ -17,7 +17,7 @@ import java.io.File
  * فى العملية قبل ما يقدّمه، ولو ما طابقش بيرجّعه من الأصل أو يوقف بخطأ ظاهر — مش نص متغيّر.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class ContentServeIntegrityTest {
     @Test fun aFileChangedAtTheSameSizeAndMtimeIsNotServed() {
         val app = RuntimeEnvironment.getApplication()

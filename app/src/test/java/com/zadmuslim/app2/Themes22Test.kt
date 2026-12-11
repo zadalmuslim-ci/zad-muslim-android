@@ -17,7 +17,7 @@ import org.robolectric.annotation.Config
  * own `text` field, which is what Theme22Material.scheme hands to onBackground and onSurface.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class Themes22Test {
     @Test fun twentyTwoDistinctThemes() {
         val all = Themes22.ALL

@@ -20,7 +20,7 @@ import org.robolectric.annotation.Config
  * (قرار المالك)؛ `Themes22.ALL` جدول قديم بخلفية لون واحد لكل سمة، ومابيتقاسش.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class ZadDesignTest {
 
     /** كل شاشة مكتوبة بالإيد لها أيقونة من المجموعة الواحدة — صفر شريحة بحرف.

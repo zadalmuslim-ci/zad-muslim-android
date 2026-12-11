@@ -18,7 +18,7 @@ import java.time.LocalDate
 /** Item 13, the visible half: four calendars on one screen and the official holidays from data/events.js.
  *  Robolectric: JVM only, not a device. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class CalendarsTest {
     companion object { @org.junit.BeforeClass @JvmStatic fun noBackground() { Startup.auto = false } }
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()

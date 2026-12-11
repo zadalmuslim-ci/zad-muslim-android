@@ -6,7 +6,9 @@ import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -79,5 +81,54 @@ class AdhanSettingsTest {
         rule.onNodeWithTag("adhan_perm_warning").assertExists()
         rule.onNodeWithTag("adhan_perm_button").assertExists()
         assertTrue(PrayerAlarms.status(app).contains("ممنوعة"))
+        // 2026-12-11: النص بيقول ليه قبل الزرار، والزرار بيدّي على الطلب الحقيقي مش على الإعدادات.
+        rule.onNodeWithText("الإشعارات ممنوعة — الأذان مش هيرن. أندرويد ١٣ وأعلى مش بيسمح بأي تنبيه من غير إذن الإشعارات.", substring = true).assertExists()
+        rule.onNodeWithText("اسمح بالإشعارات", substring = true).assertExists()
+    }
+
+    /** الإذن ممنوح ⇒ مفيش تحذير إشعارات، ومفيش زرار بيطلب إذن. */
+    @Test fun grantedNotificationsShowsNoNotificationWarning() {
+        shadowOf(RuntimeEnvironment.getApplication()).grantPermissions("android.permission.POST_NOTIFICATIONS")
+        content()
+        rule.waitForIdle()
+        assertFalse("الإذن ممنوح فمافيش تحذير إشعارات", PrayerAlarms.status(app).contains("الإشعارات ممنوعة"))
+        assertEquals("مفيش زرار بيطلب إذن الإشعارات", true,
+            rule.onAllNodesWithText("اسمح بالإشعارات", substring = true).fetchSemanticsNodes().isEmpty())
+    }
+
+    /**
+     * اللحظة الطبيعية: المستخدم بيفعّل صلاة وهو مش ممنوح له ⇒ الطلب بيتبعت فعلًا.
+     * الخطّاف `NotificationGate.onRequestForTest` بيتسجل قبل ما الطلب يوصل للنظام، عشان الفحص ما يعتمدش
+     * على سلوك Robolectric في تسليم نتيجة الإذن.
+     */
+    @Test fun turningAPrayerOnAsksForTheNotificationPermission() {
+        shadowOf(RuntimeEnvironment.getApplication()).denyPermissions("android.permission.POST_NOTIFICATIONS")
+        PrayerSettings.save(app, PrayerSettings.DEFAULT.withOn("fajr", false))
+        val asked = ArrayList<String>()
+        NotificationGate.onRequestForTest = { asked.add(it) }
+        try {
+            content()
+            rule.waitForIdle()
+            assertEquals("مفيش طلب قبل ما المستخدم يفعّل", 0, asked.size)
+            rule.onNodeWithTag("prayer_on_fajr").performClick()
+            rule.waitForIdle()
+            assertEquals("الطلب لازم يتبعت مرة واحدة", 1, asked.size)
+            assertEquals(NotificationGate.PERMISSION, asked[0])
+        } finally { NotificationGate.onRequestForTest = null }
+    }
+
+    /** والإذن ممنوح ⇒ مفيش طلب لما المستخدم يفعّل صلاة (مفيش إزعاج بلا سبب). */
+    @Test fun turningAPrayerOnAsksNothingWhenNotificationsAreGranted() {
+        shadowOf(RuntimeEnvironment.getApplication()).grantPermissions("android.permission.POST_NOTIFICATIONS")
+        PrayerSettings.save(app, PrayerSettings.DEFAULT.withOn("fajr", false))
+        val asked = ArrayList<String>()
+        NotificationGate.onRequestForTest = { asked.add(it) }
+        try {
+            content()
+            rule.waitForIdle()
+            rule.onNodeWithTag("prayer_on_fajr").performClick()
+            rule.waitForIdle()
+            assertEquals("مفيش طلب والإذن ممنوح", 0, asked.size)
+        } finally { NotificationGate.onRequestForTest = null }
     }
 }

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,6 +38,17 @@ fun AutostartScreen(d: ZadIdentity.Direction = ZadIdentity.current) {
     val all = remember { runCatching { OemAutostart.roms(ctx) }.getOrDefault(emptyList()) }
     var outcome by remember { mutableStateOf<OemOutcome?>(null) }
     var openedRom by remember { mutableStateOf<String?>(null) }
+    // 2026-12-11 (قرار المالك): حالة استثناء البطارية الحقيقية من النظام، مش تخمين. بتتقرأ تاني كل مرة
+    // الشاشة ترجع للمقدمة، فأول ما المستخدم يرجع من إعدادات النظام الأرقام بتتغير أمامه. قراءة فقط.
+    var batteryFree by remember { mutableStateOf(OemAutostart.batteryUnrestricted(ctx)) }
+    val owner = ctx as? androidx.lifecycle.LifecycleOwner
+    DisposableEffect(owner) {
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
+            if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) batteryFree = OemAutostart.batteryUnrestricted(ctx)
+        }
+        owner?.lifecycle?.addObserver(obs)
+        onDispose { owner?.lifecycle?.removeObserver(obs) }
+    }
 
     // الإجراء الأساسي («افتح إعدادات التشغيل التلقائي») مثبّت تحت في مدى الإبهام، فوق الدوك،
     // مش مدفون في أول كارت فوق (G94 · نهج One UI).
@@ -76,6 +88,21 @@ fun AutostartScreen(d: ZadIdentity.Direction = ZadIdentity.current) {
                         },
                         showDivider = false,
                     )
+                    // تقرير حالة، مش زر: قراءة من PowerManager وبتتحدّث عند الرجوع من الإعدادات.
+                    ZadCard(d = d, p = p, modifier = Modifier.padding(top = dpx(ZadIdentity.space(2)))) {
+                        ZadType(
+                            text = when (batteryFree) {
+                                true -> "البطارية: أندرويد مش بيقيّد التطبيق — منبّهات الصلاة مش هتتأجل."
+                                false -> "البطارية: أندرويد لسه بيحسّن بطارية التطبيق. المنبّهات مسموحة في الخمول على أندرويد القياسي، لكن بعض الرومات بتقيّد التطبيقات غير المستثناة — افتح الإعدادات واستثنيه."
+                                null -> "البطارية: مقدرناش نقرا حالة الاستثناء على الجهاز ده."
+                            },
+                            role = ZadIdentity.Role.BODY,
+                            d = d,
+                            color = p.ink,
+                            maxLines = 4,
+                            tag = "autostart_battery_state",
+                        )
+                    }
                     val text = outcomeText(outcome)
                     if (text != null) {
                         // تقرير مش زر: كارت نص، مش صف قابل للضغط. زر بلا فعل أسوأ من مفيش زر.

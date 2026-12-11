@@ -21,7 +21,7 @@ import java.time.LocalDate
 /** الودجت: معلن، مفيش إعادة رسم دورية، وبيرسم محتوى حقيقي من البيانات (الصلاة القادمة + سطر التاريخ).
  *  Robolectric: JVM only, not a device. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class WidgetTest {
     private val manifest = File("src/main/AndroidManifest.xml").readText()
     private val info = File("src/main/res/xml/widget_zad_info.xml").readText()

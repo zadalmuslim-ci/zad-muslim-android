@@ -21,7 +21,7 @@ import java.io.File
  * القرار نفسه مقيس على JVM فى LockPolicyTest؛ التست ده بيقيس التوصيل الحقيقى: الملف، والـAAD، والقرار.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class BiometricLockFailClosedTest {
     private lateinit var app: Context
     private val file get() = File(CryptoStore.dir, BiometricLock.PREF)

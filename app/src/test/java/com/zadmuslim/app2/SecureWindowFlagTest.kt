@@ -18,7 +18,7 @@ import java.io.File
  * العلم نفسه على الـwindow: بيتفعّل مع القفل، بينطفى معاه، والتطبيق بيفتح بيه لما القفل مفعّل.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class SecureWindowFlagTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
 

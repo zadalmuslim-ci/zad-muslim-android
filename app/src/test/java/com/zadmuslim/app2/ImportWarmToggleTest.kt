@@ -26,7 +26,7 @@ import org.robolectric.annotation.Config
  *  all render the normal app. Test b puts CorpusImportScreen in the tree in second position.
  *  b hangs => the import screen is the trigger; b passes => the trigger is something else in the import tests. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
 class ImportWarmToggleTest {
     private val mode = object : ExternalResource() {

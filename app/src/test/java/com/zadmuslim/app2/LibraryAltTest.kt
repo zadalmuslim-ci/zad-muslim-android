@@ -17,7 +17,7 @@ import java.io.File
  * الإثبات: الفهرس يُقرأ من أصل التطبيق، والنص يُفكّ من الحزمة. JVM، ليس جهازًا.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class LibraryAltTest {
     private fun withPacks(block: () -> Unit) {
         val f = CorpusPath.pack(); org.junit.Assert.assertTrue("input missing: ${f.path}", f.isFile)

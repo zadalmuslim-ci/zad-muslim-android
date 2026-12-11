@@ -9,6 +9,8 @@ import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -284,21 +286,49 @@ fun AdhanSettings(ctx: Context, onPreview: (String) -> Unit = {}) {
     }
 
     Text("إعدادات الأذان", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = Pad.s8))
-    val notifOk = PrayerAlarms.canNotify(ctx)
+    // 2026-12-11 (قرار المالك): الإذن بيُطلب في اللحظة الطبيعية — أول ما المستخدم يفعّل صلاة وهو مش ممنوح.
+    // الحالة بقت state بتتحدّث لما الشاشة ترجع للمقدمة، فأول ما يرجع من إعدادات النظام السطر بيتغير أمامه.
+    var notifOk by remember { mutableStateOf(PrayerAlarms.canNotify(ctx)) }
+    val askNotif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        ErrLog.log("ADHAN", "POST_NOTIFICATIONS granted=" + granted)
+        notifOk = PrayerAlarms.canNotify(ctx)
+    }
+    val askNotification: () -> Unit = {
+        when (NotificationGate.step(Build.VERSION.SDK_INT, notifOk)) {
+            NotificationGate.Step.REQUEST -> {
+                NotificationGate.onRequestForTest?.invoke(NotificationGate.PERMISSION)
+                askNotif.launch(NotificationGate.PERMISSION)
+            }
+            NotificationGate.Step.SETTINGS -> NotificationGate.openSettings(ctx)
+            NotificationGate.Step.NONE -> Unit
+        }
+    }
+    val owner = ctx as? androidx.lifecycle.LifecycleOwner
+    DisposableEffect(owner) {
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
+            if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) notifOk = PrayerAlarms.canNotify(ctx)
+        }
+        owner?.lifecycle?.addObserver(obs)
+        onDispose { owner?.lifecycle?.removeObserver(obs) }
+    }
     val exactOk = PrayerAlarms.exactAllowed(ctx)
     Text(PrayerAlarms.status(ctx, if (scheduled < 0) -1 else scheduled), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("adhan_status"))
     if (!notifOk || !exactOk) {
-        Text(if (!notifOk) "الإشعارات مقفولة — التنبيهات مش هتظهر. افتح إعدادات النظام واسمح بيها."
+        // النص بيقول ليه قبل الزرار (مش في اللوج وبس): من غير الإذن أندرويد ١٣+ مش هيعرض أي تنبيه،
+        // يعني الأذان نفسه مش هيرن.
+        Text(if (!notifOk) "الإشعارات ممنوعة — الأذان مش هيرن. أندرويد ١٣ وأعلى مش بيسمح بأي تنبيه من غير إذن الإشعارات."
              else "المنبّه الدقيق مقفول — التنبيهات هتوصل متأخرة. افتح إعدادات النظام واسمح به.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("adhan_perm_warning"))
         ZadTextButton({
-            runCatching {
-                val i = if (!notifOk) Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName)
-                        else if (Build.VERSION.SDK_INT >= 31) Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + ctx.packageName))
+            if (!notifOk) askNotification()
+            else runCatching {
+                val i = if (Build.VERSION.SDK_INT >= 31) Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + ctx.packageName))
                         else Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + ctx.packageName))
                 i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); ctx.startActivity(i)
             }
-        }, Modifier.testTag("adhan_perm_button")) { Text("افتح إعدادات النظام") }
+        }, Modifier.testTag("adhan_perm_button")) {
+            Text(if (!notifOk && Build.VERSION.SDK_INT >= 33) "اسمح بالإشعارات" else "افتح إعدادات النظام")
+        }
     }
     Row {
         Text("المدينة: ", Modifier.padding(top = Pad.s12))
@@ -311,7 +341,12 @@ fun AdhanSettings(ctx: Context, onPreview: (String) -> Unit = {}) {
     }
     for (p in PrayerAlarms.PRAYERS) {
         Row(Modifier.padding(vertical = Pad.s4)) {
-            Switch(checked = s.isOn(p), onCheckedChange = { st.setOn(p, it) }, modifier = Modifier.testTag("prayer_on_" + p))
+            Switch(checked = s.isOn(p), onCheckedChange = { on ->
+                // 2026-12-11 (قرار المالك): أول ما المستخدم يفعّل صلاة وهو مش ممنوح له، اطلب الإذن هنا —
+                // ده المكان الطبيعي، مش حوار مخفي في شاشة تانية. لو رفض، السطر الأحمر والزرار فوق بيفضلوا.
+                if (on && !notifOk) askNotification()
+                st.setOn(p, on)
+            }, modifier = Modifier.testTag("prayer_on_" + p))
             Text(PrayerAlarms.LABEL[p] ?: p, Modifier.weight(1f).padding(top = Pad.s12))
             Picker("prayer_voice_" + p, voices, s.voiceOf(p)) { st.setVoice(p, it) }
             ZadTextButton({ onPreview(s.voiceOf(p)) }, Modifier.testTag("prayer_preview_" + p)) { Text("عينة") }

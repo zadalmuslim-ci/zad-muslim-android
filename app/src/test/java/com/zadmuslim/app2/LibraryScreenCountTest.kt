@@ -15,7 +15,7 @@ import org.robolectric.annotation.Config
 /** Counts the books the library screen itself prints (JVM/Robolectric, not a device).
  *  The screen is rendered directly with the shipped asset, so the numbers come from the same composable the app shows. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class LibraryScreenCountTest {
     companion object { @org.junit.BeforeClass @JvmStatic fun noBackground() { Startup.auto = false } }
     @get:Rule val compose = createComposeRule()

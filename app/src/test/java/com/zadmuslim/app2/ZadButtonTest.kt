@@ -16,7 +16,7 @@ import org.robolectric.annotation.Config
 /** Item 11: the design-language button — depth, a press state, a short press-down, and a theme-derived sheen.
  *  Robolectric: JVM only, not a device. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class ZadButtonTest {
     @get:Rule val rule = createComposeRule()
 

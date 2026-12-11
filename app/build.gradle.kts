@@ -296,7 +296,11 @@ android {
     // أي نسخة تتبعت لمحمد لازم تبقى أعلى من اللي على جهازه، وكل بناء بيزيد ١ تلقائيًا.
     val zadBuild = (providers.environmentVariable("ZAD_BUILD").orNull
         ?: providers.gradleProperty("zad.build").orNull)?.toIntOrNull() ?: 0
-    applicationId = "com.zadmuslim.app2"; minSdk = 24; targetSdk = 36
+    // 2026-12-11 (قرار المالك: أرضية التطبيق أندرويد ١٣). كان minSdk = 24 والكود بيستخدم java.time و
+    // java.nio.file (API 26) و Notification.Builder(ctx, channelId) (26) بلا core-library desugaring،
+    // فالتطبيق كان مكسورًا فعليًا تحت API 26 من غير ما حد يعرف. البوابة الجديدة
+    // (tools/power_audit.py · compat_min_sdk_covers_apis) بتفشل لو minSdk نزل تحت أعلى API مستعمل في الكود.
+    applicationId = "com.zadmuslim.app2"; minSdk = 33; targetSdk = 36
     versionCode = 100 + zadBuild; versionName = "1.0.0"; testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     // بصمة شهادة الـCI. فاضية في كل build type غير ciTest (الـworkflow بيبني ciTest بـ-Pzad.ciCertSha).
     buildConfigField("String", "CI_CERT_SHA", "\"" + ciCertSha + "\"")

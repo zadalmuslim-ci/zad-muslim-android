@@ -22,7 +22,7 @@ import org.robolectric.annotation.Config
  *  The state is injected (needed=false) instead of relying on asset loading, which Robolectric does differently
  *  from a device; the bundled-corpus proof itself stays a device check. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class BundledCorpusTest {
     private val inject = object : ExternalResource() {
         override fun before() { Startup.auto = false; CorpusImport.needed = false; CorpusImport.skipped = false }

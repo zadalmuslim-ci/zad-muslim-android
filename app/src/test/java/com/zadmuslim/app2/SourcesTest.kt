@@ -11,7 +11,7 @@ import java.io.File
 
 /** Items ١١٧ (ويكي بيانات · CC0-1.0) and ١١٨ (ويكيبيديا · CC BY-SA 4.0): the shipped files read through the pack. JVM, not a device. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class SourcesTest {
     private fun withPacks(block: () -> Unit) {
         val f = CorpusPath.pack(); org.junit.Assert.assertTrue("input missing: ${f.path}", f.isFile)

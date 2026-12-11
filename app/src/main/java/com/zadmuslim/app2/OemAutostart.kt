@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
 import android.provider.Settings
 import org.json.JSONObject
 
@@ -148,5 +149,18 @@ object OemAutostart {
         false
     } catch (e: SecurityException) {
         false
+    }
+
+    /**
+     * هل النظام مستثني التطبيق من تحسين البطارية؟ **قراءة فقط** — بلا أي صلاحية وبلا أي طلب.
+     * `null` يعني إن PowerManager مش متاح.
+     *
+     * 2026-12-11: الشاشة كانت بتودّي المستخدم على الإعدادات وما بتقولوش هو مستثنى ولا لأ، فكان بيفتكر
+     * إنه ظبط الأذان وهو ما ظبطهوش — نفس العيب اللي الملف ده اتعمل عشانه.
+     */
+    fun batteryUnrestricted(ctx: Context): Boolean? = try {
+        (ctx.getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isIgnoringBatteryOptimizations(ctx.packageName)
+    } catch (e: Exception) {
+        ErrLog.log("OEM", "isIgnoringBatteryOptimizations failed: " + e.javaClass.simpleName); null
     }
 }

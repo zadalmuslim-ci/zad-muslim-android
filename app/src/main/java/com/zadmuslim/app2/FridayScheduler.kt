@@ -13,7 +13,8 @@ import java.util.TimeZone
 
 /**
  * بند ١٣٠ — تذكير سورة الكهف يوم الجمعة (قرار محمد 2026-12-05: receiver مسموح، بلا wakelock وبلا polling).
- * التذكير منبّه واحد one-shot، يُعاد تسليحه عند وصوله وعند فتح التطبيق وبعد إعادة التشغيل.
+ * التذكير منبّه واحد one-shot، يُعاد تسليحه عند وصوله وعند فتح التطبيق وبعد إعادة التشغيل وبعد تحديث
+ * التطبيق (BootReceiver)، وصفر تسليح من التطبيق عند فتحه ما كانش موجود قبل 2026-12-11.
  * 2026-12-11 (البطارية): بقى غير دقيق عن قصد عبر [AlarmScheduler.scheduleInexact] — تذكير يوم كامل مش محتاج
  * دقة الثانية، ومنبّه دقيق كل أسبوع كان بيحجز مسار المنبّه الدقيق من غير داعي. لسه Doze-safe فبيوصل في الخمول.
  * بلا أي تكرار وبلا مؤقت خلفي: كل التسليح يحدث في لحظة وصول التنبيه أو فتح التطبيق أو بعد إعادة التشغيل.
@@ -92,16 +93,32 @@ class AlarmReceiver : BroadcastReceiver() {
     }
 }
 
-/** يعيد تسليح منبّهات الأذان وتذكير الجمعة بعد إعادة التشغيل أو تغيّر المنطقة الزمنية أو الوقت. */
+/** يعيد تسليح منبّهات الأذان وتذكير الجمعة بعد إعادة التشغيل أو تغيّر المنطقة الزمنية أو الوقت،
+ *  وبعد تحديث التطبيق، وبعد ما المستخدم يمنح إذن المنبّه الدقيق (2026-12-11). */
 class BootReceiver : BroadcastReceiver() {
     companion object {
         /** Injectable clock. The rearm reads "now" from here so a test can pin it instead of racing the wall clock. */
         @Volatile var now: () -> Long = { System.currentTimeMillis() }
+
+        /** البث اللي بيوصل لما المستخدم يمنح إذن المنبّه الدقيق (AlarmManager، API 31+).
+         *  القيمة الحرفية مأخوذة من المستند: "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED".
+         *  المستند بيقول إن البث ده ما بيتبعتش عند السحب — السحب بيلغي كل المنبّهات الدقيقة، وده بيغطيه
+         *  إعادة التسليح عند فتح التطبيق (MainActivity.onCreate). */
+        const val ACTION_EXACT_ALARM_GRANTED = "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"
     }
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
-            Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_TIME_CHANGED -> Guard.safe("boot-rearm", Unit) {
+            Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_MY_PACKAGE_REPLACED -> Guard.safe("boot-rearm", Unit) {
                 App.boot(context); PrayerAlarms.armAll(context, now()); FridayScheduler.armNext(context)
+            }
+            ACTION_EXACT_ALARM_GRANTED -> Guard.safe("exact-granted-rearm", Unit) {
+                // المستند: لازم نفحص canScheduleExactAlarms() تاني، لأن الإذن ممكن يكون اتسحب في نفس اللحظة.
+                if (AlarmScheduler.canExactNow(context)) {
+                    App.boot(context); PrayerAlarms.armAll(context, now()); FridayScheduler.armNext(context)
+                } else {
+                    ErrLog.log("ALARM", "exact-alarm grant broadcast arrived but canScheduleExactAlarms() is false — rearm skipped")
+                }
             }
         }
     }

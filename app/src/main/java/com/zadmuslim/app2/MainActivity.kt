@@ -225,6 +225,17 @@ class MainActivity : ComponentActivity() {
         startLoad()
         SecureScreen.apply(this, BiometricLock.enabled())
         CorpusImport.warmUp()
+        // 2026-12-11 (قرار المالك): إعادة تسليح المنبّهات عند كل فتح للتطبيق.
+        // قبل كده armAll كان بيتنادى من شاشة الأذان ومستقبل المنبّه ومستقبل الإقلاع بس. أي force-stop
+        // (أو منظّف رامات على شاومي/هواوي) بيلغي منبّهات التطبيق، وماكانش فيه حاجة بترجّعها — يعني الأذان
+        // واقف بصمت لحد إعادة تشغيل الجهاز أو فتح شاشة الأذان بالذات. خيط منفصل عن قصد: التسليح بيقرا
+        // المخزن المشفّر ويحسب مواقيت يومين، وممنوع على الـmain.
+        Thread {
+            OpLedger.tracked(applicationContext, "rearm-open") {
+                Guard.safe("rearm-open", Unit) { PrayerAlarms.armAll(applicationContext) }
+                Guard.safe("rearm-open-friday", Unit) { FridayScheduler.armNext(applicationContext) }
+            }
+        }.start()
         // 2026-12-11 (targetSdk 36، طلب محمد: استفادة من أندرويد ١٧/١٨ بدون مشاكل): من أندرويد ١٥ التطبيق بيمتد
         // لحواف الشاشة، ومن أندرويد ١٦ مفيش opt-out أصلًا. enableEdgeToEdge + بطانة safeDrawing على الجذر بيدّوا
         // نفس هندسة الشكل القديمة بالظبط (المحتوى جوه الشرائط) على كل الإصدارات، والفرق إن الزجاج بقى بيمتد وراها.

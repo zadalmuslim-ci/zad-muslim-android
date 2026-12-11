@@ -31,7 +31,7 @@ class PowerBudgetTest {
     /** سبب معلن لكل مكوّن يوقّظ التطبيق. غياب السبب = فشل. */
     private val causes = mapOf(
         ".AlarmReceiver" to "أذان الصلاة وتذكير الجمعة — ينادى مرة واحدة عند وصول منبّه",
-        ".BootReceiver" to "BOOT_COMPLETED / TIMEZONE_CHANGED / TIME_CHANGED — إعادة تسليح بعد حدث نظام",
+        ".BootReceiver" to "BOOT_COMPLETED / TIMEZONE_CHANGED / TIME_CHANGED / MY_PACKAGE_REPLACED / منح إذن المنبّه الدقيق — إعادة تسليح بعد حدث نظام",
         ".ZadWidget" to "APPWIDGET_UPDATE عند إضافة الودجت أو تغيير حجمه؛ updatePeriodMillis=0 فمافيش دورية",
     )
 
@@ -206,7 +206,7 @@ class PowerBudgetTest {
             Regex("\\b" + k + "\\s*=\\s*(\\d+)").find(gradle)?.groupValues?.get(1)?.toInt() ?: -1
         assertEquals("compileSdk لازم يبقى ٣٦ — سقف AGP 8.5.2 المقيس", 36, value("compileSdk"))
         assertEquals("targetSdk لازم يبقى ٣٦ — نفس المستوى، والفرق مقيس في البوابة G77", 36, value("targetSdk"))
-        assertEquals("minSdk 24 لازم يفضل زي ما هو (أندرويد ٧)", 24, value("minSdk"))
+        assertEquals("minSdk 33 — أرضية أندرويد ١٣ (قرار المالك 2026-12-11)", 33, value("minSdk"))
         val props = File("../gradle.properties").readText()
         assertTrue("تحذير AGP عن compileSdk لازم يبقى مكتوم بالاسم والسبب في gradle.properties",
             props.contains("android.suppressUnsupportedCompileSdk=36"))

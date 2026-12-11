@@ -28,7 +28,7 @@ import zadcore.PrayerCalc
  * نفسه لا من كودنا. الأوقات المتوقعة تُحسب من PrayerCalc مباشرة فى الاختبار، لا من PrayerAlarms.plan.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class PrayerAlarmsTest {
 
     /** أرقام التست نفسها، مسمّاة عشان البوابة تشوف مصدرها. */

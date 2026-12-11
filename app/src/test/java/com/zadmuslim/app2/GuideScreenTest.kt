@@ -15,7 +15,7 @@ import java.io.File
 
 /** Item 44: the guide renders its six sections and each section's link opens that screen. JVM only, not a device. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class GuideScreenTest {
     @get:Rule val rule = createComposeRule()
 

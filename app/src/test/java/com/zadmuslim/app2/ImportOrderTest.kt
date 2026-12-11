@@ -26,7 +26,7 @@ import org.robolectric.annotation.Config
  *  the skip test second. If the second one hangs here too, the failure follows the position (app state carried
  *  between tests), not the test body. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
 class ImportOrderTest {
     private val inject = object : ExternalResource() {

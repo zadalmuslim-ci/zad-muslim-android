@@ -16,7 +16,7 @@ import java.util.Random
 
 /** Automated attack harness. Runs on the build machine only. Every cycle damages the data folder, starts the repair, and requires: no exception, no unrecoverable file, no lost data (every file equals its original afterwards, or is served from the original). */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class FuzzTest {
     companion object { @org.junit.BeforeClass @JvmStatic fun noBackground() { Startup.auto = false } }
     @org.junit.Before fun dataReady() { rule.waitUntil(10000) { Data.ready.value || Data.loadFailed.value }; assertTrue("content load failed: " + ErrLog.snapshot().takeLast(3), Data.ready.value) }

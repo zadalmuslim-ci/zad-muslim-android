@@ -11,7 +11,7 @@ import java.io.File
 /** The eight hadith books that had no screen: the registry carries them and the loader the screen uses returns text.
  *  Robolectric, JVM only, not a device. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class Hadith8Test {
     @Test fun eightHadithBooksAreRegisteredAndLoad() {
         val app = org.robolectric.RuntimeEnvironment.getApplication()

@@ -17,7 +17,7 @@ import org.robolectric.annotation.Config
 /** Items 20/24: every book that ships in the pack must be reachable from the catalogue, and the
  *  third tafsir (السعدي) must open. Robolectric: JVM only, not a device. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class LibraryWiringTest {
     companion object {
         val CORPUS_SRC: String get() = TestPaths.ref("zad_corpus_2m_v2.pack").path

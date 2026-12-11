@@ -12,7 +12,7 @@ import java.io.File
 /** مفتاح الحديث = ترتيب الصف داخل الكتاب (idx)، مش رقم الحديث: الرقم مكرر فى ٧ كتب من ١١.
  *  الفحص: كل صف idx = موضعه، ومفيش مفتاح مكرر جوه أى فصل (kit,bab) — ده اللي كان بيكسر LazyColumn. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class HadithKeyTest {
     @Test fun keysAreUniquePerChapterAndRepeatsAreLabelled() {
         val app = org.robolectric.RuntimeEnvironment.getApplication()

@@ -20,7 +20,7 @@ import java.io.File
  * القرارات الصافية مقيسة على JVM فى SeqTest و StatePolicyTest؛ هنا الملفات والـHMAC والكتابة.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class CryptoStoreHardeningTest {
     private lateinit var app: Context
     private val dir get() = CryptoStore.dir

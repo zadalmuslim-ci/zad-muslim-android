@@ -18,7 +18,7 @@ internal fun kbSearch(group: String, query: String, limit: Int = 40): List<KBank
 
 /** بنك المعرفة: index + local search over the shipped index (Robolectric, JVM only, not a device). */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class KBankTest {
     private fun withPacks(block: () -> Unit) {
         val f = CorpusPath.pack(); org.junit.Assert.assertTrue("input missing: ${f.path}", f.isFile)

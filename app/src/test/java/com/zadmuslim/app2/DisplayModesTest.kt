@@ -15,7 +15,7 @@ import org.robolectric.annotation.Config
 /** Item 19: six display modes over one text. Parity is the proof: the word list is identical in every mode.
  *  Robolectric: JVM only, not a device. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class DisplayModesTest {
     @get:Rule val rule = createComposeRule()
 

@@ -14,31 +14,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 
 /**
- * The About page's permission block (user decision 2026-12-05): the app asks for exactly three
- * permissions, all of them for the adhan, and this page says why in Arabic.
+ * The About page's permission block. The list itself lives in [AppPermissions] (single source, 2026-12-11);
+ * this object only shapes it for the screen, so a permission added or dropped there can never leave this
+ * page telling the user a different number.
  */
 object AboutPermissions {
     class Item(val permission: String, val title: String, val reason: String)
 
-    val items: List<Item> = listOf(
-        Item(
-            "POST_NOTIFICATIONS",
-            "الإشعارات",
-            "لإظهار تنبيه الأذان في وقته. لو رفضتها يفضل التطبيق شغالًا ويعرض المواقيت، لكن بلا تنبيه صوتي."
-        ),
-        Item(
-            "SCHEDULE_EXACT_ALARM",
-            "المنبّهات الدقيقة",
-            "لضبط وقت الأذان بالثانية. لو منعتها يضبط التطبيق الأذان على أقرب وقت تقريبي بدلًا من الوقت الدقيق."
-        ),
-        Item(
-            "RECEIVE_BOOT_COMPLETED",
-            "إعادة التسليح بعد التشغيل",
-            "لإعادة ضبط منبّهات الأذان بعد إعادة تشغيل الهاتف أو تغيّر المنطقة الزمنية. بدونها تتوقف المنبّهات بصمت بعد أول إعادة تشغيل."
-        )
-    )
+    /** مشتقّة من [AppPermissions.declared] — مفيش نسخة تانية من القائمة هنا. */
+    val items: List<Item>
+        get() = AppPermissions.declared.map { Item(it.name, it.title, it.reason) }
 
-    val intro: String = "التطبيق لا يطلب أي إذن غير هذه الثلاثة، وكلها لخدمة الأذان فقط: لا إنترنت، ولا وصول لملفاتك، ولا ميكروفون، ولا موقع."
+    /** بلا رقم مكتوب: العدد بيتغيّر من القائمة نفسها، فالنص ما بيكدبش لو صلاحية اتزادت أو اتشالت. */
+    val intro: String = "التطبيق لا يطلب أي صلاحية غير المذكورة هنا، وكلها لخدمة الأذان فقط: " +
+        "لا إنترنت، ولا وصول لملفاتك، ولا ميكروفون، ولا موقع."
 }
 
 @Composable

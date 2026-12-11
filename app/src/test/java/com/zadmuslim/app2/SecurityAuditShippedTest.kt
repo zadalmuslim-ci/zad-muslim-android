@@ -15,7 +15,7 @@ import org.robolectric.annotation.Config
  * فكان بيفشل على بناء سليم؛ و`sec_keys_sealed` كان بيثبّت 3 مفاتيح. الاتنين بقوا بيقيسوا الواقع.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class SecurityAuditShippedTest {
     @Test fun theShippedSurfaceIsMeasuredNotAssumed() {
         val app = RuntimeEnvironment.getApplication()

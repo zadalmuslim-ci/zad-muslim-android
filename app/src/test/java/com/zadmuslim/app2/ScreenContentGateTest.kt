@@ -30,7 +30,7 @@ import org.robolectric.annotation.Config
  * Robolectric (JVM)، مش Compose: البوابة بتقيس نص الشاشة زي ما القارئ بيقراه، مش شكلها.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class ScreenContentGateTest {
 
     private val screensKt = java.io.File("src/main/java/com/zadmuslim/app2/Screens.kt")

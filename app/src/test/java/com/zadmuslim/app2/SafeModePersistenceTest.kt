@@ -17,7 +17,7 @@ import java.io.File
  * هنا: بينجى بعد إعادة التشغيل طول ما نفس السبب بيتلقط، وبيتشال لوحده لو الفحص بقى نضيف — بلا زرار.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class SafeModePersistenceTest {
     private lateinit var f: File
 

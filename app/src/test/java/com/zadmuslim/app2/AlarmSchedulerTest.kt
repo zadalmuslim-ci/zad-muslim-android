@@ -16,7 +16,7 @@ import org.robolectric.Shadows
 import org.robolectric.shadows.ShadowAlarmManager
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class AlarmSchedulerTest {
     private val ctx get() = ApplicationProvider.getApplicationContext<Context>()
     private fun target(): PendingIntent = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)

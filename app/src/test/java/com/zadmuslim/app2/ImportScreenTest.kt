@@ -23,7 +23,7 @@ import org.robolectric.annotation.Config
  *  One test per class on purpose: the build runs one JVM per class (forkEvery = 1) because Compose/AppNotIdle state
  *  leaks between tests that share a JVM - sharing this class made the second test hang after the first one finished. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class ImportScreenTest {
     private val inject = object : ExternalResource() {
         override fun before() {

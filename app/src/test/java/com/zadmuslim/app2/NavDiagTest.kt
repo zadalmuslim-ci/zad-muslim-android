@@ -15,7 +15,7 @@ import org.robolectric.annotation.Config
 /** Diagnostic only: prints the home screen's semantics tree so the failing scroll can be traced to a real node.
  *  Nothing here is an assertion; it exists to answer "what is actually composed". */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class NavDiagTest {
     companion object { @org.junit.BeforeClass @JvmStatic fun noBackground() { Startup.auto = false } }
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()

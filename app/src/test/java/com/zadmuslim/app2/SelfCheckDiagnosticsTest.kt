@@ -10,7 +10,7 @@ import org.robolectric.annotation.Config
 
 /** Diagnostic: runs the app's own startup check and prints every failing check by name. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class SelfCheckDiagnosticsTest {
     companion object { @org.junit.BeforeClass @JvmStatic fun on() { Startup.auto = true } }
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
