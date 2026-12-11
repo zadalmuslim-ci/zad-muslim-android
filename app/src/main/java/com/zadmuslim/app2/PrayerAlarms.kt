@@ -210,8 +210,11 @@ object PrayerAlarms {
         ch.description = "أذان " + (LABEL[p] ?: p) + " بالصوت المختار"
         ch.setShowBadge(true)
         val u = soundUri(context, voice)
-        if (u != null) ch.setSound(u, AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+        // 2026-12-11 (عيب مقيس: صوتين أذان في نفس اللحظة): القناة كانت بتشغّل نفس ملف الأذان، والخدمة
+        // الأمامية كانت بتشغّله تاني بـMediaPlayer — الصوتين متراكبين. مسار واحد بس: الخدمة بتشغّل
+        // الصوت، والقناة ساكتة (setSound(null)). الإشعار بيفضل يظهر، والزرار بيوقف الخدمة.
+        // صوت القناة كان كمان USAGE_NOTIFICATION — بيتكتم في الصامت، فحتى لو فضل مش هيضرب.
+        ch.setSound(null, null)
         nm.createNotificationChannel(ch)
         return id
     }

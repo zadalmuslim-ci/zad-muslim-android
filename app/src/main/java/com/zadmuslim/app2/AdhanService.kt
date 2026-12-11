@@ -43,6 +43,18 @@ class AdhanService : Service() {
         /** سقف أمان: لو المشغّل ما بلّغش بالانتهاء (ملف تالف مثلًا) الخدمة بتقفل بعد المدة دي. */
         @Volatile var maxMs: Long = 8 * 60_000L
 
+        /** اختبار فقط: يخلّي startForeground يرمي — بيقيس إن الاستثناء ما بيقتلش العملية. */
+        @Volatile var failStartForeground: Boolean = false
+
+        /**
+         * 2026-12-11: الـusage اللي بيتحط على MediaPlayer — مصدر واحد.
+         * القرار: USAGE_ALARM عشان الأذان يضرب في الصامت و«عدم الإزعاج»؛ USAGE_MEDIA/USAGE_NOTIFICATION
+         * بيتكتموا. التست بيقيس الدالة دي، والخدمة بتستعملها، فمفيش نسخة تانية من الرقم.
+         */
+        fun playbackAttributes(): AudioAttributes = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_ALARM)
+            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build()
+
         /** نفس الـintent اللي [start] بيبعته — بيتستعمل في التستات عشان الاختبار يبعت نفس الشكل. */
         fun startIntent(ctx: Context, prayer: String, voice: String): Intent =
             Intent(ctx, AdhanService::class.java).setAction(ACTION_START)
@@ -96,7 +108,23 @@ class AdhanService : Service() {
         }
         val prayer = intent?.getStringExtra(EXTRA_PRAYER).orEmpty()
         val voice = intent?.getStringExtra(EXTRA_VOICE) ?: PrayerSettings.DEFAULT_VOICE
-        startForeground(NOTIF_ID, buildNotification(prayer))
+        // 2026-12-11: startForeground بلا حماية كان لو رمى (SecurityException أو روم بيقيّد الخدمات)
+        // الاستثناء بيطلع من onStartCommand ويقتل العملية في لحظة الأذان. النتيجة: مفيش أذان ومفيش إشعار.
+        // بنمسكه ونسجّله، وبنحاول نعرض إشعار عادي بدل الخدمة؛ الصوت مابيتشغّلش عشان ما نعدش نضرب أذان
+        // من غير خدمة أمامية (العملية تتقتل في نصّه).
+        val fgOk = try {
+            if (failStartForeground) throw SecurityException("startForeground refused (test)")
+            startForeground(NOTIF_ID, buildNotification(prayer))
+            true
+        } catch (e: Throwable) {
+            ErrLog.log("ADHAN", "startForeground refused: " + e.javaClass.simpleName + " — adhan skipped, user is told")
+            false
+        }
+        if (!fgOk) {
+            PrayerAlarms.notifyPrayer(this, prayer, voice)
+            finishPlayback()
+            return START_NOT_STICKY
+        }
         play(prayer, voice)
         handler.removeCallbacks(guard)
         handler.postDelayed(guard, maxMs)
@@ -118,13 +146,11 @@ class AdhanService : Service() {
             finishPlayback()
             return
         }
+        // 2026-12-11 (قرار المالك: «الأذان يضرب في الصامت»): كان USAGE_MEDIA وده بيتكتم في الصامت
+        // و«عدم الإزعاج». USAGE_ALARM هو السلوك المعلن للصلاة، ومتوافق مع قناة الإشعار.
         try {
             val mp = MediaPlayer()
-            mp.setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build(),
-            )
+            mp.setAudioAttributes(playbackAttributes())
             mp.setDataSource(this, uri)
             mp.setOnCompletionListener { finishPlayback() }
             mp.setOnErrorListener { _, _, _ -> finishPlayback(); true }
