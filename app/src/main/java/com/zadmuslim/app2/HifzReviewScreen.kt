@@ -94,7 +94,7 @@ fun HifzReviewScreen() {
                     onValueChange = { title = it; note = null },
                     label = { Text("مثال: سورة الملك") },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth().testTag("hifz_add_title"),
+                    modifier = Modifier.zadFieldGlass().fillMaxWidth().testTag("hifz_add_title"),
                 )
                 Spacer(Modifier.height(dpx(ZadIdentity.space(1))))
                 OutlinedTextField(
@@ -102,7 +102,7 @@ fun HifzReviewScreen() {
                     onValueChange = { ref = it },
                     label = { Text("الموضع (اختياري): ١-٥ أو صفحة ٥٨٢") },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth().testTag("hifz_add_ref"),
+                    modifier = Modifier.zadFieldGlass().fillMaxWidth().testTag("hifz_add_ref"),
                 )
                 Spacer(Modifier.height(dpx(ZadIdentity.space(1))))
                 Row(

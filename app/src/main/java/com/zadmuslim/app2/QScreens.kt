@@ -24,7 +24,7 @@ fun SurahSearch() {
         // بالذات. دلوقتي كل صف بيفتح السورة نفسها بـNav.go("surah", n)، وله تاج مستقل للاختبار.
         LazyColumn(Modifier.fillMaxSize()) { items(hits.size, key = { i -> hits[i] }) { i -> val n = hits[i]; val s = Data.quran.getOrNull(n - 1) ?: return@items
             ListItem(
-                modifier = Modifier.clickable { Nav.go("surah", n) }.testTag("qsearch_hit_$n"),
+                modifier = Modifier.zadFieldGlass().clickable { Nav.go("surah", n) }.testTag("qsearch_hit_$n"),
                 headlineContent = { Text(ar("$n. ${s.name}")) },
                 supportingContent = { Text(ar("${s.type} • ${s.total}")) }) } }
     }

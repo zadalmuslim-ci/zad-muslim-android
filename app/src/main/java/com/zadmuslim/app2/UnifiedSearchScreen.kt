@@ -137,6 +137,7 @@ fun UnifiedSearchScreen() {
                 singleLine = true,
                 label = { Text(if (tab == 0) "اكتب كلمة أو جملة تدوّر بيها في الكتب" else "اكتب كلمة أو جزء من جملة") },
                 modifier = Modifier
+                    .zadFieldGlass()
                     .fillMaxWidth()
                     .padding(horizontal = 18.dp, vertical = 8.dp)
                     .testTag("unified_field"),

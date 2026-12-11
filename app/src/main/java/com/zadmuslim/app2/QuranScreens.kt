@@ -135,6 +135,10 @@ fun SurahScreen() {
     val m = menu
     if (m != null) AlertDialog(
         onDismissRequest = { menu = null },
+        // قرار المالك 2026-12-11: الزجاج في كل حاجة — الحوار بياخد نفس زجاج الحقول (بلا blur،
+        // لأن تحته نص)، والـcontainer شفاف عشان التعبئة تبان من طبقة الزجاج مش من لون Material الافتراضي.
+        modifier = Modifier.zadFieldGlass(radiusDp = 22),
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         title = { Text("آية ${ar(m)}") },
         text = { Text("التفسير غير منقول بعد في هذا الإصدار") },
         confirmButton = {
@@ -221,7 +225,7 @@ fun MushafScreen() {
                             onValueChange = { jump = it; p0 = (it.trim().toIntOrNull() ?: 1).coerceIn(1, 604) },
                             singleLine = true,
                             textStyle = AppFont.fieldTextStyle().copy(color = skin.inkColor, textAlign = TextAlign.Center),
-                            modifier = Modifier.fillMaxWidth().testTag("mjump"),
+                            modifier = Modifier.zadFieldGlass().fillMaxWidth().testTag("mjump"),
                             decorationBox = { inner ->
                                 if (jump.isEmpty()) {
                                     Text("صفحة", style = MaterialTheme.typography.labelMedium, color = skin.goldColor)

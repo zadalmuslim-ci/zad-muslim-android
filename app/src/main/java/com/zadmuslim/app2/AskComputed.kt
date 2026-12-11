@@ -122,7 +122,7 @@ fun AskComputedScreen() {
                     value = q,
                     onValueChange = { q = it },
                     label = { Text("مثال: كم مرة ذكر الصبر في القرآن") },
-                    modifier = Modifier.fillMaxWidth().testTag("ask_calc_field")
+                    modifier = Modifier.zadFieldGlass().fillMaxWidth().testTag("ask_calc_field")
                 )
                 Spacer(Modifier.height(8.dp))
                 ZadTextButton({ if (q.isNotBlank()) gen++ }, Modifier.testTag("ask_calc_go")) { Text("احسب") }

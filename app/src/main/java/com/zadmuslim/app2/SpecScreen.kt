@@ -198,7 +198,7 @@ private fun SpecBlockView(
             value = fields[b.key] ?: "",
             onValueChange = { onField(b.key, it.take(b.max)) },
             label = { Text(b.label) },
-            modifier = Modifier.fillMaxWidth().testTag(b.tag),
+            modifier = Modifier.zadFieldGlass().fillMaxWidth().testTag(b.tag),
             singleLine = true,
             textStyle = AppFont.fieldTextStyle(),
         )

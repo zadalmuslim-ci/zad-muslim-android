@@ -221,7 +221,7 @@ fun ContentScreen(id: String) {
                 textStyle = AppFont.fieldTextStyle(),
                 value = noteText,
                 onValueChange = { v -> noteText = v.take(Notes.MAX_CHARS) },
-                modifier = Modifier.fillMaxWidth().testTag("cs_note_field")
+                modifier = Modifier.zadFieldGlass().fillMaxWidth().testTag("cs_note_field")
             )
             ZadTextButton(onClick = {
                 BiometricGate.confirm(ctx, "تأكيد حفظ الملاحظة",

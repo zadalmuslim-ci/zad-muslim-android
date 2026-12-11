@@ -4865,6 +4865,130 @@ CANARY["G99"] = [
 ]
 
 
+
+def G100(root):
+    """الانتقالات: كل انتقال معلن في MotionSpec.kt لازم له قياس من جهاز تحت سقف الإطار.
+
+    أمر 2026-12-11 («حدّث الرسومات والأنيميشن… قفزة نوعية»): مفيش انتقال من غير قياس، وأي jank فوق
+    الحد بيفشل. البوابة بتقرا جدول الانتقالات من الكود نفسه (`MotionSpec.T`) فإضافة انتقال بتطلب قياس
+    تلقائيًا، وبتقرا الأرقام من `RESULTS/motion.json` (مصدرها `rig/MotionPerfTest` عبر
+    `tools/motion_publish.py`).
+
+    قواعد الفشل:
+      * `RESULTS/motion.json` مش موجود، أو انتقال معلن بلا صف → FAIL (مش N/A).
+      * p95 فوق سقف الإطار (١٦٫٦٧ms) أو أي إطار ساقط → FAIL باسم الانتقال ورقمه.
+      * القياس مش من جهاز (`device_measured=false`) → FAIL: قياس JVM مش دليل سلاسة.
+    """
+    import json as _json
+    spec_p = None
+    for p in kt_files(root):
+        if os.path.basename(p) == "MotionSpec.kt":
+            spec_p = p
+    if not spec_p:
+        return False, "MotionSpec.kt مش موجود — مفيش جدول انتقالات"
+    body = code_only(rd(spec_p))
+    m = re.search(r'FRAME_BUDGET_MS\s*=\s*([0-9.]+)', body)
+    if not m:
+        return False, "سقف الإطار مش معرّف في MotionSpec"
+    default_budget = float(m.group(1))
+    ids = re.findall(r'^\s*([A-Z][A-Z0-9_]*)\("([a-z0-9_]+)"', body, re.M)
+    if not ids:
+        return False, "جدول الانتقالات فاضي — مفيش انتقال معلن"
+    path = os.path.join(root, "RESULTS", "motion.json")
+    if not os.path.exists(path):
+        return False, "RESULTS/motion.json مش موجود — شغّل rig/MotionPerfTest + tools/motion_publish.py --device"
+    try:
+        d = _json.loads(open(path, encoding="utf-8").read())
+    except Exception as e:
+        return False, "قراءة فاشلة: %s" % e
+    trans = d.get("transitions") or {}
+    missing = []; over = []; got = []
+    for _enum, tid in ids:
+        e = trans.get(tid)
+        if not isinstance(e, dict) or not isinstance(e.get("p95_ms"), (int, float)) or e.get("p95_ms", 0) <= 0:
+            missing.append(tid); continue
+        p95 = float(e["p95_ms"]); dropped = int(e.get("dropped", 0) or 0)
+        got.append("%s=%.1f/%.1f" % (tid, p95, default_budget))
+        if p95 > default_budget:
+            over.append("%s p95=%.1f>%.1f" % (tid, p95, default_budget))
+        if dropped > 0:
+            over.append("%s ساقط=%d" % (tid, dropped))
+    fails = []
+    if missing:
+        fails.append("انتقالات بلا قياس: " + " · ".join(missing))
+    if over:
+        fails.append("فوق الحد: " + " | ".join(over[:4]))
+    if not d.get("device_measured"):
+        fails.append("القياس مش من جهاز (device_measured=false) — JVM مش دليل سلاسة")
+    if fails:
+        return False, " · ".join(fails)
+    return True, "انتقالات=%d/%d · جهاز · %s" % (len(got), len(ids), " · ".join(got))
+
+
+GATES.append(("G100", "الانتقالات: كل انتقال مقيس من جهاز تحت سقف الإطار", G100))
+CANARY["G100"] = ("__files__", [("RESULTS/motion.json",
+    '{"device_measured": true, "transitions": {"screen": {"frames": 30, "p95_ms": 999, "max_ms": 1200, "dropped": 9}}}')])
+
+
+
+def G101(root):
+    """رد الفعل على اللمس والأيقونات: كل جزء معلن في tools/INTERACTION.txt موجود في ملفه،
+    والأيقونات من مصدر واحد، وكل سطح لمس له هالة.
+
+    أمر 2026-12-11 («حدّث الرسومات… حالات مضغوط/معطّل/محمّل»). الفشل مش N/A: الجزء الغايب بيفشل باسمه.
+    """
+    p = os.path.join(root, "tools", "INTERACTION.txt")
+    if not os.path.exists(p):
+        return False, "tools/INTERACTION.txt مش موجود — مفيش سجل لأجزاء التفاعل"
+    rows = []
+    for line in open(p, encoding="utf-8"):
+        if line.startswith("#") or not line.strip():
+            continue
+        parts = line.rstrip("\n").split("\t")
+        if len(parts) >= 3:
+            rows.append((parts[0], parts[1], parts[2]))
+    if not rows:
+        return False, "سجل التفاعل فاضي"
+    by_name = {}
+    for f in kt_files(root):
+        by_name.setdefault(os.path.basename(f), f)
+    missing = []
+    for part, fname, needle in rows:
+        fp = by_name.get(fname)
+        if not fp or needle not in rd(fp):
+            missing.append(part + "(" + fname + ")")
+    stray = []
+    for f in kt_files(root):
+        base = os.path.basename(f)
+        if base in ("ZadDesign.kt", "AppIcons.kt"):
+            continue
+        body = code_only(rd(f)).replace("android.R.drawable", "")
+        if "R.drawable." in body:
+            stray.append(base)
+    no_ripple = []
+    for f in kt_files(root):
+        body = rd(f)
+        if "indication = null" in body and "zadTouchRipple" not in body:
+            no_ripple.append(os.path.basename(f))
+    uses = sum(rd(f).count("ZadIcons.") for f in kt_files(root))
+    fails = []
+    if missing:
+        fails.append("أجزاء غايبة: " + " · ".join(missing))
+    if stray:
+        fails.append("أيقونات بره المصدر الواحد: " + " · ".join(stray[:5]))
+    if no_ripple:
+        fails.append("لمس بلا هالة: " + " · ".join(no_ripple[:5]))
+    if uses < 25:
+        fails.append("استعمال ZadIcons قليل: %d" % uses)
+    if fails:
+        return False, " · ".join(fails)
+    return True, "أجزاء=%d/%d · أيقونات_من_مصدر_واحد=%d_استعمال · لمس_بلا_هالة=0" % (len(rows), len(rows), uses)
+
+
+GATES.append(("G101", "التفاعل والأيقونات: كل جزء موجود ومربوط", G101))
+CANARY["G101"] = ("__files__", [("tools/INTERACTION.txt", "press_scale\tZadDesign.kt\tZadMotion.PRESS_SCALE_GHOST\n")])
+
+
 if __name__ == "__main__":
     if len(sys.argv) != 2: print(__doc__); sys.exit(2)
     sys.exit(selftest() if sys.argv[1] == "--selftest" else run(sys.argv[1]))

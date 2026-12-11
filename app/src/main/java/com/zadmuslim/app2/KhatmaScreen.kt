@@ -79,7 +79,7 @@ fun KhatmaScreen() {
                     onValueChange = { targetText = it; error = null },
                     label = { Text("تاريخ الختام: ٢٠٢٦-٠٣-٠١") },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth().testTag("khatma_target"),
+                    modifier = Modifier.zadFieldGlass().fillMaxWidth().testTag("khatma_target"),
                 )
                 Spacer(Modifier.height(dpx(ZadIdentity.space(1))))
                 Row(
@@ -101,7 +101,7 @@ fun KhatmaScreen() {
                     onValueChange = { fromText = it; error = null },
                     label = { Text("واقف عند صفحة (١–٦٠٤)") },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth().testTag("khatma_from"),
+                    modifier = Modifier.zadFieldGlass().fillMaxWidth().testTag("khatma_from"),
                 )
                 Spacer(Modifier.height(dpx(ZadIdentity.space(1))))
                 OutlinedTextField(
@@ -109,7 +109,7 @@ fun KhatmaScreen() {
                     onValueChange = { capText = it; error = null },
                     label = { Text("أقصى ورد في اليوم (صفحات)") },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth().testTag("khatma_cap"),
+                    modifier = Modifier.zadFieldGlass().fillMaxWidth().testTag("khatma_cap"),
                 )
                 Spacer(Modifier.height(dpx(ZadIdentity.space(1))))
                 ZadFilledButton(

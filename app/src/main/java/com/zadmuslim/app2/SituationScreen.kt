@@ -105,6 +105,7 @@ fun SituationScreen() {
                 onValueChange = { q = it },
                 label = { Text("مثال: أنا خايف من الفشل") },
                 modifier = Modifier
+                    .zadFieldGlass()
                     .fillMaxWidth()
                     .padding(horizontal = dpx(V2.Space.S3.toFloat()), vertical = dpx(V2.Space.S1.toFloat()))
                     .testTag("situation_field")

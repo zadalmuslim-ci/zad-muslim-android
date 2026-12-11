@@ -3,9 +3,11 @@ package com.zadmuslim.app2
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.spring
@@ -17,12 +19,12 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.matchParentSize
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.draw.alpha
 
 /**
@@ -63,6 +65,14 @@ object MotionSpec {
     fun enterSpring(): SpringSpec<Float> =
         spring(dampingRatio = 0.86f, stiffness = Spring.StiffnessMediumLow)
 
+    /**
+     * نفس نابض الدخول لكن بنوع الإزاحة اللي `slideInHorizontally` بيطلبه.
+     * `slideInHorizontally` بياخد `FiniteAnimationSpec<IntOffset>` مش `<Float>`، فالنابض بيتكرر بنوعه هنا
+     * بدل ما نمرّر `tween` ثابت ونخسر الإحساس.
+     */
+    fun enterOffsetSpring(): FiniteAnimationSpec<IntOffset> =
+        spring(dampingRatio = 0.86f, stiffness = Spring.StiffnessMediumLow)
+
     /** نابض الرجوع: أسرع شوية، لأن الرجوع لازم يبان فوري. */
     fun backSpring(): SpringSpec<Float> =
         spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMedium)
@@ -90,7 +100,7 @@ fun <S> ZadDirectedSwitch(
         targetState = target,
         modifier = modifier,
         transitionSpec = {
-            (slideInHorizontally(MotionSpec.enterSpring()) { it / 6 * sign } +
+            (slideInHorizontally(MotionSpec.enterOffsetSpring()) { it / 6 * sign } +
                 fadeIn(tween(ZadMotion.DUR_SLOW_MS)))
                 .togetherWith(
                     slideOutHorizontally(tween(ZadMotion.DUR_FAST_MS)) { -it / 6 * sign } +
@@ -107,6 +117,7 @@ fun <S> ZadDirectedSwitch(
  * لازم يتلف في `SharedTransitionLayout` (في `App()`)، والطرفين بيلبسوا نفس الـ[key]، وكل طرف بيبعت
  * الـ[visibilityScope] بتاعه (من `AnimatedContent`/`AnimatedVisibility`) عشان النطاق يعرف يشتغل.
  */
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun SharedTransitionScope.ZadSharedBounds(
     key: String,
@@ -135,7 +146,7 @@ fun ZadMushafPage(
         targetState = page,
         modifier = modifier,
         transitionSpec = {
-            (slideInHorizontally(MotionSpec.enterSpring()) { it * sign } +
+            (slideInHorizontally(MotionSpec.enterOffsetSpring()) { it * sign } +
                 fadeIn(tween(ZadMotion.DUR_FAST_MS)))
                 .togetherWith(
                     slideOutHorizontally(tween(ZadMotion.DUR_SLOW_MS)) { -it * sign } +
@@ -162,7 +173,7 @@ fun ZadStateLayer(
     Box(modifier) {
         Box(Modifier.alpha(if (enabled) 1f else 0.46f)) { content() }
         if (loading) {
-            Box(Modifier.matchParentSize(), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(
                     modifier = Modifier.fillMaxSize(0.28f),
                     strokeWidth = dpx(2f),

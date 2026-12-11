@@ -86,6 +86,7 @@ fun AyahCompleteScreen() {
                 singleLine = true,
                 label = { Text("مثال: قل هو الله") },
                 modifier = Modifier
+                    .zadFieldGlass()
                     .fillMaxWidth()
                     .padding(horizontal = dpx(V2.Space.S3.toFloat()), vertical = dpx(V2.Space.S1.toFloat()))
                     .testTag("complete_field")

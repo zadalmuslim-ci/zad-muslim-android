@@ -98,7 +98,7 @@ fun LibTextSearchPane(lib: OiLib, oiIndexJs: String, tag: String, state: LibSear
             onValueChange = { v -> state.q = v; state.generation++ },
             label = { Text("بحث داخل كل الكتب") },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth().testTag(tag + "_libsearch_field")
+            modifier = Modifier.zadFieldGlass().fillMaxWidth().testTag(tag + "_libsearch_field")
         )
         Text(
             (if (state.running) "جاري البحث… " else "") + ar(state.hits.size) + " نتيجة" +

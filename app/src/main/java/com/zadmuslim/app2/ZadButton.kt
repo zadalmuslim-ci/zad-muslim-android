@@ -92,6 +92,7 @@ fun ZadButtonSurface(
                 fill,
                 c.primary,
             )
+            .then(if (enabled) Modifier.zadTouchRipple(src) else Modifier)
             .clickable(
                 interactionSource = src, indication = null, enabled = enabled,
                 role = Role.Button,

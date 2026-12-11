@@ -92,6 +92,37 @@ private fun <T> ZadRise(key: T, content: @Composable () -> Unit) {
     }) { content() }
 }
 
+
+/**
+ * هالة اللمس — التنفيذ الواحد الوحيد لكل سطح قابل للمس في البرنامج.
+ *
+ * **ليه مش `ripple()` بتاعة Material:** بتربط الـindication بلون الثيم العام، وإحنا عندنا ٣٧ سمة بلوحات
+ * مختلفة، وكانت كل الشاشات شغالة بـ`indication = null` (صفر رد فعل بصري على اللمس). الهالة هنا بتاخد
+ * لون اللوحة الحالية، وبتكبر مع الضغط وبتخفت مع السيب، وبتترسم جوّه حدود العنصر، وبلا أي مكتبة إضافية.
+ *
+ * الأرقام من التوكنز: النسبة من [ZadMotion]، والقوة والسرعة باراميترات — الشاشات مش بتظبّطها.
+ */
+@Composable
+fun Modifier.zadTouchRipple(
+    src: InteractionSource,
+    durMs: Int = ZadMotion.DUR_FAST_MS,
+    color: Color = zadPalette(ZadIdentity.current).primary,
+    strength: Float = 0.18f,
+): Modifier {
+    val pressed by src.collectIsPressedAsState()
+    val a = remember { Animatable(0f) }
+    LaunchedEffect(pressed) {
+        if (pressed) a.animateTo(1f, tween(durMs, easing = ZadMotion.EASING))
+        else a.animateTo(0f, tween(durMs * 2, easing = ZadMotion.EASING))
+    }
+    val p = a.value
+    return drawBehind {
+        if (p <= 0.002f) return@drawBehind
+        val r = size.maxDimension * 0.5f * (0.30f + 0.70f * p)
+        drawCircle(color = color.copy(alpha = strength * p * p), radius = r, center = center)
+    }
+}
+
 /**
  * أى سطح قابل للمس (كارت، صف، بلاطة) بيلبس نفس إحساس الزرار: ينزل [ZadMotion.PRESS_RISE_DP] ويتصغّر
  * [ZadMotion.PRESS_SCALE] في [ZadMotion.DUR_FAST_MS]. اللمس نفسه بيروح لـ[onClick] من نفس الـsource،
@@ -113,6 +144,7 @@ fun Modifier.zadClickable(enabled: Boolean = true, kind: HapticKind = HapticKind
             scaleX = sc; scaleY = sc
             translationY = dpx(ZadMotion.PRESS_RISE_DP.toFloat()).toPx() * p
         }
+        .then(Modifier.zadTouchRipple(src))
         .clickable(interactionSource = src, indication = null, enabled = enabled, onClick = {
             ZadHaptic.fire(view, kind)
             onClick()
@@ -124,6 +156,13 @@ fun Modifier.zadClickable(enabled: Boolean = true, kind: HapticKind = HapticKind
  * أى قسم مش في الخريطة بياخد شريحة زجاج بحرف من عنوانه — مفيش شاشة بترسم أيقونتها بنفسها.
  */
 object ZadIcons {
+    /** أيقونة هوية السمة (شمس/قمر/نجمة) — الشاشة مش بتمسّ `R.drawable` بنفسها. */
+    fun identity(id: String): Int = when (id) {
+        ZadIdentity.A.id -> R.drawable.ic_sun_96
+        ZadIdentity.B.id -> R.drawable.ic_moon_96
+        else -> R.drawable.ic_star_96
+    }
+
     fun section(id: String): Int? = when (id) {
         "quran", "surah", "mushaf", "surahSearch", "juzMap", "qTour", "bookmarks", "textStats" -> R.drawable.quran
         "azkar", "hisn", "duaJami" -> R.drawable.adhkar

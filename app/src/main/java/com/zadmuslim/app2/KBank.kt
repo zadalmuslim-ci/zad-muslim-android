@@ -179,7 +179,7 @@ fun KBankScreen() {
     Column(Modifier.fillMaxSize()) {
         OutlinedTextField(query, { query = it; generation++ }, label = { Text("ابحث في كتب التطبيق") },
             textStyle = AppFont.fieldTextStyle(),
-            singleLine = true, modifier = Modifier.fillMaxWidth().testTag("kbank_q"))
+            singleLine = true, modifier = Modifier.zadFieldGlass().fillMaxWidth().testTag("kbank_q"))
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
             for (g in KBank.groups) ZadTextButton(onClick = { group = g.first; generation++ }) {
                 Text(if (g.first == group) "• ${g.first}" else g.first)

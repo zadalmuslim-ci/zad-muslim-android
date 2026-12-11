@@ -157,11 +157,7 @@ private fun ZadDirectionSwitch(d: ZadIdentity.Direction, p: ZadIdentity.Palette)
                 ZadRow(
                     d = d,
                     p = p,
-                    icon = when (dir.id) {
-                        ZadIdentity.A.id -> R.drawable.ic_sun_96
-                        ZadIdentity.B.id -> R.drawable.ic_moon_96
-                        else -> R.drawable.ic_star_96
-                    },
+                    icon = ZadIcons.identity(dir.id),
                     title = dir.name,
                     sub = if (active) pair.second + " — المختار الآن" else pair.second,
                     tag = "settings_dir_" + dir.id,

@@ -177,6 +177,21 @@ fun Modifier.zadGlassFill(level: DesignTokens.Glass, radiusDp: Int, fill: Color,
         )
 }
 
+
+/**
+ * زجاج حقل الإدخال — التنفيذ الواحد لحقول الكتابة كلها (بحث، سؤال، ختمة، تجويد…).
+ *
+ * الحقل بياخد شكل الزجاج (لمعة + إطار) وتعبئة أعلى شوية من البطاقة، عشان يبان حقلًا فوق أرضية الشاشة،
+ * وبلا `blur` خالص: التمويه تحت نص بيتكتب = نص غير مقروء، وده السبب إن القارئات كلها `blurDp = 0`.
+ * المستوى بيجي من [LocalGlassLevel] فالقراءة والشاشات العادية بياخدوا نفس قرار الشاشة.
+ */
+@Composable
+fun Modifier.zadFieldGlass(radiusDp: Int = 14): Modifier {
+    val c = zadPalette(ZadIdentity.current)
+    val level = LocalGlassLevel.current ?: DesignTokens.GLASS.getOrNull(1) ?: DesignTokens.GLASS[0]
+    return this.zadGlassFill(level, radiusDp, c.surface.copy(alpha = level.tintAlpha + 0.08f), c.primary)
+}
+
 /**
  * أرضية البطاقة الحقيقية اللي النص بيتقري عليها: البلوب فوق تدرّج الخلفية، وبعدها صبغة البطاقة فوقهم،
  * بنفس ترتيب الرسم في [GlassBackdrop]. كل الأرقام من التوكنز، فالحساب هنا هو اللي بيترسم.

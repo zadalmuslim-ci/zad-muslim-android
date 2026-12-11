@@ -127,7 +127,7 @@ fun BookReaderSurface(paras: List<String>, bookKey: String, source: String, tag:
                 textStyle = AppFont.fieldTextStyle(),
                 value = noteText,
                 onValueChange = { v -> noteText = v.take(Notes.MAX_CHARS) },
-                modifier = Modifier.fillMaxWidth().testTag(tag + "_note_field")
+                modifier = Modifier.zadFieldGlass().fillMaxWidth().testTag(tag + "_note_field")
             )
             ZadTextButton(onClick = {
                 BiometricGate.confirm(ctx, "تأكيد حفظ الملاحظة",

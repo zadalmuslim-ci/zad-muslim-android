@@ -73,7 +73,7 @@ fun AnswerScreen() {
                 value = q,
                 onValueChange = { q = it; generation++ },
                 label = { Text("مثال: الصبر على البلاء") },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.zadFieldGlass().fillMaxWidth()
                     .padding(horizontal = dpx(V2.Space.S3.toFloat()), vertical = dpx(V2.Space.S1.toFloat()))
                     .testTag("answer_field")
             )

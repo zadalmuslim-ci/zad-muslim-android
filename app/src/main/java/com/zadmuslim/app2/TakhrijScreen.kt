@@ -69,7 +69,7 @@ fun TakhrijScreen() {
                 onValueChange = { q = it; generation++ },
                 singleLine = false,
                 label = { Text("مثال: إنما الأعمال بالنيات") },
-                modifier = Modifier.fillMaxWidth().padding(Pad.s12).testTag("takhrij_field"),
+                modifier = Modifier.zadFieldGlass().fillMaxWidth().padding(Pad.s12).testTag("takhrij_field"),
             )
         }
         item(key = "s") {

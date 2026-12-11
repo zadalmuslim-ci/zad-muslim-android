@@ -119,7 +119,7 @@ fun ReaderToolbar(
         onValueChange = onQuery,
         label = { Text(searchLabel) },
         singleLine = true,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = searchPad).testTag(tag + "_search")
+        modifier = Modifier.zadFieldGlass().fillMaxWidth().padding(horizontal = searchPad).testTag(tag + "_search")
     )
     Text(countLine, color = tint, fontSize = Type.caption,
         modifier = Modifier.padding(horizontal = Pad.s12, vertical = Pad.s4).testTag(tag + "_count"))
