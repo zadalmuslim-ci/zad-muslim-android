@@ -5751,7 +5751,12 @@ def _pin_entries_rooted(root):
     for m in _PIN_ENTRY.finditer(src):
         base = ("app/src/main/assets/vol" if (vol_at >= 0 and m.start() > vol_at)
                 else "app/src/main/assets")
-        out.append((m.group(1), m.group(2), m.group(3), base))
+        # 2026-12-11: مفاتيح VOL_FILES بقت المسار الكامل بـ`vol/` (التمييز بين ملفين بنفس الاسم
+        # في data/ وvol/). الجذر فضل زي ما التطبيق بيقرا (assets/vol)، فالبادئة بتتجرّد قبل الحل.
+        rel = m.group(1)
+        if base.endswith("/vol") and rel.startswith("vol/"):
+            rel = rel[4:]
+        out.append((rel, m.group(2), m.group(3), base))
     if not out:
         return None, "Integrity.FILES فاضية — البوابة عمياء"
     return out, ""
