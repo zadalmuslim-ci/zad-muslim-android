@@ -24,7 +24,7 @@ class BehaviorCoverageTest {
         "ayahframe" to "ayahframeSelectsAFrameAndKeepsIt",
         "bigclear" to "bigclearExitsBackToSettings",
         "gharib" to "gharibSearchFiltersToNothing",
-        "topicIndex" to "topicIndexShowsAKnownTopicsAyahsInMushafOrder",
+        "topics" to "topicIndexShowsAKnownTopicsAyahsInMushafOrder",
         "numbersVault" to "numbersVaultScansTheQuranAndFindsByValue",
         "hajj" to "hajjSwitchesTrackAndShowsItsRites",
         "masjid" to "masjidShowsItsRowsAndBackClosesIt",

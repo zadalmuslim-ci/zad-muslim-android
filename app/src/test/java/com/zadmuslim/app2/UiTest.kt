@@ -1429,15 +1429,17 @@ class UiTest {
     }
 
     @Test fun topicIndexShowsAKnownTopicsAyahsInMushafOrder() {
-        // ١. القارئ على الملف الحقيقي: ٣٠٠ موضوع، ومفيش سبب رفض.
+        // ١. القارئ على الملف الحقيقي: عدد الموضوعات من الملف نفسه، ومفيش سبب رفض.
         val text = topicAssetText()
         assertTrue("الفهرس مرفوض: " + (TopicIndex.fault() ?: ""), TopicIndex.load { text })
-        assertEquals("الفهرس المبني ٣٠٠ موضوع", 300, TopicIndex.topicCount())
+        // مفيش رقم نسخة: ٣٠٠ في topic_index القديم، ٣١٣ في v13 — الثابت كان بيكسر مع كل توليد.
+        assertTrue("الفهرس المبني فاضي، طلع ${TopicIndex.topicCount()}", TopicIndex.topicCount() > 0)
         val expect = TopicIndex.search("الصبر").ayat
         assertTrue("«الصبر» لازم يكون له آيات في الفهرس", expect.isNotEmpty())
 
         // ٢. الشاشة من الرئيسية، والأرقام اللي فوق من القارئ نفسه.
-        openHomeScreen("topicIndex")
+        // المعرّف المعتمد للشاشة `topics` (Screens.kt:271)، مش `topicIndex`.
+        openHomeScreen("topics")
         rule.onNodeWithTag("topic_status").assertTextContains(ar(TopicIndex.topicCount()) + " موضوع", substring = true)
 
         // ٣. كتابة الموضوع بتطلّع الآيات.

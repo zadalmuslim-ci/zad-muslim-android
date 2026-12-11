@@ -5615,6 +5615,8 @@ def G107(root):
     files = total = src_titled = inherited = empty_body = empty_row = 0
     empty_src = empty_susp = 0
     missing = mismatch = extra = 0
+    mis_ex = []
+    _G107_DUMP = [] if os.environ.get("G107_DUMP") else None
     _unmeasured = []
     dup_prefix = dup_line = dup_other = 0
     dup_worst = []
@@ -5670,6 +5672,10 @@ def G107(root):
                         miss_ex.append("%s#%d «%s»" % (name, i, t[:26]))
                 elif rows[i] != t:
                     mismatch += 1
+                    if len(mis_ex) < 3:
+                        mis_ex.append("%s#%d «%s» ≠ «%s»" % (name, i, t[:26], rows[i][:26]))
+                    if _G107_DUMP:
+                        _G107_DUMP.append((name, i, t, rows[i], b[:200]))
             if b.lstrip().startswith(t[:20]) and len(t) >= 12:
                 bs = b.lstrip()
                 if bs.startswith(t):
@@ -5689,6 +5695,15 @@ def G107(root):
     if total == 0:
         return False, "صفر قسم — مش مقيس"
     fails = []
+    if _G107_DUMP:
+        import csv as _csv
+        with open(os.environ["G107_DUMP"], "w", encoding="utf-8", newline="") as _f:
+            w = _csv.writer(_f, delimiter="	")
+            w.writerow(["file", "index", "title", "trace_title", "body"])
+            for _r in _G107_DUMP:
+                w.writerow(_r)
+    if mis_ex:
+        fails.append("أمثلة: " + " · ".join(mis_ex))
     if _G107_LOAD_FAIL:
         fails.append("ملفات متن فشل تحميلها: %d" % len(_G107_LOAD_FAIL))
     if empty_susp:
