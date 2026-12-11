@@ -1,0 +1,57 @@
+# خريطة ملكية الملفات — أمر محمد 2026-12-11: «عدم تعارض في المهام نهائيًا».
+# قاعدة واحدة: ملف مش بتاعك = متلمسوش. لو محتاج تعديل في ملف مش بتاعك، ابعت **تغيير موصوف** لمالكه.
+# المطابقة: مسار مطابق بالحرف بيكسب؛ غير كده أطول بادئة مطابقة. مفيش مالك = G128 حمرا.
+# المالك `main` بيقدر يلمس أي ملف (التنسيق النهائي).
+pattern	owner	note
+RELEASES.md	main	سجل الحزم — كل وكيل بيضيف سطر حزمته في نفس الكوميت
+tools/OWNERS.tsv	main	الخريطة نفسها — تعديلها بإذن main
+tools/gates.py	main	ملف مشترك: تغييرات موصوفة، main هو اللي بيطبّق
+tools/gate_clean.py	struct
+tools/gate_reach.py	struct
+tools/gate_owners.py	struct
+tools/gate_content_titles.py	struct
+tools/TREE_MANIFEST.txt	struct	مولّد — يتجدد مش يتعدل بالإيد
+tools/	struct	بوابات وأدوات القياس
+app/src/main/java/com/zadmuslim/app2/Screens.kt	struct	ملف مشترك: سجل الشاشات — تغييرات موصوفة
+app/src/main/java/com/zadmuslim/app2/MainActivity.kt	struct	ملف مشترك: نقطة الدخول — تغييرات موصوفة
+app/src/main/java/com/zadmuslim/app2/Hadith.kt	struct	ملف مشترك: كتب الحديث — تغييرات موصوفة
+app/src/main/java/com/zadmuslim/app2/ThemeV2.kt	struct	ملف مشترك: السمة — تغييرات موصوفة
+app/src/main/java/com/zadmuslim/app2/Guard.kt	struct	ملف مشترك: السجل والسقوف
+app/src/main/java/com/zadmuslim/app2/Integrity.kt	struct	بصمات — مولّد بـsync_pins
+app/src/main/java/com/zadmuslim/app2/	struct	كود التطبيق
+app/src/main/assets/	content	بيانات الكتب والأصول
+app/src/main/res/	ui	موارد الواجهة
+app/src/test/	ui	تستات الوحدة
+app/src/androidTest/	ui	تستات الجهاز
+app/testdata/	content	مراجع التستات
+app/build.gradle.kts	struct	إعدادات البناء
+app/	ui	باقي موديول التطبيق
+core/src/	core	المحرك
+core/	core
+zpk/src/	core	الحزم
+zpk/	core
+content/src/	content	طبقة المحتوى
+content/	content
+spec/	struct	المواصفات
+docs/	main	الوثائق
+.github/	ci	الـworkflows
+RESULTS/	struct	سجلات القياس
+rig/	ui	أدوات القياس على الجهاز
+cryptolab/	core
+src/	struct
+.gitignore	struct
+README.txt	main
+LIMITS.md	main
+MANIFEST.md	main
+PROJECT_INDEX.md	main
+ASSETS_SIZES.txt	content
+build.gradle.kts	struct
+settings.gradle.kts	struct
+gradle.properties	struct
+gradle.properties.local	struct
+gradlew	struct
+g86_tmp.py	struct
+spelling_log.csv	content
+zad_cp.init.gradle	struct
+zad_unit_test_cp.args	struct
+zad_unit_test_cp.txt	struct
