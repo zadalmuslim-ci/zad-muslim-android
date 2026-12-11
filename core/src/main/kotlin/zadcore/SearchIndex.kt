@@ -145,13 +145,27 @@ class SearchIndex private constructor(
     private val docSparseCount: Int,
     private val bookKeys: Array<String>,
     private val bookNames: Array<String>,
-    private val docLens: IntArray
+    private val docLens: IntArray,
+    private val titles: Array<String>
 ) {
+
     /** بيانات قسم: كتابه وترتيبه وعنوانه. */
     class DocMeta(val bookKey: String, val bookName: String, val ordinal: Int, val title: String, val chars: Int)
 
     /** طول القسم بالحروف — لـBM25. مقروء من مصفوفة في الذاكرة. */
     fun docChars(docId: Int): Int = if (docId in 0 until docCount) docLens[docId] else 0
+
+    /**
+     * عنوان كل قسم، مبني **وقت الفتح** من نفس البايتات اللي `open` بيقراها أصلًا لجدول الأقسام —
+     * يعني صفر قراءة زيادة، مجرد ٣٫٥ ميجا ذاكرة.
+     *
+     * السبب مقيس: حلقة «أقسام عنوانها فيه كل كلمات السؤال» في `BookSearch` بتمرّ على ٨٬٥١٤ قسمًا
+     * لسؤال عادي، وكانت بتقرا `docMeta` قراءة عشوائية متزامنة لكل واحد: ١٬٥٨٢ مللي من ٢٬٠٢٨ مللي
+     * (٧٨٪ من زمن الاستعلام) مقابل ٩ مرشحين. بعد ما العناوين بقت في الذاكرة: p50 ٧٩ مللي بدل ٢٣٩،
+     * وأسوأ سؤال ٤٧٩ بدل ٢٬٥٣٤ — بنفس النتايج بالحرف.
+     * عنوان القسم (فاضي لو الفهرس اتبنى بلا عناوين).
+     */
+    fun titleOf(docId: Int): String = if (docId in titles.indices) titles[docId] else ""
 
     /** بيانات قسم واحد — من القرص، بمسح ≤٦٤ سجل من أقرب نقطة تحقق. */
     fun docMeta(docId: Int): DocMeta? {
@@ -554,12 +568,18 @@ class SearchIndex private constructor(
             val bb = java.nio.ByteBuffer.wrap(docBuf)
             bb.int // docCount مرة تانية
             val lens = IntArray(docCount)
+            val ttl = arrayOfNulls<String>(docCount)
             for (i in 0 until docCount) {
                 bb.int; bb.int
                 lens[i] = bb.int
                 val tl = bb.int
-                bb.position(bb.position() + tl)
+                if (tl > 0) {
+                    val tb = ByteArray(tl); bb.get(tb)
+                    ttl[i] = String(tb, Charsets.UTF_8)
+                } else ttl[i] = ""
             }
+            @Suppress("UNCHECKED_CAST")
+            val titlesArr = ttl as Array<String>
 
             raf.seek(sparseOff)
             val st = ArrayList<String>(1024)
@@ -573,7 +593,7 @@ class SearchIndex private constructor(
             }
             return SearchIndex(
                 raf, docCount, termCount, avg, postOff, dictOff, sparseOff, sparseStep,
-                st.toTypedArray(), so.toLongArray(), docSparseOff, docSparseCount, keys, names, lens
+                st.toTypedArray(), so.toLongArray(), docSparseOff, docSparseCount, keys, names, lens, titlesArr
             )
         }
     }

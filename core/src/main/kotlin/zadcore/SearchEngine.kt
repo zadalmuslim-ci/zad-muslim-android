@@ -183,9 +183,9 @@ object BookSearch {
                 while (i < post.size) {
                     val doc = post[i]
                     if (doc !in have) {
-                        val m = index.docMeta(doc)
-                        if (m != null && m.title.isNotEmpty()) {
-                            val tn = SearchNorm.norm(m.title.replace('\u0670', 'ا'))
+                        val title = index.titleOf(doc)
+                        if (title.isNotEmpty()) {
+                            val tn = SearchNorm.norm(title.replace('\u0670', 'ا'))
                             var all = true
                             for (t in ts) if (!tn.contains(t)) { all = false; break }
                             if (all) {
@@ -203,9 +203,10 @@ object BookSearch {
         // العنوان في كتب التراجم هو اسم المترجم له. فمطابقة كلمات السؤال بالترتيب
         // جوه العنوان (مع سماح بكلمتين فاصلتين زي «بن» و«أبو») إشارة قوية إن ده القسم المطلوب.
         for (e in cand) {
-            val m = index.docMeta(e.key) ?: continue
-            if (m.title.isEmpty()) continue
-            val tw = SearchNorm.norm(m.title.replace('\u0670', 'ا')).split(' ').filter { it.isNotEmpty() }
+            // العنوان من الكاش في الذاكرة مش من قراءة عشوائية لكل مرشح (مقيس: ٢٢٥ مللي لـ١٢٠٠ مرشح).
+            val title = index.titleOf(e.key)
+            if (title.isEmpty()) continue
+            val tw = SearchNorm.norm(title.replace('\u0670', 'ا')).split(' ').filter { it.isNotEmpty() }
             if (tw.isEmpty()) continue
             var k = 0; var gap = 0; var lastHit = -1
             for (i in tw.indices) {
@@ -229,7 +230,7 @@ object BookSearch {
             for (t in ts) if (tw.any { it.contains(t) }) tw2 += idfOf(t)
             if (tw2 > 0.0) e.setValue(e.value + w.additive * tw2)
             if (nameQuery) {
-                var nt = SearchNorm.norm(m.title.replace('\u0670', 'ا')).trim()
+                var nt = SearchNorm.norm(title.replace('\u0670', 'ا')).trim()
                 while (nt.startsWith("و") || nt.startsWith("ف")) nt = nt.substring(1).trim()
                 if (ISNAD.any { nt.startsWith(it) }) e.setValue(e.value * w.isnadPenalty)
             }

@@ -1107,6 +1107,8 @@ fe5486dcbe7615a5c8f23afc99e9bee62f1966ab2166567b4859b2793510abdb  ./core/src/mai
 f5473912448476772ea2ed9929dfb381f31cd2d70979e1b9fb757809e823a896  ./core/src/main/kotlin/zadcore/Khatma.kt
 2b7c45813ccf4fca01deea1494158e10d949cd808cb99384e6ea0ef0d206ef0a  ./core/src/main/kotlin/zadcore/KhatmaWard.kt
 d6b83654cefea00f651885b0f6d36105c1fdc1825a49c9f28ebd515ec5416779  ./core/src/main/kotlin/zadcore/LibFast.kt
+eb640fbb772bb5623410e95a82d1b782bad3288c46642019861d036c1bc9fe2b  ./core/src/main/kotlin/zadcore/LibFastRoute.kt
+2259da1cc8189f7ffba62cd49f42191dee251ed0b3c75e267ea147b7b9753ea3  ./core/src/main/kotlin/zadcore/LibFastRows.kt
 9cea3d0917c8e8fcce9c0d8df5a16c44f2cd8c710ae5a3298ca9993fe9ecb577  ./core/src/main/kotlin/zadcore/LibSearch.kt
 6d91d2c9f3e326049146f19d6e3291fa6ddad4fc7d28dd38219d8e21533952e8  ./core/src/main/kotlin/zadcore/NumberIndex.kt
 7f686d21cb7f81ac39abbd273c5162c2bf16853961a95ce64860e453ddc81731  ./core/src/main/kotlin/zadcore/P3Check.kt
@@ -1121,8 +1123,8 @@ bcbfcbab68e5791f763ffa761aa47ac6533935916b2070bec5f3008ead8f5fbd  ./core/src/mai
 664257200147ad8eac2b64ecf2ca49b97940bfe95c8af95eff70bffd120e7ee4  ./core/src/main/kotlin/zadcore/QTools.kt
 fd7783314d014c2ea75f0ec54c71174f8b45c46945581f6fa0c3919b172047da  ./core/src/main/kotlin/zadcore/Quran.kt
 64f4491dcb11bf1dc1e9466afdce653eb8f7ce5d6eba73ceaf647997974a4c29  ./core/src/main/kotlin/zadcore/Ruler.kt
-67ebd4fd545abff05cc3ad83595bd98204e5f47ed447f837265595537742403e  ./core/src/main/kotlin/zadcore/SearchEngine.kt
-230d9c2eedf64501aa278ae167d3c88e28bed572068ad22c6a112ea2be89dc72  ./core/src/main/kotlin/zadcore/SearchIndex.kt
+5aec522f36d5f6c3622a038b99885c37675a1344987b472bd1721cd3a37522d7  ./core/src/main/kotlin/zadcore/SearchEngine.kt
+021d97bd09db7daae77f538bf5604a173c1120844a5ee06ee2da17761150fb9f  ./core/src/main/kotlin/zadcore/SearchIndex.kt
 1309b004d4c285441982e4d21b7566b1a809f433ffe57521b5a199f62121f5fa  ./core/src/main/kotlin/zadcore/SearchNorm.kt
 9747fd42984e9ad34a573937df1d88090e165c47c5755fa0c04e7646fa0b4ef9  ./core/src/main/kotlin/zadcore/Speech.kt
 80846a1a468f3ed5b42f6fa6c036275df4b96c8e272a33cbabf562be357a365e  ./core/src/main/kotlin/zadcore/Struct.kt
@@ -1146,6 +1148,8 @@ f1881cfdfeadda2f59d7e542d75cfc73de7fba3c504a4903d30fd6e4a80f4a89  ./core/src/tes
 6f329fa8e66c12a86e977c10dda854a7ba1d1f4eb4a215c167e2e86a8aff7f15  ./core/src/test/kotlin/zadcore/KhatmaPlanTest.kt
 c17c8c91c33d749fc8fec9a77685864c7ce33885d0897704237d26f1d46fd7f7  ./core/src/test/kotlin/zadcore/KhatmaWardTest.kt
 1c859e40456e632a68871c690c66f6bb7b398ed56928fd397ec072e9b9bd0f43  ./core/src/test/kotlin/zadcore/KhatmaWiringTest.kt
+3587dc42412e40e28c60016c23732c54ce79faae0353516f0dbbb58dd34831e5  ./core/src/test/kotlin/zadcore/LibFastRouteTest.kt
+cffa533efc68d813ae5f503df45d51be9f9bfb2f7507e76e6875d1a98fc92eeb  ./core/src/test/kotlin/zadcore/LibFastRowsTest.kt
 0cc9bcd349a81bdd627f5d439705d1d47f7adc651b13c46d54522d1b02ee2654  ./core/src/test/kotlin/zadcore/LibFastTest.kt
 743ff5c0f551e7face4191db7ffe306c3cf25f193db22409fc50c8fe37e73f71  ./core/src/test/kotlin/zadcore/LibSearchTest.kt
 5887672fb81e9265cf97337478ef9229605fe809c72c74841520ffa4e6317f8a  ./core/src/test/kotlin/zadcore/NumberIndexTest.kt
@@ -1401,6 +1405,8 @@ ec0f2340f34f1d644770c128af7367c2339a72a069685a1f5c93350bd9f4df19  ./tools/previe
 edc34d2fa7b58855df6491e4be4806bb83046fd349cd5a551fed676ea458f948  ./tools/preview/V2Preview.kt
 7d0e392084120e623a0ab56b468445577765abee3850f0cc4c0814a57a2cdb2c  ./tools/proof_axes170.csv
 7a8e683839d21ba6349816417fc714cb305e9f91b88cdec7826a9cccff43f1a8  ./tools/proof_ledger.json
+ac5c6564c3e6cf68954609f0977a1efe3d1640345920aa7fe5386a838d42ad25  ./tools/questions40_gold_v2.tsv
+a4a8219c9058cdf12fd933168bdf7eb1968a77c01c3e7fb298b9b01ee11cc02a  ./tools/questions40_gold_v2_prov.tsv
 01ff58e4decc8470ba0e94c67516831f399494182a129ee862e68b2d703615c2  ./tools/questions40_read_gold.tsv
 5aa1339096032de19fbd118ecf34976838f445e450a8e2b5ed6570f1c4acef52  ./tools/questions40_rederived.tsv
 d2bc02019ff90a924146b49434e172e21f4f43f2542bf3ad4c999e4e28201701  ./tools/reach_map.py

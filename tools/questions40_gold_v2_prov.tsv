@@ -1,0 +1,41 @@
+qid	old_ref	new_ref	match_rule	new_title	new_body_md5
+1	olr#14940	olr5#32	title-prefix(7 words)	197 - ع: عبد الله بن يزيد، مولى	adb7d7bbfa324920c7afe1cf2c9bbdc4
+2	olr#11080	olr4#189	title-prefix(7 words)	70 - ع: زيد بن وهب الجهني الكوفي.	88b8f8d557eb425b8a6eaf54f50610c3
+3	olr#16309	olr5#421	title-prefix(7 words)	151 - ن: عبد الله بن يسار المكي	eec662d7d32573c49d855540eb23bf6f
+4	olr#10630	olr4#91	title-prefix(6 words)	188 - ق: أبو عنبة الخولاني. [الوفاة:	1a47de09074790ff9219d538471018a6
+5	olr#9051	olr3#461	title-prefix(8 words)	47 - د: شبث بن ربعي بن حصين التميمي	f6a344d2486ccac40b71675ecd3853c0
+6	olr#22866	olr6#1091	title-prefix(7 words)	280 - خ: معاوية بن عبد الكريم الضال	7588927e3b5fa1b21bdfc4abe26a636f
+7	olr#25990	olr7#731	title-prefix(6 words)	343 - ن: الوليد بن كثير المزني	3a795d2300ddc3c8256a5204cdaf1f33
+8	olr#15494	olr5#168	title-prefix(8 words)	331 - د ن: موسى بن السائب، أبو سعدة	27d3442014b15240fcc474a7f744f367
+9	olr#6678	olr3#110	title-prefix(8 words)	76 - م ن ق: أم كلثوم بنت أبي بكر	79fe3c756ad0da519c5df8cd58774eac
+10			none	gold row carries no expected section	
+11	olr#19344	olr6#30	title-prefix(8 words)	222 - م د ن ق: عمار بن رزيق الضبي	8f21bbf74ae21855cb2c36acaf8930ec
+12	olr#18274	olr5#1101	title-prefix(7 words)	451 - م: هارون بن سعد العجلي الكوفي	78fdba4a4e7344020e82c866c3bd629f
+13	olr#23273	olr6#1201	title-prefix(7 words)	23 - د ت: أيوب بن جابر اليمامي	46c14ceaaf57b84949af5cc4e356064b
+14	olr#26350	olr7#809	title-prefix(6 words)	25 - ن: إسحاق بن الفرات المصري	60b2d8d6eb86a40420aaf36f76faaf74
+15	olr#19859	olr6#202	title-prefix(6 words)	393 - ت: ناصح المحلمي الكوفي الحائك.	8c5d4c9d8bdc34c7d9cfc89ab9e57025
+16	olr#35234	olr9#1239	title-prefix(8 words)	374 - ت ن ق: علي بن المنذر أبو الحسن	2884ab780f367bd62f71d7b20dd566fc
+17	olr#12395	olr4#516	title-prefix(7 words)	93 - م: شقيق بن عقبة الكوفي. [الوفاة:	198afa7fa952f9380fb7e350a231d11d
+18	olr#11593	olr4#306	title-prefix(8 words)	183 - ع: كريب بن أبي مسلم المكي، مولى	85dffa5591d534f5058edafbd9b88ac0
+19	olr#13578	olr4#837	title-prefix(8 words)	82 - د ت ق: رياح بن عبيدة السلمي	f9b2eb2da7966fe86ca6b66d50137d90
+20	olr#30303	olr8#859	title-prefix(8 words)	340 - خ: قرة بن حبيب، أبو علي البصري	31d260b31d415610355a58bb66589cf5
+21	olr#25097	olr7#475	title-prefix(7 words)	94 - ت: زياد بن الحسن بن الفرات	be29b3e96063c90c6fc645d70b3e1466
+22	olr#23288	olr6#1207	title-prefix(7 words)	29 - ق: بشير بن ميمون، أبو صيفي	86ae195436ebf34abb58453df7596989
+23	olr#33824	olr9#628	title-prefix(8 words)	407 - ق: محمد بن الحارث بن راشد. مؤذن	2ba3b93814baadb57cd407cb92d947d8
+24	olr#9904	olr3#611	title-prefix(7 words)	32 - د ق: زياد بن جارية التميمي	c88816180f4602c215221637349b4293
+25	olr#27518	olr7#1164	title-prefix(8 words)	363 - م 4: معاوية بن هشام، أبو الحسن	43ae81f7485709f43c7db29ef01aef89
+26	olr#10489	olr4#52	title-prefix(8 words)	151 - م د ن ق: نصر بن عاصم الليثي	82db220c41ea2b2880bbc08a057f6e82
+27	olr#28555	olr8#248	title-prefix(8 words)	232 - ع: عبد الرزاق بن همام بن نافع.	721b2863ed883d81e43de883dacb7c2c
+28	olr#13995	olr4#985	title-prefix(8 words)	228 - م 4: القاسم بن مخيمرة، أبو عروة	0772c1d9d9cf8c6e492ffc642dfa2555
+29	olr#27700	olr7#1233	title-prefix(7 words)	424 - ت: يزيد بن بيان، أبو خالد	c4ca4014034b9e69b02131b966afce84
+30	olr#16211	olr5#388	title-prefix(8 words)	119 - م4، خ مقرونا: سهيل بن أبي صالح	a8cbd45e660b0b504c71604066eb1292
+31	olr#9850	olr3#598	title-prefix(7 words)	19 - ع: حمران بن أبان مولى عثمان،	b77827453b862b0f77328f599d269385
+32	olr#27067	olr7#1078	title-prefix(7 words)	280 - ق: عمر بن حبيب العدوي البصري	7bacf467c73e54f1e871018eb43fb010
+33	olr#28150	olr8#130	title-prefix(8 words)	117 - خ د ت: خلاد بن يحيى بن صفوان،	930484dd84d030444d1710f6ff366837
+34	olr#32031	olr9#97	title-prefix(8 words)	413 - خ م د ن: محمد بن المنهال	414d4d0f252bd690fdd817855dcdc260
+35	ry12014#2069	ry12014#2069	direct	ref already present in corpus	
+36	olr#25136	olr7#490	title-prefix(8 words)	109 - ع: سفيان بن عيينة بن أبي عمران،	5c1bfbb8ad70be951152335860779ffb
+37	olr#23711	olr7#100	title-prefix(8 words)	189 - ع: عبد الله بن المبارك بن واضح	45f25decf413f6fb8c005fd47499bdd4
+38	olr#25922	olr7#729	title-prefix(7 words)	341 - ع: وكيع بن الجراح بن مليح،	ae321fb73a471cbaa890e890079479e7
+39	olr#22699	olr6#1051	title-prefix(7 words)	243 - ع: مالك بن أنس، هو الإمام	9555f02a030c8572ad06d334d162a46f
+40	olr#18836	olr5#1290	title-prefix(8 words)	89 - ع: شعبة بن الحجاج بن الورد أبو	ee2e4cb186c2965e789d6a3d7e213a4e
