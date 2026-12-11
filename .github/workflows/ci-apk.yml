@@ -90,7 +90,12 @@ jobs:
             --out app/src/ciTest/assets/keys.bin
 
       - name: Build the ciTest APK
-        run: gradle :app:assembleCiTest -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace
+        run: |
+          set -euo pipefail
+          # 2026-12-11 (الأب): التستات مش بتترجم في `compileDebugKotlin`، فباتش فيه تست
+          # غلط كان بيعدّي البناء ويفشل بعدين. الخطوة دي إلزامية قبل الـassemble.
+          gradle :app:compileDebugUnitTestKotlin --no-daemon --stacktrace
+          gradle :app:assembleCiTest -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace
 
       - name: Measure the APK with and without the adhan audio
         # قياس صريح لسؤال محمد: الـAPK كبر قد إيه بسبب res/raw؟ بناءين في نفس الـjob، نفس كل حاجة غير المجلد.
