@@ -2,6 +2,7 @@
 package com.zadmuslim.app2
 
 import android.content.Context
+import android.os.Build
 import android.graphics.Paint
 import android.graphics.Typeface
 import androidx.compose.material3.LocalTextStyle
@@ -35,13 +36,17 @@ import androidx.compose.ui.text.font.FontFamily
 object AppFont {
 
     /** A shipped face. Two files each: regular and bold. */
-    enum class Face(val regular: String, val bold: String) {
-        NASKH("fonts/NotoNaskhArabic-Regular.ttf", "fonts/NotoNaskhArabic-Bold.ttf"),
-        KUFI("fonts/NotoKufiArabic-Regular.ttf", "fonts/NotoKufiArabic-Bold.ttf"),
-        SANS("fonts/NotoSansArabic-Regular.ttf", "fonts/NotoSansArabic-Bold.ttf"),
-        SANS_COND("fonts/NotoSansArabic-Condensed-Regular.ttf", "fonts/NotoSansArabic-Condensed-Bold.ttf"),
-        QURAN("fonts/ScheherazadeNew-Regular.ttf", "fonts/ScheherazadeNew-Bold.ttf"),
-        LATIN("fonts/DejaVuSans.ttf", "fonts/DejaVuSans-Bold.ttf"),
+    enum class Face(val regular: String, val bold: String, val variable: Boolean = false) {
+        // 2026-12-11 (سيناريو أ · خطين متغيرين بدل ١٢ ملف ثابت): كل عائلة عربية بقت على ملف متغير واحد،
+        // والوزن بيتحدد من محور wght بدل ملف تاني. الاسم زي ما هو فخرايط السمات ما اتغيّرتش.
+        NASKH("fonts/NotoNaskhArabicVar.ttf", "fonts/NotoNaskhArabicVar.ttf", true),
+        KUFI("fonts/ReadexProVar.ttf", "fonts/ReadexProVar.ttf", true),
+        SANS("fonts/ReadexProVar.ttf", "fonts/ReadexProVar.ttf", true),
+        SANS_COND("fonts/ReadexProVar.ttf", "fonts/ReadexProVar.ttf", true),
+        QURAN("fonts/NotoNaskhArabicVar.ttf", "fonts/NotoNaskhArabicVar.ttf", true),
+        // الرموز اللي المحتوى بيستعملها ومالهاش غطاء في الخطين المتغيرين (أسهم · أشكال · فراغات):
+        // مجموعة مقتطعة من DejaVuSans، ٢٫٨ كيلو بدل ١٫٤ ميجا، ونفس اسم العائلة عشان سلسلة الاحتياط ما تتغيّرش.
+        LATIN("fonts/DejaVuSans-Subset.ttf", "fonts/DejaVuSans-Subset.ttf"),
         /** الهيروغليفي: سبع علامات أرقام بس، مقتطعة من Noto Sans Egyptian Hieroglyphs (OFL). مش في سلسلة الاحتياط. */
         HIERO("fonts/NotoSansEgyptianHieroglyphs-Subset.ttf", "fonts/NotoSansEgyptianHieroglyphs-Subset.ttf"),
     }
@@ -56,6 +61,7 @@ object AppFont {
     fun faceOf(spec: String): Face? = when {
         spec.startsWith("Noto Naskh Arabic") -> Face.NASKH
         spec.startsWith("Noto Kufi Arabic") -> Face.KUFI
+        spec.startsWith("Readex Pro") -> Face.SANS
         spec.startsWith("Noto Sans Arabic Condensed") -> Face.SANS_COND
         spec.startsWith("Noto Sans Arabic") -> Face.SANS
         else -> null
@@ -73,7 +79,18 @@ object AppFont {
 
     fun typefaceOf(ctx: Context, face: Face, bold: Boolean): Typeface =
         typefaces.getOrPut(key(face, bold)) {
-            Typeface.createFromAsset(ctx.assets, if (bold) face.bold else face.regular)
+            val path = if (bold) face.bold else face.regular
+            // خط متغير: الوزن بيتقرا من المحور، فالبولد بقى ٧٠٠ من نفس الملف مش ملف تاني.
+            // Typeface.Builder محتاج أندرويد ٢٦+؛ تحته بناخد المثيل الافتراضي (٤٠٠) بدل ما نقع.
+            if (face.variable && Build.VERSION.SDK_INT >= 26) {
+                runCatching {
+                    Typeface.Builder(ctx.assets, path)
+                        .setFontVariationSettings("'wght' " + (if (bold) 700 else 400))
+                        .build()
+                }.getOrElse { Typeface.createFromAsset(ctx.assets, path) }
+            } else {
+                Typeface.createFromAsset(ctx.assets, path)
+            }
         }
 
     fun familyOf(ctx: Context, face: Face, bold: Boolean): FontFamily =

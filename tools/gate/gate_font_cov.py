@@ -53,7 +53,7 @@ import sys
 
 # --- the declared chain. Order is the contract: earlier wins. Cross-checked against AppFont.kt by check_chain_order.
 CHAIN_ORDER = ('theme', 'quran', 'latin')
-CHAIN_FAMILY = {'quran': 'Scheherazade New', 'latin': 'DejaVu Sans'}
+CHAIN_FAMILY = {'quran': 'Noto Naskh Arabic', 'latin': 'DejaVu Sans'}
 
 ARABIC = re.compile(r'[\u0600-\u06FF]')
 LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"')
