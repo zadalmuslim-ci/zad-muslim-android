@@ -11,6 +11,13 @@ name: Emulator matrix
 
 on:
   workflow_dispatch:
+  # 2026-12-11: الـdispatch بالـAPI بيرجّع 404 لأن الملف مش على الفرع الافتراضي بعد.
+  # فالزنّاد هنا: أي دفع بيلمس الملف ده أو ملف الزناد بيشغّل المصفوفة على نفس الكوميت.
+  push:
+    branches: ['wip/9e845a0-fixes']
+    paths:
+      - '.github/workflows/emulator-matrix.yml'
+      - 'tools/emulator_matrix.trigger'
 
 permissions:
   contents: read
