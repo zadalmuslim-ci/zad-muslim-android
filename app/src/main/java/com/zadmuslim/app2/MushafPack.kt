@@ -25,6 +25,8 @@ object MushafPack {
 
     const val PAGES = 604
     const val EXPECTED_BYTES = 57_656_552L
+    /** أقصى بايتات تتنسخ قبل الرفض: بايت زيادة عن المتوقع = مرفوض، والباقي ما بينسخش. */
+    const val MAX_COPY_BYTES = EXPECTED_BYTES + 1
     const val EXPECTED_SHA256 =
         "70bdb2fe99a1b994db464ea5de2305de7f6092de79158f50437c311fefbb3fb9"
 
@@ -92,7 +94,7 @@ object MushafPack {
 
     /** يفتح الباك للقراءة، أو null لو مش موجود/تالف — الشاشة بتعرض نص بديل بدل ما تقع. */
     fun open(ctx: Context): ZpkReader? =
-        runCatching { ZpkReader.open(file(ctx), 8L shl 20) }.getOrNull()
+        readBarrier { runCatching { ZpkReader.open(file(ctx), 8L shl 20) }.getOrNull() }
 
     /**
      * استيراد: ينسخ الملف المختار لمجلد التطبيق، ويتأكد من الحجم والبصمة **قبل** ما يقبله.
@@ -105,7 +107,13 @@ object MushafPack {
             if (tmp.exists()) tmp.delete()
             val ins = ctx.contentResolver.openInputStream(uri)
                 ?: error("مش قادر أفتح الملف اللي اخترته")
-            ins.use { input -> tmp.outputStream().use { out -> input.copyTo(out, 1 shl 20) } }
+            // حاجز النسخ: السقف بيتطبّق على البايتات وهي بتتنسخ، مش بعد ما الملف كله ياخد مساحة القرص.
+            val copied = ins.use { input -> tmp.outputStream().use { out -> copyCapped(input, out) } }
+            if (copied > MAX_COPY_BYTES) {
+                tmp.delete()
+                error("الملف أكبر من الحد المسموح (أكثر من " +
+                    ar("%,d".format(java.util.Locale.US, MAX_COPY_BYTES)) + " بايت)")
+            }
             val size = tmp.length()
             if (size != EXPECTED_BYTES) {
                 tmp.delete()
@@ -136,19 +144,67 @@ object MushafPack {
         }
     }
 
-    /** يمسح الباك المستورد (لو المستخدم عايز يحرّر ٥٧ ميجا من مساحة التطبيق). */
-    /** 2026-12-11 (red team #5): install used to delete the old pack before the rename. */
-    internal fun installFile(tmp: File, dest: File): Boolean {
-        val prev = File(dest.parentFile, dest.name + ".prev")
-        if (prev.exists()) prev.delete()
-        val hadOld = dest.exists()
-        if (hadOld && !dest.renameTo(prev)) return false
-        if (!tmp.renameTo(dest)) {
-            if (hadOld) prev.renameTo(dest)
-            return false
+    /**
+     * 2026-12-11 (red team #5): install used to delete the old pack before the rename.
+     * 2026-12-11 (red team #9): **حاجز النسخ**. الحاجز على حاجتين:
+     *  (أ) سقف بايتات على النسخ نفسه — [copyCapped] بيوقّف عند [MAX_COPY_BYTES] بدل ما ينسخ ملف ١٠ جيجا
+     *      على القرص وبعدين يرفضه بالحجم.
+     *  (ب) قفل قراءة/كتابة حول التبديل: القارئ اللي بيدخل [readBarrier] مش بيشوف لحظة يكون فيها الملف غايب.
+     *      والتبديل نفسه `ATOMIC_MOVE` (rename واحد بيستبدل الهدف) فمفيش نافذة «مفيش ملف».
+     */
+    internal fun installFile(tmp: File, dest: File, expectedBytes: Long = EXPECTED_BYTES): Boolean {
+        if (!tmp.isFile || tmp.length() != expectedBytes) return false
+        swap.writeLock().lock()
+        try {
+            return try {
+                java.nio.file.Files.move(
+                    tmp.toPath(), dest.toPath(),
+                    java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING
+                )
+                true
+            } catch (e: java.nio.file.AtomicMoveNotSupportedException) {
+                val prev = File(dest.parentFile, dest.name + ".prev")
+                if (prev.exists()) prev.delete()
+                val hadOld = dest.exists()
+                if (hadOld && !dest.renameTo(prev)) return false
+                if (!tmp.renameTo(dest)) {
+                    if (hadOld) prev.renameTo(dest)
+                    return false
+                }
+                if (prev.exists()) prev.delete()
+                true
+            }
+        } finally {
+            swap.writeLock().unlock()
         }
-        if (prev.exists()) prev.delete()
-        return true
+    }
+
+    /** قفل التبديل: كتابة واحدة، قراءات كتير. أي قارئ بيدخل من هنا مش بيشوف نصّ-تبديل. */
+    private val swap = java.util.concurrent.locks.ReentrantReadWriteLock()
+
+    /** يقرا جوه حاجز القراءة (مش بيتقطع في نص تبديل). */
+    internal fun <T> readBarrier(f: () -> T): T {
+        swap.readLock().lock()
+        try {
+            return f()
+        } finally {
+            swap.readLock().unlock()
+        }
+    }
+
+    /** نسخ بسقف: بيرجع العدد المنسوخ، وبيوقف أول ما يعدّي السقف (والمنادي بيمسح المؤقت). */
+    internal fun copyCapped(input: java.io.InputStream, out: java.io.OutputStream, max: Long = MAX_COPY_BYTES): Long {
+        val buf = ByteArray(1 shl 20)
+        var total = 0L
+        while (true) {
+            val n = input.read(buf)
+            if (n <= 0) break
+            if (total + n > max) return total + n
+            out.write(buf, 0, n)
+            total += n
+        }
+        return total
     }
 
     fun remove(ctx: Context): Boolean {

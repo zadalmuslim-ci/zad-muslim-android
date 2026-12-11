@@ -255,7 +255,7 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
     // (اللقطة اللي وصلت كانت شاشة فاضية تمامًا، وده اللي بيخلّي المستخدم يفتكر إن المكتبة بلا كتب.)
     if (lib == null) {
         val dd = ZadIdentity.current
-        val pp = zadPalette(dd)
+        val pp = SkinC.skinCPalette(Theme22Material.active().mode == "dark")
         Column(Modifier.fillMaxSize().padding(horizontal = dpx(dd.rowPadDp))) {
             ZadLargeTitle("المكتبة", dd, pp, tag = "${tag}_title", sub = "فهرس الكتب المشحون مع التطبيق")
             ZadCard(dd, pp, Modifier.fillMaxWidth()) {
@@ -281,7 +281,7 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
     fun vols(b: OiBook) = if (b.src == "direct") Direct.volumes(b) else Oi.volumes(b, oiIndexJs)
     fun secs(b: OiBook, v: Int) = if (b.src == "direct") Direct.sections(b, BookVolume(v, "", emptyList())) else Oi.sections(b, v)
     val d = ZadIdentity.current
-    val p = zadPalette(d)
+    val p = SkinC.skinCPalette(Theme22Material.active().mode == "dark")
     // تبويبات المكتبة (قرار المالك 2026-12-10): التصنيفات · الكتب · بحث النص. الاختيار محفوظ،
     // وكل تبويب بموضع تمرير مستقل عشان التبديل ما يرجّعش القايمة لأولها.
     var tab by remember { mutableIntStateOf(if (startBook == null) LibTabs.read() else 0) }
@@ -483,7 +483,7 @@ private fun MissingBooksRow(tag: String) {
     val missing = remember { MissingBooks.list(ctx) }
     if (missing.isEmpty()) return
     val d = ZadIdentity.current
-    val p = zadPalette(d)
+    val p = SkinC.skinCPalette(Theme22Material.active().mode == "dark")
     var open by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(horizontal = dpx(d.rowPadDp))) {
         Row(verticalAlignment = Alignment.CenterVertically) {
