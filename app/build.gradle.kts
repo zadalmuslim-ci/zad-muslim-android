@@ -348,6 +348,9 @@ android {
   testOptions { unitTests { isIncludeAndroidResources = true; all { it.maxHeapSize = (project.findProperty("testHeap") as String?) ?: "1600m"; it.extensions.configure(org.gradle.testing.jacoco.plugins.JacocoTaskExtension::class.java) { isIncludeNoLocationClasses = true; excludes = listOf("jdk.internal.*") }; it.jvmArgs("-XX:MaxMetaspaceSize=300m"); if (project.hasProperty("openOne")) it.systemProperty("openOne", project.property("openOne") as String); if (project.hasProperty("reviewPasses")) it.systemProperty("reviewPasses", project.property("reviewPasses") as String); if (project.hasProperty("fuzzCycles")) it.systemProperty("fuzzCycles", project.property("fuzzCycles") as String); if (project.hasProperty("fuzzSeed")) it.systemProperty("fuzzSeed", project.property("fuzzSeed") as String); if (project.hasProperty("booksRange")) it.systemProperty("booksRange", project.property("booksRange") as String); if (project.hasProperty("books")) it.systemProperty("books", project.property("books") as String)
           if (project.hasProperty("openSabotage")) it.systemProperty("openSabotage", "1"); if (project.hasProperty("repairSabotage")) it.systemProperty("repairSabotage", "1") } } }
   androidResources { noCompress += listOf("pack", "manifest") }
+  // rig/: منتج قياس الانتقالات (MotionPerfTest) تست أجهزة، فبيتحوّل لمصدر androidTest.
+  // من غيره الملف كان قاعد في الشجرة ومش بيتنفّذ ولا بيتقاس.
+  sourceSets.getByName("androidTest").java.srcDir(rootProject.file("rig"))
   compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
   kotlinOptions { jvmTarget = "17" }
 }
@@ -362,6 +365,9 @@ dependencies {
   testImplementation(platform("androidx.compose:compose-bom:2024.09.00"))
   testImplementation("androidx.compose.ui:ui-test-junit4")
   debugImplementation("androidx.compose.ui:ui-test-manifest")
+  // نسخة ciTest بتحتاج نفس المانيفست بتاع ComponentActivity اللي rig/MotionPerfTest بيفتحه،
+  // وإلا createAndroidComposeRule بيفشل على الجهاز بـ"could not launch the activity".
+  "ciTestImplementation"("androidx.compose.ui:ui-test-manifest")
   // The BOM was applied to testImplementation only, so this dependency resolved to an empty
   // version (":.") and :app:processDebugAndroidTestManifest failed before any test ran.
   androidTestImplementation(platform("androidx.compose:compose-bom:2024.09.00"))
