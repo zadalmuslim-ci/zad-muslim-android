@@ -14,6 +14,7 @@ import zadcore.Hijri
 import zadcore.PrayerCalc
 import zadcore.Wisdom
 import java.util.Calendar
+import androidx.compose.ui.graphics.asImageBitmap
 
 /** مصدر بحث معلَن على الشاشة نفسها: [key] مفتاحه في [Data]، و[label] الاسم اللي بيظهر في «بحث شامل». */
 class ScreenSearch(val key: String, val label: String)
@@ -32,6 +33,10 @@ class ScreenDef(
     val search: ScreenSearch? = null,
     val content: @Composable () -> Unit,
 )
+
+/** أزرار الدوك في معاينات (ج) — نفس الخمسة ونفس الترتيب. */
+private val SKIN_C_DOCK_LABELS = listOf("الرئيسية", "المصحف", "الأذكار", "المكتبة", "الإعدادات")
+private val SKIN_C_DOCK_ICONS = listOf(VIcon.HOME, VIcon.MUSHAF, VIcon.AZKAR, VIcon.LIBRARY, VIcon.SETTINGS)
 
 object Registry {
     // One validation layer between the stored content and the screen list. A probe is a deferred lambda that runs when
