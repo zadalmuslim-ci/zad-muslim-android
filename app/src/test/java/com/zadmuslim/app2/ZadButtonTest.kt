@@ -52,7 +52,13 @@ class ZadButtonTest {
 
     @Test fun buttonRendersAndTakesAClick() {
         var clicked = 0
-        rule.setContent { androidx.compose.material3.MaterialTheme { ZadButton("ابدأ", { clicked++ }, tag = "b1") } }
+        rule.setContent {
+            androidx.compose.material3.MaterialTheme {
+                ZadFilledButton(onClick = { clicked++ }, modifier = androidx.compose.ui.Modifier.testTag("b1")) {
+                    androidx.compose.material3.Text("ابدأ")
+                }
+            }
+        }
         rule.onNodeWithTag("b1").performClick()
         rule.waitForIdle()
         assertEquals("click reached the handler", 1, clicked)
