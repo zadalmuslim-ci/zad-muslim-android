@@ -47,10 +47,7 @@ object BackupIo {
         ),
         notes = familyValues(BackupSchema.NOTES),
         readers = familyValues(BackupSchema.READERS),
-        // خزنة الأعمال: عقدها في DeedsBackup (مفتاح واحد + دمج اتحاد). قبل كده كانت بره النسخة خالص،
-        // فمستخدم بيغيّر جهاز كان بيخسر سجل أعماله وهو متأكد إنه أخد نسخة.
-        userdata = familyValues(BackupSchema.USERDATA) +
-            (appContext()?.let { mapOf(DeedsBackup.KEY to DeedsBackup.export(DeedsStore.load(it))) } ?: emptyMap()),
+        userdata = familyValues(BackupSchema.USERDATA),
     )
 
     /** الأوضاع الافتراضية اللي الدمج بيقيس عليها «المستخدم غيّر ولا لسه؟». */
@@ -182,14 +179,6 @@ object BackupIo {
         }
         for ((name, value) in merged.userdata) {
             if (local.userdata[name] == value) continue
-            // خزنة الأعمال: الاستيراد دمج اتحاد — يوم مسجَّل ما بيتمسحش، وتكرار الاستيراد بنفس النتيجة.
-            if (name == DeedsBackup.KEY) {
-                if (c != null) {
-                    val next = DeedsBackup.import(value, DeedsStore.load(c))
-                    if (!Guard.safe("bak-apply-deeds", false) { DeedsStore.save(c, next) }) refused++
-                }
-                continue
-            }
             if (!name.startsWith(UserData.PREFIX)) { ErrLog.log("BAK", "ud key refused"); refused++; continue }
             // 2026-12-11 (G22): نفس السبب — التفويض لخيط `crypto-writer` بلا executor جديد. بنستنى كل كتابة
             // عشان الاستيراد ما يرجّعش قبل ما القيم تتفلش، والشاشة اللي بعدها تقرا اللي اتكتب فعلًا.
