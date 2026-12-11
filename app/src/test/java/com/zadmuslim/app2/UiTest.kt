@@ -1210,4 +1210,15 @@ class UiTest {
         assertEquals("open button must follow the installed flag", if (installed) 1 else 0,
             rule.onAllNodesWithTag("mimp_open").fetchSemanticsNodes().size)
     }
+
+    // استرجاع 2026-12-11: التست ده اتمسح في الكوميت eb124c6 والـbaseline اتنزّل ٩->٦ معاه.
+    // ده بالظبط اللي سقف BASELINE_MAX موجود عشانه: تست حقيقي مايختفيش عشان رقم يبان أخضر.
+    @Test fun adhkarHisnOpensItsListWithRealItems() {
+        openHomeScreen("adhkarHisn")
+        rule.onNodeWithTag("adhkar_list").assertExists()
+        val items = rule.onNodeWithTag("adhkar_list").onChildren().fetchSemanticsNodes()
+        assertTrue("قائمة الأذكار فاضية — مفيش صف مرسوم", items.isNotEmpty())
+        rule.onNodeWithTag("adhkar_list").assertExists()
+    }
+
 }
