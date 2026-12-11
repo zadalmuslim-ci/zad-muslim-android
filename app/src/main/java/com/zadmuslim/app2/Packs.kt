@@ -82,7 +82,7 @@ object Packs {
             PackPin.Verdict.ACCEPT -> { }
             PackPin.Verdict.RECORD -> {
                 val m = PackPin.normalise(measured)
-                if (m == null || !runCatching { pinFile.writeText(m) }.isSuccess) {
+                if (m == null || !runCatching { AtomicIo.writeText(pinFile, m) }.isSuccess) {
                     ErrLog.log("PACKS", "no pin and no recorded sha for $name — " + PACK_REFUSED_MARKER); error = PackFault.MANIFEST; f.delete(); return@packTry null
                 }
                 ErrLog.log("PACKS", "no build pin for $name — measured sha recorded beside it")
