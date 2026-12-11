@@ -27,7 +27,10 @@ import kotlin.math.abs
 fun Modifier.nearestItemTap(state: LazyListState, slopPx: Float, onTap: (key: Any?) -> Unit): Modifier =
     pointerInput(state, slopPx) {
         awaitEachGesture {
-            awaitFirstDown(requireUnconsumed = false)
+            val down = awaitFirstDown(requireUnconsumed = false)
+            // 2026-12-11: لو عنصر جوّه الصف خد اللمسة (ضغط كلمة في الآية)، الصف ما بيفتحش نافذته كمان.
+            // من غير السطر ده، اللمسة الواحدة بتفتح نافذتين: معنى الكلمة ونافذة الآية.
+            if (down.isConsumed) return@awaitEachGesture
             val up = waitForUpOrCancellation() ?: return@awaitEachGesture
             val y = up.position.y
             val items = state.layoutInfo.visibleItemsInfo

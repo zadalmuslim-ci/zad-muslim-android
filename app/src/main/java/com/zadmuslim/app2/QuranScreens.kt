@@ -54,6 +54,9 @@ fun SurahScreen() {
     }
     var menu by remember { mutableStateOf<Int?>(null) }
     var toast by remember { mutableStateOf("") }
+    // الكلمة اللي المستخدم ضغط عليها — null معناها مفيش نافذة مفتوحة.
+    var word by remember { mutableStateOf<String?>(null) }
+    var wordAyah by remember { mutableIntStateOf(0) }
     LaunchedEffect(n) { Store.saveLastRead(n) }
     val resume = Store.resume[n]
     // مساحة الصغط: اللمسة بتتحسب على أقرب آية بسماحية ١٠dp من التوكن، والصف بيفضل بارتفاعه المرئى (٢٨dp).
@@ -119,7 +122,7 @@ fun SurahScreen() {
             // المفتاح بقى رقم الآية مش نصها: النص بيتكرر حرفيًا في سور (الرحمن: «فبأي آلاء ربكما تكذبان» ٣١ مرة)،
             // ومفتاح LazyColumn لازم يكون فريد — نص مكرر = استثناء يوقف الشاشة. والرقم كمان هو اللى بيوصّل اللمسة للآية.
             items(s.verses.size, key = { i -> "ay_$i" }) { i ->
-                ZadPageAyah(s.verses[i], i + 1, d, p.ink, tag = "ay_${i + 1}")
+                ZadPageAyah(s.verses[i], i + 1, d, p.ink, tag = "ay_${i + 1}", onWord = { w -> word = w; wordAyah = i + 1 })
             }
             item(key = "nav") {
                 Row(
@@ -148,6 +151,16 @@ fun SurahScreen() {
             }, Modifier.testTag("save_resume")) { Text("حفظ علامة عند هذه الآية") }
         },
         dismissButton = { ZadTextButton({ menu = null }) { Text("إلغاء") } },
+    )
+    val w = word
+    if (w != null) WordMeaningDialog(
+        word = w,
+        onDismiss = { word = null },
+        extraLabel = if (wordAyah > 0) "حفظ علامة عند الآية " + ar(wordAyah) else null,
+        onExtra = {
+            if (wordAyah > 0) toast = Store.setResume(n, wordAyah) ?: "حُفظت العلامة عند الآية " + ar(wordAyah)
+            word = null
+        },
     )
     @Suppress("UNUSED_VARIABLE") val r = resume
 }
