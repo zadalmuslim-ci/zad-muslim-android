@@ -431,7 +431,7 @@ abdfa33dfef0294c1a3d4c060f583b9aa312f0c5188bbc5021d0f72c2d8e1abf  ./app/src/main
 404716bd8fdb7aff951b377e4cb1dfd7d184e363f2f58132a47a154a22ad4ebc  ./app/src/main/java/com/zadmuslim/app2/MushafMap.kt
 bcdfab19fce5ab1d809163a09a3f852b042f48cb41b455c1400c4b8b34372b10  ./app/src/main/java/com/zadmuslim/app2/MushafPack.kt
 dbad5b502ab4a466d9b9e5e4f9500730833e4840f74b2c1a3ab342a3e9994912  ./app/src/main/java/com/zadmuslim/app2/MushafPackImport.kt
-e5a1083e4413280b51f70db1e4f8b755dbab8efd6b927f0490cee9ef370c6a73  ./app/src/main/java/com/zadmuslim/app2/MushafPageImage.kt
+eda64635cdac46ad7842be9eda4877ab9260575af675157cb2ba1831055f6b79  ./app/src/main/java/com/zadmuslim/app2/MushafPageImage.kt
 a9bf2eb2093d13e8b01f997db86234fc65d06ae8cc47c234fab9bc6353fa02e9  ./app/src/main/java/com/zadmuslim/app2/NavShapes.kt
 ef182274888dabbb20a87303f6243f06c080239301aff1a0268792818bd29db6  ./app/src/main/java/com/zadmuslim/app2/NotificationGate.kt
 7d0a3e60345c98c240817b1bb941d1a4bf90d95c9e8a37c2c17c22c14347c2a9  ./app/src/main/java/com/zadmuslim/app2/OemAutostart.kt
@@ -867,6 +867,7 @@ ecf8a241ee39e5534b84f8dea7d8c49598a0cbb69a44b7cf5ea15ae0326bab66  ./app/src/test
 9b6b3af692039bd4bc575931dc49705dad24b43aaf9228e269c88cff4a1ef50e  ./app/src/test/java/com/zadmuslim/app2/MotionBehaviorTest.kt
 5cdb1789f22aee9b739c62fe9fd4da6c1b0dcf1e1749d58b1e8f2c4b0b1eb805  ./app/src/test/java/com/zadmuslim/app2/MushafFlowTest.kt
 06b6ab746affdf490fd38a9e2ed75186abf9671f564f033b7e5d58427ab5ed1a  ./app/src/test/java/com/zadmuslim/app2/MushafPackInstallTest.kt
+a2c6a3665f95f5201a797e185b65ee7f1ed639425e12953bf652c5f8b582735e  ./app/src/test/java/com/zadmuslim/app2/MushafPageCacheTest.kt
 575461a99a8ee4c839875cc33dff0b021552fdd982c44e26059688a16f16280d  ./app/src/test/java/com/zadmuslim/app2/MushafSourceCloseTest.kt
 b770a24efecab3e6beda538a51e70f00f36acf35aafe6bea4bb593e7a8fee5e6  ./app/src/test/java/com/zadmuslim/app2/MushafWordIntegrityTest.kt
 3684daddb0ba667245468985eb710a0c380232f7a8e20b0aee71ddb11d725022  ./app/src/test/java/com/zadmuslim/app2/NavDiagTest.kt

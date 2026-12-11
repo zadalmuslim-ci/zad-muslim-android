@@ -1,7 +1,9 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.util.LruCache
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -11,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -25,6 +28,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * مصدر صفحات المصحف المصوّرة. التنفيذ الحقيقي [PackPageSource] بيقرا من باك ZPK،
@@ -53,6 +58,31 @@ fun <T : MushafPageSource> rememberMushafSource(open: () -> T?): T? {
  * تكبير بإصبعين من ١× لـ٤× مع تحريك، ودبل تاتش بيبدّل بين ١× و٢×.
  * [onZoomChanged] بيبلّغ الأب إن الصفحة مكبّرة عشان يقفل السحب بين الصفحات وقت التكبير.
  */
+/**
+ * نافذة صفحات محدودة — **ممنوع** تحميل ٦٠٤ صفحة.
+ *
+ * قياس على الحزمة الحقيقية (`mushaf_pages.pack`): الصفحة ٦٢٠×١٣٨٣، يعني RGB_565 = ١٬٧١٤٬٩٢٠ بايت
+ * (١٫٦٤ ميجا) وARGB_8888 = ٣٬٤٢٩٬٨٤٠ (٣٫٢٧ ميجا). الـ٦٠٤ كلهم = ١ جيجا (RGB_565) أو ٢ جيجا (ARGB)
+ * ⇒ مستحيل على أي تليفون. النافذة هنا ٣ صفحات (٤٫٩ ميجا بـRGB_565) وLRU بيقفل القديم أول ما الرابع
+ * يدخل. الـbitmaps مابتتعملش recycle يدوي: ممكن تكون لسه معروضة في أنيميشن التقليب، والـGC بيحرّرها.
+ */
+class MushafPageCache(private val pages: Int = WINDOW) : LruCache<Int, Bitmap>(pages) {
+    companion object {
+        /** الصفحة الحالية + واحدة قبلها + واحدة بعدها. */
+        const val WINDOW = 3
+    }
+}
+
+/** بيفكّ صفحة من الباك بـRGB_565 (نص الرام) — القراءة من المصدر، والفك على اللي عنده الكاش. */
+fun decodeMushafPage(source: MushafPageSource, page: Int): Bitmap? {
+    val bytes = source.pageBytes(page) ?: return null
+    val opts = BitmapFactory.Options().apply {
+        inPreferredConfig = Bitmap.Config.RGB_565
+        inScaled = false
+    }
+    return runCatching { BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts) }.getOrNull()
+}
+
 @Composable
 fun MushafPageImage(
     page: Int,
@@ -60,10 +90,11 @@ fun MushafPageImage(
     modifier: Modifier = Modifier,
     paper: Color = Color.White,
     onZoomChanged: (Boolean) -> Unit = {},
+    cache: MushafPageCache? = null,
 ) {
-    val bytes = remember(page) { source.pageBytes(page) }
-    val bitmap = remember(page, bytes) {
-        bytes?.let { runCatching { BitmapFactory.decodeByteArray(it, 0, it.size) }.getOrNull() }
+    val bitmap = remember(page, cache) {
+        val hit = cache?.get(page)
+        if (hit != null && !hit.isRecycled) hit else decodeMushafPage(source, page)?.also { cache?.put(page, it) }
     }
     var scale by remember(page) { mutableFloatStateOf(1f) }
     var offset by remember(page) { mutableStateOf(Offset.Zero) }
@@ -135,6 +166,18 @@ fun MushafPageScreen(
     var dir by remember { mutableStateOf(MotionSpec.Dir.FORWARD) }
     var zoomed by remember { mutableStateOf(false) }
     var dragAccum by remember { mutableFloatStateOf(0f) }
+    /* نافذة ٣ صفحات: الحالية + اللي قبلها + اللي بعدها. التحميل المسبق بره الخيط الرئيسي عشان
+       التقليب ما يستناش ١٠ms فك ترميز في كل مرة، والرابعة بتقفل الأولى (LRU). */
+    val cache = remember(source) { MushafPageCache() }
+    LaunchedEffect(page, source) {
+        withContext(Dispatchers.Default) {
+            for (p in intArrayOf(page + 1, page - 1)) {
+                if (p in 1..source.pageCount && cache.get(p) == null) {
+                    decodeMushafPage(source, p)?.let { cache.put(p, it) }
+                }
+            }
+        }
+    }
 
     Box(
         modifier
@@ -165,6 +208,7 @@ fun MushafPageScreen(
                 source = source,
                 paper = paper,
                 onZoomChanged = { zoomed = it },
+                cache = cache,
             )
         }
         chrome(page)
