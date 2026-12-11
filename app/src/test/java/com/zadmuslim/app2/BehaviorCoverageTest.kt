@@ -29,7 +29,14 @@ class BehaviorCoverageTest {
         "deeds" to "deedsShowsTodaysDateAndTogglingADeedChangesTheStoredLog",
         "ayahNow" to "ayahNowShowsTheMoodVerseAndChangesWithTheMood",
         "ayahComplete" to "ayahCompleteSearchesTheShippedMushaf",
-        "mushafPack" to "mushafPackShowsInstallStateAndOnlyOffersOpenWhenInstalled"
+        "mushafPack" to "mushafPackShowsInstallStateAndOnlyOffersOpenWhenInstalled",
+        // 2026-12-11: تغطية حقيقية للخمسة اللي كانوا على الـbaseline كدين — التست بيتفاعل ويقيس النتيجة.
+        "aboutApp" to "aboutAppShowsItsVersionAndEveryDoorNavigates",
+        "ayahframe" to "ayahframeSelectsAFrameAndKeepsIt",
+        "bigclear" to "bigclearExitsBackToSettings",
+        "gharib" to "gharibSearchFiltersToNothing",
+        "hajj" to "hajjSwitchesTrackAndShowsItsRites",
+        "masjid" to "masjidShowsItsRowsAndBackClosesIt"
     )
     private val ui = File("src/test/java/com/zadmuslim/app2/UiTest.kt").readText()
     // 2026-12-11: الشاشة الموصوفة بتتسجّل بـ`SpecRegistry.of("id")` كمان، وإلا هتتعدّ مش مسجّلة.
