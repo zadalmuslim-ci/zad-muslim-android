@@ -266,9 +266,9 @@ val nonPackageAllowlist = setOf(
     "bundleReleaseClassesToCompileJar", "bundleReleaseClassesToRuntimeJar")
 tasks.matching { (it.name.startsWith("package") || it.name.startsWith("assemble") || it.name.startsWith("bundle"))
     && it.name !in nonPackageAllowlist }
-    .configureEach { doFirst {
+    .configureEach { t -> t.doFirst {
         // ciTest بيتوقّع بمفتاحه المؤقت: غياب مفتاح الإصدار مايوقفوش، وغياب مفتاحه هو اللي يوقفه.
-        if (it.name == "assembleCiTest" || it.name == "packageCiTest") {
+        if (t.name == "assembleCiTest" || t.name == "packageCiTest") {
             ciSigningProblem?.let { m -> throw GradleException("refusing to package ciTest: " + m) }
         } else {
             signingProblem?.let { m -> throw GradleException("refusing to package: " + m) }
