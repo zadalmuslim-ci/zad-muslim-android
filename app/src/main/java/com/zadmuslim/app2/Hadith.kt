@@ -1,0 +1,150 @@
+package com.zadmuslim.app2
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import zadcore.Json
+
+/** Hadith collections (had_bukhari / had_muslim / had_tirmidhi in the pack): window.HAD_X={"name","kits","babs","h":[[num,kit,bab,text]],"src"}; each row gets idx = its position in "h". FailClosed. */
+class HadithBook(val name: String, val src: String, val kits: List<String>, val babs: List<String>, val hadiths: List<HadithRow>) {
+    /** أرقام الحديث المكررة داخل الكتاب نفسه: تكرار في المصدر، يتعلَّم «مكرر في المصدر» وميتصلحش. */
+    val dupNums: Set<Int> by lazy {
+        val seen = HashSet<Int>(); val dup = HashSet<Int>()
+        for (r in hadiths) if (!seen.add(r.num)) dup.add(r.num)
+        dup
+    }
+
+    /** مفتاح الحديث الوحيد = ترتيب الصف داخل الكتاب. رقم الحديث وحده مش مفتاح (٩٢٥٢ صفًا تحت أرقام مكررة). */
+    fun at(i: Int): HadithRow? = hadiths.getOrNull(i)
+
+    /** كل صفوف رقم معيّن، بترتيب الصف. ترجع قائمة كاملة وعمرها ما تختار صف واحد بصمت. */
+    fun byNum(n: Int): List<HadithRow> = hadiths.filter { it.num == n }
+}
+class HadithRow(val idx: Int, val num: Int, val kit: Int, val bab: Int, val text: String)
+
+object Hadiths {
+    private fun num(x: Any?): Int? = zadcore.Jx.int(x)
+    private fun str(x: Any?): String? = zadcore.Jx.str(x)
+    private fun strs(x: Any?): List<String>? {
+        if (x !is List<*>) return null
+        val out = ArrayList<String>()
+        for (s in x) { val v = str(s) ?: return null; out.add(v) }
+        return out
+    }
+
+    /** Parse "window.HAD_X=<json>" out of the pack file text. */
+    fun parse(js: String, varName: String): HadithBook? {
+        val k = js.indexOf("window.$varName=")
+        if (k < 0) return null
+        val root = try { Json(js.substring(k + "window.$varName=".length)).parsePrefix() } catch (e: Exception) { Faults.bad("hadith.parse", Faults.MSG_HADITH, e); return null }
+        if (root !is Map<*, *>) return null
+        val name = str(root["name"]); val src = str(root["src"])
+        val kits = strs(root["kits"]); val babs = strs(root["babs"]); val hs = root["h"]
+        if (name == null || src == null || kits == null || babs == null || hs !is List<*>) return null
+        val rows = ArrayList<HadithRow>(hs.size)
+        for (r in hs) {
+            if (r !is List<*> || r.size < 4) return null
+            val n = num(r[0]); val kit = num(r[1]); val bab = num(r[2]); val t = str(r[3])
+            if (n == null || kit == null || bab == null || t == null) return null
+            rows.add(HadithRow(rows.size, n, kit, bab, t))
+        }
+        return HadithBook(name, src, kits, babs, rows)
+    }
+
+    /** Cheap data-derived name for the screen probe: the file's own "name" field (first key), no full parse. */
+    fun nameOf(js: String): String {
+        val m = Regex("\"name\":\"([^\"]{1,80})\"").find(js.take(2048)) ?: return ""
+        return m.groupValues[1]
+    }
+
+    /** Load one collection from the pack by its js variable name. */
+    fun load(varName: String, file: String): HadithBook? = parse(BookPack.volumeJs(file) ?: "", varName)
+}
+
+private sealed class HadithView {
+    object Kits : HadithView()
+    class Babs(val kit: Int) : HadithView()
+    class List(val kit: Int, val bab: Int) : HadithView()
+    class Text(val kit: Int, val bab: Int, val row: HadithRow) : HadithView()
+}
+
+/** One collection: kits -> babs -> hadiths -> text. Parsed off the main thread (4-5 MB per collection). */
+@Composable
+fun HadithScreen(varName: String, file: String, tag: String) {
+    val d = ZadIdentity.current
+    val p = zadPalette(d)
+
+    var book by remember { mutableStateOf<HadithBook?>(null) }
+    var failed by remember { mutableStateOf(false) }
+    LaunchedEffect(varName) {
+        val b = withContext(Dispatchers.Default) { Hadiths.load(varName, file) }
+        if (b == null) failed = true else book = b
+    }
+    val b = book
+    if (failed) { Text("ملف هذا الكتاب غير متاح الآن", Modifier.testTag("${tag}_missing")); return }
+    if (b == null) { Text("جارٍ التحميل…", Modifier.testTag("${tag}_loading")); return }
+    var view by remember { mutableStateOf<HadithView>(HadithView.Kits) }
+    // فهرس واحد لكل كتاب: مرور واحد على الأحاديث (١٨٩٦ في رياض الصالحين) بدل ما كل بناء
+    // يشيّك كل باب على كل حديث. قبل كده بابلز(0) كانت ٥٦٤٦٦٢ مقارنة في البناء الواحد.
+    val index = remember(b) {
+        val byKitBab = HashMap<Int, HashMap<Int, MutableList<HadithRow>>>()
+        for (r in b.hadiths) byKitBab.getOrPut(r.kit) { HashMap() }.getOrPut(r.bab) { ArrayList() }.add(r)
+        val babsByKit = HashMap<Int, List<Int>>()
+        for ((k, m) in byKitBab) babsByKit[k] = b.babs.indices.filter { it in m }
+        Pair(babsByKit, byKitBab)
+    }
+    val kitCounts = remember(b) { IntArray(b.kits.size) { i -> b.hadiths.count { it.kit == i } } }
+    fun babsOf(kit: Int): List<Int> = index.first[kit] ?: emptyList()
+    fun rowsOf(kit: Int, bab: Int): List<HadithRow> = index.second[kit]?.get(bab) ?: emptyList()
+    when (val cur = view) {
+        is HadithView.Kits -> LazyColumn(Modifier.fillMaxSize()) {
+            item(key = "hdr") {
+                Column {
+                    Text(b.name, style = ZadStyle(ZadIdentity.Role.TITLE, d), modifier = Modifier.testTag("${tag}_name"))
+                    Text(b.src, style = ZadStyle(ZadIdentity.Role.CAPTION, d), modifier = Modifier.testTag("${tag}_src"))
+                }
+            }
+            items(b.kits.size, key = { it }) { i ->
+                ZadListRow(d, p, b.kits[i], "${kitCounts[i]}", tag = "${tag}_kit_$i",
+                    onClick = { view = HadithView.Babs(i) }, showDivider = i != b.kits.size - 1)
+            }
+        }
+        is HadithView.Babs -> Column(Modifier.fillMaxSize()) {
+            ZadTextButton({ view = HadithView.Kits }, Modifier.testTag("${tag}_back")) { Text("الأبواب") }
+            Text(b.kits[cur.kit], style = ZadStyle(ZadIdentity.Role.TITLE, d))
+            val idx = babsOf(cur.kit)
+            LazyColumn {
+                items(idx.size, key = { idx[it] }) { j -> val bab = idx[j]
+                    ZadListRow(d, p, b.babs[bab], tag = "${tag}_bab_$j",
+                        onClick = { view = HadithView.List(cur.kit, bab) }, showDivider = j != idx.size - 1) }
+            }
+        }
+        is HadithView.List -> Column(Modifier.fillMaxSize()) {
+            ZadTextButton({ view = HadithView.Babs(cur.kit) }, Modifier.testTag("${tag}_back2")) { Text("الفصول") }
+            Text(b.babs[cur.bab], style = ZadStyle(ZadIdentity.Role.TITLE, d))
+            val rows = rowsOf(cur.kit, cur.bab)
+            LazyColumn {
+                items(rows.size, key = { rows[it].idx }) { j -> val r = rows[j]
+                    ZadListRow(d, p, r.text.take(90), if (r.num in b.dupNums) "${r.num} · مكرر في المصدر" else "${r.num}", tag = "${tag}_h_$j",
+                        onClick = { view = HadithView.Text(cur.kit, cur.bab, r) }, showDivider = j != rows.size - 1) }
+            }
+        }
+        is HadithView.Text -> HadithTextView(d, p, cur.row, tag, if (cur.row.num in b.dupNums) ar("${cur.row.num}") + " · مكرر في المصدر" else ar("${cur.row.num}")) {
+            view = HadithView.List(cur.kit, cur.bab)
+        }
+    }
+}

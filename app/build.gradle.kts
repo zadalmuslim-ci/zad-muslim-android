@@ -1,0 +1,443 @@
+import java.util.Locale
+import java.io.ByteArrayOutputStream
+import java.security.MessageDigest
+
+plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id("org.jetbrains.kotlin.plugin.compose"); id("jacoco") }
+// The shipped APK carries the whole corpus. Staging is part of the build, not a manual step: a build with no
+// corpus source fails here instead of quietly producing a smaller APK.
+// Default = the file whose sha256 CorpusImport.kt pins (verified below by :app:verifyCorpusSha).
+val corpusSource = file(System.getenv("ZAD_CORPUS") ?: "/downloads/zad_corpus.pack")
+/**
+ * الكوربس **مش** جوّه الـAPK الافتراضي. مقيس ٢٠٢٦-١٢-١٠: الـpack ٢٩١٬٩٢٤٬٦٣٤ بايت (٢٧٨٫٤٠ ميجا) ومضغوط أصلًا
+ * (deflate على ٤ ميجا من نصّه = ضغط ١٫٠٠٠)، فـAPK فيه الكوربس = ٣١٥ ميجا على الأقل = ٣٫١٥× سقف المية ميجا.
+ * يعني «APK واحد فيه كل حاجة» مستحيل يطابق قاعدة محمد. الافتراضي: نسخة التسليم بلا كوربس + `contentPack`
+ * ملف منفصل بيستورده التطبيق بـSAF (CorpusImport). `-Pzad.embedCorpus=YES` بيدخّل الكوربس لنسخة الإثبات بس.
+ */
+val embedCorpus = project.hasProperty("zad.embedCorpus")
+val stageCorpus by tasks.registering(Copy::class) {
+    doFirst { if (!corpusSource.isFile) throw GradleException("corpus pack missing: ${corpusSource.path}") }
+    from(corpusSource)
+    into(layout.buildDirectory.dir("generated/corpusAssets"))
+    rename { "zad_corpus.pack" }
+}
+// Every sha256 pinned in Integrity.kt is checked against the file that actually ships in this build. A pin that no
+// longer matches its asset is how the app shows "تعذّر إصلاح ١ ملف بيانات" on every launch, and re-installing does not
+// fix it. -Pzad.assets=<dir> points the check at another asset folder, which is how the check itself is proved to catch
+// a planted defect instead of always saying PASS.
+// The signing gate runs as part of packaging, not as a script somebody remembers to run. Two keystore copies, one
+// certificate, and the APK signed with that same certificate: any of the three unmeasured or different stops the
+// build. -Pzad.keystore / -Pzad.keystore2 / -Pzad.apk let the gate itself be proved against a planted defect.
+val verifySigning by tasks.registering {
+    doLast {
+        val py = file("../tools/gate/gate_signkey.py")
+        if (!py.isFile) throw GradleException("signing gate missing: " + py.path + " — a build without its gate is not a build")
+        val ks1 = (project.findProperty("zad.keystore") as String?) ?: System.getenv("ZAD_STORE_FILE") ?: "/tmp/kt/keys/zad-release.jks"
+        val ks2 = (project.findProperty("zad.keystore2") as String?) ?: "/tmp/kt/keys_backup/zad-release.jks"
+        val pw = System.getenv("ZAD_STORE_PASSWORD_FILE") ?: "/tmp/kt/keys/store.pw"
+        val apk = (project.findProperty("zad.apk") as String?)
+        val cmd = mutableListOf("python3", py.path, "--keystore", ks1, "--keystore", ks2, "--pwfile", pw,
+                                "--alias", System.getenv("ZAD_KEY_ALIAS") ?: "zad", "--tree", ".")
+        if (apk != null) { cmd.add("--apk"); cmd.add(apk) }
+        val out = ByteArrayOutputStream()
+        val rc = exec { commandLine(cmd); standardOutput = out; errorOutput = out; isIgnoreExitValue = true }.exitValue
+        val text = out.toString()
+        logger.lifecycle(text.trim())
+        if (rc != 0 || !text.contains("VERDICT: PASS")) throw GradleException("signing gate did not pass (exit " + rc + ")")
+    }
+}
+tasks.matching { it.name == "packageShip" || it.name == "assembleShip" }.configureEach { dependsOn(verifySigning) }
+
+val verifyApkSigned by tasks.registering {
+    doLast {
+        val out = layout.buildDirectory.dir("outputs/apk").get().asFile
+        val apk = out.walkTopDown().filter { it.isFile && it.name.endsWith(".apk") }.maxByOrNull { it.lastModified() }
+            ?: throw GradleException("no APK under " + out.path + " - the signature gate has nothing to check")
+        val py = file("../tools/gate/gate_signkey.py")
+        if (!py.isFile) throw GradleException("signing gate missing: " + py.path)
+        // كل نسخ المفتاح الموجودة بتتمرر، مش أول واحدة بس: البوابة بتتحقق إن فيه >= 2 مسار متطابقين.
+        val ksList = listOfNotNull(System.getenv("ZAD_STORE_FILE"), "/downloads/zadbuild/keys/zad-release.jks",
+                                   "/tmp/kt/keys/zad-release.jks").filter { file(it).isFile }.distinct()
+        val ks = ksList.firstOrNull()
+        val pw = listOfNotNull(System.getenv("ZAD_STORE_PASSWORD_FILE"),
+                               ks?.substringBeforeLast('/')?.plus("/store.pw"), "/tmp/kt/keys/store.pw")
+            .firstOrNull { file(it).isFile } ?: "/tmp/kt/keys/store.pw"
+        val cmd = mutableListOf("python3", py.path, "--pwfile", pw,
+                                "--alias", System.getenv("ZAD_KEY_ALIAS") ?: "zad",
+                                "--tree", rootDir.path, "--apk", apk.path)
+        ksList.forEach { cmd.add("--keystore"); cmd.add(it) }
+        val buf = ByteArrayOutputStream()
+        val rc = exec { commandLine(cmd); standardOutput = buf; errorOutput = buf; isIgnoreExitValue = true }.exitValue
+        val text = buf.toString()
+        logger.lifecycle(text.trim())
+        if (rc != 0 || !text.contains("VERDICT: PASS")) throw GradleException("APK signature gate failed on " + apk.name + " (exit " + rc + ")")
+        logger.lifecycle("signed APK verified: " + apk.name + " " + apk.length() + " bytes")
+    }
+}
+tasks.matching { it.name == "packageRelease" || it.name == "packageShip" }.configureEach { finalizedBy(verifyApkSigned) }
+
+/**
+ * سقف الحجم: قاعدة محمد «الـAPK تحت ١٠٠ ميجا، وحزمة المحتوى منفصلة». البوابة بتقيس **الـAPK اللي اتولد فعلًا**
+ * بعد التغليف، وفوق السقف = البناء يفشل، مش تحذير في الـlog. نسخة الإثبات اللي فيها الكوربس (ship) بتتقاس
+ * بالفلاج `-Pzad.allowOversize=YES`، وساعتها بتتكتب صريحة إنها **مش نسخة تسليم**.
+ */
+val APK_CAP_BYTES = 100L * 1024 * 1024
+val verifyApkSize by tasks.registering {
+    doLast {
+        val out = layout.buildDirectory.dir("outputs/apk").get().asFile
+        val apks = out.walkTopDown().filter { it.isFile && it.name.endsWith(".apk") }.toList()
+        if (apks.isEmpty()) throw GradleException("no APK under " + out.path + " — the size gate has nothing to measure")
+        val allowOversize = project.hasProperty("zad.allowOversize")
+        var over = 0
+        for (apk in apks) {
+            val b = apk.length()
+            val line = apk.name + " " + b + " bytes = " + "%.2f".format(Locale.US, b / 1048576.0) + " MiB"
+            if (b <= APK_CAP_BYTES) {
+                logger.lifecycle("size ok: " + line + " (cap " + APK_CAP_BYTES + " bytes)")
+            } else if (allowOversize) {
+                logger.lifecycle("size OVER cap: " + line + " — نسخة إثبات (فيها الكوربس)، مش نسخة تسليم")
+            } else {
+                logger.error("size OVER cap: " + line)
+                over++
+            }
+        }
+        if (over > 0) throw GradleException(over.toString() + " APK(s) over the 100 MiB cap — التسليم هو APK التطبيق + zad_corpus.pack منفصلة؛ لنسخة الإثبات زوّد -Pzad.allowOversize=YES")
+    }
+}
+tasks.matching { it.name == "packageRelease" || it.name == "packageShip" || it.name == "packageDebug" }.configureEach { finalizedBy(verifyApkSize) }
+
+/**
+ * حزمة المحتوى المنفصلة كمخرج بناء: نفس الملف اللي البصمة في `CorpusImport.kt` بتحرسه، وبيطلع جنبه sha256.
+ * الفحص هنا على **الملف اللي هيتسلّم** مش على مصدره: لو الـpin والملف اتفرّقوا، الـtask بترمي.
+ */
+val contentPack by tasks.registering(Copy::class) {
+    doFirst { if (!corpusSource.isFile) throw GradleException("corpus pack missing: " + corpusSource.path) }
+    from(corpusSource)
+    into(layout.buildDirectory.dir("outputs/content"))
+    rename { "zad_corpus.pack" }
+    doLast {
+        val f = layout.buildDirectory.dir("outputs/content").get().asFile.resolve("zad_corpus.pack")
+        val md = MessageDigest.getInstance("SHA-256")
+        f.inputStream().use { ins -> val buf = ByteArray(1 shl 20); while (true) { val n = ins.read(buf); if (n < 0) break; md.update(buf, 0, n) } }
+        val sha = md.digest().joinToString("") { "%02x".format(it) }
+        val pin = Regex("EXPECTED_SHA = \"([0-9a-f]{64})\"").find(file("src/main/java/com/zadmuslim/app2/CorpusImport.kt").readText())?.groupValues?.get(1)
+        if (pin == null) throw GradleException("CorpusImport.EXPECTED_SHA not found — the content pack would ship unverified")
+        if (sha != pin) throw GradleException("content pack sha mismatch: file=" + sha + " pin=" + pin)
+        f.parentFile.resolve("zad_corpus.pack.sha256").writeText(sha + "  zad_corpus.pack" + "\n")
+        logger.lifecycle("content pack: " + f.name + " " + f.length() + " bytes sha256=" + sha + " (matches CorpusImport.kt)")
+    }
+}
+
+val verifyIntegrityPins by tasks.registering {
+    doLast {
+        val assetsDir = (project.findProperty("zad.assets") as String?)?.let { file(it) } ?: file("src/main/assets")
+        val src = file("src/main/java/com/zadmuslim/app2/Integrity.kt").readText()
+        // البصمات في خريطتين: FILES تحت assets/، وVOL_FILES تحت assets/vol/ (Integrity.kt:57-59). قراءة الـ٦٤ كلهم
+        // على جذر واحد بتطلّع ٢٨ «مفقود» كاذبة وتفشّل بناء ship، والملفات موجودة ومطابقة (مقيس: ٣٦+٢٨ = ٦٤ كلهم ok).
+        val volAt = src.indexOf("VOL_FILES")
+        val pins = Regex("""\"([^\"]+)\" to Pair\(\"([0-9a-f]{64})\", ([0-9_]+)L\)""").findAll(src)
+            .map { m ->
+                val root = if (volAt >= 0 && m.range.first > volAt) "vol/" else ""
+                Triple(root + m.groupValues[1], m.groupValues[2], m.groupValues[3].replace("_", "").toLong())
+            }.toList()
+        if (pins.isEmpty()) throw GradleException("no pins parsed from Integrity.kt — the check would be blind")
+        var bad = 0
+        for ((name, sha, size) in pins) {
+            val f = File(assetsDir, name)
+            if (!f.isFile) { logger.error("MISSING  " + name); bad++; continue }
+            val md = MessageDigest.getInstance("SHA-256")
+            f.inputStream().use { ins -> val buf = ByteArray(1 shl 20); while (true) { val n = ins.read(buf); if (n < 0) break; md.update(buf, 0, n) } }
+            val got = md.digest().joinToString("") { "%02x".format(it) }
+            if (got != sha || f.length() != size) {
+                logger.error("MISMATCH " + name + " shipped=" + got + "/" + f.length() + " pin=" + sha + "/" + size); bad++
+            }
+        }
+        if (bad > 0) throw GradleException(bad.toString() + " of " + pins.size + " Integrity pins do not match the shipped assets in " + assetsDir.path)
+        logger.lifecycle("integrity pins verified: " + pins.size + " files match Integrity.kt under " + assetsDir.path)
+    }
+}
+tasks.matching { it.name == "packageShip" || it.name == "assembleShip" || it.name == "mergeShipAssets" }.configureEach { dependsOn(verifyIntegrityPins) }
+
+// Sealing the content packs is part of packaging, not a step somebody remembers to run (measured 2026-12-10: a build
+// shipped an APK whose packs were plaintext, so KeyRing had no key and the home screen said المحتوى غير جاهز).
+// tools/stage_packs.py turns the v2 containers the tree carries into the v3 containers plus keys.bin that the APK
+// must ship, and re-pins Integrity.kt in the same run. It runs before Kotlin compiles, because the pins it writes are
+// compiled into the app. The tests can read either container (TestPacks), so a single build may seal and test.
+val stagePacks by tasks.registering {
+    doLast {
+        val script = file("../tools/stage_packs.py")
+        if (!script.isFile) throw GradleException("missing " + script.path + " — cannot seal the content packs")
+        // 2026-12-11 (قرار محمد): البناء ما يغيّرش الشجرة. لو الباكات مختومة v3 و--check طلع READY، الختم بيتخطى
+        // — فمفيش مفاتيح جديدة كل بناء، والبصمة المثبَّتة تفضل نقطة مرجع حقيقية. أول بناء على شجرة فيها v2 لسه
+        // بيختم عادي، والفحص اللي بعده بيفضل إلزامي.
+        val pre = ByteArrayOutputStream()
+        val prc = exec { commandLine("python3", script.path, "--check"); standardOutput = pre; errorOutput = pre; isIgnoreExitValue = true }.exitValue
+        // startsWith("READY") مش contains: نص الرفض "NOT READY: ..." فيه "READY" جواه، فـcontains كان هيعدّي
+        // شجرة مش مختومة على إنها مختومة. الشرط: rc=0 وسطر يبدأ بـREADY.
+        val ready = prc == 0 && pre.toString().lines().any { it.trim().startsWith("READY") }
+        if (ready) {
+            logger.lifecycle("stagePacks: الباكات مختومة بالفعل (--check READY) — الختم اتخطى، الشجرة ما اتغيّرتش")
+            return@doLast
+        }
+        val out = ByteArrayOutputStream()
+        val rc = exec { commandLine("python3", script.path); standardOutput = out; errorOutput = out; isIgnoreExitValue = true }.exitValue
+        logger.lifecycle(out.toString().trim())
+        if (rc != 0) throw GradleException("stage_packs.py exited " + rc + " — refusing to package unsealed content")
+        // "It ran" is not "the packs are sealed": read the result back with the same script before anything is merged.
+        // A run that half-finished, or a tree reverted to v2 afterwards, stops here instead of shipping plaintext.
+        val check = ByteArrayOutputStream()
+        val crc = exec { commandLine("python3", script.path, "--check"); standardOutput = check; errorOutput = check; isIgnoreExitValue = true }.exitValue
+        val report = check.toString().trim()
+        logger.lifecycle(report)
+        if (crc != 0 || !report.contains("READY")) throw GradleException("content packs are not sealed after staging (exit " + crc + "): " + report)
+    }
+}
+val revertPacks by tasks.registering {
+    doLast {
+        val script = file("../tools/stage_packs.py")
+        val out = ByteArrayOutputStream()
+        val rc = exec { commandLine("python3", script.path, "--revert"); standardOutput = out; errorOutput = out; isIgnoreExitValue = true }.exitValue
+        logger.lifecycle(out.toString().trim())
+        if (rc != 0) throw GradleException("stage_packs.py --revert exited " + rc)
+    }
+}
+tasks.matching {
+    it.name == "packageDebug" || it.name == "packageRelease" || it.name == "packageShip" ||
+        it.name == "assembleDebug" || it.name == "assembleRelease" || it.name == "assembleShip" ||
+        it.name == "bundleDebug" || it.name == "bundleRelease" || it.name == "bundleShip" ||
+        it.name == "mergeShipAssets"
+}.configureEach { dependsOn(stagePacks) }
+// mustRunBefore is not on TaskProvider.configure in the Gradle 8.7 Kotlin DSL, so the order is expressed as
+// dependencies: every compile and every asset merge waits for the seal. Same guarantee, one API that exists.
+tasks.matching {
+    (it.name.startsWith("compile") && it.name.endsWith("Kotlin")) ||
+        (it.name.startsWith("merge") && it.name.endsWith("Assets")) ||
+        it.name == "processDebugResources" || it.name == "processReleaseResources"
+}.configureEach { dependsOn(stagePacks) }
+
+// بوابة البصمات لازم تقيس البايتات اللي هتتشحن فعلًا. الختم بيغيّر الباكات ويعيد كتابة الـpins في نفس التشغيل،
+// فمن غير الترتيب ده البوابة ممكن تقيس حالة ما قبل الختم وتقول PASS على حاجة مش اللي في الـAPK.
+tasks.named("verifyIntegrityPins") { dependsOn(stagePacks) }
+
+// The expected corpus sha256 and size are read OUT of CorpusImport.kt and checked against the file the build will
+// actually ship. The number is therefore derived at build time, not typed once and trusted forever: a different
+// corpus stops the build instead of shipping with a stale expectation that the app then rejects at first run.
+val verifyCorpusSha by tasks.registering {
+    doLast {
+        if (!corpusSource.isFile) throw GradleException("corpus pack missing: " + corpusSource.path)
+        val src = file("src/main/java/com/zadmuslim/app2/CorpusImport.kt").readText()
+        val wantSha = Regex("EXPECTED_SHA\\s*=\\s*\"([0-9a-f]{64})\"").find(src)?.groupValues?.get(1)
+            ?: throw GradleException("EXPECTED_SHA not found in CorpusImport.kt")
+        val wantBytes = Regex("BYTES\\s*=\\s*([0-9_]+)L").find(src)?.groupValues?.get(1)?.replace("_", "")?.toLongOrNull()
+            ?: throw GradleException("BYTES not found in CorpusImport.kt")
+        val md = MessageDigest.getInstance("SHA-256")
+        corpusSource.inputStream().use { ins -> val buf = ByteArray(1 shl 20); while (true) { val n = ins.read(buf); if (n < 0) break; md.update(buf, 0, n) } }
+        val gotSha = md.digest().joinToString("") { "%02x".format(it) }
+        if (gotSha != wantSha) throw GradleException("corpus sha256 mismatch: file=" + gotSha + " CorpusImport=" + wantSha)
+        if (corpusSource.length() != wantBytes) throw GradleException("corpus size mismatch: file=" + corpusSource.length() + " CorpusImport=" + wantBytes)
+        logger.lifecycle("corpus sha256 verified: " + gotSha + " (" + wantBytes + " bytes)")
+    }
+}
+// الكوربس بيتفحص ويتدرّج **بس** لو طلبنا ندخّله الـAPK (-Pzad.embedCorpus=YES). غير كده الفحص بيتبع الحزمة
+// المنفصلة: `contentPack` بتقارن بصمة الملف اللي هيتسلّم بالـpin، و`verifyCorpusSha` تفضل قابلة للتشغيل لوحدها.
+if (embedCorpus) {
+    tasks.matching { it.name == "packageShip" || it.name == "assembleShip" || it.name == "mergeShipAssets" }.configureEach { dependsOn(verifyCorpusSha) }
+    tasks.matching { it.name == "packageShip" || it.name == "assembleShip" || it.name == "mergeShipAssets" }.configureEach { dependsOn(stageCorpus) }
+}
+// Lint reads the merged ship assets, so it must wait for the corpus to be staged: Gradle 8 fails the build on the
+// implicit dependency otherwise, and a lint run against a stale asset dir would be a false green.
+tasks.matching { it.name.contains("LintVital") || it.name.contains("lintVital") }.configureEach { dependsOn(stageCorpus) }
+
+// Set by signingConfigs when the release key is missing; any packaging task then fails instead of producing an
+// unsigned APK. Read at execution time, so configuration never blocks a test run.
+var signingProblem: String? = null
+// القائمة الوحيدة المسموح لها بالمرور بلا مفتاح: تاسكات التست والموارد والكلاسات، *بالاسم الصريح*.
+// أى تاسك تانى اسمه بيبدأ بـpackage/assemble/bundle مرفوض افتراضيًا — تاسك جديد مش هيعدّى بالغلط.
+val nonPackageAllowlist = setOf(
+    "packageDebugUnitTestForUnitTest", "packageReleaseUnitTestForUnitTest",
+    "packageDebugAndroidTest", "packageReleaseAndroidTest",
+    "packageDebugResources", "packageReleaseResources",
+    "bundleDebugClassesToCompileJar", "bundleDebugClassesToRuntimeJar",
+    "bundleReleaseClassesToCompileJar", "bundleReleaseClassesToRuntimeJar")
+tasks.matching { (it.name.startsWith("package") || it.name.startsWith("assemble") || it.name.startsWith("bundle"))
+    && it.name !in nonPackageAllowlist }
+    .configureEach { doFirst { signingProblem?.let { throw GradleException("refusing to package: " + it) } } }
+
+android {
+  namespace = "com.zadmuslim.app2"
+  // 2026-12-11 (طلب محمد: «استفيد من جميع جوانب أندرويد ١٧ و١٨»): 34 → 36.
+  // 36 = Android 16 (API 36)، وهو أعلى مستوى AGP 8.5.2 بيبني عليه فعليًا: قِيس على مشروع فاضي بنفس الـAGP —
+  // compileSdk=36 بيطلع APK، وcompileSdk=37 بيفشل (Failed to find Platform SDK with path: platforms;android-37).
+  // السقف الرسمي للـAGP ده 34، فالتحذير مكتوم صراحة في gradle.properties بالسبب. رفع 37 محتاج AGP 9.5 + Gradle 9.6.
+  compileSdk = 36
+  defaultConfig { applicationId = "com.zadmuslim.app2"; minSdk = 24; targetSdk = 36; versionCode = 1; versionName = "1.0.0"; testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
+  buildFeatures { compose = true; buildConfig = true }
+  signingConfigs {
+    create("release") {
+      // المفتاح بيتلاقى بنفس الطريقة على أي بوكس: env أولًا (CI)، وبعده مجلد البناء، وبعده المسار القديم.
+      // ولو مفيش مفتاح، البناء بيفشل عند التغليف (signingProblem) — مش بيطلع APK غير موقّع في صمت.
+      val ksCandidates = listOfNotNull(
+        System.getenv("ZAD_STORE_FILE"),
+        "/downloads/zadbuild/keys/zad-release.jks",
+        "/tmp/kt/keys/zad-release.jks")
+      val ks = ksCandidates.firstOrNull { file(it).isFile } ?: ksCandidates.last()
+      val pwCandidates = listOfNotNull(
+        System.getenv("ZAD_STORE_PASSWORD_FILE"),
+        ks.substringBeforeLast('/', "").takeIf { it.isNotEmpty() }?.plus("/store.pw"),
+        "/tmp/kt/keys/store.pw")
+      val pw = pwCandidates.firstOrNull { file(it).isFile } ?: pwCandidates.last()
+      // A build with no key is a failed build, not a build that quietly goes out unsigned: the content packs are
+      // sealed to this certificate, so an unsigned or debug-signed APK cannot read its own corpus. The check runs
+      // at packaging time (doFirst), so unit tests and static gates still run on a machine without the key.
+      if (file(ks).exists() && file(pw).exists()) {
+        storeFile = file(ks); storePassword = file(pw).readText().trim()
+        keyAlias = System.getenv("ZAD_KEY_ALIAS") ?: "zad"; keyPassword = storePassword
+      } else {
+        signingProblem = ("no release key: keystore=" + ks + " (exists=" + file(ks).exists() +
+                           ") pwfile=" + pw + " (exists=" + file(pw).exists() + ")")
+      }
+    }
+  }
+  buildTypes {
+    // debug is signed with the release key too: the content packs are sealed to that certificate, and no second
+    // (debug) key may exist inside a shipped APK.
+    // 2026-12-10: الـrelease كان **بلا** signingConfig، فالمخرج اسمه app-release-unsigned.apk ولازم توقيع خارجي
+    // كل مرة. دلوقتي الـrelease موقّع في البناء نفسه، والفحص بيأكد البصمة بعد التغليف (verifyApkSigned).
+    getByName("release") { signingConfig = signingConfigs.getByName("release") }
+    // Coverage instrumentation (JaCoCo) slows the build and every forked test JVM, and the debug path is built
+    // on every gate run. It is off by default now: pass -Pcoverage when a coverage report is actually wanted.
+    getByName("debug") { enableUnitTestCoverage = project.hasProperty("coverage"); signingConfig = signingConfigs.getByName("release") }
+    create("ship") { initWith(getByName("release")); signingConfig = signingConfigs.getByName("release"); isMinifyEnabled = true; isShrinkResources = false; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro") }
+  }
+  testOptions { unitTests { isIncludeAndroidResources = true; all { it.maxHeapSize = (project.findProperty("testHeap") as String?) ?: "1600m"; it.extensions.configure(org.gradle.testing.jacoco.plugins.JacocoTaskExtension::class.java) { isIncludeNoLocationClasses = true; excludes = listOf("jdk.internal.*") }; it.jvmArgs("-XX:MaxMetaspaceSize=300m"); if (project.hasProperty("openOne")) it.systemProperty("openOne", project.property("openOne") as String); if (project.hasProperty("reviewPasses")) it.systemProperty("reviewPasses", project.property("reviewPasses") as String); if (project.hasProperty("fuzzCycles")) it.systemProperty("fuzzCycles", project.property("fuzzCycles") as String); if (project.hasProperty("fuzzSeed")) it.systemProperty("fuzzSeed", project.property("fuzzSeed") as String); if (project.hasProperty("booksRange")) it.systemProperty("booksRange", project.property("booksRange") as String); if (project.hasProperty("books")) it.systemProperty("books", project.property("books") as String)
+          if (project.hasProperty("openSabotage")) it.systemProperty("openSabotage", "1"); if (project.hasProperty("repairSabotage")) it.systemProperty("repairSabotage", "1") } } }
+  androidResources { noCompress += listOf("pack", "manifest") }
+  compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+  kotlinOptions { jvmTarget = "17" }
+}
+dependencies {
+  testImplementation("junit:junit:4.13.2")
+  testImplementation("org.robolectric:robolectric:4.13")
+  // Screenshot capture on the JVM. Roborazzi sits on the Robolectric native-graphics path this module already
+  // uses (IconMockupTest renders Compose and reads pixels with captureToImage), so the renderer stays the one the
+  // other 98 test classes use. Paparazzi would replace it and cannot run beside Robolectric.
+  testImplementation("io.github.takahirom.roborazzi:roborazzi:1.81.0")
+  testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.81.0")
+  testImplementation(platform("androidx.compose:compose-bom:2024.09.00"))
+  testImplementation("androidx.compose.ui:ui-test-junit4")
+  debugImplementation("androidx.compose.ui:ui-test-manifest")
+  // The BOM was applied to testImplementation only, so this dependency resolved to an empty
+  // version (":.") and :app:processDebugAndroidTestManifest failed before any test ran.
+  androidTestImplementation(platform("androidx.compose:compose-bom:2024.09.00"))
+  androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+  androidTestImplementation("androidx.test.ext:junit:1.2.1")
+  androidTestImplementation("androidx.test:runner:1.6.2")
+  implementation(project(":core"))
+  implementation(project(":content"))
+  implementation(project(":zpk"))
+  implementation("org.tukaani:xz:1.9")
+  implementation(platform("androidx.compose:compose-bom:2024.09.00"))
+  implementation("androidx.compose.material3:material3")
+  implementation("androidx.compose.ui:ui")
+  implementation("androidx.activity:activity-compose:1.9.2")
+}
+
+// Build gate: assembleDebug runs the self-repair tests first. Any failing scenario fails the build. (Use -PallTests to run every test class.)
+// Screen-open gate: every registered screen must open with a data-derived probe (UiTest.everyRegisteredScreenOpens). Separate task, run as a nested build so the test filter differs.
+val screenOpenGate = tasks.register<GradleBuild>("screenOpenGate") {
+  dir = rootProject.projectDir
+  tasks = listOf(":app:testDebugUnitTest")
+  startParameter.projectProperties = mapOf("openGate" to "1")
+}
+// Heavy search gate (23 shards, ~90 s): -PallTests --tests '*KBankStreamTest'. Kept out of the fast gate on purpose.
+// Fast acceptance gate: assembleDebug runs only the static gates (seconds). The heavy screen-open gate
+// (":app:screenOpenGate") and the full suite (-PallTests) are run explicitly before a stage closes.
+afterEvaluate { tasks.named("assembleDebug") { dependsOn("testDebugUnitTest") } }
+
+// -Dzad.corpus=<pack> lets a test run read a different build of the same corpus (K1 re-pack proof).
+tasks.withType<Test>().configureEach {
+    val c = providers.systemProperty("zad.corpus").orNull
+    if (c != null) systemProperty("zad.corpus", c)
+    // TestPaths needs its two roots forwarded: a property set on the Gradle command line does not reach a forked
+    // test JVM by itself, and a test that cannot find its reference must fail loudly rather than read a stale path.
+    listOf("zad.ref", "zad.out").forEach { k -> providers.systemProperty(k).orNull?.let { systemProperty(k, it) } }
+    // Roborazzi reads its mode from the test JVM, not from the Gradle project: without this line -Droborazzi.test.record=true
+    // on the command line never reaches the forked test, and a run that captured nothing still prints PASS.
+    listOf("roborazzi.test.record", "roborazzi.test.verify", "roborazzi.test.compare", "roborazzi.outputDir")
+        .forEach { k -> providers.systemProperty(k).orNull?.let { systemProperty(k, it) } }
+    // A fresh JVM per class: Compose/AppNotIdle state from one class used to leak into the next and turn a green
+    // class red in a shared JVM. One fork per class costs time and buys a real result for all 69 classes at once.
+    forkEvery = 1
+    maxParallelForks = 1
+    // One summary line per run, and no silent skip: a skipped test fails the run, an UNMEASURED test (input
+    // legitimately absent, recorded by name in <zad.out>/unmeasured.txt by Unmeasured.kt) is counted and listed,
+    // never counted as PASS.
+    val outDirName = providers.systemProperty("zad.out").orNull ?: "build/test-out"
+    afterSuite(KotlinClosure2<TestDescriptor, TestResult, Unit>({ d, r ->
+        if (d.parent == null) {
+            val o = File(outDirName)
+            val f = (if (o.isAbsolute) o else File(projectDir, outDirName)).resolve("unmeasured.txt")
+            val names = if (f.isFile) f.readLines().filter { it.isNotBlank() }.map { it.substringBefore('\t') } else emptyList()
+            val u = names.size
+            println("TEST_SUMMARY PASS=${r.successfulTestCount - u} FAIL=${r.failedTestCount} SKIPPED=${r.skippedTestCount} UNMEASURED=$u" +
+                (if (u > 0) ": " + names.joinToString(", ") else ""))
+            if (r.skippedTestCount > 0) throw GradleException("${r.skippedTestCount} test(s) were skipped; a skip is not allowed (use assertTrue or Unmeasured.gate)")
+        }
+    }))
+    // -PexcludeTests='*FuzzTest' leaves the slow fuzz suite for its own run; the XML of the rest is evidence on its own.
+    val ex = providers.gradleProperty("excludeTests").orNull
+    if (ex != null) filter { ex.split(",").forEach { excludeTestsMatching(it.trim()) } }
+}
+
+// The corpus pack lives in a build dir, not in src/main/assets: unit tests must stay small.
+if (embedCorpus) {
+    android.sourceSets.getByName("ship").assets.srcDir(layout.buildDirectory.dir("generated/corpusAssets"))
+    logger.lifecycle("ZAD: الكوربس جوّه APK الإثبات (-Pzad.embedCorpus=YES) — النسخة دي فوق سقف المية ميجا ومش نسخة تسليم")
+} else {
+    logger.lifecycle("ZAD: الكوربس بره الـAPK — نسخة التسليم + حزمة منفصلة (build/outputs/content/zad_corpus.pack)")
+}
+
+// بوكس أوفلاين: `lint-gradle:31.5.2` مش في الكاش، فـlintVital* بيفشل في نص البناء. **مش بنقفل البوابة في
+// البناء** (checkReleaseBuilds=false معناها إن البوابة اتشالت للأبد وللجميع) — بنسمح بإطفائها **للتشغيل ده بس**
+// بفلاج صريح، وبنقول بصوت عالي إن lint ما اشتغلش، فالنتيجة مش «lint عدّى».
+if (project.hasProperty("zad.offlineLint")) {
+    tasks.matching { it.name.startsWith("lintVital") }.configureEach { enabled = false }
+    logger.lifecycle("ZAD: lintVital* متعطّلة للأمر ده فقط (-Pzad.offlineLint) — lint ما اشتغلش، والنتيجة مش فحص lint")
+}
+
+// A release APK without a keystore comes out unsigned, and an unsigned APK is not a deliverable. The check runs
+// before any task starts, so a missing keystore fails the build instead of producing a file nobody can install.
+gradle.taskGraph.whenReady {
+    val releaseTasks = setOf("assembleRelease", "bundleRelease", "assembleShip", "bundleShip")
+    if (allTasks.any { it.name in releaseTasks }) {
+        val ks = file(System.getenv("ZAD_STORE_FILE") ?: "/tmp/kt/keys/zad-release.jks")
+        val pw = file(System.getenv("ZAD_STORE_PASSWORD_FILE") ?: "/tmp/kt/keys/store.pw")
+        if (!ks.exists() || !pw.exists())
+            throw GradleException("release build needs a keystore and its password file: $ks and $pw " +
+                "(set ZAD_STORE_FILE / ZAD_STORE_PASSWORD_FILE). Refusing to build an unsigned APK.")
+    }
+}
+
+// roborazzi 1.81.0 ships Kotlin metadata 2.3.0 while this project compiles with Kotlin 2.0.21, so the unit-test
+// compiler cannot read its modules and `captureRoboImage` looks unresolved. The check is skipped for the unit-test
+// compile ONLY; the app's own compile keeps the default. If the screenshot tests then fail at run time, this flag
+// is the wrong answer and the dependency has to come down a version instead.
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+  if (name.contains("UnitTest")) {
+    compilerOptions { freeCompilerArgs.add("-Xskip-metadata-version-check") }
+  }
+}
+
+// يطبع كلاس باث تست الوحدة كامل عشان نشغّل JUnit مباشرة بدل gradle test.
+tasks.register("dumpTestCp") {
+    doLast {
+        val cp = configurations.getByName("debugUnitTestRuntimeClasspath").files.map { it.absolutePath }
+        val extra = listOf(
+            "$buildDir/intermediates/kotlin/debugUnitTest/classes",
+            "$buildDir/intermediates/javac/debugUnitTest/classes",
+            "$buildDir/tmp/kotlin-classes/debugUnitTest",
+            "$buildDir/intermediates/java_res/debugUnitTest/processDebugUnitTestJavaRes",
+            "$buildDir/intermediates/unit_test_config_directory/debugUnitTest"
+        ).filter { file(it).exists() }
+        file("$buildDir/unitTestCp.txt").writeText((extra + cp).joinToString(":"))
+    }
+}

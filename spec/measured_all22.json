@@ -1,0 +1,1762 @@
+[
+ {
+  "id": 1,
+  "name": "الزمرد",
+  "mode": "light",
+  "file": "01_الزمرد_فاتح.png",
+  "worst": 5.05,
+  "fails": [],
+  "meas": [
+   {
+    "pair": "title",
+    "ok": true,
+    "note": "",
+    "ratio": 16.68,
+    "med": 16.68,
+    "p10": 2.67,
+    "small": false,
+    "ink": "#141A18",
+    "cov": 0.05
+   },
+   {
+    "pair": "sub",
+    "ok": true,
+    "note": "",
+    "ratio": 6.54,
+    "med": 6.59,
+    "p10": 1.5,
+    "small": true,
+    "ink": "#545B58",
+    "cov": 0.037
+   },
+   {
+    "pair": "card-accent",
+    "ok": true,
+    "note": "",
+    "ratio": 5.31,
+    "med": 5.31,
+    "p10": 2.71,
+    "small": false,
+    "ink": "#22774D",
+    "cov": 0.198
+   },
+   {
+    "pair": "card-body",
+    "ok": true,
+    "note": "",
+    "ratio": 6.38,
+    "med": 6.44,
+    "p10": 1.47,
+    "small": true,
+    "ink": "#545B58",
+    "cov": 0.119
+   },
+   {
+    "pair": "cta-label",
+    "ok": true,
+    "note": "",
+    "ratio": 5.05,
+    "med": 5.05,
+    "p10": 1.51,
+    "small": true,
+    "ink": "#22774D",
+    "cov": 0.014
+   }
+  ],
+  "token_min": 5.22,
+  "fixes": [],
+  "tokens": {
+   "bgTop": "#F5FAF7",
+   "bgBottom": "#EEF6F2",
+   "surface": "#E8F3ED",
+   "accent": "#22774D",
+   "accentInk": "#22774D",
+   "ctaFill": "#22774D",
+   "onAccent": "#FFFFFF",
+   "accentOnSurface": "#22774D",
+   "text": "#141A18",
+   "muted": "#545B58",
+   "blob": "#22774D"
+  }
+ },
+ {
+  "id": 2,
+  "name": "الزيتون",
+  "mode": "light",
+  "file": "02_الزيتون_فاتح.png",
+  "worst": 4.97,
+  "fails": [],
+  "meas": [
+   {
+    "pair": "title",
+    "ok": true,
+    "note": "",
+    "ratio": 16.77,
+    "med": 16.77,
+    "p10": 2.64,
+    "small": false,
+    "ink": "#141A18",
+    "cov": 0.05
+   },
+   {
+    "pair": "sub",
+    "ok": true,
+    "note": "",
+    "ratio": 6.55,
+    "med": 6.59,
+    "p10": 1.5,
+    "small": true,
+    "ink": "#565B56",
+    "cov": 0.037
+   },
+   {
+    "pair": "card-accent",
+    "ok": true,
+    "note": "",
+    "ratio": 5.21,
+    "med": 5.21,
+    "p10": 2.61,
+    "small": false,
+    "ink": "#597326",
+    "cov": 0.198
+   },
+   {
+    "pair": "card-body",
+    "ok": true,
+    "note": "",
+    "ratio": 6.41,
+    "med": 6.45,
+    "p10": 1.47,
+    "small": true,
+    "ink": "#565B56",
+    "cov": 0.119
+   },
+   {
+    "pair": "cta-label",
+    "ok": true,
+    "note": "",
+    "ratio": 4.97,
+    "med": 4.97,
+    "p10": 1.49,
+    "small": true,
+    "ink": "#597326",
+    "cov": 0.014
+   }
+  ],
+  "token_min": 5.12,
+  "fixes": [],
+  "tokens": {
+   "bgTop": "#F8FAF5",
+   "bgBottom": "#F3F6EE",
+   "surface": "#EFF3E8",
+   "accent": "#597326",
+   "accentInk": "#597326",
+   "ctaFill": "#597326",
+   "onAccent": "#FFFFFF",
+   "accentOnSurface": "#597326",
+   "text": "#141A18",
+   "muted": "#565B56",
+   "blob": "#597326"
+  }
+ },
+ {
+  "id": 3,
+  "name": "النيل",
+  "mode": "light",
+  "file": "03_النيل_فاتح.png",
+  "worst": 6.39,
+  "fails": [],
+  "meas": [
+   {
+    "pair": "title",
+    "ok": true,
+    "note": "",
+    "ratio": 16.51,
+    "med": 16.51,
+    "p10": 2.67,
+    "small": false,
+    "ink": "#141A18",
+    "cov": 0.05
+   },
+   {
+    "pair": "sub",
+    "ok": true,
+    "note": "",
+    "ratio": 6.53,
+    "med": 6.54,
+    "p10": 1.49,
+    "small": true,
+    "ink": "#545A5A",
+    "cov": 0.037
+   },
+   {
+    "pair": "card-accent",
+    "ok": true,
+    "note": "",
+    "ratio": 7.12,
+    "med": 7.12,
+    "p10": 3.13,
+    "small": false,
+    "ink": "#225B77",
+    "cov": 0.198
+   },
+   {
+    "pair": "card-body",
+    "ok": true,
+    "note": "",
+    "ratio": 6.39,
+    "med": 6.45,
+    "p10": 1.47,
+    "small": true,
+    "ink": "#545A5A",
+    "cov": 0.119
+   },
+   {
+    "pair": "cta-label",
+    "ok": true,
+    "note": "",
+    "ratio": 6.7,
+    "med": 6.7,
+    "p10": 1.59,
+    "small": true,
+    "ink": "#225B77",
+    "cov": 0.014
+   }
+  ],
+  "token_min": 6.05,
+  "fixes": [],
+  "tokens": {
+   "bgTop": "#F5F8FA",
+   "bgBottom": "#EEF3F6",
+   "surface": "#E8EFF3",
+   "accent": "#225B77",
+   "accentInk": "#225B77",
+   "ctaFill": "#225B77",
+   "onAccent": "#FFFFFF",
+   "accentOnSurface": "#225B77",
+   "text": "#141A18",
+   "muted": "#545A5A",
+   "blob": "#225B77"
+  }
+ },
+ {
+  "id": 4,
+  "name": "السماء",
+  "mode": "light",
+  "file": "04_السماء_فاتح.png",
+  "worst": 6.35,
+  "fails": [],
+  "meas": [
+   {
+    "pair": "title",
+    "ok": true,
+    "note": "",
+    "ratio": 16.4,
+    "med": 16.4,
+    "p10": 2.67,
+    "small": false,
+    "ink": "#141A18",
+    "cov": 0.05
+   },
+   {
+    "pair": "sub",
+    "ok": true,
+    "note": "",
+    "ratio": 6.53,
+    "med": 6.54,
+    "p10": 1.49,
+    "small": true,
+    "ink": "#545A5A",
+    "cov": 0.037
+   },
+   {
+    "pair": "card-accent",
+    "ok": true,
+    "note": "",
+    "ratio": 7.72,
+    "med": 7.72,
+    "p10": 3.25,
+    "small": false,
+    "ink": "#225477",
+    "cov": 0.198
+   },
+   {
+    "pair": "card-body",
+    "ok": true,
+    "note": "",
+    "ratio": 6.35,
+    "med": 6.41,
+    "p10": 1.47,
+    "small": true,
+    "ink": "#545A5A",
+    "cov": 0.119
+   },
+   {
+    "pair": "cta-label",
+    "ok": true,
+    "note": "",
+    "ratio": 7.24,
+    "med": 7.24,
+    "p10": 1.61,
+    "small": true,
+    "ink": "#225477",
+    "cov": 0.014
+   }
+  ],
+  "token_min": 6.01,
+  "fixes": [],
+  "tokens": {
+   "bgTop": "#F5F8FA",
+   "bgBottom": "#EEF2F6",
+   "surface": "#E8EEF3",
+   "accent": "#225477",
+   "accentInk": "#225477",
+   "ctaFill": "#225477",
+   "onAccent": "#FFFFFF",
+   "accentOnSurface": "#225477",
+   "text": "#141A18",
+   "muted": "#545A5A",
+   "blob": "#225477"
+  }
+ },
+ {
+  "id": 5,
+  "name": "اللازورد",
+  "mode": "light",
+  "file": "05_اللازورد_فاتح.png",
+  "worst": 6.36,
+  "fails": [],
+  "meas": [
+   {
+    "pair": "title",
+    "ok": true,
+    "note": "",
+    "ratio": 16.2,
+    "med": 16.2,
+    "p10": 2.66,
+    "small": false,
+    "ink": "#141A18",
+    "cov": 0.05
+   },
+   {
+    "pair": "sub",
+    "ok": true,
+    "note": "",
+    "ratio": 6.53,
+    "med": 6.53,
+    "p10": 1.5,
+    "small": true,
+    "ink": "#54595A",
+    "cov": 0.037
+   },
+   {
+    "pair": "card-accent",
+    "ok": true,
+    "note": "",
+    "ratio": 10.26,
+    "med": 10.26,
+    "p10": 3.79,
+    "small": false,
+    "ink": "#1F3A7A",
+    "cov": 0.198
+   },
+   {
+    "pair": "card-body",
+    "ok": true,
+    "note": "",
+    "ratio": 6.36,
+    "med": 6.41,
+    "p10": 1.47,
+    "small": true,
+    "ink": "#54595A",
+    "cov": 0.119
+   },
+   {
+    "pair": "cta-label",
+    "ok": true,
+    "note": "",
+    "ratio": 9.56,
+    "med": 9.56,
+    "p10": 1.7,
+    "small": true,
+    "ink": "#1F3A7A",
+    "cov": 0.014
+   }
+  ],
+  "token_min": 5.96,
+  "fixes": [],
+  "tokens": {
+   "bgTop": "#F5F6FA",
+   "bgBottom": "#EEF0F6",
+   "surface": "#E8EBF3",
+   "accent": "#1F3A7A",
+   "accentInk": "#1F3A7A",
+   "ctaFill": "#1F3A7A",
+   "onAccent": "#FFFFFF",
+   "accentOnSurface": "#1F3A7A",
+   "text": "#141A18",
+   "muted": "#54595A",
+   "blob": "#1F3A7A"
+  }
+ },
+ {
+  "id": 6,
+  "name": "البنفسج",
+  "mode": "light",
+  "file": "06_البنفسج_فاتح.png",
+  "worst": 6.38,
+  "fails": [],
+  "meas": [
+   {
+    "pair": "title",
+    "ok": true,
+    "note": "",
+    "ratio": 16.19,
+    "med": 16.19,
+    "p10": 2.64,
+    "small": false,
+    "ink": "#141A18",
+    "cov": 0.05
+   },
+   {
+    "pair": "sub",
+    "ok": true,
+    "note": "",
+    "ratio": 6.56,
+    "med": 6.57,
+    "p10": 1.5,
+    "small": true,
+    "ink": "#55585A",
+    "cov": 0.037
+   },
+   {
+    "pair": "card-accent",
+    "ok": true,
+    "note": "",
+    "ratio": 11.07,
+    "med": 11.07,
+    "p10": 4.01,
+    "small": false,
+    "ink": "#4C2277",
+    "cov": 0.198
+   },
+   {
+    "pair": "card-body",
+    "ok": true,
+    "note": "",
+    "ratio": 6.38,
+    "med": 6.43,
+    "p10": 1.47,
+    "small": true,
+    "ink": "#55585A",
+    "cov": 0.119
+   },
+   {
+    "pair": "cta-label",
+    "ok": true,
+    "note": "",
+    "ratio": 10.26,
+    "med": 10.26,
+    "p10": 1.73,
+    "small": true,
+    "ink": "#4C2277",
+    "cov": 0.014
+   }
+  ],
+  "token_min": 5.95,
+  "fixes": [],
+  "tokens": {
+   "bgTop": "#F7F5FA",
+   "bgBottom": "#F2EEF6",
+   "surface": "#EDE8F3",
+   "accent": "#4C2277",
+   "accentInk": "#4C2277",
+   "ctaFill": "#4C2277",
+   "onAccent": "#FFFFFF",
+   "accentOnSurface": "#4C2277",
+   "text": "#141A18",
+   "muted": "#55585A",
+   "blob": "#4C2277"
+  }
+ },
+ {
+  "id": 7,
+  "name": "الأرجوان",
+  "mode": "light",
+  "file": "07_الأرجوان_فاتح.png",
+  "worst": 6.4,
+  "fails": [],
+  "meas": [
+   {
+    "pair": "title",
+    "ok": true,
+    "note": "",
+    "ratio": 16.28,
+    "med": 16.28,
+    "p10": 2.64,
+    "small": false,
+    "ink": "#141A18",
+    "cov": 0.05
+   },
+   {
+    "pair": "sub",
+    "ok": true,
+    "note": "",
+    "ratio": 6.56,
+    "med": 6.57,
+    "p10": 1.48,
+    "small": true,
+    "ink": "#57585A",
+    "cov": 0.037
+   },
+   {
+    "pair": "card-accent",
+    "ok": true,
+    "note": "",
+    "ratio": 8.78,
+    "med": 8.78,
+    "p10": 3.63,
+    "small": false,
+    "ink": "#772277",
+    "cov": 0.198
+   },
+   {
+    "pair": "card-body",
+    "ok": true,
+    "note": "",
+    "ratio": 6.4,
+    "med": 6.45,
+    "p10": 1.47,
+    "small": true,
+    "ink": "#57585A",
+    "cov": 0.119
+   },
+   {
+    "pair": "cta-label",
+    "ok": true,
+    "note": "",
+    "ratio": 8.18,
+    "med": 8.18,
+    "p10": 1.68,
+    "small": true,
+    "ink": "#772277",
+    "cov": 0.014
+   }
+  ],
+  "token_min": 5.98,
+  "fixes": [],
+  "tokens": {
+   "bgTop": "#FAF5FA",
+   "bgBottom": "#F6EEF6",
+   "surface": "#F3E8F3",
+   "accent": "#772277",
+   "accentInk": "#772277",
+   "ctaFill": "#772277",
+   "onAccent": "#FFFFFF",
+   "accentOnSurface": "#772277",
+   "text": "#141A18",
+   "muted": "#57585A",
+   "blob": "#772277"
+  }
+ },
+ {
+  "id": 8,
+  "name": "التوت",
+  "mode": "light",
+  "file": "08_التوت_فاتح.png",
+  "worst": 6.39,
+  "fails": [],
+  "meas": [
+   {
+    "pair": "title",
+    "ok": true,
+    "note": "",
+    "ratio": 16.25,
+    "med": 16.25,
+    "p10": 2.64,
+    "small": false,
+    "ink": "#141A18",
+    "cov": 0.05
+   },
+   {
+    "pair": "sub",
+    "ok": true,
+    "note": "",
+    "ratio": 6.56,
+    "med": 6.57,
+    "p10": 1.48,
+    "small": true,
+    "ink": "#575858",
+    "cov": 0.037
+   },
+   {
+    "pair": "card-accent",
+    "ok": true,
+    "note": "",
+    "ratio": 9.43,
+    "med": 9.43,
+    "p10": 3.74,
+    "small": false,
+    "ink": "#77224D",
+    "cov": 0.198
+   },
+   {
+    "pair": "card-body",
+    "ok": true,
+    "note": "",
+    "ratio": 6.39,
+    "med": 6.45,
+    "p10": 1.47,
+    "small": true,
+    "ink": "#575858",
+    "cov": 0.119
+   },
+   {
+    "pair": "cta-label",
+    "ok": true,
+    "note": "",
+    "ratio": 8.77,
+    "med": 8.77,
+    "p10": 1.69,
+    "small": true,
+    "ink": "#77224D",
+    "cov": 0.014
+   }
+  ],
+  "token_min": 5.97,
+  "fixes": [],
+  "tokens": {
+   "bgTop": "#FAF5F7",
+   "bgBottom": "#F6EEF2",
+   "surface": "#F3E8ED",
+   "accent": "#77224D",
+   "accentInk": "#77224D",
+   "ctaFill": "#77224D",
+   "onAccent": "#FFFFFF",
+   "accentOnSurface": "#77224D",
+   "text": "#141A18",
+   "muted": "#575858",
+   "blob": "#77224D"
+  }
+ },
+ {
+  "id": 9,
+  "name": "العناب",
+  "mode": "light",
+  "file": "09_العناب_فاتح.png",
+  "worst": 6.38,
+  "fails": [],
+  "meas": [
+   {
+    "pair": "title",
+    "ok": true,
+    "note": "",
+    "ratio": 16.23,
+    "med": 16.23,
+    "p10": 2.64,
+    "small": false,
+    "ink": "#141A18",
+    "cov": 0.05
+   },
+   {
+    "pair": "sub",
+    "ok": true,
+    "note": "",
+    "ratio": 6.56,
+    "med": 6.58,
+    "p10": 1.48,
+    "small": true,
+    "ink": "#575857",
+    "cov": 0.037
+   },
+   {
+    "pair": "card-accent",
+    "ok": true,
+    "note": "",
+    "ratio": 9.71,
+    "med": 9.71,
+    "p10": 3.82,
+    "small": false,
+    "ink": "#772230",
+    "cov": 0.198
+   },
+   {
+    "pair": "card-body",
+    "ok": true,
+    "note": "",
+    "ratio": 6.38,
+    "med": 6.45,
+    "p10": 1.47,
+    "small": true,
+    "ink": "#575857",
+    "cov": 0.119
+   },
+   {
+    "pair": "cta-label",
+    "ok": true,
+    "note": "",
+    "ratio": 9.03,
+    "med": 9.03,
+    "p10": 1.7,
+    "small": true,
+    "ink": "#772230",
+    "cov": 0.014
+   }
+  ],
+  "token_min": 5.97,
+  "fixes": [],
+  "tokens": {
+   "bgTop": "#FAF5F6",
+   "bgBottom": "#F6EEEF",
+   "surface": "#F3E8EA",
+   "accent": "#772230",
+   "accentInk": "#772230",
+   "ctaFill": "#772230",
+   "onAccent": "#FFFFFF",
+   "accentOnSurface": "#772230",
+   "text": "#141A18",
+   "muted": "#575857",
+   "blob": "#772230"
+  }
+ },
+ {
+  "id": 10,
+  "name": "القرمزى",
+  "mode": "light",
+  "file": "10_القرمزى_فاتح.png",
+  "worst": 6.39,
+  "fails": [],
+  "meas": [
+   {
+    "pair": "title",
+    "ok": true,
+    "note": "",
+    "ratio": 16.22,
+    "med": 16.22,
+    "p10": 2.64,
+    "small": false,
+    "ink": "#141A18",
+    "cov": 0.05
+   },
+   {
+    "pair": "sub",
+    "ok": true,
+    "note": "",
+    "ratio": 6.57,
+    "med": 6.58,
+    "p10": 1.48,
+    "small": true,
+    "ink": "#575856",
+    "cov": 0.037
+   },
+   {
+    "pair": "card-accent",
+    "ok": true,
+    "note": "",
+    "ratio": 9.39,
+    "med": 9.39,
+    "p10": 3.68,
+    "small": false,
+    "ink": "#772922",
+    "cov": 0.198
+   },
+   {
+    "pair": "card-body",
+    "ok": true,
+    "note": "",
+    "ratio": 6.39,
+    "med": 6.44,
+    "p10": 1.47,
+    "small": true,
+    "ink": "#575856",
+    "cov": 0.119
+   },
+   {
+    "pair": "cta-label",
+    "ok": true,
+    "note": "",
+    "ratio": 8.73,
+    "med": 8.73,
+    "p10": 1.68,
+    "small": true,
+    "ink": "#772922",
+    "cov": 0.014
+   }
+  ],
+  "token_min": 6.01,
+  "fixes": [],
+  "tokens": {
+   "bgTop": "#FAF5F5",
+   "bgBottom": "#F6EEEE",
+   "surface": "#F3E9E8",
+   "accent": "#772922",
+   "accentInk": "#772922",
+   "ctaFill": "#772922",
+   "onAccent": "#FFFFFF",
+   "accentOnSurface": "#772922",
+   "text": "#141A18",
+   "muted": "#575856",
+   "blob": "#772922"
+  }
+ },
+ {
+  "id": 11,
+  "name": "الطوب",
+  "mode": "light",
+  "file": "11_الطوب_فاتح.png",
+  "worst": 6.42,
+  "fails": [],
+  "meas": [
+   {
+    "pair": "title",
+    "ok": true,
+    "note": "",
+    "ratio": 16.32,
+    "med": 16.32,
+    "p10": 2.63,
+    "small": false,
+    "ink": "#141A18",
+    "cov": 0.05
+   },
+   {
+    "pair": "sub",
+    "ok": true,
+    "note": "",
+    "ratio": 6.61,
+    "med": 6.62,
+    "p10": 1.49,
+    "small": true,
+    "ink": "#575856",
+    "cov": 0.037
+   },
+   {
+    "pair": "card-accent",
+    "ok": true,
+    "note": "",
+    "ratio": 8.53,
+    "med": 8.53,
+    "p10": 3.43,
+    "small": false,
+    "ink": "#773722",
+    "cov": 0.198
+   },
+   {
+    "pair": "card-body",
+    "ok": true,
+    "note": "",
+    "ratio": 6.42,
+    "med": 6.48,
+    "p10": 1.47,
+    "small": true,
+    "ink": "#575856",
+    "cov": 0.119
+   },
+   {
+    "pair": "cta-label",
+    "ok": true,
+    "note": "",
+    "ratio": 7.93,
+    "med": 7.93,
+    "p10": 1.64,
+    "small": true,
+    "ink": "#773722",
+    "cov": 0.014
+   }
+  ],
+  "token_min": 6.05,
+  "fixes": [],
+  "tokens": {
+   "bgTop": "#FAF6F5",
+   "bgBottom": "#F6EFEE",
+   "surface": "#F3EAE8",
+   "accent": "#773722",
+   "accentInk": "#773722",
+   "ctaFill": "#773722",
+   "onAccent": "#FFFFFF",
+   "accentOnSurface": "#773722",
+   "text": "#141A18",
+   "muted": "#575856",
+   "blob": "#773722"
+  }
+ },
+ {
+  "id": 12,
+  "name": "النحاس",
+  "mode": "light",
+  "file": "12_النحاس_فاتح.png",
+  "worst": 6.42,
+  "fails": [],
+  "meas": [
+   {
+    "pair": "title",
+    "ok": true,
+    "note": "",
+    "ratio": 16.42,
+    "med": 16.42,
+    "p10": 2.64,
+    "small": false,
+    "ink": "#141A18",
+    "cov": 0.05
+   },
+   {
+    "pair": "sub",
+    "ok": true,
+    "note": "",
+    "ratio": 6.57,
+    "med": 6.59,
+    "p10": 1.49,
+    "small": true,
+    "ink": "#575956",
+    "cov": 0.037
+   },
+   {
+    "pair": "card-accent",
+    "ok": true,
+    "note": "",
+    "ratio": 7.6,
+    "med": 7.6,
+    "p10": 3.23,
+    "small": false,
+    "ink": "#774522",
+    "cov": 0.198
+   },
+   {
+    "pair": "card-body",
+    "ok": true,
+    "note": "",
+    "ratio": 6.42,
+    "med": 6.48,
+    "p10": 1.47,
+    "small": true,
+    "ink": "#575956",
+    "cov": 0.119
+   },
+   {
+    "pair": "cta-label",
+    "ok": true,
+    "note": "",
+    "ratio": 7.11,
+    "med": 7.11,
+    "p10": 1.61,
+    "small": true,
+    "ink": "#774522",
+    "cov": 0.014
+   }
+  ],
+  "token_min": 6.05,
+  "fixes": [],
+  "tokens": {
+   "bgTop": "#FAF7F5",
+   "bgBottom": "#F6F1EE",
+   "surface": "#F3ECE8",
+   "accent": "#774522",
+   "accentInk": "#774522",
+   "ctaFill": "#774522",
+   "onAccent": "#FFFFFF",
+   "accentOnSurface": "#774522",
+   "text": "#141A18",
+   "muted": "#575956",
+   "blob": "#774522"
+  }
+ },
+ {
+  "id": 13,
+  "name": "العسلى",
+  "mode": "light",
+  "file": "13_العسلى_فاتح.png",
+  "worst": 5.67,
+  "fails": [],
+  "meas": [
+   {
+    "pair": "title",
+    "ok": true,
+    "note": "",
+    "ratio": 16.63,
+    "med": 16.63,
+    "p10": 2.64,
+    "small": false,
+    "ink": "#141A18",
+    "cov": 0.05
+   },
+   {
+    "pair": "sub",
+    "ok": true,
+    "note": "",
+    "ratio": 6.54,
+    "med": 6.55,
+    "p10": 1.49,
+    "small": true,
+    "ink": "#575A56",
+    "cov": 0.037
+   },
+   {
+    "pair": "card-accent",
+    "ok": true,
+    "note": "",
+    "ratio": 6.0,
+    "med": 6.0,
+    "p10": 2.84,
+    "small": false,
+    "ink": "#7A5C1F",
+    "cov": 0.198
+   },
+   {
+    "pair": "card-body",
+    "ok": true,
+    "note": "",
+    "ratio": 6.38,
+    "med": 6.44,
+    "p10": 1.47,
+    "small": true,
+    "ink": "#575A56",
+    "cov": 0.119
+   },
+   {
+    "pair": "cta-label",
+    "ok": true,
+    "note": "",
+    "ratio": 5.67,
+    "med": 5.67,
+    "p10": 1.53,
+    "small": true,
+    "ink": "#7A5C1F",
+    "cov": 0.014
+   }
+  ],
+  "token_min": 5.86,
+  "fixes": [],
+  "tokens": {
+   "bgTop": "#FAF8F5",
+   "bgBottom": "#F6F3EE",
+   "surface": "#F3EFE8",
+   "accent": "#7A5C1F",
+   "accentInk": "#7A5C1F",
+   "ctaFill": "#7A5C1F",
+   "onAccent": "#FFFFFF",
+   "accentOnSurface": "#7A5C1F",
+   "text": "#141A18",
+   "muted": "#575A56",
+   "blob": "#7A5C1F"
+  }
+ },
+ {
+  "id": 14,
+  "name": "الذهب",
+  "mode": "light",
+  "file": "14_الذهب_فاتح.png",
+  "worst": 4.88,
+  "fails": [],
+  "meas": [
+   {
+    "pair": "title",
+    "ok": true,
+    "note": "",
+    "ratio": 16.73,
+    "med": 16.73,
+    "p10": 2.65,
+    "small": false,
+    "ink": "#141A18",
+    "cov": 0.05
+   },
+   {
+    "pair": "sub",
+    "ok": true,
+    "note": "",
+    "ratio": 6.58,
+    "med": 6.64,
+    "p10": 1.49,
+    "small": true,
+    "ink": "#575A56",
+    "cov": 0.037
+   },
+   {
+    "pair": "card-accent",
+    "ok": true,
+    "note": "",
+    "ratio": 5.13,
+    "med": 5.13,
+    "p10": 2.61,
+    "small": false,
+    "ink": "#7A6B1F",
+    "cov": 0.198
+   },
+   {
+    "pair": "card-body",
+    "ok": true,
+    "note": "",
+    "ratio": 6.46,
+    "med": 6.51,
+    "p10": 1.47,
+    "small": true,
+    "ink": "#575A56",
+    "cov": 0.119
+   },
+   {
+    "pair": "cta-label",
+    "ok": true,
+    "note": "",
+    "ratio": 4.88,
+    "med": 4.88,
+    "p10": 1.49,
+    "small": true,
+    "ink": "#7A6B1F",
+    "cov": 0.014
+   }
+  ],
+  "token_min": 5.05,
+  "fixes": [],
+  "tokens": {
+   "bgTop": "#FAF9F5",
+   "bgBottom": "#F6F5EE",
+   "surface": "#F3F1E8",
+   "accent": "#7A6B1F",
+   "accentInk": "#7A6B1F",
+   "ctaFill": "#7A6B1F",
+   "onAccent": "#FFFFFF",
+   "accentOnSurface": "#7A6B1F",
+   "text": "#141A18",
+   "muted": "#575A56",
+   "blob": "#7A6B1F"
+  }
+ },
+ {
+  "id": 15,
+  "name": "الخردل",
+  "mode": "light",
+  "file": "15_الخردل_فاتح.png",
+  "worst": 4.71,
+  "fails": [],
+  "meas": [
+   {
+    "pair": "title",
+    "ok": true,
+    "note": "",
+    "ratio": 16.84,
+    "med": 16.84,
+    "p10": 2.64,
+    "small": false,
+    "ink": "#141A18",
+    "cov": 0.05
+   },
+   {
+    "pair": "sub",
+    "ok": true,
+    "note": "",
+    "ratio": 6.55,
+    "med": 6.6,
+    "p10": 1.48,
+    "small": true,
+    "ink": "#575B56",
+    "cov": 0.037
+   },
+   {
+    "pair": "card-accent",
+    "ok": true,
+    "note": "",
+    "ratio": 4.92,
+    "med": 4.92,
+    "p10": 2.57,
+    "small": false,
+    "ink": "#727221",
+    "cov": 0.198
+   },
+   {
+    "pair": "card-body",
+    "ok": true,
+    "note": "",
+    "ratio": 6.42,
+    "med": 6.48,
+    "p10": 1.47,
+    "small": true,
+    "ink": "#575B56",
+    "cov": 0.119
+   },
+   {
+    "pair": "cta-label",
+    "ok": true,
+    "note": "",
+    "ratio": 4.71,
+    "med": 4.71,
+    "p10": 1.48,
+    "small": true,
+    "ink": "#727221",
+    "cov": 0.014
+   }
+  ],
+  "token_min": 4.72,
+  "fixes": [],
+  "tokens": {
+   "bgTop": "#FAFAF5",
+   "bgBottom": "#F6F6EE",
+   "surface": "#F3F3E8",
+   "accent": "#777722",
+   "accentInk": "#727221",
+   "ctaFill": "#777722",
+   "onAccent": "#FFFFFF",
+   "accentOnSurface": "#727221",
+   "text": "#141A18",
+   "muted": "#575B56",
+   "blob": "#777722"
+  }
+ },
+ {
+  "id": 16,
+  "name": "الزيتونى الفاتح",
+  "mode": "light",
+  "file": "16_الزيتونى-الفاتح_فاتح.png",
+  "worst": 5.31,
+  "fails": [],
+  "meas": [
+   {
+    "pair": "title",
+    "ok": true,
+    "note": "",
+    "ratio": 16.74,
+    "med": 16.74,
+    "p10": 2.64,
+    "small": false,
+    "ink": "#141A18",
+    "cov": 0.05
+   },
+   {
+    "pair": "sub",
+    "ok": true,
+    "note": "",
+    "ratio": 6.55,
+    "med": 6.6,
+    "p10": 1.5,
+    "small": true,
+    "ink": "#555B56",
+    "cov": 0.037
+   },
+   {
+    "pair": "card-accent",
+    "ok": true,
+    "note": "",
+    "ratio": 5.61,
+    "med": 5.61,
+    "p10": 2.77,
+    "small": false,
+    "ink": "#4D6F2A",
+    "cov": 0.198
+   },
+   {
+    "pair": "card-body",
+    "ok": true,
+    "note": "",
+    "ratio": 6.4,
+    "med": 6.47,
+    "p10": 1.47,
+    "small": true,
+    "ink": "#555B56",
+    "cov": 0.119
+   },
+   {
+    "pair": "cta-label",
+    "ok": true,
+    "note": "",
+    "ratio": 5.31,
+    "med": 5.31,
+    "p10": 1.52,
+    "small": true,
+    "ink": "#4D6F2A",
+    "cov": 0.014
+   }
+  ],
+  "token_min": 5.51,
+  "fixes": [],
+  "tokens": {
+   "bgTop": "#F7FAF5",
+   "bgBottom": "#F2F6EE",
+   "surface": "#EDF3E8",
+   "accent": "#4D6F2A",
+   "accentInk": "#4D6F2A",
+   "ctaFill": "#4D6F2A",
+   "onAccent": "#FFFFFF",
+   "accentOnSurface": "#4D6F2A",
+   "text": "#141A18",
+   "muted": "#555B56",
+   "blob": "#4D6F2A"
+  }
+ },
+ {
+  "id": 17,
+  "name": "الفيروز",
+  "mode": "light",
+  "file": "17_الفيروز_فاتح.png",
+  "worst": 4.9,
+  "fails": [],
+  "meas": [
+   {
+    "pair": "title",
+    "ok": true,
+    "note": "",
+    "ratio": 16.71,
+    "med": 16.71,
+    "p10": 2.67,
+    "small": false,
+    "ink": "#141A18",
+    "cov": 0.05
+   },
+   {
+    "pair": "sub",
+    "ok": true,
+    "note": "",
+    "ratio": 6.55,
+    "med": 6.59,
+    "p10": 1.5,
+    "small": true,
+    "ink": "#545B59",
+    "cov": 0.037
+   },
+   {
+    "pair": "card-accent",
+    "ok": true,
+    "note": "",
+    "ratio": 5.15,
+    "med": 5.15,
+    "p10": 2.66,
+    "small": false,
+    "ink": "#227770",
+    "cov": 0.198
+   },
+   {
+    "pair": "card-body",
+    "ok": true,
+    "note": "",
+    "ratio": 6.38,
+    "med": 6.45,
+    "p10": 1.47,
+    "small": true,
+    "ink": "#545B59",
+    "cov": 0.119
+   },
+   {
+    "pair": "cta-label",
+    "ok": true,
+    "note": "",
+    "ratio": 4.9,
+    "med": 4.9,
+    "p10": 1.5,
+    "small": true,
+    "ink": "#227770",
+    "cov": 0.014
+   }
+  ],
+  "token_min": 5.06,
+  "fixes": [],
+  "tokens": {
+   "bgTop": "#F5FAFA",
+   "bgBottom": "#EEF6F6",
+   "surface": "#E8F3F2",
+   "accent": "#227770",
+   "accentInk": "#227770",
+   "ctaFill": "#227770",
+   "onAccent": "#FFFFFF",
+   "accentOnSurface": "#227770",
+   "text": "#141A18",
+   "muted": "#545B59",
+   "blob": "#227770"
+  }
+ },
+ {
+  "id": 18,
+  "name": "النعناع",
+  "mode": "light",
+  "file": "18_النعناع_فاتح.png",
+  "worst": 5.45,
+  "fails": [],
+  "meas": [
+   {
+    "pair": "title",
+    "ok": true,
+    "note": "",
+    "ratio": 16.69,
+    "med": 16.69,
+    "p10": 2.67,
+    "small": false,
+    "ink": "#141A18",
+    "cov": 0.05
+   },
+   {
+    "pair": "sub",
+    "ok": true,
+    "note": "",
+    "ratio": 6.55,
+    "med": 6.59,
+    "p10": 1.5,
+    "small": true,
+    "ink": "#545B58",
+    "cov": 0.037
+   },
+   {
+    "pair": "card-accent",
+    "ok": true,
+    "note": "",
+    "ratio": 5.77,
+    "med": 5.77,
+    "p10": 2.83,
+    "small": false,
+    "ink": "#2A6F58",
+    "cov": 0.198
+   },
+   {
+    "pair": "card-body",
+    "ok": true,
+    "note": "",
+    "ratio": 6.38,
+    "med": 6.45,
+    "p10": 1.47,
+    "small": true,
+    "ink": "#545B58",
+    "cov": 0.119
+   },
+   {
+    "pair": "cta-label",
+    "ok": true,
+    "note": "",
+    "ratio": 5.45,
+    "med": 5.45,
+    "p10": 1.54,
+    "small": true,
+    "ink": "#2A6F58",
+    "cov": 0.014
+   }
+  ],
+  "token_min": 5.67,
+  "fixes": [],
+  "tokens": {
+   "bgTop": "#F5FAF8",
+   "bgBottom": "#EEF6F3",
+   "surface": "#E8F3EF",
+   "accent": "#2A6F58",
+   "accentInk": "#2A6F58",
+   "ctaFill": "#2A6F58",
+   "onAccent": "#FFFFFF",
+   "accentOnSurface": "#2A6F58",
+   "text": "#141A18",
+   "muted": "#545B58",
+   "blob": "#2A6F58"
+  }
+ },
+ {
+  "id": 19,
+  "name": "الحبق",
+  "mode": "light",
+  "file": "19_الحبق_فاتح.png",
+  "worst": 5.58,
+  "fails": [],
+  "meas": [
+   {
+    "pair": "title",
+    "ok": true,
+    "note": "",
+    "ratio": 16.66,
+    "med": 16.66,
+    "p10": 2.67,
+    "small": false,
+    "ink": "#141A18",
+    "cov": 0.05
+   },
+   {
+    "pair": "sub",
+    "ok": true,
+    "note": "",
+    "ratio": 6.55,
+    "med": 6.59,
+    "p10": 1.5,
+    "small": true,
+    "ink": "#545B57",
+    "cov": 0.037
+   },
+   {
+    "pair": "card-accent",
+    "ok": true,
+    "note": "",
+    "ratio": 5.91,
+    "med": 5.91,
+    "p10": 2.88,
+    "small": false,
+    "ink": "#2A6F36",
+    "cov": 0.198
+   },
+   {
+    "pair": "card-body",
+    "ok": true,
+    "note": "",
+    "ratio": 6.38,
+    "med": 6.44,
+    "p10": 1.47,
+    "small": true,
+    "ink": "#545B57",
+    "cov": 0.119
+   },
+   {
+    "pair": "cta-label",
+    "ok": true,
+    "note": "",
+    "ratio": 5.58,
+    "med": 5.58,
+    "p10": 1.55,
+    "small": true,
+    "ink": "#2A6F36",
+    "cov": 0.014
+   }
+  ],
+  "token_min": 5.81,
+  "fixes": [],
+  "tokens": {
+   "bgTop": "#F5FAF6",
+   "bgBottom": "#EEF6EF",
+   "surface": "#E8F3EA",
+   "accent": "#2A6F36",
+   "accentInk": "#2A6F36",
+   "ctaFill": "#2A6F36",
+   "onAccent": "#FFFFFF",
+   "accentOnSurface": "#2A6F36",
+   "text": "#141A18",
+   "muted": "#545B57",
+   "blob": "#2A6F36"
+  }
+ },
+ {
+  "id": 20,
+  "name": "الرمادى الأزرق",
+  "mode": "light",
+  "file": "20_الرمادى-الأزرق_فاتح.png",
+  "worst": 6.41,
+  "fails": [],
+  "meas": [
+   {
+    "pair": "title",
+    "ok": true,
+    "note": "",
+    "ratio": 16.42,
+    "med": 16.42,
+    "p10": 2.64,
+    "small": false,
+    "ink": "#141A18",
+    "cov": 0.05
+   },
+   {
+    "pair": "sub",
+    "ok": true,
+    "note": "",
+    "ratio": 6.58,
+    "med": 6.59,
+    "p10": 1.5,
+    "small": true,
+    "ink": "#545959",
+    "cov": 0.037
+   },
+   {
+    "pair": "card-accent",
+    "ok": true,
+    "note": "",
+    "ratio": 8.41,
+    "med": 8.41,
+    "p10": 3.41,
+    "small": false,
+    "ink": "#3D4C5C",
+    "cov": 0.197
+   },
+   {
+    "pair": "card-body",
+    "ok": true,
+    "note": "",
+    "ratio": 6.41,
+    "med": 6.46,
+    "p10": 1.47,
+    "small": true,
+    "ink": "#545959",
+    "cov": 0.119
+   },
+   {
+    "pair": "cta-label",
+    "ok": true,
+    "note": "",
+    "ratio": 7.9,
+    "med": 7.9,
+    "p10": 1.66,
+    "small": true,
+    "ink": "#3D4C5C",
+    "cov": 0.014
+   }
+  ],
+  "token_min": 6.06,
+  "fixes": [],
+  "tokens": {
+   "bgTop": "#F6F7F9",
+   "bgBottom": "#EFF2F5",
+   "surface": "#EAEDF1",
+   "accent": "#3D4C5C",
+   "accentInk": "#3D4C5C",
+   "ctaFill": "#3D4C5C",
+   "onAccent": "#FFFFFF",
+   "accentOnSurface": "#3D4C5C",
+   "text": "#141A18",
+   "muted": "#545959",
+   "blob": "#3D4C5C"
+  }
+ },
+ {
+  "id": 21,
+  "name": "الصنوبر",
+  "mode": "light",
+  "file": "21_الصنوبر_فاتح.png",
+  "worst": 5.8,
+  "fails": [],
+  "meas": [
+   {
+    "pair": "title",
+    "ok": true,
+    "note": "",
+    "ratio": 16.66,
+    "med": 16.66,
+    "p10": 2.67,
+    "small": false,
+    "ink": "#141A18",
+    "cov": 0.05
+   },
+   {
+    "pair": "sub",
+    "ok": true,
+    "note": "",
+    "ratio": 6.55,
+    "med": 6.59,
+    "p10": 1.5,
+    "small": true,
+    "ink": "#545B57",
+    "cov": 0.037
+   },
+   {
+    "pair": "card-accent",
+    "ok": true,
+    "note": "",
+    "ratio": 6.14,
+    "med": 6.14,
+    "p10": 2.91,
+    "small": false,
+    "ink": "#2E6B42",
+    "cov": 0.198
+   },
+   {
+    "pair": "card-body",
+    "ok": true,
+    "note": "",
+    "ratio": 6.39,
+    "med": 6.44,
+    "p10": 1.47,
+    "small": true,
+    "ink": "#545B57",
+    "cov": 0.119
+   },
+   {
+    "pair": "cta-label",
+    "ok": true,
+    "note": "",
+    "ratio": 5.8,
+    "med": 5.8,
+    "p10": 1.55,
+    "small": true,
+    "ink": "#2E6B42",
+    "cov": 0.014
+   }
+  ],
+  "token_min": 6.03,
+  "fixes": [],
+  "tokens": {
+   "bgTop": "#F5FAF6",
+   "bgBottom": "#EEF6F0",
+   "surface": "#E8F3EB",
+   "accent": "#2E6B42",
+   "accentInk": "#2E6B42",
+   "ctaFill": "#2E6B42",
+   "onAccent": "#FFFFFF",
+   "accentOnSurface": "#2E6B42",
+   "text": "#141A18",
+   "muted": "#545B57",
+   "blob": "#2E6B42"
+  }
+ },
+ {
+  "id": 22,
+  "name": "الفحم",
+  "mode": "light",
+  "file": "22_الفحم_فاتح.png",
+  "worst": 6.41,
+  "fails": [],
+  "meas": [
+   {
+    "pair": "title",
+    "ok": true,
+    "note": "",
+    "ratio": 16.35,
+    "med": 16.35,
+    "p10": 2.64,
+    "small": false,
+    "ink": "#141A18",
+    "cov": 0.05
+   },
+   {
+    "pair": "sub",
+    "ok": true,
+    "note": "",
+    "ratio": 6.59,
+    "med": 6.59,
+    "p10": 1.5,
+    "small": true,
+    "ink": "#555958",
+    "cov": 0.037
+   },
+   {
+    "pair": "card-accent",
+    "ok": true,
+    "note": "",
+    "ratio": 8.42,
+    "med": 8.42,
+    "p10": 3.44,
+    "small": false,
+    "ink": "#504949",
+    "cov": 0.197
+   },
+   {
+    "pair": "card-body",
+    "ok": true,
+    "note": "",
+    "ratio": 6.41,
+    "med": 6.47,
+    "p10": 1.47,
+    "small": true,
+    "ink": "#555958",
+    "cov": 0.119
+   },
+   {
+    "pair": "cta-label",
+    "ok": true,
+    "note": "",
+    "ratio": 7.86,
+    "med": 7.86,
+    "p10": 1.67,
+    "small": true,
+    "ink": "#504949",
+    "cov": 0.014
+   }
+  ],
+  "token_min": 6.04,
+  "fixes": [],
+  "tokens": {
+   "bgTop": "#F8F7F7",
+   "bgBottom": "#F2F1F1",
+   "surface": "#EEECEC",
+   "accent": "#504949",
+   "accentInk": "#504949",
+   "ctaFill": "#504949",
+   "onAccent": "#FFFFFF",
+   "accentOnSurface": "#504949",
+   "text": "#141A18",
+   "muted": "#555958",
+   "blob": "#504949"
+  }
+ }
+]

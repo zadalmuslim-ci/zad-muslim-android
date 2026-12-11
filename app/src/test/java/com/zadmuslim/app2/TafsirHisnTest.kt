@@ -1,0 +1,65 @@
+/* © زاد المسلم · 2026 */
+package com.zadmuslim.app2
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.io.File
+
+/** Items ٢٣ (الجلالين) · ٢٤ (معالم التنزيل) · ١٠٦ (حصن المسلم): shipped data read through the pack. JVM, not a device. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [26, 28, 30, 33, 34])
+class TafsirHisnTest {
+    private fun withPacks(block: () -> Unit) {
+        val f = CorpusPath.pack(); org.junit.Assert.assertTrue("input missing: ${f.path}", f.isFile)
+        val r = zpk.ZpkReader.open(f)
+        CorpusPath.manifest().takeIf { it.isFile }?.let { r.setManifest(zpk.ZpkReader.parseManifest(it.readText(Charsets.US_ASCII))) }
+        val g = File(TestPaths.asset("gap252.pack").path)
+        val gr = if (g.also { org.junit.Assert.assertTrue("input missing: ${it.path}", it.isFile) }.isFile) zpk.ZpkReader.open(g).also { x -> File(TestPaths.ref("gap252.manifest").path).takeIf { it.isFile }?.let { x.setManifest(zpk.ZpkReader.parseManifest(it.readText(Charsets.US_ASCII))) } } else null
+        BookPack.reader = r; BookPack.gapReader = gr
+        try { block() } finally { BookPack.reader = null; BookPack.gapReader = null; r.close(); gr?.close() }
+    }
+
+    /** The source file data/tafsir_jalalayn.js itself holds 6235 keys over 114 surahs (1:1 is absent from it). */
+    @Test fun jalalaynHasEveryAyah() = withPacks {
+        val b = Tafsir.book("jalalayn")!!
+        val surahs = b.map.keys.map { it.substringBefore(':') }.toSet().size
+        println("JALALAYN entries=" + b.map.size + " surahs=" + surahs + " blanks=" + b.map.values.count { it.isBlank() })
+        assertEquals("source file key count", 6235, b.map.size)
+        assertEquals(114, surahs)
+        assertEquals(0, b.map.values.count { it.isBlank() })
+        assertTrue((b.map["2:255"] ?: "").isNotBlank())
+        assertTrue((b.map["114:6"] ?: "").isNotBlank())
+    }
+
+    /** The source file data/tafsir_baghawi.js itself holds 5857 keys over 114 surahs; the rest of the mushaf has no entry in it. */
+    @Test fun baghawiHasEveryAyah() = withPacks {
+        val b = Tafsir.book("baghawi")!!
+        val surahs = b.map.keys.map { it.substringBefore(':') }.toSet().size
+        println("BAGHAWI entries=" + b.map.size + " surahs=" + surahs + " blanks=" + b.map.values.count { it.isBlank() })
+        assertEquals("source file key count", 5857, b.map.size)
+        assertEquals(114, surahs)
+        assertEquals(0, b.map.values.count { it.isBlank() })
+        assertTrue((b.map["1:1"] ?: "").isNotBlank())
+        assertTrue((b.map["2:255"] ?: "").isNotBlank())
+    }
+
+    /** Canary: a key that cannot exist must come back empty, otherwise the map is not keyed by ayah. */
+    @Test fun unknownAyahIsEmpty() = withPacks {
+        assertEquals(null, Tafsir.text("jalalayn", 200, 1))
+        assertEquals(null, Tafsir.text("baghawi", 1, 999))
+    }
+
+    @Test fun hisnHasChaptersWithTexts() = withPacks {
+        val chs = Hisn.chapters()
+        val texts = chs.sumOf { it.texts.size }
+        println("HISN chapters=" + chs.size + " texts=" + texts)
+        assertEquals(132, chs.size)
+        assertEquals("source item count in data/hisn106.js", 267, texts)
+        assertTrue(chs.all { it.title.isNotBlank() })
+        assertTrue(chs.count { it.texts.isEmpty() } == 0)
+    }
+}

@@ -1,0 +1,217 @@
+package com.zadmuslim.app2
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+
+import zadcore.DataJs
+import zadcore.Jx
+
+/** Typed access to the old tree's book files (DB.<name>= JS data). No unsafe casts: every shape is checked and a wrong shape returns null (FailClosed). */
+class BookVolume(val id: Int, val name: String, val secs: List<String>)
+class BookSection(val title: String, val text: String)
+
+object Books {
+    private fun num(x: Any?): Int? = zadcore.Jx.int(x)
+
+    /** Volume list from an index file such as bid_index.js (DB.bidIdx). */
+    fun volumes(js: String, name: String): List<BookVolume>? {
+        val root = try { DataJs.parse(js, name) } catch (e: Exception) { Faults.bad("books.volumes", Faults.MSG_BOOK_BAD, e); return null }
+        if (root !is List<*>) return null
+        val out = ArrayList<BookVolume>()
+        for (v in root) {
+            if (v !is Map<*, *>) return null
+            val id = num(v["id"]); val n = v["name"]; val s = v["secs"]
+            if (id == null || n !is String || s !is List<*>) return null
+            val secs = ArrayList<String>(); for (x in s) { if (x !is String) return null; secs.add(x) }
+            out.add(BookVolume(id, n, secs))
+        }
+        return out
+    }
+
+    /** Sections of a single-file book held in DB.fiqhBooks["<sub>"]={secs:[{t,x}]} (no volume numbers). */
+    fun fiqhSections(js: String): List<BookSection>? {
+        val i = js.indexOf("DB.fiqhBooks[")
+        if (i < 0) return null
+        val q = js.indexOf('"', i); if (q < 0) return null
+        val q2 = js.indexOf('"', q + 1); if (q2 < 0) return null
+        val sub = js.substring(q + 1, q2)
+        val root = try { DataJs.parse(js, "fiqhBooks[\"$sub\"]") } catch (e: Exception) { Faults.bad("books.fiqhSections", Faults.MSG_BOOK_BAD, e); return null }
+        val secs = Jx.list(Jx.map(root)?.get("secs")) ?: return null
+        val out = ArrayList<BookSection>()
+        for (s in secs) {
+            val m = Jx.map(s) ?: return null
+            val t = Jx.str(m["t"]) ?: return null
+            out.add(BookSection(t, Jx.str(m["x"]) ?: ""))
+        }
+        return out
+    }
+
+    /** Sections of one volume file such as bid01.js (DB.bid[1]= [[title, text], ...]). */
+    fun sections(js: String, name: String): List<BookSection>? {
+        val root = try { DataJs.parse(js, name) } catch (e: Exception) { Faults.bad("books.sections", Faults.MSG_BOOK_BAD, e); return null }
+        if (root !is List<*>) return null
+        val out = ArrayList<BookSection>()
+        for (s in root) {
+            if (s !is List<*> || s.size < 2) return null
+            val t = s[0]; val b = s[1]
+            if (t !is String || b !is String) return null
+            out.add(BookSection(t, b))
+        }
+        return out
+    }
+}
+
+/** Where the volume files come from. Pack first, then the byte-identical asset copies of volumes the pack does not carry. FailClosed: any error is null. */
+object BookPack {
+    @Volatile var reader: zpk.ZpkReader? = null
+    /** Extra pack for the volumes the main pack does not carry (zadlib_vol2.pack). */
+    @Volatile var volReader: zpk.ZpkReader? = null
+    /** Bundled pack with the non-volume content (zadlib_apk.pack). */
+    @Volatile var gapReader: zpk.ZpkReader? = null
+    /** Imported OpenITI corpus (zad_corpus.pack, filesDir). */
+    @Volatile var corpusReader: zpk.ZpkReader? = null
+    /** The six OpenITI books added later (oi_new6.pack). */
+    @Volatile var newReader: zpk.ZpkReader? = null
+    /** The fatawa pack (fatawa_plain.pack): plain, not sealed, so it opens without the keyring. */
+    @Volatile var fatawaReader: zpk.ZpkReader? = null
+    @Volatile var assetLoader: ((String) -> String?)? = null
+    /** Root assets loader (files shipped at the assets root, e.g. had_arbaeen.js). */
+    @Volatile var rootLoader: ((String) -> String?)? = null
+    private val readers get() = listOfNotNull(gapReader, volReader, reader, newReader, fatawaReader, corpusReader)
+    fun volumeBytes(path: String): ByteArray? {
+        for (r in readers) {
+            if (!r.has(path)) continue
+            return try { r.readAll(path) } catch (e: Exception) {
+                Faults.bad("books.volumeBytes", Faults.MSG_BOOK_BAD, e)
+                null
+            }
+        }
+        return null
+    }
+    /** Can this file be read right now from anything the app already has open (its own packs, or the imported
+     *  corpus)? The library asks this before a tap, to say which books arrive with the content pack. */
+    fun readableNow(path: String): Boolean {
+        for (r in readers) { if (r.has(path)) return true }
+        // What the APK itself ships is already listed by Integrity, so this is a lookup, not a file read:
+        // asking the loader would decode a whole volume for every row of the library list.
+        return Integrity.VOL_FILES.containsKey(path) || Integrity.FILES.containsKey(path)
+    }
+    fun volumeJs(path: String): String? {
+        for (r in readers) {
+            if (!r.has(path)) continue
+            return try { String(r.readAll(path), Charsets.UTF_8) } catch (e: Exception) {
+                Faults.bad("books.volumeJs", Faults.MSG_BOOK_BAD, e)
+                null
+            }
+        }
+        val a = assetLoader ?: return null
+        return try { a(path) } catch (e: Exception) { Faults.bad("books.volumeJs", Faults.MSG_BOOK_BAD, e); null }
+    }
+}
+
+private sealed class BookView {
+    object Volumes : BookView()
+    class Sections(val v: BookVolume, val secs: List<BookSection>?) : BookView()
+    class Reader(val v: BookVolume, val s: BookSection) : BookView()
+}
+
+/** Template for a book: volumes -> sections -> text. Data is typed and checked; a missing pack file shows one plain line. */
+@Composable
+fun BookScreen(idxJs: String, idxName: String, volPath: (Int) -> String, volName: (Int) -> String, tag: String) {
+    val d = ZadIdentity.current
+    val p = zadPalette(d)
+
+    val vols = remember { Books.volumes(idxJs, idxName) }
+    var view by remember { mutableStateOf<BookView>(BookView.Volumes) }
+    if (vols == null) { Text("تعذّر قراءة فهرس الكتاب", Modifier.testTag("${tag}_bad")); return }
+    fun load(v: BookVolume): List<BookSection>? = Books.sections(BookPack.volumeJs(volPath(v.id)) ?: "", volName(v.id))
+    when (val cur = view) {
+        is BookView.Volumes -> LazyColumn(Modifier.fillMaxSize()) {
+            items(vols.size, key = { vols[it].id }) { i ->
+                val v = vols[i]
+                ZadListRow(d, p, v.name, "${v.secs.size}", tag = "${tag}_vol_${v.id}",
+                    onClick = { view = BookView.Sections(v, load(v)) }, showDivider = i != vols.size - 1)
+            }
+        }
+        is BookView.Sections -> Column(Modifier.fillMaxSize()) {
+            ZadTextButton({ view = BookView.Volumes }, Modifier.testTag("${tag}_back")) { Text("الأجزاء") }
+            val secs = cur.secs
+            if (secs == null) Text("ملف بيانات هذا الجزء غير متاح الآن", Modifier.testTag("${tag}_missing"))
+            else LazyColumn {
+                items(secs.size, key = { it }) { i -> ZadListRow(d, p, secs[i].title, tag = "${tag}_sec_$i",
+                    onClick = { view = BookView.Reader(cur.v, secs[i]) }, showDivider = i != secs.size - 1) }
+            }
+        }
+        is BookView.Reader -> Column(Modifier.fillMaxSize()) {
+            ZadTextButton({ view = BookView.Sections(cur.v, load(cur.v)) }, Modifier.testTag("${tag}_back2")) { Text("الفصول") }
+            Text(cur.s.title, style = ZadStyle(ZadIdentity.Role.TITLE, d), modifier = Modifier.testTag("${tag}_title"))
+            val paras = cur.s.text.split("\n")
+            // فهرس الجزء: خريطة الكتاب بتتقاس بأطوال أبوابه الحقيقية، والدوس على باب بيفتحه.
+            val chapterSecs = remember(cur.v) { load(cur.v) }
+            // Item 19: six display modes over the same paragraphs، وعليها أدوات القارئ العشرة.
+            BookReaderSurface(paras, bookKey = tag + ":" + cur.v.id + ":" + cur.s.title,
+                source = cur.v.name + " · " + cur.s.title,
+                chapters = chapterSecs?.map { it.title to it.text.length } ?: emptyList(),
+                chapterAt = chapterSecs?.indexOfFirst { it.title == cur.s.title } ?: -1,
+                onChapter = { i -> chapterSecs?.getOrNull(i)?.let { s -> view = BookView.Reader(cur.v, s) } },
+                tag = tag)
+        }
+    }
+}
+
+/** Index files carried as byte-identical assets (loaded off the main thread with the other data). */
+object Assets { @Volatile var bid: String = ""; @Volatile var asd: String = ""; @Volatile var bz: String = ""; @Volatile var bzd: String = ""; @Volatile var bzj: String = ""; @Volatile var bzn: String = ""; @Volatile var oi: String = ""; @Volatile var hijri: String = ""; @Volatile var events: String = ""; @Volatile var holidays: String = ""; @Volatile var guide: String = ""
+    /* 2026-12-11 (fix 5): oi_index.js is 19 MB of text - about 25 MB of heap held as a String - and only the library
+       screen reads it. It used to be read and shape-checked on every boot for a screen most launches never open.
+       Read on first use, once, here. DataStore.txtG never throws, so a missing file is "" and the library says so. */
+    @Volatile private var oiIdxText: String? = null
+    var oiIndex: String
+        get() {
+            val c = oiIdxText
+            if (c != null) return c
+            return synchronized(this) { oiIdxText ?: (DataStore.txtG("oi_index.js") ?: "").also { oiIdxText = it } }
+        }
+        /** Tests and a forced re-read set it directly; the span cache is dropped with it. */
+        set(v) { synchronized(this) { oiIdxText = v }; zadcore.DataJsIndex.clear() }
+    /** For tests and for a forced re-read after a repair. */
+    fun forgetOiIndex() { synchronized(this) { oiIdxText = null }; zadcore.DataJsIndex.clear() }
+
+    /** Flips when the background read has finished, so a screen that asked early redraws when the text lands. */
+    private val oiIdxLoaded = androidx.compose.runtime.mutableStateOf(false)
+    @Volatile private var oiIdxLoading = false
+
+    /**
+     * For the library screens (fix 5). Hands back the index if it is here; otherwise "" and starts the read on a
+     * background thread. Reading the 19 MB asset plus its shape check measured 68-193 ms on the JVM, and that is not
+     * work for the main thread - a plain `Assets.oiIndex` read from a composition blocked the library screen for it.
+     * The screen shows the state it already has for "no index" for a frame and redraws when the text arrives.
+     */
+    fun oiIndexOrStart(): String {
+        oiIdxLoaded.value // subscribes the caller, so the redraw happens when the read finishes
+        val c = oiIdxText
+        if (c != null) return c
+        if (!oiIdxLoading) {
+            oiIdxLoading = true
+            Thread {
+                val t = DataStore.txtG("oi_index.js") ?: ""
+                oiIdxText = t
+                try { androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot { oiIdxLoaded.value = true } }
+                catch (e: Throwable) { oiIdxLoaded.value = true }
+            }.also { it.isDaemon = true }.start()
+        }
+        return ""
+    }
+}

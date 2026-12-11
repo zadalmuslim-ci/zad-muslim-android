@@ -1,0 +1,12 @@
+build/
+.gradle/
+*.apk
+*.aab
+*.keystore
+local.properties
+
+# v2 pack backups that stage_packs re-seals from (build input, not source)
+.packs/
+__pycache__/
+*.pyc
+.kotlin/

@@ -1,0 +1,121 @@
+/* © زاد المسلم · 2026 */
+package com.zadmuslim.app2
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import com.zadmuslim.app2.ui.Pad
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import zadcore.LibSearch
+
+/** سقف نتائج البحث النصّي داخل كل المكتبة: قائمة واحدة، والبحث بيتوقف عند السقف ويعلن إنه بلغه. */
+private const val LIB_SEARCH_LIMIT = 60
+
+/**
+ * حالة البحث محفوظة **بره** الشاشة: التبديل بين تبويبات المكتبة بيفصل الـcomposable، فلولا إن الاستعلام
+ * والنتايج وموضع التمرير محفوظين هنا كان كل رجوع للتبويب بيبدأ من الأول.
+ */
+class LibSearchState(val list: LazyListState) {
+    var q by mutableStateOf("")
+    var hits by mutableStateOf(listOf<LibSearch.Hit>())
+    var running by mutableStateOf(false)
+    var capped by mutableStateOf(false)
+    var generation by mutableIntStateOf(0)
+}
+
+/**
+ * بحث نصّي في كل كتب المكتبة (مش الأسماء بس): بيمر على الأجزاء والفصول، يطبّع بالـ[zadcore.SearchNorm]
+ * فيتجاهل التشكيل وأشكال الحروف، ويرجّع المقتطف من النص الأصلي بمصدره: الكتاب والفصل والفقرة.
+ *
+ * المرور تدريجي على خيط خلفي: كل كتاب ينتهي تتسلّم نتائجه في دفعة، والبحث القديم بيتوقف لما
+ * الاستعلام يتغيّر ([LibSearchState.generation]) بدل ما يكمّل لآخر المكتبة.
+ */
+@Composable
+fun LibTextSearchPane(lib: OiLib, oiIndexJs: String, tag: String, state: LibSearchState) {
+    val bar = zadPalette().ink
+    LaunchedEffect(state.generation) {
+        val query = state.q
+        val my = state.generation
+        if (query.isBlank()) {
+            state.hits = emptyList()
+            state.running = false
+            state.capped = false
+            return@LaunchedEffect
+        }
+        state.hits = emptyList()
+        state.capped = false
+        state.running = true
+        withContext(Dispatchers.Default) {
+            val docs = sequence {
+                for (b in lib.books) {
+                    if (my != state.generation) break
+                    if (Oi.needsPack(b)) continue
+                    val vols = Oi.volumes(b, oiIndexJs) ?: continue
+                    for (v in vols) {
+                        if (my != state.generation) break
+                        // نفس تفريع المكتبة: كتب "direct" فصولها من الملف مباشرةً مش من الفهرس المشحون.
+                        val secs = if (b.src == "direct") Direct.sections(b, BookVolume(v.id, "", emptyList()))
+                        else Oi.sections(b, v.id)
+                        if (secs == null) continue
+                        for (s in secs) yield(LibSearch.Doc(b.name, s.title, s.text.split("\n")))
+                    }
+                }
+            }
+            // الدفعة بتتكتب في حالة Compose من الخيط الخلفي: الكتابة في snapshot آمنة من أي خيط،
+            // وإعادة الرسم بتتحوّل للـmain لوحدها.
+            val n = LibSearch.scan(docs, query, LIB_SEARCH_LIMIT,
+                isCancelled = { my != state.generation },
+                onBatch = { batch -> if (my == state.generation) state.hits = state.hits + batch })
+            withContext(Dispatchers.Main) {
+                if (my == state.generation) {
+                    state.running = false
+                    state.capped = n >= LIB_SEARCH_LIMIT
+                }
+            }
+        }
+    }
+    Column(Modifier.fillMaxSize().padding(Pad.s12).testTag(tag + "_libsearch")) {
+        OutlinedTextField(
+            textStyle = AppFont.fieldTextStyle(),
+            value = state.q,
+            onValueChange = { v -> state.q = v; state.generation++ },
+            label = { Text("بحث داخل كل الكتب") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag(tag + "_libsearch_field")
+        )
+        Text(
+            (if (state.running) "جاري البحث… " else "") + ar(state.hits.size) + " نتيجة" +
+                (if (state.capped) " (السقف)" else ""),
+            color = bar, fontSize = Type.caption,
+            modifier = Modifier.padding(vertical = Pad.s4).testTag(tag + "_libsearch_state")
+        )
+        LazyColumn(Modifier.fillMaxSize().testTag(tag + "_libsearch_hits"), state = state.list) {
+            items(state.hits.size, key = { it }) { i ->
+                val h = state.hits[i]
+                Column(Modifier.fillMaxWidth().padding(vertical = Pad.s6).testTag(tag + "_hit_" + i)) {
+                    Text(h.book + " · " + h.section + " · " + ar(h.para + 1), color = bar, fontSize = Type.caption,
+                        modifier = Modifier.testTag(tag + "_hit_src_" + i))
+                    Text(h.snippet, color = bar, fontSize = Type.body,
+                        modifier = Modifier.testTag(tag + "_hit_text_" + i))
+                }
+            }
+        }
+    }
+}

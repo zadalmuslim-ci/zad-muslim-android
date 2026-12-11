@@ -1,0 +1,46 @@
+/*
+ * زاد المسلم — © 2026
+ * جميع الحقوق محفوظة لصاحب المشروع. الكود ده ملكه الشخصي، ومينسخش ولا يتوزع من غير إذنه.
+ */
+package com.zadmuslim.app2
+
+import java.io.File
+import java.io.FileOutputStream
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+
+/** The only place that writes files: temp file in the same folder, fsync, atomic rename. */
+object AtomicIo {
+    /** خطّاف للتست فقط: فشل بعد كتابة الملف المؤقت وقبل النقل، لإثبات إن المؤقت بيتشال. */
+    internal var failAfterTempForTest = false
+
+    fun write(target: File, bytes: ByteArray) {
+        try {
+            // The temp file must sit in the target's own directory: a rename is only atomic inside one filesystem, and
+            // createTempFile with a null parent writes to the system temp dir, which can be a different one. A relative
+            // name with no parent is resolved against the working directory instead of silently going elsewhere.
+            val dest = target.absoluteFile
+            val parent = dest.parentFile ?: throw IllegalArgumentException("AtomicIo.write needs a parent directory: $target")
+            parent.mkdirs()
+            if (target.isDirectory) target.deleteRecursively()
+            // A fixed temp name means two concurrent writers to the same target share one temp file and overwrite
+            // each other's bytes, so the atomic rename publishes a mixture (V57).
+            // createTempFile requires a prefix of at least 3 characters. A one-character name ("a") built the
+            // prefix "a.", so the only writer in the app threw IllegalArgumentException and nothing was written
+            // at all (measured: AtomicIoTest, 3 failures, java.lang.IllegalArgumentException).
+            val prefix = (if (target.name.length >= 2) target.name else target.name + "_") + "."
+            val tmp = File.createTempFile(prefix, ".tmp", parent)
+            try {
+                FileOutputStream(tmp).use { it.write(bytes); it.flush(); it.fd.sync() }
+                if (failAfterTempForTest) throw java.io.IOException("injected failure after the temp write")
+                Files.move(tmp.toPath(), dest.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+            } finally {
+                // 2026-12-11 (V123): الملف المؤقت بيتشال في أي مسار فشل. قبل كده كان بيفضل على القرص،
+                // والمنادي (Backup.writeAtomically) كان بيدوّر على `<target>.tmp` — اسم عمره ما اتكتب.
+                if (tmp.exists()) tmp.delete()
+            }
+        } catch (e: Throwable) { ErrLog.log("ERR", "write " + e.javaClass.simpleName); throw e }
+
+    }
+    fun writeText(target: File, text: String) = write(target, text.toByteArray(Charsets.UTF_8))
+}

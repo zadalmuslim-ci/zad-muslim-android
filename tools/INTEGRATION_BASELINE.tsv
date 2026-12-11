@@ -1,0 +1,12 @@
+# استثناءات بوابة التناغم (G71) — بالاسم وبالسبب، مش بالصمت.
+# kind	name	value	reason
+#   module	<مسار الملف>	-	موديول معروف إنه مش موصول بأي شاشة (قرار مطلوب: يتوصل ولا يتشال)
+#   count	<اسم العدّاد>	<سقف>	عدّاد معروف مسقوف؛ الزيادة عليه تفشل البوابة
+kind	name	value	reason
+module	app/src/main/java/com/zadmuslim/app2/GlassV2.kt	-	طبقة زجاج v2 مكتوبة (GlassV2 + LocalV2GlassDepth) ومفيش شاشة بتناديها — الشاشات لسه على GlassSurface. قرار: تتوصل أو تتشال.
+module	app/src/main/java/com/zadmuslim/app2/ZadIconV2.kt	-	أيقونات v2 مكتوبة (IconV2/drawIconV2/V2Icon) ومفيش شاشة بتناديها. قرار: تتوصل أو تتشال.
+count	dead_snap	573	الشاشات المولّدة اللي مالهاش مدخل في screens_snap.json (المولّد gen_reg.py مش في الشجرة). الرقم مقيس ٢٠٢٦-١٢-١١ على 637c290؛ الزيادة عليه تفشل، والنقص مسموح.
+module	app/src/main/java/com/zadmuslim/app2/AskCatalog.kt	-	كتالوج بيانات بيستهلكه AskComputed.kt مباشرة (مفيش شاشة ليه لوحده)
+module	app/src/main/java/com/zadmuslim/app2/AskComputed.kt	-	AskComputedScreen موصولة بـScreenDef askCalc؛ البوابة مش شايفاها لان الملف بيعرف object+composable مع بعض
+module	app/src/main/java/com/zadmuslim/app2/MonthGrid.kt	-	شبكة شهر كاملة (٢٤٦ سطر) مكرّرة: DeedsScreen فيه MonthGrid خاص بيه — قرار مطلوب: تتوصل بشاشة التقويم ولا تتشال
+module	app/src/main/java/com/zadmuslim/app2/MoonPhases.kt	-	المحاق والبدر محسوبين (Meeus) ومفيش شاشة بتعرضهم — يتوصلوا في التقويم

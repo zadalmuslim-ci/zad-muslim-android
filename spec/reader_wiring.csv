@@ -1,0 +1,9 @@
+capability,kit_symbol,call_site,entry_button,test_tag,test_name,behaviour
+QuoteCard,QuoteCardView,ContentScreen.kt:255,ContentScreen.kt:238,cs_quote,ReaderWiringTest.everyCapabilityHasAVisibleEntryPoint,زر «اقتباس» بيعرض بطاقة الاقتباس للسطر الحالى مع المصدر
+BookMap,BookMapView,ContentScreen.kt:275,ContentScreen.kt:241,cs_map,ReaderWiringTest.everyCapabilityHasAVisibleEntryPoint,زر «خريطة» بيعرض ١٠ أبواب بنسبة طولها وتقدّم القراءة الحالى والضغط بينقل لبداية الباب
+Notes,Notes.write,ContentScreen.kt:199,ContentScreen.kt:244,cs_note,ReaderWiringTest.everyCapabilityHasAVisibleEntryPoint,زر «ملاحظة» بيفتح حقل كتابة وحفظ مربوط بـNotes.write(id screen)
+DualReader,DualReader,ContentScreen.kt:274,ContentScreen.kt:247,cs_dual,ReaderWiringTest.everyCapabilityHasAVisibleEntryPoint,زر «مزدوج» بيقسم الشاشة: النص شمال وملاحظتى يمين والفاصل بيتسحب
+ReadingRuler,ReadingRuler,ContentScreen.kt:282,ContentScreen.kt:250,cs_ruler,ReaderWiringTest.everyCapabilityHasAVisibleEntryPoint,زر «مسطرة» بيرسم شريط القراءة فوق النص وبيتسحب رأسى
+ReadAloud,ReadAloud,NOT_WIRED,-,cs_ruler_no,-,مقصود: تقطيع نص بلا TextToSpeech لا يوعد بصوت
+BiometricLock,BiometricLock,NOT_WIRED,-,-,-,مقصود: تفضيل مخزّن بلا BiometricPrompt لا يوعد بقفل
+PageViewer,ScannedPageView,NOT_WIRED,-,-,-,خارج الخمسة المطلوبة هذه الجولة

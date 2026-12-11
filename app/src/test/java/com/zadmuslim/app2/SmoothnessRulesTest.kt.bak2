@@ -1,0 +1,203 @@
+package com.zadmuslim.app2
+
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * بوابة السلاسة: عمل بيتكرّر كل recomposition، أو قائمة كسولة بلا هوية، أو تخصيص جوّه عنصر.
+ *
+ * **ليه:** تدقيق ١٠ ديسمبر لقى ١٤ دالة composable فيها عمل برّه `remember` (فلترة/ترتيب/جمع على كل
+ * إعادة رسم)، و٩ عناصر بلا `key`. الأرقام: أسما كانت تعمل ٩٩ cast + ٩٩ خريطة فاضية كل recomposition،
+ * وتفسير كان يبني ١١٤ صف من الأول كل مرة. البوابة دى بتمنع الصنف ده يرجع.
+ *
+ * **القواعد (لكل `@Composable`):**
+ *  A  `map`/`filter`/`filterKeys`/`sortedBy*`/`sum`/`sumOf`/`toList`/`mapIndexed` **جوّه الجسم برّه `remember`**.
+ *  B  `items(...)`/`itemsIndexed(...)` بلا `key` جوّه حاوية كسولة.
+ *  C  `as?` أو `emptyMap()`/`emptyList()`/`mutableStateOf(...)` جوّه جسم العنصر.
+ *
+ * **الاستثناءات المعلنة** (`baseline`): ١٦ مفتاح «الملف::الدالة::القاعدة» وعدد مراتها وسببها.
+ * العدد جزء من المفتاح: لو دالة زوّدت مخالفة واحدة، البوابة بتفشل. والمفتاح اللى ما بقاش موجود بيفشل كمان
+ * (اللستة بتنقص ومش بتتعفّن).
+ *
+ * **حدود البوابة (مسجّلة، مش متجاهلة):**
+ *  1. بتشوف النص الساكن. `remember` جوّه `if` أو `when` بيتشال كأنه بره — ممكن تعدّى حالة شرطية نادرة.
+ *  2. ما بتقيسش زمن إطار ولا jank — ده محتاج جهاز.
+ *  3. ما بتشوفش التخصيص غير المباشر (دوال مساعدة بتبني قوائم).
+ *  4. `key` موجود فى السطر = مقبول، حتى لو `key = { it }` على عنصر ثابت — البوابة بتتحقق من الوجود مش من جودة المفتاح.
+ */
+class SmoothnessRulesTest {
+
+    private data class Known(val count: Int, val why: String)
+    data class Finding(val file: String, val fn: String, val rule: String, val line: Int, val detail: String) {
+        override fun toString() = "$file:$line [$fn] rule $rule ($detail)"
+    }
+
+    /** استثناءات معلنة: «الملف::الدالة::القاعدة» ← (عدد المرات، السبب). */
+    private val baseline: Map<String, Known> = mapOf(
+        "DisplayModes.kt::ModeReader::A" to Known(1, "فلترة فقرات وضع العرض"),
+        "EmergencyCorner.kt::EmergencyCornerScreen::A" to Known(2, "فلترة أرقام الطوارئ وجمعها"),
+        "Folk139.kt::Folk139Screen::A" to Known(1, "بناء صفوف الموروث"),
+        "GenScreens.kt::SnapTemplate::A" to Known(1, "قالب لقطة الشاشة"),
+        "KBank.kt::KBankScreen::A" to Known(1, "جمع أحجام بنك الكتب"),
+        "SelfCheckScreen.kt::SelfCheckScreen::A" to Known(5, "تجميع نتائج الفحص حسب المحور"),
+        "Sources.kt::Wd117Screen::A" to Known(1, "ترتيب مصادر وِيكي"),
+        "Sources.kt::Wiki118Screen::A" to Known(1, "ترتيب مصادر وِيكي"),
+        "Sources.kt::Wikt120Screen::A" to Known(1, "ترتيب مصادر وِيكي"),
+        "Tafsir.kt::TafsirScreen::A" to Known(2, "بناء صفوف السور للتفسير"),
+    )
+
+    private val heavy = Regex("\\.(map|filter|filterKeys|sortedBy\\w*|sum|sumOf|toList|mapIndexed)\\s*[({]")
+    private val lazyStart = Regex("\\b(LazyColumn|LazyRow|LazyVerticalGrid)\\s*[({]")
+    private val itemsCall = Regex("\\b(items|itemsIndexed)\\s*\\(")
+    private val castInside = Regex("\\bas\\?\\s|emptyMap\\s*\\(|emptyList\\s*\\(|mutableStateOf\\s*\\(")
+
+    /** جسم من أول `{` بعد [from] بموازنة الأقواس. */
+    private fun body(text: String, from: Int): String {
+        val i = text.indexOf('{', from)
+        if (i < 0) return ""
+        var depth = 0
+        var j = i
+        while (j < text.length) {
+            if (text[j] == '{') depth++
+            else if (text[j] == '}') {
+                depth--
+                if (depth == 0) break
+            }
+            j++
+        }
+        return if (j < text.length) text.substring(i, j + 1) else ""
+    }
+
+    /** يشيل بلوكات `remember(...) { ... }` — العمل جواها بيتنفّذ مرة واحدة، فمش مخالفة. */
+    private fun stripRemember(b: String): String {
+        val sb = StringBuilder()
+        var i = 0
+        while (true) {
+            val m = Regex("\\bremember\\s*[({]").find(b, i)
+            if (m == null) { sb.append(b.substring(i)); break }
+            sb.append(b, i, m.range.first)
+            var j = m.range.last // عند '(' أو '{'
+            if (b[j] == '(') {
+                var pd = 0
+                while (j < b.length) {
+                    if (b[j] == '(') pd++
+                    else if (b[j] == ')') {
+                        pd--
+                        if (pd == 0) { j++; break }
+                    }
+                    j++
+                }
+            }
+            while (j < b.length && b[j] != '{') j++
+            var depth = 0
+            while (j < b.length) {
+                if (b[j] == '{') depth++
+                else if (b[j] == '}') {
+                    depth--
+                    if (depth == 0) break
+                }
+                j++
+            }
+            i = j + 1
+        }
+        return sb.toString()
+    }
+
+    private fun lineAt(text: String, index: Int): Int = text.substring(0, index).count { it == '\n' } + 1
+
+    /** المسح — مفصول عن قراءة الملفات عشان يتجرّب بحقن عطل. */
+    fun scan(sources: List<Pair<String, String>>): List<Finding> {
+        val out = ArrayList<Finding>()
+        for ((file, text) in sources) {
+            var m = Regex("@Composable").find(text)
+            while (m != null) {
+                val fm = Regex("fun\\s+([\\w.]+)\\s*\\(").find(text.substring(m.range.last, minOf(text.length, m.range.last + 400)))
+                if (fm == null) { m = Regex("@Composable").find(text, m.range.last); continue }
+                val fn = fm.groupValues[1]
+                val bodyStart = m.range.last + fm.range.last
+                val b = body(text, bodyStart)
+                if (b.isNotEmpty()) {
+                    val outside = stripRemember(b)
+                    for (h in heavy.findAll(outside)) {
+                        out.add(Finding(file, fn, "A", lineAt(text, bodyStart) + outside.substring(0, h.range.first).count { it == '\n' }, h.groupValues[1]))
+                    }
+                    for (l in lazyStart.findAll(b)) {
+                        val lb = body(b, l.range.last)
+                        for (it2 in itemsCall.findAll(lb)) {
+                            val head = lb.substring(it2.range.last, minOf(lb.length, it2.range.last + 120)).substringBefore('{')
+                            if (!head.contains("key")) {
+                                out.add(Finding(file, fn, "B", lineAt(text, bodyStart) + b.substring(0, l.range.last).count { it == '\n' } + lb.substring(0, it2.range.first).count { it == '\n' }, it2.groupValues[1]))
+                            }
+                            val ib = body(lb, it2.range.last)
+                            if (ib.isNotEmpty()) {
+                                val inside = stripRemember(ib)
+                                val c = castInside.find(inside)
+                                if (c != null) {
+                                    out.add(Finding(file, fn, "C", lineAt(text, bodyStart) + b.substring(0, l.range.last).count { it == '\n' } + lb.substring(0, it2.range.first).count { it == '\n' }, c.value.trim()))
+                                }
+                            }
+                        }
+                    }
+                }
+                m = Regex("@Composable").find(text, m.range.last)
+            }
+        }
+        return out
+    }
+
+    private fun sources(): List<Pair<String, String>> {
+        val dir = File("src/main/java/com/zadmuslim/app2")
+        assertTrue("main sources not found: ${dir.absolutePath}", dir.isDirectory)
+        return dir.listFiles { f -> f.name.endsWith(".kt") }!!.sortedBy { it.name }
+            .map { Pair(it.name, it.readText()) }
+    }
+
+    private fun group(found: List<Finding>): Map<String, Int> =
+        found.groupingBy { "${it.file}::${it.fn}::${it.rule}" }.eachCount()
+
+    @Test fun noNewWorkRepeatsEveryRecomposition() {
+        val all = sources()
+        assertTrue("too few sources scanned (${all.size}) — البوابة كانت هتعدّى من غير فحص", all.size >= 60)
+        val found = scan(all)
+        val counts = group(found)
+        val unexpected = ArrayList<String>()
+        for ((key, n) in counts) {
+            val known = baseline[key]
+            if (known == null) unexpected.add("$key ×$n (جديدة)")
+            else if (known.count != n) unexpected.add("$key ×$n (المعلن ${known.count})")
+        }
+        val lines = found.filter { f -> unexpected.any { it.startsWith("${f.file}::${f.fn}::${f.rule} ") } }
+        assertEquals("مخالفات سلاسة جديدة:\n" + lines.joinToString("\n") + "\n" + unexpected.joinToString("\n"),
+            emptyList<Finding>(), lines)
+    }
+
+    @Test fun aStaleExemptionFailsTheGate() {
+        val counts = group(scan(sources()))
+        val stale = baseline.keys.filter { it !in counts }
+        assertEquals("استثناءات ما بقتش موجودة — شيلها من baseline:\n" + stale.joinToString("\n"),
+            emptyList<String>(), stale)
+    }
+
+    @Test fun theGateItselfCatchesEachRule() {
+        val fakeFilter = "class F {\n    @Composable\n    fun bad(x: List<Int>) {\n        val n = x.filter { it > 0 }.size\n    }\n}\n"
+        val f1 = scan(listOf(Pair("F.kt", fakeFilter)))
+        assertEquals("rule A must catch filter outside remember", 1, f1.count { it.rule == "A" })
+        assertEquals("rule A must name the line", 4, f1.first { it.rule == "A" }.line)
+
+        val fakeRemembered = "class F {\n    @Composable\n    fun ok(x: List<Int>) {\n        val n = remember(x) { x.filter { it > 0 } }\n    }\n}\n"
+        assertEquals("filter inside remember is fine", 0, scan(listOf(Pair("F.kt", fakeRemembered))).size)
+
+        val fakeItems = "class F {\n    @Composable\n    fun bad(x: List<Int>) {\n        LazyColumn {\n            items(x) { i -> Text(\"\" + i) }\n        }\n    }\n}\n"
+        val f2 = scan(listOf(Pair("F.kt", fakeItems)))
+        assertEquals("rule B must catch items without key", 1, f2.count { it.rule == "B" })
+
+        val fakeKeyed = "class F {\n    @Composable\n    fun ok(x: List<Int>) {\n        LazyColumn {\n            items(x, key = { it }) { i -> Text(\"\" + i) }\n        }\n    }\n}\n"
+        assertEquals("items with key is fine", 0, scan(listOf(Pair("F.kt", fakeKeyed))).count { it.rule == "B" })
+
+        val fakeCast = "class F {\n    @Composable\n    fun bad(x: List<Any>) {\n        LazyColumn {\n            items(x) { e -> val m = e as? Map<*, *> ?: emptyMap<Any?, Any?>() }\n        }\n    }\n}\n"
+        val f3 = scan(listOf(Pair("F.kt", fakeCast)))
+        assertTrue("rule C must catch a cast inside an item", f3.any { it.rule == "C" })
+    }
+}

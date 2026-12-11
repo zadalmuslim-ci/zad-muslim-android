@@ -1,0 +1,654 @@
+package com.zadmuslim.app2
+
+import com.zadmuslim.app2.ui.Pad
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import kotlinx.coroutines.delay
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import zadcore.DataAll
+import zadcore.DataJs
+import zadcore.Hijri
+import zadcore.Json
+import zadcore.Wisdom
+import zadcore.PrayerCalc
+import zadcore.Quran
+import zadcore.Surah
+import java.util.Calendar
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextOverflow
+
+/** One asset text file. A read that fails is reported to the reader; it is never dropped silently.
+ *  The caller passes the logical name; the three path variants are tried here in the order [AssetPaths] gives
+ *  them (the path itself, "vol/<path>", "data/" stripped), so a caller never has to know where the file ships. preferVol keeps the old assetLoader contract: a book pack that ships under vol/ still wins there. */
+fun assetText(ctx: android.content.Context, p: String, preferVol: Boolean = false): String? {
+    val variants = AssetPaths.variants(p, preferVol)
+    val tag0 = if (variants[0].startsWith("vol/")) "assets.vol" else "assets.root"
+    var err: Exception? = null
+    for (v in variants) {
+        val tag = if (v.startsWith("vol/")) "assets.vol" else "assets.root"
+        try {
+            when (val r = SafeRead.bytes(ctx.assets.open(v), SafeRead.MAX_CONTENT)) {
+                is Res.Ok -> {
+                    // V43: VolIntegrity had 238 pins and zero callers, so a replaced volume shipped unnoticed.
+                    // The read path now refuses a pinned volume whose bytes do not match, and says so on screen.
+                    val ok = VolIntegrity.verify(v, r.v)
+                    if (ok == false) {
+                        ErrLog.log("VOL", v + " does not match its pin")
+                        Faults.bad(tag, Faults.MSG_CONTENT, java.io.IOException(v + ": integrity mismatch"))
+                        return null
+                    }
+                    return r.v.toString(Charsets.UTF_8)
+                }
+                is Res.Bad -> err = java.io.IOException("$v: " + r.reason)
+            }
+        } catch (e: Exception) { err = e }
+    }
+    // A missing file is reported once, not once per variant: the count on screen is files, not attempts.
+    Faults.bad(tag0, Faults.MSG_CONTENT, err ?: java.io.IOException("$p: not found in any asset variant"))
+    return null
+}
+
+class MainActivity : ComponentActivity() {
+    /** Everything that reads files or parses data. Runs on a background thread, never on the main thread. */
+    /** Number of content files that failed to load on the last attempt, so the UI can say so instead of hanging. */
+    @Volatile private var failedFiles = 0
+
+    /** Loads every content file. One damaged file is logged and skipped: the rest still load, and the home screen
+     *  says how many were missed. Returns how many failed. */
+    private fun loadAll(): Int {
+        // 2026-12-10: المهمة دي مسجّلة قبل ما تبدأ — لو العملية اتقتلت في نصها، الإقلاع اللي بعده بيقول كده.
+        val opLoad = OpLedger.begin(applicationContext, "loadAll")
+        // 2026-12-10: أول حاجة — تقرير الإقلاع: عطل سابق؟ شاشة تت عزل؟ كل خطوة إصلاح بعد كده بتتعدّ في نفس التقرير.
+        SelfHeal.boot(applicationContext)
+        // 2026-12-10: مسح المهام اللي بدأت في عملية سابقة ومخلصتش — قبل أي تحميل، عشان الأرقام تبقى من الإقلاع ده.
+        OpLedger.sweep(applicationContext)
+        App.boot(applicationContext)
+        // كل خطوة في مظروفها المقيس: الفشل بيتسجل باسمه وبيرجّع البديل، والتقرير بيعدّه.
+        SelfHeal.step("sig-verify", Unit) { SignatureGuard.verify(applicationContext) }
+        SelfHeal.step("antitamper", Unit) { AntiTamper.check(applicationContext) }
+        SelfHeal.step("safe-sync", Unit) { SafeMode.sync() }
+        SelfHeal.step("nodyn", Unit) { NoDynamicCode.purge(applicationContext) }
+        // 2026-12-11 (V119): إصلاح الصلاحيات وملفات الكود كان مكتوبًا في SecurityAudit.repair وبلا مُنادٍ واحد،
+        // يعني مسار «إصلاح» كامل مكانش بيشتغل. بقى خطوة مقيسة في نفس مظروف الإقلاع، وعددها بيتسجل.
+        SelfHeal.step("secfix", Unit) {
+            val ph = SecurityAudit.repair(applicationContext)
+            if (ph.found > 0 || ph.remaining.isNotEmpty()) ErrLog.log("SECFIX", "found=" + ph.found + " fixed=" + ph.fixed + " remaining=" + ph.remaining.size)
+        }
+        DataStore.init(applicationContext)
+        // V53: قراءة إعدادات المواقيت (ملف + فك تشفير بمفتاح Keystore) كانت بتحصل أول مرة جوّه @Composable
+        // على الخيط الرئيسى. بنحمّلها هنا على خيط التحميل، فالنداء من الشاشة بعد كده بيرجّع المحفوظ.
+        PrayerSettings.load(applicationContext)
+        // 2026-12-11: أيقونة التطبيق المختارة. القراءة هنا (مش في الشاشة) عشان التقرير/الشاشة يلاقوا
+        // الاختيار جاهز، ولو الملف ضاع أو الرقم مش في الكتالوج بيرجع للأصلية.
+        SelfHeal.step("appicons", Unit) { AppIcons.load(applicationContext) }
+        fun raw(n: String) = DataStore.read(n)
+        var bad = 0
+        // One guard per file: a single corrupt file used to fail the whole load, and the app then sat on the loading
+        // screen forever because nothing read the failure (V71/V72).
+        fun <T> file(name: String, def: T, f: () -> T): T {
+            var v = def
+            if (!Guard.safe("file:$name", false) { v = f(); true }) { bad++; ErrLog.log("LOAD", "content file failed: " + name) }
+            return v
+        }
+        // A read that throws outside these guards took the whole load down; every read below is either txtG or inside a file() guard (V80).
+        // Every read goes through DataStore.txtG (no throw) or sits inside a file() guard; there is no bare read left.
+        /* One parse per file per boot (fix 1). The shape check inside DataStore.read already parsed this text, so the
+           loader asks the same cache for that object instead of parsing the file a second time. Measured on the files
+           this loop reads: quran.js 1.4 MB, riyad.js 1.5 MB, bzn_index.js 1.5 MB, and oi_index.js where the duplicate
+           parse alone was 420 ms and 69 MB of heap. */
+        fun <T> parsed(name: String, def: T, f: (String) -> T): T =
+            file(name, def) { val t = raw(name); zadcore.ParseCache.get(name, t) { f(t) } }
+        fun txtG(n: String): String { val v = DataStore.txtG(n); if (v == null) bad++; return v ?: "" }
+        // رندر كاش للشاشات المولّدة، مش محتوى: غيابه طبيعي ومايسلّحش الإصلاح. عدّ الملف الغايب
+        // عطل هنا كان بيخلي التطبيق «يصلّح» ملفًا مش موجود في الأصل.
+        fun txtOpt(n: String): String = DataStore.txtG(n) ?: ""
+        val quran = parsed("quran.js", emptyList<Surah>()) { Quran.parse(it) }
+        val asma = parsed("asma.js", emptyList<Any?>()) { DataJs.parse(it, "asma") as List<*> }
+        val azkar = parsed("azkar.js", emptyMap<Any?, Any?>()) { DataJs.parse(it, "azkar") as Map<*, *> }
+        val dua = parsed("dua_jami107.js", emptyMap<Any?, Any?>()) { DataJs.parse(it, "duaJami") as Map<*, *> }
+        // Hijri.Table has no empty constructor: a failed calendar file is skipped and logged, never faked.
+        val hij = Guard.safe("file:hijri.js", null as Hijri.Table?) { Hijri.table(parsed("hijri.js", null as Any?) { DataJs.parse(it, "umalqura") }) }
+        if (hij == null) { bad++; ErrLog.log("LOAD", "content file failed: hijri.js") } else Data.hij = hij
+        Data.emergency = parsed("emergency.json", emptyList<Any?>()) { Json(it).parse() as List<*> }
+        val wsrc = txtG("wisdom.js"); Data.ws = file("wisdom.js", emptyList<zadcore.WsEntry>()) { Wisdom.list(zadcore.ParseCache.get("wisdom.js", wsrc) { DataJs.parse(wsrc, "wisdomQ") }, DataJs.parse(wsrc, "wisdomH"), DataJs.parse(wsrc, "wisdomR")) }; Data.quran = quran
+        val content = LinkedHashMap<String, Any?>(); for (f in listOf("content1.js", "content2.js", "content3.js")) file(f, Unit) { DataAll.parse(raw(f), content) }
+        Data.content = file("content", emptyMap<Any?, Any?>()) { content["content"] as Map<*, *> }
+        // cities.js and riyad.js cache the whole DataAll map, the same value the shape check caches for them; the
+        // key they are stored under is the file name, so the two callers must ask for the same object.
+        Data.cities = file("cities.js", emptyList<Any?>()) { val t = raw("cities.js"); zadcore.ParseCache.get("cities.js", t) { DataAll.parse(t) }["cities"] as List<*> }
+        Data.riyad = file("riyad.js", emptyMap<Any?, Any?>()) { val t = raw("riyad.js"); zadcore.ParseCache.get("riyad.js", t) { DataAll.parse(t) }["riyad"] as Map<*, *> }
+        val pj = parsed("pages.js", emptyMap<Any?, Any?>()) { DataAll.parse(it) }
+        Data.pages = file("pages.js/pages", emptyList<IntArray>()) { zadcore.QTools.table(pj["pages"]) }
+        Data.juz = file("pages.js/juz", emptyList<IntArray>()) { zadcore.QTools.table(pj["juz"]) }
+        Data.asma = asma; Data.azkar = azkar; Data.dua = dua
+        Snaps.raw = txtOpt("screens_snap.json")
+        Basmala.text = txtG("basmala.txt")
+        Assets.bid = txtG("bid_index.js")
+        Assets.asd = txtG("asd_index.js"); Assets.bz = txtG("bz_index.js"); Assets.bzd = txtG("bzd_index.js"); Assets.bzj = txtG("bzj_index.js"); Assets.bzn = txtG("bzn_index.js"); Assets.oi = txtG("oi_books.json")
+        // 2026-12-11 (fix 5): oi_index.js is 19 MB of text (about 25 MB of heap held as a String) and it is only read
+        // when the library screen opens. It used to be read and validated on every boot for a screen most launches
+        // never reach; it is now read on first use, once, from Assets.oiIndex.
+        Assets.hijri = txtG("hijri.js"); Assets.events = txtG("events.js"); Assets.guide = txtG("guide.js")
+        Assets.holidays = txtG("holidays_declared.js")
+        BookPack.assetLoader = { p -> assetText(applicationContext, p, preferVol = true) }
+        BookPack.rootLoader = { p -> assetText(applicationContext, p) }
+        // Each step in its own guard: one failure must not skip the import screen (a missing corpus would then be silent).
+        Thread {
+            // كل واحدة مسجّلة في سجل المهام: لو العملية اتقتلت في نصها، الإقلاع اللي بعده بيقول أي واحدة ما خلصتش.
+            OpLedger.tracked(applicationContext, "packs") { Guard.safe("packs", Unit) { Packs.init(applicationContext) } }
+            OpLedger.tracked(applicationContext, "muezzins") { Guard.safe("muezzins", Unit) { Muezzins.cached = Muezzins.list(applicationContext) } }
+            OpLedger.tracked(applicationContext, "corpus") { Guard.safe("corpus", Unit) { CorpusImport.check(applicationContext) } }
+            OpLedger.tracked(applicationContext, "content") { Guard.safe("content", Unit) { ContentCount.refresh(applicationContext) } }
+            // 2026-12-11 (fix 12): the mushaf's 604-page map is parsed here, off the main thread, instead of inside the
+            // first composition of the mushaf screen, which parsed a 156 KB JSON and built the page index while the
+            // frame was being drawn.
+            OpLedger.tracked(applicationContext, "mushafmap") { Guard.safe("mushafmap", Unit) { MushafMap.preload(applicationContext) } }
+        }.start()
+        SelfHeal.step("store", Unit) { Store.init(applicationContext) }
+        if (SelfHeal.step("derived-ensure", false) { OpLedger.tracked(applicationContext, "derived-ensure") { Derived.ensure(DataStore.dir) } }) { /* rebuilt, logged */ }
+        failedFiles = bad
+        val gen = ++StatusReport.generation; StatusReport.startup = null
+        if (Startup.auto) Thread {
+            // 2026-12-11 (V115): الفحص الخفيف بيثق في الحجم ووقت التعديل من كاش موقّع، فملف تلف بنفس الحجم
+            // ونفس الوقت بيعدّي. إعادة البصمة الكاملة غالية على البطارية، فبتتنفّذ بس لما العملية اللي فاتت
+            // ما قفلتش نضيف (عطل أو مهمة اتقتلت في نصها) — وده الوقت اللي التلف ده بيحصل فيه. غير كده الفحص
+            // الشامل بيصلّح أي ملف يشوف بصمته غلط (DataStore.repairOne).
+            val abandoned = OpLedger.lastSweep?.abandoned?.size ?: 0
+            if (DataStore.deepPassNeeded(SelfHeal.last?.crashSeen != null, abandoned)) {
+                ErrLog.log("HEAL", "unclean last shutdown (crash=" + (SelfHeal.last?.crashSeen != null) + ", abandoned=" + abandoned + "): full re-hash")
+                Guard.safe("deep-repair", Unit) { DataStore.deepRepair(applicationContext) }
+            }
+            /* DataStore.init already ran in loadAll: a second concurrent init re-read and re-wrote data.sums while the
+             first one was still writing, which is how a half-written HMAC made every file look damaged (V56). */
+            val res = Guard.safe("startcheck", null) { SelfCheck.run(30, applicationContext) }; if (gen == StatusReport.generation) StatusReport.startup = res; res?.let { if (it.failed > 0) ErrLog.log("CHECK", "startup check found ${it.failed} problems: ${it.firstFailures}") } }.start()
+        OpLedger.end(applicationContext, opLoad, bad >= 0)
+        return bad
+    }
+
+    /** Runs the load off the main thread and turns its outcome into UI state the screen actually reads. */
+    private fun startLoad() {
+        snap { Data.ready.value = false; Data.loadFailed.value = false }
+        Thread {
+            // ready means "the content is loaded", not "the loader was started": a load that threw used to leave
+            // ready=true with empty data, and every screen then read empty lists behind a probe that could not fail (V69).
+            val bad = Guard.safe("load", -1) { loadAll() }
+            when {
+                bad < 0 || Data.quran.isEmpty() -> {
+                    ErrLog.log("LOAD", "content load failed (bad=" + bad + ") — showing the retry screen")
+                    snap { Data.loadFailed.value = true }
+                }
+                else -> { snap { Data.failedFiles.value = bad; Data.ready.value = true }
+                    if (bad > 0) ErrLog.log("LOAD", bad.toString() + " content files failed and were skipped") }
+            }
+        }.start()
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // 2026-12-07: حاجز عام — استثناء غير ملتقط بيتسجل ويتبلع، فالتطبيق ما يقفلش من شاشة واحدة.
+        // 2026-12-10: بقى معالج واحد بس في `SelfHeal` — بيسجّل، بيكتب أثر على القرص، وبيسلّم لـ`CrashGuard`.
+        // قبل كده كان فيه اتنين متسلسلين (واحد هنا وواحد تحت)، فكل عطل كان بيتسجل مرتين وماكانش بيسيب أثر.
+        SelfHeal.install(this)
+        // A fresh activity starts at home: a navigation target left in the process-wide Nav must not reopen a screen
+        // from a previous session (the tests caught it as a home that would not scroll). Rotation keeps its target.
+        if (savedInstanceState == null) Nav.target = null
+        if (BuildConfig.DEBUG) {
+            android.os.StrictMode.setThreadPolicy(android.os.StrictMode.ThreadPolicy.Builder().detectAll().penaltyLog().build())
+            android.os.StrictMode.setVmPolicy(android.os.StrictMode.VmPolicy.Builder().detectAll().penaltyLog().build())
+        }
+        snap { Data.ready.value = false }
+        startLoad()
+        SecureScreen.apply(this, BiometricLock.enabled())
+        CorpusImport.warmUp()
+        // 2026-12-11 (targetSdk 36، طلب محمد: استفادة من أندرويد ١٧/١٨ بدون مشاكل): من أندرويد ١٥ التطبيق بيمتد
+        // لحواف الشاشة، ومن أندرويد ١٦ مفيش opt-out أصلًا. enableEdgeToEdge + بطانة safeDrawing على الجذر بيدّوا
+        // نفس هندسة الشكل القديمة بالظبط (المحتوى جوه الشرائط) على كل الإصدارات، والفرق إن الزجاج بقى بيمتد وراها.
+        // البطانة على الجذر مرة واحدة: مفيش شاشة في الشجرة بتاخد insets بنفسها (G77 بيتحقق).
+        // الألوان: أيقونات غامقة على شريطين شفافين — نفس مظهر ثيم التطبيق الفاتح (Material.Light) النهارده.
+        // auto كان بيختار الأيقونات من وضع ليل الجهاز، فجهاز في الوضع الليلي كان ممكن يرسم أيقونات فاتحة على خلفية فاتحة.
+        // على ٢٤–٢٥ (ما بيدعموش أيقونات شريط تنقّل غامقة) بيتحط ستارة غامقة، فالزرار ما يختفيش.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.argb(0x80, 0, 0, 0))
+        )
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                // السمة المختارة بتتقرا من state، فتغييرها بيعيد الرسم فورًا (V46: صفر سمة مطبقة قبل كده).
+                MaterialTheme(colorScheme = Theme22Material.scheme(Theme22Material.active())) {
+                    Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+                    // The corpus is a separate file the user imports once. When it is missing the import screen is
+                    // shown first — it always carries a working skip button, so it is an offer and never a wall.
+                    if (Data.loadFailed.value) LoadFailedScreen(onRetry = { startLoad() })
+                    else if (!Data.ready.value) androidx.compose.material3.Text("جارٍ التحميل…", Modifier.testTag("loading"))
+                    else if (CorpusImport.needed && !CorpusImport.skipped) CorpusImportScreen()
+                    else App(Data.quran)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Shown when the content could not be loaded at all. It names the problem and offers a retry that really reloads:
+ *  before this, a failed load left the reader on "جارٍ التحميل…" with no way out (V71). */
+@Composable
+fun LoadFailedScreen(onRetry: () -> Unit) {
+    Column(Modifier.fillMaxSize().padding(Pad.s16), verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center) {
+        Text("تعذّر تحميل بيانات التطبيق", style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("load_failed"))
+        Text("الملفات المشحونة مع التطبيق لم تُقرأ. إعادة المحاولة تعيد القراءة من جديد.", style = MaterialTheme.typography.bodyMedium)
+        ZadFilledButton(onClick = onRetry, modifier = Modifier.padding(top = Pad.s16).testTag("load_retry")) { Text("إعادة المحاولة") }
+    }
+}
+
+/** شاشة عزلت بعد عطل: بتتعرض بدل ما تتفتح وتوقع تاني. المستخدم بيفكّ العزل بنفسه بعد ما يشوف السبب. */
+@Composable
+fun ScreenQuarantined(id: String, onClear: () -> Unit) {
+    Column(Modifier.fillMaxSize().padding(Pad.s16), verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center) {
+        Text("الشاشة دي قفلت التطبيق آخر مرة", style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("screen_quarantined"))
+        Text("اتعزلت مؤقتًا لحد ما تتأكد إن المشكلة اتصلحت. العطل مسجّل في سجل الأخطاء بالاسم.", style = MaterialTheme.typography.bodyMedium)
+        ZadFilledButton(onClick = onClear, modifier = Modifier.padding(top = Pad.s16).testTag("screen_unquarantine")) { Text("افتحها تاني") }
+    }
+}
+
+@Composable
+fun App(quran: List<Surah>) {
+    val defs = remember(Registry.extra.size) { Registry.all() + Registry.extra.toList() }
+    // شكل التنقّل من السمة الشغالة: ٨ أشكال معلنة في حقل `layout`، و`NavShape.ofTheme` بيحوّلها.
+    // الدوك القديم بقى الشكل ١ منها، فمفيش سمة اتغيّر شكلها من غير ما الشكل يبقى منفّذ.
+    val navShape = NavShape.ofTheme(Theme22Material.active())
+    var open by remember { mutableStateOf<ScreenDef?>(null) }
+    // V93: إذن الإشعارات. المانيفست كان بيعلنه والكود بيفحصه ويسلّم، لكن محدش بيطلبه أبدًا — يعني على أندرويد ١٣+
+    // الأذان ماكانش هيرن غير لو المستخدم راح بنفسه لإعدادات النظام. بنطلبه مرة واحدة عند أول فتح، ونسجّل الجواب.
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val askNotif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        ErrLog.log("ADHAN", "POST_NOTIFICATIONS granted=" + granted)
+        if (!granted) ErrLog.log("ADHAN", "user declined notifications; prayer alerts will not show until it is enabled in system settings")
+    }
+    LaunchedEffect(Unit) {
+        if (android.os.Build.VERSION.SDK_INT >= 33 && !PrayerAlarms.canNotify(ctx)) {
+            Guard.safe("ask-notif", Unit) { askNotif.launch("android.permission.POST_NOTIFICATIONS") }
+        }
+    }
+    val nt = Nav.target
+    if (nt != null && open?.id != nt) { open = defs.firstOrNull { it.id == nt } }
+    val o = open
+    // بند M4 (الحركة): انتقال واحد لكل الشاشات — cross-fade بمدة ZadMotion.SWITCH_MS بين الرئيسية وأى شاشة
+    // وبين شاشة وشاشة، وجوّاه صعود/تكبير المحتوى الداخل بمواصفة ZadMotion. مفيش شاشة بتظهر فجأة،
+    // والشاشة الخارجة بتفضل موجودة لحد ما التلاشى يخلص.
+    // V93: زر رجوع الهاتف. مكانش فيه BackHandler في الشجرة كلها، فالرجوع من أي شاشة كان بيقفل التطبيق.
+    // دلوقتي: رجوع من شاشة ⇒ الرئيسية. رجوع من الرئيسية ⇒ سلوك النظام (خروج)، وده المتوقع.
+    BackHandler(enabled = o != null) { open = null; Nav.target = null }
+    ZadScreenSwitch(o, Modifier.fillMaxSize()) { target ->
+        when (target) {
+            null -> GlassSurface(level = "surface", modifier = Modifier.fillMaxSize()) {
+                // قرار المالك: نظام زجاج واحد (Glass.kt). HomeScreen بيرسم الـbackdrop المموّه،
+                // وGlassSurface بيحط فوقه الصبغة والإطار واللمعة. طبقة تمويه واحدة، مش اتنين.
+                Box(Modifier.fillMaxSize()) {
+                    // الشريط الجانبي بيحجز عرضه من المحتوى؛ باقي الأشكال بتحجز تحت أو بتطفو.
+                    val endPad = if (navShape.endRail) Modifier.padding(end = navRailReserve()) else Modifier
+                    Column(Modifier.fillMaxSize().then(endPad)) {
+                        ZadNavTop(navShape, null, onPick = { Nav.go(it, 1) }, onHome = { open = null; Nav.target = null })
+                        LaunchedEffect(Unit) { withFrameNanos { }; NavPerf.firstFrame() }
+                        FaultLine()
+                        ContentNotReadyLine { Nav.target = "selfcheck" }
+                        // بند M4: الرئيسية بقت شاشة مستقلة (HomeScreen.kt) بنفس خلفية السمة وزجاجها وأيقوناتها،
+                        // بدل قائمة أسماء سادة. التاجات home_line وhome_<id> محفوظة زى ما التستات متوقعة.
+                        HomeScreen(defs, Modifier.weight(1f)) { open = it; Nav.target = null }
+                        // التنقّل السفلى: الشكل اللي السمة بتعلنه (الدوك القديم = الشكل ١).
+                        if (navShape.bottomBar) {
+                            ZadNav(navShape, null, defs, onPick = { Nav.go(it, 1) }, onHome = { open = null; Nav.target = null })
+                        }
+                        DedicationFooter()
+                    }
+                    if (navShape.endRail || navShape == NavShape.DRAWER_FAB) {
+                        ZadNav(
+                            navShape, null, defs,
+                            onPick = { Nav.go(it, 1) },
+                            onHome = { open = null; Nav.target = null },
+                            modifier = Modifier.align(Alignment.CenterEnd),
+                        )
+                    }
+                }
+            }
+            else -> Box(Modifier.fillMaxSize()) {
+                val endPad = if (navShape.endRail) Modifier.padding(end = navRailReserve()) else Modifier
+                Column(Modifier.fillMaxSize().then(endPad)) {
+                ZadNavTop(navShape, target.id, onPick = { Nav.go(it, 1) }, onHome = { open = null; Nav.target = null })
+                // الشريط العلوى الزجاجى من ZadChrome بدل النسخة المكتوبة بالإيد هنا: تعريف واحد للشكل،
+                // ونفس قاعدة G33 (القارئات بتاخده بـblurDp = 0)، والتاج back_home محفوظ زى ما التستات بتدوّر عليه.
+                ZadGlassTopBar(target.id, target.title, onBack = { open = null; Nav.target = null })
+                FaultLine()
+                val ok = remember(target) { ScreenBarrier.open(target.id) { target.probe() } }
+                // 2026-12-10: الشاشة اللي قفلت التطبيق قبل كده بتتعرض كشاشة معزولة بدل ما تتفتح وتوقع تاني.
+                val quarantined = remember(target) { SelfHeal.isPoisoned(target.id) }
+                val t0 = remember(target) { System.nanoTime() }
+                // قياس التنقّل: نفس اللحظة اللي الشاشة بقت فيها على الشاشة، فالفرق من اللمس بيتسجّل باسم الشكل.
+                LaunchedEffect(target) {
+                    withFrameNanos { }
+                    Perf.record("open:" + target.id, (System.nanoTime() - t0) / 1_000_000)
+                    NavPerf.firstFrame()
+                }
+                // كل شاشة مفتوحة بتترسم جوه الـhost الموحّد: خلفية السمة + طبقة الزجاج (بلا blur في القارئات) + حركة الدخول.
+                ZadScreenHost(target.id, Modifier.weight(1f)) {
+                    if (quarantined) ScreenQuarantined(target.id) { SelfHeal.clearPoison(target.id); open = null; Nav.target = null }
+                    else if (ok) target.content() else Text("تعذّر فتح هذه الشاشة. ارجع للرئيسية.", Modifier.testTag("screen_fallback"))
+                }
+                // التنقّل: نفس شكل السمة اللي في الرئيسية، فالشكل واحد في كل التطبيق.
+                if (navShape.bottomBar) {
+                    ZadNav(navShape, target.id, defs, onPick = { Nav.go(it, 1) }, onHome = { open = null; Nav.target = null })
+                }
+                DedicationFooter()
+                }
+                if (navShape.endRail || navShape == NavShape.DRAWER_FAB) {
+                    ZadNav(
+                        navShape, target.id, defs,
+                        onPick = { Nav.go(it, 1) },
+                        onHome = { open = null; Nav.target = null },
+                        modifier = Modifier.align(Alignment.CenterEnd),
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** The newest read failure as one line the reader can dismiss. Nothing is shown when the last read worked. */
+/** V18: a sealed pack or a missing data key is stated on home, with a way to the full check. Never an empty app. */
+@Composable
+fun ContentNotReadyLine(onCheck: () -> Unit) {
+    val msg = ContentGate.message(KeyRing.count, KeyRing.state, Packs.ready, Packs.error)
+    if (msg == null) return
+    Card(Modifier.fillMaxWidth().padding(dpx(ZadIdentity.space(3))).testTag("content_not_ready")) {
+        Column(Modifier.padding(dpx(ZadIdentity.space(4)))) {
+            Text(msg, Modifier.testTag("content_not_ready_text"))
+            Text(ContentGate.reason(KeyRing.count, KeyRing.state, Packs.ready, Packs.error), Modifier.testTag("content_not_ready_reason"))
+            ZadFilledButton(onClick = onCheck, modifier = Modifier.testTag("content_not_ready_check")) { Text("فحص شامل") }
+        }
+    }
+}
+
+@Composable
+fun FaultLine() {
+    val b = Faults.last ?: return
+    // خطأ شاشة تانية مش مشكلة الشاشة دى.
+    if (Faults.where != Nav.target) return
+    // الإشعار كان بيفضل على الشاشة للأبد، فأى خطأ بحث قديم كان بيظهر فوق المصحف وغيره.
+    // بقى إشعار لحظى: بيختفى لوحده بعد ثوانى.
+    LaunchedEffect(b) { delay(6000); if (Faults.last === b) Faults.clear() }
+    // السطر ده كان نص عريض على أول الشاشة بنفس وزن عنوانها، فكان بيتقري كعنوان شاشة («تعذّر البحث»).
+    // دلوقتي إشعار مصغّر: خلفية خفيفة + أيقونة + سطر صغير + لمسة تقفله. التاج fault_line فضل على النص
+    // نفسه، لأن FaultLineTest بيقيس نصه بالحرف.
+    Row(
+        Modifier.fillMaxWidth()
+            .padding(horizontal = Pad.s12, vertical = Pad.s4)
+            .clip(RoundedCornerShape(Pad.s12))
+            .background(zadPalette().ink.copy(alpha = 0.06f))
+            .zadClickable { Faults.clear() }
+            .padding(horizontal = Pad.s12, vertical = Pad.s6)
+            .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
+            .testTag("fault_notice"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Image(
+            painter = painterResource(ZadIcons.INFO),
+            contentDescription = null,
+            modifier = Modifier.size(dpx(DesignTokens.ICON_INLINE_DP)),
+        )
+        Text(
+            b.msg,
+            style = MaterialTheme.typography.bodySmall,
+            color = zadPalette().ink,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f).padding(horizontal = Pad.s8).testTag("fault_line"),
+        )
+    }
+}
+
+@Composable
+fun QuranHost(q: List<Surah>) {
+    var open by remember { mutableStateOf<Surah?>(null) }
+    val s = open
+    // التنقل جوه المصحف (قائمة السور ↔ القارئ) بنفس انتقال الشاشات، مش قطع فجائى.
+    ZadScreenSwitch(s?.n, Modifier.fillMaxSize()) { n ->
+        if (n == null) SurahList(q) { open = it } else {
+            val surah = q.firstOrNull { it.n == n } ?: s
+            if (surah != null) Reader(surah) { open = null } else SurahList(q) { open = it }
+        }
+    }
+}
+
+@Composable fun HijriHost() = HijriScreen()
+@Composable fun PrayerHost() = Prayer()
+
+@Composable
+fun SurahList(q: List<Surah>, onOpen: (Surah) -> Unit) {
+    // مساحة سفلية بقدر الدوك: آخر سورة كانت بتتقطع عند حد الدوك بالظبط (لقطة قائمة السور).
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = dockReserve())) {
+        items(q, key = { it.n }) { s -> ListItem(headlineContent = { Text("${s.n}. ${s.name}") }, supportingContent = { Text("${s.type} - ${s.total} آية") }, modifier = Modifier.zadClickable { onOpen(s) }) }
+    }
+}
+
+@Composable
+fun Reader(s: Surah, back: () -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        ZadTextButton(onClick = back) { Text("رجوع") }
+        LazyColumn(Modifier.fillMaxSize().padding(horizontal = Pad.s16)) {
+            items(s.verses.size, key = { it }) { i -> Text("${s.verses[i]} (${i + 1})", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(vertical = Pad.s6).zadClickable { Store.setResume(s.n, i + 1); Unit }.heightIn(min = dpx(ZadIdentity.space(10))).testTag("verse_${i + 1}")) }
+        }
+    }
+}
+
+@Composable
+fun Prayer() {
+    // V58: the offset is no longer computed here. displayFor reads it at local noon, the rule V44 established;
+    // a second offset read at "now" is what made the screen and the alarm disagree on a DST change day.
+    // One source of prayer times: the user's own city and method from PrayerSettings, the same object PrayerAlarms
+    // arms from. Hard-coded Cairo coordinates here meant the screen and the alarm could name different minutes (V58).
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val s = PrayerSettings.load(ctx)
+    // V58: the screen renders the alarm's own computation, not a second one. displayFor is the function
+    // PrayerAlarms.timesFor filters, so the row the reader sees and the minute the alarm fires cannot disagree.
+    val dayStart = Calendar.getInstance().apply {
+        timeInMillis = AppClock.nowMillis(ctx); set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0)
+        set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+    }.timeInMillis
+    val t = PrayerAlarms.displayFor(dayStart, s)
+    val v = V2.forTheme(Theme22Material.active())
+    val now = AppClock.nowMillis(ctx)
+    val names = listOf("fajr" to "الفجر", "shurouq" to "الشروق", "dhuhr" to "الظهر", "asr" to "العصر", "maghrib" to "المغرب", "isha" to "العشاء")
+    // الصفوف من نفس أرقام displayFor: مفيش حساب تاني في الشاشة (V58).
+    val rows = names.mapNotNull { (k, n) ->
+        val inst = t[k] ?: return@mapNotNull null
+        val at = Calendar.getInstance().apply { timeInMillis = inst }
+        Triple(k, n, ar("%02d:%02d".format(at.get(Calendar.HOUR_OF_DAY), at.get(Calendar.MINUTE))))
+    }
+    // الصلاة القادمة = أول وقت لسه ما جاش (عرض بس، مش تسليح).
+    val next = rows.firstOrNull { (k, _, _) -> (t[k] ?: Long.MAX_VALUE) > now }?.first ?: rows.firstOrNull()?.first
+    val hair = dpx(V2.Shape.HAIRLINE.toFloat())
+    Column(
+        Modifier.fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = dpx(V2.Space.S1.toFloat())),
+    ) {
+        V2Type("المواقيت", V2.Role.H1, v.ink, tag = "prayer_title")
+        V2Type(
+            "الأوقات من إعدادات المدينة · بتتحدّث لوحدها",
+            V2.Role.CAPTION, v.ink3,
+            modifier = Modifier.padding(top = dpx(V2.Space.S1.toFloat() / 2f)),
+        )
+
+        // بطاقة الصلاة القادمة: الاسم بالذهبي والوقت بالحبر الكبير.
+        Column(
+            Modifier.fillMaxWidth()
+                .padding(top = dpx(V2.Space.S2.toFloat()))
+                .clip(V2.Shape.card())
+                .background(v.card)
+                .border(hair, v.cardEdge, V2.Shape.card())
+                .padding(dpx(V2.Space.S3.toFloat())),
+        ) {
+            V2Type("الصلاة القادمة", V2.Role.LABEL, v.ink3)
+            val nk = next
+            if (nk == null) {
+                V2Type("مفيش مواقيت محسوبة", V2.Role.BODY, v.ink2, tag = "prayer_empty")
+            } else {
+                Row(
+                    Modifier.fillMaxWidth().padding(top = dpx(V2.Space.S1.toFloat())),
+                    verticalAlignment = Alignment.Bottom,
+                ) {
+                    V2Type(names.first { it.first == nk }.second, V2.Role.H2, v.gold, modifier = Modifier.alignByBaseline())
+                    Spacer(Modifier.width(dpx(V2.Space.S1.toFloat())))
+                    V2Type(
+                        rows.first { it.first == nk }.third,
+                        V2.Role.DISPLAY, v.ink,
+                        modifier = Modifier.alignByBaseline(),
+                        tag = "prayer_next_time",
+                    )
+                }
+            }
+        }
+
+        // جدول المواقيت: كارت واحد بفواصل شعرة. الشروق مش صلاة ومالوش أذان، فبيبقى أبهت من الخمسة.
+        Column(
+            Modifier.fillMaxWidth()
+                .padding(top = dpx(V2.Space.S2.toFloat()))
+                .clip(V2.Shape.card())
+                .background(v.card)
+                .border(hair, v.cardEdge, V2.Shape.card())
+                .padding(dpx(V2.Space.S1.toFloat())),
+        ) {
+            rows.forEachIndexed { i, row ->
+                if (i > 0) {
+                    Box(Modifier.fillMaxWidth().height(hair).background(v.ink.copy(alpha = 0.09f)))
+                }
+                val k = row.first
+                val isNext = k == next
+                val isSun = k == "shurouq"
+                Row(
+                    Modifier.fillMaxWidth()
+                        .clip(V2.Shape.iconSquare())
+                        .background(if (isNext) v.bg2 else Color.Transparent)
+                        .padding(horizontal = dpx(V2.Space.S2.toFloat()), vertical = dpx(V2.Space.S2.toFloat())),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    val nameColor = if (isNext) v.ink else if (isSun) v.ink3 else v.ink2
+                    V2Type(row.second, V2.Role.LABEL, nameColor)
+                    Spacer(Modifier.weight(1f))
+                    val timeColor = if (isNext) v.gold else if (isSun) v.ink3 else v.ink
+                    V2Type(
+                        row.third,
+                        if (isNext) V2.Role.H2 else V2.Role.BODY,
+                        timeColor,
+                        tag = "prayer_" + k,
+                    )
+                }
+            }
+        }
+
+        // بلوك الأذان: كان تحته فراغ. بيوري الحالة الحقيقية (الصلوات المفعّلة والإشعارات) وبيفتح الإعدادات.
+        val notifOk = PrayerAlarms.canNotify(ctx)
+        Column(
+            Modifier.fillMaxWidth()
+                .padding(top = dpx(V2.Space.S2.toFloat()))
+                .clip(V2.Shape.card())
+                .background(v.card)
+                .border(hair, v.cardEdge, V2.Shape.card())
+                .padding(dpx(V2.Space.S3.toFloat())),
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                V2Type("الأذان", V2.Role.LABEL, v.ink3)
+                Spacer(Modifier.weight(1f))
+                Box(Modifier.width(dpx(V2.Space.S1.toFloat() / 2f)).height(dpx(V2.Space.S1.toFloat() / 2f)).background(if (notifOk) v.gold else v.ink3, V2.Shape.pill()))
+                Spacer(Modifier.width(dpx(V2.Space.S1.toFloat() / 2f)))
+                V2Type(if (notifOk) "مفعّل" else "مقفول", V2.Role.LABEL, if (notifOk) v.gold else v.ink3, tag = "prayer_adhan_state")
+            }
+            V2Type(
+                ar("${s.on.size}") + " من ٥ صلوات · " + if (notifOk) "إشعارات النظام مسموحة" else "الإشعارات ممنوعة من النظام",
+                V2.Role.CAPTION, v.ink2,
+                modifier = Modifier.padding(top = dpx(V2.Space.S1.toFloat() / 2f)),
+            )
+            Row(
+                Modifier.fillMaxWidth().padding(top = dpx(V2.Space.S2.toFloat())),
+                horizontalArrangement = Arrangement.spacedBy(dpx(V2.Space.S1.toFloat() / 2f)),
+            ) {
+                for (p in PrayerAlarms.PRAYERS) {
+                    val on = s.isOn(p)
+                    Box(
+                        Modifier.weight(1f).clip(V2.Shape.iconSquare())
+                            .background(if (on) v.bg2 else Color.Transparent)
+                            .border(hair, if (on) v.cardEdge else v.ink3.copy(alpha = 0.35f), V2.Shape.iconSquare())
+                            .padding(vertical = dpx(V2.Space.S1.toFloat())),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        V2Type(
+                            PrayerAlarms.LABEL[p] ?: p,
+                            V2.Role.CAPTION,
+                            if (on) v.ink2 else v.ink3,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            tag = "prayer_adhan_" + p,
+                        )
+                    }
+                }
+            }
+            Row(
+                Modifier.fillMaxWidth().padding(top = dpx(V2.Space.S2.toFloat())),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                V2Type("المدينة والطريقة والأصوات", V2.Role.CAPTION, v.ink3)
+                Spacer(Modifier.weight(1f))
+                Box(
+                    Modifier.clip(V2.Shape.pill())
+                        .border(hair, v.gold.copy(alpha = 0.45f), V2.Shape.pill())
+                        .clickable { Nav.go("muezzin", 1) }
+                        .padding(horizontal = dpx(V2.Space.S2.toFloat()), vertical = dpx(V2.Space.S1.toFloat())),
+                ) { V2Type("إعدادات الأذان", V2.Role.LABEL, v.gold, tag = "prayer_adhan_settings") }
+            }
+        }
+        Spacer(Modifier.height(dpx(V2.Space.S2.toFloat())))
+    }
+}
+
+/** Compose state written from a plain thread (or a JVM test) is invalid outside a snapshot: it throws
+ *  "Reading a state that was created after the snapshot was taken" and it invalidates forever. One mutable
+ *  snapshot per write makes the write legal and lets the invalidation settle (V88 family). */
+private fun snap(block: () -> Unit) {
+    try { androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot { block() } } catch (t: Throwable) { block() }
+}
+object Data { val ready = androidx.compose.runtime.mutableStateOf(false); val loadFailed = androidx.compose.runtime.mutableStateOf(false); val failedFiles = androidx.compose.runtime.mutableStateOf(0); var content: Map<*, *> = emptyMap<Any, Any>(); var cities: List<*> = emptyList<Any>(); var riyad: Map<*, *> = emptyMap<Any, Any>(); var emergency: List<*> = emptyList<Any>(); var ws: List<zadcore.WsEntry> = emptyList(); var quran: List<Surah> = emptyList(); var pages: List<IntArray> = emptyList(); var juz: List<IntArray> = emptyList(); var asma: List<*> = emptyList<Any>(); var azkar: Map<*, *> = emptyMap<Any, Any>(); var dua: Map<*, *> = emptyMap<Any, Any>(); lateinit var hij: Hijri.Table }
+
+
+
+
+@Composable
+fun HijriScreen() {
+    val t = AppClock.hijriToday(); val r = Hijri.g2h(Data.hij, t.year, t.monthValue, t.dayOfMonth)
+    val mn = listOf("محرم", "صفر", "ربيع الأول", "ربيع الآخرة", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة")
+    Column(Modifier.fillMaxSize().padding(Pad.s16)) { Text(if (r == null) "خارج الجدول" else "${r[2]} ${mn.getOrNull(r[1] - 1) ?: "شهر ${r[1]}"} ${r[0]} هـ", style = MaterialTheme.typography.headlineMedium) }
+}
+
+

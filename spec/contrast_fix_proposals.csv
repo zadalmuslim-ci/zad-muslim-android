@@ -1,0 +1,9 @@
+﻿id,theme,pair,measured,threshold,token,old,backdrop,proposed,token_ratio_now,token_ratio_new
+9,يشم,cta-label,3.2,4.5,accent,#1F9858,#F1FCF6,#176F40,3.51,5.91
+14,محيط,cta-label,4.31,4.5,accent,#656BEC,#161836,#7B80EF,4.0,5.07
+23,فضة,cta-label,4.41,4.5,accent,#5E6A75,#F2F4F6,#5C6873,5.02,5.17
+33,الحرم,card-accent,2.87,3.0,accentOnSurface,#B08D57,#FFFFFF,#AB8750,3.09,3.33
+33,الحرم,cta-label,2.57,4.5,accent,#B08D57,#F4F1EA,#6E5733,2.74,6.06
+36,الأزهر,sub,4.18,4.5,muted,#625F5B,#D9D2C5,#55534F,4.23,5.11
+37,مصحف الليل,sub,3.2,4.5,muted,#5E6471,#0A1024,#888F9C,3.18,5.8
+37,مصحف الليل,card-body,2.72,4.5,muted,#5E6471,#0D1429,#8D93A0,3.08,5.93

@@ -1,0 +1,64 @@
+/* © زاد المسلم · 2026 */
+package zadcore
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class SearchNormTest {
+    @Test fun unifiesAlefHamzaAndAlefMaqsura() {
+        assertEquals(SearchNorm.norm("أحمد"), SearchNorm.norm("احمد"))
+        assertEquals(SearchNorm.norm("مصطفى"), SearchNorm.norm("مصطفي"))
+    }
+
+    @Test fun unifiesTaaMarbutaAndHaa() {
+        assertEquals(SearchNorm.norm("صلاة"), SearchNorm.norm("صلاه"))
+    }
+
+    @Test fun removesDiacriticsAndTatweel() {
+        assertEquals("كتاب", SearchNorm.norm("كِتَاب"))
+        assertEquals("كتاب", SearchNorm.norm("كـــتاب"))
+    }
+
+    /**
+     * Layer 1: the glyph expansion itself, before any normalisation. U+FDFA must expand to the phrase written with
+     * a final alef maqsura (U+0649) in "\u0635\u0644\u0649", because that is the text as it is written.
+     */
+    @Test fun expandsTheSallallahuGlyphRaw() {
+        val expanded = java.text.Normalizer.normalize("\uFDFA", java.text.Normalizer.Form.NFKC)
+        assertEquals("\u0635\u0644\u0649 \u0627\u0644\u0644\u0647 \u0639\u0644\u064A\u0647 \u0648\u0633\u0644\u0645", expanded)
+        assertEquals('\u0649', expanded[2])
+        assertEquals("صلى الله عليه وسلم", expanded)
+    }
+
+    /** Layer 2: what matters for search — the glyph and the phrase must produce the same search key. */
+    @Test fun searchKeyOfGlyphMatchesPhrase() {
+        assertEquals(SearchNorm.norm("\uFDFA"), SearchNorm.norm("صلى الله عليه وسلم"))
+        assertTrue(SearchNorm.terms("\uFDFA").isNotEmpty())
+    }
+
+    @Test fun digitsAndSpaces() {
+        assertEquals("1 2", SearchNorm.norm("١   ٢"))
+    }
+
+    /** Canary: the normaliser must NOT merge two different words, otherwise search would return noise. */
+    @Test fun keepsDifferentWordsApart() {
+        assertTrue(SearchNorm.norm("بيت") != SearchNorm.norm("بنت"))
+        // terms() is the SEARCH KEY, not display text: it carries the unification (ة→ه, ى→ي) on purpose,
+        // because the shipped index was built with exactly this normalisation.
+        assertEquals(listOf("الصلاه", "في", "المسجد"), SearchNorm.terms("الصلاة في المسجد"))
+    }
+
+    /**
+     * The display text is the source text: SearchNorm is applied to the QUERY only (KBank.kt:113), never to what a
+     * screen renders. Changing one letter of what is shown would be changing the religious text itself.
+     */
+    @Test fun displayTextKeepsOriginalLetters() {
+        val shown = "الصلاة في المسجد"
+        val key = SearchNorm.terms(shown)
+        assertEquals("الصلاة في المسجد", shown)
+        assertEquals("الصلاه", key[0])
+        assertTrue(shown[0] == 'ا' && shown[4] == 'ا' && shown[5] == 'ة')
+        assertTrue(key[0] != shown.split(" ")[0])
+    }
+}

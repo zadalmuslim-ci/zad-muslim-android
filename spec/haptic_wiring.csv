@@ -1,0 +1,23 @@
+file,zad_text_button,zad_filled_button,zad_clickable_surfaces,haptic,measured
+Books.kt,2,0,2,ZadHaptic.fire,source-level
+ContentScreen.kt,6,0,0,ZadHaptic.fire,source-level
+CorpusImport.kt,1,1,0,ZadHaptic.fire,source-level
+DisplayModes.kt,1,0,0,ZadHaptic.fire,source-level
+EmergencyCorner.kt,2,0,0,ZadHaptic.fire,source-level
+Fatawa.kt,2,0,2,ZadHaptic.fire,source-level
+FiqhTopics.kt,1,0,0,ZadHaptic.fire,source-level
+Guide.kt,1,0,0,ZadHaptic.fire,source-level
+Hadith.kt,3,0,3,ZadHaptic.fire,source-level
+Jumua.kt,1,0,0,ZadHaptic.fire,source-level
+KBank.kt,2,0,0,ZadHaptic.fire,source-level
+LegacyRoutes.kt,5,1,0,ZadHaptic.fire,source-level
+MainActivity.kt,5,2,5,ZadHaptic.fire,source-level
+MuezzinScreen.kt,11,0,0,ZadHaptic.fire,source-level
+OiLib.kt,4,0,5,ZadHaptic.fire,source-level
+PracticalScreens.kt,2,2,1,ZadHaptic.fire,source-level
+QScreens.kt,2,0,0,ZadHaptic.fire,source-level
+QuranScreens.kt,6,2,1,ZadHaptic.fire,source-level
+SelfCheckScreen.kt,0,1,0,ZadHaptic.fire,source-level
+Templates.kt,3,0,2,ZadHaptic.fire,source-level
+ZadDesign.kt,0,0,1,ZadHaptic.fire,source-level
+TOTAL,60,9,22,ZadHaptic.fire,device=غير مقيس

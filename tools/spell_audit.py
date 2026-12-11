@@ -1,0 +1,872 @@
+#!/usr/bin/env python3
+# © زاد المسلم · 2026
+"""تدقيق إملائي حتمي لنصوص الكتب المشحونة — سجل تصحيحات بالدليل، وبوابة تمنع الرجوع.
+
+قاعدة العمل: تصحيح إملائي بحت. لا إعادة صياغة، لا حذف، لا تغيير معنى.
+- النص القرآني بين {} أو ﴿﴾ يُتخطّى بالكامل: يُطابَق بالمصحف، لا بقواعد الإملاء.
+- النص المنقول بين «» مراجعة بشرية فقط، ولا يُعدَّل آليًا.
+- الأصل لا يُلمس: التصحيح يُكتب في مجلد منفصل بنفس إعدادات ضغط الملف الأصلي.
+
+القراءة من نفس أدوات الكوربس الموجودة (corpus_lz.Source): باك v2/v3 مقفول أو ملفات الشجرة.
+
+الأوامر (كلها حتمية: نفس المدخل ⇒ نفس الخرج بالبايت):
+  freq     قاموس تكرار الكلمات من الكوربس نفسه
+  audit    فحص الكوربس كامل -> spell_ledger.jsonl + spell_summary.json
+  report   تقرير عربي: الإجمالي، التوزيع بالقاعدة، التوزيع بالكتاب، عيّنة ٢٠ خطأ بالسياق
+  patch    يكتب المدخلات المصححة (lzma بنفس إعدادات corpus_patch.py) في مجلد منفصل
+  verify   يفك كل مدخل مصحح ويقارنه بالأصل: القراءة، عدد الأقسام، البصمات
+  pin      يثبّت بصمات الحالة المصححة (tools/spell_pins.json) للبوابة
+  gate     يشغّل بوابة G84 وحدها
+  install  يركّب بوابة G84 في tools/gates.py (idempotent، بيتحقق بالكومبايل قبل الكتابة)
+  all      freq + audit + report + patch + verify بأمر واحد
+
+الاستخدام:
+  python3 tools/spell_audit.py all . --out /tmp/spell
+  python3 tools/spell_audit.py audit . --out /tmp/spell --jobs 4
+"""
+import argparse
+import hashlib
+import json
+import lzma
+import os
+import re
+import sys
+from collections import Counter, defaultdict
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import corpus_lz as CL  # noqa: E402
+
+SCHEMA = 'spell-audit/1'
+# نفس إعدادات corpus_patch.py: LZMA-alone, lc=2 lp=0 pb=0, dict 2 MiB
+LZ_FILTERS = [{'id': lzma.FILTER_LZMA1, 'dict_size': 2 << 20, 'lc': 2, 'lp': 0, 'pb': 0}]
+OI_PREFIX = 'data/oi_lz/'
+
+# ---------------------------------------------------------------- الحروف
+
+MARKS = set('\u064b\u064c\u064d\u064e\u064f\u0650\u0651\u0652\u0653\u0654\u0655'
+            '\u0656\u0657\u0658\u0670\u06d6\u06d7\u06d8\u06d9\u06da\u06db\u06dc'
+            '\u06dd\u06de\u06df\u06e0\u06e1\u06e2\u06e3\u06e4\u06e5\u06e6\u06e7'
+            '\u06e8\u06e9\u06ea\u06eb\u06ec\u06ed')
+TATWEEL = '\u0640'
+INVISIBLE = {'\u200b': 'ZERO_WIDTH_SPACE', '\u200c': 'ZWNJ', '\u200d': 'ZWJ',
+             '\u200e': 'LRM', '\u200f': 'RLM', '\ufeff': 'BOM',
+             '\u202a': 'LRE', '\u202b': 'RLE', '\u202c': 'PDF', '\u202d': 'LRO',
+             '\u202e': 'RLO', '\u2066': 'LRI', '\u2067': 'RLI', '\u2068': 'FSI',
+             '\u2069': 'PDI', '\u00ad': 'SOFT_HYPHEN'}
+FOREIGN_MAP = {'\u06cc': '\u064a', '\u06a9': '\u0643', '\u06c1': '\u0647',
+               '\u06d2': '\u0649', '\u06c3': '\u0629', '\u06ba': '\u0646'}
+FOREIGN_BAD = {'\u067e': 'پ', '\u0686': 'چ', '\u0698': 'ژ', '\u06af': 'گ',
+               '\u0679': 'ٹ', '\u0688': 'ڈ', '\u0691': 'ڑ', '\u06d3': 'ۓ'}
+ARABIC_LETTERS = set('ءآأؤإئابةتثجحخدذرزسشصضطظعغفقكلمنهوىي')
+TOKEN_RE = re.compile(r'[\u0621-\u063a\u0641-\u064a\u0671-\u06d3\u06fa-\u06ff\u0640]+')
+QURAN_SPAN = re.compile(r'[{\u06de\u06e9][^{}\u06de\u06e9]{0,400}[}\u06dd]')
+QUOTE_SPAN = re.compile(r'\u00ab[^\u00bb]{0,600}\u00bb')
+MULTISPACE = re.compile(r'(?<=\S)[ \t]{2,}(?=\S)')
+SPACE_BEFORE_PUNCT = re.compile(r'[ \t]+([،؛؟:!.,])')
+NO_SPACE_AFTER_PUNCT = re.compile(r'([،؛؟])(?=[\u0621-\u064a])')
+REPEAT_LETTER = re.compile(r'([\u0621-\u064a])\1{2,}')
+LATIN_IN_WORD = re.compile(r'[\u0621-\u064a][A-Za-z]|[A-Za-z][\u0621-\u064a]')
+
+
+def base_of(t):
+    return ''.join(c for c in t if c not in MARKS and c != TATWEEL)
+
+
+def norm_key(t):
+    b = base_of(t)
+    for a, c in (('\u0623', '\u0627'), ('\u0625', '\u0627'), ('\u0622', '\u0627'),
+                 ('\u0624', '\u0648'), ('\u0626', '\u064a'), ('\u0649', '\u064a'),
+                 ('\u0629', '\u0647')):
+        b = b.replace(a, c)
+    return b
+
+
+# ---------------------------------------------------------------- قواعد قطعية
+EXACT = {
+    'إسم': 'اسم', 'الإسم': 'الاسم', 'إسمه': 'اسمه', 'إسمها': 'اسمها',
+    'إبن': 'ابن', 'الإبن': 'الابن', 'إبنه': 'ابنه', 'إبنة': 'ابنة', 'إبنته': 'ابنته',
+    'إجتماع': 'اجتماع', 'إجتماعي': 'اجتماعي', 'إجتماعية': 'اجتماعية',
+    'إجتماعات': 'اجتماعات', 'إجتماعهم': 'اجتماعهم', 'إجتماعًا': 'اجتماعًا',
+    'إحتجاج': 'احتجاج', 'إحترام': 'احترام', 'إحترامي': 'احترامي',
+    'إستغفار': 'استغفار', 'إستقامة': 'استقامة', 'إستغفر': 'استغفر',
+    'إستطاع': 'استطاع', 'إستطاعة': 'استطاعة', 'إستمع': 'استمع',
+    'إستماع': 'استماع', 'إنتفاع': 'انتفاع', 'إنصراف': 'انصراف',
+    'إنكسار': 'انكسار', 'إبتدأ': 'ابتدأ', 'إبتداء': 'ابتداء',
+    'إبتغاء': 'ابتغاء', 'إبتلاء': 'ابتلاء',
+    'مسئلة': 'مسألة', 'مسائلة': 'مسألة', 'مسئولية': 'مسؤولية',
+    'شئ': 'شيء', 'شىء': 'شيء', 'شيئ': 'شيء', 'عبئ': 'عبء', 'بطئ': 'بطء',
+    'مئوى': 'مأوى', 'مسئول': 'مسؤول', 'مسئولون': 'مسؤولون',
+    'بأذن': 'بإذن', 'بأذنه': 'بإذنه', 'بأذنها': 'بإذنها', 'بأذنهم': 'بإذنهم',
+    'هذة': 'هذه', 'هاذه': 'هذه', 'هاذا': 'هذا', 'هاذين': 'هذين',
+    'ذالك': 'ذلك', 'كذالك': 'كذلك', 'اللة': 'الله', 'الى': 'إلى',
+    'الذى': 'الذي', 'التى': 'التي', 'اللذى': 'اللذي', 'اللتى': 'اللتي',
+    'هى': 'هي', 'فى': 'في', 'لاكن': 'لكن', 'لاكنه': 'لكنه', 'لاكنها': 'لكنها',
+    'اذا': 'إذا', 'اولئك': 'أولئك', 'هؤلا': 'هؤلاء',
+    'إنشالله': 'إن شاء الله', 'إنشاءالله': 'إن شاء الله',
+    'انشالله': 'إن شاء الله', 'انشاءالله': 'إن شاء الله',
+    'انشأ': 'أنشأ', 'إنشأ': 'أنشأ',
+}
+PHRASES = [
+    (re.compile(r'صلى\s+الله\s+علية\s+وسلم'), 'صلى الله عليه وسلم', '«علية» هاء بدل تاء مربوطة'),
+    (re.compile(r'علية\s+السلام'), 'عليه السلام', '«علية» هاء بدل تاء مربوطة'),
+    (re.compile(r'علية\s+الصلاة\s+والسلام'), 'عليه الصلاة والسلام', '«علية» هاء بدل تاء مربوطة'),
+    (re.compile(r'رضى\s+الله\s+عنه'), 'رضي الله عنه', '«رضى» بألف مقصورة بدل ياء'),
+    (re.compile(r'رضى\s+الله\s+عنها'), 'رضي الله عنها', '«رضى» بألف مقصورة بدل ياء'),
+    (re.compile(r'رضى\s+الله\s+عنهم'), 'رضي الله عنهم', '«رضى» بألف مقصورة بدل ياء'),
+    (re.compile(r'أن\s+شاء\s+الله'), 'إن شاء الله', '«أن» بفتح الهمزة بدل كسرها'),
+    (re.compile(r'إن\s+شاء\s+اللة'), 'إن شاء الله', '«اللة» هاء بدل تاء مربوطة'),
+    (re.compile(r'بأذن\s+الله'), 'بإذن الله', '«بأذن» بفتح الهمزة بدل كسرها'),
+]
+PROTECTED = {'الله', 'اللهم', 'صلى', 'رضي', 'تعالى', 'عز', 'جل'}
+REVIEW_MAP = {
+    'الا': 'إلا/ألا', 'اذن': 'إذن/أذن', 'ان': 'أن/إن', 'انما': 'إنما',
+    'اول': 'أول', 'اخر': 'آخر', 'اكثر': 'أكثر', 'اهم': 'أهم', 'افضل': 'أفضل',
+    'اكبر': 'أكبر', 'اصبح': 'أصبح', 'اعلم': 'أعلم', 'امام': 'إمام/أمام',
+    'اسلام': 'إسلام', 'اسلامي': 'إسلامي', 'اسلامية': 'إسلامية', 'اثر': 'أثر',
+    'ارض': 'أرض', 'اصحاب': 'أصحاب', 'اهل': 'أهل', 'امر': 'أمر', 'انس': 'أنس',
+    'اية': 'آية', 'ايات': 'آيات', 'فان': 'فإن', 'فانه': 'فإنه', 'فانها': 'فإنها',
+}
+TANWIN_WORDS = {'شكرا', 'ايضا', 'أيضا', 'ابدا', 'أبدا', 'كثيرا', 'جميعا', 'مثلا',
+                'حقا', 'تقريبا', 'جدا', 'فعلا', 'طبعا', 'أولا', 'اولا', 'ثانيا',
+                'ثالثا', 'اخيرا', 'أخيرا', 'مطلقا', 'اطلاقا', 'إطلاقا', 'يقينا'}
+
+
+def _align(old, new):
+    import difflib
+    sm = difflib.SequenceMatcher(a=old, b=new, autojunk=False)
+    pairs = {}
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag == 'equal':
+            continue
+        if tag in ('replace', 'insert'):
+            pairs[i1] = new[j1:j2]
+            if tag == 'replace':
+                for k in range(i1 + 1, i2):
+                    pairs[k] = ''
+        else:
+            for k in range(i1, i2):
+                pairs[k] = ''
+    return pairs
+
+
+_PAIRS = {w: (r, _align(w, r)) for w, r in EXACT.items() if w != r}
+
+
+def _rewrite(tok, pairs):
+    out, bi = [], 0
+    for ch in tok:
+        if ch in MARKS or ch == TATWEEL:
+            out.append(ch)
+            continue
+        out.append(pairs[bi] if bi in pairs else ch)
+        bi += 1
+    return ''.join(out)
+
+
+def _spans(line):
+    s = [(m.start(), m.end(), 'q') for m in QURAN_SPAN.finditer(line)]
+    s += [(m.start(), m.end(), 't') for m in QUOTE_SPAN.finditer(line)]
+    return sorted(s)
+
+
+def _kind(pos, spans):
+    for a, b, k in spans:
+        if a <= pos < b:
+            return k
+    return None
+
+
+def scan_line(raw, freq, opts):
+    """(fixes, reviews) لسطر واحد. كل عنصر: (rule, col, original, proposed, reason)."""
+    fixes, reviews = [], []
+    if not raw.strip():
+        return fixes, reviews
+    spans = _spans(raw)
+
+    kept, removed = [], Counter()
+    for ch in raw:
+        if ch in INVISIBLE:
+            removed[INVISIBLE[ch]] += 1
+        else:
+            kept.append(ch)
+    if removed:
+        new = ''.join(kept)
+        fixes.append(('R014', 0, raw[:200], new[:200],
+                      'محارف غير مرئية: ' + '، '.join(f'{k}×{v}' for k, v in sorted(removed.items()))))
+        raw = new
+        spans = _spans(raw)
+    for ch, rep in FOREIGN_MAP.items():
+        if ch in raw:
+            n = raw.count(ch)
+            raw = raw.replace(ch, rep)
+            fixes.append(('R015', 0, f'{ch!r}×{n}', f'{rep!r}×{n}',
+                          'حرف فارسي/أردي في نص عربي؛ النظير العربي'))
+    for ch, shown in FOREIGN_BAD.items():
+        if ch in raw:
+            reviews.append(('R015r', raw.index(ch), f'{ch!r}×{raw.count(ch)}', '',
+                            f'حرف غير عربي «{shown}» داخل نص عربي'))
+    if TATWEEL in raw:
+        n = raw.count(TATWEEL)
+        fixes.append(('R016', 0, raw[:200], raw.replace(TATWEEL, '')[:200],
+                      f'تطويل (كشيدة) زائد ×{n}'))
+        raw = raw.replace(TATWEEL, '')
+
+    for rx, rep, why in PHRASES:
+        for m in rx.finditer(raw):
+            k = _kind(m.start(), spans)
+            if k == 'q':
+                continue
+            rec = ('R002', m.start(), m.group(0), rep, why)
+            (reviews if k == 't' else fixes).append(rec)
+
+    for m in MULTISPACE.finditer(raw):
+        reviews.append(('R013', m.start(), m.group(0), ' ',
+                        f'مسافة مكررة ×{len(m.group(0))}'))
+    for m in SPACE_BEFORE_PUNCT.finditer(raw):
+        reviews.append(('R011', m.start(), m.group(0), m.group(1), 'مسافة قبل علامة ترقيم'))
+    for m in NO_SPACE_AFTER_PUNCT.finditer(raw):
+        reviews.append(('R012', m.start(), m.group(0), m.group(1) + ' ',
+                        'لا مسافة بعد علامة ترقيم'))
+    for m in LATIN_IN_WORD.finditer(raw):
+        reviews.append(('R017', m.start(), m.group(0), '', 'حروف لاتينية داخل كلمة عربية'))
+
+    for m in TOKEN_RE.finditer(raw):
+        tok = m.group(0)
+        base = base_of(tok)
+        if not base:
+            continue
+        col = m.start()
+        k = _kind(col, spans)
+        if k == 'q' or base in PROTECTED:
+            continue
+        hit = _PAIRS.get(base)
+        pre = ''
+        if not hit and len(base) > 2:
+            for p in ('وال', 'بال', 'فال', 'كال', 'لل', 'ال', 'و', 'ف', 'ب', 'ل', 'ك'):
+                if base.startswith(p) and base[len(p):] in _PAIRS:
+                    hit = _PAIRS[base[len(p):]]
+                    pre = p
+                    break
+        if hit:
+            rep, pairs = hit
+            if pre:
+                n, cut = 0, 0
+                for i, ch in enumerate(tok):
+                    if ch not in MARKS and ch != TATWEEL:
+                        n += 1
+                        if n == len(pre):
+                            cut = i + 1
+                            break
+                new = tok[:cut] + _rewrite(tok[cut:], pairs)
+            else:
+                new = _rewrite(tok, pairs)
+            if new != tok:
+                rec = ('R001', col, tok, new, f'صيغة إملائية غير قياسية؛ القياسي «{base_of(new)}»')
+                (reviews if k == 't' else fixes).append(rec)
+            continue
+        hint = REVIEW_MAP.get(base)
+        if hint:
+            reviews.append(('R026', col, tok, hint, 'همزة/صيغة ملتبسة: تحتاج نظرًا في السياق'))
+            continue
+        if REPEAT_LETTER.search(base):
+            reviews.append(('R021', col, tok, '', 'حرف مكرر أكثر من مرتين'))
+            continue
+        if base in TANWIN_WORDS and opts.get('vocalized') and base.endswith('ا'):
+            reviews.append(('R024', col, tok, tok[:-1] + 'ًا', 'تنوين منصوب غير مرسوم في نص مشكول'))
+        if not freq:
+            continue
+        ftok = freq.get(norm_key(tok), 0)
+        if len(base) >= 6 and ftok <= 2:
+            for i in range(3, len(base) - 2):
+                left, right = base[:i], base[i:]
+                if right.startswith('ال') and len(right) >= 4:
+                    fl = freq.get(norm_key(left), 0)
+                    fr = freq.get(norm_key(right), 0)
+                    if fl >= opts['min_freq'] and fr >= opts['min_freq']:
+                        reviews.append(('R020', col, tok, left + ' ' + right,
+                                        f'كلمتان ملزوقتان (كل واحدة ترد منفصلة {fl} و{fr} مرة)'))
+                        break
+        if len(base) >= 3 and base.endswith('ه'):
+            fa = freq.get(norm_key(base[:-1] + 'ة'), 0)
+            if fa >= opts['min_freq'] * 10 and ftok <= 2:
+                reviews.append(('R022', col, tok, tok[:-1] + 'ة',
+                                f'تاء مربوطة مرسومة هاءً (بالتاء {fa} مرة، وهذه {ftok})'))
+        if len(base) >= 3 and base.endswith('ي'):
+            fa = freq.get(norm_key(base[:-1] + 'ى'), 0)
+            if fa >= opts['min_freq'] * 20 and ftok <= 2:
+                reviews.append(('R023', col, tok, tok[:-1] + 'ى',
+                                f'ألف مقصورة مرسومة ياءً (بالألف {fa} مرة، وهذه {ftok})'))
+        if len(base) >= 4 and base[0] == '\u0627' and ftok <= 2:
+            for h in ('\u0623', '\u0625'):
+                fa = freq.get(norm_key(h + base[1:]), 0)
+                if fa >= opts['min_freq'] * 20:
+                    reviews.append(('R025', col, tok, h + tok[1:],
+                                    f'همزة قطع ساقطة (بالصيغة المشكولة {fa} مرة، وهذه {ftok})'))
+                    break
+    return fixes, reviews
+
+
+# ---------------------------------------------------------------- المصادر
+# نصوص الكتب على الشجرة بصيغة JS:  window.DB=window.DB||{};DB.<ns>[<key>]=[["عنوان","نص"],…]
+# وممكن تكون جوّه باك مقفول كـ.lzma. الاتنين بيتقروا من هنا.
+SKIP_NAMES = {'quran.js'}                 # نص قرآني: يُطابَق بالمصحف، لا يُصحَّح إملائيًا
+SKIP_SUFFIX = ('_idx.js', '_index.js')    # فهارس عناوين مش نص
+SKIP_DIRS = {'build', 'oi_lz', 'androidTest'}
+# DB.bid[1]=[[…]]  و  DB.riyad=[[…]]  و  DB.oi["z1441"]=[[…]] — كلها بنفس المعنى
+ASSIGN = re.compile(r'DB\.([A-Za-z_][\w]*)\s*(?:\[\s*"?([^"\]\n]{1,80}?)"?\s*\])?\s*=\s*\[')
+
+
+BOOKS_DIR = os.path.join('app', 'src', 'main', 'assets', 'vol', 'data')
+
+
+def books_dir(root):
+    """مجلد نصوص الكتب المشحونة — وجوده هو شرط القياس (مش أي شجرة)."""
+    p = os.path.join(root, BOOKS_DIR)
+    return p if os.path.isdir(p) else None
+
+
+def tree_files(root):
+    """ملفات نصوص الكتب على الشجرة (js) + مدخلات oi_lz لو موجودة."""
+    out, skipped = [], []
+    base = books_dir(root)
+    if base:
+        for dirpath, dirnames, filenames in os.walk(base):
+            dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
+            for fn in sorted(filenames):
+                if not fn.endswith('.js'):
+                    continue
+                rel = os.path.relpath(os.path.join(dirpath, fn), root)
+                if fn in SKIP_NAMES:
+                    skipped.append({'file': rel, 'why': 'نص قرآني — يُطابَق بالمصحف لا يُصحَّح'})
+                    continue
+                if fn.endswith(SKIP_SUFFIX) or fn == 'oi_index.js':
+                    skipped.append({'file': rel, 'why': 'فهرس عناوين مش نص'})
+                    continue
+                out.append(rel)
+    for dirpath, dirnames, filenames in os.walk(os.path.join(base, 'oi_lz')) \
+            if os.path.isdir(os.path.join(base, 'oi_lz')) else []:
+        for fn in sorted(filenames):
+            if fn.endswith('.lzma'):
+                out.append(os.path.relpath(os.path.join(dirpath, fn), root))
+    return sorted(set(out)), skipped
+
+
+def pack_entries(src):
+    return sorted({n for z in src.packs for n in z.files
+                   if n.startswith(OI_PREFIX) and n.endswith('.lzma')
+                   and not os.path.basename(n)[:-5].endswith('_idx')})
+
+
+def read_unit(src, rel):
+    """(نص, مصدر) لأي وحدة: ملف js/lzma على الشجرة أو مدخل في باك."""
+    p = os.path.join(src.root, rel)
+    if os.path.isfile(p):
+        raw = open(p, 'rb').read()
+        if rel.endswith('.lzma'):
+            try:
+                return lzma.decompress(raw, format=lzma.FORMAT_AUTO).decode('utf-8', 'replace'), 'tree:lzma'
+            except Exception as e:
+                return None, 'فك lzma فشل: ' + str(e)[:50]
+        return raw.decode('utf-8', 'replace'), 'tree'
+    return src.text(rel)
+
+
+def assignments(txt):
+    """(مفتاح الداتا, المصفوفة) لكل إسناد DB.<ns>[<key>]=[…] في الملف."""
+    for m in ASSIGN.finditer(txt):
+        try:
+            arr = json.JSONDecoder().raw_decode(txt, m.end() - 1)[0]
+        except Exception:
+            continue
+        if isinstance(arr, list):
+            key = m.group(2)
+            yield ('%s[%s]' % (m.group(1), key)) if key else m.group(1), arr
+
+
+def sections_of(arr):
+    out = []
+    for row in arr:
+        if isinstance(row, list) and len(row) >= 2 and isinstance(row[0], str) and isinstance(row[1], str):
+            out.append((row[0], row[1]))
+    return out
+
+
+def load_freq(path):
+    if not path or not os.path.exists(path):
+        return {}
+    with open(path, encoding='utf-8') as f:
+        return json.load(f)
+
+
+def cmd_freq(src, out, min_count=2):
+    files, _sk = tree_files(src.root)
+    units = files + pack_entries(src)
+    c = Counter()
+    for rel in units:
+        txt, why = read_unit(src, rel)
+        if txt is None:
+            continue
+        for m in TOKEN_RE.finditer(txt):
+            c[norm_key(m.group(0))] += 1
+    keep = {k: v for k, v in sorted(c.items()) if v >= min_count and len(k) >= 2}
+    p = os.path.join(out, 'spell_freq.json')
+    os.makedirs(out, exist_ok=True)
+    with open(p, 'w', encoding='utf-8') as f:
+        json.dump(keep, f, ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+    print(json.dumps({'freq_words': len(keep), 'units': len(units), 'out': p}, ensure_ascii=False))
+    return keep
+
+
+def _audit_unit(rel, txt, freq, opts):
+    recs, st = [], {'sections': 0, 'chars': 0, 'words': 0, 'fix': 0, 'review': 0, 'dbkeys': []}
+    st['chars'] = len(txt)
+    for dbkey, arr in assignments(txt):
+        secs = sections_of(arr)
+        if not secs:
+            continue
+        st['dbkeys'].append(dbkey)
+        for si, (title, body) in enumerate(secs):
+            st['sections'] += 1
+            st['words'] += len(body.split())
+            for ln, line in enumerate(body.split('\n'), 1):
+                fixes, reviews = scan_line(line, freq, opts)
+                for sev, items in (('fix', fixes), ('review', reviews)):
+                    for rule, col, orig, prop, why in items:
+                        recs.append({'file': rel, 'dbkey': dbkey, 'sec': si, 'line': ln,
+                                     'col': col, 'rule': rule, 'severity': sev,
+                                     'original': orig, 'proposed': prop, 'reason': why})
+                st['fix'] += len(fixes)
+                st['review'] += len(reviews)
+    return recs, st
+
+
+def cmd_audit(src, out, freq_path=None, min_freq=25):
+    os.makedirs(out, exist_ok=True)
+    freq = load_freq(freq_path or os.path.join(out, 'spell_freq.json'))
+    opts = {'min_freq': min_freq, 'vocalized': False}
+    files, skipped = tree_files(src.root)
+    units = files + pack_entries(src)
+    ledger = os.path.join(out, 'spell_ledger.jsonl')
+    by_rule, by_file = Counter(), {}
+    tot = {'units': 0, 'sections': 0, 'words': 0, 'fix': 0, 'review': 0}
+    unavailable = []
+    with open(ledger, 'w', encoding='utf-8') as lf:
+        for rel in units:
+            txt, why = read_unit(src, rel)
+            if txt is None:
+                unavailable.append({'file': rel, 'why': why})
+                continue
+            recs, st = _audit_unit(rel, txt, freq, opts)
+            for r in recs:
+                lf.write(json.dumps(r, ensure_ascii=False, sort_keys=True) + '\n')
+                by_rule[r['rule']] += 1
+            tot['units'] += 1
+            tot['sections'] += st['sections']
+            tot['words'] += st['words']
+            tot['fix'] += st['fix']
+            tot['review'] += st['review']
+            if st['fix'] or st['review']:
+                by_file[rel] = {'fix': st['fix'], 'review': st['review'],
+                                'sections': st['sections'], 'dbkeys': st['dbkeys']}
+    summary = {'schema': SCHEMA, 'corpus_sha256': _corpus_sha(src, units),
+               'units_total': len(units), 'units_audited': tot['units'],
+               'sections': tot['sections'], 'words': tot['words'],
+               'fix_total': tot['fix'], 'review_total': tot['review'],
+               'by_rule': dict(sorted(by_rule.items())),
+               'by_file': {k: by_file[k] for k in sorted(by_file)},
+               'units_note': 'الوحدة = ملف .js واحد أو مدخل واحد جوّه باك',
+               'skipped': skipped, 'unavailable': unavailable}
+    with open(os.path.join(out, 'spell_summary.json'), 'w', encoding='utf-8') as f:
+        json.dump(summary, f, ensure_ascii=False, indent=1, sort_keys=True)
+    print(json.dumps({k: summary[k] for k in
+                      ('units_total', 'units_audited', 'sections', 'words', 'fix_total',
+                       'review_total', 'by_rule')}, ensure_ascii=False))
+    return summary
+
+
+def _corpus_sha(src, units):
+    h = hashlib.sha256()
+    for rel in units:
+        p = os.path.join(src.root, rel)
+        if os.path.isfile(p):
+            h.update(rel.encode())
+            with open(p, 'rb') as f:
+                for chunk in iter(lambda: f.read(1 << 20), b''):
+                    h.update(chunk)
+    return h.hexdigest()
+
+
+def cmd_patch(src, out):
+    """يكتب الوحدات المصححة في <out>/fixed/ بنفس المسارات. الأصل ما يتلمسش."""
+    freq = load_freq(os.path.join(out, 'spell_freq.json'))
+    opts = {'min_freq': 25, 'vocalized': False}
+    dst_root = os.path.join(out, 'fixed')
+    os.makedirs(dst_root, exist_ok=True)
+    files, _sk = tree_files(src.root)
+    report = []
+    for rel in files + pack_entries(src):
+        txt, why = read_unit(src, rel)
+        if txt is None:
+            continue
+        new = _fix_text(txt, freq, opts)
+        if new == txt:
+            continue
+        dst = os.path.join(dst_root, rel)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        if rel.endswith('.lzma'):
+            data = lzma.compress(new.encode('utf-8'), format=lzma.FORMAT_ALONE, filters=LZ_FILTERS)
+        else:
+            data = new.encode('utf-8')
+        with open(dst, 'wb') as f:
+            f.write(data)
+        report.append({'file': rel, 'chars_before': len(txt), 'chars_after': len(new),
+                       'delta': len(new) - len(txt),
+                       'md5_before': hashlib.md5(txt.encode('utf-8')).hexdigest(),
+                       'md5_after': hashlib.md5(new.encode('utf-8')).hexdigest(),
+                       'sha256_after': hashlib.sha256(data).hexdigest()})
+    with open(os.path.join(out, 'patch_report.json'), 'w', encoding='utf-8') as f:
+        json.dump(report, f, ensure_ascii=False, indent=1, sort_keys=True)
+    print(json.dumps({'patched_files': len(report), 'dir': dst_root}, ensure_ascii=False))
+    return report
+
+
+def _fix_text(txt, freq, opts):
+    """يطبّق تصحيحات severity=fix على نص الوحدة، سطرًا سطرًا، من الآخر للأول."""
+    out_lines = []
+    for line in txt.split('\n'):
+        fixes, _ = scan_line(line, freq, opts)
+        if not fixes:
+            out_lines.append(line)
+            continue
+        new = line
+        for rule, col, orig, prop, _why in sorted(fixes, key=lambda x: -x[1]):
+            if rule in ('R014', 'R015', 'R016'):
+                continue
+            if new[col:col + len(orig)] == orig:
+                new = new[:col] + prop + new[col + len(orig):]
+        for ch in INVISIBLE:
+            new = new.replace(ch, '')
+        for ch, rep in FOREIGN_MAP.items():
+            new = new.replace(ch, rep)
+        new = new.replace(TATWEEL, '')
+        out_lines.append(new)
+    return '\n'.join(out_lines)
+
+
+def cmd_verify(src, out):
+    """كل ملف مصحح: يُقرأ، تُقارن أقسامه بالأصل، ويُعاد فحصه (لازم صفر أخطاء)."""
+    freq = load_freq(os.path.join(out, 'spell_freq.json'))
+    opts = {'min_freq': 25, 'vocalized': False}
+    root = os.path.join(out, 'fixed')
+    os.makedirs(root, exist_ok=True)
+    res = []
+    for dirpath, _, filenames in os.walk(root):
+        for fn in sorted(filenames):
+            p = os.path.join(dirpath, fn)
+            rel = os.path.relpath(p, root)
+            rec = {'file': rel}
+            try:
+                raw = open(p, 'rb').read()
+                rec['sha256'] = hashlib.sha256(raw).hexdigest()
+                txt = (lzma.decompress(raw, format=lzma.FORMAT_AUTO).decode('utf-8')
+                       if rel.endswith('.lzma') else raw.decode('utf-8'))
+                rec['readable'] = True
+                rec['sections_after'] = sum(len(sections_of(a)) for _k, a in assignments(txt))
+                rec['chars'] = len(txt)
+                rec['fix_left'] = sum(len(scan_line(ln, freq, opts)[0]) for ln in txt.split('\n'))
+                orig, _why = read_unit(src, rel)
+                if orig is not None:
+                    rec['sections_before'] = sum(len(sections_of(a)) for _k, a in assignments(orig))
+                    rec['chars_before'] = len(orig)
+                    rec['same_structure'] = rec['sections_before'] == rec['sections_after']
+            except Exception as e:
+                rec['readable'] = False
+                rec['error'] = f'{e.__class__.__name__}: {e}'
+            res.append(rec)
+    bad = [r for r in res if not r.get('readable') or r.get('fix_left', 1) != 0
+           or r.get('same_structure') is False]
+    with open(os.path.join(out, 'verify.json'), 'w', encoding='utf-8') as f:
+        json.dump(res, f, ensure_ascii=False, indent=1, sort_keys=True)
+    print(json.dumps({'files': len(res), 'bad': len(bad), 'sample_bad': bad[:3]},
+                     ensure_ascii=False))
+    return res
+
+
+def cmd_report(src, out, samples=20):
+    with open(os.path.join(out, 'spell_summary.json'), encoding='utf-8') as f:
+        s = json.load(f)
+    recs = [json.loads(l) for l in open(os.path.join(out, 'spell_ledger.jsonl'), encoding='utf-8')]
+    fixes = [r for r in recs if r['severity'] == 'fix']
+    picks, seen_rule, seen_file = [], set(), set()
+    for r in fixes:
+        if r['rule'] in seen_rule or r['file'] in seen_file:
+            continue
+        seen_rule.add(r['rule'])
+        seen_file.add(r['file'])
+        picks.append(r)
+        if len(picks) >= samples:
+            break
+    for r in fixes:
+        if len(picks) >= samples:
+            break
+        if r not in picks:
+            picks.append(r)
+    top = sorted(s['by_file'].items(), key=lambda kv: -(kv[1]['fix'] + kv[1]['review']))[:30]
+    lines = ['# تقرير الفحص الإملائي لنصوص الكتب', '',
+             f"- ملفات: {s['units_audited']} من {s['units_total']}",
+             f"- أقسام: {s['sections']:,} · كلمات: {s['words']:,}",
+             f"- أخطاء قابلة للتصحيح: {s['fix_total']:,}",
+             f"- حالات مراجعة بشرية: {s['review_total']:,}",
+             f"- مستثنى: {len(s['skipped'])} · غير مقروء: {len(s['unavailable'])}", '',
+             '## التوزيع بالقاعدة', '']
+    for k, v in s['by_rule'].items():
+        lines.append(f'- {k}: {v:,}')
+    lines += ['', '## التوزيع بالملف (أعلى ٣٠)', '']
+    for k, v in top:
+        lines.append(f"- {k}: تصحيح {v['fix']:,} · مراجعة {v['review']:,} · أقسام {v['sections']:,}")
+    lines += ['', f'## عيّنة {len(picks)} خطأ بالأدلة', '']
+    for i, r in enumerate(picks, 1):
+        lines += [f"**{i}. {r['file']} · {r['dbkey']} · قسم {r['sec']} · سطر {r['line']} · عمود {r['col']}**",
+                  f"- الأصل: «{r['original']}»", f"- المقترح: «{r['proposed']}»",
+                  f"- السبب: {r['reason']}", '']
+    p = os.path.join(out, 'spell_report.md')
+    with open(p, 'w', encoding='utf-8') as f:
+        f.write('\n'.join(lines))
+    print(json.dumps({'report': p, 'samples': len(picks)}, ensure_ascii=False))
+    return p
+
+
+def _text_assets(root):
+    out = []
+    base = os.path.join(root, 'app', 'src', 'main', 'assets')
+    if not os.path.isdir(base):
+        return out
+    for dirpath, dirnames, filenames in os.walk(base):
+        dirnames[:] = sorted(d for d in dirnames if d not in ('oi_lz', 'build'))
+        for fn in sorted(filenames):
+            if not fn.endswith(('.json', '.js', '.txt')):
+                continue
+            p = os.path.join(dirpath, fn)
+            if os.path.getsize(p) > 8 << 20:
+                continue
+            out.append(os.path.relpath(p, root))
+    return out
+
+
+def cmd_pin(src, out):
+    pins = {'schema': 'spell-pins/2', 'files': {}, 'packs': {}}
+    files, _sk = tree_files(src.root)
+    for rel in files:
+        p = os.path.join(src.root, rel)
+        if not os.path.isfile(p):
+            continue
+        with open(p, 'rb') as f:
+            pins['files'][rel] = hashlib.sha256(f.read()).hexdigest()
+    for z in src.packs:
+        with open(z.path, 'rb') as f:
+            h = hashlib.sha256()
+            for chunk in iter(lambda: f.read(1 << 20), b''):
+                h.update(chunk)
+        pins['packs'][z.name] = {'size': os.path.getsize(z.path), 'sha256': h.hexdigest()}
+    p = os.path.join(HERE, 'spell_pins.json')
+    with open(p, 'w', encoding='utf-8') as f:
+        json.dump(pins, f, ensure_ascii=False, indent=0, sort_keys=True)
+    print(json.dumps({'pins': p, 'files': len(pins['files']), 'packs': len(pins['packs'])},
+                     ensure_ascii=False))
+    return pins
+
+
+# ---------------------------------------------------------------- البوابة
+
+CANARY_TEXT = [('قال فى الباب', 'R001'), ('هذة المسئلة', 'R001'), ('الى المسجد', 'R001'),
+               ('علية السلام', 'R002'), ('رضى الله عنه', 'R002'), ('کتاب', 'R015'),
+               ('محـــمد', 'R016')]
+
+
+def scanner_works():
+    for text, rule in CANARY_TEXT:
+        f, r = scan_line(text, {}, {'min_freq': 25})
+        if rule not in {x[0] for x in f} | {x[0] for x in r}:
+            return False, f'الماسح مش بيمسك العطل المحقون {rule} في «{text}»'
+    return True, 'الماسح بيمسك كل الأعطال المحقونة'
+
+
+def G84(root):
+    """بوابة الفحص الإملائي: أي خطأ إملائي رجع بعد التصحيح = FAIL.
+
+    المحتوى ثقيل (٣٣ ميجا على الشجرة + باكات)، فمش بنعيد الفحص كله كل بناء:
+    بنثبّت بصمة كل ملف نصي وبصمة كل باك. الملف زي ما هو ⇒ يتخطى. اتغيّر ⇒ يتفحص هو بس،
+    وأي خطأ إملائي فيه = FAIL. ملف جديد بلا تثبيت = FAIL (مش بيتخطى بصمت).
+    """
+    ok, why = scanner_works()
+    if not ok:
+        return False, why
+    # التثبيت والقواميس من الشجرة اللي بتتقاس (ومعاها الشجرة المصنوعة في الـselftest)،
+    # وإلا من مجلد الأدوات نفسه.
+    tdir = os.path.join(root, 'tools')
+    pins_path = os.path.join(tdir, 'spell_pins.json')
+    if not os.path.isfile(pins_path):
+        pins_path = os.path.join(HERE, 'spell_pins.json')
+    if not os.path.isfile(pins_path):
+        return None, 'لا يوجد تثبيت إملائي (tools/spell_pins.json) — شغّل spell_audit.py pin'
+    with open(pins_path, encoding='utf-8') as f:
+        pins = json.load(f)
+    freq = load_freq(os.path.join(tdir, 'spell_freq.json'))
+    if not freq:
+        freq = load_freq(os.path.join(HERE, 'spell_freq.json'))
+    opts = {'min_freq': 25, 'vocalized': False}
+    if not books_dir(root):
+        return None, 'مفيش مجلد نصوص كتب على الشجرة (%s) — N/A مش PASS' % BOOKS_DIR
+    files, _sk = tree_files(root)
+    bad, changed, unpinned = [], 0, []
+    for rel in files:
+        p = os.path.join(root, rel)
+        with open(p, 'rb') as f:
+            sha = hashlib.sha256(f.read()).hexdigest()
+        want = pins.get('files', {}).get(rel)
+        if want is None:
+            unpinned.append(rel)
+            continue
+        if want == sha:
+            continue
+        changed += 1
+        txt, why = read_unit(_SRC_CACHE.setdefault(root, CL.Source(root)), rel)
+        if txt is None:
+            bad.append(rel + ': غير مقروء')
+            continue
+        recs, st = _audit_unit(rel, txt, freq, opts)
+        if st['fix']:
+            first = next(r for r in recs if r['severity'] == 'fix')
+            bad.append(f"{rel}: {st['fix']} خطأ — {first['original']}→{first['proposed']} (س{first['line']})")
+    if unpinned:
+        return False, f'{len(unpinned)} ملف نصي جديد بلا تثبيت إملائي: ' + '، '.join(unpinned[:3])
+    if bad:
+        return False, 'رجوع أخطاء إملائية: ' + ' · '.join(bad[:3])
+    return True, f'{changed} ملف متغيّر مفصول · {len(pins.get("files", {}))} ملف مثبَّت · صفر خطأ إملائي'
+
+
+_SRC_CACHE = {}
+
+
+def cmd_gate(root):
+    ok, detail = G84(root)
+    label = 'N/A' if ok is None else ('PASS' if ok else 'FAIL')
+    print(f'{label} {detail}')
+    return 0 if ok in (True, None) else 1
+
+
+# ---------------------------------------------------------------- تركيب البوابة
+
+GATE_BLOCK = r'''# ================= G84: الفحص الإملائي لنصوص الكتب =================
+# الشرط الحاكم: كل خطأ إملائي اتصلح ما يرجعش. النصوص ٣٣ ميجا على الشجرة + باكات، فمش
+# بنعيد الفحص كله كل بناء: بصمة كل ملف وبصمة كل باك مثبتة في tools/spell_pins.json.
+# الملف زي ما هو ⇒ PASS فوري. اتغيّر ⇒ يتفحص هو بس، وأي خطأ إملائي = FAIL. ملف جديد
+# بلا تثبيت = FAIL (مش بيتخطى بصمت). الماسح نفسه بيتثبت بكاناري داخلي: ٧ أعطال محقونة
+# لازم يمسكها، وإلا البوابة تفشل لأن الماسح هو اللي بايظ.
+def G84(root):
+    try:
+        import spell_audit as _sa
+    except BaseException as e:
+        return False, "محرك الفحص الإملائي مش موجود: " + str(e)[:60]
+    return _sa.G84(root)
+
+
+GATES.append(("G84", "الفحص الإملائي لنصوص الكتب: أي خطأ اتصلح ما يرجعش", G84))
+# كاناري G84: تثبيت ببصمة مش مطابقة + أصل فيه خطأ إملائي ⇒ البوابة لازم تفشل
+CANARY["G84"] = ("__files__", [
+    ("tools/spell_pins.json",
+     '{"files": {"app/src/main/assets/vol/data/spell_canary.js": "' + "0" * 64 + '"}, "packs": {}, "schema": "spell-pins/2"}'),
+    ("app/src/main/assets/vol/data/spell_canary.js",
+     'window.DB=window.DB||{};DB.canary=[["باب","قال المؤلف فى هذا الباب: هذة المسئلة."]];'),
+])
+'''
+
+REQ_LINE = '"G84": "الفحص الإملائي: محتاج كوربس + tools/spell_pins.json — الشجرة المصنوعة مالهاش",'
+
+
+def install_gate(root):
+    """يركّب بوابة G84 في tools/gates.py بلا patch سياقي: الشجرة بتتغيّر تحته.
+
+    idempotent: لو G84 موجودة مفيش أي تغيير. ولو الناتج مش هيترجم، مش بيكتب حاجة.
+    """
+    gp = os.path.join(root, 'tools', 'gates.py')
+    if not os.path.isfile(gp):
+        return 1, 'مفيش tools/gates.py تحت ' + root
+    src = open(gp, encoding='utf-8').read()
+    if '("G84"' in src:
+        return 0, 'G84 مركّبة بالفعل — مفيش تغيير'
+    lines = src.split('\n')
+    ri = next((i for i, ln in enumerate(lines)
+               if ln.strip().startswith('REQUIRES_REAL_DATA')), None)
+    if ri is None:
+        return 1, 'مفيش REQUIRES_REAL_DATA في gates.py — G84 هتفضل UNMEASURED، وقفت'
+    ind = lines[ri][:len(lines[ri]) - len(lines[ri].lstrip())]
+    close = next((j for j in range(ri + 1, len(lines))
+                  if lines[j].strip() == '}' and lines[j][:len(lines[j]) - len(lines[j].lstrip())] == ind), None)
+    if close is None:
+        return 1, 'مقدرتش ألاقي آخر قاموس REQUIRES_REAL_DATA'
+    eind = ind + '    '
+    if close - ri > 1 and lines[ri + 1].strip():
+        e0 = lines[ri + 1]
+        e0ind = e0[:len(e0) - len(e0.lstrip())]
+        if len(e0ind) > len(ind):
+            eind = e0ind
+    lines.insert(close, eind + REQ_LINE.strip())
+    mi = next((i for i, ln in enumerate(lines) if ln.startswith('if __name__')), None)
+    if mi is None:
+        return 1, 'مفيش if __name__ في gates.py'
+    lines[mi:mi] = GATE_BLOCK.rstrip('\n').split('\n') + ['', '']
+    new = '\n'.join(lines)
+    try:
+        compile(new, gp, 'exec')
+    except SyntaxError as e:
+        return 1, 'النتيجة مش هتترجم فمفيش كتابة: ' + str(e)[:120]
+    with open(gp, 'w', encoding='utf-8') as f:
+        f.write(new)
+    return 0, 'G84 اتركبت: سطر في REQUIRES_REAL_DATA + بلوك البوابة والكاناري قبل __main__'
+
+
+def cmd_install(root):
+    rc, msg = install_gate(root)
+    print(('OK ' if rc == 0 else 'FAIL ') + msg)
+    return rc
+
+
+# ---------------------------------------------------------------- CLI
+
+def main():
+    ap = argparse.ArgumentParser(description='تدقيق إملائي حتمي لنصوص الكتب')
+    ap.add_argument('cmd', choices=['freq', 'audit', 'report', 'patch', 'verify', 'pin',
+                                    'gate', 'install', 'all'])
+    ap.add_argument('root', nargs='?', default='.')
+    ap.add_argument('--out', default='/tmp/spell')
+    ap.add_argument('--freq', default=None)
+    ap.add_argument('--jobs', type=int, default=1)
+    ap.add_argument('--samples', type=int, default=20)
+    ap.add_argument('--min-freq', type=int, default=25)
+    a = ap.parse_args()
+    os.makedirs(a.out, exist_ok=True)
+    if a.cmd == 'gate':
+        return cmd_gate(a.root)
+    if a.cmd == 'install':
+        return cmd_install(a.root)
+    src = CL.Source(a.root)
+    if a.cmd in ('freq', 'all'):
+        cmd_freq(src, a.out)
+    if a.cmd in ('audit', 'all'):
+        cmd_audit(src, a.out, a.freq, a.min_freq)
+    if a.cmd in ('report', 'all'):
+        cmd_report(src, a.out, a.samples)
+    if a.cmd in ('patch', 'all'):
+        cmd_patch(src, a.out)
+    if a.cmd in ('verify', 'all'):
+        cmd_verify(src, a.out)
+    if a.cmd == 'pin':
+        cmd_pin(src, a.out)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

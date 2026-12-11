@@ -1,0 +1,207 @@
+/* © زاد المسلم · 2026 */
+package com.zadmuslim.app2
+
+import android.content.Context
+import java.io.File
+
+/**
+ * Content packs. The APK carries two packs (no permissions needed):
+ *  - oi_new6.pack       the six OpenITI books kept out of the corpus,
+ *  - fatawa_plain.pack  data/bz, data/bzn, data/bzd and data/bzj (the fatawa volumes, rebuilt from licensed sources).
+ * The legacy packs (zadlib_apk, zadlib_vol2, gap252) are retired: their content is served by the OpenITI corpus
+ * (one file, ~318 MB of pre-compressed text, which the user imports into the app's own folder so the APK stays
+ * small and no storage permission is required) and by the loose assets. Keeping them in the open list made
+ * `ready` false on every build that did not carry them, which shut the whole content gate.
+ * Readers are opened lazily, once, off the main thread. A pack is read in place from the APK assets when the platform
+ * allows random access there (mode="assets"), and otherwise extracted once into filesDir/data, verified against the
+ * pin in Integrity, and read from there (mode="extracted"). This comment used to say filesDir/packs, which no longer
+ * exists since V89 moved the extracted pack onto the single data path; that stale path is what a test then opened.
+ */
+object Packs {
+
+    /** The one marker the manifest gate reads, so rewording a message cannot silently disarm the gate. */
+    const val PACK_REFUSED_MARKER = "pack refused"
+
+    /** The one place the manifest name is derived from the pack name: extract, open and the tests all use it. */
+    internal fun extractedManifestName(name: String): String = name.replace(".pack", ".manifest")
+    const val CORPUS = "zad_corpus.pack"
+    /** Decoded-chunk budget for every reader. 32 MB holds four 8 MB chunks and nothing more, so a long reading
+     *  session cannot grow the heap without limit; the oldest chunk is dropped first. */
+    const val CACHE_BUDGET = 32L shl 20
+    /** Extracted packs carry the container version in their name, so an app update never reuses an old plaintext copy. */
+    private const val FORMAT = PackNames.FORMAT
+    /** Where the packs were opened from: "assets" (read in place, install = APK size) or "extracted" (copied to
+     *  filesDir first, install = APK + extracted bytes). Never guess this at runtime; it is measured per pack. */
+    @Volatile var mode = "unknown"; private set
+    /** The last init step reached. A blocked first run must be nameable instead of a silent 60 s wait. */
+    @Volatile var step = "none"; private set
+    /** Stored in [PackNames] so the repair layer can read it without importing this file (the two used to import
+     *  each other). The getter/setter keep the same API for every existing reader. */
+    var ready: Boolean
+        get() = PackNames.ready
+        set(value) { PackNames.publish(value) }
+    @Volatile var corpusReady = false
+    @Volatile var error: String? = null
+
+    fun corpusFile(ctx: Context) = File(ctx.filesDir, CORPUS)
+
+    /** فشل الباك بيتفرز بنوعه: السجل بيسمّي النوع، والشاشة بتاخد سطر [PackFault]، ومفيش بلاغ «بحث بنك». */
+    private fun <T> packTry(f: () -> T?): T? = try { f() } catch (e: Exception) {
+        val line = PackFault.of(e)
+        if (line == null) ErrLog.log("PACKS", "unexpected: " + e.javaClass.simpleName + ": " + e.message) else {
+            val keys = if (e is zpk.ZpkNoKeyException) " (keys: " + KeyRing.state + ")" else ""
+            ErrLog.log("PACKS", PackFault.tag(e) + ": " + e.message + keys)
+            error = line
+        }
+        null
+    }
+
+    private fun extract(ctx: Context, name: String): File? = packTry {
+        // V89: مسار واحد مع DataStore — النسخة المُتحقَّقة في filesDir/data هي المرجع، ومفيش نسخة تانية في filesDir/packs.
+        if (!DataStore.isReady()) DataStore.init(ctx)
+        val dir = DataStore.dir.also { it.mkdirs() }
+        val f = File(dir, name)
+        val man = File(dir, "$name.$FORMAT.manifest")
+        // "bigger than zero bytes" is not a check: a truncated copy stays forever and the pack is then closed for good.
+        // The extracted file must match the sha256 this build pins; a mismatch is deleted and extracted again (V76).
+        val want = Integrity.FILES[name]?.first
+        val matches = f.isFile && f.length() > 0 && (want == null || Guard.safe("sha:$name", false) { SafeRead.sha256(f) == want })
+        if (matches && man.isFile) return@packTry f
+        if (f.isFile && !matches) { ErrLog.log("PACKS", "extracted $name does not match its pin — extracting again"); f.delete() }
+        dir.listFiles()?.forEach { old -> if (old.name.startsWith(name) && old.name != f.name && old.name != man.name) old.delete() }
+        ctx.assets.open(name).use { i -> f.outputStream().use { o -> i.copyTo(o, 1 shl 16) } }
+        val manOk = Guard.safe("man:$name", false) {
+            ctx.assets.open(extractedManifestName(name)).use { i -> man.outputStream().use { o -> i.copyTo(o, 1 shl 16) } }; true
+        }
+        // A manifest that could not be copied used to be swallowed: the pack then opened with no verification at all (V78).
+        if (!manOk || !man.isFile) { ErrLog.log("PACKS", "manifest missing for $name — " + PACK_REFUSED_MARKER + ", it will not open unverified"); error = PackFault.MANIFEST; return@packTry null }
+        f
+    }
+
+    private fun open(f: File?, id: String): zpk.ZpkReader? = if (f == null || !f.isFile) null else packTry {
+        val r = zpk.ZpkReader.open(f, CACHE_BUDGET, id, KeyRing.dek(id))
+        val m = File(f.parentFile, extractedManifestName(f.name))
+        // Fail closed: no manifest, or one that does not parse, means the pack is not verified, and an unverified pack
+        // of religious text must not open. The reason is logged and shown, never swallowed into "opened anyway" (V78).
+        val parsed = if (m.isFile) Guard.safe("manifest:" + id, null as Map<String, String>?) {
+            SafeRead.bytesOrNull(m, SafeRead.MAX_MANIFEST)?.let { zpk.ZpkReader.parseManifest(it.toString(Charsets.US_ASCII)) }
+        } else null
+        if (parsed == null) { ErrLog.log("PACKS", "no usable manifest for $id — pack not opened"); error = PackFault.MANIFEST; return@packTry null }
+        r.setManifest(parsed)
+        r
+    }
+
+    /** Opens every pack. Safe to call more than once; heavy work stays off the main thread. */
+
+    /** سبب عربي واضح لفشل فتح حزمة — «المفتاح مش محمّل» غير «الحزمة تالفة» غير «الختم مش بيتفتح». */
+    fun reasonOf(e: Throwable): String = when (e) {
+        is zpk.ZpkNoKeyException -> "المفتاح مش محمّل — المحتوى سليم"
+        is zpk.ZpkSealException -> "الختم مش بيتفتح — مفتاح غلط أو حزمة اتغيّرت"
+        is zpk.ZpkCorruptException -> "الحزمة تالفة"
+        else -> "فشل فتح الحزمة: " + e.javaClass.simpleName
+    }
+
+    fun init(ctx: Context) {
+        step = "entered"
+        if (ready) { step = "already-open"; return }
+        synchronized(this) {
+            if (ready) return
+            val t0 = System.nanoTime()
+            fun ms() = (System.nanoTime() - t0) / 1_000_000
+            step = "keystore"
+            KeyRing.load(ctx)
+            ErrLog.log("PACK", "init: keystore ${ms()} ms count=" + KeyRing.count)
+            var fromAssets = 0
+            fun one(name: String, id: String, set: (zpk.ZpkReader?) -> Unit) {
+                step = "open:$name"
+                // حزمة واحدة بتفشل ما لازمش تخبّي التانية ولا تسيب السبب مجهول: كل فشل بيتسمّى بنوعه.
+                try {
+                    val a = openAsset(ctx, name, id)
+                    if (a != null) { fromAssets++; set(a) } else set(open(extract(ctx, name), id))
+                    // One line per pack: where it came from and how long it took. A slow or blocked step must be nameable.
+                    ErrLog.log("PACK", "init: $name ${ms()} ms source=" + (if (a != null) "assets" else "extracted") + " opened=" + (a != null))
+                    step = "done:$name"
+                } catch (e: Throwable) {
+                    error = reasonOf(e)
+                    ErrLog.log("PACK", "open failed $name: " + e.javaClass.simpleName + ": " + (e.message ?: "").take(120))
+                    step = "failed:$name"
+                }
+            }
+            one("oi_new6.pack", "oi_new6") { BookPack.newReader = it }
+            one("fatawa_plain.pack", "fatawa_plain") { BookPack.fatawaReader = it }
+            mode = if (fromAssets == 2) "assets" else "extracted:$fromAssets/2"
+            ErrLog.log("PACK", "pack open mode=" + mode)
+            /* 2026-12-11 (fix 4): earlier builds copied each pack into filesDir before reading it. When both packs open
+               in place from the APK, that copy is dead weight on the user's storage (up to 95.9 MB), so it goes now.
+               It is rebuilt from the APK at any time, and only when the in-place path is what actually opened them. */
+            if (fromAssets == 2 && DataStore.isReady()) {
+                for (n in listOf("oi_new6.pack", "fatawa_plain.pack")) {
+                    val f = File(DataStore.dir, n)
+                    if (f.isFile) { val kb = f.length() / 1024; val gone = f.delete(); ErrLog.log("PACKS", "stale filesDir copy of $n ($kb KB) removed=$gone") }
+                }
+            }
+            // One place decides where a path comes from; every other reader asks Content instead of opening a pack.
+            ContentSources.install(ctx)
+            corpusReady = openCorpus(ctx)
+            // Only the packs this build ships decide readiness. The retired legacy packs stay null and are never
+            // counted: a null reader there used to hold the whole gate shut on every build.
+            ready = BookPack.newReader != null && BookPack.fatawaReader != null
+            ErrLog.log("PACK", "init: done ${ms()} ms ready=$ready corpus=$corpusReady new=" + (BookPack.newReader != null) + " fatawa=" + (BookPack.fatawaReader != null))
+            step = "finished"
+            if (!ready) error = "pack open failed"
+        }
+    }
+
+    /** Opens the imported corpus if the user has already put it in place. */
+    /** الختم اللي بيتكتب بعد استيراد ناجح: sha الملف + طوله. غيابه = ملف مستورد مش متحقق منه. */
+    fun corpusStamp(ctx: Context) = File(ctx.filesDir, "zad_corpus.verified")
+
+    /**
+     * V93: الباك المستورد (zad_corpus.pack) ماكانش بيفتح خالص. open() بيطلب مانيفست جانبي من البناء
+     * (zad_corpus.manifest)، والمستخدم بيدخل ملف واحد بس — فالنتيجة كانت «تم النسخ لكن تعذّر فتح الملف»،
+     * وCorpusImport.check بعدها بيشوف الملف موجود فما بيعرضش الاستيراد تاني، فتختفي المكتبة كلها بصمت.
+     * الحل: الباك المستورد بيتفتح بالبصمة الكاملة للملف (EXPECTED_SHA) اللي اتأكدت وقت الاستيراد ومكتوبة في ختم.
+     * من غير ختم، أو لو الطول اتغيّر، الباك مقفول.
+     */
+    private fun openImportedCorpus(ctx: Context, f: File): zpk.ZpkReader? = orNull {
+        val stamp = corpusStamp(ctx)
+        val want = if (stamp.isFile) Guard.safe("corpus-stamp", "") { stamp.readText().trim() } else ""
+        val ok = want == CorpusImport.EXPECTED_SHA + " " + f.length()
+        if (!ok) { ErrLog.log("PACKS", "imported corpus has no valid import stamp — " + PACK_REFUSED_MARKER); error = "corpus unverified"; return@orNull null }
+        val r = zpk.ZpkReader.open(f, CACHE_BUDGET, "corpus", KeyRing.dek("corpus"))
+        ErrLog.log("PACKS", "imported corpus opened under its whole-file sha256 stamp")
+        r
+    }
+
+    fun openCorpus(ctx: Context): Boolean {
+        val f = corpusFile(ctx)
+        val r = (if (f.isFile) (open(f, "corpus") ?: openImportedCorpus(ctx, f)) else null)
+            ?: openAsset(ctx, CORPUS, "corpus") ?: return false
+        BookPack.corpusReader = r
+        return true
+    }
+
+    /** A pack that the build stores uncompressed (noCompress "pack") is read straight out of the APK: openFd hands
+     *  back a real descriptor into the package, so nothing is ever copied into filesDir and the install size stays
+     *  the APK size. Falls back to extraction when a pack is not uncompressed. */
+    private fun openAsset(ctx: Context, name: String, id: String): zpk.ZpkReader? = packTry {
+        val afd = ctx.assets.openFd(name)
+        try {
+            val ch = android.os.ParcelFileDescriptor.AutoCloseInputStream(
+                android.os.ParcelFileDescriptor.dup(afd.fileDescriptor)
+            ).channel
+            val r = zpk.ZpkReader(ch, afd.declaredLength, CACHE_BUDGET, afd.startOffset)
+            try {
+                val key = KeyRing.dek(id)
+                if (r.encrypted && key == null) throw zpk.ZpkNoKeyException("no key for pack " + id)
+                if (key != null) r.setKey(id, key)
+                val manifest = ctx.assets.open(extractedManifestName(name)).use { i ->
+                    SafeRead.bytesOrNull(i, SafeRead.MAX_MANIFEST)
+                        ?: throw zpk.ZpkManifestException("manifest unreadable: " + id)
+                }
+                r.setManifest(zpk.ZpkReader.parseManifest(manifest.toString(Charsets.US_ASCII)))
+                r
+            } catch (e: Throwable) { r.close(); throw e }
+        } finally { afd.close() }
+    }
+}

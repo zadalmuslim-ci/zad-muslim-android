@@ -1,0 +1,146 @@
+/*
+ * زاد المسلم — © 2026
+ * جميع الحقوق محفوظة لصاحب المشروع. الكود ده ملكه الشخصي، ومينسخش ولا يتوزع من غير إذنه.
+ */
+package com.zadmuslim.app2
+
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/** Items 20/24: every book that ships in the pack must be reachable from the catalogue, and the
+ *  third tafsir (السعدي) must open. Robolectric: JVM only, not a device. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [26, 28, 30, 33, 34])
+class LibraryWiringTest {
+    companion object {
+        val CORPUS_SRC: String get() = TestPaths.ref("zad_corpus_2m_v2.pack").path
+        @org.junit.BeforeClass @JvmStatic fun noBackground() { Startup.auto = false }
+    }
+    @get:Rule val rule = createAndroidComposeRule<MainActivity>()
+    @org.junit.Before fun ready() {
+        rule.waitUntil(10000) { Data.ready.value || Data.loadFailed.value }; assertTrue("content load failed: " + ErrLog.snapshot().takeLast(3), Data.ready.value); CorpusImport.skipped = true
+        // قرار 2026-12-06: مهلة ٩٠ ثانية كانت بتخفي السبب وتخلّي الكلاس يتعدى أي ميزانية وقت.
+        // بنستنى ١٠ ثوانى، ولو الحزمة مش موجودة التست بيكمّل وبيفشل بسبب مقروء (كتالوج/تفسير) بدل مهلة عمياء.
+        // مفيش skip: الشجرة بترفضه (app/build.gradle.kts:200)، ومفيش تخفيف للتست.
+        try { rule.waitUntil(10_000) { Packs.ready } } catch (e: Throwable) { }
+        ensureCorpus()
+    }
+
+    /** The OpenITI corpus ships as a file the user imports; these tests put it in place once per JVM. */
+    private fun ensureCorpus() {
+        if (Packs.corpusReady) return
+        val dst = Packs.corpusFile(rule.activity)
+        val src = java.io.File(CORPUS_SRC)
+        org.junit.Assert.assertTrue("corpus pack not present at $CORPUS_SRC", src.isFile)
+        if (dst.length() != src.length()) { dst.delete(); src.copyTo(dst, overwrite = true) }
+        val manSrc = java.io.File(CORPUS_SRC.removeSuffix(".pack") + ".manifest")
+        val manDst = java.io.File(dst.parentFile, dst.name.replace(".pack", ".manifest"))
+        if (manSrc.isFile && (!manDst.isFile || manDst.length() != manSrc.length())) manSrc.copyTo(manDst, overwrite = true)
+        org.junit.Assert.assertTrue("corpus did not open", Packs.openCorpus(rule.activity))
+    }
+
+    private fun lib() = Oi.load(Assets.oi) ?: error("catalogue did not parse")
+
+    /** The books that used to sit in the pack with no catalogue entry. Each must now resolve an index
+     *  (cheap: the index file only — the big volumes are opened in the sample test below). */
+    @Test fun previouslyUnconnectedBooksHaveAWorkingIndex() {
+        val keys = listOf("umdat", "fb166", "th201", "ikmal", "mufhim", "nw137", "ry12014", "bk110", "bk1681",
+            "ms109", "ms1727", "tm140", "arbasharh", "oid",
+            "oir_antara", "oir_baybars", "oir_dhat", "oir_hamza", "oir_hilal", "oir_sayf", "oir_zaybaq")
+        val l = lib()
+        var ok = 0; var secs = 0; val bad = ArrayList<String>()
+        for (k in keys) {
+            val b = l.books.firstOrNull { it.key == k }
+            if (b == null) { bad.add("$k: not in catalogue"); continue }
+            val vols = Oi.volumes(b, Assets.oiIndex)
+            if (vols == null || vols.isEmpty()) { bad.add("$k: no volumes"); continue }
+            secs += vols.sumOf { it.secs.size }
+            ok++
+        }
+        println("NEW_BOOKS_INDEXED=$ok OF=${keys.size} INDEX_TITLES=$secs FAILED=$bad")
+        assertEquals(emptyList<String>(), bad)
+    }
+
+    /** One batch of books, given with -Pbooks=a,b,c: opens each to text and prints a row per book. */
+    @Test fun openBooksBatch() {
+        val spec = Unmeasured.manual("LibraryWiringTest.openBooksBatch", "books") ?: return
+        val keys = spec.split(",").filter { it.isNotBlank() }
+        val l = lib()
+        var ok = 0; val rows = ArrayList<String>()
+        for (k in keys) {
+            val b = l.books.firstOrNull { it.key == k }
+            if (b == null) { rows.add("BOOK $k FAIL not-in-catalogue"); continue }
+            val vols = Oi.volumes(b, Assets.oiIndex)
+            var secs = 0; var chars = 0; var failedVol = 0
+            if (vols != null) for (v in vols) {
+                val s = Oi.sections(b, v.id)
+                if (s == null) { failedVol++; continue }
+                secs += s.size
+                chars += s.sumOf { it.text.length }
+            }
+            val good = vols != null && failedVol == 0 && secs > 0
+            if (good) ok++
+            rows.add("BOOK $k " + (if (good) "OK" else "FAIL") + " vols=${vols?.size ?: 0} secs=$secs chars=$chars failedVol=$failedVol")
+        }
+        rows.forEach { println(it) }
+        println("BATCH_OK=$ok OF=${keys.size}")
+        assertEquals("books failed: " + rows.filter { it.contains(" FAIL ") }, emptyList<String>(), rows.filter { it.contains(" FAIL ") })
+    }
+
+    /** A small sample of the new books must open down to real text, not just an index. */
+    @Test fun sampleOfNewBooksOpensToText() {
+        val keys = listOf("oir_antara", "oir_hilal", "arbasharh", "oid", "tm140")
+        val l = lib()
+        var ok = 0; val bad = ArrayList<String>()
+        for (k in keys) {
+            val b = l.books.first { it.key == k }
+            val secs = Oi.sections(b, 1)
+            if (secs == null || secs.isEmpty()) { bad.add("$k: no sections"); continue }
+            if (secs.count { it.text.isNotBlank() } == 0) { bad.add("$k: all blank"); continue }
+            ok++
+        }
+        println("NEW_BOOKS_OPENED=$ok OF=${keys.size} FAILED=$bad")
+        assertEquals(emptyList<String>(), bad)
+    }
+
+    /** oih used to show the oid group's titles over its own text. It must now carry its own first title. */
+    @Test fun oihTakesItsOwnSectionTitles() {
+        val b = lib().books.first { it.key == "oih" }
+        val vols = Oi.volumes(b, Assets.oiIndex) ?: error("no volumes")
+        assertEquals(6, vols.size)
+        val secs = Oi.sections(b, 1) ?: error("no sections")
+        assertEquals("first volume title must be the file's own first section title", secs.first().title, vols.first().secs.first())
+        assertTrue("title is not from the book itself: ${vols.first().secs.first()}",
+            vols.first().secs.first().contains("السيرة النبوية"))
+        println("OIH_VOLS=${vols.size} TITLES_MATCH_FILE=${secs.size}")
+    }
+
+    /** The third tafsir: تيسير الكريم الرحمن للسعدي, 6,226 ayahs, all 114 surahs. */
+    @Test fun sadiTafsirLoads() {
+        val b = Tafsir.book("sadi_qenc") ?: error("السعدي did not load")
+        assertEquals(6226, b.map.size)
+        val surahs = b.map.keys.map { it.substringBefore(':').toInt() }.toSet()
+        assertEquals(114, surahs.size)
+        val t = Tafsir.text("sadi_qenc", 1, 1)
+        assertNotNull("1:1 missing", t)
+        println("SADI_AYAHS=${b.map.size} SURAHS=${surahs.size} FIRST=${t!!.take(40)}")
+    }
+
+    /** No catalogue book may point at an index group that does not exist. */
+    @Test fun everyGroupIndexExists() {
+        val groups = Regex("DB\\.oiIdx\\s*=\\s*\\{").find(Assets.oiIndex) != null
+        assertTrue("oi_index.js has no oiIdx", groups)
+        val bad = lib().books.mapNotNull { b -> b.idxGroup }.filter { g ->
+            !Assets.oiIndex.contains("\"" + g.removePrefix("group:") + "\"")
+        }
+        println("GROUPS_OK=${lib().books.count { it.idxGroup != null } - bad.size} BAD=$bad")
+        assertEquals(emptyList<String>(), bad)
+    }
+}

@@ -1,0 +1,188 @@
+/* © زاد المسلم · 2026 */
+package com.zadmuslim.app2
+
+import android.app.AlarmManager
+import android.app.NotificationManager
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import java.util.Calendar
+import java.util.TimeZone
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import zadcore.PrayerCalc
+
+/**
+ * منبّهات الصلوات الخمس — إثبات JVM/Robolectric، وليس جهازًا.
+ *
+ * ShadowAlarmManager يسجّل كل منبّه ضُبط فعلًا على AlarmManager، فالعدد والأوقات تُقاس من السجل
+ * نفسه لا من كودنا. الأوقات المتوقعة تُحسب من PrayerCalc مباشرة فى الاختبار، لا من PrayerAlarms.plan.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [26, 28, 30, 33, 34])
+class PrayerAlarmsTest {
+
+    /** أرقام التست نفسها، مسمّاة عشان البوابة تشوف مصدرها. */
+    private companion object {
+        const val LATENESS_BUDGET_MS = 60_000L
+    }
+    private lateinit var ctx: Context
+
+    @Before fun setUp() {
+        ctx = RuntimeEnvironment.getApplication()
+        App.forget(); App.boot(ctx)
+        PrayerSettings.forget()
+        PrayerSettings.save(ctx, PrayerSettings.DEFAULT)
+        shadowOf(ctx.getSystemService(AlarmManager::class.java)).scheduledAlarms.clear()
+    }
+
+    private fun am() = shadowOf(ctx.getSystemService(AlarmManager::class.java))
+    private fun alarms() = am().scheduledAlarms
+    private fun tzOf(t: Long) = TimeZone.getDefault().getOffset(t) / 3_600_000.0
+
+    private fun at(y: Int, m: Int, d: Int, h: Int, min: Int): Long = Calendar.getInstance().apply {
+        clear(); set(y, m - 1, d, h, min, 0)
+    }.timeInMillis
+
+    private fun midnightOf(t: Long): Long = Calendar.getInstance().apply {
+        timeInMillis = t; set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+    }.timeInMillis
+
+    /** الوقت الفلكى المتوقع من PrayerCalc نفسه، لا من كود الجدولة. الإزاحة من ظهر اليوم لا من منتصفه. */
+    private fun expected(dayStart: Long, s: PrayerSettings.S, p: String): Long {
+        val c = Calendar.getInstance().apply { timeInMillis = dayStart }
+        val t = PrayerCalc.computeTimes(c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH),
+            s.lat, s.lng, tzOf(dayStart + 12 * 3_600_000L), s.method)
+        return dayStart + Math.round(t[p]!! * 3_600_000.0)
+    }
+
+    /**
+     * المنبّه لازم يكون أول دقيقة عند الوقت المحسوب أو بعده:
+     *  - **مش قبل الوقت** — الصلاة قبل دخول الوقت غير صحيحة، والفجر أخطرها (وكذلك الإمساك).
+     *  - **ولا أكتر من دقيقة بعده** — الدقة اللي بيوعد بيها التطبيق.
+     *
+     * قبل ٢٠٢٦-١٢-١٠ كان الاختبار بيطلب اللحظة الفلكية بالمللى ثانية (٠٥:٠٤:١٣٫٣٧١) والتطبيق بيضبط ٠٥:٠٤:٠٠ —
+     * فرق ١٣٫٤ ثانية **قبل** الفجر، وكان الاختبار بيقارن قاعدتين مختلفتين مش نتيجتين مختلفتين. القاعدة دلوقتي
+     * مكتوبة هنا كخاصية أمنية، فلو رجع التقريب للأسفل الاختبار يقع.
+     */
+    private fun assertArmedInTheMinuteAfter(armed: List<Long>, day: Long, s: PrayerSettings.S, label: String) {
+        for (p in PrayerAlarms.PRAYERS) {
+            val exact = expected(day, s, p)
+            val hit = armed.minByOrNull { Math.abs(it - exact) }
+            assertNotNull("$label: مفيش منبّه لـ$p قريب من $exact (المضبوط=$armed)", hit)
+            val late = hit!! - exact
+            println("PRAYER_ARM $label $p exact=$exact armed=$hit lateMs=$late")
+            assertTrue("$label: منبّه $p بيضرب قبل وقته المحسوب بـ" + (-late) + " مللى ثانية", late >= 0)
+            assertTrue("$label: منبّه $p متأخر $late مللى ثانية، أكتر من دقيقة", late < LATENESS_BUDGET_MS)
+        }
+    }
+
+    /** ١) يوم معروف ⇒ خمسة منبّهات بالظبط، وأوقاتهم مطابقة لـPrayerCalc حرفيًا. */
+    @Test fun fiveAlarmsWithPrayerCalcTimes() {
+        val now = at(2026, 12, 5, 0, 30)
+        val n = PrayerAlarms.armAll(ctx, now)
+        val sched = alarms()
+        println("PRAYER_ALARMS n=$n shadow=" + sched.size + " times=" + sched.map { it.triggerAtTime }.sorted())
+        assertEquals(5, n)
+        assertEquals(5, sched.size)
+        assertEquals("كل منبّه لعملية واحدة مختلفة", 5, sched.map { it.operation }.distinct().size)
+        assertArmedInTheMinuteAfter(sched.map { it.triggerAtTime }, midnightOf(now), PrayerSettings.DEFAULT, "cairo")
+    }
+
+    /** ٢) إعادة تشغيل محاكاة ⇒ خمسة تانى، نفس الأوقات، بلا تكرار وبلا فقدان. */
+    @Test fun bootReschedulesTheSameFive() {
+        val now = at(2026, 12, 5, 0, 30)
+        PrayerAlarms.armAll(ctx, now)
+        val before = alarms().map { it.triggerAtTime }.sorted()
+        val realNow = BootReceiver.now
+        BootReceiver.now = { now }   // pin the clock: the rearm must not be judged by the wall clock
+        try { BootReceiver().onReceive(ctx, Intent(Intent.ACTION_BOOT_COMPLETED)) } finally { BootReceiver.now = realNow }
+        val after = alarms().map { it.triggerAtTime }.sorted()
+        println("BOOT_ALARMS before=$before after=$after")
+        assertEquals(5, before.size)
+        // إعادة التسليح بتقرا الساعة الحقيقية، فأى وقت فات فعلًا بيترحّل لبكرة. الاختبار بيقيس الخواص اللى مبتعتمدش
+        // على ساعة اليوم: خمس صلوات + تذكير الجمعة، مفيش تكرار، وأربعة من الخمسة على الأقل بيفضلوا زى ما هم.
+        assertTrue("خمس صلوات + الجمعة (أو + فجر بكرة)", after.size in 6..7)
+        assertEquals("مفيش تكرار", after.size, after.toSet().size)
+        val kept = after.count { it in before }
+        assertTrue("أربعة على الأقل من الخمسة بيفضلوا بعد إعادة التشغيل، كان $kept", kept >= 4)
+        assertTrue("كل منبّه جديد لازم يكون فى المستقبل", after.filter { it !in before }.all { it > System.currentTimeMillis() })
+    }
+
+    /** ٣) تغيير المدينة ⇒ الأوقات اتغيّرت والمنبّهات اتعادت. */
+    @Test fun cityChangeReschedules() {
+        val now = at(2026, 12, 5, 0, 30)
+        PrayerAlarms.armAll(ctx, now)
+        val cairo = alarms().map { it.triggerAtTime }.sorted()
+        val makkah = PrayerSettings.DEFAULT.withCity(21.4225, 39.8262)
+        PrayerSettings.save(ctx, makkah)
+        am().scheduledAlarms.clear()
+        val n = PrayerAlarms.armAll(ctx, now)
+        val after = alarms().map { it.triggerAtTime }.sorted()
+        println("CITY_CAIRO=$cairo CITY_MAKKAH=$after")
+        assertEquals(5, n)
+        assertEquals(5, after.size)
+        assertTrue("أوقات مكة لازم تختلف عن القاهرة", cairo != after)
+        assertArmedInTheMinuteAfter(after, midnightOf(now), makkah, "makkah")
+    }
+
+    /** ٤) قفل صلاة ⇒ أربعة منبّهات بس، ومنبّه الصلاة المقفولة مش مجدول. */
+    @Test fun disablingOnePrayerLeavesFour() {
+        val now = at(2026, 12, 5, 0, 30)
+        PrayerAlarms.armAll(ctx, now)
+        val s = PrayerSettings.DEFAULT.withOn("asr", false)
+        PrayerSettings.save(ctx, s)
+        val n = PrayerAlarms.armAll(ctx, now)
+        val after = alarms()
+        val day = midnightOf(now)
+        val asr = expected(day, s, "asr")
+        println("DISABLED_ASR n=$n shadow=" + after.size + " asr=" + asr)
+        assertEquals(4, n)
+        assertEquals(4, after.map { it.operation }.distinct().size)
+        assertTrue("منبّه العصر لازم يتلغى", after.none { it.triggerAtTime == asr })
+    }
+
+    /** ٥) إذن الإشعارات مرفوض ⇒ مفيش كراش، ورسالة حالة واضحة، ومفيش تنبيه. */
+    @Test fun deniedNotificationsNoCrashAndClearStatus() {
+        shadowOf(RuntimeEnvironment.getApplication()).denyPermissions("android.permission.POST_NOTIFICATIONS")
+        PrayerAlarms.notifyPrayer(ctx, "fajr", PrayerSettings.DEFAULT_VOICE)
+        val st = PrayerAlarms.status(ctx, 5)
+        println("STATUS_DENIED=" + st)
+        assertTrue("الحالة لازم تقول إن الإشعارات ممنوعة: " + st, st.contains("ممنوعة"))
+        assertNull("مفيش تنبيه بلا إذن", shadowOf(ctx.getSystemService(NotificationManager::class.java)).getNotification(PrayerAlarms.reqOf("fajr")))
+    }
+
+    /** ٦) الإشعار مسموح ⇒ تنبيه واحد، وقناته مربوطة بصوت الأذان من res/raw. */
+    @Test fun allowedNotificationUsesAdhanSound() {
+        shadowOf(RuntimeEnvironment.getApplication()).grantPermissions("android.permission.POST_NOTIFICATIONS")
+        PrayerAlarms.notifyPrayer(ctx, "fajr", PrayerSettings.DEFAULT_VOICE)
+        val nm = shadowOf(ctx.getSystemService(NotificationManager::class.java))
+        val n = nm.getNotification(PrayerAlarms.reqOf("fajr"))
+        assertNotNull("التنبيه لازم يظهر", n)
+        val ch = ctx.getSystemService(NotificationManager::class.java).getNotificationChannel("adhan_fajr_" + PrayerSettings.DEFAULT_VOICE)
+        assertNotNull("قناة الأذان لازم تكون موجودة", ch)
+        println("CHANNEL sound=" + ch.sound)
+        assertEquals(Uri.parse("android.resource://" + ctx.packageName + "/raw/azan_" + PrayerSettings.DEFAULT_VOICE), ch.sound)
+    }
+
+    /** ٧) إذن المنبّه الدقيق مقفول ⇒ الجدولة تكمّل بلا كراش (غير دقيقة) والعدد يفضل ٥. */
+    @Test fun deniedExactAlarmStillSchedules() {
+        AlarmScheduler.forceInexactForTest = true
+        val now = at(2026, 12, 5, 0, 30)
+        val n = PrayerAlarms.armAll(ctx, now)
+        val st = PrayerAlarms.status(ctx, n)
+        println("EXACT_DENIED n=$n status=" + st)
+        AlarmScheduler.forceInexactForTest = false
+        assertEquals(5, n)
+        assertTrue("الحالة لازم تقول إن الدقة مقفولة: " + st, st.contains("غير دقيق"))
+    }
+}

@@ -1,0 +1,50 @@
+{
+ "schema": "zad.facts/1",
+ "note": "كل رقم هنا له مصدر إعادة إنتاج. الرقم اللي مش مقاس في شجرة الوكيل مكتوب عليه verified_here=false مع السبب — ومش بيتحول لرقم مخترع.",
+ "measured_at": "2026-12-10T07:29:00+02:00",
+ "measured_by": "Main — قياس مباشر على /downloads/zad_corpus.pack (sha256sum + فك ZPK1 وعدّ h لكل كتاب)",
+ "pack_names": [
+  "fatawa_plain.pack",
+  "gap252.pack",
+  "oi_new6.pack",
+  "zad_corpus.pack"
+ ],
+ "corpus": {
+  "file": "zad_corpus.pack",
+  "bytes": 339132509,
+  "sha256": "da2488b15b584ee48ae676dddbce383ee3b12ff5b10c7780c926529b3b4774e4",
+  "magic": "ZPK1",
+  "external": true,
+  "source": "قياس مباشر ١٠ ديسمبر ٢٠٢٦ ١٤:٣٣ على /downloads/zad_corpus.pack: wc -c + sha256sum. الرقم القديم (٢٩١٬٩٢٤٬٦٣٤ · c360f9f2) كان لباك اتُبنى قبله. الباك مش بيتشحن في الشجرة — بيتسلّم كحزمة محتوى منفصلة."
+ },
+ "hadith": {
+  "bukhari": 7481,
+  "muslim": 7733,
+  "tirmidhi": 4336,
+  "abudawud": 5274,
+  "nasai": 5765,
+  "ibnmajah": 4341,
+  "malik": 1903,
+  "darimi": 3545,
+  "ibnhibban": 7399,
+  "ibnkhuzaymah": 3066,
+  "adabmufrad": 1324,
+  "total": 52167,
+  "verified_here": true,
+  "source": "عدّ الأحاديث لكل كتاب من المحتوى المفكوك"
+ },
+ "pins": {
+  "source": "src/app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+  "rule": "كل pin لازم يطابق الملف الحقيقي (sha256 + الحجم). الملف الغايب = غير_مقيس بسببه."
+ },
+ "retired_pack_names": [
+  "zadlib_apk.pack",
+  "zadlib_vol2.pack",
+  "gap252.pack",
+  "zadlib_apk_new.pack",
+  "gap252_new.pack",
+  "zadlib.pack",
+  "zad_corpus_2m_v2.pack"
+ ],
+ "retired_note": "أسماء باكات متقاعدة، مسموح ذكرها في أدوات التحليل التاريخية بس — ممنوع أي كود بناء أو قراءة وقت تشغيل يفتحها."
+}

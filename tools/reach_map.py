@@ -1,0 +1,252 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""خريطة الوصول — مين بيوصل لمين، ومين مسجّل ومحدش يقدر يفتحه، ومين بيشاور على شاشة مش موجودة.
+
+بيتقري من المصدر (زي integration_map.py)، مش من عدّاد مكتوب:
+
+  · الشاشات المسجّلة: `ScreenDef(...)` في Screens.kt + `GEN_ENTRIES` في Gen713.kt ناقص اللي اليد ماسكاه.
+  · الرئيسية: `homePages(defs, layout)` بتقطّع **كل** الـdefs لصفحات (مفيش فلتر) و`HomeScreen` بيرسم
+    لكل واحدة تاج `home_<id>` — فالوصول من الرئيسية = كل المسجّل، وده بيتأكد من نص الدالة نفسها.
+  · مسارات الوصول: كل هدف تنقّل في الكود — `Nav.go("X")` و`Nav.target = "X"` و`DockItem("X"` — ومعاه
+    `LegacyRoutes.destinations` (قيمها لازم تكون شاشات مسجّلة، لأن `RoutedLegacyScreen` بيفتحها).
+  · الهدف اللي مش شاشة مسجّلة = **رابط ميت**: الـhost بيدوّر على `defs.firstOrNull { it.id == nt }`
+    فلو مش لاقيها الشاشة ما بتتفتحش، والضغطة بتبقى ولا حاجة. النداءات بالمتغيّر بتتطبع «غير مقيسة»
+    بدل ما تتعدّى بصمت.
+
+    python3 tools/reach_map.py <tree> [--json] [--fail]
+"""
+import glob
+import json
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import integration_map as im  # noqa: E402
+
+NAV_GO = re.compile(r'Nav\.go\(\s*"([A-Za-z0-9_]+)"')
+NAV_SET = re.compile(r'Nav\.target\s*=\s*"([A-Za-z0-9_]+)"')
+DOCK = re.compile(r'DockItem\(\s*"([A-Za-z0-9_]+)"')
+LEGACY = re.compile(r'"([A-Za-z0-9_]+)"\s*to\s*"([A-Za-z0-9_]+)"')
+NAV_DYN = re.compile(r'Nav\.go\(\s*([A-Za-z_]\w*)\s*[,)]|Nav\.go\(\s*"[^"]*"\s*\+')
+HOME_EMIT = re.compile(r'homePages\(')
+ALL_SRC = re.compile(r'Registry\.all\(\)')
+
+
+def strip_keep_lines(text):
+    """زي strip_comments بس بيحافظ على عدد السطور — عشان `file:line` اللي بيتبعت يبقى صح."""
+    text = re.sub(r'/\*.*?\*/', lambda m: '\n' * m.group(0).count('\n'), text, flags=re.S)
+    return re.sub(r'//[^\n]*', '', text)
+
+
+def kt_files(tree):
+    """كل ملفات Kotlin تحت app/src (مش مجلد واحد مكتوب بالإيد، ومش بس اللي integration_map فهرسه)."""
+    root = tree.root
+    # كود التطبيق بس: تستات الوحدة بتنده Nav.go بمتغيّرات ومش مسارات وصول للمستخدم.
+    return sorted(glob.glob(os.path.join(root, 'app', 'src', 'main', '**', '*.kt'), recursive=True))
+
+
+def scan(root):
+    tree = im.Tree(root)
+    hand = [(sid, title) for sid, title, _b, _l in im.hand_screens(tree)]
+    hand_ids = {sid for sid, _ in hand}
+    gen_path = os.path.join(root, im.SRC, 'Gen713.kt')
+    gen_ids = ([m.group(1) for m in im.GEN.finditer(im.strip_comments(im.read(gen_path)))]
+               if os.path.isfile(gen_path) else [])
+    generated = [g for g in gen_ids if g not in hand_ids]
+    registered = hand_ids | set(generated)
+
+    edges = []       # (target, file, line, kind)
+    dynamic = []     # (file, line, text)
+    for path in kt_files(tree):
+        raw = strip_keep_lines(im.read(path))
+        rel = tree.rel.get(path, os.path.relpath(path, root))
+        for i, line in enumerate(raw.split('\n'), 1):
+            for rx, kind in ((NAV_GO, 'Nav.go'), (NAV_SET, 'Nav.target'), (DOCK, 'DockItem')):
+                for m in rx.finditer(line):
+                    edges.append((m.group(1), rel, i, kind))
+            for m in NAV_DYN.finditer(line):
+                # الهدف ممكن يكون متغيّر من جدول `when` فوقه في نفس الدالة: نلمّ القيم الحرفية
+                table = []
+                for back in raw.split('\n')[max(0, i - 25):i]:
+                    table += re.findall(r'->\s*"([A-Za-z0-9_]+)"', back)
+                if table:
+                    edges.extend((x, rel, i, 'table') for x in table)
+                else:
+                    dynamic.append((rel, i, line.strip()[:120]))
+
+    # أهداف تنقّل جاية من بيانات مش من كود: شاشة بتمرّر `Nav.go(it)` جوه callback وبتقرا `Assets.<x>`
+    # (دليل الاستخدام). الأداة بتحل `<x>` لملف الأصل وبتقيس كل id جوّه ملف الأصل.
+    data_nav = []
+    for path in kt_files(tree):
+        raw = strip_keep_lines(im.read(path))
+        rel = tree.rel.get(path, os.path.relpath(path, root))
+        for i, line in enumerate(raw.split('\n'), 1):
+            if 'Nav.go(' not in line:
+                continue
+            m = re.search(r'Assets\.([A-Za-z0-9_]+)', line)
+            if not m:
+                continue
+            field = m.group(1)
+            hits = []
+            for cand in (field + '.js', os.path.join('data', field + '.js')):
+                f = os.path.join(root, 'app', 'src', 'main', 'assets', cand)
+                if os.path.isfile(f):
+                    hits.append(f)
+            if not hits:
+                data_nav.append({"screen_line": "%s:%d" % (rel, i), "asset": field,
+                                 "file": None, "ids": [], "dead": None})
+                continue
+            raw_js = im.read(hits[0])
+            ids = re.findall(r'"id"\s*:\s*"([A-Za-z0-9_]+)"', raw_js)
+            data_nav.append({"screen_line": "%s:%d" % (rel, i), "asset": field,
+                             "file": tree.rel.get(hits[0], os.path.relpath(hits[0], root)),
+                             "ids": ids, "dead": [x for x in ids if x not in registered]})
+
+    legacy = []
+    lpath = os.path.join(root, im.SRC, 'LegacyRoutes.kt')
+    if os.path.isfile(lpath):
+        raw = im.strip_comments(im.read(lpath))
+        for i, line in enumerate(raw.split('\n'), 1):
+            for m in LEGACY.finditer(line):
+                legacy.append((m.group(1), m.group(2), tree.rel.get(lpath, 'LegacyRoutes.kt'), i))
+
+    # الرئيسية: هل الـdefs اللي بتوصل لـHomeScreen هي Registry.all() نفسها بلا فلتر؟
+    # لو أيوه، كل شاشة مسجّلة ليها بلاطة `home_<id>` — والوصول مش استنتاج من عدّاد، ده نص الكود.
+    home_src = []
+    home_feeds_all = False
+    home_defined = False
+    registry_used = False
+    for path in kt_files(tree):
+        raw = strip_keep_lines(im.read(path))
+        rel = tree.rel.get(path, os.path.relpath(path, root))
+        for i, line in enumerate(raw.split('\n'), 1):
+            if ALL_SRC.search(line):
+                registry_used = True
+            if HOME_EMIT.search(line) or ALL_SRC.search(line) or re.search(r'HomeScreen\(defs', line) \
+                    or re.search(r'val defs\s*=', line):
+                home_src.append((rel, i, line.strip()[:120]))
+                if re.search(r'val defs\s*=.*Registry\.all\(\)', line):
+                    home_feeds_all = not re.search(r'\.(filter|take|drop|sorted|distinct|minus)\b', line)
+                    home_defined = True
+    if not any('HomeScreen(defs' in h[2] for h in home_src):
+        home_feeds_all = False
+
+    # محور الرئيسية: مش كفاية إن `val defs = Registry.all()`؛ لازم HomeScreen ترسم بلاطة لكل def.
+    # لو الملف موجود ومش مقدرين نأكد ده، البوابة بتفشل — مش بتفترض.
+    home_tiles = None
+    home_file = None
+    for path in kt_files(tree):
+        raw = strip_keep_lines(im.read(path))
+        if re.search(r'fun HomeScreen\(\s*defs\s*:', raw):
+            home_file = tree.rel.get(path, os.path.relpath(path, root))
+            takes_all = bool(re.search(r'homePages\(\s*defs\b', raw))
+            tags = bool(re.search(r'homeTag\(', raw) or re.search(r'"home_"\s*\+', raw))
+            filters = re.search(r'\b(defs|pages)\s*\.\s*(filter|take|drop|distinct|minus|slice)\b', raw)
+            home_tiles = {"file": home_file, "homePages_defs": takes_all,
+                          "tile_tag": tags, "filters": filters.group(0) if filters else None}
+            break
+
+    targets = {}
+    for t, f, ln, kind in edges:
+        targets.setdefault(t, []).append((f, ln, kind))
+    dead_nav = sorted(t for t in targets if t not in registered)
+    dead_legacy = sorted({v for _k, v, _f, _l in legacy if v not in registered})
+
+    # الوصول: بلاطات الرئيسية (لو الـdefs = Registry.all) ∪ كل هدف تنقّل موصول بشاشة مسجّلة.
+    # لو الرئيسية مش بتاخد السجل كله، مفيش استنتاج — بنقول «غير مقيس» وبنسمّي كل المسجّل.
+    reachable = set(registered) if home_feeds_all else set()
+    reachable |= set(t for t in targets if t in registered)
+    unreachable = sorted(registered - reachable)
+
+    return {
+        "registered": len(registered), "hand": len(hand_ids), "generated": len(generated),
+        "edges": len(edges), "nav_targets": len(targets),
+        "dead_nav": [{"target": t, "where": targets[t]} for t in dead_nav],
+        "dead_legacy": [{"target": t, "from": [k for k, v, _f, _l in legacy if v == t]} for t in dead_legacy],
+        "unreachable": unreachable,
+        "dynamic": dynamic,
+        "legacy_pairs": len(legacy),
+        "data_nav": data_nav,
+        "home_feeds_all": home_feeds_all,
+        "home_defined": home_defined,
+        "home_tiles": home_tiles,
+        "registry_used": registry_used,
+        "home_evidence": home_src,
+    }
+
+
+def gate(root):
+    """بوابة الوصول بنفس عقد gates.py: (ok, سطر). بتفشل بالأسماء والأرقام، مش بكلمة."""
+    try:
+        r = scan(root)
+    except Exception as e:  # noqa: BLE001
+        return False, "الفحص وقع: %s" % (e,)
+    dead = r["dead_nav"] + [{"target": x["target"]} for x in r["dead_legacy"]]
+    dead_data = [d for d in r["data_nav"] if d["dead"]]
+    unmeasured = len(r["dynamic"]) + len([d for d in r["data_nav"] if d["dead"] is None])
+    line = ("مسجّلة=%d · أهداف_تنقّل=%d · روابط_ميتة=%d · مسارات_قديمة_ميتة=%d · "
+            "روابط_ميتة_من_بيانات=%d · بلا_مسار_وصول=%s · غير_مقيس=%d"
+            % (r["registered"], r["nav_targets"], len(r["dead_nav"]), len(r["dead_legacy"]),
+               len(dead_data), (len(r["unreachable"]) if r["home_feeds_all"] else "غير_مقيس"), unmeasured))
+    if dead:
+        line += " — " + "، ".join("ميت:" + d["target"] for d in dead[:12])
+    for d in dead_data:
+        line += " — من بيانات:%s(%s)" % (d["file"], "،".join(d["dead"][:6]))
+    if r["registered"] == 0:
+        return True, "غير مقيس: الشجرة دي مالهاش سجل شاشات (Screens.kt بلا `val hand = listOf(...)`) — مفيش هدف تنقّل يتقاس"
+    if not r["registry_used"]:
+        # مفيش host ⇒ محور «الوصول من الرئيسية» مش مقيس، بس الروابط الميتة لسه بتتحاسب.
+        dead_only = len(r["dead_nav"]) + len(r["dead_legacy"]) + len(dead_data)
+        return dead_only == 0, ("غير مقيس: مفيش `Registry.all()` في الشجرة (مفيش host) — الوصول من الرئيسية مش مقيس · "
+                                "روابط_ميتة=%d" % dead_only)
+    ht = r["home_tiles"]
+    if ht is not None and not (ht["homePages_defs"] and ht["tile_tag"]):
+        return False, line + (" — %s مش بترسم بلاطة لكل def (homePages(defs)=%s · تاج home_<id>=%s): "
+                              "الوصول من الرئيسية غير مقيس" % (ht["file"], ht["homePages_defs"], ht["tile_tag"]))
+    if ht is not None and ht["filters"]:
+        return False, line + (" — %s بتقص الـdefs (%s): شاشات مسجّلة محدش يوصلها" % (ht["file"], ht["filters"]))
+    if not r["home_feeds_all"]:
+        return False, line + " — الرئيسية بتفلتر السجل: الوصول غير مقيس (%d شاشة)" % len(r["unreachable"])
+    if r["unreachable"]:
+        line += " — بلا مسار:" + "،".join(r["unreachable"][:12])
+    return (not dead and not dead_data and not r["unreachable"]), line
+
+
+def main():
+    args = [a for a in sys.argv[1:] if not a.startswith('-')]
+    root = args[0] if args else '.'
+    res = scan(root)
+    if '--json' in sys.argv:
+        print(json.dumps(res, ensure_ascii=False, indent=1))
+        return 1 if (res["dead_nav"] or res["dead_legacy"] or res["unreachable"]) else 0
+    print("شاشات_مسجّلة=%d (يدوي=%d · مولّد=%d) · حواف_تنقّل=%d · أهداف=%d · مسارات_قديمة=%d"
+          % (res["registered"], res["hand"], res["generated"], res["edges"], res["nav_targets"], res["legacy_pairs"]))
+    print("الرئيسية_بتقرا_السجل_كله=%s (دليل: %s)" % (
+        "أيوه" if res["home_feeds_all"] else "لأ",
+        " · ".join("%s:%d" % (h[0], h[1]) for h in res["home_evidence"][:4])))
+    print("روابط_ميتة_في_التنقّل=%d · روابط_ميتة_في_المسارات_القديمة=%d · بلا_مسار_وصول=%d · نداءات_غير_مقيسة=%d"
+          % (len(res["dead_nav"]), len(res["dead_legacy"]), len(res["unreachable"]), len(res["dynamic"])))
+    for d in res["dead_nav"]:
+        where = "، ".join("%s:%d(%s)" % (w[0], w[1], w[2]) for w in d["where"][:6])
+        print("  رابط ميت: %s ← %s" % (d["target"], where))
+    for d in res["dead_legacy"]:
+        print("  مسار قديم لشاشة مش موجودة: %s ← %s" % (d["target"], "، ".join(d["from"][:8])))
+    for sid in res["unreachable"][:60]:
+        print("  بلا مسار وصول: %s" % sid)
+    for d in res["data_nav"]:
+        if d["dead"] is None:
+            print("  غير مقيس: هدف تنقّل من أصل %s (%s) — ملف الأصل مش موجود" % (d["asset"], d["screen_line"]))
+        elif d["dead"]:
+            print("  رابط ميت من بيانات: %s → %s ← %s" % (d["file"], "، ".join(d["dead"]), d["screen_line"]))
+        else:
+            print("  هدف تنقّل من بيانات: %s · ids=%d · ميت=0" % (d["file"], len(d["ids"])))
+    for f, ln, text in res["dynamic"]:
+        print("  غير مقيس: %s:%d %s" % (f, ln, text))
+    if '--fail' in sys.argv and (res["dead_nav"] or res["dead_legacy"] or res["unreachable"]):
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

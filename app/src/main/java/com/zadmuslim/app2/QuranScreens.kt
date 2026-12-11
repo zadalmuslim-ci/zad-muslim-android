@@ -1,0 +1,359 @@
+package com.zadmuslim.app2
+
+import com.zadmuslim.app2.ui.Pad
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
+import zadcore.Mushaf
+import androidx.compose.foundation.layout.PaddingValues
+
+/** Same as ar() in app.js: Western digits to Arabic-Indic digits. */
+fun ar(n: Int): String = ar(n.toString())
+/** The same for a number already formatted as text: «12.34» becomes «١٢.٣٤», so a formatted value never puts Latin digits on an Arabic screen. */
+fun ar(s: String): String = s.map { if (it in '0'..'9') "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669"[it - '0'] else it }.joinToString("")
+/** Same as plural() in app.js. */
+fun plural(n: Int, one: String, two: String, few: String): String { val m = Math.abs(n); return if (m == 1) one else if (m == 2) two else if (m in 3..10) few else one }
+
+object Nav {
+    var target by mutableStateOf<String?>(null)
+    var arg by mutableIntStateOf(1)
+    // SAFE-MAIN: go() بيتنادى من معالِجات النقر والشاشات بس (onClick/LaunchedEffect) — على الـmain
+    fun go(id: String, a: Int) { arg = a; target = id }
+}
+
+/**
+ * شاشة السورة — قارئة: أرضية مصمتة، صفر blur تحت النص (G33)، والخلفية والحركة من الـhost.
+ *
+ * اللي اتغيّر بالهوية: الترويسة بقت عنوان كبير بدور HEADLINE من سلّم الاتجاه، وسطر البيانات بدور CAPTION
+ * بحبر باهت مقيس، والفواصل والمسافات من السلّم. **نص الآية نفسه ما اتغيّرش** — لا حجم ولا ارتفاع سطر:
+ * ارتفاع صف الآية ٢٨dp قرار مالك، وأي تغيير في الخط بيكسره (اختبار AyahTapSlopTest بيقيسه).
+ * اللي اتغيّر في الصف: لونه بقى حبر السمة المقيس بدل اللون الافتراضي.
+ */
+@Composable
+fun SurahScreen() {
+    val d = ZadIdentity.current
+    val p = v2Palette(d)
+    var n by remember { mutableIntStateOf(if (Nav.target == "surah") Nav.arg else 1) }
+    // A screen opened from a saved position with no loaded Quran used to index out of bounds (V81).
+    val s = Data.quran.getOrNull(n - 1) ?: run {
+        Text("السورة غير متاحة الآن", Modifier.padding(dpx(d.rowPadDp)).testTag("surah_missing"))
+        return
+    }
+    var menu by remember { mutableStateOf<Int?>(null) }
+    var toast by remember { mutableStateOf("") }
+    LaunchedEffect(n) { Store.saveLastRead(n) }
+    val resume = Store.resume[n]
+    // مساحة الصغط: اللمسة بتتحسب على أقرب آية بسماحية ١٠dp من التوكن، والصف بيفضل بارتفاعه المرئى (٢٨dp).
+    val ayahList = rememberLazyListState()
+    val slop = with(LocalDensity.current) { dpx(DesignTokens.AYAH_TAP_SLOP_DP).toPx() }
+    // ورقة مصمتة: أرضية السمة بدل التدرّج، صفر blur تحت النص (G33)، والآيات في وسط الصفحة زي المصحف.
+    Box(Modifier.fillMaxSize().background(p.surface)) {
+        LazyColumn(
+            Modifier.fillMaxSize().padding(horizontal = dpx(d.rowPadDp))
+                .nearestItemTap(ayahList, slop) { key ->
+                    (key as? String)?.removePrefix("ay_")?.toIntOrNull()?.let { menu = it + 1 }
+                },
+            state = ayahList,
+            contentPadding = PaddingValues(bottom = dockReserve()),
+        ) {
+            item(key = "head") {
+                Column(Modifier.fillMaxWidth().padding(top = dpx(ZadIdentity.space(4)))) {
+                    ZadType(
+                        "﴿ سورة ${s.name} ﴾",
+                        ZadIdentity.Role.HEADLINE,
+                        d,
+                        p.ink,
+                        modifier = Modifier.fillMaxWidth(),
+                        maxLines = 2,
+                        tag = "sname",
+                        textAlign = TextAlign.Center,
+                    )
+                    ZadType(
+                        "${s.type} • ${ar(s.total)} ${plural(s.total, "آية", "آيتان", "آيات")}",
+                        ZadIdentity.Role.CAPTION,
+                        d,
+                        p.inkMuted,
+                        modifier = Modifier.fillMaxWidth().padding(top = dpx(ZadIdentity.space(1))),
+                        tag = "surah_meta",
+                        textAlign = TextAlign.Center,
+                    )
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = dpx(ZadIdentity.space(2))),
+                        horizontalArrangement = Arrangement.spacedBy(dpx(ZadIdentity.space(2)), Alignment.CenterHorizontally),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        ZadTextButton({ toast = Store.addBookmark(n) }, Modifier.testTag("bm_btn")) { Text("حفظ علامة") }
+                        ZadTextButton({ Nav.go("mushaf", Mushaf.pageOfAyah(Data.quran, Data.pages, n, 1)) }, Modifier.testTag("to_mushaf")) { Text("صفحة المصحف") }
+                    }
+                    if (toast.isNotEmpty()) {
+                        ZadType(toast, ZadIdentity.Role.CAPTION, d, p.inkMuted, tag = "toast")
+                    }
+                    ZadRule(d, p, insetStartDp = 0f, tag = "surah_rule")
+                    if (n != 9) {
+                        // البسملة سطر مستقل في وسط الورقة، من غير صندوق — زي المصحف.
+                        ZadType(
+                            Basmala.text,
+                            ZadIdentity.Role.QURAN,
+                            d,
+                            p.ink,
+                            modifier = Modifier.fillMaxWidth().padding(vertical = dpx(ZadIdentity.space(3))),
+                            tag = "basmala",
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+            }
+            // المفتاح بقى رقم الآية مش نصها: النص بيتكرر حرفيًا في سور (الرحمن: «فبأي آلاء ربكما تكذبان» ٣١ مرة)،
+            // ومفتاح LazyColumn لازم يكون فريد — نص مكرر = استثناء يوقف الشاشة. والرقم كمان هو اللى بيوصّل اللمسة للآية.
+            items(s.verses.size, key = { i -> "ay_$i" }) { i ->
+                ZadPageAyah(s.verses[i], i + 1, d, p.ink, tag = "ay_${i + 1}")
+            }
+            item(key = "nav") {
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = dpx(ZadIdentity.space(3))),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    ZadFilledButton({ n-- }, enabled = n > 1, modifier = Modifier.testTag("prev")) { Text("‹ السورة السابقة") }
+                    ZadFilledButton({ n++ }, enabled = n < 114, modifier = Modifier.testTag("next")) { Text("السورة التالية ›") }
+                }
+            }
+        }
+    }
+    val m = menu
+    if (m != null) AlertDialog(
+        onDismissRequest = { menu = null },
+        title = { Text("آية ${ar(m)}") },
+        text = { Text("التفسير غير منقول بعد في هذا الإصدار") },
+        confirmButton = {
+            ZadTextButton({
+                toast = Store.setResume(n, m) ?: "حُفظت العلامة عند الآية ${ar(m)}"
+                menu = null
+            }, Modifier.testTag("save_resume")) { Text("حفظ علامة عند هذه الآية") }
+        },
+        dismissButton = { ZadTextButton({ menu = null }) { Text("إلغاء") } },
+    )
+    @Suppress("UNUSED_VARIABLE") val r = resume
+}
+
+/**
+ * شاشة المصحف بالصفحات — قارئة (صفر blur). الصفحة بقت ورقة واحدة بإطار مزدوج: ترويسة باسم السورة،
+ * تنقّل وانتقال فوق، آيات في وسط الورقة بعلامة ﴿رقم﴾، وتحت رقم الصفحة وخط تقدّم القراءة.
+ * الورقة مرسومة كطبقة ثابتة تحت المحتوى، فالإطار ما بيتحركش مع السكرول.
+ */
+@Composable
+fun MushafScreen() {
+    val d = ZadIdentity.current
+    var p0 by remember { mutableIntStateOf(if (Nav.target == "mushaf") Nav.arg.coerceIn(1, 604) else 1) }
+    // كل نداء تنقّل جديد لازم يفتح الصفحة اللي اتطلب، مش يفضل على أول صفحة اتفتحت.
+    androidx.compose.runtime.LaunchedEffect(Nav.target) {
+        if (Nav.target == "mushaf") p0 = Nav.arg.coerceIn(1, 604)
+    }
+    val q = Data.quran
+    val g = Mushaf.page(q, Data.pages, Data.juz, p0)
+    var jump by remember { mutableStateOf("") }
+    // فهارس الآيات بتتحسب مرة لكل صفحة، مش كل بناء.
+    val idxs = remember(p0) { (g.i0 until g.i1).toList() }
+    val pageLabel = "${ar(p0)} من ${ar(604)}"
+    // لوحة الصفحة: الفاتحة فيروزي، وبعدها العشر لوحات بتتبدّل صفحة بصفحة، وليل/نهار حسب الوضع.
+    val dark = mushafDark()
+    val skin = mushafSkin(p0, dark)
+    Box(Modifier.fillMaxSize().background(skin.paperColor)) {
+        Column(Modifier.fillMaxSize()) {
+            // شريط التنقّل **برّه الورقة**: على ورق الصفحة، فوقها. جوه الورقة مفيش غير اسم السورة
+            // والآيات وتذييل الصفحة — زي المصحف المطبوع.
+            Row(
+                Modifier.fillMaxWidth()
+                    .padding(horizontal = dpx(d.rowPadDp), vertical = dpx(V2.Space.S1.toFloat())),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ZadTextButton({ p0-- }, enabled = p0 > 1, modifier = Modifier.testTag("mprev")) { Text("‹", color = skin.inkColor) }
+                // وزن على العمود الأوسط: العنوان الطويل مايزقّش الأزرار ولا يتراكب معاها.
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    V2Type(
+                        "المصحف — صفحة $pageLabel",
+                        V2.Role.CAPTION,
+                        skin.inkColor,
+                        maxLines = 1,
+                        tag = "mtitle",
+                    )
+                    if (g.jz > 0) {
+                        V2Type(
+                            "الجزء ${ar(g.jz)}",
+                            V2.Role.CAPTION,
+                            skin.goldColor,
+                            maxLines = 1,
+                            tag = "mjuz",
+                        )
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    // «اذهل لصفحة» مربع مضغوط جنب رقم الصفحة، مش صندوق بعرض الورقة.
+                    // BasicTextField مش OutlinedTextField: ارتفاعه ٤٨dp بالظبط، ومابيضيفش إجراء تمرير
+                    // للشجرة (والشاشة فيها LazyColumn واحد، وonNode(hasScrollAction()) لازم يلاقي واحد).
+                    val jumpShape =
+                        androidx.compose.foundation.shape.RoundedCornerShape(dpx(DesignTokens.PAGE_RADIUS_DP))
+                    Box(
+                        Modifier
+                            .width(dpx(DesignTokens.PAGE_JUMP_W_DP))
+                            .height(dpx(DesignTokens.ROW_MIN_DP))
+                            .clip(jumpShape)
+                            .background(skin.paperColor)
+                            .border(dpx(DesignTokens.PAGE_ORNA_STROKE_DP), skin.goldColor, jumpShape)
+                            .padding(horizontal = dpx(V2.Space.S1.toFloat())),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        BasicTextField(
+                            value = jump,
+                            onValueChange = { jump = it; p0 = (it.trim().toIntOrNull() ?: 1).coerceIn(1, 604) },
+                            singleLine = true,
+                            textStyle = AppFont.fieldTextStyle().copy(color = skin.inkColor, textAlign = TextAlign.Center),
+                            modifier = Modifier.fillMaxWidth().testTag("mjump"),
+                            decorationBox = { inner ->
+                                if (jump.isEmpty()) {
+                                    Text("صفحة", style = MaterialTheme.typography.labelMedium, color = skin.goldColor)
+                                }
+                                inner()
+                            },
+                        )
+                    }
+                    ZadTextButton({ p0++ }, enabled = p0 < 604, modifier = Modifier.testTag("mnext")) { Text("›", color = skin.inkColor) }
+                }
+            }
+            BoxWithConstraints(
+                Modifier.weight(1f).fillMaxWidth()
+                    .padding(horizontal = dpx(d.rowPadDp), vertical = dpx(V2.Space.S1.toFloat())),
+                contentAlignment = Alignment.Center,
+            ) {
+                // الورقة بنسبة صفحة المصحف ٣٧٩:٥٨١ ومتمركزة. لو خدت مقاس الحاوية، الإطار والنص
+                // بيتمطّوا مع نسبة كل شاشة، ومسافة السطر بتتغيّر من جهاز لجهاز.
+                val paperW = minOf(maxWidth, maxHeight * MushafFlow.PAPER_RATIO)
+                val paper = Modifier.width(paperW).height(paperW / MushafFlow.PAPER_RATIO)
+                // الورقة طبقة ثابتة تحت المحتوى: الإطار ما بيتحركش مع السكرول.
+                ZadPaperFrame(d, skin, paper)
+                // الصندوق وكتلة النص على كسور الورقة نفسها، زي gen_v24.py بالبكسل.
+                BoxWithConstraints(paper) {
+                    val pw = maxWidth
+                    val ph = maxHeight
+                    val head = q.getOrNull(g.v0[0] - 1)
+                    // الصفحة اللي فيها آخر سورة وبداية اللي بعدها: الشريط لازم يسمّي كل سور الصفحة،
+                    // مش أول سورة بس — زي المطبوع.
+                    val pageSurahs = remember(idxs) {
+                        idxs.mapNotNull { i -> Mushaf.verseAt(q, i)?.getOrNull(0) }.distinct()
+                    }
+                    val bandName = remember(pageSurahs) {
+                        pageSurahs.mapNotNull { s -> q.getOrNull(s - 1)?.name }.joinToString(" · ")
+                    }
+                    ZadSurahBand(
+                        name = bandName.ifEmpty { head?.name ?: "" },
+                        kind = head?.type,
+                        ayahCount = head?.total,
+                        juz = g.jz,
+                        d = d,
+                        skin = skin,
+                        tag = "mheader",
+                        hizb = hizbOf(p0),
+                        modifier = Modifier
+                            .offset(x = pw * DesignTokens.PAGE_BOX_X_F, y = ph * DesignTokens.PAGE_BOX_Y_F)
+                            .width(pw * DesignTokens.PAGE_BOX_W_F)
+                            .height(ph * DesignTokens.PAGE_BOX_H_F),
+                    )
+                    // كتلة النص ٠٫٨٦ من عرض الورقة متمركزة، وأول سطر على ٠٫١٣١١ من الطول.
+                    val side = pw * ((1f - DesignTokens.PAGE_TEXT_W_F) / 2f)
+                    Column(
+                        Modifier.fillMaxSize().padding(
+                            start = side,
+                            end = side,
+                            top = ph * DesignTokens.PAGE_TEXT_TOP_F,
+                            bottom = dpx(DesignTokens.PAGE_INSET_DP + DesignTokens.PAGE_PAD_DP),
+                        )
+                    ) {
+                        // الصفحة من خريطة مصحف المدينة (٦٠٤ صفحة): كل آية بمكانها، والتخطيط بكسر سطور يدوي وكشيدة.
+                        val ctx = androidx.compose.ui.platform.LocalContext.current
+                        // 2026-12-11 (fix 12): the map is never parsed on the main thread. The loader preloads it;
+                        // if this screen opens first, the read happens on a background thread and the page draws
+                        // without the map until it lands, then redraws.
+                        var mapReadyState = remember(ctx) { mutableStateOf(MushafMap.isLoaded()) }
+                        LaunchedEffect(ctx) {
+                            if (!mapReadyState.value) {
+                                // A plain thread, so nothing here depends on a dispatcher: the state write is what
+                                // wakes the composition when the map is in place.
+                                val t = Thread {
+                                    val ok = MushafMap.ensure(ctx).also { if (it) MushafMap.page(1) }
+                                    mapReadyState.value = ok
+                                }
+                                t.isDaemon = true; t.start()
+                            }
+                        }
+                        val mapReady = mapReadyState.value
+                        val pageAyat = remember(p0, mapReady) {
+                            if (!mapReady) emptyList() else MushafMap.page(p0).mapNotNull { r ->
+                                val s = q.getOrNull(r.surah - 1) ?: return@mapNotNull null
+                                val t = s.verses.getOrNull(r.ayah - 1) ?: return@mapNotNull null
+                                PageAyah(r.surah, r.ayah, t)
+                            }
+                        }
+                        val pageFlow = remember(idxs) {
+                            buildString {
+                                idxs.forEach { i ->
+                                    val v = Mushaf.verseAt(q, i)
+                                    val t = if (v == null) null else q.getOrNull(v[0] - 1)?.verses?.getOrNull(v[1] - 1)
+                                    if (v != null && t != null) {
+                                        if (isNotEmpty()) append(' ')
+                                        append(t).append(' ').append(ayahMark(v[1]))
+                                    }
+                                }
+                            }
+                        }
+                        if (pageAyat.isNotEmpty()) {
+                            MushafPageText(
+                                verses = pageAyat,
+                                style = androidx.compose.ui.text.TextStyle(
+                                    fontFamily = zadQuranFamily(),
+                                    fontSize = spx(d.type.of(ZadIdentity.Role.QURAN).size * 1.21f),
+                                    lineHeight = spx(d.type.of(ZadIdentity.Role.QURAN).line * 1.28f),
+                                ),
+                                ink = skin.inkColor,
+                                markColor = skin.goldColor,
+                                paper = skin.paperColor,
+                                modifier = Modifier.weight(1f),
+                                tag = "mpage",
+                                page = p0,
+                            )
+                        } else {
+                            Text(
+                                text = pageFlow,
+                                color = skin.inkColor,
+                                fontFamily = zadQuranFamily(),
+                                fontSize = spx(d.type.of(ZadIdentity.Role.QURAN).size * 1.21f),
+                                lineHeight = spx(d.type.of(ZadIdentity.Role.QURAN).line * 1.28f),
+                                textAlign = TextAlign.Justify,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth()
+                                    .testTag("mpage"),
+                            )
+                        }
+                        // تذييل الورقة: رقم الصفحة في وردة في الوسط، واسم السورة في الهامش، وخط تقدّم تحته.
+                        ZadPageFooter(ar(p0), p0 / 604f, head?.name ?: "", d, skin)
+                    }
+                }
+            }
+        }
+    }
+}
+
+object Basmala { var text: String = "" }

@@ -1,0 +1,6 @@
+# baseline بوابة handWrittenDpSpDoNotGrow — العدد المقيس يوم ما الـbaseline اتكتب.
+# البوابة بتفشل لو العدد زاد عنه. لو قل، شغّل --write-baseline تانى عشان الرقم ينزل.
+#   java/com/zadmuslim/app2/Themes22Screen.kt = 19
+#   java/com/zadmuslim/app2/GlassSurface.kt = 2
+#   java/com/zadmuslim/app2/MainActivity.kt = 2
+23

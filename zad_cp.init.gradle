@@ -1,0 +1,37 @@
+// zad_cp.init.gradle — يطبع كلاس باث الـunit test الحقيقي لموديول :app (بعد الـtransforms، يعني جوا JAR مش AAR).
+// التشغيل:  ./gradlew -I zad_cp.init.gradle :app:zadDumpUnitTestCp --no-daemon
+// المخرجات: zad_unit_test_cp.txt (سطر لكل JAR) + zad_unit_test_cp.args (@argfile لـjavac/junit)
+allprojects { p ->
+    p.afterEvaluate {
+        if (p.path != ':app') return
+        def dump = p.tasks.register('zadDumpUnitTestCp') {
+            doLast {
+                def names = ['debugUnitTestRuntimeClasspath', 'debugUnitTestCompileClasspath']
+                def out = new File(p.rootDir, 'zad_unit_test_cp.txt')
+                def args = new File(p.rootDir, 'zad_unit_test_cp.args')
+                def sb = new StringBuilder()
+                def ab = new StringBuilder()
+                names.each { n ->
+                    def c = p.configurations.findByName(n)
+                    sb.append("== ${n}\n")
+                    if (c == null) { sb.append("MISSING ${n}\n"); return }
+                    // resolvedConfiguration = الـfiles بعد الـtransform (AAR -> classes.jar)
+                    c.incoming.artifactView { it.lenient(true) }.files.each { f ->
+                        sb.append(f.absolutePath).append('\n')
+                        ab.append(f.absolutePath).append(File.pathSeparator)
+                    }
+                }
+                out.text = sb.toString()
+                args.text = ab.toString()
+                println "ZAD_CP written: ${out.absolutePath}"
+                println "ZAD_CP jars: ${ab.toString().split(File.pathSeparator).length}"
+                // تشخيص الـ15 كلاس: هل الـharness على الباث؟
+                def need = ['ui-test-junit4', 'ui-test-manifest', 'ui-test', 'robolectric']
+                def cp = ab.toString()
+                need.each { k -> println "ZAD_CP has ${k}: ${cp.contains(k)}" }
+            }
+        }
+        // نفس الشيء لو الموديول اسمه مختلف عندك: بيطبع لكل موديول فيه unit tests
+        if (!p.tasks.findByName('zadDumpUnitTestCp')) p.tasks.register('zadDumpUnitTestCpX') { doLast { } }
+    }
+}

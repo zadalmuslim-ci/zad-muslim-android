@@ -1,0 +1,216 @@
+/* © زاد المسلم · 2026 */
+package com.zadmuslim.app2
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/**
+ * شاشة الإعدادات — قائمة مجموعات واحدة (شكل قوائم النظام، مش صناديق).
+ *
+ * اللي اتغيّر في الجولة دي، وهو اللي كان باين في البكسلات:
+ *  ١. «كل صف كارت لوحده» ⇒ [ZadGroup]: كارت واحد لكل مجموعة، والصفوف جواه، وعنوان المجموعة برّه الكارت.
+ *     وكمان التجميع نفسه كان غلط: ستة صفوف على خمس مجموعات، يعني أربع كروت فيهم صف واحد. بقوا تلات
+ *     مجموعات كل واحدة صفين.
+ *  ٢. «ارتفاع الصف ~١٠٠dp» ⇒ الارتفاع بقى من التوكنز: صف بعنوان وسطر شرح ٦٠dp، وصف بعنوان بس ٤٨dp
+ *     ([DesignTokens.ROW_MIN_DP] · [DesignTokens.ROW_TWO_LINE_MIN_DP] · [DesignTokens.ROW_V_PAD_DP]).
+ *  ٣. «آخر صف بيتقطع ورا الدوك» ⇒ [dockReserve] بقى بيحسب ارتفاع الدوك الحقيقي ٧٢dp + سطر الإهداء + هامش.
+ *  ٤. المسافة بين المجموعات [DesignTokens.GROUP_GAP_DP] (٢٤dp)، وجوّه المجموعة صفر.
+ *
+ * التاجات محفوظة: settings_hub · settings_title · settings_<id> · settings_group_<id> (+_title)
+ * وكذلك settings_<id>_icon/_label/_sub/_chevron/_divider. مجموعات التجميع القديمة اللي كان فيها صف
+ * واحد بس (themes22 · about) اختفت كأسماء مجموعات، وصفوفها موجودة زي ما هي.
+ */
+private class ZadSetting(val id: String, val group: String, val title: String, val sub: String)
+
+private val ZAD_SETTINGS_GROUPS = listOf(
+    "الأذان والمواقيت",
+    "المظهر والقراءة",
+    "المكتبة والمحتوى",
+    "الصيانة والنسخ",
+    "عن التطبيق والمساعدة",
+)
+
+private val ZAD_SETTINGS: List<ZadSetting> = listOf(
+    // ١ الأذان والمواقيت
+    ZadSetting("muezzin", "الأذان والمواقيت", "المدينة والأذان", "المواقيت وصوت الأذان والتنبيهات"),
+    ZadSetting("prayer", "الأذان والمواقيت", "مواقيت الصلاة", "الوقت الحالي، والصلاة الجاية، والعدّاد"),
+    ZadSetting("qibla", "الأذان والمواقيت", "اتجاه القبلة", "البوصلة واتجاه الكعبة من مكانك"),
+    ZadSetting("clockdate", "الأذان والمواقيت", "الساعة والتاريخ", "تعديل يدوي للساعة، ولليوم الهجري والميلادي"),
+    ZadSetting("calendars", "الأذان والمواقيت", "التقويمات", "هجري وميلادي وقبطي، والعطلات الرسمية"),
+    ZadSetting("hijri", "الأذان والمواقيت", "التاريخ", "تاريخ اليوم بكل التقاويم وتحويل بينها"),
+
+    // ٢ المظهر والقراءة
+    ZadSetting("themes22", "المظهر والقراءة", "اختيار السمة", "اثنتان وعشرون سمة، لكل واحدة خطها وشكلها"),
+    ZadSetting("appIcons", "المظهر والقراءة", "أيقونة التطبيق", "الأصلية و١٠ بدائل، بتتغيّر على شاشة التطبيقات"),
+    ZadSetting("mushaf", "المظهر والقراءة", "المصحف بالصفحات", "٦٠٤ صفحة بخط المصحف، ١٥ سطر ثابت"),
+    ZadSetting("quran", "المظهر والقراءة", "المصحف بالسور", "تصفح بالجزء والحزب والصفحة"),
+    ZadSetting("bookmarks", "المظهر والقراءة", "علاماتي في المصحف", "مواضعك المحفوظة وآخر ما وقفت عليه"),
+    ZadSetting("ayahNow", "المظهر والقراءة", "آية اللحظة", "قول حالك بكلمة، تطلع لك آية واحدة وتفسيرها"),
+
+    // ٣ المكتبة والمحتوى
+    ZadSetting("library", "المكتبة والمحتوى", "المكتبة", "١٠٠٠+ كتاب مصنّف بالمصدر والترخيص"),
+    ZadSetting("tafsirSadi", "المكتبة والمحتوى", "التفاسير", "الجلالين والبغوي والسعدي والميسر والمختصر"),
+    ZadSetting("kbank", "المكتبة والمحتوى", "بنك المعرفة", "بحث في كل المحتوى المشحون مرة واحدة"),
+    ZadSetting("azkar", "المكتبة والمحتوى", "الأذكار", "أذكار الصباح والمساء والنوم والسفر"),
+    ZadSetting("duaJami", "المكتبة والمحتوى", "الأدعية", "أدعية جامعة مصنّفة بالموضوع"),
+    ZadSetting("bukhari", "المكتبة والمحتوى", "صحيح البخاري", "وكتب الحديث الباقية من نفس المكان"),
+
+    // ٤ الصيانة والنسخ
+    ZadSetting("selfcheck", "الصيانة والنسخ", "الفحص الشامل والأعطال", "فحص الملفات والمفاتيح، وتقارير الأعطال"),
+    ZadSetting("autostart", "الصيانة والنسخ", "التشغيل التلقائي", "خلي أندرويد مايقفلش التطبيق — خطوات رومك بالاسم"),
+    ZadSetting("corpusImport", "الصيانة والنسخ", "استيراد المكتبة", "حزمة المحتوى الكاملة، اختيارية"),
+    ZadSetting("changelog", "الصيانة والنسخ", "سجل التغييرات", "كل ما اتغيّر في كل إصدار"),
+    ZadSetting("sources", "الصيانة والنسخ", "المراجع والمصادر", "من أين جاء كل نص في التطبيق"),
+
+    // ٥ عن التطبيق والمساعدة
+    ZadSetting("about", "عن التطبيق والمساعدة", "صلاحيات التطبيق", "ما يحتاجه التطبيق من صلاحيات وما لا يحتاجه"),
+    ZadSetting("guide", "عن التطبيق والمساعدة", "دليل الاستخدام", "شرح كل شاشة وأدوات القارئ"),
+    ZadSetting("licenses", "عن التطبيق والمساعدة", "التراخيص", "رخصة كل كتاب ونص مشحون"),
+    ZadSetting("dedication", "عن التطبيق والمساعدة", "الإهداء", "صدقة جارية لصديقه يوسف عادل فؤاد"),
+    ZadSetting("emergency", "عن التطبيق والمساعدة", "الطوارئ", "أرقام وأدعية للحالات الحرجة"),
+)
+
+@Composable
+fun ZadSettingsScreen(d: ZadIdentity.Direction = ZadIdentity.current) {
+    val p = v2Palette(d)
+    LazyColumn(
+        Modifier.fillMaxSize().testTag("settings_hub"),
+        contentPadding = PaddingValues(bottom = dockReserve()),
+    ) {
+        item(key = "title") {
+            ZadLargeTitle(
+                "الإعدادات",
+                d,
+                p,
+                tag = "settings_title",
+                sub = "الصلاحيات والنسخ الاحتياطي والمصادر، كل واحدة في مجموعتها",
+            )
+        }
+        ZAD_SETTINGS_GROUPS.forEachIndexed { gi, group ->
+            val list = ZAD_SETTINGS.filter { it.group == group }
+            if (list.isEmpty()) return@forEachIndexed
+            val groupTag = "settings_group_" + list[0].id
+            item(key = groupTag) {
+                Box(Modifier.zadEnterD(d, gi)) {
+                    ZadGroup(d, p, title = group, tag = groupTag) {
+                        list.forEachIndexed { i, s ->
+                            ZadRow(
+                                d = d,
+                                p = p,
+                                icon = ZadIcons.section(s.id) ?: ZadIcons.INFO,
+                                title = s.title,
+                                sub = s.sub,
+                                tag = "settings_" + s.id,
+                                onClick = { Nav.go(s.id, 1) },
+                                // الفاصل بين آخر صف و«التعزيز الأقصى» بيتحسب هنا: الصف الأخير في مجموعة
+                                // الصيانة بياخد فاصل لأن اللي بعده صف تنفيذ، مش آخر صف في المجموعة.
+                                showDivider = i < list.size - 1 || group == "الصيانة والنسخ",
+                            )
+                        }
+                        // «التعزيز الأقصى» صف تنفيذ مش صف تنقّل: ضغطة واحدة بتشغّل كل تحسينات الأداء
+                        // المتاحة (ZadBoost) وبتفضل في نفس الشاشة، والسطر اللي تحته بيبقى تقرير الضغطة.
+                        if (group == "الصيانة والنسخ") ZadBoostRow(d, p)
+                    }
+                }
+            }
+        }
+        item(key = "direction") {
+            Box(Modifier.zadEnterD(d, ZAD_SETTINGS_GROUPS.size)) { ZadDirectionSwitch(d, p) }
+        }
+    }
+}
+
+/**
+ * مفتاح الاتجاه — مؤقت، للاختيار بين «ورق» و«عمق» و«قوس» على الجهاز نفسه.
+ * الاختيار بيتحفظ في المخزن المشفّر ([ZadIdentity.select])، فبيفضل بعد إعادة الفتح.
+ */
+@Composable
+private fun ZadDirectionSwitch(d: ZadIdentity.Direction, p: ZadIdentity.Palette) {
+    val now = ZadIdentity.current
+    val list = listOf(
+        ZadIdentity.A to "دافئ وهادي: مسافات واسعة، صفوف بفواصل، حركة ناعمة",
+        ZadIdentity.B to "حديث وعميق: تباين أعلى، حركة أسرع",
+        ZadIdentity.C to "قوس إسلامي: زاوية علوية بضعف السفلية، بلا زخرفة",
+    )
+    Column(Modifier.fillMaxWidth()) {
+        ZadGroup(d, p, title = "اتجاه الواجهة", tag = "settings_group_direction") {
+            list.forEachIndexed { i, pair ->
+                val dir = pair.first
+                val active = dir.id == now.id
+                ZadRow(
+                    d = d,
+                    p = p,
+                    icon = when (dir.id) {
+                        ZadIdentity.A.id -> R.drawable.ic_sun_96
+                        ZadIdentity.B.id -> R.drawable.ic_moon_96
+                        else -> R.drawable.ic_star_96
+                    },
+                    title = dir.name,
+                    sub = if (active) pair.second + " — المختار الآن" else pair.second,
+                    tag = "settings_dir_" + dir.id,
+                    onClick = { ZadIdentity.select(dir.id) },
+                    showDivider = i < list.size - 1,
+                    trailing = false,
+                )
+            }
+        }
+    }
+}
+
+
+/**
+ * صف «التعزيز الأقصى»: ضغطة واحدة = كل تحسينات الأداء المتاحة ([ZadBoost.run]) على خيط خلفي،
+ * بلمسة اهتزاز تأكيد ([HapticKind.COMMIT]) عند الضغط، والسطر التحتي بيبقى أرقام الضغطة نفسها
+ * (خطوات · مللي · بحث بارد ← دافئ · رام اتحرّرت). مفيش تنقّل ولا صلاحية ولا شبكة.
+ */
+@Composable
+private fun ZadBoostRow(d: ZadIdentity.Direction, p: ZadIdentity.Palette) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var line by remember { mutableStateOf(ZadBoost.last?.line() ?: run { ZadBoost.loadSaved(); ZadBoost.savedLine }) }
+    var busy by remember { mutableStateOf(false) }
+    val sub = when {
+        busy -> "جارٍ التشغيل… بيقيس كل خطوة"
+        line != null -> "آخر تشغيل: " + ar(line ?: "")
+        else -> "ضغطة واحدة تشغّل كل تحسينات الأداء المتاحة وتقيسها"
+    }
+    ZadRow(
+        d = d,
+        p = p,
+        icon = ZadIcons.section("boost") ?: ZadIcons.INFO,
+        title = "التعزيز الأقصى",
+        sub = sub,
+        tag = "settings_boost",
+        onClick = {
+            if (!busy) {
+                busy = true
+                scope.launch {
+                    val r = withContext(Dispatchers.Default) { ZadBoost.run(ctx) }
+                    line = r.line()
+                    busy = false
+                }
+            }
+        },
+        showDivider = false,
+        trailing = false,
+        haptic = HapticKind.COMMIT,
+        enabled = !busy,
+    )
+}

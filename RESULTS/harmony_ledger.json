@@ -1,0 +1,2769 @@
+{
+ "file_count": 101,
+ "generated_by": "tools/harmony_gate.py",
+ "modules": [
+  {
+   "declares": [
+    "AboutPermissions",
+    "AboutPermissionsScreen"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/AboutPermissions.kt",
+   "sha256": "37b42d1401d92f6bb6e02557a4f7df77d2d115735c6be347f905a8595fb325b4"
+  },
+  {
+   "declares": [
+    "AlarmScheduler"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/AlarmScheduler.kt",
+   "sha256": "6d31a8e90dd0e9f5e412f942bf1857bc48d314306021a3fff236050b44100982"
+  },
+  {
+   "declares": [
+    "AppFont"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/AppFont.kt",
+   "sha256": "2828830e0870cfeebf8cadafaf710e7788803d2a0277a267ab32b1485d8d7266"
+  },
+  {
+   "declares": [
+    "Text"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/AppText.kt",
+   "sha256": "712516ae2aabc63afa7f81bb6248aba9aaa64744989d297e096cea95b39ca2a4"
+  },
+  {
+   "declares": [
+    "AssetSource"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/AssetSource.kt",
+   "sha256": "aa24bd812d1523878fedd76231405b48b8fadcbe21e00a8bf95b4e5aa38cb1ce"
+  },
+  {
+   "declares": [
+    "AtomicIo"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/AtomicIo.kt",
+   "sha256": "9d0580995d4746111745d1eb24d72cf296bb0cf029566ecdcd34842dcd6518b2"
+  },
+  {
+   "declares": [
+    "Modifier"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/AyahTap.kt",
+   "sha256": "9cd356d3ffb03c2a6e2089db8e6f3b2a58ce3b5f9911015b7c65121a0abc1c01"
+  },
+  {
+   "declares": [
+    "B64"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/B64.kt",
+   "sha256": "1901d30b948dfde5ae167ca8602b37f293022e5ab97b40216ac572267362e310"
+  },
+  {
+   "declares": [
+    "Backup"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/Backup.kt",
+   "sha256": "f75a73082317361d8e4eda03bf781d49656e2218af085cf3c67a4d992a8f4d73"
+  },
+  {
+   "declares": [
+    "BackupIo"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/BackupIo.kt",
+   "sha256": "11673593035e79d4ba319fe671ea4e51eea7cfa5a4a8e62b4037e0d32b6cdea7"
+  },
+  {
+   "declares": [
+    "AlarmPlan",
+    "BatteryAudit"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/BatteryAudit.kt",
+   "sha256": "c160deb3f7b8b4c9ce572f1b407f06cd8f07216b2994e162281d8e166dd7ea77"
+  },
+  {
+   "declares": [
+    "Assets",
+    "BookPack",
+    "BookScreen",
+    "BookSection",
+    "BookView",
+    "BookVolume",
+    "Books"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/Books.kt",
+   "sha256": "b73ed785c935d7a01f5a42889f6d3deb7fd61f095c8f8ff592d028e60ffd26d1"
+  },
+  {
+   "declares": [
+    "CalSettings"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/CalSettings.kt",
+   "sha256": "aecda6631485005417503ef256a737dc11c03cf792c86ac470253df07d969d3a"
+  },
+  {
+   "declares": [
+    "Calendars",
+    "CalendarsScreen",
+    "arDigits"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/Calendars.kt",
+   "sha256": "039167ed6fb98fd4fc2213c4912fe2a345d7f4531634fe1625b6c5f655dd675e"
+  },
+  {
+   "declares": [
+    "Casts"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/Casts.kt",
+   "sha256": "81d4e581b9dd58d2d67cd24e2bbc7df380e8f27c4da7d4f55002d68c1947c709"
+  },
+  {
+   "declares": [
+    "CertPolicy"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/CertPolicy.kt",
+   "sha256": "a006569f5db5ef89d2f1567fc742bf963709b727952a6f0bfa5fb468ed87332f"
+  },
+  {
+   "declares": [
+    "ContentBundle"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/ContentBundle.kt",
+   "sha256": "61fb55410b76e811fbe2bf91a53037a6a14fda400c02a2649244002043e726df"
+  },
+  {
+   "declares": [
+    "ContentCheck"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/ContentCheck.kt",
+   "sha256": "5bc33f9c9a143151532793d5afeeafaa7b7adceeff224a3b477444707cebb33b"
+  },
+  {
+   "declares": [
+    "ContentGate"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/ContentGate.kt",
+   "sha256": "5298ccc8623b039550cfd779e07a5c0b645d529f451fa27e706046b89bd24bd7"
+  },
+  {
+   "declares": [
+    "ContentScreen",
+    "Reader",
+    "SnapReader",
+    "copyText",
+    "shareText"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/ContentScreen.kt",
+   "sha256": "9c34eeed12c56293da0b7883e662cd1152a12b9cbd9472fac3a5a984c4464008"
+  },
+  {
+   "declares": [
+    "ContentSources"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/ContentSources.kt",
+   "sha256": "83dd060d0b16f9211191cf308cd55d8a0ed5b9e36b180338585aab8eda0ad3d4"
+  },
+  {
+   "declares": [
+    "CorpusImport",
+    "CorpusImportScreen"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/CorpusImport.kt",
+   "sha256": "d138ffbb91241a3b665e66b30de5acc049dfea9b99d773d056edec4574796adf"
+  },
+  {
+   "declares": [
+    "Changelog",
+    "ChangelogScreen",
+    "Dedication",
+    "DedicationFooter",
+    "DedicationScreen"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/Dedication.kt",
+   "sha256": "25a3bf0265ebcd8eb83bbeba4459fdd25fc876f16f83bc82dbaaf27f8c16eebe"
+  },
+  {
+   "declares": [
+    "DesignTokens"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/DesignSpec.kt",
+   "sha256": "6dfdb51617c914dfa17ca6b77acddce3e94e1bc746c1f402f6e4e81a057de882"
+  },
+  {
+   "declares": [
+    "DVol",
+    "Direct"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/Direct.kt",
+   "sha256": "aedcacb0f456fbc9071d3c99e5f15e1b95bd5ff834601f1e7319c457b17503a7"
+  },
+  {
+   "declares": [
+    "DisplayModes",
+    "ModeReader",
+    "Paragraph",
+    "highlighted"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/DisplayModes.kt",
+   "sha256": "5b363023c946e1930cd0379ff3018229f24ed73ed10f6e5de4e6131348f0386e"
+  },
+  {
+   "declares": [
+    "DriftGuard"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/DriftGuard.kt",
+   "sha256": "c2ebc9149314b917e80fe527edb3e318bac7dc0a0da0b802aea6a75656ae5962"
+  },
+  {
+   "declares": [
+    "EmergencyCorner",
+    "EmergencyCornerScreen"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/EmergencyCorner.kt",
+   "sha256": "9819cbd1014569ad6614b833961a8b444d60ce020f0936ae38e5fe17ef424ae8"
+  },
+  {
+   "declares": [
+    "Fatawa",
+    "FatawaScreen",
+    "Fatwa",
+    "FatwaEntry",
+    "FatwaMeta",
+    "FatwaView"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/Fatawa.kt",
+   "sha256": "1ad2ee89f536cc8195e4443582ed725ef64e8b7475a95201bd45c3bee899856a"
+  },
+  {
+   "declares": [
+    "FiqhTopics",
+    "FiqhTopicsScreen"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/FiqhTopics.kt",
+   "sha256": "24eb76b15a8e0e53131d5299c2b43915d7c5a29fe9a70bdfd4d6518dd14d7793"
+  },
+  {
+   "declares": [
+    "Folk139",
+    "Folk139Screen"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/Folk139.kt",
+   "sha256": "f06b4a5c021118dcfc89f6e0055d68e4b87517ae30b2a459ee496370f930c732"
+  },
+  {
+   "declares": [
+    "Friday"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/Friday.kt",
+   "sha256": "8b52369cf8c3e7726baf9729c2824340a9c1140e4e9aa109cfe23a6bae0a4c6e"
+  },
+  {
+   "declares": [
+    "AlarmReceiver",
+    "BootReceiver",
+    "FridayScheduler"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/FridayScheduler.kt",
+   "sha256": "6db48082b5d0194d433135fed2f3e499efc69a247013768a39409d04f2cff50f"
+  },
+  {
+   "declares": [
+    "GEN_ENTRIES",
+    "GenEntry"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/Gen713.kt",
+   "sha256": "67bde0db242fd22864519ce5330af659d890deb526b0f6d8ad96cf9770dbbe53"
+  },
+  {
+   "declares": [
+    "Snaps",
+    "genDefs"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/GenScreens.kt",
+   "sha256": "a3a0430a0b8a44e20278f1b1d96a403301ecd69a78dc0e3d78f2dd2fcdefea27"
+  },
+  {
+   "declares": [
+    "CardGround",
+    "Glass",
+    "GlassBackdrop",
+    "GlassIcon",
+    "Modifier",
+    "rememberGlassBudget",
+    "zadHex"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/Glass.kt",
+   "sha256": "29678ed08983bd4d00ee03144253fae22966242ee412f826579e4e16a873fe2a"
+  },
+  {
+   "declares": [
+    "ZadGlassPage"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/GlassPage.kt",
+   "sha256": "dc687c324ba337a36f636bf67d1d73ad2d4b3d7c3fa5871a9c6cdfabf426702b"
+  },
+  {
+   "declares": [
+    "GlassSurface",
+    "glassLevel"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/GlassSurface.kt",
+   "sha256": "0813f7ac48a64db7f29c3a7ec833d31e6ac4c8b79d156678441a859ca973e195"
+  },
+  {
+   "declares": [
+    "ContentCount",
+    "CrashGuard",
+    "DataIntegrity",
+    "DataStore",
+    "Derived",
+    "DerivedRepair",
+    "ErrLog",
+    "ErrorLog",
+    "FullCheck",
+    "Guard",
+    "Perf",
+    "PerfGuard",
+    "ScreenBarrier",
+    "ScreenGuard",
+    "SelfCheck",
+    "Startup",
+    "StatusReport",
+    "packKeyOk",
+    "sha256Hex"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/Guard.kt",
+   "sha256": "da3f5736f7c18887026a4dfef42939cbba2cf14a28e91cdaeac2c0d6e1dc4e27"
+  },
+  {
+   "declares": [
+    "Guide",
+    "GuideScreen"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/Guide.kt",
+   "sha256": "2f28320bea0579702cc63e28771839ddd8e52362159bb913e59c9e21608a4e76"
+  },
+  {
+   "declares": [
+    "HadithBook",
+    "HadithRow",
+    "HadithScreen",
+    "HadithView",
+    "Hadiths"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/Hadith.kt",
+   "sha256": "b48b4fe7eb946d6f4536182b0049f631a8d649669f10941d43bd00bb4a33b3aa"
+  },
+  {
+   "declares": [
+    "Hieroglyphs"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/Hieroglyphs.kt",
+   "sha256": "5a2ef0cf7b6fe3e6326bd941d09b3c00ac2ba0dabc85fffd2b43bb96466d25ac"
+  },
+  {
+   "declares": [
+    "Hisn",
+    "HisnScreen"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/Hisn.kt",
+   "sha256": "a77b0f3c15fb435bcb4e0176cdbbc6f6c7b811b8c5aefbf5f830292ebc4b91c6"
+  },
+  {
+   "declares": [
+    "HomeHead",
+    "HomePair",
+    "HomeRow",
+    "HomeScreen",
+    "NextPrayer",
+    "hijriLine",
+    "nextPrayer"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/HomeScreen.kt",
+   "sha256": "9f97570e481c1b110f124b72e0e314ac8474720f36bdadb14f8dffea03d50833"
+  },
+  {
+   "declares": [
+    "Integrity"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "sha256": "9ae239cd2e9fee2573f9ae46b5643aab8d03f609ee99fcf9f533b6011e6a05c8"
+  },
+  {
+   "declares": [
+    "Jumua",
+    "JumuaScreen"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/Jumua.kt",
+   "sha256": "3b8951650e22206083634eed7b84e06ab3f50a53c08911d2987ac32b9138a230"
+  },
+  {
+   "declares": [
+    "KBank",
+    "KBankScreen"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/KBank.kt",
+   "sha256": "2fbbb88b31c417a6ca3f424f9b911082dad3790e1d6ff06478678ada488467b4"
+  },
+  {
+   "declares": [
+    "LazyData"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/LazyData.kt",
+   "sha256": "c88957c710d6190e64db56457ca3d223b2fc957a279f40e79167142828170532"
+  },
+  {
+   "declares": [
+    "LegacyRoutes",
+    "RoutedLegacyScreen",
+    "TasbihCounterScreen",
+    "ToolsHub",
+    "tasbihStep"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt",
+   "sha256": "126ea91b45b1961ace8f797228118830dd8d4cfd6bcef5764f0035895544e55c"
+  },
+  {
+   "declares": [
+    "LibTabBar",
+    "LibTabs"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/LibTabs.kt",
+   "sha256": "da18d83a5a22d13766645d0bd6997f50678dc4a651db46c842d14997d650c9da"
+  },
+  {
+   "declares": [
+    "LibSearchState",
+    "LibTextSearchPane"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/LibTextSearch.kt",
+   "sha256": "d4628730b00add04ccc0b62c64d56246755a86218e809859ae695fcd463b2714"
+  },
+  {
+   "declares": [
+    "Licences",
+    "LicencesScreen"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/Licences.kt",
+   "sha256": "83e24cb7d958f78be596963ddd8cec8ca26385ee678527d72b737fab2ef57dab"
+  },
+  {
+   "declares": [
+    "App",
+    "ContentNotReadyLine",
+    "Data",
+    "FaultLine",
+    "HijriHost",
+    "HijriScreen",
+    "LoadFailedScreen",
+    "MainActivity",
+    "Prayer",
+    "PrayerHost",
+    "QuranHost",
+    "Reader",
+    "ScreenQuarantined",
+    "SurahList",
+    "assetText",
+    "snap"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/MainActivity.kt",
+   "sha256": "f002fd3ce5869474728541dbfd26f8de1cb190e0c09ec3e51a95fa0f977fa710"
+  },
+  {
+   "declares": [
+    "AR_MONTHS",
+    "MonthGrid",
+    "MonthGridData",
+    "arDigits",
+    "arNum"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/MonthGrid.kt",
+   "sha256": "8c8dd7614cc3a22866909d09c31dfbf0c11bf1d3209ea7a824f61fe239a6e4ef"
+  },
+  {
+   "declares": [
+    "MoonPhases"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/MoonPhases.kt",
+   "sha256": "8404c41f8894eeaadf77ad897d9990946e633cf85101ca73caa19fafb77162db"
+  },
+  {
+   "declares": [
+    "AdhanSettings",
+    "CITY_COORDS",
+    "METHOD_LABELS",
+    "Muezzin",
+    "MuezzinScreen",
+    "Muezzins",
+    "Picker",
+    "cityKey",
+    "cityOptions"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/MuezzinScreen.kt",
+   "sha256": "58507d2136ac5c3496c5151e3787c4bc45f410d687b6341ae0c3a04cb626b125"
+  },
+  {
+   "declares": [
+    "DrawScope",
+    "MushafFlow",
+    "MushafLineCounts",
+    "MushafPageText",
+    "PageAyah",
+    "PageLine",
+    "ayahNumberRanges",
+    "ayahToken",
+    "colourMarks",
+    "isArabicMark",
+    "kashidaSites"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/MushafFlow.kt",
+   "sha256": "c988bf0abcf465a4d605acabe9434c1f03d3b15109a40d1192dae6b0949dc4a1"
+  },
+  {
+   "declares": [
+    "AyahMeta",
+    "MushafMap",
+    "PageAyahRef",
+    "PageMarks"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/MushafMap.kt",
+   "sha256": "2bb0f4f68feaaaaf07d226dc5ac3f5d2a9bae2cbc5cae9e9ede359851e8533aa"
+  },
+  {
+   "declares": [
+    "Oi",
+    "OiBook",
+    "OiLib",
+    "OiLibScreen",
+    "OiView"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/OiLib.kt",
+   "sha256": "b34ae6957bcf0ee406918949b86275507fc834498dface64c819de39868b26a6"
+  },
+  {
+   "declares": [
+    "OiPaths"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/OiPaths.kt",
+   "sha256": "2e44cc436a4613b87fe41c0ac67541b1f90bf7cf28ff1830e95c0087f2043f04"
+  },
+  {
+   "declares": [
+    "OpLedger"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/OpLedger.kt",
+   "sha256": "68feaf03679af078b73c41ddf4c1f7668cef19028e0c943cd041a81fdfd0da91"
+  },
+  {
+   "declares": [
+    "Packs"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/Packs.kt",
+   "sha256": "577c0a15cf5fc6cc3be39900f9a8c080161f8a1d44f290d8788d30645c2b3ffb"
+  },
+  {
+   "declares": [
+    "CalculatorScreen",
+    "DateDifferenceScreen",
+    "QiblaDirectionScreen",
+    "SettingsHub"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/PracticalScreens.kt",
+   "sha256": "a150807d6035dd6c29ac84ec3f908230ecd62f90f1a2bca4b6c9d1a795f23d4c"
+  },
+  {
+   "declares": [
+    "AdhanSettingsState",
+    "App",
+    "PrayerAlarms",
+    "PrayerSettings"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/PrayerAlarms.kt",
+   "sha256": "0afeeda3213c4f32f94f1f64ca6d09df5bc1858cbd231b7bb35d3da75a578dbf"
+  },
+  {
+   "declares": [
+    "JuzMap",
+    "QTour",
+    "SurahSearch",
+    "TextStats"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/QScreens.kt",
+   "sha256": "9d7ad808a5f943e59fe3f5799745a29ddd5c064f12dbcf3e5d5d70508d591174"
+  },
+  {
+   "declares": [
+    "Basmala",
+    "MushafScreen",
+    "Nav",
+    "SurahScreen",
+    "ar",
+    "plural"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/QuranScreens.kt",
+   "sha256": "eb2567a7183710a03f9d1c5c943dc9838fae4ee7aa5ab4f2881907510782ce58"
+  },
+  {
+   "declares": [
+    "BiometricLock",
+    "BookMap",
+    "BookMapView",
+    "DualPane",
+    "DualReader",
+    "Notes",
+    "PageViewer",
+    "QuoteCard",
+    "QuoteCardView",
+    "ReadAloud",
+    "ReaderKit",
+    "ReadingRuler",
+    "Ruler",
+    "ScannedPageView",
+    "arDigits"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/ReaderKit.kt",
+   "sha256": "c9c9eab64491a61e3c3c3e0d53b45f2ad4e9738a31a916daff925c32b3d1aee1"
+  },
+  {
+   "declares": [
+    "BookReaderSurface",
+    "keyId"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/ReaderSurface.kt",
+   "sha256": "eca9eaf5f8be9ac5d948abd28bc37878f58a282571ef18f6c9b01a6463acb337"
+  },
+  {
+   "declares": [
+    "BiometricGate",
+    "ReaderModes",
+    "Speaker"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/ReaderTools.kt",
+   "sha256": "8d7e880e78055e8d02bce9ea7c15893691f01ac0a50077cbcb3d64ce380d6bf5"
+  },
+  {
+   "declares": [
+    "RefTexts",
+    "ReferencesScreen",
+    "Section"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/ReferencesScreen.kt",
+   "sha256": "789ddfd673920d8fe0435aa040e11325547f532865f159da83923fb2c63646b6"
+  },
+  {
+   "declares": [
+    "Faults",
+    "Res"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/Res.kt",
+   "sha256": "a04bff094a2edfca19b84e4e690b0d457becbcb4f903118e549860e4a9dbafa7"
+  },
+  {
+   "declares": [
+    "SafeRead"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/SafeRead.kt",
+   "sha256": "279992a718a85dabe524692ebd760accc294e13a7f01e610e649eac87a479da4"
+  },
+  {
+   "declares": [
+    "Registry",
+    "ScreenDef",
+    "rowsOf"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/Screens.kt",
+   "sha256": "feae94ea49753227ef7bb43652762cb48e54bc3d96d8620ff3f5a5acf7eabcfc"
+  },
+  {
+   "declares": [
+    "AntiTamper",
+    "CryptoStore",
+    "HmacManifest",
+    "KeyHolder",
+    "KeyRing",
+    "Keys",
+    "KeystoreKeys",
+    "NoDynamicCode",
+    "SafeMode",
+    "SchemaGuard",
+    "SignatureGuard",
+    "SoftKeys"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/Security.kt",
+   "sha256": "7688db33170887378a1552fb6be8b22f44e6c4513568d5c9922612938d09a636"
+  },
+  {
+   "declares": [
+    "SecurityAudit"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/SecurityAudit.kt",
+   "sha256": "8d29809cddead93b3788f31e57477b7a433f68d15dcdf3dd297873f4a70442a3"
+  },
+  {
+   "declares": [
+    "SelfCheckScreen"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/SelfCheckScreen.kt",
+   "sha256": "a260f790ef5f2706680d48c1b81c95eb170aa35d78b92153a134bdd08b5ea655"
+  },
+  {
+   "declares": [
+    "SelfHeal"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/SelfHeal.kt",
+   "sha256": "c3622eb4a07bd7806b88e900dc1212ceb2ea9972f54394068449a9ff544d8819"
+  },
+  {
+   "declares": [
+    "ZAD_SETTINGS",
+    "ZAD_SETTINGS_GROUPS",
+    "ZadDirectionSwitch",
+    "ZadSetting",
+    "ZadSettingsScreen"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/SettingsV2.kt",
+   "sha256": "f22f313ee2a1161a4f1c1798326d22860e0e88924f2dd878627e0a45a982d8e5"
+  },
+  {
+   "declares": [
+    "Wd117",
+    "Wd117Screen",
+    "Wiki118",
+    "Wiki118Screen",
+    "Wikt120",
+    "Wikt120Screen"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/Sources.kt",
+   "sha256": "38e2b48e90eba712462d84a2bc89abc950536128db631d5c1a90a062b6792cce"
+  },
+  {
+   "declares": [
+    "Bookmarks",
+    "Store"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/Store.kt",
+   "sha256": "4557fe48bef12618e0e5ac765fac1edb854fa103c7e5948e0643c5a85e368ac0"
+  },
+  {
+   "declares": [
+    "Tafsir",
+    "TafsirScreen"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/Tafsir.kt",
+   "sha256": "35e9789d676d92eb8c3d97a91d518fe8e535393ef4376c035b06681f6e22c2a1"
+  },
+  {
+   "declares": [
+    "CardTemplate",
+    "CategoryTemplate",
+    "ListTemplate",
+    "Row",
+    "ZadListRow"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/Templates.kt",
+   "sha256": "479f2bd8c21e6fc138e06db1eda5672de94f78f5d7c766e656de9d0e485e7bc6"
+  },
+  {
+   "declares": [
+    "Theme22Material"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/Theme22Material.kt",
+   "sha256": "d198f56b55668b9c14d233fd4812e3caeaab955f3f019f1f152986b67a747a3d"
+  },
+  {
+   "declares": [
+    "Themes22"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/Themes22.kt",
+   "sha256": "c517819168251c99be2f4b620c11a8e11c27c5dbdd57415feacff699fc3207fa"
+  },
+  {
+   "declares": [
+    "Box",
+    "Themes22Screen",
+    "hex"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/Themes22Screen.kt",
+   "sha256": "d6a793566e36dc31785c183f84a49f545de9f671f33eb5b93e34d7eb5e710b7a"
+  },
+  {
+   "declares": [
+    "Themes37"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/Themes37.kt",
+   "sha256": "7d997fd1d7a7ba77493a075ea0ed6b64324245eda997a3b9479302fa8fa7ab06"
+  },
+  {
+   "declares": [
+    "TzOffset"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/TzOffset.kt",
+   "sha256": "d30639411aab63946b88da6f92fec79c3d3463c3ac4a683d94de06ed20e73cc0"
+  },
+  {
+   "declares": [
+    "Type",
+    "dpx",
+    "spx"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/UiUnits.kt",
+   "sha256": "482080df94943f4bb6453438ea8adef8965c796010bee233657267c39f23eb81"
+  },
+  {
+   "declares": [
+    "VolIntegrity"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/VolIntegrity.kt",
+   "sha256": "b56ea2aeb8c5481b59aff80c26f319708e2d1734ce025a4ae4b339df65a9d1f0"
+  },
+  {
+   "declares": [
+    "WisdomText"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/WisdomText.kt",
+   "sha256": "632ffc8f0091df5650818e243a9bea462c81d6d020e89fa08c12fe4fbfc56dc4"
+  },
+  {
+   "declares": [
+    "Modifier",
+    "ZadButton",
+    "ZadButtonSpec",
+    "ZadButtonSurface"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/ZadButton.kt",
+   "sha256": "b2d20c423a0c90f8306415b9622873155795eee700239cef39a58abf7bf568c2"
+  },
+  {
+   "declares": [
+    "ZadChrome",
+    "ZadGlassDock",
+    "ZadGlassTopBar",
+    "dockReserve"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/ZadChrome.kt",
+   "sha256": "56bf056f976987df986a9ede5c16981a6447fb0479ee7703be86bad3c1519620"
+  },
+  {
+   "declares": [
+    "Modifier",
+    "ZAD_READER_IDS",
+    "ZadIcon",
+    "ZadIcons",
+    "ZadScreenBody",
+    "ZadScreenHost",
+    "ZadSurface",
+    "glassFor"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/ZadDesign.kt",
+   "sha256": "f16c6f585b0633b79fab4d4a010a68c1ff0e63d7153ce7984f15086b9d4b258a"
+  },
+  {
+   "declares": [
+    "HapticKind",
+    "ZadFilledButton",
+    "ZadHaptic",
+    "ZadOutlinedButton",
+    "ZadTextButton"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/ZadHaptic.kt",
+   "sha256": "139701a3a59ff1b46e3e62579d3dcf1f06a170cbca626438fe72803d26c0c957"
+  },
+  {
+   "declares": [
+    "ZadIdentity"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/ZadIdentity.kt",
+   "sha256": "678e9dfe5bdf4390033a1662a9ec68a3ac81a4f21e6a5451e09acd32aedc1149"
+  },
+  {
+   "declares": [
+    "Modifier",
+    "ZadCard",
+    "ZadChip",
+    "ZadGroup",
+    "ZadGroupHeader",
+    "ZadIconSlot",
+    "ZadLargeTitle",
+    "ZadRow",
+    "ZadRule",
+    "ZadTile",
+    "ZadType",
+    "zadPalette",
+    "zadShape",
+    "zadTheme"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/ZadKit.kt",
+   "sha256": "8e944c15ab77e6e218de72cd8429c006718893dea2e6b914a3747a3d35f7f750"
+  },
+  {
+   "declares": [
+    "ZadMotion"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/ZadMotion.kt",
+   "sha256": "4adcd41792a5ef7b81ca3af841b98852cf1dadd7cce89b417c84e5e7d8bb7111"
+  },
+  {
+   "declares": [
+    "DrawScope",
+    "MUSHAF_SKINS",
+    "MUSHAF_SKINS_DARK",
+    "MushafSkin",
+    "PAGE_HIZB",
+    "QuranFontState",
+    "ZadBasmalaLine",
+    "ZadPageAyah",
+    "ZadPageFooter",
+    "ZadPaperFrame",
+    "ZadSurahBand",
+    "ayahLine",
+    "ayahMark",
+    "boxDiamond",
+    "hizbOf",
+    "kfqpcTypeface",
+    "mushafDark",
+    "mushafSkin",
+    "mushafSkinOverride",
+    "quranFontState",
+    "zadQuranFamily"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/ZadMushaf.kt",
+   "sha256": "acf10b091a7e31b360ec018b6c10332941c6863c3d84ff68639a26d08b565f6a"
+  },
+  {
+   "declares": [
+    "ZadStyle"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/ZadStyle.kt",
+   "sha256": "1301d9d9e95e33be78a5a44c556135e98e17d8560988e057b467fd162c82cefe"
+  },
+  {
+   "declares": [
+    "ZadWidget"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/ZadWidget.kt",
+   "sha256": "af792a1236a72f81a1ed01a32f8510869e96edfabd9750eca0828c31828d6ac9"
+  },
+  {
+   "declares": [
+    "Pad"
+   ],
+   "file": "app/src/main/java/com/zadmuslim/app2/ui/Pad.kt",
+   "sha256": "ad08df4e0dfa4af7361e296aa308d7c83b7c398ac4f876f2656bd09403800607"
+  }
+ ],
+ "paths": [
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/AppFont.kt",
+   "kind": "asset",
+   "line": 39,
+   "path": "fonts/NotoNaskhArabic-Regular.ttf"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/AppFont.kt",
+   "kind": "asset",
+   "line": 39,
+   "path": "fonts/NotoNaskhArabic-Bold.ttf"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/AppFont.kt",
+   "kind": "asset",
+   "line": 40,
+   "path": "fonts/NotoKufiArabic-Regular.ttf"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/AppFont.kt",
+   "kind": "asset",
+   "line": 40,
+   "path": "fonts/NotoKufiArabic-Bold.ttf"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/AppFont.kt",
+   "kind": "asset",
+   "line": 41,
+   "path": "fonts/NotoSansArabic-Regular.ttf"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/AppFont.kt",
+   "kind": "asset",
+   "line": 41,
+   "path": "fonts/NotoSansArabic-Bold.ttf"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/AppFont.kt",
+   "kind": "asset",
+   "line": 42,
+   "path": "fonts/NotoSansArabic-Condensed-Regular.ttf"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/AppFont.kt",
+   "kind": "asset",
+   "line": 42,
+   "path": "fonts/NotoSansArabic-Condensed-Bold.ttf"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/AppFont.kt",
+   "kind": "asset",
+   "line": 43,
+   "path": "fonts/ScheherazadeNew-Regular.ttf"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/AppFont.kt",
+   "kind": "asset",
+   "line": 43,
+   "path": "fonts/ScheherazadeNew-Bold.ttf"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/AppFont.kt",
+   "kind": "asset",
+   "line": 44,
+   "path": "fonts/DejaVuSans.ttf"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/AppFont.kt",
+   "kind": "asset",
+   "line": 44,
+   "path": "fonts/DejaVuSans-Bold.ttf"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/AppFont.kt",
+   "kind": "asset",
+   "line": 46,
+   "path": "fonts/NotoSansEgyptianHieroglyphs-Subset.ttf"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/AppFont.kt",
+   "kind": "asset",
+   "line": 46,
+   "path": "fonts/NotoSansEgyptianHieroglyphs-Subset.ttf"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Guard.kt",
+   "kind": "asset",
+   "line": 142,
+   "path": "data/asbab.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Hisn.kt",
+   "kind": "packkey",
+   "line": 22,
+   "path": "data/hisn106.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 20,
+   "path": "adhan/muezzins.json"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 35,
+   "path": "data/content-lines.json"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 36,
+   "path": "data/oi_lz/dalayl01.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 37,
+   "path": "data/oi_lz/dalayl02.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 38,
+   "path": "data/oi_lz/dalayl03.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 39,
+   "path": "data/oi_lz/dalayl04.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 40,
+   "path": "data/oi_lz/dalayl_idx.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 41,
+   "path": "data/oi_lz/mizan01.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 42,
+   "path": "data/oi_lz/mizan02.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 43,
+   "path": "data/oi_lz/mizan03.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 44,
+   "path": "data/oi_lz/mizan04.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 45,
+   "path": "data/oi_lz/mizan_idx.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 46,
+   "path": "data/oi_lz/ojc01.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 47,
+   "path": "data/oi_lz/ojc02.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 48,
+   "path": "data/oi_lz/ojc03.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 49,
+   "path": "data/oi_lz/ojc04.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 50,
+   "path": "data/oi_lz/ojc05.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 51,
+   "path": "data/oi_lz/ojc06.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 52,
+   "path": "data/oi_lz/ojc07.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 53,
+   "path": "data/oi_lz/ojc08.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 54,
+   "path": "data/oi_lz/ojc09.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 55,
+   "path": "data/oi_lz/ojc10.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 56,
+   "path": "data/oi_lz/ojc11.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 57,
+   "path": "data/oi_lz/ojc12.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 58,
+   "path": "data/oi_lz/ojc13.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 59,
+   "path": "data/oi_lz/ojc14.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 60,
+   "path": "data/oi_lz/ojc15.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 61,
+   "path": "data/oi_lz/ojc16.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 62,
+   "path": "data/oi_lz/ojc_idx.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 63,
+   "path": "data/oi_lz/ojg01.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 64,
+   "path": "data/oi_lz/ojg02.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 65,
+   "path": "data/oi_lz/ojg03.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 66,
+   "path": "data/oi_lz/ojg_idx.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 67,
+   "path": "data/oi_lz/ojk01.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 68,
+   "path": "data/oi_lz/ojk_idx.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 69,
+   "path": "data/oi_lz/ola01.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 70,
+   "path": "data/oi_lz/ola02.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 71,
+   "path": "data/oi_lz/ola03.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 72,
+   "path": "data/oi_lz/ola04.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 73,
+   "path": "data/oi_lz/ola05.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 74,
+   "path": "data/oi_lz/ola06.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 75,
+   "path": "data/oi_lz/ola07.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 76,
+   "path": "data/oi_lz/ola08.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 77,
+   "path": "data/oi_lz/ola09.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 78,
+   "path": "data/oi_lz/ola10.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 79,
+   "path": "data/oi_lz/ola11.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 80,
+   "path": "data/oi_lz/ola_idx.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 81,
+   "path": "data/oi_lz/ole01.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 82,
+   "path": "data/oi_lz/ole02.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 83,
+   "path": "data/oi_lz/ole03.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 84,
+   "path": "data/oi_lz/ole04.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 85,
+   "path": "data/oi_lz/ole05.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 86,
+   "path": "data/oi_lz/ole06.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 87,
+   "path": "data/oi_lz/ole07.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 88,
+   "path": "data/oi_lz/ole08.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 89,
+   "path": "data/oi_lz/ole_idx.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 90,
+   "path": "data/oi_lz/olq01.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 91,
+   "path": "data/oi_lz/olq02.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 92,
+   "path": "data/oi_lz/olq03.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 93,
+   "path": "data/oi_lz/olq04.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 94,
+   "path": "data/oi_lz/olq05.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 95,
+   "path": "data/oi_lz/olq06.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 96,
+   "path": "data/oi_lz/olq07.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 97,
+   "path": "data/oi_lz/olq08.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 98,
+   "path": "data/oi_lz/olq09.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 99,
+   "path": "data/oi_lz/olq10.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 100,
+   "path": "data/oi_lz/olq11.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 101,
+   "path": "data/oi_lz/olq12.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 102,
+   "path": "data/oi_lz/olq13.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 103,
+   "path": "data/oi_lz/olq_idx.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 104,
+   "path": "data/oi_lz/olr01.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 105,
+   "path": "data/oi_lz/olr02.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 106,
+   "path": "data/oi_lz/olr03.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 107,
+   "path": "data/oi_lz/olr04.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 108,
+   "path": "data/oi_lz/olr05.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 109,
+   "path": "data/oi_lz/olr06.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 110,
+   "path": "data/oi_lz/olr07.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 111,
+   "path": "data/oi_lz/olr08.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 112,
+   "path": "data/oi_lz/olr09.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 113,
+   "path": "data/oi_lz/olr10.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 114,
+   "path": "data/oi_lz/olr11.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 115,
+   "path": "data/oi_lz/olr12.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 116,
+   "path": "data/oi_lz/olr13.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 117,
+   "path": "data/oi_lz/olr14.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 118,
+   "path": "data/oi_lz/olr15.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 119,
+   "path": "data/oi_lz/olr16.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 120,
+   "path": "data/oi_lz/olr17.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 121,
+   "path": "data/oi_lz/olr18.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 122,
+   "path": "data/oi_lz/olr19.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 123,
+   "path": "data/oi_lz/olr20.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 124,
+   "path": "data/oi_lz/olr21.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 125,
+   "path": "data/oi_lz/olr22.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 126,
+   "path": "data/oi_lz/olr23.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 127,
+   "path": "data/oi_lz/olr24.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 128,
+   "path": "data/oi_lz/olr_idx.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 129,
+   "path": "data/oi_lz/ry1201401.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 130,
+   "path": "data/oi_lz/ry12014_idx.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 131,
+   "path": "data/oi_lz/shifa01.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 132,
+   "path": "data/oi_lz/shifa_idx.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 133,
+   "path": "data/oi_lz/z15001.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 134,
+   "path": "data/oi_lz/z150_idx.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 135,
+   "path": "data/oi_lz/z15301.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 136,
+   "path": "data/oi_lz/z15302.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 137,
+   "path": "data/oi_lz/z15303.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 138,
+   "path": "data/oi_lz/z153_idx.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 145,
+   "path": "fonts/DejaVuSans-Bold.ttf"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 146,
+   "path": "fonts/DejaVuSans.ttf"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 147,
+   "path": "fonts/KFGQPCUthmanicScriptHAFS.ttf"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 148,
+   "path": "fonts/LICENSE-DejaVu.txt"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 149,
+   "path": "fonts/LICENSE-NotoSansEgyptianHieroglyphs.txt"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 150,
+   "path": "fonts/NotoKufiArabic-Bold.ttf"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 151,
+   "path": "fonts/NotoKufiArabic-Regular.ttf"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 152,
+   "path": "fonts/NotoNaskhArabic-Bold.ttf"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 153,
+   "path": "fonts/NotoNaskhArabic-Regular.ttf"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 154,
+   "path": "fonts/NotoSansArabic-Bold.ttf"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 155,
+   "path": "fonts/NotoSansArabic-Condensed-Bold.ttf"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 156,
+   "path": "fonts/NotoSansArabic-Condensed-Regular.ttf"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 157,
+   "path": "fonts/NotoSansArabic-Regular.ttf"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 158,
+   "path": "fonts/NotoSansEgyptianHieroglyphs-Subset.ttf"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 159,
+   "path": "fonts/OFL-NotoArabic.txt"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 160,
+   "path": "fonts/OFL-ScheherazadeNew.txt"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 161,
+   "path": "fonts/ScheherazadeNew-Bold.ttf"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 162,
+   "path": "fonts/ScheherazadeNew-Regular.ttf"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 184,
+   "path": "data/omda.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 191,
+   "path": "data/arbaeen_sharh.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 192,
+   "path": "data/asbab.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 193,
+   "path": "data/bid/bid01.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 194,
+   "path": "data/bid/bid02.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 195,
+   "path": "data/bid/bid03.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 196,
+   "path": "data/bid/bid04.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 197,
+   "path": "data/bid/bid05.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 198,
+   "path": "data/bid/bid06.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 199,
+   "path": "data/bid/bid07.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 200,
+   "path": "data/bid/bid08.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 201,
+   "path": "data/bid/bid09.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 202,
+   "path": "data/bid/bid10.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 203,
+   "path": "data/bid/bid11.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 204,
+   "path": "data/bid/bid12.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 205,
+   "path": "data/bid/bid13.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 206,
+   "path": "data/bid/bid14.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 207,
+   "path": "data/bid/bid15.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 208,
+   "path": "data/bid/bid16.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 209,
+   "path": "data/bid/bid17.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 210,
+   "path": "data/bid/bid18.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 211,
+   "path": "data/bid/bid19.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 212,
+   "path": "data/bid/bid20.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 213,
+   "path": "data/dp/burda_busiri.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 214,
+   "path": "data/dp/rijal_tahdhib_1.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 215,
+   "path": "data/dp/rijal_tahdhib_2.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 216,
+   "path": "data/dp/rijal_tahdhib_3.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 217,
+   "path": "data/dp/rijal_tahdhib_4.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 218,
+   "path": "data/dp/rijal_tahdhib_5.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 219,
+   "path": "data/dp/rijal_tahdhib_6.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 220,
+   "path": "data/dp/rijal_taqrib_1.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 221,
+   "path": "data/dp/rijal_taqrib_2.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 222,
+   "path": "data/dp/rijal_taqrib_3.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 223,
+   "path": "data/dp/sira_hisham.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "packkey",
+   "line": 224,
+   "path": "data/had_arbaeen.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "packkey",
+   "line": 225,
+   "path": "data/hisn106.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 226,
+   "path": "data/jazariyya.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 227,
+   "path": "data/mutun.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 228,
+   "path": "data/omda.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 229,
+   "path": "data/qis.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 230,
+   "path": "data/tafsir_baghawi.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 231,
+   "path": "data/tafsir_jalalayn.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 232,
+   "path": "data/tafsir_mokhtasar.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Integrity.kt",
+   "kind": "asset",
+   "line": 233,
+   "path": "data/tafsir_muyassar.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/KBank.kt",
+   "kind": "packkey",
+   "line": 65,
+   "path": "data/search/manifest.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/MuezzinScreen.kt",
+   "kind": "asset",
+   "line": 92,
+   "path": "adhan/muezzins.json"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/MushafFlow.kt",
+   "kind": "asset",
+   "line": 464,
+   "path": "data/content-lines.json"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Screens.kt",
+   "kind": "packkey",
+   "line": 117,
+   "path": "data/had_bukhari.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Screens.kt",
+   "kind": "packkey",
+   "line": 117,
+   "path": "data/had_bukhari.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Screens.kt",
+   "kind": "packkey",
+   "line": 118,
+   "path": "data/had_muslim.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Screens.kt",
+   "kind": "packkey",
+   "line": 118,
+   "path": "data/had_muslim.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Screens.kt",
+   "kind": "packkey",
+   "line": 119,
+   "path": "data/had_tirmidhi.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Screens.kt",
+   "kind": "packkey",
+   "line": 119,
+   "path": "data/had_tirmidhi.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Screens.kt",
+   "kind": "packkey",
+   "line": 120,
+   "path": "data/had_abudawud.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Screens.kt",
+   "kind": "packkey",
+   "line": 120,
+   "path": "data/had_abudawud.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Screens.kt",
+   "kind": "packkey",
+   "line": 121,
+   "path": "data/had_nasai.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Screens.kt",
+   "kind": "packkey",
+   "line": 121,
+   "path": "data/had_nasai.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Screens.kt",
+   "kind": "packkey",
+   "line": 122,
+   "path": "data/had_ibnmajah.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Screens.kt",
+   "kind": "packkey",
+   "line": 122,
+   "path": "data/had_ibnmajah.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Screens.kt",
+   "kind": "packkey",
+   "line": 123,
+   "path": "data/had_malik.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Screens.kt",
+   "kind": "packkey",
+   "line": 123,
+   "path": "data/had_malik.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Screens.kt",
+   "kind": "packkey",
+   "line": 124,
+   "path": "data/had_darimi.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Screens.kt",
+   "kind": "packkey",
+   "line": 124,
+   "path": "data/had_darimi.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Screens.kt",
+   "kind": "packkey",
+   "line": 125,
+   "path": "data/had_ibnhibban.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Screens.kt",
+   "kind": "packkey",
+   "line": 125,
+   "path": "data/had_ibnhibban.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Screens.kt",
+   "kind": "packkey",
+   "line": 126,
+   "path": "data/had_ibnkhuzaymah.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Screens.kt",
+   "kind": "packkey",
+   "line": 126,
+   "path": "data/had_ibnkhuzaymah.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Screens.kt",
+   "kind": "packkey",
+   "line": 127,
+   "path": "data/had_adabmufrad.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Screens.kt",
+   "kind": "packkey",
+   "line": 127,
+   "path": "data/had_adabmufrad.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Sources.kt",
+   "kind": "packkey",
+   "line": 26,
+   "path": "data/wd117.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Sources.kt",
+   "kind": "packkey",
+   "line": 53,
+   "path": "data/wiki118.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Sources.kt",
+   "kind": "packkey",
+   "line": 108,
+   "path": "data/wikt120.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Tafsir.kt",
+   "kind": "packkey",
+   "line": 25,
+   "path": "data/oi_lz/tafsir_sadi_qenc.lzma"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/WisdomText.kt",
+   "kind": "packkey",
+   "line": 28,
+   "path": "data/had_arbaeen.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/ZadMushaf.kt",
+   "kind": "asset",
+   "line": 71,
+   "path": "fonts/KFGQPCUthmanicScriptHAFS.ttf"
+  }
+ ],
+ "src": "app/src/main/java",
+ "steps": [
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/AssetSource.kt",
+   "name": "asset:has:$p"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/AssetSource.kt",
+   "name": "asset:$p"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Backup.kt",
+   "name": "bak-head"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Backup.kt",
+   "name": "bak-salt"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Backup.kt",
+   "name": "bak-sig"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Backup.kt",
+   "name": "bak-parse"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Backup.kt",
+   "name": "bak-write"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/BatteryAudit.kt",
+   "name": "bat"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/ContentCheck.kt",
+   "name": "content_manifest"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/ContentScreen.kt",
+   "name": "snap-lines:$id"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/ContentScreen.kt",
+   "name": "snap-total:$id"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/ContentScreen.kt",
+   "name": "reader-read"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/ContentScreen.kt",
+   "name": "reader-write"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/ContentScreen.kt",
+   "name": "cs-copy"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/ContentScreen.kt",
+   "name": "cs-share"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/CorpusImport.kt",
+   "name": "import"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/CorpusImport.kt",
+   "name": "size"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/DisplayModes.kt",
+   "name": "viewmode-read"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/DisplayModes.kt",
+   "name": "viewmode-persist"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/DisplayModes.kt",
+   "name": "viewmode-write"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/FridayScheduler.kt",
+   "name": "adhan-receive"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/FridayScheduler.kt",
+   "name": "adhan-widget"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/FridayScheduler.kt",
+   "name": "boot-rearm"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Glass.kt",
+   "name": "glass-powersave"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Guard.kt",
+   "name": "stray"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Guard.kt",
+   "name": "quarantine"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Guard.kt",
+   "name": "check:$name"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Guard.kt",
+   "name": "write:$name"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Guard.kt",
+   "name": "sums"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Guard.kt",
+   "name": "asset:bytes:$name"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Guard.kt",
+   "name": "schema-write"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Guard.kt",
+   "name": "derived"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Guard.kt",
+   "name": "sc:sha:$name"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Guard.kt",
+   "name": "sc:crypto_roundtrip"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Guard.kt",
+   "name": "sc:pack_open:$name"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Guard.kt",
+   "name": "sc:schema:$name"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Guard.kt",
+   "name": "sc:quran114"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Guard.kt",
+   "name": "sc:ayat6236"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Guard.kt",
+   "name": "sc:riyad"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Guard.kt",
+   "name": "sc:cities58"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Guard.kt",
+   "name": "sc:content10"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Guard.kt",
+   "name": "sc:asma99"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Guard.kt",
+   "name": "sc:run"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Guard.kt",
+   "name": "sc:search_all"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Guard.kt",
+   "name": "sc:search_al95"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Guard.kt",
+   "name": "sc:search_num"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Guard.kt",
+   "name": "sc:signature"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Guard.kt",
+   "name": "sc:perm_declared"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Guard.kt",
+   "name": "content-count"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Guard.kt",
+   "name": "open:"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Guide.kt",
+   "name": "guide"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/HomeScreen.kt",
+   "name": "home-prayer"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/HomeScreen.kt",
+   "name": "home-date"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/LibTabs.kt",
+   "name": "libtab-read"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/LibTabs.kt",
+   "name": "libtab-write"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Licences.kt",
+   "name": "licences"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/MainActivity.kt",
+   "name": "sig-verify"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/MainActivity.kt",
+   "name": "antitamper"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/MainActivity.kt",
+   "name": "nodyn"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/MainActivity.kt",
+   "name": "file:$name"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/MainActivity.kt",
+   "name": "file:hijri.js"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/MainActivity.kt",
+   "name": "packs"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/MainActivity.kt",
+   "name": "muezzins"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/MainActivity.kt",
+   "name": "corpus"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/MainActivity.kt",
+   "name": "content"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/MainActivity.kt",
+   "name": "store"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/MainActivity.kt",
+   "name": "derived-ensure"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/MainActivity.kt",
+   "name": "startcheck"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/MainActivity.kt",
+   "name": "load"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/MuezzinScreen.kt",
+   "name": "muezzin-raw"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/MuezzinScreen.kt",
+   "name": "muezzin-check:$key"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/MuezzinScreen.kt",
+   "name": "muezzin-len:$key"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/MuezzinScreen.kt",
+   "name": "muezzin-inspect"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/MuezzinScreen.kt",
+   "name": "muezzin-json"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/MuezzinScreen.kt",
+   "name": "muezzin-get"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/OpLedger.kt",
+   "name": "ops-begin"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/OpLedger.kt",
+   "name": "ops-end"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/OpLedger.kt",
+   "name": "ops-read"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/OpLedger.kt",
+   "name": "ops-count"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/OpLedger.kt",
+   "name": "ops-close"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Packs.kt",
+   "name": "sha:$name"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Packs.kt",
+   "name": "man:$name"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Packs.kt",
+   "name": "manifest:"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/PrayerAlarms.kt",
+   "name": "drift-comp"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/PrayerAlarms.kt",
+   "name": "drift-record"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/PrayerAlarms.kt",
+   "name": "adhan-notify"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/PrayerAlarms.kt",
+   "name": "prayer-settings"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/PrayerAlarms.kt",
+   "name": "boot"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/ReaderKit.kt",
+   "name": "note-read"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/ReaderKit.kt",
+   "name": "note-write"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/ReaderKit.kt",
+   "name": "bio-pref"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/ReaderKit.kt",
+   "name": "bio-set"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/ReaderTools.kt",
+   "name": "tts-lang"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/ReaderTools.kt",
+   "name": "tts-speak"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/ReaderTools.kt",
+   "name": "tts-stop"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/ReaderTools.kt",
+   "name": "tts-release"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/ReaderTools.kt",
+   "name": "bio-can"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/ReaderTools.kt",
+   "name": "bio-confirm"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Security.kt",
+   "name": "signature"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Security.kt",
+   "name": "tracer"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Security.kt",
+   "name": "maps"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Security.kt",
+   "name": "xposed"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Security.kt",
+   "name": "dyn"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Security.kt",
+   "name": "schema:$name"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Security.kt",
+   "name": "keystore"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Security.kt",
+   "name": "enc-write-now"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Security.kt",
+   "name": "enc-write"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Security.kt",
+   "name": "enc-read"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Security.kt",
+   "name": "sums-load"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Security.kt",
+   "name": "keyring"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Security.kt",
+   "name": "keys-enc"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/SecurityAudit.kt",
+   "name": "perm"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/SecurityAudit.kt",
+   "name": "fix"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/SecurityAudit.kt",
+   "name": "sec-audit"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/SecurityAudit.kt",
+   "name": "sec-sig"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/SelfCheckScreen.kt",
+   "name": "selfcheck"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/SelfCheckScreen.kt",
+   "name": "bak-save"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/SelfCheckScreen.kt",
+   "name": "bak-read"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/SelfHeal.kt",
+   "name": "heal-screen"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/SelfHeal.kt",
+   "name": "heal-marker"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/SelfHeal.kt",
+   "name": "heal-read"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/SelfHeal.kt",
+   "name": "heal-marker-del"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/SelfHeal.kt",
+   "name": "poison-read"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/SelfHeal.kt",
+   "name": "poison-write"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/SelfHeal.kt",
+   "name": "poison-clear"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Store.kt",
+   "name": "store-write"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/Store.kt",
+   "name": "state-parse"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/ZadHaptic.kt",
+   "name": "haptic-enabled"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/ZadHaptic.kt",
+   "name": "haptic-fire"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/ZadWidget.kt",
+   "name": "widget-prayer"
+  },
+  {
+   "file": "app/src/main/java/com/zadmuslim/app2/ZadWidget.kt",
+   "name": "widget"
+  }
+ ],
+ "tree_sha256": "7fa20935cf088fa00c2e9b23de3781d21e0414cef927705f81687125b2886b81",
+ "v": 2
+}

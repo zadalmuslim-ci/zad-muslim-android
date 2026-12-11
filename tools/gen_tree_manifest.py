@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""يكتب tools/TREE_MANIFEST.txt من الشجرة كما هي فعلًا.
+
+TREE_MANIFEST.txt is the audit list of every file in the tree with its sha256, one line each:
+    <sha256>  ./<path relative to the tree root>
+It had no writer, so it drifted: the committed copy still listed files that were deleted months
+of work ago (seven old adhan .opus names, gap252.pack, zadlib_*.pack, keys.bin, archive/fat/*).
+A stale manifest is worse than no manifest, because it looks like evidence.
+
+Scope: every file under --tree, minus build outputs and caches (--exclude to add, --keep-cache
+to put them back). Sorted by path with a plain byte sort, so the output is stable across runs
+and machines and a real change shows up as one changed line.
+
+Usage:
+    python3 tools/gen_tree_manifest.py                     # rewrite tools/TREE_MANIFEST.txt
+    python3 tools/gen_tree_manifest.py --check             # exit 1 if the file is stale, write nothing
+    python3 tools/gen_tree_manifest.py --tree DIR --out FILE
+"""
+import argparse, hashlib, os, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+OUT = os.path.join(HERE, 'TREE_MANIFEST.txt')
+# Build outputs and caches: they are regenerated, they change on every build, and they are not
+# part of what a reviewer audits. The old copy listed .kotlin/errors/*.log, which is exactly the
+# churn this list does not need.
+DEFAULT_EXCLUDE = ('.git', '.gradle', '.kotlin', '.idea', 'build', '__pycache__')
+
+
+def sha(p):
+    h = hashlib.sha256()
+    with open(p, 'rb') as f:
+        for b in iter(lambda: f.read(1 << 20), b''):
+            h.update(b)
+    return h.hexdigest()
+
+
+def walk(root, exclude):
+    out = []
+    for dp, dirs, files in os.walk(root):
+        dirs[:] = sorted(d for d in dirs if d not in exclude)
+        for f in files:
+            full = os.path.join(dp, f)
+            if os.path.islink(full):
+                continue
+            rel = os.path.relpath(full, root).replace(os.sep, '/')
+            out.append((rel, full))
+    return out
+
+
+def render(root, exclude, self_path=None):
+    # The manifest is not a row in itself: its own hash would be the hash of the previous version,
+    # so --check could never come back in step. Excluded, and said out loud here.
+    self_abs = os.path.abspath(self_path) if self_path else None
+    rows = [('%s' % rel, sha(full)) for rel, full in walk(root, exclude)
+            if os.path.abspath(full) != self_abs]
+    rows.sort()
+    return ''.join('%s  ./%s\n' % (h, rel) for rel, h in rows)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--tree', default=ROOT)
+    ap.add_argument('--out', default=OUT)
+    ap.add_argument('--check', action='store_true', help='compare only; write nothing')
+    ap.add_argument('--exclude', action='append', default=[],
+                    help='extra directory name to skip (repeatable)')
+    ap.add_argument('--keep-cache', action='store_true', help='also list .gradle/.kotlin/.idea')
+    a = ap.parse_args()
+    exclude = set(DEFAULT_EXCLUDE) | set(a.exclude)
+    if a.keep_cache:
+        exclude -= {'.gradle', '.kotlin', '.idea'}
+    body = render(os.path.abspath(a.tree), exclude, a.out)
+    if a.check:
+        try:
+            cur = open(a.out, encoding='utf-8').read()
+        except OSError:
+            print('STALE: %s is missing' % a.out)
+            return 1
+        if cur == body:
+            print('IN STEP: %s (%d lines)' % (a.out, body.count('\n')))
+            return 0
+        old = set(cur.split('\n'))
+        new = set(body.split('\n'))
+        for line in sorted(new - old)[:10]:
+            print('  + ' + line)
+        for line in sorted(old - new)[:10]:
+            print('  - ' + line)
+        print('STALE: %s (%d -> %d lines)' % (a.out, cur.count('\n'), body.count('\n')))
+        return 1
+    with open(a.out, 'w', encoding='utf-8') as f:
+        f.write(body)
+    print('WROTE %s (%d lines)' % (a.out, body.count('\n')))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

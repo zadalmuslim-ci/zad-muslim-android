@@ -1,0 +1,28 @@
+# حجم أصول app/src/main/assets (ميجا) — الأصول نفسها مش في الأرشيف، دي خريطتها
+28K	app/src/main/assets/content_manifest.txt
+36K	app/src/main/assets/content1.js
+40K	app/src/main/assets/content3.js
+40K	app/src/main/assets/dua_jami107.js
+44K	app/src/main/assets/had_arbaeen.js
+76K	app/src/main/assets/screens_snap.json
+144K	app/src/main/assets/azkar.js
+144K	app/src/main/assets/emergency_v3.json
+156K	app/src/main/assets/quran_pages.json
+176K	app/src/main/assets/bzj_index.js
+228K	app/src/main/assets/bid_index.js
+328K	app/src/main/assets/oi_books.json
+416K	app/src/main/assets/LICENSES.txt
+476K	app/src/main/assets/asd_index.js
+548K	app/src/main/assets/bz_index.js
+680K	app/src/main/assets/bzd_index.js
+1.4M	app/src/main/assets/quran.js
+1.5M	app/src/main/assets/bzn_index.js
+1.5M	app/src/main/assets/riyad.js
+2.6M	app/src/main/assets/oi_new6.pack
+4.3M	app/src/main/assets/fonts
+8.7M	app/src/main/assets/fatawa_plain.pack
+19M	app/src/main/assets/oi_index.js
+27M	app/src/main/assets/data
+86M	app/src/main/assets/vol
+
+إجمالي: 153M

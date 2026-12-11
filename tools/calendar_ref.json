@@ -1,0 +1,56 @@
+{
+ "measured_at": "2026-12-10",
+ "counts": {
+  "HIJRI": {
+   "ok": 1080,
+   "bad": 0
+  },
+  "COPTIC_THOUT": {
+   "ok": 200,
+   "bad": 0
+  },
+  "COPTIC_XMAS": {
+   "ok": 200,
+   "bad": 0
+  },
+  "COPTIC_RT": {
+   "ok": 36525,
+   "bad": 0
+  },
+  "EGYPT_YEARLEN": {
+   "ok": 3000,
+   "bad": 0
+  },
+  "EGYPT_RT": {
+   "ok": 36865,
+   "bad": 0
+  },
+  "HIERO": {
+   "ok": 99999,
+   "bad": 0
+  }
+ },
+ "files": {
+  "Coptic.kt": {
+   "path": "core/src/main/kotlin/zadcore/Coptic.kt",
+   "sha256": "7b24aae2e55b59411e3776e8001145c9539b3ee9bd12a705f31266c3840ce12a"
+  },
+  "Egyptian.kt": {
+   "path": "core/src/main/kotlin/zadcore/Egyptian.kt",
+   "sha256": "407d8596cc8377142d7f2256f4ce161234afb8e7fe87cb98703afee79aa73ea6"
+  },
+  "Hieroglyphs.kt": {
+   "path": "app/src/main/java/com/zadmuslim/app2/Hieroglyphs.kt",
+   "sha256": "5a2ef0cf7b6fe3e6326bd941d09b3c00ac2ba0dabc85fffd2b43bb96466d25ac"
+  },
+  "Data.kt": {
+   "path": "core/src/main/kotlin/zadcore/Data.kt",
+   "sha256": "f89a0ff1e7321e5f0e73ba9e16c392274631321ad9883ae873c01bfe1461f735"
+  },
+  "hijri.js": {
+   "path": "app/src/main/assets/hijri.js",
+   "sha256": "7b8356df83890d74b69e7f22edf9e2beb7efc28706019c6718c315e4b872c82f"
+  }
+ },
+ "harness": "tools/calendar_ref/CalendarRef.kt"
+}

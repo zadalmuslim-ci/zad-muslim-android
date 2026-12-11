@@ -1,0 +1,383 @@
+/* © زاد المسلم · 2026 */
+package com.zadmuslim.app2
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import zadcore.search.SearchHit
+import zadcore.search.SearchResult
+import zadcore.search.Snippet
+
+/**
+ * بحث واحد في كل حاجة: كتب المكتبة (٣١٦ كتابًا) + محتوى التطبيق المشحون.
+ *
+ * التبويب الأول **بحث الكتب**: محرك [CorpusSearchIndex] بيرجّع الفقرة نفسها — اسم الكتاب، الجزء، رقم الفقرة،
+ * ومقتطف حوالي أول كلمة مطابقة بتلوين. الضغط على نتيجة بيفتح الموضع: الفقرة كاملة بحروفها وتشكيلها في
+ * سياقها (اللي قبلها واللي بعدها)، ومنه زرار «افتح في المكتبة».
+ *
+ * التبويب التاني هو البحث القديم في محتوى التطبيق ([ZadIndex]) زي ما كان — ما اتغيّرش، ومكانه جنب الجديد
+ * عشان المستخدم ما يفقدش حاجة كان بيستخدمها.
+ *
+ * كل البحث والبناء على خيوط خلفية: الشاشة بترسم الحالة اللي وصلت (بجهّز/بدوّر/عدد النتايج)، ومفيش قراءة
+ * ٣٠٠ ميجا ولا فك ضغط جزء على الـmain.
+ */
+@Composable
+fun UnifiedSearchScreen() {
+    val d = ZadIdentity.current
+    val p = zadPalette(d)
+    var tab by remember { mutableIntStateOf(0) }
+    var q by remember { mutableStateOf("") }
+
+    // فهرس الكتب: بيبدأ مرة واحدة، وبيستنى نص فهرس المكتبة (١٩ ميجا) لو لسه بيتقرأ.
+    LaunchedEffect(Unit) {
+        var js = Assets.oiIndexOrStart()
+        var spins = 0
+        while (js.isEmpty() && spins < 150) {
+            delay(100)
+            js = Assets.oiIndexOrStart()
+            spins++
+        }
+        withContext(Dispatchers.IO) { CorpusSearchIndex.ensure(Oi.load(Assets.oi), js) }
+    }
+
+    // بحث الكتب
+    var corpusResult by remember { mutableStateOf<SearchResult?>(null) }
+    var corpusBusy by remember { mutableStateOf(false) }
+    var open by remember { mutableStateOf<SearchHit?>(null) }
+    var openLines by remember { mutableStateOf<List<String>?>(null) }
+    val indexState = CorpusSearchIndex.state
+    LaunchedEffect(q, tab, indexState) {
+        if (tab != 0) return@LaunchedEffect
+        if (q.trim().length < 2 || indexState !is CorpusSearchIndex.State.Ready) {
+            corpusResult = null; corpusBusy = false; return@LaunchedEffect
+        }
+        corpusBusy = true
+        corpusResult = withContext(Dispatchers.IO) { runCatching { CorpusSearchIndex.search(q) }.getOrNull() }
+        corpusBusy = false
+    }
+    // نص الفصل بيتقرأ من الحزمة على خيط خلفي وقت فتح الموضع بس (فك ضغط جزء مش شغل الـmain).
+    LaunchedEffect(open) {
+        val h = open
+        openLines = if (h == null) null else withContext(Dispatchers.IO) { runCatching { CorpusSearchIndex.sectionLines(h.doc) }.getOrNull() }
+    }
+
+    // البحث القديم في محتوى التطبيق
+    var ready by remember { mutableStateOf(false) }
+    var appBusy by remember { mutableStateOf(false) }
+    var results by remember { mutableStateOf<List<ZadIndex.Result>>(emptyList()) }
+    var searched by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        withContext(Dispatchers.IO) { runCatching { ZadIndex.ensure() } }
+        ready = true
+    }
+    LaunchedEffect(q, ready, tab) {
+        if (tab != 1) return@LaunchedEffect
+        if (!ready || q.trim().length < 2) { results = emptyList(); searched = false; appBusy = false; return@LaunchedEffect }
+        appBusy = true
+        results = withContext(Dispatchers.IO) { runCatching { ZadIndex.search(q) }.getOrDefault(emptyList()) }
+        searched = true
+        appBusy = false
+    }
+
+    LazyColumn(
+        Modifier.fillMaxSize().testTag("unified_screen"),
+        contentPadding = PaddingValues(bottom = dockReserve()),
+    ) {
+        val hit = open
+        if (hit != null) {
+            positionView(hit, corpusResult?.terms ?: emptyList(), openLines, d, p, onBack = { open = null })
+            return@LazyColumn
+        }
+        item(key = "t") {
+            ZadLargeTitle(
+                "بحث شامل", d, p, tag = "unified_title",
+                // الأرقام من السجل نفسه: كل مصدر وكل شاشة بيتسجّلوا في مكان واحد، والشاشة دي بتقرا منه.
+                sub = "${ar("${ZadIndex.labels().size}")} مصدر محتوى · ${ar("${ZadIndex.screenCount()}")} شاشة — كلهم في فهرس واحد",
+            )
+        }
+        item(key = "tabs") { UnifiedTabs(tab) { tab = it } }
+        item(key = "f") {
+            OutlinedTextField(
+                value = q,
+                onValueChange = { q = it },
+                singleLine = true,
+                label = { Text(if (tab == 0) "اكتب كلمة أو جملة تدوّر بيها في الكتب" else "اكتب كلمة أو جزء من جملة") },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 18.dp, vertical = 8.dp)
+                    .testTag("unified_field"),
+            )
+        }
+        if (tab == 0) {
+            item(key = "cstatus") { CorpusStatus(q, corpusBusy, corpusResult, indexState, p) }
+            val r = corpusResult
+            if (r != null) {
+                items(r.hits.size) { i ->
+                    val h = r.hits[i]
+                    CorpusHitCard(h, r, i, d, p) { open = h }
+                }
+            }
+        } else {
+            item(key = "status") {
+                val total = results.sumOf { it.total }
+                Text(
+                    when {
+                        !ready -> "بجهّز الفهرس…"
+                        appBusy -> "بدوّر…"
+                        q.trim().length < 2 -> "اكتب حرفين على الأقل"
+                        searched && total == 0 -> "مفيش نتيجة في ${ar("${ZadIndex.labels().size}")} مصدر"
+                        searched -> "${ar("$total")} نتيجة في ${ar("${results.size}")} مصدر"
+                        else -> ""
+                    },
+                    color = p.inkMuted,
+                    fontSize = 13.sp,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp).testTag("unified_status"),
+                )
+            }
+            var gi = 0
+            for (r in results) {
+                val g = gi++
+                item(key = "src_$g") {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(r.source, color = p.primary, fontSize = 15.sp, modifier = Modifier.testTag("unified_src_$g"))
+                        Text("  ·  ${ar("${r.total}")} نتيجة", color = p.inkMuted, fontSize = 12.sp)
+                        Spacer(Modifier.weight(1f))
+                        Text(
+                            "افتح القسم",
+                            color = p.primary,
+                            fontSize = 12.sp,
+                            modifier = Modifier
+                                .zadClickable { Nav.go(r.route, 1) }
+                                .padding(horizontal = 6.dp, vertical = 4.dp)
+                                .testTag("unified_open_$g"),
+                        )
+                    }
+                }
+                val hits = r.hits
+                items(hits.size) { i ->
+                    val h = hits[i]
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 5.dp)
+                            .background(p.raised, zadShape(d, 18))
+                            .border(1.dp, p.border, zadShape(d, 18))
+                            .zadClickable { Nav.go(h.route, h.routeArg) }
+                            .padding(horizontal = 14.dp, vertical = 12.dp)
+                            .testTag("unified_hit_${g}_$i"),
+                    ) {
+                        if (h.title.isNotEmpty()) {
+                            Text(h.title, color = p.primary, fontSize = 12.sp)
+                            Spacer(Modifier.height(4.dp))
+                        }
+                        Text(h.text, color = p.ink, fontSize = 16.sp, lineHeight = 30.sp, maxLines = 6)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** التبويبان: كتب المكتبة · محتوى التطبيق. نفس طابع تبويبات المكتبة (نص + خط تحت المختار). */
+@Composable
+private fun UnifiedTabs(tab: Int, onPick: (Int) -> Unit) {
+    val accent = zadPalette().primary
+    val ink = zadPalette().ink
+    val labels = listOf("كتب المكتبة", "محتوى التطبيق")
+    Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        labels.forEachIndexed { i, label ->
+            Column(Modifier.testTag("unified_tab_$i")) {
+                ZadTextButton({ onPick(i) }, Modifier.testTag("unified_tab_btn_$i")) {
+                    Text(label, fontSize = Type.label, color = if (i == tab) accent else ink.copy(alpha = 0.70f))
+                }
+                Spacer(
+                    Modifier.fillMaxWidth().height(if (i == tab) 2.dp else 1.dp)
+                        .background(if (i == tab) accent else ink.copy(alpha = 0.12f))
+                        .testTag("unified_tab_rule_$i")
+                )
+            }
+        }
+    }
+}
+
+/** سطر حالة فهرس الكتب: بجهّز كام كتاب / الفهرس جاهز بكام فقرة / مفيش تطابق / تطابق جزئي. */
+@Composable
+private fun CorpusStatus(q: String, busy: Boolean, r: SearchResult?, st: CorpusSearchIndex.State, p: ZadIdentity.Palette) {
+    val line = when {
+        st is CorpusSearchIndex.State.Idle || st is CorpusSearchIndex.State.Building || st is CorpusSearchIndex.State.Failed ->
+            CorpusSearchIndex.statusLine()
+        busy -> "بدوّر…"
+        q.trim().length < 2 -> "اكتب حرفين على الأقل · " + CorpusSearchIndex.statusLine()
+        r == null -> CorpusSearchIndex.statusLine()
+        r.total == 0 -> "مفيش فقرة فيها " + r.terms.joinToString(" ")
+        r.partial -> "مفيش فقرة فيها كل الكلمات. أقرب ${ar("${r.hits.size}")} نتيجة" +
+            (if (r.missing.isEmpty()) "" else " · مش موجودة: " + r.missing.joinToString("، ")) +
+            " · ${ar("${r.ms}")} مللي ثانية"
+        else -> "${ar("${r.total}")} فقرة · ${ar("${r.ms}")} مللي ثانية"
+    }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp)) {
+        Text(line, color = p.inkMuted, fontSize = 13.sp, modifier = Modifier.testTag("unified_corpus_status"))
+        if (st is CorpusSearchIndex.State.Ready && st.capped) {
+            Text(
+                "الفهرس وقف عند سقف الذاكرة (${ar("${st.books}")} من ${ar("${st.total}")} كتابًا) — البحث بيغطي اللي اتفهرس.",
+                color = p.inkMuted, fontSize = 11.sp, modifier = Modifier.testTag("unified_corpus_capped"),
+            )
+        }
+    }
+}
+
+/** نتيجة واحدة: الكتاب والجزء ورقم الفقرة، والمقتطف بتلوين الكلمات المطابقة. */
+@Composable
+private fun CorpusHitCard(
+    h: SearchHit,
+    r: SearchResult,
+    i: Int,
+    d: ZadIdentity.Direction,
+    p: ZadIdentity.Palette,
+    onClick: () -> Unit,
+) {
+    val book = CorpusSearchIndex.bookName(h.book)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 5.dp)
+            .background(p.raised, zadShape(d, 18))
+            .border(1.dp, p.border, zadShape(d, 18))
+            .zadClickable(onClick = onClick)
+            .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
+            .padding(horizontal = 14.dp, vertical = 12.dp)
+            .testTag("unified_corpus_hit_$i"),
+    ) {
+        Text(
+            "$book · الجزء ${ar("${h.volume}")} · الفقرة ${ar("${h.line + 1}")}" +
+                if (r.partial) " · ${ar("${h.matched}")} من ${ar("${r.terms.size}")} كلمة" else "",
+            color = p.primary, fontSize = 12.sp,
+            modifier = Modifier.testTag("unified_corpus_src_$i"),
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            highlighted(h.snippet, h.ranges, p.primary, p.ink),
+            color = p.ink, fontSize = 16.sp, lineHeight = 28.sp,
+            modifier = Modifier.testTag("unified_corpus_text_$i"),
+        )
+    }
+}
+
+/** نص واحد مع تلوين الكلمات المطابقة (المدى محسوب على النص المعروض نفسه). */
+private fun highlighted(text: String, ranges: List<IntRange>, accent: Color, ink: Color): AnnotatedString =
+    buildAnnotatedString {
+        var at = 0
+        for (rg in ranges) {
+            val a = rg.first.coerceIn(0, text.length)
+            val b = (rg.last + 1).coerceIn(a, text.length)
+            if (a < at) continue
+            if (a > at) append(text.substring(at, a))
+            withStyle(SpanStyle(background = accent.copy(alpha = 0.22f), color = ink, fontWeight = FontWeight.Medium)) {
+                append(text.substring(a, b))
+            }
+            at = b
+        }
+        if (at < text.length) append(text.substring(at))
+    }
+
+/**
+ * الموضع: الفقرة اللي النتيجة جت منها كاملة، واللي قبلها واللي بعدها باهتين، عشان المستخدم يشوف الكلام في سياقه
+ * قبل ما يقرر يفتح الكتاب. الزرار بيودّي على المكتبة (الكتاب نفسه)، والرجوع بيرجّع النتايج زي ما كانت.
+ *
+ * [lines] هي سطور الفصل زي ما القارئ بيعرضها، وبتتقرأ بره الـcomposition على خيط خلفي.
+ */
+private fun LazyListScope.positionView(
+    h: SearchHit,
+    terms: List<String>,
+    lines: List<String>?,
+    d: ZadIdentity.Direction,
+    p: ZadIdentity.Palette,
+    onBack: () -> Unit,
+) {
+    item(key = "pos_head") {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp)) {
+            ZadTextButton(onBack, Modifier.testTag("unified_pos_back")) { Text("رجوع للنتائج") }
+            Text(
+                CorpusSearchIndex.bookName(h.book) + " · الجزء " + ar("${h.volume}") + " · الفقرة " + ar("${h.line + 1}"),
+                color = p.primary, fontSize = 13.sp, modifier = Modifier.testTag("unified_pos_title"),
+            )
+        }
+    }
+    if (lines == null) {
+        item(key = "pos_missing") {
+            Text(
+                "بقرأ نص الموضع من الحزمة…",
+                color = p.inkMuted,
+                modifier = Modifier.padding(20.dp).testTag("unified_pos_missing"),
+            )
+        }
+        return
+    }
+    val at = h.line.coerceIn(0, (lines.size - 1).coerceAtLeast(0))
+    val from = (at - 2).coerceAtLeast(0)
+    val to = (at + 2).coerceAtMost(lines.size - 1)
+    items(to - from + 1) { k ->
+        val i = from + k
+        val isTarget = i == at
+        // المدى بيتحسب على السطر كامل (مدايات المقتطف محسوبة على المقتطف، مش على السطر).
+        val marks = if (isTarget) Snippet.ranges(lines[i], terms) else emptyList()
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+            Text(
+                if (isTarget) highlighted(lines[i], marks, p.primary, p.ink) else AnnotatedString(lines[i]),
+                color = if (isTarget) p.ink else p.inkMuted.copy(alpha = 0.75f),
+                fontSize = if (isTarget) 17.sp else 15.sp,
+                lineHeight = 30.sp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(if (isTarget) p.raised else p.surface, zadShape(d, 16))
+                    .border(1.dp, if (isTarget) p.border else p.surface, zadShape(d, 16))
+                    .padding(horizontal = 14.dp, vertical = 10.dp)
+                    .testTag(if (isTarget) "unified_pos_text" else "unified_pos_ctx_$k"),
+            )
+        }
+    }
+    item(key = "pos_open") {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp)) {
+            ZadTextButton({ Nav.go("library", 1) }, Modifier.testTag("unified_pos_library")) {
+                Text("افتح في المكتبة", color = p.primary)
+            }
+        }
+    }
+}

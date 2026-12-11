@@ -1,0 +1,43 @@
+{
+  "measured_at": "2026-12-11T08:12:23",
+  "source": "/tmp/sp_second.tsv",
+  "method_note": "زمن أول رسم لكل شاشة في نفس العملية (pass واحد). أول رسم فيه تحميل كود/أيقونات الشاشة أول مرة، فالأرقام دي للترتيب والمقارنة قبل/بعد؛ الرقم المستقر لشاشة = الرسم التاني (rig/ScreenPerfTest بيسجّله في ms_second).",
+  "device_measured": false,
+  "startup_ms": null,
+  "startup_note": "غير مقيس في هذا الملف — من tools/perf_device.sh (am start -W)",
+  "mushaf_first_open_ms": null,
+  "mushaf_note": "غير مقيس في هذا الملف",
+  "screens_measured": 85,
+  "screen_ms_median": 33,
+  "screen_ms_p95": 135,
+  "heap_peak_mb": null,
+  "heap_note": "غير مقيس في هذا الملف",
+  "needs_device": [
+    "startup_ms",
+    "mushaf_first_open_ms",
+    "heap_peak_mb"
+  ],
+  "needs_device_note": "بيتقاس على جهاز حقيقي: tools/perf_device.sh (am start -W · logcat Displayed · dumpsys meminfo)",
+  "top5": [
+    {
+      "id": "settings",
+      "ms": 271
+    },
+    {
+      "id": "quran",
+      "ms": 173
+    },
+    {
+      "id": "datecalc",
+      "ms": 169
+    },
+    {
+      "id": "whereAmI",
+      "ms": 155
+    },
+    {
+      "id": "textStats",
+      "ms": 149
+    }
+  ]
+}

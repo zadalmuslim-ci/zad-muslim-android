@@ -1,0 +1,125 @@
+/* © زاد المسلم · 2026 */
+package com.zadmuslim.app2
+
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.semantics.unclippedBoundsInRoot
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * القياس المرئى على جهاز/محاكى حقيقى — الحاجات اللى مفيش رقم ليها من المصدر.
+ *
+ * بيفتح كل شاشة مسجّلة من الرئيسية نفسها (مش بيبنى محتوى بالإيد)، وبعد ما الشاشة تستقر بيقيس:
+ *  1. القص: عقدة نص حجمها غير المقصوص أكبر من حجمها المرسوم (unclippedBounds > bounds) عند مقياس الخط الحالى.
+ *  2. التراكب/الخروج: أى عقدة حدودها برّه جذر الشاشة.
+ *  3. اللمس: كل عقدة عليها OnClick وأصغر بُعد ليها أقل من ٤٨dp.
+ *  4. RTL: اتجاه التخطيط للجذر لازم Rtl، وزرار «الرئيسية» لازم يكون فى النص اليمين.
+ *  5. عطل: وجود تاج screen_body_fallback معناه الشاشة رمت استثناء.
+ *
+ * مقياس الخط بيتغيّر من إعدادات الجهاز (٤ تشغيلات: ٨٥٪ · ١٠٠٪ · ١٣٠٪ · ٢٠٠٪)، ومقاس الشاشة من
+ * `adb shell wm size`. الاختبار بيكتب CSV فى build/reports/zad-live-sweep.csv عشان الـCI يقارن الأرقام.
+ *
+ * محتاج فى app/build.gradle.kts (مش متعدّل هنا): testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+ * وandroidTestImplementation("androidx.compose.ui:ui-test-junit4") وandroidx.test.ext:junit.
+ */
+@RunWith(AndroidJUnit4::class)
+class ZadLiveSweepTest {
+
+    @get:Rule val rule = createAndroidComposeRule<MainActivity>()
+
+    private val rows = ArrayList<String>()
+    private var density = 1f
+    private var fontScale = 1f
+    private var rootW = 0f
+    private var rootH = 0f
+    private var rootCx = 0f
+
+    private fun walk(n: SemanticsNode, out: MutableList<SemanticsNode>) {
+        out.add(n)
+        n.children.forEach { walk(it, out) }
+    }
+
+    private fun isText(n: SemanticsNode) = n.config.getOrNull(SemanticsProperties.Text)?.isNotEmpty() == true
+
+    /** يقيس الشاشة المفتوحة حالياً ويرجّع (قص, خروج, لمس, اتجاه) */
+    private fun measure(screen: String) {
+        val all = ArrayList<SemanticsNode>()
+        walk(rule.onRoot().fetchSemanticsNode(), all)
+        var clipped = 0; var out = 0; var small = 0; var clickables = 0
+        for (n in all) {
+            val b = n.boundsInRoot; val u = n.unclippedBoundsInRoot
+            if (isText(n) && (u.height > b.height + 1f || u.width > b.width + 1f)) clipped++
+            if (b.right > rootW + 1f || b.bottom > rootH + 1f || b.left < -1f || b.top < -1f) out++
+            if (n.config.getOrNull(SemanticsActions.OnClick) != null) {
+                clickables++
+                val w = b.width / density; val h = b.height / density
+                if (w < 48f || h < 48f) small++
+            }
+        }
+        val back = rule.onNodeWithTag("back_home").fetchSemanticsNode().boundsInRoot
+        val backOnRight = back.left >= rootCx
+        val threw = rule.onAllNodesWithTag("screen_body_fallback").fetchSemanticsNodes().isNotEmpty()
+        rows.add("$screen,$fontScale,$density,$clipped,$out,$small,$clickables,${if (backOnRight) 1 else 0},${if (threw) 1 else 0}")
+    }
+
+    @Test fun everyRegisteredScreenIsMeasuredOnThisDevice() {
+        rule.waitUntil(timeoutMillis = 120_000) {
+            rule.onAllNodesWithTag("home_scroller").fetchSemanticsNodes().isNotEmpty() ||
+                rule.onAllNodesWithTag("load_failed").fetchSemanticsNodes().isNotEmpty()
+        }
+        assertTrue("الشاشة الرئيسية ما فتحتش: البيانات مش محمّلة",
+            rule.onAllNodesWithTag("home_scroller").fetchSemanticsNodes().isNotEmpty())
+
+        val rootNode = rule.onRoot().fetchSemanticsNode()
+        density = rootNode.layoutInfo.density.density
+        fontScale = rootNode.layoutInfo.fontScale
+        rootW = rootNode.boundsInRoot.width; rootH = rootNode.boundsInRoot.height; rootCx = rootW / 2f
+
+        assertEquals("اتجاه التخطيط لازم Rtl لكل التطبيق", LayoutDirection.Rtl, rootNode.layoutInfo.layoutDirection)
+
+        val only = System.getProperty("zad.screens")?.split(',')?.filter { it.isNotBlank() }
+        val defs = Registry.all().filter { only == null || it.id in only }
+        rows.add("screen,font_scale,density,clipped_text,outside_root,small_touch,clickables,back_on_right,body_threw")
+
+        for (d in defs) {
+            rule.onNodeWithTag("home_scroller").performScrollToNode(hasTestTag("home_" + d.id))
+            rule.onNodeWithTag("home_" + d.id).performClick()
+            rule.waitForIdle()
+            measure(d.id)
+            rule.onNodeWithTag("back_home").performClick()
+            rule.waitForIdle()
+        }
+
+        val out = File("build/reports"); out.mkdirs()
+        File(out, "zad-live-sweep.csv").writeText(rows.joinToString("\n") + "\n")
+
+        val bad = rows.drop(1).map { it.split(',') }
+        val clipped = bad.sumOf { it[3].toInt() }
+        val outside = bad.sumOf { it[4].toInt() }
+        val small = bad.sumOf { it[5].toInt() }
+        val threw = bad.sumOf { it[8].toInt() }
+        val flipped = bad.count { it[7] == "0" }
+        println("ZAD_LIVE screens=${defs.size} font_scale=$fontScale clipped=$clipped outside=$outside small_touch=$small threw=$threw back_not_on_right=$flipped")
+        assertEquals("نص مقصوص على $clipped عقدة", 0, clipped)
+        assertEquals("عقد برّه الجذر: $outside", 0, outside)
+        assertEquals("هدف لمس أقل من ٤٨dp: $small", 0, small)
+        assertEquals("شاشة رمت استثناء: $threw", 0, threw)
+        assertEquals("شاشة مقلوبة (الرجوع مش على اليمين): $flipped", 0, flipped)
+    }
+}

@@ -1,0 +1,51 @@
+/* © زاد المسلم · 2026 */
+package com.zadmuslim.app2
+
+import java.io.File
+import org.junit.Assert.*
+import org.junit.Test
+
+/**
+ * BehaviorTestPerScreen ratchet. A screen has a behaviour test only when it appears here with a real
+ * test method in UiTest.kt that interacts and checks the result. Opening alone does not count.
+ * Rule: no registered screen may be added without a behaviour test; the uncovered count may only fall.
+ */
+class BehaviorCoverageTest {
+    private val behaviour = mapOf(
+        "surahSearch" to "surahSearchFilters", "qTour" to "qTourNext", "bookmarks" to "bookmarkSavedFromReader",
+        "duaJami" to "duaCategoryOpensItsItems", "emergency" to "emergencyListsLastEntryFromData", "cities" to "citiesListsLastCityFromData", "qisas" to "qisasItemOpensItsBody", "seerah" to "seerahItemOpensItsBody", "ulum" to "ulumItemOpensItsBody", "healthy" to "healthyItemOpensItsBody", "sunan" to "sunanItemOpensItsBody", "occasions" to "occasionsItemOpensItsBody", "riyad" to "riyadChapterOpensHadithAndText", "dalil" to "dalilStageOpensItemAndDetail", "selfcheck" to "selfCheckRunsThirtyCyclesAndShowsNumbers", "textStats" to "textStatsShowsTotalsFromData", "juzMap" to "juzMapReachesJuz30", "quran" to "quranListOpensReaderWithFirstVerse", "bidaya" to "bidayaVolumeSectionReaderFromRealPack", "asd" to "asdVolumeSectionReaderFromRealData", "bz" to "bzCategoryItemDetailFromRealData", "bzd" to "bzdCategoryItemDetailFromRealData", "bzj" to "bzjCategoryItemDetailFromRealData", "bzn" to "bznCategoryItemDetailFromRealData", "library" to "libraryBookSectionReaderFromRealPack", "kbank" to "kbankIndexShowsGroupsAndCounts", "about" to "aboutExplainsTheThreePermissions", "jumua" to "jumuaShowsNextFridayAndArmsTheAlarm", "sirpop139" to "sirpop139OpensTheLicensedFolkEpicWithWarning", "tafsirJalalayn" to "tafsirJalalaynOpensSurahAndAyah", "tafsirBaghawi" to "tafsirBaghawiOpensSurahAndAyah", "hisn" to "hisnChapterOpensItsTexts", "wd117" to "wd117ShowsEntriesFromWikidata", "wiki118" to "wiki118OpensArticleBodyFromData", "wikt120" to "wikt120ShowsWordDefinitions", "bukhari" to "bukhariKitBabHadithFromRealPack", "muslim" to "muslimKitBabHadithFromRealPack", "tirmidhi" to "tirmidhiKitBabHadithFromRealPack", "hijri" to "hijriShowsTodaysConvertedDateFromTheTable", "prayer" to "prayerShowsAllSixTimesFromTheCalculator", "wisdom" to "wisdomShowsTodaysEntryFromData", "asma" to "asmaListsAll99FromData", "azkar" to "azkarCategoryOpensItsItems", "surah" to "surahBehaviour", "mushaf" to "mushafBehaviour",
+        "tasbih" to "tasbihCountsUndoesAndResets", "calc" to "calcComputesAllFourOpsAndRejectsBadInput", "datecalc" to "dateCalcCountsDaysAndFlagsBadDate", "tools" to "toolsHubOpensEachOfItsFourTools", "qibla" to "qiblaShowsTheBearingComputedFromTheSavedCity",
+        "changelog" to "changelogShowsEveryVersionWithAllItsLines", "dedication" to "dedicationShowsTheFourFixedLinesExactly", "licenses" to "licensesListsEveryBookAndTheFontLicence", "guide" to "guideEverySectionPointsAtARealScreenAndOpensIt", "sources" to "sourcesListsEveryMuezzinWithItsLicenceStatusAndTheFatwaTerms", "tafsirMuyassar" to "tafsirMuyassarOpensSurahAndAyah", "tafsirMokhtasar" to "tafsirMokhtasarOpensSurahAndAyah",
+        "abudawud" to "abudawudKitBabHadithFromRealPack", "nasai" to "nasaiKitBabHadithFromRealPack", "ibnmajah" to "ibnmajahKitBabHadithFromRealPack", "malik" to "malikKitBabHadithFromRealPack", "darimi" to "darimiKitBabHadithFromRealPack", "ibnhibban" to "ibnhibbanKitBabHadithFromRealPack", "ibnkhuzaymah" to "ibnkhuzaymahKitBabHadithFromRealPack", "adabmufrad" to "adabmufradKitBabHadithFromRealPack", "tafsirSadi" to "tafsirSadiOpensSurahAndAyah",
+        "calendars" to "calendarsShowTodayInFourCalendarsAndTheDeclaredHolidays", "clockdate" to "clockDateManualOffsetAndMonthCorrection", "corpusImport" to "corpusImportOffersImportAndSkipClearsTheNeed", "emergencyCorner" to "emergencyCornerListsItsSectionsFromTheDataFile", "fiqhTopics" to "fiqhTopicsListsTopicsAndOpensABookFromThem", "muezzin" to "muezzinListsEveryVoiceAndSelectingOneMarksIt", "settings" to "settingsRowsOpenTheirScreensAndTheDirectionSwitchSticks", "themes22" to "themes22ListsAllThemesAndPickingOneChangesTheCurrentTheme",
+        "appIcons" to "appIconsListsTenAndPickingOneSticks",
+        "autostart" to "autostartShowsTheDetectedRomItsStepsAndReportsWhatHappened",
+        "hifz" to "hifzReviewAddsGradesAndClearsTheDueItem", "khatma" to "khatmaPlansThePortionAdvancesAndRefusesAnImpossibleTarget",
+        "onthisday" to "onThisDayShowsTodayEventWithItsSource", "facts" to "factsShowsAFactWithItsSourceAndNextChangesIt",
+        "takhrij" to "takhrijRefusesShortQueryAndSaysSo", "wird" to "wirdReviewOpensTheMushafAtTheSavedPage",
+        "askCalc" to "askCalcComputesACountAndRefusesTheUnknown",
+        "folkSira" to "folkSiraOffersOnlyCleanTextAndRefusesScans"
+    )
+    private val ui = File("src/test/java/com/zadmuslim/app2/UiTest.kt").readText()
+    // 2026-12-11: الشاشة الموصوفة بتتسجّل بـ`SpecRegistry.of("id")` كمان، وإلا هتتعدّ مش مسجّلة.
+    private val handSrc = File("src/main/java/com/zadmuslim/app2/Screens.kt").readText()
+    private val handIds = (Regex("ScreenDef\\(\"([a-zA-Z0-9]+)\"").findAll(handSrc).map { it.groupValues[1] } +
+        Regex("SpecRegistry\\.of\\(\"([a-zA-Z0-9_]+)\"\\)").findAll(handSrc).map { it.groupValues[1] }).toSet()
+
+    @Test fun everyMappedTestExistsAndMapsToARegisteredScreen() {
+        for ((id, t) in behaviour) { assertTrue("no screen $id", id in handIds); assertTrue("no test $t", Regex("fun $t\\(").containsMatchIn(ui)) }
+    }
+    @Test fun uncoveredHandScreensDoNotGrow() {
+        val uncovered = handIds - behaviour.keys
+        println("BEHAVIOR_COVERED=${behaviour.size} HAND_SCREENS=${handIds.size} HAND_UNCOVERED=${uncovered.size} baseline=${BASE_UNCOVERED} uncovered=${uncovered.sorted()}")
+        val grown = uncovered - BASE_UNCOVERED
+        assertTrue("uncovered hand screens grew by ${grown.size}: ${grown.sorted()}", grown.isEmpty())
+        assertTrue("covered fell", behaviour.size >= 22)
+    }
+    companion object {
+        /** الشاشات اللي لسه ملهاش تست سلوك، بالاسم مش بالعدد. أي شاشة جديدة من غير تست بتفشل. */
+        val BASE_UNCOVERED: Set<String> = setOf(
+            "answer", "ayahComplete", "ayahNow", "situation", "tafsirCompare", "whereAmI", "unifiedSearch",
+    "deeds", "talqeen",)
+    }
+}

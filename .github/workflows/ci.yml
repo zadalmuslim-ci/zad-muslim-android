@@ -1,0 +1,147 @@
+name: CI
+
+# Unit tests and the debug APK build run on GitHub's runners instead of the 2 GB local box.
+# The emulator smoke test is a separate workflow (emulator.yml) so it never burns minutes on a push.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core-tests:
+    name: ":core:test"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Unit tests (core)
+        run: gradle :core:test --no-daemon --stacktrace
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: core-test-results
+          path: |
+            core/build/test-results/test/*.xml
+            core/build/reports/tests/test/
+          if-no-files-found: ignore
+
+  app-unit-tests:
+    name: ":app:testDebugUnitTest (Robolectric)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      # The Robolectric suite reads the shipped assets (quran.js, the content packs, fonts).
+      # Without them the run fails for a missing-input reason, not a code reason, so it is skipped with a notice.
+      - name: Check that app/src/main/assets is in the repo
+        id: assets
+        run: |
+          if [ -f app/src/main/assets/quran.js ] && [ -f app/src/main/assets/fatawa_plain.pack ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=assets not in repo::app/src/main/assets is missing from this repository. :app:testDebugUnitTest needs it; skipping rather than reporting a false red."
+          fi
+
+      - name: Unit tests (app, Robolectric)
+        if: steps.assets.outputs.present == 'true'
+        run: gradle :app:testDebugUnitTest --no-daemon --stacktrace
+
+      - name: Upload test reports
+        if: always() && steps.assets.outputs.present == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-unit-test-results
+          path: |
+            app/build/test-results/testDebugUnitTest/*.xml
+            app/build/reports/tests/testDebugUnitTest/
+            app/build/test-out/
+          if-no-files-found: ignore
+
+  debug-apk:
+    name: "assembleDebug (APK)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      HAS_KEY: ${{ secrets.ZAD_KEYSTORE_B64 != '' && secrets.ZAD_STORE_PW != '' }}
+      ZAD_KEYSTORE_B64: ${{ secrets.ZAD_KEYSTORE_B64 }}
+      ZAD_STORE_PW: ${{ secrets.ZAD_STORE_PW }}
+      ZAD_STORE_FILE: ${{ github.workspace }}/.ci/keystore/zad-release.jks
+      ZAD_STORE_PASSWORD_FILE: ${{ github.workspace }}/.ci/keystore/store.pw
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      # The debug build is signed with the release certificate on purpose (the content packs are sealed to it),
+      # so the build refuses to package without it. The key lives in repository secrets, never in the tree.
+      - name: Write the release keystore from secrets
+        if: env.HAS_KEY == 'true'
+        run: |
+          mkdir -p .ci/keystore
+          printf '%s' "$ZAD_KEYSTORE_B64" | base64 -d > "$ZAD_STORE_FILE"
+          printf '%s' "$ZAD_STORE_PW" > "$ZAD_STORE_PASSWORD_FILE"
+          chmod 600 "$ZAD_STORE_FILE" "$ZAD_STORE_PASSWORD_FILE"
+
+      - name: Check assets and key are present
+        id: ready
+        run: |
+          ok=true
+          [ -f app/src/main/assets/quran.js ] || { echo "::warning title=assets missing::app/src/main/assets is not in this repo yet"; ok=false; }
+          [ "$HAS_KEY" = "true" ] || { echo "::warning title=keystore secret missing::ZAD_KEYSTORE_B64 / ZAD_STORE_PW are not set in repository secrets"; ok=false; }
+          echo "ok=$ok" >> "$GITHUB_OUTPUT"
+
+      - name: Build debug APK
+        if: steps.ready.outputs.ok == 'true'
+        run: gradle :app:assembleDebug -x testDebugUnitTest --no-daemon --stacktrace
+
+      - name: Upload APK
+        if: steps.ready.outputs.ok == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Report what was skipped
+        if: steps.ready.outputs.ok != 'true'
+        run: echo "::notice title=APK build skipped::missing $( [ -f app/src/main/assets/quran.js ] || echo 'assets' ) $( [ "$HAS_KEY" = "true" ] || echo 'keystore-secrets' )"

@@ -1,0 +1,377 @@
+{
+  "schema": "zad.proof_ledger/1",
+  "source_run": "/home/sandbox/zad/RESULTS/gates_run.json",
+  "tree_sha256": "379febc1694e43e3f2210e76f034887d7cce4ec229b2783d763435c23580e824",
+  "gate_count": 49,
+  "proven": 46,
+  "proven_by_fixture": 1,
+  "proven_by_fixture_gates": [
+    "G51"
+  ],
+  "open_debt": [
+    {
+      "id": "keyring-asset-param",
+      "file": "app/src/main/java/com/zadmuslim/app2/Security.kt:352",
+      "why": "KeyRing.load بقتبل اسم أصل باراميتر + certPin من برّه. التلات متصلين الحاليين حرفيين (Packs.kt:92 افتراضي · CryptoOpenTest.kt:38 و42 «keys.bin») فمفيش مسار حقن النهاردة، لكن الـKEK بيتحدد من certPin اللي جاي من برّه.",
+      "fix": "asset يبقى private const val · certPin يبقى @VisibleForTesting · والفتح يعدّي على assetVariants بدل نسخة رابعة من نفس المنطق",
+      "deferred_by": "المالك 2026-12-10 14:53: مؤجل لحد البناء الموقّع — تعديل مسار الـKEK قبله بيزود خطر بلا مكسب"
+    }
+  ],
+  "unproven_pass": 0,
+  "unproven_pass_gates": [],
+  "pending_gates": [],
+  "counts": {
+    "FAIL": 2,
+    "N/A": 0,
+    "PASS": 47,
+    "SKIP": 0,
+    "UNPROVEN": 0
+  },
+  "rows": [
+    {
+      "gate": "G1",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "الصلاحيات — perms=3 network=[]"
+    },
+    {
+      "gate": "G2",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "المكوّنات المكشوفة — exported_true=2 بلا permission=[]"
+    },
+    {
+      "gate": "G3",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "لا منبّه متكرر — setRepeating=0"
+    },
+    {
+      "gate": "G4",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "مسار المنبّه الدقيق — ناقص=[]"
+    },
+    {
+      "gate": "G5",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "V58 مصدر المواقيت — إحداثيات ثابتة=0 PrayerSettings.load=True"
+    },
+    {
+      "gate": "G6",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "V57 مؤقت فريد — مؤقت ثابت=0"
+    },
+    {
+      "gate": "G7",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "V56 init محمى — @Synchronized=True علم_داخلى=False"
+    },
+    {
+      "gate": "G8",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "V69 بلا !! — !!=0"
+    },
+    {
+      "gate": "G9",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "V86 decode آمن — decode_returns_nullable=True علم_التلف=True قراءات_خارج_الملف=1 ['Guard.kt']"
+    },
+    {
+      "gate": "G10",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "V60/V62 شاشات بلا cast — composables=106 تحويل_عارى=0 بلا_حماية=0 []"
+    },
+    {
+      "gate": "G11",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "V71 loadFailed مقروء — كتابات=2 قراءات=1"
+    },
+    {
+      "gate": "G12",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "V74 juz مفحوص — فهرسة_غير_مفحوصة=0"
+    },
+    {
+      "gate": "G13",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "V75 manifest فاضى — فحص_الفراغ=True فحص_سطر_بلا_مسافة=True"
+    },
+    {
+      "gate": "G14",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "Data.kt بلا فشل صامت — catch_فاضى=0 onError_موصول=True"
+    },
+    {
+      "gate": "G15",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "Hijri.table مفحوص — cast_غير_مفحوص=0"
+    },
+    {
+      "gate": "G16",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "V51 كل باك فى ready — سطور_ready=1 أولها=ready = BookPack.newReader != null && BookPack.fatawaReader != null"
+    },
+    {
+      "gate": "G17",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "V80 كل ملف له schema — ملفات=15 schemas=24 ناقص=0:"
+    },
+    {
+      "gate": "G18",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "V46 حدود الفهرس — quran_بلا_فحص=0 فلتر_الاستيراد=True"
+    },
+    {
+      "gate": "G19",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "صفر catch فاضى — catch_فاضى=0 []"
+    },
+    {
+      "gate": "G20",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "V45 وضعان للنسخة — ناقص=[]"
+    },
+    {
+      "gate": "G21",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "V76/V78 مانيفست إلزامى — ثابت_الرفض=True رفض_بلا_مانيفست=True تسجيل_الفشل=True مانيفست_اختيارى=False"
+    },
+    {
+      "gate": "G22",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "V47 كتابة على خيط منفصل — مواضع_كتابة_مباشرة=2 بلا_تفويض=0 · writeNow_مواضع=5 برّه_الجدول=0 · سقوف=[DisplayModes.kt=32, DisplayModes.kt=32, ReaderKit.kt=2048, ReaderKit.kt=2048, PrayerAlarms.kt=256]"
+    },
+    {
+      "gate": "G23",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "V73 أدوات الفحص مش متشحنة — ملفات_فيها_main=12 استثناء_في_البناء=True"
+    },
+    {
+      "gate": "G24",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "V59 قراءة الباك بتتحقق — مواضع_بلا_تحقق=[]"
+    },
+    {
+      "gate": "G25",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "V44 تحويل بالمنطقة الزمنية — جمع_حسابى=False تحويل_بالمنطقة=True"
+    },
+    {
+      "gate": "G26",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "V67 كاش شارد بلا سباق — حقلين_منفصلين=False زوج_واحد=True"
+    },
+    {
+      "gate": "G27",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "V89 باك مُتحقَّق ومُسجَّل — هاش_الباك=True تخطّى_الباك=False"
+    },
+    {
+      "gate": "G28",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "فهرس محسوب مفحوص — composables=106 فهرس_محسوب_بلا_فحص=0 []"
+    },
+    {
+      "gate": "G29",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "V89 مسار واحد للباكات — يقرا_من_DataStore_dir=True مسار_تانى=False"
+    },
+    {
+      "gate": "G35",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "ودجت معلن ومكمّل — ودجت=1 كلاس_ناقص=[] xml_ناقص=[] layout_ناقص=[] مراجع_ناقصة=[] نص_مكتوب_فى_xml=0"
+    },
+    {
+      "gate": "G30",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "الزجاج منفّذ — مستويات=[12, 20, 28] استخدام_فعلي=1 ['MainActivity.kt']"
+    },
+    {
+      "gate": "G33",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "القارئات مصمتة — قارئات=41 مصمتة · glassFor محكوم · host محكوم"
+    },
+    {
+      "gate": "G36",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "عدّاد البطارية دقيق — scheduledPrayers=PRAYERS.size capExact=True بند=capExact كاناري=محقون"
+    },
+    {
+      "gate": "G37",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "حاجز خطأ لكل شاشة — مسار_فتح=1 محمى=نعم عدّادان=نعم CrashGuard=مركّب"
+    },
+    {
+      "gate": "G38",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "سجل أخطاء داخلى بلا إنترنت — filesDir=True سقف=256KB/128KB قفل=نعم شبكة=لا"
+    },
+    {
+      "gate": "G39",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "فحص شامل ٣٠ دورة — 30=افتراضى score=رقمى زر=run_check عدّاد=sc_cycles"
+    },
+    {
+      "gate": "G40",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "حارس تسجيل قياس فتح وبحث (وجود النص، مش زمن) — SLOW_MS=ثابت فتح_الشاشة=مقيس البحث=مقيس"
+    },
+    {
+      "gate": "G41",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "checksum + إصلاح عند البدء — فحص_بصمة=نعم كتابة_الأصل=نعم تسجيل_الإصلاح=نعم"
+    },
+    {
+      "gate": "G42",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "صوت بترخيص توزيع — SCOPE=personal-use-only · published_artifacts=0 · صوت=14 مرخّص=2 استخدام_شخصى=12 الحالة=PERSONAL_USE_ONLY"
+    },
+    {
+      "gate": "G43",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "صفر هوية شخصية — هوية=0 [] رقم_الإهداء_خارج_الإهداء=0 []"
+    },
+    {
+      "gate": "G44",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "بوابة الأذان — مداخل=7 ملفات=7 مفتاح_فاضى=0 اسم_فاضى=0 مكرر=[] بلا_ملف=[] بلا_مدخل=[]"
+    },
+    {
+      "gate": "G45",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "تغطية الإصلاح الذاتي — خطر=20 محمى=20 بلا_حماية=0 []"
+    },
+    {
+      "gate": "G46",
+      "verdict": "FAIL",
+      "proof": "NOT_PASSING",
+      "reasons": [],
+      "detail": "بوابة التناغم: زمن مش وجود — غير مقيس: مفيش RESULTS/harmony_ledger.json — شغّل HarmonyProbe على جهاز"
+    },
+    {
+      "gate": "G47",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "بوابة البطارية: عدّاد كل مسبِّب استنزاف — منبهات=6 (exact=6 كلها في AlarmScheduler.kt · أسباب_مكتوبة=6) · إيقاظ_بلا_سبب=0 · wakelock=0 · خدمات=0 · receiver_في_المانيفست=4 · receiver_برمجي=0 · موقع=0 · حلقات_مقيدة=10 · poll<15د=0"
+    },
+    {
+      "gate": "G48",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "مصدر حقيقة واحد: facts.json ضد الواقع — facts=zad.facts/1 · أسماء_باك=4 · pins_مطابق=63 غايب=0 · corpus=zad_corpus.pack · integrity=app"
+    },
+    {
+      "gate": "G49",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "تستات: أرقام حرفية وفحص API على الحرف — تستات=137 · صفر رقم حرفي كبير · صفر فحص API على الحرف"
+    },
+    {
+      "gate": "G50",
+      "verdict": "PASS",
+      "proof": "PROVEN",
+      "reasons": [],
+      "detail": "كل pin بيتحل لملف موجود في assets — pins=63 محلول=63 (جذر=40 · vol=23 · data=0) · مش_محلول=0"
+    },
+    {
+      "gate": "G51",
+      "verdict": "PASS",
+      "proof": "PROVEN_BY_FIXTURE",
+      "reasons": [
+        "fixture: G51 FAIL — kt=0 tests=0 assets=0 pins=0 · سطح_فاضي (مقيس 2026-12-10) · mkdir -p /tmp/empty_tree && python3 tools/gates.py /tmp/empty_tree"
+      ],
+      "detail": "سطح القياس مش فاضي — kt=123 tests=137 assets=64 (جذر=38 · vol=24 · باقي=2) pins=63"
+    },
+    {
+      "gate": "G52",
+      "verdict": "FAIL",
+      "proof": "NOT_PASSING",
+      "reasons": [],
+      "detail": "كل أصل بيطلبه الكود بيتحل أو معلن pack-only — أسماء=42 محلول=35 pack-only=18 ديناميكي=3 عيل=1 · مش_محلول=1 ['screens_snap.json (src/app/src/main/java/com/zadmuslim/app2/MainActivity.kt:114 txtG())'] · عيل_ناقص=5 ['data/bid/bid16.js (مش في الأصول ولا في أي باك)', 'data/bid/bid17.js (مش في الأصول ولا "
+    }
+  ]
+}

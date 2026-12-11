@@ -1,0 +1,19 @@
+# سجل أزرار النص السفلي (G94) — سطر لكل موقع:  key|bottom|السبب   أو   key|exempt|السبب
+# key = اسم الملف:اسم الدالة. الشاشات الجديدة بتتضاف هنا، مش بتعدّل الأداة.
+#
+# صفوف الرومات الأربعتاشر في AutostartScreen صفوف ZadRow للقراءة والفتح — مش أزرار أساسية
+# (ZadFilledButton)، فمش داخلة في البوابة. الإجراء الأساسي في الشاشة واحد بس: «افتح إعدادات
+# التشغيل التلقائي»، وهو اللي مصنّف «تحت».
+
+CorpusImport.kt:CorpusImportScreen|bottom|زر الاستيراد بيقفل الشاشة — على الحافة السفلية
+SelfCheckScreen.kt:SelfCheckScreen|bottom|زر بدء الفحص بيقفل الخطوة — والتقرير بيتسكرول فوقه
+AutostartScreen.kt:AutostartScreen|bottom|زر «افتح إعدادات التشغيل التلقائي» بيقفل الخطوة — شريط سفلي فوق الدوك
+MainActivity.kt:LoadFailedScreen|exempt|شاشة فشل تحميل: رسالة قصيرة والزر معاها في نص الشاشة
+MainActivity.kt:ScreenQuarantined|exempt|شاشة عزل: رسالة قصيرة وزر واحد معاها
+MainActivity.kt:ContentNotReadyLine|exempt|كارت تحذير في الرئيسية — الزر جوه الكارت
+QuranScreens.kt:SurahScreen|exempt|تنقّل بين السور في آخر القائمة، بيتحرّك مع المحتوى
+KhatmaScreen.kt:KhatmaScreen|exempt|زر إنشاء الخطة بعد حقول النموذج، وزر التقدّم في عنصر قائمة
+HifzReviewScreen.kt:HifzReviewScreen|exempt|زر حفظ التقييم جوه عنصر المراجعة
+SpecScreen.kt:SpecBlockView|exempt|بلوك تشغيل جوه نموذج مواصفات
+TalqeenScreen.kt:TalqeenScreen|exempt|زر بعد الآية مباشرة في شاشة التلقين
+LegacyRoutes.kt:TasbihCounterScreen|exempt|عدّاد: الزر جوه مساحة الضغط المتكرّرة

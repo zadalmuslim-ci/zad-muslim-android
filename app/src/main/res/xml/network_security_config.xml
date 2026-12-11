@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- كل الاتصالات غير المشفّرة ممنوعة، ولا استثناء لأي نطاق. التطبيق لا يطلب INTERNET أصلاً؛
+     الملف يمنع أي مكتبة مضافة من فتح اتصال نصي صريح في المستقبل. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>

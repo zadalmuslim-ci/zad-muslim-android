@@ -1,0 +1,7 @@
+mode,words,words_parity,paras_shown,paras_source,font_sp,line_height,lh_ratio,ink,bg,contrast
+page,1547,1,9,40,16,26,1.62,ONPAGE,PAGE,
+scroll,1547,1,40,40,16,26,1.62,ONPAGE,PAGE,
+columns,1547,1,40,40,16,26,1.62,ONPAGE,PAGE,
+text,1547,1,40,40,19,34,1.79,ONPAGE,PAGE,
+night,1547,1,40,40,17,26,1.53,#EDEFEF,#14181C,15.46
+large,1547,1,40,40,22,34,1.55,ONPAGE,PAGE,

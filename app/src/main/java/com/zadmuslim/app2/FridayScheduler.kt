@@ -1,0 +1,104 @@
+/* © زاد المسلم · 2026 */
+package com.zadmuslim.app2
+
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import java.util.TimeZone
+
+/**
+ * بند ١٣٠ — تذكير سورة الكهف يوم الجمعة (قرار محمد 2026-12-05: receiver مسموح، بلا wakelock وبلا polling).
+ * التذكير منبّه واحد one-shot، يُعاد تسليحه عند وصوله وعند فتح التطبيق وبعد إعادة التشغيل.
+ * 2026-12-11 (البطارية): بقى غير دقيق عن قصد عبر [AlarmScheduler.scheduleInexact] — تذكير يوم كامل مش محتاج
+ * دقة الثانية، ومنبّه دقيق كل أسبوع كان بيحجز مسار المنبّه الدقيق من غير داعي. لسه Doze-safe فبيوصل في الخمول.
+ * بلا أي تكرار وبلا مؤقت خلفي: كل التسليح يحدث في لحظة وصول التنبيه أو فتح التطبيق أو بعد إعادة التشغيل.
+ */
+object FridayScheduler {
+    const val ACTION_FRIDAY = "com.zadmuslim.app2.FRIDAY"
+    const val CHANNEL = "friday"
+    private const val REQ = 130
+
+    fun nextAt(nowMillis: Long): Long =
+        Friday.next(nowMillis, Friday.DEFAULT_HH, Friday.DEFAULT_MM, TimeZone.getDefault())
+
+    private fun pending(context: Context): PendingIntent {
+        val i = Intent(context, AlarmReceiver::class.java).setAction(ACTION_FRIDAY)
+        return PendingIntent.getBroadcast(context, REQ, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    }
+
+    /** يسجّل المنبّه القادم. يرجع "inexact" أو "failed" — التذكير مش دقيق عن قصد (مفيش مسار دقيق هنا). */
+    fun armNext(context: Context): String = AlarmScheduler.scheduleInexact(context, nextAt(System.currentTimeMillis()), pending(context))
+
+    /** إذن الإشعارات حالة يقرأها التطبيق ولا يطلبها من هنا (الطلب مرة واحدة من الشاشة). */
+    fun canNotify(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < 33) return true
+        return context.checkSelfPermission("android.permission.POST_NOTIFICATIONS") == PackageManager.PERMISSION_GRANTED
+    }
+
+    fun notifyFriday(context: Context) {
+        val nm = context.getSystemService(NotificationManager::class.java) ?: return
+        if (Build.VERSION.SDK_INT >= 26) {
+            val ch = NotificationChannel(CHANNEL, "تذكير الجمعة", NotificationManager.IMPORTANCE_DEFAULT)
+            ch.description = "تذكير أسبوعي بسورة الكهف وسنن الجمعة"
+            nm.createNotificationChannel(ch)
+        }
+        if (!canNotify(context)) return
+        val open = PendingIntent.getActivity(
+            context, REQ + 1, Intent(context, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val n = android.app.Notification.Builder(context, CHANNEL)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle("الجمعة: سورة الكهف وسنن الجمعة")
+            .setContentText("الغسل والتبكير وسورة الكهف والصلاة على النبي ﷺ وتحري ساعة الإجابة")
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .build()
+        try { nm.notify(REQ, n) } catch (e: Exception) { /* FailClosed: التنبيه ليس حرجًا */ }
+    }
+}
+
+/**
+ * مستقبل المنبّهات: تذكير الجمعة، وأذان كل صلاة.
+ * بعد أذان أي صلاة تُعاد جدولة الخمس لليوم التالي في نفس اللحظة — بلا مؤقّت وبلا خدمة.
+ */
+class AlarmReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == FridayScheduler.ACTION_FRIDAY) {
+            FridayScheduler.notifyFriday(context); FridayScheduler.armNext(context); return
+        }
+        val p = PrayerAlarms.prayerOf(intent.action) ?: return
+        Guard.safe("adhan-receive", Unit) {
+            App.boot(context)
+            val s = PrayerSettings.load(context)
+            // V42: measure the drift on every real fire before re-arming, so the next arm can compensate it.
+            val scheduledAt = intent.getLongExtra(PrayerAlarms.EXTRA_SCHEDULED_AT, 0L)
+            if (scheduledAt > 0L) PrayerAlarms.recordDelivery(context, scheduledAt, System.currentTimeMillis())
+            if (s.isOn(p)) PrayerAlarms.notifyPrayer(context, p, s.voiceOf(p))
+            PrayerAlarms.armAll(context)
+        }
+        // الصلاة عدّت ⇒ الصلاة القادمة اتغيّرت: الودجت يتحدّث في نفس اللحظة بدل ما يقف على صلاة قديمة.
+        // في Guard لوحده عشان لو الإشعار أو التسليح وقع، تحديث الودجت يفضل بيحصل.
+        Guard.safe("adhan-widget", Unit) { ZadWidget.refresh(context) }
+    }
+}
+
+/** يعيد تسليح منبّهات الأذان وتذكير الجمعة بعد إعادة التشغيل أو تغيّر المنطقة الزمنية أو الوقت. */
+class BootReceiver : BroadcastReceiver() {
+    companion object {
+        /** Injectable clock. The rearm reads "now" from here so a test can pin it instead of racing the wall clock. */
+        @Volatile var now: () -> Long = { System.currentTimeMillis() }
+    }
+    override fun onReceive(context: Context, intent: Intent) {
+        when (intent.action) {
+            Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_TIME_CHANGED -> Guard.safe("boot-rearm", Unit) {
+                App.boot(context); PrayerAlarms.armAll(context, now()); FridayScheduler.armNext(context)
+            }
+        }
+    }
+}

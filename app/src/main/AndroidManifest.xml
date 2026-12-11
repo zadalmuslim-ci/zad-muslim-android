@@ -1,0 +1,102 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+  <!-- 2026-12-11 (شاومي/هواوي): من أندرويد ١١ resolveActivity بيرجّع null لأي حزمة مش معلنة هنا،
+       فزر «التشغيل التلقائي» كان بيختفي على شاومي بلا أي خطأ والمستخدم بيفتكر الأذان اتظبط.
+       كل حزمة في assets/oem_autostart.json لازم تكون معلنة هنا — بوابة G87 بتقيس التطابق. -->
+<queries>
+    <package android:name="com.asus.mobilemanager"/>
+    <package android:name="com.coloros.safecenter"/>
+    <package android:name="com.evenwell.powersaving.g3"/>
+    <package android:name="com.htc.pitroad"/>
+    <package android:name="com.huawei.systemmanager"/>
+    <package android:name="com.iqoo.secure"/>
+    <package android:name="com.letv.android.letvsafe"/>
+    <package android:name="com.meizu.safe"/>
+    <package android:name="com.miui.securitycenter"/>
+    <package android:name="com.oneplus.security"/>
+    <package android:name="com.oplus.safe"/>
+    <package android:name="com.oplus.safecenter"/>
+    <package android:name="com.oppo.safe"/>
+    <package android:name="com.realme.security"/>
+    <package android:name="com.samsung.android.lool"/>
+    <package android:name="com.samsung.android.sm"/>
+    <package android:name="com.transsion.phonemaster"/>
+    <package android:name="com.vivo.permissionmanager"/>
+</queries>
+  <!-- BATTERY/COMPAT 2026-12-11 (توافق أندرويد ١٣→١٧): المنبّه الدقيق له صلاحيتان في المنصة.
+       SCHEDULE_EXACT_ALARM (API 31-32) بتتمنح وقت التثبيت، وUSE_EXACT_ALARM (API 33+) بتتمنح تلقائيًا لتطبيق
+       جوهره منبّه/تقويم. من أندرويد ١٤ SCHEDULE_EXACT_ALARM مابقتش تمنح افتراضيًا لتطبيقات targetSdk 33+،
+       فالأذان كان بيسقط للمسار غير الدقيق من غير ما المستخدم يعرف. الكود ما اتغيرش: canScheduleExactAlarms()
+       لسه هو مصدر الحقيقة والمسار غير الدقيق لسه موجود كبديل. -->
+  <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
+  <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/>
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+  <!-- enableOnBackInvokedCallback: من targetSdk 36 الرجوع التنبّئي مفعّل افتراضيًا وonBackPressed مابيتنادىش أصلًا؛
+       التطبيق بيستخدم BackHandler (API الرجوع الحديث) فالإعلان صريح بدل ما يبقى ضمني. -->
+  <application android:enableOnBackInvokedCallback="true" android:supportsRtl="true" android:usesCleartextTraffic="false" android:networkSecurityConfig="@xml/network_security_config" android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/data_extraction_rules" android:label="زاد المسلم" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:theme="@style/SplashTheme"><!-- أيقونة التطبيق (2026-12-11): اللي بيظهر على شاشة التطبيقات هو activity-alias واحد من الـ11 اللي
+       تحت، والاختيار بيقلبهم من الإعدادات. .MainActivity هي هدف كل الـaliases: لسه exported=true زي ما
+       كانت (نفس سطح الأمان اللي اتبنى واتفحص قبل كده)، لكن **اتشال منها category LAUNCHER** فما بقتش
+       تظهر على شاشة التطبيقات — الـalias هو اللي بيظهر. دي الطريقة المتعارف عليها: النشاط الأصلي
+       مفعّل دايمًا، والـaliases بس هي اللي بتتفعّل وتتقفل. -->
+  <activity android:name=".MainActivity" android:exported="true" android:taskAffinity="">
+    <intent-filter><action android:name="android.intent.action.MAIN"/></intent-filter>
+  </activity>
+    <!-- ICON LauncherDefault: الأيقونة الأصلية المشحونة من أول نسخة — ما اتغيّرتش. التغيير من الإعدادات عبر PackageManager.setComponentEnabledSetting، ومفعّل واحد بس في أي وقت. -->
+    <activity-alias android:name=".LauncherDefault" android:targetActivity=".MainActivity" android:exported="true" android:enabled="true" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:label="زاد المسلم">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity-alias>
+    <!-- ICON LauncherIcon1: بديل 1. التغيير من الإعدادات عبر PackageManager.setComponentEnabledSetting، ومفعّل واحد بس في أي وقت. -->
+    <activity-alias android:name=".LauncherIcon1" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ic_launcher_v1" android:roundIcon="@mipmap/ic_launcher_v1_round" android:label="زاد المسلم">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity-alias>
+    <!-- ICON LauncherIcon2: بديل 2. التغيير من الإعدادات عبر PackageManager.setComponentEnabledSetting، ومفعّل واحد بس في أي وقت. -->
+    <activity-alias android:name=".LauncherIcon2" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ic_launcher_v2" android:roundIcon="@mipmap/ic_launcher_v2_round" android:label="زاد المسلم">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity-alias>
+    <!-- ICON LauncherIcon3: بديل 3. التغيير من الإعدادات عبر PackageManager.setComponentEnabledSetting، ومفعّل واحد بس في أي وقت. -->
+    <activity-alias android:name=".LauncherIcon3" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ic_launcher_v3" android:roundIcon="@mipmap/ic_launcher_v3_round" android:label="زاد المسلم">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity-alias>
+    <!-- ICON LauncherIcon4: بديل 4. التغيير من الإعدادات عبر PackageManager.setComponentEnabledSetting، ومفعّل واحد بس في أي وقت. -->
+    <activity-alias android:name=".LauncherIcon4" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ic_launcher_v4" android:roundIcon="@mipmap/ic_launcher_v4_round" android:label="زاد المسلم">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity-alias>
+    <!-- ICON LauncherIcon5: بديل 5. التغيير من الإعدادات عبر PackageManager.setComponentEnabledSetting، ومفعّل واحد بس في أي وقت. -->
+    <activity-alias android:name=".LauncherIcon5" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ic_launcher_v5" android:roundIcon="@mipmap/ic_launcher_v5_round" android:label="زاد المسلم">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity-alias>
+    <!-- ICON LauncherIcon6: بديل 6. التغيير من الإعدادات عبر PackageManager.setComponentEnabledSetting، ومفعّل واحد بس في أي وقت. -->
+    <activity-alias android:name=".LauncherIcon6" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ic_launcher_v6" android:roundIcon="@mipmap/ic_launcher_v6_round" android:label="زاد المسلم">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity-alias>
+    <!-- ICON LauncherIcon7: بديل 7. التغيير من الإعدادات عبر PackageManager.setComponentEnabledSetting، ومفعّل واحد بس في أي وقت. -->
+    <activity-alias android:name=".LauncherIcon7" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ic_launcher_v7" android:roundIcon="@mipmap/ic_launcher_v7_round" android:label="زاد المسلم">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity-alias>
+    <!-- ICON LauncherIcon8: بديل 8. التغيير من الإعدادات عبر PackageManager.setComponentEnabledSetting، ومفعّل واحد بس في أي وقت. -->
+    <activity-alias android:name=".LauncherIcon8" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ic_launcher_v8" android:roundIcon="@mipmap/ic_launcher_v8_round" android:label="زاد المسلم">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity-alias>
+    <!-- ICON LauncherIcon9: بديل 9. التغيير من الإعدادات عبر PackageManager.setComponentEnabledSetting، ومفعّل واحد بس في أي وقت. -->
+    <activity-alias android:name=".LauncherIcon9" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ic_launcher_v9" android:roundIcon="@mipmap/ic_launcher_v9_round" android:label="زاد المسلم">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity-alias>
+    <!-- ICON LauncherIcon10: بديل 10. التغيير من الإعدادات عبر PackageManager.setComponentEnabledSetting، ومفعّل واحد بس في أي وقت. -->
+    <activity-alias android:name=".LauncherIcon10" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ic_launcher_v10" android:roundIcon="@mipmap/ic_launcher_v10_round" android:label="زاد المسلم">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity-alias>
+    <!-- BATTERY-OK: أذان الصلاة والجمعة — منبّه واحد لمرة واحدة لكل صلاة، Doze-safe، ومفيش أي poll دوري -->
+    <receiver android:name=".AlarmReceiver" android:exported="false"><intent-filter><action android:name="com.zadmuslim.app2.FRIDAY"/><action android:name="com.zadmuslim.app2.PRAYER.fajr"/><action android:name="com.zadmuslim.app2.PRAYER.dhuhr"/><action android:name="com.zadmuslim.app2.PRAYER.asr"/><action android:name="com.zadmuslim.app2.PRAYER.maghrib"/><action android:name="com.zadmuslim.app2.PRAYER.isha"/></intent-filter></receiver>
+    <!-- BATTERY-OK: تحديث الودجت عند وصول منبّه أو فتح التطبيق — updatePeriodMillis=0 فمافيش مؤقّت -->
+    <receiver android:name=".ZadWidget" android:exported="true" android:permission="android.permission.BIND_APPWIDGET"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_zad_info"/></receiver>
+    <!-- BATTERY-OK: أحداث نظام (BOOT/TIMEZONE/TIME_SET) — إعادة تسليح المنبّهات، صفر إيقاظ في الخمول -->
+    <receiver android:name=".BootReceiver" android:exported="false"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.TIMEZONE_CHANGED"/><action android:name="android.intent.action.TIME_SET"/></intent-filter></receiver>
+    <!-- Item 26/17: the profile installer adds one exported receiver of its own; nothing here uses baseline
+         profiles, so it is removed and the shipped APK keeps exactly two exported components. -->
+    <receiver android:name="androidx.profileinstaller.ProfileInstallReceiver" tools:node="remove" />
+    <!-- The activity library ships an empty exported ComponentActivity; this app never launches it by name, so it is
+         removed and the shipped APK keeps two exported components: the launcher and the widget. BootReceiver stays
+         exported=false on purpose: the system delivers the protected boot/time broadcasts to it anyway. -->
+    <activity android:name="androidx.activity.ComponentActivity" android:exported="false" tools:replace="android:exported" />
+  </application>
+</manifest>

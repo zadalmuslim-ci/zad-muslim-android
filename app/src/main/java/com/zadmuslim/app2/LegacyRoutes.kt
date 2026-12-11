@@ -1,0 +1,62 @@
+package com.zadmuslim.app2
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+
+/** Only equivalent destinations. A route is navigation, never a claim that an old feature was rebuilt. */
+object LegacyRoutes {
+    val destinations: Map<String, String> = mapOf(
+        "ilmHome" to "library", "ilm" to "library", "mylib" to "library", "libCat" to "library",
+        "libAll" to "library", "shelves" to "library", "hadithHome" to "library", "b20Hadith" to "library",
+        "fiqhLib" to "fiqhTopics", "fiqhTopic" to "fiqhTopics", "fiqhBook" to "library", "fiqhSec" to "library",
+        "bzList" to "bz", "bzjList" to "bzj", "bznList" to "bzn", "bzdList" to "bzd",
+        "riyadCh" to "riyad", "kb" to "kbank", "kbArt" to "kbank", "kbLic" to "sources",
+        "usageGuide" to "guide", "srcbrowser148" to "sources", "srcInfo" to "sources", "srcCards" to "sources",
+        "licenseGate393" to "licenses", "oiAbout" to "sources", "reports" to "selfcheck",
+        "deviceCheck" to "selfcheck", "devicecheck149" to "selfcheck", "appHealth" to "selfcheck",
+        "packCenter" to "selfcheck", "securityCenter" to "selfcheck", "qmetrics145" to "selfcheck",
+        "b18Adhan" to "muezzin", "prayerGuard" to "muezzin", "b3Profile" to "settings",
+        "adhkar" to "azkar", "ibadah" to "azkar", "adhkarCat" to "azkar", "duaIndex" to "duaJami",
+        "duas14" to "duaJami", "hisn106" to "hisn", "b8Sit" to "azkar", "b8Cat" to "azkar",
+        "calendar" to "calendars", "holidays" to "calendars", "hday" to "hijri",
+        "changeLog" to "changelog", "sirpop139Item" to "sirpop139", "siyarQisas" to "sirpop139"
+    )
+}
+
+@Composable
+fun RoutedLegacyScreen(id: String, destination: String, title: String = id) {
+    var archive by remember(id) { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize()) {
+        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(dpx(ZadIdentity.space(4))))
+        Text("هذا المدخل يفتح القسم الحالي. النص المحفوظ القديم متاح منفصلًا، وقد لا يطابق حالة التطبيق الآن.", modifier = Modifier.padding(dpx(ZadIdentity.space(4))))
+        ZadTextButton({ Nav.go(destination, 1) }, modifier = Modifier.testTag("route_open_$id")) { Text("افتح القسم") }
+        ZadTextButton({ archive = !archive }, modifier = Modifier.testTag("route_archive_$id")) { Text(if (archive) "إخفاء النص القديم" else "عرض النص القديم") }
+        if (archive) Box(Modifier.weight(1f)) { ContentScreen(id) }
+    }
+}
+
+/**
+ * عدّاد السبحة كدالة نقية: لا واجهة ولا حالة، فالتست بيقيسه على JVM عادي.
+ * نفس القواعد اللي كانت جوّه الأزرار: الزيادة ما تعديش Int.MAX_VALUE، والتراجع ما ينزلش تحت الصفر.
+ */
+fun tasbihStep(count: Int, delta: Int): Int =
+    if (delta >= 0) (if (count > Int.MAX_VALUE - delta) Int.MAX_VALUE else count + delta) else maxOf(0, count + delta)
+
+@Composable
+fun TasbihCounterScreen() {
+    var count by rememberSaveable { mutableIntStateOf(0) }
+    Column(Modifier.fillMaxSize().padding(dpx(ZadIdentity.space(5))), verticalArrangement = Arrangement.spacedBy(dpx(ZadIdentity.space(4)))) {
+        Text("السبحة الإلكترونية", style = MaterialTheme.typography.headlineSmall)
+        Text(ar(count), style = MaterialTheme.typography.displayLarge, modifier = Modifier.testTag("tasbih_count"))
+        ZadFilledButton({ count = tasbihStep(count, +1) }, Modifier.fillMaxWidth().height(dpx(ZadIdentity.TASBIH_H_DP.toFloat())).testTag("tasbih_add")) { Text("زيادة واحدة") }
+        ZadTextButton({ count = tasbihStep(count, -1) }, modifier = Modifier.testTag("tasbih_less")) { Text("تراجع عن واحدة") }
+        ZadTextButton({ count = 0 }, modifier = Modifier.testTag("tasbih_reset")) { Text("تصفير العداد") }
+        Text("لا يُربط العداد بعدد شرعي محدد. يحتفظ بالقيمة عند تدوير الشاشة فقط؛ لا يدّعي حفظًا دائمًا بعد إغلاق التطبيق.")
+    }
+}
+

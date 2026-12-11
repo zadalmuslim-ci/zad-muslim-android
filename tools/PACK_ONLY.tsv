@@ -1,0 +1,34 @@
+# أصول مش في الـAPK عن قصد: بتيجي مع حزمة المحتوى. الاسم<TAB>السبب.
+# G52 بترفض اسم مش موجود في أي باك، وبترفض سطر بلا سبب — الإعلان مش طريقة تخفي.
+data/asd/asd01.js	أسد الغابة جزء 1 — داخل zad_corpus (Screens.kt:96) [zadlib_vol2.pack]
+data/asd/asd02.js	أسد الغابة جزء 2 — داخل zad_corpus (Screens.kt:96) [zadlib_vol2.pack]
+data/asd/asd03.js	أسد الغابة جزء 3 — داخل zad_corpus (Screens.kt:96) [zadlib_vol2.pack]
+data/asd/asd04.js	أسد الغابة جزء 4 — داخل zad_corpus (Screens.kt:96) [zadlib_vol2.pack]
+data/asd/asd05.js	أسد الغابة جزء 5 — داخل zad_corpus (Screens.kt:96) [zadlib_vol2.pack]
+data/asd/asd06.js	أسد الغابة جزء 6 — داخل zad_corpus (Screens.kt:96) [zadlib_vol2.pack]
+data/asd/asd07.js	أسد الغابة جزء 7 — داخل zad_corpus (Screens.kt:96) [zadlib_vol2.pack]
+data/had_abudawud.js	داخل zad_corpus — سنن أبي داود (Screens.kt:118) [zad_corpus.pack,zadlib_apk.pack]
+data/had_adabmufrad.js	داخل zad_corpus — الأدب المفرد (Screens.kt:125) [zad_corpus.pack,zadlib_apk.pack]
+data/had_bukhari.js	داخل zad_corpus — صحيح البخاري (Screens.kt:115) [zad_corpus.pack,zadlib_apk.pack]
+data/had_darimi.js	داخل zad_corpus — سنن الدارمي (Screens.kt:122) [zad_corpus.pack,zadlib_apk.pack]
+data/had_ibnhibban.js	داخل zad_corpus — صحيح ابن حبان (Screens.kt:123) [zad_corpus.pack,zadlib_apk.pack]
+data/had_ibnkhuzaymah.js	داخل zad_corpus — صحيح ابن خزيمة (Screens.kt:124) [zad_corpus.pack,zadlib_apk.pack]
+data/had_ibnmajah.js	داخل zad_corpus — سنن ابن ماجه (Screens.kt:120) [zad_corpus.pack,zadlib_apk.pack]
+data/had_malik.js	داخل zad_corpus — موطأ مالك (Screens.kt:121) [zad_corpus.pack,zadlib_apk.pack]
+data/had_muslim.js	داخل zad_corpus — صحيح مسلم (Screens.kt:116) [zad_corpus.pack,zadlib_apk.pack]
+data/had_nasai.js	داخل zad_corpus — سنن النسائي (Screens.kt:119) [zad_corpus.pack,zadlib_apk.pack]
+data/had_tirmidhi.js	داخل zad_corpus — سنن الترمذي (Screens.kt:117) [zad_corpus.pack,zadlib_apk.pack]
+data/hisn106.js	داخل gap252.pack — حصن المسلم (Hisn.kt:22) [gap252.pack]
+data/icrab.js	داخل zad_corpus — أداة cryptolab (cryptolab/Main.kt:114) [zad_corpus.pack,zadlib_apk.pack]
+data/oi_lz/tafsir_sadi_qenc.lzma	داخل zad_corpus كملف LZMA (Tafsir.kt:23) [zad_corpus.pack]
+data/search/manifest.js	داخل gap252.pack — فهرس البحث (KBank.kt:65) [gap252.pack]
+data/tafsir_baghawi.js	بيتحمّل مع حزمة المحتوى zad_corpus (Tafsir.kt:40) [zad_corpus.pack,zadlib_apk.pack]
+data/tafsir_jalalayn.js	بيتحمّل مع حزمة المحتوى zad_corpus (Tafsir.kt:40) [zad_corpus.pack,zadlib_apk.pack]
+data/wd117.js	داخل حزمة المحتوى — ويكي بيانات (Sources.kt:26) [gap252.pack]
+data/wiki118.js	داخل حزمة المحتوى — ويكيبيديا (Sources.kt:53) [zad_corpus.pack,zadlib_apk.pack]
+data/wikt120.js	داخل حزمة المحتوى — ويكاموس (Sources.kt:102) [zad_corpus.pack,zadlib_apk.pack]
+zad_corpus.pack	حزمة المحتوى بتتسلّم منفصلة عن الـAPK (قرار M3: APK < ١٠٠ ميجا)	external
+data/tafsir_$id.js	اسم مبني من Tafsir.titles (jalalayn/baghawi/sadi_qenc) — مغطّى بالباك	dynamic
+data/search/$k.js	اسم مبني من فهرس البحث data/search/manifest.js — مغطّى بـgap252	dynamic
+data/$coll/${coll}_$file.js	اسم مبني من fatawa_plain.manifest — الباك نفسه مشحون في الـAPK	dynamic
+screens_snap.json	رندر كاش للشاشات المولّدة يُقرأ اختياريًا عند الإقلاع — غيابه طبيعي ومايسلّحش الإصلاح (MainActivity.kt txtOpt)	dynamic

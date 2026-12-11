@@ -1,0 +1,190 @@
+/*
+ * زاد المسلم — © 2026
+ * جميع الحقوق محفوظة لصاحب المشروع. الكود ده ملكه الشخصي، ومينسخش ولا يتوزع من غير إذنه.
+ */
+package com.zadmuslim.app2
+
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import com.zadmuslim.app2.deeds.DeedCalendar
+import com.zadmuslim.app2.deeds.DeedsStore
+import zadcore.Coptic
+import zadcore.Hijri
+import zadcore.PrayerCalc
+import zadcore.Wisdom
+import java.util.Calendar
+
+/** مصدر بحث معلَن على الشاشة نفسها: [key] مفتاحه في [Data]، و[label] الاسم اللي بيظهر في «بحث شامل». */
+class ScreenSearch(val key: String, val label: String)
+
+/**
+ * A screen registered in the app. probe() returns text that must be on screen once it opens (taken from the data, never typed by hand).
+ *
+ * [search] هو المصدر الوحيد للحقيقة في البحث الموحّد: [ZadIndex] بيقرا من [Registry] مش من قايمة تانية،
+ * فأي شاشة بتتسجّل هنا بمصدرها بتدخل البحث من غير سطر إضافي. الشاشة اللي مالهاش مصدر محتوى
+ * لسه بتظهر في البحث بعنوانها — وده اللي بيضمن إن مفيش شاشة مخفية.
+ */
+class ScreenDef(
+    val id: String,
+    val title: String,
+    val probe: () -> String,
+    val search: ScreenSearch? = null,
+    val content: @Composable () -> Unit,
+)
+
+object Registry {
+    // One validation layer between the stored content and the screen list. A probe is a deferred lambda that runs when
+    // the screen opens; before this it indexed lists straight out of the parsed JSON, so one missing key threw and the
+    // screen fell back to "تعذّر فتح هذه الشاشة" (V60/V62: 18 unguarded reads in the probes). Every accessor below is
+    // total: it returns a dash instead of throwing, and the screen shows its own empty state.
+    private fun firstMap(v: Any?): Map<*, *>? = Casts.listOr(v)?.firstOrNull() as? Map<*, *>
+    private fun firstText(v: Any?, key: String): String = firstMap(v)?.get(key)?.toString() ?: "—"
+    private fun firstStr(v: Any?): String = Casts.listOr(v)?.firstOrNull()?.toString() ?: "—"
+    private fun quranFirst(): String = Data.quran.firstOrNull()?.name ?: "—"
+    /** A probe must touch the data its screen draws. A probe that returns a constant passes while the body throws,
+     *  and the process dies in the body instead (V81). Empty or missing data is a failed probe, never a green one. */
+    private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateException("no data for $what"); return what + " " + n }
+
+    /** The ids the hand-written screens own; genDefs builds the snapshot views for every other id. */
+    var lastSkip: Set<String> = emptySet()
+
+    /** Extra screens added at run time (used by tests to prove a failing screen does not close the app). */
+    val extra = androidx.compose.runtime.mutableStateListOf<ScreenDef>()
+    fun all(): List<ScreenDef> {
+        val d = Data
+        // A key that is missing must not crash the screen list: the registry is built at start-up for every screen,
+        // so one absent map used to take the whole home screen down with a NullPointerException (Screens.kt:23).
+        val duaItems: List<*> = Casts.listOr(d.dua["items"]) ?: emptyList<Any?>()
+        val hand = listOf(
+            ScreenDef("tasbih", "السبحة الإلكترونية", { "السبحة الإلكترونية" }) { ZadGlassPage { TasbihCounterScreen() } },
+            SpecRegistry.of("tools"),
+            ScreenDef("settings", "الإعدادات", { "الإعدادات" }) { ZadGlassPage { SettingsHub() } },
+            ScreenDef("autostart", "التشغيل التلقائي", { "التشغيل التلقائي" }) { ZadGlassPage { AutostartScreen() } },
+            SpecRegistry.of("calc"),
+            SpecRegistry.of("datecalc"),
+            SpecRegistry.of("qibla"),
+            ScreenDef("quran", "المصحف", { "1. ${quranFirst()}" }, search = ScreenSearch("quran", "القرآن")) {  QuranHost(d.quran) },
+            SpecRegistry.of("asma"),
+            SpecRegistry.of("azkar"),
+            ScreenDef("duaJami", "الأدعية", { firstStr(d.dua["cats"]) }, search = ScreenSearch("dua", "الأدعية")) { 
+                CategoryTemplate((Casts.listOr(d.dua["cats"]) ?: emptyList<Any?>()).map { Row(it?.toString() ?: "") }) { c ->
+                    duaItems.mapNotNull { Casts.mapOr(it) }.filter { it["c"] == c.title }.map { Row("${it["t"]}", "${it["b"]} ${it["n"]}", "${it["x"]}") } } },
+            SpecRegistry.of("emergency"),
+            ScreenDef("wisdom", "حكمة اليوم", { need("حكمة", d.ws.size) }) {
+                val day = Calendar.getInstance().let { java.time.LocalDate.of(it.get(Calendar.YEAR), it.get(Calendar.MONTH) + 1, it.get(Calendar.DAY_OF_MONTH)).toEpochDay() }
+                CardTemplate(d.ws.size, Wisdom.idx(d.ws.size, day, 0)) { i -> val x = WisdomText.of(d.ws[i])
+                    if (x == null) Text("تعذّر تحميل النص من بيانات التطبيق")
+                    else { Text(x.text, style = MaterialTheme.typography.headlineSmall); Text(x.src, style = MaterialTheme.typography.bodyMedium) } } },
+            ScreenDef("riyad", "رياض الصالحين", { firstText(d.riyad["chapters"], "title") }, search = ScreenSearch("riyad", "رياض الصالحين")) { 
+                val hs = (Casts.listOr(d.riyad["hadiths"]) ?: emptyList<Any?>()).mapNotNull { Casts.mapOr(it) }
+                CategoryTemplate((Casts.listOr(d.riyad["chapters"]) ?: emptyList<Any?>()).mapNotNull { c -> Casts.mapOr(c) }.map { c -> Row("${c["title"]}", null, "${Casts.numOr(c["id"])?.toInt() ?: 0}") }) { c ->
+                    hs.filter { Casts.numOr(it["ch"])?.toInt() == Casts.numOr(c.body)?.toInt() }.map { h -> Row("${Casts.numOr(h["id"])?.toInt()}. ${(h["t"] as? String ?: "").take(60)}", null, "${h["t"]}") } } },
+            SpecRegistry.of("cities"),
+            SpecRegistry.of("qisas"),
+            ScreenDef("seerah", "السيرة", { firstText(d.content["seerah"], "t") }, search = ScreenSearch("seerah", "السيرة النبوية")) {  CategoryTemplate(rowsOf(d.content["seerah"]) { Row("${it["t"]}", "${it["d"]}", "${it["b"]}") }) { listOf(it) } },
+            ScreenDef("ulum", "العلوم", { firstText(d.content["ulum"], "t") }, search = ScreenSearch("ulum", "العلوم")) {  CategoryTemplate(rowsOf(d.content["ulum"]) { Row("${it["t"]}", null, "${it["b"]}") }) { listOf(it) } },
+            ScreenDef("healthy", "الصحة", { firstText(d.content["healthy"], "t") }, search = ScreenSearch("healthy", "الصحة")) {  CategoryTemplate(rowsOf(d.content["healthy"]) { Row("${it["t"]}", null, "${it["b"]}") }) { listOf(it) } },
+            SpecRegistry.of("sunan"),
+            ScreenDef("occasions", "المناسبات", { firstText(d.content["occasions"], "t") }, search = ScreenSearch("occasions", "المناسبات")) {  CategoryTemplate(rowsOf(d.content["occasions"]) { Row("${it["t"]}", null, "${it["b"]}") }) { listOf(it) } },
+            ScreenDef("dalil", "دليل حياة المسلم", { "${(Casts.listOr(d.content["dalil"])?.firstOrNull() as? Map<*, *>)?.get("stage") ?: "—"}" }, search = ScreenSearch("dalil", "الدليل")) {
+                val st = (Casts.listOr(d.content["dalil"]) ?: emptyList<Any?>()).mapNotNull { Casts.mapOr(it) }
+                CategoryTemplate(st.map { Row("${it["stage"]}") }) { c -> ((st.firstOrNull { it["stage"] == c.title }?.get("items") as? List<*>) ?: emptyList<Any?>()).mapNotNull { Casts.mapOr(it) }.map { x -> Row("${x["t"]}", null, "${x["d"]}") } } },
+            ScreenDef("surahSearch", "بحث في السور", { "1. ${quranFirst()}" }) { SurahSearch() },
+            ScreenDef("juzMap", "خريطة سور الأجزاء", { need("جزء", d.juz.size) }) { JuzMap() },
+            ScreenDef("qTour", "جولة المصحف", { need("صفحة", d.pages.size) }) { QTour() },
+            ScreenDef("textStats", "إحصاءات عددية من النص", { "${zadcore.QTools.totals(d.quran).second}" }) { TextStats() },
+            ScreenDef("bookmarks", "علاماتي في المصحف", { need("سورة", d.quran.size) }) { Bookmarks() },
+            ScreenDef("surah", "سورة", { need("سورة", d.quran.size) }) { SurahScreen() },
+            ScreenDef("mushaf", "المصحف بالصفحات", { need("صفحة", d.pages.size) }) { MushafScreen() },
+            ScreenDef("selfcheck", "فحص شامل", { need("سورة", d.quran.size) }) { ZadGlassPage { SelfCheckScreen() } },
+            ScreenDef("sources", "المراجع والمصادر", { RefTexts.OPENITI.substringBefore(":") }) { ZadGlassPage { ReferencesScreen() } },
+            ScreenDef("dedication", "الإهداء", { need("إهداء", Dedication.LINE.length) }) { ZadGlassPage { DedicationScreen() } },
+            ScreenDef("changelog", "سجل التغييرات", { Changelog.entries.first().version }) { ZadGlassPage { ChangelogScreen() } },
+            ScreenDef("muezzin", "المؤذن", { Muezzins.cached.firstOrNull()?.name ?: Muezzins.originalLabel }) { ZadGlassPage { MuezzinScreen() } },
+            ScreenDef("bidaya", "البداية والنهاية", { Books.volumes(Assets.bid, "bidIdx")?.firstOrNull()?.name ?: "" }) { BookScreen(Assets.bid, "bidIdx", { "data/bid/bid%02d.js".format(it) }, { "bid[$it]" }, "bid") },
+            // أسد الغابة بقى الطبعة الكاملة (usdg) من المكتبة: النسخة الجزئية السبعة أجزاء اتشالت من الأصول،
+            // والشاشة بتفتح الكتاب من صفّه في الكتالوج، وبتقول «يتطلب استيراد المكتبة» لو الحزمة لسه مااستوردتش.
+            ScreenDef("asd", "أسد الغابة", { Oi.load(Assets.oi)?.book("usdg")?.name ?: "" }) {
+                OiLibScreen(remember { Oi.load(Assets.oi) }, Assets.oiIndexOrStart(), "asdlib", startBook = remember { Oi.load(Assets.oi)?.book("usdg") }, onImport = { Nav.go("corpusImport", 1) }) },
+            ScreenDef("bz", "مجموع فتاوى ومقالات الشيخ ابن باز", { Fatawa.index(Assets.bz, "bzIndex")?.firstOrNull()?.title ?: "" }) { FatawaScreen(Assets.bz, "bzMeta", "bzIndex", "bz", "bz") },
+            ScreenDef("bzd", "فتاوى الدروس", { Fatawa.index(Assets.bzd, "bzdIndex")?.firstOrNull()?.title ?: "" }) { FatawaScreen(Assets.bzd, "bzdMeta", "bzdIndex", "bzd", "bzd") },
+            ScreenDef("bzj", "فتاوى الجامع الكبير", { Fatawa.index(Assets.bzj, "bzjIndex")?.firstOrNull()?.title ?: "" }) { FatawaScreen(Assets.bzj, "bzjMeta", "bzjIndex", "bzj", "bzj") },
+            ScreenDef("bzn", "نور على الدرب", { Fatawa.index(Assets.bzn, "bznIndex")?.firstOrNull()?.title ?: "" }) { FatawaScreen(Assets.bzn, "bznMeta", "bznIndex", "bzn", "bzn") },
+            ScreenDef("fiqhTopics", "الفقه بالموضوع", { FiqhTopics.buildFromPack(Oi.load(Assets.oi)).firstOrNull()?.title ?: "" }) { FiqhTopicsScreen(remember { Oi.load(Assets.oi) }) },
+            ScreenDef("corpusImport", "استيراد المكتبة", { if (Packs.corpusReady) "مستوردة" else "اختياري" }) { ZadGlassPage { CorpusImportScreen() } },
+            ScreenDef("library", "المكتبة", { Oi.load(Assets.oi)?.cats?.firstOrNull()?.first ?: "" }) { OiLibScreen(remember { Oi.load(Assets.oi) }, Assets.oiIndexOrStart(), "oi", onImport = { Nav.go("corpusImport", 1) }) },
+            ScreenDef("tafsirJalalayn", "تفسير الجلالين", { "1. ${quranFirst()}" }) { TafsirScreen("jalalayn") },
+            ScreenDef("tafsirBaghawi", "معالم التنزيل", { "1. ${quranFirst()}" }) { TafsirScreen("baghawi") },
+            ScreenDef("tafsirSadi", "تيسير الكريم الرحمن", { "1. ${quranFirst()}" }) { TafsirScreen("sadi_qenc") },
+            ScreenDef("tafsirMuyassar", "التفسير الميسر", { "1. ${quranFirst()}" }) { TafsirScreen("muyassar") },
+            ScreenDef("tafsirMokhtasar", "المختصر في التفسير", { "1. ${quranFirst()}" }) { TafsirScreen("mokhtasar") },
+            ScreenDef("whereAmI", "أنا فين", { Store.lastRead.toString() }) { WhereAmIScreen() },
+            ScreenDef("answer", "اسأل التطبيق", { "الصبر" }) { AnswerScreen() },
+            ScreenDef("askCalc", "اسأل التطبيق — محسوب", { "اسأل التطبيق" }) { AskComputedScreen() },
+            ScreenDef("situation", "اسأل بموقفك", { "أنا خايف" }) { SituationScreen() },
+            ScreenDef("ayahComplete", "كمّل الآية", { "قل هو الله" }) { AyahCompleteScreen() },
+            ScreenDef("tafsirCompare", "مقارنة التفاسير", { "1. ${quranFirst()}" }) { TafsirCompareScreen() },
+            ScreenDef("ayahNow", "آية اللحظة", { "خايف" }) { AyahNowScreen() },
+            ScreenDef("unifiedSearch", "بحث شامل", { need("مصدر", ZadIndex.labels().size) }) { ZadGlassPage { UnifiedSearchScreen() } },
+            ScreenDef("hisn", "حصن المسلم", { Hisn.chapters().firstOrNull()?.title ?: "" }) { HisnScreen() },
+            ScreenDef("wd117", "ويكي بيانات", { Wd117.entries().firstOrNull()?.name ?: "" }) { Wd117Screen() },
+            ScreenDef("wiki118", "مقتطفات من ويكيبيديا", { Wiki118.articles().firstOrNull()?.title ?: "" }) { Wiki118Screen() },
+            ScreenDef("wikt120", "ويكاموس", { Wikt120.words().firstOrNull()?.word ?: "" }) { Wikt120Screen() },
+            ScreenDef("kbank", "بنك المعرفة", { KBank.manifest(); "الحديث" }) { ZadGlassPage { KBankScreen() } },
+            ScreenDef("sirpop139", "سير وقصص", { Folk139.WARNING.take(20) }) { Folk139Screen() },
+            ScreenDef("folkSira", "السير الشعبية", { FolkSira.available[0].name }) { FolkSiraScreen() },
+            ScreenDef("about", "الصلاحيات", { AboutPermissions.items[0].title }) { ZadGlassPage { AboutPermissionsScreen() } },
+            ScreenDef("jumua", "تذكير الجمعة", { need("جمعة", Jumua.nextLabel(System.currentTimeMillis()).length) }) { ZadGlassPage { JumuaScreen() } },
+            ScreenDef("bukhari", "صحيح البخاري", { Hadiths.nameOf(BookPack.volumeJs("data/had_bukhari.js") ?: "") }) { HadithScreen("HAD_BUKHARI", "data/had_bukhari.js", "bkh") },
+            ScreenDef("muslim", "صحيح مسلم", { Hadiths.nameOf(BookPack.volumeJs("data/had_muslim.js") ?: "") }) { HadithScreen("HAD_MUSLIM", "data/had_muslim.js", "msl") },
+            ScreenDef("tirmidhi", "سنن الترمذي", { Hadiths.nameOf(BookPack.volumeJs("data/had_tirmidhi.js") ?: "") }) { HadithScreen("HAD_TIRMIDHI", "data/had_tirmidhi.js", "trm") },
+            ScreenDef("abudawud", "سنن أبي داود", { Hadiths.nameOf(BookPack.volumeJs("data/had_abudawud.js") ?: "") }) { HadithScreen("HAD_ABUDAWUD", "data/had_abudawud.js", "abd") },
+            ScreenDef("nasai", "سنن النسائي", { Hadiths.nameOf(BookPack.volumeJs("data/had_nasai.js") ?: "") }) { HadithScreen("HAD_NASAI", "data/had_nasai.js", "nsa") },
+            ScreenDef("ibnmajah", "سنن ابن ماجه", { Hadiths.nameOf(BookPack.volumeJs("data/had_ibnmajah.js") ?: "") }) { HadithScreen("HAD_IBNMAJAH", "data/had_ibnmajah.js", "imj") },
+            ScreenDef("malik", "موطأ مالك", { Hadiths.nameOf(BookPack.volumeJs("data/had_malik.js") ?: "") }) { HadithScreen("HAD_MALIK", "data/had_malik.js", "mlk") },
+            ScreenDef("darimi", "سنن الدارمي", { Hadiths.nameOf(BookPack.volumeJs("data/had_darimi.js") ?: "") }) { HadithScreen("HAD_DARIMI", "data/had_darimi.js", "drm") },
+            ScreenDef("ibnhibban", "صحيح ابن حبان", { Hadiths.nameOf(BookPack.volumeJs("data/had_ibnhibban.js") ?: "") }) { HadithScreen("HAD_IBNHIBBAN", "data/had_ibnhibban.js", "hib") },
+            ScreenDef("ibnkhuzaymah", "صحيح ابن خزيمة", { Hadiths.nameOf(BookPack.volumeJs("data/had_ibnkhuzaymah.js") ?: "") }) { HadithScreen("HAD_IBNKHUZAYMAH", "data/had_ibnkhuzaymah.js", "khz") },
+            ScreenDef("adabmufrad", "الأدب المفرد", { Hadiths.nameOf(BookPack.volumeJs("data/had_adabmufrad.js") ?: "") }) { HadithScreen("HAD_ADABMUFRAD", "data/had_adabmufrad.js", "adb") },
+            ScreenDef("licenses", "التراخيص", { "${ar(Licences.rows(Assets.oi).size)} كتابًا" }) { ZadGlassPage { LicencesScreen() } },
+            ScreenDef("guide", "دليل الاستخدام", { need("قسم", Guide.sections(Assets.guide).size) }) { ZadGlassPage { GuideScreen(onOpen = { Nav.go(it, 1) }) } },
+            ScreenDef("emergencyCorner", "ركن الطوارئ", { need("رقم", EmergencyCorner.count()) }) { ZadGlassPage { EmergencyCornerScreen() } },
+            ScreenDef("themes22", "السمات", { need("سمة", Themes37.all().size) }) { ZadGlassPage { Themes22Screen() } },
+            // 2026-12-11: الورد والخطة بيتخزنوا في المخزن المشفر، فمحتواهم مش من الأصول.
+            ScreenDef("hifz", "ورد المراجعة", { "ورد المراجعة" }) { ZadGlassPage { HifzReviewScreen() } },
+            ScreenDef("khatma", "خطة الختمة", { "خطة الختمة" }) { ZadGlassPage { KhatmaScreen() } },
+            ScreenDef("takhrij", "تخريج الحديث", { "تخريج الحديث" }) { ZadGlassPage { TakhrijScreen() } },
+            // 2026-12-11: حدث اليوم والحقائق — البروب نص من الأصول المشحونة.
+            ScreenDef("onthisday", "حدث في مثل هذا اليوم", { OnThisDay.pickFor(AppClock.today())?.title ?: OnThisDay.EMPTY }) { ZadGlassPage { OnThisDayScreen() } },
+            ScreenDef("facts", "حقائق إسلامية وتاريخية", { DailyFacts.pick(AppClock.today())?.title ?: DailyFacts.EMPTY }) { ZadGlassPage { FactsScreen() } },
+            // أيقونة التطبيق: ١٠ بدائل + الأصلية، والـprobe اسم الأيقونة المختارة من الكتالوج (مش نص مكتوب).
+            ScreenDef("appIcons", "أيقونة التطبيق", { AppIcons.labelOf(AppIcons.current) }) { ZadGlassPage { AppIconsScreen() } },
+            ScreenDef("calendars", "التقويمات", { Coptic.monthName(Coptic.fromGregorian(AppClock.gregorianToday())[1]) }) { ZadGlassPage { CalendarsScreen() } },
+            ScreenDef("hijri", "التاريخ", { need("شهر", d.hij.months.size) }) { ZadGlassPage { HijriHost() } },
+            ScreenDef("prayer", "المواقيت", { need("موقّت", PrayerCalc.computeTimes(2026, 1, 1, 30.0444, 31.2357, 2.0, "egypt").size) }) { ZadGlassPage { PrayerHost() } },
+            // 2026-12-11: الشاشتان كانتا مولّدتين بلا مدخل في screens_snap (بتظهر «تعذّر تحميل محتوى هذه الشاشة»).
+            // بقوا شاشتين حقيقيتين: الخطة بتتحسب من عدد صفحات المصحف المشحون، والورد من مواضع القراءة المحفوظة،
+            // والضغط على أي صف بيفتح المصحف على الصفحة الصح (Nav.go("mushaf", page)).
+            ScreenDef("wird", "ورد المراجعة", { ar(Store.resume.size) + " موضعًا محفوظًا" }) { WirdScreen() },
+            // أمر ٤ ديسمبر ٢٠٢٦: تعديل يدوي للساعة، ولليوم الهجري والميلادي.
+            ScreenDef("clockdate", "الساعة والتاريخ", { AppClock.label(AppClock.get(App.ctx)) }) { ZadGlassPage { ClockDateScreen() } },
+            // 2026-12-11: خزنة الأعمال كانت مبنية وموجودة في الشجرة بس مفيش مدخل ليها — الشاشة ماكانتش بتتفتح من أي مكان.
+            // البروب من بيانات السجل نفسه (تاريخ النهارده المحسوب من DeedCalendar) مش نص مكتوب بالإيد.
+            ScreenDef("deeds", "خزنة الأعمال", {
+                val c = DeedCalendar.civilOf(DeedsStore.today())
+                "${ar(c.day)} / ${ar(c.month)} / ${ar(c.year)}"
+            }) { ZadGlassPage { DeedsScreen() } },
+            // 2026-12-11: وضع التلقين كان مبني (منطق + شاشة) ومفيش مدخل ليه في أي مكان — الطفل ماكانش يقدر يوصله.
+            // البروب من منطق التلقين نفسه: عدّاد الآية محسوب من عدد آيات السورة المشحونة.
+            ScreenDef("talqeen", "التلقين", {
+                val n = Data.quran.getOrNull(TALQEEN_DEFAULT_SURAH - 1)?.verses?.size ?: 0
+                Talqeen.counterLabel(Talqeen.start(TALQEEN_DEFAULT_SURAH, n))
+            }) { ZadGlassPage { TalqeenScreen() } })
+        val skip = hand.map { it.id }.toSet()
+        lastSkip = skip
+        return hand + genDefs(skip)
+    }
+}
+
+fun rowsOf(v: Any?, f: (Map<*, *>) -> Row): List<Row> = Casts.listOr(v)?.mapNotNull { Casts.mapOr(it)?.let(f) } ?: emptyList()

@@ -1,0 +1,610 @@
+/*
+ * زاد المسلم — © 2026
+ * جميع الحقوق محفوظة لصاحب المشروع. الكود ده ملكه الشخصي، ومينسخش ولا يتوزع من غير إذنه.
+ */
+package com.zadmuslim.app2
+
+
+import android.content.Context
+import java.io.File
+import java.security.KeyStore
+import javax.crypto.Cipher
+import javax.crypto.Mac
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
+import javax.crypto.spec.SecretKeySpec
+import androidx.compose.runtime.snapshots.Snapshot
+
+/** جدول السداسي عشر اللي كاتب `keys.enc` بيقرا منه — حرف صغير، زي ما كان. */
+private val HEX: CharArray = "0123456789abcdef".toCharArray()
+
+/** Safe mode: read-only (nothing is written) plus one line for the user. The app keeps running. */
+object SafeMode {
+    var on = false; val reasons = ArrayList<String>()
+    /** ملف الحالة: نص عادى بقصد — الحالة دى بتتولد لما المفتاح نفسه مش موثوق، فمفيش مفتاح نشفّر بيه. */
+    private var file: java.io.File? = null
+    /** الأسباب اللى اتلقطت فى التشغيل ده وحده — هى اللى بتقرر الحالة تفضل ولا تتشال. */
+    private val fresh = ArrayList<String>()
+
+    fun enter(why: String) {
+        on = true
+        if (why !in reasons) reasons.add(why)
+        if (why !in fresh) fresh.add(why)
+        ErrLog.log("SAFEMODE", why)
+        persist()
+    }
+
+    /**
+     * أول الإقلاع: بنقرا الحالة اللى اتسابت من التشغيل اللى فات، وبنثبّت مكان الملف.
+     * ما بنمسحش `fresh` هنا: لو فحص اشتغل قبل `attach` فى نفس العملية، سببه لازم يفضل معروف،
+     * وإلا `sync()` كان هيشيل وضع أمان اتلقط فعلًا.
+     */
+    fun attach(f: java.io.File) { file = f; restore() }
+
+    fun restore() {
+        val f = file ?: return
+        if (reasons.isNotEmpty()) return   // فيه سبب اتلقط قبل الاسترجاع — ما نمسحوش
+        val kept = SafeState.decode(Guard.safe("safemode-read", null as String?) { if (f.isFile) f.readText() else null })
+        if (kept.isNotEmpty()) { on = true; reasons.clear(); reasons.addAll(kept) }
+    }
+
+    /**
+     * بعد فحوص الإقلاع: الحالة بتفضل لو نفس السبب لسه بيتلقط، وبتتشال لو مفيش سبب جديد.
+     * بيرجّع true لو الوضع الآمن لسه شغال.
+     */
+    fun sync(): Boolean {
+        val now = fresh.toList()
+        if (!SafeState.keeps(now)) { reset(); return false }
+        reasons.clear(); reasons.addAll(now); on = true; persist(); return true
+    }
+
+    fun reset() { on = false; reasons.clear(); fresh.clear(); wipe() }
+
+    fun line() = "الوضع الآمن: التطبيق يعمل للقراءة فقط (${reasons.joinToString("، ")})."
+
+    private fun persist() {
+        val f = file ?: return
+        Guard.safe("safemode-write", Unit) { AtomicIo.writeText(f, SafeState.encode(reasons)) }
+    }
+
+    private fun wipe() {
+        val f = file ?: return
+        Guard.safe("safemode-wipe", Unit) { if (f.isFile) f.delete() }
+    }
+
+    /** للاختبارات: بنمسح الذاكرة وبنسيب الملف — زى عملية جديدة بتبدأ. */
+    internal fun forgetForTest() { on = false; reasons.clear(); fresh.clear() }
+}
+
+/** Level: SignatureGuard. The expected signing certificate SHA-256 is embedded; a mismatch on a non-debuggable build means safe mode, not a crash. */
+object SignatureGuard {
+    /** The pinned certificate lives in CertPolicy, which has no Android in it, so a plain JVM test can hold it. */
+    const val EXPECTED_CERT_SHA256 = CertPolicy.EXPECTED_CERT_SHA256
+    fun actual(ctx: Context): String? = Guard.safe("signature", null as String?) {
+        @Suppress("DEPRECATION") val pi = ctx.packageManager.getPackageInfo(ctx.packageName, android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES)
+        // Fail closed on every shape this app never ships: no signing info, no signers, more than one signer,
+        // an empty or absurdly large certificate. A null here means "not our build", never "trust it".
+        val info = pi.signingInfo ?: run { ErrLog.log("SIGNATURE", "no signingInfo on this build"); return@safe null }
+        val signers = info.apkContentsSigners ?: run { ErrLog.log("SIGNATURE", "no apkContentsSigners"); return@safe null }
+        certOf(signers.map { it.toByteArray() }) }
+
+    /** The decision on a signer set. The rule is [CertPolicy] (no Android, testable on a plain JVM); the log line is here.
+     *  Null means "not our build", never "trust it": one signer only, so a second one is refused even when the
+     *  first certificate is the right one. */
+    fun certOf(signers: List<ByteArray>): String? {
+        val v = CertPolicy.judge(signers)
+        if (!v.accepted) { ErrLog.log("SIGNATURE", v.line()); return null }
+        return v.sha256
+    }
+    /** The decision alone: right certificate, or a debug build (logged, never blocked). No side effects. */
+    fun decide(debuggable: Boolean, actualSha: String?, expected: String = EXPECTED_CERT_SHA256): Boolean {
+        if (actualSha == expected) return true
+        if (debuggable) { ErrLog.log("SIGNATURE", "debug build, certificate differs from the release certificate"); return true }
+        return false
+    }
+    /** true when OK (or when running a debuggable build, which is logged and never put in safe mode). */
+    fun verify(ctx: Context, actualSha: String? = actual(ctx), expected: String = EXPECTED_CERT_SHA256): Boolean {
+        if (decide(isDebuggable(ctx), actualSha, expected)) return true
+        SafeMode.enter("توقيع التطبيق غير مطابق"); return false
+    }
+    /** A debug build cannot carry the release certificate. This is a fact about the build, never a switch a caller sets. */
+    fun isDebuggable(ctx: Context): Boolean =
+        (ctx.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+}
+
+/** Level: basic anti-debug / anti-hook detection. Logs and switches to safe mode; never crashes. */
+object AntiTamper {
+    class Probe(val debugger: Boolean, val hooks: Boolean, val indeterminate: Boolean = false)
+    fun probe(): Probe {
+        var unknown = false
+        val tracer = Guard.safe("tracer", null as Boolean?) {
+            File("/proc/self/status").readLines().firstOrNull { it.startsWith("TracerPid:") }
+                ?.substringAfter(":")?.trim()?.let { it != "0" && it.isNotEmpty() }
+        }
+        if (tracer == null) { unknown = true; ErrLog.log("TAMPER", "probe unreadable: /proc/self/status — not counted as clean") }
+        val maps = Guard.safe("maps", null as String?) { SafeRead.text(File("/proc/self/maps").bufferedReader()).lowercase() }
+        if (maps == null) { unknown = true; ErrLog.log("TAMPER", "probe unreadable: /proc/self/maps — not counted as clean") }
+        val hook = listOf("frida", "xposed", "substrate").any { it in (maps ?: "") } || Guard.safe("xposed", false) { Throwable().stackTrace.any { e -> e.className.startsWith("de.robv.android.xposed") } }
+        return Probe(android.os.Debug.isDebuggerConnected() || (tracer == true), hook, unknown)
+    }
+    fun check(ctx: Context, p: Probe = probe()): Boolean {
+        val debuggable = (ctx.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        val why = TamperPolicy.reasons(p.debugger, p.hooks, p.indeterminate, debuggable)
+        for (w in why) SafeMode.enter(w)
+        return why.isEmpty()
+    }
+}
+
+/** Level: no dynamic code. Removes any code file that appears in app storage. (A static test also scans the sources and the manifest.) */
+object NoDynamicCode {
+    private val bad = setOf("dex", "jar", "so", "apk", "odex", "vdex", "oat")
+    fun purge(ctx: Context): List<String> {
+        val removed = ArrayList<String>()
+        ctx.filesDir.walkTopDown().filter { it.isFile && it.extension.lowercase() in bad }.toList().forEach { f ->
+            val sha = Guard.safe("dyn", "?") { SafeRead.sha256(f) }; if (f.delete()) { removed.add(f.name); ErrLog.log("NODYNCODE", "removed ${f.name} sha=$sha") } }
+        return removed
+    }
+}
+
+/** Level: SchemaGuard. Every data file is checked against its expected shape before use. */
+object SchemaGuard {
+    /** Files that have a real schema. A file outside this set is read without validation and counted, never refused:
+     *  refusing it made DataStore.read throw on a healthy install and the app never finished loading (V80). */
+    private val schemas = setOf(
+        "quran.js", "emergency.json", "screens_snap.json", "pages.js", "riyad.js", "cities.js", "asma.js", "basmala.txt",
+        "azkar.js", "dua_jami107.js", "hijri.js", "wisdom.js", "content1.js", "content2.js", "content3.js", "bid_index.js",
+        "asd_index.js", "bz_index.js", "bzd_index.js", "bzj_index.js", "bzn_index.js", "oi_index.js", "oi_books.json",
+        "events.js", "guide.js", "holidays_declared.js")
+    fun known(name: String): Boolean = name in schemas
+    /** What the reader must do with a file. There are two outcomes and no third: a file with a schema is validated,
+     *  a file without one is read and reported. "Refuse" is what hung the app and it no longer exists (V80). */
+    enum class Policy { VALIDATE, PASS_UNVALIDATED }
+    fun policy(name: String): Policy = if (known(name)) Policy.VALIDATE else Policy.PASS_UNVALIDATED
+    /** Names read without a schema; reported, never silent. */
+    val unvalidated = java.util.Collections.synchronizedSet(HashSet<String>())
+
+    /**
+     * One parse per file per boot (fix 1). A data file used to be parsed twice: once here to prove its shape, once
+     * by the loader that wanted it. These three helpers put the parse under [zadcore.ParseCache], which the loaders
+     * ask for by the same file name, so the second caller gets the object instead of parsing the text again.
+     */
+    private fun js(name: String, text: String, key: String): Any? = zadcore.ParseCache.get(name, text) { zadcore.DataJs.parse(text, key) }
+    private fun all(name: String, text: String): Map<String, Any?> = zadcore.ParseCache.get(name, text) { zadcore.DataAll.parse(text) }
+    private fun json(name: String, text: String): Any? = zadcore.ParseCache.get(name, text) { zadcore.Json(text).parse() }
+
+    fun validate(name: String, text: String): Boolean {
+        val ok = Guard.safe("schema:$name", false) { check(name, text) }
+        // A text that failed its shape check must not leave its parse behind: the caller restores the original and
+        // validates that copy next, and the cache is keyed by length and hash, so only a stale entry could ever be
+        // read back here.
+        if (!ok) zadcore.ParseCache.drop(name)
+        return ok
+    }
+
+    private fun check(name: String, text: String): Boolean {
+        if (!known(name)) return true
+        return when (name) {
+            "quran.js" -> { val q = zadcore.ParseCache.get("quran.js", text) { zadcore.Quran.parse(text) }; q.size == 114 && q.all { it.verses.isNotEmpty() && it.verses.size == it.total } }
+            "emergency.json" -> { val l = Casts.list(json("emergency.json", text)); l.isNotEmpty() && l.all { Casts.map(it).containsKey("num") && Casts.map(it).containsKey("t") } }
+            "screens_snap.json" -> { val m = Casts.map(json("screens_snap.json", text)); m.isNotEmpty() && m.values.all { Casts.map(it)["l"] is List<*> } }
+            "pages.js" -> { val m = all("pages.js", text); Casts.list(m["pages"]).size == 604 && Casts.list(m["juz"]).size == 30 }
+            "riyad.js" -> { val r = Casts.map(all("riyad.js", text)["riyad"]); Casts.list(r["chapters"]).size == 471 && Casts.list(r["hadiths"]).size == 1896 }
+            "cities.js" -> Casts.list(all("cities.js", text)["cities"]).size == 58
+            "asma.js" -> Casts.list(js("asma.js", text, "asma")).size == 99
+            "basmala.txt" -> text.isNotBlank() && text.length < 200
+            // The eight files loadAll reads that had no schema at all. Each check is the parse the loader itself does,
+            // so a truncated or half-written file fails here instead of throwing inside the loader.
+            "azkar.js" -> Casts.list(Casts.map(js("azkar.js", text, "azkar"))["order"]).isNotEmpty()
+            "dua_jami107.js" -> Casts.map(js("dua_jami107.js", text, "duaJami")).isNotEmpty()
+            // The shipped file is a flat run of month lengths (540 months, 1437–1481 AH), each 29 or 30.
+            "hijri.js" -> { val m = Casts.map(js("hijri.js", text, "umalqura"))
+                val u = Casts.mapOr(m["umalqura"]) ?: m
+                val mo = Casts.listOr(u["months"])
+                mo != null && mo.size == 540 && mo.all { Casts.numOr(it)?.toInt().let { d -> d == 29 || d == 30 } } && text.trimEnd().endsWith("};") }
+            "wisdom.js" -> Casts.list(js("wisdom.js", text, "wisdomQ")).isNotEmpty() && text.trimEnd().endsWith("];")
+            // العطلات المعلنة: نفس تحليل Calendars.declared. أى سنة معلنة لازم أيامها [شهر، يوم، اسم] صحيحة،
+            // وأى انحراف في الشكل بيرمي ClassCastException جوه Guard.safe ويرجّع false (ملف تالف يتكشف).
+            "holidays_declared.js" -> {
+                val r = Casts.map(js("holidays_declared.js", text, "holidaysDeclared"))
+                val ys = Casts.map(r["years"])
+                ys.isNotEmpty() && ys.values.all { v ->
+                    val m = Casts.map(v)
+                    val days = Casts.list(m["days"])
+                    m["announced"] is String && days.isNotEmpty() && days.all { row ->
+                        val c = Casts.list(row)
+                        c.size == 3 && Casts.num(c[0]).toInt() in 1..12 && Casts.num(c[1]).toInt() in 1..31 && Casts.str(c[2]).isNotBlank()
+                    }
+                }
+            }
+            // content1/2 carry "content"; content3 is the same shape under "guides" (measured from the shipped files).
+            "content1.js", "content2.js" -> all(name, text).containsKey("content")
+            "content3.js" -> all(name, text).let { it.containsKey("content") || it.containsKey("guides") }
+            "bid_index.js" -> (js("bid_index.js", text, "bidIdx") as List<*>).isNotEmpty()
+            "asd_index.js" -> (js("asd_index.js", text, "asdIdx") as List<*>).isNotEmpty()
+            "bz_index.js" -> (js("bz_index.js", text, "bzIndex") as List<*>).isNotEmpty()
+            "bzd_index.js" -> (js("bzd_index.js", text, "bzdIndex") as List<*>).isNotEmpty()
+            "bzj_index.js" -> (js("bzj_index.js", text, "bzjIndex") as List<*>).isNotEmpty()
+            "bzn_index.js" -> (js("bzn_index.js", text, "bznIndex") as List<*>).isNotEmpty()
+            // Both shipped files are objects, not lists (measured: oi_index.js -> {oir:[...], oiPair:...},
+            // events.js -> {read, src, g:[...], seasons:[...]}) and both loaders read them as maps (OiLib.kt:113,
+            // Calendars.kt:59). The old rule cast to List, so it threw on the good file and reported the two files
+            // as damaged on every cycle. The rule now runs the loaders' own parse and their own keys.
+            // 2026-12-11 (fix 1): this rule used to parse the whole 19 MB file to ask one question - is it a
+            // non-empty object - and then the loader parsed it again. A full parse measured 410-445 ms and 68.7 MB of
+            // heap, twice per boot. The structural scan proves the same thing (present, well formed, has members)
+            // and cannot pass a truncated or half-written file; nothing is built, so nothing is retained.
+            "oi_index.js" -> zadcore.Struct.assignmentsOk(text, "oiIdx", 1)
+            "events.js" -> { val m = js("events.js", Calendars.stripComments(text), "events") as? Map<*, *>
+                (m?.get("g") as? List<*>)?.isNotEmpty() == true && (m?.get("seasons") as? List<*>)?.isNotEmpty() == true }
+            "guide.js" -> (js("guide.js", text, "guide") as List<*>).isNotEmpty()
+            "oi_books.json" -> ((json("oi_books.json", text) as Map<*, *>)["cats"] as Map<*, *>).isNotEmpty()
+            // Unreachable by construction: read() asks policy() first and only calls validate for a name in schemas.
+            // A name added to that set without a rule here is a programming error and says so, instead of silently
+            // refusing a healthy file the way the old default did (V80).
+            else -> throw IllegalStateException("schema listed for '$name' but no rule exists")
+        }
+    }
+}
+
+/** Keys: Android Keystore (StrongBox when present) on the device. If the Keystore is not available (JVM tests) a software key is used and that is logged. */
+interface Keys {
+    val kind: String
+    fun encrypt(plain: ByteArray, aad: String): ByteArray
+    fun decrypt(blob: ByteArray, aad: String): ByteArray?
+    fun hmac(data: ByteArray): ByteArray
+    /** No AAD. For tests and for a payload that has no name. */
+    fun encrypt(plain: ByteArray): ByteArray = encrypt(plain, "")
+    fun decrypt(blob: ByteArray): ByteArray? = decrypt(blob, "")
+}
+
+class SoftKeys : Keys {
+    override val kind = "software"
+    /** In memory only. A key written to a plain file is a key anyone with the file can use, so there is no file. */
+    private val raw: ByteArray = ByteArray(64).also { java.security.SecureRandom().nextBytes(it) }
+    private val aes: SecretKey = SecretKeySpec(raw.copyOf(32), "AES"); private val mac: SecretKey = SecretKeySpec(raw.copyOfRange(32, 64), "HmacSHA256")
+    override fun encrypt(plain: ByteArray, aad: String): ByteArray { val iv = ByteArray(Seal.IV).also { java.security.SecureRandom().nextBytes(it) }; return Seal.encrypt(aes, plain, aad, iv) }
+    override fun decrypt(blob: ByteArray, aad: String): ByteArray? = Seal.decrypt(aes, blob, aad)
+    override fun hmac(data: ByteArray): ByteArray = Mac.getInstance("HmacSHA256").also { it.init(mac) }.doFinal(data)
+}
+
+/** AES-256-GCM and HMAC-SHA256 with non-exportable Keystore keys. Written for the device; not exercised on the JVM (untested on a real device). */
+class KeystoreKeys : Keys {
+    override val kind = "keystore"
+    private val ks = KeyStore.getInstance("AndroidKeyStore").also { it.load(null) }
+    private fun aesKey(): SecretKey {
+        (ks.getKey("zad_aes", null) as? SecretKey)?.let { return it }
+        fun gen(strong: Boolean) { val g = javax.crypto.KeyGenerator.getInstance(android.security.keystore.KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
+            val b = android.security.keystore.KeyGenParameterSpec.Builder("zad_aes", android.security.keystore.KeyProperties.PURPOSE_ENCRYPT or android.security.keystore.KeyProperties.PURPOSE_DECRYPT)
+                .setBlockModes(android.security.keystore.KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(android.security.keystore.KeyProperties.ENCRYPTION_PADDING_NONE).setKeySize(256).setRandomizedEncryptionRequired(true)
+            if (strong && android.os.Build.VERSION.SDK_INT >= 28) b.setIsStrongBoxBacked(true); g.init(b.build()); g.generateKey() }
+        try { gen(true) } catch (_: Throwable) { gen(false) }
+        return ks.getKey("zad_aes", null) as SecretKey
+    }
+    private fun macKey(): SecretKey {
+        (ks.getKey("zad_hmac", null) as? SecretKey)?.let { return it }
+        val g = javax.crypto.KeyGenerator.getInstance(android.security.keystore.KeyProperties.KEY_ALGORITHM_HMAC_SHA256, "AndroidKeyStore")
+        g.init(android.security.keystore.KeyGenParameterSpec.Builder("zad_hmac", android.security.keystore.KeyProperties.PURPOSE_SIGN).build()); g.generateKey()
+        return ks.getKey("zad_hmac", null) as SecretKey
+    }
+    override fun encrypt(plain: ByteArray, aad: String): ByteArray { val c = Cipher.getInstance("AES/GCM/NoPadding"); c.init(Cipher.ENCRYPT_MODE, aesKey()); c.updateAAD(aad.toByteArray(Charsets.UTF_8)); return c.iv + c.doFinal(plain) }
+    override fun decrypt(blob: ByteArray, aad: String): ByteArray? = try { val c = Cipher.getInstance("AES/GCM/NoPadding"); c.init(Cipher.DECRYPT_MODE, aesKey(), GCMParameterSpec(128, blob.copyOf(12))); c.updateAAD(aad.toByteArray(Charsets.UTF_8)); c.doFinal(blob.copyOfRange(12, blob.size)) } catch (_: Throwable) { null }
+    override fun hmac(data: ByteArray): ByteArray = Mac.getInstance("HmacSHA256").also { it.init(macKey()) }.doFinal(data)
+}
+
+object KeyHolder {
+    var keys: Keys = SoftKeys()
+    /** true when the device Keystore failed: the stored preferences cannot be read and nothing new is written.
+     *  Default is true: nothing is written before [init] has proved it has a real device key. */
+    var readOnly = true; private set
+    /** true only when [keys] outlives the process (the Android Keystore). A key in memory must never seal a file on disk. */
+    var persistent = false; private set
+    var why = ""; private set
+
+    fun init(ctx: Context) {
+        val k = Guard.safe("keystore", null as Keys?) { val k = KeystoreKeys(); check((k.decrypt(k.encrypt(byteArrayOf(1, 2, 3))) ?: ByteArray(0)).contentEquals(byteArrayOf(1, 2, 3))); k }
+        if (k != null) { keys = k; readOnly = false; persistent = true; why = ""; return }
+        // A JVM test runtime has no Android Keystore. The key stays in memory and there is no earlier state to lose.
+        if (android.os.Build.FINGERPRINT.startsWith("robolectric")) {
+            keys = SoftKeys(); readOnly = false; persistent = false; why = ""; ErrLog.log("KEYS", "test runtime: in-memory key, nothing written to disk"); return
+        }
+        // No key file, ever: read-only with a reason the user can see, never a silent weak key.
+        keys = SoftKeys(); readOnly = true; persistent = false; why = "المفتاح غير متاح — التفضيلات للقراءة فقط"
+        ErrLog.log("KEYS", "Android Keystore failed: preferences are read-only, no key file is written")
+    }
+
+    /** The state a device reaches when the Keystore fails. Tests only. */
+    internal fun simulateKeystoreFailure() { keys = SoftKeys(); readOnly = true; persistent = false; why = "المفتاح غير متاح — التفضيلات للقراءة فقط" }
+    internal fun resetAfterTest() { keys = SoftKeys(); readOnly = false; persistent = false; why = "" }
+    /** A key that pretends to survive a restart, so the keys.enc path can be measured on the JVM. Tests only. */
+    internal fun persistentForTest() = keysForTest(SoftKeys(), true)
+    /** Same, with a key you hand back yourself: one instance can then play two launches of the app. Tests only. */
+    internal fun keysForTest(k: Keys, persistent: Boolean) { keys = k; readOnly = false; this.persistent = persistent; why = "" }
+}
+
+/** Level: CryptoStore. All user state is written encrypted (AES-256-GCM). A tampered or unreadable file is dropped, logged, and the app starts with empty state. */
+object CryptoStore {
+    lateinit var dir: File
+    /** المخزن اتهيّأ؟ (باكينج فيلد `lateinit` مش بيتقرأ من بره الملف، فده المدخل الرسمي). */
+    val ready: Boolean get() = this::dir.isInitialized
+    fun init(ctx: Context) { dir = File(ctx.filesDir, "enc").also { it.mkdirs() } }
+    /** V47 عيلة: الشاشات بتغيّر الحالة في الذاكرة فورًا، والقرص بياخد دوره على خيط واحد منفصل. */
+    private val writer = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+        Thread(r, "crypto-writer").apply { isDaemon = true }
+    }
+    fun writeAsync(name: String, plain: ByteArray) { writer.execute { write(name, plain) } }
+
+    /** 2026-12-11 (F4): عدّاد لكل اسم + ملف `.seq` موقّع بـHMAC بمفتاح الجهاز. إرجاع بلوب أقدم بيترفض. */
+    private val seqs = java.util.concurrent.ConcurrentHashMap<String, Long>()
+    /** 2026-12-11 (F11): بلوبات مش بتتفك (مفتاح الجهاز اتغيّر، أو رجوع للخلف) — بتتحفظ في `enc/stale/`، مش بتتمسح. */
+    val stale: MutableList<String> = java.util.Collections.synchronizedList(ArrayList<String>())
+    private fun ledgerFile(): File = File(dir, ".seq")
+    private fun ledgerLoad() {
+        if (seqs.isNotEmpty()) return
+        Guard.safe("seq-load", Unit) {
+            val f = ledgerFile(); if (!f.isFile) return@safe
+            val t = SafeRead.text(f); val i = t.indexOf('\n'); if (i < 0) return@safe
+            val body = t.substring(i + 1)
+            if (t.substring(0, i) != KeyHolder.keys.hmac(body.toByteArray()).joinToString("") { "%02x".format(it) }) {
+                ErrLog.log("SEQ", "counter ledger failed its HMAC check; counters reseed from the blobs"); return@safe
+            }
+            for (l in body.lines()) if (l.isNotEmpty()) { val q = l.split('|'); if (q.size == 2) q[1].toLongOrNull()?.let { seqs[q[0]] = it } }
+        }
+    }
+    private fun ledgerSave() {
+        if (SafeMode.on || KeyHolder.readOnly) return
+        Guard.safe("seq-save", Unit) {
+            val body = seqs.entries.sortedBy { it.key }.joinToString("\n") { it.key + "|" + it.value }
+            AtomicIo.writeText(ledgerFile(), KeyHolder.keys.hmac(body.toByteArray()).joinToString("") { "%02x".format(it) } + "\n" + body)
+        }
+    }
+    private fun nextSeq(name: String): Long { ledgerLoad(); val n = (seqs[name] ?: 0L) + 1; seqs[name] = n; ledgerSave(); return n }
+    private fun keepStale(name: String, f: File, why: String) {
+        val d = File(dir, "stale").apply { mkdirs() }
+        val dest = File(d, name + "." + System.currentTimeMillis())
+        val moved = Guard.safe("stale", false) { f.renameTo(dest) }
+        if (moved) { stale.add(name + " (" + why + ")"); ErrLog.log("STATE", name + " could not be opened (" + why + "); kept at stale/" + dest.name) }
+        else ErrLog.log("STATE", name + " could not be opened (" + why + "); could not be moved aside")
+    }
+
+    /** كتابة متزامنة: بترجع بعد ما البايتات تتفلش على القرص. */
+    fun writeNow(name: String, plain: ByteArray) { if (SafeMode.on || KeyHolder.readOnly) return
+        Guard.safe("enc-write-now", Unit) { AtomicIo.write(File(dir, name), KeyHolder.keys.encrypt(Seq.frame(nextSeq(name), plain), name)) } }
+    fun write(name: String, plain: ByteArray) { if (SafeMode.on || KeyHolder.readOnly) return; Guard.safe("enc-write", Unit) { AtomicIo.write(File(dir, name), KeyHolder.keys.encrypt(Seq.frame(nextSeq(name), plain), name)) } }
+    /** 2026-12-11: الـAAD هو اسم الملف (F4)، والعدّاد جوّه البلوب (F4)، والفشل بيتحفظ وبيتسجل (F11). */
+    fun read(name: String): ByteArray? { val f = File(dir, name); if (!f.isFile) return null
+        var legacy = false
+        val raw = Guard.safe("enc-read", null as ByteArray?) { SafeRead.bytesOrNull(f, SafeRead.MAX_PACK)?.let { b ->
+            KeyHolder.keys.decrypt(b, name) ?: KeyHolder.keys.decrypt(b, "").also { if (it != null) legacy = true } } }
+        if (raw == null) {
+            if (StatePolicy.outcome(existed = true, opened = false) == StatePolicy.Outcome.LOST) keepStale(name, f, "will not authenticate")
+            ErrLog.log("CRYPTO", name + " failed authentication and was ignored")
+            return null
+        }
+        val (n, plain) = Seq.unframe(raw)
+        if (n == null) legacy = true
+        if (n != null) {
+            ledgerLoad(); val seen = seqs[name] ?: 0L
+            if (!Seq.verdict(seen, n)) {
+                keepStale(name, f, "counter " + n + " older than " + seen)
+                ErrLog.log("ROLLBACK", name + ": counter " + n + " is older than " + seen + " — refused")
+                return null
+            }
+            if (n > seen) { seqs[name] = n; ledgerSave() }
+        }
+        if (legacy) { ErrLog.log("CRYPTO", name + " was written without a name binding; re-written with one"); writeNow(name, plain) }
+        return plain }
+}
+
+/** Level: HmacManifest. The cache of file fingerprints is protected by an HMAC key that never leaves the Keystore, so a changed file cannot be matched with a rewritten fingerprint. */
+object HmacManifest {
+    class Entry(val size: Long, val mtime: Long, val sha: String)
+    private fun body(m: Map<String, Entry>) = m.entries.sortedBy { it.key }.joinToString("\n") { "${it.key}|${it.value.size}|${it.value.mtime}|${it.value.sha}" }
+    fun save(f: File, m: Map<String, Entry>) { if (SafeMode.on || KeyHolder.readOnly) return; val b = body(m); AtomicIo.writeText(f, KeyHolder.keys.hmac(b.toByteArray()).joinToString("") { "%02x".format(it) } + "\n" + b) }
+    /** Empty map when the file is missing, forged or damaged (everything is then re-hashed). */
+    fun load(f: File): Map<String, Entry> = Guard.safe("sums-load", emptyMap()) {
+        if (!f.isFile) return@safe emptyMap<String, Entry>()
+        val t = SafeRead.text(f); val i = t.indexOf('\n'); val b = t.substring(i + 1)
+        if (t.substring(0, i) != KeyHolder.keys.hmac(b.toByteArray()).joinToString("") { "%02x".format(it) }) { ErrLog.log("HMAC", "fingerprint cache failed its HMAC check, re-hashing everything"); return@safe emptyMap<String, Entry>() }
+        b.lines().filter { it.isNotEmpty() }.associate { l -> val p = l.split("|"); p[0] to Entry(p[1].toLong(), p[2].toLong(), p[3]) } }
+}
+
+/**
+ * Level: content keys (layers 1-5 of the security stack).
+ *
+ * Every pack and every content file gets its own random 256-bit DEK at build time. The DEKs are wrapped by
+ * KEK_cert = HKDF-SHA256(signing-certificate pin, fixed salt) and shipped in the `keys.bin` asset. On the first run
+ * they are unwrapped, immediately re-wrapped by a non-exportable Android Keystore key (StrongBox when the device
+ * has it, TEE otherwise) and stored as `filesDir/keys.enc`; KEK_cert is wiped and never stored.
+ *
+ * Why this is stronger than a normal key: an APK re-signed with someone else's key derives a different KEK_cert, so
+ * no DEK unwraps and every pack stays shut. That is arithmetic, not a check that can be patched out. It does not make
+ * the content secret from someone who reads the app's code; it makes repackaging a much more expensive attack.
+ *
+ * 2026-12-11 (F1، مقيس): اللى معاه الـAPK معاه `keys.bin` والـpin، فبيشتق كل DEK — ده مقيس في
+ * `ContentSealingLevelTest` مش مُدّعى. يعنى الطبقة دى تشويش (obfuscation) وليست سرية: بتزوّد تكلفة إعادة
+ * التغليف، وما بتمنعش قراءة المحتوى من اللى فكّ الكود. أى كلام للمستخدم بيقول غير كده لازم يتصلّح.
+ */
+object KeyRing {
+    private const val SALT = "zad-muslim-kek-v1"
+    private const val INFO = "content-dek"
+    private val deks = java.util.concurrent.ConcurrentHashMap<String, ByteArray>()
+    @Volatile var state = "not loaded"; private set
+
+    fun hkdf(ikm: ByteArray, salt: ByteArray, info: ByteArray, len: Int = 32): ByteArray {
+        val mac = Mac.getInstance("HmacSHA256")
+        mac.init(SecretKeySpec(salt, "HmacSHA256")); val prk = mac.doFinal(ikm)
+        mac.init(SecretKeySpec(prk, "HmacSHA256")); mac.update(info); mac.update(1)
+        return mac.doFinal().copyOf(len)
+    }
+
+    fun kekCert(pin: String): ByteArray =
+        hkdf(pin.toByteArray(Charsets.US_ASCII), SALT.toByteArray(Charsets.US_ASCII), INFO.toByteArray(Charsets.US_ASCII))
+
+    fun dek(id: String): ByteArray? = deks[id]
+    val count: Int get() = deks.size
+    /** Ids that currently hold an unwrapped key. Used by the structural pack/key check, never by a fixed count. */
+    fun ids(): Set<String> = deks.keys.toSet()
+
+    /** للاختبارات فقط: يُفرغ الـring كأن العملية بدأت من جديد. */
+    internal fun forget() { deks.clear(); state = "not loaded" }
+
+    /** Unwraps the four shares of one DEK. Four separate GCM operations under one key and one nonce would leak the
+     *  XOR of the shares, so the shares are wrapped together as a single 128-byte plaintext. */
+    private fun open(kek: ByteArray, wrapNonce: ByteArray, blob: ByteArray): ByteArray? = Guard.safe<ByteArray?>("kek-unwrap", null) {
+        if (wrapNonce.size != 12 || blob.size != 128 + 16) return@safe null
+        val c = Cipher.getInstance("AES/GCM/NoPadding")
+        c.init(Cipher.DECRYPT_MODE, SecretKeySpec(kek, "AES"), GCMParameterSpec(128, wrapNonce))
+        c.updateAAD("keys.bin".toByteArray(Charsets.US_ASCII))
+        val packed = c.doFinal(blob)
+        val out = ByteArray(32)
+        for (i in 0 until 32) out[i] = (packed[i].toInt() xor packed[32 + i].toInt() xor packed[64 + i].toInt() xor packed[96 + i].toInt()).toByte()
+        java.util.Arrays.fill(packed, 0)
+        out
+    }
+
+    /** Unwraps every entry of a keys.bin text under [pin] and returns how many DEKs opened. A seam for the tests: no
+     *  asset, no device, the same code path load() uses. */
+    fun openWith(text: String, pin: String): Int {
+        if (!text.startsWith("ZADKEYS1")) return 0
+        val kek = kekCert(pin); var ok = 0
+        for (line in text.lines().drop(1)) {
+            val p = line.trim().split(' '); if (p.size != 3) continue
+            val dek = open(kek, hexToBytes(p[1]) ?: continue, hexToBytes(p[2]) ?: continue) ?: continue
+            deks[p[0]] = dek; ok++
+        }
+        java.util.Arrays.fill(kek, 0)                    // KEK_cert never outlives the first run
+        return ok
+    }
+
+    /** فك مفتاح واحد (DEK) من نص keys.bin بالـpin، من غير ما يلمس الـring المشترك — للاختبارات وأدوات
+     *  التشخيص اللي بتفتح حزمة واحدة. الـKEK بيتمسح في finally، والـDEK الراجع مسؤولية المنادي. */
+    fun dekFor(text: String, id: String, pin: String): ByteArray? {
+        if (!text.startsWith("ZADKEYS1")) return null
+        val kek = kekCert(pin)
+        try {
+            for (line in text.lines().drop(1)) {
+                val p = line.trim().split(' ')
+                if (p.size != 3 || p[0] != id) continue
+                return open(kek, hexToBytes(p[1]) ?: continue, hexToBytes(p[2]) ?: continue)
+            }
+            return null
+        } finally { java.util.Arrays.fill(kek, 0) }
+    }
+
+    private fun hexToBytes(s: String): ByteArray? = if (s.length % 2 != 0) null else ByteArray(s.length / 2) { s.substring(it * 2, it * 2 + 2).toInt(16).toByte() }
+
+    /** true when at least one DEK is available. Any failure leaves the app running with the packs hidden, never crashed. */
+    fun load(ctx: Context, asset: String = "keys.bin", certPin: String? = null): Boolean {
+        // The KEK must come from the certificate this APK is ACTUALLY signed with, not from the embedded pin: only then
+        // does an APK re-signed with another key derive a different KEK and stay shut. A debug build therefore has to be
+        // signed with the release key as well (app/build.gradle.kts does that), otherwise the packs stay closed by design.
+        val pin = certPin ?: SignatureGuard.actual(ctx)
+        if (pin.isNullOrBlank()) { ErrLog.log("KEYRING", "no signing certificate readable"); Snapshot.withMutableSnapshot { state = "no certificate" }; return false }
+        return loadFrom(ctx.filesDir, pin) {
+            ctx.assets.open(asset).use { SafeRead.bytesOrNull(it, SafeRead.MAX_CONTENT)?.toString(Charsets.US_ASCII) } ?: ""
+        }
+    }
+
+    /** نفس المسار بلا Context: مجلد + pin + نص keys.bin. البوابة بتستخدمه من JVM عادى، فالمسار كله مقيس في البناء. */
+    internal fun loadFrom(dir: File, pin: String, keysBin: () -> String): Boolean = Guard.safe("keyring", false) {
+        val f = File(dir, "keys.enc")
+        var rewrap = false
+        if (f.isFile) {
+            val plain = SafeRead.bytesOrNull(f, SafeRead.MAX_PACK)?.let { b -> KeyHolder.keys.decrypt(b, "keys.enc") ?: KeyHolder.keys.decrypt(b, "") }
+            if (plain != null) {
+                // 2026-12-11 (F3): جيل أقدم ⇒ إعادة تغليف بالمفتاح الحالى، جيل أحدث ⇒ رفض.
+                val (gen, rest) = KeyGen.parse(String(plain, Charsets.UTF_8))
+                when (KeyGen.decide(gen)) {
+                    KeyGen.Decision.REFUSE -> {
+                        ErrLog.log("KEYRING", "keys.enc generation " + gen + " is newer than this build (" + KeyGen.CURRENT + "); refused")
+                        Snapshot.withMutableSnapshot { state = "keys.enc from a newer build" }
+                        java.util.Arrays.fill(plain, 0); return@safe false
+                    }
+                    KeyGen.Decision.REWRITE -> {
+                        parse(rest.toByteArray(Charsets.UTF_8)).forEach { (k, v) -> deks[k] = v }
+                        rewrap = true
+                        ErrLog.log("KEYRING", "keys.enc generation " + gen + " -> " + KeyGen.CURRENT + "; re-wrapping under this device key")
+                    }
+                    KeyGen.Decision.KEEP -> parse(rest.toByteArray(Charsets.UTF_8)).forEach { (k, v) -> deks[k] = v }
+                }
+                java.util.Arrays.fill(plain, 0)
+                if (!rewrap) { Snapshot.withMutableSnapshot { state = keyLabel() + ", " + deks.size + " packs" }; return@safe deks.isNotEmpty() }
+            }
+            // مش بيتفك بالمفتاح الحالى: مفتاح الجهاز اتغيّر، أو الملف اتكتب بمفتاح مؤقت. بنكمل لـkeys.bin ونعيد التغليف
+            // بدل ما الحزم تقفل للأبد والمحتوى موجود في الأصل.
+            ErrLog.log("KEYRING", "keys.enc failed authentication and was ignored; re-opening from keys.bin")
+        }
+        if (rewrap && deks.isNotEmpty()) {
+            val rot = KeyGen.compose(KeyGen.CURRENT, String(bodyBytes(), Charsets.UTF_8)).toByteArray(Charsets.UTF_8)
+            if (SafeMode.on || KeyHolder.readOnly || !KeyHolder.persistent) ErrLog.log("KEYRING", "keys.enc not re-wrapped: no persistent device key")
+            else Guard.safe("keys-enc-rot", Unit) { AtomicIo.write(f, KeyHolder.keys.encrypt(rot, "keys.enc")) }
+            java.util.Arrays.fill(rot, 0)
+            Snapshot.withMutableSnapshot { state = "generation " + KeyGen.CURRENT + ", " + deks.size + " packs" }
+            return@safe deks.isNotEmpty()
+        }
+        val text = keysBin()
+        if (!text.startsWith("ZADKEYS1")) { ErrLog.log("KEYRING", "keys.bin has an unknown header"); Snapshot.withMutableSnapshot { state = "bad keys.bin" }; return@safe false }
+        val ok = openWith(text, pin)
+        if (ok == 0) {
+            ErrLog.log("KEYRING", "no DEK unwrapped: this build was not signed with the certificate the content was sealed for")
+            Snapshot.withMutableSnapshot { state = "sealed to another certificate" }; return@safe false
+        }
+        // V92: الكتابة مسموحة بس لما المفتاح يكون من الـKeystore (بيعيش بعد إعادة التشغيل). مفتاح في الذاكرة
+        // بيكتب ملف مستحيل يتفك بعد كده، وسطر الحالة كان بيقول «re-wrapped by the device key» وهو software.
+        val body = bodyBytes()
+        if (SafeMode.on || KeyHolder.readOnly || !KeyHolder.persistent) {
+            val why = when {
+                SafeMode.on -> "safe mode"
+                KeyHolder.readOnly -> "no device key (read-only)"
+                else -> KeyHolder.keys.kind + " key is in memory only"
+            }
+            ErrLog.log("KEYRING", "keys.enc not written: " + why)
+            Snapshot.withMutableSnapshot { state = "first run, " + ok + " packs, nothing written (" + KeyHolder.keys.kind + " key)" }
+        } else {
+            Guard.safe("keys-enc", Unit) { AtomicIo.write(f, KeyHolder.keys.encrypt(KeyGen.compose(KeyGen.CURRENT, String(body, Charsets.UTF_8)).toByteArray(Charsets.UTF_8), "keys.enc")) }
+            Snapshot.withMutableSnapshot { state = "first run, " + ok + " packs re-wrapped by the device key" }
+        }
+        java.util.Arrays.fill(body, 0)
+        ok > 0
+    }
+
+    /** "id <hexdek>" straight out of [b]: a hex String of a DEK cannot be wiped, a ByteArray can. */
+    private fun parse(b: ByteArray): Map<String, ByteArray> {
+        val out = HashMap<String, ByteArray>(); var i = 0
+        while (i < b.size) {
+            var j = i; while (j < b.size && b[j] != '\n'.code.toByte()) j++
+            var sp = i; while (sp < j && b[sp] != ' '.code.toByte()) sp++
+            if (sp > i && sp < j - 1 && (j - sp - 1) % 2 == 0) {
+                val k = ByteArray((j - sp - 1) / 2); var good = true
+                for (n in k.indices) {
+                    val hi = hexVal(b[sp + 1 + n * 2]); val lo = hexVal(b[sp + 2 + n * 2])
+                    if (hi < 0 || lo < 0) { good = false; break }
+                    k[n] = ((hi shl 4) or lo).toByte()
+                }
+                if (good) out[String(b, i, sp - i, Charsets.US_ASCII)] = k else java.util.Arrays.fill(k, 0)
+            }
+            i = j + 1
+        }
+        return out
+    }
+
+    private fun hexVal(c: Byte): Int { val v = c.toInt() and 0xff
+        return when { v >= 48 && v <= 57 -> v - 48; v >= 97 && v <= 102 -> v - 87; v >= 65 && v <= 70 -> v - 55; else -> -1 } }
+
+    /** "device key" only when the key outlives the process; a software key says so. */
+    private fun keyLabel(): String = if (KeyHolder.persistent) "device key" else KeyHolder.keys.kind + " key (memory only)"
+
+    /** "id <hexdek>" lines as bytes, sized exactly: nothing here is a String, and the caller wipes it. */
+    private fun bodyBytes(): ByteArray {
+        val entries = deks.entries.sortedBy { it.key }
+        var n = 0; for (e in entries) n += e.key.length + 1 + e.value.size * 2 + 1
+        val out = ByteArray(n); var p = 0
+        for (e in entries) {
+            for (c in e.key) out[p++] = c.code.toByte()
+            out[p++] = ' '.code.toByte()
+            for (b in e.value) { val v = b.toInt() and 0xff; out[p++] = HEX[v ushr 4].code.toByte(); out[p++] = HEX[v and 15].code.toByte() }
+            out[p++] = '\n'.code.toByte()
+        }
+        return out
+    }
+}

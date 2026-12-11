@@ -1,0 +1,57 @@
+/* © زاد المسلم · 2026 */
+package com.zadmuslim.app2
+
+import java.io.File
+
+/**
+ * Every external file a test reads goes through here, so no test carries a machine path. Resolution order:
+ * `-Dzad.ref=<dir>` → env `ZAD_REF` → `testdata/` under the module → `../testdata`. A file that cannot be found is a
+ * FAILED test with the name it asked for, never a silent skip: a skipped test that was supposed to read a shipped
+ * artifact is how a green run measured nothing.
+ */
+object TestPaths {
+    val refRoot: File? by lazy {
+        val cands = buildList {
+            System.getProperty("zad.ref")?.let { add(File(it)) }
+            System.getenv("ZAD_REF")?.let { add(File(it)) }
+            add(File("testdata")); add(File("../testdata"))
+            var d = File("").absoluteFile
+            repeat(4) { add(File(d, "testdata")); d = d.parentFile ?: d }
+        }
+        cands.firstOrNull { it.isDirectory }
+    }
+
+    /** A file the test needs. Missing ⇒ IllegalStateException with the exact name, so the class fails loudly. */
+    fun ref(rel: String): File {
+        val root = refRoot
+            ?: throw IllegalStateException("no reference root: pass -Dzad.ref=<dir> or set ZAD_REF (asked for '$rel')")
+        val f = File(root, rel)
+        if (!f.exists()) throw IllegalStateException("reference missing under ${root.path}: '$rel'")
+        return f
+    }
+
+    /**
+     * A file from the tree's own `app/src/main/assets` — the bytes that actually ship. Tests that check content must
+     * read this, not a copy in a downloads folder: `gap252_new.pack` and the shipped `gap252.pack` differ (21,142,738
+     * vs 21,142,817 bytes), so ten content tests were green on a pack that never reaches the APK.
+     */
+    fun asset(name: String): File {
+        var d = File("").absoluteFile
+        repeat(5) {
+            val f = File(d, "app/src/main/assets/" + name)
+            if (f.isFile) return f
+            val g = File(d, "src/main/assets/" + name)
+            if (g.isFile) return g
+            d = d.parentFile ?: d
+        }
+        throw IllegalStateException("asset not found in the tree: '$name'")
+    }
+
+    fun refOrNull(rel: String): File? = runCatching { ref(rel) }.getOrNull()
+
+    /** Where a test writes evidence. Never the source tree, never a fixed machine path. */
+    fun out(rel: String): File {
+        val root = System.getProperty("zad.out")?.let { File(it) } ?: File("build/test-out")
+        val f = File(root, rel); f.parentFile?.mkdirs(); return f
+    }
+}

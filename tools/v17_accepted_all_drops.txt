@@ -1,0 +1,3 @@
+data/hisn106.js	حقول مراجعة داخلية (before/after/reason/corrections/typo_fixes) اتشالت — المتن 6,351 = 6,351
+data/search/manifest.js	ملف مولَّد: تعليق 5 كلمات اتشال مقابل إضافة جزء asbab في الفهرس
+data/asd/asd34.js	ماركر ENDNOTES مسرّب من OpenITI اتشال من آخر مدخل — النص ما اتغيّرش غير الماركر

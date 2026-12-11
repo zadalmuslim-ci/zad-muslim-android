@@ -1,0 +1,7 @@
+# مكوّنات الواجهة المشتركة: ملفات بترسم سطح/زر/تبويب/شريط، مش شاشات.
+# G30 بيطلب من كل ملف في القائمة إنه يستخدم الزجاج، وكل ملف @Composable مش في القائمة
+# لازم يكون شاشة مسجّلة بتمر في الـhost (سلسلة ZadScreenHost → ZadGlassPage → zadGlass).
+ZadKit.kt
+ZadButton.kt
+LibTabs.kt
+ZadChrome.kt

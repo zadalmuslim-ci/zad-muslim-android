@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Item 41: the launch screen. The app's own icon on the app's own green, until Compose draws. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/splash_bg" />
+    <item>
+        <bitmap android:src="@drawable/ic_launcher" android:gravity="center" />
+    </item>
+</layer-list>

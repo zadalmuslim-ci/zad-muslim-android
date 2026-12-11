@@ -1,0 +1,456 @@
+package com.zadmuslim.app2
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+
+import zadcore.DataJs
+import zadcore.Json
+
+/** The OpenITI library (283 books + 33 aliases = 316 catalogue rows), metadata from the derived oi_books.json asset, texts as lzma in the pack. FailClosed throughout. */
+class OiBook(val key: String, val cat: String, val name: String, val note: String, val flag: String, val lic: String, val n: Int, val idxGroup: String?,
+             val src: String = "oi", val shape: String = "", val glob: String = "", val files: List<String> = emptyList(),
+             val ed: String = "", val parts: List<String> = emptyList(), val aka: List<String> = emptyList())
+class OiLib(val cats: List<Pair<String, String>>, val catOrder: List<String>, val tibbStrip: String, val books: List<OiBook>,
+            /** alias key -> the key of the book that stays in the library. A saved bookmark or a search hit on an old name still lands. */
+            val aliases: Map<String, String> = emptyMap()) {
+    fun book(key: String?): OiBook? {
+        if (key == null) return null
+        val direct = books.firstOrNull { it.key == key }
+        if (direct != null) return direct
+        val target = aliases[key] ?: return null
+        return books.firstOrNull { it.key == target }
+    }
+    /** Every name a reader might search for, alias names included, with the book it opens. */
+    fun searchNames(): List<Pair<String, OiBook>> {
+        val out = ArrayList<Pair<String, OiBook>>(books.size + aliases.size)
+        val seen = HashSet<String>(books.size)
+        for (b in books) { out.add(Pair(b.name, b)); seen.add(b.name) }
+        /* Other names a reader may type for the same book (an older title, a common spelling). */
+        for (b in books) for (n in b.aka) { if (seen.add(n)) out.add(Pair(n, b)) }
+        for ((k, t) in aliases) {
+            val b = books.firstOrNull { it.key == t } ?: continue
+            val n = aliasNames[k] ?: continue
+            /* A book that stays already owns this name: the alias must not point the same search word at a second book. */
+            if (!seen.add(n)) continue
+            out.add(Pair(n, b))
+        }
+        return out
+    }
+    var aliasNames: Map<String, String> = emptyMap()
+}
+
+object Oi {
+    private fun str(x: Any?): String? = zadcore.Jx.str(x)
+    private fun num(x: Any?): Int? = zadcore.Jx.int(x)
+
+    /** Parse the derived oi_books.json asset. Any wrong shape returns null. */
+    fun load(js: String): OiLib? {
+        val root = try { Json(js).parse() } catch (e: Exception) { Faults.bad("oi.load", Faults.MSG_LIB, e); return null }
+        if (root !is Map<*, *>) return null
+        val cats = root["cats"]; val strip = root["tibbStrip"]; val bs = root["books"]
+        if (cats !is Map<*, *> || strip !is String || bs !is List<*>) return null
+        val catOrder = ArrayList<String>(); val catPairs = ArrayList<Pair<String, String>>()
+        for ((k, v) in cats) {
+            if (k !is String || v !is List<*> || v.size < 2) return null
+            val a = str(v[0]); val b = str(v[1])
+            if (a == null || b == null) return null
+            catOrder.add(k); catPairs.add(Pair(a, b))
+        }
+        val books = ArrayList<OiBook>()
+        val aliasTargets = LinkedHashMap<String, String>()
+        val aliasNames = LinkedHashMap<String, String>()
+        for (x in bs) {
+            if (x !is Map<*, *>) return null
+            val key = str(x["key"]); val cat = str(x["cat"]); val name = str(x["name"]); val n = num(x["n"])
+            if (key == null || cat == null || name == null || n == null) return null
+            val idx = x["idx"]
+            /* A deferred entry with no twin at all is neither an alias nor a live entry. It is dropped here,
+               before it can reach the library, so the user never opens a page with nothing behind it. */
+            if (x["hidden"] == true || str(x["hidden"]) == "true") continue
+            /* An alias points at the copy that stays in the library; its own licence row keeps the attribution. */
+            val al = str(x["alias"])
+            if (al != null) { aliasTargets[key] = al; aliasNames[key] = name; continue }
+            val files = zadcore.Jx.strings(x["files"]) ?: emptyList()
+            books.add(OiBook(key, cat, name, str(x["note"]) ?: "", str(x["flag"]) ?: "", str(x["lic"]) ?: "", n,
+                if (idx is String) idx else null, str(x["src"]) ?: "oi", str(x["shape"]) ?: "", str(x["glob"]) ?: "",
+                files, str(x["ed"]) ?: "", zadcore.Jx.strings(x["parts"]) ?: emptyList(),
+                zadcore.Jx.strings(x["aka"]) ?: emptyList()))
+        }
+        return OiLib(catPairs, catOrder, strip, books, aliasTargets).also { it.aliasNames = aliasNames }
+    }
+
+    /** Decompressed text of one lzma entry in the pack (single-file books and the fiqh extracts). */
+    fun text(path: String): String? = lz(path)
+
+    private fun lz(path: String): String? {
+        val b = BookPack.volumeBytes(path) ?: return null
+        val r = LazyData.decode(b)
+        return if (r is LazyData.Result.Ok) String(r.bytes, Charsets.UTF_8) else null
+    }
+
+    /** Volume list of one book: "<key>_idx.lzma" (DB.oiIdx["<key>"]), a group in oi_index.js, or — when the book has
+     *  no index at all — one volume per file, titled from the file's own section titles. */
+    fun volumes(book: OiBook, oiIndexJs: String): List<BookVolume>? {
+        /* A "group" book (the folk epics) keeps one key per part, not "<book><NN>": each part is its own
+         * "<partkey>01.lzma" + "<partkey>_idx.lzma". Resolving the book's own key finds nothing. */
+        if (book.parts.isNotEmpty()) groupVolumes(book).let { if (it.isNotEmpty()) return it }
+        val grp = book.idxGroup
+        if (grp == null) {
+            val own = lz("data/oi_lz/${book.key}_idx.lzma")
+            if (own == null) return ownVolumes(book)
+            val root = try { DataJs.parse(own, "oiIdx[\"${book.key}\"]") } catch (e: Exception) { Faults.bad("oi.volumes.own", Faults.MSG_LIB, e); return null }
+            val parsed = parseVolumes(root) ?: return null
+            return extendWithFiles(book, parsed)
+        }
+        /* 2026-12-11 (fix 2): this used to hand the whole 19 MB text to DataJs.parse with the key in the name, which
+           copies everything from that key to the end of the file into a new String before parsing the prefix - 440 ms
+           and a 69 MB peak for every book the library opened, and LibTextSearch opens one per book in the list. The
+           index now resolves that one group's slice (27 ms for the whole index, once) and parses only it. */
+        val root = try { zadcore.DataJsIndex.value(oiIndexJs, "oiIdx", grp.removePrefix("group:")) } catch (e: Exception) { Faults.bad("oi.volumes.group", Faults.MSG_LIB, e); null }
+        /* An index group that stops short of the files on disk must not hide a volume: same rule the per-book index
+           already gets below. */
+        parseVolumes(root)?.let { return extendWithFiles(book, it) }
+        /* A group the index does not carry must not hide a book whose own files are in the pack. */
+        val own2 = lz("data/oi_lz/${book.key}_idx.lzma")
+        if (own2 != null) {
+            val r2 = try { DataJs.parse(own2, "oiIdx[\"${book.key}\"]") } catch (e: Exception) { Faults.bad("oi.volumes.own2", Faults.MSG_LIB, e); null }
+            parseVolumes(r2)?.let { return extendWithFiles(book, it) }
+        }
+        return ownVolumes(book)
+    }
+
+    private fun parseVolumes(root: Any?): List<BookVolume>? {
+        if (root !is List<*>) return null
+        val out = ArrayList<BookVolume>()
+        for (v in root) {
+            if (v !is Map<*, *>) return null
+            val id = num(v["id"]); val s = v["secs"]
+            if (id == null || s !is List<*>) return null
+            val secs = ArrayList<String>(); for (t in s) { if (t !is String) return null; secs.add(t) }
+            out.add(BookVolume(id, "", secs))
+        }
+        return out
+    }
+
+    /** An index that stops short of the volume files on disk is extended from the files themselves,
+     *  so a volume that exists in the pack is never invisible just because the index forgot it. */
+    private fun extendWithFiles(book: OiBook, vols: List<BookVolume>): List<BookVolume> {
+        var next = (vols.maxOfOrNull { it.id } ?: 0) + 1
+        val extra = ArrayList<BookVolume>()
+        while (extra.size < 200) {
+            val s = sections(book, next) ?: break
+            extra.add(BookVolume(next, "", s.map { it.title }))
+            next++
+        }
+        return if (extra.isEmpty()) vols else vols + extra
+    }
+
+    /** No index file: the volume list is built from the volume files themselves (their own titles). */
+    private fun ownVolumes(book: OiBook): List<BookVolume>? {
+        val out = ArrayList<BookVolume>()
+        for (id in 1..maxOf(book.n, 1)) {
+            val secs = sections(book, id) ?: continue
+            out.add(BookVolume(id, partLabel(book, id), secs.map { it.title }))
+        }
+        return if (out.isEmpty()) null else out
+    }
+
+    /** Sections of one volume: DB.oi["<key><n>"]=[[title, text], ...] from "<key><NN>.lzma", or a single-file book
+     *  held in DB.fiqhBooks["<sub>"]={secs:[{t,x}]} inside "<key>.lzma". */
+    fun sections(book: OiBook, volId: Int): List<BookSection>? {
+        val k = partKey(book, volId)
+        val js = lz(volumePath(book, volId))
+        if (js != null) {
+            // The volume file names its own sections: numbered key first, then the bare key for the
+            // single-volume books that store it that way. `contains` picks the key without a second parse,
+            // so a miss does not log a fault the way a failed DataJs.parse would.
+            val key = OiPaths.dbKeys(book, volId).firstOrNull { js.contains("oi[\"$it\"]") } ?: return null
+            val secs = Books.sections(js, "oi[\"$key\"]") ?: return null
+            if (book.key == "dalil140") return secs.map { BookSection(dalilTitle(it.title, it.text), it.text) }
+            return secs
+        }
+        val single = lz("data/oi_lz/$k.lzma") ?: return null
+        return Books.fiqhSections(single)
+    }
+
+    fun partKey(book: OiBook, volId: Int): String = OiPaths.partKey(book, volId)
+    fun partLabel(book: OiBook, volId: Int): String = OiPaths.partLabel(book, volId)
+    fun volumePath(book: OiBook, volId: Int): String = OiPaths.volumePath(book, volId)
+
+    /** A book the app cannot open yet because its files live in the content pack. Asked only while nothing the app
+     *  has open carries them, so a book that opens is never marked, and nothing is hidden: the row stays and says so. */
+    fun needsPack(book: OiBook): Boolean {
+        val paths = if (book.src == "direct") book.files else listOf(volumePath(book, 1))
+        if (paths.isEmpty()) return false
+        return paths.any { !BookPack.readableNow(it) }
+    }
+
+    /** Volume list of a "group" book: one volume per part, titled from that part's own "_idx" file. */
+    private fun groupVolumes(book: OiBook): List<BookVolume> {
+        val out = ArrayList<BookVolume>()
+        for (id in 1..maxOf(book.n, book.parts.size)) {
+            val k = partKey(book, id)
+            val idxJs = lz("data/oi_lz/${k}_idx.lzma")
+            val parsed = if (idxJs != null) {
+                try { parseVolumes(DataJs.parse(idxJs, "oiIdx[\"$k\"]")) } catch (e: Exception) { Faults.bad("oi.volumes.part", Faults.MSG_LIB, e); null }
+            } else null
+            val titles = parsed?.firstOrNull()?.secs ?: sections(book, id)?.map { it.title }
+            if (titles == null) continue
+            out.add(BookVolume(id, partLabel(book, id), titles))
+        }
+        return out
+    }
+
+    /* Display-only title fix from the corrected tree (js/oi.js hSecs): stored text is never touched. */
+    private fun preview(body: String): String {
+        var t = body.replace(Regex("^[|\\s\\[\\]«»()_]+"), "").replace(Regex("\\s+"), " ").trim()
+        if (t.length > 40) t = t.take(40).replace(Regex("\\s\\S*$"), "") + "…"
+        return t
+    }
+    private fun dalilTitle(title: String, body: String): String {
+        val t = title.trim()
+        if (Regex("^\\d+\\s+-\\s*$").matches(t)) { val q = preview(body); return if (q.isEmpty()) "حديث" else q }
+        val m = Regex("^(\\d+)-$").find(t)
+        if (m != null) { val q = preview(body); return "حديث " + m.groupValues[1] + (if (q.isEmpty()) "" else ": " + q) }
+        if (t.isEmpty()) { val q = preview(body); return if (q.isEmpty()) "بلا عنوان" else q }
+        return title
+    }
+}
+
+private sealed class OiView {
+    object Cats : OiView()
+    object Search : OiView()
+    object AllBooks : OiView()
+    class Cat(val cat: String, val books: List<OiBook>) : OiView()
+    class Book(val cat: String, val books: List<OiBook>, val b: OiBook, val vols: List<BookVolume>?) : OiView()
+    class Sections(val cat: String, val books: List<OiBook>, val b: OiBook, val v: BookVolume, val secs: List<BookSection>?) : OiView()
+    class Reader(val cat: String, val books: List<OiBook>, val b: OiBook, val v: BookVolume, val s: BookSection) : OiView()
+}
+
+/** Library screen: 10 categories + the 5 legacy books, then book -> parts -> sections -> text. */
+@Composable
+fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? = null, onImport: () -> Unit = {}) {
+    // حالة الخطأ بقت شاشة مصمّمة، مش سطر على صفحة فاضية: عنوان كبير + كارت بيقول إيه اللي فشل وليه.
+    // (اللقطة اللي وصلت كانت شاشة فاضية تمامًا، وده اللي بيخلّي المستخدم يفتكر إن المكتبة بلا كتب.)
+    if (lib == null) {
+        val dd = ZadIdentity.current
+        val pp = zadPalette(dd)
+        Column(Modifier.fillMaxSize().padding(horizontal = dpx(dd.rowPadDp))) {
+            ZadLargeTitle("المكتبة", dd, pp, tag = "${tag}_title", sub = "فهرس الكتب المشحون مع التطبيق")
+            ZadCard(dd, pp, Modifier.fillMaxWidth()) {
+                ZadType("تعذّر قراءة فهرس المكتبة", ZadIdentity.Role.TITLE, dd, pp.ink, tag = "${tag}_bad")
+                ZadType(
+                    "الفهرس ملف مشحون مع التطبيق ولازم يتقرأ قبل عرض التصنيفات. دي حالة خطأ في القراءة، غير مكتبة بلا كتب.",
+                    ZadIdentity.Role.CAPTION, dd, pp.inkMuted, maxLines = 4,
+                    modifier = Modifier.padding(top = dpx(ZadIdentity.space(1))),
+                    tag = "${tag}_bad_note",
+                )
+            }
+        }
+        return
+    }
+    // keyed on the index text: it lands after the first frame, and the view must be rebuilt with its volumes (fix 5)
+    var view by remember(oiIndexJs) {
+        mutableStateOf<OiView>(if (startBook == null) OiView.Cats
+            else OiView.Book(startBook.cat, lib.books.filter { it.cat == startBook.cat }, startBook, Oi.volumes(startBook, oiIndexJs)))
+    }
+    // ٣٤٣ كتاب: التصنيف والعدّ بيتعملوا مرة واحدة، مش مرة لكل صف تصنيف (كان ٣٤٣٠ مقارنة).
+    val byCat = remember(lib) { lib.books.groupBy { it.cat } }
+    val catCounts = remember(lib) { IntArray(lib.catOrder.size) { i -> byCat[lib.catOrder[i]]?.size ?: 0 } }
+    fun vols(b: OiBook) = if (b.src == "direct") Direct.volumes(b) else Oi.volumes(b, oiIndexJs)
+    fun secs(b: OiBook, v: Int) = if (b.src == "direct") Direct.sections(b, BookVolume(v, "", emptyList())) else Oi.sections(b, v)
+    val d = ZadIdentity.current
+    val p = zadPalette(d)
+    // تبويبات المكتبة (قرار المالك 2026-12-10): التصنيفات · الكتب · بحث النص. الاختيار محفوظ،
+    // وكل تبويب بموضع تمرير مستقل عشان التبديل ما يرجّعش القايمة لأولها.
+    var tab by remember { mutableIntStateOf(if (startBook == null) LibTabs.read() else 0) }
+    val catsScroll = rememberLazyListState()
+    val booksScroll = rememberLazyListState()
+    val searchList = rememberLazyListState()
+    val searchState = remember { LibSearchState(searchList) }
+    fun goTab(i: Int) {
+        tab = i
+        LibTabs.write(i)
+        view = when (i) {
+            0 -> OiView.Cats
+            1 -> OiView.AllBooks
+            else -> OiView.Search
+        }
+    }
+    Column(Modifier.fillMaxSize()) {
+        LibTabBar(tab, { goTab(it) }, tag)
+        when (val cur = view) {
+            is OiView.Cats -> LazyColumn(
+                Modifier.fillMaxSize(),
+                state = catsScroll,
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = dockReserve()),
+            ) {
+                item(key = "lib_title") {
+                    ZadLargeTitle(
+                        "المكتبة", d, p,
+                        tag = "${tag}_title",
+                        sub = ar(lib.books.size) + " كتابًا في " + ar(lib.catOrder.size) + " تصنيفًا",
+                    )
+                }
+                item(key = "lib_text_search") {
+                    ZadTextButton({ goTab(2) }, Modifier.testTag("${tag}_text_search")) {
+                        Text("بحث داخل الكتب")
+                    }
+                }
+                // أول تشغيل: تعليم مش إخفاء. البانر بيقول إن المكتبة كاملة بعد الاستيراد، والدوس بيفتح شاشة الاستيراد.
+                if (!Packs.corpusReady) item(key = "pack_banner") {
+                    ZadGroup(d, p, tag = "${tag}_pack_banner") {
+                        ZadRow(
+                            d = d, p = p,
+                            icon = ZadIcons.BOOK,
+                            title = "المكتبة كاملة بعد استيراد حزمة المحتوى (٣٣٩ ميجا)",
+                            sub = "استيراد حزمة المحتوى",
+                            tag = "${tag}_pack_banner_btn",
+                            onClick = { onImport() },
+                            showDivider = false,
+                        )
+                    }
+                }
+                // كارت واحد للتصنيفات كلها (شكل قوائم النظام)، مش كارت لكل تصنيف.
+                item(key = "cats") {
+                    ZadGroup(d, p, title = "التصنيفات", tag = "${tag}_cats") {
+                        lib.catOrder.forEachIndexed { i, c ->
+                            val title = lib.cats[i].first
+                            val count = catCounts[i]
+                            ZadRow(
+                                d = d, p = p,
+                                icon = ZadIcons.BOOK,
+                                title = title,
+                                sub = ar(count) + " " + plural(count, "كتاب", "كتابان", "كتب"),
+                                tag = "${tag}_cat_$i",
+                                onClick = { view = OiView.Cat(c, byCat[c] ?: emptyList()) },
+                                showDivider = i < lib.catOrder.size - 1,
+                            )
+                        }
+                    }
+                }
+                item(key = "legacy") {
+                    val legacy = byCat["legacy"] ?: emptyList()
+                    legacy.forEachIndexed { i, b ->
+                        ListItem(headlineContent = { Text(b.name) },
+                            modifier = Modifier.zadClickable { view = OiView.Book("legacy", legacy, b, vols(b)) }.testTag("${tag}_legacy_$i"))
+                    }
+                }
+            }
+            is OiView.AllBooks -> LazyColumn(
+                Modifier.fillMaxSize(),
+                state = booksScroll,
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = dockReserve()),
+            ) {
+                item(key = "all_title") {
+                    ZadLargeTitle(
+                        "كل الكتب", d, p,
+                        tag = "${tag}_allbooks_title",
+                        sub = ar(lib.books.size) + " كتابًا",
+                    )
+                }
+                items(lib.books.size, key = { lib.books[it].key }) { i ->
+                    val b = lib.books[i]
+                    ListItem(
+                        headlineContent = { Text(b.name) },
+                        supportingContent = { if (b.note.isNotEmpty()) Text(b.note) },
+                        modifier = Modifier.zadClickable {
+                            view = OiView.Book(b.cat, byCat[b.cat] ?: emptyList(), b, vols(b))
+                        }.testTag("${tag}_all_$i"),
+                    )
+                }
+            }
+            is OiView.Cat -> Column(Modifier.fillMaxSize()) {
+                ZadTextButton({ view = OiView.Cats }, Modifier.testTag("${tag}_back")) { Text("المكتبة") }
+                if (cur.cat == "tibb") Text(lib.tibbStrip, Modifier.testTag("${tag}_tibb"))
+                LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = dockReserve())) {
+                    item(key = "books") {
+                        ZadGroup(d, p, tag = "${tag}_books") {
+                            cur.books.forEachIndexed { i, b ->
+                                // تعليم مش إخفاء: الكتاب اللي محتاج حزمة المحتوى بيفضل في مكانه ومكتوب تحته،
+                                // والدوس عليه يودّي على شاشة الاستيراد بدل رسالة خطأ.
+                                val need = Oi.needsPack(b)
+                                ZadRow(
+                                    d = d, p = p,
+                                    icon = ZadIcons.BOOK,
+                                    title = b.name,
+                                    sub = when {
+                                        need -> "يتطلب استيراد المكتبة"
+                                        b.note.isNotEmpty() -> b.note
+                                        else -> null
+                                    },
+                                    tag = if (need) "${tag}_need_$i" else "${tag}_book_$i",
+                                    onClick = { if (need) onImport() else view = OiView.Book(cur.cat, cur.books, b, vols(b)) },
+                                    showDivider = i < cur.books.size - 1,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            is OiView.Book -> Column(Modifier.fillMaxSize()) {
+                ZadTextButton({ view = OiView.Cat(cur.cat, cur.books) }, Modifier.testTag("${tag}_back2")) { Text("الكتب") }
+                Text(cur.b.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("${tag}_bookname"))
+                if (cur.b.ed.isNotEmpty()) Text(cur.b.ed, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("${tag}_ed"))
+                if (cur.b.flag.isNotEmpty()) Text(cur.b.flag, Modifier.testTag("${tag}_flag"))
+                Text(cur.b.lic, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("${tag}_lic"))
+                val vols = cur.vols
+                if (vols == null) Column(Modifier.testTag("${tag}_missing")) {
+                    Text("هذا الكتاب يوصل مع حزمة المحتوى")
+                    ZadTextButton({ onImport() }, Modifier.testTag("${tag}_missing_import")) { Text("استيراد حزمة المحتوى") }
+                }
+                else LazyColumn {
+                    items(vols.size, key = { vols[it].id }) { i ->
+                        ListItem(headlineContent = { Text("الجزء ${vols[i].id}") }, supportingContent = { Text("${vols[i].secs.size}") },
+                            modifier = Modifier.zadClickable { view = OiView.Sections(cur.cat, cur.books, cur.b, vols[i], secs(cur.b, vols[i].id)) }.testTag("${tag}_part_${vols[i].id}"))
+                    }
+                }
+            }
+            is OiView.Sections -> Column(Modifier.fillMaxSize()) {
+                ZadTextButton({ view = OiView.Book(cur.cat, cur.books, cur.b, vols(cur.b)) }, Modifier.testTag("${tag}_back3")) { Text("الأجزاء") }
+                val all = cur.secs
+                if (all == null) Text("ملف هذا الجزء غير متاح الآن", Modifier.testTag("${tag}_missing2"))
+                else {
+                    val shown = remember(all) { all.filter { it.text.isNotBlank() } }
+                    val hidden = all.size - shown.size
+                    if (hidden > 0) Text("$hidden عنوانًا بلا نص — مخفي", Modifier.testTag("${tag}_hidden_count"))
+                    LazyColumn {
+                        items(shown.size, key = { shown[it].title + "#" + it }) { i -> ListItem(headlineContent = { Text(shown[i].title) },
+                            modifier = Modifier.zadClickable { view = OiView.Reader(cur.cat, cur.books, cur.b, cur.v, shown[i]) }.testTag("${tag}_sec_$i")) }
+                    }
+                }
+            }
+            is OiView.Search -> LibTextSearchPane(lib, oiIndexJs, tag, searchState)
+            is OiView.Reader -> Column(Modifier.fillMaxSize()) {
+                ZadTextButton({ view = OiView.Sections(cur.cat, cur.books, cur.b, cur.v, secs(cur.b, cur.v.id)) }, Modifier.testTag("${tag}_back4")) { Text("الفصول") }
+                Text(cur.s.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("${tag}_title"))
+                val paras = cur.s.text.split("\n")
+                // فهرس الجزء (من الفهرس المشحون أو ملف الكتاب المباشر) لأبواب خريطة الكتاب.
+                val chapterSecs = remember(cur.b, cur.v) { secs(cur.b, cur.v.id) }
+                BookReaderSurface(paras, bookKey = "oi:" + cur.b.key + ":" + cur.v.id + ":" + cur.s.title,
+                    source = cur.b.name + " · " + cur.s.title,
+                    chapters = chapterSecs?.map { it.title to it.text.length } ?: emptyList(),
+                    chapterAt = chapterSecs?.indexOfFirst { it.title == cur.s.title } ?: -1,
+                    onChapter = { i -> chapterSecs?.getOrNull(i)?.let { s -> view = OiView.Reader(cur.cat, cur.books, cur.b, cur.v, s) } },
+                    tag = tag)
+            }
+        }
+    }
+}

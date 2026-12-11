@@ -1,0 +1,182 @@
+/* © زاد المسلم · 2026 */
+package com.zadmuslim.app2
+
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * بيانات شاشات الـregistry على JVM خالص (بلا Robolectric وبلا Compose): كل شاشة مسجّلة عندها `probe` بيرجّع
+ * نصًا لازم يكون على الشاشة، ومأخوذًا من البيانات مش مكتوبًا بالإيد (Screens.kt:17).
+ *
+ * التسمية مقصودة: ده **بيانات الشاشة اتأكدت**، مش «الشاشة اتغطت». إن الـcomposable بيرسم النص ده محتاج
+ * Compose، وده مش مقيس هنا.
+ *
+ * ثلاث حالات، وكل واحدة ليها اسم:
+ *  - CONFIRMED: نص الـprobe موجود حرفيًا في الملفات المشحونة.
+ *  - UNVERIFIED: نص موجود بس مش لاقيه في الملفات — محسوب أو من أصل لسه مش عندنا. مش فشل ومش تأكيد.
+ *  - NO_DATA: فاضي أو «—» أو استثناء.
+ *
+ * رسائل الـassert بالإنجليزي عن قصد: كونسول الرن بيحوّل العربي لـ«؟؟؟» فتصعّب قراءة الفشل.
+ * الأصول بتتقرا من مسار نسبي بيتحل من مجلد التشغيل، فالتست بيمشي من `app/` تحت Gradle ومن جذر الريبو
+ * تحت `JUnitCore` مباشرة.
+ */
+class ScreenProbeDataTest {
+
+    /**
+     * Shipped assets, resolved from the current directory: the test runs from `app/` under Gradle and from the repo
+     * root under a plain JUnitCore command, and both must resolve to the same bytes.
+     */
+    private val assetRoot: File by lazy {
+        val candidates = ArrayList<File>()
+        var d = File("").absoluteFile
+        repeat(6) {
+            candidates.add(File(d, "app/src/main/assets"))
+            candidates.add(File(d, "src/main/assets"))
+            d = d.parentFile ?: d
+        }
+        candidates.firstOrNull { it.isDirectory }
+            ?: throw IllegalStateException(
+                "assets not found: looked for app/src/main/assets and src/main/assets walking up from " +
+                    File("").absolutePath)
+    }
+
+    private fun assetText(name: String): String? = File(assetRoot, name).takeIf { it.isFile }?.readText()
+
+    /** يعمّر نفس الحقول اللي `loadAll` في MainActivity بيعمّرها، من الملفات مباشرة. */
+    private fun loadData(): String {
+        val raw = StringBuilder()
+        fun take(n: String): String? = assetText(n)?.also { raw.append(it).append('\n') }
+
+        take("quran.js")?.let { Data.quran = zadcore.Quran.parse(it) }
+        val content = LinkedHashMap<String, Any?>()
+        for (n in listOf("content1.js", "content2.js", "content3.js")) take(n)?.let { zadcore.DataAll.parse(it, content) }
+        @Suppress("UNCHECKED_CAST") (content["content"] as? Map<*, *>)?.let { Data.content = it }
+        take("cities.js")?.let { Data.cities = zadcore.DataAll.parse(it)["cities"] as List<*> }
+        take("riyad.js")?.let { Data.riyad = zadcore.DataAll.parse(it)["riyad"] as Map<*, *> }
+        take("pages.js")?.let { val pj = zadcore.DataAll.parse(it); Data.pages = zadcore.QTools.table(pj["pages"]); Data.juz = zadcore.QTools.table(pj["juz"]) }
+        take("azkar.js")?.let { Data.azkar = zadcore.DataJs.parse(it, "azkar") as Map<*, *> }
+        take("dua_jami107.js")?.let { Data.dua = zadcore.DataJs.parse(it, "duaJami") as Map<*, *> }
+        take("emergency.json")?.let { Data.emergency = zadcore.Json(it).parse() as List<*> }
+        take("hijri.js")?.let { Data.hij = zadcore.Hijri.table(zadcore.DataJs.parse(it, "umalqura")) }
+        take("wisdom.js")?.let {
+            Data.ws = zadcore.Wisdom.list(zadcore.DataJs.parse(it, "wisdomQ"), zadcore.DataJs.parse(it, "wisdomH"), zadcore.DataJs.parse(it, "wisdomR"))
+        }
+        Assets.bid = take("bid_index.js") ?: ""
+        Assets.asd = take("asd_index.js") ?: ""
+        Assets.bz = take("bz_index.js") ?: ""
+        Assets.bzd = take("bzd_index.js") ?: ""
+        Assets.bzj = take("bzj_index.js") ?: ""
+        Assets.bzn = take("bzn_index.js") ?: ""
+        Assets.oi = take("oi_books.json") ?: ""
+        Assets.oiIndex = take("oi_index.js") ?: ""
+        Assets.hijri = take("hijri.js") ?: ""
+        Assets.guide = take("guide.js") ?: ""
+        Assets.holidays = take("holidays_declared.js") ?: ""
+        Assets.events = take("events.js") ?: ""
+        return raw.toString()
+    }
+
+    private class Row(val screen: String, val state: String, val value: String)
+
+    private fun runProbes(): List<Row> {
+        val corpus = loadData()
+        val rows = ArrayList<Row>()
+        for (d in Registry.all()) {
+            val v = try {
+                d.probe().trim()
+            } catch (e: Throwable) {
+                rows.add(Row(d.id, "NO_DATA", "threw " + e.javaClass.simpleName + ": " + (e.message ?: "").take(90)))
+                continue
+            }
+            val state = when {
+                v.isEmpty() -> "NO_DATA"
+                v == "—" -> "NO_DATA"
+                corpus.contains(v) -> "CONFIRMED"
+                else -> "UNVERIFIED"
+            }
+            rows.add(Row(d.id, state, v))
+        }
+        return rows
+    }
+
+    /** الشاشات المسجّلة يدويًا فقط (الـ٧٣)، مش الشاشات المولّدة. */
+    private fun handIds(): Set<String> {
+        val src = File(assetRoot.parentFile, "java/com/zadmuslim/app2/Screens.kt")
+        if (!src.isFile) throw IllegalStateException("Screens.kt not found at " + src.path)
+        // 2026-12-11: الشاشة الموصوفة بتتسجّل بـ`SpecRegistry.of("id")` كمان، والعدد ٨٢ ما اتغيّرش
+        // لأنها لسه شاشات يد (بقت موصوفة، مش مولّدة).
+        val text = src.readText()
+        return (Regex("ScreenDef\\(\"([a-zA-Z0-9]+)\"\\)").findAll(text).map { it.groupValues[1] } +
+            Regex("SpecRegistry\\.of\\(\"([a-zA-Z0-9_]+)\"\\)").findAll(text).map { it.groupValues[1] }).toSet()
+    }
+
+    /**
+     * Screens with no data on a tree that has the small content files but not the pack: each one is here with its
+     * reason. A screen outside this map fails the test; a screen leaving it is allowed (an improvement).
+     */
+    private val allowedMissing = mapOf(
+        "hisn" to "book text lives in the pack",
+        "library" to "book text lives in the pack",
+        "bukhari" to "pack", "muslim" to "pack", "tirmidhi" to "pack",
+        "abudawud" to "pack", "nasai" to "pack", "ibnmajah" to "pack",
+        "malik" to "pack", "darimi" to "pack", "ibnhibban" to "pack",
+        "ibnkhuzaymah" to "pack", "adabmufrad" to "pack",
+        "fiqhTopics" to "topics are built from the Oi pack",
+        "wd117" to "wikidata rows are not in the shipped small files",
+        "wiki118" to "wikipedia rows are not in the shipped small files",
+        "wikt120" to "wiktionary rows are not in the shipped small files",
+        "emergencyCorner" to "reads EmergencyCorner.load(ctx): needs a Context",
+    )
+
+    /** Non-empty probe text that is not found verbatim in the files: either computed or from data not shipped yet. */
+    private val allowedUnverified = setOf(
+        "about", "asma", "bookmarks", "calc", "calendars", "changelog", "datecalc", "dedication", "guide", "hijri",
+        "jumua", "juzMap", "licenses", "muezzin", "mushaf", "prayer", "qTour", "quran", "selfcheck", "settings",
+        // محسوبة من دوال الخطة نفسها (KhatmaPlan/WirdPlan)، مش نصًا مشحونًا في الأصول:
+        "khatma", "wird",
+        "sirpop139", "sources", "surah", "surahSearch", "tafsirBaghawi", "tafsirJalalayn", "tafsirMokhtasar",
+        "tafsirMuyassar", "tafsirSadi", "tasbih", "textStats", "themes22", "wisdom",
+    )
+
+    /**
+     * Measured floor. Two trees were measured: this partial tree (small content files, no pack) gives 23, and the
+     * full tree at HEAD c4e5e51 gives 21. The floor is the lower of the two so it holds on both; it may only rise,
+     * and a drop on the full tree is a real regression rather than a number to adjust.
+     */
+    private val confirmedFloor = 21
+
+    @Test fun everyHandScreenProbeIsCalledAndCounted() {
+        val rows = runProbes()
+        val hand = handIds()
+        val mine = rows.filter { it.screen in hand }
+        val confirmed = mine.filter { it.state == "CONFIRMED" }.map { it.screen }.sorted()
+        val unverified = mine.filter { it.state == "UNVERIFIED" }.map { it.screen }.sorted()
+        val missing = mine.filter { it.state == "NO_DATA" }.map { it.screen }.sorted()
+        println("PROBE_TOTAL=" + mine.size + " CONFIRMED=" + confirmed.size +
+            " UNVERIFIED=" + unverified.size + " NO_DATA=" + missing.size)
+        println("PROBE_CONFIRMED " + confirmed.joinToString(", "))
+        println("PROBE_UNVERIFIED " + unverified.joinToString(", "))
+        // Each screen without data prints its reason and its raw value (exception, empty, or the dash marker):
+        // the cause has to be measured, not assumed.
+        for (r in mine.filter { it.state == "NO_DATA" }) {
+            println("PROBE_NO_DATA " + r.screen + " | " + (allowedMissing[r.screen] ?: "UNKNOWN") + " | " + r.value)
+        }
+
+        // Every screen prints what its probe actually returned, so a number that differs between trees can be
+        // explained from the run output instead of guessed at.
+        for (r in mine) println("PROBE_VALUE " + r.screen + " | " + r.state + " | " + r.value)
+
+        // 2026-12-11: الرقم كان ٧٣ والسجل فيه ٨٠ (سبع شاشات اتضافت من غير ما الرقم يتحدّث)،
+        // وبعد تسجيل «خطة الختمة» و«ورد المراجعة» بقى ٨٢. الرقم لازم يطابق السجل، وإلا التست مش بيقيس حاجة.
+        assertEquals("every hand-registered screen must be probed exactly once", 82, mine.size)
+        assertTrue("no screen confirmed from the data at all: assets=" + assetRoot.path +
+            " -> the measurement itself is broken", confirmed.size >= confirmedFloor)
+        assertEquals("screens with no data that are not in the known list",
+            emptyList<String>(), missing - allowedMissing.keys)
+        assertEquals("screens that came back UNVERIFIED outside the known list",
+            emptyList<String>(), unverified - allowedUnverified)
+        assertEquals("a screen fell out of every bucket", 82, (confirmed + unverified + missing).size)
+    }
+}

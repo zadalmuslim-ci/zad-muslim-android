@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  مانيفست الـandroidTest: بيعرّف نشاط المضيف اللي HarmonyProbe بيقيس عليه.
+  النشاط ده في APK الاختبار بس، مش في التطبيق اللي بيتشحن.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity
+            android:name="com.zadmuslim.app2.HarmonyProbeActivity"
+            android:exported="false" />
+    </application>
+</manifest>
