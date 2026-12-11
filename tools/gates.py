@@ -5372,6 +5372,30 @@ CANARY["G108"] = ("__self__", (_G108_OLD, _G108_NEW))
 
 # نقطة الدخول آخر الملف عن قصد: كل GATES.append لازم يكون اتنفّذ قبل run()،
 # وإلا البوابة بتتسجل بعد ما البرنامج خلص (G98 و G107 كانوا مش بيشتغلوا خالص).
+# ================= G111: مفاتيح الشاشات المولّدة =================
+# 2026-12-11 (قرار المالك): رقم G111 محجوز مركزيًا — G99 مستخدمة («مستهلك مباشر») وG110
+# لبوابة آثار المصدر. الملف من وكيل الشاشات، والتسجيل هنا قبل نقطة الدخول عشان G108 تعدّه.
+import gate_snap_keys as _g111
+
+
+def G111(root):
+    """كل شاشة مولّدة بتقرا من screens_snap.json لازم يكون لها مفتاح بنفس معرّفها."""
+    return _g111.audit(root)
+
+
+GATES.append(("G111", "مفاتيح الشاشات المولّدة — صفر شاشة بلا مدخل", G111))
+
+# الكاناري بالبنية: GenEntry بلا مفتاح في الـsnap ⇒ البوابة لازم تفشل. مفيش نص حرفي
+# من ملف إنتاج، فما بيموتش لو الملفات اتغيّرت (درس R05 وG97).
+CANARY["G111"] = ("__files__", [
+    ("app/src/main/java/com/zadmuslim/app2/Gen713.kt",
+     'val snapProbe111 = GenEntry("snapProbe111")\n'),
+    ("app/src/main/java/com/zadmuslim/app2/Screens.kt",
+     'val screens = listOf(ScreenDef("other", "x", { "" }) { })\n'),
+    ("app/src/main/assets/screens_snap.json", '{}'),
+])
+
+
 if __name__ == "__main__":
     if len(sys.argv) != 2: print(__doc__); sys.exit(2)
     sys.exit(selftest() if sys.argv[1] == "--selftest" else run(sys.argv[1]))
