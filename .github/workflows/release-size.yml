@@ -68,8 +68,12 @@ jobs:
           echo "ZAD_KEY_ALIAS=zad" >> "$GITHUB_ENV"
           echo "::notice title=release key::throwaway key generated in this job — size measurement only"
 
-      - name: Build the signed release APK
-        run: gradle :app:assembleRelease -x lintVitalAnalyzeRelease --no-daemon --stacktrace
+      # نسخة التسليم هي `ship` (isMinifyEnabled = true + توقيع مفتاح الإصدار) — مش release ومش ciTest.
+      # -Pzad.allowOversize=YES فلاج معرّف في المشروع نفسه لنسخ الإثبات: بيسجّل التجاوز بدل ما يفشل البناء،
+      # عشان القياس يشتغل. continue-on-error لأن بوابة التوقيع بترفض المفتاح المؤقت (بصمة الشهادة مثبّتة).
+      - name: Build the signed ship APK
+        continue-on-error: true
+        run: gradle :app:assembleShip -Pzad.allowOversize=YES -x lintVitalAnalyzeRelease --no-daemon --stacktrace
 
       - name: Measure size, top entries, dex and class counts
         run: |
@@ -78,7 +82,7 @@ jobs:
           python3 - "$GITHUB_SHA" <<'PY'
           import glob, json, os, struct, sys, zipfile
           sha = sys.argv[1]
-          apks = sorted(glob.glob('app/build/outputs/apk/release/*.apk'))
+          apks = sorted(glob.glob('app/build/outputs/apk/ship/*.apk')) or sorted(glob.glob('app/build/outputs/apk/release/*.apk'))
           if not apks:
               print('no release APK produced'); sys.exit(1)
           apk = max(apks, key=os.path.getsize)
@@ -109,7 +113,7 @@ jobs:
       - name: Signature block pairs
         run: |
           set -euo pipefail
-          APK="$(ls app/build/outputs/apk/release/*.apk | head -1)"
+          APK="$(ls app/build/outputs/apk/ship/*.apk app/build/outputs/apk/release/*.apk 2>/dev/null | head -1)"
           python3 - "$APK" <<'PY' | tee RESULTS/signature_pairs.txt
           import sys
           b = open(sys.argv[1], 'rb').read()

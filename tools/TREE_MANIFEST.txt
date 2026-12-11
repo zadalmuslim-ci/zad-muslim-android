@@ -3,7 +3,7 @@
 46fd288de784d1b658d9cb7393cfb2adec82ebe262641ecabf790269b065822c  ./.github/workflows/emulator.yml
 28167e16e18a49d20ebaccd9743f4d83b9e892c677dcd8655a49a5a3409d5521  ./.github/workflows/gates.yml
 f7a56b4d4571d284c19fc3d75f6790a7c3ed614b59c6af8709c5a2dccefe29ec  ./.github/workflows/motion.yml
-25554f4652784211f4db74536edcf35df82513d2f2031f47df3327946f8debbc  ./.github/workflows/release-size.yml
+a7526255bc66d60d86511c4f259f5cf333ebb04e56b943d93f503355013773b2  ./.github/workflows/release-size.yml
 05b9a95b001a16f0e71426b11510f0aa10782db6facb5eb5b8d1725dc004ffaa  ./.github/workflows/verify.yml
 d43e9876e8f80442775a7285ffad3b4ea4ce9f1680f258a2fb928569f5701295  ./.gitignore
 ad15943a906488675ce71ade4a92f97036dd26fd6df32e8114433523645d78c5  ./ASSETS_SIZES.txt
