@@ -1321,12 +1321,19 @@ def _local_gates():
     return [g for g in GATES if g[0] not in CI_ONLY]
 
 
-def status(root):
+def status_all(root):
+    """كل البوابات بلا استثناء — السيلفتست محتاج يشوف حتى اللي بتتقاس في CI بس."""
     out = {}
-    for gid, name, fn in _local_gates():
+    for gid, name, fn in GATES:
         ok, detail = fn(root)
         out[gid] = ("N/A" if ok is None else ("PASS" if ok else "FAIL"), detail)
     return out
+
+
+def status(root):
+    """البوابات اللي بتتقاس محليًا (من غير CI_ONLY)."""
+    full = status_all(root)
+    return {g: full[g] for g, _n, _f in _local_gates()}
 
 def _plant_good_pack(root):
     """باك سليم مقفول بمفتاحه: باك v3 + keys.bin + بصمة الشهادة + مانيفست.
@@ -1471,12 +1478,21 @@ def selftest():
     """شجرة نظيفة ⇒ ٢٧/٢٧ PASS · ولكل بوابة عطل مزروع خاص بيها ⇒ هي بس اللي تفشل"""
     base = tempfile.mkdtemp(); build(base)
     print("== selftest: شجرة نظيفة")
-    st0 = status(base)
+    st0 = status_all(base)
+    unmeasured_clean = []
     for gid, name, fn in GATES:
+        # 2026-12-11 (الأب): البوابة اللي مش موجودة في st0 (مسجّلة CI_ONLY) كانت بتوقع السيلفتست
+        # بـKeyError — يعني صفر بوابة اتحقنت. دلوقتي بتتطبع «غير مقيسة» بالاسم والسبب، مش بتتخطى بصمت.
+        if gid not in st0:
+            why = CI_ONLY.get(gid, "مش مسجّلة في القياس")
+            unmeasured_clean.append(gid)
+            print(f"{gid} غير مقيسة — {name} — مش موجودة في قياس الشجرة المصنوعة: {why}")
+            continue
         print(f"{gid} {st0[gid][0]} {name} — {st0[gid][1]}")
     clean_bad = [g for g in st0 if st0[g][0] == "FAIL"]
     clean_na = [g for g in st0 if st0[g][0] == "N/A"]
-    print(f"# نظيفة: PASS={len(GATES)-len(clean_bad)-len(clean_na)} FAIL={clean_bad} N/A={clean_na}")
+    print(f"# نظيفة: PASS={len(st0)-len(clean_bad)-len(clean_na)} FAIL={clean_bad} N/A={clean_na}"
+          + (f" · غير_مقيسة={unmeasured_clean}" if unmeasured_clean else ""))
     missed = []; collateral = []
     print("== selftest: عطل مزروع لكل بوابة")
     # 2026-12-11 (من الأب: «اتمسك=75/74»): العدّ مش عدّاد بيزيد، النتيجة بتتجمّع في قايمة
@@ -1621,9 +1637,14 @@ def selftest():
             shutil.rmtree(_d3)
         else:
             _put(b2, fname, text)
-        st = status(b2); shutil.rmtree(b2)
+        st = status_all(b2); shutil.rmtree(b2)
         if override is not None:
             st[gid] = override
+        if gid not in st:
+            missed.append(gid + ":" + fname + "(غير مقيسة)")
+            results.append((gid, fname, False))
+            print(f"{gid} غير مقيسة [{fname}] — البوابة مش موجودة في قياس الشجرة المصنوعة | معاها=[]")
+            continue
         others = [g for g in st if st[g][0] == "FAIL" and g != gid]
         hit = st[gid][0] == "FAIL"
         results.append((gid, fname, hit))
