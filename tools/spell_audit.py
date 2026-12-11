@@ -1104,6 +1104,35 @@ def scanner_works():
     return True, 'الماسح بيمسك كل الأعطال المحقونة'
 
 
+def _spell_exceptions(root):
+    """الاستثناءات المسجّلة في tools/SPELLING_EXCEPTIONS.tsv.
+
+    الغرض: وحدات محتواها جوّه باك مختوم (zad_core.pack وأخواته) وأداة الإملاء مش بتعيد
+    التغليف، فمش ممكن تتصلّح كملف. الاستثناء لازم يكون **مسجّل ومرئي في الشجرة**، وممنوع
+    يستثني ملف نصي موجود في الشجرة — لو حصل كده البوابة تفشل، مش تتخطى.
+    """
+    p = os.path.join(root, 'tools', 'SPELLING_EXCEPTIONS.tsv')
+    if not os.path.isfile(p):
+        p = os.path.join(HERE, 'SPELLING_EXCEPTIONS.tsv')
+    if not os.path.isfile(p):
+        return {}, []
+    with open(p, encoding='utf-8') as f:
+        rows = f.read().split('\n')[1:]
+    paths, bad = {}, []
+    for ln in rows:
+        if not ln.strip():
+            continue
+        c = ln.split('\t')
+        if len(c) < 2 or not c[0].strip() or not c[1].strip():
+            continue
+        rel = c[0].strip()
+        paths[rel] = c[1].strip()
+        for cand in ('app/src/main/assets/vol/' + rel, 'app/src/main/assets/' + rel):
+            if os.path.isfile(os.path.join(root, cand)):
+                bad.append(rel)
+    return paths, bad
+
+
 def G84(root):
     """بوابة الفحص الإملائي: أي خطأ إملائي رجع بعد التصحيح = FAIL.
 
@@ -1131,6 +1160,10 @@ def G84(root):
     if not books_dir(root):
         return None, 'مفيش مجلد نصوص كتب على الشجرة (%s) — N/A مش PASS' % BOOKS_DIR
     files, _sk = tree_files(root)
+    exc, exc_bad = _spell_exceptions(root)
+    if exc_bad:
+        return False, ('استثناء إملائي على ملف موجود في الشجرة (ممنوع): '
+                       + '، '.join(exc_bad[:3]))
     bad, changed, unpinned = [], 0, []
     for rel in files:
         p = os.path.join(root, rel)
@@ -1155,7 +1188,8 @@ def G84(root):
         return False, f'{len(unpinned)} ملف نصي جديد بلا تثبيت إملائي: ' + '، '.join(unpinned[:3])
     if bad:
         return False, 'رجوع أخطاء إملائية: ' + ' · '.join(bad[:3])
-    return True, f'{changed} ملف متغيّر مفصول · {len(pins.get("files", {}))} ملف مثبَّت · صفر خطأ إملائي'
+    return True, (f'{changed} ملف متغيّر مفصول · {len(pins.get("files", {}))} ملف مثبَّت'
+                 f' · صفر خطأ إملائي · مستثنى_بسبب_مسجل={len(exc)}')
 
 
 _SRC_CACHE = {}

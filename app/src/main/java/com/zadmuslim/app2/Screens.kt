@@ -293,6 +293,8 @@ object Registry {
             ScreenDef("calendars", "التقويمات", { Coptic.monthName(Coptic.fromGregorian(AppClock.gregorianToday())[1]) }) { ZadGlassPage { CalendarsScreen() } },
             ScreenDef("hijri", "التاريخ", { need("شهر", d.hij.months.size) }) { ZadGlassPage { HijriHost() } },
             ScreenDef("prayer", "المواقيت", { need("موقّت", PrayerCalc.computeTimes(2026, 1, 1, 30.0444, 31.2357, 2.0, "egypt").size) }) { ZadGlassPage { PrayerHost() } },
+            ScreenDef("clock", "المؤقّت والمنبّه", { "مؤقّت عدّ تنازلي ومنبّه" }) { ZadGlassPage { ClockScreen() } },
+            ScreenDef("ruler", "مسطرة ٢٠ سم", { "مسطرة ٢٠ سم · " + zadcore.Ruler.MAX_CM.toInt() + " سم" }) { ZadGlassPage { RulerScreen() } },
             // 2026-12-11: الشاشتان كانتا مولّدتين بلا مدخل في screens_snap (بتظهر «تعذّر تحميل محتوى هذه الشاشة»).
             // بقوا شاشتين حقيقيتين: الخطة بتتحسب من عدد صفحات المصحف المشحون، والورد من مواضع القراءة المحفوظة،
             // والضغط على أي صف بيفتح المصحف على الصفحة الصح (Nav.go("mushaf", page)).

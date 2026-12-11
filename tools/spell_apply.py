@@ -92,21 +92,28 @@ def load_pairs(path=None):
 PAIRS_CACHE = {}
 
 
+def _bare(t):
+    """بلا تشكيل ولا كشيدة — للمطابقة مع الجدول."""
+    return ''.join(c for c in t if not ('\u064B' <= c <= '\u0652')
+                   and c not in ('\u0670', '\u0640'))
+
+
 def allowed(orig, prop):
     if (orig, prop) in EXPLICIT:
         return True, ''
+    if orig == prop:
+        return False, 'مفيش تغيير'
     pairs = PAIRS_CACHE.get('fix')
     if pairs is None:
         pairs = PAIRS_CACHE['fix'] = load_pairs()
-    if pairs and (orig, prop) not in pairs:
-        # البادئات (و/ف/ب/ل/ك/ال…) بتتجرّد قبل المطابقة، فالسطح بيختلف والجذر واحد
+    if pairs:
+        a, b = _bare(orig), _bare(prop)
+        if (orig, prop) in pairs or (a, b) in pairs:
+            return True, ''
         for pre in ('وال', 'بال', 'فال', 'كال', 'لل', 'ال', 'و', 'ف', 'ب', 'ل', 'ك'):
-            if orig.startswith(pre) and prop.startswith(pre) \
-                    and (orig[len(pre):], prop[len(pre):]) in pairs:
+            if a.startswith(pre) and b.startswith(pre) and (a[len(pre):], b[len(pre):]) in pairs:
                 return True, ''
         return False, 'قاعدة بره spell_pairs.json — مرفوضة'
-    if orig == prop:
-        return False, 'مفيش تغيير'
     if norm(orig) == norm(prop):
         return True, ''
     return False, 'فيه حرف غير همزة/ياء/كشيدة اتغيّر — بره نطاق التصحيح الإملائي'
@@ -245,7 +252,8 @@ def main():
                                           'why': 'النص مش موجود بعد المؤشر (نص مكرر أو ترميز)'})
                     continue
                 new = body
-                if path not in tp:
+                in_title = path in tp
+                if True:
                     lines = new.split('\n')
                     line_start = [0]
                     for ln in lines[:-1]:
@@ -265,13 +273,21 @@ def main():
                                 blocked.append(dict(r, why='الموضع اتغيّر — اتخطى'))
                                 continue
                             edits.append((ln, pos - line_start[ln - 1], r))
+                    seen_pos = set()
+                    dedup = []
                     for ln, col, r in sorted(edits, key=lambda x: (-x[0], -x[1])):
+                        if (ln, col) in seen_pos:
+                            continue
+                        seen_pos.add((ln, col))
+                        dedup.append((ln, col, r))
+                    for ln, col, r in dedup:
                         cur = lines[ln - 1]
                         lines[ln - 1] = cur[:col] + r['proposed'] + cur[col + len(r['original']):]
                         rows.append({'file': rel, 'line': r['line'], 'off': r['off'],
                                      'rule': r['rule'], 'before': r['original'],
-                                     'after': r['proposed'], 'reason': r['reason'],
-                                     'sec': path})
+                                     'after': r['proposed'],
+                                     'reason': ('داخل عنوان — ' if in_title else '') + r['reason'],
+                                     'sec': path, 'in_title': in_title})
                     # ٢) الكشيدة والمحارف غير المرئية — على مستوى السطر
                     for (sec, ln), rs in approved.items():
                         if sec != path:
@@ -286,8 +302,9 @@ def main():
                             rows.append({'file': rel, 'line': ln, 'off': line_start[ln - 1],
                                          'rule': '+'.join(rules), 'before': before,
                                          'after': after,
-                                         'reason': 'كشيدة ×%d، محارف غير مرئية ×%d' % (k, inv),
-                                         'sec': path})
+                                         'reason': ('داخل عنوان — ' if in_title else '')
+                                                   + 'كشيدة ×%d، محارف غير مرئية ×%d' % (k, inv),
+                                         'sec': path, 'in_title': in_title})
                     new = '\n'.join(lines)
                 if new != body:
                     nenc = SA._enc(new)
@@ -312,11 +329,14 @@ def main():
                     open(dst, 'w', encoding='utf-8').write(out_txt)
 
     with open(os.path.join(a.out, 'diff.tsv'), 'w', encoding='utf-8') as f:
-        f.write('\t'.join(['الملف', 'السطر', 'الموضع', 'القاعدة', 'قبل', 'بعد', 'السبب']) + '\n')
+        f.write('\t'.join(['الملف', 'السطر', 'الموضع', 'القاعدة', 'قبل', 'بعد', 'داخل_عنوان',
+                            'المسار', 'السبب']) + '\n')
         for r in rows:
             f.write('\t'.join([r['file'].replace('app/src/main/assets/vol/data/', ''),
                                str(r['line']), str(r['off']), r['rule'],
-                               cut(r['before']), cut(r['after']), r['reason']]) + '\n')
+                               cut(r['before']), cut(r['after']),
+                               'نعم' if r.get('in_title') else 'لا', r.get('sec', ''),
+                               r['reason']]) + '\n')
     typo = [r for r in suspects if r['rule'] == 'R011']
     spell = [r for r in suspects if r['rule'] != 'R011']
     for name, rs, head in (('suspects_spelling.tsv', spell, 'مشتبه_فيها'),

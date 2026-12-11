@@ -1499,4 +1499,37 @@ class UiTest {
     }
 
 
+
+    /** المؤقّت: التسليح من الشاشة نفسها، والعدّاد بيعرض الباقي بعد ما يتسلّح. */
+    @Test fun clockTimerArmsAndShowsTheCountdownFromTheScreen() {
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        ClockAlarms.forget(); ClockAlarms.cancel(ctx)
+        openHomeScreen("clock")
+        rule.onNodeWithTag("clock_remaining").assertTextContains("مفيش مؤقّت شغال", substring = true)
+        rule.onNodeWithTag("clock_start_60").performClick()
+        val saved = ClockAlarms.saved(ctx)
+        assertTrue("المؤقّت اتسلّح", saved != null && saved.fireAt > System.currentTimeMillis())
+        assertTrue("النوع", saved?.kind == ClockAlarms.KIND_TIMER)
+        rule.onNodeWithTag("clock_remaining").assertTextContains(":", substring = true)
+        rule.onNodeWithTag("clock_cancel").performClick()
+        assertTrue("الإلغاء شال الحالة", ClockAlarms.saved(ctx) == null)
+    }
+
+    /** المسطرة: ٢٠ سم بالحساب من xdpi الحقيقي، والمعايرة اليدوية بتفضل بعد إعادة القراءة. */
+    @Test fun rulerDrawsTwentyCentimetresAndCalibrationSticks() {
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        RulerCal.forget(); RulerCal.reset(ctx); RulerCal.forget()
+        openHomeScreen("ruler")
+        val dm = ctx.resources.displayMetrics
+        val px20 = zadcore.Ruler.cmToPx(20f, dm.xdpi, 1f)
+        rule.onNodeWithTag("ruler_canvas").assertExists()
+        rule.onNodeWithTag("ruler_caveat").assertTextContains("غير مقيسة", substring = true)
+        val before = RulerCal.load(ctx)
+        rule.onNodeWithTag("ruler_plus").performClick()
+        val after = RulerCal.load(ctx)
+        RulerCal.forget()
+        assertTrue("المعايرة زادت", after > before)
+        assertEquals("المعايرة بتفضل", after, RulerCal.load(ctx), 0.0001f)
+        println("RULER_UI_HOME px20=" + px20 + " cal=" + after)
+    }
 }

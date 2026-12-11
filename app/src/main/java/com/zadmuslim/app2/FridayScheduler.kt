@@ -91,6 +91,13 @@ class AlarmReceiver : BroadcastReceiver() {
             Guard.safe("pre-adhan-receive", Unit) { App.boot(context); PreAdhanNotify.show(context, pre) }
             return
         }
+        if (intent.action == ClockAlarms.ACTION) {
+            Guard.safe("clock-receive", Unit) {
+                App.boot(context)
+                ClockAlarms.onFire(context, ClockAlarms.saved(context)?.kind ?: ClockAlarms.KIND_TIMER, System.currentTimeMillis())
+            }
+            return
+        }
         val p = PrayerAlarms.prayerOf(intent.action) ?: return
         Guard.safe("adhan-receive", Unit) {
             App.boot(context)
@@ -176,6 +183,7 @@ class BootReceiver : BroadcastReceiver() {
             Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_MY_PACKAGE_REPLACED -> Guard.safe("boot-rearm", Unit) {
                 App.boot(context); PrayerAlarms.armAll(context, now()); FridayScheduler.armNext(context)
+                ClockAlarms.rearm(context, now())
             }
             ACTION_EXACT_ALARM_GRANTED -> Guard.safe("exact-granted-rearm", Unit) {
                 // المستند: لازم نفحص canScheduleExactAlarms() تاني، لأن الإذن ممكن يكون اتسحب في نفس اللحظة.
