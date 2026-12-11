@@ -47,6 +47,7 @@ object BackupIo {
         ),
         notes = familyValues(BackupSchema.NOTES),
         readers = familyValues(BackupSchema.READERS),
+        userdata = familyValues(BackupSchema.USERDATA),
     )
 
     /** الأوضاع الافتراضية اللي الدمج بيقيس عليها «المستخدم غيّر ولا لسه؟». */
@@ -69,6 +70,7 @@ object BackupIo {
         ),
         notes = emptyMap(),
         readers = emptyMap(),
+        userdata = emptyMap(),
     )
 
     // ───────────── التصدير ─────────────
@@ -175,6 +177,13 @@ object BackupIo {
             // إعدادات القارئ بتتكتب على نفس المفتاح؛ النسخة اللي في ذاكرة العملية بتتحدّث مع أول إعادة فتح.
             Guard.safe("bak-apply-reader", Unit) { applyReader(name, value) }
         }
+        for ((name, value) in merged.userdata) {
+            if (local.userdata[name] == value) continue
+            if (!name.startsWith(UserData.PREFIX)) { ErrLog.log("BAK", "ud key refused"); refused++; continue }
+            Guard.safe("bak-apply-ud", Unit) {
+                CryptoStore.write(name, value.toByteArray(Charsets.UTF_8))
+            }
+        }
         return refused
     }
 
@@ -192,7 +201,11 @@ object BackupIo {
             // الملفات القديمة بالاسم المنطقي الخام بتتنقل لاسمها المشتق مع أول قراءة؛ ما بتتحسبش مرتين.
             if (!CryptoStore.isCanonical(f.name)) continue
             val name = CryptoStore.logicalName(f.name)
-            val mine = if (kind == BackupSchema.NOTES) name.startsWith("note:") else isReaderKey(name)
+            val mine = when (kind) {
+                BackupSchema.NOTES -> name.startsWith("note:")
+                BackupSchema.USERDATA -> name.startsWith(UserData.PREFIX)
+                else -> isReaderKey(name)
+            }
             if (!mine) continue
             val text = Guard.safe("bak-family-read", "") { CryptoStore.read(name)?.let { String(it) } ?: "" }
             if (text.isNotEmpty()) out[name] = text

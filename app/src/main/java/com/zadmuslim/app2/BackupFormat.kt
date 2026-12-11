@@ -7,7 +7,7 @@ package com.zadmuslim.app2
  * الشكل (ثابت، مقروء، وبيتفتح بأي محرر):
  * ```
  * ZADMUSLIM-BACKUP 3
- * {"format":"zad-backup","version":3,"createdAt":"…","appVersion":"…","sections":{…}}
+ * {"format":"zad-backup","version":4,"createdAt":"…","appVersion":"…","sections":{…}}
  * SHA256 <٦٤ حرف hex>
  * ```
  * - السطر الأول: علامة + رقم الإصدار. أي ملف تاني بيتمسك من غير ما نقرا محتواه.

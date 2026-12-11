@@ -61,7 +61,7 @@ object Registry {
         // A key that is missing must not crash the screen list: the registry is built at start-up for every screen,
         // so one absent map used to take the whole home screen down with a NullPointerException (Screens.kt:23).
         val duaItems: List<*> = Casts.listOr(d.dua["items"]) ?: emptyList<Any?>()
-        val hand = listOf(
+        val hand = UserDataSpecs.defs() + listOf(
             ScreenDef("skinCHome", "معاينة (ج) — الرئيسية", { "معاينة تصميم (ج) · الرئيسية" }) {
                 val dark = Theme22Material.active().mode == "dark"
                 val fonts = rememberSkinCFonts()

@@ -108,6 +108,9 @@ object BackupMerge {
         val readers = LinkedHashMap(local.readers)
         var readersAdded = 0
         for ((k, v) in file.readers) if (!readers.containsKey(k)) { readers[k] = v; readersAdded++ }
+        // شاشات بيانات المستخدم: اتحاد بنفس القاعدة (المحلي بيغلب عند التعارض).
+        val userdata = LinkedHashMap(local.userdata)
+        for ((k, v) in file.userdata) if (!userdata.containsKey(k)) userdata[k] = v
         counts = counts.copy(notesAdded = notesAdded, readersAdded = readersAdded)
 
         val merged = BackupState(
@@ -118,6 +121,7 @@ object BackupMerge {
             settings = settings,
             notes = notes,
             readers = readers,
+            userdata = userdata,
         )
         return merged to counts
     }

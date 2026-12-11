@@ -10,7 +10,7 @@ import java.security.MessageDigest
  * الشكل ثابت ومقروء:
  * ```
  * ZADMUSLIM-BACKUP 3
- * {"format":"zad-backup","version":3,"createdAt":"…","appVersion":"…","sections":{…}}
+ * {"format":"zad-backup","version":4,"createdAt":"…","appVersion":"…","sections":{…}}
  * SHA256 <٦٤ حرف hex>
  * ```
  * ١. **إصدار صريح** في السطر الأول وجوه المحتوى: أي ملف من إصدار تاني بيتمسك برسالة، مش بيتقرا غلط.
@@ -27,7 +27,7 @@ object Backup {
     const val FORMAT = "zad-backup"
 
     /** إصدار الصيغة. الملف اللي عليه رقم أكبر أو أصغر بيترفض برسالة صريحة. */
-    const val VERSION = 3
+    const val VERSION = 4
 
     /** دورات PBKDF2 لطبقة كلمة السر. */
     const val KDF_ITER = 600_000

@@ -1,0 +1,118 @@
+/* © زاد المسلم · 2026 */
+package com.zadmuslim.app2
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import com.zadmuslim.app2.ui.Pad
+
+/**
+ * القوالب الأربعة لشاشات بيانات المستخدم.
+ *
+ * كل قالب بيقرا من [UserData] وبيعرض. **مفيش حالة «تعذّر التحميل»**: المخزن لو مش قارئ الشاشة
+ * بتقولها بالاسم، والقائمة الفاضية بتقول «مفيش عناصر بعد» وبتفضل شغالة. ده الفرق بين
+ * «مفيش محتوى لسه» و«الشاشة مكسورة».
+ */
+@Composable
+fun UserDataScreen(spec: UDSpec) {
+    when (spec.kind) {
+        UDKind.RECORDS -> RecordsScreen(spec)
+        UDKind.CALC -> CalcScreen(spec)
+        UDKind.TOGGLES -> TogglesScreen(spec)
+        UDKind.CARD -> CardScreen(spec)
+    }
+}
+
+/** سجل: قائمة صفوف + إضافة. أول تشغيل = قائمة فاضية بجملة، مش شاشة فاضية. */
+@Composable
+private fun RecordsScreen(spec: UDSpec) {
+    var text by remember(spec.id) { mutableStateOf("") }
+    val rows = remember(spec.id, text) { UserData.rows(spec.id) }
+    Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("ud_root_${spec.id}")) {
+        Text(spec.title, style = MaterialTheme.typography.titleLarge)
+        OutlinedTextField(
+            value = text, onValueChange = { text = it },
+            label = { Text("أضف عنصرًا") },
+            modifier = Modifier.fillMaxWidth().testTag("ud_input_${spec.id}"),
+        )
+        ZadTextButton({ if (text.isNotBlank()) { UserData.add(spec.id, UDRow(text, "", 0L)); text = "" } },
+            Modifier.testTag("ud_add_${spec.id}")) { Text("أضف") }
+        if (rows.isEmpty()) {
+            Text("مفيش عناصر بعد — أضف أول واحد.", Modifier.testTag("ud_empty_${spec.id}"))
+        } else {
+            LazyColumn(Modifier.fillMaxWidth().testTag("ud_list_${spec.id}")) {
+                items(rows) { r ->
+                    Column(Modifier.fillMaxWidth().padding(vertical = Pad.s6)) {
+                        Text(r.title, style = MaterialTheme.typography.bodyLarge)
+                        if (r.text.isNotBlank()) Text(r.text, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * حاسبة: مدخلات محفوظة + ناتج.
+ * المعادلة لازم تكون معلنة في [UDSpec.rule]. لو مش معلنة، الشاشة بتاخد المدخلات وبتقول إن المعادلة
+ * محتاجة مصدر شرعي — مش بتحسب رقم من عندها.
+ */
+@Composable
+private fun CalcScreen(spec: UDSpec) {
+    val inputs = remember(spec.id) { mutableStateOf(UserData.inputs(spec.id)) }
+    Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("ud_root_${spec.id}")) {
+        Text(spec.title, style = MaterialTheme.typography.titleLarge)
+        spec.fields.forEach { f ->
+            var v by remember(spec.id, f) { mutableStateOf(inputs.value[f]?.toString() ?: "") }
+            OutlinedTextField(
+                value = v, onValueChange = { s ->
+                    v = s.filter { it.isDigit() }
+                    UserData.setInput(spec.id, f, v.toLongOrNull() ?: 0L)
+                    inputs.value = UserData.inputs(spec.id)
+                },
+                label = { Text(f) },
+                modifier = Modifier.fillMaxWidth().testTag("ud_in_${spec.id}_$f"),
+            )
+        }
+        if (spec.rule.isBlank()) {
+            Text("المعادلة محتاجة مصدر شرعي معلن قبل ما الشاشة تحسب.", Modifier.testTag("ud_rule_${spec.id}"))
+        } else {
+            Text("القاعدة: ${spec.rule}", Modifier.testTag("ud_rule_${spec.id}"))
+        }
+    }
+}
+
+/** إعدادات: مفاتيح تشغيل/إيقاف. القيمة الافتراضية false ومكتوبة على المفتاح. */
+@Composable
+private fun TogglesScreen(spec: UDSpec) {
+    val flags = remember(spec.id) { mutableStateOf(UserData.flags(spec.id)) }
+    Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("ud_root_${spec.id}")) {
+        Text(spec.title, style = MaterialTheme.typography.titleLarge)
+        val keys = if (spec.fields.isEmpty()) listOf("تشغيل") else spec.fields
+        keys.forEach { k ->
+            val on = flags.value[k] == true
+            ZadTextButton({
+                UserData.setFlag(spec.id, k, !on)
+                flags.value = UserData.flags(spec.id)
+            }, Modifier.testTag("ud_flag_${spec.id}_$k")) { Text((if (on) "✓ " else "✗ ") + k) }
+        }
+    }
+}
+
+/** بطاقة: نص واحد من مصدر موجود + مشاركة. مصدرها بيانات التطبيق، مش حالة المستخدم. */
+@Composable
+private fun CardScreen(spec: UDSpec) {
+    val body = remember(spec.id) {
+        Guard.safe("ud-card:${spec.id}", "") { UserData.raw(spec.id) }
+    }
+    Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("ud_root_${spec.id}")) {
+        Text(spec.title, style = MaterialTheme.typography.titleLarge)
+        Text(if (body.isBlank()) "مفيش بطاقة جاهزة بعد." else body, Modifier.testTag("ud_card_${spec.id}"))
+    }
+}

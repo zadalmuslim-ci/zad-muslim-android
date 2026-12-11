@@ -55,6 +55,8 @@ data class BackupState(
     val settings: SettingsState = SettingsState(),
     val notes: Map<String, String> = emptyMap(),
     val readers: Map<String, String> = emptyMap(),
+    /** شاشات بيانات المستخدم: مفتاح `ud:<id>` ⇄ محتواه (سجل/مفاتيح/مدخلات). */
+    val userdata: Map<String, String> = emptyMap(),
 )
 
 /** أرقام الرسالة اللي المستخدم بيشوفها بعد الاستيراد — كلها محسوبة من الدمج، مش تقدير. */
@@ -90,6 +92,7 @@ object BackupStateCodec {
     const val K_SETTINGS = "settings"
     const val K_NOTES = "notes"
     const val K_READERS = "readers"
+    const val K_USERDATA = "userdata"
 
     fun encode(s: BackupState): BVal.Obj = bObj(
         K_READING to bObj(
@@ -145,6 +148,7 @@ object BackupStateCodec {
         ),
         K_NOTES to bObjOf(s.notes.entries.map { it.key to bStr(it.value) }),
         K_READERS to bObjOf(s.readers.entries.map { it.key to bStr(it.value) }),
+        K_USERDATA to bObjOf(s.userdata.entries.map { it.key to bStr(it.value) }),
     )
 
     fun decode(o: BVal.Obj): BackupState? {
@@ -219,6 +223,7 @@ object BackupStateCodec {
             settings = settings,
             notes = strMap(o.obj(K_NOTES) ?: return null) ?: return null,
             readers = strMap(o.obj(K_READERS) ?: return null) ?: return null,
+            userdata = strMap(o.obj(K_USERDATA) ?: return null) ?: return null,
         )
     }
 
@@ -326,6 +331,11 @@ object BackupStateCodec {
             null, is BVal.Null -> emptyMap()
             else -> strMap(rd.asObj() ?: return null) ?: return null
         }
+        // نسخة قديمة (v3) مفيهاش قسم userdata: بيتقرا فاضي، مش خطأ.
+        val userdata = when (val u = o.field(K_USERDATA)) {
+            null, is BVal.Null -> emptyMap()
+            else -> strMap(u.asObj() ?: return null) ?: return null
+        }
 
         return BackupState(
             reading = reading,
@@ -335,6 +345,7 @@ object BackupStateCodec {
             settings = settings,
             notes = notes,
             readers = readers,
+            userdata = userdata,
         )
     }
 

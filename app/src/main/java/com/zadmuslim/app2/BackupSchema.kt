@@ -20,9 +20,10 @@ object BackupSchema {
     const val SETTINGS = "settings"
     const val NOTES = "notes"
     const val READERS = "readers"
+    const val USERDATA = "userdata"
 
     /** أقسام الملف، بترتيبها في التصدير. */
-    val SECTIONS: List<String> = listOf(READING, HIFZ, KHATMA, PRAYER, SETTINGS, NOTES, READERS)
+    val SECTIONS: List<String> = listOf(READING, HIFZ, KHATMA, PRAYER, SETTINGS, NOTES, READERS, USERDATA)
 
     /**
      * كل مفتاح مخزن بيتكتب في التطبيق، والقسم اللي بيحمله في الملف.
@@ -52,6 +53,7 @@ object BackupSchema {
         "note:" to NOTES,            // Notes.key(book, ref)
         "rb_" to READERS,            // Reader.setBookmark(id)
         "rp_" to READERS,            // Reader.savePos(id)
+        "ud:" to USERDATA,           // UserData.key(id): سجل/مفاتيح/مدخلات شاشات بيانات المستخدم
     )
 
     /**
@@ -92,6 +94,8 @@ object BackupSchema {
         "settings.hijriOffset", "settings.gregOffset",
         // القارئ
         "notes", "readers",
+        // شاشات بيانات المستخدم (سجل · مفاتيح · مدخلات حاسبة)
+        "userdata",
     )
 
     /** الحقول اللي لازم تكون موجودة في قسم معيّن — للبوابة. */
