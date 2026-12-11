@@ -715,7 +715,7 @@ fun Prayer() {
 private fun snap(block: () -> Unit) {
     try { androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot { block() } } catch (t: Throwable) { block() }
 }
-object Data { val ready = androidx.compose.runtime.mutableStateOf(false); val loadFailed = androidx.compose.runtime.mutableStateOf(false); val failedFiles = androidx.compose.runtime.mutableStateOf(0); var content: Map<*, *> = emptyMap<Any, Any>(); var cities: List<*> = emptyList<Any>(); var riyad: Map<*, *> = emptyMap<Any, Any>(); var emergency: List<*> = emptyList<Any>(); var ws: List<zadcore.WsEntry> = emptyList(); var quran: List<Surah> = emptyList(); var pages: List<IntArray> = emptyList(); var juz: List<IntArray> = emptyList(); var asma: List<*> = emptyList<Any>(); var azkar: Map<*, *> = emptyMap<Any, Any>(); var dua: Map<*, *> = emptyMap<Any, Any>(); lateinit var hij: Hijri.Table }
+object Data { val ready = androidx.compose.runtime.mutableStateOf(false); val loadFailed = androidx.compose.runtime.mutableStateOf(false); val failedFiles = androidx.compose.runtime.mutableStateOf(0); @Volatile var content: Map<*, *> = emptyMap<Any, Any>(); @Volatile var cities: List<*> = emptyList<Any>(); @Volatile var riyad: Map<*, *> = emptyMap<Any, Any>(); @Volatile var emergency: List<*> = emptyList<Any>(); @Volatile var ws: List<zadcore.WsEntry> = emptyList(); @Volatile var quran: List<Surah> = emptyList(); @Volatile var pages: List<IntArray> = emptyList(); @Volatile var juz: List<IntArray> = emptyList(); @Volatile var asma: List<*> = emptyList<Any>(); @Volatile var azkar: Map<*, *> = emptyMap<Any, Any>(); @Volatile var dua: Map<*, *> = emptyMap<Any, Any>(); @Volatile lateinit var hij: Hijri.Table }
 
 
 

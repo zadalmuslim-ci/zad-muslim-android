@@ -119,10 +119,13 @@ def allowed(orig, prop):
     return False, 'فيه حرف غير همزة/ياء/كشيدة اتغيّر — بره نطاق التصحيح الإملائي'
 
 
+QURAN_FILES = ('hisn106.js',)   # أذكار/أدعية/قرآن — مفيش كشيدة ولا محارف غير مرئية تتلمس
+
+
 def fix_line(line):
-    """(السطر بعد التنظيف, عدد الكشيدة, عدد المحارف غير المرئية)"""
+    """(السطر بعد التنظيف, عدد الكشيدة, عدد المحارف غير المرئية) — «هـ» الهجرية محفوظة."""
     k = line.count(SA.TATWEEL)
-    line = line.replace(SA.TATWEEL, '')
+    line = SA.strip_tatweel(line)
     inv = sum(1 for c in line if c in SA.INVISIBLE)
     line = ''.join(c for c in line if c not in SA.INVISIBLE)
     return line, k, inv
@@ -155,6 +158,7 @@ def main():
     if a.only:
         units = [u for u in units if a.only in u]
     rows, blocked, suspects, patched, skipped_units = [], [], [], [], []
+    quran_skipped = 0
     manifest = {}
     if a.manifest and os.path.isfile(a.manifest):
         with open(a.manifest, encoding='utf-8') as f:
@@ -246,6 +250,9 @@ def main():
             tp = SA.title_paths(obj, index=index)
             for path, body in SA.sections_of(obj):
                 enc = SA._enc(body)
+                quran_lines = {k + 1 for k, ln in enumerate(body.split('\n'))
+                               if '\ufd3e' in ln or '\ufd3f' in ln}
+                quran_skipped += len(quran_lines)
                 i = out_txt.find(enc, cursor)
                 if i < 0:
                     skipped_units.append({'file': rel, 'sec': path,
@@ -265,6 +272,9 @@ def main():
                             continue
                         for r in rs:
                             if r['rule'] in LINE_RULES:
+                                continue
+                            if ln in quran_lines:
+                                blocked.append(dict(r, why='داخل سطر قرآني — محمي'))
                                 continue
                             pos = r['off']
                             if lines[ln - 1][pos - line_start[ln - 1]:
@@ -293,6 +303,9 @@ def main():
                         if sec != path:
                             continue
                         if not any(r['rule'] in LINE_RULES for r in rs):
+                            continue
+                        if ln in quran_lines or os.path.basename(rel) in QURAN_FILES:
+                            quran_skipped += 1
                             continue
                         before = lines[ln - 1]
                         after, k, inv = fix_line(before)
@@ -362,6 +375,7 @@ def main():
         with open(os.path.join(a.out, 'skipped_units.json'), 'w', encoding='utf-8') as f:
             json.dump(skipped_units, f, ensure_ascii=False, indent=1)
     print(json.dumps({'units': len(units), 'skipped_units': len(skipped_units),
+                      'quran_protected': quran_skipped,
                       'books_changed': len(patched),
                       'changes': len(rows), 'blocked': len(blocked),
                       'suspects_spelling': len(spell), 'typography': len(typo),

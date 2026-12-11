@@ -188,6 +188,22 @@ def _mc(posmap, c):
     return posmap[c] if posmap and 0 <= c < len(posmap) else c
 
 
+HIJRI_TAIL = re.compile('\\d+ه(ـ)')   # «852هـ»: التطويل بعد الهاء علامة هجري، مش كشيدة
+
+
+def strip_tatweel(line):
+    """يشيل الكشيدة ويسيب «هـ» اللي بعد رقم (علامة سنة هجرية)."""
+    keep = []
+    for m in HIJRI_TAIL.finditer(line):
+        keep.append(m.start(1))
+    out = []
+    for i, ch in enumerate(line):
+        if ch == TATWEEL and i not in keep:
+            continue
+        out.append(ch)
+    return ''.join(out)
+
+
 def scan_line(raw, freq, opts):
     """(fixes, reviews) لسطر واحد. كل عنصر: (rule, col, original, proposed, reason)."""
     fixes, reviews = [], []
@@ -221,7 +237,7 @@ def scan_line(raw, freq, opts):
                             f'حرف غير عربي «{shown}» داخل نص عربي'))
     if TATWEEL in raw:
         n = raw.count(TATWEEL)
-        fixes.append(('R016', 0, raw[:200], raw.replace(TATWEEL, '')[:200],
+        fixes.append(('R016', 0, raw[:200], strip_tatweel(raw)[:200],
                       f'تطويل (كشيدة) زائد ×{n}'))
         posmap = [q for q, ch in zip(posmap, raw) if ch != TATWEEL]
         raw = raw.replace(TATWEEL, '')
@@ -625,7 +641,8 @@ def _corpus_sha(src, units):
 
 def _enc(s):
     """تمثيل النص جوّه ملف JS (سطر جديد \\n، اقتباس \\")."""
-    return s.replace('\\', '\\\\').replace('\n', '\\n').replace('"', '\\"')
+    return (s.replace('\\', '\\\\').replace('\r', '\\r')
+            .replace('\n', '\\n').replace('"', '\\"'))
 
 
 def _looks_like_title(s):
@@ -1108,7 +1125,7 @@ def _spell_exceptions(root):
     """الاستثناءات المسجّلة في tools/SPELLING_EXCEPTIONS.tsv.
 
     الغرض: وحدات محتواها جوّه باك مختوم (zad_core.pack وأخواته) وأداة الإملاء مش بتعيد
-    التغليف، فمش ممكن تتصلّح كملف. الاستثناء لازم يكون **مسجّل ومرئي في الشجرة**، وممنوع
+    التغليف، فمش ممكن تتصلّح كملف. الاستثناء لازم يكون مسجّل ومرئي في الشجرة، وممنوع
     يستثني ملف نصي موجود في الشجرة — لو حصل كده البوابة تفشل، مش تتخطى.
     """
     p = os.path.join(root, 'tools', 'SPELLING_EXCEPTIONS.tsv')
