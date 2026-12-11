@@ -48,8 +48,15 @@ class ZadShotsTest {
     }
 
     @Test fun captureRealScreens() {
-        rule.waitUntil(15000) { Data.ready.value || Data.loadFailed.value }
-        assertTrue("content load failed: " + ErrLog.snapshot().takeLast(3), Data.ready.value)
+        // 2026-12-12: ١٥ ثانية مش كفاية على runner بارد — الإقلاع بيفتح الباكات ويقرا الأصول.
+        // الانتظار على شرط حقيقي (ready أو loadFailed) بميزانية ١٨٠ ثانية، والرسالة بتفرّق
+        // بين «مهلة خلصت والمحتوى لسه بيحمّل» و«المحتوى فشل فعلًا» — قبل كده الاتنين كانوا
+        // بيطلعوا نفس الرسالة وضيّعوا سبب الفشل.
+        rule.waitUntil(180_000) { Data.ready.value || Data.loadFailed.value }
+        assertTrue(
+            "content load failed: ready=" + Data.ready.value + " loadFailed=" + Data.loadFailed.value +
+                " failedFiles=" + Data.failedFiles.value + " errors=" + ErrLog.snapshot().takeLast(3),
+            Data.ready.value)
         CorpusImport.skipped = true
         try { rule.waitUntil(10_000) { Packs.ready } } catch (e: Throwable) { }
         // اختيارى: /tmp/shotsel.txt فيه سطور "dir:screen" — لو موجود بنصوّر المطلوب بس

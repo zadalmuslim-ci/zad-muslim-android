@@ -43,9 +43,25 @@ class GoldenScreensTest {
 
     @get:Rule val rule = createComposeRule()
 
+    /**
+     * 2026-12-12: المحتوى بيحمّل من `MainActivity` بس (مفيش Application class)، والقاعدة هنا
+     * `createComposeRule` — يعني مفيش activity، فـ`Data.ready` ما كانتش هتتحوّل true أبدًا:
+     * التست كان بيقعد ٢٠ ثانية على شرط مستحيل ويفشل بـComposeTimeoutException في كل بناء.
+     * الحل: نقوم الـactivity مرة في `@Before` (نفس اللي ZadShotsTest بتعمله بقاعدتها)، وبعدها
+     * نستنى الشرط الحقيقي بميزانية أوسع على runner بارد.
+     */
+    @org.junit.Before fun bootForContent() {
+        if (!Data.ready.value && !Data.loadFailed.value) {
+            org.robolectric.Robolectric.buildActivity(MainActivity::class.java).setup()
+        }
+    }
+
     @Test fun everyRegisteredScreenRendersToAPng() {
-        rule.waitUntil(20000) { Data.ready.value || Data.loadFailed.value }
-        assertTrue("content load failed: " + ErrLog.snapshot().takeLast(3), Data.ready.value)
+        rule.waitUntil(180_000) { Data.ready.value || Data.loadFailed.value }
+        assertTrue(
+            "content load failed: ready=" + Data.ready.value + " loadFailed=" + Data.loadFailed.value +
+                " failedFiles=" + Data.failedFiles.value + " errors=" + ErrLog.snapshot().takeLast(3),
+            Data.ready.value)
         CorpusImport.skipped = true
 
         val record = System.getProperty("golden.record") == "1"
