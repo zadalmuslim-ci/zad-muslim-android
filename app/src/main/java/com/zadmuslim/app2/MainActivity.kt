@@ -298,18 +298,6 @@ fun App(quran: List<Surah>) {
     // الدوك القديم بقى الشكل ١ منها، فمفيش سمة اتغيّر شكلها من غير ما الشكل يبقى منفّذ.
     val navShape = NavShape.ofTheme(Theme22Material.active())
     var open by remember { mutableStateOf<ScreenDef?>(null) }
-    // V93: إذن الإشعارات. المانيفست كان بيعلنه والكود بيفحصه ويسلّم، لكن محدش بيطلبه أبدًا — يعني على أندرويد ١٣+
-    // الأذان ماكانش هيرن غير لو المستخدم راح بنفسه لإعدادات النظام. بنطلبه مرة واحدة عند أول فتح، ونسجّل الجواب.
-    val ctx = androidx.compose.ui.platform.LocalContext.current
-    val askNotif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        ErrLog.log("ADHAN", "POST_NOTIFICATIONS granted=" + granted)
-        if (!granted) ErrLog.log("ADHAN", "user declined notifications; prayer alerts will not show until it is enabled in system settings")
-    }
-    LaunchedEffect(Unit) {
-        if (android.os.Build.VERSION.SDK_INT >= 33 && !PrayerAlarms.canNotify(ctx)) {
-            Guard.safe("ask-notif", Unit) { askNotif.launch("android.permission.POST_NOTIFICATIONS") }
-        }
-    }
     val nt = Nav.target
     if (nt != null && open?.id != nt) { open = defs.firstOrNull { it.id == nt } }
     val o = open

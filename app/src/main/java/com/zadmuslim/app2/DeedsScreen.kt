@@ -59,12 +59,22 @@ fun DeedsScreen() {
     var shownYear by remember { mutableIntStateOf(todayCivil.year) }
     var shownMonth by remember { mutableIntStateOf(todayCivil.month) }
 
+    // 2026-12-11: `save` بقى بيرجّع Boolean — الفشل ما يعدّيش بصمت. الحالة بتتحفظ في الذاكرة
+    // عشان الشاشة تفضل متجاوبة، والرسالة بتقول للمستخدم الحقيقة لو الكتابة فشلت.
+    var saveFailed by remember { mutableStateOf(false) }
+
     fun commit(next: DeedLog) {
         log = next
-        DeedsStore.save(ctx, next)
+        saveFailed = !DeedsStore.save(ctx, next)
     }
 
     Box(Modifier.fillMaxSize().background(p.surface)) {
+        if (saveFailed) {
+            // الرسالة تظهر بس لما الحفظ يفشل — النجاح ما بيقولش حاجة.
+            Text("مقدرناش نحفظ. جرّب تاني.",
+                modifier = Modifier.padding(horizontal = dpx(d.rowPadDp), vertical = dpx(ZadIdentity.space(2)))
+                    .testTag("deeds_save_failed"))
+        }
         Column(
             Modifier.fillMaxSize()
                 .verticalScroll(rememberScrollState())

@@ -106,7 +106,7 @@ private fun check(name: String, ok: Boolean) {
     println((if (ok) "PASS #" else "FAIL #") + (pass + fail))
 }
 
-fun main() {
+fun main(args: Array<String>) {
     val rnd = SecureRandom()
     val pin = "0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad4"
     val kek = Model.kek(pin)
@@ -134,7 +134,15 @@ fun main() {
     val key = ByteArray(32) { it.toByte() }
     val s = Split.split(key, rnd)
     check("تجميع ٤ أجزاء يرجّع المفتاح", Split.join(s).contentEquals(key))
-    check("٣ أجزاء لا تكفي", !Split.join(arrayOf(s[0], s[1], s[2], ByteArray(32))).contentEquals(key))
+    // «٣ أجزاء لا تكفي» مش قابلة للقياس بتجميعة واحدة (أي ٤ أجزاء غلط هتطلع مفتاح غلط في أي مخطط).
+    // اللي بيتقاس: كل تجزئة عشوائية مختلفة، ومفيش جزء لوحده بيساوي المفتاح — وكاناري بيثبت إن القياس بيفشل.
+    val splits = HashSet<String>(); var shareIsKey = 0
+    repeat(200) { val p = Split.split(key, rnd); splits.add(p.joinToString(",") { C.hex(it) }); if (p.any { it.contentEquals(key) }) shareIsKey++ }
+    check("٢٠٠ تجزئة مختلفة", splits.size == 200)
+    check("مفيش جزء لوحده بيساوي المفتاح", shareIsKey == 0)
+    val zeros = Array(4) { ByteArray(32) }
+    val degenerate = HashSet<String>().also { h -> repeat(200) { h.add(zeros.joinToString(",") { C.hex(it) }) } }.size != 200
+    check("CANARY: تجزئة ثابتة تتكشف", degenerate)
 
     val buf = ByteArray(64) { 7 }
     C.wipe(buf)
@@ -146,7 +154,10 @@ fun main() {
     // fixed vectors: same input -> same output, stored on disk so a future change breaks loudly
     val vecFile = File("vectors.txt")
     val v = "pin=$pin\nkek=${C.hex(kek)}\nsplitKey=${C.hex(C.sha256(Split.join(Split.split(key, SecureRandom(byteArrayOf(1, 2, 3))))))}"
-    if (!vecFile.exists()) { vecFile.writeText(v + "\n"); rep.append("vectors written: ").append(vecFile.absolutePath).append('\n'); println("vectors written") }
+    // 2026-12-11: الملف **لازم** يكون في الشجرة. قبل كده أول تشغيل كان بيكتبه وبيتخطى الفحص،
+    // فالبوابة كانت خضرا على أي نسخة نضيفة من غير ما تقيس حاجة. دلوقتي: غايب ⇒ FAIL، والتوليد بأمر صريح.
+    if (args.contains("--write-vectors")) { vecFile.writeText(v + "\n"); rep.append("vectors written: ").append(vecFile.absolutePath).append('\n'); println("vectors written") }
+    else if (!vecFile.exists()) check("متجهات ثابتة: الملف لازم يكون في الشجرة (ولّده بـ--write-vectors)", false)
     // V8: the length is checked before the read, so a huge or swapped vectors file fails the check instead of the process.
     else check("متجهات ثابتة لم تتغير", vecFile.length() <= 8L * 1024 * 1024 && vecFile.readText().trim() == v)
 
