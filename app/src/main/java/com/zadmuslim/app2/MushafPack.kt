@@ -33,13 +33,53 @@ object MushafPack {
     const val EXPECTED_BYTES = 44_495_963L
     /** أقصى بايتات تتنسخ قبل الرفض: بايت زيادة عن المتوقع = مرفوض، والباقي ما بينسخش. */
     const val MAX_COPY_BYTES = EXPECTED_BYTES + 1
+    /** طول رأس ZPK (نفس ZpkReader.HEADER). */
+    internal const val HEADER_BYTES = 40
+
     const val EXPECTED_SHA256 =
         "2a9feae29aceb1b166482660474ab79c9fb5f20e3941bf26cb34bde6af0405b8"
 
     fun file(ctx: Context): File = File(ctx.filesDir, FILE_NAME)
 
-    /** الباك موجود وبالحجم الصح. البصمة بتتحقق وقت الاستيراد مش كل فتح (٧٣٫٧ ميجا كل مرة مش مقبول). */
-    fun installed(ctx: Context): Boolean = file(ctx).let { it.isFile && it.length() == EXPECTED_BYTES }
+    /**
+     * 2026-12-11 (AAD/الحجم مش دليل): «مثبَّت» = الحجم **والبصمة**. قبل كده كان الحجم لوحده،
+     * وملف ٦٣ ميجا أصفار كان بيعدّي. الكلفة مش على المستخدم: الدالة مش في أي مسار واجهة،
+     * والنتيجة متخزّنة بالبصمة (طول + آخر تعديل) فالهاش بيتحسب مرة واحدة لكل ملف.
+     */
+    fun installed(ctx: Context): Boolean = verified(ctx)
+
+    /** فحص رخيص للرأس (٤٠ بايت، بلا هاش): التوقيع + الإصدار + CRC الرأس + اتساق العدّادات. */
+    internal fun headerOk(f: File): Boolean = runCatching {
+        if (!f.isFile || f.length() < HEADER_BYTES + 4) return false
+        val hb = ByteArray(HEADER_BYTES)
+        f.inputStream().use { ins -> var got = 0; while (got < HEADER_BYTES) { val n = ins.read(hb, got, HEADER_BYTES - got); if (n <= 0) return false; got += n } }
+        val h = java.nio.ByteBuffer.wrap(hb).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+        if (h.getInt(0) != 0x314B505A) return false                       // "ZPK1"
+        val v = h.getInt(4); if (v != 2 && v != 3) return false
+        val cs = h.getInt(8).toLong() and 0xffffffffL
+        val cc = h.getInt(12).toLong() and 0xffffffffL
+        val fc = h.getInt(16).toLong() and 0xffffffffL
+        val total = h.getLong(28)
+        if (cs < 4096 || cs > (16 shl 20)) return false
+        if (total <= 0 || total > Int.MAX_VALUE.toLong()) return false
+        if (cc != (total + cs - 1) / cs) return false
+        if (fc < PAGES.toLong()) return false
+        java.util.zip.CRC32().apply { update(hb, 0, HEADER_BYTES - 4) }.value.toInt() == h.getInt(HEADER_BYTES - 4)
+    }.getOrDefault(false)
+
+    /** بصمة الملف المستورد، مخزّنة بمفتاح (الطول + آخر تعديل) عشان ما تتكررش مع كل رسمة. */
+    @Volatile private var hashStamp: String? = null
+    @Volatile private var hashVerdict: Boolean = false
+
+    internal fun verified(ctx: Context): Boolean {
+        val f = file(ctx)
+        if (!f.isFile || f.length() != EXPECTED_BYTES) return false
+        val stamp = f.length().toString() + ":" + f.lastModified()
+        if (stamp == hashStamp) return hashVerdict
+        val ok = runCatching { sha256(f.inputStream()).equals(EXPECTED_SHA256, ignoreCase = true) }.getOrDefault(false)
+        hashStamp = stamp; hashVerdict = ok
+        return ok
+    }
 
     /**
      * 2026-12-11 (V4): حالة الحزمة على الجهاز — مش «الملف موجود؟» بس.
@@ -94,10 +134,13 @@ object MushafPack {
      */
     fun statusLine(ctx: Context): String? {
         val f = file(ctx)
-        if (!f.isFile) return if (bundled(ctx)) "الحزمة مدمجة مع التطبيق" else null
+        if (!f.isFile) return if (bundled(ctx)) "الحزمة مدمجة مع التطبيق" else "الحزمة مش موجودة"
         if (f.length() != EXPECTED_BYTES) return "الحزمة مرفوضة: حجمها " +
             ar("%,d".format(java.util.Locale.US, f.length())) + " بايت بدل " + ar("%,d".format(java.util.Locale.US, EXPECTED_BYTES))
-        return "الحزمة مستوردة"
+        // «مستوردة» ما تتقالش غير لما البصمة تطابق. الأصفار بتفشل في أول ٤ بايت من غير هاش.
+        if (!headerOk(f)) return "الحزمة موجودة بس مش متأكدين منها — دوس استيراد"
+        if (verified(ctx)) return "الحزمة مستوردة — " + ar(PAGES) + " صفحة"
+        return "الحزمة موجودة بس مش متأكدين منها — دوس استيراد"
     }
 
     /** يقرا الحالة فعليًا: الحجم، ثم فتح الباك، ثم وجود الصفحتين الطرفيتين. */

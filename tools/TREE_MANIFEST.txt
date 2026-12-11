@@ -400,7 +400,7 @@ abdfa33dfef0294c1a3d4c060f583b9aa312f0c5188bbc5021d0f72c2d8e1abf  ./app/src/main
 8fbda8ef9fd5576497e1efcbcafe6ae5e8e168be6b58817c0604b34d9cfb8505  ./app/src/main/java/com/zadmuslim/app2/MushafFlow.kt
 083436e7da70c2058c0eee4c5d98f185171abe97f13694f281ee615f576b0b05  ./app/src/main/java/com/zadmuslim/app2/MushafFrames.kt
 9fc4426fafa4ad374af7da611224986d487e36bf497565785133b3fd318a6088  ./app/src/main/java/com/zadmuslim/app2/MushafMap.kt
-ece1f87af519cbc05fd7c6bef0aeeefad2bc6dbe26f7be79bb870afe6a40dee1  ./app/src/main/java/com/zadmuslim/app2/MushafPack.kt
+d78b0789d8bb079621a9a522b566a66993294d427586601bdcc1496d2848de2a  ./app/src/main/java/com/zadmuslim/app2/MushafPack.kt
 912d0ff5424d18528451a32d723b885dd3ba567ad1dcdc794e467a94b4f45d72  ./app/src/main/java/com/zadmuslim/app2/MushafPackImport.kt
 468bd1f586c1d8f49214780f14724fc05f06963091b19ca299665a76893c3649  ./app/src/main/java/com/zadmuslim/app2/MushafPageImage.kt
 cca419809986840df4dcb94b18ed0ea72fac83ae3cae99a0845af08ac5912fc5  ./app/src/main/java/com/zadmuslim/app2/NavShapes.kt
