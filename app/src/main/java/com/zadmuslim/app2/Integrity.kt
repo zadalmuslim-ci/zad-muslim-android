@@ -32,7 +32,7 @@ object Integrity {
         "content1.js" to Pair("099d9c1b22cb33a4891c8d8cf945e8a0bcd617f29fd2179861d00510f291c26c", 34462L),
         "content2.js" to Pair("83e817c282b9111ac8ae8a5c03d80bb4c54a4fff18846428248712660e3e5acb", 22740L),
         "content3.js" to Pair("50803d271a06635902390bfe9e9a9f44a8f014d6ca731c2627a07bfc30e22559", 37575L),
-        "content_manifest.txt" to Pair("95cf55d024573e3c0af7d609f75a26b25cc1df0077268785ef5eb6cefca42473", 37166L),
+        "content_manifest.txt" to Pair("3c16ff1419fa0ec2ba678f952098cf68f421641d3d9f66a95c50e95083c1b9e3", 37166L),
         "data/content-lines.json" to Pair("921639486f230dd39a06925a9ea0a4e3c91c7fb657122b38447ba49cc0217ee1", 6534L),
         "data/oi_lz/dalayl01.lzma" to Pair("749cf9fdefa6604d41771b918db692e90348a681cd187457acc7ada73bcff019", 272229L),
         "data/oi_lz/dalayl02.lzma" to Pair("3a83bcd8360004f73b8a5753e0225d4593e4a376def285045dec47ff36723fc3", 268556L),
@@ -177,7 +177,7 @@ object Integrity {
         "pages.js" to Pair("a0209a165452fd8148e03435c07e1352c4fa1816b89932773b081188caf0d457", 7301L),
         "quran.js" to Pair("6bf164744a6d1c0863e873d53d1d103fc8f9cfc5284d37f63e79f2f6fcca60a1", 1368557L),
         "quran_pages.json" to Pair("c8db55605e7ce96a0edb4e97df658c3e96558defa339a8d1277cf5001584e44a", 156512L),
-        "riyad.js" to Pair("d023099301aa385bbaaf42644a410b3056702c74b01ddf1b76ccbaf819b6603d", 1500826L),
+        "riyad.js" to Pair("e9a2e4e9b00d352bbf373a4f4e95597b60bac00c7b8e6a0f1b78866d1568579d", 1500829L),
         "screens_snap.json" to Pair("d85f85a7f85b9db5a29c20fb2a43b1c8d1783c6d44c8e263141eb58e804b87ad", 76332L),
         "wisdom.js" to Pair("e7d06fdfce83c74f9809f1ef23e3103e39059d62b18649eaa264de83fe6ea778", 1481L),
         "zadlib_apk.manifest" to Pair("514f587b74cf3a9ac106e9986c63e7bf6d92ef8fb518f7a49eceb705cf66ef55", 17996L),
@@ -341,7 +341,7 @@ object Integrity {
         "data/tafsir_mokhtasar.js" to Pair("bf31414d8b0ad2109d0391e660b10d786d84a5358c05e3d45547ef52d00b5c52", 1971133L),
         "data/tafsir_muyassar.js" to Pair("0f7ea7ef90f90cf0f306f21862df84862a55260def155f5f087f33ec4bbf3f37", 2863811L),
         "manifest.json" to Pair("78a10c9a4c398bdb0a41b2311f15569ed857f4664bde7a27694105227d3133da", 26349L),
-        "riyad.js" to Pair("d023099301aa385bbaaf42644a410b3056702c74b01ddf1b76ccbaf819b6603d", 1500826L),
+        "riyad.js" to Pair("e9a2e4e9b00d352bbf373a4f4e95597b60bac00c7b8e6a0f1b78866d1568579d", 1500829L),
     )
 
     /**

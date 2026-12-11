@@ -88,6 +88,9 @@ object BackupIo {
      * لو الملف مرفوض: رسالة عربية، ومفيش أي كتابة.
      */
     fun importBody(text: String, ctx: Context? = null, password: CharArray? = null): String {
+        // 2026-12-11 (red team، 2c): الاستيراد بيكتب، والكتابة مرفوضة والحالة مقفولة. الرسالة بتقول ده
+        // بدل ما تقول «تم الاستيراد» على كتابة ما حصلتش.
+        if (CryptoStore.locked) return "الحالة مقفولة، فمفيش استيراد. استخدم «إعادة تهيئة» أو «استرجاع من نسخة احتياطية»."
         blocked()?.let { return it }
         val read = Backup.read(text, password)
         if (read is Backup.Outcome.Rejected) return read.reason
@@ -96,8 +99,8 @@ object BackupIo {
 
         val local = snapshot()
         val (merged, counts) = BackupMerge.merge(local, file, defaults())
-        apply(ctx ?: appContext(), local, merged)
-        val done = BackupMessages.importDone(counts)
+        val refused = apply(ctx ?: appContext(), local, merged)
+        val done = BackupMessages.importDone(counts) + (if (refused > 0) " " + BackupMessages.refusedKeys(refused) else "")
         val from = ok.migratedFrom
         return if (from == null) done else done + " " + BackupMessages.migratedNote(from)
     }
@@ -108,8 +111,10 @@ object BackupIo {
      * بيكتب اللي اتغيّر بس، وكل كتابة في حارسها. الترتيب مقصود: المخزن اللي بيفشل ما بيوقفش الباقي —
      * المستخدم لازم ياخد أكبر قدر ممكن من ملفه، والرسالة بتقول اللي حصل.
      */
-    private fun apply(ctx: Context?, local: BackupState, merged: BackupState) {
+    private fun apply(ctx: Context?, local: BackupState, merged: BackupState): Int {
         val c = ctx ?: appContext()
+        // عدد المفاتيح اللي الملف جابها واسمها مش صالح للحفظ. بتتقال للمستخدم، مش بتتسكت.
+        var refused = 0
 
         if (merged.reading != local.reading) {
             androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot {
@@ -161,14 +166,16 @@ object BackupIo {
             val ref = rest.substringAfter(":", "")
             if (book.isEmpty()) continue
             // 2026-12-11 (red team): مفتاح جاي من الملف = مسار محتمل؛ المخزن بيرفضه، ونسجّل الرفض صريحًا.
-            if (!CryptoStore.nameOk(Notes.key(book, ref))) { ErrLog.log("BAK", "note key refused: " + LogRedact.clean(name).take(80)); continue }
-            Guard.safe("bak-apply-note", Unit) { Notes.write(book, ref, value) }
+            if (!CryptoStore.nameOk(Notes.key(book, ref))) { ErrLog.log("BAK", "note key refused: " + LogRedact.clean(name).take(80)); refused++; continue }
+            if (!Guard.safe("bak-apply-note", false) { Notes.write(book, ref, value) }) refused++
         }
         for ((name, value) in merged.readers) {
             if (local.readers[name] == value) continue
+            if (!CryptoStore.nameOk(name)) { ErrLog.log("BAK", "reader key refused: " + LogRedact.clean(name).take(80)); refused++; continue }
             // إعدادات القارئ بتتكتب على نفس المفتاح؛ النسخة اللي في ذاكرة العملية بتتحدّث مع أول إعادة فتح.
             Guard.safe("bak-apply-reader", Unit) { applyReader(name, value) }
         }
+        return refused
     }
 
     // ───────────── أدوات ─────────────
@@ -181,7 +188,10 @@ object BackupIo {
         }
         val out = LinkedHashMap<String, String>()
         for (f in files) {
-            val name = f.name
+            if (!f.isFile) continue
+            // الملفات القديمة بالاسم المنطقي الخام بتتنقل لاسمها المشتق مع أول قراءة؛ ما بتتحسبش مرتين.
+            if (!CryptoStore.isCanonical(f.name)) continue
+            val name = CryptoStore.logicalName(f.name)
             val mine = if (kind == BackupSchema.NOTES) name.startsWith("note:") else isReaderKey(name)
             if (!mine) continue
             val text = Guard.safe("bak-family-read", "") { CryptoStore.read(name)?.let { String(it) } ?: "" }

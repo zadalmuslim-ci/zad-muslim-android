@@ -63,6 +63,10 @@ object BackupMessages {
         "مقدرتش أقرا الملف المختار." + (detail?.let { " (" + it + ")" } ?: "")
 
     /** اسم القسم بالعربي للرسالة. */
+    /** مفاتيح جاية من الملف واسمها مش صالح للحفظ. بتتقال في نفس سطر النتيجة، مش في اللوج بس. */
+    fun refusedKeys(n: Int): String =
+        "· " + ar(n) + " عنصر في الملف اسمه مش صالح فما اتحفظش. باقي الملف اتحفظ."
+
     fun sectionLabel(name: String): String = when (name) {
         BackupSchema.READING -> "مواضع القراءة والإشارات"
         BackupSchema.HIFZ -> "الحفظ بالتباعد"

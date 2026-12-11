@@ -331,7 +331,9 @@ object CryptoStore {
     lateinit var dir: File
     /** المخزن اتهيّأ؟ (باكينج فيلد `lateinit` مش بيتقرأ من بره الملف، فده المدخل الرسمي). */
     val ready: Boolean get() = this::dir.isInitialized
-    fun init(ctx: Context) { dir = File(ctx.filesDir, "enc").also { it.mkdirs() } }
+    /** `filesDir` نفسه: كوبي اللوحة المختوم بيتعيش جنب `keys.enc`، مش جوّه `enc/` مع الحالة. */
+    private lateinit var home: File
+    fun init(ctx: Context) { home = ctx.filesDir; dir = File(ctx.filesDir, "enc").also { it.mkdirs() } }
     /** V47 عيلة: الشاشات بتغيّر الحالة في الذاكرة فورًا، والقرص بياخد دوره على خيط واحد منفصل. */
     private val writer = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
         Thread(r, "crypto-writer").apply { isDaemon = true }
@@ -342,29 +344,48 @@ object CryptoStore {
     private val seqs = java.util.concurrent.ConcurrentHashMap<String, Long>()
     /** 2026-12-11 (F11): بلوبات مش بتتفك (مفتاح الجهاز اتغيّر، أو رجوع للخلف) — بتتحفظ في `enc/stale/`، مش بتتمسح. */
     val stale: MutableList<String> = java.util.Collections.synchronizedList(ArrayList<String>())
-    private fun ledgerFile(): File = File(dir, ".seq")
+    /* 2026-12-11 (red team، الناقص التاني): اللوحة كانت `enc/.seq` موقّعة بـHMAC. غيابها كان بيخلّي
+       `seen=0`، فمسحها + إرجاع بلوب قديم كان بيرجّع المحتوى القديم: العدّاد الوحيد الدائم كان جوّه البلوب،
+       فالرجوع بيتبع البلوب نفسه.
+       بقى فيه **كوبيين مستقلين**: كوبي مختوم بمفتاح الـKeystore في `filesDir/state.seq`، وكوبي موقّع HMAC
+       جوّه `enc/.seq` (نفس القديم، وبيغطي الترقية من نسخة قبل التغيير ده). غياب **الاتنين** مع وجود بلوبات
+       سليمة = عبث، مش تثبيت جديد: الحالة بتتقفل ولا بتتخدم. غياب واحد منهم مش قاتل، والتانى بيحمل العدّادات. */
+    private fun ledgerFile(): File = File(home, "state.seq")
+    private fun legacyLedgerFile(): File = File(dir, ".seq")
+    private const val LEDGER_AAD = "zad.state.seq"
+    /** true لما مفيش أي كوبي لوحة سليم والقرص فيه بلوبات: مفيش خدمة ولا كتابة، والبلوبات بتفضل مكانها. */
+    var locked = false; private set
+
+    /** العدّاد بيكبر بس، فبعد أي قتل أقصى قيمة بين الكوبيين هي الصح. */
+    private fun mergeCounters(body: String) {
+        for (l in body.lines()) if (l.isNotEmpty()) {
+            val q = l.split('|')
+            if (q.size == 2) q[1].toLongOrNull()?.let { v -> if (v > (seqs[q[0]] ?: 0L)) seqs[q[0]] = v }
+        }
+    }
     private fun ledgerLoad() {
         if (seqs.isNotEmpty()) return
         Guard.safe("seq-load", Unit) {
-            val f = ledgerFile()
-            var ok = false
-            if (f.isFile) {
-                val t = SafeRead.text(f); val i = t.indexOf('\n')
+            var copies = 0
+            val sealed = ledgerFile()
+            if (sealed.isFile) {
+                val body = SafeRead.bytesOrNull(sealed, SafeRead.MAX_PACK)?.let { b -> KeyHolder.keys.decrypt(b, LEDGER_AAD) }
+                if (body != null) { mergeCounters(String(body, Charsets.UTF_8)); copies++ }
+            }
+            val legacy = legacyLedgerFile()
+            if (legacy.isFile) {
+                val t = SafeRead.text(legacy); val i = t.indexOf('\n')
                 if (i >= 0) {
                     val body = t.substring(i + 1)
-                    if (t.substring(0, i) == KeyHolder.keys.hmac(body.toByteArray()).joinToString("") { "%02x".format(it) }) {
-                        for (l in body.lines()) if (l.isNotEmpty()) { val q = l.split('|'); if (q.size == 2) q[1].toLongOrNull()?.let { seqs[q[0]] = it } }
-                        ok = true
-                    }
+                    if (t.substring(0, i) == KeyHolder.keys.hmac(body.toByteArray()).joinToString("") { "%02x".format(it) }) { mergeCounters(body); copies++ }
                 }
             }
-            /* 2026-12-11 (red team، عيب عالي): لما الـHMAC يفشل أو الملف يتمسح، اللوحة كانت بتفضل فاضية
-               و`seen=0` لكل اسم، فمسح `.seq` كان بيرجّع الحماية للصفر: أي بلوب قديم بيبقى مقبول، والعدّاد
-               بيرجع لـ1 تاني (نفس الرقم لبلوبين). العدّاد الحقيقي جوّه البلوب نفسه، مختوم بمفتاح الجهاز،
-               فاللوحة كاش مش مصدر. الكاش لما يضيع بيتبنى من البلوبات. */
-            if (!ok) {
+            if (copies == 0) {
                 val n = reseedFromBlobs()
-                ErrLog.log("SEQ", "counter ledger missing or failed its HMAC check; reseeded " + n + " counters from the sealed blobs")
+                if (n > 0 && KeyHolder.persistent) {
+                    locked = true
+                    ErrLog.log("SEQ", "no authentic counter ledger while " + n + " sealed blobs exist; state locked, not reseeded")
+                } else ErrLog.log("SEQ", "no counter ledger; counters read from " + n + " blobs")
             }
         }
     }
@@ -374,24 +395,29 @@ object CryptoStore {
         val files = Guard.safe("seq-reseed-list", emptyArray<File>()) { dir.listFiles() ?: emptyArray<File>() }
         var n = 0
         for (f in files) {
-            if (!f.isFile || f.name == ledgerFile().name) continue
-            val name = f.name
+            if (!f.isFile || f.name == legacyLedgerFile().name) continue
+            val name = logicalName(f.name)
             if (!nameOk(name)) continue
             val c = Guard.safe("seq-reseed", null as Long?) {
                 SafeRead.bytesOrNull(f, SafeRead.MAX_PACK)?.let { b -> KeyHolder.keys.decrypt(b, name)?.let { raw -> Seq.unframe(raw).first } }
             }
-            if (c != null) { if (c > (seqs[name] ?: 0L)) seqs[name] = c; n++ }
+            if (c != null) { if (c > (seqs[f.name] ?: 0L)) seqs[f.name] = c; n++ }
         }
         return n
     }
 
     private fun ledgerSave() {
         if (SafeMode.on || KeyHolder.readOnly) return
-        Guard.safe("seq-save", Unit) {
-            val body = seqs.entries.sortedBy { it.key }.joinToString("\n") { it.key + "|" + it.value }
-            AtomicIo.writeText(ledgerFile(), KeyHolder.keys.hmac(body.toByteArray()).joinToString("") { "%02x".format(it) } + "\n" + body)
+        val body = seqs.entries.sortedBy { it.key }.joinToString("\n") { it.key + "|" + it.value }
+        // المختوم الأول: مفتاح في الذاكرة ما بيختمش ملف على القرص (نفس قاعدة `keys.enc`).
+        if (KeyHolder.persistent) Guard.safe("seq-save", Unit) {
+            AtomicIo.write(ledgerFile(), KeyHolder.keys.encrypt(body.toByteArray(Charsets.UTF_8), LEDGER_AAD))
+        }
+        Guard.safe("seq-save-legacy", Unit) {
+            AtomicIo.writeText(legacyLedgerFile(), KeyHolder.keys.hmac(body.toByteArray()).joinToString("") { "%02x".format(it) } + "\n" + body)
         }
     }
+
     /* 2026-12-11 (red team، عيب عالي): `nextSeq` كان بيفلّش اللوحة على القرص **قبل** ما البلوب يتكتب. قتل
        العملية بين الاتنين بيخلّي اللوحة تقول n والبلوب السليم على القرص عدّاده n-1، فالقراءة بعد كده بترفضه
        وتنقله `stale/` — فقدان آخر قيمة سليمة من مجرد إغلاق التطبيق. الحجز بقى في الذاكرة بس، والفلش بعد
@@ -403,7 +429,27 @@ object CryptoStore {
     private fun seqLock(name: String): Any = seqLocks.computeIfAbsent(name) { Any() }
 
     /** للتست فقط: الذاكرة تضيع والقرص يفضل — زي إعادة تشغيل العملية. */
-    internal fun forgetSeqsForTest() { seqs.clear() }
+    internal fun forgetSeqsForTest() { seqs.clear(); locked = false }
+
+    /**
+     * 2026-12-11 (red team، 2c): الخروج من القفل بفعل صريح من المستخدم، مش تلقائي.
+     * الملفات **ما بتتمسحش**: بتتنقل لمجلد جانبى باسم فيه الوقت، واللوحتين بيتشالوا، والعدّادات بتتفضى،
+     * والقفل بيفتح. أول كتابة بعدها بتكتب اللوحة من جديد (مسار التثبيت الجديد فى commit)، فالنظام بيرجع
+     * لحالة شغالة كاملة مش نصّها. بيرجّع السطر اللي الشاشة بتقوله — مش بيسكت.
+     */
+    fun reinitLocked(): String {
+        if (!locked) return "الحالة مش مقفولة"
+        val aside = File(File(dir, "stale").apply { mkdirs() }, "locked-" + System.currentTimeMillis()).apply { mkdirs() }
+        var moved = 0
+        for (f in dir.listFiles() ?: emptyArray<File>()) {
+            if (!f.isFile || f.name == legacyLedgerFile().name) continue
+            if (f.renameTo(File(aside, f.name))) moved++
+        }
+        ledgerFile().delete(); legacyLedgerFile().delete()
+        seqs.clear(); locked = false
+        ErrLog.log("SEQ", "state reinitialised by the user; " + moved + " blobs kept at stale/" + aside.name)
+        return "تمت إعادة التهيئة: " + moved + " ملف قديم اتحفظ في " + aside.name + "، والتطبيق بقى نضيف."
+    }
     /* 2026-12-11 (هجوم أحمر، المصرف التالت): الاسم الخام كان بيتحط في مسار `stale/`، فاسم فيه `../`
        بينقل الملف بره المجلد — قراءة واحدة كانت كفاية تودّي الكوربس. الاسم المتخزن بقى مشتق:
        كل محرف مش [A-Za-z0-9._-] بيتحوّل لـ`_`، والنقاط البادئة بتتشال، والطول مسقوف. */
@@ -427,11 +473,41 @@ object CryptoStore {
      * الحراسة هنا في المخزن نفسه، فكل مستدعٍ (Notes · BackupIo · أي مسار جديد) محمي بالبناء.
      */
     fun nameOk(name: String): Boolean {
-        if (name.isEmpty() || name.length > 120) return false
+        if (name.isEmpty()) return false
         if (name.startsWith(".")) return false
-        if (name.contains('/') || name.contains('\\')) return false
+        if (name.contains('\\')) return false
         if (name.contains("..")) return false
-        return true
+        // محارف التحكّم بتكسر اللوحة (سطر جديد = مدخل وهمى باسم تانى) وبتخلى الاسم غير قابل للتسجيل.
+        for (c in name) if (c.code < 0x20 || c.code == 0x7f) return false
+        // السقف بالبايت مش بالحرف: حد اسم الملف على أندرويد ٢٥٥ بايت، و١٢٠ حرف عربى = ٢٤٠ بايت.
+        // الاسم اللي فيه `/` بيتحوّل base64url (٤/٣ من الحجم)، فسقفه أوطى عشان المشتق يفضل تحت ٢٥٥.
+        val bytes = name.toByteArray(Charsets.UTF_8).size
+        return bytes <= (if (name.contains('/')) 180 else 200)
+    }
+
+    /* 2026-12-11 (red team، مراجعة باتش ١): الاسم المنطقي بقى حاجة، واسم الملف حاجة تانية. الاسم اللي فيه `/`
+       (زي `note:data/asd/asd01.js:screen`) بيتحوّل `x-` + base64url، فالمسار على القرص مش من إدخال أبدًا:
+       العبور بيموت بالبناء مش بالفحص. باقي الأسماء بتفضل زي ما هي (العربى والقنطرة آمنين كاسم ملف)،
+       فالنسخ القديمة ما بتحتاجش ترحيل. */
+    /** اسم الملف على القرص: خالى من `/` دايمًا، وطوله ≤ ٢٥٥ بايت. */
+    fun diskName(name: String): String =
+        if (!name.contains('/')) name
+        else "x-" + java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(name.toByteArray(Charsets.UTF_8))
+
+    /** الاسم المنطقي من اسم الملف (للنسخة الاحتياطية وسرد العائلات). */
+    fun logicalName(disk: String): String =
+        if (!disk.startsWith("x-")) disk
+        else Guard.safe("enc-logical", disk) { String(java.util.Base64.getUrlDecoder().decode(disk.substring(2)), Charsets.UTF_8) }
+
+    /** الملف اسمه المشتق الصح (مش نسخة قديمة بالاسم الخام). */
+    fun isCanonical(disk: String): Boolean = diskName(logicalName(disk)) == disk
+
+    /** ملف قديم بالاسم المنطقي كما هو، أو في مجلد متداخل (قبل الترميز). مقصور على ما جوّه `enc/`. */
+    private fun legacyFile(name: String): File? = Guard.safe("enc-legacy", null as File?) {
+        val f = File(dir, name)
+        if (!f.isFile) return@safe null
+        val root = dir.canonicalPath + File.separator
+        if (f.canonicalPath.startsWith(root)) f else null
     }
 
     /** كتابة متزامنة: بترجع بعد ما البايتات تتفلش على القرص. false = الاسم اترفض، أو الحفظ مقفول، أو الكتابة فشلت. */
@@ -442,16 +518,24 @@ object CryptoStore {
     private fun commit(name: String, plain: ByteArray, tag: String): Boolean {
         if (!nameOk(name)) { ErrLog.log("STATE", tag + ": refused name " + LogRedact.clean(name).take(80)); return false }
         if (SafeMode.on || KeyHolder.readOnly) return false
-        synchronized(seqLock(name)) {
+        val key = diskName(name)
+        synchronized(seqLock(key)) {
             ledgerLoad()
-            val prev = seqs[name] ?: 0L
-            val n = nextSeq(name)
+            if (locked) { ErrLog.log("STATE", tag + ": refused, state is locked"); return false }
+            // التثبيت الجديد: اللوحة بتتوجد **قبل** أول بلوب. لو الكتابة فشلت البلوب ما بيتكتبش، عشان
+            // «بلوبات موجودة + لوحة غايبة» ما تحصلش أبدًا من مسار سليم — تبقى دليل عبث بس.
+            if (!ledgerFile().isFile && !legacyLedgerFile().isFile) {
+                ledgerSave()
+                if (!ledgerFile().isFile && !legacyLedgerFile().isFile) { ErrLog.log("SEQ", tag + ": no counter ledger and it could not be written"); return false }
+            }
+            val prev = seqs[key] ?: 0L
+            val n = nextSeq(key)
             val ok = Guard.safe(tag, false) {
-                AtomicIo.write(File(dir, name), KeyHolder.keys.encrypt(Seq.frame(n, plain), name)); true
+                AtomicIo.write(File(dir, key), KeyHolder.keys.encrypt(Seq.frame(n, plain), name)); true
             }
             // البلوب (temp + fsync + rename) قبل اللوحة، واللوحة قبل ما نعلن النجاح. ولو البلوب ما وصلش
-            // الحجز بيترجع مكانه، عشان اللوحة ما تسبقش القرص من الناحية التانية.
-            if (ok) ledgerSave() else if ((seqs[name] ?: 0L) == n) seqs[name] = prev
+            // الحجز بيرجع مكانه، عشان اللوحة ما تسبقش القرص من الناحية التانية.
+            if (ok) ledgerSave() else if ((seqs[key] ?: 0L) == n) seqs[key] = prev
             return ok
         }
     }
@@ -462,7 +546,12 @@ object CryptoStore {
            في `stale/` محمي، لكن **المصدر** مش محمي — ولما الفك يفشل `keepStale` بينقل الملف من مكانه.
            يعني قراءة واحدة باسم فيه `../` بتشيل الكوربس. التحقق هنا قبل أي `File(dir, name)` وقبل `keepStale`. */
         if (!nameOk(name)) { ErrLog.log("STATE", "enc-read: refused name " + LogRedact.clean(name).take(80)); return null }
-        val f = File(dir, name); if (!f.isFile) return null
+        val stored = File(dir, diskName(name))
+        // ملف قديم بالاسم المنطقي (أو في مجلد متداخل من قبل الترميز) بيتقري مرة، وبيتنقل لاسمه المشتق.
+        ledgerLoad()
+        if (locked) { ErrLog.log("CRYPTO", name + " not served: state is locked, no counter ledger survived"); return null }
+        val oldPath: File? = if (stored.isFile) null else legacyFile(name)
+        val f = if (stored.isFile) stored else (oldPath ?: return null)
         var legacy = false
         val raw = Guard.safe("enc-read", null as ByteArray?) { SafeRead.bytesOrNull(f, SafeRead.MAX_PACK)?.let { b ->
             KeyHolder.keys.decrypt(b, name) ?: KeyHolder.keys.decrypt(b, "").also { if (it != null) legacy = true } } }
@@ -471,16 +560,18 @@ object CryptoStore {
             ErrLog.log("CRYPTO", name + " failed authentication and was ignored")
             return null
         }
+        if (oldPath != null && oldPath.name != stored.name) Guard.safe("enc-migrate", Unit) { if (oldPath.renameTo(stored)) ErrLog.log("STATE", name + " moved to its derived file name") }
         val (n, plain) = Seq.unframe(raw)
         if (n == null) legacy = true
         if (n != null) {
-            ledgerLoad(); val seen = seqs[name] ?: 0L
+            val key = diskName(name)
+            ledgerLoad(); val seen = seqs[key] ?: 0L
             if (!Seq.verdict(seen, n)) {
                 keepStale(name, f, "counter " + n + " older than " + seen)
                 ErrLog.log("ROLLBACK", name + ": counter " + n + " is older than " + seen + " — refused")
                 return null
             }
-            if (n > seen) { seqs[name] = n; ledgerSave() }
+            if (n > seen) { seqs[key] = n; ledgerSave() }
         }
         if (legacy) { ErrLog.log("CRYPTO", name + " was written without a name binding; re-written with one"); writeNow(name, plain) }
         return plain }

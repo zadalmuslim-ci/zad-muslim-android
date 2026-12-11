@@ -240,14 +240,15 @@ object Notes {
 
     // WRITE-NOW-CAP: 2048
     // WRITE-NOW-NAME-OK: اسم المخزن مبني من معرّف الكتاب والمرجع — نص محتوى مقصوص بـtrim، مش حمولة. البايتات هي اللي مقصوصة على MAX_CHARS.
-    fun write(book: String, ref: String, text: String) {
+    /** false = الاسم مرفوض أو الحفظ فشل. المستدعي لازم يقول للمستخدم، مش يسكت. */
+    fun write(book: String, ref: String, text: String): Boolean {
         val t = sanitize(text)
         val k = key(book, ref)
         // 2026-12-11 (red team): كتاب/مرجع جايين من ملف نسخة احتياطية كانوا بيتحوّلوا اسم ملف كامل.
-        if (!CryptoStore.nameOk(k)) { ErrLog.log("NOTE", "refused note key " + LogRedact.clean(k).take(80)); return }
+        if (!CryptoStore.nameOk(k)) { ErrLog.log("NOTE", "refused note key " + LogRedact.clean(k).take(80)); return false }
         // `CryptoStore` مفيهوش حذف (فيه `writeNow` و`read` بس). الملاحظة الفاضية بتتكتب كبايتات فاضية،
         // و`read` بترجع "" فبتتحسب مشيلة — نفس السلوك بلا API جديد على مخزن المفاتيح.
-        Guard.safe("note-write", false) { CryptoStore.writeNow(k, t.toByteArray()) }
+        return Guard.safe("note-write", false) { CryptoStore.writeNow(k, t.toByteArray()) }
     }
 }
 

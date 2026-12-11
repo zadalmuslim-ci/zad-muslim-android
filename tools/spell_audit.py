@@ -60,7 +60,7 @@ FOREIGN_MAP = {'\u06cc': '\u064a', '\u06a9': '\u0643', '\u06c1': '\u0647',
 FOREIGN_BAD = {'\u067e': 'پ', '\u0686': 'چ', '\u0698': 'ژ', '\u06af': 'گ',
                '\u0679': 'ٹ', '\u0688': 'ڈ', '\u0691': 'ڑ', '\u06d3': 'ۓ'}
 ARABIC_LETTERS = set('ءآأؤإئابةتثجحخدذرزسشصضطظعغفقكلمنهوىي')
-TOKEN_RE = re.compile(r'[\u0621-\u063a\u0641-\u064a\u0671-\u06d3\u06fa-\u06ff\u0640]+')
+TOKEN_RE = re.compile(r'[\u0621-\u063a\u0641-\u064a\u064b-\u065f\u0670\u0671-\u06d3\u06fa-\u06ff\u0640]+')
 QURAN_SPAN = re.compile(r'[{\u06de\u06e9][^{}\u06de\u06e9]{0,400}[}\u06dd]')
 QUOTE_SPAN = re.compile(r'\u00ab[^\u00bb]{0,600}\u00bb')
 MULTISPACE = re.compile(r'(?<=\S)[ \t]{2,}(?=\S)')
@@ -98,12 +98,12 @@ EXACT = {
     'مسئلة': 'مسألة', 'مسائلة': 'مسألة', 'مسئولية': 'مسؤولية',
     'شئ': 'شيء', 'شىء': 'شيء', 'شيئ': 'شيء', 'عبئ': 'عبء', 'بطئ': 'بطء',
     'مئوى': 'مأوى', 'مسئول': 'مسؤول', 'مسئولون': 'مسؤولون',
-    'بأذن': 'بإذن', 'بأذنه': 'بإذنه', 'بأذنها': 'بإذنها', 'بأذنهم': 'بإذنهم',
     'هذة': 'هذه', 'هاذه': 'هذه', 'هاذا': 'هذا', 'هاذين': 'هذين',
     'ذالك': 'ذلك', 'كذالك': 'كذلك', 'اللة': 'الله', 'الى': 'إلى',
     'الذى': 'الذي', 'التى': 'التي', 'اللذى': 'اللذي', 'اللتى': 'اللتي',
     'هى': 'هي', 'فى': 'في', 'لاكن': 'لكن', 'لاكنه': 'لكنه', 'لاكنها': 'لكنها',
     'اذا': 'إذا', 'اولئك': 'أولئك', 'هؤلا': 'هؤلاء',
+    'انت': 'أنت', 'انا': 'أنا', 'انتم': 'أنتم', 'انتن': 'أنتن', 'الان': 'الآن', 'الي': 'إلى', 'اين': 'أين',
     'إنشالله': 'إن شاء الله', 'إنشاءالله': 'إن شاء الله',
     'انشالله': 'إن شاء الله', 'انشاءالله': 'إن شاء الله',
     'انشأ': 'أنشأ', 'إنشأ': 'أنشأ',
@@ -112,15 +112,19 @@ PHRASES = [
     (re.compile(r'صلى\s+الله\s+علية\s+وسلم'), 'صلى الله عليه وسلم', '«علية» هاء بدل تاء مربوطة'),
     (re.compile(r'علية\s+السلام'), 'عليه السلام', '«علية» هاء بدل تاء مربوطة'),
     (re.compile(r'علية\s+الصلاة\s+والسلام'), 'عليه الصلاة والسلام', '«علية» هاء بدل تاء مربوطة'),
-    (re.compile(r'رضى\s+الله\s+عنه'), 'رضي الله عنه', '«رضى» بألف مقصورة بدل ياء'),
-    (re.compile(r'رضى\s+الله\s+عنها'), 'رضي الله عنها', '«رضى» بألف مقصورة بدل ياء'),
-    (re.compile(r'رضى\s+الله\s+عنهم'), 'رضي الله عنهم', '«رضى» بألف مقصورة بدل ياء'),
-    (re.compile(r'أن\s+شاء\s+الله'), 'إن شاء الله', '«أن» بفتح الهمزة بدل كسرها'),
+    # «رضى الله عنه» صيغة مطبوعة في طبعات قديمة: مراجعة بشرية مش تصحيح آلي (نص ديني)
+    (re.compile(r'رضى\s+الله\s+عنه'), None, '«رضى» بألف مقصورة — صيغة مطبوعة قديمة: مراجعة'),
+    (re.compile(r'رضى\s+الله\s+عنها'), None, '«رضى» بألف مقصورة — صيغة مطبوعة قديمة: مراجعة'),
+    (re.compile(r'رضى\s+الله\s+عنهم'), None, '«رضى» بألف مقصورة — صيغة مطبوعة قديمة: مراجعة'),
+    # «أن شاء الله»: صيغة دينية — مراجعة بشرية، مفيش تعديل آلي
+    (re.compile(r'أن\s+شاء\s+الله'), None, '«أن» بفتح الهمزة بدل كسرها — مراجعة'),
     (re.compile(r'إن\s+شاء\s+اللة'), 'إن شاء الله', '«اللة» هاء بدل تاء مربوطة'),
-    (re.compile(r'بأذن\s+الله'), 'بإذن الله', '«بأذن» بفتح الهمزة بدل كسرها'),
 ]
 PROTECTED = {'الله', 'اللهم', 'صلى', 'رضي', 'تعالى', 'عز', 'جل'}
 REVIEW_MAP = {
+    'وفى': 'وفي (لو كانت حرف جر) / وفى بالوعد (فعل) — حسب السياق',
+    'وهى': 'وهي (ضمير) / وَهَى (انهار) — حسب السياق',
+    'بأذن': 'بإذن (القياسي)', 'بأذنه': 'بإذنه', 'بأذنها': 'بإذنها', 'بأذنهم': 'بإذنهم',
     'الا': 'إلا/ألا', 'اذن': 'إذن/أذن', 'ان': 'أن/إن', 'انما': 'إنما',
     'اول': 'أول', 'اخر': 'آخر', 'اكثر': 'أكثر', 'اهم': 'أهم', 'افضل': 'أفضل',
     'اكبر': 'أكبر', 'اصبح': 'أصبح', 'اعلم': 'أعلم', 'امام': 'إمام/أمام',
@@ -218,8 +222,8 @@ def scan_line(raw, freq, opts):
             k = _kind(m.start(), spans)
             if k == 'q':
                 continue
-            rec = ('R002', m.start(), m.group(0), rep, why)
-            (reviews if k == 't' else fixes).append(rec)
+            rec = ('R002', m.start(), m.group(0), rep or '', why)
+            (reviews if (k == 't' or rep is None) else fixes).append(rec)
 
     for m in MULTISPACE.finditer(raw):
         reviews.append(('R013', m.start(), m.group(0), ' ',
@@ -245,6 +249,8 @@ def scan_line(raw, freq, opts):
         pre = ''
         if not hit and len(base) > 2:
             for p in ('وال', 'بال', 'فال', 'كال', 'لل', 'ال', 'و', 'ف', 'ب', 'ل', 'ك'):
+                if len(p) == 1 and len(base) - 1 < 4:
+                    continue          # كفى/والى/بالى/بهى/لهى: كلمة سليمة مش «ك»+«فى»
                 if base.startswith(p) and base[len(p):] in _PAIRS:
                     hit = _PAIRS[base[len(p):]]
                     pre = p
@@ -373,23 +379,40 @@ def read_unit(src, rel):
     return src.text(rel)
 
 
+def _target_of(txt, i):
+    j = max(txt.rfind(';', 0, i), txt.rfind('\n', 0, i))
+    return txt[j + 1:i].strip()
+
+
 def assignments(txt):
-    """(مفتاح الداتا, المصفوفة) لكل إسناد DB.<ns>[<key>]=[…] في الملف."""
-    for m in ASSIGN.finditer(txt):
-        try:
-            arr = json.JSONDecoder().raw_decode(txt, m.end() - 1)[0]
-        except Exception:
-            continue
-        if isinstance(arr, list):
-            key = m.group(2)
-            yield ('%s[%s]' % (m.group(1), key)) if key else m.group(1), arr
+    """كل إسناد JS في الملف: (الاسم, الكائن). يغطي window.x=… · DB.x=… · window.bid["01"]=…"""
+    out, i = [], 0
+    while True:
+        i = txt.find('=', i)
+        if i < 0:
+            return out
+        if i + 1 < len(txt) and txt[i + 1] in '[{':
+            try:
+                obj = json.JSONDecoder().raw_decode(txt, i + 1)[0]
+            except Exception:
+                i += 1
+                continue
+            out.append((_target_of(txt, i), obj))
+        i += 1
 
 
-def sections_of(arr):
+def sections_of(obj, path=''):
+    """كل نص جوّه الكائن بمساره: (المسار, النص). بيغطي المصفوفات والقواميس المتداخلة."""
     out = []
-    for row in arr:
-        if isinstance(row, list) and len(row) >= 2 and isinstance(row[0], str) and isinstance(row[1], str):
-            out.append((row[0], row[1]))
+    if isinstance(obj, str):
+        if obj.strip():
+            out.append((path, obj))
+    elif isinstance(obj, list):
+        for k, v in enumerate(obj):
+            out.extend(sections_of(v, f'{path}[{k}]'))
+    elif isinstance(obj, dict):
+        for k, v in obj.items():
+            out.extend(sections_of(v, f'{path}.{k}'))
     return out
 
 
@@ -420,25 +443,27 @@ def cmd_freq(src, out, min_count=2):
 
 
 def _audit_unit(rel, txt, freq, opts):
-    recs, st = [], {'sections': 0, 'chars': 0, 'words': 0, 'fix': 0, 'review': 0, 'dbkeys': []}
-    st['chars'] = len(txt)
-    for dbkey, arr in assignments(txt):
-        secs = sections_of(arr)
+    recs, st = [], {'sections': 0, 'chars': len(txt), 'words': 0, 'fix': 0, 'review': 0, 'dbkeys': []}
+    for target, obj in assignments(txt):
+        secs = sections_of(obj)
         if not secs:
             continue
-        st['dbkeys'].append(dbkey)
-        for si, (title, body) in enumerate(secs):
+        st['dbkeys'].append(target)
+        for path, body in secs:
             st['sections'] += 1
             st['words'] += len(body.split())
+            off = 0
             for ln, line in enumerate(body.split('\n'), 1):
                 fixes, reviews = scan_line(line, freq, opts)
                 for sev, items in (('fix', fixes), ('review', reviews)):
                     for rule, col, orig, prop, why in items:
-                        recs.append({'file': rel, 'dbkey': dbkey, 'sec': si, 'line': ln,
-                                     'col': col, 'rule': rule, 'severity': sev,
-                                     'original': orig, 'proposed': prop, 'reason': why})
+                        recs.append({'file': rel, 'dbkey': target, 'sec': path, 'line': ln,
+                                     'off': off + col, 'col': col, 'rule': rule,
+                                     'severity': sev, 'original': orig,
+                                     'proposed': prop, 'reason': why})
                 st['fix'] += len(fixes)
                 st['review'] += len(reviews)
+                off += len(line) + 1
     return recs, st
 
 
@@ -750,6 +775,20 @@ def G84(root):
 _SRC_CACHE = {}
 
 
+def cmd_pairs(root):
+    """مصدر واحد لقايمة الصيغ: tools/spell_pairs.json — بتقراه بوابة G85 وبوابة G84."""
+    out = {'schema': 'spell-pairs/1',
+           'fix': dict(sorted((w, r) for w, r in EXACT.items()
+                              if w != r and w not in REVIEW_MAP)),
+           'review': dict(sorted(REVIEW_MAP.items()))}
+    p = os.path.join(root, 'tools', 'spell_pairs.json')
+    with open(p, 'w', encoding='utf-8') as f:
+        json.dump(out, f, ensure_ascii=False, indent=1, sort_keys=True)
+    print(json.dumps({'fix_pairs': len(out['fix']), 'review_pairs': len(out['review']), 'out': p},
+                     ensure_ascii=False))
+    return 0
+
+
 def cmd_gate(root):
     ok, detail = G84(root)
     label = 'N/A' if ok is None else ('PASS' if ok else 'FAIL')
@@ -836,124 +875,10 @@ def cmd_install(root):
 
 # ---------------------------------------------------------------- CLI
 
-
-# ---------------------------------------------------------------- نص الواجهة
-# تدقيق نص التطبيق المعروض (Compose + values/*.xml). التعديلات التلاتة المتفق عليها:
-#   ١) ${...} بيتشال بقوس متوازن — قوالب Kotlin مش نص معروض وبتولّد إنذارات كاذبة.
-#   ٢) قاعدة العامية (AR015) مش موجودة في المحرك ده أصلاً (بتاعة ar_rules.py)، فمفيش حاجة تتعطّل هنا؛
-#      اللي بيتعمل بدلها فحص خلط فصحى/عامي في نفس النص (MIX).
-#   ٣) \n و \t بيتحوّلوا مسافة قبل التدقيق.
-KT_LIT = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
-XML_LIT = re.compile(r'<string[^>]*>([^<]+)</string>')
-ARABIC = re.compile('[\u0621-\u064a]')
-LATIN_WORD = re.compile(r'[A-Za-z]{3,}')
-COLLOQ = re.compile(r'(?<![\u0621-\u064a])(مش|مفيش|اللي|باللي|جوه|دي|ده|كده|بس|أوي|خالص|بتاع|بتاعة|علشان|عشان|لسه|برضه|شغال|شغالة|هيوضح|هيفتح|هيتقبل|هتظهر|هتحتاج|بيتنسخ|بيتحقق|بتشتغل|اتغيّر|دوس|نزّل|بعدين)(?![\u0621-\u064a])')
-MSA = re.compile(r'(?<![\u0621-\u064a])(تعذّر|تعذر|جارٍ|يُرجى|يرجى|الرجاء|سيتم|تم|إذ|لقد|ليس|كي|حيث|بالإضافة|لديه|يمكنك|يتعيّن|ينبغي|بإمكانك|تستطيع|يجب|هذه|هذا|غير|التي|الذي|موقّعة|سليمة|مقروء|المختار|المتوقع|القبول|لاحقًا|حمّل|حدّث|أى)(?![\u0621-\u064a])')
-
-
-def strip_kotlin_templates(s):
-    """شيل ${...} بقوس متوازن."""
-    out, i = [], 0
-    while i < len(s):
-        if s.startswith('${', i):
-            depth, j = 1, i + 2
-            while j < len(s) and depth:
-                if s[j] == '{':
-                    depth += 1
-                elif s[j] == '}':
-                    depth -= 1
-                j += 1
-            out.append('X')
-            i = j
-        else:
-            out.append(s[i])
-            i += 1
-    return ''.join(out)
-
-
-def ui_strings(root):
-    """(ملف، سطر، النص) لكل نص عربي معروض في التطبيق."""
-    main = os.path.join(root, 'app', 'src', 'main')
-    rows = []
-    for dp, dn, fn in os.walk(main):
-        low = dp.replace(os.sep, '/')
-        if '/assets' in low or '/build' in low:
-            continue
-        for name in sorted(fn):
-            p = os.path.join(dp, name)
-            rel = os.path.relpath(p, root)
-            try:
-                txt = open(p, encoding='utf-8', errors='replace').read()
-            except OSError:
-                continue
-            if name.endswith('.kt'):
-                rx = KT_LIT
-            elif name.endswith('.xml') and 'values' in low:
-                rx = XML_LIT
-            else:
-                continue
-            for m in rx.finditer(txt):
-                body = m.group(1)
-                if ARABIC.search(body):
-                    rows.append((rel, txt[:m.start()].count('\n') + 1, body))
-    return rows
-
-
-def cmd_ui(root, out, min_freq=25):
-    """تدقيق نص الواجهة. بيرجّع 1 لو فيه خطأ حقيقي، 0 لو نضيف."""
-    os.makedirs(out, exist_ok=True)
-    try:
-        freq = load_freq(os.path.join(out, 'spell_freq.json'))
-    except Exception:
-        freq = Counter()
-    opts = {'min_freq': min_freq, 'vocalized': False}
-    strings = ui_strings(root)
-    ledger = os.path.join(out, 'ui_ledger.jsonl')
-    by_rule, fixes_n, reviews_n, mix_n, eng_n = Counter(), 0, 0, 0, 0
-    with open(ledger, 'w', encoding='utf-8') as lf:
-        for rel, line, raw in strings:
-            norm = strip_kotlin_templates(raw).replace('\\n', ' ').replace('\\t', ' ')
-            fixes, reviews = scan_line(norm, freq, opts)
-            recs = [('fix',) + r for r in fixes] + [('review',) + r for r in reviews]
-            if COLLOQ.search(norm) and MSA.search(norm):
-                recs.append(('review', 'MIX', 0, COLLOQ.search(norm).group(0), MSA.search(norm).group(0),
-                             'خلط فصحى وعامي في نفس النص'))
-            if not ARABIC.search(norm) and LATIN_WORD.search(norm):
-                recs.append(('review', 'ENG', 0, norm[:120], '', 'نص إنجليزي معروض للمستخدم'))
-            for kind, rule, col, orig, prop, why in recs:
-                # الكشيدة في نص الواجهة غالبًا وصل بادئة (الـAPK · بـKotlin · لـ٦٠٤ · هـ)،
-                # فقرار المالك إنها W مش E: بتنزل مراجعة مش خطأ.
-                if rule == 'R016':
-                    kind = 'review'
-                by_rule[rule] += 1
-                if kind == 'fix':
-                    fixes_n += 1
-                elif rule == 'MIX':
-                    mix_n += 1
-                elif rule == 'ENG':
-                    eng_n += 1
-                else:
-                    reviews_n += 1
-                lf.write(json.dumps({'file': rel, 'line': line, 'kind': kind, 'rule': rule,
-                                     'col': col, 'orig': orig, 'prop': prop, 'why': why,
-                                     'text': raw[:300]}, ensure_ascii=False, sort_keys=True) + '\n')
-    summary = {'schema': 'ui-audit/1', 'strings': len(strings), 'fixes': fixes_n,
-               'reviews': reviews_n, 'mix': mix_n, 'english': eng_n,
-               'by_rule': dict(sorted(by_rule.items()))}
-    with open(os.path.join(out, 'ui_summary.json'), 'w', encoding='utf-8') as fh:
-        json.dump(summary, fh, ensure_ascii=False, indent=1, sort_keys=True)
-    print('# نص الواجهة: %d نص · أخطاء حقيقية %d · مراجعة %d · خلط فصحى/عامي %d · إنجليزي ظاهر %d'
-          % (len(strings), fixes_n, reviews_n, mix_n, eng_n))
-    for rule, n in sorted(by_rule.items()):
-        print('  %-5s %d' % (rule, n))
-    print('السجل: %s' % ledger)
-    return 1 if fixes_n else 0
-
-
 def main():
     ap = argparse.ArgumentParser(description='تدقيق إملائي حتمي لنصوص الكتب')
     ap.add_argument('cmd', choices=['freq', 'audit', 'report', 'patch', 'verify', 'pin',
-                                    'gate', 'install', 'all', 'ui'])
+                                    'gate', 'install', 'pairs', 'all'])
     ap.add_argument('root', nargs='?', default='.')
     ap.add_argument('--out', default='/tmp/spell')
     ap.add_argument('--freq', default=None)
@@ -966,8 +891,8 @@ def main():
         return cmd_gate(a.root)
     if a.cmd == 'install':
         return cmd_install(a.root)
-    if a.cmd == 'ui':
-        return cmd_ui(a.root, a.out, a.min_freq)
+    if a.cmd == 'pairs':
+        return cmd_pairs(a.root)
     src = CL.Source(a.root)
     if a.cmd in ('freq', 'all'):
         cmd_freq(src, a.out)
