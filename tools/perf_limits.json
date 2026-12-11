@@ -1,0 +1,23 @@
+{
+  "_source": "RESULTS/perf.json (measured_at 2026-12-11T08:12:23, rig/ScreenPerfTest على JVM، ٨٥ شاشة، أول رسم)",
+  "_rule": "كل حد هنا = رقم مقيس في RESULTS/ وقت إنشاء الملف. مفيش رقم من غير مصدر. اللي مش مقيس بيبقى null ومكتوب سببه في notes، والبوابة G98 بتقوله «مش مقيس» بدل ما تعدّي بصمت.",
+  "_unit": "مللي ثانية، ما عدا heap_peak_mb_max = ميجابايت (PSS)",
+  "jvm": {
+    "screen_p95_ms_max": 135,
+    "startup_ms_max": null,
+    "mushaf_ms_max": null,
+    "heap_peak_mb_max": null
+  },
+  "device": {
+    "screen_p95_ms_max": null,
+    "startup_ms_max": null,
+    "mushaf_ms_max": null,
+    "heap_peak_mb_max": null
+  },
+  "notes": {
+    "screen_p95_ms_max": "135 = screen_ms_p95 من RESULTS/perf.json (٨٥ شاشة · وسيط 33 · أعلى شاشة settings=271). ده سقف JVM للـp95 مش لكل شاشة.",
+    "startup_ms_max": "null — بيتقاس على جهاز: tools/perf_device.sh (am start -W). مش مقيس لحد دلوقتي.",
+    "mushaf_ms_max": "null — بيتقاس على جهاز مع الحزمة المستوردة. مش مقيس لحد دلوقتي.",
+    "heap_peak_mb_max": "null — بيتقاس على جهاز: dumpsys meminfo. مش مقيس لحد دلوقتي."
+  }
+}

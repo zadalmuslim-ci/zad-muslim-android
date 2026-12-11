@@ -67,7 +67,7 @@ jobs:
       - name: Full unit tests + assembleDebug
         run: |
           set +e
-          gradle :app:assembleDebug -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace 2>&1 | tee build.log
+          gradle :zpk:test :app:assembleDebug -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace 2>&1 | tee build.log
           rc=${PIPESTATUS[0]}
           python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest \
             --unmeasured app/build/test-out/unmeasured.txt | tee -a build.log

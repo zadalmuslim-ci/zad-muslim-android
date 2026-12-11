@@ -64,17 +64,28 @@ def _fun_body(path, line_no, limit=MAX_INNER_LINES):
         lines = open(path, encoding="utf-8").read().splitlines()
     except Exception:
         return ""
-    depth, started, out = 0, False, []
+    depth, started, paren, out = 0, False, 0, []
     for ln in lines[max(0, line_no - 1):]:
         if out and re.match(r'\s*(?:@Composable\s*)?(?:private\s+|internal\s+|public\s+)?fun\s+', ln):
             break
         out.append(ln)
         for c in ln:
-            if c == "{":
-                depth += 1
-                started = True
-            elif c == "}":
-                depth -= 1
+            if not started:
+                # 2026-12-11 (fix): قيم البارامترات الافتراضية فيها أقواس معقوفة (`onDone: () -> Unit = {},`).
+                # العدّ كان بيعتبرها جسم الدالة ويقف عندها، فجسم الكومبوزابل كان بيتقرا سطرين بس.
+                # بنعدّ الأقواس المستديرة الأول، وجسم الدالة هو أول `{` برّه الأقواس المستديرة.
+                if c == "(":
+                    paren += 1
+                elif c == ")":
+                    paren -= 1
+                elif c == "{" and paren <= 0:
+                    started = True
+                    depth = 1
+            else:
+                if c == "{":
+                    depth += 1
+                elif c == "}":
+                    depth -= 1
         if started and depth <= 0:
             break
         if len(out) >= limit:

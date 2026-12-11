@@ -199,9 +199,10 @@ fun MuezzinScreen() {
         Text("المؤذن", style = MaterialTheme.typography.titleMedium)
         AdhanSettings(ctx) { preview(it) }
         Text("${ar(list.size)} صوتًا مسجّلًا • الافتراضي: القطامى", Modifier.testTag("muezzin_count"))
-        // 2026-12-11: مفيش أي ملف صوت في هذه النسخة. الشاشة تقولها صريحة بدل قائمة فاضية بلا تفسير.
+        // 2026-12-11: الصوت مدمج في التطبيق (res/raw/azan_*.ogg)، فالقائمة الفاضية معناها إن الملفات
+        // ما اتقريتش على الجهاز ده — الشاشة تقول ده صريح بدل قائمة فاضية بلا تفسير.
         if (list.isEmpty()) Text(
-            "الصوت مش مرفق بالنسخة دي — ملفات الأذان (res/raw/azan_*.ogg) مش موجودة، والإشعار هيستخدم نغمة النظام.",
+            "ملفات الأذان المدمجة في التطبيق مش مقروءة على الجهاز ده — الإشعار هيستخدم نغمة النظام.",
             style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = Pad.s8).testTag("muezzin_no_audio"))
 
         for (m in list) {

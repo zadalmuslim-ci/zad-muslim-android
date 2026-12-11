@@ -35,12 +35,16 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Unit tests (core)
-        run: gradle :core:test --no-daemon --stacktrace
+      # 2026-12-11: zpk منفصل عن core، و EntryCapTest (سقف حجز المدخل الواحد) عايش فيه.
+      # من غير السطر ده التست كان مش بيتشغّل في أي مكان ويفضل أخضر من غير ما يقيس حاجة.
+      - name: Unit tests (core + zpk)
+        run: gradle :core:test :zpk:test --no-daemon --stacktrace
 
       - name: Summarize the run (counts + first 10 failures)
         if: always()
-        run: python3 tools/ci_summary.py core/build/test-results/test
+        run: |
+          python3 tools/ci_summary.py core/build/test-results/test
+          python3 tools/ci_summary.py zpk/build/test-results/test
 
       - name: Upload test reports
         if: always()
