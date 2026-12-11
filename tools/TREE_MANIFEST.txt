@@ -1000,6 +1000,7 @@ e0e5adcfa2a01528e34d486e165fb9c2e4450854117a5ec9a8151ae72942bd84  ./app/src/test
 9cb095f4b5a4b05e4bdf69ae4e1ff53140351e75412bb5a10472308c66041025  ./app/src/test/java/com/zadmuslim/app2/ShotTest.kt
 f12d7bcdedaa769bc1c13c1ecfd112ab474ea08865148cf6b3e411a28c21200d  ./app/src/test/java/com/zadmuslim/app2/SilentWriteIsVisibleTest.kt
 acde33c702da50f3f92494db775cb98d4d5d3d3dd29822527e419b6bb7bf34fb  ./app/src/test/java/com/zadmuslim/app2/SiraAnchorStripTest.kt
+2b22800636b93677a024f44682a21f7d7a697a34319e1bcf9e08b44fea450872  ./app/src/test/java/com/zadmuslim/app2/SituationAnswerTest.kt
 22a17c61e27134995e8664dc0107e34c8e51055a33de321e3ed9c3f4ac65853c  ./app/src/test/java/com/zadmuslim/app2/SmoothnessRulesTest.kt
 29641f00f509d78c8269ba989c27addfbf7090078a7de0fe09f5a3afd4b929a2  ./app/src/test/java/com/zadmuslim/app2/SmoothnessRulesTest.kt.bak2
 2f5e44dfe4d46bc82285efadbc588b5e485237b86eddf9272e1cea3e2af8fe6b  ./app/src/test/java/com/zadmuslim/app2/SourcesTest.kt
@@ -1009,6 +1010,7 @@ acde33c702da50f3f92494db775cb98d4d5d3d3dd29822527e419b6bb7bf34fb  ./app/src/test
 3aecdeb1edaa94d8e96a931a0b5f9095759e6f321131bbb581f424a7ef6a9078  ./app/src/test/java/com/zadmuslim/app2/StateNameRoundTripTest.kt
 dd8f240e5a1cf4cfee1d4d67df1cbbe7648ff71496ae89f8f2d5a935b272a17f  ./app/src/test/java/com/zadmuslim/app2/StatePolicyTest.kt
 f406e55f592679b4b1c5702344dadcca61e9234f44e722d9b24cd4e8ba63e08d  ./app/src/test/java/com/zadmuslim/app2/TafsirHisnTest.kt
+37d990b579f5e9dea28d01440232e534db6f02d3920581bb1a52562c8aa407e3  ./app/src/test/java/com/zadmuslim/app2/TakhrijAttributionTest.kt
 1866242a96e9ea0b8522d677ea448ba727fcf73440fad377b204761447396ff6  ./app/src/test/java/com/zadmuslim/app2/TalqeenEntryPointsTest.kt
 09655840953577e77e9a84521c7d50f93a13817505c01402bcf211ee16caaa13  ./app/src/test/java/com/zadmuslim/app2/TalqeenTest.kt
 312ea6d129da6786c557806424aa069901944565a9c7b5cae050541674051b5c  ./app/src/test/java/com/zadmuslim/app2/TamperPolicyTest.kt
