@@ -4176,7 +4176,9 @@ def G81(root):
     if not env.get("ANDROID_HOME") and os.path.isdir("/downloads/android-sdk"):
         env["ANDROID_HOME"] = "/downloads/android-sdk"
     try:
-        r = subprocess.run([gradle, ":app:compileDebugUnitTestKotlin", "--offline", "-q"],
+        # 2026-12-11: `--offline` في CI كان بيخلي البوابة تفشل بـ«5 خطأ» وهي مش أخطاء كومبايل أصلًا —
+        # الرسالة كانت سطور gradle الختامية (Run with --stacktrace…). الكاش بارد فالحل بدون offline.
+        r = subprocess.run([gradle, ":app:compileDebugUnitTestKotlin", "-q"],
                            cwd=root, capture_output=True, text=True, timeout=900, env=env)
     except subprocess.TimeoutExpired:
         return False, "كومبايل التستات عدى ٩٠٠ ثانية"
@@ -4190,7 +4192,8 @@ def G81(root):
     _all = r.stdout + r.stderr
     if r.returncode in (126, 127) or "exec: gradle: not found" in _all or "exec: gradle: Permission denied" in _all:
         return None, "مفيش gradle قابل للتشغيل على الجهاز — التستات (" + str(len(tests)) + " ملف) ما اترجمتش (N/A مش PASS)"
-    errs = [l for l in _all.splitlines() if l.startswith("e: ")]
+    errs = [l for l in _all.splitlines()
+            if l.lstrip().startswith("e: ") or "error:" in l or "Could not resolve" in l]
     if not errs:
         tail = (r.stdout + r.stderr).strip().splitlines()[-6:]
         errs = [l for l in tail if l.strip()]
