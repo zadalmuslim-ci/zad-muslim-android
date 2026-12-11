@@ -30,6 +30,12 @@ class BehaviorCoverageTest {
         "ayahNow" to "ayahNowShowsTheMoodVerseAndChangesWithTheMood",
         "ayahComplete" to "ayahCompleteSearchesTheShippedMushaf",
         "mushafPack" to "mushafPackShowsInstallStateAndOnlyOffersOpenWhenInstalled"
+        "answer" to "answerShowsAyahCardAndLibraryHitsAfterTyping",
+        "situation" to "situationShowsAVerseCardOnlyAfterTyping",
+        "whereAmI" to "whereAmIShowsTheSavedPageAndOpensItInTheMushaf",
+        "unifiedSearch" to "unifiedSearchCountsResultsFromTheIndex",
+        "talqeen" to "talqeenShowsTheFirstVerseAndSkipMovesToTheNext",
+        "tafsirCompare" to "tafsirCompareOpensAViewForAChosenVerse",
     )
     private val ui = File("src/test/java/com/zadmuslim/app2/UiTest.kt").readText()
     // 2026-12-11: الشاشة الموصوفة بتتسجّل بـ`SpecRegistry.of("id")` كمان، وإلا هتتعدّ مش مسجّلة.
@@ -52,11 +58,9 @@ class BehaviorCoverageTest {
     }
     companion object {
         /** سقف الـbaseline: بينزل كل مرة شاشة تتغطى، ومينفعش يطلع. */
-        const val BASELINE_MAX = 6
+        const val BASELINE_MAX = 0
 
         /** الشاشات اللي لسه ملهاش تست سلوك، بالاسم مش بالعدد. أي شاشة جديدة من غير تست بتفشل. */
-        val BASE_UNCOVERED: Set<String> = setOf(
-            "answer", "situation", "tafsirCompare", "whereAmI", "unifiedSearch",
-    "talqeen",)
+        val BASE_UNCOVERED: Set<String> = emptySet()
     }
 }
