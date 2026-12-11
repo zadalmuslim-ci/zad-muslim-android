@@ -186,7 +186,7 @@ fun CorpusImportScreen() {
     Column(Modifier.fillMaxSize()) {
         Text("ملف المحتوى (كتب التراث)", style = ZadStyle(ZadIdentity.Role.HEADLINE, d))
         Text("التطبيق محتاج ملف واحد اسمه ${CorpusImport.name}، حجمه ${CorpusImport.sizeLine()}، فيه ${1724} ملف من كتب التراث.")
-        Text("دوس «استيراد» واختار الملف من التنزيلات. بيتنسخ مرة واحدة في مجلد التطبيق، ومش هتحتاجه تاني. التطبيق مش محتاج أي صلاحية تخزين: بيقرأ الملف اللي بتختاره انت بس.")
+        Text("دوس «استيراد» واختار الملف من التنزيلات. بيتنسخ مرة واحدة في مجلد التطبيق، ومش هتحتاجه تاني. التطبيق مش محتاج أي صلاحية تخزين: بيقرأ الملف اللي بتختاره أنت بس.")
         Text("يتحقق من بصمة الملف قبل القبول، فلو الملف ناقص أو متغيّر لن يُقبل.")
         if (CorpusImport.busy) {
             LinearProgressIndicator(progress = { CorpusImport.progress }, modifier = Modifier.fillMaxWidth().testTag("import_progress"))

@@ -176,6 +176,36 @@ def _scan(rel, line, s, freq, opts, recs, stat):
                 stat[sev] += 1
 
 
+def _matcher_spans(text):
+    """أرقام الأسطر اللي جوّه `private val … = setOf(` / `listOf(` — دي رموز مطابقة مش نصوص للمستخدم.
+
+    2026-12-11 (قرار المالك: «اتأكد الأول إنهم مش جوّه نص منقول/رمز داخلي»):
+    `Isnad.MATN_CUE` و`QAsk.STOP` فيهم «اذا» و«الي» و«انا» **بصيغة مطبَّعة** (SearchNorm:
+    أإآ→ا · ة→ه · ى→ي). لو اتصلّحوا، المطابقة نفسها تتكسر والمستخدم مش هيشوف نتيجة.
+    الاستثناء محدود: أسماء خاصة (`private val`) بتبدأ بـ`setOf(`/`listOf(`/`mapOf(` بس —
+    أي نص ظاهر للمستخدم (Compose/رسالة/عنوان) لسه بيتقاس زي ما هو.
+    """
+    spans = []
+    lines = text.split('\n')
+    i = 0
+    while i < len(lines):
+        ln = lines[i]
+        if re.match(r'\s*private\s+val\s+\w+\s*(?::[^=]+)?=\s*(setOf|listOf|mapOf)\s*\(', ln):
+            depth = ln.count('(') - ln.count(')')
+            start = i
+            j = i
+            while j < len(lines) and depth > 0:
+                j += 1
+                if j >= len(lines):
+                    break
+                depth += lines[j].count('(') - lines[j].count(')')
+            spans.append((start + 1, j + 1))  # 1-based، شامل
+            i = j + 1
+            continue
+        i += 1
+    return spans
+
+
 def audit(root, dirs, freq=None, opts=None):
     opts = opts or {'min_freq': 25, 'vocalized': False}
     recs, stat = [], Counter()
@@ -183,7 +213,10 @@ def audit(root, dirs, freq=None, opts=None):
         rel = os.path.relpath(p, root)
         with open(p, encoding='utf-8', errors='replace') as f:
             text = f.read()
+        spans = _matcher_spans(text)
         for line, s in kotlin_strings(text):
+            if any(a <= line <= b for a, b in spans):
+                continue
             _scan(rel, line, s, freq, opts, recs, stat)
     for p, line, s in xml_strings(root, dirs):
         _scan(os.path.relpath(p, root), line, s, freq, opts, recs, stat)

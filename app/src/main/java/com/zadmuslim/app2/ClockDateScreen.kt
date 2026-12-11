@@ -57,7 +57,7 @@ fun ClockDateScreen(tag: String = "clockdate") {
             d,
             p,
             tag = tag + "_title",
-            sub = "تعديل يدوي تحفظه انت — مش تصحيح تلقائي",
+            sub = "تعديل يدوي تحفظه أنت — مش تصحيح تلقائي",
         )
 
         ZadGroup(d, p, title = "الساعة الآن", tag = tag + "_group_now") {
