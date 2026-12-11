@@ -152,12 +152,12 @@ val verifyIntegrityPins by tasks.registering {
         val src = file("src/main/java/com/zadmuslim/app2/Integrity.kt").readText()
         // البصمات في خريطتين: FILES تحت assets/، وVOL_FILES تحت assets/vol/ (Integrity.kt:57-59). قراءة الـ٦٤ كلهم
         // على جذر واحد بتطلّع ٢٨ «مفقود» كاذبة وتفشّل بناء ship، والملفات موجودة ومطابقة (مقيس: ٣٦+٢٨ = ٦٤ كلهم ok).
-        val volAt = src.indexOf("VOL_FILES")
+        // 2026-12-11: كان بيضيف بادئة "vol/" على مدخلات VOL_FILES، وهي أصلًا مفتاحية بـ"vol/..." - فبقى
+        // يبحث عن vol/vol/data/... ويفشل 149 بصمة كاذبة (مقيس: 149 of 322). الخريطتين مفتاحهم نسبة لـassets/،
+        // فالمفتاح بيتاخد زي ما هو. تحقق مستقل بايثون: 149 بصمة vol + 144 غير vol كلهم مطابقين على القرص.
         val pins = Regex("""\"([^\"]+)\" to Pair\(\"([0-9a-f]{64})\", ([0-9_]+)L\)""").findAll(src)
-            .map { m ->
-                val root = if (volAt >= 0 && m.range.first > volAt) "vol/" else ""
-                Triple(root + m.groupValues[1], m.groupValues[2], m.groupValues[3].replace("_", "").toLong())
-            }.toList()
+            .map { m -> Triple(m.groupValues[1], m.groupValues[2], m.groupValues[3].replace("_", "").toLong()) }
+            .toList()
         if (pins.isEmpty()) throw GradleException("no pins parsed from Integrity.kt — the check would be blind")
         var bad = 0
         for ((name, sha, size) in pins) {
