@@ -21,11 +21,37 @@ import zadcore.Jx
 
 /** Typed access to the old tree's book files (DB.<name>= JS data). No unsafe casts: every shape is checked and a wrong shape returns null (FailClosed). */
 class BookVolume(val id: Int, val name: String, val secs: List<String>)
+/**
+ * 2026-12-11 (G107): العنوان المقطوع — قاعدة رفض، مش تخمين.
+ *
+ * سببها مقيس على الـ١٠٤ ملف المشحونة (٣٠٠٧٨٧ قسم): حقل العنوان في قسم كبير من الأقسام
+ * هو سطر من المتن اتقصّ عند سقف. العنوان المقطوع بيتعرف بشكل قاطع، بلا ذكاء اصطناعي وبلا تخمين:
+ *   ١) بينتهي بحرف جر أو أداة معلّقة («إلى» «على» «من» «في» «عن» «أن» «إن» «ثم» «أو» «و»)
+ *      — الجار بلا معمول. المثال اللي كشف العيب: «وصلى الله … دائما أبدا إلى».
+ *   ٢) بينتهي بـ«بن» أو «ابن» — اسم اتقطع قبل اسم الأب.
+ *   ٣) بينتهي بـ«قال:» أو «قال» — ده سطر متن مش عنوان.
+ *   ٤) فيه «#» — علامة mARkdown اتسرّبت للعنوان.
+ * القاعدة دي **بترفض العرض مش بتحذف نصًا**: المتن بيفضل كامل، والعنوان المقطوع مبينعرضش
+ * كعنوان، والقائمة بتاخد أول سطر من المتن. صفر نص بيتغيّر وصفر نص بيتحذف.
+ */
+object CutTitle {
+    private val DANGLING = setOf("إلى", "على", "من", "في", "عن", "أن", "إن", "ثم", "أو", "و")
+    private val CUT_TAIL = setOf("بن", "ابن", "قال", "قال:")
+
+    fun isCut(raw: String): Boolean {
+        val t = raw.trim()
+        if (t.isEmpty()) return false
+        if (t.contains('#')) return true
+        val last = t.split(' ', '\n', '\t').lastOrNull { it.isNotBlank() }?.trim() ?: return false
+        return last in DANGLING || last in CUT_TAIL
+    }
+}
+
 class BookSection(val title: String, val text: String) {
-    /* 2026-12-11 (G107): بعد إعادة الاستخراج من علامات OpenITI، الأقسام اللي مالهاش علامة عنوان
-       بتبقى عنوانها فاضي — والعنوان الفاضي مش عيب، العيب إن السطر في القائمة يطلع فاضي.
-       فالسطر بياخد أول سطر من المتن، بلا قطع وبلا تخمين. والمتن بيفضل كامل زي ما هو. */
-    val label: String = title.ifBlank { text.lineSequence().firstOrNull { it.isNotBlank() }?.trim().orEmpty() }
+    /* 2026-12-11 (G107): العنوان الفاضي مش عيب، العيب إن السطر في القائمة يطلع فاضي —
+       وكمان العنوان المقطوع مش عنوان. الاتنين بيرجعوا لأول سطر من المتن، والمتن بيفضل كامل. */
+    val shownTitle: String = if (CutTitle.isCut(title)) "" else title
+    val label: String = shownTitle.ifBlank { text.lineSequence().firstOrNull { it.isNotBlank() }?.trim().orEmpty() }
 }
 
 object Books {
@@ -177,13 +203,13 @@ fun BookScreen(idxJs: String, idxName: String, volPath: (Int) -> String, volName
         is BookView.Reader -> Column(Modifier.fillMaxSize()) {
             ZadTextButton({ view = BookView.Sections(cur.v, load(cur.v)) }, Modifier.testTag("${tag}_back2")) { Text("الفصول") }
             // G107: قسم بلا علامة عنوان مبيطبعش عنوان فاضي فوق متنه.
-            if (cur.s.title.isNotBlank()) Text(cur.s.title, style = ZadStyle(ZadIdentity.Role.TITLE, d), modifier = Modifier.testTag("${tag}_title"))
+            if (cur.s.shownTitle.isNotBlank()) Text(cur.s.shownTitle, style = ZadStyle(ZadIdentity.Role.TITLE, d), modifier = Modifier.testTag("${tag}_title"))
             val paras = cur.s.text.split("\n")
             // فهرس الجزء: خريطة الكتاب بتتقاس بأطوال أبوابه الحقيقية، والدوس على باب بيفتحه.
             val chapterSecs = remember(cur.v) { load(cur.v) }
             // Item 19: six display modes over the same paragraphs، وعليها أدوات القارئ العشرة.
             BookReaderSurface(paras, bookKey = tag + ":" + cur.v.id + ":" + cur.s.label,
-                source = if (cur.s.title.isBlank()) cur.v.name else cur.v.name + " · " + cur.s.title,
+                source = if (cur.s.shownTitle.isBlank()) cur.v.name else cur.v.name + " · " + cur.s.shownTitle,
                 chapters = chapterSecs?.map { it.label to it.text.length } ?: emptyList(),
                 chapterAt = chapterSecs?.indexOfFirst { it.label == cur.s.label && it.text == cur.s.text } ?: -1,
                 onChapter = { i -> chapterSecs?.getOrNull(i)?.let { s -> view = BookView.Reader(cur.v, s) } },

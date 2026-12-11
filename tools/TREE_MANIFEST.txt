@@ -362,7 +362,7 @@ ac9b57de8160967740a4f2f40b6fd770d1971856b44b9bc0d53afa9ae2e4c9fb  ./app/src/main
 70f2bf72d327c56bc29b7d224552d48b67f0067704630db77fece80920ecd8c5  ./app/src/main/java/com/zadmuslim/app2/BackupState.kt
 3c713a6be40fe25730a5ff6b71e93fb86497c0be7ac3fcade6b786f8e2b73d0f  ./app/src/main/java/com/zadmuslim/app2/BatteryAudit.kt
 42ac7ac06ba4a89d23253b91f033af153a84218c6644c76ae9e98809ede975ea  ./app/src/main/java/com/zadmuslim/app2/BioPrompt.kt
-dbb877d67c813750c15929b8a3139c7062ae09dd1e2d3035435c73fef27e226a  ./app/src/main/java/com/zadmuslim/app2/Books.kt
+30f67d82e97e8d2303d9cb7b6c310f7df9305123eb00674bc7a85e3c2aade25a  ./app/src/main/java/com/zadmuslim/app2/Books.kt
 1efe0df2d2ce77791954fb51f974ac0e9f68136c39b7757fd3d884b5a9740241  ./app/src/main/java/com/zadmuslim/app2/CalSettings.kt
 ceb3701fb3c2ef270e5b0e030161bad280b2a256ff3c0f06583deb9b53997696  ./app/src/main/java/com/zadmuslim/app2/Calendars.kt
 81d4e581b9dd58d2d67cd24e2bbc7df380e8f27c4da7d4f55002d68c1947c709  ./app/src/main/java/com/zadmuslim/app2/Casts.kt
@@ -798,6 +798,7 @@ dea7c52e101ea402d99f4684e551f10bc9f218972b40e24806cc91aec1543596  ./app/src/test
 570f1691c1def65e8fcd8be4587441a0ce676d0ec4c32f49f39b0cc6333ef51b  ./app/src/test/java/com/zadmuslim/app2/CorpusStampWiringTest.kt
 af32582bc1bd5fa1c34cdf67ef09335374afbde42974f90c4017d2293621da87  ./app/src/test/java/com/zadmuslim/app2/CryptoOpenTest.kt
 ee847dd17caa07eb12e12305052306f5e27dd4926f16834858e7c3ad3867813c  ./app/src/test/java/com/zadmuslim/app2/CryptoStoreHardeningTest.kt
+e96d4e293339b4e70e86bb8e6fc8a61d34f2cd1cfb24ace4e6af7fe9e2c4ed0b  ./app/src/test/java/com/zadmuslim/app2/CutTitleTest.kt
 58fbf00b8dabef76edb5f86b3a4f66633a958bfa45d2971ea35f7b552cef76f7  ./app/src/test/java/com/zadmuslim/app2/DeclaredHolidaysTest.kt
 7b6b6cf897d6d4962c8fd3ebdc273759c3bad50bb4b30c4bcd6bf10ad2a3f080  ./app/src/test/java/com/zadmuslim/app2/DedicationTest.kt
 df2d27471203276bb7aad6f8d288e004b63ebcc16da6d1b9db27ac1eb38568fc  ./app/src/test/java/com/zadmuslim/app2/DeedsMigrationTest.kt
