@@ -1,5 +1,6 @@
 {
  "files": {
+  "app/src/main/java/com/zad/mushaf/ui/MushafFrame.kt": "02e3157eb5ebcfc89fa20c3afb864f4715f6a2ba70ce088320c407a7ccf3f8e7",
   "app/src/main/java/com/zadmuslim/app2/AboutApp.kt": "9faafc70d8ca1f436f1b68aba862f4ba0500c296ca37774a175122f6f7df1a75",
   "app/src/main/java/com/zadmuslim/app2/AboutPermissions.kt": "301a888eb307b6c7536256f34472586ec3c66e5cb78edaea0791c2caa4c291c9",
   "app/src/main/java/com/zadmuslim/app2/AdhanPrefs.kt": "5a828a4876fb483f8d7ceae7d9429e9e95d9135a5970b233dbf3e8f6fe6508e1",
