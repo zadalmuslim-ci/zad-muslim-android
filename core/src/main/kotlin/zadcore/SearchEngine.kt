@@ -1,0 +1,258 @@
+/* © زاد المسلم · 2026 */
+package zadcore
+
+import kotlin.math.ln
+
+/** خيار تمييز: أكتر من ترجمة بتبدأ بنفس الاسم، والفرق في النسبة/البلد. */
+class ClarifyOption(val label: String, val bookKey: String, val ordinal: Int)
+
+/** نتيجة بحث واحدة: القسم اللي فيه الكلام + الكتاب + الموضع + المقتطف. */
+class SearchHit(
+    val docId: Int,
+    val bookKey: String,
+    val bookName: String,
+    val ordinal: Int,
+    val title: String,
+    val score: Double,
+    val matched: Int,
+    val snippet: String,
+    /** لو أكتر من شخص بيبدأ بنفس الاسم: الخيارات اللي المستخدم يختار منها. */
+    val clarify: List<ClarifyOption> = emptyList()
+)
+
+/**
+ * بحث BM25 فوق [SearchIndex] — أوفلاين بالكامل، صفر شبكة، وذاكرة ثابتة.
+ *
+ * التطبيع من [SearchNorm] نفسه اللي فهرس البحث المشحون مبني عليه (همزات · تاء مربوطة · تشكيل · ألف خنجرية
+ * · أرقام هندية)، فسؤال المستخدم والنص بيتقابلوا على نفس الحروف.
+ *
+ * الترتيب: BM25 بـ k1 = 1.2 و b = 0.75، وكسر التعادل بعدد المصطلحات المطابقة في القسم (سؤال من كلمتين
+ * الاتنين فيه بيتقدّم على قسم فيه كلمة واحدة مكرّرة).
+ */
+object BookSearch {
+    const val K1 = 1.2
+    const val B = 0.75
+
+    /** كلمات وظيفة عربية — مش بتحمل موضوع، وبتضلّل الترتيب. */
+    private val STOP: Set<String> = setOf(
+        "في", "من", "علي", "الي", "عن", "مع", "او", "و", "ثم", "قد", "كل", "بين", "ما", "لا", "هل",
+        "هو", "هي", "هم", "ان", "انه", "انها", "كان", "كانت", "يكون", "قال", "قالت", "عنه", "عنها",
+        "له", "لها", "به", "بها", "منه", "منها", "فيه", "فيها", "عليه", "عليها", "التي", "الذي",
+        "الذين", "هذا", "هذه", "ذلك", "تلك", "اذا", "كما", "حتي", "بعد", "قبل", "عند", "لدي",
+        "اي", "ايه", "كيف", "لماذا", "متي", "اين", "الا", "الا", "بل", "لكن", "لكنه", "اما", "فاما",
+        "وقد", "وكان", "وقال", "فقال", "قالوا", "نحو", "مثل", "غير", "بعض", "جميع", "سائر", "ايضا",
+        "فيه", "فيها", "منهم", "منها", "عليهم", "عليها", "اليه", "اليها", "عندما", "حين", "حيث",
+        "ذكر", "ذكرت", "ورد", "وردت", "حكم", "حكمه", "معني", "معنى", "قوله", "تعالى", "عز", "جل",
+        "صلي", "وسلم", "عليه", "علي", "اللهم", "صلعم", "رضي", "عنه", "عنها", "الذين", "كانوا",
+        // أسماء الأعلام في الكوربس بتتكرر مع «بن/ابن/أبو» في كل ترجمة — لو فضلت في السؤال بتصدّر كل التراجم
+        "بن", "ابن", "ابو", "ابي", "ابا", "ام", "مولي", "الوفاه", "توفي", "ترجمه", "اخبار",
+        "حكايه", "كلمني", "عايز", "اعرف", "مين", "اللي", "عندنا", "ايه", "بالظبط", "وارد", "ورد"
+    )
+
+    /** كلمات سؤال المستخدم بعد التطبيع، بلا وظائف وبلا تكرار. */
+    fun terms(query: String): List<String> {
+        val n = SearchNorm.norm(query.replace('\u0670', 'ا'))
+        if (n.isEmpty()) return emptyList()
+        val out = ArrayList<String>(8)
+        for (w in n.split(' ')) {
+            if (w.length < 2) continue
+            if (w in STOP) continue
+            if (out.contains(w)) continue
+            out.add(w)
+        }
+        return out
+    }
+
+    /**
+     * بحث. [textOf] بيجيب نص القسم من الباك عند الحاجة للمقتطف فقط (مش جزء من الترتيب).
+     *
+     * @param limit أعلى عدد نتايج.
+     * @param maxCandidates سقف الأقسام اللي بتتحسب — بيحمي من مصطلح شائع جدًا (زي «الله»).
+     */
+    fun search(
+        index: SearchIndex,
+        query: String,
+        limit: Int = 10,
+        maxCandidates: Int = 20_000,
+        wantClarify: Boolean = false,
+        textOf: ((bookKey: String, ordinal: Int) -> String?)? = null
+    ): List<SearchHit> {
+        val ts = terms(query)
+        if (ts.isEmpty() || index.docCount == 0) return emptyList()
+        val n = index.docCount
+        val avg = if (index.avgDocChars > 0) index.avgDocChars else 1.0
+
+        val score = HashMap<Int, Double>(1024)
+        val matched = HashMap<Int, Int>(1024)
+        for (t in ts) {
+            val post = index.postings(t) ?: continue
+            val df = post.size / 2
+            if (df == 0) continue
+            val idf = ln(1.0 + (n - df + 0.5) / (df + 0.5))
+            var i = 0
+            while (i < post.size) {
+                val doc = post[i]
+                val tf = post[i + 1].toDouble()
+                val dl = index.docChars(doc).toDouble()
+                val denom = tf + K1 * (1.0 - B + B * (dl / avg))
+                val s = idf * (tf * (K1 + 1.0)) / (if (denom == 0.0) 1.0 else denom)
+                score[doc] = (score[doc] ?: 0.0) + s
+                matched[doc] = (matched[doc] ?: 0) + 1
+                i += 2
+                if (score.size > maxCandidates * 4) break
+            }
+        }
+        if (score.isEmpty()) return emptyList()
+
+        // تغطية السؤال: قسم فيه كلمة واحدة من سؤال من ٣ كلمات ما يسبقش قسم فيه الكلمات كلها.
+        // الدرجة بتتضرب في (المطابِق ÷ الكلمات)²، والأقسام اللي مطابِقة أقل من نصف الكلمات بتُستبعد
+        // لما السؤال فيه كلمتين أو أكتر — ده اللي بيمنع كلمة شائعة زي «إلا» إنها تتصدّر لوحدها.
+        val need = if (ts.size >= 2) (ts.size + 1) / 2 else 1
+        val phrase = ts.joinToString(" ")
+        // سؤال فيه «بن/ابن» = سؤال عن شخص. الأقسام اللي عنوانها سند حديث (أخبرنا · حدثنا · عن · رواه)
+        // مش ترجمة، فبتنزل تحت في الترتيب بدل ما تسبق ترجمة صاحب الاسم.
+        val nameQuery = SearchNorm.norm(query).split(' ').any { it == "بن" || it == "ابن" }
+        val ISNAD = arrayOf("اخبرنا", "حدثنا", "حدثني", "اخبرني", "عن ", "رواه", "قال ", "ذكر ")
+        val idfCache = HashMap<String, Double>()
+        fun idfOf(term: String): Double {
+            idfCache[term]?.let { return it }
+            val df = index.docFreq(term).coerceAtLeast(1)
+            val v = kotlin.math.ln(1.0 + (index.docCount - df + 0.5) / (df + 0.5))
+            idfCache[term] = v
+            return v
+        }
+        val cand = score.entries
+            .filter { (matched[it.key] ?: 0) >= need }
+            .map { e ->
+                val cov = (matched[e.key] ?: 0).toDouble() / ts.size
+                java.util.AbstractMap.SimpleEntry(e.key, e.value * cov * cov)
+            }
+            .sortedByDescending { it.value }
+            .take(maxOf(limit * 20, 200))
+
+        // العنوان في كتب التراجم هو اسم المترجم له. فمطابقة كلمات السؤال بالترتيب
+        // جوه العنوان (مع سماح بكلمتين فاصلتين زي «بن» و«أبو») إشارة قوية إن ده القسم المطلوب.
+        for (e in cand.take(48)) {
+            val m = index.docMeta(e.key) ?: continue
+            if (m.title.isEmpty()) continue
+            val tw = SearchNorm.norm(m.title.replace('\u0670', 'ا')).split(' ').filter { it.isNotEmpty() }
+            if (tw.isEmpty()) continue
+            var k = 0; var gap = 0; var lastHit = -1
+            for (i in tw.indices) {
+                if (k >= ts.size) break
+                if (tw[i].startsWith(ts[k]) || tw[i].contains(ts[k])) { k++; lastHit = i; gap = 0 }
+                else if (lastHit >= 0) { gap++; if (gap > 2) break }
+            }
+            // شرط الموضع: الاسم المطلوب لازم يبدأ من أول العنوان (بعد علامات الترقيم والأرقام)
+            var startIdx = -1
+            for (i in tw.indices) { if (tw[i].startsWith(ts[0])) { startIdx = i; break } }
+            if (startIdx >= 0 && startIdx <= 1 && ts.size >= 2) {
+                var kk = 0
+                for (i in startIdx until minOf(tw.size, startIdx + ts.size + 2)) {
+                    if (kk < ts.size && tw[i].contains(ts[kk])) kk++
+                }
+                if (kk == ts.size) e.setValue(e.value * 4.0)
+            }
+            // درجة حقل العنوان (BM25F مبسّط): كلمات السؤال اللي في عنوان الترجمة، موزونة بـidf،
+            // من غير أي تطبيع لطول النص. ده بيفصل «مين صاحب الترجمة» عن «مين النص بتاعه أطول».
+            var tw2 = 0.0
+            for (t in ts) if (tw.any { it.contains(t) }) tw2 += idfOf(t)
+            if (tw2 > 0.0) e.setValue(e.value + 1.5 * tw2)
+            if (nameQuery) {
+                var nt = SearchNorm.norm(m.title.replace('\u0670', 'ا')).trim()
+                while (nt.startsWith("و") || nt.startsWith("ف")) nt = nt.substring(1).trim()
+                if (ISNAD.any { nt.startsWith(it) }) e.setValue(e.value * 0.25)
+            }
+            if (k == ts.size) {
+                val exact = tw.joinToString(" ").contains(phrase)
+                e.setValue(e.value * (if (exact) 8.0 else 5.0))
+            } else if (k >= ts.size - 1 && ts.size >= 3) {
+                e.setValue(e.value * 2.0)
+            }
+        }
+
+        val ranked = cand.sortedWith(compareByDescending<Map.Entry<Int, Double>> { it.value }
+            .thenByDescending { matched[it.key] ?: 0 }
+            .thenBy { it.key })
+
+        // «هل تقصد؟» — أكتر من مستند عنوانه بيبدأ باسم السؤال وبيختلف في اللي بعده (نسبة/بلد).
+        // الترجمة الصح موجودة في النتايج، فبدل ما نخمّن بنسأل.
+        val clarify = ArrayList<ClarifyOption>()
+        if (wantClarify && ts.size >= 2) {
+            val seen = HashSet<String>()
+            for (e in ranked.take(20)) {
+                val m = index.docMeta(e.key) ?: continue
+                if (m.title.isEmpty()) continue
+                val tw = SearchNorm.norm(m.title.replace('\u0670', 'ا')).split(' ').filter { it.isNotEmpty() }
+                var start = -1
+                for (i in tw.indices) {
+                    if (tw[i].length <= 2 || tw[i].all { c -> c.isDigit() } || tw[i].endsWith(":")) continue
+                    start = i; break
+                }
+                if (start < 0) continue
+                if (start > 4) continue
+                if (!tw[start].contains(ts[0])) continue
+                var k = 0
+                for (i in start until minOf(tw.size, start + ts.size + 2)) {
+                    if (k < ts.size && tw[i].contains(ts[k])) k++
+                }
+                if (k != ts.size) continue
+                val label = m.title.replace(Regex("\\(\\s*[\\d.\\s]*[تخمسق]*\\s*\\)"), "")
+                    .replace(Regex("^[\\s\\-\\$\\d\\(\\)\\[\\]\\.]+"), "")
+                    .split(' ').take(8).joinToString(" ").trim()
+                val tail = label.split(' ').dropLast(2).joinToString(" ")
+                if (!seen.add(tail)) continue
+                clarify.add(ClarifyOption(label, m.bookKey, m.ordinal))
+                if (clarify.size >= 4) break
+            }
+        }
+
+        val out = ArrayList<SearchHit>(ranked.size)
+        for (e in ranked.take(limit)) {
+            val m = index.docMeta(e.key) ?: continue
+            val text = textOf?.invoke(m.bookKey, m.ordinal) ?: ""
+            out.add(SearchHit(e.key, m.bookKey, m.bookName, m.ordinal, m.title, e.value, matched[e.key] ?: 0, snippet(text, ts), clarify))
+        }
+        return out
+    }
+
+    /**
+     * مقتطف: حوالين أول كلمة مطابقة في نص القسم، ٣٦ كلمة، وبين قوسين «» على الكلمات المطابقة.
+     * النص اللي بيتعرض هو نص المصدر نفسه — التطبيع بيتم على نسخة للعرض بس.
+     */
+    fun snippet(text: String, terms: List<String>, words: Int = 36): String {
+        if (text.isEmpty()) return ""
+        val set = terms.toHashSet()
+        val toks = ArrayList<String>(64)
+        val hit = ArrayList<Boolean>(64)
+        var i = 0
+        val n = text.length
+        var best = -1
+        while (i < n) {
+            while (i < n && text[i].isWhitespace()) i++
+            var j = i
+            while (j < n && !text[j].isWhitespace()) j++
+            if (j > i) {
+                val w = text.substring(i, j)
+                val nw = SearchNorm.norm(w.replace('\u0670', 'ا'))
+                val isHit = nw.isNotEmpty() && set.contains(nw)
+                if (isHit && best < 0) best = toks.size
+                toks.add(w)
+                hit.add(isHit)
+            }
+            i = j
+        }
+        if (toks.isEmpty()) return ""
+        val anchor = if (best < 0) 0 else best
+        val from = maxOf(0, anchor - words / 3)
+        val to = minOf(toks.size, from + words)
+        val sb = StringBuilder()
+        if (from > 0) sb.append("… ")
+        for (k in from until to) {
+            if (k > from) sb.append(' ')
+            if (hit[k]) sb.append('«').append(toks[k]).append('»') else sb.append(toks[k])
+        }
+        if (to < toks.size) sb.append(" …")
+        return sb.toString()
+    }
+}
