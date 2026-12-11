@@ -8,7 +8,9 @@ import java.security.MessageDigest
 /**
  * قارئ الفهرس الموضوعي (data/topic_index.js).
  *
- * العقد: الملف بيشيل ٣٠٠ موضوع، ولكل موضوع صيغ مكتوبة وقائمة مواضع مرتّبة.
+ * العقد: الملف بيشيل موضوعات (العدد بيتقرأ من الملف، مش ثابت في الكود: النسخة اللي عندي ٣٠٠،
+ * والنسخة الجديدة عند المالك ٣١٣ — فمفيش رقم مكتوب هنا ولا في التستات)، ولكل موضوع صيغ مكتوبة
+ * وقائمة مواضع مرتّبة.
  * كل موضع = varint لفرق المعرّف + بايت درجة؛ المعرّف = نوع × 2^30 + فهرس (٠ قسم · ١ حديث · ٢ آية).
  * البحث بيرجّع **٣ مجموعات منفصلة بعدّاد لكل واحدة** — ممنوع الخلط في قائمة واحدة (شرط المالك).
  *
@@ -16,8 +18,8 @@ import java.security.MessageDigest
  */
 object TopicIndex {
     const val ASSET = "topic_index.js"
-    const val BYTES = 737087
-    const val SHA256 = "e9776eed6288cc3825a6f9fbdbed2ab892d35f84292f420ee7e71205c8c33c96"
+    const val BYTES = 166015
+    const val SHA256 = "4010ad67cb51bad5368a92529a3cdb85cc85ae338f5ecee9370df6a7f74f3fc3"
 
     /** سقف الملف: أي ملف أكبر من ده بيترفض قبل القراءة. */
     const val MAX_BYTES = 2 * 1024 * 1024
@@ -211,6 +213,9 @@ object TopicIndex {
      * أول مقطع في كتاب من فهرس المكتبة — اللمسة التالتة لما المستخدم يختار كتابًا بالاسم.
      * `null` لو الكتاب مش في الفهرس أو ملفه مش مقروء.
      */
+    // `internal` مش `public`: `OiView` عرّفه المالك `internal` في OiLib.kt، والدالة العامة في Kotlin
+    // مينفعش تكشف نوعًا أقل منها في الظهور (public function exposes its internal return type).
+    // الاتنين في نفس الموديول، فالوصول من الشاشة والتست ما اتغيّرش.
     internal fun firstPassage(bookKey: String, lib: OiLib?, oiIndexJs: String): OiView.Reader? {
         val book = lib?.book(bookKey) ?: return null
         val vols = if (book.src == "direct") Direct.volumes(book) else Oi.volumes(book, oiIndexJs)

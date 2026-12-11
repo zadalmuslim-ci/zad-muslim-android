@@ -175,7 +175,7 @@ object Integrity {
         "quran_pages.json" to Pair("c8db55605e7ce96a0edb4e97df658c3e96558defa339a8d1277cf5001584e44a", 156512L),
         "riyad.js" to Pair("e9a2e4e9b00d352bbf373a4f4e95597b60bac00c7b8e6a0f1b78866d1568579d", 1500829L),
         "screens_snap.json" to Pair("c3115de18dedf4bc889a6539768fcf995f78f1a03ac4ff52b52611796b26ff23", 93636L),
-        "topic_index.js" to Pair("76fa73aaf343879c79cc0a5693e89bd7a8a599af6a89198df14984bb21f028ee", 166015L),
+        "topic_index.js" to Pair("4010ad67cb51bad5368a92529a3cdb85cc85ae338f5ecee9370df6a7f74f3fc3", 166015L),
         "wisdom.js" to Pair("e7d06fdfce83c74f9809f1ef23e3103e39059d62b18649eaa264de83fe6ea778", 1481L),
         "world_map.js" to Pair("31fa5888fa8d93910f08aec92f74bf9dfb92b70d8c965f9d665e57bd53291649", 167749L),
         "mushaf_frames/d01.png" to Pair("ad4c84e25ea84cb0f69bc00f037e348ab21e55ac09f879321e90a09b6d5ab2e6", 141680L),

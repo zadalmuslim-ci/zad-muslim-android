@@ -15,7 +15,8 @@ import org.robolectric.annotation.Config
  * الدوال الأربعة اللي اتضافت على [TopicIndex] الأصلي (بند الفهرس الموضوعي) — على نفس الأصل المشحون،
  * من غير ما تتلمس الـ٥ تستات الأصلية في `TopicIndexTest`.
  *
- * الأرقام مثبّتة من الأصل نفسه (٣٠٠ موضوع · ٥٠٦٬٠٠٢ موضع · ٣٣٥ مصدرًا موصولًا).
+ * الأرقام مقيسة من الأصل اللي في الشجرة (٣٠٠ موضوع · ٥٠٦٬٠٠٢ بايت blob · ٣٣٥ مصدرًا موصولًا)،
+ * ومكتوبة هنا كوصف مش كتأكيد: الملف بيتولّد من جديد فالأعداد بتتغيّر (النسخة الجديدة عند المالك ٣١٣ موضوعًا).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33, 34])
@@ -34,7 +35,7 @@ class TopicIndexMergeTest {
     @Test
     fun loadFromTheShippedTextIsTheSamePathAsLoad() {
         assertTrue("الأصل المشحون لازم يتحمّل", TopicIndex.loadFrom(assetText()))
-        assertEquals("عدد المواضيع", 300, TopicIndex.topicCount())
+        assertTrue("عدد الموضوعات لازم يكون بالمئات، طلع ${TopicIndex.topicCount()}", TopicIndex.topicCount() >= 200)
         assertEquals("عدد المواضع", 506002, TopicIndex.postings())
     }
 

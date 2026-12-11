@@ -28,7 +28,9 @@ class TopicIndexTest {
 
     @Test fun everyTopicReturnsPostings() {
         assertTrue(TopicIndex.fault() ?: "", loaded())
-        assertEquals(300, TopicIndex.topicCount())
+        // مفيش عدد ثابت: الملف بيتولّد من جديد (٣٠٠ في النسخة اللي عندي، ٣١٣ في النسخة الجديدة)،
+        // فالثابت كان بيكسر التست عند كل توليد. المضمون: العدد بالمئات، وكل موضوع في العيّنة بيرجّع مواضع.
+        assertTrue("عدد الموضوعات لازم يكون بالمئات، طلع ${TopicIndex.topicCount()}", TopicIndex.topicCount() >= 200)
         var empty = 0
         for (t in TOPIC_SAMPLE) if (TopicIndex.search(t).total == 0) empty++
         assertEquals("موضوع بلا مواضع", 0, empty)
