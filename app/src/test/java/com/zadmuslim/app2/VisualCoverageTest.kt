@@ -166,10 +166,25 @@ class VisualCoverageTest {
         val cov = TestPaths.out("screens/coverage.tsv")
         cov.parentFile?.mkdirs()
         cov.writeText(report.toString())
+        // 2026-12-12: **REACHED الفاضي أخطر من RENDER_ERROR.** «وصلت» + صورة بيضا = صف أخضر بيثبت صفر،
+        // واكتشافه بيكلّف أسابيع. شاشة حقيقية مستحيل يكون فيها صفر بكسل غير أبيض، فده FAIL مش تحذير.
+        // ولو فيه شاشة فاضية بطبيعتها (شاشة تحميل مثلًا) تتسجّل في استثناء بالاسم والسبب، زي أي استثناء.
+        val contradictory = report.lineSequence().drop(1)
+            .map { it.split('\t') }
+            .filter { it.size >= 4 && it[1] == "REACHED" && it[3] == "-" }
+            .map { it[0] }.toList()
         println("VISUAL_COVERAGE total=" + screens.size + " reached=" + reached +
-            " notReached=" + notReached.size + " inkless=" + inkless.size + " recorded=" + recorded)
+            " notReached=" + notReached.size + " BLANK=" + inkless.size + " NO_PNG=" + contradictory.size +
+            " recorded=" + recorded)
         if (notReached.isNotEmpty()) println("VISUAL_NOT_REACHED=" + notReached.joinToString(" | "))
-        if (inkless.isNotEmpty()) println("VISUAL_INKLESS=" + inkless.joinToString(" | "))
+        if (inkless.isNotEmpty()) println("VISUAL_BLANK=" + inkless.joinToString(" | "))
+        if (contradictory.isNotEmpty()) println("VISUAL_NO_PNG=" + contradictory.joinToString(" | "))
         assertTrue("no screen reached: " + notReached.take(8), reached > 0)
+        assertTrue(
+            "REACHED بلا صورة (تناقض: صف بيقول وصلت ومفيهوش دليل): " + contradictory.take(10),
+            contradictory.isEmpty())
+        assertTrue(
+            "BLANK=" + inkless.size + " — REACHED بصورة فاضية (ink=0 أو لون واحد): " + inkless.take(10),
+            inkless.isEmpty())
     }
 }
