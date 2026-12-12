@@ -96,6 +96,11 @@ object ErrLog {
  * وده بيمسك اللي بيفلت منه. Compose بيرفض try/catch حوالين استدعاء @Composable، فده المسار الوحيد المتاح.
  */
 object CrashGuard {
+    // 2026-12-12: اتشالوا في تنظيف «تعريفات بلا مستهلك» وطلعوا مستخدمين فعلاً
+    // (Guard.kt:110 و SelfHeal.kt:61 بيكتبوا lastCrash) — رجعوا لأن الكومبايل هو الحكم.
+    @Volatile var lastCrash: String? = null
+    @Volatile private var installed = false
+    fun isInstalled(): Boolean = installed
 
     /**
      * 2026-12-11 (V116): المعالج بيسجّل وبيسلّم للّي قبله. قبل كده كان بيستبدل معالج النظام ويبَلَّع الاستثناء:
