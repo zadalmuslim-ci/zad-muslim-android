@@ -102,7 +102,7 @@ object ZsiBooks {
                 if (ref.bookKey.isNotEmpty() && l != null) {
                     val book = l.books.firstOrNull { it.key == ref.bookKey }
                     if (book != null) {
-                        val secs = sections(book, ref.vol) ?: rawSections(key, ref.file)
+                        val secs = sectionsOf(book, ref.vol) ?: rawSections(key, ref.file)
                         if (secs != null && secs.isNotEmpty()) {
                             found = Entry(book, ref.vol, name(book, ref.vol), secs)
                         }
@@ -132,12 +132,39 @@ object ZsiBooks {
             }
             if (vol < 1) continue
             val book = l.books.firstOrNull { it.key == bk } ?: continue
-            val secs = sections(book, vol) ?: continue
+            val secs = sectionsOf(book, vol) ?: continue
             if (secs.isEmpty()) continue
             return Entry(book, vol, name(book, vol), secs)
         }
         return null
     }
+
+    /**
+     * أجزاء الكتاب المباشر — **متكاشة**: [entry] بيتنادى لكل نتيجة بحث، وحساب الأجزاء كل مرة بيبطّئ البحث.
+     */
+    private val volumesCache = HashMap<String, List<BookVolume>>()
+
+    private fun volumesOf(book: OiBook): List<BookVolume> {
+        synchronized(lock) { volumesCache[book.key]?.let { return it } }
+        val v = Direct.volumes(book) ?: emptyList()
+        synchronized(lock) { volumesCache[book.key] = v }
+        return v
+    }
+
+    /**
+     * أقسام جزء من **مصدره الصح**.
+     *
+     * الكتاب `src = direct` ملفه `data/omda.js` مش `oi_lz`، فـ[Oi.sections] بترجّع `null` ليه،
+     * و`entry` كانت بترجّع `null` ⇒ **«كتاب غير مسمّى»** في البحث لـ٣٣ كتابًا من ٣٠٤.
+     * القارئ المباشر ([Direct]) موجود وشغّال — النداء كان ناقص، مش القارئ.
+     */
+    private fun sectionsOf(book: OiBook, vol: Int): List<BookSection>? =
+        if (book.src == "direct") {
+            val v = volumesOf(book).firstOrNull { it.id == vol } ?: return null
+            Direct.sections(book, v)
+        } else {
+            sections(book, vol)
+        }
 
     /** قراءة مباشرة من ملف الحزمة لمفتاح مش في الكتالوج. */
     private fun rawSections(key: String, file: String): List<BookSection>? {

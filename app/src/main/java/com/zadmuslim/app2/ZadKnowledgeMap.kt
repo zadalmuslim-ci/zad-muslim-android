@@ -35,6 +35,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -42,6 +43,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.drawText
 
 /**
  * دولة على الخريطة: مفتاح [k]، الاسم العربي [name]، نقطة التسمية [lon]/[lat]، وحدودها [rings].
@@ -130,10 +132,11 @@ fun ZadKnowledgeMap(
     // `pins()` بتحل الأسماء اللي جوّه مكان لأبيهم؛ `regions()` بتشيل أي منطقة بلا إحداثي (مستحيل تترسم).
     val mapPlaces = remember { KPlaces.pins() + KPlaces.regions() }
     val pinPlaces = remember(mapPlaces) { mapPlaces.filter { it.coord != COORD_REGION } }
-    // **دايرة لكل نقطة، مش لكل اسم:** الطور + طور سيناء + طور سينين + سيناء على نقطة واحدة = دايرة واحدة.
-    val regionPlaces = remember(mapPlaces) {
-        mapPlaces.filter { it.coord == COORD_REGION }.distinctBy { sameKey(it.lat, it.lon) }
+    // **دايرة لكل نقطة، مش لكل اسم:** الطور + أسماؤه السبعة على نقطة واحدة = دايرة واحدة.
+    val regionClusters = remember(mapPlaces) {
+        KClusters.regionClusters(mapPlaces.filter { it.coord == COORD_REGION })
     }
+    val regionPlaces = remember(regionClusters) { regionClusters.flatMap { it.places } }
     // نصف قطر الدبوس ٤dp مرئيًا، **بالبكسل** عشان يتحسب مرة واحدة ويستخدم في الرسم واللمس.
     val density = androidx.compose.ui.platform.LocalDensity.current
     val pinPx = with(density) { dpx(4f).toPx() }
@@ -143,6 +146,7 @@ fun ZadKnowledgeMap(
     // **مسافة التجميع مش مساحة اللمس:** اللمس [hitPx] = ٤٤dp، والتجميع ١٤dp.
     val clusterPx = with(density) { dpx(KMAP_CLUSTER_DP).toPx() }
     val regionMinPx = with(density) { dpx(KMAP_REGION_MIN_R_DP).toPx() }
+    val areaMarkPx = with(density) { dpx(KMAP_AREA_MARK_R_DP).toPx() }
     // قايمة أسماء المكان الواحد (مكة ٩ أسماء · القدس+الأقصى) — sheet جوّه الخريطة، مش شاشة.
     var groupPick by remember { mutableStateOf<KCluster?>(null) }
     var canvasSize by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
@@ -160,6 +164,11 @@ fun ZadKnowledgeMap(
         if (noPrecision.isNotEmpty()) {
             ErrLog.log("KMAP", "region without src_precision_deg (min radius): " + noPrecision.joinToString(","))
         }
+    }
+    // المسارات بتتبني مرة واحدة لكل مقاس كانفس — مش كل frame.
+    val worldPaths = remember(countries, canvasSize) {
+        if (canvasSize.width == 0) emptyList()
+        else buildWorldPaths(countries, canvasSize.width.toFloat(), canvasSize.height.toFloat())
     }
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     var focused by remember { mutableStateOf(false) }
@@ -191,6 +200,20 @@ fun ZadKnowledgeMap(
                     .onSizeChanged { sz ->
                         canvasSize = sz
                         if (focused || sz.width == 0) return@onSizeChanged
+                        // **طلب من شاشة الأماكن:** افتح على المكان ده مكبّر عليه، وبعدها فضّي الطلب.
+                        val want = KMapFocus.key
+                        if (want != null) {
+                            val target = mapPlaces.firstOrNull { (it.key.ifBlank { it.id }) == want }
+                            if (target != null) {
+                                scale = (maxScale / 2f).coerceIn(minScale, maxScale)
+                                val o = KGeo.offset(target.lon, target.lat, sz.width.toFloat(), sz.height.toFloat())
+                                dx = -(scale * (o.x - sz.width / 2f))
+                                dy = -(scale * (o.y - sz.height / 2f))
+                                KMapFocus.key = null
+                                focused = true
+                                return@onSizeChanged
+                            }
+                        }
                         // **أول فتحة = إطار على كل الأماكن**، محسوب من البيانات مش رقم مخترع.
                         // ولو المستخدم حفظ موضعه قبل كده، موضعه هو اللي يغلب.
                         if (!view.restored && mapPlaces.isNotEmpty()) {
@@ -222,7 +245,7 @@ fun ZadKnowledgeMap(
                             // الدبوس أولًا: هو الهدف الأدق، والضغطة عليه مش ضغطة على الدولة اللي تحته.
                             // الدبوس/المجموعة أولًا: الهدف الأدق، والضغطة عليه مش ضغطة على الدولة تحته.
                             val act = resolveTap(
-                                tap, clustersNow.value, countries,
+                                tap, clustersNow.value, regionClusters, countries,
                                 size.width.toFloat(), size.height.toFloat(), scale, hitPx, tapRadius.toPx(),
                             )
                             when (act) {
@@ -244,15 +267,18 @@ fun ZadKnowledgeMap(
                     }
                     .testTag("kmap_canvas"),
             ) {
-                drawWorld(countries, p.primary, p.inkMuted)
+                drawWorld(worldPaths, p.raised, p.primary, p.border, with(density) { dpx(0.8f).toPx() })
                 // الدايرات تحت الدبابيس: المناطق مساحة، والدبوس نقطة فوقها.
-                drawRegions(regionPlaces, p.primary, regionMinPx, scale, with(density) { dpx(1.5f).toPx() })
+                drawRegions(
+                    regionClusters, p.primary, regionMinPx, areaMarkPx, scale,
+                    with(density) { dpx(1.5f).toPx() }, p.page, measurer,
+                )
                 // 2026-12-12: الدبابيس فوق الحدود — قبل كده الشاشة كانت بترسم دول بس، والـ١١ موضع
                 // المتحقق مكانوا بيظهروا خالص (صفر drawCircle في الملف).
                 drawPlaces(clusters, p.primary, p.page, pinPx, p.page, measurer, with(density) { dpx(2f).toPx() })
             }
             Text(
-                pickedPlace?.let { placeLine(it) }
+                pickedPlace?.let { placeCardLine(it) }
                     ?: picked?.name
                     // اسم الطبقة صريح: المستخدم لازم يعرف من غير ما يدوّر إن الدبوس قرآني ولا لأ.
                     // 2026-12-12: الاسم بقى «أماكن القرآن والسيرة» — والاسم القديم مع دمشق جوّاه كدب.
@@ -307,6 +333,7 @@ fun ZadKnowledgeMap(
 
 const val LEGEND_QURAN_TEXT = "دائرة مظللة: مكان مذكور في القرآن بالاسم."
 const val LEGEND_SEERAH_TEXT = "دائرة مفرغة: مكان غير مذكور بالاسم، مرتبط بالسيرة أو بالتقليد."
+const val LEGEND_AREA_TEXT = "حلقة متقطعة: منطقة (مش نقطة)، وحجمها مش محدد بمصدر."
 
 /**
  * سطور المفتاح: (مليان؟ ، النص) — **من البيانات، مش ثابتة**.
@@ -315,11 +342,20 @@ const val LEGEND_SEERAH_TEXT = "دائرة مفرغة: مكان غير مذكو�
  * - السيرة فاضية ⇒ سطر واحد للقرآن. لما توصل ⇒ السطر التاني يظهر لوحده.
  * - والشكل ما بقاش بيتفرّق ([MARKER_SHAPE_BY_BASIS] مقفول) ⇒ سطر واحد كمان: مفيش شكلين يتشرحوا.
  */
-fun legendRows(seerahCount: Int = KPlaces.SEERAH.size): List<Pair<Boolean, String>> = when {
-    !MARKER_SHAPE_BY_BASIS -> listOf(true to LEGEND_QURAN_TEXT)
-    seerahCount > 0 -> listOf(true to LEGEND_QURAN_TEXT, false to LEGEND_SEERAH_TEXT)
-    else -> listOf(true to LEGEND_QURAN_TEXT)
+fun legendRows(
+    seerahCount: Int = KPlaces.SEERAH.size,
+    areaUnknown: Boolean = false,
+): List<Pair<KLegendMark, String>> {
+    val rows = ArrayList<Pair<KLegendMark, String>>(3)
+    rows.add(KLegendMark.QURAN_FILLED to LEGEND_QURAN_TEXT)
+    if (MARKER_SHAPE_BY_BASIS && seerahCount > 0) rows.add(KLegendMark.SEERAH_HOLLOW to LEGEND_SEERAH_TEXT)
+    // **سطر المنطقة بس لما فيه منطقة بلا دقة مرسومة** — مفيش سطر لشكل مش على الخريطة.
+    if (areaUnknown) rows.add(KLegendMark.AREA_DASHED to LEGEND_AREA_TEXT)
+    return rows
 }
+
+/** أشكال المفتاح — واحد لكل شكل بيترسم فعلًا على الخريطة. */
+enum class KLegendMark { QURAN_FILLED, SEERAH_HOLLOW, AREA_DASHED }
 
 /**
  * مفتاح الخريطة: رمز حقيقي + شرحه، تحت الخريطة وثابت.
@@ -327,7 +363,7 @@ fun legendRows(seerahCount: Int = KPlaces.SEERAH.size): List<Pair<Boolean, Strin
  */
 @Composable
 fun KMapLegend(modifier: Modifier = Modifier) {
-    val rows = legendRows()
+    val rows = legendRows(areaUnknown = KPlaces.regions().any { it.srcPrecisionDeg <= 0.0 })
     if (rows.isEmpty()) return
     val d = ZadIdentity.current
     val p = zadPalette(d)
@@ -346,20 +382,18 @@ fun KMapLegend(modifier: Modifier = Modifier) {
     }
 }
 
-/** رمز واحد في المفتاح: **نفس** [drawMarker] اللي بترسم الدبوس، بأصغر مقاس. */
+/** رمز واحد في المفتاح: **نفس** دوال الرسم اللي بترسم الخريطة، بأصغر مقاس. */
 @Composable
-private fun LegendItem(filled: Boolean, text: String, fill: Color, ring: Color, ink: Color) {
+private fun LegendItem(mark: KLegendMark, text: String, fill: Color, ring: Color, ink: Color) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Canvas(Modifier.size(dpx(24f))) {
+            val c = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f)
             // نفس نسبة الهالة (٢٫٦×نصف القطر) فالمقاس بيتظبط لوحده مع الصندوق.
-            drawMarker(
-                center = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f),
-                radius = size.minDimension / 5.7f,
-                fill = fill,
-                ring = ring,
-                filled = filled,
-                minStroke = 1f,
-            )
+            when (mark) {
+                KLegendMark.QURAN_FILLED -> drawMarker(c, size.minDimension / 5.7f, fill, ring, true, 1f)
+                KLegendMark.SEERAH_HOLLOW -> drawMarker(c, size.minDimension / 5.7f, fill, ring, false, 1f)
+                KLegendMark.AREA_DASHED -> drawAreaMark(c, size.minDimension / 2.6f, ring, 1f)
+            }
         }
         Spacer(Modifier.width(dpx(ZadIdentity.space(1))))
         Text(text, color = ink, style = ZadStyle(ZadIdentity.Role.CAPTION, ZadIdentity.current))
@@ -409,6 +443,14 @@ data class KPlace(
     val parentId: String = "",
     /** دقة إحداثي المنطقة بالدرجات (`src_precision_deg`) — **حجم الدايرة من البيانات**. صفر = مش موجودة. */
     val srcPrecisionDeg: Double = 0.0,
+    /** رقم السورة لو المكان قرآني — منه بيتولّد `ayahTarget` للانتقال للمصحف. */
+    val surah: Int = 0,
+    /** تصنيف المكان اللي بلا دبوس (`not_earthly` · `disputed` · `unknown`) — بيتعرض في القايمة. */
+    val noneKind: String = "",
+    /** نوع الموضع من المصدر: «جبل» · «وادٍ» · «مدينة/مملكة» · «موضع» … — بيتعرض في البطاقة. */
+    val srcKind: String = "",
+    /** حجم المنطقة من نوع الكيان في المصدر: كبير · متوسط · صغير — **بيحكم حجم الحلقة المتقطّعة**. */
+    val regionScale: String = "",
 )
 
 /** شكل العلامة بيتفرّق بالأساس (قرآني مليان · سيرة مفرّغ). مفتاح واحد، سهل يتقفل لو القرار اتغيّر. */
@@ -431,6 +473,27 @@ const val KMAP_CLUSTER_DP = 14f
 
 /** **أرضية** نصف قطر دايرة المنطقة على الشاشة — للرؤية بس، مش دقة مخترعة. */
 const val KMAP_REGION_MIN_R_DP = 22f
+
+/** نصف قطر علامة «منطقة بلا دقة» الأساسي على الشاشة — حلقة متقطّعة، مش دايرة بحجم مخترع. */
+const val KMAP_AREA_MARK_R_DP = 13f
+
+/** مضاعفات حجم المنطقة من `region_scale` — **نسبة من نوع الكيان في المصدر، مش مساحة مخترعة**. */
+const val AREA_SCALE_LARGE = 1.6f
+const val AREA_SCALE_MEDIUM = 1.0f
+const val AREA_SCALE_SMALL = 0.65f
+
+/**
+ * حجم الحلقة المتقطّعة من `region_scale` (كبير · متوسط · صغير).
+ *
+ * **مفيش `area_deg` في البيانات ومش بنخترعها** — اللي عندنا نوع الكيان في المصدر، وبنستخدمه بضمير:
+ * كبير ⇒ أوسع · صغير ⇒ أضيق. أي قيمة تانية (أو غياب) ⇒ الأساس، مش تخمين.
+ */
+fun areaMarkRadius(regionScale: String, basePx: Float): Float = when (regionScale.trim()) {
+    "كبير" -> basePx * AREA_SCALE_LARGE
+    "متوسط" -> basePx * AREA_SCALE_MEDIUM
+    "صغير" -> basePx * AREA_SCALE_SMALL
+    else -> basePx
+}
 
 /** هامش إطار أول فتحة: علامة بحجمها ما تبقاش ملزوقة في حد الكارت. */
 const val KMAP_FIT_PAD_DP = 16f
@@ -470,7 +533,21 @@ object KPlaces {
     /**
      * **الـ٥٣ كلهم** — «ولا ننسى أي شيء»: حتى اللي بلا دبوس بيظهر في قايمة الأماكن بآيته وسبب عدم الدبوس.
      */
-    fun listed(): List<KPlace> = (ALL + SEERAH).filter { basisLine(it) != null }
+    /** مصدر الأماكن: الملف المشحون لو موجود، وإلا الـ١١ المكتوبين في الكود (اختبارات/أصل ناقص). */
+    @Volatile private var cache: List<KPlace>? = null
+
+    fun rows(): List<KPlace> {
+        cache?.let { return it }
+        val parsed = KPlacesData.parse(Assets.places)
+        val out = if (parsed.isNotEmpty()) parsed else ALL + SEERAH
+        cache = out
+        return out
+    }
+
+    /** للاختبارات: تصفير الكاش بعد تغيير [Assets.places]. */
+    fun resetForTest() { cache = null }
+
+    fun listed(): List<KPlace> = rows().filter { basisLine(it) != null }
 
     /** اللي بيتعرض على الخريطة: كل حاجة ليها إحداثي — دبابيس ودايرات. */
     fun onMap(): List<KPlace> = listed().filter { it.coord != COORD_NONE }
@@ -510,12 +587,27 @@ object KPlaces {
     }
 
     /** دبابيس: نقطة، أو اسم جوّه مجموعة (بيترسم على نقطة مجموعته). بلا إحداثي = مش دبوس. */
-    fun pins(): List<KPlace> = resolveParents().filter {
+    fun pins(): List<KPlace> = pinsOf(listed())
+
+    /** نفس [pins] على صفوف محددة — عشان تتست على بيانات متخيّلة من غير ما تلمس الأصل. */
+    fun pinsOf(rows: List<KPlace>): List<KPlace> = resolved(rows).filter {
         (it.coord == COORD_POINT || it.coord == COORD_PARENT) && hasCoord(it)
     }
 
-    /** دايرات المناطق (مصر · سبأ · الأحقاف · عرفة): **مساحة مش نقطة**. */
-    fun regions(): List<KPlace> = listed().filter { it.coord == COORD_REGION && hasCoord(it) }
+    /**
+     * دايرات المناطق (مصر · سبأ · الأحقاف · عرفة): **مساحة مش نقطة**.
+     * **لازم من [resolved] مش من [listed]:** أسماء الطور السبعة `coord = parent` في البيانات،
+     * وبعد الربط بس بيبقوا `region`. من غير كده الدايرة بتطلع باسم واحد و٧ أسماء تختفي من الخريطة.
+     */
+    fun regions(): List<KPlace> = regionsOf(listed())
+
+    /** نفس [regions] على صفوف محددة. */
+    fun regionsOf(rows: List<KPlace>): List<KPlace> = resolved(rows).filter {
+        it.coord == COORD_REGION && hasCoord(it)
+    }
+
+    /** الأماكن بعد ربط كل اسم بأبيه — مصدر واحد للدبوس والدايرة، عشان الاتنين ما يختلفوش. */
+    fun resolved(rows: List<KPlace> = listed()): List<KPlace> = resolveParents(rows)
 
     /** صف `region` بلا إحداثي مستحيل يترسم دايرة — بيتعامل زي `none` في القايمة. */
     fun hasCoord(pl: KPlace): Boolean = pl.lat != 0.0 || pl.lon != 0.0
@@ -563,6 +655,17 @@ fun layerCaption(quranCount: Int, seerahCount: Int): String =
  * كارت الدبوس: الاسم + الآية المرساة + مصدر الإحداثي.
  * **السيرة مالهاش آية** (١١ صف `ayah: null` في البيانات) — فالسطر بيتشال بدل «آية null».
  */
+/**
+ * سطر البطاقة اللي **المستخدم بيقراه**: الاسم + أساسه.
+ *
+ * `placeLine` بتحط معرّف المصدر (`geonames:107744` · `pleiades:912985`) — ده للمراجعة والتصحيح،
+ * **مش للمستخدم**. البطاقة بتقول من فين جاء المكان بالعربي، مش بكود قاعدة بيانات.
+ */
+fun placeCardLine(pl: KPlace): String {
+    val basis = KPlaces.basisLine(pl) ?: ""
+    return if (basis.isBlank()) pl.id else pl.id + " — " + basis
+}
+
 fun placeLine(pl: KPlace): String =
     if (pl.ayah.isBlank()) pl.id + " · " + pl.src
     else pl.id + " · آية " + ar(pl.ayah) + " · " + pl.src
@@ -601,6 +704,28 @@ class KCluster(val places: List<KPlace>) {
     /** المليان = فيها اسم قرآني واحد على الأقل · المفرّغ = كلها سيرة. */
     val filled: Boolean = places.any { it.layer == LAYER_QURAN }
 }
+
+/**
+ * مقياس ظهور الاسم: **المناطق الكبيرة بدري، والمواضع الصغيرة متأخر** — عشان مفيش زحمة نص في أي مستوى.
+ */
+fun labelScaleFor(pl: KPlace): Float = when {
+    pl.coord == COORD_REGION && pl.regionScale == "كبير" -> 1.5f
+    pl.coord == COORD_REGION -> 2.5f
+    else -> 4f
+}
+
+/** الأسماء اللي تظهر عند مقياس زوم معيّن — دالة نقيّة عشان الزحمة تتقاس بالعدد. */
+fun visibleLabels(places: List<KPlace>, scale: Float): List<KPlace> =
+    places.filter { scale >= labelScaleFor(it) }
+
+/**
+ * مدة الحركة بالمللي. **صفر لما النظام يطلب تقليل الحركة** — الحركة الزينة مش سبب إن حد يتعب.
+ */
+fun animationMs(reduced: Boolean): Int = if (reduced) 0 else 220
+
+/** ارتفاع المفتاح بالـdp: مطوي ⇒ صفر، مفتوح ⇒ سطر لكل علامة بسقف. */
+fun legendHeightDp(open: Boolean, rows: Int): Float =
+    if (!open || rows <= 0) 0f else (rows * 22f).coerceAtMost(KMAP_LEGEND_MAX_H_DP)
 
 /** مفتاح النقطة بدقة ٦ خانات (~١١ سم): نفس الرقم = نفس المكان. */
 fun sameKey(lat: Double, lon: Double): String =
@@ -673,6 +798,7 @@ sealed class KTap {
 fun resolveTap(
     tap: androidx.compose.ui.geometry.Offset,
     clusters: List<KCluster>,
+    regions: List<KCluster>,
     countries: List<KCountry>,
     w: Float,
     h: Float,
@@ -688,11 +814,21 @@ fun resolveTap(
             else -> KTap.Place(cl.places.first())
         }
     }
+    // **المنطقة بعد الدبوس:** الدايرة مساحة، والدبوس نقطة فوقها، فالضغطة على الدبوس تاخد الأولوية.
+    val rg = nearestCluster(regions, tap, scale, w, h, hitPx)
+    if (rg != null) return if (rg.count > 1) KTap.Group(rg) else KTap.Place(rg.places.first())
     val hit = KGeo.nearest(countries, tap, w, h, countryRadiusPx) ?: return KTap.None
     return KTap.Country(hit.country)
 }
 
 object KClusters {
+    /**
+     * المناطق: **نفس النقطة = منطقة واحدة بأسماء كتير** (الطور + طور سيناء + طور سينين + سيناء + الوادي
+     * المقدس + طوى + البقعة المباركة + شاطئ الوادي الأيمن = ٨ أسماء على دايرة واحدة).
+     */
+    fun regionClusters(rows: List<KPlace>): List<KCluster> =
+        rows.groupBy { sameKey(it.lat, it.lon) }.values.map { KCluster(it) }
+
     /** تجميع جشِع بالمسافة على الشاشة عند الزوم الحالي. الدالة نقيّة عشان تتست على الـJVM. */
     fun group(
         places: List<KPlace>,
@@ -804,17 +940,150 @@ fun regionRadiusPx(precisionDeg: Double, w: Float, h: Float, minPx: Float, scale
     return if (dataPx * s >= minPx) dataPx else minPx / s
 }
 
+/** تصنيف المكان اللي بلا دبوس: من الحقل، وإلا من نص السبب، وإلا `unknown`. */
+fun noneKindOf(pl: KPlace): String = when {
+    pl.noneKind.isNotBlank() -> pl.noneKind
+    pl.whyNoPin.startsWith("مش مكان أرضي") -> NONE_NOT_EARTHLY
+    pl.whyNoPin.startsWith("الموضع مختلف فيه") -> NONE_DISPUTED
+    else -> NONE_UNKNOWN
+}
+
+/** اللي تصنيفهم اتحاد من النص مش من حقل — بيتسجل مرة واحدة عشان يبقى معروف. */
+fun noneRowsWithoutKind(rows: List<KPlace> = KPlaces.listed()): List<String> =
+    rows.filter { it.coord == COORD_NONE && it.noneKind.isBlank() }.map { it.id }
+
+const val NONE_NOT_EARTHLY = "not_earthly"
+const val NONE_DISPUTED = "disputed"
+const val NONE_UNKNOWN = "unknown"
+
 /** المناطق اللي البيانات ما فيهاش دقتها — بتتسجل مرة واحدة، عشان «دايرة بأرضية» تبقى معروفة مش مخفية. */
 fun regionsWithoutPrecision(rows: List<KPlace> = KPlaces.regions()): List<String> =
     rows.filter { it.srcPrecisionDeg <= 0.0 }.map { it.id }
 
-/** دايرات المناطق: تعبئة خفيفة + حد — **مساحة** مش نقطة، عشان «مصر» ما تبقاش دبوس في القاهرة. */
-fun DrawScope.drawRegions(regions: List<KPlace>, tint: Color, minPx: Float, scale: Float, minStroke: Float) {
-    for (pl in regions) {
-        val o = KGeo.offset(pl.lon, pl.lat, size.width, size.height)
-        val r = regionRadiusPx(pl.srcPrecisionDeg, size.width, size.height, minPx, scale)
-        drawCircle(tint.copy(alpha = 0.12f), radius = r, center = o)
-        drawCircle(tint.copy(alpha = 0.45f), radius = r, center = o, style = Stroke(width = maxOf(minStroke, 1f)))
+/**
+ * مسارات الدول: حلقة واحدة لكل حلقة في [KCountry.rings]، محوّلة لإحداثيات الكانفس.
+ *
+ * **التبسيط مرة واحدة عند بناء المسار، مش كل frame:** كل حلقة بتفقد النقط اللي أقرب من
+ * [minStepPx] للنقطة اللي قبلها. `world_map.js` ١٦٧ كيلو و١٠٬٤٨٤ رأس — رسمهم كلهم كل frame
+ * بيسخّن الشاشة، والنقط اللي أقرب من نص بكسل مش بتتشاف أصلًا.
+ */
+fun buildWorldPaths(
+    countries: List<KCountry>,
+    w: Float,
+    h: Float,
+    minStepPx: Float = 0.6f,
+): List<Path> {
+    val out = ArrayList<Path>(countries.size)
+    for (c in countries) {
+        val p = Path()
+        var any = false
+        for (ring in c.rings) {
+            var lastX = Float.NaN
+            var lastY = Float.NaN
+            var first = true
+            var i = 0
+            while (i + 1 < ring.size) {
+                val o = KGeo.offset(ring[i].toDouble(), ring[i + 1].toDouble(), w, h)
+                val far = lastX.isNaN() || kotlin.math.abs(o.x - lastX) + kotlin.math.abs(o.y - lastY) >= minStepPx
+                if (far) {
+                    if (first) { p.moveTo(o.x, o.y); first = false } else p.lineTo(o.x, o.y)
+                    lastX = o.x
+                    lastY = o.y
+                    any = true
+                }
+                i += 2
+            }
+            if (any) p.close()
+        }
+        if (any) out.add(p)
+    }
+    return out
+}
+
+/**
+ * رسم العالم: **بحر** ثم **يابسة** ثم **حدود**.
+ *
+ * كل الحلقات في `Path` واحد لكل دولة، فالتعبئة بتحصل مرة واحدة للدولة كلها (مش حلقة حلقة) —
+ * والحدود بتترسم على نفس المسار بخط رفيع بلون مختلف.
+ */
+fun DrawScope.drawWorld(
+    paths: List<Path>,
+    sea: Color,
+    land: Color,
+    border: Color,
+    strokePx: Float,
+) {
+    drawRect(sea)
+    for (p in paths) drawPath(p, land)
+    for (p in paths) drawPath(p, border, style = Stroke(width = strokePx))
+}
+
+/**
+ * علامة **«منطقة، والحجم مش معروف»**: حلقة متقطّعة + نقطة مركز.
+ *
+ * الدايرة بحجم مخترع بتكدب: لو الأحقاف ومصر طلعوا نفس المساحة، المستخدم يقراها كده. فمن غير
+ * `src_precision_deg` مفيش دايرة — فيه شكل بيقول «مساحة» وحجمه ما بيدّعيش حاجة.
+ */
+fun DrawScope.drawAreaMark(center: Offset, radius: Float, tint: Color, minStroke: Float) {
+    val dash = PathEffect.dashPathEffect(floatArrayOf(radius * 0.5f, radius * 0.45f), 0f)
+    drawCircle(
+        tint.copy(alpha = 0.55f), radius = radius, center = center,
+        style = Stroke(width = maxOf(minStroke, 1f), pathEffect = dash),
+    )
+    drawCircle(tint.copy(alpha = 0.75f), radius = radius * 0.18f, center = center)
+}
+
+/** العدد جوّه العلامة — واحد للدبابيس والدايرات، عشان الرقم يبقى بنفس الشكل في كل مكان. */
+fun DrawScope.drawCount(
+    center: Offset,
+    radius: Float,
+    count: Int,
+    color: Color,
+    measurer: androidx.compose.ui.text.TextMeasurer,
+) {
+    val layout = measurer.measure(
+        androidx.compose.ui.text.AnnotatedString(ar(count)),
+        androidx.compose.ui.text.TextStyle(fontSize = (radius * 1.15f).toSp(), color = color),
+    )
+    drawText(
+        layout,
+        topLeft = androidx.compose.ui.geometry.Offset(
+            center.x - layout.size.width / 2f,
+            center.y - layout.size.height / 2f,
+        ),
+    )
+}
+
+/**
+ * دايرات المناطق: **حجمها من البيانات** ([regionRadiusPx])، واللي بلا دقة بيتعامل كعلامة منطقة
+ * ([drawAreaMark]) مش دايرة بحجم مخترع. [areaPx] نصف قطر علامة «بلا دقة» على الشاشة.
+ */
+fun DrawScope.drawRegions(
+    clusters: List<KCluster>,
+    tint: Color,
+    minPx: Float,
+    areaPx: Float,
+    scale: Float,
+    minStroke: Float,
+    countColor: Color,
+    measurer: androidx.compose.ui.text.TextMeasurer,
+) {
+    for (cl in clusters) {
+        val o = KGeo.offset(cl.lon, cl.lat, size.width, size.height)
+        val deg = cl.places.maxOf { it.srcPrecisionDeg }
+        var r: Float
+        if (deg > 0.0) {
+            r = regionRadiusPx(deg, size.width, size.height, minPx, scale)
+            drawCircle(tint.copy(alpha = 0.12f), radius = r, center = o)
+            drawCircle(tint.copy(alpha = 0.45f), radius = r, center = o, style = Stroke(width = maxOf(minStroke, 1f)))
+        } else {
+            // الحجم من `region_scale`: مصر/سبأ أوسع من عرفات/المشعر — حلقة واحدة بنفس الحجم لكلهم بتكدب.
+            val rs = cl.places.firstOrNull { it.regionScale.isNotBlank() }?.regionScale ?: ""
+            r = areaMarkRadius(rs, areaPx) / scale.coerceAtLeast(0.01f)
+            drawAreaMark(o, r, tint, minStroke)
+        }
+        // المنطقة شايلة أكتر من اسم (الطور: ٤) ⇒ العدد بيبان عليها.
+        if (cl.count > 1) drawCount(o, r * 0.6f, cl.count, countColor, measurer)
     }
 }
 
@@ -871,21 +1140,87 @@ fun DrawScope.drawPlaces(
             )
         }
         drawMarker(o, r, fill, ring, filled, minStroke)
-        if (cl.count > 1) {
-            // العدد جوّه العلامة: بدونه المستخدم بيفتكرها دبوس واحد ويفوته إن فيه ٦.
-            val label = ar(cl.count)
-            val layout = measurer.measure(
-                androidx.compose.ui.text.AnnotatedString(label),
-                androidx.compose.ui.text.TextStyle(fontSize = (r * 1.15f).toSp(), color = countColor),
-            )
-            drawText(
-                layout,
-                topLeft = androidx.compose.ui.geometry.Offset(
-                    o.x - layout.size.width / 2f,
-                    o.y - layout.size.height / 2f,
-                ),
+        // العدد جوّه العلامة: بدونه المستخدم بيفتكرها دبوس واحد ويفوته إن فيه ٩.
+        if (cl.count > 1) drawCount(o, r, cl.count, countColor, measurer)
+    }
+}
+
+/**
+ * قراءة `places_all.js` — **بلا مكتبة JSON وبلا شبكة**، زي [KMapData].
+ *
+ * الشكل: `window.PLACES_ALL = { note, total, by_layer, by_coord, places: [ {…}, … ] }`.
+ * كل صف: `id · name_ar · layer · ayah (رقم) · surah (رقم) · coord · lat · lon · src · basis · reason ·
+ * group · parent_id · src_precision_deg`.
+ *
+ * **⚠️ `ayah` في الملف رقم مش نص:** الصف القرآني عنده `surah` و`ayah` منفصلين، فبنبني `"سورة:آية"`
+ * — ده الشكل اللي `basisLine` و`placeLine` بيتوقعوه. لو دخل الرقم زي ما هو، `substringBefore(':')`
+ * بيرجّع الرقم كله واسم السورة يضيع.
+ */
+object KPlacesData {
+
+    fun parse(text: String): List<KPlace> {
+        if (text.isBlank()) return emptyList()
+        val start = text.indexOf("\"places\"")
+        if (start < 0) return emptyList()
+        val arr = text.indexOf('[', start)
+        if (arr < 0) return emptyList()
+        val out = ArrayList<KPlace>(64)
+        for (obj in objectsInArray(text, arr)) {
+            val name = str(obj, "name_ar") ?: continue
+            val surah = int(obj, "surah") ?: 0
+            val ayahNo = int(obj, "ayah") ?: 0
+            out.add(
+                KPlace(
+                    id = name,
+                    lat = num(obj, "lat") ?: 0.0,
+                    lon = num(obj, "lon") ?: 0.0,
+                    // الرقمين بيتجمعوا هنا مرة واحدة — باقي الكود بيتعامل مع "سورة:آية" بس.
+                    ayah = if (surah > 0 && ayahNo > 0) surah.toString() + ":" + ayahNo else "",
+                    src = str(obj, "src") ?: "",
+                    layer = str(obj, "layer") ?: LAYER_QURAN,
+                    basis = str(obj, "basis") ?: "",
+                    group = str(obj, "group") ?: "",
+                    coord = str(obj, "coord") ?: COORD_POINT,
+                    whyNoPin = str(obj, "reason") ?: "",
+                    key = str(obj, "id") ?: "",
+                    parentId = str(obj, "parent_id") ?: "",
+                    srcPrecisionDeg = num(obj, "src_precision_deg") ?: 0.0,
+                    surah = surah,
+                    noneKind = str(obj, "none_kind") ?: "",
+                    srcKind = str(obj, "src_kind") ?: "",
+                    regionScale = str(obj, "region_scale") ?: "",
+                )
             )
         }
+        return out
+    }
+
+    /** أجسام `{…}` المباشرة جوّه المصفوفة اللي بتبدأ عند [arr]. */
+    private fun objectsInArray(text: String, arr: Int): List<String> {
+        val out = ArrayList<String>(64)
+        var depth = 0
+        var i = arr
+        var start = -1
+        while (i < text.length) {
+            when (text[i]) {
+                '{' -> { if (depth == 0) start = i; depth++ }
+                '}' -> { depth--; if (depth == 0 && start >= 0) { out.add(text.substring(start, i + 1)); start = -1 } }
+                ']' -> if (depth == 0) return out
+            }
+            i++
+        }
+        return out
+    }
+
+    private fun num(obj: String, key: String): Double? =
+        Regex("\"" + key + "\"\\s*:\\s*(-?[0-9]+(?:\\.[0-9]+)?)").find(obj)?.groupValues?.get(1)?.toDoubleOrNull()
+
+    private fun int(obj: String, key: String): Int? =
+        Regex("\"" + key + "\"\\s*:\\s*(-?[0-9]+)").find(obj)?.groupValues?.get(1)?.toIntOrNull()
+
+    private fun str(obj: String, key: String): String? {
+        val m = Regex("\"" + key + "\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").find(obj) ?: return null
+        return m.groupValues[1].replace("\\\"", "\"").replace("\\\\", "\\")
     }
 }
 

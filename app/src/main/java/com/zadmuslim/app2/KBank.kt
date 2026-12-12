@@ -189,7 +189,7 @@ fun KBankScreen() {
             } else {
                 // ملف المحتوى مش موجود: بنقولها بالنص، مش بنرسم خريطة فاضية توهم إن فيه بيانات.
                 Text(
-                    "خريطة كنوز المعرفة محتاجة ملف knowledge_map.json في الأصول",
+                    "خريطة كنوز المعرفة محتاجة ملف world_map.js في الأصول",
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = Pad.s12, vertical = Pad.s6)
                         .testTag("kmap_missing"),

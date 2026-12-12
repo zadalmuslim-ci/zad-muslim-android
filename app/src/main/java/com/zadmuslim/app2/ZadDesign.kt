@@ -307,8 +307,7 @@ fun ZadIcon(id: String, title: String, tag: String, tint: Color, iconDp: Float, 
  * للعملية كلها ويقفل التطبيق. الحاجز هنا بيحط الشاشة الواحدة في السطر البديل ويسجّل الخطأ، والباقى بيفضل شغّال.
  */
 @Composable
-@Suppress("UNUSED_PARAMETER")
-private fun ZadScreenBody(id: String, content: @Composable () -> Unit) {
+private fun ZadScreenBody(content: @Composable () -> Unit) {
     // كومبوزر بيمنع try/catch حوالين نداء composable، فالحاجز مكانه قبل الرسم مش جوانه:
     // ScreenBarrier.open في MainActivity بيفحص الشاشة ولو رفضت ما بتترسمش أصلاً.
     content()
@@ -353,7 +352,7 @@ fun ZadScreenHost(id: String, modifier: Modifier = Modifier, content: @Composabl
         // (قارئ = بلا تمويه) وبيتمرر لكل مكوّن تحته عبر [LocalGlassLevel].
         androidx.compose.runtime.CompositionLocalProvider(LocalGlassLevel provides ZadChrome.levelFor(id)) {
             Box(Modifier.fillMaxSize().zadEnter(resetKey = id)) {
-                ZadScreenBody(id) { ZadGlassPage(id) { content() } }
+                ZadScreenBody { ZadGlassPage(id) { content() } }
             }
         }
     }

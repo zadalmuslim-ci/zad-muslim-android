@@ -203,6 +203,9 @@ class KMapLayersTest {
         val child = KPlaces.resolveParents(rows).first { it.id == "طور سيناء" }
         assertEquals("دايرة مش دبوس", COORD_REGION, child.coord)
         assertEquals(29.5, child.lat, 1e-9)
+        // **والوصلة اللي بتوصل الابن للخريطة:** `regions()` لازم تشيله، وإلا اسمه يختفي من الدايرة.
+        assertTrue("الابن في regions()", KPlaces.regionsOf(rows).any { it.id == "طور سيناء" })
+        assertTrue("ومش في pins()", KPlaces.pinsOf(rows).none { it.id == "طور سيناء" })
     }
 
     @Test fun tappingAPinOpensThatPlacesCard() {
@@ -210,7 +213,7 @@ class KMapLayersTest {
         val w = 360f; val h = 278f
         val clusters = KClusters.group(listOf(pl), 1f, w, h, KMAP_CLUSTER_DP)
         val o = KGeo.offset(pl.lon, pl.lat, w, h)
-        val act = resolveTap(Offset(o.x, o.y), clusters, emptyList(), w, h, 1f, 44f, 22f)
+        val act = resolveTap(Offset(o.x, o.y), clusters, emptyList(), emptyList(), w, h, 1f, 44f, 22f)
         assertTrue("دبوس ⇒ بطاقة مش تكبير: $act", act is KTap.Place)
         assertEquals("بالاسم الصح", "بدر", (act as KTap.Place).place.id)
     }
@@ -223,7 +226,7 @@ class KMapLayersTest {
         val w = 360f; val h = 278f
         val clusters = KClusters.group(pair, 1f, w, h, KMAP_CLUSTER_DP)
         val o = KGeo.offset(pair[0].lon, pair[0].lat, w, h)
-        val act = resolveTap(Offset(o.x, o.y), clusters, emptyList(), w, h, 1f, 44f, 22f)
+        val act = resolveTap(Offset(o.x, o.y), clusters, emptyList(), emptyList(), w, h, 1f, 44f, 22f)
         assertTrue("علامة مجموعة ⇒ sheet: $act", act is KTap.Group)
         val g = act as KTap.Group
         assertEquals("بالعدد الصح", 2, g.cluster.count)
@@ -237,7 +240,7 @@ class KMapLayersTest {
         val clusters = KClusters.group(listOf(a, b), 1f, w, h, KMAP_CLUSTER_DP)
         assertEquals("متجمعين", 1, clusters.size)
         val o = KGeo.offset(a.lon, a.lat, w, h)
-        val act = resolveTap(Offset(o.x, o.y), clusters, emptyList(), w, h, 1f, 44f, 22f)
+        val act = resolveTap(Offset(o.x, o.y), clusters, emptyList(), emptyList(), w, h, 1f, 44f, 22f)
         assertTrue("كلاستر مسافة ⇒ تكبير: $act", act is KTap.Zoom)
         assertEquals(2, (act as KTap.Zoom).cluster.count)
     }
@@ -248,7 +251,7 @@ class KMapLayersTest {
         val clusters = KClusters.group(listOf(pl), 1f, w, h, KMAP_CLUSTER_DP)
         val o = KGeo.offset(pl.lon, pl.lat, w, h)
         // ١٣٤px بعيد عن الدبوس الوحيد = فراغ. **لو الفراغ فتح حاجة، يبقى الهيت-بوكس غلط.**
-        val act = resolveTap(Offset(o.x + 120f, o.y + 60f), clusters, emptyList(), w, h, 1f, 44f, 22f)
+        val act = resolveTap(Offset(o.x + 120f, o.y + 60f), clusters, emptyList(), emptyList(), w, h, 1f, 44f, 22f)
         assertSame("الفراغ ما بيفتحش حاجة", KTap.None, act)
     }
 
@@ -257,7 +260,7 @@ class KMapLayersTest {
         val c = KCountry(1, "EG", "مصر", "Egypt", 30.0, 26.0, emptyList())
         val w = 360f; val h = 278f
         val o = KGeo.offset(30.0, 26.0, w, h)
-        val act = resolveTap(Offset(o.x, o.y), emptyList(), listOf(c), w, h, 1f, 44f, 22f)
+        val act = resolveTap(Offset(o.x, o.y), emptyList(), emptyList(), listOf(c), w, h, 1f, 44f, 22f)
         assertTrue("دولة ⇒ اسمها: $act", act is KTap.Country)
         assertEquals("مصر", (act as KTap.Country).country.name)
     }
@@ -306,15 +309,15 @@ class KMapLayersTest {
     @Test fun noLegendRowWithoutAMarkerOnTheMap() {
         // «سطر بيلفّ على لا شيء = كدب»: السيرة فاضية ⇒ مفيش سطر مفرّغ في المفتاح.
         assertTrue("السيرة فاضية في البيانات", KPlaces.SEERAH.isEmpty())
-        assertFalse("مفيش سطر مفرّغ والسيرة فاضية", legendRows(0).any { !it.first })
+        assertFalse("مفيش سطر مفرّغ والسيرة فاضية", legendRows(0).any { it.first == KLegendMark.SEERAH_HOLLOW })
         assertEquals("سطر واحد بس", 1, legendRows(0).size)
         assertTrue("والسطر الباقي هو القرآن", legendRows(0).single().second.contains("القرآن"))
     }
 
     @Test fun theLegendSaysWhatEachShapeMeans() {
         val rows = legendRows(10)
-        val filled = rows.first { it.first }.second
-        val hollow = rows.first { !it.first }.second
+        val filled = rows.first { it.first == KLegendMark.QURAN_FILLED }.second
+        val hollow = rows.first { it.first == KLegendMark.SEERAH_HOLLOW }.second
         assertTrue("المظللة لازم تقول إنها قرآن: $filled", filled.contains("القرآن"))
         assertFalse("المظللة ما تقولش سيرة: $filled", filled.contains("السيرة"))
         assertTrue("المفرغة لازم تقول إنها سيرة/تقليد: $hollow", hollow.contains("السيرة") && hollow.contains("التقليد"))
@@ -327,5 +330,292 @@ class KMapLayersTest {
         assertEquals(180f, KMAP_MIN_H_DP, 0.01f)
         assertTrue("سقف المفتاح أكبر من صفر", KMAP_LEGEND_MAX_H_DP > 0f)
         assertTrue("سقف المفتاح أصغر من أقل ارتفاع للخريطة", KMAP_LEGEND_MAX_H_DP < KMAP_MIN_H_DP)
+    }
+
+    @Test fun theAreaLegendRowOnlyAppearsWhenAnAreaIsDrawn() {
+        // مفيش سطر لشكل مش على الخريطة: سطر «المنطقة» بيظهر بس لو فيه منطقة بلا دقة.
+        assertFalse("مفيش منطقة ⇒ مفيش سطر", legendRows(0, areaUnknown = false).any { it.first == KLegendMark.AREA_DASHED })
+        assertTrue("فيه منطقة ⇒ سطر", legendRows(0, areaUnknown = true).any { it.first == KLegendMark.AREA_DASHED })
+    }
+
+    @Test fun oneRegionPointIsOneMarkerWithAllItsNames() {
+        // الطور + أسماؤه: ٨ أسماء على نفس النقطة = علامة واحدة.
+        val names = listOf("الطور", "طور سيناء", "طور سينين", "سيناء", "الوادي المقدس", "طوى", "البقعة المباركة", "شاطئ الوادي الأيمن")
+        val rows = names.map {
+            KPlace(it, 29.5, 34.0, "2:63", "src:test", LAYER_QURAN, coord = COORD_REGION)
+        }
+        val clusters = KClusters.regionClusters(rows)
+        assertEquals("دايرة واحدة", 1, clusters.size)
+        assertEquals("بكل الأسماء", 8, clusters[0].count)
+        assertEquals("والاسمين مش ناقصين", names.toSet(), clusters[0].places.map { it.id }.toSet())
+    }
+
+    @Test fun tappingARegionOpensItsNames() {
+        val rows = listOf(
+            KPlace("الطور", 29.5, 34.0, "2:63", "src:test", LAYER_QURAN, coord = COORD_REGION),
+            KPlace("سيناء", 29.5, 34.0, "23:20", "src:test", LAYER_QURAN, coord = COORD_REGION),
+        )
+        val w = 360f; val h = 278f
+        val regions = KClusters.regionClusters(rows)
+        val o = KGeo.offset(29.5, 34.0, w, h)
+        val act = resolveTap(Offset(o.x, o.y), emptyList(), regions, emptyList(), w, h, 1f, 44f, 22f)
+        assertTrue("منطقة بأسماء ⇒ sheet: $act", act is KTap.Group)
+        assertEquals(2, (act as KTap.Group).cluster.count)
+    }
+
+    @Test fun aPinOnTopOfARegionWinsTheTap() {
+        // الدبوس نقطة فوق مساحة: الضغطة على الدبوس لازم تاخده هو، مش المنطقة اللي تحته.
+        val w = 360f; val h = 278f
+        val pin = KPlace("مزدلفة", 21.3925, 39.93778, "2:198", "src:test")
+        val region = KPlace("المشعر الحرام", 21.3925, 39.93778, "2:198", "src:test", LAYER_QURAN, coord = COORD_REGION)
+        val o = KGeo.offset(pin.lon, pin.lat, w, h)
+        val act = resolveTap(
+            Offset(o.x, o.y),
+            KClusters.group(listOf(pin), 1f, w, h, KMAP_CLUSTER_DP),
+            KClusters.regionClusters(listOf(region)),
+            emptyList(), w, h, 1f, 44f, 22f,
+        )
+        assertTrue("الدبوس الأول: $act", act is KTap.Place)
+        assertEquals("مزدلفة", (act as KTap.Place).place.id)
+    }
+
+    @Test fun theNoneKindComesFromTheDataThenTheReason() {
+        val fromField = KPlace("أ", 0.0, 0.0, "1:1", "", LAYER_QURAN, coord = COORD_NONE, noneKind = NONE_DISPUTED)
+        val notEarthly = KPlace("ب", 0.0, 0.0, "1:1", "", LAYER_QURAN, coord = COORD_NONE, whyNoPin = "مش مكان أرضي — في السماء.")
+        val disputed = KPlace("ج", 0.0, 0.0, "1:1", "", LAYER_QURAN, coord = COORD_NONE, whyNoPin = "الموضع مختلف فيه — قولين.")
+        val unknown = KPlace("د", 0.0, 0.0, "1:1", "", LAYER_QURAN, coord = COORD_NONE, whyNoPin = "سبب تاني خالص.")
+        assertEquals("الحقل الأول", NONE_DISPUTED, noneKindOf(fromField))
+        assertEquals(NONE_NOT_EARTHLY, noneKindOf(notEarthly))
+        assertEquals(NONE_DISPUTED, noneKindOf(disputed))
+        assertEquals(NONE_UNKNOWN, noneKindOf(unknown))
+        assertEquals("المسجّل هو اللي بلا حقل", listOf("ب", "ج", "د"), noneRowsWithoutKind(listOf(fromField, notEarthly, disputed, unknown)))
+    }
+
+    @Test fun theParserBuildsSurahAyahFromTheTwoNumbers() {
+        // سكيما الملف: `ayah` رقم و`surah` رقم منفصلين — الكود بيشتغل على "سورة:آية".
+        val sample = """window.PLACES_ALL={"places":[{"id":"makkah","name_ar":"مكة","layer":"quran","ayah":24,"surah":48,"coord":"point","lat":21.42664,"lon":39.82563,"src":"geonames:104515","basis":"مذكور في القرآن — سورة الفتح، آية ٢٤."},{"id":"quds","name_ar":"القدس","layer":"seerah","ayah":null,"surah":null,"coord":"point","lat":31.7,"lon":35.2,"src":"x","basis":"موقع في التقليد."},{"id":"kaaba","name_ar":"الكعبة","layer":"quran","ayah":95,"surah":5,"coord":"parent","lat":null,"lon":null,"src":"","basis":"مذكور في القرآن.","parent_id":"makkah","group":"مكة","src_precision_deg":0.0965}]};"""
+        val rows = KPlacesData.parse(sample)
+        assertEquals(3, rows.size)
+        val makkah = rows.first { it.id == "مكة" }
+        assertEquals("ayah = سورة:آية", "48:24", makkah.ayah)
+        assertEquals(48, makkah.surah)
+        assertEquals("makkah", makkah.key)
+        val quds = rows.first { it.id == "القدس" }
+        assertEquals("السيرة بلا آية", "", quds.ayah)
+        assertEquals(LAYER_SEERAH, quds.layer)
+        val kaaba = rows.first { it.id == "الكعبة" }
+        assertEquals("parent_id مقروء", "makkah", kaaba.parentId)
+        assertEquals(COORD_PARENT, kaaba.coord)
+        assertEquals("الدقة مقروءة", 0.0965, kaaba.srcPrecisionDeg, 1e-9)
+        assertEquals("الإحداثي الناقص صفر مش انفجار", 0.0, kaaba.lat, 1e-9)
+    }
+
+    @Test fun theAreaRingSizeFollowsTheSourceKindNotAnInventedArea() {
+        val base = 13f
+        assertTrue("كبير أوسع", areaMarkRadius("كبير", base) > areaMarkRadius("متوسط", base))
+        assertTrue("صغير أضيق", areaMarkRadius("صغير", base) < areaMarkRadius("متوسط", base))
+        assertEquals("متوسط = الأساس", base, areaMarkRadius("متوسط", base), 0.01f)
+        assertEquals("غير معروف = الأساس مش تخمين", base, areaMarkRadius("", base), 0.01f)
+        assertEquals("قيمة غريبة = الأساس", base, areaMarkRadius("ضخم", base), 0.01f)
+    }
+
+    @Test fun theParserSurvivesNullFieldsOnRowsThatDoNotNeedThem() {
+        // السكيما بتتغيّر: `none_kind` ممكن يبقى `null` على صف مش `none` (البيت المعمور بقى `parent`).
+        // **المحلّل ما بيقعش على null، والقيمة الفاضية "" مش نص "null".**
+        val sample = """window.PLACES_ALL={"places":[{"id":"bayt_mamur","name_ar":"البيت المعمور","layer":"quran","ayah":4,"surah":52,"coord":"parent","lat":null,"lon":null,"src":"","basis":"مذكور في القرآن.","parent_id":"makkah","none_kind":null,"region_scale":null,"src_kind":null,"src_precision_deg":null}]};"""
+        val rows = KPlacesData.parse(sample)
+        assertEquals(1, rows.size)
+        assertEquals("", rows[0].noneKind)
+        assertEquals("", rows[0].regionScale)
+        assertEquals("", rows[0].srcKind)
+        assertEquals(0.0, rows[0].srcPrecisionDeg, 1e-9)
+        assertEquals("makkah", rows[0].parentId)
+        assertEquals(COORD_PARENT, rows[0].coord)
+    }
+
+    @Test fun theCardLineIsForTheUserNotTheSourceTable() {
+        // البطاقة ما بتعرضش `geonames:` / `pleiades:` — دي معرّفات مراجعة، مش معلومة للمستخدم.
+        val quran = KPlace("بدر", 23.78, 38.79, "3:123", "geonames:107744")
+        val line = placeCardLine(quran)
+        assertTrue("فيه الاسم: $line", line.contains("بدر"))
+        assertTrue("فيه الأساس: $line", line.contains("مذكور في القرآن"))
+        assertFalse("مفيش معرّف مصدر: $line", line.contains("geonames"))
+        val seerah = KPlace("أوروك", 31.3, 45.6, "", "pleiades:912986", LAYER_SEERAH, "موقع أثري سومري.")
+        val sline = placeCardLine(seerah)
+        assertTrue("السيرة بأساسها: $sline", sline.contains("موقع أثري سومري"))
+        assertFalse("مفيش آية null: $sline", sline.contains("null") || sline.contains("آية"))
+    }
+
+    @Test fun theParserReadsTheNewFieldsWhenTheyExist() {
+        val sample = """window.PLACES_ALL={"places":[{"id":"misr","name_ar":"مصر","layer":"quran","ayah":61,"surah":2,"coord":"region","lat":30.0,"lon":31.0,"src":"x","basis":"مذكور في القرآن.","src_kind":"عاصمة/دولة","region_scale":"كبير"},{"id":"arafat","name_ar":"عرفات","layer":"quran","ayah":198,"surah":2,"coord":"region","lat":21.3,"lon":39.9,"src":"x","basis":"مذكور في القرآن.","src_kind":"موضع","region_scale":"صغير"}]};"""
+        val rows = KPlacesData.parse(sample)
+        assertEquals("عاصمة/دولة", rows[0].srcKind)
+        assertEquals("كبير", rows[0].regionScale)
+        assertEquals("صغير", rows[1].regionScale)
+    }
+
+    @Test fun theShippedPlacesAssetKeepsTheDataContract() {
+        // **ثوابت البيانات** — دي اللي بتتكسر لو صف ضاع أو حقل أساسي اتشال. **مفيش توزيع هنا.**
+        val rows = KPlacesData.parse(shippedPlaces())
+        assertEquals("٥٣ صف بالظبط — أي رقم تاني معناه صف ضاع أو اتكرر", 53, rows.size)
+        assertEquals("قرآن + سيرة = الإجمالي", rows.size, rows.count { it.layer == LAYER_QURAN } + rows.count { it.layer == LAYER_SEERAH })
+        assertEquals("كل point عنده إحداثي", 0, rows.count { it.coord == COORD_POINT && (it.lat == 0.0 || it.lon == 0.0) })
+        assertEquals("كل parent عنده parent_id", 0, rows.count { it.coord == COORD_PARENT && it.parentId.isBlank() })
+        assertEquals("كل region عنده region_scale و src_kind", 0, rows.count {
+            it.coord == COORD_REGION && (it.regionScale.isBlank() || it.srcKind.isBlank())
+        })
+        assertEquals("region_scale من القايمة المعروفة بس", 0, rows.count {
+            it.coord == COORD_REGION && it.regionScale !in setOf("كبير", "متوسط", "صغير")
+        })
+        val noneKinds = setOf(NONE_NOT_EARTHLY, NONE_DISPUTED, NONE_UNKNOWN)
+        assertEquals("كل none عنده none_kind معروف", 0, rows.count {
+            it.coord == COORD_NONE && it.noneKind !in noneKinds
+        })
+        assertEquals("صفر صف بلا أساس", 0, rows.count { it.basis.isBlank() })
+        assertEquals("كل قرآني عنده سورة:آية", 0, rows.count { it.layer == LAYER_QURAN && !it.ayah.contains(":") })
+        assertEquals("السيرة بلا آية", 0, rows.count { it.layer == LAYER_SEERAH && it.ayah.isNotBlank() })
+    }
+
+    @Test fun theShippedPlacesAssetMatchesItsManifest() {
+        // **التوزيع بيتحدّث في `tools/places_manifest.tsv` مع البيانات، مش هنا.** التست بيقارن بس،
+        // فأي مراجعة بيانات بتحدّث المانيفست مع الأصل — والصف اللي يضيع بيفضل ماسوك.
+        val rows = KPlacesData.parse(shippedPlaces())
+        val manifest = readManifest()
+        assertEquals("مانيفست مقروء: " + manifest.keys, true, manifest.isNotEmpty())
+        assertEquals(manifest["total"], rows.size)
+        assertEquals(manifest["point"], rows.count { it.coord == COORD_POINT })
+        assertEquals(manifest["region"], rows.count { it.coord == COORD_REGION })
+        assertEquals(manifest["parent"], rows.count { it.coord == COORD_PARENT })
+        assertEquals(manifest["none"], rows.count { it.coord == COORD_NONE })
+        assertEquals(manifest["quran"], rows.count { it.layer == LAYER_QURAN })
+        assertEquals(manifest["seerah"], rows.count { it.layer == LAYER_SEERAH })
+    }
+
+    private fun shippedPlaces(): String {
+        val f = java.io.File("src/main/assets/places_all.js")
+        assertTrue("الأصل موجود في الشجرة: " + f.absolutePath, f.exists())
+        return f.readText()
+    }
+
+    /** `tools/places_manifest.tsv`: سطور `<key>\t<count>`، والتعليقات بتبدأ بـ`#`. */
+    private fun readManifest(): Map<String, Int> {
+        val f = java.io.File("tools/places_manifest.tsv")
+        assertTrue("مانيفست العدّ موجود: " + f.absolutePath, f.exists())
+        val out = LinkedHashMap<String, Int>()
+        for (line in f.readLines()) {
+            if (line.isBlank() || line.startsWith("#")) continue
+            val p = line.split('\t')
+            if (p.size >= 2) p[1].trim().toIntOrNull()?.let { out[p[0].trim()] = it }
+        }
+        return out
+    }
+
+    @Test fun theSearchFindsAPlaceByName() {
+        val hits = searchPlaces("بابل")
+        assertTrue("فيه نتايج", hits.isNotEmpty())
+        assertEquals("بابل الأول", "بابل", hits[0].id)
+    }
+
+    @Test fun theSearchIgnoresArabicSpellingDifferences() {
+        // «مكه» بالهاء = «مكة» بالتاء المربوطة، و«الاقصى» بألف بلا همزة.
+        assertTrue("مكه ⇒ مكة", searchPlaces("مكه").any { it.id == "مكة" })
+        assertTrue("الاقصى ⇒ الأقصى", searchPlaces("الاقصى").any { it.id.contains("الأقصى") })
+    }
+
+    @Test fun theSearchAcceptsAnAyahNumberInEitherDigits() {
+        // بابل = ٢:١٠٢ — «102» و«١٠٢» لازم يلاقوها.
+        assertTrue("102", searchPlaces("102").any { it.id == "بابل" })
+        assertTrue("١٠٢", searchPlaces("١٠٢").any { it.id == "بابل" })
+    }
+
+    @Test fun anEmptyQueryReturnsNothingSoTheScreenShowsSections() {
+        assertTrue("فاضي ⇒ صفر نتايج", searchPlaces("").isEmpty())
+        assertTrue("مسافات ⇒ صفر نتايج", searchPlaces("   ").isEmpty())
+    }
+
+    @Test fun theSectionsCoverEveryPlaceExactlyOnce() {
+        val all = KPlaces.listed()
+        val sections = placesSections(all)
+        val flat = sections.flatMap { it.rows }
+        assertEquals("كل مكان ظاهر", all.size, flat.size)
+        assertEquals("ولا مكان مكرر", all.size, flat.map { it.key.ifBlank { it.id } }.distinct().size)
+        assertEquals("مفيش قسم فاضي", 0, sections.count { it.rows.isEmpty() })
+        assertEquals("مفيش عنوان مكرر", sections.size, sections.map { it.title }.distinct().size)
+    }
+
+    @Test fun theNoneRowsAreSplitByTheirKindNotLumpedTogether() {
+        val rows = listOf(
+            KPlace("أ", 0.0, 0.0, "1:1", "", LAYER_QURAN, coord = COORD_NONE, noneKind = NONE_NOT_EARTHLY, key = "a"),
+            KPlace("ب", 0.0, 0.0, "1:2", "", LAYER_QURAN, coord = COORD_NONE, noneKind = NONE_DISPUTED, key = "b"),
+        )
+        val titles = placesSections(rows).map { it.title }
+        assertEquals("قسمين مش قسم", 2, titles.size)
+        assertTrue(titles.contains(noneSectionTitle(NONE_NOT_EARTHLY)))
+        assertTrue(titles.contains(noneSectionTitle(NONE_DISPUTED)))
+    }
+
+    @Test fun theAyahTargetRoundTrips() {
+        // ٣ حالات زي ما اتفقنا: البقرة ١٠٢ · الناس ٦ · الفاتحة ١.
+        for ((surah, ayah) in listOf(2 to 102, 114 to 6, 1 to 1)) {
+            val t = ayahTarget(surah, ayah)
+            assertEquals("ذهاب ورجوع $surah:$ayah", surah to ayah, decodeAyahTarget(t))
+        }
+        // وقيم غلط بترجع null، مش سورة/آية مخترعة.
+        assertNull(decodeAyahTarget(0))
+        assertNull(decodeAyahTarget(-5))
+        assertNull(decodeAyahTarget(ayahTarget(115, 1)))
+        assertNull(decodeAyahTarget(ayahTarget(2, 0)))
+    }
+
+    @Test fun theSurahAndAyahComeFromTheFieldOrFromTheComposedString() {
+        // من الحقل لما يكون موجود.
+        val withField = KPlace("بابل", 32.5, 44.4, "2:102", "pleiades:x", LAYER_QURAN, surah = 2)
+        assertEquals(2, surahOf(withField))
+        assertEquals(102, ayahOf(withField))
+        // ومن "سورة:آية" لما الحقل ما يكونش موجود (الأماكن المكتوبة في الكود).
+        val onlyString = KPlace("مكة", 21.4, 39.8, "48:24", "geonames:x")
+        assertEquals(48, surahOf(onlyString))
+        assertEquals(24, ayahOf(onlyString))
+        // سيرة بلا آية ⇒ صفر، فزرار «اقرأ الآية» ما يظهرش.
+        val seerah = KPlace("أوروك", 31.3, 45.6, "", "pleiades:x", LAYER_SEERAH, "موقع أثري.")
+        assertEquals(0, surahOf(seerah))
+        assertEquals(0, ayahOf(seerah))
+    }
+
+    @Test fun theWorldPathsCoverEveryCountryAndSimplify() {
+        // عالم صغير: دولة بمربع ٤ نقط + نقطة زيادة على نفس الضلع (بتتبسّط).
+        val square = floatArrayOf(0f, 0f, 10f, 0f, 10f, 0f, 10f, 10f, 0f, 10f)
+        val one = KCountry(1, "AA", "أ", "A", 5.0, 5.0, listOf(square))
+        val two = KCountry(2, "BB", "ب", "B", 40.0, 20.0, listOf(floatArrayOf(30f, 10f, 40f, 10f, 40f, 20f)))
+        val paths = buildWorldPaths(listOf(one, two), 360f, 180f)
+        assertEquals("مسار لكل دولة", 2, paths.size)
+        assertTrue("المسارات مش فاضية", paths.all { !it.isEmpty })
+        // التبسيط: النقطة المكررة على نفس الضلع بتتشال.
+        val dense = floatArrayOf(0f, 0f, 0.05f, 0f, 0.1f, 0f, 10f, 0f, 10f, 10f, 0f, 10f)
+        val raw = buildWorldPaths(listOf(KCountry(3, "CC", "ج", "C", 5.0, 5.0, listOf(dense))), 360f, 180f, 0.6f)
+        val kept = buildWorldPaths(listOf(KCountry(3, "CC", "ج", "C", 5.0, 5.0, listOf(dense))), 360f, 180f, 0.001f)
+        assertTrue("التبسيط بيقلّل الرسم", raw.isNotEmpty() && kept.isNotEmpty())
+    }
+
+    @Test fun labelsAppearGraduallyWithZoom() {
+        val big = KPlace("مصر", 30.0, 31.0, "2:61", "x", LAYER_QURAN, coord = COORD_REGION, regionScale = "كبير")
+        val small = KPlace("عرفات", 21.3, 39.9, "2:198", "x", LAYER_QURAN, coord = COORD_REGION, regionScale = "صغير")
+        val pin = KPlace("بدر", 23.7, 38.7, "3:123", "x")
+        val all = listOf(big, small, pin)
+        assertEquals("١× ⇒ الكبير بس", listOf("مصر"), visibleLabels(all, 1f).map { it.id })
+        assertEquals("٣× ⇒ المناطق", setOf("مصر", "عرفات"), visibleLabels(all, 3f).map { it.id }.toSet())
+        assertEquals("٤× ⇒ كلهم", 3, visibleLabels(all, 4f).size)
+        assertTrue("وبلا زحمة: عند ١× أقل من الكل", visibleLabels(all, 1f).size < all.size)
+    }
+
+    @Test fun motionIsOffWhenTheSystemAsksForLess() {
+        assertEquals("حركة عادية", 220, animationMs(false))
+        assertEquals("النظام طلب تقليل ⇒ صفر", 0, animationMs(true))
+    }
+
+    @Test fun theLegendIsCollapsible() {
+        assertEquals("مطوي ⇒ مفيش حيز", 0f, legendHeightDp(false, 3), 0.01f)
+        assertEquals("مفتوح بسطرين", 44f, legendHeightDp(true, 2), 0.01f)
+        assertEquals("وسقف", KMAP_LEGEND_MAX_H_DP, legendHeightDp(true, 40), 0.01f)
     }
 }

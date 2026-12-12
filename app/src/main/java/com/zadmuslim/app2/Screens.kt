@@ -172,6 +172,9 @@ object Registry {
             // خريطة السورة (2026-12-12): شاشة من بيانات، مدخلها `Nav.arg` = رقم السورة.
             // البروب من المحاور المحمّلة فعلًا، فالـgate بيشوف رقم مش نص ثابت.
             ScreenDef("surahmap", "خريطة السورة", { need("محور", SurahMap.load(Nav.arg)?.blocks?.size ?: 0) }) { SurahMapScreen(Nav.arg) },
+            // 2026-12-12: «خط زمني للقصة» — ١٦ قصة · ٤٤ حلقة من `story_timeline.js`.
+            // المدخل: عدد القصص (المحتوى المشحون)، مش رقم مكتوب بالإيد.
+            ScreenDef("storyTimeline", "خط زمني للقصة", { need("قصة", KStoryData.ALL.size) }) { StoryTimelineScreen() },
             ScreenDef("selfcheck", "فحص شامل", { need("سورة", d.quran.size) }) { ZadGlassPage { SelfCheckScreen() } },
             ScreenDef("sources", "المراجع والمصادر", { RefTexts.OPENITI.substringBefore(":") }) { ZadGlassPage { ReferencesScreen() } },
             ScreenDef("dedication", "الإهداء", { need("إهداء", Dedication.LINE.length) }) { ZadGlassPage { DedicationScreen() } },
@@ -243,6 +246,14 @@ object Registry {
             ScreenDef("wiki118", "مقتطفات من ويكيبيديا", { Wiki118.articles().probeTitle({ it.body }, { it.title }) }) { Wiki118Screen() },
             ScreenDef("wikt120", "ويكاموس", { Wikt120.words().firstOrNull()?.word ?: "" }) { Wikt120Screen() },
             ScreenDef("kbank", "بنك المعرفة", { KBank.manifest(); "الحديث" }) { ZadGlassPage { KBankScreen() } },
+            // 2026-12-12: **شاشة الأماكن** — الـ٥٣ كلهم (اللي على الخريطة واللي بلا دبوس) بآياتهم وأسبابهم،
+            // وفيها بحث. القايمة واحدة من الأصل المشحون، والأقسام للقراءة بس.
+            ScreenDef("places", "أماكن القرآن والسيرة", { KPlaces.listed().size.toString() }) { ZadGlassPage { PlacesScreen() } },
+            // 2026-12-12: **قصص القرآن** — ٤٢ موضوعًا و١١١ مقطعًا من `story_timeline_42.js`،
+            // والنوع (`story_kind`) على المقطع: الذكر والجدال والخطاب مش سرد.
+            ScreenDef("stories", "قصص القرآن", { StoryData.topics().size.toString() }) { ZadGlassPage { StoryTimelineScreen() } },
+            // 2026-12-12: **تفاصيل المكان** — صفحة بسكرول (ملخص · آيات بنصها · قصة · تفسير · مصادر).
+            ScreenDef("placeDetail", "تفاصيل المكان", { KPlaceContent.byId().size.toString() }) { ZadGlassPage { PlaceDetailScreen() } },
             ScreenDef("sirpop139", "سير وقصص", { Folk139.WARNING.take(20) }) { Folk139Screen() },
             ScreenDef("folkSira", "السير الشعبية", { FolkSira.available[0].name }) { FolkSiraScreen() },
             ScreenDef("aboutApp", "عن التطبيق", { AboutApp.versionLine }) { ZadGlassPage { AboutAppScreen(onOpen = { Nav.go(it, 1) }) } },

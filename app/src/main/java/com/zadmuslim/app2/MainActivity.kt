@@ -193,6 +193,12 @@ class MainActivity : ComponentActivity() {
         // never reach; it is now read on first use, once, from Assets.oiIndex.
         Assets.hijri = txtG("hijri.js"); Assets.events = txtG("events.js"); Assets.guide = txtG("guide.js")
         Assets.holidays = txtG("holidays_declared.js")
+        // 2026-12-12: **الخريطة كانت ميتة** — `Assets.kmap` ما كانش بيتحمّل في أي مكان، فـ`KMapData.parse("")`
+        // بترجّع فاضي و`KBankScreen` بتعرض «محتاجة ملف» بدل الخريطة. الأصل موجود في الشجرة (١٦٧٬٧٤٩ ب) وما كانش مربوط.
+        Assets.kmap = txtG("world_map.js")
+        Assets.places = txtG("places_all.js")
+        Assets.stories = txtG("story_timeline_42.js")
+        Assets.placeContent = txtG("places_content.js")
         BookPack.assetLoader = { p -> assetText(applicationContext, p, preferVol = true) }
         // 2026-12-12: الفهرس له سقفه (MAX_INDEX) مش سقف المحتوى: ملف مضغوط بحجم معروف، وسقف المحتوى
         // بيخنقه (المضغوط 6,288,606 والمتاح 8 ميجا) فأي نمو بسيط بيخلّي كل قراءة تترفض.

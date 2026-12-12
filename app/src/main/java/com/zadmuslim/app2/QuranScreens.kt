@@ -40,6 +40,50 @@ object Nav {
 }
 
 /**
+ * الآية اللي القارئ يفتح عليها — **حالة صريحة**، مش مزوّقة في `Nav.arg`.
+ *
+ * `Nav.arg` القارئ بياخده **رقم سورة** (`QuranScreens.kt:54`)، فحشر «سورة+آية» فيه كان هيكسر كل
+ * نداء `Nav.go("surah", n)` في الشجرة. [request] بيتحط قبل التنقّل، و[consume] بيقراه القارئ مرة
+ * واحدة ويفضّيه — ففتحة عادية بعدها بتبدأ من أول السورة زي ما كانت.
+ */
+object QuranOpen {
+    @Volatile private var pending: Int = 0
+
+    fun request(ayah: Int) { pending = if (ayah > 0) ayah else 0 }
+
+    /** بيقرا الطلب مرة واحدة ويفضّيه. */
+    fun consume(): Int {
+        val v = pending
+        pending = 0
+        return v
+    }
+}
+
+/**
+ * سورة + آية في رقم واحد — للاستخدام اللي لازم يبقى رقم واحد (رابط · حفظ · سجل).
+ * **مش بديل عن `Nav.arg`:** القارئ بيقرا `Nav.arg` كرقم سورة.
+ */
+fun ayahTarget(surah: Int, ayah: Int): Int = surah * 1000 + ayah
+
+/**
+ * فهرس أول آية ظاهرة في قايمة السورة: العنصر ٠ هو الترويسة، فالآية ١ عند الفهرس ١.
+ *
+ * **بلا طلب (٠) ⇒ ٠** = أول السورة، يعني السلوك القديم. والطلب بيتقصّ على عدد الآيات عشان
+ * `initialFirstVisibleItemIndex` ما يطلعش بره القايمة (كان بيقع عند فتح سورة بسورة محفوظة غلط).
+ */
+fun initialAyahIndex(requested: Int, verseCount: Int): Int =
+    if (verseCount <= 0) 0 else requested.coerceIn(0, verseCount)
+
+/** عكس [ayahTarget] — `null` لو الرقم مش سورة/آية صحيحة (سورة ١..١١٤ · آية ≥ ١). */
+fun decodeAyahTarget(t: Int): Pair<Int, Int>? {
+    if (t <= 0) return null
+    val surah = t / 1000
+    val ayah = t % 1000
+    if (surah !in 1..114 || ayah < 1) return null
+    return surah to ayah
+}
+
+/**
  * شاشة السورة — قارئة: أرضية مصمتة، صفر blur تحت النص (G33)، والخلفية والحركة من الـhost.
  *
  * اللي اتغيّر بالهوية: الترويسة بقت عنوان كبير بدور HEADLINE من سلّم الاتجاه، وسطر البيانات بدور CAPTION
@@ -63,9 +107,13 @@ fun SurahScreen() {
     var word by remember { mutableStateOf<String?>(null) }
     var wordAyah by remember { mutableIntStateOf(0) }
     LaunchedEffect(n) { Store.saveLastRead(n) }
-    val resume = Store.resume[n]
     // مساحة الصغط: اللمسة بتتحسب على أقرب آية بسماحية ١٠dp من التوكن، والصف بيفضل بارتفاعه المرئى (٢٨dp).
-    val ayahList = rememberLazyListState()
+    // **الفتح على آية محددة:** الخريطة وشاشة الأماكن بيحطوا الطلب في [QuranOpen] قبل `Nav.go`.
+    // من غير الطلب (٠) القارئ بيفتح من أول السورة زي ما كان — السلوك القديم ما اتغيّرش.
+    val startAyah = remember { QuranOpen.consume() }
+    val ayahList = rememberLazyListState(
+        initialFirstVisibleItemIndex = initialAyahIndex(startAyah, s.verses.size),
+    )
     // أول آية ظاهرة → Store.lastAyah. drop(1): أول انبعاث هو الموضع الابتدائي مش قراءة، فالسورة
     // اللي بتتفتح وبتتقفل على طول تفضل «مفيش آية» بدل ما تكتب «آية ١».
     LaunchedEffect(n, ayahList) {
@@ -186,7 +234,6 @@ fun SurahScreen() {
             word = null
         },
     )
-    @Suppress("UNUSED_VARIABLE") val r = resume
 }
 
 /**
