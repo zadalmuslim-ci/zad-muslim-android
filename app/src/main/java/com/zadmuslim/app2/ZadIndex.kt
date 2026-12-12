@@ -154,6 +154,21 @@ internal object ZadIndex {
         }
     }
 
+    /**
+     * «حدث في اليوم» و«الحقائق»: كل مدخل بمصدره، وكل نتيجة بترجع لشاشته.
+     *
+     * 2026-12-12 (قرار المالك): قبل كده الشاشتين كانوا بيدخلوا الفهرس بعنوانهم بس — يعني اللي بيدوّر
+     * على نص الحدث ما كانش يلاقيه. القايمة بتيجي من المحرّك لو محمّل، وإلا بتتفكّ من الأصل المشحون.
+     * **فاضي = عطل مسجَّل، مش صفر صامت**: لو الاتنين فشلوا بيتكتب سطر في ErrLog.
+     */
+    private fun dailyHits(out: MutableList<IndexHit>, src: Src, rows: List<Pair<String, String>>) {
+        if (rows.isEmpty()) {
+            ErrLog.log("IDX", "daily source empty: " + src.key)
+            return
+        }
+        for ((title, body) in rows) add(out, src, 1, title, body)
+    }
+
     /** بيبني الفهرس مرة واحدة. بينده من على IO مش من الـmain. */
     fun ensure(): List<IndexHit> {
         all?.let { return it }
@@ -177,6 +192,14 @@ internal object ZadIndex {
                     "asma" -> walk(Data.asma, src, 1, "", out, 0)
                     "cities" -> walk(Data.cities, src, 1, "", out, 0)
                     "riyad" -> walk(Data.riyad, src, 1, "", out, 0)
+                    "onthisday" -> {
+                        val rows = OnThisDay.all().ifEmpty { OnThisDay.parse(DataStore.txtG(OnThisDay.FILE) ?: "") }
+                        dailyHits(out, src, rows.map { it.title to it.text + " — المصدر: " + it.source + " " + it.sourceRef })
+                    }
+                    "facts" -> {
+                        val rows = DailyFacts.all().ifEmpty { DailyFacts.parse(DataStore.txtG(DailyFacts.FILE) ?: "") }
+                        dailyHits(out, src, rows.map { it.title to it.text + " — المصدر: " + it.source + " " + it.sourceRef })
+                    }
                     else -> walk(Data.content[src.key], src, 1, "", out, 0)
                 }
             }

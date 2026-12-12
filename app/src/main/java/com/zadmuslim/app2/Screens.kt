@@ -313,8 +313,8 @@ object Registry {
                 if (n > 0) ar(n) + " موضع" else "خزانة الأرقام"
             }) { ZadGlassPage { NumbersVaultScreen() } },
             // 2026-12-11: حدث اليوم والحقائق — البروب نص من الأصول المشحونة.
-            ScreenDef("onthisday", "حدث في مثل هذا اليوم", { OnThisDay.pickFor(AppClock.today())?.title ?: OnThisDay.EMPTY }) { ZadGlassPage { OnThisDayScreen() } },
-            ScreenDef("facts", "حقائق إسلامية وتاريخية", { DailyFacts.pick(AppClock.today())?.title ?: DailyFacts.EMPTY }) { ZadGlassPage { FactsScreen() } },
+            ScreenDef("onthisday", "حدث في مثل هذا اليوم", { OnThisDay.pickFor(AppClock.today())?.title ?: OnThisDay.EMPTY }, search = ScreenSearch("onthisday", "حدث في اليوم")) { ZadGlassPage { OnThisDayScreen() } },
+            ScreenDef("facts", "حقائق إسلامية وتاريخية", { DailyFacts.pick(AppClock.today())?.title ?: DailyFacts.EMPTY }, search = ScreenSearch("facts", "حقائق إسلامية")) { ZadGlassPage { FactsScreen() } },
             // أيقونة التطبيق: ١٠ بدائل + الأصلية، والـprobe اسم الأيقونة المختارة من الكتالوج (مش نص مكتوب).
             ScreenDef("appIcons", "أيقونة التطبيق", { AppIcons.labelOf(AppIcons.current) }) { ZadGlassPage { AppIconsScreen() } },
             ScreenDef("calendars", "التقويمات", { Coptic.monthName(Coptic.fromGregorian(AppClock.gregorianToday())[1]) }) { ZadGlassPage { CalendarsScreen() } },

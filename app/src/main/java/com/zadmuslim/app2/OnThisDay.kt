@@ -3,6 +3,7 @@ package com.zadmuslim.app2
 
 import com.zadmuslim.app2.ui.Pad
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -122,6 +123,9 @@ fun OnThisDayScreen() {
     val today = remember { AppClock.today() }
     val entries = remember { OnThisDay.load(ctx) }
     val e = remember(entries, today) { OnThisDay.pickFor(today) }
+    // 2026-12-12 (قرار المالك): المصدر بيفتح الكتاب. المسار بيتطابق مع عنوان شاشة مسجّلة؛ ولو مفيش
+    // مطابقة الزر ما بيظهرش أصلًا — مفيش رابط ميت ومفيش ضغطة ولا حاجة.
+    val bookId = remember(e) { e?.let { SourceBook.route(it.source, ZadIndex.titleRoutes()) } }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Pad.s16).testTag("onthisday")) {
         Text("حدث في مثل هذا اليوم", style = MaterialTheme.typography.titleLarge)
         Text(AppClock.fullLabel(today), style = MaterialTheme.typography.bodyMedium,
@@ -143,6 +147,10 @@ fun OnThisDayScreen() {
                 if (e.sourceRef.isNotEmpty())
                     Text(e.sourceRef, style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(top = Pad.s4).testTag("onthisday_ref"))
+                if (bookId != null)
+                    Text("افتح الكتاب: ${e.source}", style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.padding(top = Pad.s8).testTag("onthisday_open")
+                            .clickable { Nav.go(bookId, 1) })
             }
         }
         Text("التغطية: ${ar(OnThisDay.coverage())} يومًا من ${ar(OnThisDay.TOTAL_DAYS)}، و${ar(OnThisDay.count())} حدثًا مسجلًا.",

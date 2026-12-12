@@ -3,6 +3,7 @@ package com.zadmuslim.app2
 
 import com.zadmuslim.app2.ui.Pad
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -94,6 +95,8 @@ fun FactsScreen() {
     val facts = remember { DailyFacts.load(ctx) }
     var step by remember { mutableIntStateOf(0) }
     val f = remember(facts, today, step) { DailyFacts.pick(today, step) }
+    // 2026-12-12 (قرار المالك): المصدر بيفتح الكتاب — نفس قاعدة «حدث في اليوم»: مفيش مطابقة ⇒ مفيش زر.
+    val bookId = remember(f) { f?.let { SourceBook.route(it.source, ZadIndex.titleRoutes()) } }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Pad.s16).testTag("facts")) {
         Text("حقائق إسلامية وتاريخية", style = MaterialTheme.typography.titleLarge)
         Text(AppClock.fullLabel(today), style = MaterialTheme.typography.bodyMedium,
@@ -116,6 +119,10 @@ fun FactsScreen() {
                 if (f.sourceRef.isNotEmpty())
                     Text(f.sourceRef, style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(top = Pad.s4).testTag("facts_ref"))
+                if (bookId != null)
+                    Text("افتح الكتاب: ${f.source}", style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.padding(top = Pad.s8).testTag("facts_open")
+                            .clickable { Nav.go(bookId, 1) })
             }
         }
         ZadTextButton(onClick = { step += 1 }, modifier = Modifier.padding(top = Pad.s12).testTag("facts_next")) {
