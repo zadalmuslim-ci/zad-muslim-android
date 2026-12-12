@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""G125 — صفر تعريف خامل: كل تعريف علوي في `app/src/main` له مستهلك بره ملفه.
+"""G125 — صفر تعريف خامل: كل تعريف علوي في `app/src/main` **و`core/src/main`** له مستهلك بره ملفه.
+
+2026-12-12 (قرار main): السكوب كان `app/src/main` بس — ٢٧٦ ملف من ٣٢٧، يعني ٥١ ملف في `core/`
+**مش مقيس**، والبوابة بتقول «صفر خامل» على جزء وتقدّمه كإنه الكل. اتوسّع: ٩٥٠ → ١٠٤٧ تعريف.
 
 **ليه بوابة مش تست (قرار الأب 2026-12-11):** تست بينادي الملف **بيخلق** له مستهلك، فبيعدّي حتى لو
 التطبيق نفسه عمره ما بيوصله. البوابة بتقرا الشجرة زي ما هي، فبتقيس الاستعمال الحقيقي.
@@ -27,7 +30,7 @@ import re
 import sys
 
 GID = "G125"
-NAME = "صفر تعريف خامل — كل تعريف علوي في main له مستهلك بره ملفه"
+NAME = "صفر تعريف خامل — كل تعريف علوي في main وcore له مستهلك بره ملفه"
 
 DECL = re.compile(
     r'^(?:@[A-Za-z_][\w.]*(?:\([^)]*\))?\s*)*'
@@ -49,7 +52,13 @@ def strip_comments(t):
 
 
 def main_files(root):
-    return sorted(glob.glob(os.path.join(root, 'app', 'src', 'main', '**', '*.kt'), recursive=True))
+    """كل ملفات الكوتلن اللي بتتشحن: `app/src/main` **و`core/src/main`**.
+
+    2026-12-12: كان `app/src/main` بس. `core/` ٥١ ملف بتتشحن في الـAPK ومحدش كان بيقيس تعريفاتها،
+    فالبوابة كانت بتقول «صفر خامل» وهي شايفة ٢٧٦ من ٣٢٧.
+    """
+    return sorted(glob.glob(os.path.join(root, 'app', 'src', 'main', '**', '*.kt'), recursive=True) +
+                  glob.glob(os.path.join(root, 'core', 'src', 'main', '**', '*.kt'), recursive=True))
 
 
 def manifest_components(root):
@@ -98,7 +107,8 @@ def scan(root):
         for w in set(re.findall(r'[A-Za-z_]\w*', t)):
             index.setdefault(w, set()).add(p)
     tests = sorted(glob.glob(os.path.join(root, 'app', 'src', 'test', '**', '*.kt'), recursive=True) +
-                   glob.glob(os.path.join(root, 'app', 'src', 'androidTest', '**', '*.kt'), recursive=True))
+                   glob.glob(os.path.join(root, 'app', 'src', 'androidTest', '**', '*.kt'), recursive=True) +
+                   glob.glob(os.path.join(root, 'core', 'src', 'test', '**', '*.kt'), recursive=True))
     test_text = ''
     for tp in tests:
         try:
@@ -153,6 +163,50 @@ def _positive_control():
         _sh.rmtree(d, ignore_errors=True)
 
 
+def _negative_control():
+    """التحكّم السلبي: تعريف علوي **بلا أي إشارة** لازم يتحسب خامل.
+
+    ليه: كاناري G125 المزروع (`CanaryDead.kt` / `ZadPlantedDead125`) موجود، لكن البوابة مسجّلة في
+    `_REQUIRES_REAL_DATA` وبترجّع N/A على الشجرة المصنوعة **قبل** ما تقرا حاجة ⇒ الكاناري ده عمره ما
+    اتمسك. فالحكم على القاعدة كان بلا دليل في كل رن. التحكّم ده بيتنفّذ على أي شجرة، في كل تشغيل.
+    """
+    import shutil as _sh
+    import tempfile as _tf
+    d = _tf.mkdtemp()
+    try:
+        src = os.path.join(d, 'app', 'src', 'main', 'java', 'com', 'zadmuslim', 'app2')
+        os.makedirs(src, exist_ok=True)
+        open(os.path.join(src, 'ZadDead.kt'), 'w', encoding='utf-8').write(
+            'package com.zadmuslim.app2\n\nobject ZadDeadCanary { fun go(): Int = 1 }\n')
+        open(os.path.join(src, 'ZadAlive.kt'), 'w', encoding='utf-8').write(
+            'package com.zadmuslim.app2\n\nobject ZadAliveCaller { fun a(): Int = 1 }\n')
+        open(os.path.join(src, 'ZadAliveUser.kt'), 'w', encoding='utf-8').write(
+            'package com.zadmuslim.app2\n\nfun zadAliveUser(): Int = ZadAliveCaller.a()\n')
+        # 2026-12-12: نفس الحالة جوّه `core/` — عشان توسيع السكوب يبقى له دليل بيتنفّذ كل رن،
+        # مش مجرد رقم اتغيّر مرة واحدة في تقرير.
+        core = os.path.join(d, 'core', 'src', 'main', 'kotlin', 'zadcore')
+        os.makedirs(core, exist_ok=True)
+        open(os.path.join(core, 'ZadDeadCore.kt'), 'w', encoding='utf-8').write(
+            'package zadcore\n\nobject ZadDeadCoreCanary { fun go(): Int = 1 }\n')
+        open(os.path.join(core, 'ZadAliveCore.kt'), 'w', encoding='utf-8').write(
+            'package zadcore\n\nobject ZadAliveCoreCaller { fun a(): Int = 1 }\n')
+        open(os.path.join(src, 'ZadAliveCoreUser.kt'), 'w', encoding='utf-8').write(
+            'package com.zadmuslim.app2\n\nfun zadAliveCoreUser(): Int = zadcore.ZadAliveCoreCaller.a()\n')
+        r = scan(d)
+        dead = [x[2] for x in (r['dead'] if r else [])]
+        got_dead = 'ZadDeadCanary' in dead
+        got_alive = 'ZadAliveCaller' not in dead
+        got_core_dead = 'ZadDeadCoreCanary' in dead
+        got_core_alive = 'ZadAliveCoreCaller' not in dead
+        return (got_dead and got_alive and got_core_dead and got_core_alive,
+                'app: بلا مستهلك اتحسب خامل=%s · المستهلك مااتحسبش=%s || core: بلا مستهلك=%s · المستهلك=%s'
+                % (got_dead, got_alive, got_core_dead, got_core_alive))
+    except Exception as e:  # noqa: BLE001
+        return False, 'التحكّم وقع: %s: %s' % (type(e).__name__, str(e)[:120])
+    finally:
+        _sh.rmtree(d, ignore_errors=True)
+
+
 def gate_reach(root):
     import gate_common as _gc
     if _gc.is_synthetic():
@@ -161,9 +215,12 @@ def gate_reach(root):
     if not _ctl:
         return False, ('عيب في البوابة نفسها: كلاس مزروع بيتنادى مؤهّل من ملف تاني (نفس الپاكدج، بلا import) '
                        'واتحسب خامل — الكاشف مش شايف المراجع المؤهّلة (%s)' % (_ctl_why,))
+    _neg, _neg_why = _negative_control()
+    if not _neg:
+        return False, ('التحكّم السلبي وقع — البوابة مش بتعدّ التعريف بلا مستهلك: %s' % (_neg_why,))
     r = scan(root)
     if r is None:
-        return False, 'مفيش ملفات Kotlin تحت app/src/main — البوابة مش شايفة حاجة (FAIL مش PASS)'
+        return False, 'مفيش ملفات Kotlin تحت app/src/main — البوابة مش شايفة حاجة (FAIL مش PASS)' 
     dead = r['dead']
     names = ' · '.join('%s:%s %s' % (d[0].split('/')[-1], d[1], d[2]) for d in dead[:20])
     if dead:
@@ -171,8 +228,8 @@ def gate_reach(root):
                        (r['declared'], r['declared'] - len(dead), len(dead), names))
     if r['declared'] == 0:
         return False, 'تعريفات=0 — عدّاد صفر مش PASS'
-    return True, ('تعريفات=%d كلها لها مستهلك · مستثنى بقاعدة=%d · ملفات=%d · خامل=0' %
-                  (r['declared'], r['exempt'], r['files']))
+    return True, ('تعريفات=%d كلها لها مستهلك · مستثنى بقاعدة=%d · ملفات=%d · خامل=0 · تحكّم سلبي: %s' %
+                  (r['declared'], r['exempt'], r['files'], _neg_why))
 
 
 GATES = [(GID, NAME, gate_reach)]

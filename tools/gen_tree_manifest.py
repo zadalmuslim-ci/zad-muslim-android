@@ -53,11 +53,55 @@ def walk(root, exclude):
     return out
 
 
+def list_files(root, exclude):
+    """ملفات الشجرة اللي **هتتشحن** — من git مش من القرص.
+
+    العطل اللي ولّد الدالة (2026-12-12، مقاس في رن 48966366768): المانيفست كان بيتولد من `os.walk`،
+    فملف رفض متروك (`*.rej`) **متجاهَل في git** دخل المانيفست ببصمته. الشجرة اللي الـCI بيشيك آوت
+    مش فيها الملف ده ⇒ G58 حمرت بـ«2594 -> 2593 سطر»، والأسوأ: المانيفست كان بيوثّق ملفًا مش هيتشحن.
+    `git status` النضيف مش دليل على شجرة نضيفة. المصدر بقى `git ls-files`: اللي متتبَّع بس،
+    وده بالظبط اللي بيتشحن. لو المجلد مش مستودع git (شجرة الاختبار المصنوعة) بنرجع لـos.walk.
+    """
+    import subprocess
+    try:
+        top = subprocess.run(["git", "-C", root, "rev-parse", "--show-toplevel"],
+                             capture_output=True, text=True, check=True).stdout.strip()
+    except Exception:
+        top = ""
+    if not top:
+        return walk(root, exclude)
+    try:
+        raw = subprocess.run(["git", "-C", top, "ls-files", "-z"],
+                             capture_output=True, check=True).stdout.decode("utf-8", "replace")
+    except Exception:
+        return walk(root, exclude)
+    pref = os.path.relpath(os.path.abspath(root), top).replace(os.sep, "/")
+    if pref == ".":
+        pref = ""
+    out = []
+    for rel in raw.split("\0"):
+        if not rel:
+            continue
+        if pref:
+            if not rel.startswith(pref + "/"):
+                continue
+            rel = rel[len(pref) + 1:]
+        parts = rel.split("/")
+        if any(p in exclude for p in parts[:-1]):
+            continue
+        full = os.path.join(root, rel)
+        if os.path.islink(full) or not os.path.isfile(full):
+            continue
+        out.append((rel, full))
+    out.sort()
+    return out
+
+
 def render(root, exclude, self_path=None):
     # The manifest is not a row in itself: its own hash would be the hash of the previous version,
     # so --check could never come back in step. Excluded, and said out loud here.
     self_abs = os.path.abspath(self_path) if self_path else None
-    rows = [('%s' % rel, sha(full)) for rel, full in walk(root, exclude)
+    rows = [('%s' % rel, sha(full)) for rel, full in list_files(root, exclude)
             if os.path.abspath(full) != self_abs]
     rows.sort()
     return ''.join('%s  ./%s\n' % (h, rel) for rel, h in rows)
