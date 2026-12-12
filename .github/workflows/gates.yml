@@ -68,6 +68,10 @@ jobs:
           echo "GATES_EXIT=$rc" | tee -a "$RUNNER_TEMP/gates.log"
           exit $rc
 
+      # 2026-12-12: العدّاد التالت — كل كتاب في الشجرة له اسم معروض. ١٩ كتابًا دخلوا بلا مفتاح في جدول
+      # الأسماء، وأسماء تانية كانت شايلة «— نسخة الشاملة ١٦٨١» من المصدر.
+      - name: Every book has a display name
+        run: python3 tools/gate_names_cover.py .
       - name: Upload the gate log
         if: always()
         uses: actions/upload-artifact@v4
