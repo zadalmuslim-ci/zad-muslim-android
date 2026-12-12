@@ -134,6 +134,32 @@ jobs:
             || python3 -m pip install --quiet cryptography 2>/dev/null || true
           python3 tools/zpk_unseal.py --keys-bin app/src/main/assets/keys.bin \
             --from-pin "$RELEASE_CERT_PIN" --to-pin "$CI_CERT_SHA" --out app/src/debug/assets/keys.bin
+      # 2026-12-12 (P0 · مقيس): اللف بيكتب نسخة جديدة في `app/src/debug/assets`، وبصمة `keys.bin` في
+      # `Integrity.kt` فاضلة بصمة نسخة `src/main`. النتيجة في الـAPK المبني: dex بيثبت `8cb43a07…`
+      # والملف المشحون `57a5078f…` (٦٥٨ بايت الاتنين) ⇒ `restoreStreaming` بيرجّع ٢ ⇒
+      # «تعذّر إصلاح ١ ملف بيانات… أعد تثبيت التطبيق» **كل إقلاع**. نفس الإصلاح اللي في `ci-apk.yml`،
+      # و`ci.yml` بيقرا الـdex من نفس الملف ده. القاعدة: اللي بيلفّ الملف لازم يثبّت بصمته.
+      - name: Re-pin keys.bin after the re-wrap (the dex and the asset must agree)
+        run: |
+          set -euo pipefail
+          K=app/src/debug/assets/keys.bin
+          H=$(sha256sum "$K" | cut -d' ' -f1)
+          S=$(stat -c%s "$K")
+          echo "REWRAPPED_KEYS_BIN=$H $S"
+          python3 - "$H" "$S" <<'PY'
+          import re, sys
+          h, s = sys.argv[1], sys.argv[2]
+          p = 'app/src/main/java/com/zadmuslim/app2/Integrity.kt'
+          t = open(p, encoding='utf-8').read()
+          new, n = re.subn(r'"keys\.bin" to Pair\("[0-9a-f]{64}", \d+L\)',
+                           '"keys.bin" to Pair("%s", %sL)' % (h, s), t)
+          assert n == 1, 'keys.bin pin not found in Integrity.kt (%d)' % n
+          open(p, 'w', encoding='utf-8').write(new)
+          print('repinned keys.bin ->', h, s)
+          PY
+          # الحارس: البصمة في dex لازم تساوي الملف المشحون، وإلا الرن يفشل هنا مش عند المستخدم.
+          grep -q "$H" app/src/main/java/com/zadmuslim/app2/Integrity.kt || {
+            echo "::error::keys.bin repin did not land in Integrity.kt"; exit 1; }
       # 2026-12-12: التستات اتشالت من هنا بقرار المالك. `:zpk:test` كان بيشتغل مرتين في الدفع الواحد (هنا وفي
       # `ci.yml`)، و`ci_summary` هنا كان بيقرا نتايج `:app:testDebugUnitTest` اللي **عمرها ما اشتغلت في الـjob ده** —
       # يعني كان بيبلّغ عن مجلد فاضي. `:app:testDebugUnitTest` مكانه `ci.yml` بس؛ هنا بقى build + حجم الـAPK.
@@ -275,6 +301,25 @@ jobs:
           python3 tools/gate_search_text.py --docs build/search_index/docs.tsv \
             --idx build/search_index/oi_search.idx.gz \
             --keys app/src/main/assets/zsi_keys.tsv
+
+      # 2026-12-12 (P0 · قرار main): نفس بوابة `KEYS-BIN-MATCHES-THE-DEX` اللي في `ci-apk.yml`، بس على
+      # مسار التسليم. `verify.yml` هو اللي بيبني الـAPK اللي بيتسلّم، وما كانش فيه أي فحص للـ`keys.bin`
+      # **من جوه الـAPK** — فالعيب المقيس (dex بيثبت `8cb43a07…` والملف المشحون `57a5078f…`) عدّى هنا
+      # وظهر للمستخدم كـ«تعذّر إصلاح ١ ملف بيانات» كل إقلاع. الملف من جوه الـAPK، مش من الشجرة.
+      - name: Gate KEYS-BIN-MATCHES-THE-DEX (من جوه الـAPK)
+        run: |
+          set -euo pipefail
+          APK="$(ls app/build/outputs/apk/debug/*.apk | head -1)"
+          H=$(unzip -p "$APK" assets/keys.bin | sha256sum | cut -d' ' -f1)
+          P=$(grep -o '"keys\.bin" to Pair("[0-9a-f]*"' app/src/main/java/com/zadmuslim/app2/Integrity.kt | grep -o '[0-9a-f]\{64\}')
+          echo "APK_KEYS_BIN=$H"
+          echo "DEX_PIN=$P"
+          if [ -z "$P" ]; then echo "::error::مفيش بصمة keys.bin في Integrity.kt"; exit 1; fi
+          if [ "$H" != "$P" ]; then
+            echo "::error::keys.bin في الـAPK مش مطابق للبصمة في dex — كل إقلاع هيقول «تعذّر إصلاح ١ ملف بيانات»"
+            exit 1
+          fi
+          echo "KEYS-BIN-MATCHES-THE-DEX: OK"
 
       # 2026-12-12 (main): آرتفاكتات الـVerify كانت `verify-debug-apk` و`verify-gates-log` وبس —
       # **صفر XML**، فمستحيل حد يعرف كام تست اتشغّل. الرفع ده `if: always()` عشان لو التستات فشلت
