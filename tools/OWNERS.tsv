@@ -58,3 +58,5 @@ zad_unit_test_cp.txt	struct
 SOURCES.md	content	مرجع الأصول — المحتوى بيملكه
 tools/gate/gate_sources_pin.py	ci	بوابة تثبيت الأصول
 tools/gate_cities.py	ci	بوابة المدن
+corpus/archive/	content	أرشيف المصادر الخام — مرجع التنقية، مش بيتشحن في الـAPK
+testdata/	content	مراجع التستات (manifest الحزمة)

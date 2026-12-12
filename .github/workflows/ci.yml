@@ -66,6 +66,40 @@ jobs:
             core/build/reports/tests/test/
           if-no-files-found: ignore
 
+  # 2026-12-12 (قرار المالك): الحزمة المرجعية (٣٣٩٬١٣٢٬٥٠٩ بايت) مكانها **Release asset** على تاج `corpus-v1`
+  # في نفس الريبو. الـworkflow بينزّلها بـGITHUB_TOKEN (مفيش سر زيادة)، **ويقيسها قبل أي gradle**،
+  # والـpin في CorpusImport.kt هو المصدر الوحيد للحقيقة. سبب البوابة: باك ٢٩١ ميجا قديم عدّى كل التستات
+  # وطلع كتاب غلط للمستخدم — عيب بيعدّي كل حاجة إلا الفحص ده.
+  corpus-pin:
+    name: "بصمة الحزمة (الـpin هو الحكم)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the corpus asset from release tag corpus-v1
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p final_pack
+          if ! gh release download corpus-v1 --pattern 'zad_corpus.pack' --dir final_pack --clobber; then
+            echo "::error::الحزمة مش موجودة كـasset باسم zad_corpus.pack على التاج corpus-v1 — البوابة ما تقدرش تقيس حاجة، وده أحمر مش «مفيش نتيجة»"
+            exit 1
+          fi
+          ls -l final_pack/
+      - name: Measure it against CorpusImport.kt before any gradle
+        run: python3 tools/gate_corpus_pin.py final_pack/zad_corpus.pack app/src/main/java/com/zadmuslim/app2/CorpusImport.kt
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: :app:verifyCorpusSha (the build's own check, run on every push)
+        env:
+          ZAD_CORPUS: ${{ github.workspace }}/final_pack/zad_corpus.pack
+        run: gradle :app:verifyCorpusSha --no-daemon --stacktrace
+
   app-unit-tests:
     name: ":app:testDebugUnitTest (Robolectric)"
     runs-on: ubuntu-latest

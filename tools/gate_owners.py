@@ -95,7 +95,13 @@ def gate_owners(root):
         return False, "%s مش موجود أو فاضي — مفيش خريطة ملكية تتقاس (FAIL مش PASS)" % OWNERS
     bad = []
     if r["unowned"]:
-        bad.append("بلا مالك=%d (%s)" % (len(r["unowned"]), " · ".join(r["unowned"][:8])))
+        # 2026-12-12 (قرار المالك): الملكية بتتشتق من بادئة المسار (مجلد → موديول → مالك)، مش بتتكتب ملف ملف.
+        # فالتقرير بيقول **أنهي مجلدات** بلا تعيين — قايمة مجلدات تنفع تتعالج، و١٢٣ سطر ملفات لأ.
+        import collections as _c
+        folders = _c.Counter("/".join(f.split("/")[:2]) + "/" if "/" in f else f for f in r["unowned"])
+        bad.append("بلا مالك=%d في %d مجلد بلا تعيين: %s" % (
+            len(r["unowned"]), len(folders),
+            " · ".join("%s(%d)" % (k, v) for k, v in folders.most_common(8))))
     if r["bad_owner"]:
         bad.append("مالك غير مسموح=%d (%s)" % (len(r["bad_owner"]),
                    " · ".join("%s→%s" % x for x in r["bad_owner"][:5])))

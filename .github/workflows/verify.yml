@@ -92,6 +92,12 @@ jobs:
             echo "DEBUG_APK=$APK BYTES=$(stat -c%s "$APK")" | tee -a build.log
             python3 tools/apk_assets_report.py "$APK" | tee -a build.log
           fi
+          # 2026-12-12: الـjob اسمه «APK» وطلع أرتيفاكت ٥٬١١٨ بايت فيه build.log بس — أحمر بيبان أخضر بالعكس.
+          # مفيش APK ⇒ الرن يفشل، مش يعدّي على أمل إن ci_summary تلقطه.
+          if ! ls app/build/outputs/apk/debug/*.apk >/dev/null 2>&1; then
+            echo "::error::مفيش APK في app/build/outputs/apk/debug — الـjob ده اسمه APK build ولازم يطلع APK"
+            rc=1
+          fi
           echo "BUILD_EXIT=$rc" | tee -a build.log
           # 2026-12-11: الخطوة كانت بترجع 0 دايمًا، فالـjob بيطلع «success» وهو مش بيكومبايل،
           # وإشارة الكومبايل الحقيقية كانت بتضيع. دلوقتي الفشل بيطلع فشل.
@@ -104,7 +110,7 @@ jobs:
           path: |
             build.log
             app/build/outputs/apk/debug/*.apk
-          if-no-files-found: warn
+          if-no-files-found: error
 
   gates:
     name: "tools/gates.py"

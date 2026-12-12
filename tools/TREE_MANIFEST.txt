@@ -1,9 +1,9 @@
 628e331cf7fa98a0ed5bce7e39f0c238ec7fbeb16f1651852bb9c73075832a44  ./.github/workflows/ci-apk.yml
-dea1b5c7f5f754132e193954dec8715b634eca4c0b1790e77ec34c2ac854a29d  ./.github/workflows/ci.yml
+8aabc699016039fda2c722de04462eb686a58d8bc9664cb3449c498cc4043d40  ./.github/workflows/ci.yml
 572bba8472d4bdaccaab8667b35dc4263aa3c59a3f784a1177e82b8e7ad132e1  ./.github/workflows/deliver.yml
 f7bbcd3b95b182a2aa74952b5666a7ee45139bca03d0d8f3c65fb4e5c9a73b27  ./.github/workflows/emulator-matrix.yml
 49c010c0cf20a97bc103886afaaec294d78581480f8ca1db55abf4bb9ac17fae  ./.github/workflows/emulator.yml
-f0c919be6a2a00368bfd1a01af922baca976761f67a2012590eb516e5d33d631  ./.github/workflows/gates.yml
+12f9cdba5ec8e34abda9d3f035e131814a8fb7a795974979614eb5953c751aab  ./.github/workflows/gates.yml
 c17818f5259bbfab83527a3356ab226999fde85cdac440e6b23837f6eec12269  ./.github/workflows/measures.yml
 f7a56b4d4571d284c19fc3d75f6790a7c3ed614b59c6af8709c5a2dccefe29ec  ./.github/workflows/motion.yml
 a29fb9b469fea72b03ef16194649aa25ad02c19d0c439a2dd9ba89b516d24c45  ./.github/workflows/mushaf-pack.yml
@@ -11,8 +11,8 @@ a29fb9b469fea72b03ef16194649aa25ad02c19d0c439a2dd9ba89b516d24c45  ./.github/work
 56640a62f81b3d709ca97b9e406011aa129e29a0d91b765a085074ed0bdca0c9  ./.github/workflows/search-index.yml
 edf58b92ec0796dd2322316ef8cde13a928849f1a52971f0803475a84304312f  ./.github/workflows/single-test.yml
 81870da645e4a62e30f9711e177e79e4e6238d3523665e48f4bbdf16892faaa9  ./.github/workflows/spell-report.yml
-22a5bd7d14cda4e980edb5e691491f4f328ace10b257532de024ec86f4409f47  ./.github/workflows/ui-audit.yml
-151464019f94236aabede71a622a0037fd3e313f7655e76d3b8bb9e4192f0cd9  ./.github/workflows/verify.yml
+a49379be2dea02793961a9ad666e471233201f27326841bd6c8126d4348365e7  ./.github/workflows/ui-audit.yml
+b9d550e9048f99cdc701151b0459627f87701776e6c8787ade8daf633b4f7511  ./.github/workflows/verify.yml
 eb8eb9c6b889788454f0b75726e939ff9a3e182994ab694a2a6b7ff24f8794e9  ./.gitignore
 ad15943a906488675ce71ade4a92f97036dd26fd6df32e8114433523645d78c5  ./ASSETS_SIZES.txt
 40aec773e3780cbe88d5ee27682ab0c411ec93799e5f291aaad6a7f8ea5a192f  ./LIMITS.md
@@ -1591,13 +1591,14 @@ fe3d599b3674afc538e6a702e4ade4a8c421ccbe444b260eaf73a3803207967d  ./tools/CATALO
 7b89db481fdf4de923188790a0e739a61621e2e61ee3bd348a42d78fd126806d  ./tools/CapExp2.kt
 71a6acdaea8ad8df260e76f17225dac08a8d854d538b0617a458ed60f1999619  ./tools/CombinedGold.kt
 af81229d34a66e5819fd10c93fdd2f2d768cf87c42c7b34968775aadd12bb19e  ./tools/DECISIONS.tsv
-11ff02fd3e40f27e30dcd6a4b2e8fe6bcfc11f2c344dbb6df576f2fc5bceec06  ./tools/DEFECTS.tsv
+2ecc5d14e331196fcbe647939ee4c46f8255419b05ce6cc6ff5b09c9e0b22381  ./tools/DEFECTS.tsv
 d340b9e1e26344918ae0972a221e35a88e13fe4a905c05a5a19d1c3c8b475e3a  ./tools/DRAWABLE_RESERVED.txt
 0abf9f4b137a8e2c485ff136cffb68fdaa78188e1cb604e8fb8460d42a6e149a  ./tools/G82_SPEC.md
 b668602d1c69d6f55629ea984135358284c0f9f362996c62571ea5df2510123f  ./tools/G85_EXCEPTIONS.tsv
 53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3  ./tools/GOLDEN_BASELINE.txt
 7e93542b55d8a8f4847ef37cc00cef74a412ed6978076f7b01f3ea2751742fe0  ./tools/HARMONY_MODULES.tsv
 be0d25720c68e17c81a6010b642ffc15311aa4b9b5369093bff7ba1258fd09b4  ./tools/ICON_PNG_BASELINE.txt
+480ffeee7a50b27a7e7613f7703e090753f105b652ccc354b7ce4aa502b95c6d  ./tools/IDX_PARTS_BASELINE.tsv
 2eed1407a3c1032c6a8194ead04c87d980b41d18306b42f6a0194eca20e3a4c5  ./tools/INTEGRATION_BASELINE.tsv
 984e35e8ccc91df09b2036f56f3ac2de90cb86308810927150959759f0479a52  ./tools/INTEGRATION_MAP.tsv
 cb4022467ffcb1a0efdbe3f170facd8e38faa6077fb939698e3c20ccb09ae6d2  ./tools/INTERACTION.txt
@@ -1671,7 +1672,8 @@ db799ecada4d6cffdb4b1b6fddf901d740b5a4a9dab09f57b901602a84870cf8  ./tools/calend
 6d74dcff38d33e5a37c7d8b93fd67ef5060652698540cb874414e5850ddee364  ./tools/calendar_ref.py
 e4af03c70496a3a584e088a94394e955df15c4708bfab986647b6bce49250eb1  ./tools/calendar_ref/CalendarRef.kt
 9ae32aba9a6e7baaf4d1a9a6ffca3fbfe5b84243b346bc4881936839c0dc989f  ./tools/catalogue_probe.py
-a8f61b7112f80f83765eddfa3f9365a341d398a6480b7d94d328c933ec0518c2  ./tools/ci_summary.py
+482c69555170a5f5f8335fc995269bf3c020af455c029fd8f48f02a3f80a7899  ./tools/ci_guard_exclude.py
+0cb9d863d68ea8c9ebfd00c548b88e041ecbda0aadf668b89ba38f3a79d65204  ./tools/ci_summary.py
 e42aa5b23afd1c00f385d078ac53aac597466e2dd773664dfb82e0625ce94a31  ./tools/close_stage.sh
 56c95da993eb97234118a179e12bc6de00f1960515024dbdcaf221f4ad2d7627  ./tools/comment-sensitive-tests.tsv
 01db1af647e2641f1ecbd9ad42dfa9160d50db5f05fe7fafb059f129bc8fa64d  ./tools/comment-sensitive-verdicts.tsv
@@ -1732,6 +1734,7 @@ c1d22528abfdf853581fada5c25e50cdbc896d5c43549949945b12c7d642312c  ./tools/gate_b
 bba49e5462fc5b645cbdcc0a5d3bdf4922f27e4e64d10fdd8266157d38373ff1  ./tools/gate_cities.py
 1543d15a7b5f99c5c849e88c1d6d01d5616a619fc7dd3e2607ad5fd6de0584d9  ./tools/gate_compose_state.py
 9beb52115f4fcdda906a760cd8985af2a08d03193a8fc99fd1f871e001f95a9f  ./tools/gate_drawable_refs.py
+8401c59eae2bd9cc0247320d582f9e63f101a183c628fa7667faf8e23dd6e7dd  ./tools/gate_idx_parts.py
 303c4f2936d8ba0d61113bb12c23c469634a2fd22a69fd4dc104b1ff7135319d  ./tools/gate_manifest_shadow.py
 2314cb77cc3a28d7d9f836208c7f4e6799aaefe1bbf0539c649e8993a686b88a  ./tools/gate_mushaf_manifest.py
 a3f5cf76f5c0ea086aa79ba09e330bd6e60612bc8b1e388ff9118da73820d2bc  ./tools/gate_owners.py
@@ -1742,7 +1745,7 @@ fd9cdec0478bc48bf1af5850542a59d5fcbf934cec5ddc56c370e5fe1efb49d4  ./tools/gate_r
 4c03baee5a86417528de45c602c4208c5e4f81ea0da6e2ac0c338acaf256f4c8  ./tools/gate_screens_snap.py
 d90d9048fa4febdd1d2ba6098a1eac4164fc574e42b3a5f0ef2e4f715a3f8a3f  ./tools/gate_snap_keys.py
 47bfe97ce7244a2eadc379612d85527f73181497fa3e62a7ddba930f93bfdb75  ./tools/gate_theme_fields.py
-26ee0e2acff91265ff7b0883e47933c1e29767acdbd63312d94701f5a0b1fd15  ./tools/gates.py
+c51621ee20d8a3596c2fd834d49aa7a175dab487c9f1eeaac09cc440b58d5e6d  ./tools/gates.py
 b022bc25505a8dee890e0fcf64d5a17fbd23796bee23f17fc7133465bc65710a  ./tools/gen_app_icons.py
 3c641aa396744a28907f04e3ab0e471264f66d79a510e291fb9e88e489951120  ./tools/gen_catalogue.py
 a66a0e8e15e6f2f66b172e1db7075d4df5db1418426945a7767b98c61957ba5e  ./tools/gen_packs_manifest.py
