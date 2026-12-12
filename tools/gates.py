@@ -7284,6 +7284,18 @@ GATES.append(("G143", "صفر ملف فاضي/تالف في الأصول (٠ ب�
 
 # ===== عدّادات التنقّل (2026-12-12 · قرار main): G160 اتشالت كاسم، والعدّادات دخلت سطر G97 =====
 # المصدر واحد: tools/gate_nav_targets.py (دالة counts). مفيش بوابة بتعيد الحساب.
+# ===== G146: أصل الشاشة (2026-12-12 · قرار main) — ملف مستقل tools/gate_screen_origin.py =====
+# G83 اتضيّقت على ScreenDef؛ البوابة دي بتقفل الباب التاني: مفيش شاشة يدوية بره ScreenDef،
+# والعدد ما ينقصش من غير سجل، وكل GenEntry لها probe.
+import gate_screen_origin as _g146
+GATES.append(("G146", _g146.NAME, _g146.gate))
+# 2026-12-12: الپاتش جم بلا كاناري، وR21 بيفشل أي بوابة مسجّلة بلا كاناري («ما ينفعش نعرف لو بتكشف»).
+# الكاناري بيزرع شاشة يدوية زيادة فوق أرضية مسجّلة عند صفر ⇒ البوابة لازم تحمر بسبب الزيادة نفسها.
+CANARY["G146"] = ("__files__", [
+    ("app/src/main/java/com/zadmuslim/app2/Ghost.kt", 'val x = ScreenDef("ghost")\n'),
+    ("tools/SCREENDEF_BASELINE.txt", "# baseline\n0\n"),
+    ("app/src/main/java/com/zadmuslim/app2/Gen713.kt", 'val g = GenEntry("g1", 1, "probe")\n'),
+])
 import gate_nav_targets as _nav
 # كاناري G141: كتالوج مزيف باسم تاني ⇒ البوابة لازم تحمر.
 CANARY["G141"] = ("__files__", [("app/src/main/java/com/zadmuslim/app2/ThemeCatalogueFake.kt", """package com.zadmuslim.app2
@@ -7306,9 +7318,11 @@ GATES.append(("G145", "صفحة السورة: ١١٤/١١٤ بآياتها وت�
 
 # 2026-12-12 (قرار main): التاج اتكتب `testTag(tag + "_share")` والبوابة بتدوّر على `cs_share`
 # ⇒ «دليل ميت» على ميزة حيّة. أي مقارنة نص حرفي في كوتلن ممكن تتغش بالتجميع.
-import gate_no_composed_tags as _g146
-GATES.append(("G146", "صفر نص حرفي متجمّع في تاج/مسار (بوابة بتقارن نص حرفي لازم تلاقيه)", _g146.gate_no_composed_tags))
-CANARY["G146"] = ("__files__", [
+# 2026-12-12: الپاتش g146-screen-origin سجّل بوابته باسم G146 كمان (سطر 7291)، فالمعرّف كان
+# مكرّرًا وR21 بيمسكه. الپاتش بتاع وكيل الدمج وسايبه زي ما هو، وبوابتي بقت G147.
+import gate_no_composed_tags as _g146c
+GATES.append(("G147", "صفر نص حرفي متجمّع في تاج/مسار (بوابة بتقارن نص حرفي لازم تلاقيه)", _g146c.gate_no_composed_tags))
+CANARY["G147"] = ("__files__", [
     ("app/src/main/java/pkg/T.kt",
      "package pkg\nval t = testTag(\"a\" + \"b\")\n"),
 ])

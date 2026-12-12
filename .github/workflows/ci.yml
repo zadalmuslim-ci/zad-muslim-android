@@ -396,11 +396,19 @@ jobs:
 
       # 2026-12-12 (قرار main): التاج اتكتب `testTag(tag + "_share")` والبوابة بتدوّر على `cs_share`
       # ⇒ «دليل ميت» على ميزة حيّة. أي مقارنة نص حرفي في كوتلن ممكن تتغش بالتجميع.
-      - name: Gate G146 — no literal string split across a tag/route
+      # 2026-12-12: البوابة دي بقت G147 — الپاتش g146-screen-origin خد الرقم G146 لبوابة أصل الشاشة.
+      - name: Gate G147 — no literal string split across a tag/route
         run: |
           set -euo pipefail
           python3 tools/gate_no_composed_tags.py --selftest
           python3 tools/gate_no_composed_tags.py --root .
+
+      # 2026-12-12: G146 — أصل الشاشة. العدد مسقوف في tools/SCREENDEF_BASELINE.txt، والزيادة
+      # والنزول الاتنين FAIL، وكل GenEntry لازم probe غير فاضي.
+      - name: Gate G146 — every manual screen is a ScreenDef, and the count is capped
+        run: |
+          set -euo pipefail
+          python3 tools/gate_screen_origin.py .
 
       # 2026-12-12 (قرار main): جرد الميزات **مولَّد من الكود**. كل ميزة بتعلن نفسها في سطر تعليق
       # واحد (`// @feature …`). `feature_registry.tsv` هو الملف المولَّد الوحيد؛

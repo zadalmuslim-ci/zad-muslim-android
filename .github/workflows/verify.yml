@@ -139,6 +139,16 @@ jobs:
           if [ -n "$APK" ]; then
             echo "DEBUG_APK=$APK BYTES=$(stat -c%s "$APK")" | tee -a build.log
             python3 tools/apk_assets_report.py "$APK" | tee -a build.log
+            # 2026-12-12 (قرار main): مفتاح الإصدار الحقيقي مش بيدخل أي رَنَر. الـCI بيوقّع بمفتاح
+            # الـdebug اللي Gradle بيولّده، والنسخة قابلة للتثبيت. البصمة بتتسجّل عشان نعرف **مين وقّع**
+            # النسخة اللي بتتسلّم — والبصمة مش سر.
+            AS="$(ls "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)"
+            if [ -n "$AS" ]; then
+              "$AS" verify --print-certs "$APK" 2>&1 | tee -a build.log || echo "APKSIGNER=FAIL" | tee -a build.log
+              echo "SIGNER_SHA256=$("$AS" verify --print-certs "$APK" 2>/dev/null | grep -m1 'SHA-256 digest' | sed 's/.*: //')" | tee -a build.log
+            else
+              echo "APKSIGNER=NOT_FOUND — البصمة مش مسجّلة" | tee -a build.log
+            fi
           fi
           # 2026-12-12: الـjob اسمه «APK» وطلع أرتيفاكت ٥٬١١٨ بايت فيه build.log بس — أحمر بيبان أخضر بالعكس.
           # مفيش APK ⇒ الرن يفشل، مش يعدّي على أمل إن ci_summary تلقطه.
