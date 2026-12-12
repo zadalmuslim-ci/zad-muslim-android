@@ -391,11 +391,7 @@ fun App(quran: List<Surah>) {
                         ContentNotReadyLine { Nav.target = "selfcheck" }
                         // بند M4: الرئيسية بقت شاشة مستقلة (HomeScreen.kt) بنفس خلفية السمة وزجاجها وأيقوناتها،
                         // بدل قائمة أسماء سادة. التاجات home_line وhome_<id> محفوظة زى ما التستات متوقعة.
-                        // 2026-12-12 (قرار المالك): الرئيسية بقت HomeV3 — نفس التخطيط المقفول، ونفس تاجات
-                        // home_<id> وhome_line اللي التستات بتدوّر عليها. HomeScreen القديمة فضلت في الشجرة
-                        // كبديل لحد ما الجديدة تبقى خضرا في الـCI، وبعدها تتمسح في دفعة لوحدها.
-                        val hv3 = buildHomeV3(androidx.compose.ui.platform.LocalContext.current)
-                        HomeV3(hv3) { id -> open = defs.firstOrNull { it.id == id }; Nav.target = null }
+                        HomeScreen(defs, Modifier.weight(1f)) { open = it; Nav.target = null }
                         // التنقّل السفلى: الشكل اللي السمة بتعلنه (الدوك القديم = الشكل ١).
                         if (navShape.bottomBar) {
                             ZadNav(navShape, null, defs, onPick = { Nav.go(it, 1) }, onHome = { open = null; Nav.target = null })

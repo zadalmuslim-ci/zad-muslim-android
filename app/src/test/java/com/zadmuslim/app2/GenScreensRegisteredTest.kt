@@ -68,10 +68,8 @@ class GenScreensRegisteredTest {
         // النص اللي الشاشة المفروض ترسمه، مقروء من نفس المصدر اللي الشاشة بتقرا منه.
         val line = SnapReader.lines(id).first { it.isNotBlank() }
 
-        // 2026-12-12 (قرار المالك): الرئيسية الجديدة فيها ٣ أزرار مقفولة، فطريق الفتح بقى التنقّل الحقيقي
-        // اللي التطبيق بيستخدمه بنفسه (Nav — نفس الحالة اللي الدوك والبحث بيدفعوها). الضمانة زي ما هي:
-        // الشاشة لازم تفتح وترسم نصها من الـsnap. تغيّر الطريق، مش الضمانة.
-        Nav.target = id
+        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_$id"))
+        rule.onNodeWithTag("home_$id").performClick()
         rule.waitForIdle()
 
         // الشاشة اتفتحت فعلًا: جذر المحتوى موجود، ومفيش إشعار «لا يوجد نص متاح».
