@@ -11,6 +11,7 @@
 
   · صف مخفي موجود في السجل  → السبب والملاحظة بتفضلوا زي ما هما (بيتحدّث الاسم والمحتوى بس).
   · صف مخفي جديد مش في السجل → بيتكتب `no-reason` (والبوابة G135 بتحمرّ عليه فورًا).
+  · صف `shown` (كان مخفي واتعرّض) → بيتنقل زي ما هو؛ السجل هو مصدره الوحيد.
   · سطر في السجل لصف مش مخفي → بيتشال (السجل بايت).
 
 `--check` بيقارن الملف باللي السكربت كان هيكتبه ويفشل لو مختلف — بيتنادى من البوابات.
@@ -28,7 +29,7 @@ COLS = ["key", "name", "reason", "reason_source", "content", "content_files", "n
 HEADER = [
     "# سجل الصفوف المخفية في oi_books.json — كل صف مخفي بسببِه المكتوب ودليله.",
     "# البوابة tools/gate_hidden.py بتقراه: صف مخفي بلا سبب مكتوب = FAIL.",
-    "# reason: alias · second-copy · screen · corpus-only · archive-only · unverified-source",
+    "# reason: alias · second-copy · screen · corpus-only · archive-only · unverified-source · shown (حالة: مش مخفي)",
     "\t".join(COLS),
 ]
 
@@ -101,8 +102,15 @@ def build(root, old):
             reason, src, note = prev["reason"], prev["reason_source"], prev["note"]
         rows.append([key, str(b.get("name", ""))[:70], reason, src,
                      "yes" if got else "no", ";".join(got[:4]), note])
+    # 2026-12-12: صفوف `shown` (كتاب كان مخفي واتعرّض) مش صفوف مخفية، والسجل هو مصدرها الوحيد —
+    # إعادة التوليد بتحافظ عليها زي ما هي بدل ما تمسحها بصمت.
+    kept = {r[0] for r in rows}
+    for k, prev in old.items():
+        if k not in kept and prev.get("reason") == "shown":
+            rows.append([prev.get(c, "") for c in COLS])
+            kept.add(k)
     for k in old:
-        if k not in {r[0] for r in rows}:
+        if k not in kept:
             dropped.append(k)
     return rows, fresh, dropped
 

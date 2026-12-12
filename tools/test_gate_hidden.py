@@ -6,7 +6,7 @@
 
 الحالات: صف مخفي مش مسجّل · سبب `no-reason` · سبب مسحوب `rule-1e3b072` · سبب مش من المفردات ·
 هدف نسخة تانية مش في الكتالوج · سلسلة نسخ · مسار باك مش في المانيفست · قارئ شاشة مش موجود ·
-سطر بايت لصف مش مخفي · الحالة السليمة PASS.
+سطر بايت لصف مش مخفي · سطر `shown` بلا تاريخ · `shown` على صف مخفي · سطر `shown` سليم · الحالة السليمة PASS.
 """
 import json
 import os
@@ -117,6 +117,21 @@ def _():
 def _():
     return tree([book("a", hidden=False)], [["a", "كتاب a", "corpus-only", "manifest→data/oi_lz/a01.lzma (10 B)", "no", "", ""]],
                 manifest=[("data/oi_lz/a01.lzma", 10)])
+
+
+@case("سطر shown بلا تاريخ", True)
+def _():
+    return tree([book("a", hidden=False)], [["a", "كتاب a", "shown", "", "yes", "vol/data/a.js", ""]])
+
+
+@case("shown على صف مخفي", True)
+def _():
+    return tree([book("a")], [["a", "كتاب a", "shown", "shown→2026-12-12", "yes", "vol/data/a.js", ""]])
+
+
+@case("سطر shown سليم لصف معروض", False)
+def _():
+    return tree([book("a", hidden=False)], [["a", "كتاب a", "shown", "shown→2026-12-12", "yes", "vol/data/a.js", ""]])
 
 
 @case("الحالة السليمة", False)

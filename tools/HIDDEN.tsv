@@ -1,6 +1,6 @@
 # سجل الصفوف المخفية في oi_books.json — كل صف مخفي بسببِه المكتوب ودليله.
 # البوابة tools/gate_hidden.py بتقراه: صف مخفي بلا سبب مكتوب = FAIL.
-# reason: alias · second-copy · screen · corpus-only · archive-only · unverified-source
+# reason: alias · second-copy · screen · corpus-only · archive-only · unverified-source · shown (حالة: مش مخفي)
 key	name	reason	reason_source	content	content_files	note
 z144	فصول من السيرة	corpus-only	manifest→data/oi_lz/z14401.lzma (75290 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
 z145	جوامع السيرة	corpus-only	manifest→data/oi_lz/z14501.lzma (77663 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
@@ -167,8 +167,13 @@ data:تفسير الجلالين لجلال الدين المحلي (ت ٨٦٤ه
 x063	الفقه الأكبر	corpus-only	manifest→data/oi_lz/x06301.lzma (5013 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
 taht	تهذيب التهذيب لابن حجر	screen	screen→vol/data/dp/rijal_tahdhib_1.js@Rijal.kt	yes	vol/data/dp/rijal_tahdhib_1.js;vol/data/dp/rijal_tahdhib_2.js;vol/data/dp/rijal_tahdhib_3.js;vol/data/dp/rijal_tahdhib_4.js	متنه مشحون لكن بيقدّمه قسمه المستقل (Rijal.kt)، وصف المكتبة كان هيكرره.
 dp:تقريب التهذيب لابن حجر	تقريب التهذيب لابن حجر	second-copy	dup→tqrb	no		نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: tqrb (تقريب التهذيب لابن حجر)
-oir_hilal	سيرة بني هلال	archive-only	archive→corpus/archive/oi_lz/oir_hilal01.lzma	no		متنه في أرشيف الكوربس جوّه الشجرة (حزمة قديمة مسحوبة من الأصول) ومش في أي باك؛ بيدخل فهرس البحث.
-oir_tabacina	سيرة الملوك التَّبَاعِنَة	archive-only	archive→corpus/archive/oi_lz/oir_tabacina01.lzma	no		متنه في أرشيف الكوربس جوّه الشجرة (حزمة قديمة مسحوبة من الأصول) ومش في أي باك؛ بيدخل فهرس البحث.
+oir_hilal	سيرة بني هلال	shown	shown→2026-12-12	مشحون (أرشيف)		كان مخفي واتعرّض: متنه في أرشيف الكوربس وجوّه الأصول في نفس الوقت
+oir_tabacina	سيرة الملوك التَّبَاعِنَة	shown	shown→2026-12-12	مشحون (أرشيف)		كان مخفي واتعرّض: متنه في أرشيف الكوربس وجوّه الأصول في نفس الوقت
 mkht	المختصر في التفسير	screen	screen→vol/data/tafsir_mokhtasar.js@Tafsir.kt	yes	vol/data/tafsir_mokhtasar.js	متنه مشحون لكن بيقدّمه قسمه المستقل (Tafsir.kt)، وصف المكتبة كان هيكرره.
 mysr	التفسير الميسر	screen	screen→vol/data/tafsir_muyassar.js@Tafsir.kt	yes	vol/data/tafsir_muyassar.js	متنه مشحون لكن بيقدّمه قسمه المستقل (Tafsir.kt)، وصف المكتبة كان هيكرره.
 hisn	حصن المسلم	screen	screen→vol/data/hisn106.js@Hisn.kt	yes	vol/data/hisn106.js	متنه مشحون لكن بيقدّمه قسمه المستقل (Hisn.kt)، وصف المكتبة كان هيكرره.
+data/qis	قصص الأنبياء — ابن كثير	shown	shown→2026-12-12	مشحون (850062 حرفًا)	vol/data/qis.js	متنه مشحون في الأصول ومفيش صف تاني بالاسم ده في الكتالوج
+data/mutun	متون الحفظ: الأربعون النووية وتحفة الأطفال	shown	shown→2026-12-12	مشحون (21556 حرفًا)	vol/data/mutun.js	متنه مشحون وهو النسخة المشحونة الوحيدة لتحفة الأطفال (x108 corpus-only بلا ملف)؛ الأربعون موجودة كـarb40
+data/arbaeen_sharh	الأربعون — شرح	shown	shown→2026-12-12	مشحون (77242 حرفًا)	vol/data/arbaeen_sharh.js	متنه مشحون ونطاقه ٤٢ شرحًا — مختلف عن arbasharh (شرح ابن دقيق العيد، corpus-only بلا ملف)
+data/jazariyya	المقدمة الجزرية في التجويد	shown	shown→2026-12-12	مشحون (6460 حرفًا)	vol/data/jazariyya.js	الصف المعتمد للجزرية: السجل بيسجّل الصف التاني second-copy بـdup→data/jazariyya
+data/dp/burda_busiri	البردة — البوصيري	shown	shown→2026-12-12	مشحون (9464 حرفًا)	vol/data/dp/burda_busiri.js	متنه مشحون ومفيش صف تاني للبردة في الكتالوج

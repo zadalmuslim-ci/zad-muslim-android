@@ -23,6 +23,8 @@
                     البوابة بتفحص الإعلان نفسه (المسار والبايتات)، مش وجود الملف.
   · `archive-only`  متنو في `corpus/archive/oi_lz` بس — `reason_source` = `archive→<path>`،
                     والمسار لازم يكون موجود على القرص.
+  · `shown`        مش سبب — **حالة**: صف مش مخفي كان مخفي واتعرّض، فالسبب والتاريخ
+                    مكتوبين. `reason_source` = `shown→<date>`. سطر `shown` لصف مخفي = تناقض.
 
 `no-reason` و`rule-1e3b072` اتقفلوا: أي واحد منهم بقى FAIL.
 
@@ -105,10 +107,17 @@ def gate_hidden(root):
     if unregistered:
         problems.append("%d صف مخفي مش مسجّل في %s: %s"
                         % (len(unregistered), F, " · ".join(unregistered[:6])))
-    stale = sorted(set(rows) - hid)
+    # 2026-12-12: البوابة بقت تقيس الاتجاهين. سطر لصف مش مخفي مسموح **بس** بحالة `shown`
+    # (كتاب اتعرّض بعد ما كان مخفي، وسببه وتاريخه مكتوبين) — مش بحذف صامت للسطر.
+    shown = sorted(k for k in (set(rows) - hid) if rows[k]["reason"] == "shown")
+    stale = sorted(k for k in (set(rows) - hid) if rows[k]["reason"] != "shown")
     if stale:
-        problems.append("%d سطر في %s لصف مش مخفي (السجل بايت): %s"
+        problems.append("%d سطر في %s لصف مش مخفي بلا حالة `shown` (السجل بايت): %s"
                         % (len(stale), F, " · ".join(stale[:6])))
+    nodate = [k for k in shown if not rows[k]["src"].startswith("shown→")]
+    if nodate:
+        problems.append("%d سطر `shown` بلا تاريخ في العمود الرابع (`shown→<date>`): %s"
+                        % (len(nodate), " · ".join(nodate[:6])))
 
     reasons = {}
     man = _manifest(root)
@@ -120,6 +129,9 @@ def gate_hidden(root):
         reasons[reason] = reasons.get(reason, 0) + 1
         if not reason:
             problems.append("%s: سبب فاضي" % k)
+            continue
+        if reason == "shown":
+            problems.append("%s: صف مخفي مكتوب عليه `shown` — تناقض" % k)
             continue
         if reason in RETIRED:
             problems.append("%s: سبب مسحوب `%s` — لازم سبب مسمّى" % (k, reason))
@@ -187,7 +199,8 @@ def gate_hidden(root):
     if problems:
         return False, "%d مشكلة: %s" % (len(problems), " · ".join(problems[:8]))
     detail = " · ".join("%s=%d" % (k, reasons[k]) for k in sorted(reasons))
-    return True, "مخفي=%d · مسجّل=%d · %s · صفر بلا سبب" % (len(hid), len(rows), detail)
+    return True, "مخفي=%d · مسجّل=%d · معروض=%d · %s · صفر بلا سبب · صفر سطر بايت" % (
+        len(hid), len(rows), len(shown), detail)
 
 
 def main(root="."):
