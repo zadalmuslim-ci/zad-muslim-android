@@ -189,10 +189,21 @@ object Oi {
     // على `DisplayText.of` (core) — مصدر واحد يعدّل، والسلوك نفسه لأن القاعدة انتقلت هناك بالحرف.
     fun stripAnchors(text: String): String = DisplayText.of(text)
 
-    /** الأقسام كما تُعرض: كل نص يعدّي تفكيك وسوم ويكي مصدر (Markers). */
-    fun sections(book: OiBook, volId: Int): List<BookSection>? =
+    /** الأقسام كما تُعرض: كل نص يعدّي تفكيك وسوم ويكي مصدر (Markers)، وبعده ضم وقت العرض. */
+    fun sections(book: OiBook, volId: Int): List<BookSection>? {
         // القصّ قبل resolve: resolve بيغيّر الطول، والإزاحات محسوبة على النص الخام.
-        sectionsRaw(book, volId)?.mapIndexed { i, s -> Markers.resolve(Footnotes.cut(book.key, volId, i, s)) }
+        val resolved = sectionsRaw(book, volId)
+            ?.mapIndexed { i, s -> Markers.resolve(Footnotes.cut(book.key, volId, i, s)) }
+            ?: return null
+        // 2026-12-13 (قرار المالك): ضم وقت العرض — سلسلة عناوين بتتضم لمتنها، وعنوان طويل بيتعرض
+        // كنص. صفر حرف من المحتوى بيتغيّر؛ عدد الحواشي بيتجمع، و`full` بياخد آخر جزء (متن القسم).
+        val joined = OiSectionJoin.join(resolved.map { it.title to it.text })
+        return joined.map { j ->
+            val notes = j.sources.sumOf { resolved[it].notes }
+            val full = j.sources.lastOrNull()?.let { resolved[it].full }
+            BookSection(j.title, j.text, notes, full)
+        }
+    }
 
     private fun sectionsRaw(book: OiBook, volId: Int): List<BookSection>? {
         val k = partKey(book, volId)

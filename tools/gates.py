@@ -1568,7 +1568,8 @@ EXCEPTIONS = {
            "مؤقت). مفيش مفتاح = مفيش بصمة تتقارن، والبوابة مش قابلة للقياس بحال — استثناء مكتوب، مش N/A.",
 }
 
-CI_ONLY = {"G81": "كومبايل التستات: محتاج gradle + Android SDK",
+CI_ONLY = {    "G179": "الكوربس (oi_lz) مش في الشجرة المصنوعة — دليلها: tools/gate/gate_oi_join.py --selftest (٤ أشجار: نظيفة + ٣ أعطال مزروعة)",
+"G81": "كومبايل التستات: محتاج gradle + Android SDK",
            "G98": "أداء الجهاز: أول فتح والرام (am start -W · dumpsys meminfo)",
            "G100": "انتقالات مقيسة على جهاز (JVM مش دليل سلاسة)"}
 
@@ -7571,6 +7572,27 @@ def G124(root):
 GATES.append(("G122", "عنوان أطول من ١٢٠ حرفًا", G122))
 GATES.append(("G123", "عنوان مكرر من أول المتن", G123))
 GATES.append(("G124", "قسم بمتن فاضي", G124))
+
+# ---------------------------------------------------------------- G179: ضم أقسام oi وقت العرض
+# 2026-12-13 (قرار المالك): الإصلاح ضم وقت العرض مش إعادة تقسيم. البوابة دي بتقيس **العرض**:
+# صفر كتلة عرض بلا نص بعد الضم، وصفر ملف كسر ضمان الحروف (مجموع الحروف قبل = بعد).
+# G124 بتاعة المحقق وبتقيس الكوربس (صندوق السند وتصنيف الفراغ) — دي حاجة تانية، وما اتلمستش.
+# البوابة نفسها في `tools/gate/gate_oi_join.py` (وفيها سيلف تيست بـ٤ أشجار)، وهنا التسجيل بس.
+def _g179(root):
+    import importlib.util
+    here = os.path.dirname(os.path.abspath(__file__))
+    p = os.path.join(here, 'gate', 'gate_oi_join.py')
+    spec = importlib.util.spec_from_file_location('g179_oi_join', p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    verdict, rep = mod.check(root)
+    return verdict == 'PASS', ' · '.join(rep)
+
+GATES.append(("G179", "ضم أقسام oi وقت العرض: صفر كتلة بلا نص، والحروف قبل = بعد", _g179))
+# كاناري G179: ملف كتاب مش لـlzma سليم ⇒ البوابة مش قادرة تقيس ⇒ FAIL، مش تعدية بصمت.
+CANARY["G179"] = ("__files__", [
+    ("app/src/main/assets/vol/data/oi_lz/zzcanary.lzma", "not-an-lzma"),
+])
 
 # الإزاحة ٨ مسافات مش ٤ — G108 بتقرا `^\s{4}\("ID"` كتسجيل بوابة.
 # G125 (تعريف خامل): كاناري بيزرع دالة علوية محدش بيناديها — لازم البوابة تمسكها.
