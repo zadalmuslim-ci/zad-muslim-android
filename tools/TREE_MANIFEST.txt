@@ -1138,7 +1138,7 @@ f6af1b4102d2c23470e76f1e86e6c4e1db4bf68145e0de48034bf2a7833d8861  ./app/src/main
 9149841436c6e7095d6ff3245c714f4306457b6c8b97b68c32735c537b1d8a40  ./app/src/main/java/com/zadmuslim/app2/SelfCheckVerdict.kt
 e1175d276883948def8ec1e6a4709e6b73c81d6174795df1575b6f70f93de60b  ./app/src/main/java/com/zadmuslim/app2/SelfHeal.kt
 3a0e668c0ef94b7256bb2c764b5ad7a752d9260bed28b00343225f3fbbdfad9d  ./app/src/main/java/com/zadmuslim/app2/Seq.kt
-9f9588e3d7d7a58b2cf265b96d8fec57607f81969cee66842501e7d7b71afbe9  ./app/src/main/java/com/zadmuslim/app2/SettingsV2.kt
+6ffe50ee27ea0952e3d97b0e97500c6abb2f0a380650150b2c24b658e948a14a  ./app/src/main/java/com/zadmuslim/app2/SettingsV2.kt
 43d7add7b9200b7f1daf7c8eeaa7eed93dce1a09183e213a61e77f362e52b25d  ./app/src/main/java/com/zadmuslim/app2/SigBlockedScreen.kt
 510663f1567413ff0c466c6f330cad1f2febf771ce6a56f4af50a9d5aa796f77  ./app/src/main/java/com/zadmuslim/app2/SituationScreen.kt
 f8a0aa9b9b8138d8f1683ba641dbac51bedd923901b7308fed170e9e21cdd707  ./app/src/main/java/com/zadmuslim/app2/SkinC.kt
@@ -1180,7 +1180,7 @@ c851d3dd8949610b8a123b30d4f4ea92d7e7705d10a053c8f468a232bd440ac1  ./app/src/main
 1a1f247091c3af37b5709b78d6081ef4f42e78fd45f33f2e392624afb51bcb5c  ./app/src/main/java/com/zadmuslim/app2/UserDataScreens.kt
 7fa94b5cd73e1fc93cb3a80bac573f4f50bbdce97ccabdd1b1eac319a5a75a13  ./app/src/main/java/com/zadmuslim/app2/V2Bridge.kt
 d499b4bf069215254a804a789d48caf3311d5840a580226d4205675e06fb9851  ./app/src/main/java/com/zadmuslim/app2/VolIntegrity.kt
-708ed4e6616f7f364fa4c708e70c6f9053fbd5067cb32aee364ea7275d3ab31f  ./app/src/main/java/com/zadmuslim/app2/WhereAmIScreen.kt
+828a8ab5a0949b93a9ceabec7ea17895f4a98e6247a1c8c186fc8358bdf68bd9  ./app/src/main/java/com/zadmuslim/app2/WhereAmIScreen.kt
 6d25c612885f409472b7d39178ca05e74c3ac048ae68b2a225d4a6c40e02a5ce  ./app/src/main/java/com/zadmuslim/app2/WirdKhatma.kt
 be9be5175d05e11fd7fdb7d9cf56bce7cdf4fd8643b2913202e95819f86b764b  ./app/src/main/java/com/zadmuslim/app2/WisdomText.kt
 1a19e420fcd0d6868e92e8c152b1e8994caf5f76f2b1b79ff4712794adedca26  ./app/src/main/java/com/zadmuslim/app2/WordTap.kt

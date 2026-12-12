@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
@@ -80,7 +81,11 @@ fun WhereAmIScreen() {
                         Box(
                             Modifier
                                 .weight(1f)
+                                // 2026-12-12 (G172): الهدف التفاعلي كان ٣٤dp — تحت أرضية ٤٤.
+                                // `minimumInteractiveComponentSize` بتوسّع مساحة اللمس لـ٤٨ بلا تغيير الشكل المرئي،
+                                // فالحجم اللي المستخدم شايفه زي ما هو والهدف بقى مطابق.
                                 .heightIn(min = dpx(DesignTokens.WHERE_CELL_MIN_H_DP))
+                                .minimumInteractiveComponentSize()
                                 .background(if (isLast) p.primary else p.raised, zadShape(d, 8))
                                 .border(dpx(DesignTokens.HAIRLINE_DP), if (isMark) p.primary else p.border, zadShape(d, 8))
                                 .testTag("whereAmI_open").zadClickable { Nav.go("mushaf", page) }

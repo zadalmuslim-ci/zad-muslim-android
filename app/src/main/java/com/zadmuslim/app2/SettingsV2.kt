@@ -403,7 +403,7 @@ private fun ZadFullTestButton(d: ZadIdentity.Direction, p: ZadIdentity.Palette) 
                     line = if (r == null) "الفحص ما اشتغلش — السبب في السجل الداخلي"
                     else "الدورات: " + ar(r.passedCycles) + " من " + ar(r.cycles) +
                         " · فحوص " + ar(r.checks) + " · فاشلة " + ar(r.failed) +
-                        " · " + ar(r.ms) + " مللي"
+                        " · " + ar(r.ms.toString()) + " مللي"
                 }
             }
         },
