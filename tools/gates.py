@@ -1370,6 +1370,51 @@ def _plant_oem(root):
         open(os.path.join(root, "tools", "oem_gate.py"), "wb").write(open(gate, "rb").read())
 
 
+_MINI_REGISTRY_HEAD = (
+    "# \u00a9 \u0632\u0627\u062f \u0627\u0644\u0645\u0633\u0644\u0645 \u00b7 2026\n"
+    "# \u0633\u062c\u0644 \u0628\u0648\u0627\u0628\u0627\u062a \u0645\u0635\u0646\u0648\u0639 \u0644\u0644\u0641\u062d\u0635 \u0627\u0644\u0630\u0627\u062a\u064a.\n"
+    "GATES = []\nCANARY = {}\n_REQUIRES_REAL_DATA = {}\n\n\n"
+    "def _gx1(root):\n"
+    "    \"\"\"\u0628\u0648\u0627\u0628\u0629 \u062a\u062c\u0631\u064a\u0628\u064a\u0629: \u0628\u062a\u0642\u064a\u0633 \u0645\u0644\u0641 \u0645\u0648\u062c\u0648\u062f \u0648\u062a\u0631\u062c\u0651\u0639 False \u0644\u0648 \u0631\u0627\u062d.\"\"\"\n"
+    "    import os\n"
+    "    p = os.path.join(root, \"app/build.gradle.kts\")\n"
+    "    if not os.path.isfile(p):\n"
+    "        return False, \"app/build.gradle.kts \u0645\u0634 \u0645\u0648\u062c\u0648\u062f\"\n"
+    "    return True, \"\u0645\u0648\u062c\u0648\u062f\"\n\n\n"
+    "def _gx2(root):\n"
+    "    \"\"\"\u0628\u0648\u0627\u0628\u0629 \u062a\u062c\u0631\u064a\u0628\u064a\u0629: \u0628\u062a\u0642\u064a\u0633 \u0645\u062c\u0644\u062f \u0645\u0648\u062c\u0648\u062f \u0648\u062a\u0631\u062c\u0651\u0639 False \u0644\u0648 \u0631\u0627\u062d.\"\"\"\n"
+    "    import os\n"
+    "    d = os.path.join(root, \"tools\")\n"
+    "    if not os.path.isdir(d):\n"
+    "        return False, \"\u0645\u062c\u0644\u062f tools \u0645\u0634 \u0645\u0648\u062c\u0648\u062f\"\n"
+    "    return True, \"\u0645\u0648\u062c\u0648\u062f\"\n\n\n"
+)
+# \u0633\u062c\u0644 \u0646\u0636\u064a\u0641: \u0628\u0648\u0627\u0628\u062a\u064a\u0646\u060c \u0644\u0643\u0644 \u0648\u0627\u062d\u062f\u0629 \u0643\u0627\u0646\u0627\u0631\u064a \u2014 \u0641\u0645\u0641\u064a\u0634 \u0639\u0637\u0644 \u0641\u064a \u0627\u0644\u0634\u062c\u0631\u0629 \u0627\u0644\u0645\u0635\u0646\u0648\u0639\u0629.
+_MINI_REGISTRY = _MINI_REGISTRY_HEAD + (
+    "GATES.append((\"GX1\", \"\u0643\u0627\u0646\u0627\u0631\u064a \u0627\u0644\u0633\u062c\u0644: \u0645\u0644\u0641 \u0627\u0644\u0628\u0646\u0627\u0621 \u0645\u0648\u062c\u0648\u062f\", _gx1))\n"
+    "GATES.append((\"GX2\", \"\u0643\u0627\u0646\u0627\u0631\u064a \u0627\u0644\u0633\u062c\u0644: \u0645\u062c\u0644\u062f \u0627\u0644\u0623\u062f\u0648\u0627\u062a \u0645\u0648\u062c\u0648\u062f\", _gx2))\n"
+    "CANARY[\"GX1\"] = (\"__files__\", [(\"app/build.gradle.kts\", \"\")])\n"
+    "CANARY[\"GX2\"] = (\"__files__\", [(\"tools/zz_registry_canary.txt\", \"\")])\n"
+)
+# \u0627\u0644\u0639\u0637\u0644 \u0627\u0644\u0645\u0632\u0631\u0648\u0639: \u0631\u0642\u0645 \u0648\u0627\u062d\u062f \u0644\u0628\u0648\u0627\u0628\u062a\u064a\u0646 \u2014 \u0627\u0644\u0628\u0627\u0642\u064a \u0632\u064a \u0627\u0644\u0633\u062c\u0644 \u0627\u0644\u0646\u0636\u064a\u0641 \u0628\u0627\u0644\u0638\u0628\u0637.
+_MINI_REGISTRY_DUP = _MINI_REGISTRY_HEAD + (
+    "GATES.append((\"GX1\", \"\u0643\u0627\u0646\u0627\u0631\u064a \u0627\u0644\u0633\u062c\u0644: \u0645\u0644\u0641 \u0627\u0644\u0628\u0646\u0627\u0621 \u0645\u0648\u062c\u0648\u062f\", _gx1))\n"
+    "GATES.append((\"GX2\", \"\u0643\u0627\u0646\u0627\u0631\u064a \u0627\u0644\u0633\u062c\u0644: \u0645\u062c\u0644\u062f \u0627\u0644\u0623\u062f\u0648\u0627\u062a \u0645\u0648\u062c\u0648\u062f (\u0646\u0633\u062e\u0629 \u0623\u0648\u0644\u0649)\", _gx2))\n"
+    "GATES.append((\"GX2\", \"\u0643\u0627\u0646\u0627\u0631\u064a \u0627\u0644\u0633\u062c\u0644: \u0645\u062c\u0644\u062f \u0627\u0644\u0623\u062f\u0648\u0627\u062a \u0645\u0648\u062c\u0648\u062f (\u0646\u0633\u062e\u0629 \u062a\u0627\u0646\u064a\u0629)\", _gx2))\n"
+    "CANARY[\"GX1\"] = (\"__files__\", [(\"app/build.gradle.kts\", \"\")])\n"
+    "CANARY[\"GX2\"] = (\"__files__\", [(\"tools/zz_registry_canary.txt\", \"\")])\n"
+)
+
+
+def _plant_mini_registry(base):
+    """سجل بوابات مصنوع في tools/gates.py — عشان G164 تتقاس على الشجرة المصنوعة (وكاناريها بيزرع رقمًا مكررًا)."""
+    # مش `_put`: ده بيحط المفاتيح تحت app/src/main — والسجل لازم يكون tools/gates.py بالظبط.
+    _plant_file(base, "tools/gates.py", _MINI_REGISTRY)
+
+
+CANARY["G164"] = ("__registry__", _MINI_REGISTRY_DUP)
+
+
 def build(base):
     for k, v in CLEAN.items():
         _put(base, k, v)
@@ -1418,6 +1463,9 @@ def build(base):
                 CLEAN["SelfCheckScreen.kt"])
     # G144: الجرد بيتولّد **بعد** كل الشاشات المصنوعة، وإلا بيلاقي الشجرة فاضية.
     _plant_feature_registry(base)
+    # 2026-12-12: G164 مابقاش «شجرة حقيقية» — ليه سجل مصنوع وكاناري (رقم مكرر).
+    # قبل المانيفست عشان الملف يدخل فيه وياخد مالك.
+    _plant_mini_registry(base)
     # 2026-12-12: علامة الشجرة المصنوعة — بيها بس FIXTURE_NA بيحوّل FAIL→N/A.
     # قبل المانيفست، وإلا المانيفست يطلع ناقص ملف ويبقى G58 أحمر بسببنا.
     open(os.path.join(base, SYNTHETIC_MARK), "w", encoding="utf-8").write(
@@ -1707,7 +1755,6 @@ def _plant_text(root, text):
 # موجود، والسبب مكتوب هنا وبيتطبع بالاسم في كل رن. مش N/A صامت ومش PASS.
 _REQUIRES_REAL_DATA = {
     "G159": "Screens.kt في الشجرة المصنوعة ناقص — محتاجة الشجرة الحقيقية",
-    "G164": "بوابة وصفية: بتفحص سجل البوابات الحقيقي (tools/gates.py) مش الشجرة المصنوعة",
     "G94": "registry الأزرار + الشجرة الحقيقية", "G133": "tools/REMOVED.tsv", "G135": "tools/HIDDEN.tsv",
     "G143": "content_manifest.txt", "G146": "tools/SCREENDEF_BASELINE.txt", "G148": ".github/workflows",
     "G151": "tools/gates_registry.tsv", "G152": "مرجع المواقيت + مُصدِّر", "G63": "بيانات المصحف ناقصة في المصنوعة",
@@ -1916,6 +1963,11 @@ def selftest():
                 # كاناري G81 بيزرع gradlew مزيف — لازم يتنفذ، وإلا البوابة ترمي PermissionError.
                 if os.path.basename(rel) == "gradlew":
                     os.chmod(_fp, 0o755)
+        elif fname == "__registry__":
+            # كاناري G164: سجل بوابات مصنوع في الشجرة — البوابة بتقراه من tools/gates.py فيها.
+            _rp = _plant_file(b2, "tools/gates.py", text)
+            if os.path.getsize(_rp) != len(text.encode("utf-8")):
+                print("!! كاناري __registry__ كتب مقاس غلط")
         elif fname == "__g107__":
             # كاناري بوابة المتن: ملف .lzma فيه عنوان ٨٠ حرفًا بلا علامة نهاية ⇒ عنوان مقصوص
             import lzma as _lz, json as _j2
@@ -7766,6 +7818,21 @@ CANARY["G161"] = ("__files__", [
 CANARY["G158"] = ("__files__", [
     ("app/src/main/assets/zzcanary.js", "canary"),
     ("tools/assets_sha256.txt", "zzcanary.js\t7\t" + "0" * 64 + "\n"),
+])
+
+# ---------------------------------------------------------------- G167: توازن تعليقات الكتلة
+# 2026-12-12 (طلب وكيل التغطية): عدّاد ساذج (`count("/*")` مقابل `count("*/")`) طلّع ٢٣ ملف سليم
+# «غير متوازن»، لأن `*/` بيظهر جوّه سلاسل. الماسح بيمشي حرف حرف وبيتخطّى النصوص، وجوّه التعليق
+# مايشوفش غير `/*` و`*/`. الحكم: العمق == 0 — و`*/` زيادة كمان خطأ (بيطلّع الكود بره التعليق).
+def _g167(root):
+    import importlib as _il
+    return _il.import_module("gate_comment_balance").check(root)
+
+
+GATES.append(("G167", "توازن تعليقات الكتلة في كوتلن — صفر ملف غير متوازن (ماسح بيتخطّى النصوص)", _g167))
+CANARY["G167"] = ("__files__", [
+    ("app/src/main/java/com/zadmuslim/app2/CommentBalanceCanary.kt",
+     "package com.zadmuslim.app2\n\n/**\n * كاناري: تعليق كتلة مفتوح مااتقفلش\nobject CommentBalanceCanary {}\n"),
 ])
 
 CANARY["G144"] = ("__files__", [

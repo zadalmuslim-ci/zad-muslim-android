@@ -84,13 +84,27 @@ def _dups(gates_list):
 def gate(root, _mod=None):
     """(ok, msg) — الشكل اللي gates.py بيتوقعه."""
     sys.path.insert(0, os.path.join(root, "tools"))
+    _prev = sys.modules.get("gates")
+    # 2026-12-12: الكاش بيمنع الكاناري. لو `gates` متستورد قبل كده (سجل شجرة تانية أو سجل مصنوع)،
+    # `import_module` بيرجّع الكاش بدل ملف `root/tools/gates.py` ⇒ البوابة بتقيس سجل غلط وبتقول PASS.
+    sys.modules.pop("gates", None)
     try:
         if _mod is None:
             import importlib
             _mod = importlib.import_module("gates")
+        _mf = os.path.abspath(getattr(_mod, "__file__", "") or "")
+        _root = os.path.abspath(root)
+        if not _mf.startswith(_root + os.sep):
+            # fail-open مقيس ٢٠٢٦-١٢-١٢: الشجرة المصنوعة ماكانش فيها tools/gates.py، فـ`import_module`
+            # كمّل في sys.path ولقى السجل الحقيقي ⇒ البوابة قاست سجل تاني وقالت PASS على شجرة مفيهاش سجل.
+            return False, ("السجل اللي اتقرا مش من الشجرة: %s (المطلوب تحت %s) — مش هحكم على سجل تاني"
+                           % (_mf or "بلا __file__", _root))
         bad, stats = audit(_mod.GATES, getattr(_mod, "CANARY", {}), getattr(_mod, "_REQUIRES_REAL_DATA", {}))
     finally:
         sys.path.pop(0)
+        sys.modules.pop("gates", None)
+        if _prev is not None:
+            sys.modules["gates"] = _prev
     _d = _dups(_mod.GATES)
     if _d:
         return False, ("%d رقم بوابة مكرر — رقم واحد لبوابتين:\n  %s" % (len(_d), "\n  ".join(_d[:12])))
