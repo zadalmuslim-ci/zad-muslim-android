@@ -295,20 +295,32 @@ def tree_hash(root):
     بتتغيّر لما الشجرة تتغيّر، ومش بتتغيّر لما الكوميت يتعمل ⇒ سطر بيتقاس حرف بحرف.
     مستثنى: NUMBERS.md (البصمة جوّاه) و TREE_MANIFEST.txt (فيه بصمة NUMBERS.md) — بيلفّوا على نفسهم.
     """
-    out = subprocess.run(["git", "ls-files", "-s", "-z"], cwd=root, capture_output=True, text=True)
+    # 2026-12-12 (قياس على bb3725f): كنت باخد **blob sha من الـindex**. و`git ls-files -s` بيرجّع
+    # بصمة الـindex، والـindex بيحمل النسخة **القديمة** لأي ملف متعدّل ولسه ما اتعملهوش add.
+    # فالبصمة اللي بتتحسب قبل `git add` بتوصف شجرة تانية غير اللي بتتكوميت ⇒ الـCI بيحسب غيرها.
+    # الحل: البصمة من **محتوى الملفات على القرص** (sha256 للبايتات)، وقائمة الملفات من git ls-files.
+    out = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, text=True)
     if out.returncode != 0:
         raise Unmeasured("git ls-files فشل — بصمة الشجرة مش مقاسة")
     entries = []
-    for rec in out.stdout.split("\0"):
-        if not rec.strip():
-            continue
-        meta, _, path = rec.partition("\t")
-        parts = meta.split()
-        if len(parts) < 3:
+    for path in out.stdout.split("\0"):
+        if not path.strip():
             continue
         if path in ("docs/NUMBERS.md", "tools/TREE_MANIFEST.txt"):
             continue
-        entries.append((path, parts[1]))
+        full = os.path.join(root, path)
+        h = hashlib.sha256()
+        if os.path.islink(full):
+            # git بيخزّن اللينك كنص هدفه. و`src/app -> ../app` لينك لمجلد، فـisfile() بيرجّع False
+            # عليه (بيتبع الهدف ويلاقيه مجلد) — فكان بيرمي «ملف مش موجود» على شجرة سليمة.
+            h.update(os.readlink(full).encode("utf-8"))
+        elif os.path.isfile(full):
+            with open(full, "rb") as fh:
+                for b in iter(lambda: fh.read(1 << 20), b""):
+                    h.update(b)
+        else:
+            raise Unmeasured("مسار متتبَّع مش موجود على القرص: %s" % path)
+        entries.append((path, h.hexdigest()))
     if not entries:
         raise Unmeasured("صفر ملف متتبَّع — بصمة الشجرة مش مقاسة")
     entries.sort()
