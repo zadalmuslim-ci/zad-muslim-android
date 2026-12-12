@@ -194,9 +194,6 @@ internal object ZadIndex {
         }
     }
 
-    /** عدد النصوص اللي دخلت الفهرس فعلًا — رقم مقيس بيتطبع في الشاشة، مش وعد. */
-    fun indexedCount(): Int = all?.size ?: 0
-
     class Result(val source: String, val route: String, val total: Int, val hits: List<IndexHit>)
 
     /**

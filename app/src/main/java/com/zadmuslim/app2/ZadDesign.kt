@@ -96,7 +96,6 @@ private fun <T> ZadRise(key: T, content: @Composable () -> Unit) {
     }) { content() }
 }
 
-
 /**
  * هالة اللمس — التنفيذ الواحد الوحيد لكل سطح قابل للمس في البرنامج.
  *
@@ -227,7 +226,6 @@ object ZadIcons {
 
     /** أيقونات الأفعال — واحدة لكل معنى، مستخدمة في كل الشاشات. */
     val BACK = R.drawable.ic_back_96
-    val CLOSE = R.drawable.ic_close_96
     val CHECK = R.drawable.ic_check_96
     val SEARCH = R.drawable.ic_search_96
     val BELL = R.drawable.ic_bell_96

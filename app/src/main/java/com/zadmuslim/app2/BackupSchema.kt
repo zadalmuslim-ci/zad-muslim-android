@@ -25,29 +25,6 @@ object BackupSchema {
     /** أقسام الملف، بترتيبها في التصدير. */
     val SECTIONS: List<String> = listOf(READING, HIFZ, KHATMA, PRAYER, SETTINGS, NOTES, READERS, USERDATA)
 
-    /**
-     * كل مفتاح مخزن بيتكتب في التطبيق، والقسم اللي بيحمله في الملف.
-     * (المفاتيح اللي زي `state` بتحمل أكتر من حقل — الحقول نفسها في [EXPORTED_FIELDS].)
-     */
-    val KEY_SECTION: Map<String, String> = mapOf(
-        "state" to READING,          // Store: lastRead + bookmarks + resume
-        "hifz.deck" to HIFZ,         // HifzStore: جدول المراجعة
-        "khatma.plan" to KHATMA,     // HifzStore: خطة الختمة
-        "prayer" to PRAYER,          // PrayerSettings
-        "theme" to SETTINGS,         // Themes22.Chosen
-        "viewmode" to SETTINGS,      // DisplayModes
-        "appicon" to SETTINGS,       // AppIcons
-        "uiDir" to SETTINGS,         // ZadIdentity
-        "muezzin" to SETTINGS,       // MuezzinScreen
-        "clock" to SETTINGS,         // AppClock
-        "li_tab" to SETTINGS,        // LibTabs
-        "boost" to SETTINGS,         // ZadBoost
-        "cal" to SETTINGS,           // CalSettings: إزاحة الهجري
-        "calg" to SETTINGS,          // CalSettings: إزاحة الميلادي
-        "rf" to READERS,             // Reader: حجم الخط
-        "rn" to READERS,             // Reader: الوضع الليلي
-    )
-
     /** عائلات مفاتيح بتتبني في وقت التشغيل (مفتاح لكل كتاب/موضع) — البادئة والقسم. */
     val KEY_FAMILIES: Map<String, String> = mapOf(
         "note:" to NOTES,            // Notes.key(book, ref)
@@ -99,8 +76,4 @@ object BackupSchema {
         "userdata",
     )
 
-    /** الحقول اللي لازم تكون موجودة في قسم معيّن — للبوابة. */
-    fun fieldsOf(section: String): List<String> = EXPORTED_FIELDS.filter {
-        it == section || it.startsWith(section + ".")
-    }
 }

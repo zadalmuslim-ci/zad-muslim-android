@@ -256,7 +256,6 @@ object TopicIndex {
     internal fun ayahNumber(raw: Int): Int = raw % 1000 + 1
 
     fun bookName(i: Int): String = model?.books?.getOrNull(i) ?: "?"
-    fun hadithBookName(i: Int): String = model?.hadithBooks?.getOrNull(i) ?: "?"
     fun surahName(i: Int): String = model?.surahs?.getOrNull(i) ?: "?"
     /**
      * مطابقة الاستعلام على صيغ الموضوع بعد التطبيع: مساواة، أو بداية كلمة، أو **احتواء**
@@ -315,7 +314,6 @@ object TopicIndex {
 
     /** تقدير الرام من الموديل المحمّل (blob + الإزاحات + نصوص الموضوعات والصيغ والمصادر). */
     fun ramBytes(): Int = ramEstimate
-
 
     // ======================= إضافات 2026-12-11 (بند الفهرس الموضوعي) =======================
     // الأصل فوق ما اتغيّرش: نفس القراءة الثنائية ونفس `search` ونفس السقوف. اللي اتضاف بس:

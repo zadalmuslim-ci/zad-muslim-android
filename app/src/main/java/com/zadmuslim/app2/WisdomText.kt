@@ -33,9 +33,6 @@ object WisdomText {
         }
     }
 
-    /** Test seam: forget the parsed Arba'een book (so a test can prove the lazy read happens). */
-    fun resetArbaeen() { synchronized(this) { arb = null; arbTried = false } }
-
     private fun dbl(x: Any?): Int? = Jx.int(x)
 
     fun of(e: WsEntry): Out? = when (e.t) {

@@ -59,12 +59,6 @@ object BackupMessages {
     fun hasKeyField(name: String): String =
         "الملف فيه مفتاح («" + name + "») — النسخة الاحتياطية عمرها ما بتحمل مفاتيح. " + NOTHING_CHANGED
 
-    fun writeFailed(detail: String?): String =
-        "مقدرتش أكتب ملف النسخة الاحتياطية." + (detail?.let { " (" + it + ")" } ?: "")
-
-    fun readFailed(detail: String?): String =
-        "مقدرتش أقرا الملف المختار." + (detail?.let { " (" + it + ")" } ?: "")
-
     /** اسم القسم بالعربي للرسالة. */
     /** مفاتيح جاية من الملف واسمها مش صالح للحفظ. بتتقال في نفس سطر النتيجة، مش في اللوج بس. */
     fun refusedKeys(n: Int): String =

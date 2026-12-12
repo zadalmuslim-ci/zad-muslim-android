@@ -115,10 +115,4 @@ object TakhrijIndex {
         return Run(hits, weak, scanned, read, missing, System.currentTimeMillis() - t0, reason)
     }
 
-    /** عدد الأحاديث اللي في الكتب المتاحة فعلًا — بيتقاس وقت التشغيل، مش وعد. */
-    fun availableHadiths(): Int {
-        var n = 0
-        for (b in BOOKS) n += Hadiths.load(b.varName, b.file)?.hadiths?.size ?: 0
-        return n
-    }
 }

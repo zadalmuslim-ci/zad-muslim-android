@@ -22,7 +22,6 @@ internal object Type {
     val label: TextUnit get() = t(DesignTokens.TEXT_LABEL)
     val body: TextUnit get() = t(DesignTokens.TEXT_BODY)
     val title: TextUnit get() = t(DesignTokens.TEXT_TITLE)
-    val headline: TextUnit get() = t(DesignTokens.TEXT_HEADLINE)
 
     /** A token size scaled by the reader's own font choice, so "bigger text" keeps the token's proportions. */
     fun scaled(base: TextUnit, f: Float): TextUnit = TextUnit(base.value * f, TextUnitType.Sp)

@@ -103,8 +103,6 @@ object QuoteCard {
     const val W = 1080
     const val H = 1350
     const val MAX_CHARS = 420
-    const val FONT_SP = 34
-    const val SOURCE_SP = 24
 
     /** أقل نسخة من النص بتحافظ على المعنى: بنقص عند آخر مسافة قبل [MAX_CHARS]. */
     fun fit(text: String): String {
@@ -293,4 +291,3 @@ fun ReadingRuler(lineHeightPx: Float = 68f, tag: String = "ruler") {
         )
     }
 }
-

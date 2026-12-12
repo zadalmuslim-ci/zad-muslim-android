@@ -79,7 +79,6 @@ class IconMockupTest {
         waitData()
         val home = Registry.all().take(25).map { it.title to null as String? }.take(9)
         val asma = Data.asma.take(9).mapIndexed { i, x -> x as Map<*, *>; "${i + 1}. ${x["n"]}" to ("" + x["m"]).take(40) as String? }
-        val azk = (Data.azkar["order"] as List<*>).take(9).map { (it as String) to null as String? }
         for (ic in listOf(false, true)) {
             val s = if (ic) "after" else "before"
             shot("home_$s", "الرئيسية", home, ic)

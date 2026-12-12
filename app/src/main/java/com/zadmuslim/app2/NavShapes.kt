@@ -126,7 +126,6 @@ object NavPerf {
         Perf.record(key, (System.nanoTime() - t) / 1_000_000)
     }
 
-    fun lastKey(): String = key
 }
 
 /** عرض الشريط الجانبي اللي بيتحجز من المحتوى (هدف لمس ٤٨ + هامشين). */

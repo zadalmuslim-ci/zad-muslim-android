@@ -14,9 +14,6 @@ package com.zadmuslim.app2
  */
 object AdhkarData {
 
-    /** المصدر كما هو مطلوب عرضه. */
-    const val SOURCE_LABEL = "حصن المسلم — نسخة الإسلام هاوس (كتاب ٢٥٢٢)"
-
     /** الرخصة غير موثّقة — السطر ده إلزامي على الشاشة. */
     const val LICENSE_NOTE = "المصدر: حصن المسلم — نسخة الإسلام هاوس (كتاب ٢٥٢٢) · الرخصة غير موثّقة"
 
@@ -82,8 +79,6 @@ object AdhkarData {
     /** عدد الأذكار اللي ليها مصدر حديث — للعرض والتقرير، مش رقم ثابت. */
     fun withSource(list: List<Dhikr>): Int = list.count { it.sourceLine().isNotEmpty() }
 
-    /** عدد الأذكار اللي ليها عدد في الأصل — الأصل الحالي صفر. */
-    fun withCount(list: List<Dhikr>): Int = list.count { !it.countLabel().isEmpty() }
 }
 
 /**

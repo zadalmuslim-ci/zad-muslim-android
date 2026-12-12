@@ -135,30 +135,11 @@ object HifzStore {
     // كلها قراءة فقط: ما بتكتبش، وما بتغيّرش توقيع أى دالة فوق. الحساب كله من [Hifz] و[Khatma]،
     // فالرقم اللي بيتقال هو نفسه الرقم اللي الشاشة بتعرضه: مصدر واحد للأرقام، ومفيش نص بيخالف الكارت.
 
-    /** مستحق النهاردة، من نفس المحرّك اللي الشاشة بتستعمله. */
-    fun dueCount(today: Int = today()): Int = Hifz.stats(loadDeck(), today).due
-
-    /** اللي فات موعده. */
-    fun overdueCount(today: Int = today()): Int = Hifz.stats(loadDeck(), today).overdue
-
     /** «٣ أيام» و«يومين» و«يوم واحد» بالعربي، بأرقام عربية. */
     private fun dayPhrase(n: Int): String = when (n) {
         1 -> "يوم واحد"
         2 -> "يومين"
         else -> ar(n) + " " + plural(n, "يوم", "يومين", "أيام")
-    }
-
-    /**
-     * تنبيه قبل النسيان: جملة واحدة، بأرقام عربية، بلا لوم.
-     * بتقرا نفس أرقام الشاشة ([Hifz.stats])، فمافيش حالة يقول فيها نص «مستحق» والكارت فاضي.
-     */
-    fun reminder(today: Int = today()): String {
-        val deck = loadDeck()
-        if (deck.isEmpty()) return "لسه مفيش حاجة محفوظة. أضف أول سورة أو حديث، والمراجعة هتبدأ بكرة."
-        val s = Hifz.stats(deck, today)
-        if (s.due <= 0) return "مفيش مستحق النهاردة. اللي راجعته بيرجع لك يومه الجديد."
-        val base = "مستحق النهاردة " + ar(s.due)
-        return if (s.overdue > 0) base + "، منهم " + ar(s.overdue) + " فات موعده" else base
     }
 
     // ───── ٢٠٢٦-١٢-١١: حالة الخطة من محرّك Khatma نفسه ─────

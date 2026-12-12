@@ -116,17 +116,6 @@ object AppFont {
         return out
     }
 
-    /**
-     * The face that draws this text whole: the first face in the chain with a glyph for every codepoint.
-     * When no face covers everything, the theme face is returned and [uncovered] names what it could not draw.
-     */
-    fun fontFor(ctx: Context, text: String, theme: Themes22.Theme22): Face {
-        val cps = codepoints(text)
-        val ch = chain(theme)
-        for (f in ch) if (cps.all { covers(ctx, f, it) }) return f
-        return ch.first()
-    }
-
     /** Codepoints no face in the chain can draw. An empty list is the only passing answer. */
     fun uncovered(ctx: Context, text: String, theme: Themes22.Theme22): List<Int> {
         val ch = chain(theme)

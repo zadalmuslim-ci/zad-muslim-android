@@ -264,8 +264,6 @@ class AskIndex internal constructor(
     internal val reader: Reader
 ) {
     val isEmpty: Boolean get() = ayahs.isEmpty() && hadiths.isEmpty()
-    /** عدد الأحاديث في مجموعة واحدة. */
-    fun countOf(collection: String): Int = hadiths.count { it.book == collection }
 }
 
 /** بناء الفهرس من [Reader]. أي ملف مش موجود/تالف بيتخطى ويظهر في [AskIndex.sources] كـ«ناقص: مسار». */

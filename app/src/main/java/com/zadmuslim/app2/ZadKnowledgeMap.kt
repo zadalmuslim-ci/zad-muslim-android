@@ -51,8 +51,6 @@ class KCountry(
     val lat: Double,
     val rings: List<FloatArray>,
 ) {
-    /** عدد رؤوس الحدود — للعدّ والقياس، مش رقم بيتعرض للمستخدم. */
-    val vertexCount: Int get() = rings.sumOf { it.size / 2 }
 }
 
 /** نتيجة الضغط على الخريطة: أقرب دولة في حدود هدف اللمس، أو `null` لو الضغط على بحر/فراغ. */
