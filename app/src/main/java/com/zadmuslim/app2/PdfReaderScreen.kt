@@ -53,6 +53,17 @@ const val PDF_RENDER_FAILED = "الصفحة دي مش بتترسم على الج
 fun pdfPageLabel(index: Int, total: Int): String =
     "صفحة " + ar(pdfClampPage(index, total) + 1) + " من " + ar(total)
 
+/**
+ * سطر لوج واحد لكل فشل في قارئ PDF.
+ *
+ * **ليه `Log` مش سكوت:** الإغلاق والرسم بيفشلوا في حالات حقيقية (ملف اتشال · ذاكرة ضيقة ·
+ * PDF مشفّر)، و`catch` فاضي معناها إن العطل بيحصل ومحدش يعرف. المستخدم بيشوف حالة مكتوبة
+ * (`pdf_render_failed` · `pdf_note`)، وإحنا بنشوف السبب في اللوج.
+ */
+private fun pdfLog(what: String, e: Throwable) {
+    android.util.Log.w("ZadPdf", what, e)
+}
+
 /** تثبيت رقم الصفحة جوه المدى. ملف بلا صفحات بيرجّع ٠ بدل ما نرمي. */
 fun pdfClampPage(index: Int, total: Int): Int = if (total <= 0) 0 else index.coerceIn(0, total - 1)
 
@@ -70,13 +81,16 @@ data class PdfUiState(
 /** مقبض الملف المفتوح. الإغلاق لازم يحصل مرة واحدة، فبنلفّه هنا بدل ما نوزّع `close()` في الشاشة. */
 private class PdfDoc(val pfd: ParcelFileDescriptor, val renderer: PdfRenderer) {
     fun close() {
+        // الإغلاق مابيوقفش الشاشة، بس **الفشل مايتاكلش في سكوت**: بيتكتب في اللوج بسبب واضح.
         try {
             renderer.close()
-        } catch (_: Throwable) {
+        } catch (e: Throwable) {
+            pdfLog("PdfRenderer.close فشل", e)
         }
         try {
             pfd.close()
-        } catch (_: Throwable) {
+        } catch (e: Throwable) {
+            pdfLog("ParcelFileDescriptor.close فشل", e)
         }
     }
 }
@@ -92,12 +106,15 @@ private fun renderPdfPage(doc: PdfDoc, index: Int): Bitmap? {
         bmp.eraseColor(Color.WHITE)
         page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
         bmp
-    } catch (_: Throwable) {
+    } catch (e: Throwable) {
+        // الشاشة بتعرض `PDF_RENDER_FAILED` للمستخدم، والسبب الحقيقي بيتكتب هنا للفحص.
+        pdfLog("رسم الصفحة $index فشل", e)
         null
     } finally {
         try {
             page?.close()
-        } catch (_: Throwable) {
+        } catch (e: Throwable) {
+            pdfLog("إغلاق صفحة PDF فشل", e)
         }
     }
 }
