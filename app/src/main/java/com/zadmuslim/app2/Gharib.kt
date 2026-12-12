@@ -459,8 +459,8 @@ fun GharibScreen() {
             items(hits.size) { i ->
                 val e = hits[i]
                 Column(Modifier.fillMaxWidth().padding(vertical = dpx(ZadIdentity.space(2))).testTag("gharib_row_$i")) {
-                    Text(e.head, color = p.primary, fontSize = spx(DesignTokens.SEARCH_RESULT_SP), fontWeight = FontWeight.Bold)
-                    Text(e.body, fontSize = spx(DesignTokens.SEARCH_RESULT_SP), maxLines = 4)
+                    Text(e.head, color = p.primary, fontSize = spx(ScreenTokens.SEARCH_RESULT_SP), fontWeight = FontWeight.Bold)
+                    Text(e.body, fontSize = spx(ScreenTokens.SEARCH_RESULT_SP), maxLines = 4)
                 }
             }
         }

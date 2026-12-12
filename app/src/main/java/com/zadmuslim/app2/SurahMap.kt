@@ -172,7 +172,7 @@ fun SurahMapScreen(surah: Int) {
                 Text(
                     "مفيش خريطة لهذه السورة في النسخة دي.",
                     color = p.inkMuted,
-                    fontSize = spx(DesignTokens.SEARCH_RESULT_SP),
+                    fontSize = spx(ScreenTokens.SEARCH_RESULT_SP),
                     modifier = Modifier.fillMaxWidth().padding(horizontal = dpx(ZadIdentity.space(6)), vertical = dpx(ZadIdentity.space(4)))
                         .testTag("surahmap_empty"),
                 )
@@ -245,7 +245,7 @@ fun SurahMapScreen(surah: Int) {
                                         Text(
                                             t.title,
                                             color = p.ink,
-                                            fontSize = spx(DesignTokens.SEARCH_RESULT_SP),
+                                            fontSize = spx(ScreenTokens.SEARCH_RESULT_SP),
                                             fontWeight = FontWeight.SemiBold,
                                             modifier = Modifier.fillMaxWidth(),
                                         )
@@ -260,7 +260,7 @@ fun SurahMapScreen(surah: Int) {
                                             Text(
                                                 t.sunnahRef,
                                                 color = p.inkMuted,
-                                                fontSize = spx(DesignTokens.SEARCH_LABEL_SP),
+                                                fontSize = spx(ScreenTokens.SEARCH_LABEL_SP),
                                                 modifier = Modifier.fillMaxWidth()
                                                     .testTag("surahmap_sunnah_${bi}_$ti"),
                                             )
@@ -270,7 +270,7 @@ fun SurahMapScreen(surah: Int) {
                                             Text(
                                                 "مقتطف من ${t.tafsirBookAr} (${t.tafsirSpan}) — التفسير الكامل في المكتبة",
                                                 color = p.inkMuted,
-                                                fontSize = spx(DesignTokens.SEARCH_HINT_SP),
+                                                fontSize = spx(ScreenTokens.SEARCH_HINT_SP),
                                                 fontWeight = FontWeight.Bold,
                                                 modifier = Modifier.fillMaxWidth()
                                                     .testTag("surahmap_tafsir_label_${bi}_$ti")
@@ -279,7 +279,7 @@ fun SurahMapScreen(surah: Int) {
                                             Text(
                                                 t.tafsirText,
                                                 color = p.inkMuted,
-                                                fontSize = spx(DesignTokens.SEARCH_LABEL_SP),
+                                                fontSize = spx(ScreenTokens.SEARCH_LABEL_SP),
                                                 modifier = Modifier.fillMaxWidth()
                                                     .testTag("surahmap_tafsir_${bi}_$ti"),
                                             )
