@@ -114,7 +114,12 @@ class ContentCycleSuite {
     }
 
     private val assetsDir: File by lazy {
-        val p = System.getProperty("zad.assets") ?: System.getenv("ZAD_ASSETS") ?: "app/src/main/assets"
+        // 2026-12-12: الافتراضي كان "app/src/main/assets" — مسار من جذر الريبو. Gradle بيشغّل تستات
+        // الوحدة ومجلد العمل هو موديول `app/`، فالمسار ده بيتحلّ لـ app/app/src/main/assets ⇒
+        // FileNotFoundException في ٧٥ تست. الضبط الصريح (خاصية/متغيّر) لسه بياخد الأولوية.
+        val p = System.getProperty("zad.assets") ?: System.getenv("ZAD_ASSETS")
+            ?: listOf("src/main/assets", "app/src/main/assets").firstOrNull { java.io.File(it).isDirectory }
+            ?: "app/src/main/assets"
         File(p)
     }
     private lateinit var azkar: Map<String, Any?>
