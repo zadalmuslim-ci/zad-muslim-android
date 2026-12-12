@@ -129,11 +129,13 @@
       367
      ],
      "tafsir": {
-      "book": null,
-      "book_ar": null,
-      "span": null,
+      "book": "tabt",
+      "book_ar": "الطبري",
+      "span": "26:12-14",
       "text": null,
-      "status": "not_covered"
+      "status": "verified",
+      "starts_at": null,
+      "occurrences": 1
      },
      "verify": "strict",
      "sunnah": null,
@@ -247,11 +249,13 @@
       368
      ],
      "tafsir": {
-      "book": null,
-      "book_ar": null,
-      "span": null,
+      "book": "bagh",
+      "book_ar": "البغوي",
+      "span": "26:24-25",
       "text": null,
-      "status": "not_covered"
+      "status": "verified",
+      "starts_at": null,
+      "occurrences": 0
      },
      "verify": "strict",
      "sunnah": {
@@ -283,11 +287,13 @@
       368
      ],
      "tafsir": {
-      "book": null,
-      "book_ar": null,
-      "span": null,
+      "book": "bagh",
+      "book_ar": "البغوي",
+      "span": "26:26-27",
       "text": null,
-      "status": "not_covered"
+      "status": "verified",
+      "starts_at": null,
+      "occurrences": 2
      },
      "verify": "full",
      "sunnah": null,
@@ -341,11 +347,13 @@
       368
      ],
      "tafsir": {
-      "book": null,
-      "book_ar": null,
-      "span": null,
+      "book": "tabt",
+      "book_ar": "الطبري",
+      "span": "26:31-33",
       "text": null,
-      "status": "not_covered"
+      "status": "verified",
+      "starts_at": null,
+      "occurrences": 0
      },
      "verify": "strict",
      "sunnah": null,
@@ -409,11 +417,13 @@
       369
      ],
      "tafsir": {
-      "book": null,
-      "book_ar": null,
-      "span": null,
+      "book": "bagh",
+      "book_ar": "البغوي",
+      "span": "26:36-42",
       "text": null,
-      "status": "not_covered"
+      "status": "verified",
+      "starts_at": null,
+      "occurrences": 0
      },
      "verify": "strict",
      "sunnah": null,
@@ -437,11 +447,13 @@
       369
      ],
      "tafsir": {
-      "book": null,
-      "book_ar": null,
-      "span": null,
+      "book": "kath",
+      "book_ar": "ابن كثير",
+      "span": "26:43-46",
       "text": null,
-      "status": "not_covered"
+      "status": "verified",
+      "starts_at": null,
+      "occurrences": 2
      },
      "verify": "strict",
      "sunnah": null,
@@ -465,11 +477,13 @@
       369
      ],
      "tafsir": {
-      "book": null,
-      "book_ar": null,
-      "span": null,
+      "book": "qurt",
+      "book_ar": "القرطبي",
+      "span": "26:47-49",
       "text": null,
-      "status": "not_covered"
+      "status": "verified",
+      "starts_at": null,
+      "occurrences": 0
      },
      "verify": "loose",
      "sunnah": null,
@@ -493,11 +507,13 @@
       369
      ],
      "tafsir": {
-      "book": null,
-      "book_ar": null,
-      "span": null,
+      "book": "bagh",
+      "book_ar": "البغوي",
+      "span": "26:50-52",
       "text": null,
-      "status": "not_covered"
+      "status": "verified",
+      "starts_at": null,
+      "occurrences": 1
      },
      "verify": "strict",
      "sunnah": null,
@@ -719,11 +735,13 @@
       371
      ],
      "tafsir": {
-      "book": null,
-      "book_ar": null,
-      "span": null,
+      "book": "kath",
+      "book_ar": "ابن كثير",
+      "span": "26:96-98",
       "text": null,
-      "status": "not_covered"
+      "status": "verified",
+      "starts_at": null,
+      "occurrences": 1
      },
      "verify": "strict",
      "sunnah": null,
@@ -757,11 +775,13 @@
       371
      ],
      "tafsir": {
-      "book": null,
-      "book_ar": null,
-      "span": null,
+      "book": "qurt",
+      "book_ar": "القرطبي",
+      "span": "26:99-100",
       "text": null,
-      "status": "not_covered"
+      "status": "verified",
+      "starts_at": null,
+      "occurrences": 1
      },
      "verify": "strict",
      "sunnah": null,
@@ -785,11 +805,13 @@
       371
      ],
      "tafsir": {
-      "book": null,
-      "book_ar": null,
-      "span": null,
+      "book": "bagh",
+      "book_ar": "البغوي",
+      "span": "26:101-103",
       "text": null,
-      "status": "not_covered"
+      "status": "verified",
+      "starts_at": null,
+      "occurrences": 3
      },
      "verify": "full",
      "sunnah": null,
@@ -813,11 +835,13 @@
       371
      ],
      "tafsir": {
-      "book": null,
-      "book_ar": null,
-      "span": null,
+      "book": "bagh",
+      "book_ar": "البغوي",
+      "span": "26:104-105",
       "text": null,
-      "status": "not_covered"
+      "status": "verified",
+      "starts_at": null,
+      "occurrences": 15
      },
      "verify": "full",
      "sunnah": null,
@@ -871,11 +895,13 @@
       372
      ],
      "tafsir": {
-      "book": null,
-      "book_ar": null,
-      "span": null,
+      "book": "kath",
+      "book_ar": "ابن كثير",
+      "span": "26:114-115",
       "text": null,
-      "status": "not_covered"
+      "status": "verified",
+      "starts_at": null,
+      "occurrences": 2
      },
      "verify": "full",
      "sunnah": null,
@@ -1059,11 +1085,13 @@
       373
      ],
      "tafsir": {
-      "book": null,
-      "book_ar": null,
-      "span": null,
+      "book": "tabt",
+      "book_ar": "الطبري",
+      "span": "26:145-150",
       "text": null,
-      "status": "not_covered"
+      "status": "verified",
+      "starts_at": null,
+      "occurrences": 0
      },
      "verify": "loose",
      "sunnah": null,
@@ -1087,11 +1115,13 @@
       373
      ],
      "tafsir": {
-      "book": null,
-      "book_ar": null,
-      "span": null,
+      "book": "qurt",
+      "book_ar": "القرطبي",
+      "span": "26:151-154",
       "text": null,
-      "status": "not_covered"
+      "status": "verified",
+      "starts_at": null,
+      "occurrences": 1
      },
      "verify": "strict",
      "sunnah": null,
@@ -1175,11 +1205,13 @@
       374
      ],
      "tafsir": {
-      "book": null,
-      "book_ar": null,
-      "span": null,
+      "book": "kath",
+      "book_ar": "ابن كثير",
+      "span": "26:167-174",
       "text": null,
-      "status": "not_covered"
+      "status": "verified",
+      "starts_at": null,
+      "occurrences": 0
      },
      "verify": "strict",
      "sunnah": null,
@@ -1273,11 +1305,13 @@
       375
      ],
      "tafsir": {
-      "book": null,
-      "book_ar": null,
-      "span": null,
+      "book": "bagh",
+      "book_ar": "البغوي",
+      "span": "26:186-187",
       "text": null,
-      "status": "not_covered"
+      "status": "verified",
+      "starts_at": null,
+      "occurrences": 0
      },
      "verify": "strict",
      "sunnah": null,
@@ -1401,11 +1435,13 @@
       376
      ],
      "tafsir": {
-      "book": null,
-      "book_ar": null,
-      "span": null,
+      "book": "qurt",
+      "book_ar": "القرطبي",
+      "span": "26:208-209",
       "text": null,
-      "status": "not_covered"
+      "status": "verified",
+      "starts_at": null,
+      "occurrences": 0
      },
      "verify": "strict",
      "sunnah": null,
@@ -1519,11 +1555,13 @@
       376
      ],
      "tafsir": {
-      "book": null,
-      "book_ar": null,
-      "span": null,
+      "book": "tabt",
+      "book_ar": "الطبري",
+      "span": "26:225-227",
       "text": null,
-      "status": "not_covered"
+      "status": "verified",
+      "starts_at": null,
+      "occurrences": 6
      },
      "verify": "strict",
      "sunnah": {

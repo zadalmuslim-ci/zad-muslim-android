@@ -265,11 +265,13 @@
       195
      ],
      "tafsir": {
-      "book": null,
-      "book_ar": null,
-      "span": null,
+      "book": "bagh",
+      "book_ar": "البغوي",
+      "span": "9:48-54",
       "text": null,
-      "status": "not_covered"
+      "status": "verified",
+      "starts_at": null,
+      "occurrences": 0
      },
      "verify": "strict",
      "sunnah": null,

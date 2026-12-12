@@ -320,11 +320,13 @@
       314
      ],
      "tafsir": {
-      "book": null,
-      "book_ar": null,
-      "span": null,
+      "book": "tabt",
+      "book_ar": "الطبري",
+      "span": "20:49-50",
       "text": null,
-      "status": "not_covered"
+      "status": "verified",
+      "starts_at": null,
+      "occurrences": 1
      },
      "verify": "full",
      "sunnah": null,
@@ -766,11 +768,13 @@
       320
      ],
      "tafsir": {
-      "book": null,
-      "book_ar": null,
-      "span": null,
+      "book": "qurt",
+      "book_ar": "القرطبي",
+      "span": "20:124-125",
       "text": null,
-      "status": "not_covered"
+      "status": "verified",
+      "starts_at": null,
+      "occurrences": 0
      },
      "verify": "strict",
      "sunnah": null,

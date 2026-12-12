@@ -99,11 +99,13 @@
       152
      ],
      "tafsir": {
-      "book": null,
-      "book_ar": null,
-      "span": null,
+      "book": "kath",
+      "book_ar": "ابن كثير",
+      "span": "7:14-15",
       "text": null,
-      "status": "not_covered"
+      "status": "verified",
+      "starts_at": null,
+      "occurrences": 1
      },
      "verify": "full",
      "sunnah": null,
@@ -687,11 +689,13 @@
       165
      ],
      "tafsir": {
-      "book": null,
-      "book_ar": null,
-      "span": null,
+      "book": "kath",
+      "book_ar": "ابن كثير",
+      "span": "7:121-122",
       "text": null,
-      "status": "not_covered"
+      "status": "verified",
+      "starts_at": null,
+      "occurrences": 0
      },
      "verify": "loose",
      "sunnah": null,

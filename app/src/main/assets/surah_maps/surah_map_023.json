@@ -175,11 +175,13 @@
       343
      ],
      "tafsir": {
-      "book": null,
-      "book_ar": null,
-      "span": null,
+      "book": "tabt",
+      "book_ar": "الطبري",
+      "span": "23:26-27",
       "text": null,
-      "status": "not_covered"
+      "status": "verified",
+      "starts_at": null,
+      "occurrences": 4
      },
      "verify": "strict",
      "sunnah": null,
@@ -463,11 +465,13 @@
       347
      ],
      "tafsir": {
-      "book": null,
-      "book_ar": null,
-      "span": null,
+      "book": "kath",
+      "book_ar": "ابن كثير",
+      "span": "23:74-75",
       "text": null,
-      "status": "not_covered"
+      "status": "verified",
+      "starts_at": null,
+      "occurrences": 0
      },
      "verify": "strict",
      "sunnah": null,
@@ -534,11 +538,13 @@
       347
      ],
      "tafsir": {
-      "book": null,
-      "book_ar": null,
-      "span": null,
+      "book": "bagh",
+      "book_ar": "البغوي",
+      "span": "23:84-85",
       "text": null,
-      "status": "not_covered"
+      "status": "verified",
+      "starts_at": null,
+      "occurrences": 1
      },
      "verify": "full",
      "sunnah": null,
@@ -562,11 +568,13 @@
       347
      ],
      "tafsir": {
-      "book": null,
-      "book_ar": null,
-      "span": null,
+      "book": "bagh",
+      "book_ar": "البغوي",
+      "span": "23:86-87",
       "text": null,
-      "status": "not_covered"
+      "status": "verified",
+      "starts_at": null,
+      "occurrences": 0
      },
      "verify": "strict",
      "sunnah": {
@@ -628,11 +636,13 @@
       348
      ],
      "tafsir": {
-      "book": null,
-      "book_ar": null,
-      "span": null,
+      "book": "bagh",
+      "book_ar": "البغوي",
+      "span": "23:93-96",
       "text": null,
-      "status": "not_covered"
+      "status": "verified",
+      "starts_at": null,
+      "occurrences": 1
      },
      "verify": "strict",
      "sunnah": null,
@@ -656,11 +666,13 @@
       348
      ],
      "tafsir": {
-      "book": null,
-      "book_ar": null,
-      "span": null,
+      "book": "tabt",
+      "book_ar": "الطبري",
+      "span": "23:97-98",
       "text": null,
-      "status": "not_covered"
+      "status": "verified",
+      "starts_at": null,
+      "occurrences": 0
      },
      "verify": "strict",
      "sunnah": null,

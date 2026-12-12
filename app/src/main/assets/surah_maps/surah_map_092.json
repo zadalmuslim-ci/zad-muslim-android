@@ -140,11 +140,13 @@
       596
      ],
      "tafsir": {
-      "book": null,
-      "book_ar": null,
-      "span": null,
+      "book": "kath",
+      "book_ar": "ابن كثير",
+      "span": "92:19-21",
       "text": null,
-      "status": "not_covered"
+      "status": "verified",
+      "starts_at": null,
+      "occurrences": 3
      },
      "verify": "full",
      "sunnah": null,

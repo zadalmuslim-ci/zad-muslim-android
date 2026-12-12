@@ -202,11 +202,13 @@
       441
      ],
      "tafsir": {
-      "book": null,
-      "book_ar": null,
-      "span": null,
+      "book": "qurt",
+      "book_ar": "القرطبي",
+      "span": "36:22-26",
       "text": null,
-      "status": "not_covered"
+      "status": "verified",
+      "starts_at": null,
+      "occurrences": 0
      },
      "verify": "strict",
      "sunnah": null,
@@ -380,11 +382,13 @@
       444
      ],
      "tafsir": {
-      "book": null,
-      "book_ar": null,
-      "span": null,
+      "book": "bagh",
+      "book_ar": "البغوي",
+      "span": "36:60-61",
       "text": null,
-      "status": "not_covered"
+      "status": "verified",
+      "starts_at": null,
+      "occurrences": 0
      },
      "verify": "strict",
      "sunnah": null,

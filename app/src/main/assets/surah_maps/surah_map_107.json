@@ -59,11 +59,13 @@
       602
      ],
      "tafsir": {
-      "book": null,
-      "book_ar": null,
-      "span": null,
+      "book": "qurt",
+      "book_ar": "القرطبي",
+      "span": "107:3-7",
       "text": null,
-      "status": "not_covered"
+      "status": "verified",
+      "starts_at": null,
+      "occurrences": 3
      },
      "verify": "full",
      "sunnah": null,
