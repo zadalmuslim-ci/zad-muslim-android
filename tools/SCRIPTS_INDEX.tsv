@@ -1,0 +1,182 @@
+path	purpose	called_by	last_commit
+tools/add_pack_pins.py	Add or retire one pack's pins in Integrity.kt, so installing a new pack is a single step.	manual	2026-12-12
+tools/add_sira_books.py	يضيف كتب السير الشعبية الكاملة إلى كتالوج المكتبة app/src/main/assets/oi_books.json.	manual	2026-12-12
+tools/adhan_check.py	-	manual	2026-12-12
+tools/apk_assets_report.py	-	wf:verify.yml	2026-12-12
+tools/apk_breakdown.py	Full size breakdown of a built APK: where the bytes actually are.	manual	2026-12-12
+tools/apk_manifest_gate.py	المرحلة التانية من بوابة الـAPK: فحص الـmanifest نفسه (ثابت على النسخة اللى هتتوزع).	manual	2026-12-12
+tools/apk_sign_attacks.py	٨ هجمات على حاوية/توقيع أي APK — سكربت مستقل، Python قياسي فقط، بلا أندرويد SDK.	manual	2026-12-12
+tools/apk_sign_gate.py	بوابة بصمة التوقيع: أى APK جديد لازم يكون موقّع بنفس الشهادة، وإلا التحديث مش هيتثبت فوق النسخة القديمة.	manual	2026-12-12
+tools/apk_size_report.py	تقرير حجم الـAPK: الحجم بالبايت · أكبر المداخل المضغوطة · عدد ملفات dex والكلاسات · كتلة التوقيع.	manual	2026-12-12
+tools/apple_limits.py	apple_limits — الحدود الرقمية التلاتة اللي اتفق عليها من نهج آبل، مقيسة على الشجرة.	gates.py	2026-12-12
+tools/askcalc_wire.py	توصيل محرك الأسئلة المحسوب بالشجرة — أربع إضافات، كلها idempotent، ومفيش سطر بيتشال.	manual	2026-12-12
+tools/assume_count.py	عدّاد assume واحد: بيفك التعليقات والسترنجات الأول (lexer حقيقى لـKotlin، مش grep)،	manual	2026-12-12
+tools/attack50_any.py	٥٠ هجمة على زاد المسلم — نفس القايمة على **APK** أو على **شجرة مصدر**.	wf:ci-apk.yml	2026-12-12
+tools/attack_rules.py	١٠ قواعد هجومية جديدة + كاناري مزروع لكل واحدة.	manual	2026-12-12
+tools/axes170.py	١٧٠ محور خطأ — كل محور بيتقاس فعلًا على الملفين المسلَّمين. مفيش محور مكرر.	manual	2026-12-12
+tools/backup_compat.py	backup_compat — توافق النسخ الاحتياطي v3→v2: الملف القديم بيتقرا، مش بيضيع.	gates.py	2026-12-12
+tools/battery_numbers.py	battery_numbers — «بطارية مقيسة» (درس نوكيا): كل رقم بطارية بيظهر للمستخدم من قياس، مش مكتوب بالإيد.	gates.py	2026-12-12
+tools/book_export.py	Export one book of the shipped corpus as plain text: one line per section (title TAB text).	manual	2026-12-12
+tools/book_fingerprint.py	Fingerprint every book in the shipped library: sha256 + size + sections + first/last 40 chars.	manual	2026-12-12
+tools/book_patterns.py	مسح أنماط عيوب الاستخراج في نصوص الكتب المشحونة.	manual	2026-12-12
+tools/bottom_cta.py	bottom_cta — «الإجراء الأساسي في النص السفلي» (نهج One UI / سامسونج)، مقيس على الشجرة.	gates.py	2026-12-12
+tools/build_licenses.py	Build LICENSES.txt from the HEAD catalogue, the old shipped file and library_editions.csv.	manual	2026-12-12
+tools/build_pack.py	build_pack.py — أمر واحد: قائمة مفاتيح + مسار المصدر ⇒ باك ZPK1 + بصمة. بلا خطوات يدوية.	test_build_pack.py,wf:verify.yml	2026-12-12
+tools/calendar_ref.py	قياس التقويمات الأربعة على كود الشجرة نفسه، وتسجيل النتيجة في tools/calendar_ref.json.	gates.py	2026-12-12
+tools/catalogue_probe.py	Catalogue probe: measure oi_books.json the way the tests and the loader measure it, without Gradle.	gates.py	2026-12-12
+tools/ci_summary.py	-	wf:ci.yml,wf:gates.yml,wf:motion.yml,wf:verify.yml	2026-12-12
+tools/close_stage.sh	Closing gate for a stage: runs the heavy gates and keeps their XML as evidence.	manual	2026-12-12
+tools/contain.py	Word-containment test between a direct book and its OpenITI counterpart, both read from the packs.	manual	2026-12-12
+tools/contain3.py	Containment with every pack consulted for oi volumes (incl. oi_new6 single-file books).	manual	2026-12-12
+tools/content_hero.py	content_hero — «المحتوى هو البطل» مقيس على شاشة المصحف، مش بالتقدير.	gates.py	2026-12-12
+tools/corpus_audit.py	Inventory + unpack + catalogue mapping for a ZPK-unpacked corpus.	manual	2026-12-12
+tools/corpus_lz.py	-	g53_proof.py	2026-12-12
+tools/corpus_patch.py	Corpus marker removal (order of 2026-12-05). Reads the staged tree, writes patched copies at a NEW path.	spell_audit.py	2026-12-12
+tools/design_v2_gate.py	design_v2_gate — بوابة نظام التصميم v2: كل قاعدة في DESIGN_V2.md لها قياس برقم.	manual	2026-12-12
+tools/diffdir.py	-	manual	2026-12-12
+tools/direct_export.py	Export a direct (non-OpenITI-catalogue) book as .txt.gz in the same shape: a title line then the text.	manual	2026-12-12
+tools/direct_probe.py	Shape probe for the 54 direct books: which pack carries each file, how the file is written.	manual	2026-12-12
+tools/direct_shape.py	Deeper shape probe: for each direct book, the JS globals it defines and the structure of the payload.	manual	2026-12-12
+tools/direct_shape2.py	import sys, os, json, re	manual	2026-12-12
+tools/drop_phantom_books.py	يصنّف مداخل الكتالوج اللي ملفاتها مش في جذر `assets/`، ويشيل الناقص فعلًا بس.	manual	2026-12-12
+tools/dupcheck.py	For the agent's 21 'duplicate' keys: is each one a word-subset of some other catalogue book (or a direct book)?	manual	2026-12-12
+tools/emulator_measure.sh	set -x	wf:emulator.yml	2026-12-12
+tools/evidence_gate.py	بوابة سلامة الأدلة (بند ٣٩ · من واقعة «الشجرة اترجعت من نسخة أقدم من غير clean»).	manual	2026-12-12
+tools/export2.py	Export oi books as .txt.gz, choosing whichever pack actually carries the volumes (corpus first, then oi_new6, then zadlib).	manual	2026-12-12
+tools/extract_first.py	import json, os, sys	manual	2026-12-12
+tools/feature_gates.py	بوابات قياس الميزات الجديدة. قاعدة: البوابة اللي مش قادرة تقيس = FAIL بصوت عالي، مش PASS.	manual	2026-12-12
+tools/fingerprints.py	Per-book fingerprints for the app text: normalized word count, 1000-word window hashes (step 500), sha256.	manual	2026-12-12
+tools/fiqh_books.py	Parse the DB.fiqhBooks["<k>"]={secs:[{t,x,...}]} structure and settle the books that use it.	manual	2026-12-12
+tools/fire_drill.py	بند ١٩ النهائى: تجربة حريق — لكل بند مخالفة معرّفة، لازم البند يمسكها.	manual	2026-12-12
+tools/g53_proof.py	-	gates.py	2026-12-12
+tools/g54_diag.py	g54_diag — تشخيص G54 على شجرة حقيقية: هل الكوربس ناقص فعلًا، ولا البوابة بتقارن غلط؟	manual	2026-12-12
+tools/g54_presence.py	بديل قياس «ماركر الكتب جوّه الباك» اللي G54 محتاجاه: الحضور من مانيفست الشحن مش من الملفات السايبة.	gates.py	2026-12-12
+tools/g68_content_lines.py	G68 — جدول أسطر المصحف (content-lines.json) والمقاس الواحد.	gates.py	2026-12-12
+tools/g69_bid_titles.py	G69 — عناوين «البداية والنهاية»: الفهرس والمجلدات لازم يقولوا نفس الكلام.	gates.py	2026-12-12
+tools/gate/apk_cert.py	Independent APK cert read: apksigner (v2/v3) with keytool as a secondary. Prints cert SHA-256 and compares with	run_all.sh	2026-12-12
+tools/gate/contentpack_canary.sh	كاناري `contentPack` — بيثبت إن الـtask **بترمي** على حزمة غلط، وبعدها إنها **بتعدّي** على الحزمة الصح.	run_all.sh	2026-12-12
+tools/gate/gate_core.py	نواة البوابة: مسح الشجرة + المقارنة. بتستخدمها content_gate و gate_selftest.	regression_gates.py	2026-12-12
+tools/gate/gate_dp_sp.py	بوابة handWrittenDpSpDoNotGrow — عدد مقاسات dp/sp المكتوبة بالإيد في واجهة التطبيق ما يزيدش.	run_all.sh	2026-12-12
+tools/gate/gate_font_cov.py	gate_font_cov: every Arabic character the app draws, measured against the face that actually draws it.	run_all.sh	2026-12-12
+tools/gate/gate_loadability.py	gate_loadability: every active entry in oi_books.json must resolve to something the app can actually load.	gen_packs_manifest.py,run_all.sh	2026-12-12
+tools/gate/gate_manifest_selftest.py	selftest لبوابة G21: شجرة فيها رفض مزروع ⇒ PASS، وشجرة بتفتح الباكدج من غير تحقق ⇒ FAIL.	manual	2026-12-12
+tools/gate/gate_pack_tree.py	G130: الحزمة والشجرة نفس المحتوى — اتجاهين، صفر استثناء.	gates.py	2026-12-12
+tools/gate/gate_pins_complete.py	Release gate: every shipped asset has a pin, and every pin has a shipped asset.	run_all.sh,sync_pins.py	2026-12-12
+tools/gate/gate_rtl_keys.py	بوابتان ثابتتان (مش محتاجين APK ولا جهاز):	run_all.sh	2026-12-12
+tools/gate/gate_run.py	يشغّل البوابتين على شجرة ويطبع السطور التلاتة.	run_all.sh	2026-12-12
+tools/gate/gate_selftest.py	اختبار عدائى: ٢٠٠ تحريف على نسخة من الشجرة، لازم البوابة تكتشفهم كلهم.	gate_run.py	2026-12-12
+tools/gate/gate_signkey.py	بوابة البند ٤٠: النسخة موقّعة بمفتاح محمد + نسخة احتياطية فى مكانين.	gradle:build.gradle.kts,run_all.sh	2026-12-12
+tools/gate/gate_signkey_selftest.py	selftest لحارس مفتاح التوقيع.	manual	2026-12-12
+tools/gate/gate_sources_pin.py	بوابة تثبيت الأصول: كل أصل داخل البناء لازم يكون مذكورًا في SOURCES.md ببصمته، ومطابقًا لها.	manual	2026-12-12
+tools/gate/gate_sunni_sources.py	بوابة البند ٣٨: «عربي فقط وسنّي فقط، والنص الديني ما يتعدلش أبدًا».	gates.py	2026-12-12
+tools/gate/gate_text_resolution.py	gate_text_resolution: every `Text(...)` call in the app resolves to the app's own Text, with arguments it accepts.	run_all.sh	2026-12-12
+tools/gate_asset_pack_parity.py	gate_asset_pack_parity.py — نفس المسار في `assets/` وفي الباك لازم يكون نفس البايتات.	manual	2026-12-12
+tools/gate_calibrate.py	Prove the gates are not blind before anyone trusts a PASS.	manual	2026-12-12
+tools/gate_cities.py	بوابة المدن: كل مدينة لها إحداثي متحقق، ومفيش مدينة بره مصر، والعدد ما ينقصش.	manual	2026-12-12
+tools/gate_compose_state.py	G-COMPOSE-STATE — حالة Compose تُكتب من غير غلاف snapshot أو من خيط غير الـmain.	run_all.sh	2026-12-12
+tools/gate_drawable_refs.py	G-DRAWABLE-REFS: كل ملف فى res/drawable* لازم يكون له مرجع (R.drawable.<name> أو @drawable/<name>).	run_all.sh	2026-12-12
+tools/gate_manifest_shadow.py	-	manual	2026-12-12
+tools/gate_mushaf_manifest.py	G126 — مانيفست حزمة المصحف المشحونة = ناتج توليدها من بايتاتها.	manual	2026-12-12
+tools/gate_owners.py	G128 — ملكية الملفات: ملف واحد، مالك واحد، وپاتش مش بيلبس حد ملف مش بتاعه.	gates.py	2026-12-12
+tools/gate_pack_hash.py	G-PACK-HASH: كل باك مشحون موجود، بيفتح فعلًا، وحجمه وبصمته مطابقين للجدول.	pack_update.py,pack_verify.py,run_all.sh,stage_packs.py	2026-12-12
+tools/gate_qask.py	G75 — محرك الأسئلة المحسوب (zadcore.QAsk).	manual	2026-12-12
+tools/gate_reach.py	G125 — صفر تعريف خامل: كل تعريف علوي في `app/src/main` له مستهلك بره ملفه.	gates.py	2026-12-12
+tools/gate_removed.py	G133 — سجل الحذف: كل بند اتقرر حذفه غايب من الكود والموارد والحزمة والشجرة، ومفيش بند بيرجع.	manual	2026-12-12
+tools/gate_screens_snap.py	-	manual	2026-12-12
+tools/gate_snap_keys.py	-	manual	2026-12-12
+tools/gate_theme_fields.py	G-THEME-FIELDS: كل حقل فى Themes22.Theme22 لازم يكون مفروض (مقروء) فى الشاشة أو فى دالة بترسم.	run_all.sh	2026-12-12
+tools/gates.py	بوابات منع الرجوع (regression gates) لبنود اتقفلت أو اتأكدت.	arabic_ortho.py,askcalc_wire.py,calendar_ref.py,gates_spell.py,harmony_ledger_check.py,power_audit.py	2026-12-12
+tools/gen_app_icons.py	يولّد أصول أيقونات زاد المسلم الحقيقية (PNG) لكل بديل، بنفس هوية التطبيق (أخضر/ذهبي/عاجي).	manual	2026-12-12
+tools/gen_catalogue.py	مولّد كتالوج oi_books.json — مكتفي بذاته، من غير أي ملف خارجي.	manual	2026-12-12
+tools/gen_packs_manifest.py	يولّد مانيفست الباكات من فهارس الباكات المبنية نفسها.	run_all.sh	2026-12-12
+tools/gen_permissions.py	يولّد tools/permissions.json من AppPermissions.kt — المصدر الواحد للصلاحيات.	power_audit.py	2026-12-12
+tools/gen_screens_baseline.py	يعيد توليد `tools/SCREENS_BASELINE.tsv` **بعمود حالة** — من غير ما يمسح تاريخ أي شاشة.	manual	2026-12-12
+tools/gen_screens_removed.py	يسجّل سبب إزالة كل id خرج من الجدول المولّد في `tools/SCREENS_REMOVED.tsv`.	manual	2026-12-12
+tools/gen_screens_snap.py	gen_screens_snap.py — يبني screens_snap.json من المصادر الأصلية، وبيرفض يكتب صف مش موثّق.	gate_snap_keys.py,snap_oi_scan.py,wf:measures.yml	2026-12-12
+tools/gen_tree_manifest.py	يكتب tools/TREE_MANIFEST.txt من الشجرة كما هي فعلًا.	pack_update.py,wf:gates.yml,wf:verify.yml	2026-12-12
+tools/gofile_roundtrip.py	Round-trip check for a gofile upload: resolve the direct link with no cookies, download it,	wf:deliver.yml	2026-12-12
+tools/hadith_apply.py	-	manual	2026-12-12
+tools/hadith_audit.py	-	manual	2026-12-12
+tools/harden.py	زاد المسلم — © 2026	manual	2026-12-12
+tools/harmony_gate.py	بوابة التناغم (2026-12-10) — تقيس الشجرة وتطبع أرقامها، وكل رقم من عدّاد:	gates.py	2026-12-12
+tools/harmony_ledger_check.py	يفحص ledger التناغم ويشغّل منطق G46 عليه — قبل ما الجهاز يبعت الملف.	manual	2026-12-12
+tools/integration_map.py	خريطة التناغم — كل شاشة مسجّلة: مين بيرسمها، بتقرا من فين، بتنادي إيه، ومين بيغطيها.	gates.py,reach_map.py	2026-12-12
+tools/jvm_tests.sh	تشغيل تستات JVM بلا Gradle وبلا Robolectric — سريع وبيشتغل في أي بوكس فيه JDK.	jvm_tests_v.sh	2026-12-12
+tools/jvm_tests_v.sh	تشغيل تستات JVM بلا Gradle وبلا Robolectric — سريع وبيشتغل في أي بوكس فيه JDK.	manual	2026-12-12
+tools/k1_chunks.py	import struct, lzma, time, zlib, statistics, sys	manual	2026-12-12
+tools/k1_probe.py	K1 probe: ZPK1 v2 pack geometry + random-access decode cost.	manual	2026-12-12
+tools/k1_tradeoff.py	K1 chunk-size tradeoff on a fixed sample: size in bytes vs random-open cost.	manual	2026-12-12
+tools/kotlin170c.py	١٧٠ محور على نسخة المصدر الحقيقية (zad3) — تصنيف رباعى: PASS · FAIL · ENV · TEST-ONLY.	manual	2026-12-12
+tools/licenses_check.py	LICENSES.txt must carry one line per catalogue book, and every book's own licence text verbatim.	manual	2026-12-12
+tools/licenses_check_v2.py	LICENSES.txt must carry one line per catalogue book, every book's own licence text verbatim,	manual	2026-12-12
+tools/make_baseline.py	يولّد build_baseline.json من manifest + كلمات الكتب + عدد كتب الشاشة.	manual	2026-12-12
+tools/manifests_audit.py	import re, os	manual	2026-12-12
+tools/marker_scan.py	Scan book files for leftover editing markers and conversion tags.	manual	2026-12-12
+tools/marker_scan_fast.py	Fast marker scan: C-speed substring counts per file, exact regex counts only where the	manual	2026-12-12
+tools/measure.py	One counter for every number, and no PASS without a planted defect caught.	manual	2026-12-12
+tools/measure_apk.sh	E3 size gate. A stale APK file once reported 132 MB for a 112 MB archive:	manual	2026-12-12
+tools/motion_publish.py	ينشر قياس الانتقالات في RESULTS/motion.json اللي بوابة G99 بتقراه.	gates.py,wf:motion.yml	2026-12-12
+tools/mushaf/check_pages.py	import sys, glob, os, hashlib	wf:mushaf-pack.yml	2026-12-12
+tools/mushaf/mkpack.py	import os, glob, lzma, struct, zlib, hashlib, sys	wf:mushaf-pack.yml	2026-12-12
+tools/mushaf/verify_pack.py	import sys, struct, lzma, zlib, hashlib, os	wf:mushaf-pack.yml	2026-12-12
+tools/mushaf_manifest.py	مانيفست حزمة المصحف — مولَّد من بايتات الحزمة نفسها، مش من أي مصدر تاني.	gate_mushaf_manifest.py	2026-12-12
+tools/mutation_check.py	حاقن أعطال على Security.kt: بيزرع عطل، يعيد ترجمة الملف لوحده، يشغّل KeyRingRecoveryTest،	manual	2026-12-12
+tools/oem_gate.py	بوابة «شاشة التشغيل التلقائي»: جدول الرومات + الكاشف + سلسلة الرجوع، كلهم مقيسين.	gates.py	2026-12-12
+tools/oi_index_patch.py	-	manual	2026-12-12
+tools/oi_title_sync.py	-	manual	2026-12-12
+tools/pack_content_probe.py	محتوى الباكات: مدخل نصّه رسالة خطأ أو بلا حرف عربي = عيب بيمر من كل بوابة تانية.	gates.py	2026-12-12
+tools/pack_keys_audit.py	-	manual	2026-12-12
+tools/pack_update.py	أمر واحد لتحديث المحتوى: من ملفات المصدر لحد البصمات المحدّثة، من غير ولا بصمة تتكتب بالإيد.	zpk_write.py	2026-12-12
+tools/pack_verify.py	-	pack_update.py	2026-12-12
+tools/perf_publish.py	ينشر قياس الشاشات في RESULTS/perf.json اللي بوابة G76 بتقراه.	gates.py	2026-12-12
+tools/pin_sync.py	pin_sync.py — يزامن بصمات `Integrity.kt` مع الملفات اللي على القرص.	manual	2026-12-12
+tools/pngdiff.py	pngdiff — قراءة/كتابة PNG ومقارنة بكسل ببكسل بلا أي مكتبة خارجية.	manual	2026-12-12
+tools/power_audit.py	قِيَم استهلاك الطاقة مقيسة من الشجرة — مصدر واحد للأرقام اللي في التقرير وللبوابة G77.	gates.py,gradle:build.gradle.kts	2026-12-12
+tools/prefix_check.py	Prefix test: for every pack entry, is the tree text a prefix of the shipped pack text, or the reverse?	manual	2026-12-12
+tools/reach_map.py	خريطة الوصول — مين بيوصل لمين، ومين مسجّل ومحدش يقدر يفتحه، ومين بيشاور على شاشة مش موجودة.	regression_gates.py	2026-12-12
+tools/regression_gates.py	بوابات عدم الرجوع — ١٩ عيبًا اتكشفوا في 2026-12-11، لكل واحد بوابة + كاناري متحقَّق.	wf:ci.yml	2026-12-12
+tools/restore_mustalah.py	يستعيد النص الساقط في mustalah.js من المصدر b044_mustalah_v7 — بلا مساس بأي إدخال سليم.	manual	2026-12-12
+tools/review_new_code.py	مراجعة آلية للكود الجديد (Res/Faults · سقف Json · sync_pins · تغطية البصمات).	manual	2026-12-12
+tools/run_all.sh	Every gate on the app tree, in one command.	run_all.sh	2026-12-12
+tools/samples.py	300 evenly spaced 10-word windows per book, from the SAME text the exporter ships.	manual	2026-12-12
+tools/search_index_build.py	-	manual	2026-12-12
+tools/snap_oi_scan.py	Resumable scan of the OpenITI volumes for the screen generator.	manual	2026-12-12
+tools/source_identity.py	إثبات هوية المصدر: هل الملف المشحون مبني من المصدر المعلن فعلًا؟	manual	2026-12-12
+tools/space_gate.sh	space_gate.sh — read-only space gate for the shipped APK. It never deletes anything.	manual	2026-12-12
+tools/spec_scan.py	spec_scan — جدول مواصفات البيانات لكل شاشة مسجّلة، مقروء من الكود نفسه.	manual	2026-12-12
+tools/spell/arabic_ortho.py	تدقيق إملائي حتمي لنصوص الكتب العربية — زاد المسلم.	run_all.sh	2026-12-12
+tools/spell/gates_spell.py	بوابة الفحص الإملائي — تُدمج في tools/gates.py.	manual	2026-12-12
+tools/spell/run_all.sh	تشغيل الفحص الإملائي كاملًا: قاموس التكرار -> فحص -> تقرير -> تصحيح -> تحقق	run_all.sh	2026-12-12
+tools/spell_apply.py	-	manual	2026-12-12
+tools/spell_audit.py	-	wf:measures.yml,wf:spell-report.yml	2026-12-12
+tools/spell_batch.py	-	manual	2026-12-12
+tools/stage_packs.py	Seal the shipped content packs for packaging: v2 (plaintext, what the tree carries) -> v3 + keys.bin.	gate_pack_hash.py,gates.py,gradle:build.gradle.kts,pack_keys_audit.py,zpk_write.py	2026-12-12
+tools/sweep.py	Every direct book against every visible OpenITI book: distinct-word containment, cached word sets.	gates.py	2026-12-12
+tools/sweep2.py	Streaming containment sweep: every direct book against every visible oi book, one oi book at a time (bounded memory).	manual	2026-12-12
+tools/sync_cert.py	Pin the build's signing certificate into Security.kt. Run after any key change.	manual	2026-12-12
+tools/sync_pins.py	Regenerate every pinned hash from the files themselves. Run after ANY merge.	pack_update.py,review_new_code.py,stage_packs.py	2026-12-12
+tools/tafsir_char_gate.py	بوابة الأخطاء الحرفية في نصوص الآيات — مقارنة حرف بحرف مع المصحف.	wf:gates.yml	2026-12-12
+tools/tafsir_quote_gate.py	بوابة «كلام مش قرآن جوّه قوس آية» + رمز U+FDFA — لتفسير الجلالين وأي نص مُقتبس فيه آيات.	tafsir_char_gate.py,wf:gates.yml	2026-12-12
+tools/tashkeel_audit.py	Mechanical tashkeel audit for the reviewed text files, plus a word-level diff against a reference copy.	manual	2026-12-12
+tools/tashkeel_batch.py	Run the mechanical tashkeel audit over every text asset the app ships and sum the findings.	manual	2026-12-12
+tools/test_build_pack.py	تست حتمية لـ`build_pack.py` — ثوانٍ، بلا شبكة، بلا أصول كبيرة.	build_pack.py,wf:verify.yml	2026-12-12
+tools/text_audit.py	مدقّق نصّي على كل أصل مشحون: بيمشي حرف حرف على كل ملف نصي في app/src/main/assets	manual	2026-12-12
+tools/tokens_gate.py	tokens_gate — يفشل لو أي ملف واجهة رجع بصفر توكنز أو رجع رقم بإيدي.	manual	2026-12-12
+tools/topics_build.py	topics_build.py — يبني topics.json: كل شاشة مولّدة → موضع أصلي في الكتب المشحونة.	gen_screens_snap.py	2026-12-12
+tools/ui_audit.py	-	wf:ui-audit.yml	2026-12-12
+tools/unref_analyse.py	For every book key present in the pack but missing from the catalogue: is it a duplicate of a	manual	2026-12-12
+tools/unref_integrity.py	Integrity pass over the unconnected books: markers, empty sections, and how the text ends.	manual	2026-12-12
+tools/v17_pack_noregress.py	V17 — a rebuild may never take content away.	manual	2026-12-12
+tools/verify_everything.sh	زاد المسلم — أمر واحد للتحقق الكامل.	manual	2026-12-12
+tools/verse_span_audit.py	تدقيق محتوى أقواس الآيات: هل اللي جوّه ﴿…﴾ قرآن؟	manual	2026-12-12
+tools/visual_heal.py	visual_heal — المصلح البصري: يشوف فرق الشاشة، يحاول يفسّره، ويقول سبب عربي واضح لو فشل.	manual	2026-12-12
+tools/wc_exact.py	عدّ الكلمات بالتعريف الرسمى — ملف واحد مستقل، بايثون ٣ قياسى، بلا مكتبات.	manual	2026-12-12
+tools/zad_perm_gate.py	بوابة: إذن وقت التشغيل يتطلب في لحظته، مش عند أول فتح.	manual	2026-12-12
+tools/zad_store_audit.py	بوابة: كل حالة مستخدم مكتوبة على القرص لازم تكون مشفّرة، أو في استثناء معلن بسبب.	manual	2026-12-12
+tools/zpk_build.py	ZPK1 v2 pack writer — reproducible build of a content pack from the tree.	build_pack.py,zpk_write.py	2026-12-12
+tools/zpk_encrypt.py	ZPK1 v3: encrypt every chunk of a v2 pack in place, without recompressing anything.	pack_update.py,stage_packs.py,zpk_write.py	2026-12-12
+tools/zpk_index.py	Read a ZPK1 v2 pack index (path -> offset/len/crc) without unpacking the whole file.	manual	2026-12-12
+tools/zpk_unpack.py	ZPK1 v2 unpacker: verify header/index/chunk/file CRCs and extract every entry to a directory.	manual	2026-12-12
+tools/zpk_unseal.py	-	wf:ci-apk.yml,wf:emulator-matrix.yml,wf:emulator.yml,wf:motion.yml,wf:verify.yml	2026-12-12
+tools/zpk_v2.py	Independent ZPK v2 reader (mirrors zpk/ZpkReader.kt layout) used to build the bid section reference.	pack_verify.py	2026-12-12
+tools/zpk_write.py	ZPK1 pack writer — حتمي (نفس المدخلات ⇒ نفس البايتات) ومطابق للصيغة اللي `zpk/ZpkReader.kt` بيقراها.	build_pack.py,pack_update.py	2026-12-12
