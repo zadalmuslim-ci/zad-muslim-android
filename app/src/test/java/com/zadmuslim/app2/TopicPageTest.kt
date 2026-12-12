@@ -69,7 +69,7 @@ class TopicPageTest {
         assertEquals("المصحف المشحون لازم يكون ١١٤ سورة", 114, quran.size)
         var branches = 0
         var sourced = 0
-        for (s in 1..114) {
+        for (s in 1..quran.size) {
             val p = page(s)
             assertFalse("السورة $s طلعت صفحة فاضية", p.empty)
             assertEquals("آيات السورة $s مش كاملة", quran[s - 1].verses.size, p.ayahs.size)
@@ -89,7 +89,7 @@ class TopicPageTest {
     /** كل آية في الصفحة **بال بايت** زي المصحف المشحون — مفيش تشكيل مضاف ولا حرف متغيّر. */
     @Test fun everyAyahInEveryPageIsByteIdenticalToTheShippedMushaf() {
         var checked = 0
-        for (s in 1..114) {
+        for (s in 1..quran.size) {
             val p = page(s)
             val shipped = quran[s - 1].verses
             for (a in p.ayahs) {
@@ -110,7 +110,7 @@ class TopicPageTest {
      * أي عنوان تالت = اختراع، والتست بيفشل بالاسم.
      */
     @Test fun everyBranchTitleIsQuotedFromShippedText() {
-        for (s in 1..114) {
+        for (s in 1..quran.size) {
             val m = map(s)
             val shippedTitles = m.blocks.flatMap { b -> b.topics.map { it.title } }.toSet()
             val p = page(s)
@@ -158,7 +158,7 @@ class TopicPageTest {
 
     /** كل فرع معاه مصدره كامل: الكتاب والموضع، والموضع بيطابق السورة والآية. */
     @Test fun everySourcedBranchNamesItsBookAndItsSpan() {
-        for (s in 1..114) for (b in page(s).branches) {
+        for (s in 1..quran.size) for (b in page(s).branches) {
             val src = b.source ?: continue
             assertTrue("فرع ${b.id}: اسم الكتاب فاضي", src.work.isNotBlank())
             assertTrue("فرع ${b.id}: الموضع فاضي", src.span.isNotBlank())
@@ -180,7 +180,7 @@ class TopicPageTest {
         assertEquals("أ ب ج د ه…", TopicPage.quote("أ ب ج د ه و ز", 5))
         assertEquals("أ ب", TopicPage.quote("أ ب", 5))
         assertEquals("أ ب", TopicPage.quote("  أ ب  ", 5))
-        for (s in 1..114) for (b in page(s).branches) {
+        for (s in 1..quran.size) for (b in page(s).branches) {
             if (b.kind == TopicPage.KIND_AYAH) {
                 val cut = b.title.removeSuffix("…")
                 assertTrue("عنوان مقصوص نص كلمة: ${b.title}", b.ayah.text.startsWith(cut))
@@ -210,9 +210,9 @@ class TopicPageTest {
             val pv = b.tafsirPreview
             val full = b.tafsir
             if (pv.isNotEmpty() && full != null) {
-                val cut = pv.removeSuffix("…")
+                val cut = pv.removeSuffix(" …")
                 assertTrue("سورة $s: معاينة التفسير مش من أول النص", full.startsWith(cut))
-                if (pv.endsWith("…")) {
+                if (pv.endsWith(" …")) {
                     assertTrue("سورة $s: القص جوّه كلمة", cut.length < full.length && full[cut.length] == ' ')
                 }
             }
@@ -221,9 +221,10 @@ class TopicPageTest {
 
     /** القص عند حدّ كلمة: مفيش كلمة مقصوصة نصّين، والمقصوص بيعلن نفسه بـ«…». */
     @Test fun theClipCutsOnAWordBoundary() {
-        assertEquals("أ ب…", TopicPage.clip("أ ب ج د", 4))
+        // القاطع « …» بمسافة قبله: «إلى…» كانت بتتقري كلمة مقطوعة، «إلى …» بتعلن القص.
+        assertEquals("أ ب …", TopicPage.clip("أ ب ج د", 4))
         assertEquals("أ ب ج د", TopicPage.clip("أ ب ج د", 99))
-        assertTrue("لازم يعلن القص", TopicPage.clip("أ ب ج د ه", 6).endsWith("…"))
+        assertTrue("لازم يعلن القص", TopicPage.clip("أ ب ج د ه", 6).endsWith(" …"))
         assertEquals("", TopicPage.clip("", 10))
     }
 

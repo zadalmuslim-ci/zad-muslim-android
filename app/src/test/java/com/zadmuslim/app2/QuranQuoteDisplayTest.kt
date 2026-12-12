@@ -60,7 +60,7 @@ class QuranQuoteDisplayTest {
 
     @Test fun aSpanCutFromTheEndGetsATrailingEllipsisOnly() {
         // «قل هو» = أول كلمتين ⇒ مقطوع من الآخر
-        assertEquals("$oقُل هُوَ $e$c", show("قُل هُوَ"))
+        assertEquals("${o}قُل هُوَ $e$c", show("قُل هُوَ"))
     }
 
     @Test fun aSpanCutFromBothSidesGetsBothEllipses() {
@@ -98,7 +98,7 @@ class QuranQuoteDisplayTest {
     // ───── (٣) النفي والاستفهام ─────
     @Test fun aNegationWordBeforeTheQuoteMovesInsideTheBrackets() {
         val out = QuranQuoteDisplay.apply("قال: ما ${b("قُل هُوَ ٱللَّهُ أَحَدٌ")}", emptySet(), mushaf)
-        assertEquals("قال: $oما قُل هُوَ ٱللَّهُ أَحَدٌ$c", out)
+        assertEquals("قال: ${o}ما قُل هُوَ ٱللَّهُ أَحَدٌ$c", out)
     }
 
     @Test fun theNegationWordComesAfterTheCutMark() {

@@ -13,6 +13,8 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import org.junit.Assert.assertEquals
@@ -184,14 +186,39 @@ class TopicPageTapsTest {
         rule.onNodeWithTag("topicpage_zoom_value", useUnmergedTree = true).fetchSemanticsNode()
             .config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString("") { it.text }
 
+    /**
+     * فتح الصفحة **بمسار مباشر** — التستات دي بتقيس الصفحة نفسها، مش مسار الدخول.
+     * مسار الدخول له تست واحد مخصص ([theEntryButtonOpensTheSurahPage]) عشان فشل واحد ما يسقّطش الباقي.
+     */
     private fun openPageFromSurah() {
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_surah"))
-        rule.onNodeWithTag("home_surah").performClick()
-        rule.waitForIdle()
-        rule.onNodeWithTag("to_topicpage").performClick()
+        rule.waitUntil(20_000) { Data.ready.value || Data.loadFailed.value }
+        Nav.go("topicPage", 1)
         rule.waitForIdle()
         // الصفحة بتقرا التفسير في الخلفية — بنستنى الرسم مش بنفترضه.
-        rule.waitUntil(20_000) {
+        rule.waitUntil(30_000) {
+            rule.onAllNodesWithTag("topicpage_branch_num_0", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    /**
+     * مسار الدخول الحقيقي: شاشة السورة في المصحف → زر «صفحة السورة».
+     *
+     * **ملاحظة مقيسة:** `home_surah` **مش موجود في الشجرة** (tag قديم، لسه مستعمل في
+     * `SurahMapTapsTest`) — فالوصول للشاشة بالـroute المسجّل `surah`، والتست بيقيس **الزرار**
+     * اللي اسمه بيقوله، مش سكرول الرئيسية.
+     */
+    @Test fun theEntryButtonOpensTheSurahPage() {
+        rule.waitUntil(20_000) { Data.ready.value || Data.loadFailed.value }
+        Nav.go("surah", 1)
+        rule.waitForIdle()
+        rule.waitUntil(30_000) {
+            rule.onAllNodesWithTag("to_topicpage", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithTag("to_topicpage", useUnmergedTree = true).performClick()
+        rule.waitForIdle()
+        assertEquals("زر صفحة السورة مش بيفتحها", "topicPage", Nav.target)
+        assertEquals("الصفحة مش صفحة السورة المطلوبة", 1, Nav.arg)
+        rule.waitUntil(30_000) {
             rule.onAllNodesWithTag("topicpage_branch_num_0", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
         }
     }

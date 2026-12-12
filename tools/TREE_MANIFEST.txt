@@ -1,11 +1,11 @@
 570ecc2a5789f79a69f9912cee93c549c1a7eb12c9d7d95edc17c9b3e54598bf  ./.githooks/pre-commit
-c51dae65fc9aa627488562328ee940b5460c4530615ac40f83eaecff7722329d  ./.github/workflows/app-tests.yml
+433de04ddb8b34c266014353b536720c270cc77be90a7d94b0c0d4ac4cb56580  ./.github/workflows/app-tests.yml
 477381cd83b5294292d289df463bba5a701970a4dfbc011e7f58a6a3afbde3a4  ./.github/workflows/ci-apk.yml
-7794cf90d6d16f85da9717c791ccd191d2f07f9edd9a80326a1a5fedc9673a28  ./.github/workflows/ci.yml
+2fba196b6592cdda67b7a9804379c4ad6ef3ebbf782d1fc7796e9f9f3d19b2cb  ./.github/workflows/ci.yml
 ba11184b2763d6e419eb2ea2c69551acfd16b49c7da7103f4bc3efebb5dca35e  ./.github/workflows/deliver.yml
 48b993388aab2b8264e9e87cc03326a4335d37938f073d743335d5f2389c62db  ./.github/workflows/emulator-matrix.yml
-6e0d3b27d4598fcdd80a256484dbb2077f818e3dfe26e3124a92da5a75d6e432  ./.github/workflows/emulator.yml
-019ace1fdc21f9b9f46414a9bb7e54bdcff7c4b9feba330ccac26f3a6f5e5696  ./.github/workflows/gates.yml
+2854e21d6c5b58c6690aa1e0fa7f269d4be65c80ad3f77d9807ddd2079279751  ./.github/workflows/emulator.yml
+7d5cbb7c6c291b2f06f80cba4a9578e29dfb61727a883c9a519c72545c08260c  ./.github/workflows/gates.yml
 995fea0b489c4b42c91bf816f9ac56155d361b59a99fa8f17304bc34e04b8033  ./.github/workflows/measures.yml
 61f574e9f70b2b45581155ac716029af9092de3fcfc8ff0d00a919539461105c  ./.github/workflows/motion.yml
 1544f80af4f1ea602a2228eee0b8f3ffcafd94212ee5bbfe27acff9b4e69c838  ./.github/workflows/mushaf-pack.yml
@@ -15,7 +15,7 @@ f05eb50db2388afd6ee258911a31450c0f794201202b698d87a1f64498942953  ./.github/work
 48efbcf82b2307ecb5f3a836e2d7c812dc21e6db571a7de6ea3c23889bd2eaa7  ./.github/workflows/spell-report.yml
 854f8adddcacb11e4396cce41bad24bbb5508ddd61d486d88c58b3320cddbbb3  ./.github/workflows/ui-audit.yml
 ff2a708f7d367dcb685a41335d89c0f563477c49a477f74a50ac5270441ac32a  ./.github/workflows/verify-patch.yml
-89c4d768874fdbaa3cf06ff0ab94e7e9098e404170ed9ccb95f2a84704f08a6b  ./.github/workflows/verify.yml
+b4daf1ec06ec383d072bcfeb3f59bbc995773d199e031d426f9c1f337b051ad9  ./.github/workflows/verify.yml
 a1e2739a3011a39fbba2a49d5051bf8048b2a2653de47c336bd5fa70c1aa2ead  ./.gitignore
 ad15943a906488675ce71ade4a92f97036dd26fd6df32e8114433523645d78c5  ./ASSETS_SIZES.txt
 249ff13e670e78c1f47e72c5491af6d50445f9323bd20cc37e97aaf848c586db  ./CONTENT_NOTES.md
@@ -1718,7 +1718,7 @@ b8c0eb3f928432ddfd835e4991f71203b4c95e7e5b37a9b15536c00db5a078a6  ./app/src/test
 6c64c4da8beff0b97c92d555ea513a615fb7fe8b99f4b0ffee617dd8c53702c7  ./app/src/test/java/com/zadmuslim/app2/PrettyRefTest.kt
 4c3aea057444f3b54a06f3d7e0267b2d96b7958e386f4599149ba79e96c0226f  ./app/src/test/java/com/zadmuslim/app2/ProbeEmptyTitleTest.kt
 f872acb2ddf4c6ee82a1449bd273057f0a389b46ba5c5abe3b6134488cbb4d4d  ./app/src/test/java/com/zadmuslim/app2/QuoteCardShareTest.kt
-3c19d98cfac359768d89a2a23688309aa12105841e649e5987a6ab8f727a9905  ./app/src/test/java/com/zadmuslim/app2/QuranQuoteDisplayTest.kt
+a1cb2ac3601776927a997c7b2593a559327ef4cb9e857aee10d4a25250c4245a  ./app/src/test/java/com/zadmuslim/app2/QuranQuoteDisplayTest.kt
 6d49a1cb78f352bc8be61652f8d2c94166c1ffe8ce748da6f229ed6a44b7e2ab  ./app/src/test/java/com/zadmuslim/app2/RamadanWidgetShotTest.kt
 707eeaa0756ed88b3d5aa5e9ccc3e2b2b9feba55f4b19d78042d5d5976d86a3b  ./app/src/test/java/com/zadmuslim/app2/ReadNameGuardTest.kt
 846ad1bd5921463495f8ded1a1866a926b889407baef6dd0aaec1254ed420684  ./app/src/test/java/com/zadmuslim/app2/ReaderEntryPointsTest.kt
@@ -1815,8 +1815,8 @@ c9f982168ae0df91d0bfd2af2f244f1ba909d19b1ab423fa65f98e377509be0c  ./app/src/test
 58daca6b57996ae0b7b8838abc28f8093fce722c55538dad8afe35120aacd8df  ./app/src/test/java/com/zadmuslim/app2/TopicIndexReadableTest.kt
 60f232dec12b0fcad247cfa2cb8680a4326f2bea0c0078813bf7424f9fdee766  ./app/src/test/java/com/zadmuslim/app2/TopicIndexTest.kt
 52617945ebfb0588f05076e8035fdc1f6a4bddaa8fe889b7e304beb46178b56f  ./app/src/test/java/com/zadmuslim/app2/TopicPageLayoutTest.kt
-f164f1aa45973ef102d7114f3500c3a3c660274108e17b0338ecd182ed9db8d2  ./app/src/test/java/com/zadmuslim/app2/TopicPageTapsTest.kt
-59448c150c387343ce40e2e029a42593bed0b78049a18c823d4d1d3d2ba59138  ./app/src/test/java/com/zadmuslim/app2/TopicPageTest.kt
+461330b6237c99f39ae85961d74e55d483e0d230168e839461bd47b4f93f338f  ./app/src/test/java/com/zadmuslim/app2/TopicPageTapsTest.kt
+d5d1a814a58683db55edbeb7452dc04425af2620c68307e9c10437d419f2dae8  ./app/src/test/java/com/zadmuslim/app2/TopicPageTest.kt
 755ba7f9daa442ece7e3ed6d8e76c02957005d6281b949acca1876e63e5fd09c  ./app/src/test/java/com/zadmuslim/app2/TopicScreenBookNameTest.kt
 64fc1307c842371f0efe0a8a4b1ca10a88d77aa78af3f7d879ffc63fd5ea976a  ./app/src/test/java/com/zadmuslim/app2/TopicScreenTest.kt
 a60af1b7771108bd43ed497d265666318254e172dceb2e33e7075ce988e74659  ./app/src/test/java/com/zadmuslim/app2/TopicTiersTest.kt
