@@ -185,7 +185,32 @@ fun HifzReviewScreen() {
                     )
                     if (sel) {
                         Spacer(Modifier.height(dpx(ZadIdentity.space(1))))
-                        ZadType("قيّم مراجعتك", ZadIdentity.Role.CAPTION, d, p.inkMuted)
+                        // ٢٠٢٦-١٢-١٢: القرار الأساسي زرّان (حفظت / نسيت)، والتقييم الستّي تحتهم
+                        // «تقييم أدق». الحساب كله في [Hifz] والكتابة في [HifzStore.review] — مسار واحد
+                        // مع كارت «مستحق النهارده»، فالتقدّم ما بيتفرّقش بين شاشتين.
+                        Row(
+                            Modifier.fillMaxWidth().testTag("hifz_primary_row"),
+                            horizontalArrangement = Arrangement.spacedBy(dpx(ZadIdentity.space(1))),
+                        ) {
+                            ZadTextButton(
+                                onClick = {
+                                    HifzStore.review(item.id, Hifz.PASS + 1, today)
+                                    deck = HifzStore.loadDeck()
+                                    selected = null
+                                },
+                                modifier = Modifier.weight(1f).testTag("hifz_done"),
+                            ) { ZadType("حفظت", ZadIdentity.Role.TITLE, d, p.primaryInk) }
+                            ZadTextButton(
+                                onClick = {
+                                    HifzStore.review(item.id, Hifz.PASS - 2, today)
+                                    deck = HifzStore.loadDeck()
+                                    selected = null
+                                },
+                                modifier = Modifier.weight(1f).testTag("hifz_forgot"),
+                            ) { ZadType("نسيت", ZadIdentity.Role.TITLE, d, p.inkMuted) }
+                        }
+                        Spacer(Modifier.height(dpx(ZadIdentity.space(1))))
+                        ZadType("تقييم أدق (٠–٥)", ZadIdentity.Role.CAPTION, d, p.inkMuted)
                         Row(
                             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag("hifz_grade_row"),
                             horizontalArrangement = Arrangement.spacedBy(dpx(ZadIdentity.space(0))),
@@ -193,10 +218,8 @@ fun HifzReviewScreen() {
                             for (g in 0..Hifz.TOP_GRADE) {
                                 ZadTextButton(
                                     onClick = {
-                                        val graded = Hifz.review(item, g, today)
-                                        val next = deck.map { if (it.id == graded.id) graded else it }
-                                        deck = next
-                                        HifzStore.saveDeck(next)
+                                        HifzStore.review(item.id, g, today)
+                                        deck = HifzStore.loadDeck()
                                         selected = null
                                     },
                                     modifier = Modifier.testTag("hifz_grade_" + g),

@@ -22,6 +22,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from gate_common import missing_artifact
 
 PAT = re.compile(r"--tests\s+'([^']+)'|--tests\s+\"([^\"]+)\"")
 # حارس وقت التشغيل: صفر ملف JUnit (أو صفر تست) ⇒ فشل. لازم يكون في نفس الـworkflow.
@@ -82,7 +83,7 @@ def scan(root):
 def gate(root="."):
     r = scan(root)
     if r[0] is None:
-        return False, "مفيش .github/workflows أو git ls-files فشل — مش مقيس، مش PASS"
+        return missing_artifact(".github/workflows + git ls-files")
     fails, checked, files, dynamic = r
     if files == 0:
         return False, "صفر ملف workflow — مش مقيس"

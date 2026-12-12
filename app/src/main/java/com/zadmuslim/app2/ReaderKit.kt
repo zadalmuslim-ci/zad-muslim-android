@@ -27,6 +27,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
@@ -121,15 +124,45 @@ object QuoteCard {
         }.first
 }
 
+/** نص المشاركة البديل لما الصورة تفشل — النص موجود أصلًا، فمفيش سبب إن المستخدم يطلع بإيد فاضية. */
+fun quoteShareText(quote: String, source: String): String = QuoteCard.fit(quote) + "\n\n— " + source
+
+/** رسالة الفشل. **بتتنطق للمستخدم**، مش بتتكتب في السجل وبس. */
+const val QUOTE_SHARE_FAILED = "تعذّر تجهيز الصورة — ابعت النص بدل الصورة."
+
+/** نتيجة محاولة التقاط البطاقة كصورة. الحالة معناها قرار، والقرار بيتقاس في تست JVM. */
+enum class QuoteShareOutcome { IMAGE, TEXT_FALLBACK }
+
+/**
+ * القرار من غير واجهة: صورة لو الالتقاط رجّع حاجة، ونص بديل لو رجّع null.
+ * **مفيش حالة تالتة اسمها «سكوت»** — الفشل بيقول للمستخدم حاجة يعملها.
+ */
+fun quoteShareOutcome(captured: Any?): QuoteShareOutcome =
+    if (captured == null) QuoteShareOutcome.TEXT_FALLBACK else QuoteShareOutcome.IMAGE
+
 @Composable
-fun QuoteCardView(quote: String, source: String, modifier: Modifier = Modifier) {
+fun QuoteCardView(
+    quote: String,
+    source: String,
+    modifier: Modifier = Modifier,
+    onShareImage: ((androidx.compose.ui.graphics.ImageBitmap) -> Unit)? = null,
+    onShareText: ((String) -> Unit)? = null,
+) {
     val d = ZadIdentity.current
     val p = zadPalette(d)
     val theme = Theme22Material.active()
+    // نفس الـComposable هو اللي بيتصوّر: بنسجّل اللي بيترسم في طبقة، ومنها بنطلّع الصورة.
+    // **مفيش رسّام تاني** — فالبطاقة اللي على الشاشة هي اللي بتتصدّر، ومفيش انحراف بين نسختين.
+    val layer = androidx.compose.ui.graphics.rememberGraphicsLayer()
+    var failed by remember { mutableStateOf(false) }
     Column(
         modifier.fillMaxWidth().clip(zadShape(d, ZadIdentity.QUOTE_RADIUS_DP))
             .background(p.surface)
             .border(dpx(d.borderDp * 2), p.primary.copy(alpha = 0.35f), zadShape(d, ZadIdentity.QUOTE_RADIUS_DP))
+            .drawWithContent {
+                layer.record { this@drawWithContent.drawContent() }
+                drawLayer(layer)
+            }
             .padding(dpx(ZadIdentity.space(7))).testTag("quote_card")
     ) {
         Text(QuoteCard.fit(quote), color = p.ink, fontSize = spx(d.type.of(ZadIdentity.Role.DISPLAY).size),
@@ -137,6 +170,22 @@ fun QuoteCardView(quote: String, source: String, modifier: Modifier = Modifier) 
         Spacer(Modifier.height(dpx(ZadIdentity.space(5))))
         Text(source, color = p.primary, fontSize = spx(d.type.of(ZadIdentity.Role.HEADLINE).size),
             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("quote_source"))
+        if (onShareImage != null) {
+            Spacer(Modifier.height(dpx(ZadIdentity.space(4))))
+            ZadTextButton({
+                // الالتقاط لازم يكون بعد ما المحتوى يترسم. لو رجّع null، **بنقول للمستخدم**،
+                // وبنديله النص بدل ما الضغطة تروح في الهوا.
+                val shot = runCatching { layer.toImageBitmap() }.getOrNull()
+                when (quoteShareOutcome(shot)) {
+                    QuoteShareOutcome.IMAGE -> if (shot != null) { failed = false; onShareImage(shot) }
+                    QuoteShareOutcome.TEXT_FALLBACK -> { failed = true; onShareText?.invoke(quoteShareText(quote, source)) }
+                }
+            }, Modifier.testTag("quote_share_image")) { Text("مشاركة كصورة", color = p.primary) }
+            if (failed) {
+                Text(QUOTE_SHARE_FAILED, color = p.ink, fontSize = spx(d.type.of(ZadIdentity.Role.CAPTION).size),
+                    modifier = Modifier.testTag("quote_share_failed"))
+            }
+        }
     }
 }
 

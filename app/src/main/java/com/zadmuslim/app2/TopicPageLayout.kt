@@ -47,6 +47,47 @@ object TopicPageLayout {
         val fits: Boolean get() = cardWidthDp >= MIN_CARD_DP || columns == 1
     }
 
+    /** درجة عرض العمود الفقري في سلّم المسافات (space(3) = ٨dp). */
+    const val RAIL_STEP = 3
+
+    /** درجة الوصلة الظاهرة بين العمود الفقري وحد البطاقة (space(1) = ٤dp). */
+    const val STUB_STEP = 1
+
+    /** درجة الهامش الجانبي في العمود الفقري (space(5) = ١٦dp). */
+    const val SPINE_GUTTER_STEP = 5
+
+    /** درجة المسافة الرأسية بين صفوف الأفرع (space(2) = ٦dp). */
+    const val ROW_GAP_STEP = 2
+
+    /**
+     * هندسة العمود الفقري على إطار حقيقي: مساران متساويان حوالين عمود فقري في النص،
+     * ووصلة ظاهرة على كل جانب. المجموع = عرض الإطار بالحرف، فمفيش تمدد ولا تداخل.
+     */
+    class Spine(
+        val laneDp: Float,
+        val railDp: Float,
+        val stubDp: Float,
+        val gutterDp: Float,
+        val rowGapDp: Float,
+    ) {
+        /** عرض الإطار اللي الهندسة دي محسوبة عليه — التست بيقارنه بالإطار اللي ادّاه. */
+        fun totalDp(): Float = 2 * gutterDp + 2 * laneDp + railDp + 2 * stubDp
+    }
+
+    /** هندسة العمود الفقري لإطار معيّن. المسار بيتقلّص لو الإطار ضيّق، ومابينزلش تحت [MIN_CARD_DP]. */
+    fun spine(frameWidthDp: Float, gutterOverride: Float = -1f): Spine {
+        val want = if (gutterOverride > 0f) gutterOverride else ZadIdentity.space(SPINE_GUTTER_STEP)
+        val rail = ZadIdentity.space(RAIL_STEP)
+        val stub = ZadIdentity.space(STUB_STEP)
+        val rowGap = ZadIdentity.space(ROW_GAP_STEP)
+        // الهامش بيتقلّص قبل ما المسار ينزل تحت الأرضية: ٣٢٠dp بتشيل بطاقتين + عمود فقري بهامش ٤dp،
+        // والهامش الكامل (١٦dp) بيرجع أول ما الإطار يوسع. المجموع = الإطار بالحرف في الحالتين.
+        val maxGutter = (frameWidthDp - 2 * MIN_CARD_DP - rail - 2 * stub) / 2f
+        val gutter = minOf(want, maxGutter).coerceAtLeast(ZadIdentity.space(STUB_STEP))
+        val inner = (frameWidthDp - 2 * gutter - rail - 2 * stub).coerceAtLeast(0f)
+        return Spine(inner / 2f, rail, stub, gutter, rowGap)
+    }
+
     /** عرض البطاقة وعدد الأعمدة لإطار حقيقي عند تكبير معيّن. */
     fun plan(frameWidthDp: Float, count: Int, zoom: Float = ZOOM_MIN): Plan {
         val z = if (zoom <= 0f) ZOOM_MIN else zoom

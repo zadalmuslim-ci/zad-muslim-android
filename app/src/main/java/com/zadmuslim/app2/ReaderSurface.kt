@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -86,8 +87,12 @@ fun BookReaderSurface(paras: List<String>, bookKey: String, source: String, tag:
     var lockOn by remember(bookKey) { mutableStateOf(BiometricLock.enabled()) }
     var noteText by remember(bookKey) { mutableStateOf(Notes.read(bookId, SECTION_REF)) }
     var noteState by remember(bookKey) { mutableStateOf("") }
-    var hlPara by remember(bookKey) { mutableIntStateOf(-1) }
-    var hlRange by remember(bookKey) { mutableStateOf<IntRange?>(null) }
+    // التظليل المحفوظ بيبدأ الشاشة: كان بيتصفّر مع آخر كلمة قُرِئت، فالمستخدم كان بيضيّع علامته.
+    val savedHl = remember(bookKey) { ReaderHighlight.read(bookId) }
+    var hlPara by remember(bookKey) { mutableIntStateOf(savedHl?.first ?: -1) }
+    var hlRange by remember(bookKey) { mutableStateOf<IntRange?>(savedHl?.second) }
+    // سطر واحد أول مرة المستخدم يعلّم: بيقول إن الضغط المطوّل التاني بيشيلها.
+    var hlHint by remember(bookKey) { mutableStateOf(false) }
     val speaker = remember(bookKey) { Speaker(ctx) }
     DisposableEffect(bookKey) { onDispose { speaker.release() } }
     val scope = rememberCoroutineScope()
@@ -190,7 +195,13 @@ fun BookReaderSurface(paras: List<String>, bookKey: String, source: String, tag:
                 if (speaker.state == Speaker.State.SPEAKING) speaker.stop()
                 else speaker.startParagraphs(body, here,
                     onWord = { p, r -> hlPara = p; hlRange = r },
-                    onDone = { hlPara = -1; hlRange = null })
+                    // بعد القراءة الصوتية: نرجّع التظليل المحفوظ بدل ما نمسحه — التظليل بتاع المستخدم
+                    // مش بتاع المحرك، والمحرك كان بيمسحه.
+                    onDone = {
+                        val s = ReaderHighlight.read(bookId)
+                        hlPara = s?.first ?: -1
+                        hlRange = s?.second
+                    })
             },
             reason = speaker.reason,
             quoteText = body.getOrElse(here) { "" },
@@ -235,9 +246,32 @@ fun BookReaderSurface(paras: List<String>, bookKey: String, source: String, tag:
                 )
                 note -> notePane()
                 else -> ModeReader(body, tag, list, hlPara, hlRange, paper, inkMode, fontScale = font,
-                    onWord = { w -> word = w })
+                    onWord = { w -> word = w },
+                    // ضغط مطوّل = علّم/شيل جملة. ضغطة = قاموس. إيماءة واحدة لكل فعل، ومفيش وضع يتنسى.
+                    // (القراءة المزدوجة مش موصولة عن قصد: فهرس الفقرة فيها نسبي للنص الأيسر/الأيمن.)
+                    onLongPress = { para, off ->
+                        val txt = body.getOrNull(para)
+                        val r = if (txt != null) zadcore.SentenceSplit.rangeAt(txt, off) else null
+                        if (r != null) {
+                            if (hlPara == para && hlRange == r) {
+                                hlPara = -1
+                                hlRange = null
+                                ReaderHighlight.write(bookId, para, null)
+                            } else {
+                                hlPara = para
+                                hlRange = r
+                                ReaderHighlight.write(bookId, para, r)
+                                hlHint = true
+                            }
+                        }
+                    })
             }
             if (ruler) ReadingRuler(lineHeightPx = RULER_LINE_PX, tag = tag + "_ruler_view")
+            if (hlHint) {
+                Text("علّمت جملة — اضغط مطوّل تاني تشيلها", color = bar, fontSize = Type.caption,
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = Pad.s8)
+                        .testTag("hl_hint"))
+            }
         }
     }
     // نفس نافذة المعجم اللي في شاشة السورة ([WordMeaningDialog]) — نسخة واحدة في التطبيق، مش نسخة تانية هنا.

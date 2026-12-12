@@ -635,6 +635,18 @@ fun Prayer() {
     // arms from. Hard-coded Cairo coordinates here meant the screen and the alarm could name different minutes (V58).
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val s = PrayerSettings.load(ctx)
+    // ٢٠٢٦-١٢-١٢: الإقامة جنب كل صلاة — من فروق مسجد المستخدم، أو تفضيلاته لو مفيش مسجد.
+    // نفس الدالة اللي تنبيه الإقامة بيتسلّح بيها (IqamaRules.at على نفس لحظة الأذان)، فالعرض
+    // والتنبيه ما يختلفوش. الرقم تفضيل مستخدم، مش ادعاء عن مواقيت المسجد.
+    val masjid = remember { MasjidStore.load(ctx) }
+    val iqamaPrefs = remember { IqamaPrefs.load(ctx) }
+    val iqamaOffsets = masjid?.offsets ?: iqamaPrefs
+    fun iqamaLine(prayer: String, adhan: Long?): String? {
+        if (adhan == null) return null
+        val at = IqamaRules.at(adhan, prayer, IqamaPrefs.offset(iqamaOffsets, prayer)) ?: return null
+        val c = Calendar.getInstance().apply { timeInMillis = at }
+        return "إقامة " + ar("%02d:%02d".format(c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE)))
+    }
     // V58: the screen renders the alarm's own computation, not a second one. displayFor is the function
     // PrayerAlarms.timesFor filters, so the row the reader sees and the minute the alarm fires cannot disagree.
     val dayStart = Calendar.getInstance().apply {
@@ -721,6 +733,10 @@ fun Prayer() {
                 ) {
                     val nameColor = if (isNext) v.ink else if (isSun) v.ink3 else v.ink2
                     V2Type(row.second, V2.Role.LABEL, nameColor)
+                    iqamaLine(k, t[k])?.let { line ->
+                        Spacer(Modifier.width(v2space(1)))
+                        V2Type(line, V2.Role.CAPTION, v.ink3, tag = "prayer_iqama_" + k)
+                    }
                     Spacer(Modifier.weight(1f))
                     val timeColor = if (isNext) v.gold else if (isSun) v.ink3 else v.ink
                     V2Type(

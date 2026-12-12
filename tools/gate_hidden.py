@@ -31,6 +31,7 @@
 import os
 import re
 import sys
+from gate_common import missing_artifact
 
 GID = "G135"
 NAME = "الصفوف المخفية مسجّلة ومفسّرة — صفر إخفاء بلا سبب مكتوب"
@@ -74,7 +75,7 @@ def gate_hidden(root):
     if not os.path.isfile(cat):
         return False, "الكتالوج مش موجود: %s" % CAT
     if not os.path.isfile(reg):
-        return False, "%s مش موجود — مفيش سجل للصفوف المخفية" % F
+        return missing_artifact("tools/HIDDEN.tsv")
     books = json.load(open(cat, encoding="utf-8"))["books"]
     bykey = {b.get("key", ""): b for b in books}
 

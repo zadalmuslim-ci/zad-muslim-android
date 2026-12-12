@@ -1659,7 +1659,9 @@ class UiTest {
         rule.onNodeWithTag("topicpage_ayah_1").assertExists()
         rule.onNodeWithTag("topicpage_ayah_num_1").assertTextContains(ar(1))
         val b = p.branches.first()
-        rule.onNodeWithTag("topicpage_branch_title_0").assertTextContains(b.title.take(10), substring = true)
+        // البطاقة بتبدأ برقم الآية وبعدها الآية كاملة — مفيش سطر عنوان مقتبس (كان بيتقرا كآية مقطوعة).
+        rule.onNodeWithTag("topicpage_branch_num_0").assertTextContains(ar(b.ayah.n))
+        rule.onNodeWithTag("topicpage_branch_ayah_0").assertTextContains(b.ayah.text.take(12), substring = true)
         if (b.hasSource) {
             rule.onNodeWithTag("topicpage_branch_src_0")
                 .assertTextContains(b.source!!.work.take(8), substring = true)

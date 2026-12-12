@@ -27,13 +27,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
-import java.time.LocalDate
+import zadcore.Hifz
 
 /**
- * «مستحق النهارده» — مستهلك [HifzSrs]. عدد فوق، وبطاقات تحتها، وكل بطاقة فيها أربع ضغطات تقييم
- * (نسيت = ١ · صعب = ٣ · جيد = ٤ · سهل = ٥). الجدول كله محلي في المخزن المشفّر — صفر شبكة.
+ * «مستحق النهارده» — كارت مختصر فوق [HifzStore] الوحيد (٢٠٢٦-١٢-١٢).
  *
- * التقييم بيتكتب فورًا (`HifzSrs.review`)، والعنصر بيختفي من القائمة لأنه اتحرك لميعاد جاي.
+ * **العيب اللي اتصلّح:** الكارت ده كان بيقرا ويكتب في مخزن تاني (`srs_<id>`) غير اللي
+ * شاشة «ورد المراجعة» بتقراه، فالمراجعة من هنا ما كانتش بتظهر هناك والعكس. دلوقتي
+ * الاتنين على `hifz.deck`، والتقييم بيمرّ من [HifzStore.review] — مسار واحد.
+ *
+ * الزرّين الأساسيين «حفظت / نسيت» لأن ده القرار اللي المستخدم بياخده فعلًا؛ التقييم
+ * الستّي التفصيلي في شاشة الورد. صفر شبكة، والجدول محلي في نفس المخزن المشفّر.
  */
 @Composable
 fun HifzDueToday(
@@ -45,9 +49,9 @@ fun HifzDueToday(
 ) {
     val p = SkinC.pal(dark)
     var tick by remember { mutableIntStateOf(0) }
-    val today = remember(tick) { LocalDate.now() }
-    val due = remember(tick) { HifzSrs.due(today) }
-    val known = remember(tick) { HifzSrs.knownCount() }
+    val today = remember(tick) { HifzStore.today() }
+    val deck = remember(tick) { HifzStore.loadDeck() }
+    val due = remember(tick) { Hifz.due(deck, today) }
 
     Column(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -62,7 +66,7 @@ fun HifzDueToday(
                 Text(title, style = SkinC.style(SkinC.Role.TITLE, p.ink, fonts), maxLines = 1)
                 Spacer(Modifier.height(SkinC.S.g2))
                 Text(
-                    "مستحق: " + SkinC.num(due.size) + " · محفوظ: " + SkinC.num(known),
+                    "مستحق: " + SkinC.num(due.size) + " · محفوظ: " + SkinC.num(deck.size),
                     style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts),
                     maxLines = 1,
                 )
@@ -74,22 +78,23 @@ fun HifzDueToday(
             Text(emptyText, style = SkinC.style(SkinC.Role.BODY, p.inkSoft, fonts), maxLines = 2)
             return@Column
         }
-        due.take(5).forEachIndexed { i, card ->
+        due.take(5).forEachIndexed { i, item ->
             Row(Modifier.fillMaxWidth().padding(vertical = SkinC.S.g6), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    card.id,
+                    item.title,
                     style = SkinC.style(SkinC.Role.BODY, p.ink, fonts),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                listOf("نسيت" to 1, "صعب" to 3, "جيد" to 4, "سهل" to 5).forEach { (label, q) ->
+                // «حفظت» = ٤ و«نسيت» = ١: الزرّين بياخدوا نفس درجات SM-2 المعروفة، فالحساب في [Hifz] وحده.
+                listOf("حفظت" to 4, "نسيت" to 1).forEach { (label, q) ->
                     Spacer(Modifier.width(SkinC.S.g6))
                     Box(
                         Modifier
                             .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                             .clip(RoundedCornerShape(SkinC.R.chip))
-                            .background(if (q >= 4) p.gold.copy(alpha = DesignTokens.ICON_SLOT_TINT_ALPHA) else p.surface)
+                            .background(if (q >= Hifz.PASS) p.gold.copy(alpha = DesignTokens.ICON_SLOT_TINT_ALPHA) else p.surface)
                             .border(
                                 dpx(DesignTokens.DIVIDER_DP),
                                 p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA),
@@ -99,11 +104,10 @@ fun HifzDueToday(
                                 indication = LocalIndication.current,
                                 interactionSource = remember { MutableInteractionSource() },
                             ) {
-                                HifzSrs.review(card.id, q, LocalDate.now())
+                                HifzStore.review(item.id, q, HifzStore.today())
                                 tick++
                                 onChanged()
                             }
-                            .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                             .padding(horizontal = SkinC.S.g8),
                         contentAlignment = Alignment.Center,
                     ) {

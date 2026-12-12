@@ -3,7 +3,6 @@ package com.zadmuslim.app2
 
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import android.content.Context
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,9 +27,15 @@ import java.util.Calendar
 import java.util.Locale
 
 /**
- * شاشة «مسجدي» (٢٠٢٦-١٢-١١، قرار محمد): الأذان والإقامة جنب بعض، والإقامة **من إدخال المستخدم بس**.
+ * شاشة «مسجدي» (٢٠٢٦-١٢-١١، قرار محمد): الأذان والإقامة جنب بعض.
  *
- * مفيش رقم إقامة تقديري: أي صلاة مالهاش فرق مسجّل بتظهر «مش معروفة» وسطرها في التنبيه بيتشال.
+ * **مصدر الإقامة (٢٠٢٦-١٢-١٢):** إدخال المستخدم بس. ملف المساجد الأوفلاين فيه اسم وإحداثيات
+ * فقط — مفيش فيه أذان ولا إقامة ولا فروق — فمفيش رقم بيتخترع. المستخدم بيسجّل **تفضيلاته
+ * المعتادة** مرة واحدة، وتبقى نقطة بداية لأي مسجد يختاره، ويقدر يعدّلها لكل مسجد على حدة.
+ *
+ * **الشرط الحاكم:** الشاشة ما بتقولش إن دي مواقيت المسجد الفعلية. سطر الإقامة جنب كل صلاة
+ * هو «تفضيلاتك»، وتحته تنبيه صريح: «المسجد ممكن يختلف».
+ *
  * القائمة اللي تحت اختيار مسجد بس (من ملف OSM الأوفلاين)، ومسافة «الأقرب» من إحداثيات المدينة
  * اللي المستخدم اختارها للمواقيت — التطبيق مابيقراش الموقع (صفر صلاحية موقع).
  */
@@ -38,14 +43,23 @@ import java.util.Locale
 fun MasjidScreen(onBack: () -> Unit = {}) {
     val ctx = LocalContext.current
     var masjid by remember { mutableStateOf(MasjidStore.load(ctx)) }
+    var prefs by remember { mutableStateOf(IqamaPrefs.load(ctx)) }
     var query by remember { mutableStateOf("") }
     var picking by remember { mutableStateOf(masjid == null) }
     val s = PrayerSettings.load(ctx)
 
     fun setMasjid(next: Masjid?) {
-        masjid = next
-        if (next == null) { MasjidStore.clear(ctx); IqamaAlarms.cancelAll(ctx) }
-        else { MasjidStore.save(ctx, next); IqamaAlarms.armAll(ctx) }
+        if (next == null) {
+            masjid = null
+            MasjidStore.clear(ctx)
+            IqamaAlarms.cancelAll(ctx)
+        } else {
+            // التفضيلات نقطة بداية للمسجد الجديد؛ مسجد عنده فروق ما بيتمسحش (seedFrom).
+            val seeded = next.seedFrom(prefs)
+            masjid = seeded
+            MasjidStore.save(ctx, seeded)
+            IqamaAlarms.armAll(ctx)
+        }
     }
 
     Column(Modifier.fillMaxSize().padding(Pad.s16).verticalScroll(rememberScrollState())) {
@@ -55,9 +69,11 @@ fun MasjidScreen(onBack: () -> Unit = {}) {
         }
 
         val m = masjid
+        // اللي بيتعرض في الجدول: فروق المسجد لو مسجّل، وإلا تفضيلات المستخدم (موسومة كتفضيلات).
+        val shown = m ?: if (prefs.isEmpty()) null else Masjid("تفضيلاتك", 0.0, 0.0, prefs)
         if (m == null) {
             Text(
-                "مفيش مسجد مسجّل — مفيش فروق إقامة، فالتطبيق بيعرض الأذان بس.",
+                "مفيش مسجد مسجّل — مفيش فروق إقامة خاصة بمسجد، فالتطبيق بيعرض الأذان بس.",
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(vertical = Pad.s8).testTag("masjid_none"),
             )
@@ -69,6 +85,12 @@ fun MasjidScreen(onBack: () -> Unit = {}) {
                 modifier = Modifier.padding(bottom = Pad.s8).testTag("masjid_source"),
             )
         }
+        // ٢٠٢٦-١٢-١٢: تنبيه دائم — الرقم اللي تحت تفضيل المستخدم، مش مواقيت المسجد المعلنة.
+        Text(
+            "الفروق دي تفضيلاتك — المسجد ممكن يختلف.",
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.padding(bottom = Pad.s8).testTag("masjid_disclaimer"),
+        )
 
         // 2026-12-11 (App Standby): لو النظام في وضع تقييد، تنبيه الإقامة بيتنازل — والمستخدم لازم
         // يعرف السبب بدل ما يستغرب إن الإقامة مش بتناديه. الأذان نفسه شغّال.
@@ -91,7 +113,7 @@ fun MasjidScreen(onBack: () -> Unit = {}) {
         }
         for (p in PrayerAlarms.PRAYERS) {
             val adhan = adhans[p]
-            val iqama = if (m == null || adhan == null) null else m.iqamaAt(p, adhan)
+            val iqama = if (shown == null || adhan == null) null else shown.iqamaAt(p, adhan)
             Row(Modifier.fillMaxWidth().padding(vertical = Pad.s4)) {
                 Text(PrayerAlarms.LABEL[p] ?: p, Modifier.weight(1.2f).testTag("masjid_row_" + p),
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -127,6 +149,32 @@ fun MasjidScreen(onBack: () -> Unit = {}) {
             ZadTextButton({ setMasjid(null); picking = true }, Modifier.testTag("masjid_clear")) { Text("حذف مسجدي") }
         }
 
+        // ٢٠٢٦-١٢-١٢: تفضيلات المستخدم المعتادة — بتتطبّق على أي مسجد يختاره بعد كده.
+        Text("تفضيلاتك المعتادة", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = Pad.s12).testTag("masjid_prefs_title"))
+        Text(
+            "بتتطبّق كنقطة بداية على أي مسجد تختاره، وتقدر تعدّلها لكل مسجد بعد كده.",
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.padding(bottom = Pad.s4),
+        )
+        for (p in PrayerAlarms.PRAYERS) {
+            Row(Modifier.fillMaxWidth().padding(vertical = Pad.s3)) {
+                Text(PrayerAlarms.LABEL[p] ?: p, Modifier.weight(1f))
+                ZadTextButton({
+                    prefs = IqamaPrefs.with(prefs, p, IqamaPrefs.offset(prefs, p) - 1)
+                    IqamaPrefs.save(ctx, prefs)
+                }, Modifier.testTag("masjid_pref_minus_" + p)) { Text("−") }
+                Text(
+                    if (IqamaPrefs.offset(prefs, p) == IqamaRules.NONE) "مش محددة" else IqamaRules.label(IqamaPrefs.offset(prefs, p)),
+                    Modifier.padding(top = Pad.s12).testTag("masjid_pref_" + p),
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+                ZadTextButton({
+                    prefs = IqamaPrefs.with(prefs, p, IqamaPrefs.offset(prefs, p) + 1)
+                    IqamaPrefs.save(ctx, prefs)
+                }, Modifier.testTag("masjid_pref_plus_" + p)) { Text("+") }
+            }
+        }
+
         if (!picking) {
             ZadTextButton({ picking = true }, Modifier.testTag("masjid_pick_open")) { Text("اختار مسجد تاني") }
         } else {
@@ -143,7 +191,7 @@ fun MasjidScreen(onBack: () -> Unit = {}) {
             // فلازم يقدر يضيفه باسمه من غير إحداثيات — الإقامة مش محتاجة إحداثيات أصلًا.
             if (query.trim().length >= 2) {
                 ZadTextButton({
-                    setMasjid(Masjid(query.trim(), 0.0, 0.0, masjid?.offsets ?: emptyMap()))
+                    setMasjid(Masjid(query.trim(), 0.0, 0.0, emptyMap()))
                     picking = false
                 }, Modifier.testTag("masjid_add_named")) { Text("أضف «" + query.trim() + "» كمسجدي") }
             }
@@ -161,7 +209,7 @@ fun MasjidScreen(onBack: () -> Unit = {}) {
             for ((mosque, km) in found) {
                 Row(Modifier.fillMaxWidth().padding(vertical = Pad.s3)) {
                     ZadTextButton({
-                        setMasjid(Masjid(mosque.name.ifBlank { "مسجد بلا اسم" }, mosque.lat, mosque.lon, masjid?.offsets ?: emptyMap()))
+                        setMasjid(Masjid(mosque.name.ifBlank { "مسجد بلا اسم" }, mosque.lat, mosque.lon, emptyMap()))
                         picking = false
                     }, Modifier.weight(1f).testTag("masjid_pick_" + mosque.name.hashCode())) {
                         Text(mosque.name.ifBlank { "مسجد (بلا اسم)" })

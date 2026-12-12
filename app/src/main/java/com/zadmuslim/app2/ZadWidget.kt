@@ -66,6 +66,15 @@ class ZadWidget : AppWidgetProvider() {
             v.setTextViewText(R.id.widget_prayer, pair.first)
             v.setTextViewText(R.id.widget_time, pair.second)
             v.setTextViewText(R.id.widget_dates, dates)
+            // ٢٠٢٦-١٢-١٢: الإقامة جنب اسم الصلاة القادمة — تفضيل المستخدم (مسجده أو تفضيلاته).
+            // فاضي = مفيش تفضيل معروف ⇒ السطر بيتخفي، ومفيش رقم مخترع.
+            val iqama = iqamaLine(context)
+            if (iqama.isEmpty()) {
+                v.setViewVisibility(R.id.widget_iqama, android.view.View.GONE)
+            } else {
+                v.setViewVisibility(R.id.widget_iqama, android.view.View.VISIBLE)
+                v.setTextViewText(R.id.widget_iqama, iqama)
+            }
             // العدّاد: `Chronometer` أصلي بعدّ تنازلي — النظام بيحرّكه، فمفيش ولا تحديث من التطبيق عشان يمشي.
             // الـbase بتوقيت `elapsedRealtime`، والهدف من **نفس** الحلقة اللي طلعت الاسم والوقت ([NextPrayer.nextAt]).
             val at = Guard.safe("widget-next-at", null as Long?) { NextPrayer.nextAt(context) }
@@ -79,11 +88,13 @@ class ZadWidget : AppWidgetProvider() {
             if (small) {
                 // ١×١: العدّاد بس. نفس الملف، فمفيش نسخة تانية من النصوص تتعارض مع دي.
                 v.setViewVisibility(R.id.widget_prayer, android.view.View.GONE)
+                v.setViewVisibility(R.id.widget_iqama, android.view.View.GONE)
                 v.setViewVisibility(R.id.widget_time, android.view.View.GONE)
                 v.setViewVisibility(R.id.widget_dates, android.view.View.GONE)
             }
             v.setOnClickPendingIntent(R.id.widget_root, open(context))
-            return Render(v, pair.first, pair.second, dates + "\u0000" + (at ?: 0L))
+            // الإقامة جوه مفتاح المقارنة: لو اتغيّرت لازم الودجت يتدفع، وإلا بيفضل على الرقم القديم.
+            return Render(v, pair.first, pair.second, dates + "\u0000" + (at ?: 0L) + "\u0000" + iqama)
         }
 
         /** «٢٦ هاتور ١٧٤٣ · ٢٥/٦/١٤٤٨ هـ» — both halves read from data, never typed by hand. */
@@ -131,6 +142,36 @@ class ZadWidget : AppWidgetProvider() {
             val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
             if (w <= 0 || h <= 0) return false
             return w < 180 || h < 110
+        }
+
+
+        /** بداية اليوم المحلي — نفس الأساس اللي [PrayerAlarms.displayFor] بياخده. */
+        private fun dayStart(context: Context): Long = java.util.Calendar.getInstance().apply {
+            timeInMillis = AppClock.nowMillis(context)
+            set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0)
+            set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
+        }.timeInMillis
+
+        /**
+         * «إقامة ٦:٢٠» للصلاة القادمة اللي الودجت بيعرضها — من نفس `displayFor` اللي الشاشة
+         * والمنبّه بيستخدموه، ومن [IqamaRules] اللي تنبيه الإقامة بيتسلّح بيها. فاضي = مفيش تفضيل
+         * معروف للصلاة دي (أو الصلاة القادمة الشروق، ومفيش إقامة له).
+         */
+        fun iqamaLine(context: Context): String = Guard.safe("widget-iqama", "") {
+            val now = AppClock.nowMillis(context)
+            val s = PrayerSettings.load(context)
+            val offsets = MasjidStore.load(context)?.offsets ?: IqamaPrefs.load(context)
+            for (d in longArrayOf(dayStart(context), dayStart(context) + 86_400_000L)) {
+                val t = PrayerAlarms.displayFor(d, s)
+                for (p in PrayerAlarms.PRAYERS) {
+                    val at = t[p] ?: continue
+                    if (at <= now) continue
+                    val iq = IqamaRules.at(at, p, IqamaPrefs.offset(offsets, p)) ?: return@safe ""
+                    val c = java.util.Calendar.getInstance().apply { timeInMillis = iq }
+                    return@safe "إقامة " + ar("%02d:%02d".format(c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE)))
+                }
+            }
+            ""
         }
 
         fun line(context: Context, today: LocalDate): String {
