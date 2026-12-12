@@ -12,7 +12,7 @@
 """
 import json, lzma, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gen_footnote_spans import spans_in, rows_of
+from gen_footnote_spans import spans_in, rows_of, volume_files
 
 TSV = os.path.join('tools', 'FOOTNOTE_SPANS.tsv')
 
@@ -35,11 +35,9 @@ def main(root='.'):
         by.setdefault((k, v, s), []).append((a, b))
     # خريطة (key, vol) → اسم الملف الحقيقي: الأصفار البادئة في الاسم مش بتتحوّل لرقم
     real = {}
-    for fn in os.listdir(D):
-        if fn.endswith('.lzma') and not fn.endswith('_idx.lzma'):
-            mm = re.match(r'^(.+?)(\d+)\.lzma$', fn)
-            if mm:
-                real[(mm.group(1), int(mm.group(2)))] = os.path.join(D, fn)
+    # 2026-12-12: نفس عيب المولّد بالحرف — الخريطة بقت من نفس الدالة (مفاتيح الكتالوج).
+    for (k, v), path in volume_files(root).items():
+        real[(k, v)] = path
     cache = {}
     for (k, v, s), rngs in by.items():
         f = real.get((k, v), '')
@@ -64,11 +62,8 @@ def main(root='.'):
             prev = b
     # مطابقة المولّد
     files = {}
-    for f in sorted(os.listdir(D)):
-        if f.endswith('.lzma') and not f.endswith('_idx.lzma'):
-            m = re.match(r'^(.+?)(\d+)\.lzma$', f)
-            if m:
-                files.setdefault(m.group(1), []).append((int(m.group(2)), f))
+    for (k, v), path in volume_files(root).items():
+        files.setdefault(k, []).append((v, os.path.basename(path)))
     fresh = 0
     for k in files:
         for v, f in sorted(files[k]):

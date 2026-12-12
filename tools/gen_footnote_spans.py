@@ -75,6 +75,36 @@ def canary():
     return ok
 
 
+def catalogue_keys(root='.'):
+    """مفاتيح الكتالوج — المرجع لتقسيم اسم الملف لمفتاح + رقم جزء."""
+    p = os.path.join(root, 'app/src/main/assets/oi_books.json')
+    d = json.load(open(p, encoding='utf-8'))
+    rows = d if isinstance(d, list) else d.get('books', d)
+    return {r['key'] for r in rows if isinstance(r.get('key'), str) and not r['key'].startswith('data:')}
+
+
+def volume_files(root='.'):
+    """خريطة (key, vol) → مسار الجزء. المفتاح = أطول مفتاح معروف في الكتالوج الملف بيبدأ بيه، والباقي أرقام.
+
+    2026-12-12 (عيب مقيس): `(.+?)(\\d+)\\.lzma` غير جشِع، فـ`x05901.lzma` كان بيطلع ('x', 5901) بدل
+    ('x059', 1) — ٥٦٥ span (٥٫١٪) اتنسبوا لكتاب «x» مش موجود في الكتالوج (مواضع ميتة) وبرقم جزء غلط.
+    """
+    D = os.path.join(root, 'app/src/main/assets/vol/data/oi_lz')
+    keys = sorted(catalogue_keys(root), key=len, reverse=True)
+    out = {}
+    for f in sorted(os.listdir(D)):
+        if not f.endswith('.lzma') or f.endswith('_idx.lzma'):
+            continue
+        stem = f[:-len('.lzma')]
+        for k in keys:
+            if stem.startswith(k):
+                rest = stem[len(k):]
+                if rest.isdigit():
+                    out[(k, int(rest))] = os.path.join(D, f)
+                    break
+    return out
+
+
 def rows_of(path):
     t = lzma.decompress(open(path, 'rb').read(), format=lzma.FORMAT_ALONE).decode('utf-8')
     m = HEAD.match(t)
@@ -88,12 +118,8 @@ def main(root='.', canary_only=False):
         return 0
     D = os.path.join(root, 'app/src/main/assets/vol/data/oi_lz')
     files = {}
-    for f in sorted(os.listdir(D)):
-        if not f.endswith('.lzma') or f.endswith('_idx.lzma'):
-            continue
-        m = re.match(r'^(.+?)(\d+)\.lzma$', f)
-        if m:
-            files.setdefault(m.group(1), []).append((int(m.group(2)), f))
+    for (k, v), path in volume_files(root).items():
+        files.setdefault(k, []).append((v, os.path.basename(path)))
     out = ['key\tvol\tsec\tfrom\tto\treason']
     n = 0
     for key in sorted(files):

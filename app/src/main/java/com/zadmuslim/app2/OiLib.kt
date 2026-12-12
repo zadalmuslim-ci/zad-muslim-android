@@ -444,7 +444,10 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
                 val all = cur.secs
                 if (all == null) Text("ملف الجزء ده مش متاح دلوقتي", Modifier.testTag("${tag}_missing2"))
                 else {
-                    val shown = remember(all) { all.filter { it.text.isNotBlank() } }
+                    // 2026-12-12: قسم متنُه كله حاشية محقق بيفضى بعد القصّ. القياس على الهيد بعد إصلاح
+                    // نهاية الحاشية: EMPTIED=0 في سير أعلام النبلاء — الفلتر ده شبكة أمان عشان قسم فيه
+                    // حاشية ما يختفيش من القايمة لو القاعدة اتغيّرت تاني.
+                    val shown = remember(all) { all.filter { it.text.isNotBlank() || it.notes > 0 } }
                     val hidden = all.size - shown.size
                     if (hidden > 0) Text("$hidden عنوانًا بلا نص — مخفي", Modifier.testTag("${tag}_hidden_count"))
                     LazyColumn {
