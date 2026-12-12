@@ -187,7 +187,7 @@ fun MasjidScreen(onBack: () -> Unit = {}) {
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
                 modifier = Modifier.zadFieldGlass().fillMaxWidth().testTag("masjid_search"),
             )
-            // 2026-12-11: مسجد المستخدم غالبًا مش في ملف OSM (فاقوس فيها ٨ مساجد في المدينة، ٥ بأسماء)،
+            // 2026-12-11: مسجد المستخدم غالبًا مش في ملف OSM (مدينة متوسطة فيها ٨ مساجد، ٥ بأسماء)،
             // فلازم يقدر يضيفه باسمه من غير إحداثيات — الإقامة مش محتاجة إحداثيات أصلًا.
             if (query.trim().length >= 2) {
                 ZadTextButton({

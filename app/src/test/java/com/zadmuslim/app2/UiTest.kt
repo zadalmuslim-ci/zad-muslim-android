@@ -859,7 +859,6 @@ class UiTest {
     @Test fun dedicationShowsTheFourFixedLinesExactly() {
         openHomeScreen("dedication")
         rule.onNodeWithTag("ded_line").assertTextEquals(Dedication.LINE)
-        rule.onNodeWithTag("ded_phone").assertTextEquals(Dedication.PHONE)
         rule.onNodeWithTag("ded_name").assertTextEquals(Dedication.DEDICATEE)
         rule.onNodeWithTag("ded_phrase").assertTextEquals(Dedication.PHRASE)
     }

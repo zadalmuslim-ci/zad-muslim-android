@@ -72,7 +72,7 @@ def selftest():
     bl = os.path.join(d, 'digits_baseline.txt')
     open(bl, 'w', encoding='utf-8').write("# pattern\tشاشات\tالحالة\tمثال\n# نص\t2\tمؤجل\t0 نص\n")
     open(os.path.join(rd, 'a.txt'), 'w', encoding='utf-8').write(
-        "Text = '[0 نص]'\nText = '[الفاتحة ٧ آية]'\nText = '[اتصل 01032634121]'\n")
+        "Text = '[0 نص]'\nText = '[الفاتحة ٧ آية]'\nText = '[اتصل 01000000000]'\n")
     ok1, m1 = check(rd, bl, quiet=True)
     open(os.path.join(rd, 'b.txt'), 'w', encoding='utf-8').write("Text = '[الفاتحة 7 آية]'\n")
     ok2, m2 = check(rd, bl, quiet=True)

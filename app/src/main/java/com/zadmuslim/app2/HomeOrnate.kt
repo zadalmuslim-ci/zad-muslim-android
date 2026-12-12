@@ -865,7 +865,7 @@ private fun ornateDate(ctx: android.content.Context): String {
 }
 
 /**
- * «فاقوس · الشرقية» — من أقرب مدينة في `cities.js` لإحداثيات المستخدم (٦٠ كم حد أقصى).
+ * «مدينة نموذجية · المحافظة» — من أقرب مدينة في `cities.js` لإحداثيات المستخدم (٦٠ كم حد أقصى).
  * لو مفيش إعدادات أو مفيش مدينة قريبة، بيرجع null والشاشة بتعرض التاريخ بس — مفيش اسم مفبرك.
  */
 private fun ornatePlace(ctx: android.content.Context): String? = Guard.safe<String?>("ornate-place", null) {

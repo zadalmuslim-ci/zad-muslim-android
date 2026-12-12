@@ -8,6 +8,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -57,11 +58,10 @@ class DedicationTest {
         assertEquals("DedicationFooter() must be in both branches of App()", 2, n)
     }
 
-    @Test fun dedicationPageShowsBrandNumberAndTheDeceased() {
+    @Test fun dedicationPageShowsTheBrandLineAndTheDeceased() {
         rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_dedication"))
         rule.onNodeWithTag("home_dedication").performClick()
         rule.onNodeWithTag("ded_line").assertTextEquals(Dedication.LINE)
-        rule.onNodeWithTag("ded_phone").assertTextEquals(Dedication.PHONE)
         rule.onNodeWithTag("ded_name").assertTextEquals(Dedication.DEDICATEE)
         rule.onNodeWithTag("ded_phrase").assertTextEquals(Dedication.PHRASE)
     }
@@ -113,14 +113,15 @@ class DedicationTest {
             // on what a screen can show (string literals in code), not on comments.
             val t = stripComments(f.readText())
             for (w in forbiddenNames) if (w in t) hits.add("${f.name}: $w")
-            for (m in egyptianMobile.findAll(t)) if (m.value != Dedication.PHONE) hits.add("${f.name}: ${m.value}")
+            for (m in egyptianMobile.findAll(t)) hits.add("${f.name}: ${m.value}")
         }
         for (n in listOf("src/main/AndroidManifest.xml")) {
             val t = File(n).readText()
             for (w in forbiddenNames) if (w in t) hits.add("$n: $w")
-            for (m in egyptianMobile.findAll(t)) if (m.value != Dedication.PHONE) hits.add("$n: ${m.value}")
+            for (m in egyptianMobile.findAll(t)) hits.add("$n: ${m.value}")
         }
         assertEquals(emptyList<String>(), hits)
-        assertTrue("the brand line must be an Egyptian mobile", egyptianMobile.matches(Dedication.PHONE))
+        assertFalse("no Egyptian mobile may appear in any dedication text",
+            egyptianMobile.containsMatchIn(listOf(Dedication.LINE, Dedication.FOOTER, Dedication.DEDICATEE, Dedication.PHRASE).joinToString(" ")))
     }
 }

@@ -15,16 +15,15 @@ import com.zadmuslim.app2.ui.Pad
 
 /** Item 35: the dedication line that must be on every screen, and the dedication page.
  *
- *  The words come from صاحب المشروع order, not from memory: the brand line and its number, and the
- *  dedication for the deceased. His own name and number are NOT shown anywhere in the app. */
+ *  The words come from صاحب المشروع order, not from memory: the brand line, and the dedication for the
+ *  deceased. No name and no phone number of anyone is shown anywhere in the app (2026-12-13). */
 object Dedication {
     const val LINE = "إهداء عسل نحل زاد"
-    const val PHONE = "01032634121"
     const val DEDICATEE = "يوسف عادل فؤاد"
     const val PHRASE = "صدقة جارية على روحه"
 
     /** The one line every screen carries. Kept as a single string so a test can compare it exactly. */
-    const val FOOTER = "$LINE — $PHONE"
+    const val FOOTER = LINE
 }
 
 /** Rendered under the content of every screen (home and every open screen). */
@@ -42,7 +41,6 @@ fun DedicationFooter() {
 fun DedicationScreen() {
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(Pad.s16)) {
         Text(Dedication.LINE, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.testTag("ded_line"))
-        Text(Dedication.PHONE, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("ded_phone"))
         Text(Dedication.DEDICATEE, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = Pad.s16).testTag("ded_name"))
         Text(Dedication.PHRASE, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("ded_phrase"))
     }
