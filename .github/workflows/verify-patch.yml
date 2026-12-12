@@ -25,7 +25,11 @@ on:
         description: 'الپاتش كـbase64 (base64 -w0 file.patch)'
         required: true
       tests:
-        description: 'فلتر --tests اختياري (مثال: *NotifyDeniedLineTest*). فاضي = كل التستات.'
+        description: 'فلاتر --tests للـapp، مفصولة بفاصلة (مثال: *A*Test*,*B*Test*). فاضي = كل التستات.'
+        required: false
+        default: ''
+      core_tests:
+        description: 'فلاتر --tests للـcore، مفصولة بفاصلة (مثال: zadcore.HifzHideTest). فاضي = مش هيشتغل.'
         required: false
         default: ''
       label:
@@ -163,11 +167,11 @@ jobs:
         run: |
           set -o pipefail
           FILTER="${{ github.event.inputs.tests }}"
+          ARGS=()
           if [ -n "$FILTER" ]; then
-            gradle :app:testDebugUnitTest --tests "$FILTER" --no-daemon 2>&1 | tail -300 | tee test.log
-          else
-            gradle :app:testDebugUnitTest --no-daemon 2>&1 | tail -300 | tee test.log
+            for f in $(echo "$FILTER" | tr ',' ' '); do ARGS+=(--tests "$f"); done
           fi
+          gradle :app:testDebugUnitTest ${ARGS[@]+"${ARGS[@]}"} --no-daemon 2>&1 | tail -300 | tee test.log
           rc=${PIPESTATUS[0]}
           XML=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
           RUN=$(grep -ho 'tests="[0-9]*"' app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | sed 's/[^0-9]//g' | paste -sd+ - | bc 2>/dev/null || echo 0)
@@ -182,6 +186,25 @@ jobs:
           } > counters.txt
           if [ "${XML:-0}" -eq 0 ] || [ "${RUN:-0}" -eq 0 ]; then
             echo "::error::الفلتر '${FILTER}' شغّل صفر تست (XML=$XML · tests=${RUN:-0}). Gradle بيرجّع نجاح على صفر مطابقة — ده مش نجاح."
+            exit 1
+          fi
+          exit "$rc"
+
+      - name: Run the core tests (optional)
+        id: runcore
+        if: ${{ github.event.inputs.core_tests != '' }}
+        run: |
+          set -o pipefail
+          FILTER="${{ github.event.inputs.core_tests }}"
+          ARGS=()
+          for f in $(echo "$FILTER" | tr ',' ' '); do ARGS+=(--tests "$f"); done
+          gradle :core:test ${ARGS[@]+"${ARGS[@]}"} --no-daemon 2>&1 | tail -300 | tee core-test.log
+          rc=${PIPESTATUS[0]}
+          XML=$(ls core/build/test-results/test/*.xml 2>/dev/null | wc -l)
+          RUN=$(grep -ho 'tests="[0-9]*"' core/build/test-results/test/*.xml 2>/dev/null | sed 's/[^0-9]//g' | paste -sd+ - | bc 2>/dev/null || echo 0)
+          echo "CORE_TEST_XML=$XML"; echo "CORE_TESTS_RUN=${RUN:-0}"; echo "CORE_GRADLE_EXIT=$rc"
+          if [ "${XML:-0}" -eq 0 ] || [ "${RUN:-0}" -eq 0 ]; then
+            echo "::error::فلاتر الكور '${FILTER}' شغّلت صفر تست (XML=$XML · tests=${RUN:-0})."
             exit 1
           fi
           exit "$rc"
@@ -203,6 +226,8 @@ jobs:
           name: verify-patch-${{ github.event.inputs.label }}-${{ github.run_id }}
           path: |
             app/build/test-results/testDebugUnitTest/
+            core/build/test-results/test/
+            core-test.log
             app/build/reports/tests/testDebugUnitTest/
             app/build/test-out/
             counters.txt
