@@ -48,6 +48,19 @@ tap_text "المصحف بالصفحات" && sleep 6 && adb exec-out screencap -p
 adb shell dumpsys meminfo "$APP_ID" > meminfo-mushaf.txt
 adb shell dumpsys meminfo "$APP_ID" | grep -E "TOTAL PSS|TOTAL RSS" | tee -a meminfo-mushaf.txt
 
+# «كبير وواضح»: نفتحه من الإعدادات، نصوّره، وبعدين **نقفل التطبيق ونرجّعه** — الصورة التانية
+# هي إثبات إن الحفظ شغّال، مش تعليق في الكود (2026-12-12).
+tap_text "الإعدادات" && sleep 4
+tap_text "كبير وواضح" && sleep 4 && adb exec-out screencap -p > 04-bigclear.png \
+  && adb shell uiautomator dump /sdcard/ui.xml && adb pull /sdcard/ui.xml ui-bigclear.xml || true
+adb shell am force-stop "$APP_ID"; sleep 2
+adb shell am start -W -n "$APP_ID/.MainActivity" | tee start-bigclear.txt; sleep 20
+adb exec-out screencap -p > 05-bigclear-after-restart.png
+adb shell uiautomator dump /sdcard/ui.xml && adb pull /sdcard/ui.xml ui-bigclear-after-restart.xml || true
+# دليل نصّي، مش صورة بس: الـ٣ أزرار لازم يكونوا في الشجرة بعد إعادة التشغيل.
+for w in "الصلاة الجاية" "المصحف" "الأذكار"; do grep -q "$w" ui-bigclear-after-restart.xml || echo "BIGCLEAR_MISSING_AFTER_RESTART: $w"; done
+grep -q "الصلاة الجاية" ui-bigclear-after-restart.xml && echo "BIGCLEAR_RESTART_OK" || echo "BIGCLEAR_RESTART_FAILED"
+
 # Anything that crashed is evidence, not noise
 adb logcat -d -s AndroidRuntime:E ZAD:V *:F | tail -200 > logcat.txt || true
 ls -l *.png *.txt 2>/dev/null

@@ -154,6 +154,11 @@ jobs:
             01-home.png
             02-settings.png
             03-mushaf.png
+            04-bigclear.png
+            05-bigclear-after-restart.png
+            ui-bigclear.xml
+            ui-bigclear-after-restart.xml
+            start-bigclear.txt
             ui-home.xml
             ui-settings.xml
             ui-mushaf.xml

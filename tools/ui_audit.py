@@ -157,6 +157,36 @@ def kt_files(root, dirs):
     return sorted(out)
 
 
+
+# 2026-12-12 (قرار المالك): قوايم الكلمات المطبَّعة (STOP · تطبيع · حركات) **بيانات مش نثر**.
+# بوابة الإملاء كانت بتعدّها أخطاء («الي»→«إلى» في قائمة STOP) وده بلاغ كاذب: تعديلها يبطل
+# مطابقة سؤال المستخدم. الكتل دي بتتقنَّع قبل استخراج النصوص، وبنحافظ على عدد الأسطر
+# (كل حرف بيتحوّل لمسافة، والسطر الجديد بيفضل) عشان أرقام السطور تفضل أرقام الملف الأصلي.
+_NORM_NAME = re.compile(r'(?i)(stop|stopword|norm|normal|diac|tashkeel|haraka|marks?|skip)')
+_NORM_OPEN = re.compile(r'\b(?:val|var)\s+(\w+)\s*(?::[^=\n]+)?=\s*(?:setOf|mapOf|listOf|mutableSetOf|mutableMapOf|hashSetOf|linkedSetOf)\s*\(')
+
+
+def mask_normalized_blocks(text):
+    """يقنّع محتوى قوايم الكلمات المطبَّعة ويسيب أرقام السطور زي ما هي."""
+    out = list(text)
+    for m in _NORM_OPEN.finditer(text):
+        if not _NORM_NAME.search(m.group(1)):
+            continue
+        depth, i = 0, m.end() - 1
+        while i < len(text):
+            ch = text[i]
+            if ch == '(':
+                depth += 1
+            elif ch == ')':
+                depth -= 1
+                if depth == 0:
+                    break
+            if i > m.end() - 1 and ch != '\n':
+                out[i] = ' '
+            i += 1
+    return ''.join(out)
+
+
 def _scan(rel, line, s, freq, opts, recs, stat):
     if not ARABIC.search(s):
         return
@@ -193,7 +223,7 @@ def audit(root, dirs, freq=None, opts=None):
         rel = os.path.relpath(p, root)
         with open(p, encoding='utf-8', errors='replace') as f:
             text = f.read()
-        for line, s in kotlin_strings(text):
+        for line, s in kotlin_strings(mask_normalized_blocks(text)):
             _scan(rel, line, s, freq, opts, recs, stat)
     for p, line, s in xml_strings(root, dirs):
         _scan(os.path.relpath(p, root), line, s, freq, opts, recs, stat)
