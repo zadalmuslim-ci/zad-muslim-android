@@ -25,6 +25,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  triggers:
+    # 2026-12-12 (قرار main): الـworkflows بقت متسلسلة بـ`workflow_run`. لو اسم في `workflows:`
+    # مش مطابق، اللي بعده ما بيشتغلش **وما بيقولش إنه ما اشتغلش**. الـjob ده بيسأل السؤال ده
+    # في كل دفع، وبيفشل بصوت عالي، وبيكتب TRIGGERS=BLOCKED مش PASS.
+    name: "CI triggers are wired (a gate that never fires is not a gate)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Guard (canary + real tree)
+        run: |
+          set -o pipefail
+          python3 tools/ci_guard_triggers.py --selftest | tee /tmp/guard.log
+          if ! python3 tools/ci_guard_triggers.py --root . | tee -a /tmp/guard.log; then
+            echo "TRIGGERS=BLOCKED — workflow_run بيشاور على workflow مش موجود: أي بوابة معتمدة عليه ما اشتغلتش، وده مش PASS"
+            exit 1
+          fi
+          echo "TRIGGERS=OK"
+
   core-tests:
     name: ":core:test"
     runs-on: ubuntu-latest

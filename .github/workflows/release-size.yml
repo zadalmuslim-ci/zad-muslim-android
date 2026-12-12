@@ -10,29 +10,32 @@ name: Release size
 
 on:
   workflow_dispatch:
-  push:
-    branches: ['**']
-    paths:
-      - 'app/**'
-      - 'core/**'
-      - 'zpk/**'
-      - 'content/**'
-      - 'cryptolab/**'
-      - 'build.gradle.kts'
-      - 'settings.gradle.kts'
-      - 'gradle.properties'
+  workflow_run:
+    # 2026-12-12 (قرار main): الكومبايل بوابة واحدة، والباقي بيتزنّد بعد نجاحه. الـworkflow ده
+    # محتاج نسخة مترجمة، فمش معقول يزنّد مع كل دفع ويزاحم الـrunners. الاسم هنا لازم يطابق
+    # `name:` في ci.yml بالحرف، و`tools/ci_guard_triggers.py` بيفشل بصوت عالي لو ما طابقش:
+    # بوابة بتقف بصمت أسوأ من طابور.
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
 
 concurrency:
-  group: release-size-${{ github.ref }}-${{ github.sha }}
-  cancel-in-progress: false
+  # 2026-12-12 (قرار main): على الـref + cancel-in-progress. الـsha في المجموعة كان بيبني طابور
+  # (١٥ دفع × ١٢ workflow = ١٨٠ رن). التمن: الكوميتات الوسيطة بيتلغى رنها.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   release-size:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     name: assembleRelease (size + breakdown)
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+        with:
+          # نفس الـsha اللي CI قاسه — مش رأس الفرع، لأنه ممكن يكون اتحرك
+          ref: ${{ github.event.workflow_run.head_sha || github.ref }}
 
       - uses: actions/setup-java@v4
         with:
@@ -124,11 +127,15 @@ jobs:
   # الهدف رقم بالبايت، مش بناء يعدّي: لو بوابة الحجم حمرّت، الـjob بيكمّل ويطلع الرقم برضه
   # (الـAPK بيتحزم قبل البوابة، فبيكون موجود على الديسك). الـAPK نفسه بيترفع كـartifact.
   release-plain:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     name: assembleRelease (plain, no oversize, no corpus)
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+        with:
+          # نفس الـsha اللي CI قاسه — مش رأس الفرع، لأنه ممكن يكون اتحرك
+          ref: ${{ github.event.workflow_run.head_sha || github.ref }}
 
       - uses: actions/setup-java@v4
         with:

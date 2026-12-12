@@ -7,25 +7,24 @@ name: Motion (behavior + device rig)
 
 on:
   workflow_dispatch:
-  push:
-    branches: ['**']
-    paths:
-      - 'rig/**'
-      - 'app/src/main/java/com/zadmuslim/app2/MotionSpec.kt'
-      - 'app/src/test/java/com/zadmuslim/app2/MotionBehaviorTest.kt'
-      - 'tools/motion_publish.py'
-      - '.github/workflows/motion.yml'
+  workflow_run:
+    # 2026-12-12 (قرار main): الكومبايل بوابة واحدة، والباقي بيتزنّد بعد نجاحه. الـworkflow ده
+    # محتاج نسخة مترجمة، فمش معقول يزنّد مع كل دفع ويزاحم الـrunners. الاسم هنا لازم يطابق
+    # `name:` في ci.yml بالحرف، و`tools/ci_guard_triggers.py` بيفشل بصوت عالي لو ما طابقش:
+    # بوابة بتقف بصمت أسوأ من طابور.
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
 
 concurrency:
-  # 2026-12-11: المجموعة كانت على الـref بس، فكل دفع جديد بيشارك نفس المجموعة ويلغي/يحجز اللي قبله
-  # (١٧ تشغيل ciTest، صفر نجاح). بالـsha كل كوميت بيجري لوحده وما بيلغيش حد.
-  group: motion-${{ github.ref }}-${{ github.sha }}
-  # 2026-12-11: كان true، فكل دفع جديد كان بيلغي التشغيل اللي قبله في نصّه — ١٧ تشغيل
-  # لـciTest، صفر نجاح، ١٢ ملغي. الدقايق على ريبو عام ببلاش، فالرن يتكمّل.
-  cancel-in-progress: false
+  # 2026-12-12 (قرار main): على الـref + cancel-in-progress. الـsha في المجموعة كان بيبني طابور
+  # (١٥ دفع × ١٢ workflow = ١٨٠ رن). التمن: الكوميتات الوسيطة بيتلغى رنها.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   motion-behavior:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     name: "MotionBehaviorTest + assembleCiTest"
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -33,6 +32,9 @@ jobs:
       RELEASE_CERT_PIN: 0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad4
     steps:
       - uses: actions/checkout@v4
+        with:
+          # نفس الـsha اللي CI قاسه — مش رأس الفرع، لأنه ممكن يكون اتحرك
+          ref: ${{ github.event.workflow_run.head_sha || github.ref }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -104,6 +106,7 @@ jobs:
         run: test "${MOTION_EXIT:-1}" = "0"
 
   motion-rig:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     name: "MotionPerfTest on an emulator (API 34, x86_64)"
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -112,6 +115,9 @@ jobs:
       APP_ID: com.zadmuslim.app2
     steps:
       - uses: actions/checkout@v4
+        with:
+          # نفس الـsha اللي CI قاسه — مش رأس الفرع، لأنه ممكن يكون اتحرك
+          ref: ${{ github.event.workflow_run.head_sha || github.ref }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
