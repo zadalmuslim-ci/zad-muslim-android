@@ -3,10 +3,12 @@ package com.zadmuslim.app2
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 
 /**
  * بند M4: اللوح الزجاجى اللى بيشيل محتوى الشاشات المبنية بالإيد.
@@ -46,18 +48,42 @@ fun ZadGlassPage(
         content()
         return
     }
+    val ctx = LocalContext.current
     val c = zadPalette(ZadIdentity.current)
     val theme = Theme22Material.active()
     val lvl = level ?: (id?.let { ZadChrome.levelFor(it) } ?: DesignTokens.GLASS.getOrNull(1) ?: DesignTokens.GLASS[0])
+    val radius = radiusDp ?: theme.cardRadiusDp
+    val padH = dpx(ZadIdentity.space(3))
+    val padV = dpx(ZadIdentity.space(1))
     CompositionLocalProvider(LocalInGlassPage provides true) {
-        Box(
-            Modifier
-                .fillMaxSize()
-                .padding(horizontal = dpx(ZadIdentity.space(3)), vertical = dpx(ZadIdentity.space(1)))
-                .zadGlass(lvl, radiusDp ?: theme.cardRadiusDp, c.surface, c.primary)
-                .padding(dpx(ZadIdentity.space(3))),
-        ) {
-            content()
+        if (Glass.powerSave(ctx)) {
+            // توفير الطاقة: نفس السطح المصمت القديم بالحرف — مفيش زجاج بيتكلف رسم، ومفيش تغيير سلوك.
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = padH, vertical = padV)
+                    .zadGlass(lvl, radius, c.surface, c.primary)
+                    .padding(padH),
+            ) {
+                content()
+            }
+        } else {
+            // الزجاج السائل: السطح بقى [GlassV2] (تلات طبقات: صبغة + لمعة + حافة ذهبية) واللوحة
+            // بتوصل من [LocalV2] مشتقة من سمة الشاشة نفسها ([V2.Palette.withTheme])، فالحبر واللكنة
+            // بيفضلوا بتوع السمة المقيسة (٤٫٥:١) مش بتوع لوحة v2 الافتراضية.
+            val base = if (V2.luminance(V2.hex(theme.bgBottom)) < 0.4) V2.NIGHT else V2.DAY
+            CompositionLocalProvider(LocalV2 provides base.withTheme(theme).withGlass(lvl.tintAlpha, lvl.rimAlpha)) {
+                GlassV2(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = padH, vertical = padV),
+                    shape = RoundedCornerShape(dpx((if (radius >= 999) ZadIdentity.DOCK_RADIUS_DP else radius).toFloat())),
+                    innerPadding = padH,
+                    shadow = false,
+                ) {
+                    content()
+                }
+            }
         }
     }
 }

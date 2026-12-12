@@ -110,6 +110,22 @@ object V2 {
             return if (towardWhite) Color.White else Color.Black
         }
 
+        /**
+         * نسخة بنفس اللوحة وبنفس قوة زجاج الشاشة الحالية ([DesignTokens.Glass]): سطح [GlassV2] لازم
+         * ياخد عتامة الصبغة اللي الشاشات متظبطة عليها (٠٫١٦ لـ«raised»)، مش ٠٫٠٥٥ الافتراضية —
+         * وإلا اللوح بقى أشفّ من اللي كان، والنص على سطح أخف. القيمتين من التوكن، مش أرقام في الشاشة.
+         */
+        fun withGlass(tintAlpha: Float, rimAlpha: Float): Palette = Palette(
+            name = name, dark = dark,
+            inkHex = inkHex, ink2Hex = ink2Hex, ink3Hex = ink3Hex,
+            bg0Hex = bg0Hex, bg1Hex = bg1Hex, bg2Hex = bg2Hex,
+            goldHex = goldHex, gold2Hex = gold2Hex, mintHex = mintHex,
+            cardHex = cardHex, cardEdgeHex = cardEdgeHex,
+            paperHex = paperHex, paperInkHex = paperInkHex, goldInkHex = goldInkHex,
+            glassTintAlpha = tintAlpha, glassRimAlpha = rimAlpha,
+            shadowAlpha = shadowAlpha, shadowElevation = shadowElevation,
+        )
+
         /** نسخة بلوحة سمة قائمة: نفس أدوار v2 المقيسة، وبحركة هوية السمة (خلفيتها ولكنتها). */
         fun withTheme(t: Themes22.Theme22): Palette {
             val top = hex(t.bgTop)
