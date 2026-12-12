@@ -513,8 +513,8 @@ private fun OrnateCards() {
         horizontalArrangement = Arrangement.spacedBy(dpx(8f)),
     ) {
         OrnateCard("المصحف", Modifier.weight(1f)) { Nav.go("mushaf", 1) }
-        OrnateCard("القبلة", Modifier.weight(1f)) { Nav.go("qibla") }
-        OrnateCard("الأذكار", Modifier.weight(1f)) { Nav.go("adhkar") }
+        OrnateCard("القبلة", Modifier.weight(1f)) { Nav.go("qibla", 1) }
+        OrnateCard("الأذكار", Modifier.weight(1f)) { Nav.go("adhkar", 1) }
     }
 }
 
@@ -571,7 +571,9 @@ private fun OrnateCard(label: String, modifier: Modifier = Modifier, onOpen: () 
  * بيودّي لنفس المكان اللي شاشة المصحف بتقراه: `Nav.go("surah", n)`.
  */
 @Composable
-private fun OrnateResumeRow(resume: Triple<Int, String, String>) {
+// 2026-12-12 (خطأ ترجمة 153/596): الحقل التالت هو **رقم الآية** (Int) مش نص. التوقيع القديم كان
+// Triple<Int,String,String> فنداء ornateResumeLabel(name, ayah) بيبعت String مكان Int.
+private fun OrnateResumeRow(resume: Triple<Int, String, Int>) {
     val (n, name, ayah) = resume
     Row(
         Modifier

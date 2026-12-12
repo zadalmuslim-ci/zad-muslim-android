@@ -20,6 +20,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import zadcore.Mushaf
+// 2026-12-12 (خطأ ترجمة 70): `drop` امتداد في kotlinx.coroutines.flow — من غير الاستيراد الصريح
+// بتبقى `Unresolved reference`، والأخطاء اللي بعده (٧١ و٧٢) كانت متسلسلة منه.
+import kotlinx.coroutines.flow.drop
 import androidx.compose.foundation.layout.PaddingValues
 
 /** Same as ar() in app.js: Western digits to Arabic-Indic digits. */
