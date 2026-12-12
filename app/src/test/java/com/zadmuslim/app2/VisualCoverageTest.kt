@@ -123,15 +123,25 @@ class VisualCoverageTest {
             var bmp: Bitmap? = null
             var tree = ""
             var err = ""
+            // 2026-12-12: **عيب في شاشة واحدة مش المفروض يقتل تعداد الـ١١٦.** كل خطوة لوحدها في
+            // try — مش الستة مع بعض — لأن استثناء الكومبوزيشن ممكن يطلع من advanceTimeBy أو من
+            // waitForIdle أو من قراءة الشجرة، وكل واحدة لازم تتسجّل باسمها وبنصّها في coverage.tsv
+            // وبعدها نكمّل للشاشة اللي بعدها. اللي بيموت الأول بيخبّي اللي بعده.
             try {
                 Nav.target = null
-                Nav.go(def.id, 1)
-                rule.mainClock.advanceTimeBy(500)
-                rule.waitForIdle()
-                val act: Activity = rule.activity
-                val root = act.window.decorView
-                bmp = shot(root, out)
-                tree = rule.onRoot(useUnmergedTree = true).printToString()
+                val steps: List<() -> Unit> = listOf(
+                    { Nav.go(def.id, 1) },
+                    { rule.mainClock.advanceTimeBy(500) },
+                    { rule.waitForIdle() },
+                    { val act: Activity = rule.activity; bmp = shot(act.window.decorView, out) },
+                    { tree = rule.onRoot(useUnmergedTree = true).printToString() }
+                )
+                for (step in steps) {
+                    if (err.isNotEmpty()) break
+                    try { step() } catch (e: Throwable) {
+                        err = e.javaClass.simpleName + ": " + (e.message ?: "").take(120)
+                    }
+                }
             } catch (e: Throwable) {
                 err = e.javaClass.simpleName + ": " + (e.message ?: "").take(120)
             }

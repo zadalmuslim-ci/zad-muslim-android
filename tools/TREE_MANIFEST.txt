@@ -1809,7 +1809,7 @@ fe1cdf00adfdbd8bb5a74724edfbe47c8c866d5f3b26a3aa9a1c008c99d9ecee  ./app/src/test
 6d1a195a4f5ad17a9983ab23aa8d2ad7c381afaa34f8fa77b1e5c73a39e594ea  ./app/src/test/java/com/zadmuslim/app2/Unmeasured.kt
 48aa65522e37c68c91957a9334c4636176c184ae7a70ad30b21512ca8ddf3792  ./app/src/test/java/com/zadmuslim/app2/UserDataTest.kt
 c652d88a446c3db2fb883096fb3caf3ebb14410724796626d7aaceafd0dcde8b  ./app/src/test/java/com/zadmuslim/app2/V2WiringTest.kt
-d5d326e1ec64c3b85de998152c05c1616df34ded64852fadee16104b365edb7e  ./app/src/test/java/com/zadmuslim/app2/VisualCoverageTest.kt
+ad882bfb8e1e290ef012d2036727c5170e7422bcdce833374697b0d7a2916bea  ./app/src/test/java/com/zadmuslim/app2/VisualCoverageTest.kt
 d2c4f1f9b8300b18d417fcc187bd434c22062cd8c7e6b7f42c1d293a8e217c85  ./app/src/test/java/com/zadmuslim/app2/VolIntegrityCheckTest.kt
 4628de04d4077216d61d42dd1bd8ac849f85fe44cf42f988e0cc16c898679324  ./app/src/test/java/com/zadmuslim/app2/VolIntegrityTest.kt
 340cef20edc0d2c6a79368d3bd7565cddb0e3ec59f1b55f4305b7215e3cb6a4f  ./app/src/test/java/com/zadmuslim/app2/VolIntegrityWiringTest.kt
