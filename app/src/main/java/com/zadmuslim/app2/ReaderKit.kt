@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
+import kotlinx.coroutines.launch
 
 /**
  * قدرات القارئ الثمانية — بند التدقيق 2026-12-10: «من ١٠ قدرات مطلوبة، ١ منفّذة و١ جزئية و٨ بلا أى دليل».
@@ -154,6 +155,8 @@ fun QuoteCardView(
     // نفس الـComposable هو اللي بيتصوّر: بنسجّل اللي بيترسم في طبقة، ومنها بنطلّع الصورة.
     // **مفيش رسّام تاني** — فالبطاقة اللي على الشاشة هي اللي بتتصدّر، ومفيش انحراف بين نسختين.
     val layer = androidx.compose.ui.graphics.rememberGraphicsLayer()
+    // سكوب للالتقاط: الالتقاط دالة suspend، فالنداء جوه coroutine (مش حجب الـmain).
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     var failed by remember { mutableStateOf(false) }
     Column(
         modifier.fillMaxWidth().clip(zadShape(d, ZadIdentity.QUOTE_RADIUS_DP))
@@ -175,10 +178,12 @@ fun QuoteCardView(
             ZadTextButton({
                 // الالتقاط لازم يكون بعد ما المحتوى يترسم. لو رجّع null، **بنقول للمستخدم**،
                 // وبنديله النص بدل ما الضغطة تروح في الهوا.
-                val shot = runCatching { layer.toImageBitmap() }.getOrNull()
-                when (quoteShareOutcome(shot)) {
-                    QuoteShareOutcome.IMAGE -> if (shot != null) { failed = false; onShareImage(shot) }
-                    QuoteShareOutcome.TEXT_FALLBACK -> { failed = true; onShareText?.invoke(quoteShareText(quote, source)) }
+                scope.launch {
+                    val shot = runCatching { layer.toImageBitmap() }.getOrNull()
+                    when (quoteShareOutcome(shot)) {
+                        QuoteShareOutcome.IMAGE -> if (shot != null) { failed = false; onShareImage(shot) }
+                        QuoteShareOutcome.TEXT_FALLBACK -> { failed = true; onShareText?.invoke(quoteShareText(quote, source)) }
+                    }
                 }
             }, Modifier.testTag("quote_share_image")) { Text("مشاركة كصورة", color = p.primary) }
             if (failed) {

@@ -1095,7 +1095,7 @@ f57f36b2b9d4b946f9e4a98b7516d6a13de03698ad8f17e52f360a589bb07f2d  ./app/src/main
 fe36d424c1da4a5e491eb105e2824c9bafb08623564880099beaf661bff35354  ./app/src/main/java/com/zadmuslim/app2/RamadanCountdown.kt
 0c70b9b69672b9861c6f29fafcdde060efa65e41f8f590c9fc1e9dac05202848  ./app/src/main/java/com/zadmuslim/app2/RamadanWidget.kt
 96a7f93fdb0cd93ec5d9d491555a56eae5550041622c71c2b24a4423ff5bf41c  ./app/src/main/java/com/zadmuslim/app2/ReaderHighlight.kt
-4fb57f47f1a9d24c0dfb3da6ec865a9f104cd5fc593540756893be8ed7fd9090  ./app/src/main/java/com/zadmuslim/app2/ReaderKit.kt
+aa05b207bce3a8039b8b1351757f183e5836ffacc0e13184f9577d0801fcd24b  ./app/src/main/java/com/zadmuslim/app2/ReaderKit.kt
 b6258d563db1ea2b650d5c225aa76b868547950c200665d4e392a5d7dfadfa4f  ./app/src/main/java/com/zadmuslim/app2/ReaderSurface.kt
 8782f8e49aa2c5d2f20ffbf8626c2c5c17d0d9a434ec9ddb9f097e1fc4002333  ./app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt
 cc9b1b1871eaab6a6033f1315d1ddbee5d840094ddb5bddd010f26806dd06402  ./app/src/main/java/com/zadmuslim/app2/ReaderTools.kt
@@ -2147,6 +2147,7 @@ d340b9e1e26344918ae0972a221e35a88e13fe4a905c05a5a19d1c3c8b475e3a  ./tools/DRAWAB
 b5930eca65c9cf582717064d041c5b3573cdf6e3b400d2c0ec78e6e6468ba460  ./tools/G85_EXCEPTIONS.tsv
 718370b20bc3581911bfab44f4e7c1b9ea9fd8631e10852c26d0a6951c480688  ./tools/GLOSSARY.tsv
 53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3  ./tools/GOLDEN_BASELINE.txt
+5c5f32d8500bfe8237a8dea01f2a029b61da40f19bd6cef050b4bd03fd756524  ./tools/HARDCODED_DIGEST_ALLOW.tsv
 7e93542b55d8a8f4847ef37cc00cef74a412ed6978076f7b01f3ea2751742fe0  ./tools/HARMONY_MODULES.tsv
 5a40d4746f9d34b7818a894210abc34498e7c72321f1e5de4bf6cf2655ba2f89  ./tools/HERO_ACTIONS.tsv
 b8fc10858b8ce2cf0ded386030b2413d57dd5a638211501b4a3c47301bbce75f  ./tools/HIDDEN.tsv
@@ -2351,6 +2352,7 @@ bba49e5462fc5b645cbdcc0a5d3bdf4922f27e4e64d10fdd8266157d38373ff1  ./tools/gate_c
 784f1bf5a3f55df8591f517593a2d7360aa6ba4b031f6b8866fcc7cf51d6304e  ./tools/gate_display_numbers.py
 9beb52115f4fcdda906a760cd8985af2a08d03193a8fc99fd1f871e001f95a9f  ./tools/gate_drawable_refs.py
 c6631dd4932cb9971dd6458b5c2c511a5b41ec689156907874c83aabb04bd68f  ./tools/gate_faults.sh
+0930b5bbf4354ad37a2d136252ee27b60a9e91564f4d8fafac73869d3d731554  ./tools/gate_gate_hygiene.py
 67860fe86f83808e137f97b31334607ee473da4c2fd243be5350b566c0f2121f  ./tools/gate_hidden.py
 12577c020fad8fa865ae9f570bc96b471f8c9e0596e0610db388fb982f3da100  ./tools/gate_icons.py
 e2ef140b36797e7047f2660562179c4b08ca2e47ef34ffa6d560211a71d24920  ./tools/gate_idx_parts.py
@@ -2366,7 +2368,7 @@ c06ff0d3ed273c3d7875b081dcf2639b83779887bd5a66e446c2764c39aee311  ./tools/gate_n
 ce50cbd0ad4626646e38331f8ad57d2f311fe111a494767892b0e1fe94388e46  ./tools/gate_no_conflict_markers.py
 808daaf391346ff67a52244994aaecfccf1666b164878943f0023cf3e4d84a98  ./tools/gate_no_empty.py
 a161a391244a25ce42b74bf33b7dcedd9f7737395d4f519347a528b81ac2397e  ./tools/gate_no_empty_or_corrupt.py
-e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./tools/gate_no_hardcoded_digest.py
+d0ae98281fb6becea09d198f0cc9292f05eae7d11df0d991db72d3ceaebe89ea  ./tools/gate_no_hardcoded_digest.py
 62855ed3ed29df6dd70a377acb08c02ca35cdeaef07a7fc74c89bf6be1511f8b  ./tools/gate_no_outside_paths.py
 be119259a8e13ecd6379b5f36b182756a27484999e6eb144c2eb57e7c6fdd161  ./tools/gate_owners.py
 87d1d510c4db95eb47752aee9715b5eabc9a42740889d355b0317206fd0cecc1  ./tools/gate_pack_hash.py
@@ -2390,7 +2392,7 @@ b1c847bbd86a8314d505ca44f53cce503287fecd77626c20dcb1f9512f6c2073  ./tools/gate_t
 185445a8baaf2940e101edbe8e7cabc564e6ff2f905f006d89eaff889266ece5  ./tools/gate_topic_pages.py
 301cf38b7ab55aeec402e67796043aafed6b07db5403c9e1ec7c126a4342acd6  ./tools/gate_visible_books.py
 a005bcd92848f4955e9b8b89e6bc9fef3703d966db1ed7231a6fda4e9521b496  ./tools/gate_work_paths.py
-d422d62a1ac00e87ae2106f3d08dd33d74206706fccbdf550d71a0a8c420be7f  ./tools/gates.py
+636e94018f060944a6d755746e82ed52e517a7cfd7ae3b03da010eb892637dc9  ./tools/gates.py
 241f003d1a0c386cf2b334fe165b79ae3f779b2d8cefd21b5043336b87ff0890  ./tools/gates_patched.py
 b022bc25505a8dee890e0fcf64d5a17fbd23796bee23f17fc7133465bc65710a  ./tools/gen_app_icons.py
 3c641aa396744a28907f04e3ab0e471264f66d79a510e291fb9e88e489951120  ./tools/gen_catalogue.py
