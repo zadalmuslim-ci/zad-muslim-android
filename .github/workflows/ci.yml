@@ -315,6 +315,29 @@ jobs:
             exit 1
           fi
 
+      # 2026-12-12 (الأب): «إحنا بنصلّح شكل من غير ما نشوف صورة واحدة من الرن». `GoldenScreensTest` بيرسم
+      # كل شاشة في `Registry.all()` في `app/build/test-out/screens/render/<id>.png` — الصور كانت بتتولد
+      # في الرن وبتترمي. الرفع بـ`error` (مش `ignore`) وعدّاد على العدد: صفر صورة = فشل، مش أرتفاكت فاضي.
+      - name: Gate SCREENSHOTS-PRESENT (الشكل بلا صورة = بلا دليل)
+        if: always() && steps.assets.outputs.present == 'true'
+        run: |
+          set -euo pipefail
+          d=app/build/test-out/screens/render
+          n=$(ls "$d"/*.png 2>/dev/null | wc -l)
+          echo "SCREENSHOTS=$n dir=$d"
+          if [ "$n" -lt 121 ]; then
+            echo "::error::صور الشاشات $n — أقل من ١٢١ شاشة مسجّلة. أي كلام عن الشكل بلا صورة مرفوض."
+            exit 1
+          fi
+
+      - name: Upload screenshots
+        if: always() && steps.assets.outputs.present == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: screen-render
+          path: app/build/test-out/screens/render/
+          if-no-files-found: error
+
       - name: Upload test reports
         if: always() && steps.assets.outputs.present == 'true'
         uses: actions/upload-artifact@v4
