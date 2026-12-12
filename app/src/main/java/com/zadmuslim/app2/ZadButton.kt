@@ -2,6 +2,7 @@ package com.zadmuslim.app2
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -68,7 +69,15 @@ fun ZadButtonSurface(
     val theme = Theme22Material.active()
     val radius = theme.cardRadiusDp.takeIf { it in DesignTokens.RADIUS_ALLOWED } ?: ZadButtonSpec.RADIUS_DP
     val shape = RoundedCornerShape(dpx(radius.toFloat()))
-    val fill = if (enabled) c.primary else c.primary.copy(alpha = 0.38f)
+    // 2026-12-12 (قرار المالك): `buttonStyle` بقى بيتنفّذ. قبل كده `Shape22.buttonStyle` كان بيتحسب
+    // من `t.buttonShape` وصفر قارئ ليه — كل الـ٣٧ ثيم كانوا بيرسموا نفس الزرار الممتلئ.
+    // outlined = أرضية السطح + إطار باللون الأساسي · flat/raised = تعبئة كاملة زي ما كان.
+    val buttonStyle = Themes22.shapeFor(theme).buttonStyle
+    val fill = when {
+        !enabled -> c.primary.copy(alpha = 0.38f)
+        buttonStyle == "outlined" -> c.surface
+        else -> c.primary
+    }
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
     val sink by animateFloatAsState(
@@ -88,6 +97,11 @@ fun ZadButtonSurface(
                 c.primary,
             )
             .then(if (enabled) Modifier.zadTouchRipple(src) else Modifier)
+            .then(
+                if (buttonStyle == "outlined") {
+                    Modifier.border(dpx(DesignTokens.HAIRLINE_DP.toFloat()), c.primary, shape)
+                } else Modifier
+            )
             .clickable(
                 interactionSource = src, indication = null, enabled = enabled,
                 role = Role.Button,

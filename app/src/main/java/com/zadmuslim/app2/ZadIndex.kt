@@ -205,6 +205,9 @@ internal object ZadIndex {
             }
             val ids = HashSet<String>(registered.size)
             for (d in registered) {
+                // 2026-12-12 (قرار المالك): اختصارات `LegacyRoutes` تفضل جدول تحويل ومبتظهرش في نتايج
+                // البحث — نتيجتها بتفتح صفحة وسيطة («هذا المدخل يفتح القسم الحالي») مش اللي المستخدم طلبه.
+                if (LegacyRoutes.destinations.containsKey(d.id)) continue
                 ids.add(d.id)
                 addTitle(out, d.id, d.title)
             }
