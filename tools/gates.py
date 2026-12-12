@@ -1068,6 +1068,38 @@ GATES = [("G1","الصلاحيات",G1),("G2","المكوّنات المكشوف
          ("G7","V56 init محمى",G7),("G8","V69 بلا !!",G8),("G9","V86 decode آمن",G9),("G10","V60/V62 شاشات بلا cast",G10),("G11","V71 loadFailed مقروء",G11),("G12","V74 juz مفحوص",G12),("G13","V75 manifest فاضى",G13),("G14","Data.kt بلا فشل صامت",G14),("G15","Hijri.table مفحوص",G15),("G16","V51 كل باك فى ready",G16),("G17","V80 كل ملف له schema",G17),("G18","V46 حدود الفهرس",G18),("G19","صفر catch فاضى",G19),("G20","V45 وضعان للنسخة",G20),("G21","V76/V78 مانيفست إلزامى",G21),("G22","V47 كتابة على خيط منفصل",G22),("G23","V73 أدوات الفحص مش متشحنة",G23),("G24","V59 قراءة الباك بتتحقق",G24),("G25","V44 تحويل بالمنطقة الزمنية",G25),("G26","V67 كاش شارد بلا سباق",G26),("G27","V89 باك مُتحقَّق ومُسجَّل",G27),("G28","فهرس محسوب مفحوص",G28),("G29","V89 مسار واحد للباكات",G29),("G35","ودجت معلن ومكمّل",G35),("G30","الزجاج منفّذ",G30),("G33","القارئات مصمتة",G33),("G53","كل كتاب ماركره موجود",G53),("G54","ماركر الكتب جوّه الباك",G54),("G55","كل صف direct بيفتح فعلًا ومفيش ملف يتيم",G55)]
 
 
+# ---------------------------------------------------------------------------
+# 2026-12-12 (الطبقة التاسعة): بوابات اتحوّلت من TEXT لـBEHAVIOR.
+# المبدأ: النص شرط أرضي (لو السطر مش موجود، حمرا فورًا)، لكن **PASS محتاج دليل جهاز**
+# من عطل مزروع: tools/gate_faults.sh بيكتب tools/DEVICE_FAULTS.tsv على المحاكي،
+# والسطور بتحمل sha الشجرة. دليل غايب أو sha قديم ⇒ N/A مسمّاة، مش PASS.
+# السبب: ٧٣ بوابة من ١٢٠ كانت بتثبت إن سطر مكتوب، مش إن حاجة بتشتغل.
+DEVICE_GATES = {"G11", "G113", "G24", "G13", "G16", "G62", "G59"}
+
+
+def _device_evidence(root, gate):
+    """(True/False/None, السبب) — دليل عطل مزروع على جهاز حقيقي."""
+    p = os.path.join(root, "tools", "DEVICE_FAULTS.tsv")
+    if not os.path.isfile(p):
+        return None, "مفيش دليل جهاز — شغّل tools/gate_faults.sh --all على المحاكي"
+    head = ""
+    try:
+        head = subprocess.run(["git", "-C", root, "rev-parse", "--short", "HEAD"],
+                              capture_output=True, text=True).stdout.strip()
+    except Exception:
+        head = ""
+    for line in rd(p).splitlines()[1:]:
+        f = line.split("\t")
+        if len(f) < 4 or f[0] != gate:
+            continue
+        if f[1] != "1":
+            return False, "الجهاز قال العطل المزروع ما اتلقطش (" + f[1] + "): " + f[3][:120]
+        if head and f[2] != head:
+            return None, "دليل الجهاز قديم: sha=" + f[2] + " والشجرة " + head
+        return True, "دليل جهاز sha=" + f[2] + " · " + f[3][:80]
+    return None, "مفيش صف للبوابة " + gate + " في دليل الجهاز"
+
+
 def run(root, skip=()):
     gates = _local_gates()
     print(f"# tree={root} gates={len(gates)}")
@@ -1086,6 +1118,14 @@ def run(root, skip=()):
             print(f"{gid} SKIP {name} — متخطّاة بأمر صريح (--skip {gid})، مش PASS ومش N/A")
             continue
         ok, detail = fn(root)
+        if ok and gid in DEVICE_GATES:
+            _dev, _why = _device_evidence(root, gid)
+            if _dev is None:
+                ok, detail = None, detail + " · السلوك غير مقيس: " + _why
+            elif _dev is False:
+                ok, detail = False, detail + " · دليل الجهاز: " + _why
+            else:
+                detail = detail + " · " + _why
         if gid in skip:
             skipped += 1
             verdict = "N/A" if ok is None else ("PASS" if ok else "FAIL")
@@ -2016,6 +2056,17 @@ def G40(root):
     return True, "SLOW_MS=%s والمقارنة=نعم فتح_الشاشة=مقيس البحث=مقيس" % m.group(1)
 
 
+def _func_blocks(src):
+    """يقسّم نص ملف كوتلن لدوال. الفحص الترتيبي لازم يبقى جوّه الدالة الواحدة."""
+    marks = [m.start() for m in re.finditer(
+        r"(?m)^[ \t]*(?:private |internal |public |override |suspend |inline )*fun [\w<>]+", src)]
+    out = []
+    for i, st in enumerate(marks):
+        en = marks[i + 1] if i + 1 < len(marks) else len(src)
+        out.append(src[st:en])
+    return out
+
+
 def G41(root):
     """M6-أ: فحص بصمة عند البدء + إصلاح من الأصل.
 
@@ -2044,17 +2095,24 @@ def G41(root):
     # 2026-12-11 (fix): المقارنة كانت في نص ملزوق من ملفات متعددة، فترتيب glob هو اللي كان
     # بيحدد النتيجة — البوابة كانت بتتقلب مع نفس الكود. دلوقتي المقارنة جوّه كل ملف لوحده،
     # وبنفحص بس الملفات اللي فيها الاتنين (ملف فيه ATOMIC_MOVE بس مش شرط يكون فيه التحقق).
+    # البصمة بتتحقق **قبل** ما الملف يتحلّ: المقارنة لازم تسبق النقل الذرّي **جوّه نفس الدالة**.
+    # 2026-12-12 (fix): كانت المقارنة على مواضع في الملف كله، فـ`heal` (فيها ATOMIC_MOVE في
+    # السطر ٣٥٣) قبل `restore` (فيها hexOf(md.digest()) في ٣٩٧) كانت تطلع «ترتيب مقلوب»
+    # والكود سليم: جوّه restore المقارنة ٣٩٧ والنقل ٤٠٣. يعني كانت بتقيس ترتيب نص عبر
+    # دالتين مختلفتين، مش ترتيب تنفيذ. دلوقتي كل دالة بتتقيس لوحدها.
     order_bad = []
     for p_ in kt_files(root):
         if os.path.basename(p_) not in ("Guard.kt", "SelfRepairM6.kt", "AtomicIo.kt", "Repair.kt"):
             continue
         ft = code_only(rd(p_))
-        dm_ = re.search(r"hexOf\(\s*md\.digest\(\)\s*\)\s*[!=]=", ft)
-        mv_ = re.search(r"ATOMIC_MOVE", ft)
-        if dm_ and mv_ and dm_.start() > mv_.start():
-            order_bad.append(os.path.basename(p_))
+        for blk in _func_blocks(ft):
+            dm_ = re.search(r"hexOf\(\s*md\.digest\(\)\s*\)\s*[!=]=", blk)
+            mv_ = re.search(r"ATOMIC_MOVE", blk)
+            if dm_ and mv_ and dm_.start() > mv_.start():
+                order_bad.append(os.path.basename(p_))
+                break
     if order_bad:
-        miss.append("النقل الذرّي بيحصل قبل التحقق من البصمة في: " + " · ".join(order_bad))
+        miss.append("النقل الذرّي بيحصل قبل التحقق من البصمة في نفس الدالة: " + " · ".join(order_bad))
     if not re.search(r"SafeRead\.bytesOrNull\(\s*it\s*,\s*exp\.second\s*\+\s*1\)|hexOf\(\s*md\.digest", t):
         miss.append("مفيش حد للقراءة بالحجم المتوقع أو تحقق بثّي")
     if "restored.add(name)" not in t:
@@ -4186,6 +4244,15 @@ CANARY["G41"] = [("SelfRepairM6.kt", _M6.replace("if (wrote) restored.add(name)"
                      "ctx.assets.open(name).use { SafeRead.bytesOrNull(it, exp.second + 1) }",
                      "ByteArray(0)"))]
 
+
+# 2026-12-12 (كاناري الترتيب): الفحص بقى جوّه الدالة الواحدة، فالكاناري بيزرع الترتيب الغلط
+# **جوّه دالة واحدة** — نقل ذرّي قبل التحقق من البصمة — ولازم G41 تحمر. والشجرة الحقيقية
+# (heal في ٣٥٣ وrestore في ٣٩٧، دالتين مختلفتين) بقت PASS، وده اللي بيثبت إن الحصر صح.
+CANARY["G41"].append(("SelfRepairM6.kt", _M6 + "\nobject CanaryBadOrder {\n"
+                      "    fun heal(name: String, want: String, md: java.security.MessageDigest) {\n"
+                      "        ATOMIC_MOVE\n"
+                      "        if (hexOf(md.digest()) != want) return\n"
+                      "    }\n}\n"))
 
 CERTPOLICY_FIXTURE = """package com.zadmuslim.app2
 
