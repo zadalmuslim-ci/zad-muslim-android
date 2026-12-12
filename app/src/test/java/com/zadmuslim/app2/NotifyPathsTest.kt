@@ -3,6 +3,7 @@ package com.zadmuslim.app2
 
 import android.app.NotificationManager
 import android.content.Context
+import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -99,5 +100,24 @@ class NotifyPathsTest {
         assertEquals("مفيش تكرار", 7, NotifyPaths.ALL.distinct().size)
         assertTrue("كل مسار ليه اسم عربي", NotifyPaths.ALL.all { NotifyPaths.label(it) != it })
         assertTrue("الإذن بالحرف", NotifyPaths.PERMISSION == "android.permission.POST_NOTIFICATIONS")
+    }
+
+    /**
+     * المسار السابع من **الباب الحقيقي**: البث اللي بيوقّظ التطبيق، مش الدالة لوحدها.
+     * المسار ده كان بلا حارس قبل ٢٠٢٦-١٢-١٢، فلازم يتقاس من نفس المدخل اللي النظام بينادي بيه.
+     */
+    @Test fun preAdhanThroughTheReceiverIsSilencedAndReported() {
+        val fajr = PrayerTracker.byId("fajr")
+        assertNotNull("الفجر لازم يكون في عدّاد الصلوات", fajr)
+        AdhanPrefs.setLead(fajr!!, 10)
+        assertEquals("قبل: مفيش إشعارات", 0, nm().size())
+        AlarmReceiver().onReceive(ctx(), Intent(PrayerAlarms.actionForPre("fajr")))
+        assertEquals("صفر إشعارات من البث", 0, nm().size())
+        assertEquals(
+            "الحالة من البث = PERMISSION_DENIED",
+            PrayerAlarms.NotifyState.PERMISSION_DENIED,
+            PrayerAlarms.notifyState(ctx()),
+        )
+        assertTrue("البث سجّل المسار عشان المستخدم يشوفه", NotifySilence.last.contains(NotifyPaths.PRE_ADHAN))
     }
 }

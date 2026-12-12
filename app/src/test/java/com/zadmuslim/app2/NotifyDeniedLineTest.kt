@@ -41,7 +41,7 @@ class NotifyDeniedLineTest {
     private fun content() = rule.setContent { MaterialTheme { NotifyDeniedLine() } }
 
     @Test fun deniedShowsThePermissionByNameTheLossAndBothButtons() {
-        shadowOf(app).denyPermissions(NotificationGate.PERMISSION)
+        shadowOf(RuntimeEnvironment.getApplication()).denyPermissions(NotificationGate.PERMISSION)
         content()
         rule.waitForIdle()
         rule.onNodeWithTag("notify_denied_line").assertExists()
@@ -55,7 +55,7 @@ class NotifyDeniedLineTest {
 
     /** مسار إعادة الطلب شغّال: الزرار بيبعت طلب الإذن الحقيقي للنظام، مش بيودّي على الإعدادات وبس. */
     @Test fun theAllowButtonAsksTheSystemForThePermission() {
-        shadowOf(app).denyPermissions(NotificationGate.PERMISSION)
+        shadowOf(RuntimeEnvironment.getApplication()).denyPermissions(NotificationGate.PERMISSION)
         val asked = ArrayList<String>()
         NotificationGate.onRequestForTest = { asked.add(it) }
         try {
@@ -69,7 +69,7 @@ class NotifyDeniedLineTest {
     }
 
     @Test fun grantedShowsNoLine() {
-        shadowOf(app).grantPermissions(NotificationGate.PERMISSION)
+        shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(NotificationGate.PERMISSION)
         content()
         rule.waitForIdle()
         assertEquals(
@@ -81,11 +81,11 @@ class NotifyDeniedLineTest {
 
     /** الشرط الحقيقي: السطر بيختفي أول ما الإذن يرجع، والشاشة شغّالة — من غير إعادة تشغيل. */
     @Test fun lineDisappearsWhenThePermissionComesBack() {
-        shadowOf(app).denyPermissions(NotificationGate.PERMISSION)
+        shadowOf(RuntimeEnvironment.getApplication()).denyPermissions(NotificationGate.PERMISSION)
         content()
         rule.waitForIdle()
         rule.onNodeWithTag("notify_denied_line").assertExists()
-        shadowOf(app).grantPermissions(NotificationGate.PERMISSION)
+        shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(NotificationGate.PERMISSION)
         // المستخدم رجع من إعدادات النظام: ON_RESUME ⇒ الحالة بتتقرا تاني ⇒ السطر بيختفي.
         rule.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
         rule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
@@ -95,5 +95,15 @@ class NotifyDeniedLineTest {
             0,
             rule.onAllNodesWithTag("notify_denied_line").fetchSemanticsNodes().size,
         )
+    }
+
+    /** اللي المستخدم بيشوفه بالحرف: المسار اللي اتشال بيتسمّى في السطر، مش «في حاجة غلط» عامة. */
+    @Test fun theLineNamesThePathThatWasSilenced() {
+        shadowOf(RuntimeEnvironment.getApplication()).denyPermissions(NotificationGate.PERMISSION)
+        NotifySilence.record(NotifyPaths.ADHAN)
+        content()
+        rule.waitForIdle()
+        rule.onNodeWithTag("notify_denied_silenced").assertExists()
+        rule.onNodeWithText(NotifySilence.line(), substring = true).assertExists()
     }
 }
