@@ -227,5 +227,10 @@ while [ "$i" -le "$ITER" ]; do
   i=$((i + 1))
 done
 
+# جدول التقرير (الهدف · المقيس · الحكم) من نفس الملفات الخام — مش بيتكتب بالإيد.
+python3 "$HERE/perf_report.py" "$OUT" --md > "$OUT/perf_summary.md" 2>"$OUT/.report.err" \
+  || { echo "REPORT_FAIL:"; cat "$OUT/.report.err"; }
+echo "SUMMARY → $OUT/perf_summary.md"
+
 echo "PERF_DONE → $OUT/results.tsv"
 cat "$OUT/results.tsv"

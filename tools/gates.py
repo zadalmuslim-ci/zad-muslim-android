@@ -8652,6 +8652,23 @@ CANARY["G174"] = ("__files__", [
      '</manifest>\n'),
 ])
 
+# ---------------------------------------------------------------- G180: تراخيص المكتبات
+# 2026-12-13 (قرار المالك): tools/gate_lib_licenses.py كان مكتوب برقم G176، وG176 مسجّلة لبوابة
+# تانية (معرّف الشاشة الواحد) — رقم مش بتاعه. اتسجّل هنا بـG180 (آخر رقم كان G179)، وبقى بيتقاس
+# مع كل رن: كل تبعية معلنة لازم يكون لها سطر برخصة ومصدر وصلاحيات مكتوبة.
+import gate_lib_licenses as _g180
+
+GATES.append(("G180", "تراخيص المكتبات: كل تبعية معلنة لها سطر برخصة ومصدر وصلاحيات", _g180.G180))
+# كاناري G180: سجل فيه الهيدر بس + تبعية معلنة ⇒ FAIL بالاسم، مش تعدية.
+CANARY["G180"] = ("__files__", [
+    ("tools/LIB_LICENSES.tsv",
+     "# سجل تراخيص المكتبات\n"
+     "# group:artifact\tversion\tlicense\tsource\tpermissions_added\tshipped_in_apk\tverified_from\n"),
+    ("app/build.gradle.kts",
+     'dependencies {\n    implementation("com.example:unregistered:1.0")\n}\n'),
+])
+
+
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""بوابة تراخيص المكتبات: كل تبعية في البناء لازم يكون لها سطر في tools/LIB_LICENSES.tsv.
+"""G180: بوابة تراخيص المكتبات: كل تبعية في البناء لازم يكون لها سطر في tools/LIB_LICENSES.tsv.
 
 الاستخدام:  python3 tools/gate_lib_licenses.py [--allow-no-tree]
 
@@ -130,6 +130,15 @@ def main(argv):
         print(line)
     print("LIB_LICENSES_CHECK", verdict)
     return 0 if verdict == "PASS" else 1
+
+
+def G180(root):
+    """واجهة البوابة لـgates.py: نفس الفحص، و(نجاح، سطر) زي باقي البوابات.
+    `allow_no_tree=True` لأن `tools/deps_tree.txt` لسه مش مولّد — البوابة بتطبع N/A بسببها
+    ومش بتعدّي بصمت على مسار مش مقيس."""
+    verdict, rep = check(root, allow_no_tree=True)
+    detail = " · ".join(rep[-3:]) if rep else ""
+    return (verdict == "PASS"), detail[:280]
 
 
 if __name__ == "__main__":
