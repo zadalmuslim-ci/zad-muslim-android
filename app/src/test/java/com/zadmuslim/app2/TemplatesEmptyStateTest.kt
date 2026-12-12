@@ -69,6 +69,19 @@ class TemplatesEmptyStateTest {
         rule.onNodeWithText("نفس العنوان", substring = true).assertExists()
     }
 
+    /** قسم بمتن فاضي ما يتعرضش في قايمة الأقسام (يتشال من العرض ويفضل في الملف). */
+    @Test fun blankBodySectionsAreNotListed() {
+        val blank = BookSection("الباب الأول", "   ")
+        val titled = BookSection("", "")
+        val real = BookSection("باب", "نص حقيقي")
+        val notesOnly = BookSection("عنوان", "", notes = 3)
+        val shown = Books.visibleSections(listOf(blank, titled, real, notesOnly))
+        assertTrue("قسم بمتن حقيقي اتشال من العرض", shown.contains(real))
+        assertTrue("قسم بحواشي محققة اتشال من العرض", shown.contains(notesOnly))
+        assertFalse("قسم بمتن فاضي فضل في العرض", shown.contains(blank))
+        assertFalse("قسم بعنوان ومتن فاضيين فضل في العرض", shown.contains(titled))
+    }
+
     /** حارس المصدر: أي `key =` في `Templates.kt` مربوط بعنوان = عيب رجع. */
     @Test fun noTemplateKeysRowsByTitle() {
         val f = File("src/main/java/com/zadmuslim/app2/Templates.kt")

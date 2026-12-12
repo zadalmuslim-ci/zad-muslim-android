@@ -58,6 +58,14 @@ class BookSection(val title: String, val text: String, val notes: Int = 0, val f
 object Books {
     private fun num(x: Any?): Int? = zadcore.Jx.int(x)
 
+    /**
+     * 2026-12-13 (قرار main): قسم متنـه فاضي (فاصل/عنوان فقط) ما يتعرضش كأنه متن — يتشال من **العرض**
+     * ويفضل في الملف. نفس القاعدة اللي في `OiLib.kt:478` بالحرف: متن غير فاضي أو حواشي محققة.
+     * المقيس: ١٨٣٬٨٤٠ قسم بمتن فاضي في ٢٢٥ كتاب، ومنهم ٥٠٪ فاضي في المصدر نفسه كمان.
+     */
+    fun visibleSections(secs: List<BookSection>): List<BookSection> =
+        secs.filter { it.text.isNotBlank() || it.notes > 0 }
+
     /** Volume list from an index file such as bid_index.js (DB.bidIdx). */
     fun volumes(js: String, name: String): List<BookVolume>? {
         val root = try { DataJs.parse(js, name) } catch (e: Exception) { Faults.bad("books.volumes", Faults.MSG_BOOK_BAD, e); return null }
@@ -229,7 +237,8 @@ fun BookScreen(idxJs: String, idxName: String, volPath: (Int) -> String, volName
         }
         is BookView.Sections -> Column(Modifier.fillMaxSize()) {
             ZadTextButton({ view = BookView.Volumes }, Modifier.testTag("${tag}_back")) { Text("الأجزاء") }
-            val secs = cur.secs
+            // 2026-12-13: الأقسام الفاضية بتتشال من القايمة (مش من الملف) — قسم بلا متن بيفتح قارئ فاضي.
+            val secs = cur.secs?.let { Books.visibleSections(it) }
             if (secs == null) Text("ملف بيانات هذا الجزء غير متاح الآن", Modifier.testTag("${tag}_missing"))
             else LazyColumn {
                 items(secs.size, key = { it }) { i -> ZadListRow(d, p, secs[i].label, tag = "${tag}_sec_$i",
