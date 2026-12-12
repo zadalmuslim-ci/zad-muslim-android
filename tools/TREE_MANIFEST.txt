@@ -1815,7 +1815,7 @@ c9f982168ae0df91d0bfd2af2f244f1ba909d19b1ab423fa65f98e377509be0c  ./app/src/test
 58daca6b57996ae0b7b8838abc28f8093fce722c55538dad8afe35120aacd8df  ./app/src/test/java/com/zadmuslim/app2/TopicIndexReadableTest.kt
 60f232dec12b0fcad247cfa2cb8680a4326f2bea0c0078813bf7424f9fdee766  ./app/src/test/java/com/zadmuslim/app2/TopicIndexTest.kt
 52617945ebfb0588f05076e8035fdc1f6a4bddaa8fe889b7e304beb46178b56f  ./app/src/test/java/com/zadmuslim/app2/TopicPageLayoutTest.kt
-461330b6237c99f39ae85961d74e55d483e0d230168e839461bd47b4f93f338f  ./app/src/test/java/com/zadmuslim/app2/TopicPageTapsTest.kt
+aad0beb327fe226dcbf66f48db961dc6ab26e7e50edcebad0324f1662f8d99b0  ./app/src/test/java/com/zadmuslim/app2/TopicPageTapsTest.kt
 d5d1a814a58683db55edbeb7452dc04425af2620c68307e9c10437d419f2dae8  ./app/src/test/java/com/zadmuslim/app2/TopicPageTest.kt
 755ba7f9daa442ece7e3ed6d8e76c02957005d6281b949acca1876e63e5fd09c  ./app/src/test/java/com/zadmuslim/app2/TopicScreenBookNameTest.kt
 64fc1307c842371f0efe0a8a4b1ca10a88d77aa78af3f7d879ffc63fd5ea976a  ./app/src/test/java/com/zadmuslim/app2/TopicScreenTest.kt
@@ -2455,7 +2455,7 @@ b5534dab20a4a7f3e2a5547dc381d860a8453f74e4eed09e08409cf68e000cf8  ./tools/gen_fo
 e20e2a3abdf7893d4e5b773dd9189daaf8e7324e6d576de79fe70136f53d8654  ./tools/gen_key_names.py
 a66a0e8e15e6f2f66b172e1db7075d4df5db1418426945a7767b98c61957ba5e  ./tools/gen_packs_manifest.py
 9b347cadfd818aa464def5c7175e67ccd09875ba90ea404d8ac2fb92d3c1aa42  ./tools/gen_permissions.py
-d1329278709795d113825fed534d7d698ef99190a77bbc8da94389dbb72b97b1  ./tools/gen_screens_baseline.py
+82b4f0b0ce0fee6626f39715e3edbede4f79a1b11c9819c2931bef4f3464fc98  ./tools/gen_screens_baseline.py
 3d8c5d152ce104225d9eb7c5920c1cf4879ebc69345c7d460c6ce1f352c904fc  ./tools/gen_screens_removed.py
 973947a0710204c29f2beb70f968b6b8fd949ca96c441c1b57b790f678602280  ./tools/gen_screens_snap.py
 25d387575822d38f2fb5dc6e0e01c9b41dc8f8a37aff31c045c1e6244f7dd113  ./tools/gen_tree_manifest.py

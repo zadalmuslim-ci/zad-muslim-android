@@ -209,8 +209,12 @@ class TopicPageTapsTest {
      */
     @Test fun theEntryButtonOpensTheSurahPage() {
         rule.waitUntil(20_000) { Data.ready.value || Data.loadFailed.value }
+        println("PROBE before Nav.go: target=" + Nav.target + " arg=" + Nav.arg + " quran=" + Data.quran.size + " ready=" + Data.ready.value)
         Nav.go("surah", 1)
         rule.waitForIdle()
+        println("PROBE after Nav.go: target=" + Nav.target + " arg=" + Nav.arg + " quran=" + Data.quran.size + " surahMissing=" + rule.onAllNodesWithTag("surah_missing").fetchSemanticsNodes().size)
+        assertTrue("الشاشة على surah_missing مش على السورة",
+            rule.onAllNodesWithTag("surah_missing").fetchSemanticsNodes().isEmpty())
         rule.waitUntil(30_000) {
             rule.onAllNodesWithTag("to_topicpage", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
         }
