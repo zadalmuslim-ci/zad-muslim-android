@@ -14,7 +14,7 @@ f05eb50db2388afd6ee258911a31450c0f794201202b698d87a1f64498942953  ./.github/work
 48efbcf82b2307ecb5f3a836e2d7c812dc21e6db571a7de6ea3c23889bd2eaa7  ./.github/workflows/spell-report.yml
 854f8adddcacb11e4396cce41bad24bbb5508ddd61d486d88c58b3320cddbbb3  ./.github/workflows/ui-audit.yml
 9390a31947e4ba234b8a0477f113c5d1acee162290a3bf8e5a81cad021c95bf9  ./.github/workflows/verify-patch.yml
-4a62f83f853ed746843abafa8df80f57dbc80608bb4919f606dfef7e1c57c455  ./.github/workflows/verify.yml
+48c59f36d3687230628579585a0245413a32633a95c5d3b1f883c5f380a1c38a  ./.github/workflows/verify.yml
 734964583984bfa148a22591651983623f42809c46c2c94b1e82b03ee9cf7f91  ./.gitignore
 ad15943a906488675ce71ade4a92f97036dd26fd6df32e8114433523645d78c5  ./ASSETS_SIZES.txt
 249ff13e670e78c1f47e72c5491af6d50445f9323bd20cc37e97aaf848c586db  ./CONTENT_NOTES.md
@@ -29,7 +29,7 @@ dd504249173b565b155bbc514e222f9b6f64f1bbe7952174ebd26c8b24e30ad7  ./RESULTS/moti
 b68b1f9f112cbb30859a85ca9a5181bd90a4fb89ab81dfbcc1e90f8e886b99e9  ./RESULTS/perf.json
 b4479ca622591d9c326f3cdcab3ffffdbe9207c82f0beb01c6e4f8c7def38cec  ./SOURCES.md
 4b709088782a148edc1318272d1a081678a0fb9cbf2555c6a71c5341a8fb0b10  ./STATE.md
-b90b4dab23b4db5db625ad91972bcc28406cd6ba93a7ee5fee02b0e0f4230b6e  ./app/build.gradle.kts
+0f52818338dd15f1d8a5232f9cc5e008ae39adceac5161beb412acc68fedd376  ./app/build.gradle.kts
 389071b0d9dea5ffc1bd770b18741a9c01d573dac8229a02c251fadaa29422a5  ./app/proguard-rules.pro
 1791e367a99e27e105244c0f80ecdccc7590ce8e0be962f5ef7f179d809a06fb  ./app/src/androidTest/AndroidManifest.xml
 3c341ed6cbcf59f525e217669c086360c736ad2a002f8725c5189971e9846a98  ./app/src/androidTest/java/com/zadmuslim/app2/HarmonyProbe.kt
@@ -2061,7 +2061,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-7e77fc392dd678b5cdb32300caddc7f5398521b543e20e216c0ee6c68476dfaf  ./docs/NUMBERS.md
+91c22330a429c262ae66200e4701c65e0b4f92045ec248c105575f4d103d37e4  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 822e5f51d3a2e53e85ca30e806442ad01e6103d678038a0e78d2328b5dd7b6b5  ./docs/SEARCH.md
@@ -2284,6 +2284,7 @@ dd5722b1dd96a8c3941403e4a21bb909cc928da3fb116c01c8fe06932b0608af  ./tools/gate/g
 81b96569f36b4fa6c2178687ea3c8d680cf9e8a5aa3ac74482c826c577c7f0a7  ./tools/gate/min_small_not_applicable.md
 5af1f3b474f79df41960b4c86e17512ae237163eee565e8bcf09db714847e3fe  ./tools/gate/on_primary_before_after.tsv
 d8b76f9e7ded5db48e6d83064a78dbdc17339a83d670befc2aba2a71afeb13bf  ./tools/gate/run_baseline.json
+390f3f8c666ae710fb478de16a2e6adbb75b4939840f98ca5597ec8cba7530c1  ./tools/gate_apk_duplication.py
 79cd9d5cab8e951054b9f35b5be7277f6dafcca3c2e4e919c0eed72571679f6e  ./tools/gate_apk_parity.py
 8282a5d610d468c4393eb1a1bf6c4edc993a7605903e56aa21e0bbf52a490db3  ./tools/gate_arabic_digits3.py
 387053c4b37f267ddb215faffdfe4c9fcaf6383e57679b72b0628950d4b51b25  ./tools/gate_asset_pack_parity.py
@@ -2332,7 +2333,7 @@ f22688c1fffc3b9435847360a746c28cfe81c21cf1f518ad6f1f2348cbe07e2f  ./tools/gate_t
 05fa3f4460ea4602ec37502f21a7fd0e1cd9a3ad67bf37aeb82af416a6b8112e  ./tools/gate_topic_pages.py
 301cf38b7ab55aeec402e67796043aafed6b07db5403c9e1ec7c126a4342acd6  ./tools/gate_visible_books.py
 a005bcd92848f4955e9b8b89e6bc9fef3703d966db1ed7231a6fda4e9521b496  ./tools/gate_work_paths.py
-926b5cc364c146570392d4a01f63ec23e7ef5322e9cc42a3b879e470f43af11d  ./tools/gates.py
+8eed96651b44d116ee9a766a50ddb271ca5aeebafa1d4a3af63ae4ea76322fd5  ./tools/gates.py
 241f003d1a0c386cf2b334fe165b79ae3f779b2d8cefd21b5043336b87ff0890  ./tools/gates_patched.py
 b022bc25505a8dee890e0fcf64d5a17fbd23796bee23f17fc7133465bc65710a  ./tools/gen_app_icons.py
 3c641aa396744a28907f04e3ab0e471264f66d79a510e291fb9e88e489951120  ./tools/gen_catalogue.py

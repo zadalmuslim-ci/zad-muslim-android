@@ -94,31 +94,44 @@ val verifyApkSigned by tasks.registering {
 tasks.matching { it.name == "packageRelease" || it.name == "packageShip" }.configureEach { finalizedBy(verifyApkSigned) }
 
 /**
- * سقف الحجم: قاعدة محمد «الـAPK تحت ١٠٠ ميجا، وحزمة المحتوى منفصلة». البوابة بتقيس **الـAPK اللي اتولد فعلًا**
- * بعد التغليف، وفوق السقف = البناء يفشل، مش تحذير في الـlog. نسخة الإثبات اللي فيها الكوربس (ship) بتتقاس
- * بالفلاج `-Pzad.allowOversize=YES`، وساعتها بتتكتب صريحة إنها **مش نسخة تسليم**.
+ * قياس الحجم — **مش سقف**.
+ *
+ * 2026-12-12 (قرار main): السقف ١٥٠ ميجا كان اختراعنا. محمد لغى سقف الـ١٤٠ وقال «المحتوى كامل، صفر فقدان»،
+ * وبوابة بتحمر على السقف بتعاقب المحتوى على إنه موجود. والمقاس من أرتفاكت `verify-debug-apk`:
+ * ٢٨٦٫٤١ ميجا مضغوط · ٤٦٠٫٤ مفكوك · **٩٢٪ محتوى** · الكود والموارد ٣٢ ميجا · و`zad_corpus.pack` **مش** جوّه.
+ * فالمشكلة مش الحجم — المشكلة **التكرار**: `oi_search.idx` (٦٤٫٤) و`oi_index.js` (١٨٫٣) مبنيين من نفس
+ * النص اللي في `assets/vol/data` و`assets/data`. ده اللي `tools/gate_apk_duplication.py` بيفشل عليه.
+ *
+ * فالـtask دي بقت **بتطبع الرقم** (عشان ما يبقاش مخفي)، وبوابة التكرار هي اللي **بتحمر**.
  */
-val APK_CAP_BYTES = 150L * 1024 * 1024
 val verifyApkSize by tasks.registering {
     doLast {
         val out = layout.buildDirectory.dir("outputs/apk").get().asFile
         val apks = out.walkTopDown().filter { it.isFile && it.name.endsWith(".apk") }.toList()
-        if (apks.isEmpty()) throw GradleException("no APK under " + out.path + " — the size gate has nothing to measure")
-        val allowOversize = project.hasProperty("zad.allowOversize")
-        var over = 0
+        if (apks.isEmpty()) throw GradleException("no APK under " + out.path + " — the size report has nothing to measure")
         for (apk in apks) {
-            val b = apk.length()
-            val line = apk.name + " " + b + " bytes = " + "%.2f".format(Locale.US, b / 1048576.0) + " MiB"
-            if (b <= APK_CAP_BYTES) {
-                logger.lifecycle("size ok: " + line + " (cap " + APK_CAP_BYTES + " bytes)")
-            } else if (allowOversize) {
-                logger.lifecycle("size OVER cap: " + line + " — نسخة إثبات (فيها الكوربس)، مش نسخة تسليم")
-            } else {
-                logger.error("size OVER cap: " + line)
-                over++
+            var total = 0L
+            var content = 0L
+            var code = 0L
+            java.util.zip.ZipFile(apk).use { z ->
+                for (e in z.entries()) {
+                    if (e.isDirectory) continue
+                    val n = e.name
+                    val s = e.size
+                    total += s
+                    when {
+                        n.startsWith("assets/") -> content += s
+                        n.startsWith("classes") || n.startsWith("res/") || n.startsWith("lib/") || n == "resources.arsc" -> code += s
+                    }
+                }
             }
+            val pct = if (total > 0) 100.0 * content / total else 0.0
+            logger.lifecycle(
+                "APK_SIZE name=%s bytes=%d = %.2f MiB | content=%.2f MiB (%.1f%%) | code+res=%.2f MiB | other=%.2f MiB"
+                    .format(Locale.US, apk.name, apk.length(), apk.length() / 1048576.0,
+                        content / 1048576.0, pct, code / 1048576.0, (total - content - code) / 1048576.0)
+            )
         }
-        if (over > 0) throw GradleException(over.toString() + " APK(s) over the 150 MiB cap — التسليم هو APK التطبيق + zad_corpus.pack منفصلة؛ لنسخة الإثبات زوّد -Pzad.allowOversize=YES")
     }
 }
 tasks.matching { it.name == "packageRelease" || it.name == "packageShip" || it.name == "packageDebug" }.configureEach { finalizedBy(verifyApkSize) }

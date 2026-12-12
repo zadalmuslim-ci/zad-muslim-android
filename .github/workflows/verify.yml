@@ -169,6 +169,20 @@ jobs:
       # 2026-12-12 (main): البوابة **بعد** البناء وقبل الرفع — مش قبله. أول مرة حطّيتها قبل
       # `assembleDebug` فلمّا حمرت على عيب معروف (`riyad1`) **منعت الـAPK يطلع خالص**. بوابة
       # بتوقّف الـartifact على عيب مسجّل = غياب قياس مكتوب على إنه حماية.
+
+      # 2026-12-12 (قرار main): الحجم مش سقف — الرقم مطبوع من البناء. اللي بيفشل هو **التكرار**:
+      # ملف مشتق كبير (فهرس) ومصدره (نص الكتب) جوّه نفس الـAPK. مقاس النهاردة: oi_search.idx ٦٤٫٤ ميجا
+      # وoi_index.js ١٨٫٣ مبنيين من نفس نص vol/data (١٤٠٫٩) وdata (١٣٣٫٢).
+      - name: Gate APK duplication (derived file + its source in the same APK)
+        if: always()
+        run: |
+          set -o pipefail
+          APK="$(ls app/build/outputs/apk/debug/*.apk 2>/dev/null | head -1)"
+          if [ -z "$APK" ]; then
+            echo "NO_APK — مفيش APK يتقاس (البناء فوق فشل، والـjob أحمر بالفعل)"
+            exit 0
+          fi
+          python3 tools/gate_apk_duplication.py "$APK"
       - name: Gate SEARCH-TEXT (no template markers reach the screen, every key is openable)
         run: |
           set -euo pipefail

@@ -2214,45 +2214,53 @@ def G41(root):
 
 
 def G42(root):
-    """M3: سقف ١٠٠ ميجا محروس في البناء + حزمة المحتوى مخرج بناء منفصل ببصمتها.
-    2026-12-11: كان `cands[0]` — أول ملف فيه السقف بس. أي موديول تاني بيعرّف السقف ونسي يربطه
-    بالتغليف كان بيعدّي. دلوقتي كل ملف فيه السقف بيتفحص، وكل واحد لازم يعدّي."""
+    """M3: حجم الـAPK **مطبوع** (مش سقف على المحتوى) + بوابة تكرار + حزمة محتوى منفصلة ببصمتها.
+
+    2026-12-12 (قرار main): السقف ١٥٠ ميجا كان اختراعنا. محمد لغى سقف الـ١٤٠ وقال «المحتوى كامل،
+    صفر فقدان»، فبوابة بتحمر على السقف بتعاقب المحتوى على إنه موجود. والمقاس من أرتفاكت
+    `verify-debug-apk`: ٢٨٦٫٤١ ميجا مضغوط · ٤٦٠٫٤ مفكوك · ٩٢٪ محتوى · الكود ٣٢ ميجا،
+    و`zad_corpus.pack` **مش** جوّه الـAPK. فالمشكلة كانت **التكرار** مش الحجم:
+    `oi_search.idx` (٦٤٫٤) و`oi_index.js` (١٨٫٣) مبنيين من نفس نص `vol/data` و`data/`.
+    فالبوابة بقت بتشترط: رقم مطبوع · بوابة تكرار موجودة وشغالة (كاناري) · الحزمة لسه منفصلة.
+    """
     cands = [p for p in glob.glob(os.path.join(root, "**", "build.gradle.kts"), recursive=True) if "/build/" not in p]
-    cands = [p for p in cands if "APK_CAP_BYTES" in rd(p)] or [p for p in cands if p.endswith("app/build.gradle.kts")]
+    cands = [p for p in cands if "verifyApkSize" in rd(p)] or [p for p in cands if p.endswith("app/build.gradle.kts")]
     if not cands:
         return False, "مفيش app/build.gradle.kts"
     bad = []
     for c in cands:
         name = os.path.relpath(c, root).replace("\\", "/")
         t = code_only(rd(c))
-        # 2026-12-11: المالك رفع السقف من ١٠٠ لـ١٥٠ ميجا (قرار محمد). البوابة بتقرا الرقم من الملف
-        # بدل ما تثبّت ١٠٠ في نصّها، وبتشترط إنه ما يقلّش عن ١٠٠ (مش سقف مفتوح).
-        mcap = re.search(r'val APK_CAP_BYTES = (\d+)L \* 1024 \* 1024', t)
-        if not mcap:
-            bad.append(name + ": سقف الحجم مش معرّف كثابت APK_CAP_BYTES"); continue
-        cap_mib = int(mcap.group(1))
-        if cap_mib < 100:
-            bad.append(name + ": السقف %d ميجا أقل من الحد الأدنى ١٠٠" % cap_mib); continue
+        if "APK_CAP_BYTES" in t:
+            bad.append(name + ": سقف حجم المحتوى لسه موجود (APK_CAP_BYTES) — قرار محمد إن المحتوى كامل")
+            continue
         if "val verifyApkSize by tasks.registering" not in t:
-            bad.append(name + ": مفيش بوابة حجم (verifyApkSize)"); continue
+            bad.append(name + ": مفيش قياس حجم (verifyApkSize)"); continue
+        if "APK_SIZE" not in t:
+            bad.append(name + ": الحجم مش مطبوع (مفيش APK_SIZE) — رقم مخفي مش رقم"); continue
         ns = no_strings(t)
         k = ns.find("finalizedBy(verifyApkSize)")
         if k < 0:
-            bad.append(name + ": بوابة الحجم مش مربوطة بالتغليف — مش هتشتغل لوحدها"); continue
+            bad.append(name + ": قياس الحجم مش مربوط بالتغليف — مش هيشتغل لوحده"); continue
         if not re.search(r'(bundle|assemble|package)[A-Za-z]*', t[max(0, k - 300):k]):
             bad.append(name + ": finalizedBy مش على مهمة تغليف"); continue
-        if "GradleException" not in t.split("val verifyApkSize by tasks.registering", 1)[1].split("val contentPack", 1)[0]:
-            bad.append(name + ": فوق السقف مش بيرمي — تحذير بس"); continue
         if "val contentPack by tasks.registering" not in t:
             bad.append(name + ": مفيش مخرج حزمة محتوى منفصل (contentPack)"); continue
         if "zad_corpus.pack.sha256" not in t:
             bad.append(name + ": الحزمة المنفصلة بتطلع بلا بصمة جنبها"); continue
         if "if (sha != pin)" not in t:
             bad.append(name + ": بصمة الحزمة مش بتتقارن بـCorpusImport"); continue
+    dup = os.path.join(root, "tools", "gate_apk_duplication.py")
+    if not os.path.exists(dup):
+        bad.append("مفيش بوابة تكرار الـAPK (tools/gate_apk_duplication.py)")
+    else:
+        dsrc = rd(dup)
+        for need in ("DERIVED", "SOURCE_PREFIXES", "--selftest"):
+            if need not in dsrc:
+                bad.append("بوابة التكرار ناقصة: " + need)
     if bad:
         return False, " | ".join(bad[:3])[:300]
-    return True, "ملفات_مفحوصة=%d · سقف=%dMiB مربوط_بالتغليف=نعم حزمة_منفصلة=نعم بصمة_جنبها=نعم مقارنة_بالـpin=نعم" % (len(cands), cap_mib)
-
+    return True, "ملفات_مفحوصة=%d · الحجم_مطبوع=نعم · سقف_المحتوى=مشال · بوابة_التكرار=موجودة · حزمة_منفصلة=نعم بصمة_جنبها=نعم" % len(cands)
 
 def G43(root):
     """M3: استيراد حزمة المحتوى ما بيعلقش الشاشة ولا بيسيب ملف ناقص.
