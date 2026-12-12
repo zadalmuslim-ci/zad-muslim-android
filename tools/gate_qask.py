@@ -45,16 +45,23 @@ def G75(root):
         return False, "المحرك مش بيستخدم SearchNorm — فيه مطبع تاني"
     if re.search(r"fun norm\(", e):
         return False, "مطبع تاني جوه المحرك"
-    # تعليق متداخل: Kotlin بيدعّم تعليقات متداخلة، فأي «/*» جوه تعليق بيفتح تعليق جديد وياكله لحد آخر الملف
-    # (ده اللي قصّر ملف الشاشة في تسليم 2026-12-11). القاعدة: كل «/*» لازم يكون أول سطر بعد المسافات.
+    # تعليق متداخل: Kotlin بيدعّم تعليقات متداخلة، والخطر الحقيقي إن تعليق يفضل مفتوح فياكل باقي الملف
+    # (ده اللي قصّر ملف الشاشة في تسليم 2026-12-11). الحكم هنا بماسح حقيقي بيتخطّى السلاسل وتعليقات
+    # السطر (tools/gate_comment_balance.py) وبيسأل: العمق رجع صفر؟ القاعدة القديمة «كل /* لازم أول سطر»
+    # كانت بتحمرّ على glob مكتوب جوّه تعليق سطر (AskComputed.kt:55 «/*.lzma») — «/*» بعد «//» ملوش أي
+    # أثر في كوتلن، فالبوابة كانت بتطلب تعديل مش عيب.
     app = [p for p in glob.glob(os.path.join(root, "**", "AskComputed.kt"), recursive=True) if "/build/" not in p]
+    try:
+        import gate_comment_balance as _gcb
+    except BaseException:
+        return False, "ماسح توازن التعليقات مش موجود — التعليقات مش مقيسة"
     for f in eng + app:
-        for no, line in enumerate(_rd(f).splitlines(), 1):
-            at = line.find("/*")
-            while at >= 0:
-                if line[:at].strip() != "":
-                    return False, "تعليق متداخل محتمل في %s:%d — «/*» جوه سطر" % (os.path.basename(f), no)
-                at = line.find("/*", at + 2)
+        d, opened, err = _gcb.scan(_rd(f))
+        if err:
+            return False, "تعليق مكسور في %s: %s" % (os.path.basename(f), err)
+        if d != 0:
+            return False, ("تعليق كتلة مااتقفلش في %s — بدأ سطر %s والعمق %d في آخر الملف"
+                           % (os.path.basename(f), opened, d))
     if not re.search(r"fun (hits|containsAll|wordRoots)\(", e):
         return False, "مفيش عدّ فعلي في المحرك"
     if re.search(r"number\s*=\s*\d", e):

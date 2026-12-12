@@ -125,17 +125,19 @@ class SettingsPressTest {
         rule.waitForIdle()
     }
 
-    private fun shot(name: String): Boolean = runCatching {
+    // 2026-12-13 (محقق مستقل): الدالة دي كانت بتبلع أي فشل (runCatching) وترجّع false، والتست كان
+    // بيعدّ «كام صورة» بس — وإطار أبيض بيكتب PNG سليم ويعدّي. دلوقتي البكسلات نفسها هي الدليل
+    // (PixelProof.assertHasInk)، والفشل بيرمي: الـcatch اللي بره بيسجّله في error والتست بيحمر.
+    private fun shot(name: String): Boolean {
         val roots = rule.onAllNodes(isRoot())
         val root = roots[roots.fetchSemanticsNodes().size - 1]
         val img = root.captureToImage().asAndroidBitmap()
+        PixelProof.assertHasInk(img, name)
         val out = TestPaths.out("press/$name.png")
         out.outputStream().use { img.compress(Bitmap.CompressFormat.PNG, 100, it) }
         println("SHOT $name ${img.width}x${img.height} ${out.absolutePath}")
-        out.isFile && out.length() > 0
-    }.getOrElse {
-        println("SHOT_FAIL $name " + it.javaClass.simpleName + ": " + (it.message ?: ""))
-        false
+        assertTrue("الصورة مش مكتوبة على القرص: " + out.absolutePath, out.isFile && out.length() > 0)
+        return true
     }
 
     @Test fun everySettingsButtonIsPressedAndMeasured() {

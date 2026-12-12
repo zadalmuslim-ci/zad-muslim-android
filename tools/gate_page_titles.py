@@ -117,10 +117,15 @@ def gate_page_titles(root):
     vis = [b for b in books
            if not b.get("alias") and not (b.get("hidden") is True or str(b.get("hidden")) == "true")]
     counts = {}
+    read_books = 0
     for b in vis:
+        if any(_payload(os.path.join(root, OI, f)) for f in _files(b)):
+            read_books += 1
         n = _count_book(root, b)
         if n:
             counts[str(b.get("key", ""))] = n
+    if read_books == 0:
+        return None, ("مفيش ولا جزء مقروء من %d كتاب في الكتالوج — العناوين مش مقاسة (N/A مش PASS)" % len(vis))
     bad = []
     for k, n in sorted(counts.items()):
         if k not in base:

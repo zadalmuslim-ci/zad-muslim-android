@@ -300,7 +300,7 @@ object Registry {
             ScreenDef("placeDetail", "تفاصيل المكان", { KPlaceContent.byId().size.toString() }) { ZadGlassPage { PlaceDetailScreen() } },
             // 2026-12-12 (طلب محمد، `placeItem`): مدخل الكتالوج «المدينة المنورة (يثرب)» كان بلا شاشة،
             // وصفحة المكان موجودة أصلًا — اللي كان ناقص إن حد يفتحها على مكان محدد.
-            // @feature placeItem | المدينة المنورة (يثرب) | app/src/main/java/com/zadmuslim/app2/PlaceDetailScreen.kt::fun placeTitle | app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("placeItem" | wired_thin | الشاشة بتفتح · محتواها من places_content.js: آياتها وتفسيرها على قد اللي في البيانات
+            // @feature placeItem | المدينة المنورة (يثرب) | app/src/main/java/com/zadmuslim/app2/PlaceDetailScreen.kt::fun placeTitle | app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("placeItem" | partial | الشاشة بتفتح · محتواها من places_content.js: آياتها وتفسيرها على قد اللي في البيانات
             ScreenDef("placeItem", "المدينة المنورة (يثرب)", { placeTitle(PLACE_MADINAH) }) {
                 ZadGlassPage { PlaceDetailScreen(fixedKey = PLACE_MADINAH) }
             },

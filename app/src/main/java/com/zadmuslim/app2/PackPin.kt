@@ -42,11 +42,7 @@ object PackPin {
      */
     fun verdict(buildPin: String?, sidecar: String?, measured: String?): Verdict {
         val m = normalise(measured) ?: return Verdict.REFUSE
-        val w = normalise(buildPin) ?: normalise(sidecar)
-        return when {
-            w == null -> Verdict.RECORD
-            w == m -> Verdict.ACCEPT
-            else -> Verdict.REFUSE
-        }
+        val w = normalise(buildPin) ?: return Verdict.REFUSE
+        return if (w == m) Verdict.ACCEPT else Verdict.REFUSE
     }
 }

@@ -25,6 +25,9 @@ object ZsiIndex {
     /** اسم الملف المفكوك في `filesDir`. */
     const val NAME = "oi_search.idx"
 
+    /** 2026-12-13 (محقق مستقل): بصمة البايتات المفكوكة نفسها، مكتوبة وقت الفك ومقارنة عند كل فتح. */
+    const val SHA_NAME = "oi_search.idx.sha"
+
     /** بصمة الأصل المشحون: يكتبها البناء في `assets/oi_search.stamp` (md5 ملف الـ`.gz`). مفيش رقم بالإيد. */
     const val STAMP_ASSET = "oi_search.stamp"
 
@@ -42,6 +45,14 @@ object ZsiIndex {
      * يفتح الفهرس المشحون، أو `null` لو مش مشحون في الـAPK ده.
      * بيفك الضغط مرة واحدة بس (وبيتحقق من الحجم بعد الفك)، وبعدها بيفتح الملف.
      */
+    /** بصمة الملف المفكوك، أو null لو مش مقروء (null = مش متحقق، مش «سليم»). */
+    private fun shaOf(f: File): String? = try {
+        if (f.isFile) SafeRead.sha256(f) else null
+    } catch (e: Throwable) {
+        ErrLog.log("zsi", "حساب بصمة المفكوك فشل: " + e.javaClass.simpleName)
+        null
+    }
+
     fun open(): Open? {
         val t0 = System.nanoTime()
         val dir = try { DataStore.dir.parentFile } catch (e: Throwable) {
@@ -50,12 +61,14 @@ object ZsiIndex {
         }
         val out = File(dir, NAME)
         val stamp = File(dir, STAMP_ASSET)
+        val shaFile = File(dir, NAME + ".sha")
         var inflated = false
         // 2026-12-12: الفهرس اللي في filesDir كان بيتفتح لو بيفتح، والأصل المشحون ما بيتقريش تاني.
         // يعني أي نسخة جديدة من oi_search.idx.gz (تغطية أوسع) مكانت هتوصل لجهاز فتح التطبيق قبل كده.
         // البصمة بقت من البناء (oi_search.stamp = md5 الـ.gz): مختلفة ⇒ المفكوك القديم بيتشال ويتفك من جديد.
         val assetStamp = try { BookPack.rootLoader?.invoke(STAMP_ASSET)?.trim() ?: "" } catch (e: Throwable) { "" }
         val localStamp = try { if (stamp.isFile) stamp.readText().trim() else "" } catch (e: Throwable) { "" }
+        val storedSha = try { if (shaFile.isFile) shaFile.readText().trim().lowercase() else "" } catch (e: Throwable) { "" }
         if (assetStamp.isNotEmpty() && assetStamp != localStamp) {
             out.delete()
             stamp.delete()
@@ -64,7 +77,10 @@ object ZsiIndex {
         // الحقيقي 6,407,665 بايت — يعني كل APK كان بيرمي المفكوك ويفضل على «الفهرس لسه ما اتبناش».
         // رقم مكتوب بالإيد بيتقارن بأصل متغيّر = فشل مضمون. الرقم اتشال، والصلاحية بقت **الملف بيفتح
         // فعلًا**: `SearchIndex.open` هو اللي بيتحقق من السلامة (رأس الفهرس وأطواله)، مش عدد في الكود.
-        var ix: SearchIndex? = if (out.isFile) {
+        // 2026-12-13 (محقق مستقل): كان الفهرس المفكوك بيتقبل لو «بيفتح» بنيويًا، والختم الوحيد
+        // المقارَن هو md5 الأصل المشحون — يعني اللي بيقدر يكتب في filesDir يكتب الختم معاه.
+        // دلوقتي البايتات نفسها ليها بصمة: مش مطابقة أو مش موجودة ⇒ حذف وإعادة فك من الأصل المشحون.
+        var ix: SearchIndex? = if (out.isFile && shaOf(out) == storedSha) {
             try { SearchIndex.open(out) } catch (e: Throwable) {
                 ErrLog.log("zsi", "النسخة المفكوكة القديمة مش مقروءة، هتفك من الأصل: " + e.javaClass.simpleName)
                 out.delete()
@@ -102,6 +118,13 @@ object ZsiIndex {
                 try { stamp.writeText(assetStamp) } catch (e: Throwable) {
                     ErrLog.log("zsi", "كتابة بصمة الفهرس فشلت: " + e.javaClass.simpleName)
                 }
+            }
+            try {
+                val h = shaOf(out)
+                if (h == null) { ErrLog.log("zsi", "مفيش بصمة للمفكوك — مش هيتقبل في الفتح الجاي") }
+                else shaFile.writeText(h)
+            } catch (e: Throwable) {
+                ErrLog.log("zsi", "كتابة بصمة المفكوك فشلت: " + e.javaClass.simpleName)
             }
         }
         opens++

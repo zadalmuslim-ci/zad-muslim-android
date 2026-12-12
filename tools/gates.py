@@ -6421,6 +6421,9 @@ def _g107_measure(books):
 _G107_LOAD_FAIL = []
 
 
+_G107_PROV_BAD = []
+
+
 def _g107_prov_groups(root):
     """أثر الإثبات مرتّبًا: مجموعة (فهرس, عنوان) لكل ملف. الترتيب شرط — الأداة بتعمل sort قبله."""
     import os as _o
@@ -6428,10 +6431,19 @@ def _g107_prov_groups(root):
     if not _o.path.isfile(p):
         return
     cur, buf = None, []
+    _G107_PROV_BAD.clear()
     with open(p, encoding="utf-8") as fh:
-        for ln in fh:
+        for no, ln in enumerate(fh, 1):
+            if ln.lstrip().startswith("#"):
+                continue
             q = ln.rstrip("\n").split("\t")
             if len(q) < 5:
+                _G107_PROV_BAD.append(no)
+                continue
+            try:
+                int(q[1])
+            except ValueError:
+                _G107_PROV_BAD.append(no)
                 continue
             # 2026-12-11: الأثر بيكتب المسار الكامل (`vol/data/oi_lz/dalayl01.lzma`) و`_g107_load`
             # بيرجّع الاسم بس (`dalayl01.lzma`)، فالمقارنة كانت بتفشل لكل ملف: كل الصفوف بتتحسب «زايد»
@@ -6757,7 +6769,7 @@ def g111_state(root):
             "routes": routes, "gen": gen, "exposed": exposed, "bad": bad, "backlog": backlog}
 
 
-def G111(root):
+def _g111_local(root):
     """كل شاشة المستخدم بيشوفها فعلاً (`Registry.all`) لها محتوى حقيقي.
 
     2026-12-11 (قرار المالك): النطاق بقى اللي المستخدم بيوصله، مش الـ٦٣٢ مدخل مولّد.
@@ -6792,6 +6804,28 @@ def G111(root):
         if extra:
             errs.append("السجل فيه شاشات ليها محتوى=%d: %s" % (len(extra), " · ".join(extra[:5])))
     return (not errs), (head + ("" if not errs else " || " + " || ".join(errs)))
+
+
+def G111(root):
+    """البوابة الحيّة: الحكم المحلي + موديول `tools/gate_snap_keys.py`.
+
+    2026-12-13 (محقق مستقل): `import gate_snap_keys as _g111` (سطر 6681) كان مستورد وعمره ما
+    اتنادى — الملف اللي راسه بيقول G111 ما كانش بيقيس أي حاجة، وG171 كان بيحمر عليه «مش مربوط
+    بأي تسجيل». الربط هنا: الموديول بيتسأل في كل رن ونتيجته بتتطبع في سطر البوابة، ولو شاف عيب
+    البوابة بتحمر بسببه — مش بند متعطّل ومش حذف.
+    """
+    local = _g111_local(root)
+    try:
+        mk = _g111.run(root)
+    except BaseException as e:
+        return False, "موديول gate_snap_keys وقع: " + str(e)[:80]
+    if mk and mk[0] is False:
+        return False, ("موديول gate_snap_keys: " + (mk[1] or "") + " || "
+                       + ((local[1] or "") if local else ""))
+    tag = "موديول المفاتيح: " + ((mk[1] or "") if mk else "بلا نتيجة")
+    if not local:
+        return None, tag
+    return local[0], (local[1] or "") + " || " + tag
 
 
 GATES.append(("G111", "مفاتيح الشاشات المولّدة — صفر شاشة بلا مدخل", G111))
@@ -7491,13 +7525,19 @@ def G124(root):
     prov = {}
     for name, rows in _g107_prov_groups(root):
         prov[name] = {r[0]: r[3] for r in rows}
+    bad_rows = len(_G107_PROV_BAD)
     total = 0
     empty = 0
     from_src = 0
     unsourced = 0
+    unmeasured = 0
+    unmeasured_books = []
     examples = []
     for name, arr in books:
+        measured = name in prov
         rows = prov.get(name, {})
+        if not measured:
+            unmeasured_books.append(name)
         for i, it in enumerate(arr):
             if not isinstance(it, list) or len(it) < 2:
                 continue
@@ -7505,7 +7545,9 @@ def G124(root):
             if (it[1] or "").strip():
                 continue
             empty += 1
-            if rows.get(i) == 1:
+            if not measured:
+                unmeasured += 1
+            elif rows.get(i) == 1:
                 from_src += 1
             else:
                 unsourced += 1
@@ -7513,10 +7555,16 @@ def G124(root):
                     examples.append("%s#%d «%s…»" % (name, i, (it[0] or "")[:24]))
     if total == 0:
         return False, "صفر قسم — مش مقيس"
-    head = "أقسام=%d (تقرير) · متن_فاضي=%d (تقرير) · فاضي_بسند_من_المصدر=%d (تقرير) · فاضي_بلا_سند=%d" % (
-        total, empty, from_src, unsourced)
+    head = ("أقسام=%d (تقرير) · متن_فاضي=%d (تقرير) · فاضي_بسند_من_المصدر=%d (تقرير) · "
+            "فاضي_بلا_سند=%d · غير_مقيس=%d في %d كتاب بلا صفوف سند · صفوف_سند_مشوّهة=%d") % (
+        total, empty, from_src, unsourced, unmeasured, len(unmeasured_books), bad_rows)
+    if bad_rows > 1:
+        return False, head + " || سجل السند فيه صفوف مشوّهة (%d) — القياس مش مضمون" % bad_rows
     if unsourced:
         return False, head + " || " + " · ".join(examples)
+    if unmeasured:
+        return None, ("غير مقيس: " + head + " || مفيش صفوف في TITLES_PROVENANCE.tsv لـ"
+                      + " · ".join(unmeasured_books[:5]) + " — الأقسام دي مش مقاسة (N/A مش PASS)")
     return True, head
 
 
@@ -8194,11 +8242,36 @@ def _g171_registry(g):
     return reg
 
 
+def _g171_workflow_ids(root):
+    """أرقام البوابات المسجّلة في الـworkflows: خطوة اسمها فيه G<رقم> وبتشغّل tools/gate_x.py.
+
+    2026-12-13 (محقق مستقل): gate_no_capture_permissions.py راسه بيقول G174 وهو مش في GATES،
+    لكنه مسجّل كخطوة في verify.yml («G174 no camera or microphone in merged APK manifests»)
+    وبيتشغّل فعلًا مع سيلفتست. G171 كان بيحسب أي رقم مش في GATES «ميت» فبيحمر على بوابة حيّة.
+    """
+    out = {}
+    files = []
+    for pat in (os.path.join(root, ".github", "workflows", "*.yml"),
+                os.path.join(root, ".github", "workflows", "*.yaml")):
+        files += glob.glob(pat)
+    for wf in files:
+        txt = rd(wf)
+        for b in re.split(r'\n(?=\s*- name:)', txt):
+            ids = set(re.findall(r'\b(G\d{1,3})\b', b))
+            mods = set(re.findall(r'tools/(gate_\w+)\.py', b))
+            if not ids or not mods:
+                continue
+            for m in mods:
+                out.setdefault(m, set()).update(ids)
+    return out
+
+
 def G171(root):
     """كل ملف بوابة مكتوب في راسه رقم بوابته؛ الرقم ده لازم يكون من أرقام تسجيله في GATES."""
     gpath = os.path.join(root, "tools", "gates.py")
     if not os.path.isfile(gpath):
         gpath = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gates.py")
+    wf = _g171_workflow_ids(root)
     reg = _g171_registry(rd(gpath))
     if not reg and os.path.abspath(gpath) != os.path.abspath(__file__):
         # الشجرة المصنوعة للسيلفتست فيها `gates.py` مبسّط ⇒ السجل بيتقري من نسخة الأداة نفسها.
@@ -8225,8 +8298,10 @@ def G171(root):
             continue
         if regs:
             bad.append("%s: الراس %s · السجل %s" % (mod, H, "/".join(regs)))
+        elif H in (wf.get(mod) or set()):
+            pass
         elif H not in ids:
-            dead.append("%s: الراس %s · الرقم مش مسجّل في GATES" % (mod, H))
+            dead.append("%s: الراس %s · مش مسجّل في GATES ولا في workflow بيشغّله" % (mod, H))
         else:
             bad.append("%s: الراس %s · الموديول مش مربوط بأي تسجيل" % (mod, H))
     if not heads:
