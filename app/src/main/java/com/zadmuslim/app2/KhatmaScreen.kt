@@ -149,13 +149,19 @@ fun KhatmaScreen() {
                 ) {
                     /* 2026-12-11 (G102): الحالة الفاضية على المكوّن الموحّد — نفس النص بالحرف، ومكوّن
                        واحد لكل الشاشات. الكارت اللي برّه سايبه عشان `khatma_empty` (UiTest:1052). */
+                    // 2026-12-12 (تصحيح كومبايل تاني): الـtrailing lambda بترتبط بآخر بارامتر بس،
+                    // وآخر بارامتر بقى `emptyActionLabel: String` مش `content` — فـ`{ }` مكانش بيروح
+                    // لـcontent وطلع «No value passed for content» + «Too many arguments» في نفس اللحظة.
+                    // الحل: `content` بالاسم. (البديل — ترجيع `content` آخر بارامتر — بيغيّر عقد المكوّن
+                    // لكل الشاشات، والـ٣ مواضع اللي بتستخدمه مش مستاهلة الخطر.)
                     ZadStateView(
                         kind = ZadStateKind.EMPTY,
                         emptyTitle = "لسه مفيش خطة",
                         emptyBody = "اختار تاريخ ختام من فوق أو اكتبه، والتطبيق هيقولك وردك اليومي",
                         emptyAction = calcPlan,
                         emptyActionLabel = "احسب الخطة",
-                    ) { }
+                        content = { },
+                    )
                 }
             }
         }

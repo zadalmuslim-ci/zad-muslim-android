@@ -6910,6 +6910,11 @@ GATES.append(("G133", _g133.NAME, _g133.gate_removed))
 # السقوف المتحركة في tools/IDX_PARTS_BASELINE.tsv — الزيادة بواحد تفشل، والهدف صفر.
 import gate_idx_parts as _g137
 GATES.append(("G137", _g137.NAME, _g137.main))
+
+# 2026-12-12 (أمر main): سطر تسجيل G134 — أسماء الكتب من مرجع واحد. البوابة حمرا عن قصد على ٢٨ تعارض
+# من ٣٦٧، وممنوع تخضر بتخفيف. سبب وجودها: `sirk` اتسمّى كتابين مختلفين، والاسم الغلط ودّى قرار حذف لكتاب تاني.
+import gate_names as _g134
+GATES.append(("G134", _g134.NAME, _g134.gate_names))
 CANARY["G137"] = ("__edit__", [("tools/IDX_PARTS_BASELINE.tsv",
                                "count\tout_of_range\t586", "count\tout_of_range\t100")])
 

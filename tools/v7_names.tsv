@@ -1,0 +1,73 @@
+# key	name	name_source	variant_source	variant	status	content
+# مولَّد بـtools/gen_v7_names.py — المرجع الواحد للأسماء. متعدّلش بالإيد.
+# name = الاسم اللي التطبيق بيعرضه (oi_books.json = verified) · derived = من الكتالوج بس
+# status: single=المصدرين متفقين · variant=نفس الاسم بصيغة أطول · CONFLICT=اسمين مختلفين (لازم قرار)
+admuf	الأدب المفرد	verified	CATALOGUE_354.tsv	الأدب المفرد — نسخة OpenITI	single	tree
+asbab	أسباب نزول القرآن	verified	CATALOGUE_354.tsv	أسباب النزول — نسخة OpenITI	variant	tree
+bagh	معالم التنزيل	verified			single	tree
+bidaya	بداية المجتهد ونهاية المقتصد	verified	CATALOGUE_354.tsv	بداية المجتهد ونهاية المقتصد	single	tree
+bk110	صحيح البخاري — نسخة OpenITI	verified	CATALOGUE_354.tsv	صحيح البخاري — نسخة OpenITI	single	tree
+bk1681	صحيح البخاري — نسخة الشاملة ١٦٨١	verified	CATALOGUE_354.tsv	صحيح البخاري — نسخة الشاملة ١٦٨١	single	tree
+dalayl	دلائل النبوة	verified	CATALOGUE_354.tsv	دلائل النبوة للبيهقي	variant	tree
+dalil140	دليل الفالحين لابن علان	verified	CATALOGUE_354.tsv	دليل الفالحين لابن علان	single	tree
+darm	سنن الدارمي	verified	CATALOGUE_354.tsv	سنن الدارمي — نسخة OpenITI	single	tree
+daud	سنن أبي داود	verified	CATALOGUE_354.tsv	سنن أبي داود — نسخة OpenITI	single	tree
+fb166	فتح الباري شرح صحيح البخاري	verified	CATALOGUE_354.tsv	فتح الباري بشرح صحيح البخاري	variant	tree
+hisn	حصن المسلم	verified			single	tree
+ibnhs	السيرة النبوية لابن هشام	verified	CATALOGUE_354.tsv	السيرة النبوية لابن هشام	single	tree
+ibnqymadarij	مدارج السالكين بين منازل إياك نعبد وإياك نستعين	verified	CATALOGUE_354.tsv	مدارج السالكين بين منازل إياك نعبد وإياك نستعين	single	tree
+ibnqysabirin	عدة الصابرين وذخيرة الشاكرين	verified	CATALOGUE_354.tsv	عدة الصابرين وذخيرة الشاكرين	single	tree
+ibnqyzad	زاد المعاد في هدي خير العباد	verified	CATALOGUE_354.tsv	زاد المعاد في هدي خير العباد	single	tree
+icro	إعراب القرآن	verified			single	tree
+kath	تفسير ابن كثير	verified	CATALOGUE_354.tsv	تفسير ابن كثير	single	tree
+khuz	صحيح ابن خزيمة	verified	CATALOGUE_354.tsv	صحيح ابن خزيمة — نسخة OpenITI	single	tree
+kitsunna	السنة	verified	CATALOGUE_354.tsv	كتاب السنة	variant	pack
+maja	سنن ابن ماجه	verified	CATALOGUE_354.tsv	سنن ابن ماجه — نسخة OpenITI	single	tree
+mishk	مشكاة المصابيح	verified	CATALOGUE_354.tsv	مشكاة المصابيح للخطيب التبريزي	variant	tree
+ms109	صحيح مسلم	verified	CATALOGUE_354.tsv	صحيح مسلم — نسخة OpenITI	single	tree
+ms1727	صحيح مسلم — نسخة الشاملة ١٧٢٧	verified	CATALOGUE_354.tsv	صحيح مسلم — نسخة الشاملة ١٧٢٧	single	tree
+mwt	الموطأ — رواية يحيى الليثي	verified	CATALOGUE_354.tsv	الموطأ رواية يحيى الليثي	variant	tree
+nasi	سنن النسائي — المجتبى (نسخة OpenITI)	verified	CATALOGUE_354.tsv	سنن النسائي — نسخة OpenITI	variant	tree
+oja	الطبقات الكبرى	verified	CATALOGUE_354.tsv	الطبقات الكبرى لابن سعد	variant	tree
+ojl	الأم	verified	CATALOGUE_354.tsv	الأم للشافعي	variant	tree
+okg	الجواب الكافي (الداء والدواء) لابن القيم	verified	CATALOGUE_354.tsv	الجواب الكافي (الداء والدواء) لابن القيم	single	tree
+okh	الوابل الصيب من الكلم الطيب لابن القيم	verified	CATALOGUE_354.tsv	الوابل الصيب من الكلم الطيب لابن القيم	single	tree
+ola	مسند الإمام أحمد بن حنبل	verified	CATALOGUE_354.tsv	مسند الإمام أحمد بن حنبل	single	tree
+ole	مصنف ابن أبي شيبة	verified	CATALOGUE_354.tsv	مصنف ابن أبي شيبة	single	tree
+olf	صحيح ابن حبان بترتيب ابن بلبان (الإحسان)	verified	CATALOGUE_354.tsv	صحيح ابن حبان بترتيب ابن بلبان (الإحسان)	single	tree
+olg	الترغيب والترهيب — المنذري	verified	CATALOGUE_354.tsv	الترغيب والترهيب للمنذري	variant	tree
+olm	بلوغ المرام من أدلة الأحكام	verified	CATALOGUE_354.tsv	بلوغ المرام من أدلة الأحكام لابن حجر	variant	tree
+oln	سبل السلام شرح بلوغ المرام — الصنعاني	verified	CATALOGUE_354.tsv	سبل السلام شرح بلوغ المرام للصنعاني	variant	tree
+olo	نيل الأوطار — الشوكاني	verified	CATALOGUE_354.tsv	نيل الأوطار للشوكاني	variant	tree
+olu	المدونة الكبرى	verified	CATALOGUE_354.tsv	المدونة الكبرى (فقه مالكي)	single	tree
+omd	المغني — ابن قدامة (فقه حنبلي)	verified	CATALOGUE_354.tsv	المغني لابن قدامة (فقه حنبلي)	variant	tree
+ome	روضة الطالبين — النووي (فقه شافعي)	verified	CATALOGUE_354.tsv	روضة الطالبين للنووي (فقه شافعي)	variant	tree
+omh	المحلى بالآثار لابن حزم (فقه ظاهري)	verified	CATALOGUE_354.tsv	المحلى بالآثار لابن حزم (فقه ظاهري)	single	tree
+omi	المجموع	verified	CATALOGUE_354.tsv	المجموع شرح المهذب للنووي (فقه شافعي)	variant	tree
+omm	حلية الأولياء وطبقات الأصفياء	verified	CATALOGUE_354.tsv	حلية الأولياء وطبقات الأصفياء	single	tree
+osndn	سنن النسائي بشرح السيوطي وحاشية السندي	verified	CATALOGUE_354.tsv	سنن النسائي بشرح السيوطي وحاشية السندي	single	tree
+qurt	الجامع لأحكام القرآن — القرطبي	verified	CATALOGUE_354.tsv	تفسير القرطبي (الجامع لأحكام القرآن)	variant	tree
+risala	الرسالة	verified	CATALOGUE_354.tsv	الرسالة	single	pack
+sadi	تيسير الكريم الرحمن في تفسير كلام المنان للسعدي	verified	CATALOGUE_354.tsv	تيسير الكريم الرحمن في تفسير كلام المنان للسعدي	single	tree
+shamjk	الشمائل المحمدية والخصائل المصطفوية	verified	CATALOGUE_354.tsv	الشمائل المحمدية — نسخة الجليمي (نسخة مرجعية)	variant	tree
+shifa	الشفا بتعريف حقوق المصطفى	verified	CATALOGUE_354.tsv	الشفا بتعريف حقوق المصطفى	single	tree
+tabt	جامع البيان عن تأويل آي القرآن	verified	CATALOGUE_354.tsv	جامع البيان في تأويل القرآن للطبري	variant	tree
+tm140	سنن الترمذي — نسخة OpenITI	verified	CATALOGUE_354.tsv	سنن الترمذي — نسخة OpenITI	single	tree
+umm	الأم	verified	CATALOGUE_354.tsv	الأم	single	pack
+usul	ثلاثة الأصول وأدلتها	verified			single	tree
+x019	جامع العلوم والحكم في شرح خمسين حديثا من جوامع الكلم	verified	CATALOGUE_354.tsv	جامع العلوم والحكم	variant	tree
+x022	الزهد والرقائق لابن المبارك (يليه «ما رواه نعيم بن حماد في نسخته زائدا على ما رواه المروزي عن ابن المبارك في كتاب الزهد»)	verified	CATALOGUE_354.tsv	الزهد والرقائق	variant	tree
+x036	الإتقان في علوم القرآن	verified	CATALOGUE_354.tsv	الإتقان في علوم القرآن	single	tree
+x037	البرهان في علوم القرآن	verified	CATALOGUE_354.tsv	البرهان في علوم القرآن	single	tree
+x039	مفردات ألفاظ القرآن — الراغب الأصفهاني	verified	CATALOGUE_354.tsv	مفردات ألفاظ القرآن	variant	tree
+x057	العقيدة الواسطية: اعتقاد الفرقة الناجية المنصورة إلى قيام الساعة أهل السنة والجماعة	verified	CATALOGUE_354.tsv	العقيدة الواسطية — نسخة OpenITI	variant	tree
+x058	كتاب التوحيد وإثبات صفات الرب عز وجل	verified	CATALOGUE_354.tsv	كتاب التوحيد وإثبات صفات الرب	variant	tree
+x059	الأسماء والصفات	verified	CATALOGUE_354.tsv	الأسماء والصفات	single	tree
+x060	الشريعة	verified	CATALOGUE_354.tsv	الشريعة	single	tree
+x062	لمعة الاعتقاد	verified	CATALOGUE_354.tsv	لمعة الاعتقاد	single	tree
+x085	إحياء علوم الدين	verified	CATALOGUE_354.tsv	إحياء علوم الدين	single	tree
+x104	الأذكار	verified	CATALOGUE_354.tsv	الأذكار	single	tree
+z004	المستدرك على الصحيحين	verified	CATALOGUE_354.tsv	المستدرك على الصحيحين	single	tree
+z048	بدائع الصنائع في ترتيب الشرائع	verified	CATALOGUE_354.tsv	بدائع الصنائع في ترتيب الشرائع	single	tree
+z150	الزهد الكبير	verified	CATALOGUE_354.tsv	الزهد الكبير	single	tree
+z153	صفة الصفوة	verified	CATALOGUE_354.tsv	صفة الصفوة	single	tree
