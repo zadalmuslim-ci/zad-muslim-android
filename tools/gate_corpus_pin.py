@@ -72,6 +72,39 @@ def main() -> int:
             print("        فرق الحجم: %d بايت" % (got_bytes - want_bytes))
         return 1
     bad = False
+    # 2026-12-12 (قرار main): العدّ مش قياس محتوى. البوابة كانت بتقارن الحزمة بالـpin (صح) وبعدين
+    # تعدّ ملفات .lzma في الشجرة (٣٩١ = ٣٩١) — فتبديل ١٣ كتاب في الشجرة كان بيعدي PASS والحزمة
+    # المشحونة فيها البايتات القديمة. مقيس: بعد تبديل ١٣ ملف، البوابة قالت PASS والمانيفست بيقول
+    # ٣٧٨ مطابق · ١٣ مختلف · ١ مفقود. دلوقتي كل ملف في الشجرة بيتقارن ببصمته في مانيفست الحزمة.
+    # المانيفست المرجعي: جانب الحزمة لو موجود، وإلا النسخة المتتبَّعة في الشجرة (عشان البوابة
+    # تشتغل في CI حيث الحزمة بتتنزّل لوحدها كـrelease asset).
+    man = pack + ".manifest"
+    if not os.path.isfile(man):
+        man = os.path.join(os.path.dirname(os.path.abspath(__file__)), "corpus_pack.manifest")
+    if tree:
+        if not os.path.isfile(man):
+            print("FAIL    مانيفست الحزمة مش موجود: %s — مفيش قياس محتوى" % man)
+            return 1
+        diff, miss = [], []
+        for line in open(man, encoding='utf-8').read().splitlines()[1:]:
+            parts = line.split(None, 1)
+            if len(parts) != 2:
+                continue
+            want, rel = parts[0], parts[1].strip()
+            if not rel.startswith("vol/"):
+                continue   # سطر توقيع/ملخص، مش مدخل ملف
+            fp = os.path.join(tree, rel)
+            if not os.path.isfile(fp):
+                miss.append(rel)
+            elif measure(fp)[0] != want:
+                diff.append(rel)
+        total = len(diff) + len(miss)
+        print("CONTENT مختلف=%d · مفقود=%d" % (len(diff), len(miss)))
+        if diff or miss:
+            for r in (diff + miss)[:20]:
+                print("        مختلف/مفقود: %s" % r)
+            print("FAIL    محتوى الشجرة مش هو محتوى الحزمة — أعد بناء الحزمة من الشجرة ثم ارفعها")
+            bad = True
     if tree and want_entries is not None:
         n = count_tree(tree)
         print("TREE    %d ملف .lzma · ENTRIES في CorpusImport = %d" % (n, want_entries))
