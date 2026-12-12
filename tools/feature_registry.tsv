@@ -1,0 +1,319 @@
+# feature	code	evidence	reach	state	note
+# ملف مولَّد — متعدّلوش بالإيد. المصدر: tools/feature_probes.tsv + tools/requested_features.tsv
+# إعادة التوليد: python3 tools/gen_feature_registry.py
+# states: wired (دليل حيّ + مدخل حيّ) · partial (دليل حيّ + سبب) · queued (پاتش في الطابور)
+#         owed (أمر من المالك ومتأخر) · missing (مطلوب ولسه ما اتبنيش) · unavailable (مدخل كتالوج بلا كود)
+#         screen (شاشة مسجّلة في ScreenDef)
+الوضع الليلي	_tone	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::testTag(tag + "_tone")	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::testTag(tag + "_tone")	wired	زرار واحد للقارئ والأرشيف
+حجم الخط	Reader.font	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt::Reader.font()	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt::"cs_font_up"	partial	الزرار في شاشة الأرشيف بس — پاتش في الطابور
+الإشارات المرجعية	bm_btn	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt::testTag("bm_btn")	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt::testTag("bm_btn")	wired	زر حفظ علامة + شاشة bookmarks
+آخر موضع قراءة	Reader.savePos	app/src/main/java/com/zadmuslim/app2/ReaderSurface.kt::Reader.savePos	app/src/main/java/com/zadmuslim/app2/ReaderSurface.kt::initialFirstVisibleItemIndex = Reader.pos	wired	تلقائي مع التمرير
+البحث داخل السورة	AyahNav.search	-	-	queued	پاتش ayah_nav في طابور الدمج
+التلاوة الصوتية	_listen	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::"_listen"	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::"_listen"	partial	TTS موصول؛ صفر تسجيل قارئ — قرار المالك
+مشاركة الآية	cs_share	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt::shareText(ctx, id, body)	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt::onShare = { shareText(ctx, id, body) }	partial	بتشارك نص القسم/رابط التطبيق، مش آية بمرجعها
+الوضع الكبير	BigClearScreen	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bigclear"	app/src/main/java/com/zadmuslim/app2/SettingsV2.kt::BigClearPrefs.set	wired	مفتاح في الإعدادات + فتح تلقائي
+الفهرس الموضوعي	topics	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("topics"	app/src/main/java/com/zadmuslim/app2/HomeLayout.kt::fun homePages	wired	تايل على الرئيسية
+الانتقال برقم آية	AyahNav.goTo	-	-	queued	پاتش ayah_nav في طابور الدمج
+خرائط السور	surahmap	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("surahmap"	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt::testTag("to_surahmap")	wired	من داخل السورة
+خريطة العالم	kmap	app/src/main/java/com/zadmuslim/app2/KBank.kt::KMapData.parse(Assets.kmap)	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("kbank"	wired	بنك المعرفة
+حدث في مثل هذا اليوم	onthisday	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("onthisday"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("onthisday"	wired	شاشة مسجّلة + تايل
+البحث الموحّد	unifiedSearch	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("unifiedSearch"	app/src/main/java/com/zadmuslim/app2/HomeScreen.kt::Nav.go("unifiedSearch"	wired	مدخل ثابت على الرئيسية
+الأغلفة	BookCover	app/src/main/java/com/zadmuslim/app2/OiLib.kt::BookCover(	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("library"	wired	غلاف لكل كتاب
+بطاقة الاقتباس	QuoteCardView	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::QuoteCardView(	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::"_quote"	wired	زرار اقتباس
+القاموس	WordMeaningDialog	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt::WordMeaningDialog(	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt::WordMeaningDialog(	partial	شاشة السورة بس؛ قارئ الكتاب في الطابور
+التظليل	highlighted	app/src/main/java/com/zadmuslim/app2/DisplayModes.kt::private fun highlighted(	app/src/main/java/com/zadmuslim/app2/ReaderSurface.kt::hlRange	wired	تظليل الكلمة وقت القراءة الصوتية
+وضع الورق	_paper	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::"_paper"	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::"_paper"	wired	ورق/حبر
+القراءة المزدوجة	DualReader	app/src/main/java/com/zadmuslim/app2/ReaderSurface.kt::DualReader(	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::"_dual"	wired	نصّان لنفس الكتاب
+خريطة الكتاب	BookMapView	app/src/main/java/com/zadmuslim/app2/ReaderSurface.kt::BookMapView(	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::"_map"	wired	أطوال الأبواب الحقيقية
+المسطرة	ReadingRuler	app/src/main/java/com/zadmuslim/app2/ReaderSurface.kt::ReadingRuler(	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::"_ruler"	wired	مسطرة قراءة
+قفل ببصمة	BiometricLock	app/src/main/java/com/zadmuslim/app2/ReaderSurface.kt::BiometricLock.enabled()	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::"_lock"	wired	قفل الشاشة
+ملاحظات القارئ	Notes.read	app/src/main/java/com/zadmuslim/app2/ReaderSurface.kt::Notes.read(	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::"_note"	wired	طبقة ملاحظات منفصلة
+بحث المكتبة	LibTextSearchPane	app/src/main/java/com/zadmuslim/app2/OiLib.kt::LibTextSearchPane(	app/src/main/java/com/zadmuslim/app2/LibTabs.kt::"_tab_btn_"	wired	تبويب بحث في المكتبة
+مولّد: adhkar	adhkar	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("adhkar"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"adhkar" to	wired	له مسار في LegacyRoutes
+مولّد: adhkarCat	adhkarCat	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("adhkarCat"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"adhkarCat" to	wired	له مسار في LegacyRoutes
+مولّد: appHealth	appHealth	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("appHealth"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"appHealth" to	wired	له مسار في LegacyRoutes
+مولّد: arbaeenT	arbaeenT	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("arbaeenT"	app/src/main/assets/screens_snap.json::"arbaeenT"	wired	له محتوى في screens_snap
+مولّد: assistant	assistant	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("assistant"	app/src/main/assets/screens_snap.json::"assistant"	wired	له محتوى في screens_snap
+مولّد: b15Read	b15Read	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("b15Read"	app/src/main/assets/screens_snap.json::"b15Read"	wired	له محتوى في screens_snap
+مولّد: b18Adhan	b18Adhan	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("b18Adhan"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"b18Adhan" to	wired	له مسار في LegacyRoutes
+مولّد: b20Hadith	b20Hadith	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("b20Hadith"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"b20Hadith" to	wired	له مسار في LegacyRoutes
+مولّد: b20Mutash	b20Mutash	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("b20Mutash"	app/src/main/assets/screens_snap.json::"b20Mutash"	wired	له محتوى في screens_snap
+مولّد: b20Tools	b20Tools	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("b20Tools"	app/src/main/assets/screens_snap.json::"b20Tools"	wired	له محتوى في screens_snap
+مولّد: b3Profile	b3Profile	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("b3Profile"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"b3Profile" to	wired	له مسار في LegacyRoutes
+مولّد: b7AlamItem	b7AlamItem	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("b7AlamItem"	app/src/main/assets/screens_snap.json::"b7AlamItem"	wired	له محتوى في screens_snap
+مولّد: b7AsbabCards	b7AsbabCards	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("b7AsbabCards"	app/src/main/assets/screens_snap.json::"b7AsbabCards"	wired	له محتوى في screens_snap
+مولّد: b8Cat	b8Cat	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("b8Cat"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"b8Cat" to	wired	له مسار في LegacyRoutes
+مولّد: b8Seg	b8Seg	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("b8Seg"	app/src/main/assets/screens_snap.json::"b8Seg"	wired	له محتوى في screens_snap
+مولّد: b8Sit	b8Sit	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("b8Sit"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"b8Sit" to	wired	له مسار في LegacyRoutes
+مولّد: bzList	bzList	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("bzList"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"bzList" to	wired	له مسار في LegacyRoutes
+مولّد: bzdList	bzdList	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("bzdList"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"bzdList" to	wired	له مسار في LegacyRoutes
+مولّد: bzjList	bzjList	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("bzjList"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"bzjList" to	wired	له مسار في LegacyRoutes
+مولّد: bznList	bznList	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("bznList"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"bznList" to	wired	له مسار في LegacyRoutes
+مولّد: calendar	calendar	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("calendar"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"calendar" to	wired	له مسار في LegacyRoutes
+مولّد: changeLog	changeLog	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("changeLog"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"changeLog" to	wired	له مسار في LegacyRoutes
+مولّد: dalil47Bab	dalil47Bab	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("dalil47Bab"	app/src/main/assets/screens_snap.json::"dalil47Bab"	wired	له محتوى في screens_snap
+مولّد: darkRead202	darkRead202	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("darkRead202"	app/src/main/assets/screens_snap.json::"darkRead202"	wired	له محتوى في screens_snap
+مولّد: deviceCheck	deviceCheck	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("deviceCheck"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"deviceCheck" to	wired	له مسار في LegacyRoutes
+مولّد: devicecheck149	devicecheck149	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("devicecheck149"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"devicecheck149" to	wired	له مسار في LegacyRoutes
+مولّد: duaIndex	duaIndex	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("duaIndex"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"duaIndex" to	wired	له مسار في LegacyRoutes
+مولّد: duas14	duas14	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("duas14"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"duas14" to	wired	له مسار في LegacyRoutes
+مولّد: fiqhBook	fiqhBook	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("fiqhBook"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"fiqhBook" to	wired	له مسار في LegacyRoutes
+مولّد: fiqhLib	fiqhLib	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("fiqhLib"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"fiqhLib" to	wired	له مسار في LegacyRoutes
+مولّد: fiqhSec	fiqhSec	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("fiqhSec"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"fiqhSec" to	wired	له مسار في LegacyRoutes
+مولّد: fiqhTopic	fiqhTopic	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("fiqhTopic"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"fiqhTopic" to	wired	له مسار في LegacyRoutes
+مولّد: hadithBook	hadithBook	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("hadithBook"	app/src/main/assets/screens_snap.json::"hadithBook"	wired	له محتوى في screens_snap
+مولّد: hadithCmp	hadithCmp	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("hadithCmp"	app/src/main/assets/screens_snap.json::"hadithCmp"	wired	له محتوى في screens_snap
+مولّد: hadithHome	hadithHome	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("hadithHome"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"hadithHome" to	wired	له مسار في LegacyRoutes
+مولّد: hadithKit	hadithKit	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("hadithKit"	app/src/main/assets/screens_snap.json::"hadithKit"	wired	له محتوى في screens_snap
+مولّد: hadithPage	hadithPage	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("hadithPage"	app/src/main/assets/screens_snap.json::"hadithPage"	wired	له محتوى في screens_snap
+مولّد: haram190One	haram190One	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("haram190One"	app/src/main/assets/screens_snap.json::"haram190One"	wired	له محتوى في screens_snap
+مولّد: harammonths	harammonths	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("harammonths"	app/src/main/assets/screens_snap.json::"harammonths"	wired	له محتوى في screens_snap
+مولّد: hday	hday	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("hday"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"hday" to	wired	له مسار في LegacyRoutes
+مولّد: hisn106	hisn106	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("hisn106"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"hisn106" to	wired	له مسار في LegacyRoutes
+مولّد: holidays	holidays	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("holidays"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"holidays" to	wired	له مسار في LegacyRoutes
+مولّد: home	home	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("home"	app/src/main/assets/screens_snap.json::"home"	wired	له محتوى في screens_snap
+مولّد: ibadah	ibadah	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("ibadah"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"ibadah" to	wired	له مسار في LegacyRoutes
+مولّد: ilm	ilm	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("ilm"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"ilm" to	wired	له مسار في LegacyRoutes
+مولّد: ilmHome	ilmHome	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("ilmHome"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"ilmHome" to	wired	له مسار في LegacyRoutes
+مولّد: imam169	imam169	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("imam169"	app/src/main/assets/screens_snap.json::"imam169"	wired	له محتوى في screens_snap
+مولّد: kb	kb	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("kb"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"kb" to	wired	له مسار في LegacyRoutes
+مولّد: kbArt	kbArt	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("kbArt"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"kbArt" to	wired	له مسار في LegacyRoutes
+مولّد: kbLic	kbLic	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("kbLic"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"kbLic" to	wired	له مسار في LegacyRoutes
+مولّد: khilafBab	khilafBab	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("khilafBab"	app/src/main/assets/screens_snap.json::"khilafBab"	wired	له محتوى في screens_snap
+مولّد: lastread	lastread	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("lastread"	app/src/main/assets/screens_snap.json::"lastread"	wired	له محتوى في screens_snap
+مولّد: libAll	libAll	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("libAll"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"libAll" to	wired	له مسار في LegacyRoutes
+مولّد: libCat	libCat	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("libCat"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"libCat" to	wired	له مسار في LegacyRoutes
+مولّد: licenseGate393	licenseGate393	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("licenseGate393"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"licenseGate393" to	wired	له مسار في LegacyRoutes
+مولّد: matn	matn	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("matn"	app/src/main/assets/screens_snap.json::"matn"	wired	له محتوى في screens_snap
+مولّد: mnq	mnq	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("mnq"	app/src/main/assets/screens_snap.json::"mnq"	wired	له محتوى في screens_snap
+مولّد: mutashabih	mutashabih	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("mutashabih"	app/src/main/assets/screens_snap.json::"mutashabih"	wired	له محتوى في screens_snap
+مولّد: mylib	mylib	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("mylib"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"mylib" to	wired	له مسار في LegacyRoutes
+مولّد: oiAbout	oiAbout	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("oiAbout"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"oiAbout" to	wired	له مسار في LegacyRoutes
+مولّد: packCenter	packCenter	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("packCenter"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"packCenter" to	wired	له مسار في LegacyRoutes
+مولّد: prayerGuard	prayerGuard	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("prayerGuard"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"prayerGuard" to	wired	له مسار في LegacyRoutes
+مولّد: prophet	prophet	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("prophet"	app/src/main/assets/screens_snap.json::"prophet"	wired	له محتوى في screens_snap
+مولّد: protect	protect	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("protect"	app/src/main/assets/screens_snap.json::"protect"	wired	له محتوى في screens_snap
+مولّد: ptreeItem	ptreeItem	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("ptreeItem"	app/src/main/assets/screens_snap.json::"ptreeItem"	wired	له محتوى في screens_snap
+مولّد: qisa	qisa	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("qisa"	app/src/main/assets/screens_snap.json::"qisa"	wired	له محتوى في screens_snap
+مولّد: qiyam	qiyam	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("qiyam"	app/src/main/assets/screens_snap.json::"qiyam"	wired	له محتوى في screens_snap
+مولّد: qmetrics145	qmetrics145	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("qmetrics145"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"qmetrics145" to	wired	له مسار في LegacyRoutes
+مولّد: qnItem	qnItem	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("qnItem"	app/src/main/assets/screens_snap.json::"qnItem"	wired	له محتوى في screens_snap
+مولّد: qstory	qstory	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("qstory"	app/src/main/assets/screens_snap.json::"qstory"	wired	له محتوى في screens_snap
+مولّد: rawiItem	rawiItem	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("rawiItem"	app/src/main/assets/screens_snap.json::"rawiItem"	wired	له محتوى في screens_snap
+مولّد: reports	reports	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("reports"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"reports" to	wired	له مسار في LegacyRoutes
+مولّد: riyadCh	riyadCh	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("riyadCh"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"riyadCh" to	wired	له مسار في LegacyRoutes
+مولّد: sadaqaCounter	sadaqaCounter	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("sadaqaCounter"	app/src/main/assets/screens_snap.json::"sadaqaCounter"	wired	له محتوى في screens_snap
+مولّد: securityCenter	securityCenter	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("securityCenter"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"securityCenter" to	wired	له مسار في LegacyRoutes
+مولّد: shelves	shelves	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("shelves"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"shelves" to	wired	له مسار في LegacyRoutes
+مولّد: sirpop139Item	sirpop139Item	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("sirpop139Item"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"sirpop139Item" to	wired	له مسار في LegacyRoutes
+مولّد: siyarQisas	siyarQisas	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("siyarQisas"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"siyarQisas" to	wired	له مسار في LegacyRoutes
+مولّد: srcCards	srcCards	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("srcCards"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"srcCards" to	wired	له مسار في LegacyRoutes
+مولّد: srcInfo	srcInfo	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("srcInfo"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"srcInfo" to	wired	له مسار في LegacyRoutes
+مولّد: srcbrowser148	srcbrowser148	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("srcbrowser148"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"srcbrowser148" to	wired	له مسار في LegacyRoutes
+مولّد: tdPage	tdPage	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("tdPage"	app/src/main/assets/screens_snap.json::"tdPage"	wired	له محتوى في screens_snap
+مولّد: usageGuide	usageGuide	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("usageGuide"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"usageGuide" to	wired	له مسار في LegacyRoutes
+إنت حاسس بإيه	-	-	-	missing	صفر: الپاتش feelings_feature في الطابور ومش على الشجرة
+صفحة الموضوع المصوّرة	-	-	-	missing	صفر: الپاتش topic_pages في الطابور ومش على الشجرة
+قبلة بالكاميرا	-	-	-	missing	صفر: مفيش Camera/CameraX/Camera2 في أي ملف Kotlin
+OCR عربي	-	-	-	missing	صفر: مفيش OCR/Tesseract/MLKit في أي ملف Kotlin
+تصحيح التلاوة	-	-	-	missing	صفر: مفيش TilawaCorrect/Tarteel ولا نص «تصحيح التلاوة»
+معنى الآية بالعامية	-	-	-	missing	صفر: مفيش «عامية» ولا colloquial في أي ملف
+المخطط الدراسي	-	-	-	missing	صفر: مفيش studyPlan ولا «المخطط الدراسي»
+الألعاب	-	-	-	missing	صفر: مفيش لعبة/ألعاب/MiniGame في التطبيق
+تسجيل صوتي	-	-	-	owed	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE · صفر أثر في الشجرة · مالِك: وكيل الميزات · ميعاد: قبل التسليم — بنود ما بعد التسليم (١١ بندًا)
+كتالوج: asmaOrder	asmaOrder	-	-	owed	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE · مالِك: وكيل الميزات · ميعاد: قبل التسليم — بنود ما بعد التسليم (١١ بندًا)
+كتالوج: b3Group	b3Group	-	-	owed	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE · مالِك: وكيل الميزات · ميعاد: قبل التسليم — بنود ما بعد التسليم (١١ بندًا)
+كتالوج: futuhat	futuhat	-	-	owed	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE · مالِك: وكيل الميزات · ميعاد: قبل التسليم — بنود ما بعد التسليم (١١ بندًا)
+كتالوج: hifzHide	hifzHide	-	-	owed	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE · مالِك: وكيل الميزات · ميعاد: قبل التسليم — بنود ما بعد التسليم (١١ بندًا)
+كتالوج: honorBoard	honorBoard	-	-	owed	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE · مالِك: وكيل الميزات · ميعاد: قبل التسليم — بنود ما بعد التسليم (١١ بندًا)
+كتالوج: monthChallenge	monthChallenge	-	-	owed	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE · مالِك: وكيل الميزات · ميعاد: قبل التسليم — بنود ما بعد التسليم (١١ بندًا)
+كتالوج: mosques	mosques	-	-	owed	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE · مالِك: وكيل الميزات · ميعاد: قبل التسليم — بنود ما بعد التسليم (١١ بندًا)
+كتالوج: pdfReader	pdfReader	-	-	owed	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE · مالِك: وكيل الميزات · ميعاد: قبل التسليم — بنود ما بعد التسليم (١١ بندًا)
+كتالوج: placeItem	placeItem	-	-	owed	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE · مالِك: وكيل الميزات · ميعاد: قبل التسليم — بنود ما بعد التسليم (١١ بندًا)
+كتالوج: adhkarRem	adhkarRem	-	-	unavailable	مسجّل في الكتالوج كـ`adhkarRem` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: ahMarks	ahMarks	-	-	unavailable	مسجّل في الكتالوج كـ`ahMarks` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: b10dnd	b10dnd	-	-	unavailable	مسجّل في الكتالوج كـ`b10dnd` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: b10vnote	b10vnote	-	-	unavailable	مسجّل في الكتالوج كـ`b10vnote` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: b12Elder	b12Elder	-	-	unavailable	مسجّل في الكتالوج كـ`b12Elder` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: b12Quiet	b12Quiet	-	-	unavailable	مسجّل في الكتالوج كـ`b12Quiet` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: b20Countdown	b20Countdown	-	-	unavailable	مسجّل في الكتالوج كـ`b20Countdown` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: b20Ibadah	b20Ibadah	-	-	unavailable	مسجّل في الكتالوج كـ`b20Ibadah` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: b20Mashaeri	b20Mashaeri	-	-	unavailable	مسجّل في الكتالوج كـ`b20Mashaeri` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: b20Mawarith	b20Mawarith	-	-	unavailable	مسجّل في الكتالوج كـ`b20Mawarith` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: b20Meds	b20Meds	-	-	unavailable	مسجّل في الكتالوج كـ`b20Meds` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: b20Sadaqa	b20Sadaqa	-	-	unavailable	مسجّل في الكتالوج كـ`b20Sadaqa` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: b20Shop	b20Shop	-	-	unavailable	مسجّل في الكتالوج كـ`b20Shop` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: b2QuoteCard	b2QuoteCard	-	-	unavailable	مسجّل في الكتالوج كـ`b2QuoteCard` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: b3Cert	b3Cert	-	-	unavailable	مسجّل في الكتالوج كـ`b3Cert` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: b3Dead	b3Dead	-	-	unavailable	مسجّل في الكتالوج كـ`b3Dead` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: b3Prio	b3Prio	-	-	unavailable	مسجّل في الكتالوج كـ`b3Prio` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: b3Shared	b3Shared	-	-	unavailable	مسجّل في الكتالوج كـ`b3Shared` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: b3Teacher	b3Teacher	-	-	unavailable	مسجّل في الكتالوج كـ`b3Teacher` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: b7Calc	b7Calc	-	-	unavailable	مسجّل في الكتالوج كـ`b7Calc` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: b8MirathTree	b8MirathTree	-	-	unavailable	مسجّل في الكتالوج كـ`b8MirathTree` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: b8Quote	b8Quote	-	-	unavailable	مسجّل في الكتالوج كـ`b8Quote` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: budget	budget	-	-	unavailable	مسجّل في الكتالوج كـ`budget` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: budgetPlan	budgetPlan	-	-	unavailable	مسجّل في الكتالوج كـ`budgetPlan` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: cards	cards	-	-	unavailable	مسجّل في الكتالوج كـ`cards` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: contacts	contacts	-	-	unavailable	مسجّل في الكتالوج كـ`contacts` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: dates	dates	-	-	unavailable	مسجّل في الكتالوج كـ`dates` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: debts	debts	-	-	unavailable	مسجّل في الكتالوج كـ`debts` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: duanames	duanames	-	-	unavailable	مسجّل في الكتالوج كـ`duanames` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: expenses	expenses	-	-	unavailable	مسجّل في الكتالوج كـ`expenses` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: focus	focus	-	-	unavailable	مسجّل في الكتالوج كـ`focus` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: fontarch	fontarch	-	-	unavailable	مسجّل في الكتالوج كـ`fontarch` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: goals	goals	-	-	unavailable	مسجّل في الكتالوج كـ`goals` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: hcards	hcards	-	-	unavailable	مسجّل في الكتالوج كـ`hcards` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: health	health	-	-	unavailable	مسجّل في الكتالوج كـ`health` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: hifzSrs	hifzSrs	-	-	unavailable	مسجّل في الكتالوج كـ`hifzSrs` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: highs	highs	-	-	unavailable	مسجّل في الكتالوج كـ`highs` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: hijriage	hijriage	-	-	unavailable	مسجّل في الكتالوج كـ`hijriage` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: ideas	ideas	-	-	unavailable	مسجّل في الكتالوج كـ`ideas` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: imgindex144	imgindex144	-	-	unavailable	مسجّل في الكتالوج كـ`imgindex144` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: iweek	iweek	-	-	unavailable	مسجّل في الكتالوج كـ`iweek` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: journal	journal	-	-	unavailable	مسجّل في الكتالوج كـ`journal` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: lifeChart	lifeChart	-	-	unavailable	مسجّل في الكتالوج كـ`lifeChart` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: marks	marks	-	-	unavailable	مسجّل في الكتالوج كـ`marks` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: meds	meds	-	-	unavailable	مسجّل في الكتالوج كـ`meds` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: myGloss	myGloss	-	-	unavailable	مسجّل في الكتالوج كـ`myGloss` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: niyyat	niyyat	-	-	unavailable	مسجّل في الكتالوج كـ`niyyat` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: noteTags	noteTags	-	-	unavailable	مسجّل في الكتالوج كـ`noteTags` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: notes	notes	-	-	unavailable	مسجّل في الكتالوج كـ`notes` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: plans	plans	-	-	unavailable	مسجّل في الكتالوج كـ`plans` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: program	program	-	-	unavailable	مسجّل في الكتالوج كـ`program` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: protectionLimits	protectionLimits	-	-	unavailable	مسجّل في الكتالوج كـ`protectionLimits` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: qada	qada	-	-	unavailable	مسجّل في الكتالوج كـ`qada` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: qr	qr	-	-	unavailable	مسجّل في الكتالوج كـ`qr` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: sadaqa	sadaqa	-	-	unavailable	مسجّل في الكتالوج كـ`sadaqa` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: salahLog	salahLog	-	-	unavailable	مسجّل في الكتالوج كـ`salahLog` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: saver	saver	-	-	unavailable	مسجّل في الكتالوج كـ`saver` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: sharecodes	sharecodes	-	-	unavailable	مسجّل في الكتالوج كـ`sharecodes` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: silat	silat	-	-	unavailable	مسجّل في الكتالوج كـ`silat` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: silence	silence	-	-	unavailable	مسجّل في الكتالوج كـ`silence` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: spiritDash	spiritDash	-	-	unavailable	مسجّل في الكتالوج كـ`spiritDash` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: tadabburLog	tadabburLog	-	-	unavailable	مسجّل في الكتالوج كـ`tadabburLog` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: timetrack	timetrack	-	-	unavailable	مسجّل في الكتالوج كـ`timetrack` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: tracker	tracker	-	-	unavailable	مسجّل في الكتالوج كـ`tracker` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+شاشة: about	about	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("about"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("about"	screen	مسجّلة في Screens.kt
+شاشة: aboutApp	aboutApp	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("aboutApp"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("aboutApp"	screen	مسجّلة في Screens.kt
+شاشة: abudawud	abudawud	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("abudawud"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("abudawud"	screen	مسجّلة في Screens.kt
+شاشة: adabmufrad	adabmufrad	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("adabmufrad"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("adabmufrad"	screen	مسجّلة في Screens.kt
+شاشة: adhkarHisn	adhkarHisn	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("adhkarHisn"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("adhkarHisn"	screen	مسجّلة في Screens.kt
+شاشة: answer	answer	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("answer"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("answer"	screen	مسجّلة في Screens.kt
+شاشة: appIcons	appIcons	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("appIcons"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("appIcons"	screen	مسجّلة في Screens.kt
+شاشة: asd	asd	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("asd"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("asd"	screen	مسجّلة في Screens.kt
+شاشة: askCalc	askCalc	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("askCalc"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("askCalc"	screen	مسجّلة في Screens.kt
+شاشة: asma	asma	app/src/main/java/com/zadmuslim/app2/Screens.kt::SpecRegistry.of("asma")	app/src/main/java/com/zadmuslim/app2/Screens.kt::SpecRegistry.of("asma")	screen	مسجّلة في Screens.kt
+شاشة: autostart	autostart	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("autostart"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("autostart"	screen	مسجّلة في Screens.kt
+شاشة: ayahComplete	ayahComplete	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("ayahComplete"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("ayahComplete"	screen	مسجّلة في Screens.kt
+شاشة: ayahNow	ayahNow	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("ayahNow"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("ayahNow"	screen	مسجّلة في Screens.kt
+شاشة: ayahframe	ayahframe	app/src/main/java/com/zadmuslim/app2/MushafFrames.kt::ScreenDef("ayahframe"	app/src/main/java/com/zadmuslim/app2/MushafFrames.kt::ScreenDef("ayahframe"	screen	مسجّلة في MushafFrames.kt
+شاشة: azkar	azkar	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("azkar"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("azkar"	screen	مسجّلة في Screens.kt
+شاشة: bidaya	bidaya	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bidaya"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bidaya"	screen	مسجّلة في Screens.kt
+شاشة: bigclear	bigclear	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bigclear"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bigclear"	screen	مسجّلة في Screens.kt
+شاشة: blindReader	blindReader	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("blindReader"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("blindReader"	screen	مسجّلة في Screens.kt
+شاشة: bookmarks	bookmarks	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bookmarks"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bookmarks"	screen	مسجّلة في Screens.kt
+شاشة: bukhari	bukhari	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bukhari"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bukhari"	screen	مسجّلة في Screens.kt
+شاشة: bz	bz	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bz"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bz"	screen	مسجّلة في Screens.kt
+شاشة: bzd	bzd	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bzd"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bzd"	screen	مسجّلة في Screens.kt
+شاشة: bzj	bzj	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bzj"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bzj"	screen	مسجّلة في Screens.kt
+شاشة: bzn	bzn	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bzn"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bzn"	screen	مسجّلة في Screens.kt
+شاشة: calc	calc	app/src/main/java/com/zadmuslim/app2/Screens.kt::SpecRegistry.of("calc")	app/src/main/java/com/zadmuslim/app2/Screens.kt::SpecRegistry.of("calc")	screen	مسجّلة في Screens.kt
+شاشة: calendars	calendars	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("calendars"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("calendars"	screen	مسجّلة في Screens.kt
+شاشة: changelog	changelog	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("changelog"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("changelog"	screen	مسجّلة في Screens.kt
+شاشة: cities	cities	app/src/main/java/com/zadmuslim/app2/Screens.kt::SpecRegistry.of("cities")	app/src/main/java/com/zadmuslim/app2/Screens.kt::SpecRegistry.of("cities")	screen	مسجّلة في Screens.kt
+شاشة: clock	clock	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("clock"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("clock"	screen	مسجّلة في Screens.kt
+شاشة: clockdate	clockdate	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("clockdate"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("clockdate"	screen	مسجّلة في Screens.kt
+شاشة: corpusImport	corpusImport	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("corpusImport"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("corpusImport"	screen	مسجّلة في Screens.kt
+شاشة: dalil	dalil	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("dalil"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("dalil"	screen	مسجّلة في Screens.kt
+شاشة: darimi	darimi	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("darimi"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("darimi"	screen	مسجّلة في Screens.kt
+شاشة: datecalc	datecalc	app/src/main/java/com/zadmuslim/app2/Screens.kt::SpecRegistry.of("datecalc")	app/src/main/java/com/zadmuslim/app2/Screens.kt::SpecRegistry.of("datecalc")	screen	مسجّلة في Screens.kt
+شاشة: dedication	dedication	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("dedication"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("dedication"	screen	مسجّلة في Screens.kt
+شاشة: deeds	deeds	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("deeds"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("deeds"	screen	مسجّلة في Screens.kt
+شاشة: duaJami	duaJami	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("duaJami"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("duaJami"	screen	مسجّلة في Screens.kt
+شاشة: emergency	emergency	app/src/main/java/com/zadmuslim/app2/Screens.kt::SpecRegistry.of("emergency")	app/src/main/java/com/zadmuslim/app2/Screens.kt::SpecRegistry.of("emergency")	screen	مسجّلة في Screens.kt
+شاشة: emergencyCorner	emergencyCorner	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("emergencyCorner"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("emergencyCorner"	screen	مسجّلة في Screens.kt
+شاشة: facts	facts	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("facts"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("facts"	screen	مسجّلة في Screens.kt
+شاشة: feelings	feelings	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("feelings"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("feelings"	screen	مسجّلة في Screens.kt
+شاشة: fiqhTopics	fiqhTopics	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("fiqhTopics"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("fiqhTopics"	screen	مسجّلة في Screens.kt
+شاشة: folkSira	folkSira	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("folkSira"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("folkSira"	screen	مسجّلة في Screens.kt
+شاشة: gharib	gharib	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("gharib"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("gharib"	screen	مسجّلة في Screens.kt
+شاشة: guide	guide	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("guide"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("guide"	screen	مسجّلة في Screens.kt
+شاشة: guides	guides	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("guides"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("guides"	screen	مسجّلة في Screens.kt
+شاشة: hadithBooks	hadithBooks	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hadithBooks"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hadithBooks"	screen	مسجّلة في Screens.kt
+شاشة: hajj	hajj	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hajj"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hajj"	screen	مسجّلة في Screens.kt
+شاشة: healthy	healthy	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("healthy"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("healthy"	screen	مسجّلة في Screens.kt
+شاشة: hifz	hifz	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hifz"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hifz"	screen	مسجّلة في Screens.kt
+شاشة: hijri	hijri	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hijri"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hijri"	screen	مسجّلة في Screens.kt
+شاشة: hisn	hisn	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hisn"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hisn"	screen	مسجّلة في Screens.kt
+شاشة: ibnhibban	ibnhibban	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("ibnhibban"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("ibnhibban"	screen	مسجّلة في Screens.kt
+شاشة: ibnkhuzaymah	ibnkhuzaymah	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("ibnkhuzaymah"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("ibnkhuzaymah"	screen	مسجّلة في Screens.kt
+شاشة: ibnmajah	ibnmajah	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("ibnmajah"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("ibnmajah"	screen	مسجّلة في Screens.kt
+شاشة: jumua	jumua	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("jumua"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("jumua"	screen	مسجّلة في Screens.kt
+شاشة: juzMap	juzMap	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("juzMap"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("juzMap"	screen	مسجّلة في Screens.kt
+شاشة: kbank	kbank	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("kbank"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("kbank"	screen	مسجّلة في Screens.kt
+شاشة: khatma	khatma	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("khatma"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("khatma"	screen	مسجّلة في Screens.kt
+شاشة: library	library	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("library"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("library"	screen	مسجّلة في Screens.kt
+شاشة: licenses	licenses	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("licenses"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("licenses"	screen	مسجّلة في Screens.kt
+شاشة: malik	malik	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("malik"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("malik"	screen	مسجّلة في Screens.kt
+شاشة: masjid	masjid	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("masjid"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("masjid"	screen	مسجّلة في Screens.kt
+شاشة: muezzin	muezzin	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("muezzin"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("muezzin"	screen	مسجّلة في Screens.kt
+شاشة: mushaf	mushaf	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("mushaf"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("mushaf"	screen	مسجّلة في Screens.kt
+شاشة: mushafPack	mushafPack	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("mushafPack"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("mushafPack"	screen	مسجّلة في Screens.kt
+شاشة: muslim	muslim	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("muslim"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("muslim"	screen	مسجّلة في Screens.kt
+شاشة: nasai	nasai	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("nasai"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("nasai"	screen	مسجّلة في Screens.kt
+شاشة: numbersVault	numbersVault	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("numbersVault"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("numbersVault"	screen	مسجّلة في Screens.kt
+شاشة: occasions	occasions	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("occasions"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("occasions"	screen	مسجّلة في Screens.kt
+شاشة: onthisday	onthisday	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("onthisday"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("onthisday"	screen	مسجّلة في Screens.kt
+شاشة: placeDetail	placeDetail	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("placeDetail"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("placeDetail"	screen	مسجّلة في Screens.kt
+شاشة: places	places	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("places"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("places"	screen	مسجّلة في Screens.kt
+شاشة: prayer	prayer	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("prayer"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("prayer"	screen	مسجّلة في Screens.kt
+شاشة: prayerWeek	prayerWeek	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("prayerWeek"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("prayerWeek"	screen	مسجّلة في Screens.kt
+شاشة: qTour	qTour	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("qTour"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("qTour"	screen	مسجّلة في Screens.kt
+شاشة: qibla	qibla	app/src/main/java/com/zadmuslim/app2/Screens.kt::SpecRegistry.of("qibla")	app/src/main/java/com/zadmuslim/app2/Screens.kt::SpecRegistry.of("qibla")	screen	مسجّلة في Screens.kt
+شاشة: qisas	qisas	app/src/main/java/com/zadmuslim/app2/Screens.kt::SpecRegistry.of("qisas")	app/src/main/java/com/zadmuslim/app2/Screens.kt::SpecRegistry.of("qisas")	screen	مسجّلة في Screens.kt
+شاشة: quran	quran	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("quran"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("quran"	screen	مسجّلة في Screens.kt
+شاشة: recovery	recovery	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("recovery"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("recovery"	screen	مسجّلة في Screens.kt
+شاشة: repair	repair	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("repair"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("repair"	screen	مسجّلة في Screens.kt
+شاشة: riyad	riyad	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("riyad"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("riyad"	screen	مسجّلة في Screens.kt
+شاشة: rootSearch	rootSearch	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("rootSearch"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("rootSearch"	screen	مسجّلة في Screens.kt
+شاشة: ruler	ruler	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("ruler"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("ruler"	screen	مسجّلة في Screens.kt
+شاشة: seerah	seerah	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("seerah"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("seerah"	screen	مسجّلة في Screens.kt
+شاشة: selfcheck	selfcheck	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("selfcheck"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("selfcheck"	screen	مسجّلة في Screens.kt
+شاشة: settings	settings	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("settings"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("settings"	screen	مسجّلة في Screens.kt
+شاشة: shareApp	shareApp	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("shareApp"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("shareApp"	screen	مسجّلة في Screens.kt
+شاشة: sirpop139	sirpop139	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("sirpop139"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("sirpop139"	screen	مسجّلة في Screens.kt
+شاشة: situation	situation	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("situation"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("situation"	screen	مسجّلة في Screens.kt
+شاشة: skinPreviews	skinPreviews	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("skinPreviews"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("skinPreviews"	screen	مسجّلة في Screens.kt
+شاشة: sources	sources	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("sources"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("sources"	screen	مسجّلة في Screens.kt
+شاشة: stories	stories	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("stories"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("stories"	screen	مسجّلة في Screens.kt
+شاشة: storyTimeline	storyTimeline	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("storyTimeline"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("storyTimeline"	screen	مسجّلة في Screens.kt
+شاشة: sunan	sunan	app/src/main/java/com/zadmuslim/app2/Screens.kt::SpecRegistry.of("sunan")	app/src/main/java/com/zadmuslim/app2/Screens.kt::SpecRegistry.of("sunan")	screen	مسجّلة في Screens.kt
+شاشة: surah	surah	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("surah"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("surah"	screen	مسجّلة في Screens.kt
+شاشة: surahPages	surahPages	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("surahPages"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("surahPages"	screen	مسجّلة في Screens.kt
+شاشة: surahSearch	surahSearch	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("surahSearch"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("surahSearch"	screen	مسجّلة في Screens.kt
+شاشة: surahmap	surahmap	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("surahmap"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("surahmap"	screen	مسجّلة في Screens.kt
+شاشة: tafsirBaghawi	tafsirBaghawi	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("tafsirBaghawi"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("tafsirBaghawi"	screen	مسجّلة في Screens.kt
+شاشة: tafsirCompare	tafsirCompare	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("tafsirCompare"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("tafsirCompare"	screen	مسجّلة في Screens.kt
+شاشة: tafsirJalalayn	tafsirJalalayn	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("tafsirJalalayn"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("tafsirJalalayn"	screen	مسجّلة في Screens.kt
+شاشة: tafsirList	tafsirList	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("tafsirList"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("tafsirList"	screen	مسجّلة في Screens.kt
+شاشة: tafsirMokhtasar	tafsirMokhtasar	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("tafsirMokhtasar"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("tafsirMokhtasar"	screen	مسجّلة في Screens.kt
+شاشة: tafsirMuyassar	tafsirMuyassar	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("tafsirMuyassar"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("tafsirMuyassar"	screen	مسجّلة في Screens.kt
+شاشة: tafsirSadi	tafsirSadi	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("tafsirSadi"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("tafsirSadi"	screen	مسجّلة في Screens.kt
+شاشة: takhrij	takhrij	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("takhrij"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("takhrij"	screen	مسجّلة في Screens.kt
+شاشة: talqeen	talqeen	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("talqeen"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("talqeen"	screen	مسجّلة في Screens.kt
+شاشة: tasbih	tasbih	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("tasbih"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("tasbih"	screen	مسجّلة في Screens.kt
+شاشة: textStats	textStats	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("textStats"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("textStats"	screen	مسجّلة في Screens.kt
+شاشة: themes22	themes22	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("themes22"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("themes22"	screen	مسجّلة في Screens.kt
+شاشة: tirmidhi	tirmidhi	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("tirmidhi"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("tirmidhi"	screen	مسجّلة في Screens.kt
+شاشة: tools	tools	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("tools"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("tools"	screen	مسجّلة في Screens.kt
+شاشة: topicPage	topicPage	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("topicPage"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("topicPage"	screen	مسجّلة في Screens.kt
+شاشة: topics	topics	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("topics"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("topics"	screen	مسجّلة في Screens.kt
+شاشة: ulum	ulum	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("ulum"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("ulum"	screen	مسجّلة في Screens.kt
+شاشة: unifiedSearch	unifiedSearch	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("unifiedSearch"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("unifiedSearch"	screen	مسجّلة في Screens.kt
+شاشة: wd117	wd117	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("wd117"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("wd117"	screen	مسجّلة في Screens.kt
+شاشة: whereAmI	whereAmI	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("whereAmI"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("whereAmI"	screen	مسجّلة في Screens.kt
+شاشة: wiki118	wiki118	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("wiki118"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("wiki118"	screen	مسجّلة في Screens.kt
+شاشة: wikt120	wikt120	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("wikt120"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("wikt120"	screen	مسجّلة في Screens.kt
+شاشة: wird	wird	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("wird"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("wird"	screen	مسجّلة في Screens.kt
+شاشة: wisdom	wisdom	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("wisdom"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("wisdom"	screen	مسجّلة في Screens.kt

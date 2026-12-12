@@ -1,6 +1,6 @@
 570ecc2a5789f79a69f9912cee93c549c1a7eb12c9d7d95edc17c9b3e54598bf  ./.githooks/pre-commit
 6dcb1fa3e05214824eb3a185dcf64b146a8ef2b90736eb8f743253d94e02949a  ./.github/workflows/ci-apk.yml
-a4783db9603b3490abc9c8772d3558be1b0bda4b18eff3068bad700cfc7b893c  ./.github/workflows/ci.yml
+3f10fb9a793adeb8f55a947bf6a56dbde552a9c10b3a820a96c6d4647f5069a6  ./.github/workflows/ci.yml
 ba11184b2763d6e419eb2ea2c69551acfd16b49c7da7103f4bc3efebb5dca35e  ./.github/workflows/deliver.yml
 e717cd0c5ca98e8dbb4fda692a739fd4f7e452b789fd3964e0dd026306a0027e  ./.github/workflows/emulator-matrix.yml
 5be65ad745f4cc41eb3a8617a4290c9b183d3233cbc315095ca7e16766840019  ./.github/workflows/emulator.yml
@@ -2043,7 +2043,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-bc1b43931a67c9edbfaeafa32a1012a30417a670d6310093b838ea0f918f4723  ./docs/NUMBERS.md
+7e267025f4b164d6c6fbe6874c282006b1376517a03bdffc62f69c1555500df0  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 822e5f51d3a2e53e85ca30e806442ad01e6103d678038a0e78d2328b5dd7b6b5  ./docs/SEARCH.md
@@ -2223,6 +2223,8 @@ c3ba348539c08a2393ed893123f9c411be58257c3877bbe83b145bb5d1af933a  ./tools/extra_
 540df3c1164fc10f496575737332185ed8466e478e3d92331b61e0691dfbdfa7  ./tools/extract_first.py
 0c00d7a812cd9da4f88cfc71ceab95e446639aff7e134c1dbfc994adda949b08  ./tools/facts.json
 bbd063bd44a37d8c018a4f00f11b2900c2719bf1e1bc577bec4717c28853032d  ./tools/feature_gates.py
+5f836a8c99712680c185f4638e1d7a0238d6ecb91f26c15e7d6584cf65a2c80a  ./tools/feature_probes.tsv
+c47f57ad04a959cd61b3c5da5d861f46abc8713daa6239c7fe5933fcead9e4e4  ./tools/feature_registry.tsv
 7d704203e7d9d848d36cd8c46b5319a752195b03aa1fe9e2022e891037baec52  ./tools/fingerprints.py
 22e8213ce6cedb414c395cfce4b5973d97bcb9476da4428765493f9382ff1d06  ./tools/fiqh_books.py
 240290daa985acc271fd2911a2d2082c94cbaf7c97a158895d2f6030c187a32a  ./tools/fire_drill.py
@@ -2300,10 +2302,11 @@ ca82bc1ff0292ece5b5f1ab347c254a8079ff9de52b096da0b6209d670de02f9  ./tools/gate_s
 05fa3f4460ea4602ec37502f21a7fd0e1cd9a3ad67bf37aeb82af416a6b8112e  ./tools/gate_topic_pages.py
 301cf38b7ab55aeec402e67796043aafed6b07db5403c9e1ec7c126a4342acd6  ./tools/gate_visible_books.py
 8445cdd9bd25ec9f06d1cb9f0875a4df94f1f2bf04fb31770bb76569b449f9e6  ./tools/gate_work_paths.py
-2a7944e0e1b6a2fa1c626d096f1b7ba6462c3f76d1c8ce77728882892be87a9c  ./tools/gates.py
+ed61275be432b9882a904c3e9ef7bcd0204122c8dc84813f9bf86cb04e33b2b9  ./tools/gates.py
 241f003d1a0c386cf2b334fe165b79ae3f779b2d8cefd21b5043336b87ff0890  ./tools/gates_patched.py
 b022bc25505a8dee890e0fcf64d5a17fbd23796bee23f17fc7133465bc65710a  ./tools/gen_app_icons.py
 3c641aa396744a28907f04e3ab0e471264f66d79a510e291fb9e88e489951120  ./tools/gen_catalogue.py
+a2d3b38245950c675285ec25fe01805c83c4b349ccefbfa5d666c4bf9576a9d9  ./tools/gen_feature_registry.py
 b5f96c22d212e13c6207d794ec2fb0af0a556c98bc9afe007ce6d6d026f371f4  ./tools/gen_hidden.py
 e20e2a3abdf7893d4e5b773dd9189daaf8e7324e6d576de79fe70136f53d8654  ./tools/gen_key_names.py
 a66a0e8e15e6f2f66b172e1db7075d4df5db1418426945a7767b98c61957ba5e  ./tools/gen_packs_manifest.py
@@ -2392,6 +2395,7 @@ ac12a81af219846cf34012c434a1d8e456e97b6d1990461daa2faa7b07b84ad9  ./tools/redtea
 5363c933cec38a78aed9ca2109a5092e3fbe2d92035b7a21c6fa9f3991449269  ./tools/redteam/patchR8_g97_structural-6ccefd7b.diff
 6bf3444e703870c28155341874e1acdcc63e199d295ac438917e94dd70012eea  ./tools/regression_gates.py
 e1876210194140a368713c961afab99e16c92e6bf0fd888e5d6484b8f7206c4c  ./tools/repin.py
+984153ecb58580a9f18eb1cd918c4de6d1f0a2a4f22f50eaa59e9c29ef4475fb  ./tools/requested_features.tsv
 85a7bf62a9a5867922770abb5c1d24e0ad6cbd32fa8fbd8d38aadeb9a5aa0450  ./tools/restore_mustalah.py
 bd6e9e35fba661022162577bbc73b4ed69cf38de7964d4ddbf3197b4f1de3deb  ./tools/review_new_code.py
 f14efbddd43d92f1e97f535262c705c0607597c072c431f722a325cf5cfa4d39  ./tools/run_all.sh

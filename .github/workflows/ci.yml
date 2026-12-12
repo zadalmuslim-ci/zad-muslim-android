@@ -406,6 +406,20 @@ jobs:
           python3 tools/gate_no_composed_tags.py --selftest
           python3 tools/gate_no_composed_tags.py --root .
 
+      # 2026-12-12 (قرار main): جرد الميزات **مولَّد من الكود**. كل ميزة بتعلن نفسها في سطر تعليق
+      # واحد (`// @feature …`)، والمولّد بيقراها. مفيش جرد مشترك حد بيعدّله بالإيد.
+      # `feature_registry.tsv` هو الملف المولَّد الوحيد؛ `feature_probes.tsv` و`requested_features.tsv`
+      # **مصادر مكتوبة بالإيد** (الحكم البشري والـ١٨ طلب) — مش بيتولّدوا، فمش بيتشالوا من الـCI.
+      - name: Feature registry is generated from this tree
+        run: |
+          set -euo pipefail
+          python3 tools/gen_feature_registry.py
+          python3 tools/gen_feature_registry.py --check
+          git diff --exit-code tools/feature_registry.tsv || {
+            echo "::error::feature_registry.tsv مش مطابق للكود — ده ملف مولَّد: شغّل tools/gen_feature_registry.py وادفع الناتج."
+            exit 1
+          }
+
       # 2026-12-12 (قرار main): G58 — مانيفست الشجرة. ٧٣٣ انحرافًا و١٣٤ ملفًا في الشجرة مش في
       # المانيفست كانت بتعدّي، لأن كل وكيل بيولّد على نسخته فيمسح انحرافات التاني.
       - name: Gate G58 — TREE_MANIFEST matches the tree
