@@ -17,6 +17,10 @@ on:
         description: Android API level for the AVD
         required: false
         default: '34'
+      shot_prefix:
+        description: 'بادئة صور الشاشات (before على الكوميت القديم · after على الجديد)'
+        required: false
+        default: 'shot'
   push:
     tags: ['**']
 
@@ -36,6 +40,7 @@ jobs:
     env:
       APP_ID: com.zadmuslim.app2
       API_LEVEL: ${{ github.event.inputs.api_level || '34' }}
+      SHOT_PREFIX: ${{ github.event.inputs.shot_prefix || 'shot' }}
       RELEASE_CERT_PIN: 0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad4
     steps:
       - uses: actions/checkout@v4
@@ -164,6 +169,8 @@ jobs:
             ui-mushaf.xml
             07-gharib.png
             ui-gharib.xml
+            ${{ github.event.inputs.shot_prefix || 'shot' }}-*.png
+            ${{ github.event.inputs.shot_prefix || 'shot' }}-*.xml
           if-no-files-found: ignore
 
       - name: Collect the APK
