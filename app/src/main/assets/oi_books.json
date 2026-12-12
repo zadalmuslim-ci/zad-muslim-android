@@ -1160,14 +1160,14 @@
    "key": "ibnqyaclam",
    "cat": "ibnqy",
    "name": "إعلام الموقعين عن رب العالمين",
-   "note": "نص OpenITI (النسخة الأولية المنظفة)؛ الملف 0751IbnQayyimJawziyya.AclamMuwaqqicin.JK000094-ara1",
+   "note": "ابن القيم الجوزية (ت 0751هـ) — OpenITI: 0751IbnQayyimJawziyya.AclamMuwaqqicin.Shamela0011496-ara1",
    "flag": "",
-   "lic": "إعلام الموقعين عن رب العالمين - ابن قيم الجوزية (ت 751هـ) والنص في الملك العام؛ الملف: 0751IbnQayyimJawziyya.AclamMuwaqqicin.JK000094-ara1؛ النص الرقمي من مشروع OpenITI (المستودع OpenITI/RELEASE، الرمز cfc4157)؛ رخصة النص كما أقرّتها ترويسة ملف المصدر: CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/ (تحقق ١٠ ديسمبر ٢٠٢٦)؛ عُدِّل شكله فقط (أزيلت أرقام الصفحات وعلامات الترميز ورموز العناوين الآلية)؛ الطبعة المصدر: تحقيق: طه عبد الرؤوف سعد، دار الجيل، 1973؛ حُذفت مقدمات المحقق والحواشي والفهارس في تنظيف OpenITI؛ لم يُراجَع شرعيًا.",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0751IbnQayyimJawziyya.AclamMuwaqqicin.Shamela0011496-ara1",
    "n": 4,
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "ed": "4 مجلد"
   },
   {
    "key": "ibnqybadai",
@@ -1212,33 +1212,33 @@
    "key": "ibnqyshifa",
    "cat": "ibnqy",
    "name": "شفاء العليل في مسائل القضاء والقدر والحكمة والتعليل",
-   "note": "نص OpenITI (النسخة الأولية المنظفة)؛ الملف 0751IbnQayyimJawziyya.ShifaCalil.JK000100-ara1",
+   "note": "ابن القيم الجوزية (ت 0751هـ) — OpenITI: 0751IbnQayyimJawziyya.ShifaCalil.ShamAY0034426-ara1",
    "flag": "",
-   "lic": "شفاء العليل في مسائل القضاء والقدر والحكمة والتعليل - ابن قيم الجوزية (ت 751هـ) والنص في الملك العام؛ الملف: 0751IbnQayyimJawziyya.ShifaCalil.JK000100-ara1؛ النص الرقمي من مشروع OpenITI (المستودع OpenITI/RELEASE، الرمز cfc4157)؛ رخصة النص كما أقرّتها ترويسة ملف المصدر: CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/ (تحقق ١٠ ديسمبر ٢٠٢٦)؛ عُدِّل شكله فقط (أزيلت أرقام الصفحات وعلامات الترميز ورموز العناوين الآلية)؛ الطبعة المصدر: تحقيق: محمد بدر الدين أبو فراس النعساني الحلبي، دار الفكر، 1398؛ حُذفت مقدمات المحقق والحواشي والفهارس في تنظيف OpenITI؛ لم يُراجَع شرعيًا.",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0751IbnQayyimJawziyya.ShifaCalil.ShamAY0034426-ara1",
    "n": 1,
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "ed": "1 مجلد"
   },
   {
    "key": "ibnqytahdhib",
    "cat": "ibnqy",
-   "name": "تهذيب سنن أبي داود",
-   "note": "نص OpenITI (النسخة الأولية المنظفة)؛ الملف 0751IbnQayyimJawziyya.TahdhibSunanAbiDawud.ShamAY0035960-ara1",
+   "name": "تهذيب سنن أبي داود وإيضاح مشكلاته",
+   "note": "ابن القيم الجوزية (ت 0751هـ) — OpenITI: 0751IbnQayyimJawziyya.TahdhibSunanAbiDawud.ShamAY0035960-ara1",
    "flag": "",
-   "lic": "تهذيب سنن أبي داود - ابن قيم الجوزية (ت 751هـ) والنص في الملك العام؛ الملف: 0751IbnQayyimJawziyya.TahdhibSunanAbiDawud.ShamAY0035960-ara1؛ النص الرقمي من مشروع OpenITI (المستودع OpenITI/RELEASE، الرمز cfc4157)؛ رخصة النص كما أقرّتها ترويسة ملف المصدر: CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/ (تحقق ١٠ ديسمبر ٢٠٢٦)؛ عُدِّل شكله فقط (أزيلت أرقام الصفحات وعلامات الترميز ورموز العناوين الآلية)؛ بيانات الطبعة المصدر غير مسجلة في OpenITI؛ لم يُراجَع شرعيًا.",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0751IbnQayyimJawziyya.TahdhibSunanAbiDawud.ShamAY0035960-ara1",
    "n": 2,
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "ed": "2 مجلد"
   },
   {
    "key": "ibnqyhashiya",
    "cat": "ibnqy",
    "name": "حاشية ابن القيم على سنن أبي داود",
-   "note": "نص OpenITI (النسخة الأولية المنظفة)؛ الملف 0751IbnQayyimJawziyya.HashiyaCalaSunanAbiDawud.JK000097-ara1",
+   "note": "حاشية ابن القيم على سنن أبي داود مطبوعة داخل «عون المعبود» (٥٬٣٨٠٬١٩٥ حرف) — مش كتاب مستقل في المصدر",
    "flag": "",
    "lic": "حاشية ابن القيم على سنن أبي داود - ابن قيم الجوزية (ت 751هـ) والنص في الملك العام؛ الملف: 0751IbnQayyimJawziyya.HashiyaCalaSunanAbiDawud.JK000097-ara1؛ النص الرقمي من مشروع OpenITI (المستودع OpenITI/RELEASE، الرمز cfc4157)؛ رخصة النص كما أقرّتها ترويسة ملف المصدر: CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/ (تحقق ١٠ ديسمبر ٢٠٢٦)؛ عُدِّل شكله فقط (أزيلت أرقام الصفحات وعلامات الترميز ورموز العناوين الآلية)؛ الطبعة المصدر: دار الكتب العلمية، 1415 - 1995؛ حُذفت مقدمات المحقق والحواشي والفهارس في تنظيف OpenITI؛ لم يُراجَع شرعيًا.",
    "n": 9,
@@ -1315,28 +1315,28 @@
   {
    "key": "ibnqyrawda",
    "cat": "ibnqy",
-   "name": "روضة المحبين ونزهة المشتاقين",
-   "note": "نص OpenITI (النسخة الأولية المنظفة)؛ الملف 0751IbnQayyimJawziyya.RawdatMuhibbin.JK000063-ara1",
+   "name": "روضة المحبين",
+   "note": "ابن القيم الجوزية (ت 0751هـ) — OpenITI: 0751IbnQayyimJawziyya.RawdatMuhibbin.JK000063-ara1",
    "flag": "",
-   "lic": "روضة المحبين ونزهة المشتاقين - ابن قيم الجوزية (ت 751هـ) والنص في الملك العام؛ الملف: 0751IbnQayyimJawziyya.RawdatMuhibbin.JK000063-ara1؛ النص الرقمي من مشروع OpenITI (المستودع OpenITI/RELEASE، الرمز cfc4157)؛ رخصة النص كما أقرّتها ترويسة ملف المصدر: CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/ (تحقق ١٠ ديسمبر ٢٠٢٦)؛ عُدِّل شكله فقط (أزيلت أرقام الصفحات وعلامات الترميز ورموز العناوين الآلية)؛ الطبعة المصدر: دار الكتب العلمية، 1412 - 1992؛ حُذفت مقدمات المحقق والحواشي والفهارس في تنظيف OpenITI؛ لم يُراجَع شرعيًا.",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0751IbnQayyimJawziyya.RawdatMuhibbin.JK000063-ara1",
    "n": 1,
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "ed": "1 مجلد"
   },
   {
    "key": "ibnqytuhfa",
    "cat": "ibnqy",
    "name": "تحفة المودود بأحكام المولود",
-   "note": "نص OpenITI (النسخة الأولية المنظفة)؛ الملف 0751IbnQayyimJawziyya.TuhfatMawdud.JK000095-ara1",
+   "note": "ابن القيم الجوزية (ت 0751هـ) — OpenITI: 0751IbnQayyimJawziyya.TuhfatMawdud.JK000095-ara1",
    "flag": "",
-   "lic": "تحفة المودود بأحكام المولود - ابن قيم الجوزية (ت 751هـ) والنص في الملك العام؛ الملف: 0751IbnQayyimJawziyya.TuhfatMawdud.JK000095-ara1؛ النص الرقمي من مشروع OpenITI (المستودع OpenITI/RELEASE، الرمز cfc4157)؛ رخصة النص كما أقرّتها ترويسة ملف المصدر: CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/ (تحقق ١٠ ديسمبر ٢٠٢٦)؛ عُدِّل شكله فقط (أزيلت أرقام الصفحات وعلامات الترميز ورموز العناوين الآلية)؛ الطبعة المصدر: تحقيق: عبد القادر الأرناؤوط، مكتبة دار البيان، 1391 - 1971؛ حُذفت مقدمات المحقق والحواشي والفهارس في تنظيف OpenITI؛ لم يُراجَع شرعيًا.",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0751IbnQayyimJawziyya.TuhfatMawdud.JK000095-ara1",
    "n": 1,
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "ed": "1 مجلد"
   },
   {
    "key": "ibnqydhimma",
@@ -1354,15 +1354,15 @@
   {
    "key": "ibnqykafiya",
    "cat": "ibnqy",
-   "name": "الكافية الشافية في الانتصار للفرقة الناجية (النونية)",
-   "note": "نص OpenITI (النسخة الأولية المنظفة)؛ الملف 0751IbnQayyimJawziyya.KafiyaShafiya.ShamAY0034419-ara1",
+   "name": "الكافية الشافية في الإنتصار للفرقة الناجية (نونية ابن القيم)",
+   "note": "ابن القيم الجوزية (ت 0751هـ) — OpenITI: 0751IbnQayyimJawziyya.KafiyaShafiya.ShamAY0034419-ara1",
    "flag": "",
-   "lic": "الكافية الشافية في الانتصار للفرقة الناجية (النونية) - ابن قيم الجوزية (ت 751هـ) والنص في الملك العام؛ الملف: 0751IbnQayyimJawziyya.KafiyaShafiya.ShamAY0034419-ara1؛ النص الرقمي من مشروع OpenITI (المستودع OpenITI/RELEASE، الرمز cfc4157)؛ رخصة النص كما أقرّتها ترويسة ملف المصدر: CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/ (تحقق ١٠ ديسمبر ٢٠٢٦)؛ عُدِّل شكله فقط (أزيلت أرقام الصفحات وعلامات الترميز ورموز العناوين الآلية)؛ بيانات الطبعة المصدر غير مسجلة في OpenITI؛ لم يُراجَع شرعيًا.",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0751IbnQayyimJawziyya.KafiyaShafiya.ShamAY0034419-ara1",
    "n": 1,
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "ed": "1 مجلد"
   },
   {
    "key": "ibnqytibb",
@@ -1380,15 +1380,15 @@
   {
    "key": "ibnqytibyan",
    "cat": "ibnqy",
-   "name": "التبيان في أقسام القرآن",
-   "note": "نص OpenITI (النسخة الأولية المنظفة)؛ الملف 0751IbnQayyimJawziyya.TibyanFiAqsamQuran.JK000102-ara1",
+   "name": "التبيان في أقسام القرآن - الفكر",
+   "note": "ابن القيم الجوزية (ت 0751هـ) — OpenITI: 0751IbnQayyimJawziyya.TibyanFiAqsamQuran.ShamAY0034413-ara1",
    "flag": "",
-   "lic": "التبيان في أقسام القرآن - ابن قيم الجوزية (ت 751هـ) والنص في الملك العام؛ الملف: 0751IbnQayyimJawziyya.TibyanFiAqsamQuran.JK000102-ara1؛ النص الرقمي من مشروع OpenITI (المستودع OpenITI/RELEASE، الرمز cfc4157)؛ رخصة النص كما أقرّتها ترويسة ملف المصدر: CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/ (تحقق ١٠ ديسمبر ٢٠٢٦)؛ عُدِّل شكله فقط (أزيلت أرقام الصفحات وعلامات الترميز ورموز العناوين الآلية)؛ الطبعة المصدر: دار الفكر؛ حُذفت مقدمات المحقق والحواشي والفهارس في تنظيف OpenITI؛ لم يُراجَع شرعيًا.",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0751IbnQayyimJawziyya.TibyanFiAqsamQuran.ShamAY0034413-ara1",
    "n": 1,
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "ed": "1 مجلد"
   },
   {
    "key": "ibnqysabirin",
@@ -1405,28 +1405,28 @@
   {
    "key": "ibnqyhayara",
    "cat": "ibnqy",
-   "name": "هداية الحيارى في أجوبة اليهود والنصارى",
-   "note": "نص OpenITI (النسخة الأولية المنظفة)؛ الملف 0751IbnQayyimJawziyya.HidayatHayara.JK000089-ara1",
+   "name": "هداية الحيارى - الجامعة الإسلامية",
+   "note": "ابن القيم الجوزية (ت 0751هـ) — OpenITI: 0751IbnQayyimJawziyya.HidayatHayara.ShamAY0034429-ara1",
    "flag": "",
-   "lic": "هداية الحيارى في أجوبة اليهود والنصارى - ابن قيم الجوزية (ت 751هـ) والنص في الملك العام؛ الملف: 0751IbnQayyimJawziyya.HidayatHayara.JK000089-ara1؛ النص الرقمي من مشروع OpenITI (المستودع OpenITI/RELEASE، الرمز cfc4157)؛ رخصة النص كما أقرّتها ترويسة ملف المصدر: CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/ (تحقق ١٠ ديسمبر ٢٠٢٦)؛ عُدِّل شكله فقط (أزيلت أرقام الصفحات وعلامات الترميز ورموز العناوين الآلية)؛ الطبعة المصدر: الجامعة الإسلامية؛ حُذفت مقدمات المحقق والحواشي والفهارس في تنظيف OpenITI؛ لم يُراجَع شرعيًا.",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0751IbnQayyimJawziyya.HidayatHayara.ShamAY0034429-ara1",
    "n": 1,
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "ed": "1 مجلد"
   },
   {
    "key": "ibnqyturuq",
    "cat": "ibnqy",
-   "name": "الطرق الحكمية في السياسة الشرعية",
-   "note": "نص OpenITI (النسخة الأولية المنظفة)؛ الملف 0751IbnQayyimJawziyya.TuruqHukmiyya.JK000104-ara1",
+   "name": "الطرق الحكمية - مطبعة المدني",
+   "note": "ابن القيم الجوزية (ت 0751هـ) — OpenITI: 0751IbnQayyimJawziyya.TuruqHukmiyya.ShamAY0034418-ara1",
    "flag": "",
-   "lic": "الطرق الحكمية في السياسة الشرعية - ابن قيم الجوزية (ت 751هـ) والنص في الملك العام؛ الملف: 0751IbnQayyimJawziyya.TuruqHukmiyya.JK000104-ara1؛ النص الرقمي من مشروع OpenITI (المستودع OpenITI/RELEASE، الرمز cfc4157)؛ رخصة النص كما أقرّتها ترويسة ملف المصدر: CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/ (تحقق ١٠ ديسمبر ٢٠٢٦)؛ عُدِّل شكله فقط (أزيلت أرقام الصفحات وعلامات الترميز ورموز العناوين الآلية)؛ الطبعة المصدر: تحقيق: د. محمد جميل غازي، مطبعة المدني؛ حُذفت مقدمات المحقق والحواشي والفهارس في تنظيف OpenITI؛ لم يُراجَع شرعيًا.",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0751IbnQayyimJawziyya.TuruqHukmiyya.ShamAY0034418-ara1",
    "n": 1,
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "ed": "1 مجلد"
   },
   {
    "key": "ibnqyjala",
@@ -1445,14 +1445,14 @@
    "key": "ibnqyijtima",
    "cat": "ibnqy",
    "name": "اجتماع الجيوش الإسلامية على غزو المعطلة والجهمية",
-   "note": "نص OpenITI (النسخة الأولية المنظفة)؛ الملف 0751IbnQayyimJawziyya.IjtimacJuyush.JK000090-ara1",
+   "note": "ابن القيم الجوزية (ت 0751هـ) — OpenITI: 0751IbnQayyimJawziyya.IjtimacJuyush.JK000090-ara1",
    "flag": "",
-   "lic": "اجتماع الجيوش الإسلامية على غزو المعطلة والجهمية - ابن قيم الجوزية (ت 751هـ) والنص في الملك العام؛ الملف: 0751IbnQayyimJawziyya.IjtimacJuyush.JK000090-ara1؛ النص الرقمي من مشروع OpenITI (المستودع OpenITI/RELEASE، الرمز cfc4157)؛ رخصة النص كما أقرّتها ترويسة ملف المصدر: CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/ (تحقق ١٠ ديسمبر ٢٠٢٦)؛ عُدِّل شكله فقط (أزيلت أرقام الصفحات وعلامات الترميز ورموز العناوين الآلية)؛ الطبعة المصدر: دار الكتب العلمية، 1404 - 1984؛ حُذفت مقدمات المحقق والحواشي والفهارس في تنظيف OpenITI؛ لم يُراجَع شرعيًا.",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0751IbnQayyimJawziyya.IjtimacJuyush.JK000090-ara1",
    "n": 1,
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "ed": "1 مجلد"
   },
   {
    "key": "ibnqyhadi",
@@ -1470,93 +1470,93 @@
   {
    "key": "ibnqymanar",
    "cat": "ibnqy",
-   "name": "المنار المنيف في الصحيح والضعيف",
-   "note": "نص OpenITI (النسخة الأولية المنظفة)؛ الملف 0751IbnQayyimJawziyya.ManarMunif.JK000092-ara1",
+   "name": "المنار المنيف",
+   "note": "ابن القيم الجوزية (ت 0751هـ) — OpenITI: 0751IbnQayyimJawziyya.ManarMunif.JK000092-ara1",
    "flag": "",
-   "lic": "المنار المنيف في الصحيح والضعيف - ابن قيم الجوزية (ت 751هـ) والنص في الملك العام؛ الملف: 0751IbnQayyimJawziyya.ManarMunif.JK000092-ara1؛ النص الرقمي من مشروع OpenITI (المستودع OpenITI/RELEASE، الرمز cfc4157)؛ رخصة النص كما أقرّتها ترويسة ملف المصدر: CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/ (تحقق ١٠ ديسمبر ٢٠٢٦)؛ عُدِّل شكله فقط (أزيلت أرقام الصفحات وعلامات الترميز ورموز العناوين الآلية)؛ الطبعة المصدر: تحقيق: عبد الفتاح أبو غدة، مكتب المطبوعات الإسلامية، 1403 هـ؛ حُذفت مقدمات المحقق والحواشي والفهارس في تنظيف OpenITI؛ لم يُراجَع شرعيًا.",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0751IbnQayyimJawziyya.ManarMunif.JK000092-ara1",
    "n": 1,
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "ed": "1 مجلد"
   },
   {
    "key": "ibnqyfurus",
    "cat": "ibnqy",
    "name": "الفروسية",
-   "note": "نص OpenITI (النسخة الأولية المنظفة)؛ الملف 0751IbnQayyimJawziyya.Furusiyya.JK000106-ara1",
+   "note": "ابن القيم الجوزية (ت 0751هـ) — OpenITI: 0751IbnQayyimJawziyya.Furusiyya.JK000106-ara1",
    "flag": "",
-   "lic": "الفروسية - ابن قيم الجوزية (ت 751هـ) والنص في الملك العام؛ الملف: 0751IbnQayyimJawziyya.Furusiyya.JK000106-ara1؛ النص الرقمي من مشروع OpenITI (المستودع OpenITI/RELEASE، الرمز cfc4157)؛ رخصة النص كما أقرّتها ترويسة ملف المصدر: CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/ (تحقق ١٠ ديسمبر ٢٠٢٦)؛ عُدِّل شكله فقط (أزيلت أرقام الصفحات وعلامات الترميز ورموز العناوين الآلية)؛ الطبعة المصدر: تحقيق: مشهور بن حسن بن محمود بن سلمان، دار الأندلس، 1414 - 1993؛ حُذفت مقدمات المحقق والحواشي والفهارس في تنظيف OpenITI؛ لم يُراجَع شرعيًا.",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0751IbnQayyimJawziyya.Furusiyya.JK000106-ara1",
    "n": 1,
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "ed": "1 مجلد"
   },
   {
    "key": "ibnqysalat",
    "cat": "ibnqy",
    "name": "الصلاة وحكم تاركها وسياق صلاة النبي من حين كان يكبر إلى أن يفرغ منها",
-   "note": "نص OpenITI (النسخة الأولية المنظفة)؛ الملف 0751IbnQayyimJawziyya.Salat.JK000099-ara1",
+   "note": "ابن القيم الجوزية (ت 0751هـ) — OpenITI: 0751IbnQayyimJawziyya.Salat.JK000099-ara1",
    "flag": "",
-   "lic": "الصلاة وحكم تاركها وسياق صلاة النبي من حين كان يكبر إلى أن يفرغ منها - ابن قيم الجوزية (ت 751هـ) والنص في الملك العام؛ الملف: 0751IbnQayyimJawziyya.Salat.JK000099-ara1؛ النص الرقمي من مشروع OpenITI (المستودع OpenITI/RELEASE، الرمز cfc4157)؛ رخصة النص كما أقرّتها ترويسة ملف المصدر: CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/ (تحقق ١٠ ديسمبر ٢٠٢٦)؛ عُدِّل شكله فقط (أزيلت أرقام الصفحات وعلامات الترميز ورموز العناوين الآلية)؛ الطبعة المصدر: تحقيق: بسام عبد الوهاب الجابي، الجفان والجابي - دار ابن حزم، 1416 - 1996؛ حُذفت مقدمات المحقق والحواشي والفهارس في تنظيف OpenITI؛ لم يُراجَع شرعيًا.",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0751IbnQayyimJawziyya.Salat.JK000099-ara1",
    "n": 1,
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "ed": "1 مجلد"
   },
   {
    "key": "ibnqytafsir",
    "cat": "ibnqy",
    "name": "تفسير القرآن الكريم (ابن القيم)",
-   "note": "نص OpenITI (النسخة الأولية المنظفة)؛ الملف 0751IbnQayyimJawziyya.TafsirQuran.Shamela0023606-ara1",
+   "note": "ابن القيم الجوزية (ت 0751هـ) — OpenITI: 0751IbnQayyimJawziyya.TafsirQuran.Shamela0023606-ara1",
    "flag": "",
-   "lic": "تفسير القرآن الكريم (ابن القيم) - ابن قيم الجوزية (ت 751هـ) والنص في الملك العام؛ الملف: 0751IbnQayyimJawziyya.TafsirQuran.Shamela0023606-ara1؛ النص الرقمي من مشروع OpenITI (المستودع OpenITI/RELEASE، الرمز cfc4157)؛ رخصة النص كما أقرّتها ترويسة ملف المصدر: CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/ (تحقق ١٠ ديسمبر ٢٠٢٦)؛ عُدِّل شكله فقط (أزيلت أرقام الصفحات وعلامات الترميز ورموز العناوين الآلية)؛ الطبعة المصدر: تحقيق: مكتب الدراسات والبحوث العربية والإسلامية بإشراف الشيخ إبراهيم رمضان، دار ومكتبة الهلال - بيروت؛ حُذفت مقدمات المحقق والحواشي والفهارس في تنظيف OpenITI؛ لم يُراجَع شرعيًا.",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0751IbnQayyimJawziyya.TafsirQuran.Shamela0023606-ara1",
    "n": 1,
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "ed": "1 مجلد"
   },
   {
    "key": "ibnqysamac",
    "cat": "ibnqy",
    "name": "الكلام على مسألة السماع",
-   "note": "نص OpenITI (النسخة الأولية المنظفة)؛ الملف 0751IbnQayyimJawziyya.KalamCalaMasalatSamac.Sham19Y0018318-ara1",
+   "note": "ابن القيم الجوزية (ت 0751هـ) — OpenITI: 0751IbnQayyimJawziyya.KalamCalaMasalatSamac.Sham19Y0018318-ara1",
    "flag": "",
-   "lic": "الكلام على مسألة السماع - ابن قيم الجوزية (ت 751هـ) والنص في الملك العام؛ الملف: 0751IbnQayyimJawziyya.KalamCalaMasalatSamac.Sham19Y0018318-ara1؛ النص الرقمي من مشروع OpenITI (المستودع OpenITI/RELEASE، الرمز cfc4157)؛ رخصة النص كما أقرّتها ترويسة ملف المصدر: CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/ (تحقق ١٠ ديسمبر ٢٠٢٦)؛ عُدِّل شكله فقط (أزيلت أرقام الصفحات وعلامات الترميز ورموز العناوين الآلية)؛ بيانات الطبعة المصدر غير مسجلة في OpenITI؛ لم يُراجَع شرعيًا.",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0751IbnQayyimJawziyya.KalamCalaMasalatSamac.Sham19Y0018318-ara1",
    "n": 1,
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "ed": "1 مجلد"
   },
   {
    "key": "ibnqynaqd",
    "cat": "ibnqy",
-   "name": "نقد المنقول والمحك المميز بين المردود والمقبول",
-   "note": "نص OpenITI (النسخة الأولية المنظفة)؛ الملف 0751IbnQayyimJawziyya.NaqdManqul.JK000096-ara1",
+   "name": "نقد المنقول والمحك المميز بين المردود والمقبول - ط القادري",
+   "note": "ابن القيم الجوزية (ت 0751هـ) — OpenITI: 0751IbnQayyimJawziyya.NaqdManqul.ShamAY0034407-ara1",
    "flag": "",
-   "lic": "نقد المنقول والمحك المميز بين المردود والمقبول - ابن قيم الجوزية (ت 751هـ) والنص في الملك العام؛ الملف: 0751IbnQayyimJawziyya.NaqdManqul.JK000096-ara1؛ النص الرقمي من مشروع OpenITI (المستودع OpenITI/RELEASE، الرمز cfc4157)؛ رخصة النص كما أقرّتها ترويسة ملف المصدر: CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/ (تحقق ١٠ ديسمبر ٢٠٢٦)؛ عُدِّل شكله فقط (أزيلت أرقام الصفحات وعلامات الترميز ورموز العناوين الآلية)؛ الطبعة المصدر: تحقيق: حسن السماعي سويدان، دار القادري، 1411 - 1990؛ حُذفت مقدمات المحقق والحواشي والفهارس في تنظيف OpenITI؛ لم يُراجَع شرعيًا.",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0751IbnQayyimJawziyya.NaqdManqul.ShamAY0034407-ara1",
    "n": 1,
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "ed": "1 مجلد"
   },
   {
    "key": "ibnqyrafc",
    "cat": "ibnqy",
    "name": "رفع اليدين في الصلاة",
-   "note": "نص OpenITI (النسخة الأولية المنظفة)؛ الملف 0751IbnQayyimJawziyya.RafcYadaynFiSalat.ShamAY0038390-ara1",
+   "note": "ابن القيم الجوزية (ت 0751هـ) — OpenITI: 0751IbnQayyimJawziyya.RafcYadaynFiSalat.ShamAY0038390-ara1",
    "flag": "",
-   "lic": "رفع اليدين في الصلاة - ابن قيم الجوزية (ت 751هـ) والنص في الملك العام؛ الملف: 0751IbnQayyimJawziyya.RafcYadaynFiSalat.ShamAY0038390-ara1؛ النص الرقمي من مشروع OpenITI (المستودع OpenITI/RELEASE، الرمز cfc4157)؛ رخصة النص كما أقرّتها ترويسة ملف المصدر: CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/ (تحقق ١٠ ديسمبر ٢٠٢٦)؛ عُدِّل شكله فقط (أزيلت أرقام الصفحات وعلامات الترميز ورموز العناوين الآلية)؛ بيانات الطبعة المصدر غير مسجلة في OpenITI؛ لم يُراجَع شرعيًا.",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0751IbnQayyimJawziyya.RafcYadaynFiSalat.ShamAY0038390-ara1",
    "n": 1,
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "ed": "1 مجلد"
   },
   {
    "key": "ibnqytabuk",
@@ -1575,33 +1575,33 @@
    "key": "ibnqyamthal",
    "cat": "ibnqy",
    "name": "الأمثال في القرآن الكريم",
-   "note": "نص OpenITI (النسخة الأولية المنظفة)؛ الملف 0751IbnQayyimJawziyya.AmthalFiQuran.JK000869-ara1",
+   "note": "ابن القيم الجوزية (ت 0751هـ) — OpenITI: 0751IbnQayyimJawziyya.AmthalFiQuran.JK000869-ara1",
    "flag": "",
-   "lic": "الأمثال في القرآن الكريم - ابن قيم الجوزية (ت 751هـ) والنص في الملك العام؛ الملف: 0751IbnQayyimJawziyya.AmthalFiQuran.JK000869-ara1؛ النص الرقمي من مشروع OpenITI (المستودع OpenITI/RELEASE، الرمز cfc4157)؛ رخصة النص كما أقرّتها ترويسة ملف المصدر: CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/ (تحقق ١٠ ديسمبر ٢٠٢٦)؛ عُدِّل شكله فقط (أزيلت أرقام الصفحات وعلامات الترميز ورموز العناوين الآلية)؛ الطبعة المصدر: تحقيق: إبراهيم محمد، مكتبة الصحابة، 1406؛ حُذفت مقدمات المحقق والحواشي والفهارس في تنظيف OpenITI؛ لم يُراجَع شرعيًا.",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0751IbnQayyimJawziyya.AmthalFiQuran.JK000869-ara1",
    "n": 1,
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "ed": "1 مجلد"
   },
   {
    "key": "ibnqyasrar",
    "cat": "ibnqy",
    "name": "أسرار الصلاة",
-   "note": "نص OpenITI (النسخة الأولية المنظفة)؛ الملف 0751IbnQayyimJawziyya.AsrarSalat.ShamAY0034431-ara1",
+   "note": "ابن القيم الجوزية (ت 0751هـ) — OpenITI: 0751IbnQayyimJawziyya.AsrarSalat.ShamAY0034431-ara1",
    "flag": "",
-   "lic": "أسرار الصلاة - ابن قيم الجوزية (ت 751هـ) والنص في الملك العام؛ الملف: 0751IbnQayyimJawziyya.AsrarSalat.ShamAY0034431-ara1؛ النص الرقمي من مشروع OpenITI (المستودع OpenITI/RELEASE، الرمز cfc4157)؛ رخصة النص كما أقرّتها ترويسة ملف المصدر: CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/ (تحقق ١٠ ديسمبر ٢٠٢٦)؛ عُدِّل شكله فقط (أزيلت أرقام الصفحات وعلامات الترميز ورموز العناوين الآلية)؛ بيانات الطبعة المصدر غير مسجلة في OpenITI؛ لم يُراجَع شرعيًا.",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0751IbnQayyimJawziyya.AsrarSalat.ShamAY0034431-ara1",
    "n": 1,
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "ed": "1 مجلد"
   },
   {
    "key": "ibnqyfawhad",
    "cat": "ibnqy",
    "name": "الفوائد الحديثية",
-   "note": "نص OpenITI (النسخة الأولية المنظفة)؛ الملف 0751IbnQayyimJawziyya.FawaidHadithiyya.ShamAY0034405-ara1",
+   "note": "«الفوائد الحديثية» مش موجود في أي مصدر رقمي متاح (فُحصت ١٤٬١٠٧ نسخة)",
    "flag": "",
    "lic": "الفوائد الحديثية - ابن قيم الجوزية (ت 751هـ) والنص في الملك العام؛ الملف: 0751IbnQayyimJawziyya.FawaidHadithiyya.ShamAY0034405-ara1؛ النص الرقمي من مشروع OpenITI (المستودع OpenITI/RELEASE، الرمز cfc4157)؛ رخصة النص كما أقرّتها ترويسة ملف المصدر: CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/ (تحقق ١٠ ديسمبر ٢٠٢٦)؛ عُدِّل شكله فقط (أزيلت أرقام الصفحات وعلامات الترميز ورموز العناوين الآلية)؛ بيانات الطبعة المصدر غير مسجلة في OpenITI؛ لم يُراجَع شرعيًا.",
    "n": 1,
@@ -1614,79 +1614,79 @@
    "key": "ibnqymunaf",
    "cat": "ibnqy",
    "name": "صفات المنافقين",
-   "note": "نص OpenITI (النسخة الأولية المنظفة)؛ الملف 0751IbnQayyimJawziyya.SifatMunafiqin.Shamela0030842-ara1",
+   "note": "ابن القيم الجوزية (ت 0751هـ) — OpenITI: 0751IbnQayyimJawziyya.SifatMunafiqin.Shamela0030842-ara1",
    "flag": "",
-   "lic": "صفات المنافقين - ابن قيم الجوزية (ت 751هـ) والنص في الملك العام؛ الملف: 0751IbnQayyimJawziyya.SifatMunafiqin.Shamela0030842-ara1؛ النص الرقمي من مشروع OpenITI (المستودع OpenITI/RELEASE، الرمز cfc4157)؛ رخصة النص كما أقرّتها ترويسة ملف المصدر: CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/ (تحقق ١٠ ديسمبر ٢٠٢٦)؛ عُدِّل شكله فقط (أزيلت أرقام الصفحات وعلامات الترميز ورموز العناوين الآلية)؛ الطبعة المصدر: الكتاب منشور على موقع وزارة الأوقاف السعودية بدون بيانات، 1410 هـ؛ حُذفت مقدمات المحقق والحواشي والفهارس في تنظيف OpenITI؛ لم يُراجَع شرعيًا.",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0751IbnQayyimJawziyya.SifatMunafiqin.Shamela0030842-ara1",
    "n": 1,
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "ed": "1 مجلد"
   },
   {
    "key": "ibnqyasma",
    "cat": "ibnqy",
-   "name": "أسماء مؤلفات شيخ الإسلام ابن تيمية",
-   "note": "نص OpenITI (النسخة الأولية المنظفة)؛ الملف 0751IbnQayyimJawziyya.AsmaMuallafatIbnTaymiya.JK000093-ara1",
+   "name": "مؤلفات ابن تيمية",
+   "note": "ابن القيم الجوزية (ت 0751هـ) — OpenITI: 0751IbnQayyimJawziyya.AsmaMuallafatIbnTaymiya.JK000093-ara1",
    "flag": "",
-   "lic": "أسماء مؤلفات شيخ الإسلام ابن تيمية - ابن قيم الجوزية (ت 751هـ) والنص في الملك العام؛ الملف: 0751IbnQayyimJawziyya.AsmaMuallafatIbnTaymiya.JK000093-ara1؛ النص الرقمي من مشروع OpenITI (المستودع OpenITI/RELEASE، الرمز cfc4157)؛ رخصة النص كما أقرّتها ترويسة ملف المصدر: CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/ (تحقق ١٠ ديسمبر ٢٠٢٦)؛ عُدِّل شكله فقط (أزيلت أرقام الصفحات وعلامات الترميز ورموز العناوين الآلية)؛ الطبعة المصدر: تحقيق: د. صلاح الدين المنجد، دار الكتاب الجديد، 1403 - 1983؛ حُذفت مقدمات المحقق والحواشي والفهارس في تنظيف OpenITI؛ لم يُراجَع شرعيًا.",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0751IbnQayyimJawziyya.AsmaMuallafatIbnTaymiya.JK000093-ara1",
    "n": 1,
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "ed": "1 مجلد"
   },
   {
    "key": "ibnqyhamd",
    "cat": "ibnqy",
    "name": "جواب في صيغ الحمد",
-   "note": "نص OpenITI (النسخة الأولية المنظفة)؛ الملف 0751IbnQayyimJawziyya.JawabFiSiyaghHamd.JK000059-ara1",
+   "note": "ابن القيم الجوزية (ت 0751هـ) — OpenITI: 0751IbnQayyimJawziyya.JawabFiSiyaghHamd.Shamela0006841-ara1",
    "flag": "",
-   "lic": "جواب في صيغ الحمد - ابن قيم الجوزية (ت 751هـ) والنص في الملك العام؛ الملف: 0751IbnQayyimJawziyya.JawabFiSiyaghHamd.JK000059-ara1؛ النص الرقمي من مشروع OpenITI (المستودع OpenITI/RELEASE، الرمز cfc4157)؛ رخصة النص كما أقرّتها ترويسة ملف المصدر: CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/ (تحقق ١٠ ديسمبر ٢٠٢٦)؛ عُدِّل شكله فقط (أزيلت أرقام الصفحات وعلامات الترميز ورموز العناوين الآلية)؛ الطبعة المصدر: تحقيق: محمد بن إبراهيم السعران، دار العاصمة، 1415؛ حُذفت مقدمات المحقق والحواشي والفهارس في تنظيف OpenITI؛ لم يُراجَع شرعيًا.",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0751IbnQayyimJawziyya.JawabFiSiyaghHamd.Shamela0006841-ara1",
    "n": 1,
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "ed": "1 مجلد"
   },
   {
    "key": "ibnqyfutya",
    "cat": "ibnqy",
-   "name": "فتيا في صيغة الحمد",
-   "note": "نص OpenITI (النسخة الأولية المنظفة)؛ الملف 0751IbnQayyimJawziyya.FutyaFiSighatHamd.ShamAY0038346-ara1",
+   "name": "فتيا في صيغة الحمد - ت البطاطي ط عالم الفوائد",
+   "note": "ابن القيم الجوزية (ت 0751هـ) — OpenITI: 0751IbnQayyimJawziyya.FutyaFiSighatHamd.ShamAY0038346-ara1",
    "flag": "",
-   "lic": "فتيا في صيغة الحمد - ابن قيم الجوزية (ت 751هـ) والنص في الملك العام؛ الملف: 0751IbnQayyimJawziyya.FutyaFiSighatHamd.ShamAY0038346-ara1؛ النص الرقمي من مشروع OpenITI (المستودع OpenITI/RELEASE، الرمز cfc4157)؛ رخصة النص كما أقرّتها ترويسة ملف المصدر: CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/ (تحقق ١٠ ديسمبر ٢٠٢٦)؛ عُدِّل شكله فقط (أزيلت أرقام الصفحات وعلامات الترميز ورموز العناوين الآلية)؛ بيانات الطبعة المصدر غير مسجلة في OpenITI؛ لم يُراجَع شرعيًا.",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0751IbnQayyimJawziyya.FutyaFiSighatHamd.ShamAY0038346-ara1",
    "n": 1,
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "ed": "1 مجلد"
   },
   {
    "key": "ibnqyikhwan",
    "cat": "ibnqy",
    "name": "رسالة ابن القيم إلى أحد إخوانه",
-   "note": "نص OpenITI (النسخة الأولية المنظفة)؛ الملف 0751IbnQayyimJawziyya.RisalaIlaAhadIkhwan.JK001063-ara1",
+   "note": "ابن القيم الجوزية (ت 0751هـ) — OpenITI: 0751IbnQayyimJawziyya.RisalaIlaAhadIkhwan.ShamAY0038350-ara1",
    "flag": "",
-   "lic": "رسالة ابن القيم إلى أحد إخوانه - ابن قيم الجوزية (ت 751هـ) والنص في الملك العام؛ الملف: 0751IbnQayyimJawziyya.RisalaIlaAhadIkhwan.JK001063-ara1؛ النص الرقمي من مشروع OpenITI (المستودع OpenITI/RELEASE، الرمز cfc4157)؛ رخصة النص كما أقرّتها ترويسة ملف المصدر: CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/ (تحقق ١٠ ديسمبر ٢٠٢٦)؛ عُدِّل شكله فقط (أزيلت أرقام الصفحات وعلامات الترميز ورموز العناوين الآلية)؛ الطبعة المصدر: تحقيق: عبد الله بن محمد المديفر، مطابع الشرق الأوسط، 1420هـ؛ حُذفت مقدمات المحقق والحواشي والفهارس في تنظيف OpenITI؛ لم يُراجَع شرعيًا.",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0751IbnQayyimJawziyya.RisalaIlaAhadIkhwan.ShamAY0038350-ara1",
    "n": 1,
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "ed": "1 مجلد"
   },
   {
    "key": "ibnqyjalila",
    "cat": "ibnqy",
    "name": "فائدة جليلة في قواعد الأسماء الحسنى",
-   "note": "نص OpenITI (النسخة الأولية المنظفة)؛ الملف 0751IbnQayyimJawziyya.FaidaJalila.Shamela0011329-ara1",
+   "note": "ابن القيم الجوزية (ت 0751هـ) — OpenITI: 0751IbnQayyimJawziyya.FaidaJalila.Shamela0011329-ara1",
    "flag": "",
-   "lic": "فائدة جليلة في قواعد الأسماء الحسنى - ابن قيم الجوزية (ت 751هـ) والنص في الملك العام؛ الملف: 0751IbnQayyimJawziyya.FaidaJalila.Shamela0011329-ara1؛ النص الرقمي من مشروع OpenITI (المستودع OpenITI/RELEASE، الرمز cfc4157)؛ رخصة النص كما أقرّتها ترويسة ملف المصدر: CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/ (تحقق ١٠ ديسمبر ٢٠٢٦)؛ عُدِّل شكله فقط (أزيلت أرقام الصفحات وعلامات الترميز ورموز العناوين الآلية)؛ الطبعة المصدر: تحقيق: عبد الرزاق بن عبد المحسن البدر، غراس، الكويت؛ حُذفت مقدمات المحقق والحواشي والفهارس في تنظيف OpenITI؛ لم يُراجَع شرعيًا.",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0751IbnQayyimJawziyya.FaidaJalila.Shamela0011329-ara1",
    "n": 1,
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "ed": "1 مجلد"
   },
   {
    "key": "mishk",
