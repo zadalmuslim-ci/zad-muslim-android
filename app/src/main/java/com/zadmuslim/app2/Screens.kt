@@ -377,7 +377,10 @@ object Registry {
             // 2026-12-12 (طلب محمد، `hifzHide`): «مصحف يتكيّف مع حفظك» — الآيات المعلّمة تظهر والباقي يتخفي.
             // التعليم بيتخزّن لكل سورة في المخزن المشفّر؛ صفر شبكة وصفر صلاحية.
             // @feature hifzHide | مصحف يتكيّف مع حفظك | core/src/main/kotlin/zadcore/HifzHide.kt::fun hideMask | app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hifzHide" | wired | الآيات اللي حفظتها تظهر والباقي مخفي وراء ضغطة — التعليم محلي مشفّر
-            ScreenDef("hifzHide", "مصحف يتكيّف مع حفظك", { HIFZ_HIDE_TITLE }) { ZadGlassPage { HifzHideScreen() } },
+            ScreenDef("hifzHide", "مصحف يتكيّف مع حفظك", { HIFZ_HIDE_TITLE }) {
+                // 2026-12-13: السورة من `Nav.arg` (زرار «مصحف يراعي حالتك» في شاشة السورة)، والافتراضي ٦٧.
+                ZadGlassPage { HifzHideScreen(surah = Nav.arg.takeIf { it in 1..114 } ?: 67) }
+            },
             // 2026-12-11: بروب حالة معلنة بدل نص ثابت: «لسه مفيش خطة» (khatma_empty) أو «ورد النهاردة»
             // (khatma_portion_head) — الاتنين مطبوعين على الشاشة، فالتست بيمسك إن الشاشة بتعرض حالتها.
             ScreenDef("khatma", "خطة الختمة", {

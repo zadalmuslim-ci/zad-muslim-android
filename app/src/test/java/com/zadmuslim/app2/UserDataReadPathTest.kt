@@ -21,7 +21,26 @@ class UserDataReadPathTest {
     private val dir = File("src/main/java/com/zadmuslim/app2")
 
     /** المعرّفات اللي اتوصلت فعلًا — الموجة ١، الدفعة ١. */
-    private val wired = setOf("tracker", "salahLog", "sadaqa", "silat", "niyyat")
+    private val wired = setOf(
+        // الدفعة ١
+        "tracker", "salahLog", "sadaqa", "silat", "niyyat",
+        // الدفعة ٢
+        "goals", "b3Prio", "program", "dates", "health",
+        // الدفعة ٣
+        "notes", "journal", "ideas", "noteTags", "plans",
+        // الدفعة ٤
+        "hcards", "cards", "marks", "highs", "myGloss",
+        // الدفعة ٥
+        "tadabburLog", "imgindex144", "expenses", "debts", "contacts",
+        // الدفعة ٦
+        "b20Ibadah", "b20Sadaqa", "duanames", "b3Dead", "b20Countdown",
+        // الدفعة ٧
+        "b2QuoteCard", "b3Cert", "b3Shared", "b3Teacher", "b8Quote",
+        // الدفعة ٨
+        "iweek", "lifeChart", "spiritDash", "timetrack", "b20Shop",
+        // الدفعة ٩
+        "ahMarks", "b10vnote", "fontarch", "sharecodes",
+    )
 
     /** ملفات القوالب: بتعرض وبتخزن، ومش دليل توصيل. */
     private val templateFiles = setOf("UserData.kt", "UserDataScreens.kt", "UserDataDigest.kt")
@@ -72,6 +91,13 @@ class UserDataReadPathTest {
         assertEquals(0, UserDataDigest.streakOf(emptyList(), 10))
     }
 
+    @Test fun theNextUpcomingSkipsPastAndUndated() {
+        val rows = listOf(UDRow("ماضي", "", 5), UDRow("مش مختوم", "", 0), UDRow("بعد بكرة", "", 12), UDRow("النهاردة", "", 10))
+        assertEquals("النهاردة", UserDataDigest.nextUpcomingOf(rows, 10)?.title)
+        assertEquals("بعد بكرة", UserDataDigest.nextUpcomingOf(rows, 11)?.title)
+        assertEquals(null, UserDataDigest.nextUpcomingOf(rows, 13))
+    }
+
     @Test fun sinceDaysCountsInsideTheWindowOnly() {
         val rows = listOf(1L, 7L, 10L).map { UDRow("x", "", it) }
         assertEquals(2, UserDataDigest.sinceDaysOf(rows, 7, 10))
@@ -80,7 +106,7 @@ class UserDataReadPathTest {
     }
 
     companion object {
-        /** السقف: ٦٤ شاشة بيانات − ٥ موصولة. بينزل مع كل دفعة، ومينفعش يطلع. */
-        const val BASELINE_UNWIRED = 59
+        /** السقف: شاشات بيانات المستخدم − الموصول. بينزل مع كل دفعة، ومينفعش يطلع. */
+        const val BASELINE_UNWIRED = 18
     }
 }

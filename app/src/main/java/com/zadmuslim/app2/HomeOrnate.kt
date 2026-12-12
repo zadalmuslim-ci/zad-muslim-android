@@ -157,6 +157,9 @@ fun HomeOrnateScreen(modifier: Modifier = Modifier) {
             item(key = "now") { OrnateNowLine(now) }
             item(key = "times") { OrnateTimesRow(times, next?.first) }
             item(key = "cards") { OrnateCards() }
+            // 2026-12-13 (توصيل — الموجة ١): أهدافي · أولويات النهاردة · برنامجي اليومي · آخر قيد صحي.
+            // الأربعة كانوا بيتخزنوا ومحدش بيقراهم؛ اللوحة هنا هي القارئ، والضغط يفتح الشاشة نفسها.
+            item(key = "board") { OrnateDailyBoard() }
             item(key = "feelings") { OrnateFeelingsRow() }
             // 2026-12-12: تحت التلات كروت وفوق كارت الموقع. مفيش موضع ⇒ مفيش عنصر.
             val resume = ornateResume()
@@ -587,6 +590,50 @@ private fun OrnateCards() {
         OrnateCard("المصحف", Modifier.weight(1f)) { Nav.go("mushaf", 1) }
         OrnateCard("القبلة", Modifier.weight(1f)) { Nav.go("qibla", 1) }
         OrnateCard("الأذكار", Modifier.weight(1f)) { Nav.go("azkar", 1) }
+    }
+}
+
+/** لوحة اليوم: أربعة أسطر، كل سطر بيقرا من مخزن المستخدم ويفتح شاشته. */
+@Composable
+private fun OrnateDailyBoard() {
+    val goals = UserDataDigest.count("goals")
+    val prio = UserDataDigest.today("b3Prio")
+    val program = UserDataDigest.count("program")
+    val health = UserDataDigest.last("health")
+    Column(
+        Modifier.fillMaxWidth().padding(top = dpx(DesignTokens.SPACE[4].toFloat())),
+        verticalArrangement = Arrangement.spacedBy(dpx(DesignTokens.SPACE[2].toFloat())),
+    ) {
+        BoardRow("أهدافي", ar(goals) + " هدف", "board_goals") { Nav.go("goals", 1) }
+        BoardRow("أولويات النهاردة", ar(prio), "board_prio") { Nav.go("b3Prio", 1) }
+        BoardRow("برنامجي اليومي", ar(program) + " بند", "board_program") { Nav.go("program", 1) }
+        BoardRow("آخر قيد صحي", health?.title ?: "مفيش قيد", "board_health") { Nav.go("health", 1) }
+    }
+}
+
+@Composable
+private fun BoardRow(label: String, value: String, tag: String, onOpen: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth()
+            .border(
+                dpx(DesignTokens.HAIRLINE_THICK_DP),
+                GOLD.copy(alpha = 0.45f),
+                RoundedCornerShape(dpx(DesignTokens.SPACE[2].toFloat())),
+            )
+            .background(CARD_NAVY.copy(alpha = 0.45f), RoundedCornerShape(dpx(DesignTokens.SPACE[2].toFloat())))
+            .zadClickable { onOpen() }
+            .padding(horizontal = dpx(DesignTokens.SPACE[3].toFloat()), vertical = dpx(DesignTokens.SPACE[2].toFloat()))
+            .testTag(tag),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, color = CREAM, fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.LABEL)))
+        Spacer(Modifier.weight(1f))
+        Text(
+            value,
+            color = GOLD_LIGHT,
+            fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.LABEL)),
+            maxLines = 1,
+        )
     }
 }
 

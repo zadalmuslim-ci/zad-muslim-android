@@ -28,6 +28,9 @@ object UserDataDigest {
 
     fun sinceDays(id: String, days: Int, today: Long): Int = sinceDaysOf(UserData.rows(id), days, today)
 
+    /** أقرب قيد مختوم بتاريخه من النهاردة وطالع (مناسبات · مواعيد). */
+    fun nextUpcoming(id: String, today: Long): UDRow? = nextUpcomingOf(UserData.rows(id), today)
+
     // ---------------------------------------------------------------- نقي (JVM)
 
     /** عدد القيود المختومة باليوم ده. اليوم صفر معناه «مش مختوم»، فمش بيتحسب يومًا. */
@@ -50,6 +53,12 @@ object UserDataDigest {
         var n = 0
         while (days.contains(start)) { n++; start-- }
         return n
+    }
+
+    /** أقرب قيد يومه النهاردة أو بعده. صفر = مش مختوم، فمش بيتحسب موعدًا. */
+    fun nextUpcomingOf(rows: List<UDRow>, today: Long): UDRow? {
+        if (today <= 0L) return null
+        return rows.filter { it.day >= today }.minByOrNull { it.day }
     }
 
     /** عدد الأيام اللي فيها قيد خلال آخر [days] يوم (شاملة النهاردة). */

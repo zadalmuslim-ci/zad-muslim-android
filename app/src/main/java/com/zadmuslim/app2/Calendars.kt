@@ -280,6 +280,22 @@ fun CalendarsScreen(tag: String = "calendars", today: LocalDate = AppClock.grego
                 )
             }
         }
+        // 2026-12-13 (توصيل): «دفتر المناسبات» كان بيتخزن ومحدش بيقراه — أقرب مناسبة منه تظهر هنا.
+        val occasion = remember { UserDataDigest.nextUpcoming("dates", today.toEpochDay()) }
+        if (occasion != null) item(key = "dates") {
+            Column(Modifier.fillMaxWidth().padding(top = dpx(ZadIdentity.space(3)))) {
+                Text(
+                    "أقرب مناسبة في دفترك",
+                    style = ZadStyle(ZadIdentity.Role.TITLE, d),
+                    modifier = Modifier.testTag("${tag}_dates_h"),
+                )
+                ListItem(
+                    headlineContent = { Text(occasion.title) },
+                    supportingContent = { Text(arDigits("بعد " + (occasion.day - today.toEpochDay()) + " يوم")) },
+                    modifier = Modifier.testTag("${tag}_dates_next"),
+                )
+            }
+        }
         // 2026-12-13 (توصيل): «المناسبات الهجرية» كانت بتتخزن ومحدش بيقراها — العدد يظهر جنب التقويم.
         item(key = "countdown") {
             val occasions = remember { UserDataDigest.count("b20Countdown") }
