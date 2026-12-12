@@ -135,7 +135,10 @@ jobs:
           # تركيبة تست منفصلة، وبعد ما النشاط بيقوم بيسيب جذر Compose تاني، فـ`onRoot()` بيلاقي جذرين
           # و`captureRegionToImage` بيستنى رسم مش بيحصل ⇒ صفر لقطة. اللي بيرسم فعلًا `VisualCoverageTest`:
           # نشاط واحد + رسم `decorView` على Bitmap. تسجيل المراجع (`-Dgolden.record=1`) ممنوع في الـCI.
+          # 2026-12-12: لقطات الودجت (RemoteViews → Bitmap) بتتشغّل هنا كمان. `ZadShotsTest` بيرسم
+          # `decorView` — شاشات التطبيق بس، مش ودجت — فودجت بلا لقطة كان بند «شغال ومش مقيس».
           gradle :app:testDebugUnitTest --tests '*VisualCoverageTest*' \
+            --tests '*WidgetIqamaShotTest*' --tests '*RamadanWidgetShotTest*' \
             -PtestHeap=1500m -PtestTimeoutMin=30 \
             --no-daemon --stacktrace 2>&1 | tee "$RUNNER_TEMP/shots.log"
           rc=${PIPESTATUS[0]}
