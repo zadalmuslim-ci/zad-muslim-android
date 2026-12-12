@@ -1382,6 +1382,8 @@ def build(base):
     # الكاناري لازم يلاقي الملف موجود، مش يزرعه هو.
     _plant_file(base, "app/src/main/java/com/zadmuslim/app2/SelfCheckScreen.kt",
                 CLEAN["SelfCheckScreen.kt"])
+    # G144: الجرد بيتولّد **بعد** كل الشاشات المصنوعة، وإلا بيلاقي الشجرة فاضية.
+    _plant_feature_registry(base)
     # 2026-12-12: علامة الشجرة المصنوعة — بيها بس FIXTURE_NA بيحوّل FAIL→N/A.
     # قبل المانيفست، وإلا المانيفست يطلع ناقص ملف ويبقى G58 أحمر بسببنا.
     open(os.path.join(base, SYNTHETIC_MARK), "w", encoding="utf-8").write(
@@ -7300,13 +7302,198 @@ CANARY["G137"] = ("__edit__", [("tools/IDX_PARTS_BASELINE.tsv",
                                "count\tout_of_range\t586", "count\tout_of_range\t100")])
 
 import gate_topic_pages as _gtp
-GATES.append(("G144", "صفحة السورة: ١١٤/١١٤ بآياتها وتفسيرها بمصدره و٤–٦ أفرع", _gtp.gate_topic_pages))
+GATES.append(("G145", "صفحة السورة: ١١٤/١١٤ بآياتها وتفسيرها بمصدره و٤–٦ أفرع", _gtp.gate_topic_pages))
+
+# 2026-12-12 (قرار main): التاج اتكتب `testTag(tag + "_share")` والبوابة بتدوّر على `cs_share`
+# ⇒ «دليل ميت» على ميزة حيّة. أي مقارنة نص حرفي في كوتلن ممكن تتغش بالتجميع.
+import gate_no_composed_tags as _g146
+GATES.append(("G146", "صفر نص حرفي متجمّع في تاج/مسار (بوابة بتقارن نص حرفي لازم تلاقيه)", _g146.gate_no_composed_tags))
+CANARY["G146"] = ("__files__", [
+    ("app/src/main/java/pkg/T.kt",
+     "package pkg\nval t = testTag(\"a\" + \"b\")\n"),
+])
 # صفر تفسير مشحون ⇒ كل فرع بلا مصدر ⇒ FAIL · خريطة سورة ناقصة ⇒ ١١٣ من ١١٤ ⇒ FAIL ·
 # عدد آيات السورة مش مطابق لآياتها في المصحف ⇒ FAIL. (سطر واحد مقصود: G108 بيقرا
 # `("اسم", "نص")` اللي في أول سطر بـ٤ مسافات كأنه تسجيل بوابة، فالشكل ده مش بيتلخبط.)
-CANARY["G144"] = [("__topicpages__", "no_tafsir"), ("__topicpages__", "missing_map"), ("__topicpages__", "total_mismatch")]
+CANARY["G145"] = [("__topicpages__", "no_tafsir"), ("__topicpages__", "missing_map"), ("__topicpages__", "total_mismatch")]
 
 
+
+
+FEATURE_REGISTRY = "tools/feature_registry.tsv"
+FEATURE_STATES = ("wired", "partial", "missing", "queued", "owed", "unavailable", "screen")
+
+
+def _plant_feature_registry(base):
+    """الشجرة المصنوعة: بروب حيّ واحد + ملف طلبات فاضي + المولّد نفسه، وبعدها الجرد مولَّد.
+
+    الجرد مش بيتكتب بالإيد — ولا هنا كمان. بنشغّل نفس السكربت اللي في الريبو.
+    """
+    _plant_file(base, "tools/feature_probes.tsv",
+                "# feature\tcode\tevidence\treach\tstate\tnote\n"
+                "ميزة مصنوعة\tcanary\tapp/src/main/java/pkg/Screens.kt::ScreenDef(\""
+                "\tapp/src/main/java/pkg/Screens.kt::ScreenDef(\"\twired\tصناعي\n")
+    _plant_file(base, "tools/requested_features.tsv",
+                "# feature\tcode\tstate\towner\tdue\tnote\n")
+    _src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gen_feature_registry.py")
+    if os.path.isfile(_src):
+        open(os.path.join(base, "tools", "gen_feature_registry.py"), "w",
+             encoding="utf-8").write(open(_src, encoding="utf-8").read())
+    _got, _why = _g144_gen(base)
+    if _got is not None:
+        _plant_file(base, FEATURE_REGISTRY, _got[2])
+
+
+def _fw_alive(root, spec):
+    """(حي؟، سبب) لمواصفة `<path>::<نص حرفي>`. '-' معناها مفيش دليل."""
+    if spec == "-":
+        return False, "مفيش دليل"
+    if "::" not in spec:
+        return False, "مواصفة غلط (لازم path::pattern): " + spec[:60]
+    path, pat = spec.split("::", 1)
+    fp = os.path.join(root, path.replace("/", os.sep))
+    if not os.path.isfile(fp):
+        return False, "ملف مش موجود: " + path
+    try:
+        txt = open(fp, encoding="utf-8").read()
+    except Exception as e:
+        return False, "ملف مش مقروء: " + path + " (" + type(e).__name__ + ")"
+    if pat not in txt:
+        return False, "النمط راح من " + os.path.basename(path) + ": " + pat[:50]
+    return True, ""
+
+
+
+
+def _g144_gen(root):
+    """بيحمّل المولّد من الشجرة اللي بنقيسها (مش نسخة مخزّنة) ويطلّع (rows, info, text)."""
+    p = os.path.join(root, "tools", "gen_feature_registry.py")
+    if not os.path.isfile(p):
+        return None, "tools/gen_feature_registry.py مش موجود — الجرد بيتولّد منه، مش بيتكتب بالإيد"
+    ns = {"__name__": "gen_feature_registry"}
+    try:
+        exec(compile(open(p, encoding="utf-8").read(), p, "exec"), ns)
+    except Exception as e:
+        return None, "المولّد واقع: " + type(e).__name__ + ": " + str(e)[:90]
+    if "build_rows" not in ns or "render" not in ns:
+        return None, "المولّد ناقص: build_rows/render مش موجودين"
+    try:
+        rows, info = ns["build_rows"](root)
+        text = ns["render"](rows)
+    except Exception as e:
+        return None, "المولّد وقع وهو بيبني الجرد: " + type(e).__name__ + ": " + str(e)[:90]
+    return (rows, info, text), ""
+
+
+def _g144(root):
+    got, why = _g144_gen(root)
+    if got is None:
+        return False, why
+    rows, info, text = got
+
+    # (٠) أكتر من Screens.kt = قراءة ناقصة لو سكتنا. نقول ونفشل، مش نقرا واحد ونسكت.
+    if len(info["screens_files"]) > 1:
+        return False, ("أكتر من Screens.kt (" + str(len(info["screens_files"])) + "): "
+                       + " · ".join(info["screens_files"][:4])
+                       + " — لازم ملف واحد، وإلا الجرد بيعدّ نص الشاشات")
+
+    vis = set(info.get("visible") or [])
+
+    # (١) اللي مكتوب بالإيد: كل طلب لازم يكون له مالك وميعاد (owed) أو سبب (missing) — بأي صياغة.
+    req_bad = []
+    req_p = os.path.join(root, "tools", "requested_features.tsv")
+    if os.path.isfile(req_p):
+        for ln in open(req_p, encoding="utf-8"):
+            ln = ln.rstrip("\n")
+            if not ln.strip() or ln.startswith("#"):
+                continue
+            c = ln.split("\t")
+            if len(c) < 6:
+                req_bad.append("صف ناقص: " + ln[:40])
+                continue
+            feat, code, state, owner, due, note = c[:6]
+            if state == "owed" and (not owner.strip() or not due.strip()):
+                req_bad.append(feat + " (مأمور بلا مالك أو ميعاد)")
+            if state == "missing" and not note.strip():
+                req_bad.append(feat + " (ناقص بلا سبب مكتوب)")
+
+    # (٢) كل صف: الحالة معروفة، والدليل حيّ، والمدخل حيّ.
+    dead, unreached, undocumented = [], [], []
+    counts = {k: 0 for k in FEATURE_STATES}
+    for feat, code, ev, reach, state, note in rows:
+        if state not in FEATURE_STATES:
+            return False, "حالة مش معروفة «" + state + "» في: " + feat
+        counts[state] += 1
+        if state == "screen":
+            continue
+        if state in ("owed", "unavailable", "missing"):
+            # التلاتة دول صفر دليل بالتعريف، والمدخل لازم يكون فعلًا مش ظاهر للمستخدم.
+            if ev != "-" or reach != "-":
+                dead.append(feat + " (" + state + " وليه دليل)")
+            if not note.strip():
+                undocumented.append(feat + " (" + state + " بلا سبب مكتوب)")
+            if code != "-" and code in vis:
+                dead.append(feat + " (" + state + " و" + code + " ظاهر للمستخدم)")
+            continue
+        if state == "queued":
+            if not note.strip():
+                undocumented.append(feat + " (queued بلا مرجع للپاتش)")
+            continue
+        ok, why = _fw_alive(root, ev)
+        if not ok:
+            dead.append(feat + " — " + why)
+            continue
+        if state == "wired":
+            ok2, why2 = _fw_alive(root, reach)
+            if not ok2:
+                unreached.append(feat + " — " + why2)
+        if state == "partial" and not note.strip():
+            undocumented.append(feat + " (partial بلا سبب مكتوب)")
+
+    head = ("ميزات=%d (wired=%d · partial=%d · queued=%d · owed=%d · unavailable=%d · missing=%d)"
+            " · شاشات=%d · جديد=%d"
+            % (len(rows) - counts["screen"], counts["wired"], counts["partial"],
+               counts["queued"], counts["owed"], counts["unavailable"], counts["missing"],
+               counts["screen"], len(info.get("new_ids") or [])))
+
+    bad = []
+    if dead:
+        bad.append("دليل ميت=%d [" % len(dead) + " · ".join(dead[:3]) + "]")
+    if unreached:
+        bad.append("بلا مدخل=%d [" % len(unreached) + " · ".join(unreached[:3]) + "]")
+    if undocumented:
+        bad.append("بلا سبب=%d [" % len(undocumented) + " · ".join(undocumented[:3]) + "]")
+    if req_bad:
+        bad.append("طلب ناقص=%d [" % len(req_bad) + " · ".join(req_bad[:3]) + "]")
+
+    # (٣) الجرد المولَّد لازم يطابق الملف اللي في الشجرة — زي sync_pins --check.
+    reg_p = os.path.join(root, FEATURE_REGISTRY.replace("/", os.sep))
+    cur = open(reg_p, encoding="utf-8").read() if os.path.isfile(reg_p) else ""
+    if cur != text:
+        cur_l, new_l = cur.split("\n"), text.split("\n")
+        first = ""
+        for i in range(max(len(cur_l), len(new_l))):
+            a = cur_l[i] if i < len(cur_l) else "<نهاية الملف>"
+            b = new_l[i] if i < len(new_l) else "<نهاية الملف>"
+            if a != b:
+                first = "سطر %d: الجرد فيه «%s» والكود بيقول «%s»" % (i + 1, a[:70], b[:70])
+                break
+        bad.append("الجرد مش مطابق للكود — شغّل python3 tools/gen_feature_registry.py · " + first)
+
+    if bad:
+        return False, head + " · " + " · ".join(bad)
+    return True, head + " · صفر دليل ميت · صفر بلا مدخل · الجرد مطابق للكود"
+
+
+GATES.append(("G144", "وصلة الميزات: جرد مولَّد من الكود، وكل `wired` مشاور على رمز حيّ", _g144))
+
+CANARY["G144"] = ("__files__", [
+    # بروب مدسوس: ميزة وهمية دليلها مش موجود في الكود ⇒ المولّد بيطلعها wired، والبوابة لازم تحمر
+    ("tools/feature_probes.tsv",
+     "# feature\tcode\tevidence\treach\tstate\tnote\n"
+     "ميزة وهمية\tghost\tapp/src/main/java/pkg/Screens.kt::fun لا_يوجد("
+     "\tapp/src/main/java/pkg/Screens.kt::fun لا_يوجد(\twired\tكاناري\n"),
+])
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):

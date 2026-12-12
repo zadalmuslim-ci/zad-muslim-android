@@ -193,22 +193,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # 2026-12-12: `git apply -3` ساب تعارض في `Guard.kt` و`RepairPass.kt` واتدفع، فالفرع
-      # ما كانش بيتكومبايل. البوابة دي بتفشل قبل أي بناء وقبل أي قياس — الشجرة اللي فيها
-      # علامة تعارض مش شجرة، وأي رقم عليها رقم على حاجة مش موجودة.
-      - name: Gate G142 — no conflict markers (a file with a marker is not a build)
-        run: |
-          set -euo pipefail
-          python3 tools/gate_no_conflict_markers.py --selftest
-          python3 tools/gate_no_conflict_markers.py --root .
-
-      # 2026-12-12: `qurt20.lzma` اتفضّى لصفر بايت. ملف فاضي بيتشحن ككتاب فاضي.
-      - name: Gate G143 — no empty or corrupt asset (0 bytes / sha mismatch)
-        run: |
-          set -euo pipefail
-          python3 tools/gate_no_empty_or_corrupt.py --selftest
-          python3 tools/gate_no_empty_or_corrupt.py --root .
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -310,30 +294,30 @@ jobs:
           path: androidtest.log
           if-no-files-found: warn
 
-      # 2026-12-12 (قرار المالك): الكومبايل أول بوابة، وكل حاجة بعدها تعتمد عليها.
-      # بواباتنا كلها Python، فبوابات خضرا ≠ كود بيترجم. الشجرة قعدت ساعة مش بتترجم (55 خطأ COVER_*)
-      # وكل التقارير كانت بتطبع أرقام تستات — صفر بدأ، ومحدش عرف السبب.
-      # 2026-12-12 (بند الركن ٥): كل مدخل في `Integrity.FILES` لازم يطابق بصمته وحجمه على القرص.
-      # العيب اللي اتولدت منه: APK مشحون بـ`keys.bin` مخالف للـpin ⇒ `restoreStreaming` يرجّع ٢ كل إقلاع
-      # ⇒ «تعذّر إصلاح ١ ملف بيانات»، وإعادة التثبيت مش بتحله لأن الـAPK نفسه فيه الأصل الغلط.
-      - name: Gate PINS-MATCH-THE-TREE (Integrity.FILES ضد القرص)
-        run: |
-          set -euo pipefail
-          python3 tools/gate_pins_match.py .
-
-      - name: Compile the app (the first gate)
+      # 2026-12-12 (قياس على d6e6e83): التارجتين في أمر واحد بيدّوا `COMPILE=FAIL targets=both` من غير
+      # ما يقولوا أنهي واحدة. القياس الفعلي: `:app:compileDebugKotlin` نجح و`:app:compileDebugUnitTestKotlin`
+      # فشل بـ١٢ خطأ كلهم في `KMapLabelsTest.kt`. اتقسمت لخطوتين، كل واحدة بتطبع اسمها.
+      - name: Compile the app (main sources)
         run: |
           set -o pipefail
-          # 2026-12-12 (قرار main): COMPILE=OK كان بيغطي :app:compileDebugKotlin بس،
-          # و:app:compileDebugUnitTestKotlin وقع بعد ما البوابة قالت OK ⇒ STARTED=0 NEVER_STARTED=1461.
-          # قاعدة: أي بوابة اسمها «compile» بتكتب إيه اللي كومبايلته بالظبط.
-          TARGETS=":app:compileDebugKotlin :app:compileDebugUnitTestKotlin"
-          if ! gradle $TARGETS --no-daemon --stacktrace 2>&1 | tee compile.log; then
-            echo "::error::COMPILE=FAIL targets=$TARGETS — مفيش قياس تستات قبل ما الكود يترجم:"
-            grep -E "^e: |error:" compile.log | head -40 || true
+          T=":app:compileDebugKotlin"
+          if ! gradle $T --no-daemon --stacktrace 2>&1 | tee compile-main.log; then
+            echo "::error::COMPILE=FAIL target=compileDebugKotlin — الكود نفسه مش بيترجم:"
+            grep -E "^e: |error:" compile-main.log | head -40 || true
             exit 1
           fi
-          echo "COMPILE=OK targets=compileDebugKotlin,compileDebugUnitTestKotlin" | tee compile.log
+          echo "COMPILE=OK target=compileDebugKotlin" | tee compile-main.log
+
+      - name: Compile the unit-test sources (the gate that used to be blind)
+        run: |
+          set -o pipefail
+          T=":app:compileDebugUnitTestKotlin"
+          if ! gradle $T --no-daemon --stacktrace 2>&1 | tee compile-unittest.log; then
+            echo "::error::COMPILE=FAIL target=compileDebugUnitTestKotlin — تست سورس مش بيتجمّع (مش عيب في الكود):"
+            grep -E "^e: |error:" compile-unittest.log | head -40 || true
+            exit 1
+          fi
+          echo "COMPILE=OK target=compileDebugUnitTestKotlin" | tee compile-unittest.log
 
       - name: Unit tests (app, Robolectric)
         if: steps.assets.outputs.present == 'true'
@@ -348,8 +332,8 @@ jobs:
           python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest \
             --unmeasured app/build/test-out/unmeasured.txt \
             --expected-from app/src/test \
-            --compile "$(grep -q 'COMPILE=OK' compile.log && echo ok || echo fail)" \
-            --compile-targets "$(grep -o 'targets=[^ ]*' compile.log | head -1 | cut -d= -f2-)"
+            --compile "$(grep -q 'COMPILE=OK target=compileDebugKotlin' compile-main.log && grep -q 'COMPILE=OK target=compileDebugUnitTestKotlin' compile-unittest.log && echo ok || echo fail)" \
+            --compile-targets "compileDebugKotlin,compileDebugUnitTestKotlin"
 
       # 2026-12-12 (الأب): الرفع كان `if-no-files-found: ignore` ومساراته فيها `test-out/` دايمًا موجود،
       # فالأرتفاكت طلع ٤٬٦١٣ بايت فيها أربع ملفات csv/txt و**صفر XML** والرن «عدّى». عدّاد XML > ٠ الأول.
@@ -378,3 +362,83 @@ jobs:
             app/build/reports/tests/testDebugUnitTest/
             app/build/test-out/
           if-no-files-found: ignore
+
+  # ═══════════════════════════════════════════════════════════════════════════════════════════
+  # 2026-12-12 (قرار main): بوابات الملفات والتوليد المركزي في job **مستقل**، مش خطوات قبل الكومبايل.
+  # السبب مقيس: على fee9404 الـG143 حمرت في خطوة ٣ من job الـapp، فـ«Compile the app» و
+  # «Compile the unit-test sources» طلعوا **skipped** — البوابة الرخيصة منعت أغلى إجابة من إنها تتقال.
+  # ═══════════════════════════════════════════════════════════════════════════════════════════
+  gates-files:
+    name: "gates-files (G142 · G143 · G146 · G144 · G58 · PINS · التوليد المركزي) — متوازي"
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # 2026-12-12: `git apply -3` ساب تعارض في `Guard.kt` و`RepairPass.kt` واتدفع. الشجرة اللي فيها
+      # علامة تعارض مش شجرة، وأي رقم عليها رقم على حاجة مش موجودة.
+      - name: Gate G142 — no conflict markers (a file with a marker is not a build)
+        run: |
+          set -euo pipefail
+          python3 tools/gate_no_conflict_markers.py --selftest
+          python3 tools/gate_no_conflict_markers.py --root .
+
+      # 2026-12-12: `qurt20.lzma` اتفضّى لصفر بايت. ملف فاضي بيتشحن ككتاب فاضي.
+      - name: Gate G143 — no empty or corrupt asset (0 bytes / sha mismatch)
+        run: |
+          set -euo pipefail
+          python3 tools/gate_no_empty_or_corrupt.py --selftest
+          python3 tools/gate_no_empty_or_corrupt.py --root .
+
+      # 2026-12-12 (قرار main): التاج اتكتب `testTag(tag + "_share")` والبوابة بتدوّر على `cs_share`
+      # ⇒ «دليل ميت» على ميزة حيّة. أي مقارنة نص حرفي في كوتلن ممكن تتغش بالتجميع.
+      - name: Gate G146 — no literal string split across a tag/route
+        run: |
+          set -euo pipefail
+          python3 tools/gate_no_composed_tags.py --selftest
+          python3 tools/gate_no_composed_tags.py --root .
+
+      # 2026-12-12 (قرار main): جرد الميزات **مولَّد من الكود**. كل ميزة بتعلن نفسها في سطر تعليق
+      # واحد (`// @feature …`). `feature_registry.tsv` هو الملف المولَّد الوحيد؛
+      # `feature_probes.tsv` و`requested_features.tsv` **مصادر مكتوبة بالإيد** — مش بتتولّد.
+      - name: Feature registry is generated from this tree
+        run: |
+          set -euo pipefail
+          python3 tools/gen_feature_registry.py
+          python3 tools/gen_feature_registry.py --check
+          git diff --exit-code tools/feature_registry.tsv || {
+            echo "::error::feature_registry.tsv مش مطابق للكود — ده ملف مولَّد: شغّل tools/gen_feature_registry.py وادفع الناتج."
+            exit 1
+          }
+
+      # 2026-12-12 (قرار main): G58 — مانيفست الشجرة. ٧٣٣ انحرافًا و١٣٤ ملفًا مش في المانيفست كانت
+      # بتعدّي، لأن كل وكيل بيولّد على نسخته فيمسح انحرافات التاني.
+      - name: Gate G58 — TREE_MANIFEST matches the tree
+        run: |
+          set -euo pipefail
+          python3 tools/gen_tree_manifest.py --check
+
+      # 2026-12-12 (بند الركن ٥): كل مدخل في `Integrity.FILES` لازم يطابق بصمته وحجمه على القرص.
+      - name: Gate PINS-MATCH-THE-TREE (Integrity.FILES ضد القرص)
+        run: |
+          set -euo pipefail
+          python3 tools/gate_pins_match.py .
+
+      # 2026-12-12 (قرار main): التوليد **مركزي**: المانيبست والبصمات بتتولّد مرة واحدة على الشجرة
+      # النهائية وتتدفع معاها. أي وكيل يولّد لنفسه بيمسح انحرافات التاني، والفرع بيبقى غلط.
+      - name: Pins, TREE_MANIFEST and NUMBERS were generated on THIS tree (central generation)
+        run: |
+          set -euo pipefail
+          rc=0
+          python3 tools/sync_pins.py --check || rc=1
+          python3 tools/gen_tree_manifest.py --check || rc=1
+          python3 tools/numbers.py --root . --sha "${{ github.sha }}" --check || rc=1
+          if [ "$rc" -ne 0 ]; then
+            echo "::error::المانيست/البصمات مش متولّدة على الشجرة دي — شغّل التوليد المركزي (tools/sync_pins.py --write · tools/gen_tree_manifest.py · tools/numbers.py --write) وادفع الناتج مع الشجرة. مفيش وكيل يولّد لنفسه."
+            exit 1
+          fi
+          echo "PINS=IN STEP · TREE_MANIFEST=IN STEP · NUMBERS=IN STEP"
