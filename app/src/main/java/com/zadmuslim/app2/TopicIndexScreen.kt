@@ -56,8 +56,15 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
     // بيشوف «مفيش نتيجة» وهو ده مش صحيح: الفهرس ما اتقراش أصلًا. بنقرا fault() ونعرض السبب.
     val loaded = remember { if (TopicIndex.isLoaded()) true else TopicIndex.load() }
     val fault = if (loaded) null else TopicIndex.fault()
-    val results = remember(q, loaded) {
-        if (!loaded || q.isBlank()) null else TopicIndex.search(q)
+    // ٢٠٢٦-١٢-١٢: كتالوج المكتبة لترجمة مفاتيح الأبواب لأسماء، وفهرسه لفتح كتب المجموعات.
+    // `oiIndexOrStart()` مش `Assets.oiIndex` المباشر: قراءة الفهرس من الـcomposition بلوكد شاشة المكتبة (Books.kt:277).
+    val lib = remember { Oi.load(Assets.oi) }
+    val oiJs = remember { Assets.oiIndexOrStart() }
+    val results = remember(q, loaded, lib, oiJs) {
+        // مكتبة لسه ما اتحمّلتش ⇒ الفلتر كان هيشيل كل الأبواب. بنسيب `search` زي ما هو بدل ما نخبّي نتيجة.
+        if (!loaded || q.isBlank()) null
+        else if (lib == null) TopicIndex.search(q)
+        else TopicIndex.searchReadable(q, lib, oiJs)
     }
     // ط٣ مخفية لحد ما المستخدم يضغط «وسّع البحث» — والحالة بترجع مقفولة مع كل استعلام جديد.
     var wide by remember(q) { mutableStateOf(false) }
@@ -143,6 +150,14 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
                         modifier = Modifier.padding(top = SkinC.S.g8).testTag("topic_counts"),
                     )
                 }
+                // الغياب بيتقال: الأبواب اللي اتشالت لأن كتابها مش مشحون بتتعدّ للمستخدم، ما تختفيش.
+                if (r.droppedAbwab > 0) item(key = "dropped") {
+                    Text(
+                        SkinC.num(r.droppedAbwab) + " بابًا في كتب مش مشحونة — مش معروضة",
+                        style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts), maxLines = 2,
+                        modifier = Modifier.padding(top = SkinC.S.g4).testTag("topic_dropped"),
+                    )
+                }
                 if (r.ayatCount > 0) item(key = "g_ayat") {
                     GroupHead("آيات", ayat.size, r.ayatCount, 0, r.tierCount(2, 1), r.tierCount(2, 2), p, fonts, "ayat")
                 }
@@ -174,9 +189,11 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
                 }
                 items(ahadithRows.size) { i ->
                     val h = ahadithRows[i]
+                    // ٢٠٢٦-١٢-١٢: كان بيعرض مفتاح الكتاب الخام (`bukhari`) — الاسم من كتالوج كتب الحديث.
+                    val hadName = TakhrijIndex.READABLE.firstOrNull { it.id == h.book }?.label ?: "—"
                     Text(
                         // رقم الحديث في مجموعته ١-based في الفهرس ⇒ يتعرض زي ما هو.
-                        h.book + " · " + SkinC.num(h.index),
+                        hadName + " · " + SkinC.num(h.index),
                         style = SkinC.style(SkinC.Role.BODY, p.ink, fonts), maxLines = 2,
                         modifier = Modifier.testTag("topic_hadith_$i"),
                     )
@@ -187,9 +204,11 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
                 }
                 items(abwabRows.size) { i ->
                     val h = abwabRows[i]
+                    // ٢٠٢٦-١٢-١٢: كان بيعرض مفتاح المكتبة الخام (`z144`) — الاسم من الكتالوج، ومفتاح مش موجود ⇒ «—».
+                    val babName = TopicIndex.bookName(h.book, lib)
                     Text(
                         // فهرس القسم في الكتاب ٠-based ⇒ +1 للعرض.
-                        h.book + " · " + SkinC.num(h.index + 1),
+                        babName + " · " + SkinC.num(h.index + 1),
                         style = SkinC.style(SkinC.Role.BODY, p.ink, fonts), maxLines = 2,
                         modifier = Modifier.testTag("topic_bab_$i"),
                     )

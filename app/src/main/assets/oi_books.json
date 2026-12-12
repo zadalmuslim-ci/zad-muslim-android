@@ -3311,7 +3311,8 @@
    "glob": "riyad",
    "files": [
     "riyad.js"
-   ]
+   ],
+   "unavailable": true
   },
   {
    "key": "bk110",
@@ -3982,9 +3983,10 @@
    "shape": "nested",
    "glob": "qis",
    "files": [
-    "vol/data/qis.js"
+    "data/qis.js"
    ],
-   "ed": "٢ مجلد · ٨٧ قسمًا"
+   "ed": "٢ مجلد · ٨٧ قسمًا",
+   "hidden": true
   },
   {
    "key": "data/mutun",
@@ -3999,9 +4001,10 @@
    "shape": "mutun",
    "glob": "mutun",
    "files": [
-    "vol/data/mutun.js"
+    "data/mutun.js"
    ],
-   "ed": "٢ مجلد · ٥٢ متنًا"
+   "ed": "٢ مجلد · ٥٢ متنًا",
+   "hidden": true
   },
   {
    "key": "data/arbaeen_sharh",
@@ -4016,9 +4019,10 @@
    "shape": "secs",
    "glob": "arbaeen_sharh",
    "files": [
-    "vol/data/arbaeen_sharh.js"
+    "data/arbaeen_sharh.js"
    ],
-   "ed": "١ مجلد · ٤٢ شرحًا"
+   "ed": "١ مجلد · ٤٢ شرحًا",
+   "hidden": true
   },
   {
    "key": "data/jazariyya",
@@ -4033,9 +4037,10 @@
    "shape": "verses",
    "glob": "jazariyya",
    "files": [
-    "vol/data/jazariyya.js"
+    "data/jazariyya.js"
    ],
-   "ed": "١ مجلد · ١٦ بابًا · ١٠٨ أبيات"
+   "ed": "١ مجلد · ١٦ بابًا · ١٠٨ أبيات",
+   "hidden": true
   },
   {
    "key": "data/dp/burda_busiri",
@@ -4050,9 +4055,10 @@
    "shape": "verses",
    "glob": "burda",
    "files": [
-    "vol/data/dp/burda_busiri.js"
+    "data/dp/burda_busiri.js"
    ],
-   "ed": "١ مجلد · ١٥٩ بيتًا"
+   "ed": "١ مجلد · ١٥٩ بيتًا",
+   "hidden": true
   },
   {
    "key": "dp:تقريب التهذيب لابن حجر",
@@ -4081,7 +4087,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "unavailable": true
   },
   {
    "key": "oir_tabacina",
@@ -4094,7 +4101,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "unavailable": true
   },
   {
    "key": "mkht",
@@ -4112,7 +4120,8 @@
    ],
    "shape": "ayah",
    "glob": "tafsir_mokhtasar",
-   "hidden": true
+   "hidden": true,
+   "unavailable": true
   },
   {
    "key": "mysr",
@@ -4130,7 +4139,8 @@
    ],
    "shape": "ayah",
    "glob": "tafsir_muyassar",
-   "hidden": true
+   "hidden": true,
+   "unavailable": true
   },
   {
    "key": "hisn",
@@ -4468,142 +4478,6 @@
    "aka": null,
    "files": [],
    "hidden": false
-  },
-  {
-   "key": "abdurrazzaq",
-   "cat": "sunna",
-   "name": "مصنف عبد الرزاق",
-   "note": "مصدر غير موثّق",
-   "flag": "",
-   "lic": "المصدر غير موثّق — ترويسة الملف data/had_abdurrazzaq.js فيها الاسم وقائمة الأبواب بس: بلا مصدر، بلا رخصة، بلا مؤلف (تحقق ١٢ ديسمبر ٢٠٢٦). النص موجود ومقروء في شاشة الحديث (TakhrijIndex.EXTRA) بس مش بيتعرض في المكتبة لحد ما المصدر يتوثّق. مسجّل مخفي بسبب unverified-source.",
-   "n": 1,
-   "idx": null,
-   "src": "direct",
-   "shape": "had",
-   "glob": "HAD_ABDURRAZZAQ",
-   "files": [
-    "data/had_abdurrazzaq.js"
-   ],
-   "hidden": true
-  },
-  {
-   "key": "abuyala",
-   "cat": "sunna",
-   "name": "مسند أبي يعلى",
-   "note": "مصدر غير موثّق",
-   "flag": "",
-   "lic": "المصدر غير موثّق — ترويسة الملف data/had_abuyala.js فيها الاسم وقائمة الأبواب بس: بلا مصدر، بلا رخصة، بلا مؤلف (تحقق ١٢ ديسمبر ٢٠٢٦). النص موجود ومقروء في شاشة الحديث (TakhrijIndex.EXTRA) بس مش بيتعرض في المكتبة لحد ما المصدر يتوثّق. مسجّل مخفي بسبب unverified-source.",
-   "n": 1,
-   "idx": null,
-   "src": "direct",
-   "shape": "had",
-   "glob": "HAD_ABUYALA",
-   "files": [
-    "data/had_abuyala.js"
-   ],
-   "hidden": true
-  },
-  {
-   "key": "ahmad",
-   "cat": "sunna",
-   "name": "مسند أحمد",
-   "note": "مصدر غير موثّق",
-   "flag": "",
-   "lic": "المصدر غير موثّق — ترويسة الملف data/had_ahmad.js فيها الاسم وقائمة الأبواب بس: بلا مصدر، بلا رخصة، بلا مؤلف (تحقق ١٢ ديسمبر ٢٠٢٦). النص موجود ومقروء في شاشة الحديث (TakhrijIndex.EXTRA) بس مش بيتعرض في المكتبة لحد ما المصدر يتوثّق. مسجّل مخفي بسبب unverified-source.",
-   "n": 1,
-   "idx": null,
-   "src": "direct",
-   "shape": "had",
-   "glob": "HAD_AHMAD",
-   "files": [
-    "data/had_ahmad.js"
-   ],
-   "hidden": true
-  },
-  {
-   "key": "bayhaqi",
-   "cat": "sunna",
-   "name": "السنن الكبرى للبيهقي",
-   "note": "مصدر غير موثّق",
-   "flag": "",
-   "lic": "المصدر غير موثّق — ترويسة الملف data/had_bayhaqi.js فيها الاسم وقائمة الأبواب بس: بلا مصدر، بلا رخصة، بلا مؤلف (تحقق ١٢ ديسمبر ٢٠٢٦). النص موجود ومقروء في شاشة الحديث (TakhrijIndex.EXTRA) بس مش بيتعرض في المكتبة لحد ما المصدر يتوثّق. مسجّل مخفي بسبب unverified-source.",
-   "n": 1,
-   "idx": null,
-   "src": "direct",
-   "shape": "had",
-   "glob": "HAD_BAYHAQI",
-   "files": [
-    "data/had_bayhaqi.js"
-   ],
-   "hidden": true
-  },
-  {
-   "key": "bazzar",
-   "cat": "sunna",
-   "name": "مسند البزار",
-   "note": "مصدر غير موثّق",
-   "flag": "",
-   "lic": "المصدر غير موثّق — ترويسة الملف data/had_bazzar.js فيها الاسم وقائمة الأبواب بس: بلا مصدر، بلا رخصة، بلا مؤلف (تحقق ١٢ ديسمبر ٢٠٢٦). النص موجود ومقروء في شاشة الحديث (TakhrijIndex.EXTRA) بس مش بيتعرض في المكتبة لحد ما المصدر يتوثّق. مسجّل مخفي بسبب unverified-source.",
-   "n": 1,
-   "idx": null,
-   "src": "direct",
-   "shape": "had",
-   "glob": "HAD_BAZZAR",
-   "files": [
-    "data/had_bazzar.js"
-   ],
-   "hidden": true
-  },
-  {
-   "key": "nasaikubra",
-   "cat": "sunna",
-   "name": "السنن الكبرى للنسائي",
-   "note": "مصدر غير موثّق",
-   "flag": "",
-   "lic": "المصدر غير موثّق — ترويسة الملف data/had_nasaikubra.js فيها الاسم وقائمة الأبواب بس: بلا مصدر، بلا رخصة، بلا مؤلف (تحقق ١٢ ديسمبر ٢٠٢٦). النص موجود ومقروء في شاشة الحديث (TakhrijIndex.EXTRA) بس مش بيتعرض في المكتبة لحد ما المصدر يتوثّق. مسجّل مخفي بسبب unverified-source.",
-   "n": 1,
-   "idx": null,
-   "src": "direct",
-   "shape": "had",
-   "glob": "HAD_NASAIKUBRA",
-   "files": [
-    "data/had_nasaikubra.js"
-   ],
-   "hidden": true
-  },
-  {
-   "key": "tabaranisaghir",
-   "cat": "sunna",
-   "name": "المعجم الصغير للطبراني",
-   "note": "مصدر غير موثّق",
-   "flag": "",
-   "lic": "المصدر غير موثّق — ترويسة الملف data/had_tabaranisaghir.js فيها الاسم وقائمة الأبواب بس: بلا مصدر، بلا رخصة، بلا مؤلف (تحقق ١٢ ديسمبر ٢٠٢٦). النص موجود ومقروء في شاشة الحديث (TakhrijIndex.EXTRA) بس مش بيتعرض في المكتبة لحد ما المصدر يتوثّق. مسجّل مخفي بسبب unverified-source.",
-   "n": 1,
-   "idx": null,
-   "src": "direct",
-   "shape": "had",
-   "glob": "HAD_TABARANISAGHIR",
-   "files": [
-    "data/had_tabaranisaghir.js"
-   ],
-   "hidden": true
-  },
-  {
-   "key": "tayalisi",
-   "cat": "sunna",
-   "name": "مسند الطيالسي",
-   "note": "مصدر غير موثّق",
-   "flag": "",
-   "lic": "المصدر غير موثّق — ترويسة الملف data/had_tayalisi.js فيها الاسم وقائمة الأبواب بس: بلا مصدر، بلا رخصة، بلا مؤلف (تحقق ١٢ ديسمبر ٢٠٢٦). النص موجود ومقروء في شاشة الحديث (TakhrijIndex.EXTRA) بس مش بيتعرض في المكتبة لحد ما المصدر يتوثّق. مسجّل مخفي بسبب unverified-source.",
-   "n": 1,
-   "idx": null,
-   "src": "direct",
-   "shape": "had",
-   "glob": "HAD_TAYALISI",
-   "files": [
-    "data/had_tayalisi.js"
-   ],
-   "hidden": true
   }
  ]
 }

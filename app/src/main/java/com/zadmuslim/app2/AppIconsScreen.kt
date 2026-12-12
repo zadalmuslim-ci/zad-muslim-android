@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 
@@ -38,6 +39,37 @@ import androidx.compose.ui.unit.dp
  * التاجات: appicons_list · appicons_head · appicons_now · appicons_row_<n> · appicons_name_<n> ·
  * appicons_mark_<n> (المختارة). الصفوف بترتيب ثابت: الأصلية (0) وبعدها 1..10.
  */
+
+/**
+ * 2026-12-12: `painterResource` بيرفض أي XML **مش vector ومش صورة نقطية**، و`mipmap-anydpi-v26/*.xml`
+ * هو `adaptive-icon` — يعني القايمة كانت بتقع عند أول صف على أندرويد ٨+ (على الجهاز، مش في التست بس).
+ * الطريق الصح: نقرا الـ**Drawable** (بيتعامل مع adaptive-icon) ونرسمه على Bitmap مرة واحدة.
+ * صفر تغيير في الأصول: نفس المورد، طريقة تحميل مختلفة.
+ *
+ * **والفشل مش بيسكت:** لو الـDrawable مش متاح، بنرسم مربّع رمادى واسم الأيقونة حرفه الأول، وبنكتب
+ * `Log.w` بالـid — لأن أيقونة شفافة معناها المستخدم شايف فراغ ومش عارف ليه.
+ */
+private fun mipmapPainter(ctx: android.content.Context, id: Int, label: String): androidx.compose.ui.graphics.painter.Painter {
+    val d = try { ctx.getDrawable(id) } catch (e: Throwable) { null }
+    val w = d?.intrinsicWidth?.takeIf { it > 0 } ?: 96
+    val h = d?.intrinsicHeight?.takeIf { it > 0 } ?: 96
+    val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+    val c = android.graphics.Canvas(bmp)
+    if (d != null) {
+        d.setBounds(0, 0, w, h)
+        d.draw(c)
+    } else {
+        c.drawColor(0xFFBDBDBD.toInt())
+        val paint = android.graphics.Paint().apply {
+            color = 0xFF37474F.toInt(); textSize = h * 0.5f; isAntiAlias = true
+            textAlign = android.graphics.Paint.Align.CENTER
+        }
+        c.drawText(label.take(1), w / 2f, h * 0.5f + h * 0.18f, paint)
+        android.util.Log.w("AppIcons", "mipmap drawable unavailable id=$id label=$label — placeholder drawn")
+    }
+    return androidx.compose.ui.graphics.painter.BitmapPainter(bmp.asImageBitmap())
+}
+
 @Composable
 fun AppIconsScreen(tag: String = "appicons") {
     val d = ZadIdentity.current
@@ -103,7 +135,7 @@ fun AppIconsScreen(tag: String = "appicons") {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Image(
-                    painter = painterResource(icon?.mipmap ?: R.mipmap.ic_launcher),
+                    painter = mipmapPainter(ctx, icon?.mipmap ?: R.mipmap.ic_launcher, icon?.name ?: "ز"),
                     contentDescription = if (icon == null) "أيقونة التطبيق الأصلية" else "معاينة أيقونة التطبيق",
                     modifier = Modifier
                         .size(dpx(ZadIdentity.space(14)))

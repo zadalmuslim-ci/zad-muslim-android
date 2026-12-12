@@ -7,9 +7,12 @@
 import json, lzma, os, re, sys
 sys.path.insert(0, 'tools')
 from atomic_write import write_bytes
+import os as _os
+_STATEDIR = _os.path.join('.pipeline_state'); _os.makedirs(_STATEDIR, exist_ok=True)
+def _S(n): return _os.path.join(_STATEDIR, n)
 D = sys.argv[1]
 HEAD = re.compile(r'^(.*?DB\.oi(Idx)?\["[^"]+"\]=)', re.S)
-AR = re.compile(r'[\u0621-\u064A]+'); LOG = '/tmp/fixcheck_log.tsv'
+AR = re.compile(r'[\u0621-\u064A]+'); LOG = _S('fixcheck_log.tsv')
 n = 0
 for f in sorted(os.listdir(D)):
     if not f.endswith('.lzma') or '_idx' in f: continue

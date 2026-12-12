@@ -94,6 +94,8 @@ object BookCoverArt {
         val orna: Int = 0,
         /** لافتة الحجم الصغير: أول كلمة، وبكلمتين لو الأولى مشتركة مع كتاب تاني. */
         val compactLabel: String = title,
+        val fam: Int = 0,
+        val ti: Int = 0,
     ) {
         val signature: String get() = ilm.id + "-" + title
     }
@@ -135,9 +137,17 @@ object BookCoverArt {
         }
         // لافتة الحجم الصغير: أول كلمة، ولو مشتركة مع كتاب تاني بنزوّد كلمة لحد ما تبقى فريدة.
         val labels = labelsByWords(books)
+        // العائلة من ترتيب المفاتيح الأبجدي: أي كتابين متجاورين (أو بينهم أقل من 6 مراكز في
+        // شبكة لحد 5 أعمدة) عائلاتهم مختلفة. نفس الترتيب في سكريبت المعاينة بالحرف.
+        val famOf = HashMap<String, Pair<Int, Int>>(books.size * 2)
+        books.sortedBy { it.key }.forEachIndexed { i, b ->
+            famOf[b.key] = (i % DesignTokens.COVER_FAMILIES) to ((i / DesignTokens.COVER_FAMILIES) % DesignTokens.COVER_TONE_STEPS)
+        }
         for (b in books) {
             val t = slotsOf[b.key] ?: continue
-            out[b.key] = Art(t.first, b.name, tone = t.second, orna = t.third, compactLabel = labels[b.key] ?: b.name)
+            val f = famOf[b.key] ?: (0 to 0)
+            out[b.key] = Art(t.first, b.name, tone = t.second, orna = t.third,
+                compactLabel = labels[b.key] ?: b.name, fam = f.first, ti = f.second)
         }
         return out
     }
@@ -200,10 +210,18 @@ object BookCoverArt {
         // الدرجة بتلفّ حوالين درجة العلم (±) وبتحرّك التشبع والإضاءة على سلّم واحد — عيلة واحدة.
         // الصبغة بتاعة الكتاب من قوس علمه (بيتوزّع على ٣٦٠° بعدد كتب العلم)، والشيب لوحده بيفضل بصبغة العلم.
         val slot = (t * DesignTokens.COVER_ORNAMENTS + a.orna) * 37 % (DesignTokens.COVER_TONE_STEPS * DesignTokens.COVER_ORNAMENTS)
-        val h = a.ilm.arcStart + (slot + 0.5f) / (DesignTokens.COVER_TONE_STEPS * DesignTokens.COVER_ORNAMENTS).toFloat() * a.ilm.arcW
+        val h = a.fam * DesignTokens.COVER_FAMILY_HUE_STEP + DesignTokens.COVER_FAMILY_HUE_OFFSET
         val toneS = if (dark) DesignTokens.COVER_TONE_DARK_S else DesignTokens.COVER_TONE_S
         val toneL = if (dark) DesignTokens.COVER_TONE_DARK_L else DesignTokens.COVER_TONE_L
-        val pageC = hsl(h, toneS[t], toneL[t])
+        // العائلة من ترتيب الكتاب والدرجة جواها: المتجاورين 60 على الأقل، واللي نفس العائلة
+        // بينهم 6 مراكز. الغامق في شريط سطوع 0.48-0.28 عشان اللون يبان.
+        val ti = a.ti.coerceIn(0, DesignTokens.COVER_TONE_STEPS - 1)
+        val pageC = if (dark)
+            hsl(h, DesignTokens.COVER_TONE_DARK_S2 + DesignTokens.COVER_TONE_DARK_S2_STEP * ti,
+                DesignTokens.COVER_TONE_DARK_L2 - DesignTokens.COVER_TONE_DARK_L2_STEP * ti)
+        else
+            hsl(h, DesignTokens.COVER_TONE_LIGHT_S + DesignTokens.COVER_TONE_LIGHT_S_STEP * ti,
+                DesignTokens.COVER_TONE_LIGHT_L - DesignTokens.COVER_TONE_LIGHT_L_STEP * ti)
         val spineC = hsl(h, 0.60f, if (dark) 0.52f + 0.01f * t else 0.26f + 0.02f * t)
         val ink = if (dark) DesignTokens.COVER_DARK_INK else DesignTokens.COVER_LIGHT_INK
         val gold = if (dark) DesignTokens.COVER_DARK_GOLD else DesignTokens.COVER_LIGHT_GOLD

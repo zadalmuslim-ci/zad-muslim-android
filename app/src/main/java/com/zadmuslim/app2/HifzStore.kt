@@ -3,6 +3,7 @@ package com.zadmuslim.app2
 
 import zadcore.Hifz
 import zadcore.HifzCodec
+import zadcore.HifzLegacy
 import zadcore.Khatma
 import zadcore.KhatmaWard
 
@@ -49,13 +50,59 @@ object HifzStore {
     private var planCache: Khatma.Plan? = null
     private var planLoaded = false
 
-    /** جدول المراجعة: من الذاكرة لو موجود، وإلا من المخزن المشفّر. */
+    /**
+     * جدول المراجعة: من الذاكرة لو موجود، وإلا من المخزن المشفّر — **وبعد ترحيل الجدول القديم مرة واحدة**.
+     *
+     * ٢٠٢٦-١٢-١٢: كان في مخزن تقدّم تاني (`HifzSrs`) والمراجعة فيه ما كانتش بتوصل لهنا. الترحيل
+     * بيقرا مفاتيحه القديمة (أسماء المفاتيح في [HifzLegacy]، مش هنا)، بيضيف اللي مش موجود،
+     * وبعدها بيمسح القديم ويكتب علامة — فالعملية idempotent لو اتقطعت في النص.
+     */
     fun loadDeck(): List<Hifz.Item> {
         deckCache?.let { return it }
         val raw = Guard.safe("hifz-read", null as ByteArray?) { CryptoStore.read(KEY_DECK) }
-        val items = decodeDeck(raw)
+        var items = decodeDeck(raw)
+        items = Guard.safe("hifz-migrate", items) { migrateLegacy(items) }
         deckCache = items
         return items
+    }
+
+    /** ترحيل واحد للجدول القديم. مابيرميش: أي فشل بيرجّع الجدول زي ما هو. */
+    private fun migrateLegacy(items: List<Hifz.Item>): List<Hifz.Item> {
+        val done = Guard.safe("hifz-migrated-flag", null as ByteArray?) { CryptoStore.read(HifzLegacy.MIGRATED_KEY) }
+        if (done != null) return items
+        val index = Guard.safe("hifz-legacy-index", "") {
+            CryptoStore.read(HifzLegacy.INDEX_KEY)?.let { String(it, Charsets.UTF_8) } ?: ""
+        }
+        val ids = index.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+        val legacy = ArrayList<Pair<String, String>>(ids.size)
+        for (id in ids) {
+            val body = Guard.safe("hifz-legacy-read", null as ByteArray?) { CryptoStore.read(HifzLegacy.key(id)) }
+            if (body != null && body.isNotEmpty()) legacy.add(id to String(body, Charsets.UTF_8))
+        }
+        val m = HifzLegacy.migrate(legacy, items, today())
+        if (m.adopted > 0) {
+            Guard.safe("hifz-migrate-write", Unit) {
+                CryptoStore.writeAsync(KEY_DECK, HifzCodec.encode(m.items).toByteArray(Charsets.UTF_8))
+            }
+        }
+        for (id in ids) Guard.safe("hifz-legacy-clear", Unit) { CryptoStore.writeNow(HifzLegacy.key(id), ByteArray(0)) }
+        Guard.safe("hifz-legacy-index-clear", Unit) { CryptoStore.writeNow(HifzLegacy.INDEX_KEY, ByteArray(0)) }
+        Guard.safe("hifz-migrated-mark", Unit) { CryptoStore.writeNow(HifzLegacy.MIGRATED_KEY, byteArrayOf(49)) }
+        ErrLog.log("HIFZ", "legacy review table migrated: adopted=" + m.adopted + " rejected=" + m.rejected + " of " + legacy.size)
+        return m.items
+    }
+
+    /**
+     * تقييم عنصر واحد — **المسار الوحيد للتقدّم**، بينادى عليه كل عرض (شاشة الورد وكارت الورد).
+     * بيرجّع العنصر الجديد، أو null لو المعرّف مش موجود أو التقييم برّه ٠–٥.
+     */
+    fun review(id: String, grade: Int, today: Int = today()): Hifz.Item? {
+        val deck = loadDeck()
+        val item = Hifz.byId(deck, id) ?: return null
+        if (grade < 0 || grade > Hifz.TOP_GRADE) return null
+        val next = Hifz.review(item, grade, today)
+        saveDeck(Hifz.replace(deck, next))
+        return next
     }
 
     /**

@@ -42,11 +42,28 @@ object KPlaceDetail {
     }
 }
 
+/** مفتاح «المدينة» في `places_all.js` — المدخل الكتالوجي `placeItem`. */
+const val PLACE_MADINAH = "madinah"
+
+/**
+ * عنوان المكان لمفتاح معيّن — **نفس التعبير اللي الشاشة بترسمه**.
+ * موجود عشان مدخل الكتالوج يعرّف بروبه من نفس المصدر: بروب بيحسب حاجة تانية غير المرسومة = وعد كاذب.
+ */
+fun placeTitle(key: String): String {
+    val c = KPlaceContent.of(key)
+    val pl = KPlaces.listed().firstOrNull { it.key.ifBlank { it.id } == key }
+    return c?.name ?: pl?.id ?: "مفيش تفاصيل للمكان ده."
+}
+
+/**
+ * تفاصيل مكان واحد. [fixedKey] بيخلّي الشاشة تعرض مكانًا محددًا بدل اللي جاي من التنقّل —
+ * ده اللي بيسمح لمدخل الكتالوج «المدينة المنورة» يفتح صفحتها هي بالذات.
+ */
 @Composable
-fun PlaceDetailScreen(modifier: Modifier = Modifier) {
+fun PlaceDetailScreen(modifier: Modifier = Modifier, fixedKey: String? = null) {
     val d = ZadIdentity.current
     val p = zadPalette(d)
-    val key = remember { KPlaceDetail.consume() }
+    val key = remember { fixedKey ?: KPlaceDetail.consume() }
     val c = remember(key) { KPlaceContent.of(key) }
     val hist = remember(key) { KPlaceHist.of(key) }
     val uri = androidx.compose.ui.platform.LocalUriHandler.current
@@ -64,7 +81,7 @@ fun PlaceDetailScreen(modifier: Modifier = Modifier) {
 
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("place_detail_root")) {
         Text(
-            c?.name ?: pl?.id ?: "",
+            placeTitle(key),
             color = p.ink, style = ZadStyle(ZadIdentity.Role.HEADLINE, d),
             modifier = Modifier.fillMaxWidth().padding(dpx(ZadIdentity.space(3))).testTag("place_detail_title"),
         )

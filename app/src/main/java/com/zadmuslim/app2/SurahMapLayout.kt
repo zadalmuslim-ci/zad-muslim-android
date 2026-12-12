@@ -43,8 +43,16 @@ object KMapLayout {
         }
     }
 
-    private fun weight(n: MapNode): Int =
-        if (n.children.isEmpty()) 1 else n.children.fold(0) { a, c -> a + weight(c) }
+    /**
+     * **سقف عمق حساب الوزن.** الشجرة الحقيقية (خريطة سورة) عمقها **٢** — جذر ← بلوك ← موضوع
+     * (مقيس على الـ١١٤ خريطة: `surah_map_*.json`). السقف ٣٢ = **١٦× هامش**، ووظيفته الوحيدة
+     * إن سلسلة عميقة (اختبار أو بيانات بايظة) ما تفجّرش الستاك.
+     */
+    const val MAX_WEIGHT_DEPTH = 32
+
+    private fun weight(n: MapNode, depth: Int = 0): Int =
+        if (n.children.isEmpty() || depth >= MAX_WEIGHT_DEPTH) 1
+        else n.children.fold(0) { a, c -> a + weight(c, depth + 1) }
 
     private class Slot(val id: String, val depth: Int, val angleDeg: Double)
 
@@ -72,8 +80,12 @@ object KMapLayout {
                 }
             }
             val r = spec.radiusAt(d)
-            val need = if (angs.size <= 1) 0.0
-            else (2.0 * r + spec.gap) / (2.0 * sin(Math.toRadians(minGap) / 2.0))
+            // **حارس `minGap`:** عقدتين على نفس الزاوية ⇒ `minGap = 0` ⇒ القسمة على `sin(0)` = Infinity ⇒
+            // إحداثيات NaN. الحل مش «صفر» (العقدتين هيتكدّسوا) بل **توزيع متساوي** على الحلقة.
+            val gapDeg = if (minGap <= 1e-9) 360.0 / angs.size else minGap
+            val raw = if (angs.size <= 1) 0.0
+            else (2.0 * r + spec.gap) / (2.0 * sin(Math.toRadians(gapDeg) / 2.0))
+            val need = if (raw.isFinite() && raw > 0.0) raw else 0.0
             ringR[d] = max(ringR[d - 1] + spec.ringStep, need.toFloat())
         }
 
