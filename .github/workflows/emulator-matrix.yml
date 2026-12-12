@@ -46,7 +46,9 @@ concurrency:
 
 jobs:
   android:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    # 2026-12-12 (عيب مقاس): الشرط ده كان بيسمح بـworkflow_dispatch أو workflow_run ناجح بس،
+    # فأول ما ضفت تريجر `push` على ci/** الرن طلع **skipped** (48966366773) — التريجر موجود والبوابة مقفولة.
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event.workflow_run.conclusion == 'success'
     name: "API ${{ matrix.api }} · ${{ matrix.arch }}"
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
