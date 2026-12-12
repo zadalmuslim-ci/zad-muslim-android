@@ -3,6 +3,16 @@
  "name": "عبس",
  "ayah_count": 42,
  "revelation": "مكية",
+ "axis": {
+  "title": "فَإِذَا جَآءَتِ ٱلصَّآخَّةُ",
+  "range": [
+   33,
+   42
+  ],
+  "src_ayah": 33,
+  "book": "saadi",
+  "span": "80:33-42"
+ },
  "source": {
   "quran": "quran.js — KFGQPC Hafs V3.0",
   "names": "quran.js (sha256 6bf164744a6d1c0863e873d53d1d103fc8f9cfc5284d37f63e79f2f6fcca60a1)"
@@ -114,7 +124,7 @@
     },
     {
      "id": "t4",
-     "title": "شَآءَ أَنشَرَهُۥ",
+     "title": "ثُمَّ إِذَا شَآءَ أَنشَرَهُۥ",
      "src_ayah": 22,
      "range": [
       22,
@@ -156,7 +166,7 @@
    "topics": [
     {
      "id": "t1",
-     "title": "شَقَقۡنَا ٱلۡأَرۡضَ شَقࣰّا",
+     "title": "ثُمَّ شَقَقۡنَا ٱلۡأَرۡضَ شَقࣰّا",
      "src_ayah": 26,
      "range": [
       26,

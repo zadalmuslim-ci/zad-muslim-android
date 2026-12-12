@@ -19,6 +19,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import zadcore.Mushaf
+import kotlinx.coroutines.launch
 // 2026-12-12 (خطأ ترجمة 70): `drop` امتداد في kotlinx.coroutines.flow — من غير الاستيراد الصريح
 // بتبقى `Unresolved reference`، والأخطاء اللي بعده (٧١ و٧٢) كانت متسلسلة منه.
 import kotlinx.coroutines.flow.drop
@@ -47,14 +48,24 @@ object Nav {
  */
 object QuranOpen {
     @Volatile private var pending: Int = 0
+    @Volatile private var pendingSurah: Int = 0
 
-    fun request(ayah: Int) { pending = if (ayah > 0) ayah else 0 }
+    fun request(ayah: Int, surah: Int = 0) {
+        pending = if (ayah > 0) ayah else 0
+        pendingSurah = if (ayah > 0) surah else 0
+    }
 
-    /** بيقرا الطلب مرة واحدة ويفضّيه. */
-    fun consume(): Int {
+    /**
+     * بيقرا الطلب مرة واحدة ويفضّيه — **ويفضّيه في كل المسارات**، مش لما يلاقي سورة مطابقة بس.
+     * طلب لسورة تانية = طلب قديم: بيترمي، ما بينطّش لآية في سورة غلط.
+     */
+    fun consume(surah: Int = 0): Int {
         val v = pending
+        val s = pendingSurah
         pending = 0
-        return v
+        pendingSurah = 0
+        if (v <= 0) return 0
+        return if (s != 0 && surah != 0 && s != surah) 0 else v
     }
 }
 
@@ -94,7 +105,15 @@ fun SurahScreen() {
     // مساحة الصغط: اللمسة بتتحسب على أقرب آية بسماحية ١٠dp من التوكن، والصف بيفضل بارتفاعه المرئى (٢٨dp).
     // **الفتح على آية محددة:** الخريطة وشاشة الأماكن بيحطوا الطلب في [QuranOpen] قبل `Nav.go`.
     // من غير الطلب (٠) القارئ بيفتح من أول السورة زي ما كان — السلوك القديم ما اتغيّرش.
-    val startAyah = remember { QuranOpen.consume() }
+    val startAyah = remember { QuranOpen.consume(n) }
+    // الانتقال لآية والبحث جوه السورة: الصف بيدّي الرقم/النتايج، والشاشة هي اللي بتمرّر وتلوّن.
+    val anScope = rememberCoroutineScope()
+    // الآية اللي اتقفز لها (من نفس طلب QuranOpen اللي فتح الشاشة) بتفضل ملوّنة ٣ ثواني وبعدها ترجع عادي.
+    var jumpAyah by remember { mutableIntStateOf(startAyah) }
+    var hitAyahs by remember { mutableStateOf<List<Int>>(emptyList()) }
+    LaunchedEffect(jumpAyah) {
+        if (jumpAyah > 0) { kotlinx.coroutines.delay(3000); jumpAyah = 0 }
+    }
     val ayahList = rememberLazyListState(
         initialFirstVisibleItemIndex = initialAyahIndex(startAyah, s.verses.size),
     )
@@ -150,7 +169,24 @@ fun SurahScreen() {
                         if (SurahMap.has(n)) {
                             ZadTextButton({ Nav.go("surahmap", n) }, Modifier.testTag("to_surahmap")) { Text("خريطة السورة") }
                         }
+                        // صفحة السورة (2026-12-12): آياتها وتفسيرها بمصدره وأفرعها. موجودة لكل سورة،
+                        // فمفيش شرط هنا — الزرار اللي بيختفي أسوأ من زرار مش موجود.
+                        ZadTextButton({ Nav.go("topicPage", n) }, Modifier.testTag("to_topicpage")) { Text("صفحة السورة") }
                     }
+                    // الزرارين بيمروا على الطريق الموجود: QuranOpen.request + Nav.go (القفزة)،
+                    // وSnapReader.hits + initialAyahIndex (البحث). مفيش مسار تالت.
+                    AyahNavRow(
+                        verses = s.verses,
+                        surah = n,
+                        tint = p.ink,
+                        onJump = { ayah -> AyahNav.goTo(ayah, n) },
+                        onSearch = { h ->
+                            hitAyahs = h
+                            if (h.isNotEmpty()) {
+                                anScope.launch { ayahList.animateScrollToItem(initialAyahIndex(h[0] + 1, s.verses.size)) }
+                            }
+                        },
+                    )
                     if (toast.isNotEmpty()) {
                         ZadType(toast, ZadIdentity.Role.CAPTION, d, p.inkMuted, tag = "toast")
                     }
@@ -172,7 +208,9 @@ fun SurahScreen() {
             // المفتاح بقى رقم الآية مش نصها: النص بيتكرر حرفيًا في سور (الرحمن: «فبأي آلاء ربكما تكذبان» ٣١ مرة)،
             // ومفتاح LazyColumn لازم يكون فريد — نص مكرر = استثناء يوقف الشاشة. والرقم كمان هو اللى بيوصّل اللمسة للآية.
             items(s.verses.size, key = { i -> "ay_$i" }) { i ->
-                ZadPageAyah(s.verses[i], i + 1, d, p.ink, tag = "ay_${i + 1}", onWord = { w -> word = w; wordAyah = i + 1 })
+                // الملوّن: الآية اللي المستخدم قفز لها (٣ ثواني) أو آية فيها نتيجة بحث جوه السورة.
+                val hi = (i + 1) == jumpAyah || hitAyahs.contains(i)
+                ZadPageAyah(s.verses[i], i + 1, d, if (hi) p.primary else p.ink, tag = "ay_${i + 1}", onWord = { w -> word = w; wordAyah = i + 1 })
             }
             item(key = "nav") {
                 Row(

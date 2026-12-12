@@ -6,10 +6,15 @@ Pins:
   content_manifest.txt  "<sha256> <path>" for every content file: raw tree files (as data/...)
                         plus every entry of every shipped pack. Entries with no file are dropped.
 
-Usage: sync_pins.py [--check] [--drop-pin NAME]...
-  --check         exits 1 and prints what is stale, writes nothing.
+Usage: sync_pins.py [--check | --write] [--drop-pin NAME]...
+  --check         exits 1 and prints what is stale, writes nothing.  ** This is the default. **
+  --write         rewrite the pins from the files on disk. Must be asked for by name.
   --drop-pin NAME allows exactly this pin to disappear, by name. Repeat it per pin; no bulk or wildcard form.
-                  Any other pin that would be lost still stops the write.
+                  Any other pin that would be lost still stops the write. Needs --write.
+
+2026-12-12: the default used to be write. `sync_pins.py --help` printed nothing and rewrote 857 pins
+instead, because --help was not handled and any unknown argument fell through to the write path. A tool
+that writes on --help can damage a tree at 3am. Default is now --check; --help prints this text and exits 0.
 """
 import hashlib, os, sys, re, struct, lzma
 
@@ -21,7 +26,7 @@ CMANIFEST = os.path.join(ASSETS, 'content_manifest.txt')
 # hand-kept pin list can drift and make a later audit report imaginary damage.
 ASSETS_MAN = os.path.join(ROOT, 'tools/assets_sha256.txt')
 NOT_DATA = ('content_manifest.txt',)
-PIN = '0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad4'
+PIN = '96b3e0aa7fe0a2378832533440106476b2b16da9252904899b17f1a2ab199444'
 # Pins the caller named for removal in this run. Empty unless --drop-pin was passed: a dropped pin is a decision
 # someone writes down by name, never something a merge does quietly.
 DROP = set()
@@ -245,11 +250,20 @@ def _write_pins(path, text, label):
 
 def main():
     args = sys.argv[1:]
-    check = '--check' in args
+    if '--help' in args or '-h' in args:
+        print(__doc__.strip())
+        return 0
+    write = '--write' in args
+    if write and '--check' in args:
+        raise SystemExit('--write and --check together: pick one')
+    # Default is check. Writing must be asked for by name (see the note in the docstring).
+    check = not write
     global DROP
     DROP = {args[i + 1] for i, a in enumerate(args) if a == '--drop-pin' and i + 1 < len(args)}
     if '--drop-pin' in args and not DROP:
         raise SystemExit('--drop-pin needs a pin name')
+    if DROP and not write:
+        raise SystemExit('--drop-pin only makes sense with --write')
     # vol/ is generated and checked the same way as the root assets, and a file under vol/ with no pin is a release
     # failure. It needs no pack reading, so it runs first and --vol-only can use it on a tree without the sealed packs.
     vol = vol_pins()
@@ -347,7 +361,9 @@ if __name__ == '__main__':
     # 2026-12-12: `--check` كان بيكتب. pin_sync بينده بعد main() من غير شرط، فـ`--check` كان بيصلّح
     # الشجرة ويسيبها متسخة بدل ما يبلّغ. مقيس: `--check` على c0e804f عدّل Integrity.kt (v7_names.tsv
     # 02f472ec/44803 → b8879d48/46205) ورجّع rc=1 في نفس اللحظة. الفحص ما بيكتبش.
-    if '--check' not in sys.argv and '--check-fast' not in sys.argv:
+    # 2026-12-12: الشرط كان "مش --check" — فنداء بلا وسوم (وده بقى وضع الفحص) كان بيكتب برضه.
+    # الكتابة لازم تكون مطلوبة بالاسم: --write بس.
+    if '--write' in sys.argv:
         try:
             import pin_sync
             pin_sync.main(['pin_sync', ROOT])

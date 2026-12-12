@@ -1,0 +1,111 @@
+# feature	code	evidence	reach	state	note
+# مكتوب بالإيد — ده الحكم البشري: أي رمز بيثبت الميزة، وأي رمز بيثبت إن المستخدم بيوصلها.
+# المولّد بيقراه ويطلّع feature_registry.tsv. متعدّلش الجرد نفسه.
+الوضع الليلي	_tone	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::testTag(tag + "_tone")	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::testTag(tag + "_tone")	wired	زرار واحد للقارئ والأرشيف
+حجم الخط	Reader.font	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt::Reader.font()	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt::"cs_font_up"	partial	الزرار في شاشة الأرشيف بس — پاتش في الطابور
+الإشارات المرجعية	bm_btn	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt::testTag("bm_btn")	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt::testTag("bm_btn")	wired	زر حفظ علامة + شاشة bookmarks
+آخر موضع قراءة	Reader.savePos	app/src/main/java/com/zadmuslim/app2/ReaderSurface.kt::Reader.savePos	app/src/main/java/com/zadmuslim/app2/ReaderSurface.kt::initialFirstVisibleItemIndex = Reader.pos	wired	تلقائي مع التمرير
+البحث داخل السورة	AyahNav.search	-	-	queued	پاتش ayah_nav في طابور الدمج
+التلاوة الصوتية	_listen	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::"_listen"	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::"_listen"	partial	TTS موصول؛ صفر تسجيل قارئ — قرار المالك
+مشاركة الآية	cs_share	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt::cs_share	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt::cs_share	partial	بتشارك نص القسم/رابط التطبيق، مش آية بمرجعها
+الوضع الكبير	BigClearScreen	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bigclear"	app/src/main/java/com/zadmuslim/app2/SettingsV2.kt::BigClearPrefs.set	wired	مفتاح في الإعدادات + فتح تلقائي
+الفهرس الموضوعي	topics	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("topics"	app/src/main/java/com/zadmuslim/app2/HomeLayout.kt::fun homePages	wired	تايل على الرئيسية
+الانتقال برقم آية	AyahNav.goTo	-	-	queued	پاتش ayah_nav في طابور الدمج
+خرائط السور	surahmap	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("surahmap"	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt::testTag("to_surahmap")	wired	من داخل السورة
+خريطة العالم	kmap	app/src/main/java/com/zadmuslim/app2/KBank.kt::KMapData.parse(Assets.kmap)	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("kbank"	wired	بنك المعرفة
+حدث في مثل هذا اليوم	onthisday	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("onthisday"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("onthisday"	wired	شاشة مسجّلة + تايل
+البحث الموحّد	unifiedSearch	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("unifiedSearch"	app/src/main/java/com/zadmuslim/app2/HomeScreen.kt::Nav.go("unifiedSearch"	wired	مدخل ثابت على الرئيسية
+الأغلفة	BookCover	app/src/main/java/com/zadmuslim/app2/OiLib.kt::BookCover(	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("library"	wired	غلاف لكل كتاب
+بطاقة الاقتباس	QuoteCardView	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::QuoteCardView(	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::"_quote"	wired	زرار اقتباس
+القاموس	WordMeaningDialog	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt::WordMeaningDialog(	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt::WordMeaningDialog(	partial	شاشة السورة بس؛ قارئ الكتاب في الطابور
+التظليل	highlighted	app/src/main/java/com/zadmuslim/app2/DisplayModes.kt::private fun highlighted(	app/src/main/java/com/zadmuslim/app2/ReaderSurface.kt::hlRange	wired	تظليل الكلمة وقت القراءة الصوتية
+وضع الورق	_paper	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::"_paper"	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::"_paper"	wired	ورق/حبر
+القراءة المزدوجة	DualReader	app/src/main/java/com/zadmuslim/app2/ReaderSurface.kt::DualReader(	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::"_dual"	wired	نصّان لنفس الكتاب
+خريطة الكتاب	BookMapView	app/src/main/java/com/zadmuslim/app2/ReaderSurface.kt::BookMapView(	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::"_map"	wired	أطوال الأبواب الحقيقية
+المسطرة	ReadingRuler	app/src/main/java/com/zadmuslim/app2/ReaderSurface.kt::ReadingRuler(	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::"_ruler"	wired	مسطرة قراءة
+قفل ببصمة	BiometricLock	app/src/main/java/com/zadmuslim/app2/ReaderSurface.kt::BiometricLock.enabled()	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::"_lock"	wired	قفل الشاشة
+ملاحظات القارئ	Notes.read	app/src/main/java/com/zadmuslim/app2/ReaderSurface.kt::Notes.read(	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::"_note"	wired	طبقة ملاحظات منفصلة
+بحث المكتبة	LibTextSearchPane	app/src/main/java/com/zadmuslim/app2/OiLib.kt::LibTextSearchPane(	app/src/main/java/com/zadmuslim/app2/LibTabs.kt::"_tab_btn_"	wired	تبويب بحث في المكتبة
+مولّد: adhkar	adhkar	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("adhkar"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"adhkar" to	wired	له مسار في LegacyRoutes
+مولّد: adhkarCat	adhkarCat	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("adhkarCat"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"adhkarCat" to	wired	له مسار في LegacyRoutes
+مولّد: appHealth	appHealth	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("appHealth"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"appHealth" to	wired	له مسار في LegacyRoutes
+مولّد: arbaeenT	arbaeenT	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("arbaeenT"	app/src/main/assets/screens_snap.json::"arbaeenT"	wired	له محتوى في screens_snap
+مولّد: assistant	assistant	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("assistant"	app/src/main/assets/screens_snap.json::"assistant"	wired	له محتوى في screens_snap
+مولّد: b15Read	b15Read	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("b15Read"	app/src/main/assets/screens_snap.json::"b15Read"	wired	له محتوى في screens_snap
+مولّد: b18Adhan	b18Adhan	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("b18Adhan"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"b18Adhan" to	wired	له مسار في LegacyRoutes
+مولّد: b20Hadith	b20Hadith	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("b20Hadith"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"b20Hadith" to	wired	له مسار في LegacyRoutes
+مولّد: b20Mutash	b20Mutash	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("b20Mutash"	app/src/main/assets/screens_snap.json::"b20Mutash"	wired	له محتوى في screens_snap
+مولّد: b20Tools	b20Tools	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("b20Tools"	app/src/main/assets/screens_snap.json::"b20Tools"	wired	له محتوى في screens_snap
+مولّد: b3Profile	b3Profile	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("b3Profile"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"b3Profile" to	wired	له مسار في LegacyRoutes
+مولّد: b7AlamItem	b7AlamItem	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("b7AlamItem"	app/src/main/assets/screens_snap.json::"b7AlamItem"	wired	له محتوى في screens_snap
+مولّد: b7AsbabCards	b7AsbabCards	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("b7AsbabCards"	app/src/main/assets/screens_snap.json::"b7AsbabCards"	wired	له محتوى في screens_snap
+مولّد: b8Cat	b8Cat	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("b8Cat"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"b8Cat" to	wired	له مسار في LegacyRoutes
+مولّد: b8Seg	b8Seg	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("b8Seg"	app/src/main/assets/screens_snap.json::"b8Seg"	wired	له محتوى في screens_snap
+مولّد: b8Sit	b8Sit	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("b8Sit"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"b8Sit" to	wired	له مسار في LegacyRoutes
+مولّد: bzList	bzList	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("bzList"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"bzList" to	wired	له مسار في LegacyRoutes
+مولّد: bzdList	bzdList	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("bzdList"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"bzdList" to	wired	له مسار في LegacyRoutes
+مولّد: bzjList	bzjList	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("bzjList"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"bzjList" to	wired	له مسار في LegacyRoutes
+مولّد: bznList	bznList	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("bznList"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"bznList" to	wired	له مسار في LegacyRoutes
+مولّد: calendar	calendar	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("calendar"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"calendar" to	wired	له مسار في LegacyRoutes
+مولّد: changeLog	changeLog	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("changeLog"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"changeLog" to	wired	له مسار في LegacyRoutes
+مولّد: dalil47Bab	dalil47Bab	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("dalil47Bab"	app/src/main/assets/screens_snap.json::"dalil47Bab"	wired	له محتوى في screens_snap
+مولّد: darkRead202	darkRead202	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("darkRead202"	app/src/main/assets/screens_snap.json::"darkRead202"	wired	له محتوى في screens_snap
+مولّد: deviceCheck	deviceCheck	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("deviceCheck"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"deviceCheck" to	wired	له مسار في LegacyRoutes
+مولّد: devicecheck149	devicecheck149	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("devicecheck149"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"devicecheck149" to	wired	له مسار في LegacyRoutes
+مولّد: duaIndex	duaIndex	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("duaIndex"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"duaIndex" to	wired	له مسار في LegacyRoutes
+مولّد: duas14	duas14	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("duas14"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"duas14" to	wired	له مسار في LegacyRoutes
+مولّد: fiqhBook	fiqhBook	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("fiqhBook"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"fiqhBook" to	wired	له مسار في LegacyRoutes
+مولّد: fiqhLib	fiqhLib	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("fiqhLib"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"fiqhLib" to	wired	له مسار في LegacyRoutes
+مولّد: fiqhSec	fiqhSec	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("fiqhSec"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"fiqhSec" to	wired	له مسار في LegacyRoutes
+مولّد: fiqhTopic	fiqhTopic	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("fiqhTopic"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"fiqhTopic" to	wired	له مسار في LegacyRoutes
+مولّد: hadithBook	hadithBook	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("hadithBook"	app/src/main/assets/screens_snap.json::"hadithBook"	wired	له محتوى في screens_snap
+مولّد: hadithCmp	hadithCmp	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("hadithCmp"	app/src/main/assets/screens_snap.json::"hadithCmp"	wired	له محتوى في screens_snap
+مولّد: hadithHome	hadithHome	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("hadithHome"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"hadithHome" to	wired	له مسار في LegacyRoutes
+مولّد: hadithKit	hadithKit	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("hadithKit"	app/src/main/assets/screens_snap.json::"hadithKit"	wired	له محتوى في screens_snap
+مولّد: hadithPage	hadithPage	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("hadithPage"	app/src/main/assets/screens_snap.json::"hadithPage"	wired	له محتوى في screens_snap
+مولّد: haram190One	haram190One	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("haram190One"	app/src/main/assets/screens_snap.json::"haram190One"	wired	له محتوى في screens_snap
+مولّد: harammonths	harammonths	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("harammonths"	app/src/main/assets/screens_snap.json::"harammonths"	wired	له محتوى في screens_snap
+مولّد: hday	hday	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("hday"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"hday" to	wired	له مسار في LegacyRoutes
+مولّد: hisn106	hisn106	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("hisn106"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"hisn106" to	wired	له مسار في LegacyRoutes
+مولّد: holidays	holidays	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("holidays"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"holidays" to	wired	له مسار في LegacyRoutes
+مولّد: home	home	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("home"	app/src/main/assets/screens_snap.json::"home"	wired	له محتوى في screens_snap
+مولّد: ibadah	ibadah	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("ibadah"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"ibadah" to	wired	له مسار في LegacyRoutes
+مولّد: ilm	ilm	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("ilm"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"ilm" to	wired	له مسار في LegacyRoutes
+مولّد: ilmHome	ilmHome	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("ilmHome"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"ilmHome" to	wired	له مسار في LegacyRoutes
+مولّد: imam169	imam169	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("imam169"	app/src/main/assets/screens_snap.json::"imam169"	wired	له محتوى في screens_snap
+مولّد: kb	kb	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("kb"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"kb" to	wired	له مسار في LegacyRoutes
+مولّد: kbArt	kbArt	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("kbArt"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"kbArt" to	wired	له مسار في LegacyRoutes
+مولّد: kbLic	kbLic	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("kbLic"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"kbLic" to	wired	له مسار في LegacyRoutes
+مولّد: khilafBab	khilafBab	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("khilafBab"	app/src/main/assets/screens_snap.json::"khilafBab"	wired	له محتوى في screens_snap
+مولّد: lastread	lastread	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("lastread"	app/src/main/assets/screens_snap.json::"lastread"	wired	له محتوى في screens_snap
+مولّد: libAll	libAll	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("libAll"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"libAll" to	wired	له مسار في LegacyRoutes
+مولّد: libCat	libCat	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("libCat"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"libCat" to	wired	له مسار في LegacyRoutes
+مولّد: licenseGate393	licenseGate393	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("licenseGate393"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"licenseGate393" to	wired	له مسار في LegacyRoutes
+مولّد: matn	matn	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("matn"	app/src/main/assets/screens_snap.json::"matn"	wired	له محتوى في screens_snap
+مولّد: mnq	mnq	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("mnq"	app/src/main/assets/screens_snap.json::"mnq"	wired	له محتوى في screens_snap
+مولّد: mutashabih	mutashabih	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("mutashabih"	app/src/main/assets/screens_snap.json::"mutashabih"	wired	له محتوى في screens_snap
+مولّد: mylib	mylib	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("mylib"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"mylib" to	wired	له مسار في LegacyRoutes
+مولّد: oiAbout	oiAbout	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("oiAbout"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"oiAbout" to	wired	له مسار في LegacyRoutes
+مولّد: packCenter	packCenter	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("packCenter"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"packCenter" to	wired	له مسار في LegacyRoutes
+مولّد: prayerGuard	prayerGuard	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("prayerGuard"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"prayerGuard" to	wired	له مسار في LegacyRoutes
+مولّد: prophet	prophet	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("prophet"	app/src/main/assets/screens_snap.json::"prophet"	wired	له محتوى في screens_snap
+مولّد: protect	protect	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("protect"	app/src/main/assets/screens_snap.json::"protect"	wired	له محتوى في screens_snap
+مولّد: ptreeItem	ptreeItem	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("ptreeItem"	app/src/main/assets/screens_snap.json::"ptreeItem"	wired	له محتوى في screens_snap
+مولّد: qisa	qisa	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("qisa"	app/src/main/assets/screens_snap.json::"qisa"	wired	له محتوى في screens_snap
+مولّد: qiyam	qiyam	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("qiyam"	app/src/main/assets/screens_snap.json::"qiyam"	wired	له محتوى في screens_snap
+مولّد: qmetrics145	qmetrics145	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("qmetrics145"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"qmetrics145" to	wired	له مسار في LegacyRoutes
+مولّد: qnItem	qnItem	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("qnItem"	app/src/main/assets/screens_snap.json::"qnItem"	wired	له محتوى في screens_snap
+مولّد: qstory	qstory	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("qstory"	app/src/main/assets/screens_snap.json::"qstory"	wired	له محتوى في screens_snap
+مولّد: rawiItem	rawiItem	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("rawiItem"	app/src/main/assets/screens_snap.json::"rawiItem"	wired	له محتوى في screens_snap
+مولّد: reports	reports	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("reports"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"reports" to	wired	له مسار في LegacyRoutes
+مولّد: riyadCh	riyadCh	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("riyadCh"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"riyadCh" to	wired	له مسار في LegacyRoutes
+مولّد: sadaqaCounter	sadaqaCounter	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("sadaqaCounter"	app/src/main/assets/screens_snap.json::"sadaqaCounter"	wired	له محتوى في screens_snap
+مولّد: securityCenter	securityCenter	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("securityCenter"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"securityCenter" to	wired	له مسار في LegacyRoutes
+مولّد: shelves	shelves	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("shelves"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"shelves" to	wired	له مسار في LegacyRoutes
+مولّد: sirpop139Item	sirpop139Item	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("sirpop139Item"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"sirpop139Item" to	wired	له مسار في LegacyRoutes
+مولّد: siyarQisas	siyarQisas	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("siyarQisas"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"siyarQisas" to	wired	له مسار في LegacyRoutes
+مولّد: srcCards	srcCards	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("srcCards"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"srcCards" to	wired	له مسار في LegacyRoutes
+مولّد: srcInfo	srcInfo	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("srcInfo"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"srcInfo" to	wired	له مسار في LegacyRoutes
+مولّد: srcbrowser148	srcbrowser148	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("srcbrowser148"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"srcbrowser148" to	wired	له مسار في LegacyRoutes
+مولّد: tdPage	tdPage	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("tdPage"	app/src/main/assets/screens_snap.json::"tdPage"	wired	له محتوى في screens_snap
+مولّد: usageGuide	usageGuide	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("usageGuide"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"usageGuide" to	wired	له مسار في LegacyRoutes

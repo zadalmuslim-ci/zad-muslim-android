@@ -3,6 +3,16 @@
  "name": "التكوير",
  "ayah_count": 29,
  "revelation": "مكية",
+ "axis": {
+  "title": "وَإِذَا ٱلۡجَنَّةُ أُزۡلِفَتۡ",
+  "range": [
+   13,
+   21
+  ],
+  "src_ayah": 13,
+  "book": "qurt",
+  "span": "81:13-21"
+ },
  "source": {
   "quran": "quran.js — KFGQPC Hafs V3.0",
   "names": "quran.js (sha256 6bf164744a6d1c0863e873d53d1d103fc8f9cfc5284d37f63e79f2f6fcca60a1)"
@@ -18,7 +28,7 @@
    "topics": [
     {
      "id": "t1",
-     "title": "ٱلشَّمۡسُ كُوِّرَتۡ",
+     "title": "إِذَا ٱلشَّمۡسُ كُوِّرَتۡ",
      "src_ayah": 1,
      "range": [
       1,

@@ -1,273 +1,284 @@
 screen	kind	title	draws	reads	sources_reached	modules	test	test_present	snap_entry	status	removed_reason	removed_ref
-prayerWeek	hand	تتبّع الصلاة — الأسبوع	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	14	222	prayerWeekShowsSevenDaysFromTheTracker	yes	no	wired	-	-
-skinPreviews	hand	معاينات التصميم	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	37	222	skinPreviewsGalleryShowsTheFourDesignPreviews	yes	no	wired	-	-
-tasbih	hand	السبحة الإلكترونية	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	5	222	tasbihCountsUndoesAndResets	yes	no	wired	-	-
-settings	hand	الإعدادات	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	2	222	settingsRowsOpenTheirScreensAndTheDirectionSwitchSticks	yes	no	wired	-	-
-autostart	hand	التشغيل التلقائي	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	2	222	autostartShowsTheDetectedRomItsStepsAndReportsWhatHappened	yes	no	wired	-	-
-tools	hand	أدوات	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	-	27	222	toolsHubOpensEachOfItsFourTools	yes	no	wired	-	-
-calc	hand	الحاسبة	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	-	30	222	calcComputesAllFourOpsAndRejectsBadInput	yes	no	wired	-	-
-datecalc	hand	الفرق بين تاريخين	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	-	30	222	dateCalcCountsDaysAndFlagsBadDate	yes	no	wired	-	-
-qibla	hand	اتجاه القبلة	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	-	30	222	qiblaShowsTheBearingComputedFromTheSavedCity	yes	no	wired	-	-
-quran	hand	المصحف	app/src/main/java/com/zadmuslim/app2/MainActivity.kt	-	34	222	quranListOpensReaderWithFirstVerse	yes	no	wired	-	-
-asma	hand	الأسماء	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	Data	37	222	asmaListsAll99FromData	yes	no	wired	-	-
-azkar	hand	الأذكار	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	Data	37	222	azkarCategoryOpensItsItems	yes	no	wired	-	-
-duaJami	hand	الأدعية	app/src/main/java/com/zadmuslim/app2/Templates.kt	-	2	222	duaCategoryOpensItsItems	yes	no	wired	-	-
-emergency	hand	الطوارئ	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	Data	34	222	emergencyListsLastEntryFromData	yes	no	wired	-	-
-wisdom	hand	حكمة اليوم	app/src/main/java/com/zadmuslim/app2/Templates.kt	Wisdom	17	222	wisdomShowsTodaysEntryFromData	yes	no	wired	-	-
-riyad	hand	رياض الصالحين	app/src/main/java/com/zadmuslim/app2/Templates.kt	-	2	222	riyadChapterOpensHadithAndText	yes	no	wired	-	-
-cities	hand	المدن	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	Data	37	222	citiesListsLastCityFromData	yes	no	wired	-	-
-qisas	hand	قصص الأنبياء	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	Data	37	222	qisasItemOpensItsBody	yes	no	wired	-	-
-seerah	hand	السيرة	app/src/main/java/com/zadmuslim/app2/Templates.kt	-	37	222	seerahItemOpensItsBody	yes	no	wired	-	-
-ulum	hand	العلوم	app/src/main/java/com/zadmuslim/app2/Templates.kt	-	37	222	ulumItemOpensItsBody	yes	no	wired	-	-
-healthy	hand	الصحة	app/src/main/java/com/zadmuslim/app2/Templates.kt	-	37	222	healthyItemOpensItsBody	yes	no	wired	-	-
-sunan	hand	السنن	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	Data	37	222	sunanItemOpensItsBody	yes	no	wired	-	-
-occasions	hand	المناسبات	app/src/main/java/com/zadmuslim/app2/Templates.kt	-	37	222	occasionsItemOpensItsBody	yes	no	wired	-	-
-dalil	hand	دليل حياة المسلم	app/src/main/java/com/zadmuslim/app2/Templates.kt	-	2	222	dalilStageOpensItemAndDetail	yes	no	wired	-	-
-surahSearch	hand	بحث في السور	app/src/main/java/com/zadmuslim/app2/QScreens.kt	-	12	222	surahSearchFilters	yes	no	wired	-	-
-juzMap	hand	خريطة سور الأجزاء	app/src/main/java/com/zadmuslim/app2/QScreens.kt	-	12	222	juzMapReachesJuz30	yes	no	wired	-	-
-qTour	hand	جولة المصحف	app/src/main/java/com/zadmuslim/app2/QScreens.kt	-	12	222	qTourNext	yes	no	wired	-	-
-textStats	hand	إحصاءات عددية من النص	app/src/main/java/com/zadmuslim/app2/QScreens.kt	-	12	222	textStatsShowsTotalsFromData	yes	no	wired	-	-
-bookmarks	hand	علاماتي في المصحف	app/src/main/java/com/zadmuslim/app2/Store.kt	-	14	222	bookmarkSavedFromReader	yes	no	wired	-	-
-surah	hand	سورة	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt	-	14	222	surahBehaviour	yes	no	wired	-	-
-mushaf	hand	المصحف بالصفحات	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt	-	14	222	mushafBehaviour	yes	no	wired	-	-
-selfcheck	hand	فحص شامل	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	11	222	selfCheckRunsThirtyCyclesAndShowsNumbers	yes	no	wired	-	-
-sources	hand	المراجع والمصادر	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	8	222	sourcesListsEveryMuezzinWithItsLicenceStatusAndTheFatwaTerms	yes	no	wired	-	-
-dedication	hand	الإهداء	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	4	222	dedicationShowsTheFourFixedLinesExactly	yes	no	wired	-	-
-changelog	hand	سجل التغييرات	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	4	222	changelogShowsEveryVersionWithAllItsLines	yes	no	wired	-	-
-muezzin	hand	المؤذن	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	17	222	muezzinListsEveryVoiceAndSelectingOneMarksIt	yes	no	wired	-	-
-bidaya	hand	البداية والنهاية	app/src/main/java/com/zadmuslim/app2/Books.kt	Assets	15	222	bidayaVolumeSectionReaderFromRealPack	yes	no	wired	-	-
-asd	hand	أسد الغابة	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	222	asdVolumeSectionReaderFromRealData	yes	no	wired	-	-
-bz	hand	مجموع فتاوى ومقالات الشيخ ابن باز	app/src/main/java/com/zadmuslim/app2/Fatawa.kt	Assets	16	222	bzCategoryItemDetailFromRealData	yes	no	wired	-	-
-bzd	hand	فتاوى الدروس	app/src/main/java/com/zadmuslim/app2/Fatawa.kt	Assets	16	222	bzdCategoryItemDetailFromRealData	yes	no	wired	-	-
-bzj	hand	فتاوى الجامع الكبير	app/src/main/java/com/zadmuslim/app2/Fatawa.kt	Assets	16	222	bzjCategoryItemDetailFromRealData	yes	no	wired	-	-
-bzn	hand	نور على الدرب	app/src/main/java/com/zadmuslim/app2/Fatawa.kt	Assets	16	222	bznCategoryItemDetailFromRealData	yes	no	wired	-	-
-fiqhTopics	hand	الفقه بالموضوع	app/src/main/java/com/zadmuslim/app2/FiqhTopics.kt	Oi,Assets	19	222	fiqhTopicsListsTopicsAndOpensABookFromThem	yes	no	wired	-	-
-corpusImport	hand	استيراد المكتبة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	12	222	corpusImportOffersImportAndSkipClearsTheNeed	yes	no	wired	-	-
-mushafPack	hand	حزمة صفحات المصحف	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	3	222	mushafPackShowsOneRealStateAndButtonsThatFollowIt	yes	no	wired	-	-
-library	hand	المكتبة	app/src/main/java/com/zadmuslim/app2/OiLib.kt	Oi,Assets	19	222	libraryBookSectionReaderFromRealPack	yes	no	wired	-	-
-tafsirJalalayn	hand	تفسير الجلالين	app/src/main/java/com/zadmuslim/app2/Tafsir.kt	-	17	222	tafsirJalalaynOpensSurahAndAyah	yes	no	wired	-	-
-tafsirBaghawi	hand	معالم التنزيل	app/src/main/java/com/zadmuslim/app2/Tafsir.kt	-	17	222	tafsirBaghawiOpensSurahAndAyah	yes	no	wired	-	-
-tafsirSadi	hand	تيسير الكريم الرحمن	app/src/main/java/com/zadmuslim/app2/Tafsir.kt	-	17	222	tafsirSadiOpensSurahAndAyah	yes	no	wired	-	-
-tafsirMuyassar	hand	التفسير الميسر	app/src/main/java/com/zadmuslim/app2/Tafsir.kt	-	17	222	tafsirMuyassarOpensSurahAndAyah	yes	no	wired	-	-
-tafsirMokhtasar	hand	المختصر في التفسير	app/src/main/java/com/zadmuslim/app2/Tafsir.kt	-	17	222	tafsirMokhtasarOpensSurahAndAyah	yes	no	wired	-	-
-whereAmI	hand	أنا فين	app/src/main/java/com/zadmuslim/app2/WhereAmIScreen.kt	-	4	222	whereAmIShowsTheSavedPageAndOpensItInTheMushaf	yes	no	wired	-	-
-answer	hand	اسأل التطبيق	app/src/main/java/com/zadmuslim/app2/AnswerScreen.kt	-	6	222	answerShowsAyahCardAndLibraryHitsAfterTyping	yes	no	wired	-	-
-askCalc	hand	اسأل التطبيق — محسوب	app/src/main/java/com/zadmuslim/app2/AskComputed.kt	-	15	222	askCalcComputesACountAndRefusesTheUnknown	yes	no	wired	-	-
-situation	hand	اسأل بموقفك	app/src/main/java/com/zadmuslim/app2/SituationScreen.kt	-	13	222	situationShowsAVerseCardOnlyAfterTyping	yes	no	wired	-	-
-ayahComplete	hand	كمّل الآية	app/src/main/java/com/zadmuslim/app2/AyahCompleteScreen.kt	-	13	222	ayahCompleteSearchesTheShippedMushaf	yes	no	wired	-	-
-tafsirCompare	hand	مقارنة التفاسير	app/src/main/java/com/zadmuslim/app2/TafsirCompareScreen.kt	-	13	222	tafsirCompareOpensAViewForAChosenVerse	yes	no	wired	-	-
-ayahNow	hand	آية اللحظة	app/src/main/java/com/zadmuslim/app2/AyahNowScreen.kt	-	14	222	ayahNowShowsTheMoodVerseAndChangesWithTheMood	yes	no	wired	-	-
-ayahframe	hand	إطار مشاركة الآية	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	4	222	ayahframeSelectsAFrameAndKeepsIt	yes	no	wired	-	-
-bigclear	hand	الوضع الكبير	app/src/main/java/com/zadmuslim/app2/Screens.kt	-	37	222	bigclearExitsBackToSettings	yes	no	wired	-	-
-unifiedSearch	hand	بحث شامل	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	12	222	unifiedSearchCountsResultsFromTheIndex	yes	no	wired	-	-
-hisn	hand	حصن المسلم	app/src/main/java/com/zadmuslim/app2/Hisn.kt	-	7	222	hisnChapterOpensItsTexts	yes	no	wired	-	-
-wd117	hand	ويكي بيانات	app/src/main/java/com/zadmuslim/app2/Sources.kt	-	9	222	wd117ShowsEntriesFromWikidata	yes	no	wired	-	-
-wiki118	hand	مقتطفات من ويكيبيديا	app/src/main/java/com/zadmuslim/app2/Sources.kt	-	9	222	wiki118OpensArticleBodyFromData	yes	no	wired	-	-
-wikt120	hand	ويكاموس	app/src/main/java/com/zadmuslim/app2/Sources.kt	-	9	222	wikt120ShowsWordDefinitions	yes	no	wired	-	-
-kbank	hand	بنك المعرفة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	11	222	kbankIndexShowsGroupsAndCounts	yes	no	wired	-	-
-sirpop139	hand	سير وقصص	app/src/main/java/com/zadmuslim/app2/Folk139.kt	-	8	222	sirpop139OpensTheLicensedFolkEpicWithWarning	yes	no	wired	-	-
-folkSira	hand	السير الشعبية	app/src/main/java/com/zadmuslim/app2/FolkSira.kt	-	9	222	folkSiraOffersOnlyCleanTextAndRefusesScans	yes	no	wired	-	-
-aboutApp	hand	عن التطبيق	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	19	222	aboutAppShowsItsVersionAndEveryDoorNavigates	yes	no	wired	-	-
-adhkarHisn	hand	أذكار الصباح والمساء	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	37	222	adhkarHisnOpensItsListWithRealItems	yes	no	wired	-	-
-hajj	hand	الحج والعمرة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	37	222	hajjSwitchesTrackAndShowsItsRites	yes	no	wired	-	-
-masjid	hand	مسجدي والإقامة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	15	222	masjidShowsItsRowsAndBackClosesIt	yes	no	wired	-	-
-about	hand	الصلاحيات	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	2	222	aboutExplainsTheThreePermissions	yes	no	wired	-	-
-jumua	hand	تذكير الجمعة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	3	222	jumuaShowsNextFridayAndArmsTheAlarm	yes	no	wired	-	-
-bukhari	hand	صحيح البخاري	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	222	bukhariKitBabHadithFromRealPack	yes	no	wired	-	-
-muslim	hand	صحيح مسلم	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	222	muslimKitBabHadithFromRealPack	yes	no	wired	-	-
-tirmidhi	hand	سنن الترمذي	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	222	tirmidhiKitBabHadithFromRealPack	yes	no	wired	-	-
-abudawud	hand	سنن أبي داود	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	222	abudawudKitBabHadithFromRealPack	yes	no	wired	-	-
-nasai	hand	سنن النسائي	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	222	nasaiKitBabHadithFromRealPack	yes	no	wired	-	-
-ibnmajah	hand	سنن ابن ماجه	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	222	ibnmajahKitBabHadithFromRealPack	yes	no	wired	-	-
-malik	hand	موطأ مالك	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	222	malikKitBabHadithFromRealPack	yes	no	wired	-	-
-darimi	hand	سنن الدارمي	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	222	darimiKitBabHadithFromRealPack	yes	no	wired	-	-
-ibnhibban	hand	صحيح ابن حبان	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	222	ibnhibbanKitBabHadithFromRealPack	yes	no	wired	-	-
-ibnkhuzaymah	hand	صحيح ابن خزيمة	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	222	ibnkhuzaymahKitBabHadithFromRealPack	yes	no	wired	-	-
-adabmufrad	hand	الأدب المفرد	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	222	adabmufradKitBabHadithFromRealPack	yes	no	wired	-	-
-licenses	hand	التراخيص	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	11	222	licensesListsEveryBookAndTheFontLicence	yes	no	wired	-	-
-guide	hand	دليل الاستخدام	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	18	222	guideEverySectionPointsAtARealScreenAndOpensIt	yes	no	wired	-	-
-emergencyCorner	hand	ركن الطوارئ	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	16	222	emergencyCornerListsItsSectionsFromTheDataFile	yes	no	wired	-	-
-themes22	hand	السمات	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	4	222	themes22ListsAllThemesAndPickingOneChangesTheCurrentTheme	yes	no	wired	-	-
-hifz	hand	مراجعة المحفوظ	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	4	222	hifzReviewAddsGradesAndClearsTheDueItem	yes	no	wired	-	-
-khatma	hand	خطة الختمة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	4	222	khatmaPlansThePortionAdvancesAndRefusesAnImpossibleTarget	yes	no	wired	-	-
-takhrij	hand	تخريج الحديث	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	5	222	takhrijRefusesShortQueryAndSaysSo	yes	no	wired	-	-
-hadithBooks	hand	كتب الحديث	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	6	222	hadithBooksOpensACollectionFromTheList	yes	no	wired	-	-
-gharib	hand	معجم الغريب	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	11	222	gharibSearchFiltersToNothing	yes	no	wired	-	-
-topics	hand	الفهرس الموضوعي	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	5	222	topicsShowsThreeGroupsAndCountFromTheModel	yes	no	wired	-	-
-numbersVault	hand	خزانة الأرقام	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	14	222	numbersVaultScansTheQuranAndFindsByValue	yes	no	wired	-	-
-onthisday	hand	حدث في مثل هذا اليوم	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	10	222	onThisDayShowsTodayEventWithItsSource	yes	no	wired	-	-
-facts	hand	حقائق إسلامية وتاريخية	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	10	222	factsShowsAFactWithItsSourceAndNextChangesIt	yes	no	wired	-	-
-appIcons	hand	أيقونة التطبيق	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	2	222	appIconsListsTenAndPickingOneSticks	yes	no	wired	-	-
-calendars	hand	التقويمات	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	33	222	calendarsShowTodayInFourCalendarsAndTheDeclaredHolidays	yes	no	wired	-	-
-hijri	hand	التاريخ	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	34	222	hijriShowsTodaysConvertedDateFromTheTable	yes	no	wired	-	-
-prayer	hand	المواقيت	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	34	222	prayerShowsAllSixTimesFromTheCalculator	yes	no	wired	-	-
-clock	hand	المؤقّت والمنبّه	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	7	222	clockTimerArmsAndShowsTheCountdownFromTheScreen	yes	no	wired	-	-
-ruler	hand	مسطرة ٢٠ سم	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	12	222	rulerDrawsTwentyCentimetresAndCalibrationSticks	yes	no	wired	-	-
-wird	hand	ورد القراءة	app/src/main/java/com/zadmuslim/app2/WirdKhatma.kt	-	14	222	wirdReviewOpensTheMushafAtTheSavedPage	yes	no	wired	-	-
-clockdate	hand	الساعة والتاريخ	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	12	222	clockDateManualOffsetAndMonthCorrection	yes	no	wired	-	-
-deeds	hand	خزنة الأعمال	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	4	222	deedsShowsTodaysDateAndTogglingADeedChangesTheStoredLog	yes	no	wired	-	-
-talqeen	hand	التلقين	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	14	222	talqeenShowsTheFirstVerseAndSkipMovesToTheNext	yes	no	wired	-	-
-recovery	hand	ركن التعافي	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	14	222	recoveryShowsStepsFromContent	yes	no	wired	-	-
-guides	hand	الأدلة خطوة بخطوة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	14	222	guidesOpensAStepFromContent	yes	no	wired	-	-
-shareApp	hand	شارك التطبيق	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	3	222	shareAppShowsTheInviteTextAndTheLinkState	yes	no	wired	-	-
-rootSearch	hand	بحث بجذر الكلمة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	5	222	rootSearchShowsTheRootOfATypedWord	yes	no	wired	-	-
-blindReader	hand	القراءة المتتابعة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	14	222	blindReaderMovesBetweenSurahs	yes	no	wired	-	-
-home	gen	السلام عليكم ورحمة الله وبركاته	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
-lastread	gen	مَكِّيَّة سَبْع آيات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
-ilmHome	gen	صحيح مسلم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-ilm	gen	صحيح مسلم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-riyadCh	gen	هذه الصفحة تُفتح من داخل التطبيق.	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-qisa	gen	نوح عليه السلام	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
-ibadah	gen	عبادتي اليومية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-adhkar	gen	عبادتي اليومية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-adhkarCat	gen	1	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-program	gen	برنامجك اليومي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-tracker	gen	متابعة صلوات اليوم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-calendar	gen	التقويم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-mosques	gen	مساجد قريبة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-securityCenter	gen	مركز الأمان الشخصي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-appHealth	gen	صحة التطبيق	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-protectionLimits	gen	الحماية والإصلاح: الحدود الحقيقية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-deviceCheck	gen	فحص الجهاز	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-salahLog	gen	سجلي وإنجازاتي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-prayerGuard	gen	الصامت والتنبيهات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-sadaqaCounter	gen	صدقة جارية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
-prophet	gen	إدريس عليه السلام	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
-qstory	gen	فسار موسى والخَضِر حتى أتيا أهل قرية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
-spiritDash	gen	لوحتي الروحية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-lifeChart	gen	لوحة الحياة الإيمانية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-placeItem	gen	المدينة المنورة (يثرب)	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-ptreeItem	gen	إدريس عليه السلام	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
-futuhat	gen	أطلس الفتوحات والمدن عبر الزمن	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-mylib	gen	مكتبتي الشخصية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-budget	gen	الميزانية والزكاة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-budgetPlan	gen	الادخار وصندوق الطوارئ	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-imgindex144	gen	فهرس الصور الداخلية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-qmetrics145	gen	مقاييس الجودة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-assistant	gen	مساعدي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
-asmaOrder	gen	ترتيب الأسماء	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-monthChallenge	gen	تحدّي الشهر	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-noteTags	gen	ملاحظاتي بالوسوم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-honorBoard	gen	اللوحة الشرفية للحفظ	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-mutashabih	gen	المتشابهات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
-hifzHide	gen	مصحف يتكيّف مع حفظك	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-tadabburLog	gen	مفكرة التدبّر	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-fontarch	gen	أرشيف الخطوط	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-hifzSrs	gen	مراجعة الحفظ بالصفحات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-journal	gen	دفتري الخاص	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-cards	gen	بطاقات للمشاركة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-duanames	gen	الدعاء لمتوفّى بالاسم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-sadaqa	gen	أرشيف الصدقة الجارية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-niyyat	gen	دفتر نيّات الختمات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-marks	gen	مظلَّلاتي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-hcards	gen	بطاقات الحفظ الجاهزة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-matn	gen	إنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
-notes	gen	ملاحظاتي وقوائمي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-expenses	gen	دفتر المصاريف	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-contacts	gen	دفتر الأرقام والأسماء	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-qr	gen	الباركود و QR	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-qiyam	gen	قيام الليل والسحور	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
-kb	gen	بنك المعرفة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-kbArt	gen	بنك المعرفة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-kbLic	gen	تراخيص بنك المعرفة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-qnItem	gen	وَٱلتِّينِ وَٱلزَّيۡتُونِ	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
-sirpop139Item	gen	سير وقصص	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-protect	gen	الحماية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
-adhkarRem	gen	تذكير الأذكار	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-focus	gen	وضع التركيز	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-silat	gen	صلة الرحم وتذكير الجمعة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-duaIndex	gen	فهرس الأدعية المأثورة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-saver	gen	توفير البطارية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-hadithHome	gen	كتب الحديث	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-hadithBook	gen	حديث	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
-hadithKit	gen	حديث	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
-hadithPage	gen	حديث	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
-hadithCmp	gen	مقارنة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
-tdPage	gen	صفحة ١	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
-ideas	gen	صندوق الأفكار	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-debts	gen	الديون والسلف	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-meds	gen	تذكير الدواء	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-dates	gen	دفتر المناسبات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-health	gen	متتبع صحتي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-goals	gen	أهدافي ومراحلها	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-timetrack	gen	ساعة المشاريع	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-plans	gen	قوالب الخطط	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-arbaeenT	gen	الأربعينيات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
-rawiItem	gen	الراوي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
-bzList	gen	فتاوى ابن باز	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-bzjList	gen	فتاوى الجامع الكبير (ابن باز)	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-bznList	gen	نور على الدرب (ابن باز)	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-bzdList	gen	فتاوى الدروس (ابن باز)	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-oiAbout	gen	إسناد نصوص OpenITI	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-pdfReader	gen	قارئ PDF	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-imam169	gen	خروج	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
-haram190One	gen	المسجد الحرام	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
-usageGuide	gen	دليل الاستخدام	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-packCenter	gen	مركز سلامة المحتوى	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-changeLog	gen	سجل تغيّرات المحتوى	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-srcCards	gen	شهادة المصدر لكل قسم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-hisn106	gen	حصن المسلم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-khilafBab	gen	المسألة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
-dalil47Bab	gen	الباب	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
-qada	gen	حاسبة قضاء الصيام	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-ahMarks	gen	آياتي المظلَّلة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-srcInfo	gen	مصدر الشاشة وترخيصها	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-reports	gen	التقارير	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-siyarQisas	gen	سير وقصص	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-devicecheck149	gen	اختبار الجهاز	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-srcbrowser148	gen	استعراض المصادر	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-darkRead202	gen	بِسۡمِ	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
-sharecodes	gen	مجتمع التجارب — تبادل برموز بلا خادم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-b2QuoteCard	gen	بطاقات الاقتباس	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-silence	gen	وضع الصمت الكامل	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-myGloss	gen	قاموسي الشخصي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-b10dnd	gen	الكتم التلقائي وقت الصلاة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-b10vnote	gen	ملاحظات على الآيات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-b8Seg	gen	مقطع	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
-b8Sit	gen	الأذكار بالموقف	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-b8Cat	gen	1	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-b8Quote	gen	اقتباس اليوم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-b8MirathTree	gen	شجرة المواريث المصوّرة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-b7Calc	gen	حاسبة الخمس والنصاب والكفارات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-b7AlamItem	gen	طلحة بن عبيد الله	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
-b7AsbabCards	gen	قدم وفد نجران	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
-b15Read	gen	قراءة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
-b18Adhan	gen	مؤذنون إضافيون	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-fiqhLib	gen	فقه المذاهب واللغة — مصادر OpenITI	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-fiqhTopic	gen	باب	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-fiqhBook	gen	كتاب	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-fiqhSec	gen	مقطع	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-libCat	gen	المكتبة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-holidays	gen	الإجازات والأعياد الرسمية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-highs	gen	مظلَّلاتي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-mnq	gen	من القائل؟	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
-duas14	gen	أدعية منقولة من حلية الأولياء	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-shelves	gen	رفوف مكتبتي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-libAll	gen	المكتبة الكاملة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-hday	gen	يومك الهجري	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-iweek	gen	أسبوعك الإيماني	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-harammonths	gen	الأشهر الحرم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
-hijriage	gen	عمرك بالهجري	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-licenseGate393	gen	وثيقة الترخيص	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-b3Teacher	gen	سجل الطالب	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-b3Cert	gen	بطاقة شكر	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-b3Group	gen	خطط الحفظ الجماعية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-b3Dead	gen	سجل الأموات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-b3Profile	gen	ملف الإعدادات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-b3Shared	gen	الجهاز المشترك	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-b3Prio	gen	أولويات اليوم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-b12Quiet	gen	إشعارات لطيفة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-b12Elder	gen	النطق لوضع كبار السن	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-b20Ibadah	gen	سجل العبادات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-b20Hadith	gen	مكتبة الحديث	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-b20Meds	gen	تذكير الدواء	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-b20Shop	gen	قائمة المشتريات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-b20Mawarith	gen	حاسبة المواريث	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-b20Tools	gen	أدواتي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
-b20Countdown	gen	المناسبات الهجرية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-b20Sadaqa	gen	بطاقة صدقة جارية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-b20Mashaeri	gen	هذه الميزة تعمل عبر «مصحف يراعي حالتك» (	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	no	wired+no_snap	-	-
-b20Mutash	gen	المتشابهات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	223	-	-	yes	wired	-	-
+prayerWeek	hand	تتبّع الصلاة — الأسبوع	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	14	253	prayerWeekShowsSevenDaysFromTheTracker	yes	no	wired	-	-
+repair	hand	الإصلاح والإنعاش	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	6	253	theScreenCallsBothEnginesForReal	NO	no	wired	-	-
+skinPreviews	hand	معاينات التصميم	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	37	253	skinPreviewsGalleryShowsTheFourDesignPreviews	yes	no	wired	-	-
+tasbih	hand	السبحة الإلكترونية	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	5	253	tasbihCountsUndoesAndResets	yes	no	wired	-	-
+settings	hand	الإعدادات	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	2	253	settingsRowsOpenTheirScreensAndTheDirectionSwitchSticks	yes	no	wired	-	-
+autostart	hand	التشغيل التلقائي	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	7	253	autostartShowsTheDetectedRomItsStepsAndReportsWhatHappened	yes	no	wired	-	-
+tools	hand	أدوات	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	-	27	253	toolsHubOpensEachOfItsFourTools	yes	no	wired	-	-
+calc	hand	الحاسبة	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	-	30	253	calcComputesAllFourOpsAndRejectsBadInput	yes	no	wired	-	-
+datecalc	hand	الفرق بين تاريخين	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	-	30	253	dateCalcCountsDaysAndFlagsBadDate	yes	no	wired	-	-
+qibla	hand	اتجاه القبلة	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	-	33	254	qiblaShowsTheBearingComputedFromTheSavedCity	yes	no	wired	-	-
+quran	hand	المصحف	app/src/main/java/com/zadmuslim/app2/MainActivity.kt	-	34	253	quranListOpensReaderWithFirstVerse	yes	no	wired	-	-
+asma	hand	الأسماء	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	Data	37	253	asmaListsAll99FromData	yes	no	wired	-	-
+azkar	hand	الأذكار	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	Data	37	253	azkarCategoryOpensItsItems	yes	no	wired	-	-
+duaJami	hand	الأدعية	app/src/main/java/com/zadmuslim/app2/Templates.kt	-	2	253	duaCategoryOpensItsItems	yes	no	wired	-	-
+emergency	hand	الطوارئ	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	-	27	253	emergencyListsLastEntryFromData	yes	no	wired	-	-
+wisdom	hand	حكمة اليوم	app/src/main/java/com/zadmuslim/app2/Templates.kt	Wisdom	17	253	wisdomShowsTodaysEntryFromData	yes	no	wired	-	-
+riyad	hand	رياض الصالحين	app/src/main/java/com/zadmuslim/app2/Templates.kt	-	2	253	riyadChapterOpensHadithAndText	yes	no	wired	-	-
+cities	hand	المدن	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	Data	37	253	citiesListsLastCityFromData	yes	no	wired	-	-
+qisas	hand	قصص الأنبياء	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	Data	37	253	qisasItemOpensItsBody	yes	no	wired	-	-
+seerah	hand	السيرة النبوية	app/src/main/java/com/zadmuslim/app2/Templates.kt	-	37	253	seerahItemOpensItsBody	yes	no	wired	-	-
+ulum	hand	العلوم	app/src/main/java/com/zadmuslim/app2/Templates.kt	-	37	253	ulumItemOpensItsBody	yes	no	wired	-	-
+healthy	hand	الصحة	app/src/main/java/com/zadmuslim/app2/Templates.kt	-	37	253	healthyItemOpensItsBody	yes	no	wired	-	-
+sunan	hand	السنن	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	Data	37	253	sunanItemOpensItsBody	yes	no	wired	-	-
+occasions	hand	المناسبات	app/src/main/java/com/zadmuslim/app2/Templates.kt	-	37	253	occasionsItemOpensItsBody	yes	no	wired	-	-
+dalil	hand	دليل حياة المسلم	app/src/main/java/com/zadmuslim/app2/Templates.kt	-	2	253	dalilStageOpensItemAndDetail	yes	no	wired	-	-
+surahSearch	hand	بحث في السور	app/src/main/java/com/zadmuslim/app2/QScreens.kt	-	12	253	surahSearchFilters	yes	no	wired	-	-
+juzMap	hand	خريطة سور الأجزاء	app/src/main/java/com/zadmuslim/app2/QScreens.kt	-	12	253	juzMapReachesJuz30	yes	no	wired	-	-
+qTour	hand	جولة المصحف	app/src/main/java/com/zadmuslim/app2/QScreens.kt	-	12	253	qTourNext	yes	no	wired	-	-
+textStats	hand	إحصاءات عددية من النص	app/src/main/java/com/zadmuslim/app2/QScreens.kt	-	12	253	textStatsShowsTotalsFromData	yes	no	wired	-	-
+bookmarks	hand	علاماتي في المصحف	app/src/main/java/com/zadmuslim/app2/Store.kt	-	14	253	bookmarkSavedFromReader	yes	no	wired	-	-
+surah	hand	سورة	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt	-	14	253	surahBehaviour	yes	no	wired	-	-
+mushaf	hand	المصحف بالصفحات	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt	-	14	253	mushafBehaviour	yes	no	wired	-	-
+surahmap	hand	خريطة السورة	app/src/main/java/com/zadmuslim/app2/SurahMap.kt	-	14	253	theSurahEntryButtonOpensTheMapForThatSurah	NO	no	wired	-	-
+surahPages	hand	صفحات السور	app/src/main/java/com/zadmuslim/app2/TopicPageScreen.kt	-	13	253	thePagesIndexOpensThatSurahsPage	yes	no	wired	-	-
+topicPage	hand	صفحة السورة	app/src/main/java/com/zadmuslim/app2/TopicPageScreen.kt	-	14	253	topicPageShowsAyahsBranchesAndSourcesFromTheData	yes	no	wired	-	-
+storyTimeline	hand	خط زمني للقصة	app/src/main/java/com/zadmuslim/app2/StoryTimelineScreen.kt	-	13	253	-	-	no	wired+uncovered	-	-
+selfcheck	hand	فحص شامل	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	11	253	selfCheckRunsThirtyCyclesAndShowsNumbers	yes	no	wired	-	-
+sources	hand	المراجع والمصادر	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	8	253	sourcesListsEveryMuezzinWithItsLicenceStatusAndTheFatwaTerms	yes	no	wired	-	-
+dedication	hand	الإهداء	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	4	253	dedicationShowsTheFourFixedLinesExactly	yes	no	wired	-	-
+changelog	hand	سجل التغييرات	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	4	253	changelogShowsEveryVersionWithAllItsLines	yes	no	wired	-	-
+muezzin	hand	المؤذن	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	17	253	muezzinListsEveryVoiceAndSelectingOneMarksIt	yes	no	wired	-	-
+bidaya	hand	البداية والنهاية	app/src/main/java/com/zadmuslim/app2/Books.kt	Assets	15	253	bidayaVolumeSectionReaderFromRealPack	yes	no	wired	-	-
+asd	hand	أسد الغابة	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	253	asdVolumeSectionReaderFromRealData	yes	no	wired	-	-
+bz	hand	مجموع فتاوى ومقالات الشيخ ابن باز	app/src/main/java/com/zadmuslim/app2/Fatawa.kt	Assets	16	253	bzCategoryItemDetailFromRealData	yes	no	wired	-	-
+bzd	hand	فتاوى الدروس	app/src/main/java/com/zadmuslim/app2/Fatawa.kt	Assets	16	253	bzdCategoryItemDetailFromRealData	yes	no	wired	-	-
+bzj	hand	فتاوى الجامع الكبير	app/src/main/java/com/zadmuslim/app2/Fatawa.kt	Assets	16	253	bzjCategoryItemDetailFromRealData	yes	no	wired	-	-
+bzn	hand	نور على الدرب	app/src/main/java/com/zadmuslim/app2/Fatawa.kt	Assets	16	253	bznCategoryItemDetailFromRealData	yes	no	wired	-	-
+fiqhTopics	hand	الفقه بالموضوع	app/src/main/java/com/zadmuslim/app2/FiqhTopics.kt	Oi,Assets	19	253	fiqhTopicsListsTopicsAndOpensABookFromThem	yes	no	wired	-	-
+corpusImport	hand	استيراد المكتبة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	12	253	corpusImportOffersImportAndSkipClearsTheNeed	yes	no	wired	-	-
+mushafPack	hand	حزمة صفحات المصحف	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	3	253	mushafPackShowsOneRealStateAndButtonsThatFollowIt	yes	no	wired	-	-
+library	hand	المكتبة	app/src/main/java/com/zadmuslim/app2/OiLib.kt	Oi,Assets	19	253	libraryBookSectionReaderFromRealPack	yes	no	wired	-	-
+tafsirJalalayn	hand	تفسير الجلالين	app/src/main/java/com/zadmuslim/app2/Tafsir.kt	-	17	253	tafsirJalalaynOpensSurahAndAyah	yes	no	wired	-	-
+tafsirBaghawi	hand	معالم التنزيل	app/src/main/java/com/zadmuslim/app2/Tafsir.kt	-	17	253	tafsirBaghawiOpensSurahAndAyah	yes	no	wired	-	-
+tafsirSadi	hand	تيسير الكريم الرحمن	app/src/main/java/com/zadmuslim/app2/Tafsir.kt	-	17	253	tafsirSadiOpensSurahAndAyah	yes	no	wired	-	-
+tafsirList	hand	التفاسير	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	5	253	listsEveryShippedTafsirAndEachRowOpensItsRegisteredScreen	NO	no	wired	-	-
+tafsirMuyassar	hand	التفسير الميسر	app/src/main/java/com/zadmuslim/app2/Tafsir.kt	-	17	253	tafsirMuyassarOpensSurahAndAyah	yes	no	wired	-	-
+tafsirMokhtasar	hand	المختصر في التفسير	app/src/main/java/com/zadmuslim/app2/Tafsir.kt	-	17	253	tafsirMokhtasarOpensSurahAndAyah	yes	no	wired	-	-
+whereAmI	hand	أنا فين	app/src/main/java/com/zadmuslim/app2/WhereAmIScreen.kt	-	4	253	whereAmIShowsTheSavedPageAndOpensItInTheMushaf	yes	no	wired	-	-
+answer	hand	اسأل التطبيق	app/src/main/java/com/zadmuslim/app2/AnswerScreen.kt	-	6	253	answerShowsAyahCardAndLibraryHitsAfterTyping	yes	no	wired	-	-
+askCalc	hand	اسأل التطبيق — محسوب	app/src/main/java/com/zadmuslim/app2/AskComputed.kt	-	15	253	askCalcComputesACountAndRefusesTheUnknown	yes	no	wired	-	-
+situation	hand	اسأل بموقفك	app/src/main/java/com/zadmuslim/app2/SituationScreen.kt	-	13	253	situationShowsAVerseCardOnlyAfterTyping	yes	no	wired	-	-
+ayahComplete	hand	كمّل الآية	app/src/main/java/com/zadmuslim/app2/AyahCompleteScreen.kt	-	13	253	ayahCompleteSearchesTheShippedMushaf	yes	no	wired	-	-
+tafsirCompare	hand	مقارنة التفاسير	app/src/main/java/com/zadmuslim/app2/TafsirCompareScreen.kt	-	13	253	tafsirCompareOpensAViewForAChosenVerse	yes	no	wired	-	-
+ayahNow	hand	آية اللحظة	app/src/main/java/com/zadmuslim/app2/AyahNowScreen.kt	-	14	253	ayahNowShowsTheMoodVerseAndChangesWithTheMood	yes	no	wired	-	-
+ayahframe	hand	إطار مشاركة الآية	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	4	253	ayahframeSelectsAFrameAndKeepsIt	yes	no	wired	-	-
+bigclear	hand	الوضع الكبير	app/src/main/java/com/zadmuslim/app2/Screens.kt	-	37	253	bigclearExitsBackToSettings	yes	no	wired	-	-
+unifiedSearch	hand	بحث شامل	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	15	253	unifiedSearchCountsResultsFromTheIndex	yes	no	wired	-	-
+hisn	hand	حصن المسلم	app/src/main/java/com/zadmuslim/app2/Hisn.kt	-	7	253	hisnChapterOpensItsTexts	yes	no	wired	-	-
+tools	hand	أدوات	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	-	32	253	toolsHubOpensEachOfItsFourTools	yes	no	wired	-	-
+azkar	hand	الأذكار	app/src/main/java/com/zadmuslim/app2/AdhkarScreen.kt	-	37	253	azkarCategoryOpensItsItems	yes	no	wired	-	-
+wd117	hand	ويكي بيانات	app/src/main/java/com/zadmuslim/app2/Sources.kt	-	9	253	wd117ShowsEntriesFromWikidata	yes	no	wired	-	-
+wiki118	hand	مقتطفات من ويكيبيديا	app/src/main/java/com/zadmuslim/app2/Sources.kt	-	9	253	wiki118OpensArticleBodyFromData	yes	no	wired	-	-
+wikt120	hand	ويكاموس	app/src/main/java/com/zadmuslim/app2/Sources.kt	-	9	253	wikt120ShowsWordDefinitions	yes	no	wired	-	-
+kbank	hand	بنك المعرفة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	11	253	kbankIndexShowsGroupsAndCounts	yes	no	wired	-	-
+places	hand	أماكن القرآن والسيرة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	14	253	-	-	no	wired+uncovered	-	-
+stories	hand	قصص القرآن	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	14	253	-	-	no	wired+uncovered	-	-
+placeDetail	hand	تفاصيل المكان	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	5	253	-	-	no	wired+uncovered	-	-
+sirpop139	hand	سير وقصص	app/src/main/java/com/zadmuslim/app2/Folk139.kt	-	8	253	sirpop139OpensTheLicensedFolkEpicWithWarning	yes	no	wired	-	-
+folkSira	hand	السير الشعبية	app/src/main/java/com/zadmuslim/app2/FolkSira.kt	-	9	253	folkSiraOffersOnlyCleanTextAndRefusesScans	yes	no	wired	-	-
+aboutApp	hand	عن التطبيق	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	19	253	aboutAppShowsItsVersionAndEveryDoorNavigates	yes	no	wired	-	-
+adhkarHisn	hand	أذكار الصباح والمساء	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	37	253	adhkarHisnOpensItsListWithRealItems	yes	no	wired	-	-
+hajj	hand	الحج والعمرة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	37	253	hajjSwitchesTrackAndShowsItsRites	yes	no	wired	-	-
+masjid	hand	مسجدي والإقامة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	15	253	masjidShowsItsRowsAndBackClosesIt	yes	no	wired	-	-
+about	hand	الصلاحيات	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	2	253	aboutExplainsTheThreePermissions	yes	no	wired	-	-
+jumua	hand	تذكير الجمعة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	5	253	jumuaShowsNextFridayAndArmsTheAlarm	yes	no	wired	-	-
+bukhari	hand	صحيح البخاري	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	253	bukhariKitBabHadithFromRealPack	yes	no	wired	-	-
+muslim	hand	صحيح مسلم	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	253	muslimKitBabHadithFromRealPack	yes	no	wired	-	-
+tirmidhi	hand	سنن الترمذي	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	253	tirmidhiKitBabHadithFromRealPack	yes	no	wired	-	-
+abudawud	hand	سنن أبي داود	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	253	abudawudKitBabHadithFromRealPack	yes	no	wired	-	-
+nasai	hand	سنن النسائي	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	253	nasaiKitBabHadithFromRealPack	yes	no	wired	-	-
+ibnmajah	hand	سنن ابن ماجه	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	253	ibnmajahKitBabHadithFromRealPack	yes	no	wired	-	-
+malik	hand	موطأ مالك	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	253	malikKitBabHadithFromRealPack	yes	no	wired	-	-
+darimi	hand	سنن الدارمي	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	253	darimiKitBabHadithFromRealPack	yes	no	wired	-	-
+ibnhibban	hand	صحيح ابن حبان	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	253	ibnhibbanKitBabHadithFromRealPack	yes	no	wired	-	-
+ibnkhuzaymah	hand	صحيح ابن خزيمة	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	253	ibnkhuzaymahKitBabHadithFromRealPack	yes	no	wired	-	-
+adabmufrad	hand	الأدب المفرد	app/src/main/java/com/zadmuslim/app2/OiBookHost.kt	-	14	253	adabmufradKitBabHadithFromRealPack	yes	no	wired	-	-
+licenses	hand	التراخيص	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	11	253	licensesListsEveryBookAndTheFontLicence	yes	no	wired	-	-
+guide	hand	دليل الاستخدام	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	18	253	guideEverySectionPointsAtARealScreenAndOpensIt	yes	no	wired	-	-
+emergencyCorner	hand	ركن الطوارئ	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	16	253	emergencyCornerListsItsSectionsFromTheDataFile	yes	no	wired	-	-
+themes22	hand	السمات	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	4	253	themes22ListsAllThemesAndPickingOneChangesTheCurrentTheme	yes	no	wired	-	-
+hifz	hand	مراجعة المحفوظ	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	4	253	hifzReviewAddsGradesAndClearsTheDueItem	yes	no	wired	-	-
+khatma	hand	خطة الختمة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	4	253	khatmaPlansThePortionAdvancesAndRefusesAnImpossibleTarget	yes	no	wired	-	-
+takhrij	hand	تخريج الحديث	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	5	253	takhrijRefusesShortQueryAndSaysSo	yes	no	wired	-	-
+hadithBooks	hand	كتب الحديث	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	6	253	hadithBooksOpensACollectionFromTheList	yes	no	wired	-	-
+gharib	hand	معجم الغريب	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	11	253	gharibSearchFiltersToNothing	yes	no	wired	-	-
+topics	hand	الفهرس الموضوعي	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	9	253	topicsShowsThreeGroupsAndCountFromTheModel	yes	no	wired	-	-
+numbersVault	hand	خزانة الأرقام	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	14	253	numbersVaultScansTheQuranAndFindsByValue	yes	no	wired	-	-
+onthisday	hand	حدث في مثل هذا اليوم	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	12	253	onThisDayShowsTodayEventWithItsSource	yes	no	wired	-	-
+facts	hand	حقائق إسلامية وتاريخية	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	12	253	factsShowsAFactWithItsSourceAndNextChangesIt	yes	no	wired	-	-
+appIcons	hand	أيقونة التطبيق	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	4	253	appIconsListsTenAndPickingOneSticks	yes	no	wired	-	-
+calendars	hand	التقويمات	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	33	253	calendarsShowTodayInFourCalendarsAndTheDeclaredHolidays	yes	no	wired	-	-
+hijri	hand	التاريخ	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	34	253	hijriShowsTodaysConvertedDateFromTheTable	yes	no	wired	-	-
+prayer	hand	المواقيت	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	34	253	prayerShowsAllSixTimesFromTheCalculator	yes	no	wired	-	-
+clock	hand	المؤقّت والمنبّه	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	7	253	clockTimerArmsAndShowsTheCountdownFromTheScreen	yes	no	wired	-	-
+ruler	hand	مسطرة ٢٠ سم	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	12	253	rulerDrawsTwentyCentimetresAndCalibrationSticks	yes	no	wired	-	-
+wird	hand	ورد القراءة	app/src/main/java/com/zadmuslim/app2/WirdKhatma.kt	-	14	253	wirdReviewOpensTheMushafAtTheSavedPage	yes	no	wired	-	-
+clockdate	hand	الساعة والتاريخ	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	12	253	clockDateManualOffsetAndMonthCorrection	yes	no	wired	-	-
+deeds	hand	خزنة الأعمال	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	4	253	deedsShowsTodaysDateAndTogglingADeedChangesTheStoredLog	yes	no	wired	-	-
+talqeen	hand	التلقين	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	14	253	talqeenShowsTheFirstVerseAndSkipMovesToTheNext	yes	no	wired	-	-
+recovery	hand	ركن التعافي	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	14	253	recoveryShowsStepsFromContent	yes	no	wired	-	-
+guides	hand	الأدلة خطوة بخطوة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	14	253	guidesOpensAStepFromContent	yes	no	wired	-	-
+shareApp	hand	شارك التطبيق	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	8	253	shareAppShowsTheInviteTextAndTheLinkState	yes	no	wired	-	-
+rootSearch	hand	بحث بجذر الكلمة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	5	253	rootSearchShowsTheRootOfATypedWord	yes	no	wired	-	-
+blindReader	hand	القراءة المتتابعة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	14	253	blindReaderMovesBetweenSurahs	yes	no	wired	-	-
+home	gen	السلام عليكم ورحمة الله وبركاته	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	yes	wired	-	-
+lastread	gen	مَكِّيَّة سَبْع آيات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	yes	wired	-	-
+ilmHome	gen	صحيح مسلم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+ilm	gen	صحيح مسلم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+riyadCh	gen	هذه الصفحة تُفتح من داخل التطبيق.	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+qisa	gen	نوح عليه السلام	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	yes	wired	-	-
+ibadah	gen	عبادتي اليومية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+adhkar	gen	عبادتي اليومية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+adhkarCat	gen	1	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+program	gen	برنامجك اليومي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+tracker	gen	متابعة صلوات اليوم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+calendar	gen	التقويم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+mosques	gen	مساجد قريبة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+securityCenter	gen	مركز الأمان الشخصي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+appHealth	gen	صحة التطبيق	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+protectionLimits	gen	الحماية والإصلاح: الحدود الحقيقية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+deviceCheck	gen	فحص الجهاز	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+salahLog	gen	سجلي وإنجازاتي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+prayerGuard	gen	الصامت والإشعارات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+sadaqaCounter	gen	صدقة جارية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	yes	wired	-	-
+prophet	gen	إدريس عليه السلام	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	yes	wired	-	-
+qstory	gen	فسار موسى والخَضِر حتى أتيا أهل قرية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	yes	wired	-	-
+spiritDash	gen	لوحتي الروحية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+lifeChart	gen	لوحة الحياة الإيمانية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+placeItem	gen	المدينة المنورة (يثرب)	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+ptreeItem	gen	إدريس عليه السلام	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	yes	wired	-	-
+futuhat	gen	أطلس الفتوحات والمدن عبر الزمن	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+mylib	gen	مكتبتي الشخصية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+budget	gen	الميزانية والزكاة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+budgetPlan	gen	الادخار وصندوق الطوارئ	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+imgindex144	gen	فهرس الصور الداخلية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+qmetrics145	gen	مقاييس الجودة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+assistant	gen	مساعدي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	yes	wired	-	-
+asmaOrder	gen	ترتيب الأسماء	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+monthChallenge	gen	تحدّي الشهر	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+noteTags	gen	ملاحظاتي بالوسوم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+honorBoard	gen	اللوحة الشرفية للحفظ	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+mutashabih	gen	المتشابهات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	yes	wired	-	-
+hifzHide	gen	مصحف يتكيّف مع حفظك	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+tadabburLog	gen	مفكرة التدبّر	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+fontarch	gen	أرشيف الخطوط	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+hifzSrs	gen	مراجعة الحفظ بالصفحات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+journal	gen	دفتري الخاص	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+cards	gen	بطاقات للمشاركة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+duanames	gen	الدعاء لمتوفّى بالاسم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+sadaqa	gen	أرشيف الصدقة الجارية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+niyyat	gen	دفتر نيّات الختمات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+marks	gen	مظلَّلاتي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+hcards	gen	بطاقات الحفظ الجاهزة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+matn	gen	إنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	yes	wired	-	-
+notes	gen	ملاحظاتي وقوائمي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+expenses	gen	دفتر المصاريف	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+contacts	gen	دفتر الأرقام والأسماء	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+qr	gen	الباركود و QR	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+qiyam	gen	قيام الليل والسحور	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	yes	wired	-	-
+kb	gen	بنك المعرفة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+kbArt	gen	بنك المعرفة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+kbLic	gen	تراخيص بنك المعرفة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+qnItem	gen	وَٱلتِّينِ وَٱلزَّيۡتُونِ	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	yes	wired	-	-
+sirpop139Item	gen	سير وقصص	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+protect	gen	الحماية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	yes	wired	-	-
+adhkarRem	gen	تذكير الأذكار	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+focus	gen	وضع التركيز	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+silat	gen	صلة الرحم وتذكير الجمعة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+duaIndex	gen	فهرس الأدعية المأثورة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+saver	gen	توفير البطارية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+hadithHome	gen	كتب الحديث	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+hadithBook	gen	حديث	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	yes	wired	-	-
+hadithKit	gen	حديث	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	yes	wired	-	-
+hadithPage	gen	حديث	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	yes	wired	-	-
+hadithCmp	gen	مقارنة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	yes	wired	-	-
+tdPage	gen	صفحة ١	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	yes	wired	-	-
+ideas	gen	صندوق الأفكار	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+debts	gen	الديون والسلف	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+meds	gen	تذكير الدواء	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+dates	gen	دفتر المناسبات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+health	gen	متتبع صحتي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+goals	gen	أهدافي ومراحلها	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+timetrack	gen	ساعة المشاريع	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+plans	gen	قوالب الخطط	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+arbaeenT	gen	الأربعينيات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	yes	wired	-	-
+rawiItem	gen	الراوي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	yes	wired	-	-
+bzList	gen	فتاوى ابن باز	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+bzjList	gen	فتاوى الجامع الكبير (ابن باز)	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+bznList	gen	نور على الدرب (ابن باز)	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+bzdList	gen	فتاوى الدروس (ابن باز)	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+oiAbout	gen	إسناد نصوص OpenITI	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+pdfReader	gen	قارئ PDF	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+imam169	gen	خروج	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	yes	wired	-	-
+haram190One	gen	المسجد الحرام	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	yes	wired	-	-
+usageGuide	gen	دليل الاستخدام	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+packCenter	gen	مركز سلامة المحتوى	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+changeLog	gen	سجل تغيّرات المحتوى	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+srcCards	gen	شهادة المصدر لكل قسم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+hisn106	gen	حصن المسلم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+khilafBab	gen	المسألة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	yes	wired	-	-
+dalil47Bab	gen	الباب	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	yes	wired	-	-
+qada	gen	حاسبة قضاء الصيام	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+ahMarks	gen	آياتي المظلَّلة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+srcInfo	gen	مصدر الشاشة وترخيصها	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+reports	gen	التقارير	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+siyarQisas	gen	سير وقصص	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+devicecheck149	gen	اختبار الجهاز	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+srcbrowser148	gen	استعراض المصادر	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+darkRead202	gen	بِسۡمِ	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	yes	wired	-	-
+sharecodes	gen	مجتمع التجارب — تبادل برموز بلا خادم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+b2QuoteCard	gen	بطاقات الاقتباس	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+silence	gen	وضع الصمت الكامل	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+myGloss	gen	قاموسي الشخصي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+b10dnd	gen	الكتم التلقائي وقت الصلاة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+b10vnote	gen	ملاحظات على الآيات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+b8Seg	gen	مقطع	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	yes	wired	-	-
+b8Sit	gen	الأذكار بالموقف	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+b8Cat	gen	1	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+b8Quote	gen	اقتباس اليوم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+b8MirathTree	gen	شجرة المواريث المصوّرة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+b7Calc	gen	حاسبة الخمس والنصاب والكفارات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+b7AlamItem	gen	طلحة بن عبيد الله	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	yes	wired	-	-
+b7AsbabCards	gen	قدم وفد نجران	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	yes	wired	-	-
+b15Read	gen	قراءة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	yes	wired	-	-
+b18Adhan	gen	مؤذنون إضافيون	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+fiqhLib	gen	فقه المذاهب واللغة — مصادر OpenITI	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+fiqhTopic	gen	باب	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+fiqhBook	gen	كتاب	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+fiqhSec	gen	مقطع	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+libCat	gen	المكتبة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+holidays	gen	الإجازات والأعياد الرسمية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+highs	gen	مظلَّلاتي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+mnq	gen	من القائل؟	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	yes	wired	-	-
+duas14	gen	أدعية منقولة من حلية الأولياء	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+shelves	gen	رفوف مكتبتي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+libAll	gen	المكتبة الكاملة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+hday	gen	يومك الهجري	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+iweek	gen	أسبوعك الإيماني	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+harammonths	gen	الأشهر الحرم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	yes	wired	-	-
+hijriage	gen	عمرك بالهجري	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+licenseGate393	gen	وثيقة الترخيص	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+b3Teacher	gen	سجل الطالب	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+b3Cert	gen	بطاقة شكر	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+b3Group	gen	خطط الحفظ الجماعية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+b3Dead	gen	سجل الأموات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+b3Profile	gen	ملف الإعدادات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+b3Shared	gen	الجهاز المشترك	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+b3Prio	gen	أولويات اليوم	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+b12Quiet	gen	إشعارات لطيفة	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+b12Elder	gen	النطق لوضع كبار السن	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+b20Ibadah	gen	سجل العبادات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+b20Hadith	gen	مكتبة الحديث	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+b20Meds	gen	تذكير الدواء	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+b20Shop	gen	قائمة المشتريات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+b20Mawarith	gen	حاسبة المواريث	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+b20Tools	gen	أدواتي	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	yes	wired	-	-
+b20Countdown	gen	المناسبات الهجرية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+b20Sadaqa	gen	بطاقة صدقة جارية	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+b20Mashaeri	gen	هذه الميزة تعمل عبر «مصحف يراعي حالتك» (	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	no	wired+no_snap	-	-
+b20Mutash	gen	المتشابهات	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	Snaps	37	254	-	-	yes	wired	-	-
 tafsirSurah	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:2
 riyadH	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:3
 arkan	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:4
@@ -288,7 +299,6 @@ dalilStage	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا و�
 mirath	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:19
 traveler	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:20
 quranQuiz	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:21
-places	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:22
 hquiz	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:23
 qsday	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:24
 travel	removed	-	-	-	0	0	-	-	-	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:25

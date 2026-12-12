@@ -79,13 +79,23 @@ object RepairUi {
     fun reviveLabel(repairStopped: Boolean): String = if (repairStopped) "كمّل الإنعاش" else "إنعاش"
 
     /** ملفات المستخدم اللي الإنعاش ممنوع يغيّرها: المخزن المشفّر + لوحة العدّادات. */
+    /**
+     * أسماء ملفات داخلية **مش بيانات مستخدم**: مانيفست HMAC (`data.sums`) وفهرس الصفحات المشتق
+     * (`derived_pages.idx`). القاعدة في مكان واحد عشان تتقاس، مش تتكرر في كل مستدعي.
+     */
+    private val NOT_USER_STATE = setOf("data.sums", "derived_pages.idx")
+
+    /** هل الاسم ده بيانات مستخدم؟ **الملف الداخلي مش بيانات مستخدم، حتى لو قاعد في نفس المجلد.** */
+    fun isUserStateName(name: String): Boolean =
+        name !in NOT_USER_STATE && !name.endsWith(".pack")
+
     fun userStateFiles(ctx: Context): List<File> {
         val files = ArrayList<File>()
         if (CryptoStore.ready) {
             CryptoStore.dir.listFiles()?.filter { it.isFile }?.sortedBy { it.name }?.let { files.addAll(it) }
         }
         File(ctx.filesDir, "state.seq").takeIf { it.isFile }?.let { files.add(it) }
-        return files
+        return files.filter { isUserStateName(it.name) }
     }
 
     /** ملخص الإنعاش: كل خطوة باسمها ونتيجتها وملاحظتها. المستحيل بيتقال مستحيل، مش «فشل» مجهول. */

@@ -3,6 +3,16 @@
  "name": "النازعات",
  "ayah_count": 46,
  "revelation": "مكية",
+ "axis": {
+  "title": "فَإِذَا هُم بِٱلسَّاهِرَةِ",
+  "range": [
+   14,
+   21
+  ],
+  "src_ayah": 14,
+  "book": "saadi",
+  "span": "79:14-21"
+ },
  "source": {
   "quran": "quran.js — KFGQPC Hafs V3.0",
   "names": "quran.js (sha256 6bf164744a6d1c0863e873d53d1d103fc8f9cfc5284d37f63e79f2f6fcca60a1)"
@@ -124,7 +134,7 @@
     },
     {
      "id": "t2",
-     "title": "أَدۡبَرَ يَسۡعَىٰ",
+     "title": "ثُمَّ أَدۡبَرَ يَسۡعَىٰ",
      "src_ayah": 22,
      "range": [
       22,

@@ -3,6 +3,16 @@
  "name": "الحجرات",
  "ayah_count": 18,
  "revelation": "مدنية",
+ "axis": {
+  "title": "وَإِن طَآئِفَتَانِ مِنَ ٱلۡمُؤۡمِنِينَ ٱقۡتَتَلُواْ فَأَصۡلِحُواْ بَيۡنَهُمَا",
+  "range": [
+   9,
+   18
+  ],
+  "src_ayah": 9,
+  "book": "saadi",
+  "span": "49:9-18"
+ },
  "source": {
   "quran": "quran.js — KFGQPC Hafs V3.0",
   "names": "quran.js (sha256 6bf164744a6d1c0863e873d53d1d103fc8f9cfc5284d37f63e79f2f6fcca60a1)"

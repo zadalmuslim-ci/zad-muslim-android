@@ -3,6 +3,16 @@
  "name": "القدر",
  "ayah_count": 5,
  "revelation": "مكية",
+ "axis": {
+  "title": "إِنَّآ أَنزَلۡنَٰهُ فِي لَيۡلَةِ ٱلۡقَدۡرِ",
+  "range": [
+   1,
+   5
+  ],
+  "src_ayah": 1,
+  "book": "kath",
+  "span": "97:1-5"
+ },
  "source": {
   "quran": "quran.js — KFGQPC Hafs V3.0",
   "names": "quran.js (sha256 6bf164744a6d1c0863e873d53d1d103fc8f9cfc5284d37f63e79f2f6fcca60a1)"
@@ -18,7 +28,7 @@
    "topics": [
     {
      "id": "t1",
-     "title": "أَنزَلۡنَٰهُ فِي لَيۡلَةِ ٱلۡقَدۡرِ",
+     "title": "إِنَّآ أَنزَلۡنَٰهُ فِي لَيۡلَةِ ٱلۡقَدۡرِ",
      "src_ayah": 1,
      "range": [
       1,

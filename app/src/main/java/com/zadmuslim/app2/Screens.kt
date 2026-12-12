@@ -51,6 +51,16 @@ private val SKIN_C_DOCK_LABELS = listOf("الرئيسية", "المصحف", "ا�
 private val SKIN_C_DOCK_ICONS = listOf(VIcon.HOME, VIcon.MUSHAF, VIcon.AZKAR, VIcon.LIBRARY, VIcon.SETTINGS)
 
 object Registry {
+    /**
+     * شاشات **مخفية من مداخل الوصول** (الرئيسية والفهرس) ومش محذوفة: `situation` و`ayahNow` كانوا
+     * نفس فكرة «قول حالتك» بطريقة الكلمات المفتاحية، واتستبدلوا بـ`feelings` (محتوى بمصدر).
+     * قرار المالك ٢٠٢٦-١٢-١٢: «ما تحذفش حاجة» — الكود بيفضل، والمسار الضعيف بيتشال من الواجهة.
+     */
+    val HOME_HIDDEN: Set<String> = setOf("situation", "ayahNow")
+
+    /** الشاشات اللي بتظهر في المداخل: كل المسجّل ما عدا [HOME_HIDDEN]. */
+    fun homeEntries(all: List<ScreenDef>): List<ScreenDef> = all.filter { it.id !in HOME_HIDDEN }
+
     // One validation layer between the stored content and the screen list. A probe is a deferred lambda that runs when
     // the screen opens; before this it indexed lists straight out of the parsed JSON, so one missing key threw and the
     // screen fell back to "تعذّر فتح هذه الشاشة" (V60/V62: 18 unguarded reads in the probes). Every accessor below is
@@ -172,6 +182,23 @@ object Registry {
             // خريطة السورة (2026-12-12): شاشة من بيانات، مدخلها `Nav.arg` = رقم السورة.
             // البروب من المحاور المحمّلة فعلًا، فالـgate بيشوف رقم مش نص ثابت.
             ScreenDef("surahmap", "خريطة السورة", { need("محور", SurahMap.load(Nav.arg)?.blocks?.size ?: 0) }) { SurahMapScreen(Nav.arg) },
+            // صفحة السورة (2026-12-12، أمر المالك: «تبقى لكل السور»): ١١٤ صفحة من المحتوى المشحون.
+            // المدخل فهرس الـ١١٤، و`topicPage` بتاخد `Nav.arg` = رقم السورة.
+            // البروب بيبني الصفحة **بلا تفسير** (المحاور والآيات بس) عشان ما يقراش كتاب تفسير كامل وقت السَّجل.
+            // البروب بيرجّع نص الشاشة نفسها («١١٤ سورة» · «٦ فرع») — نص بيتطابق مع اللي مرسوم،
+            // مش رقم ASCII ما يظهرش على الشاشة أبدًا.
+            ScreenDef("surahPages", "صفحات السور", {
+                if (d.quran.isEmpty()) throw IllegalStateException("المصحف المشحون فاضي")
+                ar(d.quran.size) + " سورة"
+            }) { SurahPagesScreen() },
+            ScreenDef("topicPage", "صفحة السورة", {
+                val s = Data.quran.getOrNull(Nav.arg - 1)
+                    ?: throw IllegalStateException("السورة " + Nav.arg + " مش في المصحف المشحون")
+                val pg = TopicPage.build(s, SurahMap.load(s.n), tafsir = { _, _, _ -> null })
+                if (pg.ayahs.isEmpty()) throw IllegalStateException("صفحة بلا آيات للسورة " + s.n)
+                if (pg.branches.isEmpty()) throw IllegalStateException("صفحة بلا أفرع للسورة " + s.n)
+                ar(pg.branches.size) + " فرع"
+            }) { TopicPageScreen(Nav.arg) },
             // 2026-12-12: «خط زمني للقصة» — ١٦ قصة · ٤٤ حلقة من `story_timeline.js`.
             // المدخل: عدد القصص (المحتوى المشحون)، مش رقم مكتوب بالإيد.
             ScreenDef("storyTimeline", "خط زمني للقصة", { need("قصة", StoryData.topics().size) }) { StoryTimelineScreen() },
@@ -211,6 +238,13 @@ object Registry {
             ScreenDef("answer", "اسأل التطبيق", { "الصبر" }) { AnswerScreen() },
             ScreenDef("askCalc", "اسأل التطبيق — محسوب", { "اسأل التطبيق" }) { AskComputedScreen() },
             ScreenDef("situation", "اسأل بموقفك", { "أنا خايف" }) { SituationScreen() },
+            // «إنت حاسس بإيه؟» — محتوى منتقًى بمصدر من كتب ابن القيم، مش ربط بكلمات مفتاحية.
+            // البروب بيقرا نفس الأصل اللي الشاشة بترسمه (FeelingsScreen)، فلو المحتوى ناقص الشاشة بتحمر.
+            ScreenDef("feelings", "إنت حاسس بإيه؟", {
+                val st = FeelingStates.all()
+                if (st.size != FeelingStates.STATES) throw IllegalStateException("حالات ناقصة: " + st.size)
+                st.firstOrNull()?.name ?: throw IllegalStateException("مفيش حالات")
+            }) { FeelingsScreen() },
             ScreenDef("ayahComplete", "كمّل الآية", { "قل هو الله" }) { AyahCompleteScreen() },
             ScreenDef("tafsirCompare", "مقارنة التفاسير", { "1. ${quranFirst()}" }) { TafsirCompareScreen() },
             ScreenDef("ayahNow", "آية اللحظة", { "خايف" }) { AyahNowScreen() },

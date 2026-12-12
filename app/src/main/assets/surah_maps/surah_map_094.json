@@ -3,6 +3,16 @@
  "name": "الشرح",
  "ayah_count": 8,
  "revelation": "مكية",
+ "axis": {
+  "title": "ٱلَّذِيٓ أَنقَضَ ظَهۡرَكَ",
+  "range": [
+   3,
+   8
+  ],
+  "src_ayah": 3,
+  "book": "kath",
+  "span": "94:3-8"
+ },
  "source": {
   "quran": "quran.js — KFGQPC Hafs V3.0",
   "names": "quran.js (sha256 6bf164744a6d1c0863e873d53d1d103fc8f9cfc5284d37f63e79f2f6fcca60a1)"
@@ -50,7 +60,7 @@
     },
     {
      "id": "t2",
-     "title": "أَنقَضَ ظَهۡرَكَ",
+     "title": "ٱلَّذِيٓ أَنقَضَ ظَهۡرَكَ",
      "src_ayah": 3,
      "range": [
       3,

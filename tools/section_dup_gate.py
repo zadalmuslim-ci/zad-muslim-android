@@ -75,7 +75,9 @@ def measure(path):
         if raw:
             row['letters'] = sum(1 for c in raw.decode('utf-8', 'replace') if '\u0621' <= c <= '\u064a')
         return row
-    texts = [r[1] for r in arr if isinstance(r, list) and len(r) > 1 and isinstance(r[1], str)]
+    # هوية القسم = (العنوان + المتن) مش المتن لوحده: كتب فيها فهرس أسماء بتخزّن الاسم في العنوان
+    # والمتن فاضي، فعدّ المتون لوحدها بيحسب كل الأسماء نص واحد ويطلّع نسبة وهمية (شفا: 2.73 ← 1.01).
+    texts = [(str(r[0]) + '\n' + str(r[1])) for r in arr if isinstance(r, list) and len(r) > 1 and isinstance(r[1], str)]
     n = len(arr)
     d = len(set(texts)) if texts else 0
     row['sections'] = n

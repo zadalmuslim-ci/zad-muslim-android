@@ -217,9 +217,13 @@ def l1(root):
             if "fun " in t[max(0, m.start() - 30):m.start()]:
                 continue
             sites += 1
-            tail = t[m.end():m.end() + 800]
+            # 2026-12-12 (قرار main): التوكن **في نفس سلسلة الموديفاير، قبل الـclickable أو بعده**.
+            # `.heightIn(min=48.dp).zadClickable{}` و`.zadClickable{}.heightIn(min=48.dp)` بيدّوا نفس
+            # مساحة اللمس. قبل كده كنا بنبص على الـ٨٠٠ حرف اللي **بعده** بس، فشاشة سليمة (التوكن قبل)
+            # كانت بتحمر — بوابة بتقيس الحاجة الغلط. الـFAIL بقى للحالة الوحيدة: سلسلة بلا توكن خالص.
+            ctx = t[max(0, m.start() - 400):m.end() + 800]
             hit = re.search(r'(?:heightIn|sizeIn|defaultMinSize)\([^;]{0,200}?(%s)' % "|".join(MIN_TOKENS),
-                            tail, flags=re.S)
+                            ctx, flags=re.S)
             if hit:
                 guarded += 1
             else:
@@ -230,7 +234,7 @@ def l1(root):
         return False, " | ".join(bad)[:300]
     if sites == 0:
         return None, "مفيش أي مسار ضغط في الشجرة — اللمس غير مقيس"
-    return True, "حد اللمس=%ddp · مسارات ضغط=%d · كلها بتاخد التوكن بعد الـclickable" % (touch, sites)
+    return True, "حد اللمس=%ddp · مسارات ضغط=%d · كلها بتاخد التوكن في نفس السلسلة (قبل أو بعد)" % (touch, sites)
 
 
 # ------------------------------------------------------------------ L2 التباين

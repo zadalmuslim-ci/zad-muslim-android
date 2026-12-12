@@ -1277,16 +1277,33 @@ def G84(root):
     if not books_dir(root):
         return None, 'مفيش مجلد نصوص كتب على الشجرة (%s) — N/A مش PASS' % BOOKS_DIR
     files, _sk = tree_files(root)
-    # الباكات: أي باك اتغيّر أو جديد بلا بصمة = FAIL (المحتوى جوّاه مش بيتفحص هنا)
-    pinned_packs = pins.get('packs') or {}
-    if not pinned_packs and CL.find_packs(root):
-        return False, 'التثبيت مفيهوش بصمات باكات — أعد pin'
-    for pp in CL.find_packs(root):
-        relp = os.path.relpath(pp, root)
-        with open(pp, 'rb') as f:
-            h = hashlib.sha256(f.read()).hexdigest()
-        if pinned_packs.get(relp) != h:
-            return False, ('باك اتغيّر أو جديد بلا تثبيت: %s — أعد التدقيق وpin' % relp)
+    # الباكات — 2026-12-12 (قرار main): **البصمة على البايتات المشفّرة بوابة كاذبة**.
+    # `tools/zpk_encrypt.py:81` بياخد `os.urandom` للـDEK والـnonce، فكل إعادة لف بتغيّر البايتات
+    # والـpin عمره ما هيتطابق — لا لأن فيه عيب، لأن التشفير مش حتمي. اللي بيثبت الصلاحية:
+    # **المفتاح بيفتح الباك** (keys.bin + بصمة الشهادة من الشجرة ⇒ DEK ⇒ فك). باك مشفّر بلا مفتاح
+    # يبقى «غير مقيس» بصراحة، مش PASS ومش FAIL.
+    try:
+        import pack_content_probe as _pcp
+    except Exception as e:  # noqa: BLE001
+        return False, 'فحص محتوى الباكات مش موجود: ' + str(e)[:70]
+    _packs = CL.find_packs(root)
+    if _packs:
+        _deks, _kwhy = _pcp.load_keys(root)
+        for pp in _packs:
+            relp = os.path.relpath(pp, root)
+            try:
+                _n, _sm, _bad, _unm = _pcp.scan(pp, _deks)
+            except Exception as e:  # noqa: BLE001
+                return False, ('الباك مش بيفتح بالمفتاح: %s (%s)' % (relp, str(e)[:90]))
+            if _unm:
+                # 2026-12-12: `N/A` باب خلفي. السبب الوحيد المقبول لـ«غير مقيس» هو **غيبة
+                # مكتبة التشفير** (نقص بيئة). باك موجود ومفيش مفتاح مطابق لاسمه = باك مش هيتفتح
+                # = **FAIL**، مش غير مقيس — وإلا اللي يكسر الباك ويغيّر اسمه بيعدّي.
+                if _pcp._aesgcm() is None:
+                    return None, 'مكتبة التشفير (cryptography) مش موجودة — غير مقيس: ' + relp
+                return False, ('باك مشفّر ومفيش مفتاح مطابق لاسمه — مش هيتفتح: %s' % relp)
+            if _bad:
+                return False, ('باك مفتوح ومحتواه فاسد: %s — %s' % (relp, str(_bad[0])[:120]))
     bad, changed, unpinned = [], 0, []
     for rel in files:
         p = os.path.join(root, rel)

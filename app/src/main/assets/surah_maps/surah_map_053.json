@@ -3,6 +3,16 @@
  "name": "النجم",
  "ayah_count": 62,
  "revelation": "مكية",
+ "axis": {
+  "title": "لَقَدۡ رَأَىٰ مِنۡ ءَايَٰتِ رَبِّهِ ٱلۡكُبۡرَىٰٓ",
+  "range": [
+   18,
+   27
+  ],
+  "src_ayah": 18,
+  "book": "bagh",
+  "span": "53:18-27"
+ },
  "source": {
   "quran": "quran.js — KFGQPC Hafs V3.0",
   "names": "quran.js (sha256 6bf164744a6d1c0863e873d53d1d103fc8f9cfc5284d37f63e79f2f6fcca60a1)"
@@ -60,7 +70,7 @@
    "topics": [
     {
      "id": "t1",
-     "title": "دَنَا فَتَدَلَّىٰ",
+     "title": "ثُمَّ دَنَا فَتَدَلَّىٰ",
      "src_ayah": 8,
      "range": [
       8,

@@ -3,6 +3,16 @@
  "name": "الإنفطار",
  "ayah_count": 19,
  "revelation": "مكية",
+ "axis": {
+  "title": "وَإِنَّ عَلَيۡكُمۡ لَحَٰفِظِينَ",
+  "range": [
+   10,
+   16
+  ],
+  "src_ayah": 10,
+  "book": "qurt",
+  "span": "82:10-16"
+ },
  "source": {
   "quran": "quran.js — KFGQPC Hafs V3.0",
   "names": "quran.js (sha256 6bf164744a6d1c0863e873d53d1d103fc8f9cfc5284d37f63e79f2f6fcca60a1)"
@@ -18,7 +28,7 @@
    "topics": [
     {
      "id": "t1",
-     "title": "ٱلسَّمَآءُ ٱنفَطَرَتۡ",
+     "title": "إِذَا ٱلسَّمَآءُ ٱنفَطَرَتۡ",
      "src_ayah": 1,
      "range": [
       1,

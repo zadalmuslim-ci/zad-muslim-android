@@ -12,7 +12,7 @@ import java.security.MessageDigest
  */
 object CertPolicy {
     /** The release signing certificate the app is pinned to. */
-    const val EXPECTED_CERT_SHA256 = "0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad4"
+    const val EXPECTED_CERT_SHA256 = "96b3e0aa7fe0a2378832533440106476b2b16da9252904899b17f1a2ab199444"
 
     /** No certificate this app was ever signed with is larger than this. */
     const val MAX_DER_BYTES = 8192

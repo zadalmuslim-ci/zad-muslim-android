@@ -48,6 +48,8 @@ fun PlaceDetailScreen(modifier: Modifier = Modifier) {
     val p = zadPalette(d)
     val key = remember { KPlaceDetail.consume() }
     val c = remember(key) { KPlaceContent.of(key) }
+    val hist = remember(key) { KPlaceHist.of(key) }
+    val uri = androidx.compose.ui.platform.LocalUriHandler.current
     val places = remember { KPlaces.listed() }
     val pl = remember(key, places) { places.firstOrNull { it.key.ifBlank { it.id } == key } }
 
@@ -62,14 +64,14 @@ fun PlaceDetailScreen(modifier: Modifier = Modifier) {
 
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("place_detail_root")) {
         Text(
-            c?.name ?: pl!!.id,
+            c?.name ?: pl?.id ?: "",
             color = p.ink, style = ZadStyle(ZadIdentity.Role.HEADLINE, d),
             modifier = Modifier.fillMaxWidth().padding(dpx(ZadIdentity.space(3))).testTag("place_detail_title"),
         )
         // الملخص
         if (!c?.summary.isNullOrBlank()) {
             Text(
-                c!!.summary, color = p.ink, style = ZadStyle(ZadIdentity.Role.BODY, d),
+                c?.summary.orEmpty(), color = p.ink, style = ZadStyle(ZadIdentity.Role.BODY, d),
                 modifier = Modifier.fillMaxWidth().padding(horizontal = dpx(ZadIdentity.space(3)))
                     .padding(bottom = dpx(ZadIdentity.space(2))),
             )
@@ -83,6 +85,95 @@ fun PlaceDetailScreen(modifier: Modifier = Modifier) {
             )
         }
         // **الآيات بنصها في صندوق مميز** — مش وسط الكلام.
+        // **مكان بلا محتوى غني (٤٣ من ٥٣):** بنعرض اللي موجود فعلًا — نص الآية بالحرف من المصحف
+        // المشحون، وأسماء المجموعة — وبعدها سطر صادق إن التفصيل لسه مش متحقّق. **صفر تأليف.**
+        if (c == null && pl != null) {
+            val ayahNo = pl.ayah.substringAfter(':', "").substringBefore('-').toIntOrNull() ?: 0
+            val verse = remember(pl) { KPlaceVerse.text(Data.quran, pl.surah, ayahNo) }
+            if (!verse.isNullOrBlank()) {
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = dpx(ZadIdentity.space(3)))
+                        .padding(vertical = dpx(ZadIdentity.space(1)))
+                        .background(p.raised, zadShape(d, 12))
+                        .border(dpx(DesignTokens.HAIRLINE_DP), p.border, zadShape(d, 12))
+                        .padding(dpx(ZadIdentity.space(2)))
+                        .testTag("place_detail_verse")
+                ) {
+                    Text(verse, color = p.ink, style = ZadStyle(ZadIdentity.Role.QURAN, d))
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            KPlaceVerse.where(Data.quran, pl.surah, ayahNo), color = p.inkMuted,
+                            style = ZadStyle(ZadIdentity.Role.CAPTION, d), modifier = Modifier.weight(1f),
+                        )
+                        ZadTextButton({
+                            QuranOpen.request(ayahNo, pl.surah)
+                            Nav.go("surah", pl.surah)
+                        }, Modifier.testTag("place_detail_verse_go")) { Text("اقرأ في المصحف") }
+                    }
+                }
+            }
+            val siblings = remember(pl) {
+                if (pl.group.isBlank()) emptyList()
+                else KPlaces.listed().filter { it.group == pl.group && it.id != pl.id }.map { it.id }
+            }
+            if (siblings.isNotEmpty()) {
+                Text(
+                    "أسماء تانية لنفس المكان: " + siblings.joinToString(" · "),
+                    color = p.inkMuted, style = ZadStyle(ZadIdentity.Role.CAPTION, d),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = dpx(ZadIdentity.space(3)))
+                        .padding(bottom = dpx(ZadIdentity.space(2))).testTag("place_detail_siblings"),
+                )
+            }
+            // **المصادر التاريخية لمواضع السيرة (١١ موضع):** ٨ بمصدر كلاسيكي بصفحة، و٣ حالة فاضية
+            // صادقة. النص **بالحرف**، واسم الكتاب والصفحة معروضين للمستخدم مش مخفيين.
+            if (hist != null) {
+                if (hist.verified) {
+                    SectionTitle("من المصادر", d, p)
+                    Text(
+                        hist.text, color = p.ink, style = ZadStyle(ZadIdentity.Role.BODY, d),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = dpx(ZadIdentity.space(3)))
+                            .padding(bottom = dpx(ZadIdentity.space(1))).testTag("place_detail_hist"),
+                    )
+                    Text(
+                        "المصدر: " + hist.source + (if (hist.page.isNotBlank() && hist.page != "—") " — " + hist.page else ""),
+                        color = p.inkMuted, style = ZadStyle(ZadIdentity.Role.CAPTION, d),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = dpx(ZadIdentity.space(3)))
+                            .padding(bottom = dpx(ZadIdentity.space(1))).testTag("place_detail_hist_source"),
+                    )
+                    if (hist.url.isNotBlank()) {
+                        ZadTextButton({ uri.openUri(hist.url) },
+                            Modifier.testTag("place_detail_hist_link")) { Text("افتح صفحة المصدر") }
+                    }
+                } else {
+                    // **حالة فاضية صادقة:** مفيش مصدر متحقّق — بنقول ليه، ما بنلفّقش نص ولا بنشيل المكان.
+                    Column(
+                        Modifier.fillMaxWidth().padding(horizontal = dpx(ZadIdentity.space(3)))
+                            .padding(vertical = dpx(ZadIdentity.space(1)))
+                            .background(p.raised, zadShape(d, 12))
+                            .border(dpx(DesignTokens.HAIRLINE_DP), p.border, zadShape(d, 12))
+                            .padding(dpx(ZadIdentity.space(2))).testTag("place_detail_hist_empty")
+                    ) {
+                        Text(
+                            hist.text, color = p.inkMuted, style = ZadStyle(ZadIdentity.Role.CAPTION, d),
+                        )
+                        if (hist.source.isNotBlank()) {
+                            Text(
+                                hist.source, color = p.inkMuted, style = ZadStyle(ZadIdentity.Role.CAPTION, d),
+                                modifier = Modifier.padding(top = dpx(ZadIdentity.space(1))),
+                            )
+                        }
+                    }
+                }
+            }
+            if (hist == null) {
+                Text(
+                    "التفصيل والملاحظات للمكان ده لسه مش متحقّقة — اللي فوق من المصدر مباشرة.",
+                    color = p.inkMuted, style = ZadStyle(ZadIdentity.Role.CAPTION, d),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = dpx(ZadIdentity.space(3)))
+                        .padding(bottom = dpx(ZadIdentity.space(2))).testTag("place_detail_thin"),
+                )
+            }
+        }
         for (r in c?.refs ?: emptyList()) {
             Column(
                 Modifier.fillMaxWidth().padding(horizontal = dpx(ZadIdentity.space(3)))
@@ -101,7 +192,7 @@ fun PlaceDetailScreen(modifier: Modifier = Modifier) {
                         style = ZadStyle(ZadIdentity.Role.CAPTION, d), modifier = Modifier.weight(1f),
                     )
                     ZadTextButton({
-                        QuranOpen.request(r.ayah)
+                        QuranOpen.request(r.ayah, r.surah)
                         Nav.go("surah", r.surah)
                     }, Modifier.testTag("place_detail_go_" + r.ref)) { Text("اقرأ في المصحف") }
                 }
@@ -111,7 +202,7 @@ fun PlaceDetailScreen(modifier: Modifier = Modifier) {
         if (!c?.story.isNullOrBlank()) {
             SectionTitle("القصة", d, p)
             Text(
-                c!!.story, color = p.ink, style = ZadStyle(ZadIdentity.Role.BODY, d),
+                c?.story.orEmpty(), color = p.ink, style = ZadStyle(ZadIdentity.Role.BODY, d),
                 modifier = Modifier.fillMaxWidth().padding(horizontal = dpx(ZadIdentity.space(3)))
                     .padding(bottom = dpx(ZadIdentity.space(2))),
             )

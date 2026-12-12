@@ -27,12 +27,19 @@ object Revive {
      * @param reload  إعادة تحميل المحتوى (MainActivity بيدّى `startLoad`). لو null بنتحقق من الحالة القايمة.
      * @param userData ملفات المستخدم اللى لازم تفضل زى ما هى. **قائمة فاضية = «غير مقيس» مش PASS.**
      */
+    /** عدّاد تنفيذ: كل نداء حقيقي لـ[run] بيزوّد واحد. **موجود عشان «اتنفّذ مرة واحدة» تتقاس، مش تتوصّف.** */
+    @Volatile var runs: Int = 0
+        private set
+
+    internal fun resetRunsForTest() { runs = 0 }
+
     fun run(
         ctx: Context?,
         onProgress: ((Step) -> Unit)? = null,
         reload: (() -> Boolean)? = null,
         userData: List<File> = emptyList(),
     ): Report {
+        runs++
         val t0 = System.nanoTime()
         val steps = ArrayList<Step>()
         fun step(name: String, f: () -> Step) {

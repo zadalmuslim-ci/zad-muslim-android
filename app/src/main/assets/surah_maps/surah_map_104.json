@@ -3,6 +3,16 @@
  "name": "الهمزة",
  "ayah_count": 9,
  "revelation": "مكية",
+ "axis": {
+  "title": "وَمَآ أَدۡرَىٰكَ مَا ٱلۡحُطَمَةُ",
+  "range": [
+   5,
+   9
+  ],
+  "src_ayah": 5,
+  "book": "bagh",
+  "span": "104:5-9"
+ },
  "source": {
   "quran": "quran.js — KFGQPC Hafs V3.0",
   "names": "quran.js (sha256 6bf164744a6d1c0863e873d53d1d103fc8f9cfc5284d37f63e79f2f6fcca60a1)"

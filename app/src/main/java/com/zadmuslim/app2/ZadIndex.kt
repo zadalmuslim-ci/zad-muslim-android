@@ -43,8 +43,12 @@ internal object ZadIndex {
      * مش قارئ [Registry.extra] بقصد: ده قناة حقن للتستات (`openSabotage`/`openOne` في UiTest)، مش شاشات
      * إنتاج — كل شاشة حقيقية بتتسجّل في [Screens]/[Registry.all]. مش عيب، ولو حد حب يشوف الإضافات في البحث
      * يبقى ده قرار منتج مش إصلاح.
+     *
+     * 2026-12-12: بيقرا [Registry.homeEntries] مش [Registry.all] — الشاشتين المخفيين (`situation` ·
+     * `ayahNow`) اتشالوا من المداخل، والقايمة واحدة في مكان واحد ([Registry.HOME_HIDDEN]). شاشة مخفية
+     * من الرئيسية وظاهرة في البحث لسه بتوصل للمستخدم، فالإخفاء واحد في الاتنين.
      */
-    private val registered: List<ScreenDef> by lazy { Registry.all() }
+    private val registered: List<ScreenDef> by lazy { Registry.homeEntries(Registry.all()) }
 
     /**
      * كل مصادر المحتوى، متقراة من [Registry]: كل شاشة بتعلن مصدرها في سطر تسجيلها.

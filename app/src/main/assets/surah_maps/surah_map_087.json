@@ -3,6 +3,16 @@
  "name": "الأعلى",
  "ayah_count": 19,
  "revelation": "مكية",
+ "axis": {
+  "title": "ثُمَّ لَا يَمُوتُ فِيهَا وَلَا يَحۡيَىٰ",
+  "range": [
+   13,
+   19
+  ],
+  "src_ayah": 13,
+  "book": "bagh",
+  "span": "87:13-19"
+ },
  "source": {
   "quran": "quran.js — KFGQPC Hafs V3.0",
   "names": "quran.js (sha256 6bf164744a6d1c0863e873d53d1d103fc8f9cfc5284d37f63e79f2f6fcca60a1)"
@@ -90,7 +100,7 @@
     },
     {
      "id": "t3",
-     "title": "يَمُوتُ فِيهَا وَلَا يَحۡيَىٰ",
+     "title": "ثُمَّ لَا يَمُوتُ فِيهَا وَلَا يَحۡيَىٰ",
      "src_ayah": 13,
      "range": [
       13,

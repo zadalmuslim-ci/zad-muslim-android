@@ -108,7 +108,7 @@ private fun check(name: String, ok: Boolean) {
 
 fun main(args: Array<String>) {
     val rnd = SecureRandom()
-    val pin = "0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad4"
+    val pin = "96b3e0aa7fe0a2378832533440106476b2b16da9252904899b17f1a2ab199444"
     val kek = Model.kek(pin)
     val other = Model.kek("00".repeat(32))
     val path = "data/icrab.js"

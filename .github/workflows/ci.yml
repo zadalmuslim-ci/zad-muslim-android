@@ -86,6 +86,63 @@ jobs:
       - name: Numbers are generated from this tree (docs/NUMBERS.md)
         run: python3 tools/numbers.py --root . --sha "${{ github.sha }}" --check
 
+      # 2026-12-12: خط أنابيب المحتوى (إملاء · فصل عناوين · عناوين من المتن) لازم يكون اتشغّل.
+      # الختم tools/CONTENT_PIPELINE.stamp بيثبت إن المحتوى مولّد من السكربتات، مش معدّل بالإيد،
+      # وإن السكربتات نفسها ما اتغيّرتش بعد التوليد.
+      # 2026-12-12: الخط نفسه بيتشغّل في البناء (إملاء · فصل · عناوين · فهرس)، وبعدها الختم
+      # والبوابات بتتحقق من النتيجة. حتمي: نفس الشجرة ⇒ نفس البصمة.
+      - name: Run the content pipeline (deterministic, zero-delete)
+        run: bash tools/content_pipeline/runall.sh .
+
+      - name: Content pipeline ran (tools/CONTENT_PIPELINE.stamp)
+        run: python3 tools/gate_content_pipeline.py .
+
+      # 2026-12-12: الكتب الظاهرة في المكتبة (مفاتيح oi_books.json اللي لها ملف .lzma) لازم
+      # يكون لكل واحد عنوان ومتن. كتاب ظاهر فاضي = المستخدم بيفتح صفحة بيضا.
+      - name: Visible books have a title and text
+        run: python3 tools/gate_visible_books.py .
+
+      # 2026-12-12: أي كتاب معروض فهرسه فاضي (secs كلها فاضية) = المستخدم يفتح كتاب بلا فصول.
+      # البوابة بتقيس oi_index.js مقابل oi_books.json وبتفشل باسم الكتاب.
+      - name: No visible book has an empty index
+        run: python3 tools/content_pipeline/gate_empty_index.py .
+      # 2026-12-12: سجل المخزون (CONTENT_BACKLOG) بيتولّد من الشجرة نفسها — لو بايت، G111 بتفشل.
+      - name: Content backlog is generated from this tree
+        run: python3 tools/gen_content_backlog.py . && git diff --exit-code tools/CONTENT_BACKLOG.tsv
+
+      # 2026-12-12: خط أنابيب المحتوى (إملاء · فصل عناوين · عناوين من المتن) لازم يكون اتشغّل.
+      # الختم tools/CONTENT_PIPELINE.stamp بيثبت إن المحتوى مولّد من السكربتات، مش معدّل بالإيد،
+      # وإن السكربتات نفسها ما اتغيّرتش بعد التوليد.
+      # 2026-12-12: الخط نفسه بيتشغّل في البناء (إملاء · فصل · عناوين · فهرس)، وبعدها الختم
+      # والبوابات بتتحقق من النتيجة. حتمي: نفس الشجرة ⇒ نفس البصمة.
+      - name: Run the content pipeline (deterministic, zero-delete)
+        run: bash tools/content_pipeline/runall.sh .
+
+      - name: Content pipeline ran (tools/CONTENT_PIPELINE.stamp)
+        run: python3 tools/gate_content_pipeline.py .
+
+      # 2026-12-12: الكتب الظاهرة في المكتبة (مفاتيح oi_books.json اللي لها ملف .lzma) لازم
+      # يكون لكل واحد عنوان ومتن. كتاب ظاهر فاضي = المستخدم بيفتح صفحة بيضا.
+      - name: Visible books have a title and text
+        run: python3 tools/gate_visible_books.py .
+
+      # 2026-12-12: أي كتاب معروض فهرسه فاضي (secs كلها فاضية) = المستخدم يفتح كتاب بلا فصول.
+      # البوابة بتقيس oi_index.js مقابل oi_books.json وبتفشل باسم الكتاب.
+      - name: No visible book has an empty index
+        run: python3 tools/content_pipeline/gate_empty_index.py .
+
+      # 2026-12-12: ماركرات OpenITI (ms#### · PageV##P### · ######OpenITI#) مش لازم توصل للمستخدم جوه الجملة.
+      - name: No source markers in shipped text
+        run: python3 tools/content_pipeline/gate_no_markers.py .
+
+      # 2026-12-12: أي سكربت في مسار البناء بيقرا/بيكتب برّه الشجرة = مرحلة مش موجودة.
+      - name: Build path never reads outside the tree
+        run: python3 tools/gate_no_outside_paths.py .
+
+      # 2026-12-12: سجل المخزون (CONTENT_BACKLOG) بيتولّد من الشجرة نفسها — لو بايت، G111 بتفشل.
+      - name: Content backlog is generated from this tree
+        run: python3 tools/gen_content_backlog.py . && git diff --exit-code tools/CONTENT_BACKLOG.tsv
+
       # 2026-12-12: قواعد نهج آبل الثمانية (لمس ٤٤ · سلّم خط · قاموس · فعل بطل · مفيش طريق مسدود
       # · إذن لحظة الحاجة · رد فعل وحركة · وصول). البوابة بتقيس الشجرة، والـ--selftest بيزرع
       # عطل في كل قاعدة ويشترط إنها تمسكه — البوابة اللي مش بتمسك عطل مش بوابة.
@@ -310,19 +367,32 @@ jobs:
           set -euo pipefail
           python3 tools/gate_pins_match.py .
 
-      - name: Compile the app (the first gate)
+      # 2026-12-12 (قرار main): الأمر الواحد كان بيجمّع التارجتين مع بعض — فلما واحدة تقع،
+      # gradle بيوقف والتانية ما بتتقاسش أصلًا، والرسالة مش بتقول أنهي واحدة. اتقسمت لخطوتين،
+      # وكل واحدة بتطبع COMPILE_OK باسمها بالظبط.
+      - name: Compile the app (main sources)
         run: |
           set -o pipefail
-          # 2026-12-12 (قرار main): COMPILE=OK كان بيغطي :app:compileDebugKotlin بس،
-          # و:app:compileDebugUnitTestKotlin وقع بعد ما البوابة قالت OK ⇒ STARTED=0 NEVER_STARTED=1461.
-          # قاعدة: أي بوابة اسمها «compile» بتكتب إيه اللي كومبايلته بالظبط.
-          TARGETS=":app:compileDebugKotlin :app:compileDebugUnitTestKotlin"
-          if ! gradle $TARGETS --no-daemon --stacktrace 2>&1 | tee compile.log; then
-            echo "::error::COMPILE=FAIL targets=$TARGETS — مفيش قياس تستات قبل ما الكود يترجم:"
-            grep -E "^e: |error:" compile.log | head -40 || true
+          T=":app:compileDebugKotlin"
+          if ! gradle $T --no-daemon --stacktrace 2>&1 | tee compile-main.log; then
+            echo "::error::COMPILE=FAIL target=compileDebugKotlin — الكود نفسه مش بيترجم:"
+            grep -E "^e: |error:" compile-main.log | head -40 || true
             exit 1
           fi
-          echo "COMPILE=OK targets=compileDebugKotlin,compileDebugUnitTestKotlin" | tee compile.log
+          echo "COMPILE=OK target=compileDebugKotlin" | tee compile-main.log
+
+      - name: Compile the unit-test sources (the gate that used to be blind)
+        run: |
+          set -o pipefail
+          # 2026-12-12: COMPILE=OK كان بيغطي :app:compileDebugKotlin بس، و:app:compileDebugUnitTestKotlin
+          # وقع بعد ما البوابة قالت OK ⇒ STARTED=0 NEVER_STARTED=1461. الخطوة دي بتقيس التست سورس لوحده.
+          T=":app:compileDebugUnitTestKotlin"
+          if ! gradle $T --no-daemon --stacktrace 2>&1 | tee compile-unittest.log; then
+            echo "::error::COMPILE=FAIL target=compileDebugUnitTestKotlin — تست سورس مش بيتجمّع (مش عيب في الكود):"
+            grep -E "^e: |error:" compile-unittest.log | head -40 || true
+            exit 1
+          fi
+          echo "COMPILE=OK target=compileDebugUnitTestKotlin" | tee compile-unittest.log
 
       - name: Unit tests (app, Robolectric)
         if: steps.assets.outputs.present == 'true'

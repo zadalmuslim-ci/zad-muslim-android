@@ -61,6 +61,9 @@ object SurahMap {
     private const val DIR = "surah_maps"
     private val SHIPPED: Set<Int> = (1..114).toSet()
 
+    /** مستويات `verify` اللي مقتطفها متحقق. `loose` مش منهم — بيتعرض إحالة بس. */
+    private val TAFSIR_VERIFIED: Set<String> = setOf("full", "strict")
+
     // `Locale.ROOT` مقصود: بـlocale عربي `%03d` بيطلع أرقامًا عربية-هندية (٠٠١) والملف مش هيتلاقى.
     private fun fileName(surah: Int): String =
         java.lang.String.format(java.util.Locale.ROOT, "%s/surah_map_%03d.json", DIR, surah)
@@ -80,6 +83,8 @@ object SurahMap {
         val tafsirBookAr: String,
         val tafsirSpan: String,
         val tafsirText: String,
+        /** `verify` = full/strict ⇒ المقتطف متحقق. `loose` ⇒ إحالة بلا مقتطف (قرار ٠٧:٤٩). */
+        val tafsirVerified: Boolean,
         /** `null` لما `ref` فاضي أو `sunnah` مش موجود — السطر بيتخفي، مش بيتعرض فاضي. */
         val sunnahRef: String?,
         /** أسباب النزول لنطاق الموضوع. فاضية = مفيش سطر خالص. */
@@ -145,6 +150,7 @@ object SurahMap {
                         tafsirBookAr = if (tf == null) "" else tf.optString("book_ar"),
                         tafsirSpan = if (tf == null) "" else tf.optString("span"),
                         tafsirText = if (tf == null) "" else tf.optString("text"),
+                        tafsirVerified = t.optString("verify") in TAFSIR_VERIFIED,
                         // القاعدة ٢: فاضي = مش موجود.
                         sunnahRef = ref.ifBlank { null },
                         asbab = asbab,
@@ -316,10 +322,20 @@ fun SurahMapScreen(surah: Int) {
                                                     .testTag("surahmap_asbab_text_${bi}_${ti}_$ai"),
                                             )
                                         }
-                                        if (t.tafsirText.isNotEmpty()) {
+                                        if (!t.tafsirVerified && t.tafsirBookAr.isNotEmpty()) {
+                                            Text(
+                                                "مقتطف مش متحقق — راجعه في ${t.tafsirBookAr} عند ${t.tafsirSpan}",
+                                                color = p.inkMuted,
+                                                fontSize = spx(ScreenTokens.SEARCH_HINT_SP),
+                                                fontWeight = FontWeight.Bold,
+                                                modifier = Modifier.fillMaxWidth()
+                                                    .testTag("surahmap_tafsir_ref_${bi}_$ti")
+                                                    .zadClickable { Nav.go("library", 1) },
+                                            )
+                                        } else if (t.tafsirVerified && t.tafsirText.isNotEmpty()) {
                                             // القاعدة ٣: المعاينة معلَّمة إنها مقتطفة — مش التفسير الكامل.
                                             Text(
-                                                "مقتطف من ${t.tafsirBookAr} (${t.tafsirSpan}) — التفسير الكامل في المكتبة",
+                                                "مقتطف متحقق من ${t.tafsirBookAr} (${t.tafsirSpan}) — التفسير الكامل في المكتبة",
                                                 color = p.inkMuted,
                                                 fontSize = spx(ScreenTokens.SEARCH_HINT_SP),
                                                 fontWeight = FontWeight.Bold,

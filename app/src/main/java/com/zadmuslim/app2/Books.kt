@@ -179,7 +179,17 @@ object BookPack {
             }
         }
         val a = assetLoader ?: return null
-        return try { a(path) } catch (e: Exception) { Faults.bad("books.volumeJs", Faults.MSG_BOOK_BAD, e); null }
+        // **`vol/` prefix:** الأجزاء المشحونة في الأصول بتتحط تحت `vol/<path>`، و`oi_books.json` بيشاور على
+        // `<path>` من غير البادئة. [readableNow] و[has] كانوا بيعرفوا الفرق، و`volumeJs` ما كانش بيعرفه —
+        // فكل كتاب `src=direct` ملفه في `vol/` كان بيرجع `null` وساعتها شاشته تقول «مش قادر أفتح الكتاب».
+        for (cand in listOf(path, "vol/" + path)) {
+            try {
+                return a(cand)
+            } catch (e: Exception) {
+                Faults.bad("books.volumeJs", Faults.MSG_BOOK_BAD, e)
+            }
+        }
+        return null
     }
 }
 
@@ -244,7 +254,7 @@ fun BookScreen(idxJs: String, idxName: String, volPath: (Int) -> String, volName
 }
 
 /** Index files carried as byte-identical assets (loaded off the main thread with the other data). */
-object Assets { @Volatile var bid: String = ""; @Volatile var asd: String = ""; @Volatile var bz: String = ""; @Volatile var bzd: String = ""; @Volatile var bzj: String = ""; @Volatile var bzn: String = ""; @Volatile var oi: String = ""; @Volatile var hijri: String = ""; @Volatile var events: String = ""; @Volatile var holidays: String = ""; @Volatile var guide: String = ""; @Volatile var kmap: String = ""; @Volatile var places: String = ""; @Volatile var stories: String = ""; @Volatile var placeContent: String = ""
+object Assets { @Volatile var bid: String = ""; @Volatile var asd: String = ""; @Volatile var bz: String = ""; @Volatile var bzd: String = ""; @Volatile var bzj: String = ""; @Volatile var bzn: String = ""; @Volatile var oi: String = ""; @Volatile var hijri: String = ""; @Volatile var events: String = ""; @Volatile var holidays: String = ""; @Volatile var guide: String = ""; @Volatile var kmap: String = ""; @Volatile var places: String = ""; @Volatile var stories: String = ""; @Volatile var placeContent: String = ""; @Volatile var feelings: String = ""; @Volatile var placeHist: String = ""
     /* 2026-12-11 (fix 5): oi_index.js is 19 MB of text - about 25 MB of heap held as a String - and only the library
        screen reads it. It used to be read and shape-checked on every boot for a screen most launches never open.
        Read on first use, once, here. DataStore.txtG never throws, so a missing file is "" and the library says so. */

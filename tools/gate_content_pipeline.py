@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+# © زاد المسلم · 2026
+"""G_CONTENT_PIPELINE: الشجرة لازم تكون مولّدة بخط أنابيب المحتوى، مش معدّلة بالإيد.
+
+الخطوة `tools/content_pipeline/runall.sh` بتكتب ختم `tools/CONTENT_PIPELINE.stamp` فيه:
+  - sha256 لكل سكربت في الخط
+  - عدد الكتب اللي عدّت
+  - بصمة مجمّعة لمحتوى oi_lz
+البوابة بتفشل لو:
+  1) الختم مش موجود (البناء اتبنى من غير الخطوة).
+  2) بصمة سكربت اتغيّرت بعد الختم (الخط اتغيّر والمحتوى لأ).
+  3) بصمة المحتوى الحالية ≠ البصمة المختمة (حد عدّل .lzma بالإيد).
+"""
+import hashlib, json, os, sys
+
+REL = 'app/src/main/assets/vol/data/oi_lz'
+STAMP = 'tools/CONTENT_PIPELINE.stamp'
+PIPE = 'tools/content_pipeline'
+
+
+def _sha(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for b in iter(lambda: f.read(1 << 20), b''):
+            h.update(b)
+    return h.hexdigest()
+
+
+def corpus_hash(root):
+    d = os.path.join(root, REL)
+    h = hashlib.sha256()
+    for f in sorted(os.listdir(d)):
+        if f.endswith('.lzma'):
+            h.update(f.encode())
+            h.update(_sha(os.path.join(d, f)).encode())
+    return h.hexdigest()
+
+
+def gate(root='.'):
+    sp = os.path.join(root, STAMP)
+    if not os.path.exists(sp):
+        return False, 'مفيش ختم خط الأنابيب — المحتوى مش مولّد بالخطوة'
+    st = json.load(open(sp, encoding='utf-8'))
+    bad = []
+    for name, sha in st.get('scripts', {}).items():
+        p = os.path.join(root, PIPE, name)
+        if not os.path.exists(p):
+            bad.append(f'{name}: مش موجود')
+        elif _sha(p) != sha:
+            bad.append(f'{name}: اتغيّر بعد الختم')
+    cur = corpus_hash(root)
+    if cur != st.get('corpus'):
+        bad.append('محتوى oi_lz اتغيّر بعد الختم (تعديل بالإيد؟)')
+    if bad:
+        return False, ' · '.join(bad[:4])
+    return True, f'الخط اتشغّل · {st.get("books", "?")} كتاب · {cur[:12]}'
+
+
+if __name__ == '__main__':
+    ok, why = gate(sys.argv[1] if len(sys.argv) > 1 else '.')
+    print(('PASS' if ok else 'FAIL'), '-', why)
+    sys.exit(0 if ok else 1)

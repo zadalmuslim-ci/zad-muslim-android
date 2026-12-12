@@ -88,6 +88,9 @@ object StoryData {
                         val surah = int(eo, "surah") ?: continue
                         val from = int(eo, "from") ?: continue
                         val to = int(eo, "to") ?: from
+                        // **تحقق قبل ما القيم توصل لـ`Nav.go`/`QuranOpen`:** سورة برّه ١..١١٤ أو
+                        // `from > to` بتودّي القارئ لمكان غلط. السطر الغلط بيتشال بصمت، والباقي بيفضل.
+                        if (surah !in 1..114 || from < 1 || to < from) continue
                         eps.add(
                             StoryAyah(
                                 seq = int(eo, "seq") ?: (eps.size + 1),

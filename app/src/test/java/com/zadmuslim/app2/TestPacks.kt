@@ -13,8 +13,10 @@ import java.io.File
  * container as it is, a sealed one with its DEK from the shipped keys.bin under the release-certificate pin, which is
  * a constant in the code — no keystore, no device key.
  *
- * مقيس 2026-12-11: المفتاح **مشتق من مادة منشورة** — البصمة `0bb9dec6…` مكتوبة في
- * `CertPolicy.kt` وفي `.github/workflows/ci-apk.yml`، و`keys.bin` مشحون مع الـAPK. يعني ده
+ * مقيس 2026-12-11، ومصحَّح 2026-12-12: المفتاح **مشتق من مادة منشورة** — البصمة المكتوبة في
+ * `CertPolicy.kt` وفي `.github/workflows/ci-apk.yml` (بقت `96b3e0aa…`، وكانت `0bb9dec6…` وهي
+ * **نص لا شهادة**: دخل مع استيراد الشجرة قبل ما أي مفتاح يتولّد، والباكات اتشفّرت منه)،
+ * و`keys.bin` مشحون مع الـAPK. يعني ده
  * **تشويش (obfuscation) مش سر**: اللي معاه الـAPK بيشتق نفس الـDEK. القيمة إن إعادة تغليف
  * الـAPK بمفتاح تاني ما بتفتحش الباكات — ده اللي بيتحقق منه التست، مش سرية المحتوى.
  * وفكّيت `keys.bin` بالخوارزمية دي نفسها: 2/2 مفتوح بالـpin ده (المعرّفين `fatawa_plain` و

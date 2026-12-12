@@ -37,7 +37,7 @@ private const val SECTION_REF = "section"
  * معرّف ثابت قصير للكتاب: مخزن المفاتيح بيتكتب كملفات، واسم الملف ما بيتحملش عنوان فصل طويل
  * (سقف ٢٥٥ بايت، والعنوان العربي بيتضاعف). نفس الكتاب بيدي نفس المعرّف في كل تشغيل.
  */
-private fun keyId(s: String): String {
+internal fun keyId(s: String): String {
     var h1 = 1125899906842597L
     var h2 = -7046029254386353131L
     for (c in s) {
@@ -77,6 +77,12 @@ fun BookReaderSurface(paras: List<String>, bookKey: String, source: String, tag:
     var ruler by remember(bookKey) { mutableStateOf(false) }
     var paper by remember(bookKey) { mutableStateOf(false) }
     var inkMode by remember(bookKey) { mutableStateOf(false) }
+    // حجم الخط وعلامة الفصل: كانوا في شاشة الأرشيف بس. المفتاحين هنا هما هما اللي فيها
+    // (Reader.font / Reader.bookmark) فالقيمة اللي المستخدم ظبطها في شاشة بتظهر في التانية.
+    // الكلمة اللي المستخدم دوس عليها: null معناها مفيش نافذة معجم مفتوحة.
+    var word by remember(bookKey) { mutableStateOf<String?>(null) }
+    var font by remember(bookKey) { mutableStateOf(Reader.font()) }
+    var book by remember(bookKey) { mutableStateOf(Reader.bookmark(bookId)) }
     var lockOn by remember(bookKey) { mutableStateOf(BiometricLock.enabled()) }
     var noteText by remember(bookKey) { mutableStateOf(Notes.read(bookId, SECTION_REF)) }
     var noteState by remember(bookKey) { mutableStateOf("") }
@@ -174,6 +180,11 @@ fun BookReaderSurface(paras: List<String>, bookKey: String, source: String, tag:
             paper = ToolToggle(paper) { paper = it },
             ink = ToolToggle(inkMode) { inkMode = it },
             lock = ToolToggle(lockOn) { lockOn = it; BiometricLock.setEnabled(it); SecureScreen.apply(ctx, it) },
+            font = font,
+            onFontUp = { font = Reader.bigger(font) },
+            onFontDown = { font = Reader.smaller(font) },
+            book = ToolToggle(book) { book = it; Reader.setBookmark(bookId, it) },
+            onShare = { shareText(ctx, bookId, body.joinToString("\n")) },
             speaking = speaker.state == Speaker.State.SPEAKING,
             onSpeak = {
                 if (speaker.state == Speaker.State.SPEAKING) speaker.stop()
@@ -188,19 +199,21 @@ fun BookReaderSurface(paras: List<String>, bookKey: String, source: String, tag:
             onQuery = { q = it },
             searchLabel = "بحث الكتاب",
             searchPad = Pad.s6,
-            countLine = ar(body.size) + " من " + ar(paras.size) + " فقرة",
+            countLine = ar(body.size) + " من " + ar(paras.size) + " فقرة" + if (book) " · علامة محفوظة" else "",
         )
         Box(Modifier.fillMaxSize()) {
             when {
                 dual -> DualReader(tag = tag + "_dual_panes",
                     left = {
                         ModeReader(body.subList(0, half), tag = tag + "_l", givenState = listL,
-                            hlPara = hlPara, hlRange = hlRange, paper = paper, inkMode = inkMode, showBar = false)
+                            hlPara = hlPara, hlRange = hlRange, paper = paper, inkMode = inkMode, showBar = false,
+                            fontScale = font, onWord = { w -> word = w })
                     },
                     right = {
                         ModeReader(body.subList(half, body.size), tag = tag + "_r", givenState = listR,
                             hlPara = if (hlPara >= half) hlPara - half else -1, hlRange = hlRange,
-                            paper = paper, inkMode = inkMode, showBar = false)
+                            paper = paper, inkMode = inkMode, showBar = false, fontScale = font,
+                            onWord = { w -> word = w })
                     })
                 map -> if (chapters.size > 1) Column(Modifier.fillMaxSize()) {
                     Text("فهرس الكتاب · " + ar(chapters.size) + " بابًا", color = bar, fontSize = Type.caption,
@@ -221,9 +234,14 @@ fun BookReaderSurface(paras: List<String>, bookKey: String, source: String, tag:
                     }
                 )
                 note -> notePane()
-                else -> ModeReader(body, tag, list, hlPara, hlRange, paper, inkMode)
+                else -> ModeReader(body, tag, list, hlPara, hlRange, paper, inkMode, fontScale = font,
+                    onWord = { w -> word = w })
             }
             if (ruler) ReadingRuler(lineHeightPx = RULER_LINE_PX, tag = tag + "_ruler_view")
         }
     }
+    // نفس نافذة المعجم اللي في شاشة السورة ([WordMeaningDialog]) — نسخة واحدة في التطبيق، مش نسخة تانية هنا.
+    // الكلمة اللي مش في المعجم بتقول «مفيش معنى» بنص [Gharib.NOT_FOUND]، ومفيش معنى بيتألّف.
+    val w = word
+    if (w != null) WordMeaningDialog(word = w, onDismiss = { word = null })
 }

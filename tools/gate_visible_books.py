@@ -1,80 +1,106 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""G139: صف كتاب ظاهر لازم يفتح — له محتوى على القرص فعلًا.
+# © زاد المسلم · 2026
+"""G_VISIBLE_BOOKS: كل مفتاح كتاب في oi_books.json له أصل (سايب أو جوّه باك) وله متن.
 
-العيب اللي البوابة دي اتولدت منه (2026-12-12): `bagh` (تفسير البغوي) صفّه ظاهر في
-`oi_books.json` و`files` بتاعه فاضي و`src="direct"`، و`OiLib.needsPack` بترجّع false لما
-`paths` فاضية — فالكتاب بيبان في المكتبة ويفتح فاضي، ومجلده `bagh01.lzma` مشحون ومش مربوط.
+الوجود بيتحقق من `tools/MANIFEST_ALL.tsv` (اللي بيوثّق أصول الباكات) + الملفات السايبة،
+مش من الملفات السايبة بس — الكتب جوّه zad_corpus.pack مش ملفات على القرص.
 
-الناموس: لكل صف **ظاهر** لازم مسار محتوى واحد على الأقل **موجود على القرص**:
-  * `src == "direct"` ⇒ كل مدخل في `files` لازم يكون موجود تحت assets (و`files` مش فاضية).
-  * غير كده ⇒ لازم يكون فيه `data/oi_lz/<key>*.lzma` على القرص.
-الإجماليات (عدد الصفوف، عدد المخفي) **تقرير**، مش شرط فشل — قاعدة القياس.
-
-الاستخدام: python3 tools/gate_visible_books.py <tree>
+البوابة بتفشل لو:
+  1) مفتاح كتاب (من غير `:` في اسمه) مش ليه أصل خالص.
+  2) كتاب سايب كل أقسامه بلا متن أو بلا عنوان.
+المفاتيح اللي فيها `:` (data:… · dp:…) مش كتب — بتتعدّ لوحدها ومش بتدخل عدّاد الكتب.
 """
-import glob
-import json
-import os
-import sys
+import json, lzma, os, re, sys
 
-BOOKS = os.path.join("app", "src", "main", "assets", "oi_books.json")
-LZ = os.path.join("app", "src", "main", "assets", "vol", "data", "oi_lz")
-EXEMPT = os.path.join("tools", "VISIBLE_BOOKS_EXEMPT.tsv")
+HEAD = re.compile(r'^(.*?DB\.oi(Idx)?\["[^"]+"\]=)', re.S)
+AR = re.compile(r'[\u0621-\u064A]')
 
 
-def load_exempt(root):
-    p = os.path.join(root, EXEMPT)
-    out = {}
-    if os.path.isfile(p):
-        for i, l in enumerate(open(p, encoding="utf-8")):
-            if i == 0 or l.startswith("#") or not l.strip():
+def load(path):
+    raw = open(path, 'rb').read()
+    for fmt in (lzma.FORMAT_ALONE, lzma.FORMAT_XZ):
+        try:
+            return json.JSONDecoder().raw_decode(
+                HEAD.match(lzma.decompress(raw, format=fmt).decode('utf-8')).string and
+                lzma.decompress(raw, format=fmt).decode('utf-8')[HEAD.match(lzma.decompress(raw, format=fmt).decode('utf-8')).end():])[0]
+        except lzma.LZMAError:
+            continue
+    raise ValueError(path)
+
+
+def assets(root):
+    out = set()
+    man = os.path.join(root, 'tools/MANIFEST_ALL.tsv')
+    if os.path.exists(man):
+        for line in open(man, encoding='utf-8'):
+            if line.startswith('#'):
                 continue
-            parts = l.rstrip("\n").split("\t")
-            if parts and parts[0]:
-                out[parts[0]] = parts[1] if len(parts) > 1 else ""
+            p = line.rstrip('\n').split('\t')
+            if len(p) > 1 and p[1].strip():
+                out.add(p[1].strip())
+    base = os.path.join(root, 'app/src/main/assets')
+    for dirpath, _, files in os.walk(base):
+        for f in files:
+            out.add(os.path.relpath(os.path.join(dirpath, f), base))
     return out
 
 
-def run(root):
-    bp = os.path.join(root, BOOKS)
-    if not os.path.isfile(bp):
-        return False, "oi_books.json مش موجود — البوابة مش قادرة تقيس"
-    try:
-        data = json.load(open(bp, encoding="utf-8"))
-    except Exception as e:  # noqa: BLE001
-        return False, "oi_books.json مش مقروء: %s" % e
-    books = data.get("books") if isinstance(data, dict) else None
-    if not isinstance(books, list) or not books:
-        return False, "مفيش صفوف كتب — صفر مقيس"
-    lz = sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(root, LZ, "*.lzma")))
-    exempt = load_exempt(root)
-    assets = os.path.join(root, "app", "src", "main", "assets")
-    visible = [b for b in books if not b.get("hidden")]
-    bad = []
-    for b in visible:
-        key = b.get("key") or "?"
-        if key in exempt:
+def gate(root='.'):
+    cat = os.path.join(root, 'app/src/main/assets/oi_books.json')
+    if not os.path.exists(cat):
+        return None, 'مفيش oi_books.json — غير مقيس'
+    books = json.load(open(cat, encoding='utf-8'))['books']
+    A = assets(root)
+    data = os.path.join(root, 'app/src/main/assets/vol/data/oi_lz')
+    real = [b['key'] for b in books if ':' not in b['key']]
+    unavail = {b['key'] for b in books if b.get('unavailable')}
+    pseudo = [b['key'] for b in books if ':' in b['key']]
+    missing, empty, notitle, packed = [], [], [], 0
+    for k in real:
+        loose = [f for f in os.listdir(data) if f.startswith(k) and f.endswith('.lzma') and '_idx' not in f] if os.path.isdir(data) else []
+        stem = k.split('/')[-1]
+        kk = k[5:] if k.startswith('data/') else k
+        pref = ('data/', 'vol/data/')   # الباكات بتسجّل data/… والملفات السايبة vol/data/…
+        in_pack = (any(x.startswith(p_ + f'oi_lz/{kk}') and x.endswith('.lzma') and '_idx' not in x for p_ in pref for x in A)
+                   or any(x.startswith(p_ + f'{kk}') and x.endswith(('.lzma', '.js')) and '_idx' not in x for p_ in pref for x in A)
+                   or any(x.startswith(p_ + f'{stem}') and x.endswith('.js') for p_ in pref for x in A)
+                   or any(x.startswith(p_ + f'oi_lz/{stem}') and x.endswith('.lzma') and '_idx' not in x for p_ in pref for x in A))
+        if not loose and not in_pack:
+            (missing if k not in unavail else []).append(k) if k not in unavail else None
             continue
-        files = b.get("files") or []
-        if b.get("src") == "direct":
-            if not files:
-                bad.append("%s (direct بلا files)" % key)
-                continue
-            missing = [f for f in files if not os.path.isfile(os.path.join(assets, f))]
-            if missing:
-                bad.append("%s (ملف مش موجود: %s)" % (key, missing[0]))
-        elif not any(f.startswith(key) for f in lz):
-            bad.append("%s (مفيش %s*.lzma)" % (key, key))
-    head = "صفوف=%d (تقرير) · ظاهر=%d (تقرير) · مستثنى=%d (تقرير) · ظاهر_بلا_محتوى=%d" % (
-        len(books), len(visible), len(exempt), len(bad))
+        if in_pack and not loose:
+            packed += 1
+            continue
+        tot = body = titled = 0
+        for f in loose:
+            for r in load(os.path.join(data, f)):
+                tot += 1
+                if AR.search(r[1] or ''):
+                    body += 1
+                if AR.search(r[0] or ''):
+                    titled += 1
+        if tot and body == 0:
+            empty.append(k)
+        if tot and titled == 0:
+            notitle.append(k)
+    bad = []
+    if missing:
+        bad.append(f'{len(missing)} مفتاح كتاب بلا أصل: ' + ', '.join(missing[:6]))
+    if empty:
+        bad.append(f'{len(empty)} كتاب سايب بلا متن: ' + ', '.join(empty[:4]))
+    if notitle:
+        bad.append(f'{len(notitle)} كتاب سايب بلا عنوان: ' + ', '.join(notitle[:4]))
+    un = sorted(k for k in unavail if k in real)
+    head = (f'{len(real)} مفتاح كتاب · {len(real)-len(un)-len(missing)} لهم أصل '
+            f'({packed} جوّه باك · {len(real)-len(un)-len(missing)-packed} سايب) · '
+            f'{len(un)} معلّم unavailable: ' + ', '.join(un) +
+            f' · {len(pseudo)} مفتاح مش كتاب (مستثنى)')
     if bad:
-        return False, head + " || " + " · ".join(bad[:8]) + (" · ...+%d" % (len(bad) - 8) if len(bad) > 8 else "")
-    return True, head
+        return False, head + ' · ' + ' · '.join(bad)
+    return True, head + ' · كل السايب لهم عنوان ومتن'
 
 
-if __name__ == "__main__":
-    root = sys.argv[1] if len(sys.argv) > 1 else "."
-    ok, msg = run(root)
-    print("%s %s" % ("PASS" if ok else "FAIL", msg))
+if __name__ == '__main__':
+    ok, why = gate(sys.argv[1] if len(sys.argv) > 1 else '.')
+    print(('PASS' if ok else 'FAIL' if ok is False else 'N/A'), '-', why)
     sys.exit(0 if ok else 1)

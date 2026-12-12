@@ -27,6 +27,32 @@ import java.time.LocalDate
  *
  * مفيش شبكة في الملف ده ولا في بياناته: الأحداث من assets/onthisday.json المشحون مع التطبيق.
  */
+/**
+ * **المصدر للناس، مش للآلة.** `sourceRef` في البيانات رابط خام
+ * (`https://ar.wikipedia.org/wiki/معركة_نينوى`)، ورسمه زي ما هو بيطلع `https://` و`_` وسطر مكسور على
+ * تلاتة. الدالة دي بترجّعه اسم مفهوم، و**ما بتحذفش الرابط من البيانات** — الرابط بيفضل في الحقل.
+ *
+ * أمثلة (مقيسة في `OnThisDayTest`):
+ *  - `https://ar.wikipedia.org/wiki/معركة_نينوى` ⇒ «ويكيبيديا العربية — معركة نينوى»
+ *  - `https://example.org/a/b` ⇒ «example.org — b»
+ *  - نص عادي ⇒ زي ما هو، بلا لمس
+ */
+fun prettyRef(ref: String): String {
+    val r = ref.trim()
+    val isUrl = r.startsWith("http://") || r.startsWith("https://")
+    if (!isUrl) return r
+    val noScheme = r.removePrefix("https://").removePrefix("http://")
+    val host = noScheme.substringBefore('/').removePrefix("www.")
+    val path = noScheme.substringAfter('/', "").trim('/')
+    val tail = path.substringAfterLast('/').replace('_', ' ').trim()
+    val hostAr = when (host) {
+        "ar.wikipedia.org" -> "ويكيبيديا العربية"
+        "en.wikipedia.org" -> "Wikipedia"
+        else -> host
+    }
+    return if (tail.isBlank()) hostAr else hostAr + " — " + tail
+}
+
 object OnThisDay {
     class Entry(val day: Int, val month: Int, val title: String, val text: String,
                 val source: String, val sourceRef: String)
@@ -126,7 +152,14 @@ fun OnThisDayScreen() {
     // 2026-12-12 (قرار المالك): المصدر بيفتح الكتاب. المسار بيتطابق مع عنوان شاشة مسجّلة؛ ولو مفيش
     // مطابقة الزر ما بيظهرش أصلًا — مفيش رابط ميت ومفيش ضغطة ولا حاجة.
     val bookId = remember(e) { e?.let { SourceBook.route(it.source, ZadIndex.titleRoutes()) } }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Pad.s16).testTag("onthisday")) {
+    // **الفراغ الميت:** الكارت كان بيلزق فوق ويسيب نص الشاشة فاضي. `heightIn(min = maxHeight)` بيدي
+    // العمود ارتفاع الشاشة على الأقل، و`Arrangement.Center` بيوزّع الزيادة — ولما المحتوى يطول، بيسكرول عادي.
+    BoxWithConstraints(Modifier.fillMaxSize().testTag("onthisday")) {
+    val minH = maxHeight
+    Column(
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = minH).padding(Pad.s16),
+        verticalArrangement = Arrangement.Center,
+    ) {
         Text("حدث في مثل هذا اليوم", style = MaterialTheme.typography.titleLarge)
         Text(AppClock.fullLabel(today), style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(top = Pad.s4).testTag("onthisday_date"))
@@ -144,8 +177,9 @@ fun OnThisDayScreen() {
                     modifier = Modifier.padding(top = Pad.s8).testTag("onthisday_text"))
                 HorizontalDivider(Modifier.padding(vertical = Pad.s8))
                 Text("المصدر: ${e.source}", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("onthisday_source"))
+                // **مفيش رابط خام على الشاشة:** `prettyRef` بتحوّل `https://…/wiki/معركة_نينوى` لاسم مفهوم.
                 if (e.sourceRef.isNotEmpty())
-                    Text(e.sourceRef, style = MaterialTheme.typography.bodySmall,
+                    Text(prettyRef(e.sourceRef), style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(top = Pad.s4).testTag("onthisday_ref"))
                 if (bookId != null)
                     Text("افتح الكتاب: ${e.source}", style = MaterialTheme.typography.labelLarge,
@@ -155,5 +189,6 @@ fun OnThisDayScreen() {
         }
         Text("التغطية: ${ar(OnThisDay.coverage())} يومًا من ${ar(OnThisDay.TOTAL_DAYS)}، و${ar(OnThisDay.count())} حدثًا مسجلًا.",
             style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = Pad.s12).testTag("onthisday_cover"))
+    }
     }
 }

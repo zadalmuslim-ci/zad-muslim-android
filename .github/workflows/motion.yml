@@ -29,7 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      RELEASE_CERT_PIN: 0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad4
+      RELEASE_CERT_PIN: 96b3e0aa7fe0a2378832533440106476b2b16da9252904899b17f1a2ab199444
     steps:
       - uses: actions/checkout@v4
         with:
@@ -85,6 +85,27 @@ jobs:
             || python3 -m pip install --quiet cryptography 2>/dev/null || true
           python3 tools/zpk_unseal.py --keys-bin app/src/main/assets/keys.bin \
             --from-pin "$RELEASE_CERT_PIN" --to-pin "$CI_CERT_SHA" --out app/src/ciTest/assets/keys.bin
+      # 2026-12-12 (P0): اللف بيكتب نسخة جديدة من keys.bin، وبصمة Integrity.kt فاضلة بصمة src/main.
+      # النتيجة: dex بيقول بصمة والملف المشحون بصمة تانية ⇒ restoreStreaming يرجّع ٢ ⇒
+      # «تعذّر إصلاح ١ ملف بيانات… أعد تثبيت التطبيق» كل إقلاع. الـci-apk عنده الخطوة دي، والباقي لأ.
+      - name: Re-pin keys.bin after the re-wrap (the dex and the asset must agree)
+        run: |
+          set -euo pipefail
+          K=app/src/ciTest/assets/keys.bin
+          H=$(sha256sum "$K" | cut -d' ' -f1)
+          S=$(stat -c%s "$K")
+          echo "REWRAPPED_KEYS_BIN=$H $S"
+          python3 - "$H" "$S" <<'PY'
+          import re, sys
+          h, s = sys.argv[1], sys.argv[2]
+          p = 'app/src/main/java/com/zadmuslim/app2/Integrity.kt'
+          t = open(p, encoding='utf-8').read()
+          new, n = re.subn(r'"keys\.bin" to Pair\("[0-9a-f]{64}", \d+L\)',
+                           '"keys.bin" to Pair("%s", %sL)' % (h, s), t)
+          assert n == 1, 'keys.bin pin not found in Integrity.kt (%d)' % n
+          open(p, 'w', encoding='utf-8').write(new)
+          print('repinned keys.bin ->', h, s)
+          PY
       - name: assembleCiTest
         run: |
           set -euo pipefail
@@ -111,7 +132,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      RELEASE_CERT_PIN: 0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad4
+      RELEASE_CERT_PIN: 96b3e0aa7fe0a2378832533440106476b2b16da9252904899b17f1a2ab199444
       APP_ID: com.zadmuslim.app2
     steps:
       - uses: actions/checkout@v4
@@ -154,6 +175,27 @@ jobs:
             || python3 -m pip install --quiet cryptography 2>/dev/null || true
           python3 tools/zpk_unseal.py --keys-bin app/src/main/assets/keys.bin \
             --from-pin "$RELEASE_CERT_PIN" --to-pin "$CI_CERT_SHA" --out app/src/ciTest/assets/keys.bin
+      # 2026-12-12 (P0): اللف بيكتب نسخة جديدة من keys.bin، وبصمة Integrity.kt فاضلة بصمة src/main.
+      # النتيجة: dex بيقول بصمة والملف المشحون بصمة تانية ⇒ restoreStreaming يرجّع ٢ ⇒
+      # «تعذّر إصلاح ١ ملف بيانات… أعد تثبيت التطبيق» كل إقلاع. الـci-apk عنده الخطوة دي، والباقي لأ.
+      - name: Re-pin keys.bin after the re-wrap (the dex and the asset must agree)
+        run: |
+          set -euo pipefail
+          K=app/src/ciTest/assets/keys.bin
+          H=$(sha256sum "$K" | cut -d' ' -f1)
+          S=$(stat -c%s "$K")
+          echo "REWRAPPED_KEYS_BIN=$H $S"
+          python3 - "$H" "$S" <<'PY'
+          import re, sys
+          h, s = sys.argv[1], sys.argv[2]
+          p = 'app/src/main/java/com/zadmuslim/app2/Integrity.kt'
+          t = open(p, encoding='utf-8').read()
+          new, n = re.subn(r'"keys\.bin" to Pair\("[0-9a-f]{64}", \d+L\)',
+                           '"keys.bin" to Pair("%s", %sL)' % (h, s), t)
+          assert n == 1, 'keys.bin pin not found in Integrity.kt (%d)' % n
+          open(p, 'w', encoding='utf-8').write(new)
+          print('repinned keys.bin ->', h, s)
+          PY
       - name: Build the ciTest APK and its test APK
         run: |
           gradle :app:assembleCiTest :app:assembleCiTestAndroidTest -Pzad.ciCertSha="$CI_CERT_SHA" -Pzad.testBuildType=ciTest --no-daemon --stacktrace

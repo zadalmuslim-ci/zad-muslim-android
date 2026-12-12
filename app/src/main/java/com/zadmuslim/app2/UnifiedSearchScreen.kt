@@ -170,6 +170,20 @@ fun UnifiedSearchScreen() {
         }
         if (tab == 0) {
             item(key = "cstatus") { CorpusStatus(q, corpusBusy, corpusResult, corpusFault, indexState, p) }
+            // كلمة في السؤال مش في الكتب: تتقال بالاسم، بدل ما البحث يكمّل بالباقي ويرجّع قسم معناه غلط.
+            val unknown = if (q.trim().length >= 2 && corpusResult != null) CorpusSearchIndex.unknownTerms(q) else emptyList()
+            if (unknown.isNotEmpty()) {
+                item(key = "cunknown") {
+                    Text(
+                        "الكلمات دي مش في الكتب: " + unknown.joinToString(" · ") + " — جرّب بكلمة تانية",
+                        color = p.inkMuted,
+                        fontSize = spx(ScreenTokens.SEARCH_LABEL_SP),
+                        modifier = Modifier.fillMaxWidth()
+                            .padding(horizontal = dpx(ZadIdentity.space(6)), vertical = dpx(ZadIdentity.space(2)))
+                            .testTag("unified_unknown"),
+                    )
+                }
+            }
             val r = corpusResult
             if (r != null) {
                 items(r.hits.size) { i ->

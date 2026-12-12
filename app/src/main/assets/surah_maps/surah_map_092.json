@@ -3,6 +3,16 @@
  "name": "الليل",
  "ayah_count": 21,
  "revelation": "مكية",
+ "axis": {
+  "title": "وَمَا يُغۡنِي عَنۡهُ مَالُهُۥٓ إِذَا تَرَدَّىٰٓ",
+  "range": [
+   11,
+   18
+  ],
+  "src_ayah": 11,
+  "book": "saadi",
+  "span": "92:11-18"
+ },
  "source": {
   "quran": "quran.js — KFGQPC Hafs V3.0",
   "names": "quran.js (sha256 6bf164744a6d1c0863e873d53d1d103fc8f9cfc5284d37f63e79f2f6fcca60a1)"

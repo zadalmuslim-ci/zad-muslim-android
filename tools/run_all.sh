@@ -58,6 +58,12 @@ else
   exit 1
 fi
 
+echo "== G-CONTENT-TITLES"
+# عنوان فاضي أو عنوان بلا مصدر = عيب بيوصل للمستخدم في الفهرس (مقيس ١٢ ديسمبر ٢٠٢٦: ٦٠٬٥٨٤ عنوانًا
+# فاضيًا = ٢٠٪ من المكتبة). الاتنين بيفشلوا بالاسم والرقم، وكاناريهم: `--canary` على كل واحد (بيزرع ويشيل ويتأكد إن الاتنين بيقلبوا).
+run_gate gate_empty_titles python3 tools/gate_empty_titles.py
+run_gate gate_title_source python3 tools/gate_title_source.py
+
 echo "== G-COMPOSE-STATE"
 run_gate gate_compose_state python3 tools/gate_compose_state.py app/src/main
 run_gate gate_drawable_refs python3 tools/gate_drawable_refs.py .

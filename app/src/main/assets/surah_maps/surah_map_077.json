@@ -3,6 +3,16 @@
  "name": "المرسلات",
  "ayah_count": 50,
  "revelation": "مكية",
+ "axis": {
+  "title": "وَجَعَلۡنَا فِيهَا رَوَٰسِيَ شَٰمِخَٰتࣲ وَأَسۡقَيۡنَٰكُم مَّآءࣰ فُرَاتࣰا",
+  "range": [
+   27,
+   35
+  ],
+  "src_ayah": 27,
+  "book": "qurt",
+  "span": "77:27-35"
+ },
  "source": {
   "quran": "quran.js — KFGQPC Hafs V3.0",
   "names": "quran.js (sha256 6bf164744a6d1c0863e873d53d1d103fc8f9cfc5284d37f63e79f2f6fcca60a1)"

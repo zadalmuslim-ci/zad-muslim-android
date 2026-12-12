@@ -45,8 +45,10 @@ fun ZadReadingSection(
     onChanged: () -> Unit = {},
 ) {
     val p = SkinC.pal(dark)
-    var kind by remember { mutableStateOf(ReadingPrefs.TextKind.MUSHAF) }
-    var index by remember { mutableIntStateOf(ReadingPrefs.index(ReadingPrefs.TextKind.MUSHAF)) }
+    // النوع المحفوظ، مش المصحف ثابت: الاختيار بيفضل بعد ما الشاشة تتقفل وتتفتح.
+    val startKind = remember { ReadingPrefs.kind() }
+    var kind by remember { mutableStateOf(startKind) }
+    var index by remember { mutableIntStateOf(ReadingPrefs.index(startKind)) }
 
     Column(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -72,6 +74,8 @@ fun ZadReadingSection(
                         .zadClickable {
                             kind = k
                             index = ReadingPrefs.index(k)
+                            ReadingPrefs.setKind(k)
+                            onChanged()
                         },
                     contentAlignment = Alignment.Center,
                 ) {

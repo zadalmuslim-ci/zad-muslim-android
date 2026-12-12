@@ -49,6 +49,7 @@ class BehaviorCoverageTest {
         "mushafPack" to "mushafPackShowsOneRealStateAndButtonsThatFollowIt",
         "answer" to "answerShowsAyahCardAndLibraryHitsAfterTyping",
         "situation" to "situationShowsAVerseCardOnlyAfterTyping",
+        "feelings" to "feelingsShowsAyahHadithAndDuaForAChosenState",
         "whereAmI" to "whereAmIShowsTheSavedPageAndOpensItInTheMushaf",
         "unifiedSearch" to "unifiedSearchCountsResultsFromTheIndex",
         "talqeen" to "talqeenShowsTheFirstVerseAndSkipMovesToTheNext",
@@ -57,6 +58,9 @@ class BehaviorCoverageTest {
         "shareApp" to "shareAppShowsTheInviteTextAndTheLinkState", "rootSearch" to "rootSearchShowsTheRootOfATypedWord",
         "blindReader" to "blindReaderMovesBetweenSurahs",
         "hadithBooks" to "hadithBooksOpensACollectionFromTheList",
+        // 2026-12-12: صفحة السورة وفهرسها — التست في TopicPageTapsTest (Robolectric، زي خريطة السورة).
+        "surahPages" to "thePagesIndexOpensThatSurahsPage",
+        "topicPage" to "topicPageShowsAyahsBranchesAndSourcesFromTheData",
     )
     // 2026-12-12 (إذن main): كان `UiTest.kt` لوحده، فتست في أي ملف تاني كان بيتقرا «مش موجود».
     // بوابة بتقول «التست مش موجود» وهو موجود أسوأ من بوابة مش موجودة — بتخلي الناس تكتب تستات مكررة.

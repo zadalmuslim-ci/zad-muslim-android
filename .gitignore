@@ -17,3 +17,5 @@ app/src/main/assets/fonts/ScheherazadeNew-*.ttf
 *.orig
 *.rej
 final_pack/
+.pipeline_state/
+.pipeline_state/

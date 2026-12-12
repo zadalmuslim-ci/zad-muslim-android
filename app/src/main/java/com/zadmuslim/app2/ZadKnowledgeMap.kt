@@ -200,7 +200,7 @@ fun ZadKnowledgeMap(
                         canvasSize = sz
                         if (focused || sz.width == 0) return@onSizeChanged
                         // **طلب من شاشة الأماكن:** افتح على المكان ده مكبّر عليه، وبعدها فضّي الطلب.
-                        val want = KMapFocus.key
+                        val want = KMapFocus.take()
                         if (want != null) {
                             val target = mapPlaces.firstOrNull { (it.key.ifBlank { it.id }) == want }
                             if (target != null) {
@@ -208,7 +208,6 @@ fun ZadKnowledgeMap(
                                 val o = KGeo.offset(target.lon, target.lat, sz.width.toFloat(), sz.height.toFloat())
                                 dx = -(scale * (o.x - sz.width / 2f))
                                 dy = -(scale * (o.y - sz.height / 2f))
-                                KMapFocus.key = null
                                 focused = true
                                 return@onSizeChanged
                             }
@@ -275,6 +274,28 @@ fun ZadKnowledgeMap(
                 // 2026-12-12: الدبابيس فوق الحدود — قبل كده الشاشة كانت بترسم دول بس، والـ١١ موضع
                 // المتحقق مكانوا بيظهروا خالص (صفر drawCircle في الملف).
                 drawPlaces(clusters, p.primary, p.page, pinPx, p.page, measurer, with(density) { dpx(2f).toPx() })
+            }
+            // **أسماء الأماكن برّه الطبقة المكبّرة:** النص جوّه `graphicsLayer` بيتكبّر مع الخريطة،
+            // فاسم واحد بيغطي الشاشة عند ٣×. هنا الموضع محسوب بالشاشة والحجم ثابت.
+            Canvas(Modifier.fillMaxSize().testTag("kmap_labels")) {
+                val labelPx = dpx(11f).toPx()
+                val labels = KMapLabels.pick(
+                    clusters = clusters,
+                    scale = scale,
+                    w = size.width,
+                    h = size.height,
+                    dx = dx,
+                    dy = dy,
+                    measure = { txt ->
+                        val l = measurer.measure(
+                            androidx.compose.ui.text.AnnotatedString(txt),
+                            androidx.compose.ui.text.TextStyle(fontSize = labelPx.toSp()),
+                        )
+                        l.size.width.toFloat() to l.size.height.toFloat()
+                    },
+                    pad = KMapLabels.LABEL_PAD_PX * scale,
+                )
+                drawLabels(labels, p.ink, p.page, measurer, labelPx, dpx(KMapLabels.LABEL_PAD_PX).toPx())
             }
             Text(
                 pickedPlace?.let { placeCardLine(it) }
@@ -1183,13 +1204,13 @@ object KPlacesData {
     }
 
     private fun num(obj: String, key: String): Double? =
-        Regex("\"" + key + "\"\\s*:\\s*(-?[0-9]+(?:\\.[0-9]+)?)").find(obj)?.groupValues?.get(1)?.toDoubleOrNull()
+        rx("\"" + key + "\"\\s*:\\s*(-?[0-9]+(?:\\.[0-9]+)?)").find(obj)?.groupValues?.get(1)?.toDoubleOrNull()
 
     private fun int(obj: String, key: String): Int? =
-        Regex("\"" + key + "\"\\s*:\\s*(-?[0-9]+)").find(obj)?.groupValues?.get(1)?.toIntOrNull()
+        rx("\"" + key + "\"\\s*:\\s*(-?[0-9]+)").find(obj)?.groupValues?.get(1)?.toIntOrNull()
 
     private fun str(obj: String, key: String): String? {
-        val m = Regex("\"" + key + "\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").find(obj) ?: return null
+        val m = rx("\"" + key + "\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").find(obj) ?: return null
         return m.groupValues[1].replace("\\\"", "\"").replace("\\\\", "\\")
     }
 }
@@ -1246,21 +1267,21 @@ object KMapData {
     }
 
     private fun num(obj: String, key: String): Double? =
-        Regex("\"" + key + "\"\\s*:\\s*(-?[0-9]+(?:\\.[0-9]+)?)").find(obj)?.groupValues?.get(1)?.toDoubleOrNull()
+        rx("\"" + key + "\"\\s*:\\s*(-?[0-9]+(?:\\.[0-9]+)?)").find(obj)?.groupValues?.get(1)?.toDoubleOrNull()
 
     private fun str(obj: String, key: String): String? =
-        Regex("\"" + key + "\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").find(obj)?.groupValues?.get(1)
+        rx("\"" + key + "\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").find(obj)?.groupValues?.get(1)
 
     /** زوج [lon,lat] من حقل زي `"c":[29.45,26.19]`. */
     private fun pair(obj: String, key: String): DoubleArray? {
-        val m = Regex("\"" + key + "\"\\s*:\\s*\\[\\s*(-?[0-9.]+)\\s*,\\s*(-?[0-9.]+)\\s*]").find(obj) ?: return null
+        val m = rx("\"" + key + "\"\\s*:\\s*\\[\\s*(-?[0-9.]+)\\s*,\\s*(-?[0-9.]+)\\s*]").find(obj) ?: return null
         val lon = m.groupValues[1].toDoubleOrNull() ?: return null
         val lat = m.groupValues[2].toDoubleOrNull() ?: return null
         return doubleArrayOf(lon, lat)
     }
 
     /** حلقات `"g":[[[lon,lat],…],…]` — كل حلقة مصفوفة أزواج مسطّحة. */
-    private fun rings(obj: String): List<FloatArray> {
+    internal fun rings(obj: String): List<FloatArray> {
         val gi = obj.indexOf("\"g\"")
         if (gi < 0) return emptyList()
         val open = obj.indexOf('[', gi)
@@ -1279,9 +1300,9 @@ object KMapData {
                 ']' -> {
                     if (depth == 2 && ringStart >= 0) {
                         val ringText = obj.substring(ringStart, i + 1)
-                        val nums = Regex("-?[0-9]+(?:\\.[0-9]+)?").findAll(ringText)
+                        val nums = rx("-?[0-9]+(?:\\.[0-9]+)?").findAll(ringText)
                             .map { it.value.toFloat() }.toList()
-                        if (nums.size >= 6) out.add(nums.toFloatArray())
+                        if (nums.size >= 6 && nums.all { it.isFinite() }) out.add(nums.toFloatArray())
                         ringStart = -1
                     }
                     depth--
@@ -1338,3 +1359,10 @@ class MapViewState(scale0: Float, dx0: Float, dy0: Float, val restored: Boolean 
     var dx by mutableFloatStateOf(dx0)
     var dy by mutableFloatStateOf(dy0)
 }
+
+// ——— كاش التعابير ———
+// **ليه:** `Regex("\"" + key + "\"…")` كان بيتبني **في كل نداء لكل حقل**، و`KPlaces.rows()` بتشتغل
+// في `remember{}` على الخيط الرئيسي ⇒ تجميع تعبير آلاف المرات = ANR. المفتاح هنا هو نص التعبير نفسه،
+// فالنتيجة نفسها بالحرف بس من غير إعادة تجميع.
+private val RX_CACHE = java.util.concurrent.ConcurrentHashMap<String, Regex>()
+internal fun rx(pattern: String): Regex = RX_CACHE.getOrPut(pattern) { Regex(pattern) }

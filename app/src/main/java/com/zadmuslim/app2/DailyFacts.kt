@@ -97,7 +97,13 @@ fun FactsScreen() {
     val f = remember(facts, today, step) { DailyFacts.pick(today, step) }
     // 2026-12-12 (قرار المالك): المصدر بيفتح الكتاب — نفس قاعدة «حدث في اليوم»: مفيش مطابقة ⇒ مفيش زر.
     val bookId = remember(f) { f?.let { SourceBook.route(it.source, ZadIndex.titleRoutes()) } }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Pad.s16).testTag("facts")) {
+    // **الفراغ الميت:** نفس شكل «حدث في اليوم» — كارت فوق ومساحة فاضية. الارتفاع الأدنى = الشاشة والتوسيط.
+    BoxWithConstraints(Modifier.fillMaxSize().testTag("facts_root")) {
+    val minH = maxHeight
+    Column(
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = minH).padding(Pad.s16).testTag("facts"),
+        verticalArrangement = Arrangement.Center,
+    ) {
         Text("حقائق إسلامية وتاريخية", style = MaterialTheme.typography.titleLarge)
         Text(AppClock.fullLabel(today), style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(top = Pad.s4).testTag("facts_date"))
@@ -116,8 +122,9 @@ fun FactsScreen() {
                     modifier = Modifier.padding(top = Pad.s8).testTag("facts_text"))
                 HorizontalDivider(Modifier.padding(vertical = Pad.s8))
                 Text("المصدر: ${f.source}", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("facts_source"))
+                // **نفس باگ «حدث في اليوم»:** الرابط الخام كان بيتطبع زي ما هو. `prettyRef` بتحوّله اسم مفهوم.
                 if (f.sourceRef.isNotEmpty())
-                    Text(f.sourceRef, style = MaterialTheme.typography.bodySmall,
+                    Text(prettyRef(f.sourceRef), style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(top = Pad.s4).testTag("facts_ref"))
                 if (bookId != null)
                     Text("افتح الكتاب: ${f.source}", style = MaterialTheme.typography.labelLarge,
@@ -130,5 +137,6 @@ fun FactsScreen() {
         }
         Text("${ar(DailyFacts.count())} حقيقة مسجّلة، كلها بمصادرها.",
             style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = Pad.s8).testTag("facts_count"))
+    }
     }
 }

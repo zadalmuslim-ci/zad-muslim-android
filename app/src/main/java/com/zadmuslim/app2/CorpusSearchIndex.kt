@@ -361,6 +361,19 @@ object CorpusSearchIndex {
     }
 
     /** اسم الكتاب لرقم الفقرة: من الفهرس المشحون لو الصف منه، وإلا من فهرس الجهاز. */
+    /**
+     * اسم الكتاب وعنوان القسم لنتيجة — للشاشات اللي بتعرض مصدر النتيجة.
+     *
+     * SearchHit.section رقم قسم مش عنوان، وbook رقم خانة مش مفتاح. الشاشة اللي بتعرض
+     * «الكتاب · القسم» محتاجة الاتنين بالاسم، والتحويل هنا مرة واحدة بدل ما يتكرر في كل شاشة.
+     */
+    fun hitBookName(h: zadcore.search.SearchHit): String = slotNames.getOrNull(h.book) ?: ""
+
+    fun hitTitle(h: zadcore.search.SearchHit): String {
+        val key = slotKeys.getOrNull(h.book) ?: return ""
+        return try { ZsiBooks.entry(key)?.parts?.getOrNull(h.section)?.title ?: "" } catch (e: Throwable) { "" }
+    }
+
     fun bookName(book: Int): String =
         slotNames.getOrNull(book) ?: books.getOrNull(book)?.name ?: "كتاب"
 
@@ -405,6 +418,26 @@ object CorpusSearchIndex {
     }
 
     /** سطر الحالة اللي الشاشة بتطبعه: أرقام مقيسة من البناء/الفتح، ومصدر النتايج، مش وعود. */
+    /**
+     * كلمات السؤال اللي مش في الكتب خالص (`docFreq = 0` في الفهرس).
+     *
+     * السبب: المستخدم بيسأل بعامية («إيه اللي بيحصل للميت في القبر؟») وفيه كلمة زي «بيحصل» مش في
+     * المتون نهائيًا. البحث بيرميها ويكمّل بالباقي، فبيرجّع قسم بيطابق «الميت + القبر» ومعناه غلط
+     * («الاستغفار عند القبر» لسؤال عن عذاب القبر). الشاشة لازم تقول للمستخدم إن الكلمة مش موجودة
+     * بدل ما تسيبه يثق في نتيجة مبنية على نص السؤال.
+     *
+     * المقيس على ١٠ أسئلة عامية (1a16918): «بيحصل» = ٠ · «مين» = ٠ · «اللي» = ١٨.
+     * @return الكلمات الناقصة بترتيبها في السؤال؛ فاضية لو الفهرس مش محمّل أو كل الكلمات موجودة.
+     */
+    fun unknownTerms(query: String): List<String> {
+        val ix = zsi ?: return emptyList()
+        return try {
+            zadcore.SearchNorm.terms(query).filter { ix.docFreq(it) <= 0 }
+        } catch (e: Throwable) {
+            emptyList()
+        }
+    }
+
     fun statusLine(): String = when (val s = state) {
         is State.Idle -> "الفهرس لسه ما اتبناش"
         is State.Building -> "بجهّز فهرس الكتب: ${ar(s.books)}/${ar(s.total)} كتابًا · ${ar(s.paragraphs)} فقرة"

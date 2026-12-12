@@ -107,7 +107,7 @@ private fun StoryTopicBlock(t: StoryTopic, d: ZadIdentity.Direction, p: ZadIdent
                     )
                     ZadTextButton({
                         // **الطلب الصريح:** `QuranOpen` مش `Store.resume` (اللي محدش بيقراه).
-                        QuranOpen.request(e.from)
+                        QuranOpen.request(e.from, e.surah)
                         Nav.go("surah", e.surah)
                     }, Modifier.testTag("ep_go_" + t.id + "_" + e.seq)) { Text("اقرأ") }
                 }

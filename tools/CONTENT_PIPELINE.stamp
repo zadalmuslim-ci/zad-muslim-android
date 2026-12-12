@@ -1,0 +1,15 @@
+{
+ "scripts": {
+  "apply49.py": "3def6b39c56c250de603c21512b3f23cfedd4d94fa1ec9c20c3994b8bcdbbe1a",
+  "apply49b.py": "7c03c1936d5f72e31733fb3703a2b59da57ec33ba2ece80b55647856f2c1b4d5",
+  "filltitles.py": "e86a614ee028ad498370ac484b9e4e09c77063d93f6ccce4a794975796a13290",
+  "fixcheck.py": "744659c0bd68247cd9909217434a67b57770fb0d34ba9e667f164e60db1fc5a8",
+  "gate_empty_index.py": "544e0e3e8d483f14d81d077166e91a79883b0d6196b8cc317ef4c60d7ef34b14",
+  "gen_index.py": "3094ca2b52921644af6142e00dd63c32e25f4431fa9dcc83a52a1236344a4a45",
+  "merge_index.py": "40b15216acd6a90eda45aa7c29489ddbe1954ceda19bc652f203dbfd4839731d",
+  "runall.sh": "7f9d7cd2ce1ed29f69472f3a867534aae282415c1d7fb094bcb37c5d6d14b8d6",
+  "split3.py": "e30d1e2aae442d4dbc35906b1eb5826cadcb9ed72df107de5bb6655613caa697"
+ },
+ "corpus": "185ca993bfe1681a6cf5994453c06d0fd3e6e057a0134aa1f02c5b35f2d405cb",
+ "books": 613
+}

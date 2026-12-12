@@ -1100,9 +1100,37 @@ def _device_evidence(root, gate):
     return None, "مفيش صف للبوابة " + gate + " في دليل الجهاز"
 
 
+
+# ===== وضع الإنتاج (2026-12-12 · قرار main): `N/A` بسبب «ملف مش موجود» = FAIL =====
+# في الكاناري/السيلفتست بنحذف ملفات **عمدًا**، فتحويل كل `N/A` لـ`FAIL` بيكسر كاناريات سليمة.
+# في الإنتاج بقى العكس: ملف مفروض موجود، وغيابه عيب — والبوابة اللي بتقول «غير مقيس» بتمشّي
+# العيب أخضر. القاعدة: `N/A` بيبقى `FAIL` **بس** لو السبب بيسمّي ملفًا، ومش سبب بيئة.
+_ENV_NA = ("مفيش دليل جهاز", "مكتبة", "cryptography", "kotlinc", "gradle", "adb", "محاكي",
+           "SDK", "toolchain", "JDK", "مفيش أداة", "مفيش شجرة", "شجرة صناعية", "صناعية")
+_FILE_RE = re.compile(r'[\w/.-]+\.(?:kt|py|tsv|json|js|pack|lzma|txt|md|yml|yaml|sh|xml)')
+
+
+def _production_mode(argv, env=None):
+    env = os.environ if env is None else env
+    if "--production" in argv:
+        return True
+    return str(env.get("ZAD_PRODUCTION", "")).strip() in ("1", "true", "yes", "on")
+
+
+def na_to_fail(gid, detail):
+    """يرجّع (True, سبب) لو `N/A` المفروض يبقى FAIL في وضع الإنتاج."""
+    d = detail or ""
+    if any(k in d for k in _ENV_NA):
+        return False, ""
+    if _FILE_RE.search(d):
+        return True, "وضع الإنتاج: ملف مذكور في السبب ومش موجود ⇒ FAIL مش N/A"
+    return False, ""
+
 def run(root, skip=()):
     gates = _local_gates()
     print(f"# tree={root} gates={len(gates)}")
+    if globals().get("_PRODUCTION", False):
+        print("# PRODUCTION MODE — N/A بسبب «ملف مش موجود» بيتحسب FAIL (ZAD_PRODUCTION/--production)")
     if not os.environ.get("ZAD_CI") and CI_ONLY:
         print("# CI-only (مش بتتقاس محليًا): " + " · ".join(sorted(CI_ONLY)))
     # 2026-12-11: --skip بالاسم الصريح. البوابة المتخطّاة بتتطبع SKIP ومش بتتحسب PASS،
@@ -1131,7 +1159,17 @@ def run(root, skip=()):
             verdict = "N/A" if ok is None else ("PASS" if ok else "FAIL")
             print(f"{gid} SKIP({verdict}) {name} — مش محسوبة في النتيجة بطلب المالك · {detail}")
             continue
-        if ok is None: na += 1; print(f"{gid} N/A {name} — غير مقيس: {detail}")
+        if ok is None:
+            _prod = globals().get("_PRODUCTION", False)
+            if _prod:
+                _to_fail, _why = na_to_fail(gid, detail)
+                if _to_fail:
+                    ok = False
+                    detail = detail + " · " + _why
+            if ok is None:
+                na += 1; print(f"{gid} N/A {name} — غير مقيس: {detail}")
+            else:
+                fails += 1; print(f"{gid} FAIL {name} — {detail}")
         elif ok: print(f"{gid} PASS {name} — {detail}")
         else: fails += 1; print(f"{gid} FAIL {name} — {detail}")
     print(f"# PASS={len(gates)-fails-na-len(skipped)} FAIL={fails} N/A={na}"
@@ -1370,6 +1408,8 @@ def build(base):
     # 2026-12-11 (red team): G90 وG92 كانوا N/A على الشجرة المصنوعة، فما كانش ينفع يبقى لهم كاناري.
     # لازم قبل الـhub: الـhub بيقرا أسماء الموديولات ويوصلها، فلو اتكتبوا بعده يبقوا يتامى (G79).
     _plant_fonts(base)
+    # 2026-12-12: G144 — محتوى صفحة السورة المصغّر (مصحف · خرائط · تفاسير · أسماء كتب · أرقام معلنة).
+    _plant_topic_pages(base)
     _plant_oem(base)
     _plant_wiring_hub(base)
     # 2026-12-11: G82/G83 — مراجع بصرية + جدول مواصفات على شجرة الاختبار
@@ -1380,6 +1420,8 @@ def build(base):
     # الكاناري لازم يلاقي الملف موجود، مش يزرعه هو.
     _plant_file(base, "app/src/main/java/com/zadmuslim/app2/SelfCheckScreen.kt",
                 CLEAN["SelfCheckScreen.kt"])
+    # G144: الجرد بيتولّد **بعد** كل الشاشات المصنوعة، وإلا بيلاقي الشجرة فاضية.
+    _plant_feature_registry(base)
     # 2026-12-12: علامة الشجرة المصنوعة — بيها بس FIXTURE_NA بيحوّل FAIL→N/A.
     # قبل المانيفست، وإلا المانيفست يطلع ناقص ملف ويبقى G58 أحمر بسببنا.
     open(os.path.join(base, SYNTHETIC_MARK), "w", encoding="utf-8").write(
@@ -1576,6 +1618,67 @@ def _plant_wiring_hub(root):
     _plant_file(root, "app/src/main/java/pkg/WiringHub.kt", body)
 
 
+
+def _plant_topic_pages(root, fault=None):
+    """G144: نسخة مصغّرة من محتوى صفحة السورة (١١٤ سورة × ٣ آيات) في الشجرة المصنوعة.
+
+    البوابة بتقرا المحتوى المشحون الحقيقي، فالشجرة المصنوعة مالهاش محتوى ⇒ البوابة كانت هتبقى
+    «غير مقيسة» وما ينفعش يبقى ليها كاناري. الدالة دي بتزرع نفس الشكل اللي البوابة بتقيسه:
+    مصحف · خرائط سور · تفاسير · أسماء كتب في Tafsir.kt · أرقام المحتوى في TOPIC_PAGES_BASELINE.tsv.
+    [fault] بيزرع العطل اللي البوابة لازم تمسكه: عنوان مخترع · صفر تفسير · خريطة ناقصة.
+    """
+    import json as _j
+    assets = os.path.join(root, "app", "src", "main", "assets")
+    maps = os.path.join(assets, "surah_maps")
+    vol = os.path.join(assets, "vol", "data")
+    os.makedirs(maps, exist_ok=True)
+    os.makedirs(vol, exist_ok=True)
+
+    surahs = []
+    taf = {"muyassar": {}, "mokhtasar": {}, "jalalayn": {}}
+    total = 0
+    for n in range(1, 115):
+        verses = ["الآية رقم %d من سورة %d" % (a, n) for a in range(1, 4)]
+        declared = 99 if (fault == "total_mismatch" and n == 3) else len(verses)
+        surahs.append({"n": n, "name": "سورة %d" % n, "type": "مكية", "total": declared, "v": verses})
+        total += len(verses)
+        for a in range(1, 4):
+            for b in taf:
+                taf[b]["%d:%d" % (n, a)] = "نص %s للآية %d من سورة %d" % (b, a, n)
+        if fault == "missing_map" and n == 114:
+            # الخريطة اللي زرعها build() لازم تتشال، وإلا العطل مش موجود أصلًا
+            _old = os.path.join(root, "app", "src", "main", "assets", "surah_maps", "surah_map_114.json")
+            if os.path.isfile(_old):
+                os.remove(_old)
+            continue
+        title = " ".join(verses[0].split(" ")[:3])
+        smap = {
+            "surah": n, "name": "سورة %d" % n, "ayah_count": len(verses), "revelation": "مكية",
+            "blocks": [{"id": "b1", "title": None, "range": [1, len(verses)],
+                        "topics": [{"id": "t1", "title": title, "src_ayah": 1, "range": [1, len(verses)],
+                                    "tafsir": {"book": "kath", "book_ar": "ابن كثير", "span": "%d:1-3" % n,
+                                               "text": "نص مشحون"}}]}],
+        }
+        _plant_file(root, os.path.join("app", "src", "main", "assets", "surah_maps",
+                                       "surah_map_%03d.json" % n), _j.dumps(smap, ensure_ascii=False))
+
+    _plant_file(root, os.path.join("app", "src", "main", "assets", "quran.js"),
+                "/* fixture */\nDB.quran=" + _j.dumps(surahs, ensure_ascii=False) + ";\n")
+    for b, m in taf.items():
+        body = "{}" if fault == "no_tafsir" else _j.dumps(m, ensure_ascii=False)
+        _plant_file(root, os.path.join("app", "src", "main", "assets", "vol", "data", "tafsir_%s.js" % b),
+                    "DB.tafsir_%s=%s;\n" % (b, body))
+    _plant_file(root, "app/src/main/java/pkg/Tafsir.kt", """package pkg
+
+object Tafsir {
+    private val titles = mapOf("muyassar" to "التفسير الميسر", "mokhtasar" to "المختصر في التفسير",
+        "jalalayn" to "تفسير الجلالين", "baghawi" to "معالم التنزيل", "sadi_qenc" to "تيسير الكريم الرحمن")
+    fun title(id: String): String = titles[id] ?: id
+}
+""")
+    _plant_file(root, os.path.join("tools", "TOPIC_PAGES_BASELINE.tsv"),
+                "surahs\t114\nayahs\t%d\n" % total)
+
 def _plant_bad_pack(root):
     """باك صغير فيه مدخل نصّه رسالة 404 — العيب اللي G50 موجود عشانه، مزروع في شجرة الاختبار."""
     import importlib.util
@@ -1696,7 +1799,10 @@ def selftest():
     for gid, fname, text in _cases:
         b2 = tempfile.mkdtemp(); build(b2)
         override = None
-        if fname == "__pack__":
+        if fname == "__topicpages__":
+            # 2026-12-12: كاناري G144 — بيعيد زرع محتوى صفحة السورة بعطل واحد.
+            _plant_topic_pages(b2, text)
+        elif fname == "__pack__":
             _plant_bad_pack(b2)
         elif fname == "__shadow__":
             _plant_shadow(b2)
@@ -4257,7 +4363,7 @@ CANARY["G41"].append(("SelfRepairM6.kt", _M6 + "\nobject CanaryBadOrder {\n"
 CERTPOLICY_FIXTURE = """package com.zadmuslim.app2
 
 object CertPolicy {
-    const val EXPECTED_CERT_SHA256 = "0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad4"
+    const val EXPECTED_CERT_SHA256 = "96b3e0aa7fe0a2378832533440106476b2b16da9252904899b17f1a2ab199444"
 }
 """
 
@@ -4934,13 +5040,29 @@ def G82(root):
     return (not errs), (head + ("" if not errs else " || " + " || ".join(errs)))
 
 
+def _screendef_ids(root):
+    """شاشات `ScreenDef("...")` بس — الشاشات اليدوية.
+
+    2026-12-12 (قرار main): `G83` كانت بتعدّ `_screen_ids` (ScreenDef + SpecRegistry + المولّد)
+    = ١٨٣، فتطالب المولّد بصف spec مكتوب بالإيد. مواصفة الشاشة المولّدة هي **المولّد نفسه**،
+    فالمطالبة دي بتخلّي الرقم ٨٠ وهو مش دين. العدّ بقى على ScreenDef بس.
+    """
+    ids = set()
+    for p in glob.glob(os.path.join(root, "app", "src", "main", "**", "*.kt"), recursive=True):
+        rp = p.replace("\\", "/")
+        if "/build/" in rp or "/src/test/" in rp:
+            continue
+        ids |= set(re.findall(r'ScreenDef\(\s*"([A-Za-z0-9_]+)"', rd(p)))
+    return ids
+
+
 def G83(root):
     """كل شاشة مسجّلة ليها مواصفة بيانات · العدد اليدوي مسقوف في ملف، وزيادته FAIL."""
     spec_p = os.path.join(root, "tools", "SCREEN_SPECS.tsv")
     base_p = os.path.join(root, SPEC_BASELINE)
-    screens = _screen_ids(root)
+    screens = _screendef_ids(root)
     if not screens:
-        return False, "مفيش شاشة مسجّلة في الشجرة — مفيش حاجة تتقاس"
+        return False, "مفيش ScreenDef في الشجرة — مفيش حاجة تتقاس"
     if not os.path.isfile(spec_p):
         return False, "tools/SCREEN_SPECS.tsv مش موجود — مفيش جدول مواصفات أصلًا"
     base = _int_file(base_p)
@@ -5688,7 +5810,16 @@ def G97(root):
         return False, "أزرار ميتة (" + str(len(dead)) + "): " + ", ".join(dead[:8])
     if rows_without_handler:
         return False, "صفوف من غير فعل: " + ", ".join(sorted(set(rows_without_handler))[:6])
-    return True, str(files) + " ملف · صفر onClick فاضي · صفر صف بلا فعل"
+    # 2026-12-12 (قرار main): عدّادات التنقّل في سطر G97 نفسه — رقم واحد بمرجع واحد.
+    # العدّاد بيفصل في النتيجة: زر بـ`onClick = { }` على سطر واحد كان بيعدّي من فحص G97 القديم
+    # (الـregex بتاعه كان بيطلب `{}` في آخر السطر). الرقم بقى شرط، مش زينة في السطر.
+    _c = _nav.counts(root)
+    _head = "%d ملف · نداءات=%d · فاضي=%d" % (files, _c["calls"], _c["empty"])
+    if _c["empty"]:
+        return False, _head + " — أزرار بـonClick فاضي: " + " · ".join(_c["empty_sites"][:6])
+    if _c["dead"]:
+        return False, _head + " — هدف تنقّل مش مسجّل: " + " · ".join(_c["dead_sites"][:6])
+    return True, _head + " · صفر صف بلا فعل"
 
 
 GATES.append(("G97", "صفر زر ميت", G97))
@@ -5882,7 +6013,9 @@ def G101(root):
     missing = []
     for part, fname, needle in rows:
         fp = by_name.get(fname)
-        if not fp or needle not in rd(fp):
+        # 2026-12-12: البحث في الكود **بلا تعليقات**. قبل كده سطر تعليق بيذكر الـneedle كان بيرضّي
+        # البوابة (ZadKnowledgeMap.kt:106 فيه `drawPath` في تعليق). النeedle بيتقاس على تنفيذ.
+        if not fp or needle not in code_only(rd(fp)):
             missing.append(part + "(" + fname + ")")
     stray = []
     for f in kt_files(root):
@@ -7202,6 +7335,10 @@ def _g143(root):
 
 
 GATES.append(("G143", "صفر ملف فاضي/تالف في الأصول (٠ بايت أو بصمة مختلفة)", _g143))
+
+# ===== عدّادات التنقّل (2026-12-12 · قرار main): G160 اتشالت كاسم، والعدّادات دخلت سطر G97 =====
+# المصدر واحد: tools/gate_nav_targets.py (دالة counts). مفيش بوابة بتعيد الحساب.
+import gate_nav_targets as _nav
 # كاناري G141: كتالوج مزيف باسم تاني ⇒ البوابة لازم تحمر.
 CANARY["G141"] = ("__files__", [("app/src/main/java/com/zadmuslim/app2/ThemeCatalogueFake.kt", """package com.zadmuslim.app2
 
@@ -7218,8 +7355,195 @@ CANARY["G134"] = ("__files__", [
 CANARY["G137"] = ("__edit__", [("tools/IDX_PARTS_BASELINE.tsv",
                                "count\tout_of_range\t586", "count\tout_of_range\t100")])
 
+import gate_topic_pages as _gtp
+GATES.append(("G144", "صفحة السورة: ١١٤/١١٤ بآياتها وتفسيرها بمصدره و٤–٦ أفرع", _gtp.gate_topic_pages))
+# صفر تفسير مشحون ⇒ كل فرع بلا مصدر ⇒ FAIL · خريطة سورة ناقصة ⇒ ١١٣ من ١١٤ ⇒ FAIL ·
+# عدد آيات السورة مش مطابق لآياتها في المصحف ⇒ FAIL. (سطر واحد مقصود: G108 بيقرا
+# `("اسم", "نص")` اللي في أول سطر بـ٤ مسافات كأنه تسجيل بوابة، فالشكل ده مش بيتلخبط.)
+CANARY["G144"] = [("__topicpages__", "no_tafsir"), ("__topicpages__", "missing_map"), ("__topicpages__", "total_mismatch")]
+
+
+
+
+FEATURE_REGISTRY = "tools/feature_registry.tsv"
+FEATURE_STATES = ("wired", "partial", "missing", "queued", "owed", "unavailable", "screen")
+
+
+def _plant_feature_registry(base):
+    """الشجرة المصنوعة: بروب حيّ واحد + ملف طلبات فاضي + المولّد نفسه، وبعدها الجرد مولَّد.
+
+    الجرد مش بيتكتب بالإيد — ولا هنا كمان. بنشغّل نفس السكربت اللي في الريبو.
+    """
+    _plant_file(base, "tools/feature_probes.tsv",
+                "# feature\tcode\tevidence\treach\tstate\tnote\n"
+                "ميزة مصنوعة\tcanary\tapp/src/main/java/pkg/Screens.kt::ScreenDef(\""
+                "\tapp/src/main/java/pkg/Screens.kt::ScreenDef(\"\twired\tصناعي\n")
+    _plant_file(base, "tools/requested_features.tsv",
+                "# feature\tcode\tstate\towner\tdue\tnote\n")
+    _src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gen_feature_registry.py")
+    if os.path.isfile(_src):
+        open(os.path.join(base, "tools", "gen_feature_registry.py"), "w",
+             encoding="utf-8").write(open(_src, encoding="utf-8").read())
+    _got, _why = _g144_gen(base)
+    if _got is not None:
+        _plant_file(base, FEATURE_REGISTRY, _got[2])
+
+
+def _fw_alive(root, spec):
+    """(حي؟، سبب) لمواصفة `<path>::<نص حرفي>`. '-' معناها مفيش دليل."""
+    if spec == "-":
+        return False, "مفيش دليل"
+    if "::" not in spec:
+        return False, "مواصفة غلط (لازم path::pattern): " + spec[:60]
+    path, pat = spec.split("::", 1)
+    fp = os.path.join(root, path.replace("/", os.sep))
+    if not os.path.isfile(fp):
+        return False, "ملف مش موجود: " + path
+    try:
+        txt = open(fp, encoding="utf-8").read()
+    except Exception as e:
+        return False, "ملف مش مقروء: " + path + " (" + type(e).__name__ + ")"
+    if pat not in txt:
+        return False, "النمط راح من " + os.path.basename(path) + ": " + pat[:50]
+    return True, ""
+
+
+
+
+def _g144_gen(root):
+    """بيحمّل المولّد من الشجرة اللي بنقيسها (مش نسخة مخزّنة) ويطلّع (rows, info, text)."""
+    p = os.path.join(root, "tools", "gen_feature_registry.py")
+    if not os.path.isfile(p):
+        return None, "tools/gen_feature_registry.py مش موجود — الجرد بيتولّد منه، مش بيتكتب بالإيد"
+    ns = {"__name__": "gen_feature_registry"}
+    try:
+        exec(compile(open(p, encoding="utf-8").read(), p, "exec"), ns)
+    except Exception as e:
+        return None, "المولّد واقع: " + type(e).__name__ + ": " + str(e)[:90]
+    if "build_rows" not in ns or "render" not in ns:
+        return None, "المولّد ناقص: build_rows/render مش موجودين"
+    try:
+        rows, info = ns["build_rows"](root)
+        text = ns["render"](rows)
+    except Exception as e:
+        return None, "المولّد وقع وهو بيبني الجرد: " + type(e).__name__ + ": " + str(e)[:90]
+    return (rows, info, text), ""
+
+
+def _g144(root):
+    got, why = _g144_gen(root)
+    if got is None:
+        return False, why
+    rows, info, text = got
+
+    # (٠) أكتر من Screens.kt = قراءة ناقصة لو سكتنا. نقول ونفشل، مش نقرا واحد ونسكت.
+    if len(info["screens_files"]) > 1:
+        return False, ("أكتر من Screens.kt (" + str(len(info["screens_files"])) + "): "
+                       + " · ".join(info["screens_files"][:4])
+                       + " — لازم ملف واحد، وإلا الجرد بيعدّ نص الشاشات")
+
+    vis = set(info.get("visible") or [])
+
+    # (١) اللي مكتوب بالإيد: كل طلب لازم يكون له مالك وميعاد (owed) أو سبب (missing) — بأي صياغة.
+    req_bad = []
+    req_p = os.path.join(root, "tools", "requested_features.tsv")
+    if os.path.isfile(req_p):
+        for ln in open(req_p, encoding="utf-8"):
+            ln = ln.rstrip("\n")
+            if not ln.strip() or ln.startswith("#"):
+                continue
+            c = ln.split("\t")
+            if len(c) < 6:
+                req_bad.append("صف ناقص: " + ln[:40])
+                continue
+            feat, code, state, owner, due, note = c[:6]
+            if state == "owed" and (not owner.strip() or not due.strip()):
+                req_bad.append(feat + " (مأمور بلا مالك أو ميعاد)")
+            if state == "missing" and not note.strip():
+                req_bad.append(feat + " (ناقص بلا سبب مكتوب)")
+
+    # (٢) كل صف: الحالة معروفة، والدليل حيّ، والمدخل حيّ.
+    dead, unreached, undocumented = [], [], []
+    counts = {k: 0 for k in FEATURE_STATES}
+    for feat, code, ev, reach, state, note in rows:
+        if state not in FEATURE_STATES:
+            return False, "حالة مش معروفة «" + state + "» في: " + feat
+        counts[state] += 1
+        if state == "screen":
+            continue
+        if state in ("owed", "unavailable", "missing"):
+            # التلاتة دول صفر دليل بالتعريف، والمدخل لازم يكون فعلًا مش ظاهر للمستخدم.
+            if ev != "-" or reach != "-":
+                dead.append(feat + " (" + state + " وليه دليل)")
+            if not note.strip():
+                undocumented.append(feat + " (" + state + " بلا سبب مكتوب)")
+            if code != "-" and code in vis:
+                dead.append(feat + " (" + state + " و" + code + " ظاهر للمستخدم)")
+            continue
+        if state == "queued":
+            if not note.strip():
+                undocumented.append(feat + " (queued بلا مرجع للپاتش)")
+            continue
+        ok, why = _fw_alive(root, ev)
+        if not ok:
+            dead.append(feat + " — " + why)
+            continue
+        if state == "wired":
+            ok2, why2 = _fw_alive(root, reach)
+            if not ok2:
+                unreached.append(feat + " — " + why2)
+        if state == "partial" and not note.strip():
+            undocumented.append(feat + " (partial بلا سبب مكتوب)")
+
+    head = ("ميزات=%d (wired=%d · partial=%d · queued=%d · owed=%d · unavailable=%d · missing=%d)"
+            " · شاشات=%d · جديد=%d"
+            % (len(rows) - counts["screen"], counts["wired"], counts["partial"],
+               counts["queued"], counts["owed"], counts["unavailable"], counts["missing"],
+               counts["screen"], len(info.get("new_ids") or [])))
+
+    bad = []
+    if dead:
+        bad.append("دليل ميت=%d [" % len(dead) + " · ".join(dead[:3]) + "]")
+    if unreached:
+        bad.append("بلا مدخل=%d [" % len(unreached) + " · ".join(unreached[:3]) + "]")
+    if undocumented:
+        bad.append("بلا سبب=%d [" % len(undocumented) + " · ".join(undocumented[:3]) + "]")
+    if req_bad:
+        bad.append("طلب ناقص=%d [" % len(req_bad) + " · ".join(req_bad[:3]) + "]")
+
+    # (٣) الجرد المولَّد لازم يطابق الملف اللي في الشجرة — زي sync_pins --check.
+    reg_p = os.path.join(root, FEATURE_REGISTRY.replace("/", os.sep))
+    cur = open(reg_p, encoding="utf-8").read() if os.path.isfile(reg_p) else ""
+    if cur != text:
+        cur_l, new_l = cur.split("\n"), text.split("\n")
+        first = ""
+        for i in range(max(len(cur_l), len(new_l))):
+            a = cur_l[i] if i < len(cur_l) else "<نهاية الملف>"
+            b = new_l[i] if i < len(new_l) else "<نهاية الملف>"
+            if a != b:
+                first = "سطر %d: الجرد فيه «%s» والكود بيقول «%s»" % (i + 1, a[:70], b[:70])
+                break
+        bad.append("الجرد مش مطابق للكود — شغّل python3 tools/gen_feature_registry.py · " + first)
+
+    if bad:
+        return False, head + " · " + " · ".join(bad)
+    return True, head + " · صفر دليل ميت · صفر بلا مدخل · الجرد مطابق للكود"
+
+
+GATES.append(("G144", "وصلة الميزات: جرد مولَّد من الكود، وكل `wired` مشاور على رمز حيّ", _g144))
+
+CANARY["G144"] = ("__files__", [
+    # بروب مدسوس: ميزة وهمية دليلها مش موجود في الكود ⇒ المولّد بيطلعها wired، والبوابة لازم تحمر
+    ("tools/feature_probes.tsv",
+     "# feature\tcode\tevidence\treach\tstate\tnote\n"
+     "ميزة وهمية\tghost\tapp/src/main/java/pkg/Screens.kt::fun لا_يوجد("
+     "\tapp/src/main/java/pkg/Screens.kt::fun لا_يوجد(\twired\tكاناري\n"),
+])
 if __name__ == "__main__":
     _args = sys.argv[1:]
+    # 2026-12-12: وضع الإنتاج. `--production` أو `ZAD_PRODUCTION=1`.
+    globals()["_PRODUCTION"] = _production_mode(_args)
+    _args = [a for a in _args if a != "--production"]
     if not _args or _args[0].startswith("--"):
         if _args and _args[0] == "--selftest":
             sys.exit(selftest())

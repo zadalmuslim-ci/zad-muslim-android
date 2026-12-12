@@ -35,7 +35,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 180
     env:
-      RELEASE_CERT_PIN: 0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad4
+      RELEASE_CERT_PIN: 96b3e0aa7fe0a2378832533440106476b2b16da9252904899b17f1a2ab199444
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -92,6 +92,27 @@ jobs:
       # 2026-12-12 (الأب): البحث ميت في الـAPK اللي بيتشحن. السبب: `oi_search.idx.gz` مش في الشجرة،
       # و`search-index.yml` بينسخه وقت رنه وبيرميه. الـworkflow اللي بيبني الـAPK عمره ما بناه.
       # الفهرس بيتبني هنا قبل التجميع، وبوابة على الـAPK نفسه بعد التغليف (لأن التغليف مكان الضياع).
+      # 2026-12-12 (P0): اللف بيكتب نسخة جديدة من keys.bin، وبصمة Integrity.kt فاضلة بصمة src/main.
+      # النتيجة: dex بيقول بصمة والملف المشحون بصمة تانية ⇒ restoreStreaming يرجّع ٢ ⇒
+      # «تعذّر إصلاح ١ ملف بيانات… أعد تثبيت التطبيق» كل إقلاع. الـci-apk عنده الخطوة دي، والباقي لأ.
+      - name: Re-pin keys.bin after the re-wrap (the dex and the asset must agree)
+        run: |
+          set -euo pipefail
+          K=app/src/debug/assets/keys.bin
+          H=$(sha256sum "$K" | cut -d' ' -f1)
+          S=$(stat -c%s "$K")
+          echo "REWRAPPED_KEYS_BIN=$H $S"
+          python3 - "$H" "$S" <<'PY'
+          import re, sys
+          h, s = sys.argv[1], sys.argv[2]
+          p = 'app/src/main/java/com/zadmuslim/app2/Integrity.kt'
+          t = open(p, encoding='utf-8').read()
+          new, n = re.subn(r'"keys\.bin" to Pair\("[0-9a-f]{64}", \d+L\)',
+                           '"keys.bin" to Pair("%s", %sL)' % (h, s), t)
+          assert n == 1, 'keys.bin pin not found in Integrity.kt (%d)' % n
+          open(p, 'w', encoding='utf-8').write(new)
+          print('repinned keys.bin ->', h, s)
+          PY
       - name: kotlinc (for the index builder)
         run: |
           set -euo pipefail

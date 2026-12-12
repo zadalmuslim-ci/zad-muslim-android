@@ -100,6 +100,16 @@ fun searchPlaces(query: String, rows: List<KPlace> = KPlaces.listed(), limit: In
 object KMapFocus {
     @Volatile var key: String? = null
 
+    /**
+     * **بيقرا الطلب ويفضّيه في كل الحالات** — ولو مفيش هدف مطابق. قراءة من غير تفريغ بتسيب مفتاح قديم،
+     * وأول فتحة خريطة بعدها بتتمركز على مكان غلط.
+     */
+    fun take(): String? {
+        val v = key
+        key = null
+        return v
+    }
+
     /** اختيار المكان وطلب فتح الخريطة عليه. */
     fun open(pl: KPlace) {
         key = pl.key.ifBlank { pl.id }
@@ -191,12 +201,11 @@ private fun PlaceRow(pl: KPlace, d: ZadIdentity.Direction, p: ZadIdentity.Palett
                 color = p.inkMuted, style = ZadStyle(ZadIdentity.Role.CAPTION, d),
             )
         }
-        // **التفاصيل** بس للمكان اللي ليه محتوى غني في `places_content.js` — زرار بيوّدي لصفحة فاضية أسوأ من زرار مش موجود.
-        if (KPlaceContent.of(pl.key.ifBlank { pl.id }) != null) {
-            ZadTextButton({ KPlaceDetail.open(pl.key.ifBlank { pl.id }) },
-                Modifier.testTag("place_detail_btn_" + pl.key.ifBlank { pl.id })) {
-                Text("التفاصيل")
-            }
+        // **التفاصيل لكل مكان** — الصفحة بقت بتملا نفسها من المصدر (أساس + نص الآية)، فمفيش مكان
+        // بيودي لصفحة مقطوعة، ومفيش مكان بيتشال من القايمة.
+        ZadTextButton({ KPlaceDetail.open(pl.key.ifBlank { pl.id }) },
+            Modifier.testTag("place_detail_btn_" + pl.key.ifBlank { pl.id })) {
+            Text("التفاصيل")
         }
         if (pl.coord == COORD_POINT || pl.coord == COORD_PARENT || pl.coord == COORD_REGION) {
             ZadTextButton({ KMapFocus.open(pl) }, Modifier.testTag("place_map_" + pl.key.ifBlank { pl.id })) {
@@ -209,7 +218,7 @@ private fun PlaceRow(pl: KPlace, d: ZadIdentity.Direction, p: ZadIdentity.Palett
         val ayah = ayahOf(pl)
         if (surah > 0 && ayah > 0) {
             ZadTextButton({
-                QuranOpen.request(ayah)
+                QuranOpen.request(ayah, surah)
                 Nav.go("surah", surah)
             }, Modifier.testTag("place_ayah_" + pl.key.ifBlank { pl.id })) {
                 Text("اقرأ الآية")

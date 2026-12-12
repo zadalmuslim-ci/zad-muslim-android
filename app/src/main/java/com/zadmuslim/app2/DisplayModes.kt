@@ -152,7 +152,8 @@ object DisplayModes {
 fun ModeReader(paras: List<String>, tag: String = "reader",
                givenState: androidx.compose.foundation.lazy.LazyListState? = null,
                hlPara: Int = -1, hlRange: IntRange? = null,
-               paper: Boolean = false, inkMode: Boolean = false, showBar: Boolean = true) {
+               paper: Boolean = false, inkMode: Boolean = false, showBar: Boolean = true,
+               fontScale: Float = 1f, onWord: ((String) -> Unit)? = null) {
     var mode by androidx.compose.runtime.remember { mutableStateOf(DisplayModes.read()) }
     // المخزن بيتجهّز بعد أول تركيب، فالترحيل من `viewmode=night` (وباقي القيم المحفوظة) بيتقرا هنا
     // مرة واحدة — من غيرها الشاشة بتفتح على الافتراضي وتضيّع اختيار المستخدم.
@@ -201,7 +202,11 @@ fun ModeReader(paras: List<String>, tag: String = "reader",
             }
         }
         // تبديل الوضع بيحرّك حجم الخط وارتفاع السطر بمواصفة ZadMotion بدل ما يقفز فجأة.
-        val fs by animateFloatAsState(DisplayModes.fontSp(mode).toFloat(), tween(ZadMotion.ENTER_MS, easing = ZadMotion.EASING), label = "reader-fs")
+        // [fontScale] هو تكبير المستخدم (A+/A−) فوق حجم الوضع نفسه: الوضع بيحدد الأساس،
+        // والمستخدم بيزوّد أو يقلّل منه، والحدود من Reader.MIN_FONT/MAX_FONT.
+        val fs by animateFloatAsState(
+            DisplayModes.fontSp(mode).toFloat() * fontScale.coerceIn(Reader.MIN_FONT, Reader.MAX_FONT),
+            tween(ZadMotion.ENTER_MS, easing = ZadMotion.EASING), label = "reader-fs")
         val lh by animateFloatAsState(DisplayModes.lineHeight(mode).toFloat(), tween(ZadMotion.ENTER_MS, easing = ZadMotion.EASING), label = "reader-lh")
         val size = spx(fs)
         // قرار المالك 2026-12-10: الفقرة الفاضية جزء من تنسيق النص المنقول، فما بتتشالش من القائمة —
@@ -229,14 +234,14 @@ fun ModeReader(paras: List<String>, tag: String = "reader",
                     LazyColumn(Modifier.weight(1f).fillMaxSize(), state = if (ci == 0) colA else colB) {
                         items(part.size, key = { it }) { i ->
                             val abs = if (ci == 0) i else half + i
-                            Paragraph(part[i], ink, size, lh, dpx(ZadIdentity.space(2)), "${tag}_col_p_$i", if (abs == hlPara) hlRange else null)
+                            Paragraph(part[i], ink, size, lh, dpx(ZadIdentity.space(2)), "${tag}_col_p_$i", if (abs == hlPara) hlRange else null, onWord)
                         }
                     }
                 }
             }
         } else LazyColumn(Modifier.fillMaxSize().testTag("${tag}_body_${mode.id}")) {
             items(body.size, key = { it }) { i ->
-                Paragraph(body[i], ink, size, lh, dpx(ZadIdentity.space(4)), "${tag}_p_$i", if (i == hlPara) hlRange else null)
+                Paragraph(body[i], ink, size, lh, dpx(ZadIdentity.space(4)), "${tag}_p_$i", if (i == hlPara) hlRange else null, onWord)
             }
         }
     }
@@ -248,7 +253,8 @@ fun ModeReader(paras: List<String>, tag: String = "reader",
  */
 @Composable
 private fun Paragraph(text: String, ink: Color, size: androidx.compose.ui.unit.TextUnit, lh: Float,
-                      hPad: androidx.compose.ui.unit.Dp, tag: String, hl: IntRange? = null) {
+                      hPad: androidx.compose.ui.unit.Dp, tag: String, hl: IntRange? = null,
+                      onWord: ((String) -> Unit)? = null) {
     if (text.isBlank()) {
         androidx.compose.foundation.layout.Spacer(
             Modifier.fillMaxWidth().padding(horizontal = hPad, vertical = dpx(ZadIdentity.space(1)))
@@ -256,12 +262,19 @@ private fun Paragraph(text: String, ink: Color, size: androidx.compose.ui.unit.T
     } else {
         val mod = Modifier.fillMaxWidth().padding(horizontal = hPad, vertical = dpx(ZadIdentity.space(1))).testTag(tag)
         if (hl == null || hl.isEmpty()) {
-            Text(text, color = ink, fontSize = size, lineHeight = spx(lh), modifier = mod)
+            // نفس الـText بالحرف، بس بيحوّل نقطة اللمس لكلمة ([WordTapText]) عشان المعجم يفتح.
+            if (onWord != null) {
+                WordTapText(text, ink, size, spx(lh), null, androidx.compose.ui.text.style.TextAlign.Unspecified,
+                    modifier = mod, onWord = onWord)
+            } else Text(text, color = ink, fontSize = size, lineHeight = spx(lh), modifier = mod)
         } else {
             // نفس خط التطبيق المشحون اللي بيستخدمه Text، وعليه خلفية الكلمة من غير لمس حرف منها.
-            androidx.compose.material3.Text(
-                highlighted(text, hl, zadPalette().primary.copy(alpha = MARK_ALPHA)),
-                color = ink, fontSize = size, lineHeight = spx(lh), modifier = mod)
+            val marked = highlighted(text, hl, zadPalette().primary.copy(alpha = MARK_ALPHA))
+            if (onWord != null) {
+                WordTapText(text, ink, size, spx(lh), null, androidx.compose.ui.text.style.TextAlign.Unspecified,
+                    modifier = mod, annotated = marked, onWord = onWord)
+            } else androidx.compose.material3.Text(
+                marked, color = ink, fontSize = size, lineHeight = spx(lh), modifier = mod)
         }
     }
 }

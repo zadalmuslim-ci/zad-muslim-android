@@ -205,6 +205,8 @@ class MainActivity : ComponentActivity() {
         Assets.places = txtG("places_all.js")
         Assets.stories = txtG("story_timeline_42.js")
         Assets.placeContent = txtG("places_content.js")
+        Assets.feelings = txtG("feelings_states.js")
+        Assets.placeHist = txtG("places_hist.js")
         BookPack.assetLoader = { p -> assetText(applicationContext, p, preferVol = true) }
         // 2026-12-12: الفهرس له سقفه (MAX_INDEX) مش سقف المحتوى: ملف مضغوط بحجم معروف، وسقف المحتوى
         // بيخنقه (المضغوط 6,288,606 والمتاح 8 ميجا) فأي نمو بسيط بيخلّي كل قراءة تترفض.
@@ -270,16 +272,12 @@ class MainActivity : ComponentActivity() {
             // الإنعاش التلقائي بعد وقوع: بعد ما الحالة بقت معروفة وقابلة للقراءة.
             if (reviveAfterCrash) {
                 reviveAfterCrash = false
+                // 2026-12-12 (إصلاح تنفيذ مزدوج): كان هنا **نداءان** — `CrashRevive.run` (وجوّاه `Revive.run`
+                // بقائمة `RepairUi.userStateFiles`)، وبعده `Revive.run` تاني بقائمة مبنية من `DataStore.dir`،
+                // وكانت بتدخّل `data.sums` (مانيفست HMAC) و`derived_pages.idx` كأنها بيانات مستخدم، وبصمة
+                // «قبل/بعد» بتتاخد بعد ما النداء الأول خلص فمابقتش تقيس حاجة. المسار الواحد دلوقتي:
+                // `CrashRevive.run`، وملفات المستخدم من `RepairUi.userStateFiles` (enc/ + state.seq).
                 Guard.safe("crash-revive-run", Unit) { CrashRevive.run(applicationContext) }
-                // «إنعاش فورى» (طلب المالك 2026-12-12، منقول من patch الپاتش ٢): سبع خطوات كل واحدة
-                // بتتحقق من نفسها، وبصمة قبل/بعد على ملفات المستخدم. التريجر هو نفسه «قفل مش نضيف»،
-                // والزر اليدوي في شاشة الإصلاح بينادي نفس الدالة.
-                // مفيش reload: المحتوى محمّل بالفعل و`startLoad` بيصفّر ready.value ويفتح ثريد تحميل
-                // جديد، فكانت هتقرا حالة فاضية وتفشل دايمًا.
-                val userFiles = (DataStore.dir.listFiles() ?: emptyArray()).filter {
-                    it.isFile && !it.name.endsWith(".pack") && it.name !in Integrity.FILES
-                }.toList()
-                Guard.safe("revive", Unit) { Revive.run(applicationContext, userData = userFiles) }
             }
         }.start()
     }
@@ -450,7 +448,7 @@ fun App(quran: List<Surah>) {
                         ContentNotReadyLine { Nav.target = "selfcheck" }
                         // بند M4: الرئيسية بقت شاشة مستقلة (HomeScreen.kt) بنفس خلفية السمة وزجاجها وأيقوناتها،
                         // بدل قائمة أسماء سادة. التاجات home_line وhome_<id> محفوظة زى ما التستات متوقعة.
-                        HomeScreen(defs, Modifier.weight(1f)) { open = it; Nav.target = null }
+                        HomeScreen(Registry.homeEntries(defs), Modifier.weight(1f)) { open = it; Nav.target = null }
                         // التنقّل السفلى: الشكل اللي السمة بتعلنه (الدوك القديم = الشكل ١).
                         if (navShape.bottomBar) {
                             ZadNav(navShape, null, defs, onPick = { Nav.go(it, 1) }, onHome = { open = null; Nav.target = null })

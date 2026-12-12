@@ -6,6 +6,7 @@ pattern	owner	note
 RELEASES.md	main	سجل الحزم — كل وكيل بيضيف سطر حزمته في نفس الكوميت
 tools/OWNERS.tsv	main	الخريطة نفسها — تعديلها بإذن main
 tools/gates.py	main	ملف مشترك: تغييرات موصوفة، main هو اللي بيطبّق
+tools/gates.py:G97	main	نقل ملكية سطر G97 (2026-12-12): عدّادات التنقّل نداءات/ملفات/فاضي — مفيش سطر تاني في الملف اتمس
 tools/gate_clean.py	struct
 tools/gate_reach.py	struct
 tools/gate_owners.py	struct
