@@ -57,6 +57,22 @@ fun KhatmaScreen() {
 
     val state = plan?.let { Khatma.reschedule(it, today) }
 
+    // 2026-12-12 (تصحيح كومبايل): كان معرّفًا جوه `item("form")` ومستخدمًا في `item("empty")` كمان،
+    // فالكومبايلر رجّعه Unresolved reference (KhatmaScreen.kt:153) و«No value passed for content»
+    // (154) و«Too many arguments» (155) — خطأ واحد بثلاث صور. الفعل اتصعد لمستوى الشاشة، والاستخدامين شايفينه.
+    // 2026-12-12 (قاعدة آبل ٥): نفس الفعل يخدم الزرار والحالة الفاضية — مفيش طريق مسدود تحت الزرار.
+    val calcPlan: () -> Unit = {
+        val day = Khatma.parseDate(targetText)
+        val from = Khatma.latinDigits(fromText.trim()).toIntOrNull()
+        if (day == null) {
+            error = "اكتب التاريخ بالشكل ٢٠٢٦-٠٣-٠١"
+        } else if (fromText.isNotBlank() && (from == null || from < 1 || from > Khatma.FINISHED_PAGE)) {
+            error = "الصفحة من ١ لـ٦٠٤"
+        } else {
+            setPlan(Khatma.start(day, from ?: plan?.nextPage ?: 1, cap()))
+        }
+    }
+
     LazyColumn(
         Modifier.fillMaxSize().testTag("khatma_screen"),
         contentPadding = PaddingValues(bottom = dockReserve()),
@@ -114,19 +130,6 @@ fun KhatmaScreen() {
                     modifier = Modifier.zadFieldGlass().fillMaxWidth().testTag("khatma_cap"),
                 )
                 Spacer(Modifier.height(dpx(ZadIdentity.space(1))))
-                // 2026-12-12 (قاعدة آبل ٥): نفس الفعل يخدم الزرار والحالة الفاضية — مفيش طريق مسدود تحت الزرار.
-                val calcPlan: () -> Unit = 
-                    {
-                        val day = Khatma.parseDate(targetText)
-                        val from = Khatma.latinDigits(fromText.trim()).toIntOrNull()
-                        if (day == null) {
-                            error = "اكتب التاريخ بالشكل ٢٠٢٦-٠٣-٠١"
-                        } else if (fromText.isNotBlank() && (from == null || from < 1 || from > Khatma.FINISHED_PAGE)) {
-                            error = "الصفحة من ١ لـ٦٠٤"
-                        } else {
-                            setPlan(Khatma.start(day, from ?: plan?.nextPage ?: 1, cap()))
-                        }
-                    }
                 ZadFilledButton(
                     calcPlan,
                     modifier = Modifier.testTag("khatma_calc"),
