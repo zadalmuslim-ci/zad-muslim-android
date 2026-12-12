@@ -181,3 +181,7 @@ jobs:
           python-version: '3.12'
       - name: Section duplication gate
         run: python3 tools/section_dup_gate.py --scan app/src/main/assets/vol/data/oi_lz
+      # الـratchet بيقفل الباب اللي البوابة سايبة: نسبة الأقسام لكل كتاب متقارنة بالبيسلاين المقيس.
+      # الانحدار +٠٫٠١ يفشل، وأي كتاب جديد فوق ٢٫٥ لازم يكون في SECTIONS_DEBT.tsv بسببه.
+      - name: Sections ratchet (baseline per book)
+        run: python3 tools/sections_ratchet.py --scan app/src/main/assets/vol/data/oi_lz
