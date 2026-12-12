@@ -28,19 +28,29 @@ def main():
     ap.add_argument('--out', required=True, help='ملف JSON بصيغة {"books":[{"key","name"}]}')
     a = ap.parse_args()
 
-    names = {}
-    for line in io.open(a.names, encoding='utf-8'):
-        if line.startswith('#') or not line.strip():
-            continue
-        f = line.rstrip('\n').split('\t')
-        if len(f) >= 2 and f[1].strip():
-            names[norm_key(f[0].strip())] = f[1].strip()
-
     keys = []
     for line in io.open(a.keys, encoding='utf-8'):
         if line.startswith('#') or not line.strip():
             continue
         keys.append(line.split('\t')[0].strip())
+    keyset = set(keys)
+
+    # المطابقة: الاسم الحرفي أولًا، وبعدين تطبيع الصفر البادئ — وبس لو الناتج مفتاح موجود فعلًا.
+    # التطبيع الأعمى بيخرّب مفاتيح زي `x0851` (بيحوّلها `x851`).
+    names = {}
+    for line in io.open(a.names, encoding='utf-8'):
+        if line.startswith('#') or not line.strip():
+            continue
+        f = line.rstrip('\n').split('\t')
+        if len(f) < 2 or not f[1].strip():
+            continue
+        k = f[0].strip()
+        if k not in keyset:
+            k2 = norm_key(k)
+            if k2 not in keyset:
+                continue
+            k = k2
+        names[k] = f[1].strip()
 
     books = [{'key': k, 'name': names[k]} for k in keys if k in names]
     missing = [k for k in keys if k not in names]
