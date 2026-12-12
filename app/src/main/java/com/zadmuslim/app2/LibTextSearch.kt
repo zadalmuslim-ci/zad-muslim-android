@@ -63,21 +63,8 @@ fun LibTextSearchPane(lib: OiLib, oiIndexJs: String, tag: String, state: LibSear
         state.capped = false
         state.running = true
         withContext(Dispatchers.Default) {
-            val docs = sequence {
-                for (b in lib.books) {
-                    if (my != state.generation) break
-                    if (Oi.needsPack(b)) continue
-                    val vols = Oi.volumes(b, oiIndexJs) ?: continue
-                    for (v in vols) {
-                        if (my != state.generation) break
-                        // نفس تفريع المكتبة: كتب "direct" فصولها من الملف مباشرةً مش من الفهرس المشحون.
-                        val secs = if (b.src == "direct") Direct.sections(b, BookVolume(v.id, "", emptyList()))
-                        else Oi.sections(b, v.id)
-                        if (secs == null) continue
-                        for (s in secs) yield(LibSearch.Doc(b.name, s.title, s.text.split("\n")))
-                    }
-                }
-            }
+            // التعداد اتنقل لدالة نقية (LibDocs.kt) عشان يتقاس على الـJVM بلا Compose — نفس السلوك بالحرف.
+            val docs = libSearchDocs(lib, oiIndexJs) { my != state.generation }
             // الدفعة بتتكتب في حالة Compose من الخيط الخلفي: الكتابة في snapshot آمنة من أي خيط،
             // وإعادة الرسم بتتحوّل للـmain لوحدها.
             val n = LibSearch.scan(docs, query, LIB_SEARCH_LIMIT,

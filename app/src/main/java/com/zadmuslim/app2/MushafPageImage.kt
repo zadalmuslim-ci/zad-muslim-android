@@ -11,12 +11,14 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -35,10 +37,14 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import kotlinx.coroutines.Dispatchers
+import zadcore.MushafTone
 import kotlinx.coroutines.withContext
 
 /**
@@ -111,23 +117,48 @@ fun decodeMushafPage(source: MushafPageSource, page: Int): Bitmap? {
     return bmp
 }
 
+/**
+ * نسخة معدّلة التباين من الصفحة بنفس الأبعاد بالبكسل (zadcore.MushafTone). الأصل ما بيتلمسش، والنتيجة ARGB_8888.
+ */
+fun toneBitmap(src: Bitmap, level: Int): Bitmap? {
+    val w = src.width
+    val h = src.height
+    if (w <= 0 || h <= 0) return null
+    val px = IntArray(w * h)
+    src.getPixels(px, 0, w, 0, 0, w, h)
+    val out = MushafTone.apply(px, level)
+    return runCatching { Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888) }.getOrNull()
+}
+
 @Composable
 fun MushafPageImage(
     page: Int,
     source: MushafPageSource,
     modifier: Modifier = Modifier,
     paper: Color = Color.White,
+    /** مستوى التباين (zadcore.MushafTone): ٠ الأصل · ١ خفيف · ٢ قوي · ٣ أقصى. */
+    tone: Int = 0,
+    /** هامش حوالين الصفحة كنسبة من أصغر بُعد (zadcore.MushafTone.MARGINS). */
+    marginPct: Float = 0f,
     onZoomChanged: (Boolean) -> Unit = {},
     cache: MushafPageCache? = null,
 ) {
-    val bitmap = remember(page, cache) {
+    val raw = remember(page, cache) {
         val hit = cache?.get(page)
         if (hit != null && !hit.isRecycled) hit else decodeMushafPage(source, page)?.also { cache?.put(page, it) }
+    }
+    // التباين بيتطبّق على البكسل بعد الفك: نسخة منفصلة، والنسخة الأصلية في الكاش ما بتتغيّرش.
+    val bitmap = remember(raw, tone) {
+        if (raw == null || MushafTone.clamp(tone) == 0) raw else toneBitmap(raw, MushafTone.clamp(tone)) ?: raw
     }
     var scale by remember(page) { mutableFloatStateOf(1f) }
     var offset by remember(page) { mutableStateOf(Offset.Zero) }
 
-    Box(modifier.fillMaxSize().background(paper), contentAlignment = Alignment.Center) {
+    BoxWithConstraints(modifier.fillMaxSize().background(paper), contentAlignment = Alignment.Center) {
+        // الهامش: نسبة من أصغر بُعد للمساحة، بتتخصم من المتاح فالصفحة بتصغر (ContentScale.Fit) وما بيتقصّش منها حرف.
+        val padDp = with(LocalDensity.current) {
+            (MushafTone.marginPx(minOf(constraints.maxWidth, constraints.maxHeight), marginPct) / density).dp
+        }
         val bmp = bitmap
         if (bmp == null) {
             // 2026-12-11 (red team #1-أ): الصفحة اللي مش بتتفتح كانت بتسيب **مستطيل فاضي** بلون الورق،
@@ -156,7 +187,7 @@ fun MushafPageImage(
                     tag = "mpage_broken_hint",
                 )
             }
-            return@Box
+            return@BoxWithConstraints
         }
         Image(
             bitmap = bmp.asImageBitmap(),
@@ -164,6 +195,7 @@ fun MushafPageImage(
             contentScale = ContentScale.Fit,
             modifier = Modifier
                 .fillMaxSize()
+                .padding(padDp)
                 .graphicsLayer {
                     scaleX = scale
                     scaleY = scale
@@ -225,6 +257,9 @@ fun MushafPageScreen(
     var dir by remember { mutableStateOf(MotionSpec.Dir.FORWARD) }
     var zoomed by remember { mutableStateOf(false) }
     var dragAccum by remember { mutableFloatStateOf(0f) }
+    // اختيارات العرض بتترجع من المخزن المشفّر (MushafViewPrefs) — تفضل مع الفتح وبعد قفل التطبيق.
+    var tone by remember { mutableIntStateOf(MushafViewPrefs.tone()) }
+    var margin by remember { mutableFloatStateOf(MushafViewPrefs.margin()) }
     /* نافذة ٣ صفحات: الحالية + اللي قبلها + اللي بعدها. التحميل المسبق بره الخيط الرئيسي عشان
        التقليب ما يستناش ١٠ms فك ترميز في كل مرة، والرابعة بتقفل الأولى (LRU). */
     val cache = remember(source) { MushafPageCache() }
@@ -267,10 +302,10 @@ fun MushafPageScreen(
             val even = if (page % 2 == 0) page else page - 1
             Row(Modifier.fillMaxSize()) {
                 if (even >= 1) {
-                    MushafPageImage(even, source, Modifier.weight(1f), paper, cache = cache)
+                    MushafPageImage(even, source, Modifier.weight(1f), paper, tone = tone, marginPct = margin, cache = cache)
                 }
                 if (odd <= source.pageCount) {
-                    MushafPageImage(odd, source, Modifier.weight(1f), paper, cache = cache)
+                    MushafPageImage(odd, source, Modifier.weight(1f), paper, tone = tone, marginPct = margin, cache = cache)
                 }
             }
         } else {
@@ -279,10 +314,23 @@ fun MushafPageScreen(
                     page = p,
                     source = source,
                     paper = paper,
+                    tone = tone,
+                    marginPct = margin,
                     onZoomChanged = { zoomed = it },
                     cache = cache,
                 )
             }
+        }
+        // تحكم العرض: التباين (٤ مستويات) والهامش (٤ خطوات) — كل ضغطة بتتحفظ فورًا في المخزن المشفّر.
+        Row(
+            Modifier.align(Alignment.TopEnd).padding(dpx(6f)),
+            horizontalArrangement = Arrangement.spacedBy(dpx(4f)),
+        ) {
+            ZadTextButton({ tone = MushafTone.next(tone); MushafViewPrefs.setTone(tone) }, Modifier.testTag("ms_tone")) {
+                Text("تباين: " + MushafTone.levelName(tone))
+            }
+            ZadTextButton({ margin = MushafTone.prevMargin(margin); MushafViewPrefs.setMargin(margin) }, Modifier.testTag("ms_margin_dec")) { Text("−") }
+            ZadTextButton({ margin = MushafTone.nextMargin(margin); MushafViewPrefs.setMargin(margin) }, Modifier.testTag("ms_margin_inc")) { Text("+") }
         }
         if (!printed) chrome(page)
     }
