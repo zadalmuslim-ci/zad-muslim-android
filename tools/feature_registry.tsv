@@ -152,6 +152,7 @@ OCR عربي	-	-	-	missing	صفر: مفيش OCR/Tesseract/MLKit في أي ملف
 كتالوج: b7Calc	b7Calc	-	-	unavailable	مسجّل في الكتالوج كـ`b7Calc` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
 كتالوج: b8MirathTree	b8MirathTree	-	-	unavailable	مسجّل في الكتالوج كـ`b8MirathTree` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
 كتالوج: b8Quote	b8Quote	-	-	unavailable	مسجّل في الكتالوج كـ`b8Quote` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: bidaya	bidaya	-	-	unavailable	مسجّل في الكتالوج كـ`bidaya` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
 كتالوج: budget	budget	-	-	unavailable	مسجّل في الكتالوج كـ`budget` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
 كتالوج: budgetPlan	budgetPlan	-	-	unavailable	مسجّل في الكتالوج كـ`budgetPlan` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
 كتالوج: cards	cards	-	-	unavailable	مسجّل في الكتالوج كـ`cards` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
@@ -209,7 +210,6 @@ OCR عربي	-	-	-	missing	صفر: مفيش OCR/Tesseract/MLKit في أي ملف
 شاشة: ayahNow	ayahNow	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("ayahNow"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("ayahNow"	screen	مسجّلة في Screens.kt
 شاشة: ayahframe	ayahframe	app/src/main/java/com/zadmuslim/app2/MushafFrames.kt::ScreenDef("ayahframe"	app/src/main/java/com/zadmuslim/app2/MushafFrames.kt::ScreenDef("ayahframe"	screen	مسجّلة في MushafFrames.kt
 شاشة: azkar	azkar	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("azkar"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("azkar"	screen	مسجّلة في Screens.kt
-شاشة: bidaya	bidaya	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bidaya"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bidaya"	screen	مسجّلة في Screens.kt
 شاشة: bigclear	bigclear	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bigclear"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bigclear"	screen	مسجّلة في Screens.kt
 شاشة: blindReader	blindReader	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("blindReader"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("blindReader"	screen	مسجّلة في Screens.kt
 شاشة: bookmarks	bookmarks	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bookmarks"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bookmarks"	screen	مسجّلة في Screens.kt

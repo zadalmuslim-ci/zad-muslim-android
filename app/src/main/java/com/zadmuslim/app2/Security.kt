@@ -332,6 +332,14 @@ object SchemaGuard {
             // heap, twice per boot. The structural scan proves the same thing (present, well formed, has members)
             // and cannot pass a truncated or half-written file; nothing is built, so nothing is retained.
             "oi_index.js" -> zadcore.Struct.assignmentsOk(text, "oiIdx", 1)
+            // 2026-12-12: الأصول الخمسة دخلت `schemas` بلا فرع في `check`، فـG17 كانت تعدّها «بلا schema».
+            // كل فرع بينادي **نفس القارئ اللي التطبيق بينادي**، مش بيتحقق من نص: ملف بيمرّ من هنا هو ملف
+            // هيتقرا فعلًا. لو القارئ رجّع قائمة فاضية، الملف تالف أو فاضي — والاتنين عيب.
+            "feelings_states.js" -> FeelingStates.parse(text).isNotEmpty()
+            "places_all.js" -> KPlacesData.parse(text).isNotEmpty()
+            "places_content.js" -> KPlaceContent.parse(text).isNotEmpty()
+            "places_hist.js" -> KPlaceHist.parse(text).isNotEmpty()
+            "story_timeline_42.js" -> StoryData.parse(text).isNotEmpty()
             "events.js" -> { val m = js("events.js", Calendars.stripComments(text), "events") as? Map<*, *>
                 (m?.get("g") as? List<*>)?.isNotEmpty() == true && (m?.get("seasons") as? List<*>)?.isNotEmpty() == true }
             "guide.js" -> (js("guide.js", text, "guide") as List<*>).isNotEmpty()

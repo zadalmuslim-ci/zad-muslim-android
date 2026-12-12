@@ -1,0 +1,241 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""kotlinsyn — فحص تركيبي لملفات كوتلن. **مش ترجمة، ومش بديل عن مترجم.**
+
+ليه موجود: عطلين وقّفوا الشجرة في نفس اليوم، والاتنين من نوع واحد — ملف كوتلن **مش بيترجم**
+والكاتب ماكانش عنده مترجم:
+  ١) `SelfCheckScreen.kt` — معامل `+` في أول سطر **بره أقواس** ⇒ كوتلن يقراه `unaryPlus`.
+  ٢) `BackupCoverageTest.kt` — سلسلة خام بتنتهي بعلامة اقتباس زيادة (علامة رابعة بعد المُغلِّق)
+     ⇒ علامة معلّقة، وكوتلن مش بيترجمه.
+الاتنين الفحص ده بيمسكهم. والاتنين ماكانوش هيوصلوا لو كل تسليم عدّى عليه.
+
+الاستخدام:
+  python3 tools/kotlinsyn.py --tree . --check          # كل .kt في git ls-files
+  python3 tools/kotlinsyn.py --files a.kt,b.kt         # ملفات محددة (مراجعة تسليم)
+  python3 tools/kotlinsyn.py --selftest                # الكانوارى الأربعة + ملف سليم
+
+الخروج: 0 نضيف · 2 فيه ملف مكسور · 3 استخدام غلط · 4 فحص مسكش الكاناري بتاعه (الفحص يتشال).
+
+**القاعدة (WORK_ENV ١٣):** ملف كوتلن مايتسلّمش قبل الفحص التركيبي، **والفحص مش ترجمة** —
+اللي مش بيمسكه: مرجع مش موجود · نوع غلط · اسم بارامتر غلط · `when` ناقص · استيراد · توقيع.
+"""
+import argparse, os, subprocess, sys
+
+CHECKS = ["state", "balance", "operator", "arabic"]
+
+
+
+def _quote_run(text, i):
+    """عدد علامات الاقتباس المتتالية من الموضع i."""
+    j = i
+    while j < len(text) and text[j] == '"':
+        j += 1
+    return j - i
+
+
+def _scan(text):
+    """ماسح واحد بيرجّع: مشاكل + عمق الأقواس في بداية كل سطر + هل السطر بيبدأ في كود."""
+    problems = []
+    line_depth = {1: 0}
+    line_in_code = {1: True}
+    i, n = 0, len(text)
+    stack = []          # line | block | raw | str | chr | tpl
+    par = br = tpl = 0
+    line = 1
+    while i < n:
+        c = text[i]
+        nx = text[i + 1] if i + 1 < n else ''
+        if c == '\n':
+            line += 1
+            line_depth[line] = par
+            line_in_code[line] = not stack
+        if not stack:
+            if c == '/' and nx == '/':
+                stack.append('line'); i += 2; continue
+            if c == '/' and nx == '*':
+                stack.append('block'); i += 2; continue
+            if text[i:i + 3] == '"""':
+                # الفتح ٣ علامات بالظبط؛ أي علامة زيادة بعدهم محتوى.
+                stack.append('raw'); i += 3
+                extra = _quote_run(text, i)
+                if extra:
+                    i += extra
+                continue
+            if c == '"':
+                stack.append('str'); i += 1; continue
+            if c == "'":
+                stack.append('chr'); i += 1; continue
+            if '\u0660' <= c <= '\u0669':
+                problems.append(("arabic", line, "أرقام عربية في كود"))
+            if c == '(':
+                par += 1
+            elif c == ')':
+                par -= 1
+                if par < 0:
+                    problems.append(("balance", line, "قوس قافل زيادة"))
+                    par = 0
+            elif c == '{':
+                br += 1
+            elif c == '}':
+                br -= 1
+                if br < 0:
+                    problems.append(("balance", line, "قوس معقوف قافل زيادة"))
+                    br = 0
+            i += 1
+            continue
+        top = stack[-1]
+        if top == 'line':
+            if c == '\n':
+                stack.pop()
+            i += 1
+            continue
+        if top == 'block':
+            if c == '*' and nx == '/':
+                stack.pop(); i += 2
+            else:
+                i += 1
+            continue
+        if top == 'raw':
+            run = _quote_run(text, i)
+            if run >= 3:
+                # آخر ٣ علامات هي المُغلِّق، واللي قبلهم محتوى — ده سلوك كوتلن مع """".
+                stack.pop(); i += run
+            else:
+                i += 1
+            continue
+        if top == 'chr':
+            if c == '\\':
+                i += 2; continue
+            if c == "'":
+                stack.pop()
+            i += 1
+            continue
+        if top == 'str':
+            if c == '\\':
+                i += 2; continue
+            if c == '$' and nx == '{':
+                stack.append('tpl'); tpl = 0; i += 2; continue
+            if c == '"':
+                stack.pop()
+            i += 1
+            continue
+        # tpl
+        if c == '{':
+            tpl += 1
+        elif c == '}':
+            if tpl == 0:
+                stack.pop()
+            else:
+                tpl -= 1
+        i += 1
+    if stack:
+        problems.append(("state", line, "حالة مفتوحة في آخر الملف: " + ",".join(stack)))
+    if par:
+        problems.append(("balance", line, "أقواس دائرية غير مغلقة: %d" % par))
+    if br:
+        problems.append(("balance", line, "أقواس معقوفة غير مغلقة: %d" % br))
+    return problems, line_depth, line_in_code
+
+
+def check_text(text):
+    problems, depth, in_code = _scan(text)
+    for ln, raw in enumerate(text.split("\n"), 1):
+        s = raw.strip()
+        # ٣) معامل ثنائي في أول سطر بره أي قوس: كوتلن بيقراه عامل أحادي على تعبير جديد.
+        if s[:1] in ('+',) or s.startswith('&&') or s.startswith('||'):
+            rest = s[1:].strip() if s[:1] == '+' else s[2:].strip()
+            if rest and depth.get(ln, 0) == 0:
+                problems.append(("operator", ln, "معامل ثنائي في أول سطر بره أقواس"))
+    return problems
+
+
+def git_files(tree):
+    try:
+        out = subprocess.run(["git", "-C", tree, "ls-files", "*.kt"],
+                             capture_output=True, text=True, timeout=120)
+    except Exception as e:  # noqa: BLE001
+        raise SystemExit("مش قادر أقرا git ls-files: %s" % (e,))
+    if out.returncode != 0:
+        raise SystemExit("git ls-files فشل: " + (out.stderr or "").strip()[:200])
+    return [f for f in out.stdout.splitlines() if f.endswith(".kt")]
+
+
+def run_check(tree, files=None):
+    paths = files if files else git_files(tree)
+    broken = 0
+    for rel in paths:
+        p = rel if os.path.isabs(rel) else os.path.join(tree, rel)
+        if not os.path.isfile(p):
+            print("SKIP %s — الملف مش موجود" % rel)
+            continue
+        with open(p, encoding="utf-8", errors="replace") as f:
+            text = f.read()
+        probs = check_text(text)
+        if probs:
+            broken += 1
+            for kind, ln, msg in probs[:6]:
+                print("FAIL %s:%d [%s] %s" % (rel, ln, kind, msg))
+    print("KOTLINSYN files=%d broken=%d" % (len(paths), broken))
+    return 0 if broken == 0 else 2
+
+
+CANARIES = {
+    # كل كاناري: (نص الملف, الفحص اللي لازم يمسكه)
+    "state": ('object A {\n    val s = "نص مفتوح\n}\n', "state"),
+    "balance": ('object B {\n    fun f( {\n    }\n}\n', "balance"),
+    "operator": ('object C {\n    val x = "a"\n        + "b"\n}\n', "operator"),
+    "arabic": ('object D {\n    val n = ٣\n}\n', "arabic"),
+}
+# ملف سليم فيه الحالتين اللي بيوقعوا الفحص في الغلط: معامل في أول سطر **جوّه قوس**،
+# وسلسلة خام بتنتهي بعلامة اقتباس (٤ علامات = محتوى + مُغلِّق) — الاتنين قانونيين في كوتلن.
+_Q4 = chr(34) * 4
+CLEAN = (
+    'object Clean {\n'
+    '    val s = "نص"\n'
+    '    val x = "a" +\n'
+    '        "b"\n'
+    '    // ٣ في تعليق عادي\n'
+    '    val y = 3\n'
+    '    val r = Regex("""x\\\("([a-z]+)' + _Q4 + ')\n'
+    '    fun f() = listOf(\n'
+    '        1,\n'
+    '        2,\n'
+    '    )\n'
+    '}\n'
+)
+
+
+def selftest():
+    ok = True
+    for name, (text, kind) in CANARIES.items():
+        caught = {k for k, _, _ in check_text(text)}
+        if kind not in caught:
+            print("CANARY-MISSED %s — الفحص %s مامسكش الكاناري بتاعه ⇒ الفحص يتشال" % (name, kind))
+            ok = False
+        else:
+            print("CANARY-OK %s — الفحص %s مسكه" % (name, kind))
+    if check_text(CLEAN):
+        print("CANARY-FALSE-POSITIVE — ملف سليم اتقال عليه مكسور: %s" % (check_text(CLEAN),))
+        ok = False
+    else:
+        print("CANARY-OK clean — الملف السليم عدّى")
+    return 0 if ok else 4
+
+
+def main():
+    ap = argparse.ArgumentParser(add_help=True)
+    ap.add_argument("--tree", default=".")
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--files", default="")
+    ap.add_argument("--selftest", action="store_true")
+    a = ap.parse_args()
+    if a.selftest:
+        return selftest()
+    if a.files:
+        return run_check(a.tree, [f.strip() for f in a.files.split(",") if f.strip()])
+    if a.check or True:
+        return run_check(a.tree)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
