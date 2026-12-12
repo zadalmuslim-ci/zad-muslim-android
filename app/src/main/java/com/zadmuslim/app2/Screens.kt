@@ -294,6 +294,12 @@ object Registry {
             ScreenDef("stories", "قصص القرآن", { StoryData.topics().size.toString() }) { ZadGlassPage { StoryTimelineScreen() } },
             // 2026-12-12: **تفاصيل المكان** — صفحة بسكرول (ملخص · آيات بنصها · قصة · تفسير · مصادر).
             ScreenDef("placeDetail", "تفاصيل المكان", { KPlaceContent.byId().size.toString() }) { ZadGlassPage { PlaceDetailScreen() } },
+            // 2026-12-12 (طلب محمد، `placeItem`): مدخل الكتالوج «المدينة المنورة (يثرب)» كان بلا شاشة،
+            // وصفحة المكان موجودة أصلًا — اللي كان ناقص إن حد يفتحها على مكان محدد.
+            // @feature placeItem | المدينة المنورة (يثرب) | app/src/main/java/com/zadmuslim/app2/PlaceDetailScreen.kt::fun placeTitle | app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("placeItem" | wired_thin | الشاشة بتفتح · محتواها من places_content.js: آياتها وتفسيرها على قد اللي في البيانات
+            ScreenDef("placeItem", "المدينة المنورة (يثرب)", { placeTitle(PLACE_MADINAH) }) {
+                ZadGlassPage { PlaceDetailScreen(fixedKey = PLACE_MADINAH) }
+            },
             ScreenDef("sirpop139", "سير وقصص", { Folk139.WARNING.take(20) }) { Folk139Screen() },
             ScreenDef("folkSira", "السير الشعبية", { FolkSira.available[0].name }) { FolkSiraScreen() },
             ScreenDef("aboutApp", "عن التطبيق", { AboutApp.versionLine }) { ZadGlassPage { AboutAppScreen(onOpen = { Nav.go(it, 1) }) } },
@@ -354,6 +360,10 @@ object Registry {
             ScreenDef("hifz", "مراجعة المحفوظ", {
                 "مستحق النهاردة: " + ar(Hifz.stats(HifzStore.loadDeck(), HifzStore.today()).due)
             }) { ZadGlassPage { HifzReviewScreen() } },
+            // 2026-12-12 (طلب محمد، `hifzHide`): «مصحف يتكيّف مع حفظك» — الآيات المعلّمة تظهر والباقي يتخفي.
+            // التعليم بيتخزّن لكل سورة في المخزن المشفّر؛ صفر شبكة وصفر صلاحية.
+            // @feature hifzHide | مصحف يتكيّف مع حفظك | core/src/main/kotlin/zadcore/HifzHide.kt::fun hideMask | app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hifzHide" | wired | الآيات اللي حفظتها تظهر والباقي مخفي وراء ضغطة — التعليم محلي مشفّر
+            ScreenDef("hifzHide", "مصحف يتكيّف مع حفظك", { HIFZ_HIDE_TITLE }) { ZadGlassPage { HifzHideScreen() } },
             // 2026-12-11: بروب حالة معلنة بدل نص ثابت: «لسه مفيش خطة» (khatma_empty) أو «ورد النهاردة»
             // (khatma_portion_head) — الاتنين مطبوعين على الشاشة، فالتست بيمسك إن الشاشة بتعرض حالتها.
             ScreenDef("khatma", "خطة الختمة", {
@@ -399,6 +409,10 @@ object Registry {
             ScreenDef("facts", "حقائق إسلامية وتاريخية", { DailyFacts.pick(AppClock.today())?.title ?: DailyFacts.EMPTY }, search = ScreenSearch("facts", "حقائق إسلامية وتاريخية")) { ZadGlassPage { FactsScreen() } },
             // أيقونة التطبيق: ١٠ بدائل + الأصلية، والـprobe اسم الأيقونة المختارة من الكتالوج (مش نص مكتوب).
             ScreenDef("appIcons", "أيقونة التطبيق", { AppIcons.labelOf(AppIcons.current) }) { ZadGlassPage { AppIconsScreen() } },
+            // 2026-12-12 (طلب محمد، `pdfReader`): «قارئ PDF» كان صف كتالوج بعنوان وبلا شاشة.
+            // `PdfRenderer` من أندرويد نفسه: صفر ديپندنسي، صفر إذن (منتقي SAF)، صفر شبكة.
+            // @feature pdfReader | قارئ PDF | app/src/main/java/com/zadmuslim/app2/PdfReaderScreen.kt::fun pdfPageLabel | app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("pdfReader" | wired | PdfRenderer من أندرويد نفسه — صفر ديپندنسي وصفر إذن، ملف المستخدم من SAF وبيترسم محليًا
+            ScreenDef("pdfReader", "قارئ PDF", { PDF_TITLE }) { ZadGlassPage { PdfReaderScreen() } },
             ScreenDef("calendars", "التقويمات", { Coptic.monthName(Coptic.fromGregorian(AppClock.gregorianToday())[1]) }) { ZadGlassPage { CalendarsScreen() } },
             ScreenDef("hijri", "التاريخ", { need("شهر", d.hijOrNull()?.months?.size ?: 0) }) { ZadGlassPage { HijriHost() } },
             ScreenDef("prayer", "المواقيت", { need("موقّت", PrayerCalc.computeTimes(2026, 1, 1, 30.0444, 31.2357, 2.0, "egypt").size) }) { ZadGlassPage { PrayerHost() } },

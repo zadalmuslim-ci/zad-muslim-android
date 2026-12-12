@@ -1,6 +1,17 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -92,7 +103,6 @@ fun TopicPageScreen(surah: Int) {
 
     // الإطار الحقيقي: العرض بيتقاس من الشاشة، والتخطيط بيتحسب منه هو ومعامل التكبير.
     BoxWithConstraints(Modifier.fillMaxSize()) {
-    val plan = TopicPageLayout.plan(maxWidth.value, pg.branches.size, zoom)
     CompositionLocalProvider(
         LocalDensity provides Density(LocalDensity.current.density, LocalDensity.current.fontScale * zoom),
     ) {
@@ -110,44 +120,12 @@ fun TopicPageScreen(surah: Int) {
                         sub = "${ar(pg.ayahCount)} آية · ${pg.revelation} · ${ar(pg.branches.size)} فرع",
                         subTag = "topicpage_meta",
                     )
-                    val spine = pg.spine
-                    if (spine != null) {
-                        ZadType(
-                            spine,
-                            ZadIdentity.Role.TITLE,
-                            d,
-                            p.primary,
-                            modifier = Modifier.fillMaxWidth()
-                                .padding(horizontal = dpx(ZadIdentity.space(6)))
-                                .testTag("topicpage_spine"),
-                        )
-                    }
                     ZoomRow(zoom, { zoom = TopicPageLayout.zoomBy(zoom, -1) }, { zoom = TopicPageLayout.zoomBy(zoom, 1) })
                 }
             }
 
-            // ——— الأفرع: ٤–٦، شبكة بعمود أو عمودين حسب العرض والتكبير ———
-            val rows = pg.branches.chunked(plan.columns)
-            items(rows.size, key = { "row$it" }) { ri ->
-                Row(
-                    Modifier.fillMaxWidth()
-                        .height(IntrinsicSize.Min)
-                        .padding(
-                            horizontal = dpx(plan.gutterDp),
-                            vertical = dpx(plan.gapDp / 2f),
-                        ),
-                    horizontalArrangement = Arrangement.spacedBy(dpx(plan.gapDp)),
-                ) {
-                    rows[ri].forEachIndexed { ci, b ->
-                        val gi = ri * plan.columns + ci
-                        BranchCard(b, gi, pg.surah, Modifier.weight(1f).fillMaxHeight())
-                    }
-                    // صف ناقص: بنحط فراغ بنفس وزن البطاقة عشان البطايق ما تتمددش لبرّه الشبكة.
-                    repeat(plan.columns - rows[ri].size) {
-                        androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-                    }
-                }
-            }
+            // ——— الأفرع: عمود فقري رأسي، بطاقة يمينه وأخرى شماله، ووصلة عند رقم كل آية ———
+            item(key = "branches") { BranchSpine(pg) }
 
             // ——— آيات السورة كاملة من المصحف، بنصها بالبايت ———
             item(key = "ayahs_head") {
@@ -249,27 +227,175 @@ private fun ZoomRow(zoom: Float, out: () -> Unit, inMore: () -> Unit) {
 }
 
 /**
- * بطاقة فرع واحدة: عنوان مقتبس، مرجعه، الآية بنص المصحف، سطر المصدر، ونص التفسير.
+ * العمود الفقري: بطاقة المحور فوق، وتحتها صف لكل فرع — البطاقة مرة على يمين المحور ومرة على شماله.
+ *
+ * الخط والوصلات بيتقاسوا بالبكسل من **موضع رقم الآية** نفسه ([androidx.compose.ui.layout.LayoutCoordinates.boundsInRoot])،
+ * مش من حدود البطاقة: الوصلة بتنتهي عند مركز الرقم بالظبط، والخط بيقف عند آخر وصلة (مش بيكمّل في الفراغ).
+ */
+@Composable
+private fun BranchSpine(pg: TopicPage.Page) {
+    val d = ZadIdentity.current
+    val p = zadPalette(d)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val sp = TopicPageLayout.spine(maxWidth.value)
+        var origin by remember { mutableStateOf(Offset.Zero) }
+        var axisBottom by remember { mutableFloatStateOf(0f) }
+        val numY = remember { mutableStateMapOf<Int, Float>() }
+        val cardLeft = remember { mutableStateMapOf<Int, Float>() }
+        val cardW = remember { mutableStateMapOf<Int, Float>() }
+        androidx.compose.foundation.layout.Box(
+            Modifier.fillMaxWidth().onGloballyPositioned { origin = it.boundsInRoot().topLeft },
+        ) {
+            Column(Modifier.fillMaxWidth()) {
+                AxisCard(
+                    pg,
+                    sp.gutterDp,
+                    Modifier.onGloballyPositioned { axisBottom = it.boundsInRoot().bottom - origin.y },
+                )
+                pg.branches.forEachIndexed { i, b ->
+                    SpineRow(
+                        b = b,
+                        index = i,
+                        surah = pg.surah,
+                        sp = sp,
+                        rightSide = i % 2 == 0,
+                        onCard = { l, w -> cardLeft[i] = l - origin.x; cardW[i] = w },
+                        onNum = { y -> numY[i] = y - origin.y },
+                    )
+                }
+            }
+            Canvas(Modifier.matchParentSize()) {
+                if (numY.isEmpty()) return@Canvas
+                val cx = size.width / 2f
+                val last = numY.values.max()
+                if (last > axisBottom) {
+                    drawLine(
+                        color = p.primary.copy(alpha = 0.45f),
+                        start = Offset(cx, axisBottom),
+                        end = Offset(cx, last),
+                        strokeWidth = dpx(1.5f).toPx(),
+                        cap = StrokeCap.Round,
+                    )
+                }
+                pg.branches.indices.forEach { i ->
+                    val y = numY[i] ?: return@forEach
+                    val l = cardLeft[i] ?: return@forEach
+                    val w = cardW[i] ?: return@forEach
+                    val edge = if (l + w / 2f > cx) l else l + w
+                    val mid = (cx + edge) / 2f
+                    val path = Path().apply {
+                        moveTo(cx, y)
+                        cubicTo(mid, y - dpx(6f).toPx(), mid, y, edge, y)
+                    }
+                    drawPath(
+                        path,
+                        color = p.primary,
+                        style = Stroke(width = dpx(1.5f).toPx(), cap = StrokeCap.Round),
+                    )
+                    drawCircle(p.primary, radius = dpx(2.5f).toPx(), center = Offset(cx, y))
+                }
+            }
+        }
+    }
+}
+
+/** صف فرع واحد: البطاقة في مسارها، والعمود الفقري في النص، والمسار التاني فاضي. */
+@Composable
+private fun SpineRow(
+    b: TopicPage.Branch,
+    index: Int,
+    surah: Int,
+    sp: TopicPageLayout.Spine,
+    rightSide: Boolean,
+    onCard: (Float, Float) -> Unit,
+    onNum: (Float) -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth()
+            .padding(horizontal = dpx(sp.gutterDp), vertical = dpx(sp.rowGapDp / 2f)),
+        verticalAlignment = Alignment.Top,
+    ) {
+        if (rightSide) {
+            BranchCard(b, index, surah, Modifier.width(dpx(sp.laneDp)), onCard, onNum)
+            Spacer(Modifier.width(dpx(sp.railDp + 2 * sp.stubDp)))
+            Spacer(Modifier.width(dpx(sp.laneDp)))
+        } else {
+            Spacer(Modifier.width(dpx(sp.laneDp)))
+            Spacer(Modifier.width(dpx(sp.railDp + 2 * sp.stubDp)))
+            BranchCard(b, index, surah, Modifier.width(dpx(sp.laneDp)), onCard, onNum)
+        }
+    }
+}
+
+/** محور السورة: عنوانه المشحون (لو موجود) ونطاق آياته — ده اللي الأفرع بتتفرّع منه. */
+@Composable
+private fun AxisCard(pg: TopicPage.Page, gutterDp: Float, modifier: Modifier = Modifier) {
+    val d = ZadIdentity.current
+    val p = zadPalette(d)
+    ZadCard(
+        d,
+        p,
+        modifier.fillMaxWidth().padding(horizontal = dpx(gutterDp)).testTag("topicpage_axis"),
+    ) {
+        ZadType("محور السورة", ZadIdentity.Role.LABEL, d, p.primaryInk, tag = "topicpage_axis_label")
+        val spine = pg.spine
+        if (spine != null) {
+            ZadType(
+                spine,
+                ZadIdentity.Role.TITLE,
+                d,
+                p.primary,
+                modifier = Modifier.fillMaxWidth().testTag("topicpage_spine"),
+            )
+        }
+        ZadType(
+            "سورة " + ar(pg.surah) + " · الآيات " + ar(1) + "–" + ar(pg.ayahCount),
+            ZadIdentity.Role.CAPTION,
+            d,
+            p.inkMuted,
+            modifier = Modifier.fillMaxWidth().testTag("topicpage_axis_sub"),
+        )
+    }
+}
+
+/**
+ * بطاقة فرع واحدة: ﴿رقم الآية﴾، مرجع الفرع، الآية بنص المصحف **كاملة**، سطر المصدر، ومقتطف التفسير.
+ * مفيش سطر عنوان مقتبس: العنوان المقتبس كان بيتقرا كأنه آية مقطوعة، والرقم أوضح وأصدق.
  * اللمس: البطاقة والآية → المصحف على الآية، سطر المصدر → كتاب التفسير.
  */
 @Composable
-private fun BranchCard(b: TopicPage.Branch, index: Int, surah: Int, modifier: Modifier = Modifier) {
+private fun BranchCard(
+    b: TopicPage.Branch,
+    index: Int,
+    surah: Int,
+    modifier: Modifier,
+    onCard: (Float, Float) -> Unit,
+    onNum: (Float) -> Unit,
+) {
     val d = ZadIdentity.current
     val p = zadPalette(d)
-    ZadCard(d, p, modifier.testTag("topicpage_branch_$index")) {
+    ZadCard(
+        d,
+        p,
+        modifier.testTag("topicpage_branch_$index").onGloballyPositioned { c ->
+            val r = c.boundsInRoot()
+            onCard(r.left, r.width)
+        },
+    ) {
         Column(
             Modifier.fillMaxWidth()
+                .testTag("topicpage_branch_head_$index")
                 .zadClickable {
                     Nav.go("mushaf", zadcore.Mushaf.pageOfAyah(Data.quran, Data.pages, surah, b.ayah.n))
                 },
         ) {
             ZadType(
-                b.title,
-                ZadIdentity.Role.TITLE,
+                "﴿" + ar(b.ayah.n) + "﴾",
+                ZadIdentity.Role.LABEL,
                 d,
-                p.ink,
-                modifier = Modifier.fillMaxWidth(),
-                tag = "topicpage_branch_title_$index",
+                p.primaryInk,
+                modifier = Modifier.onGloballyPositioned { c -> onNum(c.boundsInRoot().center.y) },
+                tag = "topicpage_branch_num_$index",
             )
             ZadType(
                 b.titleRef + " · " + ar(b.from) + "–" + ar(b.to),
@@ -280,7 +406,7 @@ private fun BranchCard(b: TopicPage.Branch, index: Int, surah: Int, modifier: Mo
             )
         }
         ZadType(
-            "﴿" + b.ayahPreview + "﴾",
+            "﴿" + b.ayah.text + "﴾",
             ZadIdentity.Role.QURAN,
             d,
             p.ink,

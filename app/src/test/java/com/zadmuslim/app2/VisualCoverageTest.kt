@@ -60,10 +60,20 @@ class VisualCoverageTest {
 
     @Test fun everyRegisteredScreenOpensAndRenders() {
         rule.waitUntil(180_000) { Data.ready.value || Data.loadFailed.value }
-        assertTrue(
-            "content load failed: ready=" + Data.ready.value + " loadFailed=" + Data.loadFailed.value +
-                " failedFiles=" + Data.failedFiles.value + " errors=" + ErrLog.snapshot().takeLast(3),
-            Data.ready.value)
+        // 2026-12-12: **التحميل مش الرسم.** لو المحتوى ما اتحمّلش، التست كان بيرمي قبل أي شاشة، والنتيجة
+        // كانت تبان زي ١١٦ عطل رسم — وده يوجّه أي حد يفتّش في مكان غلط. الحالة `DATA_NOT_READY` بتقول
+        // الحقيقة بالاسم في نفس `coverage.tsv`، والتست لسه بيفشل (المحتوى شرط، مش اختيار).
+        if (!Data.ready.value) {
+            val why = "ready=" + Data.ready.value + " loadFailed=" + Data.loadFailed.value +
+                " failedFiles=" + Data.failedFiles.value + " errors=" + ErrLog.snapshot().takeLast(3)
+            val all = Registry.all()
+            val rows = StringBuilder("id\tstatus\tprobe\tpng\tcolors\tink\n")
+            for (def in all) rows.append(def.id).append("\tDATA_NOT_READY\tcontent load failed\t-\t-\t-\n")
+            val f = TestPaths.out("screens/render/coverage.tsv")
+            f.parentFile?.mkdirs()
+            f.writeText(rows.toString())
+            assertTrue("content load failed (" + all.size + " screens marked DATA_NOT_READY, no render attempted): " + why, false)
+        }
         CorpusImport.skipped = true
         try { rule.waitUntil(20_000) { Packs.ready } } catch (e: Throwable) { }
         // 2026-12-12: ساعة يدوية. شاشات فيها أنيميشن ما بيخلصش (spinner/انتقال) كانت بتخلّي `waitForIdle`

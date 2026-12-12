@@ -150,6 +150,12 @@ fun SelfCheckScreen() {
                 }
                 Text("فشل لحد الآن: " + ar(st.failed), Modifier.testTag("sc_progress_failed"))
             }
+            // الحكم بأربعة أرقام، من آخر نتيجة، وقت العرض. بيتعرض لما يكون فيه دورة عدّت فعلًا،
+            // ومابيتعرضش والشغل شغّال (التقدّم فوق بيغطي الحالة دي).
+            val res = SelfCheck.last
+            if (res != null && res.done > 0 && !st.running) {
+                Text(SelfCheckVerdict.line(res), Modifier.testTag("sc_verdict"))
+            }
             note?.let { Text(it, Modifier.testTag("sc_note")) }
 
             Text(StatusReport.text(), Modifier.testTag("status_report"))

@@ -6,10 +6,13 @@
 import json, lzma, os, re, sys
 sys.path.insert(0, 'tools')
 from atomic_write import write_bytes
+import os as _os
+_STATEDIR = _os.path.join('.pipeline_state'); _os.makedirs(_STATEDIR, exist_ok=True)
+def _S(n): return _os.path.join(_STATEDIR, n)
 
 D = sys.argv[1]; BUDGET = int(sys.argv[2]); WORDS = 6
 HEAD = re.compile(r'^(.*?DB\.oi(Idx)?\["[^"]+"\]=)', re.S)
-STATE = '/tmp/filltitles_state.json'; LOG = '/tmp/filltitles_log.tsv'
+STATE = _S('filltitles_state.json'); LOG = _S('filltitles_log.tsv')
 AR = re.compile(r'[\u0621-\u064A]+')
 books = [f for f in sorted(os.listdir(D)) if f.endswith('.lzma') and '_idx' not in f]
 st = json.load(open(STATE)) if os.path.exists(STATE) else {'done': [], 'filled': 0, 'books': 0}
@@ -38,8 +41,7 @@ for f in todo:
         txt = m.group(1) + json.dumps(obj, ensure_ascii=False, separators=(', ', ': ')) + tail
         write_bytes(p, lzma.compress(txt.encode('utf-8'), format=lzma.FORMAT_ALONE))
         st['books'] += 1
-    st['done'].append(f)
+    st['done'].append(f); st['filled'] += n; n = 0
     json.dump(st, open(STATE, 'w'))
-st['filled'] += n
 json.dump(st, open(STATE, 'w'))
 print(f'جرى {len(todo)} · عناوين مولّدة {n} · إجمالي {st["filled"]} · كتب {st["books"]} · {len(st["done"])}/{len(books)}')

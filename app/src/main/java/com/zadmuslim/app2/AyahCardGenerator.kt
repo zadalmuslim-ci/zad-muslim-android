@@ -66,7 +66,13 @@ object AyahCardGenerator {
     fun caption(surah: Int, ayah: Int): String =
         "سورة " + surahName(surah) + " · الآية " + ar(ayah)
 
+    /** نص صريح لبيانات مش متحمّلة — مختلف عن «الآية مش موجودة»، والفرق بينهم معلومة ونفي كاذب. */
+    const val NO_DATA = "نص القرآن مش متحمّل على الجهاز"
+
     fun render(ctx: Context, spec: AyahCardSpec): CardResult {
+        // `Data.quran` بيتملّى من الـActivity، فأي سياق برّه (تست · ويدجت · إشعار · Worker) بيشوفه فاضي.
+        // الحالتان كانتا بيرجّعوا نفس الرسالة، والمستخدم لازم يعرف الفرق.
+        if (Data.quran.isEmpty()) return CardResult.Failed(NO_DATA)
         val text = ayahText(spec.surah, spec.ayah)
             ?: return CardResult.Failed("الآية " + ar(spec.ayah) + " من سورة " + ar(spec.surah) + " مش موجودة")
         if (!MushafFrames.valid(spec.template)) return CardResult.Failed("قالب غير معروف: " + spec.template)

@@ -409,6 +409,19 @@ object DesignTokens {
     const val COVER_ARC_LEGACY_START = 339.6f
     const val COVER_ARC_LEGACY_W = 92.9f
     const val COVER_TONE_STEPS = 12
+    /** 6 عائلات لون بخطوة 60: قياس dE2000 ورا الرقم ده — 12 عائلة كانت dE 3.8 (تحت حد الإدراك). */
+    const val COVER_FAMILIES = 6
+    const val COVER_FAMILY_HUE_STEP = 60f
+    const val COVER_FAMILY_HUE_OFFSET = 30f
+    /** سلّم الدرجة جوه العائلة: فاتح ورق، وغامق في شريط سطوع 0.48-0.28 مش للأسود. */
+    const val COVER_TONE_LIGHT_S = 0.60f
+    const val COVER_TONE_LIGHT_S_STEP = 0.018f
+    const val COVER_TONE_LIGHT_L = 0.90f
+    const val COVER_TONE_LIGHT_L_STEP = 0.028f
+    const val COVER_TONE_DARK_S2 = 0.34f
+    const val COVER_TONE_DARK_S2_STEP = 0.030f
+    const val COVER_TONE_DARK_L2 = 0.48f
+    const val COVER_TONE_DARK_L2_STEP = 0.018f
     /** درجة اختلاف اللون بين درجة واللي بعدها — العيلة واحدة، والفرق باين من غير مقارنة. */
     const val COVER_TONE_HUE_STEP = 3f
     /** تشبع وإضاءة درجات الورقة في الوضع الفاتح. الفرق بين درجة واللي بعدها ≥ ٨/٢٥٥ في قناة واحدة. */
