@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -45,6 +46,8 @@ import org.json.JSONObject
  * ٣. نص التفسير **معاينة مقتطفة** من طبعة OpenITI، مش التفسير الكامل. بيتعرض بعلامة صريحة،
  *    والكامل بييجي من كوربس التطبيق.
  * ٤. الدوسة بتفتح على `src_ayah` — الآية اللي العنوان اتنسخ منها — مش على `range[0]`.
+ * ٥. `asbab` (أسباب النزول، الواحدي): الحقل بيتعرض بس لما يكون فيه **نص الآية** من المصحف
+ *    وكلام الواحدي معاه. مفيش سبب نزول = مفيش سطر، ومفيش سطر فاضي.
  *
  * **الحركة (طلب المالك 2026-12-12):** كل الأرقام من [ZadMotion] و[ZadMotion.delayFor] و[ZadMotion.ENTER_MS]،
  * مفيش مدة مكتوبة بالإيد هنا. الكروت بتدخل متتابعة، واللي بره [MotionSpec.ENTER_BATCH] بيظهر ساكن،
@@ -63,6 +66,12 @@ object SurahMap {
     private fun fileName(surah: Int): String =
         java.lang.String.format(java.util.Locale.ROOT, "%s/surah_map_%03d.json", DIR, surah)
 
+    /**
+     * سبب نزول واحد. `quote` **نص الآية من المصحف** (مش رسم الكتاب)، و`text` كلام الواحدي.
+     * الاتنين لازم يكونوا موجودين، وإلا المدخل بيتشال من القايمة قبل العرض.
+     */
+    class Asbab(val span: String, val quote: String, val text: String)
+
     class Topic(
         val id: String,
         val title: String,
@@ -74,6 +83,8 @@ object SurahMap {
         val tafsirText: String,
         /** `null` لما `ref` فاضي أو `sunnah` مش موجود — السطر بيتخفي، مش بيتعرض فاضي. */
         val sunnahRef: String?,
+        /** أسباب النزول لنطاق الموضوع. فاضية = مفيش سطر خالص. */
+        val asbab: List<Asbab>,
     )
 
     class Block(val id: String, val title: String?, val from: Int, val to: Int, val topics: List<Topic>)
@@ -111,6 +122,18 @@ object SurahMap {
                 val tr = t.optJSONArray("range")
                 val tf = t.optJSONObject("tafsir")
                 val sn = t.optJSONObject("sunnah")
+                val ab = t.optJSONArray("asbab")
+                val asbab = ArrayList<Asbab>()
+                if (ab != null) {
+                    for (k in 0 until ab.length()) {
+                        val a = ab.optJSONObject(k) ?: continue
+                        val quote = a.optString("quote").trim()
+                        val txt = a.optString("text").trim()
+                        // القاعدة ٥: نص الآية وكلام الواحدي الاتنين شرط — مفيش مدخل نصّه ناقص.
+                        if (quote.isEmpty() || txt.isEmpty()) continue
+                        asbab.add(Asbab(a.optString("span").trim(), quote, txt))
+                    }
+                }
                 val ref = if (sn == null || sn.isNull("ref")) "" else sn.optString("ref")
                 topics.add(
                     Topic(
@@ -125,6 +148,7 @@ object SurahMap {
                         tafsirText = if (tf == null) "" else tf.optString("text"),
                         // القاعدة ٢: فاضي = مش موجود.
                         sunnahRef = ref.ifBlank { null },
+                        asbab = asbab,
                     ),
                 )
             }
@@ -263,6 +287,34 @@ fun SurahMapScreen(surah: Int) {
                                                 fontSize = spx(ScreenTokens.SEARCH_LABEL_SP),
                                                 modifier = Modifier.fillMaxWidth()
                                                     .testTag("surahmap_sunnah_${bi}_$ti"),
+                                            )
+                                        }
+                                        // القاعدة ٥: سبب النزول — نص الآية من المصحف، وكلام الواحدي تحته.
+                                        t.asbab.forEachIndexed { ai, ab ->
+                                            Text(
+                                                "سبب النزول — ${ab.span} · الواحدي",
+                                                color = p.primary,
+                                                fontSize = spx(DesignTokens.MIN_TEXT_SP.toFloat()),
+                                                fontWeight = FontWeight.Bold,
+                                                modifier = Modifier.fillMaxWidth()
+                                                    .padding(top = dpx(ZadIdentity.space(2)))
+                                                    .testTag("surahmap_asbab_label_${bi}_${ti}_$ai"),
+                                            )
+                                            Text(
+                                                "﴿${ab.quote}﴾",
+                                                color = p.ink,
+                                                fontSize = spx(ScreenTokens.CMP_TITLE_SP),
+                                                modifier = Modifier.fillMaxWidth()
+                                                    .testTag("surahmap_asbab_quote_${bi}_${ti}_$ai"),
+                                            )
+                                            Text(
+                                                ab.text,
+                                                color = p.inkMuted,
+                                                fontSize = spx(ScreenTokens.SEARCH_LABEL_SP),
+                                                maxLines = 4,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier.fillMaxWidth()
+                                                    .testTag("surahmap_asbab_text_${bi}_${ti}_$ai"),
                                             )
                                         }
                                         if (t.tafsirText.isNotEmpty()) {

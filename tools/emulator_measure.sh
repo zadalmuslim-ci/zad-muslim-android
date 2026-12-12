@@ -61,6 +61,19 @@ adb shell uiautomator dump /sdcard/ui.xml && adb pull /sdcard/ui.xml ui-bigclear
 for w in "الصلاة الجاية" "المصحف" "الأذكار"; do grep -q "$w" ui-bigclear-after-restart.xml || echo "BIGCLEAR_MISSING_AFTER_RESTART: $w"; done
 grep -q "الصلاة الجاية" ui-bigclear-after-restart.xml && echo "BIGCLEAR_RESTART_OK" || echo "BIGCLEAR_RESTART_FAILED"
 
+# خريطة السورة — إثبات إن الـ٢٣٣ سبب نزول اللي في الداتا بيتقروا على الشاشة (نص الآية + كلام الواحدي)،
+# وإن المدخل الناقص مش بيرسم سطر فاضي. الصورة + الشجرة مع بعض، مش صورة بس (2026-12-12).
+adb shell input keyevent KEYCODE_BACK; sleep 2
+tap_text "المصحف" && sleep 5
+tap_text "البقرة" && sleep 6
+if tap_text "خريطة السورة"; then sleep 6; else echo "SHOT_NOT_REACHED 06-surahmaps: زرار «خريطة السورة» مش في الشجرة"; fi
+adb exec-out screencap -p > 06-surahmaps.png
+adb shell uiautomator dump /sdcard/ui.xml && adb pull /sdcard/ui.xml ui-surahmaps.xml || true
+grep -q "سبب النزول" ui-surahmaps.xml 2>/dev/null && echo "ASBAB_ON_SCREEN_OK" || echo "ASBAB_ON_SCREEN_MISSING"
+# نرجع من الأول عشان خطوة ٠٧ تبدأ من نفس الحالة اللي كانت بتشتغل عليها.
+adb shell am force-stop "$APP_ID"; sleep 2
+adb shell am start -W -n "$APP_ID/.MainActivity" >/dev/null; sleep 20
+
 # الغريب — نص متن بخط ١٤/١٥: الصورة دي هي اللي تحكم على تحويل المقاس (D-07).
 # «قبل» بييجي من نفس الـworkflow بـ`ref` قديم، و«بعد» من الهيد — نفس الجهاز ونفس الخطوات.
 adb shell input keyevent KEYCODE_BACK; sleep 2

@@ -97,6 +97,44 @@ class SurahMapTest {
         assertEquals(114, files.size)
     }
 
+    /** القاعدة ٥: سبب النزول بيتقرا بنص الآية وكلام الواحدي — والمدخل الناقص بيتشال. */
+    @Test fun asbabNeedsBothTheAyahTextAndTheNarration() {
+        val full = topic(""","asbab":[{"span":"1:5-7","quote":"اهدنا الصراط المستقيم","text":"نزلت في قراءة"}]""")
+        val t = SurahMap.parse(json(block("\"محور\"", full))).blocks[0].topics[0]
+        assertEquals(1, t.asbab.size)
+        assertEquals("1:5-7", t.asbab[0].span)
+        assertEquals("اهدنا الصراط المستقيم", t.asbab[0].quote)
+
+        // كاناري: نص الواحدي ناقص = المدخل مش موجود (مش سطر فاضي على الشاشة).
+        val noText = topic(""","asbab":[{"span":"1:5-7","quote":"اهدنا الصراط المستقيم","text":"  "}]""")
+        assertTrue(
+            "asbab بنص ناقص لازم يتشال",
+            SurahMap.parse(json(block("\"محور\"", noText))).blocks[0].topics[0].asbab.isEmpty(),
+        )
+        // ومفيش `asbab` خالص = قايمة فاضية.
+        assertTrue(SurahMap.parse(json(block("\"محور\"", topic()))).blocks[0].topics[0].asbab.isEmpty())
+    }
+
+    /** الملف المشحون: البقرة فيها أسباب نزول، وكل مدخل نطاقه جوّه نطاق موضوعه. */
+    @Test fun shippedBaqarahAsbabStayInsideTheirTopic() {
+        val s2 = SurahMap.parse(File("src/main/assets/surah_maps/surah_map_002.json").readText())
+        var n = 0
+        for (b in s2.blocks) for (t in b.topics) for (a in t.asbab) {
+            n++
+            assertTrue("سبب نزول بلا نص آية: ${a.span}", a.quote.isNotEmpty())
+            assertTrue("سبب نزول بلا كلام الواحدي: ${a.span}", a.text.isNotEmpty())
+            val m = Regex("""^(\d+):(\d+)-(\d+)$""").find(a.span)
+            assertTrue("صيغة النطاق غلط: ${a.span}", m != null)
+            val (s, from, to) = m!!.destructured
+            assertEquals("سبب نزول من سورة تانية", 2, s.toInt())
+            assertTrue(
+                "سبب نزول خارج نطاق موضوعه: ${a.span} vs ${t.from}-${t.to}",
+                from.toInt() >= t.from && to.toInt() <= t.to,
+            )
+        }
+        assertTrue("البقرة لازم يكون فيها أسباب نزول في الملف المشحون", n > 0)
+    }
+
     /** الحركة بتتخطى لما النظام يطلب تقليل الحركة — دي مش اختيارية. */
     @Test fun motionIsSkippedWhenTheSystemAsksForReducedMotion() {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
