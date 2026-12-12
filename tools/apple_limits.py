@@ -193,6 +193,25 @@ PRIMITIVE_FILE = "ZadDesign.kt"
 CLICK = re.compile(r'(?<!fun )\.(?:clickable|zadClickable)\(')
 
 
+BODY_LIMIT = 800
+
+
+def _body(t, i):
+    """جسم `{...}` متوازن يبدأ من i — بدل نافذة ثابتة بتعمي البوابة على الأجسام الطويلة."""
+    depth = 0
+    j = i
+    while j < len(t):
+        c = t[j]
+        if c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0:
+                return t[i:j + 1]
+        j += 1
+    return t[i:]
+
+
 def l1(root):
     tk = tokens(root)
     if not tk:
@@ -206,7 +225,8 @@ def l1(root):
         bad.append("TOUCH_TARGET_DP=%d أقل من ٤٤" % touch)
     if rowmin is not None and rowmin < touch:
         bad.append("ROW_MIN_DP=%.0f أقل من حد اللمس %d" % (rowmin, touch))
-    sites, guarded, bare = 0, 0, []
+    sites, guarded, bare, too_long = 0, 0, [], []
+    seen_sites = set()   # نفس الموضع مايتعدّش مرتين — رقم منفوخ بيتعلم الناس تتخطاه
     for p in kt_files(root):
         t = code_only(rd(p))
         base = os.path.basename(p)
@@ -216,21 +236,35 @@ def l1(root):
         for m in CLICK.finditer(t):
             if "fun " in t[max(0, m.start() - 30):m.start()]:
                 continue
+            _ln = t.count("\n", 0, m.start()) + 1
+            _site = "%s:%d" % (base, _ln)
+            if _site in seen_sites:
+                continue
+            seen_sites.add(_site)
             sites += 1
-            tail = t[m.end():m.end() + 800]
+            # 2026-12-12: نافذة ٨٠٠ حرف كانت بتعمي البوابة على أي جسم أطول — زرار «اختبر
+            # الإشعار» عدّى وهو فيه العيب. دلوقتي: الجسم المتوازن كامل، ولو عدّى الحد ⇒ يتبلّغ.
+            tail = _body(t, m.end()) if t[m.end():m.end() + 1] == "{" else t[m.end():m.end() + BODY_LIMIT]
+            if len(tail) > BODY_LIMIT:
+                too_long.append(_site)
+                continue
             hit = re.search(r'(?:heightIn|sizeIn|defaultMinSize)\([^;]{0,200}?(%s)' % "|".join(MIN_TOKENS),
                             tail, flags=re.S)
             if hit:
                 guarded += 1
             else:
-                bare.append("%s:%d" % (base, t.count("\n", 0, m.start()) + 1))
+                bare.append(_site)
+    # العدّاد بيتطبع دايمًا، حتى لو صفر: العمى المُعلن أحسن من العمى الصامت.
+    _skip = "SKIPPED body_too_long=%d%s" % (len(too_long), (" (" + ", ".join(too_long[:5]) + ")") if too_long else "")
     if bare:
         bad.append("مسارات ضغط بلا توكن لمس بعد الـclickable: " + ", ".join(bare[:5]))
     if bad:
-        return False, " | ".join(bad)[:300]
+        return False, (" | ".join(bad)[:300] + " · " + _skip)
     if sites == 0:
         return None, "مفيش أي مسار ضغط في الشجرة — اللمس غير مقيس"
-    return True, "حد اللمس=%ddp · مسارات ضغط=%d · كلها بتاخد التوكن بعد الـclickable" % (touch, sites)
+
+    return True, ("حد اللمس=%ddp · مسارات ضغط=%d · كلها بتاخد التوكن بعد الـclickable · %s"
+                  % (touch, sites, _skip))
 
 
 # ------------------------------------------------------------------ L2 التباين
