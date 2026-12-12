@@ -64,3 +64,6 @@ grep -q "الصلاة الجاية" ui-bigclear-after-restart.xml && echo "BIGCL
 # Anything that crashed is evidence, not noise
 adb logcat -d -s AndroidRuntime:E ZAD:V *:F | tail -200 > logcat.txt || true
 ls -l *.png *.txt 2>/dev/null
+
+# 2026-12-12: صور «قبل/بعد» لتغيير المقاسات (D-07) — بنفس الجهاز ونفس الخطوات، والبادئة من الـworkflow.
+bash tools/emulator_shots.sh || echo "SHOTS_FAILED"
