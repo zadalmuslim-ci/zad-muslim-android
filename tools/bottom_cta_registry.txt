@@ -11,7 +11,6 @@ AutostartScreen.kt:AutostartScreen|bottom|زر «افتح إعدادات الت�
 MainActivity.kt:LoadFailedScreen|exempt|شاشة فشل تحميل: رسالة قصيرة والزر معاها في نص الشاشة
 MainActivity.kt:ScreenQuarantined|exempt|شاشة عزل: رسالة قصيرة وزر واحد معاها
 MainActivity.kt:ContentNotReadyLine|exempt|كارت تحذير في الرئيسية — الزر جوه الكارت
-QuranScreens.kt:SurahScreen|exempt|تنقّل بين السور في آخر القائمة، بيتحرّك مع المحتوى
 KhatmaScreen.kt:KhatmaScreen|exempt|زر إنشاء الخطة بعد حقول النموذج، وزر التقدّم في عنصر قائمة
 HifzReviewScreen.kt:HifzReviewScreen|exempt|زر حفظ التقييم جوه عنصر المراجعة
 SpecScreen.kt:SpecBlockView|exempt|بلوك تشغيل جوه نموذج مواصفات
@@ -20,3 +19,4 @@ LegacyRoutes.kt:TasbihCounterScreen|exempt|عدّاد: الزر جوه مساح�
 AyahShareScreen.kt:AyahShareScreen|exempt|شاشة مشاركة آية: «شارك» و«احفظ في الجهاز» جوه الكارت تحت المعاينة مباشرة — مش شريط سفلي، لأن المعاينة هي اللي بيبصلها المستخدم وقت الضغط
 BlindReader.kt:BlindReaderScreen|bottom|زر «اقرأ بالتتابع» إجراء الشاشة الأساسي — في الشريط السفلي
 AppShare.kt:ShareAppScreen|bottom|زر «مشاركة» إجراء الشاشة الأساسي — في الشريط السفلي
+RepairScreen.kt:RepairScreen|bottom|زر «إصلاح معزّز» هو الفعل البطل الوحيد (ممتلئ) و«إنعاش» بقى ثانوي (محدّد)، والاتنين جوه ZadBottomAction اللي بيقفل الشاشة — التقرير بيتسكرول فوقهم
