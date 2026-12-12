@@ -14,6 +14,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -315,6 +316,18 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
         mutableStateOf<OiView>(if (startBook == null) OiView.Cats
             else OiView.Book(startBook.cat, lib.books.filter { it.cat == startBook.cat }, startBook, Oi.volumes(startBook, oiIndexJs)))
     }
+    // 2026-12-13: طلب «متابعة قراءة الكتاب» من الرئيسية. بيتنفّذ مرة واحدة بعد التركيب، والأقسام
+    // بتتحمّل بره الـmain thread بـ[loadVolumeSections] زي باقي الشاشة — مش في الـcomposition.
+    val resumePos = remember { BookOpen.consume() }
+    LaunchedEffect(resumePos) {
+        val p = resumePos ?: return@LaunchedEffect
+        val b = lib.book(p.key) ?: return@LaunchedEffect
+        val vs = if (b.src == "direct") Direct.volumes(b) else Oi.volumes(b, oiIndexJs)
+        val v = vs?.firstOrNull { it.id == p.vol } ?: return@LaunchedEffect
+        val secs = loadVolumeSections(b, v.id) ?: return@LaunchedEffect
+        val s = secs.getOrNull(p.sec) ?: return@LaunchedEffect
+        view = OiView.Reader(b.cat, lib.books.filter { it.cat == b.cat }, b, v, s)
+    }
     // ٣٤٣ كتاب: التصنيف والعدّ بيتعملوا مرة واحدة، مش مرة لكل صف تصنيف (كان ٣٤٣٠ مقارنة).
     val byCat = remember(lib) { lib.books.groupBy { it.cat } }
     val catCounts = remember(lib) { IntArray(lib.catOrder.size) { i -> byCat[lib.catOrder[i]]?.size ?: 0 } }
@@ -499,6 +512,13 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
                 val paras = (if (showNotes) (cur.s.full ?: cur.s.text) else cur.s.text).split("\n")
                 // فهرس الجزء (من الفهرس المشحون أو ملف الكتاب المباشر) لأبواب خريطة الكتاب.
                 val chapterSecs = rememberVolumeSections(cur.b, cur.v.id).secs
+                // 2026-12-13: حفظ الموضع لكل مقطع بيتفتح — عشان «متابعة قراءة الكتاب» ترجع لنفس المكان.
+                // بيتكتب بس لما قايمة أقسام الجزء تكون وصلت، وإلا الفهرس بيبقى -1 ونحفظ صفر بالغلط.
+                LaunchedEffect(cur.b.key, cur.v.id, chapterSecs) {
+                    val list = chapterSecs ?: return@LaunchedEffect
+                    val idx = list.indexOfFirst { it.title == cur.s.title && it.text == cur.s.text }
+                    BookResume.write(BookResume.Pos(cur.cat, cur.b.key, cur.v.id, if (idx < 0) 0 else idx, cur.s.title))
+                }
                 BookReaderSurface(paras, bookKey = "oi:" + cur.b.key + ":" + cur.v.id + ":" + cur.s.title,
                     source = cur.b.name + " · " + cur.s.title,
                     chapters = chapterSecs?.map { DisplayText.of(it.title) to it.text.length } ?: emptyList(),

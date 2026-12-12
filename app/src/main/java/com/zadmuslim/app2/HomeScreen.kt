@@ -177,6 +177,26 @@ fun HomeScreen(defs: List<ScreenDef>, modifier: Modifier = Modifier, onOpen: (Sc
                         }
                     }
                 }
+                // 2026-12-13: «متابعة قراءة الكتاب» — موضع محفوظ في `BookResume` (مخزن مشفّر مستقل،
+                // مش في Store ولا في سكيمة الباك أب). بيظهر بس لما يكون فيه كتاب مفتوح فعلًا.
+                val bookPos = BookResume.read()
+                if (bookPos != null) {
+                    val bookName = Oi.load(Assets.oi)?.book(bookPos.key)?.name ?: ""
+                    if (bookName.isNotBlank()) {
+                        item(key = "book_resume") {
+                            Box(Modifier.zadEnterD(d, 1)) {
+                                Column(
+                                    Modifier.fillMaxWidth().padding(horizontal = dpx(d.rowPadDp)).testTag("home_book_resume")
+                                        .zadClickable { BookOpen.request(bookPos); Nav.go("library", 1) },
+                                ) {
+                                    ZadGroupHeader("متابعة قراءة الكتاب", d, p, tag = "home_book_resume_head")
+                                    Text(ar(bookName), modifier = Modifier.padding(horizontal = dpx(d.rowPadDp)))
+                                    Text(ar("الجزء ${bookPos.vol} · اضغط لتكمل من حيث وقفت"), modifier = Modifier.padding(horizontal = dpx(d.rowPadDp), vertical = dpx(d.rowPadDp / 2f)))
+                                }
+                            }
+                        }
+                    }
+                }
                 // بحث شامل: مدخل ثابت فوق الأقسام. الشاشة بتدور في كل المصادر مرة واحدة ([ZadIndex]).
                 item(key = "search") {
                     Box(Modifier.zadEnterD(d, 1)) {
