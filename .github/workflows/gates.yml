@@ -147,9 +147,11 @@ jobs:
 
       # 2026-12-12 (الأب): «إحنا بنصلّح شكل من غير ما نشوف صورة واحدة من الرن». العدّاد قبل الرفع:
       # صفر صورة = فشل، مش أرتفاكت فاضي ولا `warn`.
-      # ملاحظة مقيسة: الهارنس اللي بيرسم فعلًا هو `VisualCoverageTest` (١٢٨ شاشة) — **مش موجود في الشجرة**،
-      # والجوب ده بيشغّل `GoldenScreensTest`/`ZadShotsTest`. فالجوب ده لسه مش بيرسم الـ١٢٨. أول ما
-      # `VisualCoverageTest.kt` يوصل، الأمر بيتغيّر لـ`--tests '*VisualCoverageTest*'` والسقف يبقى ١٢٨.
+      # 2026-12-12 (تصحيح بالقياس): التعليق القديم هنا كان بيقول إن `VisualCoverageTest` **مش موجود
+      # في الشجرة** — وده غلط. `git ls-files | grep -i visualcoverage` بيرجّع
+      # app/src/test/java/com/zadmuslim/app2/VisualCoverageTest.kt، وفيه @Test واحد
+      # (`everyRegisteredScreenOpensAndRenders`) بيرسم كل الشاشات المسجّلة. والخطوة اللي فوق في نفس
+      # الملف بتشغّل `--tests '*VisualCoverageTest*'` فعلًا. التعليق القديم اتشال لأنه كان بيوصف شجرة تانية.
       # 2026-12-12 (قرار الأب): مفيش سقف رقمي قبل ما `total=` يطلع من رن كامل. البوابة على:
       # وجود `coverage.tsv`، و`total=` فيه، وإن **كل صف ليه صورة**.
       - name: Gate VISUAL-COVERAGE (coverage.tsv + صورة لكل صف)

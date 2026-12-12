@@ -245,6 +245,16 @@ jobs:
           echo "INSTRUMENT_EXIT=$IRC"
           echo "INSTRUMENT_SECONDS=$((T1 - T0))"
           tail -5 instr.txt
+          # 2026-12-12 (قرار main): كان بياخد IRC **ومش بيستخدمه**، وآخر أمر بيرجع 0 ⇒
+          # التستات تفشل والـjob أخضر. و`am instrument` بيرجّع 0 حتى لو فيه فشل في النص،
+          # فالحكم من ملخص التشغيل نفسه: FAILURES أو "FAILURES!!!" في instr.txt/sweep.txt.
+          FAILS=$(grep -hoE 'FAILURES!!!|Failures: [0-9]+|failed: [0-9]+' instr.txt sweep.txt 2>/dev/null | grep -oE '[0-9]+' | paste -sd+ - | bc 2>/dev/null || echo 0)
+          echo "INSTRUMENT_FAILURES=${FAILS:-0}"
+          if [ "${IRC:-0}" -ne 0 ] || [ "${SRC:-0}" -ne 0 ] || [ "${FAILS:-0}" -ne 0 ]; then
+            echo "::error::DEVICE_TESTS=FAIL — INSTRUMENT_EXIT=${IRC:-0} SWEEP_EXIT=${SRC:-0} FAILURES=${FAILS:-0}. الأداة كانت بترجع 0 على فشل، والـjob كان بيطلع أخضر."
+            exit 1
+          fi
+          echo "DEVICE_TESTS=OK"
 
           # 4) بصمة الكراش
           adb logcat -d -b crash > crash.txt 2>/dev/null || true
