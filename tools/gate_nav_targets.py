@@ -135,16 +135,39 @@ def _required_custom(files):
     return out
 
 
+def _gates_state(root):
+    """حالة الشاشات من `gates.g111_state` — بحاجز: السجل مش متاح ⇒ سبب مكتوب، **مش استثناء**.
+
+    اتقاس ٢٠٢٦-١٢-١٢ في الـCI: `AttributeError: module 'zad_gates_nav' has no attribute 'g111_state'`
+    ⇒ البوابة **وقعت** (مش حمرا)، واللي بيقع بيتخطّى، واللي بيتخطّى بيخلّي عيب حقيقي يعدّي (`bidaya`).
+    """
+    try:
+        spec = importlib.util.spec_from_file_location("zad_gates_nav", os.path.join(HERE, "gates.py"))
+        if spec is None or spec.loader is None:
+            return None, "مش لاقي tools/gates.py جانب البوابة"
+        g = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(g)
+        fn = getattr(g, "g111_state", None)
+        if fn is None:
+            return None, "السجل (tools/gates.py) مالوش g111_state — النسخة اللي جانب البوابة أقدم من G111"
+        return fn(root), None
+    except Exception as e:  # noqa: BLE001 — أي انهيار في السجل = «مش قادرة أقيس» بسبب مكتوب
+        return None, "قراية السجل وقعت (%s: %s)" % (type(e).__name__, str(e)[:160])
+
+
 def _scan(root):
-    spec = importlib.util.spec_from_file_location("zad_gates_nav", os.path.join(HERE, "gates.py"))
-    g = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(g)
-    st = g.g111_state(root)
+    st, _why = _gates_state(root)
+    if st is None:
+        return {"errs": ["مش قادرة أقيس: " + _why], "head": "صفر قياس — البوابة مش قادرة تقرا السجل",
+                "unmeasured": 0, "why": {}}
     registered = set(st["exposed"]) | set(st["routes"])
 
     files = _files(root)
     if not files:
-        return False, "صفر ملف مفحوص تحت app/src/main — البوابة مش بتقيس حاجة (صفر مش PASS)"
+        # 2026-12-12: كان بيرجّع tuple و`gate_nav_targets` بتقرا dict ⇒ TypeError ⇒ البوابة **تقع**.
+        # والشكل الغلط في مسار واحد كفاية عشان البوابة تبقى «واقعة» بدل «حمرا».
+        return {"errs": ["صفر ملف مفحوص تحت app/src/main — البوابة مش بتقيس حاجة (صفر مش PASS)"],
+                "head": "صفر ملف مفحوص", "unmeasured": 0, "why": {}}
 
     required = set(_REQUIRED) | _required_custom(files)
     pat_call = re.compile(r'\b(%s)\s*\(' % "|".join(sorted(required, key=len, reverse=True)))
@@ -274,6 +297,15 @@ def counts(root):
 
 def gate_nav_targets(root):
     """سطر البوابة. (الاسم G160 اتشال بقرار main 2026-12-12: العدّادات دخلت سطر G97.)"""
+    try:
+        return _gate_body(root)
+    except Exception as e:  # noqa: BLE001 — بوابة بتقع = بتتخطّى، وده أسوأ من حمرا
+        import traceback as _tb
+        return False, ("البوابة وقعت (%s: %s) — مش هعدّيها PASS · %s"
+                       % (type(e).__name__, str(e)[:160], _tb.format_exc().strip().splitlines()[-1][:160]))
+
+
+def _gate_body(root):
     d = _scan(root)
     note = "" if not d["why"] else " · غير مقيس(%d): %s" % (
         d["unmeasured"], " · ".join("%s=%d" % (k, v) for k, v in sorted(d["why"].items())))

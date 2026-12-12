@@ -1134,7 +1134,7 @@ def run(root, skip=()):
             import traceback as _tb
             exc += 1
             exc_ids.append(gid)
-            print(f"{gid} EXC {name} — البوابة نفسها مكسورة: {type(_e).__name__}: {_e}")
+            print(f"{gid} BROKEN {name} — البوابة نفسها مكسورة (مش N/A ومش SKIP): {type(_e).__name__}: {_e}")
             for _ln in _tb.format_exc().strip().splitlines()[-3:]:
                 print(f"    {_ln}")
             continue
@@ -1154,11 +1154,13 @@ def run(root, skip=()):
         if ok is None: na += 1; print(f"{gid} N/A {name} — غير مقيس: {detail}")
         elif ok: print(f"{gid} PASS {name} — {detail}")
         else: fails += 1; print(f"{gid} FAIL {name} — {detail}")
-    print(f"# gates={len(gates)} PASS={len(gates)-fails-na-exc-len(skipped)} FAIL={fails} N/A={na} EXC={exc}"
+    print(f"# gates={len(gates)} PASS={len(gates)-fails-na-exc-len(skipped)} FAIL={fails} N/A={na}"
+          f" EXC={exc} BROKEN={exc}"
           + (f" SKIP={len(skipped)} ({','.join(skipped)})" if skipped else "")
           + (f" · مكسورة: {','.join(exc_ids)}" if exc_ids else ""))
+    print(f"# BROKEN={exc}")
     if exc:
-        print("# بوابة مكسورة ≠ غير مقيس: EXC يعني البوابة نفسها وقعت، ولازم تصلح — مش تتخطّى")
+        print("# بوابة مكسورة ≠ غير مقيس: BROKEN يعني البوابة نفسها وقعت، ولازم تصلح — مش تتخطّى")
         return 1
     if fails:
         return 1
@@ -1539,7 +1541,13 @@ def status_all(root):
     synthetic = os.path.isfile(os.path.join(root, SYNTHETIC_MARK))
     out = {}
     for gid, name, fn in GATES:
-        ok, detail = fn(root)
+        # 2026-12-12 (قرار main): بوابة بتقع = **BROKEN** — مش N/A ومش PASS ومش SKIP.
+        # الواقعة بتتخطّى، والمتخطّية بتخلّي عيب حقيقي يعدّي (G97 وقعت ⇒ `bidaya` عدّى).
+        try:
+            ok, detail = fn(root)
+        except Exception as _e:
+            out[gid] = ("BROKEN", "البوابة وقعت: %s: %s" % (type(_e).__name__, str(_e)[:200]))
+            continue
         if ok is False and synthetic and gid in _REQUIRES_REAL_DATA:
             ok = None
             detail = "غير مقيس على الشجرة المصنوعة — مقيس في الـCI على الحقيقة: %s" % _REQUIRES_REAL_DATA[gid]
@@ -1827,8 +1835,10 @@ def selftest():
             continue
         print(f"{gid} {st0[gid][0]} {name} — {st0[gid][1]}")
     clean_bad = [g for g in st0 if st0[g][0] == "FAIL"]
+    clean_broken = [g for g in st0 if st0[g][0] == "BROKEN"]
     clean_na = [g for g in st0 if st0[g][0] == "N/A"]
-    print(f"# نظيفة: PASS={len(st0)-len(clean_bad)-len(clean_na)} FAIL={clean_bad} N/A={clean_na}"
+    print(f"# نظيفة: PASS={len(st0)-len(clean_bad)-len(clean_broken)-len(clean_na)} FAIL={clean_bad}"
+          f" BROKEN={clean_broken} N/A={clean_na}"
           + (f" · غير_مقيسة={unmeasured_clean}" if unmeasured_clean else ""))
     missed = []; collateral = []
     print("== selftest: عطل مزروع لكل بوابة")
@@ -2069,12 +2079,13 @@ def selftest():
     # `_expected_canaries` ومرة في فلتر `missed`. المتوقع = اللي اتزرع فعلًا ناقص اللي
     # اتأجّل بسبب بيانات حقيقية. لو كاناري G64 اتمسك، بيتحسب؛ لو ماتمسكش، بيتأجّل.
     _exp = len(_cases) - len(allowed_miss)
-    ok = ((not clean_bad) and (not unmeasured) and (not missed) and (not uncovered)
+    ok = ((not clean_bad) and (not clean_broken) and (not unmeasured) and (not missed) and (not uncovered)
           and (caught == _exp))
     # 2026-12-12 (الأب: «عدّاد بيكدب بيلغي قيمة السيلفتست»): الفوت المسموح (بوابة بياناتها
     # الحقيقية بس) كان بيتشال من `missed` قبل الطباعة، فالسطر يقول «فوتت=[]» وفوقه سطر
     # بيقول «G77 فوتت». دلوقتي بيتطبع بالاسم في نفس السطر — مش بيتحسب فشل، بس مش بيتخبّى.
-    print(f"# SELFTEST {'PASS' if ok else 'FAIL'} (نظيفة_غير_PASS={len(clean_bad)} غير_مقيس={len(unmeasured)}"
+    print(f"# SELFTEST {'PASS' if ok else 'FAIL'} (نظيفة_غير_PASS={len(clean_bad)} BROKEN={clean_broken}"
+          f" غير_مقيس={len(unmeasured)}"
           f" {unmeasured} اتمسك={caught}/{_exp}"
           f" فوتت={missed} فوتت_مسموح={allowed_miss} بوابات_بلا_كاناري={uncovered})")
     return 0 if ok else 1
