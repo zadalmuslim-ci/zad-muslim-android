@@ -653,35 +653,17 @@ object SkinC {
                     }
                 }
                 Preview.THEME -> Row(verticalAlignment = Alignment.CenterVertically) {
-                    listOf(day, night).forEach { q ->
-                        Box(
-                            Modifier.size(S.g20).clip(RoundedCornerShape(R.chip)).background(q.paper)
-                                .border(dpx(DesignTokens.DIVIDER_DP), p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA), RoundedCornerShape(R.chip)),
-                        ) {
-                            Box(
-                                Modifier.align(Alignment.Center).width(S.g12).height(dpx(DesignTokens.DIVIDER_DP))
-                                    .background(q.ink),
-                            )
-                        }
-                        Spacer(Modifier.width(S.g6))
-                    }
+                    // 2026-12-12 (قرار الأب): اللوحة بقت من الثيم (`SkinC.pal()` = `fromTheme(active())`)،
+                    // فمفيش «نهار» و«ليل» تانيين — كانوا لوحتين ثابتتين لـ٣٧ ثيم. الـPreview بيعرض اللوحة
+                    // الحقيقية **مرة واحدة** من `p`. عرض نسختين مخترعتين كان غش في أداة المطوّر: بيوري
+                    // ألوان مش اللي التطبيق بيرسمها.
                     Box(
-                        Modifier.size(S.g20).clip(RoundedCornerShape(R.chip)).background(day.ink)
+                        Modifier.size(S.g20).clip(RoundedCornerShape(R.chip)).background(p.paper)
                             .border(dpx(DesignTokens.DIVIDER_DP), p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA), RoundedCornerShape(R.chip)),
                     ) {
                         Box(
                             Modifier.align(Alignment.Center).width(S.g12).height(dpx(DesignTokens.DIVIDER_DP))
-                                .background(day.paper),
-                        )
-                    }
-                    Spacer(Modifier.width(S.g6))
-                    Box(
-                        Modifier.size(S.g20).clip(RoundedCornerShape(R.chip)).background(night.bg)
-                            .border(dpx(DesignTokens.DIVIDER_DP), p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA), RoundedCornerShape(R.chip)),
-                    ) {
-                        Box(
-                            Modifier.align(Alignment.Center).width(S.g12).height(dpx(DesignTokens.DIVIDER_DP))
-                                .background(night.ink),
+                                .background(p.ink),
                         )
                     }
                 }
