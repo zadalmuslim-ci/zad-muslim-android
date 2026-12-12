@@ -1,5 +1,5 @@
 # مفاتيح فهرس البحث اللي المكتبة تقدر تفتحها — يولّده tools/zsi_openable.py
-# keys=490
+# keys=496
 # key	book	volume	file
 admuf1	admuf	1	data/oi_lz/admuf01.lzma
 arb401	arb40	1	data/oi_lz/arb4001.lzma
@@ -225,7 +225,7 @@ oja5	oja	5	data/oi_lz/oja05.lzma
 oja6	oja	6	data/oi_lz/oja06.lzma
 oja7	oja	7	data/oi_lz/oja07.lzma
 oja8	oja	8	data/oi_lz/oja08.lzma
-ojc1	ojc	1	data/oi_lz/ojc01.lzma
+ojc	ojc	1	data/oi_lz/ojc01.lzma
 ojc2	ojc	2	data/oi_lz/ojc02.lzma
 ojc3	ojc	3	data/oi_lz/ojc03.lzma
 ojc4	ojc	4	data/oi_lz/ojc04.lzma
@@ -490,4 +490,10 @@ z0486	z048	6	data/oi_lz/z04806.lzma
 z0487	z048	7	data/oi_lz/z04807.lzma
 z1501	z150	1	data/oi_lz/z15001.lzma
 z1531	z153	1	data/oi_lz/z15301.lzma
-riyad1		0	data/oi_lz/riyad01.lzma
+riyad1	ry12014	1	data/oi_lz/riyad01.lzma
+mizan		0	data/oi_lz/mizan01.lzma
+ojg		0	data/oi_lz/ojg01.lzma
+ojk		0	data/oi_lz/ojk01.lzma
+olq		0	data/oi_lz/olq01.lzma
+olr		0	data/oi_lz/olr01.lzma
+oumd		0	data/oi_lz/oumd01.lzma

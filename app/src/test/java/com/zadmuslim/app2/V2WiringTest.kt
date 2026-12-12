@@ -104,13 +104,15 @@ class V2WiringTest {
         assertTrue("الرجوع لازم يقفل اللوح الأول", "tafsirOpen = false" in s)
     }
 
-    /** ٩ · قارئ الحديث له باب: شاشة مسجّلة بتقرا نفس الكتب الأحد عشر وتفتح `HadithScreen`. */
+    /** ٩ · قارئ الحديث له باب: شاشة مسجّلة بتقرا كتب الحديث من نفس مصدر التخريج وتفتح `HadithScreen`.
+     *  2026-12-12: الشاشة بقت بتعرض `TakhrijIndex.READABLE` = BOOKS + EXTRA (١٦ كتابًا مشحونين كانوا بلا قارئ)،
+     *  والبحث فضل على `BOOKS` وحده. الشرط بقى إن المصدر واحد، مش إن الاسم واحد. */
     @Test
     fun hadithReaderHasARealDoor() {
         val books = code("HadithBooksScreen.kt")
         val screens = code("Screens.kt")
         assertTrue("قارئ الحديث مش مستخدم", "HadithScreen(book.varName, book.file" in books)
-        assertTrue("الكتب مش من نفس مصدر التخريج", "TakhrijIndex.BOOKS" in books)
+        assertTrue("الكتب مش من نفس مصدر التخريج", "TakhrijIndex.READABLE" in books)
         assertTrue("الشاشة مش مسجّلة في السجل", "ScreenDef(\"hadithBooks\"" in screens)
         assertEquals("الباب لازم يكون واحد", 1, Regex("ScreenDef\\(\"hadithBooks\"").findAll(screens).count())
     }

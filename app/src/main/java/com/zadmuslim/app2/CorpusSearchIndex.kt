@@ -361,6 +361,19 @@ object CorpusSearchIndex {
     }
 
     /** اسم الكتاب لرقم الفقرة: من الفهرس المشحون لو الصف منه، وإلا من فهرس الجهاز. */
+    /**
+     * اسم الكتاب وعنوان القسم لنتيجة — للشاشات اللي بتعرض مصدر النتيجة.
+     *
+     * SearchHit.section رقم قسم مش عنوان، وbook رقم خانة مش مفتاح. الشاشة اللي بتعرض
+     * «الكتاب · القسم» محتاجة الاتنين بالاسم، والتحويل هنا مرة واحدة بدل ما يتكرر في كل شاشة.
+     */
+    fun hitBookName(h: zadcore.search.SearchHit): String = slotNames.getOrNull(h.book) ?: ""
+
+    fun hitTitle(h: zadcore.search.SearchHit): String {
+        val key = slotKeys.getOrNull(h.book) ?: return ""
+        return try { ZsiBooks.entry(key)?.parts?.getOrNull(h.section)?.title ?: "" } catch (e: Throwable) { "" }
+    }
+
     fun bookName(book: Int): String =
         slotNames.getOrNull(book) ?: books.getOrNull(book)?.name ?: "كتاب"
 
@@ -416,6 +429,31 @@ object CorpusSearchIndex {
      * المقيس على ١٠ أسئلة عامية (1a16918): «بيحصل» = ٠ · «مين» = ٠ · «اللي» = ١٨.
      * @return الكلمات الناقصة بترتيبها في السؤال؛ فاضية لو الفهرس مش محمّل أو كل الكلمات موجودة.
      */
+    /**
+     * سؤال عددي («كم غزوة…؟» · «كام ركعة…؟») — الكتب بتحكي مش بتعدّ.
+     * البحث بيرجّع أقرب قسم سردي، والمستخدم بيقراه كإجابة على سؤال رقمي. المقيس: «كم غزوة غزاها النبي؟»
+     * رجّع «غزوة السويق…» — قسم صحيح في موضوعه، غلط كإجابة.
+     * الشاشة بتقول «الكتب مش بتعدّ» بدل ما تعرض نتيجة مضلّلة.
+     */
+    /**
+     * عنوان النتيجة مش بيغطي السؤال: أقرب حاجة متاحة مش إجابة.
+     *
+     * المقيس على ٣٠ سؤالًا: تغطية أقل من نص كلمات السؤال ماحصلتش ولا مرة في إجابة صح، وحصلت في
+     * ٣ إجابات غلط («معنى الشرك» · «نواقض الإسلام» · «شروط الوضوء»). فالحد ده آمن.
+     * ومش كل غلط بيتكشف كده: «حديث عن النية» غطّى ٣ من ٣ وبرضه غلط — التغطية مش مقياس معنى.
+     */
+    fun weakTitle(): Boolean {
+        val c = zadcore.LibFastRows.lastTopCover
+        val n = zadcore.LibFastRows.lastTermCount
+        return c >= 0 && n > 0 && c * 2 < n
+    }
+
+    fun isCountQuestion(query: String): Boolean {
+        val q = query.trim()
+        return q.startsWith("كم ") || q.startsWith("كام ") || q.startsWith("كم من") ||
+            q.contains(" كام ") || q.contains(" كم ")
+    }
+
     fun unknownTerms(query: String): List<String> {
         val ix = zsi ?: return emptyList()
         return try {
