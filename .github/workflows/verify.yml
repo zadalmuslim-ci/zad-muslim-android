@@ -117,6 +117,17 @@ jobs:
           cp build/search_index/oi_search.idx.gz app/src/main/assets/oi_search.idx.gz
           ls -l app/src/main/assets/oi_search.idx.gz
 
+      # 2026-12-12 (وكيل البحث): بوابة نص البحث — بتمسك `{{` في العنوان والمتن، وأي مفتاح مش في
+      # zsi_keys.tsv. بتشتغل **بعد** بناء الفهرس (بتقرا الفهرس المبني) و**قبل** رفع الـAPK.
+      - name: Gate SEARCH-TEXT (no template markers reach the screen, every key is openable)
+        run: |
+          set -euo pipefail
+          # --keys لازم يشاور على الملف اللي الخطوة اللي فوق ولّدته. الافتراضي في البوابة
+          # `tools/zsi_keys.tsv` وده **مش موجود** في الشجرة ⇒ كان هيحمر بـFileNotFoundError.
+          python3 tools/gate_search_text.py --docs build/search_index/docs.tsv \
+            --idx build/search_index/oi_search.idx.gz \
+            --keys app/src/main/assets/zsi_keys.tsv
+
       - name: Gate SEARCH-INDEX-PRESENT (before assemble)
         run: |
           set -euo pipefail

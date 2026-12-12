@@ -219,6 +219,10 @@ def main():
     ap.add_argument('--assets', default=None, help='افتراضي: <tree>/app/src/main/assets/data/oi_lz')
     ap.add_argument('--names', default=None, help='افتراضي: <tree>/app/src/main/assets/oi_books.json')
     ap.add_argument('--work', default=None, help='افتراضي: <tree>/build/search_index')
+    # 2026-12-12 (وكيل البحث): صفوف جاهزة تتضاف لـdocs.tsv قبل البناء — الكتب الـ١٦ اللي
+    # محوّلها tools/extra_books_docs.py. مفيش فلاج = صفر تغيير في السلوك.
+    ap.add_argument('--extra-docs', action='append', default=[],
+                    help='ملفات صفوف تتضاف لـdocs.tsv قبل البناء (يتكرر)')
     ap.add_argument('--docs-only', action='store_true')
     ap.add_argument('--check', action='store_true', help='قارن بالبصمة المثبّتة في tools/oi_search.idx.md5')
     ap.add_argument('--text', default='title', choices=['title', 'body', 'both'])
@@ -251,6 +255,10 @@ def main():
                                                                os.path.getsize(docs), md5(docs)))
     print('CORPUS books=%d unparsed=%d' % (len(st['per']), len(st['skipped'])))
     print('CORPUS per_book=' + ' '.join('%s:%d' % (k, v) for k, v in sorted(st['per'].items(), key=lambda x: -x[1])))
+    for _p in a.extra_docs:
+        with open(docs, 'a', encoding='utf-8') as _out, open(_p, encoding='utf-8') as _src:
+            shutil.copyfileobj(_src, _out)
+        print('EXTRA_DOCS added=%s total=%d' % (_p, os.path.getsize(docs)))
     if a.docs_only:
         return 0
 
