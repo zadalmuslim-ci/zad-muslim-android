@@ -95,8 +95,6 @@ object HifzSrs {
     fun due(today: LocalDate = LocalDate.now()): List<Card> =
         all().filter { !it.dueDate().isAfter(today) }.sortedBy { it.due }
 
-    fun dueCount(today: LocalDate = LocalDate.now()): Int = due(today).size
-
     fun knownCount(): Int = all().size
 
     /** توزيع المستحق على الأيام الجاية — للعرض «بكرة · بعده». */

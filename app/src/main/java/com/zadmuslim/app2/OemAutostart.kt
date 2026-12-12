@@ -96,9 +96,6 @@ object OemAutostart {
     fun deepLink(ctx: Context, rom: Rom): Intent? =
         rom.candidates.firstOrNull { ctx.packageManager.resolveActivity(it, 0) != null }
 
-    /** هل نعرض زر «افتح الإعدادات»؟ بس لو فيه مسار متحقق على الجهاز ده. */
-    fun hasDeepLink(ctx: Context, rom: Rom?): Boolean = rom != null && deepLink(ctx, rom) != null
-
     /**
      * يفتح شاشة الروم لو موجودة، وإلا شاشة التطبيق، وإلا شاشة البطارية.
      * بيرجّع اللي حصل فعلًا، والشاشة بتعرض للمستخدم على أساسه.

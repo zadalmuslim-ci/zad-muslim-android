@@ -161,11 +161,6 @@ class Speaker(private val ctx: Context) {
  * **مقفول افتراضيًا**، ولو الجهاز مش بيدعم التحقق بيرجع يسمح — القفل ما يمنعش القراءة أبدًا.
  */
 object BiometricGate {
-    /** هل الجهاز يقدر يطلب تحقق فعلًا؟ (٣٠+ بـBiometricPrompt، وتحته لا). */
-    fun canPrompt(ctx: Context): Boolean =
-        Guard.safe("bio-can", false) {
-            Build.VERSION.SDK_INT >= 30 && BiometricLock.enabled()
-        }
 
     /**
      * يطلب التحقق ثم بينفّذ [ok]. لو التحقق مش متاح: بينفّذ [ok] فورًا (سلوك آمن ومقصود).

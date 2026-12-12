@@ -74,7 +74,6 @@ object DesignTokens {
      */
     val TYPE_SCALE_CAP = floatArrayOf(1.80f, 1.70f, 1.60f, 1.40f, 1.25f, 1.15f, 1.30f)
     const val LINE_HEIGHT = 1.35f
-    val FONT_SCALES = floatArrayOf(1.0f, 1.3f, 1.6f)
 
     const val TOUCH_TARGET_DP = 48
     // الوضع الكبير: خط ضخم وهدف لمس ضعف الحد العام — لكبير السن واللي إيده مش متظبطة.
@@ -82,7 +81,6 @@ object DesignTokens {
     const val BIG_LABEL_SP = 28
     const val BIG_HEADLINE_SP = 40
     const val BIG_TOUCH_DP = 96
-    const val BIG_MIN_CONTRAST = 4.5f
     const val SCREEN_MARGIN = 14; const val PANEL_INNER_X = 20; const val NAV_PILL_HEIGHT = 48
 
     const val PRESS_DOWN_MS = 120; const val PRESS_RELEASE_MS = 240; const val STAGGER_STEP_MS = 40
@@ -91,8 +89,6 @@ object DesignTokens {
     val EASING = floatArrayOf(0.2f, 0.0f, 0.0f, 1.0f)
 
     const val CONTRAST_TEXT_SMALL_MIN = 4.5f; const val CONTRAST_LARGE_MIN = 3.0f
-    /** Overdraw is not measured on the engine or the app; it stays unmeasured rather than guessed. */
-    val OVERDRAW_CAP_RATIO: Float? = null
 
     // ===================== الهوية البصرية: اتجاهان من نظام واحد (ZadIdentity) =====================
     // كل رقم هنا مقروء من ZadIdentity؛ رقم مش مقروء عيب. الملف ده هو المكان الوحيد المسموح فيه برقم
@@ -173,7 +169,6 @@ object DesignTokens {
 
     /** إيقاع الصفوف: الهامش الأفقي للصف، ونسبة الهامش الرأسي منه، والفاصل بين المجموعات. */
     const val ROW_PAD_A_DP = 16f; const val ROW_PAD_B_DP = 12f; const val ROW_PAD_C_DP = 14f
-    const val ROW_VPAD_RATIO = 0.55f
     const val SECTION_GAP_A_DP = 32f; const val SECTION_GAP_B_DP = 24f; const val SECTION_GAP_C_DP = 28f
 
     /** مساحة الصغط حول سطر الآية: اللمسة بتتحسب على أقرب آية بسماحية ١٠dp فوق وتحت (قرار مالك). */
@@ -197,7 +192,6 @@ object DesignTokens {
 
     /** صفحة المصحف: استدارة صغيرة زي الورق، إطار مزدوج (خارجى + داخلى)، وهامش الورقة. */
     const val PAGE_RADIUS_DP = 8f
-    const val PAGE_BORDER_DP = 1f
     const val PAGE_INSET_DP = 6f
     const val PAGE_PAD_DP = 14f
     /** سُمك خط تقدّم القراءة أسفل الصفحة. */
@@ -207,17 +201,8 @@ object DesignTokens {
 
     /** زخرفة الصفحة: سُمك الإطار الخارجي، وسُمك خط الزخرفة، ونصف قطر وردة الركن. */
     const val PAGE_ORNA_STROKE_DP = 1f
-    /** نسبة النقطة الملوّنة في وسط وردة الركن (من نصف قطرها). */
-    const val PAGE_ORNA_DOT_RATIO = 0.34f
-    /** خرطوش اسم السورة: ارتفاع الشريط وحشوه الأفقي. */
-    const val PAGE_CARTOUCHE_PAD_DP = 16f
     /** قطر وردة رقم الصفحة في التذييل. */
     const val PAGE_FOOT_ORNA_DP = 36f
-    /** المسافة بين نقطتين في الزخرفة المتكررة بين الإطارين، ونصف قطر النقطة. */
-    const val PAGE_ORNA_STEP_DP = 18f
-    const val PAGE_ORNA_DOT_DP = 1.6f
-    /** صبغة خلفية خرطوش اسم السورة من الذهبي، وصبغة مسار خط التقدّم من لون الإطار. */
-    const val PAGE_CARTOUCHE_TINT = 0.10f
     const val PAGE_PROGRESS_TRACK = 0.30f
     /** شريط النقشة المتشابكة في الإطار: عرضه والمسافة بين دوائره. */
     const val PAGE_BAND_DP = 18f
@@ -226,7 +211,6 @@ object DesignTokens {
     const val PAGE_BAND_H_DP = 46f
     /** نصف قطر المعين الذهبي في نص شريط الإطار. */
     const val PAGE_LOZENGE_DP = 3f
-    const val PAGE_BAND_TINT = 0.12f
 
     /**
      * هندسة إطار الورقة وصندوق السورة وكتلة النص: كسور من مقاس الورقة نفسها، مقيسة بالبكسل من رندر المرجع (٩٩٦×١٥٢٧).

@@ -74,11 +74,6 @@ object AdhanPrefs {
         return if (m <= 0) null else adhanAtMillis - m * 60_000L
     }
 
-    /** عدد الإعدادات المفعّلة — الشاشة والتقرير بياخدوا الرقم من هنا. */
-    fun activeCount(): Int = PrayerTracker.Prayer.values().sumOf { p ->
-        (if (lead(p) > 0) 1 else 0) + (if (silent(p)) 1 else 0) + 1
-    }
-
     /** وصف سطر واحد لنتيجة «اختبر الإشعار»: بيقول الصوت المستخدم والصوت المسموع. */
     fun describe(p: PrayerTracker.Prayer): String {
         val v = voice(p)

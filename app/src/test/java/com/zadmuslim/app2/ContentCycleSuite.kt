@@ -113,7 +113,6 @@ class ContentCycleSuite {
         return MiniJson(text).parse()
     }
 
-
     private val assetsDir: File by lazy {
         val p = System.getProperty("zad.assets") ?: System.getenv("ZAD_ASSETS") ?: "app/src/main/assets"
         File(p)
@@ -179,8 +178,6 @@ class ContentCycleSuite {
         }
     }
 
-    // ───── فحوص النص على أي ملف ─────
-    private fun isArDigit(c: Char): Boolean = c >= '\u0660' && c <= '\u0669'
     private fun isMark(c: Char): Boolean =
         (c >= '\u064B' && c <= '\u065F') || c == '\u0670' || (c >= '\u06D6' && c <= '\u06ED') || (c >= '\u08D3' && c <= '\u08FF')
 
@@ -755,7 +752,6 @@ class ContentCycleSuite {
         var emptyText = 0
         var emptySection = 0
         var doubleSpace = 0
-        var edgeSpace = 0
         var latin = 0
         var asciiDigit = 0
         var control = 0

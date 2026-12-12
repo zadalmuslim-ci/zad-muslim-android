@@ -275,9 +275,6 @@ object V2 {
         const val HIGHLIGHT_ALPHA = 0.06f
         const val BOTTOM_GOLD_ALPHA = 0.08f
         const val MAX_NESTED = 2
-        /** ظل واحد لكل بطاقة: ‏rgba(0,0,0,.75) — العمق من الظل الواحد مش من طبقات. */
-        const val SHADOW_ALPHA = 0.75f
-        const val SHADOW_ELEVATION_DP = 12
     }
 
     // ============================== ٦. الحركة ==============================
@@ -305,7 +302,6 @@ object V2 {
          * فحدها الصح ٤٫٥:١. اتظبطت 2026-12-11 بعد ما عناوين المجموعات طلعت ١٫٢٣:١ على شاشة حقيقية.
          */
         const val CONTRAST_LABEL = 4.5
-        const val SHADOWS_PER_CARD = 1
         /** الشريط السفلي: ٦٦dp · هامش ١٨ · حبة · شرطة العنصر النشط ١٨×٣. */
         const val DOCK_HEIGHT = 66
         const val DOCK_MARGIN = 18

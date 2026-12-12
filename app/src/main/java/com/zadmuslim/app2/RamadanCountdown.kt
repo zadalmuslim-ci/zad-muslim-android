@@ -1,7 +1,6 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
-
 /**
  * ويدجت رمضان — **عدّادان: الإفطار والسحور**، من نفس حساب المواقيت اللي المنبّه بيستخدمه
  * ([PrayerAlarms.timesFor]) — مفيش حساب فلكي جديد ولا نسخة تانية من المواقيت.
@@ -64,7 +63,4 @@ object RamadanCountdown {
         timeInMillis = dayStart; add(java.util.Calendar.DAY_OF_YEAR, 1)
     }.timeInMillis
 
-    /** رقم يوم رمضان من تاريخ هجري (شهر ٩)، أو `null` لو الشهر مش رمضان. */
-    fun ramadanDay(hijriYear: Int, hijriMonth: Int, hijriDay: Int): Int? =
-        if (hijriMonth == 9 && hijriDay in 1..30) hijriDay else null
 }

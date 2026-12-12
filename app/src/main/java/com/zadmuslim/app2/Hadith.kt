@@ -31,8 +31,6 @@ class HadithBook(val name: String, val src: String, val kits: List<String>, val 
     /** مفتاح الحديث الوحيد = ترتيب الصف داخل الكتاب. رقم الحديث وحده مش مفتاح (٩٢٥٢ صفًا تحت أرقام مكررة). */
     fun at(i: Int): HadithRow? = hadiths.getOrNull(i)
 
-    /** كل صفوف رقم معيّن، بترتيب الصف. ترجع قائمة كاملة وعمرها ما تختار صف واحد بصمت. */
-    fun byNum(n: Int): List<HadithRow> = hadiths.filter { it.num == n }
 }
 class HadithRow(val idx: Int, val num: Int, val kit: Int, val bab: Int, val text: String)
 

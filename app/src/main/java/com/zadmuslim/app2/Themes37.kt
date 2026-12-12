@@ -43,67 +43,7 @@ object Themes37 {
     /** الـ١٥ كلهم، بترتيب الصور في themes/ (٢٣ ← ٣٧). */
     val EXTRA: List<Themes22.Theme22> = METALS + HERITAGE + APPROVED
 
-    /**
-     * خلفية الزرار المليان لكل سمة، لو حبيت تفصلها عن `primary`.
-     * `primary` هنا = accentInk (الحبر)، لأن HomeScreen.kt:79 بيرسم بيه نص، وZadButton بيعبى بيه.
-     * الحبر بيعدّى كحبر على السطح وكملوّن للزرار الاتنين (أقل رقم ٤٫٦١ و٥٫٠٠).
-     */
-    val CTA_FILL: Map<String, String> = mapOf(
-        "فضة" to "#5E6A75",
-        "برونز" to "#6E4A20",
-        "بلاتين" to "#55605A",
-        "ذهب وردي" to "#8E4531",
-        "تيتانيوم" to "#46525E",
-        "فولاذ" to "#2F4E62",
-        "كروم" to "#41606F",
-        "نحاس أصفر" to "#77560F",
-        "العتيق" to "#6B4B22",
-        "مخطوطة" to "#7A4A1E",
-        "الحرم" to "#B08D57",
-        "كسوة" to "#C9A227",
-        "النيل" to "#5A8F6E",
-        "الأزهر" to "#1F5F5B",
-        "مصحف الليل" to "#D4AF37",
-    )
-
-    /**
-     * الألوان المقيسة بالبكسل (spec/contrast_37x5.csv): الحبر على الزرار، والنص الخفيف، والزجاج.
-     * حطّها في DesignTokens لما تعمل الترحيل؛ مش مستخدمة في الملف ده دلوقتي.
-     */
-    val ON_CTA: Map<String, String> = mapOf(
-        "فضة" to "#FFFFFF",
-        "برونز" to "#FFFFFF",
-        "بلاتين" to "#FFFFFF",
-        "ذهب وردي" to "#FFFFFF",
-        "تيتانيوم" to "#FFFFFF",
-        "فولاذ" to "#FFFFFF",
-        "كروم" to "#FFFFFF",
-        "نحاس أصفر" to "#FFFFFF",
-        "العتيق" to "#FFFFFF",
-        "مخطوطة" to "#FFFFFF",
-        "الحرم" to "#141414",
-        "كسوة" to "#141414",
-        "النيل" to "#141414",
-        "الأزهر" to "#FFFFFF",
-        "مصحف الليل" to "#141414",
-    )
-
     /** الـ٣٧: الـ٢٢ بتوع SPEC + الـ١٥ دول. ده اللى شاشة السمات لازم تعرضه. */
     fun all(): List<Themes22.Theme22> = Themes22.SPEC + EXTRA
 
-    /**
-     * أسماء موجودة في `Themes22.ALL` وبرضه في الـ٣٧. `Themes22.ALL` (٢٢ اسم) مش معروضة في شاشة السمات
-     * أصلاً (الشاشة بتقرا `SPEC` بس)، فلو حد وصّل `ALL` للشاشة لازم يعالج التعارض الأول:
-     * «النيل» موجود في الاتنين بلونين مختلفين — واحدة في `ALL` (#225B77) وواحدة في الخمسة المعتمدة
-     * (غامقة #12494A). المفروض ترجع قائمة فاضية لو الأسماء اتظبطت.
-     */
-    fun collisionsWithAll(): List<String> =
-        all().map { it.name }.filter { n -> Themes22.ALL.any { it.name == n } }.distinct()
-
-    /** أسماء مكررة بين الـSPEC والدول — بتفشل G-THEME-FIELDS لو موجودة. المفروض ترجع فاضية. */
-    fun duplicateNames(): List<String> {
-        val seen = HashSet<String>(); val dup = ArrayList<String>()
-        for (t in all()) if (!seen.add(t.name)) dup.add(t.name)
-        return dup
-    }
 }

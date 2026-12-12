@@ -99,8 +99,4 @@ object BackupSchema {
         "userdata",
     )
 
-    /** الحقول اللي لازم تكون موجودة في قسم معيّن — للبوابة. */
-    fun fieldsOf(section: String): List<String> = EXPORTED_FIELDS.filter {
-        it == section || it.startsWith(section + ".")
-    }
 }

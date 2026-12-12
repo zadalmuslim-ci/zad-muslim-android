@@ -79,13 +79,6 @@ object DisplayModes {
         Guard.safe("viewmode-persist", false) { CryptoStore.writeNow("viewmode", m.id.toByteArray()) }
     }
 
-    /** للاختبارات: بتستنى الكتابة تخلص وترجّع لما تكون على القرص. مش مستخدمة في الواجهة. */
-    suspend fun writeAndWait(m: Mode) {
-        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            Guard.safe("viewmode-write", false) { CryptoStore.writeNow("viewmode", m.id.toByteArray()) }
-        }
-    }
-
     /** The words of one paragraph set, unchanged by the mode. Used by the parity check. */
     fun words(paras: List<String>): List<String> = paras.joinToString(" ").split(" ").filter { it.isNotBlank() }
 

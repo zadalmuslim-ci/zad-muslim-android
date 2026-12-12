@@ -152,9 +152,6 @@ object Themes22 {
      */
     const val ON_PRIMARY_CUT = 0.179
 
-    /** The ink a theme falls back to when its own `text` field is left at the default. */
-    const val ON_SURFACE = "#141A18"
-
     /** The ink this theme's primary fill is drawn in. Computed from the fill, never picked per theme. */
     fun onPrimary(t: Theme22): String = if (luminance(t.primary) > ON_PRIMARY_CUT) ON_PRIMARY_DARK else ON_PRIMARY
 

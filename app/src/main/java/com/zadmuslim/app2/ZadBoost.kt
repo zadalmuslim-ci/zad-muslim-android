@@ -31,8 +31,6 @@ object ZadBoost {
     ) {
         val okCount: Int get() = steps.count { it.ok }
         val failed: Int get() = steps.size - okCount
-        /** مللي اللي اتوفّرت في أول بحث — الرقم اللي المستخدم حاسس بيه. */
-        val savedMs: Long get() = (coldMs - warmMs).coerceAtLeast(0)
         /** سطر التقرير: خطوات · زمن كلي · البحث البارد ← الدافئ. الأرقام لاتينية هنا وبتتحوّل عربي عند العرض. */
         fun line(): String =
             okCount.toString() + " خطوة · " + totalMs + " مللي · بحث " + coldMs + "←" + warmMs + " مللي"

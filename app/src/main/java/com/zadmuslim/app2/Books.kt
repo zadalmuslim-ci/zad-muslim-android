@@ -252,8 +252,6 @@ object Assets { @Volatile var bid: String = ""; @Volatile var asd: String = ""; 
         }
         /** Tests and a forced re-read set it directly; the span cache is dropped with it. */
         set(v) { synchronized(this) { oiIdxText = v }; zadcore.DataJsIndex.clear() }
-    /** For tests and for a forced re-read after a repair. */
-    fun forgetOiIndex() { synchronized(this) { oiIdxText = null }; zadcore.DataJsIndex.clear() }
 
     /** Flips when the background read has finished, so a screen that asked early redraws when the text lands. */
     private val oiIdxLoaded = androidx.compose.runtime.mutableStateOf(false)

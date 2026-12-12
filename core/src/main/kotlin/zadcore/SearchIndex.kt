@@ -458,7 +458,6 @@ class SearchIndex private constructor(
 
             // جدول الكتب
             val bookOff = fo.filePointer
-            val bookNamesArr = Array(names.size) { names[it] }
             val bookKeysArr = arrayOfNulls<String>(names.size)
             for ((k, v) in books) bookKeysArr[v] = k
             fo.writeInt(names.size)

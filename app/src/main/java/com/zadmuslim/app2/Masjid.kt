@@ -28,8 +28,6 @@ class Masjid(val name: String, val lat: Double, val lon: Double, val offsets: Ma
         return Masjid(name, lat, lon, m)
     }
 
-    fun withName(n: String): Masjid = Masjid(n, lat, lon, offsets)
-
     companion object {
         /** ترميز سطر واحد في المخزن المشفّر: `name;lat;lon;fajr:20,dhuhr:14`. */
         fun encode(m: Masjid): String {

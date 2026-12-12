@@ -96,9 +96,6 @@ object ErrLog {
  * وده بيمسك اللي بيفلت منه. Compose بيرفض try/catch حوالين استدعاء @Composable، فده المسار الوحيد المتاح.
  */
 object CrashGuard {
-    @Volatile var lastCrash: String? = null
-    @Volatile private var installed = false
-    fun isInstalled(): Boolean = installed
 
     /**
      * 2026-12-11 (V116): المعالج بيسجّل وبيسلّم للّي قبله. قبل كده كان بيستبدل معالج النظام ويبَلَّع الاستثناء:
@@ -409,7 +406,6 @@ object SelfCheck {
     private fun snapSet(block: () -> Unit) {
         try { androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot { block() } } catch (t: Throwable) { block() }
     }
-
 
     var last: Result?
         get() = lastState.value

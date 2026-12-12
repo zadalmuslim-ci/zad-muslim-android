@@ -1,7 +1,6 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -48,9 +47,6 @@ object KhatmaPlan {
 
     fun firstPageOf(day: Int, days: Int = DAYS, pages: Int = PAGES): Int = pagesOf(day, days, pages).first
 
-    /** رقم اليوم في الخطة من تاريخ البداية؛ قبل البداية = ١، وبعد النهاية = آخر يوم. */
-    fun dayOf(epochDay: Long, startEpochDay: Long, days: Int = DAYS): Int =
-        (epochDay - startEpochDay + 1).coerceIn(1, dayCount(days).toLong()).toInt()
 }
 
 /**

@@ -34,7 +34,6 @@ data class CivilDate(val year: Int, val month: Int, val day: Int)
  * الأرقام اللي فيها (719468، 146097، 153، 36524…) مش تقديرات: دي بنية التقويم الميلادي نفسه.
  */
 object DeedCalendar {
-    const val EPOCH_YEAR = 1970
 
     fun epochDayOf(year: Int, month: Int, day: Int): Int {
         val y = if (month <= 2) year - 1 else year
