@@ -29,6 +29,8 @@ fun SurahSearch() {
             modifier = Modifier.fillMaxSize(),
             emptyTitle = if (q.isBlank()) "اكتب اسم سورة أو رقمها" else "مفيش سورة بالاسم ده",
             emptyBody = if (q.isBlank()) null else "جرّب جزء من الاسم أو رقم السورة",
+            emptyAction = { q = "" },
+            emptyActionLabel = "ابحث من جديد",
         ) {
         LazyColumn(Modifier.fillMaxSize()) { items(hits.size, key = { i -> hits[i] }) { i -> val n = hits[i]; val s = Data.quran.getOrNull(n - 1) ?: return@items
             ListItem(

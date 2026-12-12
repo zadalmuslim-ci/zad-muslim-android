@@ -112,6 +112,9 @@ jobs:
     name: ":app:testDebugUnitTest (Robolectric)"
     runs-on: ubuntu-latest
     timeout-minutes: 150
+    # gh release download محتاج قراءة المحتويات. قراءة بس.
+    permissions:
+      contents: read
     # 2026-12-12 (قياس): الكومبايل عدّى و`:app:packageDebugUnitTestForUnitTest` وقع بـ
     # `java.lang.OutOfMemoryError: Java heap space` عند ضغط أصول المحتوى (~٢٠٠ ميجا) في APK التستات.
     # الافتراضي في gradle.properties هو -Xmx1100m. الهيب هنا بس — مش في gradle.properties،
@@ -153,6 +156,37 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+
+      # 2026-12-12 (قرار المالك): حزمة الكوربس مرجع برّه الشجرة، ومكانها الرسمي GitHub Release على تاج `corpus-v1`.
+      # بتنزّل مرة واحدة وبتتكاش. **مفيش بصمة ولا حجم مكتوبين هنا بقصد**: مصدرهما الوحيد `CorpusImport.kt`،
+      # و`verifyCorpusSha` بيقيسهم قبل أي تست. مفتاح الكاش على اسم التاج — لو الأصل اتغيّر، ارفع `corpus-v2`
+      # وغيّر المفتاح، وإلا الكاش القديم هيكسب.
+      - name: Restore the corpus pack (cache keyed by the release tag)
+        id: corpus-cache
+        uses: actions/cache@v4
+        with:
+          path: final_pack/zad_corpus.pack
+          key: corpus-pack-corpus-v1
+
+      - name: Download the corpus pack from release corpus-v1 (first run only)
+        if: steps.corpus-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 15
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p final_pack
+          if ! gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"; then
+            echo "::error::release corpus-v1 أو الأصل zad_corpus.pack مش موجود — التستات محتاجة الباك. اعمل الـrelease وارفع الأصل."
+            exit 1
+          fi
+          ls -l final_pack/zad_corpus.pack
+
+      - name: Point every task at the corpus pack, then verify sha256 + bytes
+        run: |
+          P="$GITHUB_WORKSPACE/final_pack/zad_corpus.pack"
+          test -f "$P" || { echo "::error::corpus pack missing at $P"; exit 1; }
+          echo "ZAD_CORPUS=$P" >> "$GITHUB_ENV"
+          gradle :app:verifyCorpusSha --no-daemon
 
       # The Robolectric suite reads the shipped assets (quran.js, the content packs, fonts).
       # Without them the run fails for a missing-input reason, not a code reason, so it is skipped with a notice.

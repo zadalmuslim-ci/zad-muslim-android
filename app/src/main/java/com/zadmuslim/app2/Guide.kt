@@ -45,6 +45,8 @@ fun GuideScreen(onOpen: (String) -> Unit = {}, tag: String = "guide") {
         modifier = Modifier.fillMaxSize(),
         emptyTitle = "مفيش أقسام في هذا الدليل",
         emptyBody = "حزمة المحتوى ناقصة — استوردها من الإعدادات",
+        emptyAction = { Nav.go("corpusImport", 1) },
+        emptyActionLabel = "استورد حزمة المحتوى",
     ) {
     LazyColumn(Modifier.fillMaxSize().testTag("${tag}_list")) {
         item(key = "h") { Text("دليل الاستخدام", fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.TITLE)), modifier = Modifier.padding(Pad.s12).testTag("${tag}_head")) }

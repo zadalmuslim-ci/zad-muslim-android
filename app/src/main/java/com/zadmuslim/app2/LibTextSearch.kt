@@ -100,6 +100,8 @@ fun LibTextSearchPane(lib: OiLib, oiIndexJs: String, tag: String, state: LibSear
             loading = state.running && state.hits.isEmpty(),
             emptyTitle = if (state.q.isBlank()) "اكتب كلمة تدوّر بيها" else "مفيش نتايج للكلمة دي",
             emptyBody = if (state.q.isBlank()) null else "جرّب كلمة أقصر أو بدون تشكيل",
+            emptyAction = { state.q = ""; state.generation++ },
+            emptyActionLabel = "ابحث من جديد",
         ) {
         LazyColumn(Modifier.fillMaxSize().testTag(tag + "_libsearch_hits"), state = state.list) {
             items(state.hits.size, key = { it }) { i ->

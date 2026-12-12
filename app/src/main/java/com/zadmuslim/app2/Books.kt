@@ -204,7 +204,9 @@ fun BookScreen(idxJs: String, idxName: String, volPath: (Int) -> String, volName
             count = vols.size,
             modifier = Modifier.fillMaxSize(),
             emptyTitle = "مفيش أجزاء في هذا الكتاب",
-            emptyBody = "ملف بيانات الجزء مش موجود",
+            emptyBody = "ملف بيانات الجزء مش موجود — استورد حزمة المحتوى",
+            emptyAction = { Nav.go("corpusImport", 1) },
+            emptyActionLabel = "استورد حزمة المحتوى",
         ) {
         LazyColumn(Modifier.fillMaxSize()) {
             items(vols.size, key = { vols[it].id }) { i ->

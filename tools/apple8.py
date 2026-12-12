@@ -422,7 +422,7 @@ def A5(view):
             key = "%s:%s" % (os.path.basename(rel), m.group(1))
             has_empty = (m.group(1) == "ZadListState") or ("EMPTY" in a)
             has_err = ("error" in a) or ("ERROR" in a)
-            has_action = ("retry" in a and "retry = null" not in a) or ("action =" in a and "action = null" not in a)
+            has_action = any(k in a for k in ("emptyAction", "retry =", "action =")) and "null" not in a.split("emptyAction")[-1][:40]
             if has_empty:
                 empty += 1
                 if not has_action and key not in exempt:

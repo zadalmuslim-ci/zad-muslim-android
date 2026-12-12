@@ -12,6 +12,7 @@
 السبب: باك وسيط قديم (٢٩١٬٩٢٤٬٦٣٤) مقابل pin (٣٣٩٬١٣٢٬٥٠٩) عدّى كل التستات وطلع كتاب غلط للمستخدم.
 """
 import hashlib
+import os
 import re
 import sys
 
@@ -20,9 +21,17 @@ def expected(kt):
     src = open(kt, encoding='utf-8').read()
     sha = re.search(r'EXPECTED_SHA\s*=\s*"([0-9a-f]{64})"', src)
     by = re.search(r'BYTES\s*=\s*([0-9_]+)L', src)
+    en = re.search(r'ENTRIES\s*=\s*([0-9_]+)', src)
     if not sha or not by:
         raise SystemExit("FAIL: EXPECTED_SHA/BYTES مش موجودين في %s" % kt)
-    return sha.group(1), int(by.group(1).replace('_', ''))
+    return (sha.group(1), int(by.group(1).replace('_', '')),
+            int(en.group(1).replace('_', '')) if en else None)
+
+
+def count_tree(tree):
+    """عدد ملفات .lzma في الشجرة — لازم يساوي ENTRIES، وإلا فيه كتاب مش داخل الحزمة."""
+    import glob as _g
+    return len(_g.glob(os.path.join(tree, 'vol/data/oi_lz/*.lzma')))
 
 
 def measure(path):
@@ -42,8 +51,14 @@ def main() -> int:
     if len(sys.argv) < 3:
         print(__doc__)
         return 2
-    pack, kt = sys.argv[1], sys.argv[2]
-    want_sha, want_bytes = expected(kt)
+    args = sys.argv[1:]
+    tree = None
+    if '--tree' in args:
+        i = args.index('--tree')
+        tree = args[i + 1]
+        del args[i:i + 2]
+    pack, kt = args[0], args[1]
+    want_sha, want_bytes, want_entries = expected(kt)
     print("PIN     sha256=%s bytes=%d  (from %s)" % (want_sha, want_bytes, kt))
     try:
         got_sha, got_bytes = measure(pack)
@@ -55,6 +70,15 @@ def main() -> int:
         print("FAIL    الحزمة اللي البناء هياخدها مش اللي الكود بيتوقعها")
         if got_bytes != want_bytes:
             print("        فرق الحجم: %d بايت" % (got_bytes - want_bytes))
+        return 1
+    bad = False
+    if tree and want_entries is not None:
+        n = count_tree(tree)
+        print("TREE    %d ملف .lzma · ENTRIES في CorpusImport = %d" % (n, want_entries))
+        if n != want_entries:
+            print("FAIL    عدد ملفات الشجرة ≠ عدد مداخل الحزمة — %d كتاب مش داخل الحزمة" % (n - want_entries))
+            bad = True
+    if bad:
         return 1
     print("PASS    الحزمة اللي البناء هياخدها هي اللي الكود بيتوقعها")
     return 0

@@ -94,6 +94,8 @@ fun FatawaScreen(idxJs: String, metaName: String, idxName: String, coll: String,
             modifier = Modifier.fillMaxSize(),
             emptyTitle = "مفيش أقسام في هذه المجموعة",
             emptyBody = "حزمة المحتوى ناقصة — استوردها من الإعدادات",
+            emptyAction = { Nav.go("corpusImport", 1) },
+            emptyActionLabel = "استورد حزمة المحتوى",
         ) {
         LazyColumn(Modifier.fillMaxSize()) {
             items(cats.size, key = { cats[it] }) { i ->

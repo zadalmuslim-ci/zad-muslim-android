@@ -161,6 +161,8 @@ fun HadithScreen(varName: String, file: String, tag: String) {
             modifier = Modifier.fillMaxSize(),
             emptyTitle = "مفيش كتب في هذه المجموعة",
             emptyBody = "حزمة المحتوى ناقصة — استوردها من الإعدادات",
+            emptyAction = { Nav.go("corpusImport", 1) },
+            emptyActionLabel = "استورد حزمة المحتوى",
         ) {
         LazyColumn(Modifier.fillMaxSize()) {
             item(key = "hdr") {

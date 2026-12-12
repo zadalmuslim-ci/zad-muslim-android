@@ -46,7 +46,7 @@
 
 المخرج (على الشاشة، و`--json` للـCI):
   أعمال · مداخل · مجلدات · ملفات فهرس · أقسام · بايت · sha256 · مانيفست sha256 · غير مقيس · chunk/preset/lzma
-أكواد الخروج: 0 تمام · 2 مفتاح ناقص · 3 اسم في أكتر من مسار · 4 ملف غير مقيس · 5 مجموعة مش موجودة · 6 الكاتب فشل · 7 مفتاح ممنوع · 8 مش مطابق للمتوقع.
+أكواد الخروج: 0 تمام · 2 مفتاح ناقص · 3 اسم في أكتر من مسار · 4 ملف غير مقيس · 5 مجموعة مش موجودة · 6 الكاتب فشل · 7 مفتاح ممنوع · 8 مش مطابق للمتوقع · 9 ملف في الشجرة بلا مدخل.
 """
 import argparse, ctypes, ctypes.util, hashlib, json, lzma, os, re, subprocess, sys, tempfile
 
@@ -143,21 +143,48 @@ def resolve(key, src, by_base):
 
 
 # ---------------------------------------------------------------- عدّ الأقسام من البايتات
+def balanced_array(txt, start):
+    """ياخد `[` عند start ويرجّع النص لحد القوس المقفول — مع تخطي النصوص والهروب.
+
+    ليه مش `rfind(';')`: بعض الكتب فيها `;` **جوه نص** (مقيس: bagh01 · icro01 · olm01 · x10401)، فالقطع
+    عند آخر `;` بيقصّ المصفوفة في نصها ويرمي «Unterminated string». المطابقة بالمستوى بتقرا الكتاب كامل.
+    """
+    depth = 0
+    ins = False
+    esc = False
+    for i in range(start, len(txt)):
+        c = txt[i]
+        if ins:
+            if esc:
+                esc = False
+            elif c == '\\':
+                esc = True
+            elif c == '"':
+                ins = False
+        else:
+            if c == '"':
+                ins = True
+            elif c == '[':
+                depth += 1
+            elif c == ']':
+                depth -= 1
+                if depth == 0:
+                    return txt[start:i + 1]
+    return None
+
+
 def sections_oi_volume(path):
     """مجلد OpenITI: `DB.oi["<key>"]=[[عنوان,نص],…]` بعد فك LZMA ⇒ عدد الأقسام."""
     raw = lzma.decompress(open(path, 'rb').read(), format=lzma.FORMAT_ALONE)
     txt = raw.decode('utf-8', 'replace')
-    m = re.search(r'DB\.oi\s*\[[^\]]*\]\s*=\s*(\[.*)', txt, re.S)
+    m = re.search(r'DB\.oi\s*\[[^\]]*\]\s*=\s*(\[)', txt)
     if not m:
         return None
-    s = m.group(1).rstrip()
-    # 2026-12-12: كان `s.rfind(';')` بيقص عند **آخر فاصلة منقوطة في المتن** لما الملف مش منتهي بـ`;`،
-    # فيطلع JSON مقطوع ⇒ «غير مقيس» لكتب سليمة (bagh01 17770 · icro01 9960 · olm01 2004 · x10401 1623 قسم).
-    # الصح: نشيل فاصلة منقوطة **في آخر النص بس**.
-    if s.endswith(';'):
-        s = s[:-1]
+    body = balanced_array(txt, m.start(1))
+    if body is None:
+        return None
     try:
-        arr = json.loads(s)
+        arr = json.loads(body)
     except Exception:
         return None
     return len(arr) if isinstance(arr, list) else None
@@ -169,9 +196,10 @@ def sections_hadith(path):
     m = re.search(r'window\.HAD_\w+\s*=\s*(\{.*)', txt, re.S)
     if not m:
         return None, None
-    s = m.group(1).rstrip()
-    if s.endswith(';'):
-        s = s[:-1]
+    s = m.group(1)
+    k = s.rfind(';')
+    if k >= 0:
+        s = s[:k]
     try:
         obj = json.loads(s)
     except Exception:
@@ -180,6 +208,52 @@ def sections_hadith(path):
     kits = obj.get('kits')
     return (len(babs) if isinstance(babs, list) else None,
             len(kits) if isinstance(kits, list) else None)
+
+
+def _js_payload(txt):
+    """يرجّع (الاسم, الكائن) من `DB.<name>=…;` أو `window.<NAME>=…;` — بأول قوس متوازن."""
+    m = re.search(r'(?:DB|window)\.([A-Za-z_][A-Za-z0-9_]*)\s*=\s*([\[{])', txt)
+    if not m:
+        return None, None
+    start = m.start(2)
+    depth = 0
+    ins = False
+    esc = False
+    for i in range(start, len(txt)):
+        c = txt[i]
+        if ins:
+            if esc:
+                esc = False
+            elif c == '\\':
+                esc = True
+            elif c == '"':
+                ins = False
+        else:
+            if c == '"':
+                ins = True
+            elif c in '[{':
+                depth += 1
+            elif c in ']}':
+                depth -= 1
+                if depth == 0:
+                    try:
+                        return m.group(1), json.loads(txt[start:i + 1])
+                    except Exception:
+                        return m.group(1), None
+    return m.group(1), None
+
+
+def sections_js(path):
+    """ملف `.js` عادي: `DB.asbab=[{"t","x"},…]` أو `DB.tafsir={\"1:1\":\"…\"}` ⇒ عدد الأقسام."""
+    txt = open(path, encoding='utf-8', errors='replace').read()
+    name, obj = _js_payload(txt)
+    if obj is None:
+        return None
+    if isinstance(obj, list):
+        return len(obj)
+    if isinstance(obj, dict):
+        return len(obj)
+    return None
 
 
 def measure(src, rel):
@@ -193,6 +267,8 @@ def measure(src, rel):
     if name.endswith('.js') and name.startswith('had_'):
         s, k = sections_hadith(p)
         return s, k, 'book'
+    if name.endswith('.js'):
+        return sections_js(p), None, 'asset'
     if name.endswith(AUX_EXT):
         return None, None, 'aux'
     return None, None, 'unknown'
@@ -201,11 +277,17 @@ def measure(src, rel):
 # ---------------------------------------------------------------- البناء
 def main():
     ap = argparse.ArgumentParser(description='بناء باك ZPK1 من قائمة مفاتيح — أمر واحد، حتمي.')
-    ap.add_argument('--keys', required=True, help='ملف المفاتيح (سطر لكل مفتاح، # تعليق، [مجموعة])')
+    ap.add_argument('--keys', default='', help='ملف المفاتيح (سطر لكل مفتاح، # تعليق، [مجموعة])')
     ap.add_argument('--src', required=True, help='جذر المصدر (مسارات المداخل نسبية له)')
-    ap.add_argument('--out', required=True, help='ملف الباك الناتج')
+    ap.add_argument('--out', default='', help='ملف الباك الناتج')
     ap.add_argument('--manifest-out', default='', help='مانيفست ZPKMANIFEST2 الناتج')
     ap.add_argument('--pin-out', default='', help='جدول البصمات (اسم<TAB>بايت<TAB>sha256) — السطر بيتحدّث مش يتكرر')
+    ap.add_argument('--keys-from-tree', metavar='OUT',
+                    help='يولّد ملف مفاتيح من الشجرة (كل <key><NN>.lzma) ويكتبه في OUT')
+    ap.add_argument('--cover-all', action='store_true', default=True,
+                    help='(الافتراضي) افشل لو فيه ملف .lzma في المصدر مالوش مدخل في الحزمة')
+    ap.add_argument('--no-cover-all', dest='cover_all', action='store_false',
+                    help='اقبل بناء ناقص التغطية — بيتسجل في اللوج كتحذير صريح')
     ap.add_argument('--under', action='append', default=[],
                     help='اقصر الحل على المسارات اللي تبدأ بالبادئة دي (مثال: data/). يتكرر.')
     ap.add_argument('--group', action='append', default=[], help='اقصر على المجموعات دي (يتكرر)')
@@ -216,9 +298,6 @@ def main():
     ap.add_argument('--repro', action='store_true', help='ابني مرتين وقارن البايتات')
     ap.add_argument('--forbid-prefix', action='append', default=[],
                     help='افشل لو أي مفتاح بيبدأ بالبادئة دي (مثال: had_ عشان الحديث مش في حزمة المحتوى)')
-    ap.add_argument('--exclude-path', action='append', default=[],
-                    help='استبعد مسار مدخل بعينه (مثال: data/asbab.js — ملف .js بيشحن كأصل عادي، مش مدخل حزمة). '
-                         'الفشل لو المسار مش موجود في المداخل')
     ap.add_argument('--allow-unmeasured', action='store_true',
                     help='اقبل ملفات غير مقيسة (الافتراضي: فشل)')
     ap.add_argument('--json', action='store_true', help='ملخص للـCI بصيغة JSON')
@@ -235,8 +314,37 @@ def main():
     ap.add_argument('--write-env', default='', help='اكتب بيئة البناء الحالية في الملف ده')
     a = ap.parse_args()
 
+    if a.keys_from_tree:
+        tree_keys = {}
+        for root, dirs, files in os.walk(a.src):
+            dirs.sort()
+            for name in sorted(files):
+                if not name.endswith('.lzma') or name.endswith('_idx.lzma'):
+                    continue
+                rel = os.path.relpath(os.path.join(root, name), a.src).replace(os.sep, '/')
+                if a.under and not rel.startswith(tuple(a.under)):
+                    continue
+                m = VOL_LZMA.match(name)
+                if not m:
+                    continue
+                tree_keys.setdefault(m.group('key'), 0)
+                tree_keys[m.group('key')] += 1
+        with open(a.keys_from_tree, 'w', encoding='utf-8') as f:
+            f.write('# مفاتيح متولّدة من الشجرة %s — %d مفتاحًا. متكتبهاش بالإيد.\n'
+                    % (a.src, len(tree_keys)))
+            for k in sorted(tree_keys):
+                f.write('%s\n' % k)
+        print('== مفاتيح من الشجرة: %d مفتاحًا ⇒ %s' % (len(tree_keys), a.keys_from_tree))
+        for k in sorted(tree_keys):
+            print('  %-12s %d ملف' % (k, tree_keys[k]))
+        return 0
+
     if not os.path.isdir(a.src):
         sys.exit('build_pack.py: المصدر مش مجلد: %s' % a.src)
+    if not a.keys:
+        sys.exit('build_pack.py: لازم --keys (أو --keys-from-tree لتوليده من الشجرة)')
+    if not a.out:
+        sys.exit('build_pack.py: لازم --out')
     keys = read_keys(a.keys)
     if not keys:
         sys.exit('build_pack.py: ملف المفاتيح فاضي: %s' % a.keys)
@@ -313,24 +421,34 @@ def main():
             print('  %-24s %3d ملف  %s' % (key, len(mine), mine[0] if mine else '—'))
         print()
 
-    # استبعاد مسار بعينه: ملف مش من شكل مدخلات الحزمة (مثال: data/asbab.js اللي بيشحن كأصل في assets)
-    if a.exclude_path:
-        want = set(a.exclude_path)
-        present = {r for r in entries if r in want}
-        absent = want - present
-        if absent:
-            sys.stderr.write('build_pack.py: مسار مطلوب استبعاده مش في المداخل: %s\n'
-                             % ' · '.join(sorted(absent)))
+    # بوابة التغطية: كل ملف .lzma في المصدر لازم يكون له مدخل
+    if not a.cover_all:
+        print('  تحذير مسجّل: --no-cover-all — التغطية مش متحققة، الحزمة ممكن تكون ناقصة كتب.')
+    if a.cover_all:
+        allf = set()
+        for root, dirs, files in os.walk(a.src):
+            dirs.sort()
+            for name in sorted(files):
+                if not name.endswith('.lzma'):
+                    continue
+                rel = os.path.relpath(os.path.join(root, name), a.src).replace(os.sep, '/')
+                if a.under and not rel.startswith(tuple(a.under)):
+                    continue
+                allf.add(rel)
+        orphan = sorted(allf - set(entries))
+        if orphan:
+            sys.stderr.write('build_pack.py: %d ملف .lzma في الشجرة مالوش مدخل في الحزمة:\n'
+                             % len(orphan))
+            for r in orphan[:30]:
+                sys.stderr.write('  %s\n' % r)
             sys.exit(9)
-        entries = [r for r in entries if r not in want]
-        for r in sorted(want):
-            print('  مستبعد بالمسار: %s' % r)
+        print('  تغطية الشجرة: %d/%d ملف .lzma' % (len(allf), len(allf)))
 
     # القياس من البايتات
     stats = {'works': sum(1 for k in key_kind if key_kind[k] == 'book'),
              'explicit': sum(1 for k in key_kind if key_kind[k] == 'exact'),
              'volumes': 0, 'indexes': 0, 'books': 0, 'sections': 0, 'kits': 0,
-             'aux': 0, 'unmeasured': 0, 'entries': len(entries)}
+             'aux': 0, 'assets': 0, 'unmeasured': 0, 'entries': len(entries)}
     unmeasured = []
     for r in entries:
         sec, kits, kind = measure(a.src, r)
@@ -343,6 +461,11 @@ def main():
             stats['kits'] += kits or 0
         elif kind == 'aux':
             stats['aux'] += 1
+        elif kind == 'asset':
+            stats['assets'] += 1
+            if sec is None:
+                stats['unmeasured'] += 1
+                unmeasured.append(r)
         else:
             stats['unmeasured'] += 1
             unmeasured.append(r)
@@ -411,7 +534,8 @@ def main():
     exp = []
     if a.expect_entries and stats['entries'] != a.expect_entries:
         exp.append('مداخل: متوقع %d · طلع %d' % (a.expect_entries, stats['entries']))
-    man_sha = hashlib.sha256(open(a.manifest_out, 'rb').read()).hexdigest() if a.manifest_out else ''
+    man_sha = (hashlib.sha256(open(a.manifest_out, 'rb').read()).hexdigest()
+               if a.manifest_out and os.path.exists(a.manifest_out) else '')
     if a.expect_manifest:
         if not man_sha:
             exp.append('مانيفست: مطلوب --manifest-out عشان يتحرس')
@@ -489,6 +613,7 @@ def main():
     print('  كتب حديث: %d (كُتب داخلية %d)' % (stats['books'], stats['kits']))
     print('  ملفات فهرس: %d' % stats['indexes'])
     print('  ملفات مساعدة: %d' % stats['aux'])
+    print('  أصول js: %d' % stats['assets'])
     print('  أقسام: %d' % stats['sections'])
     print('  غير مقيس: %d' % stats['unmeasured'])
     for r in unmeasured[:20]:

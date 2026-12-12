@@ -1,8 +1,8 @@
 {
  "schema": "zad.facts/1",
  "note": "كل رقم هنا له مصدر إعادة إنتاج. الرقم اللي مش مقاس في شجرة الوكيل مكتوب عليه verified_here=false مع السبب — ومش بيتحول لرقم مخترع.",
- "measured_at": "2026-12-10T07:29:00+02:00",
- "measured_by": "Main — قياس مباشر على /downloads/zad_corpus.pack (sha256sum + فك ZPK1 وعدّ h لكل كتاب)",
+ "measured_at": "2026-12-12T03:37:00+02:00",
+ "measured_by": "وكيل الريبو — build_pack.py + pack_audit.py + sha256sum على /tmp/corpus_new.pack",
  "pack_names": [
   "fatawa_plain.pack",
   "gap252.pack",
@@ -11,11 +11,13 @@
  ],
  "corpus": {
   "file": "zad_corpus.pack",
-  "bytes": 339132509,
-  "sha256": "da2488b15b584ee48ae676dddbce383ee3b12ff5b10c7780c926529b3b4774e4",
+  "bytes": 68560422,
+  "sha256": "b512bbf7a172f52557fc13ba1f62c0ecc3d632de25fec1f643389c7ace35af7a",
   "magic": "ZPK1",
+  "entries": 391,
   "external": true,
-  "source": "قياس مباشر ١٠ ديسمبر ٢٠٢٦ ١٤:٣٣ على /downloads/zad_corpus.pack: wc -c + sha256sum. الرقم القديم (٢٩١٬٩٢٤٬٦٣٤ · c360f9f2) كان لباك اتُبنى قبله. الباك مش بيتشحن في الشجرة — بيتسلّم كحزمة محتوى منفصلة."
+  "source": "بُني من الشجرة 188874b بأمر tools/build_pack.py --verify ثم قيس بـpack_audit.py (كامل). ٣٩١ مدخل = ٣٢٩ كتاب + ٦٢ فهرس. الرقم القديم (339,132,509 · da2488b1) كان لباك مش موجود على أي قرص — أثر ورقي، اتسجّل مرجع تاريخي.",
+  "verified_here": true
  },
  "hadith": {
   "bukhari": 7481,

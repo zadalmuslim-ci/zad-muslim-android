@@ -347,18 +347,11 @@ fun App(quran: List<Surah>) {
     // الدوك القديم بقى الشكل ١ منها، فمفيش سمة اتغيّر شكلها من غير ما الشكل يبقى منفّذ.
     val navShape = NavShape.ofTheme(Theme22Material.active())
     var open by remember { mutableStateOf<ScreenDef?>(null) }
-    // V93: إذن الإشعارات. المانيفست كان بيعلنه والكود بيفحصه ويسلّم، لكن محدش بيطلبه أبدًا — يعني على أندرويد ١٣+
-    // الأذان ماكانش هيرن غير لو المستخدم راح بنفسه لإعدادات النظام. بنطلبه مرة واحدة عند أول فتح، ونسجّل الجواب.
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    val askNotif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        ErrLog.log("ADHAN", "POST_NOTIFICATIONS granted=" + granted)
-        if (!granted) ErrLog.log("ADHAN", "user declined notifications; prayer alerts will not show until it is enabled in system settings")
-    }
-    LaunchedEffect(Unit) {
-        if (android.os.Build.VERSION.SDK_INT >= 33 && !PrayerAlarms.canNotify(ctx)) {
-            Guard.safe("ask-notif", Unit) { askNotif.launch("android.permission.POST_NOTIFICATIONS") }
-        }
-    }
+    // 2026-12-12 (قاعدة آبل ٦): الإذن مش بيتطلب عند الإقلاع. كان هنا `LaunchedEffect(Unit)` بيطلب
+    // POST_NOTIFICATIONS أول ما التطبيق يفتح — قبل أي حاجة يخصها الإذن، ومن غير سبب مكتوب على الشاشة.
+    // الطلب بقى في مكانين بس، الاتنين لحظة حاجة حقيقية: كارت الأذان في الرئيسية (تحت حالة «مقفول»
+    // والسبب مكتوب جنبها) وشاشة إعدادات الأذان عند أول صلاة يفعّلها المستخدم.
     val nt = Nav.target
     if (nt != null && open?.id != nt) { open = defs.firstOrNull { it.id == nt } }
     // 2026-12-11: كبير وواضح — مفتاح محفوظ ⇒ التطبيق يفتح على الشاشة الكبيرة زي ما المستخدم سابه.
@@ -713,6 +706,21 @@ fun Prayer() {
             ) {
                 V2Type("المدينة والطريقة والأصوات", V2.Role.CAPTION, v.ink3)
                 Spacer(Modifier.weight(1f))
+                // لحظة الحاجة: المستخدم شايف «الإشعارات ممنوعة من النظام» فوق، فالطلب هنا ومعاه سببه.
+                if (!notifOk) {
+                    val askNow = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+                        ErrLog.log("ADHAN", "POST_NOTIFICATIONS granted=" + granted)
+                    }
+                    Box(
+                        Modifier.clip(V2.Shape.pill())
+                            .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
+                            .widthIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
+                            .border(hair, v.gold, V2.Shape.pill())
+                            .clickable { runCatching { askNow.launch("android.permission.POST_NOTIFICATIONS") } }
+                            .padding(horizontal = v2space(2), vertical = v2space(1)),
+                    ) { V2Type("اسمح بالإشعارات", V2.Role.LABEL, v.gold, tag = "prayer_adhan_allow") }
+                    Spacer(Modifier.width(v2space(1)))
+                }
                 Box(
                     Modifier.clip(V2.Shape.pill())
                         .border(hair, v.gold.copy(alpha = 0.45f), V2.Shape.pill())

@@ -51,6 +51,13 @@ fun ZadListState(
     emptyTitle: String = "مفيش نتايج",
     emptyBody: String? = null,
     retry: (() -> Unit)? = null,
+    /**
+     * الخطوة التالية في الحالة الفاضية (قاعدة آبل ٥: مفيش طريق مسدود).
+     * قبل 2026-12-12 كان الفرع بيمرّر `action = null` بالبناء، فأي شاشة كتبت فعل للحالة الفاضية
+     * كان فعلها بيروح في الفراغ. الافتراضي هنا `retry` لو الشاشة معندهاش فعل خاص.
+     */
+    emptyAction: (() -> Unit)? = null,
+    emptyActionLabel: String = "إعادة المحاولة",
     content: @Composable () -> Unit,
 ) {
     val kind = when {
@@ -59,7 +66,7 @@ fun ZadListState(
         count <= 0 -> ZadStateKind.EMPTY
         else -> ZadStateKind.CONTENT
     }
-    ZadStateView(kind, modifier, emptyTitle, emptyBody, error ?: "", retry, content)
+    ZadStateView(kind, modifier, emptyTitle, emptyBody, error ?: "", retry, content, emptyAction, emptyActionLabel)
 }
 
 /** نفس الترتيب لكن بحالة جاهزة — للشاشات اللي بتحسب الحالة بنفسها. */
@@ -72,6 +79,8 @@ fun ZadStateView(
     errorTitle: String = "تعذّر التحميل",
     retry: (() -> Unit)? = null,
     content: @Composable () -> Unit,
+    emptyAction: (() -> Unit)? = null,
+    emptyActionLabel: String = "إعادة المحاولة",
 ) {
     when (kind) {
         ZadStateKind.CONTENT -> Box(modifier.testTag(ZadStateTags.CONTENT)) { content() }
@@ -87,7 +96,9 @@ fun ZadStateView(
             title = emptyTitle,
             body = emptyBody,
             spinner = false,
-            action = null,
+            // الحالة الفاضية ليها خطوة تالية دايمًا: فعل الشاشة، أو إعادة المحاولة.
+            action = emptyAction ?: retry,
+            actionLabel = emptyActionLabel,
         )
         ZadStateKind.ERROR -> ZadStateMessage(
             modifier = modifier.testTag(ZadStateTags.ERROR),
@@ -95,6 +106,7 @@ fun ZadStateView(
             body = null,
             spinner = false,
             action = retry,
+            actionLabel = "إعادة المحاولة",
         )
     }
 }
@@ -107,6 +119,7 @@ private fun ZadStateMessage(
     body: String?,
     spinner: Boolean,
     action: (() -> Unit)?,
+    actionLabel: String = "إعادة المحاولة",
 ) {
     val c = zadPalette(ZadIdentity.current)
     val d = ZadIdentity.current
@@ -122,6 +135,6 @@ private fun ZadStateMessage(
         if (body != null) {
             Text(body, style = ZadStyle(ZadIdentity.Role.CAPTION, d), color = c.inkMuted, textAlign = TextAlign.Center)
         }
-        if (action != null) ZadTextButton(action) { Text("إعادة المحاولة") }
+        if (action != null) ZadTextButton(action) { Text(actionLabel) }
     }
 }

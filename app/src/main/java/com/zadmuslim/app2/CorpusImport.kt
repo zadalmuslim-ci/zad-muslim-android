@@ -24,8 +24,11 @@ import androidx.compose.runtime.snapshots.Snapshot
  */
 object CorpusImport {
     /** sha256 of the corpus file the app expects (computed from the reference build, not typed by hand). */
-    const val EXPECTED_SHA = "da2488b15b584ee48ae676dddbce383ee3b12ff5b10c7780c926529b3b4774e4"
-    const val BYTES = 339_132_509L
+    const val EXPECTED_SHA = "b512bbf7a172f52557fc13ba1f62c0ecc3d632de25fec1f643389c7ace35af7a"
+    const val BYTES = 68560422L
+    /** عدد مداخل الحزمة — مقيس من الباك نفسه بـ`tools/gate_corpus_pin.py --tree` (٣٢٩ كتاب + ٦٢ فهرس).
+     *  النص المعروض للمستخدم بياخده من هنا، مش رقم مكتوب بالإيد (كان ١٧٢٤ وهو مش رقم أي حزمة موجودة). */
+    const val ENTRIES = 391
     val name = Packs.CORPUS
 
     /** Touched before setContent so the snapshot states exist before the first snapshot is taken. Reading a
@@ -191,7 +194,7 @@ fun CorpusImportScreen() {
             .testTag("corpus_import")
     ) {
         Text("ملف المحتوى (كتب التراث)", style = ZadStyle(ZadIdentity.Role.HEADLINE, d), softWrap = true)
-        Text("التطبيق محتاج ملف واحد اسمه ${CorpusImport.name}، حجمه ${CorpusImport.sizeLine()}، فيه ${1724} ملف من كتب التراث.", softWrap = true)
+        Text("التطبيق محتاج ملف واحد اسمه ${CorpusImport.name}، حجمه ${CorpusImport.sizeLine()}، فيه ${ar("%,d".format(java.util.Locale.US, CorpusImport.ENTRIES))} ملف من كتب التراث.", softWrap = true)
         Text("دوس «استيراد» واختار الملف من التنزيلات. بيتنسخ مرة واحدة في مجلد التطبيق، ومش هتحتاجه تاني. التطبيق مش محتاج أي صلاحية تخزين: بيقرأ الملف اللي بتختاره أنت بس.", softWrap = true)
         Text("يتحقق من بصمة الملف قبل القبول، فلو الملف ناقص أو متغيّر لن يُقبل.", softWrap = true)
         if (CorpusImport.busy) {

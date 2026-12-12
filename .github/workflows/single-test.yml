@@ -34,6 +34,33 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+      # 2026-12-12: من غير الباك، التجربة بتقيس طبقة الـrunner بس — و`ContentCycleSuite` بيفشل على
+      # «حزمة المحتوى مش موجودة» مش لأن الطبقة مكسورة. فالحالتين («الطبقة مكسورة» و«الباك ناقص») كانوا
+      # بيتلخبطوا. الباك هنا بنفس خطوات ci.yml بالظبط: كاش على اسم التاج + تنزيل + ZAD_CORPUS + verifyCorpusSha.
+      - name: Restore the corpus pack (cache keyed by the release tag)
+        id: corpus-cache
+        uses: actions/cache@v4
+        with:
+          path: final_pack/zad_corpus.pack
+          key: corpus-pack-corpus-v1
+      - name: Download the corpus pack from release corpus-v1 (first run only)
+        if: steps.corpus-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 15
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p final_pack
+          if ! gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"; then
+            echo "::error::release corpus-v1 أو الأصل zad_corpus.pack مش موجود — التجربة محتاجة الباك."
+            exit 1
+          fi
+      - name: Point every task at the corpus pack, then verify sha256 + bytes
+        run: |
+          P="$GITHUB_WORKSPACE/final_pack/zad_corpus.pack"
+          test -f "$P" || { echo "::error::corpus pack missing at $P"; exit 1; }
+          echo "ZAD_CORPUS=$P" >> "$GITHUB_ENV"
+          gradle :app:verifyCorpusSha --no-daemon
+
       - name: Run the one test
         run: |
           set -o pipefail

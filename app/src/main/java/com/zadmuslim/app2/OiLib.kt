@@ -339,7 +339,7 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
                         ZadRow(
                             d = d, p = p,
                             icon = ZadIcons.BOOK,
-                            title = "المكتبة كاملة بعد استيراد حزمة المحتوى (٣٣٩ ميجا)",
+                            title = "المكتبة كاملة بعد استيراد حزمة المحتوى (${CorpusImport.sizeLine()})",
                             sub = "استيراد حزمة المحتوى",
                             tag = "${tag}_pack_banner_btn",
                             onClick = { onImport() },

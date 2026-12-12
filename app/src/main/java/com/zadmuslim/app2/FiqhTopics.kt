@@ -122,6 +122,8 @@ fun FiqhTopicsScreen(lib: OiLib?, tag: String = "fiqhTopics") {
             modifier = Modifier.fillMaxSize(),
             emptyTitle = "مفيش مواضيع في هذا الباب",
             emptyBody = "حزمة المحتوى ناقصة — استوردها من الإعدادات",
+            emptyAction = { Nav.go("corpusImport", 1) },
+            emptyActionLabel = "استورد حزمة المحتوى",
         ) {
         LazyColumn(Modifier.fillMaxSize()) {
         items(topics.size, key = { topics[it].title }) { i ->

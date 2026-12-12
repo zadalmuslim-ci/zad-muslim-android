@@ -114,7 +114,8 @@ fun KhatmaScreen() {
                     modifier = Modifier.zadFieldGlass().fillMaxWidth().testTag("khatma_cap"),
                 )
                 Spacer(Modifier.height(dpx(ZadIdentity.space(1))))
-                ZadFilledButton(
+                // 2026-12-12 (قاعدة آبل ٥): نفس الفعل يخدم الزرار والحالة الفاضية — مفيش طريق مسدود تحت الزرار.
+                val calcPlan: () -> Unit = 
                     {
                         val day = Khatma.parseDate(targetText)
                         val from = Khatma.latinDigits(fromText.trim()).toIntOrNull()
@@ -125,7 +126,9 @@ fun KhatmaScreen() {
                         } else {
                             setPlan(Khatma.start(day, from ?: plan?.nextPage ?: 1, cap()))
                         }
-                    },
+                    }
+                ZadFilledButton(
+                    calcPlan,
                     modifier = Modifier.testTag("khatma_calc"),
                     kind = HapticKind.COMMIT,
                 ) { Text("احسب الخطة") }
@@ -147,6 +150,8 @@ fun KhatmaScreen() {
                         kind = ZadStateKind.EMPTY,
                         emptyTitle = "لسه مفيش خطة",
                         emptyBody = "اختار تاريخ ختام من فوق أو اكتبه، والتطبيق هيقولك وردك اليومي",
+                        emptyAction = calcPlan,
+                        emptyActionLabel = "احسب الخطة",
                     ) { }
                 }
             }
