@@ -21,7 +21,7 @@ CMANIFEST = os.path.join(ASSETS, 'content_manifest.txt')
 # hand-kept pin list can drift and make a later audit report imaginary damage.
 ASSETS_MAN = os.path.join(ROOT, 'tools/assets_sha256.txt')
 NOT_DATA = ('content_manifest.txt',)
-PIN = '0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad4'
+PIN = '96b3e0aa7fe0a2378832533440106476b2b16da9252904899b17f1a2ab199444'
 # Pins the caller named for removal in this run. Empty unless --drop-pin was passed: a dropped pin is a decision
 # someone writes down by name, never something a merge does quietly.
 DROP = set()

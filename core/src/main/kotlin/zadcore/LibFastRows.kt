@@ -15,6 +15,27 @@ import kotlin.math.ln
  */
 object LibFastRows {
 
+    /**
+     * أقسام فهارس المحتويات: جسمها عناوين مفصولة بـ`+` أو `|`، مش متن.
+     * مثال من الشجرة: `ojc15#68` عنوانه «+ بر الوالدين و» وجسمه «+ بر الوالدين و + كتاب مسند مالك و».
+     * المستخدم بيدوس عليها فيلاقي فهرس مش حديث — فمش بتدخل النتائج.
+     * المقيس على `c89716d`: **٦٨ قسمًا في ١١ كتابًا من ٣٠١٬٥١٤** (٠.٠٢٪)، ومنهم قسم واحد بس ظهر
+     * في أول ١٠ لأي سؤال من ١٠ أسئلة مستخدم — وكان رقم ١ في سؤال «حديث عن بر الوالدين».
+     */
+    fun isToc(body: String?): Boolean {
+        val b = body?.trim() ?: return false
+        if (b.length > 400) return false
+        if (b.count { it == '+' } + b.count { it == '|' } < 2) return false
+        val parts = b.split('+', '|').map { it.trim() }.filter { it.isNotEmpty() }
+        if (parts.size < 2) return false
+        if (parts.count { it.length <= 60 } < parts.size * 0.8) return false
+        return !b.contains(':') && !b.contains('،')
+    }
+
+    /** سؤال «معنى/تعريف» بيتفضّل له قسم عنوانه بيقول معنى أو حقيقة أو بيان. */
+    private val SHAPE_MEANING = Regex("(معنى|تعريف)")
+    private val TITLE_MEANING = Regex("(تعريف|معنى|حقيقة|بيان)")
+
     /** أقصى عدد حروف بيتحسب منها المقتطف — بتحمي ذيل الزمن من الأقسام الضخمة. */
     const val SNIPPET_MAX_CHARS: Int = 2_000
 
@@ -48,6 +69,7 @@ object LibFastRows {
         // بنجيب مرشّحين أكتر من [limit] عشان تطبيع حجم الكتاب (تحت) يبقى له مجال يغيّر الترتيب،
         // بعدين نقص على [limit]. المقيس على ٤٥ سؤالًا: pool = 6×limit.
         val pool = if (limit >= 20) limit else minOf(limit * 2, 120)
+        val tocIds = HashSet<String>()
         val hits = try {
                 BookSearch.search(index, query, limit = pool) { bk, ord ->
                 val t = resolve(bk, ord)?.paras?.joinToString("\n") ?: return@search null
@@ -55,6 +77,9 @@ object LibFastRows {
                 // المقيس على ٤٥ سؤالًا: بدون مقتطفات p95 = ٤٥–٤٨ مللي، وبكل النص p95 = ١٤٠–١٥٧.
                 // بنحدد النص اللي بيتحسب منه المقتطف بـ[SNIPPET_MAX_CHARS]؛ اللي المستخدم بيفتحه
                 // (`section`) بيفضل النص الكامل — القص على المقتطف بس.
+                // فهرس محتويات مش متن: ما يدخلش نتايج. `textOf` بيرجّع نص المقتطف مش قرار شمول،
+                // فالتعليم بيتسجّل هنا والصف بيتشال بعد الترتيب (من غير قراءة تانية للقسم).
+                if (isToc(t)) tocIds.add(bk + "#" + ord)
                 if (t.length > SNIPPET_MAX_CHARS) t.substring(0, SNIPPET_MAX_CHARS) else t
             }
         } catch (e: Throwable) {
@@ -64,11 +89,21 @@ object LibFastRows {
         // الترتيب النهائي: الدرجة ÷ ln(أقسام الكتاب + 2). كتاب بـ١٧٬٨٥٣ قسمًا بياخد عقوبة ~٩.٨،
         // وكتاب بـ٤ أقسام عقوبة ~١.٨ — فالكتاب الصغير اللي فيه تطابق حقيقي بيطلع فوق العملاق اللي
         // فيه تطابق ضعيف. الأرقام في تعليق [SearchIndex.bookSections].
-        val ranked = if (hits.size <= 1) hits else hits.sortedByDescending {
-            it.score / ln(index.bookSections(it.bookKey).toDouble() + 2.0)
-        }
-        val out = ArrayList<Row>(minOf(limit, ranked.size))
-        for (h in ranked) {
+        // سؤال «معنى/تعريف X» بيترجّح له قسم عنوانه «تعريف/معنى/حقيقة/بيان».
+        // قاعدة على **شكل السؤال**، مش على كلمة في المحتوى — والمقيس: سؤال «معنى كلمة الإخلاص»
+        // كانت صحح إجابته `x0854#95` «بيان حقيقة الإخلاص» في المركز ٦، وبقت الأولى.
+        // «حقيقة/بيان» مش تفضيل: العنوان الصح مفيهوش «تعريف» ولا «معنى»، فبصيغة تانية القاعدة بتفشل.
+        val wantsMeaning = query != null && SHAPE_MEANING.containsMatchIn(query)
+        val ranked = if (hits.size <= 1) hits else hits
+            .filter { (it.bookKey + "#" + it.ordinal) !in tocIds }
+            .sortedByDescending { it.score / ln(index.bookSections(it.bookKey).toDouble() + 2.0) }
+        // ترجيح شكل السؤال بعد الترتيب العادي: قسم عنوانه «تعريف/معنى/حقيقة/بيان» بيطلع الأول،
+        // وباقي الصفوف بترتيبها — فمفيش صف بيتشال، الترتيب بس بيتغيّر.
+        val ordered = if (!wantsMeaning) ranked else
+            ranked.sortedWith(compareByDescending<SearchHit> { TITLE_MEANING.containsMatchIn(it.title) }
+                .thenByDescending { it.score / ln(index.bookSections(it.bookKey).toDouble() + 2.0) })
+        val out = ArrayList<Row>(minOf(limit, ordered.size))
+        for (h in ordered) {
             out.add(Row(h.bookKey, h.bookName, h.ordinal, h.title, h.snippet, h.score, h.matched))
             if (out.size >= limit) break
         }

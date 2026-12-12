@@ -1,0 +1,186 @@
+/*
+ * زاد المسلم — © 2026
+ * جميع الحقوق محفوظة لصاحب المشروع. الكود ده ملكه الشخصي، ومينسخش ولا يتوزع من غير إذنه.
+ */
+package com.zadmuslim.app2
+
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.io.File
+
+/**
+ * صفحة السورة — **الأثر مش الوجود**.
+ *
+ * | العنصر | testTag | المفروض يعمله |
+ * |---|---|---|
+ * | عنوان الفرع (والكارت) | `topicpage_branch_title_{i}` | `Nav.go("mushaf", pageOfAyah(surah, ayah))` |
+ * | نص آية الفرع | `topicpage_branch_ayah_{i}` | نفس الوجهة — الآية اللي في الفرع |
+ * | سطر المصدر | `topicpage_branch_src_{i}` | شاشة كتاب التفسير المسجّلة (`tafsirRoute`) |
+ * | صف آية في المصحف | `topicpage_ayah_{n}` | المصحف على الآية `n` |
+ * | التكبير | `topicpage_zoom_in` · `topicpage_zoom_out` | يغيّر النسبة بحدود [TopicPageLayout] |
+ * | صف الفهرس | `surahpages_row_{n}` | `Nav.go("topicPage", n)` |
+ *
+ * واللي **مش** بيتلمس (ديكور، متسجّل هنا عشان الجرد ما يبقاش ناقص): `topicpage_screen` ·
+ * `topicpage_title` · `topicpage_meta` · `topicpage_spine` · `topicpage_zoom_value` ·
+ * `topicpage_branch_ref_*` · `topicpage_branch_tafsir_*` · `topicpage_branch_nosource_*` ·
+ * `topicpage_ayahs_head` · `topicpage_ayah_num_*` · `topicpage_sources_head` · `topicpage_sources*` ·
+ * `topicpage_note_*` · `topicpage_loading` · `topicpage_empty` · `surahpages_screen` ·
+ * `surahpages_title` · `surahpages_meta`.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [33])
+class TopicPageTapsTest {
+
+    companion object { @org.junit.BeforeClass @JvmStatic fun noBackground() { Startup.auto = false } }
+
+    @get:Rule val rule = createAndroidComposeRule<MainActivity>()
+
+    @org.junit.Before fun dataReady() {
+        // الحالة مشتركة بين تستات الكلاس (Nav كائن واحد في الـJVM)، فبنبدأ من الصفر كل تست.
+        Nav.target = null
+        Nav.arg = 1
+        rule.waitUntil(10000) { Data.ready.value || Data.loadFailed.value }
+        assertTrue("content load failed", Data.ready.value)
+        CorpusImport.skipped = true
+    }
+
+    /** التصنيف الوحيد المسموح: كل testTag في الشاشة لازم يكون هنا، وإلا التست يفشل بالاسم. */
+    private val tappable = setOf(
+        "topicpage_branch_title_", "topicpage_branch_ayah_", "topicpage_branch_src_",
+        "topicpage_ayah_", "topicpage_zoom_in", "topicpage_zoom_out", "surahpages_row_",
+    )
+    private val decor = setOf(
+        "topicpage_screen", "topicpage_title", "topicpage_meta", "topicpage_spine", "topicpage_zoom_value",
+        "topicpage_branch_",
+        "topicpage_branch_ref_", "topicpage_branch_tafsir_", "topicpage_branch_nosource_",
+        "topicpage_ayahs_head", "topicpage_ayah_num_", "topicpage_sources_head", "topicpage_sources",
+        "topicpage_sources_", "topicpage_note_", "topicpage_loading", "topicpage_empty",
+        "surahpages_screen", "surahpages_title", "surahpages_meta",
+    )
+
+    private fun source(): String = File("src/main/java/com/zadmuslim/app2/TopicPageScreen.kt").readText()
+
+    /** البوابة اللي بتمنع الجرد من إنه يبقى قديم: عنصر جديد بلا تصنيف = فشل. */
+    @Test fun everyTestTagInTheScreenIsClassified() {
+        // بيلتقط الاتنين: `Modifier.testTag("…")` و`tag = "…"` (ZadType/ZadLargeTitle بيرسموا التاج جوّاهم).
+        val tags = Regex("""(?:testTag\(|subTag = |tag = )"([a-zA-Z_]+)""").findAll(source()).map { it.groupValues[1] }.toSet()
+        assertTrue("مفيش testTag اتقرا — العدّاد مش شايف حاجة", tags.isNotEmpty())
+        assertEquals("عناصر مش متصنّفة (بيتلمس ولا ديكور؟)", emptySet<String>(), tags - tappable - decor)
+        assertEquals("عناصر مصنّفة مش موجودة في الشاشة (جرد قديم)", emptySet<String>(), (tappable + decor) - tags)
+    }
+
+    /**
+     * القاعدة ٣: مفيش `maxLines` على أي نص محتوى — العنوان بيتكسّر على كام سطر ما يحتاج،
+     * والزحمة بتتحل بالأعمدة. القص بيبدأ من هنا، فمنعُه بيتقاس في المصدر مش بالإحساس.
+     */
+    @Test fun noContentTextIsCappedToAFixedNumberOfLines() {
+        // الشرط على الاستعمال في الكود (`maxLines =`) — كلمة في تعليق مش استعمال.
+        val hits = Regex("""maxLines\s*=""").findAll(source()).count()
+        assertEquals("الشاشة فيها maxLines — العنوان هيتقص", 0, hits)
+    }
+
+    /** كل كتب التفسير المشحونة ليها شاشة مسجّلة — مفيش مصدر بيودّي على شاشة مش موجودة. */
+    @Test fun everyTafsirRouteLandsOnARegisteredScreen() {
+        val ids = Registry.all().map { it.id }.toSet()
+        for (book in TopicPage.BOOKS) {
+            assertTrue("كتاب $book بيروح على شاشة مش مسجّلة: ${tafsirRoute(book)}", tafsirRoute(book) in ids)
+        }
+    }
+
+    /** الكارت بيفتح المصحف على آية الفرع نفسها. */
+    @Test fun aBranchCardOpensTheMushafAtItsAyah() {
+        openPageFromSurah()
+        val pg = TopicPageLoader.load(1)!!
+        val b = pg.branches.first()
+        val expected = zadcore.Mushaf.pageOfAyah(Data.quran, Data.pages, 1, b.ayah.n)
+        rule.onNodeWithTag("topicpage_branch_title_0", useUnmergedTree = true).performClick()
+        rule.waitForIdle()
+        assertEquals("مش فتح المصحف", "mushaf", Nav.target)
+        assertEquals("الصفحة مش صفحة آية الفرع", expected, Nav.arg)
+        // كاناري: لو الشاشة استعملت أول آية في الصفحة بدل آية الفرع، الأرقام هتفرق في السور الطويلة.
+        val wrong = zadcore.Mushaf.pageOfAyah(Data.quran, Data.pages, 1, 1)
+        assertTrue("العيّنة مش بتفرّق", expected != wrong || b.ayah.n == 1)
+    }
+
+    /** سطر المصدر بيفتح كتاب التفسير نفسه. */
+    @Test fun aSourceLineOpensItsTafsirBook() {
+        openPageFromSurah()
+        val pg = TopicPageLoader.load(1)!!
+        val b = pg.branches.first { it.hasSource }
+        val idx = pg.branches.indexOf(b)
+        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("topicpage_branch_src_$idx"))
+        rule.onNodeWithTag("topicpage_branch_src_$idx", useUnmergedTree = true).performClick()
+        rule.waitForIdle()
+        assertEquals("مش فتح كتاب التفسير", tafsirRoute(b.source!!.bookId), Nav.target)
+    }
+
+    /** صف الآية في المصحف بيفتح على الآية نفسها. */
+    @Test fun anAyahRowOpensTheMushafAtThatAyah() {
+        openPageFromSurah()
+        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("topicpage_ayah_3"))
+        rule.onNodeWithTag("topicpage_ayah_3", useUnmergedTree = true).performClick()
+        rule.waitForIdle()
+        assertEquals("mushaf", Nav.target)
+        assertEquals(zadcore.Mushaf.pageOfAyah(Data.quran, Data.pages, 1, 3), Nav.arg)
+    }
+
+    /** التكبير: بيزيد بخطوة، وبيقف على الحد الأعلى، وبيقلّ وبيقف على الحد الأدنى. */
+    @Test fun theZoomButtonsStepAndStopAtTheirBounds() {
+        openPageFromSurah()
+        val shown = rule.onNodeWithTag("topicpage_zoom_value").fetchSemanticsNode()
+            .config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString("") { it.text }
+        println("ZOOM_SHOWN=" + shown + " codes=" + shown.map { it.code })
+        assertEquals("النسبة المعروضة أول ما تفتح", TopicPageLayout.zoomLabel(1f), shown)
+        rule.onNodeWithTag("topicpage_zoom_in", useUnmergedTree = true).performClick()
+        rule.waitForIdle()
+        assertEquals(TopicPageLayout.zoomLabel(1.2f), zoomText())
+        repeat(5) { rule.onNodeWithTag("topicpage_zoom_in", useUnmergedTree = true).performClick() }
+        rule.waitForIdle()
+        assertEquals(TopicPageLayout.zoomLabel(TopicPageLayout.ZOOM_MAX), zoomText())
+        repeat(8) { rule.onNodeWithTag("topicpage_zoom_out", useUnmergedTree = true).performClick() }
+        rule.waitForIdle()
+        assertEquals(TopicPageLayout.zoomLabel(TopicPageLayout.ZOOM_MIN), zoomText())
+    }
+
+    /** الفهرس: الصف بيفتح صفحة السورة برقمها. */
+    @Test fun anIndexRowOpensThatSurahsPage() {
+        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_surahPages"))
+        rule.onNodeWithTag("home_surahPages").performClick()
+        rule.waitForIdle()
+        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("surahpages_row_114"))
+        rule.onNodeWithTag("surahpages_row_114").performClick()
+        rule.waitForIdle()
+        assertEquals("topicPage", Nav.target)
+        assertEquals(114, Nav.arg)
+    }
+
+    /** النسبة المعروضة — نص واحد من عقدة التاج، مش assert على الشجرة المدموجة. */
+    private fun zoomText(): String =
+        rule.onNodeWithTag("topicpage_zoom_value", useUnmergedTree = true).fetchSemanticsNode()
+            .config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString("") { it.text }
+
+    private fun openPageFromSurah() {
+        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_surah"))
+        rule.onNodeWithTag("home_surah").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("to_topicpage").performClick()
+        rule.waitForIdle()
+        // الصفحة بتقرا التفسير في الخلفية — بنستنى الرسم مش بنفترضه.
+        rule.waitUntil(20_000) {
+            rule.onAllNodesWithTag("topicpage_branch_title_0", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+}

@@ -135,6 +135,48 @@ class SurahMapTest {
         assertTrue("البقرة لازم يكون فيها أسباب نزول في الملف المشحون", n > 0)
     }
 
+    /** قرار ٠٧:٤٩ — `loose` إحالة بلا مقتطف، و`full`/`strict` مقتطف متحقق. */
+    @Test fun looseTafsirIsAReferenceNotAnExcerpt() {
+        val loose = topic(",\"verify\":\"loose\"")
+        val t1 = SurahMap.parse(json(block("\"محور\"", loose))).blocks[0].topics[0]
+        assertFalse("loose مش مقتطف متحقق", t1.tafsirVerified)
+        assertTrue("النص لسه في العقد — القرار في العرض", t1.tafsirText.isNotEmpty())
+        for (v in listOf("full", "strict")) {
+            val t = SurahMap.parse(json(block("\"محور\"", topic(",\"verify\":\"$v\"")))).blocks[0].topics[0]
+            assertTrue("$v لازم يبقى متحقق", t.tafsirVerified)
+        }
+    }
+
+    /** الملفات المشحونة: كل موضوع له `verify`، والـloose عددهم ٩١ ومش متحققين. */
+    @Test fun shippedMapsCarryAVerifyLevelForEveryTopic() {
+        var loose = 0
+        for (n in 1..114) {
+            val m = SurahMap.parse(File("src/main/assets/surah_maps/surah_map_%03d.json".format(n)).readText())
+            for (b in m.blocks) for (t in b.topics) {
+                if (!t.tafsirVerified) loose++
+                assertTrue("موضوع بلا مرجع تفسير في سورة $n", t.tafsirBookAr.isNotEmpty())
+            }
+        }
+        assertEquals("عدد مواضيع loose المسجّلة", 91, loose)
+    }
+
+    /** كل عنوان مرجعه جوّه نطاق موضوعه — مش آية من برّه النطاق (قرار ٠٨:٤٢). */
+    @Test fun shippedTitlesComeFromInsideTheirOwnRange() {
+        var checked = 0
+        for (n in 1..114) {
+            val m = SurahMap.parse(File("src/main/assets/surah_maps/surah_map_%03d.json".format(n)).readText())
+            for (b in m.blocks) for (t in b.topics) {
+                checked++
+                assertTrue("سورة $n: title فارغ", t.title.isNotBlank())
+                assertTrue(
+                    "سورة $n ${t.from}-${t.to}: src_ayah ${t.srcAyah} برّه نطاق الموضوع",
+                    t.srcAyah in t.from..t.to,
+                )
+            }
+        }
+        assertEquals("عدد المواضيع المشحونة", 1063, checked)
+    }
+
     /** الحركة بتتخطى لما النظام يطلب تقليل الحركة — دي مش اختيارية. */
     @Test fun motionIsSkippedWhenTheSystemAsksForReducedMotion() {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()

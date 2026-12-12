@@ -332,14 +332,20 @@ object DesignTokens {
     /** حشو الغلاف الداخلي كنسبة من عرضه. */
     const val COVER_PAD_FRAC = 0.10f
     /** كعب الكتاب على اليمين كنسبة من العرض. */
-    const val COVER_SPINE_FRAC = 0.075f
+    const val COVER_SPINE_FRAC = 0.085f
     /** الإطار الذهبي الخارجي والداخلي كنسبة من العرض. */
     const val COVER_FRAME_FRAC = 0.055f
     const val COVER_FRAME2_FRAC = 0.078f
     /** نصف قطر قوس الركن. */
     const val COVER_CORNER_FRAC = 0.045f
     /** أول سطر في الغلاف (العنوان) كنسبة من الارتفاع. */
-    const val COVER_TITLE_TOP_FRAC = 0.13f
+    /**
+     * بداية كتلة النص كنسبة من العرض — تحت شريط الزخرفة العلوي (٠٫١٥٠ من الارتفاع = ٠٫٢٢٧ من العرض)
+     * مش فوقه: الشريط بقى مصبوغ، والنص مش بيركب على صبغة.
+     */
+    const val COVER_TITLE_TOP_FRAC = 0.22f
+    /** حد كتلة النص من تحت — فوق شريط الزخرفة السفلي، فالسنة بتقعد فوق الشريط مش جواه. */
+    const val COVER_TEXT_BOTTOM_FRAC = 0.245f
     /** أقصى سطور للعنوان على غلاف صغير / مكبّر. */
     const val COVER_TITLE_LINES = 4
     const val COVER_TITLE_LINES_BIG = 4
@@ -365,35 +371,104 @@ object DesignTokens {
      * عدد درجات الورقة داخل العلم الواحد. العلم بيفضل هو اللون، والدرجة بتفرّق الكتاب عن اللي جواه:
      * ٢٤ كتاب حديث بلون واحد كانوا ٨٩٪ بكسلات متطابقة، والقراءة كانت الوسيلة الوحيدة للتفريق.
      */
-    const val COVER_TONE_STEPS = 8
+    // ===== قوس الصبغة لكل علم =====
+    /**
+     * الصبغة مش محصورة جوه العلم: العلم بياخد قوس على ٣٦٠° بعرض نسبة كتبه (١ كتاب ≈ ٢٫٩°)،
+     * والكتاب بياخد صبغته من خانته جوه القوس. النتيجة: أكبر خانة ٣٠° ≈ ١٠ كتب (٨٪) مش ٥١ كتاب.
+     * التمييز بين العلوم باقي في الشيب (بيفضل بصبغة العلم) والزخرفة والدرجة.
+     */
+    const val COVER_ARC_SUNNA_START = 339.6f
+    const val COVER_ARC_SUNNA_W = 92.9f
+    const val COVER_ARC_LUGHA_START = 72.5f
+    const val COVER_ARC_LUGHA_W = 5.8f
+    const val COVER_ARC_TIBB_START = 78.2f
+    const val COVER_ARC_TIBB_W = 14.5f
+    const val COVER_ARC_TAFSIR_START = 92.8f
+    const val COVER_ARC_TAFSIR_W = 29.0f
+    const val COVER_ARC_AQIDA_START = 121.8f
+    const val COVER_ARC_AQIDA_W = 5.8f
+    const val COVER_ARC_FIQH_START = 127.5f
+    const val COVER_ARC_FIQH_W = 40.6f
+    const val COVER_ARC_SOUL_START = 168.2f
+    const val COVER_ARC_SOUL_W = 31.9f
+    const val COVER_ARC_IBNQY_START = 200.1f
+    const val COVER_ARC_IBNQY_W = 116.1f
+    const val COVER_ARC_SIRA_START = 316.1f
+    const val COVER_ARC_SIRA_W = 17.4f
+    const val COVER_ARC_HIST_START = 333.5f
+    const val COVER_ARC_HIST_W = 5.8f
+    const val COVER_ARC_LEGACY_START = 339.6f
+    const val COVER_ARC_LEGACY_W = 92.9f
+    const val COVER_TONE_STEPS = 12
     /** درجة اختلاف اللون بين درجة واللي بعدها — العيلة واحدة، والفرق باين من غير مقارنة. */
     const val COVER_TONE_HUE_STEP = 3f
     /** تشبع وإضاءة درجات الورقة في الوضع الفاتح. الفرق بين درجة واللي بعدها ≥ ٨/٢٥٥ في قناة واحدة. */
-    val COVER_TONE_S = floatArrayOf(0.45f, 0.46f, 0.47f, 0.48f, 0.49f, 0.50f, 0.51f, 0.52f)
-    val COVER_TONE_L = floatArrayOf(0.945f, 0.912f, 0.879f, 0.846f, 0.813f, 0.780f, 0.747f, 0.714f)
-    /** درجات الورقة في الوضع الغامق — نفس السلّم مقلوب، والفرق محسوس زي الفاتح. */
-    val COVER_TONE_DARK_S = floatArrayOf(0.16f, 0.17f, 0.18f, 0.19f, 0.20f, 0.21f, 0.22f, 0.23f)
-    val COVER_TONE_DARK_L = floatArrayOf(0.205f, 0.190f, 0.175f, 0.160f, 0.145f, 0.130f, 0.115f, 0.100f)
+    val COVER_TONE_S = floatArrayOf(0.42f, 0.433f, 0.446f, 0.459f, 0.472f, 0.485f,
+        0.498f, 0.511f, 0.524f, 0.537f, 0.550f, 0.563f)
+    val COVER_TONE_L = floatArrayOf(0.975f, 0.950f, 0.925f, 0.900f, 0.875f, 0.850f,
+        0.825f, 0.800f, 0.775f, 0.750f, 0.725f, 0.700f)
     /**
-     * ترتيب الدرجات في الشبكة: الجار بياخد درجة بعيدة بأربع خطوات مش اللي بعدها،
+     * درجات الورقة في الوضع الغامق. السلّم الغامق مضغوط بطبيعته: ١٢ درجة جوه نطاق ضيّق
+     * بيفضلوا ٣/٢٥٥ متباعدين، فالسلّم هنا وسّع (إضاءة ٠٫٣٢ ← ٠٫٠٩ وتشبع ٠٫١٢ ← ٠٫٥٠)
+     * لحد ما الجارين يبقوا ≥ ٦/٢٥٥ — والتكملة بتيجي من شريط الزخرفة.
+     */
+    val COVER_TONE_DARK_S = floatArrayOf(0.12f, 0.1545f, 0.1891f, 0.2236f, 0.2582f, 0.2927f,
+        0.3273f, 0.3618f, 0.3964f, 0.4309f, 0.4655f, 0.5f)
+    val COVER_TONE_DARK_L = floatArrayOf(0.32f, 0.2991f, 0.2782f, 0.2573f, 0.2364f, 0.2155f,
+        0.1945f, 0.1736f, 0.1527f, 0.1318f, 0.1109f, 0.09f)
+    /**
+     * ترتيب الدرجات في الشبكة: الجار بياخد درجة بعيدة **٦ خطوات** مش اللي بعدها،
      * فالفرق بين الجيران بيتشاف من أول نظرة (مقيس: أدنى فرق بين جيران ≥ ١٨٪ من البكسلات).
      */
-    val COVER_TONE_ORDER = intArrayOf(0, 4, 1, 5, 2, 6, 3, 7)
+    val COVER_TONE_ORDER = intArrayOf(0, 6, 1, 7, 2, 8, 3, 9, 4, 10, 5, 11)
     /**
      * عنوان أطول من كده بينزل درجة خط واحدة (CAPTION بدل TITLE) عشان يدخل في أربع سطور
      * بلا قطع — مقيس على الكتالوج المشحون.
      */
     const val COVER_LONG_TITLE_CHARS = 34
 
-    /** عدد الزخارف. كل كتاب بياخد واحدة، ودرجة × زخرفة = ٦٤ تركيبة، فمفيش كتابين متطابقين. */
-    const val COVER_ORNAMENTS = 8
+    /**
+     * استثناءات زخرفة بالكتاب (مفتاح الكتاب ← رقم الزخرفة). مش تصميم، ده إصلاح موضعي:
+     * الكتابين دول كانوا جنب جارهم في الشبكة بنفس الزخرفة ودرجة قريبة، والوضع الغامق مايفرّقهمش
+     * (٣٫٤٪ و٥٫٦٪ بكسلات). بدّلنا زخرفة واحد من كل زوج فبقى الفرق ٩٠٪+ في الوضعين.
+     */
+    val COVER_ORNA_FIX = mapOf("oja" to 0, "x037" to 6)
+
+    /** حزم الكعب: ٣ حزم ذهبية بتحوّل المستطيل لمجلد. */
+    val COVER_SPINE_BAND_AT = floatArrayOf(0.20f, 0.50f, 0.80f)
+    /** طاقية الرأس والذيل: شريط بلون الكعب أعلى وأسفل الصفحة. */
+    const val COVER_CAP_FRAC = 0.026f
+    /** حافة الأوراق على الشمال: خطوط رقيقة بتقول «كتاب» مش «مربع». */
+    const val COVER_PAGE_EDGE_LINES = 3
+    const val COVER_PAGE_EDGE_FRAC = 0.012f
+    const val COVER_PAGE_EDGE_ALPHA = 0.28f
+    /** ظل خفيف تحت الغلاف. */
+    const val COVER_SHADOW_DP = 6f
+    /** الاسم الصريح لما الكتالوج مايعرفش المؤلف — مش اسم مخترع ومش سطر فاضي. */
+    const val COVER_AUTHOR_FALLBACK = "مؤلف غير معروف"
+    /** على ٤٨dp المؤلف بيتعرض بس لو اسمه قصير كفاية — وإلا بيختفي بالكامل بلا قصّ. */
+    const val COVER_COMPACT_AUTHOR_MAX_CHARS = 14
+    /** عدد الزخارف. كل كتاب بياخد واحدة، ودرجة × زخرفة = ١٢٠ تركيبة، فمفيش كتابين متطابقين. */
+    const val COVER_ORNAMENTS = 10
     /** حدود شريطي الزخرفة كنسبة من ارتفاع الغلاف: فوق العنوان وتحت السنة — الزخرفة متلمسش النص. */
     const val COVER_ORNA_TOP0 = 0.062f
-    const val COVER_ORNA_TOP1 = 0.104f
-    const val COVER_ORNA_BOT0 = 0.896f
+    const val COVER_ORNA_TOP1 = 0.150f
+    const val COVER_ORNA_BOT0 = 0.850f
     const val COVER_ORNA_BOT1 = 0.938f
     /** صبغة الزخرفة: ذهب العلم على ورقته. */
     const val COVER_ORNA_ALPHA = 0.95f
+    /**
+     * الشريطان بيتصبغوا بلون مشتق من رقم الزخرفة (درجة من نفس السلّم) مش يتخطّطوا بس:
+     * بشريطين مساحتهم ~١٨٪ من الغلاف، أى كتابين بدرجة ورق متساوية لسه بينهم ≥ ١٨٪ بكسلات مختلفة.
+     */
+    const val COVER_ORNA_BAND_HUE_STEP = 2f
+    /**
+     * شريط الزخرفة في الوضع الغامق بيمشي على سلّم إضاءة خاص بيه (٠٫٤٦ ← ٠٫١٣) مش على سلّم
+     * الورق: الورق الغامق مايقدرش يفرّق ١٢ درجة، فالشريط هو اللي شايل الفرق.
+     */
+    val COVER_ORNA_BAND_DARK_L = floatArrayOf(0.46f, 0.4233f, 0.3867f, 0.35f, 0.3133f,
+        0.2767f, 0.24f, 0.2033f, 0.1667f, 0.13f)
+    const val COVER_ORNA_BAND_DARK_S = 0.30f
 
     /** أدنى تباين مقبول بين حبر الغلاف وورقته — حد النص الصغير، ومقيس في BookCoverTest. */
     const val COVER_INK_MIN_CONTRAST = 4.5f

@@ -143,7 +143,7 @@ private fun copyText(ctx: Context, text: String) {
     }
 }
 
-private fun shareText(ctx: Context, id: String, text: String) {
+internal fun shareText(ctx: Context, id: String, text: String) {
     Guard.safe("cs-share", Unit) {
         val i = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
         ctx.startActivity(Intent.createChooser(i, id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -255,23 +255,13 @@ fun ContentScreen(id: String) {
             Modifier.fillMaxWidth().padding(horizontal = Pad.s6, vertical = dpx(ZadIdentity.space(0))),
             horizontalArrangement = Arrangement.spacedBy(dpx(ZadIdentity.space(0)))
         ) {
-            ZadTextButton(onClick = { book = !book; Reader.setBookmark(id, book) }, modifier = Modifier.testTag("cs_book")) {
-                Text(if (book) "★" else "☆", color = ink, fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.TITLE)))
-            }
-            ZadTextButton(onClick = { font = Reader.bigger(font) }, modifier = Modifier.testTag("cs_font_up")) {
-                Text("A+", color = ink, fontSize = Type.body)
-            }
-            ZadTextButton(onClick = { font = Reader.smaller(font) }, modifier = Modifier.testTag("cs_font_dn")) {
-                Text("A−", color = ink, fontSize = Type.body)
-            }
+            // النجمة وحجم الخط والمشاركة اتنقلوا لـReaderToolbar (الصف التالت) عشان القارئ الأساسي
+            // يبقى فيهم نفس الأزرار. التاجات زي ما هي: "cs" + "_book" / "_font_up" / "_font_dn" / "_share".
             ZadTextButton(onClick = { night = !night; Reader.setNight(night) }, modifier = Modifier.testTag("cs_night")) {
                 Text("ليلى", color = ink, fontSize = Type.body)
             }
             ZadTextButton(onClick = { copyText(ctx, body) }, modifier = Modifier.testTag("cs_copy")) {
                 Text("نسخ", color = ink, fontSize = Type.body)
-            }
-            ZadTextButton(onClick = { shareText(ctx, id, body) }, modifier = Modifier.testTag("cs_share")) {
-                Text("مشاركة", color = ink, fontSize = Type.body)
             }
         }
         ReaderToolbar(
@@ -285,6 +275,11 @@ fun ContentScreen(id: String) {
             paper = ToolToggle(paper) { paper = it },
             ink = ToolToggle(inkMode) { inkMode = it },
             lock = ToolToggle(lockOn) { lockOn = it; BiometricLock.setEnabled(it); SecureScreen.apply(ctx, it) },
+            font = font,
+            onFontUp = { font = Reader.bigger(font) },
+            onFontDown = { font = Reader.smaller(font) },
+            book = ToolToggle(book) { book = it; Reader.setBookmark(id, it) },
+            onShare = { shareText(ctx, id, body) },
             speaking = speaker.state == Speaker.State.SPEAKING,
             onSpeak = {
                 if (speaker.state == Speaker.State.SPEAKING) speaker.stop()

@@ -36,14 +36,25 @@ object KPlaceContent {
     /** المحتوى مفهرس بالـ`id` — الربط مع `places_all.js` بالمفتاح، مش بالاسم. */
     fun byId(): Map<String, PlaceContent> {
         cache?.let { return it }
-        val m = parse(Assets.placeContent).associateBy { it.id }
+        // **مفيش سكوت عن تكرار:** `associateBy` كان بياخد الأخير بهدوء، فمحتوى مكان يظهر لمكان تاني.
+        // بناخد الأول، وبنسمّي المكرر عشان التست والجرد يشوفوه.
+        val m = LinkedHashMap<String, PlaceContent>()
+        val dup = ArrayList<String>()
+        for (row in parse(Assets.placeContent)) {
+            if (m.containsKey(row.id)) dup.add(row.id) else m[row.id] = row
+        }
+        duplicates = dup
         cache = m
         return m
     }
 
+    /** معرّفات اتكررت في الأصل — فاضية معناها مفيش تكرار. */
+    @Volatile var duplicates: List<String> = emptyList()
+        private set
+
     fun of(key: String): PlaceContent? = byId()[key]
 
-    fun resetForTest() { cache = null }
+    fun resetForTest() { cache = null; duplicates = emptyList() }
 
     fun parse(text: String): List<PlaceContent> {
         if (text.isBlank()) return emptyList()

@@ -3,6 +3,16 @@
  "name": "البلد",
  "ayah_count": 20,
  "revelation": "مكية",
+ "axis": {
+  "title": "وَمَآ أَدۡرَىٰكَ مَا ٱلۡعَقَبَةُ",
+  "range": [
+   12,
+   20
+  ],
+  "src_ayah": 12,
+  "book": "saadi",
+  "span": "90:12-20"
+ },
  "source": {
   "quran": "quran.js — KFGQPC Hafs V3.0",
   "names": "quran.js (sha256 6bf164744a6d1c0863e873d53d1d103fc8f9cfc5284d37f63e79f2f6fcca60a1)"
@@ -18,7 +28,7 @@
    "topics": [
     {
      "id": "t1",
-     "title": "أُقۡسِمُ بِهَٰذَا ٱلۡبَلَدِ",
+     "title": "لَآ أُقۡسِمُ بِهَٰذَا ٱلۡبَلَدِ",
      "src_ayah": 1,
      "range": [
       1,

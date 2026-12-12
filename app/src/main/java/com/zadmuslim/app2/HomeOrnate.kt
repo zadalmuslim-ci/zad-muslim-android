@@ -147,6 +147,7 @@ fun HomeOrnateScreen(modifier: Modifier = Modifier) {
             item(key = "now") { OrnateNowLine(now) }
             item(key = "times") { OrnateTimesRow(times, next?.first) }
             item(key = "cards") { OrnateCards() }
+            item(key = "feelings") { OrnateFeelingsRow() }
             // 2026-12-12: تحت التلات كروت وفوق كارت الموقع. مفيش موضع ⇒ مفيش عنصر.
             val resume = ornateResume()
             if (resume != null) {
@@ -505,6 +506,51 @@ private fun OrnateTimeGlyph(isSun: Boolean, highlight: Boolean) {
 }
 
 // ---------------------------------------------------------------- الكروت
+
+/**
+ * مدخل «إنت حاسس بإيه؟» على الرئيسية المعتمدة — نفس شكل سطر «متابعة القراءة»: حد ذهبي، ماسة،
+ * وسطرين. اللمس بيروح لشاشة `feelings` المسجّلة، والتاج `home_feelings` هو نفسه اللي بيتولّد
+ * في التخطيطات التانية، فالتست بيلاقي المدخل في كل تخطيط.
+ */
+@Composable
+private fun OrnateFeelingsRow() {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = dpx(DesignTokens.SPACE[3].toFloat()))
+            .border(dpx(DesignTokens.HAIRLINE_DP), GOLD.copy(alpha = 0.55f), RoundedCornerShape(dpx(8f)))
+            .zadClickable { Nav.go("feelings", 1) }
+            .padding(horizontal = dpx(DesignTokens.SPACE[3].toFloat()), vertical = dpx(DesignTokens.SPACE[3].toFloat()))
+            .testTag("home_feelings"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        OrnateRule(Modifier.width(dpx(DesignTokens.SPACE[5].toFloat())), diamondAtStart = true)
+        Column(Modifier.padding(horizontal = dpx(DesignTokens.SPACE[1].toFloat()))) {
+            Text(
+                "إنت حاسس بإيه؟",
+                color = GOLD_LIGHT,
+                fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.BODY)),
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                softWrap = false,
+            )
+            Text(
+                "آية وحديث ودعاء لحالتك، بمصدرهم",
+                color = CREAM.copy(alpha = 0.7f),
+                fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.CAPTION)),
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
+        Spacer(Modifier.weight(1f))
+        Canvas(Modifier.size(dpx(DesignTokens.SPACE[3].toFloat()))) {
+            val c = Offset(size.width / 2, size.height / 2)
+            val r = size.minDimension / 2
+            val path = Path().apply { moveTo(c.x, c.y - r); lineTo(c.x + r, c.y); lineTo(c.x, c.y + r); lineTo(c.x - r, c.y); close() }
+            drawPath(path, GOLD_LIGHT)
+        }
+    }
+}
 
 @Composable
 private fun OrnateCards() {

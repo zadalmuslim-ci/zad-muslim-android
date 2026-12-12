@@ -20,7 +20,7 @@ MAGIC = 0x314B505A
 HEADER = 40
 SALT = b'zad-muslim-kek-v1'
 INFO = b'content-dek'
-PIN = '0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad4'
+PIN = '96b3e0aa7fe0a2378832533440106476b2b16da9252904899b17f1a2ab199444'
 LZ = None  # built per pack: LZMA2 with dict = chunk size
 TASH = re.compile('[\u064B-\u0652\u0670\u0640]')
 ARAB = re.compile('[\u0621-\u064A]')

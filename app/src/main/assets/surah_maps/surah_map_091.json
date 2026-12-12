@@ -3,6 +3,16 @@
  "name": "الشمس",
  "ayah_count": 15,
  "revelation": "مكية",
+ "axis": {
+  "title": "وَٱلشَّمۡسِ وَضُحَىٰهَا",
+  "range": [
+   1,
+   9
+  ],
+  "src_ayah": 1,
+  "book": "kath",
+  "span": "91:1-9"
+ },
  "source": {
   "quran": "quran.js — KFGQPC Hafs V3.0",
   "names": "quran.js (sha256 6bf164744a6d1c0863e873d53d1d103fc8f9cfc5284d37f63e79f2f6fcca60a1)"

@@ -1370,6 +1370,8 @@ def build(base):
     # 2026-12-11 (red team): G90 وG92 كانوا N/A على الشجرة المصنوعة، فما كانش ينفع يبقى لهم كاناري.
     # لازم قبل الـhub: الـhub بيقرا أسماء الموديولات ويوصلها، فلو اتكتبوا بعده يبقوا يتامى (G79).
     _plant_fonts(base)
+    # 2026-12-12: G144 — محتوى صفحة السورة المصغّر (مصحف · خرائط · تفاسير · أسماء كتب · أرقام معلنة).
+    _plant_topic_pages(base)
     _plant_oem(base)
     _plant_wiring_hub(base)
     # 2026-12-11: G82/G83 — مراجع بصرية + جدول مواصفات على شجرة الاختبار
@@ -1576,6 +1578,67 @@ def _plant_wiring_hub(root):
     _plant_file(root, "app/src/main/java/pkg/WiringHub.kt", body)
 
 
+
+def _plant_topic_pages(root, fault=None):
+    """G144: نسخة مصغّرة من محتوى صفحة السورة (١١٤ سورة × ٣ آيات) في الشجرة المصنوعة.
+
+    البوابة بتقرا المحتوى المشحون الحقيقي، فالشجرة المصنوعة مالهاش محتوى ⇒ البوابة كانت هتبقى
+    «غير مقيسة» وما ينفعش يبقى ليها كاناري. الدالة دي بتزرع نفس الشكل اللي البوابة بتقيسه:
+    مصحف · خرائط سور · تفاسير · أسماء كتب في Tafsir.kt · أرقام المحتوى في TOPIC_PAGES_BASELINE.tsv.
+    [fault] بيزرع العطل اللي البوابة لازم تمسكه: عنوان مخترع · صفر تفسير · خريطة ناقصة.
+    """
+    import json as _j
+    assets = os.path.join(root, "app", "src", "main", "assets")
+    maps = os.path.join(assets, "surah_maps")
+    vol = os.path.join(assets, "vol", "data")
+    os.makedirs(maps, exist_ok=True)
+    os.makedirs(vol, exist_ok=True)
+
+    surahs = []
+    taf = {"muyassar": {}, "mokhtasar": {}, "jalalayn": {}}
+    total = 0
+    for n in range(1, 115):
+        verses = ["الآية رقم %d من سورة %d" % (a, n) for a in range(1, 4)]
+        declared = 99 if (fault == "total_mismatch" and n == 3) else len(verses)
+        surahs.append({"n": n, "name": "سورة %d" % n, "type": "مكية", "total": declared, "v": verses})
+        total += len(verses)
+        for a in range(1, 4):
+            for b in taf:
+                taf[b]["%d:%d" % (n, a)] = "نص %s للآية %d من سورة %d" % (b, a, n)
+        if fault == "missing_map" and n == 114:
+            # الخريطة اللي زرعها build() لازم تتشال، وإلا العطل مش موجود أصلًا
+            _old = os.path.join(root, "app", "src", "main", "assets", "surah_maps", "surah_map_114.json")
+            if os.path.isfile(_old):
+                os.remove(_old)
+            continue
+        title = " ".join(verses[0].split(" ")[:3])
+        smap = {
+            "surah": n, "name": "سورة %d" % n, "ayah_count": len(verses), "revelation": "مكية",
+            "blocks": [{"id": "b1", "title": None, "range": [1, len(verses)],
+                        "topics": [{"id": "t1", "title": title, "src_ayah": 1, "range": [1, len(verses)],
+                                    "tafsir": {"book": "kath", "book_ar": "ابن كثير", "span": "%d:1-3" % n,
+                                               "text": "نص مشحون"}}]}],
+        }
+        _plant_file(root, os.path.join("app", "src", "main", "assets", "surah_maps",
+                                       "surah_map_%03d.json" % n), _j.dumps(smap, ensure_ascii=False))
+
+    _plant_file(root, os.path.join("app", "src", "main", "assets", "quran.js"),
+                "/* fixture */\nDB.quran=" + _j.dumps(surahs, ensure_ascii=False) + ";\n")
+    for b, m in taf.items():
+        body = "{}" if fault == "no_tafsir" else _j.dumps(m, ensure_ascii=False)
+        _plant_file(root, os.path.join("app", "src", "main", "assets", "vol", "data", "tafsir_%s.js" % b),
+                    "DB.tafsir_%s=%s;\n" % (b, body))
+    _plant_file(root, "app/src/main/java/pkg/Tafsir.kt", """package pkg
+
+object Tafsir {
+    private val titles = mapOf("muyassar" to "التفسير الميسر", "mokhtasar" to "المختصر في التفسير",
+        "jalalayn" to "تفسير الجلالين", "baghawi" to "معالم التنزيل", "sadi_qenc" to "تيسير الكريم الرحمن")
+    fun title(id: String): String = titles[id] ?: id
+}
+""")
+    _plant_file(root, os.path.join("tools", "TOPIC_PAGES_BASELINE.tsv"),
+                "surahs\t114\nayahs\t%d\n" % total)
+
 def _plant_bad_pack(root):
     """باك صغير فيه مدخل نصّه رسالة 404 — العيب اللي G50 موجود عشانه، مزروع في شجرة الاختبار."""
     import importlib.util
@@ -1696,7 +1759,10 @@ def selftest():
     for gid, fname, text in _cases:
         b2 = tempfile.mkdtemp(); build(b2)
         override = None
-        if fname == "__pack__":
+        if fname == "__topicpages__":
+            # 2026-12-12: كاناري G144 — بيعيد زرع محتوى صفحة السورة بعطل واحد.
+            _plant_topic_pages(b2, text)
+        elif fname == "__pack__":
             _plant_bad_pack(b2)
         elif fname == "__shadow__":
             _plant_shadow(b2)
@@ -4257,7 +4323,7 @@ CANARY["G41"].append(("SelfRepairM6.kt", _M6 + "\nobject CanaryBadOrder {\n"
 CERTPOLICY_FIXTURE = """package com.zadmuslim.app2
 
 object CertPolicy {
-    const val EXPECTED_CERT_SHA256 = "0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad4"
+    const val EXPECTED_CERT_SHA256 = "96b3e0aa7fe0a2378832533440106476b2b16da9252904899b17f1a2ab199444"
 }
 """
 
@@ -5688,7 +5754,16 @@ def G97(root):
         return False, "أزرار ميتة (" + str(len(dead)) + "): " + ", ".join(dead[:8])
     if rows_without_handler:
         return False, "صفوف من غير فعل: " + ", ".join(sorted(set(rows_without_handler))[:6])
-    return True, str(files) + " ملف · صفر onClick فاضي · صفر صف بلا فعل"
+    # 2026-12-12 (قرار main): عدّادات التنقّل في سطر G97 نفسه — رقم واحد بمرجع واحد.
+    # العدّاد بيفصل في النتيجة: زر بـ`onClick = { }` على سطر واحد كان بيعدّي من فحص G97 القديم
+    # (الـregex بتاعه كان بيطلب `{}` في آخر السطر). الرقم بقى شرط، مش زينة في السطر.
+    _c = _nav.counts(root)
+    _head = "%d ملف · نداءات=%d · فاضي=%d" % (files, _c["calls"], _c["empty"])
+    if _c["empty"]:
+        return False, _head + " — أزرار بـonClick فاضي: " + " · ".join(_c["empty_sites"][:6])
+    if _c["dead"]:
+        return False, _head + " — هدف تنقّل مش مسجّل: " + " · ".join(_c["dead_sites"][:6])
+    return True, _head + " · صفر صف بلا فعل"
 
 
 GATES.append(("G97", "صفر زر ميت", G97))
@@ -5882,7 +5957,9 @@ def G101(root):
     missing = []
     for part, fname, needle in rows:
         fp = by_name.get(fname)
-        if not fp or needle not in rd(fp):
+        # 2026-12-12: البحث في الكود **بلا تعليقات**. قبل كده سطر تعليق بيذكر الـneedle كان بيرضّي
+        # البوابة (ZadKnowledgeMap.kt:106 فيه `drawPath` في تعليق). النeedle بيتقاس على تنفيذ.
+        if not fp or needle not in code_only(rd(fp)):
             missing.append(part + "(" + fname + ")")
     stray = []
     for f in kt_files(root):
@@ -7202,6 +7279,10 @@ def _g143(root):
 
 
 GATES.append(("G143", "صفر ملف فاضي/تالف في الأصول (٠ بايت أو بصمة مختلفة)", _g143))
+
+# ===== عدّادات التنقّل (2026-12-12 · قرار main): G160 اتشالت كاسم، والعدّادات دخلت سطر G97 =====
+# المصدر واحد: tools/gate_nav_targets.py (دالة counts). مفيش بوابة بتعيد الحساب.
+import gate_nav_targets as _nav
 # كاناري G141: كتالوج مزيف باسم تاني ⇒ البوابة لازم تحمر.
 CANARY["G141"] = ("__files__", [("app/src/main/java/com/zadmuslim/app2/ThemeCatalogueFake.kt", """package com.zadmuslim.app2
 
@@ -7217,6 +7298,14 @@ CANARY["G134"] = ("__files__", [
 ])
 CANARY["G137"] = ("__edit__", [("tools/IDX_PARTS_BASELINE.tsv",
                                "count\tout_of_range\t586", "count\tout_of_range\t100")])
+
+import gate_topic_pages as _gtp
+GATES.append(("G144", "صفحة السورة: ١١٤/١١٤ بآياتها وتفسيرها بمصدره و٤–٦ أفرع", _gtp.gate_topic_pages))
+# صفر تفسير مشحون ⇒ كل فرع بلا مصدر ⇒ FAIL · خريطة سورة ناقصة ⇒ ١١٣ من ١١٤ ⇒ FAIL ·
+# عدد آيات السورة مش مطابق لآياتها في المصحف ⇒ FAIL. (سطر واحد مقصود: G108 بيقرا
+# `("اسم", "نص")` اللي في أول سطر بـ٤ مسافات كأنه تسجيل بوابة، فالشكل ده مش بيتلخبط.)
+CANARY["G144"] = [("__topicpages__", "no_tafsir"), ("__topicpages__", "missing_map"), ("__topicpages__", "total_mismatch")]
+
 
 if __name__ == "__main__":
     _args = sys.argv[1:]

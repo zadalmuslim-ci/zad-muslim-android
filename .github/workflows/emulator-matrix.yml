@@ -55,7 +55,7 @@ jobs:
       API_LEVEL: ${{ matrix.api }}
       ARCH: ${{ matrix.arch }}
       # بصمة شهادة مفتاح الإصدار — منها بيتولّد KEK مؤقت لإعادة لف keys.bin (الباكات ما بتتغيّرش).
-      RELEASE_CERT_PIN: 0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad4
+      RELEASE_CERT_PIN: 96b3e0aa7fe0a2378832533440106476b2b16da9252904899b17f1a2ab199444
     steps:
       - uses: actions/checkout@v4
         with:

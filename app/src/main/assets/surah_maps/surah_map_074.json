@@ -3,6 +3,16 @@
  "name": "المدثر",
  "ayah_count": 56,
  "revelation": "مكية",
+ "axis": {
+  "title": "قَالُواْ لَمۡ نَكُ مِنَ ٱلۡمُصَلِّينَ",
+  "range": [
+   43,
+   50
+  ],
+  "src_ayah": 43,
+  "book": "bagh",
+  "span": "74:43-50"
+ },
  "source": {
   "quran": "quran.js — KFGQPC Hafs V3.0",
   "names": "quran.js (sha256 6bf164744a6d1c0863e873d53d1d103fc8f9cfc5284d37f63e79f2f6fcca60a1)"
@@ -106,7 +116,7 @@
    "topics": [
     {
      "id": "t1",
-     "title": "يَطۡمَعُ أَنۡ أَزِيدَ",
+     "title": "ثُمَّ يَطۡمَعُ أَنۡ أَزِيدَ",
      "src_ayah": 15,
      "range": [
       15,
@@ -138,7 +148,7 @@
     },
     {
      "id": "t2",
-     "title": "أَدۡبَرَ وَٱسۡتَكۡبَرَ",
+     "title": "ثُمَّ أَدۡبَرَ وَٱسۡتَكۡبَرَ",
      "src_ayah": 23,
      "range": [
       23,

@@ -106,11 +106,13 @@ fun WordTapText(
     textAlign: TextAlign,
     modifier: Modifier = Modifier,
     tag: String? = null,
+    /** الشكل المعروض لو مختلف عن [text] (سطر متظلَّل). المواضع بتتحسب على [text] في الحالتين. */
+    annotated: androidx.compose.ui.text.AnnotatedString? = null,
     onWord: (String) -> Unit,
 ) {
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     Text(
-        text = text,
+        text = annotated ?: androidx.compose.ui.text.AnnotatedString(text),
         color = color,
         fontFamily = fontFamily,
         fontSize = fontSize,

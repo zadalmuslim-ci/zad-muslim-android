@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = os.path.join(ROOT, "app/src/main/assets")
 TOOLS = os.path.join(ROOT, "tools")
 PACKS = ("fatawa_plain", "oi_new6")
-PIN = "0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad4"
+PIN = "96b3e0aa7fe0a2378832533440106476b2b16da9252904899b17f1a2ab199444"
 # مسارات الباك مش من جهاز واحد: كل مسار بيتقرأ من البيئة ويرجع لمساره جوه المشروع،
 # فالسكربت بيشتغل على أى ماكينة ومن غير /downloads. مقيس 2026-12-10: الـCI وقع على
 # PermissionError: /downloads لأن المسار كان مكتوب بالإيد.

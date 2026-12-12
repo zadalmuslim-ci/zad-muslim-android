@@ -36,7 +36,7 @@ class UiTest {
     @Test fun everyRegisteredScreenOpens() {
         if (System.getProperty("openSabotage") != null) Registry.extra.add(ScreenDef("sabotage_missing", "x", { "ZZZ_not_there" }) { androidx.compose.material3.Text("y") })
         val only = System.getProperty("openOne")?.split(",")?.filter { it.isNotBlank() }?.toSet()
-        val defs = (Registry.all() + Registry.extra.toList()).filter { only == null || it.id in only }
+        val defs = (Registry.all() + Registry.extra.toList()).filter { only == null || it.id in only }.filter { it.id !in Registry.HOME_HIDDEN }
         var ok = 0; val failed = ArrayList<String>()
         for (d in defs) {
             try {
@@ -101,7 +101,7 @@ class UiTest {
     }
 
     private fun openRange(from: Int, to: Int) {
-        val defs = Registry.all(); val sl = defs.subList(minOf(from, defs.size), minOf(to, defs.size)); var ok = 0; val failed = ArrayList<String>()
+        val defs = Registry.homeEntries(Registry.all()); val sl = defs.subList(minOf(from, defs.size), minOf(to, defs.size)); var ok = 0; val failed = ArrayList<String>()
         for (d in sl) {
             try {
                 rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_" + d.id)); rule.onNodeWithTag("home_" + d.id).performClick()
@@ -1245,7 +1245,9 @@ class UiTest {
      * أو ما غيّرتش مع المزاج، التست بيحمرّ.
      */
     @Test fun ayahNowShowsTheMoodVerseAndChangesWithTheMood() {
-        openHomeScreen("ayahNow")
+        // 2026-12-12: الشاشة مخفية من المداخل (Registry.HOME_HIDDEN) — التست بيفتحها بالمسار المباشر.
+        rule.runOnIdle { Nav.go("ayahNow", 1) }
+        rule.waitForIdle()
         val first = Data.quran[2].verses[172]
         assertTrue("default mood verse (3:173) missing",
             rule.onAllNodesWithText(first, substring = true).fetchSemanticsNodes().isNotEmpty())
@@ -1398,12 +1400,52 @@ class UiTest {
 
     /** «اسأل بموقفك»: صفر كارت قبل الكتابة، وكارت فيه سورة وآية بعدها. */
     @Test fun situationShowsAVerseCardOnlyAfterTyping() {
-        openHomeScreen("situation")
+        // 2026-12-12: الشاشة مخفية من المداخل (Registry.HOME_HIDDEN) — التست بيفتحها بالمسار المباشر.
+        rule.runOnIdle { Nav.go("situation", 1) }
+        rule.waitForIdle()
         assertEquals("كارت قبل الكتابة", 0, rule.onAllNodesWithTag("situation_card").fetchSemanticsNodes().size)
         rule.onNodeWithTag("situation_field").performTextInput("أنا خايف")
         rule.waitUntil(30_000) { rule.onAllNodesWithTag("situation_card").fetchSemanticsNodes().isNotEmpty() }
         assertTrue("مرجع السورة مش ظاهر", rule.onAllNodesWithText("سورة", substring = true).fetchSemanticsNodes().isNotEmpty())
         assertTrue("كارت الموقف فاضي", rule.onNodeWithTag("situation_card").fetchSemanticsNode().children.isNotEmpty())
+    }
+
+    /**
+     * قرار المالك ٢٠٢٦-١٢-١٢: `situation` و`ayahNow` (نفس الفكرة بالكلمات المفتاحية) **يتشالوا من
+     * المداخل ومش يتحذفوا**. التست بيثبت الاتنين: كودهم لسه مسجّل، ومدخلهم مش ظاهر، و`feelings` هي
+     * الظاهرة الوحيدة للموضوع ده.
+     */
+    @Test fun feelingsIsTheOnlyMoodEntryAndTheOldTwoAreHiddenNotDeleted() {
+        val all = Registry.all().map { it.id }
+        assertTrue("feelings مش مسجّلة", "feelings" in all)
+        assertTrue("situation اتشالت من الشجرة (قرار: تخفى مش تتحذف)", "situation" in all)
+        assertTrue("ayahNow اتشالت من الشجرة (قرار: تخفى مش تتحذف)", "ayahNow" in all)
+        val home = Registry.homeEntries(Registry.all()).map { it.id }
+        assertTrue("feelings مش في المداخل", "feelings" in home)
+        assertTrue("situation لسه في المداخل", "situation" !in home)
+        assertTrue("ayahNow لسه في المداخل", "ayahNow" !in home)
+    }
+
+    /**
+     * «إنت حاسس بإيه؟»: اختيار حالة بيرجّع تلات نصوص مختلفة (آية · حديث · دعاء)، وكل واحد بمصدره
+     * وبأساسه من كلام ابن القيم. الشاشة بترسم من الأصل المشحون، فالتست بيدوّر على التاجات نفسها.
+     */
+    @Test fun feelingsShowsAyahHadithAndDuaForAChosenState() {
+        openHomeScreen("feelings")
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("feeling_qalaq").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("feeling_qalaq").performClick()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("feeling_text_ayah").fetchSemanticsNodes().isNotEmpty() }
+        assertTrue("مصدر الآية مش ظاهر", rule.onAllNodesWithTag("feeling_src_ayah").fetchSemanticsNodes().isNotEmpty())
+        assertTrue("أساس الآية مش ظاهر", rule.onAllNodesWithTag("feeling_basis_ayah").fetchSemanticsNodes().isNotEmpty())
+        rule.onNodeWithTag("feelings_screen").performScrollToNode(hasTestTag("feeling_text_hadith"))
+        assertTrue("الحديث مش ظاهر", rule.onAllNodesWithTag("feeling_text_hadith").fetchSemanticsNodes().isNotEmpty())
+        assertTrue("تصنيف إسناد الحديث مش ظاهر", rule.onAllNodesWithTag("feeling_grade_hadith").fetchSemanticsNodes().isNotEmpty())
+        rule.onNodeWithTag("feelings_screen").performScrollToNode(hasTestTag("feeling_text_dua"))
+        assertTrue("الدعاء مش ظاهر", rule.onAllNodesWithTag("feeling_text_dua").fetchSemanticsNodes().isNotEmpty())
+        // الرجوع لاختيار حالة تانية بيرجّع شبكة الحالات.
+        rule.onNodeWithTag("feelings_screen").performScrollToNode(hasTestTag("feelings_back"))
+        rule.onNodeWithTag("feelings_back").performClick()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("feeling_huzn").fetchSemanticsNodes().isNotEmpty() }
     }
 
     /** «أنا فين»: الصفحة المحفوظة بتظهر برقمها، والضغط عليها بيفتح المصحف على نفس الصفحة. */
@@ -1596,5 +1638,46 @@ class UiTest {
         assertTrue("المعايرة زادت", after > before)
         assertEquals("المعايرة بتفضل", after, RulerCal.load(ctx), 0.0001f)
         println("RULER_UI_HOME px20=" + px20 + " cal=" + after)
+    }
+
+    // ===== صفحة السورة (2026-12-12): ١١٤ صفحة من المحتوى المشحون، بأمر المالك «تبقى لكل السور» =====
+
+    /**
+     * صفحة السورة: الآيات من المصحف، ٤–٦ أفرع، وكل فرع معاه مصدره من كتاب تفسير مشحون.
+     * الأرقام اللي بتتقارن كلها من [TopicPageLoader] (نفس اللي الشاشة بترسمه)، مش أرقام مكتوبة هنا.
+     */
+    @Test fun topicPageShowsAyahsBranchesAndSourcesFromTheData() {
+        openHomeScreen("topicPage")
+        val pg = TopicPageLoader.load(1)
+        assertTrue("صفحة السورة ١ مش مقروءة", pg != null)
+        val p = pg!!
+        assertTrue("صفحة فاضية: صفر آيات أو صفر تفسير", !p.empty)
+        rule.onNodeWithTag("topicpage_title").assertExists()
+        rule.onNodeWithTag("topicpage_meta").assertTextContains(ar(p.branches.size) + " فرع", substring = true)
+        // الآية ١ في الصفحة = أول آية من المصحف المشحون بالحرف.
+        assertEquals(Data.quran[0].verses[0], p.ayahs[0].text)
+        rule.onNodeWithTag("topicpage_ayah_1").assertExists()
+        rule.onNodeWithTag("topicpage_ayah_num_1").assertTextContains(ar(1))
+        val b = p.branches.first()
+        rule.onNodeWithTag("topicpage_branch_title_0").assertTextContains(b.title.take(10), substring = true)
+        if (b.hasSource) {
+            rule.onNodeWithTag("topicpage_branch_src_0")
+                .assertTextContains(b.source!!.work.take(8), substring = true)
+        } else {
+            rule.onNodeWithTag("topicpage_branch_nosource_0").assertTextContains(TopicPage.NO_SOURCE)
+        }
+        println("TOPIC_PAGE surah=1 branches=" + p.branches.size + " sourced=" + p.sourcedBranches + " books=" + p.books)
+    }
+
+    /** فهرس الـ١١٤: صف لكل سورة، والدوسة بتفتح صفحتها بالرقم الصح. */
+    @Test fun thePagesIndexOpensThatSurahsPage() {
+        openHomeScreen("surahPages")
+        rule.onNodeWithTag("surahpages_title").assertExists()
+        rule.onNodeWithTag("surahpages_meta").assertTextContains(ar(Data.quran.size) + " سورة", substring = true)
+        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("surahpages_row_108"))
+        rule.onNodeWithTag("surahpages_row_108").performClick()
+        rule.waitForIdle()
+        assertEquals("مش فتح صفحة السورة", "topicPage", Nav.target)
+        assertEquals("السورة الغلط", 108, Nav.arg)
     }
 }

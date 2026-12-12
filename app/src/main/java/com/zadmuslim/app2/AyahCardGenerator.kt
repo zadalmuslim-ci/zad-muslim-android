@@ -49,6 +49,12 @@ sealed class CardResult {
 
 private const val INK = 0xFF1A2340.toInt()
 
+/** أرضية الخط كنسبة من عرض الكارت: ٠٫٠٤٥ × ١٠٨٠ ≈ ٤٩px ≈ ١٨sp على شاشة ٤٠٠dp. */
+private const val MIN_FONT_RATIO = 0.045f
+
+/** سقف ارتفاع الكارت — أطول آية في المصحف (٢:٢٨٢) محتاجة أقل من كده بكتير. */
+private const val MAX_CARD_H = 2400
+
 object AyahCardGenerator {
 
     /** نص الآية من بيانات التطبيق نفسها. null = الآية مش موجودة (مش بنرسم صورة فاضية). */
@@ -74,7 +80,26 @@ object AyahCardGenerator {
         }
 
         val w = spec.size.w
-        val h = spec.size.h
+
+        val type = try {
+            Typeface.createFromAsset(ctx.assets, "fonts/KFGQPCUthmanicScriptHAFS.ttf")
+        } catch (e: Throwable) {
+            // خط المصحف مش مقروء ⇒ الخط العام (احتياطي مقصود) — والسبب مسجّل عشان يبان في التشخيص.
+            ErrLog.log("AYAH", "mushaf font unavailable, falling back to SERIF: " + e.javaClass.simpleName)
+            null
+        } ?: Typeface.SERIF
+
+        // **الطول من النص، والعرض ثابت:** لو النص ما دخلش عند أرضية الخط في الارتفاع الافتراضي،
+        // الكارت بيطول. العرض ما بيكبرش — لأن اللي بيحسّن القراءة هو خط أكبر **نسبةً للعرض**.
+        // (صندوق النص = ٠٫٦٣ من الارتفاع: من ٠٫١٧ لـ٠٫٨٠.)
+        val inset0 = w * 0.078f
+        val boxW0 = (w - 2 * inset0).toInt()
+        val atMin = buildLayout(text, type, INK, w * MIN_FONT_RATIO, boxW0)
+        // نطاق الفوق (٠٫١٢٩) + نطاق التحت (٠٫١٥٨) من العرض + هوامش ٠٫٠٤ ⇒ ٠٫٣٢٧ × العرض مشغولة بالإطار.
+        // + ١٢٤px هوامش: ≈٦٢ فوق و≈٦٢ تحت — النص ما يلزقش في البانر ولا في الفوتر.
+        val needH = atMin.height + (w * 0.327f).toInt() + 124
+        val h = maxOf(spec.size.h, minOf(needH, MAX_CARD_H))
+
         val out = try {
             Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         } catch (e: Throwable) {
@@ -84,18 +109,17 @@ object AyahCardGenerator {
         val c = Canvas(out)
         if (frame != null) {
             c.drawColor(Color.WHITE)
-            c.drawBitmap(frame, null, android.graphics.Rect(0, 0, w, h), Paint(Paint.FILTER_BITMAP_FLAG))
+            if (h == spec.size.h) {
+                // الارتفاع الافتراضي: الإطار كله بيتحجّم ١٫٥× (٧٢٠×٩٠٠ ⇒ ١٠٨٠×١٣٥٠) — نفس النسبة.
+                c.drawBitmap(frame, null, android.graphics.Rect(0, 0, w, h), Paint(Paint.FILTER_BITMAP_FLAG))
+            } else {
+                // **أطول من الافتراضي:** الأركان والبانر والفوتر **ثابتين**، والجانبين بس هما اللي بيتكرّروا
+                // بتبطيط شريحة رفيعة (الحد خرزه متغيّر كل صف، فالمدّ بيطوّل الخرز — التبطيط بيحفظ إيقاعه).
+                AyahFramePainter.drawTall(c, w, h, frame)
+            }
         } else {
             AyahFramePainter.draw(c, w, h, spec.template)
         }
-
-        val type = try {
-            Typeface.createFromAsset(ctx.assets, "fonts/KFGQPCUthmanicScriptHAFS.ttf")
-        } catch (e: Throwable) {
-            // خط المصحف مش مقروء ⇒ الخط العام (احتياطي مقصود) — والسبب مسجّل عشان يبان في التشخيص.
-            ErrLog.log("AYAH", "mushaf font unavailable, falling back to SERIF: " + e.javaClass.simpleName)
-            null
-        } ?: Typeface.SERIF
 
         val cap = caption(spec.surah, spec.ayah)
         val capPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -107,8 +131,12 @@ object AyahCardGenerator {
         c.drawText(cap, w / 2f, h * 0.111f, capPaint)
 
         val inset = w * 0.078f
-        val top = h * 0.17f
-        val bottom = h * (if (spec.tafsir.isNullOrBlank()) 0.80f else 0.70f)
+        // **الصندوق:** في الكارت الافتراضي زي ما هو (٠٫١٧ … ٠٫٨٠) عشان الشكل المعتمد ما يتغيّرش،
+        // وفي الكارت الطويل بيتحسب من مكان الإطار الحقيقي — وإلا ٠٫٨٠ من ٢٤٠٠ بياكل المساحة والخط يصغّر.
+        val tall = h != spec.size.h
+        val top = if (tall) w * 0.149f else h * 0.17f
+        val bottom = if (tall) h - w * (if (spec.tafsir.isNullOrBlank()) 0.178f else 0.24f)
+        else h * (if (spec.tafsir.isNullOrBlank()) 0.80f else 0.70f)
         val boxW = (w - 2 * inset).toInt()
         val boxH = bottom - top
 
@@ -195,6 +223,37 @@ internal val AYAH_FRAME_COLORS: Array<IntArray> = arrayOf(
 )
 /** يرسم إطار بالكود لما أصل PNG مش موجود — ورق + إطار مزدوج + أربع دوائر زوايا. */
 object AyahFramePainter {
+
+    /** نطاقات الإطار الأصلي (٧٢٠×٩٠٠): فوق ثابت · شريحة جانبية تتكرر · تحت ثابت. */
+    private const val SRC_TOP = 93
+    private const val SRC_TILE0 = 100
+    private const val SRC_TILE1 = 124
+    private const val SRC_FOOT = 114
+
+    /**
+     * **إطار بطول متغيّر:** الفوق والتحت (وكل أركان الزخرفة والبانر) بيتحجّموا ١:١ مع العرض،
+     * والوسط بيتبلّط بشريحة ٢٤px من الجانبين — فالخرز بيفضل بنفس إيقاعه بدل ما يتمدّد.
+     */
+    fun drawTall(c: Canvas, w: Int, h: Int, frame: Bitmap) {
+        val sx = w.toFloat() / frame.width
+        val topH = (SRC_TOP * sx).toInt()
+        val footH = (SRC_FOOT * sx).toInt()
+        val p = Paint(Paint.FILTER_BITMAP_FLAG)
+        c.drawBitmap(frame, android.graphics.Rect(0, 0, frame.width, SRC_TOP),
+            android.graphics.Rect(0, 0, w, topH), p)
+        c.drawBitmap(frame, android.graphics.Rect(0, frame.height - SRC_FOOT, frame.width, frame.height),
+            android.graphics.Rect(0, h - footH, w, h), p)
+        val tileSrc = SRC_TILE1 - SRC_TILE0
+        val tileH = (tileSrc * sx).toInt().coerceAtLeast(1)
+        var y = topH
+        while (y < h - footH) {
+            val next = minOf(y + tileH, h - footH)
+            c.drawBitmap(frame, android.graphics.Rect(0, SRC_TILE0, frame.width, SRC_TILE1),
+                android.graphics.Rect(0, y, w, next), p)
+            y = next
+        }
+    }
+
     fun draw(c: Canvas, w: Int, h: Int, template: Int) {
         val col = AYAH_FRAME_COLORS[(template - 1).coerceIn(0, AYAH_FRAME_COLORS.size - 1)]
         val p = Paint(Paint.ANTI_ALIAS_FLAG)

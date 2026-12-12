@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """بوابة بصمة التوقيع: أى APK جديد لازم يكون موقّع بنفس الشهادة، وإلا التحديث مش هيتثبت فوق النسخة القديمة."""
 import re,sys
-EXPECTED='0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad4'
+EXPECTED='96b3e0aa7fe0a2378832533440106476b2b16da9252904899b17f1a2ab199444'
 DN='CN=Zad al-Muslim, OU=Android, O=Zad al-Muslim, L=Cairo, C=EG'
 def find(text):
     return [x.lower() for x in re.findall(r'SHA-256 digest:\s*([0-9a-fA-F]{64})',text)]

@@ -86,6 +86,17 @@ jobs:
       - name: Numbers are generated from this tree (docs/NUMBERS.md)
         run: python3 tools/numbers.py --root . --sha "${{ github.sha }}" --check
 
+      # 2026-12-12: خط أنابيب المحتوى (إملاء · فصل عناوين · عناوين من المتن) لازم يكون اتشغّل.
+      # الختم tools/CONTENT_PIPELINE.stamp بيثبت إن المحتوى مولّد من السكربتات، مش معدّل بالإيد،
+      # وإن السكربتات نفسها ما اتغيّرتش بعد التوليد.
+      - name: Content pipeline ran (tools/CONTENT_PIPELINE.stamp)
+        run: python3 tools/gate_content_pipeline.py .
+
+      # 2026-12-12: الكتب الظاهرة في المكتبة (مفاتيح oi_books.json اللي لها ملف .lzma) لازم
+      # يكون لكل واحد عنوان ومتن. كتاب ظاهر فاضي = المستخدم بيفتح صفحة بيضا.
+      - name: Visible books have a title and text
+        run: python3 tools/gate_visible_books.py .
+
       # 2026-12-12: قواعد نهج آبل الثمانية (لمس ٤٤ · سلّم خط · قاموس · فعل بطل · مفيش طريق مسدود
       # · إذن لحظة الحاجة · رد فعل وحركة · وصول). البوابة بتقيس الشجرة، والـ--selftest بيزرع
       # عطل في كل قاعدة ويشترط إنها تمسكه — البوابة اللي مش بتمسك عطل مش بوابة.

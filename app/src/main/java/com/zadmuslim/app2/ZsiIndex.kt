@@ -25,6 +25,9 @@ object ZsiIndex {
     /** اسم الملف المفكوك في `filesDir`. */
     const val NAME = "oi_search.idx"
 
+    /** بصمة الأصل المشحون: يكتبها البناء في `assets/oi_search.stamp` (md5 ملف الـ`.gz`). مفيش رقم بالإيد. */
+    const val STAMP_ASSET = "oi_search.stamp"
+
     /** آخر فتح: حجم الملف، وزمّنه، وهل جه من فك ضغط جديد. */
     class Open(val index: SearchIndex, val bytes: Long, val ms: Long, val inflated: Boolean)
 
@@ -46,7 +49,17 @@ object ZsiIndex {
             return null
         }
         val out = File(dir, NAME)
+        val stamp = File(dir, STAMP_ASSET)
         var inflated = false
+        // 2026-12-12: الفهرس اللي في filesDir كان بيتفتح لو بيفتح، والأصل المشحون ما بيتقريش تاني.
+        // يعني أي نسخة جديدة من oi_search.idx.gz (تغطية أوسع) مكانت هتوصل لجهاز فتح التطبيق قبل كده.
+        // البصمة بقت من البناء (oi_search.stamp = md5 الـ.gz): مختلفة ⇒ المفكوك القديم بيتشال ويتفك من جديد.
+        val assetStamp = try { BookPack.rootLoader?.invoke(STAMP_ASSET)?.trim() ?: "" } catch (e: Throwable) { "" }
+        val localStamp = try { if (stamp.isFile) stamp.readText().trim() else "" } catch (e: Throwable) { "" }
+        if (assetStamp.isNotEmpty() && assetStamp != localStamp) {
+            out.delete()
+            stamp.delete()
+        }
         // 2026-12-12 (الأب): كان فيه `BYTES` مكتوب بالإيد (8,929,742) بيتقارن بحجم المفكوك، والفهرس
         // الحقيقي 6,407,665 بايت — يعني كل APK كان بيرمي المفكوك ويفضل على «الفهرس لسه ما اتبناش».
         // رقم مكتوب بالإيد بيتقارن بأصل متغيّر = فشل مضمون. الرقم اتشال، والصلاحية بقت **الملف بيفتح
@@ -85,6 +98,11 @@ object ZsiIndex {
                 return null
             }
             inflated = true
+            if (assetStamp.isNotEmpty()) {
+                try { stamp.writeText(assetStamp) } catch (e: Throwable) {
+                    ErrLog.log("zsi", "كتابة بصمة الفهرس فشلت: " + e.javaClass.simpleName)
+                }
+            }
         }
         opens++
         val ms = (System.nanoTime() - t0) / 1_000_000

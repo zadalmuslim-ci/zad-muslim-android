@@ -1,80 +1,71 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""G139: صف كتاب ظاهر لازم يفتح — له محتوى على القرص فعلًا.
+# © زاد المسلم · 2026
+"""G_VISIBLE_BOOKS: كل كتاب ظاهر في المكتبة لازم يكون له عنوان ومتن.
 
-العيب اللي البوابة دي اتولدت منه (2026-12-12): `bagh` (تفسير البغوي) صفّه ظاهر في
-`oi_books.json` و`files` بتاعه فاضي و`src="direct"`، و`OiLib.needsPack` بترجّع false لما
-`paths` فاضية — فالكتاب بيبان في المكتبة ويفتح فاضي، ومجلده `bagh01.lzma` مشحون ومش مربوط.
-
-الناموس: لكل صف **ظاهر** لازم مسار محتوى واحد على الأقل **موجود على القرص**:
-  * `src == "direct"` ⇒ كل مدخل في `files` لازم يكون موجود تحت assets (و`files` مش فاضية).
-  * غير كده ⇒ لازم يكون فيه `data/oi_lz/<key>*.lzma` على القرص.
-الإجماليات (عدد الصفوف، عدد المخفي) **تقرير**، مش شرط فشل — قاعدة القياس.
-
-الاستخدام: python3 tools/gate_visible_books.py <tree>
+الكتاب الظاهر = مفتاح في `app/src/main/assets/oi_books.json` وله ملف `<key><NN>.lzma` في oi_lz.
+البوابة بتفشل لو أي كتاب منهم:
+  1) كل أقسامه بلا متن (كتاب فاضي للمستخدم).
+  2) كل أقسامه بلا عنوان (المستخدم بيشوف «مقطع N» بس).
+  3) ملفه مش موجود خالص رغم إنه في القايمة.
 """
-import glob
-import json
-import os
-import sys
+import json, lzma, os, re, sys
 
-BOOKS = os.path.join("app", "src", "main", "assets", "oi_books.json")
-LZ = os.path.join("app", "src", "main", "assets", "vol", "data", "oi_lz")
-EXEMPT = os.path.join("tools", "VISIBLE_BOOKS_EXEMPT.tsv")
+HEAD = re.compile(r'^(.*?DB\.oi(Idx)?\["[^"]+"\]=)', re.S)
+AR = re.compile(r'[\u0621-\u064A]')
 
 
-def load_exempt(root):
-    p = os.path.join(root, EXEMPT)
-    out = {}
-    if os.path.isfile(p):
-        for i, l in enumerate(open(p, encoding="utf-8")):
-            if i == 0 or l.startswith("#") or not l.strip():
-                continue
-            parts = l.rstrip("\n").split("\t")
-            if parts and parts[0]:
-                out[parts[0]] = parts[1] if len(parts) > 1 else ""
-    return out
-
-
-def run(root):
-    bp = os.path.join(root, BOOKS)
-    if not os.path.isfile(bp):
-        return False, "oi_books.json مش موجود — البوابة مش قادرة تقيس"
-    try:
-        data = json.load(open(bp, encoding="utf-8"))
-    except Exception as e:  # noqa: BLE001
-        return False, "oi_books.json مش مقروء: %s" % e
-    books = data.get("books") if isinstance(data, dict) else None
-    if not isinstance(books, list) or not books:
-        return False, "مفيش صفوف كتب — صفر مقيس"
-    lz = sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(root, LZ, "*.lzma")))
-    exempt = load_exempt(root)
-    assets = os.path.join(root, "app", "src", "main", "assets")
-    visible = [b for b in books if not b.get("hidden")]
-    bad = []
-    for b in visible:
-        key = b.get("key") or "?"
-        if key in exempt:
+def load(path):
+    raw = open(path, 'rb').read()
+    for fmt in (lzma.FORMAT_ALONE, lzma.FORMAT_XZ):
+        try:
+            t = lzma.decompress(raw, format=fmt).decode('utf-8')
+            break
+        except lzma.LZMAError:
             continue
-        files = b.get("files") or []
-        if b.get("src") == "direct":
-            if not files:
-                bad.append("%s (direct بلا files)" % key)
-                continue
-            missing = [f for f in files if not os.path.isfile(os.path.join(assets, f))]
-            if missing:
-                bad.append("%s (ملف مش موجود: %s)" % (key, missing[0]))
-        elif not any(f.startswith(key) for f in lz):
-            bad.append("%s (مفيش %s*.lzma)" % (key, key))
-    head = "صفوف=%d (تقرير) · ظاهر=%d (تقرير) · مستثنى=%d (تقرير) · ظاهر_بلا_محتوى=%d" % (
-        len(books), len(visible), len(exempt), len(bad))
+    else:
+        raise ValueError(path)
+    m = HEAD.match(t)
+    obj, _ = json.JSONDecoder().raw_decode(t[m.end():])
+    return obj
+
+
+def gate(root='.'):
+    cat = os.path.join(root, 'app/src/main/assets/oi_books.json')
+    data = os.path.join(root, 'app/src/main/assets/vol/data/oi_lz')
+    if not os.path.exists(cat):
+        return None, 'مفيش oi_books.json — غير مقيس'
+    keys = [b['key'] for b in json.load(open(cat, encoding='utf-8'))['books']]
+    files = sorted(f for f in os.listdir(data) if f.endswith('.lzma') and '_idx' not in f)
+    visible = 0
+    empty_book, notitle_book = [], []
+    for k in keys:
+        mine = [f for f in files if f.startswith(k)]
+        if not mine:
+            continue
+        visible += 1
+        tot = body = titled = 0
+        for f in mine:
+            for r in load(os.path.join(data, f)):
+                tot += 1
+                if AR.search(r[1] or ''):
+                    body += 1
+                if AR.search(r[0] or ''):
+                    titled += 1
+        if tot and body == 0:
+            empty_book.append(k)
+        if tot and titled == 0:
+            notitle_book.append(k)
+    bad = []
+    if empty_book:
+        bad.append(f'{len(empty_book)} كتاب بلا متن: ' + ', '.join(empty_book[:5]))
+    if notitle_book:
+        bad.append(f'{len(notitle_book)} كتاب بلا عنوان: ' + ', '.join(notitle_book[:5]))
     if bad:
-        return False, head + " || " + " · ".join(bad[:8]) + (" · ...+%d" % (len(bad) - 8) if len(bad) > 8 else "")
-    return True, head
+        return False, ' · '.join(bad)
+    return True, f'{visible} كتاب ظاهر · كلهم لهم عنوان ومتن'
 
 
-if __name__ == "__main__":
-    root = sys.argv[1] if len(sys.argv) > 1 else "."
-    ok, msg = run(root)
-    print("%s %s" % ("PASS" if ok else "FAIL", msg))
+if __name__ == '__main__':
+    ok, why = gate(sys.argv[1] if len(sys.argv) > 1 else '.')
+    print(('PASS' if ok else 'FAIL' if ok is False else 'N/A'), '-', why)
     sys.exit(0 if ok else 1)

@@ -42,6 +42,11 @@ fun ReaderToolbar(
     paper: ToolToggle,
     ink: ToolToggle,
     lock: ToolToggle,
+    font: Float,
+    onFontUp: () -> Unit,
+    onFontDown: () -> Unit,
+    book: ToolToggle,
+    onShare: () -> Unit,
     speaking: Boolean,
     onSpeak: () -> Unit,
     reason: String,
@@ -100,9 +105,14 @@ fun ReaderToolbar(
         // 2026-12-12 (`READER-PAPERTONE-UNWIRED`): لون الورق (كريمي · برشمان · ليلي) بقى له زرار هنا،
         // فبيظهر في قارئ الكتاب وفي الأرشيف مع بعض — الاتنين بيرسموا نفس الشريط. الضغطة بتكتب مش بتقرا بس.
         ZadTextButton(onClick = {
+            // **الفحص قبل الفهرس:** قايمة فاضية ⇒ `% 0` بيرمي، و`indexOf` بيرجّع `-1` لما اللون
+            // الحالي مش في القايمة (نسخة قديمة محفوظة مثلًا). الحالتين ليهم مسار صريح.
             val all = PaperTone.ALL
-            val i = all.indexOf(PaperTone.current)
-            PaperTone.set(all[(i + 1) % all.size])
+            if (all.isNotEmpty()) {
+                val i = all.indexOf(PaperTone.current)
+                val next = if (i < 0) 0 else (i + 1) % all.size
+                PaperTone.set(all[next])
+            }
         }, modifier = Modifier.testTag(tag + "_tone")) {
             Text(PaperTone.current.label, color = tint, fontSize = Type.body)
         }
@@ -110,6 +120,30 @@ fun ReaderToolbar(
             Text(if (lock.on) "قفل" else "مفتوح", color = tint, fontSize = Type.body)
         }
         extra?.invoke()
+    }
+    // الصف التالت: حجم الخط، وعلامة الفصل، والمشاركة. التلاتة كانوا في شاشة الأرشيف بس
+    // (ContentScreen) والقارئ الأساسي (BookReaderSurface) مكانش فيهم ولا واحد منهم،
+    // فالمستخدم اللي بيقرأ الكتاب فعلًا مكانش لاقيهم. بقوا هنا مرة واحدة للشاشتين،
+    // والتاجات هي هي (`tag` + `_font_up` / `_font_dn` / `_book` / `_share`) —
+    // ولشاشة الأرشيف نفس تاجاتها القديمة بالحرف لأن `tag` بتاعها "cs".
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = Pad.s6),
+        horizontalArrangement = Arrangement.spacedBy(Pad.s3),
+    ) {
+        ZadTextButton(onClick = onFontDown, modifier = Modifier.testTag(tag + "_font_dn")) {
+            Text("A−", color = tint, fontSize = Type.body)
+        }
+        ZadTextButton(onClick = onFontUp, modifier = Modifier.testTag(tag + "_font_up")) {
+            Text("A+", color = tint, fontSize = Type.body)
+        }
+        Text(ar(Math.round(font * 100f)) + "%", color = tint, fontSize = Type.caption,
+            modifier = Modifier.padding(horizontal = Pad.s4).testTag(tag + "_font_value"))
+        ZadTextButton(onClick = { book.set(!book.on) }, modifier = Modifier.testTag(tag + "_book")) {
+            Text(if (book.on) "★" else "☆", color = tint, fontSize = Type.body)
+        }
+        ZadTextButton(onClick = onShare, modifier = Modifier.testTag(tag + "_share")) {
+            Text("مشاركة", color = tint, fontSize = Type.body)
+        }
     }
     if (reason.isNotEmpty()) {
         Text(reason, color = tint, fontSize = Type.caption,

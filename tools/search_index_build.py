@@ -268,6 +268,12 @@ def main():
     print(run_builder(cp, docs, raw, os.path.join(work, 'tmp'), a.text, not a.no_store_title, a.title_cap))
     gz = os.path.join(work, 'oi_search.idx.gz')
     gzip_index(raw, gz)
+    # بصمة الأصل المشحون — بيقراها ZsiIndex وقت التشغيل عشان يعرف إن المفكوك في filesDir
+    # بتاع نسخة قديمة فيشيله ويفك من جديد. رقم من البناء، مش مكتوب بالإيد في الكود.
+    stamp = os.path.join(work, 'oi_search.stamp')
+    with open(stamp, 'w', encoding='utf-8') as f:
+        f.write(md5(gz) + '\n')
+    print('STAMP ' + md5(gz) + ' oi_search.stamp')
     print('INDEX raw=%d bytes raw_md5=%s' % (os.path.getsize(raw), md5(raw)))
     print('INDEX gz=%d bytes gz_md5=%s' % (os.path.getsize(gz), md5(gz)))
 

@@ -106,6 +106,12 @@ fun SelfCheckScreen() {
                 Spacer(Modifier.width(Pad.s8))
                 ZadOutlinedButton(onClick = { open.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }, Modifier.testTag("import_settings")) { Text("استيراد الإعدادات") }
             }
+            // قرار المالك 2026-12-12: الملف يفضل نص صريح (ملف مشفّر بكلمة سر بينساها = ضياع الورد للأبد)،
+            // والمقابل إن المستخدم لازم يعرف إن اللي جوّه سجل عبادته قبل ما يبعته لحد.
+            Text(
+                "الملف فيه سجل عبادتك — خليه لنفسك",
+                Modifier.testTag("backup_plain_warning"),
+            )
             note?.let { Text(it, Modifier.testTag("sc_note")) }
 
             Text(StatusReport.text(), Modifier.testTag("status_report"))

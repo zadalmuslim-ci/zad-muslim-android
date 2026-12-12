@@ -239,6 +239,50 @@ object ZadIcons {
         "themes22" -> R.drawable.ic_sun_96
         "khatma" -> R.drawable.quran
         "wird" -> R.drawable.ic_bookmark_96
+        // ٤٢ أيقونة كانت بترجع null فبتقع على أيقونة الكتاب العامة — اتولّدت من
+        // tools/make_section_icons.py بنفس نظام الـ١١ الموجودة (بلاطة متدرّجة + نقش أبيض).
+        "stories" -> R.drawable.sec_stories
+        "storyTimeline" -> R.drawable.sec_storytimeline
+        "topics" -> R.drawable.sec_topics
+        "surahmap" -> R.drawable.sec_surahmap
+        "places" -> R.drawable.sec_places
+        "placeDetail" -> R.drawable.sec_placedetail
+        "whereAmI" -> R.drawable.sec_whereami
+        "masjid" -> R.drawable.sec_masjid
+        "hajj" -> R.drawable.sec_hajj
+        "hifz" -> R.drawable.sec_hifz
+        "talqeen" -> R.drawable.sec_talqeen
+        "takhrij" -> R.drawable.sec_takhrij
+        "gharib" -> R.drawable.sec_gharib
+        "tafsirList" -> R.drawable.sec_tafsirlist
+        "tafsirCompare" -> R.drawable.sec_tafsircompare
+        "tafsirMokhtasar" -> R.drawable.sec_tafsirmokhtasar
+        "tafsirMuyassar" -> R.drawable.sec_tafsirmuyassar
+        "hadithBooks" -> R.drawable.sec_hadithbooks
+        "deeds" -> R.drawable.sec_deeds
+        "prayerWeek" -> R.drawable.sec_prayerweek
+        "clock" -> R.drawable.sec_clock
+        "clockdate" -> R.drawable.sec_clockdate
+        "numbersVault" -> R.drawable.sec_numbersvault
+        "ruler" -> R.drawable.sec_ruler
+        "bigclear" -> R.drawable.sec_bigclear
+        "blindReader" -> R.drawable.sec_blindreader
+        "recovery" -> R.drawable.sec_recovery
+        "repair" -> R.drawable.sec_repair
+        "autostart" -> R.drawable.sec_autostart
+        "situation" -> R.drawable.sec_situation
+        "skinPreviews" -> R.drawable.sec_skinpreviews
+        "shareApp" -> R.drawable.sec_shareapp
+        "guides" -> R.drawable.sec_guides
+        "unifiedSearch" -> R.drawable.sec_unifiedsearch
+        "rootSearch" -> R.drawable.sec_rootsearch
+        "answer" -> R.drawable.sec_answer
+        "askCalc" -> R.drawable.sec_askcalc
+        "ayahNow" -> R.drawable.sec_ayahnow
+        "ayahComplete" -> R.drawable.sec_ayahcomplete
+        "ayahframe" -> R.drawable.sec_ayahframe
+        "adhkarHisn" -> R.drawable.sec_adhkarhisn
+        "aboutApp" -> R.drawable.sec_aboutapp
         else -> null
     }
 

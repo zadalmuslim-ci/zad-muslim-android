@@ -31,7 +31,7 @@
   pack_update.py --pack app/src/main/assets/oi_new6.pack --entry ... --apply
   (بلا --apply: dry-run — يبني في /tmp ويطبع البصمات الجديدة وما بيكتبش في الشجرة)
 """
-import argparse, hashlib, io, json, os, re, shutil, subprocess, sys, tempfile
+import argparse, hashlib, io, json, lzma, os, re, shutil, subprocess, sys, tempfile
 
 MIN_WORDS_RATIO = 0.95   # أقل من كده = وقف. الموافقة الصريحة --allow-coverage-loss بس
 
@@ -39,7 +39,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.environ.get('ZAD_ROOT') or os.path.dirname(HERE)
 ASSETS = os.path.join(ROOT, 'app/src/main/assets')
 INTEGRITY = os.path.join(ROOT, 'app/src/main/java/com/zadmuslim/app2/Integrity.kt')
-PIN = '0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad4'
+PIN = '96b3e0aa7fe0a2378832533440106476b2b16da9252904899b17f1a2ab199444'
 
 sys.path.insert(0, HERE)
 import zpk_write  # noqa: E402
@@ -83,44 +83,88 @@ def manifest_snapshot():
     return out
 
 
-def text_stats(path):
-    """كلمات ومفاتيح ملف نصي. None = مش نص (ثنائي) — والبوابة مش بتنطبق عليه.
+def _lzma_text(raw):
+    """نص ملف LZMA-alone (نفس صيغة ملفات vol/data/oi_lz/*.lzma) أو None لو الملف مش كده."""
+    if len(raw) < 13 or raw[0] != 0x5D or raw[1:5] != b'\x00\x00\x80\x00':
+        return None
+    try:
+        return lzma.decompress(raw, format=lzma.FORMAT_ALONE).decode('utf-8', 'replace')
+    except Exception:
+        return None
 
-    لو الملف `DB.<id>={...}` (تفسير/كتاب) بنعدّ كلمات القيم نفسها، مش أسطر الـJS، وبنرجّع مجموعة المفاتيح
-    عشان آية اختفت من الملف تبان كآية فاضية في التطبيق حتى لو نصها ادمج في المدخل اللي قبله."""
+
+def matn_stats(s):
+    """(حروف المتن، كلمات المتن، المفاتيح) — المتن مجرّد من الهيكل.
+
+    البوابة بتقارن محتوى، مش تمثيل: علامات JSON (`["`, `","`, `"]`) مكانتش بتتحسب كلمات
+    فبتضخّم العدّاد، وأي مقارنة «كلمات قبل/بعد» على الملف الخام كانت بتقارن ضوضاء.
+    المقياس الأساسي حروف (لا يتأثر بالهيكل)، والكلمات مؤشر.
+    """
+    keys = None
+    parts = []
+    obj = None
+    m = re.search(r'=\s*([\[{])', s)
+    if s.startswith('DB.') and m:
+        try:
+            obj = json.JSONDecoder().raw_decode(s[m.start(1):])[0]
+        except ValueError:
+            obj = None
+    if isinstance(obj, dict) and obj:
+        keys = set(obj)
+        parts = [str(v) for v in obj.values()]
+    elif isinstance(obj, list):
+        for x in obj:
+            if isinstance(x, (list, tuple)):
+                parts.extend(str(v) for v in x)
+            elif isinstance(x, dict):
+                if isinstance(x.get('secs'), list):
+                    parts.extend(str(v) for v in x['secs'])
+                else:
+                    parts.extend(str(v) for v in x.values())
+            else:
+                parts.append(str(x))
+    else:
+        parts = [s]
+    body = ' '.join(parts)
+    letters = len(re.sub(r'[^\u0621-\u064Aa-zA-Z]', '', body))
+    return letters, len(body.split()), keys
+
+
+def text_stats(path):
+    """(حروف المتن، كلمات المتن، المفاتيح) لملف نصي. None = ثنائي حقيقي — والبوابة مش بتنطبق عليه.
+
+    ملفات `.lzma` بتتفك الأول (LZMA-alone) وبعدين البوابة بتقيس متنها — مش بتتخطاها.
+    قبل كده كانت `\x00` في الهيدر (`5d 00 00 80`) بتخلّي الدالة ترجّع None، يعني ٥٥٥ ملف
+    (أغلب المكتبة) كانوا بيعدّوا البوابة من غير أي قياس — وده أسوأ من مفيش بوابة لأنه بيطبع PASS."""
     try:
         raw = open(path, 'rb').read()
     except OSError:
         return None
     if b'\x00' in raw[:4096]:
-        return None
-    # ملفات الـJS القديمة فيها بايتات مش UTF-8 سليمة، فالفك بالتعويض وبعدها نقيس نسبة التعويض:
-    # نسبة صغيرة = نص عادي، نسبة كبيرة = ثنائي (lzma/خط/صورة) والبوابة مش بتنطبق عليه.
-    s = raw.decode('utf-8', 'replace')
-    if s.count('\ufffd') > max(16, len(s) // 200):
-        return None
-    words = len(s.split())
-    keys = None
-    i = s.find('={')
-    if s.startswith('DB.') and i > 0:
-        try:
-            obj = json.JSONDecoder().raw_decode(s[i + 1:])[0]
-        except ValueError:
-            obj = None
-        if isinstance(obj, dict) and obj:
-            keys = set(obj)
-            words = sum(len(str(v).split()) for v in obj.values())
-    return words, keys
+        s = _lzma_text(raw)
+        if s is None:
+            return None
+    else:
+        s = raw.decode('utf-8', 'replace')
+        # ملفات الـJS القديمة فيها بايتات مش UTF-8 سليمة: نسبة تعويض كبيرة = ثنائي فعلاً
+        if s.count('\ufffd') > max(16, len(s) // 200):
+            return None
+    return matn_stats(s)
 
 
 def coverage(old_path, new_path):
-    """(كلمات قديم، كلمات جديد، مفاتيح قديم، مفاتيح جديد، أسباب الرفض)."""
+    """(حروف قديم، حروف جديد، كلمات قديم، كلمات جديد، مفاتيح قديم، مفاتيح جديد، أسباب الرفض).
+
+    القرار على الحروف (لا تتأثر بهيكل الملف)؛ الكلمات مؤشر بيتطبع جانبها."""
     o, n = text_stats(old_path), text_stats(new_path)
     if not o or not n:
         return None
-    ow, ok_ = o
-    nw, nk = n
+    oc, ow, ok_ = o
+    nc, nw, nk = n
     why = []
+    if oc and nc < oc * MIN_WORDS_RATIO:
+        why.append('chars %d -> %d (%.1f%% of the old file, floor %.0f%%)'
+                   % (oc, nc, 100.0 * nc / oc, MIN_WORDS_RATIO * 100))
     if ow and nw < ow * MIN_WORDS_RATIO:
         why.append('words %d -> %d (%.1f%% of the old file, floor %.0f%%)'
                    % (ow, nw, 100.0 * nw / ow, MIN_WORDS_RATIO * 100))
@@ -128,7 +172,7 @@ def coverage(old_path, new_path):
         missing = ok_ - nk
         if missing:
             why.append('%d entries gone (e.g. %s)' % (len(missing), ', '.join(sorted(missing)[:6])))
-    return (ow, nw, len(ok_) if ok_ is not None else None,
+    return (oc, nc, ow, nw, len(ok_) if ok_ is not None else None,
             len(nk) if nk is not None else None, why)
 
 
@@ -238,6 +282,8 @@ def main():
     # ---------- ٠) بوابة التغطية: قبل أي كتابة، وقبل حتى بناء الباك
     print('== coverage gate (floor %.0f%%)' % (MIN_WORDS_RATIO * 100))
     refusals = []
+    skipped_lzma = 0
+    skipped_binary = 0
     for kind, path, src in plan:
         old_path = os.path.join(ASSETS, path) if kind == 'asset' else None
         if kind == 'entry':
@@ -251,13 +297,24 @@ def main():
             continue
         c = coverage(old_path, src)
         if c is None:
-            print('  %-5s %s: not text — gate does not apply' % (kind, path))
+            if src.lower().endswith('.lzma'):
+                # ملف .lzma مش بيتقرا ⇒ مفيش قياس ⇒ البوابة بتفشل، مش بتعدّي ساكت
+                skipped_lzma += 1
+                print('  SKIPPED: lzma %s (فك فشل — البوابة هتفشل)' % path)
+                refusals.append((path, ['unreadable .lzma — gate could not measure it']))
+            else:
+                skipped_binary += 1
+                print('  %-5s %s: binary — gate does not apply' % (kind, path))
             continue
-        ow, nw, ok_, nk, why = c
-        print('  %-5s %s: words %d -> %d (%.1f%%) · entries %s -> %s'
-              % (kind, path, ow, nw, 100.0 * nw / max(1, ow), ok_, nk))
+        oc, nc, ow, nw, ok_, nk, why = c
+        print('  %-5s %s: chars %d -> %d (%.1f%%) · words %d -> %d · entries %s -> %s'
+              % (kind, path, oc, nc, 100.0 * nc / max(1, oc), ow, nw, ok_, nk))
         if why:
             refusals.append((path, why))
+
+    if skipped_lzma or skipped_binary:
+        print('  SKIPPED: lzma (%d) · binary (%d) — counted, not silent'
+              % (skipped_lzma, skipped_binary))
 
     before_pins = pin_snapshot()
     before_manifest = manifest_snapshot()

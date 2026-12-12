@@ -3,6 +3,16 @@
  "name": "الإنشقاق",
  "ayah_count": 25,
  "revelation": "مكية",
+ "axis": {
+  "title": "يَٰٓأَيُّهَا ٱلۡإِنسَٰنُ إِنَّكَ كَادِحٌ إِلَىٰ رَبِّكَ كَدۡحࣰا فَمُلَٰقِيهِ",
+  "range": [
+   6,
+   13
+  ],
+  "src_ayah": 6,
+  "book": "saadi",
+  "span": "84:6-13"
+ },
  "source": {
   "quran": "quran.js — KFGQPC Hafs V3.0",
   "names": "quran.js (sha256 6bf164744a6d1c0863e873d53d1d103fc8f9cfc5284d37f63e79f2f6fcca60a1)"
@@ -18,7 +28,7 @@
    "topics": [
     {
      "id": "t1",
-     "title": "ٱلسَّمَآءُ ٱنشَقَّتۡ",
+     "title": "إِذَا ٱلسَّمَآءُ ٱنشَقَّتۡ",
      "src_ayah": 1,
      "range": [
       1,

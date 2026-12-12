@@ -123,6 +123,125 @@ def c_integrity_vol(root):
 def c_themes(root):
     raise Unmeasured("Themes22.kt مش Kotlin نقي (بيستخدم CryptoStore من Security.kt المحتاج Android) — محتاج runtime")
 
+def _lines(path):
+    return open(path, encoding="utf-8", errors="replace").read().splitlines()
+
+def _first_line(lines, pat):
+    rx = re.compile(pat)
+    for i, l in enumerate(lines, 1):
+        if rx.search(l): return i
+    return None
+
+def _enum_count(lines, header):
+    """عدد قيم enum: من سطر `enum class X` لحد أول `}` — كل سطر فيه `NAME(` أو `NAME,`."""
+    i = _first_line(lines, header)
+    if i is None: raise Unmeasured("مفيش " + header)
+    n = 0
+    for l in lines[i:]:
+        t = l.strip()
+        if t.startswith("}"): break
+        if re.match(r'^[A-Z][A-Za-z0-9_]*\s*[(,;]', t) or re.match(r'^[A-Z][A-Za-z0-9_]*\s*$', t):
+            n += 1
+    if n == 0: raise Unmeasured("enum فاضي: " + header)
+    return n, i
+
+def c_settings_elements(root):
+    """عناصر التفاعل في شاشة الإعدادات — من **مصدر الرسم** نفسه، مش بعدّ clickable.
+
+    كل عامل بيتقاس من تعريفه (enum/قايمة ثابتة) وبيتأكد إن **الحلقة اللي بتلف عليه موجودة**؛
+    لو حلقة اتشالت أو اتغيّر مصدرها، العدّاد يرجّع UNMEASURED بدل رقم غلط.
+    """
+    d = _walk(root, "app/src/main/java/com/zadmuslim/app2")
+    def src(name):
+        p = os.path.join(d, name)
+        if not os.path.isfile(p): raise Unmeasured("مفيش " + name)
+        return _lines(p)
+
+    # ١) صفوف الإعدادات: كل ZadSetting( = صف بيترسم مرة واحدة في forEachIndexed على ZAD_SETTINGS
+    sv = src("SettingsV2.kt")
+    row_lines = [i for i, l in enumerate(sv, 1) if re.match(r'\s*ZadSetting\("', l)]
+    if not row_lines: raise Unmeasured("مفيش ZadSetting في SettingsV2.kt")
+    if _first_line(sv, r'ZAD_SETTINGS\.filter') is None and _first_line(sv, r'ZAD_SETTINGS\.forEach') is None:
+        raise Unmeasured("الصفوف مش بتترسم بحلقة على ZAD_SETTINGS")
+    # ٢) «كبير وواضح»: مفتاح واحد
+    big = _first_line(sv, r'zadClickable\s*\{\s*BigClearPrefs\.set')
+    if big is None: raise Unmeasured("مفتاح «كبير وواضح» مش موجود")
+    # ٣) صفّي التنفيذ (إصلاح + التعزيز) — بيترسموا في التركيب
+    def _call_line(lines, fn):
+        # نداء التركيب: السطر فيه الاسم متبوع بقوس، ومش سطر تعريف `fun`.
+        for i, l in enumerate(lines, 1):
+            if fn + "(" in l and ("fun " + fn) not in l: return i
+        return None
+    act = [x for x in (_call_line(sv, "ZadRepairRow"), _call_line(sv, "ZadBoostRow")) if x]
+    if len(act) != 2: raise Unmeasured("صفوف التنفيذ مش ٢: " + str(act))
+    # ٤) مبدّل الاتجاه: الخيارات من قايمة الرسم نفسها (list = listOf(...)) × حلقة عليها
+    zi = src("ZadIdentity.kt")
+    dirs = [i for i, l in enumerate(zi, 1) if re.match(r'\s*val [A-Z]: Direction = Direction\(', l)]
+    if not dirs: raise Unmeasured("مفيش قيم Direction")
+    if _first_line(zi, r'val ALL: List<Direction> = listOf') is None: raise Unmeasured("ALL مش معرّفة")
+    sw = _first_line(sv, r'fun ZadDirectionSwitch\(')
+    if sw is None: raise Unmeasured("ZadDirectionSwitch مش موجود")
+    body = sv[sw - 1: sw + 30]
+    offer = [i for i, l in enumerate(body, sw) if re.search(r'ZadIdentity\.[A-Z] to "', l)]
+    if not offer: raise Unmeasured("قايمة خيارات الاتجاه مش موجودة")
+    if not any('list.forEachIndexed' in l for l in body): raise Unmeasured("خيارات الاتجاه مش بتترسم بحلقة")
+    if len(offer) != len(dirs):
+        raise Unmeasured("عدد الاتجاهات المعروضة (%d) ≠ المعرّفة (%d)" % (len(offer), len(dirs)))
+
+    # ٥) قسم القراءة: أنواع النص × حلقة، مقاسات × حلقة، أوضاع × حلقة
+    rp = src("ReadingPrefs.kt")
+    kinds, kinds_at = _enum_count(rp, r'enum class TextKind')
+    sc = _first_line(rp, r'val SCALE = intArrayOf\(')
+    if sc is None: raise Unmeasured("SCALE مش موجودة")
+    sizes = len(re.findall(r'-?\d+', re.sub(r'.*intArrayOf\(', '', rp[sc - 1]).split(')')[0]))
+    if sizes == 0: raise Unmeasured("SCALE فاضية")
+    dm = src("DisplayModes.kt")
+    modes, modes_at = _enum_count(dm, r'enum class Mode')
+    rs = src("ReadingSection.kt")
+    k_loop = _first_line(rs, r'ReadingPrefs\.TextKind\.values\(\)\.forEachIndexed')
+    s_loop = _first_line(rs, r'ReadingPrefs\.steps\(\)\.forEachIndexed')
+    m_loop = _first_line(rs, r'modes\.forEachIndexed')
+    if None in (k_loop, s_loop, m_loop): raise Unmeasured("حلقات قسم القراءة ناقصة: " + str((k_loop, s_loop, m_loop)))
+    if _first_line(sv, r'modes = DisplayModes\.ALL') is None: raise Unmeasured("قسم القراءة مش بياخد DisplayModes.ALL")
+    reading = kinds + sizes + modes
+
+    # ٦) إشعارات الصلاة: صلوات × (صامت + مدد + أصوات) + زرار اختبار واحد
+    pt = src("PrayerTracker.kt")
+    prayers, prayers_at = _enum_count(pt, r'enum class Prayer')
+    ap = src("AdhanPrefs.kt")
+    ld = _first_line(ap, r'val LEADS = intArrayOf\(')
+    if ld is None: raise Unmeasured("LEADS مش موجودة")
+    leads = len(re.findall(r'-?\d+', ap[ld - 1].split('intArrayOf(')[1].split(')')[0]))
+    mz = src("MuezzinScreen.kt")
+    az = _first_line(mz, r'private val AZAN_KEYS = listOf\(')
+    if az is None: raise Unmeasured("AZAN_KEYS مش موجودة")
+    voices = 0
+    for l in mz[az - 1:]:
+        voices += len(re.findall(r'"[^"]+"', l))
+        if l.rstrip().endswith(')'): break
+    if voices == 0: raise Unmeasured("AZAN_KEYS فاضية")
+    au = src("AdhanSettingsUi.kt")
+    p_loop = _first_line(au, r'PrayerTracker\.Prayer\.values\(\)\.forEachIndexed')
+    l_loop = _first_line(au, r'AdhanPrefs\.LEADS\.forEach')
+    v_loop = _first_line(au, r'AdhanPrefs\.VOICES\.forEach')
+    # آخر سطر فيه النص هو الزرار الفعلي؛ الأول ممكن يكون تعليق وصفي.
+    _hits = [i for i, l in enumerate(au, 1) if "اختبر الإشعار دلوقتي" in l and not l.strip().startswith("*")]
+    test_btn = _hits[-1] if _hits else None
+    if None in (p_loop, l_loop, v_loop, test_btn):
+        raise Unmeasured("حلقات الإشعارات ناقصة: " + str((p_loop, l_loop, v_loop, test_btn)))
+    adhan = prayers + prayers * leads + prayers * voices + 1
+
+    total = len(row_lines) + 1 + len(act) + len(offer) + reading + adhan
+    how = ("SettingsV2.kt:%d-%d (%d ZadSetting) · :%d كبير وواضح · :%s تنفيذ · "
+           "ZadIdentity.kt:%d-%d (%d اتجاه) · ReadingSection.kt:%d/%d/%d × (ReadingPrefs.kt:%d %d أنواع · "
+           "SCALE %d مقاسات · DisplayModes.kt:%d %d أوضاع) · AdhanSettingsUi.kt:%d/%d/%d/%d × "
+           "(PrayerTracker.kt:%d %d صلوات · %d مدد · %d أصوات · ١ اختبار)"
+           % (row_lines[0], row_lines[-1], len(row_lines), big, "/".join(map(str, act)),
+              offer[0], offer[-1], len(offer), k_loop, s_loop, m_loop, kinds_at, kinds,
+              sizes, modes_at, modes, p_loop, l_loop, v_loop, test_btn, prayers_at, prayers,
+              leads, voices))
+    return total, how
+
 def c_unmeasured_screens(root):
     raise Unmeasured("Registry.all() محتاج Compose runtime — مفيش gradle/SDK هنا. الأمر: gradle :app:testDebugUnitTest --tests '*NumbersProbe*'")
 
@@ -145,6 +264,7 @@ METRICS = [
     ("السمات",                     "themes",               c_themes),
     ("البوابات المسجّلة",          "gates_registered",     c_gates_registered),
     ("البوابات PASS/FAIL/N/A",     "gates_results",        c_unmeasured_gate_results),
+    ("عناصر تفاعل شاشة الإعدادات", "settings_elements",    c_settings_elements),
     ("تستات (@Test)",              "tests_total",          c_tests),
     ("تستات معلَّقة (@Ignore)",     "tests_ignored",        c_tests_ignored),
     ("حجم الـAPK (بايت)",          "apk_bytes",            c_unmeasured_apk),

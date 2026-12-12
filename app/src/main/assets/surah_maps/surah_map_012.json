@@ -3,6 +3,16 @@
  "name": "يوسف",
  "ayah_count": 111,
  "revelation": "مكية",
+ "axis": {
+  "title": "لَّقَدۡ كَانَ فِي يُوسُفَ وَإِخۡوَتِهِۦٓ ءَايَٰتࣱ لِّلسَّآئِلِينَ",
+  "range": [
+   7,
+   16
+  ],
+  "src_ayah": 7,
+  "book": "bagh",
+  "span": "12:7-16"
+ },
  "source": {
   "quran": "quran.js — KFGQPC Hafs V3.0",
   "names": "quran.js (sha256 6bf164744a6d1c0863e873d53d1d103fc8f9cfc5284d37f63e79f2f6fcca60a1)"

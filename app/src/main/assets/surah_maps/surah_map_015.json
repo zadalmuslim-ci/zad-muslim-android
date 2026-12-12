@@ -3,6 +3,16 @@
  "name": "الحجر",
  "ayah_count": 99,
  "revelation": "مكية",
+ "axis": {
+  "title": "وَلَقَدۡ ءَاتَيۡنَٰكَ سَبۡعࣰا مِّنَ ٱلۡمَثَانِي وَٱلۡقُرۡءَانَ ٱلۡعَظِيمَ",
+  "range": [
+   87,
+   96
+  ],
+  "src_ayah": 87,
+  "book": "tabt",
+  "span": "15:87-96"
+ },
  "source": {
   "quran": "quran.js — KFGQPC Hafs V3.0",
   "names": "quran.js (sha256 6bf164744a6d1c0863e873d53d1d103fc8f9cfc5284d37f63e79f2f6fcca60a1)"

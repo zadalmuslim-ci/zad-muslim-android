@@ -32,10 +32,30 @@ object ReadingPrefs {
 
     private fun storeKey(kind: TextKind) = "readsize_" + kind.key
 
+    /** مفتاح النوع اللي المستخدم بيعدّله — كان بيتصفّر للمصحف كل فتحة شاشة. */
+    private const val KIND_KEY = "readsize_kind"
+
     /** الدرجة المحفوظة (٠..٤). أي قيمة تالفة أو غايبة بترجع للافتراضي — القراءة ما بتقعش. */
     fun index(kind: TextKind): Int = Guard.safe("readsize-read", DEFAULT_INDEX) {
         val raw = CryptoStore.read(storeKey(kind))?.let { String(it) }?.trim()?.toIntOrNull()
         (raw ?: DEFAULT_INDEX).coerceIn(0, SCALE.size - 1)
+    }
+
+    /**
+     * النوع اللي المستخدم بيعدّل مقاسه آخر مرة (مصحف · تفسير · كتب).
+     *
+     * **العيب اللي بيقفله (2026-12-12):** الشاشة كانت بتبدأ بـ[MUSHAF] ثابت في `remember`، فالاختيار
+     * بيرجع مصحف كل ما الشاشة تتفتح — والزرار بيبان شغّال وهو مش بيحفظ. القيمة الغايبة أو التالفة
+     * بترجع للمصحف، زي باقي المخزن.
+     */
+    fun kind(): TextKind = Guard.safe("readsize-kind-read", TextKind.MUSHAF) {
+        val k = CryptoStore.read(KIND_KEY)?.let { String(it) }?.trim()
+        TextKind.values().firstOrNull { it.key == k } ?: TextKind.MUSHAF
+    }
+
+    /** حفظ فوري ومتزامن، نفس مسار [setIndex]. */
+    fun setKind(k: TextKind) {
+        Guard.safe("readsize-kind-write", false) { CryptoStore.writeNow(KIND_KEY, k.key.toByteArray()) }
     }
 
     /** الحفظ فوري ومتزامن: بيرجع بعد ما القيمة على القرص. */
