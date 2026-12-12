@@ -393,6 +393,15 @@ fun WordMeaningDialog(
     extraLabel: String? = null,
     onExtra: (() -> Unit)? = null,
 ) {
+    // 2026-12-13 (توصيل — الموجة ١): «قاموسي الشخصي» كان بيتخزن ومحدش بيقراه.
+    // مدخل المستخدم بيظهر قبل المعجم، والتطبيع بنفس دالة المعجم (تشكيل/تطويل/ألف/ياء/تاء).
+    val mine = remember(word) {
+        val q = Gharib.norm(word)
+        if (q.isBlank()) null else UserDataDigest.rows("myGloss").firstOrNull {
+            val t = Gharib.norm(it.title)
+            t == q || (t.isNotEmpty() && q.isNotEmpty() && (t.contains(q) || q.contains(t)))
+        }
+    }
     val e = remember(word) { Gharib.meaning(word) }
     val st = remember(word) { Gharib.stats() }
     AlertDialog(
@@ -401,6 +410,11 @@ fun WordMeaningDialog(
         title = { Text(word, modifier = Modifier.testTag("word_dialog_head"), fontWeight = FontWeight.Bold) },
         text = {
             Column(Modifier.testTag("word_dialog_body")) {
+                val m = mine
+                if (m != null) {
+                    Text("من قاموسك: " + m.text.ifBlank { m.title }, modifier = Modifier.testTag("word_dialog_mine"))
+                    Spacer(Modifier.height(dpx(ZadIdentity.space(3))))
+                }
                 if (e == null) {
                     // سبب عدم الوجود، مش نص واحد للاتنين: «مش محمّل» عطل، و«مش في المعجم» معلومة.
                     Text(Gharib.statusFor(word), modifier = Modifier.testTag("word_dialog_none"))

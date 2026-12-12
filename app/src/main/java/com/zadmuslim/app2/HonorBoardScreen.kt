@@ -42,10 +42,22 @@ fun HonorBoardScreen(tag: String = "honor") {
         // اللوحة هي مكانهم الطبيعي: هي اللي بتقيس صاحبها.
         val streak = remember { UserDataDigest.streak("salahLog", UserDataDigest.todayEpochDay(ctx)) }
         val sadaqa = remember { UserDataDigest.count("sadaqa") }
+        // 2026-12-13 (توصيل): «سجل العبادات» كان بيتخزن ومحدش بيقراه — اللوحة بتقراه مع السلسلة.
+        val ibadah = remember { UserDataDigest.count("b20Ibadah") }
+        // 2026-12-13 (توصيل — الموجة ١): أسبوعك الإيماني · لوحة الحياة · لوحتي الروحية.
+        // التلاتة لوحات بتتخزن ومحدش بيقراها؛ اللوحة الشرفية هي مكانها.
+        val iweek = remember { UserDataDigest.count("iweek") }
+        val lifeChart = remember { UserDataDigest.count("lifeChart") }
+        val spiritDash = remember { UserDataDigest.count("spiritDash") }
         Text(
-            "سلسلة تسجيل: " + ar(streak) + " يوم · صدقات مسجّلة: " + ar(sadaqa),
+            "سلسلة تسجيل: " + ar(streak) + " يوم · صدقات مسجّلة: " + ar(sadaqa) + " · سجل العبادات: " + ar(ibadah),
             style = ZadStyle(ZadIdentity.Role.CAPTION, d),
             modifier = Modifier.padding(bottom = dpx(ZadIdentity.space(2))).testTag(tag + "_digest"),
+        )
+        Text(
+            "أسبوعك الإيماني: " + ar(iweek) + " · لوحة الحياة: " + ar(lifeChart) + " · لوحتي الروحية: " + ar(spiritDash),
+            style = ZadStyle(ZadIdentity.Role.CAPTION, d),
+            modifier = Modifier.padding(bottom = dpx(ZadIdentity.space(2))).testTag(tag + "_boards"),
         )
         if (HonorBoard.leader(rows) == null) {
             Text(

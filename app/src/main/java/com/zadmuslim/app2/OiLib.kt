@@ -386,6 +386,44 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
                         Text("بحث داخل الكتب")
                     }
                 }
+                // 2026-12-13 (توصيل — الموجة ١): ملاحظاتي · دفتري · الأفكار · الوسوم · قوالب الخطط.
+                // الخمسة كانوا بيتخزنوا ومحدش بيقراهم. القارئ هنا: عدد وآخر عنوان لكل واحد، والضغط يفتح الشاشة.
+                item(key = "my_lib") {
+                    ZadGroup(d, p, title = "مكتبتي", tag = "${tag}_mine") {
+                        val mine = remember {
+                            listOf(
+                                MineRow("notes", "ملاحظاتي وقوائمي", UserDataDigest.count("notes"), UserDataDigest.last("notes")?.title),
+                                MineRow("journal", "دفتري الخاص", UserDataDigest.count("journal"), UserDataDigest.last("journal")?.title),
+                                MineRow("ideas", "صندوق الأفكار", UserDataDigest.count("ideas"), UserDataDigest.last("ideas")?.title),
+                                MineRow("noteTags", "ملاحظاتي بالوسوم", UserDataDigest.count("noteTags"), UserDataDigest.last("noteTags")?.title),
+                                MineRow("plans", "قوالب الخطط", UserDataDigest.count("plans"), UserDataDigest.last("plans")?.title),
+                                MineRow("hcards", "بطاقات الحفظ الجاهزة", UserDataDigest.count("hcards"), UserDataDigest.last("hcards")?.title),
+                                MineRow("cards", "بطاقات للمشاركة", UserDataDigest.count("cards"), UserDataDigest.last("cards")?.title),
+                                MineRow("marks", "مظلَّلاتي", UserDataDigest.count("marks"), UserDataDigest.last("marks")?.title),
+                                MineRow("highs", "مظلَّلاتي المحفوظة", UserDataDigest.count("highs"), UserDataDigest.last("highs")?.title),
+                                MineRow("imgindex144", "فهرس الصور الداخلية", UserDataDigest.count("imgindex144"), UserDataDigest.last("imgindex144")?.title),
+                                MineRow("b2QuoteCard", "بطاقات الاقتباس", UserDataDigest.count("b2QuoteCard"), UserDataDigest.last("b2QuoteCard")?.title),
+                                MineRow("b3Cert", "بطاقة شكر", UserDataDigest.count("b3Cert"), UserDataDigest.last("b3Cert")?.title),
+                                MineRow("b3Shared", "الجهاز المشترك", UserDataDigest.count("b3Shared"), UserDataDigest.last("b3Shared")?.title),
+                                MineRow("b3Teacher", "سجل الطالب", UserDataDigest.count("b3Teacher"), UserDataDigest.last("b3Teacher")?.title),
+                                MineRow("b8Quote", "اقتباس اليوم", UserDataDigest.count("b8Quote"), UserDataDigest.last("b8Quote")?.title),
+                                MineRow("ahMarks", "آياتي المظلَّلة", UserDataDigest.count("ahMarks"), UserDataDigest.last("ahMarks")?.title),
+                                MineRow("b10vnote", "ملاحظات على الآيات", UserDataDigest.count("b10vnote"), UserDataDigest.last("b10vnote")?.title),
+                            )
+                        }
+                        mine.forEachIndexed { i, m ->
+                            ZadRow(
+                                d = d, p = p,
+                                icon = ZadIcons.BOOK,
+                                title = m.title,
+                                sub = if (m.count == 0) "مفيش قيود بعد" else ar(m.count) + " قيد" + (m.lastTitle?.let { " · آخر: " + it } ?: ""),
+                                tag = "${tag}_mine_" + m.id,
+                                onClick = { Nav.go(m.id, 1) },
+                                showDivider = i != mine.lastIndex,
+                            )
+                        }
+                    }
+                }
                 // أول تشغيل: تعليم مش إخفاء. البانر بيقول إن المكتبة كاملة بعد الاستيراد، والدوس بيفتح شاشة الاستيراد.
                 if (!Packs.corpusReady) item(key = "pack_banner") {
                     ZadGroup(d, p, tag = "${tag}_pack_banner") {
@@ -542,6 +580,9 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
 }
 
 /** الكتب اللي الكتالوج بيذكرها ومش موجودة في ملفات النسخة دي (من MISSING_BOOKS.txt المشحون مع الأصول). */
+/** صف «مكتبتي»: المعرّف والعنوان والعدد وآخر عنوان — بيتقرا مرة واحدة عند فتح المكتبة. */
+private class MineRow(val id: String, val title: String, val count: Int, val lastTitle: String?)
+
 object MissingBooks {
     @Volatile private var cache: List<String>? = null
 

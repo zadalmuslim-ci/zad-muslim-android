@@ -280,6 +280,16 @@ fun CalendarsScreen(tag: String = "calendars", today: LocalDate = AppClock.grego
                 )
             }
         }
+        // 2026-12-13 (توصيل): «المناسبات الهجرية» كانت بتتخزن ومحدش بيقراها — العدد يظهر جنب التقويم.
+        item(key = "countdown") {
+            val occasions = remember { UserDataDigest.count("b20Countdown") }
+            Text(
+                "مناسبات هجرية مسجّلة: " + arDigits(occasions.toString()),
+                style = ZadStyle(ZadIdentity.Role.CAPTION, d),
+                modifier = Modifier.padding(horizontal = dpx(ZadIdentity.space(4)), vertical = dpx(ZadIdentity.space(2)))
+                    .testTag("${tag}_countdown"),
+            )
+        }
         item(key = "grid") {
             Column(Modifier.fillMaxWidth().padding(top = dpx(ZadIdentity.space(3)))) {
                 Text(arDigits("شهر ${today.monthValue} / ${today.year}"), style = ZadStyle(ZadIdentity.Role.TITLE, d), modifier = Modifier.testTag("${tag}_gridh"))

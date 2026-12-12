@@ -498,6 +498,45 @@ class UiTest {
         rule.onNodeWithTag("hadithBooks_row_0").assertExists()
     }
 
+    /**
+     * 2026-12-13: شاشة الراوي كانت مسجّلة في الكود ومفيش حاجة بتفتحها — بابها بقى سطر الراوي في سلسلة
+     * السند. التست بيمشي المسار كامل: كتب الحديث ← كتاب ← باب ← حديث ← راوي ← «بطاقة الراوي»،
+     * ويتأكد إن العنوان اللي على الشاشة هو **نفس** اسم الراوي اللي في النص، وإن سنة الوفاة والمصدر
+     * معروضين (مش خانة فاضية)، وإن «رجوع» بيرجّعه لكتب الحديث.
+     */
+    @Test fun narratorCardOpensFromTheChainWithItsNameAndDate() = withRealPack {
+        openHome("hadithBooks")
+        rule.waitUntil(30_000) { rule.onAllNodesWithTag("hadithBooks_row_0").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("hadithBooks_row_0").performClick()
+        val book = Hadiths.load("HAD_BUKHARI", "data/had_bukhari.js")!!
+        rule.waitUntil(30_000) { rule.onAllNodesWithTag("hadithBooks_bukhari_kit_0").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("hadithBooks_bukhari_kit_0").performClick(); rule.waitForIdle()
+        val bab = book.babs.indices.first { i -> book.hadiths.any { it.kit == 0 && it.bab == i } }
+        rule.onNodeWithTag("hadithBooks_bukhari_bab_0").performClick(); rule.waitForIdle()
+        val rows = book.hadiths.filter { it.kit == 0 && it.bab == bab }
+        val at = rows.indexOfFirst { zadcore.IsnadParser.parse(it.text).narrators.isNotEmpty() }
+        assertTrue("no chained hadith in the first bab of kit 0", at >= 0)
+        sc("hadithBooks_bukhari_h_$at")
+        rule.onNodeWithTag("hadithBooks_bukhari_h_$at").performClick(); rule.waitForIdle()
+        val name = zadcore.IsnadParser.parse(rows[at].text).narrators[0].name
+        sc("hadithBooks_bukhari_n_0")
+        rule.onNodeWithTag("hadithBooks_bukhari_n_0").performClick(); rule.waitForIdle()
+        sc("hadithBooks_bukhari_n_0_card")
+        rule.onNodeWithTag("hadithBooks_bukhari_n_0_card").performClick()
+        rule.waitForIdle()
+        assertEquals("narrator", Nav.target)
+        assertEquals(name, NarratorRoute.name)
+        // البطاقة بتتحمّل في الخلفية، فبنستنى سطر التاريخ نفسه (مش العنوان اللي موجود من أول لحظة).
+        rule.waitUntil(20_000) { rule.onAllNodesWithTag("narrator_date").fetchSemanticsNodes().isNotEmpty() }
+        assertTrue("narrator title is not the chain name",
+            rule.onAllNodesWithText(name, substring = true).fetchSemanticsNodes().isNotEmpty())
+        rule.onNodeWithTag("narrator_date").assertExists()
+        rule.onNodeWithTag("narrator_source").assertExists()
+        rule.onNodeWithTag("narrator_back").performClick(); rule.waitForIdle()
+        rule.onNodeWithTag("hadithBooks_row_0").assertExists()
+        NarratorRoute.name = ""
+    }
+
     /** M2 item 20: the five books all open from home (3 hadith collections + riyad + its commentary dalil140). */
     @Test fun fiveBooksAllOpen() = withRealPack {
         openHome("bukhari"); rule.waitUntil(30_000) { rule.onAllNodesWithTag("bkh_kit_0").fetchSemanticsNodes().isNotEmpty() }

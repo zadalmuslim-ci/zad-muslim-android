@@ -33,7 +33,6 @@ import zadcore.NarratorCards
 fun NarratorScreen(
     name: String,
     onBack: () -> Unit,
-    onOpenHadith: (book: Int, row: Int) -> Unit,
 ) {
     val d = ZadIdentity.current
     val p = zadPalette(d)
@@ -54,7 +53,8 @@ fun NarratorScreen(
             ZadTextButton(onBack, Modifier.testTag("narrator_back")) { Text("رجوع") }
         }
         item(key = "title") {
-            ZadLargeTitle(c?.name ?: name, d, p, tag = "narrator_title")
+            // نفس نص البروب بالحرف: الشاشة والبروب بيقروا [NarratorCards.NO_NAME] مش نسختين.
+            ZadLargeTitle(c?.name ?: if (name.isBlank()) NarratorCards.NO_NAME else name, d, p, tag = "narrator_title")
         }
         if (c != null) {
             item(key = "date") {
@@ -88,16 +88,15 @@ fun NarratorScreen(
                     modifier = Modifier.testTag("narrator_count"),
                 )
             }
+            // صفوف عرض مش أزرار: فهرس الرواة مبني على ٢٦ كتابًا، والتطبيق بيشحن قارئ ١١ كتابًا منهم،
+            // واسم واحد من الـ١١ مختلف في المصدر نفسه («مسند الدارمي» مقابل «سنن الدارمي» في قائمة الكتب).
+            // فتح الصف كان هيبقى وعدًا ميتًا في أغلب الصفوف — فالاسم والرقم بيتعرضوا، والفتح قرار لاحق.
             items(rows.size, key = { i -> "h" + i }) { i ->
-                val book = rows[i].first
-                val ref = rows[i].second
-                ZadListRow(
-                    d, p,
-                    NarratorCards.hadithLabel(book, ref[2]),
-                    book,
-                    tag = "narrator_h_" + i,
-                    showDivider = i != rows.size - 1,
-                    onClick = { onOpenHadith(ref[0], ref[1]) },
+                Text(
+                    NarratorCards.hadithLabel(rows[i].first, rows[i].second[2]),
+                    color = p.ink,
+                    style = ZadStyle(ZadIdentity.Role.LABEL, d),
+                    modifier = Modifier.testTag("narrator_h_" + i),
                 )
             }
         }
@@ -105,21 +104,50 @@ fun NarratorScreen(
 }
 
 /**
- * رسم السلسلة: دايرة لكل راوٍ وخط بين كل راوٍ واللي بعده، من [IsnadGraph] — نفس النموذج المقيس في
- * `IsnadGraphTest` (دمج بلا دورة، صفر اسم مش من النص). الاسم كما كتبه المصنف، ومفيش رتبة ولا حكم هنا.
+ * رسم السلسلة: عقدة لكل راوٍ وخط بين كل عقدة واللي بعدها، من [IsnadGraph] — نفس النموذج المقيس في
+ * `IsnadGraphTest` (دمج بلا دورة، صفر اسم مش من النص). الاسم وصيغة الأداء زي ما المصنف كتبهم،
+ * ومفيش رتبة ولا حكم هنا.
+ *
+ * الضغط على عقدة بيفتح حالها من [Rijal] (أو السطر الصريح إن مفيش ترجمة)، والزرار اللي تحتها
+ * بيفتح شاشة الراوي بالاسم ده نفسه. الرسم ده هو اللي بيرسم سلسلة السند في شاشة الحديث.
  */
 @Composable
-fun IsnadGraphView(graph: IsnadGraph, d: ZadIdentity.Direction, p: ZadIdentity.Palette, tag: String) {
+fun IsnadGraphView(
+    graph: IsnadGraph,
+    d: ZadIdentity.Direction,
+    p: ZadIdentity.Palette,
+    tag: String,
+    open: Int,
+    onNode: (Int) -> Unit,
+    onOpenCard: (String) -> Unit,
+) {
     Column(Modifier.testTag(tag)) {
         for (i in 0 until graph.nodeCount) {
             val n = graph.nodes[i]
-            Text(
-                "● " + n.name,
-                style = ZadStyle(ZadIdentity.Role.LABEL, d),
-                modifier = Modifier.testTag(tag + "_n_" + i),
+            ZadListRow(
+                d, p,
+                ar("${i + 1}") + ". " + n.name,
+                n.via,
+                tag = tag + "_n_" + i,
+                showDivider = i != graph.nodeCount - 1,
+                onClick = { onNode(i) },
             )
+            if (open == i) {
+                Text(
+                    Rijal.lineFor(n.name),
+                    style = ZadStyle(ZadIdentity.Role.CAPTION, d),
+                    modifier = Modifier.testTag(tag + "_n_" + i + "_state"),
+                )
+                ZadTextButton({ onOpenCard(n.name) }, Modifier.testTag(tag + "_n_" + i + "_card")) {
+                    Text("بطاقة الراوي")
+                }
+            }
             if (i != graph.nodeCount - 1) {
-                Text("│", style = ZadStyle(ZadIdentity.Role.CAPTION, d))
+                Text(
+                    "│",
+                    style = ZadStyle(ZadIdentity.Role.CAPTION, d),
+                    modifier = Modifier.testTag(tag + "_edge_" + i),
+                )
             }
         }
     }

@@ -127,6 +127,31 @@ fun TopicPageScreen(surah: Int) {
             // ——— الأفرع: عمود فقري رأسي، بطاقة يمينه وأخرى شماله، ووصلة عند رقم كل آية ———
             item(key = "branches") { BranchSpine(pg) }
 
+            // 2026-12-13 (توصيل — الموجة ١): «مفكرة التدبّر» كانت بتتخزن ومحدش بيقراها.
+            // صفحة السورة هي مكانها الطبيعي: تدبّراتك تظهر قبل الآيات، والضغط يفتح المفكرة.
+            item(key = "tadabbur") {
+                val n = UserDataDigest.count("tadabburLog")
+                Column(Modifier.fillMaxWidth()) {
+                    ZadGroupHeader("تدبّراتك — " + ar(n), d, p, tag = "topicpage_tadabbur_head")
+                    if (n == 0) {
+                        ZadType(
+                            "مفيش تدبّر مسجّل بعد — سجّله من «مفكرة التدبّر».",
+                            ZadIdentity.Role.CAPTION, d, p.inkMuted,
+                            modifier = Modifier.padding(horizontal = dpx(ZadIdentity.space(6))).testTag("topicpage_tadabbur_empty"),
+                        )
+                    } else {
+                        UserDataDigest.rows("tadabburLog").takeLast(3).forEach { r ->
+                            ZadType(
+                                "• " + r.title,
+                                ZadIdentity.Role.BODY, d, p.primaryInk,
+                                modifier = Modifier.padding(horizontal = dpx(ZadIdentity.space(6)), vertical = dpx(ZadIdentity.space(1))),
+                                tag = "topicpage_tadabbur_row",
+                            )
+                        }
+                    }
+                }
+            }
+
             // ——— آيات السورة كاملة من المصحف، بنصها بالبايت ———
             item(key = "ayahs_head") {
                 ZadGroupHeader("آيات السورة — " + ar(pg.ayahCount), d, p, tag = "topicpage_ayahs_head")

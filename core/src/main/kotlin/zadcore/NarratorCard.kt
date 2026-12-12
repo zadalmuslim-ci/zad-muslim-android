@@ -33,6 +33,9 @@ object NarratorCards {
     /** ترجمة كما جابها مصدرها — الشكل اللي [com.zadmuslim.app2.Rijal] بيرجّعه. */
     class Entry(val num: Int, val name: String, val phrase: String?, val source: String, val byName: Boolean)
 
+    /** السطر اللي بيتعرض لما مفيش راوٍ مفتوح — نفس النص في الشاشة وفي البروب، من مكان واحد. */
+    const val NO_NAME = "اختار راويًا"
+
     const val NOTICE = "حال هذا الراوي غير متاح في المصادر المشحونة"
     const val NOT_IN_SOURCE = "مش في المصدر"
     const val NO_YEAR = "السنة مش في المصدر"

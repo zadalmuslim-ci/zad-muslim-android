@@ -60,6 +60,9 @@ private class ZadSetting(
     val devOnly: Boolean = false,
 )
 
+/** صف «سجلاتي» في الإعدادات: المعرّف والعنوان والعدد وآخر قيد. */
+private class SettingsRecord(val id: String, val title: String, val count: Int, val lastTitle: String?)
+
 private val ZAD_SETTINGS_GROUPS = listOf(
     "الأذان والمواقيت",
     "المظهر والقراءة",
@@ -178,6 +181,34 @@ fun ZadSettingsScreen(d: ZadIdentity.Direction = ZadIdentity.current) {
                             dark = Theme22Material.active().mode == "dark",
                             fonts = rememberSkinCFonts(),
                             title = "إشعارات الصلاة",
+                        )
+                    }
+                }
+            }
+        }
+        // 2026-12-13 (توصيل — الموجة ١): المصاريف · الديون · دفتر الأرقام. كانوا بيتخزنوا ومحدش بيقراهم.
+        // القارئ هنا في الإعدادات: عدد وآخر قيد لكل واحد، والضغط يفتح السجل نفسه.
+        item(key = "settings_group_records") {
+            Box(Modifier.zadEnterD(d, 1)) {
+                ZadGroup(d, p, title = "سجلاتي", tag = "settings_group_records") {
+                    val records = listOf(
+                        SettingsRecord("expenses", "دفتر المصاريف", UserDataDigest.count("expenses"), UserDataDigest.last("expenses")?.title),
+                        SettingsRecord("debts", "الديون والسلف", UserDataDigest.count("debts"), UserDataDigest.last("debts")?.title),
+                        SettingsRecord("contacts", "دفتر الأرقام والأسماء", UserDataDigest.count("contacts"), UserDataDigest.last("contacts")?.title),
+                        SettingsRecord("timetrack", "ساعة المشاريع", UserDataDigest.count("timetrack"), UserDataDigest.last("timetrack")?.title),
+                        SettingsRecord("b20Shop", "قائمة المشتريات", UserDataDigest.count("b20Shop"), UserDataDigest.last("b20Shop")?.title),
+                        SettingsRecord("fontarch", "أرشيف الخطوط", UserDataDigest.count("fontarch"), UserDataDigest.last("fontarch")?.title),
+                        SettingsRecord("sharecodes", "مجتمع التجارب — رموز بلا خادم", UserDataDigest.count("sharecodes"), UserDataDigest.last("sharecodes")?.title),
+                    )
+                    records.forEachIndexed { i, r ->
+                        ZadRow(
+                            d = d, p = p,
+                            icon = ZadIcons.section(r.id) ?: ZadIcons.INFO,
+                            title = r.title,
+                            sub = if (r.count == 0) "مفيش قيود بعد" else ar(r.count) + " قيد" + (r.lastTitle?.let { " · آخر: " + it } ?: ""),
+                            tag = "settings_" + r.id,
+                            onClick = { Nav.go(r.id, 1) },
+                            showDivider = i < records.lastIndex,
                         )
                     }
                 }

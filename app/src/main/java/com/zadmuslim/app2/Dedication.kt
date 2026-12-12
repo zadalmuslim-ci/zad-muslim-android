@@ -8,6 +8,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
@@ -43,6 +44,24 @@ fun DedicationScreen() {
         Text(Dedication.LINE, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.testTag("ded_line"))
         Text(Dedication.DEDICATEE, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = Pad.s16).testTag("ded_name"))
         Text(Dedication.PHRASE, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("ded_phrase"))
+        // 2026-12-13 (توصيل — الموجة ١): بطاقة الصدقة الجارية · الدعاء بالاسم · سجل الأموات.
+        // التلاتة كانوا بيتخزنوا ومحدش بيقراهم. صفحة الإهداء مكانهم الطبيعي: صدقة على روحه ودعاء بأسماء من رحلوا.
+        val sadaqaCards = remember { UserDataDigest.count("b20Sadaqa") }
+        val names = remember { UserDataDigest.count("duanames") }
+        val dead = remember { UserDataDigest.count("b3Dead") }
+        val sadaqaCard = remember { UserDataDigest.last("b20Sadaqa") }
+        val duaa = remember { UserDataDigest.last("duanames") }
+        Text(
+            "بطاقات صدقة: " + ar(sadaqaCards) + " · أسماء في الدعاء: " + ar(names) + " · سجل الأموات: " + ar(dead),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(top = Pad.s16).testTag("ded_records"),
+        )
+        if (sadaqaCard != null) {
+            Text("بطاقة صدقة جارية: " + sadaqaCard.title, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("ded_sadaqa_card"))
+        }
+        if (duaa != null) {
+            Text("دعاء لـ: " + duaa.title, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("ded_dua_name"))
+        }
     }
 }
 

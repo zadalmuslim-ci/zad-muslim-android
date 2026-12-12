@@ -392,7 +392,7 @@ object Registry {
             // 2026-12-13: شاشة الراوي — الاسم بييجي من سطر الراوي في شاشة الحديث ([NarratorRoute])،
             // والبروب من نفس البطاقة اللي الشاشة بتعرضها (مش نص تاني).
             ScreenDef("narrator", "الراوي", {
-                if (NarratorRoute.name.isBlank()) "اختار راويًا" else NarratorCardsApp.of(NarratorRoute.name).name
+                if (NarratorRoute.name.isBlank()) NarratorCards.NO_NAME else NarratorCardsApp.of(NarratorRoute.name).name
             }) { ZadGlassPage { NarratorScreen(NarratorRoute.name, onBack = { Nav.go("hadithBooks", 1) }) } },
             // معجم الغريب: الشكل من نفس الملف المشحون (data/gharib6.js)، والبروب من عدّاد القارئ نفسه.
             ScreenDef("gharib", "معجم الغريب", {
