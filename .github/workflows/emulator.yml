@@ -169,6 +169,50 @@ jobs:
             GITHUB_SHA="$GITHUB_SHA" WAIT_MS=30000 OUT=out/faults \
               bash tools/emulator_faults.sh "$SCARG"
 
+      # 2026-12-12 (قرار main): الطبقة التاسعة — أدلة الجهاز للبوابات النصية.
+      # ستة بوابات كانت بترجع N/A على كل شجرة: G11 · G13 · G16 · G24 · G59 · G62، وسببها واحد:
+      # «مفيش دليل جهاز». وN/A سببه «مش قادر أقيس» **عيب مش استثناء** — والقياس مش ممكن غير على جهاز.
+      # الأداة بتطبع سطر GATE_FAULT لكل بوابة (detected=0|1|INCONCLUSIVE) وبتكتب tools/DEVICE_FAULTS.tsv.
+      # أكواد الخروج: 0 = كل الأعطال اتلقطت · 1 = واحد ما اتلقطش · 2 = غير حاسم (انهيار المحاكي مش دليل على التطبيق).
+      - name: DEVICE GATES (gate_faults --all · G11 · G13 · G16 · G24 · G59 · G62)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ env.API_LEVEL }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            set -uo pipefail
+            adb install -r out/zad-ciTest-*.apk
+            mkdir -p out
+            set +e
+            GITHUB_SHA="$GITHUB_SHA" WAIT_MS=30000 OUT_TSV=tools/DEVICE_FAULTS.tsv \
+              bash tools/gate_faults.sh --all 2>&1 | tee out/device_gates.log
+            RC=${PIPESTATUS[0]}
+            set -e
+            echo "DEVICE_GATES rc=$RC"
+            grep -E '^GATE_FAULT ' out/device_gates.log || echo "GATE_FAULT: صفر سطر — الأداة ما طلعتش نتيجة (مش PASS)"
+            if [ "$RC" -eq 2 ]; then
+              echo "::error::DEVICE_GATES=INCONCLUSIVE — المحاكي نفسه وقع أو الأداة ما قدرت تقيس. ده مش PASS."
+            elif [ "$RC" -ne 0 ]; then
+              echo "::error::DEVICE_GATES=FAIL — بوابة جهاز ما لقطتش العطل المزروع."
+            else
+              echo "DEVICE_GATES=OK"
+            fi
+            exit "$RC"
+
+      - name: Upload the device-gate evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: device-gates
+          path: |
+            out/device_gates.log
+            tools/DEVICE_FAULTS.tsv
+          if-no-files-found: warn
+
       - name: Upload the fault evidence
         if: always()
         uses: actions/upload-artifact@v4
