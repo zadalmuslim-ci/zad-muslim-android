@@ -112,15 +112,33 @@ jobs:
           echo "DELTA               : $((A-B)) bytes"
 
       - name: Name the APK zad-ciTest-<sha>.apk
+        # 2026-12-12: كان `ls app/build/outputs/apk/ciTest/*.apk | head -1` — وده بعد خطوة القياس
+        # اللي بتبني نسخة **بلا** res/raw في نفس المجلد، فكان بياخد نسخة القياس: APK من غير صوت أذان
+        # (194,335,423 بدل 197,935,239). الاختيار بالمسار الصريح لنسخة الصوت، مش بالحظ.
         run: |
           set -euo pipefail
           mkdir -p out
-          APK="$(ls app/build/outputs/apk/ciTest/*.apk | head -1)"
-          cp "$APK" "out/zad-ciTest-${GITHUB_SHA::7}.apk"
+          test -s /tmp/with-audio.apk
+          cp /tmp/with-audio.apk "out/zad-ciTest-${GITHUB_SHA::7}.apk"
           ls -l out/
 
       # الرفع قبل الهجوم وبـ always(): الحزمة المبنية لازم تفضل موجودة حتى لو بوابة الهجوم حمّرّت،
       # عشان الملف يتنزّل ويتقاس. الهجوم بوابة على نفس الملف، مش شرط لوجوده.
+      - name: Gate APK-IS-THE-RIGHT-ONE (الصوت جوه، والتوقيع سليم، والحجم زي المتوقع)
+        # 2026-12-12: الحجم معقول والاسم صح والملف اللي جوه غلط — عيب بيعدّي كل بوابة بتقيس وجود الملف.
+        # الفحص هنا على **محتوى** الـAPK: لازم يكون فيه res/raw (صوت الأذان)، والحجم فوق ١٩٧ ميجا،
+        # والتوقيع يتفحص بـapksigner على نفس الملف اللي هيتشحن.
+        run: |
+          set -euo pipefail
+          APK="$(ls out/zad-ciTest-*.apk | head -1)"
+          N="$(unzip -l "$APK" | grep -c 'res/raw/' || true)"
+          SZ="$(stat -c%s "$APK")"
+          echo "RAW_AUDIO_ENTRIES=$N APK_BYTES=$SZ"
+          if [ "$N" -lt 1 ]; then echo "APK-IS-THE-RIGHT-ONE: FAIL — مفيش res/raw، دي نسخة القياس بلا صوت"; exit 1; fi
+          if [ "$SZ" -lt 197000000 ]; then echo "APK-IS-THE-RIGHT-ONE: FAIL — الحجم $SZ أقل من المتوقع (نسخة بلا صوت؟)"; exit 1; fi
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK" | head -3
+          echo "APK-IS-THE-RIGHT-ONE: OK"
+
       - name: Gate ASSET-UNPINNED (كل أصل في الـAPK له بصمة)
         # 2026-12-12: الهجوم ٢٣ في attack50 كان بيمسك ٣ أصول بلا بصمة، والبوابة دي بتفصل
         # السؤال لوحده: بتقيس الـAPK المبني مش الشجرة، لأن الأصول المولّدة بتظهر في الـAPK بس.
