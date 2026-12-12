@@ -204,6 +204,29 @@ def drawer(tree, names):
     return "Screens.kt"
 
 
+MANIFEST = os.path.join("app", "src", "main", "AndroidManifest.xml")
+
+
+def manifest_entry_points(tree):
+    """أسماء المكوّنات اللي النظام بينده عليها من المانيفست: activity · activity-alias · service · receiver · provider.
+
+    2026-12-12: التعدّي كان بيبدأ من `Screens.kt`/`MainActivity.kt` بس، فـ`RamadanWidget` (receiver في
+    المانيفست) و`RamadanCountdown` (بيتنده منه) طلعوا «بلا مستهلك» وهما شغالين على الجهاز. النظام هو
+    اللي بينده عليهم، فمدخلهم المانيفست مش حافة كود. من غير السطر ده الأداة بتقول رقم كدب عن الشجرة.
+    """
+    p = os.path.join(tree.root, MANIFEST)
+    if not os.path.isfile(p):
+        return []
+    text = read(p)
+    out = []
+    pat = r'<(?:\w+\.)*(?:activity|activity-alias|service|receiver|provider)\b[^>]*?android:name="\.?([A-Za-z0-9_.]+)"'
+    for m in re.finditer(pat, text):
+        name = m.group(1).split('.')[-1]
+        if name and name not in out:
+            out.append(name)
+    return out
+
+
 def hand_screens(tree):
     """(id, title, body, line) لكل ScreenDef مكتوبة بالإيد في Screens.kt."""
     p = os.path.join(tree.src, 'Screens.kt')
@@ -354,6 +377,9 @@ def analyse(root):
     # الموديولات: كل ملف معرّف فيه كائن/دالة، والوصول من السجل أو من نقطة الدخول.
     roots = [os.path.join(tree.src, n) for n in ('Screens.kt', 'MainActivity.kt', 'GenScreens.kt')]
     roots = [r for r in roots if r in tree.edges]
+    # 2026-12-12: مدخلات المانيفست جزء من التعدّي. النظام بينده على الـreceiver/الـservice،
+    # فغياب حافة كود مش دليل إن الموديول ميت (RamadanWidget كان بيتقال عليه يتيم وهو widget شغال).
+    roots += [f for n in manifest_entry_points(tree) for f in tree.by_name(n)]
     reached = tree.closure(roots)
     modules = []
     for p in tree.files:
