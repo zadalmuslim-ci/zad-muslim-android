@@ -170,7 +170,11 @@ object Direct {
     }
 
     /** Sections of one volume. */
-    fun sections(b: OiBook, vol: BookVolume): List<BookSection>? {
+    /** النص بيتعرض بعد تمرير ماركرات القالب عليه — الملف على القرص ما بيتغيّرش (Markers). */
+    fun sections(b: OiBook, vol: BookVolume): List<BookSection>? =
+        sectionsRaw(b, vol)?.map { BookSection(Markers.render(it.title), Markers.render(it.text)) }
+
+    private fun sectionsRaw(b: OiBook, vol: BookVolume): List<BookSection>? {
         val files = b.files
         if (files.isEmpty()) return null
         return when (b.shape) {
