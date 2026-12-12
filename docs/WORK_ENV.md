@@ -138,3 +138,12 @@ sha في نص الرسالة مش ملف. الملف بيتبعت مرفق أو 
 **والمسح:** `grep -c '|| true' .github/workflows/*.yml` — العدد الحالي ٧٩ على ١٧ ملف. اللي في
 `verify-patch.yml` (٩) اتفحص واحد واحد: ٤ منهم اتحوّلوا لـ`::warning::`، والباقي تشخيص/تراخيص مشروع.
 الباقي (٧٠ في ملفات ملك وكلاء تانيين) **مسجّل ومحتاج صاحبه يفحصه** — مش هعدّله من غير كلمته.
+
+## ٤٠) `kotlinsyn` مش بيمسك محتوى غلط جوّه ملف كوتلن
+
+اتقاس ٢٠٢٦-١٢-١٢: `AyahCardPixelsTest.kt` كان آخره **صف TSV** (`مشاركة الآية\tayah_share_image\t…\twired\t…`)
+ملزوق جوّه الملف بعد آخر `}`. `kotlinsyn` قال **`broken=0`** لأنه بيقيس توازن الأقواس، والصف الزايد مش بيكسره.
+اللي مسكه: `:app:compileDebugUnitTestKotlin` → `Syntax error: Expecting a top level declaration` عند السطر.
+
+**القاعدة:** أي أداة تحليل ثابتة (kotlinsyn · توازن أقواس · عدّاد تعليقات) **مساعدة**. الحكم `:app:compileDebugKotlin`
+و`:app:compileDebugUnitTestKotlin`. و**`compileDebugKotlin` نجاحه مش معناه إن التستات بتترجم** — الاتنين بيتقاسوا.
