@@ -445,6 +445,17 @@ jobs:
           set -euo pipefail
           python3 tools/gate_pins_match.py .
 
+      # 2026-12-12 (قرار main): tools/ui_pins.json ملف ختم بيتحسب من الشجرة. على 1a16918 كان
+      # ١٢٠ ملف بصمتهم قديمة و١٦ ملف بلا تثبيت ⇒ الملف متأخر أصلًا، مش أثر شغل حد. ونفس فئة
+      # TREE_MANIFEST و assets_sha256: محدش بيولّده مركزيًا، فكل وكيل بيختم نسخته ويكسر بوابة التاني.
+      - name: ui_pins was generated on THIS tree (central generation)
+        run: |
+          set -euo pipefail
+          python3 tools/ui_audit.py gate . || {
+            echo "::error::ui_pins مش متولّد على الشجرة دي — التوليد مركزي، مش خطوة وكيل. شغّل: python3 tools/ui_audit.py pin . --write وادفع الناتج."
+            exit 1
+          }
+
       # 2026-12-12 (قرار main): التوليد **مركزي**: المانيبست والبصمات بتتولّد مرة واحدة على الشجرة
       # النهائية وتتدفع معاها. أي وكيل يولّد لنفسه بيمسح انحرافات التاني، والفرع بيبقى غلط.
       - name: Pins, TREE_MANIFEST and NUMBERS were generated on THIS tree (central generation)
