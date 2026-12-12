@@ -94,11 +94,20 @@ val verifyApkSigned by tasks.registering {
 tasks.matching { it.name == "packageRelease" || it.name == "packageShip" }.configureEach { finalizedBy(verifyApkSigned) }
 
 /**
- * سقف الحجم: قاعدة محمد «الـAPK تحت ١٠٠ ميجا، وحزمة المحتوى منفصلة». البوابة بتقيس **الـAPK اللي اتولد فعلًا**
- * بعد التغليف، وفوق السقف = البناء يفشل، مش تحذير في الـlog. نسخة الإثبات اللي فيها الكوربس (ship) بتتقاس
- * بالفلاج `-Pzad.allowOversize=YES`، وساعتها بتتكتب صريحة إنها **مش نسخة تسليم**.
+ * **حارس نمو** — مش سقف تسليم.
+ *
+ * ٢٠٢٦-١٢-١٢: محمد لغى سقف الـ١٤٠ ميجا: المحتوى الكامل أهم من الحجم. لكن شيل البوابة خالص بيفتح باب
+ * **التضخّم الصامت** — وده أسوأ من سقف: APK بيكبر ٥ ميجا كل أسبوع ومحدش بيسأل. فالبوابة اتحوّلت من
+ * «سقف مطلق» لـ«حارس نمو» على **رقم مقيس وموثّق**: الأساس ٣٠٠٬٣٣٦٬٣٥٨ بايت (مقيس من `bf5504b3`
+ * في run 48960240434 · 286.42 MiB · artifact 16610619258)، والهامش ٥٪ = ١٥ ميجا.
+ *
+ * **زيادة فوق الهامش = قرار، مش عطل.** لو مقصودة، ارفع `APK_BASELINE_BYTES` برقم موثق في الكوميت.
+ * للمقارنة: ٣٩٣d4b9a ← bf5504b3 كانت +16,108 بايت = ٠٫٠٠٥٪، يعني الهامش مش بيمسك نمو طبيعي.
  */
-val APK_CAP_BYTES = 150L * 1024 * 1024
+val APK_BASELINE_BYTES = 300_336_358L
+val APK_GROWTH_PCT = 5L
+// تقريب لأعلى: 300,336,358 × 105 / 100 = 315,353,175.9 ⇒ 315,353,176
+val APK_CAP_BYTES = (APK_BASELINE_BYTES * (100 + APK_GROWTH_PCT) + 99) / 100
 val verifyApkSize by tasks.registering {
     doLast {
         val out = layout.buildDirectory.dir("outputs/apk").get().asFile
@@ -110,15 +119,15 @@ val verifyApkSize by tasks.registering {
             val b = apk.length()
             val line = apk.name + " " + b + " bytes = " + "%.2f".format(Locale.US, b / 1048576.0) + " MiB"
             if (b <= APK_CAP_BYTES) {
-                logger.lifecycle("size ok: " + line + " (cap " + APK_CAP_BYTES + " bytes)")
+                logger.lifecycle("size ok: " + line + " (حارس النمو: " + APK_CAP_BYTES + " بايت = أساس " + APK_BASELINE_BYTES + " +" + APK_GROWTH_PCT + "%)")
             } else if (allowOversize) {
                 logger.lifecycle("size OVER cap: " + line + " — نسخة إثبات (فيها الكوربس)، مش نسخة تسليم")
             } else {
-                logger.error("size OVER cap: " + line)
+                logger.error("size OVER growth guard: " + line + " — الأساس " + APK_BASELINE_BYTES + " بايت والهامش " + APK_GROWTH_PCT + "%")
                 over++
             }
         }
-        if (over > 0) throw GradleException(over.toString() + " APK(s) over the 150 MiB cap — التسليم هو APK التطبيق + zad_corpus.pack منفصلة؛ لنسخة الإثبات زوّد -Pzad.allowOversize=YES")
+        if (over > 0) throw GradleException(over.toString() + " APK(s) كبرت أكتر من " + APK_GROWTH_PCT + "% فوق الأساس " + APK_BASELINE_BYTES + " بايت — **ده حارس نمو مش سقف تسليم**: لو النمو مقصود، ارفع APK_BASELINE_BYTES برقم موثق في الكوميت؛ ولنسخة إثبات فيها الكوربس زوّد -Pzad.allowOversize=YES")
     }
 }
 tasks.matching { it.name == "packageRelease" || it.name == "packageShip" || it.name == "packageDebug" }.configureEach { finalizedBy(verifyApkSize) }
