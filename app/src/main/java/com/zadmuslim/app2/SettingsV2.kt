@@ -287,6 +287,7 @@ private fun ZadBoostRow(d: ZadIdentity.Direction, p: ZadIdentity.Palette) {
  */
 @Composable
 private fun ZadRepairRow(d: ZadIdentity.Direction, p: ZadIdentity.Palette) {
+    val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var line by remember { mutableStateOf(RepairPass.lastLine()) }
     var busy by remember { mutableStateOf(false) }
@@ -306,7 +307,7 @@ private fun ZadRepairRow(d: ZadIdentity.Direction, p: ZadIdentity.Palette) {
             if (!busy) {
                 busy = true
                 scope.launch {
-                    val r = withContext(Dispatchers.Default) { RepairPass.run() }
+                    val r = withContext(Dispatchers.Default) { RepairPass.run(ctx = ctx) }
                     line = r.line()
                     busy = false
                 }

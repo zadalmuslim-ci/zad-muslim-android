@@ -568,19 +568,16 @@ object SelfCheck {
         // The self check measures what this tree ships: the sealed names are pinned but absent here, and counting
         // them would report 12 permanent failures on every run.
         val shipped = Integrity.FILES.filterKeys { it !in Integrity.EXPECTED_MISSING }
-<<<<<<< ours
         // 2026-12-12 (عيب مقيس): الحزم (*.pack) بتتقرا من مكانها في الـAPK ومابينسخهاش على الجهاز
         // (قرار 2026-12-11 في DataStore.init، توفير 95.9 ميجا). الفحص كان بيبصمها من filesDir وهي مش
         // موجودة هناك، فتفشل كلها في أول فحص، وبعدها repairOne ينسخ ~56 ميجا في مساحة المستخدم. بقت برّه
         // حلقة القرص: بتتحقق في مكانها (pack_open + مانيفست الحزمة) وبتتعدّ في سطرها في التقرير.
         val packNames = shipped.keys.filter { it.endsWith(".pack") }
         val diskNames = shipped.keys.filter { !it.endsWith(".pack") }
-=======
         // 2026-12-12: اللى اتصلح بيتعاد بصمته كل دورة (الشريحة الدوّارة ممكن ما تشملهوش)،
         // واللى فشل إصلاحه بيتشال من الدورات الجاية — فشل واحد ما يتكررش ١٥٠ مرة.
         val repairedNames = LinkedHashSet<String>()
         val deadNames = HashSet<String>()
->>>>>>> theirs
         for (c in 0 until cycles) {
             if (hooks?.stop?.invoke() == true) break
             val before = contentFails
