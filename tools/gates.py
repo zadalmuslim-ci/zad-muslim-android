@@ -8021,3 +8021,27 @@ if __name__ == "__main__":
         elif _a.startswith("--skip="):
             _skip = {x.strip() for x in _a.split("=", 1)[1].split(",") if x.strip()}
     sys.exit(run(_args[0], _skip))
+
+# ---------------------------------------------------------------- G166: مسارات التنبيه محروسة وبتوصل للمستخدم
+# 2026-12-12: ستة مسارات كانت بتخرج مبكرًا لما الإذن مقفول، وواحد (`PreAdhanNotify.show`) بلا حارس أصلًا،
+# وولا واحد فيهم كان بيقول للمستخدم — يعني أذان وإقامة وتذكير جمعة بيتشالوا بصمت في تطبيق صلاة.
+# البوابة نفسها في `tools/gate/gate_notify_paths.py` (وفيها سيلف تيست بـ٨ أعطال مزروعة)، وهنا التسجيل بس.
+def _g166(root):
+    import importlib.util
+    here = os.path.dirname(os.path.abspath(__file__))
+    p = os.path.join(here, 'gate', 'gate_notify_paths.py')
+    spec = importlib.util.spec_from_file_location('g166_notify_paths', p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    verdict, rep = mod.check(root)
+    keep = [l for l in rep if l.startswith(('scope=', 'SITES:', 'GUARDED:', '  FAIL'))]
+    return verdict == 'PASS', ' · '.join(keep)
+
+GATES.append(("G166", "كل مسار تنبيه محروس وبيوصل للمستخدم (٧ مسارات)", _g166))
+# الكاناري: module جديد بيبعت إشعار من غير حارس — نفس العيب اللي البوابة اتولدت عشانه.
+CANARY["G166"] = ("__files__", [
+    ("app/src/main/java/com/zadmuslim/app2/ZzCanaryNotify.kt",
+     'package com.zadmuslim.app2\n\nobject ZzCanaryNotify {\n'
+     '    fun go(nm: android.app.NotificationManager, n: android.app.Notification) {\n'
+     '        nm.notify(7, n)\n    }\n}\n'),
+])
