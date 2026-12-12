@@ -111,6 +111,12 @@ class MainActivity : ComponentActivity() {
     /** Number of content files that failed to load on the last attempt, so the UI can say so instead of hanging. */
     @Volatile private var failedFiles = 0
 
+    /**
+     * الإنعاش التلقائي بعد وقوع: بيتحدد في [loadAll] (لما الإقلاع يلاقي أثر عطل) وبيتنفّذ في [startLoad]
+     * بعد ما المحتوى يبقى جاهز — خطوة «المحتوى» في Revive بتتحقق من الحالة القايمة.
+     */
+    @Volatile private var reviveAfterCrash = false
+
     /** Loads every content file. One damaged file is logged and skipped: the rest still load, and the home screen
      *  says how many were missed. Returns how many failed. */
     private fun loadAll(): Int {
@@ -232,9 +238,12 @@ class MainActivity : ComponentActivity() {
             // ما قفلتش نضيف (عطل أو مهمة اتقتلت في نصها) — وده الوقت اللي التلف ده بيحصل فيه. غير كده الفحص
             // الشامل بيصلّح أي ملف يشوف بصمته غلط (DataStore.repairOne).
             val abandoned = OpLedger.lastSweep?.abandoned?.size ?: 0
-            if (DataStore.deepPassNeeded(SelfHeal.last?.crashSeen != null, abandoned)) {
+            if (CrashRevive.shouldReviveAfter(SelfHeal.last?.crashSeen, abandoned)) {
                 ErrLog.log("HEAL", "unclean last shutdown (crash=" + (SelfHeal.last?.crashSeen != null) + ", abandoned=" + abandoned + "): full re-hash")
                 Guard.safe("deep-repair", Unit) { DataStore.deepRepair(applicationContext) }
+                // 2026-12-12: الإصلاح العميق بيعيد البصمة بس. الإنعاش (سبع خطوات) بيتنفّذ بعد ما المحتوى
+                // يبقى جاهز، من غير ما المستخدم يعمل حاجة — مش من جوّه معالج الاستثناء، العملية ساعتها ميتة.
+                reviveAfterCrash = true
             }
             /* DataStore.init already ran in loadAll: a second concurrent init re-read and re-wrote data.sums while the
              first one was still writing, which is how a half-written HMAC made every file look damaged (V56). */
@@ -257,6 +266,11 @@ class MainActivity : ComponentActivity() {
                 }
                 else -> { snap { Data.failedFiles.value = bad; Data.ready.value = true }
                     if (bad > 0) ErrLog.log("LOAD", bad.toString() + " content files failed and were skipped") }
+            }
+            // الإنعاش التلقائي بعد وقوع: بعد ما الحالة بقت معروفة وقابلة للقراءة.
+            if (reviveAfterCrash) {
+                reviveAfterCrash = false
+                Guard.safe("crash-revive-run", Unit) { CrashRevive.run(applicationContext) }
             }
         }.start()
     }

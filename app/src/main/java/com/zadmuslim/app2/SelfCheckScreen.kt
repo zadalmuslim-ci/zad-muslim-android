@@ -41,6 +41,8 @@ fun SelfCheckScreen() {
             DataStore.userLine()?.let { Text(it, Modifier.testTag("repair_line")) }
             // 2026-12-10: تقرير الإصلاح الذاتي — أرقام من الإقلاع ده (خطوات، إصلاحات، فشل، شاشات معزولة).
             SelfHeal.line()?.let { Text(it, Modifier.testTag("selfheal_line")) }
+            // 2026-12-12: الإنعاش التلقائي بعد وقوع — المستخدم يشوف إنه اشتغل ونتيجته، مش يعرف من السجل.
+            CrashRevive.lastLine()?.let { Text(it, Modifier.testTag("auto_revive_line")) }
             // 2026-12-10: المهام اللي بدأت ومخلصتش — من المسح عند الإقلاع، مش من تقدير.
             OpLedger.line()?.let { Text(it, Modifier.testTag("opleger_line")) }
             DataStore.deferredLine()?.let { Text(it, Modifier.testTag("deferred_line")) }
