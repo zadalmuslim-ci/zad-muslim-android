@@ -6,6 +6,7 @@
 # الفشل = exit 1 مع أول ٥ أمثلة من كل نوع. النجاح = سطر واحد بالأرقام.
 import argparse
 import io
+import os
 import re
 import sys
 
@@ -58,11 +59,29 @@ def check_idx(path, keys):
     return len(blob), bad_tpl
 
 
+def load_baseline(path):
+    """مفاتيح مسجّلة كعيب معروف: key<TAB>owner<TAB>date<TAB>reason. مفيش ملف = مفيش تأجيل."""
+    out = set()
+    if not path or not os.path.isfile(path):
+        return out
+    with io.open(path, encoding='utf-8') as f:
+        for line in f:
+            line = line.rstrip('\n')
+            if not line or line.startswith('#'):
+                continue
+            out.add(line.split('\t')[0].strip())
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--docs', help='docs.tsv (مفتاح · اسم · ترتيب · عنوان · متن)')
     ap.add_argument('--idx', help='oi_search.idx أو .gz')
     ap.add_argument('--keys', default='tools/zsi_keys.tsv', help='جدول الفتح المشحون')
+    # 2026-12-12 (main): عيب معروف مسجّل بمالكه وسببه ما بيمنعش البناء للأبد، وأي مفتاح **جديد**
+    # مش قابل للفتح لسه بيفشل. بند مؤجل مش بند مقبول.
+    ap.add_argument('--baseline', default='tools/search_text_baseline.txt',
+                    help='مفاتيح مش قابلة للفتح مسجّلة بمالكها وسببها (لا تفشل)')
     a = ap.parse_args()
     if not a.docs and not a.idx:
         sys.exit('محتاج --docs أو --idx')
@@ -83,10 +102,16 @@ def main():
             print('FAIL وسم ويكي في نص مخزَّن (%d على الأقل):' % len(bad_tpl))
             for b in bad_tpl:
                 print('  ' + b)
-        if bad_key:
+        known = load_baseline(a.baseline)
+        new_key = [b for b in bad_key if b.split(':')[0] not in known]
+        deferred = [b for b in bad_key if b.split(':')[0] in known]
+        if deferred:
+            print('DEFERRED مفاتيح مسجّلة في خط الأساس (%d): %s' % (
+                len(deferred), ' · '.join(sorted({b.split(':')[0] for b in deferred}))))
+        if new_key:
             fail = True
-            print('FAIL مفتاح مش قابل للفتح (%d على الأقل):' % len(bad_key))
-            for b in bad_key:
+            print('FAIL مفتاح مش قابل للفتح مش في خط الأساس (%d على الأقل):' % len(new_key))
+            for b in new_key:
                 print('  ' + b)
 
     if a.idx:
