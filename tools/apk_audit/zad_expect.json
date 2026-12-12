@@ -1,0 +1,46 @@
+{
+ "_note": "خط أساس زاد المسلم كما ورد من التقرير السابق — عدّله لو الأرقام الرسمية مختلفة",
+ "package": null,
+ "forbidden_permissions": [
+  "android.permission.INTERNET",
+  "android.permission.ACCESS_NETWORK_STATE",
+  "android.permission.CHANGE_NETWORK_STATE",
+  "android.permission.ACCESS_WIFI_STATE",
+  "android.permission.CHANGE_WIFI_STATE",
+  "android.permission.READ_PHONE_STATE",
+  "android.permission.READ_CONTACTS",
+  "android.permission.READ_SMS",
+  "android.permission.RECEIVE_SMS",
+  "android.permission.CALL_PHONE",
+  "android.permission.MANAGE_EXTERNAL_STORAGE",
+  "android.permission.QUERY_ALL_PACKAGES",
+  "android.permission.SYSTEM_ALERT_WINDOW",
+  "android.permission.REQUEST_INSTALL_PACKAGES",
+  "android.permission.PACKAGE_USAGE_STATS",
+  "android.permission.RECORD_AUDIO"
+ ],
+ "cleartext": false,
+ "allow_backup": false,
+ "debuggable": false,
+ "zip_apis": [
+  "java.util.zip.ZipInputStream",
+  "java.util.zip.ZipFile"
+ ],
+ "exported_counts": {
+  "activity": 12,
+  "service": 0,
+  "receiver": 1,
+  "provider": 0
+ },
+ "provider_paths": {
+  "cache-path": "ayah_cards/"
+ },
+ "no_http_scheme": true,
+ "signature": {
+  "forbid_debug_cert": true,
+  "min_rsa_bits": 2048
+ },
+ "integrity": {
+  "fingerprints": 887
+ }
+}

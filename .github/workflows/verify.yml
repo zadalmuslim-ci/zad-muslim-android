@@ -359,6 +359,42 @@ jobs:
         timeout-minutes: 15
         run: gradle :core:test --tests zadcore.DisplayTextMarkerTest --no-daemon
 
+      # 2026-12-13 (قرار main): بناء ciTest هو أقرب بديل مقيس لبناء الشحنة (isDebuggable=false)،
+      # وبناء ship مش قابل للبناء في رانر لأن المفتاح الحقيقي مش بيدخل رانر. كل رقم M06 يتسمّى بالكوميت.
+      - name: Assemble the release-like ciTest APK
+        if: ${{ !cancelled() && env.BUILD_OK == '1' }}
+        timeout-minutes: 40
+        run: |
+          set -o pipefail
+          gradle :app:assembleCiTest -x packageDebugUnitTestForUnitTest -x packageReleaseUnitTestForUnitTest \
+            -x :app:testDebugUnitTest -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace 2>&1 | tee citest-build.log
+          ls -la app/build/outputs/apk/ciTest/ || true
+
+      - name: APK audit on the ciTest build (always)
+        if: always()
+        run: |
+          set -uo pipefail
+          APK=$(ls app/build/outputs/apk/ciTest/*.apk 2>/dev/null | head -1)
+          mkdir -p apk-audit
+          if [ -z "$APK" ]; then
+            echo '::error::no ciTest APK was produced; the shipping-proxy numbers are unmeasured'
+            echo 'UNMEASURED: no ciTest APK' > apk-audit/report.txt
+            exit 1
+          fi
+          sha256sum "$APK" | tee apk-audit/apk.sha256
+          printf 'commit=%s\nrun=%s\napk=%s\nbytes=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$APK" "$(stat -c%s "$APK")" | tee apk-audit/commit.txt
+          python3 tools/apk_audit/apkcheck.py --apk "$APK" --expect tools/apk_audit/zad_expect.json --json apk-audit/report.json > apk-audit/report.txt 2>&1
+          echo "apkcheck_exit=$?" | tee -a apk-audit/report.txt
+          grep -E '^(M0[1-6]|G0[1-3]|S0[1-5])' apk-audit/report.txt || true
+
+      - name: Upload the ciTest APK audit (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-audit-citest
+          path: apk-audit/
+          if-no-files-found: ignore
+
       # 2026-12-12: سقف الـ45 دقيقة في Gradle كان بيقتل الـtask **قبل** ما يكتب تقارير JUnit،
       # فرن كامل (727 تست) خلص بـ«صفر app XML» — يعني بلا قياس. الحل: شظايا، كل واحدة تحت
       # السقف فبتكتب XML، وخطوة لوحدها للـFuzzTest (10000 دورة) بسقف أطول.
