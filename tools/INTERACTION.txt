@@ -3,7 +3,7 @@
 press_scale	ZadDesign.kt	ZadMotion.PRESS_SCALE
 press_rise	ZadDesign.kt	ZadMotion.PRESS_RISE_DP
 ripple_impl	ZadDesign.kt	fun Modifier.zadTouchRipple(
-ripple_wired_surface	ZadDesign.kt	.then(Modifier.zadTouchRipple(src))
+ripple_wired_surface	ZadDesign.kt	Modifier.zadTouchRipple(src)
 ripple_wired_button	ZadButton.kt	Modifier.zadTouchRipple(src)
 haptic	ZadDesign.kt	ZadHaptic.fire
 state_disabled	MotionSpec.kt	0.46f

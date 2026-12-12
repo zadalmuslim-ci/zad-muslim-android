@@ -24,6 +24,8 @@ class BehaviorCoverageTest {
         "ayahframe" to "ayahframeSelectsAFrameAndKeepsIt",
         "bigclear" to "bigclearExitsBackToSettings",
         "gharib" to "gharibSearchFiltersToNothing",
+        // 2026-12-12: الشاشة معلنة ScreenDef وليها تست سلوك في SurahMapTapsTest — الخريطة كانت ناقصة الصف.
+        "surahmap" to "theSurahEntryButtonOpensTheMapForThatSurah",
         "topics" to "topicIndexShowsAKnownTopicsAyahsInMushafOrder",
         "numbersVault" to "numbersVaultScansTheQuranAndFindsByValue",
         "hajj" to "hajjSwitchesTrackAndShowsItsRites",
