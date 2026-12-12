@@ -14,6 +14,12 @@
   · `asset` — أي نص مسار تاني ⇒ لازم يكون ملف في الشجرة (`assets/` · `res/` · `res/font/` · الجذر).
     اللي مش موجود عيب حقيقي وبيفشل البوابة.
 
+**تصنيفان اتصلّحوا 2026-12-12** (البوابة كانت بتعدّ ٣ «غير مربوط» وكلهم كاذبين):
+  ١. مسار مكتوب **جوه تعليق** (شرح كود قديم) ما بيتعدّش مسار أصل خالص — [code_only] بيمسح التعليقات
+     وبيسيب السطور في مكانها فالـ`line` ما بيتغيّرش.
+  ٢. مسار معرَّف في `val NAME = "data/…"` وبيتعدّى للقارئ بالاسم (`source(FILE)` · `volumeJs(FILE)`)
+     مفتاح باك، زي ما لو كان مكتوب جوّه النداء — التعريف الوسيط ما يخلّيهوش «أصل ناقص».
+
 الليدجر `RESULTS/harmony_ledger.json` هو الحقيقة المحفوظة (بصمة الشجرة + الملفات + الأسماء + الخطوات +
 المسارات بنوعها). البوابة بتحسب منه، وبتفشل لو الليدجر قديم.
 
@@ -39,6 +45,43 @@ STEP = re.compile(r'(?:SelfHeal\.step|Guard\.safe)\(\s*"([^"]+)"')
 PATHSTR = re.compile(r'"([A-Za-z0-9_][A-Za-z0-9_./-]*/[A-Za-z0-9_./-]+\.[A-Za-z0-9]{1,6})"')
 PACKCALL = re.compile(r'(?:volumeJs|volumeBytes|readAll|\.has)\(\s*$')
 PACK_MAGIC = 0x314B505A
+# مسار معرَّف في ثابت وبيتعدّى للقارئ بالاسم: `const val FILE = "data/gharib6.js"` … `source(FILE)`.
+CONSTPATH = re.compile(r'\b(?:const\s+)?val\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?::\s*String\s*)?=\s*"([^"]+)"')
+READER_PACK = re.compile(r'(?:volumeJs|volumeBytes|readAll|volume)\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)')
+READER_SOURCE = re.compile(r'source\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)')
+
+
+def code_only(t):
+    """نفس النص بس التعليقات بقت مسافات: مسار مكتوب في تعليق مش مسار أصل.
+    السطور وعَدّها ما بيتغيّرش (كل حرف تعليق بيتحوّل لمسافة، و`\n` بتفضل)."""
+    out = list(t)
+    i, n, depth = 0, len(t), 0
+    while i < n:
+        if depth > 0:
+            if t.startswith("/*", i):
+                depth += 1; out[i] = out[i + 1] = " "; i += 2; continue
+            if t.startswith("*/", i):
+                depth -= 1; out[i] = out[i + 1] = " "; i += 2; continue
+            if t[i] != "\n":
+                out[i] = " "
+            i += 1; continue
+        if t.startswith("//", i):
+            while i < n and t[i] != "\n":
+                out[i] = " "; i += 1
+            continue
+        if t.startswith("/*", i):
+            depth = 1; out[i] = out[i + 1] = " "; i += 2; continue
+        if t[i] == '"':
+            i += 1
+            while i < n:
+                if t[i] == "\\":
+                    i += 2; continue
+                if t[i] == '"':
+                    i += 1; break
+                i += 1
+            continue
+        i += 1
+    return "".join(out)
 
 
 def kt_files(root):
@@ -117,18 +160,29 @@ def gen(root):
         with open(p, encoding="utf-8", errors="replace") as f:
             text[p] = f.read()
     modules, steps, paths = [], [], []
+    # نصوص معرَّفة في ثابت وبيتعدّى اسمها للقارئ — مفتاح باك مش أصل (2026-12-12).
+    reader_literals = set()
+    for p in files:
+        code = code_only(text[p])
+        pack_names = set(READER_PACK.findall(code))
+        src_names = set(READER_SOURCE.findall(code))
+        for name, lit in CONSTPATH.findall(code):
+            if name in pack_names or (name in src_names and lit.startswith("data/")):
+                reader_literals.add(lit)
     for p in files:
         rel = os.path.relpath(p, root)
         src = text[p]
+        code = code_only(src)
         modules.append({"file": rel, "sha256": sha(p), "declares": sorted(set(DECL.findall(src)))})
-        for name in STEP.findall(src):
+        for name in STEP.findall(code):
             steps.append({"file": rel, "name": name})
         pack_file = "BookPack.volumeJs(" in src or "BookPack.volumeBytes(" in src
-        for m in PATHSTR.finditer(src):
-            before = src[max(0, m.start() - 60):m.start()]
+        for m in PATHSTR.finditer(code):
+            before = code[max(0, m.start() - 60):m.start()]
             # مفتاح باك لو: النص وسيط مباشر لدالة باك، أو جزء من جدول مسارات (`"x" to "data/…"`)
-            # في ملف بيقرا من باك — الجدول ده بيتعدّى للقارئ بعدين.
-            key = PACKCALL.search(before) is not None or (pack_file and before.rstrip().endswith("to"))
+            # في ملف بيقرا من باك — الجدول ده بيتعدّى للقارئ بعدين. أو معرَّف في ثابت وبيتعدّى بالاسم.
+            key = (PACKCALL.search(before) is not None or (pack_file and before.rstrip().endswith("to"))
+                   or m.group(1) in reader_literals)
             paths.append({
                 "file": rel,
                 "path": m.group(1),
@@ -142,7 +196,7 @@ def gen(root):
         if x["path"] in key_set:
             x["kind"] = "packkey"
     ledger = {
-        "v": 2,
+        "v": 3,
         "generated_by": "tools/harmony_gate.py",
         "src": SRC.replace(os.sep, "/"),
         "file_count": len(files),
@@ -165,7 +219,8 @@ def measure(root, ledger):
         with open(p, encoding="utf-8", errors="replace") as f:
             text[rel] = f.read()
     tree_sha = hashlib.sha256("\n".join(rel + " " + sha(live[rel]) for rel in sorted(live)).encode()).hexdigest()
-    stale = tree_sha != ledger.get("tree_sha256")
+    # ليدجر اتبنى بتصنيف قديم (v<3) مش قابل للمقارنة: التصنيف اتغيّر، فلازم يتولّد تاني.
+    stale = tree_sha != ledger.get("tree_sha256") or ledger.get("v") != 3
 
     orphans = []
     for m in ledger.get("modules", []):

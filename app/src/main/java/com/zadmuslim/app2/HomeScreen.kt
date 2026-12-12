@@ -94,14 +94,23 @@ fun HomeScreen(defs: List<ScreenDef>, modifier: Modifier = Modifier, onOpen: (Sc
     val user = DataStore.userLine()
     // التخطيط من السمة نفسها: ده اللي بيفرّق سمة عن سمة في المحتوى مش في اللون.
     val layout = HomeLayout.of(theme.layout)
-    val pages = remember(defs, layout) { homePages(defs, layout) }
+    val density = LocalDensity.current
+    val baseStyle = LocalTextStyle.current
+    val measurer = rememberTextMeasurer()
+    // ارتفاع بلاطة الدايرة من النص — مرة واحدة للرئيسية كلها، عشان عدد البلاطات في الشريحة
+    // وارتفاع البلاطة يتحسبوا من نفس الرقم (الحلقة بترسم اللي الصفحة اتقسمت عليه بالظبط).
+    // التكلفة: قياس عناوين الشاشات مرة واحدة، وبس على تخطيط الدايرة (سمتين من ال٣٧).
+    val ringTileH = remember(defs, layout, density, baseStyle, d) {
+        if (!layout.ring) 0f else {
+            val w = layout.tileDp.toFloat()
+            val lines = labelLines(measurer, baseStyle, d, defs.map { it.title }, w - 2f * d.cardPadDp, density)
+            maxOf(w, tileMinHeightDp(d, ZadIdentity.Role.BODY, maxOf(lines, TILE_LABEL_LINES), density.fontScale))
+        }
+    }
     // مواقيت اليوم كاملة — للخط الزمني بس؛ التخطيطات التانية بتاخد الصلاة القادمة من [next].
     val times = remember(Data.ready.value, ctx, layout) {
         if (layout.timeline) prayerTimeline(ctx) else emptyList()
     }
-    // المجموعات المفتوحة في «أقسام قابلة للطي». الافتراضي مفتوح: التخطيط بيقفل بإيد المستخدم،
-    // مش بيخبّي محتوى من أول مرة.
-    val folded = remember(pages.size) { mutableStateMapOf<Int, Boolean>() }
     // 2026-12-12: التصميم الزخرفي المعتمد — تخطيط [HomeLayout.ORNATE]، وباقي التخطيطات زي ما هي.
     // 2026-12-12: سطر إذن الإشعارات فوق أي تخطيط. الرئيسية هي المكان اللي المستخدم بيشوفه كل يوم،
     // وتطبيق صلاة من غير إذن إشعارات = أذان وإقامة وتذكير جمعة ما بيصوّتش. السطر بيختفي لوحده
@@ -115,8 +124,17 @@ fun HomeScreen(defs: List<ScreenDef>, modifier: Modifier = Modifier, onOpen: (Sc
     }
     Column(modifier.fillMaxSize()) {
         NotifyDeniedLine()
-        Box(Modifier.weight(1f).fillMaxWidth().background(SkinC.pal(theme.mode == "dark").bg)) {
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().background(SkinC.pal(theme.mode == "dark").bg)) {
             GlassBackdrop(budget, ZadSurface.blobs(theme), Modifier.fillMaxSize())
+            // عدد الشاشات في شريحة الدايرة **دالة في العرض** (٣٢٠ ⇒ ٤ حوالين المركز · ٣٦٠ وطالع ⇒ ٦)،
+            // مش رقم ثابت لمقاس متغيّر. باقي التخطيطات بتاخد `pageSize` بتاعها من التخطيط نفسه.
+            val ringCount = if (layout.ring)
+                HomeRing.pageSize(maxWidth.value - 2f * d.rowPadDp, layout.tileDp.toFloat(), ringTileH)
+            else layout.pageSize
+            val pages = remember(defs, layout, ringCount) { homePages(defs, layout, ringCount) }
+            // المجموعات المفتوحة في «أقسام قابلة للطي». الافتراضي مفتوح: التخطيط بيقفل بإيد المستخدم،
+            // مش بيخبّي محتوى من أول مرة.
+            val folded = remember(pages.size) { mutableStateMapOf<Int, Boolean>() }
             LazyColumn(
                 Modifier.fillMaxSize().testTag("home_scroller"),
                 contentPadding = PaddingValues(bottom = dockReserve()),
@@ -180,7 +198,7 @@ fun HomeScreen(defs: List<ScreenDef>, modifier: Modifier = Modifier, onOpen: (Sc
                 item(key = "sections") {
                     Box(Modifier.zadEnterD(d, 1)) { ZadGroupHeader("الأقسام", d, p, tag = "home_sections") }
                 }
-                homeContent(d, p, layout, defs, pages, times, folded, onOpen)
+                homeContent(d, p, layout, defs, pages, times, folded, ringTileH, onOpen)
             }
         }
     }
@@ -201,6 +219,7 @@ private fun LazyListScope.homeContent(
     pages: List<List<ScreenDef>>,
     times: List<Triple<String, String, Boolean>>,
     folded: MutableMap<Int, Boolean>,
+    ringTileH: Float,
     onOpen: (ScreenDef) -> Unit,
 ) {
     when {
@@ -208,7 +227,7 @@ private fun LazyListScope.homeContent(
         layout.paged -> item(key = "pages") { HomeCarousel(d, p, layout, pages, onOpen) }
         // دائرة مركزية: شريحة = دايرة، وكل شريحة عنصر في القائمة (بتفضل افتراضية الأداء).
         layout.ring -> pages.forEachIndexed { i, page ->
-            item(key = "ring_$i") { HomeRingBand(d, p, layout, page, onOpen) }
+            item(key = "ring_$i") { HomeRingBand(d, p, layout.tileDp.toFloat(), ringTileH, page, onOpen) }
         }
         // أقسام قابلة للطي: كل مجموعة عنصر في القائمة، وحالتها من الخريطة فوق.
         layout.collapsible -> pages.forEachIndexed { i, page ->
@@ -647,7 +666,8 @@ private fun HomeCarousel(
 private fun HomeRingBand(
     d: ZadIdentity.Direction,
     p: ZadIdentity.Palette,
-    layout: HomeLayout,
+    tileW: Float,
+    tileH: Float,
     page: List<ScreenDef>,
     onOpen: (ScreenDef) -> Unit,
 ) {
@@ -657,15 +677,8 @@ private fun HomeRingBand(
     //  - العرض من التخطيط (`tileDp`)، والارتفاع من النص — مش مربع.
     //  - نصف القطر من [HomeRing.radiusFor]: ١٫٥×العرض بس مقصوص على العرض المقيس، فالحلقة ما بتخرجش.
     //  - اللي حول المركز ٤ (`pageSize`)، وهو أقصى عدد بيقعد عند أضيق شاشة — HomeRingGeometryTest.
-    val density = LocalDensity.current
-    val fontScale = density.fontScale
-    val baseStyle = LocalTextStyle.current
-    val measurer = rememberTextMeasurer()
-    val tileW = layout.tileDp.toFloat()
-    val ringLines = remember(page, tileW, d, density, baseStyle) {
-        labelLines(measurer, baseStyle, d, page.map { it.title }, tileW - 2f * d.cardPadDp, density)
-    }
-    val tileH = maxOf(tileW, tileMinHeightDp(d, ZadIdentity.Role.BODY, maxOf(ringLines, TILE_LABEL_LINES), fontScale))
+    // العرض والارتفاع جايين من [HomeScreen]: نفس الرقمين اللي عدد الشاشات في الشريحة اتحسب بيهم،
+    // فمستحيل الحلقة ترسم عدد أكبر من اللي العرض بيسمح بيه.
     val centerW = tileW * HomeRing.CENTER_UNITS
     val centerH = maxOf(centerW, tileH)
 

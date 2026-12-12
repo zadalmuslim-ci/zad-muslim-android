@@ -86,6 +86,27 @@ object CuratedTopics {
      * بحث المستخدم في الموضوعات المختارة — بنفس مُطبِّع البحث اللي [TopicIndex] بيستخدمه،
      * عشان «الشرك» و«الشِّرك» و«الشّرك» كلهم يوصلوا.
      */
+    /** نتيجة البحث في المختار: صفوف + مواضيع مالهاش قسم مقروء، والاتنين بيتعرضوا. */
+    data class Found(val rows: List<Row>, val missing: List<Missing>) {
+        val empty: Boolean get() = rows.isEmpty() && missing.isEmpty()
+    }
+
+    /**
+     * اللي شاشة «الفهرس الموضوعي» بتعرضه من المختار لاستعلام واحد.
+     *
+     * **ليه دالة لوحدها:** الشاشة بتحط المختار **فوق** نتايج الكلمات المفتاحية، والترتيب ده عقد
+     * لازم يتقاس على الـJVM بلا Compose — `CuratedTopicsTest`.
+     */
+    fun found(query: String): Found {
+        val q = SearchNorm.norm(query)
+        if (q.isEmpty()) return Found(emptyList(), emptyList())
+        val miss = missing.filter { m ->
+            val t = SearchNorm.norm(m.topic)
+            t.contains(q) || q.contains(t)
+        }
+        return Found(find(query), miss)
+    }
+
     fun find(query: String): List<Row> {
         val q = SearchNorm.norm(query)
         if (q.isEmpty()) return emptyList()

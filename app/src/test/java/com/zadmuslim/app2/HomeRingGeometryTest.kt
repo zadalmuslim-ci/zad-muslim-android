@@ -85,13 +85,32 @@ class HomeRingGeometryTest {
         assertEquals(4, overlaps(7, 118f, h).size)
     }
 
-    /** أقصى عدد بيقعد عند أضيق شاشة مدعومة (٣٢٠dp) هو ٤ — ده اللي `pageSize` مبني عليه. */
+    /**
+     * عدد الشاشات في الشريحة **دالة في العرض** — سطر لكل مقاس، والعدد جوّاه مقيس مش مختار:
+     * الشاشة ⇒ المتاح (بعد ٢×١٦ بادينج) ⇒ نصف القطر ⇒ أقصى عدد بيقعد من غير تراكب.
+     */
+    @Test fun thePageSizeIsAFunctionOfTheWidth() {
+        // (عرض الشاشة dp, عدد حوالين المركز) — ٣٤٠ مش ٦ حوالين المركز، والسبب مقيس: عند
+        // نصف القطر ١٠٨dp الزوجين ١-٢ و٣-٤ بيقربوا لبعضهم أكتر من البلاطة، فالسقف ٥.
+        val expected = listOf(320 to 4, 340 to 5, 360 to 6, 393 to 6, 412 to 6)
+        for ((screen, around) in expected) {
+            val avail = screen - 2f * 16f
+            for ((name, h) in shapes) {
+                val r = HomeRing.radiusFor(avail, w)
+                assertEquals("اتجاه $name · شاشة ${screen}dp · عدد الشاشات", around + 1, HomeRing.pageSize(avail, w, h))
+                assertEquals("اتجاه $name · شاشة ${screen}dp · تراكب", 0, overlaps(around, r, h).size)
+            }
+        }
+    }
+
+    /** أقصى عدد بيقعد عند أضيق شاشة مدعومة (٣٢٠dp) هو ٤ — وده الحد الأدنى اللي `RADIAL.pageSize` بيضمنه. */
     @Test fun fourIsTheCeilingAtTheNarrowestPhone() {
         val r = HomeRing.radiusFor(288f, w)
         for ((name, h) in shapes) {
             assertEquals("اتجاه $name", 4, HomeRing.maxAround(r, w, h))
         }
-        assertTrue("RADIAL بيرسم أكتر من اللي بيقعد", HomeLayout.RADIAL.pageSize - 1 <= 4)
+        // `pageSize` الثابت في التخطيط هو الحد الآمن لما مفيش عرض مقيس (٤ حوالين المركز).
+        assertEquals("الحد الآمن في التخطيط", 5, HomeLayout.RADIAL.pageSize)
     }
 
     /** الشريحة لازم تشيل الحلقة رأسيًا: `2*(r + h/2)`، ومش أقل من بلاطة المركز. */

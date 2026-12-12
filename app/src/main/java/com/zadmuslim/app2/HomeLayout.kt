@@ -62,8 +62,17 @@ object HomeRing {
     }
 
     /**
+     * عدد الشاشات في شريحة الدايرة عند عرض متاح [widthDp]: المركز + أقصى عدد بيقعد على المحيط.
+     *
+     * **دالة في العرض، مش رقم ثابت** (2026-12-12): الشاشة بتحسب ب[radiusFor] و[maxAround]، فالنتيجة
+     * ٤ حوالين المركز على ٣٢٠dp، و٦ على ٣٦٠dp وطالع. رقم ثابت واحد لمقاس متغيّر = عيب مستني.
+     */
+    fun pageSize(widthDp: Float, tileW: Float, tileH: Float): Int =
+        1 + maxAround(radiusFor(widthDp, tileW), tileW, tileH)
+
+    /**
      * أقصى عدد بلاطات على المحيط من غير تراكب عند نصف القطر [radiusDp]، لمستطيلات [tileW]×[tileH].
-     * عدّاد واحد بيتقاس عليه `pageSize` بتاع التخطيط — مش تقدير.
+     * عدّاد واحد بيتقاس عليه عدد الشاشات في الشريحة — مش تقدير.
      */
     fun maxAround(radiusDp: Float, tileW: Float, tileH: Float): Int {
         if (radiusDp <= 0f || tileW <= 0f || tileH <= 0f) return 0
@@ -115,11 +124,11 @@ enum class HomeLayout(
     CAROUSEL(2, 6, 132),
 
     /**
-     * دائرة مركزية (بلاطة في النص) + ٤ بلاطات حولها.
+     * دائرة مركزية (بلاطة في النص) + بلاطات حولها.
      *
-     * ٤ مش اختيار مزاج: هو أقصى عدد بيقعد على أضيق شاشة مدعومة (٣٢٠dp) من غير تراكب —
-     * الحساب في [HomeRing.maxAround] والأرقام في `HomeRingGeometryTest`. السبع كانوا بيخرجوا
-     * بره الشاشة على ٣٦٠dp (٤٥٦dp دايرة في ٣٢٨dp مساحة).
+     * [pageSize] هنا **حد آمن لما مفيش عرض مقيس** (٤ حوالين المركز = أضيق شاشة ٣٢٠dp). الشاشة بتحسب
+     * العدد الحقيقي من العرض المقيس بـ[HomeRing.pageSize]: ٤ على ٣٢٠dp، ٦ على ٣٦٠dp وطالع.
+     * السبع الثابت القديم كان بيخرج بره الشاشة على ٣٦٠dp (٤٥٦dp دايرة في ٣٢٨dp مساحة).
      */
     RADIAL(1, 5, 92),
 
@@ -202,9 +211,9 @@ enum class HomeLayout(
  *  ٢. الترتيب محفوظ زي ما جه،
  *  ٣. كل صفحة غير الأخيرة بارتفاع [HomeLayout.pageSize] بالظبط.
  */
-fun homePages(defs: List<ScreenDef>, layout: HomeLayout): List<List<ScreenDef>> {
+fun homePages(defs: List<ScreenDef>, layout: HomeLayout, pageSize: Int = layout.pageSize): List<List<ScreenDef>> {
     if (defs.isEmpty()) return emptyList()
-    return defs.chunked(layout.pageSize.coerceAtLeast(1))
+    return defs.chunked(pageSize.coerceAtLeast(1))
 }
 
 /**

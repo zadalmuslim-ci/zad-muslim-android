@@ -8008,6 +8008,42 @@ CANARY["G169"] = ("__files__", [(".github/workflows/canary_bad.yml",
     "jobs:\n  canary:\n    steps:\n      - name: كاناري\n        run: |\n"
     "          echo قياس\n          RC=$?\n          echo خلص\n")])
 
+# ================= G171: تسمية البوابة في راس ملفها = تسجيلها في GATES =================
+# 2026-12-12: `tools/gate_qask.py` كان مكتوب في راسه «G75» ومسجّل في GATES باسم G76 — بوابة
+# بتدوّر على نفسها باسمين، وأي حد بيدوّر عليها بالرقم بيلاقي بوابة تانية. القاعدة: الرقم اللي في
+# راس الملف لازم يطابق الرقم اللي السجل بيسجّله بيه، وإلا البوابة تحمر بالاسمين.
+def G171(root):
+    """كل `tools/gate_*.py` مكتوب في راسه رقم بوابته؛ الرقم ده لازم يطابق تسجيله في GATES."""
+    gpath = os.path.join(root, "tools", "gates.py")
+    if not os.path.isfile(gpath):
+        gpath = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gates.py")
+    g = rd(gpath)
+    alias = {v: k for k, v in re.findall(r'^\s*import\s+(gate_\w+)\s+as\s+(_\w+)', g, re.M)}
+    reg = {}
+    for mid, tail in re.findall(r'GATES\.append\(\(\s*"(G\d+)"[^\n]*?(_\w+)\.', g):
+        if tail in alias:
+            reg[alias[tail]] = mid
+    pairs, bad = [], []
+    for f in sorted(glob.glob(os.path.join(root, "tools", "gate_*.py"))):
+        mod = os.path.basename(f)[:-3]
+        head = re.match(r'(?s)(?:#[^\n]*\n)*\s*(?:\"\"\"|\'\'\')(.{0,400})', rd(f))
+        m = re.search(r'\b(G\d+)\b', head.group(1)) if head else None
+        if not m:
+            continue
+        pairs.append(mod)
+        if mod in reg and reg[mod] != m.group(1):
+            bad.append("%s: الراس %s · السجل %s" % (mod, m.group(1), reg[mod]))
+    if not pairs:
+        return None, "مفيش ملف بوابة في راسه رقم — مفيش حاجة تتقاس (N/A مش PASS)"
+    if bad:
+        return False, "تسمية مش مطابقة: " + " · ".join(bad)
+    return True, "ملفات بأرقام=%d · مسجّلة في GATES=%d · مش مطابقة=0" % (
+        len(pairs), len([x for x in pairs if x in reg]))
+
+
+GATES.append(("G171", "تسمية البوابة في راس ملفها مطابقة لتسجيلها في GATES", G171))
+
+
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):

@@ -66,6 +66,11 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
         else if (lib == null) TopicIndex.search(q)
         else TopicIndex.searchReadable(q, lib, oiJs)
     }
+    // ٢٠٢٦-١٢-١٢: الموضوعات المختارة بيد بتتحط **فوق** نتايج الكلمات المفتاحية، ومعلّمة إنها مختارة.
+    // السبب من `CuratedTopics`: فهرس الكلمات بيرجّع «آمنة بنت وهب» ⇒ «الايمان/الطعام»، و«الشرك» عنده
+    // الشرِك في المال مش في العقيدة. ده تصنيف ديني غلط، مش نتيجة أقل صلة — فالفصل في التخطيط
+    // بعنوان وشارة «مختار بيد»، ومش مدموج بصمت مع نتايج الكلمات.
+    val curated = remember(q) { if (q.isBlank()) CuratedTopics.Found(emptyList(), emptyList()) else CuratedTopics.found(q) }
     // ط٣ مخفية لحد ما المستخدم يضغط «وسّع البحث» — والحالة بترجع مقفولة مع كل استعلام جديد.
     var wide by remember(q) { mutableStateOf(false) }
     // العقد: كل شاشة بتحمل تاج معرّفها. المعرّف المعتمد `topics` (Screens.kt:271) — عليه بيعتمد
@@ -100,7 +105,7 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
             )
         } else if (r == null) {
             Spacer(Modifier.height(SkinC.S.g16))
-        } else if (r.empty) {
+        } else if (r.empty && curated.empty) {
             Spacer(Modifier.height(SkinC.S.g16))
             Column(Modifier.fillMaxWidth().padding(top = SkinC.S.g16)) {
                 Text(
@@ -142,6 +147,40 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
             val ahadithRows = tiered(r.ahadith, wideNow)
             val abwabRows = tiered(r.abwab, wideNow)
             LazyColumn(Modifier.fillMaxSize().testTag("topic_results")) {
+                // المختار بيد أولًا — قبل أي عدّاد أو مجموعة كلمات مفتاحية.
+                if (!curated.empty) {
+                    item(key = "curated_head") { CuratedHead(curated.rows.size + curated.missing.size, p, fonts) }
+                    items(curated.rows.size) { i ->
+                        val row = curated.rows[i]
+                        Column(Modifier.fillMaxWidth().testTag("topic_curated_" + i)) {
+                            Text(
+                                row.topic,
+                                style = SkinC.style(SkinC.Role.LABEL, p.ink, fonts), maxLines = 2,
+                                modifier = Modifier.testTag("topic_curated_topic_" + i),
+                            )
+                            Text(
+                                row.book + " · " + row.sectionTitle,
+                                style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts), maxLines = 2,
+                                modifier = Modifier.testTag("topic_curated_src_" + i),
+                            )
+                            Text(
+                                row.snippet,
+                                style = SkinC.style(SkinC.Role.BODY, p.inkSoft, fonts), maxLines = 3,
+                                modifier = Modifier.testTag("topic_curated_text_" + i),
+                            )
+                            SkinC.Hairline(p)
+                        }
+                    }
+                    // موضوع مختار مفيش له قسم مقروء: بيظهر بسببه، مش بيتشال.
+                    items(curated.missing.size) { i ->
+                        val m = curated.missing[i]
+                        Text(
+                            m.topic + " — " + m.why,
+                            style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts), maxLines = 3,
+                            modifier = Modifier.padding(top = SkinC.S.g4).testTag("topic_curated_missing_" + i),
+                        )
+                    }
+                }
                 // أرقام الملف المقيسة مرة واحدة فوق — مفيش رقم دقة بلا سند في الكود.
                 item(key = "counts") {
                     Text(
@@ -234,6 +273,25 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
                 item(key = "tail") { Spacer(Modifier.height(SkinC.S.g24)) }
             }
         }
+    }
+}
+
+/**
+ * عنوان «مختار بيد» + شرح إن ده مش نتيجة كلمات مفتاحية.
+ * العدّاد = الصفوف + المواضيع اللي مالهاش قسم مقروء، عشان الرقم يطابق اللي تحت العنوان بالظبط.
+ */
+@Composable
+private fun CuratedHead(count: Int, p: SkinC.Pal, fonts: SkinCFonts) {
+    Column(Modifier.fillMaxWidth().padding(top = SkinC.S.g8).testTag("topic_curated_head")) {
+        Text(
+            "مختار بيد · " + SkinC.num(count),
+            style = SkinC.style(SkinC.Role.TITLE, p.ink, fonts), maxLines = 1,
+        )
+        Text(
+            "قسم مُشار إليه بيد من فهرس المكتبة — مش نتيجة كلمات مفتاحية",
+            style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts), maxLines = 2,
+            modifier = Modifier.testTag("topic_curated_note"),
+        )
     }
 }
 
