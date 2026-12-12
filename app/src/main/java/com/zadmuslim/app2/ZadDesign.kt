@@ -249,6 +249,9 @@ object ZadIcons {
         "placeDetail" -> R.drawable.sec_placedetail
         "whereAmI" -> R.drawable.sec_whereami
         "masjid" -> R.drawable.sec_masjid
+        // 2026-12-12 (بند mosques): الشاشة كانت بترجع null من `section()` فبتاخد أيقونة بديلة.
+        // «مساجد قريبة» ≠ «مسجدي والإقامة»: نفس العائلة المعنوية، شاشة تانية.
+        "mosques" -> R.drawable.sec_masjid
         // 2026-12-12 (بند honor): اللوحة بتقرا من `DeedsStore` — نفس مصدر «خزنة الأعمال»،
         // فنفس الأيقونة عن قصد: نفس المعنى، ومفيش ملف جديد بيتشحن.
         "honor" -> R.drawable.sec_deeds
