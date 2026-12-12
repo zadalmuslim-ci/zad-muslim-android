@@ -27,6 +27,12 @@ from gate_common import missing_artifact
 PAT = re.compile(r"--tests\s+'([^']+)'|--tests\s+\"([^\"]+)\"")
 # حارس وقت التشغيل: صفر ملف JUnit (أو صفر تست) ⇒ فشل. لازم يكون في نفس الـworkflow.
 GUARD = re.compile(r'XML[^\n]*?-eq\s*0|APP_TEST_XML|APP_TESTS_RUN')
+# 2026-12-12 (قرار main، الحل أ): الفلتر الديناميكي مسموح بشرطين:
+#   (١) حارس وقت التشغيل إن صفر XML = فشل (بالشكل القديم أو بعدّ الشظايا).
+#   (٢) القايمة مولَّدة من tools/app_test_shards.py، والبوابة بتشغّل المولّد بنفسها وتتأكد إن
+#       كل كلاس طلع موجود فعلًا كملف متتبَّع. مش تسامح — تحقّق بديل بنفس القوة.
+SHARD_GUARD = re.compile(r'\[\s*"?\$n"?\s*-gt\s*0\s*\]')
+SHARD_GEN = re.compile(r'tools/app_test_shards\.py')
 
 
 def _patterns(text):
@@ -43,6 +49,37 @@ def _tracked(root):
     return [p for p in r.stdout.split("\0") if p.strip()]
 
 
+def _shard_classes(root):
+    """يشغّل مولّد الشظايا على الشجرة ويرجّع الكلاسات اللي طلعت — None لو المولّد مش موجود أو فشل."""
+    script = os.path.join(root, 'tools', 'app_test_shards.py')
+    if not os.path.isfile(script):
+        return None
+    with tempfile.TemporaryDirectory() as out:
+        r = subprocess.run([sys.executable, script, '--shards', '6', '--out-dir', out],
+                           cwd=root, capture_output=True, text=True)
+        if r.returncode != 0:
+            return None
+        classes = []
+        for name in sorted(os.listdir(out)):
+            if name.startswith('shard-'):
+                with open(os.path.join(out, name), encoding='utf-8') as fh:
+                    classes += [line.strip() for line in fh if line.strip()]
+        return classes
+
+
+def _untracked_classes(root, tracked):
+    """كلاسات الشظايا اللي مالهاش ملف متتبَّع — None لو المولّد مشتغلش."""
+    classes = _shard_classes(root)
+    if classes is None:
+        return None
+    missing = []
+    for fqcn in classes:
+        simple = fqcn.rsplit('.', 1)[-1]
+        if not any(os.path.basename(p) == simple + '.kt' for p in tracked):
+            missing.append(fqcn)
+    return missing
+
+
 def scan(root):
     """يرجّع (fails, checked, files) — fails قائمة (workflow, pattern, why)."""
     wf_dir = os.path.join(root, ".github", "workflows")
@@ -52,6 +89,7 @@ def scan(root):
     if tracked is None:
         return None, 0, 0
     fails, checked, files, dynamic = [], 0, 0, []
+    verified = []
     for name in sorted(os.listdir(wf_dir)):
         if not name.endswith((".yml", ".yaml")):
             continue
@@ -68,8 +106,16 @@ def scan(root):
             # وإلا يبقى الطريق مفتوح لخطوة تقول «نجحت» وهي شغّلت صفر تست.
             if "${{" in pat or "$" in pat:
                 dynamic.append((name, pat))
-                if not GUARD.search(text):
+                if not (GUARD.search(text) or SHARD_GUARD.search(text)):
                     fails.append((name, pat, "فلتر ديناميكي بدون حارس صفر-XML وقت التشغيل"))
+                if SHARD_GEN.search(text):
+                    missing = _untracked_classes(root, tracked)
+                    if missing is None:
+                        fails.append((name, pat, "مولّد الشظايا مشتغلش على الشجرة"))
+                    elif missing:
+                        fails.append((name, pat, "الشظايا بتولّد كلاسات مش متتبَّعة: " + ", ".join(missing[:3])))
+                    else:
+                        verified.append((name, pat))
                 continue
             checked += 1
             # Gradle --tests يقبل wildcards؛ نطابق بها على مسار الملف ثم على اسم الكلاس
@@ -77,21 +123,21 @@ def scan(root):
             hit = [p for p in tracked if fnmatch.fnmatch(os.path.basename(p), glob)]
             if not hit:
                 fails.append((name, pat, "مفيش ملف متتبَّع اسمه يطابق %r" % glob))
-    return fails, checked, files, dynamic
+    return fails, checked, files, dynamic, verified
 
 
 def gate(root="."):
     r = scan(root)
     if r[0] is None:
         return missing_artifact(".github/workflows + git ls-files")
-    fails, checked, files, dynamic = r
+    fails, checked, files, dynamic, verified = r
     if files == 0:
         return False, "صفر ملف workflow — مش مقيس"
     if fails:
         first = " · ".join("%s: %s" % (f[0], f[1]) for f in fails[:5])
         return False, ("فلاتر ما بتطابقش أي ملف=%d من %d [%s]" % (len(fails), checked, first))
-    return True, ("كل فلاتر --tests بتطابق ملف متتبَّع · فلاتر=%d · ملفات=%d"
-                  % (checked, files)
+    return True, ("كل فلاتر --tests بتطابق ملف متتبَّع · فلاتر=%d · ملفات=%d · ديناميكي متحقَّق من مولّد الشظايا=%d"
+                  % (checked, files, len(verified))
                   + (" · ديناميكي(مش متحقق ساكنًا)=%d [%s]" % (len(dynamic), " · ".join("%s: %s" % d for d in dynamic)) if dynamic else ""))
 
 
@@ -106,7 +152,7 @@ def selftest():
         open(wf, "w").write("run: gradle :app:testDebugUnitTest --tests '*RealTest*'\n")
         subprocess.run(["git", "init", "-q"], cwd=td)
         subprocess.run(["git", "add", "-A"], cwd=td)
-        fails, checked, files, _dyn = scan(td)
+        fails, checked, files, _dyn, _ver = scan(td)
         if checked == 1 and not fails:
             print("SELFTEST OK: فلتر بيطابق ملف متتبَّع ⇒ صفر مخالفة")
         else:
@@ -114,7 +160,7 @@ def selftest():
             ok = False
         # (٢ب) فلتر ديناميكي بدون حارس صفر-XML ⇒ يتمسك
         open(wf, "w").write("run: gradle :app:testDebugUnitTest --tests \"$f\"\n")
-        fails, checked, _, _dyn = scan(td)
+        fails, checked, _, _dyn, _ver = scan(td)
         if len(fails) == 1 and "حارس" in fails[0][2]:
             print("SELFTEST OK: فلتر متغير شل بدون حارس صفر-XML ⇒ اتمسك")
         else:
@@ -122,15 +168,33 @@ def selftest():
             ok = False
         # (٢ج) نفس الفلتر + حارس ⇒ مسموح
         open(wf, "w").write('run: |\n  gradle :app:testDebugUnitTest --tests "$f"\n  if [ "${XML:-0}" -eq 0 ]; then exit 1; fi\n')
-        fails, checked, _, _dyn = scan(td)
+        fails, checked, _, _dyn, _ver = scan(td)
         if not fails and _dyn:
             print("SELFTEST OK: فلتر متغير شل + حارس صفر-XML ⇒ مسموح ومطبوع كديناميكي")
         else:
             print("SELFTEST FAIL: الديناميكي مع الحارس اترفض: %s" % (fails,))
             ok = False
+        # (٢د) فلتر شل + مولّد شظايا بيولّد كلاس مش موجود ⇒ يتمسك (الكاناري بتاع الشظايا)
+        os.makedirs(os.path.join(td, "tools"), exist_ok=True)
+        open(os.path.join(td, "tools", "app_test_shards.py"), "w").write(
+            "import argparse, os\n"
+            "p = argparse.ArgumentParser(); p.add_argument('--shards', type=int); p.add_argument('--out-dir')\n"
+            "a = p.parse_args(); os.makedirs(a.out_dir, exist_ok=True)\n"
+            "open(os.path.join(a.out_dir, 'shard-1.txt'), 'w').write('pkg.GhostShardTest\\n')\n")
+        subprocess.run(["git", "add", "-A"], cwd=td)
+        open(wf, "w").write(
+            'run: |\n  python3 tools/app_test_shards.py --shards 1 --out-dir /tmp/s\n'
+            '  gradle :app:testDebugUnitTest --tests "$c"\n  if [ "$n" -gt 0 ]; then :; fi\n')
+        fails, checked, _, _dyn, _ver = scan(td)
+        if len(fails) == 1 and "مش متتبَّعة" in fails[0][2]:
+            print("SELFTEST OK: مولّد شظايا بيولّد كلاس مش متتبَّع ⇒ اتمسك")
+        else:
+            print("SELFTEST FAIL: الشظايا الوهمية عدّت: %s" % (fails,))
+            ok = False
+        os.remove(os.path.join(td, "tools", "app_test_shards.py"))
         # (٢) فلتر على كلاس مش موجود ⇒ يتمسك بالاسم
         open(wf, "w").write("run: gradle :app:testDebugUnitTest --tests '*GhostTest*'\n")
-        fails, checked, _, _dyn = scan(td)
+        fails, checked, _, _dyn, _ver = scan(td)
         if len(fails) == 1 and "GhostTest" in fails[0][1]:
             print("SELFTEST OK: فلتر على كلاس مش موجود ⇒ اتمسك بالاسم (ci.yml: *GhostTest*)")
         else:
