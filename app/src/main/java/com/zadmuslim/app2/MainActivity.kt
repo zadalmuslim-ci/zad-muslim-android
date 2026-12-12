@@ -192,6 +192,7 @@ class MainActivity : ComponentActivity() {
         Data.asma = asma; Data.azkar = azkar; Data.dua = dua
         Snaps.raw = txtOpt("screens_snap.json")
         Basmala.text = txtG("basmala.txt")
+        Assets.bid = txtG("bid_index.js")
         Assets.asd = txtG("asd_index.js"); Assets.bz = txtG("bz_index.js"); Assets.bzd = txtG("bzd_index.js"); Assets.bzj = txtG("bzj_index.js"); Assets.bzn = txtG("bzn_index.js"); Assets.oi = txtG("oi_books.json")
         // 2026-12-11 (fix 5): oi_index.js is 19 MB of text (about 25 MB of heap held as a String) and it is only read
         // when the library screen opens. It used to be read and validated on every boot for a screen most launches
@@ -204,8 +205,6 @@ class MainActivity : ComponentActivity() {
         Assets.places = txtG("places_all.js")
         Assets.stories = txtG("story_timeline_42.js")
         Assets.placeContent = txtG("places_content.js")
-        Assets.feelings = txtG("feelings_states.js")
-        Assets.placeHist = txtG("places_hist.js")
         BookPack.assetLoader = { p -> assetText(applicationContext, p, preferVol = true) }
         // 2026-12-12: الفهرس له سقفه (MAX_INDEX) مش سقف المحتوى: ملف مضغوط بحجم معروف، وسقف المحتوى
         // بيخنقه (المضغوط 6,288,606 والمتاح 8 ميجا) فأي نمو بسيط بيخلّي كل قراءة تترفض.
@@ -271,12 +270,16 @@ class MainActivity : ComponentActivity() {
             // الإنعاش التلقائي بعد وقوع: بعد ما الحالة بقت معروفة وقابلة للقراءة.
             if (reviveAfterCrash) {
                 reviveAfterCrash = false
-                // 2026-12-12 (إصلاح تنفيذ مزدوج): كان هنا **نداءان** — `CrashRevive.run` (وجوّاه `Revive.run`
-                // بقائمة `RepairUi.userStateFiles`)، وبعده `Revive.run` تاني بقائمة مبنية من `DataStore.dir`،
-                // وكانت بتدخّل `data.sums` (مانيفست HMAC) و`derived_pages.idx` كأنها بيانات مستخدم، وبصمة
-                // «قبل/بعد» بتتاخد بعد ما النداء الأول خلص فمابقتش تقيس حاجة. المسار الواحد دلوقتي:
-                // `CrashRevive.run`، وملفات المستخدم من `RepairUi.userStateFiles` (enc/ + state.seq).
                 Guard.safe("crash-revive-run", Unit) { CrashRevive.run(applicationContext) }
+                // «إنعاش فورى» (طلب المالك 2026-12-12، منقول من patch الپاتش ٢): سبع خطوات كل واحدة
+                // بتتحقق من نفسها، وبصمة قبل/بعد على ملفات المستخدم. التريجر هو نفسه «قفل مش نضيف»،
+                // والزر اليدوي في شاشة الإصلاح بينادي نفس الدالة.
+                // مفيش reload: المحتوى محمّل بالفعل و`startLoad` بيصفّر ready.value ويفتح ثريد تحميل
+                // جديد، فكانت هتقرا حالة فاضية وتفشل دايمًا.
+                val userFiles = (DataStore.dir.listFiles() ?: emptyArray()).filter {
+                    it.isFile && !it.name.endsWith(".pack") && it.name !in Integrity.FILES
+                }.toList()
+                Guard.safe("revive", Unit) { Revive.run(applicationContext, userData = userFiles) }
             }
         }.start()
     }
@@ -318,20 +321,6 @@ class MainActivity : ComponentActivity() {
                 // 2026-12-11: الودجت يتحدّث أول ما التطبيق يفتح. الخيط ده شغال أصلًا، فالتكلفة الإضافية صفر.
                 Guard.safe("widget-open", Unit) { ZadWidget.refresh(applicationContext) }
                 Guard.safe("widget-open-ramadan", Unit) { RamadanWidget.refresh(applicationContext) }
-                // 2026-12-12: فهرس البحث كان بيتحمّل أول ما المستخدم يفتح «بحث شامل» جوّه الشاشة
-                // (UnifiedSearchScreen.kt:73)، فأول استعلام كان بيدفع ١٩٠ م.ث على JVM دافي.
-                // هنا بنحمّله في الخلفية مع باقي شغل الإقلاع، وبنعمل استعلام تسخيني واحد —
-                // المقيس على 1a16918: أول استعلام للمستخدم بعد التسخين ٣٧–٣٨ م.ث في ٣ جولات
-                // (كان ١٩٠–٢١٦). النداء في الشاشة بيفضل زي ما هو شبكة أمان لو الخيط ده فشل.
-                Guard.safe("search-warm", Unit) {
-                    var js = Assets.oiIndexOrStart()
-                    var spins = 0
-                    while (js.isEmpty() && spins < 150) { Thread.sleep(100); js = Assets.oiIndexOrStart(); spins++ }
-                    CorpusSearchIndex.ensure(Oi.load(Assets.oi), js)
-                    // الاستعلام ده مش للمستخدم: بيسخّن مسار البحث (JIT + أول قراءة صفحات من الفهرس).
-                    // الشاشة بتستعلم من جديد لما المستخدم يكتب، فالنتيجة دي بتتبدّل.
-                    CorpusSearchIndex.search("صلاة", 1)
-                }
             }
         }.start()
         // 2026-12-11 (targetSdk 36، طلب محمد: استفادة من أندرويد ١٧/١٨ بدون مشاكل): من أندرويد ١٥ التطبيق بيمتد
@@ -461,7 +450,7 @@ fun App(quran: List<Surah>) {
                         ContentNotReadyLine { Nav.target = "selfcheck" }
                         // بند M4: الرئيسية بقت شاشة مستقلة (HomeScreen.kt) بنفس خلفية السمة وزجاجها وأيقوناتها،
                         // بدل قائمة أسماء سادة. التاجات home_line وhome_<id> محفوظة زى ما التستات متوقعة.
-                        HomeScreen(Registry.homeEntries(defs), Modifier.weight(1f)) { open = it; Nav.target = null }
+                        HomeScreen(defs, Modifier.weight(1f)) { open = it; Nav.target = null }
                         // التنقّل السفلى: الشكل اللي السمة بتعلنه (الدوك القديم = الشكل ١).
                         if (navShape.bottomBar) {
                             ZadNav(navShape, null, defs, onPick = { Nav.go(it, 1) }, onHome = { open = null; Nav.target = null })
@@ -635,6 +624,18 @@ fun Prayer() {
     // arms from. Hard-coded Cairo coordinates here meant the screen and the alarm could name different minutes (V58).
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val s = PrayerSettings.load(ctx)
+    // ٢٠٢٦-١٢-١٢: الإقامة جنب كل صلاة — من فروق مسجد المستخدم، أو تفضيلاته لو مفيش مسجد.
+    // نفس الدالة اللي تنبيه الإقامة بيتسلّح بيها (IqamaRules.at على نفس لحظة الأذان)، فالعرض
+    // والتنبيه ما يختلفوش. الرقم تفضيل مستخدم، مش ادعاء عن مواقيت المسجد.
+    val masjid = remember { MasjidStore.load(ctx) }
+    val iqamaPrefs = remember { IqamaPrefs.load(ctx) }
+    val iqamaOffsets = masjid?.offsets ?: iqamaPrefs
+    fun iqamaLine(prayer: String, adhan: Long?): String? {
+        if (adhan == null) return null
+        val at = IqamaRules.at(adhan, prayer, IqamaPrefs.offset(iqamaOffsets, prayer)) ?: return null
+        val c = Calendar.getInstance().apply { timeInMillis = at }
+        return "إقامة " + ar("%02d:%02d".format(c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE)))
+    }
     // V58: the screen renders the alarm's own computation, not a second one. displayFor is the function
     // PrayerAlarms.timesFor filters, so the row the reader sees and the minute the alarm fires cannot disagree.
     val dayStart = Calendar.getInstance().apply {
@@ -721,6 +722,10 @@ fun Prayer() {
                 ) {
                     val nameColor = if (isNext) v.ink else if (isSun) v.ink3 else v.ink2
                     V2Type(row.second, V2.Role.LABEL, nameColor)
+                    iqamaLine(k, t[k])?.let { line ->
+                        Spacer(Modifier.width(v2space(1)))
+                        V2Type(line, V2.Role.CAPTION, v.ink3, tag = "prayer_iqama_" + k)
+                    }
                     Spacer(Modifier.weight(1f))
                     val timeColor = if (isNext) v.gold else if (isSun) v.ink3 else v.ink
                     V2Type(
@@ -789,14 +794,32 @@ fun Prayer() {
                     val askNow = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
                         ErrLog.log("ADHAN", "POST_NOTIFICATIONS granted=" + granted)
                     }
+                    // 2026-12-12 (زرار ميت): بعد رفض دائم الحوار مش بيظهر، فالزرار يفتح شاشة معلومات التطبيق
+                    // بدل ما ينادي طلب مش هيعرض حاجة. الخطوة بتتحسب من النظام مش من عدّاد.
+                    val cardStep = NotificationGate.stepNow(ctx)
                     Box(
                         Modifier.clip(V2.Shape.pill())
                             .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                             .widthIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                             .border(hair, v.gold, V2.Shape.pill())
-                            .zadClickable { runCatching { askNow.launch("android.permission.POST_NOTIFICATIONS") } }
+                            .zadClickable {
+                                when (cardStep) {
+                                    NotificationGate.Step.REQUEST -> {
+                                        NotificationGate.markAsked(ctx)
+                                        NotificationGate.onRequestForTest?.invoke(NotificationGate.PERMISSION)
+                                        runCatching { askNow.launch(NotificationGate.PERMISSION) }
+                                    }
+                                    NotificationGate.Step.SETTINGS -> NotificationGate.openAppDetails(ctx)
+                                    NotificationGate.Step.NONE -> Unit
+                                }
+                            }
                             .padding(horizontal = v2space(2), vertical = v2space(1)),
-                    ) { V2Type("اسمح بالإشعارات", V2.Role.LABEL, v.gold, tag = "prayer_adhan_allow") }
+                    ) {
+                        V2Type(
+                            if (cardStep == NotificationGate.Step.REQUEST) "اسمح بالإشعارات" else "افتح إعدادات النظام",
+                            V2.Role.LABEL, v.gold, tag = "prayer_adhan_allow",
+                        )
+                    }
                     Spacer(Modifier.width(v2space(1)))
                 }
                 Box(

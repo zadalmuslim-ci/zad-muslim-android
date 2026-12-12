@@ -35,8 +35,8 @@ fun genDefs(skip: Set<String>): List<ScreenDef> =
         .filter { it.id !in skip }
         .filter { SnapReader.hasText(it.id) || LegacyRoutes.destinations.containsKey(it.id) }
         .map { g -> ScreenDef(g.id, g.probe.takeIf { it.isNotBlank() && it != "undefined" } ?: "شاشة إضافية", { g.probe }) {
-        // 2026-12-12: «مراجعة الحفظ» كانت بتفتح ContentScreen — لقطة قديمة — بدل الشاشة الشغّالة
-        // (HifzDueToday فوق HifzSrs). المستخدم بيدوّرها، بيلاقيها، وبيفتحها فيلاقي حاجة تانية.
+        // 2026-12-12: «مراجعة الحفظ» كانت بتفتح ContentScreen — لقطة قديمة — بدل الشاشة الشغّالة.
+        // وبعد توحيد المخزن (٢٠٢٦-١٢-١٢) الكارت ده بيقرا نفس جدول «ورد المراجعة» ويكتب فيه.
         if (g.id == "hifzSrs") {
             HifzDueToday(
                 dark = Theme22Material.active().mode == "dark",

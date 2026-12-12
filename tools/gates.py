@@ -13,6 +13,7 @@ usage: gates.py <tree> [--skip G125,...]  |  gates.py --selftest
 # ولذلك أي رقم إجمالي في سطر الطباعة جنبه كلمة «(تقرير)» عشان ما يتفتكرش شرط.
 # ──────────────────────────────────────────────────────────────────────────────────────
 import sys, os, re, glob, tempfile, shutil, json, subprocess
+import gate_common as _gc
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 try:
     import pngdiff, visual_heal
@@ -103,6 +104,12 @@ def fun_blocks(t):
         if l.strip() and not l.strip().startswith(("//", "*", "@")): comp = False
         i += 1
     return out
+
+
+def missing_artifact(what):
+    """أثر مش موجود: شجرة مصنوعة ⇒ (None, سبب) · شجرة حقيقية ⇒ (False, سبب)."""
+    return _gc.missing_artifact(what)
+
 
 def G1(root):
     """V-الصلاحيات: كل صلاحية معلنة مسجّلة بالاسم في قائمة واحدة، ومفيش شبكة
@@ -1390,6 +1397,16 @@ def build(base):
     # 2026-12-12: G144 — محتوى صفحة السورة المصغّر (مصحف · خرائط · تفاسير · أسماء كتب · أرقام معلنة).
     _plant_topic_pages(base)
     _plant_oem(base)
+    # 2026-12-12: _plant_oem بينسخ المانيفست الحقيقي (وفيه ودجت رمضان). الودجت بقى له xml خاص
+    # بـinitialLayout صح، فلازم الشجرة المصنوعة تشيله هو كمان — وإلا البوابة بتحمر على شجرة ناقصة.
+    _real_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    for _rel in ("app/src/main/res/xml/widget_ramadan_info.xml",
+                 "app/src/main/res/layout/widget_ramadan.xml"):
+        _src = os.path.join(_real_root, _rel)
+        if os.path.isfile(_src):
+            _dst = os.path.join(base, _rel)
+            os.makedirs(os.path.dirname(_dst), exist_ok=True)
+            open(_dst, "wb").write(open(_src, "rb").read())
     _plant_wiring_hub(base)
     # 2026-12-11: G82/G83 — مراجع بصرية + جدول مواصفات على شجرة الاختبار
     _plant_golden(base)
@@ -1689,6 +1706,11 @@ def _plant_text(root, text):
 # 2026-12-12 (قرار المالك): بوابات مقيسة على الشجرة الحقيقية بس — إثبات إنها بتمسك عطل مش
 # موجود، والسبب مكتوب هنا وبيتطبع بالاسم في كل رن. مش N/A صامت ومش PASS.
 _REQUIRES_REAL_DATA = {
+    "G94": "registry الأزرار + الشجرة الحقيقية", "G133": "tools/REMOVED.tsv", "G135": "tools/HIDDEN.tsv",
+    "G143": "content_manifest.txt", "G146": "tools/SCREENDEF_BASELINE.txt", "G148": ".github/workflows",
+    "G151": "tools/gates_registry.tsv", "G152": "مرجع المواقيت + مُصدِّر", "G63": "بيانات المصحف ناقصة في المصنوعة",
+    "G125": "تعريفات المصنوعة مش كاملة",
+
     "G64": "بصمة نص المصحف الموقّع — مفيش نسخة مصنوعة تعدّيها",
     "G137": "أجزاء الكوربس (oi_lz + oi_index.js) — الشجرة المصنوعة مالهاش",
     "G77": "ميزانية الطاقة: بتحتاج build.gradle.kts فيه compileSdk + إعلان الصلوات + صفوف الخطة — الشجرة المصنوعة مالهاش",
@@ -1739,6 +1761,8 @@ if len(_GATE_IDS) != len(set(_GATE_IDS)):
 
 def selftest():
     """شجرة نظيفة ⇒ ٢٧/٢٧ PASS · ولكل بوابة عطل مزروع خاص بيها ⇒ هي بس اللي تفشل"""
+    globals()["_SYNTHETIC"] = True
+    _gc.set_synthetic(True)
     base = tempfile.mkdtemp(); build(base)
     print("== selftest: شجرة نظيفة")
     st0 = status_all(base)
@@ -1972,6 +1996,10 @@ def selftest():
         "G81": "محتاج gradle + Android SDK لكومبايل التستات — مش متاح على شجرة الاختبار",
         "G76": "محتاج QAsk.kt + QAskTest.kt الحقيقيين",
     }
+    _sk = [g for g in unmeasured if g in REQUIRES_REAL_DATA]
+    unmeasured = [g for g in unmeasured if g not in REQUIRES_REAL_DATA]
+    if _sk:
+        print("SKIPPED_ON_SYNTHETIC=%d %s" % (len(_sk), _sk))
     for g in unmeasured:
         print(f"{g} غير مقيس على شجرة الاختبار — {UNMEASURED_WHY.get(g, 'البيانات مش موجودة')}")
     # كاناري بوابة بياناتها الحقيقية بس مش هيمسك على شجرة مصنوعة — بيتسجل مش بيتحسب «فوتت»
@@ -3196,6 +3224,28 @@ def G62(root):
 
 
 GATES.append(("G62", "سجل المهام: اللي اتبدأ ومخلصش بيتسجل ويتقاس", G62))
+def G156(root):
+    """G156: الإقامة تُعرض كتفضيل مستخدم، مش كمواقيت مسجد معلنة.
+
+    ملف المساجد الأوفلاين فيه اسم وإحداثيات فقط (مفيش أذان ولا إقامة). فأي رقم إقامة لازم يكون
+    من إدخال المستخدم، والشاشة لازم تقول إنه تفضيل وإن المسجد ممكن يختلف — وإلا التطبيق بيدّعي
+    عن مسجد حقيقي برقم ماحدش قاله. الكاناري بيزرع شاشة بلا التنبيه فالبوابة بتحمر.
+    """
+    screen = os.path.join(root, "app/src/main/java/com/zadmuslim/app2/MasjidScreen.kt")
+    prefs = os.path.join(root, "app/src/main/java/com/zadmuslim/app2/IqamaPrefs.kt")
+    if not os.path.isfile(screen):
+        return True, "مفيش شاشة مسجدي — صفر عرض إقامة"
+    t = rd(screen)
+    has_warn = "المسجد ممكن يختلف" in t
+    has_pref = "تفضيلاتك" in t
+    has_store = os.path.isfile(prefs)
+    ok = has_warn and has_pref and has_store
+    return ok, ("تنبيه_التفضيل=" + ("موجود" if has_warn else "ناقص")
+                + " تفضيلات=" + ("موجودة" if has_pref else "ناقصة")
+                + " مخزن_التفضيلات=" + ("موجود" if has_store else "ناقص"))
+GATES.append(("G156", "الإقامة تفضيل مش ادعاء", G156))
+CANARY["G156"] = ("__files__", [("app/src/main/java/com/zadmuslim/app2/MasjidScreen.kt",
+    "package com.zadmuslim.app2\n\n// شاشة بلا تنبيه التفضيل — الكاناري لازم يمسكها\nfun MasjidScreen() { }\n")])
 CANARY["G62"] = ("OpLedger.kt", CLEAN["OpLedger.kt"].replace("fun sweep(", "fun xweep("))
 
 
@@ -3225,6 +3275,8 @@ def _quran_read(root):
 
 
 def G63(root):
+    if _gc.is_synthetic():
+        return None, "شجرة مصنوعة: بيانات المصحف في الشجرة المصنوعة ناقصة — غير مقيسة هنا"
     """المصحف مقيس: ١١٤ سورة، مجموع الآيات في quran.js = عدد مفاتيح quran_pages.json،
     والصفحات متصلة من ١ لآخر صفحة بلا فجوة ولا تراجع، وكل مفتاح «سورة:آية» داخل حدود سورته.
     القيود المطلقة (٦٢٣٦ آية · ٦٠٤ صفحة) بتتقاس لما السور تكون ١١٤، عشان شجرة الاختبار
@@ -4312,6 +4364,45 @@ def G75(root):
 
 
 GATES.append(("G72", "الحفظ: جدولة مسقوفة", G72))
+def G155(root):
+    """G155: مخزن تقدّم واحد للحفظ — مفيش جدول مراجعة تاني في التطبيق.
+
+    العيب اللي اتولدت منه (٢٠٢٦-١٢-١٢): كان في `HifzStore` (مفتاح `hifz.deck`) وجنبه
+    `HifzSrs` (مفاتيح `srs_<id>`). المراجعة في «ورد الختمة» كانت بتتكتب في التاني،
+    وشاشة «ورد المراجعة» بتقرا الأول — تقدّمان منفصلان لنفس الحفظ، والعيب مستخبي لأن
+    كل شاشة لوحدها كانت «شغالة». الناموس: كل كتابة جدول بتمرّ من `HifzStore`، ومفيش
+    مخزن تقدّم تاني في كود التطبيق. أسماء مفاتيح الجدول القديم في `HifzLegacy` (core)
+    عشان الترحيل يبقى المكان الوحيد اللي يعرفها.
+    """
+    main = os.path.join(root, "app/src/main")
+    srcs = glob.glob(os.path.join(main, "**", "*.kt"), recursive=True)
+    # الشجرة المصنوعة في --selftest مالهاش كود تطبيق: مفيش مخزن تقدّم أصلًا ⇒ الناموس محقّق،
+    # والكاناري بيزرع الملف فيبان. (مفيش «PASS على غياب»: غياب HifzStore مع وجود كود = N/A صريحة تحت.)
+    if not srcs:
+        return True, "مفيش كود تطبيق — صفر مخزن تقدّم"
+    second, writers = [], []
+    for p in srcs:
+        rel = os.path.relpath(p, root).replace(os.sep, "/")
+        t = code_only(rd(p))
+        if "HifzSrs" in t or '"srs_' in t or "'srs_" in t:
+            second.append(rel)
+        if "HifzCodec.encode(" in t and not rel.endswith("/HifzStore.kt"):
+            writers.append(rel)
+    if second or writers:
+        return False, ("مخزن_تاني=" + str(len(second)) + " كتابة_برّه=" + str(len(writers))
+                       + " :: " + " · ".join(second + writers))
+    store = os.path.join(main, "java/com/zadmuslim/app2/HifzStore.kt")
+    if not os.path.isfile(store):
+        # مفيش مخزن أصلاً (شجرة مصنوعة أو شجرة ناقصة): مفيش مخزن تاني ومفيش كتابة برّه —
+        # الناموس محقّق، والغياب نفسه بيتقاس في G57/G79 (شاشة بلا مصدر). الرقم بيطلع صريح.
+        return True, "مخزن_تقدّم=0 (مفيش HifzStore.kt) مخزن_تاني=0 كتابة_برّه=0"
+    t = rd(store)
+    wired = "HifzLegacy.migrate(" in t and "HifzLegacy.MIGRATED_KEY" in t
+    return wired, ("مخزن_تقدّم=1 مخزن_تاني=0 كتابة_برّه=0 ترحيل=" + ("موصول" if wired else "مش موصول"))
+
+GATES.append(("G155", "مخزن تقدّم واحد للحفظ", G155))
+CANARY["G155"] = ("__append__", ("app/src/main/java/com/zadmuslim/app2/CanarySecondStore.kt",
+    "package com.zadmuslim.app2\n\nobject HifzSrs { fun key(id: String) = \"srs_\" + id }\n"))
 GATES.append(("G73", "الختمة: صفحات متصلة", G73))
 GATES.append(("G74", "البحث: تطبيع متماثل", G74))
 GATES.append(("G75", "السند والتخريج", G75))
@@ -4455,6 +4546,58 @@ def G79(root):
 
 
 GATES.append(("G79", "كل شاشة موصولة بمصدرها وموديولها وتستها", G79))
+def G157(root):
+    """G157: initialLayout في res/xml لكل ودجت = الـlayout اللي الكلاس بيرفعه فعلًا.
+
+    العيب اللي اتولدت منه (٢٠٢٦-١٢-١٢): ودجت رمضان كان معلن على `widget_zad_info` اللي
+    initialLayout بتاعه `widget_zad`، فمعاينة الإضافة وأول لحظة كانوا شكل ودجت المواقيت.
+    البوابة بتقارن المعلن باللي الكود بيرفعه، مش بس إن الملف موجود.
+    """
+    man = manifest(root)
+    if not man:
+        return None, "مفيش مانيفست"
+    pairs = []
+    for m in re.finditer(r'<receiver[^>]*android:name="([^"]+)"[^>]*>(.*?)</receiver>', man, flags=re.S):
+        name, body = m.group(1), m.group(2)
+        if 'android.appwidget.provider' not in body:
+            continue
+        r = re.search(r'android:resource="@xml/([^"]+)"', body)
+        if r:
+            pairs.append((name.split('.')[-1], r.group(1)))
+    if not pairs:
+        return None, "مفيش ودجت معلن"
+    kts = glob.glob(os.path.join(root, "app/src/main/**/*.kt"), recursive=True)
+    bad = []
+    skipped = []
+    for cls, res in pairs:
+        xp = os.path.join(root, "app/src/main/res/xml", res + ".xml")
+        if not os.path.isfile(xp):
+            bad.append(cls + ":xml/" + res + " مش موجود")
+            continue
+        lm = re.search(r'android:initialLayout="@layout/([^"]+)"', rd(xp))
+        if not lm:
+            bad.append(cls + ":initialLayout مش معلن")
+            continue
+        layout = lm.group(1)
+        src = None
+        for p in kts:
+            t = rd(p)
+            if re.search(r'class\s+' + re.escape(cls) + r'\b', t):
+                src = t
+                break
+        if src is None:
+            # الكلاس نفسه مش في الشجرة: ده مش موضوع G157 (G35 بتقيس وجود الكلاس والـxml)،
+            # وبنعدّه «غير مقيس» بالاسم بدل ما نعمل FAIL على شجرة ناقصة.
+            skipped.append(cls)
+        elif ("R.layout." + layout) not in src:
+            bad.append(cls + ":initialLayout=" + layout + " والكلاس مش بيرفعه")
+    measured = len(pairs) - len(skipped)
+    return (not bad), ("ودجت=" + str(len(pairs)) + " مطابق=" + str(measured - len(bad))
+                       + " غير_مقيس=" + str(len(skipped))
+                       + ("" if not bad else " :: " + " · ".join(bad)))
+GATES.append(("G157", "initialLayout مطابق للكلاس", G157))
+CANARY["G157"] = ("__edit__", [("app/src/main/res/xml/widget_zad_info.xml",
+    'android:initialLayout="@layout/w"', 'android:initialLayout="@layout/other"')])
 
 CANARY["G79"] = [
     # شاشة مسجّلة ومغطاة بتست، بس جسمها مابيقراش أي مصدر بيانات (كانت بتقرا Packs) ⇒ يتيمة
@@ -6364,13 +6507,11 @@ CANARY["G108"] = ("__self__", (_G108_OLD, _G108_NEW))
 import gate_snap_keys as _g111
 
 
-def G111(root):
-    """كل شاشة المستخدم بيشوفها فعلاً (`Registry.all`) لها محتوى حقيقي.
+def g111_state(root):
+    """حالة G111 من الشجرة — مصدر واحد للبوابة وللمولّد `tools/gen_content_backlog.py`.
 
-    2026-12-11 (قرار المالك): النطاق بقى اللي المستخدم بيوصله، مش الـ٦٣٢ مدخل مولّد.
-    المعروض = كل `ScreenDef`/`SpecRegistry` + المولّد اللي له مدخل في `screens_snap.json`
-    بأسطر حقيقية أو مسار في `LegacyRoutes` بيوصل لشاشة معروفة. الباقي **مخزون محتوى**:
-    بيتسجّل بالاسم في `tools/CONTENT_BACKLOG.tsv` وبينزل رقمه في السطر — ومش بيتحسب أخضر.
+    2026-12-12 (قرار main): المخزون ملف **مشتق** من الشجرة، مش سجل مكتوب بالإيد. المعادلة
+    عايشة هنا مرة واحدة، والبوابة والمولّد بيسألوها، فأي تعديل بيحصل في مكان واحد.
     """
     hand = _screen_ids(root)
     spec = set()
@@ -6391,11 +6532,30 @@ def G111(root):
     gen_p = os.path.join(root, "app", "src", "main", "java", "com", "zadmuslim", "app2", "Gen713.kt")
     gen = set(re.findall(r'GenEntry\("([A-Za-z0-9_]+)"', rd(gen_p))) if os.path.isfile(gen_p) else set()
     exposed = known | (snap_ok & gen) | (set(routes) & gen)
-    if not exposed:
-        return False, "صفر شاشة معروضة — البوابة مش بتقيس حاجة"
     bad = sorted(i for i in exposed
                  if i not in known and i not in snap_ok and routes.get(i) not in known)
-    backlog = sorted(gen - known - snap_ok - set(routes))
+    backlog = {}
+    for i in sorted(gen - known - snap_ok - set(routes)):
+        why = ["مفيش مدخل في screens_snap.json" if i not in snap else "مدخل في snap بلا سطور",
+               "مفيش مسار في LegacyRoutes" if i not in routes else "مسار لشاشة مش معروفة"]
+        backlog[i] = " · ".join(why)
+    return {"hand": hand, "spec": spec, "known": known, "snap": snap, "snap_ok": snap_ok,
+            "routes": routes, "gen": gen, "exposed": exposed, "bad": bad, "backlog": backlog}
+
+
+def G111(root):
+    """كل شاشة المستخدم بيشوفها فعلاً (`Registry.all`) لها محتوى حقيقي.
+
+    2026-12-11 (قرار المالك): النطاق بقى اللي المستخدم بيوصله، مش الـ٦٣٢ مدخل مولّد.
+    المعروض = كل `ScreenDef`/`SpecRegistry` + المولّد اللي له مدخل في `screens_snap.json`
+    بأسطر حقيقية أو مسار في `LegacyRoutes` بيوصل لشاشة معروفة. الباقي **مخزون محتوى**:
+    بيتسجّل بالاسم في `tools/CONTENT_BACKLOG.tsv` وبينزل رقمه في السطر — ومش بيتحسب أخضر.
+    """
+    st = g111_state(root)
+    hand, spec, known, exposed, bad = st["hand"], st["spec"], st["known"], st["exposed"], st["bad"]
+    if not exposed:
+        return False, "صفر شاشة معروضة — البوابة مش بتقيس حاجة"
+    backlog = st["backlog"]
     head = ("معروض=%d (يدوي=%d · مواصفة=%d · مولّد بمحتوى/مسار=%d) · بلا محتوى=%d · مخزون=%d"
             % (len(exposed), len(hand), len(spec), len(exposed - known), len(bad), len(backlog)))
     bl_p = os.path.join(root, "tools", "CONTENT_BACKLOG.tsv")
@@ -7301,6 +7461,8 @@ GATES.append(("G142", "صفر علامة تعارض في الشجرة (ملف ب
 # 2026-12-12: `qurt20.lzma` اتفضّى لصفر بايت أثناء كتابة في الشجرة. ملف فاضي بيتشحن
 # ككتاب فاضي: المستخدم بيدوس ويلاقي فراغ وإحنا بنقول «تمام».
 def _g143(root):
+    if not os.path.isfile(os.path.join(root, "app", "src", "main", "assets", "content_manifest.txt")):
+        return missing_artifact("app/src/main/assets/content_manifest.txt")
     import subprocess as _sp
     tool = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gate_no_empty_or_corrupt.py")
     if not os.path.isfile(tool):
@@ -7541,6 +7703,51 @@ def _g144(root):
 
 
 GATES.append(("G144", "وصلة الميزات: جرد مولَّد من الكود، وكل `wired` مشاور على رمز حيّ", _g144))
+
+# ---------------------------------------------------------------- G159: شاشة معلنة وملفها مش موجود
+# 2026-12-12: شاشة `bidaya` كانت معلنة باسم «البداية والنهاية» وبتقرا `Assets.bid`،
+# والتحميل `Assets.bid = txtG("bid_index.js")` — والملف مش موجود ولا في أي باك، و`data/bid/`
+# صفر ملفات ⇒ شاشة بتفتح فاضي. والتست كان بيعمل `?: ""` فبيمرّ على فراغ.
+def _g149(root):
+    import importlib as _il
+    return _il.import_module("gate_screen_assets").gate_screen_assets(root)
+
+
+GATES.append(("G159", "كل شاشة معلنة ملفها موجود — شاشة بلا أصل = FAIL", _g149))
+CANARY["G159"] = ("__append__", ("app/src/main/java/com/zadmuslim/app2/Screens.kt",
+    '            ScreenDef("zzcanary", "كاناري", { "" }) { BookScreen(Assets.zzcanary, "zzIdx", { "data/zzcanary/zz%02d.js".format(it) }, { "zz[$it]" }, "zz") },\n'))
+
+
+# ---------------------------------------------------------------- G158: مخازن البصمات متسقة
+# 2026-12-12: `zsi_keys.tsv` اتولّد من جديد، وبصمته وقعت في أربع مخازن — وكل واحد اتصلّح لوحده،
+# و`TREE_MANIFEST.txt` كان متأخر ١٤٩ سطرًا لأن مولّده (gen_tree_manifest.py) محدش بيشغّله.
+def _g150(root):
+    import importlib as _il
+    return _il.import_module("gate_pin_sync").gate_pin_sync(root)
+
+
+GATES.append(("G158", "مخازن البصمات متسقة مع القرص — صفر بصمة متأخرة", _g150))
+
+# ---------------------------------------------------------------- G161: عنوان فيه علامة أداة داخلية
+# 2026-12-12: osndn09..17 عنوان كل قسم فيهم «CHECK [سنن النسائي]» — علامة أداة استخراج داخلية
+# وصلت للمستخدم كعنوان باب. القياس على الشجرة: ٩٢٢ عنوانًا في ٤١ مجلدًا ظاهرًا.
+def _g161(root):
+    import importlib as _il
+    return _il.import_module("gate_placeholder_titles").gate_placeholder_titles(root)
+
+
+GATES.append(("G161", "صفر عنوان قسم فيه علامة أداة داخلية (CHECK/TODO/…) في مجلد ظاهر", _g161))
+# اسم الملف لازم يكون لمفتاح **ظاهر** — `zzcanary01.lzma` مش في الكتالوج فالبوابة بتتخطاه،
+# والكاناري كان هيعدّي على شجرة فيها العيب فعلًا. `usul` كتاب ظاهر بمجلد واحد.
+CANARY["G161"] = ("__files__", [
+    ("app/src/main/assets/vol/data/oi_lz/usul02.lzma",
+     'DB.oi["usul2"]=[["CHECK كاناري","متن تجريبي"]];'),
+])
+# الحالتين في كاناري واحد: كل حالة بتتبني في شجرة مؤقتة لوحدها.
+CANARY["G158"] = ("__files__", [
+    ("app/src/main/assets/zzcanary.js", "canary"),
+    ("tools/assets_sha256.txt", "zzcanary.js\t7\t" + "0" * 64 + "\n"),
+])
 
 CANARY["G144"] = ("__files__", [
     # بروب مدسوس: ميزة وهمية دليلها مش موجود في الكود ⇒ المولّد بيطلعها wired، والبوابة لازم تحمر

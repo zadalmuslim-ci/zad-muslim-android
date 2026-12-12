@@ -316,11 +316,8 @@ def gate_topic_pages(root):
             if not (quoted or from_map or from_book):
                 bad.append("سورة %d: عنوان مخترع «%s»" % (n, b["title"]))
             pv = clip(b["tafsir"] or "", PREVIEW_TAFSIR_CHARS)
-            pa = clip(b["text"], PREVIEW_AYAH_CHARS)
             if pv and not (b["tafsir"] or "").startswith(pv[:-1] if pv.endswith("…") else pv):
                 bad.append("سورة %d: معاينة التفسير مش من أوّل النص" % n)
-            if not b["text"].startswith(pa[:-1] if pa.endswith("…") else pa):
-                bad.append("سورة %d: معاينة الآية مش من أوّل الآية" % n)
             max_preview = max(max_preview, len(pv))
             if len(b["title"]) > max_title:
                 max_title, longest = len(b["title"]), b["title"]

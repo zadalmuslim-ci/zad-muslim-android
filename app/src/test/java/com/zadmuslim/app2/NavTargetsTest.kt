@@ -7,13 +7,24 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * بوابة أهداف التنقّل (2026-12-12): كل هدف تنقّل في التطبيق لازم يقابل `ScreenDef` مسجّلة.
+ * بوابة أهداف التنقّل (2026-12-12): كل هدف تنقّل في التطبيق لازم يقابل شاشة مسجّلة.
  *
- * السبب: قياس على `c77bd5b` لقى **٥ معرّفات يتيمة في ٧ لينكات ميتة** — زرار «الأذكار» في «كبير وواضح»،
- * صفّين في الإعدادات، وثلاثة صفوف في شاشة «أدوات». المستخدم بيدوس على زرار ومفيش حاجة بتحصل، ومفيش بوابة
- * مسكتهم. التست ده بيمسك التلات طبقات: الساكنة (`go = "…"`) · `Nav.go("…")` في الشاشات · `ZAD_SETTINGS`.
+ * **تصحيح 2026-12-12 (النسخة دي):** النسخة الأولى كانت بتقرا **طبقة تسجيل واحدة** من تلاتة
+ * (`ScreenDef("…")` الحرفي في `Screens.kt` بس)، فكانت بتحمرّ على شجرة سليمة: `emergency` و`qibla`
+ * و`adhkar` مسجّلين بطريقتين تانيين، والبوابة مش شايفاهم. **بوابة بتحمرّ على الفاضي أسوأ من مفيش
+ * بوابة، لأنها بتعلّم الناس إن الأحمر معناه «متوقع».**
  *
- * **كاناري:** هدف يتيم مزروع لازم يوقّع أحمر — البوابة اللي تعدّي وهي مش شايفة حاجة أسوأ من العيب اللي بتحميه.
+ * الطبقات التلاتة اللي التسجيل بيحصل فيها فعلًا:
+ *  ١. `ScreenDef("id", …)` الحرفي في `Screens.kt` — التسجيل المباشر.
+ *  ٢. `ScreenSpec(id = "…")` في `SpecRegistry.kt` — الشاشات الموصوفة، وبتتسجّل بـ`SpecRegistry.of(id)`.
+ *  ٣. `LegacyRoutes.destinations` — أسماء قديمة بتتحوّل لهدف مسجّل، وممكن تتحوّل مرتين (`a` ← `b` ← مسجّل).
+ *
+ * الهدف يتعبر سليم لو اتحلّ في أي طبقة. ويتعبر ميت لو مااتحلّش في ولا واحدة.
+ *
+ * **كانوارى (لازم يوقّعوا أحمر، وإلا البوابة مش شايفة حاجة):**
+ *  - هدف مزروع مش موجود في أي طبقة ⇒ لازم يتلقط بالاسم.
+ *  - هدف بيتحلّ في كل طبقة، وسلسلة تحويل، ودورة مقفولة (`a` ← `b` ← `a`) ⇒ لازم تتحلّ بلا تعليق.
+ *  - وكل طبقة لازم ترجّع عدد أكبر من صفر، عشان ريجيكس اتكسر ما يعدّيش الشجرة بصفر يتيم.
  */
 class NavTargetsTest {
     private val dir = File("src/main/java/com/zadmuslim/app2")
@@ -21,14 +32,40 @@ class NavTargetsTest {
 
     private fun text(f: File) = f.readText()
 
-    /** المعرّفات المسجّلة — من `ScreenDef("…")` في `Screens.kt` وحده (مصدر التسجيل الوحيد). */
-    private fun registered(): Set<String> =
-        Regex("""ScreenDef\("([a-z0-9_]+)"""").findAll(code(File(dir, "Screens.kt")))
-            .map { it.groupValues[1] }.toSet()
-
     /** كود بلا تعليقات: `ScreenDef("x")` جوّه تعليق مش تسجيل، ومايتحسبش شاشة موجودة. */
     private fun code(f: File): String =
         text(f).lines().filterNot { it.trimStart().startsWith("//") || it.trimStart().startsWith("*") }.joinToString("\n")
+
+    private fun of(name: String) = code(File(dir, name))
+
+    /** الطبقة ١: التسجيل الحرفي في `Screens.kt`. */
+    private fun layerScreenDef(): Set<String> =
+        Regex("""ScreenDef\("([a-z0-9_]+)"""").findAll(of("Screens.kt")).map { it.groupValues[1] }.toSet()
+
+    /** الطبقة ٢: الشاشات الموصوفة في `SpecRegistry.kt` (`ScreenSpec(id = "…")`). */
+    private fun layerSpec(): Set<String> =
+        Regex("""\bid\s*=\s*"([a-z0-9_]+)"""").findAll(of("SpecRegistry.kt")).map { it.groupValues[1] }.toSet()
+
+    /** الطبقة ٣: تحويلات `LegacyRoutes` (`"قديم" to "مسجّل"`). */
+    private fun layerLegacy(): Map<String, String> =
+        Regex("\"([A-Za-z0-9_]+)\"\\s+to\\s+\"([A-Za-z0-9_]+)\"").findAll(of("LegacyRoutes.kt"))
+            .associate { it.groupValues[1] to it.groupValues[2] }
+
+    /** الطبقات التلاتة معًا، والحلّ عبر السلسلة مع حماية من الدورة المقفولة. */
+    class Layers(
+        val screenDef: Set<String>,
+        val spec: Set<String>,
+        val legacy: Map<String, String>,
+    ) {
+        fun resolves(id: String, seen: Set<String> = emptySet()): Boolean {
+            if (id in screenDef || id in spec) return true
+            val next = legacy[id] ?: return false
+            if (id in seen) return false
+            return resolves(next, seen + id)
+        }
+    }
+
+    private fun layers() = Layers(layerScreenDef(), layerSpec(), layerLegacy())
 
     /** كل أهداف التنقّل في الملفات، بالاسم والموضع. */
     private fun targets(files: List<File>): Map<String, List<String>> {
@@ -38,7 +75,7 @@ class NavTargetsTest {
             Regex("""\bNav\.go\(\s*"([a-z0-9_]+)""""),
             Regex("""\bNav\.target\s*=\s*"([a-z0-9_]+)""""),
             Regex("""\broute\s*=\s*"([a-z0-9_]+)""""),
-            // الطبقة الخامسة: صفوف الإعدادات — `ZadSetting("id", …)` بتوّدي بـ`Nav.go(s.id, 1)`.
+            // صفوف الإعدادات: `ZadSetting("id", …)` بتوّدي بـ`Nav.go(s.go, 1)`.
             Regex("""ZadSetting\("([a-z0-9_]+)""""),
         )
         for (f in files) {
@@ -50,24 +87,49 @@ class NavTargetsTest {
         return out
     }
 
-    @Test fun everyNavigationTargetHasARegisteredScreen() {
-        val reg = registered()
+    @Test fun everyNavigationTargetResolvesInOneOfTheThreeLayers() {
+        val l = layers()
+        // الطبقات مش فاضية: ريجيكس اتكسر مايعدّيش الشجرة بصفر يتيم ويقول «كله تمام».
+        assertTrue("طبقة ScreenDef فاضية، الريجيكس مش شايف التسجيل المباشر", l.screenDef.isNotEmpty())
+        assertTrue("طبقة SpecRegistry فاضية، الريجيكس مش شايف الشاشات الموصوفة", l.spec.isNotEmpty())
+        assertTrue("طبقة LegacyRoutes فاضية، الريجيكس مش شايف التحويلات", l.legacy.isNotEmpty())
+
         val t = targets(sources)
-        val orphans = t.filterKeys { it !in reg }
+        assertTrue("مفيش أهداف تنقّل اتقرت خالص", t.isNotEmpty())
+        val orphans = t.filterKeys { !l.resolves(it) }
         assertEquals(
-            "أهداف تنقّل بلا شاشة مسجّلة: " + orphans.entries.joinToString(" · ") { "${it.key} ← ${it.value}" },
+            "أهداف تنقّل بلا شاشة في أي طبقة: " + orphans.entries.joinToString(" · ") { "${it.key} ← ${it.value}" },
             0, orphans.size,
         )
-        println("NAV_TARGETS=${t.size} REGISTERED=${reg.size} ORPHANS=0")
+        println(
+            "NAV_LAYERS screenDef=${l.screenDef.size} spec=${l.spec.size} legacy=${l.legacy.size} " +
+                "targets=${t.size} orphans=0",
+        )
     }
 
-    @Test fun canaryAnOrphanTargetIsCaught() {
-        // ملف مزروع فيه هدف مش مسجّل — نفس الفحص لازم يرجّعه.
+    @Test fun canaryADeadTargetIsCaught() {
+        // هدف مزروع مش موجود في أي طبقة: نفس الفحص لازم يرجّعه بالاسم.
         val fake = File.createTempFile("navcanary", ".kt")
         fake.writeText("""fun x() { Nav.go("__orphan_canary__", 1) }""")
         try {
-            val orphans = targets(listOf(fake)).filterKeys { it !in registered() }
-            assertTrue("الكاناري عدّى — البوابة مش شايفة الهدف اليتيم", orphans.containsKey("__orphan_canary__"))
+            val l = layers()
+            val orphans = targets(listOf(fake)).filterKeys { !l.resolves(it) }
+            assertTrue("الكاناري عدّى، البوابة مش شايفة الهدف الميت", orphans.containsKey("__orphan_canary__"))
         } finally { fake.delete() }
+    }
+
+    @Test fun canaryEveryLayerResolvesAndCyclesTerminate() {
+        // الطبقات التلاتة + سلسلة تحويل + دورة مقفولة، بلا شجرة: الحلّ نفسه تحت الاختبار.
+        val l = Layers(
+            screenDef = setOf("direct"),
+            spec = setOf("described"),
+            legacy = mapOf("old" to "direct", "chain" to "old", "loopA" to "loopB", "loopB" to "loopA"),
+        )
+        assertTrue("الطبقة المباشرة مش بتتحلّ", l.resolves("direct"))
+        assertTrue("طبقة المواصفات مش بتتحلّ", l.resolves("described"))
+        assertTrue("تحويل واحد مش بيتحلّ", l.resolves("old"))
+        assertTrue("سلسلة تحويل مش بتتحلّ", l.resolves("chain"))
+        assertTrue("هدف مش موجود عدّى", !l.resolves("__nope__"))
+        assertTrue("دورة مقفولة علّقت أو عدّت", !l.resolves("loopA"))
     }
 }

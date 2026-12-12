@@ -26,6 +26,7 @@ import json
 import os
 import re
 import sys
+from gate_common import missing_artifact
 
 GID = "G133"
 NAME = "سجل الحذف — كل بند اتقرر حذفه غايب، ومفيش بند بيرجع"
@@ -284,7 +285,7 @@ def audit(root):
 def gate_removed(root):
     results, reg, paths = audit(root)
     if not reg:
-        return False, "مفيش سجل حذف (%s) — صفر بند = البوابة مش شايفة حاجة" % REG
+        return missing_artifact("tools/REMOVED.tsv")
     if not paths:
         return False, "مفيش مسارات (%s) — البنود مش بتتقاس" % PATHS
 

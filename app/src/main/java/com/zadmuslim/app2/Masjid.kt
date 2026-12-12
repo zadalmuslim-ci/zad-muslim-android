@@ -21,6 +21,14 @@ class Masjid(val name: String, val lat: Double, val lon: Double, val offsets: Ma
     /** وقت إقامة الصلاة دي في يوم معيّن من لحظة أذانها المحسوبة. null = مش معروفة. */
     fun iqamaAt(p: String, adhanMillis: Long): Long? = IqamaRules.at(adhanMillis, p, offset(p))
 
+    /**
+     * مسجد بلا فروق مسجّلة بياخد تفضيلات المستخدم المعتادة كنقطة بداية (٢٠٢٦-١٢-١٢).
+     * مسجد عنده فروق بالفعل ما بيتغيّرش — تعديل المستخدم لمسجده ما بيتمسحش.
+     */
+    fun seedFrom(prefs: Map<String, Int>): Masjid =
+        if (offsets.isNotEmpty() || prefs.isEmpty()) this
+        else Masjid(name, lat, lon, HashMap(prefs.filter { IqamaRules.of(it.key, it.value) != IqamaRules.NONE }))
+
     /** نسخة بفرق صلاة واحدة (للتعديل من الشاشة). */
     fun withOffset(p: String, minutes: Int): Masjid {
         val m = HashMap(offsets)

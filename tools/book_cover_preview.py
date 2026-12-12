@@ -40,6 +40,10 @@ TONE_HUE_STEP = 3.0
 TONE_S = [0.420, 0.433, 0.446, 0.459, 0.472, 0.485, 0.498, 0.511, 0.524, 0.537, 0.550, 0.563]
 TONE_L = [0.975, 0.950, 0.925, 0.900, 0.875, 0.850, 0.825, 0.800, 0.775, 0.750, 0.725, 0.700]
 ORNAMENTS = 10
+FAMILIES = 6   # 6 عائلات بخطوة 60: قياس dE بيّن إن 12 عائلة بتقرّب الألوان مش بتباعدها
+_HUE = {}
+TONE_S2 = [0.60 + 0.018 * i for i in range(12)]
+TONE_L2 = [0.90 - 0.028 * i for i in range(12)]
 TONE_ORDER = [0, 6, 1, 7, 2, 8, 3, 9, 4, 10, 5, 11]
 TONE_DARK_S = [0.12, 0.1545, 0.1891, 0.2236, 0.2582, 0.2927, 0.3273, 0.3618, 0.3964, 0.4309, 0.4655, 0.5]
 TONE_DARK_L = [0.32, 0.2991, 0.2782, 0.2573, 0.2364, 0.2155, 0.1945, 0.1736, 0.1527, 0.1318, 0.1109, 0.09]
@@ -68,6 +72,7 @@ _LABEL = {}
 def prepare(books):
     """نفس منطق BookCoverArt.assign: خانة من هاش المفتاح مع أول خانة فاضية، جوه مجموعة الدرجة."""
     _ART.clear()
+    _HUE.clear()
     slots = TONE_STEPS * ORNAMENTS
     groups = {}
     for b in books:
@@ -130,6 +135,9 @@ def prepare(books):
             continue
         for i, k in enumerate(keys):
             _LABEL[k] = lab + ' ' + '١٢٣٤٥٦٧٨٩'[min(i, 8)]
+    # العائلة من ترتيب العرض: المتجاورين عائلاتهم مختلفة، واللي نفس العائلة بينهم 6 مراكز.
+    for i, b in enumerate(sorted(books, key=lambda x: x['key'])):
+        _HUE[b['key']] = (i % FAMILIES, (i // FAMILIES) % TONE_STEPS)
     return _ART
 
 
@@ -177,16 +185,27 @@ def ink_on(page, h, s, l, dark):
     return hsl(h, s, 0.0 if not dark else 1.0)
 
 
-def colors(ilm, dark, tone=0, orna=0):
+def design_hue(key, ilm):
+    """زاوية اللون التصميمية: العائلة x 60 + 30."""
+    fam = _HUE.get(key, (0, 0))[0]
+    return fam * (360.0 / FAMILIES) + (360.0 / FAMILIES) / 2.0
+
+
+def colors(ilm, dark, tone=0, orna=0, key=None):
     t = max(0, min(TONE_STEPS - 1, tone))
-    a0, aw = ARC.get(ilm, (ILM[ilm][1], 30.0))
     slot = ((t * ORNAMENTS + orna) * 37) % (TONE_STEPS * ORNAMENTS)
-    h = a0 + (slot + 0.5) / float(TONE_STEPS * ORNAMENTS) * aw
+    # العائلة من ترتيب العرض (مش من قوس العلم): أي كتابين متجاورين 60 على الأقل،
+    # واللي نفس العائلة بينهم 6 مراكز.
+    if key is not None and key in _HUE:
+        fam, ti = _HUE[key]
+    else:
+        fam, ti = slot % FAMILIES, (slot // FAMILIES) % TONE_STEPS
+    h = fam * (360.0 / FAMILIES) + (360.0 / FAMILIES) / 2.0
     if dark:
-        ds, dl = TONE_DARK_S, TONE_DARK_L
-        page = hsl(h, ds[t], dl[t])
+        # الغامق: السطوع في شريط 0.48-0.28 مش بينزل للأسود — تحت 0.2 كل الألوان بتتلمّ في نقطة.
+        page = hsl(h, 0.34 + 0.030 * ti, 0.48 - 0.018 * ti)
         return page, ink_on(page, h, 0.12, 0.95, True), hsl(h, 0.45, 0.52 + 0.01 * t), hsl(GOLD, 0.55, 0.66)
-    page = hsl(h, TONE_S[t], TONE_L[t])
+    page = hsl(h, TONE_S2[ti], TONE_L2[ti])
     return page, ink_on(page, h, 0.62, 0.11, False), hsl(h, 0.60, 0.26 + 0.02 * t), hsl(GOLD, 0.68, 0.42)
 
 
@@ -416,7 +435,7 @@ def cover(b, W, dark=False, big=False):
     compact = W <= 72
     ilm = b['cat']
     tone, orna = art_of(b)
-    bg, ink, spine, gold = colors(ilm, dark, tone, orna)
+    bg, ink, spine, gold = colors(ilm, dark, tone, orna, key=b['key'])
     hh = ARC.get(ilm, (ILM[ilm][1], 30.0))[0]
     bs, bl = (BAND_DARK_S, BAND_DARK_L) if dark else (TONE_S, TONE_L)
     bi = orna % len(bs)

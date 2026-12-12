@@ -327,9 +327,13 @@ fun AdhanSettings(ctx: Context, onPreview: (String) -> Unit = {}) {
         ErrLog.log("ADHAN", "POST_NOTIFICATIONS granted=" + granted)
         notifOk = PrayerAlarms.canNotify(ctx)
     }
+    // 2026-12-12: الخطوة بتتحسب من النظام (رفض قبل كده؟) — والزرار بيقول اللي هيحصل فعلًا.
+    val notifStep = NotificationGate.stepNow(ctx)
     val askNotification: () -> Unit = {
-        when (NotificationGate.step(Build.VERSION.SDK_INT, notifOk)) {
+        when (notifStep) {
             NotificationGate.Step.REQUEST -> {
+                // «اتسأل مرة» بيتسجل قبل الطلب: من اللحظة دي الحوار مش مضمون لو النظام رفضه.
+                NotificationGate.markAsked(ctx)
                 NotificationGate.onRequestForTest?.invoke(NotificationGate.PERMISSION)
                 // 2026-12-11: لو إطلاق حوار الإذن رمى (سجل نتائج مش جاهز، أو نشاط اتقفل في النص)
                 // الاستثناء كان بيطلع من onCheckedChange ويبلع اختيار المستخدم — الصلاة تفضل مقفولة
@@ -337,7 +341,8 @@ fun AdhanSettings(ctx: Context, onPreview: (String) -> Unit = {}) {
                 runCatching { askNotif.launch(NotificationGate.PERMISSION) }
                     .onFailure { ErrLog.log("ADHAN", "permission launcher failed: " + it.javaClass.simpleName) }
             }
-            NotificationGate.Step.SETTINGS -> NotificationGate.openSettings(ctx)
+            // بعد رفض دائم الحوار مش هيظهر؛ شاشة معلومات التطبيق فيها المفتاح فعلًا.
+            NotificationGate.Step.SETTINGS -> NotificationGate.openAppDetails(ctx)
             NotificationGate.Step.NONE -> Unit
         }
     }
@@ -365,7 +370,7 @@ fun AdhanSettings(ctx: Context, onPreview: (String) -> Unit = {}) {
                 i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); ctx.startActivity(i)
             }.onFailure { ErrLog.log("adhan.settings", "settings intent refused: " + (it.message ?: it.javaClass.simpleName)) }
         }, Modifier.testTag("adhan_perm_button")) {
-            Text(if (!notifOk && Build.VERSION.SDK_INT >= 33) "اسمح بالإشعارات" else "افتح إعدادات النظام")
+            Text(if (notifStep == NotificationGate.Step.REQUEST) "اسمح بالإشعارات" else "افتح إعدادات النظام")
         }
     }
     Row {

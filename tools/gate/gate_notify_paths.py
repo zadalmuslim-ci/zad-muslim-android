@@ -4,8 +4,12 @@
 
 الخلفية (2026-12-12): ستة مسارات كانت بتخرج مبكرًا لما إذن الإشعارات مقفول، وواحد
 (`PreAdhanNotify.show`) ما كانش فيه حارس أصلًا، وولا واحد فيهم كان بيقول للمستخدم. يعني في تطبيق
-صلاة: الأذان والإقامة وتذكير الجمعة بيتشالوا بصمت. البوابة دي بتقيس الحاجة اللي التست الواحد ما
-بيقيسهاش: إن **كل** نقطة إرسال إشعار في الشجرة محروسة، وإن الحارس بيوصّل للمستخدم.
+صلاة: الأذان والإقامة وتذكير الجمعة بيتشالوا بصمت.
+
+**النطاق (2026-12-12، بعد ملاحظة المالك):** البوابة كانت بتمسح `app/src/main` بس وبتعلن PASS —
+يعني module جديد بيبعت إشعار كان هيعدّي من غير ما حد يشوفه. دلوقتي النطاق **مقروء من
+`settings.gradle.kts`** ومطبوع في أول سطر: `scope=app,core,… (from settings.gradle)`. وأي module
+معلن هناك ومفيش له `src/main` ⇒ FAIL، مش PASS.
 
 Usage:
   gate_notify_paths.py [--tree DIR]
@@ -20,8 +24,7 @@ import shutil
 import sys
 import tempfile
 
-MAIN = os.path.join('app', 'src', 'main')
-KOTLIN = os.path.join(MAIN, 'java', 'com', 'zadmuslim', 'app2')
+APP = os.path.join('app', 'src', 'main', 'java', 'com', 'zadmuslim', 'app2')
 
 # المسارات السبعة: الاسم اللي في NotifyPaths.ALL ← الدالة اللي بتبعت الإشعار.
 EXPECTED = [
@@ -45,11 +48,35 @@ GUARD = re.compile(r'NotifyGuard\.allow\s*\(')
 RECORD = re.compile(r'NotifySilence\.record\s*\(')
 
 
-def kotlin_files(root):
-    for dirpath, _dirs, files in os.walk(os.path.join(root, MAIN)):
-        for f in files:
-            if f.endswith('.kt'):
-                yield os.path.join(dirpath, f)
+def modules_from_settings(root):
+    """أسماء الـmodules المعلنة في settings.gradle(.kts) — مصدر النطاق، مش قايمة مكتوبة بالإيد."""
+    p = os.path.join(root, 'settings.gradle.kts')
+    if not os.path.isfile(p):
+        p = os.path.join(root, 'settings.gradle')
+    if not os.path.isfile(p):
+        return None
+    text = open(p, encoding='utf-8').read()
+    out = []
+    for call in re.findall(r'include\s*\(([^)]*)\)', text):
+        for q in re.findall(r'"([^"]+)"', call):
+            name = q.strip().lstrip(':')
+            if name and name not in out:
+                out.append(name)
+    return out
+
+
+def source_roots(root, mods):
+    return [(m, os.path.join(root, m, 'src', 'main')) for m in mods]
+
+
+def kotlin_files(roots):
+    for _m, d in roots:
+        if not os.path.isdir(d):
+            continue
+        for dirpath, _dirs, files in os.walk(d):
+            for f in files:
+                if f.endswith('.kt'):
+                    yield os.path.join(dirpath, f)
 
 
 def declared_paths(root):
@@ -58,7 +85,7 @@ def declared_paths(root):
     `ALL` مكتوب بالثوابت (`listOf(ADHAN, IQAMA, …)`) مش بنصوص، فبنحل كل ثابت لقيمته. ولو حد كتبه
     بنصوص المرة الجاية، نفس الدالة بتمشي عليه برضه.
     """
-    p = os.path.join(root, KOTLIN, 'NotifyPaths.kt')
+    p = os.path.join(root, APP, 'NotifyPaths.kt')
     if not os.path.isfile(p):
         return None
     text = open(p, encoding='utf-8').read()
@@ -77,10 +104,10 @@ def declared_paths(root):
     return out
 
 
-def send_sites(root):
-    """(ملف, دالة, سطر الإرسال, محروسة؟) لكل نقطة إرسال إشعار في الشجرة."""
+def send_sites(roots):
+    """(ملف, دالة, سطر الإرسال, نوع, محروسة؟) لكل نقطة إرسال إشعار في كل الـmodules."""
     out = []
-    for path in kotlin_files(root):
+    for path in kotlin_files(roots):
         lines = open(path, encoding='utf-8').read().split('\n')
         for i, line in enumerate(lines):
             if not (SEND.search(line) or FGS.search(line)):
@@ -107,15 +134,25 @@ def check(root):
     """(verdict, سطور التقرير). verdict: 'PASS' أو 'FAIL'."""
     rep, bad = [], []
 
+    mods = modules_from_settings(root)
+    if not mods:
+        return 'FAIL', ['settings.gradle مش مقروء — النطاق مجهول، والبوابة مش قادرة تقيس']
+    roots = source_roots(root, mods)
+    rep.append('scope=%s (from settings.gradle)' % ','.join(mods))
+
+    missing = [m for m, d in roots if not os.path.isdir(d)]
+    if missing:
+        bad.append('module معلن في settings.gradle ومفيش له src/main: ' + ','.join(missing))
+
     decl = declared_paths(root)
     if decl is None:
-        return 'FAIL', ['NotifyPaths.kt مفقود أو ALL مش مقروء — البوابة مش قادرة تقيس']
+        return 'FAIL', rep + ['NotifyPaths.kt مفقود أو ALL مش مقروء — البوابة مش قادرة تقيس']
     want = [n for n, _f, _fn in EXPECTED]
     if decl != want:
         bad.append('NotifyPaths.ALL=%r ومتوقّع %r' % (decl, want))
     rep.append('DECLARED: %d مسار (%s)' % (len(decl), ' · '.join(decl)))
 
-    sites = send_sites(root)
+    sites = send_sites(roots)
     notify_sites = [s for s in sites if s['kind'] == 'notify']
     fgs_sites = [s for s in sites if s['kind'] == 'fgs']
     rep.append('SITES: notify=%d · startForeground=%d' % (len(notify_sites), len(fgs_sites)))
@@ -132,9 +169,6 @@ def check(root):
             bad.append('startForeground غير مسجّل في الاستثناءات المكتوبة: %s:%d في %s' % (s['file'], s['line'], s['fn']))
 
     # كل مسار معلن لازم يكون ليه نقطة إرسال محروسة فعلًا.
-    by_file_fn = {}
-    for s in notify_sites:
-        by_file_fn.setdefault((s['file'], s['fn']), []).append(s)
     for name, f, fn in EXPECTED:
         if (f, fn) not in covered:
             bad.append('المسار %s: %s.%s مش محروس أو مش موجود' % (name, f, fn))
@@ -142,7 +176,7 @@ def check(root):
     rep.append('GUARDED: %d من %d مسار (%s)' % (len(guarded_paths), len(EXPECTED), ' · '.join(guarded_paths)))
 
     # الحارس نفسه لازم يوصّل للمستخدم: NotifySilence.record جوّاه.
-    g = os.path.join(root, KOTLIN, 'NotifyPaths.kt')
+    g = os.path.join(root, APP, 'NotifyPaths.kt')
     gtext = open(g, encoding='utf-8').read() if os.path.isfile(g) else ''
     m = re.search(r'object\s+NotifyGuard\s*\{(.*?)\n\}', gtext, re.S)
     if not m:
@@ -151,7 +185,7 @@ def check(root):
         bad.append('NotifyGuard مبيبلّغش المستخدم (NotifySilence.record مش جوّاه)')
 
     # والشاشة الرئيسية لازم تعرض السطر — حارس بيسجّل ومحدش بيقرا = صمت برضه.
-    home = os.path.join(root, KOTLIN, 'HomeScreen.kt')
+    home = os.path.join(root, APP, 'HomeScreen.kt')
     htext = open(home, encoding='utf-8').read() if os.path.isfile(home) else ''
     if 'NotifyDeniedLine()' not in htext:
         bad.append('HomeScreen مبترسمش NotifyDeniedLine — المستخدم مش هيشوف حاجة')
@@ -165,19 +199,28 @@ def check(root):
 
 # ---------------- selftest: البوابة بتتفحص قبل ما تفحص ----------------
 
+FILES = ('NotifyPaths.kt', 'PrayerAlarms.kt', 'IqamaAlarms.kt', 'FridayScheduler.kt',
+         'ClockAlarms.kt', 'AdhanService.kt', 'HomeScreen.kt')
+
+
 def _copy_tree(root, dest):
-    for rel in ('NotifyPaths.kt', 'PrayerAlarms.kt', 'IqamaAlarms.kt', 'FridayScheduler.kt',
-                'ClockAlarms.kt', 'AdhanService.kt', 'HomeScreen.kt'):
-        src = os.path.join(root, KOTLIN, rel)
+    mods = modules_from_settings(root) or ['app']
+    os.makedirs(os.path.join(dest, APP), exist_ok=True)
+    for rel in FILES:
+        src = os.path.join(root, APP, rel)
         if not os.path.isfile(src):
             raise SystemExit('selftest: مش لاقي %s' % src)
-        os.makedirs(os.path.join(dest, KOTLIN), exist_ok=True)
-        shutil.copy2(src, os.path.join(dest, KOTLIN, rel))
+        shutil.copy2(src, os.path.join(dest, APP, rel))
+    # نفس الـmodules المعلنة، وكل واحد له src/main (فاضي غير app) — عشان النسخة النضيفة تعدّي.
+    with open(os.path.join(dest, 'settings.gradle.kts'), 'w', encoding='utf-8') as f:
+        f.write('\n'.join('include(":%s")' % m for m in mods) + '\n')
+    for m in mods:
+        os.makedirs(os.path.join(dest, m, 'src', 'main'), exist_ok=True)
 
 
 def _remove_all(root, rel, needle):
     """يشيل كل سطر فيه [needle] — العطل «السطر مش بيتعرض في أي تخطيط»، مش في واحد منهم بس."""
-    p = os.path.join(root, KOTLIN, rel)
+    p = os.path.join(root, APP, rel)
     lines = open(p, encoding='utf-8').read().split('\n')
     kept = [l for l in lines if needle not in l]
     if len(kept) == len(lines):
@@ -186,11 +229,27 @@ def _remove_all(root, rel, needle):
 
 
 def _plant(root, rel, old, new, count=1):
-    p = os.path.join(root, KOTLIN, rel)
+    p = os.path.join(root, APP, rel)
     text = open(p, encoding='utf-8').read()
     if text.count(old) != count:
         raise SystemExit('selftest: العطل المزروع مش موجود مرة واحدة في %s (%r)' % (rel, old[:50]))
     open(p, 'w', encoding='utf-8').write(text.replace(old, new))
+
+
+def _add_module(d, name, body):
+    """module جديد في settings + ملف كوتلن فيه إشعار — العطل اللي النطاق الجزئي كان بيعدّيه."""
+    p = os.path.join(d, 'settings.gradle.kts')
+    text = open(p, encoding='utf-8').read()
+    open(p, 'w', encoding='utf-8').write(text + 'include(":%s")\n' % name)
+    kdir = os.path.join(d, name, 'src', 'main', 'java', 'x')
+    os.makedirs(kdir, exist_ok=True)
+    open(os.path.join(kdir, 'X.kt'), 'w', encoding='utf-8').write(body)
+
+
+def _add_module_no_dir(d, name):
+    p = os.path.join(d, 'settings.gradle.kts')
+    text = open(p, encoding='utf-8').read()
+    open(p, 'w', encoding='utf-8').write(text + 'include(":%s")\n' % name)
 
 
 def selftest(tree):
@@ -233,6 +292,13 @@ def selftest(tree):
                                     '        NotifySilence.record(path)\n', ''))
     ok &= run_case('home_no_longer_shows_the_line', 'FAIL',
                    lambda d: _remove_all(d, 'HomeScreen.kt', 'NotifyDeniedLine()'))
+    # النطاق: module جديد بيبعت إشعار من غير حارس — البوابة القديمة (app بس) كانت هتعدّيه.
+    ok &= run_case('new_module_with_unguarded_notify', 'FAIL',
+                   lambda d: _add_module(d, 'newmod',
+                                         'package x\nclass X { fun go(nm: android.app.NotificationManager, n: android.app.Notification) { nm.notify(1, n) } }\n'))
+    # module معلن ومفيش له src/main — النطاق نفسه مش مكتمل ⇒ FAIL.
+    ok &= run_case('module_in_settings_without_src', 'FAIL',
+                   lambda d: _add_module_no_dir(d, 'ghostmod'))
 
     shutil.rmtree(base, ignore_errors=True)
     print('SELFTEST VERDICT: ' + ('PASS' if ok else 'FAIL'))

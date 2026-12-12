@@ -3,11 +3,14 @@
 import json, lzma, os, re, sys
 sys.path.insert(0, 'tools')
 from atomic_write import write_bytes
+import os as _os
+_STATEDIR = _os.path.join('.pipeline_state'); _os.makedirs(_STATEDIR, exist_ok=True)
+def _S(n): return _os.path.join(_STATEDIR, n)
 
 D = 'app/src/main/assets/vol/data/oi_lz'
 HEAD = re.compile(r'^(.*?DB\.oi(Idx)?\["[^"]+"\]=)', re.S)
 LIMIT = int(sys.argv[1]); BUDGET = int(sys.argv[2])
-STATE = f'/tmp/split3_{LIMIT}.json'; LOG = f'/tmp/split3_{LIMIT}.tsv'
+STATE = _S(f'split3_{LIMIT}.json'); LOG = _S(f'split3_{LIMIT}.tsv')
 ISNAD = re.compile(r'(حدثنا|أخبرنا|حدثني|أخبرني|أنبأنا)\s')
 BAB = re.compile(r'^\s*[\d\-–.)\s]*(باب|كتاب|فصل|مسألة|ذكر|الباب|الفصل)\b')
 PROSE = re.compile(r'\s(وكان|وهو|ومات|وشهد|وله|يقال|وأمه|وروى|وقدم|وكانت|وقد|ثم)\s')
@@ -78,7 +81,7 @@ for f in todo:
         write_bytes(p, lzma.compress(txt.encode('utf-8'), format=lzma.FORMAT_ALONE))
         st['books'] += 1
     st['done'].append(f)
+    st['split'] += ns; st['skip'] += nk; st['far'] += nf; ns = nk = nf = 0
     json.dump(st, open(STATE, 'w'))
-st['split'] += ns; st['skip'] += nk; st['far'] += nf
 json.dump(st, open(STATE, 'w'))
 print(f'[{LIMIT}] جرى {len(todo)} · فصل {ns} · متعذّر {nk} · بعيدة {nf} · إجمالي {st["split"]} · {len(st["done"])}/{len(books)}')

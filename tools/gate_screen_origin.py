@@ -21,6 +21,7 @@ import glob
 import os
 import re
 import sys
+from gate_common import missing_artifact
 
 GID = "G146"
 NAME = "أصل الشاشة: كل شاشة يدوية ScreenDef · العدد مسقوف · GenEntry سليمة"
@@ -89,7 +90,10 @@ def gate(root):
     base = _baseline(root)
     errs = []
     if base is None:
-        errs.append("%s مش موجود — أرضية العدد مش مسجّلة (شغّل --write-baseline)" % BASELINE)
+        _m = missing_artifact(BASELINE)
+        if _m[0] is None:
+            return _m
+        errs.append(_m[1])
     elif len(sd) < base:
         missing = sorted(set(names) ^ set(names))  # placeholder مفيش مقارنة أسماء عبر الزمن
         errs.append("عدد ScreenDef نزل من %d لـ%d — شاشة يدوية اختفت بلا سجل" % (base, len(sd)))
