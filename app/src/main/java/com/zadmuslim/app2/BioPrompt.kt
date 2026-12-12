@@ -11,7 +11,7 @@ package com.zadmuslim.app2
  */
 object BioPrompt {
     fun unavailable(e: Throwable): String =
-        "تعذّر فتح التحقق بالبصمة (" + e.javaClass.simpleName + ") — جرّب تانى"
+        "تعذّر فتح التحقق بالبصمة (" + e.javaClass.simpleName + ") — جرّب تاني"
 
     /** نوع الاستثناء لوحده، للسجل. */
     fun logLine(e: Throwable): String = "prompt failed: " + e.javaClass.simpleName

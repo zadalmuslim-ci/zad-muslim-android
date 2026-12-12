@@ -85,7 +85,7 @@ object RepairPass {
             // حالة الإيقاف تتقال صريح: إيه اللي اتعمل وإيه اللي ما اتلمسش.
             if (stopped) {
                 sb.append("الإصلاح وقف عند دورة ").append(done).append(" من ").append(requested)
-                    .append(" — اللي اتصلح اتصلح، والباقي ماتلمسش").append('\n')
+                    .append(" — اللي اتصلح اتصلح، والباقي ما تلمسش").append('\n')
             } else {
                 sb.append("الدورات: ").append(done).append(" من ").append(requested).append(" — كاملة").append('\n')
             }

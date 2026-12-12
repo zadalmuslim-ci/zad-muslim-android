@@ -451,7 +451,7 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
                     val hidden = all.size - shown.size
                     if (hidden > 0) Text("$hidden عنوانًا بلا نص — مخفي", Modifier.testTag("${tag}_hidden_count"))
                     LazyColumn {
-                        items(shown.size, key = { shown[it].title + "#" + it }) { i -> ListItem(headlineContent = { Text(shown[i].title.ifBlank { "${cur.b.name}، مقطع ${i + 1}" }) },
+                        items(shown.size, key = { shown[it].title + "#" + it }) { i -> ListItem(headlineContent = { Text(DisplayText.of(shown[i].title).ifBlank { "${cur.b.name}، مقطع ${i + 1}" }) },
                             modifier = Modifier.zadClickable { view = OiView.Reader(cur.cat, cur.books, cur.b, cur.v, shown[i]) }.testTag("${tag}_sec_$i")) }
                     }
                 }
@@ -459,7 +459,7 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
             is OiView.Search -> LibTextSearchPane(lib, oiIndexJs, tag, searchState)
             is OiView.Reader -> Column(Modifier.fillMaxSize()) {
                 ZadTextButton({ view = OiView.Sections(cur.cat, cur.books, cur.b, cur.v, secs(cur.b, cur.v.id)) }, Modifier.testTag("${tag}_back4")) { Text("الفصول") }
-                Text(cur.s.title.ifBlank { "${cur.b.name}، مقطع" }, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("${tag}_title"))
+                Text(DisplayText.of(cur.s.title).ifBlank { "${cur.b.name}، مقطع" }, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("${tag}_title"))
                 // 2026-12-12: حواشي المحقق بتتقصّ من العرض، والعلامة بتقول إن فيه حواشي — **بالاسم بالحرف**
                 // («حواشي المحقق» مش «ملاحظات»)، والدوسة بترجّع النص الكامل. إخفاء ٤٣٪ في صمت = تضليل.
                 var showNotes by remember(cur.s) { mutableStateOf(false) }
@@ -473,7 +473,7 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
                 val chapterSecs = remember(cur.b, cur.v) { secs(cur.b, cur.v.id) }
                 BookReaderSurface(paras, bookKey = "oi:" + cur.b.key + ":" + cur.v.id + ":" + cur.s.title,
                     source = cur.b.name + " · " + cur.s.title,
-                    chapters = chapterSecs?.map { it.title to it.text.length } ?: emptyList(),
+                    chapters = chapterSecs?.map { DisplayText.of(it.title) to it.text.length } ?: emptyList(),
                     chapterAt = chapterSecs?.indexOfFirst { it.title == cur.s.title } ?: -1,
                     onChapter = { i -> chapterSecs?.getOrNull(i)?.let { s -> view = OiView.Reader(cur.cat, cur.books, cur.b, cur.v, s) } },
                     tag = tag)

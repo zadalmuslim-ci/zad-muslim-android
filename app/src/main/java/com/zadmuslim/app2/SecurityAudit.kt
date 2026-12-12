@@ -86,7 +86,7 @@ object SecurityAudit {
             Item("sec_allow_backup", !allowBackup, if (allowBackup) "allowBackup=true" else "allowBackup=false"),
             Item("sec_exported", surface.unguarded.isEmpty(), "exported=${surface.exported} unguarded=${surface.unguarded.size} [" + surface.names.joinToString("; ") + "]"),
             Item("sec_cleartext", !cleartext, if (cleartext) "cleartext=true" else "cleartext=false"),
-            Item("sec_signature_scheme", scheme?.signedV2orV3 == true, scheme?.line() ?: "مش مقيس: مش قادر أقرا ملف الـAPK"),
+            Item("sec_signature_scheme", scheme?.signedV2orV3 == true, scheme?.line() ?: "مش مقيس: مش قادر أقرأ ملف الـAPK"),
             Item("sec_keys_sealed", packKeyOk(pk.first, pk.second, pk.third), "deks=${pk.third.size} sealed=${pk.first.sorted()} open=${pk.second.sorted()}"),
             // 2026-12-11 (F11): مفتاح الجهاز اتغيّر ⇒ الحالة القديمة اتحفظت في enc/stale. ده مش «نضيف» ولا «ضياع صامت».
             Item("sec_state", CryptoStore.stale.isEmpty(), "stale=" + CryptoStore.stale.size),

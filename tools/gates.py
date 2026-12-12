@@ -8254,6 +8254,28 @@ CANARY["G172"] = ("__files__", [
      '    m.heightIn(min = dpx(20f)).zadClickable { }\n'),
 ])
 
+# ---------------------------------------------------------------- G173: إملاء نصوص الواجهة
+# 2026-12-12 (طلب محمد: «الإملاء أهم حاجة عندي»): ٤٨ موضع في ١٧ ملف كانت بتكتب «الأصلى» و«الباقى»
+# و«القطامى» و«مايقفلش» و«نقرا» و«تانى» و«اللى» — كلام بيشوفه المستخدم كل يوم. البوابة نفسها في
+# `tools/gate/gate_ui_spell.py` (وفيه سيلف تيست: كل قاعدة لوحدها + نظيفة + تعليق + تست + XML)،
+# والقايمة الممنوعة في `tools/ui_spell_forbidden.tsv`. هنا التسجيل بس.
+def _g173(root):
+    import importlib.util
+    here = os.path.dirname(os.path.abspath(__file__))
+    p = os.path.join(here, 'gate', 'gate_ui_spell.py')
+    spec = importlib.util.spec_from_file_location('g173_ui_spell', p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    verdict, rep = mod.check(root)
+    return verdict == 'PASS', ' · '.join(rep)
+
+GATES.append(("G173", "إملاء نصوص الواجهة: ٢٥ شكل ممنوع مايرجعش (٠ خطأ مطلوب)", _g173))
+# كاناري G173: نص ظاهر فيه «الأصلى» — نفس العيب اللي البوابة اتولدت عشانه.
+CANARY["G173"] = ("__files__", [
+    ("app/src/main/java/com/zadmuslim/app2/ZzCanaryUiSpell.kt",
+     'package com.zadmuslim.app2\n\nval zzCanaryUiSpell = "الملف الأصلى"\n'),
+])
+
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):

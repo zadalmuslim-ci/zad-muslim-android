@@ -236,7 +236,7 @@ jobs:
           # 2026-12-12 (قياس على f933e0ea): الرن ده شغّل `:app:testDebugUnitTest` جوّه جراف الـassembleDebug،
           # و`packageDebugUnitTestForUnitTest` كانت متشالة بـ`-x` — يعني الملف اللي التستات بتقراه (apk-for-local-test.ap_)
           # مش بيتبني. النتيجة: **2469 تست · 1509 فشل** كلهم `PackageParserException: Failed to parse …ap_`.
-          # الـ١٥٠٩ دول مش عيب كود، دول عيب في السطر اللي تحت. تستات الـapp مكانها `ci.yml`.
+          # تغليف الـAPK منفصل؛ نفس الـjob يشغّل app tests لاحقًا دون استثناء مهمة تغليف التست.
           gradle :app:assembleDebug -x packageDebugUnitTestForUnitTest -x packageReleaseUnitTestForUnitTest \
             -x :app:testDebugUnitTest $EXTRA \
             -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace 2>&1 | tee build.log
@@ -344,6 +344,27 @@ jobs:
       # 2026-12-12 (main): آرتفاكتات الـVerify كانت `verify-debug-apk` و`verify-gates-log` وبس —
       # **صفر XML**، فمستحيل حد يعرف كام تست اتشغّل. الرفع ده `if: always()` عشان لو التستات فشلت
       # الملفات تطلع برضه: رفع على النجاح بس = الفشل أعمى.
+      - name: Run actual DisplayText marker tests
+        if: ${{ !cancelled() && env.BUILD_OK == '1' }}
+        timeout-minutes: 15
+        run: gradle :core:test --tests zadcore.DisplayTextMarkerTest --no-daemon
+
+      - name: Unit tests (app, Robolectric)
+        if: ${{ !cancelled() && env.BUILD_OK == '1' }}
+        timeout-minutes: 60
+        run: |
+          set -o pipefail
+          gradle :app:testDebugUnitTest -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace --max-workers=2 2>&1 | tee app-unit.log
+
+      - name: Check app JUnit XML exists
+        if: ${{ !cancelled() && env.BUILD_OK == '1' }}
+        run: |
+          set -euo pipefail
+          compgen -G 'app/build/test-results/testDebugUnitTest/*.xml' > /tmp/verify-app-xml-files || {
+            echo '::error::app unit test XML missing; test counts are unmeasured'; exit 1;
+          }
+          wc -l /tmp/verify-app-xml-files
+
       - name: Upload any test results (always)
         if: always()
         uses: actions/upload-artifact@v4
@@ -362,6 +383,7 @@ jobs:
           path: |
             build.log
             compile-unittest.log
+            app-unit.log
           if-no-files-found: warn
 
       # 2026-12-12 (قرار main): الـAPK بيتنشر **بس** على بناء أخضر (BUILD_OK=1 من خطوة البناء).

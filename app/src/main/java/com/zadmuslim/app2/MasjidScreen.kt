@@ -80,7 +80,7 @@ fun MasjidScreen(onBack: () -> Unit = {}) {
         } else {
             Text(m.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = Pad.s4).testTag("masjid_name"))
             Text(
-                if (m.source == IqamaSource.KNOWN) "الإقامة: فروق مسجدك" else "الإقامة: مش معروفة (ما فيش فروق مسجّلة)",
+                if (m.source == IqamaSource.KNOWN) "الإقامة: فروق مسجدك" else "الإقامة: مش معروفة (مفيش فروق مسجّلة)",
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(bottom = Pad.s8).testTag("masjid_source"),
             )

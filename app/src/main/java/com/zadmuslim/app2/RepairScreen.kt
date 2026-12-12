@@ -201,7 +201,7 @@ fun RepairScreen() {
                             repair = r
                             phase = null
                             busy = false
-                            if (r.stopped) note = "الإصلاح وقف — اللي اتصلح اتصلح، والباقي ماتلمسش"
+                            if (r.stopped) note = "الإصلاح وقف — اللي اتصلح اتصلح، والباقي ما تلمسش"
                         }
                     },
                     Modifier.testTag("repair_run"),

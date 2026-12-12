@@ -15,6 +15,7 @@
      بدل ما يفلترها في العرض، وده ممنوع بقرار المالك).
 """
 import glob
+import json
 import lzma
 import os
 import re
@@ -26,8 +27,17 @@ NAME = "علامات البنية (ms### · $BIO_MAN$) ما تظهرش في ال
 MS = re.compile(r"ms[0-9]+")
 BIO = re.compile(r"#{1,6}[ \t]*\$[ \t]*BIO_MAN\$[ \t]*")
 BARE = re.compile(r"\$[ \t]*BIO_MAN\$[ \t]*")
-SPACES = re.compile(r"[ \t]{2,}")
-AR = re.compile(r"[^\x00-\x7F]")  # البقايا غير الـASCII: الحروف العربية والتشكيل والرموز
+EXTRA = (
+    re.compile(r"PageV[0-9]+P[0-9]+"),
+    re.compile(r"\ufeff?######OpenITI#"),
+    re.compile(r"#*\bENDNOTES\b#*"),
+    re.compile(r"-{2,}[ \t]*NO PAGE NO[ \t]*-{2,}"),
+    re.compile(r"<\\n>"),
+)
+BRACES = re.compile(r"\{\{([^{}]{0,80})\}\}")
+RULES = (MS, EXTRA[0], BIO, BARE, *EXTRA[1:])
+ASSIGN = re.compile(r'DB\.oi\["[^"\n]+"\]\s*=\s*')
+AR = re.compile(r"[\x00-\x7F]")  # البقايا غير الـASCII: الحروف العربية والتشكيل والرموز
 
 # المسارات اللي لازم تعدّي على الفلتر. (ملف, نص لازم يتكرر, أقل عدد)
 DEFAULT_SURFACES = [
@@ -48,13 +58,19 @@ REAL_MARK = "app/src/main/java/com/zadmuslim/app2/OiLib.kt"
 
 def display(text):
     """قاعدة العرض: شيل العلامة، حوّل ms### لمسافة، ووحّد المسافات اللي فضلت."""
-    t = BARE.sub("", BIO.sub("", text))
-    t = MS.sub(" ", t)
-    return SPACES.sub(" ", t)
+    if not any(token in text for token in ("ms", "PageV", "$", "OpenITI", "ENDNOTES", "NO PAGE NO", "<", "{{")):
+        return text
+    for rx in RULES:
+        original = text
+        text = rx.sub(lambda m: " " if m.start() and m.end() < len(original)
+                      and original[m.start()-1].isalnum() and original[m.end()].isalnum() else "", original)
+    return BRACES.sub(lambda m: m.group(1), text)
 
 
 def markers(s):
-    return len(MS.findall(s)) + len(BARE.findall(s))
+    checks = ((MS, "ms"), (EXTRA[0], "PageV"), (BARE, "$"), (EXTRA[1], "OpenITI"),
+              (EXTRA[2], "ENDNOTES"), (EXTRA[3], "NO PAGE NO"), (EXTRA[4], "<"), (BRACES, "{{"))
+    return sum(len(rx.findall(s)) for rx, token in checks if token in s)
 
 
 def _surfaces(root):
@@ -95,7 +111,8 @@ def main(root):
     if bad:
         return False, " · ".join(bad[:6])
 
-    files = sorted(glob.glob(os.path.join(root, CORPUS, "*.lzma")))
+    files = sorted(p for folder in (CORPUS, "app/src/main/assets/data/oi_lz")
+                   for p in glob.glob(os.path.join(root, folder, "*.lzma")) if not p.endswith("_idx.lzma"))
     if not files:
         # الشجرة المصنوعة للفحص الذاتي مالهاش كوربس: البنية بس اللي اتقاست.
         return True, "بنية: %d مسار عرض (%d في الجدول) · الكوربس مش في الشجرة" % (checked, len(rows))
@@ -108,27 +125,37 @@ def main(root):
             t = lzma.open(p, "rt", encoding="utf-8", errors="replace").read()
         except Exception as e:
             return False, "ملف مش مقروء: %s (%s)" % (os.path.basename(p), e.__class__.__name__)
-        d = display(t)
-        m, l = markers(t), markers(d)
-        total += m
-        leftover += l
-        if m:
-            with_marks += 1
-            # الحروف العربية قبل = بعد: أي حرف مش ASCII لازم يفضل زي ما هو بالحرف.
-            # (المقارنة على البقايا مش على عدّاد حروف — أرخص، وأقوى: بتمسك أي تغيير في التشكيل كمان.)
-            ab, aa = len(t) - len(AR.sub("", t)), len(d) - len(AR.sub("", d))
-            ar_before += ab
-            ar_after += aa
-            if ab != aa or AR.sub("", t) != AR.sub("", d):
-                dirty.append("%s(عربي %d→%d)" % (os.path.basename(p), ab, aa))
-        if l:
-            dirty.append("%s(باقي=%d)" % (os.path.basename(p), l))
+        match = ASSIGN.search(t)
+        if not match:
+            # Non-Oi assignments, for example a direct book, are not this reader's section array.
+            continue
+        try:
+            sections, _ = json.JSONDecoder().raw_decode(t, match.end())
+        except ValueError as exc:
+            return False, "فشل فك أقسام: %s (%s)" % (os.path.basename(p), exc)
+        file_hits = 0
+        for i, section in enumerate(sections):
+            for field, value in enumerate(section[:2]):
+                m = markers(value)
+                if not m:
+                    continue
+                file_hits += m
+                d = display(value)
+                l = markers(d)
+                total += m
+                leftover += l
+                av, ad = AR.sub("", value.replace("\ufeff", "")), AR.sub("", d.replace("\ufeff", ""))
+                ar_before += len(av)
+                ar_after += len(ad)
+                if l or av != ad:
+                    dirty.append("%s#%d.%d(باقي=%d)" % (os.path.basename(p), i, field, l))
+        with_marks += bool(file_hits)
     head = ("ملفات=%d · فيها_علامات=%d (تقرير) · علامات_في_المحتوى=%d (تقرير) · "
             "باقي_في_العرض=%d · غير_ASCII_قبل=%d بعد=%d" % (
                 len(files), with_marks, total, leftover, ar_before, ar_after))
     if leftover:
         return False, head + " || علامة باقية في العرض: " + " · ".join(dirty[:4])
-    if ar_before != ar_after:
+    if dirty or ar_before != ar_after:
         return False, head + " || الفلتر غيّر حروف عربية: " + " · ".join(dirty[:4])
     if total == 0:
         return False, head + " || صفر علامة في المحتوى: الفلتر مش مقيس — العلامات اتشالت من المحتوى؟"
@@ -137,4 +164,6 @@ def main(root):
 
 if __name__ == "__main__":
     import sys
-    print(main(sys.argv[1] if len(sys.argv) > 1 else "."))
+    ok, detail = main(sys.argv[1] if len(sys.argv) > 1 else ".")
+    print(detail)
+    sys.exit(0 if ok else 1)

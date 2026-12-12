@@ -158,7 +158,7 @@ object CorpusImport {
                 }
                 if (!stamped) {
                     tmp.delete()
-                    Snapshot.withMutableSnapshot { message = "تعذّر تسجيل ختم التحقق بعد النسخ (مساحة أو صلاحية)، فالملف ما اتحفظش. فضّى مساحة وجرّب تانى."; busy = false }
+                    Snapshot.withMutableSnapshot { message = "تعذّر تسجيل ختم التحقق بعد النسخ (مساحة أو صلاحية)، فالملف ما اتحفظش. فضّى مساحة وجرّب تاني."; busy = false }
                     return@safe
                 }
                 if (!tmp.renameTo(dst)) { tmp.copyTo(dst, overwrite = true); tmp.delete() }

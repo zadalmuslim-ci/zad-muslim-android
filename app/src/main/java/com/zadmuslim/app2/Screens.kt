@@ -685,7 +685,7 @@ fun SkinCPreviewsGallery() {
     val cur = SkinCPreviews.firstOrNull { it.id == open }
     Column(Modifier.fillMaxSize().padding(dpx(ZadIdentity.space(4))).testTag("skin_previews_gallery")) {
         Text(
-            "أربع معاينات لتصميم (ج). دي أشكال مقترحة للتصميم — مش شاشات شغّالة، ومش بتقرا بياناتك.",
+            "أربع معاينات لتصميم (ج). دي أشكال مقترحة للتصميم — مش شاشات شغّالة، ومش بتقرأ بياناتك.",
             style = MaterialTheme.typography.bodyMedium,
         )
         if (cur == null) {

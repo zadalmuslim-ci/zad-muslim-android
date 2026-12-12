@@ -215,7 +215,7 @@ object HifzStore {
      */
     fun planView(today: Int = today()): PlanView {
         val plan = loadPlan() ?: return PlanView(
-            "مفيش خطة ختمة بعد. حدد تاريخ الختام، والورد هيطلع لوحده من الباقى والأيام.",
+            "مفيش خطة ختمة بعد. حدد تاريخ الختام، والورد هيطلع لوحده من الباقي والأيام.",
             0, 0, 0, 0,
         )
         return when (val s = Khatma.reschedule(plan, today)) {
@@ -248,7 +248,7 @@ object HifzStore {
             Khatma.Reason.DEADLINE_PASSED ->
                 "الهدف فات قبل النهاردة بـ" + dayPhrase((today - plan.targetDay).coerceAtLeast(1)) + "."
             Khatma.Reason.PACE_ABOVE_CEILING ->
-                "الهدف اللى اخترته محتاج ورد أكبر من سقفك اليومى (" + ar(maxDaily) + " صفحة)."
+                "الهدف اللي اخترته محتاج ورد أكبر من سقفك اليومي (" + ar(maxDaily) + " صفحة)."
         }
         val body = if (pages <= 0) "حدد تاريخ جديد من الشاشة." else
             " ختمة على " + ar(days) + " يوم = " + ar(pages) + " صفحة كل يوم (" + ar(minutes) + " دقيقة)."

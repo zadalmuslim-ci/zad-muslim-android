@@ -8,3 +8,6 @@ app/src/main/java/com/zadmuslim/app2/ZsiBooks.kt	DisplayText.of(	1	فتح الق
 app/src/main/java/com/zadmuslim/app2/ReaderSurface.kt	DisplayText.of(	1	الاقتباس والتلاوة الصوتية
 app/src/main/java/com/zadmuslim/app2/CorpusSearchIndex.kt	DisplayText.of(	2	المقتطف وموضع الفقرة
 core/src/main/kotlin/zadcore/search/CorpusSearch.kt	DisplayText.of(	1	مقتطف محرّك البحث
+app/src/main/java/com/zadmuslim/app2/OiLib.kt	DisplayText.of(shown[i].title)	1	عنوان الفصل في القائمة
+app/src/main/java/com/zadmuslim/app2/OiLib.kt	DisplayText.of(cur.s.title)	1	عنوان الفصل في القارئ
+app/src/main/java/com/zadmuslim/app2/OiLib.kt	DisplayText.of(it.title)	1	عنوان الفصل في خريطة القارئ

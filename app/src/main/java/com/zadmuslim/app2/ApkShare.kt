@@ -92,7 +92,7 @@ object ApkShare {
 
     /** المرحلة التقيلة: نسخ + تجهيز الـUri. بتتنفّذ على خيط خلفي عند اللي بينادي. */
     fun prepare(ctx: Context): Prep {
-        val f = stage(ctx) ?: return Prep.Fail("مش قادر أقرا ملف التطبيق المثبَّت")
+        val f = stage(ctx) ?: return Prep.Fail("مش قادر أقرأ ملف التطبيق المثبَّت")
         val uri = uriOf(ctx, f) ?: return Prep.Fail("مش قادر أجهّز الملف للمشاركة")
         return Prep.Ok(uri)
     }
