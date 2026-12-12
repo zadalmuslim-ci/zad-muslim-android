@@ -54,11 +54,18 @@ class SelfCheck30CyclesJvmTest {
         val cycles = ArrayList<Int>()
         val repairs = ArrayList<String>()
         val t0 = System.nanoTime()
-        val r = SelfCheck.run(30, app, SelfCheck.Hooks(
-            onCycle = { c -> cycles.add(c) },
-            onRepair = { n, _ -> repairs.add(n) },
-        ))
+        // لو المحرك وقع، السطر بيتطبع وبعدها الاستثناء بيكمل: سطر غايب من الـXML مش دليل نجاح.
+        val ran = runCatching {
+            SelfCheck.run(30, app, SelfCheck.Hooks(
+                onCycle = { c -> cycles.add(c) },
+                onRepair = { n, _ -> repairs.add(n) },
+            ))
+        }
         val ms = (System.nanoTime() - t0) / 1_000_000
+        val r = ran.getOrElse {
+            println("SELFCHECK_30 error=" + it.javaClass.simpleName + ": " + (it.message ?: "") + " ms=" + ms + " cycles_seen=" + cycles.size)
+            throw it
+        }
 
         val perSecond = if (ms > 0) "%.2f".format(r.done * 1000.0 / ms) else "N/A"
         println(

@@ -138,75 +138,84 @@ class SettingsPressTest {
         val nav = navRows()
         val dirs = dirTags()
         val dead = mutableListOf<String>()
+        val unmeasured = mutableListOf<String>()
         var shots = 0
         var pressed = 0
-
-        // ---- ١) صفوف التنقّل
         var navOk = 0
-        for ((tag, target) in nav) {
-            Nav.target = null
-            clickTag(tag)
-            val got = Nav.target
-            if (got == target) { navOk++; pressed++ } else dead += tag + " → " + got + " (المتوقع " + target + ")"
-            if (shot(tag)) shots++
-        }
-        println("SETTINGS_NAV pressed=" + navOk + "/" + nav.size + " dead=" + (nav.size - navOk))
-
-        // ---- ٢) صفوف الاتجاه: كل صف بيتقاس من اتجاه مختلف عنه
         var dirOk = 0
-        for (tag in dirs) {
-            val want = tag.removePrefix("settings_dir_")
-            val other = ZadIdentity.ALL.firstOrNull { it.id != want }
-            if (other != null) {
-                ZadIdentity.select(other.id)
-                dir.value = other
-                rule.waitForIdle()
+        var clearOk = false
+        var boostOk = false
+        var repairOk = false
+        var error = ""
+
+        // كل القياس جوّه try: السطور اللي تحت بتتطبع في finally، فلو خطوة وقعت في النص
+        // الأرقام اللي اتقاست لحد لحظتها توصل للرن. سطر غايب من الـXML معناه «مفيش قياس»،
+        // ومش معناه «مفيش عيب».
+        try {
+            // ---- ١) صفوف التنقّل
+            for ((tag, target) in nav) {
+                Nav.target = null
+                clickTag(tag)
+                val got = Nav.target
+                if (got == target) { navOk++; pressed++ } else dead += tag + " → " + got + " (المتوقع " + target + ")"
+                if (shot(tag)) shots++
             }
-            clickTag(tag)
-            if (ZadIdentity.current.id == want) { dirOk++; pressed++ } else dead += tag + " (الاتجاه فضل " + ZadIdentity.current.id + ")"
-            dir.value = ZadIdentity.current
-            rule.waitForIdle()
-            if (shot(tag)) shots++
+
+            // ---- ٢) صفوف الاتجاه: كل صف بيتقاس من اتجاه مختلف عنه
+            for (tag in dirs) {
+                val want = tag.removePrefix("settings_dir_")
+                val other = ZadIdentity.ALL.firstOrNull { it.id != want }
+                if (other != null) {
+                    ZadIdentity.select(other.id)
+                    dir.value = other
+                    rule.waitForIdle()
+                }
+                clickTag(tag)
+                if (ZadIdentity.current.id == want) { dirOk++; pressed++ } else dead += tag + " (الاتجاه فضل " + ZadIdentity.current.id + ")"
+                dir.value = ZadIdentity.current
+                rule.waitForIdle()
+                if (shot(tag)) shots++
+            }
+
+            // ---- ٣) «كبير وواضح»: سطر الحالة بيتقلب
+            val before = BigClearPrefs.isOn()
+            clickTag("settings_big_clear")
+            val after = BigClearPrefs.isOn()
+            clearOk = before != after
+            if (clearOk) pressed++ else dead += "settings_big_clear (الوضع فضل " + after + ")"
+            if (shot("settings_big_clear")) shots++
+
+            // ---- ٤) أزرار المحرك: مقيسة لو المحرك رجّع تقرير، وغير مقيسة لو لأ (مش ناجحة)
+            clickTag("settings_boost")
+            boostOk = runCatching { rule.waitUntil(30_000L) { ZadBoost.last != null } }.isSuccess
+            if (boostOk) pressed++ else unmeasured += "settings_boost"
+            if (shot("settings_boost")) shots++
+
+            clickTag("settings_repair")
+            repairOk = runCatching { rule.waitUntil(60_000L) { RepairPass.last != null } }.isSuccess
+            if (repairOk) pressed++ else unmeasured += "settings_repair"
+            if (shot("settings_repair")) shots++
+        } catch (t: Throwable) {
+            error = t.javaClass.simpleName + ": " + (t.message ?: "")
+        } finally {
+            val actionOk = (if (clearOk) 1 else 0) + (if (boostOk) 1 else 0) + (if (repairOk) 1 else 0)
+            println(
+                "SETTINGS_PRESS pressed=" + pressed + "/" + total() +
+                    " nav=" + navOk + "/" + nav.size +
+                    " identity=" + dirOk + "/" + dirs.size +
+                    " action=" + actionOk + "/" + actionTags.size +
+                    " dead=" + dead.size + " unmeasured=" + unmeasured.size,
+            )
+            // السطور دي بتتطبع **دايمًا**، حتى لو فاضية: سطر غايب مش دليل إن مفيش ميت،
+            // هو دليل إن القياس ماحصلش.
+            println("SETTINGS_DEAD count=" + dead.size + " " + dead.joinToString(" · "))
+            println("SETTINGS_UNMEASURED count=" + unmeasured.size + " " + unmeasured.joinToString(" · "))
+            println("SETTINGS_SHOTS shots=" + shots + "/" + total())
+            if (error.isNotEmpty()) println("SETTINGS_ERROR " + error)
         }
-        println("SETTINGS_DIR pressed=" + dirOk + "/" + dirs.size + " dead=" + (dirs.size - dirOk))
 
-        // ---- ٣) «كبير وواضح»: سطر الحالة بيتقلب
-        val before = BigClearPrefs.isOn()
-        clickTag("settings_big_clear")
-        val after = BigClearPrefs.isOn()
-        val clearOk = before != after
-        if (clearOk) { pressed++ } else dead += "settings_big_clear (الوضع فضل " + after + ")"
-        if (shot("settings_big_clear")) shots++
-        println("SETTINGS_BIG_CLEAR before=" + before + " after=" + after)
-
-        // ---- ٤) أزرار المحرك: مقيسة لو المحرك رجّع تقرير، وغير مقيسة لو لأ (مش ناجحة)
-        val unmeasured = mutableListOf<String>()
-        clickTag("settings_boost")
-        val boostOk = runCatching { rule.waitUntil(30_000L) { ZadBoost.last != null } }.isSuccess
-        if (boostOk) { pressed++ } else unmeasured += "settings_boost"
-        if (shot("settings_boost")) shots++
-        println("SETTINGS_BOOST measured=" + boostOk + " line=" + (ZadBoost.last?.line() ?: "N/A"))
-
-        clickTag("settings_repair")
-        val repairOk = runCatching { rule.waitUntil(60_000L) { RepairPass.last != null } }.isSuccess
-        if (repairOk) { pressed++ } else unmeasured += "settings_repair"
-        if (shot("settings_repair")) shots++
-        println("SETTINGS_REPAIR measured=" + repairOk + " line=" + (RepairPass.lastLine() ?: "N/A"))
-
-        // ---- السطر اللي الـCI بيقراه
-        println(
-            "SETTINGS_PRESS pressed=" + pressed + "/" + total() +
-                " nav=" + navOk + "/" + nav.size +
-                " identity=" + dirOk + "/" + dirs.size +
-                " action=" + ((if (clearOk) 1 else 0) + (if (boostOk) 1 else 0) + (if (repairOk) 1 else 0)) + "/" + actionTags.size +
-                " dead=" + dead.size + " unmeasured=" + unmeasured.size + " shots=" + shots + "/" + total(),
-        )
-        if (dead.isNotEmpty()) println("SETTINGS_DEAD " + dead.joinToString(" · "))
-        if (unmeasured.isNotEmpty()) println("SETTINGS_UNMEASURED " + unmeasured.joinToString(" · "))
-
-        // الضغط اللي مابيغيّرش حاجة = زرار ميت، والتست بترفضه بالاسم.
+        assertTrue("القياس وقع في النص: " + error, error.isEmpty())
         assertTrue("أزرار مالهاش أثر ظاهر: " + dead.joinToString(" · "), dead.isEmpty())
-        // الصور أثر مساعد: صفر صورة معناها إن الدليل المصوّر مش شغّال في البيئة دي، وده لازم يبان.
         assertTrue("مفيش ولا صورة اتكتبت في build/test-out/press", shots > 0)
     }
 }
