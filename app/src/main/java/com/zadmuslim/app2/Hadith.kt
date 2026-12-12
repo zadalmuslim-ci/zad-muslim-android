@@ -137,7 +137,7 @@ fun HadithScreen(varName: String, file: String, tag: String) {
                 else "ملف هذا الكتاب غير متاح الآن",
                 Modifier.testTag("${tag}_missing"),
             )
-            TextButton(onClick = { AssetPins.forget(file); attempt++ }, Modifier.testTag("${tag}_repair")) { Text("أصلح") }
+            ZadTextButton(onClick = { AssetPins.forget(file); attempt++ }, Modifier.testTag("${tag}_repair")) { Text("أصلح") }
         }
         return
     }

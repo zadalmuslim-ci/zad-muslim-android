@@ -70,7 +70,7 @@ fun ZadReadingSection(
                 Box(
                     Modifier.weight(1f).heightIn(SkinC.S.touch).clip(RoundedCornerShape(SkinC.R.chip))
                         .background(if (on) p.gold else p.surface)
-                        .clickable {
+                        .zadClickable {
                             kind = k
                             index = ReadingPrefs.index(k)
                         },
@@ -99,7 +99,7 @@ fun ZadReadingSection(
                             if (on) p.gold else p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA),
                             RoundedCornerShape(SkinC.R.chip),
                         )
-                        .clickable {
+                        .zadClickable {
                             index = i
                             ReadingPrefs.setIndex(kind, i)
                             onChanged()
@@ -137,7 +137,7 @@ fun ZadReadingSection(
                             p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA),
                             RoundedCornerShape(SkinC.R.chip),
                         )
-                        .clickable { DisplayModes.write(m); onChanged() },
+                        .zadClickable { DisplayModes.write(m); onChanged() },
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(m.label, style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts), maxLines = 1)

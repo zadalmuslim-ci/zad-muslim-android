@@ -56,7 +56,7 @@ val GEN_ENTRIES: List<GenEntry> = listOf(
     GenEntry("protectionLimits", 0, "الحماية والإصلاح: الحدود الحقيقية"),
     GenEntry("deviceCheck", 0, "فحص الجهاز"),
     GenEntry("salahLog", 0, "سجلي وإنجازاتي"),
-    GenEntry("prayerGuard", 0, "الصامت والتنبيهات"),
+    GenEntry("prayerGuard", 0, "الصامت والإشعارات"),
     GenEntry("wird", 0, "وردي اليومي والحفظ"),
     GenEntry("sadaqaCounter", 0, "صدقة جارية"),
     GenEntry("prophet", 1, "إدريس عليه السلام"),

@@ -122,7 +122,7 @@ fun FactsScreen() {
                 if (bookId != null)
                     Text("افتح الكتاب: ${f.source}", style = MaterialTheme.typography.labelLarge,
                         modifier = Modifier.padding(top = Pad.s8).testTag("facts_open")
-                            .clickable { Nav.go(bookId, 1) })
+                            .zadClickable { Nav.go(bookId, 1) })
             }
         }
         ZadTextButton(onClick = { step += 1 }, modifier = Modifier.padding(top = Pad.s12).testTag("facts_next")) {

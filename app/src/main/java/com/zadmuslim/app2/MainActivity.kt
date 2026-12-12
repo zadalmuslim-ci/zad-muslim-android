@@ -724,7 +724,7 @@ fun Prayer() {
                 Box(
                     Modifier.clip(V2.Shape.pill())
                         .border(hair, v.gold.copy(alpha = 0.45f), V2.Shape.pill())
-                        .clickable { Nav.go("muezzin", 1) }
+                        .zadClickable { Nav.go("muezzin", 1) }
                         .padding(horizontal = v2space(2), vertical = v2space(1)),
                 ) { V2Type("إعدادات الأذان", V2.Role.LABEL, v.gold, tag = "prayer_adhan_settings") }
             }

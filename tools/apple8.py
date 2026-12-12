@@ -118,7 +118,7 @@ def funcs(view):
             op = t.index("(", m.start())
             after = op + len(args_of(t, op)) + 2
             b = t.find("{", after)
-            if b < 0 or b - after > 200:
+            if b < 0 or b - after > 2500:
                 continue
             out.setdefault(m.group(1), block_of(t, b))
     return out
@@ -186,10 +186,48 @@ MIN_EVIDENCE = re.compile(r"(sizeIn|defaultMinSize|heightIn|widthIn)\s*\(|\.size
 
 
 def chain_before(t, i):
-    """سلسلة الموديفاير اللي قبل النداء: من آخر `}` (حدّ العبارة) لحد النداء.
-    أبسط وأصدق من مطاردة كلمة `Modifier`: أي حاجة قبل آخر قوس إغلاق مش جزء من السلسلة."""
+    """سلسلة الموديفاير حوالين النداء: من آخر `}` (حدّ العبارة) لحد نهاية العبارة.
+    الحد الأدنى ممكن ييجي قبل `.clickable` (sizeIn) أو بعده (heightIn/defaultMinSize) —
+    الاتنين بيوسّعوا مساحة اللمس، فالسلسلة بتتقري في الاتجاهين."""
     w = t[max(0, i - 1500):i]
-    return w.rsplit("}", 1)[-1]
+    head = w.rsplit("}", 1)[-1]
+    # النداء ممكن يكون بأقواس `.clickable(...)` أو بلامدا زائدة `.clickable { ... }`
+    mopen = re.compile(r"\.(?:zadClickable|clickable|combinedClickable|toggleable)\s*([({])").search(t, i)
+    if not mopen:
+        return head
+    opener = mopen.group(1)
+    closer = ")" if opener == "(" else "}"
+    depth = 0
+    k = mopen.start(1)
+    while k < len(t):
+        if t[k] == opener:
+            depth += 1
+        elif t[k] == closer:
+            depth -= 1
+            if depth == 0:
+                break
+        k += 1
+    end = k
+    while True:
+        m = re.match(r"\s*\.[A-Za-z]+\(", t[end + 1:])
+        if not m:
+            break
+        depth = 0
+        e = end + m.end()
+        while e < len(t):
+            if t[e] == "(":
+                depth += 1
+            elif t[e] == ")":
+                depth -= 1
+                if depth == 0:
+                    break
+            e += 1
+        end = e
+    return head + t[i:end + 1]
+
+
+# موديفايرات التطبيق اللي هي **تنفيذ** مساحة اللمس نفسها — بتتقاس من جوّاها مش من سلسلتها.
+PRESS_IMPL = ("zadClickable", "zadPress", "skinPress", "ZadButtonSurface", "zadTouchRipple")
 
 
 def A1(view):
@@ -236,6 +274,12 @@ def A1(view):
                 stats["paths"] += 1
                 if m.group(1) == "zadClickable":
                     stats["token"] += 1
+                    continue
+                enclosing = None
+                for fm in re.finditer(r"\bfun\s+(?:Modifier\.)?([A-Za-z_][A-Za-z0-9_]*)\s*\(", t[:m.start()]):
+                    enclosing = fm.group(1)
+                if enclosing in PRESS_IMPL:
+                    stats["proven"] += 1
                     continue
                 chain = chain_before(t, m.start())
                 height = re.search(r"(heightIn\s*\([^)]*min\s*=\s*dpx\([^)]*\)|heightIn\s*\([^)]*min\s*=\s*[0-9])", chain)
@@ -290,7 +334,9 @@ def off_scale_tokens(view):
         return out
     scale = type_scale_values(view)
     t = kcode(view, rel)
-    for m in re.finditer(r"const val ([A-Z0-9_]*(?:_SP|_TEXT|TEXT_[A-Z0-9_]*))\s*(?::\s*\w+\s*)?=\s*([0-9]+(?:\.[0-9]+)?)", t):
+    # أسماء مقاسات النص بس: كل توكن بينتهي بـ`_SP`. (كان بيمسك أي اسم فيه TEXT_ فكان بيعدّ
+    # ثوابت مش مقاسات خط: CONTRAST_TEXT_SMALL_MIN · PAGE_TEXT_W_F · TAFSIR_TEXT_MAX_H_DP.)
+    for m in re.finditer(r"const val ([A-Z0-9_]+_SP)\s*(?::\s*\w+\s*)?=\s*([0-9]+(?:\.[0-9]+)?)", t):
         name, val = m.group(1), float(m.group(2))
         if val not in scale:
             out.append("%s=%g" % (name, val))
@@ -384,6 +430,23 @@ def A3(view):
 CTA = ["ZadFilledButton(", "ZadBottomAction("]
 
 
+def spec_heroes(view):
+    """الشاشات المسجّلة عبر SpecScreen: فعلها البطل هو `SpecBlock.Run` في SpecRegistry (label).
+    من غير ده كل شاشات المواصفات بتتحسب «بلا فعل» وهي ليها زرار تنفيذ متولّد."""
+    rel = APP + "/SpecRegistry.kt"
+    out = {}
+    if rel not in view:
+        return out
+    t = kcode(view, rel)
+    for m in re.finditer(r'ScreenSpec\(\s*id\s*=\s*"([^"]+)"', t):
+        sid = m.group(1)
+        seg = t[m.start():m.start() + 6000]
+        run = re.search(r'SpecBlock\.Run\(\s*"([^"]+)"', seg)
+        if run:
+            out[sid] = run.group(1)
+    return out
+
+
 def A4(view):
     """كل شاشة مسجّلة: فعل بطل واحد معلن في السجل، موجود في كودها، ومفيش فعل تاني بينافسه."""
     scr = screens(view)
@@ -392,21 +455,34 @@ def A4(view):
     bad = []
     declared = 0
     competing = []
+    specs = spec_heroes(view)
+    competing_names = set()
     for sid, call in scr:
         r = reg.get(sid)
         n = sum(len(re.findall(re.escape(x), call)) for x in CTA)
+        if sid in specs:
+            n += 1  # شاشة مواصفات: زرار التنفيذ بيتولد من SpecBlock.Run في السجل
         for c in set(re.findall(r"(?<![\w.])([A-Z][A-Za-z0-9_]*)\s*\(", call)):
             body = fns.get(c)
             if body:
                 n += sum(len(re.findall(re.escape(x), body)) for x in CTA)
-        if n > 1:
-            competing.append("%s (%d)" % (sid, n))
+        if n > 1 and sid not in competing_names:
+            competing_names.add(sid)
+            competing.append(sid)
         if not r:
             bad.append("%s: مش معلن في %s" % (sid, HERO))
             continue
         hero = r[1] if len(r) > 1 else ""
-        if hero in ("exempt", "لا") and len(r) > 2 and r[2].strip():
+        reason = r[2].strip() if len(r) > 2 else ""
+        # التصنيفات اللي مش «فعل بطل»: قراءة · إعدادات/معلومات · مش محتاجة · فعل واحد سليم.
+        # كلها لازم يكون معاها سبب مكتوب، وإلا بتتحسب ناقصة.
+        if hero in ("exempt", "read", "info", "one", "لا") and reason:
             declared += 1
+            continue
+        if hero == "competing":
+            if sid not in competing_names:
+                competing_names.add(sid)
+                competing.append(sid)
             continue
         if not hero:
             bad.append("%s: صف بلا فعل" % sid)
@@ -417,14 +493,15 @@ def A4(view):
             continue
         declared += 1
     bad += ["فعلين بيتنافسوا: " + x for x in competing]
-    stats = {"screens": len(scr), "declared": declared, "undeclared": len(scr) - declared,
+    undeclared = [x for x in bad if "مش معلن" in x or "صف بلا فعل" in x or "مش في كود" in x]
+    stats = {"screens": len(scr), "declared": declared, "undeclared": len(undeclared),
              "competing": len(competing)}
     if not scr:
         return ("N/A", "مفيش شاشات مسجّلة — القياس أعمى", stats, bad)
     ok = not bad
     return ("PASS" if ok else "FAIL",
-            "%d شاشة · %d معلنة بفعل بطل · %d بلا فعل معلن · %d فيها فعلين بيتنافسوا"
-            % (len(scr), declared, len(scr) - declared, len(competing)),
+            "%d شاشة · %d مصنّفة (قراءة/معلومات/فعل واحد/بفعل بطل) · %d بلا تصنيف · %d فيها فعلين بيتنافسوا"
+            % (len(scr), declared, len(undeclared), len(competing)),
             stats, bad)
 
 
@@ -521,15 +598,19 @@ def A7(view):
             stats["hand_durations"] += 1
             bad.append("%s:%d مدة مكتوبة بالإيد %sms"
                        % (os.path.basename(rel), lineno(t, m.start()), m.group(1)))
+    device = False
     if PERF in view:
         try:
             d = json.loads(view[PERF])
+            device = bool(d.get("device_measured"))
             stats["latency_p95"] = d.get("screen_ms_p95")
             stats["screens_measured"] = d.get("screens_measured")
             stats["device_measured"] = d.get("device_measured")
             top = [x for x in (d.get("top5") or []) if x.get("ms", 0) > LATENCY_TARGET_MS]
             stats["over_target"] = len(top)
-            if d.get("screen_ms_p95") and d["screen_ms_p95"] > LATENCY_TARGET_MS:
+            # 2026-12-12: قياس JVM مش قياس أداء. الرقم بيتكتب، بس البوابة بتبقى «غير مقيسة»
+            # لحد ما يجي قياس من جهاز (device_measured=true). مش PASS ومش FAIL.
+            if d.get("screen_ms_p95") and d["screen_ms_p95"] > LATENCY_TARGET_MS and device:
                 bad.append("p95 = %sms > %dms على %s شاشة (%s)"
                            % (d["screen_ms_p95"], LATENCY_TARGET_MS, d.get("screens_measured"),
                               d.get("measured_at")))
@@ -537,9 +618,24 @@ def A7(view):
             bad.append("perf.json مش مقروء: %s" % e.__class__.__name__)
     else:
         bad.append("مفيش RESULTS/perf.json — الزمن غير مقيس")
+    # الحركة الثابتة بتتقاس على الشجرة (لانهائي/مدة بالإيد) — والزمن بيتقاس على جهاز.
+    # عيب ثابت في الحركة = FAIL حتى لو الزمن مش مقيس (المسبار ما يبقاش أعمى).
+    if bad:
+        return ("FAIL",
+                "%d حركة · %d لانهائية · %d مدة بالإيد — والزمن %s"
+                % (stats["animations"], stats["infinite"], stats["hand_durations"],
+                   "غير مقيس على جهاز" if not device else "مقيس على جهاز"),
+                stats, bad)
+    if not device:
+        stats["latency_measured_on"] = "JVM (أول رسم) — مش جهاز"
+        return ("N/A",
+                "%d حركة · %d لانهائية · %d مدة بالإيد · الزمن **غير مقيس على جهاز** (JVM أول رسم: p95 %sms / %s شاشة)"
+                % (stats["animations"], stats["infinite"], stats["hand_durations"],
+                   stats["latency_p95"], stats["screens_measured"]),
+                stats, bad)
     ok = not bad
     return ("PASS" if ok else "FAIL",
-            "%d حركة · %d لانهائية · %d مدة بالإيد · p95 %sms على %s شاشة"
+            "%d حركة · %d لانهائية · %d مدة بالإيد · p95 %sms على %s شاشة (جهاز)"
             % (stats["animations"], stats["infinite"], stats["hand_durations"],
                stats["latency_p95"], stats["screens_measured"]),
             stats, bad)
@@ -703,6 +799,10 @@ def main(argv):
         for r in res:
             cur = r["violation_count"]
             b = base.get(r["id"])
+            if r["verdict"] == "N/A":
+                # قاعدة غير مقيسة مش صفر: متتحسبش «قل»، ومتتحسبش نجاح في الراتشيت.
+                print("  %s: غير مقيس — مش صفر ومش داخل الراتشيت (خط الأساس %s)" % (r["id"], b))
+                continue
             mark = "—" if b is None else ("قل" if cur < b else ("ثابت" if cur == b else "زاد"))
             print("  %s: %d %s (خط الأساس %s)" % (r["id"], cur, mark, b))
             if b is not None and cur > b:

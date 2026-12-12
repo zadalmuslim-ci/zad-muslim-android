@@ -127,7 +127,7 @@ object Registry {
             SpecRegistry.of("calc"),
             SpecRegistry.of("datecalc"),
             SpecRegistry.of("qibla"),
-            ScreenDef("quran", "المصحف", { "1. ${quranFirst()}" }, search = ScreenSearch("quran", "القرآن")) {  QuranHost(d.quran) },
+            ScreenDef("quran", "المصحف", { "1. ${quranFirst()}" }, search = ScreenSearch("quran", "المصحف")) {  QuranHost(d.quran) },
             SpecRegistry.of("asma"),
             SpecRegistry.of("azkar"),
             ScreenDef("duaJami", "الأدعية", { firstStr(d.dua["cats"]) }, search = ScreenSearch("dua", "الأدعية")) { 
@@ -145,12 +145,12 @@ object Registry {
                     hs.filter { Casts.numOr(it["ch"])?.toInt() == Casts.numOr(c.body)?.toInt() }.map { h -> Row("${Casts.numOr(h["id"])?.toInt()}. ${(h["t"] as? String ?: "").take(60)}", null, "${h["t"]}") } } },
             SpecRegistry.of("cities"),
             SpecRegistry.of("qisas"),
-            ScreenDef("seerah", "السيرة", { firstText(d.content["seerah"], "t") }, search = ScreenSearch("seerah", "السيرة النبوية")) {  CategoryTemplate(rowsOf(d.content["seerah"]) { Row("${it["t"]}", "${it["d"]}", "${it["b"]}") }) { listOf(it) } },
+            ScreenDef("seerah", "السيرة النبوية", { firstText(d.content["seerah"], "t") }, search = ScreenSearch("seerah", "السيرة النبوية")) {  CategoryTemplate(rowsOf(d.content["seerah"]) { Row("${it["t"]}", "${it["d"]}", "${it["b"]}") }) { listOf(it) } },
             ScreenDef("ulum", "العلوم", { firstText(d.content["ulum"], "t") }, search = ScreenSearch("ulum", "العلوم")) {  CategoryTemplate(rowsOf(d.content["ulum"]) { Row("${it["t"]}", null, "${it["b"]}") }) { listOf(it) } },
             ScreenDef("healthy", "الصحة", { firstText(d.content["healthy"], "t") }, search = ScreenSearch("healthy", "الصحة")) {  CategoryTemplate(rowsOf(d.content["healthy"]) { Row("${it["t"]}", null, "${it["b"]}") }) { listOf(it) } },
             SpecRegistry.of("sunan"),
             ScreenDef("occasions", "المناسبات", { firstText(d.content["occasions"], "t") }, search = ScreenSearch("occasions", "المناسبات")) {  CategoryTemplate(rowsOf(d.content["occasions"]) { Row("${it["t"]}", null, "${it["b"]}") }) { listOf(it) } },
-            ScreenDef("dalil", "دليل حياة المسلم", { "${(Casts.listOr(d.content["dalil"])?.firstOrNull() as? Map<*, *>)?.get("stage") ?: "—"}" }, search = ScreenSearch("dalil", "الدليل")) {
+            ScreenDef("dalil", "دليل حياة المسلم", { "${(Casts.listOr(d.content["dalil"])?.firstOrNull() as? Map<*, *>)?.get("stage") ?: "—"}" }, search = ScreenSearch("dalil", "دليل حياة المسلم")) {
                 val st = (Casts.listOr(d.content["dalil"]) ?: emptyList<Any?>()).mapNotNull { Casts.mapOr(it) }
                 CategoryTemplate(st.map { Row("${it["stage"]}") }) { c -> ((st.firstOrNull { it["stage"] == c.title }?.get("items") as? List<*>) ?: emptyList<Any?>()).mapNotNull { Casts.mapOr(it) }.map { x -> Row("${x["t"]}", null, "${x["d"]}") } } },
             ScreenDef("surahSearch", "بحث في السور", { "1. ${quranFirst()}" }) { SurahSearch() },
@@ -327,8 +327,8 @@ object Registry {
                 if (n > 0) ar(n) + " موضع" else "خزانة الأرقام"
             }) { ZadGlassPage { NumbersVaultScreen() } },
             // 2026-12-11: حدث اليوم والحقائق — البروب نص من الأصول المشحونة.
-            ScreenDef("onthisday", "حدث في مثل هذا اليوم", { OnThisDay.pickFor(AppClock.today())?.title ?: OnThisDay.EMPTY }, search = ScreenSearch("onthisday", "حدث في اليوم")) { ZadGlassPage { OnThisDayScreen() } },
-            ScreenDef("facts", "حقائق إسلامية وتاريخية", { DailyFacts.pick(AppClock.today())?.title ?: DailyFacts.EMPTY }, search = ScreenSearch("facts", "حقائق إسلامية")) { ZadGlassPage { FactsScreen() } },
+            ScreenDef("onthisday", "حدث في مثل هذا اليوم", { OnThisDay.pickFor(AppClock.today())?.title ?: OnThisDay.EMPTY }, search = ScreenSearch("onthisday", "حدث في مثل هذا اليوم")) { ZadGlassPage { OnThisDayScreen() } },
+            ScreenDef("facts", "حقائق إسلامية وتاريخية", { DailyFacts.pick(AppClock.today())?.title ?: DailyFacts.EMPTY }, search = ScreenSearch("facts", "حقائق إسلامية وتاريخية")) { ZadGlassPage { FactsScreen() } },
             // أيقونة التطبيق: ١٠ بدائل + الأصلية، والـprobe اسم الأيقونة المختارة من الكتالوج (مش نص مكتوب).
             ScreenDef("appIcons", "أيقونة التطبيق", { AppIcons.labelOf(AppIcons.current) }) { ZadGlassPage { AppIconsScreen() } },
             ScreenDef("calendars", "التقويمات", { Coptic.monthName(Coptic.fromGregorian(AppClock.gregorianToday())[1]) }) { ZadGlassPage { CalendarsScreen() } },
@@ -613,7 +613,7 @@ fun SkinCPreviewsGallery() {
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.fillMaxWidth()
                         .testTag("preview_" + pr.id)
-                        .clickable { open = pr.id }
+                        .zadClickable { open = pr.id }
                         .padding(vertical = dpx(ZadIdentity.space(3))),
                 )
             }
@@ -623,7 +623,7 @@ fun SkinCPreviewsGallery() {
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.fillMaxWidth()
                     .testTag("preview_back")
-                    .clickable { open = null }
+                    .zadClickable { open = null }
                     .padding(vertical = dpx(ZadIdentity.space(3))),
             )
             Box(Modifier.fillMaxSize().testTag("preview_body_" + cur.id)) { cur.content() }

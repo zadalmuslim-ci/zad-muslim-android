@@ -254,7 +254,7 @@ object PrayerAlarms {
         val exact = if (exactAllowed(context)) "دقيق" else "غير دقيق (إذن المنبّه الدقيق مقفول)"
         val blocked = if (canNotify(context)) blockedPrayer(context, s) else null
         val notif = when {
-            !canNotify(context) -> "الإشعارات مقفولة — التنبيهات مش هتظهر"
+            !canNotify(context) -> "الإشعارات مقفولة — إشعار الأذان مش هيظهر"
             blocked != null -> "قناة أذان " + (LABEL[blocked] ?: blocked) + " مقفولة من إعدادات النظام — التنبيه مش هيظهر"
             else -> "الإشعارات شغالة"
         }

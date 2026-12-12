@@ -125,7 +125,7 @@ fun MasjidScreen(onBack: () -> Unit = {}) {
                     ZadTextButton({ setMasjid(m.withOffset(p, m.offset(p) + 1)) }, Modifier.testTag("masjid_plus_" + p)) { Text("+") }
                 }
             }
-            ZadTextButton({ setMasjid(null); picking = true }, Modifier.testTag("masjid_clear")) { Text("امسح مسجدي") }
+            ZadTextButton({ setMasjid(null); picking = true }, Modifier.testTag("masjid_clear")) { Text("حذف مسجدي") }
         }
 
         if (!picking) {

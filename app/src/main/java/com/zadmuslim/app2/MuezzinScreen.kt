@@ -355,7 +355,7 @@ fun AdhanSettings(ctx: Context, onPreview: (String) -> Unit = {}) {
         // النص بيقول ليه قبل الزرار (مش في اللوج وبس): من غير الإذن أندرويد ١٣+ مش هيعرض أي تنبيه،
         // يعني الأذان نفسه مش هيرن.
         Text(if (!notifOk) "الإشعارات ممنوعة — الأذان مش هيرن. أندرويد ١٣ وأعلى مش بيسمح بأي تنبيه من غير إذن الإشعارات."
-             else "المنبّه الدقيق مقفول — التنبيهات هتوصل متأخرة. افتح إعدادات النظام واسمح به.",
+             else "المنبّه الدقيق مقفول — إشعارات الأذان هتوصل متأخرة. افتح إعدادات النظام واسمح به.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("adhan_perm_warning"))
         ZadTextButton({
             if (!notifOk) askNotification()

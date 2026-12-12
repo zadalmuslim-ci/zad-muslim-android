@@ -150,7 +150,7 @@ fun OnThisDayScreen() {
                 if (bookId != null)
                     Text("افتح الكتاب: ${e.source}", style = MaterialTheme.typography.labelLarge,
                         modifier = Modifier.padding(top = Pad.s8).testTag("onthisday_open")
-                            .clickable { Nav.go(bookId, 1) })
+                            .zadClickable { Nav.go(bookId, 1) })
             }
         }
         Text("التغطية: ${ar(OnThisDay.coverage())} يومًا من ${ar(OnThisDay.TOTAL_DAYS)}، و${ar(OnThisDay.count())} حدثًا مسجلًا.",

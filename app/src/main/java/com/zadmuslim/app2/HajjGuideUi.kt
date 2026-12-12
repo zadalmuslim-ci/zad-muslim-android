@@ -77,10 +77,7 @@ fun HajjGuideScreen(
                             if (on) p.gold else p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA),
                             RoundedCornerShape(SkinC.R.chip),
                         )
-                        .clickable(
-                            indication = LocalIndication.current,
-                            interactionSource = remember { MutableInteractionSource() },
-                        ) { track = t; tick++ }
+                        .zadClickable(onClick = { track = t; tick++ })
                         .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -153,10 +150,7 @@ fun HajjGuideScreen(
                                     if (on) p.gold else p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA),
                                     RoundedCornerShape(SkinC.R.chip),
                                 )
-                                .clickable(
-                                    indication = LocalIndication.current,
-                                    interactionSource = remember { MutableInteractionSource() },
-                                ) { HajjGuide.setPosition(track, i); tick++ }
+                                .zadClickable(onClick = { HajjGuide.setPosition(track, i); tick++ })
                                 .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())),
                             contentAlignment = Alignment.Center,
                         ) {
@@ -203,11 +197,7 @@ private fun androidx.compose.foundation.layout.RowScope.NavButton(
                 if (primary) p.gold else p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA),
                 RoundedCornerShape(SkinC.R.button),
             )
-            .clickable(
-                indication = LocalIndication.current,
-                interactionSource = remember { MutableInteractionSource() },
-                enabled = !dim,
-            ) { onClick() }
+            .zadClickable(enabled = !dim, onClick = { onClick() })
             .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())),
         contentAlignment = Alignment.Center,
     ) {

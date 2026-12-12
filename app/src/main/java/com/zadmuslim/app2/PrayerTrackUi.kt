@@ -63,10 +63,7 @@ fun PrayerTrackChips(
             Modifier
                 .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                 .clip(RoundedCornerShape(SkinC.R.chip))
-                .clickable(
-                    indication = LocalIndication.current,
-                    interactionSource = remember { MutableInteractionSource() },
-                ) { onOpenWeek() }
+                .zadClickable(onClick = { onOpenWeek() })
                 .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                 .padding(horizontal = SkinC.S.g4)
                 .testTag("prayer_week_open"),
@@ -95,14 +92,11 @@ fun PrayerTrackChips(
                         if (on) p.gold else p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA),
                         RoundedCornerShape(SkinC.R.chip),
                     )
-                    .clickable(
-                        indication = LocalIndication.current,
-                        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
-                    ) {
+                    .zadClickable(onClick = {
                         PrayerTracker.toggle(day, pr)
                         tick++
                         onChanged()
-                    }
+                    })
                     .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())),
                 contentAlignment = Alignment.Center,
             ) {
@@ -181,12 +175,7 @@ fun PrayerWeekScreen(
                                     if (mask[i] == 1) p.gold else p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA),
                                     RoundedCornerShape(SkinC.R.chip),
                                 )
-                                .clickable(
-                                    indication = LocalIndication.current,
-                                    interactionSource = remember {
-                                        androidx.compose.foundation.interaction.MutableInteractionSource()
-                                    },
-                                ) { PrayerTracker.toggle(day, pr) }
+                                .zadClickable(onClick = { PrayerTracker.toggle(day, pr) })
                                 .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())),
                         )
                     }
