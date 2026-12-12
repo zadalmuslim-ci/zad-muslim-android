@@ -38,6 +38,22 @@ jobs:
         run: |
           set -o pipefail
           gradle :app:testDebugUnitTest --tests "${{ github.event.inputs.filter }}" --no-daemon 2>&1 | tail -200
+      # 2026-12-12: الـjob ده كان بيرجع بالكلام بس. السؤال الحاسم «الطبقة بتكتب XML ولا لأ؟» محتاج الملف نفسه.
+      - name: Show the XML that was written (or say there is none)
+        if: always()
+        run: |
+          set -o pipefail
+          ls -l app/build/test-results/testDebugUnitTest/ || echo "NO XML DIR: app/build/test-results/testDebugUnitTest مش موجود"
+          python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest --expected-from app/src/test || true
+      - name: Keep the XML
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: single-test-results
+          path: |
+            app/build/test-results/testDebugUnitTest/
+            app/build/reports/tests/testDebugUnitTest/
+          if-no-files-found: warn
       - name: Upload matrix + results
         if: always()
         uses: actions/upload-artifact@v4

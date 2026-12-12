@@ -150,10 +150,12 @@ def sections_oi_volume(path):
     m = re.search(r'DB\.oi\s*\[[^\]]*\]\s*=\s*(\[.*)', txt, re.S)
     if not m:
         return None
-    s = m.group(1)
-    k = s.rfind(';')
-    if k >= 0:
-        s = s[:k]
+    s = m.group(1).rstrip()
+    # 2026-12-12: كان `s.rfind(';')` بيقص عند **آخر فاصلة منقوطة في المتن** لما الملف مش منتهي بـ`;`،
+    # فيطلع JSON مقطوع ⇒ «غير مقيس» لكتب سليمة (bagh01 17770 · icro01 9960 · olm01 2004 · x10401 1623 قسم).
+    # الصح: نشيل فاصلة منقوطة **في آخر النص بس**.
+    if s.endswith(';'):
+        s = s[:-1]
     try:
         arr = json.loads(s)
     except Exception:
@@ -167,10 +169,9 @@ def sections_hadith(path):
     m = re.search(r'window\.HAD_\w+\s*=\s*(\{.*)', txt, re.S)
     if not m:
         return None, None
-    s = m.group(1)
-    k = s.rfind(';')
-    if k >= 0:
-        s = s[:k]
+    s = m.group(1).rstrip()
+    if s.endswith(';'):
+        s = s[:-1]
     try:
         obj = json.loads(s)
     except Exception:
