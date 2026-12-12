@@ -71,7 +71,10 @@ jobs:
       # وأول ما الـ٨ يخلصوا السطر ده يتشال وترجع blocking.
         run: |
           set +e
-          python3 tools/gates.py . --skip G125 2>&1 | tee "$RUNNER_TEMP/gates.log"
+          # 2026-12-12 (قرار main): `--skip G125` اتشال. G125 حمرا على الحقيقة (٤ تعريفات خاملة:
+          # Books.kt:203 BookScreen · CuratedTopics.kt:19 · SurahMapLayout.kt:29 KMapLayout · ZadKnowledgeMap.kt:706 placeLine)
+          # والبوابة المتخطّية أسوأ من الحمرا: الحمرا بتتصلّح، والمتخطّية بتفضل مستخبية.
+          python3 tools/gates.py . 2>&1 | tee "$RUNNER_TEMP/gates.log"
           rc=${PIPESTATUS[0]}
           echo "GATES_EXIT=$rc" | tee -a "$RUNNER_TEMP/gates.log"
           exit $rc

@@ -5,7 +5,7 @@ c51dae65fc9aa627488562328ee940b5460c4530615ac40f83eaecff7722329d  ./.github/work
 ba11184b2763d6e419eb2ea2c69551acfd16b49c7da7103f4bc3efebb5dca35e  ./.github/workflows/deliver.yml
 eb681f25e34ab3aa565aa19ebde60cecac7124ff284e71a203f484f470d1d8cb  ./.github/workflows/emulator-matrix.yml
 6e0d3b27d4598fcdd80a256484dbb2077f818e3dfe26e3124a92da5a75d6e432  ./.github/workflows/emulator.yml
-3ca837675156c6d3036fafdc97ec61580d46d782ca2c1f56e765db2f7a31d59d  ./.github/workflows/gates.yml
+9bbdf94036a21df8d3f854d4e49974912fc63289877663be32af3fd8366a9142  ./.github/workflows/gates.yml
 995fea0b489c4b42c91bf816f9ac56155d361b59a99fa8f17304bc34e04b8033  ./.github/workflows/measures.yml
 61f574e9f70b2b45581155ac716029af9092de3fcfc8ff0d00a919539461105c  ./.github/workflows/motion.yml
 1544f80af4f1ea602a2228eee0b8f3ffcafd94212ee5bbfe27acff9b4e69c838  ./.github/workflows/mushaf-pack.yml
@@ -15,7 +15,7 @@ f05eb50db2388afd6ee258911a31450c0f794201202b698d87a1f64498942953  ./.github/work
 48efbcf82b2307ecb5f3a836e2d7c812dc21e6db571a7de6ea3c23889bd2eaa7  ./.github/workflows/spell-report.yml
 854f8adddcacb11e4396cce41bad24bbb5508ddd61d486d88c58b3320cddbbb3  ./.github/workflows/ui-audit.yml
 ff2a708f7d367dcb685a41335d89c0f563477c49a477f74a50ac5270441ac32a  ./.github/workflows/verify-patch.yml
-a9965c7b07f3cba6c5563f16437c01bbbe3b93160c30032998d8b5ab57eb2301  ./.github/workflows/verify.yml
+8df4f6c0a1a95ab08a78a15d719e7755c6701860b2f254a66c1f0645734a6cd3  ./.github/workflows/verify.yml
 a1e2739a3011a39fbba2a49d5051bf8048b2a2653de47c336bd5fa70c1aa2ead  ./.gitignore
 ad15943a906488675ce71ade4a92f97036dd26fd6df32e8114433523645d78c5  ./ASSETS_SIZES.txt
 249ff13e670e78c1f47e72c5491af6d50445f9323bd20cc37e97aaf848c586db  ./CONTENT_NOTES.md
@@ -2099,7 +2099,7 @@ d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 822e5f51d3a2e53e85ca30e806442ad01e6103d678038a0e78d2328b5dd7b6b5  ./docs/SEARCH.md
-819abbb4a2521b2408c236ad79ea3a3059b9559be6efc3673e2b7a863088eab1  ./docs/WORK_ENV.md
+1281bb836daf69057480d4f8a170c6b324876165073174f315e52411c21205a2  ./docs/WORK_ENV.md
 fbe3f83a9fe0f0c9eb1adb5b5f902b0a61bbf41d187b7812683258fc47ce502a  ./docs/licences/CONTENT11_DEFECTS.json
 20c7e60b18e4dc4e1261c5226d414e6788bc8d973afe069eab872c9b6069ceac  ./docs/licences/CONTENT_NOTES.md
 d31bb473f47aeb149a1da825bc226b0ba0a293ba2c75802abf3f8ef9faf32b48  ./docs/licences/CONTENT_SOURCES.md
@@ -2365,7 +2365,7 @@ b319809102cf8b22d42ee64a75db15acbc4a0a5f3ab5db7bdc13a241a7a8483c  ./tools/gate_m
 2314cb77cc3a28d7d9f836208c7f4e6799aaefe1bbf0539c649e8993a686b88a  ./tools/gate_mushaf_manifest.py
 7a150af8df7606507b41b481b97593ea5f801460e7dd6ce83690148302a4fe90  ./tools/gate_names.py
 4e32b21719eb7181e18d78157025c8cfc4c93fa9e2eb743478c137371a415406  ./tools/gate_names_cover.py
-cbf8ba2c4d5de1decb63789d1f08465eb26d69df3919297dcd2c0b6c9f260198  ./tools/gate_nav_targets.py
+d7c002d7b6346c32c90901cfa707c2a277f58fff8b2cd50a6b99ebb6e9802c65  ./tools/gate_nav_targets.py
 c06ff0d3ed273c3d7875b081dcf2639b83779887bd5a66e446c2764c39aee311  ./tools/gate_no_composed_tags.py
 ce50cbd0ad4626646e38331f8ad57d2f311fe111a494767892b0e1fe94388e46  ./tools/gate_no_conflict_markers.py
 808daaf391346ff67a52244994aaecfccf1666b164878943f0023cf3e4d84a98  ./tools/gate_no_empty.py
@@ -2394,7 +2394,7 @@ b1c847bbd86a8314d505ca44f53cce503287fecd77626c20dcb1f9512f6c2073  ./tools/gate_t
 185445a8baaf2940e101edbe8e7cabc564e6ff2f905f006d89eaff889266ece5  ./tools/gate_topic_pages.py
 301cf38b7ab55aeec402e67796043aafed6b07db5403c9e1ec7c126a4342acd6  ./tools/gate_visible_books.py
 a005bcd92848f4955e9b8b89e6bc9fef3703d966db1ed7231a6fda4e9521b496  ./tools/gate_work_paths.py
-553ca8c284d1cbca39dcea9bd4eaa70c907136cef96d1f8c21eab6ddf4f1d044  ./tools/gates.py
+77a8297fb7b019411fb005588ff6a5ae05670687b44472d5ea7f7c8bdb1d5ab8  ./tools/gates.py
 241f003d1a0c386cf2b334fe165b79ae3f779b2d8cefd21b5043336b87ff0890  ./tools/gates_patched.py
 b022bc25505a8dee890e0fcf64d5a17fbd23796bee23f17fc7133465bc65710a  ./tools/gen_app_icons.py
 3c641aa396744a28907f04e3ab0e471264f66d79a510e291fb9e88e489951120  ./tools/gen_catalogue.py
