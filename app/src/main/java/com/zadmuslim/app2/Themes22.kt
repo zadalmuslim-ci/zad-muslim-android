@@ -59,7 +59,8 @@ object Themes22 {
         Theme22("جلّنار", "#EC6577", "#36161B", "#17080D", mode = "dark", bgTop = "#36161B", bgBottom = "#17080D", accent = "#EC6577", text = "#F5F0F0", blob = "#972062", hueDeg = 352, font = "Noto Naskh Arabic Medium/SemiBold", buttonShape = "مستطيل دائري بحد", cardShape = "مربع بحد مزدوج (١٢)", cardRadiusDp = 12, layout = "قائمة صفوف بأيقونة يسار · شريط سفلي عائم (حبة)"),
     )
 
-    fun byName(name: String): Theme22? = ALL.firstOrNull { it.name == name } ?: SPEC.firstOrNull { it.name == name }
+    // 2026-12-12: `ALL` اتشال مع توحيد الكتالوج. النداء بقى على الكتالوج الواحد `Themes37.all()`.
+    fun byName(name: String): Theme22? = Themes37.all().firstOrNull { it.name == name } ?: SPEC.firstOrNull { it.name == name }
 
     fun specByName(name: String): Theme22? = SPEC.firstOrNull { it.name == name }
 

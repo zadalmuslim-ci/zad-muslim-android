@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 
@@ -38,9 +39,18 @@ fun zadTypography(d: ZadIdentity.Direction = ZadIdentity.current): Typography {
         // **والسلسلة كاملة**: Readex Pro **مش بيغطي ٧ من ٩ علامات في الرسم العثماني**
         // (مقيس بـfontTools: 0x6E2 · 0x6DF · 0x6DA · 0x6D6 · 0x6E5 …)، فلو مرّرنا الوجه
         // الأول لوحده نص الآية هيطلع مربعات. السلسلة هي `AppFont.chain` نفسها.
+        // 2026-12-12: `FontFamily(Typeface, vararg Typeface)` مش موجود — الـresolver كان بيقع على
+        // الـconstructor المحمي `FontFamily(canLoadSynchronously)`. الصح: `Font` من مسار الأصل،
+        // والسلسلة كلها بتتحط في `FontFamily(vararg Font)` بالترتيب.
         fun familyFor(bold: Boolean): FontFamily {
-            val chain = AppFont.chain(theme).map { AppFont.typefaceOf(ctx, it, bold) }
-            return FontFamily(chain.first(), *chain.drop(1).toTypedArray())
+            val fonts = AppFont.chain(theme).map { f ->
+                Font(
+                    path = if (bold) f.bold else f.regular,
+                    assetManager = ctx.assets,
+                    weight = if (bold) FontWeight.Bold else FontWeight.Normal,
+                )
+            }
+            return FontFamily(*fonts.toTypedArray())
         }
         val regular = familyFor(false)
         val heavy = familyFor(true)

@@ -5,6 +5,17 @@ package com.zadmuslim.app2
  *  فـDesignSpec.kt هو المصدر بذاته، والتعديل اليدوي مسموح ومحكوم بالبوابات (G30 للزجاج).
  *  كل رقم هنا مقيس ومستخدم؛ الرقم غير المستخدم عيب، مش زينة. */
 object DesignTokens {
+    // 2026-12-12: اتولدوا في `ScreenTokens` والنداء كان `DesignTokens.X` (١٠ أخطاء كومبايل).
+    const val AYAH_TEXT_SP = 24f
+    const val AYAH_LINE_SP = 40f
+    const val AYAH_SMALL_TEXT_SP = 16f
+    const val AYAH_SMALL_LINE_SP = 32f
+    const val AYAH_NOW_TEXT_SP = 26f
+    const val SIT_TEXT_SP = 24f
+    const val SIT_LINE_SP = 42f
+    const val WHERE_TEXT_SP = 13f
+    const val WHERE_HINT_SP = 12f
+
     /** Any radius outside this list is a gate failure (DESIGN_RULES_FINAL.radius_scale_dp.gate). */
     val RADIUS_ALLOWED = intArrayOf(8, 12, 16, 20, 24, 28, 999)
     fun radiusOk(dp: Int): Boolean = RADIUS_ALLOWED.any { it == dp }
@@ -433,15 +444,6 @@ object ScreenTokens {
     // 2026-12-12 (قرار المالك): أزواج نص الآية بقت توكنات مسمّاة على درجات السلّم.
     // القيم اتقرّبت لدرجات السلّم (22/42 → 24/40 · 17/32 → 16/32 · 23/44 → 24/42 · 27 → 26)
     // بدل ما تفضل أرقام مكتوبة بالإيد. المعاينة (نفس عدد السطور قبل وبعد) في تقرير الوكيل.
-    const val AYAH_TEXT_SP = 24f
-    const val AYAH_LINE_SP = 40f
-    const val AYAH_SMALL_TEXT_SP = 16f
-    const val AYAH_SMALL_LINE_SP = 32f
-    const val AYAH_NOW_TEXT_SP = 26f
-    const val SIT_TEXT_SP = 24f
-    const val SIT_LINE_SP = 42f
-    const val WHERE_TEXT_SP = 13f
-    const val WHERE_HINT_SP = 12f
     const val SEARCH_HINT_SP = 12f
     /** ١٣sp: تسمية/حالة (مصدر، حالة الفهرس، عنوان موضع). */
     const val SEARCH_LABEL_SP = 13f

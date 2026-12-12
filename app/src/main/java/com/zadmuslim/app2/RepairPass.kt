@@ -43,8 +43,8 @@ object RepairPass {
      * دالة نقية عشان الفصل ده يتقفل بتست، مش بتعليق.
      */
     fun measuredLine(cycles: Int, checks: Int, coveredBytes: Long, ms: Long, repaired: Int, failed: Int): String =
-        "REPAIR_MEASURED cycles=" + cycles + " files=" + onDiskCount + " checks=" + checks
-            + " covered_bytes=" + coveredBytes + " ms=" + ms + " repaired=" + repaired + " failed=" + failed
+        "REPAIR_MEASURED cycles=" + cycles + " files=" + onDiskCount + " checks=" + checks +
+            " covered_bytes=" + coveredBytes + " ms=" + ms + " repaired=" + repaired + " failed=" + failed
 
     class Progress(val cycle: Int, val total: Int, val repaired: Int, val elapsedMs: Long, val lastIssue: String?)
 
