@@ -138,7 +138,8 @@ fun HifzHideBody(
                     )
                 } else {
                     Text(
-                        verses[i - 1], color = p.ink, style = ZadStyle(ZadIdentity.Role.QURAN, d),
+                        // `getOrNull` مش `verses[i - 1]`: النطاق محسوب، ومصفوفة أقصر بآية كانت هتقع.
+                        verses.getOrNull(i - 1) ?: "", color = p.ink, style = ZadStyle(ZadIdentity.Role.QURAN, d),
                         modifier = Modifier.fillMaxWidth().testTag("hifzhide_text_" + i),
                     )
                 }

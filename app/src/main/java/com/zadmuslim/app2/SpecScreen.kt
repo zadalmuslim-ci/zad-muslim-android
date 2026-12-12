@@ -169,7 +169,9 @@ private fun SpecTemplate(spec: ScreenSpec, d: ZadIdentity.Direction, p: ZadIdent
                     }
                 }
                 androidx.compose.foundation.layout.Box(Modifier.weight(1f)) {
-                    val shown = b.sorts[pick.coerceIn(0, b.sorts.size - 1)].of(b.rows())
+                    // `getOrNull` + `first()`: الفرع ده مش بيتنفّذ غير لما فيه ترتيب،
+                    // والقايمة ممكن تتغيّر تحت الإصبع فـ`pick` يعدّي المدى.
+                    val shown = (b.sorts.getOrNull(pick) ?: b.sorts.first()).of(b.rows())
                     ListTemplate(
                         shown.mapIndexed { i, r -> Row(ar(i + 1) + ". " + r.title, r.sub, r.body) },
                         d, p,
