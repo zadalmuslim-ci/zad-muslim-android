@@ -5,7 +5,7 @@ ba11184b2763d6e419eb2ea2c69551acfd16b49c7da7103f4bc3efebb5dca35e  ./.github/work
 31c977a971dc3c519c669c1fb309f677afa21eda55dab87e0fbc132201d4a156  ./.github/workflows/emulator-matrix.yml
 6e0d3b27d4598fcdd80a256484dbb2077f818e3dfe26e3124a92da5a75d6e432  ./.github/workflows/emulator.yml
 8c20e6cbc37be2d7f2c5356742e814c8eba05f5caa6ff6b2b306177bd63616be  ./.github/workflows/gates.yml
-9d645edfbdb6cb367e0ca3497600fc642eb4365dd5dce8c97349b11a95827e14  ./.github/workflows/measures.yml
+995fea0b489c4b42c91bf816f9ac56155d361b59a99fa8f17304bc34e04b8033  ./.github/workflows/measures.yml
 61f574e9f70b2b45581155ac716029af9092de3fcfc8ff0d00a919539461105c  ./.github/workflows/motion.yml
 52774e1a4dbc8387773133412766666d506f9eb6fc8bffa110d4de75fdb51586  ./.github/workflows/mushaf-pack.yml
 e549c6aeb0781bac6e83407a8060dfd23f9b0e842d81155a3763285bf264dccd  ./.github/workflows/release-size.yml
@@ -2060,11 +2060,11 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-b2695e98f3958f178455a1e48dd9497f1ebc08fa400cb0a4e2767b12e9c09c77  ./docs/NUMBERS.md
+0f000a8970b12123ad3d7ab595a4957714e0f68f50909621835cc32e821de000  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 822e5f51d3a2e53e85ca30e806442ad01e6103d678038a0e78d2328b5dd7b6b5  ./docs/SEARCH.md
-701148adb2834d19ec6ef944454831520353f73b842bcca704a986bb6f8ca902  ./docs/WORK_ENV.md
+93e15cb1bdd736a1222ad6360e410bb82672005aad54e72a1391ab7ff2405ee8  ./docs/WORK_ENV.md
 fbe3f83a9fe0f0c9eb1adb5b5f902b0a61bbf41d187b7812683258fc47ce502a  ./docs/licences/CONTENT11_DEFECTS.json
 20c7e60b18e4dc4e1261c5226d414e6788bc8d973afe069eab872c9b6069ceac  ./docs/licences/CONTENT_NOTES.md
 d31bb473f47aeb149a1da825bc226b0ba0a293ba2c75802abf3f8ef9faf32b48  ./docs/licences/CONTENT_SOURCES.md

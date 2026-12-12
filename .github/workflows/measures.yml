@@ -33,7 +33,19 @@ jobs:
         if: always()
         run: |
           set -o pipefail
-          python3 tools/gates.py . 2>&1 | grep -E "^G111|^G58" || true
+          # 2026-12-12 (قرار main): كان `python3 tools/gates.py . | grep "^G111|^G58" || true` —
+          # قياس بياكل فشله: لو gates.py رجع 1 أو انهار، الـ|| true بتمسحه والـjob يبان أخضر.
+          # الحكم من rc بتاع gates.py نفسه قبل أي grep؛ الـgrep للعرض بس.
+          set +e
+          python3 tools/gates.py . > "$RUNNER_TEMP/gates_all.log" 2>&1
+          GRC=$?
+          set -e
+          grep -E "^G111|^G58" "$RUNNER_TEMP/gates_all.log" || true
+          echo "GATES_ALL_EXIT=$GRC"
+          if [ "$GRC" -ne 0 ]; then
+            echo "::error::gates.py رجع $GRC — القياس فشل، والـ|| true القديم كان بيمسح ده."
+            exit "$GRC"
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
