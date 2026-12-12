@@ -70,7 +70,7 @@ class HomeV3State(
 private val NAMES = listOf("الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء")
 private val KEYS = listOf("fajr", "shurouq", "dhuhr", "asr", "maghrib", "isha")
 private val AR = charArrayOf('٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩')
-private fun ar(s: String) = s.map { if (it in '0'..'9') AR[it - '0'] else it }.joinToString("")
+private fun arDigits(s: String) = s.map { if (it in '0'..'9') AR[it - '0'] else it }.joinToString("")
 
 /* ===== بناء الحالة من مصادر التطبيق ===== */
 private fun dayStart(ctx: Context): Long = Calendar.getInstance().apply {
@@ -82,7 +82,7 @@ private fun clockOf(at: Long): String {
     val c = Calendar.getInstance().apply { timeInMillis = at }
     val h = c.get(Calendar.HOUR_OF_DAY); val m = c.get(Calendar.MINUTE)
     val h12 = if (h == 0) 12 else if (h > 12) h - 12 else h
-    return ar("$h12:${if (m < 10) "0$m" else "$m"}")
+    return arDigits("$h12:${if (m < 10) "0$m" else "$m"}")
 }
 
 /** اسم المكان من `cities.js` لو الإحداثيات مطابقة لمدينة مشحونة؛ لو البنية مختلفة بترجع فاضي والسطر بيتشال. */
@@ -256,7 +256,7 @@ fun HomeV3(state: HomeV3State, onOpen: (String) -> Unit) {
 
         Spacer(Modifier.height(6.dp))
         Text(
-            if (state.failed) "" else "باقي ${ar("${state.remainingMin / 60}")} س ${ar("${state.remainingMin % 60}")} د",
+            if (state.failed) "" else "باقي ${arDigits("${state.remainingMin / 60}")} س ${arDigits("${state.remainingMin % 60}")} د",
             style = TextStyle(fontFamily = amiri, fontSize = 15.sp, color = p.g1),
             modifier = Modifier.testTag("home_remaining"),
         )
