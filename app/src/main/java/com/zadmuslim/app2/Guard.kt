@@ -226,6 +226,14 @@ object DataStore {
                 else -> { served.add(name); ErrLog.log("REPAIR", "could not write $name, serving it from the original") }
             }
         }
+        // المحور ١: تكافؤ الشرائح للمحتوى الأساسي — على الخلفية، مرة واحدة لكل ملف،
+        // ومش على مسار الإقلاع (الملفات بتتكتب في thread daemon بعد ما الإقلاع يخلص).
+        val needParity = shipped.keys.filter { it in ESSENTIAL && !Parity.has(dir, it) && File(dir, it).isFile }
+        if (needParity.isNotEmpty()) Guard.safe("parity", Unit) {
+            Thread {
+                for (n in needParity) Guard.safe("parity:$n", Unit) { Parity.write(dir, n, File(dir, n)) }
+            }.apply { isDaemon = true }.start()
+        }
         Guard.safe("sums", Unit) { HmacManifest.save(File(dir, "data.sums"), shipped.keys.filter { it !in bad && (it !in served || (File(dir, it).isFile && File(dir, it).length() == Integrity.FILES[it]?.second)) }.associateWith { n -> val f = File(dir, n); HmacManifest.Entry(f.length(), f.lastModified(), (shipped[n]?.first ?: "")) }) }
         for ((n, h) in packHash) ErrLog.log("PACKS", "verified $n sha=${h.take(12)} in ${(System.nanoTime() - t0) / 1_000_000}ms")
         report = Report(shipped.size, restored, served, bad, pinMismatch, sourceMissing, essentialBad, isolated, hashed, packHash, deferred, inApk, skippedDirs); inited = true; return report
@@ -322,7 +330,7 @@ object DataStore {
     )
 
     private fun restoreStreaming(name: String, want: String, size: Long): Int {
-        val s = assetOpen(name) ?: return 1
+        val s = assetOpen(name) ?: return if (Parity.heal(dir, name, File(dir, name), want, size)) 0 else 1
         val f = File(dir, name)
         val parent = f.parentFile ?: return 3
         parent.mkdirs()
@@ -349,8 +357,15 @@ object DataStore {
                 }
                 out.flush(); out.fd.sync()
             }
-            if (total != size) { tmp.delete(); return 2 }
-            if (hexOf(md.digest()) != want) { tmp.delete(); return 2 }
+            if (total != size) {
+                tmp.delete()
+                // المحور ١: الأصل غلط ⇒ جرّب التكافؤ قبل ما نعلن فشل.
+                return if (Parity.heal(dir, name, f, want, size)) 0 else 2
+            }
+            if (hexOf(md.digest()) != want) {
+                tmp.delete()
+                return if (Parity.heal(dir, name, f, want, size)) 0 else 2
+            }
             java.nio.file.Files.move(tmp.toPath(), f.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
             return 0
         } catch (e: Throwable) { tmp.delete(); ErrLog.log("ERR", "restore " + name + " " + e.javaClass.simpleName); return 3 }
@@ -523,6 +538,8 @@ object SelfCheck {
             chk("keys_readonly", !KeyHolder.readOnly)
             chk("not_safe_mode", !SafeMode.on)
             chk("pin_mismatch", report.pinMismatch.isEmpty() && report.sourceMissing.isEmpty() && report.essentialBad.isEmpty())
+            // المحور ١: كل ملف أساسي لازم يكون عنده تكافؤ. الناقص بند أحمر، مش سطر مخفي.
+            chk("parity_ok", Parity.covered(dir).size == ESSENTIAL.size)
             /* الحزم ملفات ثنائية: قراءتها كنص JSON تفشل دايمًا (schema:zadlib_apk.pack). تُفحص بأنها مفتوحة
                وبصمتها مطابقة (sha:$name فوق)، والـJSON يُفحص للملفات النصية وحده. */
             if (c == 0) for ((name, _) in shipped) {
