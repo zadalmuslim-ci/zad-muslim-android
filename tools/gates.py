@@ -8201,6 +8201,29 @@ CANARY["G166"] = ("__files__", [
      '        nm.notify(7, n)\n    }\n}\n'),
 ])
 
+# ================= G172: أرضية ٣٤ — `heightIn(min = متغيّر)` مش قياس (قاعدة ٧٧) =================
+# 2026-12-12 (قرار main): السطر `heightIn(min = X)` بيقول «فيه حد أدنى» ومش بيقول كام. البوابة
+# بتقرا الرقم من مصدره (حرفي · توكن · const val · جدول SPACE)، وأي تعبير تاني بيتسجّل
+# «غير مقيس» **بالاسم** — مش PASS (بيطمّن على رقم مجهول) ومش FAIL (بيتهم بذنب مش مثبت).
+import gate_min_heights as _g172
+
+
+def G172(root):
+    """أرضية ٣٤: كل `heightIn(min = X)` إما رقم مقروء من الشجرة (≥٣٤) أو «غير مقيس» بالاسم."""
+    return _g172.check(root)
+
+
+GATES.append(("G172", "أرضية ٣٤: كل heightIn(min=…) مقيس من مصدره أو «غير مقيس» بالاسم", G172))
+
+# كاناري G172: حد أدنى ٢٠ نقطة مكتوب صريحًا ⇒ البوابة لازم تحمرّ وباسم الملف.
+CANARY["G172"] = ("__files__", [
+    # العطل المزروع لازم يكون على **مسار تفاعلي** — حد ٢٠dp على حاوية نص مش عيب (قرار main 2026-12-12:
+    # هدف لمس ≠ حاوية). الكاناري الأول كان بلا `.zadClickable` فبقى حاوية وما اتمسكش.
+    ("app/src/main/java/com/zadmuslim/app2/ZzCanaryMinH.kt",
+     'package com.zadmuslim.app2\n\nfun canaryMinH(m: androidx.compose.ui.Modifier) =\n'
+     '    m.heightIn(min = dpx(20f)).zadClickable { }\n'),
+])
+
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):
