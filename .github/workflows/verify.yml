@@ -9,6 +9,13 @@ name: Verify (full tests + assembleDebug + gates)
 
 on:
   workflow_dispatch:
+    inputs:
+      # نسخة التسليم: APK واحد فيه الكوربس جوّه (-Pzad.embedCorpus=YES). الافتراضي NO عشان
+      # كل رن عادي يفضل قياس بناء عادي، والنسخة الثقيلة تتبني بقرار.
+      embed_corpus:
+        description: 'YES = ابني نسخة التسليم بالكوربس جوّه الـAPK (-Pzad.embedCorpus=YES)'
+        required: false
+        default: 'NO'
   # 2026-12-12: كان dispatch بس، يعني بوابات الأقسام وحتمية الحزمة عمرهم ما اشتغلوا على دفع عادي.
   # بوابة بتشتغل لما حد يفتكرها مش بوابة. بقى أي تغيير كود أو أدوات بيشغّلها.
   push:
@@ -163,6 +170,22 @@ jobs:
           test -s app/src/main/assets/oi_search.idx.gz || {
             echo "::error::assets/oi_search.idx.gz مش موجود — البحث هيموت في الـAPK"; exit 1; }
 
+      # 2026-12-12 (قرار main): نسخة التسليم بتحتاج الحزمة على القرص عند `final_pack/zad_corpus.pack`
+      # (المسار اللي build.gradle.kts بيقراه). بتنزّل من release `corpus-v1` وبتتقارن ببصمة
+      # `CorpusImport.kt` نفسها — مصدر واحد للبصمة، مش رقم مكتوب في الـworkflow.
+      - name: Fetch the corpus pack (embed_corpus=YES only)
+        if: github.event.inputs.embed_corpus == 'YES'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p final_pack
+          gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --clobber
+          WANT=$(grep -oE 'EXPECTED_SHA = "[0-9a-f]{64}"' app/src/main/java/com/zadmuslim/app2/CorpusImport.kt | grep -oE '[0-9a-f]{64}')
+          GOT=$(sha256sum final_pack/zad_corpus.pack | cut -d' ' -f1)
+          echo "CORPUS_BYTES=$(stat -c%s final_pack/zad_corpus.pack) CORPUS_SHA256=$GOT"
+          test "$GOT" = "$WANT" || { echo "::error::الحزمة المنزّلة مش هي اللي الكود بيتوقعها: الكود=$WANT والمنزّل=$GOT"; exit 1; }
+
       # 2026-12-12 (قرار main): `assembleDebug` بيسحب `compileDebugUnitTestKotlin` في جرافه، فإجابة
       # «التستات بتتكومبايل ولا لأ» كانت بتضيع جوّه بناء الـAPK: على integrated10 الـAPK طلع ٣٠٠٫٥ ميجا
       # والخطوة حمرا في نفس الوقت. السؤال الأرخص والأهم بيتقاس الأول، لوحده، وباسمه.
@@ -179,7 +202,9 @@ jobs:
           # دخلت في جراف `assembleDebug` وموتت الرن بـ`OutOfMemoryError: Java heap space` **قبل** ما أي APK
           # يطلع — والكود كان سليم (`compileDebugKotlin` عدّى، صفر `e:`). تعبئة تستات مش بناء تطبيق.
           # فبتتشال من الأمر ده بالاسم. **مش رفع سقف رام** — فصل مسؤولية.
-          gradle :app:assembleDebug -x packageDebugUnitTestForUnitTest -x packageReleaseUnitTestForUnitTest \
+          EXTRA=""
+          if [ "${{ github.event.inputs.embed_corpus }}" = "YES" ]; then EXTRA="-Pzad.embedCorpus=YES"; echo "BUILD_MODE=embedCorpus"; fi
+          gradle :app:assembleDebug -x packageDebugUnitTestForUnitTest -x packageReleaseUnitTestForUnitTest $EXTRA \
             -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace 2>&1 | tee build.log
           rc=${PIPESTATUS[0]}
           APK="$(ls app/build/outputs/apk/debug/*.apk 2>/dev/null | head -1)"

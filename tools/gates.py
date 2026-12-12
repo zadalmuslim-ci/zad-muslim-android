@@ -7980,6 +7980,19 @@ _G168_STUB = (
 )
 CANARY["G168"] = ("__files__", [("tools/gate_apk_duplication.py", _G168_STUB)])
 
+# ---------------------------------------------------------------- G169: سكربت بيقيس وبيعدّي وهو فاشل
+# 2026-12-12 (قرار main): `emulator-matrix.yml` كان بياخد `IRC=$?` من `am instrument` ومش بيستخدمه،
+# وآخر أمر بيرجّع ٠ ⇒ التستات تفشل والـjob أخضر. ده بيبطّل معنى «مقيس على جهاز» في المشروع كله.
+# البوابة بتقيس الصنف مش الحادثة: أي متغير كود خروج مهدور، وأي `am instrument` بلا `exit 1`.
+import gate_ci_exit as _g169
+GATES.append(("G169", "سكربتات الـworkflow: كود خروج مقيس ومستخدم، و`am instrument` بيوقف الـjob", _g169.gate))
+
+# كاناري: workflow مزروع فيه `RC=$?` مهدور ⇒ البوابة لازم تحمرّ. الملف بيتزرع في الشجرة المصنوعة،
+# فالبوابة بتقيس الشجرة (مش مجلد البوابات) وبتمسك العطل.
+CANARY["G169"] = ("__files__", [(".github/workflows/canary_bad.yml",
+    "jobs:\n  canary:\n    steps:\n      - name: كاناري\n        run: |\n"
+    "          echo قياس\n          RC=$?\n          echo خلص\n")])
+
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):
