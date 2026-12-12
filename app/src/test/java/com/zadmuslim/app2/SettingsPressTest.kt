@@ -74,14 +74,19 @@ class SettingsPressTest {
     /** مصدر الشاشة نفسه: القايمة بتتقري من الشجرة، فزرار جديد بيدخل القياس لوحده. */
     private val src: String by lazy { File("src/main/java/com/zadmuslim/app2/SettingsV2.kt").readText() }
 
-    /** (تاج الصف، الهدف اللي `Nav.target` المفروض يبقى عليه). */
+    /**
+     * (تاج الصف، الهدف اللي `Nav.target` المفروض يبقى عليه).
+     * 2026-12-12: النمط كان `[a-z0-9_]+`، ف٨ صفوف كانت بتتشال بصمت (٦ معرّفات بحرف كبير
+     * وهدفين: tafsirList وhadithBooks)، والمقام كان بيطلع ٢٧ بدل ٣٥. الرقم اللي بيعدّ أقل
+     * من اللي على الشاشة أسوأ من مفيش رقم.
+     */
     private fun navRows(): List<Pair<String, String>> =
         src.lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .mapNotNull { line ->
-                val id = Regex("""ZadSetting\("([a-z0-9_]+)"""").find(line)?.groupValues?.get(1)
+                val id = Regex("""ZadSetting\("([A-Za-z0-9_]+)"""").find(line)?.groupValues?.get(1)
                     ?: return@mapNotNull null
-                val go = Regex("""go\s*=\s*"([a-z0-9_]+)"""").find(line)?.groupValues?.get(1) ?: id
+                val go = Regex("""go\s*=\s*"([A-Za-z0-9_]+)"""").find(line)?.groupValues?.get(1) ?: id
                 ("settings_" + id) to go
             }
 

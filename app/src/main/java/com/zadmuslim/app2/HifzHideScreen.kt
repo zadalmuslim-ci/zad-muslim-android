@@ -3,7 +3,6 @@ package com.zadmuslim.app2
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -134,7 +133,7 @@ fun HifzHideBody(
                     Text(
                         "آية " + ar(i) + " · " + HIFZ_HIDE_REVEAL,
                         color = p.inkMuted, style = ZadStyle(ZadIdentity.Role.CAPTION, d),
-                        modifier = Modifier.fillMaxWidth().clickable { onReveal(i) }.testTag("hifzhide_hidden_" + i),
+                        modifier = Modifier.fillMaxWidth().zadClickable { onReveal(i) }.testTag("hifzhide_hidden_" + i),
                     )
                 } else {
                     Text(

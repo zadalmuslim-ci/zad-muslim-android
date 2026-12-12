@@ -32,7 +32,8 @@ class DesignRulesTest {
         assertEquals("main-thread work in onCreate: $bad", emptyList<String>(), bad)
         // التحميل بيحصل في startLoad() اللي onCreate بيناديها — فالدليل هو النداء + خيط الخلفية في الملف،
         // مش وجود "Thread {" جوه جسم onCreate نفسه (ده كان بيمسك الحالة اللي كان فيها التحميل مكتوب جوّه).
-        assertTrue("onCreate must delegate loading", "startLoad()" in body)
+        // 2026-12-12: الدالة بقت على مستوى الملف وبتاخد الـContext، فالنداء بقى startLoad(this).
+        assertTrue("onCreate must delegate loading", "startLoad(this)" in body)
         assertTrue("loader must run on a background thread", "Thread {" in t)
     }
     @Test fun noBlockingCallsInComposablesSource() {
@@ -171,7 +172,7 @@ class DesignRulesTest {
          * الباقي ٨: `WhereAmIScreen` ٦ · `AyahShareScreen` ٢ — مسافات مش على شبكة `SPACE` وملهاش رمز دلالي بعد.
          * السقف ينزل مع الرقم؛ ممنوع يطلع.
          */
-        const val BASE_DP = 8
+        const val BASE_DP = 0
 
         /** الـ`lineHeight`/`letterSpacing` المكتوبة بالإيد. مقاسة: ٤ (AnswerScreen · AyahCompleteScreen · AyahNowScreen · SituationScreen). */
         const val BASE_LINE_HEIGHT = 4

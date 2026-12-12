@@ -50,7 +50,9 @@ object LibFastRoute {
             LibFastRows.rows(index, query, limit, resolve)
         } catch (e: Throwable) {
             // فهرس تالف أو قراءة فشلت: البديل بيشتغل، والفشل بيتقال في `why` مش بيتخفى.
-            return Out("scan", emptyList(), fallback(), "index-failed:" + e.javaClass.simpleName)
+            val why = "index-failed:" + e.javaClass.simpleName +
+                (if (e.message.isNullOrBlank()) "" else ":" + e.message)
+            return Out("scan", emptyList(), fallback(), why)
         }
         if (rows.isEmpty()) return Out("scan", emptyList(), fallback(), "index-empty")
         // فهرس العناوين قوي على أسئلة الأسماء وضعيف على سؤال المتن: لو رجّع أقل من [thin]

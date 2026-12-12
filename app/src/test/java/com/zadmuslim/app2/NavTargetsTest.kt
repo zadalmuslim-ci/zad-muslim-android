@@ -40,11 +40,11 @@ class NavTargetsTest {
 
     /** الطبقة ١: التسجيل الحرفي في `Screens.kt`. */
     private fun layerScreenDef(): Set<String> =
-        Regex("""ScreenDef\("([a-z0-9_]+)"""").findAll(of("Screens.kt")).map { it.groupValues[1] }.toSet()
+        Regex("""ScreenDef\("([A-Za-z0-9_]+)"""").findAll(of("Screens.kt")).map { it.groupValues[1] }.toSet()
 
     /** الطبقة ٢: الشاشات الموصوفة في `SpecRegistry.kt` (`ScreenSpec(id = "…")`). */
     private fun layerSpec(): Set<String> =
-        Regex("""\bid\s*=\s*"([a-z0-9_]+)"""").findAll(of("SpecRegistry.kt")).map { it.groupValues[1] }.toSet()
+        Regex("""\bid\s*=\s*"([A-Za-z0-9_]+)"""").findAll(of("SpecRegistry.kt")).map { it.groupValues[1] }.toSet()
 
     /** الطبقة ٣: تحويلات `LegacyRoutes` (`"قديم" to "مسجّل"`). */
     private fun layerLegacy(): Map<String, String> =
@@ -70,13 +70,18 @@ class NavTargetsTest {
     /** كل أهداف التنقّل في الملفات، بالاسم والموضع. */
     private fun targets(files: List<File>): Map<String, List<String>> {
         val out = LinkedHashMap<String, MutableList<String>>()
+        // 2026-12-12: النمط كان `[a-z0-9_]+`، فكل معرّف فيه حرف كبير كان بيتشال من الفحص بصمت:
+        // appIcons · mushafPack · ayahNow · tafsirSadi · duaJami · corpusImport، والأهداف
+        // tafsirList · hadithBooks · placeDetail · topicPage · unifiedSearch · التفاسير الخمسة.
+        // القياس: ٣٠ هدف تحت الفحص بدل ٤٥، و«يتيم=٠» على الشجرة دي كان معناه إن الاتنين شغالين،
+        // مش إن الخمسة عشر سليمين. بعد التوسيع: ٤٥ هدف · ٠ يتيم.
         val patterns = listOf(
-            Regex("""\bgo\s*=\s*"([a-z0-9_]+)""""),
-            Regex("""\bNav\.go\(\s*"([a-z0-9_]+)""""),
-            Regex("""\bNav\.target\s*=\s*"([a-z0-9_]+)""""),
-            Regex("""\broute\s*=\s*"([a-z0-9_]+)""""),
+            Regex("""\bgo\s*=\s*"([A-Za-z0-9_]+)""""),
+            Regex("""\bNav\.go\(\s*"([A-Za-z0-9_]+)""""),
+            Regex("""\bNav\.target\s*=\s*"([A-Za-z0-9_]+)""""),
+            Regex("""\broute\s*=\s*"([A-Za-z0-9_]+)""""),
             // صفوف الإعدادات: `ZadSetting("id", …)` بتوّدي بـ`Nav.go(s.go, 1)`.
-            Regex("""ZadSetting\("([a-z0-9_]+)""""),
+            Regex("""ZadSetting\("([A-Za-z0-9_]+)""""),
         )
         for (f in files) {
             code(f).lines().forEachIndexed { i, line ->

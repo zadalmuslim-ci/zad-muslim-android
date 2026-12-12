@@ -97,6 +97,8 @@ fun SurahScreen() {
         return
     }
     var menu by remember { mutableStateOf<Int?>(null) }
+    // الآية اللي هتتشارك كصورة — null = مفيش شاشة مشاركة مفتوحة.
+    var shareAyah by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var toast by remember { mutableStateOf("") }
     // الكلمة اللي المستخدم ضغط عليها — null معناها مفيش نافذة مفتوحة.
     var word by remember { mutableStateOf<String?>(null) }
@@ -222,6 +224,17 @@ fun SurahScreen() {
                 }
             }
         }
+        // مشاركة الآية كصورة: شاشة كاملة فوق السورة — أوفلاين، بلا صلاحيات، وبلا شبكة.
+        val sa = shareAyah
+        if (sa != null) {
+            Box(Modifier.fillMaxSize().background(p.surface)) {
+                AyahShareScreen(surah = sa.first, ayah = sa.second, tag = "surah_share_sheet")
+                // مخرج واضح: `AyahShareScreen` ملهاش زرار إغلاق، ومن غير ده المستخدم بيتحبس جوّاها.
+                ZadTextButton({ shareAyah = null },
+                    Modifier.align(Alignment.TopEnd).padding(dpx(ZadIdentity.space(4)))
+                        .testTag("surah_share_close")) { Text("إغلاق") }
+            }
+        }
     }
     // التفسير بيتقرأ من الباك. قبل كده كان نص ثابت «غير منقول» بيظهر حتى لو النص موجود.
     val tafsirBody = remember(menu, n) { menu?.let { Tafsir.dialogBody("jalalayn", n, it) } }
@@ -234,9 +247,15 @@ fun SurahScreen() {
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         title = { Text("آية ${ar(m)} · ${Tafsir.title("jalalayn")}") },
         text = {
-            val body = tafsirBody
-            if (body.isNullOrBlank()) Text(Tafsir.NO_TAFSIR, Modifier.testTag("tafsir_none"))
-            else Text(body, Modifier.heightIn(max = dpx(DesignTokens.TAFSIR_TEXT_MAX_H_DP)).verticalScroll(rememberScrollState()).testTag("tafsir_text"))
+            Column {
+                val body = tafsirBody
+                if (body.isNullOrBlank()) Text(Tafsir.NO_TAFSIR, Modifier.testTag("tafsir_none"))
+                else Text(body, Modifier.heightIn(max = dpx(DesignTokens.TAFSIR_TEXT_MAX_H_DP)).verticalScroll(rememberScrollState()).testTag("tafsir_text"))
+                // مشاركة الآية **كصورة** (2026-12-12): من الآية اللي اتضغط عليها نفسها، مش من نص القسم.
+                // الرسم والتوليد في `AyahCardGenerator`، والشاشة في `AyahShareScreen`.
+                ZadTextButton({ shareAyah = n to m; menu = null },
+                    Modifier.testTag("ayah_share_image")) { Text("مشاركة الآية كصورة") }
+            }
         },
         confirmButton = {
             ZadTextButton({

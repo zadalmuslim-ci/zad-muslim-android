@@ -72,6 +72,36 @@ def manifest_components(root):
     return {m.group(1).split('.')[-1] for m in MAN_COMP.finditer(raw)}
 
 
+EXC_NAME = 'reach_exceptions.tsv'
+EXC_COLS = ('name', 'file', 'reason', 'owner', 'ends_when', 'date')
+
+
+def load_exceptions():
+    """استثناءات «مبني ومتست ومستني توصيل» — صفوف من `tools/reach_exceptions.tsv`.
+
+    ليه ملف مش قايمة في الكود: الاستثناء لازم يبقى **مقروء ومراجع** — اسم وسبب ومالك
+    وشرط انتهاء وتاريخ. استثناء بلا شرط انتهاء = حذف مؤجل، مش استثناء.
+    """
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), EXC_NAME)
+    out = {}
+    if not os.path.isfile(path):
+        return out
+    try:
+        rows = open(path, encoding='utf-8').read().split('\n')
+    except OSError:
+        return out
+    for line in rows:
+        if not line.strip() or line.lstrip().startswith('#'):
+            continue
+        cols = line.split('\t')
+        if len(cols) < len(EXC_COLS):
+            cols += [''] * (len(EXC_COLS) - len(cols))
+        rec = dict(zip(EXC_COLS, [c.strip() for c in cols]))
+        if rec['name']:
+            out[rec['name']] = rec
+    return out
+
+
 def declarations(path, text):
     """(الاسم, النوع, السطر, private, jvm) للتعريفات اللي في أول عمود بس — أي حاجة متزحزحة جوّه دالة مش تعريف علوي."""
     out = []
@@ -131,8 +161,12 @@ def scan(root):
             other = sum(len(re.findall(r'\b%s\b' % re.escape(name), texts[q])) for q in index.get(name, set()) - {p})
             if own + other <= 0:
                 in_test = len(re.findall(r'\b%s\b' % re.escape(name), test_text))
+                # 2026-12-12 (قرار main): «main=0» لوحدها مش حكم. التعريف اللي له مستهلك في
+                # تست مبني ومتست ومستني توصيل — مش كود زايد. العدّاد لازم يفرّق، وإلا بيطلب
+                # حذف شغل متست (حصل فعلًا مع KMapLayout: ٣٢ مرجع تست).
                 dead.append((os.path.relpath(p, root).replace('\\', '/'), line, name, kind,
-                             'صفر في التطبيق · تست=%d' % in_test if in_test else 'صفر إشارة غير تعريفه'))
+                             'صفر في التطبيق · تست=%d' % in_test if in_test else 'صفر إشارة غير تعريفه',
+                             in_test))
     return {'files': len(files), 'declared': declared, 'exempt': exempt, 'dead': dead}
 
 
@@ -222,14 +256,34 @@ def gate_reach(root):
     if r is None:
         return False, 'مفيش ملفات Kotlin تحت app/src/main — البوابة مش شايفة حاجة (FAIL مش PASS)' 
     dead = r['dead']
-    names = ' · '.join('%s:%s %s' % (d[0].split('/')[-1], d[1], d[2]) for d in dead[:20])
-    if dead:
-        return False, ('تعريفات=%d · مستهلك=%d · **خامل=%d** · %s' %
-                       (r['declared'], r['declared'] - len(dead), len(dead), names))
+    exc = load_exceptions()
+    orphans = [d for d in dead if d[5] == 0 and d[2] not in exc]
+    waiting = [d for d in dead if d[5] > 0]
+    recorded = [d for d in waiting if d[2] in exc]
+    unrecorded = [d for d in waiting if d[2] not in exc]
+    # استثناء بايت: الاسم بقى له مستهلك في التطبيق، أو مرجع التست اختفى، أو مفيش شرط انتهاء
+    # ⇒ الاستثناء انتهى ولازم يتشال. استثناء بيفضل بعد انتهاء شرطه = حذف مؤجل مستخبي.
+    stale = []
+    for name, rec in exc.items():
+        row = next((d for d in dead if d[2] == name), None)
+        if row is None:
+            stale.append(name + ' (له مستهلك في التطبيق)')
+        elif row[5] == 0:
+            stale.append(name + ' (صفر مرجع تست)')
+        elif not rec.get('ends_when'):
+            stale.append(name + ' (بلا شرط انتهاء)')
+    fmt = lambda ds: ' · '.join('%s:%s %s' % (d[0].split('/')[-1], d[1], d[2]) for d in ds[:20])
+    head = 'تعريفات=%d · مستهلك=%d · **يتيم=%d** · مستني توصيل مسجّل=%d · **بلا استثناء=%d**' % (
+        r['declared'], r['declared'] - len(dead), len(orphans), len(recorded), len(unrecorded))
+    if stale:
+        return False, head + ' · **استثناءات بايت=%d** · %s' % (len(stale), ' · '.join(stale[:10]))
+    if orphans or unrecorded:
+        return False, head + ' · ' + fmt(orphans + unrecorded)
     if r['declared'] == 0:
         return False, 'تعريفات=0 — عدّاد صفر مش PASS'
-    return True, ('تعريفات=%d كلها لها مستهلك · مستثنى بقاعدة=%d · ملفات=%d · خامل=0 · تحكّم سلبي: %s' %
-                  (r['declared'], r['exempt'], r['files'], _neg_why))
+    _tail = (' · مستني توصيل مسجّل: ' + fmt(recorded)) if recorded else ''
+    return True, ('تعريفات=%d كلها لها مستهلك · مستثنى بقاعدة=%d · ملفات=%d · يتيم=0%s · تحكّم سلبي: %s' %
+                  (r['declared'], r['exempt'], r['files'], _tail, _neg_why))
 
 
 GATES = [(GID, NAME, gate_reach)]
@@ -256,7 +310,7 @@ def main(argv):
     print(('PASS ' if ok else 'FAIL ') + GID + ' ' + NAME + ' — ' + msg)
     if r and r['dead']:
         for d in r['dead']:
-            print('  %s:%s  %s (%s)  %s' % d)
+            print('  %s:%s  %s (%s)  %s' % d[:5])
     return 0 if ok else 1
 
 

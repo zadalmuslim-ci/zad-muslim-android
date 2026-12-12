@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
@@ -50,7 +49,11 @@ fun WhereAmIScreen() {
             ZadLargeTitle("أنا فين", d, p, tag = "where_title", sub = "٦٠٤ صفحة في نظرة — اللي وقفت عندها وعلاماتك")
         }
         item(key = "legend") {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = dpx(ZadIdentity.space(2))), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(
+                Modifier.fillMaxWidth()
+                    .padding(horizontal = dpx(ZadIdentity.space(5)), vertical = dpx(ZadIdentity.space(2))),
+                horizontalArrangement = Arrangement.spacedBy(dpx(DesignTokens.SCREEN_MARGIN.toFloat())),
+            ) {
                 Text(if (last in 1..total) "وقفت عند صفحة $last" else "لسه ما بدأتش", color = p.primary, fontSize = spx(DesignTokens.WHERE_TEXT_SP),
                     modifier = Modifier.weight(1f, fill = false).testTag("where_stop"),
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -61,20 +64,23 @@ fun WhereAmIScreen() {
         }
         items(rows) { r ->
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 3.dp),
+                Modifier.fillMaxWidth().padding(
+                    horizontal = dpx(DesignTokens.SCREEN_MARGIN.toFloat()),
+                    vertical = dpx(ZadIdentity.space(1)),
+                ),
                 horizontalArrangement = Arrangement.spacedBy(dpx(ZadIdentity.space(1)))
             ) {
                 for (c in 0 until PER_ROW) {
                     val page = r * PER_ROW + c + 1
                     if (page > total) {
-                        Box(Modifier.weight(1f).heightIn(min = 34.dp))
+                        Box(Modifier.weight(1f).heightIn(min = dpx(ZadIdentity.space(8))))
                     } else {
                         val isLast = page == last
                         val isMark = marks.contains(page)
                         Box(
                             Modifier
                                 .weight(1f)
-                                .heightIn(min = 34.dp)
+                                .heightIn(min = dpx(ZadIdentity.space(8)))
                                 .background(if (isLast) p.primary else p.raised, zadShape(d, 8))
                                 .border(dpx(DesignTokens.HAIRLINE_DP), if (isMark) p.primary else p.border, zadShape(d, 8))
                                 .zadClickable { Nav.go("mushaf", page) }

@@ -56,6 +56,10 @@ object DesignTokens {
     const val ROW_ICON_DP = 22f
     /** سُمك الفاصل بين صفين. */
     const val DIVIDER_DP = 1f
+
+    /** سُمك محور شجرة الموضوعات وقطر نُقطته — **هندسة رسم**، مش مقاس تخطيط: مكانها هنا مش في الشاشة. */
+    const val AXIS_STROKE_DP = 1.5f
+    const val AXIS_DOT_R_DP = 2.5f
     /**
      * صبغة النص الثانوى (سطر الشرح تحت العنوان وعنوان المجموعة). ٠٫٧٢ مقيسة على الـ٢٢ سمة:
      * أسوأ تباين ٦٫٠٣:١، فوق حد النص الصغير ٤٫٥.
@@ -359,7 +363,12 @@ object DesignTokens {
     const val COVER_CHIP_PAD_V_DP = 4f
     const val COVER_CHIP_GAP_FRAC = 0.06f
     /** ٤٨dp: أرضية تصغير الخط لو اللافتة أوسع من صندوقها. */
-    const val COVER_COMPACT_MIN_SP = 8f
+    /**
+     * أرضية نص غلاف ٤٨dp — **مش أقل من [MIN_TEXT_SP]**: ٨sp كانت بتتقرا كخط مش كلمة.
+     * لما الكلمة متسعش عند ١٢ بنقصّها بعلامة ([androidx.compose.ui.text.style.TextOverflow.Ellipsis])،
+     * مش بنصغّرها لرقم مش مقروء. مقيس في A2: التوكن ده كان الوحيد برّه السلّم وتحت الأرضية.
+     */
+    const val COVER_COMPACT_MIN_SP = 12f
     /** أطول مؤلف بيدخل سطر واحد بدور CAPTION؛ الأطول منه بياخد أول كلمتين بدل «…». */
     const val COVER_AUTHOR_MAX_CHARS = 16
     /** أطول لافتة بتدخل ٣ سطور على ٤٨dp بدور CAPTION — الأطول منها بياخد الكلمة المميّزة. */

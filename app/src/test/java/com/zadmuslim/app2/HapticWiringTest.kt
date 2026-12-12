@@ -56,7 +56,9 @@ class HapticWiringTest {
     private val allowed = listOf(
         AllowedSite(
             "SigBlockedScreen.kt",
-            Regex("(?<![A-Za-z])Button\\("),
+            // 2026-12-12 (D-03): كان `Button\\(` بس، والشاشة بتستخدم `TextButton(` — فالمطابقة كانت
+            // ناقصة والموضع كان بيتحسب مخالفة. النمط بقى يغطي الشكلين: الاستثناء بالمكان، مش بالاسم.
+            Regex("(?<![A-Za-z])(?:Text)?Button\\("),
             "شاشة الحجب الأمنية fail-closed: ما تعتمدش على طبقة السمة ولا الاهتزاز. تحويلها لـzadClickable " +
                 "بيربطها بالسمة — نقض للسبب اللي وُجدت عشانه.",
         ),
@@ -170,6 +172,23 @@ class HapticWiringTest {
             deadClickableImport("package x\nimport androidx.compose.foundation.clickable\nfun f(m: Modifier) { m.clickable { } }\n"),
         )
         assertFalse("كاناري: ملف بلا import وبلا نداء اتلقط غلط", deadClickableImport("package x\nfun f() { }\n"))
+    }
+
+    /**
+     * كاناري على **نداء فعلي**: نص فيه `.clickable { }` و`TextButton(` لازم يتعدّوا مخالفتين،
+     * ونداء `zadClickable` مش مخالفة. قبل كده الكاناري كانت بتثبت إن التعليقات والـimport مش كود —
+     * بس مفيش كاناري بتثبت إن **النداء الحقيقي بيتلقط**. تست بيقول PASS وهو مش بيمسك نداء = بوابة بتكدب.
+     */
+    private fun rawSites(s: String): Int {
+        val c = code(s)
+        return rawPatterns.sumOf { r -> r.findAll(c).count() }
+    }
+
+    @Test fun canaryARealRawCallIsCaught() {
+        assertEquals("نداء clickable خام ما اتلقطش", 1, rawSites("fun f(m: Modifier) { m.clickable { } }\n"))
+        assertEquals("TextButton خام ما اتلقطش", 1, rawSites("fun f() { TextButton({ }) { Text(\"x\") } }\n"))
+        assertEquals("zadClickable اتحسب مخالفة", 0, rawSites("fun f(m: Modifier) { m.zadClickable { } }\n"))
+        assertEquals("ZadTextButton اتحسب مخالفة", 0, rawSites("fun f() { ZadTextButton({ }) { Text(\"x\") } }\n"))
     }
 
     @Test fun theWrapperFiresBeforeTheAction() {

@@ -24,6 +24,11 @@ interface Reader {
     fun paths(): List<String>
     /** نص المسار، أو null لو مش موجود/تالف. */
     fun text(path: String): String?
+    /**
+     * هل المسار مقروء؟ الافتراضي بيجرّب النص — التطبيق بيجاوب من خريطة البصمات من غير فك ضغط.
+     * 2026-12-12: من غير السؤال ده، [AskData.build] كان بيسكت على كل مسار مش حديث.
+     */
+    fun readable(path: String): Boolean = text(path) != null
     /** كتالوج الكتب (اسم للعرض + مسارات أجزائه + مفاتيح DB) — فاضي معناها نطاق «كتاب معيّن» مش مدعوم. */
     fun catalog(): List<AskBook> = emptyList()
 }
@@ -304,6 +309,12 @@ object AskData {
             if (rows.isEmpty()) { sources.add("ناقص: " + p); continue }
             for (r in rows) { hadiths.add(r); collections[r.book] = r.bookName }
             sources.add(p)
+        }
+        // 2026-12-12: كل مسار مطلوب ومش مقروء بيتسجل باسمه. الحلقة فوق بتتخطى أي مسار مش `isHadithPath`
+        // بـ`continue` صامت، فكتالوج كتاب كامل (٢٠ مسار) كان بيقرا صفر جزء و`sources` بيقول «ناقص ٠».
+        for (p in reader.paths()) {
+            if (sources.contains(p) || sources.contains("ناقص: " + p)) continue
+            if (!reader.readable(p)) sources.add("ناقص: " + p)
         }
         return AskIndex(ayahs, surahs, hadiths, sujud, books, collections, sources, reader)
     }

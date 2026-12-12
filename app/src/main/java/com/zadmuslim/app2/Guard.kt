@@ -148,8 +148,9 @@ object DataStore {
     private var assetsRef: android.content.res.AssetManager? = null
     var report = Report(0, emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList())
     private val keep = setOf("derived_pages.idx", "data.sums", "quarantine") + PackNames.manifestKeepNames()
-    /** True once a full pass finished. Rotation starts loadAll() again while the first pass may still be running;
-     *  two passes wrote data.sums with different exclusion sets and the result depended on which finished last (V56). */
+    /** True once a full pass finished. Two overlapping passes wrote data.sums with different exclusion sets and the
+     *  result depended on which finished last (V56). Since 2026-12-12 the overlap can only come from a forced retry:
+     *  `startLoad` returns early while a load is running or once the content is ready, so rotation no longer reloads. */
     private var inited = false
     @Synchronized
     fun init(ctx: Context, files: Map<String, Pair<String, Long>> = Integrity.FILES, force: Boolean = false): Report {

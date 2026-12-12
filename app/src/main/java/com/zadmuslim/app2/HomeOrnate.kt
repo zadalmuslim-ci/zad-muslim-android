@@ -1,11 +1,8 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -327,13 +324,24 @@ private fun OrnateNextLabel() {
 @Composable
 private fun OrnateMedallion(name: String, time: String, diameter: androidx.compose.ui.unit.Dp) {
     // «بتتنفّس بهدوء»: ٦ ثواني للدورة، ونطاق ±٢٪ — حركة بتتحس ومش بتلفت.
-    val breathe = rememberInfiniteTransition(label = "ornate-breath")
-    val s by breathe.animateFloat(
-        initialValue = 0.98f,
-        targetValue = 1.02f,
-        animationSpec = infiniteRepeatable(tween(ZadMotion.BREATHE_MS, easing = LinearEasing), RepeatMode.Reverse),
-        label = "ornate-scale",
-    )
+    //
+    // 2026-12-12 (A7): حلقة `Animatable` صريحة بدل `rememberInfiniteTransition`. السبب مقيس مش ذوق:
+    // (١) لما النظام يطلب تقليل الحركة (`MotionSpec.reduceMotion` — نفس اللي `zadEnter` بتحترمه)
+    //     الحركة **بتقف** والميدالية بتفضل ساكنة؛ قبل كده كانت بتلف ومحمد مختار «تقليل الحركة».
+    // (٢) الحلقة مربوطة بـ`LaunchedEffect`: بتتلغي أول ما الشاشة تسيب التركيب، مش فاضلة على مدار الساعة.
+    val reduce = MotionSpec.reduceMotion(androidx.compose.ui.platform.LocalContext.current)
+    val breathe = remember { Animatable(1f) }
+    LaunchedEffect(reduce) {
+        if (reduce) {
+            breathe.snapTo(1f)
+            return@LaunchedEffect
+        }
+        while (true) {
+            breathe.animateTo(1.02f, tween(ZadMotion.BREATHE_MS / 2, easing = LinearEasing))
+            breathe.animateTo(0.98f, tween(ZadMotion.BREATHE_MS / 2, easing = LinearEasing))
+        }
+    }
+    val s = breathe.value
     // مقاس خط واحد لكل الأسماء، متسوّى على **أطولهم** بالقياس مش بالتقدير:
     // بنقيس الستة أسماء بـTextMeasurer عند ٤٦sp، وناخد أعرض واحد، ونصغّر الستة كلهم بنفس النسبة.
     // يعني «العشاء» و«المغرب» مش بيصغّروا لوحدهم، والفجر مش بيكبر لوحده.
@@ -531,7 +539,7 @@ private fun OrnateFeelingsRow() {
         Modifier
             .fillMaxWidth()
             .padding(top = dpx(DesignTokens.SPACE[3].toFloat()))
-            .border(dpx(DesignTokens.HAIRLINE_DP), GOLD.copy(alpha = 0.55f), RoundedCornerShape(dpx(8f)))
+            .border(dpx(DesignTokens.HAIRLINE_DP), GOLD.copy(alpha = 0.55f), RoundedCornerShape(dpx(DesignTokens.SPACE[3].toFloat())))
             .zadClickable { Nav.go("feelings", 1) }
             .padding(horizontal = dpx(DesignTokens.SPACE[3].toFloat()), vertical = dpx(DesignTokens.SPACE[3].toFloat()))
             .testTag("home_feelings"),
@@ -578,7 +586,7 @@ private fun OrnateCards() {
         // والتنقّل العام `AskComputed.kt:90`. فالتلات كروت بتستعمل نفس العُرف، مش رقم مخترع.
         OrnateCard("المصحف", Modifier.weight(1f)) { Nav.go("mushaf", 1) }
         OrnateCard("القبلة", Modifier.weight(1f)) { Nav.go("qibla", 1) }
-        OrnateCard("الأذكار", Modifier.weight(1f)) { Nav.go("adhkar", 1) }
+        OrnateCard("الأذكار", Modifier.weight(1f)) { Nav.go("azkar", 1) }
     }
 }
 

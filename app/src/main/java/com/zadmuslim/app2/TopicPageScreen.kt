@@ -273,7 +273,7 @@ private fun BranchSpine(pg: TopicPage.Page) {
                         color = p.primary.copy(alpha = 0.45f),
                         start = Offset(cx, axisBottom),
                         end = Offset(cx, last),
-                        strokeWidth = dpx(1.5f).toPx(),
+                        strokeWidth = dpx(DesignTokens.AXIS_STROKE_DP).toPx(),
                         cap = StrokeCap.Round,
                     )
                 }
@@ -285,14 +285,14 @@ private fun BranchSpine(pg: TopicPage.Page) {
                     val mid = (cx + edge) / 2f
                     val path = Path().apply {
                         moveTo(cx, y)
-                        cubicTo(mid, y - dpx(6f).toPx(), mid, y, edge, y)
+                        cubicTo(mid, y - dpx(DesignTokens.SPACE[2].toFloat()).toPx(), mid, y, edge, y)
                     }
                     drawPath(
                         path,
                         color = p.primary,
-                        style = Stroke(width = dpx(1.5f).toPx(), cap = StrokeCap.Round),
+                        style = Stroke(width = dpx(DesignTokens.AXIS_STROKE_DP).toPx(), cap = StrokeCap.Round),
                     )
-                    drawCircle(p.primary, radius = dpx(2.5f).toPx(), center = Offset(cx, y))
+                    drawCircle(p.primary, radius = dpx(DesignTokens.AXIS_DOT_R_DP).toPx(), center = Offset(cx, y))
                 }
             }
         }

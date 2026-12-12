@@ -3,7 +3,8 @@
 """kotlinsyn — **فحص صياغة** لملفات كوتلن. **مش ترجمة، ومش بديل عن مترجم.**
 
 ⚠️ اللي بيقيسه: صياغة · أقواس · علامات اقتباس · تعليقات مفتوحة · معامل في أول سطر · أرقام عربية في الكود ·
-   صف TSV ملزوق (٤ تابات أو أكتر في سطر) · صف مبتور (آخر سطر بينتهي بتاب).
+   صف TSV ملزوق (٤ تابات أو أكتر في سطر) · صف مبتور (آخر سطر بينتهي بتاب) ·
+   قالب نصي باسم ملزوق (`"$ringWidthdp"` = `$ringWidth` + "dp"، والاسم الطويل مش معرَّف ⇒ Unresolved reference).
 ⚠️ اللي **مابيقيسهوش**: مرجع مش موجود · نوع غلط · اسم پارامتر غلط · `when` ناقص · استيراد · توقيع.
 ⇒ **`broken=0` معناها: مفيش خطأ صياغة — مش: الملف بيترجم.** أداة بتطمّن أكتر من اللي بتقيس أخطر من أداة غايبة.
 
@@ -24,9 +25,10 @@
 **القاعدة (WORK_ENV ١٣):** ملف كوتلن مايتسلّمش قبل الفحص التركيبي، **والفحص مش ترجمة** —
 اللي مش بيمسكه: مرجع مش موجود · نوع غلط · اسم بارامتر غلط · `when` ناقص · استيراد · توقيع.
 """
+import re
 import argparse, os, subprocess, sys
 
-CHECKS = ["state", "balance", "operator", "arabic", "tabs_row", "tab_end"]
+CHECKS = ["state", "balance", "operator", "arabic", "tabs_row", "tab_end", "template"]
 
 
 
@@ -169,6 +171,30 @@ def check_text(text):
             _last = _i
     if _last and _lines[_last - 1].rstrip("\r").endswith("\t") and code_tabs.get(_last):
         problems.append(("tab_end", _last, "آخر سطر مش فاضي بينتهي بتاب — صف مبتور"))
+    # ٦) قالب نصي باسم مش معرَّف، لكنه = اسم معرَّف + لاحقة ملزوقة: `"$ringWidthdp"` = `$ringWidth` + "dp".
+    #    كوتلن بياخد **أطول** اسم، فالمتغيّر اللي الكاتب قصده مش موجود ⇒ Unresolved reference،
+    #    والمترجم هو اللي بيمسكها مش البوابات. مقيس ٢٠٢٦-١٢-١٢: خطأين في HomeRingGeometryTest.kt
+    #    عدّوا ١٤٤ بوابة ووقّفهم المترجم بعد الدفع.
+    #    الفحص ضيّق بقصد: بيعلم **بس** لو الاسم الملزوق = اسم معرَّف في نفس الملف + لاحقة معروفة،
+    #    فمش بيعلم على خاصية من كائن تاني ولا على اسم من scope برّه الملف.
+    decl = set(re.findall(r'\b(?:val|var|fun|class|object|const)\s+([A-Za-z_][A-Za-z0-9_]*)', text))
+    decl |= set(re.findall(r'\b([A-Za-z_][A-Za-z0-9_]*)\s*:', text))
+    decl |= set(re.findall(r'\b([A-Za-z_][A-Za-z0-9_]*)\s*=[^=]', text))
+    for ln, raw in enumerate(text.split("\n"), 1):
+        st = raw.strip()
+        if '"' not in raw or st.startswith(("//", "*", "/*")):
+            continue
+        for m in re.finditer(r'(?<!\$)\$([A-Za-z_][A-Za-z0-9_]*)', raw):
+            name = m.group(1)
+            if name in decl:
+                continue
+            for suf in ("dp", "px", "sp", "ms", "Dp", "Px", "Sp", "Ms"):
+                base = name[:-len(suf)] if name.endswith(suf) else ""
+                if base and base in decl:
+                    problems.append(("template", ln,
+                                     "قالب نصي `$%s` مش معرَّف — الأغلب `$%s` + \"%s\": اكتب `${%s}%s`"
+                                     % (name, base, suf, base, suf)))
+                    break
     return problems
 
 
@@ -228,6 +254,14 @@ CANARIES = {
     "tabs_row": ('object E {\n    val x = 1\n}\nأ\tب\tج\tد\tهـ\t\n', ["tabs_row", "tab_end"], []),
     # تاب واحد في آخر سطر: آخر عمود مبتور ⇒ يمسك tab_end **بس** (مش tabs_row)
     "tab_end": ('object F {\n    val x = 1\n}\t\n', ["tab_end"], ["tabs_row"]),
+    # كاناري ٢٠٢٦-١٢-١٢: `"$ringWidthdp"` = `$ringWidth` + "dp" — كوتلن بياخد أطول اسم ⇒ Unresolved reference،
+    # وعدّت ١٤٤ بوابة ووقّفها المترجم. الفحص بيعلم على الملزوق بس، ومش بيعلم على اسم من scope برّه الملف.
+    "template": (
+        'package p\nfun f(ringWidth: Float) {\n    val s = "x $ringWidthdp y"\n    val ok = "x ${ringWidth}dp"\n'
+        '    val out = "x $unknownThingdp"\n    println(s + ok + out)\n}\n',
+        ["template"],
+        ["balance", "operator", "state"],
+    ),
 }
 # ملف سليم فيه الحالتين اللي بيوقعوا الفحص في الغلط: معامل في أول سطر **جوّه قوس**،
 # وسلسلة خام بتنتهي بعلامة اقتباس (٤ علامات = محتوى + مُغلِّق) — الاتنين قانونيين في كوتلن.

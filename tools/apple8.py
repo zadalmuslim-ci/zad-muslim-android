@@ -277,6 +277,14 @@ def A1(view):
                     enclosing = fm.group(1)
                 if enclosing in ("ZadTextButton", "ZadOutlinedButton"):
                     continue
+                # 2026-12-12 (A1): النداء نفسه ممكن يحدّد الحد في الـ`modifier` (heightIn/sizeIn/
+                # defaultMinSize بالتوكن أو برقم ≥٤٤). قبل كده البوابة كانت بتقول «Material ٤٠dp»
+                # على نداء محدَّد بـ٤٨ — SigBlockedScreen.kt:91 كانت الحالة الحية.
+                args = args_of(t, m.end() - 1)
+                if re.search(r"(heightIn|sizeIn|defaultMinSize|requiredHeightIn|requiredSizeIn)"
+                             r"\s*\([^)]*(TOUCH_MIN_DP|TOUCH_TARGET_DP|[4-9][0-9])", args):
+                    stats["proven"] += 1
+                    continue
                 bad_material.append("%s:%d %s — مفيش حد في التعريف، وMaterial الافتراضي ٤٠dp (material3 1.3.0، Button.kt:531)"
                                     % (os.path.basename(rel), lineno(t, m.start()), name.rstrip("(")))
         for m in re.finditer(PRESS_OWN_RE, t):
@@ -740,7 +748,12 @@ def A5(view):
     # (الاتجاه التاني — شاشة مسجّلة ومش موصولة — مقيس صفر بالبناء: الفهرس بيتبني من نفس السجل.)
     ids = set()
     for rel in app_files(view):
-        ids.update(re.findall(r'ScreenDef\(\s*"([^"]+)"', kcode(view, rel)))
+        src = kcode(view, rel)
+        ids.update(re.findall(r'ScreenDef\(\s*"([^"]+)"', src))
+        # 2026-12-12 (A5): الشاشات المسجّلة عبر `SpecRegistry.of("id")` هي `ScreenDef` كاملة
+        # (`SpecRegistry.of` بترجّع `ScreenDef` من `BY_ID`)، وكانت بتتحسب «مش مسجّلة» —
+        # فالبوابة كانت بتقول «الضغطة بتروح لمكان فاضي» وهي بتروح لشاشة حقيقية. `qibla` كانت الحالة الحية.
+        ids.update(re.findall(r'SpecRegistry\.of\(\s*"([^"]+)"', src))
     nav = 0
     for rel in app_files(view):
         t = kcode(view, rel)

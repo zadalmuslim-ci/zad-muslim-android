@@ -98,17 +98,23 @@ def gate_hidden(root):
     if bad_shape:
         return False, "سطور في %s ناقصة الأعمدة (لازم ٧): %s" % (F, " · ".join(bad_shape[:5]))
 
+    # الصنفان دول يتحصّلوا في problems مش يرجعوا فورًا: بوابة بتقف عند أول صنف
+    # بتخبّي باقي الأصناف، والقارئ بيفتكر إن دي كل المشاكل.
+    problems = []
     unregistered = sorted(hid - set(rows))
     if unregistered:
-        return False, "%d صف مخفي مش مسجّل في %s: %s" % (len(unregistered), F, " · ".join(unregistered[:6]))
+        problems.append("%d صف مخفي مش مسجّل في %s: %s"
+                        % (len(unregistered), F, " · ".join(unregistered[:6])))
     stale = sorted(set(rows) - hid)
     if stale:
-        return False, "%d سطر في %s لصف مش مخفي (السجل بايت): %s" % (len(stale), F, " · ".join(stale[:6]))
+        problems.append("%d سطر في %s لصف مش مخفي (السجل بايت): %s"
+                        % (len(stale), F, " · ".join(stale[:6])))
 
     reasons = {}
     man = _manifest(root)
-    problems = []
     for k in sorted(hid):
+        if k not in rows:
+            continue
         r = rows[k]
         reason, src = r["reason"], r["src"]
         reasons[reason] = reasons.get(reason, 0) + 1
@@ -164,6 +170,10 @@ def gate_hidden(root):
                 problems.append("%s: بايتات الباك مختلفة عن المانيفست (%d ≠ %d)" % (k, man[path], size))
             if r["content"] != "no":
                 problems.append("%s: corpus-only ومحتواه مشحون — سبب غلط" % k)
+            # السبب المكتوب مش تحقق: لو الملف بقى في أصول الـAPK، «مفيش ملف» بقت كدبة
+            name = os.path.basename(path)
+            if os.path.isfile(os.path.join(root, ASSETS, "vol", "data", "oi_lz", name)):
+                problems.append("%s: corpus-only وملفه موجود في أصول الـAPK `%s` — السبب منقضي" % (k, name))
             continue
         if reason == "archive-only":
             m = ARCH.match(src)
@@ -175,7 +185,7 @@ def gate_hidden(root):
             if r["content"] != "no":
                 problems.append("%s: archive-only ومحتواه مشحون — سبب غلط" % k)
     if problems:
-        return False, "%d صف مخفي بسببه غلط أو ناقص: %s" % (len(problems), " · ".join(problems[:6]))
+        return False, "%d مشكلة: %s" % (len(problems), " · ".join(problems[:8]))
     detail = " · ".join("%s=%d" % (k, reasons[k]) for k in sorted(reasons))
     return True, "مخفي=%d · مسجّل=%d · %s · صفر بلا سبب" % (len(hid), len(rows), detail)
 

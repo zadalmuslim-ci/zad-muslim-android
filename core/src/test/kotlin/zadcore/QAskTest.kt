@@ -58,6 +58,30 @@ class QAskTest {
 
     private val index: AskIndex by lazy { AskData.build(Seed()) }
     private fun ask(q: String): AskAnswer = QAsk.ask(index, q)
+
+    /** كاناري: مسار مطلوب ومش مقروء لازم يتسجل باسمه في [AskIndex.sources] — قبل 2026-12-12 كان بيسكت. */
+    private class Hole(private val hole: String) : Reader {
+        private val inner = Seed()
+        override fun paths(): List<String> = inner.paths() + hole
+        override fun text(path: String): String? = if (path == hole) null else inner.text(path)
+        override fun catalog(): List<AskBook> = inner.catalog()
+    }
+
+    @Test fun aRequiredSourceThatCannotBeReadIsRecordedByName() {
+        val hole = "data/oi_lz/bidayan01.lzma"
+        val idx = AskData.build(Hole(hole))
+        assertTrue("المسار الناقص مش مسجل: " + idx.sources, idx.sources.contains("ناقص: " + hole))
+    }
+
+    @Test fun aMissingHadithFileIsRecordedByName() {
+        val hole = "had_muslim.js"
+        val idx = AskData.build(Hole(hole))
+        assertTrue("ملف الحديث الناقص مش مسجل: " + idx.sources, idx.sources.contains("ناقص: " + hole))
+    }
+
+    @Test fun aReadableSourceIsNotReportedMissing() {
+        assertEquals(0, AskData.build(Seed()).sources.count { it.startsWith("ناقص") })
+    }
     private fun refs(q: String): List<String> = ask(q).positions.map { it.ref }
 
     // ————————————————————————————— ١) عددي

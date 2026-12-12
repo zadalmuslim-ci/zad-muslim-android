@@ -151,7 +151,7 @@ object LibFastRows {
         val tocIds = HashSet<String>()
         // توسيع الاستعلام بمعجم المرادفات قبل البحث.
         val expanded = SearchAliases.expand(query)
-        val hits = try {
+        val hits =
                 BookSearch.search(index, expanded, limit = pool) { bk, ord ->
                 val t = resolve(bk, ord)?.paras?.joinToString("\n") ?: return@search null
                 // المقتطف بيتحسب بتطبيع كل كلمة في القسم (`BookSearch.snippet`)، فقسم ضخم = ذيل طويل.
@@ -163,9 +163,9 @@ object LibFastRows {
                 if (isToc(t)) tocIds.add(bk + "#" + ord)
                 if (t.length > SNIPPET_MAX_CHARS) t.substring(0, SNIPPET_MAX_CHARS) else t
             }
-        } catch (e: Throwable) {
-            return emptyList()
-        }
+        // 2026-12-12: كان هنا catch (e: Throwable) { return emptyList() } — فشل قراءة الفهرس كان
+        // بيتبلع ويرجع قايمة فاضية، والمسار (LibFastRoute.search) يبلّغ «index-empty» يعني «مفيش نتايج»
+        // بدل «الفهرس فشل». الاستثناء بيسيب هنا، والمسار بيسمّيه index-failed:<الاستثناء> ويشغّل البديل.
         if (hits.isEmpty()) return emptyList()
         // الترتيب النهائي: الدرجة ÷ ln(أقسام الكتاب + 2). كتاب بـ١٧٬٨٥٣ قسمًا بياخد عقوبة ~٩.٨،
         // وكتاب بـ٤ أقسام عقوبة ~١.٨ — فالكتاب الصغير اللي فيه تطابق حقيقي بيطلع فوق العملاق اللي

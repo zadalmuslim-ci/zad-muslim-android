@@ -627,7 +627,8 @@ fun BookCover(
                     fontSize = spx(sizeSp),
                     lineHeight = spx(sizeSp * 1.5f),
                     maxLines = 3,
-                    overflow = TextOverflow.Clip,
+                    // الأرضية بقت ١٢sp، فلو الكلمة متسعتش بنقصّها بعلامة، مش بنصغّر لـ٨.
+                    overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.Center,
                     onTextLayout = { layout ->
                         if (layout.hasVisualOverflow && sizeSp > DesignTokens.COVER_COMPACT_MIN_SP) {

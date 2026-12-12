@@ -97,6 +97,7 @@ fun ZadAdhanSection(
                                 if (silent) p.gold else p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA),
                                 RoundedCornerShape(SkinC.R.chip),
                             )
+                            .testTag("adhan_silent_" + pr.id)
                             .zadClickable(
                                 indication = LocalIndication.current,
                                 interactionSource = remember { MutableInteractionSource() },
@@ -129,6 +130,7 @@ fun ZadAdhanSection(
                                     if (on) p.gold else p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA),
                                     RoundedCornerShape(SkinC.R.chip),
                                 )
+                                .testTag("adhan_lead_" + pr.id + "_" + m)
                                 .zadClickable(
                                     indication = LocalIndication.current,
                                     interactionSource = remember { MutableInteractionSource() },
@@ -160,6 +162,7 @@ fun ZadAdhanSection(
                             Modifier
                                 .clip(RoundedCornerShape(SkinC.R.chip))
                                 .background(if (on) p.gold else p.surface)
+                                .testTag("adhan_voice_" + pr.id + "_" + v)
                                 .zadClickable(
                                     indication = LocalIndication.current,
                                     interactionSource = remember { MutableInteractionSource() },

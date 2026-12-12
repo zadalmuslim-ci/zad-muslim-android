@@ -132,7 +132,7 @@ class KMapLayersTest {
 
     @Test fun aSeerahPlaceNeverShowsANullAyah() {
         val seerah = KPlace("أوروك", 31.323375, 45.639052, "", "pleiades:912986", LAYER_SEERAH, "موقع أثري سومري.")
-        val line = placeLine(seerah)
+        val line = placeCardLine(seerah)
         assertFalse("مفيش «آية null»: $line", line.contains("null"))
         assertFalse("ومفيش «آية» أصلًا: $line", line.contains("آية"))
         assertTrue("وفيه الاسم", line.contains("أوروك"))

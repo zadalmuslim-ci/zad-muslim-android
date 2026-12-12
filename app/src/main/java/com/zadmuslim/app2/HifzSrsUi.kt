@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import zadcore.Hifz
 
@@ -109,6 +110,9 @@ fun HifzDueToday(
                             }
                             // توكن اللمس **بعد** الـclickable: قبله مساحة اللمس بتفضل أصغر من ٤٤.
                             .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
+                            // ٢٠٢٦-١٢-١٢: تاج فعل لكل زر — هارنس الزراير بيعدّد ويضغط بالاسم،
+                            // وزر بلا تاج = صفر دليل. الرقم فهرس الصف عشان يتدوّر عليه بالترتيب.
+                            .testTag("hifz_srs_" + (if (q >= Hifz.PASS) "done" else "forgot") + "_" + i)
                             .padding(horizontal = SkinC.S.g8),
                         contentAlignment = Alignment.Center,
                     ) {

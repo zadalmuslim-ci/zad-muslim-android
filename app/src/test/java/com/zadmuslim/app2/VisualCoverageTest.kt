@@ -58,6 +58,23 @@ class VisualCoverageTest {
         return bmp
     }
 
+    /**
+     * تاجات الشاشة من **شجرة السيمانتكس وقت الرن**، مش تقدير نصي على الملفات.
+     *
+     * ليه: العدّ الستاتيكي بيدوّر على `testTag("…")` في نص الكومبوزابل، فبيعجز عن أي تاج
+     * جاي من قيمة محسوبة أو من دالة مشتركة، وبيعدّ تاج الشاشة اللي جوه `if` كأنه ظاهر.
+     * الشجرة هي اللي المستخدم بيشوفه فعلًا، فهي المصدر.
+     */
+    private fun tagsOf(tree: String): List<String> =
+        Regex("TestTag = '([^']*)'").findAll(tree)
+            .map { it.groupValues[1].replace('\t', ' ').replace('\n', ' ') }
+            .filter { it.isNotBlank() }
+            .distinct().sorted().toList()
+
+    /** عمودان في آخر الصف: عدد التاجات وأسماؤها. في الآخر عشان أعمدة التصدير القديمة ما تتزحلقش. */
+    private fun StringBuilder.withTags(tags: List<String>): StringBuilder =
+        append('\t').append(tags.size).append('\t').append(tags.joinToString(",").take(300))
+
     @Test fun everyRegisteredScreenOpensAndRenders() {
         rule.waitUntil(180_000) { Data.ready.value || Data.loadFailed.value }
         // 2026-12-12: **التحميل مش الرسم.** لو المحتوى ما اتحمّلش، التست كان بيرمي قبل أي شاشة، والنتيجة
@@ -67,8 +84,8 @@ class VisualCoverageTest {
             val why = "ready=" + Data.ready.value + " loadFailed=" + Data.loadFailed.value +
                 " failedFiles=" + Data.failedFiles.value + " errors=" + ErrLog.snapshot().takeLast(3)
             val all = Registry.all()
-            val rows = StringBuilder("id\tstatus\tprobe\tpng\tcolors\tink\n")
-            for (def in all) rows.append(def.id).append("\tDATA_NOT_READY\tcontent load failed\t-\t-\t-\n")
+            val rows = StringBuilder("id\tstatus\tprobe\tpng\tcolors\tink\ttags\ttagnames\n")
+            for (def in all) rows.append(def.id).append("\tDATA_NOT_READY\tcontent load failed\t-\t-\t-\t-\t-\n")
             val f = TestPaths.out("screens/render/coverage.tsv")
             f.parentFile?.mkdirs()
             f.writeText(rows.toString())
@@ -90,7 +107,7 @@ class VisualCoverageTest {
         assertTrue("no registered screen (registry=" + all.size + ")", screens.isNotEmpty())
 
         val goldenDir = File("src/test/resources/golden")
-        val report = StringBuilder("id\tstatus\tprobe\tpng\tcolors\tink\n")
+        val report = StringBuilder("id\tstatus\tprobe\tpng\tcolors\tink\ttags\ttagnames\n")
         val notReached = ArrayList<String>()
         val inkless = ArrayList<String>()
         var reached = 0
@@ -108,7 +125,8 @@ class VisualCoverageTest {
                 val bmp = shot(root, out)
                 tree = rule.onRoot(useUnmergedTree = true).printToString()
                 report.append("home\tREACHED\t(default shell)\t").append(bmp.width).append('x').append(bmp.height)
-                    .append('\t').append(PixelProof.distinctColors(bmp)).append('\t').append(PixelProof.nonWhite(bmp)).append('\n')
+                    .append('\t').append(PixelProof.distinctColors(bmp)).append('\t').append(PixelProof.nonWhite(bmp))
+                    .withTags(tagsOf(tree)).append('\n')
                 if (record) out.copyTo(File(goldenDir, "home.png"), overwrite = true)
                 reached++
             } catch (e: Throwable) {
@@ -146,6 +164,7 @@ class VisualCoverageTest {
                 err = e.javaClass.simpleName + ": " + (e.message ?: "").take(120)
             }
             File(out.parentFile, def.id + ".txt").writeText(tree)
+            val tags = tagsOf(tree)
             val probe = try { def.probe() } catch (e: Throwable) { "" }
             val onScreen = tree.isNotBlank() && probe.isNotBlank() && tree.contains(probe)
             val status = when {
@@ -164,7 +183,8 @@ class VisualCoverageTest {
             report.append(def.id).append('\t').append(status)
                 .append('\t').append((if (err.isNotEmpty()) err else probe).replace('\t', ' ').replace('\n', ' ').take(90))
                 .append('\t').append(if (bmp != null) bmp.width.toString() + "x" + bmp.height else "-")
-                .append('\t').append(colors).append('\t').append(ink).append('\n')
+                .append('\t').append(colors).append('\t').append(ink)
+                .withTags(tags).append('\n')
             if (record && status == "REACHED" && bmp != null) {
                 val g = File(goldenDir, def.id + ".png")
                 g.parentFile?.mkdirs()

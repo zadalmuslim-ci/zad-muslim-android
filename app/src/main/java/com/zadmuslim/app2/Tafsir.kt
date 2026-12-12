@@ -70,7 +70,9 @@ object Tafsir {
         }
     }
 
-    fun text(id: String, surah: Int, ayah: Int): String? = book(id)?.map?.get("$surah:$ayah")
+    /** نص التفسير **كما بيتعرض**: قاعدة أقواس القرآن مطبّقة ([QuranQuoteDisplay]). الأصل المشحون ما بيتغيّرش. */
+    fun text(id: String, surah: Int, ayah: Int): String? =
+        book(id)?.map?.get("$surah:$ayah")?.let { QuranQuoteDisplay.apply(it) }
 
     /** رسالة واحدة للآية اللي ملهاش مدخل، عشان الشاشة والتست يقروا نفس النص. */
     const val NO_TAFSIR = "التفسير غير متاح لهذه الآية في هذا الإصدار"
@@ -86,7 +88,7 @@ object Tafsir {
     fun ayahs(id: String, surah: Int, count: Int): List<Pair<Int, String?>> {
         val b = book(id) ?: return emptyList()
         val out = ArrayList<Pair<Int, String?>>(count)
-        for (a in 1..count) out.add(a to b.map["$surah:$a"])
+        for (a in 1..count) out.add(a to b.map["$surah:$a"]?.let { QuranQuoteDisplay.apply(it) })
         return out
     }
 }

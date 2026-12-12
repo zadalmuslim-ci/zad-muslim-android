@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 
@@ -70,6 +71,8 @@ fun ZadReadingSection(
                 Box(
                     Modifier.weight(1f).heightIn(SkinC.S.touch).clip(RoundedCornerShape(SkinC.R.chip))
                         .background(if (on) p.gold else p.surface)
+                        // تاج لكل نوع: العنصر بيتداس، فلازم اسم يتداس عليه من التست.
+                        .testTag("read_kind_" + k.key)
                         .zadClickable {
                             kind = k
                             index = ReadingPrefs.index(k)
@@ -101,6 +104,7 @@ fun ZadReadingSection(
                             if (on) p.gold else p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA),
                             RoundedCornerShape(SkinC.R.chip),
                         )
+                        .testTag("read_size_" + i)
                         .zadClickable {
                             index = i
                             ReadingPrefs.setIndex(kind, i)
@@ -139,6 +143,7 @@ fun ZadReadingSection(
                             p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA),
                             RoundedCornerShape(SkinC.R.chip),
                         )
+                        .testTag("read_mode_" + m.id)
                         .zadClickable { DisplayModes.write(m); onChanged() },
                     contentAlignment = Alignment.Center,
                 ) {

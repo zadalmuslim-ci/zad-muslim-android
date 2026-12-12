@@ -10,7 +10,7 @@
 آخر موضع قراءة	Reader.savePos	app/src/main/java/com/zadmuslim/app2/ReaderSurface.kt::Reader.savePos	app/src/main/java/com/zadmuslim/app2/ReaderSurface.kt::initialFirstVisibleItemIndex = Reader.pos	wired	تلقائي مع التمرير
 البحث داخل السورة	AyahNav.search	-	-	queued	پاتش ayah_nav في طابور الدمج
 التلاوة الصوتية	_listen	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::"_listen"	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::"_listen"	partial	TTS موصول؛ صفر تسجيل قارئ — قرار المالك
-مشاركة الآية	cs_share	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt::shareText(ctx, id, body)	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt::onShare = { shareText(ctx, id, body) }	partial	بتشارك نص القسم/رابط التطبيق، مش آية بمرجعها
+مشاركة الآية	ayah_share_image	app/src/main/java/com/zadmuslim/app2/AyahCardGenerator.kt::fun render	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt::ayah_share_image	wired	بطاقة PNG من الآية نفسها بخط المصحف وإطاره، أوفلاين وبلا صلاحيات — الزرار في حوار الآية، والشاشة AyahShareScreen. مشاركة النص القديمة (`cs_share` في ReaderToolbar) لسه موجودة ومسمّاة باسمها
 الوضع الكبير	BigClearScreen	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bigclear"	app/src/main/java/com/zadmuslim/app2/SettingsV2.kt::BigClearPrefs.set	wired	مفتاح في الإعدادات + فتح تلقائي
 الفهرس الموضوعي	topics	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("topics"	app/src/main/java/com/zadmuslim/app2/HomeLayout.kt::fun homePages	wired	تايل على الرئيسية
 الانتقال برقم آية	AyahNav.goTo	-	-	queued	پاتش ayah_nav في طابور الدمج
@@ -152,7 +152,6 @@ OCR عربي	-	-	-	missing	صفر: مفيش OCR/Tesseract/MLKit في أي ملف
 كتالوج: b7Calc	b7Calc	-	-	unavailable	مسجّل في الكتالوج كـ`b7Calc` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
 كتالوج: b8MirathTree	b8MirathTree	-	-	unavailable	مسجّل في الكتالوج كـ`b8MirathTree` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
 كتالوج: b8Quote	b8Quote	-	-	unavailable	مسجّل في الكتالوج كـ`b8Quote` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
-كتالوج: bidaya	bidaya	-	-	unavailable	مسجّل في الكتالوج كـ`bidaya` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
 كتالوج: budget	budget	-	-	unavailable	مسجّل في الكتالوج كـ`budget` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
 كتالوج: budgetPlan	budgetPlan	-	-	unavailable	مسجّل في الكتالوج كـ`budgetPlan` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
 كتالوج: cards	cards	-	-	unavailable	مسجّل في الكتالوج كـ`cards` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)

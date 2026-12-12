@@ -1810,6 +1810,10 @@ def _plant_text(root, text):
 # 2026-12-12 (قرار المالك): بوابات مقيسة على الشجرة الحقيقية بس — إثبات إنها بتمسك عطل مش
 # موجود، والسبب مكتوب هنا وبيتطبع بالاسم في كل رن. مش N/A صامت ومش PASS.
 _REQUIRES_REAL_DATA = {
+    # 2026-12-12: G166 بقت بتتنفّذ فعلًا (كانت مسجّلة بعد نقطة الدخول) ⇒ أول قياس ليها على الشجرة
+    # المصنوعة طلع FAIL «settings.gradle مش مقروء — النطاق مجهول». والمصنوعة مالهاش settings.gradle
+    # ولا مصادر تنبيه، فالبوابة مالهاش حاجة تقيسها هناك. دليلها في سيلف تيست الموديول نفسه (٨ أعطال مزروعة).
+    "G166": "settings.gradle ومصادر التنبيه مش في الشجرة المصنوعة — دليلها: tools/gate/gate_notify_paths.py --selftest (٨ أعطال)",
     "G159": "Screens.kt في الشجرة المصنوعة ناقص — محتاجة الشجرة الحقيقية",
     "G94": "registry الأزرار + الشجرة الحقيقية", "G133": "tools/REMOVED.tsv", "G135": "tools/HIDDEN.tsv",
     "G143": "content_manifest.txt", "G146": "tools/SCREENDEF_BASELINE.txt", "G148": ".github/workflows",
@@ -8093,6 +8097,34 @@ CANARY["G171"] = ("__files__", [("tools/gate_qask.py",
     'حالة سليمة = نفس الرقمين.\n"""\nimport os\n\n\ndef gate_qask(root):\n    return True, "كاناري"\n')])
 
 
+# ---------------------------------------------------------------- G166: مسارات التنبيه محروسة وبتوصل للمستخدم
+# 2026-12-12: ستة مسارات كانت بتخرج مبكرًا لما الإذن مقفول، وواحد (`PreAdhanNotify.show`) بلا حارس أصلًا،
+# وولا واحد فيهم كان بيقول للمستخدم — يعني أذان وإقامة وتذكير جمعة بيتشالوا بصمت في تطبيق صلاة.
+# البوابة نفسها في `tools/gate/gate_notify_paths.py` (وفيها سيلف تيست بـ٨ أعطال مزروعة)، وهنا التسجيل بس.
+def _g166(root):
+    import importlib.util
+    here = os.path.dirname(os.path.abspath(__file__))
+    p = os.path.join(here, 'gate', 'gate_notify_paths.py')
+    spec = importlib.util.spec_from_file_location('g166_notify_paths', p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    verdict, rep = mod.check(root)
+    keep = [l for l in rep if l.startswith(('scope=', 'SITES:', 'GUARDED:', '  FAIL'))]
+    # 2026-12-12: على شجرة مفيهاش settings.gradle التقرير بيطلع بلا أي سطر من دول ⇒ البوابة كانت
+    # بترجّع FAIL **برسالة فاضية**. FAIL بلا سبب = نفس عيب PASS بلا إشارة: محدش يعرف يصلح إيه.
+    if not keep:
+        keep = [l for l in rep if l.strip()][:3] or ['مفيش تقرير من الأداة (verdict=%s)' % verdict]
+    return verdict == 'PASS', ' · '.join(keep)
+
+GATES.append(("G166", "كل مسار تنبيه محروس وبيوصل للمستخدم (٧ مسارات)", _g166))
+# الكاناري: module جديد بيبعت إشعار من غير حارس — نفس العيب اللي البوابة اتولدت عشانه.
+CANARY["G166"] = ("__files__", [
+    ("app/src/main/java/com/zadmuslim/app2/ZzCanaryNotify.kt",
+     'package com.zadmuslim.app2\n\nobject ZzCanaryNotify {\n'
+     '    fun go(nm: android.app.NotificationManager, n: android.app.Notification) {\n'
+     '        nm.notify(7, n)\n    }\n}\n'),
+])
+
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):
@@ -8107,26 +8139,3 @@ if __name__ == "__main__":
             _skip = {x.strip() for x in _a.split("=", 1)[1].split(",") if x.strip()}
     sys.exit(run(_args[0], _skip))
 
-# ---------------------------------------------------------------- G166: مسارات التنبيه محروسة وبتوصل للمستخدم
-# 2026-12-12: ستة مسارات كانت بتخرج مبكرًا لما الإذن مقفول، وواحد (`PreAdhanNotify.show`) بلا حارس أصلًا،
-# وولا واحد فيهم كان بيقول للمستخدم — يعني أذان وإقامة وتذكير جمعة بيتشالوا بصمت في تطبيق صلاة.
-# البوابة نفسها في `tools/gate/gate_notify_paths.py` (وفيها سيلف تيست بـ٨ أعطال مزروعة)، وهنا التسجيل بس.
-def _g166(root):
-    import importlib.util
-    here = os.path.dirname(os.path.abspath(__file__))
-    p = os.path.join(here, 'gate', 'gate_notify_paths.py')
-    spec = importlib.util.spec_from_file_location('g166_notify_paths', p)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    verdict, rep = mod.check(root)
-    keep = [l for l in rep if l.startswith(('scope=', 'SITES:', 'GUARDED:', '  FAIL'))]
-    return verdict == 'PASS', ' · '.join(keep)
-
-GATES.append(("G166", "كل مسار تنبيه محروس وبيوصل للمستخدم (٧ مسارات)", _g166))
-# الكاناري: module جديد بيبعت إشعار من غير حارس — نفس العيب اللي البوابة اتولدت عشانه.
-CANARY["G166"] = ("__files__", [
-    ("app/src/main/java/com/zadmuslim/app2/ZzCanaryNotify.kt",
-     'package com.zadmuslim.app2\n\nobject ZzCanaryNotify {\n'
-     '    fun go(nm: android.app.NotificationManager, n: android.app.Notification) {\n'
-     '        nm.notify(7, n)\n    }\n}\n'),
-])

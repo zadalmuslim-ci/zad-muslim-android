@@ -31,6 +31,12 @@ class ReviveSingleCallTest {
         return f.readText()
     }
 
+    /**
+     * عدّ **نداءات** المحرك `Revive.run(` بحد كلمة. العدّ النصي العادي بيلقط `CrashRevive.run(` كمان
+     * (السلسلة `Revive.run(` جوّاها)، فالبوابة كانت مستحيلة النجاح على كود سليم (مقيس 2026-12-12).
+     */
+    private fun countEngineCalls(hay: String): Int = Regex("(?<!Crash)Revive\\.run\\(").findAll(hay).count()
+
     private fun count(hay: String, needle: String): Int {
         var n = 0
         var i = hay.indexOf(needle)
@@ -48,7 +54,7 @@ class ReviveSingleCallTest {
     @Test fun mainActivityHasOneReviveCallAndNoSecondEngineCall() {
         val text = src("MainActivity.kt")
         assertEquals("MainActivity لازم ينادي CrashRevive.run مرة واحدة", 1, count(text, "CrashRevive.run("))
-        assertEquals("MainActivity ما بيناديش المحرك مباشرة — ده اللي عمل التنفيذ المزدوج", 0, count(text, "Revive.run("))
+        assertEquals("MainActivity ما بيناديش المحرك مباشرة — ده اللي عمل التنفيذ المزدوج", 0, countEngineCalls(text))
         assertEquals(
             "قائمة ملفات المستخدم بتيجي من RepairUi.userStateFiles، مش من DataStore.dir",
             0,
@@ -57,7 +63,7 @@ class ReviveSingleCallTest {
         // كاناري: البوابة بتمسك الرجوع لو حد رجّع النداء التاني.
         assertTrue(
             "الكاناري: الفاحص بيدّي نجاح على نص فيه النداء التاني",
-            count(text + "\nRevive.run(applicationContext, userData = userFiles)", "Revive.run(") == 1,
+            countEngineCalls(text + "\nRevive.run(applicationContext, userData = userFiles)") == 1,
         )
     }
 

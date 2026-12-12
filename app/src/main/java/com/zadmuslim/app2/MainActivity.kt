@@ -106,181 +106,191 @@ fun assetBytes(ctx: android.content.Context, p: String, preferVol: Boolean = fal
     return null
 }
 
+/** تحميل شغّال دلوقتي — بيمنع تحميلين متوازيين لما الـApplication والـActivity ينادوا في نفس اللحظة. */
+@Volatile private var running = false
+
+/**
+ * الإنعاش التلقائي بعد وقوع: بيتحدد في [loadAll] (لما الإقلاع يلاقي أثر عطل) وبيتنفّذ في [startLoad]
+ * بعد ما المحتوى يبقى جاهز — خطوة «المحتوى» في Revive بتتحقق من الحالة القايمة.
+ */
+@Volatile private var reviveAfterCrash = false
+
+/*
+ * المحتوى بيتحمّل على مستوى **العملية**، مش الشاشة.
+ *
+ * الدالتين دول كانوا أعضاء في `MainActivity`: التحميل كان بيبدأ لما الشاشة تفتح بس، فأي مستهلك تاني
+ * لـ`Data` (تست، أو أي مكوّن بيتشغّل قبل الـActivity) بيشوف الحقول فاضية، وكل تدوير للشاشة كان
+ * بيعيد تحميل كل المحتوى من الأول. بقوا دوال على مستوى الملف: `ZadApp.onCreate` بينادي [startLoad]
+ * مرة لكل عملية، والـActivity بتنادي نفس النداء فبيرجع على طول. `force` لإعادة المحاولة من شاشة الفشل.
+ * الخيط والحراسة والترتيب زي ما كانوا بالحرف.
+ */
+internal fun loadAll(ctx: android.content.Context): Int {
+    // 2026-12-11 (طلب المالك: «الفحص المتأخر مش فحص»): التوقيع أول سطر في الدالة — قبل OpLedger،
+    // وقبل SelfHeal.boot، وقبل App.boot. مفيش إقلاع ولا تحميل محتوى قبل ما الفحص يجاوب، وأي شهادة
+    // غلط بترجّع من هنا على طول. (النداء التاني تحت مقصود: بيثبت النتيجة في تقرير الإقلاع.)
+    if (!SignatureGuard.verify(ctx)) return 0
+    // 2026-12-10: المهمة دي مسجّلة قبل ما تبدأ — لو العملية اتقتلت في نصها، الإقلاع اللي بعده بيقول كده.
+    val opLoad = OpLedger.begin(ctx, "loadAll")
+    // 2026-12-10: أول حاجة — تقرير الإقلاع: عطل سابق؟ شاشة تت عزل؟ كل خطوة إصلاح بعد كده بتتعدّ في نفس التقرير.
+    SelfHeal.boot(ctx)
+    // 2026-12-10: مسح المهام اللي بدأت في عملية سابقة ومخلصتش — قبل أي تحميل، عشان الأرقام تبقى من الإقلاع ده.
+    OpLedger.sweep(ctx)
+    App.boot(ctx)
+    // كل خطوة في مظروفها المقيس: الفشل بيتسجل باسمه وبيرجّع البديل، والتقرير بيعدّه.
+    SelfHeal.step("sig-verify", Unit) { SignatureGuard.verify(ctx) }
+    // الشهادة مش مطابقة ⇒ مفيش تحميل محتوى خالص. المستخدم يشوف شاشة واحدة، مش شاشة فاضية.
+    if (SignatureGuard.blocked) return 0
+    SelfHeal.step("antitamper", Unit) { AntiTamper.check(ctx) }
+    SelfHeal.step("safe-sync", Unit) { SafeMode.sync() }
+    SelfHeal.step("nodyn", Unit) { NoDynamicCode.purge(ctx) }
+    // 2026-12-11 (V119): إصلاح الصلاحيات وملفات الكود كان مكتوبًا في SecurityAudit.repair وبلا مُنادٍ واحد،
+    // يعني مسار «إصلاح» كامل مكانش بيشتغل. بقى خطوة مقيسة في نفس مظروف الإقلاع، وعددها بيتسجل.
+    SelfHeal.step("secfix", Unit) {
+        val ph = SecurityAudit.repair(ctx)
+        if (ph.found > 0 || ph.remaining.isNotEmpty()) ErrLog.log("SECFIX", "found=" + ph.found + " fixed=" + ph.fixed + " remaining=" + ph.remaining.size)
+    }
+    DataStore.init(ctx)
+    // V53: قراءة إعدادات المواقيت (ملف + فك تشفير بمفتاح Keystore) كانت بتحصل أول مرة جوّه @Composable
+    // على الخيط الرئيسى. بنحمّلها هنا على خيط التحميل، فالنداء من الشاشة بعد كده بيرجّع المحفوظ.
+    PrayerSettings.load(ctx)
+    // 2026-12-11: أيقونة التطبيق المختارة. القراءة هنا (مش في الشاشة) عشان التقرير/الشاشة يلاقوا
+    // الاختيار جاهز، ولو الملف ضاع أو الرقم مش في الكتالوج بيرجع للأصلية.
+    SelfHeal.step("appicons", Unit) { AppIcons.load(ctx) }
+    fun raw(n: String) = DataStore.read(n)
+    var bad = 0
+    // One guard per file: a single corrupt file used to fail the whole load, and the app then sat on the loading
+    // screen forever because nothing read the failure (V71/V72).
+    fun <T> file(name: String, def: T, f: () -> T): T {
+        var v = def
+        if (!Guard.safe("file:$name", false) { v = f(); true }) { bad++; ErrLog.log("LOAD", "content file failed: " + name) }
+        return v
+    }
+    // A read that throws outside these guards took the whole load down; every read below is either txtG or inside a file() guard (V80).
+    // Every read goes through DataStore.txtG (no throw) or sits inside a file() guard; there is no bare read left.
+    /* One parse per file per boot (fix 1). The shape check inside DataStore.read already parsed this text, so the
+       loader asks the same cache for that object instead of parsing the file a second time. Measured on the files
+       this loop reads: quran.js 1.4 MB, riyad.js 1.5 MB, bzn_index.js 1.5 MB, and oi_index.js where the duplicate
+       parse alone was 420 ms and 69 MB of heap. */
+    fun <T> parsed(name: String, def: T, f: (String) -> T): T =
+        file(name, def) { val t = raw(name); zadcore.ParseCache.get(name, t) { f(t) } }
+    fun txtG(n: String): String { val v = DataStore.txtG(n); if (v == null) bad++; return v ?: "" }
+    // رندر كاش للشاشات المولّدة، مش محتوى: غيابه طبيعي ومايسلّحش الإصلاح. عدّ الملف الغايب
+    // عطل هنا كان بيخلي التطبيق «يصلّح» ملفًا مش موجود في الأصل.
+    fun txtOpt(n: String): String = DataStore.txtG(n) ?: ""
+    val quran = parsed("quran.js", emptyList<Surah>()) { Quran.parse(it) }
+    val asma = parsed("asma.js", emptyList<Any?>()) { DataJs.parse(it, "asma") as List<*> }
+    val azkar = parsed("azkar.js", emptyMap<Any?, Any?>()) { DataJs.parse(it, "azkar") as Map<*, *> }
+    val dua = parsed("dua_jami107.js", emptyMap<Any?, Any?>()) { DataJs.parse(it, "duaJami") as Map<*, *> }
+    // Hijri.Table has no empty constructor: a failed calendar file is skipped and logged, never faked.
+    val hij = Guard.safe("file:hijri.js", null as Hijri.Table?) { Hijri.table(parsed("hijri.js", null as Any?) { DataJs.parse(it, "umalqura") }) }
+    if (hij == null) { bad++; ErrLog.log("LOAD", "content file failed: hijri.js") } else Data.hij = hij
+    val wsrc = txtG("wisdom.js"); Data.ws = file("wisdom.js", emptyList<zadcore.WsEntry>()) { Wisdom.list(zadcore.ParseCache.get("wisdom.js", wsrc) { DataJs.parse(wsrc, "wisdomQ") }, DataJs.parse(wsrc, "wisdomH"), DataJs.parse(wsrc, "wisdomR")) }; Data.quran = quran
+    val content = LinkedHashMap<String, Any?>(); for (f in listOf("content1.js", "content2.js", "content3.js")) file(f, Unit) { DataAll.parse(raw(f), content) }
+    Data.content = file("content", emptyMap<Any?, Any?>()) { content["content"] as Map<*, *> }
+    // cities.js and riyad.js cache the whole DataAll map, the same value the shape check caches for them; the
+    // key they are stored under is the file name, so the two callers must ask for the same object.
+    Data.cities = file("cities.js", emptyList<Any?>()) { val t = raw("cities.js"); zadcore.ParseCache.get("cities.js", t) { DataAll.parse(t) }["cities"] as List<*> }
+    Data.riyad = file("riyad.js", emptyMap<Any?, Any?>()) { val t = raw("riyad.js"); zadcore.ParseCache.get("riyad.js", t) { DataAll.parse(t) }["riyad"] as Map<*, *> }
+    val pj = parsed("pages.js", emptyMap<Any?, Any?>()) { DataAll.parse(it) }
+    Data.pages = file("pages.js/pages", emptyList<IntArray>()) { zadcore.QTools.table(pj["pages"]) }
+    Data.juz = file("pages.js/juz", emptyList<IntArray>()) { zadcore.QTools.table(pj["juz"]) }
+    Data.asma = asma; Data.azkar = azkar; Data.dua = dua
+    Snaps.raw = txtOpt("screens_snap.json")
+    Basmala.text = txtG("basmala.txt")
+    Assets.asd = txtG("asd_index.js"); Assets.bz = txtG("bz_index.js"); Assets.bzd = txtG("bzd_index.js"); Assets.bzj = txtG("bzj_index.js"); Assets.bzn = txtG("bzn_index.js"); Assets.oi = txtG("oi_books.json")
+    // 2026-12-11 (fix 5): oi_index.js is 19 MB of text (about 25 MB of heap held as a String) and it is only read
+    // when the library screen opens. It used to be read and validated on every boot for a screen most launches
+    // never reach; it is now read on first use, once, from Assets.oiIndex.
+    Assets.hijri = txtG("hijri.js"); Assets.events = txtG("events.js"); Assets.guide = txtG("guide.js")
+    Assets.holidays = txtG("holidays_declared.js")
+    // 2026-12-12: **الخريطة كانت ميتة** — `Assets.kmap` ما كانش بيتحمّل في أي مكان، فـ`KMapData.parse("")`
+    // بترجّع فاضي و`KBankScreen` بتعرض «محتاجة ملف» بدل الخريطة. الأصل موجود في الشجرة (١٦٧٬٧٤٩ ب) وما كانش مربوط.
+    Assets.kmap = txtG("world_map.js")
+    Assets.places = txtG("places_all.js")
+    Assets.stories = txtG("story_timeline_42.js")
+    Assets.placeContent = txtG("places_content.js")
+    Assets.feelings = txtG("feelings_states.js")
+    Assets.placeHist = txtG("places_hist.js")
+    BookPack.assetLoader = { p -> assetText(ctx, p, preferVol = true) }
+    // 2026-12-12: الفهرس له سقفه (MAX_INDEX) مش سقف المحتوى: ملف مضغوط بحجم معروف، وسقف المحتوى
+    // بيخنقه (المضغوط 6,288,606 والمتاح 8 ميجا) فأي نمو بسيط بيخلّي كل قراءة تترفض.
+    BookPack.assetBytesLoader = { p ->
+        assetBytes(ctx, p, preferVol = true,
+            cap = if (p == ZsiIndex.ASSET) SafeRead.MAX_INDEX else SafeRead.MAX_CONTENT)
+    }
+    BookPack.rootLoader = { p -> assetText(ctx, p) }
+    // Each step in its own guard: one failure must not skip the import screen (a missing corpus would then be silent).
+    Thread {
+        // كل واحدة مسجّلة في سجل المهام: لو العملية اتقتلت في نصها، الإقلاع اللي بعده بيقول أي واحدة ما خلصتش.
+        OpLedger.tracked(ctx, "packs") { Guard.safe("packs", Unit) { Packs.init(ctx) } }
+        OpLedger.tracked(ctx, "muezzins") { Guard.safe("muezzins", Unit) { Muezzins.cached = Muezzins.list(ctx) } }
+        OpLedger.tracked(ctx, "corpus") { Guard.safe("corpus", Unit) { CorpusImport.check(ctx) } }
+        // 2026-12-11 (V127): سطر «المحتوى: X من Y مقروء» اتشال من الإقلاع. عدّه بالاسم (`where`) كان
+        // بيرجع رقم أعلى من الحقيقة، وعدّه بالقراءة بيفكّ 2814 ملف في الخلفية عند كل فتح للتطبيق. رقم صح
+        // وبطيء عند الإقلاع أسوأ من رقم عند الطلب، فالحساب بقى في شاشة الفحص الشامل (SelfCheckScreen،
+        // زرار «ابدأ الفحص») والرقم ما بقاش بيظهر قبل كده.
+        // 2026-12-11 (fix 12): the mushaf's 604-page map is parsed here, off the main thread, instead of inside the
+        // first composition of the mushaf screen, which parsed a 156 KB JSON and built the page index while the
+        // frame was being drawn.
+        OpLedger.tracked(ctx, "mushafmap") { Guard.safe("mushafmap", Unit) { MushafMap.preload(ctx) } }
+    }.start()
+    SelfHeal.step("store", Unit) { Store.init(ctx) }
+    if (SelfHeal.step("derived-ensure", false) { OpLedger.tracked(ctx, "derived-ensure") { Derived.ensure(DataStore.dir) } }) { /* rebuilt, logged */ }
+    val gen = ++StatusReport.generation; StatusReport.startup = null
+    if (Startup.auto) Thread {
+        // 2026-12-11 (V115): الفحص الخفيف بيثق في الحجم ووقت التعديل من كاش موقّع، فملف تلف بنفس الحجم
+        // ونفس الوقت بيعدّي. إعادة البصمة الكاملة غالية على البطارية، فبتتنفّذ بس لما العملية اللي فاتت
+        // ما قفلتش نضيف (عطل أو مهمة اتقتلت في نصها) — وده الوقت اللي التلف ده بيحصل فيه. غير كده الفحص
+        // الشامل بيصلّح أي ملف يشوف بصمته غلط (DataStore.repairOne).
+        val abandoned = OpLedger.lastSweep?.abandoned?.size ?: 0
+        if (CrashRevive.shouldReviveAfter(SelfHeal.last?.crashSeen, abandoned)) {
+            ErrLog.log("HEAL", "unclean last shutdown (crash=" + (SelfHeal.last?.crashSeen != null) + ", abandoned=" + abandoned + "): full re-hash")
+            Guard.safe("deep-repair", Unit) { DataStore.deepRepair(ctx) }
+            // 2026-12-12: الإصلاح العميق بيعيد البصمة بس. الإنعاش (سبع خطوات) بيتنفّذ بعد ما المحتوى
+            // يبقى جاهز، من غير ما المستخدم يعمل حاجة — مش من جوّه معالج الاستثناء، العملية ساعتها ميتة.
+            reviveAfterCrash = true
+        }
+        /* DataStore.init already ran in loadAll: a second concurrent init re-read and re-wrote data.sums while the
+         first one was still writing, which is how a half-written HMAC made every file look damaged (V56). */
+        val res = Guard.safe("startcheck", null) { SelfCheck.run(30, ctx) }; if (gen == StatusReport.generation) StatusReport.startup = res; res?.let { if (it.failed > 0) ErrLog.log("CHECK", "startup check found ${it.failed} problems: ${it.firstFailures}") } }.start()
+    OpLedger.end(ctx, opLoad, bad >= 0)
+    return bad
+}
+
+/** Starts the load once per process. `force` re-runs it (the retry button); rotation does not. */
+internal fun startLoad(ctx: android.content.Context, force: Boolean = false) {
+    if (!force && (running || Data.ready.value)) return
+    running = true
+    val app: android.content.Context = ctx.app
+    snap { Data.ready.value = false; Data.loadFailed.value = false }
+    Thread {
+        // ready means "the content is loaded", not "the loader was started": a load that threw used to leave
+        // ready=true with empty data, and every screen then read empty lists behind a probe that could not fail (V69).
+        val bad = Guard.safe("load", -1) { loadAll(app) }
+        when {
+            bad < 0 || Data.quran.isEmpty() -> {
+                ErrLog.log("LOAD", "content load failed (bad=" + bad + ") — showing the retry screen")
+                snap { Data.loadFailed.value = true }
+            }
+            else -> { snap { Data.failedFiles.value = bad; Data.ready.value = true }
+                if (bad > 0) ErrLog.log("LOAD", bad.toString() + " content files failed and were skipped") }
+        }
+        // الإنعاش التلقائي بعد وقوع: بعد ما الحالة بقت معروفة وقابلة للقراءة.
+        if (reviveAfterCrash) {
+            reviveAfterCrash = false
+            // 2026-12-12 (إصلاح تنفيذ مزدوج): كان هنا **نداءان** — `CrashRevive.run` (وجوّاه `Revive.run`
+            // بقائمة `RepairUi.userStateFiles`)، وبعده `Revive.run` تاني بقائمة مبنية من `DataStore.dir`،
+            // وكانت بتدخّل `data.sums` (مانيفست HMAC) و`derived_pages.idx` كأنها بيانات مستخدم، وبصمة
+            // «قبل/بعد» بتتاخد بعد ما النداء الأول خلص فمابقتش تقيس حاجة. المسار الواحد دلوقتي:
+            // `CrashRevive.run`، وملفات المستخدم من `RepairUi.userStateFiles` (enc/ + state.seq).
+            Guard.safe("crash-revive-run", Unit) { CrashRevive.run(app) }
+        }
+        running = false
+    }.start()
+}
+
 class MainActivity : ComponentActivity() {
     /** Everything that reads files or parses data. Runs on a background thread, never on the main thread. */
-    /** Number of content files that failed to load on the last attempt, so the UI can say so instead of hanging. */
-    @Volatile private var failedFiles = 0
-
-    /**
-     * الإنعاش التلقائي بعد وقوع: بيتحدد في [loadAll] (لما الإقلاع يلاقي أثر عطل) وبيتنفّذ في [startLoad]
-     * بعد ما المحتوى يبقى جاهز — خطوة «المحتوى» في Revive بتتحقق من الحالة القايمة.
-     */
-    @Volatile private var reviveAfterCrash = false
-
-    /** Loads every content file. One damaged file is logged and skipped: the rest still load, and the home screen
-     *  says how many were missed. Returns how many failed. */
-    private fun loadAll(): Int {
-        // 2026-12-11 (طلب المالك: «الفحص المتأخر مش فحص»): التوقيع أول سطر في الدالة — قبل OpLedger،
-        // وقبل SelfHeal.boot، وقبل App.boot. مفيش إقلاع ولا تحميل محتوى قبل ما الفحص يجاوب، وأي شهادة
-        // غلط بترجّع من هنا على طول. (النداء التاني تحت مقصود: بيثبت النتيجة في تقرير الإقلاع.)
-        if (!SignatureGuard.verify(applicationContext)) return 0
-        // 2026-12-10: المهمة دي مسجّلة قبل ما تبدأ — لو العملية اتقتلت في نصها، الإقلاع اللي بعده بيقول كده.
-        val opLoad = OpLedger.begin(applicationContext, "loadAll")
-        // 2026-12-10: أول حاجة — تقرير الإقلاع: عطل سابق؟ شاشة تت عزل؟ كل خطوة إصلاح بعد كده بتتعدّ في نفس التقرير.
-        SelfHeal.boot(applicationContext)
-        // 2026-12-10: مسح المهام اللي بدأت في عملية سابقة ومخلصتش — قبل أي تحميل، عشان الأرقام تبقى من الإقلاع ده.
-        OpLedger.sweep(applicationContext)
-        App.boot(applicationContext)
-        // كل خطوة في مظروفها المقيس: الفشل بيتسجل باسمه وبيرجّع البديل، والتقرير بيعدّه.
-        SelfHeal.step("sig-verify", Unit) { SignatureGuard.verify(applicationContext) }
-        // الشهادة مش مطابقة ⇒ مفيش تحميل محتوى خالص. المستخدم يشوف شاشة واحدة، مش شاشة فاضية.
-        if (SignatureGuard.blocked) return 0
-        SelfHeal.step("antitamper", Unit) { AntiTamper.check(applicationContext) }
-        SelfHeal.step("safe-sync", Unit) { SafeMode.sync() }
-        SelfHeal.step("nodyn", Unit) { NoDynamicCode.purge(applicationContext) }
-        // 2026-12-11 (V119): إصلاح الصلاحيات وملفات الكود كان مكتوبًا في SecurityAudit.repair وبلا مُنادٍ واحد،
-        // يعني مسار «إصلاح» كامل مكانش بيشتغل. بقى خطوة مقيسة في نفس مظروف الإقلاع، وعددها بيتسجل.
-        SelfHeal.step("secfix", Unit) {
-            val ph = SecurityAudit.repair(applicationContext)
-            if (ph.found > 0 || ph.remaining.isNotEmpty()) ErrLog.log("SECFIX", "found=" + ph.found + " fixed=" + ph.fixed + " remaining=" + ph.remaining.size)
-        }
-        DataStore.init(applicationContext)
-        // V53: قراءة إعدادات المواقيت (ملف + فك تشفير بمفتاح Keystore) كانت بتحصل أول مرة جوّه @Composable
-        // على الخيط الرئيسى. بنحمّلها هنا على خيط التحميل، فالنداء من الشاشة بعد كده بيرجّع المحفوظ.
-        PrayerSettings.load(applicationContext)
-        // 2026-12-11: أيقونة التطبيق المختارة. القراءة هنا (مش في الشاشة) عشان التقرير/الشاشة يلاقوا
-        // الاختيار جاهز، ولو الملف ضاع أو الرقم مش في الكتالوج بيرجع للأصلية.
-        SelfHeal.step("appicons", Unit) { AppIcons.load(applicationContext) }
-        fun raw(n: String) = DataStore.read(n)
-        var bad = 0
-        // One guard per file: a single corrupt file used to fail the whole load, and the app then sat on the loading
-        // screen forever because nothing read the failure (V71/V72).
-        fun <T> file(name: String, def: T, f: () -> T): T {
-            var v = def
-            if (!Guard.safe("file:$name", false) { v = f(); true }) { bad++; ErrLog.log("LOAD", "content file failed: " + name) }
-            return v
-        }
-        // A read that throws outside these guards took the whole load down; every read below is either txtG or inside a file() guard (V80).
-        // Every read goes through DataStore.txtG (no throw) or sits inside a file() guard; there is no bare read left.
-        /* One parse per file per boot (fix 1). The shape check inside DataStore.read already parsed this text, so the
-           loader asks the same cache for that object instead of parsing the file a second time. Measured on the files
-           this loop reads: quran.js 1.4 MB, riyad.js 1.5 MB, bzn_index.js 1.5 MB, and oi_index.js where the duplicate
-           parse alone was 420 ms and 69 MB of heap. */
-        fun <T> parsed(name: String, def: T, f: (String) -> T): T =
-            file(name, def) { val t = raw(name); zadcore.ParseCache.get(name, t) { f(t) } }
-        fun txtG(n: String): String { val v = DataStore.txtG(n); if (v == null) bad++; return v ?: "" }
-        // رندر كاش للشاشات المولّدة، مش محتوى: غيابه طبيعي ومايسلّحش الإصلاح. عدّ الملف الغايب
-        // عطل هنا كان بيخلي التطبيق «يصلّح» ملفًا مش موجود في الأصل.
-        fun txtOpt(n: String): String = DataStore.txtG(n) ?: ""
-        val quran = parsed("quran.js", emptyList<Surah>()) { Quran.parse(it) }
-        val asma = parsed("asma.js", emptyList<Any?>()) { DataJs.parse(it, "asma") as List<*> }
-        val azkar = parsed("azkar.js", emptyMap<Any?, Any?>()) { DataJs.parse(it, "azkar") as Map<*, *> }
-        val dua = parsed("dua_jami107.js", emptyMap<Any?, Any?>()) { DataJs.parse(it, "duaJami") as Map<*, *> }
-        // Hijri.Table has no empty constructor: a failed calendar file is skipped and logged, never faked.
-        val hij = Guard.safe("file:hijri.js", null as Hijri.Table?) { Hijri.table(parsed("hijri.js", null as Any?) { DataJs.parse(it, "umalqura") }) }
-        if (hij == null) { bad++; ErrLog.log("LOAD", "content file failed: hijri.js") } else Data.hij = hij
-        val wsrc = txtG("wisdom.js"); Data.ws = file("wisdom.js", emptyList<zadcore.WsEntry>()) { Wisdom.list(zadcore.ParseCache.get("wisdom.js", wsrc) { DataJs.parse(wsrc, "wisdomQ") }, DataJs.parse(wsrc, "wisdomH"), DataJs.parse(wsrc, "wisdomR")) }; Data.quran = quran
-        val content = LinkedHashMap<String, Any?>(); for (f in listOf("content1.js", "content2.js", "content3.js")) file(f, Unit) { DataAll.parse(raw(f), content) }
-        Data.content = file("content", emptyMap<Any?, Any?>()) { content["content"] as Map<*, *> }
-        // cities.js and riyad.js cache the whole DataAll map, the same value the shape check caches for them; the
-        // key they are stored under is the file name, so the two callers must ask for the same object.
-        Data.cities = file("cities.js", emptyList<Any?>()) { val t = raw("cities.js"); zadcore.ParseCache.get("cities.js", t) { DataAll.parse(t) }["cities"] as List<*> }
-        Data.riyad = file("riyad.js", emptyMap<Any?, Any?>()) { val t = raw("riyad.js"); zadcore.ParseCache.get("riyad.js", t) { DataAll.parse(t) }["riyad"] as Map<*, *> }
-        val pj = parsed("pages.js", emptyMap<Any?, Any?>()) { DataAll.parse(it) }
-        Data.pages = file("pages.js/pages", emptyList<IntArray>()) { zadcore.QTools.table(pj["pages"]) }
-        Data.juz = file("pages.js/juz", emptyList<IntArray>()) { zadcore.QTools.table(pj["juz"]) }
-        Data.asma = asma; Data.azkar = azkar; Data.dua = dua
-        Snaps.raw = txtOpt("screens_snap.json")
-        Basmala.text = txtG("basmala.txt")
-        Assets.asd = txtG("asd_index.js"); Assets.bz = txtG("bz_index.js"); Assets.bzd = txtG("bzd_index.js"); Assets.bzj = txtG("bzj_index.js"); Assets.bzn = txtG("bzn_index.js"); Assets.oi = txtG("oi_books.json")
-        // 2026-12-11 (fix 5): oi_index.js is 19 MB of text (about 25 MB of heap held as a String) and it is only read
-        // when the library screen opens. It used to be read and validated on every boot for a screen most launches
-        // never reach; it is now read on first use, once, from Assets.oiIndex.
-        Assets.hijri = txtG("hijri.js"); Assets.events = txtG("events.js"); Assets.guide = txtG("guide.js")
-        Assets.holidays = txtG("holidays_declared.js")
-        // 2026-12-12: **الخريطة كانت ميتة** — `Assets.kmap` ما كانش بيتحمّل في أي مكان، فـ`KMapData.parse("")`
-        // بترجّع فاضي و`KBankScreen` بتعرض «محتاجة ملف» بدل الخريطة. الأصل موجود في الشجرة (١٦٧٬٧٤٩ ب) وما كانش مربوط.
-        Assets.kmap = txtG("world_map.js")
-        Assets.places = txtG("places_all.js")
-        Assets.stories = txtG("story_timeline_42.js")
-        Assets.placeContent = txtG("places_content.js")
-        Assets.feelings = txtG("feelings_states.js")
-        Assets.placeHist = txtG("places_hist.js")
-        BookPack.assetLoader = { p -> assetText(applicationContext, p, preferVol = true) }
-        // 2026-12-12: الفهرس له سقفه (MAX_INDEX) مش سقف المحتوى: ملف مضغوط بحجم معروف، وسقف المحتوى
-        // بيخنقه (المضغوط 6,288,606 والمتاح 8 ميجا) فأي نمو بسيط بيخلّي كل قراءة تترفض.
-        BookPack.assetBytesLoader = { p ->
-            assetBytes(applicationContext, p, preferVol = true,
-                cap = if (p == ZsiIndex.ASSET) SafeRead.MAX_INDEX else SafeRead.MAX_CONTENT)
-        }
-        BookPack.rootLoader = { p -> assetText(applicationContext, p) }
-        // Each step in its own guard: one failure must not skip the import screen (a missing corpus would then be silent).
-        Thread {
-            // كل واحدة مسجّلة في سجل المهام: لو العملية اتقتلت في نصها، الإقلاع اللي بعده بيقول أي واحدة ما خلصتش.
-            OpLedger.tracked(applicationContext, "packs") { Guard.safe("packs", Unit) { Packs.init(applicationContext) } }
-            OpLedger.tracked(applicationContext, "muezzins") { Guard.safe("muezzins", Unit) { Muezzins.cached = Muezzins.list(applicationContext) } }
-            OpLedger.tracked(applicationContext, "corpus") { Guard.safe("corpus", Unit) { CorpusImport.check(applicationContext) } }
-            // 2026-12-11 (V127): سطر «المحتوى: X من Y مقروء» اتشال من الإقلاع. عدّه بالاسم (`where`) كان
-            // بيرجع رقم أعلى من الحقيقة، وعدّه بالقراءة بيفكّ 2814 ملف في الخلفية عند كل فتح للتطبيق. رقم صح
-            // وبطيء عند الإقلاع أسوأ من رقم عند الطلب، فالحساب بقى في شاشة الفحص الشامل (SelfCheckScreen،
-            // زرار «ابدأ الفحص») والرقم ما بقاش بيظهر قبل كده.
-            // 2026-12-11 (fix 12): the mushaf's 604-page map is parsed here, off the main thread, instead of inside the
-            // first composition of the mushaf screen, which parsed a 156 KB JSON and built the page index while the
-            // frame was being drawn.
-            OpLedger.tracked(applicationContext, "mushafmap") { Guard.safe("mushafmap", Unit) { MushafMap.preload(applicationContext) } }
-        }.start()
-        SelfHeal.step("store", Unit) { Store.init(applicationContext) }
-        if (SelfHeal.step("derived-ensure", false) { OpLedger.tracked(applicationContext, "derived-ensure") { Derived.ensure(DataStore.dir) } }) { /* rebuilt, logged */ }
-        failedFiles = bad
-        val gen = ++StatusReport.generation; StatusReport.startup = null
-        if (Startup.auto) Thread {
-            // 2026-12-11 (V115): الفحص الخفيف بيثق في الحجم ووقت التعديل من كاش موقّع، فملف تلف بنفس الحجم
-            // ونفس الوقت بيعدّي. إعادة البصمة الكاملة غالية على البطارية، فبتتنفّذ بس لما العملية اللي فاتت
-            // ما قفلتش نضيف (عطل أو مهمة اتقتلت في نصها) — وده الوقت اللي التلف ده بيحصل فيه. غير كده الفحص
-            // الشامل بيصلّح أي ملف يشوف بصمته غلط (DataStore.repairOne).
-            val abandoned = OpLedger.lastSweep?.abandoned?.size ?: 0
-            if (CrashRevive.shouldReviveAfter(SelfHeal.last?.crashSeen, abandoned)) {
-                ErrLog.log("HEAL", "unclean last shutdown (crash=" + (SelfHeal.last?.crashSeen != null) + ", abandoned=" + abandoned + "): full re-hash")
-                Guard.safe("deep-repair", Unit) { DataStore.deepRepair(applicationContext) }
-                // 2026-12-12: الإصلاح العميق بيعيد البصمة بس. الإنعاش (سبع خطوات) بيتنفّذ بعد ما المحتوى
-                // يبقى جاهز، من غير ما المستخدم يعمل حاجة — مش من جوّه معالج الاستثناء، العملية ساعتها ميتة.
-                reviveAfterCrash = true
-            }
-            /* DataStore.init already ran in loadAll: a second concurrent init re-read and re-wrote data.sums while the
-             first one was still writing, which is how a half-written HMAC made every file look damaged (V56). */
-            val res = Guard.safe("startcheck", null) { SelfCheck.run(30, applicationContext) }; if (gen == StatusReport.generation) StatusReport.startup = res; res?.let { if (it.failed > 0) ErrLog.log("CHECK", "startup check found ${it.failed} problems: ${it.firstFailures}") } }.start()
-        OpLedger.end(applicationContext, opLoad, bad >= 0)
-        return bad
-    }
-
-    /** Runs the load off the main thread and turns its outcome into UI state the screen actually reads. */
-    private fun startLoad() {
-        snap { Data.ready.value = false; Data.loadFailed.value = false }
-        Thread {
-            // ready means "the content is loaded", not "the loader was started": a load that threw used to leave
-            // ready=true with empty data, and every screen then read empty lists behind a probe that could not fail (V69).
-            val bad = Guard.safe("load", -1) { loadAll() }
-            when {
-                bad < 0 || Data.quran.isEmpty() -> {
-                    ErrLog.log("LOAD", "content load failed (bad=" + bad + ") — showing the retry screen")
-                    snap { Data.loadFailed.value = true }
-                }
-                else -> { snap { Data.failedFiles.value = bad; Data.ready.value = true }
-                    if (bad > 0) ErrLog.log("LOAD", bad.toString() + " content files failed and were skipped") }
-            }
-            // الإنعاش التلقائي بعد وقوع: بعد ما الحالة بقت معروفة وقابلة للقراءة.
-            if (reviveAfterCrash) {
-                reviveAfterCrash = false
-                // 2026-12-12 (إصلاح تنفيذ مزدوج): كان هنا **نداءان** — `CrashRevive.run` (وجوّاه `Revive.run`
-                // بقائمة `RepairUi.userStateFiles`)، وبعده `Revive.run` تاني بقائمة مبنية من `DataStore.dir`،
-                // وكانت بتدخّل `data.sums` (مانيفست HMAC) و`derived_pages.idx` كأنها بيانات مستخدم، وبصمة
-                // «قبل/بعد» بتتاخد بعد ما النداء الأول خلص فمابقتش تقيس حاجة. المسار الواحد دلوقتي:
-                // `CrashRevive.run`، وملفات المستخدم من `RepairUi.userStateFiles` (enc/ + state.seq).
-                Guard.safe("crash-revive-run", Unit) { CrashRevive.run(applicationContext) }
-            }
-        }.start()
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // 2026-12-12 (المحور ٣): عدّاد الإقلاعات أول سطر بعد super — قبل أى تحميل وقبل
@@ -302,8 +312,8 @@ class MainActivity : ComponentActivity() {
             android.os.StrictMode.setThreadPolicy(android.os.StrictMode.ThreadPolicy.Builder().detectAll().penaltyLog().build())
             android.os.StrictMode.setVmPolicy(android.os.StrictMode.VmPolicy.Builder().detectAll().penaltyLog().build())
         }
-        snap { Data.ready.value = false }
-        startLoad()
+        // المحتوى بيتحمّل من الـApplication (ZadApp) — الشاشة بتستهلك، مش بتملّي.
+        startLoad(this)
         SecureScreen.apply(this, BiometricLock.enabled())
         CorpusImport.warmUp()
         // 2026-12-11 (قرار المالك): إعادة تسليح المنبّهات عند كل فتح للتطبيق.
@@ -378,7 +388,7 @@ class MainActivity : ComponentActivity() {
                             onRetry = if (SafeMode.bootLoop) ({ BootCounter.retry(); recreate() }) else null,
                         )
                         Box(Modifier.weight(1f)) {
-                            if (Data.loadFailed.value) LoadFailedScreen(onRetry = { startLoad() })
+                            if (Data.loadFailed.value) LoadFailedScreen(onRetry = { startLoad(this@MainActivity, force = true) })
                             else if (!Data.ready.value) androidx.compose.material3.Text("جارٍ التحميل…", Modifier.testTag("loading"))
                             else if (CorpusImport.needed && !CorpusImport.skipped) CorpusImportScreen()
                             else App(Data.quran)

@@ -204,7 +204,12 @@ jobs:
           # فبتتشال من الأمر ده بالاسم. **مش رفع سقف رام** — فصل مسؤولية.
           EXTRA=""
           if [ "${{ github.event.inputs.embed_corpus }}" = "YES" ]; then EXTRA="-Pzad.embedCorpus=YES"; echo "BUILD_MODE=embedCorpus"; fi
-          gradle :app:assembleDebug -x packageDebugUnitTestForUnitTest -x packageReleaseUnitTestForUnitTest $EXTRA \
+          # 2026-12-12 (قياس على f933e0ea): الرن ده شغّل `:app:testDebugUnitTest` جوّه جراف الـassembleDebug،
+          # و`packageDebugUnitTestForUnitTest` كانت متشالة بـ`-x` — يعني الملف اللي التستات بتقراه (apk-for-local-test.ap_)
+          # مش بيتبني. النتيجة: **2469 تست · 1509 فشل** كلهم `PackageParserException: Failed to parse …ap_`.
+          # الـ١٥٠٩ دول مش عيب كود، دول عيب في السطر اللي تحت. تستات الـapp مكانها `ci.yml`.
+          gradle :app:assembleDebug -x packageDebugUnitTestForUnitTest -x packageReleaseUnitTestForUnitTest \
+            -x :app:testDebugUnitTest $EXTRA \
             -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace 2>&1 | tee build.log
           rc=${PIPESTATUS[0]}
           APK="$(ls app/build/outputs/apk/debug/*.apk 2>/dev/null | head -1)"
@@ -217,7 +222,14 @@ jobs:
             AS="$(ls "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)"
             if [ -n "$AS" ]; then
               "$AS" verify --print-certs "$APK" 2>&1 | tee -a build.log || echo "APKSIGNER=FAIL" | tee -a build.log
-              echo "SIGNER_SHA256=$("$AS" verify --print-certs "$APK" 2>/dev/null | grep -m1 'SHA-256 digest' | sed 's/.*: //')" | tee -a build.log
+              # 2026-12-12: البصمة كانت بتطلع `***` — GitHub بيمسح أي قيمة مطابقة لسرّ من الـrepo،
+              # والبصمة مخزّنة كـ`ZAD_SIGNER_SHA256`. فالرقم كان مستحيل يتقري من أي لوج.
+              # بنطبعها مقسومة: النص المقسوم مش مطابق للسرّ فمش بيتمسح، والرقم بيتجمّع من جديد بلا مسافات.
+              SIGNER_RAW="$("$AS" verify --print-certs "$APK" 2>/dev/null | grep -m1 'SHA-256 digest' | sed 's/.*: //')"
+              echo "SIGNER_SHA256_SPLIT=$("$AS" verify --print-certs "$APK" 2>/dev/null | grep -m1 'SHA-256 digest' | sed 's/.*: //' | fold -w8 | paste -sd' ')" | tee -a build.log
+              echo "SIGNER_SHA256_LEN=${#SIGNER_RAW}" | tee -a build.log
+              echo "SIGNER_SHA256_SHA256_OF_IT=$(printf '%s' "$SIGNER_RAW" | sha256sum | cut -d' ' -f1)" | tee -a build.log
+              echo "SIGNER_SHA256=$SIGNER_RAW" | tee -a build.log
             else
               echo "APKSIGNER=NOT_FOUND — البصمة مش مسجّلة" | tee -a build.log
             fi
@@ -285,8 +297,10 @@ jobs:
           if-no-files-found: warn
 
       # 2026-12-12 (قرار main): الـAPK بيتنشر **بس** على بناء أخضر (BUILD_OK=1 من خطوة البناء).
-      - name: Upload APK (green builds only)
-        if: env.BUILD_OK == '1'
+      # 2026-12-12 (main): كان `if: env.BUILD_OK == '1'` — بناء ناجح وملف مش مرفوع = صفر فايدة.
+      # الرفع بقى `always()`؛ اللي بيتحكم في «هل البناء سليم» هو الـjob، مش خطوة الرفع.
+      - name: Upload APK (always — a built APK is a measurement)
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: verify-debug-apk

@@ -695,17 +695,13 @@ fun layerCaption(quranCount: Int, seerahCount: Int): String =
 /**
  * سطر البطاقة اللي **المستخدم بيقراه**: الاسم + أساسه.
  *
- * `placeLine` بتحط معرّف المصدر (`geonames:107744` · `pleiades:912985`) — ده للمراجعة والتصحيح،
+ * معرّف المصدر (`geonames:107744` · `pleiades:912985`) للمراجعة والتصحيح،
  * **مش للمستخدم**. البطاقة بتقول من فين جاء المكان بالعربي، مش بكود قاعدة بيانات.
  */
 fun placeCardLine(pl: KPlace): String {
     val basis = KPlaces.basisLine(pl) ?: ""
     return if (basis.isBlank()) pl.id else pl.id + " — " + basis
 }
-
-fun placeLine(pl: KPlace): String =
-    if (pl.ayah.isBlank()) pl.id + " · " + pl.src
-    else pl.id + " · آية " + ar(pl.ayah) + " · " + pl.src
 
 /**
  * مجموعة دبابيس متقاربة على الشاشة.
@@ -1158,7 +1154,7 @@ fun DrawScope.drawPlaces(
  * group · parent_id · src_precision_deg`.
  *
  * **⚠️ `ayah` في الملف رقم مش نص:** الصف القرآني عنده `surah` و`ayah` منفصلين، فبنبني `"سورة:آية"`
- * — ده الشكل اللي `basisLine` و`placeLine` بيتوقعوه. لو دخل الرقم زي ما هو، `substringBefore(':')`
+ * — ده الشكل اللي `basisLine` بيتوقعه. لو دخل الرقم زي ما هو، `substringBefore(':')`
  * بيرجّع الرقم كله واسم السورة يضيع.
  */
 object KPlacesData {
