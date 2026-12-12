@@ -371,3 +371,6 @@ catalogue_empty_145	catalogue	tsv_key	tools/CONTENT_BACKLOG.tsv::b11plist	-	صف
 catalogue_empty_145	catalogue	tsv_key	tools/CONTENT_BACKLOG.tsv::b11follow	-	صف مخزون اتشال في المسحة
 catalogue_empty_145	catalogue	tsv_key	tools/CONTENT_BACKLOG.tsv::g_ayamem	-	صف مخزون اتشال في المسحة
 catalogue_empty_145	catalogue	tsv_key	tools/CONTENT_BACKLOG.tsv::screenIndex	-	صف مخزون اتشال في المسحة
+gate_g69	code	line	tools/gates.py::GATES.append(("G69"	-	تسجيل البوابة اتشال — بوابة زومبي بلا موضوع
+gate_g69	code	line	tools/gates.py::CANARY["G69"]	-	كاناري البوابة اتشال معها
+gate_g69	assets	file	app/src/main/assets/bid_index.js	-	موضوع البوابة: الملف اللي اتشال فخلّى البوابة زومبي
