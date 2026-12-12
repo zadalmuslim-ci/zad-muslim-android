@@ -230,6 +230,19 @@ jobs:
           path: androidtest.log
           if-no-files-found: warn
 
+      # 2026-12-12 (قرار المالك): الكومبايل أول بوابة، وكل حاجة بعدها تعتمد عليها.
+      # بواباتنا كلها Python، فبوابات خضرا ≠ كود بيترجم. الشجرة قعدت ساعة مش بتترجم (55 خطأ COVER_*)
+      # وكل التقارير كانت بتطبع أرقام تستات — صفر بدأ، ومحدش عرف السبب.
+      - name: Compile the app (the first gate)
+        run: |
+          set -o pipefail
+          if ! gradle :app:compileDebugKotlin --no-daemon --stacktrace 2>&1 | tee compile.log; then
+            echo "::error:::app:compileDebugKotlin فشل — مفيش قياس تستات قبل ما الكود يترجم:"
+            grep -E "^e: |error:" compile.log | head -40 || true
+            exit 1
+          fi
+          echo "COMPILE=OK" | tee compile.log
+
       - name: Unit tests (app, Robolectric)
         if: steps.assets.outputs.present == 'true'
         # 2026-12-12: السقف كان ٢٠ دقيقة، ولما الخطوة بتتقتل بالوقت التستات اللي ما بدأتش مالهاش نتيجة
@@ -242,7 +255,8 @@ jobs:
         run: |
           python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest \
             --unmeasured app/build/test-out/unmeasured.txt \
-            --expected-from app/src/test
+            --expected-from app/src/test \
+            --compile "$(grep -q 'COMPILE=OK' compile.log && echo ok || echo fail)"
 
       - name: Upload test reports
         if: always() && steps.assets.outputs.present == 'true'

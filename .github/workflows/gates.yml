@@ -101,6 +101,14 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      # 2026-12-12: الترجمة أول خطوة — من غيرها الرندر بيفشل بـe: ويضيّع دقايق في تشخيص غلط.
+      - name: Compile the app first
+        run: |
+          set -o pipefail
+          if ! gradle :app:compileDebugKotlin --no-daemon 2>&1 | tee compile.log; then
+            echo "::error::COMPILE=FAIL:"; grep -E "^e: |error:" compile.log | head -40 || true; exit 1
+          fi
+          echo "COMPILE=OK"
       - name: Render the screens
         run: |
           set +e

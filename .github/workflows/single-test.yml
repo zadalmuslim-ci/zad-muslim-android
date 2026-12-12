@@ -61,6 +61,17 @@ jobs:
           echo "ZAD_CORPUS=$P" >> "$GITHUB_ENV"
           gradle :app:verifyCorpusSha --no-daemon
 
+      # 2026-12-12: التجربة كانت بتضيّع ٣٧ ثانية عشان تعرف إن الكود مش بيترجم. الكومبايل سطر واحد.
+      - name: Compile the app first
+        run: |
+          set -o pipefail
+          if ! gradle :app:compileDebugKotlin --no-daemon 2>&1 | tee compile.log; then
+            echo "::error::COMPILE=FAIL — الشجرة مش بتترجم، والتجربة دي مش هتقيس أي تست:"
+            grep -E "^e: |error:" compile.log | head -40 || true
+            exit 1
+          fi
+          echo "COMPILE=OK"
+
       - name: Run the one test
         run: |
           set -o pipefail
@@ -71,7 +82,7 @@ jobs:
         run: |
           set -o pipefail
           ls -l app/build/test-results/testDebugUnitTest/ || echo "NO XML DIR: app/build/test-results/testDebugUnitTest مش موجود"
-          python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest --expected-from app/src/test || true
+          python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest --expected-from app/src/test --compile ok || true
       - name: Keep the XML
         if: always()
         uses: actions/upload-artifact@v4

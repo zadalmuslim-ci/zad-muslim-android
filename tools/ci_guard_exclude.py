@@ -60,7 +60,24 @@ def scan_yaml(path, text):
         hits.append("%s: YAML does not parse (%s)" % (path, e))
         return hits
     for jname, job in (doc.get("jobs") or {}).items():
-        for i, step in enumerate((job or {}).get("steps") or [], 1):
+        # 2026-12-12 (قرار المالك): أي job بيعمل تستات لازم يترجم قبلها. بواباتنا Python، فبوابات خضرا
+        # ≠ كود بيترجم — الشجرة قعدت ساعة مش بتترجم وكل التقارير كانت بتطبع أرقام تستات.
+        steps = (job or {}).get("steps") or []
+        test_at = None
+        comp_at = None
+        for i, st in enumerate(steps, 1):
+            if not isinstance(st, dict):
+                continue
+            run = st.get("run") or ""
+            # القاعدة على تستات :app بس — :core:test و:zpk:test بيترجموا موديولهم بنفسهم.
+            if test_at is None and any(":app:test" in ln for ln, _w in test_lines(st)):
+                test_at = i
+            if comp_at is None and re.search(r":app:compileDebug(UnitTest)?Kotlin", run):
+                comp_at = i
+        if test_at is not None and (comp_at is None or comp_at > test_at):
+            hits.append("%s job=%s: خطوة تستات (خطوة %d) بلا خطوة ترجمة قبلها — أضف :app:compileDebugKotlin أولاً"
+                        % (path, jname, test_at))
+        for i, step in enumerate(steps, 1):
             label = "%s job=%s step=%d (%s)" % (path, jname, i, str(step.get("name") or "?")[:40]) if isinstance(step, dict) else path
             if isinstance(step, dict) and step.get("continue-on-error") in (True, "true"):
                 for _ in test_lines(step):

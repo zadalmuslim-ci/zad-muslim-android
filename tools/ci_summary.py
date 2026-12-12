@@ -44,7 +44,8 @@ def main() -> int:
     args = sys.argv[1:]
     unmeasured = None
     expected_from = None
-    for flag in ("--unmeasured", "--expected-from"):
+    compile_state = None
+    for flag in ("--unmeasured", "--expected-from", "--compile"):
         if flag in args:
             i = args.index(flag)
             if i + 1 >= len(args):
@@ -52,6 +53,8 @@ def main() -> int:
                 return 2
             if flag == "--unmeasured":
                 unmeasured = args[i + 1]
+            elif flag == "--compile":
+                compile_state = args[i + 1].strip().lower()
             else:
                 expected_from = args[i + 1]
             del args[i:i + 2]
@@ -94,6 +97,10 @@ def main() -> int:
         never_started = max(0, expected - total)
 
     lines = []
+    # 2026-12-12: الكومبايل هو الرقم الأول. البوابات كلها Python، فبوابات خضرا ≠ كود بيترجم —
+    # والشجرة قعدت ساعة مش بتترجم وكل التقارير كانت بتقول أرقام تستات. COMPILE=FAIL يعني مفيش قياس.
+    if compile_state:
+        lines.append("COMPILE=%s" % compile_state.upper())
     lines.append("STARTED=%d PASSED=%d FAILED=%d NEVER_STARTED=%s"
                  % (total, passed, failed, "?" if never_started is None else never_started))
     detail = "TESTS total=%d pass=%d fail=%d skip=%d unmeasured=%d xml_files=%d" % (
@@ -109,7 +116,10 @@ def main() -> int:
             lines.append("  %d. %s" % (i, f))
 
     bad_reason = None
-    if xml_files == 0:
+    if compile_state == "fail":
+        bad_reason = "COMPILE FAILED: there is no measurement to read - fix the compile first"
+        lines.append("::error::" + bad_reason)
+    elif xml_files == 0:
         bad_reason = "NO XML: the test step produced no results (did not run, or was killed by its timeout)"
         lines.append("::error::" + bad_reason)
     elif never_started:
