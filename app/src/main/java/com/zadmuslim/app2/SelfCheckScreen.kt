@@ -53,6 +53,8 @@ fun SelfCheckScreen() {
             if (r != null) {
                 Text("الدورات الناجحة: ${r.passedCycles} من ${r.cycles}", Modifier.testTag("sc_cycles"))
                 Text("الفحوص: ${r.contentChecks} • الفاشلة: ${r.contentFailed} • الزمن: ${r.ms} مللي ثانية", Modifier.testTag("sc_numbers"))
+                // الحزم بتتحقق في مكانها في الـAPK — السطر بيقولها بدل ما تتعدّ ضمن الملفات اللي على الجهاز.
+                if (r.packs > 0) Text("حزم بتتحقق في مكانها: ${r.packs} — من غير نسخ على الجهاز", Modifier.testTag("sc_packs"))
                 // The environment checks cannot pass on a debug JVM (no release signature, no sealed keys, no device
                 // speed). They are shown on their own line and never subtracted from the score the reader sees.
                 if (r.envChecks > 0) Text("فحوص بيئة غير مقيسة هنا: ${r.envChecks} (توقيع · صلاحيات · سرعة) — لا تُحسب في النتيجة", Modifier.testTag("sc_env"))

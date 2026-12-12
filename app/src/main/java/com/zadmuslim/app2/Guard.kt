@@ -471,7 +471,8 @@ object SelfCheck {
     var last: Result?
         get() = lastState.value
         set(v) { snapSet { lastState.value = v } }
-    class Result(val cycles: Int, val passedCycles: Int, val checks: Int, val failed: Int, val ms: Long, val firstFailures: List<String>, val byName: Map<String, Int> = emptyMap(), val failedByName: Map<String, Int> = emptyMap(), val contentFailed: Int = failed, val envChecks: Int = 0, val selfChecks: Int = 0, val repaired: Int = 0) {
+    class Result(val cycles: Int, val passedCycles: Int, val checks: Int, val failed: Int, val ms: Long, val firstFailures: List<String>, val byName: Map<String, Int> = emptyMap(), val failedByName: Map<String, Int> = emptyMap(), val contentFailed: Int = failed, val envChecks: Int = 0, val selfChecks: Int = 0, val repaired: Int = 0,
+        /** عدد الحزم اللي بتتحقق في مكانها في الـAPK — من غير نسخ على جهاز المستخدم. */ val packs: Int = 0) {
         /** The reader's score: the environment checks and the seeded self-test states are shown on their own line
          *  and never subtracted here. A check that feeds the checker a broken input to prove it refuses it measures
          *  the checker, not the app: counted in the score it was 60 free passes in a 30-cycle run (V117). */
@@ -520,11 +521,17 @@ object SelfCheck {
         // The self check measures what this tree ships: the sealed names are pinned but absent here, and counting
         // them would report 12 permanent failures on every run.
         val shipped = Integrity.FILES.filterKeys { it !in Integrity.EXPECTED_MISSING }
+        // 2026-12-12 (عيب مقيس): الحزم (*.pack) بتتقرا من مكانها في الـAPK ومابينسخهاش على الجهاز
+        // (قرار 2026-12-11 في DataStore.init، توفير 95.9 ميجا). الفحص كان بيبصمها من filesDir وهي مش
+        // موجودة هناك، فتفشل كلها في أول فحص، وبعدها repairOne ينسخ ~56 ميجا في مساحة المستخدم. بقت برّه
+        // حلقة القرص: بتتحقق في مكانها (pack_open + مانيفست الحزمة) وبتتعدّ في سطرها في التقرير.
+        val packNames = shipped.keys.filter { it.endsWith(".pack") }
+        val diskNames = shipped.keys.filter { !it.endsWith(".pack") }
         for (c in 0 until cycles) {
             val before = contentFails
             // One full hash on the first cycle, then a rotating slice each cycle: the same coverage over 30 cycles at
             // ~1/15 of the cost. 37 files x 30 cycles = 1,110 full hashes was the biggest battery cost on a real phone.
-            val allNames = shipped.keys.toList()
+            val allNames = diskNames
             val slice = ((allNames.size + cycles - 1) / cycles).coerceAtLeast(1)
             val names = if (c == 0) allNames else (0 until slice).map { allNames[(c * slice + it) % allNames.size] }
             for (name in names) { val exp = shipped.getValue(name); val f = java.io.File(DataStore.dir, name)
@@ -605,7 +612,7 @@ object SelfCheck {
             }
             if (contentFails == before) passed++
         }
-        val out = Result(cycles, passed, checks, failed, (System.nanoTime() - t0) / 1_000_000, fails, byName, failedByName, contentFails, envChecks, selfChecks, repairedNow)
+        val out = Result(cycles, passed, checks, failed, (System.nanoTime() - t0) / 1_000_000, fails, byName, failedByName, contentFails, envChecks, selfChecks, repairedNow, packNames.size)
         // V112: run() بيتنادى من خيط IO (زرار «فحص شامل») ومن Thread (فحص الإقلاع)، و`last` حالة Compose.
         // الكتابة العارية من خيط تانى هى نفس عيلة V111 ⇒ القارئ بيلاقى حالة اتعملت بعد لقطته.
         androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot { last = out }
@@ -687,6 +694,7 @@ object StatusReport {
                 val bad = r.failedByName.filterKeys { SelfCheck.axisOf(it) == a }.values.sum()
                 sb.append("  ").append(a).append(": ").append(all - bad).append('/').append(all).append(" سليم\n")
             }
+            if (r.packs > 0) sb.append("  حزم بتتحقق في مكانها: ").append(r.packs).append(" (من غير نسخ على الجهاز)\n")
             if (r.repaired > 0) sb.append("  أُصلح تلقائيًا أثناء الفحص: ").append(r.repaired).append(" ملف\n")
             if (r.firstFailures.isNotEmpty()) sb.append("أول الفشل: ").append(r.firstFailures.joinToString("، ")).append('\n')
         }
