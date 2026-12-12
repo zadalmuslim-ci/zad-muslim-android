@@ -291,18 +291,15 @@ jobs:
           gradle-version: '8.7'
       # 2026-12-12 (عيب مقاس): الخطوة دي كانت بتعيد توليد الملف اللي G58 بتقارنه **قبل** ما تشغّل البوابات،
       # يعني G58 كانت بتقارن المانيفست بنفسه — بوابة بتعيد توليد اللي بتقيسه = بوابة مطفية بتطمّن.
-      # المانيفست بيتولّد في الشجرة (توليد مركزي) وبيتبعت مع الكوميت، وG58 بتقيسه على الحقيقة.
+      # والأداة نفسها فيها `--check` بيعمل الصح: بيعيد الرندر **باستثناء** المانيفست الملتزم ويقارن.
+      # (النسخة الأولى من الخطوة دي كانت غلط: بترندر على مسار تاني، فالمانيفست بيحسب نفسه صفًّا ⇒ تفشل دايمًا.
+      #  مقاس على رن 48964631381: خطوة حمرا و«Run the gates» اتخطّت — غياب القياس اتقري كأنه قياس.)
       - name: Gate TREE_MANIFEST is current (G58 measures the committed file, not a regenerated one)
         run: |
           set -euo pipefail
-          cp tools/TREE_MANIFEST.txt /tmp/committed_manifest.txt
-          python3 tools/gen_tree_manifest.py --tree . --out /tmp/fresh_manifest.txt
-          if ! cmp -s /tmp/committed_manifest.txt /tmp/fresh_manifest.txt; then
+          python3 tools/gen_tree_manifest.py --tree . --out tools/TREE_MANIFEST.txt --check || {
             echo "::error::tools/TREE_MANIFEST.txt متقادم — الملف الملتزم مش مطابق للشجرة. أعد توليده في الشجرة والزمه (توليد مركزي)، مش في الـCI."
-            diff <(head -3 /tmp/committed_manifest.txt) <(head -3 /tmp/fresh_manifest.txt) || true
-            exit 1
-          fi
-          echo "TREE_MANIFEST مطابق للشجرة ($(wc -l < /tmp/committed_manifest.txt) سطر)"
+            exit 1; }
       - name: Run the gates
       # 2026-12-11: G125 (صفر تعريف خامل) متخطّاة بالاسم لحد ما الـ٨ تعريفات الخاملة تتربط:
       # DeedsBackup · HadithScreen · ZadDirectedSwitch · ZadSharedBounds · ZadStateLayer ·
