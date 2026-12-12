@@ -115,6 +115,9 @@
 اللوحة الشرفية	honorBoard	app/src/main/java/com/zadmuslim/app2/DeedsHonors.kt::object HonorBoard	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("honor"	wired	ترتيب الأعمال الأربعة على السلسلة والأيام — محلي
 تحدّي الشهر	monthChallenge	app/src/main/java/com/zadmuslim/app2/MonthChallenge.kt::object MonthChallenge	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("challenge"	wired	هدف شهري لأيام كاملة + تقدّم محسوب من السجل
 مساجد قريبة	mosques	app/src/main/java/com/zadmuslim/app2/MosqueIndex.kt::fun nearest	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("mosques"	wired	ترتيب المساجد بالمسافة من مسجد المستخدم — صفر صلاحيات
+المدينة المنورة (يثرب)	placeItem	app/src/main/java/com/zadmuslim/app2/PlaceDetailScreen.kt::fun placeTitle	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("placeItem"	wired_thin	الشاشة بتفتح · محتواها من places_content.js: آياتها وتفسيرها على قد اللي في البيانات
+مصحف يتكيّف مع حفظك	hifzHide	core/src/main/kotlin/zadcore/HifzHide.kt::fun hideMask	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hifzHide"	wired	الآيات اللي حفظتها تظهر والباقي مخفي وراء ضغطة — التعليم محلي مشفّر
+قارئ PDF	pdfReader	app/src/main/java/com/zadmuslim/app2/PdfReaderScreen.kt::fun pdfPageLabel	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("pdfReader"	wired	PdfRenderer من أندرويد نفسه — صفر ديپندنسي وصفر إذن، ملف المستخدم من SAF وبيترسم محليًا
 ترتيب الأسماء	asmaOrder	core/src/main/kotlin/zadcore/AsmaOrder.kt::fun byLetters	app/src/main/java/com/zadmuslim/app2/SpecRegistry.kt::asma_sort_letters	wired	شريط ترتيب فوق قائمة الأسماء: المصحف · الحروف · المعنى
 إنت حاسس بإيه	-	-	-	missing	صفر: الپاتش feelings_feature في الطابور ومش على الشجرة
 صفحة الموضوع المصوّرة	-	-	-	missing	صفر: الپاتش topic_pages في الطابور ومش على الشجرة
@@ -127,9 +130,6 @@ OCR عربي	-	-	-	missing	صفر: مفيش OCR/Tesseract/MLKit في أي ملف
 تسجيل صوتي	-	-	-	owed	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE · صفر أثر في الشجرة · مالِك: وكيل الميزات · ميعاد: قبل التسليم — بنود ما بعد التسليم (١١ بندًا)
 كتالوج: b3Group	b3Group	-	-	owed	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE · مالِك: وكيل الميزات · ميعاد: قبل التسليم — بنود ما بعد التسليم (١١ بندًا)
 كتالوج: futuhat	futuhat	-	-	owed	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE · مالِك: وكيل الميزات · ميعاد: قبل التسليم — بنود ما بعد التسليم (١١ بندًا)
-كتالوج: hifzHide	hifzHide	-	-	owed	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE · مالِك: وكيل الميزات · ميعاد: قبل التسليم — بنود ما بعد التسليم (١١ بندًا)
-كتالوج: pdfReader	pdfReader	-	-	owed	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE · مالِك: وكيل الميزات · ميعاد: قبل التسليم — بنود ما بعد التسليم (١١ بندًا)
-كتالوج: placeItem	placeItem	-	-	owed	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE · مالِك: وكيل الميزات · ميعاد: قبل التسليم — بنود ما بعد التسليم (١١ بندًا)
 كتالوج: adhkarRem	adhkarRem	-	-	unavailable	مسجّل في الكتالوج كـ`adhkarRem` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
 كتالوج: ahMarks	ahMarks	-	-	unavailable	مسجّل في الكتالوج كـ`ahMarks` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
 كتالوج: b10dnd	b10dnd	-	-	unavailable	مسجّل في الكتالوج كـ`b10dnd` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
@@ -245,6 +245,7 @@ OCR عربي	-	-	-	missing	صفر: مفيش OCR/Tesseract/MLKit في أي ملف
 شاشة: hajj	hajj	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hajj"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hajj"	screen	مسجّلة في Screens.kt
 شاشة: healthy	healthy	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("healthy"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("healthy"	screen	مسجّلة في Screens.kt
 شاشة: hifz	hifz	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hifz"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hifz"	screen	مسجّلة في Screens.kt
+شاشة: hifzHide	hifzHide	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hifzHide"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hifzHide"	screen	مسجّلة في Screens.kt
 شاشة: hijri	hijri	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hijri"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hijri"	screen	مسجّلة في Screens.kt
 شاشة: hisn	hisn	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hisn"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hisn"	screen	مسجّلة في Screens.kt
 شاشة: honor	honor	app/src/main/java/com/zadmuslim/app2/DeedsHonors.kt::ScreenDef("honor"	app/src/main/java/com/zadmuslim/app2/DeedsHonors.kt::ScreenDef("honor"	screen	مسجّلة في DeedsHonors.kt
@@ -268,7 +269,9 @@ OCR عربي	-	-	-	missing	صفر: مفيش OCR/Tesseract/MLKit في أي ملف
 شاشة: numbersVault	numbersVault	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("numbersVault"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("numbersVault"	screen	مسجّلة في Screens.kt
 شاشة: occasions	occasions	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("occasions"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("occasions"	screen	مسجّلة في Screens.kt
 شاشة: onthisday	onthisday	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("onthisday"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("onthisday"	screen	مسجّلة في Screens.kt
+شاشة: pdfReader	pdfReader	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("pdfReader"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("pdfReader"	screen	مسجّلة في Screens.kt
 شاشة: placeDetail	placeDetail	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("placeDetail"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("placeDetail"	screen	مسجّلة في Screens.kt
+شاشة: placeItem	placeItem	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("placeItem"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("placeItem"	screen	مسجّلة في Screens.kt
 شاشة: places	places	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("places"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("places"	screen	مسجّلة في Screens.kt
 شاشة: prayer	prayer	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("prayer"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("prayer"	screen	مسجّلة في Screens.kt
 شاشة: prayerWeek	prayerWeek	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("prayerWeek"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("prayerWeek"	screen	مسجّلة في Screens.kt
