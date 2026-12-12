@@ -1810,7 +1810,6 @@ fe1cdf00adfdbd8bb5a74724edfbe47c8c866d5f3b26a3aa9a1c008c99d9ecee  ./app/src/test
 48aa65522e37c68c91957a9334c4636176c184ae7a70ad30b21512ca8ddf3792  ./app/src/test/java/com/zadmuslim/app2/UserDataTest.kt
 c652d88a446c3db2fb883096fb3caf3ebb14410724796626d7aaceafd0dcde8b  ./app/src/test/java/com/zadmuslim/app2/V2WiringTest.kt
 d5d326e1ec64c3b85de998152c05c1616df34ded64852fadee16104b365edb7e  ./app/src/test/java/com/zadmuslim/app2/VisualCoverageTest.kt
-1440b4a2e298c90832cfda6e5a026958c74d66edbfd6023d8e48f1fae1a1c3ff  ./app/src/test/java/com/zadmuslim/app2/VisualCoverageTest.kt.rej
 d2c4f1f9b8300b18d417fcc187bd434c22062cd8c7e6b7f42c1d293a8e217c85  ./app/src/test/java/com/zadmuslim/app2/VolIntegrityCheckTest.kt
 4628de04d4077216d61d42dd1bd8ac849f85fe44cf42f988e0cc16c898679324  ./app/src/test/java/com/zadmuslim/app2/VolIntegrityTest.kt
 340cef20edc0d2c6a79368d3bd7565cddb0e3ec59f1b55f4305b7215e3cb6a4f  ./app/src/test/java/com/zadmuslim/app2/VolIntegrityWiringTest.kt
@@ -2564,7 +2563,6 @@ f6cba67772ac2d95ea3a69b45da10ffb0becb00447bf4c45421bef6b5e28b67a  ./tools/topic_
 ac92ce6a0895765a85741b14a0d3daa4d84e204e1fd73e606d86af682a20df65  ./tools/topics_index.tsv
 89449d7918e5a7f9a2c00e74b31820caed425c224c76e990bc7b5bb33ae420b2  ./tools/ui_audit.py
 b0103ae30a4c8f51cc7cd6da1def806d4e2acaf953fb033b5124d855eca2c067  ./tools/ui_pins.json
-dd4f66ce053ad5a0ce2a0659f0c7385a42ea47d4a9de9ea7394d20a1c165f198  ./tools/ui_pins.json.bak
 8c7d479fb0f097b8973042685b4e11b1569875bc7ea23f742e27789e69d0300b  ./tools/unref_analyse.py
 2902b2fc678c3ea606ea231e63c7b6a7f07b7c5f06f0c504b6dbd7cf2465332f  ./tools/unref_integrity.py
 1b77d833edce1abde4988c4c3f45fac23f178d4dda4de429d43716556509eeda  ./tools/v17_accepted_all_drops.txt
