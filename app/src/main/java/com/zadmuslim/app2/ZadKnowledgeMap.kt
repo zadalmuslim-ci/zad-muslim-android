@@ -37,7 +37,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -282,7 +281,7 @@ fun ZadKnowledgeMap(
                     ?: picked?.name
                     // اسم الطبقة صريح: المستخدم لازم يعرف من غير ما يدوّر إن الدبوس قرآني ولا لأ.
                     // 2026-12-12: الاسم بقى «أماكن القرآن والسيرة» — والاسم القديم مع دمشق جوّاه كدب.
-                    ?: layerCaption(KPlaces.ALL.size, KPlaces.SEERAH.size),
+                    ?: layerCaption(KPlaces.ALL.size, KPlaces.seerah.size),
                 color = p.ink, style = ZadStyle(ZadIdentity.Role.CAPTION, d),
                 modifier = Modifier.align(Alignment.TopStart).padding(dpx(ZadIdentity.space(3)))
                     .background(p.page.copy(alpha = 0.88f), zadShape(d, 10))
@@ -343,7 +342,7 @@ const val LEGEND_AREA_TEXT = "حلقة متقطعة: منطقة (مش نقطة)�
  * - والشكل ما بقاش بيتفرّق ([MARKER_SHAPE_BY_BASIS] مقفول) ⇒ سطر واحد كمان: مفيش شكلين يتشرحوا.
  */
 fun legendRows(
-    seerahCount: Int = KPlaces.SEERAH.size,
+    seerahCount: Int = KPlaces.seerah.size,
     areaUnknown: Boolean = false,
 ): List<Pair<KLegendMark, String>> {
     val rows = ArrayList<Pair<KLegendMark, String>>(3)
@@ -443,7 +442,7 @@ data class KPlace(
     val parentId: String = "",
     /** دقة إحداثي المنطقة بالدرجات (`src_precision_deg`) — **حجم الدايرة من البيانات**. صفر = مش موجودة. */
     val srcPrecisionDeg: Double = 0.0,
-    /** رقم السورة لو المكان قرآني — منه بيتولّد `ayahTarget` للانتقال للمصحف. */
+    /** رقم السورة لو المكان قرآني — منه بيتبني الانتقال للمصحف في `PlacesScreen`. */
     val surah: Int = 0,
     /** تصنيف المكان اللي بلا دبوس (`not_earthly` · `disputed` · `unknown`) — بيتعرض في القايمة. */
     val noneKind: String = "",
@@ -529,6 +528,9 @@ object KPlaces {
      * والزرار ما بيظهرش أصلًا وهي فاضية (زرار بيلفّ على لا شيء = كدب). **مفيش أسماء أماكن في الكود.**
      */
     val SEERAH: List<KPlace> = emptyList()
+
+    /** **طبقة السيرة كما هي في الأصل المشحون** — بتتحسب من `layer`، مش من القايمة الفاضية فوق. */
+    val seerah: List<KPlace> get() = rows().filter { it.layer == LAYER_SEERAH }
 
     /**
      * **الـ٥٣ كلهم** — «ولا ننسى أي شيء»: حتى اللي بلا دبوس بيظهر في قايمة الأماكن بآيته وسبب عدم الدبوس.
@@ -704,28 +706,6 @@ class KCluster(val places: List<KPlace>) {
     /** المليان = فيها اسم قرآني واحد على الأقل · المفرّغ = كلها سيرة. */
     val filled: Boolean = places.any { it.layer == LAYER_QURAN }
 }
-
-/**
- * مقياس ظهور الاسم: **المناطق الكبيرة بدري، والمواضع الصغيرة متأخر** — عشان مفيش زحمة نص في أي مستوى.
- */
-fun labelScaleFor(pl: KPlace): Float = when {
-    pl.coord == COORD_REGION && pl.regionScale == "كبير" -> 1.5f
-    pl.coord == COORD_REGION -> 2.5f
-    else -> 4f
-}
-
-/** الأسماء اللي تظهر عند مقياس زوم معيّن — دالة نقيّة عشان الزحمة تتقاس بالعدد. */
-fun visibleLabels(places: List<KPlace>, scale: Float): List<KPlace> =
-    places.filter { scale >= labelScaleFor(it) }
-
-/**
- * مدة الحركة بالمللي. **صفر لما النظام يطلب تقليل الحركة** — الحركة الزينة مش سبب إن حد يتعب.
- */
-fun animationMs(reduced: Boolean): Int = if (reduced) 0 else 220
-
-/** ارتفاع المفتاح بالـdp: مطوي ⇒ صفر، مفتوح ⇒ سطر لكل علامة بسقف. */
-fun legendHeightDp(open: Boolean, rows: Int): Float =
-    if (!open || rows <= 0) 0f else (rows * 22f).coerceAtMost(KMAP_LEGEND_MAX_H_DP)
 
 /** مفتاح النقطة بدقة ٦ خانات (~١١ سم): نفس الرقم = نفس المكان. */
 fun sameKey(lat: Double, lon: Double): String =
@@ -917,12 +897,6 @@ fun fitView(
     return Triple(s, s * (w / 2f - cx), s * (h / 2f - cy))
 }
 
-/** موضع نقطة على الشاشة بالتكبير والإزاحة الحاليين — نفس معادلة `graphicsLayer`. */
-fun screenX(x: Float, w: Float, s: Float, d: Float): Float = w / 2f + s * (x - w / 2f) + d
-
-/** نفس المعادلة رأسيًا. */
-fun screenY(y: Float, h: Float, s: Float, d: Float): Float = h / 2f + s * (y - h / 2f) + d
-
 /**
  * نصف قطر دايرة المنطقة **بالكانفس**: الدقة من البيانات (`src_precision_deg`) × مقياس الإسقاط.
  *
@@ -947,10 +921,6 @@ fun noneKindOf(pl: KPlace): String = when {
     pl.whyNoPin.startsWith("الموضع مختلف فيه") -> NONE_DISPUTED
     else -> NONE_UNKNOWN
 }
-
-/** اللي تصنيفهم اتحاد من النص مش من حقل — بيتسجل مرة واحدة عشان يبقى معروف. */
-fun noneRowsWithoutKind(rows: List<KPlace> = KPlaces.listed()): List<String> =
-    rows.filter { it.coord == COORD_NONE && it.noneKind.isBlank() }.map { it.id }
 
 const val NONE_NOT_EARTHLY = "not_earthly"
 const val NONE_DISPUTED = "disputed"

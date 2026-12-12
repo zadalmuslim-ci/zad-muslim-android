@@ -1,6 +1,5 @@
 package com.zadmuslim.app2
 
-import com.zadmuslim.app2.ui.Pad
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.verticalScroll
@@ -60,12 +59,6 @@ object QuranOpen {
 }
 
 /**
- * سورة + آية في رقم واحد — للاستخدام اللي لازم يبقى رقم واحد (رابط · حفظ · سجل).
- * **مش بديل عن `Nav.arg`:** القارئ بيقرا `Nav.arg` كرقم سورة.
- */
-fun ayahTarget(surah: Int, ayah: Int): Int = surah * 1000 + ayah
-
-/**
  * فهرس أول آية ظاهرة في قايمة السورة: العنصر ٠ هو الترويسة، فالآية ١ عند الفهرس ١.
  *
  * **بلا طلب (٠) ⇒ ٠** = أول السورة، يعني السلوك القديم. والطلب بيتقصّ على عدد الآيات عشان
@@ -73,15 +66,6 @@ fun ayahTarget(surah: Int, ayah: Int): Int = surah * 1000 + ayah
  */
 fun initialAyahIndex(requested: Int, verseCount: Int): Int =
     if (verseCount <= 0) 0 else requested.coerceIn(0, verseCount)
-
-/** عكس [ayahTarget] — `null` لو الرقم مش سورة/آية صحيحة (سورة ١..١١٤ · آية ≥ ١). */
-fun decodeAyahTarget(t: Int): Pair<Int, Int>? {
-    if (t <= 0) return null
-    val surah = t / 1000
-    val ayah = t % 1000
-    if (surah !in 1..114 || ayah < 1) return null
-    return surah to ayah
-}
 
 /**
  * شاشة السورة — قارئة: أرضية مصمتة، صفر blur تحت النص (G33)، والخلفية والحركة من الـhost.

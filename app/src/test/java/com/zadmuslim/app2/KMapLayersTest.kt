@@ -147,8 +147,9 @@ class KMapLayersTest {
         val (s, dx, dy) = fitView(pts, w, h, pad, 0.5f, KMAP_MAX_SCALE)
         for ((lon, lat) in pts) {
             val o = KGeo.offset(lon, lat, w, h)
-            val sx = screenX(o.x, w, s, dx)
-            val sy = screenY(o.y, h, s, dy)
+            // نفس معادلة `graphicsLayer`: screen = w/2 + s·(p − w/2) + d
+            val sx = w / 2f + s * (o.x - w / 2f) + dx
+            val sy = h / 2f + s * (o.y - h / 2f) + dy
             assertTrue("أفقي داخل الإطار: $sx", sx >= pad - 0.01f && sx <= w - pad + 0.01f)
             assertTrue("رأسي داخل الإطار: $sy", sy >= pad - 0.01f && sy <= h - pad + 0.01f)
         }
@@ -388,7 +389,8 @@ class KMapLayersTest {
         assertEquals(NONE_NOT_EARTHLY, noneKindOf(notEarthly))
         assertEquals(NONE_DISPUTED, noneKindOf(disputed))
         assertEquals(NONE_UNKNOWN, noneKindOf(unknown))
-        assertEquals("المسجّل هو اللي بلا حقل", listOf("ب", "ج", "د"), noneRowsWithoutKind(listOf(fromField, notEarthly, disputed, unknown)))
+        // **بلا حقل `none_kind`** ⇒ التصنيف من النص: ب وج ود (`fromField` عنده الحقل).
+        assertEquals("اللي بلا حقل = التلاتة", 3, listOf(notEarthly, disputed, unknown).count { it.noneKind.isBlank() })
     }
 
     @Test fun theParserBuildsSurahAyahFromTheTwoNumbers() {
@@ -554,19 +556,6 @@ class KMapLayersTest {
         assertTrue(titles.contains(noneSectionTitle(NONE_DISPUTED)))
     }
 
-    @Test fun theAyahTargetRoundTrips() {
-        // ٣ حالات زي ما اتفقنا: البقرة ١٠٢ · الناس ٦ · الفاتحة ١.
-        for ((surah, ayah) in listOf(2 to 102, 114 to 6, 1 to 1)) {
-            val t = ayahTarget(surah, ayah)
-            assertEquals("ذهاب ورجوع $surah:$ayah", surah to ayah, decodeAyahTarget(t))
-        }
-        // وقيم غلط بترجع null، مش سورة/آية مخترعة.
-        assertNull(decodeAyahTarget(0))
-        assertNull(decodeAyahTarget(-5))
-        assertNull(decodeAyahTarget(ayahTarget(115, 1)))
-        assertNull(decodeAyahTarget(ayahTarget(2, 0)))
-    }
-
     @Test fun theSurahAndAyahComeFromTheFieldOrFromTheComposedString() {
         // من الحقل لما يكون موجود.
         val withField = KPlace("بابل", 32.5, 44.4, "2:102", "pleiades:x", LAYER_QURAN, surah = 2)
@@ -595,27 +584,5 @@ class KMapLayersTest {
         val raw = buildWorldPaths(listOf(KCountry(3, "CC", "ج", "C", 5.0, 5.0, listOf(dense))), 360f, 180f, 0.6f)
         val kept = buildWorldPaths(listOf(KCountry(3, "CC", "ج", "C", 5.0, 5.0, listOf(dense))), 360f, 180f, 0.001f)
         assertTrue("التبسيط بيقلّل الرسم", raw.isNotEmpty() && kept.isNotEmpty())
-    }
-
-    @Test fun labelsAppearGraduallyWithZoom() {
-        val big = KPlace("مصر", 30.0, 31.0, "2:61", "x", LAYER_QURAN, coord = COORD_REGION, regionScale = "كبير")
-        val small = KPlace("عرفات", 21.3, 39.9, "2:198", "x", LAYER_QURAN, coord = COORD_REGION, regionScale = "صغير")
-        val pin = KPlace("بدر", 23.7, 38.7, "3:123", "x")
-        val all = listOf(big, small, pin)
-        assertEquals("١× ⇒ الكبير بس", listOf("مصر"), visibleLabels(all, 1f).map { it.id })
-        assertEquals("٣× ⇒ المناطق", setOf("مصر", "عرفات"), visibleLabels(all, 3f).map { it.id }.toSet())
-        assertEquals("٤× ⇒ كلهم", 3, visibleLabels(all, 4f).size)
-        assertTrue("وبلا زحمة: عند ١× أقل من الكل", visibleLabels(all, 1f).size < all.size)
-    }
-
-    @Test fun motionIsOffWhenTheSystemAsksForLess() {
-        assertEquals("حركة عادية", 220, animationMs(false))
-        assertEquals("النظام طلب تقليل ⇒ صفر", 0, animationMs(true))
-    }
-
-    @Test fun theLegendIsCollapsible() {
-        assertEquals("مطوي ⇒ مفيش حيز", 0f, legendHeightDp(false, 3), 0.01f)
-        assertEquals("مفتوح بسطرين", 44f, legendHeightDp(true, 2), 0.01f)
-        assertEquals("وسقف", KMAP_LEGEND_MAX_H_DP, legendHeightDp(true, 40), 0.01f)
     }
 }
