@@ -194,8 +194,11 @@ jobs:
           fi
 
       # ٣) التست. الفلتر فاضي = كل التستات. وحارس صفر-XML: Gradle بيرجّع نجاح على صفر مطابقة.
+      # 2026-12-12: طلب core-only كان بيشغّل **الطقم كامل** بتاع الـapp (٤٥ دقيقة وسقف)،
+      # لأن الفلتر فاضي = كل التستات. لو المستخدم حدّد فلاتر core بس، خطوة الـapp بتتخطى.
       - name: Run the tests
         id: runtest
+        if: env.TESTS != '' || env.CORETESTS == ''
         run: |
           set -o pipefail
           FILTER="${TESTS:-}"
