@@ -12,7 +12,7 @@ import java.io.File
 /**
  * **٣٣ كتابًا من ٣٠٤ كانوا بيرجعوا «كتاب غير مسمّى» في البحث.**
  *
- * السبب: `ZsiBooks.entry` كان بيسأل `Oi.sections` (مسار `data/oi_lz/*.lzma`) على كل الكتب، والكتاب
+ * السبب: `ZsiBooks.entry` كان بيسأل `Oi.sections` (مسار `data/oi_lz/<الاسم>.lzma`) على كل الكتب، والكتاب
  * اللي `src = direct` ملفه مش lzma ⇒ `null` ⇒ `byPrefix` بيكمّل ⇒ `null`.
  * القارئ المباشر ([Direct]) كان شغال — **النداء كان ناقص، مش القارئ**.
  *
