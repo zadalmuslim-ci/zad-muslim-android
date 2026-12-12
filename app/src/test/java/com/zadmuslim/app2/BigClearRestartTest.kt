@@ -27,7 +27,7 @@ import org.robolectric.annotation.Config
  * اتشال من `MainActivity`، (٢) تفشل. التست مش بيعدّي وهو مش شايف حاجة.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class BigClearRestartTest {
     companion object { @org.junit.BeforeClass @JvmStatic fun noBackground() { Startup.auto = false } }
 

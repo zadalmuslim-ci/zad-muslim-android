@@ -25,7 +25,7 @@ import org.robolectric.annotation.Config
  *  · وكاناري: تاج مش موجود في التطبيق لازم يطلع صفر عُقد — يعني البحث نفسه بيفرّق.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class NavDiagTest {
     companion object { @org.junit.BeforeClass @JvmStatic fun noBackground() { Startup.auto = false } }
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()

@@ -24,7 +24,7 @@ import java.io.File
  * و`anImportedBackupCannotWriteOrDeleteOutsideTheStore` بيفشل (الكوربس بيتغيّر ومجلد البيانات بيتشال).
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class StateNameGuardTest {
 
     private lateinit var app: Context

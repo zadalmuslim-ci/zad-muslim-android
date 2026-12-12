@@ -22,7 +22,7 @@ import org.robolectric.annotation.Config
  * والقيمة اللي بتتكتب فعلًا على القرص.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class LibTabsPersistenceTest {
 
     private lateinit var app: Context

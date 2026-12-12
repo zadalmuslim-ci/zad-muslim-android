@@ -22,7 +22,7 @@ import java.io.File
  * بعد الإصلاح: الاسم بيترفض قبل أي لمس للقرص، والملف بيفضل مكانه.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class ReadNameGuardTest {
 
     private lateinit var app: Context

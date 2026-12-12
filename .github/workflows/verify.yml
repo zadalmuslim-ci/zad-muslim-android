@@ -359,21 +359,209 @@ jobs:
         timeout-minutes: 15
         run: gradle :core:test --tests zadcore.DisplayTextMarkerTest --no-daemon
 
-      - name: Unit tests (app, Robolectric)
-        if: ${{ !cancelled() && env.BUILD_OK == '1' }}
-        timeout-minutes: 60
-        run: |
-          set -o pipefail
-          gradle :app:testDebugUnitTest -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace --max-workers=2 2>&1 | tee app-unit.log
-
-      - name: Check app JUnit XML exists
+      # 2026-12-12: سقف الـ45 دقيقة في Gradle كان بيقتل الـtask **قبل** ما يكتب تقارير JUnit،
+      # فرن كامل (727 تست) خلص بـ«صفر app XML» — يعني بلا قياس. الحل: شظايا، كل واحدة تحت
+      # السقف فبتكتب XML، وخطوة لوحدها للـFuzzTest (10000 دورة) بسقف أطول.
+      - name: Generate app test shards
         if: ${{ !cancelled() && env.BUILD_OK == '1' }}
         run: |
           set -euo pipefail
-          compgen -G 'app/build/test-results/testDebugUnitTest/*.xml' > /tmp/verify-app-xml-files || {
-            echo '::error::app unit test XML missing; test counts are unmeasured'; exit 1;
-          }
-          wc -l /tmp/verify-app-xml-files
+          mkdir -p "$RUNNER_TEMP/shards"
+          python3 tools/app_test_shards.py --shards 6 --out-dir "$RUNNER_TEMP/shards" | tee "$RUNNER_TEMP/shards/summary.txt"
+
+      - name: Run app tests shard 1
+        if: ${{ !cancelled() && env.BUILD_OK == '1' }}
+        timeout-minutes: 30
+        run: |
+          set -o pipefail
+          rm -rf app/build/test-results/testDebugUnitTest app/build/reports/tests/testDebugUnitTest
+          mapfile -t classes < "$RUNNER_TEMP/shards/shard-1.txt"
+          args=(); for c in "${classes[@]}"; do args+=(--tests "$c"); done
+          gradle :app:testDebugUnitTest "${args[@]}" -PtestTimeoutMin=25 -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace --max-workers=2 2>&1 | tee app-unit-shard-1.log
+          rc=${PIPESTATUS[0]}
+          n=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
+          echo "SHARD-1 gradle_rc=$rc xml_files=$n classes=${#classes[@]}"
+          [ "$n" -gt 0 ] || { echo '::error::shard 1 produced no app XML'; exit 1; }
+          exit $rc
+
+      - name: Upload app XML shard 1 (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-test-results-shard-1
+          path: |
+            app/build/test-results/testDebugUnitTest/*.xml
+            app/build/reports/tests/testDebugUnitTest/**
+            app-unit-shard-1.log
+          if-no-files-found: ignore
+
+      - name: Run app tests shard 2
+        if: ${{ !cancelled() && env.BUILD_OK == '1' }}
+        timeout-minutes: 30
+        run: |
+          set -o pipefail
+          rm -rf app/build/test-results/testDebugUnitTest app/build/reports/tests/testDebugUnitTest
+          mapfile -t classes < "$RUNNER_TEMP/shards/shard-2.txt"
+          args=(); for c in "${classes[@]}"; do args+=(--tests "$c"); done
+          gradle :app:testDebugUnitTest "${args[@]}" -PtestTimeoutMin=25 -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace --max-workers=2 2>&1 | tee app-unit-shard-2.log
+          rc=${PIPESTATUS[0]}
+          n=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
+          echo "SHARD-2 gradle_rc=$rc xml_files=$n classes=${#classes[@]}"
+          [ "$n" -gt 0 ] || { echo '::error::shard 2 produced no app XML'; exit 1; }
+          exit $rc
+
+      - name: Upload app XML shard 2 (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-test-results-shard-2
+          path: |
+            app/build/test-results/testDebugUnitTest/*.xml
+            app/build/reports/tests/testDebugUnitTest/**
+            app-unit-shard-2.log
+          if-no-files-found: ignore
+
+      - name: Run app tests shard 3
+        if: ${{ !cancelled() && env.BUILD_OK == '1' }}
+        timeout-minutes: 30
+        run: |
+          set -o pipefail
+          rm -rf app/build/test-results/testDebugUnitTest app/build/reports/tests/testDebugUnitTest
+          mapfile -t classes < "$RUNNER_TEMP/shards/shard-3.txt"
+          args=(); for c in "${classes[@]}"; do args+=(--tests "$c"); done
+          gradle :app:testDebugUnitTest "${args[@]}" -PtestTimeoutMin=25 -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace --max-workers=2 2>&1 | tee app-unit-shard-3.log
+          rc=${PIPESTATUS[0]}
+          n=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
+          echo "SHARD-3 gradle_rc=$rc xml_files=$n classes=${#classes[@]}"
+          [ "$n" -gt 0 ] || { echo '::error::shard 3 produced no app XML'; exit 1; }
+          exit $rc
+
+      - name: Upload app XML shard 3 (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-test-results-shard-3
+          path: |
+            app/build/test-results/testDebugUnitTest/*.xml
+            app/build/reports/tests/testDebugUnitTest/**
+            app-unit-shard-3.log
+          if-no-files-found: ignore
+
+      - name: Run app tests shard 4
+        if: ${{ !cancelled() && env.BUILD_OK == '1' }}
+        timeout-minutes: 30
+        run: |
+          set -o pipefail
+          rm -rf app/build/test-results/testDebugUnitTest app/build/reports/tests/testDebugUnitTest
+          mapfile -t classes < "$RUNNER_TEMP/shards/shard-4.txt"
+          args=(); for c in "${classes[@]}"; do args+=(--tests "$c"); done
+          gradle :app:testDebugUnitTest "${args[@]}" -PtestTimeoutMin=25 -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace --max-workers=2 2>&1 | tee app-unit-shard-4.log
+          rc=${PIPESTATUS[0]}
+          n=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
+          echo "SHARD-4 gradle_rc=$rc xml_files=$n classes=${#classes[@]}"
+          [ "$n" -gt 0 ] || { echo '::error::shard 4 produced no app XML'; exit 1; }
+          exit $rc
+
+      - name: Upload app XML shard 4 (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-test-results-shard-4
+          path: |
+            app/build/test-results/testDebugUnitTest/*.xml
+            app/build/reports/tests/testDebugUnitTest/**
+            app-unit-shard-4.log
+          if-no-files-found: ignore
+
+      - name: Run app tests shard 5
+        if: ${{ !cancelled() && env.BUILD_OK == '1' }}
+        timeout-minutes: 30
+        run: |
+          set -o pipefail
+          rm -rf app/build/test-results/testDebugUnitTest app/build/reports/tests/testDebugUnitTest
+          mapfile -t classes < "$RUNNER_TEMP/shards/shard-5.txt"
+          args=(); for c in "${classes[@]}"; do args+=(--tests "$c"); done
+          gradle :app:testDebugUnitTest "${args[@]}" -PtestTimeoutMin=25 -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace --max-workers=2 2>&1 | tee app-unit-shard-5.log
+          rc=${PIPESTATUS[0]}
+          n=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
+          echo "SHARD-5 gradle_rc=$rc xml_files=$n classes=${#classes[@]}"
+          [ "$n" -gt 0 ] || { echo '::error::shard 5 produced no app XML'; exit 1; }
+          exit $rc
+
+      - name: Upload app XML shard 5 (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-test-results-shard-5
+          path: |
+            app/build/test-results/testDebugUnitTest/*.xml
+            app/build/reports/tests/testDebugUnitTest/**
+            app-unit-shard-5.log
+          if-no-files-found: ignore
+
+      - name: Run app tests shard 6
+        if: ${{ !cancelled() && env.BUILD_OK == '1' }}
+        timeout-minutes: 30
+        run: |
+          set -o pipefail
+          rm -rf app/build/test-results/testDebugUnitTest app/build/reports/tests/testDebugUnitTest
+          mapfile -t classes < "$RUNNER_TEMP/shards/shard-6.txt"
+          args=(); for c in "${classes[@]}"; do args+=(--tests "$c"); done
+          gradle :app:testDebugUnitTest "${args[@]}" -PtestTimeoutMin=25 -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace --max-workers=2 2>&1 | tee app-unit-shard-6.log
+          rc=${PIPESTATUS[0]}
+          n=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
+          echo "SHARD-6 gradle_rc=$rc xml_files=$n classes=${#classes[@]}"
+          [ "$n" -gt 0 ] || { echo '::error::shard 6 produced no app XML'; exit 1; }
+          exit $rc
+
+      - name: Upload app XML shard 6 (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-test-results-shard-6
+          path: |
+            app/build/test-results/testDebugUnitTest/*.xml
+            app/build/reports/tests/testDebugUnitTest/**
+            app-unit-shard-6.log
+          if-no-files-found: ignore
+
+      - name: Run FuzzTest alone (10000 cycles, longer cap)
+        if: ${{ !cancelled() && env.BUILD_OK == '1' }}
+        timeout-minutes: 90
+        run: |
+          set -o pipefail
+          rm -rf app/build/test-results/testDebugUnitTest app/build/reports/tests/testDebugUnitTest
+          gradle :app:testDebugUnitTest --tests com.zadmuslim.app2.FuzzTest -PtestTimeoutMin=80 -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace --max-workers=2 2>&1 | tee app-unit-fuzz.log
+          rc=${PIPESTATUS[0]}
+          n=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
+          echo "FUZZ gradle_rc=$rc xml_files=$n"
+          [ "$n" -gt 0 ] || { echo '::error::FuzzTest produced no app XML'; exit 1; }
+          exit $rc
+
+      - name: Upload app XML FuzzTest (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-test-results-fuzz
+          path: |
+            app/build/test-results/testDebugUnitTest/*.xml
+            app/build/reports/tests/testDebugUnitTest/**
+            app-unit-fuzz.log
+          if-no-files-found: ignore
+
+      - name: Verify every shard reported XML counts
+        if: always()
+        run: |
+          set -uo pipefail
+          missing=0
+          for i in 1 2 3 4 5 6; do
+            line=$(grep -h "^SHARD-$i " "app-unit-shard-$i.log" 2>/dev/null | tail -1)
+            echo "${line:-SHARD-$i MISSING-LOG-LINE}"
+            [ -n "$line" ] || missing=1
+          done
+          fuzz=$(grep -h '^FUZZ ' app-unit-fuzz.log 2>/dev/null | tail -1)
+          echo "${fuzz:-FUZZ MISSING-LOG-LINE}"
+          [ "$missing" -eq 0 ] || { echo '::error::a shard produced no app XML; test counts are unmeasured'; exit 1; }
 
       - name: Upload any test results (always)
         if: always()

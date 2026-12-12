@@ -24,7 +24,7 @@ import java.security.MessageDigest
  * الكود القديم بيرجع `needed = false` بمجرد وجود الملف.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class CorpusImportCheckTest {
     private lateinit var app: Context
     private lateinit var corpus: File

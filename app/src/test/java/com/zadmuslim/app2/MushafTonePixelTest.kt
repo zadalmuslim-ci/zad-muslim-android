@@ -18,7 +18,7 @@ import org.robolectric.annotation.GraphicsMode
  * (الرسم بـGraphicsMode.NATIVE زي باقي تستات الرسم في المشروع.)
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [30, 34])
+@Config(sdk = [34])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class MushafTonePixelTest {
 

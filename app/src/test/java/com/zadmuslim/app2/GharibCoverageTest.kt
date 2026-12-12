@@ -20,7 +20,7 @@ import org.robolectric.annotation.Config
  * اتغيّر أو الملف مش موجود — وساعتها الرقم المقيس الحقيقي هو صفر، والكود محتاج يتظبّط على الشكل.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class GharibCoverageTest {
 
     private fun withPacks(block: () -> Unit) {

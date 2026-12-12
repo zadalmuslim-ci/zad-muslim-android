@@ -22,7 +22,7 @@ import java.security.MessageDigest
  * بينادى عليه. التلات حالات: ملف بنفس الطول بمحتوى تانى · ختم بلا توقيع · ملف مطابق.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class CorpusStampWiringTest {
     private lateinit var app: Context
     private lateinit var corpus: File

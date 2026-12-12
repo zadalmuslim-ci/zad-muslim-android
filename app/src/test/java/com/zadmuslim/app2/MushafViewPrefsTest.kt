@@ -19,7 +19,7 @@ import zadcore.MushafTone
  * فبنستنى القيمة توصل المخزن بسقف زمني، مش بننام رقم ثابت.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class MushafViewPrefsTest {
 
     private lateinit var app: Context

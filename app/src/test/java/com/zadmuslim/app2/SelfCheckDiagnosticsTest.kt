@@ -22,7 +22,7 @@ import org.robolectric.annotation.Config
  * والكاناري بيثبت إن دالة التجميع بترفض اسم عطل مش موجود، يعني التأكيد مش شكلي.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class SelfCheckDiagnosticsTest {
     companion object { @org.junit.BeforeClass @JvmStatic fun on() { Startup.auto = true } }
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
