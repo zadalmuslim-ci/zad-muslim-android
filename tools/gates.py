@@ -1426,6 +1426,7 @@ def build(base):
     _plant_file(base, "app/build.gradle.kts", 'tasks.named<Jar>("jar") { exclude("**/K1Check*") }\n')
     # 2026-12-11: كتالوج مصنوع + ملفاته + بصمته في Integrity.kt عشان G49/G53/G55 يتقاسوا
     _plant_catalogue(base)
+    _plant_g161_fixture(base)
     # 2026-12-11: بيانات مصحف مصنوعة (٣ سور · ٣٠٠ آية) عشان G63/G65 يتقاسوا في شجرة الاختبار
     _plant_quran_fixture(base)
     # 2026-12-11: باك سليم في الشجرة عشان G50 تقيس محتوى الباك (كانت N/A)
@@ -3758,6 +3759,28 @@ object DesignTokens {
     const val PAGE_TEXT_W_F = %s
 }
 """
+
+
+def _plant_g161_fixture(base):
+    """G161 بتقرا `assets/vol/data/oi_lz` + `assets/oi_books.json`، والـfixture كان بيحط الأجزاء في
+    `assets/data/oi_lz` (بلا `vol`) ⇒ البوابة كانت ترجّع «الكتالوج أو مجلد الأجزاء مش موجود» على شجرة
+    نضيفة، وكاناريها كان بيحمر لنقص الـfixture مش للعنوان المزروع. القياس ٢٠٢٦-١٢-١٢."""
+    import lzma as _lz
+    d = os.path.join(base, "app", "src", "main", "assets", "vol", "data", "oi_lz")
+    os.makedirs(d, exist_ok=True)
+    # المفتاح `kitab_oi` ظاهر في الكتالوج المصنوع، واسم الملف `<key><أرقام>.lzma` = الشكل اللي G161 بتقراه.
+    _raw = 'DB.oi["kitab_oi"]=[["باب تجريبي","نص عربي"]];'
+    open(os.path.join(d, "kitab_oi01.lzma"), "wb").write(_lz.compress(_raw.encode(), format=_lz.FORMAT_ALONE))
+    # G139: الكتاب المصنوع `kitab_oi` حالته src=direct فمابيدّعي ملفات مجلد ⇒ الملف يبقى orphan،
+    # وده مسموح **بس** بصف في tools/ORPHANS.tsv بسبب مكتوب. السبب: fixture للقياس مش محتوى مشحون.
+    _orph = os.path.join(base, "tools", "ORPHANS.tsv")
+    os.makedirs(os.path.dirname(_orph), exist_ok=True)
+    _cur = open(_orph, encoding="utf-8").read() if os.path.isfile(_orph) else "key\tfile\treason\n"
+    if "kitab_oi01.lzma" not in _cur:
+        if not _cur.endswith("\n"):
+            _cur += "\n"
+        _cur += "kitab_oi01.lzma\tvol/data/oi_lz/kitab_oi01.lzma\tشجرة مصنوعة: جزء G161 للقياس — مش محتوى مشحون\n"
+        open(_orph, "w", encoding="utf-8").write(_cur)
 
 
 def _plant_catalogue(root):
@@ -7811,8 +7834,11 @@ GATES.append(("G161", "صفر عنوان قسم فيه علامة أداة دا�
 # اسم الملف لازم يكون لمفتاح **ظاهر** — `zzcanary01.lzma` مش في الكتالوج فالبوابة بتتخطاه،
 # والكاناري كان هيعدّي على شجرة فيها العيب فعلًا. `usul` كتاب ظاهر بمجلد واحد.
 CANARY["G161"] = ("__files__", [
-    ("app/src/main/assets/vol/data/oi_lz/usul02.lzma",
-     'DB.oi["usul2"]=[["CHECK كاناري","متن تجريبي"]];'),
+    # 2026-12-12: كان `usul02.lzma` — و`usul` مش في الكتالوج المصنوع، فالبوابة كانت بتتخطاه،
+    # وكانت بتحمر لنقص الـfixture مش للعنوان المزروع. دلوقتي على كتاب ظاهر في نفس الـfixture.
+    # بيكتب على نفس ملف الـfixture (مش ملف زيادة): ملف زيادة كان بيطلّع G139 معاها بلا داعي.
+    ("app/src/main/assets/vol/data/oi_lz/kitab_oi01.lzma",
+     'DB.oi["kitab_oi"]=[["CHECK كاناري","متن تجريبي"]];'),
 ])
 # الحالتين في كاناري واحد: كل حالة بتتبني في شجرة مؤقتة لوحدها.
 CANARY["G158"] = ("__files__", [
