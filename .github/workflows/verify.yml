@@ -1,7 +1,7 @@
 name: Verify (full tests + assembleDebug + gates)
 
 # تشغيل واحد بيجيب كل الأرقام اللي محمد طلبها من السيرفر:
-#   1) :app:testDebugUnitTest كامل (إجمالي/ناجح/فاشل بالأسماء)
+#   1) :app:assembleDebug + حجم الـAPK (التستات في ci.yml، مرة واحدة)
 #   2) :app:assembleDebug + حجم الـAPK بالبايت
 #   3) python3 tools/gates.py . بالملخص
 # ملاحظة أمانة: مفتاح الإصدار الحقيقي مش بيدخل أي رَنَر (قرار محمد). فـassembleDebug هنا بيتوقّع بمفتاح
@@ -31,7 +31,7 @@ concurrency:
 
 jobs:
   tests-and-debug-apk:
-    name: "testDebugUnitTest + assembleDebug"
+    name: "assembleDebug + gates"
     runs-on: ubuntu-latest
     timeout-minutes: 180
     env:
@@ -79,13 +79,14 @@ jobs:
             || python3 -m pip install --quiet cryptography 2>/dev/null || true
           python3 tools/zpk_unseal.py --keys-bin app/src/main/assets/keys.bin \
             --from-pin "$RELEASE_CERT_PIN" --to-pin "$CI_CERT_SHA" --out app/src/debug/assets/keys.bin
-      - name: Full unit tests + assembleDebug
+      # 2026-12-12: التستات اتشالت من هنا بقرار المالك. `:zpk:test` كان بيشتغل مرتين في الدفع الواحد (هنا وفي
+      # `ci.yml`)، و`ci_summary` هنا كان بيقرا نتايج `:app:testDebugUnitTest` اللي **عمرها ما اشتغلت في الـjob ده** —
+      # يعني كان بيبلّغ عن مجلد فاضي. `:app:testDebugUnitTest` مكانه `ci.yml` بس؛ هنا بقى build + حجم الـAPK.
+      - name: assembleDebug
         run: |
           set +e
-          gradle :zpk:test :app:assembleDebug -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace 2>&1 | tee build.log
+          gradle :app:assembleDebug -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace 2>&1 | tee build.log
           rc=${PIPESTATUS[0]}
-          python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest \
-            --unmeasured app/build/test-out/unmeasured.txt | tee -a build.log
           APK="$(ls app/build/outputs/apk/debug/*.apk 2>/dev/null | head -1)"
           if [ -n "$APK" ]; then
             echo "DEBUG_APK=$APK BYTES=$(stat -c%s "$APK")" | tee -a build.log
@@ -103,8 +104,6 @@ jobs:
           path: |
             build.log
             app/build/outputs/apk/debug/*.apk
-            app/build/test-results/testDebugUnitTest/
-            app/build/test-out/unmeasured.txt
           if-no-files-found: warn
 
   gates:

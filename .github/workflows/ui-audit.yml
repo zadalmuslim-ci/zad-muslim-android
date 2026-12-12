@@ -4,8 +4,10 @@ name: UI audit
 
 on:
   pull_request:
+  # 2026-12-12: كان `main` بس، وبوابته عمرها ما شافت الفروع اللي بنشتغل عليها (ui-v3-* · cleanup2/*).
+  # ui_audit هي اللي بتمسك عيوب الواجهة اللي محمد بيشوفها، فما ينفعش تشتغل على فرع تاني.
   push:
-    branches: [main]
+    branches: ['**']
   workflow_dispatch:
 
 permissions:
