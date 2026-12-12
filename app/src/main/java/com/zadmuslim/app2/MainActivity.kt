@@ -77,14 +77,14 @@ fun assetText(ctx: android.content.Context, p: String, preferVol: Boolean = fals
 
 /** نفس `assetText` بالحرف بس للبايتات: نفس ترتيب المتغيرات، نفس سقف `MAX_CONTENT`، نفس رفض
  *  الملف اللي بصمته ما بتطابقش. الملفات المضغوطة (`lzma`) مش نص، فمحتاجة المسار ده. */
-fun assetBytes(ctx: android.content.Context, p: String, preferVol: Boolean = false): ByteArray? {
+fun assetBytes(ctx: android.content.Context, p: String, preferVol: Boolean = false, cap: Long = SafeRead.MAX_CONTENT): ByteArray? {
     val variants = AssetPaths.variants(p, preferVol)
     val tag0 = if (variants[0].startsWith("vol/")) "assets.vol" else "assets.root"
     var err: Exception? = null
     for (v in variants) {
         val tag = if (v.startsWith("vol/")) "assets.vol" else "assets.root"
         try {
-            when (val r = SafeRead.bytes(ctx.assets.open(v), SafeRead.MAX_CONTENT)) {
+            when (val r = SafeRead.bytes(ctx.assets.open(v), cap)) {
                 is Res.Ok -> {
                     val ok = VolIntegrity.verify(v, r.v)
                     // V44: fail closed for volumes. verify() returns null when the path carries no pin, and the
@@ -194,7 +194,12 @@ class MainActivity : ComponentActivity() {
         Assets.hijri = txtG("hijri.js"); Assets.events = txtG("events.js"); Assets.guide = txtG("guide.js")
         Assets.holidays = txtG("holidays_declared.js")
         BookPack.assetLoader = { p -> assetText(applicationContext, p, preferVol = true) }
-        BookPack.assetBytesLoader = { p -> assetBytes(applicationContext, p, preferVol = true) }
+        // 2026-12-12: الفهرس له سقفه (MAX_INDEX) مش سقف المحتوى: ملف مضغوط بحجم معروف، وسقف المحتوى
+        // بيخنقه (المضغوط 6,288,606 والمتاح 8 ميجا) فأي نمو بسيط بيخلّي كل قراءة تترفض.
+        BookPack.assetBytesLoader = { p ->
+            assetBytes(applicationContext, p, preferVol = true,
+                cap = if (p == ZsiIndex.ASSET) SafeRead.MAX_INDEX else SafeRead.MAX_CONTENT)
+        }
         BookPack.rootLoader = { p -> assetText(applicationContext, p) }
         // Each step in its own guard: one failure must not skip the import screen (a missing corpus would then be silent).
         Thread {

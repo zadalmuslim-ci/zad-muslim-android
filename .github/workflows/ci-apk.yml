@@ -169,16 +169,14 @@ jobs:
           cp /tmp/with-audio.apk "out/zad-ciTest-${GITHUB_SHA::7}.apk"
           ls -l out/
 
-      - name: Gate SEARCH-INDEX-IN-APK (packaging is where it can still vanish)
-        # 2026-12-12: أي فحص قبل `assemble` ممكن يعدّي والملف يضيع في التغليف. الفحص على الملف النهائي.
+      - name: Gate SEARCH-INDEX-IN-APK (the tested script, on the file itself)
+        # 2026-12-12: البوابة المكتوبة بالإيد كانت بتشوف الأصل موجود وحجمه > ١ ميجا وخلاص. السكربت ده
+        # بيفكّه ويقرا رأس الفهرس (MAGIC ZSI1 · نسخة · أقسام · مصطلحات) — واتجرّب على ٣ حالات:
+        # APK فيه فهرس ⇒ OK (gz 6,288,606 · docs 271,792 · terms 78,799) · من غير أصل ⇒ FAIL · أصل مقطوع ⇒ FAIL.
         run: |
           set -euo pipefail
-          APK="out/zad-ciTest-${GITHUB_SHA::7}.apk"
-          test -s "$APK"
-          sz=$(unzip -l "$APK" | awk '/assets\/oi_search.idx.gz/{print $1}')
-          echo "SEARCH_INDEX_IN_APK=${sz:-missing}"
-          test -n "${sz:-}" || { echo "::error::assets/oi_search.idx.gz مش جوه الـAPK"; exit 1; }
-          test "$sz" -gt 1000000 || { echo "::error::الفهرس في الـAPK $sz بايت — مش فهرس حقيقي"; exit 1; }
+          APK="$(ls out/zad-ciTest-*.apk | head -1)"
+          python3 tools/gate_search_index_apk.py --apk "$APK"
 
       # الرفع قبل الهجوم وبـ always(): الحزمة المبنية لازم تفضل موجودة حتى لو بوابة الهجوم حمّرّت،
       # عشان الملف يتنزّل ويتقاس. الهجوم بوابة على نفس الملف، مش شرط لوجوده.

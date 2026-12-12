@@ -16,6 +16,10 @@ object SafeRead {
     /** Caps measured from the shipped tree (V8): largest content file 1,862,848 · largest .js 7,436,687 ·
      *  largest pack 41,485,239 · largest manifest well under 1 MiB. */
     const val MAX_CONTENT: Long = 8L * 1024 * 1024
+    // 2026-12-12: سقف مستقل لفهرس البحث. المضغوط 6,288,606 بايت و`MAX_CONTENT` 8 ميجا — الفرق ٢٫١ ميجا
+    // بس، وأي نمو في الفهرس بيخلّي **كل** قراءة تترفض ويقول «الفهرس لسه ما اتبناش». الفهرس ملف مشحون
+    // بحجم معروف، وسقفه مايتساويش بسقف ملفات المحتوى.
+    const val MAX_INDEX: Long = 32L * 1024 * 1024
     const val MAX_MANIFEST: Long = 1L * 1024 * 1024
     const val MAX_PACK: Long = 64L * 1024 * 1024
 
