@@ -1,10 +1,10 @@
 570ecc2a5789f79a69f9912cee93c549c1a7eb12c9d7d95edc17c9b3e54598bf  ./.githooks/pre-commit
 102ed98d099355119f42276f21157a9fa6e2f73cb0a0a7a5e5482854450e9d15  ./.github/workflows/ci-apk.yml
-41949bd23d7aba0ec9a1f9167273b55bd9d9b524e82ee4ef77dd6bf1277335ec  ./.github/workflows/ci.yml
+7794cf90d6d16f85da9717c791ccd191d2f07f9edd9a80326a1a5fedc9673a28  ./.github/workflows/ci.yml
 ba11184b2763d6e419eb2ea2c69551acfd16b49c7da7103f4bc3efebb5dca35e  ./.github/workflows/deliver.yml
 31c977a971dc3c519c669c1fb309f677afa21eda55dab87e0fbc132201d4a156  ./.github/workflows/emulator-matrix.yml
 6e0d3b27d4598fcdd80a256484dbb2077f818e3dfe26e3124a92da5a75d6e432  ./.github/workflows/emulator.yml
-8c20e6cbc37be2d7f2c5356742e814c8eba05f5caa6ff6b2b306177bd63616be  ./.github/workflows/gates.yml
+b329c5e364d3d0a41c6e1664308747dc071f1ea018753089d942e92407adf838  ./.github/workflows/gates.yml
 995fea0b489c4b42c91bf816f9ac56155d361b59a99fa8f17304bc34e04b8033  ./.github/workflows/measures.yml
 61f574e9f70b2b45581155ac716029af9092de3fcfc8ff0d00a919539461105c  ./.github/workflows/motion.yml
 52774e1a4dbc8387773133412766666d506f9eb6fc8bffa110d4de75fdb51586  ./.github/workflows/mushaf-pack.yml
@@ -12,9 +12,9 @@ e549c6aeb0781bac6e83407a8060dfd23f9b0e842d81155a3763285bf264dccd  ./.github/work
 f05eb50db2388afd6ee258911a31450c0f794201202b698d87a1f64498942953  ./.github/workflows/search-index.yml
 5c36757b0bbca2d3a9ad23bdad23d071d8057384e03c72c199e0830a3fa73714  ./.github/workflows/single-test.yml
 48efbcf82b2307ecb5f3a836e2d7c812dc21e6db571a7de6ea3c23889bd2eaa7  ./.github/workflows/spell-report.yml
-c8e27119caf527c910b86239f0a8b2fca756c4a0802643a51bb0eea94b6b9ade  ./.github/workflows/ui-audit.yml
+854f8adddcacb11e4396cce41bad24bbb5508ddd61d486d88c58b3320cddbbb3  ./.github/workflows/ui-audit.yml
 9390a31947e4ba234b8a0477f113c5d1acee162290a3bf8e5a81cad021c95bf9  ./.github/workflows/verify-patch.yml
-aff2b97c80f42fd723bb47343fbb196e72ee1b86ba8e41c5bdf0d4cc2b348999  ./.github/workflows/verify.yml
+4a62f83f853ed746843abafa8df80f57dbc80608bb4919f606dfef7e1c57c455  ./.github/workflows/verify.yml
 734964583984bfa148a22591651983623f42809c46c2c94b1e82b03ee9cf7f91  ./.gitignore
 ad15943a906488675ce71ade4a92f97036dd26fd6df32e8114433523645d78c5  ./ASSETS_SIZES.txt
 249ff13e670e78c1f47e72c5491af6d50445f9323bd20cc37e97aaf848c586db  ./CONTENT_NOTES.md
@@ -2061,7 +2061,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-e6b99c14cbb7fb6b7f535a38d246c36f9f34639bef14e90e8602e17004f43ce9  ./docs/NUMBERS.md
+7e77fc392dd678b5cdb32300caddc7f5398521b543e20e216c0ee6c68476dfaf  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 822e5f51d3a2e53e85ca30e806442ad01e6103d678038a0e78d2328b5dd7b6b5  ./docs/SEARCH.md
@@ -2477,7 +2477,7 @@ daf9c01c0114a2ee2936a176841fbdbc57fe69851b0e809355c1b4f85eef8964  ./tools/tashke
 f6cba67772ac2d95ea3a69b45da10ffb0becb00447bf4c45421bef6b5e28b67a  ./tools/topic_verdicts.tsv
 42cd2d1309a7d70e9b528d3550bdc5c2fb7af40c65d42969951d0a25aab18d3c  ./tools/topics_build.py
 89449d7918e5a7f9a2c00e74b31820caed425c224c76e990bc7b5bb33ae420b2  ./tools/ui_audit.py
-251d1e85f798868043e9bf6e309394b77726a25a9a4af56a061e7828e24c1d81  ./tools/ui_pins.json
+e0d7d5a9fafd307d080b915dcf42bfa01ebc75851466e8a1ad6f79006eb2a496  ./tools/ui_pins.json
 8c7d479fb0f097b8973042685b4e11b1569875bc7ea23f742e27789e69d0300b  ./tools/unref_analyse.py
 2902b2fc678c3ea606ea231e63c7b6a7f07b7c5f06f0c504b6dbd7cf2465332f  ./tools/unref_integrity.py
 1b77d833edce1abde4988c4c3f45fac23f178d4dda4de429d43716556509eeda  ./tools/v17_accepted_all_drops.txt

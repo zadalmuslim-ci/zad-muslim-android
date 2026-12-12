@@ -11,7 +11,10 @@ on:
   # من غير PR، فـ287 ملف تست في app/src/test عمرهم ما اشتغلوا على الكود ده، وكل «أخضر» اتقال عن فرع
   # مش بيتقاس. الفرع اللي مش بيتقاس فرع أعمى: بقى كل الفروع.
   push:
-    branches: ['**']
+    # 2026-12-12 (قرار main): كان ['**'] — و٢٣ فرع على origin بيفجّروا ٧ رَنّات لكل دفعة
+    # (CI · Gates · Verify · UI audit · search-index · Emulator · Single test)، والطابور بيأكل
+    # الرَنّات اللي بتهمنا. الفروع التانية تتشغّل بـworkflow_dispatch لما حد يحتاجها.
+    branches: [main, 'ci/**', 'merge/**']
   pull_request:
   workflow_dispatch:
 

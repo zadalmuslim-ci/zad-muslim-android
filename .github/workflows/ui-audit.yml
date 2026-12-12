@@ -13,7 +13,10 @@ on:
   # 2026-12-12: كان `main` بس، وبوابته عمرها ما شافت الفروع اللي بنشتغل عليها (ui-v3-* · cleanup2/*).
   # ui_audit هي اللي بتمسك عيوب الواجهة اللي محمد بيشوفها، فما ينفعش تشتغل على فرع تاني.
   push:
-    branches: ['**']
+    # 2026-12-12 (قرار main): كان ['**'] — و٢٣ فرع على origin بيفجّروا ٧ رَنّات لكل دفعة
+    # (CI · Gates · Verify · UI audit · search-index · Emulator · Single test)، والطابور بيأكل
+    # الرَنّات اللي بتهمنا. الفروع التانية تتشغّل بـworkflow_dispatch لما حد يحتاجها.
+    branches: [main, 'ci/**', 'merge/**']
     paths:
       - 'app/src/main/java/**'
       - 'app/src/test/**'

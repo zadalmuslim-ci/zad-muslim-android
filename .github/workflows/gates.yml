@@ -8,7 +8,10 @@ on:
   # 2026-12-12: كان `tools/**` بس، فأي تغيير في app/ أو core/ أو zpk/ مكانش بيشغّل ولا بوابة من الـ٦٧.
   # «G46 PASS» كان دليل على إن حد لمّس tools/، مش على إن الكود سليم. بقى أي تغيير كود بيشغّل البوابات.
   push:
-    branches: ['**']
+    # 2026-12-12 (قرار main): كان ['**'] — و٢٣ فرع على origin بيفجّروا ٧ رَنّات لكل دفعة
+    # (CI · Gates · Verify · UI audit · search-index · Emulator · Single test)، والطابور بيأكل
+    # الرَنّات اللي بتهمنا. الفروع التانية تتشغّل بـworkflow_dispatch لما حد يحتاجها.
+    branches: [main, 'ci/**', 'merge/**']
     paths:
       - 'tools/**'
       - 'app/**'
