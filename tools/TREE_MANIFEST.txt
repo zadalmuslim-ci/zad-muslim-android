@@ -15,7 +15,7 @@ f05eb50db2388afd6ee258911a31450c0f794201202b698d87a1f64498942953  ./.github/work
 48efbcf82b2307ecb5f3a836e2d7c812dc21e6db571a7de6ea3c23889bd2eaa7  ./.github/workflows/spell-report.yml
 854f8adddcacb11e4396cce41bad24bbb5508ddd61d486d88c58b3320cddbbb3  ./.github/workflows/ui-audit.yml
 ff2a708f7d367dcb685a41335d89c0f563477c49a477f74a50ac5270441ac32a  ./.github/workflows/verify-patch.yml
-64a5d0a6d74872e3fd4064b1159fd1d9bc8a11a2c2ffc087e794b67a34f7337a  ./.github/workflows/verify.yml
+7900f9818845c250f95a47fb1415e652f16f79d14d5053ca7398f277df04f790  ./.github/workflows/verify.yml
 a1e2739a3011a39fbba2a49d5051bf8048b2a2653de47c336bd5fa70c1aa2ead  ./.gitignore
 ad15943a906488675ce71ade4a92f97036dd26fd6df32e8114433523645d78c5  ./ASSETS_SIZES.txt
 249ff13e670e78c1f47e72c5491af6d50445f9323bd20cc37e97aaf848c586db  ./CONTENT_NOTES.md
@@ -2139,7 +2139,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-c677a70b6ac8548cf73a62d66583165ae2697bd2ca8f61e0df7205cc4203a385  ./docs/NUMBERS.md
+22cf9a1ffe8ab7a9ef76a730b25940b3df7a8e33b11a8274c9e239778bec6780  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 822e5f51d3a2e53e85ca30e806442ad01e6103d678038a0e78d2328b5dd7b6b5  ./docs/SEARCH.md
@@ -2439,6 +2439,7 @@ f179054ed1973f3cadef3a038bf61648eaaf76001a39a11b027a034e27efd87e  ./tools/gate_m
 7a150af8df7606507b41b481b97593ea5f801460e7dd6ce83690148302a4fe90  ./tools/gate_names.py
 4e32b21719eb7181e18d78157025c8cfc4c93fa9e2eb743478c137371a415406  ./tools/gate_names_cover.py
 e32d4b3d69c6c3d37f6a0e3f44642989da8c99c76de6e7e7b359d9b83abe8b56  ./tools/gate_nav_targets.py
+927f1740e96a001ec75700ed10e033c24e5be5b96c3085a75db748c4cd800087  ./tools/gate_no_capture_permissions.py
 fd6d20f7115bc6a65f7b8e1347ab144977f45a16ceff27b48510da24581eeb66  ./tools/gate_no_composed_tags.py
 ce50cbd0ad4626646e38331f8ad57d2f311fe111a494767892b0e1fe94388e46  ./tools/gate_no_conflict_markers.py
 808daaf391346ff67a52244994aaecfccf1666b164878943f0023cf3e4d84a98  ./tools/gate_no_empty.py
@@ -2590,7 +2591,8 @@ a4224be53f52aad9661db87324928d4847bec8a57a53cd1f705bcf383f0c606c  ./tools/sample
 85f74e675d8541d150f2cb9d771c8491ff48e45fc783849619e9bb58f44366e8  ./tools/search_gold.py
 f15e01ebe6c3fe45b62bbb2111729161ba407d563e627cd4bf4949ddb742e00f  ./tools/search_index_build.py
 f25b75b8e87419376a10f72203ea2fa95774e63fdf40a70b4f8f91626c8b6b03  ./tools/search_text_baseline.txt
-fc1a7b6988428e0de9ed91970be551fdb30fbcebcbcf0620735b4ac9999d4010  ./tools/section_dup_gate.py
+adc7a6f5459ff41c25a8796bc9f0d2309a09b6971ebd06f66a704e696b6ea749  ./tools/section_dup_allow.tsv
+742ed7f74c3f152a903390f52ff36047feaf7a41adb64620e504fe8bc593b7f7  ./tools/section_dup_gate.py
 9eff9a1335acb4d640a38bdb6eed45071416e64b9de128f3388757a6b5847d45  ./tools/sections_baseline.tsv
 11308cac6d24810c117643fffb478ff8041a32bf5bb32726f1d6ea2b826bf008  ./tools/sections_ratchet.py
 8571b40c13ad5aa12159a01ce24fcd23c0ace1f9c53280f946733dd885e3dbaa  ./tools/snap_oi_scan.py

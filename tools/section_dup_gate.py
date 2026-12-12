@@ -34,7 +34,7 @@
   section_dup_gate.py --diff before.csv after.csv # جدول قبل/بعد: أقسام · حجم · حروف · صفر تكرار
   section_dup_gate.py --selftest                  # يتحقق من التصنيف على حالات المعايرة المصنّعة
 """
-import argparse, collections, csv, glob, hashlib, json, lzma, os, re, subprocess, sys
+import argparse, collections, csv, glob, hashlib, json, lzma, os, re, subprocess, sys, tempfile
 
 MAX_RATIO = 2.5          # فوق كده الأقسام أكتر من المتن
 TRIPLE_RUN = 3           # نفس النص ٣ مرات ورا بعض = عطل
@@ -135,12 +135,88 @@ def tree_sha():
         return 'unknown'
 
 
-def scan(root, csv_out=None):
+def pair_hash(text):
+    return hashlib.sha256(text.encode('utf-8')).hexdigest()
+
+
+def load_allow(path, source_path):
+    if not path:
+        return {}, []
+    if not source_path:
+        raise ValueError('documented triples require a verified raw source')
+    with open(source_path, 'rb') as f:
+        raw = f.read()
+    source_hash = hashlib.sha256(raw).hexdigest()
+    lines = raw.decode('utf-8').splitlines(keepends=True)
+    allowed = {}
+    with open(path, encoding='utf-8', newline='') as f:
+        for r in csv.DictReader(f, delimiter='\t'):
+            positions = tuple(map(int, r['sections_zero_based'].split(',')))
+            origins = tuple(map(int, r['source_lines_one_based'].split(',')))
+            k = (r['volume'], positions)
+            if (len(positions) != TRIPLE_RUN or positions != tuple(range(positions[0], positions[0] + TRIPLE_RUN))
+                or len(origins) != TRIPLE_RUN or tuple(sorted(set(origins))) != origins
+                or not all(0 < n <= len(lines) for n in origins) or k in allowed
+                or not re.fullmatch(r'[a-f0-9]{64}', r['pair_sha256'])
+                or r['source_sha256'] != source_hash or r['reason'] != 'source repetition'):
+                raise ValueError('invalid documented triple: %s %s' % k)
+            allowed[k] = r
+    if not allowed:
+        raise ValueError('expected documented triples; allowlist is empty')
+    return allowed, lines
+
+
+def assess_triples(path, allowed, lines):
+    arr, _, _ = sections_of(path)
+    p = os.path.basename(path)
+    used, unlisted = {}, []
+    if arr is None:
+        return used, unlisted
+    for i, row in enumerate(arr[:-2]):
+        if not (isinstance(row,list) and len(row) >= 2 and isinstance(row[1],str)):
+            continue
+        t = str(row[0]) + '\n' + row[1]
+        if len(t) < TRIPLE_MIN_CHARS or not all(isinstance(r,list) and r[:2] == row[:2] for r in arr[i+1:i+3]):
+            continue
+        key = (p, tuple(range(i, i + TRIPLE_RUN)))
+        r = allowed.get(key)
+        cites = () if not r else tuple(map(int, r['source_lines_one_based'].split(',')))
+        if r and pair_hash(t) == r['pair_sha256'] and all(
+            re.sub(r'\s+ms[0-9]+(?=\r?\n$)', '', lines[n - 1]) == row[0] + '\n'
+            and ''.join(lines[n:n + len(row[1].lstrip('\n').splitlines())]) == row[1].lstrip('\n')
+            for n in cites
+        ):
+            used[key] = r
+        else:
+            unlisted.append(key)
+    return used, unlisted
+
+
+def scan(root, csv_out=None, allow_path=None, source_path=None):
     files = sorted(glob.glob(os.path.join(root, '*.lzma')))
     if not files:
         sys.exit('section_dup_gate.py: مفيش ملفات .lzma في %s' % root)
     rows = [measure(p) for p in files]
-    bad = [r for r in rows if r['ratio'] >= MAX_RATIO or r['triple_runs'] > 0]
+    allowed, lines = load_allow(allow_path, source_path)
+    used, invalid, bad = {}, [], []
+    for path, row in zip(files, rows):
+        if row['triple_runs']:
+            permitted, unknown = assess_triples(path, allowed, lines)
+            used.update(permitted)
+            invalid.extend(unknown)
+            if row['triple_runs'] != len(permitted) + len(unknown) or unknown:
+                bad.append(row)
+        if row['ratio'] >= MAX_RATIO and row not in bad:
+            bad.append(row)
+    print('DOCUMENTED_SOURCE_TRIPLES_USED=%d' % len(used))
+    for (volume, loc), entry in sorted(used.items()):
+        print('  SOURCE_TRIPLE %s sections=%s source_sha256=%s lines=%s' % (
+            volume, ','.join(map(str, loc)), entry['source_sha256'], entry['source_lines_one_based']))
+    unused = set(allowed) - set(used)
+    for key in sorted(unused):
+        print('  UNUSED_SOURCE_TRIPLE %s %s' % key)
+    for key in invalid:
+        print('  UNDOCUMENTED_TRIPLE %s %s' % key)
     tot_s = sum(r['sections'] for r in rows)
     tot_d = sum(r['distinct'] for r in rows)
     tot_b = sum(r['bytes'] for r in rows)
@@ -165,7 +241,31 @@ def scan(root, csv_out=None):
             w.writeheader()
             w.writerows(rows)
         print('  CSV: %s' % csv_out)
-    return 0 if not bad else 1
+    return 0 if not bad and not unused else 1
+
+
+def test_documented_source(allow_path, source_path, asset_root):
+    allowed, lines = load_allow(allow_path, source_path)
+    names = sorted({name for name, _ in allowed})
+    assert len(allowed) == 3
+    matched = {}
+    for name in names:
+        found, unexpected = assess_triples(os.path.join(asset_root, name), allowed, lines)
+        assert not unexpected
+        matched.update(found)
+    assert set(matched) == set(allowed)
+    print('SELFTEST documented source triples: 3 PASS')
+    with tempfile.TemporaryDirectory() as d:
+        for name in ('unlisted_fixture.lzma', names[0]):
+            body = os.path.join(d, name)
+            arr, _, _ = sections_of(os.path.join(asset_root, names[0])) if name == names[0] else ([], None, None)
+            arr.extend([['planted heading', 'This unrelated planted body is intentionally long enough. ' * 2]] * 3)
+            with open(body, 'wb') as f:
+                f.write(lzma.compress(('DB.oi["fixture"]=' + json.dumps(arr)).encode(), format=lzma.FORMAT_ALONE))
+            _, unexpected = assess_triples(body, allowed, lines)
+            assert unexpected == [(name, tuple(range(len(arr)-3, len(arr))))]
+            print('SELFTEST planted triple %s: FAIL as expected' % name)
+    return 0
 
 
 def diff(before, after):
@@ -211,15 +311,20 @@ def main():
     ap.add_argument('--scan', metavar='DIR')
     ap.add_argument('--csv', metavar='F')
     ap.add_argument('--diff', nargs=2, metavar=('BEFORE', 'AFTER'))
+    ap.add_argument('--allow', metavar='TSV')
+    ap.add_argument('--source', metavar='RAW')
     ap.add_argument('--selftest', action='store_true')
     a = ap.parse_args()
     if a.selftest:
-        return selftest()
+        rc = selftest()
+        if not rc and a.allow and a.source and a.scan:
+            rc = test_documented_source(a.allow, a.source, a.scan)
+        return rc
     if a.diff:
         return diff(*a.diff)
     if a.scan:
         print('  (الشجرة: %s)' % tree_sha())
-        return scan(a.scan, a.csv)
+        return scan(a.scan, a.csv, a.allow, a.source)
     ap.print_help()
     return 2
 
