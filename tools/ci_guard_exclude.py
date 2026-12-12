@@ -1,34 +1,112 @@
 #!/usr/bin/env python3
 # © زاد المسلم · 2026
-"""حارس: ممنوع استثناء تستات في الـCI.
+"""حارس: ممنوع أي شكل من أشكال تخطّي التستات في الـCI.
 
-`app/build.gradle.kts` بيسمح بـ`-PexcludeTests='*FuzzTest'`. في رن محلي ده مفيد؛ في الـCI معناه رن أخضر
-مش قايس اللي اتستثنى، ومفيش أثر في التقرير. الحارس بيفشل لو أي workflow بيمرّر الخاصية.
+كل الحالات دي بتحوّل أحمر لأخضر من غير ما حد يشوف:
+
+1. `-PexcludeTests='*FuzzTest'` — رن بيستثني نمط ويبان أخضر وهو مش قايسه (`app/build.gradle.kts` بيسمح بيه محليًا).
+2. `--continue` على أمر gradle بيشغّل تستات — بيكمّل بعد فشل، والرن ممكن يقفل على نجاح جزئي.
+3. `|| true` على خطوة تستات — نفس الحكاية بس أوضح.
+4. `continue-on-error: true` على خطوة تستات — GitHub بيعدّيها وهي حمرا.
 
 الاستخدام: python3 tools/ci_guard_exclude.py [.github/workflows]
+بيرجع 1 لو لقى حاجة، وبيطبع الملف والـjob والخطوة.
 """
 import glob
 import os
+import re
 import sys
+
+# أمر gradle بيعمل تستات فعلًا: توكن تاك بيعمل test (مش خاصية -P ولا assembleCiTest).
+TASK_TOKEN = re.compile(r"^(:?[\w.:-]*:)?test[A-Z]\w*$|^(:?[\w.:-]*:)?test$|^:?[\w.:-]*:test[A-Z]\w*$")
+GRADLE_INVOKE = re.compile(r"(^|[\s;&|(])gradle(w)?\s")
+
+
+def test_lines(step):
+    """سطور الخطوة اللي بتنادي gradle على تاك تست، مع نص الخطوة كله (للفحص العام)."""
+    if not isinstance(step, dict):
+        return []
+    run = step.get("run")
+    if not isinstance(run, str):
+        return []
+    out = []
+    for line in run.splitlines():
+        if not GRADLE_INVOKE.search(line):
+            continue
+        code = line.split("#")[0]
+        for tok in code.replace("\\\n", " ").split():
+            if tok.startswith("-") or "=" in tok and tok.startswith("-P"):
+                continue
+            if TASK_TOKEN.match(tok):
+                out.append((line.strip(), run))
+                break
+    return out
+
+
+def scan_yaml(path, text):
+    hits = []
+    try:
+        import yaml
+    except Exception:
+        yaml = None
+    if yaml is None:
+        for no, line in enumerate(text.splitlines(), 1):
+            if "excludeTests" in line:
+                hits.append("%s:%d: excludeTests" % (path, no))
+        return hits
+    try:
+        doc = yaml.safe_load(text) or {}
+    except Exception as e:
+        hits.append("%s: YAML does not parse (%s)" % (path, e))
+        return hits
+    for jname, job in (doc.get("jobs") or {}).items():
+        for i, step in enumerate((job or {}).get("steps") or [], 1):
+            label = "%s job=%s step=%d (%s)" % (path, jname, i, str(step.get("name") or "?")[:40]) if isinstance(step, dict) else path
+            if isinstance(step, dict) and step.get("continue-on-error") in (True, "true"):
+                for _ in test_lines(step):
+                    hits.append(label + ": continue-on-error: true on a test step")
+            for line, whole in test_lines(step):
+                if "excludeTests" in line:
+                    hits.append(label + ": passes excludeTests")
+                if "--continue" in line:
+                    hits.append(label + ": passes --continue")
+                if re.search(r"\|\|\s*true", line):
+                    hits.append(label + ": '|| true' on the test command")
+                # أنبوب بيسرق كود الخروج: gradle | tee أو gradle | tail من غير pipefail
+                if re.search(r"(?<!\|)\|(?!\|)", line) and "pipefail" not in whole and "PIPESTATUS" not in whole:
+                    hits.append(label + ": test command piped without 'set -o pipefail' - the exit code is lost")
+                # `set +e` + rc متخزّن في GITHUB_ENV بلا بوابة بتقرأه = خطوة بتعدّي على طول.
+                if "set +e" in whole:
+                    # مقبول: الخطوة بتقفل بـexit على الـrc، أو بتصدّر الـrc وملف الـworkflow فيه بوابة بتقرأه.
+                    exits_on_rc = re.search(r"exit\s+\"?\$\{?(rc|PIPESTATUS)", whole)
+                    m = re.search(r"echo\s+\"?([A-Z_][A-Z0-9_]*)=", whole)
+                    var = m.group(1) if m else None
+                    gated = bool(var) and bool(re.search(
+                        r"test\s+\"?\$\{" + var + r"|\$\{?" + var + r"\}?\"?\s*=", text))
+                    if not exits_on_rc and not gated:
+                        hits.append(label + (": captures rc into %s with 'set +e' but nothing gates on it - the step cannot fail" % var
+                                             if var else ": 'set +e' with no exit on the captured rc - the step cannot fail"))
+    return hits
 
 
 def main() -> int:
     root = sys.argv[1] if len(sys.argv) > 1 else ".github/workflows"
     hits = []
-    for f in sorted(glob.glob(os.path.join(root, "**", "*.yml"), recursive=True) +
-                    glob.glob(os.path.join(root, "**", "*.yaml"), recursive=True)):
+    files = sorted(glob.glob(os.path.join(root, "**", "*.yml"), recursive=True) +
+                   glob.glob(os.path.join(root, "**", "*.yaml"), recursive=True))
+    for f in files:
         try:
-            for no, line in enumerate(open(f, encoding="utf-8", errors="replace"), 1):
-                if "excludeTests" in line:
-                    hits.append("%s:%d: %s" % (f, no, line.strip()[:160]))
+            text = open(f, encoding="utf-8", errors="replace").read()
         except OSError:
             continue
+        hits.extend(scan_yaml(f, text))
     if hits:
-        print("FAIL: excludeTests is banned in CI - a run that excludes tests can go green without measuring them:")
+        print("FAIL: a test step in CI can skip or soften a result - that turns red into green:")
         for h in hits:
             print("  " + h)
         return 1
-    print("OK: no workflow passes excludeTests")
+    print("OK: %d workflow files - no excluded tests, no --continue, no '|| true', no continue-on-error on a test step"
+          % len(files))
     return 0
 
 
