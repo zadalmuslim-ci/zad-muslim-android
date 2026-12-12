@@ -1,6 +1,8 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 
 /**

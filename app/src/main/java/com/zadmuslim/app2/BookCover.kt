@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import kotlin.math.abs
@@ -411,7 +412,7 @@ fun BookCover(
     ) {
         val wDp = maxWidth.value
         val compact = wDp < DesignTokens.COVER_COMPACT_MAX_DP
-        val strokePx = dpx(DesignTokens.COVER_RIM_DP).toPx()
+        val strokePx = with(LocalDensity.current) { dpx(DesignTokens.COVER_RIM_DP).toPx() }
         Canvas(Modifier.fillMaxSize()) {
             drawCoverFrame(colors.spine, colors.gold, strokePx)
             // الزخرفة في شريطي الرأس والذيل، فوق الإطار ومش على منطقة النص.
@@ -485,7 +486,7 @@ fun BookCover(
             ) {
                 Box(
                     Modifier
-                        .clip(RoundedCornerShape(dpx(DesignTokens.COVER_CHIP_RADIUS_DP)))
+                        .clip(RoundedCornerShape(dpx(DesignTokens.COVER_CHIP_RADIUS_DP.toFloat())))
                         .background(colors.chip)
                         .padding(horizontal = dpx(ZadIdentity.space(3)), vertical = dpx(DesignTokens.COVER_CHIP_PAD_V_DP)),
                 ) {
@@ -493,7 +494,7 @@ fun BookCover(
                         text = art.ilm.chip,
                         role = ZadIdentity.Role.CAPTION,
                         d = d,
-                        color = zadHex(DesignTokens.COVER_CHIP_INK),
+                        color = Color(DesignTokens.COVER_CHIP_INK),
                         maxLines = 1,
                         textAlign = TextAlign.Center,
                     )

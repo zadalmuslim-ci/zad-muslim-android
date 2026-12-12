@@ -181,8 +181,8 @@ fun RepairScreen() {
                                     ctx = ctx,
                                     onProgress = { p ->
                                         main.post {
-                                            phase = "إصلاح — دورة " + ar(p.cycle) + " من " + ar(p.total)
-                                                + " · اتصلح " + ar(p.repaired)
+                                            phase = "إصلاح — دورة " + ar(p.cycle) + " من " + ar(p.total) +
+                                                " · اتصلح " + ar(p.repaired)
                                         }
                                     },
                                     isCancelled = { stop.get() },

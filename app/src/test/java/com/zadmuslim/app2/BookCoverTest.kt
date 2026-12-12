@@ -4,6 +4,7 @@ package com.zadmuslim.app2
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import androidx.compose.ui.graphics.Color
 import org.junit.Test
 
 /**
@@ -63,7 +64,7 @@ class BookCoverTest {
                 val k = BookCoverArt.contrast(c.ink, c.page)
                 if (k < worst) { worst = k; worstKey = b.key + if (dark) "/dark" else "/light" }
                 // الشيب: حبر أبيض على لون العلم — نفس الحد.
-                val chip = BookCoverArt.contrast(zadHex(DesignTokens.COVER_CHIP_INK), c.chip)
+                val chip = BookCoverArt.contrast(Color(DesignTokens.COVER_CHIP_INK), c.chip)
                 assertTrue("chip contrast " + chip + " on " + b.key + " is under the small-text floor",
                     chip >= DesignTokens.COVER_INK_MIN_CONTRAST)
             }
