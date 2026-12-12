@@ -15,7 +15,7 @@ f05eb50db2388afd6ee258911a31450c0f794201202b698d87a1f64498942953  ./.github/work
 48efbcf82b2307ecb5f3a836e2d7c812dc21e6db571a7de6ea3c23889bd2eaa7  ./.github/workflows/spell-report.yml
 854f8adddcacb11e4396cce41bad24bbb5508ddd61d486d88c58b3320cddbbb3  ./.github/workflows/ui-audit.yml
 ff2a708f7d367dcb685a41335d89c0f563477c49a477f74a50ac5270441ac32a  ./.github/workflows/verify-patch.yml
-8a670f3ff8a09b32a6afdceb6015235732a00d3ae103a9d7dd39cfed40d4eb93  ./.github/workflows/verify.yml
+a9965c7b07f3cba6c5563f16437c01bbbe3b93160c30032998d8b5ab57eb2301  ./.github/workflows/verify.yml
 a1e2739a3011a39fbba2a49d5051bf8048b2a2653de47c336bd5fa70c1aa2ead  ./.gitignore
 ad15943a906488675ce71ade4a92f97036dd26fd6df32e8114433523645d78c5  ./ASSETS_SIZES.txt
 249ff13e670e78c1f47e72c5491af6d50445f9323bd20cc37e97aaf848c586db  ./CONTENT_NOTES.md
