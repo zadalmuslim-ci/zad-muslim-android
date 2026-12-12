@@ -7,7 +7,7 @@
 
 | الأصل | المسار | sha256 | بايت | الدور |
 |---|---|---|---|---|
-| حزمة المحتوى (المرجع الحالي) | GitHub Release asset `zad_corpus.pack` على تاج `corpus-v1` | `cd438aa49872798fcc6281db2411c25ef2c523f4b37eab0a4b077a032a8ef487` | 119,111,019 | اتجمّعت من ٦ شرائح (part00..05) على `corpus-v1` واتحقّقت هنا، واترفعت كأصل واحد: ٦١٧ مدخل · البصمة دي هي اللي `CorpusImport.kt` بيثبّتها |
+| حزمة المحتوى (المرجع الحالي) | GitHub Release asset `zad_corpus.pack` على تاج `corpus-v1` | `9c7719d25ddf412fe74e85621d58eb13bf5e2e72cc3cce009975476f2d340f52` | 118,043,939 | مبنية بأمر `tools/repin.py` — 637 مدخل · `pack_audit` = كامل |
 | حزمة المحتوى (المرجع الحالي) | GitHub Release asset `zad_corpus.pack` على تاج `corpus-v1` | `cd438aa49872798fcc6281db2411c25ef2c523f4b37eab0a4b077a032a8ef487` | 119,111,019 | اتجمّعت من ٦ شرائح (part00..05) على `corpus-v1` واتحقّقت هنا واترفعت كأصل واحد: ٦١٧ مدخل · البصمة دي هي اللي `CorpusImport.kt` بيثبّتها |
 | فهرس المواضيع | `topic_index.js` (v16) | `45838ca5576892ce3360b2fad3a7c7ff8f1f98f18defc18bcc5c50f984825706` | 262,464 | ٣١٣ موضوعًا · ٥١٬٨٢١ موضعًا |
 | نص القرآن | `app/src/main/assets/quran.js` | `6bf164744a6d1c0863e873d53d1d103fc8f9cfc5284d37f63e79f2f6fcca60a1` | 1,368,557 | نفس البصمة في ٣ شجرات |

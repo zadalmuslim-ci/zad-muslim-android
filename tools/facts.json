@@ -11,14 +11,13 @@
  ],
  "corpus": {
   "file": "zad_corpus.pack",
-  "bytes": 119111019,
-  "sha256": "cd438aa49872798fcc6281db2411c25ef2c523f4b37eab0a4b077a032a8ef487",
+  "bytes": 118043939,
+  "sha256": "9c7719d25ddf412fe74e85621d58eb13bf5e2e72cc3cce009975476f2d340f52",
   "magic": "ZPK1",
-  "entries": 617,
+  "entries": 637,
   "external": true,
-  "source": "بُني عند وكيل المحتوى واترفع على corpus-v1 كست شرائح (part00..05)، واتجمّع واتقاس هنا: sha256=cd438aa4… · 119,111,019 بايت · 617 مدخل (كلهم vol/data/oi_lz/*.lzma، مقيسين من فهرس الباك نفسه بـpack_content_probe.read_index). الرقم القديم (68,560,422 · b512bbf7 · 391 مدخل) اتسجّل مرجع تاريخي.",
   "verified_here": true,
-  "measured_by": "وكيل الـCI — sha256sum + pack_content_probe.read_index على الحزمة المجمّعة من شرائح corpus-v1"
+  "source": "مبني من الشجرة بأمر tools/repin.py (build_pack.py --verify + pack_audit.py)."
  },
  "hadith": {
   "bukhari": 7481,
