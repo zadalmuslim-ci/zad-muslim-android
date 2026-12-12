@@ -15,6 +15,13 @@
 name: Verify patch
 
 on:
+  # 2026-12-12: `workflow_dispatch` بيشتغل بس لو الملف على **الفرع الافتراضي**، والملف ده على فرع.
+  # فالطريق اللي بيشتغل من أي فرع: تدفع مجلد `.verify-patch/` فيه base.txt · patch.b64 ·
+  # tests.txt · core_tests.txt، والـpush ده بيشغّل التحقق على الأساس المكتوب.
+  push:
+    branches: ['ci/**', 'merge/**', 'verify/**']
+    paths:
+      - '.verify-patch/**'
   workflow_dispatch:
     inputs:
       base:
@@ -25,7 +32,11 @@ on:
         description: 'الپاتش كـbase64 (base64 -w0 file.patch)'
         required: true
       tests:
-        description: 'فلتر --tests اختياري (مثال: *NotifyDeniedLineTest*). فاضي = كل التستات.'
+        description: 'فلاتر --tests للـapp، مفصولة بفاصلة (مثال: *A*Test*,*B*Test*). فاضي = كل التستات.'
+        required: false
+        default: ''
+      core_tests:
+        description: 'فلاتر --tests للـcore، مفصولة بفاصلة (مثال: zadcore.HifzHideTest). فاضي = مش هيشتغل.'
         required: false
         default: ''
       label:
@@ -52,8 +63,37 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.inputs.base }}
           fetch-depth: 1
+
+      # المدخلات من dispatch (لو الملف على الفرع الافتراضي) أو من `.verify-patch/` (من أي فرع).
+      # وبعدها الـcheckout بيتنقل على الأساس المطلوب بـFETCH_HEAD — مش checkout تاني للأكشن.
+      - name: Resolve base and patch (dispatch inputs or .verify-patch/ files)
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "push" ]; then
+            test -f .verify-patch/base.txt  || { echo "::error::.verify-patch/base.txt مش موجود"; exit 1; }
+            test -f .verify-patch/patch.b64 || { echo "::error::.verify-patch/patch.b64 مش موجود"; exit 1; }
+            BASE=$(tr -d ' \n' < .verify-patch/base.txt)
+            cp .verify-patch/patch.b64 "$RUNNER_TEMP/p.b64"
+            # 2026-12-12: `tr '\n' ','` بيسيب فاصلة في الآخر، وGradle بيرجّع **صفر مطابقة**
+            # على فلتر فيه فاصلة زايدة (اتقاست: CORETESTS='zadcore.LibFastRouteTest,' ⇒ XML=0).
+            TESTS=$(paste -sd, .verify-patch/tests.txt 2>/dev/null | sed 's/,$//') || {
+              echo "::warning::.verify-patch/tests.txt مش مقروء — الفلتر فاضي، وده معناه **الطقم كامل** هيتشغّل"; TESTS=""; }
+            CORETESTS=$(paste -sd, .verify-patch/core_tests.txt 2>/dev/null | sed 's/,$//') || {
+              echo "::warning::.verify-patch/core_tests.txt مش مقروء — مفيش فلاتر core"; CORETESTS=""; }
+          else
+            BASE="${{ github.event.inputs.base }}"
+            printf '%s' "${{ github.event.inputs.patch_b64 }}" > "$RUNNER_TEMP/p.b64"
+            TESTS="${{ github.event.inputs.tests }}"
+            CORETESTS="${{ github.event.inputs.core_tests }}"
+          fi
+          { echo "BASE=$BASE"; echo "TESTS=$TESTS"; echo "CORETESTS=$CORETESTS"; } >> "$GITHUB_ENV"
+          echo "REQUESTED_BASE=$BASE"
+          git fetch --depth=1 origin "$BASE"
+          git checkout --force FETCH_HEAD
+          GOT=$(git rev-parse HEAD)
+          echo "CHECKED_OUT=$GOT"
+          test "$GOT" = "$BASE" || { echo "::error::الـcheckout على $GOT مش على الأساس $BASE"; exit 1; }
 
       - uses: actions/setup-java@v4
         with:
@@ -108,7 +148,7 @@ jobs:
       - name: Apply the patch (and prove it changed something)
         run: |
           set -euo pipefail
-          printf '%s' "${{ github.event.inputs.patch_b64 }}" | base64 -d > "$RUNNER_TEMP/p.diff"
+          base64 -d < "$RUNNER_TEMP/p.b64" > "$RUNNER_TEMP/p.diff"
           echo "PATCH_BYTES=$(stat -c%s "$RUNNER_TEMP/p.diff")" | tee -a apply.log
           if ! git apply --check --verbose "$RUNNER_TEMP/p.diff" 2>&1 | tee -a apply.log; then
             echo "::error::الپاتش مش بيتطبق على ${{ github.event.inputs.base }} — ده مش عطل في الـCI، ده الپاتش على أساس تاني."
@@ -128,8 +168,16 @@ jobs:
         run: |
           set -o pipefail
           if ! gradle :app:compileDebugKotlin --no-daemon 2>&1 | tee compile-main.log; then
-            echo "::error::COMPILE=FAIL (main) — أول ٢٠ سطر:"
-            grep -E "^e: |error:" compile-main.log | head -20 || true
+            echo "::error::COMPILE=FAIL (main) — الأسماء الناقصة بالاسم والملف والسطر:"
+            # 2026-12-12 (قرار main): «COMPILE=FAIL» مش بتقول لمين. الأداة بتطلّع قايمة الأسماء
+            # غير المعرّفة (اسم · استعمالات · أول موضع). بتتقرا من كوميت الدفع نفسه لأن الشيكأوت
+            # على الأساس، والأداة مش في الأساس.
+            if git show "$GITHUB_SHA:tools/parse_compile_errors.py" > "$RUNNER_TEMP/pce.py" 2>/dev/null; then
+              python3 "$RUNNER_TEMP/pce.py" compile-main.log || echo "::warning::parse_compile_errors.py وقع — قايمة الأسماء الناقصة مش هتطلع (اللوج فيه الأخطاء الخام تحت)"
+            else
+              echo "::warning::tools/parse_compile_errors.py مش في كوميت الدفع — قايمة الأسماء الناقصة مش هتطلع"
+            fi
+            grep -E "^e: |error:" compile-main.log | head -10 || true
             exit 1
           fi
           echo "COMPILE=OK target=compileDebugKotlin"
@@ -158,16 +206,19 @@ jobs:
           fi
 
       # ٣) التست. الفلتر فاضي = كل التستات. وحارس صفر-XML: Gradle بيرجّع نجاح على صفر مطابقة.
+      # 2026-12-12: طلب core-only كان بيشغّل **الطقم كامل** بتاع الـapp (٤٥ دقيقة وسقف)،
+      # لأن الفلتر فاضي = كل التستات. لو المستخدم حدّد فلاتر core بس، خطوة الـapp بتتخطى.
       - name: Run the tests
         id: runtest
+        if: env.TESTS != '' || env.CORETESTS == ''
         run: |
           set -o pipefail
-          FILTER="${{ github.event.inputs.tests }}"
+          FILTER="${TESTS:-}"
+          ARGS=()
           if [ -n "$FILTER" ]; then
-            gradle :app:testDebugUnitTest --tests "$FILTER" --no-daemon 2>&1 | tail -300 | tee test.log
-          else
-            gradle :app:testDebugUnitTest --no-daemon 2>&1 | tail -300 | tee test.log
+            for f in $(echo "$FILTER" | tr ',' ' '); do ARGS+=(--tests "$f"); done
           fi
+          gradle :app:testDebugUnitTest ${ARGS[@]+"${ARGS[@]}"} --no-daemon 2>&1 | tail -300 | tee test.log
           rc=${PIPESTATUS[0]}
           XML=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
           RUN=$(grep -ho 'tests="[0-9]*"' app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | sed 's/[^0-9]//g' | paste -sd+ - | bc 2>/dev/null || echo 0)
@@ -186,6 +237,25 @@ jobs:
           fi
           exit "$rc"
 
+      - name: Run the core tests (optional)
+        id: runcore
+        if: env.CORETESTS != ''
+        run: |
+          set -o pipefail
+          FILTER="${CORETESTS:-}"
+          ARGS=()
+          for f in $(echo "$FILTER" | tr ',' ' '); do ARGS+=(--tests "$f"); done
+          gradle :core:test ${ARGS[@]+"${ARGS[@]}"} --no-daemon 2>&1 | tail -300 | tee core-test.log
+          rc=${PIPESTATUS[0]}
+          XML=$(ls core/build/test-results/test/*.xml 2>/dev/null | wc -l)
+          RUN=$(grep -ho 'tests="[0-9]*"' core/build/test-results/test/*.xml 2>/dev/null | sed 's/[^0-9]//g' | paste -sd+ - | bc 2>/dev/null || echo 0)
+          echo "CORE_TEST_XML=$XML"; echo "CORE_TESTS_RUN=${RUN:-0}"; echo "CORE_GRADLE_EXIT=$rc"
+          if [ "${XML:-0}" -eq 0 ] || [ "${RUN:-0}" -eq 0 ]; then
+            echo "::error::فلاتر الكور '${FILTER}' شغّلت صفر تست (XML=$XML · tests=${RUN:-0})."
+            exit 1
+          fi
+          exit "$rc"
+
       # ٤) العدّادات من الـXML نفسه، والملخص اللي بيطبع STARTED/PASSED/FAILED/NEVER_STARTED.
       - name: Counters from the XML (always)
         if: always()
@@ -193,16 +263,18 @@ jobs:
           python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest \
             --expected-from app/src/test \
             --compile "$([ "${{ steps.runtest.outcome }}" = success ] && echo ok || echo fail)" \
-            --compile-targets "compileDebugKotlin,compileDebugUnitTestKotlin" || true
-          cat counters.txt 2>/dev/null || true
+            --compile-targets "compileDebugKotlin,compileDebugUnitTestKotlin" || echo "::warning::ci_summary.py وقع — العدّادات (TESTS/PASS/FAIL) مش هتطلع"
+          cat counters.txt 2>/dev/null || echo "::warning::counters.txt مش موجود — صفر عدّاد"
 
       - name: Keep the results (always)
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: verify-patch-${{ github.event.inputs.label }}-${{ github.run_id }}
+          name: verify-patch-${{ github.event.inputs.label || 'push' }}-${{ github.run_id }}
           path: |
             app/build/test-results/testDebugUnitTest/
+            core/build/test-results/test/
+            core-test.log
             app/build/reports/tests/testDebugUnitTest/
             app/build/test-out/
             counters.txt

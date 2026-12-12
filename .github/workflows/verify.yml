@@ -12,7 +12,10 @@ on:
   # 2026-12-12: كان dispatch بس، يعني بوابات الأقسام وحتمية الحزمة عمرهم ما اشتغلوا على دفع عادي.
   # بوابة بتشتغل لما حد يفتكرها مش بوابة. بقى أي تغيير كود أو أدوات بيشغّلها.
   push:
-    branches: ['**']
+    # 2026-12-12 (قرار main): كان ['**'] — و٢٣ فرع على origin بيفجّروا ٧ رَنّات لكل دفعة
+    # (CI · Gates · Verify · UI audit · search-index · Emulator · Single test)، والطابور بيأكل
+    # الرَنّات اللي بتهمنا. الفروع التانية تتشغّل بـworkflow_dispatch لما حد يحتاجها.
+    branches: [main, 'ci/**', 'merge/**']
     paths:
       - 'app/**'
       - 'core/**'
@@ -36,6 +39,9 @@ jobs:
     timeout-minutes: 180
     env:
       RELEASE_CERT_PIN: 96b3e0aa7fe0a2378832533440106476b2b16da9252904899b17f1a2ab199444
+      # 2026-12-12: الـjob ده كان بيجري على الافتراضي في gradle.properties وهو -Xmx1100m،
+      # و`assembleDebug` مات مرة بـOutOfMemoryError على الهيب ده. نفس هيب الـjob بتاع الـapp في ci.yml.
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -163,6 +169,20 @@ jobs:
       # 2026-12-12 (main): البوابة **بعد** البناء وقبل الرفع — مش قبله. أول مرة حطّيتها قبل
       # `assembleDebug` فلمّا حمرت على عيب معروف (`riyad1`) **منعت الـAPK يطلع خالص**. بوابة
       # بتوقّف الـartifact على عيب مسجّل = غياب قياس مكتوب على إنه حماية.
+
+      # 2026-12-12 (قرار main): الحجم مش سقف — الرقم مطبوع من البناء. اللي بيفشل هو **التكرار**:
+      # ملف مشتق كبير (فهرس) ومصدره (نص الكتب) جوّه نفس الـAPK. مقاس النهاردة: oi_search.idx ٦٤٫٤ ميجا
+      # وoi_index.js ١٨٫٣ مبنيين من نفس نص vol/data (١٤٠٫٩) وdata (١٣٣٫٢).
+      - name: Gate APK duplication (derived file + its source in the same APK)
+        if: always()
+        run: |
+          set -o pipefail
+          APK="$(ls app/build/outputs/apk/debug/*.apk 2>/dev/null | head -1)"
+          if [ -z "$APK" ]; then
+            echo "NO_APK — مفيش APK يتقاس (البناء فوق فشل، والـjob أحمر بالفعل)"
+            exit 0
+          fi
+          python3 tools/gate_apk_duplication.py "$APK"
       - name: Gate SEARCH-TEXT (no template markers reach the screen, every key is openable)
         run: |
           set -euo pipefail

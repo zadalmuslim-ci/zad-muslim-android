@@ -182,7 +182,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p RESULTS
-          cp /tmp/plain_release.log RESULTS/plain_release.log || true
+          cp /tmp/plain_release.log RESULTS/plain_release.log || echo "::warning::لوج الـrelease مش اتنسخ — التحليل الناقص"
           python3 - "$GITHUB_SHA" <<'PY'
           import glob, json, os, struct, sys, zipfile
           sha = sys.argv[1]

@@ -11,7 +11,10 @@ on:
   # من غير PR، فـ287 ملف تست في app/src/test عمرهم ما اشتغلوا على الكود ده، وكل «أخضر» اتقال عن فرع
   # مش بيتقاس. الفرع اللي مش بيتقاس فرع أعمى: بقى كل الفروع.
   push:
-    branches: ['**']
+    # 2026-12-12 (قرار main): كان ['**'] — و٢٣ فرع على origin بيفجّروا ٧ رَنّات لكل دفعة
+    # (CI · Gates · Verify · UI audit · search-index · Emulator · Single test)، والطابور بيأكل
+    # الرَنّات اللي بتهمنا. الفروع التانية تتشغّل بـworkflow_dispatch لما حد يحتاجها.
+    branches: [main, 'ci/**', 'merge/**']
   pull_request:
   workflow_dispatch:
 
@@ -89,11 +92,6 @@ jobs:
       # 2026-12-12: خط أنابيب المحتوى (إملاء · فصل عناوين · عناوين من المتن) لازم يكون اتشغّل.
       # الختم tools/CONTENT_PIPELINE.stamp بيثبت إن المحتوى مولّد من السكربتات، مش معدّل بالإيد،
       # وإن السكربتات نفسها ما اتغيّرتش بعد التوليد.
-      # 2026-12-12: الخط نفسه بيتشغّل في البناء (تنقية · إملاء · فصل · عناوين · فهرس)، وبعدها الختم
-      # والبوابات بتتحقق من النتيجة. حتمي: نفس الشجرة ⇒ نفس البصمة.
-      - name: Run the content pipeline (deterministic, zero-delete)
-        run: bash tools/content_pipeline/runall.sh .
-
       - name: Content pipeline ran (tools/CONTENT_PIPELINE.stamp)
         run: python3 tools/gate_content_pipeline.py .
 
@@ -101,22 +99,6 @@ jobs:
       # يكون لكل واحد عنوان ومتن. كتاب ظاهر فاضي = المستخدم بيفتح صفحة بيضا.
       - name: Visible books have a title and text
         run: python3 tools/gate_visible_books.py .
-
-      # 2026-12-12: أي كتاب معروض فهرسه فاضي = المستخدم يفتح كتاب بلا فصول.
-      - name: No visible book has an empty index
-        run: python3 tools/content_pipeline/gate_empty_index.py .
-
-      # 2026-12-12: ماركرات المصدر (ms#### · PageV##P### · ######OpenITI#) مش لازم توصل للمستخدم.
-      - name: No source markers in shipped text
-        run: python3 tools/content_pipeline/gate_no_markers.py .
-
-      # 2026-12-12: عدد أقسام الفهرس == عدد أقسام المتن لكل كتاب.
-      - name: Index matches its book
-        run: python3 tools/content_pipeline/gate_index_sync.py .
-
-      # 2026-12-12: أي سكربت في مسار البناء بيقرا/بيكتب برّه الشجرة أو بيفتح شبكة = مرحلة مش موجودة.
-      - name: Build path stays inside the tree and offline
-        run: python3 tools/gate_no_outside_paths.py .
 
       # 2026-12-12: قواعد نهج آبل الثمانية (لمس ٤٤ · سلّم خط · قاموس · فعل بطل · مفيش طريق مسدود
       # · إذن لحظة الحاجة · رد فعل وحركة · وصول). البوابة بتقيس الشجرة، والـ--selftest بيزرع

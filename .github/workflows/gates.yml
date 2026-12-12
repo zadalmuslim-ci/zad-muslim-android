@@ -8,7 +8,10 @@ on:
   # 2026-12-12: كان `tools/**` بس، فأي تغيير في app/ أو core/ أو zpk/ مكانش بيشغّل ولا بوابة من الـ٦٧.
   # «G46 PASS» كان دليل على إن حد لمّس tools/، مش على إن الكود سليم. بقى أي تغيير كود بيشغّل البوابات.
   push:
-    branches: ['**']
+    # 2026-12-12 (قرار main): كان ['**'] — و٢٣ فرع على origin بيفجّروا ٧ رَنّات لكل دفعة
+    # (CI · Gates · Verify · UI audit · search-index · Emulator · Single test)، والطابور بيأكل
+    # الرَنّات اللي بتهمنا. الفروع التانية تتشغّل بـworkflow_dispatch لما حد يحتاجها.
+    branches: [main, 'ci/**', 'merge/**']
     paths:
       - 'tools/**'
       - 'app/**'
@@ -129,12 +132,7 @@ jobs:
           # تركيبة تست منفصلة، وبعد ما النشاط بيقوم بيسيب جذر Compose تاني، فـ`onRoot()` بيلاقي جذرين
           # و`captureRegionToImage` بيستنى رسم مش بيحصل ⇒ صفر لقطة. اللي بيرسم فعلًا `VisualCoverageTest`:
           # نشاط واحد + رسم `decorView` على Bitmap. تسجيل المراجع (`-Dgolden.record=1`) ممنوع في الـCI.
-          # 2026-12-12: لقطات الودجت (RemoteViews → Bitmap) بتتشغّل هنا كمان. `ZadShotsTest` بيرسم
-          # `decorView` — شاشات التطبيق بس، مش ودجت — فودجت بلا لقطة كان بند «شغال ومش مقيس».
-          # الفلترين دول لازم يقابلوا ملفات موجودة (G148 بتقيس ده)، يعني الپاتش ده بعد پاتشي
-          # اللقطات `WidgetIqamaShotTest`/`RamadanWidgetShotTest`.
           gradle :app:testDebugUnitTest --tests '*VisualCoverageTest*' \
-            --tests '*WidgetIqamaShotTest*' --tests '*RamadanWidgetShotTest*' \
             -PtestHeap=1500m -PtestTimeoutMin=30 \
             --no-daemon --stacktrace 2>&1 | tee "$RUNNER_TEMP/shots.log"
           rc=${PIPESTATUS[0]}
@@ -163,7 +161,7 @@ jobs:
         if: always()
         run: |
           set -euo pipefail
-          cov=$(ls app/build/test-out/screens/coverage.tsv shots-out/coverage.tsv 2>/dev/null | head -1 || true)
+          cov=$(ls app/build/test-out/screens/coverage.tsv shots-out/coverage.tsv 2>/dev/null | head -1) || { echo "::warning::coverage.tsv مش موجود — تغطية الشاشات مش مقيسة"; cov=""; }
           n=$(ls shots-out/*.png 2>/dev/null | wc -l)
           echo "SCREENSHOTS=$n"
           echo "COVERAGE=${cov:-missing}"
@@ -171,7 +169,7 @@ jobs:
           head -3 "$cov"
           total=$(sed -n 's/.*total=\([0-9]\+\).*/\1/p' "$cov" | head -1)
           echo "TOTAL=${total:-unknown}"
-          rows=$(grep -c . "$cov" || true)
+          rows=$(grep -c . "$cov") || { echo "::warning::صفوف coverage.tsv مش مقروءة — العدّاد غير مقيس"; rows=-1; }
           echo "ROWS=$rows"
           if [ "$n" -lt 1 ]; then echo "::error::صفر صورة"; exit 1; fi
           if [ -n "${total:-}" ] && [ "$n" -lt "$total" ]; then

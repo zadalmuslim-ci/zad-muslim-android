@@ -1,0 +1,220 @@
+# تستات الـapp مقسّمة على ٤ shards — لأن الطقم كامل مش بيدخل في السقف.
+#
+# المقاس على 393d4b9a (رَن 48954370147): 692 تست في 45m12s ثم `Timeout has been exceeded`
+# (السقف `testTimeoutMin ?: 45L` في app/build.gradle.kts:484)، و**صفر JUnit XML** بعد القتل.
+# ⇒ 692/45د = 3.9 ث/تست ⇒ 1771 تست ≈ 115 دقيقة. رفع السقف لوحده مش حل (سقف الخطوة 60).
+#
+# الحكم: ٤ shards متوازية، وكل واحد يرفع XML بتاعه **حتى لو فشل**، ووظيفة تجميع واحدة تطلع رقم واحد.
+# الشرط اللي ما يتنازلش عنه: **٤ أقسام ⇒ رقم واحد مجمّع**، مش ٤ أرقام متفرقة.
+name: App tests (sharded)
+
+on:
+  # نفس سبب verify-patch: `workflow_dispatch` بيشتغل بس لو الملف على الفرع الافتراضي.
+  # فالتشغيل من أي فرع بيدفعة على `.shard/` (ملف واحد فاضي يكفي).
+  push:
+    branches: ['ci/**']
+    paths:
+      - '.shard/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-tests-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  shard:
+    name: shard ${{ matrix.shard }}/4
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Restore the corpus pack (cache keyed by the release tag)
+        id: corpus-cache
+        uses: actions/cache@v4
+        with:
+          path: final_pack/zad_corpus.pack
+          key: corpus-pack-corpus-v1
+
+      - name: Download the corpus pack from release corpus-v1 (first run only)
+        if: steps.corpus-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 15
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p final_pack
+          if ! gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"; then
+            echo "::error::release corpus-v1 أو الأصل zad_corpus.pack مش موجود — التجربة محتاجة الباك."
+            exit 1
+          fi
+
+      - name: Point every task at the corpus pack, then verify sha256 + bytes
+        run: |
+          P="$GITHUB_WORKSPACE/final_pack/zad_corpus.pack"
+          test -f "$P" || { echo "::error::corpus pack missing at $P"; exit 1; }
+          echo "ZAD_CORPUS=$P" >> "$GITHUB_ENV"
+          gradle :app:verifyCorpusSha --no-daemon
+
+      - name: Derive the corpus manifest from the pack (the release ships the pack only)
+        run: python3 tools/zpk_manifest.py final_pack/zad_corpus.pack final_pack/zad_corpus.manifest
+
+      - name: Compile the unit-test sources
+        run: |
+          set -o pipefail
+          if ! gradle :app:compileDebugUnitTestKotlin --no-daemon 2>&1 | tee compile.log; then
+            echo "::error::COMPILE=FAIL — أول ٢٠ سطر:"
+            grep -E "^e: |error:" compile.log | head -20 || true
+            exit 1
+          fi
+          echo "COMPILE=OK target=compileDebugUnitTestKotlin"
+
+      # التقسيم حتمي: قائمة مرتبة، والدور round-robin على الفهرس. مش hash — عشان نفس الشجرة
+      # تدّي نفس الأقسام في كل تشغيل، والرقم يبقى قابل للتكرار.
+      - name: Pick this shard's classes (deterministic round-robin)
+        id: pick
+        run: |
+          set -euo pipefail
+          python3 - "${{ matrix.shard }}" <<'PY'
+          import os, sys
+          shard = int(sys.argv[1])
+          root = "app/src/test/java"
+          names = []
+          for dp, _dn, fns in os.walk(root):
+              for fn in fns:
+                  if not fn.endswith(".kt"):
+                      continue
+                  p = os.path.join(dp, fn)
+                  txt = open(p, encoding="utf-8", errors="ignore").read()
+                  if "@Test" not in txt and "Test {" not in fn:
+                      continue
+                  fq = os.path.relpath(p, root)[:-3].replace(os.sep, ".")
+                  names.append(fq)
+          names.sort()
+          mine = [n for i, n in enumerate(names) if i % 4 == shard - 1]
+          print("TOTAL_CLASSES=%d SHARD_CLASSES=%d" % (len(names), len(mine)))
+          if not mine:
+              print("::error::الشِرد ده فاضي — التقسيم غلط، مش الشجرة")
+              sys.exit(1)
+          open("shard_classes.txt", "w", encoding="utf-8").write("\n".join(mine) + "\n")
+          for n in mine:
+              print("  " + n)
+          PY
+
+      # السقف لكل shard أقل من الكلي: ٢٥ دقيقة. لو shard عدّاها يبقى فيه كلاس واحد بياكل الوقت،
+      # وده اللي محتاجين نعرفه — مش نرفع السقف.
+      - name: Run this shard
+        id: run
+        run: |
+          set -o pipefail
+          ARGS=()
+          while IFS= read -r c; do
+            [ -n "$c" ] && ARGS+=(--tests "$c")
+          done < shard_classes.txt
+          echo "FILTERS=${#ARGS[@]}"
+          gradle :app:testDebugUnitTest -PtestTimeoutMin=25 --no-daemon --max-workers=2 ${ARGS[@]+"${ARGS[@]}"} 2>&1 | tail -400 | tee test.log
+          rc=${PIPESTATUS[0]}
+          XML=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
+          echo "SHARD_XML=$XML"
+          echo "SHARD_GRADLE_EXIT=$rc"
+          echo "$XML" > shard_xml_count.txt
+          # شِرد بصفر XML = الشِرد نفسه بايظ (مفيش كلاس اتطابق، أو الجرادل قتل نفسه).
+          # التجميع بيحكم على الفشل، بس صفر XML مش فشل تست — ده صفر قياس، وده يفشل هنا.
+          if [ "${XML:-0}" -eq 0 ]; then
+            echo "::error::الشِرد ${{ matrix.shard }} طلّع صفر XML — صفر قياس مش صفر فشل."
+            exit 1
+          fi
+          exit 0
+
+      - name: Upload this shard's results (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-shard-${{ matrix.shard }}
+          path: |
+            app/build/test-results/testDebugUnitTest/
+            app/build/reports/tests/testDebugUnitTest/
+            app/build/test-out/
+            shard_classes.txt
+            shard_xml_count.txt
+            test.log
+            compile.log
+          if-no-files-found: warn
+
+  summarize:
+    name: one number for all four shards
+    needs: shard
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: app-shard-*
+          path: shards
+      - name: Aggregate the four shards into ONE line
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import glob, os, xml.etree.ElementTree as ET, collections
+          files = sorted(glob.glob("shards/**/*.xml", recursive=True))
+          tests = fail = skip = 0
+          groups = collections.Counter()
+          names = []
+          for f in files:
+              try:
+                  r = ET.parse(f).getroot()
+              except Exception as e:
+                  print("::error::XML مش مقروء: %s (%s)" % (f, e))
+                  continue
+              for tc in r.iter("testcase"):
+                  tests += 1
+                  fl = tc.findall("failure") + tc.findall("error")
+                  if fl:
+                      fail += 1
+                      msg = (fl[0].get("message") or "").strip().splitlines()[0][:120]
+                      groups[msg] += 1
+                      names.append(tc.get("classname", "?") + "." + tc.get("name", "?"))
+                  elif tc.findall("skipped"):
+                      skip += 1
+          print("SHARDS=%d XML_FILES=%d" % (len(glob.glob("shards/app-shard-*")), len(files)))
+          print("TESTS=%d PASS=%d FAIL=%d SKIP=%d" % (tests, tests - fail - skip, fail, skip))
+          if groups:
+              print("FAIL_GROUPS=%d" % len(groups))
+              for msg, n in groups.most_common(15):
+                  print("  %3d × %s" % (n, msg))
+          if names:
+              print("FIRST_FAILURES=" + " | ".join(names[:20]))
+          if tests == 0:
+              print("::error::صفر testcase في الأربعة — التقسيم شغّل صفر تست، وده مش نجاح.")
+              raise SystemExit(1)
+          if fail:
+              print("::error::%d فشل من %d — الأسماء والسبب فوق." % (fail, tests))
+              raise SystemExit(1)
+          PY

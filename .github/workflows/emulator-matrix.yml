@@ -170,7 +170,7 @@ jobs:
           adb install -r -t "$APK" || { adb kill-server; adb start-server; adb wait-for-device; adb install -r -t "$APK"; }
           # حوار أذونات الإشعارات كان بيغطي الشجرة كلها، فـuiautomator مكانش شايف ولا عنصر
           # من عناصر التطبيق وnav.tsv طلع NOT_FOUND على الستة. منمنح الصلاحية قبل التشغيل.
-          adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS || true
+          adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS || echo "::warning::منح إذن التنبيهات فشل — نتايج التنبيه مش موثوقة"
           adb install -r -t "$TAPK" || { adb kill-server; adb start-server; adb wait-for-device; adb install -r -t "$TAPK"; }
           adb shell pm list packages | grep "$APP_ID"
 
@@ -226,7 +226,7 @@ jobs:
             fi
           done
           cat nav.tsv
-          adb exec-out screencap -p > last-screen.png || true
+          adb exec-out screencap -p > last-screen.png || echo "::warning::screencap فشل — صفر دليل بصري للرن ده"
 
           # 3) sweep التصميم بالاسم الأول: ١٠٤ شاشة، وأي هدف لمس أقل من ٤٨dp = فشل.
           adb logcat -c >/dev/null 2>&1
@@ -263,7 +263,7 @@ jobs:
 
           # 2026-12-11 (طلب محمد): صورة حقيقية لكل شاشة اتفتحت في الـsweep + صورة الرئيسية.
           rm -rf shots; mkdir -p shots
-          adb pull "/sdcard/Android/data/$APP_ID/files/screens/." shots/ 2>/dev/null || true
+          adb pull "/sdcard/Android/data/$APP_ID/files/screens/." shots/ || echo "::warning::سحب صور الشاشات فشل — الأرتفاكت هيفضل فاضي"
           echo "SHOTS=$(ls shots/*.png 2>/dev/null | wc -l)"
           ls shots | head -5
 

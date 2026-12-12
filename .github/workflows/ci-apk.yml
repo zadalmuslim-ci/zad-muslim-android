@@ -201,7 +201,7 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK" | head -3
           # 2026-12-12: عدّ `res/raw/` من `unzip -l` مش دليل — AAPT2 بيقصّر المسارات. العدّ من جدول
           # الموارد نفسه: `type raw`. أقل من ٧ = الأذان مش في الـAPK.
-          RAW=$("$ANDROID_HOME/build-tools/35.0.0/aapt2" dump resources "$APK" | grep -c 'type raw' || true)
+          RAW=$("$ANDROID_HOME/build-tools/35.0.0/aapt2" dump resources "$APK" | grep -c 'type raw') || { echo "::warning::aapt2 dump فشل — عدّاد raw=غير مقيس (مش صفر)"; RAW=-1; }
           echo "RAW_RES=$RAW"
           if [ "$RAW" -lt 7 ]; then echo "APK-IS-THE-RIGHT-ONE: FAIL — موارد raw = $RAW (المتوقع ≥ ٧)"; exit 1; fi
           echo "APK-IS-THE-RIGHT-ONE: OK (نفس بايتات نسخة الصوت · raw=$RAW)"
