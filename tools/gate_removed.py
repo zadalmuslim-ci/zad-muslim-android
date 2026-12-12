@@ -10,6 +10,7 @@
   · كل صف في REMOVED.tsv ليه `state`: `gone` = القرار منفَّذ (البوابة بتحمرّ لو أي مسار رجع) ·
     `pending` = القرار لسه مش منفَّذ (البوابة بتنبّه بالاسم ومش بتحمرّ) · `archived` = محفوظ بقرار، مش بقايا ·
     `superseded` = قرار تاريخي اتلغى بقرار أحدث: مقفول، ومش داخل في عدّاد ولا في قياس.
+    `restore` = القرار اتراجع: **كل مسار لازم يبقى موجود** — الناقص = FAIL (عكس gone).
   · كل بند لازم له مسار واحد على الأقل في REMOVED_PATHS.tsv — بند بلا مسار = بند مش بيتقاس = FAIL.
   · سجلات القياس (INTEGRATION_MAP · SCREENS_BASELINE · SCREENS_REMOVED · TREE_MANIFEST) مش بقايا:
     التاريخ بيتعلّم (`REMOVED`)، مش بيتشال — أمر محمد «مفيش سطر بيتشال من سجل قياس».
@@ -31,7 +32,7 @@ NAME = "سجل الحذف — كل بند اتقرر حذفه غايب، ومف�
 
 REG = "tools/REMOVED.tsv"
 PATHS = "tools/REMOVED_PATHS.tsv"
-STATES = {"gone", "pending", "archived", "superseded"}
+STATES = {"gone", "pending", "archived", "superseded", "restore"}
 ARCHIVE = "corpus/archive/"
 SKIP_DIRS = {".git", ".gradle", "build", "__pycache__", ".kotlin", "node_modules", "m2repo", ".packs", "archive"}
 CODE_ROOTS = ("app/src/main/java", "core/src", "zpk/src", "content/src", "app/src/test",
@@ -296,8 +297,16 @@ def gate_removed(root):
     orphan = sorted({x["key"] for x in paths if x["key"] not in keys})
 
     hard, pending, archived, clean, superseded = [], [], [], 0, []
+    restored, missing_restore = [], []
     for res in results:
         item = res["item"]
+        if item["state"] == "restore":
+            absent = [row for row in res["rows"] if row["line"] not in res["found"]]
+            if absent:
+                missing_restore.append((res, absent))
+            else:
+                restored.append(item["key"])
+            continue
         if item["state"] == "archived":
             archived.append(item["key"])
             continue
@@ -321,6 +330,14 @@ def gate_removed(root):
     if no_paths:
         return False, "بنود بلا مسار قياس: %s" % ", ".join(no_paths)
 
+    if missing_restore:
+        lines = []
+        for res, absent in missing_restore:
+            lines.append("%s: ناقص %d/%d — %s" % (
+                res["item"]["key"], len(absent), len(res["rows"]),
+                ", ".join(r["locator"][:36] for r in absent[:3])))
+        return False, "بند مطلوب رجوعه ولسه ناقص: %d — %s" % (len(missing_restore), " | ".join(lines[:3]))
+
     if hard:
         lines = []
         for res in hard:
@@ -338,6 +355,8 @@ def gate_removed(root):
         msg += " · محفوظ بقرار=%d" % len(archived)
     if superseded:
         msg += " · قرار تاريخي ملغي=%d" % len(superseded)
+    if restored:
+        msg += " · رجع=%d" % len(restored)
     msg += " · صفر بند رجع"
     return True, msg
 

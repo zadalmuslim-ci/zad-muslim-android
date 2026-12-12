@@ -10,8 +10,9 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // مصدر الحزمة: ZAD_CORPUS لو موجود، وإلا مسار نسبي جوه الريبو. مفيش مسار ساندبوكس مطلق هنا، عشان البناء على CI
 // ما يعتمدش على /downloads. لو مفيش حزمة، البناء بيفشل بصوت عالي (stageCorpus/contentPack تحت) مش يبني نسخة ناقصة.
 val corpusEnv = System.getenv("ZAD_CORPUS")
-// 2026-12-12: الافتراضي بقى المسار اللي CorpusImport.kt بيثبّت بصمته (da2488b1… · 339,132,509).
-// كان `content/zad_corpus.pack` — وده مش في الريبو، وباك 291,924,634 القديم كان هيخالف الـpin.
+// 2026-12-12: الافتراضي هو المسار اللي CorpusImport.kt بيثبّت بصمته — **والرقم بيتقرا من الملف ده
+// وقت البناء، مش مكتوب هنا**. البصمة والحجم مصدرهم الوحيد CorpusImport.EXPECTED_SHA/BYTES،
+// وverifyCorpusSha تحت بيقارن الملف بيهم. أي رقم بايت مكتوب في تعليق بيصدأ (اتكتب هنا مرة وغلط).
 // `final_pack/*` مرجع بره الشجرة (SOURCES.md بيسجّله)؛ الافتراضي بيشاور عليه، و`ZAD_CORPUS` بيغيّره.
 val corpusSource = System.getenv("ZAD_CORPUS")?.let { file(it) } ?: rootProject.file("final_pack/zad_corpus.pack")
 /**

@@ -6,6 +6,7 @@
 #       line (نص حرفي في سطر) · text (نص حر في الكود)
 # where: مكان القياس النهارده (ملف:سطر) — للبشري ولوكيل الريبو؛ البوابة بتمسك بالـlocator مش بالسطر.
 # سجلات القياس (INTEGRATION_MAP · SCREENS_BASELINE · SCREENS_REMOVED · TREE_MANIFEST) مش بقايا: التاريخ بيتعلّم مش بيتشال.
+# ١٤٦ مدخل اتشالوا في المسحة 2026-12-11 (١٤٥ مدخل كاتالوج فاضي + recorder) — المفتاح لازم يفضل غايب من سجل الشاشات الحيّ ومن مخزون المحتوى
 key	plane	type	locator	where	note
 projectx	code	text	مشروع حمادة	-	مفيش نص بيوعد بالمشروع
 projectx	code	ident	ProjectX	-
@@ -78,7 +79,6 @@ idle_defs	code	identf	app/src/main/java/com/zadmuslim/app2/MushafFrames.kt::Ayah
 idle_defs	code	identf	app/src/main/java/com/zadmuslim/app2/ReaderKit.kt::ReadAloud	-	نسخة مكررة استُبدلت بـzadcore.Speech
 idle_defs	code	identf	app/src/main/java/com/zadmuslim/app2/Guard.kt::MAX_STATE_BYTES	-	سقف مش مقروء
 idle_defs	code	identf	app/src/main/java/com/zadmuslim/app2/BackupFormat.kt::bLong	-	مساعد مش مقروء
-# ١٤٦ مدخل اتشالوا في المسحة 2026-12-11 (١٤٥ مدخل كاتالوج فاضي + recorder) — المفتاح لازم يفضل غايب من سجل الشاشات الحيّ ومن مخزون المحتوى
 catalogue_empty_145	code	identf	app/src/main/java/com/zadmuslim/app2/Gen713.kt::recoveryTrack	-	مدخل اتشال في المسحة
 catalogue_empty_145	code	identf	app/src/main/java/com/zadmuslim/app2/Gen713.kt::weather	-	مدخل اتشال في المسحة
 catalogue_empty_145	code	identf	app/src/main/java/com/zadmuslim/app2/Gen713.kt::guideDetail	-	مدخل اتشال في المسحة
@@ -374,3 +374,61 @@ catalogue_empty_145	catalogue	tsv_key	tools/CONTENT_BACKLOG.tsv::screenIndex	-	�
 gate_g69	code	line	tools/gates.py::GATES.append(("G69"	-	تسجيل البوابة اتشال — بوابة زومبي بلا موضوع
 gate_g69	code	line	tools/gates.py::CANARY["G69"]	-	كاناري البوابة اتشال معها
 gate_g69	assets	file	app/src/main/assets/bid_index.js	-	موضوع البوابة: الملف اللي اتشال فخلّى البوابة زومبي
+book_bidaya_nihaya	assets	file	app/src/main/assets/vol/data/bid/bid01.js	app/src/main/assets/vol/data/bid/bid01.js	جزء من ٢٠
+book_bidaya_nihaya	assets	file	app/src/main/assets/vol/data/bid/bid02.js	app/src/main/assets/vol/data/bid/bid02.js	جزء من ٢٠
+book_bidaya_nihaya	assets	file	app/src/main/assets/vol/data/bid/bid03.js	app/src/main/assets/vol/data/bid/bid03.js	جزء من ٢٠
+book_bidaya_nihaya	assets	file	app/src/main/assets/vol/data/bid/bid04.js	app/src/main/assets/vol/data/bid/bid04.js	جزء من ٢٠
+book_bidaya_nihaya	assets	file	app/src/main/assets/vol/data/bid/bid05.js	app/src/main/assets/vol/data/bid/bid05.js	جزء من ٢٠
+book_bidaya_nihaya	assets	file	app/src/main/assets/vol/data/bid/bid06.js	app/src/main/assets/vol/data/bid/bid06.js	جزء من ٢٠
+book_bidaya_nihaya	assets	file	app/src/main/assets/vol/data/bid/bid07.js	app/src/main/assets/vol/data/bid/bid07.js	جزء من ٢٠
+book_bidaya_nihaya	assets	file	app/src/main/assets/vol/data/bid/bid08.js	app/src/main/assets/vol/data/bid/bid08.js	جزء من ٢٠
+book_bidaya_nihaya	assets	file	app/src/main/assets/vol/data/bid/bid09.js	app/src/main/assets/vol/data/bid/bid09.js	جزء من ٢٠
+book_bidaya_nihaya	assets	file	app/src/main/assets/vol/data/bid/bid10.js	app/src/main/assets/vol/data/bid/bid10.js	جزء من ٢٠
+book_bidaya_nihaya	assets	file	app/src/main/assets/vol/data/bid/bid11.js	app/src/main/assets/vol/data/bid/bid11.js	جزء من ٢٠
+book_bidaya_nihaya	assets	file	app/src/main/assets/vol/data/bid/bid12.js	app/src/main/assets/vol/data/bid/bid12.js	جزء من ٢٠
+book_bidaya_nihaya	assets	file	app/src/main/assets/vol/data/bid/bid13.js	app/src/main/assets/vol/data/bid/bid13.js	جزء من ٢٠
+book_bidaya_nihaya	assets	file	app/src/main/assets/vol/data/bid/bid14.js	app/src/main/assets/vol/data/bid/bid14.js	جزء من ٢٠
+book_bidaya_nihaya	assets	file	app/src/main/assets/vol/data/bid/bid15.js	app/src/main/assets/vol/data/bid/bid15.js	جزء من ٢٠
+book_bidaya_nihaya	assets	file	app/src/main/assets/vol/data/bid/bid16.js	app/src/main/assets/vol/data/bid/bid16.js	جزء من ٢٠
+book_bidaya_nihaya	assets	file	app/src/main/assets/vol/data/bid/bid17.js	app/src/main/assets/vol/data/bid/bid17.js	جزء من ٢٠
+book_bidaya_nihaya	assets	file	app/src/main/assets/vol/data/bid/bid18.js	app/src/main/assets/vol/data/bid/bid18.js	جزء من ٢٠
+book_bidaya_nihaya	assets	file	app/src/main/assets/vol/data/bid/bid19.js	app/src/main/assets/vol/data/bid/bid19.js	جزء من ٢٠
+book_bidaya_nihaya	assets	file	app/src/main/assets/vol/data/bid/bid20.js	app/src/main/assets/vol/data/bid/bid20.js	جزء من ٢٠
+book_bidaya_nihaya	assets	file	app/src/main/assets/bid_index.js	app/src/main/assets/bid_index.js	فهرس ٢١ مدخلًا
+book_bidaya_nihaya	code	line	app/src/main/java/com/zadmuslim/app2/Integrity.kt::vol/data/bid/bid	app/src/main/java/com/zadmuslim/app2/Integrity.kt:99-100	٢٠ بصمة
+book_bidaya_nihaya	pack	pack_entry	data/oi_lz/sirk01.lzma	app/src/main/assets/zad_core.pack	الشكل التاني في الحزمة
+book_bidaya_nihaya	pack	pack_entry	data/oi_lz/sirk02.lzma	app/src/main/assets/zad_core.pack	الشكل التاني في الحزمة
+book_bidaya_nihaya	pack	pack_entry	data/oi_lz/sirk03.lzma	app/src/main/assets/zad_core.pack	الشكل التاني في الحزمة
+book_bidaya_nihaya	pack	pack_entry	data/oi_lz/sirk04.lzma	app/src/main/assets/zad_core.pack	الشكل التاني في الحزمة
+book_bidaya_nihaya	pack	pack_entry	data/oi_lz/sirk05.lzma	app/src/main/assets/zad_core.pack	الشكل التاني في الحزمة
+book_bidaya_nihaya	pack	pack_entry	data/oi_lz/sirk06.lzma	app/src/main/assets/zad_core.pack	الشكل التاني في الحزمة
+book_bidaya_nihaya	pack	pack_entry	data/oi_lz/sirk07.lzma	app/src/main/assets/zad_core.pack	الشكل التاني في الحزمة
+book_bidaya_nihaya	pack	pack_entry	data/oi_lz/sirk08.lzma	app/src/main/assets/zad_core.pack	الشكل التاني في الحزمة
+book_bidaya_nihaya	pack	pack_entry	data/oi_lz/sirk09.lzma	app/src/main/assets/zad_core.pack	الشكل التاني في الحزمة
+book_bidaya_nihaya	pack	pack_entry	data/oi_lz/sirk10.lzma	app/src/main/assets/zad_core.pack	الشكل التاني في الحزمة
+book_bidaya_nihaya	pack	pack_entry	data/oi_lz/sirk11.lzma	app/src/main/assets/zad_core.pack	الشكل التاني في الحزمة
+book_bidaya_nihaya	pack	pack_entry	data/oi_lz/sirk12.lzma	app/src/main/assets/zad_core.pack	الشكل التاني في الحزمة
+book_bidaya_nihaya	pack	pack_entry	data/oi_lz/sirk13.lzma	app/src/main/assets/zad_core.pack	الشكل التاني في الحزمة
+book_bidaya_nihaya	pack	pack_entry	data/oi_lz/sirk14.lzma	app/src/main/assets/zad_core.pack	الشكل التاني في الحزمة
+book_bidaya_nihaya	pack	pack_entry	data/oi_lz/sirk15.lzma	app/src/main/assets/zad_core.pack	الشكل التاني في الحزمة
+book_bidaya_nihaya	pack	pack_entry	data/oi_lz/sirk16.lzma	app/src/main/assets/zad_core.pack	الشكل التاني في الحزمة
+book_bidaya_nihaya	pack	pack_entry	data/oi_lz/sirk17.lzma	app/src/main/assets/zad_core.pack	الشكل التاني في الحزمة
+book_bidaya_nihaya	pack	pack_entry	data/oi_lz/sirk18.lzma	app/src/main/assets/zad_core.pack	الشكل التاني في الحزمة
+book_bidaya_nihaya	pack	pack_entry	data/oi_lz/sirk19.lzma	app/src/main/assets/zad_core.pack	الشكل التاني في الحزمة
+book_bidaya_nihaya	pack	pack_entry	data/oi_lz/sirk20.lzma	app/src/main/assets/zad_core.pack	الشكل التاني في الحزمة
+book_bidaya_nihaya	catalogue	tsv_key	tools/CATALOGUE_354.tsv::data/bid	tools/CATALOGUE_354.tsv:287	صف الكتالوج (direct)
+book_bidaya_nihaya	catalogue	tsv_key	tools/CATALOGUE_354.tsv::oib	tools/CATALOGUE_354.tsv:264	صف نسخة OpenITI
+book_bidaya_nihaya	index	json_key	app/src/main/assets/oi_books.json::sirk	app/src/main/assets/oi_books.json:3059	مفتاح البداية والنهاية في الفهرس
+book_bidaya_nihaya	index	json_key	app/src/main/assets/oi_books.json::data/bid	app/src/main/assets/oi_books.json:3353	صف data/bid
+book_bidaya_nihaya	manifest	line	app/src/main/assets/content_manifest.txt::data/vol/data/bid/bid	app/src/main/assets/content_manifest.txt:239-240	٢٠ سطر بصمة
+book_bidaya_nihaya	licence	line	app/src/main/assets/LICENSES.txt::البداية والنهاية — ابن كثير	app/src/main/assets/LICENSES.txt:390	سطر رخصة
+book_bidaya_nihaya	licence	line	app/src/main/assets/LICENSES.txt::البداية والنهاية لابن كثير (نسخة OpenITI)	app/src/main/assets/LICENSES.txt:369	سطر رخصة
+book_bidaya_nihaya	manifest	line	app/src/main/assets/MISSING_BOOKS.txt::sirk	app/src/main/assets/MISSING_BOOKS.txt:194	قايمة الناقص
+book_tahdhib_bidaya_nihaya	catalogue	tsv_key	tools/CATALOGUE_354.tsv::tahdhib_bidaya	-	مفيش صف شرح في الكتالوج
+book_tahdhib_bidaya_nihaya	index	json_key	app/src/main/assets/oi_books.json::tahdhib_bidaya	-	مفيش صف شرح في الفهرس
+book_tahdhib_bidaya_nihaya	licence	line	app/src/main/assets/LICENSES.txt::تهذيب البداية والنهاية	-	مفيش سطر رخصة للشرح
+book_tahdhib_bidaya_nihaya	assets	file	app/src/main/assets/vol/data/**/*tahdhib_bidaya*	-	مفيش ملف شرح
+book_bidaya_nihaya	catalogue	tsv_key	tools/CATALOGUE_354.tsv::sirk	tools/CATALOGUE_354.tsv:262 (قبل 6d878da)	صف الكتالوج (اسمه كان غلط)
+book_sira_ibn_kathir	catalogue	tsv_key	tools/CATALOGUE_354.tsv::sira_ibnkathir	-	مفيش صف للكتاب في الكتالوج
+book_sira_ibn_kathir	index	json_key	app/src/main/assets/oi_books.json::sira_ibnkathir	-	مفيش صف في الفهرس
+book_sira_ibn_kathir	assets	file	app/src/main/assets/vol/data/**/*sira_ibnkathir*	-	مفيش ملف نص

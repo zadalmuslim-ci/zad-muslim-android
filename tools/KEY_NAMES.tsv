@@ -1,0 +1,370 @@
+# key	name	name_source	name_other	other_source	conflict	content	shipped_in
+# مولَّد بـtools/gen_key_names.py — متعدّلش بالإيد. name = الاسم اللي التطبيق بيقراه (oi_books) لو موجود.
+# conflict=YES يعني المصدرين بيسموا نفس المفتاح اسمين مختلفين — القرار وقتها للنص مش للاسم.
+admuf	الأدب المفرد	oi_books.json	الأدب المفرد — نسخة OpenITI	CATALOGUE_354.tsv	YES	tree	app/src/main/assets/vol/data
+ansab	الأنساب	oi_books.json	الأنساب للسمعاني	CATALOGUE_354.tsv	YES	absent	-
+arbasharh	شرح الأربعين النووية لابن دقيق العيد	oi_books.json	شرح الأربعين النووية	CATALOGUE_354.tsv	YES	absent	-
+asbab	أسباب نزول القرآن	oi_books.json	أسباب النزول — نسخة OpenITI	CATALOGUE_354.tsv	YES	tree	app/src/main/assets/vol/data
+asbahan	تاريخ أصبهان = أخبار أصبهان	oi_books.json	تاريخ أصبهان (أخبار أصبهان) لأبي نعيم	CATALOGUE_354.tsv	YES	absent	-
+bagh	معالم التنزيل	oi_books.json				tree	app/src/main/assets/vol/data
+bayan	البيان والتبيين	oi_books.json	البيان والتبيين للجاحظ	CATALOGUE_354.tsv	YES	absent	-
+bidaya	بداية المجتهد ونهاية المقتصد	oi_books.json	بداية المجتهد ونهاية المقتصد	CATALOGUE_354.tsv		tree	app/src/main/assets/vol/data
+bk110	صحيح البخاري — نسخة OpenITI	oi_books.json	صحيح البخاري — نسخة OpenITI	CATALOGUE_354.tsv		tree	app/src/main/assets/vol/data
+bk1681	صحيح البخاري — نسخة الشاملة ١٦٨١	oi_books.json	صحيح البخاري — نسخة الشاملة ١٦٨١	CATALOGUE_354.tsv		tree	app/src/main/assets/vol/data
+bukh	صحيح البخاري	CATALOGUE_354.tsv				absent	-
+buld	معجم البلدان	oi_books.json	معجم البلدان لياقوت الحموي	CATALOGUE_354.tsv	YES	absent	-
+dalayl	دلائل النبوة	oi_books.json	دلائل النبوة للبيهقي	CATALOGUE_354.tsv	YES	tree	app/src/main/assets/vol/data
+dalil140	دليل الفالحين لابن علان	oi_books.json	دليل الفالحين لابن علان	CATALOGUE_354.tsv		tree	app/src/main/assets/vol/data
+darm	سنن الدارمي	oi_books.json	سنن الدارمي — نسخة OpenITI	CATALOGUE_354.tsv	YES	tree	app/src/main/assets/vol/data
+data/arbaeen_sharh	شروح الأربعين النووية (٤٢ شرحًا)	oi_books.json				absent	-
+data/asd	أسد الغابة — ابن الأثير	CATALOGUE_354.tsv				absent	-
+data/bz	مجموع فتاوى ومقالات ابن باز	CATALOGUE_354.tsv				absent	-
+data/bzd	فتاوى الدروس — ابن باز	CATALOGUE_354.tsv				absent	-
+data/bzj	مجموعة فتاوى ابن باز (bzj)	CATALOGUE_354.tsv				absent	-
+data/bzn	نور على الدرب — ابن باز	CATALOGUE_354.tsv				absent	-
+data/dp/burda_busiri	الكواكب الدرية في مدح خير البرية (البردة) — البوصيري	oi_books.json				absent	-
+data/jazariyya	المقدمة الجزرية في التجويد	oi_books.json				absent	-
+data/mutun	متون الحفظ: الأربعون النووية وتحفة الأطفال	oi_books.json				absent	-
+data/omda	أبواب الطهارة من «شرح العمدة في الفقه»	oi_books.json				absent	-
+data/qis	قصص الأنبياء — ابن كثير	oi_books.json				absent	-
+data/riyad	رياض الصالحين	CATALOGUE_354.tsv				absent	-
+data/tdx_zm	زاد المسير — ابن الجوزي	CATALOGUE_354.tsv				absent	-
+data:أبواب الطهارة من «شرح العمدة في الفقه» لشيخ الإسلام ابن تيمية (ت ٧٢٨هـ	أبواب الطهارة من «شرح العمدة في الفقه» لشيخ الإسلام ابن تيمية (ت ٧٢٨هـ	oi_books.json	أبواب الطهارة من «شرح العمدة في الفقه» لشيخ الإسلام ابن تيمية (ت ٧٢٨هـ	CATALOGUE_354.tsv		absent	-
+data:أسباب النزول	أسباب النزول	oi_books.json	أسباب النزول	CATALOGUE_354.tsv		absent	-
+data:إعراب القرآن لأبي جعفر النحاس (ت 338هـ)	إعراب القرآن لأبي جعفر النحاس (ت 338هـ)	CATALOGUE_354.tsv				absent	-
+data:الأدب المفرد	الأدب المفرد	oi_books.json	الأدب المفرد	CATALOGUE_354.tsv		absent	-
+data:الأربعون النووية	الأربعون النووية	oi_books.json	الأربعون النووية	CATALOGUE_354.tsv		absent	-
+data:السراج في غريب القرآن	السراج في غريب القرآن	CATALOGUE_354.tsv				absent	-
+data:المقدمة الجزرية في التجويد لابن الجزري (المتوفى ٨٣٣هـ)	المقدمة الجزرية في التجويد لابن الجزري (المتوفى ٨٣٣هـ)	oi_books.json	المقدمة الجزرية في التجويد لابن الجزري (المتوفى ٨٣٣هـ)	CATALOGUE_354.tsv		absent	-
+data:بداية المجتهد ونهاية المقتصد	بداية المجتهد ونهاية المقتصد	oi_books.json	بداية المجتهد ونهاية المقتصد	CATALOGUE_354.tsv		absent	-
+data:تفسير الجلالين لجلال الدين المحلي (ت ٨٦٤هـ) وجلال الدين السيوطي (ت ٩١١	تفسير الجلالين	oi_books.json	تفسير الجلالين لجلال الدين المحلي (ت ٨٦٤هـ) وجلال الدين السيوطي (ت ٩١١	CATALOGUE_354.tsv	YES	absent	-
+data:دليل أحكام الأطعمة والمعاملات	دليل أحكام الأطعمة والمعاملات	CATALOGUE_354.tsv				absent	-
+data:دليل حياة المسلم الموسع	دليل حياة المسلم الموسع	CATALOGUE_354.tsv				absent	-
+data:سنن أبي داود	سنن أبي داود	oi_books.json	سنن أبي داود	CATALOGUE_354.tsv		absent	-
+data:سنن ابن ماجه	سنن ابن ماجه	oi_books.json	سنن ابن ماجه	CATALOGUE_354.tsv		absent	-
+data:سنن الترمذي	سنن الترمذي	oi_books.json	سنن الترمذي	CATALOGUE_354.tsv		absent	-
+data:سنن الدارمي	سنن الدارمي	oi_books.json	سنن الدارمي	CATALOGUE_354.tsv		absent	-
+data:سنن النسائي	سنن النسائي	oi_books.json	سنن النسائي	CATALOGUE_354.tsv		absent	-
+data:صحيح ابن حبان	صحيح ابن حبان	oi_books.json	صحيح ابن حبان	CATALOGUE_354.tsv		absent	-
+data:صحيح ابن خزيمة	صحيح ابن خزيمة	oi_books.json	صحيح ابن خزيمة	CATALOGUE_354.tsv		absent	-
+data:صحيح البخاري	صحيح البخاري	oi_books.json	صحيح البخاري	CATALOGUE_354.tsv		absent	-
+data:صحيح مسلم	صحيح مسلم	oi_books.json	صحيح مسلم	CATALOGUE_354.tsv		absent	-
+data:غريب القرآن	غريب القرآن	CATALOGUE_354.tsv				absent	-
+data:قصص الأنبياء لابن كثير	قصص الأنبياء لابن كثير	CATALOGUE_354.tsv				absent	-
+data:متون الحفظ: الأربعون النووية وتحفة الأطفال	متون الحفظ: الأربعون النووية وتحفة الأطفال	oi_books.json	متون الحفظ: الأربعون النووية وتحفة الأطفال	CATALOGUE_354.tsv		absent	-
+data:مسار الهجرة وغزوات السيرة	مسار الهجرة وغزوات السيرة	CATALOGUE_354.tsv				absent	-
+data:معالم التنزيل للبغوي (ت 516هـ): الحسين بن مسعود الفراء. المصدر: نص Ope	معالم التنزيل للبغوي (ت 516هـ): الحسين بن مسعود الفراء. المصدر: نص Ope	CATALOGUE_354.tsv				absent	-
+data:معجم المصطلحات الشرعية	الكليات — أبو البقاء الكفوي (ت 1094هـ)	CATALOGUE_354.tsv				absent	-
+data:مقارنة القراءات المتواترة	مقارنة القراءات المتواترة	CATALOGUE_354.tsv				absent	-
+data:موطأ مالك	موطأ مالك	oi_books.json	موطأ مالك	CATALOGUE_354.tsv		absent	-
+daud	سنن أبي داود	oi_books.json	سنن أبي داود — نسخة OpenITI	CATALOGUE_354.tsv	YES	tree	app/src/main/assets/vol/data
+dimashq	تاريخ مدينة دمشق وذكر فضلها وتسمية من حلها من الأماثل	oi_books.json	تاريخ دمشق لابن عساكر	CATALOGUE_354.tsv	YES	absent	-
+dp:التمهيد في علم التجويد	التمهيد في علم التجويد	CATALOGUE_354.tsv				absent	-
+dp:الخطب المنبرية	الخطب المنبرية	CATALOGUE_354.tsv				absent	-
+dp:الخطب والمواعظ	الخطب والمواعظ	CATALOGUE_354.tsv				absent	-
+dp:السيرة النبوية لابن هشام	السيرة النبوية لابن هشام	oi_books.json	السيرة النبوية لابن هشام	CATALOGUE_354.tsv		absent	-
+dp:العقيدة الواسطية	العقيدة الواسطية	oi_books.json	العقيدة الواسطية	CATALOGUE_354.tsv		absent	-
+dp:الفروق اللغوية لأبي هلال العسكري	الفروق اللغوية لأبي هلال العسكري	CATALOGUE_354.tsv				absent	-
+dp:الفقه الأكبر	الفقه الأكبر	oi_books.json	الفقه الأكبر	CATALOGUE_354.tsv		absent	-
+dp:الكاشف للذهبي	الكاشف للذهبي	CATALOGUE_354.tsv				absent	-
+dp:تحفة الأطفال والغلمان في تجويد القرآن	تحفة الأطفال والغلمان في تجويد القرآن	CATALOGUE_354.tsv				absent	-
+dp:تقريب التهذيب لابن حجر	تقريب التهذيب لابن حجر	oi_books.json	تقريب التهذيب لابن حجر	CATALOGUE_354.tsv		absent	-
+dp:تهذيب التهذيب لابن حجر	تهذيب التهذيب لابن حجر	oi_books.json	تهذيب التهذيب لابن حجر	CATALOGUE_354.tsv		absent	-
+dp:ثلاثة الأصول وأدلتها	ثلاثة الأصول وأدلتها	CATALOGUE_354.tsv				absent	-
+dp:ديوان أبي العتاهية (الزهديات)	ديوان أبي العتاهية (الزهديات)	CATALOGUE_354.tsv				absent	-
+dp:ديوان الإمام الشافعي	ديوان الإمام الشافعي	CATALOGUE_354.tsv				absent	-
+dp:شرح العقيدة الطحاوية لابن أبي العز	شرح العقيدة الطحاوية لابن أبي العز	oi_books.json	شرح العقيدة الطحاوية لابن أبي العز	CATALOGUE_354.tsv		absent	-
+dp:قصيدة البردة (الكواكب الدرية في مدح خير البرية)	قصيدة البردة (الكواكب الدرية في مدح خير البرية)	CATALOGUE_354.tsv				absent	-
+dp:لسان العرب	لسان العرب	CATALOGUE_354.tsv				absent	-
+dp:متن العقيدة الطحاوية	متن العقيدة الطحاوية	CATALOGUE_354.tsv				absent	-
+fb166	فتح الباري شرح صحيح البخاري	oi_books.json	فتح الباري بشرح صحيح البخاري	CATALOGUE_354.tsv	YES	tree	app/src/main/assets/vol/data
+fbari	فتح الباري شرح صحيح البخاري لابن حجر	oi_books.json	فتح الباري شرح صحيح البخاري لابن حجر	CATALOGUE_354.tsv		absent	-
+fbmq	هدي الساري مقدمة فتح الباري	oi_books.json	هدي الساري مقدمة فتح الباري	CATALOGUE_354.tsv		absent	-
+fitan	الفتن لنعيم بن حماد	oi_books.json	الفتن لنعيم بن حماد	CATALOGUE_354.tsv		absent	-
+folk_epics	السير الشعبية العربية	CATALOGUE_354.tsv				absent	-
+ghrb	غريب القرآن	oi_books.json				absent	-
+hisn	حصن المسلم	oi_books.json				tree	app/src/main/assets/vol/data
+hmsa	شرح ديوان الحماسة	oi_books.json	الحماسة لأبي تمام (بشرح المرزوقي)	CATALOGUE_354.tsv	YES	absent	-
+ibnhs	السيرة النبوية لابن هشام	oi_books.json	السيرة النبوية لابن هشام	CATALOGUE_354.tsv		tree	app/src/main/assets/vol/data
+ibnqyaclam	إعلام الموقعين عن رب العالمين	oi_books.json	إعلام الموقعين عن رب العالمين	CATALOGUE_354.tsv		absent	-
+ibnqyamthal	الأمثال في القرآن الكريم	oi_books.json	الأمثال في القرآن الكريم	CATALOGUE_354.tsv		absent	-
+ibnqyasma	أسماء مؤلفات شيخ الإسلام ابن تيمية	oi_books.json	أسماء مؤلفات شيخ الإسلام ابن تيمية	CATALOGUE_354.tsv		absent	-
+ibnqyasrar	أسرار الصلاة	oi_books.json	أسرار الصلاة	CATALOGUE_354.tsv		absent	-
+ibnqybadai	بدائع الفوائد	oi_books.json	بدائع الفوائد	CATALOGUE_354.tsv		absent	-
+ibnqydawa	الجواب الكافي لمن سأل عن الدواء الشافي (الداء والدواء)	oi_books.json	الجواب الكافي لمن سأل عن الدواء الشافي (الداء والدواء)	CATALOGUE_354.tsv		absent	-
+ibnqydhimma	أحكام أهل الذمة	oi_books.json	أحكام أهل الذمة	CATALOGUE_354.tsv		absent	-
+ibnqyfawaid	الفوائد	oi_books.json	الفوائد	CATALOGUE_354.tsv		absent	-
+ibnqyfawhad	الفوائد الحديثية	oi_books.json	الفوائد الحديثية	CATALOGUE_354.tsv		absent	-
+ibnqyfurus	الفروسية	oi_books.json	الفروسية	CATALOGUE_354.tsv		absent	-
+ibnqyfutya	فتيا في صيغة الحمد	oi_books.json	فتيا في صيغة الحمد	CATALOGUE_354.tsv		absent	-
+ibnqyhadi	حادي الأرواح إلى بلاد الأفراح	oi_books.json	حادي الأرواح إلى بلاد الأفراح	CATALOGUE_354.tsv		absent	-
+ibnqyhamd	جواب في صيغ الحمد	oi_books.json	جواب في صيغ الحمد	CATALOGUE_354.tsv		absent	-
+ibnqyhashiya	حاشية ابن القيم على سنن أبي داود	oi_books.json	حاشية ابن القيم على سنن أبي داود	CATALOGUE_354.tsv		absent	-
+ibnqyhayara	هداية الحيارى في أجوبة اليهود والنصارى	oi_books.json	هداية الحيارى في أجوبة اليهود والنصارى	CATALOGUE_354.tsv		absent	-
+ibnqyhijratayn	طريق الهجرتين وباب السعادتين	oi_books.json	طريق الهجرتين وباب السعادتين	CATALOGUE_354.tsv		absent	-
+ibnqyighatha	إغاثة اللهفان من مصائد الشيطان	oi_books.json	إغاثة اللهفان من مصائد الشيطان	CATALOGUE_354.tsv		absent	-
+ibnqyijtima	اجتماع الجيوش الإسلامية على غزو المعطلة والجهمية	oi_books.json	اجتماع الجيوش الإسلامية على غزو المعطلة والجهمية	CATALOGUE_354.tsv		absent	-
+ibnqyikhwan	رسالة ابن القيم إلى أحد إخوانه	oi_books.json	رسالة ابن القيم إلى أحد إخوانه	CATALOGUE_354.tsv		absent	-
+ibnqyjala	جلاء الأفهام في فضل الصلاة على محمد خير الأنام	oi_books.json	جلاء الأفهام في فضل الصلاة على محمد خير الأنام	CATALOGUE_354.tsv		absent	-
+ibnqyjalila	فائدة جليلة في قواعد الأسماء الحسنى	oi_books.json	فائدة جليلة في قواعد الأسماء الحسنى	CATALOGUE_354.tsv		absent	-
+ibnqykafiya	الكافية الشافية في الانتصار للفرقة الناجية (النونية)	oi_books.json	الكافية الشافية في الانتصار للفرقة الناجية (النونية)	CATALOGUE_354.tsv		absent	-
+ibnqymadarij	مدارج السالكين بين منازل إياك نعبد وإياك نستعين	oi_books.json	مدارج السالكين بين منازل إياك نعبد وإياك نستعين	CATALOGUE_354.tsv		tree	app/src/main/assets/vol/data
+ibnqymanar	المنار المنيف في الصحيح والضعيف	oi_books.json	المنار المنيف في الصحيح والضعيف	CATALOGUE_354.tsv		absent	-
+ibnqymiftah	مفتاح دار السعادة ومنشور ولاية العلم والإرادة	oi_books.json	مفتاح دار السعادة ومنشور ولاية العلم والإرادة	CATALOGUE_354.tsv		absent	-
+ibnqymunaf	صفات المنافقين	oi_books.json	صفات المنافقين	CATALOGUE_354.tsv		absent	-
+ibnqynaqd	نقد المنقول والمحك المميز بين المردود والمقبول	oi_books.json	نقد المنقول والمحك المميز بين المردود والمقبول	CATALOGUE_354.tsv		absent	-
+ibnqyrafc	رفع اليدين في الصلاة	oi_books.json	رفع اليدين في الصلاة	CATALOGUE_354.tsv		absent	-
+ibnqyrawda	روضة المحبين ونزهة المشتاقين	oi_books.json	روضة المحبين ونزهة المشتاقين	CATALOGUE_354.tsv		absent	-
+ibnqyruh	الروح في الكلام على أرواح الأموات والأحياء بالدلائل من الكتاب والسنة	oi_books.json	الروح في الكلام على أرواح الأموات والأحياء بالدلائل من الكتاب والسنة	CATALOGUE_354.tsv		absent	-
+ibnqysabirin	عدة الصابرين وذخيرة الشاكرين	oi_books.json	عدة الصابرين وذخيرة الشاكرين	CATALOGUE_354.tsv		tree	app/src/main/assets/vol/data
+ibnqysalat	الصلاة وحكم تاركها وسياق صلاة النبي من حين كان يكبر إلى أن يفرغ منها	oi_books.json	الصلاة وحكم تاركها وسياق صلاة النبي من حين كان يكبر إلى أن يفرغ منها	CATALOGUE_354.tsv		absent	-
+ibnqysamac	الكلام على مسألة السماع	oi_books.json	الكلام على مسألة السماع	CATALOGUE_354.tsv		absent	-
+ibnqysawaiq	الصواعق المرسلة على الجهمية والمعطلة	oi_books.json	الصواعق المرسلة على الجهمية والمعطلة	CATALOGUE_354.tsv		absent	-
+ibnqyshifa	شفاء العليل في مسائل القضاء والقدر والحكمة والتعليل	oi_books.json	شفاء العليل في مسائل القضاء والقدر والحكمة والتعليل	CATALOGUE_354.tsv		absent	-
+ibnqytabuk	الرسالة التبوكية زاد المهاجر إلى ربه	oi_books.json	الرسالة التبوكية زاد المهاجر إلى ربه	CATALOGUE_354.tsv		absent	-
+ibnqytafsir	تفسير القرآن الكريم (ابن القيم)	oi_books.json	تفسير القرآن الكريم (ابن القيم)	CATALOGUE_354.tsv		absent	-
+ibnqytahdhib	تهذيب سنن أبي داود	oi_books.json	تهذيب سنن أبي داود	CATALOGUE_354.tsv		absent	-
+ibnqytibb	الطب النبوي	oi_books.json	الطب النبوي	CATALOGUE_354.tsv		absent	-
+ibnqytibyan	التبيان في أقسام القرآن	oi_books.json	التبيان في أقسام القرآن	CATALOGUE_354.tsv		absent	-
+ibnqytuhfa	تحفة المودود بأحكام المولود	oi_books.json	تحفة المودود بأحكام المولود	CATALOGUE_354.tsv		absent	-
+ibnqyturuq	الطرق الحكمية في السياسة الشرعية	oi_books.json	الطرق الحكمية في السياسة الشرعية	CATALOGUE_354.tsv		absent	-
+ibnqywabil	الوابل الصيب من الكلم الطيب	oi_books.json	الوابل الصيب من الكلم الطيب	CATALOGUE_354.tsv		absent	-
+ibnqyzad	زاد المعاد في هدي خير العباد	oi_books.json	زاد المعاد في هدي خير العباد	CATALOGUE_354.tsv		tree	app/src/main/assets/vol/data
+icro	إعراب القرآن	oi_books.json				tree	app/src/main/assets/vol/data
+ikmal	إكمال المعلم بفوائد مسلم	oi_books.json	إكمال المعلم بفوائد مسلم	CATALOGUE_354.tsv		absent	-
+iqd	العقد الفريد	oi_books.json	العقد الفريد لابن عبد ربه	CATALOGUE_354.tsv	YES	absent	-
+ishaa	الإشاعة لأشراط الساعة للبرزنجي	oi_books.json	الإشاعة لأشراط الساعة للبرزنجي	CATALOGUE_354.tsv		absent	-
+ishq	السيرة النبوية لابن إسحاق (رواية يونس بن بكير)	oi_books.json	السيرة النبوية لابن إسحاق (رواية يونس بن بكير)	CATALOGUE_354.tsv		absent	-
+jarh	الجرح والتعديل لابن أبي حاتم	CATALOGUE_354.tsv				absent	-
+kaml	الكامل في اللغة والأدب	oi_books.json	الكامل في اللغة والأدب للمبرد	CATALOGUE_354.tsv	YES	absent	-
+kath	تفسير ابن كثير	oi_books.json	تفسير ابن كثير	CATALOGUE_354.tsv		tree	app/src/main/assets/vol/data
+khuz	صحيح ابن خزيمة	oi_books.json	صحيح ابن خزيمة — نسخة OpenITI	CATALOGUE_354.tsv	YES	tree	app/src/main/assets/vol/data
+kitsunna	السنة	oi_books.json	كتاب السنة	CATALOGUE_354.tsv	YES	pack	oi_new6.pack
+lisan	لسان العرب	oi_books.json	لسان العرب لابن منظور	CATALOGUE_354.tsv	YES	absent	-
+maja	سنن ابن ماجه	oi_books.json	سنن ابن ماجه — نسخة OpenITI	CATALOGUE_354.tsv	YES	tree	app/src/main/assets/vol/data
+miraat	مرآة الزمان في تواريخ الأعيان لسبط ابن الجوزي	oi_books.json	مرآة الزمان في تواريخ الأعيان لسبط ابن الجوزي	CATALOGUE_354.tsv		absent	-
+mishk	مشكاة المصابيح	oi_books.json	مشكاة المصابيح للخطيب التبريزي	CATALOGUE_354.tsv	YES	tree	app/src/main/assets/vol/data
+mizan	ميزان الاعتدال في نقد الرجال	oi_books.json	ميزان الاعتدال في نقد الرجال للذهبي	CATALOGUE_354.tsv	YES	absent	-
+mkht	المختصر في التفسير	oi_books.json				absent	-
+mqys	معجم مقاييس اللغة	oi_books.json	معجم مقاييس اللغة لابن فارس	CATALOGUE_354.tsv	YES	absent	-
+ms109	صحيح مسلم	oi_books.json	صحيح مسلم — نسخة OpenITI	CATALOGUE_354.tsv	YES	tree	app/src/main/assets/vol/data
+ms1727	صحيح مسلم — نسخة الشاملة ١٧٢٧	oi_books.json	صحيح مسلم — نسخة الشاملة ١٧٢٧	CATALOGUE_354.tsv		tree	app/src/main/assets/vol/data
+mtb	شرح ديوان المتنبي	oi_books.json	ديوان المتنبي (بشرح الواحدي)	CATALOGUE_354.tsv	YES	absent	-
+mufhim	المفهم لما أشكل من تلخيص كتاب مسلم	oi_books.json	المفهم لما أشكل من تلخيص كتاب مسلم	CATALOGUE_354.tsv		absent	-
+muntazam	المنتظم في تاريخ الأمم والملوك	oi_books.json	المنتظم في تاريخ الملوك والأمم لابن الجوزي	CATALOGUE_354.tsv	YES	absent	-
+musl	صحيح مسلم	CATALOGUE_354.tsv				absent	-
+mwt	موطأ الإمام مالك	oi_books.json	الموطأ رواية يحيى الليثي	CATALOGUE_354.tsv	YES	tree	app/src/main/assets/vol/data
+mysr	التفسير الميسر	oi_books.json				absent	-
+nasi	المجتبى من السنن	oi_books.json	سنن النسائي — نسخة OpenITI	CATALOGUE_354.tsv	YES	tree	app/src/main/assets/vol/data
+nihaya	النهاية في الفتن والملاحم	oi_books.json	النهاية في الفتن والملاحم لابن كثير	CATALOGUE_354.tsv	YES	absent	-
+nuryaq	نور اليقين في سيرة سيد المرسلين	oi_books.json	نور اليقين في سيرة سيد المرسلين	CATALOGUE_354.tsv		absent	-
+nw137	المنهاج شرح صحيح مسلم بن الحجاج	CATALOGUE_354.tsv				absent	-
+oawn	عون المعبود شرح سنن أبي داود للعظيم آبادي	CATALOGUE_354.tsv				absent	-
+oid	دليل الفالحين لطرق رياض الصالحين	CATALOGUE_354.tsv				absent	-
+oih	السيرة النبوية لابن هشام — نسخة OpenITI	oi_books.json	السيرة النبوية لابن هشام — نسخة OpenITI	CATALOGUE_354.tsv		absent	-
+oim	مختصر سيرة الرسول ﷺ لمحمد بن عبد الوهاب	CATALOGUE_354.tsv				absent	-
+oiq	قصص الأنبياء لابن كثير (نسخة OpenITI)	CATALOGUE_354.tsv				absent	-
+oir	رياض الصالحين للنووي	CATALOGUE_354.tsv				absent	-
+oir_hilal	سيرة بني هلال	oi_books.json				absent	-
+oir_tabacina	سيرة الملوك التَّبَاعِنَة	oi_books.json				absent	-
+oiu	سيرة عمر بن عبد العزيز لابن عبد الحكم	CATALOGUE_354.tsv				absent	-
+oiz	الزير سالم (سيرة شعبية)	CATALOGUE_354.tsv				absent	-
+oja	الطبقات الكبرى	oi_books.json	الطبقات الكبرى لابن سعد	CATALOGUE_354.tsv	YES	tree	app/src/main/assets/vol/data
+ojb	وفيات الأعيان لابن خلكان	oi_books.json	وفيات الأعيان لابن خلكان	CATALOGUE_354.tsv		absent	-
+ojc	سير أعلام النبلاء	oi_books.json	سير أعلام النبلاء للذهبي	CATALOGUE_354.tsv	YES	absent	-
+ojd	السيرة الحلبية = إنسان العيون في سيرة الأمين المأمون	oi_books.json	السيرة الحلبية (إنسان العيون)	CATALOGUE_354.tsv	YES	absent	-
+oje	فتوح البلدان للبلاذري	oi_books.json	فتوح البلدان للبلاذري	CATALOGUE_354.tsv		absent	-
+ojf	تاريخ الطبري (تاريخ الرسل والملوك)	oi_books.json	تاريخ الطبري (تاريخ الرسل والملوك)	CATALOGUE_354.tsv		absent	-
+ojg	مروج الذهب	oi_books.json	مروج الذهب ومعادن الجوهر للمسعودي	CATALOGUE_354.tsv	YES	absent	-
+ojh	الكامل في التاريخ لابن الأثير	oi_books.json	الكامل في التاريخ لابن الأثير	CATALOGUE_354.tsv		absent	-
+oji	العبر في خبر من غبر للذهبي	oi_books.json	العبر في خبر من غبر للذهبي	CATALOGUE_354.tsv		absent	-
+ojj	تاريخ ابن خلدون (العبر والمقدمة)	oi_books.json	تاريخ ابن خلدون (العبر والمقدمة)	CATALOGUE_354.tsv		absent	-
+ojk	تاريخ الخلفاء	oi_books.json	تاريخ الخلفاء للسيوطي	CATALOGUE_354.tsv	YES	absent	-
+ojl	الأم	oi_books.json	الأم للشافعي	CATALOGUE_354.tsv	YES	tree	app/src/main/assets/vol/data
+ojm	مختصر القدوري	oi_books.json	مختصر القدوري	CATALOGUE_354.tsv		absent	-
+ojn	الأحكام السلطانية للماوردي	oi_books.json	الأحكام السلطانية للماوردي	CATALOGUE_354.tsv		absent	-
+ojo	متن بداية المبتدي في فقه الإمام أبي حنيفة	oi_books.json	بداية المبتدي للمرغيناني	CATALOGUE_354.tsv	YES	absent	-
+ojp	منهاج الطالبين وعمدة المفتين	oi_books.json	منهاج الطالبين للنووي	CATALOGUE_354.tsv	YES	absent	-
+ojq	مختصر خليل	oi_books.json	مختصر خليل	CATALOGUE_354.tsv		absent	-
+ojr	زاد المستقنع	oi_books.json	زاد المستقنع للحجاوي	CATALOGUE_354.tsv	YES	absent	-
+ojs	الطب النبوي لابن القيم	CATALOGUE_354.tsv				absent	-
+ojt	الطب النبوي المنسوب للذهبي	CATALOGUE_354.tsv				absent	-
+oju	المنهل الروي في الطب النبوي لابن طولون	CATALOGUE_354.tsv				absent	-
+ojv	الطب النبوي لأبي نعيم الأصبهاني	CATALOGUE_354.tsv				absent	-
+ojw	أربعون حديثًا من كتاب الطب لأبي نعيم	CATALOGUE_354.tsv				absent	-
+ojx	طب النبي للمستغفري	CATALOGUE_354.tsv				absent	-
+ojy	كتاب الأمراض والكفارات والطب والرقيات للمقدسي	CATALOGUE_354.tsv				absent	-
+ojz	أحاديث الحجامة للبوصيري	CATALOGUE_354.tsv				absent	-
+oka	الجامع لمفردات الأدوية والأغذية لابن البيطار	CATALOGUE_354.tsv				absent	-
+okb	المعتمد في الأدوية المفردة للتركماني	CATALOGUE_354.tsv				absent	-
+okc	المنصوري في الطب للرازي	CATALOGUE_354.tsv				absent	-
+okd	الحاوي في الطب للرازي	CATALOGUE_354.tsv				absent	-
+oke	الكليات في الطب لابن رشد	CATALOGUE_354.tsv				absent	-
+okf	أدب الطبيب للرهاوي	CATALOGUE_354.tsv				absent	-
+okg	الجواب الكافي (الداء والدواء) لابن القيم	oi_books.json	الجواب الكافي (الداء والدواء) لابن القيم	CATALOGUE_354.tsv		tree	app/src/main/assets/vol/data
+okh	الوابل الصيب من الكلم الطيب لابن القيم	oi_books.json	الوابل الصيب من الكلم الطيب لابن القيم	CATALOGUE_354.tsv		tree	app/src/main/assets/vol/data
+oki	زاد المعاد في هدي خير العباد لابن القيم	CATALOGUE_354.tsv				absent	-
+okj	سيرة الإمام علي بن أبي طالب (فتحه السبعة حصون)	CATALOGUE_354.tsv				absent	-
+okk	معارج الأنوار في سيرة النبي المختار (نونية الصرصري)	CATALOGUE_354.tsv				absent	-
+okl	خلاصة سير سيد البشر	CATALOGUE_354.tsv				absent	-
+okm	حسن المناقب السرية المنتزعة من السيرة الظاهرية (سيرة الظاهر بيبرس التاريخية)	CATALOGUE_354.tsv				absent	-
+okn	الإشارة إلى سيرة المصطفى وتاريخ من بعده من الخلفاء	CATALOGUE_354.tsv				absent	-
+oko	ألفية السيرة النبوية (نظم الدرر السنية الزكية)	CATALOGUE_354.tsv				absent	-
+okp	الغرر والدرر في سيرة خير البشر ﷺ	CATALOGUE_354.tsv				absent	-
+okq	الإلمام في ختم سيرة ابن هشام	CATALOGUE_354.tsv				absent	-
+okr	غاية السول في سيرة الرسول	CATALOGUE_354.tsv				absent	-
+oks	سيرة الإمام ناصر بن مرشد (سيرة ابن قيصر، تاريخ عُمان)	CATALOGUE_354.tsv				absent	-
+okt	نهاية الإيجاز في سيرة ساكن الحجاز	CATALOGUE_354.tsv				absent	-
+oku	سيرة الفاتح (محمد الفاتح)	CATALOGUE_354.tsv				absent	-
+okv	النوادر السلطانية والمحاسن اليوسفية (سيرة صلاح الدين الأيوبي)	CATALOGUE_354.tsv				absent	-
+ola	مسند الإمام أحمد بن حنبل	oi_books.json	مسند الإمام أحمد بن حنبل	CATALOGUE_354.tsv		tree	app/src/main/assets/vol/data
+olb	سنن البيهقي الكبرى	oi_books.json	السنن الكبرى للبيهقي	CATALOGUE_354.tsv	YES	absent	-
+olc	المستدرك على الصحيحين	oi_books.json	المستدرك على الصحيحين للحاكم	CATALOGUE_354.tsv	YES	absent	-
+old	المصنف	oi_books.json	مصنف عبد الرزاق الصنعاني	CATALOGUE_354.tsv	YES	absent	-
+ole	مصنف ابن أبي شيبة	oi_books.json	مصنف ابن أبي شيبة	CATALOGUE_354.tsv		tree	app/src/main/assets/vol/data
+olf	صحيح ابن حبان بترتيب ابن بلبان (الإحسان)	oi_books.json	صحيح ابن حبان بترتيب ابن بلبان (الإحسان)	CATALOGUE_354.tsv		tree	app/src/main/assets/vol/data
+olg	الترغيب والترهيب من الحديث الشريف	oi_books.json	الترغيب والترهيب للمنذري	CATALOGUE_354.tsv	YES	tree	app/src/main/assets/vol/data
+olh	مسند أبي داود الطيالسي	oi_books.json	مسند أبي داود الطيالسي	CATALOGUE_354.tsv		absent	-
+oli	مسند الحميدي	oi_books.json	مسند الحميدي	CATALOGUE_354.tsv		absent	-
+olj	المنتقى لابن الجارود	oi_books.json	المنتقى لابن الجارود	CATALOGUE_354.tsv		absent	-
+olk	شرح معاني الآثار	oi_books.json	شرح معاني الآثار للطحاوي	CATALOGUE_354.tsv	YES	absent	-
+oll	سنن الدارقطني	oi_books.json	سنن الدارقطني	CATALOGUE_354.tsv		absent	-
+olm	بلوغ المرام من أدلة الأحكام	oi_books.json	بلوغ المرام من أدلة الأحكام لابن حجر	CATALOGUE_354.tsv	YES	tree	app/src/main/assets/vol/data
+oln	سبل السلام شرح بلوغ المرام من أدلة الأحكام	oi_books.json	سبل السلام شرح بلوغ المرام للصنعاني	CATALOGUE_354.tsv	YES	tree	app/src/main/assets/vol/data
+olo	نيل الأوطار من أحاديث سيد الأخيار شرح منتقى الأخبار	oi_books.json	نيل الأوطار للشوكاني	CATALOGUE_354.tsv	YES	tree	app/src/main/assets/vol/data
+olp	تاريخ اليعقوبي	oi_books.json	تاريخ اليعقوبي	CATALOGUE_354.tsv		absent	-
+olq	تاريخ بغداد	oi_books.json	تاريخ بغداد للخطيب البغدادي	CATALOGUE_354.tsv	YES	absent	-
+olr	تاريخ الإسلام ووفيات المشاهير والأعلام	oi_books.json	تاريخ الإسلام ووفيات المشاهير والأعلام للذهبي	CATALOGUE_354.tsv	YES	absent	-
+ols	السلوك لمعرفة دول الملوك للمقريزي	oi_books.json	السلوك لمعرفة دول الملوك للمقريزي	CATALOGUE_354.tsv		absent	-
+olt	النجوم الزاهرة في ملوك مصر والقاهرة	oi_books.json	النجوم الزاهرة في ملوك مصر والقاهرة	CATALOGUE_354.tsv		absent	-
+olu	المدونة الكبرى	oi_books.json	المدونة الكبرى (فقه مالكي)	CATALOGUE_354.tsv	YES	tree	app/src/main/assets/vol/data
+olv	مختصر المزني (فقه شافعي)	oi_books.json	مختصر المزني (فقه شافعي)	CATALOGUE_354.tsv		absent	-
+olw	رسالة ابن أبي زيد القيرواني	oi_books.json	رسالة ابن أبي زيد القيرواني (فقه مالكي)	CATALOGUE_354.tsv	YES	absent	-
+olx	الكافي في فقه أهل المدينة	oi_books.json	الكافي لابن عبد البر (فقه مالكي)	CATALOGUE_354.tsv	YES	absent	-
+oly	المهذب في فقه الإمام الشافعي	oi_books.json	المهذب للشيرازي (فقه شافعي)	CATALOGUE_354.tsv	YES	absent	-
+olz	إختلاف الأئمة العلماء	oi_books.json	اختلاف الأئمة العلماء لابن هبيرة	CATALOGUE_354.tsv	YES	absent	-
+oma	الهداية شرح بداية المبتدي	oi_books.json	الهداية شرح بداية المبتدي (فقه حنفي)	CATALOGUE_354.tsv	YES	absent	-
+omb	عمدة الفقه	oi_books.json	عمدة الفقه لابن قدامة (فقه حنبلي)	CATALOGUE_354.tsv	YES	absent	-
+omc	الكافي في فقه الإمام المبجل أحمد بن حنبل	oi_books.json	الكافي لابن قدامة (فقه حنبلي)	CATALOGUE_354.tsv	YES	absent	-
+omd	المغني في فقه الإمام أحمد بن حنبل الشيباني	oi_books.json	المغني لابن قدامة (فقه حنبلي)	CATALOGUE_354.tsv	YES	tree	app/src/main/assets/vol/data
+ome	روضة الطالبين وعمدة المفتين	oi_books.json	روضة الطالبين للنووي (فقه شافعي)	CATALOGUE_354.tsv	YES	tree	app/src/main/assets/vol/data
+omf	الإقناع في فقه الإمام أحمد بن حنبل	oi_books.json	الإقناع للحجاوي (فقه حنبلي)	CATALOGUE_354.tsv	YES	absent	-
+omg	الشرح الكبير	oi_books.json	الشرح الكبير للدردير (فقه مالكي)	CATALOGUE_354.tsv	YES	absent	-
+omh	المحلى بالآثار لابن حزم (فقه ظاهري)	oi_books.json	المحلى بالآثار لابن حزم (فقه ظاهري)	CATALOGUE_354.tsv		tree	app/src/main/assets/vol/data
+omi	المجموع	oi_books.json	المجموع شرح المهذب للنووي (فقه شافعي)	CATALOGUE_354.tsv	YES	tree	app/src/main/assets/vol/data
+omj	بدائع الصنائع للكاساني (فقه حنفي)	CATALOGUE_354.tsv				absent	-
+omjsn	حاشية السندي على سنن ابن ماجه = كفاية الحاجة في شرح سنن ابن ماجه	oi_books.json	حاشية السندي على سنن ابن ماجه (كفاية الحاجة)	CATALOGUE_354.tsv	YES	absent	-
+omk	المبسوط	oi_books.json	المبسوط للسرخسي (فقه حنفي)	CATALOGUE_354.tsv	YES	absent	-
+oml	الحاوي الكبير في فقه مذهب الإمام الشافعي وهو شرح مختصر المزني	oi_books.json	الحاوي الكبير للماوردي (فقه شافعي)	CATALOGUE_354.tsv	YES	absent	-
+omm	حلية الأولياء وطبقات الأصفياء	oi_books.json	حلية الأولياء وطبقات الأصفياء	CATALOGUE_354.tsv		tree	app/src/main/assets/vol/data
+omn	المعجم الكبير للطبراني	oi_books.json	المعجم الكبير للطبراني	CATALOGUE_354.tsv		absent	-
+omo	المعجم الأوسط للطبراني	oi_books.json	المعجم الأوسط للطبراني	CATALOGUE_354.tsv		absent	-
+omp	الروض الداني (المعجم الصغير) للطبراني	oi_books.json	الروض الداني (المعجم الصغير) للطبراني	CATALOGUE_354.tsv		absent	-
+omq	تهذيب الكمال في أسماء الرجال للمزي	oi_books.json	تهذيب الكمال في أسماء الرجال للمزي	CATALOGUE_354.tsv		absent	-
+omr	كليلة ودمنة لابن المقفع	CATALOGUE_354.tsv				absent	-
+onaw	المنهاج شرح صحيح مسلم بن الحجاج	oi_books.json	المنهاج شرح صحيح مسلم للنووي	CATALOGUE_354.tsv	YES	absent	-
+osndn	سنن النسائي بشرح السيوطي وحاشية السندي	oi_books.json	سنن النسائي بشرح السيوطي وحاشية السندي	CATALOGUE_354.tsv		tree	app/src/main/assets/vol/data
+otuhf	تحفة الأحوذي بشرح جامع الترمذي	oi_books.json	تحفة الأحوذي بشرح جامع الترمذي	CATALOGUE_354.tsv		absent	-
+oumd	عمدة القاري شرح صحيح البخاري للعيني	oi_books.json	عمدة القاري شرح صحيح البخاري للعيني	CATALOGUE_354.tsv		absent	-
+qurt	الجامع لأحكام القرآن	oi_books.json	تفسير القرطبي (الجامع لأحكام القرآن)	CATALOGUE_354.tsv	YES	tree	app/src/main/assets/vol/data
+risala	الرسالة	oi_books.json	الرسالة	CATALOGUE_354.tsv		pack	oi_new6.pack
+ry12014	رياض الصالحين	oi_books.json	رياض الصالحين — نسخة OpenITI	CATALOGUE_354.tsv	YES	absent	-
+sadi	تيسير الكريم الرحمن في تفسير كلام المنان للسعدي	oi_books.json	تيسير الكريم الرحمن في تفسير كلام المنان للسعدي	CATALOGUE_354.tsv		tree	app/src/main/assets/vol/data
+sham	الشمائل المحمدية	oi_books.json	الشمائل المحمدية للترمذي	CATALOGUE_354.tsv	YES	absent	-
+shamjk	الشمائل المحمدية والخصائل المصطفوية	oi_books.json	الشمائل المحمدية — نسخة الجليمي (نسخة مرجعية)	CATALOGUE_354.tsv	YES	tree	app/src/main/assets/vol/data
+shifa	الشفا بتعريف حقوق المصطفى	oi_books.json	الشفا بتعريف حقوق المصطفى	CATALOGUE_354.tsv		tree	app/src/main/assets/vol/data
+tabaqat_huffaz	طبقات الحفاظ	oi_books.json	طبقات الحفاظ للسيوطي (ليس للذهبي)	CATALOGUE_354.tsv	YES	absent	-
+tabt	جامع البيان عن تأويل آي القرآن	oi_books.json	جامع البيان في تأويل القرآن للطبري	CATALOGUE_354.tsv	YES	tree	app/src/main/assets/vol/data
+tadhkira	التذكرة بأحوال الموتى وأمور الآخرة	oi_books.json	التذكرة بأحوال الموتى وأمور الآخرة للقرطبي	CATALOGUE_354.tsv	YES	absent	-
+tadhkirat	تذكرة الحفاظ	oi_books.json	تذكرة الحفاظ للذهبي	CATALOGUE_354.tsv	YES	absent	-
+taht	تهذيب التهذيب لابن حجر	oi_books.json	تهذيب التهذيب لابن حجر	CATALOGUE_354.tsv		absent	-
+th201	تحفة الأحوذي بشرح جامع الترمذي	CATALOGUE_354.tsv				absent	-
+tibd	الطب النبوي للذهبي	CATALOGUE_354.tsv				absent	-
+tirm	جامع الترمذي	CATALOGUE_354.tsv				absent	-
+tm140	سنن الترمذي — نسخة OpenITI	oi_books.json	سنن الترمذي — نسخة OpenITI	CATALOGUE_354.tsv		tree	app/src/main/assets/vol/data
+tqrb	تقريب التهذيب لابن حجر	oi_books.json				absent	-
+umdat	عمدة القاري شرح صحيح البخاري	oi_books.json	عمدة القاري شرح صحيح البخاري	CATALOGUE_354.tsv		absent	-
+umm	الأم	oi_books.json	الأم	CATALOGUE_354.tsv		pack	oi_new6.pack
+usul	ثلاثة الأصول وأدلتها	oi_books.json				tree	app/src/main/assets/vol/data
+uyun	عيون الأثر في فنون المغازي والشمائل والسير	oi_books.json	عيون الأثر في فنون المغازي والشمائل والسير	CATALOGUE_354.tsv		absent	-
+wqdy	مغازي الواقدي	oi_books.json	مغازي الواقدي	CATALOGUE_354.tsv		absent	-
+x014	التلخيص الحبير في تخريج أحاديث الرافعي الكبير	oi_books.json	تلخيص الحبير في تخريج أحاديث الرافعي الكبير	CATALOGUE_354.tsv	YES	absent	-
+x016	مجمع الزوائد ومنبع الفوائد	oi_books.json	مجمع الزوائد ومنبع الفوائد	CATALOGUE_354.tsv		absent	-
+x017	فيض القدير شرح الجامع الصغير	oi_books.json	فيض القدير شرح الجامع الصغير	CATALOGUE_354.tsv		absent	-
+x018	كنز العمال في سنن الأقوال والأفعال	oi_books.json	كنز العمال في سنن الأقوال والأفعال	CATALOGUE_354.tsv		absent	-
+x019	جامع العلوم والحكم في شرح خمسين حديثا من جوامع الكلم	oi_books.json	جامع العلوم والحكم	CATALOGUE_354.tsv	YES	tree	app/src/main/assets/vol/data
+x020	شعب الإيمان	oi_books.json	شعب الإيمان	CATALOGUE_354.tsv		absent	-
+x022	الزهد والرقائق لابن المبارك (يليه «ما رواه نعيم بن حماد في نسخته زائدا على ما رواه المروزي عن ابن المبارك في كتاب الزهد»)	oi_books.json	الزهد والرقائق	CATALOGUE_354.tsv	YES	tree	app/src/main/assets/vol/data
+x025	زاد المسير في علم التفسير	oi_books.json	زاد المسير في علم التفسير	CATALOGUE_354.tsv		absent	-
+x026	فتح القدير	oi_books.json	فتح القدير	CATALOGUE_354.tsv		absent	-
+x027	روح المعاني في تفسير القرآن العظيم والسبع المثاني	oi_books.json	روح المعاني	CATALOGUE_354.tsv	YES	absent	-
+x028	مفاتيح الغيب (التفسير الكبير)	oi_books.json	مفاتيح الغيب (التفسير الكبير)	CATALOGUE_354.tsv		absent	-
+x029	تفسير البحر المحيط	oi_books.json	البحر المحيط	CATALOGUE_354.tsv	YES	absent	-
+x030	أنوار التنزيل وأسرار التأويل	oi_books.json	أنوار التنزيل وأسرار التأويل	CATALOGUE_354.tsv		absent	-
+x031	تفسير النسفي (مدارك التنزيل وحقائق التأويل)	oi_books.json	مدارك التنزيل وحقائق التأويل	CATALOGUE_354.tsv	YES	absent	-
+x032	الجواهر الحسان في تفسير القرآن	oi_books.json	الكشف والبيان عن تفسير القرآن	CATALOGUE_354.tsv	YES	absent	-
+x033	تفسير الماوردي = النكت والعيون	oi_books.json	النكت والعيون (تفسير الماوردي)	CATALOGUE_354.tsv	YES	absent	-
+x034	محاسن التأويل	oi_books.json	محاسن التأويل	CATALOGUE_354.tsv		absent	-
+x035	الكشاف عن حقائق غوامض التنزيل	oi_books.json	الكشاف	CATALOGUE_354.tsv	YES	absent	-
+x036	الإتقان في علوم القرآن	oi_books.json	الإتقان في علوم القرآن	CATALOGUE_354.tsv		tree	app/src/main/assets/vol/data
+x037	البرهان في علوم القرآن	oi_books.json	البرهان في علوم القرآن	CATALOGUE_354.tsv		tree	app/src/main/assets/vol/data
+x039	المفردات في غريب القرآن	oi_books.json	مفردات ألفاظ القرآن	CATALOGUE_354.tsv	YES	tree	app/src/main/assets/vol/data
+x049	رد المحتار على الدر المختار	oi_books.json	رد المحتار على الدر المختار	CATALOGUE_354.tsv		absent	-
+x052	المستصفى	oi_books.json	المستصفى من علم الأصول	CATALOGUE_354.tsv	YES	absent	-
+x053	روضة الناظر وجنة المناظر في أصول الفقه على مذهب الإمام أحمد بن حنبل	oi_books.json	روضة الناظر وجنة المناظر	CATALOGUE_354.tsv	YES	absent	-
+x054	مجموع الفتاوى	oi_books.json	مجموع فتاوى شيخ الإسلام ابن تيمية	CATALOGUE_354.tsv	YES	absent	-
+x056	شرح العقيدة الطحاوية	oi_books.json	العقيدة الطحاوية وشرحها	CATALOGUE_354.tsv	YES	absent	-
+x057	العقيدة الواسطية: اعتقاد الفرقة الناجية المنصورة إلى قيام الساعة أهل السنة والجماعة	oi_books.json	العقيدة الواسطية — نسخة OpenITI	CATALOGUE_354.tsv	YES	tree	app/src/main/assets/vol/data
+x058	كتاب التوحيد وإثبات صفات الرب عز وجل	oi_books.json	كتاب التوحيد وإثبات صفات الرب	CATALOGUE_354.tsv	YES	tree	app/src/main/assets/vol/data
+x059	الأسماء والصفات	oi_books.json	الأسماء والصفات	CATALOGUE_354.tsv		tree	app/src/main/assets/vol/data
+x060	الشريعة	oi_books.json	الشريعة	CATALOGUE_354.tsv		tree	app/src/main/assets/vol/data
+x062	لمعة الاعتقاد	oi_books.json	لمعة الاعتقاد	CATALOGUE_354.tsv		tree	app/src/main/assets/vol/data
+x063	الفقه الأكبر	oi_books.json	الفقه الأكبر	CATALOGUE_354.tsv		absent	-
+x064	درء تعارض العقل والنقل	oi_books.json	درء تعارض العقل والنقل	CATALOGUE_354.tsv		absent	-
+x066	الوفا بأحوال المصطفى	oi_books.json	الوفا بأحوال المصطفى	CATALOGUE_354.tsv		absent	-
+x073	الإصابة في تمييز الصحابة	oi_books.json	الإصابة في تمييز الصحابة	CATALOGUE_354.tsv		absent	-
+x074	الاستيعاب في معرفة الأصحاب	oi_books.json	الاستيعاب في معرفة الأصحاب	CATALOGUE_354.tsv		absent	-
+x085	إحياء علوم الدين	oi_books.json	إحياء علوم الدين	CATALOGUE_354.tsv		tree	app/src/main/assets/vol/data
+x086	أدب الدنيا والدين	oi_books.json	أدب الدنيا والدين	CATALOGUE_354.tsv		absent	-
+x087	عيون الأخبار	oi_books.json	عيون الأخبار	CATALOGUE_354.tsv		absent	-
+x090	حياة الحيوان الكبرى	oi_books.json	حياة الحيوان الكبرى	CATALOGUE_354.tsv		absent	-
+x091	الجامع لأخلاق الراوي وآداب السامع	oi_books.json	الجامع لأخلاق الراوي وآداب السامع	CATALOGUE_354.tsv		absent	-
+x092	الآداب الشرعية والمنح المرعية	oi_books.json	الآداب الشرعية	CATALOGUE_354.tsv	YES	absent	-
+x093	الصحاح تاج اللغة وصحاح العربية	oi_books.json	الصحاح تاج اللغة وصحاح العربية	CATALOGUE_354.tsv		absent	-
+x094	القاموس المحيط	oi_books.json	القاموس المحيط	CATALOGUE_354.tsv		absent	-
+x095	تاج العروس من جواهر القاموس	oi_books.json	تاج العروس من جواهر القاموس	CATALOGUE_354.tsv		absent	-
+x096	تهذيب اللغة	oi_books.json	تهذيب اللغة	CATALOGUE_354.tsv		absent	-
+x097	النهاية في غريب الحديث والأثر	oi_books.json	النهاية في غريب الحديث والأثر	CATALOGUE_354.tsv		absent	-
+x098	متن الآجرومية	oi_books.json	الآجرومية	CATALOGUE_354.tsv	YES	absent	-
+x099	شرح ابن عقيل على ألفية ابن مالك	oi_books.json	ألفية ابن مالك مع شرح ابن عقيل	CATALOGUE_354.tsv	YES	absent	-
+x100	متن قطر الندى وبل الصدى	oi_books.json	قطر الندى وبل الصدى	CATALOGUE_354.tsv	YES	absent	-
+x101	مغني اللبيب عن كتب الأعاريب	oi_books.json	مغني اللبيب عن كتب الأعاريب	CATALOGUE_354.tsv		absent	-
+x102	ملحة الإعراب	oi_books.json	ملحة الإعراب	CATALOGUE_354.tsv		absent	-
+x103	دلائل الإعجاز في علم المعاني	oi_books.json	دلائل الإعجاز	CATALOGUE_354.tsv	YES	absent	-
+x104	الأذكار	oi_books.json	الأذكار	CATALOGUE_354.tsv		tree	app/src/main/assets/vol/data
+x108	تحفة الأطفال والغلمان في تجويد القرآن	oi_books.json	تحفة الأطفال	CATALOGUE_354.tsv	YES	absent	-
+x109	منظومة المقدمة فيما يجب على القارئ أن يعلمه (الجزرية)	oi_books.json	المقدمة الجزرية	CATALOGUE_354.tsv	YES	absent	-
+x110	متن الشاطبية = حرز الأماني ووجه التهاني في القراءات السبع	oi_books.json	حرز الأماني ووجه التهاني (الشاطبية)	CATALOGUE_354.tsv	YES	absent	-
+x111	متن «طيبة النشر» في القراءات العشر	oi_books.json	طيبة النشر في القراءات العشر	CATALOGUE_354.tsv	YES	absent	-
+x113	المنظومة البيقونية	oi_books.json	البيقونية في مصطلح الحديث	CATALOGUE_354.tsv	YES	absent	-
+x114	نخبة الفكر في مصطلح أهل الأثر	CATALOGUE_354.tsv				absent	-
+z004	المستدرك على الصحيحين	oi_books.json	المستدرك على الصحيحين	CATALOGUE_354.tsv		tree	app/src/main/assets/vol/data
+z043	زاد المستقنع	oi_books.json	زاد المستقنع في اختصار المقنع	CATALOGUE_354.tsv	YES	absent	-
+z048	بدائع الصنائع في ترتيب الشرائع	oi_books.json	بدائع الصنائع في ترتيب الشرائع	CATALOGUE_354.tsv		tree	app/src/main/assets/vol/data
+z061	السنة	CATALOGUE_354.tsv				absent	-
+z069	دلائل النبوة ومعرفة أحوال صاحب الشريعة	CATALOGUE_354.tsv				absent	-
+z077	وفيات الأعيان وأنباء أبناء الزمان	oi_books.json	وفيات الأعيان وأنباء أبناء الزمان	CATALOGUE_354.tsv		absent	-
+z083	الفوائد	CATALOGUE_354.tsv				absent	-
+z105	الكلم الطيب	oi_books.json	الكلم الطيب	CATALOGUE_354.tsv		absent	-
+z143	الروض المربع شرح زاد المستقنع	oi_books.json	الروض المربع شرح زاد المستقنع	CATALOGUE_354.tsv		absent	-
+z144	فصول من السيرة	oi_books.json	الفصول في اختصار سيرة الرسول	CATALOGUE_354.tsv	YES	absent	-
+z145	جوامع السيرة	oi_books.json	جوامع السيرة	CATALOGUE_354.tsv		absent	-
+z146	فضائل الخلفاء الأربعة وغيرهم لأبي نعيم الأصبهاني	oi_books.json	فضائل الخلفاء الراشدين	CATALOGUE_354.tsv	YES	absent	-
+z147	التقريب	oi_books.json	التقريب والتيسير لمعرفة سنن البشير النذير (مصطلح الحديث)	CATALOGUE_354.tsv	YES	absent	-
+z148	التوابين	oi_books.json	التوابين	CATALOGUE_354.tsv		absent	-
+z149	بستان العارفين	oi_books.json	بستان العارفين	CATALOGUE_354.tsv		absent	-
+z150	الزهد الكبير	oi_books.json	الزهد الكبير	CATALOGUE_354.tsv		tree	app/src/main/assets/vol/data
+z151	الدعاء للطبراني	oi_books.json	الدعاء	CATALOGUE_354.tsv	YES	absent	-
+z152	اختلاف الحديث	oi_books.json	اختلاف الحديث	CATALOGUE_354.tsv		absent	-
+z153	صفة الصفوة	oi_books.json	صفة الصفوة	CATALOGUE_354.tsv		tree	app/src/main/assets/vol/data
+zadm	زاد المعاد في هدي خير العباد	CATALOGUE_354.tsv				absent	-
