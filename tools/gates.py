@@ -6599,16 +6599,28 @@ def G108(root):
     if _g[0] is None:
         return _g
     src = rd(os.path.abspath(__file__))
-    marker = 'if __name__ == "__main__":if __name__ == "__main__":'
-    if marker not in src:
+    # 2026-12-13 (قرار main): الـmarker القديم كان مكتوب مرتين في سطر واحد، والسطر اللي بيعرّفه
+    # بيحتوي النص المكرر ده نفسه — فالبوابة كانت بتلاقي «نقطة الدخول» عند سطر تعريفها (6598) وكل
+    # تسجيل بعده يتحسب ميت (٤٤ بوابة حيّة اتعلنت ميتة). البحث بقى على **بداية سطر** بالظبط،
+    # وسطر التعريف مش بداية سطر، فمفيش مطابقة ذاتية. ولو مفيش نقطة دخول ⇒ فشل صريح مش نجاح.
+    entry = re.search(r'^if __name__ == "__main__":\s*$', src, re.M)
+    if entry is None:
         return False, "مفيش نقطة دخول في gates.py — مش قادر أفحص"
-    head, after = src.rsplit(marker, 1)
+    head, after = src[:entry.start()], src[entry.start():]
+    if len(forms_src := re.findall(r'^if __name__ == "__main__":\s*$', src, re.M)) != 1:
+        return False, "نقطة دخول مكررة في gates.py (%d) — الفحص غامض" % len(forms_src)
 
     def forms(t):
         return (re.findall(r'GATES\.append\(\("([A-Za-z0-9_]+)"', t)
                 + re.findall(r'GATES\.extend\(\[\("([A-Za-z0-9_]+)"', t)
                 + re.findall(r'^\s{4}\("([A-Za-z0-9_]+)",\s*"', t, re.M))
 
+    # كاناري: نص فيه تسجيل **بعد** نقطة الدخول لازم يتلقط. لو الفحص بقى أعمى، البوابة تفشل
+    # بصوت عالي بدل ما تعدّي. (الكاناري القديم كان بيختبر مطابقة نصية بتطابق نفسها.)
+    _probe = ('if __name__ == "__main__":' + chr(10)
+              + 'GATES.append(("GX' + '9", "probe", _f))' + chr(10))
+    if forms(_probe) != ["GX9"]:
+        return False, "كاناري G108: تسجيل بعد نقطة الدخول مش بيتلقط — الفحص أعمى"
     dead = forms(after)
     written = forms(head)
     reg = [g[0] for g in GATES]
