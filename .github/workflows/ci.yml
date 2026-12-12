@@ -88,6 +88,12 @@ jobs:
         run: python3 tools/apple8.py . --selftest
       - name: Apple rules — ratchet (may only fall)
         run: python3 tools/apple8.py . --ratchet
+      # 2026-12-12: كاناري واحد لكل بوابة بيغطي **قاعدة فرعية واحدة** بس. المصفوفة دي بتزرع
+      # عطل لكل قاعدة فرعية (٢٢ دلوقتي): مسار ضغط · توكن · تعريف Typography متشال · شاشة باسمين ·
+      # كلمة ممنوعة · فعل معلن مش موجود · حالة خطأ بلا retry · action = null في EMPTY ·
+      # هدف تنقّل مش مسجّل · إذن بلا سبب · سقف تكبير ناقص. أي شرط بيتشال من شرط بوابة بيقع هنا.
+      - name: Apple rules — canary matrix (one fault per sub-rule)
+        run: python3 tools/apple8_canary_all.py .
 
       # 2026-12-12: بوابة على سكربت مصفوفة المحاكي نفسه. السبب: السكربت كان بياخد `IRC=$?`
       # من `am instrument` ومش بيستخدمه، فالفشل بيطبع FAILED والـjob بيبقى أخضر. البوابة

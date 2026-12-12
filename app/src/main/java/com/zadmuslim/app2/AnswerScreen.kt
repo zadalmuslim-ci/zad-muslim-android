@@ -90,8 +90,9 @@ fun AnswerScreen() {
                 ) {
                     V2Type("من القرآن", V2.Role.LABEL, p.primary, tag = "answer_ayah_src")
                     Spacer(Modifier.height(dpx(V2.Space.S1.toFloat())))
-                    // نص قرآني: المقاس وارتفاع السطر ما اتغيّرش (٢٢/٤٢ قرار مالك، ومقاسه مقيس في AyahTapSlopTest).
-                    Text(a.text, color = p.ink, fontSize = 22.sp, lineHeight = 42.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                    // نص قرآني: الزوج بقى توكن مسمّى (AYAH_TEXT_SP/AYAH_LINE_SP = ٢٤/٤٠). كان ٢٢/٤٢ رقم مكتوب بالإيد
+                    // واتقرّب لدرجات السلّم بقرار المالك 2026-12-12 بعد معاينة قبل/بعد: نفس عدد السطور.
+                    Text(a.text, color = p.ink, fontSize = spx(DesignTokens.AYAH_TEXT_SP), lineHeight = spx(DesignTokens.AYAH_LINE_SP), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                     Spacer(Modifier.height(dpx(V2.Space.S2.toFloat())))
                     V2Type(
                         ar("سورة ${a.surahName} · آية ${a.ayah}"),

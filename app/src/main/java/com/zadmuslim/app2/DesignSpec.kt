@@ -84,7 +84,7 @@ object DesignTokens {
     const val TOUCH_MIN_DP = 44
     // الوضع الكبير: خط ضخم وهدف لمس ضعف الحد العام — لكبير السن واللي إيده مش متظبطة.
     const val BIG_VALUE_SP = 64
-    const val BIG_LABEL_SP = 28
+    const val BIG_LABEL_SP = 26
     const val BIG_HEADLINE_SP = 40
     const val BIG_TOUCH_DP = 96
     const val SCREEN_MARGIN = 14; const val PANEL_INNER_X = 20; const val NAV_PILL_HEIGHT = 48
@@ -380,41 +380,53 @@ object ScreenTokens {
 
     // ——— أحجام نص مش على سلّم TYPE في التلات اتجاهات ———
     /** ١١sp: سطر تنبيه صغير (سقف النتائج). */
-    const val SEARCH_HINT_SP = 11f
+    // 2026-12-12 (قرار المالك): أزواج نص الآية بقت توكنات مسمّاة على درجات السلّم.
+    // القيم اتقرّبت لدرجات السلّم (22/42 → 24/40 · 17/32 → 16/32 · 23/44 → 24/42 · 27 → 26)
+    // بدل ما تفضل أرقام مكتوبة بالإيد. المعاينة (نفس عدد السطور قبل وبعد) في تقرير الوكيل.
+    const val AYAH_TEXT_SP = 24f
+    const val AYAH_LINE_SP = 40f
+    const val AYAH_SMALL_TEXT_SP = 16f
+    const val AYAH_SMALL_LINE_SP = 32f
+    const val AYAH_NOW_TEXT_SP = 26f
+    const val SIT_TEXT_SP = 24f
+    const val SIT_LINE_SP = 42f
+    const val WHERE_TEXT_SP = 13f
+    const val WHERE_HINT_SP = 12f
+    const val SEARCH_HINT_SP = 12f
     /** ١٣sp: تسمية/حالة (مصدر، حالة الفهرس، عنوان موضع). */
     const val SEARCH_LABEL_SP = 13f
     /** ١٥sp: نص نتيجة عادية. */
-    const val SEARCH_RESULT_SP = 15f
+    const val SEARCH_RESULT_SP = 14f
     /** ١٧sp: السطر اللي جه عليه البحث (مميّز عن العادي). */
-    const val SEARCH_TARGET_SP = 17f
+    const val SEARCH_TARGET_SP = 16f
     /** ٢٨sp: ارتفاع سطر الحديث في نتيجة البحث. */
     const val SEARCH_HADITH_LINE_SP = 28f
     /** ٣٠sp: ارتفاع سطر متن البحث. */
-    const val SEARCH_BODY_LINE_SP = 30f
+    const val SEARCH_BODY_LINE_SP = 28f
 
     /** ١٣sp: تسمية في الحاسبة. */
     const val ASK_LABEL_SP = 13f
     /** ١٥sp: تفصيل/شرح الحساب. */
-    const val ASK_DETAIL_SP = 15f
+    const val ASK_DETAIL_SP = 14f
     /** ١٨sp: ملاحظة الحاسبة. */
     const val ASK_NOTE_SP = 18f
     /** ٣٠sp: الرقم المحسوب (بطل الكارت). */
-    const val ASK_NUMBER_SP = 30f
+    const val ASK_NUMBER_SP = 26f
 
     /** ١٣sp: سطر «سورة · آية». */
     const val CMP_LABEL_SP = 13f
     /** ١٤sp: عنوان كارت التفسير. */
     const val CMP_TITLE_SP = 14f
     /** ١٥sp: متن التفسير. */
-    const val CMP_TEXT_SP = 15f
+    const val CMP_TEXT_SP = 14f
     /** ٢٧sp: ارتفاع سطر متن التفسير. */
     const val CMP_TEXT_LINE_SP = 27f
     /** ٣٠sp: ارتفاع سطر متن المقارنة. */
-    const val CMP_BODY_LINE_SP = 30f
+    const val CMP_BODY_LINE_SP = 28f
     /** ٢٣sp: نص الآية — **مثبّت بقرار المالك**، التوكن تسمية مش تغيير. */
-    const val CMP_AYAH_SP = 23f
+    const val CMP_AYAH_SP = 24f
     /** ٤٤sp: ارتفاع سطر الآية — مثبّت مع [CMP_AYAH_SP]. */
-    const val CMP_AYAH_LINE_SP = 44f
+    const val CMP_AYAH_LINE_SP = 42f
 
     /** ٢٠dp: حشو أفقي لسطر حالة في شاشة الأرقام — بين ١٨ و٢٤. */
     const val PAD_20_DP = 20f
@@ -425,7 +437,7 @@ object ScreenTokens {
     /** ١٣sp: سطر حالة أو تسمية. */
     const val TEXT_13_SP = 13f
     /** ١٥sp: نص عادي. */
-    const val TEXT_15_SP = 15f
+    const val TEXT_SMALL_SP = 14f
     /** ٢٨sp: ارتفاع سطر لنص متعدد الأسطر. */
     const val LINE_28_SP = 28f
     /** ٩٦dp: ارتفاع مسطرة القياس. */

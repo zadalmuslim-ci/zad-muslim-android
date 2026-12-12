@@ -147,8 +147,8 @@ fun SurahScreen() {
                     Modifier.fillMaxWidth().padding(vertical = dpx(ZadIdentity.space(3))),
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    ZadFilledButton({ n-- }, enabled = n > 1, modifier = Modifier.testTag("prev")) { Text("‹ السورة السابقة") }
-                    ZadFilledButton({ n++ }, enabled = n < 114, modifier = Modifier.testTag("next")) { Text("السورة التالية ›") }
+                    ZadTextButton({ n-- }, enabled = n > 1, modifier = Modifier.testTag("prev")) { Text("‹ السورة السابقة") }
+                    ZadTextButton({ n++ }, enabled = n < 114, modifier = Modifier.testTag("next")) { Text("السورة التالية ›") }
                 }
             }
         }

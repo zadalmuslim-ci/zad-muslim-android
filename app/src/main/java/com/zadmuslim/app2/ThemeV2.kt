@@ -425,7 +425,9 @@ fun ZadThemeV2(palette: V2.Palette = LocalV2.current, content: @Composable () ->
         )
     }
     CompositionLocalProvider(LocalV2 provides palette) {
-        MaterialTheme(colorScheme = scheme, content = content)
+        // typography = الحالي: MaterialTheme جوّه MaterialTheme بيرجّع الخط لافتراضي Material
+        // لو مش مرّرناه، فشاشات v2 كانت هتخرج من تعريف الخط الواحد.
+        MaterialTheme(colorScheme = scheme, typography = MaterialTheme.typography, content = content)
     }
 }
 

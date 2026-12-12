@@ -52,10 +52,10 @@ fun WhereAmIScreen() {
         }
         item(key = "legend") {
             Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = dpx(ZadIdentity.space(2))), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text(if (last in 1..total) "وقفت عند صفحة $last" else "لسه ما بدأتش", color = p.primary, fontSize = 13.sp,
+                Text(if (last in 1..total) "وقفت عند صفحة $last" else "لسه ما بدأتش", color = p.primary, fontSize = spx(DesignTokens.WHERE_TEXT_SP),
                     modifier = Modifier.weight(1f, fill = false).testTag("where_stop"),
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text("علاماتك: ${marks.size}", color = p.inkMuted, fontSize = 13.sp,
+                Text("علاماتك: ${marks.size}", color = p.inkMuted, fontSize = spx(DesignTokens.WHERE_TEXT_SP),
                     modifier = Modifier.weight(1f, fill = false).testTag("where_marks"),
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -85,7 +85,7 @@ fun WhereAmIScreen() {
                             Text(
                                 "$page",
                                 color = if (isLast) p.onPrimary else p.inkMuted,
-                                fontSize = 11.sp,
+                                fontSize = spx(DesignTokens.WHERE_HINT_SP),
                                 modifier = Modifier.padding(vertical = dpx(ZadIdentity.space(1))),
                                 fontWeight = if (isMark || isLast) FontWeight.Bold else FontWeight.Normal,
                                 textAlign = TextAlign.Center

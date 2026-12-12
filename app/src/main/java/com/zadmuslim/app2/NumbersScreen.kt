@@ -86,7 +86,7 @@ fun NumbersVaultScreen() {
                         .zadClickable { q = r.value.toString() }
                         .padding(horizontal = dpx(ScreenTokens.PAD_14_DP), vertical = dpx(ScreenTokens.PAD_10_DP)),
                 ) {
-                    Text(ar(r.value) + " · " + ar(r.count) + " مرة", color = p.primary, fontSize = spx(ScreenTokens.TEXT_15_SP),
+                    Text(ar(r.value) + " · " + ar(r.count) + " مرة", color = p.primary, fontSize = spx(ScreenTokens.TEXT_SMALL_SP),
                         modifier = Modifier.testTag("numbers_row_value_$i"))
                     Text(r.words.joinToString(" · "), color = p.inkMuted, fontSize = spx(ScreenTokens.TEXT_12_SP),
                         modifier = Modifier.testTag("numbers_row_words_$i"))
@@ -105,7 +105,7 @@ fun NumbersVaultScreen() {
                 ) {
                     Text(ar("سورة " + h.surahName + " · آية " + h.ayah) + " · " + h.word + " = " + ar(h.value),
                         color = p.primary, fontSize = spx(ScreenTokens.TEXT_12_SP), modifier = Modifier.testTag("numbers_hit_src_$i"))
-                    Text(h.text, color = p.ink, fontSize = spx(ScreenTokens.TEXT_15_SP), lineHeight = spx(ScreenTokens.LINE_28_SP), maxLines = 3)
+                    Text(h.text, color = p.ink, fontSize = spx(ScreenTokens.TEXT_SMALL_SP), lineHeight = spx(ScreenTokens.LINE_28_SP), maxLines = 3)
                 }
             }
         }

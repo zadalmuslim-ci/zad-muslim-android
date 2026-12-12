@@ -308,7 +308,12 @@ class MainActivity : ComponentActivity() {
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 // السمة المختارة بتتقرا من state، فتغييرها بيعيد الرسم فورًا (V46: صفر سمة مطبقة قبل كده).
-                MaterialTheme(colorScheme = Theme22Material.scheme(Theme22Material.active())) {
+                // 2026-12-12: تعريف الخط الواحد. قبل كده مكانش فيه `typography =` خالص، فـ٢٣٢ موضع
+                // `MaterialTheme.typography` كانوا بيرسموا بمقاسات Material الافتراضية.
+                MaterialTheme(
+                    colorScheme = Theme22Material.scheme(Theme22Material.active()),
+                    typography = zadTypography(),
+                ) {
                     Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).testTagsAsResourceIds()) {
                     // The corpus is a separate file the user imports once. When it is missing the import screen is
                     // shown first — it always carries a working skip button, so it is an offer and never a wall.

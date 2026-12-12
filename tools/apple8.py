@@ -35,7 +35,9 @@ GLOSSARY = "tools/GLOSSARY.tsv"
 HERO = "tools/HERO_ACTIONS.tsv"
 DEADEND = "tools/DEADEND_EXEMPT.tsv"
 PERF = "RESULTS/perf.json"
+MOTION = "RESULTS/motion.json"
 BASELINE = "tools/APPLE8_BASELINE.txt"
+A2EXC = "tools/A2_EXCEPTIONS.tsv"
 
 TOUCH_MIN = 44          # حد القاعدة (نقطة)
 TOUCH_TOKEN = 48        # توكن التطبيق
@@ -53,10 +55,17 @@ def rd(p):
 
 
 def code(t):
-    """الشيفرة بلا تعليقات وبلا سطور import — تعليق بيذكر نداء مش نداء (MEASUREMENT_RULES §٤)."""
-    t = re.sub(r"/\*.*?\*/", "", t, flags=re.S)
-    t = "\n".join(l for l in t.splitlines() if not l.strip().startswith("import "))
-    return "\n".join(re.sub(r"//[^\n]*", "", l) for l in t.splitlines())
+    """الشيفرة بلا تعليقات وبلا سطور import — تعليق بيذكر نداء مش نداء (MEASUREMENT_RULES §٤).
+
+    عدد السطور بيتحفظ زي ما هو: التعليق وسطر الـimport بيتشال نصّهم ويفضل سطرهم.
+    2026-12-12: قبل كده كانوا بيتشالوا بالكامل، فكل `file:line` البوابة كانت بتطبعه
+    مزحوم بعدد سطور الـimport اللي فوقه — السطر اللي بيتقال مش السطر اللي فيه العطل.
+    """
+    t = re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group(0).count("\n"), t, flags=re.S)
+    out = []
+    for l in t.splitlines():
+        out.append("" if l.strip().startswith("import ") else re.sub(r"//[^\n]*", "", l))
+    return "\n".join(out)
 
 
 def load(root):
@@ -65,7 +74,7 @@ def load(root):
     for p in sorted(glob.glob(os.path.join(root, APP, "*.kt"))):
         rel = os.path.relpath(p, root).replace("\\", "/")
         view[rel] = rd(p)
-    for rel in (MANIFEST, GLOSSARY, HERO, DEADEND, PERF):
+    for rel in (MANIFEST, GLOSSARY, HERO, DEADEND, PERF, MOTION, A2EXC):
         p = os.path.join(root, rel)
         if os.path.isfile(p):
             view[rel] = rd(p)
@@ -307,68 +316,202 @@ def A1(view):
 
 # ───────────────────────── A2 · خط واحد بسلّم واحد ─────────────────────────
 
-SP_LITERAL = re.compile(r"[0-9]+(?:\.[0-9]+)?\.sp\b|\bspx\([0-9]|\bTextUnit\([0-9]")
+# مقاس خط/ارتفاع سطر مكتوب بالإيد: `.sp` رقمي.
+SP_LITERAL = re.compile(r"(?<![A-Za-z0-9_.])([0-9]+(?:\.[0-9]+)?)\.sp\b")
+SNAP_MAX = 2.0   # فرق ≤ ٢ درجة ⇒ يتقرب للسلّم (قرار المالك 2026-12-12)
+EXC_MAX = 3      # بحد أقصى ٣ استثناءات مكتوبة بسبب
 
 
-def type_scale_values(view):
-    """قيم السلّم من DesignSpec.kt: سبعة أدوار × تلات اتجاهات (الحجم الأول من كل زوج)."""
+def type_scale(view):
+    """سلّم الخط من DesignSpec.kt: ٧ أدوار × ٣ اتجاهات، (حجم، ارتفاع سطر) لكل دور.
+    بيرجّع مجموعتين منفصلتين: الأحجام وارتفاعات السطر — كل توكن/رقم بيتقارن بعمودُه."""
     rel = APP + "/DesignSpec.kt"
-    vals = set()
+    sizes, lhs = set(), set()
     if rel not in view:
-        return vals
+        return sizes, lhs
     t = kcode(view, rel)
     for name in ("TYPE_A", "TYPE_B", "TYPE_C"):
         m = re.search(name + r"\s*=\s*floatArrayOf\((.*?)\)", t, re.S)
         if not m:
             continue
         nums = [float(x) for x in re.findall(r"([0-9]+(?:\.[0-9]+)?)f", m.group(1))]
-        vals.update(nums[0::2])
-    return vals
+        sizes.update(nums[0::2])
+        lhs.update(nums[1::2])
+    return sizes, lhs
+
+
+def type_scale_values(view):
+    return type_scale(view)[0]
+
+
+# مقاسات أنماط Material3 الافتراضية — من الـartifact المثبّت نفسه:
+# material3-android/1.3.0/material3-android-1.3.0-sources.jar →
+# commonMain/androidx/compose/material3/tokens/TypeScaleTokens.kt (VERSION: v0_103).
+# المفتاح = اسم النمط، القيمة = (حجم، ارتفاع سطر).
+M3_TYPESCALE = {
+    "displayLarge": (57, 64), "displayMedium": (45, 52), "displaySmall": (36, 44),
+    "headlineLarge": (32, 40), "headlineMedium": (28, 36), "headlineSmall": (24, 32),
+    "titleLarge": (22, 28), "titleMedium": (16, 24), "titleSmall": (14, 20),
+    "bodyLarge": (16, 24), "bodyMedium": (14, 20), "bodySmall": (12, 16),
+    "labelLarge": (14, 20), "labelMedium": (12, 16), "labelSmall": (11, 16),
+}
+TYPO_REF = re.compile(r"MaterialTheme\.typography\.([a-zA-Z]+)")
+
+
+def material_typography_use(view):
+    """المصدر التالت للمقاسات: `MaterialTheme.typography.<style>`. الشجرة فيها ٢٤١ موضع
+    ومفيش `Typography(` بيغطّيها، يعني اللي بيترسم مقاسات Material الافتراضية مش سلّم التطبيق.
+    الوحدة هنا = **نمط** مش موضع: ١٢ نمط = سلّم تاني، مش ٢٤١ مخالفة."""
+    used = {}
+    for rel in app_files(view):
+        t = kcode(view, rel)
+        for m in TYPO_REF.finditer(t):
+            st = m.group(1)
+            if st in M3_TYPESCALE:
+                used[st] = used.get(st, 0) + 1
+    return used
+
+
+def typography_override(view):
+    """هل فيه تعريف Typography واحد **مربوط** في MaterialTheme وبيقرا من سلّم الاتجاه؟
+    الشرطين مع بعض: `typography = zadTypography(` في الشجرة، والدالة نفسها فيها `ZadStyle(`/`d.type.of(`.
+    من غير الشرط التاني، `Typography()` فاضي كان هيقفل البوابة وهو مش بيغيّر أي مقاس."""
+    rel = APP + "/ZadTypography.kt"
+    wired = False
+    for f in app_files(view):
+        if re.search(r"typography\s*=\s*zadTypography\(", kcode(view, f)):
+            wired = True
+            break
+    if not wired or rel not in view:
+        return False
+    t = kcode(view, rel)
+    return bool(re.search(r"fun zadTypography\(", t)) and ("ZadStyle(" in t or "d.type.of(" in t)
+
+
+def min_text_floor(view):
+    """الحد الأدنى لمقاس النص — من **مصدر واحد** في الشجرة: `DesignTokens.MIN_TEXT_SP`.
+    البوابة مبتكتبش الرقم جوّاها: لو الحد اتغيّر في التصميم، البوابة بتغيّر معاه.
+    (Apple HIG: الافتراضي 17pt والحد الأدنى 11pt — والتطبيق معلن 12، أشد من حد Apple.)"""
+    rel = APP + "/DesignSpec.kt"
+    if rel not in view:
+        return None
+    m = re.search(r"const val MIN_TEXT_SP\s*=\s*([0-9]+(?:\.[0-9]+)?)", kcode(view, rel))
+    return float(m.group(1)) if m else None
+
+
+def nearest(v, vals):
+    best = min(vals, key=lambda s: (abs(v - s), s))
+    return best, abs(best - v)
+
+
+def a2_exceptions(view):
+    out = {}
+    for r in rows(view, A2EXC):
+        if len(r) >= 3 and r[0].strip() and not r[0].startswith("#"):
+            out[r[0].strip()] = r[2].strip()
+    return out
+
+
+def literal_column(pre):
+    """العمود اللي الرقم بيتقاس عليه: ارتفاع سطر ولا حجم خط."""
+    return "lh" if re.search(r"lineHeight\s*=\s*$", pre) else "size"
 
 
 def off_scale_tokens(view):
-    """توكنات نص مسمّاة في ScreenTokens/DesignTokens بقيمة برّه السلّم."""
+    """توكنات مقاس مسمّاة برّه السلّم — كل توكن بيتقارن بعمودُه: `*_LINE_SP` بارتفاع السطر،
+    والباقي بالحجم. (قبل 2026-12-12 كان كله بيتقارن بالأحجام، فارتفاع سطر ٢٨ كان بيتحسب
+    برّه السلّم وهو درجة QURAN نفسها.)"""
     rel = APP + "/DesignSpec.kt"
     out = []
     if rel not in view:
         return out
-    scale = type_scale_values(view)
+    sizes, lhs = type_scale(view)
     t = kcode(view, rel)
-    # أسماء مقاسات النص بس: كل توكن بينتهي بـ`_SP`. (كان بيمسك أي اسم فيه TEXT_ فكان بيعدّ
-    # ثوابت مش مقاسات خط: CONTRAST_TEXT_SMALL_MIN · PAGE_TEXT_W_F · TAFSIR_TEXT_MAX_H_DP.)
     for m in re.finditer(r"const val ([A-Z0-9_]+_SP)\s*(?::\s*\w+\s*)?=\s*([0-9]+(?:\.[0-9]+)?)", t):
         name, val = m.group(1), float(m.group(2))
-        if val not in scale:
-            out.append("%s=%g" % (name, val))
+        # «ارتفاع سطر» = توكن فيه كلمة LINE لوحدها. `BIG_HEADLINE_SP` مش ارتفاع سطر
+        # (فيه HEADLINE) — الفحص بـ`in` كان بيوديه لعمود الارتفاع ويخفي ٤٠ عن الحكم.
+        col = "lh" if re.search(r"(?:^|_)LINE(?:_|\d)", name) else "size"
+        near, delta = nearest(val, lhs if col == "lh" else sizes)
+        if delta == 0:
+            continue  # التوكن على درجة من السلّم: مفيش مخالفة، مش محتاج قرار
+        out.append({"key": name, "value": val, "column": col, "nearest": near, "delta": delta})
     return out
 
 
 def A2(view):
-    """مقاسات الخط: صفر رقم مكتوب بالإيد، وكل مقاس مسمّى من سلّم الأدوار السبعة."""
+    """مقاسات الخط: كل رقم مكتوب بالإيد يتقرب لأقرب درجة في السلّم، والتوكنات اللي برّه السلّم
+    تتردّ لدرجات السلّم — إلا ٣ استثناءات بحد أقصى، كل واحد مكتوب في A2_EXCEPTIONS.tsv بسببه."""
+    sizes, lhs = type_scale(view)
+    exc = a2_exceptions(view)
     lit = []
     for rel in app_files(view):
         if os.path.basename(rel) in TOKEN_FILES:
             continue
         t = kcode(view, rel)
-        seen_lines = set()
         for m in SP_LITERAL.finditer(t):
+            v = float(m.group(1))
             ln = lineno(t, m.start())
-            if ln in seen_lines:
-                continue
-            seen_lines.add(ln)
-            lit.append("%s:%d" % (os.path.basename(rel), ln))
+            col = literal_column(t[max(0, m.start() - 40):m.start()])
+            near, delta = nearest(v, lhs if col == "lh" else sizes)
+            lit.append({"key": "%s:%d:%s" % (os.path.basename(rel), ln, col),
+                        "column": col, "value": v, "nearest": near, "delta": delta})
     off = off_scale_tokens(view)
-    scale = type_scale_values(view)
-    stats = {"scale_values": sorted(scale), "roles": ROLE_COUNT,
-             "literals": len(lit), "off_scale_tokens": len(off),
-             "distinct_sizes": len(scale) + len(off)}
-    bad = lit + ["token " + x for x in off]
-    if not scale:
+    typo = material_typography_use(view)
+    on_scale = [x for x in lit if x["delta"] == 0]
+    snap = [x for x in lit if 0 < x["delta"] <= SNAP_MAX]
+    hard = [x for x in lit if x["delta"] > SNAP_MAX]
+    tok_snap = [x for x in off if x["delta"] <= SNAP_MAX]
+    tok_hard = [x for x in off if x["delta"] > SNAP_MAX]
+    bad = []
+    for x in on_scale:
+        bad.append("%s %s=%g (على درجة من السلّم — يتحوّل لتوكن)" % (x["key"], x["column"], x["value"]))
+    for x in snap:
+        bad.append("%s %s=%g ← %g (فرق %g، يتقرب)" % (x["key"], x["column"], x["value"], x["nearest"], x["delta"]))
+    for x in hard:
+        if x["key"] not in exc:
+            bad.append("%s %s=%g ← أقرب %g (فرق %g، محتاج استثناء مكتوب)" % (x["key"], x["column"], x["value"], x["nearest"], x["delta"]))
+    for x in tok_snap:
+        bad.append("token %s=%g ← %g (فرق %g، يتقرب)" % (x["key"], x["value"], x["nearest"], x["delta"]))
+    for x in tok_hard:
+        if x["key"] not in exc:
+            bad.append("token %s=%g ← %g (فرق %g، محتاج استثناء مكتوب)" % (x["key"], x["value"], x["nearest"], x["delta"]))
+    floor = min_text_floor(view)
+    if floor is None:
+        bad.append("الحد الأدنى لمقاس النص مش معلن (MIN_TEXT_SP في DesignSpec.kt) — القاعدة دي عميا")
+    else:
+        for x in lit:
+            if x["value"] < floor:
+                bad.append("%s %s=%g أقل من الحد الأدنى %g" % (x["key"], x["column"], x["value"], floor))
+        for x in off:
+            if x["value"] < floor:
+                bad.append("token %s=%g أقل من الحد الأدنى %g" % (x["key"], x["value"], floor))
+        for sv in sorted(sizes):
+            if sv < floor:
+                bad.append("درجة في السلّم نفسها = %g أقل من الحد الأدنى %g" % (sv, floor))
+    wired = typography_override(view)
+    if not wired:
+        for st, cnt in sorted(typo.items()):
+            size, lh = M3_TYPESCALE[st]
+            bad.append("MaterialTheme.typography.%s = %dsp في %d موضع (نمط Material الافتراضي مش من السلّم، ومفيش تعريف Typography مربوط)"
+                       % (st, size, cnt))
+    used = len([k for k in exc if any(k == x["key"] for x in lit + off)])
+    if used > EXC_MAX:
+        bad.append("استثناءات مقاسات الخط %d > الحد %d" % (used, EXC_MAX))
+    stats = {"scale_sizes": sorted(sizes), "scale_lineheights": sorted(lhs), "roles": ROLE_COUNT,
+             "literals": len(lit), "literals_on_scale": len(on_scale),
+             "literals_snap": len(snap), "literals_hard": len(hard),
+             "off_scale_tokens": len(off), "tokens_snap": len(tok_snap), "tokens_hard": len(tok_hard),
+             "exceptions": used, "min_text_floor": floor, "m3_styles_used": len(typo), "typography_wired": wired,
+             "m3_call_sites": sum(typo.values()),
+             "distinct_sizes_ui": sorted(set(sizes) | {M3_TYPESCALE[k][0] for k in typo})}
+    if not sizes:
         return ("N/A", "مفيش سلّم خط في DesignSpec.kt — القياس أعمى", stats, bad)
-    ok = not lit and not off
+    ok = not bad
     return ("PASS" if ok else "FAIL",
-            "%d مقاس مكتوب بالإيد · %d توكن برّه السلّم · %d مقاس مختلف في الواجهة (السلّم %d قيمة، %d أدوار)"
-            % (len(lit), len(off), stats["distinct_sizes"], len(scale), ROLE_COUNT),
+            "%d مقاس بالإيد (%d على درجة أصلاً · %d يتقربوا · %d استثناء) · %d توكن برّه السلّم (%d يتقربوا · %d استثناء) · استثناءات %d/%d · %d نمط Material في %d موضع %s"
+            % (len(lit), len(on_scale), len(snap), len(hard), len(off), len(tok_snap), len(tok_hard), used, EXC_MAX,
+               len(typo), sum(typo.values()), "= سلّم تاني" if not wired else "(مقفولين بتعريف Typography واحد)"),
             stats, bad)
 
 
@@ -427,7 +570,53 @@ def A3(view):
 
 # ───────────────────────── A4 · فعل بطل واحد ─────────────────────────
 
-CTA = ["ZadFilledButton(", "ZadBottomAction("]
+SCOPE_OPEN = re.compile(r"\b(if|when|for|forEach)\b|->\s*\{?$")
+
+
+def cta_scope_signatures(t):
+    """بصمة نطاق كل زرار ممتلئ في نص دالة: الشروط/الفروع/اللوبات اللي حواليه.
+
+    النطاق بيتقري من الأقواس المعقوفة: كل `{` بيتفتح بنبذة من اللي قبله (`if (…)`, `when (…)`,
+    `is X ->`, `forEach {`, أو بلوك عادي)، والبصمة = سلسلة النبذات المفتوحة عند موضع الزرار.
+    """
+    stack, out, labels = [], [], []
+    i = 0
+    n = len(t)
+    # نمشي على النص مرة واحدة: نقفل/نفتح أقواس ونسجّل مواضع الأزرار.
+    hits = [(m.start(), m.group(0)) for m in re.finditer(re.escape(CTA[0]), t)]
+    hi = 0
+    while i < n:
+        ch = t[i]
+        if ch == "{":
+            pre = t[max(0, i - 90):i]
+            lab = "block"
+            m = None
+            for m in re.finditer(r"\b(if|when|for|forEach)\b", pre):
+                pass
+            if m:
+                lab = m.group(1) + ":" + re.sub(r"\s+", " ", pre[m.start():])[:40]
+            elif "->" in pre:
+                head = pre.rsplit("->", 1)[0].strip()
+                last = (head.splitlines() or [""])[-1][-30:]
+                lab = "branch:" + last
+            stack.append(lab)
+        elif ch == "}":
+            if stack:
+                stack.pop()
+        while hi < len(hits) and hits[hi][0] <= i:
+            out.append(tuple(stack))
+            hi += 1
+        i += 1
+    while hi < len(hits):
+        out.append(tuple(stack))
+        hi += 1
+    return out
+
+
+# الفعل البطل = زرار ممتلئ. `ZadBottomAction` **مش** فعل: هو حاوية الـdock
+# (`ZadHaptic.kt:140` → Column > Row > content)، فعدّه مع اللي جواه كان بيحسب
+# الزرار الواحد اتنين — وبكده ٣ شاشات اتقال عليها «فعلين بيتنافسوا» وعندها زرار واحد.
+CTA = ["ZadFilledButton("]
 
 
 def spec_heroes(view):
@@ -459,14 +648,17 @@ def A4(view):
     competing_names = set()
     for sid, call in scr:
         r = reg.get(sid)
-        n = sum(len(re.findall(re.escape(x), call)) for x in CTA)
-        if sid in specs:
-            n += 1  # شاشة مواصفات: زرار التنفيذ بيتولد من SpecBlock.Run في السجل
+        # عدّ الأزرار الممتلئة **مع نطاقها**: زرّين في نطاقين مختلفين (حالة/حالة أو فرع/فرع)
+        # عمرهم ما بيظهروا مع بعض، فمش بيتنافسوا. اللي بيتنافس هو اللي في نفس النطاق.
+        sigs = cta_scope_signatures(call)
         for c in set(re.findall(r"(?<![\w.])([A-Z][A-Za-z0-9_]*)\s*\(", call)):
             body = fns.get(c)
             if body:
-                n += sum(len(re.findall(re.escape(x), body)) for x in CTA)
-        if n > 1 and sid not in competing_names:
+                sigs += [("in:" + c,) + x for x in cta_scope_signatures(body)]
+        if sid in specs:
+            sigs.append(("spec_run",))  # شاشة مواصفات: زرار التنفيذ بيتولد من SpecBlock.Run
+        same_scope = len(sigs) - len(set(sigs))
+        if same_scope > 0 and sid not in competing_names:
             competing_names.add(sid)
             competing.append(sid)
         if not r:
@@ -476,6 +668,15 @@ def A4(view):
         reason = r[2].strip() if len(r) > 2 else ""
         # التصنيفات اللي مش «فعل بطل»: قراءة · إعدادات/معلومات · مش محتاجة · فعل واحد سليم.
         # كلها لازم يكون معاها سبب مكتوب، وإلا بتتحسب ناقصة.
+        if hero.startswith("one:") and reason:
+            tag = hero[4:].strip()
+            called = set(re.findall(r"(?<![\w.])([A-Z][A-Za-z0-9_]*)\s*\(", call))
+            seen = (tag in call) or any(tag in (fns.get(c) or "") for c in called)
+            if not seen:
+                bad.append("%s: الفعل المعلن «%s» مش في كود الشاشة" % (sid, tag))
+            else:
+                declared += 1
+            continue
         if hero in ("exempt", "read", "info", "one", "لا") and reason:
             declared += 1
             continue
@@ -535,11 +736,25 @@ def A5(view):
         m = re.search(r"ZadStateKind\.EMPTY\s*->\s*ZadStateMessage\((.*?)\n\s*\)", t, re.S)
         if m and re.search(r"action\s*=\s*null", m.group(1)):
             bad.append("ZadStates.kt: المكوّن المشترك بيمرّر action = null في EMPTY — كل حالة فاضية بلا فعل بالبناء")
+    # هدف تنقّل حرفي مش مسجّل كشاشة = ضغطة بتروح لمكان فاضي: طريق مسدود من غير رسالة ولا رجوع.
+    # (الاتجاه التاني — شاشة مسجّلة ومش موصولة — مقيس صفر بالبناء: الفهرس بيتبني من نفس السجل.)
+    ids = set()
+    for rel in app_files(view):
+        ids.update(re.findall(r'ScreenDef\(\s*"([^"]+)"', kcode(view, rel)))
+    nav = 0
+    for rel in app_files(view):
+        t = kcode(view, rel)
+        for m in re.finditer(r'Nav\.go\(\s*"([^"]+)"', t):
+            nav += 1
+            if m.group(1) not in ids:
+                bad.append("%s:%d هدف تنقّل «%s» مش مسجّل كشاشة — الضغطة بتروح لمكان فاضي"
+                           % (os.path.basename(rel), lineno(t, m.start()), m.group(1)))
     stats = {"empty_states": empty, "error_states": err, "with_next_step": empty + err - len(bad),
-             "violations": len(bad)}
+             "nav_targets": nav, "screens_registered": len(ids), "violations": len(bad)}
     ok = not bad
     return ("PASS" if ok else "FAIL",
-            "%d حالة فاضية · %d حالة خطأ · %d مخالفة" % (empty, err, len(bad)), stats, bad)
+            "%d حالة فاضية · %d حالة خطأ · %d هدف تنقّل كلهم مسجّلين · %d مخالفة"
+            % (empty, err, nav, len(bad)), stats, bad)
 
 
 # ───────────────── A6 · إذن لحظة الحاجة ─────────────────
@@ -598,6 +813,28 @@ def A7(view):
             stats["hand_durations"] += 1
             bad.append("%s:%d مدة مكتوبة بالإيد %sms"
                        % (os.path.basename(rel), lineno(t, m.start()), m.group(1)))
+    # الحركة المقيسة على جهاز: `rig/MotionPerfTest` بيكتب motion.tsv،
+    # و`tools/motion_publish.py <tsv> --device` بينشره في RESULTS/motion.json.
+    # قبل 2026-12-12 البوابة كانت بتقرا perf.json بس (قياس JVM)، فحتى لو الجهاز قاس، A7 مكانتش هتشوفه.
+    motion_device = False
+    motion = {}
+    if MOTION in view:
+        try:
+            m = json.loads(view[MOTION])
+            motion = m.get("transitions") or {}
+            motion_device = bool(m.get("device_measured")) and bool(motion)
+            stats["motion_transitions"] = len(motion)
+            stats["motion_device_measured"] = bool(m.get("device_measured"))
+            stats["motion_measured_at"] = m.get("measured_at")
+            if motion_device:
+                worst = max(motion.items(), key=lambda kv: kv[1].get("p95_ms", 0))
+                stats["motion_worst_id"] = worst[0]
+                stats["motion_p95_worst"] = worst[1].get("p95_ms")
+                if worst[1].get("p95_ms", 0) > LATENCY_TARGET_MS:
+                    bad.append("انتقال %s p95 = %sms > %dms على جهاز"
+                               % (worst[0], worst[1].get("p95_ms"), LATENCY_TARGET_MS))
+        except Exception as e:
+            bad.append("motion.json مش مقروء: %s" % e.__class__.__name__)
     device = False
     if PERF in view:
         try:
@@ -626,7 +863,7 @@ def A7(view):
                 % (stats["animations"], stats["infinite"], stats["hand_durations"],
                    "غير مقيس على جهاز" if not device else "مقيس على جهاز"),
                 stats, bad)
-    if not device:
+    if not device and not motion_device:
         stats["latency_measured_on"] = "JVM (أول رسم) — مش جهاز"
         return ("N/A",
                 "%d حركة · %d لانهائية · %d مدة بالإيد · الزمن **غير مقيس على جهاز** (JVM أول رسم: p95 %sms / %s شاشة)"
@@ -634,6 +871,12 @@ def A7(view):
                    stats["latency_p95"], stats["screens_measured"]),
                 stats, bad)
     ok = not bad
+    if motion_device:
+        return ("PASS" if ok else "FAIL",
+                "%d حركة · %d لانهائية · %d مدة بالإيد · %d انتقال مقيس على جهاز · أسوأ p95 = %sms (%s)"
+                % (stats["animations"], stats["infinite"], stats["hand_durations"],
+                   len(motion), stats.get("motion_p95_worst"), stats.get("motion_worst_id")),
+                stats, bad)
     return ("PASS" if ok else "FAIL",
             "%d حركة · %d لانهائية · %d مدة بالإيد · p95 %sms على %s شاشة (جهاز)"
             % (stats["animations"], stats["infinite"], stats["hand_durations"],
@@ -703,8 +946,10 @@ CANARY = {
            '\n@Composable\nprivate fun canaryHandSize() { Text("كاناري", fontSize = 13.sp) }\n'),
     "A3": ("append", APP + "/Screens.kt",
            '\nval canaryTwoNames = ScreenDef("canary_two", "الاسم الأول", { "كاناري" }, search = ScreenSearch("canary", "الاسم التاني")) { Text("كاناري") }\n'),
+    # عطلين في نفس القاعدة: شاشة بلا فعل، وشاشة بفعلين ممتلئين **في نفس النطاق** (بيتنافسوا فعلاً).
     "A4": ("append", APP + "/Screens.kt",
-           '\nval canaryNoHero = ScreenDef("canary_no_hero", "كاناري", { "كاناري" }) { Text("بلا فعل") }\n'),
+           '\nval canaryNoHero = ScreenDef("canary_no_hero", "كاناري", { "كاناري" }) { Text("بلا فعل") }\n'
+           'val canaryTwoCta = ScreenDef("canary_two_cta", "كاناري ٢", { "كاناري" }) { Column { ZadFilledButton({ }) { Text("أ") }; ZadFilledButton({ }) { Text("ب") } } }\n'),
     "A5": ("append", APP + "/Books.kt",
            '\n@Composable\nprivate fun canaryDeadEnd() { ZadListState(count = 0) { } }\n'),
     "A6": ("append", APP + "/AdhkarScreen.kt",
