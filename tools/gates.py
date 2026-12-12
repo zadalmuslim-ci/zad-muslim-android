@@ -1138,9 +1138,12 @@ def run(root, skip=()):
     # 2026-12-11: --skip بالاسم الصريح. البوابة المتخطّاة بتتطبع SKIP ومش بتتحسب PASS،
     # والملخص بيقول كام واحدة اتخطّت — عشان التخطّي يبان في اللوج وميتحولش لـN/A صامت.
     skipped = []
-    fails = 0; na = 0; exc = 0; exc_ids = []
+    fails = 0; na = 0; exc = 0; broken = 0; exc_ids = []; broken_ids = []
     for gid, name, fn in gates:
         if gid in EXCEPTIONS:
+            # 2026-12-12: الاستثناء المكتوب كان بيتطبع EXC ويتخطّى **بلا عدّ**، فكان بيتحسب PASS.
+            exc += 1
+            exc_ids.append(gid)
             print(f"{gid} EXC {name} — استثناء مكتوب: {EXCEPTIONS[gid]}")
             continue
         if gid in skip:
@@ -1155,8 +1158,8 @@ def run(root, skip=()):
             ok, detail = fn(root)
         except Exception as _e:
             import traceback as _tb
-            exc += 1
-            exc_ids.append(gid)
+            broken += 1
+            broken_ids.append(gid)
             print(f"{gid} BROKEN {name} — البوابة نفسها مكسورة (مش N/A ومش SKIP): {type(_e).__name__}: {_e}")
             for _ln in _tb.format_exc().strip().splitlines()[-3:]:
                 print(f"    {_ln}")
@@ -1177,12 +1180,13 @@ def run(root, skip=()):
         if ok is None: na += 1; print(f"{gid} N/A {name} — غير مقيس: {detail}")
         elif ok: print(f"{gid} PASS {name} — {detail}")
         else: fails += 1; print(f"{gid} FAIL {name} — {detail}")
-    print(f"# gates={len(gates)} PASS={len(gates)-fails-na-exc-len(skipped)} FAIL={fails} N/A={na}"
-          f" EXC={exc} BROKEN={exc}"
+    print(f"# gates={len(gates)} PASS={len(gates)-fails-na-exc-broken-len(skipped)} FAIL={fails} N/A={na}"
+          f" EXC={exc} BROKEN={broken}"
           + (f" SKIP={len(skipped)} ({','.join(skipped)})" if skipped else "")
-          + (f" · مكسورة: {','.join(exc_ids)}" if exc_ids else ""))
-    print(f"# BROKEN={exc}")
-    if exc:
+          + (f" · استثناءات مكتوبة: {','.join(exc_ids)}" if exc_ids else "")
+          + (f" · مكسورة: {','.join(broken_ids)}" if broken_ids else ""))
+    print(f"# BROKEN={broken}")
+    if broken:
         print("# بوابة مكسورة ≠ غير مقيس: BROKEN يعني البوابة نفسها وقعت، ولازم تصلح — مش تتخطّى")
         return 1
     if fails:
