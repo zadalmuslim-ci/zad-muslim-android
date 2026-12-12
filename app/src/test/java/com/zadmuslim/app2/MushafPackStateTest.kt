@@ -40,7 +40,6 @@ class MushafPackStateTest {
             "mushaf_pages.pack",
             "build/outputs/content/mushaf_pages.pack",
             "../build/outputs/content/mushaf_pages.pack",
-            "app/src/main/assets/mushaf_pages.pack",
         )
         for (rel in rels) {
             val f = TestPaths.refOrNull(rel)

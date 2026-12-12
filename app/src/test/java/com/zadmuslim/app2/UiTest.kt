@@ -1447,8 +1447,6 @@ class UiTest {
     private fun topicAssetText(): String {
         val f = listOfNotNull(
             TestPaths.refOrNull("topic_index.js"),
-            java.io.File("app/src/main/assets/topic_index.js"),
-            java.io.File("src/main/assets/topic_index.js"),
         ).firstOrNull { it.isFile }
         assertTrue("topic_index.js مش موجود لا في testdata ولا في assets", f != null)
         return f!!.readText(Charsets.UTF_8)

@@ -89,9 +89,9 @@ class SecurityTest {
         assertTrue("quarantined dir keeps its child", File(qd, "a").isFile)
         // «مفيش ملف بيتشال» — على الملفات اللى النسخة دى بتشحنها فعلاً. الباكات الأربعة بتتجهز في نسخة الشحن بس،
         // فلو غايبة لازم تكون غايبة كلها مع بعض (نصها = عيب حقيقى)، واللى موجود يتطابق.
-        val packs = Integrity.CORPUS_PACKS.filter { File("src/main/assets", it).isFile }
+        val packs = Integrity.CORPUS_PACKS.filter { File(TestPaths.assetsDir(), it).isFile }
         assertTrue("corpus packs ship as a whole set or not at all", packs.isEmpty() || packs.size == Integrity.CORPUS_PACKS.size)
-        val checked = Integrity.FILES.filterKeys { File("src/main/assets", it).isFile }
+        val checked = Integrity.FILES.filterKeys { File(TestPaths.assetsDir(), it).isFile }
         assertTrue("nothing to check: no pinned file found in assets", checked.isNotEmpty())
         for ((n, e) in checked) assertEquals(e.first, sha256Hex(File(DataStore.dir, n).readBytes()))   // nothing else lost
     }

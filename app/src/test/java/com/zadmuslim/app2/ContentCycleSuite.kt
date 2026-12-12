@@ -118,9 +118,7 @@ class ContentCycleSuite {
         // الوحدة ومجلد العمل هو موديول `app/`، فالمسار ده بيتحلّ لـ app/app/src/main/assets ⇒
         // FileNotFoundException في ٧٥ تست. الضبط الصريح (خاصية/متغيّر) لسه بياخد الأولوية.
         val p = System.getProperty("zad.assets") ?: System.getenv("ZAD_ASSETS")
-            ?: listOf("src/main/assets", "app/src/main/assets").firstOrNull { java.io.File(it).isDirectory }
-            ?: "app/src/main/assets"
-        File(p)
+        File(p ?: TestPaths.assetsDir().path)
     }
     private lateinit var azkar: Map<String, Any?>
     private lateinit var content: Map<String, Any?>

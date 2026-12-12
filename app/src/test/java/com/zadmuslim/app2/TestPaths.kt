@@ -49,6 +49,19 @@ object TestPaths {
 
     fun refOrNull(rel: String): File? = runCatching { ref(rel) }.getOrNull()
 
+    /** 2026-12-12: المسار الواحد لمجلد الأصول المشحونة. أي تست بيبني مساره بإيده بيتحاسب في G132. */
+    fun assetsDir(): File {
+        var d = File("").absoluteFile
+        repeat(5) {
+            for (c in listOf("app/src/main/assets", "src/main/assets")) {
+                val f = File(d, c)
+                if (f.isDirectory) return f
+            }
+            d = d.parentFile ?: d
+        }
+        throw IllegalStateException("assets dir not found from " + File("").absolutePath)
+    }
+
     /** Where a test writes evidence. Never the source tree, never a fixed machine path. */
     fun out(rel: String): File {
         val root = System.getProperty("zad.out")?.let { File(it) } ?: File("build/test-out")

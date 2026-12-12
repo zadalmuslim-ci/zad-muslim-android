@@ -60,7 +60,7 @@ class SelfRepairTest {
     }
 
     @Test fun integrityListMatchesAssets() {
-        val dir = File("src/main/assets"); val names = dir.listFiles()!!.filter { it.isFile }.map { it.name }.toSet()
+        val dir = TestPaths.assetsDir(); val names = dir.listFiles()!!.filter { it.isFile }.map { it.name }.toSet()
         // The six sealed names are pinned but not shipped here: the pin set is the assets plus exactly that list.
         assertEquals(names + Integrity.EXPECTED_MISSING, Integrity.FILES.keys)
         assertTrue("EXPECTED_MISSING must be a subset of FILES", Integrity.FILES.keys.containsAll(Integrity.EXPECTED_MISSING))
@@ -249,7 +249,7 @@ class SelfRepairTest {
     }
 
     @Test fun everyDataAssetParses() {
-        val dir = File("src/main/assets"); val bad = ArrayList<String>()
+        val dir = TestPaths.assetsDir(); val bad = ArrayList<String>()
         for (f in dir.listFiles()!!.filter { it.isFile }) {
             // A .pack is binary (magic ZPK1). Reading it as text was the old behaviour and it flagged the biggest
             // pack as unparsable; the pack's own bytes are covered by the integrity pins and by the damage tests.
