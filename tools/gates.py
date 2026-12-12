@@ -1335,6 +1335,22 @@ def build(base):
     # قبل المانيفست، وإلا المانيفست يطلع ناقص ملف ويبقى G58 أحمر بسببنا.
     open(os.path.join(base, SYNTHETIC_MARK), "w", encoding="utf-8").write(
         "شجرة مصنوعة للفحص الذاتي (gates.py build). مالهاش علاقة بالشجرة الحقيقية.\n")
+    # 2026-12-12 (قرار المالك): الـfixture بيزرع **نسخة سليمة** من مدخلات البوابات اللي كانت
+    # بترجّع N/A «بالتصميم» — بوابة بترجّع N/A على شجرة ناقصة مش بوابة، دي ملف بيتطبع كل مرة.
+    # OWNERS: كل ملف موجود بياخد مالك `ci` ⇒ الشجرة النظيفة PASS، وكاناري G128 بيزرع ملف
+    # مش في القايمة ⇒ بلا مالك ⇒ FAIL. قبل المانيفست عن قصد عشان الملف يدخل فيه.
+    _all = []
+    for _b, _ds, _fs in os.walk(base):
+        _ds[:] = [d for d in _ds if d not in (".git", "build", "__pycache__")]
+        for _f in _fs:
+            _all.append(os.path.relpath(os.path.join(_b, _f), base).replace(os.sep, "/"))
+    # قاعدة بادئة لـtools/ عشان المانيفست اللي بيتولّد بعدنا يبقى له مالك، والباقي بالحرف
+    # عشان أي ملف بيزرعه الكاناري يبقى **بلا مالك** (وده اللي G128 بتقيسه).
+    _own = ("pattern\towner\tnote\ntools/\tci\tأدوات الشجرة المصنوعة\n"
+            + "\n".join("%s\tci\tشجرة مصنوعة" % _f for _f in sorted(_all)
+                        if _f != "tools/OWNERS.tsv" and not _f.startswith("tools/")) + "\n")
+    os.makedirs(os.path.join(base, "tools"), exist_ok=True)
+    open(os.path.join(base, "tools", "OWNERS.tsv"), "w", encoding="utf-8").write(_own)
     # 2026-12-11: مانيفست الشجرة بيتولّد آخر حاجة بعد كل الـfixtures
     _out = os.path.join(base, "tools", "TREE_MANIFEST.txt")
     os.makedirs(os.path.dirname(_out), exist_ok=True)
@@ -1384,7 +1400,6 @@ FIXTURE_NA = {
     "G114": ("مجلد cryptolab مش موجود", "موديول cryptolab مش في المصنوع"),
     "G116": ("gate_sunni_sources.py", "بوابة «سنّي فقط» مش في المصنوع"),
     "G126": ("الحزمة أو المانيفست مش موجودين", "الحزمة والمانيفست مش في المصنوع"),
-    "G128": ("OWNERS.tsv مش موجود", "خريطة الملكية مش في المصنوع"),
 }
 
 
