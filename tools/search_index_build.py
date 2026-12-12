@@ -116,6 +116,28 @@ def parse_payload(path):
 def build_corpus(assets, names_path, out_path, only=None):
     names = book_names(names_path)
     files = sorted(f for f in glob.glob(os.path.join(assets, '*.lzma')) if '_idx' not in os.path.basename(f))
+    # 2026-12-12 (قرار main): ملف مسجّل في `tools/ORPHANS.tsv` بلا صف ظاهر بيتشحن ومش بيتفتح.
+    # لو دخل فهرس البحث، المستخدم بيلاقي نتيجة ويضغط عليها وما بتفتحش — أسوأ من إنها ما تظهرش.
+    # القاعدة: المشحون-غير-القابل-للفتح يخرج من البحث، مش يدخل خط أساس.
+    _orph = set()
+    _op = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools", "ORPHANS.tsv")
+    if os.path.isfile(_op):
+        for _ln in open(_op, encoding="utf-8"):
+            if not _ln.strip() or _ln.startswith("#"):
+                continue
+            _c = _ln.rstrip("\n").split("\t")
+            _k = _c[0].strip()
+            # بس اللي حالته `shipped-unreachable` — مش كل ORPHANS (فيه `superseded` و`alias`
+            # وملفات مش lzma، وكلهم مالهمش علاقة بقرار البحث ده).
+            _st = (_c[1].strip() if len(_c) > 1 else "")
+            if _k.endswith(".lzma") and _st == "shipped-unreachable":
+                _orph.add(_k)
+    if _orph:
+        _before = len(files)
+        files = [f for f in files if os.path.basename(f) not in _orph]
+        if _before != len(files):
+            print("ORPHANS excluded from the search index: %d file(s) -> %s"
+                  % (_before - len(files), sorted(os.path.basename(f) for f in glob.glob(os.path.join(assets, '*.lzma')) if os.path.basename(f) in _orph)))
     n = 0
     chars = 0
     per = {}
