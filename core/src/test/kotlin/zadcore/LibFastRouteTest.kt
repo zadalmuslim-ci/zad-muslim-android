@@ -32,6 +32,7 @@ class LibFastRouteTest {
     @Test fun withAWorkingIndexTheResultsComeFromZsi1() {
         val dir = createTempDir()
         val r = LibFastRoute.search(index(dir), "عبد الله بن يزيد مولى", 5, ::resolve) { "FALLBACK" }
+        println("WHY=" + r.why + " SRC=" + r.source + " ROWS=" + r.rows.size + " ALIAS=" + SearchAliases.expand("اختبار"))
         assertEquals("index", r.source)
         assertTrue("مفيش بديل لما الفهرس شغّال", r.fallback == null)
     }
@@ -40,12 +41,14 @@ class LibFastRouteTest {
     @Test fun theIndexPathHandsBackTheRowsItFound() {
         val dir = createTempDir()
         val r = LibFastRoute.search(index(dir), "عبد الله بن يزيد مولى", 5, ::resolve) { "FALLBACK" }
+        println("WHY=" + r.why + " SRC=" + r.source + " ROWS=" + r.rows.size + " ALIAS=" + SearchAliases.expand("اختبار"))
         assertTrue("مسار الفهرس لازم يرجّع صفوف مش قايمة فاضية", r.rows.isNotEmpty())
         assertTrue(r.rows.any { it.bookKey == "olr5" && it.ordinal == 32 })
     }
 
     @Test fun aMissingIndexFallsBackInsteadOfReturningNothing() {
         val r = LibFastRoute.search(null, "عبد الله بن يزيد", 5, ::resolve) { "FALLBACK" }
+        println("WHY=" + r.why + " SRC=" + r.source + " ROWS=" + r.rows.size + " ALIAS=" + SearchAliases.expand("اختبار"))
         assertEquals("scan", r.source)
         assertEquals("no-index", r.why)
         assertEquals("FALLBACK", r.fallback)
@@ -59,6 +62,7 @@ class LibFastRouteTest {
         val dir = createTempDir()
         var called = 0
         val r = LibFastRoute.search(index(dir), "عبد الله بن يزيد مولى", 5, ::resolve, thin = 3) { called++; "FALLBACK" }
+        println("WHY=" + r.why + " SRC=" + r.source + " ROWS=" + r.rows.size + " ALIAS=" + SearchAliases.expand("اختبار"))
         assertEquals("index+scan", r.source)
         assertTrue("السبب لازم يقول إن النتايج قليلة: " + r.why, r.why.startsWith("thin:"))
         assertTrue("النتايج أقل من ٣ في التست ده", r.rows.size < 3)
@@ -71,6 +75,7 @@ class LibFastRouteTest {
         val dir = createTempDir()
         var called = 0
         val r = LibFastRoute.search(index(dir), "عبد الله بن يزيد مولى", 5, ::resolve, thin = 1) { called++; "FALLBACK" }
+        println("WHY=" + r.why + " SRC=" + r.source + " ROWS=" + r.rows.size + " ALIAS=" + SearchAliases.expand("اختبار"))
         assertEquals("index", r.source)
         assertEquals("البديل ما يتنداش والفهرس كفاية", 0, called)
         assertTrue(r.fallback == null)
@@ -79,6 +84,7 @@ class LibFastRouteTest {
     @Test fun aQueryWithNoHitsFallsBackInsteadOfAnEmptyScreen() {
         val dir = createTempDir()
         val r = LibFastRoute.search(index(dir), "زلزلة اليابان", 5, ::resolve) { "FALLBACK" }
+        println("WHY=" + r.why + " SRC=" + r.source + " ROWS=" + r.rows.size + " ALIAS=" + SearchAliases.expand("اختبار"))
         assertEquals("scan", r.source)
         assertEquals("index-empty", r.why)
         assertEquals("FALLBACK", r.fallback)

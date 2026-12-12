@@ -170,6 +170,35 @@ fun UnifiedSearchScreen() {
         }
         if (tab == 0) {
             item(key = "cstatus") { CorpusStatus(q, corpusBusy, corpusResult, corpusFault, indexState, p) }
+            // سؤال عددي: الكتب بتحكي مش بتعدّ — تتقال بدل نتيجة رقمية مضلّلة.
+            if (q.trim().length >= 2 && CorpusSearchIndex.isCountQuestion(q)) {
+                item(key = "ccount") {
+                    Text(
+                        "الكتب مش بتعدّ — السؤال ده محتاج رقم، والمتون بتحكي. دوّر على الباب أو الغزوة بالاسم.",
+                        color = p.inkMuted,
+                        fontSize = spx(ScreenTokens.SEARCH_LABEL_SP),
+                        modifier = Modifier.fillMaxWidth()
+                            .padding(horizontal = dpx(ZadIdentity.space(6)), vertical = dpx(ZadIdentity.space(2)))
+                            .testTag("unified_count_notice"),
+                    )
+                }
+            }
+            // مفيش باب بالعنوان ده: الحقيقة + أقرب ٣ أبواب باسمها، بدل أقرب حاجة متاحة تتقرا كإجابة.
+            if (q.trim().length >= 2 && corpusResult != null && CorpusSearchIndex.weakTitle()) {
+                item(key = "cweak") {
+                    Text(
+                        "مفيش باب بالعنوان ده في الكتب المتاحة. أقرب الأبواب: " +
+                            corpusResult.hits.take(3).joinToString(" · ") {
+                                CorpusSearchIndex.hitBookName(it) + " — " + CorpusSearchIndex.hitTitle(it)
+                            },
+                        color = p.inkMuted,
+                        fontSize = spx(ScreenTokens.SEARCH_LABEL_SP),
+                        modifier = Modifier.fillMaxWidth()
+                            .padding(horizontal = dpx(ZadIdentity.space(6)), vertical = dpx(ZadIdentity.space(2)))
+                            .testTag("unified_weak_title"),
+                    )
+                }
+            }
             // كلمة في السؤال مش في الكتب: تتقال بالاسم، بدل ما البحث يكمّل بالباقي ويرجّع قسم معناه غلط.
             val unknown = if (q.trim().length >= 2 && corpusResult != null) CorpusSearchIndex.unknownTerms(q) else emptyList()
             if (unknown.isNotEmpty()) {

@@ -32,7 +32,7 @@ object Integrity {
         "content1.js" to Pair("099d9c1b22cb33a4891c8d8cf945e8a0bcd617f29fd2179861d00510f291c26c", 34462L),
         "content2.js" to Pair("83e817c282b9111ac8ae8a5c03d80bb4c54a4fff18846428248712660e3e5acb", 22740L),
         "content3.js" to Pair("50803d271a06635902390bfe9e9a9f44a8f014d6ca731c2627a07bfc30e22559", 37575L),
-        "content_manifest.txt" to Pair("7537c617240c4da5ca5575e826fb0d54104fad11de67813a7e8a66db5a3aab67", 142079L),
+        "content_manifest.txt" to Pair("7de147fc55ac0bea687d4c24b4496a4dcf6f3c551cbffcbdf2af2b97ff68d85d", 142079L),
         "data/HADITH_LICENSE.txt" to Pair("d86686f7718c9fe81ee40111c39dfdeb812aae216143b178071cbe4a4fe9ad9a", 3814L),
         "data/content-lines.json" to Pair("921639486f230dd39a06925a9ea0a4e3c91c7fb657122b38447ba49cc0217ee1", 6534L),
         "data/dropped_empty.tsv" to Pair("68d4345a5c13138c6df2726b72761e62bfc77be05a4f2d7c7f0e0ca87c88646e", 2331L),
@@ -104,7 +104,7 @@ object Integrity {
         "mushaf_frames/d10.png" to Pair("f1969f59491ed58e0f656ac768e8da35c5cd8919403b6664822e77461c43eb8a", 146506L),
         "mushaf_pages.pack" to Pair("2a9feae29aceb1b166482660474ab79c9fb5f20e3941bf26cb34bde6af0405b8", 44495963L),
         "oem_autostart.json" to Pair("cc7121945f7fbc6e9cb44cb3dd5db5dec079ded0092e4639871594a5112523ca", 11513L),
-        "oi_books.json" to Pair("956cdde789146059bbfe9f841183a5419598c8d86e892338fc3cada4433f4c7a", 295665L),
+        "oi_books.json" to Pair("6f55d10a5417aad9b116e0d4252ca15999f5bcf882700077a45c9ccb3246787e", 299150L),
         "oi_index.js" to Pair("bbdd87d962425d9d8e831280ec517edcf544e9174c30bba09a07e7ae0a6ca9bf", 19211805L),
         "oi_new6.manifest" to Pair("4fafc04791496934a17f175142096c88501179a4aff02da4b497c86804cdbb4c", 532L),
         "oi_new6.pack" to Pair("901e7315f3fb5587e874180316fdb1f7f356050dc800cfbd618dc0df23b96dd5", 2542145L),
@@ -238,7 +238,7 @@ object Integrity {
         "v7_names.tsv" to Pair("b8879d48805243f67c8dc87cb6ddf0c6912f620961f01bcf548e3967bbdd0d84", 46205L),
         "wisdom.js" to Pair("e7d06fdfce83c74f9809f1ef23e3103e39059d62b18649eaa264de83fe6ea778", 1481L),
         "world_map.js" to Pair("31fa5888fa8d93910f08aec92f74bf9dfb92b70d8c965f9d665e57bd53291649", 167749L),
-        "zsi_keys.tsv" to Pair("a1fbdb1403d0c6fde90c5df5e81155aab48486f3a955d45fffb7e4f2dffec31c", 19648L),
+        "zsi_keys.tsv" to Pair("68d7a91b2fcabbb93e4762c7e36107507cffa8bf17341deb6abbb0d32779d199", 19834L),
     )
 
     /**

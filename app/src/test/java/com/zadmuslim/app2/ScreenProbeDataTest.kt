@@ -62,7 +62,6 @@ class ScreenProbeDataTest {
         take("wisdom.js")?.let {
             Data.ws = zadcore.Wisdom.list(zadcore.DataJs.parse(it, "wisdomQ"), zadcore.DataJs.parse(it, "wisdomH"), zadcore.DataJs.parse(it, "wisdomR"))
         }
-        Assets.bid = take("bid_index.js") ?: ""
         Assets.asd = take("asd_index.js") ?: ""
         Assets.bz = take("bz_index.js") ?: ""
         Assets.bzd = take("bzd_index.js") ?: ""

@@ -1,29 +1,70 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """G135 — الصفوف المخفية مسجّلة ومفسّرة: كل صف `hidden` في `oi_books.json` له سطر في
-`tools/HIDDEN.tsv` بسببه، ومفيش صف مخفي بمحتوى مشحون ومالوش سبب مكتوب.
+`tools/HIDDEN.tsv` بسبب مكتوب من مفردات محدودة، ودليل مقيس على السبب نفسه.
 
-**السبب المقيس (قرار main 2026-12-12):** كوميت `1e3b072` خفى ٢٢٦ صف بقاعدة بتشوف دليل
-محتوى واحد (`vol/data/oi_lz`) وتسيب التاني (`vol/data/*.js`) — فنصوص شغالة اتخفيت،
-والرقم فضل «٢٢٦ مخفي» بلا أسماء. القاعدة المعتمدة:
-**أي بوابة بتقرر «فيه محتوى ولا لأ» لازم تبص على كل مسارات المحتوى.**
+**القاعدة (أمر main 2026-12-12):** صفر إخفاء بلا سبب. أي صف مخفي بلا سبب مكتوب = FAIL،
+سواء كان له محتوى مشحون أو لأ.
 
-**القاعدة:**
-  · كل صف `hidden` في الكتالوج لازم يظهر في `HIDDEN.tsv` بنفس المفتاح — الناقص = FAIL.
-  · صف مخفي `content=yes` وسببه `no-reason` = FAIL: محتوى مشحون ومش معروض وبلا سبب.
-  · `rule-1e3b072` سبب مسمّى مقبول (دين معروف بكوميته)، والبوابة بتطبعه بعدّاده لحد ما يتقفل.
-  · `second-copy` مقبول لو `content=yes` (نصه هو نص التوأم).
-  · `tools/HIDDEN.tsv` ملف مولّد: يتجدّد بـ`tools/gen_hidden.py`، ومفيش تعديل بالإيد.
+**الخلفية:** كوميت `1e3b072` خفى ٢٢٦ صف بقاعدة بتشوف دليل محتوى واحد (`vol/data/oi_lz`)
+وتسيب التاني (`vol/data/*.js`). من ساعتها والرقم «١٧٩ مخفي» رقم مجهول: ١٤٤ منهم كانوا
+مكتوبين `no-reason`. السجل ده بقى بيسمّي كل واحد بسببِه ودليله.
+
+**المفردات (reason):**
+  · `alias`         صف مرادف — `reason_source` = `alias→<key>`، والهدف لازم يكون في الكتالوج.
+  · `second-copy`   نسخة تانية من كتاب في المكتبة — `reason_source` = `dup→<key>[,<key>]`،
+                    والهدف لازم يكون في الكتالوج، وممنوع سلسلة نسخ (الهدف نفسه second-copy).
+  · `screen`        متنو مشحون لكن بيقدّمه قسمه المستقل — `reason_source` = `screen→<asset>@<Reader>.kt`،
+                    والملف لازم يكون موجود في الأصول والقارئ موجود في الكود.
+  · `corpus-only`   مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا `corpus/archive`)؛
+                    اسمه مذكور في `tools/MANIFEST_ALL.tsv` — `reason_source` = `manifest→<path> (<bytes> B)`،
+                    والمسار والبايتات لازم يطابقوا المانيفست. **المانيفست إعلان مش تحقق بايتات:**
+                    بيقول إن باك اتبنى فيه المسار ده بره الشجرة، ومش بيثبت إن الملف موجود عندنا.
+                    البوابة بتفحص الإعلان نفسه (المسار والبايتات)، مش وجود الملف.
+  · `archive-only`  متنو في `corpus/archive/oi_lz` بس — `reason_source` = `archive→<path>`،
+                    والمسار لازم يكون موجود على القرص.
+
+`no-reason` و`rule-1e3b072` اتقفلوا: أي واحد منهم بقى FAIL.
 
     python3 tools/gate_hidden.py <tree>
 """
 import os
+import re
 import sys
 
 GID = "G135"
-NAME = "الصفوف المخفية مسجّلة ومفسّرة — صفر محتوى مشحون مخفي بلا سبب"
+NAME = "الصفوف المخفية مسجّلة ومفسّرة — صفر إخفاء بلا سبب مكتوب"
 F = os.path.join("tools", "HIDDEN.tsv")
 CAT = os.path.join("app", "src", "main", "assets", "oi_books.json")
+MAN = os.path.join("tools", "MANIFEST_ALL.tsv")
+ASSETS = os.path.join("app", "src", "main", "assets")
+KOTLIN = os.path.join("app", "src", "main", "java", "com", "zadmuslim", "app2")
+
+REASONS = {"alias", "second-copy", "screen", "corpus-only", "archive-only", "unverified-source"}
+RETIRED = {"no-reason", "rule-1e3b072"}
+CHAIN_OK = {"corpus-only", "archive-only", "screen"}
+ALIAS = re.compile(r"^alias→(.+)$")
+DUP = re.compile(r"^dup→(.+)$")
+SCREEN = re.compile(r"^screen→([^@]+)@([A-Za-z0-9_]+\.kt)$")
+PACK = re.compile(r"^manifest→(\S+) \((\d+) B\)$")
+ARCH = re.compile(r"^archive→(.+)$")
+
+
+def _manifest(root):
+    out = {}
+    p = os.path.join(root, MAN)
+    if not os.path.isfile(p):
+        return out
+    for line in open(p, encoding="utf-8"):
+        if line.startswith("#"):
+            continue
+        c = line.rstrip("\n").split("\t")
+        if len(c) == 3 and c[0] != "pack":
+            try:
+                out[c[1]] = int(c[2])
+            except ValueError:
+                pass
+    return out
 
 
 def gate_hidden(root):
@@ -33,33 +74,109 @@ def gate_hidden(root):
     if not os.path.isfile(cat):
         return False, "الكتالوج مش موجود: %s" % CAT
     if not os.path.isfile(reg):
-        return False, "%s مش موجود — مفيش سجل للصفوف المخفية (شغّل tools/gen_hidden.py)" % F
+        return False, "%s مش موجود — مفيش سجل للصفوف المخفية" % F
     books = json.load(open(cat, encoding="utf-8"))["books"]
-    hidden = [b for b in books
-              if b.get("hidden") is True or str(b.get("hidden")) == "true"]
+    bykey = {b.get("key", ""): b for b in books}
+
+    def hidden(b):
+        return b.get("hidden") is True or str(b.get("hidden")) == "true"
+
+    hid = {k for k, b in bykey.items() if hidden(b)}
     rows = {}
-    for line in open(reg, encoding="utf-8"):
+    bad_shape = []
+    for n, line in enumerate(open(reg, encoding="utf-8"), 1):
         if not line.strip() or line.startswith("#"):
             continue
         c = line.rstrip("\n").split("\t")
-        if len(c) < 5 or c[0] == "key":
+        if c[0] == "key":
             continue
-        rows[c[0]] = {"reason": c[2], "content": c[4]}
-    unregistered = [b.get("key", "") for b in hidden if b.get("key", "") not in rows]
-    lost = [k for k, v in rows.items()
-            if v["content"] == "yes" and v["reason"] == "no-reason"]
-    stale = [k for k in rows if k not in {b.get("key", "") for b in hidden}]
+        if len(c) < 7:
+            bad_shape.append("%d:%s" % (n, c[0] if c else "?"))
+            continue
+        rows[c[0]] = {"reason": c[2].strip(), "src": c[3].strip(), "content": c[4].strip()}
+    if bad_shape:
+        return False, "سطور في %s ناقصة الأعمدة (لازم ٧): %s" % (F, " · ".join(bad_shape[:5]))
+
+    unregistered = sorted(hid - set(rows))
     if unregistered:
         return False, "%d صف مخفي مش مسجّل في %s: %s" % (len(unregistered), F, " · ".join(unregistered[:6]))
-    if lost:
-        return False, ("%d صف مخفي بمحتوى مشحون وبلا سبب مكتوب: %s — "
-                       "محتوى مشحون ومش معروض مش حالة مسموحة" % (len(lost), " · ".join(lost[:6])))
+    stale = sorted(set(rows) - hid)
     if stale:
         return False, "%d سطر في %s لصف مش مخفي (السجل بايت): %s" % (len(stale), F, " · ".join(stale[:6]))
-    withc = sum(1 for v in rows.values() if v["content"] == "yes")
-    rule = sum(1 for v in rows.values() if v["reason"] == "rule-1e3b072")
-    return True, "مخفي=%d · مسجّل=%d · بمحتوى=%d · rule-1e3b072=%d · صفر بلا سبب" % (
-        len(hidden), len(rows), withc, rule)
+
+    reasons = {}
+    man = _manifest(root)
+    problems = []
+    for k in sorted(hid):
+        r = rows[k]
+        reason, src = r["reason"], r["src"]
+        reasons[reason] = reasons.get(reason, 0) + 1
+        if not reason:
+            problems.append("%s: سبب فاضي" % k)
+            continue
+        if reason in RETIRED:
+            problems.append("%s: سبب مسحوب `%s` — لازم سبب مسمّى" % (k, reason))
+            continue
+        if reason not in REASONS:
+            problems.append("%s: سبب مش من المفردات `%s`" % (k, reason))
+            continue
+        if reason == "alias":
+            m = ALIAS.match(src)
+            if not m:
+                problems.append("%s: alias بلا هدف `%s`" % (k, src))
+            elif m.group(1) not in bykey:
+                problems.append("%s: هدف المرادف مش في الكتالوج `%s`" % (k, m.group(1)))
+            continue
+        if reason == "second-copy":
+            m = DUP.match(src)
+            if not m:
+                problems.append("%s: second-copy بلا هدف `%s`" % (k, src))
+                continue
+            targets = [t for t in m.group(1).split(",") if t]
+            missing = [t for t in targets if t not in bykey]
+            if missing:
+                problems.append("%s: هدف النسخة التانية مش في الكتالوج `%s`" % (k, ",".join(missing)))
+                continue
+            if all(rows.get(t, {}).get("reason") == "second-copy" for t in targets):
+                problems.append("%s: سلسلة نسخ — كل الأهداف نفسها second-copy" % k)
+            continue
+        if reason == "screen":
+            m = SCREEN.match(src)
+            if not m:
+                problems.append("%s: screen بلا مسار وقارئ `%s`" % (k, src))
+                continue
+            asset, reader = m.group(1), m.group(2)
+            if not os.path.isfile(os.path.join(root, ASSETS, asset)):
+                problems.append("%s: ملف الشاشة مش في الأصول `%s`" % (k, asset))
+            if not os.path.isfile(os.path.join(root, KOTLIN, reader)):
+                problems.append("%s: قارئ الشاشة مش في الكود `%s`" % (k, reader))
+            continue
+        if reason == "corpus-only":
+            m = PACK.match(src)
+            if not m:
+                problems.append("%s: corpus-only بلا أثر في المانيفست `%s`" % (k, src))
+                continue
+            path, size = m.group(1), int(m.group(2))
+            if path not in man:
+                problems.append("%s: المسار مش في MANIFEST_ALL.tsv `%s`" % (k, path))
+            elif man[path] != size:
+                problems.append("%s: بايتات الباك مختلفة عن المانيفست (%d ≠ %d)" % (k, man[path], size))
+            if r["content"] != "no":
+                problems.append("%s: corpus-only ومحتواه مشحون — سبب غلط" % k)
+            continue
+        if reason == "archive-only":
+            m = ARCH.match(src)
+            if not m:
+                problems.append("%s: archive-only بلا مسار `%s`" % (k, src))
+                continue
+            if not os.path.isfile(os.path.join(root, m.group(1))):
+                problems.append("%s: مسار الأرشيف مش موجود `%s`" % (k, m.group(1)))
+            if r["content"] != "no":
+                problems.append("%s: archive-only ومحتواه مشحون — سبب غلط" % k)
+    if problems:
+        return False, "%d صف مخفي بسببه غلط أو ناقص: %s" % (len(problems), " · ".join(problems[:6]))
+    detail = " · ".join("%s=%d" % (k, reasons[k]) for k in sorted(reasons))
+    return True, "مخفي=%d · مسجّل=%d · %s · صفر بلا سبب" % (len(hid), len(rows), detail)
 
 
 def main(root="."):

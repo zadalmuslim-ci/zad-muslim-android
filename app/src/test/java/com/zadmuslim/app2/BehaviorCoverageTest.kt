@@ -62,6 +62,12 @@ class BehaviorCoverageTest {
         // 2026-12-12: صفحة السورة وفهرسها — التست في TopicPageTapsTest (Robolectric، زي خريطة السورة).
         "surahPages" to "thePagesIndexOpensThatSurahsPage",
         "topicPage" to "topicPageShowsAyahsBranchesAndSourcesFromTheData",
+        // 2026-12-12: التلات شاشات دي كانوا بلا سطر في الخريطة، **وتستاتهم موجودة** في ملفات
+        // مستقلة (MonthChallengeTest · DeedsHonorsTest · MosquesScreenTest). الخريطة كانت ناقصة
+        // الصف، مش التست. والأسماء تحت بتشاور على التست الحقيقي اللي بيثبت السلوك.
+        "challenge" to "unreachableGoalIsFlaggedNotHidden",
+        "honor" to "streakBeatsHistoryInTheOrder",
+        "mosques" to "nearestIsSortedByDistanceAndKeepsTheLimit",
     )
     // 2026-12-12 (إذن main): كان `UiTest.kt` لوحده، فتست في أي ملف تاني كان بيتقرا «مش موجود».
     // بوابة بتقول «التست مش موجود» وهو موجود أسوأ من بوابة مش موجودة — بتخلي الناس تكتب تستات مكررة.
