@@ -69,7 +69,6 @@ object Integrity {
         "data/had_tayalisi.js" to Pair("551611046e9d4fdd75586add78e1cc22d86bcaaed639f51e29944a26a796cc4c", 1471885L),
         "data/had_tirmidhi.js" to Pair("c3a719ac6f1f75259a77fb20bd60f62f565dfc320930796ada255e8d92a2ea5d", 3236888L),
         "dua_jami107.js" to Pair("920319fc855f96b7931c254f7397f46cf96b2945f73e88921d29ca8be02fa973", 38812L),
-        "emergency.json" to Pair("19b8cb2fbd3a857f399198aaec5c2e0bc163a86c11ffe06b9f81a55537b5ec91", 2432L),
         "emergency_v3.json" to Pair("25419b35be00ada172e443b7f8114b40d80958c62b1b44d9f1656a59cf7b7a0a", 144005L),
         "events.js" to Pair("019c0eae8786074f9a2d70bcf359879d8db4e7128a63cf954a0261aca88495f6", 2566L),
         "facts.json" to Pair("ef93ef200a3c394939136cd62182b6822114bdc6507d83a262fc194e3a5b3e0d", 30461L),

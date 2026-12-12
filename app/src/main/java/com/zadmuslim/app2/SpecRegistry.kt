@@ -24,6 +24,19 @@ private fun rowsOfSpec(v: Any?): List<SpecRow> =
 
 object SpecRegistry {
 
+    /**
+     * صفوف الطوارئ المعروضة من `emergency_v3.json` (١٤٣ صف ← **١١٨** معروض، ٢٢ قسم).
+     * الفلتر في `EmergencyV3.displayed` نفسه: بلا مصدر نصّي (٢٣) والمتعارض (٢) مش بيتعرضوا.
+     * `Data.emergency` (ملف v1، ١٢ رقم) اتشال مع الملف وبصمته في نفس الكوميت — مفيش نسختين.
+     */
+    private fun emergencyRowsV3(): List<EmergencyV3.Row> = Guard.safe("emergency-v3", emptyList()) {
+        EmergencyV3.displayed(EmergencyV3.parse(DataStore.txtG("emergency_v3.json") ?: ""))
+    }
+
+    /** بحث بالمعرّف — التسجيل في `Screens.kt` بيحتاج الكائن نفسه، ومكانش فيه دالة بحث.
+     *  (2026-12-12: من غيرها `tools` كان بلا طريقة تتسجّل إلا بتخمين الفهرس.) */
+    fun byId(id: String): ScreenSpec? = ALL.firstOrNull { it.id == id }
+
     private val ALL: List<ScreenSpec> = listOf(
 
         // ===== أدوات: هَب بعنوان ومجموعة صفوف تنقّل =====
@@ -41,9 +54,6 @@ object SpecRegistry {
                     tag = "tools_group",
                     rows = {
                         listOf(
-                            SpecRow("الحاسبة", "جمع وطرح وضرب وقسمة على الأعداد", tag = "tools_calc", icon = "calc", go = "calc"),
-                            SpecRow("الفرق بين تاريخين", "عدد الأيام بين تاريخين ميلاديين", tag = "tools_datecalc", icon = "datecalc", go = "datecalc"),
-                            SpecRow("اتجاه القبلة الحسابي", "الزاوية من إحداثيات المدينة المحفوظة", tag = "tools_qibla", icon = "qibla", go = "qibla"),
                             SpecRow("السبحة الإلكترونية", "عدّاد بسيط، لا يُربط بعدد شرعي محدد", tag = "tools_tasbih", icon = "tasbih", go = "tasbih"),
                         )
                     },
@@ -166,18 +176,16 @@ object SpecRegistry {
             ),
         ),
 
-        // ===== الطوارئ: قائمة مسطّحة =====
+        // ===== الطوارئ: قائمة مسطّحة — من `emergency_v3.json` (المصدر الوحيد، 2026-12-12) =====
         ScreenSpec(
             id = "emergency",
             title = "الطوارئ",
-            probe = { firstOf(Data.emergency, "num") },
+            probe = { emergencyRowsV3().firstOrNull()?.number ?: "" },
             glass = false,
             layout = SpecLayout.Template,
             coverage = "emergencyListsLastEntryFromData",
             blocks = listOf(
-                SpecBlock.Rows {
-                    Data.emergency.mapNotNull { Casts.mapOr(it) }.map { x -> SpecRow("${x["num"]}", "${x["t"]}") }
-                },
+                SpecBlock.Rows { emergencyRowsV3().map { r -> SpecRow(r.number, r.entity) } },
             ),
         ),
 

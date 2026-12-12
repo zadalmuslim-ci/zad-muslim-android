@@ -58,7 +58,6 @@ class ScreenProbeDataTest {
         take("pages.js")?.let { val pj = zadcore.DataAll.parse(it); Data.pages = zadcore.QTools.table(pj["pages"]); Data.juz = zadcore.QTools.table(pj["juz"]) }
         take("azkar.js")?.let { Data.azkar = zadcore.DataJs.parse(it, "azkar") as Map<*, *> }
         take("dua_jami107.js")?.let { Data.dua = zadcore.DataJs.parse(it, "duaJami") as Map<*, *> }
-        take("emergency.json")?.let { Data.emergency = zadcore.Json(it).parse() as List<*> }
         take("hijri.js")?.let { Data.hij = zadcore.Hijri.table(zadcore.DataJs.parse(it, "umalqura")) }
         take("wisdom.js")?.let {
             Data.ws = zadcore.Wisdom.list(zadcore.DataJs.parse(it, "wisdomQ"), zadcore.DataJs.parse(it, "wisdomH"), zadcore.DataJs.parse(it, "wisdomR"))

@@ -14,7 +14,7 @@ import org.junit.Test
 class SchemaGateTest {
     /** Every file loadAll reads through DataStore.read. */
     private val readByLoadAll = listOf(
-        "quran.js", "asma.js", "azkar.js", "dua_jami107.js", "hijri.js", "emergency.json", "wisdom.js",
+        "quran.js", "asma.js", "azkar.js", "dua_jami107.js", "hijri.js", "emergency_v3.json", "wisdom.js",
         "content1.js", "content2.js", "content3.js", "cities.js", "riyad.js", "pages.js", "screens_snap.json",
         "basmala.txt", "bid_index.js", "asd_index.js", "bz_index.js", "bzd_index.js", "bzj_index.js", "bzn_index.js",
         "oi_books.json", "oi_index.js", "events.js", "guide.js")

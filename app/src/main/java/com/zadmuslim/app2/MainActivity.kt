@@ -174,7 +174,6 @@ class MainActivity : ComponentActivity() {
         // Hijri.Table has no empty constructor: a failed calendar file is skipped and logged, never faked.
         val hij = Guard.safe("file:hijri.js", null as Hijri.Table?) { Hijri.table(parsed("hijri.js", null as Any?) { DataJs.parse(it, "umalqura") }) }
         if (hij == null) { bad++; ErrLog.log("LOAD", "content file failed: hijri.js") } else Data.hij = hij
-        Data.emergency = parsed("emergency.json", emptyList<Any?>()) { Json(it).parse() as List<*> }
         val wsrc = txtG("wisdom.js"); Data.ws = file("wisdom.js", emptyList<zadcore.WsEntry>()) { Wisdom.list(zadcore.ParseCache.get("wisdom.js", wsrc) { DataJs.parse(wsrc, "wisdomQ") }, DataJs.parse(wsrc, "wisdomH"), DataJs.parse(wsrc, "wisdomR")) }; Data.quran = quran
         val content = LinkedHashMap<String, Any?>(); for (f in listOf("content1.js", "content2.js", "content3.js")) file(f, Unit) { DataAll.parse(raw(f), content) }
         Data.content = file("content", emptyMap<Any?, Any?>()) { content["content"] as Map<*, *> }
@@ -732,7 +731,7 @@ fun Prayer() {
 private fun snap(block: () -> Unit) {
     try { androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot { block() } } catch (t: Throwable) { block() }
 }
-object Data { val ready = androidx.compose.runtime.mutableStateOf(false); val loadFailed = androidx.compose.runtime.mutableStateOf(false); val failedFiles = androidx.compose.runtime.mutableStateOf(0); @Volatile var content: Map<*, *> = emptyMap<Any, Any>(); @Volatile var cities: List<*> = emptyList<Any>(); @Volatile var riyad: Map<*, *> = emptyMap<Any, Any>(); @Volatile var emergency: List<*> = emptyList<Any>(); @Volatile var ws: List<zadcore.WsEntry> = emptyList(); @Volatile var quran: List<Surah> = emptyList(); @Volatile var pages: List<IntArray> = emptyList(); @Volatile var juz: List<IntArray> = emptyList(); @Volatile var asma: List<*> = emptyList<Any>(); @Volatile var azkar: Map<*, *> = emptyMap<Any, Any>(); @Volatile var dua: Map<*, *> = emptyMap<Any, Any>(); @Volatile lateinit var hij: Hijri.Table
+object Data { val ready = androidx.compose.runtime.mutableStateOf(false); val loadFailed = androidx.compose.runtime.mutableStateOf(false); val failedFiles = androidx.compose.runtime.mutableStateOf(0); @Volatile var content: Map<*, *> = emptyMap<Any, Any>(); @Volatile var cities: List<*> = emptyList<Any>(); @Volatile var riyad: Map<*, *> = emptyMap<Any, Any>(); @Volatile var ws: List<zadcore.WsEntry> = emptyList(); @Volatile var quran: List<Surah> = emptyList(); @Volatile var pages: List<IntArray> = emptyList(); @Volatile var juz: List<IntArray> = emptyList(); @Volatile var asma: List<*> = emptyList<Any>(); @Volatile var azkar: Map<*, *> = emptyMap<Any, Any>(); @Volatile var dua: Map<*, *> = emptyMap<Any, Any>(); @Volatile lateinit var hij: Hijri.Table
     /** الجدول أو null — `isInitialized` ما بيتقراش من برّه الكائن، فالمدخل الرسمي ده (نفس نمط DataStore.isReady). */
     fun hijOrNull(): Hijri.Table? = if (this::hij.isInitialized) hij else null
 }

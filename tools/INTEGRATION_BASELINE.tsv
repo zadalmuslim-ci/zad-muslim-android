@@ -4,7 +4,7 @@
 #   count	<اسم العدّاد>	<سقف>	عدّاد معروف مسقوف؛ الزيادة عليه تفشل البوابة
 kind	name	value	reason
 module	app/src/main/java/com/zadmuslim/app2/GlassV2.kt	-	طبقة زجاج v2 مكتوبة (GlassV2 + LocalV2GlassDepth) ومفيش شاشة بتناديها — الشاشات لسه على GlassSurface. قرار: تتوصل أو تتشال.
-count	dead_snap	573	الشاشات المولّدة اللي مالهاش مدخل في screens_snap.json (المولّد gen_reg.py مش في الشجرة). الرقم مقيس ٢٠٢٦-١٢-١١ على 637c290؛ الزيادة عليه تفشل، والنقص مسموح.
+count	dead_snap	123	الشاشات المولّدة اللي مالهاش مدخل في screens_snap.json. السقف متحرّك نازل: بدأ 123 (مقيس 2026-12-12 على 6e415a8)، والزيادة بواحد تفشل، والهدف صفر. كل الـ123 بتقرا Snaps وsnap_entry=False.
 module	app/src/main/java/com/zadmuslim/app2/MonthGrid.kt	-	قرار 2026-12-11: يفضل استثناء مكتوب. نسخة كاملة من شبكة الشهر (٢٤٦ سطر) مكرّرة: DeedsScreen بيرسم MonthGrid خاص بيه — توصيلها كان هيخلي نسختين بيرسموا نفس الشبكة. تتشال أو تتحوّل لشاشة تقويم بقرار من محمد، ومش هتتوصل صامت.
 module	app/src/main/java/com/zadmuslim/app2/MoonPhases.kt	-	قرار 2026-12-11: يفضل استثناء مكتوب. المحاق والبدر محسوبين (Meeus) وفيه نداء مباشر، بس مفيش شاشة بتعرضهم — عرضهم في التقويم قرار شكلي لمحمد، مش توصيل صامت.
 module	app/src/main/java/com/zadmuslim/app2/RamadanWidget.kt	-	مكوّن AppWidget: مستهلكه هو APPWIDGET_UPDATE في المانيفست، مش نداء من شاشة (زي .ZadWidget)

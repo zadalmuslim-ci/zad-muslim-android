@@ -52,8 +52,8 @@ class PageLine(val text: String, val centre: Boolean)
 
 internal const val TATWEEL = '\u0640'
 internal const val AYAH_MARK = '\u06DD'
-// البسملة بتترسم مشكّلة زي المصحف المطبوع — نفس نص assets/basmala.txt حرف بحرف.
-internal const val BASMALA = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"
+// البسملة بتتقرا من assets/basmala.txt وقت التشغيل (مثبّت في Integrity.kt:26) — مفيش نص تاني في الكود.
+internal val BASMALA: String get() = Basmala.text
 
 /** حركة أو علامة قرآنية بتيجي بعد الحرف، فالكشيدة بتتحط بعدها مش قبله. */
 internal fun isArabicMark(c: Char): Boolean =
@@ -319,7 +319,7 @@ object MushafFlow {
         val breaks = HashSet<Int>()
         val centred = HashSet<Int>()
         for (v in verses) {
-            if (v.ayah == 1 && v.surah != 1 && v.surah != 9) {
+            if (Basmala.text.isNotEmpty() && v.ayah == 1 && v.surah != 1 && v.surah != 9) {
                 breaks.add(tokens.size)
                 centred.add(tokens.size)
                 tokens.add(BASMALA)
@@ -355,7 +355,7 @@ object MushafFlow {
     fun units(verses: List<PageAyah>, measure: (String) -> Float): List<Unit> {
         val tokens = ArrayList<String>(verses.size * 8)
         for (v in verses) {
-            if (v.ayah == 1 && v.surah != 1 && v.surah != 9) tokens.add(BASMALA)
+            if (Basmala.text.isNotEmpty() && v.ayah == 1 && v.surah != 1 && v.surah != 9) tokens.add(BASMALA)
             for (w in v.text.trim().split(" ")) if (w.isNotEmpty()) tokens.add(w)
             tokens.add(ayahToken(v.ayah))
         }
@@ -483,7 +483,7 @@ object MushafFlow {
         }
         val tokens = ArrayList<String>()
         for (v in verses) {
-            if (v.ayah == 1 && v.surah != 1 && v.surah != 9) tokens.add(BASMALA)
+            if (Basmala.text.isNotEmpty() && v.ayah == 1 && v.surah != 1 && v.surah != 9) tokens.add(BASMALA)
             for (w in v.text.trim().split(" ")) if (w.isNotEmpty()) tokens.add(w)
             tokens.add(ayahToken(v.ayah))
         }

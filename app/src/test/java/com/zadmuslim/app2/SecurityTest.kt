@@ -99,7 +99,7 @@ class SecurityTest {
     @Test fun schemaGuardRejectsBrokenJsonAndTamperedStructure() {
         val q = File("src/main/assets/quran.js").readText(); val r = File("src/main/assets/riyad.js").readText()
         assertTrue(SchemaGuard.validate("quran.js", q)); assertTrue(SchemaGuard.validate("riyad.js", r))
-        assertFalse(SchemaGuard.validate("quran.js", q.take(q.length / 2))); assertFalse(SchemaGuard.validate("emergency.json", "{{{ nope"))
+        assertFalse(SchemaGuard.validate("quran.js", q.take(q.length / 2))); assertFalse(SchemaGuard.validate("emergency_v3.json", "{{{ nope"))
         assertFalse(SchemaGuard.validate("riyad.js", r.replaceFirst("chapters", "chaptersX"))); assertFalse(SchemaGuard.validate("cities.js", "DB.cities=[];"))
         // a bad file read through DataStore is restored from the original and the right text is returned
         File(DataStore.dir, "cities.js").writeText("DB.cities=[];")

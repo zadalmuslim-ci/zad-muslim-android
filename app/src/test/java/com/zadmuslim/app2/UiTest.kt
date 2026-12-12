@@ -205,9 +205,14 @@ class UiTest {
 
     @Test fun emergencyListsLastEntryFromData() {
         openHome("emergency")
-        val last = Data.emergency.last() as Map<*, *>
-        rule.onNode(hasScrollAction()).performScrollToNode(hasText("" + last["t"], substring = true))
-        rule.onNode(hasText("" + last["t"], substring = true)).assertExists()
+        // المصدر بقى `emergency_v3.json` (2026-12-12): ١٤٣ صف ← ١١٨ معروض بعد فلتر «بلا مصدر نصّي» والمتعارض.
+        val rows = EmergencyV3.displayed(EmergencyV3.parse(DataStore.txtG("emergency_v3.json") ?: ""))
+        // كاناري: لو القارئ رجّع فاضي أو العدد اتغيّر، التست يفشل بدل ما يعدّي وهو مش شايف حاجة.
+        assertEquals("v3 displayed rows", 118, rows.size)
+        val last = rows.last()
+        assertTrue("last row entity empty", last.entity.isNotBlank())
+        rule.onNode(hasScrollAction()).performScrollToNode(hasText(last.entity, substring = true))
+        rule.onNode(hasText(last.entity, substring = true)).assertExists()
     }
 
     @Test fun citiesListsLastCityFromData() {

@@ -53,7 +53,6 @@ private val ZAD_SETTINGS: List<ZadSetting> = listOf(
     // ١ الأذان والمواقيت
     ZadSetting("muezzin", "الأذان والمواقيت", "المدينة والأذان", "المواقيت وصوت الأذان والتنبيهات"),
     ZadSetting("prayer", "الأذان والمواقيت", "مواقيت الصلاة", "الوقت الحالي، والصلاة الجاية، والعدّاد"),
-    ZadSetting("qibla", "الأذان والمواقيت", "اتجاه القبلة", "البوصلة واتجاه الكعبة من مكانك"),
     ZadSetting("clockdate", "الأذان والمواقيت", "الساعة والتاريخ", "تعديل يدوي للساعة، ولليوم الهجري والميلادي"),
     ZadSetting("calendars", "الأذان والمواقيت", "التقويمات", "هجري وميلادي وقبطي، والعطلات الرسمية"),
     ZadSetting("hijri", "الأذان والمواقيت", "التاريخ", "تاريخ اليوم بكل التقاويم وتحويل بينها"),
@@ -139,7 +138,7 @@ fun ZadSettingsScreen(d: ZadIdentity.Direction = ZadIdentity.current) {
                             dark = Theme22Material.active().mode == "dark",
                             fonts = rememberSkinCFonts(),
                             title = "طرق القراءة",
-                            sample = "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ",
+                            sample = Basmala.text,
                             prose = "تفسير ميسر: الحمد لله رب العالمين",
                             modes = DisplayModes.ALL,
                         )

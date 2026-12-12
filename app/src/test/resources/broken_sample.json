@@ -1,0 +1,4 @@
+{
+  "purpose": "self-repair test sample - deliberately malformed on purpose, never valid JSON",
+  "sections": [
+    { "title": "sample", "rows": [ { "number": "0", "entity": 

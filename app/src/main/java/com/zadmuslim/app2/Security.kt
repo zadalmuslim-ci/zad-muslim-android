@@ -193,7 +193,7 @@ object SchemaGuard {
     /** Files that have a real schema. A file outside this set is read without validation and counted, never refused:
      *  refusing it made DataStore.read throw on a healthy install and the app never finished loading (V80). */
     private val schemas = setOf(
-        "quran.js", "emergency.json", "screens_snap.json", "pages.js", "riyad.js", "cities.js", "asma.js", "basmala.txt",
+        "quran.js", "emergency_v3.json", "screens_snap.json", "pages.js", "riyad.js", "cities.js", "asma.js", "basmala.txt",
         "azkar.js", "dua_jami107.js", "hijri.js", "wisdom.js", "content1.js", "content2.js", "content3.js", "bid_index.js",
         "asd_index.js", "bz_index.js", "bzd_index.js", "bzj_index.js", "bzn_index.js", "oi_index.js", "oi_books.json",
         "events.js", "guide.js", "holidays_declared.js", "world_map.js")
@@ -227,7 +227,13 @@ object SchemaGuard {
         if (!known(name)) return true
         return when (name) {
             "quran.js" -> { val q = zadcore.ParseCache.get("quran.js", text) { zadcore.Quran.parse(text) }; q.size == 114 && q.all { it.verses.isNotEmpty() && it.verses.size == it.total } }
-            "emergency.json" -> { val l = Casts.list(json("emergency.json", text)); l.isNotEmpty() && l.all { Casts.map(it).containsKey("num") && Casts.map(it).containsKey("t") } }
+            // بنية v3 (2026-12-12): `sections[]` كل قسم فيه `rows[]`، وكل صف فيه `number` و`entity`.
+            // الأرقام مثبّتة لأن الملف مبصوم: أي قطع في المحتوى لازم يفشل هنا مش جوّه الشاشة.
+            "emergency_v3.json" -> {
+                val secs = Casts.list(Casts.map(json("emergency_v3.json", text))["sections"])
+                val rows = secs.flatMap { Casts.list(Casts.map(it)["rows"]) }
+                secs.size == 22 && rows.size == 143 && rows.all { val m = Casts.map(it); "${m["number"]}".isNotBlank() && "${m["entity"]}".isNotBlank() }
+            }
             "screens_snap.json" -> { val m = Casts.map(json("screens_snap.json", text)); m.isNotEmpty() && m.values.all { Casts.map(it)["l"] is List<*> } }
             "pages.js" -> { val m = all("pages.js", text); Casts.list(m["pages"]).size == 604 && Casts.list(m["juz"]).size == 30 }
             "riyad.js" -> { val r = Casts.map(all("riyad.js", text)["riyad"]); Casts.list(r["chapters"]).size == 471 && Casts.list(r["hadiths"]).size == 1896 }

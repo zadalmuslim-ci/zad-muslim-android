@@ -155,7 +155,15 @@ class SelfRepairTest {
         "truncated_to_1000" to { d -> val f = File(d, "riyad.js"); f.writeBytes(f.readBytes().copyOf(1000)) },
         "one_byte_flipped" to { d -> val f = File(d, "asma.js"); val b = f.readBytes(); b[b.size / 2] = (b[b.size / 2] + 1).toByte(); f.writeBytes(b) },
         "empty_file" to { d -> File(d, "cities.js").writeBytes(ByteArray(0)) },
-        "corrupt_json" to { d -> File(d, "emergency.json").writeText("{{{ not json") },
+        "corrupt_json" to { d ->
+            // عيّنة مخصّصة للاختبار، مش ملف محتوى حقيقي: `src/test/resources/broken_sample.json`.
+            val sample = File("src/test/resources/broken_sample.json")
+            check(sample.isFile) { "broken_sample.json missing" }
+            val broken = sample.readText()
+            // كاناري: لو حد «صلّح» العيّنة، التست يفشل بدل ما يعدّي وهو مش بيختبر إصلاح حاجة.
+            check(runCatching { org.json.JSONObject(broken) }.isFailure) { "broken_sample.json is no longer broken — it does not test repair" }
+            File(d, "oi_books.json").writeText(broken)
+        },
         "missing_file" to { d -> File(d, "azkar.js").delete() },
         "extra_bytes_appended" to { d -> File(d, "pages.js").appendText("\n//x") },
         "nul_filled_same_size" to { d -> val f = File(d, "wisdom.js"); f.writeBytes(ByteArray(f.length().toInt())) },
@@ -207,7 +215,8 @@ class SelfRepairTest {
         assertEquals(listOf("asma.js"), r.unrecoverable)
         val line = DataStore.userLine()!!; assertTrue(line.contains("1")); assertFalse(line.contains("Exception")); assertFalse(line.contains("at "))
         DataStore.init(ctx)
-        openHome("emergency"); rule.onNodeWithText("${(Data.emergency[0] as Map<*, *>)["num"]}", substring = true).assertExists()
+        val firstV3 = EmergencyV3.displayed(EmergencyV3.parse(DataStore.txtG("emergency_v3.json") ?: "")).first()
+        openHome("emergency"); rule.onNodeWithText(firstV3.number, substring = true).assertExists()
     }
 
     @Test fun derivedDamageScenarios() {
