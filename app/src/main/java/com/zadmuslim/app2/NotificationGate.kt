@@ -50,4 +50,20 @@ object NotificationGate {
     } catch (e: Exception) {
         ErrLog.log("ADHAN", "notification settings intent failed: " + e.javaClass.simpleName); false
     }
+
+    /**
+     * شاشة معلومات التطبيق نفسها — `ACTION_APPLICATION_DETAILS_SETTINGS` بالحرف (طلب المالك 2026-12-12).
+     * مسار تاني غير [settingsIntent]: التاني بيروح لصفحة إشعارات التطبيق، وده بيروح لصفحة التطبيق اللي
+     * فيها مفتاح الإشعارات وكل الصلاحيات — أوضح للمستخدم اللي مش عارف فين المفتاح.
+     */
+    fun appDetailsIntent(ctx: Context): Intent =
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + ctx.packageName))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+    /** يفتح شاشة معلومات التطبيق. بيرجّع false لو الجهاز رفض الفتح (والنداء بيحصل في Guard). */
+    fun openAppDetails(ctx: Context): Boolean = try {
+        ctx.startActivity(appDetailsIntent(ctx)); true
+    } catch (e: Exception) {
+        ErrLog.log("ADHAN", "app details intent failed: " + e.javaClass.simpleName); false
+    }
 }

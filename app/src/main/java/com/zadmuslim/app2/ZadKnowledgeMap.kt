@@ -45,6 +45,20 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.drawText
 
 /**
+ * **هندسة رسم الخريطة — مش مسافات.** الأرقام دي سماكة خط وحدود ونصف قطر دبوس ومقاس مفتاح.
+ * لو دخلت `SPACE` أو `CARD_PAD` يتغيّر شكل الخريطة. القيم **بالحرف** زي ما كانت: الرقم طلع من
+ * سطر النداء لاسم واحد، وصفر بكسل اتغيّر.
+ */
+private object MapGeometry {
+    const val PIN_DP = 4f
+    const val HIT_DP = 22f
+    const val WORLD_STROKE_DP = 0.8f
+    const val REGION_STROKE_DP = 1.5f
+    const val PLACE_STROKE_DP = 2f
+    const val LEGEND_DP = 24f
+}
+
+/**
  * دولة على الخريطة: مفتاح [k]، الاسم العربي [name]، نقطة التسمية [lon]/[lat]، وحدودها [rings].
  *
  * [rings] حلقات مغلقة، كل حلقة أزواج (lon, lat) مسطّحة `[lon0, lat0, lon1, lat1, …]` — حدود الدولة،
@@ -138,9 +152,9 @@ fun ZadKnowledgeMap(
     val regionPlaces = remember(regionClusters) { regionClusters.flatMap { it.places } }
     // نصف قطر الدبوس ٤dp مرئيًا، **بالبكسل** عشان يتحسب مرة واحدة ويستخدم في الرسم واللمس.
     val density = androidx.compose.ui.platform.LocalDensity.current
-    val pinPx = with(density) { dpx(4f).toPx() }
+    val pinPx = with(density) { dpx(MapGeometry.PIN_DP).toPx() }
     // هدف اللمس ٤٤dp (TOUCH_TARGET_DP) — دبوس ١٦dp كان صعب يتضغط وكسر A2.
-    val hitPx = with(density) { dpx(22f).toPx() }
+    val hitPx = with(density) { dpx(MapGeometry.HIT_DP).toPx() }
     // أي دبوسين أقرب من [KMAP_CLUSTER_DP] على الشاشة = علامة واحدة فيها العدد.
     // **مسافة التجميع مش مساحة اللمس:** اللمس [hitPx] = ٤٤dp، والتجميع ١٤dp.
     val clusterPx = with(density) { dpx(KMAP_CLUSTER_DP).toPx() }
@@ -171,7 +185,7 @@ fun ZadKnowledgeMap(
     }
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     var focused by remember { mutableStateOf(false) }
-    val tapRadius = dpx(22f)
+    val tapRadius = dpx(MapGeometry.HIT_DP)
 
     Column(modifier.fillMaxSize().testTag("kmap_root")) {
         Box(
@@ -265,15 +279,15 @@ fun ZadKnowledgeMap(
                     }
                     .testTag("kmap_canvas"),
             ) {
-                drawWorld(worldPaths, p.raised, p.primary, p.border, with(density) { dpx(0.8f).toPx() })
+                drawWorld(worldPaths, p.raised, p.primary, p.border, with(density) { dpx(MapGeometry.WORLD_STROKE_DP).toPx() })
                 // الدايرات تحت الدبابيس: المناطق مساحة، والدبوس نقطة فوقها.
                 drawRegions(
                     regionClusters, p.primary, regionMinPx, areaMarkPx, scale,
-                    with(density) { dpx(1.5f).toPx() }, p.page, measurer,
+                    with(density) { dpx(MapGeometry.REGION_STROKE_DP).toPx() }, p.page, measurer,
                 )
                 // 2026-12-12: الدبابيس فوق الحدود — قبل كده الشاشة كانت بترسم دول بس، والـ١١ موضع
                 // المتحقق مكانوا بيظهروا خالص (صفر drawCircle في الملف).
-                drawPlaces(clusters, p.primary, p.page, pinPx, p.page, measurer, with(density) { dpx(2f).toPx() })
+                drawPlaces(clusters, p.primary, p.page, pinPx, p.page, measurer, with(density) { dpx(MapGeometry.PLACE_STROKE_DP).toPx() })
             }
             // **أسماء الأماكن برّه الطبقة المكبّرة:** النص جوّه `graphicsLayer` بيتكبّر مع الخريطة،
             // فاسم واحد بيغطي الشاشة عند ٣×. هنا الموضع محسوب بالشاشة والحجم ثابت.
@@ -406,7 +420,7 @@ fun KMapLegend(modifier: Modifier = Modifier) {
 @Composable
 private fun LegendItem(mark: KLegendMark, text: String, fill: Color, ring: Color, ink: Color) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Canvas(Modifier.size(dpx(24f))) {
+        Canvas(Modifier.size(dpx(MapGeometry.LEGEND_DP))) {
             val c = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f)
             // نفس نسبة الهالة (٢٫٦×نصف القطر) فالمقاس بيتظبط لوحده مع الصندوق.
             when (mark) {

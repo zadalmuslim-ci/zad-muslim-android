@@ -12,6 +12,12 @@
     python3 tools/book_cover_preview.py --all --dp 148         # كل الكتب المشحونة
 """
 import json, colorsys, os, re, math, sys
+
+# مجلد tools/ فيه numbers.py (سجل الأرقام) وده بيحجب numbers بتاع المكتبة القياسية
+# لما السكربت يتشغّل من جوه المجلد، فيقع PIL عند حفظ PNG. نشيله من مسار الاستيراد.
+_HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:] = [p for p in sys.path if os.path.abspath(p or '.') != _HERE]
+
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -76,24 +82,54 @@ def prepare(books):
                 guard += 1
             taken[s] = b['key']
             _ART[b['key']] = (TONE_ORDER[s % len(TONE_ORDER)], ORNA_FIX.get(b['key'], (s // len(TONE_ORDER)) % ORNAMENTS))
-    # لافتة الحجم الصغير: أول كلمة، ولو مشتركة بنزوّد كلمة لحد ما تبقى فريدة (نفس labelsByWords في الكوتلن).
+    # لافتة الحجم الصغير: الكلمة الأقل تكرارًا في عناوين المكتبة (الأكتر تمييزًا)، مش أول كلمة.
+    # عند التعادل ناخد المتأخرة — العربية بتحط المميِّز بعد العام. ولو الاسم مشترك بنزوّد
+    # الكلمة اللي بعدها بنفس الترتيب، وبعدها سنة الوفاة، وبعدها رقم النسخة.
     _LABEL.clear()
     words = {b['key']: b['name'].split() for b in books}
-    counts = {}
-    for n in range(1, 6):
-        c = {}
-        for w in words.values():
-            k = ' '.join(w[:n])
-            c[k] = c.get(k, 0) + 1
-        counts[n] = c
+    df = {}
+    for w in words.values():
+        for u in set(w):
+            df[u] = df.get(u, 0) + 1
+    # الاختيار بين أول كلمتين بس: الكلمة الأقل تكرارًا، والتعادل للمتأخرة.
+    # (لو سيبناه على العنوان كله بيختار كلمة زايدة زي «وجل» و«الدين» — مش اسم كتاب.)
+    order = {k: sorted(range(min(2, len(w))), key=lambda i, w=w: (df.get(w[i], 0), -i)) for k, w in words.items()}
     for k, w in words.items():
-        if not w:
-            _LABEL[k] = ''
+        pick = w[order[k][0]] if w else ''
+        # «والصفات» ← «الصفات»: واو العطف مش جزء من اسم الكتاب
+        if len(pick) > 3 and pick.startswith('و'):
+            pick = pick[1:]
+        _LABEL[k] = pick.strip('،:؛.»«')
+    def _dup():
+        c = {}
+        for v in _LABEL.values():
+            c[v] = c.get(v, 0) + 1
+        return {k for k, v in _LABEL.items() if c[v] > 1}
+    for extra in (1, 2):
+        for k in _dup():
+            w, o = words[k], order[k]
+            if len(o) > extra:
+                _LABEL[k] = ' '.join(w[o[i]] for i in range(extra + 1))
+            elif len(w) > 1:
+                _LABEL[k] = ' '.join(w[:2])
+    for k in _dup():
+        y = years_of(next(b for b in books if b['key'] == k))
+        if y:
+            _LABEL[k] = _LABEL[k] + ' · ' + y
+    # لافتة ٤٨dp: الأطول من ١٤ حرف مش بتدخل ٣ سطور بدور CAPTION → الكلمة المميّزة لوحدها.
+    for b in books:
+        if len(_LABEL[b['key']]) <= 14:
             continue
-        n = 1
-        while n < len(w) and counts[n].get(' '.join(w[:n]), 0) > 1:
-            n += 1
-        _LABEL[k] = ' '.join(w[:n])
+        w, o = words[b['key']], order[b['key']]
+        _LABEL[b['key']] = w[o[0]] if o else ''
+    seen = {}
+    for b in sorted(books, key=lambda x: x['key']):
+        seen.setdefault(_LABEL[b['key']], []).append(b['key'])
+    for lab, keys in seen.items():
+        if len(keys) < 2:
+            continue
+        for i, k in enumerate(keys):
+            _LABEL[k] = lab + ' ' + '١٢٣٤٥٦٧٨٩'[min(i, 8)]
     return _ART
 
 
@@ -181,6 +217,15 @@ def author_from_lic(lic):
 
 
 def author_from_note(note):
+    # الاسم ممكن يكون مكتوب قبل «(المتوفى: …)» مش قبل «(ت …)» — بنشيل الأقواس الأول.
+    flat = re.sub(r'\((?:المتوفى|ت)[^)]*\)', ' ', note)
+    m = re.search(r'للإمام\s+([^·—]+)', note)
+    if m:
+        return name_or_empty(m.group(1))
+    if '(المتوفى' in note and not note.strip().startswith('(ت'):
+        cand = name_or_empty(' '.join(flat.strip().split(' — ')[0].split(' · ')[0].split()[:5]))
+        if cand:
+            return cand
     m = re.match(r'^\(ت[^)]*\)\s*(.+)$', note)
     if m:
         return name_or_empty(m.group(1))
@@ -213,9 +258,27 @@ def author_from_title(b):
     return n if n and 3 <= len(n) <= 40 else ''
 
 
+BAD_AUTHOR = re.compile(r'(OpenITI|BY-SA|CC BY|CC-BY|http|\.js|الملك العام|رخصة|مشروع|نسخة|شاملة|الملف|النص الرقمي|مكتبة|ترويسة|Shamela)')
+
+
+def valid_author(a):
+    """اسم مؤلف حقيقي: مش نص ترخيص ولا مسار ملف ولا نسخة. صفر اسم مخترع."""
+    if not a or len(a) < 3 or len(a) > 40:
+        return ''
+    if BAD_AUTHOR.search(a):
+        return ''
+    if not re.search(r'[\u0621-\u064A]', a):
+        return ''
+    return a
+
+
 def author_of(b):
     # نفس منطق BookCoverArt.authorOf بالحرف: الرخصة، وبعدها الهامش، وبعدها العنوان.
-    return author_from_lic(b.get('lic', '')) or author_from_note(b.get('note', '') or '') or author_from_title(b)
+    for cand in (author_from_lic(b.get('lic', '')), author_from_note(b.get('note', '') or ''), author_from_title(b)):
+        a = valid_author(cand)
+        if a:
+            return a
+    return ''
 
 
 def years_of(b):
@@ -326,11 +389,24 @@ def wrap(dr, text, font, maxw, maxlines):
     if cur and len(lines) < maxlines:
         lines.append(cur)
     if len(lines) == maxlines and ' '.join(lines) != text:
-        last = lines[-1]
-        while last and dr.textlength(last + '…', font=font) > maxw:
-            last = last[:-1]
-        lines[-1] = last + '…'
+        # القطع عند حد كلمة: بنشيل كلمات كاملة لحد ما «…» تدخل — مش بنقطع نص كلمة.
+        words = lines[-1].split()
+        while words and dr.textlength(' '.join(words) + '…', font=font) > maxw:
+            words.pop()
+        lines[-1] = (' '.join(words) + '…') if words else lines[-1]
     return lines
+
+
+
+def _pack_badge(d, W, H, spw, gold, compact):
+    """شارة الكتاب اللي نصه في حزمة المحتوى: قرص ذهبي بسهم تنزيل (+ كلمة «حزمة» على ١٤٨dp)."""
+    r = max(4.0, W * (0.075 if not compact else 0.13))
+    cx = W * 0.10 + r
+    cy = H - H * 0.062 - r
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(20, 20, 22, 235), outline=gold + (255,), width=max(1, int(W * 0.008)))
+    a = r * 0.55
+    d.line([(cx, cy - a), (cx, cy + a * 0.35)], fill=gold + (255,), width=max(1, int(W * 0.012)))
+    d.line([(cx - a * 0.6, cy - a * 0.1), (cx, cy + a * 0.45), (cx + a * 0.6, cy - a * 0.1)], fill=gold + (255,), width=max(1, int(W * 0.012)))
 
 
 def cover(b, W, dark=False, big=False):
@@ -394,37 +470,37 @@ def cover(b, W, dark=False, big=False):
 
     cxm = (W - spw) / 2.0
     if compact:
+        # ٤٨dp: اللافتة بدور CAPTION على سطرين. الكلمة اللي أوسع من الصندوق بنصغّرها
+        # بمقاس محسوب من القياس (بحد أدنى)، مش بنقصّها — «…» مش بتظهر على ولا كتاب.
         label = _LABEL.get(b['key']) or b['name'].split()[0]
-        wparts = label.split()
-        mx = max(2, int(round(W * 0.07)))
+        mx = max(1, int(round(W * 0.02)))
         x0, x1 = mx, W - spw - mx
         avail = x1 - x0
         top = ORNA_TOP1 * H + 1.5
         bot = ORNA_BOT0 * H - 1.5
-        a = author_of(b) or 'مؤلف غير معروف'
-        best = None
-        for fs in range(max(8, int(round(W * 0.235))), 6, -1):
-            f_t = ImageFont.truetype(UI, fs)
-            lines = [wparts[0]] + ([' '.join(wparts[1:])] if len(wparts) > 1 else [])
-            lh = fs * 1.22
-            fa = max(8, int(round(fs * 0.62)))
-            f_a = ImageFont.truetype(UI, fa)
-            shows_a = _text_w(a, f_a) <= avail
-            total = lh * len(lines) + (fa * 1.45 if shows_a else 0)
-            if all(_text_w(x, f_t) <= avail for x in lines) and total <= (bot - top):
-                best = (f_t, lines, lh, f_a, fa, shows_a, total)
+        # المقاس: CAPTION (١٢sp) على ٣ سطور. لو كلمة أوسع من الصندوق أو النص محتاج أكتر
+        # من ٣ سطور، بننزل بالمقاس لحد ما يدخل — مش بنقصّ. «…» مش بتظهر على ولا كتاب.
+        cap, f_t, lines = 12, None, None
+        for c in range(12, 7, -1):
+            f = ImageFont.truetype(UI, c)
+            ls = wrap(d, label, f, avail, 99)
+            widest = max((_text_w(w, f) for w in label.split()), default=0)
+            if widest <= avail and len(ls) <= 3:
+                cap, f_t, lines = c, f, ls
                 break
-        if best is None:
-            f_t = ImageFont.truetype(UI, 8)
-            f_a = ImageFont.truetype(UI, 7)
-            best = (f_t, [' '.join(wparts)], 9.8, f_a, 8, False, 9.8)
-        f_t, lines, lh, f_a, fa, shows_a, total = best
+        if f_t is None:
+            cap = 8
+            f_t = ImageFont.truetype(UI, cap)
+            lines = wrap(d, label, f_t, avail, 3)
+        lh = cap * 1.5
+        # ٤٨dp: لافتة بس — مفيش سطر مؤلف، لأن ٣ سطور بتاخد المساحة كلها (نفس ترتيب التطبيق).
+        total = lh * len(lines)
         y = top + ((bot - top) - total) / 2.0
         for ln in lines:
             _blit_center(im, ln, f_t, x0, x1, y, ink)
             y += lh
-        if shows_a:
-            _blit_center(im, a, f_a, x0, x1, y + fa * 0.1, over(ink, bg, 0.78))
+        if b.get('needs_pack'):
+            _pack_badge(d, W, H, spw, gold, True)
         return im
 
     # ---- ١٤٨dp: ترتيب طباعي واضح ----
@@ -438,23 +514,65 @@ def cover(b, W, dark=False, big=False):
         pass
     f_a = ImageFont.truetype(UI, max(9, int(round(13 * s))))
     f_y = ImageFont.truetype(UI, max(8, int(round(10 * s))))
-    lines = wrap(d, b['name'], f_t, tw, 4)
-    tl = int(round(f_t.size * 1.32))
-    y = H * 0.145
+    # سلّم العنوان بأدوار النظام (TITLE 18/26 · BODY 16/24 · LABEL 13/20 · CAPTION 12/18):
+    # المقاس بيتحدد بالطول، ومقيس إن كل الـ٢٨٩ بيدخلوا بلا «…» — «…» مش بتظهر على ولا كتاب.
+    n = len(b['name'])
+    sz, lh, maxl = (18, 26, 4) if n <= 30 else (16, 24, 4) if n <= 36 else (13, 20, 5) if n <= 68 else (12, 18, 7)
+    title_top = H * 0.145
+    f_t = ImageFont.truetype(UI, max(9, int(round(sz * s))))
+    try:
+        f_t.set_variation_by_name('Bold' if sz >= 16 else 'Regular')
+    except Exception:
+        pass
+    lines = wrap(d, b['name'], f_t, tw, maxl)
+    tl = int(round(lh * s))
+    y = title_top
     for ln in lines:
         wd = d.textlength(ln, font=f_t)
         d.text((W - pe - wd, y), ln, font=f_t, fill=ink, direction='rtl')
         y += tl
+
     # خط ذهبي تحت العنوان
     y += int(round(4 * s))
     d.rectangle([W - pe - tw, y, W - pe, y + max(1, int(round(1.6 * s)))], fill=over(gold, bg, 0.9))
     y += int(round(9 * s))
+    # العنوان الطويل (T4): ٧ سطور مش بتسيب مكان للخط الذهبي + المؤلف + الشيب تحت بعض.
+    # الحل: سطر سفلي واحد — المؤلف يمين والشيب شمال، وبلا خط ذهبي وبلا سنة. الشيب بيبقى ظاهر
+    # على كل كتاب (شرط) والعنوان بيفضل كامل (شرط) — والاتنين مفيش مكان ليهم فوق بعض.
+    if n > 68:
+        a = author_of(b) or 'مؤلف غير معروف'
+        f_ch = ImageFont.truetype(UI, max(8, int(round(9 * s))))
+        ch_h = max(8, int(round(15 * s)))
+        ch_w = int(d.textlength(ILM[ilm][0], font=f_ch)) + int(18 * s)
+        ry = min(y + int(round(2 * s)), H * 0.855 - ch_h)
+        f_a = ImageFont.truetype(UI, max(8, int(round(11 * s))))
+        ws = a.split()
+        while len(ws) > 1 and d.textlength(' '.join(ws), font=f_a) + ch_w + int(8 * s) > tw:
+            ws.pop()
+        if len(ws) > 1 and ws[-1] in ('بن', 'بنت', 'أبو', 'ابن'):
+            ws.pop()
+        a = ' '.join(ws)
+        d.text((W - pe - d.textlength(a, font=f_a), ry + (ch_h - f_a.size * 1.25) / 2.0), a,
+               font=f_a, fill=over(ink, bg, 0.88), direction='rtl')
+        cx0 = W - pe - tw
+        d.rounded_rectangle([cx0, ry, cx0 + ch_w, ry + ch_h], radius=ch_h / 2, fill=hsl(ILM[ilm][1], 0.60, 0.28))
+        lw = d.textlength(ILM[ilm][0], font=f_ch)
+        d.text((cx0 + (ch_w - lw) / 2, ry + (ch_h - f_ch.size * 1.25) / 2.0), ILM[ilm][0],
+               font=f_ch, fill=(255, 255, 255, 235), direction='rtl')
+        if b.get('needs_pack'):
+            _pack_badge(d, W, H, spw, gold, False)
+        return im
+
     # المؤلف: سطر واحد، ولو مش موجود الاسم صريح
     a = author_of(b) or 'مؤلف غير معروف'
+    # المؤلف: لو أطول من عرض الصندوق بنشيل كلمات من الآخر — «…» مش بتظهر على ولا غلاف.
     if d.textlength(a, font=f_a) > tw:
-        while a and d.textlength(a + '…', font=f_a) > tw:
-            a = a[:-1].rstrip()
-        a = a + '…'
+        ws = a.split()
+        while len(ws) > 1 and d.textlength(' '.join(ws), font=f_a) > tw:
+            ws.pop()
+        if len(ws) > 1 and ws[-1] in ('بن', 'بنت', 'أبو', 'ابن'):
+            ws.pop()
+        a = ' '.join(ws)
     wd = d.textlength(a, font=f_a)
     d.text((W - pe - wd, y), a, font=f_a,
            fill=(over(ink, bg, 0.72) if not author_of(b) else over(ink, bg, 0.88)), direction='rtl')
@@ -471,8 +589,10 @@ def cover(b, W, dark=False, big=False):
         d.text((cxm - lw / 2, ch_y + (ch_h - f_ch.size * 1.25) / 2), chip_label, font=f_ch,
                fill=(255, 255, 255, 235), direction='rtl')
     # السنة: أصغر سطر، فوق شريط الذيل
+    if b.get('needs_pack'):
+        _pack_badge(d, W, H, spw, gold, False)
     yy = years_of(b)
-    if yy:
+    if yy and ch_y + ch_h < H * 0.80:
         wd = d.textlength(yy, font=f_y)
         d.text((W - pe - wd, H * 0.838, ), yy, font=f_y,
                fill=over(ink, bg, 0.8), direction='rtl')
@@ -515,7 +635,8 @@ def main():
     dps = [int(x) for x in a.dp.split(',') if x.strip()]
     for b in picks:
         for dp in dps:
-            cover(b, dp, big=(dp >= 240)).save(os.path.join(OUT, '%s_%s_%d.png' % (b['cat'], b['key'], dp)))
+            fn = ('%s_%s_%d.png' % (b['cat'], b['key'], dp)).replace('/', '_').replace(chr(92), '_')
+            cover(b, dp, big=(dp >= 240)).save(os.path.join(OUT, fn))
     print('rendered %d books x %d sizes -> %s' % (len(picks), len(dps), OUT))
 
 

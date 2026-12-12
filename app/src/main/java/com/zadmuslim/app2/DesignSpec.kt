@@ -355,6 +355,12 @@ object DesignTokens {
     const val COVER_CHIP_RADIUS_DP = 999
     const val COVER_CHIP_PAD_V_DP = 4f
     const val COVER_CHIP_GAP_FRAC = 0.06f
+    /** ٤٨dp: أرضية تصغير الخط لو اللافتة أوسع من صندوقها. */
+    const val COVER_COMPACT_MIN_SP = 8f
+    /** أطول مؤلف بيدخل سطر واحد بدور CAPTION؛ الأطول منه بياخد أول كلمتين بدل «…». */
+    const val COVER_AUTHOR_MAX_CHARS = 16
+    /** أطول لافتة بتدخل ٣ سطور على ٤٨dp بدور CAPTION — الأطول منها بياخد الكلمة المميّزة. */
+    const val COVER_COMPACT_LABEL_MAX_CHARS = 14
     /** سنة الوفاة: بُعدها عن الحد السفلي، وشفافيتها. */
     const val COVER_YEAR_LIFT_DP = 8f
     const val COVER_YEAR_ALPHA = 0.85f
@@ -426,6 +432,17 @@ object DesignTokens {
      * بلا قطع — مقيس على الكتالوج المشحون.
      */
     const val COVER_LONG_TITLE_CHARS = 34
+    /**
+     * سلّم العنوان: طول العنوان بيختار الدور وعدد السطور — مقيس على الـ٢٨٩ (أطول عنوان ١٢١ حرف)
+     * إن مفيش «…» على ولا غلاف. الأدوار من نظام الخطوط: TITLE 18/26 · BODY 16/24 · LABEL 13/20 · CAPTION 12/18.
+     */
+    const val COVER_TITLE_T1_CHARS = 30
+    const val COVER_TITLE_T2_CHARS = 36
+    const val COVER_TITLE_T3_CHARS = 68
+    const val COVER_TITLE_LINES_T1 = 4
+    const val COVER_TITLE_LINES_T2 = 4
+    const val COVER_TITLE_LINES_T3 = 5
+    const val COVER_TITLE_LINES_T4 = 7
 
     /**
      * استثناءات زخرفة بالكتاب (مفتاح الكتاب ← رقم الزخرفة). مش تصميم، ده إصلاح موضعي:
@@ -445,9 +462,12 @@ object DesignTokens {
     /** ظل خفيف تحت الغلاف. */
     const val COVER_SHADOW_DP = 6f
     /** الاسم الصريح لما الكتالوج مايعرفش المؤلف — مش اسم مخترع ومش سطر فاضي. */
-    const val COVER_AUTHOR_FALLBACK = "مؤلف غير معروف"
+    const val COVER_AUTHOR_FALLBACK = "المؤلف غير موثّق"
     /** على ٤٨dp المؤلف بيتعرض بس لو اسمه قصير كفاية — وإلا بيختفي بالكامل بلا قصّ. */
-    const val COVER_COMPACT_AUTHOR_MAX_CHARS = 14
+    /** شارة «بييجي مع حزمة المحتوى»: قرص بسهم تنزيل — الكتاب مش مكسور، هو ناقص الملف. */
+    const val COVER_PACK_BADGE_FRAC = 0.075f
+    const val COVER_PACK_BADGE_INSET_FRAC = 0.035f
+
     /** عدد الزخارف. كل كتاب بياخد واحدة، ودرجة × زخرفة = ١٢٠ تركيبة، فمفيش كتابين متطابقين. */
     const val COVER_ORNAMENTS = 10
     /** حدود شريطي الزخرفة كنسبة من ارتفاع الغلاف: فوق العنوان وتحت السنة — الزخرفة متلمسش النص. */

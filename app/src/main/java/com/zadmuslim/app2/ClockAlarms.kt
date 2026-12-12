@@ -107,7 +107,8 @@ object ClockAlarms {
             ch.description = "تنبيه المؤقّت العدّ التنازلي والمنبّه العام"
             nm.createNotificationChannel(ch)
         }
-        if (!canNotify(context)) return
+        // 2026-12-12: الحارس الموحّد ([NotifyGuard]) — المؤقّت والمنبّه مسارين من السبعة.
+        if (!NotifyGuard.allow(context, if (kind == KIND_TIMER) NotifyPaths.TIMER else NotifyPaths.ALARM)) return
         val open = PendingIntent.getActivity(
             context, REQ + 1, Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
