@@ -76,7 +76,7 @@ fun Wd117Screen() {
     val es = Wd117.entries()
     // الصفوف بتتبنى مرة لكل قائمة مصادر، مش كل بناء للشاشة.
     val rows = remember(es) { es.map { Row(it.name, it.group.ifBlank { null }, it.desc) } }
-    CategoryTemplate(rows, d = d, p = p) { listOf(it) }
+    CategoryTemplate(rows, tag = "wd117_cats", d = d, p = p) { listOf(it) }
 }
 
 /** ١١٨ — مقتطفات من ويكيبيديا العربية، مع رابط المصدر والترخيص. */
@@ -86,7 +86,7 @@ fun Wiki118Screen() {
     val p = zadPalette(d)
 
     val asr = Wiki118.articles()
-    CategoryTemplate(remember(asr) { asr.map { Row(it.title, null, it.body) } }, d = d, p = p) { r ->
+    CategoryTemplate(remember(asr) { asr.map { Row(it.title, null, it.body) } }, tag = "wiki118_cats", d = d, p = p) { r ->
         listOf(r, Row("المصدر: ويكيبيديا العربية — " + "CC BY-SA 4.0", null, r.body?.let { asr.firstOrNull { a -> a.body == it }?.source } ?: ""))
     }
 }
@@ -136,5 +136,5 @@ fun Wikt120Screen() {
     val ws = Wikt120.words()
     // نفس الحكاية: بناء الصفوف مرة واحدة.
     val rows = remember(ws) { ws.map { Row(it.word, "${it.defs.size} معنى", it.defs.joinToString("\n")) } }
-    CategoryTemplate(rows, d = d, p = p) { listOf(it) }
+    CategoryTemplate(rows, tag = "wikt120_cats", d = d, p = p) { listOf(it) }
 }

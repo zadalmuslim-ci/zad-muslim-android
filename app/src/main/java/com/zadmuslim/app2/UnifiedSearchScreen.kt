@@ -258,7 +258,7 @@ fun UnifiedSearchScreen() {
                             color = p.primary,
                             fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.CAPTION)),
                             modifier = Modifier
-                                .zadClickable { Nav.go(r.route, 1) }
+                                .testTag("unifiedSearch_route").zadClickable { Nav.go(r.route, 1) }
                                 .padding(horizontal = dpx(ZadIdentity.space(2)), vertical = dpx(ZadIdentity.space(1)))
                                 .testTag("unified_open_$g"),
                         )
@@ -273,7 +273,7 @@ fun UnifiedSearchScreen() {
                             .padding(horizontal = dpx(ZadIdentity.space(5)), vertical = dpx(ScreenTokens.PAD_5_DP))
                             .background(p.raised, zadShape(d, 18))
                             .border(dpx(DesignTokens.HAIRLINE_DP), p.border, zadShape(d, 18))
-                            .zadClickable { Nav.go(h.route, h.routeArg) }
+                            .testTag("unifiedSearch_hit").zadClickable { Nav.go(h.route, h.routeArg) }
                             .padding(horizontal = dpx(ScreenTokens.PAD_14_DP), vertical = dpx(ZadIdentity.space(4)))
                             .testTag("unified_hit_${g}_$i"),
                     ) {

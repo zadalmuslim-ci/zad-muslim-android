@@ -136,7 +136,7 @@ fun AyahNowScreen() {
                                                 .weight(1f)
                                                 .background(if (on) p.primary else p.raised, V2.Shape.card())
                                                 .border(dpx(V2.Shape.HAIRLINE.toFloat()), p.border, V2.Shape.card())
-                                                .zadClickable {
+                                                .testTag("ayahNow_open").zadClickable {
                                                     val to = MOODS.indexOf(m)
                                                     if (to != moodIdx) {
                                                         forward = to > moodIdx

@@ -36,6 +36,6 @@ fun Folk139Screen() {
         Text(Folk139.WARNING, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(Pad.s12).testTag("folk139_warn"))
         Text("البديل المرخّص: الزير سالم (سيرة شعبية) — من المكتبة المشحونة", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = Pad.s12))
         if (secs == null) Text("تعذّر تحميل نص السيرة من المكتبة", Modifier.padding(Pad.s12).testTag("folk139_missing"))
-        else CategoryTemplate(secs.map { Row(it.title.ifBlank { "مقطع" }, null, it.text) }) { listOf(it) }
+        else CategoryTemplate(secs.map { Row(it.title.ifBlank { "مقطع" }, null, it.text) }, tag = "sirpop139_cats") { listOf(it) }
     }
 }

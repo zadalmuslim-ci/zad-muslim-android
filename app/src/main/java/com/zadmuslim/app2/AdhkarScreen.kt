@@ -69,7 +69,7 @@ fun AdhkarScreen(
                             RoundedCornerShape(SkinC.R.chip),
                         )
                         .testTag("adhkar_tab_" + i)
-                        .zadClickable(
+                        .testTag("azkar_open").zadClickable(
                             indication = LocalIndication.current,
                             interactionSource = remember { MutableInteractionSource() },
                         ) { tab = i }

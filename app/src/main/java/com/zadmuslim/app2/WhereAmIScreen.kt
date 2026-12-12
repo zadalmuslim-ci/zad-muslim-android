@@ -83,7 +83,7 @@ fun WhereAmIScreen() {
                                 .heightIn(min = dpx(DesignTokens.WHERE_CELL_MIN_H_DP))
                                 .background(if (isLast) p.primary else p.raised, zadShape(d, 8))
                                 .border(dpx(DesignTokens.HAIRLINE_DP), if (isMark) p.primary else p.border, zadShape(d, 8))
-                                .zadClickable { Nav.go("mushaf", page) }
+                                .testTag("whereAmI_open").zadClickable { Nav.go("mushaf", page) }
                                 .testTag("where_page_$page"),
                             contentAlignment = Alignment.Center
                         ) {

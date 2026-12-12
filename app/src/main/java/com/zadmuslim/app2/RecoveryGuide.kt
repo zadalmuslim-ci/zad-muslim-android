@@ -168,7 +168,7 @@ fun RecoveryScreen() {
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
-                    .zadClickable { openStep = if (openStep == i) -1 else i }
+                    .testTag("recovery_step").zadClickable { openStep = if (openStep == i) -1 else i }
                     .padding(horizontal = Pad.s16, vertical = Pad.s8),
             ) {
                 Text(s.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.testTag("recovery_step_$i"))
@@ -262,7 +262,7 @@ fun GuidesScreen() {
                     Modifier
                         .fillMaxWidth()
                         .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
-                        .zadClickable { open = if (open == i) -1 else i }
+                        .testTag("guides_step").zadClickable { open = if (open == i) -1 else i }
                         .padding(horizontal = Pad.s16, vertical = Pad.s8),
                 ) {
                     Text(g.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.testTag("guide_open_${g.id}"))

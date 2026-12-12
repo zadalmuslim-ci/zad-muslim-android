@@ -93,7 +93,7 @@ fun CategoryTemplate(
                 showDivider = i != cats.size - 1,
             ) } }
         it == null -> Column(Modifier.fillMaxSize()) {
-            ZadTextButton(onClick = { cat = null }) { Text("رجوع") }
+            ZadTextButton(onClick = { cat = null }, Modifier.testTag(tag.ifBlank { "cat" } + "_back")) { Text("رجوع") }
             val l = itemsOf(c)
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = dockReserve())) { items(l.size, key = { i -> l[i].title }) { i -> val r = l[i]
                 ZadListRow(
@@ -103,7 +103,7 @@ fun CategoryTemplate(
                     showDivider = i != l.size - 1,
                 ) } } }
         else -> Column(Modifier.fillMaxSize().padding(Pad.s16)) {
-            ZadTextButton(onClick = { item = null }) { Text("رجوع") }
+            ZadTextButton(onClick = { item = null }, Modifier.testTag(tag.ifBlank { "cat" } + "_back_item")) { Text("رجوع") }
             Text(it.title, style = ZadStyle(ZadIdentity.Role.TITLE, d))
             Text(it.body ?: "", style = ZadStyle(ZadIdentity.Role.BODY, d))
             it.sub?.let { s -> Text(s, style = ZadStyle(ZadIdentity.Role.CAPTION, d)) }
@@ -118,6 +118,9 @@ fun CardTemplate(
     start: Int,
     d: ZadIdentity.Direction = ZadIdentity.current,
     p: ZadIdentity.Palette = zadPalette(d),
+    // 2026-12-12: بادئة تاج الصف/الزرار. القالب ده كان بيبني تاجات من `tag` وهو **مش في توقيعه**
+    // (النسخة الأولى من الدفعة كانت هتكسر الكومبايل) — الباراميتر اتضاف بدل ما الاسم يتثبّت.
+    tag: String = "",
     card: @Composable (Int) -> Unit,
 ) {
     var off by remember { mutableIntStateOf(0) }
@@ -125,7 +128,7 @@ fun CardTemplate(
     if (count <= 0) { Text("لا يوجد محتوى في هذه الشاشة", style = ZadStyle(ZadIdentity.Role.BODY, d)); return }
     Column(Modifier.fillMaxSize().padding(Pad.s16)) {
         card(((start + off) % count + count) % count)
-        ZadTextButton(onClick = { off++ }) { Text("التالي") }
+        ZadTextButton(onClick = { off++ }, Modifier.testTag(tag.ifBlank { "cat" } + "_next")) { Text("التالي") }
     }
 }
 

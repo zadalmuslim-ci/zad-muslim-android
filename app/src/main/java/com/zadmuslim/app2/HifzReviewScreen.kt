@@ -174,7 +174,7 @@ fun HifzReviewScreen() {
                         .fillMaxWidth()
                         .padding(horizontal = dpx(d.rowPadDp), vertical = dpx(ZadIdentity.space(0)))
                         .testTag("hifz_item_" + item.id)
-                        .zadClickable { selected = if (sel) null else item.id }
+                        .testTag("hifz_a").zadClickable { selected = if (sel) null else item.id }
                         .padding(vertical = dpx(ZadIdentity.space(1))),
                 ) {
                     ZadType(item.title, ZadIdentity.Role.TITLE, d, p.ink, maxLines = 2)

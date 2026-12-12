@@ -261,7 +261,7 @@ fun SurahMapScreen(surah: Int) {
                                             .zadEnter(gi)
                                             .testTag("surahmap_topic_${bi}_$ti")
                                             // القاعدة ٤: الدوسة على `src_ayah`، والحركة تسبق التنقّل بمدة التوكن.
-                                            .zadClickable {
+                                            .testTag("surahmap_open").zadClickable {
                                                 scope.launch {
                                                     delay(ZadMotion.DUR_FAST_MS.toLong())
                                                     Nav.go(
@@ -330,7 +330,7 @@ fun SurahMapScreen(surah: Int) {
                                                 fontWeight = FontWeight.Bold,
                                                 modifier = Modifier.fillMaxWidth()
                                                     .testTag("surahmap_tafsir_ref_${bi}_$ti")
-                                                    .zadClickable { Nav.go("library", 1) },
+                                                    .testTag("surahmap_library").zadClickable { Nav.go("library", 1) },
                                             )
                                         } else if (t.tafsirVerified && t.tafsirText.isNotEmpty()) {
                                             // القاعدة ٣: المعاينة معلَّمة إنها مقتطفة — مش التفسير الكامل.
@@ -341,7 +341,7 @@ fun SurahMapScreen(surah: Int) {
                                                 fontWeight = FontWeight.Bold,
                                                 modifier = Modifier.fillMaxWidth()
                                                     .testTag("surahmap_tafsir_label_${bi}_$ti")
-                                                    .zadClickable { Nav.go("library", 1) },
+                                                    .testTag("surahmap_library2").zadClickable { Nav.go("library", 1) },
                                             )
                                             Text(
                                                 t.tafsirText,

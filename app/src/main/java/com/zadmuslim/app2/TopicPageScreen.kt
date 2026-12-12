@@ -137,7 +137,7 @@ fun TopicPageScreen(surah: Int) {
                     Modifier.fillMaxWidth()
                         .padding(horizontal = dpx(ZadIdentity.space(6)), vertical = dpx(ZadIdentity.space(1)))
                         .testTag("topicpage_ayah_${a.n}")
-                        .zadClickable {
+                        .testTag("topicPage_open").zadClickable {
                             Nav.go("mushaf", zadcore.Mushaf.pageOfAyah(Data.quran, Data.pages, pg.surah, a.n))
                         },
                 ) {
@@ -492,7 +492,7 @@ fun SurahPagesScreen() {
                 Modifier.fillMaxWidth()
                     .padding(horizontal = dpx(ZadIdentity.space(6)), vertical = dpx(ZadIdentity.space(2)))
                     .testTag("surahpages_row_${s.n}")
-                    .zadClickable { Nav.go("topicPage", s.n) },
+                    .testTag("surahPages_open").zadClickable { Nav.go("topicPage", s.n) },
                 horizontalArrangement = Arrangement.spacedBy(dpx(ZadIdentity.space(2))),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

@@ -175,7 +175,7 @@ fun KhatmaScreen() {
                         d, p,
                         Modifier.fillMaxWidth().padding(horizontal = dpx(d.rowPadDp), vertical = dpx(ZadIdentity.space(1)))
                             .testTag("khatma_plan")
-                            .zadClickable { Nav.go("mushaf", todayPage) }
+                            .testTag("khatma_a").zadClickable { Nav.go("mushaf", todayPage) }
                             .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())),
                     ) {
                         ZadType("ورد النهاردة", ZadIdentity.Role.LABEL, d, p.inkMuted, tag = "khatma_portion_head")

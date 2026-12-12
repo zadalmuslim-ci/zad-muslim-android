@@ -83,7 +83,7 @@ fun NumbersVaultScreen() {
                 val r = rows[i]
                 Column(
                     Modifier.fillMaxWidth().padding(horizontal = Pad.s16, vertical = Pad.s6).testTag("numbers_row_$i")
-                        .zadClickable { q = r.value.toString() }
+                        .testTag("numbersVault_a").zadClickable { q = r.value.toString() }
                         .padding(horizontal = dpx(ScreenTokens.PAD_14_DP), vertical = dpx(ScreenTokens.PAD_10_DP)),
                 ) {
                     Text(ar(r.value) + " · " + ar(r.count) + " مرة", color = p.primary, fontSize = spx(ScreenTokens.TEXT_SMALL_SP),
@@ -97,7 +97,7 @@ fun NumbersVaultScreen() {
                 val h = shown[i]
                 Column(
                     Modifier.fillMaxWidth().padding(horizontal = Pad.s16, vertical = Pad.s6).testTag("numbers_hit_$i")
-                        .zadClickable {
+                        .testTag("numbersVault_b").zadClickable {
                             Store.setResume(h.surah, h.ayah)
                             Nav.go("surah", h.surah)
                         }

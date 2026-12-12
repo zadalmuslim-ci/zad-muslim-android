@@ -156,7 +156,7 @@ object Registry {
             SpecRegistry.of("asma"),
             SpecRegistry.of("azkar"),
             ScreenDef("duaJami", "الأدعية", { firstStr(d.dua["cats"]) }, search = ScreenSearch("dua", "الأدعية")) { 
-                CategoryTemplate((Casts.listOr(d.dua["cats"]) ?: emptyList<Any?>()).map { Row(it?.toString() ?: "") }) { c ->
+                CategoryTemplate((Casts.listOr(d.dua["cats"]) ?: emptyList<Any?>()).map { Row(it?.toString() ?: "") }, tag = "duaJami_cats") { c ->
                     duaItems.mapNotNull { Casts.mapOr(it) }.filter { it["c"] == c.title }.map { Row("${it["t"]}", "${it["b"]} ${it["n"]}", "${it["x"]}") } } },
             SpecRegistry.of("emergency"),
             ScreenDef("wisdom", "حكمة اليوم", { need("حكمة", d.ws.size) }) {
@@ -166,18 +166,18 @@ object Registry {
                     else { Text(x.text, style = MaterialTheme.typography.headlineSmall); Text(x.src, style = MaterialTheme.typography.bodyMedium) } } },
             ScreenDef("riyad", "رياض الصالحين", { firstText(d.riyad["chapters"], "title") }, search = ScreenSearch("riyad", "رياض الصالحين")) { 
                 val hs = (Casts.listOr(d.riyad["hadiths"]) ?: emptyList<Any?>()).mapNotNull { Casts.mapOr(it) }
-                CategoryTemplate((Casts.listOr(d.riyad["chapters"]) ?: emptyList<Any?>()).mapNotNull { c -> Casts.mapOr(c) }.map { c -> Row("${c["title"]}", null, "${Casts.numOr(c["id"])?.toInt() ?: 0}") }) { c ->
+                CategoryTemplate((Casts.listOr(d.riyad["chapters"]) ?: emptyList<Any?>()).mapNotNull { c -> Casts.mapOr(c) }.map { c -> Row("${c["title"]}", null, "${Casts.numOr(c["id"])?.toInt() ?: 0}") }, tag = "riyad_cats") { c ->
                     hs.filter { Casts.numOr(it["ch"])?.toInt() == Casts.numOr(c.body)?.toInt() }.map { h -> Row("${Casts.numOr(h["id"])?.toInt()}. ${(h["t"] as? String ?: "").take(60)}", null, "${h["t"]}") } } },
             SpecRegistry.of("cities"),
             SpecRegistry.of("qisas"),
-            ScreenDef("seerah", "السيرة النبوية", { firstText(d.content["seerah"], "t") }, search = ScreenSearch("seerah", "السيرة النبوية")) {  CategoryTemplate(rowsOf(d.content["seerah"]) { Row("${it["t"]}", "${it["d"]}", "${it["b"]}") }) { listOf(it) } },
-            ScreenDef("ulum", "العلوم", { firstText(d.content["ulum"], "t") }, search = ScreenSearch("ulum", "العلوم")) {  CategoryTemplate(rowsOf(d.content["ulum"]) { Row("${it["t"]}", null, "${it["b"]}") }) { listOf(it) } },
-            ScreenDef("healthy", "الصحة", { firstText(d.content["healthy"], "t") }, search = ScreenSearch("healthy", "الصحة")) {  CategoryTemplate(rowsOf(d.content["healthy"]) { Row("${it["t"]}", null, "${it["b"]}") }) { listOf(it) } },
+            ScreenDef("seerah", "السيرة النبوية", { firstText(d.content["seerah"], "t") }, search = ScreenSearch("seerah", "السيرة النبوية")) {  CategoryTemplate(rowsOf(d.content["seerah"]) { Row("${it["t"]}", "${it["d"]}", "${it["b"]}") }, tag = "seerah_cats") { listOf(it) } },
+            ScreenDef("ulum", "العلوم", { firstText(d.content["ulum"], "t") }, search = ScreenSearch("ulum", "العلوم")) {  CategoryTemplate(rowsOf(d.content["ulum"]) { Row("${it["t"]}", null, "${it["b"]}") }, tag = "ulum_cats") { listOf(it) } },
+            ScreenDef("healthy", "الصحة", { firstText(d.content["healthy"], "t") }, search = ScreenSearch("healthy", "الصحة")) {  CategoryTemplate(rowsOf(d.content["healthy"]) { Row("${it["t"]}", null, "${it["b"]}") }, tag = "healthy_cats") { listOf(it) } },
             SpecRegistry.of("sunan"),
-            ScreenDef("occasions", "المناسبات", { firstText(d.content["occasions"], "t") }, search = ScreenSearch("occasions", "المناسبات")) {  CategoryTemplate(rowsOf(d.content["occasions"]) { Row("${it["t"]}", null, "${it["b"]}") }) { listOf(it) } },
+            ScreenDef("occasions", "المناسبات", { firstText(d.content["occasions"], "t") }, search = ScreenSearch("occasions", "المناسبات")) {  CategoryTemplate(rowsOf(d.content["occasions"]) { Row("${it["t"]}", null, "${it["b"]}") }, tag = "occasions_cats") { listOf(it) } },
             ScreenDef("dalil", "دليل حياة المسلم", { "${(Casts.listOr(d.content["dalil"])?.firstOrNull() as? Map<*, *>)?.get("stage") ?: "—"}" }, search = ScreenSearch("dalil", "دليل حياة المسلم")) {
                 val st = (Casts.listOr(d.content["dalil"]) ?: emptyList<Any?>()).mapNotNull { Casts.mapOr(it) }
-                CategoryTemplate(st.map { Row("${it["stage"]}") }) { c -> ((st.firstOrNull { it["stage"] == c.title }?.get("items") as? List<*>) ?: emptyList<Any?>()).mapNotNull { Casts.mapOr(it) }.map { x -> Row("${x["t"]}", null, "${x["d"]}") } } },
+                CategoryTemplate(st.map { Row("${it["stage"]}") }, tag = "dalil_cats") { c -> ((st.firstOrNull { it["stage"] == c.title }?.get("items") as? List<*>) ?: emptyList<Any?>()).mapNotNull { Casts.mapOr(it) }.map { x -> Row("${x["t"]}", null, "${x["d"]}") } } },
             ScreenDef("surahSearch", "بحث في السور", { "1. ${quranFirst()}" }) { SurahSearch() },
             ScreenDef("juzMap", "خريطة سور الأجزاء", { need("جزء", d.juz.size) }) { JuzMap() },
             ScreenDef("qTour", "جولة المصحف", { need("صفحة", d.pages.size) }) { QTour() },
@@ -695,7 +695,7 @@ fun SkinCPreviewsGallery() {
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.fillMaxWidth()
                         .testTag("preview_" + pr.id)
-                        .zadClickable { open = pr.id }
+                        .testTag("skinPreviews_open").zadClickable { open = pr.id }
                         .padding(vertical = dpx(ZadIdentity.space(3))),
                 )
             }
@@ -705,7 +705,7 @@ fun SkinCPreviewsGallery() {
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.fillMaxWidth()
                     .testTag("preview_back")
-                    .zadClickable { open = null }
+                    .testTag("skinPreviews_back").zadClickable { open = null }
                     .padding(vertical = dpx(ZadIdentity.space(3))),
             )
             Box(Modifier.fillMaxSize().testTag("preview_body_" + cur.id)) { cur.content() }

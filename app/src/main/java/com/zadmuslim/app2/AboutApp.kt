@@ -67,7 +67,7 @@ fun AboutAppScreen(onOpen: (String) -> Unit) {
             Text(
                 label,
                 style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.fillMaxWidth().zadClickable { onOpen(id) }.padding(top = Pad.s12).testTag("aboutapp_open_" + id),
+                modifier = Modifier.fillMaxWidth().testTag("aboutApp_open").zadClickable { onOpen(id) }.padding(top = Pad.s12).testTag("aboutapp_open_" + id),
             )
         }
     }

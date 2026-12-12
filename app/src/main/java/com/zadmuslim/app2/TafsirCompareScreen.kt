@@ -71,7 +71,7 @@ fun TafsirCompareScreen() {
                     fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.BODY)),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .zadClickable { surah = i + 1 }
+                        .testTag("tafsirCompare_surah").zadClickable { surah = i + 1 }
                         .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                         .padding(horizontal = dpx(ZadIdentity.space(6)), vertical = dpx(ScreenTokens.PAD_14_DP))
                         .testTag("cmp_surah_${i + 1}")
@@ -98,7 +98,7 @@ fun TafsirCompareScreen() {
                     lineHeight = spx(ScreenTokens.CMP_BODY_LINE_SP),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .zadClickable { ayah = i + 1 }
+                        .testTag("tafsirCompare_ayah").zadClickable { ayah = i + 1 }
                         .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                         .padding(horizontal = dpx(ZadIdentity.space(6)), vertical = dpx(ZadIdentity.space(4)))
                         .testTag("cmp_ayah_${i + 1}")

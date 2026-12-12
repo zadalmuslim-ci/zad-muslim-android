@@ -44,7 +44,7 @@ fun Themes22Screen(tag: String = "themes22") {
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .zadClickable { Themes22.Chosen.select(t.name) }
+                    .testTag("themes22_pick").zadClickable { Themes22.Chosen.select(t.name) }
                     .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                     .background(Brush.verticalGradient(listOf(hex(t.bgTop), hex(t.bgBottom))))
                     .border(dpx(sh.borderDp.toFloat()), primary.copy(alpha = 0.55f), shape)

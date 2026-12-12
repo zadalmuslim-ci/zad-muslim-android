@@ -33,7 +33,7 @@ fun SurahSearch() {
         ) {
         LazyColumn(Modifier.fillMaxSize()) { items(hits.size, key = { i -> hits[i] }) { i -> val n = hits[i]; val s = Data.quran.getOrNull(n - 1) ?: return@items
             ListItem(
-                modifier = Modifier.zadFieldGlass().zadClickable { Nav.go("surah", n) }
+                modifier = Modifier.zadFieldGlass().testTag("surahSearch_field").zadClickable { Nav.go("surah", n) }
                     .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())).testTag("qsearch_hit_$n"),
                 headlineContent = { Text(ar("$n. ${s.name}")) },
                 supportingContent = { Text(ar("${s.type} • ${s.total}")) }) } }
