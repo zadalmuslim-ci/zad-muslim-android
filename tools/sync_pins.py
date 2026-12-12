@@ -344,9 +344,13 @@ if __name__ == '__main__':
     # 2026-12-11 (الأب): `sync_pins` بيكتب Integrity.FILES من الشجرة، وفيه مسارات بتتكرر
     # (٣٠٩ صف مقابل ٢٠٧ مسار فريد) — والتكرار بيخلي نص البصمات ميتة. `pin_sync` هو اللي
     # بيضمن إن كل مسار مرة واحدة وبصمته من القرص، فبيتشغّل بعد الكتابة مباشرة.
-    try:
-        import pin_sync
-        pin_sync.main(['pin_sync', ROOT])
-    except BaseException as e:
-        print('pin_sync: ' + str(e)[:80])
+    # 2026-12-12: `--check` كان بيكتب. pin_sync بينده بعد main() من غير شرط، فـ`--check` كان بيصلّح
+    # الشجرة ويسيبها متسخة بدل ما يبلّغ. مقيس: `--check` على c0e804f عدّل Integrity.kt (v7_names.tsv
+    # 02f472ec/44803 → b8879d48/46205) ورجّع rc=1 في نفس اللحظة. الفحص ما بيكتبش.
+    if '--check' not in sys.argv and '--check-fast' not in sys.argv:
+        try:
+            import pin_sync
+            pin_sync.main(['pin_sync', ROOT])
+        except BaseException as e:
+            print('pin_sync: ' + str(e)[:80])
     sys.exit(_rc)

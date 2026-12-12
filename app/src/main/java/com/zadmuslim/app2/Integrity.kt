@@ -32,7 +32,7 @@ object Integrity {
         "content1.js" to Pair("099d9c1b22cb33a4891c8d8cf945e8a0bcd617f29fd2179861d00510f291c26c", 34462L),
         "content2.js" to Pair("83e817c282b9111ac8ae8a5c03d80bb4c54a4fff18846428248712660e3e5acb", 22740L),
         "content3.js" to Pair("50803d271a06635902390bfe9e9a9f44a8f014d6ca731c2627a07bfc30e22559", 37575L),
-        "content_manifest.txt" to Pair("8d9b88734a6244eb1aa4f061e0ec80c8d2f8516ebc7ec85171c2fbbe60e8aec9", 106467L),
+        "content_manifest.txt" to Pair("596a20c62c981c71a50bfe320d4bbe7cfbc1bb0b69d953b50a3ce6caa7d72d8d", 106382L),
         "data/HADITH_LICENSE.txt" to Pair("d86686f7718c9fe81ee40111c39dfdeb812aae216143b178071cbe4a4fe9ad9a", 3814L),
         "data/content-lines.json" to Pair("921639486f230dd39a06925a9ea0a4e3c91c7fb657122b38447ba49cc0217ee1", 6534L),
         "data/dropped_empty.tsv" to Pair("68d4345a5c13138c6df2726b72761e62bfc77be05a4f2d7c7f0e0ca87c88646e", 2331L),
@@ -114,7 +114,7 @@ object Integrity {
         "riyad.js" to Pair("e9a2e4e9b00d352bbf373a4f4e95597b60bac00c7b8e6a0f1b78866d1568579d", 1500829L),
         "screens_snap.json" to Pair("c3115de18dedf4bc889a6539768fcf995f78f1a03ac4ff52b52611796b26ff23", 93636L),
         "topic_index.js" to Pair("9a51fdcc6ae6ee3144de686270ba44d1682466ce16380cf14bb94667c5f48112", 260236L),
-        "v7_names.tsv" to Pair("02f472ecdf313f2de5f95da2b863866c937b85e164d05122e52c17efecddeb43", 44803L),
+        "v7_names.tsv" to Pair("b8879d48805243f67c8dc87cb6ddf0c6912f620961f01bcf548e3967bbdd0d84", 46205L),
         "wisdom.js" to Pair("e7d06fdfce83c74f9809f1ef23e3103e39059d62b18649eaa264de83fe6ea778", 1481L),
         "world_map.js" to Pair("31fa5888fa8d93910f08aec92f74bf9dfb92b70d8c965f9d665e57bd53291649", 167749L),
     )

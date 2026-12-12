@@ -20,6 +20,7 @@ KNOWN = {
     "Packs.kt":             ("PLAINTEXT-DATA",  "pin لملف الحزمة"),
     "CorpusImport.kt":      ("PLAINTEXT-DATA",  "corpus stamp موقَّع HMAC"),
     "Security.kt":          ("MIXED",           "state.seq/keys.enc/ledger مشفّرة · SafeMode + HmacManifest نص صريح"),
+    "ZsiIndex.kt":          ("PLAINTEXT-DATA",  "oi_search.idx: فهرس البحث المشحون في الـAPK مفكوك من gzip إلى filesDir (ZsiIndex.kt:29 BYTES ثابت · :65 يتحقق من الحجم) — مشتق من أصل للقراءة فقط، صفر محتوى مستخدم"),
 }
 
 def scan(tree):
