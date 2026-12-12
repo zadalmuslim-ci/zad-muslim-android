@@ -124,7 +124,7 @@ fun ZadKnowledgeMap(
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(dpx(DesignTokens.KNOWLEDGE_BOARD_W_DP))
+                .height(dpx(DesignTokens.KNOWLEDGE_BOARD_H_DP))
                 .background(p.raised, zadShape(d, 18))
                 .border(dpx(DesignTokens.HAIRLINE_DP), p.border, zadShape(d, 18))
                 // القص ضروري: التكبير بيبعت الرسم بره حدود الكارت (شوفته في رندر ×٣ قبل الإصلاح).
