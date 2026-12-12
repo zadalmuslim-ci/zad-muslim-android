@@ -10,7 +10,7 @@ ba11184b2763d6e419eb2ea2c69551acfd16b49c7da7103f4bc3efebb5dca35e  ./.github/work
 52774e1a4dbc8387773133412766666d506f9eb6fc8bffa110d4de75fdb51586  ./.github/workflows/mushaf-pack.yml
 e549c6aeb0781bac6e83407a8060dfd23f9b0e842d81155a3763285bf264dccd  ./.github/workflows/release-size.yml
 f05eb50db2388afd6ee258911a31450c0f794201202b698d87a1f64498942953  ./.github/workflows/search-index.yml
-96861c7c4351ecca23671b50a49ded24b267f3ddf83d4a1c2e49c2f162449a48  ./.github/workflows/single-test.yml
+5c36757b0bbca2d3a9ad23bdad23d071d8057384e03c72c199e0830a3fa73714  ./.github/workflows/single-test.yml
 48efbcf82b2307ecb5f3a836e2d7c812dc21e6db571a7de6ea3c23889bd2eaa7  ./.github/workflows/spell-report.yml
 c8e27119caf527c910b86239f0a8b2fca756c4a0802643a51bb0eea94b6b9ade  ./.github/workflows/ui-audit.yml
 aff2b97c80f42fd723bb47343fbb196e72ee1b86ba8e41c5bdf0d4cc2b348999  ./.github/workflows/verify.yml
@@ -1640,8 +1640,8 @@ b770a24efecab3e6beda538a51e70f00f36acf35aafe6bea4bb593e7a8fee5e6  ./app/src/test
 8a81477f3c902fce589a241dbb6b3c9a96fe7e196f9b02b6b79afbc0c2d8dd89  ./app/src/test/java/com/zadmuslim/app2/NavShapeTest.kt
 37688d84e0d8bf5671e09dce882772f1aaa3b635aa87d36536fb726d64c7fa3f  ./app/src/test/java/com/zadmuslim/app2/NavTargetsTest.kt
 454daeb77696e94eae57d929788a1da2c21fba64be79e6e819c3ab0956096523  ./app/src/test/java/com/zadmuslim/app2/NotificationGateTest.kt
-56c3bf0fcc2e10c4317aba845a8acbbed101f454548ca295a64e036093466279  ./app/src/test/java/com/zadmuslim/app2/NotifyDeniedLineTest.kt
-1fe071907964399958f1236db0c90c9d14f64bc26b32347202d2f11f2e6717ca  ./app/src/test/java/com/zadmuslim/app2/NotifyPathsTest.kt
+d2f7a7ef09958062f30dab30c8183faf0f79dee9a759360d247732c3481a8df2  ./app/src/test/java/com/zadmuslim/app2/NotifyDeniedLineTest.kt
+a44191d4256f189fffd554cdb840ef3afb0933b63f4f94d8531f75229679dcd2  ./app/src/test/java/com/zadmuslim/app2/NotifyPathsTest.kt
 af9b1438cfd09d282078e7f8ce93d339f608a08973937080d1803928cf0c9374  ./app/src/test/java/com/zadmuslim/app2/NotifyStateTest.kt
 d41c98cbee95813b7d953b00bd12f011a2eec954043d019e80fdfb740e85fbd0  ./app/src/test/java/com/zadmuslim/app2/NumbersProbeTest.kt
 aad15b60b7f7485a7cabfe1379f8d01515aefa370cedd105e2b46bae0f91c420  ./app/src/test/java/com/zadmuslim/app2/OiBooksAssetTest.kt
@@ -2060,7 +2060,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-9d3149629f205952bd6d075c04ba9481db17efe4c8923cd29c1210d1136842f6  ./docs/NUMBERS.md
+a15472aeebc9d548fe6ac592bd3585409b572227334d606c90a49b5ec3a5eca5  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 822e5f51d3a2e53e85ca30e806442ad01e6103d678038a0e78d2328b5dd7b6b5  ./docs/SEARCH.md
@@ -2152,6 +2152,7 @@ b934baa0fb14e4d27bc181217cb8bf2bfd90682fe8e82607df120bae4e07e110  ./tools/SCREEN
 24bfff87a3fabb62efd54eaf78becce9a4bf948ad8e3fe8159b47324dd0bbdbc  ./tools/SEARCH_LIMITS.md
 1e164063746dfd1c11e66775a100ed7a6561b72df4b00a8f05c7d8777d72ac05  ./tools/SECTIONS_DEBT.tsv
 48933963c58f989b6fec1ee4e9265b9d1bc621b47b0ebde6dcf68badaca888b1  ./tools/SILENT_PATHS.tsv
+f5fddef10d278263aec27ab34fefe1cf5ba3cac34a9e4198a1feba34f5fadc26  ./tools/SOURCES_URLS.tsv
 2b840aed8e3f6dcc933e62677dd5c0f2a9ea8b2e18a1317fb4b5dadd9421c8e4  ./tools/SOURCE_MATCH_STANDARD.md
 4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865  ./tools/SPEC_BASELINE.txt
 98b1664d48561119b24b147c2cb6befb8faab1a79baa49562189ddb1c979d004  ./tools/SPELLING_EXCEPTIONS.tsv
@@ -2206,7 +2207,7 @@ c068a81b0a045f3c97f769b356ba234e6202722e174b6ca469efd723066818f8  ./tools/catalo
 c287f152d60221387e1f1161ad1690e69a229645d93fe3728c272f33f9b0310c  ./tools/check_surah_titles.py
 3a5893e38dc938ab0e49a9bb02e74520d4cfd6e0087d7ef7e79f83bd77bfd774  ./tools/ci_guard_exclude.py
 c7b0212fe205ae587b92dd6bb16b46dfb2a29618ab9e224a13326e0a3df91e21  ./tools/ci_guard_triggers.py
-d2ad8a3c86834063e1a4b1372b7e5f1a318d74fc0f824cf97bb3476d8dfb0128  ./tools/ci_summary.py
+f4d031d88ea1f32c6ad93d930ab102b41700f570c8fbe6fc96b1e4187ad73abd  ./tools/ci_summary.py
 e42aa5b23afd1c00f385d078ac53aac597466e2dd773664dfb82e0625ce94a31  ./tools/close_stage.sh
 56c95da993eb97234118a179e12bc6de00f1960515024dbdcaf221f4ad2d7627  ./tools/comment-sensitive-tests.tsv
 01db1af647e2641f1ecbd9ad42dfa9160d50db5f05fe7fafb059f129bc8fa64d  ./tools/comment-sensitive-verdicts.tsv
@@ -2223,6 +2224,7 @@ a3129efb513f4013d05321f24ff5bdcb359829d57d03283d0032f153e0b8ed6e  ./tools/corpus
 d6e3ef4e8cd68de0393bd7c54803598d7896d4b1de9092f13e631c5cdd308685  ./tools/corpus_lz.py
 2b9f78105032d1c03dec8023f969b0f88d8c6f21836f2f995c581093e811551e  ./tools/corpus_pack.manifest
 f8224db5924f0c3b3d2241755f375e7bb819b2394deee2d2617a828ad4e4e79d  ./tools/corpus_patch.py
+b5e02f1c12386a22f7a4a7fd8848e79c64afed0e5be4fa66479a65d1590b5aad  ./tools/corpus_src_v1.py
 982ff24a0c4ad1106ea677a7f7e675a734b4785d5ae2d1ee180c1f55c4cf9ac2  ./tools/design_v2_gate.py
 0438eaf0b8799d62572ba66070b95879cc05f5eb6e65bfba420855aa315671b8  ./tools/diffdir.py
 ddcd556a287edb32f6f413ceafa074631da57c2f3bc42b53e173201b8b333bc9  ./tools/digits_baseline.txt
@@ -2470,7 +2472,7 @@ daf9c01c0114a2ee2936a176841fbdbc57fe69851b0e809355c1b4f85eef8964  ./tools/tashke
 f6cba67772ac2d95ea3a69b45da10ffb0becb00447bf4c45421bef6b5e28b67a  ./tools/topic_verdicts.tsv
 42cd2d1309a7d70e9b528d3550bdc5c2fb7af40c65d42969951d0a25aab18d3c  ./tools/topics_build.py
 89449d7918e5a7f9a2c00e74b31820caed425c224c76e990bc7b5bb33ae420b2  ./tools/ui_audit.py
-03844ba90e032b3ef1cb6aa60ee0de2173736e5e6c3e207e9b80e0d519c208ea  ./tools/ui_pins.json
+f047e9b47bb7119aec7f506f72269c424447894129c984b3b9afc362eb08a82e  ./tools/ui_pins.json
 8c7d479fb0f097b8973042685b4e11b1569875bc7ea23f742e27789e69d0300b  ./tools/unref_analyse.py
 2902b2fc678c3ea606ea231e63c7b6a7f07b7c5f06f0c504b6dbd7cf2465332f  ./tools/unref_integrity.py
 1b77d833edce1abde4988c4c3f45fac23f178d4dda4de429d43716556509eeda  ./tools/v17_accepted_all_drops.txt

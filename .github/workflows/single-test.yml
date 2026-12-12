@@ -74,6 +74,7 @@ jobs:
 
       # 2026-12-12: التجربة كانت بتضيّع ٣٧ ثانية عشان تعرف إن الكود مش بيترجم. الكومبايل سطر واحد.
       - name: Compile the app first
+        id: compile
         run: |
           set -o pipefail
           if ! gradle :app:compileDebugKotlin :app:compileDebugUnitTestKotlin --no-daemon 2>&1 | tee compile.log; then
@@ -87,6 +88,7 @@ jobs:
       # وGradle بيرجّع **نجاح** لو `--tests` ما طابقش أي كلاس ⇒ الرن يبان أخضر وهو شغّل صفر تست.
       # الحارس وقت التشغيل: صفر ملف JUnit XML ⇒ فشل، مع طباعة الرقم صريحًا.
       - name: Run the one test
+        id: runtest
         run: |
           set -o pipefail
           gradle :app:testDebugUnitTest --tests "${{ github.event.inputs.filter }}" --no-daemon 2>&1 | tail -200
@@ -107,8 +109,19 @@ jobs:
         run: |
           set -o pipefail
           ls -l app/build/test-results/testDebugUnitTest/ || echo "NO XML DIR: app/build/test-results/testDebugUnitTest مش موجود"
-          # 2026-12-12: الـ`|| true` هنا على ملخص مش على حكم — الحكم بقى في الخطوة اللي فوق.
-          python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest --expected-from app/src/test --compile ok || true
+          # 2026-12-12 (قرار main): الـ`|| true` هنا على ملخص مش على حكم — الحكم في خطوة ١١.
+          # بس «الحكم في خطوة ١١» كانت ثقة مش حارس: لو ١١ اتخطّت لأي سبب، مفيش حكم خالص والـjob
+          # بيقدر يعدّي بصفر تست. فالخطوة دي بتفشل بنفسها لو خطوة التست ما خلّصتش بنجاح.
+          # و`--compile` بقى من outcome خطوة الكومبايل مش من كلمة ثابتة، و`--compile-targets` ممرَّر
+          # عشان الملخص ما يطبعش `targets=UNKNOWN` على حاجة إحنا عارفينها.
+          python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest \
+            --expected-from app/src/test \
+            --compile "$([ "${{ steps.compile.outcome }}" = success ] && echo ok || echo fail)" \
+            --compile-targets "compileDebugKotlin,compileDebugUnitTestKotlin" || true
+          if [ "${{ steps.runtest.outcome }}" != "success" ]; then
+            echo "::error::خطوة التست ما نجحتش (outcome=${{ steps.runtest.outcome }}) — مفيش نتيجة تست، ومفيش XML يتحسب."
+            exit 1
+          fi
       - name: Keep the XML
         if: always()
         uses: actions/upload-artifact@v4

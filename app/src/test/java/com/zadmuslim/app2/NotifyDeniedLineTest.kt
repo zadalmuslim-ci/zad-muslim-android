@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.Lifecycle
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -41,7 +42,7 @@ class NotifyDeniedLineTest {
     private fun content() = rule.setContent { MaterialTheme { NotifyDeniedLine() } }
 
     @Test fun deniedShowsThePermissionByNameTheLossAndBothButtons() {
-        shadowOf(app).denyPermissions(NotificationGate.PERMISSION)
+        shadowOf(RuntimeEnvironment.getApplication()).denyPermissions(NotificationGate.PERMISSION)
         content()
         rule.waitForIdle()
         rule.onNodeWithTag("notify_denied_line").assertExists()
@@ -55,7 +56,7 @@ class NotifyDeniedLineTest {
 
     /** مسار إعادة الطلب شغّال: الزرار بيبعت طلب الإذن الحقيقي للنظام، مش بيودّي على الإعدادات وبس. */
     @Test fun theAllowButtonAsksTheSystemForThePermission() {
-        shadowOf(app).denyPermissions(NotificationGate.PERMISSION)
+        shadowOf(RuntimeEnvironment.getApplication()).denyPermissions(NotificationGate.PERMISSION)
         val asked = ArrayList<String>()
         NotificationGate.onRequestForTest = { asked.add(it) }
         try {
@@ -69,7 +70,7 @@ class NotifyDeniedLineTest {
     }
 
     @Test fun grantedShowsNoLine() {
-        shadowOf(app).grantPermissions(NotificationGate.PERMISSION)
+        shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(NotificationGate.PERMISSION)
         content()
         rule.waitForIdle()
         assertEquals(
@@ -81,11 +82,11 @@ class NotifyDeniedLineTest {
 
     /** الشرط الحقيقي: السطر بيختفي أول ما الإذن يرجع، والشاشة شغّالة — من غير إعادة تشغيل. */
     @Test fun lineDisappearsWhenThePermissionComesBack() {
-        shadowOf(app).denyPermissions(NotificationGate.PERMISSION)
+        shadowOf(RuntimeEnvironment.getApplication()).denyPermissions(NotificationGate.PERMISSION)
         content()
         rule.waitForIdle()
         rule.onNodeWithTag("notify_denied_line").assertExists()
-        shadowOf(app).grantPermissions(NotificationGate.PERMISSION)
+        shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(NotificationGate.PERMISSION)
         // المستخدم رجع من إعدادات النظام: ON_RESUME ⇒ الحالة بتتقرا تاني ⇒ السطر بيختفي.
         rule.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
         rule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
@@ -94,6 +95,23 @@ class NotifyDeniedLineTest {
             "الإذن رجع ⇒ السطر لازم يختفي بلا إعادة تشغيل",
             0,
             rule.onAllNodesWithTag("notify_denied_line").fetchSemanticsNodes().size,
+        )
+    }
+
+    /**
+     * السلسلة كاملة، مش الطرفين لوحدهم: مسار **حقيقي** بيتبعت والإذن مقفول (الأذان) ⇒ السطر بيسمّي
+     * الأذان بالعربي. ده اللي بيثبت إن المستخدم بيشوف **إيه** اللي ضاع، مش بس إن في سطر.
+     */
+    @Test fun aRealSilencedAdhanIsNamedOnTheLine() {
+        shadowOf(RuntimeEnvironment.getApplication()).denyPermissions(NotificationGate.PERMISSION)
+        PrayerAlarms.notifyPrayer(app, "fajr", PrayerSettings.DEFAULT_VOICE)
+        content()
+        rule.waitForIdle()
+        rule.onNodeWithTag("notify_denied_silenced").assertExists()
+        rule.onNodeWithText(NotifySilence.line(), substring = true).assertExists()
+        assertTrue(
+            "السطر لازم يسمّي الأذان: " + NotifySilence.line(),
+            NotifySilence.line().contains(NotifyPaths.label(NotifyPaths.ADHAN)),
         )
     }
 }
