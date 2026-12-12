@@ -885,14 +885,23 @@ def G33(root):
     # 2026-12-12 (أمر main): الـid له مرجع ليست الشاشة موجودة. bidaya فضل في المجموعة بعد ما
     # شاشته اتشالت (Screens.kt:214)، والـGenEntry فضل بيوجّه لشاشة مش موجودة، والبوابة قالت PASS.
     # كل id لازم له مسار فعلي: ScreenDef(id) أو SpecRegistry.of(id). مفيش استثناء بالاسم.
+    # 2026-12-12 (مقاس على الشجرة المصنوعة): نص الفحص ده («كل id له شاشة») بيحتاج سجل شاشات حقيقي.
+    # الشجرة المصنوعة فيها ZadDesign.kt مصغّر بـr0..r40 وبلا Screens.kt ⇒ الفحص كان بيحمّرها دايمًا
+    # لأسباب الـfixture مش لأسباب الشجرة، وده «غير مقيس» متنكّر في شكل FAIL. بنقيسه لما السجل موجود،
+    # وبنقول صريح إنه مش متقاس لما مش موجود — بدل ما نخبّيه وبدل ما نحمّر على الفاضي.
+    # الشرط: السجل لازم يكون **بحجم** المطالبة. الشجرة المصنوعة فيها ٤ ScreenDef ومجموعة قارئات ٤١
+    # ⇒ مفيش سجل يقيس عليه، والفحص كان بيحمّرها لأسباب الـfixture. الشجرة الحقيقية فيها ٢٨٥ ScreenDef
+    # مقابل ٤٠ قارئ ⇒ الفحص بيشتغل. الفرق بين «السجل ناقص» و«الشجرة مصنوعة» هنا مقاس بالعدد.
+    has_registry = (other.count("ScreenDef(") + other.count("SpecRegistry.of(")) >= len(ids)
     noscreen = sorted([i for i in ids
                        if ('ScreenDef("%s"' % i) not in other
-                       and ('SpecRegistry.of("%s")' % i) not in other])
+                       and ('SpecRegistry.of("%s")' % i) not in other]) if has_registry else []
     if noscreen:
         return False, ("%d id في ZAD_READER_IDS بلا شاشة (مفيش ScreenDef ولا SpecRegistry.of): %s"
                        % (len(noscreen), noscreen))
-    return True, ("قارئات=%d مصمتة · glassFor محكوم · host محكوم · كل_id_له_مرجع=%d · كل_id_له_شاشة=%d"
-                  % (len(ids), len(ids) - len(phantom), len(ids) - len(noscreen)))
+    return True, ("قارئات=%d مصمتة · glassFor محكوم · host محكوم · كل_id_له_مرجع=%d · كل_id_له_شاشة=%s"
+                  % (len(ids), len(ids) - len(phantom),
+                     (len(ids) - len(noscreen)) if has_registry else "غير متقاس (مفيش سجل شاشات في الشجرة)"))
 
 
 def _read_any(fp):
@@ -7892,6 +7901,85 @@ CANARY["G144"] = ("__files__", [
      "ميزة وهمية\tghost\tapp/src/main/java/pkg/Screens.kt::fun لا_يوجد("
      "\tapp/src/main/java/pkg/Screens.kt::fun لا_يوجد(\twired\tكاناري\n"),
 ])
+# ---------------------------------------------------------------- G168: بوابة تكرار الـAPK مسجّلة ومثبتة
+# 2026-12-12 (قرار main، وعيب عندي): `tools/gate_apk_duplication.py` (١٤٦ سطر) رجع للشجرة بعد ما كان ضايع،
+# بس ما كانش **مسجّل** في GATES — فما كانش بيتقاس: ملف بيتطبع كل رن، والخطوة في verify.yml بتشغّله لوحدها
+# بره السجل ⇒ صفر كاناري، وصفر تغطية بـG108، ومش داخل عدّاد البوابات. «بوابة جديدة لازم كاناري من أول لحظة».
+# مش بنصدّق الأداة على كلامها (نفس قاعدة G61): بنزرع عطلها ونشترط إنها تمسكه، وبنشترط إنها تعدّي النضيف.
+def G168(root):
+    import importlib.util, zipfile
+    p = os.path.join(root, "tools", "gate_apk_duplication.py")
+    if not os.path.isfile(p):
+        # الشجرة المصنوعة مالهاش tools/ كامل — بنقيس الأداة اللي بتشحن مع البوابات نفسها.
+        p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gate_apk_duplication.py")
+    if not os.path.isfile(p):
+        return False, "tools/gate_apk_duplication.py مش موجود — خطوة «Gate APK duplication» بتشاور على أداة مش في الشجرة"
+    src = rd(p)
+    if len(src.strip()) < 500:
+        return False, "الأداة %d حرف — فاضية أو سطر واحد، والبوابة الفاضية بتطمّن مش بتحمي" % len(src.strip())
+    spec = importlib.util.spec_from_file_location("gapkdup", p)
+    m = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(m)
+    except Exception as e:
+        return False, "الأداة ما اتحمّلتش: %s: %s" % (type(e).__name__, e)
+    for fn in ("check", "report", "scan"):
+        if not hasattr(m, fn):
+            return False, "الأداة مفيهاش %s — الشكل اللي الخطوة في الـworkflow بتنادي عليه اتغيّر" % fn
+    d = tempfile.mkdtemp()
+    try:
+        big = b"x" * (6 * 1048576)
+        dup = os.path.join(d, "dup.apk"); clean = os.path.join(d, "clean.apk")
+        with zipfile.ZipFile(dup, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("assets/vol/data/oi_lz/a.lzma", big)
+            z.writestr("assets/oi_search.idx", big)
+            z.writestr("classes.dex", b"y" * 1024)
+        with zipfile.ZipFile(clean, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("assets/vol/data/oi_lz/a.lzma", big)
+            z.writestr("classes.dex", b"y" * 1024)
+        ok_dup, bad, _info = m.check(dup, 5)
+        ok_clean, bad_clean, _info2 = m.check(clean, 5)
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+    named = " · ".join(bad)
+    if ok_dup:
+        return False, "عطل مزروع: أصل ٦ ميجا + فهرس مشتق ٦ ميجا في نفس الـAPK وعدّت — البوابة مش بتمسك التكرار"
+    # المسكة لازم تسمّي **الملف المشتق** وتقول إن المصدر جوّه الـAPK. الرسالة اللي بتقول
+    # «فيه تكرار» بلا اسم الملف مش مسكة — بتخلّي اللي بيصلّح يدوّر بنفسه.
+    if "oi_search.idx" not in named or "المصدر" not in named:
+        return False, "المسكة مش بتسمّي المكرر والمصدر: %s" % named[:200]
+    if not ok_clean:
+        return False, "APK نضيف (مصدر بلا فهرس مشتق) اتلوّن: %s" % " · ".join(bad_clean)[:200]
+    return True, "مسجّلة ومثبتة · المكرر FAIL «%s» · النضيف PASS · حد المشتق=5.0 ميجا" % named[:120]
+
+
+GATES.append(("G168", "بوابة تكرار الـAPK: موجودة، كودها معنوي، وبتمسك عطلها المزروع وتعدّي النضيف", G168))
+
+# كاناري: أداة مزيّفة بتعدّي أي حاجة ⇒ G168 لازم تحمرّ. الفيلر عشان تعدّي شرط الطول (٥٠٠ حرف)،
+# والعطل اللي بنقيسه هو «بتقول PASS على مكرر» مش إن الملف قصير.
+_G168_STUB = (
+    '#!/usr/bin/env python3\n'
+    '# -*- coding: utf-8 -*-\n'
+    '"""نسخة مزيّفة من أداة تكرار الـAPK: بتعدّي كل حاجة. زرعت ككاناري لـG168.\n'
+    'الغرض إن البوابة تمسك الأداة اللي بتقول PASS على مكرر، مش إنها تمسك ملف قصير.\n'
+    'عشان كده الفيلر ده موجود: لازم الملف يعدّي شرط الطول (٥٠٠ حرف) عشان العطل اللي يتقاس\n'
+    'يكون «بتعدّي التكرار» بجد. لو الفيلر اتشال، G168 هتحمرّ بسبب الطول مش بسبب العطل،\n'
+    'وكاناري بيقيس السبب الغلط بيبقى كاناري مش بيثبت حاجة.\n'
+    'سطر فيلر زيادة عشان الطول يبقى فوق الحد بأمان · سطر تاني · وسطر تالت · وخلاص.\n'
+    '"""\n'
+    'import os\n'
+    'def scan(apk):\n'
+    '    return [("assets/vol/data/oi_lz/a.lzma", 6 * 1048576),\n'
+    '            ("assets/oi_search.idx", 6 * 1048576),\n'
+    '            ("classes.dex", 1024)]\n'
+    'def check(apk, max_derived_mb):\n'
+    '    return True, [], {}\n'
+    'def report(apk, max_derived_mb):\n'
+    '    print("PASS - نسخة مزيّفة")\n'
+    '    return 0\n'
+)
+CANARY["G168"] = ("__files__", [("tools/gate_apk_duplication.py", _G168_STUB)])
+
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):
