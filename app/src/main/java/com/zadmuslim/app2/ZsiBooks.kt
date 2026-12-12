@@ -3,6 +3,7 @@ package com.zadmuslim.app2
 
 import zadcore.LibSearch
 import zadcore.ZsiDocs
+import zadcore.DisplayText
 
 /**
  * تحويل مفتاح الفهرس (`olr5`) + رقم القسم (`ordinal`) إلى كتاب في المكتبة + جزئه + نص القسم.
@@ -207,7 +208,7 @@ object ZsiBooks {
         val e = entry(key) ?: return null
         val pairs = ArrayList<Pair<String, String>>(e.parts.size)
         for (s in e.parts) pairs.add(Pair(s.title, s.text))
-        return try { ZsiDocs.pick(key, ordinal, pairs) } catch (t: Throwable) { null }
+        return try { ZsiDocs.pick(key, ordinal, pairs)?.map { DisplayText.of(it) } } catch (t: Throwable) { null }
     }
 
     /** [LibSearch.Doc] جاهز للفتح — نفس الشكل اللي [zadcore.LibFastRows] بيطلبه. */

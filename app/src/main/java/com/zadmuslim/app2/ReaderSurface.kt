@@ -1,5 +1,6 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
+import zadcore.DisplayText
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -101,7 +102,7 @@ fun BookReaderSurface(paras: List<String>, bookKey: String, source: String, tag:
     )
     // البحث بيفلتر الفقرات بنفس مطبِّع شاشة الأرشيف، والنص المعروض ما بيتغيّرش.
     val hits = remember(bookKey, q) { if (q.isBlank()) null else SnapReader.hits(paras, q) }
-    val body = remember(bookKey, q) { hits?.map { i -> paras[i] } ?: paras }
+    val body = remember(bookKey, q) { (hits?.map { i -> paras[i] } ?: paras).map { DisplayText.of(it) } }
     // القراءة المزدوجة: نصّان لنفس الكتاب، كل جزء بحالة تمرير مستقلة.
     val half = (body.size + 1) / 2
     val listL = rememberLazyListState()

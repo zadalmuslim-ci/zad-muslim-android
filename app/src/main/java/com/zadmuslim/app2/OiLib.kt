@@ -1,4 +1,5 @@
 package com.zadmuslim.app2
+import zadcore.DisplayText
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -180,10 +181,9 @@ object Oi {
     /** مراسي `ms01`…`ms172` جوّه متن السير: مش في ملف المصدر ولا ليها حواشي، فهي علامات معلّقة
      *  بتظهر للمستخدم نصًا («أحداثms01سيرة»). بتتشال وتتحول لمسافة، لأنها كانت فاصل كلمة،
      *  وبعدها المسافات المزدوجة بتتوحّد. مقتصرة على السير: أي كتاب تاني مش متأثر. */
-    private val MS_ANCHOR = Regex("ms\\d+")
-    fun stripAnchors(text: String): String =
-        if (!text.contains("ms")) text
-        else MS_ANCHOR.replace(text, " ").replace(Regex(" {2,}"), " ")
+    // 2026-12-12: نسخة واحدة من الفلتر. `MS_ANCHOR` كان تطبيق تاني لنفس القاعدة، فبقى التفويض
+    // على `DisplayText.of` (core) — مصدر واحد يعدّل، والسلوك نفسه لأن القاعدة انتقلت هناك بالحرف.
+    fun stripAnchors(text: String): String = DisplayText.of(text)
 
     /** الأقسام كما تُعرض: كل نص يعدّي تفكيك وسوم ويكي مصدر (Markers). */
     fun sections(book: OiBook, volId: Int): List<BookSection>? =

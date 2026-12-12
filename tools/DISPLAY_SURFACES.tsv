@@ -1,0 +1,10 @@
+# ملف	نص لازم يتكرر	أقل عدد	ليه
+core/src/main/kotlin/zadcore/DisplayText.kt	fun of(	1	قاعدة الفلتر نفسها
+core/src/main/kotlin/zadcore/DisplayText.kt	ms[0-9]+	1	علامة الصفحات
+core/src/main/kotlin/zadcore/DisplayText.kt	BIO_MAN	2	علامة المدخل + الشكل العاري
+app/src/main/java/com/zadmuslim/app2/AppText.kt	DisplayText.of(	2	الرسم: String وAnnotatedString
+app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	DisplayText.of(	1	القارئ المولّد: نسخ ومشاركة واقتباس
+app/src/main/java/com/zadmuslim/app2/ZsiBooks.kt	DisplayText.of(	1	فتح القسم من فهرس البحث
+app/src/main/java/com/zadmuslim/app2/ReaderSurface.kt	DisplayText.of(	1	الاقتباس والتلاوة الصوتية
+app/src/main/java/com/zadmuslim/app2/CorpusSearchIndex.kt	DisplayText.of(	2	المقتطف وموضع الفقرة
+core/src/main/kotlin/zadcore/search/CorpusSearch.kt	DisplayText.of(	1	مقتطف محرّك البحث

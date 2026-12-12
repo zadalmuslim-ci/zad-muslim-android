@@ -1,5 +1,6 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
+import zadcore.DisplayText
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -324,7 +325,7 @@ object CorpusSearchIndex {
             var bi = keys.indexOf(r.bookKey)
             if (bi < 0) { keys.add(r.bookKey); names.add(ZsiBooks.name(r.bookKey)); bi = keys.size - 1 }
             val text = ZsiBooks.lines(r.bookKey, r.ordinal)?.firstOrNull()
-            val body = text ?: r.snippet
+            val body = DisplayText.of(text ?: r.snippet)
             val sn = Snippet.of(body, terms)
             // 2026-12-12: نتيجة جوّه حاشية محقق مش نتيجة. الفهرس المشحون فيه الحواشي خلاص، فالفلترة
             // وقت النتيجة، و**بتتعدّ**: المستخدم بيشوف «اتشال ٧ نتايج جوّه حواشي المحقق» مش ٤٣ كأنهم كل حاجة.
@@ -401,7 +402,7 @@ object CorpusSearchIndex {
         val s = slots.getOrNull(doc)
         if (s != null) return ZsiBooks.lines(s.key, s.ordinal)
         val sec = sectionAt(doc) ?: return null
-        return sec.text.split("\n")
+        return sec.text.split("\n").map { DisplayText.of(it) }
     }
 
     /** الفصل اللي فيه الفقرة، من الحزمة (بذاكرة ٦ أجزاء) — للمسار البديل. */

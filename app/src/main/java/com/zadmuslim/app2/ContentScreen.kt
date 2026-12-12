@@ -2,6 +2,7 @@ package com.zadmuslim.app2
 
 import android.content.ClipData
 import android.content.ClipboardManager
+import zadcore.DisplayText
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.background
@@ -47,7 +48,7 @@ object SnapReader {
     fun lines(id: String): List<String> = Guard.safe("snap-lines:$id", listOf(FALLBACK)) {
         val e = Jx.map(Snaps.map[id]) ?: return@safe fallback(id, "no entry")
         val l = Jx.strings(e["l"]) ?: return@safe fallback(id, "no lines")
-        if (l.isEmpty()) fallback(id, "empty lines") else l
+        if (l.isEmpty()) fallback(id, "empty lines") else l.map { DisplayText.of(it) }
     }
 
     /** The screen shows the fallback line instead of content: say why in the log, so a device report names the cause. */
