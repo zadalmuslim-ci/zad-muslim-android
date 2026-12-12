@@ -1,6 +1,8 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,9 +25,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 
 /**
@@ -102,9 +105,9 @@ fun AppIconsScreen(tag: String = "appicons") {
                     .padding(horizontal = dpx(d.rowPadDp), vertical = dpx(ZadIdentity.space(2))),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Image(
-                    painter = painterResource(icon?.mipmap ?: R.mipmap.ic_launcher),
-                    contentDescription = if (icon == null) "أيقونة التطبيق الأصلية" else "معاينة أيقونة التطبيق",
+                AppIconPreview(
+                    resId = icon?.mipmap ?: R.mipmap.ic_launcher,
+                    desc = if (icon == null) "أيقونة التطبيق الأصلية" else "معاينة أيقونة التطبيق",
                     modifier = Modifier
                         .size(dpx(ZadIdentity.space(14)))
                         .clip(zadShape(d, 16))
@@ -160,4 +163,43 @@ fun AppIconsScreen(tag: String = "appicons") {
             )
         }
     }
+}
+
+
+/**
+ * معاينة أيقونة التطبيق: بنسحب الـ`Drawable` من الريسورس ونرسمه في Bitmap.
+ *
+ * **ليه مش `painterResource`:** أيقونات التطبيق في `mipmap-anydpi-v26` نوعها `<adaptive-icon>`،
+ * و`painterResource` بترمي
+ * `IllegalArgumentException: Only VectorDrawables and rasterized asset types are supported`.
+ * و`minSdk = 33`، يعني **كل جهاز** بياخد نسخة v26 — الشاشة كانت بتضرب عند الرسم على أي جهاز،
+ * مش في التست بس. الرسم هنا بيمشي على نفس الـDrawable فالشكل ما اتغيّرش ولا بكسل.
+ */
+@Composable
+private fun AppIconPreview(resId: Int, desc: String, modifier: Modifier) {
+    val ctx = LocalContext.current
+    val bmp = remember(resId) { drawableToBitmap(ctx, resId) }
+    if (bmp != null) {
+        Image(bitmap = bmp, contentDescription = desc, modifier = modifier)
+    } else {
+        // مورد مش موجود أو اتترفض: بلوك فاضي بدل ما الشاشة كلها تضرب.
+        Box(modifier)
+    }
+}
+
+private fun drawableToBitmap(ctx: android.content.Context, resId: Int): ImageBitmap? = try {
+    val d = ctx.getDrawable(resId)
+    if (d == null) {
+        null
+    } else {
+        val w = d.intrinsicWidth.takeIf { it > 0 } ?: 192
+        val h = d.intrinsicHeight.takeIf { it > 0 } ?: 192
+        val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        d.setBounds(0, 0, w, h)
+        d.draw(Canvas(b))
+        b.asImageBitmap()
+    }
+} catch (e: Throwable) {
+    // الرسم فشل: الشاشة بتفضل شغالة بالاسم والعلامة، ومفيش انفجار.
+    null
 }
