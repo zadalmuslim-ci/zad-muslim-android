@@ -184,12 +184,27 @@ object Rijal {
         return sb.toString()
     }
 
+    /**
+     * الرتبة كما كتبها المصدر — **الجملة كاملة** من أول لفظ الرتبة لآخر الترجمة.
+     *
+     * قبل كده كانت بترجّع لفظ الرتبة وحده: «ثقة» من نص «ثقة إلا في عكرمة» بتقلب المعنى.
+     * الجملة كاملة (بحد ١٢٠ حرفًا) بتحفظ الاستثناء والشرط زي ما المصدر قالهم.
+     */
     private fun rankIn(text: String): String? {
         val flat = stripTashkeel(text)
         for (p in PATTERNS) {
             val m = p.find(flat) ?: continue
-            val g = m.groupValues[0].trim().trim(':', '،', '.', '(', ')', '-')
-            if (g.isNotEmpty()) return g
+            var from = m.range.first
+            while (from < flat.length && (flat[from] == ':' || flat[from] == '،' || flat[from] == '.' || flat[from].isWhitespace())) from++
+            var to = minOf(flat.length, from + 120)
+            if (to < flat.length) {  // ما نقطعش كلمة في نص المصدر
+                val sp = flat.lastIndexOf(' ', to)
+                if (sp > from) to = sp
+            }
+            var g = flat.substring(from, to).trim().trim(':', '،', '.', '(', ')', '-')
+            if (g.isEmpty()) continue
+            if (to < flat.length) g = g + "…"
+            return g
         }
         return null
     }
@@ -221,7 +236,10 @@ object Rijal {
                     if (k.isEmpty() || out.containsKey(k)) continue
                     // الترجمة بتتسجّل حتى لو المصدر ما ذكرش رتبة: الاسم والرقم حقيقة من المصدر،
                     // والرتبة null معناها «المصدر ما قالش»، والواجهة بتقول السطر الصريح.
-                    out[k] = Hit(num, nm, rankIn(t), label, t.take(240), BY_EXACT)
+                    // الرتبة في تقريب التهذيب مكتوبة في **عنوان** الترجمة («… صدوق من العاشرة»)،
+                    // والجسم فيه سنة الوفاة. الكود كان بيدوّر في الجسم بس، فـ٧ من كل ١٠ تراجم
+                    // كانت بتطلع «غير متاح» ورتبتها مكتوبة في المصدر. العنوان الأول، والجسم بديل.
+                    out[k] = Hit(num, nm, rankIn(nm + " " + t), label, t.take(240), BY_EXACT)
                 }
             }
             index = out
