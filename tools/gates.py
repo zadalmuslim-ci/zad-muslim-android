@@ -2257,12 +2257,24 @@ def G42(root):
         t = code_only(rd(c))
         # 2026-12-11: المالك رفع السقف من ١٠٠ لـ١٥٠ ميجا (قرار محمد). البوابة بتقرا الرقم من الملف
         # بدل ما تثبّت ١٠٠ في نصّها، وبتشترط إنه ما يقلّش عن ١٠٠ (مش سقف مفتوح).
+        # 2026-12-12: السقف المطلق اتحوّل **حارس نمو** (أساس مقيس + ٥٪). البوابة بتقبل الشكلين،
+        # وبترفض أي أساس أقل من ١٠٠ ميجا — يعني الحارس ما ينفعش يتحوّل لسقف مفتوح.
         mcap = re.search(r'val APK_CAP_BYTES = (\d+)L \* 1024 \* 1024', t)
-        if not mcap:
-            bad.append(name + ": سقف الحجم مش معرّف كثابت APK_CAP_BYTES"); continue
-        cap_mib = int(mcap.group(1))
+        if mcap:
+            cap_mib = int(mcap.group(1))
+        else:
+            mbase = re.search(r'val APK_BASELINE_BYTES = ([\d_]+)L', t)
+            mpct = re.search(r'val APK_GROWTH_PCT = (\d+)L', t)
+            if not (mbase and mpct):
+                bad.append(name + ": سقف الحجم مش معرّف — لا APK_CAP_BYTES حرفي ولا حارس نمو "
+                                 "(APK_BASELINE_BYTES + APK_GROWTH_PCT)"); continue
+            base_b = int(mbase.group(1).replace("_", ""))
+            pct = int(mpct.group(1))
+            cap_mib = base_b // (1024 * 1024)
+            if pct <= 0 or pct > 25:
+                bad.append(name + ": هامش النمو %d%% خارج المدى المقبول (١..٢٥)" % pct); continue
         if cap_mib < 100:
-            bad.append(name + ": السقف %d ميجا أقل من الحد الأدنى ١٠٠" % cap_mib); continue
+            bad.append(name + ": السقف/الأساس %d ميجا أقل من الحد الأدنى ١٠٠" % cap_mib); continue
         if "val verifyApkSize by tasks.registering" not in t:
             bad.append(name + ": مفيش بوابة حجم (verifyApkSize)"); continue
         ns = no_strings(t)
