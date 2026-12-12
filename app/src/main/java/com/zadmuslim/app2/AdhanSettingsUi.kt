@@ -38,7 +38,13 @@ import androidx.compose.ui.text.style.TextOverflow
  *
  * **زرار الاختبار** بيقول نتيجة حقيقية مش «تم»: بيدوّر على ملف الصوت المختار بـ
  * `PrayerAlarms.soundUri`، ولو مش موجود بيقول فشل وليه (مفيش أصل صوت)، ولو موجود بيشغّل نفس مسار
- * الأذان (`AdhanService.start`) وبيكتب الصوت ومستوى الصوت من [AdhanPrefs.describe].
+ * الأذان (`AdhanService.start`) **بنفس الصوت اللي المنبّه بياخده** ([PrayerSettings.voiceOf])، والسطر بيقول
+ * الصوت ومستوى الصوت من نفس القيمتين.
+ *
+ * 2026-12-12 (عيب مقيس): الأصوات السبعة كانت بتتكتب في `AdhanPrefs.voice`، والمنبّه بيقرا من
+ * `PrayerSettings.voiceOf` — يعني المستخدم يختار صوت وميسمعهوش. الكتابة بقت على `AdhanSettingsState`
+ * (نفس المسار اللي شاشة الأذان بتستخدمه: بيحفظ ويعيد تسليح المنبّهات)، والصامت والتنبيه المسبق فضلوا
+ * في [AdhanPrefs] لأن الخدمة والجدولة بيقروا منهم فعلًا.
  */
 @Composable
 fun ZadAdhanSection(
@@ -51,6 +57,8 @@ fun ZadAdhanSection(
     val ctx = LocalContext.current
     var tick by remember { mutableIntStateOf(0) }
     var result by remember { mutableStateOf("") }
+    // مصدر الصوت الوحيد اللي المنبّه بيقرا منه (PrayerSettings عبر AdhanSettingsState): بيحفظ ويسلّح.
+    val st = remember { AdhanSettingsState(ctx) }
 
     Column(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -68,7 +76,8 @@ fun ZadAdhanSection(
         PrayerTracker.Prayer.values().forEachIndexed { i, pr ->
             val lead = remember(pr, tick) { AdhanPrefs.lead(pr) }
             val silent = remember(pr, tick) { AdhanPrefs.silent(pr) }
-            val voice = remember(pr, tick) { AdhanPrefs.voice(pr) }
+            // الصوت من حالة الإعدادات نفسها (state)، فأي ضغطة بتغيّر الصوت بتعيد الرسم فورًا.
+            val voice = st.s.voiceOf(pr.id)
             Column(Modifier.fillMaxWidth().padding(vertical = SkinC.S.g8)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -157,7 +166,7 @@ fun ZadAdhanSection(
                                     indication = LocalIndication.current,
                                     interactionSource = remember { MutableInteractionSource() },
                                 ) {
-                                    AdhanPrefs.setVoice(pr, v)
+                                    st.setVoice(pr.id, v)
                                     tick++
                                     onChanged()
                                 }
@@ -191,13 +200,19 @@ fun ZadAdhanSection(
                     interactionSource = remember { MutableInteractionSource() },
                 ) {
                     val pr = PrayerTracker.Prayer.FAJR
-                    val v = AdhanPrefs.voice(pr)
+                    // نفس اللي FridayScheduler/PrayerAlarms بيبعتوه للمنبّه — مش اختيار تاني جانب الاختيار الحقيقي.
+                    val v = st.s.voiceOf(pr.id)
                     val uri = PrayerAlarms.soundUri(ctx, v)
+                    val silentNow = AdhanPrefs.silent(pr)
+                    val leadNow = AdhanPrefs.lead(pr)
+                    val line = "صوت: " + (Muezzins.nameOf(v)) + " · " +
+                        (if (silentNow) "صامت (مستوى ٠)" else "مسموع") + " · " +
+                        (if (leadNow > 0) "تنبيه قبل " + leadNow + " دقيقة" else "بلا تنبيه مسبق")
                     result = if (uri == null) {
                         "فشل: مفيش ملف صوت لـ" + v + " — التنبيه بيوصل، الصوت لأ"
                     } else {
                         AdhanService.start(ctx, pr.id, v)
-                        "نجح · " + AdhanPrefs.describe(pr)
+                        "نجح · " + line
                     }
                 }
                 .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())),

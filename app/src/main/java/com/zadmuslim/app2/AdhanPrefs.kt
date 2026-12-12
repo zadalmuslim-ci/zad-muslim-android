@@ -2,8 +2,13 @@
 package com.zadmuslim.app2
 
 /**
- * إعدادات إشعار الصلاة — **لكل صلاة لوحدها**، في نفس المخزن المشفّر ([CryptoStore]) بمفتاح لكل صلاة
- * ولكل إعداد: التنبيه قبل الأذان · الصامت · الصوت.
+ * إعدادات إشعار الصلاة — **لكل صلاة لوحدها**، في نفس المخزن المشفّر ([CryptoStore]) بمفتاح لكل صلاة:
+ * التنبيه قبل الأذان · الصامت.
+ *
+ * **الصوت مش هنا (2026-12-12).** كان في نسختين: `AdhanPrefs.voice` و`PrayerSettings.voiceOf`،
+ * والمنبّه بيقرا من **PrayerSettings** (FridayScheduler و PrayerAlarms)، فالـ٣٥ زرار في الإعدادات
+ * كانوا بيكتبوا في نسخة محدش بيقراها. دلوقتي مصدر واحد: [PrayerSettings] لكل صلاة،
+ * و[AdhanPrefs.VOICES] فضلت **قايمة المفاتيح المسموحة** اللي الشاشة بتعرضها.
  *
  * **ضمان الأذان مش بيتلمس:** الصامت هنا **مستوى صوت صفر** ([volumeFor] = ٠f)، مش إلغاء للخدمة ولا
  * للتنبيه. الأذان بيتنادى زي ما هو، والإشعار بيتعرض زي ما هو، والفرق الوحيد إن الصوت مش مسموع.
@@ -51,17 +56,6 @@ object AdhanPrefs {
 
     fun setSilent(p: PrayerTracker.Prayer, on: Boolean) = writeInt(k(p, "silent"), if (on) 1 else 0)
 
-    /** الصوت المختار للصلاة دي. */
-    fun voice(p: PrayerTracker.Prayer): String = Guard.safe("adhan-voice", DEFAULT_VOICE) {
-        val v = CryptoStore.read(k(p, "voice"))?.let { String(it) }?.trim() ?: ""
-        if (v in VOICES) v else DEFAULT_VOICE
-    }
-
-    fun setVoice(p: PrayerTracker.Prayer, voice: String) {
-        if (voice !in VOICES) return
-        Guard.safe("adhan-voice-w", false) { CryptoStore.writeNow(k(p, "voice"), voice.toByteArray()) }
-    }
-
     /**
      * مستوى صوت الأذان لهذه الصلاة: **صفر لو «صامت»، و١ غير كده**.
      * الخدمة بتاخد الرقم ده مباشرة — مفيش أي مسار بيقفل التنبيه نفسه.
@@ -72,15 +66,5 @@ object AdhanPrefs {
     fun preAdhanAt(adhanAtMillis: Long, p: PrayerTracker.Prayer): Long? {
         val m = lead(p)
         return if (m <= 0) null else adhanAtMillis - m * 60_000L
-    }
-
-    /** وصف سطر واحد لنتيجة «اختبر الإشعار»: بيقول الصوت المستخدم والصوت المسموع. */
-    fun describe(p: PrayerTracker.Prayer): String {
-        val v = voice(p)
-        val vol = if (silent(p)) "صامت (مستوى ٠)" else "مسموع"
-        val l = lead(p)
-        val leadTxt = if (l > 0) "تنبيه قبل $l دقيقة" else "بلا تنبيه مسبق"
-        // الاسم من `adhan/muezzins.json`، مش المفتاح الإنجليزي/الهاش.
-        return "صوت: " + Muezzins.nameOf(v) + " · $vol · $leadTxt"
     }
 }
