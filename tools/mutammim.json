@@ -188,5 +188,10 @@
  "stop_flag": "tools/mutammim_stop.flag",
  "daily": "tools/mutammim_daily.md",
  "alerts": "tools/ALERTS.tsv",
- "alerts_outbox": "tools/mutammim_alerts_outbox.md"
+ "alerts_outbox": "tools/mutammim_alerts_outbox.md",
+ "lint_paths": [
+  ".github/workflows/mutammim.yml",
+  ".github/workflows/mutammim-daily.yml",
+  "tools/mutammim_daemon.sh"
+ ]
 }

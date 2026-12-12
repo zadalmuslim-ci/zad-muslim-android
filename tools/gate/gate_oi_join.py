@@ -60,31 +60,40 @@ def _join_build(run):
 
 
 def _load(root):
-    books = {}
+    """(كتب, ملفات موجودة ومش مقروءة). الملف الموجود ومش مقروء **عيب**، ومفيش ملفات خالص = N/A."""
+    books, files, unreadable = {}, 0, []
     for base in ("app/src/main/assets/data/oi_lz", "app/src/main/assets/vol/data/oi_lz"):
         for f in sorted(glob.glob(os.path.join(root, base, "*.lzma"))):
             if "_idx" in os.path.basename(f):
                 continue
+            files += 1
+            name = os.path.basename(f)
             try:
                 raw = lzma.decompress(open(f, "rb").read(), format=lzma.FORMAT_AUTO).decode("utf-8", "replace")
             except Exception:
+                unreadable.append(name)
                 continue
             m = re.search(r'DB\.oi\["([^"]+)"\]=', raw)
             if not m:
+                unreadable.append(name)
                 continue
             try:
                 arr = json.loads(raw[m.end():].rstrip().rstrip(";"))
             except Exception:
+                unreadable.append(name)
                 continue
-            books[os.path.basename(f)] = [((it[0] or ""), (it[1] or ""))
-                                          for it in arr if isinstance(it, list) and len(it) >= 2]
-    return books
+            books[name] = [((it[0] or ""), (it[1] or ""))
+                           for it in arr if isinstance(it, list) and len(it) >= 2]
+    return books, files, unreadable
 
 
 def check(root):
-    books = _load(root)
-    if not books:
-        return "FAIL", ["مفيش ملفات oi_lz مقروءة — البوابة مش قادرة تقيس"]
+    books, files, unreadable = _load(root)
+    if files == 0:
+        return "N/A", ["مفيش ملفات oi_lz في الشجرة — غير مقيسة (N/A مش PASS)"]
+    if unreadable:
+        return "FAIL", ["%d ملف oi_lz موجود ومش مقروء: %s"
+                        % (len(unreadable), " · ".join(sorted(unreadable)[:5]))]
 
     sections = blocks = merged = chars_before = chars_after = 0
     empty_sections = 0
@@ -158,13 +167,19 @@ def selftest():
             ("ok02", [["باب", "نص الباب"]]),
             ("bad04", []),
         ], "FAIL"),
+        ("ملف .lzma موجود ومش مقروء ⇒ FAIL، مش تعدية بصمت", "__corrupt__", "FAIL"),
+        ("مفيش ملفات oi_lz خالص ⇒ N/A بالاسم، مش PASS", "__none__", "N/A"),
     ]
     bad = 0
     for label, books, want in cases:
         d = tempfile.mkdtemp()
         try:
-            for name, arr in books:
-                _write_book(d, name, arr)
+            if books == "__corrupt__":
+                os.makedirs(os.path.join(d, "app/src/main/assets/vol/data/oi_lz"), exist_ok=True)
+                open(os.path.join(d, "app/src/main/assets/vol/data/oi_lz/zz.lzma"), "w").write("not-an-lzma")
+            elif books != "__none__":
+                for name, arr in books:
+                    _write_book(d, name, arr)
             got, rep = check(d)
         finally:
             shutil.rmtree(d, ignore_errors=True)

@@ -70,6 +70,44 @@ def _manifest(root):
     return out
 
 
+def _book_files(b):
+    """ملفات متن الصف كما بيحلها التطبيق (`OiPaths.volumePath` و`Direct`): مسار لكل جزء."""
+    if (b.get("src") or "oi").lower() == "direct":
+        return [f for f in (b.get("files") or [])]
+    parts = b.get("parts") or []
+    if parts:
+        return ["data/oi_lz/%s01.lzma" % ((p.split("|")[0] or "").strip() or b.get("key", ""))
+                for p in parts]
+    n = max(int(b.get("n") or 1), 1)
+    return ["data/oi_lz/%s%s.lzma" % (b.get("key", ""), "0%d" % v if v < 10 else v)
+            for v in range(1, n + 1)]
+
+
+def _visible_without_text(root, books):
+    """صف ظاهر للمستخدم ومالوش ملف متن = طريق مسدود: المستخدم بيدوس ومفيش حاجة تفتح.
+
+    2026-12-13 (أمر main): البوابة كانت بتقيس الإخفاء بس — «صفر إخفاء بلا سبب». الفحص ده بيقيس
+    الاتجاه التاني: **صفر صف ظاهر بلا متن**. الملفات بتتحل بنفس قواعد التطبيق (oi_lz للأجزاء،
+    و`files` لكتب `direct`)، وبتتأكد على القرص.
+    """
+    import os as _os
+    bad = []
+    for b in books:
+        if b.get("hidden") is True or str(b.get("hidden")) == "true":
+            continue
+        want = _book_files(b)
+        if not want:
+            bad.append("%s: صف ظاهر ومالوش ملفات معلنة" % b.get("key"))
+            continue
+        # الملف ممكن يكون على `assets/<path>` أو `assets/vol/<path>` — الاتنين مسار واحد في التطبيق.
+        miss = [w for w in want
+                if not (_os.path.isfile(_os.path.join(root, ASSETS, w))
+                        or _os.path.isfile(_os.path.join(root, ASSETS, "vol", w)))]
+        if miss:
+            bad.append("%s: صف ظاهر ومفيش ملف متنه (%s)" % (b.get("key"), ", ".join(miss[:3])))
+    return bad
+
+
 def gate_hidden(root):
     import json
     cat = os.path.join(root, CAT)
@@ -196,6 +234,12 @@ def gate_hidden(root):
                 problems.append("%s: مسار الأرشيف مش موجود `%s`" % (k, m.group(1)))
             if r["content"] != "no":
                 problems.append("%s: archive-only ومحتواه مشحون — سبب غلط" % k)
+    # صفر صف ظاهر بلا متن — الشرط الجديد (أمر main 2026-12-13).
+    visible_bad = _visible_without_text(root, books)
+    if visible_bad:
+        problems.append("%d صف ظاهر بلا متن: %s"
+                        % (len(visible_bad), " · ".join(visible_bad[:6])))
+
     if problems:
         return False, "%d مشكلة: %s" % (len(problems), " · ".join(problems[:8]))
     detail = " · ".join("%s=%d" % (k, reasons[k]) for k in sorted(reasons))

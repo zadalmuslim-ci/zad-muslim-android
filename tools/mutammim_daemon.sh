@@ -10,7 +10,13 @@ while true; do
     echo "MUTAMMIM_RESTART $(date -Is)" >&2
     sleep 30
   done
-  python3 tools/mutammim.py --tree . gate; echo "STEP=gate EXIT=$?"
-  python3 tools/mutammim.py --tree . deliver; echo "STEP=deliver EXIT=$?"
+  if ! python3 tools/mutammim.py --tree . gate; then
+    echo "GATE_FAILED $(date -Is)" >&2
+    exit 1
+  fi
+  if ! python3 tools/mutammim.py --tree . deliver; then
+    echo "DELIVERY_BLOCKED $(date -Is)" >&2
+    exit 1
+  fi
   sleep 900
 done

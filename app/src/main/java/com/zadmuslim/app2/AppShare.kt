@@ -3,14 +3,20 @@ package com.zadmuslim.app2
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -23,16 +29,30 @@ import com.zadmuslim.app2.ui.Pad
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 
 /**
  * مشاركة التطبيق — حاجتين منفصلتين، والفرق بينهم مقصود:
  *  · **النص** ([shareText]): دعوة قصيرة + رابط التطبيق لو فيه رابط معلن.
- *  · **الملف** ([ApkShare]): الـAPK نفسه، عشان يتثبّت على تليفون تاني (بلوتوث · Nearby Share · SHAREit…).
+ *  · **الملف** ([ApkShare]): الـAPK نفسه، عشان يتثبّت على تليفون تاني (بلوتوث · Nearby Share · SHAREIT…).
  *
  * الرابط ثابت واحد ([LINK]) بيتغيّر مع كل إصدار: مفيش رابط مبني جوّه الكود.
  * **ولو مفيش رابط معلن، النص بيقول البديل** ([NO_LINK]) بدل ما يبعت دعوة بلا أي طريقة للوصول للتطبيق.
  * (كان بيشارك الدعوة لوحدها: رسالة بتوعد بتطبيق ومفيش وراها حاجة — قرار ١٢ ديسمبر ٢٠٢٦.)
+ *
+ * **قبل ما الزرار يفتح الشير** الشاشة بتقول الحجم الحقيقي للملف وحكم كل قناة عليه ([ApkShare.adviceLines])،
+ * ولو مفيش قناة قبلت الملف فيه مسار بديل: نسخة في التنزيلات، بتتقارن بصمتها بالأصل قبل ما تتحسب محفوظة.
+ *
+ * **صفر نص عربي مكتوب جوّه الكومپوزابل**: كل كلام الشاشة في [AppShareTexts].
  */
+object AppShareTexts {
+    const val TITLE = "شارك التطبيق"
+    const val NO_LINK = "الرابط مش متظبط في هذه النسخة، فالنص بيتشارك ببديل واضح مش برابط غلط."
+    const val FAILED = "مفيش تطبيق على الجهاز بيقدر يستقبل المشاركة."
+    const val TEXT_BUTTON = "مشاركة النص"
+    const val APK_BUTTON = "مشاركة البرنامج (APK)"
+}
+
 object AppShare {
 
     /** رابط التطبيق المعلن. فاضي = مفيش رابط منشور، والنص بيقول البديل ([NO_LINK]). */
@@ -57,7 +77,7 @@ object AppShare {
             putExtra(Intent.EXTRA_TEXT, shareText(link))
         }
         return try {
-            ctx.startActivity(Intent.createChooser(i, "مشاركة التطبيق").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            ctx.startActivity(Intent.createChooser(i, ApkShareTexts.CHOOSER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             true
         } catch (e: android.content.ActivityNotFoundException) {
             // الشاشة بتقول «فشلت المشاركة» — والسبب (مفيش تطبيق / رفض أمني) بيتسجّل بدل ما يضيع.
@@ -71,8 +91,8 @@ object AppShare {
 }
 
 /**
- * شاشة «شارك التطبيق»: النص اللي هيتشارك ظاهر قبل الضغط، وجنبه زرار مشاركة الـAPK نفسه.
- * الزرارين في شريط الإجراء السفلي — في مدى الإبهام، وكل واحد بيقول نتيجته بسطر تحته.
+ * شاشة «شارك التطبيق»: حجم ملف البرنامج وحكم كل قناة عليه ظاهرين **قبل** الضغط، والنص اللي هيتشارك
+ * ظاهر كمان، والزرارين في شريط الإجراء السفلي — في مدى الإبهام، وكل واحد بيقول نتيجته بسطر تحته.
  */
 @Composable
 fun ShareAppScreen() {
@@ -80,13 +100,79 @@ fun ShareAppScreen() {
     val scope = rememberCoroutineScope()
     var fail by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
+    var facts by remember { mutableStateOf<ApkFacts?>(null) }
+    var decision by remember { mutableStateOf<ApkDecision?>(null) }
     var apkLine by remember { mutableStateOf<String?>(null) }
-    Column(Modifier.fillMaxSize().padding(horizontal = Pad.s16)) {
+    var note by remember { mutableStateOf<String?>(null) }
+    var savedUri by remember { mutableStateOf<Uri?>(null) }
+
+    // القياس الخفيف (بلا بصمة) عند فتح الشاشة: الحجم والتوقيع، عشان الكلام يبقى قدام المستخدم قبل الضغط.
+    LaunchedEffect(Unit) {
+        val r = withContext(Dispatchers.IO) { ApkShare.check(ctx) }
+        facts = r.first
+        decision = r.second
+    }
+
+    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(ApkShare.MIME)) { target ->
+        val f = facts
+        if (target == null) {
+            note = ApkShareTexts.SAVE_FAILED
+        } else if (f == null || f.path.isBlank()) {
+            note = ApkShareTexts.NO_FILE
+        } else {
+            scope.launch {
+                val ok = withContext(Dispatchers.IO) {
+                    val src = File(f.path)
+                    ApkShare.saveCopy(ctx, target, src, ApkShare.sha256OfFile(src))
+                }
+                savedUri = if (ok) target else null
+                note = if (ok) ApkShareTexts.SAVED else ApkShareTexts.SAVE_MISMATCH
+            }
+        }
+    }
+
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Pad.s16),
+    ) {
         Text(
-            "شارك التطبيق",
+            AppShareTexts.TITLE,
             style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.fillMaxWidth().padding(vertical = Pad.s12).testTag("share_title"),
         )
+        facts?.let { f ->
+            ApkShare.adviceLines(f.bytes).forEachIndexed { i, line ->
+                Text(
+                    line,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.fillMaxWidth().padding(vertical = Pad.s3).testTag("share_apk_line_" + i),
+                )
+            }
+            Text(
+                ApkShareTexts.saveLine(ApkShare.fileName()),
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.fillMaxWidth().padding(vertical = Pad.s3).testTag("share_apk_save_line"),
+            )
+        }
+        decision?.let { d ->
+            Text(
+                d.line,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.fillMaxWidth().padding(vertical = Pad.s6).testTag("share_apk_state"),
+            )
+        }
+        note?.let {
+            Text(
+                it,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.fillMaxWidth().padding(vertical = Pad.s4).testTag("share_apk_note"),
+            )
+        }
+        savedUri?.let { u ->
+            ZadOutlinedButton(
+                onClick = { if (!ApkShare.install(ctx, u)) note = ApkShareTexts.INSTALL_FAILED },
+                modifier = Modifier.fillMaxWidth().padding(vertical = Pad.s4).testTag("share_apk_install"),
+            ) { Text(ApkShareTexts.INSTALL_BUTTON) }
+        }
         Text(
             AppShare.shareText(),
             style = MaterialTheme.typography.bodyMedium,
@@ -94,52 +180,58 @@ fun ShareAppScreen() {
         )
         if (!AppShare.hasLink()) {
             Text(
-                "الرابط مش متظبط في هذه النسخة، فالنص بيتشارك ببديل واضح مش برابط غلط.",
+                AppShareTexts.NO_LINK,
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.fillMaxWidth().padding(vertical = Pad.s6).testTag("share_no_link"),
             )
         }
         if (fail) {
             Text(
-                "مفيش تطبيق على الجهاز بيقدر يستقبل المشاركة.",
+                AppShareTexts.FAILED,
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.fillMaxWidth().padding(vertical = Pad.s6).testTag("share_fail"),
-            )
-        }
-        apkLine?.let {
-            Text(
-                it,
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.fillMaxWidth().padding(vertical = Pad.s6).testTag("share_apk_line"),
             )
         }
         ZadBottomAction(Modifier.padding(bottom = dockReserve())) {
             ZadFilledButton(
                 onClick = {
-                    // نفس مسار زرار الإعدادات: نسخ على IO، والقائمة على خيط الواجهة.
+                    // القرار اتاخد عند فتح الشاشة؛ الـprepare بيعيد القياس بالبصمة قبل الشير.
                     if (!busy) {
                         busy = true
-                        apkLine = "بجهّز ملف التطبيق…"
+                        apkLine = ApkShareTexts.PREPARING
                         scope.launch {
                             val p = withContext(Dispatchers.IO) { ApkShare.prepare(ctx) }
                             busy = false
                             apkLine = when (p) {
-                                is ApkShare.Prep.Ok -> ApkShare.open(ctx, p.uri)
-                                    ?: "اتفتحت قائمة المشاركة — اختار بلوتوث أو Nearby Share أو واتساب"
+                                is ApkShare.Prep.Ok -> ApkShare.open(ctx, p.uri) ?: ApkShareTexts.OPENED
                                 is ApkShare.Prep.Fail -> p.why
                             }
                         }
                     }
                 },
                 modifier = Modifier.weight(1f).padding(vertical = Pad.s8).testTag("share_apk"),
-                enabled = !busy,
+                enabled = !busy && decision?.shareable == true,
                 kind = HapticKind.COMMIT,
-            ) { Text(if (busy) "بجهّز…" else "مشاركة البرنامج (APK)") }
+            ) { Text(if (busy) ApkShareTexts.PREPARING else AppShareTexts.APK_BUTTON) }
             Spacer(Modifier.width(Pad.s8))
             ZadOutlinedButton(
+                onClick = { save.launch(ApkShare.fileName()) },
+                modifier = Modifier.weight(1f).padding(vertical = Pad.s8).testTag("share_apk_save"),
+                enabled = decision?.shareable == true,
+            ) { Text(ApkShareTexts.SAVE_BUTTON) }
+        }
+        ZadBottomAction(Modifier.padding(bottom = Pad.s4)) {
+            ZadOutlinedButton(
                 onClick = { fail = !AppShare.share(ctx) },
-                modifier = Modifier.weight(1f).padding(vertical = Pad.s8).testTag("share_go"),
-            ) { Text("مشاركة النص") }
+                modifier = Modifier.fillMaxWidth().padding(vertical = Pad.s4).testTag("share_go"),
+            ) { Text(AppShareTexts.TEXT_BUTTON) }
+        }
+        apkLine?.let {
+            Text(
+                it,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.fillMaxWidth().padding(vertical = Pad.s6).testTag("share_apk_result"),
+            )
         }
     }
 }

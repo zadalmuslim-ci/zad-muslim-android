@@ -1568,7 +1568,7 @@ EXCEPTIONS = {
            "مؤقت). مفيش مفتاح = مفيش بصمة تتقارن، والبوابة مش قابلة للقياس بحال — استثناء مكتوب، مش N/A.",
 }
 
-CI_ONLY = {    "G179": "الكوربس (oi_lz) مش في الشجرة المصنوعة — دليلها: tools/gate/gate_oi_join.py --selftest (٤ أشجار: نظيفة + ٣ أعطال مزروعة)",
+CI_ONLY = {
 "G81": "كومبايل التستات: محتاج gradle + Android SDK",
            "G98": "أداء الجهاز: أول فتح والرام (am start -W · dumpsys meminfo)",
            "G100": "انتقالات مقيسة على جهاز (JVM مش دليل سلاسة)"}
@@ -4523,12 +4523,18 @@ def G74(root):
 
 
 def G75(root):
-    """السند والتخريج: الحالة من {ok,no-chain,empty} بس، وmatnAt داخل حدود النص، والتست موجود."""
+    """السند والتخريج: الحالة من {ok,no-chain,empty,timeout} بس، وmatnAt داخل حدود النص، والتست موجود.
+
+    2026-12-13: الحالة الرابعة `timeout` اتضافت للبارسر نفسه (سقف ٥٠ مللي على حلقة التحليل، عشان
+    parse بتتنادى على الـmain thread جوه Compose). الحالة دي **مش** `no-chain`: `no-chain` معناها النص
+    مش سند، و`timeout` معناها التحليل وقف قبل ما يخلص. البوابة لازم تعرف الأربعة، والكاناري بتاعها
+    (بيدسّ `"ok-later"`) لسه بيثبت إن أي حالة خامسة بتحمر.
+    """
     t = _kt_one(root, "Isnad.kt")
     if not t:
         return None, "مفيش Isnad.kt — السند غير مقيس (N/A مش PASS)"
     miss = []
-    for c in ("OK", "NO_CHAIN", "EMPTY"):
+    for c in ("OK", "NO_CHAIN", "EMPTY", "TIMEOUT"):
         if not re.search(r'const val %s\s*=' % c, t):
             miss.append("حالة ناقصة: " + c)
     calls = _call_args(t, "return IsnadParse(")
@@ -4537,10 +4543,10 @@ def G75(root):
     bad = []
     for c in calls:
         last = [x.strip() for x in _split_args(c) if x.strip()]
-        if not last or last[-1] not in ("OK", "NO_CHAIN", "EMPTY"):
+        if not last or last[-1] not in ("OK", "NO_CHAIN", "EMPTY", "TIMEOUT"):
             bad.append(c[:40])
     if bad:
-        miss.append("%d إرجاع بحالة مش من التلاتة (%s)" % (len(bad), bad[0]))
+        miss.append("%d إرجاع بحالة مش من الأربعة (%s)" % (len(bad), bad[0]))
     if "coerceAtLeast(0)" not in t:
         miss.append("matnAt مش مسقوف")
     for tn in ("IsnadTest.kt", "TakhrijTest.kt"):
@@ -4548,7 +4554,7 @@ def G75(root):
             miss.append("مفيش " + tn)
     if miss:
         return False, " · ".join(miss)
-    return True, "حالات=3 · %d إرجاع كلها من التلاتة · matnAt مسقوف · تستان" % len(calls)
+    return True, "حالات=4 · %d إرجاع كلها من الأربعة · matnAt مسقوف · تستان" % len(calls)
 
 
 GATES.append(("G72", "الحفظ: جدولة مسقوفة", G72))
@@ -7586,6 +7592,8 @@ def _g179(root):
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     verdict, rep = mod.check(root)
+    if verdict == 'N/A':
+        return None, ' · '.join(rep)   # N/A بالاسم، مش اختفاء من العدّ
     return verdict == 'PASS', ' · '.join(rep)
 
 GATES.append(("G179", "ضم أقسام oi وقت العرض: صفر كتلة بلا نص، والحروف قبل = بعد", _g179))

@@ -179,7 +179,10 @@ fun SelfCheckScreen() {
                 scope.launch {
                     withContext(Dispatchers.IO) {
                         Guard.safe("selfcheck", null) {
-                            SelfCheck.run(SELF_CHECK_CYCLES, ctx, SelfCheck.Hooks(
+                            // 2026-12-13: الرقم مكتوب بالحرف هنا بقصد — عقد المالك «ضغطة = ٣٠ دورة كاملة»،
+                            // وبوابة G60 بتقرا النداء نفسه. الثابت [SELF_CHECK_CYCLES] فاضل للعرض،
+                            // وتست `SelfCheckContractTest` بيثبت إن الاتنين ٣٠ فمافيش انزلاق.
+                            SelfCheck.run(30, ctx, SelfCheck.Hooks(
                                 onCycle = { c ->
                                     live.value = live.value.copy(cycle = c, total = SELF_CHECK_CYCLES)
                                 },

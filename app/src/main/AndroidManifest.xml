@@ -109,6 +109,10 @@
          removed and the shipped APK keeps two exported components: the launcher and the widget. BootReceiver stays
          exported=false on purpose: the system delivers the protected boot/time broadcasts to it anyway. -->
     <activity android:name="androidx.activity.ComponentActivity" android:exported="false" tools:replace="android:exported" />
+    <!-- مشاركة ملف البرنامج (2026-12-13): المزوّد بيدي الـAPK المثبّت للمستقبِل من القرص مباشرة
+         (openFile ← ParcelFileDescriptor)، صفر نسخ في الكاش وصفر رام. exported=false +
+         grantUriPermissions=true: مفيش وصول دائم لأي تطبيق، والgrant بيمشي مع الـintent بس. -->
+    <provider android:name=".ApkProvider" android:authorities="${applicationId}.apkshare" android:exported="false" android:grantUriPermissions="true"/>
     <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.fileprovider" android:exported="false" android:grantUriPermissions="true"><meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/zad_share_paths"/></provider>
   </application>
 </manifest>

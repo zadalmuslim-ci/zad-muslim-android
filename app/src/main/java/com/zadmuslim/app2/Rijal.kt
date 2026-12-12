@@ -2,7 +2,7 @@
 package com.zadmuslim.app2
 
 import zadcore.Json
-import zadcore.SearchNorm
+import zadcore.NarratorKey
 
 /**
  * حال الراوي من نصّ قاعدة الرواة المشحونة — حرفيًا وبلا استنتاج.
@@ -72,6 +72,18 @@ object Rijal {
     )
 
     private val PATTERNS: List<Regex> by lazy { RANKS.map { rankRegex(it) } }
+
+    /**
+     * مصدر ملفات التراجم: الافتراضي الحقيقي هو الحزمة المشحونة. التست بيحقن قارئًا من الشجرة
+     * عشان يقيس نفس الكود على نفس الملفات بلا أندرويد.
+     */
+    @Volatile internal var reader: (String) -> String? = { BookPack.volumeJs(it) }
+
+    /** تصفير الفهرس — للتست بس، عشان كل تست يقرا من قارئه. */
+    internal fun resetForTest() {
+        index = null
+        sortedKeys = null
+    }
 
     @Volatile private var index: Map<String, Hit>? = null
 
@@ -159,7 +171,13 @@ object Rijal {
         return "من نصّ " + h.source + how + ": «" + phrase + "»"
     }
 
-    private fun key(name: String): String = SearchNorm.norm(name).trim()
+    /**
+     * مفتاح الترجمة والبحث: [NarratorKey] مش التطبيع وحده.
+     *
+     * التطبيع بيسيب إعراب الاسم («أبي هريرة» ≠ «أبو هريرة»)، فتراجم كتير كانت ما بتطابقش أسماء الأسانيد
+     * وهي نفس الشخص. المفتاح الموحَّد بيردّ الحالات لكلمة واحدة (وقياسه في NarratorKeyTest).
+     */
+    private fun key(name: String): String = NarratorKey.of(name)
     /** مفتاح مطابقة مرن: أ/ا وى/ي وة/ه واحدة، والتشكيل مش موجود في الطرفين. */
     private fun rankRegex(r: String): Regex {
         val sb = StringBuilder()
@@ -215,7 +233,7 @@ object Rijal {
             index?.let { return it }
             val out = HashMap<String, Hit>(1 shl 13)
             for (f in RANK_FILES) {
-                val js = BookPack.volumeJs(f) ?: continue
+                val js = reader(f) ?: continue
                 // الملف بيبدأ بـ `DB.dp["rijal_taqrib_1"]={` — أول قوس مربع في السطر ده مش بداية الـJSON،
                 // والبحث عن `{` أو `[` كان بيوقّف على `["rijal_taqrib_1"]` فالفهرس كان بيفضل فاضي.
                 val start = js.indexOf('{')

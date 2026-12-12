@@ -11,6 +11,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.File
+import java.io.RandomAccessFile
 
 /**
  * الزراير التلاتة في الإعدادات — قاعدة المالك من ١ ديسمبر ٢٠٢٦، وأكّدها بنفسه ١٢ ديسمبر ١٦:٠٢:
@@ -102,21 +103,22 @@ class SelfCheckTrialButtonsTest {
             BuildConfig.DEBUG, BuildConfig.TRIAL)
     }
 
-    /** ٥) الوصلة: المسار معلن في FileProvider، والكاش بيتفضّى قبل كل نسخة، والملف من التطبيق المثبَّت. */
-    @Test fun theSharePathIsDeclaredAndTheCacheIsEmptiedBeforeEachCopy() {
+    /** ٥) الوصلة: مزوّد محمي بيدي الملف من القرص مباشرة، مفيش نسخة في الكاش، والملف من التطبيق المثبَّت. */
+    @Test fun theApkIsServedFromDiskByAProtectedProvider() {
         val apk = src("ApkShare.kt")
         assertTrue("مش بياخد ملف التطبيق المثبَّت", apk.contains("applicationInfo.sourceDir"))
-        assertTrue("مش بيستخدم FileProvider", apk.contains("FileProvider.getUriForFile"))
-        assertTrue("مش بيفضّي الكاش قبل النسخ — نسخ بتتراكم",
-            apk.contains("dir.listFiles()?.forEach { it.delete() }"))
+        assertTrue("مفيش مزوّد بيفتح الملف من القرص", apk.contains("ParcelFileDescriptor.open"))
+        // النسخة القديمة كانت بتنسخ الـAPK في الكاش قبل كل مشاركة؛ البايت الناقص لو التخزين خلص
+        // بيطلع ملف مكسور عند اللي بيستلم. المزوّد بيلغى النسخة دي.
+        assertFalse("لسه بينسخ الـAPK في الكاش قبل الشير", apk.contains("dir.listFiles()?.forEach { it.delete() }"))
         assertTrue("مفيش سبب عربي لما الملف مش مقروء", apk.contains("مش قادر أقرا ملف التطبيق"))
-        val xml = File("src/main/res/xml/zad_share_paths.xml").readText()
-        assertTrue("مسار apk_share مش معلن في FileProvider",
-            xml.contains("name=\"apk_share\" path=\"apk_share/\""))
         val man = File("src/main/AndroidManifest.xml").readText()
-        assertTrue("FileProvider مش معلن في المانيفست", man.contains("androidx.core.content.FileProvider"))
-        assertTrue("سلطة FileProvider مش هي اللي الكود بيستخدمها",
-            man.contains("android:authorities=\"\${applicationId}.fileprovider\""))
+        assertTrue("مزوّد الـAPK مش معلن", man.contains("android:name=\".ApkProvider\""))
+        assertTrue(
+            "المزوّد مش محمي (exported=false + grantUriPermissions=true)",
+            man.contains("android:authorities=\"\${applicationId}.apkshare\" android:exported=\"false\" android:grantUriPermissions=\"true\""),
+        )
+        assertTrue("FileProvider (مشاركة الآية) مش معلن", man.contains("androidx.core.content.FileProvider"))
     }
 
     /** ٦) النص المشارَك ما بيبعتش وعد فاضي: لو مفيش رابط، فيه بديل مفيد. */
@@ -125,5 +127,77 @@ class SelfCheckTrialButtonsTest {
         assertTrue(withOut.contains(AppShare.INVITE))
         assertTrue("النص بلا رابط وبلا بديل — دعوة مش وراها حاجة", withOut.contains(AppShare.NO_LINK))
         assertEquals(AppShare.INVITE + "\n" + "https://example.org/zad", AppShare.shareText("https://example.org/zad"))
+    }
+
+    /** ٧) الحجم الحقيقي بالعربي — مقيس على نسختين حقيقيتين، مش تقدير. */
+    @Test fun theSizeIsTheRealFileSizeInArabic() {
+        assertEquals("٨٨٫٨ ميجا", ApkShare.sizeLabel(93_118_046L))
+        assertEquals("١٨٨٫٨ ميجا", ApkShare.sizeLabel(197_935_239L))
+        assertEquals("١٫٢ جيجا", ApkShare.sizeLabel(1_288_490_188L))
+        assertEquals("٠ ميجا", ApkShare.sizeLabel(0L))
+    }
+
+    /** ٨) الاسم المشارَك: امتداد .apk صريح والنسخة فيه — عشان يتفتح كتسطيب مش كملف مجهول. */
+    @Test fun theSharedFileNameIsExplicitlyApk() {
+        val n = ApkShare.fileName("1.0.0")
+        assertTrue(n, n.endsWith(".apk"))
+        assertTrue(n, n.contains("1.0.0"))
+        assertTrue(ApkShare.fileName("1.0 beta/2").endsWith(".apk"))
+    }
+
+    /** ٩) قبل الشير: الحجم وحكم كل قناة مقيس من المصادر، وفيه تصحيح للـ١٠٠ ميجا القديمة. */
+    @Test fun theAdviceSaysWhoTakesThisSizeAndWhoRefusesIt() {
+        val small = ApkShare.adviceLines(93_118_046L)
+        assertTrue(small[0], small[0].contains("٨٨٫٨"))
+        assertTrue("واتساب سقفه ٢ جيجا — ملف ٨٨ ميجا لازم يعدّي", small[1].contains("هيقبله"))
+        assertTrue("جيميل بيرفض .apk بالنوع", small[2].contains("APK") && small[2].contains("النوع"))
+        assertTrue(small[3], small[3].contains("هيقبله"))
+        assertTrue(small[4], small[4].contains("الكابل"))
+        val huge = ApkShare.adviceLines(3L * 1024 * 1024 * 1024)
+        assertTrue(huge[1], huge[1].contains("مش هيقبل"))
+        assertTrue(huge[3], huge[3].contains("مش هيقبل"))
+    }
+
+    /** ١٠) بوابة التوقيع: ملف مش موقّع v2/v3، أو مقسّم، أو بشهادة غريبة، ما بيتشيّرش. */
+    @Test fun aFileThatWouldNotInstallIsNotShared() {
+        val good = ApkFacts("/data/app/base.apk", 93_118_046L, "ab", 0, CERT, hasV2V3 = true)
+        assertTrue(ApkShare.decide(good, CERT).shareable)
+        assertEquals(ApkBlock.NOT_SIGNED, ApkShare.decide(good.copy(hasV2V3 = false), CERT).block)
+        assertEquals(ApkBlock.SPLIT, ApkShare.decide(good.copy(splitCount = 2), CERT).block)
+        assertEquals(ApkBlock.CERT_MISMATCH, ApkShare.decide(good.copy(certSha256 = "00"), CERT).block)
+        assertEquals(ApkBlock.CERT_UNMEASURED, ApkShare.decide(good.copy(certSha256 = null), CERT).block)
+        assertEquals(ApkBlock.NO_FILE, ApkShare.decide(good.copy(bytes = 0L), CERT).block)
+    }
+
+    /** ١١) بايت واحد اتغيّر ⇒ البصمة بتتغيّر (وده اللي أندرويد نفسه بيبنى عليه رفض التسطيب). */
+    @Test fun oneChangedByteChangesTheHash() {
+        val f = File.createTempFile("zad-apk-", ".bin")
+        try {
+            f.writeBytes(ByteArray(8192) { (it % 251).toByte() })
+            val before = ApkShare.sha256OfFile(f)
+            assertEquals(before, ApkShare.sha256OfFile(f))
+            RandomAccessFile(f, "rw").use { raf ->
+                raf.seek(4096)
+                val b = raf.read()
+                raf.seek(4096)
+                raf.write(b xor 0x01)
+            }
+            val after = ApkShare.sha256OfFile(f)
+            assertTrue("البصمة ما اتغيّرتش بعد تغيير بايت", before != after)
+        } finally {
+            f.delete()
+        }
+    }
+
+    /** ١٢) صفر نص عربي مكتوب جوّه كومپوزابل شاشة المشاركة — الكلام كله من [AppShareTexts]/[ApkShareTexts]. */
+    @Test fun noArabicLiteralInsideTheShareComposable() {
+        val src = src("AppShare.kt")
+        val body = src.substringAfter("fun ShareAppScreen()")
+        val arabic = Regex("\"[^\"\\n]*[\\u0600-\\u06FF][^\"\\n]*\"").findAll(body).toList()
+        assertTrue("نص عربي مكتوب جوّه الكومپوزابل: " + arabic.take(2).map { it.value }, arabic.isEmpty())
+    }
+
+    private companion object {
+        const val CERT = "0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad4"
     }
 }

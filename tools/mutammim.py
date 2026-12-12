@@ -1101,18 +1101,53 @@ def cmd_heartbeat(args, cfg):
     return 0
 
 
+SWALLOW_PATTERNS = [
+    ("|| true", "بيبلع الفشل"),
+    ("|| echo", "بيبلع الفشل ويكمّل"),
+    ("set +e", "بيوقف -e فبيبلع كود الخروج"),
+    ("continue-on-error", "بيحوّل الخطوة الحمرا لخضرا"),
+    ("2>/dev/null", "بيخبي رسالة الفشل"),
+]
+
+
+def lint_swallow(paths):
+    """G169: أي بلوك بيقيس ومش بيفشل = عيب. بيرجع قائمة (ملف:سطر, النمط, السبب)."""
+    bad = []
+    for path in paths:
+        if not os.path.exists(path):
+            continue
+        for i, line in enumerate(open(path, encoding="utf-8", errors="ignore"), 1):
+            if line.strip().startswith("#"):
+                continue
+            for pat, why in SWALLOW_PATTERNS:
+                if pat in line:
+                    bad.append(("%s:%d" % (path, i), pat, why))
+    return bad
+
+
+def cmd_lint(args, cfg):
+    paths = [os.path.join(args.tree, p) for p in cfg.get("lint_paths", [
+        ".github/workflows/mutammim.yml", ".github/workflows/mutammim-daily.yml",
+        "tools/mutammim_daemon.sh"])]
+    bad = lint_swallow(paths)
+    print("LINT files=%d violations=%d" % (len(paths), len(bad)))
+    for loc, pat, why in bad:
+        print("LINT_FAIL at=%s pattern=%s why=%s" % (loc, pat, why))
+    return 0 if not bad else 1
+
+
 def cmd_decisions(args, cfg):
     """٣٠: كل قرار بسببه وبديله؛ الناقص بيتسمّى، ومفيش تعبئة بالتخمين."""
     rows = read_tsv(os.path.join(args.tree, cfg.get("decisions", "tools/DECISIONS.tsv")))
-    bad = [r for r in rows if not (r.get("reason") or "").strip()
-           or not (r.get("rejected") or "").strip()]
+    def missing(r):
+        return [c for c in ("reason", "rejected", "evidence")
+                if not (r.get(c) or "").strip()]
+    bad = [r for r in rows if missing(r)]
     print("DECISIONS total=%d complete=%d incomplete=%d" % (
         len(rows), len(rows) - len(bad), len(bad)))
     for r in bad:
         print("DECISION_INCOMPLETE id=%s missing=%s text=%s" % (
-            r.get("id", "?"),
-            "reason" if not (r.get("reason") or "").strip() else "rejected",
-            (r.get("decision") or "")[:70]))
+            r.get("id", "?"), ",".join(missing(r)), (r.get("decision") or "")[:70]))
     return 0 if not bad else 1
 
 
@@ -1126,6 +1161,8 @@ def cmd_decision_set(args, cfg):
         return 2
     hit[0]["reason"] = args.reason
     hit[0]["rejected"] = args.rejected
+    if getattr(args, "evidence", ""):
+        hit[0]["evidence"] = args.evidence
     with open(path, "w", encoding="utf-8") as f:
         f.write("\t".join(cols) + "\n")
         for r in rows:
@@ -1212,8 +1249,10 @@ def main(argv=None):
     subs.append(sub.add_parser("status"))
     subs.append(sub.add_parser("props"))
     subs.append(sub.add_parser("decisions"))
+    subs.append(sub.add_parser("lint"))
     p = sub.add_parser("decision-set"); p.add_argument("--id", required=True)
     p.add_argument("--reason", required=True); p.add_argument("--rejected", required=True)
+    p.add_argument("--evidence", default="")
     subs.append(p)
     subs.append(sub.add_parser("can-push"))
     subs.append(sub.add_parser("heartbeat"))
@@ -1244,6 +1283,7 @@ def main(argv=None):
             "deliver": cmd_deliver, "status": cmd_status,
             "sync-todos": cmd_sync_todos, "props": cmd_props,
             "decisions": cmd_decisions, "decision-set": cmd_decision_set,
+            "lint": cmd_lint,
             "can-push": cmd_can_push, "heartbeat": cmd_heartbeat,
             "daily": cmd_daily, "alerts": cmd_alerts,
             "alert-close": cmd_alert_close,

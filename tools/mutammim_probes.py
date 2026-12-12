@@ -357,7 +357,8 @@ def p_decisions(tree, c):
         emit(INPUTS=0, DECISIONS=0, DECISIONS_INCOMPLETE=0, WHY="NO_DECISIONS")
         return 0
     bad = [r.get("id", "?") for r in rows
-           if not (r.get("reason") or "").strip() or not (r.get("rejected") or "").strip()]
+           if not (r.get("reason") or "").strip() or not (r.get("rejected") or "").strip()
+           or not (r.get("evidence") or "").strip()]
     emit(INPUTS=len(rows), DECISIONS=len(rows), DECISIONS_INCOMPLETE=len(bad),
          DECISIONS_LIST=",".join(bad[:10]) or "-")
     return 0

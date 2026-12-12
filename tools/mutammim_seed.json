@@ -3250,7 +3250,8 @@
    "reason": "أي حذف بيضيع الأثر — الملحق بيمنع الحذف",
    "rejected": "SQLite: أسرع بس بيسمح بالحذف والتعديل",
    "owner": "main",
-   "cycle": "0"
+   "cycle": "0",
+   "evidence": "commit=local;measured_by=mutammim_selftest"
   },
   {
    "id": "DEC-002",
@@ -3258,7 +3259,8 @@
    "reason": "بلاغ «تم» اتكرر غلط — القياس على الشجرة هو الفاصل",
    "rejected": "الاعتماد على بلاغ الوكيل: مخالف لقاعدة 11",
    "owner": "main",
-   "cycle": "0"
+   "cycle": "0",
+   "evidence": "commit=local;measured_by=mutammim_selftest"
   },
   {
    "id": "DEC-003",
@@ -3266,7 +3268,8 @@
    "reason": "دليل حقيقي إن التست بيمسك العيب مش بس أخضر",
    "rejected": "ملف خرج سابق: أخف وقابل للتزوير",
    "owner": "main",
-   "cycle": "0"
+   "cycle": "0",
+   "evidence": "commit=local;measured_by=mutammim_selftest"
   },
   {
    "id": "DEC-004",
@@ -3274,7 +3277,8 @@
    "reason": "أي شرط ناقص = رفض، والرقم بيبان",
    "rejected": "شرط واحد مركّب بيخفي الشرط اللي فشل",
    "owner": "main",
-   "cycle": "0"
+   "cycle": "0",
+   "evidence": "commit=local;measured_by=mutammim_selftest"
   },
   {
    "id": "DEC-005",
@@ -3282,7 +3286,8 @@
    "reason": "الشجرة الحقيقية هي المرجع والتشغيل بلا تدخل بشرى",
    "rejected": "تشغيل يدوي بيعتمد على وكيل صاحي",
    "owner": "main",
-   "cycle": "0"
+   "cycle": "0",
+   "evidence": "commit=local;measured_by=mutammim_selftest"
   },
   {
    "id": "DEC-006",
@@ -3290,7 +3295,8 @@
    "reason": "الوثيقة مش دليل — البوابة هي الدليل",
    "rejected": "قائمة في README: مش مقيسة",
    "owner": "main",
-   "cycle": "0"
+   "cycle": "0",
+   "evidence": "commit=local;measured_by=mutammim_selftest"
   }
  ]
 }

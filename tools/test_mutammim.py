@@ -404,7 +404,7 @@ def t_cycle_interval_is_15_minutes_and_ci_runs_it(tree_ok):
     assert cfg["cycle_interval_minutes"] == 15
     wf = os.path.join(HERE, "..", ".github/workflows/mutammim.yml")
     txt = open(wf, encoding="utf-8").read()
-    assert "*/15 * * * *" in txt and "mutammim.py cycle" in txt, txt[:200]
+    assert "*/15 * * * *" in txt and "--tree . cycle" in txt, txt[:200]
 
 
 # ---------------------------------------------------------------- ١٧: صفر وكيل خامل
@@ -793,6 +793,48 @@ def t_rollback_alert_has_reason_and_real_owner(tree_ok):
     assert stop[0]["reason"] and stop[0]["reason"] != "غير مسبب بعد", stop[0]
     assert stop[0]["owner"] not in ("", "main", "-"), stop[0]
     assert stop[0]["next_step"], stop[0]
+
+
+# ---------------------------------------------------------------- G169: صفر بلوك بيبلع الفشل
+@test
+def t_workflows_never_swallow_exit_codes(tree_ok):
+    d = mk_tree()
+    os.makedirs(os.path.join(d, ".github/workflows"), exist_ok=True)
+    here = os.path.dirname(os.path.abspath(__file__))
+    for rel in (".github/workflows/mutammim.yml", ".github/workflows/mutammim-daily.yml",
+                "tools/mutammim_daemon.sh"):
+        src = os.path.join(here, "..", rel)
+        if os.path.exists(src):
+            shutil.copy(src, os.path.join(d, rel))
+    rc, out = run(d, "lint")
+    assert rc == 0 and "violations=0" in out, out
+
+
+@test
+def t_lint_catches_a_swallowed_failure(tree_ok):
+    d = mk_tree()
+    os.makedirs(os.path.join(d, ".github/workflows"), exist_ok=True)
+    with open(os.path.join(d, ".github/workflows/mutammim.yml"), "w", encoding="utf-8") as f:
+        f.write("steps:\n  - run: python3 tools/x.py || true\n")
+    rc, out = run(d, "lint")
+    assert rc == 1 and "LINT_FAIL" in out and "|| true" in out, out
+
+
+# ---------------------------------------------------------------- تثبيت بلا فقدان أعمدة (G54/G55)
+@test
+def t_installer_keeps_existing_decision_columns(tree_ok):
+    d = mk_tree()
+    with open(os.path.join(d, "tools/DECISIONS.tsv"), "w", encoding="utf-8") as f:
+        f.write("key\tname\tstatus\treason\trejected\tevidence\n")
+        f.write("K-1\tقرار قديم\tAPPROVED\tسبب\tبديل\tcommit=abc\n")
+    here = os.path.dirname(os.path.abspath(__file__))
+    p = subprocess.run([sys.executable, os.path.join(here, "mutammim_install.py"), d],
+                       capture_output=True, text=True)
+    assert p.returncode == 0, p.stdout + p.stderr
+    head = open(os.path.join(d, "tools/DECISIONS.tsv"), encoding="utf-8").read().splitlines()[0].split("\t")
+    assert "key" in head and "name" in head and "status" in head and "evidence" in head, head
+    first = open(os.path.join(d, "tools/DECISIONS.tsv"), encoding="utf-8").read().splitlines()[1].split("\t")
+    assert first[head.index("key")] == "K-1", first
 
 
 def main():

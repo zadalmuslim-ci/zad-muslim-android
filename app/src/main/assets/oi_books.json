@@ -3303,16 +3303,16 @@
    "n": 1,
    "idx": null,
    "ed": "١ مجلد · ٤٧١ بابًا · ١٨٩٦ حديثًا",
-   "src": "direct",
+   "src": "oi",
    "aka": [
     "رياض الصالحين — نسخة OpenITI"
    ],
    "shape": "riyad",
    "glob": "riyad",
-   "files": [
-    "riyad.js"
-   ],
-   "unavailable": true
+   "files": [],
+   "parts": [
+    "riyad|رياض الصالحين"
+   ]
   },
   {
    "key": "bk110",

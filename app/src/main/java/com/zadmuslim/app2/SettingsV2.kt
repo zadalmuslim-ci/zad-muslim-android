@@ -447,13 +447,14 @@ private fun ZadReportButtons(d: ZadIdentity.Direction, p: ZadIdentity.Palette) {
                 // النسخ بيتنفّذ على خيط خلفي: الـAPK عشرات الميجابايت، ونسخه على خيط الواجهة بيجمّد الشاشة.
                 if (!sharing) {
                     sharing = true
-                    shareLine = "بجهّز ملف التطبيق…"
+                    shareLine = ApkShareTexts.PREPARING
                     scope.launch {
                         val p = withContext(Dispatchers.IO) { ApkShare.prepare(ctx) }
                         sharing = false
                         shareLine = when (p) {
+                            // الحجم في السطر: المستخدم يعرف إيه اللي اتبعت، مش بس إن القائمة اتفتحت.
                             is ApkShare.Prep.Ok -> ApkShare.open(ctx, p.uri)
-                                ?: "اتفتحت قائمة المشاركة — اختار بلوتوث أو Nearby Share أو واتساب"
+                                ?: (ApkShareTexts.OPENED + " · " + ApkShare.sizeLabel(p.bytes))
                             is ApkShare.Prep.Fail -> p.why
                         }
                     }

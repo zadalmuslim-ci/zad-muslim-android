@@ -175,6 +175,19 @@ jobs:
           cp /tmp/with-audio.apk "out/zad-ciTest-${GITHUB_SHA::7}.apk"
           ls -l out/
 
+      - name: Record the APK sha256 (measured on the file that ships)
+        # 2026-12-13 (طلب محمد): «السلامة بالبصمة». الزرار بيسجل بصمة الملف اللي بيشيّره داخليًا
+        # ويقارنها بالأصل في النسخة المحفوظة، لكن الملف اللي بيتشحن لازم يبقى له بصمة مكتوبة
+        # على السيرفر كمان — أي «وصل متغير» يتشاور عليها بدل التخمين.
+        run: |
+          set -euo pipefail
+          APK="$(ls out/zad-ciTest-*.apk | head -1)"
+          SHA="$(sha256sum "$APK" | cut -d' ' -f1)"
+          SZ="$(stat -c%s "$APK")"
+          echo "APK_SHA256=$SHA" >> "$GITHUB_ENV"
+          printf '%s  %s  %s bytes\n' "$SHA" "$(basename "$APK")" "$SZ" | tee out/apk.sha256
+          { echo "### APK sha256"; echo '```'; cat out/apk.sha256; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Gate SEARCH-INDEX-IN-APK (the tested script, on the file itself)
         # 2026-12-12: البوابة المكتوبة بالإيد كانت بتشوف الأصل موجود وحجمه > ١ ميجا وخلاص. السكربت ده
         # بيفكّه ويقرا رأس الفهرس (MAGIC ZSI1 · نسخة · أقسام · مصطلحات) — واتجرّب على ٣ حالات:
