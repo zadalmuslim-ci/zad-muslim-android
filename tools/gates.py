@@ -8058,34 +8058,110 @@ CANARY["G169"] = ("__files__", [(".github/workflows/canary_bad.yml",
 # 2026-12-12: `tools/gate_qask.py` كان مكتوب في راسه «G75» ومسجّل في GATES باسم G76 — بوابة
 # بتدوّر على نفسها باسمين، وأي حد بيدوّر عليها بالرقم بيلاقي بوابة تانية. القاعدة: الرقم اللي في
 # راس الملف لازم يطابق الرقم اللي السجل بيسجّله بيه، وإلا البوابة تحمر بالاسمين.
+def _g171_called(fn_name):
+    """أسماء الدوال المحلية اللي `fn_name` بيناديها (مستوى واحد)."""
+    import inspect as _insp
+    fn = globals().get(fn_name)
+    if fn is None:
+        return []
+    try:
+        src = _insp.getsource(fn)
+    except (OSError, TypeError):
+        return []
+    return [n for n in re.findall(r'\b([a-zA-Z_]\w*)\s*\(', src) if n in globals() and n != fn_name]
+
+
+def _g171_registry(g):
+    """خريطة موديول ← [أرقام بواباته] من سطور التسجيل نفسها، مش من اسم الملف.
+
+    2026-12-12: التفويض أربع أشكال، والشكل القديم كان بيعرف واحد بس منهم
+    (`import gate_x as _m` + `_m.` جوه `GATES.append`) فكان بيشوف ١٤ موديول من ٢٧ ملف
+    ويرجّع PASS. PASS بعدّاد ناقص أخطر من FAIL لأنه بيطمّن على فحص مش حاصل. الأشكال:
+      `GATES.append(("G76", "…", _gqask.G75))`        — دالة الموديول في سطر التسجيل
+      `def G56(root): return _gms56.run(root)`         — دالة محلية بتنده الـalias
+      `import_module("gate_x")` جوه الدالة
+      `subprocess.run([sys.executable, "gate_x.py"])`  — الموديول بيتشغّل كسكربت
+    """
+    import inspect as _insp
+    alias = {m.group(2): m.group(1) for m in
+             re.finditer(r'^\s*import\s+(gate_\w+)\s+as\s+(\w+)', g, re.M)}
+    reg = {}
+
+    def _bind(mod, gid):
+        if mod and gid not in reg.setdefault(mod, []):
+            reg[mod].append(gid)
+
+    for line in re.findall(r'GATES\.append\(\([^\n]*?\)\)', g):
+        mid = re.search(r'"(G\d+)"', line)
+        if not mid:
+            continue
+        gid = mid.group(1)
+        for left in re.findall(r'\b(\w+)\s*\.\s*\w+', line):
+            if left in alias:
+                _bind(alias[left], gid)
+        for nm in re.findall(r'GATES\.append\(\(\s*"G\d+"[^\n]*?,\s*(\w+)\)\)', line):
+            # الدالة المحلية ممكن تنادي مساعد بيلمس الموديول (`G111` → `g111_state`) ⇒ مستوى واحد كفاية
+            srcs = []
+            for fn_name in [nm] + _g171_called(nm):
+                fn = globals().get(fn_name)
+                try:
+                    srcs.append(_insp.getsource(fn))
+                except (OSError, TypeError):
+                    pass
+            # التوثيق بيشرح الأمثلة بنفس الصيغة (اسم ملف .py أو استدعاء عبر alias) ⇒ لو اتقرا
+            # كمصدر بيربط موديول ببوابة مش بتاعته. الكود بس اللي بيتقاس.
+            src = re.sub(r'(?s)\"\"\".*?\"\"\"|\'\'\'.*?\'\'\'', '', "\n".join(srcs))
+            found = set(re.findall(r'import_module\(\s*["\'](gate_\w+)["\']', src))
+            found |= set(re.findall(r'["\'](gate_\w+)\.py["\']', src))
+            found |= set(re.findall(r'^\s*import\s+(gate_\w+)', src, re.M))
+            for a, mod in alias.items():
+                if re.search(r'\b%s\s*\.' % re.escape(a), src):
+                    found.add(mod)
+            for mod in found:
+                _bind(mod, gid)
+    return reg
+
+
 def G171(root):
-    """كل `tools/gate_*.py` مكتوب في راسه رقم بوابته؛ الرقم ده لازم يطابق تسجيله في GATES."""
+    """كل ملف بوابة مكتوب في راسه رقم بوابته؛ الرقم ده لازم يكون من أرقام تسجيله في GATES."""
     gpath = os.path.join(root, "tools", "gates.py")
     if not os.path.isfile(gpath):
         gpath = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gates.py")
-    g = rd(gpath)
-    alias = {v: k for k, v in re.findall(r'^\s*import\s+(gate_\w+)\s+as\s+(_\w+)', g, re.M)}
-    reg = {}
-    for mid, tail in re.findall(r'GATES\.append\(\(\s*"(G\d+)"[^\n]*?(_\w+)\.', g):
-        if tail in alias:
-            reg[alias[tail]] = mid
-    pairs, bad = [], []
-    for f in sorted(glob.glob(os.path.join(root, "tools", "gate_*.py"))):
+    reg = _g171_registry(rd(gpath))
+    if not reg and os.path.abspath(gpath) != os.path.abspath(__file__):
+        # الشجرة المصنوعة للسيلفتست فيها `gates.py` مبسّط ⇒ السجل بيتقري من نسخة الأداة نفسها.
+        reg = _g171_registry(rd(os.path.abspath(__file__)))
+    # سجل فاضي = الفحص نفسه مش شغّال. PASS برقم صفر ممنوع (نفس قاعدة G108).
+    if not reg:
+        return False, "مفيش ولا موديول بوابة مربوط بتسجيل — الفحص نفسه مش شغّال"
+    ids = {gid for gid, _, _ in GATES}
+    heads, bad, dead = [], [], []
+    for f in sorted(glob.glob(os.path.join(root, "tools", "gate_*.py")) +
+                    glob.glob(os.path.join(root, "tools", "gate", "gate_*.py"))):
         mod = os.path.basename(f)[:-3]
-        head = re.match(r'(?s)(?:#[^\n]*\n)*\s*(?:\"\"\"|\'\'\')(.{0,400})', rd(f))
-        m = re.search(r'\b(G\d+)\b', head.group(1)) if head else None
-        if not m:
+        # 2026-12-12: الرقم **بيعلن** البوابة بس لو جه في أول سطر التوثيق («G140: …» أو «G136 — …»).
+        # `gate/gate_manifest_selftest.py` بيقول «selftest لبوابة G21» — ده مش إعلان رقم، ده ملف
+        # بيختبر G21 الحيّة. البحث الحر عن أي `G\d+` كان بيحوّله لبوابة G21 مكرّرة.
+        m = re.match(r'(?s)(?:#[^\n]*\n)*\s*(?:\"\"\"|\'\'\')\s*(G\d+)(?=\s*(?:[—:–-]|\n|$))', rd(f))
+        h = m
+        if not h:
             continue
-        pairs.append(mod)
-        if mod in reg and reg[mod] != m.group(1):
-            bad.append("%s: الراس %s · السجل %s" % (mod, m.group(1), reg[mod]))
-    if not pairs:
+        heads.append(mod)
+        H = h.group(1)
+        regs = reg.get(mod, [])
+        if H in regs:
+            continue
+        if regs:
+            bad.append("%s: الراس %s · السجل %s" % (mod, H, "/".join(regs)))
+        elif H not in ids:
+            dead.append("%s: الراس %s · الرقم مش مسجّل في GATES" % (mod, H))
+        else:
+            bad.append("%s: الراس %s · الموديول مش مربوط بأي تسجيل" % (mod, H))
+    if not heads:
         return None, "مفيش ملف بوابة في راسه رقم — مفيش حاجة تتقاس (N/A مش PASS)"
-    if bad:
-        return False, "تسمية مش مطابقة: " + " · ".join(bad)
-    return True, "ملفات بأرقام=%d · مسجّلة في GATES=%d · مش مطابقة=0" % (
-        len(pairs), len([x for x in pairs if x in reg]))
-
+    if bad or dead:
+        return False, "مخالف=%d · " % (len(bad) + len(dead)) + " · ".join(bad + dead)
+    return True, "ملفات برقم=%d · موديولات مربوطة=%d · كلها مطابقة" % (len(heads), len(reg))
 
 GATES.append(("G171", "تسمية البوابة في راس ملفها مطابقة لتسجيلها في GATES", G171))
 

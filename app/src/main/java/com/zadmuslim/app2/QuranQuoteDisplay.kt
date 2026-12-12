@@ -4,17 +4,21 @@ package com.zadmuslim.app2
 /**
  * عرض مقتطفات القرآن جوّه نص التفسير — **قاعدة عرض، مش تعديل نص**.
  *
- * قرار المالك 2026-12-12: القوس اللي **كلماته كلمات المصحف** يتعرض بـ﴿ ﴾، واللي كلماته مش كلمات
- * المصحف يتعرض **بلا قوسين**. فرق الهجاء (ى/ا · واو) مش سبب لشيل القوس: «الصلوٰة» و«الصلاة» نفس الكلمة.
+ * قرار المالك 2026-12-12:
+ *  ١) القوس اللي **كلماته كلمات المصحف** يتعرض بـ﴿ ﴾، واللي كلماته مش كلمات المصحف يتعرض **بلا قوسين**.
+ *     فرق الهجاء (ى/ا · واو) مش سبب لشيل القوس: «الصلوٰة» و«الصلاة» نفس الكلمة.
+ *  ٢) المقتطف (جزء من آية) يتعرض بعلامة «…» **جوّه القوس** على الطرف اللي اتقطع فعلًا.
  *
  * القايمة تحت **مولَّدة بالحساب**: `python3 tools/quran_brackets.py --emit --kotlin` — متعدّلش فيها بالإيد.
- * البوابة `tools/quran_brackets.py --check` بتعيد الحساب وتقارن باللي هنا، فلو اختلفت بتحمر.
+ * البوابة `tools/quran_brackets.py --check` بتعيد الحساب وتقارن، فلو اختلفت بتحمر.
  *
- * المقاس على `f933e0ea` (2026-12-12): ٢٣٩٣٤ قوس · ٤٧٧ بصمة كلماتها مش كلمات المصحف (٦٦٩ ظهور) · الباقي بقوسيه.
+ * المقاس على `f933e0ea` (2026-12-12): ٢٣٩٣٤ قوس · ٦٦٩ بلا قوسين (٤٧٧ بصمة) · ٧٠٥ آية كاملة ·
+ * ٣٥٧٠ مقطوع من الأول · ٣٤٨٥ من الآخر · ١٥٥٠٥ من الاتنين.
  */
 object QuranQuoteDisplay {
     const val OPEN = '\uFD3F'
     const val CLOSE = '\uFD3E'
+    const val ELLIPSIS = '\u2026'
 
     /** الأقواس اللي تتعرض بلا ﴿ ﴾ — مولَّدة بالحساب، مش مكتوبة بالإيد. */
     val NO_BRACKETS: Set<String> = setOf(
@@ -497,23 +501,143 @@ object QuranQuoteDisplay {
         "وما أراك ما هِيَهْ",
     )
 
+    // ───── بصمة الكلمات: نفس التطبيع اللي في tools/quran_brackets.py ─────
+    // علامات التشكيل والمصحف بتتشال، والهمزات والتاء المربوطة بتتوحّد، وحروف العلّة (ا و ي)
+    // والهمزة على السطر بتتشال — عشان «الصلوٰة» و«الصلاة» يبقوا كلمة واحدة.
+    private val MARKS = Regex("[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u08D3-\u08FF\u0653-\u0655]")
+    private val NON_LETTER = Regex("[^\u0621-\u064A]+")
+    private const val WEAK = "\u0627\u0648\u064A\u0621"
+
+    /** أدوات النفي والاستفهام (بعد التطبيع) — نفس القايمة اللي في `tools/quran_brackets.py`. */
+    private val NEG = setOf("ما", "لا", "لم", "لن", "هل", "ا", "كيف", "اين", "وما", "فما", "الا", "الم", "افلا", "اولم", "لما")
+
+    /** آخر كلمة في النص اللي قبله؛ لو كانت أداة نفي/استفهام بيرجّع طولها بالحروف في النص الأصلي. */
+    private val LAST_WORD = Regex("([\\u0621-\\u064A\\u064B-\\u065F\\u0670\\u0640\\u06D6-\\u06ED]+)\\s*$")
+
+    private fun trailingParticle(text: String): Int {
+        val m = LAST_WORD.find(text) ?: return 0
+        val w = words(m.groupValues[1])
+        if (w.size != 1 || w[0] !in NEG) return 0
+        return text.length - m.range.first
+    }
+
+    private fun bare(t: String): String {
+        val sb = StringBuilder(t.length)
+        for (c in t) {
+            when (c) {
+                '\u0671', '\u0623', '\u0625', '\u0622' -> sb.append('\u0627')
+                '\u0649', '\u0626' -> sb.append('\u064A')
+                '\u0624' -> sb.append('\u0648')
+                '\u0629' -> sb.append('\u0647')
+                else -> sb.append(c)
+            }
+        }
+        return MARKS.replace(sb.toString(), "")
+    }
+
+    private fun words(t: String): List<String> {
+        val out = ArrayList<String>(8)
+        for (w in NON_LETTER.split(bare(t))) {
+            if (w.isEmpty()) continue
+            val k = StringBuilder(w.length)
+            for (c in w) if (WEAK.indexOf(c) < 0) k.append(c)
+            if (k.isNotEmpty()) out.add(k.toString())
+        }
+        return out
+    }
+
+    /** فهرس المصحف: مقاطع الآيات ببصمة الكلمات + موقع كل آية في النص الملزوق. */
+    private class Index(val segs: List<List<String>>, val joined: List<String>, val starts: IntArray, val blob: String) {
+        fun ayahAt(pos: Int): Int {
+            var lo = 0
+            var hi = starts.size - 1
+            while (lo < hi) {
+                val mid = (lo + hi + 1) / 2
+                if (starts[mid] <= pos) lo = mid else hi = mid - 1
+            }
+            return lo
+        }
+    }
+
     /**
-     * نص التفسير كما بيتعرض: كل `﴿مقطع﴾` كلماته مش كلمات المصحف بيتعرض بلا قوسين، والباقي زي ما هو.
-     * **مفيش حرف بيتغيّر في المحتوى المشحون** — الدالة دي بتشتغل على نسخة العرض بس.
+     * عدّاد مقيس: كام قوس اتعرض **من غير معالجة** لأن المصحف ما كانش محمّل وقت العرض.
+     * في التشغيل العادي لازم يفضل صفر — لو زاد، معناه إن نص تفسير اترسم قبل المحتوى.
      */
-    fun apply(raw: String, set: Set<String> = NO_BRACKETS): String {
+    private val noMushaf = java.util.concurrent.atomic.AtomicInteger(0)
+    val unprocessedNoMushaf: Int get() = noMushaf.get()
+
+    fun resetCountersForTest() { noMushaf.set(0) }
+
+    @Volatile private var cached: Index? = null
+    @Volatile private var cachedKey: Int = 0
+
+    private fun indexOf(mushaf: List<String>): Index? {
+        if (mushaf.isEmpty()) return null
+        val key = mushaf.size * 31 + (mushaf.firstOrNull()?.length ?: 0)
+        cached?.let { if (cachedKey == key) return it }
+        val segs = ArrayList<List<String>>(mushaf.size)
+        val joined = ArrayList<String>(mushaf.size)
+        val starts = IntArray(mushaf.size)
+        var acc = 0
+        for ((i, v) in mushaf.withIndex()) {
+            val w = words(v)
+            segs.add(w)
+            val j = w.joinToString("\u0001")
+            joined.add(j)
+            starts[i] = acc
+            acc += j.length + 1
+        }
+        val idx = Index(segs, joined, starts, joined.joinToString("\u0002"))
+        cached = idx
+        cachedKey = key
+        return idx
+    }
+
+    /** نص التفسير كما بيتعرض. [mushaf] للاختبار؛ في التطبيق بييجي من `Data.quran`. */
+    fun apply(raw: String, set: Set<String> = NO_BRACKETS, mushaf: List<String>? = null): String {
         if (raw.isEmpty() || raw.indexOf(OPEN) < 0) return raw
-        val sb = StringBuilder(raw.length)
+        val idx = indexOf(mushaf ?: Data.quran.flatMap { it.verses })
+        val sb = StringBuilder(raw.length + 16)
         var i = 0
         while (i < raw.length) {
             val c = raw[i]
             if (c != OPEN) { sb.append(c); i++; continue }
             val end = raw.indexOf(CLOSE, i + 1)
             if (end < 0) { sb.append(raw, i, raw.length); break }
-            val span = raw.substring(i + 1, end)
-            if (span in set) sb.append(span) else sb.append(OPEN).append(span).append(CLOSE)
+            val plen = trailingParticle(sb.toString())
+            val particle = if (plen > 0) sb.substring(sb.length - plen).trim() else null
+            if (particle != null) sb.setLength(sb.length - plen)
+            sb.append(render(raw.substring(i + 1, end), set, idx, particle))
             i = end + 1
         }
+        return sb.toString()
+    }
+
+    private fun render(span: String, set: Set<String>, idx: Index?, particle: String? = null): String {
+        if (span in set) return if (particle != null) "$particle $span" else span   // كلماته مش كلمات المصحف
+        val w = words(span)
+        if (w.isEmpty() || idx == null) {
+            if (idx == null) noMushaf.incrementAndGet()
+            return "$OPEN$span$CLOSE"
+        }
+        val j = w.joinToString("\u0001")
+        val pos = idx.blob.indexOf(j)
+        if (pos < 0) return "$OPEN$span$CLOSE"             // مش لاقيها ⇒ سيبها زي ما هي
+        val aw = idx.segs[idx.ayahAt(pos)]
+        if (w == aw) return "$OPEN$span$CLOSE"             // آية كاملة: مفيش قطع
+        val n = w.size
+        val m = aw.size
+        val suffix = m > n && aw.subList(m - n, m) == w    // مقطوع من الأول
+        val prefix = m > n && aw.subList(0, n) == w        // مقطوع من الآخر
+        val lead = !(prefix && !suffix)
+        val trail = !(suffix && !prefix)
+        val sb = StringBuilder(span.length + 8)
+        sb.append(OPEN)
+        if (lead) sb.append(ELLIPSIS).append(' ')
+        if (particle != null) sb.append(particle).append(' ')
+        sb.append(span)
+        if (trail) sb.append(' ').append(ELLIPSIS)
+        sb.append(CLOSE)
         return sb.toString()
     }
 }

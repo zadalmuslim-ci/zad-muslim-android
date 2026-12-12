@@ -119,15 +119,53 @@ def classify(root):
         else:
             absent += 1
 
+    listed_set = set(sp for _, sp in listed(root))
+
+    # (٢) تقسيم علامة القطع: مقطوع من الأول / من الآخر / من الاتنين — بنفس منطق الكوتلن
+    segs = [j.split("\u0001") for j in joined]
+    starts, acc = [], 0
+    for j in joined:
+        starts.append(acc); acc += len(j) + 1
+
+    def ayah_at(pos):
+        lo, hi = 0, len(starts) - 1
+        while lo < hi:
+            mid = (lo + hi + 1) // 2
+            if starts[mid] <= pos: lo = mid
+            else: hi = mid - 1
+        return lo
+
+    cut_start = cut_end = cut_both = 0
+    for sp in all_spans:
+        j = "\u0001".join(words(sp))
+        if not j:
+            continue
+        if j in listed_set:
+            continue
+        pos = blob.find(j)
+        if pos < 0:
+            continue
+        aw = segs[ayah_at(pos)]
+        w = j.split("\u0001")
+        if w == aw:
+            continue
+        n, m = len(w), len(aw)
+        suffix = m > n and aw[m - n:] == w
+        prefix = m > n and aw[:n] == w
+        if suffix and not prefix: cut_start += 1
+        elif prefix and not suffix: cut_end += 1
+        else: cut_both += 1
+
     bad = []
     if raw.count(OPEN) != raw.count(CLOSE):
         bad.append("أقواس مش متوازنة: %d فاتح · %d قافل" % (raw.count(OPEN), raw.count(CLOSE)))
 
-    # (٣) صفر قوس فيه «…» في الأصل ⇒ كل مقتطف ناقصه علامة القطع
+    # (٣) علامة القطع بتتحط في **العرض** مش في المحتوى: أي «…» جوّه قوس في الأصل المشحون
+    #     معناه إن حد عدّل النص — وده ممنوع. الرقم ده لازم يفضل صفر.
     with_ell = sum(1 for sp in all_spans if ELLIPSIS in sp)
     excerpts = portion + absent
-    if with_ell < excerpts:
-        bad.append("مقتطفات بلا «…»: %d من %d" % (excerpts - with_ell, excerpts))
+    if with_ell > 0:
+        bad.append("الأصل المشحون اتعدّل: %d قوس فيه «…» جوّه المحتوى (القاعدة في العرض بس)" % with_ell)
 
     # (٢) القايمة: كل صف فيها لازم يكون **مش** كلمات المصحف، وإلا بنشيل قوس عن آية صحيحة
     rows = listed(root)
@@ -159,6 +197,8 @@ def classify(root):
             neg += 1
 
     numbers = {"pairs": len(all_spans), "whole_ayah": whole, "portion": portion,
+               "cut_start_only": cut_start, "cut_end_only": cut_end, "cut_both": cut_both,
+               "needs_ellipsis": cut_start + cut_end + cut_both,
                "not_in_mushaf": absent, "excerpts": excerpts,
                "excerpts_with_ellipsis": with_ell, "negation": neg, "listed": len(rows)}
     return numbers, bad
@@ -296,7 +336,8 @@ def main():
         print(__doc__)
         return 3
     num, bad = classify(a.tree)
-    for k in ("pairs", "whole_ayah", "portion", "not_in_mushaf", "excerpts",
+    for k in ("pairs", "whole_ayah", "portion", "not_in_mushaf",
+              "cut_start_only", "cut_end_only", "cut_both", "needs_ellipsis", "excerpts",
               "excerpts_with_ellipsis", "negation", "listed"):
         print("%-22s %d" % (k, num[k]))
     if not a.check:
