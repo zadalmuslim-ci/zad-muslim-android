@@ -57,7 +57,12 @@ fun HadithTextView(
                 Text(paras[i], Modifier.testTag("${tag}_p_$i"))
             }
             if (!matnOnly) {
-                if (chain.narrators.isEmpty()) {
+                if (chain.status == IsnadParser.TIMEOUT) {
+                    // التحليل وقف على سقف الوقت: بنقولها صريحة بدل «لا سند في هذا النص» — ده مش نص بلا سند.
+                    item(key = "snadtimeout") {
+                        Text("التحليل تجاوز الوقت — جرّب تاني", Modifier.testTag("${tag}_snad_timeout"))
+                    }
+                } else if (chain.narrators.isEmpty()) {
                     item(key = "nosnad") {
                         Text("لا سند في هذا النص", Modifier.testTag("${tag}_nosnad"))
                     }
