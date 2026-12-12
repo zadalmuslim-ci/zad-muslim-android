@@ -8,7 +8,7 @@
   python3 tools/numbers.py --root . --sha <sha> --canary   # يزرع رقماً غلطاً ويتأكد إن --check بيمسكه
 قاعدة: أي عدّاد بيرجّع صفر أو بيفشل ⇒ UNMEASURED مع السبب. صفر عدّاد ≠ نجاح.
 """
-import argparse, glob, json, os, re, subprocess, sys, datetime
+import argparse, glob, hashlib, json, os, re, subprocess, sys, datetime
 
 class Unmeasured(Exception):
     def __init__(self, reason): self.reason = reason
@@ -283,10 +283,44 @@ def build(root, sha):
             rows.append((label, key, "UNMEASURED", "%s: %s" % (type(e).__name__, str(e)[:120]), "UNMEASURED"))
     return rows
 
+def tree_hash(root):
+    """بصمة محتوى الشجرة: sha256 على (مسار + blob sha) لكل ملف متتبَّع، مرتّب.
+
+    2026-12-12 (قرار main): السطر كان بيحمل **sha الكوميت** اللي الملف اتولّد عليه، والملف جزء من
+    الكوميت ⇒ مستحيل يساوي sha الكوميت بتاعه ⇒ **صفر معلومة** (لا مرجع ولا قياس). بصمة المحتوى
+    بتتغيّر لما الشجرة تتغيّر، ومش بتتغيّر لما الكوميت يتعمل ⇒ سطر بيتقاس حرف بحرف.
+    مستثنى: الملفان المولّدان اللي بيلفّوا على نفسهم — NUMBERS.md (البصمة جوّاه) و
+    TREE_MANIFEST.txt (فيه بصمة NUMBERS.md) — وإلا كل واحد بيتحسب على اللي قبله.
+    """
+    out = subprocess.run(["git", "ls-files", "-s", "-z"], cwd=root, capture_output=True, text=True)
+    if out.returncode != 0:
+        raise Unmeasured("git ls-files فشل — بصمة الشجرة مش مقاسة")
+    entries = []
+    for rec in out.stdout.split("\0"):
+        if not rec.strip():
+            continue
+        meta, _, path = rec.partition("\t")
+        parts = meta.split()
+        if len(parts) < 3:
+            continue
+        if path in ("docs/NUMBERS.md", "tools/TREE_MANIFEST.txt"):
+            continue
+        entries.append((path, parts[1]))
+    if not entries:
+        raise Unmeasured("صفر ملف متتبَّع — بصمة الشجرة مش مقاسة")
+    entries.sort()
+    h = hashlib.sha256()
+    for path, blob in entries:
+        h.update(path.encode("utf-8")); h.update(b"\0")
+        h.update(blob.encode("utf-8")); h.update(b"\n")
+    return h.hexdigest(), len(entries)
+
 def render(root, sha, rows):
     date = datetime.date.today().isoformat()
+    th, nfiles = tree_hash(root)
     out = ["# NUMBERS — مولَّد بـ`tools/numbers.py`. ممنوع التعديل بالإيد.", "",
-           "الشجرة: `%s` · التاريخ: %s · المولّد: `tools/numbers.py`" % (sha, date), "",
+           "الشجرة: tree-sha256 `%s` · ملفات متتبَّعة: %d · التاريخ: %s · المولّد: `tools/numbers.py`"
+           % (th, nfiles, date), "",
            "| الرقم | قيمته | العدّاد اللي حسبه | الحالة |", "|---|---|---|---|"]
     for label, key, val, how, status in rows:
         out.append("| %s | %s | %s | %s |" % (label, val, how.replace("|", "/"), status))
@@ -339,7 +373,7 @@ def check(root, sha):
             if o != n:
                 print("CHECK FAILED: line %d\n  file: %s\n  calc: %s" % (i + 1, o[:150], n[:150])); break
         return 1
-    print("CHECK OK: NUMBERS.md مطابق للحساب على %s" % sha)
+    print("CHECK OK: NUMBERS.md مطابق للحساب — بصمة الشجرة %s" % tree_hash(root)[0][:16])
     return 0
 
 if __name__ == "__main__":
