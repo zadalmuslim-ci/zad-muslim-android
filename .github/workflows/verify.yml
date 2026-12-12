@@ -128,7 +128,12 @@ jobs:
       - name: assembleDebug
         run: |
           set +e
-          gradle :app:assembleDebug -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace 2>&1 | tee build.log
+          # 2026-12-12 (main): الـjob اسمه «APK build» وبيعمل حاجة واحدة. `packageDebugUnitTestForUnitTest`
+          # دخلت في جراف `assembleDebug` وموتت الرن بـ`OutOfMemoryError: Java heap space` **قبل** ما أي APK
+          # يطلع — والكود كان سليم (`compileDebugKotlin` عدّى، صفر `e:`). تعبئة تستات مش بناء تطبيق.
+          # فبتتشال من الأمر ده بالاسم. **مش رفع سقف رام** — فصل مسؤولية.
+          gradle :app:assembleDebug -x packageDebugUnitTestForUnitTest -x packageReleaseUnitTestForUnitTest \
+            -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace 2>&1 | tee build.log
           rc=${PIPESTATUS[0]}
           APK="$(ls app/build/outputs/apk/debug/*.apk 2>/dev/null | head -1)"
           if [ -n "$APK" ]; then
