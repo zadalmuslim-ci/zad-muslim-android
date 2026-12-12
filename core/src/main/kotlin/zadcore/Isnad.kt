@@ -45,6 +45,17 @@ object IsnadParser {
     const val NO_CHAIN = "no-chain"
     const val EMPTY = "empty"
 
+    /** التحليل وقف على سقف الوقت: الحالة بتتقال صريحة بدل ما الشاشة تتجمّد. */
+    const val TIMEOUT = "timeout"
+
+    /**
+     * أقصى زمن لتحليل سند واحد بالمللي ثانية.
+     *
+     * [parse] بتتنادى جوه Compose على الـmain thread (HadithText.kt)، فأي نص بياخد وقت غير محدود = ANR.
+     * السقف دفاعي: أطول نص في المكتبة بيتحلّل في أقل من مللي، والسقف موجود عشان أي نص جديد ما يعلّقش.
+     */
+    const val MAX_MILLIS = 50L
+
     /** صيغ الأداء — الشكل المطبَّع (أ→ا · ى→ي · ة→ه · بلا تشكيل). */
     private val VIA: Set<String> = setOf(
         "حدثنا", "حدثني", "حدثناه", "حدثنيه", "حدثناهم", "حدثتنا", "حدثتني",
@@ -148,8 +159,15 @@ object IsnadParser {
         return null
     }
 
+    /**
+     * أول موضع للفظ النبي في النص كله.
+     *
+     * كان بيقف عند أول ٨٠ كلمة. أي سند أطول من كده كان بيرجّع -1، فالسلسلة بتكمّل و«رسول الله»
+     * بيبقى اسمًا عاديًا؛ وفي نص فيه ١١٧ كلمة ولفظ النبي في الكلمة ٩٠ (مسند أبي يعلى ٣٤) كانت
+     * اللفّة بتقف مكانها للأبد. ٧٦ حديثًا في المكتبة كانوا بيضربوا الحالة دي.
+     */
     private fun prophetAt(tks: List<Tok>): Int {
-        val n = minOf(tks.size, 80)
+        val n = tks.size
         for (i in 0 until n) {
             val k = tks[i].k
             if (k == "النبي" || k == "النبي") return i
@@ -196,7 +214,14 @@ object IsnadParser {
         var sawVia = false
         var stop = false
 
+        val t0 = System.nanoTime()
+        var guard = 0
         while (idx < tks.size && !stop) {
+            // الحارس بيتقاس كل ٢٥٦ لفّة عشان ما يكلّفش وقتًا في الحالة العادية.
+            if ((++guard and 0xFF) == 0 && (System.nanoTime() - t0) / 1_000_000L >= MAX_MILLIS) {
+                val at0 = text.indexOfFirst { !it.isWhitespace() }.coerceAtLeast(0)
+                return IsnadParse(emptyList(), text.trim(), at0, emptyList(), TIMEOUT)
+            }
             val v = viaOf(tks[idx].k)
             if (v != null) {
                 // «عن» ورا «عن» بلا اسم بينهم = حلقة ناقصة صريحة.
@@ -260,7 +285,8 @@ object IsnadParser {
                     }
                 }
             }
-            idx = j
+            // ضمان التقدّم: idx بيتحرك دايمًا، فمفيش نص يخلّي التحليل يقف في مكانه.
+            idx = if (j > idx) j else idx + 1
         }
 
         // موضع بداية المتن.
