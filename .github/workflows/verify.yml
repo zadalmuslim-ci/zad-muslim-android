@@ -159,12 +159,32 @@ jobs:
           new, n = re.subn(r'"keys\.bin" to Pair\("[0-9a-f]{64}", \d+L\)',
                            '"keys.bin" to Pair("%s", %sL)' % (h, s), t)
           assert n == 1, 'keys.bin pin not found in Integrity.kt (%d)' % n
-          open(p, 'w', encoding='utf-8').write(new)
           print('repinned keys.bin ->', h, s)
+          # 2026-12-13 (قرار main · I01): اللفّ بيغيّر assets/keys.bin، وcontent_manifest.txt فضل على
+          # بصمة الملف القديمة ⇒ الـAPK المشحون بيقول «١ ملف بيانات» في الفحص الذاتي (مقيس على رن
+          # 49033588094: assets/keys.bin manifest 582bde7c != file 4523551876). المانيفست يتبع الملف،
+          # وبصمة المانيفست نفسه (متثبتة في Integrity.kt) تتبع المانيفست. تلاتة ورا بعض، مش واحدة.
+          import hashlib
+          mp = 'app/src/main/assets/content_manifest.txt'
+          mt = open(mp, encoding='utf-8').read()
+          mt2, mn = re.subn(r'(?m)^[0-9a-f]{64}([ \t]+\*?(?:data/)?keys\.bin[ \t]*)$', h + r'\1', mt)
+          assert mn == 1, 'keys.bin line not found in content_manifest.txt (%d)' % mn
+          open(mp, 'w', encoding='utf-8').write(mt2)
+          mb = mt2.encode('utf-8')
+          mh = hashlib.sha256(mb).hexdigest()
+          new2, n2 = re.subn(r'"content_manifest\.txt" to Pair\("[0-9a-f]{64}", \d+L\)',
+                             '"content_manifest.txt" to Pair("%s", %dL)' % (mh, len(mb)), new)
+          assert n2 == 1, 'content_manifest pin not found in Integrity.kt (%d)' % n2
+          open(p, 'w', encoding='utf-8').write(new2)
+          print('repinned content_manifest ->', mh, len(mb))
           PY
           # الحارس: البصمة في dex لازم تساوي الملف المشحون، وإلا الرن يفشل هنا مش عند المستخدم.
           grep -q "$H" app/src/main/java/com/zadmuslim/app2/Integrity.kt || {
             echo "::error::keys.bin repin did not land in Integrity.kt"; exit 1; }
+          MH=$(sha256sum app/src/main/assets/content_manifest.txt | cut -d' ' -f1)
+          grep -q "$MH" app/src/main/java/com/zadmuslim/app2/Integrity.kt || {
+            echo "::error::content_manifest pin did not follow the re-wrap — the shipped APK would report 1 bad content file"; exit 1; }
+          echo "CONTENT_MANIFEST_SHA=$MH"
       # 2026-12-12: التستات اتشالت من هنا بقرار المالك. `:zpk:test` كان بيشتغل مرتين في الدفع الواحد (هنا وفي
       # `ci.yml`)، و`ci_summary` هنا كان بيقرا نتايج `:app:testDebugUnitTest` اللي **عمرها ما اشتغلت في الـjob ده** —
       # يعني كان بيبلّغ عن مجلد فاضي. `:app:testDebugUnitTest` مكانه `ci.yml` بس؛ هنا بقى build + حجم الـAPK.
@@ -690,6 +710,23 @@ jobs:
       # والأداة نفسها فيها `--check` بيعمل الصح: بيعيد الرندر **باستثناء** المانيفست الملتزم ويقارن.
       # (النسخة الأولى من الخطوة دي كانت غلط: بترندر على مسار تاني، فالمانيفست بيحسب نفسه صفًّا ⇒ تفشل دايمًا.
       #  مقاس على رن 48964631381: خطوة حمرا و«Run the gates» اتخطّت — غياب القياس اتقري كأنه قياس.)
+      # 2026-12-13 (قرار main): **الترجمة أول بوابة، قبل أي بوابة تانية.**
+      # مقيس على رن 49033588094: البوابات الـ١٤٤ قالت PASS=111 والكود ما كانش بيترجم
+      # (AboutApp.kt:33 Unresolved reference 'PHONE'). القياس قبل الترجمة عمى في نظام القياس:
+      # بوابات بتعدّي على كود مش موجود. الخطوة دي بتوقف الـjob قبل G58 وقبل gates.py.
+      - name: Compile first — لا بوابة قبل الترجمة
+        run: |
+          set -euo pipefail
+          gradle :app:compileDebugKotlin :app:compileDebugUnitTestKotlin \
+            --no-daemon --stacktrace 2>&1 | tee compile-first.log
+          echo "COMPILE_OK=1" | tee -a compile-first.log
+      - name: Upload the compile log (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compile-first
+          path: compile-first.log
+          if-no-files-found: ignore
       - name: Gate TREE_MANIFEST is current (G58 measures the committed file, not a regenerated one)
         run: |
           set -euo pipefail

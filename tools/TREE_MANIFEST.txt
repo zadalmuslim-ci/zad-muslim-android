@@ -15,7 +15,7 @@ f05eb50db2388afd6ee258911a31450c0f794201202b698d87a1f64498942953  ./.github/work
 48efbcf82b2307ecb5f3a836e2d7c812dc21e6db571a7de6ea3c23889bd2eaa7  ./.github/workflows/spell-report.yml
 854f8adddcacb11e4396cce41bad24bbb5508ddd61d486d88c58b3320cddbbb3  ./.github/workflows/ui-audit.yml
 ff2a708f7d367dcb685a41335d89c0f563477c49a477f74a50ac5270441ac32a  ./.github/workflows/verify-patch.yml
-34f7034f56ce800f54fdb1fa686e058474da69cbf9fae329e874fbbbb188f64c  ./.github/workflows/verify.yml
+975f02cead52ed6fff3656abb2fa3341a297eb04d68a09b4d8a75bb02caaf703  ./.github/workflows/verify.yml
 a1e2739a3011a39fbba2a49d5051bf8048b2a2653de47c336bd5fa70c1aa2ead  ./.gitignore
 ad15943a906488675ce71ade4a92f97036dd26fd6df32e8114433523645d78c5  ./ASSETS_SIZES.txt
 249ff13e670e78c1f47e72c5491af6d50445f9323bd20cc37e97aaf848c586db  ./CONTENT_NOTES.md
@@ -2268,7 +2268,7 @@ a49d316b351c0a2539ccacd9940d26c4b0090677c3f9f93fd2e9c7113ef618d7  ./tools/add_si
 fd2bfc2449c13590848a24e3b03048f8725bdc40ac619f9fd582c035f5808db3  ./tools/apk_assets_report.py
 42c5384e2f0a435296b656e45194fdbf713bf73b01c1905caa93f62560f0e036  ./tools/apk_audit/COMMANDS.md
 b3a6f14a8cf7c88321874572ab0b49ed0c243d23ed5ce36193feddf6d565f21a  ./tools/apk_audit/README.md
-cfa33e8e33268fa84b88f646616ca394fbb52798ad5b8bb3a3564efe3ca7da05  ./tools/apk_audit/apkcheck.py
+bf7313fb4194636fe6cb8b072dfd0bee09d1c37d8bddc88a686e925e3f8f55a3  ./tools/apk_audit/apkcheck.py
 8428887d475be6f385220ecb59d53e8e68648ad96eb459d649c93e98f553b1da  ./tools/apk_audit/apkcheck_code.py
 e0c081d370ad942f93547e13c3cfb1c902ca3172eaddbaa777df3fcfb2b88100  ./tools/apk_audit/apksig.py
 46535c90d80d12164bf9ca6cf913ea101abf7a6400c25fdc3afc2501c29daa68  ./tools/apk_audit/arsc.py

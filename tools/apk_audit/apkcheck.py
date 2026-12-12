@@ -481,6 +481,7 @@ def m_manifest(ctx):
             comps.append({"type": tag, "name": c.get_str("name", ""),
                           "exported": exported, "explicit": exp,
                           "permission": c.get_str("permission") or "",
+                          "target": c.get_str("targetActivity") or "",
                           "filters": [ctx.filter_summary(f) for f in fs]})
     exp_counts = ctx.expect.get("exported_counts", {})
     got = {}
@@ -498,12 +499,28 @@ def m_manifest(ctx):
                  ev + (["MISMATCH: %s" % mismatch] if mismatch else []),
                  "exported count differs from expect.exported_counts -> FAIL"))
 
+    # 2026-12-13 (قرار main): نشاط الإقلاع exported بلا صلاحية هو تصميم أندرويد، مش عيب — لكن
+    # مش أي نشاط. MainActivity مالوش intent-filter: الأسماء (activity-alias) هي اللي بتحمل
+    # MAIN/LAUNCHER وبتشاور عليه بـtargetActivity. القاعدة كانت بتشترط الفلتر على النشاط نفسه،
+    # فكانت بتحمر على الإقلاع (مقيس: M08 FAIL «MainActivity exported without permission»).
+    # دلوقتي: النشاط الهدف لأي alias إقلاع = إقلاع. وأي exported تاني بلا صلاحية = FAIL زي ما هو.
+    def _leaf(n):
+        return (n or "").split("/")[-1].split(".")[-1]
+    launcher_targets = set()
+    for c in comps:
+        if c["type"] != "activity-alias" or not c["exported"]:
+            continue
+        if any("android.intent.action.MAIN" in f["actions"] and
+               "android.intent.category.LAUNCHER" in f["categories"] for f in c["filters"]):
+            if c.get("target"):
+                launcher_targets.add(_leaf(c["target"]))
     risky = []
     for c in comps:
         if not c["exported"]:
             continue
         is_launcher = any("android.intent.action.MAIN" in f["actions"] and
                           "android.intent.category.LAUNCHER" in f["categories"] for f in c["filters"])
+        is_launcher = is_launcher or _leaf(c["name"]) in launcher_targets
         if not c["permission"] and not is_launcher:
             risky.append("%s %s exported without permission" % (c["type"], c["name"]))
         for f in c["filters"]:
@@ -518,7 +535,8 @@ def m_manifest(ctx):
                 risky.append("%s %s accepts arbitrary content (%s)" % (c["type"], c["name"], f["actions"]))
     out.append(C("M08", "exported components: attack surface", "PASS" if not risky else "FAIL",
                  "%d risk finding(s)" % len(risky), risky or ["every exported component is either the launcher or permission-guarded"],
-                 "exported component without permission (not the launcher), file/content scheme, http link or wildcard content type -> FAIL"))
+                 "exported component without permission (not the launcher and not the target of a launcher alias), "
+                 "file/content scheme, http link or wildcard content type -> FAIL"))
 
     prov = []
     for c in ctx.comps("provider"):
