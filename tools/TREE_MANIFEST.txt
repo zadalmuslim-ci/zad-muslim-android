@@ -936,6 +936,7 @@ f9ca07f2614797e2eb5bea683052e31edd7f45af820958686d7e9e1270ab6ca6  ./app/src/main
 c80f4f3ada9a5186c751967bf971be753f84ffbeeb50cd77a24bdfc0340fea3b  ./app/src/main/java/com/zadmuslim/app2/AlarmScheduler.kt
 caf3a9bae8848aee14426be9732c8f291a9c929e9498a3f9c6a9b006b2cc0395  ./app/src/main/java/com/zadmuslim/app2/AnswerScreen.kt
 190be68809cd796c188ae46e5567685126bafde836d15fe455745a35ce0f7ac4  ./app/src/main/java/com/zadmuslim/app2/ApkScheme.kt
+08c0c0aa5c8ada8fa4e7b9ca15f8281453bf96ed0aec21f11e390715830efe9d  ./app/src/main/java/com/zadmuslim/app2/ApkShare.kt
 91e5101ee15edc04ac4559a8526aee34b86b7c032080a1ec09ee5af6c9518696  ./app/src/main/java/com/zadmuslim/app2/AppClock.kt
 0fefbfc75c80d1f0e51bbe464c50557ed089a665e509227b80b310407fbef32c  ./app/src/main/java/com/zadmuslim/app2/AppFont.kt
 afda9d10ba00a5b042de1253430cb36fc14f0b1d569d023a49c43b094673488c  ./app/src/main/java/com/zadmuslim/app2/AppIcons.kt
@@ -1777,6 +1778,7 @@ a3f6cfa92fbaec53644ec889e0b7be7d3bf16ff9cb8180d0b54396ce3cf97327  ./app/src/test
 099521d318681c181bceff3f4bfc199aff5c20c3942783130a9f052f0f625ebf  ./app/src/test/java/com/zadmuslim/app2/SelfCheckHooksTest.kt
 0ef4174e322647eca62aee58fc475bad0ecf23baf378b0dc1894ab35cdf72a77  ./app/src/test/java/com/zadmuslim/app2/SelfCheckPacksTest.kt
 520252e3766c3707ce01fd5f671802f849ec64ec727f3557c2b9b25908d0ba7c  ./app/src/test/java/com/zadmuslim/app2/SelfCheckTimingTest.kt
+c1cb165e96c54afde48e43a855a9189b3cecba15ad139954f5e1c17ef738f317  ./app/src/test/java/com/zadmuslim/app2/SelfCheckTrialButtonsTest.kt
 d8776f0276b96e836e2124534879d18dfb976a2934fe0379697e9220d1e2922e  ./app/src/test/java/com/zadmuslim/app2/SelfCheckVerdictTest.kt
 81c125f42ebd1d5fa5d809c3de0bfeb6c573061643f4e45bd1b94dd42ddf8010  ./app/src/test/java/com/zadmuslim/app2/SelfRepairSourceTest.kt
 7cf9087c85339e0e5fd401cada93bd9b41d8f6ea9802e358a68fb452f07e8e11  ./app/src/test/java/com/zadmuslim/app2/SelfRepairTest.kt
