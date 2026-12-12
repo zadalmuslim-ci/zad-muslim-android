@@ -77,8 +77,10 @@ jobs:
             cp .verify-patch/patch.b64 "$RUNNER_TEMP/p.b64"
             # 2026-12-12: `tr '\n' ','` بيسيب فاصلة في الآخر، وGradle بيرجّع **صفر مطابقة**
             # على فلتر فيه فاصلة زايدة (اتقاست: CORETESTS='zadcore.LibFastRouteTest,' ⇒ XML=0).
-            TESTS=$(paste -sd, .verify-patch/tests.txt 2>/dev/null | sed 's/,$//' || true)
-            CORETESTS=$(paste -sd, .verify-patch/core_tests.txt 2>/dev/null | sed 's/,$//' || true)
+            TESTS=$(paste -sd, .verify-patch/tests.txt 2>/dev/null | sed 's/,$//') || {
+              echo "::warning::.verify-patch/tests.txt مش مقروء — الفلتر فاضي، وده معناه **الطقم كامل** هيتشغّل"; TESTS=""; }
+            CORETESTS=$(paste -sd, .verify-patch/core_tests.txt 2>/dev/null | sed 's/,$//') || {
+              echo "::warning::.verify-patch/core_tests.txt مش مقروء — مفيش فلاتر core"; CORETESTS=""; }
           else
             BASE="${{ github.event.inputs.base }}"
             printf '%s' "${{ github.event.inputs.patch_b64 }}" > "$RUNNER_TEMP/p.b64"
@@ -171,7 +173,7 @@ jobs:
             # غير المعرّفة (اسم · استعمالات · أول موضع). بتتقرا من كوميت الدفع نفسه لأن الشيكأوت
             # على الأساس، والأداة مش في الأساس.
             if git show "$GITHUB_SHA:tools/parse_compile_errors.py" > "$RUNNER_TEMP/pce.py" 2>/dev/null; then
-              python3 "$RUNNER_TEMP/pce.py" compile-main.log || true
+              python3 "$RUNNER_TEMP/pce.py" compile-main.log || echo "::warning::parse_compile_errors.py وقع — قايمة الأسماء الناقصة مش هتطلع (اللوج فيه الأخطاء الخام تحت)"
             else
               echo "::warning::tools/parse_compile_errors.py مش في كوميت الدفع — قايمة الأسماء الناقصة مش هتطلع"
             fi
@@ -261,8 +263,8 @@ jobs:
           python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest \
             --expected-from app/src/test \
             --compile "$([ "${{ steps.runtest.outcome }}" = success ] && echo ok || echo fail)" \
-            --compile-targets "compileDebugKotlin,compileDebugUnitTestKotlin" || true
-          cat counters.txt 2>/dev/null || true
+            --compile-targets "compileDebugKotlin,compileDebugUnitTestKotlin" || echo "::warning::ci_summary.py وقع — العدّادات (TESTS/PASS/FAIL) مش هتطلع"
+          cat counters.txt 2>/dev/null || echo "::warning::counters.txt مش موجود — صفر عدّاد"
 
       - name: Keep the results (always)
         if: always()
