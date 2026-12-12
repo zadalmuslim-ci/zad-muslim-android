@@ -7059,6 +7059,45 @@ def _g141(root):
 
 
 GATES.append(("G141", "كتالوج السمات واحد (SPEC + EXTRA) ومفيش كتالوج تاني", _g141))
+
+
+# ---------------------------------------------------------------- G142: صفر علامة تعارض
+# 2026-12-12: `git apply -3` على `selfrepair-axis23-apkparity` ساب تعارض في `Guard.kt`
+# و`RepairPass.kt`، والملفين اتكومتتوا بعلاماتهم واتدفعوا. الشجرة ما كانتش بتترجم،
+# وكل رن عليها كان بيقيس حاجة مش موجودة. علامة تعارض = الشجرة مش مبنية، مش تحذير.
+def _g142(root):
+    import subprocess as _sp
+    tool = os.path.join(here, "gate_no_conflict_markers.py")
+    if not os.path.isfile(tool):
+        return None, "gate_no_conflict_markers.py مش موجود — البوابة مش مقاسة"
+    r = _sp.run([sys.executable, tool, "--root", root], capture_output=True, text=True, timeout=120)
+    out = ((r.stdout or "") + (r.stderr or "")).strip()
+    first = out.splitlines()[0] if out else ""
+    if r.returncode == 0:
+        return True, first or "صفر علامة تعارض"
+    return False, first or "علامات تعارض — الشجرة مش مبنية"
+
+
+GATES.append(("G142", "صفر علامة تعارض في الشجرة (ملف بعلامة = مش مبني)", _g142))
+
+
+# ---------------------------------------------------------------- G143: صفر ملف فاضي/تالف
+# 2026-12-12: `qurt20.lzma` اتفضّى لصفر بايت أثناء كتابة في الشجرة. ملف فاضي بيتشحن
+# ككتاب فاضي: المستخدم بيدوس ويلاقي فراغ وإحنا بنقول «تمام».
+def _g143(root):
+    import subprocess as _sp
+    tool = os.path.join(here, "gate_no_empty_or_corrupt.py")
+    if not os.path.isfile(tool):
+        return None, "gate_no_empty_or_corrupt.py مش موجود — البوابة مش مقاسة"
+    r = _sp.run([sys.executable, tool, "--root", root], capture_output=True, text=True, timeout=900)
+    out = ((r.stdout or "") + (r.stderr or "")).strip()
+    first = out.splitlines()[0] if out else ""
+    if r.returncode == 0:
+        return True, first or "صفر ملف فاضي"
+    return False, first or "ملف فاضي/تالف"
+
+
+GATES.append(("G143", "صفر ملف فاضي/تالف في الأصول (٠ بايت أو بصمة مختلفة)", _g143))
 # كاناري G141: كتالوج مزيف باسم تاني ⇒ البوابة لازم تحمر.
 CANARY["G141"] = ("__files__", [("app/src/main/java/com/zadmuslim/app2/ThemeCatalogueFake.kt", """package com.zadmuslim.app2
 

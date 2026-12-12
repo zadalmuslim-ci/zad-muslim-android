@@ -182,6 +182,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # 2026-12-12: `git apply -3` ساب تعارض في `Guard.kt` و`RepairPass.kt` واتدفع، فالفرع
+      # ما كانش بيتكومبايل. البوابة دي بتفشل قبل أي بناء وقبل أي قياس — الشجرة اللي فيها
+      # علامة تعارض مش شجرة، وأي رقم عليها رقم على حاجة مش موجودة.
+      - name: Gate G142 — no conflict markers (a file with a marker is not a build)
+        run: |
+          set -euo pipefail
+          python3 tools/gate_no_conflict_markers.py --selftest
+          python3 tools/gate_no_conflict_markers.py --root .
+
+      # 2026-12-12: `qurt20.lzma` اتفضّى لصفر بايت. ملف فاضي بيتشحن ككتاب فاضي.
+      - name: Gate G143 — no empty or corrupt asset (0 bytes / sha mismatch)
+        run: |
+          set -euo pipefail
+          python3 tools/gate_no_empty_or_corrupt.py --selftest
+          python3 tools/gate_no_empty_or_corrupt.py --root .
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
