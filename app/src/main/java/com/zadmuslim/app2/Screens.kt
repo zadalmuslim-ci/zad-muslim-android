@@ -276,12 +276,11 @@ object Registry {
             // `AdhkarScreen` + `AdhkarHost` على `adhkar_hisn61.json`. التسجيل نفسه هو الإصلاح — صفر كود جديد.
             // 2026-12-12: «أدوات» كانت في SpecRegistry وبلا تسجيل، وأربع صفوف جواها بتوّدي على شاشات
             // (calc/datecalc/qibla اتحولوا لبنود محتوى وشالهم من هنا). الشاشة بقت مسجّلة عبر `SpecRegistry.byId`.
-            ScreenDef("tools", "أدوات", { SpecRegistry.byId("tools")?.probe?.invoke() ?: "أدوات" }) {
-                SpecRegistry.byId("tools")?.let { SpecScreen(it) }
-            },
-            ScreenDef("azkar", "الأذكار", { "الأذكار" }) {
-                AdhkarScreen(androidx.compose.foundation.isSystemInDarkTheme(), rememberSkinCFonts(), "الأذكار", AdhkarHost.items())
-            },
+            // 2026-12-13 (قرار main): المعرّفان `tools` و`azkar` كانوا مسجّلين مرتين — هنا وفوق في
+            // `SpecRegistry.of("tools")` / `SpecRegistry.of("azkar")`. الفتح بـ`defs.firstOrNull` في
+            // `MainActivity.kt:438`، فالأول (SpecRegistry) بيكسب والكتلتين دول كانوا **كود ميت**.
+            // اتشالوا: معرّف واحد لكل شاشة، والنسخة اللي بتفتح فعلًا هي اللي فضلت (نفس السلوك بالحرف).
+            // محتوى الأذكار مش ضايع: `adhkarHisn` تحت بيستعمل `AdhkarScreen` + `AdhkarHost` نفسه.
             ScreenDef("wd117", "ويكي بيانات", { Wd117.entries().firstOrNull()?.name ?: "" }) { Wd117Screen() },
             ScreenDef("wiki118", "مقتطفات من ويكيبيديا", { Wiki118.articles().probeTitle({ it.body }, { it.title }) }) { Wiki118Screen() },
             ScreenDef("wikt120", "ويكاموس", { Wikt120.words().firstOrNull()?.word ?: "" }) { Wikt120Screen() },

@@ -8345,6 +8345,45 @@ CANARY["G175"] = ("__files__", [
      'package com.zadmuslim.app2\n\ninternal const val ZZ_CONTACT = "01123456789"\n'),
 ])
 
+# ---------------------------------------------------------------- G176: معرّف شاشة واحد
+# 2026-12-13 (قرار main): `Screens.kt` كان فيه `SpecRegistry.of("tools")` و`SpecRegistry.of("azkar")`
+# فوق، و`ScreenDef("tools")`/`ScreenDef("azkar")` تحت — نفس المعرّف مرتين. الفتح بـ
+# `defs.firstOrNull { it.id == nt }` في `MainActivity.kt:438`، فالأول بيكسب والتاني **كود ميت**
+# بيعدّي كل البوابات. البوابة دي بتعدّ كل تسجيل حقيقي وتفشل على أي تكرار.
+def G176(root):
+    import re as _re
+    p = os.path.join(root, "app", "src", "main", "java", "com", "zadmuslim", "app2", "Screens.kt")
+    if not os.path.isfile(p):
+        return None, "Screens.kt مش موجود — مش قادر أعدّ السجل (N/A مش PASS)"
+    seen = {}
+    for i, line in enumerate(rd(p).splitlines(), 1):
+        t = line.strip()
+        # تعليقات `// @feature ... ScreenDef("x"` بتسمّي الشاشة ومش تسجيل.
+        if t.startswith("//") or t.startswith("*") or t.startswith("/*"):
+            continue
+        for m in _re.finditer(r'ScreenDef\("([A-Za-z0-9_]+)"', line):
+            seen.setdefault(m.group(1), []).append(i)
+        for m in _re.finditer(r'SpecRegistry\.of\("([A-Za-z0-9_]+)"', line):
+            seen.setdefault(m.group(1), []).append(i)
+    dups = {k: v for k, v in seen.items() if len(v) > 1}
+    if dups:
+        return False, "معرّف مكرر=%d: %s" % (
+            len(dups),
+            " · ".join("%s×%d (سطور %s)" % (k, len(v), ",".join(map(str, v)))
+                       for k, v in sorted(dups.items())[:5]))
+    return True, "معرّفات مسجّلة=%d · صفر تكرار" % len(seen)
+
+
+GATES.append(("G176", "معرّف شاشة واحد لكل شاشة في السجل", G176))
+# كاناري G176: نفس المعرّف مسجّل مرتين (SpecRegistry.of + ScreenDef) ⇒ FAIL.
+CANARY["G176"] = ("__files__", [
+    ("app/src/main/java/com/zadmuslim/app2/Screens.kt",
+     'package com.zadmuslim.app2\n\nval zzDupRegistry = listOf(\n'
+     '    SpecRegistry.of("zzdup"),\n'
+     '    ScreenDef("zzdup", "مكرر", { "مكرر" }) { },\n'
+     ')\n'),
+])
+
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):
