@@ -1,0 +1,22 @@
+{
+ "blocked_owners": [
+  "main",
+  "task:build",
+  "وكيل الأمان"
+ ],
+ "cycle": 1,
+ "history": [
+  {
+   "at": "2026-12-12T23:43:14+00:00",
+   "closed": 0,
+   "cycle": 1,
+   "rate": 0.0,
+   "total": 86,
+   "tree_sha": "0743b194",
+   "verdict": "OK"
+  }
+ ],
+ "last_wasted_minutes": 390,
+ "no_output_streak": 1,
+ "rate": 0.0
+}
