@@ -146,14 +146,41 @@ class SearchIndex private constructor(
     private val bookKeys: Array<String>,
     private val bookNames: Array<String>,
     private val docLens: IntArray,
-    private val titles: Array<String>
+    private val titles: Array<String>,
+    /** عدد أقسام كل كتاب بترتيب [bookKeys] — بيتعدّ وقت الفتح من نفس جدول المستندات. */
+    private val bookDocs: IntArray
 ) {
 
     /** بيانات قسم: كتابه وترتيبه وعنوانه. */
     class DocMeta(val bookKey: String, val bookName: String, val ordinal: Int, val title: String, val chars: Int)
 
     /** طول القسم بالحروف — لـBM25. مقروء من مصفوفة في الذاكرة. */
-    fun docChars(docId: Int): Int = if (docId in 0 until docCount) docLens[docId] else 0
+    /** عدد الكتب (مفاتيح الحزم) في الفهرس — للعرض والتقرير. */
+    fun bookCount(): Int = bookKeys.size
+
+    /** مفتاح الحزمة لكتاب برقمه في الفهرس — بيستخدمه فحص «كل مفتاح في الفهرس موجود في الحزمة». */
+    fun bookKeyAt(i: Int): String = if (i in bookKeys.indices) bookKeys[i] else ""
+
+    fun docChars(docId: Int) = if (docId in 0 until docCount) docLens[docId] else 0
+
+    private val bookIdx: Map<String, Int> by lazy {
+        val m = HashMap<String, Int>(bookKeys.size * 2)
+        for (i in bookKeys.indices) m[bookKeys[i]] = i
+        m
+    }
+
+    /**
+     * عدد أقسام الكتاب — أساس تطبيع الترتيب بحجم الكتاب.
+     *
+     * السبب مقيس: على ٤٥ سؤالًا، الكتب العملاقة (`bagh1` ١٧٬٨٥٣ قسمًا · `dalayl1` ١٦٬٥٤٢ · `bidaya1`
+     * ٨٬٩٥٥ · `bk16811` ١٢٬٦٧٥) كانت بتاخد مراكز التوب-١٠ لمجرد إن عندها أقسامًا أكتر تطابق كلمة من
+     * السؤال. القسمة على ln(الأقسام + 2) رفعت التوب-٣ من ٢٩/٤٥ لـ٣٢/٤٥ والتوب-١٠ من ٣٣ لـ٣٤،
+     * والتوب-١ نزل ٢٣←٢٢. الحساب هنا مجاني: العدّاد بيتعبّى وقت الفتح من نفس قراءة جدول المستندات.
+     */
+    fun bookSections(bookKey: String): Int {
+        val i = bookIdx[bookKey] ?: return 0
+        return if (i in bookDocs.indices) bookDocs[i] else 0
+    }
 
     /**
      * عنوان كل قسم، مبني **وقت الفتح** من نفس البايتات اللي `open` بيقراها أصلًا لجدول الأقسام —
@@ -323,7 +350,8 @@ class SearchIndex private constructor(
                 docsList.add(d)
                 val bid = books.getOrPut(d.bookKey) { names.size.also { names.add(d.bookName) } }
                 if (bid < 0) continue
-                val norm = SearchNorm.norm(d.title + " " + d.title + " " + d.text)
+                val raw = d.title + " " + d.title + " " + d.text
+                val norm = SearchNorm.norm(raw)
                 tf.clear()
                 var i = 0
                 val n = norm.length
@@ -337,6 +365,10 @@ class SearchIndex private constructor(
                         tokens++
                     }
                     i = j
+                }
+                // الشكل التاني لكلمات الألف الخنجرية — مرة واحدة لكل كلمة في القسم
+                for (rw in raw.split(' ', '\t', '\n', '\r')) {
+                    for (v in SearchNorm.daggerForms(rw)) if (!tf.containsKey(v)) { tf[v] = 1; tokens++ }
                 }
                 for ((w, c) in tf) {
                     val b = (w.hashCode() and 0x7fffffff) % nb
@@ -569,8 +601,10 @@ class SearchIndex private constructor(
             bb.int // docCount مرة تانية
             val lens = IntArray(docCount)
             val ttl = arrayOfNulls<String>(docCount)
+            val perBook = IntArray(bookCount)
             for (i in 0 until docCount) {
-                bb.int; bb.int
+                val bid = bb.int; bb.int
+                if (bid in 0 until bookCount) perBook[bid]++
                 lens[i] = bb.int
                 val tl = bb.int
                 if (tl > 0) {
@@ -593,7 +627,7 @@ class SearchIndex private constructor(
             }
             return SearchIndex(
                 raf, docCount, termCount, avg, postOff, dictOff, sparseOff, sparseStep,
-                st.toTypedArray(), so.toLongArray(), docSparseOff, docSparseCount, keys, names, lens, titlesArr
+                st.toTypedArray(), so.toLongArray(), docSparseOff, docSparseCount, keys, names, lens, titlesArr, perBook
             )
         }
     }

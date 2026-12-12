@@ -91,6 +91,12 @@ object BookSearch {
             if (out.contains(w)) continue
             out.add(w)
         }
+        // سؤال منسوخ من نص عثماني: كلمة فيها ألف خنجرية بتتطابق بالشكلين
+        for (rw in query.split(' ', '\t', '\n', '\r')) {
+            for (v in SearchNorm.daggerForms(rw)) {
+                if (v.length >= 2 && v !in STOP && !out.contains(v)) out.add(v)
+            }
+        }
         // لو شيل الوظائف فضّى السؤال (سؤال كله «مين ده» مثلًا) بنرجّع كلماته زي ما هي بدل ما يبقى صفر
         if (out.isEmpty()) for (w in n.split(' ')) {
             if (w.length < 2) continue

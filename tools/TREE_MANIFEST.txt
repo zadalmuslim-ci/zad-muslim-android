@@ -8,6 +8,7 @@ c17818f5259bbfab83527a3356ab226999fde85cdac440e6b23837f6eec12269  ./.github/work
 f7a56b4d4571d284c19fc3d75f6790a7c3ed614b59c6af8709c5a2dccefe29ec  ./.github/workflows/motion.yml
 a29fb9b469fea72b03ef16194649aa25ad02c19d0c439a2dd9ba89b516d24c45  ./.github/workflows/mushaf-pack.yml
 1b25e4e9e03b40737f3c26088eaa716c6717772d0d71d577809486cee0154e65  ./.github/workflows/release-size.yml
+4bb7120b0b34ccb3d73c35f36079d5e95f2684143dea6e7cc6e4f03aedde2410  ./.github/workflows/search-index.yml
 edf58b92ec0796dd2322316ef8cde13a928849f1a52971f0803475a84304312f  ./.github/workflows/single-test.yml
 81870da645e4a62e30f9711e177e79e4e6238d3523665e48f4bbdf16892faaa9  ./.github/workflows/spell-report.yml
 22a5bd7d14cda4e980edb5e691491f4f328ace10b257532de024ec86f4409f47  ./.github/workflows/ui-audit.yml
@@ -589,7 +590,7 @@ ceb3701fb3c2ef270e5b0e030161bad280b2a256ff3c0f06583deb9b53997696  ./app/src/main
 e89f56793a545ca5090d6a963a3fef1ce94cb8925f1d047a889d633e742d2ba2  ./app/src/main/java/com/zadmuslim/app2/CorpusFastPath.kt
 7711572ec5960baca9863888307c2aeac71081a39892bc3dc19efbe037f35511  ./app/src/main/java/com/zadmuslim/app2/CorpusImport.kt
 6a7d589ec705af0b6b7f9a6c924c9ecb17695105535be5226abae4a30a609eb2  ./app/src/main/java/com/zadmuslim/app2/CorpusImportPolicy.kt
-5a2bbf136f370a56f9713796d21690fc4e38b657c7df99b45c405a2b45fa2510  ./app/src/main/java/com/zadmuslim/app2/CorpusSearchIndex.kt
+471eb9d0b817da0047d2ec75f07ffebbbe73ebd4cb6ff99cb1457a87bfcfdf52  ./app/src/main/java/com/zadmuslim/app2/CorpusSearchIndex.kt
 b52e32b595276d7c089dcb420f5905eac31000a6601a0a9fffd33a743a383494  ./app/src/main/java/com/zadmuslim/app2/CorpusStamp.kt
 42b27e084645cfb0e18b419569f22033c1f6946e0c36f8941fe051376200ffe5  ./app/src/main/java/com/zadmuslim/app2/DailyFacts.kt
 25a3bf0265ebcd8eb83bbeba4459fdd25fc876f16f83bc82dbaaf27f8c16eebe  ./app/src/main/java/com/zadmuslim/app2/Dedication.kt
@@ -732,7 +733,7 @@ d3a2bd71d91fe7a9e153b064fc3c1177aada7635a46910e66565b1a15e7450ac  ./app/src/main
 7f4dca4d1d625b7f6168efca11c77f83554110c806fc92a4c90fa35a4ccecda8  ./app/src/main/java/com/zadmuslim/app2/TopicIndexScreen.kt
 ab991489451337c431f95e2edd6d666295c5b5e2fc4c770630bf1e52e255e1a6  ./app/src/main/java/com/zadmuslim/app2/TzOffset.kt
 482080df94943f4bb6453438ea8adef8965c796010bee233657267c39f23eb81  ./app/src/main/java/com/zadmuslim/app2/UiUnits.kt
-aee4cda8cc5d2d84ef88882594dcb43a9bcc6446e0f1ea6971a92dba74b66004  ./app/src/main/java/com/zadmuslim/app2/UnifiedSearchScreen.kt
+651abee8a2fe4a38489c7815dc2c66bf04c4a227aef727834d9139bf593cefa7  ./app/src/main/java/com/zadmuslim/app2/UnifiedSearchScreen.kt
 c851d3dd8949610b8a123b30d4f4ea92d7e7705d10a053c8f468a232bd440ac1  ./app/src/main/java/com/zadmuslim/app2/UserData.kt
 caafb56f538e767ae20b4b5ddfe9f3f3566f1eb82469f0c55de6dc77dedd5a6f  ./app/src/main/java/com/zadmuslim/app2/UserDataScreens.kt
 83fadeabe85647b3a14391f114341851d0f6b55784a2df0d9c0f2f674d8e9391  ./app/src/main/java/com/zadmuslim/app2/V2Bridge.kt
@@ -758,6 +759,8 @@ f6d4c1ae1a709101494663d284cd03a6255b98130dc0f88ca05025fdff2b9dae  ./app/src/main
 1301d9d9e95e33be78a5a44c556135e98e17d8560988e057b467fd162c82cefe  ./app/src/main/java/com/zadmuslim/app2/ZadStyle.kt
 3f18c34ed80b47fe6d3f6221a9485af5159fc8baf24240a4bfac15b83c4dbd83  ./app/src/main/java/com/zadmuslim/app2/ZadVectorIcons.kt
 4f8360f012532e82e8937c9eb91052a3b048c81b721e391a877a419129c4e27f  ./app/src/main/java/com/zadmuslim/app2/ZadWidget.kt
+23262ab040b55b194175fa96fcc8db24f70650402fed10691fe555a08305f30b  ./app/src/main/java/com/zadmuslim/app2/ZsiBooks.kt
+e76ef9c96a8c89c605d477e109cc56e77278e4bcaec7203660a3cb4c501f1b69  ./app/src/main/java/com/zadmuslim/app2/ZsiIndex.kt
 7dbb031b82f83eb6c7e177582c5d91a6e34c38063de9dd9acb9e5893082832c4  ./app/src/main/java/com/zadmuslim/app2/harmony_gate.py
 df0eac8dbb2d3cc7be18938655460160093d3ed3eb421c2d290a320fa64abe26  ./app/src/main/java/com/zadmuslim/app2/task_sweep.py
 ad08df4e0dfa4af7361e296aa308d7c83b7c398ac4f876f2656bd09403800607  ./app/src/main/java/com/zadmuslim/app2/ui/Pad.kt
@@ -1331,8 +1334,8 @@ fe5486dcbe7615a5c8f23afc99e9bee62f1966ab2166567b4859b2793510abdb  ./core/src/mai
 f5473912448476772ea2ed9929dfb381f31cd2d70979e1b9fb757809e823a896  ./core/src/main/kotlin/zadcore/Khatma.kt
 2b7c45813ccf4fca01deea1494158e10d949cd808cb99384e6ea0ef0d206ef0a  ./core/src/main/kotlin/zadcore/KhatmaWard.kt
 d6b83654cefea00f651885b0f6d36105c1fdc1825a49c9f28ebd515ec5416779  ./core/src/main/kotlin/zadcore/LibFast.kt
-eb640fbb772bb5623410e95a82d1b782bad3288c46642019861d036c1bc9fe2b  ./core/src/main/kotlin/zadcore/LibFastRoute.kt
-2259da1cc8189f7ffba62cd49f42191dee251ed0b3c75e267ea147b7b9753ea3  ./core/src/main/kotlin/zadcore/LibFastRows.kt
+4fc20064e77b32c9c184ed25bbd2dea9c5a2bb3e66cbabaa88f1f674e5b1208d  ./core/src/main/kotlin/zadcore/LibFastRoute.kt
+f91ca5a7d78d4e09bd71c158b21bf930bc0c5d5e1e378b270d9b4d6d669878b5  ./core/src/main/kotlin/zadcore/LibFastRows.kt
 9cea3d0917c8e8fcce9c0d8df5a16c44f2cd8c710ae5a3298ca9993fe9ecb577  ./core/src/main/kotlin/zadcore/LibSearch.kt
 6d91d2c9f3e326049146f19d6e3291fa6ddad4fc7d28dd38219d8e21533952e8  ./core/src/main/kotlin/zadcore/NumberIndex.kt
 7f686d21cb7f81ac39abbd273c5162c2bf16853961a95ce64860e453ddc81731  ./core/src/main/kotlin/zadcore/P3Check.kt
@@ -1347,13 +1350,14 @@ bcbfcbab68e5791f763ffa761aa47ac6533935916b2070bec5f3008ead8f5fbd  ./core/src/mai
 664257200147ad8eac2b64ecf2ca49b97940bfe95c8af95eff70bffd120e7ee4  ./core/src/main/kotlin/zadcore/QTools.kt
 fd7783314d014c2ea75f0ec54c71174f8b45c46945581f6fa0c3919b172047da  ./core/src/main/kotlin/zadcore/Quran.kt
 64f4491dcb11bf1dc1e9466afdce653eb8f7ce5d6eba73ceaf647997974a4c29  ./core/src/main/kotlin/zadcore/Ruler.kt
-5aec522f36d5f6c3622a038b99885c37675a1344987b472bd1721cd3a37522d7  ./core/src/main/kotlin/zadcore/SearchEngine.kt
-021d97bd09db7daae77f538bf5604a173c1120844a5ee06ee2da17761150fb9f  ./core/src/main/kotlin/zadcore/SearchIndex.kt
-1309b004d4c285441982e4d21b7566b1a809f433ffe57521b5a199f62121f5fa  ./core/src/main/kotlin/zadcore/SearchNorm.kt
+2fa0192a81f1b737ea425d279ca921e54dbf6e8d0c9647f62f1a49ba85f84835  ./core/src/main/kotlin/zadcore/SearchEngine.kt
+b73c550a9719dd961a3e62a04586e3f37c9a3d65c8a2ba31589fa99091154acb  ./core/src/main/kotlin/zadcore/SearchIndex.kt
+83d1364555450a8fbcfb534cafbeb9a6f29e355c2db659d3674338b754ac053f  ./core/src/main/kotlin/zadcore/SearchNorm.kt
 9747fd42984e9ad34a573937df1d88090e165c47c5755fa0c04e7646fa0b4ef9  ./core/src/main/kotlin/zadcore/Speech.kt
 80846a1a468f3ed5b42f6fa6c036275df4b96c8e272a33cbabf562be357a365e  ./core/src/main/kotlin/zadcore/Struct.kt
 8f1f4dda991190c199a2425c7354931ddf37a35a7b34d5030f107dc82b25fded  ./core/src/main/kotlin/zadcore/Takhrij.kt
 cd7ebcd252576b7e08f41016467c56628f1ff070e5e54c3e542c82a7c6346a45  ./core/src/main/kotlin/zadcore/Wisdom.kt
+5eec5c408fc57c1a174318cffa9ffc124434866bf5c35edd20802fc1baf6a192  ./core/src/main/kotlin/zadcore/ZsiDocs.kt
 5c3fa396ba3d93e9476a60874253e2c5c5d6f555918365748532ae912cc2b69b  ./core/src/main/kotlin/zadcore/search/ArabicNorm.kt
 1c8732ca12313e15a8a46156bd9a2844189bcd1a6915c33af6f13478c7780b4c  ./core/src/main/kotlin/zadcore/search/CorpusIndex.kt
 958e9b91fb6b16701c68c26d71030dc5cc576e3551f5a66cd3837f5b7422f153  ./core/src/main/kotlin/zadcore/search/CorpusIndexer.kt
@@ -1372,16 +1376,18 @@ f1881cfdfeadda2f59d7e542d75cfc73de7fba3c504a4903d30fd6e4a80f4a89  ./core/src/tes
 6f329fa8e66c12a86e977c10dda854a7ba1d1f4eb4a215c167e2e86a8aff7f15  ./core/src/test/kotlin/zadcore/KhatmaPlanTest.kt
 c17c8c91c33d749fc8fec9a77685864c7ce33885d0897704237d26f1d46fd7f7  ./core/src/test/kotlin/zadcore/KhatmaWardTest.kt
 1c859e40456e632a68871c690c66f6bb7b398ed56928fd397ec072e9b9bd0f43  ./core/src/test/kotlin/zadcore/KhatmaWiringTest.kt
-3587dc42412e40e28c60016c23732c54ce79faae0353516f0dbbb58dd34831e5  ./core/src/test/kotlin/zadcore/LibFastRouteTest.kt
+c167815ae0267b69ff23cca32edc03566baea0fe2aae5a04a4eeb7983819e6a2  ./core/src/test/kotlin/zadcore/LibFastRouteTest.kt
 cffa533efc68d813ae5f503df45d51be9f9bfb2f7507e76e6875d1a98fc92eeb  ./core/src/test/kotlin/zadcore/LibFastRowsTest.kt
 0cc9bcd349a81bdd627f5d439705d1d47f7adc651b13c46d54522d1b02ee2654  ./core/src/test/kotlin/zadcore/LibFastTest.kt
 743ff5c0f551e7face4191db7ffe306c3cf25f193db22409fc50c8fe37e73f71  ./core/src/test/kotlin/zadcore/LibSearchTest.kt
+23a64c0f25f20490cb2be447fc741102229002155b2bedcf8663a6883fb1cb66  ./core/src/test/kotlin/zadcore/NormParityTest.kt
 5887672fb81e9265cf97337478ef9229605fe809c72c74841520ffa4e6317f8a  ./core/src/test/kotlin/zadcore/NumberIndexTest.kt
 94a1bc7f35c169a1bafa46ae0647f4a43cbf1768c9292da0fb45059987972191  ./core/src/test/kotlin/zadcore/QAskTest.kt
 56f6cdbeca5e667a1bc62c4668943c88da8d8f9a1059d59430b8d14d13152532  ./core/src/test/kotlin/zadcore/RulerTest.kt
 7844b681a11ef24ed56570811c20e6ee7c09335adcd1df3c9f33423e48756bea  ./core/src/test/kotlin/zadcore/SearchNormTest.kt
 d0ff9d208f4dc13d1e3f1201c47ebe482fa36072dff7f4b74e3e0511da5ecc03  ./core/src/test/kotlin/zadcore/SpeechTest.kt
 0f3718491a37ddef8276c797a56536b5b6c339ebd84f57313b68a8a6e803caf8  ./core/src/test/kotlin/zadcore/TakhrijTest.kt
+1e96e5160b6dec111060003128269e04b15cd72309c8a622379d6c49b8b42ae4  ./core/src/test/kotlin/zadcore/ZsiDocsTest.kt
 2638d86f92b327aa159013e538b077ac26876f04f3cb243669b3dc491e1415df  ./core/src/test/kotlin/zadcore/search/ArabicNormTest.kt
 b98eb102583e31d035bd1a18f6642ec88bb47ce3cffd5831bfd1b0c88a0bc5b0  ./core/src/test/kotlin/zadcore/search/CorpusIndexMeasureTest.kt
 abd1af4f5570e097445ffd4d528136329b6f8aa83f794eee35c1feadccf9028d  ./core/src/test/kotlin/zadcore/search/CorpusSearchTest.kt
@@ -1553,6 +1559,8 @@ d1042fcc5df16a550922fe816cd3bceb0c93ce758b6e4a3cde0fb038b8869224  ./testdata/zad
 251afbc1fe2e0118f21efcd99a65edefb597b294c5b10ed79b7c46017614e8db  ./tools/APK_CEILING_MB.txt
 8ee7cba9d1ca94c9dcb6fa029c2c17ab4e633a475ec4c664f8f5490b2921e304  ./tools/CATALOGUE_354.tsv
 82535e93cb5837ebbed7139758e948cfe41bc8145ad8bdd0f1875843aaf76a59  ./tools/CONTENT_BACKLOG.tsv
+7b89db481fdf4de923188790a0e739a61621e2e61ee3bd348a42d78fd126806d  ./tools/CapExp2.kt
+d585c6346552bd6e4b7c2551962f02edc7f9c3d15a71ca640d1329ed92f24f5a  ./tools/CombinedGold.kt
 af81229d34a66e5819fd10c93fdd2f2d768cf87c42c7b34968775aadd12bb19e  ./tools/DECISIONS.tsv
 16f86c360b05e8f3c930a96c79ea59bbcdedb4d87908f2d820b1af5a84a14559  ./tools/DEFECTS.tsv
 d340b9e1e26344918ae0972a221e35a88e13fe4a905c05a5a19d1c3c8b475e3a  ./tools/DRAWABLE_RESERVED.txt
@@ -1590,6 +1598,7 @@ d316a5f6ee1f4cb5a422b475498c4685d575bb0580e081acf53daa3bea3301de  ./tools/REMOVE
 98b1664d48561119b24b147c2cb6befb8faab1a79baa49562189ddb1c979d004  ./tools/SPELLING_EXCEPTIONS.tsv
 9a698d7f770ccb6262aca4f0f589ff11aeae9cd0b476a5680c92b39347f793b6  ./tools/SPELLING_EXEMPTIONS_RULES.tsv
 7a097be15417d3be63b2eb632ecdba58f48053494c7ee9be5d49e07027943fc3  ./tools/STATES_FLOOR.txt
+1fc0f5a3bacee835e35e9b6839c25b72c7adafa2af9daa7cd83fdc92b320fa25  ./tools/SearchGold.kt
 f9ebaec42557e34c60442dea140ae2c1e1ef3bd2b993e4a1aad3f7ebc552d06b  ./tools/SearchIndexBuild.kt
 8376fd969a38b257f5f2198e18db730b866d2a6b65f70de97ecbe0c6dd24abf5  ./tools/SearchProof.kt
 6ba4d7d07aaee79d97e9ec726f27496908902f72f8dd9b859fe2a35365f8f9fb  ./tools/SweepWeights.kt
@@ -1741,7 +1750,7 @@ be474936558668082414ed8ae74fd6d9526bfeefd2b2ef353e0aa5f08855fbc7  ./tools/mushaf
 548b1f87a4d691e1b9eb06bd56389df8ba351c64ef115379efe1fd0f34c2306a  ./tools/mutation_check.py
 4f9010c31529c8a33eaf4c749b3ba1d570ae8772e71512a7614af67ed2bbe603  ./tools/oem_gate.py
 6f37851fe1e7aeafeab7aea3ba79519bea80b27e5cfafffc329498cbf6081997  ./tools/oi_index_patch.py
-8c8ef7b99a50294f3f3dc1a4506a8a9b6780ba461e18893d5eed26f0a857d1d0  ./tools/oi_search.idx.md5
+5f5a0376b69384c0395fd2d67eb39fbe2a68903f3c68c9bac4ab0865f1d74671  ./tools/oi_search.idx.md5
 f57e5f5038423bd244765e3ab37f487e396513dd8f64e259904966e41502f01e  ./tools/oi_title_sync.py
 5b0100c19ed9832b4e3dace7b0fdf75d45aed95f038ea7e4761d8ecc3dc7bc83  ./tools/otd_missing.txt
 80b0e09530b6387632102e3ea73652e897098ed333db72a312d99d56e886a82c  ./tools/pack_content_probe.py
@@ -1778,7 +1787,8 @@ ac12a81af219846cf34012c434a1d8e456e97b6d1990461daa2faa7b07b84ad9  ./tools/redtea
 bd6e9e35fba661022162577bbc73b4ed69cf38de7964d4ddbf3197b4f1de3deb  ./tools/review_new_code.py
 f14efbddd43d92f1e97f535262c705c0607597c072c431f722a325cf5cfa4d39  ./tools/run_all.sh
 a4224be53f52aad9661db87324928d4847bec8a57a53cd1f705bcf383f0c606c  ./tools/samples.py
-9f43b329ef1756edb88614a30802799e21f0d9cbae135fae0791c059f821c144  ./tools/search_index_build.py
+85f74e675d8541d150f2cb9d771c8491ff48e45fc783849619e9bb58f44366e8  ./tools/search_gold.py
+a443dc7d58de54ef40ccd565971b03fd9ebe29cde185f0d88af9251a5a077b63  ./tools/search_index_build.py
 8571b40c13ad5aa12159a01ce24fcd23c0ace1f9c53280f946733dd885e3dbaa  ./tools/snap_oi_scan.py
 c11c8774eeeb7501f42f63badd3ba2c4537b0ec6c70110c695f32f783c4c069b  ./tools/source_identity.py
 28e77a5e408d11978f9eb960bac50ee68244364c6bf9c4fd70b5957625c1c0e2  ./tools/space_gate.sh
@@ -1807,6 +1817,7 @@ a01c462118b919b3d10355d44f8c6105cb2c3bb8c03d9e5acb88f74995f9e947  ./tools/sync_p
 daf9c01c0114a2ee2936a176841fbdbc57fe69851b0e809355c1b4f85eef8964  ./tools/tashkeel_audit.py
 0af5d6f4d0fc4714327614de70e96b08ef1131e45fa9ba2d5146e54a70abd3f0  ./tools/tashkeel_batch.py
 aac692ac5ef34e97ef85aab847323759b7624c06133d928f1d14a9fd50fa1d2e  ./tools/test_build_pack.py
+355d47b5512140314d99a27df16097fb8639e06ea1786c74e9bd66f6d631c033  ./tools/test_search_index_keys.py
 0dade18c58dedc53ab37d80c5b0903f8fd4409c0480c79c8c2d145d11d56abd3  ./tools/text_audit.py
 3711897b9b879d05fae8fb40cf774dcd9a2525e3d9088b8e279d1fee2d03834a  ./tools/tokens_gate.py
 42cd2d1309a7d70e9b528d3550bdc5c2fb7af40c65d42969951d0a25aab18d3c  ./tools/topics_build.py
@@ -1829,6 +1840,7 @@ edc564e517e07dbe1dcb955adfa2e09f5ec6a77fe884da0d36285158ab2b3c57  ./tools/zpk_un
 a8c2a469543eea8c4e1bbcfb59a5ade8f9e2ddd22976179b3035fc74e7485ce8  ./tools/zpk_unseal.py
 23f6a6d7fd655571473c17c37940752ec4c4cdf53fac58c8d620a0c48833bdee  ./tools/zpk_v2.py
 7487d9f6c3cd106c8d308378a6817b83aa0dec4c6a12c6f3378f0ddfe0d679a9  ./tools/zpk_write.py
+2a3b5d925bdf9cd70f64a3ce1157ffa7689d53d76e912e49ed0aa7e24db9cf56  ./tools/zsi_openable.py
 18f0b00d70c88bfde31d07bc70790639b5c63f6898cd16433a0b3213357245dd  ./zad_cp.init.gradle
 f0ee69b3f85f93f34ca7f63ffda8b3d427b4697aecde35bf7cacfa49743fa346  ./zad_unit_test_cp.args
 bc57b06797c06f549f6197224d48fbb195f6ac1d570d8cca63f421189c13bfa0  ./zad_unit_test_cp.txt

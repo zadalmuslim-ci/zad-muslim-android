@@ -113,7 +113,7 @@ def parse_payload(path):
     return key, json.loads(body[start:i + 1])
 
 
-def build_corpus(assets, names_path, out_path):
+def build_corpus(assets, names_path, out_path, only=None):
     names = book_names(names_path)
     files = sorted(f for f in glob.glob(os.path.join(assets, '*.lzma')) if '_idx' not in os.path.basename(f))
     n = 0
@@ -124,6 +124,9 @@ def build_corpus(assets, names_path, out_path):
     with open(out_path, 'w', encoding='utf-8') as out:
         for f in files:
             key, arr = parse_payload(f)
+            if only is not None and key is not None and key not in only and os.path.basename(f)[:-5] not in only:
+                skipped.append(os.path.basename(f) + ':not-in-keys')
+                continue
             if key is None:
                 skipped.append(os.path.basename(f))
                 continue
@@ -218,20 +221,32 @@ def main():
     ap.add_argument('--work', default=None, help='افتراضي: <tree>/build/search_index')
     ap.add_argument('--docs-only', action='store_true')
     ap.add_argument('--check', action='store_true', help='قارن بالبصمة المثبّتة في tools/oi_search.idx.md5')
-    ap.add_argument('--text', default='both', choices=['title', 'body', 'both'])
+    ap.add_argument('--text', default='title', choices=['title', 'body', 'both'])
     ap.add_argument('--title-cap', type=int, default=40, help='أول كام حرف من العنوان يتخزن في جدول المستندات (0 = كامل)')
     ap.add_argument('--no-store-title', action='store_true')
     ap.add_argument('--kotlinc', default=None)
+    ap.add_argument('--keys', default=None,
+                    help='ملف مفاتيح (مفتاح في كل سطر، أو جدول zsi_keys.tsv) — الفهرس يتبني من المفاتيح دي بس')
     a = ap.parse_args()
 
     tree = os.path.abspath(a.tree)
-    assets = a.assets or os.path.join(tree, 'app/src/main/assets/data/oi_lz')
+    assets = a.assets
+    if not assets:
+        for cand in ('app/src/main/assets/vol/data/oi_lz', 'app/src/main/assets/data/oi_lz'):
+            if os.path.isdir(os.path.join(tree, cand)):
+                assets = os.path.join(tree, cand)
+                break
     names = a.names or os.path.join(tree, 'app/src/main/assets/oi_books.json')
     work = os.path.abspath(a.work or os.path.join(tree, 'build/search_index'))
     os.makedirs(work, exist_ok=True)
     docs = os.path.join(work, 'docs.tsv')
 
-    st = build_corpus(assets, names, docs)
+    only = None
+    if a.keys:
+        only = {l.split('\t')[0].strip() for l in open(a.keys, encoding='utf-8')
+                if l.strip() and not l.startswith('#')}
+        print('KEYS filter=%d' % len(only))
+    st = build_corpus(assets, names, docs, only)
     print('CORPUS files=%d docs=%d chars=%d bytes=%d md5=%s' % (st['files'], st['docs'], st['chars'],
                                                                os.path.getsize(docs), md5(docs)))
     print('CORPUS books=%d unparsed=%d' % (len(st['per']), len(st['skipped'])))

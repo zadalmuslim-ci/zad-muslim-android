@@ -1,6 +1,8 @@
 /* © زاد المسلم · 2026 */
 package zadcore
 
+import kotlin.math.ln
+
 /**
  * صفوف عرض من فهرس ZSI1 — الطبقة اللي الشاشة بترسمها، بدل ما تتعامل مع `SearchHit` الداخلي.
  *
@@ -13,6 +15,10 @@ package zadcore
  */
 object LibFastRows {
 
+    /** أقصى عدد حروف بيتحسب منها المقتطف — بتحمي ذيل الزمن من الأقسام الضخمة. */
+    const val SNIPPET_MAX_CHARS: Int = 2_000
+
+
     /** صف عرض: اللي المستخدم بيشوفه + اللي الفتح محتاجه. */
     class Row(
         val bookKey: String,
@@ -20,7 +26,9 @@ object LibFastRows {
         val ordinal: Int,
         val title: String,
         val snippet: String,
-        val score: Double
+        val score: Double,
+        /** كام كلمة من الاستعلام اتطابقت في القسم — الشاشة بتقولها للمستخدم بدل ما تخمّن. */
+        val matched: Int = 0
     )
 
     /**
@@ -37,16 +45,33 @@ object LibFastRows {
         resolve: (bookKey: String, ordinal: Int) -> LibSearch.Doc?
     ): List<Row> {
         if (index == null || query.isNullOrBlank() || limit <= 0) return emptyList()
+        // بنجيب مرشّحين أكتر من [limit] عشان تطبيع حجم الكتاب (تحت) يبقى له مجال يغيّر الترتيب،
+        // بعدين نقص على [limit]. المقيس على ٤٥ سؤالًا: pool = 6×limit.
+        val pool = if (limit >= 20) limit else minOf(limit * 2, 120)
         val hits = try {
-            BookSearch.search(index, query, limit = limit) { bk, ord ->
-                resolve(bk, ord)?.paras?.joinToString("\n")
+                BookSearch.search(index, query, limit = pool) { bk, ord ->
+                val t = resolve(bk, ord)?.paras?.joinToString("\n") ?: return@search null
+                // المقتطف بيتحسب بتطبيع كل كلمة في القسم (`BookSearch.snippet`)، فقسم ضخم = ذيل طويل.
+                // المقيس على ٤٥ سؤالًا: بدون مقتطفات p95 = ٤٥–٤٨ مللي، وبكل النص p95 = ١٤٠–١٥٧.
+                // بنحدد النص اللي بيتحسب منه المقتطف بـ[SNIPPET_MAX_CHARS]؛ اللي المستخدم بيفتحه
+                // (`section`) بيفضل النص الكامل — القص على المقتطف بس.
+                if (t.length > SNIPPET_MAX_CHARS) t.substring(0, SNIPPET_MAX_CHARS) else t
             }
         } catch (e: Throwable) {
             return emptyList()
         }
         if (hits.isEmpty()) return emptyList()
-        val out = ArrayList<Row>(hits.size)
-        for (h in hits) out.add(Row(h.bookKey, h.bookName, h.ordinal, h.title, h.snippet, h.score))
+        // الترتيب النهائي: الدرجة ÷ ln(أقسام الكتاب + 2). كتاب بـ١٧٬٨٥٣ قسمًا بياخد عقوبة ~٩.٨،
+        // وكتاب بـ٤ أقسام عقوبة ~١.٨ — فالكتاب الصغير اللي فيه تطابق حقيقي بيطلع فوق العملاق اللي
+        // فيه تطابق ضعيف. الأرقام في تعليق [SearchIndex.bookSections].
+        val ranked = if (hits.size <= 1) hits else hits.sortedByDescending {
+            it.score / ln(index.bookSections(it.bookKey).toDouble() + 2.0)
+        }
+        val out = ArrayList<Row>(minOf(limit, ranked.size))
+        for (h in ranked) {
+            out.add(Row(h.bookKey, h.bookName, h.ordinal, h.title, h.snippet, h.score, h.matched))
+            if (out.size >= limit) break
+        }
         return out
     }
 

@@ -17,7 +17,11 @@ object SearchNorm {
 
     private val TBL: Map<Char, String> = buildMap {
         for (c in "أإآٱٲٳٵ") put(c, "ا")
-        for (c in "ىيئؤۈۆۉۋٶٷ۶ٰ") put(c, "ي")
+        // 2026-12-12: الهمزة على الواو بترجع واو زي `ArabicNorm` (مسؤول ⇒ مسوول)، مش ياء.
+        // قبل كده كان مسؤول ⇒ مسييل، والبحث في الحزمة (ArabicNorm) كان بيلاقيها — يعني نفس الكلمة
+        // كانت بتلاقي نتيجة في تبويب وما تلاقاهاش في التاني.
+        for (c in "ىيئٶٷ۶") put(c, "ي")
+        for (c in "ؤۈۆۉۋ") put(c, "و")
         for (c in "ةهہۃۂۅ") put(c, "ه")
         for (c in "کڪڬڭگڮ") put(c, "ك")
         put('پ', "ب"); put('چ', "ج"); put('ٹ', "ت"); put('ڈ', "د"); put('ڑ', "ر"); put('ں', "ن")
@@ -85,6 +89,18 @@ object SearchNorm {
 
     private val ALAH_HA = Regex("(^| )الاه(?= |$)")
     private val FADAR = Regex("فادارءتم|فادرءتم|فادراتم|فادرتم")
+
+    /**
+     * الشكل التاني لكلمة فيها ألف خنجرية (U+0670): الألف الخنجرية بتعوّض ألف مكتوبة في بعض الكلمات
+     * (إِبۡرَٰهِيمَ = إبراهيم) ومش مكتوبة في غيرها (الرحمٰن = الرحمن). فمفيش تطبيع واحد صح للاتنين —
+     * بنفهرس الشكلين، والاستعلام بيتولّد بالشكلين برضه. راجع: ٩٬٧٨٧ موضع بس في الكوربس.
+     */
+    fun daggerForms(raw: String?): List<String> {
+        if (raw.isNullOrEmpty() || raw.indexOf('\u0670') < 0) return emptyList()
+        val withA = norm(raw)
+        val without = norm(raw.replace("\u0670", ""))
+        return if (withA == without) emptyList() else listOf(without)
+    }
 
     fun terms(query: String?): List<String> = norm(query).split(' ').filter { it.isNotEmpty() }
 }

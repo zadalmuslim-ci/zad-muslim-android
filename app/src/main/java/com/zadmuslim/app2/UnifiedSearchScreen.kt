@@ -283,8 +283,13 @@ private fun CorpusStatus(q: String, busy: Boolean, r: SearchResult?, fault: Stri
             " · ${ar("${r.ms}")} مللي ثانية"
         else -> "${ar("${r.total}")} فقرة · ${ar("${r.ms}")} مللي ثانية"
     }
+    // 2026-12-12: النتايج اللي جاية من المحرك البديل أضعف (top-3 ٨/٣٩ مقابل ٣٣/٣٩ للفهرس).
+    // المستخدم لازم يعرف إنه بياخدها — إنذار صغير تحت السطر، مش مسار مخفي ولا شاشة فاضية.
+    val weak = if (CorpusSearchIndex.source == "scan" &&
+        (qs == CorpusSearchIndex.QueryState.HITS || qs == CorpusSearchIndex.QueryState.EMPTY)
+    ) " · نتايج أضعف: فهرس البحث المشحون مش متاح، بندوّر في كل كتاب" else ""
     Column(Modifier.fillMaxWidth().padding(horizontal = dpx(ZadIdentity.space(6)), vertical = dpx(ZadIdentity.space(2)))) {
-        Text(line, color = p.inkMuted, fontSize = spx(ScreenTokens.SEARCH_LABEL_SP), modifier = Modifier.testTag("unified_corpus_status"))
+        Text(line + weak, color = p.inkMuted, fontSize = spx(ScreenTokens.SEARCH_LABEL_SP), modifier = Modifier.testTag("unified_corpus_status"))
         if (st is CorpusSearchIndex.State.Ready && st.capped) {
             Text(
                 "الفهرس وقف عند سقف الذاكرة (${ar("${st.books}")} من ${ar("${st.total}")} كتابًا) — البحث بيغطي اللي اتفهرس.",

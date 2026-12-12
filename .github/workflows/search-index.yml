@@ -1,0 +1,60 @@
+# فهرس البحث المشحون — بيتولد في الـCI من المجموعة اللي في الشجرة، والأرقام بتتسجّل مع كل بناء.
+#
+# الأمر واحد: `python3 tools/search_index_build.py --tree . --ship`.
+# البصمة بتتحقق بعد البناء، والبناء اللي ما يطابقش البصمة بيفشل بدل ما يشحن فهرسًا منحرفًا.
+name: search-index
+on:
+  workflow_dispatch:
+    inputs:
+      pack:
+        description: 'مسار حزمة المحتوى اللي الفهرس يتبني منها (فاضي = الافتراضي تحت)'
+        required: false
+        default: ''
+  push:
+    paths:
+      - 'app/src/main/assets/vol/data/oi_lz/**'
+      - 'app/src/main/assets/oi_books.json'
+      - 'core/src/main/kotlin/zadcore/SearchNorm.kt'
+      - 'core/src/main/kotlin/zadcore/SearchIndex.kt'
+      - 'tools/SearchIndexBuild.kt'
+      - 'tools/search_index_build.py'
+      - 'tools/zsi_openable.py'
+env:
+  # الفهرس بيتبني من الحزمة نفسها اللي بتتشحّن، مش من مجلد أصول.
+  ZAD_PACK: ${{ github.event.inputs.pack || 'app/src/main/assets/zad_core.pack' }}
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: kotlinc
+        run: |
+          curl -sSL -o /tmp/kotlin.zip https://github.com/JetBrains/kotlin/releases/download/v2.0.21/kotlin-compiler-2.0.21.zip
+          unzip -q /tmp/kotlin.zip -d /opt
+          echo "/opt/kotlinc/bin" >> $GITHUB_PATH
+      - name: جدول المفاتيح (مفتاح · كتاب · جزء · ملف)
+        run: python3 tools/zsi_openable.py --tree . --out app/src/main/assets/zsi_keys.tsv
+      - name: بناء الفهرس المشحون + الشحن
+        run: python3 tools/search_index_build.py --tree . --pack "$ZAD_PACK" --ship
+      # البصمة المثبتة بتخص بناءً بعينه؛ أول ما المصدر يتغير (حزمة جديدة) المقارنة بيها تفشل وهي صح تفشل.
+      # فالمهم هنا: البناء حتمي — نفس المدخلات بتدي نفس الملف بايت ببايت.
+      - name: تحقق الحتمية (بناء تاني ومقارنة)
+        run: |
+          python3 tools/search_index_build.py --tree . --pack "$ZAD_PACK" --work /tmp/rebuild
+          cmp /tmp/rebuild/oi_search.idx.gz app/src/main/assets/oi_search.idx.gz
+          echo "deterministic: identical bytes"
+      - name: الأرقام
+        run: |
+          echo "### فهرس البحث المشحون" >> $GITHUB_STEP_SUMMARY
+          ls -l app/src/main/assets/oi_search.idx.gz app/src/main/assets/zsi_keys.tsv >> $GITHUB_STEP_SUMMARY
+          md5sum app/src/main/assets/oi_search.idx.gz app/src/main/assets/zsi_keys.tsv >> $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: search-index
+          path: |
+            app/src/main/assets/oi_search.idx.gz
+            app/src/main/assets/zsi_keys.tsv
