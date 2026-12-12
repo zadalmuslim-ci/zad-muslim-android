@@ -50,7 +50,7 @@ fun HisnScreen() {
     val chs = Hisn.chapters()
     fun name(c: Hisn.Chapter) = if (c.title.isBlank()) "بلا عنوان" else c.title
     // ١٣٢ صف مرة واحدة، ومحتوى كل فصل مرة واحدة عند أول فتح — مش كل بناء ولا كل بحث خطّى.
-    val rows = remember(chs) { chs.map { Row(name(it), "${it.texts.size} نص") } }
+    val rows = remember(chs) { chs.map { Row(name(it), "${ar(it.texts.size)} نص") } }
     val byTitle = remember(chs) { chs.associateBy { name(it) } }
     val bodyCache = remember(chs) { HashMap<String, List<Row>>() }
     // جسم الفصل بيتبنى مرة واحدة عند أول فتح: حلقة عادية، مش mapIndexed جوّه لامبدا مش composable.

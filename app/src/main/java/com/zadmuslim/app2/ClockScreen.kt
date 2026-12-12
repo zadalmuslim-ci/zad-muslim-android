@@ -47,7 +47,7 @@ fun ClockScreen(tag: String = "clock", nowMillis: Long = System.currentTimeMilli
                 ZadTextButton(
                     { ClockAlarms.armTimer(ctx, nowMillis, sec); saved++ },
                     Modifier.heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())).testTag("${tag}_start_$sec"),
-                ) { Text(if (sec < 60) "$sec ثانية" else "${sec / 60} دقيقة") }
+                ) { Text(if (sec < 60) "${ar(sec)} ثانية" else "${ar(sec / 60)} دقيقة") }
             }
             ZadTextButton({ ClockAlarms.cancel(ctx); saved++ }, Modifier.heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())).testTag("${tag}_cancel")) {
                 Text("إلغاء")

@@ -70,7 +70,7 @@ fun AppIconsScreen(tag: String = "appicons") {
                     tag = "${tag}_now",
                 )
                 ZadType(
-                    text = AppIcons.count.toString() + " بديلًا مشحونًا في التطبيق، وكل واحدة أصل PNG مش رسم بالكود",
+                    text = ar(AppIcons.count) + " بديلًا مشحونًا في التطبيق، وكل واحدة أصل PNG مش رسم بالكود",
                     role = ZadIdentity.Role.CAPTION,
                     d = d,
                     color = p.inkMuted,

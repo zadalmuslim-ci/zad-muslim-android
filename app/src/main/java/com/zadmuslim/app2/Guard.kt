@@ -378,9 +378,9 @@ object DataStore {
 
     fun userLine(): String? = when {
         SafeMode.on -> SafeMode.line()
-        report.unrecoverable.isNotEmpty() -> "تعذّر إصلاح ${report.unrecoverable.size} ملف بيانات، وسيعمل التطبيق بباقي الملفات. أعد تثبيت التطبيق."
-        report.restored.isNotEmpty() -> "أُصلح ${report.restored.size} ملف بيانات تلقائيًا من النسخة الأصلية."
-        report.servedFromOriginal.isNotEmpty() -> "تعذّر الكتابة في مساحة التطبيق، تُقرأ ${report.servedFromOriginal.size} ملفات من النسخة الأصلية."
+        report.unrecoverable.isNotEmpty() -> "تعذّر إصلاح ${ar(report.unrecoverable.size)} ملف بيانات، وسيعمل التطبيق بباقي الملفات. أعد تثبيت التطبيق."
+        report.restored.isNotEmpty() -> "أُصلح ${ar(report.restored.size)} ملف بيانات تلقائيًا من النسخة الأصلية."
+        report.servedFromOriginal.isNotEmpty() -> "تعذّر الكتابة في مساحة التطبيق، تُقرأ ${ar(report.servedFromOriginal.size)} ملفات من النسخة الأصلية."
         // V86: الإعدادات المحفوظة للمواقيت موجودة ومقروءتش — المستخدم لازم يعرف إن الشاشة والمنبه على القاهرة،
         // وده كان بيحصل في صمت. السطر بيظهر في الرئيسية وفي الفحص الذاتي (نفس مسار userLine الموجود).
         PrayerSettings.damaged -> "إعدادات المواقيت المحفوظة تالفة، والتطبيق شغّال بمواقيت القاهرة. اضبط مدينتك من إعدادات الأذان."

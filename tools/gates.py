@@ -4720,17 +4720,25 @@ GOLDEN_TOL = 2   # عتبة الضجيج: ±2/255 لكل قناة = 0.78% · س�
 #                   ويتقري بنفس القيمة، والفرق الحقيقي في التخطيط بيزحزح بكسل كامل (255).
 
 
+_SCREEN_PATTERNS = (
+    r'ScreenDef\(\s*"([A-Za-z0-9_]+)"',
+    r'SpecRegistry\.of\(\s*"([A-Za-z0-9_]+)"',
+    r'UDSpec\(\s*"([A-Za-z0-9_]+)"',
+)
+
+
 def _screen_ids(root):
-    """الشاشات المسجّلة في الشجرة: كل `ScreenDef("id"` في الكود (مش التستات)."""
+    """الشاشات المسجّلة في الشجرة بالتلات أشكال (مش التستات)."""
     ids = set()
     for p in glob.glob(os.path.join(root, "**", "*.kt"), recursive=True):
         rp = p.replace("\\", "/")
         if "/build/" in rp or "/src/test/" in rp:
             continue
-        for m in re.finditer(r'ScreenDef\(\s*"([A-Za-z0-9_]+)"', rd(p)):
-            ids.add(m.group(1))
+        txt = rd(p)
+        for pat in _SCREEN_PATTERNS:
+            for m in re.finditer(pat, txt):
+                ids.add(m.group(1))
     return ids
-
 
 def _preview_ids(root):
     """معاينات التصميم: `SkinCPreview("id"` — مش شاشات تُشحن، بس ليها PNG في نفس المجلد.
@@ -4784,6 +4792,19 @@ def G82(root):
     if base is None:
         return False, "%s مش موجود — عدد المراجع مش مسقوف" % GOLDEN_BASELINE
     screens = _screen_ids(root)
+    # 2026-12-12: مصدر الحقيقة للشاشات وقت التشغيل هو ما الراسم فتحه فعلًا (`render/coverage.tsv`)،
+    # لأن جزءًا كبيرًا من الشاشات بيتولّد من البيانات (genDefs) ومش مكتوب كـScreenDef.
+    _cov = os.path.join(root, RENDER_DIR, "coverage.tsv")
+    _runtime = set()
+    if os.path.isfile(_cov):
+        for _l in open(_cov, encoding="utf-8"):
+            if not _l.strip():
+                continue
+            _id = _l.split("\t")[0]
+            if _id and _id != "home" and not _id.startswith("#"):
+                _runtime.add(_id)
+    if _runtime:
+        screens = _runtime
     if not screens:
         return False, "مفيش شاشة مسجّلة — مفيش حاجة تتقارن"
     # 2026-12-12 (قاعدة الأب، مكتوبة في tools/G82_SPEC.md): اسم المرجع = <screenId>.png للافتراضي،

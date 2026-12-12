@@ -55,7 +55,7 @@ fun WhereAmIScreen() {
                 Text(if (last in 1..total) "وقفت عند صفحة $last" else "لسه ما بدأتش", color = p.primary, fontSize = 13.sp,
                     modifier = Modifier.weight(1f, fill = false).testTag("where_stop"),
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text("علاماتك: ${marks.size}", color = p.inkMuted, fontSize = 13.sp,
+                Text("علاماتك: ${ar(marks.size)}", color = p.inkMuted, fontSize = 13.sp,
                     modifier = Modifier.weight(1f, fill = false).testTag("where_marks"),
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
             }

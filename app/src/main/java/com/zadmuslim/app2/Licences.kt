@@ -43,7 +43,7 @@ fun LicencesScreen(tag: String = "licenses") {
         item(key = "h") {
             Column(Modifier.padding(Pad.s12)) {
                 Text("التراخيص والإسناد", fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.TITLE)), modifier = Modifier.testTag("${tag}_head"))
-                Text("${list.size} كتابًا · كل كتاب باسمه ومؤلفه ومصدره ونص رخصته · النص الكامل للرخصة داخل التطبيق",
+                Text("${ar(list.size)} كتابًا · كل كتاب باسمه ومؤلفه ومصدره ونص رخصته · النص الكامل للرخصة داخل التطبيق",
                     fontSize = Type.label, modifier = Modifier.testTag("${tag}_sub"))
                 Text("التطبيق مجاني: صفر إعلانات · صفر بيع · صفر تبرعات", fontSize = Type.label, modifier = Modifier.testTag("${tag}_free"))
                 Text("بعض أقسام التطبيق، ومنها قسم التدبر، تُولَّد آليًا من نصوص مرخّصة؛ لم يراجعه مختص. " +

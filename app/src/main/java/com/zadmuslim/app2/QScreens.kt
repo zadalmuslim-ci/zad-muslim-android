@@ -62,7 +62,7 @@ fun QTour() {
         Text("صفحة ${ar(c.pg)} من ٦٠٤", style = MaterialTheme.typography.titleMedium)
         Text("تبدأ في الجزء ${c.juz}")
         Text(c.suras.joinToString("، ") { "${it.name} (${it.from}–${it.to})" })
-        Text("${c.verses} آية • ${c.words} كلمة — عدّ مباشر من نص المصحف المرفق", style = MaterialTheme.typography.bodySmall)
+        Text("${ar(c.verses)} آية • ${ar(c.words)} كلمة — عدّ مباشر من نص المصحف المرفق", style = MaterialTheme.typography.bodySmall)
     }
 }
 

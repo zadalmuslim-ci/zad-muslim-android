@@ -107,7 +107,7 @@ fun AnswerScreen() {
                     when {
                         running && hits.isEmpty() -> "بيدوّر في المكتبة…"
                         hits.isEmpty() -> "مفيش نص في المكتبة بكلامك ده"
-                        else -> "من المكتبة — ${hits.size} نص"
+                        else -> "من المكتبة — ${ar(hits.size)} نص"
                     },
                     V2.Role.BODY, p.inkMuted,
                     modifier = Modifier.fillMaxWidth()

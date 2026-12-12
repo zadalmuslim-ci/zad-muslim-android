@@ -1,0 +1,8 @@
+# شاشات مسجّلة في digits_states.tsv والحالة اللي فيها الرقم **لسه مش مرندرة**.
+# كل بند له مالك وتاريخ وسبب — بند مؤجل مش بند مقبول.
+# البوابة بتطبعهم كعدّاد DEFERRED وبتفشل على أي شاشة **مش** في الملف ده.
+# اختبار `VisualCoverageTest` بيعمل `Startup.auto = false` وما بيبنيش `CorpusSearchIndex`،
+# فـ`CorpusSearchIndex.statusLine()` بيرجع `State.Idle` = «الفهرس لسه ما اتبناش»،
+# وسطر «م.ب» مش بيتطبع أصلًا (بيتطبع في `State.Ready` بس) — المصدر: CorpusSearchIndex.kt:406-425.
+# screen	owner	date	reason
+unifiedSearch	coverage-agent	2026-12-12	الحالة «الفهرس مبني» محتاجة CorpusSearchIndex.ensure() في الرندر؛ التيست بيقفل الستارت آب فالفهرس بيفضل Idle.
