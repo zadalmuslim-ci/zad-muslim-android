@@ -1,6 +1,6 @@
 {
  "files": {
-  "app/src/main/java/com/zad/mushaf/ui/MushafFrame.kt": "02e3157eb5ebcfc89fa20c3afb864f4715f6a2ba70ce088320c407a7ccf3f8e7",
+  "app/src/main/java/com/zad/mushaf/ui/MushafFrame.kt": "5d638c2d4424126e0e699073a394fbf4da3379de0a2c31cbb7535caf9991eb63",
   "app/src/main/java/com/zadmuslim/app2/AboutApp.kt": "9faafc70d8ca1f436f1b68aba862f4ba0500c296ca37774a175122f6f7df1a75",
   "app/src/main/java/com/zadmuslim/app2/AboutPermissions.kt": "301a888eb307b6c7536256f34472586ec3c66e5cb78edaea0791c2caa4c291c9",
   "app/src/main/java/com/zadmuslim/app2/AdhanPrefs.kt": "c75606cb118eda412cad0ada7d31006927c71f1e53eea9337c7cf52ce732cb48",
@@ -100,7 +100,7 @@
   "app/src/main/java/com/zadmuslim/app2/Hisn.kt": "6b84280ac97d4cb63765520eca7275ca2678db4f4e0670cc817d922c4236f10e",
   "app/src/main/java/com/zadmuslim/app2/HomeLayout.kt": "29128dd612e88757d0517c6e1a51d56faeff32cc1169eb6ebe99e4cef77a1a38",
   "app/src/main/java/com/zadmuslim/app2/HomeScreen.kt": "34182d577890cfadad8a14c305bc1aa2d57d66207307a57c75c1971a4922564c",
-  "app/src/main/java/com/zadmuslim/app2/Integrity.kt": "e71695fd35a2d787863c5ef66e72bab578ff3822d0524f865a6b33cea737ca5a",
+  "app/src/main/java/com/zadmuslim/app2/Integrity.kt": "343dbffbcf7e55ed55e58e9b53f7c91da505fd4da4816a9cef320f9679cc9ee1",
   "app/src/main/java/com/zadmuslim/app2/IqamaAlarms.kt": "ac7513f2fc98ed0972934dae1d41e004623778135c0e2320c9fdc0ba74e5b8b3",
   "app/src/main/java/com/zadmuslim/app2/IqamaRules.kt": "aeabad8d25c6db0949fd9f7cd298ea9cecd1b284dc8a28e29b9dfe5920cd0960",
   "app/src/main/java/com/zadmuslim/app2/Jumua.kt": "9359376e10c4198b619526861fed37092030d4362272ab248d57739e8617aab3",

@@ -551,7 +551,7 @@ bf31414d8b0ad2109d0391e660b10d786d84a5358c05e3d45547ef52d00b5c52  ./app/src/main
 78a10c9a4c398bdb0a41b2311f15569ed857f4664bde7a27694105227d3133da  ./app/src/main/assets/vol/manifest.json
 e7d06fdfce83c74f9809f1ef23e3103e39059d62b18649eaa264de83fe6ea778  ./app/src/main/assets/wisdom.js
 31fa5888fa8d93910f08aec92f74bf9dfb92b70d8c965f9d665e57bd53291649  ./app/src/main/assets/world_map.js
-02e3157eb5ebcfc89fa20c3afb864f4715f6a2ba70ce088320c407a7ccf3f8e7  ./app/src/main/java/com/zad/mushaf/ui/MushafFrame.kt
+5d638c2d4424126e0e699073a394fbf4da3379de0a2c31cbb7535caf9991eb63  ./app/src/main/java/com/zad/mushaf/ui/MushafFrame.kt
 9faafc70d8ca1f436f1b68aba862f4ba0500c296ca37774a175122f6f7df1a75  ./app/src/main/java/com/zadmuslim/app2/AboutApp.kt
 301a888eb307b6c7536256f34472586ec3c66e5cb78edaea0791c2caa4c291c9  ./app/src/main/java/com/zadmuslim/app2/AboutPermissions.kt
 c75606cb118eda412cad0ada7d31006927c71f1e53eea9337c7cf52ce732cb48  ./app/src/main/java/com/zadmuslim/app2/AdhanPrefs.kt
@@ -1855,7 +1855,7 @@ aac692ac5ef34e97ef85aab847323759b7624c06133d928f1d14a9fd50fa1d2e  ./tools/test_b
 3711897b9b879d05fae8fb40cf774dcd9a2525e3d9088b8e279d1fee2d03834a  ./tools/tokens_gate.py
 42cd2d1309a7d70e9b528d3550bdc5c2fb7af40c65d42969951d0a25aab18d3c  ./tools/topics_build.py
 43ce5518ea59037b4a13886a0a5c82bfeb767bdb46c5ef58041f2decef4f7913  ./tools/ui_audit.py
-8edb530cb2a6dea1014dcce7495d51ef075c557005cbd5f35355e9636f30daf5  ./tools/ui_pins.json
+c8c2beef783b488cef736ed9ebc8da47428754e16d9cabbf226de5b52da60fca  ./tools/ui_pins.json
 8c7d479fb0f097b8973042685b4e11b1569875bc7ea23f742e27789e69d0300b  ./tools/unref_analyse.py
 2902b2fc678c3ea606ea231e63c7b6a7f07b7c5f06f0c504b6dbd7cf2465332f  ./tools/unref_integrity.py
 1b77d833edce1abde4988c4c3f45fac23f178d4dda4de429d43716556509eeda  ./tools/v17_accepted_all_drops.txt
