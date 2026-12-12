@@ -33,6 +33,10 @@ object DisplayText {
      * النص زي ما بيتعرض. النص اللي مفيهوش علامة بيرجع **بنفس الكائن** (مفيش نسخة جديدة)،
      * فالشاشات اللي بترسم آلاف السطور ما بتدفعش تمن الفلتر غير على السطر اللي فيه علامة.
      */
+    /** نفس الفلتر لـ`CharSequence` — `CorpusSearch` بيمرّر نتيجة `text(doc)` وهي CharSequence،
+     *  والتحويل في مكان واحد بدل ما كل مسار يعمل `.toString()` بنفسه. */
+    fun of(s: CharSequence): String = of(s.toString())
+
     fun of(s: String): String {
         if (s.indexOf('m') < 0 && s.indexOf('$') < 0) return s
         var t = s
