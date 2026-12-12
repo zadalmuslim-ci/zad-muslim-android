@@ -94,6 +94,15 @@ object Registry {
                     )
                 }
             },
+            // الإصلاح والإنعاش: الوصلة اليدوية الوحيدة لـRevive. كان معرّف ومتست ومش بيتنادى من
+            // التطبيق خالص (صفر مستهلك في app/src/main غير ملفه)، والتقرير كان بيقول «الإنعاش جاهز» وهو مش موصول.
+            ScreenDef("repair", "الإصلاح والإنعاش", {
+                val n = RepairPass.onDiskCount
+                if (n <= 0) throw IllegalStateException("خريطة البصمات فاضية")
+                "ملفات بتتفحص على الجهاز: " + n
+            }) {
+                ZadGlassPage { RepairScreen() }
+            },
             ScreenDef("skinPreviews", "معاينات التصميم", { previewCount() }) {
                 ZadGlassPage { SkinCPreviewsGallery() }
             },
