@@ -19,17 +19,22 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33, 34])
 class Themes22Test {
-    @Test fun twentyTwoDistinctThemes() {
-        val all = Themes22.ALL
-        assertEquals("themes", 22, all.size)
-        assertEquals("names must be distinct", 22, all.map { it.name }.toSet().size)
-        assertEquals("colours must be distinct", 22, all.map { it.primary }.toSet().size)
+    /**
+     * 2026-12-12: كان بيقيس الكتالوج القديم (٢٢ سمة، صفر اسم مشترك مع اللي الشاشة بتعرضه،
+     * وصفر كود تطبيق بيقراه). اتشال، والقياس بقى على الكتالوج الوحيد `Themes37.all()` —
+     * نفس اللي `Themes22Screen` و`Theme22Material` بيقروا منه.
+     */
+    @Test fun everyThemeIsDistinct() {
+        val all = Themes37.all()
+        assertEquals("themes", 37, all.size)
+        assertEquals("names must be distinct", 37, all.map { it.name }.toSet().size)
+        assertEquals("colours must be distinct", 37, all.map { it.primary }.toSet().size)
         println("THEMES=${all.size} NAMES=${all.map { it.name }.joinToString(",")}")
     }
 
-    /** Both tables the app can draw from: the drawn list, and the spec list that carries the declared fonts. */
+    /** الكتالوج الوحيد اللي التطبيق بيرسم منه: `Themes37.all()` (SPEC + EXTRA). */
     private fun drawnRows(): List<Pair<String, Themes22.Theme22>> =
-        Themes22.ALL.map { "ALL/" + it.name to it } + Themes22.SPEC.map { "SPEC/" + it.name to it }
+        Themes37.all().map { "T/" + it.name to it }
 
     @Test fun everyInkPairMeetsWcagAa() {
         var worst = 99.0
@@ -76,13 +81,13 @@ class Themes22Test {
         println("CANARY_OK")
     }
 
-    @Test fun tableHasTwentyTwoRows() {
+    @Test fun tableHasThirtySevenRows() {
         // Item 12 proof table, printed by the code that owns the palettes.
-        val rows = Themes22.ALL.map { t ->
+        val rows = Themes37.all().map { t ->
             "THEME_ROW|${t.name}|${t.primary}|${t.background}|${t.surface}|%.2f|%.2f|%.2f".format(
                 Themes22.ratioOnPrimary(t), Themes22.ratioOnBackground(t), Themes22.ratioOnSurface(t))
         }
-        assertEquals("rows", 22, rows.size)
+        assertEquals("rows", 37, rows.size)
         println(rows.joinToString("\n"))
         println("THEME_ROWS=${rows.size}")
     }

@@ -7029,6 +7029,44 @@ CANARY["G138"] = ("__files__", [
      '{"1:1": [1, 1, 1, 1, 0]}\n'),
 ])
 # كاناري G134: جدول أسماء فيه صف CONFLICT ⇒ البوابة لازم تحمر. R21 بيفشل أي بوابة مسجّلة بلا كاناري.
+
+# ---------------------------------------------------------------- G141: كتالوج سمات واحد
+#
+# 2026-12-12: كان في الشجرة كتالوجين، كل واحد ٢٢ سمة، **وصفر اسم مشترك بينهم**: `Themes22.SPEC`
+# (اللي الشاشة بتعرضه) والكتالوج القديم (صفر كود تطبيق بيقراه). أي جرد بيعدّ السمات كان بيطلع
+# رقمين مختلفين لنفس الحاجة. القديم اتشال، والبوابة دي بتمنع رجوعه.
+_THEME_CATALOGUE_OK = {"SPEC", "METALS", "HERITAGE", "APPROVED", "EXTRA"}
+_THEME_CATALOGUE_DECL = re.compile(r"\bval\s+([A-Za-z0-9_]+)\s*:\s*List<\s*(?:Themes22\.)?Theme22\s*>")
+
+
+def _g141(root):
+    import glob as _glob
+    files = sorted(_glob.glob(os.path.join(root, "app/src/main/java/com/zadmuslim/app2/*.kt")))
+    if not files:
+        return None, "مفيش ملفات كوتلن — البوابة مش مقاسة"
+    bad = []
+    for f in files:
+        try:
+            txt = open(f, encoding="utf-8").read()
+        except OSError:
+            continue
+        for m in _THEME_CATALOGUE_DECL.finditer(txt):
+            if m.group(1) not in _THEME_CATALOGUE_OK:
+                bad.append("%s:%s" % (os.path.basename(f), m.group(1)))
+    if bad:
+        return False, "كتالوج سمات تاني غير المعلن (%d): %s" % (len(bad), " · ".join(bad[:5]))
+    return True, "كتالوج واحد: SPEC + EXTRA = Themes37.all()"
+
+
+GATES.append(("G141", "كتالوج السمات واحد (SPEC + EXTRA) ومفيش كتالوج تاني", _g141))
+# كاناري G141: كتالوج مزيف باسم تاني ⇒ البوابة لازم تحمر.
+CANARY["G141"] = ("__files__", [("app/src/main/java/com/zadmuslim/app2/ThemeCatalogueFake.kt", """package com.zadmuslim.app2
+
+object ThemeCatalogueFake {
+    val FAKE_CATALOGUE: List<Themes22.Theme22> = listOf(Themes22.SPEC[0])
+}
+""")])
+
 CANARY["G134"] = ("__files__", [
     ("tools/WORK_NAMES.tsv",
      "# key\tname\tname_source\tvariant_source\tvariant\tstatus\tcontent\n"
