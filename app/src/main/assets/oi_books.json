@@ -3983,10 +3983,9 @@
    "shape": "blocks",
    "glob": "omda",
    "files": [
-    "data/omda.js"
+    "vol/data/omda.js"
    ],
-   "ed": "١ مجلد · ١٠ أبواب",
-   "hidden": true
+   "ed": "١ مجلد · ١٠ أبواب"
   },
   {
    "key": "data/qis",
