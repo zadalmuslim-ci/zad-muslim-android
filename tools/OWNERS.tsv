@@ -62,3 +62,4 @@ corpus/archive/	content	أرشيف المصادر الخام — مرجع الت
 testdata/	content	مراجع التستات (manifest الحزمة)
 .githooks/pre-commit	ci	هوك pre-commit — بيمنع كوميت بعلامات تعارض أو بملف صفر بايت
 CONTENT_NOTES.md	content	ملاحظات مصدر المحتوى — بتتكتب مع كل كتاب جديد، ومين صاحبه
+STATE.md	main	حالة مفتوحة — بنود مقيسة لسه مفتوحة، بتتحدث مع كل دورة
