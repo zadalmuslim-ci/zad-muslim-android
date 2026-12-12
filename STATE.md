@@ -17,6 +17,19 @@
 
 ## بوابات
 
+- **«PASS أقل ≠ بوابة أضعف»** — رقم البوابات **مش مقارن بين شجرتين**. قياس 2026-12-12:
+  `main` `5c5393a` = `PASS=107 FAIL=11 N/A=1` · `fix/d03-d04-d07` `a182f95` = `PASS=96 FAIL=17 N/A=8 SKIP=1`.
+  السبب: الفرع فيه ٤٠+ كوميت محتوى (٤٩٠ كتاب · ٣٠٤٬٦٨٢ قسم) فبوابات المحتوى بتنطبق فعلًا —
+  `G107` · `G122` · `G123` · `G124` · `G137` **مش موجودة على `main`** لأن الكتب مش هناك.
+  **أي رقم بوابات لازم يطلع ومعاه الشجرة والـsha، وإلا المقارنة غلط.**
+- **`G46`/`G79` — «تست مش موجود» غلط في تشخيصه**: التستات **موجودة** بس مش في `UiTest.kt`.
+  `theSurahEntryButtonOpensTheMapForThatSurah` موجود في `SurahMapTapsTest.kt:69` ·
+  `listsEveryShippedTafsirAndEachRowOpensItsRegisteredScreen` في `TafsirListScreenTest.kt:48` ·
+  `theScreenCallsBothEnginesForReal` في `RepairWiringTest.kt:26`.
+  الفحص في `BehaviorCoverageTest.kt:69` بيدوّر على `Regex("fun $t\\(")` في `ui` = **`UiTest.kt` لوحده**.
+  **العيب في نطاق الفحص مش في التستات** — والصلاح توسيع النطاق لكل `app/src/test/**` + سطرين في خريطة
+  `behaviour`، مش رفع `BASELINE_MAX` ومش كتابة تستات جديدة.
+
 - **`G46` / `G79` — `repair` و`tafsirList`**: شاشتين حقيقيتين (`Screens.kt:99` · `Screens.kt:201`)
   بلا تست سلوك. خط الأساس في `BehaviorCoverageTest.kt:81` هو `setOf()` و`BASELINE_MAX = 0`
   وتعليقه «بينزل مش يطلع» ⇒ تحديثه = رفع السقف من ٠ لـ٢. **محتاج قرار: تستين ولا سقف.**
