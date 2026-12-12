@@ -1,6 +1,7 @@
 package com.zad.mushaf.ui
 
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -11,8 +12,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.awt.image.BufferedImage
-import javax.imageio.ImageIO
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
@@ -80,7 +79,10 @@ class MushafFrameTest {
     fun nightMatrixKeepsContrastAbove4_5() {
         val stream = javaClass.classLoader!!.getResourceAsStream("page293_crop.png")
             ?: error("fixture page293_crop.png مش موجود في src/test/resources")
-        val src: BufferedImage = stream.use { ImageIO.read(it) }
+        // 2026-12-12: java.awt.image / javax.imageio مش على كلاس باث تستات الوحدة على أندرويد —
+        // الفك بقى بـBitmapFactory تحت Robolectric (NATIVE)، والبكسلات بنفس التوكيدات بالحرف.
+        val src: Bitmap = stream.use { BitmapFactory.decodeStream(it) }
+            ?: error("BitmapFactory رجّع null — مش قادر يفك page293_crop.png")
 
         val before = DoubleArray(src.width * src.height)
         val after = DoubleArray(src.width * src.height)
@@ -88,7 +90,7 @@ class MushafFrameTest {
         var i = 0
         for (y in 0 until src.height) {
             for (x in 0 until src.width) {
-                val p = src.getRGB(x, y)
+                val p = src.getPixel(x, y)
                 val r = (p ushr 16) and 0xFF
                 val g = (p ushr 8) and 0xFF
                 val b = p and 0xFF
