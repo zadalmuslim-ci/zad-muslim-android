@@ -1744,7 +1744,6 @@
    "n": 7,
    "idx": null,
    "src": "oi",
-   "alias": "z077",
    "files": [],
    "hidden": true
   },
@@ -1981,7 +1980,6 @@
    "aka": [
     "زاد المستقنع للحجاوي"
    ],
-   "alias": "z043",
    "files": [],
    "hidden": true
   },
@@ -2820,7 +2818,6 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "alias": "umdat",
    "files": [],
    "hidden": true
   },
@@ -3549,7 +3546,6 @@
    "ed": "",
    "files": [],
    "pending": "نسخة تانية من «شرح العقيدة الطحاوية» — مصدرها مختلف (JK000146-ara1) ومش في الحزمة",
-   "alias": "x056",
    "hidden": true
   },
   {
@@ -3581,7 +3577,6 @@
    "ed": "",
    "files": [],
    "pending": "نسخة تانية من «الفقه الأكبر» — مصدرها مختلف (JK001085-ara1) ومش في الحزمة",
-   "alias": "x063",
    "hidden": true
   },
   {
@@ -3595,7 +3590,6 @@
    "idx": null,
    "src": "direct",
    "ed": "",
-   "alias": "taht",
    "shape": "dp",
    "glob": "dp",
    "files": [],
@@ -3722,7 +3716,6 @@
    "files": [],
    "ed": "",
    "pending": "نسخة تانية من «صحيح البخاري — نسخة OpenITI» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
-   "alias": "bk110",
    "hidden": true
   },
   {
@@ -3830,7 +3823,6 @@
    "files": [],
    "ed": "",
    "pending": "نسخة تانية من «صحيح مسلم» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
-   "alias": "ms109",
    "hidden": true
   },
   {
@@ -3848,7 +3840,6 @@
    "files": [],
    "ed": "",
    "pending": "نسخة تانية من «المجتبى من السنن» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
-   "alias": "nasi",
    "hidden": true
   },
   {
@@ -3898,7 +3889,6 @@
     "data/jazariyya.js"
    ],
    "ed": "",
-   "alias": "data/jazariyya",
    "hidden": true
   },
   {
@@ -3917,7 +3907,6 @@
     "data/mutun.js"
    ],
    "ed": "",
-   "alias": "data/mutun",
    "hidden": true
   },
   {
@@ -3936,7 +3925,6 @@
     "data/omda.js"
    ],
    "ed": "",
-   "alias": "data/omda",
    "hidden": true
   },
   {
@@ -4152,7 +4140,6 @@
    "glob": "dp",
    "files": [],
    "ed": "",
-   "alias": "tqrb",
    "hidden": true
   },
   {
