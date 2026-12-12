@@ -394,6 +394,13 @@ jobs:
           python3 tools/gate_no_empty_or_corrupt.py --selftest
           python3 tools/gate_no_empty_or_corrupt.py --root .
 
+      # 2026-12-12 (قرار main): التاج اتكتب `"cs" + "_share"` والبوابة بتدوّر على `cs_share` ⇒
+      # «دليل ميت» على ميزة حيّة. أي مقارنة نص حرفي في كوتلن ممكن تتغش بالتجميع.
+      - name: Gate G146 — no literal string split across a tag/route
+        run: |
+          set -euo pipefail
+          python3 tools/gate_no_composed_tags.py --selftest
+          python3 tools/gate_no_composed_tags.py --root .
       # 2026-12-12 (بند الركن ٥): كل مدخل في `Integrity.FILES` لازم يطابق بصمته وحجمه على القرص.
       # العيب اللي اتولدت منه: APK مشحون بـ`keys.bin` مخالف للـpin ⇒ `restoreStreaming` يرجّع ٢ كل إقلاع.
       - name: Gate PINS-MATCH-THE-TREE (Integrity.FILES ضد القرص)
@@ -517,9 +524,6 @@ jobs:
       # 2026-12-12 (قرار المالك): الكومبايل أول بوابة، وكل حاجة بعدها تعتمد عليها.
       # بواباتنا كلها Python، فبوابات خضرا ≠ كود بيترجم. الشجرة قعدت ساعة مش بتترجم (55 خطأ COVER_*)
       # وكل التقارير كانت بتطبع أرقام تستات — صفر بدأ، ومحدش عرف السبب.
-      # 2026-12-12 (بند الركن ٥): كل مدخل في `Integrity.FILES` لازم يطابق بصمته وحجمه على القرص.
-      # العيب اللي اتولدت منه: APK مشحون بـ`keys.bin` مخالف للـpin ⇒ `restoreStreaming` يرجّع ٢ كل إقلاع
-      # ⇒ «تعذّر إصلاح ١ ملف بيانات»، وإعادة التثبيت مش بتحله لأن الـAPK نفسه فيه الأصل الغلط.
       # 2026-12-12 (قرار main): الأمر الواحد كان بيجمّع التارجتين مع بعض — فلما واحدة تقع،
       # gradle بيوقف والتانية ما بتتقاسش أصلًا، والرسالة مش بتقول أنهي واحدة. اتقسمت لخطوتين،
       # وكل واحدة بتطبع COMPILE_OK باسمها بالظبط.
