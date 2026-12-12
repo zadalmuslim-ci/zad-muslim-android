@@ -9,56 +9,99 @@ import kotlin.math.abs
 /**
  * هندسة «الدائرة المركزية» مقيسة بالحساب، مش بالصورة.
  *
- * الشرط الحقيقي لعدم تراكب بلاطتين مربعتين: `|dx| < tile && |dy| < tile` **معًا**. الوتر بين المركزين
- * مش حكم: عند ٨ بلاطات الوتر ١٫١٤٨×tile (أقل من قُطر المربع ١٫٤١٤) والمربعات لسه سليمة، لأن على الأقل
- * محور واحد بينهم مسافته أكبر من tile.
+ * الشرط الحقيقي لعدم تراكب بلاطتين مستطيلتين `w×h`: `|dx| < w && |dy| < h` **معًا**. الوتر بين
+ * المركزين مش حكم.
  *
- * الأرقام دي مقيسة على [HomeRing.offsets] — نفس الدالة اللي [HomeScreen] بترسم بيها، مش نسخة تانية منها.
+ * الأرقام دي مقيسة على [HomeRing.offsets] و[HomeRing.radiusFor] — نفس الدوال اللي [HomeScreen]
+ * بترسم بيها، مش نسخة تانية منها.
  */
 class HomeRingGeometryTest {
 
-    /** كل زوج بلاطات متراكب، بوحدات tile. لازم تفضل فاضية للعدد اللي الشاشة بترسمه. */
-    private fun overlaps(n: Int): List<String> {
-        val pts = HomeRing.offsets(n)
+    /** ضلع البلاطة من التخطيط. */
+    private val w = HomeLayout.RADIAL.tileDp.toFloat()
+
+    /** ارتفاع البلاطة من النص: `2*cardPad + iconTile + space(2) + 2*line` = نفس [tileMinHeightDp] بأرقام كل اتجاه. */
+    private fun tileH(cardPad: Float, iconTile: Float, bodyLine: Float): Float =
+        2f * cardPad + iconTile + 6f + 2f * bodyLine
+
+    /** الاتجاهات التلاتة (أ · ب · ج) بأرقامها من DesignTokens — البلاطة مش مربعة، فالحساب بالمستطيل. */
+    private val shapes: List<Pair<String, Float>> = listOf(
+        "أ" to tileH(DesignTokens.CARD_PAD_A_DP, DesignTokens.ICON_A[2], DesignTokens.TYPE_A[5]),
+        "ب" to tileH(DesignTokens.CARD_PAD_B_DP, DesignTokens.ICON_B[2], DesignTokens.TYPE_B[5]),
+        "ج" to tileH(DesignTokens.CARD_PAD_C_DP, DesignTokens.ICON_C[2], DesignTokens.TYPE_C[5]),
+    )
+
+    /** العروض المتاحة بعد البادينج: ٣٢٠ · ٣٦٠ · ٣٩٣ · ٤١٢ ناقص ٢×١٦. */
+    private val widths = listOf(288f, 328f, 361f, 380f)
+
+    /** مواضع [n] بلاطة حول المركز بنصف قطر [r] بالـdp. */
+    private fun pos(n: Int, r: Float): List<Pair<Float, Float>> =
+        HomeRing.offsets(n, r / w).map { it.first * w to it.second * w }
+
+    /** كل زوج متراكب — لازم يفضل فاضي للعدد اللي الشاشة بترسمه. */
+    private fun overlaps(n: Int, r: Float, h: Float): List<String> {
+        val p = pos(n, r)
         val bad = ArrayList<String>()
         for (i in 0 until n) for (j in i + 1 until n) {
-            val dx = abs(pts[i].first - pts[j].first)
-            val dy = abs(pts[i].second - pts[j].second)
-            if (dx < 1f && dy < 1f) bad.add(i.toString() + "-" + j + " dx=" + dx + " dy=" + dy)
+            val dx = abs(p[i].first - p[j].first)
+            val dy = abs(p[i].second - p[j].second)
+            if (dx < w && dy < h) bad.add(i.toString() + "-" + j + " dx=" + dx + " dy=" + dy)
         }
         return bad
     }
 
-    /** السقف الآمن المقيس: من ٢ لـ٨ بلاطات على المحيط مفيش زوج متراكب. */
-    @Test fun ringIsCleanFromTwoUpToEight() {
-        for (n in 2..8) {
-            val bad = overlaps(n)
-            assertEquals("n=" + n + " فيه تراكب: " + bad, 0, bad.size)
+    /** اللي الشاشة بترسمه فعلًا: ٤ حوالين المركز، على أقصى نصف قطر يسمح بيه العرض — صفر تراكب. */
+    @Test fun theDrawnRingHasNoOverlappingTiles() {
+        val around = HomeLayout.RADIAL.pageSize - 1
+        for ((name, h) in shapes) {
+            for (width in widths) {
+                val r = HomeRing.radiusFor(width, w)
+                assertEquals("اتجاه $name عرض $width: تراكب: " + overlaps(around, r, h), 0, overlaps(around, r, h).size)
+            }
         }
     }
 
-    /** الحد اللي بيتكسر: ٩ بلاطات = ٦ أزواج متراكبة (مقيس، مش تقدير). */
-    @Test fun theNinthTileBreaksTheRing() {
-        val bad = overlaps(9)
-        assertEquals("٩ بلاطات لازم تبان متراكبة — لو التست ده فشل يبقى الهندسة اتغيّرت", 6, bad.size)
-        assertTrue("أول زوج متراكب لازم يكون ٠-١: " + bad, bad[0].startsWith("0-1"))
+    /** الحلقة نفسها لازم تقعد جوّه العرض المتاح — ده العيب اللي كان بيقص البلاطتين اليمين والشمال. */
+    @Test fun theRingNeverLeavesTheAvailableWidth() {
+        for (width in widths) {
+            val r = HomeRing.radiusFor(width, w)
+            val ringWidth = 2f * (r + w / 2f)
+            assertTrue("عرض $width: الحلقة $ringWidthdp أوسع من المتاح", ringWidth <= width + 0.01f)
+        }
     }
 
-    /** الشاشة بترسم صفحة كاملة حول المركز: pageSize-1 على المحيط. لازم تفضل جوّه السقف الآمن. */
-    @Test fun theRadialPageStaysUnderTheMeasuredLimit() {
-        assertEquals("RADIAL pageSize اتغيّر — راجع الهندسة قبل ما تزوّده", 8, HomeLayout.RADIAL.pageSize)
-        val around = HomeLayout.RADIAL.pageSize - 1
-        assertTrue("RADIAL بيرسم " + around + " حول المركز والسقف الآمن ٨", around <= 8)
-        assertEquals("الـRADIAL نفسه لازم يعدّي من غير تراكب", 0, overlaps(around).size)
+    /** ٣٦٠dp: نصف القطر ١١٨، والحلقة ٣٢٨ بالظبط — مش ٤٥٦ اللي كانت بتخرج بره الشاشة. */
+    @Test fun theMeasuredRadiusOnThreeSixty() {
+        assertEquals(118f, HomeRing.radiusFor(328f, w), 0.01f)
+        assertEquals(328f, 2f * (118f + w / 2f), 0.01f)
+        // اللي كان بيحصل قبل الإصلاح: ١٫٥×الضلع = ١٣٨ ⇒ ٢×(١٣٨+٤٦) = ٣٦٨dp في ٣٢٨dp،
+        // ومع البلاطة المربعة اللي الكود كان بيحسبها (١١٤dp) كانت ٤٥٦dp — وده اللي اللقطة وراته.
+        assertTrue("الحلقة القديمة لازم تبان أوسع من الشاشة", 2f * (1.5f * w + w / 2f) > 328f)
     }
 
-    /** الشريحة لازم تشيل الحلقة رأسيًا: band = ٢×نصف القطر + بلاطة المركز، والحلقة محتاجة ٢×(نصف القطر + نصف ضلع). */
+    /** السبع اللي كانوا بيترسموا: عند نصف قطر ١١٨ كان فيهم ٤ أزواج متراكبة أصلًا. */
+    @Test fun theOldSevenAroundRingOverlapped() {
+        val h = shapes.first().second
+        assertEquals(4, overlaps(7, 118f, h).size)
+    }
+
+    /** أقصى عدد بيقعد عند أضيق شاشة مدعومة (٣٢٠dp) هو ٤ — ده اللي `pageSize` مبني عليه. */
+    @Test fun fourIsTheCeilingAtTheNarrowestPhone() {
+        val r = HomeRing.radiusFor(288f, w)
+        for ((name, h) in shapes) {
+            assertEquals("اتجاه $name", 4, HomeRing.maxAround(r, w, h))
+        }
+        assertTrue("RADIAL بيرسم أكتر من اللي بيقعد", HomeLayout.RADIAL.pageSize - 1 <= 4)
+    }
+
+    /** الشريحة لازم تشيل الحلقة رأسيًا: `2*(r + h/2)`، ومش أقل من بلاطة المركز. */
     @Test fun theBandCoversTheRingVertically() {
-        val need = 2f * (HomeRing.RADIUS_UNITS + 0.5f)
-        val band = HomeRing.BAND_UNITS
-        assertTrue("band=" + band + "t أقل من احتياج الحلقة " + need + "t", band >= need)
-        // الرقم المقيس: 4.15 مقابل 4.0 — الهامش 0.15×tile، ومفيش قص.
-        assertEquals(4.15f, band, 0.001f)
-        assertEquals(4.0f, need, 0.001f)
+        val h = shapes.first().second
+        val centerH = maxOf(w * HomeRing.CENTER_UNITS, h)
+        for (width in widths) {
+            val r = HomeRing.radiusFor(width, w)
+            val band = maxOf(centerH, 2f * (r + h / 2f))
+            assertTrue("عرض $width: الشريحة $banddp أقصر من الحلقة", band >= 2f * (r + h / 2f) - 0.01f)
+        }
     }
 }

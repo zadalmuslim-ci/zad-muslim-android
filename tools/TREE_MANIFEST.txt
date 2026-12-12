@@ -1020,9 +1020,9 @@ ff1a20c28d652eb0ef6f4c7b6cf8a3e7ca437f79011215722a3d606ba2b2a9a1  ./app/src/main
 ddb6cce4941dec78846b4e9f8225f7c835dfc9355af9ff9112458f80c89d12e6  ./app/src/main/java/com/zadmuslim/app2/HifzStore.kt
 6f4666c6197793cecc212f84715991e140309c553fdf315fe0be75eab266f115  ./app/src/main/java/com/zadmuslim/app2/HijriLabel.kt
 e7c36ce7b58530027ca4cee38c0027afdcae7933bae3b8727813d7d4a93b8243  ./app/src/main/java/com/zadmuslim/app2/Hisn.kt
-20d8172fc0bbbe04110a2ace3699a46e1170b41057ad608bf4f49d2ff37d9ac8  ./app/src/main/java/com/zadmuslim/app2/HomeLayout.kt
+a70673993f2377cc1551fbfdb39d4e49776ced882c5dba97fe4d2e212dc95ea5  ./app/src/main/java/com/zadmuslim/app2/HomeLayout.kt
 7b093c51b7e703555607931c3b7fe62649412adaa2093f48a123292faed36d31  ./app/src/main/java/com/zadmuslim/app2/HomeOrnate.kt
-fefd04e64beaa524de029b1337c865adfcba6831931f5ebb6839521484653ff2  ./app/src/main/java/com/zadmuslim/app2/HomeScreen.kt
+961732f8947859c6cc25df542b5d5f788e2b836358e8670ba40d0a61493ecfb1  ./app/src/main/java/com/zadmuslim/app2/HomeScreen.kt
 0bbbdc80280971195dbd8c79b93424af93cb128d5a53ed7a7917084952bf913a  ./app/src/main/java/com/zadmuslim/app2/HonorBoardScreen.kt
 2821573195423cc08109a203ce0d1da1dad25b3fa9d0075ad5731b4106b21484  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
 9d480f5ba153eff0b850c3304cc008faf22f5ddcd6614111adba1e0533aa9de4  ./app/src/main/java/com/zadmuslim/app2/IqamaAlarms.kt
@@ -1587,7 +1587,7 @@ ca485be9119d977a596d8d1a8417efabeaac1ad69313555a7403fa7c9f9dcbc6  ./app/src/test
 c0197a3e337ffa83c972a12779990eacd8fc87e0c265188baacccffa10b3cc84  ./app/src/test/java/com/zadmuslim/app2/HijriOffsetUiTest.kt
 467d973446b1261066e5c395464d05637b35ea8fcf2aff68f11a0be5c58e4dc4  ./app/src/test/java/com/zadmuslim/app2/HolidayFallbackTest.kt
 aa919f607f4d9f244a0e5e87fcfb14cdcb7638aa9ea4ecdd96f99a250e6fd54f  ./app/src/test/java/com/zadmuslim/app2/HomeLayoutTest.kt
-125c75e5083b6784fa2c19b745cd5d5ae6f455f27675d53f5a73d7b4166f811c  ./app/src/test/java/com/zadmuslim/app2/HomeRingGeometryTest.kt
+04a98ff9e09039c3e5f25d033bd902120b535ba8b7499b7f8c2a360a00f056d3  ./app/src/test/java/com/zadmuslim/app2/HomeRingGeometryTest.kt
 b8ae588cf0965528594bdc8136a76eb67971fc42bc801b828254eb8b67030225  ./app/src/test/java/com/zadmuslim/app2/HonorBehaviourTest.kt
 849efa508995f621e199c2a98125e9d167cfb5dd4a9417a41b70bf272c8eccf2  ./app/src/test/java/com/zadmuslim/app2/IconAccessibilityTest.kt
 cd9540074e2d868b4bbcc569cf27571fd90128cc8c102d69e10733862732949d  ./app/src/test/java/com/zadmuslim/app2/IconDistinctTest.kt

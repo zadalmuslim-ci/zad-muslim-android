@@ -69,10 +69,10 @@ import kotlin.math.roundToInt
  *      بطل الصلاة + شريط أفقي          → الرأس بيرسم البطل، وبعده [HomeStrip] (شريط بيتسحب أفقيًا).
  *      قائمة صفوف بأيقونة يسار          → [HomeRow] (صف النظام بفاصل — نفسه اللي كان في «ورق»).
  *      كاروسيل صفحات                   → [HomeCarousel] (صفحات بتتسحب أفقيًا + نقاط الصفحات).
- *      دائرة مركزية + أيقونات حولها     → [HomeRingBand] (بلاطة في المركز و٧ حواليها بمواضع محسوبة).
+ *      دائرة مركزية + أيقونات حولها     → [HomeRingBand] (بلاطة في المركز و٤ حواليها بمواضع محسوبة).
  *      أقسام قابلة للطي                → [HomeFold] (مجموعة بتتفتح وتتقفل).
  *  - «دائرة مركزية» اترسمت راديالي بحق: المواضع محسوبة بـcos/sin على دايرة نصف قطرها من `tileDp`
- *    (نصف القطر ١٫٥×البلاطة، ف٧ بلاطات على المحيط ٢π×١٫٥ = ٩٫٤٢ بلاطة — مسافة كافية بين كل بلاطتين).
+ *    ([HomeRing.radiusFor]: ١٫٥×العرض بس مقصوص على العرض المتاح، فالدايرة ما بتخرجش بره الشاشة).
  *    مش شبكة متسمّية «دائرة».
  *
  * الحاجات المحفوظة حرف بحرف: التاجات home_scroller · home_greet · home_next_prayer · home_next_name ·
@@ -640,9 +640,8 @@ private fun HomeCarousel(
 /**
  * «دائرة مركزية + أيقونات حولها»: أول شاشة في الشريحة في النص، والباقي موزّعين على دايرة حولها.
  *
- * المواضع محسوبة في [HomeRing]: نصف القطر ١٫٥ × ضلع البلاطة، والزاوية بتتقسم بالتساوي من فوق (−٩٠°).
- * عدم التراكب بيتقاس بالشرط الحقيقي للمربعات: `|dx| < tile && |dy| < tile` معًا — مش الوتر بين المركزين.
- * المقيس: ٢..٨ بلاطات على المحيط ⇒ صفر تراكب، و٩ ⇒ ٦ أزواج. والـRADIAL بيرسم ٧.
+ * المواضع محسوبة في [HomeRing]، ونصف القطر من [HomeRing.radiusFor] (مقصوص على العرض المتاح).
+ * عدم التراكب بيتقاس بالشرط الحقيقي للمستطيلات: `|dx| < w && |dy| < h` معًا — مش الوتر بين المركزين.
  */
 @Composable
 private fun HomeRingBand(
@@ -652,33 +651,30 @@ private fun HomeRingBand(
     page: List<ScreenDef>,
     onOpen: (ScreenDef) -> Unit,
 ) {
-    // 2026-12-11 (قياس الـrig عند fontScale ٢٫٠): بلاطة المركز ٣١٧px وصندوق نصها ٢٦٩px والنص محتاج
-    // ٥١٠px — مستحيل يدخل في ٩٢dp ثابتة. والتراكب القديم (٨ أزواج) جه من بلاطات بأحجام مختلفة في نفس
-    // المحيط، مش من التكبير. القاعدة دلوقتي:
-    //  - مقاس واحد للدايرة كلها = أقصى احتياج بين الثمانية (مقاس مش تقدير)، وكلهم مربعات بنفس الضلع.
-    //  - نصف القطر ١٫٥ × الضلع زي معادلة المواضع الأصلية، والمواضع من [HomeRing.offsets].
-    //    الشرط الصح للمربعات: تراكب لو |dx| < tile **و** |dy| < tile معًا. الوتر بين الجيران
-    //    (٣×tile×sin(π/n)) مش هو الحكم — عند ٨ بلاطات الوتر ١٫١٤٨×tile والمربعات لسه سليمة لأن
-    //    أوسع زوج |dx|=١٫٣٨٥ أو |dy|=١٫٣٨٥، وعند ٩ بلاطات أول زوج بيبقى |dx|=٠٫٩٦٤ و|dy|=٠٫٣٥١ ⇒ تراكب.
-    //    القياس على الأرقام دي في HomeRingGeometryTest.
-    //  - الشريحة بتطول مع الضلع، والقائمة بتتمرر — مفيش قص.
+    // 2026-12-12 (رندر على ٣٦٠dp): البلاطة كانت **مربعة** بضلع = أقصى احتياج رأسي (١١٤dp)،
+    // ونصف القطر ١٫٥×الضلع = ١٧١dp ⇒ الحلقة ٤٥٦dp عرض والمساحة المتاحة ٣٢٨dp. النتيجة: بلاطتين
+    // كانوا بيتقصّوا ٤٨dp لكل واحدة وعناوينهم معاهم (اللقطة: ring-before). القاعدة دلوقتي:
+    //  - العرض من التخطيط (`tileDp`)، والارتفاع من النص — مش مربع.
+    //  - نصف القطر من [HomeRing.radiusFor]: ١٫٥×العرض بس مقصوص على العرض المقيس، فالحلقة ما بتخرجش.
+    //  - اللي حول المركز ٤ (`pageSize`)، وهو أقصى عدد بيقعد عند أضيق شاشة — HomeRingGeometryTest.
     val density = LocalDensity.current
     val fontScale = density.fontScale
     val baseStyle = LocalTextStyle.current
     val measurer = rememberTextMeasurer()
-    val ringW = layout.tileDp.toFloat()
-    val ringLines = remember(page, ringW, d, density, baseStyle) {
-        labelLines(measurer, baseStyle, d, page.map { it.title }, ringW - 2f * d.cardPadDp, density)
+    val tileW = layout.tileDp.toFloat()
+    val ringLines = remember(page, tileW, d, density, baseStyle) {
+        labelLines(measurer, baseStyle, d, page.map { it.title }, tileW - 2f * d.cardPadDp, density)
     }
-    val tile = maxOf(ringW, tileMinHeightDp(d, ZadIdentity.Role.BODY, maxOf(ringLines, TILE_LABEL_LINES), fontScale))
-    // نفس الثوابت اللي HomeRingGeometryTest بيقيسها — رقم واحد، مش رقم في الكود ورقم في التعليق.
-    val centerTile = tile * HomeRing.CENTER_UNITS
-    val band = HomeRing.BAND_UNITS * tile
+    val tileH = maxOf(tileW, tileMinHeightDp(d, ZadIdentity.Role.BODY, maxOf(ringLines, TILE_LABEL_LINES), fontScale))
+    val centerW = tileW * HomeRing.CENTER_UNITS
+    val centerH = maxOf(centerW, tileH)
 
-    Box(
-        Modifier.fillMaxWidth().heightIn(min = dpx(band)).padding(horizontal = dpx(d.rowPadDp)),
+    BoxWithConstraints(
+        Modifier.fillMaxWidth().padding(horizontal = dpx(d.rowPadDp)),
         contentAlignment = Alignment.Center,
     ) {
+        val radius = HomeRing.radiusFor(maxWidth.value, tileW)
+        val band = maxOf(centerH, 2f * (radius + tileH / 2f))
         Box(Modifier.fillMaxWidth().heightIn(min = dpx(band)), contentAlignment = Alignment.Center) {
             val center = page.firstOrNull()
             if (center != null) {
@@ -689,18 +685,21 @@ private fun HomeRingBand(
                     title = center.title,
                     tag = homeTag(center),
                     onClick = { onOpen(center) },
-                    modifier = Modifier.width(dpx(centerTile)).heightIn(min = dpx(centerTile)),
-                    minHeightDp = centerTile,
+                    modifier = Modifier.width(dpx(centerW)).heightIn(min = dpx(centerH)),
+                    minHeightDp = centerH,
                 )
             }
             val around = page.drop(1)
-            val offs = remember(around.size) { HomeRing.offsets(around.size) }
+            val offs = remember(around.size, radius, tileW) {
+                if (tileW <= 0f) emptyList()
+                else HomeRing.offsets(around.size, radius / tileW).map { it.first * tileW to it.second * tileW }
+            }
             around.forEachIndexed { i, def ->
                 val o = offs[i]
                 Box(
                     Modifier.offset(
-                        x = dpx(o.first * tile),
-                        y = dpx(o.second * tile),
+                        x = dpx(o.first),
+                        y = dpx(o.second),
                     )
                 ) {
                     ZadTile(
@@ -710,8 +709,8 @@ private fun HomeRingBand(
                         title = def.title,
                         tag = homeTag(def),
                         onClick = { onOpen(def) },
-                        modifier = Modifier.width(dpx(tile)).heightIn(min = dpx(tile)),
-                        minHeightDp = tile,
+                        modifier = Modifier.width(dpx(tileW)).heightIn(min = dpx(tileH)),
+                        minHeightDp = tileH,
                     )
                 }
             }
