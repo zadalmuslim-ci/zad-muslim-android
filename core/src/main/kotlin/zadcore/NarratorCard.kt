@@ -38,6 +38,9 @@ object NarratorCards {
 
     const val NOTICE = "حال هذا الراوي غير متاح في المصادر المشحونة"
     const val NOT_IN_SOURCE = "مش في المصدر"
+
+    /** سطر صف حديث لكتاب مش مشحون مع التطبيق — عرض بلا وعد بفتح. */
+    const val NOT_SHIPPED = "غير متوفر في النسخة"
     const val NO_YEAR = "السنة مش في المصدر"
     const val HEDGED_YEAR = "السنة تقريبية في المصدر"
 

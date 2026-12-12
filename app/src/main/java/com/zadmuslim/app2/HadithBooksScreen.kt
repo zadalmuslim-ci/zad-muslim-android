@@ -27,14 +27,17 @@ import androidx.compose.ui.platform.testTag
 fun HadithBooksScreen(tag: String = "hadithBooks") {
     val d = ZadIdentity.current
     val p = zadPalette(d)
-    var openId by remember { mutableStateOf("") }
+    // قفزة جاية من شاشة الراوي: بتتاخد مرة واحدة قبل أول رسم، فمفيش لمحة لقائمة الكتب.
+    val jump = remember { HadithJump.take() }
+    var openId by remember { mutableStateOf(jump?.first ?: "") }
+    var jumpRow by remember { mutableStateOf(jump?.second ?: -1) }
     val book = TakhrijIndex.READABLE.firstOrNull { it.id == openId }
 
     if (book != null) {
         Column(Modifier.fillMaxSize().testTag("${tag}_reader")) {
-            ZadTextButton({ openId = "" }, Modifier.testTag("${tag}_all")) { Text("كل الكتب") }
+            ZadTextButton({ openId = ""; jumpRow = -1 }, Modifier.testTag("${tag}_all")) { Text("كل الكتب") }
             Box(Modifier.weight(1f)) {
-                HadithScreen(book.varName, book.file, "${tag}_" + book.id)
+                HadithScreen(book.varName, book.file, "${tag}_" + book.id, initialRow = jumpRow)
             }
         }
         return
@@ -51,7 +54,7 @@ fun HadithBooksScreen(tag: String = "hadithBooks") {
                 ZadListRow(
                     d, p, b.label, "افتح الكتاب",
                     tag = "${tag}_row_$i",
-                    onClick = { openId = b.id },
+                    onClick = { openId = b.id; jumpRow = -1 },
                     showDivider = i != TakhrijIndex.READABLE.size - 1,
                 )
             }

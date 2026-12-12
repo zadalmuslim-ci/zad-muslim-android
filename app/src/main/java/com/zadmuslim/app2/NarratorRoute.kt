@@ -14,3 +14,31 @@ object NarratorRoute {
 
     fun open(narrator: String) { name = narrator }
 }
+
+/**
+ * قفزة من شاشة الراوي لصفحة حديث بعينه: (معرّف الكتاب، موضع الحديث في الكتاب).
+ *
+ * الطلب بيتاخد **مرة واحدة** ([take]) وبيتفضّى: رجوع المستخدم لقائمة الكتب وفتحه كتابًا تاني
+ * ما يفتحش نفس الحديث تاني من غير ما يطلبه.
+ */
+/** رجوع شاشة الراوي: لكتب الحديث. دالة مسمّاة عشان جسم `ScreenDef` يفضل نداءً واضحًا للمولّد. */
+fun narratorBack() { Nav.go("hadithBooks", 1) }
+
+/** صف حديث لكتاب مشحون: بيفتح الكتاب على الحديث نفسه مرة واحدة. */
+fun narratorOpenHadith(bookId: String, row: Int) { HadithJump.go(bookId, row); Nav.go("hadithBooks", 1) }
+
+object HadithJump {
+    private var bookId: String = ""
+    private var row: Int = -1
+
+    fun go(book: String, row: Int) { bookId = book; this.row = row }
+
+    /** الطلب الجاهز مرة واحدة، وبعدها null — أو null لو مفيش طلب أصلًا. */
+    fun take(): Pair<String, Int>? {
+        val b = bookId
+        val r = row
+        bookId = ""
+        row = -1
+        return if (b.isEmpty() || r < 0) null else Pair(b, r)
+    }
+}

@@ -33,11 +33,12 @@ import zadcore.NarratorCards
 fun NarratorScreen(
     name: String,
     onBack: () -> Unit,
+    onOpenHadith: ((bookId: String, row: Int) -> Unit)? = null,
 ) {
     val d = ZadIdentity.current
     val p = zadPalette(d)
     var card by remember(name) { mutableStateOf<NarratorCard?>(null) }
-    var rows by remember(name) { mutableStateOf<List<Pair<String, IntArray>>>(emptyList()) }
+    var rows by remember(name) { mutableStateOf<List<NarratorCardsApp.Row>>(emptyList()) }
 
     LaunchedEffect(name) {
         card = withContext(Dispatchers.IO) { NarratorCardsApp.of(name) }
@@ -88,15 +89,19 @@ fun NarratorScreen(
                     modifier = Modifier.testTag("narrator_count"),
                 )
             }
-            // صفوف عرض مش أزرار: فهرس الرواة مبني على ٢٦ كتابًا، والتطبيق بيشحن قارئ ١١ كتابًا منهم،
-            // واسم واحد من الـ١١ مختلف في المصدر نفسه («مسند الدارمي» مقابل «سنن الدارمي» في قائمة الكتب).
-            // فتح الصف كان هيبقى وعدًا ميتًا في أغلب الصفوف — فالاسم والرقم بيتعرضوا، والفتح قرار لاحق.
+            // الفهرس بيغطي كتب أكتر من اللي التطبيق بيشحن لها قارئ. الصف اللي كتابه مش في النسخة
+            // بيتعرض بالنص «غير متوفر في النسخة» وبلا ضغط — باب بيوعد ومش بيفتح أسوأ من مفيش باب.
             items(rows.size, key = { i -> "h" + i }) { i ->
-                Text(
-                    NarratorCards.hadithLabel(rows[i].first, rows[i].second[2]),
-                    color = p.ink,
-                    style = ZadStyle(ZadIdentity.Role.LABEL, d),
-                    modifier = Modifier.testTag("narrator_h_" + i),
+                val r = rows[i]
+                val open = onOpenHadith
+                ZadListRow(
+                    d, p,
+                    NarratorCards.hadithLabel(r.label, r.num),
+                    if (r.bookId.isEmpty()) NarratorCards.NOT_SHIPPED else null,
+                    tag = "narrator_h_" + i,
+                    showDivider = i != rows.size - 1,
+                    // الضغط بس لما يكون فيه كتاب مشحون **و** فيه معالج: صفر `!!` (G8).
+                    onClick = if (open != null && r.bookId.isNotEmpty()) ({ open(r.bookId, r.row) }) else null,
                 )
             }
         }

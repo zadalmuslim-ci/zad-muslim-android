@@ -37,7 +37,10 @@ object TakhrijIndex {
         Book("abudawud", "سنن أبي داود", "HAD_ABUDAWUD", "data/had_abudawud.js"),
         Book("ibnmajah", "سنن ابن ماجه", "HAD_IBNMAJAH", "data/had_ibnmajah.js"),
         Book("tirmidhi", "سنن الترمذي", "HAD_TIRMIDHI", "data/had_tirmidhi.js"),
-        Book("darimi", "سنن الدارمي", "HAD_DARIMI", "data/had_darimi.js"),
+        // 2026-12-13 (قرار المالك: اسم واحد في مكان واحد): الاسم هنا هو الاسم اللي جوه الملف المشحون
+        // نفسه (`window.HAD_DARIMI.name`) — «مسند الدارمي»، مش «سنن الدارمي» اللي في الكتالوج.
+        // `BookLabelsMatchShippedNamesTest` بيمنع أي انحراف تاني بين الاتنين.
+        Book("darimi", "مسند الدارمي", "HAD_DARIMI", "data/had_darimi.js"),
         Book("ibnkhuzaymah", "صحيح ابن خزيمة", "HAD_IBNKHUZAYMAH", "data/had_ibnkhuzaymah.js"),
         Book("malik", "موطأ مالك", "HAD_MALIK", "data/had_malik.js"),
         Book("adabmufrad", "الأدب المفرد", "HAD_ADABMUFRAD", "data/had_adabmufrad.js"),

@@ -25,9 +25,24 @@ object NarratorCardsApp {
         return NarratorCards.of(name, entry, death, count, indexAvailable = index != null)
     }
 
+    /**
+     * صف حديث في شاشة الراوي: اسم الكتاب ورقمه من الفهرس، و`bookId` = معرّف الكتاب في التطبيق لو
+     * التطبيق بيشحن له قارئ، و`row` = موضع الحديث في الكتاب.
+     */
+    class Row(val label: String, val num: Int, val bookId: String, val row: Int)
+
+    /**
+     * معرّف الكتاب اللي التطبيق بيشحن له قارئ ([TakhrijIndex.READABLE] = ٢٧ كتابًا: ١١ بيقيس عليهم
+     * التخريج + ١٦ قراءة بس)، أو "" لو الكتاب مش في النسخة. `BOOKS` هنا غلط: دي قايمة محرك التخريج.
+     */
+    fun bookIdOf(label: String): String = TakhrijIndex.READABLE.firstOrNull { it.label == label }?.id ?: ""
+
     /** أحاديث الراوي جاهزة للعرض: اسم الكتاب ورقم الحديث من الملف نفسه. */
-    fun hadithRows(name: String): List<Pair<String, IntArray>> {
+    fun hadithRows(name: String): List<Row> {
         val idx = Narrators.index() ?: return emptyList()
-        return idx.hadiths(name).map { Pair(idx.bookLabel(it[0]), it) }
+        return idx.hadiths(name).map { ref ->
+            val label = idx.bookLabel(ref[0])
+            Row(label, ref[2], bookIdOf(label), ref[1])
+        }
     }
 }

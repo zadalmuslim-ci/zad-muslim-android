@@ -108,7 +108,7 @@ private sealed class HadithView {
 
 /** One collection: kits -> babs -> hadiths -> text. Parsed off the main thread (4-5 MB per collection). */
 @Composable
-fun HadithScreen(varName: String, file: String, tag: String) {
+fun HadithScreen(varName: String, file: String, tag: String, initialRow: Int = -1) {
     val d = ZadIdentity.current
     val p = zadPalette(d)
 
@@ -142,6 +142,16 @@ fun HadithScreen(varName: String, file: String, tag: String) {
     }
     if (b == null) { Text("جارٍ التحميل…", Modifier.testTag("${tag}_loading")); return }
     var view by remember { mutableStateOf<HadithView>(HadithView.Kits) }
+    // قفزة من شاشة الراوي: بنفتح الحديث نفسه مرة واحدة، وبعدها الحالة العادية (كتب ← أبواب ← أحاديث).
+    var jump by remember(initialRow) { mutableStateOf(initialRow) }
+    LaunchedEffect(b, jump) {
+        val at = jump
+        if (at >= 0 && at < b.hadiths.size) {
+            val r = b.hadiths[at]
+            view = HadithView.HadithTextData(r.kit, r.bab, r)
+        }
+        jump = -1
+    }
     // فهرس واحد لكل كتاب: مرور واحد على الأحاديث (١٨٩٦ في رياض الصالحين) بدل ما كل بناء
     // يشيّك كل باب على كل حديث. قبل كده بابلز(0) كانت ٥٦٤٦٦٢ مقارنة في البناء الواحد.
     val index = remember(b) {

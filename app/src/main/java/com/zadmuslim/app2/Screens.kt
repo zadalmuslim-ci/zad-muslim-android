@@ -391,12 +391,12 @@ object Registry {
             ScreenDef("takhrij", "تخريج الحديث", { "اكتب حديثًا أو جزءًا منه" }) { ZadGlassPage { TakhrijScreen() } },
             // 2026-12-11: قارئ الحديث الواحد ([HadithScreen]) كان مبنيًا ومفيش حاجة بتناديه. الباب ده بيوصله:
             // نفس الكتب الأحد عشر اللي التخريج بيقراها من حزمة المحتوى، والبروب عدّادها نفسه.
-            ScreenDef("hadithBooks", "كتب الحديث", { ar(TakhrijIndex.BOOKS.size) + " كتابًا" }) { ZadGlassPage { HadithBooksScreen() } },
+            ScreenDef("hadithBooks", "كتب الحديث", { ar(TakhrijIndex.READABLE.size) + " كتابًا" }) { ZadGlassPage { HadithBooksScreen() } },
             // 2026-12-13: شاشة الراوي — الاسم بييجي من سطر الراوي في شاشة الحديث ([NarratorRoute])،
             // والبروب من نفس البطاقة اللي الشاشة بتعرضها (مش نص تاني).
             ScreenDef("narrator", "الراوي", {
                 if (NarratorRoute.name.isBlank()) NarratorCards.NO_NAME else NarratorCardsApp.of(NarratorRoute.name).name
-            }) { ZadGlassPage { NarratorScreen(NarratorRoute.name, onBack = { Nav.go("hadithBooks", 1) }) } },
+            }) { ZadGlassPage { NarratorScreen(NarratorRoute.name, ::narratorBack, ::narratorOpenHadith) } },
             // معجم الغريب: الشكل من نفس الملف المشحون (data/gharib6.js)، والبروب من عدّاد القارئ نفسه.
             ScreenDef("gharib", "معجم الغريب", {
                 val st = Gharib.stats()
