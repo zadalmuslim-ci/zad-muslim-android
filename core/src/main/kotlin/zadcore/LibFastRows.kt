@@ -13,6 +13,48 @@ import kotlin.math.ln
  * أي فشل (فهرس مش موجود · تالف · استعلام فاضي) بيرجّع قايمة فاضية **مش استثناء**: الشاشة
  * بعدها تكمّل بـ`CorpusSearchIndex` (المسار البديل)، ومفيش حالة بتطلع فيها شاشة فاضية.
  */
+/**
+ * معجم مرادفات البحث: لفظ المستخدم مقابل اللفظ اللي الكتب بتستخدمه.
+ *
+ * مش جدول إجابات. كل صف قاعدة عامة («كم» تصير «عدد»، كلمات وصل عامية تتشال)، فبتشتغل على أسئلة
+ * مااتكتبتش. المصدر في كل صف هو قسم عنوانه فيه اللفظ التاني.
+ *
+ * الملف: assets/search_aliases.tsv (لفظ المستخدم، لفظ الكتاب، المصدر، النوع).
+ */
+object SearchAliases {
+
+    private class Rule(val from: String, val to: String)
+
+    @Volatile private var rules: List<Rule>? = null
+
+    fun ensure(loader: ((String) -> String?)?) {
+        if (rules != null || loader == null) return
+        val text = try { loader("search_aliases.tsv") } catch (e: Throwable) { null } ?: return
+        val out = ArrayList<Rule>()
+        for (line in text.lineSequence()) {
+            val l = line.trim()
+            if (l.isEmpty() || l.startsWith("#")) continue
+            val a = l.split('	')
+            if (a.size < 2) continue
+            val from = a[0].trim()
+            if (from.isEmpty()) continue
+            out.add(Rule(from, a[1].trim()))
+        }
+        rules = out
+    }
+
+    fun expand(query: String?): String {
+        val q = query ?: return ""
+        val rs = rules ?: return q
+        var s = " " + q + " "
+        for (r in rs) {
+            s = if (r.to.isEmpty()) s.replace(" " + r.from + " ", " ")
+                else s.replace(" " + r.from + " ", " " + r.to + " ")
+        }
+        return s.trim().replace(Regex("\\s+"), " ")
+    }
+}
+
 object LibFastRows {
 
     /**
@@ -103,10 +145,14 @@ object LibFastRows {
         // قاعدة شكل السؤال (معنى/مين) محتاجة مرشّحين أكتر عشان تلاقي قسم عنوانه «ترجمة» أو «تعريف»
         // وهو مش بالضرورة في أول ٢×limit. الفتح على نفس المرشّحين، والقص على limit في الآخر.
         val shapeActive = query != null && (SHAPE_MEANING.containsMatchIn(query) || SHAPE_WHO.containsMatchIn(query))
-        val pool = if (shapeActive) minOf(limit * 6, 120) else if (limit >= 20) limit else minOf(limit * 2, 120)
+        // المقيس: #٩ «كم غزوة» و#١٩ «مين أبو هريرة» الجواب فيهم مش في أول ١٠ مرشحين أصلًا —
+        // المشكلة استدعاء (recall) مش ترتيب. فالمسبح ٦×limit لكل استعلام، والقص على limit في الآخر.
+        val pool = if (limit >= 20) limit else minOf(limit * 6, 120)
         val tocIds = HashSet<String>()
+        // توسيع الاستعلام بمعجم المرادفات قبل البحث.
+        val expanded = SearchAliases.expand(query)
         val hits = try {
-                BookSearch.search(index, query, limit = pool) { bk, ord ->
+                BookSearch.search(index, expanded, limit = pool) { bk, ord ->
                 val t = resolve(bk, ord)?.paras?.joinToString("\n") ?: return@search null
                 // المقتطف بيتحسب بتطبيع كل كلمة في القسم (`BookSearch.snippet`)، فقسم ضخم = ذيل طويل.
                 // المقيس على ٤٥ سؤالًا: بدون مقتطفات p95 = ٤٥–٤٨ مللي، وبكل النص p95 = ١٤٠–١٥٧.
@@ -138,13 +184,42 @@ object LibFastRows {
         // تغطية العنوان: كام كلمة من السؤال موجودة في عنوان القسم. قاعدة على **السؤال** مش على
         // المحتوى: «فضل بيت المقدس» لازم يسبق «صخرة بيت المقدس» (٣ من ٣ مقابل ٢ من ٣).
         // المقيس على ٣٠ سؤالًا: ١٩/٣٠ ← ٢٣/٣٠، وصفر سؤال كان صح واتكسر.
-        val qTerms = try { SearchNorm.terms(query) } catch (e: Throwable) { emptyList<String>() }
+        val qTerms = try { SearchNorm.terms(expanded) } catch (e: Throwable) { emptyList<String>() }
+        // وزن النُدرة (IDF): «أبو» في ٢٨٧٩٩ قسم و«هريرة» في ٣٧٦ — الكلمة النادرة هي اللي بتحدد
+        // الموضوع، فوزنها أعلى. قاعدة على المحرك كله، مش على كلمة بعينها.
+        val idf = HashMap<String, Double>(qTerms.size)
+        for (t in qTerms) {
+            if (t.isEmpty()) continue
+            val df = try { index.docFreq(t) } catch (e: Throwable) { 0 }
+            idf[t] = if (df > 0) ln(1.0 + index.docCount.toDouble() / df) else 0.0
+        }
+        // تطبيع الجمع الصحيح (صرفي، مش جدول): غزوات ⇄ غزوة · مسلمون/مسلمين ⇄ مسلم.
+        // الجمع المكسور (باب ⇄ أبواب) محتاج معجم ومش داخل هنا.
+        fun foldPlural(w: String): String = when {
+            w.length > 4 && w.endsWith("ات") -> w.dropLast(2) + "ه"
+            w.length > 4 && (w.endsWith("ون") || w.endsWith("ين")) -> w.dropLast(2)
+            else -> w
+        }
         val cover = HashMap<String, Int>(hits.size)
+        val wcover = HashMap<String, Double>(hits.size)
         for (h in hits) {
             val nt = try { SearchNorm.norm(h.title) } catch (e: Throwable) { "" }
-            cover[h.bookKey + "#" + h.ordinal] = qTerms.count { it.isNotEmpty() && nt.contains(it) }
+            val words = HashSet<String>()
+            for (w in nt.split(' ')) if (w.isNotEmpty()) { words.add(w); words.add(foldPlural(w)) }
+            var c = 0
+            var wsum = 0.0
+            for (t in qTerms) {
+                if (t.isEmpty()) continue
+                if (nt.contains(t) || words.contains(t) || words.contains(foldPlural(t))) {
+                    c++
+                    wsum += idf[t] ?: 0.0
+                }
+            }
+            cover[h.bookKey + "#" + h.ordinal] = c
+            wcover[h.bookKey + "#" + h.ordinal] = wsum
         }
         fun cov(h: SearchHit): Int = cover[h.bookKey + "#" + h.ordinal] ?: 0
+        fun wcov(h: SearchHit): Double = wcover[h.bookKey + "#" + h.ordinal] ?: 0.0
         val shapeTitle = when {
             wantsMeaning -> TITLE_MEANING
             wantsWho -> TITLE_WHO
@@ -152,10 +227,12 @@ object LibFastRows {
         }
         val ordered = if (shapeTitle == null)
             ranked.sortedWith(compareByDescending<SearchHit> { cov(it) }
+                .thenByDescending { wcov(it) }
                 .thenByDescending { it.score / ln(index.bookSections(it.bookKey).toDouble() + 2.0) })
         else
             ranked.sortedWith(compareByDescending<SearchHit> { shapeTitle.containsMatchIn(it.title) }
                 .thenByDescending { cov(it) }
+                .thenByDescending { wcov(it) }
                 .thenByDescending { it.score / ln(index.bookSections(it.bookKey).toDouble() + 2.0) })
         // عنوان بلا متن: جسمه مكرر عنوانه أو رمز. الفلتر محتاج العنوان والجسم مع بعض، فبيتم هنا
         // بعد الترتيب على المرشحين اللي هيتعرضوا بس (مش على كل الـpool).
