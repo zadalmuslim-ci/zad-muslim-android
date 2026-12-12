@@ -95,10 +95,11 @@ class MushafFrameTest {
                 val g = (p ushr 8) and 0xFF
                 val b = p and 0xFF
                 before[i] = luminance(r.toDouble(), g.toDouble(), b.toDouble())
+                // MATRIX أرقام Float، وclamp بتاخد Double — التحويل صريح بدل ما الكومبايلر يخمّن.
                 after[i] = luminance(
-                    clamp(m[0] * r + m[1] * g + m[2] * b + m[4]),
-                    clamp(m[5] * r + m[6] * g + m[7] * b + m[9]),
-                    clamp(m[10] * r + m[11] * g + m[12] * b + m[14])
+                    clamp((m[0] * r + m[1] * g + m[2] * b + m[4]).toDouble()),
+                    clamp((m[5] * r + m[6] * g + m[7] * b + m[9]).toDouble()),
+                    clamp((m[10] * r + m[11] * g + m[12] * b + m[14]).toDouble())
                 )
                 i++
             }
