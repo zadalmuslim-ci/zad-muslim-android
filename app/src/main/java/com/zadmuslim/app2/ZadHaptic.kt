@@ -120,9 +120,11 @@ fun ZadFilledButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     kind: HapticKind = HapticKind.TAP,
+    /** تعبئة بديلة — بتتسلّم لـ[ZadButtonSurface] زي ما هي. `null` = لون السمة الأساسي. */
+    container: androidx.compose.ui.graphics.Color? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
-    ZadButtonSurface(onClick = onClick, modifier = modifier, enabled = enabled, kind = kind, content = content)
+    ZadButtonSurface(onClick = onClick, modifier = modifier, enabled = enabled, kind = kind, container = container, content = content)
 }
 
 

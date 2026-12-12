@@ -22,8 +22,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicBoolean
 
-/** عدد دورات «الفحص الشامل» — رقم النداء، مش قياس: كل مكان بيبعت رقمه صريح. */
-private const val CYCLES = 30
+/** عدد دورات «الفحص الشامل» — رقم النداء، مش قياس: كل مكان بيبعت رقمه صريح.
+ * 2026-12-12: بقى `internal` لأن زرار «اختبار كامل» في الإعدادات (SettingsV2.kt) بينفّذ نفس
+ * الرقم ده بالظبط — رقم واحد في مكان واحد بدل رقمين بيتقادموا. */
+internal const val SELF_CHECK_CYCLES = 30
 
 /**
  * حالة الفحص الحيّة: الدورة الحالية · اسم آخر فحص ونتيجته · عدّاد الفشل.
@@ -173,13 +175,13 @@ fun SelfCheckScreen() {
                 Spacer(Modifier.width(Pad.s8))
             }
             ZadFilledButton(onClick = {
-                busy = true; note = null; stop.set(false); live.value = SelfCheckLive(total = CYCLES, running = true)
+                busy = true; note = null; stop.set(false); live.value = SelfCheckLive(total = SELF_CHECK_CYCLES, running = true)
                 scope.launch {
                     withContext(Dispatchers.IO) {
                         Guard.safe("selfcheck", null) {
-                            SelfCheck.run(CYCLES, ctx, SelfCheck.Hooks(
+                            SelfCheck.run(SELF_CHECK_CYCLES, ctx, SelfCheck.Hooks(
                                 onCycle = { c ->
-                                    live.value = live.value.copy(cycle = c, total = CYCLES)
+                                    live.value = live.value.copy(cycle = c, total = SELF_CHECK_CYCLES)
                                 },
                                 onCheck = { name, ok ->
                                     val cur = live.value
@@ -205,7 +207,7 @@ fun SelfCheckScreen() {
                     }
                 }
             }, Modifier.testTag("run_check"), enabled = !busy) {
-                Text(if (busy) "جارٍ الفحص…" else "ابدأ الفحص (" + ar(CYCLES) + " دورة)")
+                Text(if (busy) "جارٍ الفحص…" else "ابدأ الفحص (" + ar(SELF_CHECK_CYCLES) + " دورة)")
             }
         }
     }

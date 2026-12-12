@@ -20,3 +20,4 @@ AyahShareScreen.kt:AyahShareScreen|exempt|شاشة مشاركة آية: «شار
 BlindReader.kt:BlindReaderScreen|bottom|زر «اقرأ بالتتابع» إجراء الشاشة الأساسي — في الشريط السفلي
 AppShare.kt:ShareAppScreen|bottom|زر «مشاركة» إجراء الشاشة الأساسي — في الشريط السفلي
 RepairScreen.kt:RepairScreen|bottom|زر «إصلاح معزّز» هو الفعل البطل الوحيد (ممتلئ) و«إنعاش» بقى ثانوي (محدّد)، والاتنين جوه ZadBottomAction اللي بيقفل الشاشة — التقرير بيتسكرول فوقهم
+SettingsV2.kt:ZadFullTestButton|exempt|زرار «اختبار كامل» الأحمر جوّه كارت مجموعة «الصيانة والنسخ» في الإعدادات — مش شريط سفلي: تحته زرارين التقرير والمشاركة وسطر النتيجة، والشاشة قايمة طويلة مش خطوة بتتقفل

@@ -2,6 +2,9 @@
 package com.zadmuslim.app2
 
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,8 +20,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.AnnotatedString
+import com.zadmuslim.app2.ui.Pad
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -197,13 +204,17 @@ fun ZadSettingsScreen(d: ZadIdentity.Direction = ZadIdentity.current) {
                                 // الصيانة بياخد فاصل لأن اللي بعده صف تنفيذ، مش آخر صف في المجموعة.
                                 showDivider = i < list.size - 1 || group == "الصيانة والنسخ",
                             )
-                            // «إصلاح» جنب «الفحص الشامل والأعطال»: صف تنفيذ (ضغطة بتشتغل) مش صف تنقّل،
-                            // وبيفضل في نفس الشاشة ويسيب سطر النتيجة تحته.
-                            if (s.id == "selfcheck") ZadRepairRow(d, p)
                         }
-                        // «التعزيز الأقصى» صف تنفيذ مش صف تنقّل: ضغطة واحدة بتشغّل كل تحسينات الأداء
-                        // المتاحة (ZadBoost) وبتفضل في نفس الشاشة، والسطر اللي تحته بيبقى تقرير الضغطة.
-                        if (group == "الصيانة والنسخ") ZadBoostRow(d, p)
+                        // صفوف التنفيذ في «الصيانة والنسخ» — التلاتة بره فلتر devOnly عن قصد:
+                        //   · «إصلاح»: مسحة سريعة بدورة واحدة (كان مربوط بصف «الفحص الشامل» الـdevOnly،
+                        //     فكان بيختفي من نسخة التسليم مع إنه مش أداة تجريب — ١٢ ديسمبر).
+                        //   · الزراير التلاتة (اختبار كامل · نسخ التقرير · مشاركة البرنامج).
+                        //   · «التعزيز الأقصى»: كل تحسينات الأداء المتاحة، والسطر تحته تقرير الضغطة.
+                        if (group == "الصيانة والنسخ") {
+                            ZadRepairRow(d, p)
+                            ZadTrialButtons(d, p)
+                            ZadBoostRow(d, p)
+                        }
                     }
                 }
             }
@@ -329,4 +340,130 @@ private fun ZadRepairRow(d: ZadIdentity.Direction, p: ZadIdentity.Palette) {
         haptic = HapticKind.COMMIT,
         enabled = !busy,
     )
+}
+
+/**
+ * أحمر «اختبار كامل» — لون واحد ثابت ما بيتبعش السمة: الزرار معناه «فحص» مش «إعداد»، ولازم يتعرف
+ * من نظرة واحدة في أي سمة من الـ٣٧. أبيض على الأحمر ده ٥٫٠:١ (حد النص الصغير ٤٫٥:١).
+ */
+private val FULLTEST_RED: Color = zadHex("#B3261E")
+
+/**
+ * الزراير التلاتة في الإعدادات — قاعدة المالك القايمة من ١ ديسمبر ٢٠٢٦، وأكّدها بنفسه
+ * ١٢ ديسمبر ١٦:٠٢: «الزرار اللي أنا قلت لك تعمله لي بتاع المشاركة اوعى تنساه في الإعدادات».
+ *
+ *  ١. **«اختبار كامل» أحمر** — ضغطة = [SelfCheck.run] بـ[SELF_CHECK_CYCLES] دورة،
+ *     والسطر تحته نتيجة الضغطة بأرقامها (دورات · فحوص · فاشلة · زمن). مش تنقّل، ومش تقرير «تم».
+ *  ٢. **«نسخ التقرير»** — [StatusReport.fullReport] كامل على الحافظة، والسطر بيقول اتنسخ كام حرف.
+ *  ٣. **«مشاركة البرنامج»** — الـAPK نفسه عن طريق [ApkShare] (مش التقرير)، في قائمة مشاركة النظام
+ *     اللي فيها بلوتوث وNearby Share وSHAREit وتليجرام وواتساب.
+ *
+ * التلاتة ظاهرين للمستخدم في نسخة التسليم مش في نسخة المطوّر بس. «اختبار كامل» وحده مربوط
+ * بـ[DevTools.TRIAL] لأن المالك قال (٥ ديسمبر ٢٢:٣٠) إنه بيتشال بعد ما تخلص النسخ التجريبية؛
+ * والاتنين التانيين قاعدين في كل نسخة (نفس القاعدة: نسخ التقرير ومشاركة البرنامج مش أدوات تجريب).
+ */
+@Composable
+private fun ZadTrialButtons(d: ZadIdentity.Direction, p: ZadIdentity.Palette) {
+    Column(
+        Modifier.fillMaxWidth().padding(
+            horizontal = dpx(ZadIdentity.space(4)),
+            vertical = dpx(ZadIdentity.space(2)),
+        )
+    ) {
+        if (DevTools.TRIAL) ZadFullTestButton(d, p)
+        ZadReportButtons(d, p)
+    }
+}
+
+/**
+ * «اختبار كامل» — الزرار الأحمر. بينفّذ نفس [SelfCheck.run] اللي شاشة الفحص بتنفّذه، على خيط خلفي،
+ * والزرار بيتقفل وهو شغّال (ضغطتين مش بيشغّلوا فحصين)، والنتيجة بتتكتب تحته بأرقام الضغطة نفسها.
+ */
+@Composable
+private fun ZadFullTestButton(d: ZadIdentity.Direction, p: ZadIdentity.Palette) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    var line by remember { mutableStateOf<String?>(null) }
+    ZadFilledButton(
+        onClick = {
+            if (!busy) {
+                busy = true
+                line = "جارٍ الفحص: " + ar(SELF_CHECK_CYCLES) + " دورة على كل المحاور…"
+                scope.launch {
+                    val r = withContext(Dispatchers.Default) {
+                        try {
+                            SelfCheck.run(SELF_CHECK_CYCLES, ctx)
+                        } catch (e: Throwable) {
+                            ErrLog.log("SELFCHECK", "run failed: " + e.javaClass.simpleName)
+                            null
+                        }
+                    }
+                    busy = false
+                    line = if (r == null) "الفحص ما اشتغلش — السبب في السجل الداخلي"
+                    else "الدورات: " + ar(r.passedCycles) + " من " + ar(r.cycles) +
+                        " · فحوص " + ar(r.checks) + " · فاشلة " + ar(r.failed) +
+                        " · " + ar(r.ms) + " مللي"
+                }
+            }
+        },
+        modifier = Modifier.fillMaxWidth().testTag("settings_fulltest"),
+        enabled = !busy,
+        kind = HapticKind.COMMIT,
+        container = FULLTEST_RED,
+    ) {
+        Text(
+            if (busy) "جارٍ الفحص…" else "اختبار كامل (" + ar(SELF_CHECK_CYCLES) + " دورة)",
+            color = Color.White,
+        )
+    }
+    line?.let { ZadType(it, ZadIdentity.Role.CAPTION, d, p.inkMuted, tag = "settings_fulltest_line") }
+}
+
+/**
+ * «نسخ التقرير» و«مشاركة البرنامج» جنب بعض. الاتنين في كل نسخة — مش أدوات تجريب.
+ * كل واحد له سطره: النسخ بيقول اتنسخ كام حرف، والمشاركة بتقول القائمة اتفتحت أو السبب بالعربي.
+ */
+@Composable
+private fun ZadReportButtons(d: ZadIdentity.Direction, p: ZadIdentity.Palette) {
+    val ctx = LocalContext.current
+    val clip = LocalClipboardManager.current
+    val scope = rememberCoroutineScope()
+    var copyLine by remember { mutableStateOf<String?>(null) }
+    var shareLine by remember { mutableStateOf<String?>(null) }
+    var sharing by remember { mutableStateOf(false) }
+    Row(Modifier.fillMaxWidth().padding(top = Pad.s8)) {
+        ZadOutlinedButton(
+            onClick = {
+                val text = StatusReport.fullReport(SelfCheck.last)
+                clip.setText(AnnotatedString(text))
+                copyLine = "التقرير اتنسخ (" + ar(text.length) + " حرف) — الصقه في المحادثة"
+            },
+            modifier = Modifier.weight(1f).testTag("settings_copy_report"),
+        ) { Text("نسخ التقرير") }
+        Spacer(Modifier.width(Pad.s8))
+        ZadOutlinedButton(
+            onClick = {
+                // النسخ بيتنفّذ على خيط خلفي: الـAPK عشرات الميجابايت، ونسخه على خيط الواجهة بيجمّد الشاشة.
+                if (!sharing) {
+                    sharing = true
+                    shareLine = "بجهّز ملف التطبيق…"
+                    scope.launch {
+                        val p = withContext(Dispatchers.IO) { ApkShare.prepare(ctx) }
+                        sharing = false
+                        shareLine = when (p) {
+                            is ApkShare.Prep.Ok -> ApkShare.open(ctx, p.uri)
+                                ?: "اتفتحت قائمة المشاركة — اختار بلوتوث أو Nearby Share أو واتساب"
+                            is ApkShare.Prep.Fail -> p.why
+                        }
+                    }
+                }
+            },
+            modifier = Modifier.weight(1f).testTag("settings_share_apk"),
+            enabled = !sharing,
+            kind = HapticKind.COMMIT,
+        ) { Text(if (sharing) "بجهّز…" else "مشاركة البرنامج") }
+    }
+    copyLine?.let { ZadType(it, ZadIdentity.Role.CAPTION, d, p.inkMuted, tag = "settings_copy_line") }
+    shareLine?.let { ZadType(it, ZadIdentity.Role.CAPTION, d, p.inkMuted, tag = "settings_share_line") }
 }
