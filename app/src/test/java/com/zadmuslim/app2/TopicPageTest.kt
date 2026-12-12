@@ -226,4 +226,24 @@ class TopicPageTest {
         assertTrue("لازم يعلن القص", TopicPage.clip("أ ب ج د ه", 6).endsWith("…"))
         assertEquals("", TopicPage.clip("", 10))
     }
+
+    /**
+     * مفتاح الفرع من **النطاق** (`سورة:من-إلى`) مش من `id` الموضوع.
+     * السبب مقيس: `id` الموضوع موضعي (`t%d`) وعدد المواضيع اتغيّر ١٠٦٣ ← ٢٤٠٧، يعني `t12` في البقرة
+     * بقى موضوعًا تاني — وربط الصفحة بيه بيفتح على موضوع غلط بصمت.
+     */
+    @Test fun branchKeysComeFromTheRangeNotFromTheTopicOrder() {
+        for (s in listOf(2, 18, 25, 108)) {
+            val p = page(s)
+            for (b in p.branches) {
+                assertTrue("مفتاح مش من النطاق: ${b.id}", b.id.startsWith("$s:"))
+                assertFalse(
+                    "مفتاح فيه id الموضوع الموضعي: ${b.id}",
+                    Regex("""(^|[-:])t\d+([-:]|$)""").containsMatchIn(b.id),
+                )
+                assertEquals("مفتاح مكرر في السورة $s: ${b.id}", 1, p.branches.count { it.id == b.id })
+            }
+        }
+        assertEquals("2:40-40", TopicPage.pageKey(2, 40, 40))
+    }
 }

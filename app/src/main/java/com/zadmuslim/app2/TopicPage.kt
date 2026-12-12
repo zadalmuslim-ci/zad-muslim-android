@@ -169,7 +169,7 @@ object TopicPage {
                 if (text.isNullOrEmpty()) continue
                 add(
                     Branch(
-                        id = "cmp-" + book,
+                        id = pageKey(surah.n, first.n, first.n) + ":cmp-" + book,
                         title = bookTitle(book),
                         titleRef = "الآية " + first.n + " · تفسير ثانٍ",
                         from = first.n,
@@ -236,7 +236,10 @@ object TopicPage {
             } else null
             out.add(
                 Branch(
-                    id = "ax-" + t.id,
+                    // ⚠️ مش `t.id`: الـid بتاع الموضوع موضعي (`t12`) وعدد المواضيع اتغيّر ١٠٦٣ ← ٢٤٠٧،
+                    // يعني `t12` في البقرة بقى موضوعًا تاني — صفحة كانت هتفتح على موضوع غلط بصمت.
+                    // المفتاح من **النطاق**: `سورة:من-إلى`.
+                    id = pageKey(map.number, from, to),
                     title = title,
                     titleRef = "محور السورة",
                     from = from,
@@ -276,7 +279,7 @@ object TopicPage {
         val hit = firstSource(tafsir, bookTitle, surah, a.n)
         if (hit == null) notes.add("الآية ${a.n}: " + NO_SOURCE)
         return Branch(
-            id = "ay-" + a.n,
+            id = pageKey(surah, a.n, a.n),
             title = quote(a.text),
             titleRef = "الآية " + a.n,
             from = a.n,
@@ -324,6 +327,12 @@ object TopicPage {
         val joined = take.joinToString(" ")
         return if (take.size < parts.size) joined + "…" else joined
     }
+
+    /**
+     * مفتاح الفرع الثابت: `سورة:من-إلى` — مبني على **النطاق** مش على ترتيب الموضوع في الملف.
+     * `id` الموضوع موضعي (`t%d`) واتغيّر ١٠٦٣ ← ٢٤٠٧، فأي ربط بيه بيفتح على موضوع تاني بصمت.
+     */
+    fun pageKey(surah: Int, from: Int, to: Int): String = "$surah:$from-$to"
 
     /** اقتباس مقصوص عند حدّ كلمة: مفيش كلمة مقصوصة نصّين، والقاطع «…» بيعلن إن ده أول النص. */
     fun clip(text: String, chars: Int): String {
