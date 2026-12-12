@@ -75,8 +75,10 @@ jobs:
             test -f .verify-patch/patch.b64 || { echo "::error::.verify-patch/patch.b64 مش موجود"; exit 1; }
             BASE=$(tr -d ' \n' < .verify-patch/base.txt)
             cp .verify-patch/patch.b64 "$RUNNER_TEMP/p.b64"
-            TESTS=$(tr '\n' ',' < .verify-patch/tests.txt 2>/dev/null || true)
-            CORETESTS=$(tr '\n' ',' < .verify-patch/core_tests.txt 2>/dev/null || true)
+            # 2026-12-12: `tr '\n' ','` بيسيب فاصلة في الآخر، وGradle بيرجّع **صفر مطابقة**
+            # على فلتر فيه فاصلة زايدة (اتقاست: CORETESTS='zadcore.LibFastRouteTest,' ⇒ XML=0).
+            TESTS=$(paste -sd, .verify-patch/tests.txt 2>/dev/null | sed 's/,$//' || true)
+            CORETESTS=$(paste -sd, .verify-patch/core_tests.txt 2>/dev/null | sed 's/,$//' || true)
           else
             BASE="${{ github.event.inputs.base }}"
             printf '%s' "${{ github.event.inputs.patch_b64 }}" > "$RUNNER_TEMP/p.b64"
