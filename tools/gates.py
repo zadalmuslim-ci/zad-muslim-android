@@ -4312,6 +4312,13 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "gat
 import gate_pack_tree as _g130
 GATES.append(("G130", _g130.NAME, _g130.gate_pack_tree))
 CANARY["G130"] = _g130.CANARY["G130"]
+
+# ===== G131: صيغة ملفات .lzma (2026-12-12) — ملف مستقل tools/gate/gate_lzma_format.py =====
+# وصل ola01 بصيغة XZ واتشحن: التطبيق بيقرا LZMAInputStream بس، فالبصمة والمانيفست والعدد
+# كلهم كانوا خضر والكتاب مش بيتقرا. البوابة دي بتقيس الترويسة نفسها.
+import gate_lzma_format as _g131
+GATES.append(("G131", _g131.NAME, _g131.gate_lzma_format))
+CANARY["G131"] = _g131.CANARY["G131"]
 CANARY.update(_g125.CANARY)
 
 # 2026-12-12: مانيفست حزمة المصحف مولَّد من بايتات الحزمة، وأي انحراف = أحمر.

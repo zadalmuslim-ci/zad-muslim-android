@@ -65,6 +65,10 @@ fun LicencesScreen(tag: String = "licenses") {
                     "ورخصة مجمع الملك فهد لخط المصحف. النص الكامل للرخص داخل التطبيق في assets/fonts/. " +
                     "الخطوط مجانية للاستخدام والتوزيع، ولا تُباع منفصلة.",
                     fontSize = Type.caption, modifier = Modifier.testTag("${tag}_fonts_lic"))
+                // سند الإسناد أعلاه (مش من عندنا): NextTokens/quransvg · NOTICE.md — «Quran Foundation's current
+                // Mushaf source directory identifies the providers for "QCF V4 Tajweed" as the King Fahd Glorious
+                // Qur'an Printing Complex and Dar Al Maarifah» ومحيل على
+                // https://api-docs.quran.com/legal/mushaf-fonts-and-images/ (اتقرأ ١٢ ديسمبر ٢٠٢٦).
                 Text("النص القرآني وأشكال الحروف من مجمع الملك فهد لطباعة المصحف الشريف ودار المعرفة.",
                     fontSize = Type.caption, modifier = Modifier.testTag("${tag}_fonts_attrib"))
             }
