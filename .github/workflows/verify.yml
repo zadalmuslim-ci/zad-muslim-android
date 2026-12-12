@@ -271,3 +271,6 @@ jobs:
       # الانحدار +٠٫٠١ يفشل، وأي كتاب جديد فوق ٢٫٥ لازم يكون في SECTIONS_DEBT.tsv بسببه.
       - name: Sections ratchet (baseline per book)
         run: python3 tools/sections_ratchet.py --scan app/src/main/assets/vol/data/oi_lz
+
+# 2026-12-12 (ci-agent): كوميت واحد بيلمس ملف الـworkflow بس — عشان push يفتح مسار البناء على الأساس
+# القانوني bf5504b3 ويطلع APK حقيقي. مفيش أي تغيير في app/ أو core/ أو tools/.
