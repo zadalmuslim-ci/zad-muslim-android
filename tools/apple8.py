@@ -201,6 +201,14 @@ def A1(view):
     stats = {"paths": 0, "token": 0, "material": 0, "proven": 0, "unproven": 0}
     bad = []
     bad_material = []
+    # هل المكوّن نفسه بيحقن الحد؟ (heightIn/sizeIn/defaultMinSize بالتوكن أو برقم ≥٤٤)
+    fns = funcs(view)
+    comp_declares_min = {}
+    for name in PRESS_MATERIAL:
+        body = fns.get(name.rstrip("(")) or ""
+        comp_declares_min[name] = bool(re.search(
+            r"(heightIn|sizeIn|defaultMinSize)\s*\([^)]*(TOUCH_MIN_DP|TOUCH_TARGET_DP|[4-9][0-9])", body))
+    stats["components_with_min"] = sum(1 for v in comp_declares_min.values() if v)
     for rel in app_files(view):
         t = kcode(view, rel)
         for name in PRESS_COMPONENTS:
@@ -210,8 +218,19 @@ def A1(view):
             n = len(re.findall(r"(?<![\w.])" + re.escape(name), t))
             stats["paths"] += n
             stats["material"] += n
+            if comp_declares_min.get(name):
+                # التعريف نفسه بيحقن الحد (heightIn بالتوكن) — فالنداء كله مثبت.
+                stats["proven"] += n
+                continue
             for m in re.finditer(r"(?<![\w.])" + re.escape(name), t):
-                bad_material.append("%s:%d %s — ارتفاع Material ٤٠dp (material3 1.3.0، Button.kt:531) مش ٤٤"
+                # النداء اللي جوّه غلاف التطبيق نفسه (ZadTextButton/ZadOutlinedButton) مش مخالفة:
+                # الغلاف بيحقن الحد على الـmodifier اللي بيتمرّر للمكوّن ده بالظبط.
+                enclosing = None
+                for fm in re.finditer(r"\bfun\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(", t[:m.start()]):
+                    enclosing = fm.group(1)
+                if enclosing in ("ZadTextButton", "ZadOutlinedButton"):
+                    continue
+                bad_material.append("%s:%d %s — مفيش حد في التعريف، وMaterial الافتراضي ٤٠dp (material3 1.3.0، Button.kt:531)"
                                     % (os.path.basename(rel), lineno(t, m.start()), name.rstrip("(")))
         for m in re.finditer(PRESS_OWN_RE, t):
                 stats["paths"] += 1
@@ -235,9 +254,10 @@ def A1(view):
     bad = bad + bad_material
     stats["violations"] = len(bad)
     ok = stats["unproven"] == 0 and not bad_material
+    stats["violations"] = len(bad)
     return ("PASS" if ok else "FAIL",
-            "%d مسار · %d بالتوكن ٤٨ · %d غير مثبت ≥٤٤ · %d زرار Material بارتفاع ٤٠dp"
-            % (stats["paths"], stats["token"], stats["unproven"], stats["material"]),
+            "%d مسار · %d بالتوكن ٤٨ · %d من تعريف المكوّن (٤٤) · %d غير مثبت ≥٤٤ · %d مكوّن بلا حد"
+            % (stats["paths"], stats["token"], stats["proven"], stats["unproven"], len(bad_material)),
             stats, bad)
 
 

@@ -106,7 +106,9 @@ fun ZadTextButton(
             ZadHaptic.fire(view, kind)
             onClick()
         },
-        modifier = modifier,
+        // 2026-12-12 (قاعدة آبل ١): Material بيدي TextButton ارتفاع ٤٠dp (ButtonDefaults.MinHeight
+        // في material3 1.3.0)، وده تحت الأرضية. الحد هنا في التعريف، فكل الـ١٤٨ نداء بياخده مرة واحدة.
+        modifier = modifier.heightIn(min = dpx(DesignTokens.TOUCH_MIN_DP.toFloat())),
         enabled = enabled,
         content = content
     )
@@ -167,7 +169,7 @@ fun ZadOutlinedButton(
     val view = LocalView.current
     OutlinedButton(
         onClick = { ZadHaptic.fire(view, kind); onClick() },
-        modifier = modifier,
+        modifier = modifier.heightIn(min = dpx(DesignTokens.TOUCH_MIN_DP.toFloat())),
         enabled = enabled,
         content = content,
     )

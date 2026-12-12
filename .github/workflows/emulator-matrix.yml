@@ -11,13 +11,11 @@ name: Emulator matrix
 
 on:
   workflow_dispatch:
-  # 2026-12-11: الـdispatch بالـAPI بيرجّع 404 لأن الملف مش على الفرع الافتراضي بعد.
-  # فالزنّاد هنا: أي دفع بيلمس الملف ده أو ملف الزناد بيشغّل المصفوفة على نفس الكوميت.
+  # 2026-12-12 (قرار المالك): المصفوفة بتتزنّد على **main** مع كل دفع. قبل كده كانت مربوطة
+  # بفرع wip وملف تريجر، فـZadLiveSweepTest (١٠٤ شاشة · أي هدف <٤٨dp = فشل) عمره ما اشتغل
+  # على دفع عادي — يعني «مقيس على جهاز» كانت كلمة بلا سند.
   push:
-    branches: ['wip/9e845a0-fixes']
-    paths:
-      - '.github/workflows/emulator-matrix.yml'
-      - 'tools/emulator_matrix.trigger'
+    branches: ['main']
 
 permissions:
   contents: read
@@ -218,8 +216,15 @@ jobs:
           cat nav.tsv
           adb exec-out screencap -p > last-screen.png || true
 
-          # 3) التستات اللي على الجهاز — كل اللي في APK التستات
+          # 3) sweep التصميم بالاسم الأول: ١٠٤ شاشة، وأي هدف لمس أقل من ٤٨dp = فشل.
           adb logcat -c >/dev/null 2>&1
+          adb shell am instrument -w -r \
+            -e class com.zadmuslim.app2.ZadLiveSweepTest \
+            "$APP_ID.test/androidx.test.runner.AndroidJUnitRunner" > sweep.txt 2>&1
+          SRC=$?
+          echo "SWEEP_EXIT=$SRC"
+          tail -5 sweep.txt
+          # 4) باقي التستات اللي على الجهاز
           T0="$(date +%s)"
           adb shell am instrument -w -r -e debug false \
             "$APP_ID.test/androidx.test.runner.AndroidJUnitRunner" > instr.txt 2>&1
@@ -279,7 +284,17 @@ jobs:
           for c, s, t, st in res:
               if c == -2:
                   print(f"FAILED {s}#{t}\n{st}\n")
+          # 2026-12-12: المحلّل كان بيرجّع ٠ مهما حصل، فالفشل بيطبع FAILED والـjob بيبقى أخضر.
+          # دلوقتي: أي فشل، أو صفر تست اشتغل، = خروج ١.
+          if len(failed_names) or total == 0:
+              print(f"TESTS_RED failed={len(failed_names)} total={total}")
+              sys.exit(1)
           PY
+          # كود خروج am instrument نفسه (اختناق/تعليق) لازم يوقف الـjob كمان.
+          if [ "$IRC" != "0" ] || [ "$SRC" != "0" ]; then
+            echo "INSTRUMENT_RED sweep=$SRC full=$IRC"
+            exit 1
+          fi
           SH
           chmod +x matrix.sh
 

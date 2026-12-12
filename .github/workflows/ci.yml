@@ -63,6 +63,15 @@ jobs:
       - name: Apple rules — ratchet (may only fall)
         run: python3 tools/apple8.py . --ratchet
 
+      # 2026-12-12: بوابة على سكربت مصفوفة المحاكي نفسه. السبب: السكربت كان بياخد `IRC=$?`
+      # من `am instrument` ومش بيستخدمه، فالفشل بيطبع FAILED والـjob بيبقى أخضر. البوابة
+      # بتشترط: كود الخروج مستخدم · المحلّل بيرجّع ١ على الأحمر · المصفوفة على main ·
+      # ZadLiveSweepTest بالاسم · مفيش || true. والـ--selftest بيزرع كل عيب منهم.
+      - name: Emulator matrix script is a real gate (canary per check)
+        run: python3 tools/matrix_script_gate.py . --selftest
+      - name: Emulator matrix script gate
+        run: python3 tools/matrix_script_gate.py .
+
 
       - name: Upload test reports
         if: always()

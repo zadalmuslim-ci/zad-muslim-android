@@ -76,6 +76,12 @@ object DesignTokens {
     const val LINE_HEIGHT = 1.35f
 
     const val TOUCH_TARGET_DP = 48
+    /**
+     * الحد الأدنى القانوني لهدف اللمس (HIG: ٤٤×٤٤ نقطة). [TOUCH_TARGET_DP] = ٤٨ يفضل توكن
+     * الأزرار الأساسية الجديدة؛ ٤٤ هي الأرضية اللي ممنوع أي هدف ينزل تحتها — وأقل فرق ممكن عن
+     * ارتفاع Material الافتراضي (٤٠dp)، فالزحزحة اللي بيدفعها التطبيق +٤dp مش +٨.
+     */
+    const val TOUCH_MIN_DP = 44
     // الوضع الكبير: خط ضخم وهدف لمس ضعف الحد العام — لكبير السن واللي إيده مش متظبطة.
     const val BIG_VALUE_SP = 64
     const val BIG_LABEL_SP = 28
