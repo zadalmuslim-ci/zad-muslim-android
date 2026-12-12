@@ -58,6 +58,18 @@ fun LibTextSearchPane(lib: OiLib, oiIndexJs: String, tag: String, state: LibSear
             state.capped = false
             return@LaunchedEffect
         }
+        // 2026-12-12: البحث جوّه المكتبة كان بيعمل مسح على الجهاز بمحرك تاني، فكان ممكن نفس السؤال
+        // يرجّع نتيجتين مختلفتين في «بحث شامل» وفي المكتبة. دلوقتي بيقرا من نفس الفهرس المشحون،
+        // والمسح القديم بيفضل بديل لما الفهرس مش جاهز (search بترجّع null).
+        val fast = CorpusSearchIndex.search(query, limit = 40)
+        if (fast != null) {
+            state.hits = fast.hits.map {
+                LibSearch.Hit(CorpusSearchIndex.hitBookName(it), CorpusSearchIndex.hitTitle(it), it.section, false, it.snippet)
+            }
+            state.running = false
+            state.capped = false
+            return@LaunchedEffect
+        }
         state.hits = emptyList()
         state.capped = false
         state.running = true

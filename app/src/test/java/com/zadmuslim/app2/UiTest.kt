@@ -353,34 +353,6 @@ class UiTest {
     @Test fun snapScroll2() = snapScroll(2, 4)
     @Test fun snapScroll3() = snapScroll(3, 4)
 
-    @Test fun bidayaVolumeSectionReaderFromRealPack() {
-        val pack = CorpusPath.pack(); val man = CorpusPath.manifest()
-        org.junit.Assert.assertTrue("input missing: ${pack.path}", pack.isFile); org.junit.Assert.assertTrue("input missing: ${man.path}", man.isFile)
-        val r = zpk.ZpkReader.open(pack); r.setManifest(zpk.ZpkReader.parseManifest(man.readText(Charsets.US_ASCII))); BookPack.reader = r
-        try {
-            openHome("bidaya")
-            val vols = Books.volumes(Assets.bid, "bidIdx")!!
-            rule.onNodeWithTag("bid_vol_1").performClick(); rule.waitForIdle()
-            val secs = Books.sections(String(r.readAll("data/bid/bid01.js"), Charsets.UTF_8), "bid[1]")!!
-            assertEquals(vols[0].secs.size, secs.size)
-            rule.onNodeWithTag("bid_sec_0").assertExists()
-            rule.onNodeWithTag("bid_sec_0").performClick(); rule.waitForIdle()
-            rule.onNodeWithTag("bid_title").assertTextEquals(secs[0].title)
-            val firstPara = secs[0].text.split("\n")[0]
-            rule.onNodeWithTag("bid_p_0").assertTextEquals(firstPara)
-            rule.onNodeWithTag("bid_back2").performClick(); rule.waitForIdle()
-            rule.onNodeWithTag("bid_sec_0").assertExists()
-            rule.onNodeWithTag("bid_back").performClick(); rule.waitForIdle()
-            rule.onNodeWithTag("bid_vol_2").assertExists()
-        } finally { BookPack.reader = null; r.close() }
-    }
-
-    @Test fun bidayaWithoutPackShowsOneLineNotCrash() {
-        BookPack.reader = null
-        openHome("bidaya")
-        rule.onNodeWithTag("bid_vol_1").performClick(); rule.waitForIdle()
-        rule.onNodeWithTag("bid_missing").assertExists()
-    }
     private fun withRealPack(block: (zpk.ZpkReader) -> Unit) {
         val pack = CorpusPath.pack(); val man = CorpusPath.manifest()
         org.junit.Assert.assertTrue("input missing: ${pack.path}", pack.isFile); org.junit.Assert.assertTrue("input missing: ${man.path}", man.isFile)

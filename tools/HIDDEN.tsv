@@ -1,182 +1,178 @@
-# سجل الصفوف المخفية في oi_books.json — يولّده tools/gen_hidden.py، وبوابة G135 بتقارنه بالملف.
-# key	name	reason	reason_source	content	content_files
-z144	فصول من السيرة	no-reason		no
-z145	جوامع السيرة	no-reason		no
-z146	فضائل الخلفاء الأربعة وغيرهم لأبي نعيم الأصبهاني	no-reason		no
-z147	التقريب	no-reason		no
-z148	التوابين	no-reason		no
-z149	بستان العارفين	no-reason		no
-z151	الدعاء للطبراني	no-reason		no
-z152	اختلاف الحديث	no-reason		no
-z077	وفيات الأعيان وأنباء أبناء الزمان	no-reason		no
-z143	الروض المربع شرح زاد المستقنع	no-reason		no
-z043	زاد المستقنع	no-reason		no
-z105	الكلم الطيب	no-reason		no
-x101	مغني اللبيب عن كتب الأعاريب	no-reason		no
-x102	ملحة الإعراب	no-reason		no
-x103	دلائل الإعجاز في علم المعاني	no-reason		no
-x108	تحفة الأطفال والغلمان في تجويد القرآن	no-reason		no
-x109	منظومة المقدمة فيما يجب على القارئ أن يعلمه (الجزرية)	no-reason		no
-x110	متن الشاطبية = حرز الأماني ووجه التهاني في القراءات السبع	no-reason		no
-x111	متن «طيبة النشر» في القراءات العشر	no-reason		no
-x113	المنظومة البيقونية	no-reason		no
-x087	عيون الأخبار	no-reason		no
-x090	حياة الحيوان الكبرى	no-reason		no
-x091	الجامع لأخلاق الراوي وآداب السامع	no-reason		no
-x092	الآداب الشرعية والمنح المرعية	no-reason		no
-x093	الصحاح تاج اللغة وصحاح العربية	no-reason		no
-x094	القاموس المحيط	no-reason		no
-x095	تاج العروس من جواهر القاموس	no-reason		no
-x096	تهذيب اللغة	no-reason		no
-x097	النهاية في غريب الحديث والأثر	no-reason		no
-x098	متن الآجرومية	no-reason		no
-x099	شرح ابن عقيل على ألفية ابن مالك	no-reason		no
-x100	متن قطر الندى وبل الصدى	no-reason		no
-x064	درء تعارض العقل والنقل	no-reason		no
-x066	الوفا بأحوال المصطفى	no-reason		no
-x073	الإصابة في تمييز الصحابة	no-reason		no
-x074	الاستيعاب في معرفة الأصحاب	no-reason		no
-x086	أدب الدنيا والدين	no-reason		no
-x034	محاسن التأويل	no-reason		no
-x035	الكشاف عن حقائق غوامض التنزيل	no-reason		no
-x049	رد المحتار على الدر المختار	no-reason		no
-x052	المستصفى	no-reason		no
-x053	روضة الناظر وجنة المناظر في أصول الفقه على مذهب الإمام أحمد بن حنبل	no-reason		no
-x054	مجموع الفتاوى	no-reason		no
-x025	زاد المسير في علم التفسير	no-reason		no
-x026	فتح القدير	no-reason		no
-x027	روح المعاني في تفسير القرآن العظيم والسبع المثاني	no-reason		no
-x028	مفاتيح الغيب (التفسير الكبير)	no-reason		no
-x029	تفسير البحر المحيط	no-reason		no
-x030	أنوار التنزيل وأسرار التأويل	no-reason		no
-x031	تفسير النسفي (مدارك التنزيل وحقائق التأويل)	no-reason		no
-x032	الجواهر الحسان في تفسير القرآن	no-reason		no
-x033	تفسير الماوردي = النكت والعيون	no-reason		no
-x014	التلخيص الحبير في تخريج أحاديث الرافعي الكبير	no-reason		no
-x016	مجمع الزوائد ومنبع الفوائد	no-reason		no
-x017	فيض القدير شرح الجامع الصغير	no-reason		no
-x018	كنز العمال في سنن الأقوال والأفعال	no-reason		no
-x020	شعب الإيمان	no-reason		no
-otuhf	تحفة الأحوذي بشرح جامع الترمذي	no-reason		no
-omjsn	حاشية السندي على سنن ابن ماجه = كفاية الحاجة في شرح سنن ابن ماجه	no-reason		no
-ibnqyhashiya	حاشية ابن القيم على سنن أبي داود	no-reason		no
-ibnqywabil	الوابل الصيب من الكلم الطيب	no-reason		no
-ibnqydawa	الجواب الكافي لمن سأل عن الدواء الشافي (الداء والدواء)	no-reason		no
-ibnqyfawhad	الفوائد الحديثية	no-reason		no
-ojb	وفيات الأعيان لابن خلكان	no-reason		no
-ojd	السيرة الحلبية = إنسان العيون في سيرة الأمين المأمون	no-reason		no
-oje	فتوح البلدان للبلاذري	no-reason		no
-ojf	تاريخ الطبري (تاريخ الرسل والملوك)	no-reason		no
-ojg	مروج الذهب	no-reason		no
-ojh	الكامل في التاريخ لابن الأثير	no-reason		no
-oji	العبر في خبر من غبر للذهبي	no-reason		no
-ojj	تاريخ ابن خلدون (العبر والمقدمة)	no-reason		no
-ojk	تاريخ الخلفاء	no-reason		no
-ojm	مختصر القدوري	no-reason		no
-ojn	الأحكام السلطانية للماوردي	no-reason		no
-ojo	متن بداية المبتدي في فقه الإمام أبي حنيفة	no-reason		no
-ojp	منهاج الطالبين وعمدة المفتين	no-reason		no
-ojq	مختصر خليل	no-reason		no
-ojr	زاد المستقنع	no-reason		no
-olb	سنن البيهقي الكبرى	no-reason		no
-olc	المستدرك على الصحيحين	alias	alias→z004	no
-old	المصنف	no-reason		no
-olh	مسند أبي داود الطيالسي	no-reason		no
-oli	مسند الحميدي	no-reason		no
-olj	المنتقى لابن الجارود	no-reason		no
-olk	شرح معاني الآثار	no-reason		no
-oll	سنن الدارقطني	no-reason		no
-olp	تاريخ اليعقوبي	no-reason		no
-olq	تاريخ بغداد	no-reason		no
-ols	السلوك لمعرفة دول الملوك للمقريزي	no-reason		no
-olt	النجوم الزاهرة في ملوك مصر والقاهرة	no-reason		no
-olv	مختصر المزني (فقه شافعي)	no-reason		no
-olw	رسالة ابن أبي زيد القيرواني	no-reason		no
-olx	الكافي في فقه أهل المدينة	no-reason		no
-oly	المهذب في فقه الإمام الشافعي	no-reason		no
-olz	إختلاف الأئمة العلماء	no-reason		no
-oma	الهداية شرح بداية المبتدي	no-reason		no
-omb	عمدة الفقه	no-reason		no
-omc	الكافي في فقه الإمام المبجل أحمد بن حنبل	no-reason		no
-omf	الإقناع في فقه الإمام أحمد بن حنبل	no-reason		no
-omg	الشرح الكبير	no-reason		no
-omk	المبسوط	no-reason		no
-oml	الحاوي الكبير في فقه مذهب الإمام الشافعي وهو شرح مختصر المزني	no-reason		no
-olr	تاريخ الإسلام ووفيات المشاهير والأعلام	no-reason		no
-omn	المعجم الكبير للطبراني	no-reason		no
-omo	المعجم الأوسط للطبراني	no-reason		no
-omp	الروض الداني (المعجم الصغير) للطبراني	no-reason		no
-omq	تهذيب الكمال في أسماء الرجال للمزي	no-reason		no
-mizan	ميزان الاعتدال في نقد الرجال	no-reason		no
-mqys	معجم مقاييس اللغة	no-reason		no
-buld	معجم البلدان	no-reason		no
-onaw	المنهاج شرح صحيح مسلم بن الحجاج	no-reason		no
-oumd	عمدة القاري شرح صحيح البخاري للعيني	no-reason		no
-nihaya	النهاية في الفتن والملاحم	no-reason		no
-tadhkira	التذكرة بأحوال الموتى وأمور الآخرة	no-reason		no
-ishaa	الإشاعة لأشراط الساعة للبرزنجي	no-reason		no
-fitan	الفتن لنعيم بن حماد	no-reason		no
-lisan	لسان العرب	no-reason		no
-hmsa	شرح ديوان الحماسة	no-reason		no
-bayan	البيان والتبيين	no-reason		no
-kaml	الكامل في اللغة والأدب	no-reason		no
-iqd	العقد الفريد	no-reason		no
-mtb	شرح ديوان المتنبي	no-reason		no
-sham	الشمائل المحمدية	no-reason		no
-wqdy	مغازي الواقدي	no-reason		no
-uyun	عيون الأثر في فنون المغازي والشمائل والسير	no-reason		no
-nuryaq	نور اليقين في سيرة سيد المرسلين	no-reason		no
-ansab	الأنساب	no-reason		no
-asbahan	تاريخ أصبهان = أخبار أصبهان	no-reason		no
-tadhkirat	تذكرة الحفاظ	no-reason		no
-tabaqat_huffaz	طبقات الحفاظ	no-reason		no
-muntazam	المنتظم في تاريخ الأمم والملوك	no-reason		no
-fbari	فتح الباري شرح صحيح البخاري لابن حجر	alias	alias→fb166	no
-miraat	مرآة الزمان في تواريخ الأعيان لسبط ابن الجوزي	no-reason		no
-dimashq	تاريخ مدينة دمشق وذكر فضلها وتسمية من حلها من الأماثل	no-reason		no
-fbmq	هدي الساري مقدمة فتح الباري	no-reason		no
-ishq	السيرة النبوية لابن إسحاق (رواية يونس بن بكير)	no-reason		no
-oih	السيرة النبوية لابن هشام — نسخة OpenITI	second-copy	note	no
-umdat	عمدة القاري شرح صحيح البخاري	no-reason		no
-ikmal	إكمال المعلم بفوائد مسلم	no-reason		no
-mufhim	المفهم لما أشكل من تلخيص كتاب مسلم	no-reason		no
-arbasharh	شرح الأربعين النووية لابن دقيق العيد	no-reason		no
-umm	الأم	no-reason		no
-kitsunna	السنة	no-reason		no
-data:أسباب النزول	أسباب النزول	second-copy	note	yes	vol/data/asbab.js
-data:بداية المجتهد ونهاية المقتصد	بداية المجتهد ونهاية المقتصد	alias	alias→bidaya	no
-dp:العقيدة الواسطية	العقيدة الواسطية	alias	alias→x057	no
-dp:الفقه الأكبر	الفقه الأكبر	second-copy	note	no
-dp:تهذيب التهذيب لابن حجر	تهذيب التهذيب لابن حجر	second-copy	note	no
-tqrb	تقريب التهذيب لابن حجر	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/dp/rijal_taqrib_1.js;vol/data/dp/rijal_taqrib_2.js;vol/data/dp/rijal_taqrib_3.js
-dp:السيرة النبوية لابن هشام	السيرة النبوية لابن هشام	alias	alias→ibnhs	no
-ghrb	غريب القرآن	no-reason		no
-data:سنن أبي داود	سنن أبي داود	alias	alias→daud	no
-data:الأدب المفرد	الأدب المفرد	alias	alias→admuf	no
-data:الأربعون النووية	الأربعون النووية	second-copy	note	yes	vol/data/had_arbaeen.js
-data:صحيح البخاري	صحيح البخاري	second-copy	note	no
-data:سنن الدارمي	سنن الدارمي	alias	alias→darm	no
-data:صحيح ابن حبان	صحيح ابن حبان	alias	alias→olf	no
-data:صحيح ابن خزيمة	صحيح ابن خزيمة	alias	alias→khuz	no
-data:سنن ابن ماجه	سنن ابن ماجه	alias	alias→maja	no
-data:موطأ مالك	موطأ مالك	alias	alias→mwt	no
-data:صحيح مسلم	صحيح مسلم	second-copy	note	no
-data:سنن النسائي	سنن النسائي	second-copy	note	no
-data:سنن الترمذي	سنن الترمذي	alias	alias→tm140	no
-data:المقدمة الجزرية في التجويد لابن الجزري (المتوفى ٨٣٣هـ)	المقدمة الجزرية في التجويد لابن الجزري (المتوفى ٨٣٣هـ)	second-copy	note	yes	vol/data/jazariyya.js
-data:متون الحفظ: الأربعون النووية وتحفة الأطفال	متون الحفظ: الأربعون النووية وتحفة الأطفال	second-copy	note	yes	vol/data/mutun.js
-data:أبواب الطهارة من «شرح العمدة في الفقه» لشيخ الإسلام ابن تيمية (ت ٧٢٨هـ	أبواب الطهارة من «شرح العمدة في الفقه» لشيخ الإسلام ابن تيمية (ت ٧٢٨هـ	second-copy	note	yes	vol/data/omda.js
-data:تفسير الجلالين لجلال الدين المحلي (ت ٨٦٤هـ) وجلال الدين السيوطي (ت ٩١١	تفسير الجلالين	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/tafsir_jalalayn.js
-x063	الفقه الأكبر	no-reason		no
-taht	تهذيب التهذيب لابن حجر	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/dp/rijal_tahdhib_1.js;vol/data/dp/rijal_tahdhib_2.js;vol/data/dp/rijal_tahdhib_3.js;vol/data/dp/rijal_tahdhib_4.js
-data/qis	قصص الأنبياء — ابن كثير	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/qis.js
-data/mutun	متون الحفظ: الأربعون النووية وتحفة الأطفال	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/mutun.js
-data/arbaeen_sharh	شروح الأربعين النووية (٤٢ شرحًا)	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/arbaeen_sharh.js
-data/jazariyya	المقدمة الجزرية في التجويد	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/jazariyya.js
-data/dp/burda_busiri	الكواكب الدرية في مدح خير البرية (البردة) — البوصيري	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/dp/burda_busiri.js
-dp:تقريب التهذيب لابن حجر	تقريب التهذيب لابن حجر	second-copy	note	no
-oir_hilal	سيرة بني هلال	no-reason		no
-oir_tabacina	سيرة الملوك التَّبَاعِنَة	no-reason		no
-mkht	المختصر في التفسير	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/tafsir_mokhtasar.js
-mysr	التفسير الميسر	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/tafsir_muyassar.js
-hisn	حصن المسلم	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/hisn106.js
+# سجل الصفوف المخفية في oi_books.json — كل صف مخفي بسببِه المكتوب ودليله.
+# البوابة tools/gate_hidden.py بتقراه: صف مخفي بلا سبب مكتوب = FAIL.
+# reason: alias · second-copy · screen · corpus-only · archive-only
+key	name	reason	reason_source	content	content_files	note
+z144	فصول من السيرة	corpus-only	manifest→data/oi_lz/z14401.lzma (75290 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+z145	جوامع السيرة	corpus-only	manifest→data/oi_lz/z14501.lzma (77663 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+z146	فضائل الخلفاء الأربعة وغيرهم لأبي نعيم الأصبهاني	corpus-only	manifest→data/oi_lz/z14601.lzma (37147 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+z147	التقريب	corpus-only	manifest→data/oi_lz/z14701.lzma (39053 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+z148	التوابين	corpus-only	manifest→data/oi_lz/z14801.lzma (99287 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+z149	بستان العارفين	corpus-only	manifest→data/oi_lz/z14901.lzma (35957 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+z151	الدعاء للطبراني	corpus-only	manifest→data/oi_lz/z15101.lzma (179114 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+z152	اختلاف الحديث	corpus-only	manifest→data/oi_lz/z15201.lzma (92532 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+z077	وفيات الأعيان وأنباء أبناء الزمان	corpus-only	manifest→data/oi_lz/z07701.lzma (207462 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+z143	الروض المربع شرح زاد المستقنع	corpus-only	manifest→data/oi_lz/z14301.lzma (130087 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+z043	زاد المستقنع	corpus-only	manifest→data/oi_lz/z04301.lzma (64841 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+z105	الكلم الطيب	corpus-only	manifest→data/oi_lz/z10501.lzma (23608 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x101	مغني اللبيب عن كتب الأعاريب	corpus-only	manifest→data/oi_lz/x10101.lzma (302454 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x102	ملحة الإعراب	corpus-only	manifest→data/oi_lz/x10201.lzma (10064 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x103	دلائل الإعجاز في علم المعاني	corpus-only	manifest→data/oi_lz/x10301.lzma (240572 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x108	تحفة الأطفال والغلمان في تجويد القرآن	corpus-only	manifest→data/oi_lz/x10801.lzma (2246 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x109	منظومة المقدمة فيما يجب على القارئ أن يعلمه (الجزرية)	corpus-only	manifest→data/oi_lz/x10901.lzma (3637 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x110	متن الشاطبية = حرز الأماني ووجه التهاني في القراءات السبع	corpus-only	manifest→data/oi_lz/x11001.lzma (38954 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x111	متن «طيبة النشر» في القراءات العشر	corpus-only	manifest→data/oi_lz/x11101.lzma (30474 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x113	المنظومة البيقونية	corpus-only	manifest→data/oi_lz/x11301.lzma (1347 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x087	عيون الأخبار	corpus-only	manifest→data/oi_lz/x08701.lzma (501731 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x090	حياة الحيوان الكبرى	corpus-only	manifest→data/oi_lz/x09001.lzma (443420 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x091	الجامع لأخلاق الراوي وآداب السامع	corpus-only	manifest→data/oi_lz/x09101.lzma (202371 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x092	الآداب الشرعية والمنح المرعية	corpus-only	manifest→data/oi_lz/x09201.lzma (217221 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x093	الصحاح تاج اللغة وصحاح العربية	corpus-only	manifest→data/oi_lz/x09301.lzma (240868 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x094	القاموس المحيط	corpus-only	manifest→data/oi_lz/x09401.lzma (1377294 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x095	تاج العروس من جواهر القاموس	corpus-only	manifest→data/oi_lz/x09501.lzma (276829 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x096	تهذيب اللغة	corpus-only	manifest→data/oi_lz/x09601.lzma (219749 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x097	النهاية في غريب الحديث والأثر	corpus-only	manifest→data/oi_lz/x09701.lzma (257490 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x098	متن الآجرومية	corpus-only	manifest→data/oi_lz/x09801.lzma (4479 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x099	شرح ابن عقيل على ألفية ابن مالك	corpus-only	manifest→data/oi_lz/x09901.lzma (52932 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x100	متن قطر الندى وبل الصدى	corpus-only	manifest→data/oi_lz/x10001.lzma (11228 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x064	درء تعارض العقل والنقل	corpus-only	manifest→data/oi_lz/x06401.lzma (139848 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x066	الوفا بأحوال المصطفى	corpus-only	manifest→data/oi_lz/x06601.lzma (246374 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x073	الإصابة في تمييز الصحابة	corpus-only	manifest→data/oi_lz/x07301.lzma (218377 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x074	الاستيعاب في معرفة الأصحاب	corpus-only	manifest→data/oi_lz/x07401.lzma (136737 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x086	أدب الدنيا والدين	corpus-only	manifest→data/oi_lz/x08601.lzma (194069 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x034	محاسن التأويل	corpus-only	manifest→data/oi_lz/x03401.lzma (322773 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x035	الكشاف عن حقائق غوامض التنزيل	corpus-only	manifest→data/oi_lz/x03501.lzma (382470 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x049	رد المحتار على الدر المختار	corpus-only	manifest→data/oi_lz/x04901.lzma (667246 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x052	المستصفى	corpus-only	manifest→data/oi_lz/x05201.lzma (349200 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x053	روضة الناظر وجنة المناظر في أصول الفقه على مذهب الإمام أحمد بن حنبل	second-copy	dup→rwdat	no		نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: rwdat (روضة الناظر وجنة المناظر)
+x054	مجموع الفتاوى	corpus-only	manifest→data/oi_lz/x05401.lzma (143420 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x025	زاد المسير في علم التفسير	corpus-only	manifest→data/oi_lz/x02501.lzma (347222 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x026	فتح القدير	corpus-only	manifest→data/oi_lz/x02601.lzma (506308 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x027	روح المعاني في تفسير القرآن العظيم والسبع المثاني	corpus-only	manifest→data/oi_lz/x02701.lzma (631388 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x028	مفاتيح الغيب (التفسير الكبير)	corpus-only	manifest→data/oi_lz/x02801.lzma (196774 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x029	تفسير البحر المحيط	corpus-only	manifest→data/oi_lz/x02901.lzma (532256 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x030	أنوار التنزيل وأسرار التأويل	corpus-only	manifest→data/oi_lz/x03001.lzma (171772 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x031	تفسير النسفي (مدارك التنزيل وحقائق التأويل)	corpus-only	manifest→data/oi_lz/x03101.lzma (374637 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x032	الجواهر الحسان في تفسير القرآن	corpus-only	manifest→data/oi_lz/x03201.lzma (120567 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x033	تفسير الماوردي = النكت والعيون	corpus-only	manifest→data/oi_lz/x03301.lzma (185017 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x014	التلخيص الحبير في تخريج أحاديث الرافعي الكبير	corpus-only	manifest→data/oi_lz/x01401.lzma (506950 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x016	مجمع الزوائد ومنبع الفوائد	corpus-only	manifest→data/oi_lz/x01601.lzma (1636879 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x017	فيض القدير شرح الجامع الصغير	corpus-only	manifest→data/oi_lz/x01701.lzma (3012310 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x018	كنز العمال في سنن الأقوال والأفعال	corpus-only	manifest→data/oi_lz/x01801.lzma (2285354 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+x020	شعب الإيمان	corpus-only	manifest→data/oi_lz/x02001.lzma (1161715 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+otuhf	تحفة الأحوذي بشرح جامع الترمذي	corpus-only	manifest→data/oi_lz/otuhf01.lzma (272963 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+omjsn	حاشية السندي على سنن ابن ماجه = كفاية الحاجة في شرح سنن ابن ماجه	corpus-only	manifest→data/oi_lz/omjsn01.lzma (677146 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+ibnqyhashiya	حاشية ابن القيم على سنن أبي داود	corpus-only	manifest→data/oi_lz/ibnqyhashiya01.lzma (41937 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+ibnqywabil	الوابل الصيب من الكلم الطيب	second-copy	dup→okh	no		نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: okh (الوابل الصيب من الكلم الطيب لابن القيم)
+ibnqydawa	الجواب الكافي لمن سأل عن الدواء الشافي (الداء والدواء)	corpus-only	manifest→data/oi_lz/ibnqydawa01.lzma (143737 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+ibnqyfawhad	الفوائد الحديثية	corpus-only	manifest→data/oi_lz/ibnqyfawhad01.lzma (25396 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+ojb	وفيات الأعيان لابن خلكان	corpus-only	manifest→data/oi_lz/ojb01.lzma (207473 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+ojd	السيرة الحلبية = إنسان العيون في سيرة الأمين المأمون	corpus-only	manifest→data/oi_lz/ojd01.lzma (433885 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+oje	فتوح البلدان للبلاذري	corpus-only	manifest→data/oi_lz/oje01.lzma (219927 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+ojf	تاريخ الطبري (تاريخ الرسل والملوك)	corpus-only	manifest→data/oi_lz/ojf01.lzma (275557 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+ojg	مروج الذهب	corpus-only	manifest→data/oi_lz/ojg01.lzma (759202 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+ojh	الكامل في التاريخ لابن الأثير	corpus-only	manifest→data/oi_lz/ojh01.lzma (319737 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+oji	العبر في خبر من غبر للذهبي	corpus-only	manifest→data/oi_lz/oji01.lzma (135708 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+ojj	تاريخ ابن خلدون (العبر والمقدمة)	corpus-only	manifest→data/oi_lz/ojj01.lzma (451871 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+ojk	تاريخ الخلفاء	corpus-only	manifest→data/oi_lz/ojk01.lzma (268056 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+ojm	مختصر القدوري	corpus-only	manifest→data/oi_lz/ojm01.lzma (82089 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+ojn	الأحكام السلطانية للماوردي	corpus-only	manifest→data/oi_lz/ojn01.lzma (170864 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+ojo	متن بداية المبتدي في فقه الإمام أبي حنيفة	corpus-only	manifest→data/oi_lz/ojo01.lzma (136552 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+ojp	منهاج الطالبين وعمدة المفتين	corpus-only	manifest→data/oi_lz/ojp01.lzma (157847 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+ojq	مختصر خليل	corpus-only	manifest→data/oi_lz/ojq01.lzma (130983 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+ojr	زاد المستقنع	corpus-only	manifest→data/oi_lz/ojr01.lzma (64868 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+olb	سنن البيهقي الكبرى	corpus-only	manifest→data/oi_lz/olb01.lzma (236106 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+olc	المستدرك على الصحيحين	alias	alias→z004	no		صف مرادف: اسم تاني لنفس الكتاب، محتواه في الصف المعتمد.
+old	المصنف	corpus-only	manifest→data/oi_lz/old01.lzma (930360 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+olh	مسند أبي داود الطيالسي	corpus-only	manifest→data/oi_lz/olh01.lzma (221223 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+oli	مسند الحميدي	corpus-only	manifest→data/oi_lz/oli01.lzma (61105 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+olj	المنتقى لابن الجارود	corpus-only	manifest→data/oi_lz/olj01.lzma (102036 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+olk	شرح معاني الآثار	corpus-only	manifest→data/oi_lz/olk01.lzma (234994 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+oll	سنن الدارقطني	corpus-only	manifest→data/oi_lz/oll01.lzma (120908 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+olp	تاريخ اليعقوبي	corpus-only	manifest→data/oi_lz/olp01.lzma (132124 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+olq	تاريخ بغداد	corpus-only	manifest→data/oi_lz/olq01.lzma (3609991 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+ols	السلوك لمعرفة دول الملوك للمقريزي	corpus-only	manifest→data/oi_lz/ols01.lzma (194393 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+olt	النجوم الزاهرة في ملوك مصر والقاهرة	corpus-only	manifest→data/oi_lz/olt01.lzma (144883 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+olv	مختصر المزني (فقه شافعي)	corpus-only	manifest→data/oi_lz/olv01.lzma (306303 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+olw	رسالة ابن أبي زيد القيرواني	corpus-only	manifest→data/oi_lz/olw01.lzma (52166 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+olx	الكافي في فقه أهل المدينة	corpus-only	manifest→data/oi_lz/olx01.lzma (338868 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+oly	المهذب في فقه الإمام الشافعي	corpus-only	manifest→data/oi_lz/oly01.lzma (415780 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+olz	إختلاف الأئمة العلماء	corpus-only	manifest→data/oi_lz/olz01.lzma (96781 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+oma	الهداية شرح بداية المبتدي	corpus-only	manifest→data/oi_lz/oma01.lzma (157515 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+omb	عمدة الفقه	corpus-only	manifest→data/oi_lz/omb01.lzma (60366 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+omc	الكافي في فقه الإمام المبجل أحمد بن حنبل	corpus-only	manifest→data/oi_lz/omc01.lzma (218978 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+omf	الإقناع في فقه الإمام أحمد بن حنبل	corpus-only	manifest→data/oi_lz/omf01.lzma (185549 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+omg	الشرح الكبير	corpus-only	manifest→data/oi_lz/omg01.lzma (195571 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+omk	المبسوط	corpus-only	manifest→data/oi_lz/omk01.lzma (162192 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+oml	الحاوي الكبير في فقه مذهب الإمام الشافعي وهو شرح مختصر المزني	corpus-only	manifest→data/oi_lz/oml01.lzma (231231 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+olr	تاريخ الإسلام ووفيات المشاهير والأعلام	corpus-only	manifest→data/oi_lz/olr01.lzma (8731170 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+omn	المعجم الكبير للطبراني	corpus-only	manifest→data/oi_lz/omn01.lzma (958990 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+omo	المعجم الأوسط للطبراني	corpus-only	manifest→data/oi_lz/omo01.lzma (788956 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+omp	الروض الداني (المعجم الصغير) للطبراني	corpus-only	manifest→data/oi_lz/omp01.lzma (132012 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+omq	تهذيب الكمال في أسماء الرجال للمزي	corpus-only	manifest→data/oi_lz/omq01.lzma (108446 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+mizan	ميزان الاعتدال في نقد الرجال	corpus-only	manifest→data/oi_lz/mizan01.lzma (892308 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+mqys	معجم مقاييس اللغة	corpus-only	manifest→data/oi_lz/mqys01.lzma (152362 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+buld	معجم البلدان	corpus-only	manifest→data/oi_lz/buld01.lzma (394171 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+onaw	المنهاج شرح صحيح مسلم بن الحجاج	corpus-only	manifest→data/oi_lz/onaw01.lzma (132130 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+oumd	عمدة القاري شرح صحيح البخاري للعيني	corpus-only	manifest→data/oi_lz/oumd01.lzma (7088281 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+nihaya	النهاية في الفتن والملاحم	corpus-only	manifest→data/oi_lz/nihaya01.lzma (135862 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+tadhkira	التذكرة بأحوال الموتى وأمور الآخرة	corpus-only	manifest→data/oi_lz/tadhkira01.lzma (411532 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+ishaa	الإشاعة لأشراط الساعة للبرزنجي	corpus-only	manifest→data/oi_lz/ishaa01.lzma (170605 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+fitan	الفتن لنعيم بن حماد	corpus-only	manifest→data/oi_lz/fitan01.lzma (103717 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+lisan	لسان العرب	corpus-only	manifest→data/oi_lz/lisan01.lzma (592331 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+hmsa	شرح ديوان الحماسة	corpus-only	manifest→data/oi_lz/hmsa01.lzma (716466 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+bayan	البيان والتبيين	corpus-only	manifest→data/oi_lz/bayan01.lzma (136337 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+kaml	الكامل في اللغة والأدب	corpus-only	manifest→data/oi_lz/kaml01.lzma (139527 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+iqd	العقد الفريد	corpus-only	manifest→data/oi_lz/iqd01.lzma (177349 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+mtb	شرح ديوان المتنبي	corpus-only	manifest→data/oi_lz/mtb01.lzma (527608 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+sham	الشمائل المحمدية	second-copy	dup→shamjk	no		نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: shamjk (الشمائل المحمدية والخصائل المصطفوية)
+wqdy	مغازي الواقدي	corpus-only	manifest→data/oi_lz/wqdy01.lzma (168447 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+uyun	عيون الأثر في فنون المغازي والشمائل والسير	corpus-only	manifest→data/oi_lz/uyun01.lzma (182514 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+nuryaq	نور اليقين في سيرة سيد المرسلين	corpus-only	manifest→data/oi_lz/nuryaq01.lzma (147338 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+ansab	الأنساب	corpus-only	manifest→data/oi_lz/ansab01.lzma (232662 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+asbahan	تاريخ أصبهان = أخبار أصبهان	corpus-only	manifest→data/oi_lz/asbahan01.lzma (255217 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+tadhkirat	تذكرة الحفاظ	corpus-only	manifest→data/oi_lz/tadhkirat01.lzma (145401 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+tabaqat_huffaz	طبقات الحفاظ	corpus-only	manifest→data/oi_lz/tabaqat_huffaz01.lzma (117636 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+muntazam	المنتظم في تاريخ الأمم والملوك	corpus-only	manifest→data/oi_lz/muntazam01.lzma (151047 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+fbari	فتح الباري شرح صحيح البخاري لابن حجر	alias	alias→fb166	no		صف مرادف: اسم تاني لنفس الكتاب، محتواه في الصف المعتمد.
+miraat	مرآة الزمان في تواريخ الأعيان لسبط ابن الجوزي	corpus-only	manifest→data/oi_lz/miraat01.lzma (247463 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+dimashq	تاريخ مدينة دمشق وذكر فضلها وتسمية من حلها من الأماثل	corpus-only	manifest→data/oi_lz/dimashq01.lzma (126713 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+fbmq	هدي الساري مقدمة فتح الباري	corpus-only	manifest→data/oi_lz/fbmq01.lzma (415502 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+ishq	السيرة النبوية لابن إسحاق (رواية يونس بن بكير)	corpus-only	manifest→data/oi_lz/ishq01.lzma (133572 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+oih	السيرة النبوية لابن هشام — نسخة OpenITI	second-copy	dup→ibnhs	no		نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: ibnhs (السيرة النبوية لابن هشام)
+umdat	عمدة القاري شرح صحيح البخاري	corpus-only	manifest→data/oi_lz/umdat01.lzma (636514 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+ikmal	إكمال المعلم بفوائد مسلم	corpus-only	manifest→data/oi_lz/ikmal01.lzma (234401 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+mufhim	المفهم لما أشكل من تلخيص كتاب مسلم	corpus-only	manifest→data/oi_lz/mufhim01.lzma (228971 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+arbasharh	شرح الأربعين النووية لابن دقيق العيد	corpus-only	manifest→data/oi_lz/arbasharh01.lzma (47820 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+umm	الأم	corpus-only	manifest→data/oi_lz/umm01.lzma (221863 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+kitsunna	السنة	corpus-only	manifest→data/oi_lz/kitsunna01.lzma (55078 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+data:أسباب النزول	أسباب النزول	second-copy	dup→asbab	yes	vol/data/asbab.js	نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: asbab (أسباب نزول القرآن)
+data:بداية المجتهد ونهاية المقتصد	بداية المجتهد ونهاية المقتصد	alias	alias→bidaya	no		صف مرادف: اسم تاني لنفس الكتاب، محتواه في الصف المعتمد.
+dp:العقيدة الواسطية	العقيدة الواسطية	alias	alias→x057	no		صف مرادف: اسم تاني لنفس الكتاب، محتواه في الصف المعتمد.
+dp:الفقه الأكبر	الفقه الأكبر	second-copy	dup→x063	no		نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: x063 (الفقه الأكبر)
+dp:تهذيب التهذيب لابن حجر	تهذيب التهذيب لابن حجر	second-copy	dup→taht	no		نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: taht (تهذيب التهذيب لابن حجر)
+tqrb	تقريب التهذيب لابن حجر	screen	screen→vol/data/dp/rijal_taqrib_1.js@Rijal.kt	yes	vol/data/dp/rijal_taqrib_1.js;vol/data/dp/rijal_taqrib_2.js;vol/data/dp/rijal_taqrib_3.js	متنه مشحون لكن بيقدّمه قسمه المستقل (Rijal.kt)، وصف المكتبة كان هيكرره.
+dp:السيرة النبوية لابن هشام	السيرة النبوية لابن هشام	alias	alias→ibnhs	no		صف مرادف: اسم تاني لنفس الكتاب، محتواه في الصف المعتمد.
+ghrb	غريب القرآن	corpus-only	manifest→data/oi_lz/ghrb01.lzma (145784 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+data:سنن أبي داود	سنن أبي داود	alias	alias→daud	no		صف مرادف: اسم تاني لنفس الكتاب، محتواه في الصف المعتمد.
+data:الأدب المفرد	الأدب المفرد	alias	alias→admuf	no		صف مرادف: اسم تاني لنفس الكتاب، محتواه في الصف المعتمد.
+data:الأربعون النووية	الأربعون النووية	second-copy	dup→arb40	yes	vol/data/had_arbaeen.js	نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: arb40 (الأربعين النووية)
+data:صحيح البخاري	صحيح البخاري	second-copy	dup→bk110,bk1681	no		نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: bk110 (صحيح البخاري — نسخة OpenITI) · bk1681 (صحيح البخاري — نسخة الشاملة ١٦٨١)
+data:سنن الدارمي	سنن الدارمي	alias	alias→darm	no		صف مرادف: اسم تاني لنفس الكتاب، محتواه في الصف المعتمد.
+data:صحيح ابن حبان	صحيح ابن حبان	alias	alias→olf	no		صف مرادف: اسم تاني لنفس الكتاب، محتواه في الصف المعتمد.
+data:صحيح ابن خزيمة	صحيح ابن خزيمة	alias	alias→khuz	no		صف مرادف: اسم تاني لنفس الكتاب، محتواه في الصف المعتمد.
+data:سنن ابن ماجه	سنن ابن ماجه	alias	alias→maja	no		صف مرادف: اسم تاني لنفس الكتاب، محتواه في الصف المعتمد.
+data:موطأ مالك	موطأ مالك	alias	alias→mwt	no		صف مرادف: اسم تاني لنفس الكتاب، محتواه في الصف المعتمد.
+data:صحيح مسلم	صحيح مسلم	second-copy	dup→ms109,ms1727	no		نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: ms109 (صحيح مسلم — نسخة OpenITI) · ms1727 (صحيح مسلم — نسخة الشاملة ١٧٢٧)
+data:سنن النسائي	سنن النسائي	second-copy	dup→nasi	no		نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: nasi (المجتبى من السنن)
+data:سنن الترمذي	سنن الترمذي	alias	alias→tm140	no		صف مرادف: اسم تاني لنفس الكتاب، محتواه في الصف المعتمد.
+data:المقدمة الجزرية في التجويد لابن الجزري (المتوفى ٨٣٣هـ)	المقدمة الجزرية في التجويد لابن الجزري (المتوفى ٨٣٣هـ)	second-copy	dup→data/jazariyya	yes	vol/data/jazariyya.js	نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: data/jazariyya (المقدمة الجزرية في التجويد)
+data:أبواب الطهارة من «شرح العمدة في الفقه» لشيخ الإسلام ابن تيمية (ت ٧٢٨هـ	أبواب الطهارة من «شرح العمدة في الفقه» لشيخ الإسلام ابن تيمية (ت ٧٢٨هـ	second-copy	dup→data/omda	yes	vol/data/omda.js	نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: data/omda (أبواب الطهارة من «شرح العمدة في الفقه»)
+data:تفسير الجلالين لجلال الدين المحلي (ت ٨٦٤هـ) وجلال الدين السيوطي (ت ٩١١	تفسير الجلالين	screen	screen→vol/data/tafsir_jalalayn.js@Tafsir.kt	yes	vol/data/tafsir_jalalayn.js	متنه مشحون لكن بيقدّمه قسمه المستقل (Tafsir.kt)، وصف المكتبة كان هيكرره.
+x063	الفقه الأكبر	corpus-only	manifest→data/oi_lz/x06301.lzma (5013 B)	no		اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء.
+taht	تهذيب التهذيب لابن حجر	screen	screen→vol/data/dp/rijal_tahdhib_1.js@Rijal.kt	yes	vol/data/dp/rijal_tahdhib_1.js;vol/data/dp/rijal_tahdhib_2.js;vol/data/dp/rijal_tahdhib_3.js;vol/data/dp/rijal_tahdhib_4.js	متنه مشحون لكن بيقدّمه قسمه المستقل (Rijal.kt)، وصف المكتبة كان هيكرره.
+dp:تقريب التهذيب لابن حجر	تقريب التهذيب لابن حجر	second-copy	dup→tqrb	no		نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: tqrb (تقريب التهذيب لابن حجر)
+oir_hilal	سيرة بني هلال	archive-only	archive→corpus/archive/oi_lz/oir_hilal01.lzma	no		متنه في أرشيف الكوربس جوّه الشجرة (حزمة قديمة مسحوبة من الأصول) ومش في أي باك؛ بيدخل فهرس البحث.
+oir_tabacina	سيرة الملوك التَّبَاعِنَة	archive-only	archive→corpus/archive/oi_lz/oir_tabacina01.lzma	no		متنه في أرشيف الكوربس جوّه الشجرة (حزمة قديمة مسحوبة من الأصول) ومش في أي باك؛ بيدخل فهرس البحث.
+mkht	المختصر في التفسير	screen	screen→vol/data/tafsir_mokhtasar.js@Tafsir.kt	yes	vol/data/tafsir_mokhtasar.js	متنه مشحون لكن بيقدّمه قسمه المستقل (Tafsir.kt)، وصف المكتبة كان هيكرره.
+mysr	التفسير الميسر	screen	screen→vol/data/tafsir_muyassar.js@Tafsir.kt	yes	vol/data/tafsir_muyassar.js	متنه مشحون لكن بيقدّمه قسمه المستقل (Tafsir.kt)، وصف المكتبة كان هيكرره.
+hisn	حصن المسلم	screen	screen→vol/data/hisn106.js@Hisn.kt	yes	vol/data/hisn106.js	متنه مشحون لكن بيقدّمه قسمه المستقل (Hisn.kt)، وصف المكتبة كان هيكرره.

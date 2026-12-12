@@ -1,32 +1,11 @@
 # مفاتيح فهرس البحث اللي المكتبة تقدر تفتحها — يولّده tools/zsi_openable.py
-# keys=490
+# keys=469
 # key	book	volume	file
 admuf1	admuf	1	data/oi_lz/admuf01.lzma
 arb401	arb40	1	data/oi_lz/arb4001.lzma
 asbab1	asbab	1	data/oi_lz/asbab01.lzma
 bagh1	bagh	1	data/oi_lz/bagh01.lzma
 bidaya1	bidaya	1	data/oi_lz/bidaya01.lzma
-bidayan1	bidayan	1	data/oi_lz/bidayan01.lzma
-bidayan2	bidayan	2	data/oi_lz/bidayan02.lzma
-bidayan3	bidayan	3	data/oi_lz/bidayan03.lzma
-bidayan4	bidayan	4	data/oi_lz/bidayan04.lzma
-bidayan5	bidayan	5	data/oi_lz/bidayan05.lzma
-bidayan6	bidayan	6	data/oi_lz/bidayan06.lzma
-bidayan7	bidayan	7	data/oi_lz/bidayan07.lzma
-bidayan8	bidayan	8	data/oi_lz/bidayan08.lzma
-bidayan9	bidayan	9	data/oi_lz/bidayan09.lzma
-bidayan10	bidayan	10	data/oi_lz/bidayan10.lzma
-bidayan11	bidayan	11	data/oi_lz/bidayan11.lzma
-bidayan12	bidayan	12	data/oi_lz/bidayan12.lzma
-bidayan13	bidayan	13	data/oi_lz/bidayan13.lzma
-bidayan14	bidayan	14	data/oi_lz/bidayan14.lzma
-bidayan15	bidayan	15	data/oi_lz/bidayan15.lzma
-bidayan16	bidayan	16	data/oi_lz/bidayan16.lzma
-bidayan17	bidayan	17	data/oi_lz/bidayan17.lzma
-bidayan18	bidayan	18	data/oi_lz/bidayan18.lzma
-bidayan19	bidayan	19	data/oi_lz/bidayan19.lzma
-bidayan20	bidayan	20	data/oi_lz/bidayan20.lzma
-bidayan21	bidayan	21	data/oi_lz/bidayan21.lzma
 bk1101	bk110	1	data/oi_lz/bk11001.lzma
 bk1102	bk110	2	data/oi_lz/bk11002.lzma
 bk1103	bk110	3	data/oi_lz/bk11003.lzma
@@ -490,4 +469,4 @@ z0486	z048	6	data/oi_lz/z04806.lzma
 z0487	z048	7	data/oi_lz/z04807.lzma
 z1501	z150	1	data/oi_lz/z15001.lzma
 z1531	z153	1	data/oi_lz/z15301.lzma
-riyad1		0	data/oi_lz/riyad01.lzma
+riyad1	ry12014	1	data/oi_lz/riyad01.lzma

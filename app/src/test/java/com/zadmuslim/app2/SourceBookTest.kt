@@ -16,23 +16,23 @@ import org.junit.Test
 class SourceBookTest {
 
     private val titles = listOf(
-        "bidaya" to "البداية والنهاية",
+        "seerah" to "السيرة النبوية",
         "asd" to "أسد الغابة",
         "bukhari" to "صحيح البخاري",
         "sources" to "المراجع والمصادر",
     )
 
     @Test fun exactTitleMatches() {
-        assertEquals("bidaya", SourceBook.route("البداية والنهاية", titles))
+        assertEquals("seerah", SourceBook.route("السيرة النبوية", titles))
     }
 
     @Test fun diacriticsAndHamzaDoNotBreakTheMatch() {
-        assertEquals("bidaya", SourceBook.route("البِدَايَة وَالنِّهَايَة", titles))
+        assertEquals("seerah", SourceBook.route("السِّيرَة النَّبَوِيَّة", titles))
         assertEquals("asd", SourceBook.route("اسد الغابه", titles))
     }
 
     @Test fun longerSourceContainingTheTitleMatches() {
-        assertEquals("bidaya", SourceBook.route("البداية والنهاية — ابن كثير، ج ١", titles))
+        assertEquals("seerah", SourceBook.route("السيرة النبوية — ابن هشام، ج ١", titles))
     }
 
     @Test fun shortSourceContainedInTheTitleMatches() {

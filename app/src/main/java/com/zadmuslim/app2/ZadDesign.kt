@@ -194,7 +194,7 @@ object ZadIcons {
         "ibnhibban", "ibnkhuzaymah", "adabmufrad", "riyad" -> R.drawable.hadith
         "tafsirJalalayn", "tafsirBaghawi", "tafsirSadi" -> R.drawable.tafsir
         "seerah", "sirpop139", "folkSira", "qisas" -> R.drawable.sira
-        "bidaya", "asd", "wiki118", "wd117" -> R.drawable.history
+        "asd", "wiki118", "wd117" -> R.drawable.history
         "fiqhTopics", "bz", "bzd", "bzj", "bzn" -> R.drawable.fiqh
         "healthy" -> R.drawable.tibb
         "wikt120" -> R.drawable.lugha
@@ -373,7 +373,7 @@ val ZAD_READER_IDS: Set<String> = setOf(
     "tafsirJalalayn", "tafsirBaghawi", "tafsirSadi", "hisn",
     "bukhari", "muslim", "tirmidhi", "abudawud", "nasai", "ibnmajah", "malik", "darimi",
     "ibnhibban", "ibnkhuzaymah", "adabmufrad", "riyad",
-    "wd117", "wiki118", "wikt120", "sirpop139", "qisas", "seerah", "bidaya",
+    "wd117", "wiki118", "wikt120", "sirpop139", "qisas", "seerah",
     "asd", "bz", "bzd", "bzj", "bzn", "ulum", "fiqhTopics", "library", "wisdom", "dalil"
 )
 
