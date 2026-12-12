@@ -1,13 +1,13 @@
 # NUMBERS — مولَّد بـ`tools/numbers.py`. ممنوع التعديل بالإيد.
 
-الشجرة: tree-sha256 `d8d2aec6267101eb5f0defbd1d4562561865576d9b65d7481c4881426b3b3db8` · ملفات متتبَّعة: 2506 · التاريخ: 2026-12-12 · المولّد: `tools/numbers.py`
+الشجرة: tree-sha256 `ed54cef5d07665b981ef11937f4eab0e2f13eb9f48b07462537ef97429cbc4e0` · ملفات متتبَّعة: 2508 · التاريخ: 2026-12-12 · المولّد: `tools/numbers.py`
 
 | الرقم | قيمته | العدّاد اللي حسبه | الحالة |
 |---|---|---|---|
 | الشاشات | UNMEASURED | Registry.all() محتاج Compose runtime — مفيش gradle/SDK هنا. الأمر: gradle :app:testDebugUnitTest --tests '*NumbersProbe*' | UNMEASURED |
 | كتب المكتبة | 303 | json.load(oi_books.json)['books'] | MEASURED |
 | ملفات oi_lz | 625 | glob(app/src/main/assets/vol/data/oi_lz/*.lzma) | MEASURED |
-| إجمالي ملفات الشجرة | 2509 | os.walk(root) بلا .git/build/.gradle/__pycache__، وبلا docs/NUMBERS.md نفسه | MEASURED |
+| إجمالي ملفات الشجرة | 2510 | git ls-files (ملفات متتبَّعة، ما عدا docs/NUMBERS.md نفسه) | MEASURED |
 | Integrity.FILES | UNMEASURED | kotlinc not available | UNMEASURED |
 | Integrity.VOL_FILES | UNMEASURED | kotlinc not available | UNMEASURED |
 | السمات | UNMEASURED | Themes22.kt مش Kotlin نقي (بيستخدم CryptoStore من Security.kt المحتاج Android) — محتاج runtime | UNMEASURED |

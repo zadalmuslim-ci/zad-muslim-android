@@ -379,6 +379,15 @@ jobs:
         with:
           python-version: '3.12'
 
+      # 2026-12-12: `tools/sync_pins.py --check` بيفكّ الـDEK بHKDF (tools/corpus_lz.py) وبيرمي
+      # `ModuleNotFoundError: No module named 'cryptography'` على runner نظيف ⇒ الخطوة كانت بتفشل
+      # بسبب مكتبة ناقصة مش بسبب بصمة غلط. الاعتماد بيتثبّت هنا بالاسم.
+      - name: Python deps for the pin checks (cryptography)
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check --quiet 'cryptography==43.0.3'
+          python3 -c "import cryptography; print('cryptography', cryptography.__version__)"
+
       # 2026-12-12: `git apply -3` ساب تعارض في `Guard.kt` و`RepairPass.kt` واتدفع. الشجرة اللي فيها
       # علامة تعارض مش شجرة، وأي رقم عليها رقم على حاجة مش موجودة.
       - name: Gate G142 — no conflict markers (a file with a marker is not a build)

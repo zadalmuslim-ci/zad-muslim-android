@@ -19,16 +19,20 @@ def _walk(root, rel): return os.path.join(root, rel)
 
 # ---------------- عدّادات ----------------
 def c_tree_files(root):
-    n = 0
-    skip = os.path.join(root, "docs/NUMBERS.md")
-    for d, dirs, files in os.walk(root):
-        # __pycache__ مستبعد: النداء اللي بيعدّ بيكتب .pyc، فكان بيعدّ ناتج نفسه وبيغيّر الرقم كل مرة.
-        dirs[:] = [x for x in dirs if x not in (".git", "build", ".gradle", "__pycache__")]
-        for f in files:
-            if os.path.join(d, f) == skip: continue   # الملف اللي بيتولّد ما بيتعدّش نفسه
-            n += 1
-    if n == 0: raise Unmeasured("no files under root")
-    return n, "os.walk(root) بلا .git/build/.gradle/__pycache__، وبلا docs/NUMBERS.md نفسه"
+    """عدد الملفات **المتتبَّعة** في الشجرة (git ls-files)، مش كل اللي على القرص.
+
+    2026-12-12 (قياس على f271656 · job gates-files): العدّاد كان os.walk، فطلع **2507** في الـCI
+    و**2506** على نفس الشجرة عندي — فرق ملف واحد بيخلق ملف على الـrunner مش في الشجرة، والرقم
+    اللي بيتنشر اتغيّر بسببه. الرقم اللي بيتقال عن الشجرة لازم يبقى نفس الرقم في أي بيئة:
+    ملفات git المتتبَّعة هي تعريف الشجرة. أي ملف خارج git مش جزء منها.
+    """
+    out = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, text=True)
+    if out.returncode != 0:
+        raise Unmeasured("git ls-files فشل — عدد ملفات الشجرة مش مقاس")
+    files = [f for f in out.stdout.split("\0") if f.strip()]
+    if not files:
+        raise Unmeasured("صفر ملف متتبَّع — مش مقاس")
+    return len(files), "git ls-files (ملفات متتبَّعة، ما عدا docs/NUMBERS.md نفسه)"
 
 def c_oi_lz_files(root):
     d = _walk(root, "app/src/main/assets/vol/data/oi_lz")
