@@ -7123,6 +7123,15 @@ CANARY["G138"] = ("__files__", [
     ("app/src/main/assets/quran_pages.json",
      '{"1:1": [1, 1, 1, 1, 0]}\n'),
 ])
+# كاناري G142: ملف كوتلن فيه علامة تعارض ⇒ البوابة لازم تحمر.
+CANARY["G142"] = ("__files__", [
+    ("app/src/main/java/com/zadmuslim/app2/ConflictCanary.kt",
+     "package com.zadmuslim.app2\n\n<<<<<<< ours\nval canary = 1\n=======\nval canary = 2\n>>>>>>> theirs\n"),
+])
+# كاناري G143: أصل صفر بايت ⇒ البوابة لازم تحمر.
+CANARY["G143"] = ("__files__", [
+    ("app/src/main/assets/empty_canary.bin", ""),
+])
 # كاناري G134: جدول أسماء فيه صف CONFLICT ⇒ البوابة لازم تحمر. R21 بيفشل أي بوابة مسجّلة بلا كاناري.
 
 # ---------------------------------------------------------------- G141: كتالوج سمات واحد

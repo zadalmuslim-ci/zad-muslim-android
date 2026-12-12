@@ -41,6 +41,30 @@ def read(p):
 
 
 # ---------- P1 ----------
+def _open_depth(text):
+    """عمق الأقواس المفتوحة اللي لسه ما اتقفلتش في النص (بلا نصوص)."""
+    depth = 0
+    instr = False
+    esc = False
+    for ch in text:
+        if esc:
+            esc = False
+            continue
+        if ch == "\\":
+            esc = True
+            continue
+        if ch == '"':
+            instr = not instr
+            continue
+        if instr:
+            continue
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+    return depth
+
+
 def p1_leading_plus(files):
     hits = []
     for p in files:
@@ -51,6 +75,10 @@ def p1_leading_plus(files):
                 continue
             if prev.endswith(BIN_OPS):
                 continue  # التعبير مكمّل — سليم
+            # أو السطر اللي قبله جوّه قوس/قائمة مفتوحة: التعبير مكمّل برضه.
+            # (النسخة الأولى ما كانتش بتحسب دي، فطلعت ٣ إنذارات كاذبة على الشجرة.)
+            if _open_depth("".join(lines[:i])) > 0:
+                continue
             hits.append("%s:%d  %s" % (os.path.relpath(p), i + 1, cur.strip()[:60]))
     return hits
 
