@@ -62,6 +62,13 @@ jobs:
           keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias zad-ci -keyalg RSA -keysize 3072 \
             -validity 2 -storepass "$PW" -keypass "$PW" -dname "CN=Zad CI Test, OU=CI, O=Zad al-Muslim, C=EG" > /dev/null 2>&1
           printf '%s' "$PW" > .ci/ci-key/store.pw
+          # 2026-12-12: `debug` في app/build.gradle.kts بيستخدم signingConfig الـ**release** (alias `zad`)،
+          # والمخزن ده كان فيه `zad-ci` بس ⇒ `:app:packageDebug` بيسقط بـ
+          # `No key with alias 'zad' found` ⇒ `:app:verifyApkSize` بيسقط «no APK» ⇒ الأرتفاكت اسمه APK وجواه build.log.
+          # مفتاح تاني في نفس المخزن بنفس الـpassword، فالـdebug يوقّع والـciTest يوقّع.
+          keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias zad -keyalg RSA -keysize 3072 \
+            -validity 2 -storepass "$PW" -keypass "$PW" \
+            -dname "CN=Zad CI Debug, OU=CI, O=Zad al-Muslim, C=EG" > /dev/null 2>&1
           chmod 600 "$KS" .ci/ci-key/store.pw
           PIN="$(keytool -exportcert -keystore "$KS" -alias zad-ci -storepass "$PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
           {

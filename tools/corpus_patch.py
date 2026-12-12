@@ -7,7 +7,7 @@ Never touched: & !<..>! < < > > ؟؟؟ [[ ]] ODbL texts.
 import csv, hashlib, json, lzma, os, re, sys
 ROOT = '/tmp/stage/assets/app/data'
 OUT = '/downloads/corpus_patch_20261205'
-T = r'(?:PageV\d+P\d+|ms\d{3,})'
+T = r'(?:PageV\d+P\d+|ms\d+)'
 RULES = [
  ('CHECK_title', re.compile(r'"CHECK '), '"'),
  ('CHECK_text',  re.compile(r'(?<!")CHECK '), ''),

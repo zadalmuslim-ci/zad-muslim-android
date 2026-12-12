@@ -29,7 +29,7 @@ MARKERS = [
     ('undefined', r'\bundefined\b'),
     ('NaN', r'\bNaN\b'),
     ('pageV', r'PageV\d'),
-    ('shamela_ms', r'\bms\d{3,}'),
+    ('shamela_ms', r'\bms\d+\b'),
     ('openiti_meta', r'#META#'),
     ('md_tilde', r'~~'),
     ('md_hash', r'^###'),

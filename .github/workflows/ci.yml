@@ -302,6 +302,19 @@ jobs:
             --compile "$(grep -q 'COMPILE=OK' compile.log && echo ok || echo fail)" \
             --compile-targets "$(grep -o 'targets=[^ ]*' compile.log | head -1 | cut -d= -f2-)"
 
+      # 2026-12-12 (الأب): الرفع كان `if-no-files-found: ignore` ومساراته فيها `test-out/` دايمًا موجود،
+      # فالأرتفاكت طلع ٤٬٦١٣ بايت فيها أربع ملفات csv/txt و**صفر XML** والرن «عدّى». عدّاد XML > ٠ الأول.
+      - name: Gate TEST-XML-PRESENT (a run with no JUnit XML is not a measurement)
+        if: always() && steps.assets.outputs.present == 'true'
+        run: |
+          set -euo pipefail
+          n=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
+          echo "XML_FILES=$n"
+          if [ "$n" -eq 0 ]; then
+            echo "::error::صفر JUnit XML في app/build/test-results/testDebugUnitTest — التستات ممكن تكون اشتغلت، بس مفيش دليل يتقرا. أي رقم فشل من غير XML مرفوض."
+            exit 1
+          fi
+
       - name: Upload test reports
         if: always() && steps.assets.outputs.present == 'true'
         uses: actions/upload-artifact@v4
@@ -311,4 +324,4 @@ jobs:
             app/build/test-results/testDebugUnitTest/*.xml
             app/build/reports/tests/testDebugUnitTest/
             app/build/test-out/
-          if-no-files-found: ignore
+          if-no-files-found: error

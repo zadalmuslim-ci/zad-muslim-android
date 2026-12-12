@@ -1607,6 +1607,14 @@ _REQUIRES_REAL_DATA.update({
 })
 
 
+# 2026-12-12 (الأب): ١٢٦ مدخل · ١٢١ معرّف فريد كان معناه فحصين بيتشاركوا مفتاح واحد، ولو المُشغّل بيجمّع
+# بالمعرّف فسقوط واحد بيتخبّى تحت نجاح التاني. القياس الحالي ١٢٢/١٢٢ (صفر تكرار) — والحارس ده بيمنع الرجوع.
+_GATE_IDS = [g[0] for g in GATES]
+if len(_GATE_IDS) != len(set(_GATE_IDS)):
+    _dups = sorted({i for i in _GATE_IDS if _GATE_IDS.count(i) > 1})
+    raise SystemExit("معرّفات بوابات مكررة: %s — معرّف مكرر = سقوط واحد بيتخبّى تحت نجاح التاني" % _dups)
+
+
 def selftest():
     """شجرة نظيفة ⇒ ٢٧/٢٧ PASS · ولكل بوابة عطل مزروع خاص بيها ⇒ هي بس اللي تفشل"""
     base = tempfile.mkdtemp(); build(base)

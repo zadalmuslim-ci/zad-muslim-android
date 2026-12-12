@@ -24,7 +24,7 @@ CONTENT_KEYS = ('m', 'matn', 'meaning', 'text', 'body', 'content', 'tafsir', 'ta
 
 MARKERS = {
     '@QB@': r'@Q[BE]@',
-    'ms': r'\bms\d{2,}',
+    'ms': r'\bms\d+\b',
     '~~': r'~~',
     'PageV': r'PageV\d*',
     'ENDNOTES': r'ENDNOTES',
