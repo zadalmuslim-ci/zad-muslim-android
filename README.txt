@@ -40,3 +40,9 @@ ZAD_PACKS_TRUTH — تشخيص جدول الباكات + بوابة مصلَّح
    LIMITS.md              — بند (١٢) جديد: المشحون/المختوم/المتقاعد/الناقص بالأرقام.
 
 التحقق هنا: gate_pack_hash.py . ⇒ PACKS: 3 expected checked, 0 bad · sync_pins ⇒ pins in step · gates.py ⇒ PASS=38.
+
+## تشغيل بوابات القياس
+كل بوابة ليها `--selftest` بيزرع العيب اللي بتحرس منه: **`python3 tools/<gate>.py --selftest`** —
+ولو الأداة بتاخد مسار الشجرة، الجذر الافتراضي `.` لما أول وسيط يبدأ بـ`-`:
+`python3 tools/matrix_script_gate.py --selftest` يعمل زي `python3 tools/matrix_script_gate.py . --selftest`.
+**أي عدّاد بيقرا كود Kotlin يقراه بـ`tools/ktsrc.py`** (بلا تعليقات)، وبوابة `tools/gate_ktsrc_use.py` بتفرض ده.

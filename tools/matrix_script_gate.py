@@ -112,7 +112,9 @@ def main(argv):
     if not argv:
         print(__doc__)
         return 2
-    root = argv[0]
+    # 2026-12-12: `--selftest` لوحده كان بياخد "--selftest" كأنه مسار الشجرة (FileNotFound)، وأداة بوابتها
+    # بتفشل لو اتنادت بالطريقة الطبيعية بتتقري كأنها ناجحة. الجذر الافتراضي '.' لو أول وسيط خيار.
+    root = '.' if argv[0].startswith('-') else argv[0]
     if "--selftest" in argv:
         return selftest(root)
     m = measure(root)
