@@ -48,4 +48,19 @@ jobs:
       - name: Gate
         run: |
           set -euo pipefail
-          python3 tools/ui_audit.py gate . 2>&1 | tail -20
+          mkdir -p "$RUNNER_TEMP/ui"
+          set +e
+          python3 tools/ui_audit.py gate . > "$RUNNER_TEMP/ui/verdict.json" 2>&1
+          rc=$?
+          set -e
+          tail -20 "$RUNNER_TEMP/ui/verdict.json" || true
+          echo "ui_audit rc=$rc"
+          exit "$rc"
+      # بوابة ما بتطلعش دليل = بوابة ميتة: الحكم بيتحفظ كـartifact حتى لما تفشل.
+      - name: Upload the gate verdict
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-audit-verdict
+          path: ${{ runner.temp }}/ui/
+          if-no-files-found: error
