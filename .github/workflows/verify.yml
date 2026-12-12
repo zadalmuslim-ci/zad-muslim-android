@@ -9,6 +9,19 @@ name: Verify (full tests + assembleDebug + gates)
 
 on:
   workflow_dispatch:
+  # 2026-12-12: كان dispatch بس، يعني بوابات الأقسام وحتمية الحزمة عمرهم ما اشتغلوا على دفع عادي.
+  # بوابة بتشتغل لما حد يفتكرها مش بوابة. بقى أي تغيير كود أو أدوات بيشغّلها.
+  push:
+    branches: ['**']
+    paths:
+      - 'app/**'
+      - 'core/**'
+      - 'zpk/**'
+      - 'tools/**'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - 'gradle/**'
+      - '.github/workflows/verify.yml'
 
 concurrency:
   # 2026-12-11: المجموعة كانت على الـref بس، فكل دفع جديد بيشارك نفس المجموعة ويلغي/يحجز اللي قبله
