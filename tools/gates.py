@@ -6930,6 +6930,12 @@ GATES.append(("G137", _g137.NAME, _g137.main))
 # من ٣٦٧، وممنوع تخضر بتخفيف. سبب وجودها: `sirk` اتسمّى كتابين مختلفين، والاسم الغلط ودّى قرار حذف لكتاب تاني.
 import gate_names as _g134
 GATES.append(("G134", _g134.NAME, _g134.gate_names))
+# كاناري G134: جدول أسماء فيه صف CONFLICT ⇒ البوابة لازم تحمر. R21 بيفشل أي بوابة مسجّلة بلا كاناري.
+CANARY["G134"] = ("__files__", [
+    ("tools/WORK_NAMES.tsv",
+     "# key\tname\tname_source\tvariant_source\tvariant\tstatus\tcontent\n"
+     "canary\tالاسم أ\tverified\tCATALOGUE_354.tsv\tالاسم ب\tCONFLICT\ttree\n"),
+])
 CANARY["G137"] = ("__edit__", [("tools/IDX_PARTS_BASELINE.tsv",
                                "count\tout_of_range\t586", "count\tout_of_range\t100")])
 

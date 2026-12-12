@@ -58,9 +58,19 @@ object Muezzins {
      * متخزّنة بعد أول قراءة: `AdhanPrefs.VOICES` بتقراها في كل نداء، و`voiceOf` بتتنادى في مسار المنبّه.
      */
     @Volatile private var rawCache: Set<String>? = null
+    /**
+     * 2026-12-12 (قرار main): الانعكاس على `R` اتشال. `R.raw::class.java.fields` مش عقد ثابت —
+     * `compileCiTestKotlin` رجّع «Unresolved reference 'raw'» بينما `assembleShip` على نفس الـsha عدّى،
+     * وR8 بيشيل ويغيّر أسماء الحقول في الإصدار. القايمة الصريحة بتتظبط وقت الكومبايل ومابتقعش في R8.
+     *
+     * المفاتيح دي هي اللي في `app/src/main/res/raw/` (٧ ملفات `.ogg` متتبَّعة في git). أي ملف جديد
+     * يتضاف هنا. والتحقق إن الملف موجود فعلًا وقت التشغيل في `hasAudio()` بـ`getIdentifier` — مش بالانعكاس.
+     */
+    private val AZAN_KEYS = listOf(
+        "16616952", "16dce64a", "41de7c36", "549a2daa", "872b653d", "ba388fa6", "f290aaba",
+    )
     fun rawKeys(): Set<String> = rawCache ?: Guard.safe("muezzin-raw", emptySet()) {
-        val out = LinkedHashSet<String>()
-        for (f in R.raw::class.java.fields) if (f.name.startsWith("azan_")) out.add(f.name.removePrefix("azan_"))
+        val out = LinkedHashSet<String>(AZAN_KEYS)
         rawCache = out
         out
     }
