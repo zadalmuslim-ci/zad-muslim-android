@@ -403,8 +403,8 @@ android {
           // القوربس: ZAD_CORPUS أو final_pack/zad_corpus.pack لو موجود. لو مش موجود **مش بنتخطاه**:
           // CorpusPath بيرمي برسالة صريحة باسم الملف اللي دوّر عليه (تست غير مقيَّم)، مش skip.
           listOfNotNull(System.getenv("ZAD_CORPUS"), rootProject.file("final_pack/zad_corpus.pack").path)
-            .firstOrNull { p2 -> p2.isNotBlank() && java.io.File(p2).isFile }
-            ?.let { p2 -> it.systemProperty("zad.corpus", java.io.File(p2).absolutePath) }
+            .firstOrNull { p2 -> p2.isNotBlank() && File(p2).isFile }
+            ?.let { p2 -> it.systemProperty("zad.corpus", File(p2).absolutePath) }
         } } }
   androidResources { noCompress += listOf("pack", "manifest") }
   // rig/: منتج قياس الانتقالات (MotionPerfTest) تست أجهزة، فبيتحوّل لمصدر androidTest.
