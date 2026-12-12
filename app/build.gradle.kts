@@ -360,7 +360,13 @@ android {
       enableV3Signing = true
       if (file(ks).exists() && file(pw).exists()) {
         storeFile = file(ks); storePassword = file(pw).readText().trim()
-        keyAlias = System.getenv("ZAD_KEY_ALIAS") ?: "zad"; keyPassword = storePassword
+        // 2026-12-12: كلمة سر المخزن وكلمة سر المفتاح **مدخلين منفصلين** في الخزنة. كانوا واحد هنا،
+        // فلو مختلفين البناء بيفشل عند فتح الـkey («Given final block not properly padded» أو
+        // «Cannot recover key»). `ZAD_KEY_PASSWORD_FILE` بياخد كلمة سر المفتاح لو موجودة،
+        // وإلا بيرجع لكلمة سر المخزن — فالسلوك الحالي ما بيتغيّرش لو المتغيّر مش موجود.
+        val kpwf = System.getenv("ZAD_KEY_PASSWORD_FILE")
+        keyAlias = System.getenv("ZAD_KEY_ALIAS") ?: "zad"
+        keyPassword = if (kpwf != null && file(kpwf).exists()) file(kpwf).readText().trim() else storePassword
       } else {
         signingProblem = ("no release key: keystore=" + ks + " (exists=" + file(ks).exists() +
                            ") pwfile=" + pw + " (exists=" + file(pw).exists() + ")")
