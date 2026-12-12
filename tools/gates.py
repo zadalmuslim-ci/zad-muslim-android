@@ -1082,7 +1082,10 @@ def G55(root):
         if "/build/" in d:
             continue
         rel = "data/dp/" + os.path.basename(d)
-        if rel not in claimed:
+        # 2026-12-12: الصف بيدوّر على الملف بإملاء `vol/data/dp/...` (المسار الحقيقي في الأصول)،
+        # والبوابة كانت بتقارن بـ`data/dp/...` بالحرف ⇒ الملف المربوط بيتحسب يتيم. الاتنين صح،
+        # فالمقارنة بقت تقبل الإملاءين بدل ما تُجبر الصف يكتب مسار مش موجود.
+        if rel not in claimed and ("vol/" + rel) not in claimed:
             orph.append(rel)
     if orph:
         bad.append("ملفات مش مربوطة بصف: %d (%s)" % (len(orph), ", ".join(sorted(orph)[:3])))

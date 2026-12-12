@@ -139,6 +139,25 @@ def _interactive(text, i):
     return bool(PRESS.search(head + tail))
 
 
+WRAP = re.compile(r"minimumInteractiveComponentSize\(\s*\)|zadClickable\b")
+
+
+def _wrapped(text, i):
+    """الموضع مغلَّف بحد أدنى للمس: `minimumInteractiveComponentSize()` أو `zadClickable`
+    (اللي جسمها `sizeIn(min = TOUCH_TARGET_DP)` في ZadDesign.kt).
+
+    2026-12-12 (قرار main): الأرضية الفعّالة = max(القيمة الخام, 48) لما الغلاف **بعد**
+    `heightIn` في نفس السلسلة — لأن Compose بيطبّق القيد الأخير. والغلاف **قبل** `heightIn`
+    مش بيعدّي: القيمة الخام هي الفعّالة. من غير القاعدة دي البوابة بتحمرّ على شجرة سليمة
+    (WhereAmIScreen.kt كان ٣٤dp خام وجوه غلاف بيرفعها ٤٨).
+    """
+    head = text[max(0, i - 1200):i]
+    head = head.rsplit("}", 1)[-1]
+    tail = text[i:i + 1200]
+    tail = tail.split("}", 1)[0]
+    return bool(WRAP.search(head + tail))
+
+
 def _exceptions(root):
     """(file, expr) ⇒ سبب. الاستثناء بالاسم والسبب؛ الصف بلا سبب بيحمرّ."""
     out, nope = {}, []
@@ -163,6 +182,7 @@ def check(root):
         return None, "مفيش ملفات .kt — مفيش حاجة تتقاس (N/A مش PASS)"
     exc, exc_bad = _exceptions(root)
     measured, low, unmeasured, exempt, containers = [], [], [], [], []
+    wrapped_ok = []
     used_exc = set()
     for p in files:
         t = _rd(p)
@@ -176,6 +196,7 @@ def check(root):
             val = _resolve(expr, tokens, space, fconsts)
             flat = " ".join(expr.split())
             hot = _interactive(t, m.start())
+            wrapped = _wrapped(t, m.start())
             key = (os.path.basename(p), flat)
             if val is not None and val < (TOUCH_FLOOR if hot else FLOOR):
                 if key in exc:
@@ -183,6 +204,8 @@ def check(root):
                     exempt.append("%s = %.0f" % (name, val))
                 elif not hot:
                     containers.append("%s = %.0f" % (name, val))
+                elif wrapped:
+                    wrapped_ok.append("%s = %.0f (فعّال ٤٨ بالغلاف)" % (name, val))
                 else:
                     low.append("%s = %.0f < %.0f (تفاعلي)" % (name, val, TOUCH_FLOOR))
             elif val is None:
