@@ -178,10 +178,16 @@ jobs:
             adb install -r app/build/outputs/apk/androidTest/ciTest/*.apk
             adb shell am instrument -w -e class com.zadmuslim.app2.MotionPerfTest \
               com.zadmuslim.app2.test/androidx.test.runner.AndroidJUnitRunner | tee instrument.txt
-            adb pull /sdcard/Android/data/$APP_ID/files/motion.tsv motion.tsv || true
-            echo "--- motion.tsv ---"; cat motion.tsv || echo "NO motion.tsv"
-            python3 tools/motion_publish.py motion.tsv --device | tee publish.txt || true
+            # جهاز ما قاسش = A7 مش مقيسة، وده مش نجاح: الملف لازم ينزل أو الرن يفشل.
+            if ! adb pull /sdcard/Android/data/$APP_ID/files/motion.tsv motion.tsv; then
+              echo "::error::NO motion.tsv على الجهاز — القياس مش حاصل، مش نجاح"
+              exit 1
+            fi
+            echo "--- motion.tsv ---"; cat motion.tsv
+            python3 tools/motion_publish.py motion.tsv --device | tee publish.txt
             echo "--- RESULTS/motion.json ---"; cat RESULTS/motion.json
+            # A7 بتقرا motion.json (كانت بتقرا perf.json بس) — والـratchet بيمسك أي تراجع.
+            python3 tools/apple8.py . --ratchet
       - name: Upload the rig output
         if: always()
         uses: actions/upload-artifact@v4
