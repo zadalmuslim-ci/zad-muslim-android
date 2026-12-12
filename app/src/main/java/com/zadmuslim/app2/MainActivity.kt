@@ -257,6 +257,14 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // 2026-12-12 (المحور ٣): عدّاد الإقلاعات أول سطر بعد super — قبل أى تحميل وقبل
+        // أى شغل ممكن يرمى. لو التطبيق مات بعد الزيادة وقبل رسم الرئيسية، العدّاد
+        // بيفضل مزوّد، وإقلاعين ورا بعض بيفتحوا وضع الأمان. التالف = صفر (ما نقفلش غلط).
+        Guard.safe("boot-count", Unit) {
+            BootCounter.attach(filesDir)
+            PeriodicCheck.attach(filesDir)
+            if (BootCounter.begin()) ErrLog.log("BOOTCNT", "safe mode: boot loop")
+        }
         // 2026-12-07: حاجز عام — استثناء غير ملتقط بيتسجل ويتبلع، فالتطبيق ما يقفلش من شاشة واحدة.
         // 2026-12-10: بقى معالج واحد بس في `SelfHeal` — بيسجّل، بيكتب أثر على القرص، وبيسلّم لـ`CrashGuard`.
         // قبل كده كان فيه اتنين متسلسلين (واحد هنا وواحد تحت)، فكل عطل كان بيتسجل مرتين وماكانش بيسيب أثر.
@@ -308,7 +316,22 @@ class MainActivity : ComponentActivity() {
                     if (SignatureGuard.blocked) SigBlockedScreen(onExit = { finish() })
                     else Column(Modifier.fillMaxSize()) {
                         // وضع القراءة فقط: شريط واضح فوق كل الشاشات وسببه من SafeMode.line().
-                        if (SafeMode.uiOn) SafeModeBar()
+                        // 2026-12-12: الإقلاع اكتمل لما الشاشة الرئيسية تتركّب فعلًا — مش لما
+                        // التحميل يخلص. الدالة دى اللى بتصفّر عدّاد الإقلاعات.
+                        LaunchedEffect(Data.ready.value, Data.loadFailed.value) {
+                            if (Data.ready.value && !Data.loadFailed.value) {
+                                BootCounter.done()
+                                // 2026-12-12 (المحور ٢): فحص دورى مخنوق ٢٤ ساعة على خيط خلفى.
+                                // مفيش مؤقت ومفيش WorkManager — الحدث هو فتح التطبيق ووصول الرئيسية.
+                                Thread {
+                                    Guard.safe("periodic", Unit) { PeriodicCheck.runIfDue(applicationContext) }
+                                }.start()
+                            }
+                        }
+                        // زرار الخروج من الوضع الآمن بيظهر بس لما السبب يكون حلقة إقلاعات.
+                        if (SafeMode.uiOn) SafeModeBar(
+                            onRetry = if (SafeMode.bootLoop) ({ BootCounter.retry(); recreate() }) else null,
+                        )
                         Box(Modifier.weight(1f)) {
                             if (Data.loadFailed.value) LoadFailedScreen(onRetry = { startLoad() })
                             else if (!Data.ready.value) androidx.compose.material3.Text("جارٍ التحميل…", Modifier.testTag("loading"))

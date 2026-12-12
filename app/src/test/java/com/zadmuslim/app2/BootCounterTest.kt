@@ -1,0 +1,114 @@
+package com.zadmuslim.app2
+
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import java.io.File
+import java.nio.file.Files
+
+/**
+ * المحور ٣ — عدّاد الإقلاعات: الدخول والخروج والتلف.
+ * الأرقام هنا كلها من الملفات اللى التست بيكتبها، مش من ثوابت الكود.
+ */
+class BootCounterTest {
+    private lateinit var dir: File
+    private lateinit var state: File
+
+    @Before fun setUp() {
+        dir = Files.createTempDirectory("bootcnt").toFile()
+        state = File(dir, "safemode.txt")
+        BootCounter.attach(dir)
+        SafeMode.forgetForTest()
+        SafeMode.attach(state)
+    }
+
+    @After fun tearDown() {
+        SafeMode.forgetForTest()
+        BootCounter.forgetForTest()
+        dir.deleteRecursively()
+    }
+
+    /** إقلاع وصل للـonCreate ومِتش الشاشة الرئيسية. */
+    private fun incomplete() { BootCounter.attach(dir); BootCounter.begin() }
+
+    /** إقلاع وصل للـonCreate ورسم الشاشة الرئيسية. */
+    private fun complete() { BootCounter.attach(dir); BootCounter.begin(); BootCounter.done() }
+
+    private fun raw(n: String) { File(dir, BootCounter.NAME).writeText(n) }
+
+    @Test fun twoIncompleteBootsEnterSafeMode() {
+        incomplete()
+        assertFalse("إقلاع واحد مش كفاية", SafeMode.on)
+        assertEquals("العدّاد بعد إقلاع واحد", 1, BootCounter.read())
+
+        incomplete()
+        assertTrue("إقلاعين ورا بعض من غير شاشة رئيسية ⇒ وضع آمن", SafeMode.on)
+        assertTrue("السبب لازم يبان للمستخدم", SafeMode.line().contains("BOOT_LOOP"))
+    }
+
+    @Test fun successfulBootClearsCounter() {
+        incomplete()
+        incomplete()
+        // المستخدم وصل للشاشة الرئيسية فى الوضع الآمن
+        BootCounter.done()
+        assertEquals("العدّاد بيتصفّر", 0, BootCounter.read())
+
+        // الإقلاع اللى بعده كامل
+        complete()
+        assertEquals(0, BootCounter.read())
+        assertFalse("إقلاع كامل ⇒ مفيش وضع آمن", SafeMode.on)
+    }
+
+    @Test fun counterStaysBumpedWhenBootDiesBeforeHome() {
+        incomplete()
+        // مفيش done() — كأن العملية ماتت
+        assertEquals("الزيادة بتفضل لو الإقلاع ما وصلش", 1, BootCounter.read())
+        incomplete()
+        assertEquals("والتانية بتكمّلها", 2, BootCounter.read())
+        assertTrue(SafeMode.on)
+    }
+
+    @Test fun corruptCounterCountsAsZero() {
+        raw("مش رقم")
+        File(dir, BootCounter.BAK).writeText("")
+        assertEquals("التالف = صفر", 0, BootCounter.read())
+        assertFalse("عدّاد تالف ما يقفلش التطبيق", BootCounter.begin())
+        assertFalse(SafeMode.on)
+        assertEquals("الإقلاع ده اتحسب واحد بس", 1, BootCounter.read())
+    }
+
+    @Test fun corruptPrimaryFallsBackToBackup() {
+        raw("تالف")
+        File(dir, BootCounter.BAK).writeText("2")
+        assertEquals("الاحتياطى بيتقرا", 2, BootCounter.read())
+        assertTrue("والعدّاد ٢ بيدخّل وضع آمن", BootCounter.begin())
+        assertTrue(SafeMode.on)
+    }
+
+    @Test fun noSecondEntryWhenSafeModeAlreadyOn() {
+        SafeMode.enter("BOOT_LOOP 2")
+        raw("2")
+        assertFalse("مفيش دخول تانى", BootCounter.begin())
+        assertEquals("ومفيش عدّ جديد", 0, BootCounter.read())
+        assertEquals("والسبب ما اتكررش", 1, SafeMode.reasons.size)
+    }
+
+    @Test fun retryButtonThenSuccessfulBootLeavesSafeMode() {
+        raw("2")
+        BootCounter.begin()
+        assertTrue(SafeMode.on)
+
+        BootCounter.retry()
+        assertFalse("الزرار بيطلع من الوضع الآمن", SafeMode.on)
+        assertEquals(0, BootCounter.read())
+        assertTrue("والسبب اتشال من الحالة المحفوظة", SafeMode.reasons.isEmpty())
+
+        complete()
+        assertEquals(0, BootCounter.read())
+        assertFalse(SafeMode.on)
+        assertTrue("مفيش سبب قديم رجع", SafeMode.reasons.isEmpty())
+    }
+}

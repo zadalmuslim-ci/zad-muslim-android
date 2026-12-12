@@ -66,6 +66,13 @@ object SafeMode {
 
     fun line() = "الوضع الآمن: التطبيق يعمل للقراءة فقط (${reasons.joinToString("، ")})."
 
+    /**
+     * 2026-12-12 (المحور ٣): الوضع الآمن اتفتح بسبب حلقة إقلاعات — هنا بس يظهر
+     * زرار «حاول التشغيل الكامل». لو السبب حاجة تانية (نص أساسى مش متحقق مثلًا)
+     * الزرار مش هينفع، فما بيظهرش.
+     */
+    val bootLoop: Boolean get() = reasons.any { it.startsWith("BOOT_LOOP") }
+
     private fun persist() {
         val f = file ?: return
         Guard.safe("safemode-write", Unit) { AtomicIo.writeText(f, SafeState.encode(reasons)) }

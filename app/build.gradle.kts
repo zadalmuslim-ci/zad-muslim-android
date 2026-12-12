@@ -406,7 +406,8 @@ android {
             .firstOrNull { p2 -> p2.isNotBlank() && File(p2).isFile }
             ?.let { p2 -> it.systemProperty("zad.corpus", File(p2).absolutePath) }
         } } }
-  androidResources { noCompress += listOf("pack", "manifest") }
+  // 2026-12-12: ملفات التكافؤ بيانات عشوائية — الضغط بيضيّع وقت بناء مقابل صفر.
+  androidResources { noCompress += listOf("pack", "manifest", "p8") }
   // rig/: منتج قياس الانتقالات (MotionPerfTest) تست أجهزة، فبيتحوّل لمصدر androidTest.
   // من غيره الملف كان قاعد في الشجرة ومش بيتنفّذ ولا بيتقاس.
   sourceSets.getByName("androidTest").java.srcDir(rootProject.file("rig"))

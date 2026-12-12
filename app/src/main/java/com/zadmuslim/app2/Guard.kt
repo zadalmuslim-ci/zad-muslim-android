@@ -329,8 +329,38 @@ object DataStore {
         "content1.js", "content2.js", "content3.js", "facts.json"
     )
 
+    /**
+     * 2026-12-12 (سلسلة الإصلاح الرباعية): الأصل جوّه الـAPK نفسه تالف ⇒ التكافؤ الجوّه
+     * الـAPK بيعيد بناء الأصل فى الذاكرة، والناتج بيتكتب على القرص ويتحقق بالبصمة الكاملة.
+     * `healStream` بيرجّع true بس لو sha256 الكاتب كله == البصمة — مش «الشريحة اتصلحت».
+     */
+    private fun healFromApkParity(name: String, want: String, size: Long): Boolean {
+        val p = assetOpen(Parity.apkParityPath(name)) ?: return false
+        val f = File(dir, name)
+        val parent = f.parentFile ?: run { p.close(); return false }
+        parent.mkdirs()
+        val prefix = (if (f.name.length >= 2) f.name else f.name + "_") + "."
+        val tmp = try { File.createTempFile(prefix, ".heal", parent) } catch (e: Throwable) { p.close(); return false }
+        val ok = try {
+            java.io.FileOutputStream(tmp).use { out ->
+                Parity.healStream({ assetOpen(name) ?: throw java.io.IOException("no asset") }, p, want, out)
+            }
+        } catch (e: Throwable) {
+            ErrLog.log("ERR", "apk-parity " + name + " " + e.javaClass.simpleName); false
+        } finally { p.close() }
+        if (!ok) { tmp.delete(); return false }
+        return try {
+            java.nio.file.Files.move(tmp.toPath(), f.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            ErrLog.log("HEAL", "HEALED_FROM=apk_parity " + name)
+            true
+        } catch (e: Throwable) { tmp.delete(); false }
+    }
+
     private fun restoreStreaming(name: String, want: String, size: Long): Int {
-        val s = assetOpen(name) ?: return if (Parity.heal(dir, name, File(dir, name), want, size)) 0 else 1
+        val s = assetOpen(name) ?: run {
+            if (Parity.heal(dir, name, File(dir, name), want, size)) { ErrLog.log("HEAL", "HEALED_FROM=disk_parity " + name); return 0 }
+            return 1
+        }
         val f = File(dir, name)
         val parent = f.parentFile ?: return 3
         parent.mkdirs()
@@ -359,14 +389,19 @@ object DataStore {
             }
             if (total != size) {
                 tmp.delete()
-                // المحور ١: الأصل غلط ⇒ جرّب التكافؤ قبل ما نعلن فشل.
-                return if (Parity.heal(dir, name, f, want, size)) 0 else 2
+                // المحور ١ + ٢: الأصل غلط ⇒ تكافؤ الـAPK يعيد بناء الأصل، وبعده تكافؤ القرص.
+                if (healFromApkParity(name, want, size)) return 0
+                if (Parity.heal(dir, name, f, want, size)) { ErrLog.log("HEAL", "HEALED_FROM=disk_parity " + name); return 0 }
+                return 2
             }
             if (hexOf(md.digest()) != want) {
                 tmp.delete()
-                return if (Parity.heal(dir, name, f, want, size)) 0 else 2
+                if (healFromApkParity(name, want, size)) return 0
+                if (Parity.heal(dir, name, f, want, size)) { ErrLog.log("HEAL", "HEALED_FROM=disk_parity " + name); return 0 }
+                return 2
             }
             java.nio.file.Files.move(tmp.toPath(), f.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            ErrLog.log("HEAL", "HEALED_FROM=apk_original " + name)
             return 0
         } catch (e: Throwable) { tmp.delete(); ErrLog.log("ERR", "restore " + name + " " + e.javaClass.simpleName); return 3 }
     }
@@ -510,7 +545,19 @@ object SelfCheck {
         else -> null
     }
 
-    fun run(cycles: Int = 30, ctx: android.content.Context? = null): Result {
+    /**
+     * خطّافات للمحرّكات اللى بتشغّل الفحص: تقدّم كل دورة · إصلاح · فشل · إيقاف.
+     * 2026-12-12 (المحور ٢ + زر «الإصلاح المعزّز»): `RepairPass` محتاج يعرف الدورة والملف
+     * اللى اتصلح والإيقاف — من غير ما يكرر أى فحص موجود هنا.
+     */
+    class Hooks(
+        val onCycle: ((Int) -> Unit)? = null,
+        val onRepair: ((String, Int) -> Unit)? = null,
+        val onIssue: ((String, Int) -> Unit)? = null,
+        val stop: (() -> Boolean)? = null,
+    )
+
+    fun run(cycles: Int = 30, ctx: android.content.Context? = null, hooks: Hooks? = null): Result {
         val t0 = System.nanoTime(); var checks = 0; var failed = 0; var passed = 0; var contentFails = 0; var envChecks = 0; var selfChecks = 0; var repairedNow = 0
         val fails = ArrayList<String>()
         val byName = HashMap<String, Int>(); val failedByName = HashMap<String, Int>()
@@ -521,25 +568,43 @@ object SelfCheck {
         // The self check measures what this tree ships: the sealed names are pinned but absent here, and counting
         // them would report 12 permanent failures on every run.
         val shipped = Integrity.FILES.filterKeys { it !in Integrity.EXPECTED_MISSING }
+<<<<<<< ours
         // 2026-12-12 (عيب مقيس): الحزم (*.pack) بتتقرا من مكانها في الـAPK ومابينسخهاش على الجهاز
         // (قرار 2026-12-11 في DataStore.init، توفير 95.9 ميجا). الفحص كان بيبصمها من filesDir وهي مش
         // موجودة هناك، فتفشل كلها في أول فحص، وبعدها repairOne ينسخ ~56 ميجا في مساحة المستخدم. بقت برّه
         // حلقة القرص: بتتحقق في مكانها (pack_open + مانيفست الحزمة) وبتتعدّ في سطرها في التقرير.
         val packNames = shipped.keys.filter { it.endsWith(".pack") }
         val diskNames = shipped.keys.filter { !it.endsWith(".pack") }
+=======
+        // 2026-12-12: اللى اتصلح بيتعاد بصمته كل دورة (الشريحة الدوّارة ممكن ما تشملهوش)،
+        // واللى فشل إصلاحه بيتشال من الدورات الجاية — فشل واحد ما يتكررش ١٥٠ مرة.
+        val repairedNames = LinkedHashSet<String>()
+        val deadNames = HashSet<String>()
+>>>>>>> theirs
         for (c in 0 until cycles) {
+            if (hooks?.stop?.invoke() == true) break
             val before = contentFails
             // One full hash on the first cycle, then a rotating slice each cycle: the same coverage over 30 cycles at
             // ~1/15 of the cost. 37 files x 30 cycles = 1,110 full hashes was the biggest battery cost on a real phone.
             val allNames = diskNames
             val slice = ((allNames.size + cycles - 1) / cycles).coerceAtLeast(1)
-            val names = if (c == 0) allNames else (0 until slice).map { allNames[(c * slice + it) % allNames.size] }
+            val live = allNames.filter { it !in deadNames }
+            val names = ArrayList<String>()
+            if (live.isNotEmpty()) {
+                if (c == 0) names.addAll(live)
+                else for (i in 0 until slice) names.add(live[(c * slice + i) % live.size])
+            }
+            for (r in repairedNames) if (r !in names) names.add(r)
             for (name in names) { val exp = shipped.getValue(name); val f = java.io.File(DataStore.dir, name)
                 val ok = Guard.safe("sc:sha:$name", false) { SafeRead.sha256(f) == exp.first }
                 chk("sha:$name", ok)
                 // 2026-12-11 (V115b): العيب اللي الفحص بيشوفه بيتصلّح هنا. قبل كده كان بيسجّل «فاشل» ويسيبه
                 // على القرص لحد إعادة التثبيت، والرقم على الشاشة يقول للمستخدم إن فيه عطل وما فيش حاجة بتعمله.
-                if (!ok && Guard.safe("sc:fix:$name", false) { DataStore.repairOne(name, exp) }) repairedNow++
+                if (!ok) {
+                    val fixed = Guard.safe("sc:fix:$name", false) { DataStore.repairOne(name, exp) }
+                    if (fixed) { repairedNow++; repairedNames.add(name); hooks?.onRepair?.invoke(name, c) }
+                    else { deadNames.add(name); hooks?.onIssue?.invoke(name, c) }
+                }
             }
             chk("crypto_roundtrip", Guard.safe("sc:crypto_roundtrip", false) { val p = "check$c".toByteArray(); (KeyHolder.keys.decrypt(KeyHolder.keys.encrypt(p)) ?: ByteArray(0)).contentEquals(p) })
             chk("keys_readonly", !KeyHolder.readOnly)
@@ -610,6 +675,7 @@ object SelfCheck {
                 for (i in SecurityAudit.run(ctx)) chk(i.name, i.ok)
                 for (i in BatteryAudit.run(ctx)) chk(i.name, i.ok)
             }
+            hooks?.onCycle?.invoke(c)
             if (contentFails == before) passed++
         }
         val out = Result(cycles, passed, checks, failed, (System.nanoTime() - t0) / 1_000_000, fails, byName, failedByName, contentFails, envChecks, selfChecks, repairedNow, packNames.size)

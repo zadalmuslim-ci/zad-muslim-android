@@ -1,3 +1,4 @@
+<<<<<<< ours
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
@@ -96,5 +97,81 @@ object RepairPass {
                 " inPlace=" + r.inPlace + " ms=" + r.ms,
         )
         return r
+=======
+package com.zadmuslim.app2
+
+import android.content.Context
+
+/**
+ * محرّك «الإصلاح المعزّز» — 2026-12-12.
+ *
+ * **مش بيكرر أى فحص.** المحرك الحقيقى هو `SelfCheck.run` الموجود (بيدوّر على ٧٩٤ ملف مشحون،
+ * بيبصم شريحة دوّارة كل دورة، بيفتح الحزم، بيعدّ المحتوى، بيحسب المواقيت، وبيصلّح اللى بيفشل).
+ * `RepairPass` بيضيف بس: التقدّم · الإيقاف · تقرير بالدورات · القياس.
+ *
+ * **معنى الـ١٥٠ دورة (لازم يتكتب جنب الرقم، ما يتكتبش لوحده):**
+ * الدورة ٠ مسح كامل، والدورات ١..١٤٩ إعادة تحقق على **شرائح بيانات مختلفة** ومدخلات مختلفة
+ * (تاريخ المواقيت · محمول التشفير) — قيمتها كشف عطل عابر وإعادة تحقق بعد الإصلاح، **مش ١٤٩ اكتشاف جديد**.
+ */
+object RepairPass {
+    class Progress(val cycle: Int, val total: Int, val repaired: Int, val elapsedMs: Long, val lastIssue: String?)
+
+    class Report(
+        val requested: Int,
+        val done: Int,
+        val checks: Int,
+        val failed: Int,
+        val ms: Long,
+        val repaired: List<String>,
+        val unfixable: List<String>,
+        val measured: String,
+    )
+
+    fun run(
+        cycles: Int = 150,
+        ctx: Context?,
+        onProgress: ((Progress) -> Unit)? = null,
+        isCancelled: () -> Boolean = { false },
+    ): Report {
+        val t0 = System.nanoTime()
+        val repaired = ArrayList<String>()
+        val unfixable = ArrayList<String>()
+        var lastIssue: String? = null
+        var lastCycle = -1
+
+        val hooks = SelfCheck.Hooks(
+            onCycle = { c ->
+                lastCycle = c
+                onProgress?.invoke(
+                    Progress(c + 1, cycles, repaired.size, (System.nanoTime() - t0) / 1_000_000, lastIssue)
+                )
+            },
+            onRepair = { name, c -> repaired.add(name + "@" + (c + 1)) },
+            onIssue = { name, c ->
+                if (unfixable.size < 200) unfixable.add(name + "@" + (c + 1))
+                lastIssue = name
+            },
+            stop = isCancelled,
+        )
+
+        val r = Guard.safe("repair-pass", null) { SelfCheck.run(cycles, ctx, hooks) }
+        val ms = (System.nanoTime() - t0) / 1_000_000
+        // البايتات = مجموع أحجام الملفات المشحونة اللى الدورة ٠ بصمتها كلها (مقيس من البصمات، مش تقدير).
+        val bytes = Integrity.FILES.filterKeys { it !in Integrity.EXPECTED_MISSING }.values.sumOf { it.second }
+        // `covered_bytes` مش `bytes`: ده مجموع أحجام الملفات اللى الدورة ٠ بصمتها، مش بايتات مقروءة فعلًا.
+        val measured = "REPAIR_MEASURED cycles=" + (lastCycle + 1) + " files=" + (r?.checks ?: 0)
+            + " covered_bytes=" + bytes + " ms=" + ms + " repaired=" + repaired.size + " failed=" + unfixable.size
+        ErrLog.log("REPAIR", measured)
+        return Report(
+            requested = cycles,
+            done = lastCycle + 1,
+            checks = r?.checks ?: 0,
+            failed = r?.failed ?: 0,
+            ms = ms,
+            repaired = repaired,
+            unfixable = unfixable,
+            measured = measured,
+        )
+>>>>>>> theirs
     }
 }
