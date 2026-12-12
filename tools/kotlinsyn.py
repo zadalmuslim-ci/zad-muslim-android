@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""kotlinsyn — فحص تركيبي لملفات كوتلن. **مش ترجمة، ومش بديل عن مترجم.**
+"""kotlinsyn — **فحص صياغة** لملفات كوتلن. **مش ترجمة، ومش بديل عن مترجم.**
+
+⚠️ اللي بيقيسه: صياغة · أقواس · علامات اقتباس · تعليقات مفتوحة · معامل في أول سطر · أرقام عربية في الكود.
+⚠️ اللي **مابيقيسهوش**: مرجع مش موجود · نوع غلط · اسم پارامتر غلط · `when` ناقص · استيراد · توقيع.
+⇒ **`broken=0` معناها: مفيش خطأ صياغة — مش: الملف بيترجم.** أداة بتطمّن أكتر من اللي بتقيس أخطر من أداة غايبة.
 
 ليه موجود: عطلين وقّفوا الشجرة في نفس اليوم، والاتنين من نوع واحد — ملف كوتلن **مش بيترجم**
 والكاتب ماكانش عنده مترجم:
@@ -160,8 +164,21 @@ def git_files(tree):
     return [f for f in out.stdout.splitlines() if f.endswith(".kt")]
 
 
+def worktree_files(tree):
+    """كل .kt في الشجرة — **مش بس المتتبَّع**. الملف الجديد في پاتش لسه مش متتبَّع،
+    و`git ls-files` مابيشوفوش: أداة بتقول «0 مكسور» وهي ماشافتش الملف = تطمين كذّاب."""
+    out = []
+    for dirpath, dirnames, filenames in os.walk(tree):
+        dirnames[:] = [d for d in dirnames if d not in (".git", "build", ".gradle", ".idea")]
+        for f in filenames:
+            if f.endswith(".kt"):
+                out.append(os.path.relpath(os.path.join(dirpath, f), tree))
+    return sorted(out)
+
+
 def run_check(tree, files=None):
-    paths = files if files else git_files(tree)
+    tracked = set(git_files(tree)) if not files else set()
+    paths = files if files else worktree_files(tree)
     broken = 0
     for rel in paths:
         p = rel if os.path.isabs(rel) else os.path.join(tree, rel)
@@ -175,7 +192,10 @@ def run_check(tree, files=None):
             broken += 1
             for kind, ln, msg in probs[:6]:
                 print("FAIL %s:%d [%s] %s" % (rel, ln, kind, msg))
-    print("KOTLINSYN files=%d broken=%d" % (len(paths), broken))
+    _un = [p for p in paths if tracked and p not in tracked]
+    print("# ملاحظة: فحص صياغة فقط — مش مرجع ولا نوع ولا استيراد. broken=0 تعني «مفيش خطأ صياغة».")
+    print("KOTLINSYN files=%d broken=%d tracked=%d untracked=%d%s" % (
+        len(paths), broken, len(tracked), len(_un), (" [" + ", ".join(_un[:5]) + "]") if _un else ""))
     return 0 if broken == 0 else 2
 
 

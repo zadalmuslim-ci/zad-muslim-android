@@ -126,6 +126,43 @@ def _caps(root):
     return caps
 
 
+def _manifest_shas(root):
+    """basename → sha256 من content_manifest.txt. البصمة محسوبة أصلًا، فالكاش بلا حساب إضافي."""
+    p = os.path.join(root, "app/src/main/assets/content_manifest.txt")
+    if not os.path.isfile(p):
+        return {}
+    out = {}
+    try:
+        for line in open(p, encoding="utf-8"):
+            f = line.split()
+            if len(f) == 2 and len(f[0]) == 64:
+                out[os.path.basename(f[1])] = f[0]
+    except OSError:
+        return {}
+    return out
+
+
+def _cache_path(root):
+    return os.path.join(root, "tools", ".g137_cache.json")
+
+
+def _cache_get(root):
+    p = _cache_path(root)
+    if not os.path.isfile(p):
+        return {}
+    try:
+        return json.load(open(p, encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def _cache_put(root, data):
+    try:
+        json.dump(data, open(_cache_path(root), "w", encoding="utf-8"), ensure_ascii=False, sort_keys=True)
+    except OSError:
+        pass
+
+
 def main(root="."):
     d = os.path.join(root, DIR)
     if not os.path.isdir(d):
@@ -136,18 +173,40 @@ def main(root="."):
     js_p = os.path.join(root, "app/src/main/assets/oi_index.js")
     js_idx = rd_text(js_p) if os.path.isfile(js_p) else None
     bad, checked, noidx, short = [], 0, [], []
+    # 2026-12-12: كاش بمفتاح sha256 من المانيفست (مش mtime — النسخ بيعيد كتابة الملفات).
+    # المفتاح = (sha الجزء, sha الفهرس) ⇒ الأعداد بتتعاد استخدامها بلا فك ضغط. G137_CACHE=1 يفعّله.
+    _use = os.environ.get("G137_CACHE") == "1"
+    _shas = _manifest_shas(root) if _use else {}
+    _c = _cache_get(root) if _use else {}
+    _c2 = dict(_c) if _use else {}
     for p in parts:
         m = re.match(r"^(.*?)(\d{2})$", p) or re.match(r"^(.*?)(\d+)$", p)
         if not m:
             continue
         base, num = m.group(1), int(m.group(2))
         ip = os.path.join(d, base + "_idx.lzma")
+        _k = p + ".lzma"
+        _ks = (_shas.get(_k), _shas.get(base + "_idx.lzma"))
+        if _use and _ks[0] and _c.get(_k, {}).get("sha") == _ks[0] and _c.get(_k, {}).get("idx_sha") == _ks[1]:
+            _e = _c[_k]
+            _np, _ni = _e.get("n_part"), _e.get("n_idx")
+            if _np is None or _ni is None:
+                pass  # كاش ناقص ⇒ نفكّ عادي
+            else:
+                checked += 1
+                _out = max(0, _ni - _np)
+                if _out:
+                    bad.append((p, _np, _ni, _out))
+                elif _ni < _np:
+                    short.append((p, _np, _ni, _np - _ni))
+                continue
         part_txt = _load(os.path.join(d, p + ".lzma"))
         if not part_txt:
             bad.append((p, 0, 0, 0))   # جزء مقصوص/مش مقروء = مدخل مش مقيس، والبواية تحمر
             continue
         key = base + str(num)
         n_part = _json_len(part_txt, 'DB.oi["%s"]=' % key)
+        _nidx_final = None
         n_idx = None
         if os.path.isfile(ip):
             n_idx = _idx_secs(_load(ip), base, num)
@@ -156,6 +215,8 @@ def main(root="."):
         if n_part is None or n_idx is None:
             noidx.append(p)
             continue
+        if _use and _ks[0]:
+            _c2[_k] = {"sha": _ks[0], "idx_sha": _ks[1], "n_part": n_part, "n_idx": n_idx}
         checked += 1
         # الحكم: كل تسمية في الفهرس لازم تشاور على قسم موجود. التطبيق بينطّ بالترتيب،
         # فالتسمية رقم i بتشاور على القسم i — أي i >= عدد الأقسام = قفزة على لا شيء.
@@ -164,6 +225,8 @@ def main(root="."):
             bad.append((p, n_part, n_idx, out))
         elif n_idx < n_part:
             short.append((p, n_part, n_idx, n_part - n_idx))
+    if _use:
+        _cache_put(root, _c2)
     caps = _caps(root)
     measured = {"out_of_range": sum(b[3] for b in bad), "untitled": sum(s2[3] for s2 in short),
                 "noindex": len(noidx)}
