@@ -209,11 +209,23 @@ class SelfRepairTest {
         } finally { d.setWritable(true); d.listFiles()!!.forEach { it.setWritable(true) }; DataStore.init(ctx) }
     }
 
-    @Test fun unrecoverableFileShowsOneSimpleLineAndAppKeepsWorking() {
+    /**
+     * 2026-12-12: السلوك اتغيّر، والتست بيتحدّث معاه — مش بيتشال.
+     * قبل: أصل مخالف لبصمته ⇒ `unrecoverable` ⇒ «تعذّر إصلاح ١ ملف… أعد تثبيت التطبيق» (وإعادة التثبيت
+     * مش بتحلّه لأن الـAPK نفسه فيه الأصل الغلط — حلقة مستحيلة).
+     * بعد (پاتش `repair-source-fallback`): الأصل بيتفرّع تلاتة — أساسي ⇒ `essentialBad` + `SafeMode.enter` ·
+     * مخالف وعادي ⇒ `pinMismatch` ويُقرأ من الأصل · مش موجود ⇒ `sourceMissing` ويُقرأ من النسخة.
+     * `unrecoverable` مابقاش بيتملى في الحالتين. و`asma.js` أساسي، فالمسار هنا هو الوضع الآمن.
+     */
+    @Test fun essentialSourceMismatchEntersSafeModeWithoutReinstallLine() {
         val bad = Integrity.FILES.toMutableMap(); val e = bad["asma.js"]!!; bad["asma.js"] = Pair("0".repeat(64), e.second)
         val r = DataStore.init(ctx, bad)
-        assertEquals(listOf("asma.js"), r.unrecoverable)
-        val line = DataStore.userLine()!!; assertTrue(line.contains("1")); assertFalse(line.contains("Exception")); assertFalse(line.contains("at "))
+        assertEquals(listOf("asma.js"), r.essentialBad)
+        assertEquals(emptyList<String>(), r.unrecoverable)
+        val line = DataStore.userLine()!!
+        assertTrue("السطر لازم يقول وضع آمن: $line", line.contains("آمن"))
+        assertFalse("«أعد تثبيت» ممنوع في أي فرع: $line", line.contains("أعد تثبيت"))
+        assertFalse(line.contains("Exception")); assertFalse(line.contains("at "))
         DataStore.init(ctx)
         val firstV3 = EmergencyV3.displayed(EmergencyV3.parse(DataStore.txtG("emergency_v3.json") ?: "")).first()
         openHome("emergency"); rule.onNodeWithText(firstV3.number, substring = true).assertExists()

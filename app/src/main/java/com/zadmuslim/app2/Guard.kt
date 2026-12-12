@@ -141,12 +141,12 @@ object Perf {
  *  Files that are not in the list are isolated and removed (name and sha logged). If the copy cannot be written the file is served from the APK original;
  *  if even the original does not match, the file is reported as unrecoverable. */
 object DataStore {
-    class Report(val checked: Int, val restored: List<String>, val servedFromOriginal: List<String>, val unrecoverable: List<String>, val isolated: List<String> = emptyList(), val hashed: Int = 0, val packHash: Map<String, String> = emptyMap(), val deferred: List<String> = emptyList(), /** Read in place from the APK, never copied into filesDir: the packs (2026-12-11). */ val inApk: List<String> = emptyList(), val skippedDirs: List<String> = emptyList())
+    class Report(val checked: Int, val restored: List<String>, val servedFromOriginal: List<String>, val unrecoverable: List<String>, val pinMismatch: List<String>, val sourceMissing: List<String>, val essentialBad: List<String>, val isolated: List<String> = emptyList(), val hashed: Int = 0, val packHash: Map<String, String> = emptyMap(), val deferred: List<String> = emptyList(), /** Read in place from the APK, never copied into filesDir: the packs (2026-12-11). */ val inApk: List<String> = emptyList(), val skippedDirs: List<String> = emptyList())
     lateinit var dir: File
     /** lateinit `isInitialized` can only be read inside the declaring object, so expose it as a function (V89 compile fix). */
     fun isReady(): Boolean = this::dir.isInitialized
     private var assetsRef: android.content.res.AssetManager? = null
-    var report = Report(0, emptyList(), emptyList(), emptyList())
+    var report = Report(0, emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList())
     private val keep = setOf("derived_pages.idx", "data.sums", "quarantine") + PackNames.manifestKeepNames()
     /** True once a full pass finished. Rotation starts loadAll() again while the first pass may still be running;
      *  two passes wrote data.sums with different exclusion sets and the result depended on which finished last (V56). */
@@ -160,6 +160,7 @@ object DataStore {
         verifiedNow.clear()   // كل تمريرة إصلاح تعيد التحقق من أول وجديد
         ErrLog.file = File(ctx.filesDir, "errors.log"); assetsRef = ctx.assets
         val restored = ArrayList<String>(); val served = ArrayList<String>(); val bad = ArrayList<String>(); val isolated = ArrayList<String>(); var hashed = 0
+        val pinMismatch = ArrayList<String>(); val sourceMissing = ArrayList<String>(); val essentialBad = ArrayList<String>()
         val inApk = ArrayList<String>()
         val packHash = LinkedHashMap<String, String>(); val t0 = System.nanoTime()
         for (f in dir.listFiles() ?: emptyArray()) if (f.name.endsWith(".pack") && f.name !in files) { val legacy = f.delete(); ErrLog.log("V89", "legacy pack copy ${f.name} removed=$legacy") }
@@ -209,15 +210,25 @@ object DataStore {
                 1, 2 -> {
                     // 2026-12-06: بصمة على ملف بييجي في حزمة المحتوى مش في الشجرة = «مؤجل»، مش «تالف».
                     // V90 بيستثنيهم من `shipped` أصلًا؛ الفرع ده شبكة أمان لو اسم اتضاف للـDEFERRED قبل V90.
-                    if (name in ContentBundle.DEFERRED) { ErrLog.log("DEFERRED", "$name ships in the content bundle (" + ContentBundle.REASON + "), not in this tree"); continue }
-                    bad.add(name); ErrLog.log("FATAL", "$name: bad copy and the original does not match either")
+                    if (name in ContentBundle.DEFERRED) { ErrLog.log("DEFERRED", "$name ships in the content bundle (" + ContentBundle.DEFERRED.joinToString() + ")") }
+                    else if (name in ESSENTIAL) {
+                        essentialBad.add(name)
+                        SafeMode.enter("ESSENTIAL_PIN_MISMATCH " + name)
+                        ErrLog.log("PIN_MISMATCH", "$name: أصل أساسي مخالف لبصمة النسخة — وضع آمن، مفيش قراءة")
+                    } else if (res == 2) {
+                        served.add(name); pinMismatch.add(name)
+                        ErrLog.log("PIN_MISMATCH", "$name: بصمة الأصل مخالفة — يُقرأ من الأصل، والميزة تبان ناقصة")
+                    } else {
+                        sourceMissing.add(name)
+                        ErrLog.log("SOURCE_MISSING", "$name: الأصل مش موجود في الـAPK — يُقرأ من النسخة على القرص")
+                    }
                 }
                 else -> { served.add(name); ErrLog.log("REPAIR", "could not write $name, serving it from the original") }
             }
         }
-        Guard.safe("sums", Unit) { HmacManifest.save(File(dir, "data.sums"), shipped.keys.filter { it !in bad && it !in served }.associateWith { n -> val f = File(dir, n); HmacManifest.Entry(f.length(), f.lastModified(), (shipped[n]?.first ?: "")) }) }
+        Guard.safe("sums", Unit) { HmacManifest.save(File(dir, "data.sums"), shipped.keys.filter { it !in bad && (it !in served || (File(dir, it).isFile && File(dir, it).length() == Integrity.FILES[it]?.second)) }.associateWith { n -> val f = File(dir, n); HmacManifest.Entry(f.length(), f.lastModified(), (shipped[n]?.first ?: "")) }) }
         for ((n, h) in packHash) ErrLog.log("PACKS", "verified $n sha=${h.take(12)} in ${(System.nanoTime() - t0) / 1_000_000}ms")
-        report = Report(shipped.size, restored, served, bad, isolated, hashed, packHash, deferred, inApk, skippedDirs); inited = true; return report
+        report = Report(shipped.size, restored, served, bad, pinMismatch, sourceMissing, essentialBad, isolated, hashed, packHash, deferred, inApk, skippedDirs); inited = true; return report
     }
     /**
      * 2026-12-11 (V115): الفحص العميق له مُنادٍ مسمّى. الفحص الخفيف بيثق في الحجم والوقت من كاش موقّع بـHMAC،
@@ -282,6 +293,34 @@ object DataStore {
      * one 64 KB buffer. The temp file keeps the atomic publish and the fsync, so a killed process cannot leave a
      * half-written data file behind.
      */
+    /**
+     * 2026-12-12 (قرار main ٤ + تقسيم المحتوى): أي ملف أصله جوه الـAPK ممنوع يوصّل شاشة «أعد
+     * تثبيت التطبيق» — إعادة التثبيت بتجيب نفس الأصل الغلط.
+     *
+     * التقسيم: المحتوى **الأساسي** لا يُقرأ غير متحقَّق. المستخدم مش هيقدر يفرّق بين نص صحيح
+     * ونص متغيّر بحرف، وفي تطبيق قرآن حرف واحد غلط أخطر من التطبيق واقف. غير الأساسي يشتغل
+     * من الأصل مع سطر هادي، والميزة المتأثرة تبان ناقصة.
+     *
+     * القاعدة: لو المستخدم مش هيقدر يكتشف الغلط بنفسه ⇒ ما تشغّلوش. لو هيقدر ⇒ اشتغل وقول.
+     */
+    /**
+     * ملف أساسي = أي ملف نصه بيوصل للمستخدم كلامًا شرعيًا (قرآن · تفسير · حديث · أسماء ·
+     * أذكار · أدعية). القاعدة: **لو المستخدم مش هيقدر يكتشف الغلط بنفسه، ما يتشغّلش.**
+     * ملفات التنقّل والفهرسة والأصوات والإعدادات مش أساسية لأن الغلط فيها بيبان.
+     */
+    val ESSENTIAL: Set<String> = setOf(
+        // قرآن ومصحف
+        "quran.js", "pages.js", "quran_pages.json", "mushaf_pages.pack",
+        // حديث
+        "had_arbaeen.js", "riyad.js", "HADITH_CODE_MAP.tsv",
+        // تفسير وكتب (المتن + الكتالوج اللي بيربط الآية بتفسيرها)
+        "oi_new6.pack", "fatawa_plain.pack", "oi_books.json",
+        // أسماء وأذكار وأدعية
+        "asma.js", "azkar.js", "adhkar_hisn61.json", "dua_jami107.js", "basmala.txt",
+        // قصص الأنبياء وحقائق إسلامية بمصادرها
+        "content1.js", "content2.js", "content3.js", "facts.json"
+    )
+
     private fun restoreStreaming(name: String, want: String, size: Long): Int {
         val s = assetOpen(name) ?: return 1
         val f = File(dir, name)
@@ -378,6 +417,8 @@ object DataStore {
 
     fun userLine(): String? = when {
         SafeMode.on -> SafeMode.line()
+        report.essentialBad.isNotEmpty() -> "محتوى أساسي مش مطابق لبصمة النسخة (${report.essentialBad.size}): التطبيق فتح بوضع آمن، ومفيش قراءة منه"
+        report.pinMismatch.isNotEmpty() || report.sourceMissing.isNotEmpty() -> "${report.pinMismatch.size + report.sourceMissing.size} ملف مش مطابق لبصمة النسخة — التطبيق شغال، والميزة المتأثرة ناقصة. شوف فحص شامل"
         report.unrecoverable.isNotEmpty() -> "تعذّر إصلاح ${report.unrecoverable.size} ملف بيانات، وسيعمل التطبيق بباقي الملفات. أعد تثبيت التطبيق."
         report.restored.isNotEmpty() -> "أُصلح ${report.restored.size} ملف بيانات تلقائيًا من النسخة الأصلية."
         report.servedFromOriginal.isNotEmpty() -> "تعذّر الكتابة في مساحة التطبيق، تُقرأ ${report.servedFromOriginal.size} ملفات من النسخة الأصلية."
@@ -481,6 +522,7 @@ object SelfCheck {
             chk("crypto_roundtrip", Guard.safe("sc:crypto_roundtrip", false) { val p = "check$c".toByteArray(); (KeyHolder.keys.decrypt(KeyHolder.keys.encrypt(p)) ?: ByteArray(0)).contentEquals(p) })
             chk("keys_readonly", !KeyHolder.readOnly)
             chk("not_safe_mode", !SafeMode.on)
+            chk("pin_mismatch", report.pinMismatch.isEmpty() && report.sourceMissing.isEmpty() && report.essentialBad.isEmpty())
             /* الحزم ملفات ثنائية: قراءتها كنص JSON تفشل دايمًا (schema:zadlib_apk.pack). تُفحص بأنها مفتوحة
                وبصمتها مطابقة (sha:$name فوق)، والـJSON يُفحص للملفات النصية وحده. */
             if (c == 0) for ((name, _) in shipped) {
