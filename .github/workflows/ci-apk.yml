@@ -87,6 +87,31 @@ jobs:
             --to-pin "$CI_CERT_SHA" \
             --out app/src/ciTest/assets/keys.bin
 
+      # 2026-12-12 (الأب): البحث ميت في الـAPK اللي بيتشحن. السبب: `oi_search.idx.gz` مش في الشجرة،
+      # و`search-index.yml` بينسخه وقت رنه وبيرميه. الـworkflow اللي بيبني الـAPK عمره ما بناه.
+      # الفهرس بيتبني هنا قبل التجميع، وبوابة على الـAPK نفسه بعد التغليف (لأن التغليف مكان الضياع).
+      - name: kotlinc (for the index builder)
+        run: |
+          set -euo pipefail
+          curl -sSL -o /tmp/kotlin.zip https://github.com/JetBrains/kotlin/releases/download/v2.0.21/kotlin-compiler-2.0.21.zip
+          unzip -q /tmp/kotlin.zip -d /opt
+          echo "/opt/kotlinc/bin" >> $GITHUB_PATH
+
+      - name: Build the search index into assets (the shipped APK must carry it)
+        run: |
+          set -euo pipefail
+          python3 tools/search_index_build.py --tree . \
+            --keys app/src/main/assets/zsi_keys.tsv \
+            --work build/search_index
+          cp build/search_index/oi_search.idx.gz app/src/main/assets/oi_search.idx.gz
+          ls -l app/src/main/assets/oi_search.idx.gz
+
+      - name: Gate SEARCH-INDEX-PRESENT (before assemble)
+        run: |
+          set -euo pipefail
+          test -s app/src/main/assets/oi_search.idx.gz || {
+            echo "::error::assets/oi_search.idx.gz مش موجود — البحث هيموت في الـAPK"; exit 1; }
+
       - name: Build the ciTest APK
         run: |
           set -euo pipefail
@@ -121,6 +146,17 @@ jobs:
           test -s /tmp/with-audio.apk
           cp /tmp/with-audio.apk "out/zad-ciTest-${GITHUB_SHA::7}.apk"
           ls -l out/
+
+      - name: Gate SEARCH-INDEX-IN-APK (packaging is where it can still vanish)
+        # 2026-12-12: أي فحص قبل `assemble` ممكن يعدّي والملف يضيع في التغليف. الفحص على الملف النهائي.
+        run: |
+          set -euo pipefail
+          APK="out/zad-ciTest-${GITHUB_SHA::7}.apk"
+          test -s "$APK"
+          sz=$(unzip -l "$APK" | awk '/assets\/oi_search.idx.gz/{print $1}')
+          echo "SEARCH_INDEX_IN_APK=${sz:-missing}"
+          test -n "${sz:-}" || { echo "::error::assets/oi_search.idx.gz مش جوه الـAPK"; exit 1; }
+          test "$sz" -gt 1000000 || { echo "::error::الفهرس في الـAPK $sz بايت — مش فهرس حقيقي"; exit 1; }
 
       # الرفع قبل الهجوم وبـ always(): الحزمة المبنية لازم تفضل موجودة حتى لو بوابة الهجوم حمّرّت،
       # عشان الملف يتنزّل ويتقاس. الهجوم بوابة على نفس الملف، مش شرط لوجوده.
