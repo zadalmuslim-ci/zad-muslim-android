@@ -7162,7 +7162,7 @@ GATES.append(("G141", "كتالوج السمات واحد (SPEC + EXTRA) ومف�
 # وكل رن عليها كان بيقيس حاجة مش موجودة. علامة تعارض = الشجرة مش مبنية، مش تحذير.
 def _g142(root):
     import subprocess as _sp
-    tool = os.path.join(here, "gate_no_conflict_markers.py")
+    tool = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gate_no_conflict_markers.py")
     if not os.path.isfile(tool):
         return None, "gate_no_conflict_markers.py مش موجود — البوابة مش مقاسة"
     r = _sp.run([sys.executable, tool, "--root", root], capture_output=True, text=True, timeout=120)
@@ -7181,7 +7181,7 @@ GATES.append(("G142", "صفر علامة تعارض في الشجرة (ملف ب
 # ككتاب فاضي: المستخدم بيدوس ويلاقي فراغ وإحنا بنقول «تمام».
 def _g143(root):
     import subprocess as _sp
-    tool = os.path.join(here, "gate_no_empty_or_corrupt.py")
+    tool = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gate_no_empty_or_corrupt.py")
     if not os.path.isfile(tool):
         return None, "gate_no_empty_or_corrupt.py مش موجود — البوابة مش مقاسة"
     r = _sp.run([sys.executable, tool, "--root", root], capture_output=True, text=True, timeout=900)
