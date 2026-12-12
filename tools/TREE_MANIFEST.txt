@@ -1919,7 +1919,7 @@ a99ca817df24b46416738dd9e25e04a3bee9b2dff3bf616c6f687a8bcf022d40  ./content/src/
 7b24aae2e55b59411e3776e8001145c9539b3ee9bd12a705f31266c3840ce12a  ./core/src/main/kotlin/zadcore/Coptic.kt
 f89a0ff1e7321e5f0e73ba9e16c392274631321ad9883ae873c01bfe1461f735  ./core/src/main/kotlin/zadcore/Data.kt
 6bb40c6eba56ba0ffe537c82c4305720ed8e3c3f00dd02c680840a13b3c7159a  ./core/src/main/kotlin/zadcore/Dbg.kt
-e4aaeb29158a5494139f659c7ec39a825e73c8af6b69f096f273c4f2ed376b71  ./core/src/main/kotlin/zadcore/DisplayText.kt
+d1ec50307a700c9c02c619dab573d08439004b119b0713404d2e4e91690a7790  ./core/src/main/kotlin/zadcore/DisplayText.kt
 cbf322b1d9e50ffaf414acc7fe37b08f06269537540b60e9e4363e98ff472f89  ./core/src/main/kotlin/zadcore/EgyptDst.kt
 1f27982f7b92fedb1e1ecd212f7c7485d39f3d5f07528d9fc4ee062a0b005b75  ./core/src/main/kotlin/zadcore/EgyptHolidays.kt
 407d8596cc8377142d7f2256f4ce161234afb8e7fe87cb98703afee79aa73ea6  ./core/src/main/kotlin/zadcore/Egyptian.kt
@@ -2206,7 +2206,7 @@ e0d5b4197269832c4fdb814766ade5a2abca32ae54e9ae68549d86df7e96e62f  ./tools/MANIFE
 5b6dd7e21c1cca5c661e25c71b98c840b8b2cc92071bf24f0e62489b87c4d275  ./tools/Miss5.kt
 88a649dbd2f8f5ded7c5aaeeb3ff24e3140dd09acb751a3603eda773e92a1348  ./tools/MissWhy.kt
 d17a92bfaf38f80b8d018567194c543177e97e683599c7dfdf86363e89349b48  ./tools/ONTHISDAY_COVERAGE.tsv
-1a2b1164cb40df348742d6a48a023790a201ab04f414c94b1d42aca1dd029c6e  ./tools/ORPHANS.tsv
+b7c7195cfcbd98a74072e93a7206211d5d4749cee4d955b97333a95c8b0b4801  ./tools/ORPHANS.tsv
 7e04675a278d999e238291feb225839fb6925366b375f323e2cc819049239fe6  ./tools/OWNERS.tsv
 b7488c309393e803f69c48a1d85be4a41abd7178ce28c8c0992f31d7acf7589c  ./tools/PACK_ASSETS_MATCH.tsv
 08609ac99421e8fca0f2a284cf72f6196443671fc584fec2e961585770d386a6  ./tools/PACK_ONLY.tsv

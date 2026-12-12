@@ -39,3 +39,5 @@ fonts/LICENSE-DejaVu.txt	license-notice	إشعار رخصة مشحون بالق�
 data/dropped_empty.tsv	build-artifact	ملف أدوات/توثيق اتشحن جوّه الأصول ومفيش كود بيقراه: 2331 B · صفر مسار كوتلن بيشاور عليه.
 fonts/LICENSE-KFGQPC.txt	license-notice	إشعار رخصة مشحون بالقصد ومفيش كود بيقراه: 2108 B. لازم يفضل في الـAPK — الرخصة بتتطلب وجود النص مع الأصل.
 vol/data/HIDDEN.tsv	build-artifact	ملف أدوات/توثيق اتشحن جوّه الأصول ومفيش كود بيقراه: 596 B · صفر مسار كوتلن بيشاور عليه.
+ojg01.lzma	shipped-unreachable	hidden=true files=[] oi_index secs=[] (1/1 empty) no reader (OiLib.kt:90 skips hidden) absent from oi_search.idx text ends mid-sentence
+olq01.lzma	shipped-unreachable	hidden=true files=[] oi_index secs=[] (1/1 empty) no reader (OiLib.kt:90 skips hidden) absent from oi_search.idx last entry is a heading with no body license note: completeness unproven
