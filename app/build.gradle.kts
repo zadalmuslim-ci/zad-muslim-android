@@ -453,8 +453,27 @@ tasks.withType<Test>().configureEach {
     timeout.set(Duration.ofMinutes(
         (project.findProperty("testTimeoutMin") as String?)?.toLong() ?: 45L))
     testLogging { events("started", "failed", "skipped") }
+    /* 2026-12-12: قبل كده اللوج كان بيطبع «java.lang.AssertionError at Foo.kt:23» — بلا رسالة. رن فيه ١٣٩٣
+       فشل مكانش بيتشخّص من اللوج أبدًا (الرسالة اللي بتقول السبب ماكانتش بتتطبع). السطر اللي تحت بيطبع
+       رسالة كل فشل، أول سطر منها، مع اسم التست — سطر واحد لكل فشل، مش ستاك كامل. */
+    afterTest(KotlinClosure2<TestDescriptor, TestResult, Unit>({ d, r ->
+        if (r.resultType == TestResult.ResultType.FAILURE) {
+            val t = r.exception
+            val msg = (t?.message ?: "").lineSequence().firstOrNull { it.isNotBlank() }
+                ?: (t?.javaClass?.name ?: "no message")
+            println("FAIL_MSG " + d.className + " > " + d.displayName + " :: " + msg.take(400))
+        }
+        Unit
+    }))
+    /* 2026-12-12: تقارير JUnit XML مطلوبة صريح. `ci_summary.py` بيقرا منها، والرن الأخير طبع أصفار
+       (`xml_files=0`) — يعني مفيش XML خالص، فمفيش دليل لكل تست. */
+    reports { junitXml.required.set(true); html.required.set(true) }
     val c = providers.systemProperty("zad.corpus").orNull
     if (c != null) systemProperty("zad.corpus", c)
+    /* 2026-12-12: `ContentCycleSuite` (٧٥ تست) بيقرا الأصول من مسار **منسوب لجذر الريبو** ("app/src/main/assets")،
+       والـtest task بيشتغل من `app/`، فالمسار بيبقى app/app/src/main/assets = مش موجود ⇒ ٧٥ FileNotFoundException
+       على azkar.js. بنحقن المسار المطلق بدل ما نغيّر مجلد العمل (تغيير مجلد العمل بيحرّك تستات تانية). */
+    systemProperty("zad.assets", rootProject.file("app/src/main/assets").absolutePath)
     // TestPaths needs its two roots forwarded: a property set on the Gradle command line does not reach a forked
     // test JVM by itself, and a test that cannot find its reference must fail loudly rather than read a stale path.
     listOf("zad.ref", "zad.out").forEach { k -> providers.systemProperty(k).orNull?.let { systemProperty(k, it) } }
@@ -470,6 +489,7 @@ tasks.withType<Test>().configureEach {
     // legitimately absent, recorded by name in <zad.out>/unmeasured.txt by Unmeasured.kt) is counted and listed,
     // never counted as PASS.
     val outDirName = providers.systemProperty("zad.out").orNull ?: "build/test-out"
+    var skippedTests = 0
     afterSuite(KotlinClosure2<TestDescriptor, TestResult, Unit>({ d, r ->
         if (d.parent == null) {
             val o = File(outDirName)
@@ -478,9 +498,15 @@ tasks.withType<Test>().configureEach {
             val u = names.size
             println("TEST_SUMMARY PASS=${r.successfulTestCount - u} FAIL=${r.failedTestCount} SKIPPED=${r.skippedTestCount} UNMEASURED=$u" +
                 (if (u > 0) ": " + names.joinToString(", ") else ""))
-            if (r.skippedTestCount > 0) throw GradleException("${r.skippedTestCount} test(s) were skipped; a skip is not allowed (use assertTrue or Unmeasured.gate)")
+            skippedTests = r.skippedTestCount
         }
+        Unit
     }))
+    /* 2026-12-12: الرمي من جوه `afterSuite` كان بيقتل توليد تقارير XML (Gradle ما بيكتبهمش لما الـtask يقع من
+       مستمع)، فـ`ci_summary` طبع أصفار في رن فيه ٢٥٣٧ تست — يعني الفشل ضيّع الدليل. الرمي هنا بعد التقارير. */
+    doLast {
+        if (skippedTests > 0) throw GradleException("$skippedTests test(s) were skipped; a skip is not allowed (use assertTrue or Unmeasured.gate)")
+    }
     // 2026-12-11: فلتر Gradle الافتراضي بيدخل *Test/*Tests/*TestCase بس. كلاسين حقيقيين اسمهم غير كده
     // (ContentCycleSuite = ٧٥ تست · UiTestFast = ٢٨) كانوا بره التشغيل خالص وعددهم لسه بيتحسب في الإجمالي.
     // بنوسّع الفلتر بدل ما نعيد التسمية: الأسماء موصوفة في تعليقاتها وملفات تانية بتشاور عليها.

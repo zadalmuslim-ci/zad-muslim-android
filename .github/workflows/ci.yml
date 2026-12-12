@@ -220,6 +220,12 @@ jobs:
           test -f "$P" || { echo "::error::corpus pack missing at $P"; exit 1; }
           echo "ZAD_CORPUS=$P" >> "$GITHUB_ENV"
           gradle :app:verifyCorpusSha --no-daemon
+      # 2026-12-12: الـrelease فيه `zad_corpus.pack` بس، والتستات اللي بتفتحه بـZpkReader بتحتاج
+      # `zad_corpus.manifest` جانبه (CorpusPath.manifest()) — فكانت بتفشل على «input missing» مش على محتوى.
+      # البصمة موجودة جوّه الباك، فبنشتقها بدل رفع asset تاني يتنسى. الناتج مطابق بالبايت للي بيطلع من البناء:
+      # 391 مدخل · 36,257 بايت · sha256 2b9f7810… (متقاس محليًا على نفس الباك).
+      - name: Derive the corpus manifest from the pack (the release ships the pack only)
+        run: python3 tools/zpk_manifest.py final_pack/zad_corpus.pack final_pack/zad_corpus.manifest
 
       # The Robolectric suite reads the shipped assets (quran.js, the content packs, fonts).
       # Without them the run fails for a missing-input reason, not a code reason, so it is skipped with a notice.
