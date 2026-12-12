@@ -233,7 +233,8 @@ object SchemaGuard {
         "azkar.js", "dua_jami107.js", "hijri.js", "wisdom.js", "content1.js", "content2.js", "content3.js", "bid_index.js",
         "asd_index.js", "bz_index.js", "bzd_index.js", "bzj_index.js", "bzn_index.js", "oi_index.js", "oi_books.json",
         "events.js", "guide.js", "holidays_declared.js", "world_map.js",
-        "places_all.js", "places_content.js", "story_timeline_42.js")
+        "places_all.js", "places_content.js", "story_timeline_42.js",
+        "feelings_states.js", "places_hist.js")
     fun known(name: String): Boolean = name in schemas
     /** What the reader must do with a file. There are two outcomes and no third: a file with a schema is validated,
      *  a file without one is read and reported. "Refuse" is what hung the app and it no longer exists (V80). */
