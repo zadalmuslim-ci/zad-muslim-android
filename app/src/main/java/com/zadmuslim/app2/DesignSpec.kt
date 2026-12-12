@@ -220,9 +220,9 @@ object DesignTokens {
 
     // ——— مقاسات لها اسم، مش مسافات على الشبكة (2026-12-12) ———
     /** عرض لوحة خريطة المعرفة: لوحة كبيرة مش مسافة — شبكة SPACE سقفها ٤٨ فمستحيل تنزل عليها. */
-    const val KNOWLEDGE_BOARD_W_DP = 260f
+    const val KNOWLEDGE_BOARD_H_DP = 260f
     /** عرض لوحة بنك المعرفة (KBank): نفس السبب. */
-    const val KBANK_PANEL_W_DP = 300f
+    const val KBANK_PANEL_H_DP = 300f
     /** خط رفيع تاني: ١٫٥dp للحالات اللي محتاجة أوضح من الهيرلاين، ومن غير ما تبقى إطار. */
     const val HAIRLINE_THICK_DP = 1.5f
 

@@ -184,7 +184,7 @@ fun KBankScreen() {
             if (kmap.isNotEmpty()) {
                 ZadKnowledgeMap(
                     countries = kmap,
-                    modifier = Modifier.fillMaxWidth().height(dpx(DesignTokens.KBANK_PANEL_W_DP)),
+                    modifier = Modifier.fillMaxWidth().height(dpx(DesignTokens.KBANK_PANEL_H_DP)),
                 )
             } else {
                 // ملف المحتوى مش موجود: بنقولها بالنص، مش بنرسم خريطة فاضية توهم إن فيه بيانات.
