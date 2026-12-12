@@ -81,10 +81,6 @@ class DesignRulesTest {
         assertTrue("the gate measured nothing, it is blind", n > 0)
         assertTrue("grew to $n", n <= BASE_LINE_HEIGHT)
     }
-        println("HAND_DP_SP=$n baseline=$BASE_DP")
-        assertTrue("the gate measured nothing, it is blind", n > 0)
-        assertTrue("grew to $n", n <= BASE_DP)
-    }
     /**
      * قرار ١١ ديسمبر (بند ٩): سقف **حجم** النص المكتوب بالإيد — ٤٠ للعناوين (TITLE · HEADLINE · DISPLAY)
      * و٣٠ للباقي. السبب مقيس: الحجم بيتحوّل لـdp بالضرب في fontScale، وعلى إعداد خط ٢٫٠ (شائع عند كبار
