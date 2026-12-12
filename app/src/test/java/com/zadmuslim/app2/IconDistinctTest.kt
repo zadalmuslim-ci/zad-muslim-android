@@ -23,7 +23,7 @@ import org.junit.Test
 class IconDistinctTest {
 
     private val hand = listOf(
-        "about", "abudawud", "adabmufrad", "asd", "asma", "azkar", "bookmarks", "bukhari",
+        "about", "abudawud", "adabmufrad", "asd", "asma", "azkar", "bidaya", "bookmarks", "bukhari",
         "bz", "bzd", "bzj", "bzn", "calc", "calendars", "changelog", "cities", "corpusImport", "dalil",
         "darimi", "datecalc", "dedication", "duaJami", "emergency", "emergencyCorner", "fiqhTopics",
         "guide", "healthy", "hijri", "hisn", "ibnhibban", "ibnkhuzaymah", "ibnmajah", "jumua", "juzMap",
@@ -41,7 +41,7 @@ class IconDistinctTest {
         ),
         setOf("quran", "surah", "mushaf", "surahSearch", "juzMap", "qTour", "bookmarks", "textStats"),
         setOf("fiqhTopics", "bz", "bzd", "bzj", "bzn"),
-        setOf("asd", "wiki118", "wd117"),
+        setOf("bidaya", "asd", "wiki118", "wd117"),
         setOf("datecalc", "calendars", "occasions", "jumua"),
         setOf("azkar", "hisn", "duaJami"),
         setOf("tafsirJalalayn", "tafsirBaghawi", "tafsirSadi"),

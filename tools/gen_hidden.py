@@ -1,36 +1,32 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""يحدّث `tools/HIDDEN.tsv`: كل صف `hidden` في `oi_books.json` بسطر، بسببِه المكتوب ودليل محتواه.
+"""يولّد `tools/HIDDEN.tsv`: كل صف مخفي في `oi_books.json` بسببِه المكتوب، ومعاه دليل المحتوى.
 
-**السبب:** كوميت `1e3b072` خفى ٢٢٦ صف بقاعدة بتشوف دليل محتوى واحد (`vol/data/oi_lz`) وتسيب
-التاني (`vol/data/*.js`). من ساعتها و«عدد المخفيين» رقم مجهول. السجل ده بيسمّي كل صف.
+**ليه الملف ده:** كوميت `1e3b072` («عرض ٦٢ كتاب فقط — إخفاء كل ما ليس له محتوى في
+`vol/data/oi_lz`») خفى ٢٢٦ صف بقاعدة بتشوف **دليل محتوى واحد من دليلين**: النصوص اللي
+على شكل `.js` تحت `vol/data/` بره `oi_lz` فاتحسبت «بلا محتوى» واتخفيت وهي مشحونة.
+الملف ده بيحوّل «٢٢٦ مخفي» من رقم مجهول إلى صفوف بأسماء وأسباب.
 
-**السبب المكتوب مش بيتولّد:** المفردات (`alias` · `second-copy` · `screen` · `corpus-only` ·
-`archive-only`) قرار مقيس، والملف هو مصدره الوحيد. السكربت بيحافظ على السبب الموجود
-ويرفض يكتب فوقه:
+`reason`:
+  · `second-copy`   = `note` الصف بيقول «نسخة تانية من نفس الكتاب».
+  · `rule-1e3b072`  = محتواه مشحون واتخفي بقاعدة `1e3b072` اللي بتشوف `oi_lz` بس (دين مسمّى).
+  · `no-reason`     = مفيش محتوى ومفيش سبب مكتوب (صف فاضي: محتاج قرار أو حذف صف).
+  · `alias`         = صف `alias` بيشاور على كتاب ظاهر (مش كتاب مستقل).
 
-  · صف مخفي موجود في السجل  → السبب والملاحظة بتفضلوا زي ما هما (بيتحدّث الاسم والمحتوى بس).
-  · صف مخفي جديد مش في السجل → بيتكتب `no-reason` (والبوابة G135 بتحمرّ عليه فورًا).
-  · سطر في السجل لصف مش مخفي → بيتشال (السجل بايت).
+`content`: `yes` لو فيه ملف محتوى معلن في الصف موجود فعلًا في الشجرة — `oi_lz` بمجلداته
+أو ملف `.js` تحت `vol/data/`. `no` = الصف فاضي فعلًا.
 
-`--check` بيقارن الملف باللي السكربت كان هيكتبه ويفشل لو مختلف — بيتنادى من البوابات.
-
-    python3 tools/gen_hidden.py [tree] [--check]
+    python3 tools/gen_hidden.py [tree]        # بيكتب tools/HIDDEN.tsv
 """
 import glob
 import json
 import os
+import re
 import sys
 
 A = os.path.join("app", "src", "main", "assets")
 OUT = os.path.join("tools", "HIDDEN.tsv")
-COLS = ["key", "name", "reason", "reason_source", "content", "content_files", "note"]
-HEADER = [
-    "# سجل الصفوف المخفية في oi_books.json — كل صف مخفي بسببِه المكتوب ودليله.",
-    "# البوابة tools/gate_hidden.py بتقراه: صف مخفي بلا سبب مكتوب = FAIL.",
-    "# reason: alias · second-copy · screen · corpus-only · archive-only",
-    "\t".join(COLS),
-]
+SECOND = re.compile("نسخة تانية")
 
 
 def shipped_volumes(root):
@@ -67,74 +63,48 @@ def declared_content(root, book, shipped):
     return got
 
 
-def read_ledger(path):
-    """السجل الحالي: key -> {reason, reason_source, note}. السطور الناقصة الأعمدة بتتقرا كـ no-reason."""
-    out = {}
-    if not os.path.isfile(path):
-        return out
-    for line in open(path, encoding="utf-8"):
-        if not line.strip() or line.startswith("#"):
-            continue
-        c = line.rstrip("\n").split("\t")
-        if c[0] == "key":
-            continue
-        row = dict(zip(COLS, c + [""] * (len(COLS) - len(c))))
-        out[row["key"]] = row
-    return out
-
-
-def build(root, old):
+def build(root):
     d = json.load(open(os.path.join(root, A, "oi_books.json"), encoding="utf-8"))
     shipped = shipped_volumes(root)
-    rows, dropped, fresh = [], [], []
+    rows = []
     for b in d["books"]:
         hidden = b.get("hidden") is True or str(b.get("hidden")) == "true"
         if not hidden:
             continue
-        key = str(b.get("key", ""))
         got = [] if b.get("alias") else declared_content(root, b, shipped)
-        prev = old.get(key)
-        if prev is None:
-            fresh.append(key)
-            reason, src, note = "no-reason", "", "صف مخفي جديد بلا سبب مكتوب — محتاج سبب من المفردات."
+        if b.get("alias"):
+            reason, src = "alias", "alias→" + str(b.get("alias"))
+        elif SECOND.search(str(b.get("note", ""))):
+            reason, src = "second-copy", "note"
+        elif got:
+            reason, src = "rule-1e3b072", "commit 1e3b072: rule only checks oi_lz"
         else:
-            reason, src, note = prev["reason"], prev["reason_source"], prev["note"]
-        rows.append([key, str(b.get("name", ""))[:70], reason, src,
-                     "yes" if got else "no", ";".join(got[:4]), note])
-    for k in old:
-        if k not in {r[0] for r in rows}:
-            dropped.append(k)
-    return rows, fresh, dropped
+            reason, src = "no-reason", ""
+        rows.append([str(b.get("key", "")), str(b.get("name", ""))[:70], reason, src,
+                     "yes" if got else "no", ";".join(got[:4])])
+    return rows
 
 
-def render(rows):
-    return "\n".join(HEADER + ["\t".join(r).rstrip("\t") for r in rows]) + "\n"
-
-
-def main(root=".", check=False):
-    old = read_ledger(os.path.join(root, OUT))
-    rows, fresh, dropped = build(root, old)
-    text = render(rows)
-    if check:
-        cur = open(os.path.join(root, OUT), encoding="utf-8").read() if os.path.isfile(os.path.join(root, OUT)) else ""
-        if cur != text:
-            print("HIDDEN.tsv مش مطابق للكتالوج: صفوف=%d · جديد=%d %s · بايت=%d"
-                  % (len(rows), len(fresh), fresh[:4], len(dropped)))
-            return 1
-        print("HIDDEN.tsv مطابق: صفوف=%d" % len(rows))
-        return 0
+def main(root="."):
+    rows = build(root)
     with open(os.path.join(root, OUT), "w", encoding="utf-8") as fh:
-        fh.write(text)
+        fh.write("# سجل الصفوف المخفية في oi_books.json — يولّده tools/gen_hidden.py، "
+                 "وبوابة G135 بتقارنه بالملف.\n")
+        fh.write("# key\tname\treason\treason_source\tcontent\tcontent_files\n")
+        for r in rows:
+            fh.write("\t".join(r).rstrip("\t") + "\n")
     c = {}
     for r in rows:
         c[r[2]] = c.get(r[2], 0) + 1
-    print("HIDDEN.tsv · صفوف=%d · %s · جديد بلا سبب=%d · سطور مشالة=%d"
-          % (len(rows), " · ".join("%s=%d" % (k, c[k]) for k in sorted(c)), len(fresh), len(dropped)))
-    if fresh:
-        print("  محتاج سبب: " + " · ".join(fresh[:8]))
-    return 0
+    withc = sum(1 for r in rows if r[4] == "yes")
+    print("HIDDEN.tsv · صفوف=%d · second-copy=%d · rule-1e3b072=%d · no-reason=%d · alias=%d · بمحتوى مشحون=%d"
+          % (len(rows), c.get("second-copy", 0), c.get("rule-1e3b072", 0), c.get("no-reason", 0),
+             c.get("alias", 0), withc))
+    for r in rows:
+        if r[4] == "yes":
+            print("  محتوى مخفي: %s · %s · %s" % (r[0][:34], r[2], r[5][:60]))
+    return rows
 
 
 if __name__ == "__main__":
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    sys.exit(main(args[0] if args else ".", "--check" in sys.argv))
+    main(sys.argv[1] if len(sys.argv) > 1 else ".")

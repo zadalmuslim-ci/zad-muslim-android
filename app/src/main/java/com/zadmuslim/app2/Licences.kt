@@ -6,22 +6,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.zadmuslim.app2.ui.Pad
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 /**
  * Item 36, the visible half: every one of the books is listed with its author note, its source and its licence, so the
  * attribution the licence asks for is in front of the user and not only in a file. The full licence text travels
- * inside the APK as assets/LICENSES.txt **and the page shows it** (2026-12-12): الملف كان مشحونًا وصفر كود بيفتحه،
- * والجملة اللي فوق بتوعد المستخدم بيه — الوعد والملف بقوا حاجة واحدة.
+ * inside the APK as assets/LICENSES.txt.
  */
 object Licences {
     class Row(val name: String, val author: String, val licence: String)
@@ -79,30 +71,6 @@ fun LicencesScreen(tag: String = "licenses") {
                 // https://api-docs.quran.com/legal/mushaf-fonts-and-images/ (اتقرأ ١٢ ديسمبر ٢٠٢٦).
                 Text("النص القرآني وأشكال الحروف من مجمع الملك فهد لطباعة المصحف الشريف ودار المعرفة.",
                     fontSize = Type.caption, modifier = Modifier.testTag("${tag}_fonts_attrib"))
-            }
-        }
-        // 2026-12-12 (main): النص الكامل للرخص بيتقرا عند الطلب — صفر تحميل في الإقلاع، وصفر قراءة على الخيط الرئيسي.
-        item(key = "full") {
-            var open by remember { mutableStateOf(false) }
-            var text by remember { mutableStateOf<String?>(null) }
-            LaunchedEffect(open) {
-                if (!open || text != null) return@LaunchedEffect
-                text = withContext(Dispatchers.IO) { Guard.txtG("LICENSES.txt") } ?: ""
-            }
-            Column(Modifier.padding(Pad.s12)) {
-                ZadTextButton({ open = !open }, Modifier.testTag("${tag}_full_toggle")) {
-                    Text(if (open) "إخفاء النص الكامل" else "النص الكامل للرخص")
-                }
-                if (open) {
-                    val t = text
-                    when {
-                        t == null -> Text("جارٍ التحميل…", fontSize = Type.caption,
-                            modifier = Modifier.testTag("${tag}_full_busy"))
-                        t.isBlank() -> Text("النص الكامل مش متاح دلوقتي", fontSize = Type.caption,
-                            modifier = Modifier.testTag("${tag}_full_missing"))
-                        else -> Text(t, fontSize = Type.caption, modifier = Modifier.testTag("${tag}_full_text"))
-                    }
-                }
             }
         }
         items(list.size, key = { it }) { i ->

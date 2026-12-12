@@ -94,10 +94,8 @@ def gate_work_paths(root):
                        % (len(unexplained), ORPH, " · ".join(unexplained[:5])))
     if len(claimed | set(orphans)) != len(shipped):
         return False, "المعلن %d + orphan %d مش مساوي المشحون %d" % (len(claimed), len(orphans), len(shipped))
-    # 2026-12-12: ORPHANS.tsv بقى فيه صفوف مش lzma (تدقيق أصول بلا قارئ) — العدّ هنا للمجلدات المشحونة بس.
-    lz_reg = [k for k in reg if k in set(orphans)]
     return True, ("كتب=%d · مجلدات مشحونة=%d · معلنة=%d · صف مباشر=%d · orphan مسجّل=%d"
-                  % (len(visible), len(shipped), len(claimed), len(direct), len(lz_reg)))
+                  % (len(visible), len(shipped), len(claimed), len(direct), len(reg)))
 
 
 def main(root="."):

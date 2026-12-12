@@ -192,6 +192,7 @@ class MainActivity : ComponentActivity() {
         Data.asma = asma; Data.azkar = azkar; Data.dua = dua
         Snaps.raw = txtOpt("screens_snap.json")
         Basmala.text = txtG("basmala.txt")
+        Assets.bid = txtG("bid_index.js")
         Assets.asd = txtG("asd_index.js"); Assets.bz = txtG("bz_index.js"); Assets.bzd = txtG("bzd_index.js"); Assets.bzj = txtG("bzj_index.js"); Assets.bzn = txtG("bzn_index.js"); Assets.oi = txtG("oi_books.json")
         // 2026-12-11 (fix 5): oi_index.js is 19 MB of text (about 25 MB of heap held as a String) and it is only read
         // when the library screen opens. It used to be read and validated on every boot for a screen most launches

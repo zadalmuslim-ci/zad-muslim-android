@@ -233,7 +233,7 @@ enum class V2Icon {
             "tools", "calc", "datecalc", "emergency" -> TOOLS
             "library", "bukhari", "muslim", "tirmidhi", "abudawud", "nasai", "ibnmajah", "malik",
             "darimi", "ibnhibban", "ibnkhuzaymah", "adabmufrad", "riyad", "tafsirJalalayn",
-            "tafsirBaghawi", "tafsirSadi", "seerah", "ulum" -> BOOKS
+            "tafsirBaghawi", "tafsirSadi", "seerah", "bidaya", "ulum" -> BOOKS
             "qibla" -> QIBLA
             "calendars", "occasions", "jumua", "hijri" -> CALENDAR
             "prayer", "muezzin" -> CLOCK

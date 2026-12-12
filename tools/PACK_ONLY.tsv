@@ -32,8 +32,3 @@ data/tafsir_$id.js	اسم مبني من Tafsir.titles (jalalayn/baghawi/sadi_qen
 data/search/$k.js	اسم مبني من فهرس البحث data/search/manifest.js — مغطّى بـgap252	dynamic
 data/$coll/${coll}_$file.js	اسم مبني من fatawa_plain.manifest — الباك نفسه مشحون في الـAPK	dynamic
 screens_snap.json	رندر كاش للشاشات المولّدة يُقرأ اختياريًا عند الإقلاع — غيابه طبيعي ومايسلّحش الإصلاح (MainActivity.kt txtOpt)	dynamic
-data/gharib6.js	غريب القرآن — داخل zad_corpus (Gharib.kt:27 «المعنى من كتب غريب القرآن المشحونة») · القارئ FailClosed بيقول «بييجي مع حزمة المحتوى»
-oir_antara01.lzma	سيرة عنترة — مجلد في الحزمة (OiPaths.kt) · مش في الأصول
-oir_antara_idx.lzma	فهرس سيرة عنترة — في الحزمة (OiPaths.kt) · مش في الأصول
-mushaf/001.webp	صفحة مصحف — **داخل mushaf_pages.pack** (٦٠٤ مدخل، اتأكدت بقراءة الباك: mushaf/001.webp موجود). MushafPack.state() بيسأل عن المسار ده على قارئ الباك مش على الأصول
-mushaf/604.webp	صفحة مصحف — داخل mushaf_pages.pack (٦٠٤ مدخل، mushaf/604.webp موجود). نفس المسار

@@ -3982,9 +3982,10 @@
    "shape": "nested",
    "glob": "qis",
    "files": [
-    "vol/data/qis.js"
+    "data/qis.js"
    ],
-   "ed": "٢ مجلد · ٨٧ قسمًا"
+   "ed": "٢ مجلد · ٨٧ قسمًا",
+   "hidden": true
   },
   {
    "key": "data/mutun",
@@ -3999,9 +4000,10 @@
    "shape": "mutun",
    "glob": "mutun",
    "files": [
-    "vol/data/mutun.js"
+    "data/mutun.js"
    ],
-   "ed": "٢ مجلد · ٥٢ متنًا"
+   "ed": "٢ مجلد · ٥٢ متنًا",
+   "hidden": true
   },
   {
    "key": "data/arbaeen_sharh",
@@ -4016,9 +4018,10 @@
    "shape": "secs",
    "glob": "arbaeen_sharh",
    "files": [
-    "vol/data/arbaeen_sharh.js"
+    "data/arbaeen_sharh.js"
    ],
-   "ed": "١ مجلد · ٤٢ شرحًا"
+   "ed": "١ مجلد · ٤٢ شرحًا",
+   "hidden": true
   },
   {
    "key": "data/jazariyya",
@@ -4033,9 +4036,10 @@
    "shape": "verses",
    "glob": "jazariyya",
    "files": [
-    "vol/data/jazariyya.js"
+    "data/jazariyya.js"
    ],
-   "ed": "١ مجلد · ١٦ بابًا · ١٠٨ أبيات"
+   "ed": "١ مجلد · ١٦ بابًا · ١٠٨ أبيات",
+   "hidden": true
   },
   {
    "key": "data/dp/burda_busiri",
@@ -4050,9 +4054,10 @@
    "shape": "verses",
    "glob": "burda",
    "files": [
-    "vol/data/dp/burda_busiri.js"
+    "data/dp/burda_busiri.js"
    ],
-   "ed": "١ مجلد · ١٥٩ بيتًا"
+   "ed": "١ مجلد · ١٥٩ بيتًا",
+   "hidden": true
   },
   {
    "key": "dp:تقريب التهذيب لابن حجر",
@@ -4195,6 +4200,21 @@
    "idx": null,
    "src": "oi",
    "ed": "1 مجلد",
+   "aka": null,
+   "files": [],
+   "hidden": false
+  },
+  {
+   "key": "bidayan",
+   "cat": "hist",
+   "name": "البداية والنهاية",
+   "note": "ابن كثير (ت 0774هـ) — OpenITI: 0774IbnKathir.Bidaya.Shamela0004445-ara1",
+   "flag": "",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0774IbnKathir.Bidaya.Shamela0004445-ara1",
+   "n": 21,
+   "idx": null,
+   "src": "oi",
+   "ed": "21 مجلد",
    "aka": null,
    "files": [],
    "hidden": false

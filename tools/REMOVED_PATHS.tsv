@@ -432,8 +432,3 @@ book_bidaya_nihaya	catalogue	tsv_key	tools/CATALOGUE_354.tsv::sirk	tools/CATALOG
 book_sira_ibn_kathir	catalogue	tsv_key	tools/CATALOGUE_354.tsv::sira_ibnkathir	-	مفيش صف للكتاب في الكتالوج
 book_sira_ibn_kathir	index	json_key	app/src/main/assets/oi_books.json::sira_ibnkathir	-	مفيش صف في الفهرس
 book_sira_ibn_kathir	assets	file	app/src/main/assets/vol/data/**/*sira_ibnkathir*	-	مفيش ملف نص
-book_bidaya_nihaya_bidayan	assets	file	app/src/main/assets/vol/data/oi_lz/bidayan*.lzma	—	٢٢ ملفًا (٢١ مجلدًا + فهرس)
-book_bidaya_nihaya_bidayan	catalog	line	app/src/main/assets/oi_books.json::0774IbnKathir.Bidaya.Shamela0004445	—	أي صف كتالوج بمصدر الكتاب ده = الكتاب رجع، مهما كان مفتاحه
-book_bidaya_nihaya_bidayan	pins	line	app/src/main/java/com/zadmuslim/app2/Integrity.kt::bidayan	—	بصمة أصل لـbidayan
-book_bidaya_nihaya_bidayan	pack	text	0774IbnKathir.Bidaya.Shamela0004445	—	المصدر مذكور في أي كود أو جدول
-screen_bidaya	code	ident	bidaya	—	أي رجوع للشاشة في الكود

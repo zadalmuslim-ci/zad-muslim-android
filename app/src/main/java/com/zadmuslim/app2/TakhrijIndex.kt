@@ -43,36 +43,6 @@ object TakhrijIndex {
         Book("adabmufrad", "الأدب المفرد", "HAD_ADABMUFRAD", "data/had_adabmufrad.js"),
     )
 
-    /**
-     * 2026-12-12 (تدقيق الأيتام): ١٦ كتاب حديث **مشحون في الـAPK وصفر قارئ** — ١٠٢ م.ب محجوزة في الـAPK
-     * ومش بتفتح. الأسماء والمتغيرات مقروءة من ترويسة كل ملف نفسه (`window.HAD_X={"name":…}`)، مش مكتوبة بالإيد.
-     *
-     * **بره محرك التخريج بقصد:** `BOOKS` هو اللي البحث بيلف عليه، ورقم الحديث فيه لازم يكون مُثبت على الكتاب
-     * (شوف تعليق BOOKS فوق). دي قايمة **قراءة**: بتظهر في شاشة كتب الحديث وبتفتح بنفس قارئ `HadithScreen`،
-     * ومش بتدخل قياس التخريج ولا سرعته.
-     */
-    val EXTRA: List<Book> = listOf(
-        Book("abdurrazzaq", "مصنف عبد الرزاق", "HAD_ABDURRAZZAQ", "data/had_abdurrazzaq.js"),
-        Book("abuyala", "مسند أبي يعلى", "HAD_ABUYALA", "data/had_abuyala.js"),
-        Book("ahmad", "مسند أحمد", "HAD_AHMAD", "data/had_ahmad.js"),
-        Book("bayhaqi", "السنن الكبرى للبيهقي", "HAD_BAYHAQI", "data/had_bayhaqi.js"),
-        Book("bazzar", "مسند البزار", "HAD_BAZZAR", "data/had_bazzar.js"),
-        Book("daraqutni", "سنن الدارقطني", "HAD_DARAQUTNI", "data/had_daraqutni.js"),
-        Book("hakim", "المستدرك على الصحيحين", "HAD_HAKIM", "data/had_hakim.js"),
-        Book("humaydi", "مسند الحميدي", "HAD_HUMAYDI", "data/had_humaydi.js"),
-        Book("ibnabishaybah", "مصنف ابن أبي شيبة", "HAD_IBNABISHAYBAH", "data/had_ibnabishaybah.js"),
-        Book("ibnjarud", "المنتقى لابن الجارود", "HAD_IBNJARUD", "data/had_ibnjarud.js"),
-        Book("nasaikubra", "السنن الكبرى للنسائي", "HAD_NASAIKUBRA", "data/had_nasaikubra.js"),
-        Book("tabaraniawsat", "المعجم الأوسط للطبراني", "HAD_TABARANIAWSAT", "data/had_tabaraniawsat.js"),
-        Book("tabaranikabir", "المعجم الكبير للطبراني", "HAD_TABARANIKABIR", "data/had_tabaranikabir.js"),
-        Book("tabaranisaghir", "المعجم الصغير للطبراني", "HAD_TABARANISAGHIR", "data/had_tabaranisaghir.js"),
-        Book("tahawi", "شرح معاني الآثار", "HAD_TAHAWI", "data/had_tahawi.js"),
-        Book("tayalisi", "مسند الطيالسي", "HAD_TAYALISI", "data/had_tayalisi.js"),
-    )
-
-    /** كل الكتب المعروضة في شاشة كتب الحديث: اللي البحث بيقيس عليها + اللي بتتقرا بس. */
-    val READABLE: List<Book> = BOOKS + EXTRA
-
     /** نتيجة بحث واحد: المطابقات، وعدد الكتب اللي اتقرت فعلًا، والأحاديث اللي اتفحصت، والزمن المقيس. */
     class Run(
         val hits: List<TakhrijHit>,
