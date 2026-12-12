@@ -186,7 +186,11 @@ object Oi {
         if (!text.contains("ms")) text
         else MS_ANCHOR.replace(text, " ").replace(Regex(" {2,}"), " ")
 
-    fun sections(book: OiBook, volId: Int): List<BookSection>? {
+    /** الأقسام كما تُعرض: كل نص يعدّي تفكيك وسوم ويكي مصدر (Markers). */
+    fun sections(book: OiBook, volId: Int): List<BookSection>? =
+        sectionsRaw(book, volId)?.map { Markers.resolve(it) }
+
+    private fun sectionsRaw(book: OiBook, volId: Int): List<BookSection>? {
         val k = partKey(book, volId)
         val js = lz(volumePath(book, volId))
         if (js != null) {
