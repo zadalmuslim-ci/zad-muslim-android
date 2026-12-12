@@ -1942,7 +1942,7 @@ ae258a3df1206e379b9a011aa296ded118aaebc0c3f704978db4475bfa65983c  ./app/src/test
 69de7ded7a283e456870b55f0c5c04d45ba645c146249f386eba788f968ce4b1  ./app/testdata/zadlib_vol2.manifest
 a2dd4d5d9bd508528a56b27532e3382c4e6d2b015bb406fa592c950577a5a706  ./benchmark/build.gradle.kts
 596fe2ddf229093dd972fec2471c40fa8ff83839eab549efabe7e33c7bf8c18a  ./benchmark/src/main/java/com/zadmuslim/app2/benchmark/ZadBenchmarks.kt
-69a64f80e02269891a9a4143e274f8c4eca345ac902098ad756a72f776e4056e  ./build.gradle.kts
+66896a10a0731be7b19863cc6fcb10a2d7e022e14b2acd822331309e1022efc5  ./build.gradle.kts
 56286cf48c4dffa15b60bfda43f303ae186dc901b92f087ab14c93e4bf5bd6d7  ./content/build.gradle.kts
 4f5165a1c877b49a2b0a84b5866aa66041b5a6ac5d6ee308185c7477b67514f6  ./content/src/main/kotlin/com/zadmuslim/content/ByteSource.kt
 1d84ae9b809539aa1c3f4d102ce0404eb2a7d08b0775151d78215de33ed983b8  ./content/src/main/kotlin/com/zadmuslim/content/Content.kt
