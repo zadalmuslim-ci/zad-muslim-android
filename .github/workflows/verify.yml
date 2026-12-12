@@ -162,6 +162,19 @@ jobs:
             --idx build/search_index/oi_search.idx.gz \
             --keys app/src/main/assets/zsi_keys.tsv
 
+      # 2026-12-12 (main): آرتفاكتات الـVerify كانت `verify-debug-apk` و`verify-gates-log` وبس —
+      # **صفر XML**، فمستحيل حد يعرف كام تست اتشغّل. الرفع ده `if: always()` عشان لو التستات فشلت
+      # الملفات تطلع برضه: رفع على النجاح بس = الفشل أعمى.
+      - name: Upload any test results (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-test-results
+          path: |
+            **/build/test-results/**/*.xml
+            **/build/reports/tests/**
+          if-no-files-found: ignore
+
       - name: Upload APK and log
         if: always()
         uses: actions/upload-artifact@v4

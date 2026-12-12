@@ -353,8 +353,12 @@ jobs:
             exit 1
           fi
 
+      # 2026-12-12: كان مشروط بـ`steps.assets.outputs.present == 'true'` — يعني لو خطوة الأصول ما اشتغلتش
+      # أو مخرجها فضي، **ملفات XML تختفي معاها**، ومستحيل حد يعرف كام تست اتشغّل من كام.
+      # و`if-no-files-found: error` هنا كان بيمنع الرفع بدل ما يمنع الرن. البوابة الحقيقية هي الخطوة اللي
+      # فوق (`XML_FILES=0 ⇒ exit 1`)، فدي بترفع بس — و`ignore` عشان ما تعملش فشل تاني من نفس السبب.
       - name: Upload test reports
-        if: always() && steps.assets.outputs.present == 'true'
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: app-unit-test-results
@@ -362,4 +366,4 @@ jobs:
             app/build/test-results/testDebugUnitTest/*.xml
             app/build/reports/tests/testDebugUnitTest/
             app/build/test-out/
-          if-no-files-found: error
+          if-no-files-found: ignore
