@@ -159,7 +159,7 @@ fun PrayerWeekScreen(
         week.forEachIndexed { row, (day, mask) ->
             Row(Modifier.fillMaxWidth().weight(1f).heightIn(min = SkinC.S.touch), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    LocalDate.parse(day).format(fmt),
+                    ar(LocalDate.parse(day).format(fmt)),
                     style = SkinC.style(SkinC.Role.CAPTION, if (row == 0) p.ink else p.inkSoft, fonts),
                     maxLines = 1,
                     modifier = Modifier.width(SkinC.S.g48 + SkinC.S.g8),

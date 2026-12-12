@@ -25,7 +25,7 @@ import java.util.Locale
 object Jumua {
     private fun fmt(): SimpleDateFormat = SimpleDateFormat("EEEE d MMMM yyyy - HH:mm", Locale("ar"))
 
-    fun nextLabel(nowMillis: Long): String = fmt().format(Date(FridayScheduler.nextAt(nowMillis)))
+    fun nextLabel(nowMillis: Long): String = ar(fmt().format(Date(FridayScheduler.nextAt(nowMillis))))
 }
 
 @Composable

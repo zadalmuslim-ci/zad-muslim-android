@@ -60,3 +60,5 @@ tools/gate/gate_sources_pin.py	ci	بوابة تثبيت الأصول
 tools/gate_cities.py	ci	بوابة المدن
 corpus/archive/	content	أرشيف المصادر الخام — مرجع التنقية، مش بيتشحن في الـAPK
 testdata/	content	مراجع التستات (manifest الحزمة)
+.githooks/pre-commit	ci	هوك pre-commit — بيمنع كوميت بعلامات تعارض أو بملف صفر بايت
+CONTENT_NOTES.md	content	ملاحظات مصدر المحتوى — بتتكتب مع كل كتاب جديد، ومين صاحبه

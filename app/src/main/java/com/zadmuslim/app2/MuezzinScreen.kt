@@ -396,7 +396,7 @@ fun AdhanSettings(ctx: Context, onPreview: (String) -> Unit = {}) {
     Row(Modifier.padding(top = Pad.s8)) {
         Text("إزاحة يدوية: ", Modifier.padding(top = Pad.s12))
         ZadTextButton({ st.nudgeManualOffset(-1) }, Modifier.testTag("manual_minus")) { Text("−") }
-        Text("${s.manualMin} دقيقة", Modifier.padding(top = Pad.s12).testTag("manual_value"))
+        Text("${ar(s.manualMin)} دقيقة", Modifier.padding(top = Pad.s12).testTag("manual_value"))
         ZadTextButton({ st.nudgeManualOffset(1) }, Modifier.testTag("manual_plus")) { Text("+") }
         if (s.manualMin != 0) ZadTextButton({ st.setManualOffset(0) }, Modifier.testTag("manual_reset")) { Text("صفر") }
     }

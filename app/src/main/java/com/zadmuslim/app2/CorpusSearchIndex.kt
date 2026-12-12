@@ -411,11 +411,11 @@ object CorpusSearchIndex {
         is State.Ready -> {
             val mb = "%.0f".format(java.util.Locale.US, s.bytes / 1048576.0)
             if (source == "index+scan") {
-                "الفهرس المشحون + البحث الشامل: ${ar(s.books)} كتابًا · ${ar(s.paragraphs)} قسمًا · ${ar(s.terms)} كلمة · $mb م.ب"
+                "الفهرس المشحون + البحث الشامل: ${ar(s.books)} كتابًا · ${ar(s.paragraphs)} قسمًا · ${ar(s.terms)} كلمة · ${ar(mb)} م.ب"
             } else if (source == "index") {
-                "الفهرس المشحون: ${ar(s.books)} كتابًا · ${ar(s.paragraphs)} قسمًا · ${ar(s.terms)} كلمة · $mb م.ب · اتفتح ${ar(ZsiIndex.opens)} مرة"
+                "الفهرس المشحون: ${ar(s.books)} كتابًا · ${ar(s.paragraphs)} قسمًا · ${ar(s.terms)} كلمة · ${ar(mb)} م.ب · اتفتح ${ar(ZsiIndex.opens)} مرة"
             } else {
-                "الفهرس: ${ar(s.books)}/${ar(s.total)} كتابًا · ${ar(s.paragraphs)} فقرة · ${ar(s.terms)} كلمة · $mb م.ب" +
+                "الفهرس: ${ar(s.books)}/${ar(s.total)} كتابًا · ${ar(s.paragraphs)} فقرة · ${ar(s.terms)} كلمة · ${ar(mb)} م.ب" +
                     (if (s.capped) " (وقف عند سقف الذاكرة)" else "") +
                     (if (lastWhy.isEmpty()) "" else " · بديل ($lastWhy)")
             }

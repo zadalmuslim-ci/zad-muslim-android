@@ -122,13 +122,13 @@ object SpecRegistry {
                 SpecBlock.SpecTextData("الحساب من إحداثيات المدينة المحفوظة في إعدادات الأذان."),
                 SpecBlock.Computed("qibla_coords") {
                     val c = PrayerSettings.load(LocalContext.current)
-                    "خط العرض: ${c.lat}، خط الطول: ${c.lng}"
+                    "خط العرض: ${arNum(c.lat)}، خط الطول: ${arNum(c.lng)}"
                 },
                 SpecBlock.Computed("qibla_bearing", SpecText.Value) {
                     val c = PrayerSettings.load(LocalContext.current)
                     val deg = PracticalTools.qiblaBearing(c.lat, c.lng)
                     if (deg == null) "لا يمكن تحديد اتجاه واحد من هذه النقطة."
-                    else String.format(java.util.Locale.US, "%.1f", deg) + "° من الشمال الحقيقي، مع اتجاه عقارب الساعة."
+                    else arNum(String.format(java.util.Locale.US, "%.1f", deg)) + "° من الشمال الحقيقي، مع اتجاه عقارب الساعة."
                 },
                 SpecBlock.SpecTextData("هذا اتجاه حسابي، وليس بوصلة حية. تدوير الهاتف لا يغيّر القراءة. لا تُطلب صلاحية موقع أو حساسات."),
                 SpecBlock.Nav("تغيير المدينة", "qibla_city", "muezzin"),

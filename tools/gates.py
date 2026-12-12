@@ -4868,7 +4868,7 @@ def G82(root):
             if not _l.strip():
                 continue
             _id = _l.split("\t")[0]
-            if _id and _id != "home":
+            if _id and _id != "home" and not _id.startswith("#"):
                 _runtime.add(_id)
     if _runtime:
         # 2026-12-12: الاستبدال الكامل بيسمح لـcoverage.tsv ناقص إنه يخفّف البوابة (شاشة في الكود
