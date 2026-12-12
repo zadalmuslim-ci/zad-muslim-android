@@ -8422,6 +8422,49 @@ CANARY["G177"] = ("__files__", [
      ')\n'),
 ])
 
+# ---------------------------------------------------------------- G174: صفر كاميرا/ميكروفون
+# 2026-12-13: الأداة `tools/gate_no_capture_permissions.py` كانت مكتوبة وراسها بيقول G174، والرقم
+# **مش مسجّل في GATES** — G171 كانت بتحمر عليها بالاسم. التسجيل هنا معناه إنها بتتقاس مع كل رن.
+def G174(root):
+    import importlib.util
+    import xml.etree.ElementTree as ET
+    here = os.path.dirname(os.path.abspath(__file__))
+    p = os.path.join(here, "gate_no_capture_permissions.py")
+    if not os.path.isfile(p):
+        return False, "tools/gate_no_capture_permissions.py مش موجود — البوابة مش مقيسة"
+    spec = importlib.util.spec_from_file_location("g174_capture", p)
+    mod = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(mod)
+    except Exception as e:
+        return False, "الأداة ما اتحمّلتش: %s: %s" % (type(e).__name__, e)
+    try:
+        mod.selftest()          # بوابة مش مثبتة إنها بتمسك = FAIL
+    except Exception as e:
+        return False, "سيلف تيست الأداة وقع — مش مثبتة إنها بتمسك: %s: %s" % (type(e).__name__, e)
+    man = os.path.join(root, "app", "src", "main", "AndroidManifest.xml")
+    if not os.path.isfile(man):
+        return None, "مانيفست المصدر مش موجود — مش مقيس (N/A مش PASS)"
+    try:
+        bad = mod.violations(ET.parse(man).getroot())
+    except Exception as e:
+        return False, "المانيفست ما اتقريش: %s: %s" % (type(e).__name__, e)
+    if bad:
+        return False, "كاميرا/ميكروفون في المانيفست: %s" % (bad[:4],)
+    return True, "صفر صلاحية كاميرا/ميكروفون · صفر uses-feature للكاميرا"
+
+
+GATES.append(("G174", "صفر كاميرا وميكروفون في المانيفست المدموج", G174))
+# كاناري G174: مانيفست فيه CAMERA ⇒ FAIL.
+CANARY["G174"] = ("__files__", [
+    ("app/src/main/AndroidManifest.xml",
+     '<?xml version="1.0" encoding="utf-8"?>\n'
+     '<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.zadmuslim.app2">\n'
+     '  <uses-permission android:name="android.permission.CAMERA"/>\n'
+     '  <application/>\n'
+     '</manifest>\n'),
+])
+
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):
