@@ -22,7 +22,10 @@ on:
     # 2026-12-12 (قرار main): كان ['**'] — و٢٣ فرع على origin بيفجّروا ٧ رَنّات لكل دفعة
     # (CI · Gates · Verify · UI audit · search-index · Emulator · Single test)، والطابور بيأكل
     # الرَنّات اللي بتهمنا. الفروع التانية تتشغّل بـworkflow_dispatch لما حد يحتاجها.
-    branches: [main, 'ci/**', 'merge/**']
+    # 2026-12-12 (قرار main): الـverify ببني APK — ملف بيتسلّم — فممنوع يتلغى أوتوماتيك.
+    # والزحمة بتتقتل من الباب التاني: الفرع `ci/**` مالوش verify أوتوماتيك، بيتشغّل بـworkflow_dispatch
+    # لما يُطلب. النتيجة: صفر verify في الطابور طول الشغل العادي، ولما يتطلب بياخد runner فاضي فورًا.
+    branches: [main, 'release/**']
     paths:
       - 'app/**'
       - 'core/**'
