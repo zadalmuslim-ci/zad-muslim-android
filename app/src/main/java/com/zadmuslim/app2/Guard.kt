@@ -250,7 +250,19 @@ object DataStore {
      * والملف اللي على القرص بيتقرا تاني ويتقارن بالبصمة قبل ما نقول «اتصلح». بينده الفحص الشامل لما يشوف بصمة
      * غلط، فالمسار اللي بيكتشف العيب هو اللي بيصلّحه بدل ما يسجّل رقم فاشل ويسيبه.
      */
+    /**
+     * الحزم بس: بتتقري من الـAPK في مكانها ومينفعش تتنسخ لـfilesDir.
+     * دالة نقية عشان البوابة تتقاس في تست من غير أصول ولا قرص.
+     */
+    fun refusesToRepair(name: String): Boolean = name.endsWith(".pack")
+
     fun repairOne(name: String, exp: Pair<String, Long>): Boolean {
+        // بوابة صلبة (2026-12-12): أي نداء إصلاح على حزمة بيرجع false قبل ما يلمس أصل أو قرص — صفر بايت مكتوب.
+        // الحزمة بتتحقق في مكانها، ونسخها لمساحة المستخدم (~٥٣.٥ ميجا للحزم التلاتة) عيب مش إصلاح.
+        if (refusesToRepair(name)) {
+            ErrLog.log("REPAIR", "refused to copy a pack into filesDir: " + name)
+            return false
+        }
         // 2026-12-11: بيمشي على نفس مسار الإقلاع (restoreStreaming) — الأصل بيتقرا ويتحقق منه وهو بيتكتب،
         // فمفيش الملف كله في الرام، والبصمة بتتطابق قبل ما الملف يتحلّ مكان اللي على القرص.
         return when (val rc = restoreStreaming(name, exp.first, exp.second)) {

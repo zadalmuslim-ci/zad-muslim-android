@@ -66,15 +66,18 @@ class PeriodicCheckTest {
         assertNull("بطارية غير معروفة ⇒ يشتغل", PeriodicCheck.decide(now, 0L, -1, true))
     }
 
-    @Test fun routineCoversEssentialOnly() {
+    @Test fun routineCoversEssentialOnlyWithoutPacks() {
         val n = PeriodicCheck.names()
-        assertEquals("الأساسى ١٩ ملف", 19, n.size)
-        assertEquals("كلهم من البصمات المشحونة", 19, n.count { it in Integrity.FILES })
+        // الرقم من المصدر مش من الإيد: الأساسى ناقص الحزم. (كان مكتوب «١٩» بالإيد، والحزم كانت داخلة العدّ.)
+        val expected = DataStore.ESSENTIAL.filter { !it.endsWith(".pack") }.sorted()
+        assertEquals(expected, n)
+        assertTrue("الفحص الدورى فاضي", n.isNotEmpty())
+        assertEquals("كلهم من البصمات المشحونة", n.size, n.count { it in Integrity.FILES })
         // الحد المقصود: ملف غير أساسى مش بيتفحص — لو حد وسّع القائمة بلا قرار، التست يحمر.
         assertFalse("cities.js مش أساسى", "cities.js" in n)
         assertFalse("world_map.js مش أساسى", "world_map.js" in n)
         assertTrue("quran.js أساسى", "quran.js" in n)
-        assertTrue("mushaf_pages.pack أساسى", "mushaf_pages.pack" in n)
-        assertEquals(DataStore.ESSENTIAL.sorted(), n)
+        // الحزم بتتقري في مكانها: مش بتتفحص دوريًا ولا بتتصلح.
+        assertFalse("حزمة في الفحص الدورى: " + n.filter { it.endsWith(".pack") }, n.any { it.endsWith(".pack") })
     }
 }

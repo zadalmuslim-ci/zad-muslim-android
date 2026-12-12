@@ -16,7 +16,7 @@ import java.io.File
  * العدّاد التالف = صفر (ما نقفلش على مستخدم سليم)، والخنق التالف = اشتغل (ما نسيبهوش بلا فحص).
  * الاتنين نفس القاعدة: الغلط يميل ناحية «ما نضرش المستخدم».
  *
- * بيفحص **الأساسى بس** (١٩ ملف · ٥٧.١ ميجا) — الكامل على زرار «فحص شامل».
+ * بيفحص **الأساسى بس** من غير الحزم — الحزم بتتحقق في مكانها من الـAPK، والكامل على زرار «فحص شامل».
  */
 object PeriodicCheck {
     const val NAME = "last_check.txt"
@@ -61,8 +61,17 @@ object PeriodicCheck {
 
     fun due(now: Long): Boolean = now - lastMs() >= EVERY_MS
 
-    /** الملفات اللي الفحص الدورى بيغطيها — الأساسى بالحرف من بيته الوحيد `DataStore.ESSENTIAL`. */
-    fun names(): List<String> = DataStore.ESSENTIAL.sorted()
+    /** الملفات اللي الفحص الدورى بيغطيها — الأساسى بالحرف من بيته الوحيد `DataStore.ESSENTIAL`، ناقص الحزم. */
+    fun names(): List<String> = DataStore.ESSENTIAL.filter { covers(it) }.sorted()
+
+    /**
+     * بوابة واحدة للفحص الدورى: الملف بيتفحص دوريًا لو **مش حزمة** وله بصمة مشحونة في [Integrity.FILES].
+     *
+     * الحزمة بتتقري من الـAPK في مكانها (نفس قاعدة الفحص الشامل). قبل كده `ESSENTIAL` كان فيه تلات حزم،
+     * والفحص الدورى كان بيلاقي بصمتها غلط (مفيش نسخة في filesDir) وينده `repairOne` عليها،
+     * فأول فحص دورى بينسخ ~٥٣.٥ ميجا من الـAPK لمساحة المستخدم بلا سبب.
+     */
+    fun covers(name: String): Boolean = !name.endsWith(".pack") && Integrity.FILES.containsKey(name)
 
     /** قرار نقي: null = اشتغل، وإلا سبب التخطى. */
     fun decide(now: Long, last: Long, level: Int, powerSave: Boolean): String? = when {
@@ -94,6 +103,7 @@ object PeriodicCheck {
         var bytes = 0L
         var n = 0
         for (name in names()) {
+            if (!covers(name)) continue   // بوابة صريحة عند نقطة الإصلاح نفسها: مفيش repairOne على حزمة
             val exp = Integrity.FILES[name] ?: continue
             n++
             bytes += exp.second
