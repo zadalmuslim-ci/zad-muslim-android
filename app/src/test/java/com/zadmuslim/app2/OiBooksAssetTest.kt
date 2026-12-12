@@ -21,8 +21,8 @@ class OiBooksAssetTest {
         val text = asset.readText()
         // The generated file has one "key": field per row and one "alias": field per alias row.
         // 2026-12-12: الأرقام دي كانت ٣١٦/٣٣/٢٨٣ من حالة قديمة قبل ما المكتبة تتحسم على ٦٢ عملًا ظاهرًا.
-        // المقيس على الملف المشحون: ٢٨٨ صف · ١٣ صف alias · ٦٢ ظاهر (بعد إسقاط الـalias والـhidden).
-        assertEquals("catalogue rows in the file", 288, Regex("\"key\":").findAll(text).count())
+        // المقيس على الملف المشحون: ٢٨٥ صف · ١٣ صف alias · ٦٢ ظاهر (بعد إسقاط الـalias والـhidden).
+        assertEquals("catalogue rows in the file", 285, Regex("\"key\":").findAll(text).count())
         assertEquals("alias rows in the file", 13, Regex("\"alias\":").findAll(text).count())
         val lib = Oi.load(text)!!
         val visible = lib.books.size

@@ -1,5 +1,6 @@
-# كل حزمة: الاسم<TAB>البايت<TAB>sha256 — مقيسة من الملف نفسه (2026-12-11 10:04) — مكتوبة آليًا بـstage_packs.py
+# كل حزمة: الاسم<TAB>البايت<TAB>sha256 — مقيسة من الملف نفسه (2026-12-12 06:02) — مكتوبة آليًا بـstage_packs.py
 # المجموعة = zad_corpus.pack + Integrity.CORPUS_PACKS. متكتبش السطور دي بالإيد.
 # الباك المختوم (v3) بصمته تتغيّر كل ختم، فالجدول بيتولّد تاني في نفس خطوة الختم.
+zad_corpus.pack	67112756	18495224b5a1a0fa6e4c8b6f3ba65e193d6157cfa68149d539f25a0b593de96e
 fatawa_plain.pack	9078238	a6fc42b4d9d1ab983742dd38105a9a59f0407f8ac5c1265b95e849b24a29f89e
-oi_new6.pack	2628829	719604fdd48b6416142bd036f8d7c111368eedc83046faf69a884c88de3ddf7b
+oi_new6.pack	2542145	901e7315f3fb5587e874180316fdb1f7f356050dc800cfbd618dc0df23b96dd5

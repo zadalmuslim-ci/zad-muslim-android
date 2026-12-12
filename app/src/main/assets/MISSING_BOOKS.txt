@@ -187,7 +187,6 @@ osndn
 otuhf
 oumd
 qurt
-risala
 sadi
 sham
 shamjk
@@ -230,7 +229,6 @@ x049
 x052
 x053
 x054
-x056
 x057
 x058
 x059
