@@ -12,7 +12,7 @@ a29fb9b469fea72b03ef16194649aa25ad02c19d0c439a2dd9ba89b516d24c45  ./.github/work
 edf58b92ec0796dd2322316ef8cde13a928849f1a52971f0803475a84304312f  ./.github/workflows/single-test.yml
 81870da645e4a62e30f9711e177e79e4e6238d3523665e48f4bbdf16892faaa9  ./.github/workflows/spell-report.yml
 22a5bd7d14cda4e980edb5e691491f4f328ace10b257532de024ec86f4409f47  ./.github/workflows/ui-audit.yml
-1f3d76b7f09eb040ea4f4a237919f0c3fb83c64cde00972d967f72148ddffd3e  ./.github/workflows/verify.yml
+151464019f94236aabede71a622a0037fd3e313f7655e76d3b8bb9e4192f0cd9  ./.github/workflows/verify.yml
 eb8eb9c6b889788454f0b75726e939ff9a3e182994ab694a2a6b7ff24f8794e9  ./.gitignore
 ad15943a906488675ce71ade4a92f97036dd26fd6df32e8114433523645d78c5  ./ASSETS_SIZES.txt
 40aec773e3780cbe88d5ee27682ab0c411ec93799e5f291aaad6a7f8ea5a192f  ./LIMITS.md
@@ -1819,6 +1819,7 @@ f14efbddd43d92f1e97f535262c705c0607597c072c431f722a325cf5cfa4d39  ./tools/run_al
 a4224be53f52aad9661db87324928d4847bec8a57a53cd1f705bcf383f0c606c  ./tools/samples.py
 85f74e675d8541d150f2cb9d771c8491ff48e45fc783849619e9bb58f44366e8  ./tools/search_gold.py
 a443dc7d58de54ef40ccd565971b03fd9ebe29cde185f0d88af9251a5a077b63  ./tools/search_index_build.py
+b746b954f53b7104fa2a4e1e2f99d6c88b95d24ea38939ac185240ffe7f2a360  ./tools/section_dup_gate.py
 8571b40c13ad5aa12159a01ce24fcd23c0ace1f9c53280f946733dd885e3dbaa  ./tools/snap_oi_scan.py
 c11c8774eeeb7501f42f63badd3ba2c4537b0ec6c70110c695f32f783c4c069b  ./tools/source_identity.py
 28e77a5e408d11978f9eb960bac50ee68244364c6bf9c4fd70b5957625c1c0e2  ./tools/space_gate.sh

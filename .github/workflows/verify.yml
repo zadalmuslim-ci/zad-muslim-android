@@ -151,3 +151,33 @@ jobs:
           python-version: '3.12'
       - name: Determinism + zero-loss test (build_pack)
         run: python3 tools/test_build_pack.py
+
+  # 2026-12-12: أمر بناء الحزمة الوحيد (tools/build_pack.py) لازم يثبت إنه حتمي قبل أي شحن:
+  # نفس المفاتيح + نفس المصدر ⇒ نفس sha256. التست صناعي وصغير (ثوانٍ) — الأصول الكبيرة مش في الريبو،
+  # وبناء الـ٦٢ مفتاحًا الحقيقي بيتشغّل على الشجرة الكاملة بمعايير القبول في أمره.
+  pack-determinism:
+    name: "build_pack حتمي (تشغيلين ⇒ نفس البصمة)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Determinism + zero-loss test (build_pack)
+        run: python3 tools/test_build_pack.py
+
+  # 2026-12-12 (D-19): الاستخراج بيفتح أقسام ×٣ لو اشتغل أكتر من مرة على نفس المدخل. البوابة بتقيس التكرار
+  # من البايتات المشحونة نفسها (نسبة الأقسام للنصوص المتمايزة + تكرار ثلاثي متتالٍ لنص ≥ ٦٠ حرف)، مش من تقرير
+  # السكربت — فأي تضخّم بيفشل الرن بدل ما يوصل للمستخدم.
+  sections-gate:
+    name: "بوابة الأقسام (صفر تكرار)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Section duplication gate
+        run: python3 tools/section_dup_gate.py --scan app/src/main/assets/vol/data/oi_lz
