@@ -211,15 +211,33 @@ def check(root, sha):
         print("CHECK FAILED: docs/NUMBERS.md missing"); return 1
     old = open(path, encoding="utf-8").read()
     new = render(root, sha, build(root, sha))
-    if old != new:
-        ol, nl = old.splitlines(), new.splitlines()
+    # 2026-12-12: سطر المصدر في الملف فيه **sha الكوميت اللي الملف اتولّد عليه**، والـCI بيبني على
+    # كوميت تاني بالضرورة (الملف جزء من الكوميت). مقارنته حرفيًا يعني بوابة مستحيل تخضر: أي دفع
+    # بيحمرها بمجرد إن الـsha اتغير، من غير ما يقول أي رقم غلط. الـsha مرجع مش قياس — بيتطبع
+    # للمراجعة، والقياس كله في الأرقام اللي تحتيه (وهي محسوبة من الشجرة فعلاً).
+    def _strip_sha(t):
+        out = []
+        for line in t.splitlines():
+            if line.startswith("الشجرة: `"):
+                i = line.index("`")
+                j = line.index("`", i + 1)
+                line = line[:i + 1] + "<sha>" + line[j:]
+            out.append(line)
+        return out
+    if _strip_sha(old) != _strip_sha(new):
+        ol, nl = _strip_sha(old), _strip_sha(new)
         for i in range(max(len(ol), len(nl))):
             o = ol[i] if i < len(ol) else "<missing>"
             n = nl[i] if i < len(nl) else "<missing>"
             if o != n:
                 print("CHECK FAILED: line %d\n  file: %s\n  calc: %s" % (i + 1, o[:150], n[:150])); break
         return 1
-    print("CHECK OK: NUMBERS.md مطابق للحساب على %s" % sha)
+    rec = ""
+    for line in old.splitlines():
+        if line.startswith("الشجرة: `"):
+            rec = line.split("`")[1] if line.count("`") >= 2 else ""
+            break
+    print("CHECK OK: NUMBERS.md مطابق للحساب على %s (متولّد على %s — مرجع، مش قياس)" % (sha, rec))
     return 0
 
 if __name__ == "__main__":
