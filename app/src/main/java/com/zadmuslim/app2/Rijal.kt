@@ -22,8 +22,24 @@ import zadcore.SearchNorm
  */
 object Rijal {
 
-    /** ترجمة واحدة: رقمها في المصدر، واسمها، والرتبة كما وردت (أو null لو المصدر ما ذكرش رتبة)، والملف، وأول النص للتحقق. */
-    class Hit(val num: Int, val name: String, val phrase: String?, val source: String, val entry: String)
+    /**
+     * ترجمة واحدة: رقمها في المصدر، واسمها، والرتبة كما وردت (أو null لو المصدر ما ذكرش رتبة)،
+     * والملف، وأول النص للتحقق، وطريقة الوصول إليها ([BY_EXACT] نصًّا أو [BY_NAME] بالاسم).
+     */
+    class Hit(
+        val num: Int,
+        val name: String,
+        val phrase: String?,
+        val source: String,
+        val entry: String,
+        val by: String,
+    )
+
+    /** الاسم في السند مطابق حرفيًا لاسم الترجمة. */
+    const val BY_EXACT = "exact"
+
+    /** الاسم في السند بادئة فريدة لاسم ترجمة واحدة — **مطابقة بالاسم**، مش نص صريح. */
+    const val BY_NAME = "name"
 
     /** الملفات اللي بنستخرج منها الحال، بالأولوية. */
     private val RANK_FILES = listOf(
@@ -86,6 +102,13 @@ object Rijal {
         // «عبد الله بن يوسف» في السند مقابل «عبدالله بن يوسف» في الترجمة: بنجرب بلا «بن» كذلك.
         val short = k.replace(" بن ", " ").trim()
         idx[short]?.let { return it }
+        return lookupByName(k)
+    }
+
+    /** المطابقة بالاسم وحدها: بادئة فريدة لترجمة واحدة، وإلا null. منفصلة عشان الواجهة تقول أي نوع مطابقة. */
+    private fun lookupByName(k: String): Hit? {
+        val idx = load()
+        if (idx.isEmpty()) return null
         // الاسم في السند بييجي مختصرًا في الآخر («عمرو بن يحيى» والترجمة «عمرو بن يحيى بن عمارة…»).
         // البادئة بتتحسب بس لو فريدة: لو فيه ترجمتين بيبدأوا بنفس الاسم بنرجّع null، مش بنختار واحدة.
         if (k.split(' ').size < 2) return null
@@ -94,7 +117,8 @@ object Rijal {
         val i = lower(sk, pre)
         if (i >= sk.size || !sk[i].startsWith(pre)) return null
         if (i + 1 < sk.size && sk[i + 1].startsWith(pre)) return null
-        return idx[sk[i]]
+        val h = idx[sk[i]] ?: return null
+        return Hit(h.num, h.name, h.phrase, h.source, h.entry, BY_NAME)
     }
 
     /** أول موضع في مصفوفة مرتّبة لمفتاح ≥ [x]. */
@@ -130,7 +154,9 @@ object Rijal {
     fun lineFor(name: String): String {
         val h = lookup(name) ?: return "حال هذا الراوي غير متاح في المصادر المشحونة"
         val phrase = h.phrase ?: return "حال هذا الراوي غير متاح في المصادر المشحونة"
-        return "من نصّ " + h.source + ": «" + phrase + "»"
+        // المطابقة بالاسم استنتاج، والفرق بيبان للمستخدم: التراجم بتتطابق بالاسم مش بسرد صريح.
+        val how = if (h.by == BY_NAME) " (مطابقة بالاسم: الترجمة رقم " + h.num + ")" else ""
+        return "من نصّ " + h.source + how + ": «" + phrase + "»"
     }
 
     private fun key(name: String): String = SearchNorm.norm(name).trim()
@@ -195,7 +221,7 @@ object Rijal {
                     if (k.isEmpty() || out.containsKey(k)) continue
                     // الترجمة بتتسجّل حتى لو المصدر ما ذكرش رتبة: الاسم والرقم حقيقة من المصدر،
                     // والرتبة null معناها «المصدر ما قالش»، والواجهة بتقول السطر الصريح.
-                    out[k] = Hit(num, nm, rankIn(t), label, t.take(240))
+                    out[k] = Hit(num, nm, rankIn(t), label, t.take(240), BY_EXACT)
                 }
             }
             index = out
