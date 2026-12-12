@@ -84,7 +84,13 @@ enum class HomeLayout(
     RADIAL(1, 8, 92),
 
     /** أقسام قابلة للطي: كل شريحة مجموعة بتتفتح وتتقفل. */
-    COLLAPSIBLE(1, 6, 88);
+    COLLAPSIBLE(1, 6, 88),
+
+    /**
+     * الرئيسية المعتمدة ٢٠٢٦-١٢-١٢: إطار زخرفي بنجمة ثمانية، كارتوش العنوان، مدالية الصلاة القادمة،
+     * العدّاد بشريط وماسة، صف المواقيت الستة، ٣ كروت، سطر متابعة القراءة، كارت الموقع والتاريخ.
+     */
+    ORNATE(1, 6, 96);
 
     /** بطل الصلاة في أول الشاشة؟ */
     val hero: Boolean get() = this == HERO_STRIP
@@ -100,6 +106,9 @@ enum class HomeLayout(
 
     /** أقسام بتتفتح وتتقفل؟ */
     val collapsible: Boolean get() = this == COLLAPSIBLE
+
+    /** التصميم الزخرفي المعتمد (مدالية + إطار)؟ */
+    val ornate: Boolean get() = this == ORNATE
 
     /** بطاقات عريضة بعرض الشاشة؟ */
     val wideCards: Boolean get() = this == WIDE_CARDS
@@ -124,6 +133,7 @@ enum class HomeLayout(
             val s = layout.trim()
             fun has(vararg keys: String): Boolean = keys.any { s.contains(it) }
             return when {
+                has("مدالية") -> ORNATE
                 has("دائرة مركزية") -> RADIAL
                 has("كاروسيل") -> CAROUSEL
                 has("خط زمني") -> TIMELINE

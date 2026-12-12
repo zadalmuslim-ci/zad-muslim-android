@@ -62,7 +62,7 @@ class HomeLayoutTest {
         "كسوة" to HomeLayout.LIST_ROWS,
         "النيل" to HomeLayout.HERO_STRIP,
         "الأزهر" to HomeLayout.WIDE_CARDS,
-        "مصحف الليل" to HomeLayout.COLLAPSIBLE,
+        "مصحف الليل" to HomeLayout.ORNATE,
     )
 
     @Test fun everyThemeResolvesToItsOwnLayout() {

@@ -146,7 +146,7 @@ object SpecRegistry {
             coverage = "asmaListsAll99FromData",
             blocks = listOf(
                 SpecBlock.Rows {
-                    Data.asma.mapNotNull { Casts.mapOr(it) }.mapIndexed { i, x -> SpecRow("${i + 1}. ${x["n"]}", "${x["m"]}") }
+                    Data.asma.mapNotNull { Casts.mapOr(it) }.mapIndexed { i, x -> SpecRow(ar(i + 1) + ". " + (x["n"] ?: ""), "${x["m"]}") }
                 },
             ),
         ),

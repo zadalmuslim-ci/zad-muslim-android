@@ -386,4 +386,7 @@ object ZadIdentity {
 
     /** مقاس الخط بالـsp من سلّم الاتجاه الحالي — للنداءات اللي بتاخد مقاس لوحده مش TextStyle. */
     fun textSp(role: Role): Float = current.type.of(role).size
+
+    /** ارتفاع السطر بالـsp لنفس الدور — الدور بيجي بمقاسه وارتفاعه مع بعض. */
+    fun lineSp(role: Role): Float = current.type.of(role).line
 }

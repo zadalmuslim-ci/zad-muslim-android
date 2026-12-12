@@ -63,6 +63,15 @@ fun SurahScreen() {
     val resume = Store.resume[n]
     // مساحة الصغط: اللمسة بتتحسب على أقرب آية بسماحية ١٠dp من التوكن، والصف بيفضل بارتفاعه المرئى (٢٨dp).
     val ayahList = rememberLazyListState()
+    // أول آية ظاهرة → Store.lastAyah. drop(1): أول انبعاث هو الموضع الابتدائي مش قراءة، فالسورة
+    // اللي بتتفتح وبتتقفل على طول تفضل «مفيش آية» بدل ما تكتب «آية ١».
+    LaunchedEffect(n, ayahList) {
+        snapshotFlow { ayahList.layoutInfo.visibleItemsInfo.firstOrNull()?.key }
+            .drop(1)
+            .collect { k ->
+                (k as? String)?.removePrefix("ay_")?.toIntOrNull()?.let { Store.saveLastAyah(n, it + 1) }
+            }
+    }
     val slop = with(LocalDensity.current) { dpx(DesignTokens.AYAH_TAP_SLOP_DP).toPx() }
     // ورقة مصمتة: أرضية السمة بدل التدرّج، صفر blur تحت النص (G33)، والآيات في وسط الصفحة زي المصحف.
     Box(Modifier.fillMaxSize().background(p.surface)) {

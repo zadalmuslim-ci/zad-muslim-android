@@ -102,6 +102,11 @@ fun HomeScreen(defs: List<ScreenDef>, modifier: Modifier = Modifier, onOpen: (Sc
     // المجموعات المفتوحة في «أقسام قابلة للطي». الافتراضي مفتوح: التخطيط بيقفل بإيد المستخدم،
     // مش بيخبّي محتوى من أول مرة.
     val folded = remember(pages.size) { mutableStateMapOf<Int, Boolean>() }
+    // 2026-12-12: التصميم الزخرفي المعتمد — تخطيط [HomeLayout.ORNATE]، وباقي التخطيطات زي ما هي.
+    if (layout.ornate) {
+        HomeOrnateScreen(modifier)
+        return
+    }
     Box(modifier.fillMaxSize().background(SkinC.pal(theme.mode == "dark").bg)) {
         GlassBackdrop(budget, ZadSurface.blobs(theme), Modifier.fillMaxSize())
         LazyColumn(

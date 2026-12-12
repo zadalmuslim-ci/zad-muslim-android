@@ -113,7 +113,7 @@ fun TafsirScreen(id: String) {
 
     val surahs = Data.quran
     // ١١٤ صف سور مرة واحدة، مش كل بناء.
-    val rows = remember(surahs) { surahs.mapIndexed { i, s -> Row("${i + 1}. ${s.name}") } }
+    val rows = remember(surahs) { surahs.mapIndexed { i, s -> Row(ar(i + 1) + ". " + s.name) } }
     CategoryTemplate(rows, d = d, p = p) { r ->
         // فهرس محسوب من نص بلا فحص حدود: قائمة فاضية أو رقم أكبر من عدد السور = IndexOutOfBounds.
         // العنوان بلا رقم سورة = مفيش تفسير نعرضه. الأول كان بيرجع سورة ١ بصمت، فالتفسير يطلع غلط.

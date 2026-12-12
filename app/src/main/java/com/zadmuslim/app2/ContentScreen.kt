@@ -238,7 +238,7 @@ fun ContentScreen(id: String) {
             }, modifier = Modifier.testTag("cs_note_save")) {
                 Text("حفظ الملاحظة", color = ink, fontSize = Type.body)
             }
-            Text("${noteText.length} من ${Notes.MAX_CHARS}", color = ink, fontSize = Type.caption,
+            Text(ar(noteText.length) + " من " + ar(Notes.MAX_CHARS), color = ink, fontSize = Type.caption,
                 modifier = Modifier.testTag("cs_note_count"))
             if (noteState.isNotEmpty()) {
                 Text(noteState, color = ink, fontSize = Type.caption,

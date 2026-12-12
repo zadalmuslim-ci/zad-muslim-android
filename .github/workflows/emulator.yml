@@ -168,7 +168,8 @@ jobs:
             ui-mushaf.xml
             07-gharib.png
             ui-gharib.xml
-          if-no-files-found: ignore
+          # 2026-12-12: الصور هي الحكم على أي توحيد بصري — تشغيل بلا صور لازم يفشل مش يعدّي صامت.
+          if-no-files-found: error
 
       - name: Collect the APK
         if: always()

@@ -286,7 +286,7 @@ object Direct {
                     val ps = Jx.list(p) ?: return@mapNotNull null
                     if (ps.size < 2) return@mapNotNull null
                     val n = Jx.int(ps[0]) ?: 0
-                    BookSection("آية " + n, Jx.str(ps[1]) ?: "")
+                    BookSection("آية " + ar(n), Jx.str(ps[1]) ?: "")
                 }
             }
             "riyad" -> {
