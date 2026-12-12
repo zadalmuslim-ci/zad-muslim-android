@@ -37,7 +37,6 @@ object DisplayModes {
         Scroll("scroll", "تمرير"),
         Columns("columns", "عمودان"),
         TextOnly("text", "نص فقط"),
-        Night("night", "ليلي"),
         Large("large", "مكبّر")
     }
 
@@ -46,11 +45,27 @@ object DisplayModes {
     /** Words per page in page mode; the text is the same, only the cut differs. */
     const val WORDS_PER_PAGE = 180
 
-    fun byId(id: String): Mode = ALL.firstOrNull { it.id == id } ?: Mode.Scroll
+    /**
+     * 2026-12-12: «ليلي» اتشال من أوضاع العرض وبقى في [PaperTone] — وضع واحد لكل معنى.
+     * أي جهاز محفوظ عنده `viewmode=night` بيترحّل في [read] لـ`Page` + `papertone=night`.
+     */
+    fun byId(id: String): Mode {
+        if (id == LEGACY_NIGHT) return Mode.Page
+        return ALL.firstOrNull { it.id == id } ?: Mode.Scroll
+    }
+
+    private const val LEGACY_NIGHT = "night"
 
     /** Reading the stored choice never throws: before the store is ready the reader simply starts at scrolling. */
     fun read(): Mode = Guard.safe("viewmode-read", Mode.Scroll) {
-        byId(CryptoStore.read("viewmode")?.let { String(it) } ?: "")
+        val raw = CryptoStore.read("viewmode")?.let { String(it) } ?: ""
+        if (raw == LEGACY_NIGHT) {
+            // الترحيل: الوضع القديم بيبقى صفحة + ورق ليلي، والاتنين بيتكتبوا مرة واحدة.
+            PaperTone.write(PaperTone.Tone.NIGHT)
+            persist(Mode.Page)
+            return@safe Mode.Page
+        }
+        byId(raw)
     }
     /** الاختيار بيتكتب **متزامن** (V46): `writeAsync` كان معناه إن اختيار المستخدم يضيع لو العملية اتقتلت قبل
      *  الفلاش. الكتابة نفسها بتتم عبر `CryptoStore.writeNow` (Security.kt، مالك الإدخال/الإخراج المشفّر)،
@@ -126,8 +141,10 @@ object DisplayModes {
     /** الحجم بقى من سلّم المستخدم (ReadingPrefs: ٥ درجات لكل نوع نص)، و«مكبّر» بيزحزح درجة فوقه. */
     fun fontSp(m: Mode): Int = ReadingPrefs.spFor(ReadingPrefs.TextKind.MUSHAF, m == Mode.Large)
     fun lineHeight(m: Mode): Int = ReadingPrefs.lineHeightFor(ReadingPrefs.TextKind.MUSHAF, m == Mode.Large)
-    fun background(m: Mode, page: Color): Color = if (m == Mode.Night) Color(DesignTokens.NIGHT_BG) else page
-    fun ink(m: Mode, onPage: Color): Color = if (m == Mode.Night) Color(DesignTokens.NIGHT_INK) else onPage
+    // 2026-12-12: التلوين الليلي بالثابتين (NIGHT_BG/NIGHT_INK) اتشال — ده كان نظام ألوان تاني.
+    // اللون بقى من [PaperTone] اللي بياخده من الثيم نفسه.
+    fun background(tone: PaperTone.Tone, page: Color): Color = PaperTone.paper(tone, page)
+    fun ink(tone: PaperTone.Tone, onPage: Color): Color = PaperTone.ink(tone, onPage)
 }
 
 /** The mode bar plus the reader body. Six modes, one text. */
@@ -146,12 +163,12 @@ fun ModeReader(paras: List<String>, tag: String = "reader",
     val bg = when {
         inkMode -> Color(ReaderModes.INK.bg)
         paper -> Color(ReaderModes.PAPER.bg)
-        else -> DisplayModes.background(mode, zadPalette().page)
+        else -> DisplayModes.background(PaperTone.read(), zadPalette().page)
     }
     val ink = when {
         inkMode -> Color(ReaderModes.INK.ink)
         paper -> Color(ReaderModes.PAPER.ink)
-        else -> DisplayModes.ink(mode, zadPalette().ink)
+        else -> DisplayModes.ink(PaperTone.read(), zadPalette().ink)
     }
     // نقل موضع القراءة بين الأوضاع: pending بيتحسب عند الضغط، وهنا بيتنفّذ فعلًا (كان بيتحسب ويفضل مكانه).
     androidx.compose.runtime.LaunchedEffect(pending) {

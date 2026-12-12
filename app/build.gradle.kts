@@ -395,7 +395,17 @@ android {
     create("ship") { initWith(getByName("release")); signingConfig = signingConfigs.getByName("release"); isMinifyEnabled = true; isShrinkResources = false; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro") }
   }
   testOptions { unitTests { isIncludeAndroidResources = true; all { it.maxHeapSize = (project.findProperty("testHeap") as String?) ?: "1600m"; it.extensions.configure(org.gradle.testing.jacoco.plugins.JacocoTaskExtension::class.java) { isIncludeNoLocationClasses = true; excludes = listOf("jdk.internal.*") }; it.jvmArgs("-XX:MaxMetaspaceSize=300m"); if (project.hasProperty("openOne")) it.systemProperty("openOne", project.property("openOne") as String); if (project.hasProperty("reviewPasses")) it.systemProperty("reviewPasses", project.property("reviewPasses") as String); if (project.hasProperty("fuzzCycles")) it.systemProperty("fuzzCycles", project.property("fuzzCycles") as String); if (project.hasProperty("fuzzSeed")) it.systemProperty("fuzzSeed", project.property("fuzzSeed") as String); if (project.hasProperty("booksRange")) it.systemProperty("booksRange", project.property("booksRange") as String); if (project.hasProperty("books")) it.systemProperty("books", project.property("books") as String)
-          if (project.hasProperty("openSabotage")) it.systemProperty("openSabotage", "1"); if (project.hasProperty("repairSabotage")) it.systemProperty("repairSabotage", "1") } } }
+          if (project.hasProperty("openSabotage")) it.systemProperty("openSabotage", "1"); if (project.hasProperty("repairSabotage")) it.systemProperty("repairSabotage", "1")
+          // 2026-12-12: مسار الأصول والقوربس بيتظبطوا مرة واحدة للـJVM بتاع التست، بدل ما كل كلاس يبنيه بنفسه.
+          // مجلد عمل الـtest JVM هو مجلد الموديول app/، فالمسار النسبي "app/src/main/assets" بيبقى
+          // app/app/src/main/assets ⇒ 75 FileNotFoundException في ContentCycleSuite وهو موجود في الشجرة.
+          it.systemProperty("zad.assets", file("src/main/assets").absolutePath)
+          // القوربس: ZAD_CORPUS أو final_pack/zad_corpus.pack لو موجود. لو مش موجود **مش بنتخطاه**:
+          // CorpusPath بيرمي برسالة صريحة باسم الملف اللي دوّر عليه (تست غير مقيَّم)، مش skip.
+          listOfNotNull(System.getenv("ZAD_CORPUS"), rootProject.file("final_pack/zad_corpus.pack").path)
+            .firstOrNull { p2 -> p2.isNotBlank() && java.io.File(p2).isFile }
+            ?.let { p2 -> it.systemProperty("zad.corpus", java.io.File(p2).absolutePath) }
+        } } }
   androidResources { noCompress += listOf("pack", "manifest") }
   // rig/: منتج قياس الانتقالات (MotionPerfTest) تست أجهزة، فبيتحوّل لمصدر androidTest.
   // من غيره الملف كان قاعد في الشجرة ومش بيتنفّذ ولا بيتقاس.
