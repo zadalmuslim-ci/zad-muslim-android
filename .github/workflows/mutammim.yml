@@ -1,0 +1,76 @@
+name: mutammim
+# المتمم: مسح كل 15 دقيقة على الشجرة الحقيقية. صفر تقديرات.
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+  push:
+    branches: ['main', 'master', 'ci/**']
+
+concurrency:
+  group: mutammim
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  cycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: المتمم بيفحص نفسه (كاناري 34 حالة)
+        run: python3 tools/test_mutammim.py
+
+      - name: دورة المتمم
+        run: python3 tools/mutammim.py cycle --tree . | tee mutammim_cycle.txt
+
+      - name: بوابة منع الرجوع (تفشل بالرقم لو عيب رجع)
+        run: python3 tools/mutammim.py gate --tree . | tee mutammim_gate.txt
+
+      - name: الخواص الـ48 ببواباتها
+        continue-on-error: true
+        run: python3 tools/mutammim.py --tree . props | tee mutammim_props.txt
+
+      - name: الإنذارات المفتوحة
+        continue-on-error: true
+        run: python3 tools/mutammim.py --tree . alerts | tee mutammim_alerts.txt
+
+      - name: سلطة الإيقاف (بيمنع الدفع لو شرط فشل)
+        run: python3 tools/mutammim.py --tree . can-push
+
+      - name: شروط التسليم
+        continue-on-error: true
+        run: python3 tools/mutammim.py deliver --tree . | tee mutammim_deliver.txt
+
+      - name: تثبيت الحالة في الشجرة الحقيقية (السجل والإنذارات)
+        if: always()
+        run: |
+          git config user.email mutammim@ci
+          git config user.name mutammim
+          git add -f tools/ALERTS.tsv tools/DEFECTS.tsv tools/QUEUE.tsv tools/mutammim_state.json tools/mutammim_report.md tools/mutammim_daily.md tools/mutammim_alerts_outbox.md 2>/dev/null || true
+          git commit -m "mutammim: دورة $(date -u +%FT%TZ)" || echo "لا تغيير"
+          git push origin HEAD:${{ github.ref_name }} || echo "PUSH_SKIPPED"
+
+      - name: نشر التقرير
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutammim-${{ github.run_id }}
+          path: |
+            tools/mutammim_report.md
+            tools/mutammim_log.tsv
+            tools/mutammim_state.json
+            mutammim_cycle.txt
+            mutammim_gate.txt
+            mutammim_deliver.txt
+            mutammim_props.txt
+            mutammim_alerts.txt
+            tools/ALERTS.tsv

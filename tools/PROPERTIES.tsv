@@ -1,0 +1,49 @@
+id	property	gate	canary
+P01	مسح دوري ١٥ دقيقة لكل بند انطلق ولم يُنجز من سجل واحد	t_cycle_interval_is_15_minutes_and_ci_runs_it	t_cycle_interval_is_15_minutes_and_ci_runs_it
+P02	كل بند له مالك ومهلة، وتعدي المهلة = نزع ملكية ومالك جديد	t_overdue_first_miss_reassigns_owner	t_overdue_first_miss_reassigns_owner
+P03	مفيش إقفال بلا دليل مقيس (تست فاشل قبل/ناجح بعد، أو رقم، أو سكرين)	t_close_refused_without_probe	t_close_refused_without_probe
+P04	N/A أو SKIP بلا سبب مكتوب = FAIL	t_na_without_reason_fails	t_na_without_reason_fails
+P05	رقم إنجاز واحد لكل دورة، ممنوع يطلع بلا دليل جديد	t_rate_never_rises_without_new_evidence	t_rate_never_rises_without_new_evidence
+P06	بوابة منع رجوع: كل إصلاح معاه تست، ولو العيب رجع البوابة تفشل بالرقم	t_regression_reopens_item_and_fails_gate	t_regression_reopens_item_and_fails_gate
+P07	التسليم مرفوض لو شرط واحد ناقص	t_delivery_yes_only_when_seven_yes	t_delivery_yes_only_when_seven_yes
+P08	تقرير الدورة: المفتوح بمالكه ومهلته، والمقفول بدليله، والرقم	t_report_is_numbers_only	t_report_is_numbers_only
+P09	تعدي المهلة مرتين = FAIL نهائي، مفيش تمديد تالت	t_overdue_second_miss_fails_no_third_extension	t_overdue_second_miss_fails_no_third_extension
+P10	رقم متكرر دورتين بلا دليل جديد = FAIL مش مستقر	t_stuck_number_two_cycles_is_fail	t_stuck_number_two_cycles_is_fail
+P11	بلاغ «تم» بلا دليل = تراجع كامل للشغل وإيقاف المالك	t_claim_only_close_is_rolled_back	t_claim_only_close_is_rolled_back
+P12	بوابة على خريطة فاضية أو مدخلات صفر = FAIL	t_zero_inputs_is_fail_not_pass	t_zero_inputs_is_fail_not_pass
+P13	نفس البند N/A مرتين = FAIL	t_na_with_reason_survives_one_cycle_then_fails	t_na_with_reason_survives_one_cycle_then_fails
+P14	التسليم مرفوض لو شرط واحد من الشروط ناقص (لا استثناء)	t_delivery_no_with_open_na_or_overdue	t_delivery_no_with_open_na_or_overdue
+P15	المتمم بيفحص نفسه: ٣ دورات بلا تغيير في الرقم = تصعيد لمحمد	t_three_stuck_cycles_escalate_to_mohamed	t_three_stuck_cycles_escalate_to_mohamed
+P16	كل تقرير أرقام، صفر كلام وصفي	t_report_is_numbers_only	t_report_is_numbers_only
+P17	صفر وكيل خامل: اللي يخلص بنده بياخد اللي بعده في نفس الدورة	t_owner_takes_next_item_in_same_cycle	t_owner_takes_next_item_in_same_cycle
+P18	أي عائق يتصعّد في نفس الدورة اللي اتكشف فيها	t_blocker_escalates_same_cycle	t_blocker_escalates_same_cycle
+P19	البنود المستقلة بتشتغل متوازية، والترتيب للمترتب فعلاً بس	t_independent_items_run_in_parallel	t_independent_items_run_in_parallel
+P20	صفر انتظار: المستني حاجة شغال على حاجة تانية	t_blocked_owner_works_another_item	t_blocked_owner_works_another_item
+P21	النعومة شرط تسليم: صفر تجميد · صفر شاشة فاضية · صفر رسالة خطأ بلا خطوة	t_delivery_no_on_jank_or_dead_error	t_delivery_no_on_jank_or_dead_error
+P22	كل دورة بتطلع رقم الوقت الضايع بالدقايق وسببه ومالكه	t_waste_minutes_counted_with_reason	t_waste_minutes_counted_with_reason
+P23	كل نص معاه مصدره، ونص بلا مصدر = FAIL بالاسم	t_delivery_no_on_unsourced_text_or_orphans	t_delivery_no_on_unsourced_text_or_orphans
+P24	قسم بمتن فاضي ما يوصلش للمستخدم، والبوابة تفشل بالرقم	t_delivery_no_on_one_empty_screen	t_delivery_no_on_one_empty_screen
+P25	تدقيق إملائي على المحتوى كله وبوابة تمنع الرجوع	t_delivery_no_on_spelling_or_undocumented_decision	t_delivery_no_on_spelling_or_undocumented_decision
+P26	صفر ملف يتيم وصفر شاشة بلا مسار	t_delivery_no_on_unsourced_text_or_orphans	t_delivery_no_on_unsourced_text_or_orphans
+P27	صفر تكرار: معرّف واحد وشاشة واحدة والنص في مكان واحد	t_delivery_no_on_duplicate_id	t_delivery_no_on_duplicate_id
+P28	كل عيب له سبب جذري مكتوب والإصلاح مربوط بالسبب	t_close_refused_without_root_cause	t_close_refused_without_root_cause
+P29	كل إصلاح معاه تست + كاناري بيثبت إن التست بيمسك	t_canary_that_catches_nothing_is_refused	t_canary_that_catches_nothing_is_refused
+P30	كل قرار معماري مكتوب بسببه وبالبديل المرفوض	t_delivery_no_on_spelling_or_undocumented_decision	t_delivery_no_on_spelling_or_undocumented_decision
+P31	كل دورة تسجّل: اتغيّر إيه، اتكسر إيه، اترجع إيه	t_report_records_changed_broke_reverted	t_report_records_changed_broke_reverted
+P32	كل خاصية ليها بوابة في الكود، والخاصية بلا بوابة تتسمّى في الناقص	t_property_without_gate_is_named_missing	t_property_without_gate_is_named_missing
+P33	المتمم دايمون، ولو ما رجعش في دورتين يتصعّد لمحمد	t_stale_daemon_escalates	t_stale_daemon_escalates
+P34	سلطة إيقاف: أي دفع أو تسليم يتوقف تلقائيًا لما شرط يفشل	t_stop_flag_raised_when_delivery_fails	t_stop_flag_raised_when_delivery_fails
+P35	تقرير واحد في اليوم: رقم الإنجاز والوقت الضايع والبنود بمالكيها	t_daily_report_has_three_numbers_only	t_daily_report_has_three_numbers_only
+P36	كل بوابة بتتولد مع كاناري، وكاناري بلا مسار = غير مقيسة	t_property_without_gate_is_named_missing	t_property_without_gate_is_named_missing
+P37	كل رقم بيتقاس مرتين، واختلاف بين القياسين = FAIL	t_close_refused_on_measure_mismatch	t_close_refused_on_measure_mismatch
+P38	كل إصلاح بيتراجع من وكيل تاني قبل ما يقفل	t_close_refused_without_independent_review	t_close_refused_without_independent_review
+P39	أقصى توازي: كل وكيل على بند مستقل ومفيش وكيل مستني وكيل	t_report_has_parallel_and_serialization_numbers	t_report_has_parallel_and_serialization_numbers
+P40	صفر تسلسل غير ضروري: اللي مش مترتب بيتشغّل في نفس اللحظة	t_report_has_parallel_and_serialization_numbers	t_report_has_parallel_and_serialization_numbers
+P41	كل دورة تطلع الجهد المبذول مقابل الناتج المقيس، وناتج صفر = تغيير طريقة	t_zero_output_two_cycles_requires_method_change	t_zero_output_two_cycles_requires_method_change
+P42	تأجيل مرتين بنفس السبب = تصعيد لمحمد فورًا بالسبب	t_defer_twice_same_reason_escalates	t_defer_twice_same_reason_escalates
+P43	كل توقف أو فشل بيبعت إنذار فورًا مش مستني تقرير	t_agent_stopped_raises_alert	t_agent_stopped_raises_alert
+P44	كل بوابة حمرا = إنذار بالاسم والرقم	t_gate_red_alert_has_name_and_number	t_gate_red_alert_has_name_and_number
+P45	كل وكيل وقع أو اتوقف = إنذار	t_agent_stopped_raises_alert	t_agent_stopped_raises_alert
+P46	صمت ٣٠ دقيقة = إنذار المتمم واقف	t_silence_30min_raises_alert	t_silence_30min_raises_alert
+P47	كل إنذار بأربعة حقول، وإنذار بلا خطوة = ناقص	t_alert_without_next_step_is_incomplete	t_alert_without_next_step_is_incomplete
+P48	كل إنذار له حالة ومالك، ومفيش إقفال بالكلام	t_alert_close_requires_measured_proof	t_alert_close_requires_measured_proof

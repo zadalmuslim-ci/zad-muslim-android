@@ -1,0 +1,24 @@
+name: mutammim-daily
+# 35: تقرير واحد بس في اليوم، 8 الصبح القاهرة = 06:00 UTC
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python3 tools/mutammim.py --tree . cycle
+      - run: python3 tools/mutammim.py --tree . daily
+      - run: python3 tools/mutammim.py --tree . alerts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mutammim-daily-${{ github.run_id }}
+          path: |
+            tools/mutammim_daily.md
+            tools/mutammim_alerts_outbox.md
+            tools/mutammim_report.md

@@ -1,0 +1,192 @@
+{
+ "version": 1,
+ "cycle_interval_minutes": 15,
+ "default_deadline_minutes": 180,
+ "na_repeat_limit": 2,
+ "overdue_strike_limit": 2,
+ "stuck_cycles_to_escalate": 3,
+ "probe_timeout_seconds": 900,
+ "screen_min_bytes": 2048,
+ "ledgers": [
+  "tools/DEFECTS.tsv",
+  "tools/QUEUE.tsv"
+ ],
+ "queue": "tools/QUEUE.tsv",
+ "state": "tools/mutammim_state.json",
+ "log": "tools/mutammim_log.tsv",
+ "report": "tools/mutammim_report.md",
+ "screens": "tools/screens.tsv",
+ "owners": [
+  "agent-01M9NJRX2QCG06QQGBC8SBMKT7",
+  "agent-01M9HWE2V896QYPK3AFGYH1CYE",
+  "agent-01M9P52BDMQX6D979G3TSMHFF3",
+  "agent-01M9P527KCCQG1F02MYC4TZ2F3",
+  "agent-01M9P5249TKJPBAHVD0T2DJFN5",
+  "agent-01M9P520N8SRPVY210CRPGH8RE",
+  "agent-01M9NJDQ8M90HW30R310FDAYWB",
+  "agent-01M9NJ8061GJAZ2BTXEQ6P6SES",
+  "agent-01M8EQS55MFJ5T64RJF5DF7VHJ"
+ ],
+ "delivery": [
+  {
+   "id": "build",
+   "label": "البرنامج بيتبني",
+   "cmd": "python3 tools/mutammim_probes.py build --tree {tree}",
+   "expect": "BUILD_EXIT==0; APK_BYTES>0",
+   "min_inputs": 1
+  },
+  {
+   "id": "screens_open",
+   "label": "كل شاشة مسجّلة بتفتح وفيها محتواها",
+   "cmd": "python3 tools/mutammim_probes.py screens --tree {tree}",
+   "expect": "SCREENS_OPENED==SCREENS_REGISTERED; SCREENS_NO_CONTENT==0",
+   "min_inputs": 1
+  },
+  {
+   "id": "no_empty_screens",
+   "label": "صفر شاشة فاضية",
+   "cmd": "python3 tools/mutammim_probes.py screens --tree {tree}",
+   "expect": "SCREENS_EMPTY==0",
+   "min_inputs": 1
+  },
+  {
+   "id": "no_dupe_ids",
+   "label": "صفر معرّف مكرر",
+   "cmd": "python3 tools/mutammim_probes.py dupes --tree {tree}",
+   "expect": "DUPES==0",
+   "min_inputs": 1
+  },
+  {
+   "id": "main_tests_green",
+   "label": "صفر تست فاشل في المسار الأساسي",
+   "cmd": "python3 tools/mutammim_probes.py tests --tree {tree}",
+   "expect": "TESTS_FAILED==0",
+   "min_inputs": 1
+  },
+  {
+   "id": "no_open_na",
+   "label": "صفر بند N/A أو SKIP مفتوح",
+   "from_ledger": "no_open_na"
+  },
+  {
+   "id": "no_overdue_fail",
+   "label": "صفر بند عدا مهله وصفر FAIL في السجل",
+   "from_ledger": "no_overdue_fail"
+  },
+  {
+   "id": "no_jank",
+   "label": "صفر تجميد مقيس",
+   "cmd": "python3 tools/mutammim_probes.py perf --tree {tree}",
+   "expect": "JANK_FREEZE_MS==0",
+   "min_inputs": 1
+  },
+  {
+   "id": "no_dead_error",
+   "label": "صفر رسالة خطأ بلا خطوة تانية",
+   "cmd": "python3 tools/mutammim_probes.py errors --tree {tree}",
+   "expect": "ERRORS_NO_NEXT_STEP==0",
+   "min_inputs": 1
+  },
+  {
+   "id": "text_sourced",
+   "label": "كل نص بمصدره مذكور",
+   "cmd": "python3 tools/mutammim_probes.py provenance --tree {tree}",
+   "expect": "TEXTS_NO_SOURCE==0",
+   "min_inputs": 1
+  },
+  {
+   "id": "no_empty_sections",
+   "label": "صفر قسم بمتن فاضي",
+   "cmd": "python3 tools/mutammim_probes.py bid --tree {tree}",
+   "expect": "BID_EMPTY_SECTIONS==0",
+   "min_inputs": 1
+  },
+  {
+   "id": "spelling_content",
+   "label": "صفر خطأ إملائي في المحتوى",
+   "cmd": "python3 tools/mutammim_probes.py spelling --tree {tree}",
+   "expect": "SPELLING_ERRORS==0",
+   "min_inputs": 1
+  },
+  {
+   "id": "no_orphans",
+   "label": "صفر ملف يتيم وصفر شاشة بلا مسار",
+   "cmd": "python3 tools/mutammim_probes.py orphans --tree {tree}",
+   "expect": "ORPHAN_FILES==0; SCREENS_NO_ROUTE==0",
+   "min_inputs": 1
+  },
+  {
+   "id": "decisions_written",
+   "label": "كل قرار معماري بسببه وبديله",
+   "cmd": "python3 tools/mutammim_probes.py decisions --tree {tree}",
+   "expect": "DECISIONS_INCOMPLETE==0",
+   "min_inputs": 1
+  }
+ ],
+ "probes": {
+  "build": {
+   "gradlew": "gradlew",
+   "task": "assembleDebug",
+   "timeout": 2400,
+   "apk_glob": "app/build/outputs/apk/**/*.apk"
+  },
+  "dupes": {
+   "globs": [
+    "app/src/main/res/values/*.xml",
+    "app/src/main/res/drawable*/*",
+    "assets/data/*.js"
+   ]
+  },
+  "tests": {
+   "commands": [
+    "python3 tools/gates.py ."
+   ],
+   "timeout": 1800
+  },
+  "gates": {
+   "script": "tools/gates.py"
+  },
+  "bid": {
+   "parts_glob": "assets/data/bid/bid*.js"
+  },
+  "perf": {
+   "report": "tools/perf_report.json"
+  },
+  "errors": {
+   "globs": [
+    "app/src/main/res/values/strings*.xml"
+   ]
+  },
+  "provenance": {
+   "globs": [
+    "assets/data/*.js"
+   ],
+   "registry": "tools/provenance.tsv"
+  },
+  "spelling": {
+   "globs": [
+    "assets/data/*.js"
+   ],
+   "dict": "tools/spelling_dict.txt",
+   "allow": "tools/spelling_allow.txt"
+  },
+  "orphans": {
+   "globs": [
+    "app/src/main/res/drawable*/*",
+    "assets/**/*"
+   ],
+   "code_globs": [
+    "app/src/main/**/*.kt",
+    "app/src/main/**/*.xml"
+   ]
+  }
+ },
+ "decisions": "tools/DECISIONS.tsv",
+ "properties_frozen": 48,
+ "properties": "tools/PROPERTIES.tsv",
+ "heartbeat": "tools/mutammim_heartbeat.txt",
+ "stop_flag": "tools/mutammim_stop.flag",
+ "daily": "tools/mutammim_daily.md",
+ "alerts": "tools/ALERTS.tsv",
+ "alerts_outbox": "tools/mutammim_alerts_outbox.md"
+}
