@@ -67,6 +67,12 @@ jobs:
     name: ":app:testDebugUnitTest (Robolectric)"
     runs-on: ubuntu-latest
     timeout-minutes: 150
+    # 2026-12-12 (قياس): الكومبايل عدّى و`:app:packageDebugUnitTestForUnitTest` وقع بـ
+    # `java.lang.OutOfMemoryError: Java heap space` عند ضغط أصول المحتوى (~٢٠٠ ميجا) في APK التستات.
+    # الافتراضي في gradle.properties هو -Xmx1100m. الهيب هنا بس — مش في gradle.properties،
+    # عشان أي بناء محلي على صندوق صغير ما يتأثرش.
+    env:
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
     # 2026-12-11 (قرار المالك): 6 test runs overlapped on 6 commits and fought over the same
     # 2026-12-11 (red team, R19 بعد التعديل): الإلغاء التلقائي مسموح على job تستات وممنوع على أي
     # job بينتج ملف بيتسلّم. الـtest job مش بينتج ملف تسليم، فالإلغاء هنا صح: ٦ رنات اتزامنوا على
