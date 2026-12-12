@@ -8,7 +8,7 @@ name: Motion (behavior + device rig)
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: ['**']
     paths:
       - 'rig/**'
       - 'app/src/main/java/com/zadmuslim/app2/MotionSpec.kt'
