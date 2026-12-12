@@ -1,7 +1,7 @@
 {
  "schema": "zad.facts/1",
  "note": "كل رقم هنا له مصدر إعادة إنتاج. الرقم اللي مش مقاس في شجرة الوكيل مكتوب عليه verified_here=false مع السبب — ومش بيتحول لرقم مخترع.",
- "measured_at": "2026-12-12T03:37:00+02:00",
+ "measured_at": "2026-12-12T13:01:00+02:00",
  "measured_by": "وكيل الريبو — build_pack.py + pack_audit.py + sha256sum على /tmp/corpus_new.pack",
  "pack_names": [
   "fatawa_plain.pack",
@@ -11,13 +11,14 @@
  ],
  "corpus": {
   "file": "zad_corpus.pack",
-  "bytes": 68560422,
-  "sha256": "b512bbf7a172f52557fc13ba1f62c0ecc3d632de25fec1f643389c7ace35af7a",
+  "bytes": 119111019,
+  "sha256": "cd438aa49872798fcc6281db2411c25ef2c523f4b37eab0a4b077a032a8ef487",
   "magic": "ZPK1",
-  "entries": 391,
+  "entries": 617,
   "external": true,
-  "source": "بُني من الشجرة 188874b بأمر tools/build_pack.py --verify ثم قيس بـpack_audit.py (كامل). ٣٩١ مدخل = ٣٢٩ كتاب + ٦٢ فهرس. الرقم القديم (339,132,509 · da2488b1) كان لباك مش موجود على أي قرص — أثر ورقي، اتسجّل مرجع تاريخي.",
-  "verified_here": true
+  "source": "بُني عند وكيل المحتوى واترفع على corpus-v1 كست شرائح (part00..05)، واتجمّع واتقاس هنا: sha256=cd438aa4… · 119,111,019 بايت · 617 مدخل (كلهم vol/data/oi_lz/*.lzma، مقيسين من فهرس الباك نفسه بـpack_content_probe.read_index). الرقم القديم (68,560,422 · b512bbf7 · 391 مدخل) اتسجّل مرجع تاريخي.",
+  "verified_here": true,
+  "measured_by": "وكيل الـCI — sha256sum + pack_content_probe.read_index على الحزمة المجمّعة من شرائح corpus-v1"
  },
  "hadith": {
   "bukhari": 7481,

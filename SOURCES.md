@@ -7,8 +7,8 @@
 
 | الأصل | المسار | sha256 | بايت | الدور |
 |---|---|---|---|---|
-| حزمة المحتوى | `final_pack/zad_content_4.zpkg` | `4f2df3b0e4b5fbf3a6e7cbcf01ad750af5ac4fedaae2f9340c30c9ffae62bf0f` | 339,288,455 | الحزمة المرجعية |
-| حزمة المحتوى (المرجع الحالي) | GitHub Release asset `zad_corpus.pack` على تاج `corpus-v1` | `b512bbf7a172f52557fc13ba1f62c0ecc3d632de25fec1f643389c7ace35af7a` | 68,560,422 | مبني من الشجرة `188874b` بأمر `tools/build_pack.py` — ٣٩١ مدخل (٣٢٩ كتاب + ٦٢ فهرس) · `pack_audit` = كامل · البصمة دي هي اللي `CorpusImport.kt` بيثبّتها |
+| حزمة المحتوى (المرجع الحالي) | GitHub Release asset `zad_corpus.pack` على تاج `corpus-v1` | `cd438aa49872798fcc6281db2411c25ef2c523f4b37eab0a4b077a032a8ef487` | 119,111,019 | اتجمّعت من ٦ شرائح (part00..05) على `corpus-v1` واتحقّقت هنا، واترفعت كأصل واحد: ٦١٧ مدخل · البصمة دي هي اللي `CorpusImport.kt` بيثبّتها |
+| حزمة المحتوى (المرجع الحالي) | GitHub Release asset `zad_corpus.pack` على تاج `corpus-v1` | `cd438aa49872798fcc6281db2411c25ef2c523f4b37eab0a4b077a032a8ef487` | 119,111,019 | اتجمّعت من ٦ شرائح (part00..05) على `corpus-v1` واتحقّقت هنا واترفعت كأصل واحد: ٦١٧ مدخل · البصمة دي هي اللي `CorpusImport.kt` بيثبّتها |
 | فهرس المواضيع | `topic_index.js` (v16) | `45838ca5576892ce3360b2fad3a7c7ff8f1f98f18defc18bcc5c50f984825706` | 262,464 | ٣١٣ موضوعًا · ٥١٬٨٢١ موضعًا |
 | نص القرآن | `app/src/main/assets/quran.js` | `6bf164744a6d1c0863e873d53d1d103fc8f9cfc5284d37f63e79f2f6fcca60a1` | 1,368,557 | نفس البصمة في ٣ شجرات |
 | رياض الصالحين | `app/src/main/assets/riyad.js` | `e9a2e4e9b00d352bbf373a4f4e95597b60bac00c7b8e6a0f1b78866d1568579d` | 1,500,829 | النسخة الموثقة ١ ديسمبر · ٤٧١ بابًا · ١٨٩٦ حديثًا |

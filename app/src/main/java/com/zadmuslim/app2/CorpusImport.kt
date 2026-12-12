@@ -24,11 +24,11 @@ import androidx.compose.runtime.snapshots.Snapshot
  */
 object CorpusImport {
     /** sha256 of the corpus file the app expects (computed from the reference build, not typed by hand). */
-    const val EXPECTED_SHA = "b512bbf7a172f52557fc13ba1f62c0ecc3d632de25fec1f643389c7ace35af7a"
-    const val BYTES = 68560422L
-    /** عدد مداخل الحزمة — مقيس من الباك نفسه بـ`tools/gate_corpus_pin.py --tree` (٣٢٩ كتاب + ٦٢ فهرس).
+    const val EXPECTED_SHA = "cd438aa49872798fcc6281db2411c25ef2c523f4b37eab0a4b077a032a8ef487"
+    const val BYTES = 119111019L
+    /** عدد مداخل الحزمة — مقيس من الباك نفسه بـ`tools/gate_corpus_pin.py --tree` (٦١٧ مدخل: كتب + فهارس).
      *  النص المعروض للمستخدم بياخده من هنا، مش رقم مكتوب بالإيد (كان ١٧٢٤ وهو مش رقم أي حزمة موجودة). */
-    const val ENTRIES = 391
+    const val ENTRIES = 617
     val name = Packs.CORPUS
 
     /** Touched before setContent so the snapshot states exist before the first snapshot is taken. Reading a
