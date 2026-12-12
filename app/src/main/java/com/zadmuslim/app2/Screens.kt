@@ -220,6 +220,17 @@ object Registry {
             }) { BigClearHost() },
             ScreenDef("unifiedSearch", "بحث شامل", { need("مصدر", ZadIndex.labels().size) }) { ZadGlassPage { UnifiedSearchScreen() } },
             ScreenDef("hisn", "حصن المسلم", { Hisn.chapters().probeTitle({ it.texts.joinToString("") }, { it.title }) }) { HisnScreen() },
+            // 2026-12-12: «الأذكار» كانت **لينك ميت** — زرار «كبير وواضح» (`onAzkar`) وصف في الإعدادات
+            // الاتنين بيوّدوا على `azkar` ومفيش `ScreenDef("azkar")`، والكود كامل ومش مستعمل:
+            // `AdhkarScreen` + `AdhkarHost` على `adhkar_hisn61.json`. التسجيل نفسه هو الإصلاح — صفر كود جديد.
+            // 2026-12-12: «أدوات» كانت في SpecRegistry وبلا تسجيل، وأربع صفوف جواها بتوّدي على شاشات
+            // (calc/datecalc/qibla اتحولوا لبنود محتوى وشالهم من هنا). الشاشة بقت مسجّلة عبر `SpecRegistry.byId`.
+            ScreenDef("tools", "أدوات", { SpecRegistry.byId("tools")?.probe?.invoke() ?: "أدوات" }) {
+                SpecRegistry.byId("tools")?.let { SpecScreen(it) }
+            },
+            ScreenDef("azkar", "الأذكار", { "الأذكار" }) {
+                AdhkarScreen(androidx.compose.foundation.isSystemInDarkTheme(), rememberSkinCFonts(), "الأذكار", AdhkarHost.items())
+            },
             ScreenDef("wd117", "ويكي بيانات", { Wd117.entries().firstOrNull()?.name ?: "" }) { Wd117Screen() },
             ScreenDef("wiki118", "مقتطفات من ويكيبيديا", { Wiki118.articles().probeTitle({ it.body }, { it.title }) }) { Wiki118Screen() },
             ScreenDef("wikt120", "ويكاموس", { Wikt120.words().firstOrNull()?.word ?: "" }) { Wikt120Screen() },

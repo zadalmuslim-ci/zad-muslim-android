@@ -24,6 +24,10 @@ private fun rowsOfSpec(v: Any?): List<SpecRow> =
 
 object SpecRegistry {
 
+    /** بحث بالمعرّف — التسجيل في `Screens.kt` بيحتاج الكائن نفسه، ومكانش فيه دالة بحث.
+     *  (2026-12-12: من غيرها `tools` كان بلا طريقة تتسجّل إلا بتخمين الفهرس.) */
+    fun byId(id: String): ScreenSpec? = ALL.firstOrNull { it.id == id }
+
     private val ALL: List<ScreenSpec> = listOf(
 
         // ===== أدوات: هَب بعنوان ومجموعة صفوف تنقّل =====
@@ -41,9 +45,6 @@ object SpecRegistry {
                     tag = "tools_group",
                     rows = {
                         listOf(
-                            SpecRow("الحاسبة", "جمع وطرح وضرب وقسمة على الأعداد", tag = "tools_calc", icon = "calc", go = "calc"),
-                            SpecRow("الفرق بين تاريخين", "عدد الأيام بين تاريخين ميلاديين", tag = "tools_datecalc", icon = "datecalc", go = "datecalc"),
-                            SpecRow("اتجاه القبلة الحسابي", "الزاوية من إحداثيات المدينة المحفوظة", tag = "tools_qibla", icon = "qibla", go = "qibla"),
                             SpecRow("السبحة الإلكترونية", "عدّاد بسيط، لا يُربط بعدد شرعي محدد", tag = "tools_tasbih", icon = "tasbih", go = "tasbih"),
                         )
                     },
