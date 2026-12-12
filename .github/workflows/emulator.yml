@@ -27,10 +27,10 @@ on:
 concurrency:
   # 2026-12-11: المجموعة كانت على الـref بس، فكل دفع جديد بيشارك نفس المجموعة ويلغي/يحجز اللي قبله
   # (١٧ تشغيل ciTest، صفر نجاح). بالـsha كل كوميت بيجري لوحده وما بيلغيش حد.
-  group: emulator-${{ github.ref }}-${{ github.sha }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   # 2026-12-11: كان true، فكل دفع جديد كان بيلغي التشغيل اللي قبله في نصّه — ١٧ تشغيل
   # لـciTest، صفر نجاح، ١٢ ملغي. الدقايق على ريبو عام ببلاش، فالرن يتكمّل.
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   smoke:

@@ -27,8 +27,8 @@ concurrency:
   # 2026-12-12 ٠٦:٢٦ — التمن ده طلع أغلى من المكسب، بالقياس: `78b8f8e` · `2067eda` · `716f73a` · `1a3b31f`
   # رناتهم الأربعة `cancelled` كلهم، فبقى عندنا أربع كوميتات بصفر كومبايل مقيس. وقاعدة الأب «مفيش رقم بلا
   # رن كامل على نفس الكوميت» بتتغلب على الرن الأسرع. المجموعة على الـsha، والطابور مقبول.
-  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.sha }}
-  cancel-in-progress: false
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   triggers:
