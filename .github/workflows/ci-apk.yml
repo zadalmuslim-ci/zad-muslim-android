@@ -111,6 +111,16 @@ jobs:
           echo "APK without audio   : $B bytes"
           echo "DELTA               : $((A-B)) bytes"
 
+      - name: Gate ASSET-UNPINNED (كل أصل في الـAPK له بصمة)
+        # 2026-12-12: الهجوم ٢٣ في attack50 كان بيمسك ٣ أصول بلا بصمة، والبوابة دي بتفصل
+        # السؤال لوحده: بتقيس الـAPK المبني مش الشجرة، لأن الأصول المولّدة بتظهر في الـAPK بس.
+        # والكاناري بيثبت إنها بتحمر — بوابة ما اتمتحنتش = نايمة.
+        run: |
+          set -euo pipefail
+          python3 tools/gate_asset_pins.py --selftest
+          APK="$(ls app/build/outputs/apk/ciTest/*.apk | head -1)"
+          python3 tools/gate_asset_pins.py --apk "$APK" --tree .
+
       - name: Name the APK zad-ciTest-<sha>.apk
         run: |
           set -euo pipefail
