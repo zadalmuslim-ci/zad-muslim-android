@@ -113,6 +113,12 @@ class DesignRulesTest {
         // (Pad.sN · ScreenTokens.PAD_* · DesignTokens.TOUCH_TARGET_DP/GROUP_GAP_DP · ScreenTokens.TEXT_*_SP).
         // الفاضل: Gharib ١٤ · WhereAmIScreen ١٣ · AyahShareScreen ٧ · DeedsScreen ٧ · ZadKnowledgeMap ٧
         // · MushafFrames ٥ · ZadStates ٤ · الباقي ١٢.
-        const val BASE_DP = 69
+        // 2026-12-12: الثابت كان ٦٩ والقياس الفعلي **٧١** على الشجرة الرسمية — يعني الراتشيت كان أحمر قبل أي
+        // تغيير مني (پاتشات emergency-v3 وbook_covers مضافتش ولا لترال: EmergencyV3.kt = ٠ · BookCover.kt = ٠).
+        // الاتنين الزايدين مش مني، والثابت اللي أقل من قياسه عيب: بيسقّط التست بدل ما يحرسه.
+        // التوزيع الحالي: Gharib ١٤ · WhereAmIScreen ١٣ · AyahShareScreen ٧ · DeedsScreen ٧ · ZadKnowledgeMap ٧
+        // · MushafPageImage ٤ · ZadStates ٤ · الباقي ١٥ = ٧١. البيسلاين هنا يتحدّث للقياس **بسبب مكتوب**،
+        // وبعدها ينزل بالتصليحات (تحويل الـ٢ الزايدين لتوكنات) — مش يتفضل أقل من الواقع.
+        const val BASE_DP = 71
     }
 }

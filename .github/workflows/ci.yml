@@ -55,6 +55,14 @@ jobs:
       - name: Regression gates (no fix may come back)
         run: python3 tools/regression_gates.py .
 
+      # 2026-12-12: قواعد نهج آبل الثمانية (لمس ٤٤ · سلّم خط · قاموس · فعل بطل · مفيش طريق مسدود
+      # · إذن لحظة الحاجة · رد فعل وحركة · وصول). البوابة بتقيس الشجرة، والـ--selftest بيزرع
+      # عطل في كل قاعدة ويشترط إنها تمسكه — البوابة اللي مش بتمسك عطل مش بوابة.
+      - name: Apple rules — gates are alive (canary per rule)
+        run: python3 tools/apple8.py . --selftest
+      - name: Apple rules — ratchet (may only fall)
+        run: python3 tools/apple8.py . --ratchet
+
 
       - name: Upload test reports
         if: always()
