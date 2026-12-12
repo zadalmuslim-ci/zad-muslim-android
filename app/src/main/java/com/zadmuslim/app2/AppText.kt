@@ -41,6 +41,11 @@ fun Text(
     overflow: TextOverflow = TextOverflow.Clip,
     softWrap: Boolean = true,
     maxLines: Int = Int.MAX_VALUE,
+    // 2026-12-12: `onTextLayout` على نسخة الـString كمان. `WordTap.kt:113` بينادي
+    // `Text(text = <String>, onTextLayout = { … })`؛ ولما الـoverload الوحيد اللي فيه `onTextLayout`
+    // كان بتاع `AnnotatedString`، Kotlin اختاره ورفض الـString: `actual type is 'kotlin.String', but
+    // 'AnnotatedString' was expected`. المعامل موجود في نسختين، فالنداء بيتحل على اللي بياخد نوعه.
+    onTextLayout: (TextLayoutResult) -> Unit = {},
     style: TextStyle = LocalTextStyle.current,
 ) {
     val ctx = LocalContext.current
@@ -61,6 +66,7 @@ fun Text(
         overflow = overflow,
         softWrap = softWrap,
         maxLines = maxLines,
+        onTextLayout = onTextLayout,
         style = style,
     )
 }
