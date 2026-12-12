@@ -16,7 +16,11 @@
 import os
 import re
 
-FLOOR = 34.0          # أرضية اللمس اللي البوابة بتقيسها (نقطة)
+# 2026-12-12 (قرار main): أرضيتين مش واحدة —
+#   التفاعلي (اللي بيتضغط) ⇒ ٤٤ نقطة، نفس حد G87؛ تحت كده عيب حقيقي.
+#   الحاوية (صف نص محتواه بيكبر فوق الأرضية) ⇒ ٣٤ نقطة معلوماتية: بتتطبع بالاسم، مش بتحمرّ.
+TOUCH_FLOOR = 44.0
+FLOOR = 34.0
 SITE = re.compile(r"heightIn\s*\(\s*min\s*=")
 # 2026-12-12 (قرار main): **هدف لمس ≠ حاوية نص**. الأرضية بتنطبق على اللي بيتضغط؛
 # صف نص محتواه بيكبر فوق الأرضية مش هدف لمس، و34dp ثابتة عليه كانت بتقص النص عند ٢٠٠٪ خط.
@@ -173,14 +177,14 @@ def check(root):
             flat = " ".join(expr.split())
             hot = _interactive(t, m.start())
             key = (os.path.basename(p), flat)
-            if val is not None and val < FLOOR:
+            if val is not None and val < (TOUCH_FLOOR if hot else FLOOR):
                 if key in exc:
                     used_exc.add(key)
                     exempt.append("%s = %.0f" % (name, val))
                 elif not hot:
                     containers.append("%s = %.0f" % (name, val))
                 else:
-                    low.append("%s = %.0f < %.0f (تفاعلي)" % (name, val, FLOOR))
+                    low.append("%s = %.0f < %.0f (تفاعلي)" % (name, val, TOUCH_FLOOR))
             elif val is None:
                 if key in exc:
                     used_exc.add(key)
