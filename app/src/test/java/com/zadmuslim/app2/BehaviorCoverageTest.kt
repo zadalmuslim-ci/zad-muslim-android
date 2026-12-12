@@ -19,6 +19,10 @@ class BehaviorCoverageTest {
         "abudawud" to "abudawudKitBabHadithFromRealPack", "nasai" to "nasaiKitBabHadithFromRealPack", "ibnmajah" to "ibnmajahKitBabHadithFromRealPack", "malik" to "malikKitBabHadithFromRealPack", "darimi" to "darimiKitBabHadithFromRealPack", "ibnhibban" to "ibnhibbanKitBabHadithFromRealPack", "ibnkhuzaymah" to "ibnkhuzaymahKitBabHadithFromRealPack", "adabmufrad" to "adabmufradKitBabHadithFromRealPack", "tafsirSadi" to "tafsirSadiOpensSurahAndAyah",
         "calendars" to "calendarsShowTodayInFourCalendarsAndTheDeclaredHolidays", "clockdate" to "clockDateManualOffsetAndMonthCorrection", "corpusImport" to "corpusImportOffersImportAndSkipClearsTheNeed", "emergencyCorner" to "emergencyCornerListsItsSectionsFromTheDataFile", "fiqhTopics" to "fiqhTopicsListsTopicsAndOpensABookFromThem", "muezzin" to "muezzinListsEveryVoiceAndSelectingOneMarksIt", "settings" to "settingsRowsOpenTheirScreensAndTheDirectionSwitchSticks", "themes22" to "themes22ListsAllThemesAndPickingOneChangesTheCurrentTheme", "clock" to "clockTimerArmsAndShowsTheCountdownFromTheScreen", "ruler" to "rulerDrawsTwentyCentimetresAndCalibrationSticks",
         "adhkarHisn" to "adhkarHisnOpensItsListWithRealItems",
+        // 2026-12-12 (إذن main): الشاشتين كانوا في الشجرة بلا سطر في الخريطة، والتست بتاعهم موجود
+        // في ملف تاني — مش ناقص. السقف ما اترفعش: BASE_UNCOVERED = setOf() و BASELINE_MAX = 0.
+        "tafsirList" to "listsEveryShippedTafsirAndEachRowOpensItsRegisteredScreen",
+        "repair" to "theScreenCallsBothEnginesForReal",
         "appIcons" to "appIconsListsTenAndPickingOneSticks",
         "aboutApp" to "aboutAppShowsItsVersionAndEveryDoorNavigates",
         "ayahframe" to "ayahframeSelectsAFrameAndKeepsIt",
@@ -54,7 +58,11 @@ class BehaviorCoverageTest {
         "blindReader" to "blindReaderMovesBetweenSurahs",
         "hadithBooks" to "hadithBooksOpensACollectionFromTheList",
     )
-    private val ui = File("src/test/java/com/zadmuslim/app2/UiTest.kt").readText()
+    // 2026-12-12 (إذن main): كان `UiTest.kt` لوحده، فتست في أي ملف تاني كان بيتقرا «مش موجود».
+    // بوابة بتقول «التست مش موجود» وهو موجود أسوأ من بوابة مش موجودة — بتخلي الناس تكتب تستات مكررة.
+    private val ui = File("src/test/java/com/zadmuslim/app2").walkTopDown()
+        .filter { it.isFile && it.name.endsWith(".kt") }
+        .joinToString("\n") { it.readText() }
     // 2026-12-11: الشاشة الموصوفة بتتسجّل بـ`SpecRegistry.of("id")` كمان، وإلا هتتعدّ مش مسجّلة.
     private val handSrc = File("src/main/java/com/zadmuslim/app2/Screens.kt").readText()
     private val handIds = (Regex("ScreenDef\\(\"([a-zA-Z0-9]+)\"").findAll(handSrc).map { it.groupValues[1] } +
