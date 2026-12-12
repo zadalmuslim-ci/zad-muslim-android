@@ -48,7 +48,9 @@ object FridayScheduler {
             ch.description = "تذكير أسبوعي بسورة الكهف وسنن الجمعة"
             nm.createNotificationChannel(ch)
         }
-        if (!canNotify(context)) return
+        // 2026-12-12: الحارس الموحّد ([NotifyGuard]) — بيقرا الحالة كاملة (الإذن + قفل التطبيق من النظام)
+        // وبيسجّل المسار، فالرئيسية بتقول للمستخدم إن تذكير الجمعة اتشال.
+        if (!NotifyGuard.allow(context, NotifyPaths.FRIDAY)) return
         val open = PendingIntent.getActivity(
             context, REQ + 1, Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -154,6 +156,8 @@ object PreAdhanNotify {
         val label = PrayerAlarms.LABEL[prayer] ?: prayer
         val m = PrayerTracker.byId(prayer)?.let { AdhanPrefs.lead(it) } ?: 0
         if (m <= 0) return
+        // 2026-12-12 (المسار الوحيد اللي كان بلا حارس): كان بيبعت الإشعار، والنظام بيبلعه بصمت لما الإذن مقفول.
+        if (!NotifyGuard.allow(context, NotifyPaths.PRE_ADHAN)) return
         val open = PendingIntent.getActivity(
             context, req(prayer), Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,

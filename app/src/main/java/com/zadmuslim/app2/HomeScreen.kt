@@ -103,76 +103,85 @@ fun HomeScreen(defs: List<ScreenDef>, modifier: Modifier = Modifier, onOpen: (Sc
     // مش بيخبّي محتوى من أول مرة.
     val folded = remember(pages.size) { mutableStateMapOf<Int, Boolean>() }
     // 2026-12-12: التصميم الزخرفي المعتمد — تخطيط [HomeLayout.ORNATE]، وباقي التخطيطات زي ما هي.
+    // 2026-12-12: سطر إذن الإشعارات فوق أي تخطيط. الرئيسية هي المكان اللي المستخدم بيشوفه كل يوم،
+    // وتطبيق صلاة من غير إذن إشعارات = أذان وإقامة وتذكير جمعة ما بيصوّتش. السطر بيختفي لوحده
+    // أول ما الإذن يرجع (الحالة بتتقرا كل رسم + عند كل رجوع للتطبيق).
     if (layout.ornate) {
-        HomeOrnateScreen(modifier)
+        Column(modifier.fillMaxSize()) {
+            NotifyDeniedLine()
+            HomeOrnateScreen(Modifier.weight(1f).fillMaxWidth())
+        }
         return
     }
-    Box(modifier.fillMaxSize().background(SkinC.pal(theme.mode == "dark").bg)) {
-        GlassBackdrop(budget, ZadSurface.blobs(theme), Modifier.fillMaxSize())
-        LazyColumn(
-            Modifier.fillMaxSize().testTag("home_scroller"),
-            contentPadding = PaddingValues(bottom = dockReserve()),
-        ) {
-            item(key = "head") {
-                Box(Modifier.zadEnterD(d, 0)) { HomeHead(d, p, date, user, next, d.grid || layout.hero) }
-            }
-            // تتبّع الصلاة: ٥ خانات، ضغطة واحدة، والحالة ظاهرة. البيانات محلية (PrayerTracker) —
-            // البوابة G79/G99 بتطلب مدخل من الواجهة، وده المدخل.
-            item(key = "prayer_track") {
-                Box(
-                    Modifier.zadEnterD(d, 1)
-                        .padding(horizontal = dpx(DesignTokens.SCREEN_MARGIN.toFloat()), vertical = dpx(DesignTokens.SPACE[3].toFloat())),
-                ) {
-                    PrayerTrackChips(
-                        day = PrayerTracker.today(),
-                        dark = theme.mode == "dark",
-                        fonts = rememberSkinCFonts(),
-                        onOpenWeek = {
-                            Registry.all().firstOrNull { it.id == "prayerWeek" }?.let { onOpen(it) }
-                        },
-                    )
+    Column(modifier.fillMaxSize()) {
+        NotifyDeniedLine()
+        Box(Modifier.weight(1f).fillMaxWidth().background(SkinC.pal(theme.mode == "dark").bg)) {
+            GlassBackdrop(budget, ZadSurface.blobs(theme), Modifier.fillMaxSize())
+            LazyColumn(
+                Modifier.fillMaxSize().testTag("home_scroller"),
+                contentPadding = PaddingValues(bottom = dockReserve()),
+            ) {
+                item(key = "head") {
+                    Box(Modifier.zadEnterD(d, 0)) { HomeHead(d, p, date, user, next, d.grid || layout.hero) }
                 }
-            }
-            // V93: «متابعة القراءة». الموضع كان محفوظ في Store.lastRead ومفيش أي طريق للرجوع له من الرئيسية،
-            // فالمستخدم كان لازم يفتكر رقم السورة كل مرة. بيظهر بس لما يكون فيه موضع محفوظ فعلاً.
-            val lastRead = Store.lastRead
-            if (lastRead in 1..114) {
-                val sName = Data.quran.getOrNull(lastRead - 1)?.name ?: ""
-                item(key = "resume") {
-                    Box(Modifier.zadEnterD(d, 1)) {
-                        Column(
-                            Modifier.fillMaxWidth().padding(horizontal = dpx(d.rowPadDp)).testTag("home_resume")
-                                .zadClickable { Nav.go("surah", lastRead) },
-                        ) {
-                            ZadGroupHeader("متابعة القراءة", d, p, tag = "home_resume_head")
-                            Text(ar("سورة $sName"), modifier = Modifier.padding(horizontal = dpx(d.rowPadDp)))
-                            Text(ar("اضغط لتكمل من حيث وقفت"), modifier = Modifier.padding(horizontal = dpx(d.rowPadDp), vertical = dpx(d.rowPadDp / 2f)))
+                // تتبّع الصلاة: ٥ خانات، ضغطة واحدة، والحالة ظاهرة. البيانات محلية (PrayerTracker) —
+                // البوابة G79/G99 بتطلب مدخل من الواجهة، وده المدخل.
+                item(key = "prayer_track") {
+                    Box(
+                        Modifier.zadEnterD(d, 1)
+                            .padding(horizontal = dpx(DesignTokens.SCREEN_MARGIN.toFloat()), vertical = dpx(DesignTokens.SPACE[3].toFloat())),
+                    ) {
+                        PrayerTrackChips(
+                            day = PrayerTracker.today(),
+                            dark = theme.mode == "dark",
+                            fonts = rememberSkinCFonts(),
+                            onOpenWeek = {
+                                Registry.all().firstOrNull { it.id == "prayerWeek" }?.let { onOpen(it) }
+                            },
+                        )
+                    }
+                }
+                // V93: «متابعة القراءة». الموضع كان محفوظ في Store.lastRead ومفيش أي طريق للرجوع له من الرئيسية،
+                // فالمستخدم كان لازم يفتكر رقم السورة كل مرة. بيظهر بس لما يكون فيه موضع محفوظ فعلاً.
+                val lastRead = Store.lastRead
+                if (lastRead in 1..114) {
+                    val sName = Data.quran.getOrNull(lastRead - 1)?.name ?: ""
+                    item(key = "resume") {
+                        Box(Modifier.zadEnterD(d, 1)) {
+                            Column(
+                                Modifier.fillMaxWidth().padding(horizontal = dpx(d.rowPadDp)).testTag("home_resume")
+                                    .zadClickable { Nav.go("surah", lastRead) },
+                            ) {
+                                ZadGroupHeader("متابعة القراءة", d, p, tag = "home_resume_head")
+                                Text(ar("سورة $sName"), modifier = Modifier.padding(horizontal = dpx(d.rowPadDp)))
+                                Text(ar("اضغط لتكمل من حيث وقفت"), modifier = Modifier.padding(horizontal = dpx(d.rowPadDp), vertical = dpx(d.rowPadDp / 2f)))
+                            }
                         }
                     }
                 }
-            }
-            // بحث شامل: مدخل ثابت فوق الأقسام. الشاشة بتدور في كل المصادر مرة واحدة ([ZadIndex]).
-            item(key = "search") {
-                Box(Modifier.zadEnterD(d, 1)) {
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = dpx(d.rowPadDp), vertical = dpx(ZadIdentity.space(1)))
-                            .background(p.raised, zadShape(d, 18))
-                            .border(dpx(DesignTokens.HAIRLINE_DP), p.border, zadShape(d, 18))
-                            .zadClickable { Nav.go("unifiedSearch", 1) }
-                            .padding(horizontal = dpx(ZadIdentity.space(3)), vertical = dpx(ZadIdentity.space(2)))
-                            .testTag("home_search"),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text("ابحث في كل حاجة…", color = p.inkMuted)
+                // بحث شامل: مدخل ثابت فوق الأقسام. الشاشة بتدور في كل المصادر مرة واحدة ([ZadIndex]).
+                item(key = "search") {
+                    Box(Modifier.zadEnterD(d, 1)) {
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = dpx(d.rowPadDp), vertical = dpx(ZadIdentity.space(1)))
+                                .background(p.raised, zadShape(d, 18))
+                                .border(dpx(DesignTokens.HAIRLINE_DP), p.border, zadShape(d, 18))
+                                .zadClickable { Nav.go("unifiedSearch", 1) }
+                                .padding(horizontal = dpx(ZadIdentity.space(3)), vertical = dpx(ZadIdentity.space(2)))
+                                .testTag("home_search"),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text("ابحث في كل حاجة…", color = p.inkMuted)
+                        }
                     }
                 }
+                item(key = "sections") {
+                    Box(Modifier.zadEnterD(d, 1)) { ZadGroupHeader("الأقسام", d, p, tag = "home_sections") }
+                }
+                homeContent(d, p, layout, defs, pages, times, folded, onOpen)
             }
-            item(key = "sections") {
-                Box(Modifier.zadEnterD(d, 1)) { ZadGroupHeader("الأقسام", d, p, tag = "home_sections") }
-            }
-            homeContent(d, p, layout, defs, pages, times, folded, onOpen)
         }
     }
 }

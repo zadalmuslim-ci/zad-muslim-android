@@ -144,6 +144,34 @@ class HapticWiringTest {
         assertFalse("كاناري: تعليق فيه .clickable اتحسب استخدام", lostClickableImport(commented))
     }
 
+    /**
+     * 2026-12-12 (بند D-03): الفحص التانى كان **اتجاه واحد** — «بينده وبلا import» بس.
+     * الاستيراد الميّت (import بلا أى نداء) كان بيعدّى بصمت، والعدد المقيس كان **١٦ ملف**.
+     * الفحص ده بيقيس الاتجاه التانى بنفس الدالة-المساعدة على الكود المنزوع منه التعليقات والـimport.
+     */
+    private fun deadClickableImport(raw: String): Boolean =
+        raw.lineSequence().any { it.trim() == "import androidx.compose.foundation.clickable" } &&
+            !code(raw).contains("clickable")
+
+    @Test fun aDeadClickableImportIsAlsoAFailure() {
+        val dead = LinkedHashMap<String, String>()
+        for (f in files()) if (deadClickableImport(f.readText())) dead[f.name] = "import بلا أى .clickable"
+        assertTrue("استيراد ميّت (بيزود الـAPK وبيلغبط القارئ، ومش بيتحسب مخالفة): $dead", dead.isEmpty())
+    }
+
+    /** كاناري على نفس الدالة: التلات حالات لازم تتفصل. */
+    @Test fun theDeadImportCanaryCatchesAllThreeCases() {
+        assertTrue(
+            "كاناري: import بلا نداء ما اتلقطش",
+            deadClickableImport("package x\nimport androidx.compose.foundation.clickable\nfun f() { }\n"),
+        )
+        assertFalse(
+            "كاناري: ملف فيه نداء + import اتلقط غلط",
+            deadClickableImport("package x\nimport androidx.compose.foundation.clickable\nfun f(m: Modifier) { m.clickable { } }\n"),
+        )
+        assertFalse("كاناري: ملف بلا import وبلا نداء اتلقط غلط", deadClickableImport("package x\nfun f() { }\n"))
+    }
+
     @Test fun theWrapperFiresBeforeTheAction() {
         val s = text("ZadHaptic.kt")
         val fire = s.indexOf("ZadHaptic.fire(view, kind)")

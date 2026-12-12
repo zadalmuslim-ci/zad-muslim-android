@@ -1,7 +1,6 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth

@@ -325,7 +325,8 @@ object PrayerAlarms {
     fun notifyPrayerFallback(context: Context, p: String, voice: String) {
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
         val id = ensureFallbackChannel(context, p, voice)
-        if (!canNotify(context)) { ErrLog.log("ADHAN", "no POST_NOTIFICATIONS, fallback alert for " + p + " skipped"); return }
+        // 2026-12-12: الحارس الموحّد ([NotifyGuard]) بدل الخروج الصامت — بيسجّل المسار عشان الرئيسية تقوله.
+        if (!NotifyGuard.allow(context, NotifyPaths.ADHAN_FALLBACK)) return
         val title = "حان الآن وقت صلاة " + (LABEL[p] ?: p)
         val body = "تنبيه صوتي قصير. الصوت الكامل محتاج تفعيل «المنبّه الدقيق» من إعدادات التطبيق."
         val open = PendingIntent.getActivity(context, reqOf(p) + 20, Intent(context, MainActivity::class.java),
@@ -346,7 +347,8 @@ object PrayerAlarms {
     fun notifyPrayer(context: Context, p: String, voice: String) {
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
         val id = ensureChannel(context, p, voice)
-        if (!canNotify(context)) { ErrLog.log("ADHAN", "no POST_NOTIFICATIONS, alert for " + p + " skipped"); return }
+        // 2026-12-12: الحارس الموحّد ([NotifyGuard]) بدل الخروج الصامت — بيسجّل المسار عشان الرئيسية تقوله.
+        if (!NotifyGuard.allow(context, NotifyPaths.ADHAN)) return
         val open = PendingIntent.getActivity(context, reqOf(p) + 20, Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val n = Notification.Builder(context, id)

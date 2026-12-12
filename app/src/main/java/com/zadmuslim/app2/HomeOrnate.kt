@@ -57,6 +57,19 @@ import java.util.Calendar
 import java.util.Locale
 
 /**
+ * **هندسة زخرفة الرئيسية — مش مسافات.** عرض المسطرة، وارتفاع القرص والفتحة، وأقل قطر للميدالية،
+ * والخط الشعري (١dp). القيم **بالحرف** زي ما كانت، فالشكل ما بيتغيّرش؛ الرقم بس بقى له اسم.
+ */
+private object OrnateGeometry {
+    const val MEDALLION_MIN_DP = 168f
+    const val RULE_W_DP = 52f
+    const val DIAL_H_DP = 72f
+    const val SLOT_H_DP = 92f
+    const val HAIRLINE_DP = 1f
+    const val FOOT_H_DP = 28f
+}
+
+/**
  * الرئيسية المعتمدة ٢٠٢٦-١٢-١٢ — تخطيط [HomeLayout.ORNATE].
  *
  * التصميم اللي محمد اعتمده: إطار زخرفي بنجمة ثمانية على الأربع حواف، كارتوش العنوان، مدالية الصلاة
@@ -120,7 +133,7 @@ fun HomeOrnateScreen(modifier: Modifier = Modifier) {
     ) {
         // المقاس من الشاشة نفسها مش من رقم ثابت: الميدالية بتاخد ٣٤٪ من الارتفاع كحد أقصى،
         // فالشاشة القصيرة (٦٤٠dp) مش بتدفع الكارت اللي تحت برّه — والباقي بيتسحب عموديًا.
-        val medallionDp = min(maxWidth * 0.80f, maxHeight * 0.34f).coerceAtLeast(168.dp)
+        val medallionDp = min(maxWidth * 0.80f, maxHeight * 0.34f).coerceAtLeast(dpx(OrnateGeometry.MEDALLION_MIN_DP))
         LazyColumn(
             Modifier.fillMaxSize().padding(horizontal = dpx(ORNATE_FRAME_INSET_DP)),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
@@ -232,23 +245,23 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawEightStar(c: Of
 
 @Composable
 private fun OrnateHead() {
-    Column(Modifier.fillMaxWidth().padding(top = dpx(6f)), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxWidth().padding(top = DesignTokens.SPACE[2].dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            OrnateRule(Modifier.width(dpx(52f)), diamondAtStart = true)
+            OrnateRule(Modifier.width(dpx(OrnateGeometry.RULE_W_DP)), diamondAtStart = true)
             Text(
                 "مواقيت الصلاة",
                 color = CREAM.copy(alpha = 0.82f),
                 fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.LABEL)),
-                modifier = Modifier.padding(horizontal = dpx(8f)).testTag("ornate_kicker"),
+                modifier = Modifier.padding(horizontal = DesignTokens.SPACE[3].dp).testTag("ornate_kicker"),
             )
-            OrnateRule(Modifier.width(dpx(52f)), diamondAtStart = false)
+            OrnateRule(Modifier.width(dpx(OrnateGeometry.RULE_W_DP)), diamondAtStart = false)
         }
         Spacer(Modifier.height(dpx(DesignTokens.SPACE[3].toFloat())))
         // الكارتوش: مستطيل بحدود ذهبية وزوايا مستديرة، والعنوان في النص.
         Box(
             Modifier
                 .fillMaxWidth(0.86f)
-                .height(dpx(72f))
+                .height(dpx(OrnateGeometry.DIAL_H_DP))
                 .border(dpx(DesignTokens.HAIRLINE_THICK_DP), GOLD, RoundedCornerShape(percent = 50))
                 .padding(horizontal = dpx(DesignTokens.SPACE[3].toFloat())),
             contentAlignment = Alignment.Center,
@@ -302,9 +315,9 @@ private fun OrnateRule(modifier: Modifier = Modifier, diamondAtStart: Boolean = 
 
 @Composable
 private fun OrnateNextLabel() {
-    Row(Modifier.fillMaxWidth().padding(top = dpx(12f), bottom = dpx(6f)), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(top = DesignTokens.SPACE[4].dp, bottom = DesignTokens.SPACE[2].dp), verticalAlignment = Alignment.CenterVertically) {
         OrnateRule(Modifier.weight(1f), diamondAtStart = true)
-        Text("الصلاة القادمة", color = CREAM.copy(alpha = 0.8f), fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.LABEL)), modifier = Modifier.padding(horizontal = dpx(8f)).testTag("ornate_next_label"))
+        Text("الصلاة القادمة", color = CREAM.copy(alpha = 0.8f), fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.LABEL)), modifier = Modifier.padding(horizontal = DesignTokens.SPACE[3].dp).testTag("ornate_next_label"))
         OrnateRule(Modifier.weight(1f), diamondAtStart = false)
     }
 }
@@ -379,7 +392,7 @@ private fun OrnateMedallion(name: String, time: String, diameter: androidx.compo
                 fontSize = spx(nameSize * 0.44f),
                 maxLines = 1,
                 softWrap = false,
-                modifier = Modifier.padding(top = dpx(2f)).testTag("ornate_prayer_time"),
+                modifier = Modifier.padding(top = DesignTokens.SPACE[0].dp).testTag("ornate_prayer_time"),
             )
         }
     }
@@ -398,7 +411,7 @@ private fun OrnateCountdown(remainingMs: Long, fraction: Float) {
             fontWeight = FontWeight.Bold,
             modifier = Modifier.testTag("ornate_countdown"),
         )
-        Spacer(Modifier.height(dpx(8f)))
+        Spacer(Modifier.height(DesignTokens.SPACE[3].dp))
         Canvas(Modifier.fillMaxWidth(0.92f).height(dpx(DesignTokens.SPACE[4].toFloat()))) {
             val y = size.height / 2
             drawLine(GOLD.copy(alpha = 0.35f), Offset(0f, y), Offset(size.width, y), strokeWidth = 1f.dp.toPx())
@@ -416,7 +429,7 @@ private fun OrnateCountdown(remainingMs: Long, fraction: Float) {
 
 @Composable
 private fun OrnateNowLine(now: Long) {
-    Row(Modifier.fillMaxWidth().padding(top = dpx(8f)), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(top = DesignTokens.SPACE[3].dp), verticalAlignment = Alignment.CenterVertically) {
         OrnateRule(Modifier.weight(1f), diamondAtStart = true)
         Text(
             "الآن " + ornateClock(now),
@@ -424,7 +437,7 @@ private fun OrnateNowLine(now: Long) {
             color = CREAM,
             fontSize = spx(DesignTokens.SPACE[5].toFloat()),
             fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(horizontal = dpx(8f)).testTag("ornate_now"),
+            modifier = Modifier.padding(horizontal = DesignTokens.SPACE[3].dp).testTag("ornate_now"),
         )
         OrnateRule(Modifier.weight(1f), diamondAtStart = false)
     }
@@ -439,7 +452,7 @@ private fun OrnateTimesRow(times: List<Triple<String, String, Boolean>>, nextNam
     // بيدخلوا فيها. والاختيار مايتعرفش باللون بس: إطار ٢dp + تعبئة + الاسم والتوقيت بالذهبي +
     // نقطة ذهبية تحت — أربع علامات، فبيبان متحدّد حتى لو الخانة ضيقة.
     Row(
-        Modifier.fillMaxWidth().padding(top = dpx(12f)).testTag("ornate_times"),
+        Modifier.fillMaxWidth().padding(top = DesignTokens.SPACE[4].dp).testTag("ornate_times"),
         horizontalArrangement = Arrangement.spacedBy(dpx(DesignTokens.SPACE[1].toFloat())),
     ) {
         for (t in times) {
@@ -447,14 +460,14 @@ private fun OrnateTimesRow(times: List<Triple<String, String, Boolean>>, nextNam
             Column(
                 Modifier
                     .weight(1f)
-                    .height(dpx(92f))
-                    .background(if (isNext) CARD_NAVY else Color.Transparent, RoundedCornerShape(dpx(8f)))
+                    .height(dpx(OrnateGeometry.SLOT_H_DP))
+                    .background(if (isNext) CARD_NAVY else Color.Transparent, RoundedCornerShape(DesignTokens.SPACE[3].dp))
                     .border(
                         dpx(if (isNext) 2f else 0f),
                         if (isNext) GOLD else Color.Transparent,
-                        RoundedCornerShape(dpx(8f)),
+                        RoundedCornerShape(DesignTokens.SPACE[3].dp),
                     )
-                    .padding(vertical = dpx(DesignTokens.SPACE[1].toFloat()), horizontal = dpx(1f)),
+                    .padding(vertical = dpx(DesignTokens.SPACE[1].toFloat()), horizontal = dpx(OrnateGeometry.HAIRLINE_DP)),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
@@ -487,7 +500,7 @@ private fun OrnateTimesRow(times: List<Triple<String, String, Boolean>>, nextNam
 @Composable
 private fun OrnateTimeGlyph(isSun: Boolean, highlight: Boolean) {
     val tint = if (highlight) GOLD_LIGHT else GOLD.copy(alpha = 0.75f)
-    Canvas(Modifier.size(dpx(16f))) {
+    Canvas(Modifier.size(DesignTokens.SPACE[5].dp)) {
         val c = Offset(size.width / 2, size.height / 2)
         if (isSun) {
             drawCircle(tint, radius = size.minDimension * 0.22f, center = c, style = Stroke(1.4f.dp.toPx()))
@@ -556,7 +569,7 @@ private fun OrnateFeelingsRow() {
 private fun OrnateCards() {
     Row(
         Modifier.fillMaxWidth().padding(top = dpx(DesignTokens.SPACE[4].toFloat())),
-        horizontalArrangement = Arrangement.spacedBy(dpx(8f)),
+        horizontalArrangement = Arrangement.spacedBy(DesignTokens.SPACE[3].dp),
     ) {
         // الوسيط التاني في `Nav.go(id, a)` هو `Nav.arg`. **`qibla` و`adhkar` مش بيقروا `Nav.arg`
         // خالص** (القارئين الوحيدين ليه: `surah` و`mushaf` و`surahmap` — QuranScreens.kt:51,197 و
@@ -611,7 +624,7 @@ private fun OrnateCard(label: String, modifier: Modifier = Modifier, onOpen: () 
                 }
             }
         }
-        Text(label, color = CREAM, fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.LABEL)), maxLines = 1, softWrap = false, modifier = Modifier.padding(top = dpx(8f)))
+        Text(label, color = CREAM, fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.LABEL)), maxLines = 1, softWrap = false, modifier = Modifier.padding(top = DesignTokens.SPACE[3].dp))
     }
 }
 
@@ -630,14 +643,14 @@ private fun OrnateResumeRow(resume: Triple<Int, String, Int>) {
         Modifier
             .fillMaxWidth()
             .padding(top = dpx(DesignTokens.SPACE[3].toFloat()))
-            .border(dpx(1f), GOLD.copy(alpha = 0.55f), RoundedCornerShape(dpx(8f)))
+            .border(dpx(OrnateGeometry.HAIRLINE_DP), GOLD.copy(alpha = 0.55f), RoundedCornerShape(DesignTokens.SPACE[3].dp))
             .zadClickable { Nav.go("surah", n) }
-            .padding(horizontal = dpx(8f), vertical = dpx(DesignTokens.SPACE[3].toFloat()))
+            .padding(horizontal = DesignTokens.SPACE[3].dp, vertical = dpx(DesignTokens.SPACE[3].toFloat()))
             .testTag("ornate_resume"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         OrnateRule(Modifier.width(dpx(DesignTokens.SPACE[5].toFloat())), diamondAtStart = true)
-        Column(Modifier.padding(horizontal = dpx(6f))) {
+        Column(Modifier.padding(horizontal = DesignTokens.SPACE[2].dp)) {
             Text(
                 "متابعة القراءة",
                 color = CREAM.copy(alpha = 0.7f),
@@ -675,14 +688,14 @@ private fun OrnatePlaceCard(place: String?, date: String) {
             .padding(top = dpx(DesignTokens.SPACE[4].toFloat()))
             .border(dpx(DesignTokens.HAIRLINE_THICK_DP), GOLD.copy(alpha = 0.8f), RoundedCornerShape(dpx(DesignTokens.SPACE[3].toFloat())))
             .background(CARD_NAVY.copy(alpha = 0.45f), RoundedCornerShape(dpx(DesignTokens.SPACE[3].toFloat())))
-            .padding(vertical = dpx(12f)),
+            .padding(vertical = DesignTokens.SPACE[4].dp),
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             // الموقع بيظهر بس لما يكون معروف من إعدادات المستخدم؛ مفيش اسم مدينة مفبرك.
             if (place != null) {
                 Text(place, color = GOLD_LIGHT, fontSize = spx(DesignTokens.SPACE[5].toFloat()), fontWeight = FontWeight.Bold, modifier = Modifier.testTag("ornate_place"))
-                Spacer(Modifier.height(dpx(4f)))
+                Spacer(Modifier.height(DesignTokens.SPACE[1].dp))
             }
             Text(date, color = CREAM.copy(alpha = 0.85f), fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.LABEL)), modifier = Modifier.testTag("ornate_date"))
         }
@@ -691,7 +704,7 @@ private fun OrnatePlaceCard(place: String?, date: String) {
 
 @Composable
 private fun OrnateTail() {
-    Canvas(Modifier.fillMaxWidth().height(dpx(28f)).padding(top = dpx(6f))) {
+    Canvas(Modifier.fillMaxWidth().height(dpx(OrnateGeometry.FOOT_H_DP)).padding(top = DesignTokens.SPACE[2].dp)) {
         val y = size.height / 2
         val mid = size.width / 2
         var x = mid - size.width * 0.42f

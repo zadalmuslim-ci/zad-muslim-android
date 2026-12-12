@@ -194,8 +194,8 @@ fun SelfCheckScreen() {
                     live.value = live.value.copy(running = false)
                     val r = SelfCheck.last
                     if (r != null && r.cancelled) {
-                        note = "الفحص اتوقف عند الدورة " + ar(r.done) + " من " + ar(r.cycles)
-                            + " — الأرقام فوق نتيجة اللي عدّى"
+                        note = "الفحص اتوقف عند الدورة " + ar(r.done) + " من " + ar(r.cycles) +
+                            " — الأرقام فوق نتيجة اللي عدّى"
                     }
                 }
             }, Modifier.testTag("run_check"), enabled = !busy) {

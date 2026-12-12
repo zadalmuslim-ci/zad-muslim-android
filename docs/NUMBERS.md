@@ -13,8 +13,8 @@
 | السمات | UNMEASURED | Themes22.kt مش Kotlin نقي (بيستخدم CryptoStore من Security.kt المحتاج Android) — محتاج runtime | UNMEASURED |
 | البوابات المسجّلة | 129 | import gates.py → len(GATES) | MEASURED |
 | البوابات PASS/FAIL/N/A | UNMEASURED | PASS/FAIL/N/A محتاج تشغيل البوابات كلها. الأمر: python3 tools/gates.py . | UNMEASURED |
-| عناصر تفاعل شاشة الإعدادات | 110 | SettingsV2.kt:70-109 (30 ZadSetting) · :135 كبير وواضح · :203/207 تنفيذ · ZadIdentity.kt:226-228 (3 اتجاه) · ReadingSection.kt:68/94/133 × (ReadingPrefs.kt:18 3 أنواع · SCALE 5 مقاسات · DisplayModes.kt:35 5 أوضاع) · AdhanSettingsUi.kt:76/121/158/222 × (PrayerTracker.kt:22 5 صلوات · 4 مدد · 7 أصوات · ١ اختبار) | MEASURED |
-| تستات (@Test) | 2083 | grep -c '@Test' على 376 ملف | MEASURED |
+| عناصر تفاعل شاشة الإعدادات | 110 | SettingsV2.kt:70-109 (30 ZadSetting) · :135 كبير وواضح · :203/207 تنفيذ · ZadIdentity.kt:226-228 (3 اتجاه) · ReadingSection.kt:67/93/132 × (ReadingPrefs.kt:18 3 أنواع · SCALE 5 مقاسات · DisplayModes.kt:35 5 أوضاع) · AdhanSettingsUi.kt:76/121/158/222 × (PrayerTracker.kt:22 5 صلوات · 4 مدد · 7 أصوات · ١ اختبار) | MEASURED |
+| تستات (@Test) | 2098 | grep -c '@Test' على 378 ملف | MEASURED |
 | تستات معلَّقة (@Ignore) | 0 | grep -c '@Ignore' (صفر مقبول هنا: مفيش معلَّق) | MEASURED |
 | حجم الـAPK (بايت) | UNMEASURED | حجم الـAPK محتاج بناء. الأمر: gradle :app:assembleDebug | UNMEASURED |
 | تكافؤ الـAPK (%) | UNMEASURED | تكافؤ الـAPK محتاج بناء + قياس. الأمر: gradle :app:assembleDebug + tools/apk_breakdown.py | UNMEASURED |

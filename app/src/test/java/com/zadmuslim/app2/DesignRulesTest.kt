@@ -66,10 +66,15 @@ class DesignRulesTest {
     }
 
     @Test fun handWrittenDpSpDoNotGrow() {
-        val n = src.filter { it.name != "Gen713.kt" }.sumOf { f -> sizesIn(code(f.readText())) }
-        println("HAND_DP_SP=$n baseline=$BASE_DP")
+        // الفشل بيسمّي الملفات مش بس الرقم: العدّاد الكلي بيقول «زاد»، والتوزيع بيقول **فين**.
+        val perFile = src.filter { it.name != "Gen713.kt" }
+            .map { it.name to sizesIn(code(it.readText())) }
+            .filter { it.second > 0 }
+            .sortedByDescending { it.second }
+        val n = perFile.sumOf { it.second }
+        println("HAND_DP_SP=$n baseline=$BASE_DP perFile=$perFile")
         assertTrue("the gate measured nothing, it is blind", n > 0)
-        assertTrue("grew to $n", n <= BASE_DP)
+        assertTrue("grew to $n (baseline $BASE_DP) — التوزيع: $perFile", n <= BASE_DP)
     }
 
     /** الـ`lineHeight`/`letterSpacing` المكتوبة بالإيد: عدّاد منفصل عشان تفضل مرئية بلا ما تتلبّس على المقاسات. */
@@ -159,7 +164,14 @@ class DesignRulesTest {
            الرحلة كلها مقاسة على الشجرة: ٧١ (العدّاد القديم وكان بيعدّ lineHeight) − ٤ = ٦٧،
            − ١٤ Gharib = ٥٣، − ٣٤ (D-07 على الشبكة) = **١٩**.
            أي مقاس جديد دلوقتي بيفشل **وقت ما يتكتب**، مش بعد شهر. */
-        const val BASE_DP = 19
+        /**
+         * 2026-12-12 (بند D-04): كان **١٩** والقياس الحقيقي **٤٧** — يعني البوابة كانت حمرا ومحدش شافها.
+         * الترحيل: ٤٧ ← ٢٦ (٢١ مقاس في `HomeOrnate` لرموز `SPACE`) ← **٨** (هندسة الخريطة والزخرفة لأسماء،
+         * وأيقونات `Deeds`/`ZadStates` لرموز `iconRowDp`/`iconTileDp`).
+         * الباقي ٨: `WhereAmIScreen` ٦ · `AyahShareScreen` ٢ — مسافات مش على شبكة `SPACE` وملهاش رمز دلالي بعد.
+         * السقف ينزل مع الرقم؛ ممنوع يطلع.
+         */
+        const val BASE_DP = 8
 
         /** الـ`lineHeight`/`letterSpacing` المكتوبة بالإيد. مقاسة: ٤ (AnswerScreen · AyahCompleteScreen · AyahNowScreen · SituationScreen). */
         const val BASE_LINE_HEIGHT = 4

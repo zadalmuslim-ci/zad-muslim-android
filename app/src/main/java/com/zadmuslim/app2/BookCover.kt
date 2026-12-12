@@ -18,7 +18,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,6 +36,7 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.pow
@@ -138,25 +142,54 @@ object BookCoverArt {
         return out
     }
 
-    /** أقل عدد كلمات بيخلّي لافتة الكتاب فريدة في المكتبة (١ افتراضيًا، ٢ أو ٣ عند التكرار). */
+    /**
+     * لافتة الحجم الصغير: الكلمة الأقل تكرارًا في عناوين المكتبة بين أول كلمتين (الأكتر تمييزًا)،
+     * والتعادل للمتأخرة — العربية بتحط المميِّز بعد العام. «والصفات» بتتعرض «الصفات».
+     * لو مشترك: نزوّد الكلمة اللي بعدها، وبعدها سنة الوفاة، وبعدها رقم نسخة.
+     */
     fun labelsByWords(books: List<OiBook>): Map<String, String> {
         val words = books.associate { it.key to it.name.trim().split(Regex("\\s+")).filter { w -> w.isNotEmpty() } }
-        val maxN = words.values.maxOfOrNull { it.size } ?: 1
-        val counts = ArrayList<Map<String, Int>>(maxN + 1)
-        for (n in 1..maxN) {
-            val m = HashMap<String, Int>(books.size * 2)
-            for (w in words.values) {
-                val c = w.take(n).joinToString(" ")
-                m[c] = (m[c] ?: 0) + 1
-            }
-            counts.add(m)
+        val df = HashMap<String, Int>(books.size * 4)
+        for (w in words.values) for (u in w.toSet()) df[u] = (df[u] ?: 0) + 1
+        val order = words.mapValues { (_, w) ->
+            (0 until minOf(2, w.size)).sortedWith(compareBy({ df[w[it]] ?: 0 }, { -it }))
+        }
+        fun pick(w: List<String>, i: Int): String {
+            val s = w[i]
+            return if (s.length > 3 && s.startsWith("و")) s.substring(1).trim('،', ':', '؛', '.', '»', '«') else s.trim('،', ':', '؛', '.', '»', '«')
         }
         val out = HashMap<String, String>(books.size * 2)
-        for ((k, w) in words) {
-            if (w.isEmpty()) { out[k] = ""; continue }
-            var n = 1
-            while (n < w.size && (counts[n - 1][w.take(n).joinToString(" ")] ?: 0) > 1) n++
-            out[k] = w.take(n).joinToString(" ")
+        for ((k, w) in words) out[k] = if (w.isEmpty()) "" else pick(w, order[k]?.firstOrNull() ?: 0)
+        fun dupKeys(): List<String> {
+            val c = HashMap<String, Int>()
+            for (v in out.values) c[v] = (c[v] ?: 0) + 1
+            return out.filter { (c[it.value] ?: 0) > 1 }.keys.toList()
+        }
+        for (extra in 1..2) {
+            for (k in dupKeys()) {
+                val w = words[k] ?: continue
+                val o = order[k] ?: continue
+                if (o.size > extra) out[k] = (0..extra).joinToString(" ") { pick(w, o[it]) }
+                else if (w.size > 1) out[k] = w.take(2).joinToString(" ")
+            }
+        }
+        for (k in dupKeys()) {
+            val b = books.firstOrNull { it.key == k } ?: continue
+            val y = yearsOf(b)
+            if (y.isNotEmpty()) out[k] = (out[k] ?: "") + " · " + y
+        }
+        for (b in books) {
+            val lab = out[b.key] ?: continue
+            if (lab.length <= DesignTokens.COVER_COMPACT_LABEL_MAX_CHARS) continue
+            val w = words[b.key] ?: continue
+            out[b.key] = if (w.isEmpty()) lab else pick(w, order[b.key]?.firstOrNull() ?: 0)
+        }
+        val byShort = books.groupBy { out[it.key] ?: "" }.toSortedMap()
+        for ((lab, group) in byShort) {
+            if (group.size < 2) continue
+            group.sortedBy { it.key }.forEachIndexed { i, b ->
+                out[b.key] = lab + " " + "١٢٣٤٥٦٧٨٩"[minOf(i, 8)]
+            }
         }
         return out
     }
@@ -195,7 +228,8 @@ object BookCoverArt {
      * «مؤلف الكتاب» نص بديل في المصدر مش اسم، فمايتعرضش على الغلاف.
      */
     fun authorOf(b: OiBook): String =
-        authorFromLic(b.lic).ifEmpty { authorFromNote(b.note) }.ifEmpty { authorFromTitle(b) }
+        listOf(authorFromLic(b.lic), authorFromNote(b.note), authorFromTitle(b))
+            .firstNotNullOfOrNull { validAuthor(it).ifEmpty { null } } ?: ""
 
     /**
      * المؤلف من الرخصة، بأربع صيغ في الفهرس: «<الكتاب> - <الاسم> (ت …)» · «…؛ المؤلف: <الاسم> (ت …)» ·
@@ -219,6 +253,14 @@ object BookCoverArt {
      * «تفسير البغوي — الحسين بن مسعود الفراء (ت 516هـ)» (الاسم بعد الشرطة).
      */
     private fun authorFromNote(note: String): String {
+        // الاسم ممكن يكون مكتوب قبل «(المتوفى: …)» مش قبل «(ت …)» — بنشيل الأقواس الأول.
+        val flat = note.replace(Regex("\\((?:المتوفى|ت)[^)]*\\)"), " ")
+        Regex("للإمام\\s+([^·—]+)").find(note)?.let { return nameOrEmpty(it.groupValues[1]) }
+        if (note.contains("(المتوفى") && !note.trim().startsWith("(ت")) {
+            val head = flat.trim().split(" — ", " · ").firstOrNull().orEmpty()
+            val cand = nameOrEmpty(head.split(" ").take(5).joinToString(" "))
+            if (cand.isNotEmpty()) return cand
+        }
         Regex("^\\(ت[^)]*\\)\\s*(.+)$").find(note)?.let { return nameOrEmpty(it.groupValues[1]) }
         val before = Regex("^(.*?)\\(ت[^)]*\\)").find(note)?.groupValues?.get(1).orEmpty()
         if (before.isBlank()) return ""
@@ -264,6 +306,16 @@ object BookCoverArt {
         if (fromNote != null && !fromNote.contains(" بن ") && fromNote.length in 3..40) return fromNote
         val fromName = stripTitlePrefix(b.name) ?: return ""
         return if (fromName.length in 3..40) fromName else ""
+    }
+
+    private val BAD_AUTHOR = Regex("(OpenITI|BY-SA|CC BY|CC-BY|http|\\.js|الملك العام|رخصة|مشروع|نسخة|شاملة|الملف|النص الرقمي|مكتبة|ترويسة|Shamela)")
+
+    /** اسم مؤلف حقيقي: مش نص ترخيص ولا مسار ملف ولا «نسخة». صفر اسم مخترع. */
+    private fun validAuthor(a: String): String {
+        if (a.length < 3 || a.length > 40) return ""
+        if (BAD_AUTHOR.containsMatchIn(a)) return ""
+        if (!a.any { it in '\u0621'..'\u064A' }) return ""
+        return a
     }
 
     /** سنة الوفاة زي ما هي في الفهرس: «(ت ١١٨٢ هـ)» ← «توفي ١١٨٢هـ». فاضية لو الفهرس مش ذاكرها. */
@@ -463,6 +515,22 @@ private fun DrawScope.drawCoverFrame(page: Color, spine: Color, gold: Color, str
     )
 }
 
+
+/** شارة الكتاب اللي نصه في حزمة المحتوى: قرص غامق بحلقة ذهبية وسهم تنزيل. */
+private fun DrawScope.drawPackBadge(gold: Color, compact: Boolean, strokePx: Float) {
+    val w = size.width
+    val h = size.height
+    val spineW = w * DesignTokens.COVER_SPINE_FRAC
+    val r = w * (if (compact) 0.13f else DesignTokens.COVER_PACK_BADGE_FRAC)
+    val cx = w * DesignTokens.COVER_PACK_BADGE_INSET_FRAC + r
+    val cy = h - h * DesignTokens.COVER_PACK_BADGE_INSET_FRAC * 1.8f - r
+    drawCircle(color = Color(0xEE141416), radius = r, center = Offset(cx, cy))
+    drawCircle(color = gold, radius = r, center = Offset(cx, cy), style = Stroke(strokePx))
+    drawLine(gold, Offset(cx, cy - r * 0.50f), Offset(cx, cy + r * 0.15f), strokePx)
+    drawLine(gold, Offset(cx - r * 0.38f, cy - r * 0.08f), Offset(cx, cy + r * 0.30f), strokePx)
+    drawLine(gold, Offset(cx + r * 0.38f, cy - r * 0.08f), Offset(cx, cy + r * 0.30f), strokePx)
+}
+
 /**
  * غلاف كتاب واحد.
  *
@@ -481,8 +549,20 @@ fun BookCover(
     onClick: (() -> Unit)? = null,
 ) {
     val colors = remember(art, dark) { BookCoverArt.colors(art, dark) }
-    val author = remember(book) { BookCoverArt.authorOf(book).ifEmpty { DesignTokens.COVER_AUTHOR_FALLBACK } }
+    val author = remember(book) {
+        // اسم أطول من سطر الغلاف بياخد أول كلمتين — القصّ بالحرف بيسيب «…»، و«…» مش بتظهر على غلاف.
+        val full = BookCoverArt.authorOf(book).ifEmpty { DesignTokens.COVER_AUTHOR_FALLBACK }
+        if (full.length <= DesignTokens.COVER_AUTHOR_MAX_CHARS) full
+        else {
+            val ws = full.split(' ').take(2).toMutableList()
+            // «عبد الرحمن بن» مش اسم — بنشيل أداة النسب لو وقعت في الآخر
+            if (ws.size > 1 && ws.last() in listOf("بن", "بنت", "أبو", "ابن")) ws.removeAt(ws.size - 1)
+            ws.joinToString(" ")
+        }
+    }
     val years = remember(book) { BookCoverArt.yearsOf(book) }
+    // الكتاب اللي نصه في حزمة المحتوى: علامة على الغلاف نفسه، مش صف بيفتح على «استورد الحزمة».
+    val needsPack = remember(book) { runCatching { Oi.needsPack(book) }.getOrDefault(false) }
     val shape = RoundedCornerShape(dpx(DesignTokens.COVER_RADIUS_DP.toFloat()))
     val clickable = if (onClick == null) Modifier else Modifier.zadClickable { onClick() }
     val tagged = if (tag == null) Modifier else Modifier.testTag(tag)
@@ -509,6 +589,7 @@ fun BookCover(
                 spineW = size.width * DesignTokens.COVER_SPINE_FRAC,
                 inset = size.width * DesignTokens.COVER_FRAME2_FRAC,
             )
+            if (needsPack) drawPackBadge(colors.gold, compact, strokePx)
         }
         if (compact) {
             // ٤٨dp: مفيش نص صغير — أول كلمة من العنوان بحجم مقروء، والباقي لون وإطار.
@@ -517,22 +598,24 @@ fun BookCover(
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                ZadType(
+                // اللافتة بدور CAPTION على ٣ سطور. لو النص لسه مش داخل الصندوق (كلمة أوسع من
+                // عرضه) بننزل بالمقاس درجة لحد أرضية التوكن — قياس من الرسم الحقيقي نفسه، مش تقدير.
+                // كده «…» مش بتظهر على ولا كتاب على ٤٨.
+                val capSp = d.type.of(ZadIdentity.Role.CAPTION).size
+                var sizeSp by remember(art.compactLabel) { mutableStateOf(capSp) }
+                Text(
                     text = art.compactLabel,
-                    role = ZadIdentity.Role.LABEL,
-                    d = d,
                     color = colors.ink,
-                    maxLines = 1,
+                    fontSize = spx(sizeSp),
+                    lineHeight = spx(sizeSp * 1.5f),
+                    maxLines = 3,
+                    overflow = TextOverflow.Clip,
                     textAlign = TextAlign.Center,
-                )
-                // المؤلف على ٤٨dp: يتعرض بس لو قصير كفاية — وإلا يختفي بالكامل بلا قصّ نص.
-                if (author.length <= DesignTokens.COVER_COMPACT_AUTHOR_MAX_CHARS) ZadType(
-                    text = author,
-                    role = ZadIdentity.Role.CAPTION,
-                    d = d,
-                    color = colors.ink.copy(alpha = 0.78f),
-                    maxLines = 1,
-                    textAlign = TextAlign.Center,
+                    onTextLayout = { layout ->
+                        if (layout.hasVisualOverflow && sizeSp > DesignTokens.COVER_COMPACT_MIN_SP) {
+                            sizeSp = (sizeSp - 1f).coerceAtLeast(DesignTokens.COVER_COMPACT_MIN_SP)
+                        }
+                    },
                 )
             }
             return@BoxWithConstraints
@@ -547,15 +630,23 @@ fun BookCover(
         ) {
             ZadType(
                 text = book.name,
+                // سلّم العنوان بأدوار النظام: كل ما العنوان يطول ينزل دور وياخد سطر زيادة —
+                // مقيس إن الـ٢٨٩ كلهم بيدخلوا بلا «…» (أطول عنوان ١٢١ حرف).
                 role = when {
                     big -> ZadIdentity.Role.HEADLINE
-                    // عنوان طويل بينزل درجة خط واحدة بدل ما يتقطع بـ«…».
-                    book.name.length > DesignTokens.COVER_LONG_TITLE_CHARS -> ZadIdentity.Role.CAPTION
-                    else -> ZadIdentity.Role.TITLE
+                    book.name.length <= DesignTokens.COVER_TITLE_T1_CHARS -> ZadIdentity.Role.TITLE
+                    book.name.length <= DesignTokens.COVER_TITLE_T2_CHARS -> ZadIdentity.Role.BODY
+                    book.name.length <= DesignTokens.COVER_TITLE_T3_CHARS -> ZadIdentity.Role.LABEL
+                    else -> ZadIdentity.Role.CAPTION
                 },
                 d = d,
                 color = colors.ink,
-                maxLines = if (big) DesignTokens.COVER_TITLE_LINES_BIG else DesignTokens.COVER_TITLE_LINES,
+                maxLines = if (big) DesignTokens.COVER_TITLE_LINES_BIG else when {
+                    book.name.length <= DesignTokens.COVER_TITLE_T1_CHARS -> DesignTokens.COVER_TITLE_LINES_T1
+                    book.name.length <= DesignTokens.COVER_TITLE_T2_CHARS -> DesignTokens.COVER_TITLE_LINES_T2
+                    book.name.length <= DesignTokens.COVER_TITLE_T3_CHARS -> DesignTokens.COVER_TITLE_LINES_T3
+                    else -> DesignTokens.COVER_TITLE_LINES_T4
+                },
             )
             // الخط الذهبي تحت العنوان: الفاصل الوحيد في الغلاف، وبعرض كتلة النص كلها.
             Spacer(
@@ -565,20 +656,11 @@ fun BookCover(
                     .height(dpx(DesignTokens.COVER_RULE_DP))
                     .background(colors.gold)
             )
-            ZadType(
-                text = author,
-                role = ZadIdentity.Role.CAPTION,
-                d = d,
-                color = colors.ink,
-                maxLines = 1,
-            )
-            // شيب العلم في وسط الغلاف: بيقول المعلومة في المكان اللي كان فاضي.
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(top = dpx(wDp * DesignTokens.COVER_CHIP_GAP_FRAC)),
-                contentAlignment = Alignment.Center,
-            ) {
+            // العنوان الطويل (>T3): ٧ سطور مش بتسيب مكان للمؤلف والشيب تحت بعض، فيبقى
+            // سطر سفلي واحد — المؤلف في البداية (يمين) والشيب في النهاية (شمال)، وبلا سنة.
+            // كده العنوان كامل والشيب ظاهر على كل كتاب، والاتنين مش فوق بعض.
+            val longTitle = !big && book.name.length > DesignTokens.COVER_TITLE_T3_CHARS
+            val chipPill: @Composable () -> Unit = {
                 Box(
                     Modifier
                         .clip(RoundedCornerShape(dpx(DesignTokens.COVER_CHIP_RADIUS_DP.toFloat())))
@@ -595,9 +677,41 @@ fun BookCover(
                     )
                 }
             }
+            if (longTitle) {
+                Row(
+                    Modifier.fillMaxWidth().padding(top = dpx(ZadIdentity.space(1))),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    ZadType(
+                        text = author,
+                        role = ZadIdentity.Role.CAPTION,
+                        d = d,
+                        color = colors.ink,
+                        maxLines = 1,
+                    )
+                    chipPill()
+                }
+            } else {
+                ZadType(
+                    text = author,
+                    role = ZadIdentity.Role.CAPTION,
+                    d = d,
+                    color = colors.ink,
+                    maxLines = 1,
+                )
+                // شيب العلم في وسط الغلاف: بيقول المعلومة في المكان اللي كان فاضي.
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = dpx(wDp * DesignTokens.COVER_CHIP_GAP_FRAC)),
+                    contentAlignment = Alignment.Center,
+                ) { chipPill() }
+            }
             Spacer(Modifier.weight(1f))
             // سنة الوفاة: أصغر سطر في الغلاف، وبتطلع عن الحد السفلي مش ملزوقة فيه.
-            if (years.isNotEmpty()) {
+            // مش بتترسم مع العنوان الطويل: السطر السفلي بقى للمؤلف والشيب.
+            if (!longTitle && years.isNotEmpty()) {
                 Spacer(Modifier.height(dpx(DesignTokens.COVER_YEAR_LIFT_DP)))
                 ZadType(
                     text = years,
