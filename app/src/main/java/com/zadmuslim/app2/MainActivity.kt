@@ -635,6 +635,21 @@ fun Prayer() {
     // arms from. Hard-coded Cairo coordinates here meant the screen and the alarm could name different minutes (V58).
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val s = PrayerSettings.load(ctx)
+    /* 2026-12-12 (قرار المالك): الإذن بيُطلب **مرة واحدة في أول لحظة ليه معنى** — أول ما المستخدم يفتح
+       شاشة المواقيت ويبقى شايف الأوقات، مش عند الإقلاع ومش في الرئيسية. ومرة واحدة بس: [NotificationGate.markAsked]
+       بيتسجل قبل الطلب، فلو رفض مش هيتسأل تاني — والسطر في الرئيسية بيفضل وبيتحوّل لطريق إعدادات النظام.
+       السبب: مستخدم بيستخدم التطبيق أيام من غير تنبيه واحد = تطبيق صلاة مش بينبّه، حتى لو الكود سليم. */
+    val askOnFirstVisit = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        ErrLog.log("NOTIFY", "prayer-screen request granted=" + granted)
+    }
+    LaunchedEffect(Unit) {
+        if (!PrayerAlarms.canNotify(ctx) && !NotificationGate.askedBefore(ctx)) {
+            NotificationGate.markAsked(ctx)
+            NotificationGate.onRequestForTest?.invoke(NotificationGate.PERMISSION)
+            runCatching { askOnFirstVisit.launch(NotificationGate.PERMISSION) }
+                .onFailure { ErrLog.log("NOTIFY", "prayer-screen request failed: " + it.javaClass.simpleName) }
+        }
+    }
     // ٢٠٢٦-١٢-١٢: الإقامة جنب كل صلاة — من فروق مسجد المستخدم، أو تفضيلاته لو مفيش مسجد.
     // نفس الدالة اللي تنبيه الإقامة بيتسلّح بيها (IqamaRules.at على نفس لحظة الأذان)، فالعرض
     // والتنبيه ما يختلفوش. الرقم تفضيل مستخدم، مش ادعاء عن مواقيت المسجد.
@@ -805,14 +820,32 @@ fun Prayer() {
                     val askNow = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
                         ErrLog.log("ADHAN", "POST_NOTIFICATIONS granted=" + granted)
                     }
+                    // 2026-12-12 (زرار ميت): بعد رفض دائم الحوار مش بيظهر، فالزرار يفتح شاشة معلومات التطبيق
+                    // بدل ما ينادي طلب مش هيعرض حاجة. الخطوة بتتحسب من النظام مش من عدّاد.
+                    val cardStep = NotificationGate.stepNow(ctx)
                     Box(
                         Modifier.clip(V2.Shape.pill())
                             .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                             .widthIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                             .border(hair, v.gold, V2.Shape.pill())
-                            .zadClickable { runCatching { askNow.launch("android.permission.POST_NOTIFICATIONS") } }
+                            .zadClickable {
+                                when (cardStep) {
+                                    NotificationGate.Step.REQUEST -> {
+                                        NotificationGate.markAsked(ctx)
+                                        NotificationGate.onRequestForTest?.invoke(NotificationGate.PERMISSION)
+                                        runCatching { askNow.launch(NotificationGate.PERMISSION) }
+                                    }
+                                    NotificationGate.Step.SETTINGS -> NotificationGate.openAppDetails(ctx)
+                                    NotificationGate.Step.NONE -> Unit
+                                }
+                            }
                             .padding(horizontal = v2space(2), vertical = v2space(1)),
-                    ) { V2Type("اسمح بالإشعارات", V2.Role.LABEL, v.gold, tag = "prayer_adhan_allow") }
+                    ) {
+                        V2Type(
+                            if (cardStep == NotificationGate.Step.REQUEST) "اسمح بالإشعارات" else "افتح إعدادات النظام",
+                            V2.Role.LABEL, v.gold, tag = "prayer_adhan_allow",
+                        )
+                    }
                     Spacer(Modifier.width(v2space(1)))
                 }
                 Box(
