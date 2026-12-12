@@ -161,7 +161,7 @@ jobs:
         if: always()
         run: |
           set -euo pipefail
-          cov=$(ls app/build/test-out/screens/coverage.tsv shots-out/coverage.tsv 2>/dev/null | head -1 || true)
+          cov=$(ls app/build/test-out/screens/coverage.tsv shots-out/coverage.tsv 2>/dev/null | head -1) || { echo "::warning::coverage.tsv مش موجود — تغطية الشاشات مش مقيسة"; cov=""; }
           n=$(ls shots-out/*.png 2>/dev/null | wc -l)
           echo "SCREENSHOTS=$n"
           echo "COVERAGE=${cov:-missing}"
@@ -169,7 +169,7 @@ jobs:
           head -3 "$cov"
           total=$(sed -n 's/.*total=\([0-9]\+\).*/\1/p' "$cov" | head -1)
           echo "TOTAL=${total:-unknown}"
-          rows=$(grep -c . "$cov" || true)
+          rows=$(grep -c . "$cov") || { echo "::warning::صفوف coverage.tsv مش مقروءة — العدّاد غير مقيس"; rows=-1; }
           echo "ROWS=$rows"
           if [ "$n" -lt 1 ]; then echo "::error::صفر صورة"; exit 1; fi
           if [ -n "${total:-}" ] && [ "$n" -lt "$total" ]; then
