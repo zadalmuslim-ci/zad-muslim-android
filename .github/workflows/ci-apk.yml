@@ -18,8 +18,12 @@ on:
 concurrency:
   # 2026-12-12 (قرار main): على الـref + cancel-in-progress. الـsha في المجموعة كان بيبني طابور
   # (١٥ دفع × ١٢ workflow = ١٨٠ رن). التمن: الكوميتات الوسيطة بيتلغى رنها.
+  # 2026-12-12 (R19، إصلاح): الـworkflow ده **بينتج artifact** (الـAPK)، وإلغاء رنه في نصّه بيمسح
+  # الدليل الوحيد على إن البناء طلع حاجة. البوابة R19 بتفشل عليه بالاسم: «إلغاء تلقائي على بناء
+  # بينتج artifact: ci-apk.yml:workflow». فالدفعة الجديدة بتحل محل القديمة في **الطابور** بس،
+  # والرن اللي بدأ بيكمّل لآخره. باقي الـworkflows زي ما هي.
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   ci-apk:
