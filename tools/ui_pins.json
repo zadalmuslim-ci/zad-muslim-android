@@ -69,6 +69,7 @@
   "app/src/main/java/com/zadmuslim/app2/DisplayModes.kt": "32a80fb267d12efd8dd3bc7f5d0d8cfb378949e2e594005b06f1aac3aeac1164",
   "app/src/main/java/com/zadmuslim/app2/DriftGuard.kt": "c2ebc9149314b917e80fe527edb3e318bac7dc0a0da0b802aea6a75656ae5962",
   "app/src/main/java/com/zadmuslim/app2/EmergencyCorner.kt": "8a5d05df22a7d293cee4b546c49c189ec61544e5540a1aaaec644df081eca7f8",
+  "app/src/main/java/com/zadmuslim/app2/EmergencyV3.kt": "94ad2d89004035899557d99c364833d572f6ca5ae1b6232ebe2d3580d6cce4a8",
   "app/src/main/java/com/zadmuslim/app2/ExportedPolicy.kt": "7feb827f21733e15d2a91a898b93f92df69d1717c9e499ce5b968037a7c94da0",
   "app/src/main/java/com/zadmuslim/app2/Fatawa.kt": "3cbbcf65e6283ef08270c191640c30958cf9b339a9c6f1cba5cee04d0c1340fb",
   "app/src/main/java/com/zadmuslim/app2/FiqhTopics.kt": "8f4ceb77f7b8242a8fcebb14666f3a4c7c31a10cee808d7da40a2ce74dcad2fc",
