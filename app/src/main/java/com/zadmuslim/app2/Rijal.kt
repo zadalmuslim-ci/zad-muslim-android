@@ -14,11 +14,16 @@ import zadcore.SearchNorm
  * الملفات دي مشحونة في الـAPK وموقّعة البصمة في Integrity.VOL_FILES:
  * تقريب التهذيب (٣ أجزاء) وتهذيب التهذيب (٦ أجزاء). الأول هو اللي فيه الرتب («ثقة» · «صدوق» · «ضعيف»)،
  * فبنقراه هو الأول، وباقي الملفات بتتحسب في [filesShipped] للقياس بس.
+ *
+ * **مفتاح الترجمة:** عنوان الترجمة في المصدر بيبدأ برقمها وينتهي بالرتبة والطبقة
+ * («١ أحمد بن إبراهيم بن خالد الموصلي أبو علي نزيل بغداد صدوق من العاشرة»). قبل ١٢ ديسمبر ٢٠٢٦ كان
+ * المفتاح هو العنوان كاملًا، فما كانش اسم سند بيطابقه أبدًا: صفر مطابقة في ١٬١٢١٬٦٩٩ موضع راوٍ.
+ * المفتاح دلوقتي هو الاسم المطبَّع بلا الرقم، والترجمة معروفة برقمها لا بعنوانها.
  */
 object Rijal {
 
-    /** ترجمة واحدة: الرتبة كما وردت، والملف اللي جاية منه، وأول النص للتحقق. */
-    class Hit(val phrase: String, val source: String, val entry: String)
+    /** ترجمة واحدة: رقمها في المصدر، واسمها، والرتبة كما وردت (أو null لو المصدر ما ذكرش رتبة)، والملف، وأول النص للتحقق. */
+    class Hit(val num: Int, val name: String, val phrase: String?, val source: String, val entry: String)
 
     /** الملفات اللي بنستخرج منها الحال، بالأولوية. */
     private val RANK_FILES = listOf(
@@ -54,6 +59,9 @@ object Rijal {
 
     @Volatile private var index: Map<String, Hit>? = null
 
+    /** مفاتيح التراجم مرتّبة — مطابقة البادئة ببحث ثنائي، بلا مشي على ٦ آلاف مفتاح لكل راوٍ. */
+    @Volatile private var sortedKeys: Array<String>? = null
+
     /** عدد التراجم اللي اتقرت فعلًا — صفر معناها مفيش مصدر، وده اللي الشاشة بتقوله. */
     fun entries(): Int = load().size
 
@@ -77,13 +85,52 @@ object Rijal {
         idx[k]?.let { return it }
         // «عبد الله بن يوسف» في السند مقابل «عبدالله بن يوسف» في الترجمة: بنجرب بلا «بن» كذلك.
         val short = k.replace(" بن ", " ").trim()
-        return idx[short]
+        idx[short]?.let { return it }
+        // الاسم في السند بييجي مختصرًا في الآخر («عمرو بن يحيى» والترجمة «عمرو بن يحيى بن عمارة…»).
+        // البادئة بتتحسب بس لو فريدة: لو فيه ترجمتين بيبدأوا بنفس الاسم بنرجّع null، مش بنختار واحدة.
+        if (k.split(' ').size < 2) return null
+        val sk = sortedKeys ?: return null
+        val pre = k + " "
+        val i = lower(sk, pre)
+        if (i >= sk.size || !sk[i].startsWith(pre)) return null
+        if (i + 1 < sk.size && sk[i + 1].startsWith(pre)) return null
+        return idx[sk[i]]
+    }
+
+    /** أول موضع في مصفوفة مرتّبة لمفتاح ≥ [x]. */
+    private fun lower(sk: Array<String>, x: String): Int {
+        var lo = 0
+        var hi = sk.size
+        while (lo < hi) {
+            val mid = (lo + hi) ushr 1
+            if (sk[mid] < x) lo = mid + 1 else hi = mid
+        }
+        return lo
+    }
+
+    /** رقم الترجمة واسمها من عنوانها: «١٢٣ أحمد بن … صدوق من العاشرة» → (١٢٣، «أحمد بن …»). */
+    private fun splitTitle(title: String): Pair<Int, String>? {
+        val t = title.trim()
+        var i = 0
+        while (i < t.length && (t[i] in '0'..'9' || t[i] in '٠'..'٩')) i++
+        if (i == 0) return null
+        var num = 0
+        for (c in 0 until i) {
+            val ch = t[c]
+            val d = if (ch in '0'..'9') ch - '0' else ch - '٠'
+            if (d < 0 || d > 9) return null
+            num = num * 10 + d
+        }
+        val nm = t.substring(i).trim()
+        if (nm.isEmpty() || num <= 0) return null
+        return Pair(num, nm)
     }
 
     /** سطر الشاشة تحت الراوي: حال من المصدر، أو السطر الصريح. */
     fun lineFor(name: String): String {
         val h = lookup(name) ?: return "حال هذا الراوي غير متاح في المصادر المشحونة"
-        return "من نصّ " + h.source + ": «" + h.phrase + "»"
+        val phrase = h.phrase ?: return "حال هذا الراوي غير متاح في المصادر المشحونة"
+        return "من نصّ " + h.source + ": «" + phrase + "»"
     }
 
     private fun key(name: String): String = SearchNorm.norm(name).trim()
@@ -125,10 +172,12 @@ object Rijal {
         index?.let { return it }
         synchronized(this) {
             index?.let { return it }
-            val out = HashMap<String, Hit>(1 shl 15)
+            val out = HashMap<String, Hit>(1 shl 13)
             for (f in RANK_FILES) {
                 val js = BookPack.volumeJs(f) ?: continue
-                val start = js.indexOfFirst { it == '{' || it == '[' }
+                // الملف بيبدأ بـ `DB.dp["rijal_taqrib_1"]={` — أول قوس مربع في السطر ده مش بداية الـJSON،
+                // والبحث عن `{` أو `[` كان بيوقّف على `["rijal_taqrib_1"]` فالفهرس كان بيفضل فاضي.
+                val start = js.indexOf('{')
                 if (start < 0) continue
                 val root = try {
                     Json(js.substring(start)).parsePrefix()
@@ -137,17 +186,20 @@ object Rijal {
                     ErrLog.log("RIJAL", "rank file unreadable " + f + ": " + e.javaClass.simpleName)
                     null
                 } ?: continue
-                val pairs = ArrayList<Pair<String, String>>(1 shl 14)
+                val pairs = ArrayList<Pair<String, String>>(1 shl 13)
                 collect(root, pairs, 0)
                 val label = f.substringAfterLast('/')
                 for ((n, t) in pairs) {
-                    val k = key(n)
+                    val (num, nm) = splitTitle(n) ?: continue
+                    val k = key(nm)
                     if (k.isEmpty() || out.containsKey(k)) continue
-                    val rank = rankIn(t) ?: continue
-                    out[k] = Hit(rank, label, t.take(240))
+                    // الترجمة بتتسجّل حتى لو المصدر ما ذكرش رتبة: الاسم والرقم حقيقة من المصدر،
+                    // والرتبة null معناها «المصدر ما قالش»، والواجهة بتقول السطر الصريح.
+                    out[k] = Hit(num, nm, rankIn(t), label, t.take(240))
                 }
             }
             index = out
+            sortedKeys = out.keys.sorted().toTypedArray()
             return out
         }
     }
