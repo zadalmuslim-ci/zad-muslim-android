@@ -519,7 +519,9 @@ object SelfCheck {
         get() = lastState.value
         set(v) { snapSet { lastState.value = v } }
     class Result(val cycles: Int, val passedCycles: Int, val checks: Int, val failed: Int, val ms: Long, val firstFailures: List<String>, val byName: Map<String, Int> = emptyMap(), val failedByName: Map<String, Int> = emptyMap(), val contentFailed: Int = failed, val envChecks: Int = 0, val selfChecks: Int = 0, val repaired: Int = 0,
-        /** عدد الحزم اللي بتتحقق في مكانها في الـAPK — من غير نسخ على جهاز المستخدم. */ val packs: Int = 0) {
+        /** عدد الحزم اللي بتتحقق في مكانها في الـAPK — من غير نسخ على جهاز المستخدم. */ val packs: Int = 0,
+        val cancelled: Boolean = false,
+        val done: Int = cycles) {
         /** The reader's score: the environment checks and the seeded self-test states are shown on their own line
          *  and never subtracted here. A check that feeds the checker a broken input to prove it refuses it measures
          *  the checker, not the app: counted in the score it was 60 free passes in a 30-cycle run (V117). */
@@ -567,6 +569,7 @@ object SelfCheck {
         val onRepair: ((String, Int) -> Unit)? = null,
         val onIssue: ((String, Int) -> Unit)? = null,
         val stop: (() -> Boolean)? = null,
+        val onCheck: ((String, Boolean) -> Unit)? = null,
     )
 
     fun run(cycles: Int = 30, ctx: android.content.Context? = null, hooks: Hooks? = null): Result {
@@ -574,6 +577,7 @@ object SelfCheck {
         val fails = ArrayList<String>()
         val byName = HashMap<String, Int>(); val failedByName = HashMap<String, Int>()
         fun chk(name: String, ok: Boolean) { checks++; byName[name] = (byName[name] ?: 0) + 1
+            hooks?.onCheck?.invoke(name, ok)
             if (name in ENV_CHECKS) envChecks++
             if (name in SELF_CHECKS) selfChecks++
             if (!ok) { failed++; failedByName[name] = (failedByName[name] ?: 0) + 1; if (name !in ENV_CHECKS) contentFails++; if (fails.size < 5) fails.add(name) } }
@@ -590,8 +594,11 @@ object SelfCheck {
         // واللى فشل إصلاحه بيتشال من الدورات الجاية — فشل واحد ما يتكررش ١٥٠ مرة.
         val repairedNames = LinkedHashSet<String>()
         val deadNames = HashSet<String>()
+        var stoppedEarly = false
+        var doneCycles = 0
         for (c in 0 until cycles) {
-            if (hooks?.stop?.invoke() == true) break
+            if (hooks?.stop?.invoke() == true) { stoppedEarly = true; break }
+            doneCycles = c + 1
             val before = contentFails
             // One full hash on the first cycle, then a rotating slice each cycle: the same coverage over 30 cycles at
             // ~1/15 of the cost. 37 files x 30 cycles = 1,110 full hashes was the biggest battery cost on a real phone.
@@ -687,7 +694,7 @@ object SelfCheck {
             hooks?.onCycle?.invoke(c)
             if (contentFails == before) passed++
         }
-        val out = Result(cycles, passed, checks, failed, (System.nanoTime() - t0) / 1_000_000, fails, byName, failedByName, contentFails, envChecks, selfChecks, repairedNow, packNames.size)
+        val out = Result(cycles, passed, checks, failed, (System.nanoTime() - t0) / 1_000_000, fails, byName, failedByName, contentFails, envChecks, selfChecks, repairedNow, packNames.size, stoppedEarly, doneCycles)
         // V112: run() بيتنادى من خيط IO (زرار «فحص شامل») ومن Thread (فحص الإقلاع)، و`last` حالة Compose.
         // الكتابة العارية من خيط تانى هى نفس عيلة V111 ⇒ القارئ بيلاقى حالة اتعملت بعد لقطته.
         androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot { last = out }

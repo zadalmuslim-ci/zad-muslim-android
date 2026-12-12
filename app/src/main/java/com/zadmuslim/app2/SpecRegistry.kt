@@ -2,6 +2,7 @@
 package com.zadmuslim.app2
 
 import androidx.compose.ui.platform.LocalContext
+import zadcore.AsmaOrder
 import zadcore.PracticalTools
 
 /**
@@ -135,6 +136,7 @@ object SpecRegistry {
             ),
         ),
 
+        // @feature asmaOrder | ترتيب الأسماء | core/src/main/kotlin/zadcore/AsmaOrder.kt::fun byLetters | app/src/main/java/com/zadmuslim/app2/SpecRegistry.kt::asma_sort_letters | wired | شريط ترتيب فوق قائمة الأسماء: المصحف · الحروف · المعنى
         // ===== الأسماء: قائمة مسطّحة من البيانات =====
         ScreenSpec(
             id = "asma",
@@ -145,8 +147,21 @@ object SpecRegistry {
             layout = SpecLayout.Template,
             coverage = "asmaListsAll99FromData",
             blocks = listOf(
-                SpecBlock.Rows {
-                    Data.asma.mapNotNull { Casts.mapOr(it) }.mapIndexed { i, x -> SpecRow(ar(i + 1) + ". " + (x["n"] ?: ""), "${x["m"]}") }
+                // 2026-12-12 (طلب محمد، `asmaOrder`): الأسماء تتترتب بالحروف أو بالمعنى، مش
+                // بترتيب المصحف بس. الترتيب بيحصل على نفس الصفوف، والترقيم بيتحسب بعده،
+                // فمفيش اسم بيتكرر ولا بيروح — العدد ٩٩ ثابت في التلات ترتيبات.
+                SpecBlock.Rows(
+                    sorts = listOf(
+                        SpecSort("المصحف", "asma_sort_mushaf") { it },
+                        SpecSort("الحروف", "asma_sort_letters") { rows ->
+                            AsmaOrder.byLetters(rows.map { it.title }).map { rows[it] }
+                        },
+                        SpecSort("المعنى", "asma_sort_meaning") { rows ->
+                            AsmaOrder.byMeaning(rows.map { it.title }, rows.map { it.sub ?: "" }).map { rows[it] }
+                        },
+                    ),
+                ) {
+                    Data.asma.mapNotNull { Casts.mapOr(it) }.map { x -> SpecRow("" + (x["n"] ?: ""), "${x["m"]}") }
                 },
             ),
         ),

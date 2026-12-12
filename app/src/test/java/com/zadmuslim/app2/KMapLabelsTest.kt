@@ -38,7 +38,7 @@ class KMapLabelsTest {
     }
 
     private fun clustersAt(scale: Float) =
-        KPlaces.group(KPlaces.onMap(), scale, W, H, 20f)
+        KClusters.group(KPlaces.onMap(), scale, W, H, 20f)
 
     private fun labelsAt(scale: Float, dx: Float = 0f, dy: Float = 0f) =
         KMapLabels.pick(clustersAt(scale), scale, W, H, dx, dy, fakeMeasure)

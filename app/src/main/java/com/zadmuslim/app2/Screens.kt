@@ -50,6 +50,9 @@ class ScreenDef(
 private val SKIN_C_DOCK_LABELS = listOf("الرئيسية", "المصحف", "الأذكار", "المكتبة", "الإعدادات")
 private val SKIN_C_DOCK_ICONS = listOf(VIcon.HOME, VIcon.MUSHAF, VIcon.AZKAR, VIcon.LIBRARY, VIcon.SETTINGS)
 
+/** شاشة أداة تجريب: بتتسجّل في نسخ التطوير بس (قرار المالك ٥ ديسمبر — «فحص شامل» مش في المنتج). */
+private fun devOnly(def: ScreenDef): List<ScreenDef> = if (DevTools.enabled) listOf(def) else emptyList()
+
 object Registry {
     /**
      * شاشات **مخفية من مداخل الوصول** (الرئيسية والفهرس) ومش محذوفة: `situation` و`ayahNow` كانوا
@@ -106,6 +109,8 @@ object Registry {
             },
             // الإصلاح والإنعاش: الوصلة اليدوية الوحيدة لـRevive. كان معرّف ومتست ومش بيتنادى من
             // التطبيق خالص (صفر مستهلك في app/src/main غير ملفه)، والتقرير كان بيقول «الإنعاش جاهز» وهو مش موصول.
+            // 2026-12-12 (طلب محمد، `monthChallenge`): هدف شهري لعدد الأيام الكاملة، والتقدّم من السجل.
+            ScreenDef("challenge", "تحدّي الشهر", { "تحدّي الشهر" }) { ZadGlassPage { MonthChallengeScreen() } },
             ScreenDef("repair", "الإصلاح والإنعاش", {
                 val n = RepairPass.onDiskCount
                 if (n <= 0) throw IllegalStateException("خريطة البصمات فاضية")
@@ -125,6 +130,8 @@ object Registry {
                 ZadGlassPage { TasbihCounterScreen() }
             },
             ScreenDef("settings", "الإعدادات", { "الإعدادات" }) { ZadGlassPage { SettingsHub() } },
+            // 2026-12-12 (طلب محمد، `honorBoard`): ترتيب أعمال المستخدم على إنجازه هو — محلي، بلا شبكة.
+            ScreenDef("honor", "اللوحة الشرفية", { "اللوحة الشرفية" }) { ZadGlassPage { HonorBoardScreen() } },
             // 2026-12-11: بروب بيانات بدل نص ثابت — عدد الرومات المدعومة اللي الشاشة بتعرضه في
             // `autostart_roms` (AutostartScreen.kt:187). `App.ctx` ممكن يكون null وقت بناء السجل،
             // فبنرجع لعنوان الشاشة اللي مطبوع في نفس الشاشة (سطر ٦٤) — الاتنين بيظهروا، فالتست مش بيتأثر.
@@ -201,8 +208,6 @@ object Registry {
             }) { TopicPageScreen(Nav.arg) },
             // 2026-12-12: «خط زمني للقصة» — ١٦ قصة · ٤٤ حلقة من `story_timeline.js`.
             // المدخل: عدد القصص (المحتوى المشحون)، مش رقم مكتوب بالإيد.
-            ScreenDef("storyTimeline", "خط زمني للقصة", { need("قصة", StoryData.topics().size) }) { StoryTimelineScreen() },
-            ScreenDef("selfcheck", "فحص شامل", { need("سورة", d.quran.size) }) { ZadGlassPage { SelfCheckScreen() } },
             ScreenDef("sources", "المراجع والمصادر", { RefTexts.OPENITI.substringBefore(":") }) { ZadGlassPage { ReferencesScreen() } },
             ScreenDef("dedication", "الإهداء", { need("إهداء", Dedication.LINE.length) }) { ZadGlassPage { DedicationScreen() } },
             ScreenDef("changelog", "سجل التغييرات", { Changelog.entries.first().version }) { ZadGlassPage { ChangelogScreen() } },
@@ -300,6 +305,9 @@ object Registry {
             } },
             ScreenDef("hajj", "الحج والعمرة", { HajjGuide.rites(HajjGuide.Track.OMRA).size.toString() + "/" + HajjGuide.rites(HajjGuide.Track.HAJJ).size }) { ZadGlassPage { HajjHost() } },
             ScreenDef("masjid", "مسجدي والإقامة", { MosqueIndex.ASSET + " " + MosqueIndex.BYTES }) { ZadGlassPage { MasjidScreen(onBack = { Nav.go("settings", 1) }) } },
+            // 2026-12-12 (طلب محمد، `mosques`): الفهرس المشحون كان بلا شاشة. المسافة بتتحسب من
+            // مسجد المستخدم المحفوظ — صفر صلاحيات وصفر شبكة (شوف `MosquesScreen.kt`).
+            ScreenDef("mosques", "مساجد قريبة", { "مساجد قريبة" }) { ZadGlassPage { MosquesScreen() } },
             ScreenDef("about", "الصلاحيات", { AboutPermissions.items[0].title }) { ZadGlassPage { AboutPermissionsScreen() } },
             ScreenDef("jumua", "تذكير الجمعة", { need("جمعة", Jumua.nextLabel(System.currentTimeMillis()).length) }) { ZadGlassPage { JumuaScreen() } },
             // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
@@ -443,7 +451,7 @@ object Registry {
             ScreenDef("blindReader", "القراءة المتتابعة", {
                 val s = Data.quran.firstOrNull() ?: throw IllegalStateException("no quran")
                 BlindReaderData.label(s.name, s.verses.size)
-            }) { ZadGlassPage { BlindReaderScreen() } })
+            }) { ZadGlassPage { BlindReaderScreen() } }) + devOnly(ScreenDef("selfcheck", "فحص شامل", { need("سورة", d.quran.size) }) { ZadGlassPage { SelfCheckScreen() } })
         // 2026-12-11: «مدرّب التلقين للأطفال» (b2Talqin) مدخل مولّد بيفتح شاشة أرشيف نصية، مش وضع التلقين.
         // المدخل الحقيقي هو «التلقين» فوق، فالمولّد بيتشال عشان ما يبقاش زرارين بوعدين مختلفين.
         val skip = hand.map { it.id }.toSet() + "b2Talqin"

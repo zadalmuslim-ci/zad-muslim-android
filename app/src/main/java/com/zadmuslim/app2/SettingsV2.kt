@@ -43,7 +43,15 @@ import kotlinx.coroutines.withContext
  * صف في شاشة الإعدادات. [go] = شاشة السجل اللي بيتفتح (افتراضيًا نفس [id]).
  * الحقل اسمه `go` عن قصد: بوابة NavTargetsTest بتقرا `go = "…"` من كل الشجرة، فأي معرّف غلط بيتلقط.
  */
-private class ZadSetting(val id: String, val group: String, val title: String, val sub: String, val go: String = id)
+private class ZadSetting(
+    val id: String,
+    val group: String,
+    val title: String,
+    val sub: String,
+    val go: String = id,
+    /** صف أداة تجريب: بيظهر في نسخ التطوير بس (قرار المالك ٥ ديسمبر — «فحص شامل» مش في المنتج). */
+    val devOnly: Boolean = false,
+)
 
 private val ZAD_SETTINGS_GROUPS = listOf(
     "الأذان والمواقيت",
@@ -85,7 +93,7 @@ private val ZAD_SETTINGS: List<ZadSetting> = listOf(
     ZadSetting("bukhari", "المكتبة والمحتوى", "كتب الحديث", "البخاري ومسلم والسنن وكتب الحديث الباقية", go = "hadithBooks"),
 
     // ٤ الصيانة والنسخ
-    ZadSetting("selfcheck", "الصيانة والنسخ", "الفحص الشامل والأعطال", "فحص الملفات والمفاتيح، وتقارير الأعطال"),
+    ZadSetting("selfcheck", "الصيانة والنسخ", "الفحص الشامل والأعطال", "فحص الملفات والمفاتيح، وتقارير الأعطال", devOnly = true),
     // الإصلاح المعزّز + الإنعاش في شاشة واحدة. الصف اللي فوقه («إصلاح») مسحة سريعة بدورة واحدة.
     ZadSetting("repair", "الصيانة والنسخ", "الإصلاح والإنعاش", "إصلاح معزّز على كل الملفات، وبعده إنعاش سبع خطوات"),
     ZadSetting("autostart", "الصيانة والنسخ", "التشغيل التلقائي", "خلي أندرويد مايقفلش التطبيق — خطوات رومك بالاسم"),
@@ -170,7 +178,8 @@ fun ZadSettingsScreen(d: ZadIdentity.Direction = ZadIdentity.current) {
             }
         }
         ZAD_SETTINGS_GROUPS.forEachIndexed { gi, group ->
-            val list = ZAD_SETTINGS.filter { it.group == group }
+            // صفوف أدوات التجريب بتتشال من الإصدار: الصف بيوعد بشاشة مش موجودة، فمايظهرش أصلًا.
+            val list = ZAD_SETTINGS.filter { it.group == group && (!it.devOnly || DevTools.enabled) }
             if (list.isEmpty()) return@forEachIndexed
             val groupTag = "settings_group_" + list[0].id
             item(key = groupTag) {
