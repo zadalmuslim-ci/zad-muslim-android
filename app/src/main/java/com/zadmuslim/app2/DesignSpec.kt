@@ -288,6 +288,66 @@ object DesignTokens {
     const val MISSING_LIST_H_DP = 220f
     /** حشو صف واحد في قائمة المفقود. */
     const val MISSING_ROW_PAD_DP = 2f
+    // ===================== أغلفة الكتب (BookCover.kt) =====================
+    // الغلاف بيتولّد من بيانات الكتاب: مفيش صورة، مفيش ملف، مفيش حقوق. كل رقم هنا هو الرقم الوحيد
+    // اللي بيحدد شكل الغلاف؛ الشاشة بتقرا توكن ومش بتكتب مقاس.
+
+    /** نسبة عرض الغلاف لارتفاعه — ٢:٣ هي نسبة الكتاب المطبوع. */
+    const val COVER_ASPECT = 0.66f
+    /** أصغر عرض للغلاف في الشبكة: ١٤٨ بيدي عمودين على شاشة ٣٦٠ والكتاب فيها مقروء. */
+    const val COVER_MIN_W_DP = 148f
+    /** استدارة الغلاف — من مقياس الاستدارة المسموح ([RADIUS_ALLOWED]). */
+    const val COVER_RADIUS_DP = 12
+    /** سُمك إطار الغلاف الشعري. */
+    const val COVER_RIM_DP = 1f
+    /** سُمك خط الزخرفة الواحد. */
+    const val COVER_MOTIF_STROKE_DP = 1f
+    /** المسافة بين إطار الغلاف الداخلي وحرفه — الزخرفة بتحترم منطقة الكعب وما بتترسمش تحته. */
+    const val COVER_RIM_INSET_DP = 0f
+    /** حشو الغلاف الداخلي كنسبة من عرضه (مش رقم مطلق، عشان يفضل صح على أى مقاس). */
+    const val COVER_PAD_FRAC = 0.085f
+    /** كعب الكتاب على اليمين كنسبة من العرض. */
+    const val COVER_SPINE_FRAC = 0.075f
+    /** صبغة الزخرفة في الوضع الفاتح. */
+    const val COVER_MOTIF_ALPHA = 0.15f
+    /** صبغة الزخرفة في الوضع الغامق — أعلى شوية لأن الأرضية أغمق. */
+    const val COVER_MOTIF_ALPHA_DARK = 0.20f
+    /** أقصى سطور للعنوان على غلاف صغير. */
+    const val COVER_TITLE_LINES = 3
+    /** أقصى سطور للعنوان على غلاف مكبّر (صفحة الكتاب). */
+    const val COVER_TITLE_LINES_BIG = 4
+    /** الفجوة بين أغطية الشبكة — درجة من سلّم المسافات. */
+    const val COVER_GRID_GAP_STEP = 3
+    /** عدد خانات لون الغلاف: كل كتاب بياخد خانة، والتوزيع بخطوة أولية مع ٥١٢ بيمنع أي تكرار. */
+    const val COVER_SLOTS = 512
+    /** خطوة التوزيع على الخانات (١٩٧ أولى مع ٥١٢) — بتخلي كل كتابين متجاورين لونين متباعدين. */
+    const val COVER_STRIDE = 197
+    /** عدد الزخارف المرسومة. */
+    const val COVER_MOTIFS = 6
+    /**
+     * وزن كل زخرفة (سُمك خطها نسبةً لـ[COVER_MOTIF_STROKE_DP])، بنفس ترتيب الرسم في BookCover.kt.
+     * النجوم والمحراب والزجزاج خطوط قصيرة، والمعينات خطوط طويلة بتمتد الغلاف كله فبتحتاج سُمك أكبر،
+     * والنقط معبّاة فبتحتاج أصغر. من غير الأرقام دي الستة أشكال بتطلع بأوزان مختلفة والغلاف بيبان فاضي.
+     */
+    val COVER_MOTIF_WEIGHT = floatArrayOf(1.6f, 1.3f, 1.2f, 2.2f, 1.6f, 1.0f)
+    /** نصف قطر النقطة في زخرفة النقط — نسبةً لسُمك الخط (معبّاة، فبتتقري أتقل من خط). */
+    const val COVER_DOT_RADIUS_X = 1.5f
+    /** عنوان أطول من كده بينزل درجة خط واحدة على الغلاف الصغير، عشان يدخل في ٣ سطور بلا قطع كلمة. */
+    const val COVER_LONG_TITLE_CHARS = 34
+    /** المقاس اللي الزخرفة بتوصل عنده لقوتها الكاملة: أصغر منه بتخف، عشان تفضل أثر مش بقع. */
+    const val COVER_MOTIF_FULL_W_DP = 240f
+    /** أدنى تباين مقبول بين حبر الغلاف وأرضيته — حد النص الصغير، ومقيس في BookCoverTest. */
+    const val COVER_INK_MIN_CONTRAST = 4.5f
+    /** الوضع الفاتح: تشبع وإضاءة أعلى/أسفل التدرّج، والحبر والزخرفة. كل زوج (تشبع، إضاءة). */
+    val COVER_LIGHT_TOP = floatArrayOf(0.52f, 0.94f)
+    val COVER_LIGHT_BOTTOM = floatArrayOf(0.62f, 0.79f)
+    val COVER_LIGHT_INK = floatArrayOf(0.62f, 0.16f)
+    val COVER_LIGHT_ACCENT = floatArrayOf(0.66f, 0.40f)
+    /** الوضع الغامق: نفس الأزواج، والأرضية بتبدأ غامقة والحبر فاتح. */
+    val COVER_DARK_TOP = floatArrayOf(0.30f, 0.24f)
+    val COVER_DARK_BOTTOM = floatArrayOf(0.36f, 0.10f)
+    val COVER_DARK_INK = floatArrayOf(0.12f, 0.97f)
+    val COVER_DARK_ACCENT = floatArrayOf(0.52f, 0.64f)
 }
 
 /** One theme is a palette AND a font AND a button shape AND a card shape AND a layout.
@@ -357,64 +417,4 @@ object ScreenTokens {
     /** ٩٦dp: ارتفاع مسطرة القياس. */
     const val RULER_CANVAS_H_DP = 96f
 
-    // ===================== أغلفة الكتب (BookCover.kt) =====================
-    // الغلاف بيتولّد من بيانات الكتاب: مفيش صورة، مفيش ملف، مفيش حقوق. كل رقم هنا هو الرقم الوحيد
-    // اللي بيحدد شكل الغلاف؛ الشاشة بتقرا توكن ومش بتكتب مقاس.
-
-    /** نسبة عرض الغلاف لارتفاعه — ٢:٣ هي نسبة الكتاب المطبوع. */
-    const val COVER_ASPECT = 0.66f
-    /** أصغر عرض للغلاف في الشبكة: ١٤٨ بيدي عمودين على شاشة ٣٦٠ والكتاب فيها مقروء. */
-    const val COVER_MIN_W_DP = 148f
-    /** استدارة الغلاف — من مقياس الاستدارة المسموح ([RADIUS_ALLOWED]). */
-    const val COVER_RADIUS_DP = 12
-    /** سُمك إطار الغلاف الشعري. */
-    const val COVER_RIM_DP = 1f
-    /** سُمك خط الزخرفة الواحد. */
-    const val COVER_MOTIF_STROKE_DP = 1f
-    /** المسافة بين إطار الغلاف الداخلي وحرفه — الزخرفة بتحترم منطقة الكعب وما بتترسمش تحته. */
-    const val COVER_RIM_INSET_DP = 0f
-    /** حشو الغلاف الداخلي كنسبة من عرضه (مش رقم مطلق، عشان يفضل صح على أى مقاس). */
-    const val COVER_PAD_FRAC = 0.085f
-    /** كعب الكتاب على اليمين كنسبة من العرض. */
-    const val COVER_SPINE_FRAC = 0.075f
-    /** صبغة الزخرفة في الوضع الفاتح. */
-    const val COVER_MOTIF_ALPHA = 0.15f
-    /** صبغة الزخرفة في الوضع الغامق — أعلى شوية لأن الأرضية أغمق. */
-    const val COVER_MOTIF_ALPHA_DARK = 0.20f
-    /** أقصى سطور للعنوان على غلاف صغير. */
-    const val COVER_TITLE_LINES = 3
-    /** أقصى سطور للعنوان على غلاف مكبّر (صفحة الكتاب). */
-    const val COVER_TITLE_LINES_BIG = 4
-    /** الفجوة بين أغطية الشبكة — درجة من سلّم المسافات. */
-    const val COVER_GRID_GAP_STEP = 3
-    /** عدد خانات لون الغلاف: كل كتاب بياخد خانة، والتوزيع بخطوة أولية مع ٥١٢ بيمنع أي تكرار. */
-    const val COVER_SLOTS = 512
-    /** خطوة التوزيع على الخانات (١٩٧ أولى مع ٥١٢) — بتخلي كل كتابين متجاورين لونين متباعدين. */
-    const val COVER_STRIDE = 197
-    /** عدد الزخارف المرسومة. */
-    const val COVER_MOTIFS = 6
-    /**
-     * وزن كل زخرفة (سُمك خطها نسبةً لـ[COVER_MOTIF_STROKE_DP])، بنفس ترتيب الرسم في BookCover.kt.
-     * النجوم والمحراب والزجزاج خطوط قصيرة، والمعينات خطوط طويلة بتمتد الغلاف كله فبتحتاج سُمك أكبر،
-     * والنقط معبّاة فبتحتاج أصغر. من غير الأرقام دي الستة أشكال بتطلع بأوزان مختلفة والغلاف بيبان فاضي.
-     */
-    val COVER_MOTIF_WEIGHT = floatArrayOf(1.6f, 1.3f, 1.2f, 2.2f, 1.6f, 1.0f)
-    /** نصف قطر النقطة في زخرفة النقط — نسبةً لسُمك الخط (معبّاة، فبتتقري أتقل من خط). */
-    const val COVER_DOT_RADIUS_X = 1.5f
-    /** عنوان أطول من كده بينزل درجة خط واحدة على الغلاف الصغير، عشان يدخل في ٣ سطور بلا قطع كلمة. */
-    const val COVER_LONG_TITLE_CHARS = 34
-    /** المقاس اللي الزخرفة بتوصل عنده لقوتها الكاملة: أصغر منه بتخف، عشان تفضل أثر مش بقع. */
-    const val COVER_MOTIF_FULL_W_DP = 240f
-    /** أدنى تباين مقبول بين حبر الغلاف وأرضيته — حد النص الصغير، ومقيس في BookCoverTest. */
-    const val COVER_INK_MIN_CONTRAST = 4.5f
-    /** الوضع الفاتح: تشبع وإضاءة أعلى/أسفل التدرّج، والحبر والزخرفة. كل زوج (تشبع، إضاءة). */
-    val COVER_LIGHT_TOP = floatArrayOf(0.52f, 0.94f)
-    val COVER_LIGHT_BOTTOM = floatArrayOf(0.62f, 0.79f)
-    val COVER_LIGHT_INK = floatArrayOf(0.62f, 0.16f)
-    val COVER_LIGHT_ACCENT = floatArrayOf(0.66f, 0.40f)
-    /** الوضع الغامق: نفس الأزواج، والأرضية بتبدأ غامقة والحبر فاتح. */
-    val COVER_DARK_TOP = floatArrayOf(0.30f, 0.24f)
-    val COVER_DARK_BOTTOM = floatArrayOf(0.36f, 0.10f)
-    val COVER_DARK_INK = floatArrayOf(0.12f, 0.97f)
-    val COVER_DARK_ACCENT = floatArrayOf(0.52f, 0.64f)
 }
