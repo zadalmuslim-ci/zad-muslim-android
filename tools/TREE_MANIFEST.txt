@@ -978,7 +978,7 @@ cb6aa72224edf91d9d3048cbd469609b3b0cc4401c7a553dbb98f944b206ec9f  ./app/src/main
 e2b2f9ac5276e367633d905540180c380b29fc4b4242173f411a29125e7179f3  ./app/src/main/java/com/zadmuslim/app2/BioPrompt.kt
 1ea58ce9526c0092a3f15ab085f7b5af070b711eb82d2c8f9c6d9abb58d1c652  ./app/src/main/java/com/zadmuslim/app2/BlindReader.kt
 b013e3575df53e29c13e0758576716776fc8b7a0cd239e0027780ce167dc1e5b  ./app/src/main/java/com/zadmuslim/app2/BookCover.kt
-2d78ba4cba4f189714c55fde73f24e3754f83422175d3d1238f83ee231fbef54  ./app/src/main/java/com/zadmuslim/app2/Books.kt
+85b9a5e5541f6278ed0b0e7a1e41a58780662a18b8f3823a99438721b45103d6  ./app/src/main/java/com/zadmuslim/app2/Books.kt
 ba4ed67a2741f0177911703e43774092e86fad5fc02a8eabdc5e8bcf917f1a2c  ./app/src/main/java/com/zadmuslim/app2/BootCounter.kt
 1efe0df2d2ce77791954fb51f974ac0e9f68136c39b7757fd3d884b5a9740241  ./app/src/main/java/com/zadmuslim/app2/CalSettings.kt
 ceb3701fb3c2ef270e5b0e030161bad280b2a256ff3c0f06583deb9b53997696  ./app/src/main/java/com/zadmuslim/app2/Calendars.kt
@@ -1047,7 +1047,7 @@ e7c36ce7b58530027ca4cee38c0027afdcae7933bae3b8727813d7d4a93b8243  ./app/src/main
 da7437f5419f41678156371fd4668f0f23f534b88b9505686b8cde2d2f86f3c8  ./app/src/main/java/com/zadmuslim/app2/HomeOrnate.kt
 85e76e0e64f7e94237fcae3835c4ff40cc4278179b20c689fc4027d79cecc617  ./app/src/main/java/com/zadmuslim/app2/HomeScreen.kt
 0bbbdc80280971195dbd8c79b93424af93cb128d5a53ed7a7917084952bf913a  ./app/src/main/java/com/zadmuslim/app2/HonorBoardScreen.kt
-78da109ee2a2f787ae8e7e59e304501fba075e186a4a93ea73cca9ace3c3d3f5  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
+4e9facbd09da2ab6ac67ef39def7a7930a0aca28083c624523df9f4890a1cc2f  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
 9d480f5ba153eff0b850c3304cc008faf22f5ddcd6614111adba1e0533aa9de4  ./app/src/main/java/com/zadmuslim/app2/IqamaAlarms.kt
 7ba1715bec34bdc069c10fa9658ddb9a7dc582e4813207ad9c6f307d5ff42a5b  ./app/src/main/java/com/zadmuslim/app2/IqamaPrefs.kt
 aeabad8d25c6db0949fd9f7cd298ea9cecd1b284dc8a28e29b9dfe5920cd0960  ./app/src/main/java/com/zadmuslim/app2/IqamaRules.kt
@@ -2488,7 +2488,7 @@ ca82bc1ff0292ece5b5f1ab347c254a8079ff9de52b096da0b6209d670de02f9  ./tools/gate_s
 185445a8baaf2940e101edbe8e7cabc564e6ff2f905f006d89eaff889266ece5  ./tools/gate_topic_pages.py
 301cf38b7ab55aeec402e67796043aafed6b07db5403c9e1ec7c126a4342acd6  ./tools/gate_visible_books.py
 a005bcd92848f4955e9b8b89e6bc9fef3703d966db1ed7231a6fda4e9521b496  ./tools/gate_work_paths.py
-48a04cb4c0cc4fd92392d0c341fde266750089f6dc9910f0c616248df34988da  ./tools/gates.py
+ae51c82ee6ff565fac61013e8a2ded61b4569d0520d9a242bd7b42ef490c2267  ./tools/gates.py
 b022bc25505a8dee890e0fcf64d5a17fbd23796bee23f17fc7133465bc65710a  ./tools/gen_app_icons.py
 3c641aa396744a28907f04e3ab0e471264f66d79a510e291fb9e88e489951120  ./tools/gen_catalogue.py
 19dcb43447c69b263bd1a251d3f79a6d9866e18ca73ae35d4cd6efb103c631a8  ./tools/gen_content_backlog.py
@@ -2640,7 +2640,7 @@ a696fa87231534942cf11dba17f6ccd554da847a36599a8ce419c639eab15aa6  ./tools/surah_
 4f3130c5db55247361a1a60408e93f1599af99f4bb72e0e21967dbb5b630aae3  ./tools/sweep.py
 d84b9d57ab9c5fd3de14f5d0849c40b426e464384ef8f1cb85de6c86eaaf7bec  ./tools/sweep2.py
 5a64a83b12b1b14f7530ed289601337e52f77230a199cf3c4223f8a26757496e  ./tools/sync_cert.py
-bd1843f5c8cfa2257a2b636c97fc690f879dbd19ef3ca4229c52ef304d65a11c  ./tools/sync_pins.py
+971df71619b6455ed3e7c4c00b099c865d9f5125622ee322fe7f0e4bac360971  ./tools/sync_pins.py
 4d306ec0a1a6fadcfe3dadd56b6d5abbf81d16f9fdec32dd12c2739e1296f837  ./tools/tafsir_char_gate.py
 3895c6ba09de08c27e0068aeafa6a90f4f774d6eeadca629febf97e5319e7d82  ./tools/tafsir_quote_gate.py
 daf9c01c0114a2ee2936a176841fbdbc57fe69851b0e809355c1b4f85eef8964  ./tools/tashkeel_audit.py

@@ -174,7 +174,10 @@ object BookPack {
         for (r in readers) { if (r.has(path)) return true }
         // What the APK itself ships is already listed by Integrity, so this is a lookup, not a file read:
         // asking the loader would decode a whole volume for every row of the library list.
-        return Integrity.FILES.containsKey(path) || Integrity.VOL_FILES.containsKey("vol/" + path)
+        // 2026-12-13: `data/had_*.js` بقت في HADITH_FILES (مسار قراءة الحديث المبصوم). من غير السطر ده
+        // ٣٢ كتاب حديث مشحون كانوا بيتقرأوا كأنهم مش في التطبيق، لأن الدالة بتسأل FILES بس.
+        return Integrity.FILES.containsKey(path) || Integrity.VOL_FILES.containsKey("vol/" + path) ||
+            Integrity.HADITH_FILES.containsKey(path)
     }
     fun volumeJs(path: String): String? {
         for (r in readers) {

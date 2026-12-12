@@ -90,6 +90,32 @@ def pack_entries(pack):
                 tot += len(parts[-1]); ci += 1
             yield name, sha_bytes(b''.join(parts)[skip:skip + ln])
 
+def _is_hadith(sub, fn):
+    """`data/had_*.js` مكانها HADITH_FILES مش FILES.
+
+    2026-12-13: الخريطة `HADITH_FILES` في Integrity.kt كانت فاضية تمامًا و`assets/data/` فيها ٣٢ ملف
+    `had_*.js` (١٣٩٬٦٦٨٬٧٤٥ بايت). السبب إن الأداة دي كانت بتحط كل أصل في FILES، فتوليد البصمات
+    بيمسح التوجيه اللي التطبيق بيعتمد عليه: `Guard.kt` بيقرا `Integrity.HADITH_FILES[name]` على مسار
+    القراءة، والخريطة الفاضية معناها `return State.OK` — تحقق صفر على ٣٢ كتاب حديث. وفي نفس الوقت
+    FILES بتخلي `Guard.init` ينسخ ١٣٩ ميجا لـfilesDir ويبصمها عند كل إقلاع، وهو بالظبط اللي
+    تعليق الخريطة بيقول إنه اتشال. التوجيه بقى هنا عشان التوليد ما يرجّعش العيب.
+    """
+    return sub == "data" and fn.startswith("had_") and fn.endswith(".js")
+
+
+def hadith_pins():
+    """مفاتيح HADITH_FILES = `data/had_*.js` ببصمة وحجم من القرص."""
+    out = {}
+    d = os.path.join(ASSETS, "data")
+    if not os.path.isdir(d):
+        return out
+    for fn in sorted(os.listdir(d)):
+        p = os.path.join(d, fn)
+        if _is_hadith("data", fn) and os.path.isfile(p):
+            out["data/" + fn] = (sha_file(p), os.path.getsize(p))
+    return out
+
+
 def walk():
     """(integrity_name, abs_path) for raw DataStore assets; (content_key, path) for the content list"""
     integ, content = {}, {}
@@ -113,7 +139,7 @@ def walk():
                 # من غير pin — يعني بايتات بتوصل للمستخدم ومفيش حاجة بتتحقق منها. البوابة
                 # (gate_pins_complete.py) مسكتها لما اتصلّح قارئها. vol/ ليه VOL_FILES لوحده.
                 sub = rel.replace(os.sep, '/')
-                if not sub.startswith('vol'):
+                if not sub.startswith('vol') and not _is_hadith(sub, fn):
                     integ[sub + '/' + fn] = p
                 if fn.endswith('.pack') or fn.endswith('.manifest') or fn in NOT_DATA:
                     continue
@@ -217,7 +243,9 @@ def render_block(name, mapping):
 def write_block(src, name, mapping):
     """Replace one generated map in place. Everything else in the file (CORPUS_SHA, EXPECTED_MISSING) is kept:
     this script owns the two pin maps, not the whole file."""
-    pat = re.compile(r'    val %s: Map<String, Pair<String, Long>> = mapOf\(\n(?:.*?\n)    \)\n' % name, re.S)
+    # 2026-12-13: كان لازم سطر واحد على الأقل جوه الخريطة، فخريطة فاضية (`mapOf(\n    )`) مكانتتش
+    # بتتلقى والكتابة عليها كانت بتفشل بالـassert. `(?:.*?\n)?` بيسمح بالفاضي عشان HADITH_FILES تتعمّر أول مرة.
+    pat = re.compile(r'    val %s: Map<String, Pair<String, Long>> = mapOf\(\n(?:.*?\n)?    \)\n' % name, re.S)
     assert pat.search(src), 'block %s not found' % name
     return pat.sub(lambda m: render_block(name, mapping), src, count=1)
 
@@ -268,6 +296,13 @@ def main():
         _write_pins(INTEGRITY, s, 'VOL_FILES')
         print('VOL_FILES=%d written' % len(vol))
         return 0
+    had = hadith_pins()
+    ch = parse_map(open(INTEGRITY, encoding='utf-8').read(), 'HADITH_FILES')
+    for n in sorted(had):
+        if n not in ch: stale.append('HADITH_FILES missing ' + n)
+        elif ch[n] != had[n]: stale.append('HADITH_FILES stale ' + n)
+    for n in sorted(ch):
+        if n not in had: stale.append('HADITH_FILES orphan ' + n)
     integ, content, clashes = build()
     # A name declared absent has no file to hash, so build() cannot see it. Carry its stored pin over instead of
     # dropping it: EXPECTED_MISSING means "absent on purpose", not "delete the fingerprint".
@@ -326,14 +361,15 @@ def main():
     s = open(INTEGRITY, encoding='utf-8').read()
     s = write_block(s, 'FILES', integ)
     s = write_block(s, 'VOL_FILES', vol)
-    _write_pins(INTEGRITY, s, 'Integrity.kt FILES+VOL_FILES')
+    s = write_block(s, 'HADITH_FILES', had)
+    _write_pins(INTEGRITY, s, 'Integrity.kt FILES+VOL_FILES+HADITH_FILES')
     aa = all_assets()
     with open(ASSETS_MAN, 'w', encoding='utf-8') as f:
         f.write('# assets manifest: <path inside assets>\t<bytes>\t<sha256>\n')
         for n in sorted(aa):
             sha, size = aa[n]
             f.write('%s\t%d\t%s\n' % (n, size, sha))
-    print('integrity=%d content=%d assets_sha256=%d stale_fixed=%d clashes=%d carried=%d' % (len(integ), len(content), len(aa), len(stale), len(clashes), len(_carried)))
+    print('integrity=%d hadith=%d content=%d assets_sha256=%d stale_fixed=%d clashes=%d carried=%d' % (len(integ), len(had), len(content), len(aa), len(stale), len(clashes), len(_carried)))
     if _carried: print('  carried (EXPECTED_MISSING, pinned but not on disk):', ' '.join(_carried))
     for x in stale[:12]: print('  fixed:', x)
     for name, pk in clashes[:10]: print('  CLASH:', name, pk)

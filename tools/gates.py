@@ -1482,6 +1482,8 @@ def build(base):
     _plant_file(base, "app/build.gradle.kts", 'tasks.named<Jar>("jar") { exclude("**/K1Check*") }\n')
     # 2026-12-11: كتالوج مصنوع + ملفاته + بصمته في Integrity.kt عشان G49/G53/G55 يتقاسوا
     _plant_catalogue(base)
+    # 2026-12-13: ملف حديث مبصوم في الشجرة المصنوعة عشان G178 تقيس PASS مش N/A.
+    _plant_hadith_pins(base)
     _plant_g161_fixture(base)
     # 2026-12-11: بيانات مصحف مصنوعة (٣ سور · ٣٠٠ آية) عشان G63/G65 يتقاسوا في شجرة الاختبار
     _plant_quran_fixture(base)
@@ -1613,6 +1615,28 @@ def status(root):
     """البوابات اللي بتتقاس محليًا (من غير CI_ONLY)."""
     full = status_all(root)
     return {g: full[g] for g, _n, _f in _local_gates()}
+
+def _plant_hadith_pins(root):
+    """2026-12-13: G178 كانت بترجع N/A على الشجرة المصنوعة، والبوابة اللي بترجع N/A على شجرة ناقصة
+    مش بوابة. الفيكستشر بيكتب ملف حديث واحد **وبصمته** في HADITH_FILES بنفس شكل التطبيق، فالقياس
+    النضيف بقى PASS بعدد ١، والكاناري (ملف تاني بلا بصمة) لسه بيمسك."""
+    import hashlib as _hl
+    app = os.path.join(root, "app", "src", "main")
+    d = os.path.join(app, "assets", "data")
+    os.makedirs(d, exist_ok=True)
+    body = 'DB.had_fixture={"name":"fixture","kits":[],"babs":[],"hadiths":[[1,1,1,"نص"]]};\n'
+    with open(os.path.join(d, "had_fixture.js"), "w", encoding="utf-8") as f:
+        f.write(body)
+    integ = os.path.join(app, "java", "com", "zadmuslim", "app2", "Integrity.kt")
+    cur = open(integ, encoding="utf-8").read() if os.path.isfile(integ) else "object Integrity {\n}\n"
+    raw = body.encode("utf-8")
+    block = ('    val HADITH_FILES: Map<String, Pair<String, Long>> = mapOf(\n'
+             '        "data/had_fixture.js" to Pair("%s", %dL),\n    )\n'
+             % (_hl.sha256(raw).hexdigest(), len(raw)))
+    cur = cur.rstrip()
+    assert cur.endswith("}"), "Integrity.kt المصنوع مش بينتهي بـ}"
+    open(integ, "w", encoding="utf-8").write(cur[:-1] + block + "}\n")
+
 
 def _plant_good_pack(root):
     """باك سليم مقفول بمفتاحه: باك v3 + keys.bin + بصمة الشهادة + مانيفست.
@@ -8421,6 +8445,64 @@ CANARY["G177"] = ("__files__", [
      '    "key = { i -> rows[i].title }",\n'
      ')\n'),
 ])
+
+# ---------------------------------------------------------------- G178: بصمات الحديث في خريطتها
+# 2026-12-13 (قرار main): `Integrity.HADITH_FILES` كانت فاضية تمامًا، و`assets/data/` فيها ٣٢ ملف
+# `had_*.js` (١٣٩٬٦٦٨٬٧٤٥ بايت). `Guard.kt:852` بيقرا الخريطة دي: `?: return State.OK` — يعني كل
+# كتاب حديث كان بيتقرا من غير أي تحقق، والـOK اللي بيطلع منها كدبة. ولا بوابة واحدة كانت بتقرا
+# الخريطة، فالعيب عاش: `sync_pins` كان بيحط الـ٣٢ في FILES والتوجيه بيتكتب على الأرض.
+# القاعدة: كل `data/had_*.js` على القرص لازم يكون في HADITH_FILES ببصمة وحجم مطابقين؛ وأي مدخل
+# في الخريطة بلا ملف = بصمة ميتة = FAIL. ومفيش ملفات حديث في الشجرة ⇒ N/A بالاسم، مش PASS.
+def G178(root):
+    import hashlib as _h
+    d = os.path.join(root, "app/src/main/assets/data")
+    files = []
+    if os.path.isdir(d):
+        files = sorted(f for f in os.listdir(d)
+                       if f.startswith("had_") and f.endswith(".js") and os.path.isfile(os.path.join(d, f)))
+    if not files:
+        return None, "مفيش ملفات data/had_*.js في الشجرة — N/A بالاسم، مش PASS"
+    kt = os.path.join(root, "app/src/main/java/com/zadmuslim/app2/Integrity.kt")
+    if not os.path.isfile(kt):
+        return False, "%d ملف حديث في الشجرة ومفيش Integrity.kt — مفيش بصمة تتقارن" % len(files)
+    # `Map<String, Pair<String, Long>>` فيها `>` مرتين، فـ`Map<[^>]*>` كانت بتقطع عند الأولى وما بتلاقي
+    # الخريطة أبدًا — والنتيجة كانت «٣٢ بلا بصمة» على خريطة مليانة. المطابقة على `[^=]*` قبل `=`.
+    m = re.search(r"val\s+HADITH_FILES[^=]*=\s*mapOf\((.*?)\n    \)", rd(kt), re.S)
+    pins = {}
+    if m:
+        for e in re.finditer(r'"([^"]+)" to Pair\("([0-9a-f]{64})",\s*(\d+)L\)', m.group(1)):
+            pins[e.group(1)] = (e.group(2), int(e.group(3)))
+    missing, mismatch = [], []
+    for fn in files:
+        rel = "data/" + fn
+        if rel not in pins:
+            missing.append(rel)
+            continue
+        p = os.path.join(d, fn)
+        hh = _h.sha256()
+        with open(p, "rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                hh.update(chunk)
+        if pins[rel] != (hh.hexdigest(), os.path.getsize(p)):
+            mismatch.append(rel)
+    orphans = [n for n in pins
+               if n.startswith("data/had_") and not os.path.isfile(os.path.join(d, os.path.basename(n)))]
+    bad = missing + mismatch + orphans
+    if bad:
+        return False, ("%d ملف حديث على القرص بلا بصمة في HADITH_FILES (الخريطة فيها %d) · مش مطابق %d · "
+                       "بصمة بلا ملف %d: %s" % (len(missing), len(pins), len(mismatch), len(orphans),
+                                                 " · ".join(bad[:4])))
+    return True, "%d ملف حديث مبصوم في HADITH_FILES ومطابق للقرص" % len(files)
+
+
+GATES.append(("G178", "بصمات ملفات الحديث في HADITH_FILES مطابقة للقرص", G178))
+# كاناري G178: ملف `data/had_canary.js` مزروع والخريطة فاضية ⇒ FAIL بالعدد.
+# (حالة الـN/A بتتقاس في شجرة السيلفتست النظيفة: مفيش ملفات had_ ⇒ N/A بالاسم.)
+CANARY["G178"] = ("__files__", [
+    ("app/src/main/assets/data/had_canary.js",
+     'DB.had_canary={"name":"canary","kits":[],"babs":[],"hadiths":[[1,1,1,"نص"]]};\n'),
+])
+
 
 # ---------------------------------------------------------------- G174: صفر كاميرا/ميكروفون
 # 2026-12-13: الأداة `tools/gate_no_capture_permissions.py` كانت مكتوبة وراسها بيقول G174، والرقم
