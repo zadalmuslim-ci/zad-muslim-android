@@ -141,13 +141,24 @@ jobs:
       - name: Build ciTest APK and its instrumented-test APK
         run: |
           set -o pipefail
-          if ! gradle :app:assembleCiTest :app:assembleCiTestAndroidTest \
+          # 2026-12-13: كان `| tail -60` بيقص رسالة Gradle نفسها (خطأ إعداد ١٨ ثانية وصلنا كـstack trace
+          # بلا عنوان). اللوج كامل بيتحفظ، وعند الفشل بنطبع سطور العطل + آخر ٢٠٠ سطر، وباقي اللوج يطلع artifact.
+          rc=0
+          gradle :app:assembleCiTest :app:assembleCiTestAndroidTest \
               -Pzad.ciCertSha="$CI_CERT_SHA" -Pzad.testBuildType=ciTest \
-              --no-daemon --stacktrace 2>&1 | tail -60; then
-            echo "::error::build failed — اسم تاسك التستات المتاح فعلًا:"
+              --no-daemon --stacktrace > build.log 2>&1 || rc=$?
+          if [ "$rc" -ne 0 ]; then
+            echo "=== سطور العطل (كاملة، بلا قص) ==="
+            grep -nE "^(FAILURE|\* What went wrong|\* Where|\* Try|Caused by:|e: file|e: |Execution failed)" build.log || echo "(مفيش سطر عطل مطابق للأنماط)"
+            echo "=== آخر ٢٠٠ سطر من build.log ==="
+            tail -200 build.log
+            echo "=== إجمالي سطور build.log: $(wc -l < build.log) — الملف كامل في artifact build-log ==="
+            echo "::error::build failed (rc=$rc) — التفاصيل في السطور اللي فوق"
+            echo "اسم تاسك التستات المتاح فعلًا:"
             gradle :app:tasks --all 2>&1 | grep -iE "androidtest" | head -20 || true
             exit 1
           fi
+          tail -20 build.log
           mkdir -p out
           APK="$(ls app/build/outputs/apk/ciTest/*.apk | head -1)"
           cp "$APK" "out/zad-ciTest-${GITHUB_SHA::7}.apk"
@@ -371,4 +382,5 @@ jobs:
             crash.txt
             full-logcat.txt
             last-screen.png
+            build.log
           if-no-files-found: ignore
