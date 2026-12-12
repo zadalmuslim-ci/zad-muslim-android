@@ -300,6 +300,9 @@ object Registry {
             } },
             ScreenDef("hajj", "الحج والعمرة", { HajjGuide.rites(HajjGuide.Track.OMRA).size.toString() + "/" + HajjGuide.rites(HajjGuide.Track.HAJJ).size }) { ZadGlassPage { HajjHost() } },
             ScreenDef("masjid", "مسجدي والإقامة", { MosqueIndex.ASSET + " " + MosqueIndex.BYTES }) { ZadGlassPage { MasjidScreen(onBack = { Nav.go("settings", 1) }) } },
+            // 2026-12-12 (طلب محمد، `mosques`): الفهرس المشحون كان بلا شاشة. المسافة بتتحسب من
+            // مسجد المستخدم المحفوظ — صفر صلاحيات وصفر شبكة (شوف `MosquesScreen.kt`).
+            ScreenDef("mosques", "مساجد قريبة", { "مساجد قريبة" }) { ZadGlassPage { MosquesScreen() } },
             ScreenDef("about", "الصلاحيات", { AboutPermissions.items[0].title }) { ZadGlassPage { AboutPermissionsScreen() } },
             ScreenDef("jumua", "تذكير الجمعة", { need("جمعة", Jumua.nextLabel(System.currentTimeMillis()).length) }) { ZadGlassPage { JumuaScreen() } },
             // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.

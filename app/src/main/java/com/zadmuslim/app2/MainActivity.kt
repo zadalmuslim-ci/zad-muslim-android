@@ -319,6 +319,20 @@ class MainActivity : ComponentActivity() {
                 // 2026-12-11: الودجت يتحدّث أول ما التطبيق يفتح. الخيط ده شغال أصلًا، فالتكلفة الإضافية صفر.
                 Guard.safe("widget-open", Unit) { ZadWidget.refresh(applicationContext) }
                 Guard.safe("widget-open-ramadan", Unit) { RamadanWidget.refresh(applicationContext) }
+                // 2026-12-12: فهرس البحث كان بيتحمّل أول ما المستخدم يفتح «بحث شامل» جوّه الشاشة
+                // (UnifiedSearchScreen.kt:73)، فأول استعلام كان بيدفع ١٩٠ م.ث على JVM دافي.
+                // هنا بنحمّله في الخلفية مع باقي شغل الإقلاع، وبنعمل استعلام تسخيني واحد —
+                // المقيس على 1a16918: أول استعلام للمستخدم بعد التسخين ٣٧–٣٨ م.ث في ٣ جولات
+                // (كان ١٩٠–٢١٦). النداء في الشاشة بيفضل زي ما هو شبكة أمان لو الخيط ده فشل.
+                Guard.safe("search-warm", Unit) {
+                    var js = Assets.oiIndexOrStart()
+                    var spins = 0
+                    while (js.isEmpty() && spins < 150) { Thread.sleep(100); js = Assets.oiIndexOrStart(); spins++ }
+                    CorpusSearchIndex.ensure(Oi.load(Assets.oi), js)
+                    // الاستعلام ده مش للمستخدم: بيسخّن مسار البحث (JIT + أول قراءة صفحات من الفهرس).
+                    // الشاشة بتستعلم من جديد لما المستخدم يكتب، فالنتيجة دي بتتبدّل.
+                    CorpusSearchIndex.search("صلاة", 1)
+                }
             }
         }.start()
         // 2026-12-11 (targetSdk 36، طلب محمد: استفادة من أندرويد ١٧/١٨ بدون مشاكل): من أندرويد ١٥ التطبيق بيمتد

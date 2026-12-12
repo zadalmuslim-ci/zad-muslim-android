@@ -4,13 +4,14 @@
 # states: wired (دليل حيّ + مدخل حيّ) · partial (دليل حيّ + سبب) · queued (پاتش في الطابور)
 #         owed (أمر من المالك ومتأخر) · missing (مطلوب ولسه ما اتبنيش) · unavailable (مدخل كتالوج بلا كود)
 #         screen (شاشة مسجّلة في ScreenDef)
+ترتيب الأسماء	AsmaOrder	core/src/main/kotlin/zadcore/AsmaOrder.kt::fun byLetters	app/src/main/java/com/zadmuslim/app2/SpecRegistry.kt::asma_sort_letters	wired	شريط ترتيب فوق قائمة الأسماء: المصحف · الحروف · المعنى
 الوضع الليلي	_tone	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::testTag(tag + "_tone")	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::testTag(tag + "_tone")	wired	زرار واحد للقارئ والأرشيف
 حجم الخط	Reader.font	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt::Reader.font()	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt::"cs_font_up"	partial	الزرار في شاشة الأرشيف بس — پاتش في الطابور
 الإشارات المرجعية	bm_btn	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt::testTag("bm_btn")	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt::testTag("bm_btn")	wired	زر حفظ علامة + شاشة bookmarks
 آخر موضع قراءة	Reader.savePos	app/src/main/java/com/zadmuslim/app2/ReaderSurface.kt::Reader.savePos	app/src/main/java/com/zadmuslim/app2/ReaderSurface.kt::initialFirstVisibleItemIndex = Reader.pos	wired	تلقائي مع التمرير
 البحث داخل السورة	AyahNav.search	-	-	queued	پاتش ayah_nav في طابور الدمج
 التلاوة الصوتية	_listen	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::"_listen"	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::"_listen"	partial	TTS موصول؛ صفر تسجيل قارئ — قرار المالك
-مشاركة الآية	cs_share	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt::cs_share	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt::cs_share	partial	بتشارك نص القسم/رابط التطبيق، مش آية بمرجعها
+مشاركة الآية	cs_share	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt::shareText(ctx, id, body)	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt::onShare = { shareText(ctx, id, body) }	partial	بتشارك نص القسم/رابط التطبيق، مش آية بمرجعها
 الوضع الكبير	BigClearScreen	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bigclear"	app/src/main/java/com/zadmuslim/app2/SettingsV2.kt::BigClearPrefs.set	wired	مفتاح في الإعدادات + فتح تلقائي
 الفهرس الموضوعي	topics	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("topics"	app/src/main/java/com/zadmuslim/app2/HomeLayout.kt::fun homePages	wired	تايل على الرئيسية
 الانتقال برقم آية	AyahNav.goTo	-	-	queued	پاتش ayah_nav في طابور الدمج
@@ -112,6 +113,7 @@
 مولّد: srcbrowser148	srcbrowser148	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("srcbrowser148"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"srcbrowser148" to	wired	له مسار في LegacyRoutes
 مولّد: tdPage	tdPage	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("tdPage"	app/src/main/assets/screens_snap.json::"tdPage"	wired	له محتوى في screens_snap
 مولّد: usageGuide	usageGuide	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("usageGuide"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"usageGuide" to	wired	له مسار في LegacyRoutes
+مساجد قريبة	MosqueIndex.nearest	app/src/main/java/com/zadmuslim/app2/MosqueIndex.kt::fun nearest	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("mosques"	wired	شاشة ترتّب المساجد بالمسافة من مسجد المستخدم — صفر صلاحيات
 إنت حاسس بإيه	-	-	-	missing	صفر: الپاتش feelings_feature في الطابور ومش على الشجرة
 صفحة الموضوع المصوّرة	-	-	-	missing	صفر: الپاتش topic_pages في الطابور ومش على الشجرة
 قبلة بالكاميرا	-	-	-	missing	صفر: مفيش Camera/CameraX/Camera2 في أي ملف Kotlin
@@ -121,17 +123,16 @@ OCR عربي	-	-	-	missing	صفر: مفيش OCR/Tesseract/MLKit في أي ملف
 المخطط الدراسي	-	-	-	missing	صفر: مفيش studyPlan ولا «المخطط الدراسي»
 الألعاب	-	-	-	missing	صفر: مفيش لعبة/ألعاب/MiniGame في التطبيق
 تسجيل صوتي	-	-	-	owed	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE · صفر أثر في الشجرة · مالِك: وكيل الميزات · ميعاد: قبل التسليم — بنود ما بعد التسليم (١١ بندًا)
-كتالوج: asmaOrder	asmaOrder	-	-	owed	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE · مالِك: وكيل الميزات · ميعاد: قبل التسليم — بنود ما بعد التسليم (١١ بندًا)
 كتالوج: b3Group	b3Group	-	-	owed	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE · مالِك: وكيل الميزات · ميعاد: قبل التسليم — بنود ما بعد التسليم (١١ بندًا)
 كتالوج: futuhat	futuhat	-	-	owed	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE · مالِك: وكيل الميزات · ميعاد: قبل التسليم — بنود ما بعد التسليم (١١ بندًا)
 كتالوج: hifzHide	hifzHide	-	-	owed	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE · مالِك: وكيل الميزات · ميعاد: قبل التسليم — بنود ما بعد التسليم (١١ بندًا)
 كتالوج: honorBoard	honorBoard	-	-	owed	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE · مالِك: وكيل الميزات · ميعاد: قبل التسليم — بنود ما بعد التسليم (١١ بندًا)
 كتالوج: monthChallenge	monthChallenge	-	-	owed	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE · مالِك: وكيل الميزات · ميعاد: قبل التسليم — بنود ما بعد التسليم (١١ بندًا)
-كتالوج: mosques	mosques	-	-	owed	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE · مالِك: وكيل الميزات · ميعاد: قبل التسليم — بنود ما بعد التسليم (١١ بندًا)
 كتالوج: pdfReader	pdfReader	-	-	owed	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE · مالِك: وكيل الميزات · ميعاد: قبل التسليم — بنود ما بعد التسليم (١١ بندًا)
 كتالوج: placeItem	placeItem	-	-	owed	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE · مالِك: وكيل الميزات · ميعاد: قبل التسليم — بنود ما بعد التسليم (١١ بندًا)
 كتالوج: adhkarRem	adhkarRem	-	-	unavailable	مسجّل في الكتالوج كـ`adhkarRem` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
 كتالوج: ahMarks	ahMarks	-	-	unavailable	مسجّل في الكتالوج كـ`ahMarks` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+كتالوج: asmaOrder	asmaOrder	-	-	unavailable	مسجّل في الكتالوج كـ`asmaOrder` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
 كتالوج: b10dnd	b10dnd	-	-	unavailable	مسجّل في الكتالوج كـ`b10dnd` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
 كتالوج: b10vnote	b10vnote	-	-	unavailable	مسجّل في الكتالوج كـ`b10vnote` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
 كتالوج: b12Elder	b12Elder	-	-	unavailable	مسجّل في الكتالوج كـ`b12Elder` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
@@ -257,6 +258,7 @@ OCR عربي	-	-	-	missing	صفر: مفيش OCR/Tesseract/MLKit في أي ملف
 شاشة: licenses	licenses	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("licenses"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("licenses"	screen	مسجّلة في Screens.kt
 شاشة: malik	malik	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("malik"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("malik"	screen	مسجّلة في Screens.kt
 شاشة: masjid	masjid	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("masjid"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("masjid"	screen	مسجّلة في Screens.kt
+شاشة: mosques	mosques	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("mosques"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("mosques"	screen	مسجّلة في Screens.kt
 شاشة: muezzin	muezzin	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("muezzin"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("muezzin"	screen	مسجّلة في Screens.kt
 شاشة: mushaf	mushaf	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("mushaf"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("mushaf"	screen	مسجّلة في Screens.kt
 شاشة: mushafPack	mushafPack	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("mushafPack"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("mushafPack"	screen	مسجّلة في Screens.kt

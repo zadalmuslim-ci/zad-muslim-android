@@ -86,62 +86,6 @@ jobs:
       - name: Numbers are generated from this tree (docs/NUMBERS.md)
         run: python3 tools/numbers.py --root . --sha "${{ github.sha }}" --check
 
-      # 2026-12-12: خط أنابيب المحتوى (إملاء · فصل عناوين · عناوين من المتن) لازم يكون اتشغّل.
-      # الختم tools/CONTENT_PIPELINE.stamp بيثبت إن المحتوى مولّد من السكربتات، مش معدّل بالإيد،
-      # وإن السكربتات نفسها ما اتغيّرتش بعد التوليد.
-      # 2026-12-12: الخط نفسه بيتشغّل في البناء (إملاء · فصل · عناوين · فهرس)، وبعدها الختم
-      # والبوابات بتتحقق من النتيجة. حتمي: نفس الشجرة ⇒ نفس البصمة.
-      - name: Run the content pipeline (deterministic, zero-delete)
-        run: bash tools/content_pipeline/runall.sh .
-
-      - name: Content pipeline ran (tools/CONTENT_PIPELINE.stamp)
-        run: python3 tools/gate_content_pipeline.py .
-
-      # 2026-12-12: الكتب الظاهرة في المكتبة (مفاتيح oi_books.json اللي لها ملف .lzma) لازم
-      # يكون لكل واحد عنوان ومتن. كتاب ظاهر فاضي = المستخدم بيفتح صفحة بيضا.
-      - name: Visible books have a title and text
-        run: python3 tools/gate_visible_books.py .
-
-      # 2026-12-12: أي كتاب معروض فهرسه فاضي (secs كلها فاضية) = المستخدم يفتح كتاب بلا فصول.
-      # البوابة بتقيس oi_index.js مقابل oi_books.json وبتفشل باسم الكتاب.
-      - name: No visible book has an empty index
-        run: python3 tools/content_pipeline/gate_empty_index.py .
-      # 2026-12-12: سجل المخزون (CONTENT_BACKLOG) بيتولّد من الشجرة نفسها — لو بايت، G111 بتفشل.
-      - name: Content backlog is generated from this tree
-        run: python3 tools/gen_content_backlog.py . && git diff --exit-code tools/CONTENT_BACKLOG.tsv
-
-      # 2026-12-12: خط أنابيب المحتوى (إملاء · فصل عناوين · عناوين من المتن) لازم يكون اتشغّل.
-      # الختم tools/CONTENT_PIPELINE.stamp بيثبت إن المحتوى مولّد من السكربتات، مش معدّل بالإيد،
-      # وإن السكربتات نفسها ما اتغيّرتش بعد التوليد.
-      # 2026-12-12: الخط نفسه بيتشغّل في البناء (إملاء · فصل · عناوين · فهرس)، وبعدها الختم
-      # والبوابات بتتحقق من النتيجة. حتمي: نفس الشجرة ⇒ نفس البصمة.
-      - name: Run the content pipeline (deterministic, zero-delete)
-        run: bash tools/content_pipeline/runall.sh .
-
-      - name: Content pipeline ran (tools/CONTENT_PIPELINE.stamp)
-        run: python3 tools/gate_content_pipeline.py .
-
-      # 2026-12-12: الكتب الظاهرة في المكتبة (مفاتيح oi_books.json اللي لها ملف .lzma) لازم
-      # يكون لكل واحد عنوان ومتن. كتاب ظاهر فاضي = المستخدم بيفتح صفحة بيضا.
-      - name: Visible books have a title and text
-        run: python3 tools/gate_visible_books.py .
-
-      # 2026-12-12: أي كتاب معروض فهرسه فاضي (secs كلها فاضية) = المستخدم يفتح كتاب بلا فصول.
-      # البوابة بتقيس oi_index.js مقابل oi_books.json وبتفشل باسم الكتاب.
-      - name: No visible book has an empty index
-        run: python3 tools/content_pipeline/gate_empty_index.py .
-
-      # 2026-12-12: ماركرات OpenITI (ms#### · PageV##P### · ######OpenITI#) مش لازم توصل للمستخدم جوه الجملة.
-      - name: No source markers in shipped text
-        run: python3 tools/content_pipeline/gate_no_markers.py .
-
-      # 2026-12-12: أي سكربت في مسار البناء بيقرا/بيكتب برّه الشجرة = مرحلة مش موجودة.
-      - name: Build path never reads outside the tree
-        run: python3 tools/gate_no_outside_paths.py .
-
-      # 2026-12-12: سجل المخزون (CONTENT_BACKLOG) بيتولّد من الشجرة نفسها — لو بايت، G111 بتفشل.
-      - name: Content backlog is generated from this tree
-        run: python3 tools/gen_content_backlog.py . && git diff --exit-code tools/CONTENT_BACKLOG.tsv
 
       # 2026-12-12: قواعد نهج آبل الثمانية (لمس ٤٤ · سلّم خط · قاموس · فعل بطل · مفيش طريق مسدود
       # · إذن لحظة الحاجة · رد فعل وحركة · وصول). البوابة بتقيس الشجرة، والـ--selftest بيزرع
@@ -216,6 +160,10 @@ jobs:
     name: ":app:testDebugUnitTest (Robolectric)"
     runs-on: ubuntu-latest
     timeout-minutes: 150
+    # 2026-12-12 (قرار main): الكومبايل بقى job مستقل بيقول إجابته دايمًا، والتستات بتستنى عليه.
+    # قبل كده بوابة ملفات (G143) وقعت قبل خطوة الكومبايل، فالمترجم ما اشتغلش خالص وكل اللي بعده
+    # اتعمل له skip — يعني السؤال «الفرع بيترجم ولا لأ» ما كانش بيتسأل أصلًا.
+    needs: [compile]
     # gh release download محتاج قراءة المحتويات. قراءة بس.
     permissions:
       contents: read
@@ -239,6 +187,197 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK (compileSdk 36)
+        # android-actions/setup-android@v3 fails on this runner image: it asks sdkmanager for a package named
+        # 'tools' that no longer exists and exits 1. The SDK is preinstalled; it only needs licenses accepted
+        # and the platform compileSdk 36 asks for.
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+          echo "platforms:"; ls "$SDK/platforms"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      # 2026-12-12 (قرار المالك): حزمة الكوربس مرجع برّه الشجرة، ومكانها الرسمي GitHub Release على تاج `corpus-v1`.
+      # بتنزّل مرة واحدة وبتتكاش. **مفيش بصمة ولا حجم مكتوبين هنا بقصد**: مصدرهما الوحيد `CorpusImport.kt`،
+      # و`verifyCorpusSha` بيقيسهم قبل أي تست. مفتاح الكاش على اسم التاج — لو الأصل اتغيّر، ارفع `corpus-v2`
+      # وغيّر المفتاح، وإلا الكاش القديم هيكسب.
+      - name: Restore the corpus pack (cache keyed by the release tag)
+        id: corpus-cache
+        uses: actions/cache@v4
+        with:
+          path: final_pack/zad_corpus.pack
+          key: corpus-pack-corpus-v1
+
+      - name: Download the corpus pack from release corpus-v1 (first run only)
+        if: steps.corpus-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 15
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p final_pack
+          if ! gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"; then
+            echo "::error::release corpus-v1 أو الأصل zad_corpus.pack مش موجود — التستات محتاجة الباك. اعمل الـrelease وارفع الأصل."
+            exit 1
+          fi
+          ls -l final_pack/zad_corpus.pack
+
+      - name: Point every task at the corpus pack, then verify sha256 + bytes
+        run: |
+          P="$GITHUB_WORKSPACE/final_pack/zad_corpus.pack"
+          test -f "$P" || { echo "::error::corpus pack missing at $P"; exit 1; }
+          echo "ZAD_CORPUS=$P" >> "$GITHUB_ENV"
+          gradle :app:verifyCorpusSha --no-daemon
+      # 2026-12-12: الـrelease فيه `zad_corpus.pack` بس، والتستات اللي بتفتحه بـZpkReader بتحتاج
+      # `zad_corpus.manifest` جانبه (CorpusPath.manifest()) — فكانت بتفشل على «input missing» مش على محتوى.
+      # البصمة موجودة جوّه الباك، فبنشتقها بدل رفع asset تاني يتنسى. الناتج مطابق بالبايت للي بيطلع من البناء:
+      # 391 مدخل · 36,257 بايت · sha256 2b9f7810… (متقاس محليًا على نفس الباك).
+      - name: Derive the corpus manifest from the pack (the release ships the pack only)
+        run: python3 tools/zpk_manifest.py final_pack/zad_corpus.pack final_pack/zad_corpus.manifest
+
+      # The Robolectric suite reads the shipped assets (quran.js, the content packs, fonts).
+      # Without them the run fails for a missing-input reason, not a code reason, so it is skipped with a notice.
+      # 2026-12-12: الأصول موجودة في الريبو، فغيابها بقى عيب في الشيك-أوت مش سبب نتخطّى التستات.
+      # قبل كده كان بيكتب notice ويعدّي الرن أخضر من غير ما يقيس حاجة.
+      - name: Check that app/src/main/assets is in the repo
+        id: assets
+        run: |
+          if [ -f app/src/main/assets/quran.js ] && [ -f app/src/main/assets/fatawa_plain.pack ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error title=assets missing::app/src/main/assets is missing from this checkout; the suite cannot be measured. Red, not skipped."
+            exit 1
+          fi
+
+      # ممنوع استثناء تستات: رن بيستثني نمط بيبان أخضر وهو مش قايسه.
+      - name: No excluded tests
+        run: python3 tools/ci_guard_exclude.py
+
+      # 2026-12-11: تستات الجهاز ما بتترجمش في :app:testDebugUnitTest، فخطأ فيها كان بيوقّف
+      # المصفوفة عند البناء بعد ٣ دقايق من غير ما حد يشوف السطر. الخطوة دي بتصرّفها وبتطبع e: بالحرف.
+      - name: Compile the on-device tests (ciTest)
+        run: |
+          if ! gradle :app:compileCiTestAndroidTestKotlin -Pzad.testBuildType=ciTest \
+              -Pzad.ciCertSha="${CI_CERT_SHA:-}" --no-daemon > androidtest.log 2>&1; then
+            echo "::error::on-device tests do not compile:"
+            echo "--- e: lines ---"
+            grep -E "^e: |Unresolved|error:" androidtest.log | head -40 || true
+            echo "--- count: $(grep -cE '^e: ' androidtest.log || true) ---"
+            echo "--- tail 80 (why the task failed, not only the compiler lines) ---"
+            tail -80 androidtest.log || true
+            exit 1
+          fi
+          echo "ONDEVICE_TESTS_COMPILE=ok"
+
+      - name: Keep the on-device compile log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: androidtest-compile-log
+          path: androidtest.log
+          if-no-files-found: warn
+
+      # 2026-12-12 (قرار المالك): الكومبايل أول بوابة، وكل حاجة بعدها تعتمد عليها.
+      # 2026-12-12 (قرار main): الأمر الواحد كان بيجمّع التارجتين مع بعض — فلما واحدة تقع،
+      # gradle بيوقف والتانية ما بتتقاسش أصلًا، والرسالة مش بتقول أنهي واحدة. اتقسمت لخطوتين،
+      # وكل واحدة بتطبع COMPILE_OK باسمها بالظبط.
+      - name: Compile the app (main sources)
+        run: |
+          set -o pipefail
+          T=":app:compileDebugKotlin"
+          if ! gradle $T --no-daemon --stacktrace 2>&1 | tee compile-main.log; then
+            echo "::error::COMPILE=FAIL target=compileDebugKotlin — الكود نفسه مش بيترجم:"
+            grep -E "^e: |error:" compile-main.log | head -40 || true
+            exit 1
+          fi
+          echo "COMPILE=OK target=compileDebugKotlin" | tee compile-main.log
+
+      - name: Compile the unit-test sources (the gate that used to be blind)
+        run: |
+          set -o pipefail
+          # 2026-12-12: COMPILE=OK كان بيغطي :app:compileDebugKotlin بس، و:app:compileDebugUnitTestKotlin
+          # وقع بعد ما البوابة قالت OK ⇒ STARTED=0 NEVER_STARTED=1461. الخطوة دي بتقيس التست سورس لوحده.
+          T=":app:compileDebugUnitTestKotlin"
+          if ! gradle $T --no-daemon --stacktrace 2>&1 | tee compile-unittest.log; then
+            echo "::error::COMPILE=FAIL target=compileDebugUnitTestKotlin — تست سورس مش بيتجمّع (مش عيب في الكود):"
+            grep -E "^e: |error:" compile-unittest.log | head -40 || true
+            exit 1
+          fi
+          echo "COMPILE=OK target=compileDebugUnitTestKotlin" | tee compile-unittest.log
+
+      - name: Unit tests (app, Robolectric)
+        if: steps.assets.outputs.present == 'true'
+        # 2026-12-12: السقف كان ٢٠ دقيقة، ولما الخطوة بتتقتل بالوقت التستات اللي ما بدأتش مالهاش نتيجة
+        # والرن كان بيقفل بصمت. بقى ٦٠ دقيقة، وأي تست ما بدأش بيتحسب أحمر في ci_summary (NEVER_STARTED).
+        timeout-minutes: 60
+        run: gradle :app:testDebugUnitTest --no-daemon --stacktrace --max-workers=2
+
+      - name: Summarize the run (counts + first 10 failures)
+        if: always() && steps.assets.outputs.present == 'true'
+        run: |
+          python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest \
+            --unmeasured app/build/test-out/unmeasured.txt \
+            --expected-from app/src/test \
+            --compile "$(grep -q 'COMPILE=OK' compile.log && echo ok || echo fail)" \
+            --compile-targets "$(grep -o 'targets=[^ ]*' compile.log | head -1 | cut -d= -f2-)"
+
+      # 2026-12-12 (الأب): الرفع كان `if-no-files-found: ignore` ومساراته فيها `test-out/` دايمًا موجود،
+      # فالأرتفاكت طلع ٤٬٦١٣ بايت فيها أربع ملفات csv/txt و**صفر XML** والرن «عدّى». عدّاد XML > ٠ الأول.
+      - name: Gate TEST-XML-PRESENT (a run with no JUnit XML is not a measurement)
+        if: always() && steps.assets.outputs.present == 'true'
+        run: |
+          set -euo pipefail
+          n=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
+          echo "XML_FILES=$n"
+          if [ "$n" -eq 0 ]; then
+            echo "::error::صفر JUnit XML في app/build/test-results/testDebugUnitTest — التستات ممكن تكون اشتغلت، بس مفيش دليل يتقرا. أي رقم فشل من غير XML مرفوض."
+            exit 1
+          fi
+
+      # 2026-12-12: كان مشروط بـ`steps.assets.outputs.present == 'true'` — يعني لو خطوة الأصول ما اشتغلتش
+      # أو مخرجها فضي، **ملفات XML تختفي معاها**، ومستحيل حد يعرف كام تست اتشغّل من كام.
+      # و`if-no-files-found: error` هنا كان بيمنع الرفع بدل ما يمنع الرن. البوابة الحقيقية هي الخطوة اللي
+      # فوق (`XML_FILES=0 ⇒ exit 1`)، فدي بترفع بس — و`ignore` عشان ما تعملش فشل تاني من نفس السبب.
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-unit-test-results
+          path: |
+            app/build/test-results/testDebugUnitTest/*.xml
+            app/build/reports/tests/testDebugUnitTest/
+            app/build/test-out/
+          if-no-files-found: ignore
+
+  # ═══════════════════════════════════════════════════════════════════════════════════════════
+  # 2026-12-12 (قرار main): بوابات الملفات والكومبايل والمحتوى في jobs **مستقلة بتشتغل مع بعض**.
+  # السبب مقيس: `G143` حمرت في خطوة رقم ٣ قبل «Compile the app»، فالـjob وقف والمترجم ما اشتغلش،
+  # و`Compile the app` و`Compile the unit-test sources` طلعوا **skipped**. البوابة الرخيصة منعت
+  # أغلى إجابة (بيترجم؟) من إنها تتقال. الفصل بيدّي التلات إجابات مع بعض مهما كان حال أي واحدة.
+  # ═══════════════════════════════════════════════════════════════════════════════════════════
+
+  gates-files:
+    name: "gates-files (G142 · G143 · PINS-MATCH) — متوازي مع الكومبايل"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
       # 2026-12-12: `git apply -3` ساب تعارض في `Guard.kt` و`RepairPass.kt` واتدفع، فالفرع
       # ما كانش بيتكومبايل. البوابة دي بتفشل قبل أي بناء وقبل أي قياس — الشجرة اللي فيها
       # علامة تعارض مش شجرة، وأي رقم عليها رقم على حاجة مش موجودة.
@@ -254,6 +393,25 @@ jobs:
           set -euo pipefail
           python3 tools/gate_no_empty_or_corrupt.py --selftest
           python3 tools/gate_no_empty_or_corrupt.py --root .
+
+      # 2026-12-12 (بند الركن ٥): كل مدخل في `Integrity.FILES` لازم يطابق بصمته وحجمه على القرص.
+      # العيب اللي اتولدت منه: APK مشحون بـ`keys.bin` مخالف للـpin ⇒ `restoreStreaming` يرجّع ٢ كل إقلاع.
+      - name: Gate PINS-MATCH-THE-TREE (Integrity.FILES ضد القرص)
+        run: |
+          set -euo pipefail
+          python3 tools/gate_pins_match.py .
+
+  compile:
+    # 2026-12-12 (قرار main): «الكومبايل هو الحكم» — الـjob ده بيقول إجابته مهما كان حال أي job تاني.
+    name: "compile (compileDebugKotlin + compileDebugUnitTestKotlin) — بيشتغل دايمًا"
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+    steps:
+      - uses: actions/checkout@v4
 
       - uses: actions/setup-java@v4
         with:
@@ -362,11 +520,6 @@ jobs:
       # 2026-12-12 (بند الركن ٥): كل مدخل في `Integrity.FILES` لازم يطابق بصمته وحجمه على القرص.
       # العيب اللي اتولدت منه: APK مشحون بـ`keys.bin` مخالف للـpin ⇒ `restoreStreaming` يرجّع ٢ كل إقلاع
       # ⇒ «تعذّر إصلاح ١ ملف بيانات»، وإعادة التثبيت مش بتحله لأن الـAPK نفسه فيه الأصل الغلط.
-      - name: Gate PINS-MATCH-THE-TREE (Integrity.FILES ضد القرص)
-        run: |
-          set -euo pipefail
-          python3 tools/gate_pins_match.py .
-
       # 2026-12-12 (قرار main): الأمر الواحد كان بيجمّع التارجتين مع بعض — فلما واحدة تقع،
       # gradle بيوقف والتانية ما بتتقاسش أصلًا، والرسالة مش بتقول أنهي واحدة. اتقسمت لخطوتين،
       # وكل واحدة بتطبع COMPILE_OK باسمها بالظبط.
@@ -394,46 +547,42 @@ jobs:
           fi
           echo "COMPILE=OK target=compileDebugUnitTestKotlin" | tee compile-unittest.log
 
-      - name: Unit tests (app, Robolectric)
-        if: steps.assets.outputs.present == 'true'
-        # 2026-12-12: السقف كان ٢٠ دقيقة، ولما الخطوة بتتقتل بالوقت التستات اللي ما بدأتش مالهاش نتيجة
-        # والرن كان بيقفل بصمت. بقى ٦٠ دقيقة، وأي تست ما بدأش بيتحسب أحمر في ci_summary (NEVER_STARTED).
-        timeout-minutes: 60
-        run: gradle :app:testDebugUnitTest --no-daemon --stacktrace --max-workers=2
+  content:
+    # 2026-12-12 (قرار main): خط أنابيب المحتوى وبواباته في job مستقل، مش محبوس ورا التستات.
+    # ونفس الخطوات كانت **مكرّرة مرتين** في `:core:test` — واحد بس هنا.
+    name: "content (runall.sh + بوابات المحتوى) — متوازي"
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
 
-      - name: Summarize the run (counts + first 10 failures)
-        if: always() && steps.assets.outputs.present == 'true'
-        run: |
-          python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest \
-            --unmeasured app/build/test-out/unmeasured.txt \
-            --expected-from app/src/test \
-            --compile "$(grep -q 'COMPILE=OK' compile.log && echo ok || echo fail)" \
-            --compile-targets "$(grep -o 'targets=[^ ]*' compile.log | head -1 | cut -d= -f2-)"
-
-      # 2026-12-12 (الأب): الرفع كان `if-no-files-found: ignore` ومساراته فيها `test-out/` دايمًا موجود،
-      # فالأرتفاكت طلع ٤٬٦١٣ بايت فيها أربع ملفات csv/txt و**صفر XML** والرن «عدّى». عدّاد XML > ٠ الأول.
-      - name: Gate TEST-XML-PRESENT (a run with no JUnit XML is not a measurement)
-        if: always() && steps.assets.outputs.present == 'true'
-        run: |
-          set -euo pipefail
-          n=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
-          echo "XML_FILES=$n"
-          if [ "$n" -eq 0 ]; then
-            echo "::error::صفر JUnit XML في app/build/test-results/testDebugUnitTest — التستات ممكن تكون اشتغلت، بس مفيش دليل يتقرا. أي رقم فشل من غير XML مرفوض."
-            exit 1
-          fi
-
-      # 2026-12-12: كان مشروط بـ`steps.assets.outputs.present == 'true'` — يعني لو خطوة الأصول ما اشتغلتش
-      # أو مخرجها فضي، **ملفات XML تختفي معاها**، ومستحيل حد يعرف كام تست اتشغّل من كام.
-      # و`if-no-files-found: error` هنا كان بيمنع الرفع بدل ما يمنع الرن. البوابة الحقيقية هي الخطوة اللي
-      # فوق (`XML_FILES=0 ⇒ exit 1`)، فدي بترفع بس — و`ignore` عشان ما تعملش فشل تاني من نفس السبب.
-      - name: Upload test reports
-        if: always()
-        uses: actions/upload-artifact@v4
+      - uses: actions/setup-python@v5
         with:
-          name: app-unit-test-results
-          path: |
-            app/build/test-results/testDebugUnitTest/*.xml
-            app/build/reports/tests/testDebugUnitTest/
-            app/build/test-out/
-          if-no-files-found: ignore
+          python-version: '3.12'
+
+      - name: Run the content pipeline (deterministic, zero-delete)
+        run: bash tools/content_pipeline/runall.sh .
+
+      - name: Content pipeline ran (tools/CONTENT_PIPELINE.stamp)
+        run: python3 tools/gate_content_pipeline.py .
+
+      # 2026-12-12: الكتب الظاهرة في المكتبة (مفاتيح oi_books.json اللي لها ملف .lzma) لازم
+      # يكون لكل واحد عنوان ومتن. كتاب ظاهر فاضي = المستخدم يفتح صفحة بيضا.
+      - name: Visible books have a title and text
+        run: python3 tools/gate_visible_books.py .
+
+      # 2026-12-12: أي كتاب معروض فهرسه فاضي (secs كلها فاضية) = المستخدم يفتح كتاب بلا فصول.
+      - name: No visible book has an empty index
+        run: python3 tools/content_pipeline/gate_empty_index.py .
+
+      # 2026-12-12: ماركرات OpenITI (ms#### · PageV##P### · ######OpenITI#) مش لازم توصل للمستخدم جوه الجملة.
+      - name: No source markers in shipped text
+        run: python3 tools/content_pipeline/gate_no_markers.py .
+
+      # 2026-12-12: أي سكربت في مسار البناء بيقرا/بيكتب برّه الشجرة = مرحلة مش موجودة.
+      - name: Build path never reads outside the tree
+        run: python3 tools/gate_no_outside_paths.py .
+
+      # 2026-12-12: سجل المخزون (CONTENT_BACKLOG) بيتولّد من الشجرة نفسها — لو بايت، G111 بتفشل.
+      - name: Content backlog is generated from this tree
+        run: python3 tools/gen_content_backlog.py . && git diff --exit-code tools/CONTENT_BACKLOG.tsv

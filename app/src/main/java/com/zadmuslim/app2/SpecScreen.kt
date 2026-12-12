@@ -53,10 +53,22 @@ class SpecRow(
     val argc: Int = 1,
 )
 
+/**
+ * ترتيب بديل لقايمة [SpecBlock.Rows]: [label] على الزرار، و[tag] تاجه في التست،
+ * و[of] بيرتّب الصفوف اللي الـ[SpecBlock.Rows] رجّعتها. الدالة نقيّة: بترتّب، مش بتغيّر.
+ */
+class SpecSort(val label: String, val tag: String, val of: (List<SpecRow>) -> List<SpecRow>)
+
 /** كتلة في الشاشة. كل كتلة نوع واحد معروف للمولّد، ومفيش كتلة بتعرف ترسم نفسها. */
 sealed interface SpecBlock {
-    /** قائمة مسطّحة ([ListTemplate]). */
-    class Rows(val rows: () -> List<SpecRow>) : SpecBlock
+    /**
+     * قائمة مسطّحة ([ListTemplate])، وباختياري ترتيب بديل.
+     *
+     * [sorts] فاضية = القايمة زي ما الـ[rows] رجّعتها. لما تبقى مليانة، الشاشة بترسم شريط
+     * أزرار فوق القايمة وبتعيد ترتيب نفس الصفوف من غير ما تلمس البيانات — والترقيم بيتحسب
+     * بعد الترتيب عشان يفضل ١..ن.
+     */
+    class Rows(val sorts: List<SpecSort> = emptyList(), val rows: () -> List<SpecRow>) : SpecBlock
 
     /** تصنيفات ← عناصر ← تفصيل ([CategoryTemplate]). */
     class Cats(val tag: String, val cats: () -> List<SpecRow>, val items: (SpecRow) -> List<SpecRow>) : SpecBlock
@@ -141,7 +153,30 @@ fun SpecScreen(spec: ScreenSpec) {
 private fun SpecTemplate(spec: ScreenSpec, d: ZadIdentity.Direction, p: ZadIdentity.Palette) {
     val b = spec.blocks.firstOrNull()
     when (b) {
-        is SpecBlock.Rows -> ListTemplate(b.rows().map { Row(it.title, it.sub, it.body) }, d, p)
+        is SpecBlock.Rows -> if (b.sorts.isEmpty()) {
+            ListTemplate(b.rows().map { Row(it.title, it.sub, it.body) }, d, p)
+        } else {
+            // شريط الترتيب بره القايمة: القايمة بتفضل هي اللي بتسكرول، فمفيش تمرير جوه تمرير.
+            var pick by remember { mutableStateOf(0) }
+            Column(Modifier.fillMaxSize()) {
+                androidx.compose.foundation.layout.Row(
+                    Modifier.fillMaxWidth().padding(horizontal = dpx(ZadIdentity.space(3))),
+                ) {
+                    b.sorts.forEachIndexed { i, srt ->
+                        ZadTextButton({ pick = i }, modifier = Modifier.testTag(srt.tag)) {
+                            Text(if (i == pick) "[" + srt.label + "]" else srt.label)
+                        }
+                    }
+                }
+                androidx.compose.foundation.layout.Box(Modifier.weight(1f)) {
+                    val shown = b.sorts[pick.coerceIn(0, b.sorts.size - 1)].of(b.rows())
+                    ListTemplate(
+                        shown.mapIndexed { i, r -> Row(ar(i + 1) + ". " + r.title, r.sub, r.body) },
+                        d, p,
+                    )
+                }
+            }
+        }
         is SpecBlock.Cats -> CatsView(b, d, p)
         else -> Text("تعذّر رسم هذه الشاشة: وصفها ناقص", style = ZadStyle(ZadIdentity.Role.BODY, d))
     }
