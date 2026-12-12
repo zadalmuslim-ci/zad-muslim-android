@@ -360,39 +360,42 @@ class SearchIndex private constructor(
             val tf = HashMap<String, Int>(128)
             val perBucket = IntArray(nb)
 
-            for (d in docs) {
-                val docId = docsList.size
-                docsList.add(d)
-                val bid = books.getOrPut(d.bookKey) { names.size.also { names.add(d.bookName) } }
-                if (bid < 0) continue
-                val raw = d.title + " " + d.title + " " + d.text
-                val norm = SearchNorm.norm(raw)
-                tf.clear()
-                var i = 0
-                val n = norm.length
-                while (i < n) {
-                    while (i < n && norm[i] == ' ') i++
-                    var j = i
-                    while (j < n && norm[j] != ' ') j++
-                    if (j > i) {
-                        val w = norm.substring(i, j)
-                        tf[w] = (tf[w] ?: 0) + 1
-                        tokens++
+            try {
+                for (d in docs) {
+                    val docId = docsList.size
+                    docsList.add(d)
+                    val bid = books.getOrPut(d.bookKey) { names.size.also { names.add(d.bookName) } }
+                    if (bid < 0) continue
+                    val raw = d.title + " " + d.title + " " + d.text
+                    val norm = SearchNorm.norm(raw)
+                    tf.clear()
+                    var i = 0
+                    val n = norm.length
+                    while (i < n) {
+                        while (i < n && norm[i] == ' ') i++
+                        var j = i
+                        while (j < n && norm[j] != ' ') j++
+                        if (j > i) {
+                            val w = norm.substring(i, j)
+                            tf[w] = (tf[w] ?: 0) + 1
+                            tokens++
+                        }
+                        i = j
                     }
-                    i = j
+                    // الشكل التاني لكلمات الألف الخنجرية — مرة واحدة لكل كلمة في القسم
+                    for (rw in raw.split(' ', '\t', '\n', '\r')) {
+                        for (v in SearchNorm.daggerForms(rw)) if (!tf.containsKey(v)) { tf[v] = 1; tokens++ }
+                    }
+                    for ((w, c) in tf) {
+                        val b = (w.hashCode() and 0x7fffffff) % nb
+                        perBucket[b]++
+                        writeRec(outs[b], w, docId, c)
+                        pairs++
+                    }
                 }
-                // الشكل التاني لكلمات الألف الخنجرية — مرة واحدة لكل كلمة في القسم
-                for (rw in raw.split(' ', '\t', '\n', '\r')) {
-                    for (v in SearchNorm.daggerForms(rw)) if (!tf.containsKey(v)) { tf[v] = 1; tokens++ }
-                }
-                for ((w, c) in tf) {
-                    val b = (w.hashCode() and 0x7fffffff) % nb
-                    perBucket[b]++
-                    writeRec(outs[b], w, docId, c)
-                    pairs++
-                }
+            } finally {
+                for (o in outs) o.close()
             }
-            for (o in outs) o.close()
 
             // ٢) فرز كل دلو على حدة
             var peak = 0
@@ -403,17 +406,23 @@ class SearchIndex private constructor(
                 if (f.length() == 0L) { f.delete(); continue }
                 val recs = ArrayList<Rec>(perBucket[i])
                 val bin = BinIn(f)
-                while (true) {
-                    val t = bin.str() ?: break
-                    recs.add(Rec(t, bin.int(), bin.int()))
+                try {
+                    while (true) {
+                        val t = bin.str() ?: break
+                        recs.add(Rec(t, bin.int(), bin.int()))
+                    }
+                } finally {
+                    bin.close()
                 }
-                bin.close()
                 peak = maxOf(peak, recs.size)
                 recs.sortWith(REC_CMP)
                 val sf = File(tmp, "s$i.bin")
                 val o = DataOutputStream(BufferedOutputStream(FileOutputStream(sf), 1 shl 16))
-                for (r in recs) writeRec(o, r.term, r.doc, r.tf)
-                o.close()
+                try {
+                    for (r in recs) writeRec(o, r.term, r.doc, r.tf)
+                } finally {
+                    o.close()
+                }
                 f.delete()
                 sorted.add(sf)
             }
@@ -440,117 +449,126 @@ class SearchIndex private constructor(
             var termCount = 0
             val spTerms = ArrayList<String>(4096)
             val spOffs = ArrayList<Long>(4096)
-            if (cur.isNotEmpty()) {
-                val rr = RecReader(cur[0])
-                var curTerm: String? = null
-                var df = 0
-                var last = 0
-                val buf = java.io.ByteArrayOutputStream()
-                val bo = DataOutputStream(buf)
-                while (true) {
-                    val t = rr.term
-                    if (t == null) break
-                    if (curTerm == null) { curTerm = t; df = 0; last = 0; buf.reset() }
-                    if (t != curTerm) {
-                        bo.flush()
-                        val ct = curTerm
-                        if (ct != null && df >= minDf) {
-                            if (termCount % sparseStep == 0) { spTerms.add(ct); spOffs.add(dobj.size().toLong()) }
-                            Vint.ws(dobj, ct)
-                            Vint.w(dobj, df)
-                            Vint.wl(dobj, po.size().toLong())
-                            po.write(buf.toByteArray())
-                            termCount++
+            try {
+                if (cur.isNotEmpty()) {
+                    val rr = RecReader(cur[0])
+                    try {
+                        var curTerm: String? = null
+                        var df = 0
+                        var last = 0
+                        val buf = java.io.ByteArrayOutputStream()
+                        val bo = DataOutputStream(buf)
+                        while (true) {
+                            val t = rr.term
+                            if (t == null) break
+                            if (curTerm == null) { curTerm = t; df = 0; last = 0; buf.reset() }
+                            if (t != curTerm) {
+                                bo.flush()
+                                val ct = curTerm
+                                if (ct != null && df >= minDf) {
+                                    if (termCount % sparseStep == 0) { spTerms.add(ct); spOffs.add(dobj.size().toLong()) }
+                                    Vint.ws(dobj, ct)
+                                    Vint.w(dobj, df)
+                                    Vint.wl(dobj, po.size().toLong())
+                                    po.write(buf.toByteArray())
+                                    termCount++
+                                }
+                                curTerm = t; df = 0; last = 0; buf.reset()
+                            }
+                            Vint.w(bo, rr.doc - last)
+                            Vint.w(bo, rr.tf)
+                            last = rr.doc
+                            df++
+                            if (!rr.advance()) break
                         }
-                        curTerm = t; df = 0; last = 0; buf.reset()
-                    }
-                    Vint.w(bo, rr.doc - last)
-                    Vint.w(bo, rr.tf)
-                    last = rr.doc
-                    df++
-                    if (!rr.advance()) break
-                }
-                if (curTerm != null) {
-                    bo.flush()
-                    val ctEnd = curTerm
-                    if (ctEnd != null && df >= minDf) {
-                        if (termCount % sparseStep == 0) { spTerms.add(ctEnd); spOffs.add(dobj.size().toLong()) }
-                        Vint.ws(dobj, ctEnd)
-                        Vint.w(dobj, df)
-                        Vint.wl(dobj, po.size().toLong())
-                        po.write(buf.toByteArray())
-                        termCount++
+                        if (curTerm != null) {
+                            bo.flush()
+                            val ctEnd = curTerm
+                            if (ctEnd != null && df >= minDf) {
+                                if (termCount % sparseStep == 0) { spTerms.add(ctEnd); spOffs.add(dobj.size().toLong()) }
+                                Vint.ws(dobj, ctEnd)
+                                Vint.w(dobj, df)
+                                Vint.wl(dobj, po.size().toLong())
+                                po.write(buf.toByteArray())
+                                termCount++
+                            }
+                        }
+                    } finally {
+                        rr.close()
                     }
                 }
-                rr.close()
+            } finally {
+                po.close(); dobj.close()
             }
-            po.close(); dobj.close()
             for (f in cur) f.delete()
 
             // ٥) تركيب الملف: رأس + جدول كتب + جدول أقسام + بوستنجز + قاموس + جدول متفرق
             out.parentFile?.mkdirs()
             val fo = RandomAccessFile(out, "rw")
-            fo.setLength(0)
-            fo.writeInt(MAGIC)
-            fo.writeInt(1)
-            fo.writeInt(docsList.size)
-            fo.writeInt(termCount)
-            fo.writeInt(sparseStep)
-            // مواضع مؤقتة، بتتكتب في الآخر
-            val headPos = fo.filePointer
-            repeat(7) { fo.writeLong(0) }
-            var chars = 0L
-            for (d in docsList) chars += d.chars
-            fo.writeDouble(if (docsList.isEmpty()) 1.0 else chars.toDouble() / docsList.size)
+            try {
+                fo.setLength(0)
+                fo.writeInt(MAGIC)
+                fo.writeInt(1)
+                fo.writeInt(docsList.size)
+                fo.writeInt(termCount)
+                fo.writeInt(sparseStep)
+                // مواضع مؤقتة، بتتكتب في الآخر
+                val headPos = fo.filePointer
+                repeat(7) { fo.writeLong(0) }
+                var chars = 0L
+                for (d in docsList) chars += d.chars
+                fo.writeDouble(if (docsList.isEmpty()) 1.0 else chars.toDouble() / docsList.size)
 
-            // جدول الكتب
-            val bookOff = fo.filePointer
-            val bookKeysArr = arrayOfNulls<String>(names.size)
-            for ((k, v) in books) bookKeysArr[v] = k
-            fo.writeInt(names.size)
-            for (i in names.indices) {
-                val kb = (bookKeysArr[i] ?: "").toByteArray(Charsets.UTF_8)
-                val nb2 = names[i].toByteArray(Charsets.UTF_8)
-                fo.writeInt(kb.size); fo.write(kb)
-                fo.writeInt(nb2.size); fo.write(nb2)
+                // جدول الكتب
+                val bookOff = fo.filePointer
+                val bookKeysArr = arrayOfNulls<String>(names.size)
+                for ((k, v) in books) bookKeysArr[v] = k
+                fo.writeInt(names.size)
+                for (i in names.indices) {
+                    val kb = (bookKeysArr[i] ?: "").toByteArray(Charsets.UTF_8)
+                    val nb2 = names[i].toByteArray(Charsets.UTF_8)
+                    fo.writeInt(kb.size); fo.write(kb)
+                    fo.writeInt(nb2.size); fo.write(nb2)
+                }
+
+                // جدول الأقسام + نقاط تحقق كل ٦٤ قسم
+                val docOff = fo.filePointer
+                val cps = ArrayList<Long>()
+                fo.writeInt(docsList.size)
+                for ((i, d) in docsList.withIndex()) {
+                    if (i % DOC_CHECKPOINT == 0) cps.add(fo.filePointer)
+                    fo.writeInt(books[d.bookKey] ?: 0)
+                    fo.writeInt(d.ordinal)
+                    fo.writeInt(d.chars)
+                    // storeTitle=false: العنوان بيتقرأ من الباك وقت العرض، مش متخزّن في الفهرس.
+                    val tb = if (storeTitle) d.title.toByteArray(Charsets.UTF_8) else ByteArray(0)
+                    fo.writeInt(tb.size); fo.write(tb)
+                }
+                val postOff = fo.filePointer
+                fo.write(postTmp.readBytes())
+                val dictOff = fo.filePointer
+                fo.write(dictTmp.readBytes())
+
+                // جدول متفرق: كل sparseStep مصطلح — (مصطلح، موضع سجله في القاموس)
+                val sparseOff = fo.filePointer
+                for (i in spTerms.indices) {
+                    val tb = spTerms[i].toByteArray(Charsets.UTF_8)
+                    fo.writeInt(tb.size); fo.write(tb); fo.writeLong(spOffs[i])
+                }
+                val docSparseOff = fo.filePointer
+                for (cp in cps) fo.writeLong(cp)
+
+                fo.seek(headPos)
+                fo.writeLong(bookOff)
+                fo.writeLong(docOff)
+                fo.writeLong(dictOff)
+                fo.writeLong(postOff)
+                fo.writeLong(sparseOff)
+                fo.writeLong(docSparseOff)
+                fo.writeLong(cps.size.toLong())
+            } finally {
+                fo.close()
             }
-
-            // جدول الأقسام + نقاط تحقق كل ٦٤ قسم
-            val docOff = fo.filePointer
-            val cps = ArrayList<Long>()
-            fo.writeInt(docsList.size)
-            for ((i, d) in docsList.withIndex()) {
-                if (i % DOC_CHECKPOINT == 0) cps.add(fo.filePointer)
-                fo.writeInt(books[d.bookKey] ?: 0)
-                fo.writeInt(d.ordinal)
-                fo.writeInt(d.chars)
-                // storeTitle=false: العنوان بيتقرأ من الباك وقت العرض، مش متخزّن في الفهرس.
-                val tb = if (storeTitle) d.title.toByteArray(Charsets.UTF_8) else ByteArray(0)
-                fo.writeInt(tb.size); fo.write(tb)
-            }
-            val postOff = fo.filePointer
-            fo.write(postTmp.readBytes())
-            val dictOff = fo.filePointer
-            fo.write(dictTmp.readBytes())
-
-            // جدول متفرق: كل sparseStep مصطلح — (مصطلح، موضع سجله في القاموس)
-            val sparseOff = fo.filePointer
-            for (i in spTerms.indices) {
-                val tb = spTerms[i].toByteArray(Charsets.UTF_8)
-                fo.writeInt(tb.size); fo.write(tb); fo.writeLong(spOffs[i])
-            }
-            val docSparseOff = fo.filePointer
-            for (cp in cps) fo.writeLong(cp)
-
-            fo.seek(headPos)
-            fo.writeLong(bookOff)
-            fo.writeLong(docOff)
-            fo.writeLong(dictOff)
-            fo.writeLong(postOff)
-            fo.writeLong(sparseOff)
-            fo.writeLong(docSparseOff)
-            fo.writeLong(cps.size.toLong())
-            fo.close()
 
             postTmp.delete(); dictTmp.delete()
             return BuildStats(docsList.size, termCount, pairs, tokens, out.length(), System.currentTimeMillis() - t0, nb, round, peak)
@@ -560,91 +578,99 @@ class SearchIndex private constructor(
             val readers = ArrayList<RecReader>(group.size)
             for (g in group) readers.add(RecReader(g))
             val o = DataOutputStream(BufferedOutputStream(FileOutputStream(out), 1 shl 16))
-            val heap = java.util.PriorityQueue<RecReader>(group.size) { a, b ->
-                val c = (a.term ?: "").compareTo(b.term ?: "")
-                if (c != 0) c else a.doc.compareTo(b.doc)
+            try {
+                val heap = java.util.PriorityQueue<RecReader>(group.size) { a, b ->
+                    val c = (a.term ?: "").compareTo(b.term ?: "")
+                    if (c != 0) c else a.doc.compareTo(b.doc)
+                }
+                for (r in readers) if (r.term != null) heap.add(r)
+                while (heap.isNotEmpty()) {
+                    val r = heap.poll()
+                    val term = r.term
+                    if (term != null) writeRec(o, term, r.doc, r.tf)
+                    if (r.advance()) heap.add(r)
+                }
+            } finally {
+                o.close()
+                for (r in readers) { r.close(); r.let { } }
             }
-            for (r in readers) if (r.term != null) heap.add(r)
-            while (heap.isNotEmpty()) {
-                val r = heap.poll()
-                val term = r.term
-                if (term != null) writeRec(o, term, r.doc, r.tf)
-                if (r.advance()) heap.add(r)
-            }
-            o.close()
-            for (r in readers) { r.close(); r.let { } }
             for (g in group) g.delete()
             return out
         }
 
         fun open(f: File, sparseStep: Int = 32): SearchIndex {
             val raf = RandomAccessFile(f, "r")
-            val magic = raf.readInt()
-            require(magic == MAGIC) { "مش فهرس زاد: $magic" }
-            val version = raf.readInt()
-            require(version == 1) { "نسخة فهرس مش معروفة: $version" }
-            val docCount = raf.readInt()
-            val termCount = raf.readInt()
-            raf.readInt() // sparseStep المخزّن
-            val bookOff = raf.readLong()
-            val docOff = raf.readLong()
-            val dictOff = raf.readLong()
-            val postOff = raf.readLong()
-            val sparseOff = raf.readLong()
-            val docSparseOff = raf.readLong()
-            val docSparseCount = raf.readLong().toInt()
-            val avg = raf.readDouble()
+            try {
+                val magic = raf.readInt()
+                require(magic == MAGIC) { "مش فهرس زاد: $magic" }
+                val version = raf.readInt()
+                require(version == 1) { "نسخة فهرس مش معروفة: $version" }
+                val docCount = raf.readInt()
+                val termCount = raf.readInt()
+                raf.readInt() // sparseStep المخزّن
+                val bookOff = raf.readLong()
+                val docOff = raf.readLong()
+                val dictOff = raf.readLong()
+                val postOff = raf.readLong()
+                val sparseOff = raf.readLong()
+                val docSparseOff = raf.readLong()
+                val docSparseCount = raf.readLong().toInt()
+                val avg = raf.readDouble()
 
-            raf.seek(bookOff)
-            val bookCount = raf.readInt()
-            val names = Array(bookCount) { "" }
-            val keys = Array(bookCount) { "" }
-            for (i in 0 until bookCount) {
-                val kl = raf.readInt(); val kb = ByteArray(kl); raf.readFully(kb)
-                val nl = raf.readInt(); val nb = ByteArray(nl); raf.readFully(nb)
-                keys[i] = String(kb, Charsets.UTF_8)
-                names[i] = String(nb, Charsets.UTF_8)
-            }
-            // جدول المستندات بيتقرا دفعة واحدة في الذاكرة بدل ٤ قراءات لكل مستند:
-            // ٣٠٤٬٥٩٩ مستند × ٤ عمليات على RandomAccessFile كانت بتخلي فتح الفهرس ~١.٥ ثانية.
-            val docLen = (dictOff - docOff).toInt()
-            val docBuf = ByteArray(docLen)
-            raf.seek(docOff)
-            raf.readFully(docBuf)
-            val bb = java.nio.ByteBuffer.wrap(docBuf)
-            bb.int // docCount مرة تانية
-            val lens = IntArray(docCount)
-            val ttl = arrayOfNulls<String>(docCount)
-            val perBook = IntArray(bookCount)
-            val docBookArr = IntArray(docCount)
-            for (i in 0 until docCount) {
-                val bid = bb.int; bb.int
-                if (bid in 0 until bookCount) perBook[bid]++
-                docBookArr[i] = bid
-                lens[i] = bb.int
-                val tl = bb.int
-                if (tl > 0) {
-                    val tb = ByteArray(tl); bb.get(tb)
-                    ttl[i] = String(tb, Charsets.UTF_8)
-                } else ttl[i] = ""
-            }
-            @Suppress("UNCHECKED_CAST")
-            val titlesArr = ttl as Array<String>
+                raf.seek(bookOff)
+                val bookCount = raf.readInt()
+                val names = Array(bookCount) { "" }
+                val keys = Array(bookCount) { "" }
+                for (i in 0 until bookCount) {
+                    val kl = raf.readInt(); val kb = ByteArray(kl); raf.readFully(kb)
+                    val nl = raf.readInt(); val nb = ByteArray(nl); raf.readFully(nb)
+                    keys[i] = String(kb, Charsets.UTF_8)
+                    names[i] = String(nb, Charsets.UTF_8)
+                }
+                // جدول المستندات بيتقرا دفعة واحدة في الذاكرة بدل ٤ قراءات لكل مستند:
+                // ٣٠٤٬٥٩٩ مستند × ٤ عمليات على RandomAccessFile كانت بتخلي فتح الفهرس ~١.٥ ثانية.
+                val docLen = (dictOff - docOff).toInt()
+                val docBuf = ByteArray(docLen)
+                raf.seek(docOff)
+                raf.readFully(docBuf)
+                val bb = java.nio.ByteBuffer.wrap(docBuf)
+                bb.int // docCount مرة تانية
+                val lens = IntArray(docCount)
+                val ttl = arrayOfNulls<String>(docCount)
+                val perBook = IntArray(bookCount)
+                val docBookArr = IntArray(docCount)
+                for (i in 0 until docCount) {
+                    val bid = bb.int; bb.int
+                    if (bid in 0 until bookCount) perBook[bid]++
+                    docBookArr[i] = bid
+                    lens[i] = bb.int
+                    val tl = bb.int
+                    if (tl > 0) {
+                        val tb = ByteArray(tl); bb.get(tb)
+                        ttl[i] = String(tb, Charsets.UTF_8)
+                    } else ttl[i] = ""
+                }
+                @Suppress("UNCHECKED_CAST")
+                val titlesArr = ttl as Array<String>
 
-            raf.seek(sparseOff)
-            val st = ArrayList<String>(1024)
-            val so = ArrayList<Long>(1024)
-            while (raf.filePointer < docSparseOff) {
-                val n = raf.readInt()
-                if (n < 0) break
-                val b = ByteArray(n); raf.readFully(b)
-                st.add(String(b, Charsets.UTF_8))
-                so.add(raf.readLong())
+                raf.seek(sparseOff)
+                val st = ArrayList<String>(1024)
+                val so = ArrayList<Long>(1024)
+                while (raf.filePointer < docSparseOff) {
+                    val n = raf.readInt()
+                    if (n < 0) break
+                    val b = ByteArray(n); raf.readFully(b)
+                    st.add(String(b, Charsets.UTF_8))
+                    so.add(raf.readLong())
+                }
+                return SearchIndex(
+                    raf, docCount, termCount, avg, postOff, dictOff, sparseOff, sparseStep,
+                    st.toTypedArray(), so.toLongArray(), docSparseOff, docSparseCount, keys, names, lens, titlesArr, perBook, docBookArr
+                )
+            } catch (e: Throwable) {
+                runCatching { raf.close() }
+                throw e
             }
-            return SearchIndex(
-                raf, docCount, termCount, avg, postOff, dictOff, sparseOff, sparseStep,
-                st.toTypedArray(), so.toLongArray(), docSparseOff, docSparseCount, keys, names, lens, titlesArr, perBook, docBookArr
-            )
         }
     }
 }
