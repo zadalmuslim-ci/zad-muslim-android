@@ -44,6 +44,25 @@ jobs:
       GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
     steps:
       - uses: actions/checkout@v4
+      # 2026-12-12 (قرار main): المفتاح المؤقت كان بيتولّد كل رن، فـSIGNER_SHA256 بيتغير بين الرنات
+      # ومحمد ما يقدرش يسطّب بناء فوق بناء من غير ما يمسح الأول. المفتاح بقى **ثابت** من repo secrets،
+      # والبصمة بتتطبع في كل رن عشان تثبت إنه هو. مفيش مفتاح بيتولّد هنا، ومفيش سرّ في الشجرة ولا في لوج.
+      # 2026-12-12 (عيب مقاس على integrated10): خطوة «Gate APK duplication» كانت بتشاور على
+      # `tools/gate_apk_duplication.py` وهو **مش في الشجرة**، فماتت بـexit 2 والرسالة بقت تتقري
+      # كأنها «تكرار اتلقى». خطوة اسمها بوابة بتقول حاجة عن حاجة ما شافتهاش = أسوأ من بوابة حمرا.
+      - name: Gate tools referenced by the workflows exist
+        run: |
+          set -euo pipefail
+          miss=0
+          for f in $(grep -hoE 'tools/[A-Za-z0-9_]+\.py' .github/workflows/*.yml | sort -u); do
+            if [ ! -f "$f" ]; then echo "::error::الـworkflow بيشاور على أداة مش موجودة في الشجرة: $f"; miss=1; fi
+          done
+          if [ "$miss" != 0 ]; then
+            echo "::error::أداة مذكورة في workflow ومش موجودة — الخطوة دي بتفشل قبل أي بناء، عشان ما حدش يقرا غياب القياس على إنه قياس."
+            exit 1
+          fi
+          echo "كل أدوات البوابات المذكورة في الـworkflows موجودة ($(grep -hoE 'tools/[A-Za-z0-9_]+\.py' .github/workflows/*.yml | sort -u | wc -l) أداة)"
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -59,32 +78,45 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Throwaway key (stands in for the release key on the runner)
+      - name: Signing key (stable, from repo secrets)
+        env:
+          KS_B64: ${{ secrets.ZAD_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.ZAD_STORE_PASSWORD }}
+          KS_PIN: ${{ secrets.ZAD_SIGNER_SHA256 }}
         run: |
           set -euo pipefail
+          if [ -z "${KS_B64:-}" ] || [ -z "${KS_PW:-}" ]; then
+            echo "::error::ZAD_KEYSTORE_B64 / ZAD_STORE_PASSWORD مش مضبوطين على الريبو — البناء بمفتاح مؤقت معناه بصمة توقيع بتتغير كل رن، ومحمد مش هيعرف يسطّب فوق بناء."
+            exit 1
+          fi
           mkdir -p .ci/ci-key
           KS="$GITHUB_WORKSPACE/.ci/ci-key/zad-ci.jks"
-          PW="$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
-          keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias zad-ci -keyalg RSA -keysize 3072 \
-            -validity 2 -storepass "$PW" -keypass "$PW" -dname "CN=Zad CI Test, OU=CI, O=Zad al-Muslim, C=EG" > /dev/null 2>&1
-          printf '%s' "$PW" > .ci/ci-key/store.pw
-          # 2026-12-12: `debug` في app/build.gradle.kts بيستخدم signingConfig الـ**release** (alias `zad`)،
-          # والمخزن ده كان فيه `zad-ci` بس ⇒ `:app:packageDebug` بيسقط بـ
-          # `No key with alias 'zad' found` ⇒ `:app:verifyApkSize` بيسقط «no APK» ⇒ الأرتفاكت اسمه APK وجواه build.log.
-          # مفتاح تاني في نفس المخزن بنفس الـpassword، فالـdebug يوقّع والـciTest يوقّع.
-          keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias zad -keyalg RSA -keysize 3072 \
-            -validity 2 -storepass "$PW" -keypass "$PW" \
-            -dname "CN=Zad CI Debug, OU=CI, O=Zad al-Muslim, C=EG" > /dev/null 2>&1
+          printf '%s' "$KS_B64" | base64 -d > "$KS"
+          printf '%s' "$KS_PW" > .ci/ci-key/store.pw
           chmod 600 "$KS" .ci/ci-key/store.pw
-          PIN="$(keytool -exportcert -keystore "$KS" -alias zad-ci -storepass "$PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
+          # الـdebug variant بيوقّع بـsigningConfig الـrelease (alias `zad`)، وciTest بـalias `zad-ci`.
+          # الاتنين لازم يكونوا في المخزن ده، وإلا `No key with alias 'zad' found` وسقوط التغليف.
+          for AL in zad zad-ci; do
+            keytool -list -keystore "$KS" -storepass "$KS_PW" -alias "$AL" > /dev/null 2>&1 || {
+              echo "::error::alias $AL مش موجود في المخزن الثابت — المفتاح اللي في الـsecret مش هو اللي البناء محتاجه"; exit 1; }
+          done
+          SIGNER="$(keytool -exportcert -keystore "$KS" -alias zad -storepass "$KS_PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
+          PIN="$(keytool -exportcert -keystore "$KS" -alias zad-ci -storepass "$KS_PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
+          VALID="$(keytool -list -v -keystore "$KS" -storepass "$KS_PW" -alias zad 2>/dev/null | grep -m1 'Valid from' || true)"
+          if [ -n "${KS_PIN:-}" ] && [ "$KS_PIN" != "$SIGNER" ]; then
+            echo "::error::بصمة المفتاح الثابت اتغيرت: المتوقع $KS_PIN والطلع $SIGNER — البناء ده مش هيتسطّب فوق اللي قبله"
+            exit 1
+          fi
           {
             echo "CI_CERT_SHA=$PIN"
+            echo "SIGNER_STABLE_SHA256=$SIGNER"
             echo "ZAD_STORE_FILE=$KS"
             echo "ZAD_STORE_PASSWORD_FILE=$GITHUB_WORKSPACE/.ci/ci-key/store.pw"
             echo "ZAD_CI_STORE_FILE=$KS"
             echo "ZAD_CI_STORE_PW_FILE=$GITHUB_WORKSPACE/.ci/ci-key/store.pw"
           } >> "$GITHUB_ENV"
-          echo "::notice title=throwaway key::sha256=$PIN (generated in this job, never stored)"
+          echo "::notice title=stable signing key::SIGNER_SHA256=$SIGNER (alias zad · من repo secret · $VALID)"
+
       - name: Re-wrap keys.bin for the debug variant
         run: |
           set -euo pipefail
@@ -131,6 +163,15 @@ jobs:
           test -s app/src/main/assets/oi_search.idx.gz || {
             echo "::error::assets/oi_search.idx.gz مش موجود — البحث هيموت في الـAPK"; exit 1; }
 
+      # 2026-12-12 (قرار main): `assembleDebug` بيسحب `compileDebugUnitTestKotlin` في جرافه، فإجابة
+      # «التستات بتتكومبايل ولا لأ» كانت بتضيع جوّه بناء الـAPK: على integrated10 الـAPK طلع ٣٠٠٫٥ ميجا
+      # والخطوة حمرا في نفس الوقت. السؤال الأرخص والأهم بيتقاس الأول، لوحده، وباسمه.
+      - name: compileDebugUnitTestKotlin (the test verdict must not hide behind the APK)
+        run: |
+          set -o pipefail
+          gradle :app:compileDebugUnitTestKotlin --no-daemon 2>&1 | tee compile-unittest.log
+          echo "COMPILE_UNITTEST=OK"
+
       - name: assembleDebug
         run: |
           set +e
@@ -163,6 +204,9 @@ jobs:
             rc=1
           fi
           echo "BUILD_EXIT=$rc" | tee -a build.log
+          # 2026-12-12 (قرار main): آرتفاكت اسمه `verify-debug-apk` من بناء أحمر بيخلّي أي حد يفترض
+          # إن البناء سليم. الـAPK بيتنشر على بناء أخضر بس، والفشل بينشر اللوج.
+          if [ "$rc" = 0 ]; then echo "BUILD_OK=1" >> "$GITHUB_ENV"; else echo "BUILD_OK=0" >> "$GITHUB_ENV"; fi
           # 2026-12-11: الخطوة كانت بترجع 0 دايمًا، فالـjob بيطلع «success» وهو مش بيكومبايل،
           # وإشارة الكومبايل الحقيقية كانت بتضيع. دلوقتي الفشل بيطلع فشل.
           exit "$rc"
@@ -205,14 +249,23 @@ jobs:
             **/build/reports/tests/**
           if-no-files-found: ignore
 
-      - name: Upload APK and log
+      - name: Upload build log (always — a red build still has a log)
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: verify-debug-apk
+          name: verify-build-log
           path: |
             build.log
-            app/build/outputs/apk/debug/*.apk
+            compile-unittest.log
+          if-no-files-found: warn
+
+      # 2026-12-12 (قرار main): الـAPK بيتنشر **بس** على بناء أخضر (BUILD_OK=1 من خطوة البناء).
+      - name: Upload APK (green builds only)
+        if: env.BUILD_OK == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
   gates:
