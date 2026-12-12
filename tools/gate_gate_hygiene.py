@@ -69,6 +69,18 @@ def audit(registry, canary, requires_real):
     return bad, stats
 
 
+def _dups(gates_list):
+    """أرقام مكررة: رقم واحد لبوابتين = سجل مكسور، والتقرير بيبقى مش متقروء."""
+    seen, out = {}, []
+    for g in gates_list:
+        gid = g[0]
+        if gid in seen:
+            out.append("%s مكرر: «%s» و«%s»" % (gid, seen[gid], g[1]))
+        else:
+            seen[gid] = g[1]
+    return out
+
+
 def gate(root, _mod=None):
     """(ok, msg) — الشكل اللي gates.py بيتوقعه."""
     sys.path.insert(0, os.path.join(root, "tools"))
@@ -79,6 +91,9 @@ def gate(root, _mod=None):
         bad, stats = audit(_mod.GATES, getattr(_mod, "CANARY", {}), getattr(_mod, "_REQUIRES_REAL_DATA", {}))
     finally:
         sys.path.pop(0)
+    _d = _dups(_mod.GATES)
+    if _d:
+        return False, ("%d رقم بوابة مكرر — رقم واحد لبوابتين:\n  %s" % (len(_d), "\n  ".join(_d[:12])))
     if bad:
         return False, ("%d بوابة مسجّلة ومش بوابة فعلية — أول ١٢:\n  %s"
                        % (len(bad), "\n  ".join(bad[:12])))
