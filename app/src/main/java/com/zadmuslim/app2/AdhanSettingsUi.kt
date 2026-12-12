@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 
 /**
@@ -89,7 +90,6 @@ fun ZadAdhanSection(
                     // الصامت: مفتاح واحد لكل صلاة
                     Box(
                         Modifier
-                            .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                             .clip(RoundedCornerShape(SkinC.R.chip))
                             .background(if (silent) p.gold else p.surface)
                             .border(
@@ -122,7 +122,6 @@ fun ZadAdhanSection(
                         val on = m == lead
                         Box(
                             Modifier
-                                .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                                 .clip(RoundedCornerShape(SkinC.R.chip))
                                 .background(if (on) p.gold.copy(alpha = DesignTokens.ICON_SLOT_TINT_ALPHA) else p.surface)
                                 .border(
@@ -159,7 +158,6 @@ fun ZadAdhanSection(
                         val on = v == voice
                         Box(
                             Modifier
-                                .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                                 .clip(RoundedCornerShape(SkinC.R.chip))
                                 .background(if (on) p.gold else p.surface)
                                 .zadClickable(
@@ -189,33 +187,36 @@ fun ZadAdhanSection(
 
         Spacer(Modifier.height(SkinC.S.g12))
         // «اختبر الإشعار دلوقتي» — نتيجة حقيقية: نجح ولا فشل وليه.
+        // الجسم مرفوع في `onTestNow` عن قصد: سلسلة الموديفاير تفضل قصيرة، و**توكن اللمس ييجي
+        // بعد الـ`zadClickable` على طول** (قبله مساحة اللمس بتفضل أصغر من ٤٤).
+        val onTestNow: () -> Unit = {
+            val pr = PrayerTracker.Prayer.FAJR
+            // نفس اللي FridayScheduler/PrayerAlarms بيبعتوه للمنبّه — مش اختيار تاني جانب الاختيار الحقيقي.
+            val v = st.s.voiceOf(pr.id)
+            val uri = PrayerAlarms.soundUri(ctx, v)
+            val silentNow = AdhanPrefs.silent(pr)
+            val leadNow = AdhanPrefs.lead(pr)
+            val line = "صوت: " + (Muezzins.nameOf(v)) + " · " +
+                (if (silentNow) "صامت (مستوى ٠)" else "مسموع") + " · " +
+                (if (leadNow > 0) "تنبيه قبل " + leadNow + " دقيقة" else "بلا تنبيه مسبق")
+            result = if (uri == null) {
+                "فشل: مفيش ملف صوت لـ" + v + " — التنبيه بيوصل، الصوت لأ"
+            } else {
+                AdhanService.start(ctx, pr.id, v)
+                "نجح · " + line
+            }
+        }
         Box(
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                 .clip(RoundedCornerShape(SkinC.R.button))
                 .background(p.gold)
                 .zadClickable(
                     indication = LocalIndication.current,
                     interactionSource = remember { MutableInteractionSource() },
-                ) {
-                    val pr = PrayerTracker.Prayer.FAJR
-                    // نفس اللي FridayScheduler/PrayerAlarms بيبعتوه للمنبّه — مش اختيار تاني جانب الاختيار الحقيقي.
-                    val v = st.s.voiceOf(pr.id)
-                    val uri = PrayerAlarms.soundUri(ctx, v)
-                    val silentNow = AdhanPrefs.silent(pr)
-                    val leadNow = AdhanPrefs.lead(pr)
-                    val line = "صوت: " + (Muezzins.nameOf(v)) + " · " +
-                        (if (silentNow) "صامت (مستوى ٠)" else "مسموع") + " · " +
-                        (if (leadNow > 0) "تنبيه قبل " + leadNow + " دقيقة" else "بلا تنبيه مسبق")
-                    result = if (uri == null) {
-                        "فشل: مفيش ملف صوت لـ" + v + " — التنبيه بيوصل، الصوت لأ"
-                    } else {
-                        AdhanService.start(ctx, pr.id, v)
-                        "نجح · " + line
-                    }
-                }
-                .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())),
+                ) { onTestNow() }
+                .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
+                .testTag("adhan_test_now"),
             contentAlignment = Alignment.Center,
         ) {
             Text(

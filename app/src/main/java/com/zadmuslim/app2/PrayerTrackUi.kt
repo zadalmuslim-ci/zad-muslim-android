@@ -59,7 +59,6 @@ fun PrayerTrackChips(
         // سهم صغير يفتح شاشة الأسبوع — المدخل من الكروت نفسها، مش من الإعدادات.
         Box(
             Modifier
-                .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                 .clip(RoundedCornerShape(SkinC.R.chip))
                 .zadClickable(onClick = { onOpenWeek() })
                 .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
@@ -82,7 +81,6 @@ fun PrayerTrackChips(
             val on = mask[i] == 1
             Box(
                 Modifier.weight(1f)
-                    .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                     .clip(RoundedCornerShape(SkinC.R.chip))
                     .background(if (on) p.gold else p.surface)
                     .border(

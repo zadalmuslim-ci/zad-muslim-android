@@ -92,7 +92,6 @@ fun HifzDueToday(
                     Spacer(Modifier.width(SkinC.S.g6))
                     Box(
                         Modifier
-                            .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                             .clip(RoundedCornerShape(SkinC.R.chip))
                             .background(if (q >= Hifz.PASS) p.gold.copy(alpha = DesignTokens.ICON_SLOT_TINT_ALPHA) else p.surface)
                             .border(
@@ -108,6 +107,8 @@ fun HifzDueToday(
                                 tick++
                                 onChanged()
                             }
+                            // توكن اللمس **بعد** الـclickable: قبله مساحة اللمس بتفضل أصغر من ٤٤.
+                            .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                             .padding(horizontal = SkinC.S.g8),
                         contentAlignment = Alignment.Center,
                     ) {

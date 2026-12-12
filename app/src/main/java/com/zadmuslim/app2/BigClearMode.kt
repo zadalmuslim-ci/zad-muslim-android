@@ -153,7 +153,6 @@ fun BigClearScreen(
         Box(
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                 .clip(RoundedCornerShape(SkinC.R.chip))
                 .zadClickable(
                     indication = LocalIndication.current,
