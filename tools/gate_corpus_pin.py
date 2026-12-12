@@ -105,6 +105,25 @@ def main() -> int:
                 print("        مختلف/مفقود: %s" % r)
             print("FAIL    محتوى الشجرة مش هو محتوى الحزمة — أعد بناء الحزمة من الشجرة ثم ارفعها")
             bad = True
+        # 2026-12-12 (قرار main): الاتجاه التاني. العدّ (٣٩١ = ٣٩١) مش قياس — ١٩ كتاب في الشجرة
+        # مش داخل الحزمة والعدّ بيقول PASS. السؤال الصح: كل .lzma في الشجرة **جوه** الحزمة؟
+        in_pack = set()
+        for line in open(man, encoding='utf-8').read().splitlines()[1:]:
+            parts = line.split(None, 1)
+            if len(parts) == 2 and parts[1].strip().endswith('.lzma'):
+                in_pack.add(parts[1].strip())
+        import glob as _g2
+        tree_lz = sorted(os.path.relpath(p2, tree)
+                         for p2 in _g2.glob(os.path.join(tree, 'vol/data/oi_lz/*.lzma')))
+        outside = [r for r in tree_lz if r not in in_pack]
+        print("COVER   في الشجرة=%d · في الحزمة=%d · بره الحزمة=%d"
+              % (len(tree_lz), len(in_pack), len(outside)))
+        if outside:
+            for r in outside[:20]:
+                print("        بره الحزمة: %s" % r)
+            print("FAIL    %d كتاب في الشجرة مش داخل الحزمة — ضيف مفاتيحهم لـKEYS_corpus.txt"
+                  % len(outside))
+            bad = True
     if tree and want_entries is not None:
         n = count_tree(tree)
         print("TREE    %d ملف .lzma · ENTRIES في CorpusImport = %d" % (n, want_entries))

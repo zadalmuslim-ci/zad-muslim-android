@@ -7,6 +7,11 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  # 2026-12-12 (قرار main): مفيش concurrency = طابور رَنَرز. المجموعة على الـref، والجديد بيلغي القديم.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   # تقرير بس — مش بيثبّت ومش بيطبّق. بيطلّع جدول الرفض (قرارات بشرية) اللي الأب بيراجعه
   # ويوافق عليه صف صف. التسع خطوات بتاخد ~٥ دقايق فمكانها هنا، مش على بوكس ٢ جيجا.

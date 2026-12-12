@@ -1,4 +1,4 @@
-# مفاتيح حزمة المحتوى (zad_corpus.pack) — 62 عملًا، كتب فقط.
+# مفاتيح حزمة المحتوى (zad_corpus.pack) — 66 عملًا، كتب فقط (القايمة مشتقة من الشجرة بـ--keys-from-tree؛ كل مفتاح هنا مقيس).
 #
 # المدخل الوحيد لـtools/build_pack.py:  python3 tools/build_pack.py --keys tools/KEYS_corpus.txt ...
 # سطر لكل مفتاح · `#` تعليق · `[مجموعة]` بيفتح مجموعة (--group / --exclude-group).
@@ -66,3 +66,7 @@ x062
 x058
 usul
 x059
+bk110
+ms109
+nasi
+riyad

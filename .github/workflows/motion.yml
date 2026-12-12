@@ -51,10 +51,10 @@ jobs:
       - name: Compile the app first
         run: |
           set -o pipefail
-          if ! gradle :app:compileDebugKotlin --no-daemon 2>&1 | tee compile.log; then
+          if ! gradle :app:compileDebugKotlin :app:compileDebugUnitTestKotlin --no-daemon 2>&1 | tee compile.log; then
             echo "::error::COMPILE=FAIL:"; grep -E "^e: |error:" compile.log | head -40 || true; exit 1
           fi
-          echo "COMPILE=OK"
+          echo "COMPILE=OK targets=compileDebugKotlin,compileDebugUnitTestKotlin"
       - name: MotionBehaviorTest
         run: |
           set +e

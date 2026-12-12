@@ -45,7 +45,8 @@ def main() -> int:
     unmeasured = None
     expected_from = None
     compile_state = None
-    for flag in ("--unmeasured", "--expected-from", "--compile"):
+    compile_targets = None
+    for flag in ("--unmeasured", "--expected-from", "--compile", "--compile-targets"):
         if flag in args:
             i = args.index(flag)
             if i + 1 >= len(args):
@@ -55,6 +56,10 @@ def main() -> int:
                 unmeasured = args[i + 1]
             elif flag == "--compile":
                 compile_state = args[i + 1].strip().lower()
+            elif flag == "--compile-targets":
+                # 2026-12-12 (قرار main): «COMPILE=OK» بلا targets ادّعاء — بوابة الكومبايل كانت
+                # بتكومبايل main بس والتستات وقعت بعدها (STARTED=0 NEVER_STARTED=1461).
+                compile_targets = args[i + 1].strip()
             else:
                 expected_from = args[i + 1]
             del args[i:i + 2]
@@ -100,7 +105,9 @@ def main() -> int:
     # 2026-12-12: الكومبايل هو الرقم الأول. البوابات كلها Python، فبوابات خضرا ≠ كود بيترجم —
     # والشجرة قعدت ساعة مش بتترجم وكل التقارير كانت بتقول أرقام تستات. COMPILE=FAIL يعني مفيش قياس.
     if compile_state:
-        lines.append("COMPILE=%s" % compile_state.upper())
+        lines.append("COMPILE=%s%s" % (compile_state.upper(),
+                                      (" targets=" + compile_targets) if compile_targets else
+                                      " targets=UNKNOWN"))
     lines.append("STARTED=%d PASSED=%d FAILED=%d NEVER_STARTED=%s"
                  % (total, passed, failed, "?" if never_started is None else never_started))
     detail = "TESTS total=%d pass=%d fail=%d skip=%d unmeasured=%d xml_files=%d" % (

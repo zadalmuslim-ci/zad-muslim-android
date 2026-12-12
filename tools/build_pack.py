@@ -437,10 +437,23 @@ def main():
                 allf.add(rel)
         orphan = sorted(allf - set(entries))
         if orphan:
+            # 2026-12-12 (قرار main): القايمة المكتوبة بالإيد بتتأخر عن الشجرة. حصل فعلًا: ١٩ كتاب
+            # دخلوا الشجرة (a632767) والقايمة فضلت ٦٢ مفتاحًا، فالبناء الموثّق بقى مستحيل. الرسالة
+            # دلوقتي بتقول **المفاتيح الناقصة** والطريق اللي بيولّدها من الشجرة، مش سطور ملفات بس.
+            def _key_of(rel):
+                base = rel.rsplit('/', 1)[-1][:-len('.lzma')]
+                if base.endswith('_idx'):
+                    base = base[:-len('_idx')]
+                return re.sub(r'\d+$', '', base) or base
+            missing = sorted({_key_of(r) for r in orphan})
             sys.stderr.write('build_pack.py: %d ملف .lzma في الشجرة مالوش مدخل في الحزمة:\n'
                              % len(orphan))
             for r in orphan[:30]:
                 sys.stderr.write('  %s\n' % r)
+            sys.stderr.write('  المفاتيح الناقصة: %s\n' % ' '.join(missing))
+            sys.stderr.write('  ولّد القايمة من الشجرة: build_pack.py --keys-from-tree OUT --src %s\n'
+                             % a.src)
+            sys.stderr.write('  سبب الفشل المعتاد: القايمة مكتوبة بالإيد واتأخرت عن الشجرة.\n')
             sys.exit(9)
         print('  تغطية الشجرة: %d/%d ملف .lzma' % (len(allf), len(allf)))
 

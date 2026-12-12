@@ -18,10 +18,11 @@ on:
 # 2026-12-11: cancel-in-progress اتقفل. مجموعة :app كاملة بتاخد وقت طويل، ودَفعة جديدة كانت بتقتلها في نصّها
 # فما كنّاش بنشوف نتيجة كاملة أبدًا. الدقايق على ريبو عام ببلاش، فالرنّين يتكمّلوا.
 concurrency:
-  # 2026-12-11: المجموعة كانت على الـref بس، فكل دفع جديد بيشارك نفس المجموعة ويلغي/يحجز اللي قبله
-  # (١٧ تشغيل ciTest، صفر نجاح). بالـsha كل كوميت بيجري لوحده وما بيلغيش حد.
-  group: ci-${{ github.workflow }}-${{ github.ref }}-${{ github.sha }}
-  cancel-in-progress: false
+  # 2026-12-12 (قرار main): المجموعة على الـref + cancel-in-progress. السبب مقيس: ١٥ دفع × ١٢ workflow
+  # = ١٨٠ رن، والطابور هو اللي كان بيمنع الرقم مش الكومبايل. بالـsha كل كوميت بيجري لوحده فبيتبني طابور.
+  # التمن: الكوميتات الوسيطة بيتلغى رنها، فالقياس على الهيد بس. ده المطلوب.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   core-tests:
@@ -246,12 +247,16 @@ jobs:
       - name: Compile the app (the first gate)
         run: |
           set -o pipefail
-          if ! gradle :app:compileDebugKotlin --no-daemon --stacktrace 2>&1 | tee compile.log; then
-            echo "::error:::app:compileDebugKotlin فشل — مفيش قياس تستات قبل ما الكود يترجم:"
+          # 2026-12-12 (قرار main): COMPILE=OK كان بيغطي :app:compileDebugKotlin بس،
+          # و:app:compileDebugUnitTestKotlin وقع بعد ما البوابة قالت OK ⇒ STARTED=0 NEVER_STARTED=1461.
+          # قاعدة: أي بوابة اسمها «compile» بتكتب إيه اللي كومبايلته بالظبط.
+          TARGETS=":app:compileDebugKotlin :app:compileDebugUnitTestKotlin"
+          if ! gradle $TARGETS --no-daemon --stacktrace 2>&1 | tee compile.log; then
+            echo "::error::COMPILE=FAIL targets=$TARGETS — مفيش قياس تستات قبل ما الكود يترجم:"
             grep -E "^e: |error:" compile.log | head -40 || true
             exit 1
           fi
-          echo "COMPILE=OK" | tee compile.log
+          echo "COMPILE=OK targets=compileDebugKotlin,compileDebugUnitTestKotlin" | tee compile.log
 
       - name: Unit tests (app, Robolectric)
         if: steps.assets.outputs.present == 'true'
@@ -266,7 +271,8 @@ jobs:
           python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest \
             --unmeasured app/build/test-out/unmeasured.txt \
             --expected-from app/src/test \
-            --compile "$(grep -q 'COMPILE=OK' compile.log && echo ok || echo fail)"
+            --compile "$(grep -q 'COMPILE=OK' compile.log && echo ok || echo fail)" \
+            --compile-targets "$(grep -o 'targets=[^ ]*' compile.log | head -1 | cut -d= -f2-)"
 
       - name: Upload test reports
         if: always() && steps.assets.outputs.present == 'true'

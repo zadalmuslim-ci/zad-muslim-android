@@ -16,6 +16,18 @@ on:
   # على دفع عادي — يعني «مقيس على جهاز» كانت كلمة بلا سند.
   push:
     branches: ['main']
+    # 2026-12-12 (قرار main): كانت بتتزنّد على أي دفع، حتى دفع مش بيمس كود. مصفوفة محاكيات كاملة
+    # على تغيير مستندات = طابور بيبلع الرَنَرز من غير أي قياس جديد.
+    paths:
+      - 'app/**'
+      - 'core/**'
+      - 'zpk/**'
+      - 'gradle/**'
+      - 'gradlew'
+      - 'build.gradle*'
+      - 'settings.gradle*'
+      - 'gradle.properties'
+      - '.github/workflows/emulator-matrix.yml'
 
 permissions:
   contents: read
