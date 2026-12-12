@@ -66,6 +66,44 @@ object Books {
     fun visibleSections(secs: List<BookSection>): List<BookSection> =
         secs.filter { it.text.isNotBlank() || it.notes > 0 }
 
+    /**
+     * 2026-12-13 (جرد التوصيل، هاش 660ef8fa): **ضم العنوان للقسم اللي بعده**.
+     *
+     * العيب المقيس على أصل «البداية والنهاية» (٢١ ملفًا، ٢٠ جزءًا، ٣٬٨٦٩ قسمًا): **٧٦١ قسمًا متنه فاضي**،
+     * و٧٥٨ منهم متنهم في القسم اللي بعدهم بالحرف (مثال: «قصة نوح عليه السلام» فاضي ← «قصته مع قومه
+     * والطوفان الذي حل بمن كفر منهم» ٣٩٬٦٥١ حرفًا). يعني القارئ كان بيفتح ٧٦١ صفحة فاضية.
+     *
+     * القاعدة (ضم، مش حذف ومش تأليف):
+     *  · العنوان اللي متنه فاضي بيتضم لعنوان القسم اللي بعده، **ومتن القسم اللي بعده مبيتغيّرش حرف**.
+     *  · عنوانين ورا بعضهم فاضيين = التاني عنوان فرعي: بيتضمّوا في عنوان واحد مفصول بـ`—`
+     *    (نص العنوانين محفوظ، مفيش واحد بيتبلع).
+     *  · عناوين فاضية في آخر الجزء بلا متن بعدها: بتفضل أقسام زي ما هي هنا، و[visibleSections] هي
+     *    اللي بتخفيها بعد كده — لأن مفيش متن يتضم أصلًا.
+     * الثابت اللي بيتقاس: مجموع حروف المتن قبل = بعده، وعدد الأقسام بينزل بعدد الضمّات بس.
+     *
+     * الترتيب في الشاشة: [joinHeadings] الأول وبعدين [visibleSections]، عشان الإخفاء ما يبقاش بيلغي الضم.
+     */
+    fun joinHeadings(secs: List<BookSection>): List<BookSection> {
+        val out = ArrayList<BookSection>(secs.size)
+        var pending: ArrayList<String>? = null
+        for (s in secs) {
+            if (s.text.isBlank()) {
+                val p = pending ?: ArrayList<String>(2).also { pending = it }
+                val t = s.title.ifBlank { s.label }
+                if (t.isNotBlank()) p.add(t)
+                continue
+            }
+            val p = pending
+            if (p == null) out.add(s)
+            else {
+                out.add(BookSection(p.joinToString(" — "), s.text, s.notes, s.full))
+                pending = null
+            }
+        }
+        pending?.forEach { out.add(BookSection(it, "")) }
+        return out
+    }
+
     /** Volume list from an index file such as bid_index.js (DB.bidIdx). */
     fun volumes(js: String, name: String): List<BookVolume>? {
         val root = try { DataJs.parse(js, name) } catch (e: Exception) { Faults.bad("books.volumes", Faults.MSG_BOOK_BAD, e); return null }
@@ -241,7 +279,9 @@ fun BookScreen(idxJs: String, idxName: String, volPath: (Int) -> String, volName
         is BookView.Sections -> Column(Modifier.fillMaxSize()) {
             ZadTextButton({ view = BookView.Volumes }, Modifier.testTag("${tag}_back")) { Text("الأجزاء") }
             // 2026-12-13: الأقسام الفاضية بتتشال من القايمة (مش من الملف) — قسم بلا متن بيفتح قارئ فاضي.
-            val secs = cur.secs?.let { Books.visibleSections(it) }
+            // 2026-12-13: الضم الأول (عنوان في قسم ومتنه في اللي بعده) وبعدين فلترة visibleSections،
+            // عشان الإخفاء ما يبقاش بيلغي الضم. بعد الضم مفيش قسم فاضي إلا اللي في آخر الجزء.
+            val secs = cur.secs?.let { Books.visibleSections(Books.joinHeadings(it)) }
             if (secs == null) Text("ملف بيانات هذا الجزء غير متاح الآن", Modifier.testTag("${tag}_missing"))
             else LazyColumn {
                 items(secs.size, key = { it }) { i -> ZadListRow(d, p, secs[i].label, tag = "${tag}_sec_$i",
