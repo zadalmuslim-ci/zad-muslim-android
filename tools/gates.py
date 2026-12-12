@@ -1263,6 +1263,7 @@ CLEAN["MainActivity.kt"] += (
 
 
 CANARY = {
+ "G170": ("__lzma__", "bagh_idx.lzma"),
  "G1": ("AndroidManifest.xml", CLEAN["AndroidManifest.xml"].replace("android.permission.POST_NOTIFICATIONS", "android.permission.INTERNET")),
  "G2": ("AndroidManifest.xml", CLEAN["AndroidManifest.xml"].replace("</manifest>", '<receiver android:name=".X" android:exported="true"/></manifest>')),
  "G3": ("AlarmScheduler.kt", CLEAN["AlarmScheduler.kt"].replace("am.setExact(1, 2, 3)", "am.setRepeating(1, 2, 3)")),
@@ -1438,6 +1439,30 @@ def _plant_mini_registry(base):
 
 CANARY["G164"] = ("__registry__", _MINI_REGISTRY_DUP)
 
+
+
+def _plant_bad_lzma(base, relname):
+    """كاناري G170: نأخد ملف .lzma حقيقي، نكتب خط أساسه السليم، وبعدين نشيل `{}` من رأسه."""
+    import lzma as _lz
+    try:
+        import structbrackets as _sb
+    except Exception:
+        return
+    here = os.path.dirname(os.path.abspath(__file__))
+    real = os.path.normpath(os.path.join(here, '..', 'app/src/main/assets/vol/data/oi_lz', relname))
+    if not os.path.isfile(real):
+        return
+    clean = _sb.read(real)
+    so, sc = _sb.counts(clean)
+    os.makedirs(os.path.join(base, 'tools'), exist_ok=True)
+    json.dump({relname: {'struct_open': so, 'struct_close': sc, 'head': clean[:80], 'len': len(clean)}},
+              open(os.path.join(base, 'tools/struct_baseline.json'), 'w'), ensure_ascii=False)
+    d = os.path.join(base, 'app/src/main/assets/vol/data/oi_lz')
+    os.makedirs(d, exist_ok=True)
+    bad = clean.replace('||{}', '||', 1)
+    if bad == clean:
+        bad = clean.replace('{}', '', 1)
+    open(os.path.join(d, relname), 'wb').write(_lz.compress(bad.encode('utf-8'), format=_lz.FORMAT_ALONE))
 
 def build(base):
     for k, v in CLEAN.items():
@@ -1814,6 +1839,7 @@ _REQUIRES_REAL_DATA = {
     "G98": "حدود الأداء (tools/perf_limits.json) — الشجرة المصنوعة مالهاش",
 }
 _REQUIRES_REAL_DATA.update({
+    "G170": "أقواس بنية oi_lz: الشجرة المصنوعة مالهاش كوربس oi_lz ولا خط أساس — مقيسة في الـCI على الحقيقة",
     "G35": "ودجت الشاشة الرئيسية: كلاس + res/xml + AndroidManifest الحقيقيين",
     "G36": "العدّاد مربوط بالصلوات المجدولة — محتاج كود M6 الحقيقي",
     "G44": "بصمات Integrity.kt بتتقاس على ملفات الشجرة الحقيقية وبايتاتها",
@@ -1887,6 +1913,8 @@ def selftest():
         if fname == "__topicpages__":
             # 2026-12-12: كاناري G144 — بيعيد زرع محتوى صفحة السورة بعطل واحد.
             _plant_topic_pages(b2, text)
+        if fname == "__lzma__":
+            _plant_bad_lzma(b2, text)
         elif fname == "__pack__":
             _plant_bad_pack(b2)
         elif fname == "__shadow__":
@@ -7599,6 +7627,20 @@ def _g143(root):
 
 GATES.append(("G143", "صفر ملف فاضي/تالف في الأصول (٠ بايت أو بصمة مختلفة)", _g143))
 
+# ── G170 (2026-12-12): أقواس البنية في vol/data/oi_lz ─────────────────────────────────
+# السبب: مروّر تعامل مع `{` `}` بـregex وشال `window.DB=window.DB||{}` كأنه زوج اقتباس فاضي،
+# فبقى 168 ملف فهرس JavaScript غير صالح. القاعدة: أقواس البنية **برّه السلاسل** زي خط
+# الأساس بالحرف (العدّ + الرأس + الطول)، وأقواس جوّه السلاسل (علامات اقتباس) مسموح تتغيّر.
+# والكاناري بيفشل البوابة لو مش بتحمر على عطل مزروع.
+try:
+    import structbrackets as _sb
+
+    GATES.append(("G170", "أقواس البنية في oi_lz: العدّ والرأس زي خط الأساس + كاناري", _sb.gate))
+except Exception as _e:  # البوابة بتفشل بصوت عالي، مش بتعدّي
+    def _g170_missing(root):
+        return False, 'G170: structbrackets مش متحمّل: %s' % _e
+    GATES.append(("G170", "أقواس البنية في oi_lz (البوابة مش متحمّلة)", _g170_missing))
+
 # ===== عدّادات التنقّل (2026-12-12 · قرار main): G160 اتشالت كاسم، والعدّادات دخلت سطر G97 =====
 # المصدر واحد: tools/gate_nav_targets.py (دالة counts). مفيش بوابة بتعيد الحساب.
 # ===== G146: أصل الشاشة (2026-12-12 · قرار main) — ملف مستقل tools/gate_screen_origin.py =====
@@ -8042,6 +8084,13 @@ def G171(root):
 
 
 GATES.append(("G171", "تسمية البوابة في راس ملفها مطابقة لتسجيلها في GATES", G171))
+
+# كاناري G171: `tools/gate_qask.py` في الشجرة المصنوعة راسه بيقول G999 وهو مسجّل في GATES كـG76
+# ⇒ البوابة لازم تحمرّ **وباسم الملف**. (الحالة السليمة: نفس الرقمين ⇒ PASS، والقياس على الشجرة الحقيقية.)
+CANARY["G171"] = ("__files__", [("tools/gate_qask.py",
+    '#!/usr/bin/env python3\n# -*- coding: utf-8 -*-\n"""G999 — نسخة كاناري: الرقم في الراس مش رقم التسجيل.\n\n'
+    'البوابة الحقيقية مسجّلة في GATES باسم G76، والراس هنا بيقول G999 عشان G171 تمسك التسمية المش مطابقة.\n'
+    'حالة سليمة = نفس الرقمين.\n"""\nimport os\n\n\ndef gate_qask(root):\n    return True, "كاناري"\n')])
 
 
 if __name__ == "__main__":

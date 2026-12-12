@@ -1,4 +1,4 @@
-package zadcore
+package com.zadmuslim.app2
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals

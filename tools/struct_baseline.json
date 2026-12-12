@@ -1,0 +1,3752 @@
+{
+"admuf01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"admuf1\"]=[[\"\", \"الأدب المفرد للبخاري بسم الله الرح",
+"len": 394161
+},
+"admuf_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"admuf\"]=[{\"id\": 1, \"secs",
+"len": 21270
+},
+"arb4001.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"arb401\"]=[[\"[الأربعون النووية]\", \"\"], [\"[خطبة الإم",
+"len": 30814
+},
+"arb40_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"arb40\"]=[{\"id\": 1, \"secs",
+"len": 3122
+},
+"asbab01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"asbab1\"]=[[\"مقدمة المؤلف\", \"بسم الله الرحمن الرحيم",
+"len": 509719
+},
+"asbab_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"asbab\"]=[{\"id\": 1, \"secs",
+"len": 1422
+},
+"bagh01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"bagh1\"]=[[\"بسم الله الرحمن الرحيم\", \"\"], [\"[رب يسر",
+"len": 4818645
+},
+"bagh_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"bagh\"]=[{\"id\": 1, \"secs\"",
+"len": 1225715
+},
+"bidaya01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"bidaya1\"]=[[\"| بسم الله الرحمن الرحيم\", \"\"], [\"أما",
+"len": 1645253
+},
+"bidaya_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"bidaya\"]=[{\"id\": 1, \"sec",
+"len": 575835
+},
+"bidayan01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"bidayan1\"]=[[\"[مقدمة المصنف رحمه الله]\", \"بسم الله",
+"len": 886
+},
+"bidayan02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"bidayan2\"]=[[\"\", \"ويفد منهم في كل يوم سبعون ألفا إ",
+"len": 528535
+},
+"bidayan03.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"bidayan3\"]=[[\"\", \"وهذا السياق والذي قبله يدل على أ",
+"len": 587531
+},
+"bidayan04.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"bidayan4\"]=[[\"\", \"هو لقمان بن عنقاء بن سدون، ويقال",
+"len": 509580
+},
+"bidayan05.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"bidayan5\"]=[[\"\", \"ويتزود لذلك، ثم يرجع إلى خديجة ف",
+"len": 532963
+},
+"bidayan06.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"bidayan6\"]=[[\"\", \"تاجر أهل الحجاز، وهو الذي قتله ا",
+"len": 447667
+},
+"bidayan07.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"bidayan7\"]=[[\"\", \"من السلف قالوا: أراد رسول الله ص",
+"len": 545446
+},
+"bidayan08.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"bidayan8\"]=[[\"\", \"في \\\" تاريخه \\\".\\nوقال الواقدي خ",
+"len": 632418
+},
+"bidayan09.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"bidayan9\"]=[[\"\", \"وروينا من طريق جيد أن عمر بن الخ",
+"len": 668599
+},
+"bidayan10.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"bidayan10\"]=[[\"\", \"عليك صولته. فقال رسول الله صلى ",
+"len": 664128
+},
+"bidayan11.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"bidayan11\"]=[[\"\", \"الفارسي فدعاهم إلى الله، عز وجل",
+"len": 596253
+},
+"bidayan12.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"bidayan12\"]=[[\"\", \"عنه، وقد كان يعطيهم العطاء الكث",
+"len": 667901
+},
+"bidayan13.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"bidayan13\"]=[[\"\", \"قرءوه سرا وردوا إليه: إنا كما ت",
+"len": 623663
+},
+"bidayan14.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"bidayan14\"]=[[\"\", \"$ - عطاء بن يسار الهلالي أبو مح",
+"len": 569879
+},
+"bidayan15.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"bidayan15\"]=[[\"\", \"وخرج الرشيد إلى الحدث ليكون قري",
+"len": 646715
+},
+"bidayan16.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"bidayan16\"]=[[\"\", \"كثرة، ثم أرسل به مع موكلين عليه",
+"len": 659761
+},
+"bidayan17.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"bidayan17\"]=[[\"\", \"التي بالقرب من قزوين واستحوذ ال",
+"len": 666050
+},
+"bidayan18.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"bidayan18\"]=[[\"\", \"وفيها ملك العادل الخابور ونصيبي",
+"len": 674672
+},
+"bidayan19.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"bidayan19\"]=[[\"\", \"السلطنة والجيش والعامة. وفي نصف",
+"len": 680077
+},
+"bidayan20.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"bidayan20\"]=[[\"\", \"فيما تقدم لطال ذلك، ولكن نشير إ",
+"len": 495391
+},
+"bidayan21.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"bidayan21\"]=[[\"\", \"[الحاقة: 18] . والآيات في هذا ك",
+"len": 400299
+},
+"bidayan_idx.lzma": {
+"struct_open": 23,
+"struct_close": 23,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"bidayan\"]=[{\"id\": 1, \"se",
+"len": 142451
+},
+"bk11001.lzma": {
+"struct_open": 2,
+"struct_close": 2,
+"head": "/*صحيح البخاري — نسخة OpenITI — معرّف OpenITI: 0256Bukhari.Sahih.0256Bukhari.Sah",
+"len": 543433
+},
+"bk11002.lzma": {
+"struct_open": 2,
+"struct_close": 2,
+"head": "/*صحيح البخاري — نسخة OpenITI — معرّف OpenITI: 0256Bukhari.Sahih.0256Bukhari.Sah",
+"len": 553172
+},
+"bk11003.lzma": {
+"struct_open": 2,
+"struct_close": 2,
+"head": "/*صحيح البخاري — نسخة OpenITI — معرّف OpenITI: 0256Bukhari.Sahih.0256Bukhari.Sah",
+"len": 524593
+},
+"bk11004.lzma": {
+"struct_open": 2,
+"struct_close": 2,
+"head": "/*صحيح البخاري — نسخة OpenITI — معرّف OpenITI: 0256Bukhari.Sahih.0256Bukhari.Sah",
+"len": 566850
+},
+"bk11005.lzma": {
+"struct_open": 2,
+"struct_close": 2,
+"head": "/*صحيح البخاري — نسخة OpenITI — معرّف OpenITI: 0256Bukhari.Sahih.0256Bukhari.Sah",
+"len": 575110
+},
+"bk11006.lzma": {
+"struct_open": 2,
+"struct_close": 2,
+"head": "/*صحيح البخاري — نسخة OpenITI — معرّف OpenITI: 0256Bukhari.Sahih.0256Bukhari.Sah",
+"len": 410399
+},
+"bk110_idx.lzma": {
+"struct_open": 8,
+"struct_close": 8,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"bk110\"]=[{\"id\": 11001, \"",
+"len": 336340
+},
+"bk168101.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"bk16811\"]=[[\"الجامع المسند الصحيح المختصر من أمور ",
+"len": 1856454
+},
+"bk168102.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"bk16812\"]=[[\"875 -\", \"\"], [\"باب فرض الجمعة\", \"لقول",
+"len": 243821
+},
+"bk168103.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"bk16813\"]=[[\"1772 -\", \"\"], [\"باب وجوب العمرة وفضله",
+"len": 282121
+},
+"bk168104.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"bk16814\"]=[[\"ص: 199]\", \"\"], [\"باب الوصايا وقول الن",
+"len": 193432
+},
+"bk168105.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"bk16815\"]=[[\"باب فضائل أصحاب النبي صلى الله عليه و",
+"len": 106570
+},
+"bk168106.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"bk16816\"]=[[\"باب غزوة تبوك وهي غزوة العسرة\", \"\"], ",
+"len": 313908
+},
+"bk168107.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"bk16817\"]=[[\"5062 -\", \"\"], [\"باب الترغيب في النكاح",
+"len": 225367
+},
+"bk168108.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"bk16818\"]=[[\"5969 -\", \"$ 78 - كتاب الأدب\"], [\"باب ",
+"len": 197919
+},
+"bk168109.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"bk16819\"]=[[\"6859 -\", \"\"], [\"باب\", \"قول الله تعالى",
+"len": 156272
+},
+"bk1681_idx.lzma": {
+"struct_open": 11,
+"struct_close": 11,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"bk1681\"]=[{\"id\": 1, \"sec",
+"len": 458072
+},
+"dalayl01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"dalayl1\"]=[[\"(1) السفر الأول من دلائل النبوة ومعرف",
+"len": 3267951
+},
+"dalayl_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"dalayl\"]=[{\"id\": 1, \"sec",
+"len": 1022557
+},
+"dalil14001.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"dalil1401\"]=[[\"مقدمة الشارح\", \"\"], [\"بسم الله الرح",
+"len": 397434
+},
+"dalil14002.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"dalil1402\"]=[[\"724 -\", \"مذهب الجمهور، ولكن لا يصح ",
+"len": 456754
+},
+"dalil14003.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"dalil1403\"]=[[\"22119 -\", \"وارفق بهم.\\n(وقال تعالى ",
+"len": 458971
+},
+"dalil14004.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"dalil1404\"]=[[\"6 -\", \"لأهلها، لكنها لما أقيمت مقام",
+"len": 484269
+},
+"dalil14005.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"dalil1405\"]=[[\"3 -\", \"به تعالى على سبيل الكفاية عل",
+"len": 503594
+},
+"dalil14006.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"dalil1406\"]=[[\"1861 -\", \"إذا دخل بيته أن يسلم وإن ",
+"len": 472751
+},
+"dalil14007.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"dalil1407\"]=[[\"10 -\", \"أي: ترفعهم بالصدقة إلى مناز",
+"len": 443328
+},
+"dalil14008.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"dalil1408\"]=[[\"16- كتاب الأمور المنهي عنها\", \"فاعل",
+"len": 463893
+},
+"dalil140_idx.lzma": {
+"struct_open": 10,
+"struct_close": 10,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"dalil140\"]=[{\"id\": 1, \"s",
+"len": 22955
+},
+"darm01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"darm1\"]=[[\"\", \"بسم الله الرحمن الرحيم * ( * المقدم",
+"len": 430945
+},
+"darm02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"darm2\"]=[[\"1 ( 1 باب في النهي عن صيام يوم الشك )\",",
+"len": 454063
+},
+"darm_idx.lzma": {
+"struct_open": 4,
+"struct_close": 4,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"darm\"]=[{\"id\": 1, \"secs\"",
+"len": 55670
+},
+"daud01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"daud1\"]=[[\"\", \"1 كتاب الطهارة\"], [\"1 ( 1 باب التخل",
+"len": 404328
+},
+"daud02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"daud2\"]=[[\"1 ( 272 باب متى يقصر المسافر )\", \"ركعتي",
+"len": 440680
+},
+"daud03.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"daud3\"]=[[\"1 ( 2 باب في الهجرة هل انقطعت )\", \"جهاد",
+"len": 462175
+},
+"daud04.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"daud4\"]=[[\"1 ( 2 باب في الحمية )\", \"أنفع لك قال أب",
+"len": 463627
+},
+"daud_idx.lzma": {
+"struct_open": 6,
+"struct_close": 6,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"daud\"]=[{\"id\": 1, \"secs\"",
+"len": 72952
+},
+"fathmajid01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"fathmajid1\"]=[[\"\", \"مفدمة\\nالحمد لله رب العالمين، ",
+"len": 1756
+},
+"fathmajid02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"fathmajid2\"]=[[\"\", \"ويسير من الدهر في فئام من النا",
+"len": 658281
+},
+"fathmajid_idx.lzma": {
+"struct_open": 4,
+"struct_close": 4,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"fathmajid\"]=[{\"id\": 1, \"",
+"len": 3863
+},
+"fb16601.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"fb1661\"]=[[\"\", \"قال البخاري رحمه الله تعالى ورضي ا",
+"len": 1364172
+},
+"fb16602.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"fb1662\"]=[[\"1 ( قوله باب المرأة تطرح عن المصلي شيئ",
+"len": 1338837
+},
+"fb16603.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"fb1663\"]=[[\"1 ( قوله باب إذا صلى قاعدا ثم صح أو وج",
+"len": 1373955
+},
+"fb16604.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"fb1664\"]=[[\"1 ( قوله باب المحصر وجزاء الصيد )\", \"و",
+"len": 1106564
+},
+"fb16605.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"fb1665\"]=[[\"1 ( باب فضل الزرع والغرس إذا أكل منه )",
+"len": 835670
+},
+"fb16606.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"fb1666\"]=[[\"1 ( قوله كتاب الجهاد )\", \"فيه في باب و",
+"len": 1238240
+},
+"fb16607.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"fb1667\"]=[[\"1 ( قوله باب فضائل أصحاب رسول الله صلى",
+"len": 1085950
+},
+"fb16608.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"fb1668\"]=[[\"1 ( قوله باب غزوة الفتح في رمضان )\", \"",
+"len": 1520134
+},
+"fb16609.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"fb1669\"]=[[\"1 ( قوله سورة قل أعوذ برب الفلق بسم ال",
+"len": 1616183
+},
+"fb16610.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"fb16610\"]=[[\"1 ( قوله باب إذا أكل المضطر )\", \"هذا ",
+"len": 1395130
+},
+"fb16611.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"fb16611\"]=[[\"1 ( باب بدء السلام )\", \"إشعار بأنهم ك",
+"len": 1489061
+},
+"fb16612.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"fb16612\"]=[[\"1 ( قوله باب الكفارة قبل الحنث وبعده ",
+"len": 1087814
+},
+"fb16613.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"fb16613\"]=[[\"1 ( كتاب الفتن )\", \"والتحريق والفضيحة",
+"len": 1268745
+},
+"fb166_idx.lzma": {
+"struct_open": 15,
+"struct_close": 15,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"fb166\"]=[{\"id\": 1, \"secs",
+"len": 173092
+},
+"fmughith01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"fmughith1\"]=[[\"[مقدمة المؤلف]\", \"بسم الله الرحمن ا",
+"len": 1589465
+},
+"fmughith_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"fmughith\"]=[{\"id\": 1, \"s",
+"len": 13382
+},
+"ibnhs01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnhs1\"]=[[\"بسم الله الرحمن الرحيم الحمد لله رب ال",
+"len": 1457711
+},
+"ibnhs_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnhs\"]=[{\"id\": 1, \"secs",
+"len": 600109
+},
+"ibnqyaclam01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqyaclam1\"]=[[\"[مقدمة الكتاب]\", \"بسم الله الرحمن",
+"len": 87609
+},
+"ibnqyaclam02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqyaclam2\"]=[[\"[فصل الرأي على ثلاثة أنواع]\", \"فص",
+"len": 702680
+},
+"ibnqyaclam03.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqyaclam3\"]=[[\"[فصل حكمة تحريم ربا النساء في الم",
+"len": 1293670
+},
+"ibnqyaclam04.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqyaclam4\"]=[[\"[الإفتاء في شروط الواقفين]\", \"[ال",
+"len": 335353
+},
+"ibnqyaclam_idx.lzma": {
+"struct_open": 6,
+"struct_close": 6,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqyaclam\"]=[{\"id\": 1, ",
+"len": 27582
+},
+"ibnqyamthal01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqyamthal1\"]=[[\"\", \"= الأمثال في القرآن الكريم ت",
+"len": 56271
+},
+"ibnqyamthal_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqyamthal\"]=[{\"id\": 1,",
+"len": 1603
+},
+"ibnqyasma01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqyasma1\"]=[[\"- فمما رأيته في التفسير\", \"\"], [\"1",
+"len": 20884
+},
+"ibnqyasma_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqyasma\"]=[{\"id\": 1, \"",
+"len": 3444
+},
+"ibnqyasrar01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqyasrar1\"]=[[\"\", \"بسم الله الرحمن الرحيم\\nرب يس",
+"len": 54818
+},
+"ibnqyasrar_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqyasrar\"]=[{\"id\": 1, ",
+"len": 94
+},
+"ibnqybadai01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqybadai1\"]=[[\"\", \"بدائع الفوائد لابن القيم الجو",
+"len": 350345
+},
+"ibnqybadai02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqybadai2\"]=[[\"\", \"هي حقيقة الشيء ونفسه من باب ت",
+"len": 417047
+},
+"ibnqybadai03.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqybadai3\"]=[[\"\", \"النوعين متلازمان فعل دعاء عبا",
+"len": 400912
+},
+"ibnqybadai04.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqybadai4\"]=[[\"\", \"والمسلمات إلى آخرها\"], [\"\", \"",
+"len": 308232
+},
+"ibnqybadai_idx.lzma": {
+"struct_open": 6,
+"struct_close": 6,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqybadai\"]=[{\"id\": 1, ",
+"len": 3514
+},
+"ibnqydhimma01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqydhimma1\"]=[[\"سبب تأليف الكتاب\", \"باب الجزية\\n",
+"len": 327005
+},
+"ibnqydhimma02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqydhimma2\"]=[[\"\", \"أحدا منهم أن يجدد عقده على ا",
+"len": 356812
+},
+"ibnqydhimma03.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqydhimma3\"]=[[\"\", \"أصواتنا مع موتانا ولا نظهر ا",
+"len": 189753
+},
+"ibnqydhimma_idx.lzma": {
+"struct_open": 5,
+"struct_close": 5,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqydhimma\"]=[{\"id\": 1,",
+"len": 12467
+},
+"ibnqyfawaid01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqyfawaid1\"]=[[\"\", \"بسم الله الرحمن الرحيم\\nقال ",
+"len": 295221
+},
+"ibnqyfawaid_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqyfawaid\"]=[{\"id\": 1,",
+"len": 7853
+},
+"ibnqyfurus01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqyfurus1\"]=[[\"\", \"بسم الله الله الرحمن الرحيم\\n",
+"len": 301347
+},
+"ibnqyfurus_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqyfurus\"]=[{\"id\": 1, ",
+"len": 4407
+},
+"ibnqyfutya01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqyfutya1\"]=[[\"[النص المحقق]\", \"آثار الإمام ابن ",
+"len": 42255
+},
+"ibnqyfutya_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqyfutya\"]=[{\"id\": 1, ",
+"len": 114
+},
+"ibnqyhadi01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqyhadi1\"]=[[\"\", \"بسم الله الرحمن الرحيم وبه الا",
+"len": 543321
+},
+"ibnqyhadi_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqyhadi\"]=[{\"id\": 1, \"",
+"len": 4524
+},
+"ibnqyhamd01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqyhamd1\"]=[[\"بسم الله الرحمن الرحيم\", \"وبه نستع",
+"len": 22289
+},
+"ibnqyhamd_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqyhamd\"]=[{\"id\": 1, \"",
+"len": 519
+},
+"ibnqyhayara01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqyhayara1\"]=[[\"[أول الكتاب]\", \"كتاب هداية الحيا",
+"len": 383844
+},
+"ibnqyhayara_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqyhayara\"]=[{\"id\": 1,",
+"len": 5147
+},
+"ibnqyhijratayn01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqyhijratayn1\"]=[[\"\", \"طريق الهجرتين وباب السعاد",
+"len": 725977
+},
+"ibnqyhijratayn_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqyhijratayn\"]=[{\"id\":",
+"len": 1352
+},
+"ibnqyighatha01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqyighatha1\"]=[[\"\", \"بسم الله الرحمن الرحيم الحم",
+"len": 533536
+},
+"ibnqyighatha02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqyighatha2\"]=[[\"\", \"فالحيلة في أمنه وتخليصه : أ",
+"len": 464217
+},
+"ibnqyighatha_idx.lzma": {
+"struct_open": 4,
+"struct_close": 4,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqyighatha\"]=[{\"id\": 1",
+"len": 12792
+},
+"ibnqyijtima01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqyijtima1\"]=[[\"\", \"إجتماع الجيوش الإسلامية على ",
+"len": 275308
+},
+"ibnqyijtima_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqyijtima\"]=[{\"id\": 1,",
+"len": 1528
+},
+"ibnqyikhwan01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqyikhwan1\"]=[[\"\", \"آثار الإمام ابن قيم الجوزية ",
+"len": 73619
+},
+"ibnqyikhwan_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqyikhwan\"]=[{\"id\": 1,",
+"len": 510
+},
+"ibnqyjala01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqyjala1\"]=[[\"\", \"جلاء الأفهام في فضل الصلاة وال",
+"len": 380375
+},
+"ibnqyjala_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqyjala\"]=[{\"id\": 1, \"",
+"len": 5349
+},
+"ibnqyjalila01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqyjalila1\"]=[[\"\", \"فائدة جليلة: في قواعد الأسما",
+"len": 23782
+},
+"ibnqyjalila_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqyjalila\"]=[{\"id\": 1,",
+"len": 1252
+},
+"ibnqykafiya01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqykafiya1\"]=[[\"[الشافية الكافية نونية ابن القيم",
+"len": 326487
+},
+"ibnqykafiya_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqykafiya\"]=[{\"id\": 1,",
+"len": 7262
+},
+"ibnqymadarij01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqymadarij1\"]=[[\"\", \"بسم الله الرحمن الرحيم وبه ",
+"len": 679056
+},
+"ibnqymadarij02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqymadarij2\"]=[[\"فصل ومن منازل إياك نعبد وإياك ن",
+"len": 644959
+},
+"ibnqymadarij03.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqymadarij3\"]=[[\"فصل ومن منازل إياك نعبد وإياك ن",
+"len": 675561
+},
+"ibnqymadarij_idx.lzma": {
+"struct_open": 5,
+"struct_close": 5,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqymadarij\"]=[{\"id\": 1",
+"len": 37426
+},
+"ibnqymanar01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqymanar1\"]=[[\"\", \"اسم الكتاب المنار المنيف في ا",
+"len": 76044
+},
+"ibnqymanar_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqymanar\"]=[{\"id\": 1, ",
+"len": 762
+},
+"ibnqymiftah01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqymiftah1\"]=[[\"\", \"بسم الله الرحمن الرحيم\\nالحم",
+"len": 667130
+},
+"ibnqymiftah02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqymiftah2\"]=[[\"\", \"ليستعد لخضوع أكمل له من الخض",
+"len": 606904
+},
+"ibnqymiftah_idx.lzma": {
+"struct_open": 4,
+"struct_close": 4,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqymiftah\"]=[{\"id\": 1,",
+"len": 11824
+},
+"ibnqymunaf01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqymunaf1\"]=[[\"صفات المنافقين\", \"\"], [\"بسم الله ",
+"len": 18290
+},
+"ibnqymunaf_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqymunaf\"]=[{\"id\": 1, ",
+"len": 190
+},
+"ibnqynaqd01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqynaqd1\"]=[[\"نقد المنقول والمحك المميز بين المر",
+"len": 49805
+},
+"ibnqynaqd_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqynaqd\"]=[{\"id\": 1, \"",
+"len": 1839
+},
+"ibnqyrafc01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqyrafc1\"]=[[\"[فصل في حجج من قال بعدم رفع الأيدي",
+"len": 212033
+},
+"ibnqyrafc_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqyrafc\"]=[{\"id\": 1, \"",
+"len": 384
+},
+"ibnqyrawda01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqyrawda1\"]=[[\"\", \"روضة المحبين بسم الله الرحمن ",
+"len": 482545
+},
+"ibnqyrawda_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqyrawda\"]=[{\"id\": 1, ",
+"len": 2987
+},
+"ibnqyruh01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqyruh1\"]=[[\"المسألة الأولى وهي هل تعرف الأموات ",
+"len": 485860
+},
+"ibnqyruh_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqyruh\"]=[{\"id\": 1, \"s",
+"len": 10544
+},
+"ibnqysabirin01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqysabirin1\"]=[[\"\", \"عدة الصابرين وذخيرة الشاكري",
+"len": 404460
+},
+"ibnqysabirin_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqysabirin\"]=[{\"id\": 1",
+"len": 2810
+},
+"ibnqysalat01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqysalat1\"]=[[\"بسم الله الرحمن الرحيم\", \"\"], [\"ا",
+"len": 240841
+},
+"ibnqysalat_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqysalat\"]=[{\"id\": 1, ",
+"len": 2586
+},
+"ibnqysamac01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqysamac1\"]=[[\"\", \"{بسم الله الرحمن الرحيم}\"], [",
+"len": 315139
+},
+"ibnqysamac_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqysamac\"]=[{\"id\": 1, ",
+"len": 18954
+},
+"ibnqysawaiq01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqysawaiq1\"]=[[\"\", \"بسم الله الرحمن الرحيم وبه أ",
+"len": 145226
+},
+"ibnqysawaiq02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqysawaiq2\"]=[[\"\", \"والتناقض والتلبيس في بعض الم",
+"len": 243110
+},
+"ibnqysawaiq03.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqysawaiq3\"]=[[\"\", \"عداها بعون الله وتوفيقه\"], [",
+"len": 324831
+},
+"ibnqysawaiq04.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqysawaiq4\"]=[[\"\", \"ومدلوله وإن عارض مدلوله وحقي",
+"len": 297751
+},
+"ibnqysawaiq_idx.lzma": {
+"struct_open": 6,
+"struct_close": 6,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqysawaiq\"]=[{\"id\": 1,",
+"len": 2545
+},
+"ibnqyshifa01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqyshifa1\"]=[[\"[أول الكتاب]\", \"شفاء العليل في مس",
+"len": 851773
+},
+"ibnqyshifa_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqyshifa\"]=[{\"id\": 1, ",
+"len": 3904
+},
+"ibnqytabuk01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqytabuk1\"]=[[\"\", \"زاد المهاجر إلى ربه بسم الله ",
+"len": 58000
+},
+"ibnqytabuk_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqytabuk\"]=[{\"id\": 1, ",
+"len": 545
+},
+"ibnqytafsir01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqytafsir1\"]=[[\"\", \"بسم الله الرحمن الرحيم\\nتقدي",
+"len": 794960
+},
+"ibnqytafsir_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqytafsir\"]=[{\"id\": 1,",
+"len": 7923
+},
+"ibnqytahdhib01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqytahdhib1\"]=[[\"[أول الكتاب]\", \"تهذيب سنن أبي د",
+"len": 64859
+},
+"ibnqytahdhib02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqytahdhib2\"]=[[\"أبي حاجب عن الحكم بن عمرو ؟ فقا",
+"len": 943395
+},
+"ibnqytahdhib_idx.lzma": {
+"struct_open": 4,
+"struct_close": 4,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqytahdhib\"]=[{\"id\": 1",
+"len": 2422
+},
+"ibnqytibb01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqytibb1\"]=[[\"مقدمة\", \"بسم الله الرحمن الرحيم ال",
+"len": 393498
+},
+"ibnqytibb_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqytibb\"]=[{\"id\": 1, \"",
+"len": 3337
+},
+"ibnqytibyan01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqytibyan1\"]=[[\"[فصل في أقسام القرآن]\", \"في أقسا",
+"len": 423216
+},
+"ibnqytibyan_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqytibyan\"]=[{\"id\": 1,",
+"len": 5993
+},
+"ibnqytuhfa01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqytuhfa1\"]=[[\"\", \"تحفة المودود بسم الله الرحمن ",
+"len": 258092
+},
+"ibnqytuhfa_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqytuhfa\"]=[{\"id\": 1, ",
+"len": 3966
+},
+"ibnqyturuq01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqyturuq1\"]=[[\"كتاب الطرق الحكمية في السياسة الش",
+"len": 430547
+},
+"ibnqyturuq_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqyturuq\"]=[{\"id\": 1, ",
+"len": 2352
+},
+"ibnqyzad01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqyzad1\"]=[[\"بسم الله الرحمن الرحيم\", \"حسبي الله",
+"len": 446010
+},
+"ibnqyzad02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqyzad2\"]=[[\"فصل في هدية صلى الله عليه وسلم في ا",
+"len": 411032
+},
+"ibnqyzad03.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqyzad3\"]=[[\"فصل في هدية صلى الله عليه وسلم في ا",
+"len": 701134
+},
+"ibnqyzad04.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqyzad4\"]=[[\"الطب النبوي\", \"مرض الشبهات والشوك\\n",
+"len": 403881
+},
+"ibnqyzad05.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ibnqyzad5\"]=[[\"فصل\", \"\"], [\"فصل في حكمه فيمن قتل ع",
+"len": 900176
+},
+"ibnqyzad_idx.lzma": {
+"struct_open": 7,
+"struct_close": 7,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ibnqyzad\"]=[{\"id\": 1, \"s",
+"len": 22049
+},
+"icro01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"icro1\"]=[[\"اسم الكتاب : إعراب القرآن / 1 / اسم الم",
+"len": 1767720
+},
+"icro_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"icro\"]=[{\"id\": 1, \"secs\"",
+"len": 412257
+},
+"ihkam01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ihkam1\"]=[[\"\", \"بسم الله الرحمن الرحيم\\nالحمد لله ",
+"len": 229661
+},
+"ihkam02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ihkam2\"]=[[\"\", \"قال الله عز وجل وممن حولكم من الأع",
+"len": 211698
+},
+"ihkam03.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ihkam3\"]=[[\"\", \"في الأوامر والنواهي الواردة في الق",
+"len": 260460
+},
+"ihkam04.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ihkam4\"]=[[\"\", \"قال علي اختلف الناس في أقل الجمع ف",
+"len": 343123
+},
+"ihkam05.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ihkam5\"]=[[\"\", \"لم يبلغك\"], [\"\", \"ويقال له لعلك قد",
+"len": 280210
+},
+"ihkam06.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ihkam6\"]=[[\"\", \"الحرام بين وإن بين ذلك أمورا مشتبه",
+"len": 242877
+},
+"ihkam07.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ihkam7\"]=[[\"\", \"ومثلوا القسم الأول بقوله تعالى وقض",
+"len": 293409
+},
+"ihkam08.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ihkam8\"]=[[\"\", \"وإن قالوا فيما لم ينص عليه فقلنا و",
+"len": 193928
+},
+"ihkam_idx.lzma": {
+"struct_open": 10,
+"struct_close": 10,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ihkam\"]=[{\"id\": 1, \"secs",
+"len": 6862
+},
+"kath01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"kath1\"]=[[\"\", \"#\\nبسم الله الرحمن الرحيم [ قال الش",
+"len": 2029100
+},
+"kath02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"kath2\"]=[[\"المائدة : ( 1 - 2 ) يا أيها الذين . . .",
+"len": 1932770
+},
+"kath03.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"kath3\"]=[[\"الإسراء : ( 1 ) سبحان الذي أسرى . . . .",
+"len": 1870460
+},
+"kath04.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"kath4\"]=[[\"الصافات : ( 6 - 10 ) إنا زينا السماء . ",
+"len": 1842497
+},
+"kath_idx.lzma": {
+"struct_open": 6,
+"struct_close": 6,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"kath\"]=[{\"id\": 1, \"secs\"",
+"len": 89976
+},
+"khuz01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"khuz1\"]=[[\"1 ( صحيح بن خزيمة )\", \"بسم الله الرحمن ",
+"len": 416951
+},
+"khuz02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"khuz2\"]=[[\"1 ( 272 باب إباحة الصلاة في مرابض الغنم",
+"len": 372257
+},
+"khuz03.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"khuz3\"]=[[\"1 ( 29 باب الزجر عن الخروج من المسجد بع",
+"len": 379110
+},
+"khuz04.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"khuz4\"]=[[\"1 ( 1 باب البيان أن إيتاء الزكاة من الإ",
+"len": 419617
+},
+"khuz_idx.lzma": {
+"struct_open": 6,
+"struct_close": 6,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"khuz\"]=[{\"id\": 1, \"secs\"",
+"len": 143117
+},
+"maja01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"maja1\"]=[[\"1 ( سنن بن ماجة )\", \"\"], [\"1 ( سنن بن م",
+"len": 628225
+},
+"maja02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"maja2\"]=[[\"1 ( 1 باب الحث علي المكاسب )\", \"وخادمه ",
+"len": 671639
+},
+"maja_idx.lzma": {
+"struct_open": 4,
+"struct_close": 4,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"maja\"]=[{\"id\": 1, \"secs\"",
+"len": 60508
+},
+"majmuc01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc1\"]=[[\"1 ( كتاب توحيد الألوهية ) 1\", \"بسم ال",
+"len": 410484
+},
+"majmuc02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc2\"]=[[\"\", \"بالله ورسوله وعند الرسول هو وحى ا",
+"len": 472132
+},
+"majmuc03.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc3\"]=[[\"\", \"لمسيس الحاجة إلى تحقيق هذين الاصل",
+"len": 403300
+},
+"majmuc04.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc4\"]=[[\"\", \"وقد شهد الله لأصحاب نبيه ومن تبعه",
+"len": 500777
+},
+"majmuc05.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc5\"]=[[\"\", \"ورسوله والسابقون الأولون من المها",
+"len": 571791
+},
+"majmuc06.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc6\"]=[[\"\", \"إلى حال ثم لا يخلو مع ذلك اما أن ",
+"len": 586087
+},
+"majmuc07.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc7\"]=[[\"\", \"في ذلك من حين خرجت الخوارج بين عا",
+"len": 737929
+},
+"majmuc08.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc8\"]=[[\"\", \"الأصبهانية ( وغير ذلك وتكلمنا على",
+"len": 545176
+},
+"majmuc09.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc9\"]=[[\"\", \"الفساد من وجوه كثيرة التعداد مشتم",
+"len": 308322
+},
+"majmuc10.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc10\"]=[[\"\", \"والاحوال ( وهي من اصول الايمان و",
+"len": 715170
+},
+"majmuc11.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc11\"]=[[\"\", \"وتنازعوا في ( المعنى الذى أضيف إ",
+"len": 623144
+},
+"majmuc12.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc12\"]=[[\"\", \"ليظهره على الدين كله وكفى بالله ",
+"len": 562774
+},
+"majmuc13.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc13\"]=[[\"\", \"وعلى آله وسلم تسليما\"], [\"فصل في",
+"len": 390732
+},
+"majmuc14.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc14\"]=[[\"\", \"الحكيم ( تلك آيات الكتاب الحكيم ",
+"len": 420102
+},
+"majmuc15.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc15\"]=[[\"\", \"المخلوق من الأفضل أفضل فإن الفرع",
+"len": 393303
+},
+"majmuc16.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc16\"]=[[\"\", \"وهنا سؤال مشهور وهو أنه قال ( يس",
+"len": 496545
+},
+"majmuc17.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc17\"]=[[\"\", \"والأسماء القديمة هل يجوز المفاضل",
+"len": 530021
+},
+"majmuc18.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc18\"]=[[\"\", \"العاملين بسنته حين % سئلتموا يا ",
+"len": 327411
+},
+"majmuc19.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc19\"]=[[\"\", \"( أحدهما ( أن هذا جاء به الرسول ",
+"len": 281886
+},
+"majmuc20.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc20\"]=[[\"\", \"كتابه العزيز وعلى لسان نبيه وبذل",
+"len": 515335
+},
+"majmuc21.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc21\"]=[[\"\", \"بها الصلاة كما فعله مالك وغيره ف",
+"len": 530202
+},
+"majmuc22.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc22\"]=[[\"\", \"الفحشاء والمنكر كما ذكر الله في ",
+"len": 534736
+},
+"majmuc23.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc23\"]=[[\"\", \"يفهم مراده ففى الصحيحين عن أبى ه",
+"len": 344287
+},
+"majmuc24.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc24\"]=[[\"\", \"إلى القبلة وان لم يكن عنده من يو",
+"len": 327735
+},
+"majmuc25.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc25\"]=[[\"\", \"كتابه مهيمنا على ما بين يديه من ",
+"len": 256071
+},
+"majmuc26.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc26\"]=[[\"\", \"وطواف بالبيت وبين الصفا والمروة ",
+"len": 271859
+},
+"majmuc27.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc27\"]=[[\"\", \"مستفيض متلقى بالقبول أجمع أهل ال",
+"len": 473226
+},
+"majmuc28.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc28\"]=[[\"\", \"وفى الصحيحين عن النبى أنه سئل أي",
+"len": 615055
+},
+"majmuc29.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc29\"]=[[\"\", \"الحاجة وقد يستثنون مواضع دلت الن",
+"len": 485272
+},
+"majmuc30.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc30\"]=[[\"\", \"إلى سد الفضاء عن الدار الأخرى فه",
+"len": 325651
+},
+"majmuc31.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc31\"]=[[\"\", \"مسجدا لا يجعله مسجدا وكذلك القول",
+"len": 342213
+},
+"majmuc32.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc32\"]=[[\"\", \"السوء والفحشاء إنه من عبادنا الم",
+"len": 342788
+},
+"majmuc33.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc33\"]=[[\"\", \"فالطلاق المباح ( بإتفاق العلماء ",
+"len": 236767
+},
+"majmuc34.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc34\"]=[[\"فأجاب\", \"لا يقع عليه طلاق في المذاهب",
+"len": 210960
+},
+"majmuc35.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"majmuc35\"]=[[\"\", \"أحد وأن ما أمر الله به ورسوله من",
+"len": 416210
+},
+"majmuc_idx.lzma": {
+"struct_open": 37,
+"struct_close": 37,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"majmuc\"]=[{\"id\": 1, \"sec",
+"len": 85855
+},
+"masabih01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"masabih1\"]=[[\"مقدمة المؤلف\", \"بسم الله الرحمن الرح",
+"len": 1067933
+},
+"masabih_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"masabih\"]=[{\"id\": 1, \"se",
+"len": 8421
+},
+"misbah01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"misbah1\"]=[[\"قيدته أولا ثم ذكرته بعد ذلك من غير تق",
+"len": 622800
+},
+"misbah02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"misbah2\"]=[[\"\", \"الضبع ) بالضم السنة المجدبة و ( ا",
+"len": 646617
+},
+"misbah_idx.lzma": {
+"struct_open": 4,
+"struct_close": 4,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"misbah\"]=[{\"id\": 1, \"sec",
+"len": 598
+},
+"mishk01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"mishk1\"]=[[\"( مقدمة المؤلف )\", \"\"], [\"بسم الله الر",
+"len": 559139
+},
+"mishk02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"mishk2\"]=[[\"3 ( الفصل الأول ) 3\", \"يقل اللهم اغفر ",
+"len": 570834
+},
+"mishk03.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"mishk3\"]=[[\"3 ( الفصل الأول ) 3\", \"5\\n1 ( 4631 ) (",
+"len": 484450
+},
+"mishk_idx.lzma": {
+"struct_open": 5,
+"struct_close": 5,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"mishk\"]=[{\"id\": 1, \"secs",
+"len": 24319
+},
+"mizan01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"mizan\"]=[[\"ميزان الاعتدال في نقد الرجال\", \"\"], [\"و",
+"len": 3240525
+},
+"mizan_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"mizan\"]=[{\"id\": 1, \"secs",
+"len": 1685420
+},
+"ms10901.lzma": {
+"struct_open": 2,
+"struct_close": 2,
+"head": "/*صحيح مسلم — معرّف OpenITI: 0261Muslim.Sahih.JK000109-ara1. نص هذا الكتاب من مش",
+"len": 673528
+},
+"ms10902.lzma": {
+"struct_open": 2,
+"struct_close": 2,
+"head": "/*صحيح مسلم — معرّف OpenITI: 0261Muslim.Sahih.JK000109-ara1. نص هذا الكتاب من مش",
+"len": 632123
+},
+"ms10903.lzma": {
+"struct_open": 2,
+"struct_close": 2,
+"head": "/*صحيح مسلم — معرّف OpenITI: 0261Muslim.Sahih.JK000109-ara1. نص هذا الكتاب من مش",
+"len": 604205
+},
+"ms10904.lzma": {
+"struct_open": 2,
+"struct_close": 2,
+"head": "/*صحيح مسلم — معرّف OpenITI: 0261Muslim.Sahih.JK000109-ara1. نص هذا الكتاب من مش",
+"len": 678320
+},
+"ms109_idx.lzma": {
+"struct_open": 6,
+"struct_close": 6,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ms109\"]=[{\"id\": 10901, \"",
+"len": 135695
+},
+"ms172701.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ms17271\"]=[[\"الكتاب : المسند الصحيح المختصر بنقل ا",
+"len": 2855578
+},
+"ms1727_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ms1727\"]=[{\"id\": 1, \"sec",
+"len": 699973
+},
+"mukhtar01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"mukhtar1\"]=[[\"1 ( باب الهمزة )\", \"الألف حرف هجاء م",
+"len": 837513
+},
+"mukhtar_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"mukhtar\"]=[{\"id\": 1, \"se",
+"len": 544
+},
+"muwafaqat01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"muwafaqat1\"]=[[\"\", \"الموافقات في أصول الشريعة\"], [",
+"len": 351563
+},
+"muwafaqat02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"muwafaqat2\"]=[[\"\", \"دخول المكلف تحت حكمها فهذه أرب",
+"len": 429895
+},
+"muwafaqat03.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"muwafaqat3\"]=[[\"\", \"والحاجيات والتحسينات وكانت هذه",
+"len": 371132
+},
+"muwafaqat04.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"muwafaqat4\"]=[[\"\", \"الصلاة والسلام كان بيانا لما ف",
+"len": 298980
+},
+"muwafaqat_idx.lzma": {
+"struct_open": 6,
+"struct_close": 6,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"muwafaqat\"]=[{\"id\": 1, \"",
+"len": 7795
+},
+"mwt01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"mwt1\"]=[[\"\", \"1 ( موطأ الإمام مالك ) 1 ( 1 بسم الل",
+"len": 307073
+},
+"mwt02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"mwt2\"]=[[\"1 ( 1 الترغيب في الجهاد )\", \"خرج منه مع ",
+"len": 449101
+},
+"mwt_idx.lzma": {
+"struct_open": 4,
+"struct_close": 4,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"mwt\"]=[{\"id\": 1, \"secs\":",
+"len": 29767
+},
+"nasi01.lzma": {
+"struct_open": 2,
+"struct_close": 2,
+"head": "/*المجتبى من السنن — المؤلف (ت 303هـ) والنص في الملك العام؛ الملف: 0303Nasai.Sun",
+"len": 199634
+},
+"nasi02.lzma": {
+"struct_open": 2,
+"struct_close": 2,
+"head": "/*المجتبى من السنن — المؤلف (ت 303هـ) والنص في الملك العام؛ الملف: 0303Nasai.Sun",
+"len": 185868
+},
+"nasi03.lzma": {
+"struct_open": 2,
+"struct_close": 2,
+"head": "/*المجتبى من السنن — المؤلف (ت 303هـ) والنص في الملك العام؛ الملف: 0303Nasai.Sun",
+"len": 219641
+},
+"nasi04.lzma": {
+"struct_open": 2,
+"struct_close": 2,
+"head": "/*المجتبى من السنن — المؤلف (ت 303هـ) والنص في الملك العام؛ الملف: 0303Nasai.Sun",
+"len": 188117
+},
+"nasi05.lzma": {
+"struct_open": 2,
+"struct_close": 2,
+"head": "/*المجتبى من السنن — المؤلف (ت 303هـ) والنص في الملك العام؛ الملف: 0303Nasai.Sun",
+"len": 212178
+},
+"nasi06.lzma": {
+"struct_open": 2,
+"struct_close": 2,
+"head": "/*المجتبى من السنن — المؤلف (ت 303هـ) والنص في الملك العام؛ الملف: 0303Nasai.Sun",
+"len": 235203
+},
+"nasi07.lzma": {
+"struct_open": 2,
+"struct_close": 2,
+"head": "/*المجتبى من السنن — المؤلف (ت 303هـ) والنص في الملك العام؛ الملف: 0303Nasai.Sun",
+"len": 292968
+},
+"nasi08.lzma": {
+"struct_open": 2,
+"struct_close": 2,
+"head": "/*المجتبى من السنن — المؤلف (ت 303هـ) والنص في الملك العام؛ الملف: 0303Nasai.Sun",
+"len": 304592
+},
+"nasi_idx.lzma": {
+"struct_open": 10,
+"struct_close": 10,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"nasi\"]=[{\"id\": 1, \"secs\"",
+"len": 136797
+},
+"nihayatsul01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"nihayatsul1\"]=[[\"\", \"بسم الله الرحمن الرحيم وصلى ا",
+"len": 438741
+},
+"nihayatsul02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"nihayatsul2\"]=[[\"\", \"فمنهم المكذب ومنهم المصدق ، و",
+"len": 438688
+},
+"nihayatsul_idx.lzma": {
+"struct_open": 4,
+"struct_close": 4,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"nihayatsul\"]=[{\"id\": 1, ",
+"len": 30475
+},
+"nuzha01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"nuzha1\"]=[[\"مقدمة\", \"بسم الله الرحمن الرحيم\\n«وبه ",
+"len": 101981
+},
+"nuzha_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"nuzha\"]=[{\"id\": 1, \"secs",
+"len": 1460
+},
+"oja01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"oja1\"]=[[\"الطبقات الكبرى]\", \"المؤلف: أبو عبد الله ",
+"len": 653194
+},
+"oja02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"oja2\"]=[[\"ذكر عدد مغازي رسول الله صلى الله عليه وس",
+"len": 513256
+},
+"oja03.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"oja3\"]=[[\"طبقات البدريين من المهاجرين ذكر الطبقة ا",
+"len": 793293
+},
+"oja04.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"oja4\"]=[[\"الطبقة الثانية من المهاجرين والأنصار ممن",
+"len": 485171
+},
+"oja05.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"oja5\"]=[[\"الطبقة الأولى من أهل المدينة من التابعين",
+"len": 648094
+},
+"oja06.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"oja6\"]=[[\"طبقات الكوفيين تسمية من نزل الكوفة من أص",
+"len": 394429
+},
+"oja07.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"oja7\"]=[[\"تسمية من نزل البصرة من أصحاب رسول الله ص",
+"len": 513876
+},
+"oja08.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"oja8\"]=[[\"ذكر ما بايع عليه رسول الله صلى الله عليه",
+"len": 581962
+},
+"oja_idx.lzma": {
+"struct_open": 10,
+"struct_close": 10,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"oja\"]=[{\"id\": 1, \"secs\":",
+"len": 654623
+},
+"ojc01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojc\"]=[[\"بسم الله الرحمن الرحيم\", \"\"], [\"وبه نستعي",
+"len": 13133492
+},
+"ojc02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojc2\"]=[[\"\", \"المشاهد كلها مع رسول الله صلى الله ع",
+"len": 426118
+},
+"ojc03.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojc3\"]=[[\"\", \"عثمان النهدي والحسن البصري ومحمد بن ",
+"len": 412421
+},
+"ojc04.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojc4\"]=[[\"\", \"وما أفحل شعره % تعلقت ليلى وهي ذات ذ",
+"len": 507454
+},
+"ojc05.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojc5\"]=[[\"\", \"عبد الله بن وهب حدثنا ابن عياش القتب",
+"len": 440527
+},
+"ojc06.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojc6\"]=[[\"\", \"الشام في جماعة ليستفتيهم فأدركه اجله",
+"len": 378337
+},
+"ojc07.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojc7\"]=[[\"\", \"ويحيى بن أبي كثير ومنصور بن المعتمر ",
+"len": 383244
+},
+"ojc08.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojc8\"]=[[\"\", \"وعبدالرحمن بن حرملة وعبيدالله بن زحر",
+"len": 432935
+},
+"ojc09.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojc9\"]=[[\"\", \"قال أحمد وغيره ليس به بأس\\nوقال عبد ",
+"len": 417931
+},
+"ojc10.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojc10\"]=[[\"\", \"بن غالب الإمام عالم العصر ناصر الحد",
+"len": 484070
+},
+"ojc11.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojc11\"]=[[\"\", \"قال عثمان بن سعيد الدارمي قدم علي ب",
+"len": 479828
+},
+"ojc12.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojc12\"]=[[\"\", \"بسم الله الرحمن الرحيم $ 1 يحيى بن ",
+"len": 462655
+},
+"ojc13.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojc13\"]=[[\"\", \"مات سنة سبع وسبعين ومئتين وله تسعون",
+"len": 426086
+},
+"ojc14.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojc14\"]=[[\"\", \"قلت وسمع من إبراهيم بن المنذر ومحمد",
+"len": 452937
+},
+"ojc15.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojc15\"]=[[\"\", \"وقال ابن ماكولا توفي سنة إحدى عشر و",
+"len": 413794
+},
+"ojc16.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojc16\"]=[[\"\", \"أبو عبد الله الحافظ حدثني عبد الله ",
+"len": 445159
+},
+"ojc17.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojc17\"]=[[\"\", \"ألوفا\"], [\"\", \"وله شعر وأدب وفيه رف",
+"len": 465362
+},
+"ojc18.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojc18\"]=[[\"\", \"حدث عنه سهل بن بشر الإسفراييني وعلي",
+"len": 400868
+},
+"ojc19.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojc19\"]=[[\"\", \"سواهم\"], [\"\", \"وعاش ثمانيا وثمانين ",
+"len": 436592
+},
+"ojc20.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojc20\"]=[[\"\", \"وسمعتهم يثنون عليه ويصفونه بالفضل و",
+"len": 437242
+},
+"ojc21.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojc21\"]=[[\"\", \"ويلقب جده أحمد سلفة وهو الغليظ الشف",
+"len": 359056
+},
+"ojc22.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojc22\"]=[[\"\", \"صعدوا إلى سفح قاسيون وبنوا الدير ال",
+"len": 315043
+},
+"ojc23.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojc23\"]=[[\"\", \"توفي في خامس صفر سنة أربع وثلاثين و",
+"len": 297242
+},
+"ojc_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ojc\"]=[{\"id\": 1, \"secs\":",
+"len": 7646999
+},
+"ojg01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojg\"]=[[\"بسم الله الرحمن الرحيم\", \"\"], [\"الحمد لله",
+"len": 2077841
+},
+"ojg_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ojg\"]=[{\"id\": 1, \"secs\":",
+"len": 425844
+},
+"ojk01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojk\"]=[[\"...\", \"\"], [\"خطبةالمؤلف وفيها بيان الداعي",
+"len": 727927
+},
+"ojk_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ojk\"]=[{\"id\": 1, \"secs\":",
+"len": 249395
+},
+"ojl01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojl1\"]=[[\"\", \"بسم الله الرحمن الرحيم\"], [\"+ * الطه",
+"len": 725413
+},
+"ojl02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojl2\"]=[[\"+ * كتاب الزكاة\", \"عز وجل فيه حكم والدلي",
+"len": 721387
+},
+"ojl03.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojl3\"]=[[\"+ * كتاب البيوع\", \"الوجهين وهذان مفترقان",
+"len": 693046
+},
+"ojl04.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojl4\"]=[[\"+ * كتاب الشفعة\", \"سواء لأن اسم الملك يق",
+"len": 837065
+},
+"ojl05.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojl5\"]=[[\"- * ما يحرم الجمع بينه\", \"المنكوحة كانت ",
+"len": 910188
+},
+"ojl06.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojl6\"]=[[\"- * تحريم القتل من السنة\", \"( قال الشافع",
+"len": 766269
+},
+"ojl07.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojl7\"]=[[\"- * باب ما لا يقضى فيه باليمين مع الشاهد",
+"len": 1095180
+},
+"ojl08.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojl8\"]=[[\"+ * كتاب القرعة\", \"السفر كان منزلة يضيق ",
+"len": 248478
+},
+"ojl_idx.lzma": {
+"struct_open": 10,
+"struct_close": 10,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ojl\"]=[{\"id\": 1, \"secs\":",
+"len": 63918
+},
+"ojt01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojt1\"]=[[\"\", \"بسم الله الرحمن الرحيم وصلى الله على",
+"len": 203842
+},
+"ojt_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ojt\"]=[{\"id\": 1, \"secs\":",
+"len": 2708
+},
+"oju01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"oju1\"]=[[\"\", \"بسم الله الرحمن الرحيم\"], [\"\", \"الحم",
+"len": 340557
+},
+"oju_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"oju\"]=[{\"id\": 1, \"secs\":",
+"len": 3890
+},
+"ojv01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojv1\"]=[[\"[مقدمة المؤلف]\", \"بسم الله الرحمن الرحيم",
+"len": 303731
+},
+"ojv_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ojv\"]=[{\"id\": 1, \"secs\":",
+"len": 22167
+},
+"ojw01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojw1\"]=[[\"\", \"ش جزء فيه أربعون حديثا منتقاة من الج",
+"len": 15203
+},
+"ojw_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ojw\"]=[{\"id\": 1, \"secs\":",
+"len": 1214
+},
+"ojx01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ojx1\"]=[[\"\", \"هذه الرسالة الموسومة بطب النبي ? . و",
+"len": 11753
+},
+"ojx_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ojx\"]=[{\"id\": 1, \"secs\":",
+"len": 87
+},
+"okg01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"okg1\"]=[[\"\", \"بسم الله الرحمن الرحيم\\nسئل الشيخ ال",
+"len": 363194
+},
+"okg_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"okg\"]=[{\"id\": 1, \"secs\":",
+"len": 1596
+},
+"okh01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"okh1\"]=[[\"\", \"الوابل الصيب من الكلم الطيب\\nبسم الل",
+"len": 225635
+},
+"okh_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"okh\"]=[{\"id\": 1, \"secs\":",
+"len": 4327
+},
+"ola01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ola1\"]=[[\"\", \"1 - أخبرنا الشيخ أبو القاسم هبة الله",
+"len": 9030719
+},
+"ola_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ola\"]=[{\"id\": 1, \"secs\":",
+"len": 1557621
+},
+"ole01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ole1\"]=[[\"## $ 1 - كتاب الطهارات\", \"\"], [\"حدثنا بق",
+"len": 6719282
+},
+"ole_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ole\"]=[{\"id\": 1, \"secs\":",
+"len": 2819905
+},
+"olf01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olf1\"]=[[\"\",\"المجلد الأول\"],[\"AUTO مقدمات\",\"\"],[\"A",
+"len": 291665
+},
+"olf02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olf2\"]=[[\"AUTO باب ما جاء في الطاعات وثوابها\",\"فقا",
+"len": 231194
+},
+"olf03.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olf3\"]=[[\"AUTO مدخل\",\"\"],[\"AUTO ذكر البيان بأن قرا",
+"len": 265753
+},
+"olf04.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olf4\"]=[[\"AUTO ذكر الإباحة للمرء الطواف على نسائه ",
+"len": 243503
+},
+"olf05.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olf5\"]=[[\"AUTO ذكر فتح أبواب السماء عند دخول أوقات",
+"len": 280410
+},
+"olf06.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olf6\"]=[[\"AUTO ذكر الإباحة ms0824 للإمام إذا أحدث ",
+"len": 245828
+},
+"olf07.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olf7\"]=[[\"AUTO ذكر البيان بأن أفضل الأيام يوم الجم",
+"len": 229817
+},
+"olf08.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olf8\"]=[[\"AUTO ذكر الزجر عن أن يوعي المرء بعض ماله",
+"len": 279649
+},
+"olf09.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olf9\"]=[[\"ذكر نفي الحج والعمرة الذنوب والفقر عن ال",
+"len": 295068
+},
+"olf10.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olf10\"]=[[\"AUTO ذكر ما كان يعدل المصطفى صلى الله ع",
+"len": 294715
+},
+"olf11.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olf11\"]=[[\"AUTO ذكر ما يجب على المرء من مجاهدة الش",
+"len": 278857
+},
+"olf12.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olf12\"]=[[\"AUTO ذكر الإخبار عما يستحب للمرء أن لا ",
+"len": 217736
+},
+"olf13.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olf13\"]=[[\"AUTO باب ما يكره من الكلام وما لا يكره\"",
+"len": 224158
+},
+"olf14.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olf14\"]=[[\"AUTO كتاب التاريخ\",\"\"],[\"ذكر الأخبار عم",
+"len": 308440
+},
+"olf15.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olf15\"]=[[\"AUTO باب إخباره صلى الله عليه وسلم عما ",
+"len": 333992
+},
+"olf16.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olf16\"]=[[\"AUTO ذكر عائشة أم المؤمنين رضي الله عنه",
+"len": 257284
+},
+"olf_idx.lzma": {
+"struct_open": 18,
+"struct_close": 18,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"olf\"]=[{\"id\": 1, \"secs\":",
+"len": 588051
+},
+"olg01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olg1\"]=[[\"\", \"كتاب الترغيب والترهيب\\n#\\nالترغيب في",
+"len": 466519
+},
+"olg02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olg2\"]=[[\"كتاب الصدقات الترغيب في أداء الزكاة وتأك",
+"len": 566028
+},
+"olg03.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olg3\"]=[[\"كتاب البيوع وغيرها الترغيب في الاكتساب ب",
+"len": 548423
+},
+"olg04.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olg4\"]=[[\"كتاب الأدب وغيره الترغيب في الحياء وما ج",
+"len": 472174
+},
+"olg_idx.lzma": {
+"struct_open": 6,
+"struct_close": 6,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"olg\"]=[{\"id\": 1, \"secs\":",
+"len": 3031
+},
+"olm01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olm1\"]=[[\"\", \"بسم الله الرحمن الرحيم\\nالحمد لله عل",
+"len": 320109
+},
+"olm_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"olm\"]=[{\"id\": 1, \"secs\":",
+"len": 25140
+},
+"oln01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"oln1\"]=[[\"\", \"سبل السلام\"], [\"1 كتاب الطهارة\", \"ال",
+"len": 544284
+},
+"oln02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"oln2\"]=[[\"2 باب صلاة التطوع\", \"خفتهما وإنه لا يصلي",
+"len": 580374
+},
+"oln03.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"oln3\"]=[[\"1 كتاب البيوع\", \"@QE@ وأخرج بن حبان وبن ",
+"len": 683089
+},
+"oln04.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"oln4\"]=[[\"2 باب حد الزاني\", \"هذا فإن اعترفت فارجمه",
+"len": 555329
+},
+"oln_idx.lzma": {
+"struct_open": 6,
+"struct_close": 6,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"oln\"]=[{\"id\": 1, \"secs\":",
+"len": 2751
+},
+"olo01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olo1\"]=[[\"نيل الأوطار\", \"\"], [\"مقدمة الكتاب\", \"نضر",
+"len": 781137
+},
+"olo02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olo2\"]=[[\"باب قضاء الفوائت\", \"العامد لا يقضي لم ير",
+"len": 742096
+},
+"olo03.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olo3\"]=[[\"باب استحباب الصلاة إلى السترة والدنو منه",
+"len": 723835
+},
+"olo04.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olo4\"]=[[\"باب الأنواع المروية في صفتها\", \"وبن عباس",
+"len": 665091
+},
+"olo05.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olo5\"]=[[\"باب وجوب الحج والعمرة وثوابهما\", \"والأحا",
+"len": 700984
+},
+"olo06.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olo6\"]=[[\"باب ما يجوز التوكيل فيه من العقود وإيفاء",
+"len": 668934
+},
+"olo07.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olo7\"]=[[\"باب جوازه للحاجة وكراهته مع عدمها وطاعة ",
+"len": 691174
+},
+"olo08.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olo8\"]=[[\"باب قتل المرتد\", \"فقال عمر هلا حبستموه ث",
+"len": 546218
+},
+"olo09.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olo9\"]=[[\"باب ما يجوز فيه إقتناء الكلب وقتل الكلب ",
+"len": 416419
+},
+"olo_idx.lzma": {
+"struct_open": 11,
+"struct_close": 11,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"olo\"]=[{\"id\": 1, \"secs\":",
+"len": 50466
+},
+"olq01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olq\"]=[[\"بسم الله الرحمن الرحيم وبه أستعين\", \"\"], ",
+"len": 10193626
+},
+"olq_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"olq\"]=[{\"id\": 1, \"secs\":",
+"len": 2531704
+},
+"olr01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olr\"]=[[\"بسم الله الرحمن الرحيم.\", \"\"], [\"الحمد لل",
+"len": 21063333
+},
+"olr_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"olr\"]=[{\"id\": 1, \"secs\":",
+"len": 7859268
+},
+"olu01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olu1\"]=[[\"\", \"المدونة الكبرى | 1 |\"], [\"التوقيت في",
+"len": 371700
+},
+"olu02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olu2\"]=[[\"في زكاة الذهب والورق\", \"ماضية ( قال ) وق",
+"len": 419882
+},
+"olu03.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olu3\"]=[[\"الدعوة قبل القتال\", \") عن الليث بن سعد و",
+"len": 230324
+},
+"olu04.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olu4\"]=[[\"ما جاء في نكاح الشغار\", \"قال مالك فيه شي",
+"len": 341733
+},
+"olu05.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olu5\"]=[[\"الأيمان بالطلاق\", \"أبي أو أنت حر إن قدم ",
+"len": 341922
+},
+"olu06.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olu6\"]=[[\"كتاب الظهار\", \"أمي ومن قال مثل أمي فإنما",
+"len": 156848
+},
+"olu07.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olu7\"]=[[\"في الرجل يقول للعبد إن اشتريتك فأنت حر ث",
+"len": 225119
+},
+"olu08.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olu8\"]=[[\"في اليمين بالتدبير\", \"قال سحنون فإن أحب ",
+"len": 235581
+},
+"olu09.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olu9\"]=[[\"في تسليف السلع بعضها في بعض\", \"كبارها في",
+"len": 254193
+},
+"olu10.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olu10\"]=[[\"بيع الخيار\", \"كان الخيار للبائع أو للمش",
+"len": 292089
+},
+"olu11.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olu11\"]=[[\"ما جاء في الرجل ms1924 يشتري العبد أو غ",
+"len": 299085
+},
+"olu12.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olu12\"]=[[\"العمل في المساقاة\", \"سمعان عن عثمان بن ",
+"len": 230457
+},
+"olu13.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olu13\"]=[[\"في شهادة الأجير\", \"ولا الخصم ولا دافع ا",
+"len": 213872
+},
+"olu14.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olu14\"]=[[\"فيمن ارتهن رهنا فلم يقبضه حتى قام الغرم",
+"len": 367887
+},
+"olu15.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olu15\"]=[[\"في الرجل يوصى بعتق عبد من عبيده فيموتون",
+"len": 301230
+},
+"olu16.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"olu16\"]=[[\"الحدود في الزنى والقذف\", \"يتزوج المرأة ",
+"len": 402367
+},
+"olu_idx.lzma": {
+"struct_open": 18,
+"struct_close": 18,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"olu\"]=[{\"id\": 1, \"secs\":",
+"len": 134356
+},
+"omd01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omd1\"]=[[\"\", \"كتاب المغني\"], [\"مقدمة\", \"( قال الإم",
+"len": 1050662
+},
+"omd02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omd2\"]=[[\"باب الإمامة صلاة الجماعة\", \"3 فصل وتنعقد",
+"len": 863054
+},
+"omd03.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omd3\"]=[[\"كتاب الصيام\", \"فصل والصوم المشروع هو الإ",
+"len": 675078
+},
+"omd04.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omd4\"]=[[\"كتاب البيوع\", \"ففيه روايتان إحداهما يصح ",
+"len": 883230
+},
+"omd05.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omd5\"]=[[\"كتاب الشركة\", \"حله ولهذا قال عمر بن الخط",
+"len": 928570
+},
+"omd06.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omd6\"]=[[\"كتاب اللقطة\", \"وكذلك ولاية مال الأيتام\"]",
+"len": 775533
+},
+"omd07.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omd7\"]=[[\"كتاب النكاح\", \"ولنا إن الله تعالى حين أم",
+"len": 988744
+},
+"omd08.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omd8\"]=[[\"كتاب الظهار\", \"كافرا حرا أو عبدا\\nقال أب",
+"len": 926873
+},
+"omd09.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omd9\"]=[[\"كتاب قتال أهل البغي\", \"قول الفقهاء من أص",
+"len": 957124
+},
+"omd10.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omd10\"]=[[\"مسألة قال أبو القاسم رحمه الله ( ومن وج",
+"len": 958489
+},
+"omd_idx.lzma": {
+"struct_open": 12,
+"struct_close": 12,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"omd\"]=[{\"id\": 1, \"secs\":",
+"len": 131398
+},
+"ome01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ome1\"]=[[\"روضة الطالبين وعمدة المفتين للنووي\", \"كت",
+"len": 469783
+},
+"ome02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ome2\"]=[[\"كتاب صلاة الجمعة\", \"فعلى المذهب يسر بالق",
+"len": 472584
+},
+"ome03.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ome3\"]=[[\"فصل ينقسم الناس في الحج إلى من يصح له ال",
+"len": 662277
+},
+"ome04.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ome4\"]=[[\"كتاب السلم\", \"باطل وكذا إن أحضره و سلمه ",
+"len": 514296
+},
+"ome05.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ome5\"]=[[\"كتاب الغصب\", \"الأول في الموجب للضمان وال",
+"len": 508159
+},
+"ome06.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ome6\"]=[[\"فصل أسباب التوريث أربعة قرابة ونكاح وولا",
+"len": 453741
+},
+"ome07.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ome7\"]=[[\"الباب الأول في خصائص رسول الله\", \"وفي صح",
+"len": 479950
+},
+"ome08.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ome8\"]=[[\"كتاب الطلاق\", \"أحدهما إيقاعه في الحيض إذ",
+"len": 525024
+},
+"ome09.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ome9\"]=[[\"كتاب الرضاع\", \"كالنسب فكفى فيه الإحتمال\\",
+"len": 444489
+},
+"ome10.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ome10\"]=[[\"كتاب دعوى الدم\", \"الدعوى بواحد من جماعة",
+"len": 467803
+},
+"ome11.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ome11\"]=[[\"فصل في مسائل منثورة تتعلق بالمناضلة وال",
+"len": 366396
+},
+"ome12.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"ome12\"]=[[\"كتاب الدعوى والبينات\", \"بينة أو كان يرج",
+"len": 367807
+},
+"ome_idx.lzma": {
+"struct_open": 14,
+"struct_close": 14,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"ome\"]=[{\"id\": 1, \"secs\":",
+"len": 267977
+},
+"omh01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omh1\"]=[[\"خطبة المؤلف وموضوع الكتاب]\", \"بسم الله ا",
+"len": 646180
+},
+"omh02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omh2\"]=[[\"مسألة الصلاة قسمان فرض وتطوع]\", \"فإن قال",
+"len": 487965
+},
+"omh03.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omh3\"]=[[\"الأعمال المستحبة في الصلاة وليست فرضا]\",",
+"len": 565927
+},
+"omh04.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omh4\"]=[[\"مسألة على من تجب الزكاة]\", \"قال الله عز ",
+"len": 617538
+},
+"omh05.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omh5\"]=[[\"كتاب الحج]\", \"وبما رويناه عن معاوية بن إ",
+"len": 641237
+},
+"omh06.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omh6\"]=[[\"مسألة الأضحية سنة حسنة]\", \"ومن طريق أحمد",
+"len": 736466
+},
+"omh07.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omh7\"]=[[\"مسألة الإجارة ليست بيعا]\", \"ولا يختلفون ",
+"len": 894488
+},
+"omh08.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omh8\"]=[[\"مسألة الشفعة واجبة في كل جزء بيع مشاعا]\"",
+"len": 792074
+},
+"omh09.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omh9\"]=[[\"كتاب النكاح]\", \"سعد بن أبي وقاص يقول: «أ",
+"len": 691148
+},
+"omh10.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omh10\"]=[[\"مسألة المتعة فرض على كل مطلق]\", \"ومن عج",
+"len": 391801
+},
+"omh11.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omh11\"]=[[\"اعتراض في قتل الذمي المسلم\", \"بطلت ذمته",
+"len": 531017
+},
+"omh12.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omh12\"]=[[\"مسألة الحدود في غير النفس والأعضاء سبعة",
+"len": 669729
+},
+"omh_idx.lzma": {
+"struct_open": 14,
+"struct_close": 14,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"omh\"]=[{\"id\": 1, \"secs\":",
+"len": 97081
+},
+"omi01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omi1\"]=[[\"\", \"المجموع للنووي = كتاب الطهارة =\\nقال",
+"len": 704195
+},
+"omi02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omi2\"]=[[\"فصل\", \"زيد بن أسلم ، تقديرها : إذا قمتم ",
+"len": 1009744
+},
+"omi03.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omi3\"]=[[\"فصل في أشياء أنكرت على الغزالي رحمه الله",
+"len": 815681
+},
+"omi04.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omi4\"]=[[\"فصل في مسائل تتعلق بصفة الصلاة وإقبال عل",
+"len": 934910
+},
+"omi05.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omi5\"]=[[\"فصل\", \"الشافعي وجمهور الأصحاب على أنها س",
+"len": 810989
+},
+"omi06.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omi6\"]=[[\"فصل : فيما يحل ويحرم من الحلي ، فالذهب أ",
+"len": 940246
+},
+"omi07.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omi7\"]=[[\"فصل في مسائل من مذاهب العلماء في الفطرة\"",
+"len": 729803
+},
+"omi08.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omi8\"]=[[\"فصل في الاستئجار للحج\", \"ومسلم أيضا بمعن",
+"len": 730616
+},
+"omi09.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omi9\"]=[[\"فصل : في مسائل من مذاهب العلماء في الإحص",
+"len": 711876
+},
+"omi_idx.lzma": {
+"struct_open": 11,
+"struct_close": 11,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"omi\"]=[{\"id\": 1, \"secs\":",
+"len": 2601
+},
+"omm01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omm1\"]=[[\"مقدمه]\", \"بسم الله الرحمن الرحيم قال الش",
+"len": 599311
+},
+"omm02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omm2\"]=[[\"ذكر أهل الصفة\", \"الأمر فيكم حتى تفتح لكم",
+"len": 575841
+},
+"omm03.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omm3\"]=[[\"فمن الطبقة الاولى من التابعين\", \"قال ثنا",
+"len": 556029
+},
+"omm04.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omm4\"]=[[\"فمن الطبقة الاولى من التابعين\", \"حدثنا أ",
+"len": 578368
+},
+"omm05.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omm5\"]=[[\"فمن الطبقة الاولى من التابعين\", \"من قول ",
+"len": 582742
+},
+"omm06.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omm6\"]=[[\"فمن الطبقة الاولى من التابعين\", \"وأقدامه",
+"len": 584568
+},
+"omm07.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omm7\"]=[[\"فمن الطبقة الاولى من التابعين\", \"إخوتك أ",
+"len": 603485
+},
+"omm08.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omm8\"]=[[\"فمن الطبقة الاولى من التابعين\", \"شيء\\nحد",
+"len": 591268
+},
+"omm09.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omm9\"]=[[\"فمن الطبقة الاولى من التابعين\", \"أصحاب ا",
+"len": 601785
+},
+"omm10.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"omm10\"]=[[\"فمن الطبقة الاولى من التابعين\", \"عن الش",
+"len": 584820
+},
+"omm_idx.lzma": {
+"struct_open": 12,
+"struct_close": 12,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"omm\"]=[{\"id\": 1, \"secs\":",
+"len": 679
+},
+"osndn01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"osndn1\"]=[[\"\",\"﻿######OpenITI#\"],[\"[سنن النسائي]\",",
+"len": 188342
+},
+"osndn02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"osndn2\"]=[[\"[سنن النسائي]\",\"باب البيعة على الصلوات",
+"len": 171357
+},
+"osndn03.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"osndn3\"]=[[\"[سنن النسائي]\",\"فضل الصلاة في المسجد ا",
+"len": 210632
+},
+"osndn04.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"osndn4\"]=[[\"[سنن النسائي]\",\"كتاب التطبيق باب التطب",
+"len": 181779
+},
+"osndn05.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"osndn5\"]=[[\"[سنن النسائي]\",\"القبر وفتنة المحيا وال",
+"len": 198640
+},
+"osndn06.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"osndn6\"]=[[\"[سنن النسائي]\",\"قال الوتر ركعة من آخر ",
+"len": 228291
+},
+"osndn07.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"osndn7\"]=[[\"[سنن النسائي]\",\"خرج مهاجرا في سبيلك فق",
+"len": 280330
+},
+"osndn08.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"osndn8\"]=[[\"[سنن النسائي]\",\"أمر رجلا بصيام ثلاث عش",
+"len": 291692
+},
+"osndn09.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"osndn9\"]=[[\"[سنن النسائي]\",\"وسلم يخطب وهو يقول الس",
+"len": 3469
+},
+"osndn10.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"osndn10\"]=[[\"[سنن النسائي]\",\"يجتمع شح وإيمان في قل",
+"len": 2945
+},
+"osndn11.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"osndn11\"]=[[\"[سنن النسائي]\",\"الأحوص عن عبد الله قا",
+"len": 2099
+},
+"osndn12.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"osndn12\"]=[[\"[سنن النسائي]\",\"قال قال رسول الله صلى",
+"len": 1554
+},
+"osndn13.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"osndn13\"]=[[\"[سنن النسائي]\",\"باب 4144 - أخبرنا هار",
+"len": 2183
+},
+"osndn14.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"osndn14\"]=[[\"[سنن النسائي]\",\"وبينكما شيء الزيادة ف",
+"len": 1861
+},
+"osndn15.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"osndn15\"]=[[\"[سنن النسائي]\",\"وهو مؤمن ولا يقتل وهو",
+"len": 1114
+},
+"osndn16.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"osndn16\"]=[[\"[سنن النسائي]\",\"صلى الله عليه وسلم قا",
+"len": 1660
+},
+"osndn17.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"osndn17\"]=[[\"[سنن النسائي]\",\"حرمت كل مسكر 5620 - أ",
+"len": 1101
+},
+"osndn_idx.lzma": {
+"struct_open": 19,
+"struct_close": 19,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"osndn\"]=[{\"id\": 1, \"secs",
+"len": 4620
+},
+"oumd01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"oumd\"]=[[\"بسم الله الرحمن الرحيم\", \"\"], [\"الحمد لل",
+"len": 25090940
+},
+"oumd_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"oumd\"]=[{\"id\": 1, \"secs\"",
+"len": 3659161
+},
+"qurt01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"qurt1\"]=[[\"\", \"<\\n> مقدمة <\\n> بسم الله الرحمن الر",
+"len": 688423
+},
+"qurt02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"qurt2\"]=[[\"البقرة : ( 75 ) أفتطمعون أن يؤمنوا . . ",
+"len": 647111
+},
+"qurt03.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"qurt3\"]=[[\"البقرة : ( 203 ) واذكروا الله في . . . ",
+"len": 662399
+},
+"qurt04.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"qurt4\"]=[[\"آل عمران : ( 1 ) الم\", \"قائمة بنفسها فت",
+"len": 475840
+},
+"qurt05.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"qurt5\"]=[[\"النساء : ( 1 ) يا أيها الناس . . . . .\"",
+"len": 642973
+},
+"qurt06.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"qurt6\"]=[[\"النساء : ( 148 ) لا يحب الله . . . . .\"",
+"len": 653888
+},
+"qurt07.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"qurt7\"]=[[\"الأنعام : ( 59 ) وعنده مفاتح الغيب . . ",
+"len": 564021
+},
+"qurt08.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"qurt8\"]=[[\"الأنفال : ( 41 ) واعلموا أنما غنمتم . .",
+"len": 549589
+},
+"qurt09.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"qurt9\"]=[[\"يونس : ( 109 ) واتبع ما يوحى . . . . .\"",
+"len": 542583
+},
+"qurt10.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"qurt10\"]=[[\"الحجر : ( 2 ) ربما يود الذين . . . . .",
+"len": 603130
+},
+"qurt11.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"qurt11\"]=[[\"الكهف : ( 51 ) ما أشهدتهم خلق . . . . ",
+"len": 524507
+},
+"qurt12.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"qurt12\"]=[[\"الأنبياء : ( 110 ) إنه يعلم الجهر . . ",
+"len": 467918
+},
+"qurt13.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"qurt13\"]=[[\"الفرقان : ( 1 ) تبارك الذي نزل . . . .",
+"len": 523965
+},
+"qurt14.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"qurt14\"]=[[\"العنكبوت : ( 69 ) والذين جاهدوا فينا .",
+"len": 522313
+},
+"qurt15.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"qurt15\"]=[[\"فاطر : ( 45 ) ولو يؤاخذ الله . . . . .",
+"len": 537947
+},
+"qurt16.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"qurt16\"]=[[\"الشورى : ( 1 ) حم\", \"القشيري وفي قراءة",
+"len": 493332
+},
+"qurt17.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"qurt17\"]=[[\"ق : ( 1 ) ق والقرآن المجيد\", \"لأن الكس",
+"len": 429716
+},
+"qurt18.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"qurt18\"]=[[\"الحشر : ( 2 ) هو الذي أخرج . . . . .\",",
+"len": 443156
+},
+"qurt19.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"qurt19\"]=[[\"الجن : ( 1 ) قل أوحي إلي . . . . .\", \"",
+"len": 417326
+},
+"qurt20.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"qurt20\"]=[[\"الطارق : ( 1 ) والسماء والطارق\", \"يطرق",
+"len": 358562
+},
+"qurt_idx.lzma": {
+"struct_open": 22,
+"struct_close": 22,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"qurt\"]=[{\"id\": 1, \"secs\"",
+"len": 142847
+},
+"riyad01.lzma": {
+"struct_open": 2,
+"struct_close": 2,
+"head": "/*رياض الصالحين — الإمام النووي (ت 676هـ) — المتن ملك عام — نسخة موثقة المصدر ١ ",
+"len": 790828
+},
+"riyad_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"riyad\"]=[{\"id\": 1, \"secs",
+"len": 31521
+},
+"rwdat01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"rwdat1\"]=[[\"\", \"كتاب روضة الناظر وجنة المناظر القس",
+"len": 370065
+},
+"rwdat_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"rwdat\"]=[{\"id\": 1, \"secs",
+"len": 7115
+},
+"sadi01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"sadi1\"]=[[\"\", \"﻿######OpenITI#\"], [\"1 - سورة الفات",
+"len": 2973650
+},
+"sadi_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"sadi\"]=[{\"id\": 1, \"secs\"",
+"len": 23204
+},
+"shamjk01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"shamjk1\"]=[[\"\", \"الشمائل المحمدية والخصائل المصطفو",
+"len": 120064
+},
+"shamjk_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"shamjk\"]=[{\"id\": 1, \"sec",
+"len": 4012
+},
+"shifa01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"shifa1\"]=[[\"بسم الله الرحمن الرحيم\", \"\"], [\"الحمد ",
+"len": 948876
+},
+"shifa_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"shifa\"]=[{\"id\": 1, \"secs",
+"len": 534318
+},
+"tabt01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tabt1\"]=[[\"\", \"* 1 * | بسم الله الرحمن الرحيم\\n[ و",
+"len": 1224988
+},
+"tabt02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tabt2\"]=[[\"البقرة : ( 142 ) سيقول السفهاء من . . .",
+"len": 1273189
+},
+"tabt03.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tabt3\"]=[[\"البقرة : ( 253 ) تلك الرسل فضلنا . . . ",
+"len": 690667
+},
+"tabt04.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tabt4\"]=[[\"آل عمران : ( 93 ) كل الطعام كان . . . .",
+"len": 645748
+},
+"tabt05.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tabt5\"]=[[\"النساء : ( 24 ) والمحصنات من النساء . .",
+"len": 659037
+},
+"tabt06.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tabt6\"]=[[\"النساء : ( 148 ) لا يحب الله . . . . .\"",
+"len": 638540
+},
+"tabt07.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tabt7\"]=[[\"المائدة : ( 82 ) لتجدن أشد الناس . . . ",
+"len": 613171
+},
+"tabt08.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tabt8\"]=[[\"الأنعام : ( 111 ) ولو أننا نزلنا . . . ",
+"len": 455811
+},
+"tabt09.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tabt9\"]=[[\"الأعراف : ( 89 ) قد افترينا على . . . .",
+"len": 469804
+},
+"tabt10.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tabt10\"]=[[\"الأنفال : ( 41 ) واعلموا أنما غنمتم . ",
+"len": 411349
+},
+"tabt11.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tabt11\"]=[[\"التوبة : ( 94 ) يعتذرون إليكم إذا . . ",
+"len": 363856
+},
+"tabt12.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tabt12\"]=[[\"هود : ( 6 ) وما من دابة . . . . .\", \"و",
+"len": 426252
+},
+"tabt13.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tabt13\"]=[[\"يوسف : ( 53 ) وما أبرئ نفسي . . . . .\"",
+"len": 458514
+},
+"tabt14.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tabt14\"]=[[\"الحجر : ( 2 ) ربما يود الذين . . . . .",
+"len": 357720
+},
+"tabt15.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tabt15\"]=[[\"الإسراء : ( 1 ) سبحان الذي أسرى . . . ",
+"len": 546117
+},
+"tabt16.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tabt16\"]=[[\"الكهف : ( 79 ) أما السفينة فكانت . . .",
+"len": 419695
+},
+"tabt17.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tabt17\"]=[[\"الأنبياء : ( 1 ) اقترب للناس حسابهم . ",
+"len": 392688
+},
+"tabt18.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tabt18\"]=[[\"المؤمنون : ( 1 - 3 ) قد أفلح المؤمنون\"",
+"len": 368178
+},
+"tabt19.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tabt19\"]=[[\"الفرقان : ( 22 ) يوم يرون الملائكة . .",
+"len": 306052
+},
+"tabt20.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tabt20\"]=[[\"النمل : ( 57 - 58 ) فأنجيناه وأهله إلا",
+"len": 280618
+},
+"tabt21.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tabt21\"]=[[\"العنكبوت : ( 46 ) ولا تجادلوا أهل . . ",
+"len": 288653
+},
+"tabt22.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tabt22\"]=[[\"الأحزاب : ( 31 ) ومن يقنت منكن . . . .",
+"len": 292998
+},
+"tabt23.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tabt23\"]=[[\"يس : ( 28 - 29 ) وما أنزلنا على . . . ",
+"len": 372600
+},
+"tabt24.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tabt24\"]=[[\"الزمر : ( 30 - 32 ) إنك ميت وإنهم . . ",
+"len": 236947
+},
+"tabt25.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tabt25\"]=[[\"فصلت : ( 47 ) إليه يرد علم . . . . .\",",
+"len": 286961
+},
+"tabt26.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tabt26\"]=[[\"الأحقاف : ( 1 - 3 ) حم\", \"< <\"], [\"الأ",
+"len": 386673
+},
+"tabt27.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tabt27\"]=[[\"الذاريات : ( 33 - 35 ) لنرسل عليهم حجا",
+"len": 414084
+},
+"tabt28.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tabt28\"]=[[\"المجادلة : ( 1 ) قد سمع الله . . . . .",
+"len": 324994
+},
+"tabt29.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tabt29\"]=[[\"الملك : ( 1 - 2 ) تبارك الذي بيده . . ",
+"len": 402296
+},
+"tabt30.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tabt30\"]=[[\"النبأ : ( 1 - 5 ) عم يتساءلون\", \"الحار",
+"len": 581155
+},
+"tabt_idx.lzma": {
+"struct_open": 32,
+"struct_close": 32,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"tabt\"]=[{\"id\": 1, \"secs\"",
+"len": 186793
+},
+"tadrib01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tadrib1\"]=[[\"تدريب الراوي للسيوطي\", \"مقدمة\"], [\"بس",
+"len": 341659
+},
+"tadrib02.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tadrib2\"]=[[\"\", \"فيه وفي الفاسق أيضا قال جماعة من ",
+"len": 476393
+},
+"tadrib_idx.lzma": {
+"struct_open": 4,
+"struct_close": 4,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"tadrib\"]=[{\"id\": 1, \"sec",
+"len": 3378
+},
+"tm14001.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tm1401\"]=[[\"\", \"بسم الله الرحمن الرحيم\"], [\"\", \"قا",
+"len": 137342
+},
+"tm14002.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tm1402\"]=[[\"238\", \"علي وعائشة قال وحديث علي بن أبي",
+"len": 201460
+},
+"tm14003.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tm1403\"]=[[\"617\", \"عشرة آلاف قال وعبد الله بن منير",
+"len": 393278
+},
+"tm14004.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tm1404\"]=[[\"1386\", \"\"], [\"1387\", \"حدثنا أحمد بن سع",
+"len": 562089
+},
+"tm14005.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"tm1405\"]=[[\"2607\", \"روايته عن معمر\"], [\"( 2 باب ما",
+"len": 654114
+},
+"tm140_idx.lzma": {
+"struct_open": 7,
+"struct_close": 7,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"tm140\"]=[{\"id\": 1, \"secs",
+"len": 123293
+},
+"usul01.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"usul1\"]=[[\"| 1 ( ثلاثة الأصول )\", \"\"], [\"| تأليف ش",
+"len": 14390
+},
+"usul_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"usul\"]=[{\"id\": 1, \"secs\"",
+"len": 263
+},
+"x01901.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"x0191\"]=[[\"مقدمة المؤلف]\", \"بسم الله الرحمن الرحيم",
+"len": 471572
+},
+"x01902.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"x0192\"]=[[\"الحديث الثالث والعشرون الطهور شطر الإيم",
+"len": 541871
+},
+"x019_idx.lzma": {
+"struct_open": 4,
+"struct_close": 4,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"x019\"]=[{\"id\": 1, \"secs\"",
+"len": 3569
+},
+"x02201.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"x0221\"]=[[\"باب التحضيض على طاعة الله عز وجل\", \"\"],",
+"len": 612123
+},
+"x02202.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"x0222\"]=[[\"ما رواه نعيم بن حماد في نسخته زائدا على",
+"len": 130570
+},
+"x022_idx.lzma": {
+"struct_open": 4,
+"struct_close": 4,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"x022\"]=[{\"id\": 1, \"secs\"",
+"len": 25133
+},
+"x03601.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"x0361\"]=[[\"المجلد الأول\", \"\"], [\"مقدمة\", \"بسم الله",
+"len": 373433
+},
+"x03602.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"x0362\"]=[[\"النوع السادس والثلاثون: في معرفة غريبه\"",
+"len": 286214
+},
+"x03603.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"x0363\"]=[[\"النوع الثالث والأربعون: في المحكم والمت",
+"len": 374551
+},
+"x03604.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"x0364\"]=[[\"النوع الرابع والستون: في إعجاز القرآن\",",
+"len": 294603
+},
+"x036_idx.lzma": {
+"struct_open": 6,
+"struct_close": 6,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"x036\"]=[{\"id\": 1, \"secs\"",
+"len": 4262
+},
+"x03701.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"x0371\"]=[[\"\", \"الكتاب: البرهان في علوم القرآن\\nالم",
+"len": 461646
+},
+"x03702.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"x0372\"]=[[\"النوع الثاني والثلاثون: معرفة أحكامه\", ",
+"len": 466569
+},
+"x03703.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"x0373\"]=[[\"تابع النوع السادس والأربعون\", \"وقوله تع",
+"len": 441732
+},
+"x03704.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"x0374\"]=[[\"تابع النوع السادس والأربعون\", \"وقوله: {",
+"len": 390361
+},
+"x037_idx.lzma": {
+"struct_open": 6,
+"struct_close": 6,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"x037\"]=[{\"id\": 1, \"secs\"",
+"len": 3121
+},
+"x03901.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"x0391\"]=[[\"مقدمة المحقق\", \"بسم الله الرحمن الرحيم ",
+"len": 1263796
+},
+"x039_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"x039\"]=[{\"id\": 1, \"secs\"",
+"len": 17579
+},
+"x05701.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"x0571\"]=[[\"\", \"الكتاب: العقيدة الواسطية: اعتقاد ال",
+"len": 40246
+},
+"x057_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"x057\"]=[{\"id\": 1, \"secs\"",
+"len": 5893
+},
+"x05801.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"x0581\"]=[[\"باب ذكر البيان من خبر النبي صلى الله عل",
+"len": 229559
+},
+"x05802.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"x0582\"]=[[\"باب ذكر البيان أن الله عز وجل ينظر إليه",
+"len": 248864
+},
+"x058_idx.lzma": {
+"struct_open": 4,
+"struct_close": 4,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"x058\"]=[{\"id\": 1, \"secs\"",
+"len": 22320
+},
+"x05901.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"x0591\"]=[[\"مقدمة\", \"الأسماء والصفات للبيهقي بسم ال",
+"len": 385648
+},
+"x05902.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"x0592\"]=[[\"مقدمة\", \"أبي عاصم \"], [\"مسألة 458\", \"45",
+"len": 383599
+},
+"x05903.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"x0593\"]=[[\"مقدمة\", \"918 - فأما الحديث الذي أخبرنا ",
+"len": 87275
+},
+"x059_idx.lzma": {
+"struct_open": 5,
+"struct_close": 5,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"x059\"]=[{\"id\": 1, \"secs\"",
+"len": 77527
+},
+"x06001.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"x0601\"]=[[\"\", \"الشريعة للآجري بسم الله الرحمن الرح",
+"len": 1042733
+},
+"x06002.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"x0602\"]=[[\"باب تفريع معرفة الإيمان والإسلام وشرائع",
+"len": 49780
+},
+"x06003.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"x0603\"]=[[\"652 -\", \"حدثنا أبو عبد الله محمد بن مخل",
+"len": 53671
+},
+"x06004.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"x0604\"]=[[\"1049 -\", \"حدثنا موسى بن محمد بن هارون ب",
+"len": 79413
+},
+"x06005.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"x0605\"]=[[\"1602 -\", \"حدثنا أبو حفص عمر بن أيوب الس",
+"len": 69950
+},
+"x060_idx.lzma": {
+"struct_open": 7,
+"struct_close": 7,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"x060\"]=[{\"id\": 1, \"secs\"",
+"len": 101751
+},
+"x06201.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"x0621\"]=[[\"وجوب الإيمان بكل ما جاء في القرآن أو صح",
+"len": 20089
+},
+"x062_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"x062\"]=[{\"id\": 1, \"secs\"",
+"len": 770
+},
+"x08501.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"x0851\"]=[[\"بسم الله الرحمن الرحيم\", \"أحمد الله أول",
+"len": 1138418
+},
+"x08502.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"x0852\"]=[[\"كتاب آداب الأكل وهو الكتاب الأول من ربع",
+"len": 1189628
+},
+"x08503.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"x0853\"]=[[\"كتاب شرح عجائب القلب\", \"الفاسقون فمعرفة",
+"len": 1234738
+},
+"x08504.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"x0854\"]=[[\"كتاب التوبة وهو الكتاب الأول من ربع الم",
+"len": 1622336
+},
+"x085_idx.lzma": {
+"struct_open": 6,
+"struct_close": 6,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"x085\"]=[{\"id\": 1, \"secs\"",
+"len": 21494
+},
+"x10401.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"x1041\"]=[[\"مقدمة المؤلف\", \"بسم الله الرحمن الرحيم ",
+"len": 595647
+},
+"x104_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"x104\"]=[{\"id\": 1, \"secs\"",
+"len": 20427
+},
+"z00401.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"z0041\"]=[[\"بسم الله الرحمن الرحيم\", \"#\"], [\"مقدمة ",
+"len": 983516
+},
+"z00402.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"z0042\"]=[[\"1 ( 19 كتاب البيوع )\", \"هو يسار بن عبد ",
+"len": 1006139
+},
+"z00403.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"z0043\"]=[[\"1 ( 29 كتاب الهجرة )\", \"صحيح الإسناد ول",
+"len": 1100091
+},
+"z00404.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"z0044\"]=[[\"1 ( 328 تسمية أزواج رسول الله صلى الله ",
+"len": 986118
+},
+"z004_idx.lzma": {
+"struct_open": 6,
+"struct_close": 6,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"z004\"]=[{\"id\": 1, \"secs\"",
+"len": 32608
+},
+"z04801.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"z0481\"]=[[\"بدائع الصنائع ( ( ( بسم ) ) )\", \"كتاب ا",
+"len": 1165992
+},
+"z04802.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"z0482\"]=[[\"كتاب الزكاة\", \"جهنم فيكوى بها جنبه وجبه",
+"len": 1206987
+},
+"z04803.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"z0483\"]=[[\"كتاب الأيمان\", \"التحصيل في المرغوب وذلك",
+"len": 891000
+},
+"z04804.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"z0484\"]=[[\"فصل أما الأول فالأصل أن كل من يحرم بسبب",
+"len": 799895
+},
+"z04805.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"z0485\"]=[[\"فصل وأما جوازه\", \"ويجوز استحسانا لإجماع",
+"len": 1116849
+},
+"z04806.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"z0486\"]=[[\"كتاب الكفالة\", \"يكفلوني بما يقول والحمي",
+"len": 1027243
+},
+"z04807.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"z0487\"]=[[\"كتاب آداب القاضي\", \"\"], [\"فصل وأما بيان",
+"len": 1415942
+},
+"z048_idx.lzma": {
+"struct_open": 9,
+"struct_close": 9,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"z048\"]=[{\"id\": 1, \"secs\"",
+"len": 30186
+},
+"z15001.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"z1501\"]=[[\"بسم الله الرحمن الرحيم رب أعن بفضلك\", \"",
+"len": 308789
+},
+"z150_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"z150\"]=[{\"id\": 1, \"secs\"",
+"len": 89152
+},
+"z15301.lzma": {
+"struct_open": 1,
+"struct_close": 1,
+"head": "DB.oi=window.DB.oi||{};DB.oi[\"z1531\"]=[[\"صفة الصفوة\", \"\"], [\"| المقدمة\", \"\"], [\"",
+"len": 1694841
+},
+"z153_idx.lzma": {
+"struct_open": 3,
+"struct_close": 3,
+"head": "window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx[\"z153\"]=[{\"id\": 1, \"secs\"",
+"len": 585195
+}
+}
