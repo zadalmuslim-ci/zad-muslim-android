@@ -154,6 +154,35 @@ class ScreenPressCensusTest {
         pressAll("HOME", scroll = true, assertSomething = true)
     }
 
+    // ------------------------------------------------------------------ الورد
+
+    /**
+     * «ورد القراءة». الشاشة بتبني صفوفها من `Store.resume`، وفاضي في الـJVM يعني صفر صفوف
+     * وصفر زراير. فبنزرع ٣ مواضع **قبل** التركيب، ونشيلها بعد القياس: القياس على شاشة فيها محتوى،
+     * مش على شاشة فاضية رقمها صفر.
+     * الصفوف بتوصل بـ`Nav.go("mushaf", page)`، والبصمة فيها `Nav.target` هي اللي بتحكم.
+     */
+    @Test fun wirdScreenCensus() {
+        Store.resume.clear()
+        Store.resume[1] = 1
+        Store.resume[2] = 255
+        Store.resume[18] = 10
+        println("WIRD_SEEDED " + Store.resume.size)
+        try {
+            rule.setContent {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    MaterialTheme(colorScheme = Theme22Material.scheme(Theme22Material.active())) {
+                        Box(Modifier.fillMaxSize()) { WirdScreen() }
+                    }
+                }
+            }
+            rule.waitForIdle()
+            pressAll("WIRD", scroll = true, assertSomething = true)
+        } finally {
+            Store.resume.clear()
+        }
+    }
+
     // ------------------------------------------------------------------ المكتبة
 
     @Test fun libraryScreenCensus() {
