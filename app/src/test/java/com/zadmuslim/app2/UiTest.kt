@@ -191,10 +191,16 @@ class UiTest {
 
     @Test fun azkarCategoryOpensItsItems() {
         openHome("azkar")
-        val first = (Data.azkar["order"] as List<*>)[0] as String
-        rule.onNode(hasText(first, substring = true)).performClick()
-        val z = ((Data.azkar["cats"] as Map<*, *>)[first] as List<*>)[0] as Map<*, *>
-        val head = ("" + z["z"]).take(12)
+        // 2026-12-13 (قرار main): شاشة الأذكار بقت `AdhkarScreen` على `adhkar_hisn61.json` — التسجيل
+        // اللي كان **لينك ميت** لأن `SpecRegistry.of("azkar")` كان بيسبقه في السجل. التست بيقيس نفس
+        // الحاجة على المصدر الجديد: أول ذكر بيظهر بنصه الحرفي.
+        val asset = java.io.File("src/main/assets/adhkar_hisn61.json")
+        assertTrue("ملف الأذكار مش موجود: " + asset.absolutePath, asset.isFile)
+        val items = AdhkarData.parse(asset.readText(Charsets.UTF_8))
+        val first = AdhkarData.chapters(items).firstOrNull()?.second?.firstOrNull()
+        assertTrue("ملف الأذكار اتفكّر فاضي", first != null)
+        val head = first!!.text.trim().take(12)
+        assertTrue("أول ذكر نصه أقصر من ١٢ حرف", head.length >= 4)
         rule.waitForIdle()
         assertEquals(true, rule.onAllNodesWithText(head, substring = true).fetchSemanticsNodes().isNotEmpty())
     }

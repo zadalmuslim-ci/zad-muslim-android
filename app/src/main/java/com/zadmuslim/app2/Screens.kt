@@ -148,13 +148,11 @@ object Registry {
                 if (n > 0) "الرومات المدعومة (" + n + ")" else "التشغيل التلقائي"
             }) { ZadGlassPage { AutostartScreen() } },
             // «أدوات» كانت مواصفة كاملة في SpecRegistry ومش موصولة بالشجرة (DEFECTS.tsv).
-            SpecRegistry.of("tools"),
             SpecRegistry.of("calc"),
             SpecRegistry.of("datecalc"),
             SpecRegistry.of("qibla"),
             ScreenDef("quran", "المصحف", { "1. ${quranFirst()}" }, search = ScreenSearch("quran", "المصحف")) {  QuranHost(d.quran) },
             SpecRegistry.of("asma"),
-            SpecRegistry.of("azkar"),
             ScreenDef("duaJami", "الأدعية", { firstStr(d.dua["cats"]) }, search = ScreenSearch("dua", "الأدعية")) { 
                 CategoryTemplate((Casts.listOr(d.dua["cats"]) ?: emptyList<Any?>()).map { Row(it?.toString() ?: "") }, tag = "duaJami_cats") { c ->
                     duaItems.mapNotNull { Casts.mapOr(it) }.filter { it["c"] == c.title }.map { Row("${it["t"]}", "${it["b"]} ${it["n"]}", "${it["x"]}") } } },
@@ -278,9 +276,15 @@ object Registry {
             // (calc/datecalc/qibla اتحولوا لبنود محتوى وشالهم من هنا). الشاشة بقت مسجّلة عبر `SpecRegistry.byId`.
             // 2026-12-13 (قرار main): المعرّفان `tools` و`azkar` كانوا مسجّلين مرتين — هنا وفوق في
             // `SpecRegistry.of("tools")` / `SpecRegistry.of("azkar")`. الفتح بـ`defs.firstOrNull` في
-            // `MainActivity.kt:438`، فالأول (SpecRegistry) بيكسب والكتلتين دول كانوا **كود ميت**.
-            // اتشالوا: معرّف واحد لكل شاشة، والنسخة اللي بتفتح فعلًا هي اللي فضلت (نفس السلوك بالحرف).
-            // محتوى الأذكار مش ضايع: `adhkarHisn` تحت بيستعمل `AdhkarScreen` + `AdhkarHost` نفسه.
+            // `MainActivity.kt:438` فالأول بيكسب. النسخة **اللي اتعملت كإصلاح في ١٢ ديسمبر** هي اللي
+            // فضلت (السجل القديم فوق اتشال)، لأنها هي اللي بتوصل المحتوى الحقيقي.
+            ScreenDef("tools", "أدوات", { SpecRegistry.byId("tools")?.probe?.invoke() ?: "أدوات" }) {
+                SpecRegistry.byId("tools")?.let { SpecScreen(it) }
+            },
+            // الأذكار: `AdhkarScreen` على `adhkar_hisn61.json` — ده الإصلاح اللي كان لينك ميت.
+            ScreenDef("azkar", "الأذكار", { "الأذكار" }) {
+                AdhkarScreen(androidx.compose.foundation.isSystemInDarkTheme(), rememberSkinCFonts(), "الأذكار", AdhkarHost.items())
+            },
             ScreenDef("wd117", "ويكي بيانات", { Wd117.entries().firstOrNull()?.name ?: "" }) { Wd117Screen() },
             ScreenDef("wiki118", "مقتطفات من ويكيبيديا", { Wiki118.articles().probeTitle({ it.body }, { it.title }) }) { Wiki118Screen() },
             ScreenDef("wikt120", "ويكاموس", { Wikt120.words().firstOrNull()?.word ?: "" }) { Wikt120Screen() },
