@@ -7,8 +7,11 @@ name: CI
 # مفيش أي سر في الريبو ولا في اللوج، ومفيش أي وسيلة دفع ولا spending limit مطلوبة.
 
 on:
+  # 2026-12-12: كان `branches: [main]` بس. إحنا بنشتغل على فروع (ui-v3-wip · ui-v3-v2 · cleanup2/de03d5d)
+  # من غير PR، فـ287 ملف تست في app/src/test عمرهم ما اشتغلوا على الكود ده، وكل «أخضر» اتقال عن فرع
+  # مش بيتقاس. الفرع اللي مش بيتقاس فرع أعمى: بقى كل الفروع.
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
   workflow_dispatch:
 
@@ -111,15 +114,21 @@ jobs:
 
       # The Robolectric suite reads the shipped assets (quran.js, the content packs, fonts).
       # Without them the run fails for a missing-input reason, not a code reason, so it is skipped with a notice.
+      # 2026-12-12: الأصول موجودة في الريبو، فغيابها بقى عيب في الشيك-أوت مش سبب نتخطّى التستات.
+      # قبل كده كان بيكتب notice ويعدّي الرن أخضر من غير ما يقيس حاجة.
       - name: Check that app/src/main/assets is in the repo
         id: assets
         run: |
           if [ -f app/src/main/assets/quran.js ] && [ -f app/src/main/assets/fatawa_plain.pack ]; then
             echo "present=true" >> "$GITHUB_OUTPUT"
           else
-            echo "present=false" >> "$GITHUB_OUTPUT"
-            echo "::notice title=assets not in repo::app/src/main/assets is missing from this repository. :app:testDebugUnitTest needs it; skipping rather than reporting a false red."
+            echo "::error title=assets missing::app/src/main/assets is missing from this checkout; the suite cannot be measured. Red, not skipped."
+            exit 1
           fi
+
+      # ممنوع استثناء تستات: رن بيستثني نمط بيبان أخضر وهو مش قايسه.
+      - name: No excluded tests
+        run: python3 tools/ci_guard_exclude.py
 
       # 2026-12-11: تستات الجهاز ما بتترجمش في :app:testDebugUnitTest، فخطأ فيها كان بيوقّف
       # المصفوفة عند البناء بعد ٣ دقايق من غير ما حد يشوف السطر. الخطوة دي بتصرّفها وبتطبع e: بالحرف.
@@ -147,15 +156,17 @@ jobs:
 
       - name: Unit tests (app, Robolectric)
         if: steps.assets.outputs.present == 'true'
-        # 2026-12-12 (قرار المالك): الخطوة دي قعدت ٥٠+ دقيقة متعلّقة على run 48890752247 والـjob
-        # كله مسموح له ١٥٠ دقيقة، فالانتظار كان بلا فايدة. ٢٠ دقيقة سقف للخطوة: الفشل السريع أنفع،
-        # وسقف الـjob (١٥٠) بيفضل زي ما هو. ده سقف وقت مش سقف نتيجة — مفيش عتبة نجاح اتغيّرت.
-        timeout-minutes: 20
+        # 2026-12-12: السقف كان ٢٠ دقيقة، ولما الخطوة بتتقتل بالوقت التستات اللي ما بدأتش مالهاش نتيجة
+        # والرن كان بيقفل بصمت. بقى ٦٠ دقيقة، وأي تست ما بدأش بيتحسب أحمر في ci_summary (NEVER_STARTED).
+        timeout-minutes: 60
         run: gradle :app:testDebugUnitTest --no-daemon --stacktrace --max-workers=2
 
       - name: Summarize the run (counts + first 10 failures)
         if: always() && steps.assets.outputs.present == 'true'
-        run: python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest --unmeasured app/build/test-out/unmeasured.txt
+        run: |
+          python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest \
+            --unmeasured app/build/test-out/unmeasured.txt \
+            --expected-from app/src/test
 
       - name: Upload test reports
         if: always() && steps.assets.outputs.present == 'true'
