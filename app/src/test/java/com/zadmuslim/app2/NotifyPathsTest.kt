@@ -36,6 +36,7 @@ class NotifyPathsTest {
         App.forget(); App.boot(ctx())
         PrayerSettings.forget(); PrayerSettings.save(ctx(), PrayerSettings.DEFAULT)
         NotifySilence.forget()
+        AlarmScheduler.forceInexactForTest = false
         shadowOf(RuntimeEnvironment.getApplication()).denyPermissions(NotificationGate.PERMISSION)
     }
 
@@ -120,4 +121,62 @@ class NotifyPathsTest {
         )
         assertTrue("البث سجّل المسار عشان المستخدم يشوفه", NotifySilence.last.contains(NotifyPaths.PRE_ADHAN))
     }
+
+    /** القياس الموحّد من البث: صفر إشعارات + PERMISSION_DENIED + المسار مسجَّل. */
+    private fun assertReceiverSilenced(path: String, action: String, before: () -> Unit = {}) {
+        before()
+        assertEquals("قبل: مفيش إشعارات", 0, nm().size())
+        AlarmReceiver().onReceive(ctx(), Intent(action))
+        assertEquals("صفر إشعارات من البث على " + path, 0, nm().size())
+        assertEquals(
+            "الحالة من البث = PERMISSION_DENIED على " + path,
+            PrayerAlarms.NotifyState.PERMISSION_DENIED,
+            PrayerAlarms.notifyState(ctx()),
+        )
+        assertTrue("البث سجّل المسار: " + path, NotifySilence.last.contains(path))
+    }
+
+    /** الأذان على المسار الدقيق من البث الحقيقي. */
+    @Test fun adhanThroughTheReceiverIsSilencedAndReported() =
+        assertReceiverSilenced(NotifyPaths.ADHAN, PrayerAlarms.actionFor("fajr"))
+
+    /** الأذان على المسار البديل (المنبّه الدقيق مرفوض) من البث الحقيقي. */
+    @Test fun adhanFallbackThroughTheReceiverIsSilencedAndReported() =
+        assertReceiverSilenced(NotifyPaths.ADHAN_FALLBACK, PrayerAlarms.actionFor("fajr")) {
+            AlarmScheduler.forceInexactForTest = true
+        }
+
+    /** الإقامة من البث الحقيقي. */
+    @Test fun iqamaThroughTheReceiverIsSilencedAndReported() =
+        assertReceiverSilenced(NotifyPaths.IQAMA, IqamaAlarms.actionFor("fajr"))
+
+    /** تذكير الجمعة من البث الحقيقي. */
+    @Test fun fridayThroughTheReceiverIsSilencedAndReported() =
+        assertReceiverSilenced(NotifyPaths.FRIDAY, FridayScheduler.ACTION_FRIDAY)
+
+    /** المؤقّت من البث الحقيقي (بمؤقّت مسلَّح فعلًا). */
+    @Test fun clockThroughTheReceiverIsSilencedAndReported() =
+        assertReceiverSilenced(NotifyPaths.TIMER, ClockAlarms.ACTION) {
+            ClockAlarms.armTimer(ctx(), System.currentTimeMillis(), 60)
+        }
+
+    /**
+     * المنبّه من البث الحقيقي. **الوقت بيتحسب وقت التشغيل** (دلوقتي + ٦٠ دقيقة) مش وقت ثابت:
+     * وقت ثابت بيخلّي التست يفشل يوم في السنة (لما اللحظة تعدّي بين التسليح والبث)، وتست بيفشل
+     * أحيانًا أسوأ من مفيش تست — اللي بيعيد تشغيله بيشك في نفسه مش في التست.
+     */
+    @Test fun alarmThroughTheReceiverIsSilencedAndReported() =
+        assertReceiverSilenced(NotifyPaths.ALARM, ClockAlarms.ACTION) {
+            val now = System.currentTimeMillis()
+            val at = java.util.Calendar.getInstance().apply {
+                timeInMillis = now
+                add(java.util.Calendar.MINUTE, 60)
+            }
+            ClockAlarms.armAlarm(
+                ctx(), now,
+                at.get(java.util.Calendar.HOUR_OF_DAY),
+                at.get(java.util.Calendar.MINUTE),
+            )
+            assertEquals("المسلَّح نوعه منبّه", ClockAlarms.KIND_ALARM, ClockAlarms.saved(ctx())?.kind)
+        }
 }
