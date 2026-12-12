@@ -489,7 +489,7 @@ tasks.withType<Test>().configureEach {
     // legitimately absent, recorded by name in <zad.out>/unmeasured.txt by Unmeasured.kt) is counted and listed,
     // never counted as PASS.
     val outDirName = providers.systemProperty("zad.out").orNull ?: "build/test-out"
-    var skippedTests = 0
+    var skippedTests = 0L   // TestResult.skippedTestCount is Long; Int here is a type error at configuration time
     afterSuite(KotlinClosure2<TestDescriptor, TestResult, Unit>({ d, r ->
         if (d.parent == null) {
             val o = File(outDirName)
@@ -505,7 +505,7 @@ tasks.withType<Test>().configureEach {
     /* 2026-12-12: الرمي من جوه `afterSuite` كان بيقتل توليد تقارير XML (Gradle ما بيكتبهمش لما الـtask يقع من
        مستمع)، فـ`ci_summary` طبع أصفار في رن فيه ٢٥٣٧ تست — يعني الفشل ضيّع الدليل. الرمي هنا بعد التقارير. */
     doLast {
-        if (skippedTests > 0) throw GradleException("$skippedTests test(s) were skipped; a skip is not allowed (use assertTrue or Unmeasured.gate)")
+        if (skippedTests > 0L) throw GradleException("$skippedTests test(s) were skipped; a skip is not allowed (use assertTrue or Unmeasured.gate)")
     }
     // 2026-12-11: فلتر Gradle الافتراضي بيدخل *Test/*Tests/*TestCase بس. كلاسين حقيقيين اسمهم غير كده
     // (ContentCycleSuite = ٧٥ تست · UiTestFast = ٢٨) كانوا بره التشغيل خالص وعددهم لسه بيتحسب في الإجمالي.
