@@ -46,6 +46,6 @@ fun genDefs(skip: Set<String>): List<ScreenDef> =
             )
         } else {
             val route = LegacyRoutes.destinations[g.id]
-            if (route != null) RoutedLegacyScreen(g.id, route, g.probe) else ContentScreen(g.id)
+            if (route != null) LegacyForward(g.id, route, g.probe) else ContentScreen(g.id)
         }
     } }

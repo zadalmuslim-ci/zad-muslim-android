@@ -46,6 +46,18 @@ fun RoutedLegacyScreen(id: String, destination: String, title: String = id) {
 }
 
 /**
+ * 2026-12-13 (جرد الميزات): المدخل القديم بيفتح **الشاشة الحقيقية على طول**، مش صفحة تحويل بزرار
+ * «افتح القسم». الخمسين اسم في [LegacyRoutes.destinations] كانوا كلهم بيقفوا على صفحة تحويل.
+ * لو الهدف نفسه مدخل قديم (حلقة) أو مش مسجّل، بنرجع لصفحة التحويل — قفزة واحدة بس، مفيش استدعاء لا نهائي.
+ */
+@Composable
+fun LegacyForward(id: String, destination: String, title: String = id) {
+    val target = remember(destination) { Registry.byId(destination) }
+    val loop = destination == id || LegacyRoutes.destinations.containsKey(destination)
+    if (target == null || loop) RoutedLegacyScreen(id, destination, title) else target.content()
+}
+
+/**
  * عدّاد السبحة كدالة نقية: لا واجهة ولا حالة، فالتست بيقيسه على JVM عادي.
  * نفس القواعد اللي كانت جوّه الأزرار: الزيادة ما تعديش Int.MAX_VALUE، والتراجع ما ينزلش تحت الصفر.
  */

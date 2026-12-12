@@ -38,6 +38,15 @@ fun HonorBoardScreen(tag: String = "honor") {
             style = ZadStyle(ZadIdentity.Role.HEADLINE, d),
             modifier = Modifier.padding(bottom = dpx(ZadIdentity.space(2))).testTag(tag + "_title"),
         )
+        // 2026-12-13 (توصيل): «سجلي وإنجازاتي» و«أرشيف الصدقة الجارية» كانوا بيتخزنوا ومحدش بيقراهم.
+        // اللوحة هي مكانهم الطبيعي: هي اللي بتقيس صاحبها.
+        val streak = remember { UserDataDigest.streak("salahLog", UserDataDigest.todayEpochDay(ctx)) }
+        val sadaqa = remember { UserDataDigest.count("sadaqa") }
+        Text(
+            "سلسلة تسجيل: " + ar(streak) + " يوم · صدقات مسجّلة: " + ar(sadaqa),
+            style = ZadStyle(ZadIdentity.Role.CAPTION, d),
+            modifier = Modifier.padding(bottom = dpx(ZadIdentity.space(2))).testTag(tag + "_digest"),
+        )
         if (HonorBoard.leader(rows) == null) {
             Text(
                 "مفيش أي يوم مسجَّل لسه — سجّل عملك في «خزنة الأعمال»، واللوحة هتترتب لوحدها.",

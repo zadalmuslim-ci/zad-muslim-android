@@ -305,6 +305,8 @@ class MainActivity : ComponentActivity() {
         // 2026-12-10: بقى معالج واحد بس في `SelfHeal` — بيسجّل، بيكتب أثر على القرص، وبيسلّم لـ`CrashGuard`.
         // قبل كده كان فيه اتنين متسلسلين (واحد هنا وواحد تحت)، فكل عطل كان بيتسجل مرتين وماكانش بيسيب أثر.
         SelfHeal.install(this)
+        // عدّاد التقطيع: بيشوف كل إطار على كل شاشة، مش بس اللي عدّى ٣٠٠ مللي.
+        PerfJank.attach(this)
         // A fresh activity starts at home: a navigation target left in the process-wide Nav must not reopen a screen
         // from a previous session (the tests caught it as a home that would not scroll). Rotation keeps its target.
         if (savedInstanceState == null) Nav.target = null
@@ -469,7 +471,7 @@ fun App(quran: List<Surah>) {
                     val endPad = if (navShape.endRail) Modifier.padding(end = navRailReserve()) else Modifier
                     Column(Modifier.fillMaxSize().then(endPad)) {
                         ZadNavTop(navShape, null, onPick = { Nav.go(it, 1) }, onHome = { open = null; Nav.target = null })
-                        LaunchedEffect(Unit) { withFrameNanos { }; NavPerf.firstFrame() }
+                        LaunchedEffect(Unit) { PerfJank.screen("home"); withFrameNanos { }; NavPerf.firstFrame() }
                         FaultLine()
                         ContentNotReadyLine { Nav.target = "selfcheck" }
                         // بند M4: الرئيسية بقت شاشة مستقلة (HomeScreen.kt) بنفس خلفية السمة وزجاجها وأيقوناتها،
@@ -507,6 +509,7 @@ fun App(quran: List<Surah>) {
                 LaunchedEffect(target) {
                     withFrameNanos { }
                     Perf.record("open:" + target.id, (System.nanoTime() - t0) / 1_000_000)
+                    PerfJank.screen(target.id)
                     NavPerf.firstFrame()
                 }
                 // كل شاشة مفتوحة بتترسم جوه الـhost الموحّد: خلفية السمة + طبقة الزجاج (بلا blur في القارئات) + حركة الدخول.
@@ -780,6 +783,27 @@ fun Prayer() {
                     )
                 }
             }
+        }
+
+        // 2026-12-13 (توصيل — الموجة ١): «متابعة صلوات اليوم» كانت بتخزن ومحدش بيقراها.
+        // الشاشة اللي المستخدم بيشوف فيها المواقيت هي نفسها اللي بتقرا سجله، والضغط يفتح السجل.
+        val trackedToday = UserDataDigest.today("tracker", ctx)
+        Row(
+            Modifier.fillMaxWidth()
+                .padding(top = v2space(2))
+                .clip(V2.Shape.card())
+                .background(v.card)
+                .border(hair, v.cardEdge, V2.Shape.card())
+                .zadClickable { Nav.go("tracker", 1) }
+                .padding(horizontal = v2space(2), vertical = v2space(2))
+                .testTag("digest_tracker_open"),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            V2Type("صلوات النهاردة المسجّلة", V2.Role.LABEL, v.ink3)
+            Spacer(Modifier.weight(1f))
+            V2Type(ar(trackedToday), V2.Role.H2, v.gold, tag = "digest_tracker")
+            Spacer(Modifier.width(v2space(1)))
+            V2Type("سجّل", V2.Role.CAPTION, v.ink3)
         }
 
         // بلوك الأذان: كان تحته فراغ. بيوري الحالة الحقيقية (الصلوات المفعّلة والإشعارات) وبيفتح الإعدادات.

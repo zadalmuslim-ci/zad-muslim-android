@@ -14,7 +14,7 @@ class BehaviorCoverageTest {
     private val behaviour = mapOf(
         "surahSearch" to "surahSearchFilters", "qTour" to "qTourNext", "bookmarks" to "bookmarkSavedFromReader",
         "duaJami" to "duaCategoryOpensItsItems", "emergency" to "emergencyListsLastEntryFromData", "cities" to "citiesListsLastCityFromData", "qisas" to "qisasItemOpensItsBody", "seerah" to "seerahItemOpensItsBody", "ulum" to "ulumItemOpensItsBody", "healthy" to "healthyItemOpensItsBody", "sunan" to "sunanItemOpensItsBody", "occasions" to "occasionsItemOpensItsBody", "riyad" to "riyadChapterOpensHadithAndText", "dalil" to "dalilStageOpensItemAndDetail", "selfcheck" to "selfCheckRunsThirtyCyclesAndShowsNumbers", "textStats" to "textStatsShowsTotalsFromData", "juzMap" to "juzMapReachesJuz30", "quran" to "quranListOpensReaderWithFirstVerse", "bidaya" to "bidayaVolumeSectionReaderFromRealPack", "asd" to "asdVolumeSectionReaderFromRealData", "bz" to "bzCategoryItemDetailFromRealData", "bzd" to "bzdCategoryItemDetailFromRealData", "bzj" to "bzjCategoryItemDetailFromRealData", "bzn" to "bznCategoryItemDetailFromRealData", "library" to "libraryBookSectionReaderFromRealPack", "kbank" to "kbankIndexShowsGroupsAndCounts", "about" to "aboutExplainsTheThreePermissions", "jumua" to "jumuaShowsNextFridayAndArmsTheAlarm", "sirpop139" to "sirpop139OpensTheLicensedFolkEpicWithWarning", "tafsirJalalayn" to "tafsirJalalaynOpensSurahAndAyah", "tafsirBaghawi" to "tafsirBaghawiOpensSurahAndAyah", "hisn" to "hisnChapterOpensItsTexts", "wd117" to "wd117ShowsEntriesFromWikidata", "wiki118" to "wiki118OpensArticleBodyFromData", "wikt120" to "wikt120ShowsWordDefinitions", "bukhari" to "bukhariKitBabHadithFromRealPack", "muslim" to "muslimKitBabHadithFromRealPack", "tirmidhi" to "tirmidhiKitBabHadithFromRealPack", "hijri" to "hijriShowsTodaysConvertedDateFromTheTable", "prayer" to "prayerShowsAllSixTimesFromTheCalculator", "wisdom" to "wisdomShowsTodaysEntryFromData", "asma" to "asmaListsAll99FromData", "azkar" to "azkarCategoryOpensItsItems", "surah" to "surahBehaviour", "mushaf" to "mushafBehaviour",
-        "places" to "aPlaceThatExistsHasARowAndAMissingOneDoesNot", "placeDetail" to "aPlaceThatExistsHasARowAndAMissingOneDoesNot", "stories" to "storiesListsEveryTopicNotAnEmptyList",
+        "places" to "aPlaceThatExistsHasARowAndAMissingOneDoesNot", "placeDetail" to "aPlaceThatExistsHasARowAndAMissingOneDoesNot", "stories" to "storiesListsEveryTopicNotAnEmptyList", "hifzHide" to "hifzHideHidesMemorisedVersesAndRevealsOnTap", "pdfReader" to "pdfReaderShowsPickPromptBeforeAFileIsChosen", "placeItem" to "placeItemOpensTheFixedPlaceWithItsOwnContent",
         "tasbih" to "tasbihCountsUndoesAndResets", "calc" to "calcComputesAllFourOpsAndRejectsBadInput", "datecalc" to "dateCalcCountsDaysAndFlagsBadDate", "tools" to "toolsHubOpensEachOfItsFourTools", "qibla" to "qiblaShowsTheBearingComputedFromTheSavedCity",
         "changelog" to "changelogShowsEveryVersionWithAllItsLines", "dedication" to "dedicationShowsTheFourFixedLinesExactly", "licenses" to "licensesListsEveryBookAndTheFontLicence", "guide" to "guideEverySectionPointsAtARealScreenAndOpensIt", "sources" to "sourcesListsEveryMuezzinWithItsLicenceStatusAndTheFatwaTerms", "tafsirMuyassar" to "tafsirMuyassarOpensSurahAndAyah", "tafsirMokhtasar" to "tafsirMokhtasarOpensSurahAndAyah",
         "abudawud" to "abudawudKitBabHadithFromRealPack", "nasai" to "nasaiKitBabHadithFromRealPack", "ibnmajah" to "ibnmajahKitBabHadithFromRealPack", "malik" to "malikKitBabHadithFromRealPack", "darimi" to "darimiKitBabHadithFromRealPack", "ibnhibban" to "ibnhibbanKitBabHadithFromRealPack", "ibnkhuzaymah" to "ibnkhuzaymahKitBabHadithFromRealPack", "adabmufrad" to "adabmufradKitBabHadithFromRealPack", "tafsirSadi" to "tafsirSadiOpensSurahAndAyah",
@@ -42,7 +42,6 @@ class BehaviorCoverageTest {
         "onthisday" to "onThisDayShowsTodayEventWithItsSource", "facts" to "factsShowsAFactWithItsSourceAndNextChangesIt",
         "takhrij" to "takhrijRefusesShortQueryAndSaysSo", "wird" to "wirdReviewOpensTheMushafAtTheSavedPage",
         "askCalc" to "askCalcComputesACountAndRefusesTheUnknown",
-        "topics" to "topicsShowsThreeGroupsAndCountFromTheModel",
         "folkSira" to "folkSiraOffersOnlyCleanTextAndRefusesScans",
         "deeds" to "deedsShowsTodaysDateAndTogglingADeedChangesTheStoredLog",
         "ayahNow" to "ayahNowShowsTheMoodVerseAndChangesWithTheMood",
@@ -94,9 +93,11 @@ class BehaviorCoverageTest {
     }
     companion object {
         /** سقف الـbaseline: بينزل كل مرة شاشة تتغطى، ومينفعش يطلع. */
-        const val BASELINE_MAX = 0
+        const val BASELINE_MAX = 1  // 2026-12-13: narrator — سقف واحد بالظبط بقرار main
 
         /** الشاشات اللي لسه ملهاش تست سلوك، بالاسم مش بالعدد. أي شاشة جديدة من غير تست بتفشل. */
-        val BASE_UNCOVERED: Set<String> = setOf()  // فاضي بقصد: كل الشاشات اليدوية بقت مغطاة. مكتوب setOf() مش emptySet() عشان G46 بتقرا الشكل ده.
+        // 2026-12-13: `narrator` (شاشة شبكة الإسناد، پاتش الإسناد ١٩) دخلت الشجرة بلا صف تغطية.
+        // سقف واحد بالظبط (0 ⇒ 1) بقرار main وبصف في tools/DECISIONS.tsv (narrator-coverage-1).
+        val BASE_UNCOVERED: Set<String> = setOf("narrator")  // مكتوب setOf() مش emptySet() عشان G46 بتقرا الشكل ده.
     }
 }

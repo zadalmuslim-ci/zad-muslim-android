@@ -145,6 +145,9 @@ jobs:
           # الحل الجذري: السكربت كله في ملف واحد tools/emulator_measure.sh وبيتشغل في شل واحد.
           script: |
             bash tools/emulator_measure.sh
+            # قياس الإطارات وزمن فتح الشاشات: نفس المحاكي المقلوع والـAPK المثبّت، بلا أي كود جديد.
+            mkdir -p perf-results && printf 'commit=%s\ndevice=%s api=%s\n' "$GITHUB_SHA" "$(adb shell getprop ro.product.model | tr -d '\r')" "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" > perf-results/BUILD_INFO.txt
+            APP_ID=com.zadmuslim.app2 ITERATIONS=5 OUT_DIR=perf-results bash tools/perf_device.sh
 
       # الطبقة الثامنة: ٥ سيناريوهات كسر على محاكي حقيقي. الأداة بتطبع سطر FAULT_MEASURED
       # لكل سيناريو، والفشل بيطلّع detected=0 مسمّى (مش سطر ناقص بيبان كأنه عدّى).
@@ -227,6 +230,7 @@ jobs:
         with:
           name: emulator-measurements
           path: |
+            perf-results/
             start.txt
             meminfo-home.txt
             meminfo-mushaf.txt

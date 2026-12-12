@@ -51,6 +51,18 @@ fun JumuaScreen() {
             },
             style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("jumua_mode")
         )
+        // 2026-12-13 (توصيل): «صلة الرحم وتذكير الجمعة» كان بيتخزن ومحدش بيقراه.
+        // شاشة الجمعة هي مكانه الطبيعي: تذكير أسبوعي واحد، والقراءة من الدفتر نفسه.
+        val silatTotal = remember { UserDataDigest.count("silat") }
+        val silatWeek = remember { UserDataDigest.sinceDays("silat", 7, UserDataDigest.todayEpochDay(ctx)) }
+        val silatLast = remember { UserDataDigest.last("silat") }
+        Text(
+            if (silatTotal == 0) "دفتر صلة الرحم فاضي — سجّل أول تواصل من «صلة الرحم وتذكير الجمعة»."
+            else "صلة الرحم: تواصلت مع " + ar(silatWeek) + " من " + ar(silatTotal) + " خلال ٧ أيام" +
+                (silatLast?.let { " · آخر: " + it.title } ?: ""),
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.padding(top = Pad.s12).testTag("jumua_silat"),
+        )
         Text(
             "سنن الجمعة وأحاديثها تُقرأ من كتب الحديث المشحونة داخل التطبيق (البخاري · مسلم · أبو داود)، ولا يُكتب نص حديث من الذاكرة.",
             style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = Pad.s12)

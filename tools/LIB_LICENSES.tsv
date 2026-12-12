@@ -1,0 +1,25 @@
+# سجل تراخيص المكتبات — كل تبعية في البناء لازم يكون لها سطر هنا.
+# الأعمدة: group:artifact	version	license	source	permissions_added	shipped_in_apk	verified_from
+#   version = النسخة المعلنة في ملف البناء، أو "BOM <نسخة البوم>" لو البوم هو اللي بيحددها.
+#   permissions_added = الصلاحيات اللي المكتبة بتضيفها في المانيفست. "none" معناها مفيش.
+#   shipped_in_apk = y لو بتدخل الـAPK اللي بيتسلّم، n لو تست/بنشمارك بس.
+#   verified_from = منين اتأكدت الرخصة (رابط الـPOM أو ملف الرخصة في المستودع). مش من الذاكرة.
+#
+# البوابة: tools/gate_lib_licenses.py — بتفشل لو تبعية في أي build.gradle.kts مش موجودة هنا،
+# أو لو سطر فيها صلاحيات غير "none" ومش مذكور سببه.
+androidx.compose.material3:material3	BOM 2024.09.00	Apache-2.0	Google Maven	none	y	https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3/1.3.0/material3-1.3.0.pom
+androidx.compose.ui:ui	BOM 2024.09.00	Apache-2.0	Google Maven	none	y	https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui/1.7.0/ui-1.7.0.pom
+androidx.activity:activity-compose	1.9.2	Apache-2.0	Google Maven	none	y	https://dl.google.com/dl/android/maven2/androidx/activity/activity-compose/1.9.2/activity-compose-1.9.2.pom
+org.tukaani:xz	1.9	Public Domain	Maven Central	none	y	https://repo1.maven.org/maven2/org/tukaani/xz/1.9/xz-1.9.pom
+androidx.metrics:metrics-performance	1.0.0	Apache-2.0	Google Maven	none	y	https://dl.google.com/dl/android/maven2/androidx/metrics/metrics-performance/1.0.0/metrics-performance-1.0.0.pom
+junit:junit	4.13.2	EPL-1.0	Maven Central	none	n	https://repo1.maven.org/maven2/junit/junit/4.13.2/junit-4.13.2.pom
+org.robolectric:robolectric	4.13	MIT	Maven Central	none	n	https://repo1.maven.org/maven2/org/robolectric/robolectric/4.13/robolectric-4.13.pom
+io.github.takahirom.roborazzi:roborazzi	1.81.0	Apache-2.0	Maven Central	none	n	https://repo1.maven.org/maven2/io/github/takahirom/roborazzi/roborazzi/1.81.0/roborazzi-1.81.0.pom
+io.github.takahirom.roborazzi:roborazzi-compose	1.81.0	Apache-2.0	Maven Central	none	n	https://repo1.maven.org/maven2/io/github/takahirom/roborazzi/roborazzi-compose/1.81.0/roborazzi-compose-1.81.0.pom
+androidx.compose.ui:ui-test-junit4	BOM 2024.09.00	Apache-2.0	Google Maven	none	n	https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui-test-junit4/1.7.0/ui-test-junit4-1.7.0.pom
+androidx.test.ext:junit	1.2.1	Apache-2.0	Google Maven	none	n	https://dl.google.com/dl/android/maven2/androidx/test/ext/junit/1.2.1/junit-1.2.1.pom
+androidx.test:runner	1.6.2	Apache-2.0	Google Maven	none	n	https://dl.google.com/dl/android/maven2/androidx/test/runner/1.6.2/runner-1.6.2.pom
+androidx.compose:compose-bom	2024.09.00	Apache-2.0	Google Maven	none	n	https://dl.google.com/dl/android/maven2/androidx/compose/compose-bom/2024.09.00/compose-bom-2024.09.00.pom
+androidx.compose.ui:ui-test-manifest	BOM 2024.09.00	Apache-2.0	Google Maven	none	n	https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui-test-manifest/1.7.0/ui-test-manifest-1.7.0.pom
+androidx.benchmark:benchmark-macro-junit4	1.5.0	Apache-2.0	Google Maven	none	n	https://dl.google.com/dl/android/maven2/androidx/benchmark/benchmark-macro-junit4/1.5.0/benchmark-macro-junit4-1.5.0.pom
+androidx.test.uiautomator:uiautomator	2.3.0	Apache-2.0	Google Maven	none	n	https://dl.google.com/dl/android/maven2/androidx/test/uiautomator/uiautomator/2.3.0/uiautomator-2.3.0.pom

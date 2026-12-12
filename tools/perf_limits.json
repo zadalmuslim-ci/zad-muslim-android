@@ -19,5 +19,14 @@
     "startup_ms_max": "null — بيتقاس على جهاز: tools/perf_device.sh (am start -W). مش مقيس لحد دلوقتي.",
     "mushaf_ms_max": "null — بيتقاس على جهاز مع الحزمة المستوردة. مش مقيس لحد دلوقتي.",
     "heap_peak_mb_max": "null — بيتقاس على جهاز: dumpsys meminfo. مش مقيس لحد دلوقتي."
+  },
+  "slow_op_ms": 16,
+  "targets": {
+    "_note": "أهداف محمد الملزمة — مش قياسات. القياس بيتكتب في jvm/device؛ الـnull يفضل null لحد ما يتقاس.",
+    "frame_ms_max": 16.7,
+    "over_32ms_max": 0,
+    "startup_ms_max": 2000,
+    "mushaf_ms_max": 1000,
+    "transition_ms_max": 300
   }
 }

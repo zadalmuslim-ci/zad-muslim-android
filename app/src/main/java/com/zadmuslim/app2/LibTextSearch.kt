@@ -61,7 +61,10 @@ fun LibTextSearchPane(lib: OiLib, oiIndexJs: String, tag: String, state: LibSear
         // 2026-12-12: البحث جوّه المكتبة كان بيعمل مسح على الجهاز بمحرك تاني، فكان ممكن نفس السؤال
         // يرجّع نتيجتين مختلفتين في «بحث شامل» وفي المكتبة. دلوقتي بيقرا من نفس الفهرس المشحون،
         // والمسح القديم بيفضل بديل لما الفهرس مش جاهز (search بترجّع null).
-        val fast = CorpusSearchIndex.search(query, limit = 40)
+        // 2026-12-13: الاستعلام ده كان على الـmain. الرقم المسجّل في الكود (MainActivity.kt:331-335
+        // عند 1a16918): ١٩٠ مللي أول استعلام و٣٧-٣٨ مللي بعد التسخين — يعني إطارين ضايعين مع كل
+        // حرف. المسار البديل تحته كان بياخد Dispatchers.Default أصلاً؛ ده نفس الشيء للمسار السريع.
+        val fast = withContext(Dispatchers.Default) { CorpusSearchIndex.search(query, limit = 40) }
         if (fast != null) {
             state.hits = fast.hits.map {
                 LibSearch.Hit(CorpusSearchIndex.hitBookName(it), CorpusSearchIndex.hitTitle(it), it.section, false, it.snippet)

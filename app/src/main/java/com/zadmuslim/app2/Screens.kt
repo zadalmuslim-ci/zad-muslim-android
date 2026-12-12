@@ -79,6 +79,16 @@ object Registry {
     /** The ids the hand-written screens own; genDefs builds the snapshot views for every other id. */
     var lastSkip: Set<String> = emptySet()
 
+    /**
+     * الشاشة بالمعرّف — للمداخل القديمة اللي بقت تفتح الشاشة الحقيقية على طول (2026-12-13).
+     * الكاش بيتبني مرة واحدة من [all] نفسه، فمفيش نسخة تانية من السجل.
+     */
+    fun byId(id: String): ScreenDef? {
+        val m = lookup ?: all().associateBy { it.id }.also { lookup = it }
+        return m[id]
+    }
+    @Volatile private var lookup: Map<String, ScreenDef>? = null
+
     /** Extra screens added at run time (used by tests to prove a failing screen does not close the app). */
     val extra = androidx.compose.runtime.mutableStateListOf<ScreenDef>()
     fun all(): List<ScreenDef> {

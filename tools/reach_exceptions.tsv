@@ -1,2 +1,3 @@
 # name	file	reason	owner	ends_when	date
 KMapLayout	app/src/main/java/com/zadmuslim/app2/SurahMapLayout.kt	محرك تخطيط شجرة السور: مبني ومتست (٣٢ مرجع تست) ومستني SurahMap.kt يناديه	وكيل الخرائط	SurahMap.kt بينادي KMapLayout.layout	2026-12-12
+BookScreen	app/src/main/java/com/zadmuslim/app2/Books.kt	قارئ «البداية والنهاية»: مبني ومتحقق على الـ٢١ ملف الأصلية (٢٠ جزءًا · ٣٬٨٦٩ قسمًا · ١١٬٥٤٦٬٦٧٠ حرفًا · صفر مدخل تالف)، وعليه ضم العنوان للقسم اللي بعده (٣٬٨٦٩ → ٣٬١٠٨ وحروف المتن متساوية)، وله تست في ScreenCoverageExtraTest. مش موصول لأن مصدره bid_index.js + الأجزاء العشرين اتحذفوا من الأصول بأمر المالك (كوميت 47133711) — والتوصيل من غيرهم بيفتح «ملف بيانات الجزء مش موجود»	وكيل الكتب	قرار محمد بإرجاع الـ٢١ ملف للشجرة، وساعتها ScreenDef("bidaya") بيفتحه	2026-12-13

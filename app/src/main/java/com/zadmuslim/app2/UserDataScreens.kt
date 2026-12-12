@@ -40,7 +40,9 @@ private fun RecordsScreen(spec: UDSpec) {
             label = { Text("أضف عنصرًا") },
             modifier = Modifier.zadFieldGlass().fillMaxWidth().testTag("ud_input_${spec.id}"),
         )
-        ZadTextButton({ if (text.isNotBlank()) { UserData.add(spec.id, UDRow(text, "", 0L)); text = "" } },
+        // 2026-12-13 (توصيل): القيد بياخد تاريخه وقت الإضافة. قبل كده كان `0L` دايمًا، فأي قراءة
+        // «النهاردة» أو «سلسلة أيام» كانت مستحيلة — البيانات كانت بتتخزن بلا زمن.
+        ZadTextButton({ if (text.isNotBlank()) { UserData.add(spec.id, UDRow(text, "", UserDataDigest.todayEpochDay())); text = "" } },
             Modifier.testTag("ud_add_${spec.id}")) { Text("أضف") }
         if (rows.isEmpty()) {
             Text("مفيش عناصر بعد — أضف أول واحد.", Modifier.testTag("ud_empty_${spec.id}"))

@@ -16,7 +16,7 @@ object Integrity {
 
     val FILES: Map<String, Pair<String, Long>> = mapOf(
         "HADITH_CODE_MAP.tsv" to Pair("baa9907c0f04436868971a854bbcc286481896e25fc292a392713c74d914c212", 1549L),
-        "LICENSES.txt" to Pair("aedfa8e95b4aaeae04cacb7873e53314552ea393b218900193b70fe6bcbbae02", 422508L),
+        "LICENSES.txt" to Pair("5a6c725fef22308a8d82f53aa785801985dc6587d4c12cdeeda92c9d28fbe242", 450048L),
         "MISSING_BOOKS.txt" to Pair("6df72d1938699163da0dc30e9ec01a5b15911884a5870b50740f02b1176e0eb9", 1912L),
         "adhan/muezzins.json" to Pair("d7a79ba74c309177e4384d4f3419e2d3ccd3318a432026d44d2ee561f841c309", 2889L),
         "adhkar_hisn61.json" to Pair("bf12fa6a56e62884ad6cfa7f2c5959c87e114fd511bf66ee43981b61532d1b0e", 33683L),
@@ -32,7 +32,7 @@ object Integrity {
         "content1.js" to Pair("099d9c1b22cb33a4891c8d8cf945e8a0bcd617f29fd2179861d00510f291c26c", 34462L),
         "content2.js" to Pair("83e817c282b9111ac8ae8a5c03d80bb4c54a4fff18846428248712660e3e5acb", 22740L),
         "content3.js" to Pair("50803d271a06635902390bfe9e9a9f44a8f014d6ca731c2627a07bfc30e22559", 37575L),
-        "content_manifest.txt" to Pair("90046ecef38c6fe31f373556d77773372db12ec42c557e76a738bcfbd81fb452", 144037L),
+        "content_manifest.txt" to Pair("7b645dc6dacf06c125ba07665fa8a0e66f8ad93e4192c1ec90562d945d5453b3", 144037L),
         "data/HADITH_LICENSE.txt" to Pair("d86686f7718c9fe81ee40111c39dfdeb812aae216143b178071cbe4a4fe9ad9a", 3814L),
         "data/content-lines.json" to Pair("921639486f230dd39a06925a9ea0a4e3c91c7fb657122b38447ba49cc0217ee1", 6534L),
         "data/dropped_empty.tsv" to Pair("68d4345a5c13138c6df2726b72761e62bfc77be05a4f2d7c7f0e0ca87c88646e", 2331L),
@@ -73,7 +73,7 @@ object Integrity {
         "mushaf_frames/d10.png" to Pair("f1969f59491ed58e0f656ac768e8da35c5cd8919403b6664822e77461c43eb8a", 146506L),
         "mushaf_pages.pack" to Pair("2a9feae29aceb1b166482660474ab79c9fb5f20e3941bf26cb34bde6af0405b8", 44495963L),
         "oem_autostart.json" to Pair("cc7121945f7fbc6e9cb44cb3dd5db5dec079ded0092e4639871594a5112523ca", 11513L),
-        "oi_books.json" to Pair("a5dc57c40a9db296709f0086c728dde8fbdc59c00479fb74f6ef917ae0cd2b17", 295861L),
+        "oi_books.json" to Pair("6c8c3f641b8f746c217824e985fb1ada3b2ab0424d92d4cf0053d720bec0e656", 318965L),
         "oi_index.js" to Pair("1a820d1a89f7a67431e9ece33cf377da54de4b15db2148e38fd9e7089d292f60", 20830257L),
         "oi_new6.manifest" to Pair("4fafc04791496934a17f175142096c88501179a4aff02da4b497c86804cdbb4c", 532L),
         "oi_new6.pack" to Pair("901e7315f3fb5587e874180316fdb1f7f356050dc800cfbd618dc0df23b96dd5", 2542145L),

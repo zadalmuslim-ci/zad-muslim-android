@@ -300,8 +300,19 @@ def tests_map(tree):
         if i >= 0 and j > i:
             for sid, fun in re.findall(r'"([A-Za-z0-9_]+)"\s+to\s+"([A-Za-z0-9_]+)"', t[i:j]):
                 mapped[sid] = fun
+    # 2026-12-13 (G79 أحمر كاذب): كان بيقرا UiTest.kt بس، وستة تستات سلوك اتنقلت لملفاتها
+    # (MonthChallengeTest · RepairWiringTest · DeedsHonorsTest · SurahMapTapsTest · TafsirListScreenTest ·
+    # MosquesScreenTest) ⇒ البوابة كانت بتقول «تست مش موجود» وهو موجود وشغّال. بقى بيقرا كل ملفات التست.
     if os.path.isfile(ui):
         present = set(re.findall(r'fun\s+([A-Za-z_]\w*)\s*\(', read(ui)))
+    for base in (os.path.join(tree.root, 'app', 'src', 'test'), os.path.join(tree.root, 'core', 'src', 'test')):
+        for dirpath, _dirs, files in os.walk(base):
+            for f in files:
+                if f.endswith('.kt'):
+                    try:
+                        present |= set(re.findall(r'fun\s+([A-Za-z_]\w*)\s*\(', read(os.path.join(dirpath, f))))
+                    except OSError:
+                        pass
     return mapped, present
 
 

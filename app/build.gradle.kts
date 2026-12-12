@@ -10,6 +10,14 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // مصدر الحزمة: ZAD_CORPUS لو موجود، وإلا مسار نسبي جوه الريبو. مفيش مسار ساندبوكس مطلق هنا، عشان البناء على CI
 // ما يعتمدش على /downloads. لو مفيش حزمة، البناء بيفشل بصوت عالي (stageCorpus/contentPack تحت) مش يبني نسخة ناقصة.
 val corpusEnv = System.getenv("ZAD_CORPUS")
+
+// عتبة «العملية البطيئة» (مللي): من tools/perf_limits.json وقت البناء، والافتراضي ١٦.
+// كانت ٣٠٠ ثابتة في Guard.kt، فأي تقطيع بين ١٧ و٣٠٠ مللي كان بيمرّ بلا أثر.
+val slowOpMs: Long = run {
+  val f = rootProject.file("tools/perf_limits.json")
+  if (!f.isFile) 16L else Regex("\"slow_op_ms\"\s*:\s*(\d+)").find(f.readText())
+    ?.groupValues?.get(1)?.toLongOrNull() ?: 16L
+}
 // 2026-12-12: الافتراضي هو المسار اللي CorpusImport.kt بيثبّت بصمته — **والرقم بيتقرا من الملف ده
 // وقت البناء، مش مكتوب هنا**. البصمة والحجم مصدرهم الوحيد CorpusImport.EXPECTED_SHA/BYTES،
 // وverifyCorpusSha تحت بيقارن الملف بيهم. أي رقم بايت مكتوب في تعليق بيصدأ (اتكتب هنا مرة وغلط).
@@ -375,6 +383,8 @@ android {
     // 2026-12-11 (قرار المالك): استثناء بناء التطوير بيبقى وقت البناء، مش وقت التشغيل.
     // الافتراضي false، والـCI ما بيولّدوش أبدًا. أي build من غير العلامة دي بيتفحص توقيعه دايمًا.
     buildConfigField("Boolean", "ALLOW_DEBUG_CERT", "false")
+    // عتبة Perf.record من tools/perf_limits.json — مصدر واحد للأرقام. الافتراضي ١٦ مللي.
+    buildConfigField("long", "SLOW_OP_MS", slowOpMs.toString() + "L")
     // 2026-12-13 (قرار main): زرار «اختبار كامل» في الإعدادات بيتحكم بالـbuild type، مش بفلاج ثابت في الكود.
     // الافتراضي false — release · ciTest · ship. وdebug بيقلبه true (النسخة التجريبية اللي بتتسلّم).
     // الحارس: verifyTrialFlag<variant> تحت بيقرا القيمة من BuildConfig المولّد للـvariant اللي بيتغلّف.
@@ -447,6 +457,9 @@ android {
     // نسخة القياس على المحاكي: build type منفصل موقّع بمفتاح الـjob المؤقت. مسار release/ship زي ما هو بالحرف
     // (isMinifyEnabled/التوقيع/البصمات)، والفرق الوحيد هو الشهادة اللي بتفتح الباكات — وده بيتحسب وقت البناء.
     create("ciTest") { initWith(getByName("release")); signingConfig = signingConfigs.getByName("ciTest"); isMinifyEnabled = false; isDebuggable = false }
+    // نسخة القياس (Macrobenchmark): نفس مسار ciTest بالتوقيع، وزيادة واحدة — <profileable> في
+    // المانيفست. ما بتتسلّمش ولا بتتبعت كأرتيفاكت.
+    create("benchmark") { initWith(getByName("ciTest")) }
     create("ship") { initWith(getByName("release")); signingConfig = signingConfigs.getByName("release"); isMinifyEnabled = true; isShrinkResources = false; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro") }
   }
   testOptions { unitTests { isIncludeAndroidResources = true; all { it.maxHeapSize = (project.findProperty("testHeap") as String?) ?: "1600m"; it.extensions.configure(org.gradle.testing.jacoco.plugins.JacocoTaskExtension::class.java) { isIncludeNoLocationClasses = true; excludes = listOf("jdk.internal.*") }; it.jvmArgs("-XX:MaxMetaspaceSize=300m"); if (project.hasProperty("openOne")) it.systemProperty("openOne", project.property("openOne") as String); if (project.hasProperty("reviewPasses")) it.systemProperty("reviewPasses", project.property("reviewPasses") as String); if (project.hasProperty("fuzzCycles")) it.systemProperty("fuzzCycles", project.property("fuzzCycles") as String); if (project.hasProperty("fuzzSeed")) it.systemProperty("fuzzSeed", project.property("fuzzSeed") as String); if (project.hasProperty("booksRange")) it.systemProperty("booksRange", project.property("booksRange") as String); if (project.hasProperty("books")) it.systemProperty("books", project.property("books") as String)

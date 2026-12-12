@@ -33,7 +33,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import com.zadmuslim.app2.ui.Pad
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import zadcore.Jx
 import androidx.compose.foundation.layout.PaddingValues
 
@@ -217,13 +219,24 @@ fun ContentScreen(id: String) {
         ?: if (night) Color(DesignTokens.NIGHT_INK) else zadPalette().ink
     val bg = look?.let { Color(it.bg) }
         ?: if (night) Color(DesignTokens.NIGHT_BG) else zadPalette().page
-    // النص كله ومقاييس الأبواب بتتحسب مرة واحدة لكل شاشة: `all` نفسه محفوظ بـ`id`، فمفتاحها `id` بس.
-    val body = remember(id) { all.joinToString("\n") }
+    // 2026-12-13: نص الكتاب كله (String واحد) كان بيتبني هنا في التركيب — ١٣ مللي عند ١٦ ألف
+    // فقرة و٤١ مللي عند ٥٠ ألف، على الـmain، ومستهلكه الوحيد زرّان: «نسخ» و«مشاركة». بقى بيتبني
+    // عند الضغط على خيط خلفي (بناء نص مش قراءة ملف، فمفيش حالة تحميل على الشاشة).
     // خريطة الشاشة: عشرة أبواب متساوية، والتقدّم بيتقاس على موضع القراءة الحالى (مش رقم مكتوب بالإيد).
     val parts = 10
     val secLen = ((all.size + parts - 1) / parts).coerceAtLeast(1)
-    val secLengths = remember(id) { (0 until parts).map { i -> all.drop(i * secLen).take(secLen).sumOf { it.length } } }
-    val secParas = remember(id) { (0 until parts).map { i -> all.drop(i * secLen).take(secLen).size.coerceAtLeast(1) } }
+    // مرور واحد بدل عشرين: كل فقرة بتضيف لخانتها. القياس: 0.8 مللي عند ألفين فقرة،
+    // 8.6 عند خمسين ألف — والنسخة دي بتطلع نفس الأرقام بالحرف (اتأكد بتست تكافؤ).
+    val secLengths = remember(id) {
+        val len = IntArray(parts)
+        for ((i, s) in all.withIndex()) len[(i / secLen).coerceAtMost(parts - 1)] += s.length
+        len.toList()
+    }
+    val secParas = remember(id) {
+        val cnt = IntArray(parts)
+        for (i in all.indices) cnt[(i / secLen).coerceAtMost(parts - 1)]++
+        cnt.map { it.coerceAtLeast(1) }
+    }
     val here = list.firstVisibleItemIndex
     // دى الوحيدة اللى بتتغيّر مع التمرير: عشر قيم، مش عشرين مرور على النص.
     val secRead = remember(here, secLen, secParas) {
@@ -290,7 +303,9 @@ fun ContentScreen(id: String) {
             ZadTextButton(onClick = { night = !night; Reader.setNight(night) }, modifier = Modifier.testTag("cs_night")) {
                 Text("ليلى", color = ink, fontSize = Type.body)
             }
-            ZadTextButton(onClick = { copyText(ctx, body) }, modifier = Modifier.testTag("cs_copy")) {
+            ZadTextButton(onClick = {
+                scope.launch { copyText(ctx, withContext(Dispatchers.Default) { all.joinToString("\n") }) }
+            }, modifier = Modifier.testTag("cs_copy")) {
                 Text("نسخ", color = ink, fontSize = Type.body)
             }
         }
@@ -309,7 +324,9 @@ fun ContentScreen(id: String) {
             onFontUp = { font = Reader.bigger(font) },
             onFontDown = { font = Reader.smaller(font) },
             book = ToolToggle(book) { book = it; Reader.setBookmark(id, it) },
-            onShare = { shareText(ctx, id, body) },
+            onShare = {
+                scope.launch { shareText(ctx, id, withContext(Dispatchers.Default) { all.joinToString("\n") }) }
+            },
             speaking = speaker.state == Speaker.State.SPEAKING,
             onSpeak = {
                 if (speaker.state == Speaker.State.SPEAKING) speaker.stop()

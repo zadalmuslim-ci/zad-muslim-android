@@ -11,3 +11,4 @@ module	app/src/main/java/com/zadmuslim/app2/RamadanWidget.kt	-	مكوّن AppWid
 module	app/src/main/java/com/zadmuslim/app2/RamadanCountdown.kt	-	مكتبة حسابية بتستدعيها RamadanWidget
 module	app/src/main/java/com/zadmuslim/app2/TopicIndex.kt	-	قارئ الفهرس الموضوعي (٣٠٠ موضوع · ٢٠٩٤٥٧ موضع) معاه ٥ تستات في TopicIndexTest.kt، ومالوش مستهلك في الواجهة لسه — شاشة البحث الموضوعي بتتكتب عند وكيل المحتوى. القرار: يتوصل أو يتشال.
 module	app/src/main/java/com/zadmuslim/app2/SurahMapLayout.kt	-	محرك تخطيط شجرة السور (KMapLayout): مبني ومتست (٣٢ مرجع تست) ومستني SurahMap.kt يناديه. القرار: يتوصل مش يتشال — مسجّل هنا لأن G99 بتقرا السجل ده (والسبب نفسه في tools/reach_exceptions.tsv لـG78).
+module	app/src/main/java/com/zadmuslim/app2/ZadApp.kt	-	كلاس Application معلن في المانيفست (android:name=".ZadApp") — أندرويد هو اللي بينشئه وينادي onCreate، مفيش نداء Kotlin مطلوب، وبيبدأ تحميل المحتوى المشحون قبل أول شاشة.

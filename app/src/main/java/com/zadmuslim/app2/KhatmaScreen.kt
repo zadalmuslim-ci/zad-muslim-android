@@ -55,6 +55,8 @@ fun KhatmaScreen() {
     }
 
     val state = plan?.let { Khatma.reschedule(it, today) }
+    // 2026-12-13 (توصيل): «دفتر نيّات الختمات» كان بيتخزن ومحدش بيقراه — النية تظهر فوق الخطة.
+    val niyya = remember { UserDataDigest.last("niyyat") }
 
     // 2026-12-12 (تصحيح كومبايل): كان معرّفًا جوه `item("form")` ومستخدمًا في `item("empty")` كمان،
     // فالكومبايلر رجّعه Unresolved reference (KhatmaScreen.kt:153) و«No value passed for content»
@@ -83,6 +85,14 @@ fun KhatmaScreen() {
                 p,
                 tag = "khatma_title",
                 sub = "حدّد تاريخ الختام، والتطبيق يحسب وردك كل يوم من موضعك، ولو فات يوم بيعيد التوزيع على الأيام الباقية",
+            )
+        }
+        if (niyya != null) item(key = "niyya") {
+            ZadType(
+                "نيّتك: " + niyya.title,
+                ZadIdentity.Role.BODY, d, p.primaryInk,
+                modifier = Modifier.padding(horizontal = dpx(d.rowPadDp), vertical = dpx(ZadIdentity.space(1))),
+                tag = "khatma_niyya",
             )
         }
         item(key = "form") {

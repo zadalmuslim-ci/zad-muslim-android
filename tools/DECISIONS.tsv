@@ -52,3 +52,4 @@ DEC-003				«يفشل قبل» بيتقاس بـgit worktree على المرجع
 DEC-004				بوابة التسليم 14 شرط مقيس	أي شرط ناقص = رفض، والرقم بيبان	شرط واحد مركّب بيخفي الشرط اللي فشل	main	0	قرار متمم مسجَّل أصلًا (DEC موجود في tools/DECISIONS.tsv)
 DEC-005				المتمم workflow في الـCI كل 15 دقيقة	الشجرة الحقيقية هي المرجع والتشغيل بلا تدخل بشرى	تشغيل يدوي بيعتمد على وكيل صاحي	main	0	قرار متمم مسجَّل أصلًا (DEC موجود في tools/DECISIONS.tsv)
 DEC-006				كل خاصية مربوطة بتست في PROPERTIES.tsv	الوثيقة مش دليل — البوابة هي الدليل	قائمة في README: مش مقيسة	main	0	قرار متمم مسجَّل أصلًا (DEC موجود في tools/DECISIONS.tsv)
+narrator-coverage-1	شاشة narrator — سقف تغطية واحد	decided	شاشة شبكة الإسناد دخلت الشجرة مع پاتش الإسناد ١٩ (NarratorScreen) بلا صف في BehaviorCoverageTest	سقف واحد بالظبط: SCREENDEF_BASELINE 118⇒119 · SPEC_BASELINE 75⇒76 · BASE_UNCOVERED setOf()⇒setOf("narrator") وBASELINE_MAX 0⇒1 — بقرار main 2026-12-13، والكوميت 0743b194+الدفعة. ممنوع رفع أكتر من ١ أو رفع بلا صف
