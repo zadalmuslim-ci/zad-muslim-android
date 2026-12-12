@@ -210,7 +210,9 @@ fun RepairScreen() {
 
                 Spacer(Modifier.width(Pad.s8))
 
-                ZadFilledButton(
+                // 2026-12-12 (قاعدة آبل ٤): فعل بطل واحد. «إصلاح معزّز» هو الأساسي (ممتلئ)،
+                // و«إنعاش» خطوة تانية اختيارية ⇒ ثانوي (محدّد). المنطق زي ما هو، الترتيب البصري بس.
+                ZadOutlinedButton(
                     onClick = {
                         busy = true; note = null; phase = null
                         scope.launch {
