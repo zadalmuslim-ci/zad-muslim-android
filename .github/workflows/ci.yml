@@ -324,27 +324,38 @@ jobs:
           if-no-files-found: warn
 
       - name: Unit tests (app, Robolectric)
-        if: steps.assets.outputs.present == 'true'
+      # 2026-12-12 (قرار main · القاعدة ١٥): `if: steps.assets.outputs.present == 'true'` اتشال. خطوة الأصول
+      # نفسها بترجع 1 لو الأصول ناقصة، فالشرط مش بيحمي حاجة — بس بيقدر يـskip التستات بصمت. skipped مش عدّى.
         # 2026-12-12: السقف كان ٢٠ دقيقة، ولما الخطوة بتتقتل بالوقت التستات اللي ما بدأتش مالهاش نتيجة
         # والرن كان بيقفل بصمت. بقى ٦٠ دقيقة، وأي تست ما بدأش بيتحسب أحمر في ci_summary (NEVER_STARTED).
         timeout-minutes: 60
         run: gradle :app:testDebugUnitTest --no-daemon --stacktrace --max-workers=2
 
       - name: Summarize the run (counts + first 10 failures)
-        if: always() && steps.assets.outputs.present == 'true'
+        if: always()
         run: |
-          echo "APP_TEST_XML=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)" | tee -a app_tests.log
-          echo "APP_TESTS_RUN=$(grep -ho 'tests=\"[0-9]*\"' app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | sed 's/[^0-9]//g' | paste -sd+ | bc 2>/dev/null || echo 0)" | tee -a app_tests.log
+          set -uo pipefail
+          XML=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
+          RUN=$(grep -ho 'tests="[0-9]*"' app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | sed 's/[^0-9]//g' | paste -sd+ - | bc 2>/dev/null || echo 0)
+          echo "APP_TEST_XML=$XML" | tee -a app_tests.log
+          echo "APP_TESTS_RUN=${RUN:-0}" | tee -a app_tests.log
+          if [ "${XML:-0}" -eq 0 ] || [ "${RUN:-0}" -eq 0 ]; then
+            echo "::error::APP_TESTS_RUN=${RUN:-0} (XML=$XML) — صفر تست اشتغل. البناء اللي مافيهوش تست مش بناء ناجح، و«skipped» مش «عدّى»."
+            ZERO=1
+          else
+            ZERO=0
+          fi
           python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest \
             --unmeasured app/build/test-out/unmeasured.txt \
             --expected-from app/src/test \
             --compile "$(grep -q 'COMPILE=OK target=compileDebugKotlin' compile-main.log && grep -q 'COMPILE=OK target=compileDebugUnitTestKotlin' compile-unittest.log && echo ok || echo fail)" \
             --compile-targets "compileDebugKotlin,compileDebugUnitTestKotlin"
+          exit $ZERO
 
       # 2026-12-12 (الأب): الرفع كان `if-no-files-found: ignore` ومساراته فيها `test-out/` دايمًا موجود،
       # فالأرتفاكت طلع ٤٬٦١٣ بايت فيها أربع ملفات csv/txt و**صفر XML** والرن «عدّى». عدّاد XML > ٠ الأول.
       - name: Gate TEST-XML-PRESENT (a run with no JUnit XML is not a measurement)
-        if: always() && steps.assets.outputs.present == 'true'
+        if: always()
         run: |
           set -euo pipefail
           n=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
