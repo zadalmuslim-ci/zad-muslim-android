@@ -512,6 +512,11 @@ private fun OrnateCards() {
         Modifier.fillMaxWidth().padding(top = dpx(DesignTokens.SPACE[4].toFloat())),
         horizontalArrangement = Arrangement.spacedBy(dpx(8f)),
     ) {
+        // الوسيط التاني في `Nav.go(id, a)` هو `Nav.arg`. **`qibla` و`adhkar` مش بيقروا `Nav.arg`
+        // خالص** (القارئين الوحيدين ليه: `surah` و`mushaf` و`surahmap` — QuranScreens.kt:51,197 و
+        // Screens.kt:165). والقيمة `1` مش اختيار مني: هي نفس اللي التطبيق بيمرّرها لأي مسار مش بياخد
+        // وسيط — البحث الشامل `UnifiedSearchScreen.kt:214`، وصفحة التحويل `LegacyRoutes.kt:37`،
+        // والتنقّل العام `AskComputed.kt:90`. فالتلات كروت بتستعمل نفس العُرف، مش رقم مخترع.
         OrnateCard("المصحف", Modifier.weight(1f)) { Nav.go("mushaf", 1) }
         OrnateCard("القبلة", Modifier.weight(1f)) { Nav.go("qibla", 1) }
         OrnateCard("الأذكار", Modifier.weight(1f)) { Nav.go("adhkar", 1) }
