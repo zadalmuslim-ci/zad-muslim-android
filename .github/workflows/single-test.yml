@@ -83,16 +83,31 @@ jobs:
           fi
           echo "COMPILE=OK targets=compileDebugKotlin,compileDebugUnitTestKotlin"
 
+      # 2026-12-12 (قرار main · G148): الفلتر هنا **ديناميكي**، فالبوابة الساكنة ما تقدرش تتأكد منه.
+      # وGradle بيرجّع **نجاح** لو `--tests` ما طابقش أي كلاس ⇒ الرن يبان أخضر وهو شغّل صفر تست.
+      # الحارس وقت التشغيل: صفر ملف JUnit XML ⇒ فشل، مع طباعة الرقم صريحًا.
       - name: Run the one test
         run: |
           set -o pipefail
           gradle :app:testDebugUnitTest --tests "${{ github.event.inputs.filter }}" --no-daemon 2>&1 | tail -200
+          rc=${PIPESTATUS[0]}
+          XML=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
+          RUN=$(grep -ho 'tests="[0-9]*"' app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | sed 's/[^0-9]//g' | paste -sd+ - | bc 2>/dev/null || echo 0)
+          echo "APP_TEST_XML=$XML"
+          echo "APP_TESTS_RUN=${RUN:-0}"
+          echo "GRADLE_EXIT=$rc"
+          if [ "${XML:-0}" -eq 0 ] || [ "${RUN:-0}" -eq 0 ]; then
+            echo "::error::الفلتر '${{ github.event.inputs.filter }}' شغّل صفر تست (XML=$XML · tests=${RUN:-0}). Gradle بيرجّع نجاح على صفر مطابقة — ده مش نجاح."
+            exit 1
+          fi
+          exit "$rc"
       # 2026-12-12: الـjob ده كان بيرجع بالكلام بس. السؤال الحاسم «الطبقة بتكتب XML ولا لأ؟» محتاج الملف نفسه.
       - name: Show the XML that was written (or say there is none)
         if: always()
         run: |
           set -o pipefail
           ls -l app/build/test-results/testDebugUnitTest/ || echo "NO XML DIR: app/build/test-results/testDebugUnitTest مش موجود"
+          # 2026-12-12: الـ`|| true` هنا على ملخص مش على حكم — الحكم بقى في الخطوة اللي فوق.
           python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest --expected-from app/src/test --compile ok || true
       - name: Keep the XML
         if: always()
