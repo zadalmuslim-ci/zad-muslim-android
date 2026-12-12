@@ -8384,6 +8384,44 @@ CANARY["G176"] = ("__files__", [
      ')\n'),
 ])
 
+# ---------------------------------------------------------------- G177: مفتاح قايمة مش عنوان
+# 2026-12-13 (قرار main): `Templates.kt:68,88,98` كانوا بيستخدموا `key = { i -> list[i].title }`
+# كمفتاح صف في LazyColumn. أي عنوان مكرر (وهو شائع في الكتب: «باب» · «فصل») بيخلي Compose يرمي
+# «Key was already used» ويسقّط الشاشة. المفتاح بقى رقم الصف. البوابة دي بتمنع رجوع النمط في أي ملف.
+def G177(root):
+    import re as _re
+    bad = []
+    for base, dirs, files in os.walk(root):
+        dirs[:] = [d for d in dirs if d not in (".git", "build", "__pycache__", ".gradle", ".kotlin")]
+        for fn in files:
+            if not fn.endswith(".kt"):
+                continue
+            fp = os.path.join(base, fn)
+            rel = os.path.relpath(fp, root).replace(os.sep, "/")
+            if "/test/" in rel or rel.startswith("test"):
+                continue
+            for i, line in enumerate(rd(fp).splitlines(), 1):
+                t = line.strip()
+                if t.startswith("//") or t.startswith("*"):
+                    continue
+                if _re.search(r'key\s*=\s*\{[^}]*\.title', line):
+                    bad.append("%s:%d" % (rel, i))
+    if bad:
+        return False, "مفتاح صف مربوط بعنوان في %d موضع: %s" % (len(bad), " · ".join(bad[:5]))
+    return True, "صفر مفتاح صف مربوط بعنوان"
+
+
+GATES.append(("G177", "مفتاح صف القايمة رقم فريد مش عنوان", G177))
+# كاناري G177: سطر `key = { i -> rows[i].title }` مزروع ⇒ FAIL.
+CANARY["G177"] = ("__files__", [
+    ("app/src/main/java/com/zadmuslim/app2/ZzCanaryKey.kt",
+     'package com.zadmuslim.app2\n\nval zzKey = 1\n'
+     '// val zzKeyRows = listOf(1)\n'
+     'val zzKeyList = listOf(\n'
+     '    "key = { i -> rows[i].title }",\n'
+     ')\n'),
+])
+
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):

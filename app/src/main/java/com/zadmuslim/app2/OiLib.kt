@@ -479,7 +479,7 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
                     val hidden = all.size - shown.size
                     if (hidden > 0) Text("$hidden عنوانًا بلا نص — مخفي", Modifier.testTag("${tag}_hidden_count"))
                     LazyColumn {
-                        items(shown.size, key = { shown[it].title + "#" + it }) { i -> ListItem(headlineContent = { Text(DisplayText.of(shown[i].title).ifBlank { "${cur.b.name}، مقطع ${i + 1}" }) },
+                        items(shown.size, key = { it }) { i -> ListItem(headlineContent = { Text(DisplayText.of(shown[i].title).ifBlank { "${cur.b.name}، مقطع ${i + 1}" }) },
                             modifier = Modifier.zadClickable { view = OiView.Reader(cur.cat, cur.books, cur.b, cur.v, shown[i]) }.testTag("${tag}_sec_$i")) }
                     }
                 }

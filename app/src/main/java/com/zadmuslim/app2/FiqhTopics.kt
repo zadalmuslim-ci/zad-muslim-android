@@ -126,7 +126,7 @@ fun FiqhTopicsScreen(lib: OiLib?, tag: String = "fiqhTopics") {
             emptyActionLabel = "استورد حزمة المحتوى",
         ) {
         LazyColumn(Modifier.fillMaxSize()) {
-        items(topics.size, key = { topics[it].title }) { i ->
+        items(topics.size, key = { it }) { i ->
             val t = topics[i]
             Column {
                 Text(t.title, style = ZadStyle(ZadIdentity.Role.TITLE, d), modifier = Modifier.testTag("${tag}_topic_$i"))
