@@ -148,8 +148,12 @@ class AdhanService : Service() {
         }
         // 2026-12-11 (قرار المالك: «الأذان يضرب في الصامت»): كان USAGE_MEDIA وده بيتكتم في الصامت
         // و«عدم الإزعاج». USAGE_ALARM هو السلوك المعلن للصلاة، ومتوافق مع قناة الإشعار.
+        // 2026-12-12 (تسريب مقيس): لو `prepare`/`start` رموا، المشغّل كان بيتساب بلا `release` — كائن
+        // MediaPlayer أصلي بيتعلّق لحد الـGC (والـfinalizer مش مضمون). المرجع للتنضيف برّه الـtry.
+        var created: MediaPlayer? = null
         try {
             val mp = MediaPlayer()
+            created = mp
             mp.setAudioAttributes(playbackAttributes())
             // «صامت للصلاة دي» (AdhanPrefs): مستوى صوت صفر — التنبيه بيوصل والخدمة شغالة زي ما هي.
             // السطر ده بعد فحص `uri == null` فوق، فالفشل (مفيش أصل صوت) بيفضل مسموع ١٫٠ مش صامت،
@@ -164,6 +168,8 @@ class AdhanService : Service() {
             player = mp
         } catch (e: Exception) {
             ErrLog.log("ADHAN", "playback failed: " + e.javaClass.simpleName)
+            runCatching { created?.release() }
+            player = null
             finishPlayback()
         }
     }
@@ -173,10 +179,13 @@ class AdhanService : Service() {
         handler.removeCallbacks(guard)
         stopPlayback?.invoke()
         stopPlayback = null
-        try {
-            player?.let { if (it.isPlaying) it.stop(); it.release() }
-        } catch (e: Exception) {
-            ErrLog.log("ADHAN", "release failed: " + e.javaClass.simpleName)
+        // 2026-12-12: كان `stop()` و`release()` في نفس الـtry — لو `isPlaying`/`stop` رموا (مشغّل في حالة
+        // خطأ)، `release()` كان بيتخطى والتسريب يفضل. كل خطوة لوحدها دلوقتي، و`release` مضمونة.
+        player?.let { p ->
+            runCatching { if (p.isPlaying) p.stop() }
+                .onFailure { ErrLog.log("ADHAN", "stop failed: " + it.javaClass.simpleName) }
+            runCatching { p.release() }
+                .onFailure { ErrLog.log("ADHAN", "release failed: " + it.javaClass.simpleName) }
         }
         player = null
         try {
