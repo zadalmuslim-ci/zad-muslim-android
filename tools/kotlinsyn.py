@@ -2,7 +2,8 @@
 # -*- coding: utf-8 -*-
 """kotlinsyn — **فحص صياغة** لملفات كوتلن. **مش ترجمة، ومش بديل عن مترجم.**
 
-⚠️ اللي بيقيسه: صياغة · أقواس · علامات اقتباس · تعليقات مفتوحة · معامل في أول سطر · أرقام عربية في الكود.
+⚠️ اللي بيقيسه: صياغة · أقواس · علامات اقتباس · تعليقات مفتوحة · معامل في أول سطر · أرقام عربية في الكود ·
+   صف TSV ملزوق (٤ تابات أو أكتر في سطر) · صف مبتور (آخر سطر بينتهي بتاب).
 ⚠️ اللي **مابيقيسهوش**: مرجع مش موجود · نوع غلط · اسم پارامتر غلط · `when` ناقص · استيراد · توقيع.
 ⇒ **`broken=0` معناها: مفيش خطأ صياغة — مش: الملف بيترجم.** أداة بتطمّن أكتر من اللي بتقيس أخطر من أداة غايبة.
 
@@ -16,7 +17,7 @@
 الاستخدام:
   python3 tools/kotlinsyn.py --tree . --check          # كل .kt في git ls-files
   python3 tools/kotlinsyn.py --files a.kt,b.kt         # ملفات محددة (مراجعة تسليم)
-  python3 tools/kotlinsyn.py --selftest                # الكانوارى الأربعة + ملف سليم
+  python3 tools/kotlinsyn.py --selftest                # ست كانوارى + ملف سليم
 
 الخروج: 0 نضيف · 2 فيه ملف مكسور · 3 استخدام غلط · 4 فحص مسكش الكاناري بتاعه (الفحص يتشال).
 
@@ -25,7 +26,7 @@
 """
 import argparse, os, subprocess, sys
 
-CHECKS = ["state", "balance", "operator", "arabic"]
+CHECKS = ["state", "balance", "operator", "arabic", "tabs_row", "tab_end"]
 
 
 
@@ -38,8 +39,10 @@ def _quote_run(text, i):
 
 
 def _scan(text):
-    """ماسح واحد بيرجّع: مشاكل + عمق الأقواس في بداية كل سطر + هل السطر بيبدأ في كود."""
+    """ماسح واحد بيرجّع: مشاكل + عمق الأقواس في بداية كل سطر + هل السطر بيبدأ في كود
+    + عدّ التابات **في الكود** لكل سطر (التاب جوّه سلسلة أو تعليق مش عيب)."""
     problems = []
+    code_tabs = {}
     line_depth = {1: 0}
     line_in_code = {1: True}
     i, n = 0, len(text)
@@ -69,6 +72,8 @@ def _scan(text):
                 stack.append('str'); i += 1; continue
             if c == "'":
                 stack.append('chr'); i += 1; continue
+            if c == '\t':
+                code_tabs[line] = code_tabs.get(line, 0) + 1
             if '\u0660' <= c <= '\u0669':
                 problems.append(("arabic", line, "أرقام عربية في كود"))
             if c == '(':
@@ -138,11 +143,11 @@ def _scan(text):
         problems.append(("balance", line, "أقواس دائرية غير مغلقة: %d" % par))
     if br:
         problems.append(("balance", line, "أقواس معقوفة غير مغلقة: %d" % br))
-    return problems, line_depth, line_in_code
+    return problems, line_depth, line_in_code, code_tabs
 
 
 def check_text(text):
-    problems, depth, in_code = _scan(text)
+    problems, depth, in_code, code_tabs = _scan(text)
     for ln, raw in enumerate(text.split("\n"), 1):
         s = raw.strip()
         # ٣) معامل ثنائي في أول سطر بره أي قوس: كوتلن بيقراه عامل أحادي على تعبير جديد.
@@ -150,6 +155,20 @@ def check_text(text):
             rest = s[1:].strip() if s[:1] == '+' else s[2:].strip()
             if rest and depth.get(ln, 0) == 0:
                 problems.append(("operator", ln, "معامل ثنائي في أول سطر بره أقواس"))
+    # ٤) صف TSV ملزوق في ملف كوتلن: ٤ تابات أو أكتر في سطر = صف أعمدة، مش كود.
+    #    مقيس ٢٠٢٦-١٢-١٢: ملف واحد على الشجرة (الباج نفسه) · صفر إيجابية كاذبة على ٧٦٩ ملف.
+    for ln in sorted(code_tabs):
+        if code_tabs[ln] >= 4:
+            problems.append(("tabs_row", ln, "٤ تابات أو أكتر في الكود (%d تاب) — صف TSV ملزوق في ملف كوتلن"
+                             % code_tabs[ln]))
+    # ٥) تاب في آخر سطر مش فاضي = صف مبتور: السطر الأخير اتقصّ نصّه.
+    _lines = text.split("\n")
+    _last = 0
+    for _i, _l in enumerate(_lines, 1):
+        if _l.strip():
+            _last = _i
+    if _last and _lines[_last - 1].rstrip("\r").endswith("\t") and code_tabs.get(_last):
+        problems.append(("tab_end", _last, "آخر سطر مش فاضي بينتهي بتاب — صف مبتور"))
     return problems
 
 
@@ -200,14 +219,19 @@ def run_check(tree, files=None):
 
 
 CANARIES = {
-    # كل كاناري: (نص الملف, الفحص اللي لازم يمسكه)
-    "state": ('object A {\n    val s = "نص مفتوح\n}\n', "state"),
-    "balance": ('object B {\n    fun f( {\n    }\n}\n', "balance"),
-    "operator": ('object C {\n    val x = "a"\n        + "b"\n}\n', "operator"),
-    "arabic": ('object D {\n    val n = ٣\n}\n', "arabic"),
+    # كل كاناري: (نص الملف, الفحوص اللي لازم تمسكه, الفحوص اللي ممنوع تمسكها)
+    "state": ('object A {\n    val s = "نص مفتوح\n}\n', ["state"], []),
+    "balance": ('object B {\n    fun f( {\n    }\n}\n', ["balance"], []),
+    "operator": ('object C {\n    val x = "a"\n        + "b"\n}\n', ["operator"], []),
+    "arabic": ('object D {\n    val n = ٣\n}\n', ["arabic"], []),
+    # صف ٦ أعمدة ملزوق في آخر الملف: ٥ تابات، وآخر عمود فاضي ⇒ لازم يمسك **الاتنين**
+    "tabs_row": ('object E {\n    val x = 1\n}\nأ\tب\tج\tد\tهـ\t\n', ["tabs_row", "tab_end"], []),
+    # تاب واحد في آخر سطر: آخر عمود مبتور ⇒ يمسك tab_end **بس** (مش tabs_row)
+    "tab_end": ('object F {\n    val x = 1\n}\t\n', ["tab_end"], ["tabs_row"]),
 }
 # ملف سليم فيه الحالتين اللي بيوقعوا الفحص في الغلط: معامل في أول سطر **جوّه قوس**،
 # وسلسلة خام بتنتهي بعلامة اقتباس (٤ علامات = محتوى + مُغلِّق) — الاتنين قانونيين في كوتلن.
+# وفيه تاب جوّه سلسلة خام (صف TSV في بيانات اختبار) — مش عيب، ومامسوكش.
 _Q4 = chr(34) * 4
 CLEAN = (
     'object Clean {\n'
@@ -216,7 +240,8 @@ CLEAN = (
     '        "b"\n'
     '    // ٣ في تعليق عادي\n'
     '    val y = 3\n'
-    '    val r = Regex("""x\\\("([a-z]+)' + _Q4 + ')\n'
+    '    val tsv = """a\tb\tc\td\te\tf"""\n'
+    '    val r = Regex("""x\\\\(([a-z]+)' + _Q4 + ')\n'
     '    fun f() = listOf(\n'
     '        1,\n'
     '        2,\n'
@@ -227,13 +252,20 @@ CLEAN = (
 
 def selftest():
     ok = True
-    for name, (text, kind) in CANARIES.items():
+    for name, spec in CANARIES.items():
+        text, need, forbid = (list(spec) + [[], []])[:3]
         caught = {k for k, _, _ in check_text(text)}
-        if kind not in caught:
-            print("CANARY-MISSED %s — الفحص %s مامسكش الكاناري بتاعه ⇒ الفحص يتشال" % (name, kind))
+        miss = [k for k in need if k not in caught]
+        extra = [k for k in forbid if k in caught]
+        if miss:
+            print("CANARY-MISSED %s — الفحص %s مامسكش الكاناري بتاعه ⇒ الفحص يتشال" % (name, ",".join(miss)))
+            ok = False
+        elif extra:
+            print("CANARY-BLEED %s — مسك فحص تاني مش بتاعه: %s ⇒ كاناري مش مستقل" % (name, ",".join(extra)))
             ok = False
         else:
-            print("CANARY-OK %s — الفحص %s مسكه" % (name, kind))
+            print("CANARY-OK %s — مسك %s%s" % (name, ",".join(need),
+                                              (" · مامسكش " + ",".join(forbid)) if forbid else ""))
     if check_text(CLEAN):
         print("CANARY-FALSE-POSITIVE — ملف سليم اتقال عليه مكسور: %s" % (check_text(CLEAN),))
         ok = False
