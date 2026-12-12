@@ -113,4 +113,3 @@ class AyahCardPixelsTest {
         assertTrue("الملف ما اتكتبش", f.length() > 2048)
     }
 }
-مشاركة الآية	ayah_share_image	app/src/main/java/com/zadmuslim/app2/AyahCardGenerator.kt::fun render	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt::ayah_share_image	wired	بطاقة PNG من الآية المضغوطة نفسها بخط المصحف وإطاره، أوفلاين وبلا صلاحيات — المدخل في شاشة السورة
