@@ -166,8 +166,32 @@ jobs:
         run: |
           set -o pipefail
           if ! gradle :app:compileDebugKotlin --no-daemon 2>&1 | tee compile-main.log; then
-            echo "::error::COMPILE=FAIL (main) — أول ٢٠ سطر:"
-            grep -E "^e: |error:" compile-main.log | head -20 || true
+            echo "::error::COMPILE=FAIL (main) — الأسماء الناقصة بالاسم والملف والسطر:"
+            # 2026-12-12 (قرار main): «COMPILE=FAIL» مش بتقول لمين. لازم تطلع قايمة الأسماء
+            # غير المعرّفة مجمّعة (الاسم · عدد الاستعمالات · أول موضع) عشان تروح لصاحبها مباشرة.
+            python3 - compile-main.log <<'PYEOF' || true
+            import re, sys, collections
+            rx = re.compile(r'^e: (?:file://)?(\S+?):(\d+):(\d+) (.*)$')
+            names = collections.OrderedDict(); other = []
+            for line in open(sys.argv[1], encoding='utf-8', errors='replace'):
+                m = rx.match(line.strip())
+                if not m: continue
+                path, ln, col, msg = m.groups()
+                path = path.split('/zad-muslim-android/')[-1]
+                n = re.search(r"Unresolved reference(?::? '([^']+)')?", msg)
+                if n:
+                    key = n.group(1) or msg
+                    e = names.setdefault(key, [0, '%s:%s' % (path, ln)]); e[0] += 1
+                else:
+                    other.append('%s:%s %s' % (path, ln, msg[:90]))
+            print('UNRESOLVED_NAMES=%d' % len(names))
+            for k, (cnt, first) in names.items():
+                print('  MISSING %-34s uses=%-3d first=%s' % (k, cnt, first))
+            if other:
+                print('OTHER_ERRORS=%d' % len(other))
+                for o in other[:15]: print('  ERR ' + o)
+            PYEOF
+            grep -E "^e: |error:" compile-main.log | head -10 || true
             exit 1
           fi
           echo "COMPILE=OK target=compileDebugKotlin"
