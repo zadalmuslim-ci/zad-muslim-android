@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -26,6 +27,8 @@ import androidx.compose.ui.platform.testTag
 
 import zadcore.DataJs
 import zadcore.Json
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** The OpenITI library (252 books + 32 aliases = 284 catalogue rows), metadata from the derived oi_books.json asset, texts as lzma in the pack. FailClosed throughout. */
 class OiBook(val key: String, val cat: String, val name: String, val note: String, val flag: String, val lic: String, val n: Int, val idxGroup: String?,
@@ -261,6 +264,30 @@ internal sealed class OiView {
     class Reader(val cat: String, val books: List<OiBook>, val b: OiBook, val v: BookVolume, val s: BookSection) : OiView()
 }
 
+/**
+ * 2026-12-12: فتح جزء واحد بيفك ويحوّل كل قسم جواه (٣٥٧٥ قسم في أكبر جزء في الشجرة). الشغل ده كان
+ * بيشتغل جوّه معالج الدوسة وجوّه التركيب، على الـmain thread، وبيتكرر مع كل رجوع. بقى بيشتغل على
+ * الـIO dispatcher، والشاشة بتعرض صف تحميل لحد ما يوصل. المحتوى والترتيب وفلتر الأقسام الفاضية
+ * والحواشي ما اتغيّرش: نفس النداء، نفس النتيجة، خيط تاني.
+ */
+internal data class VolumeSections(val secs: List<BookSection>?, val loaded: Boolean)
+
+/** الدرز الوحيد اللي التست بيقيسه: [block] ممنوع يشتغل على خيط المنادي. */
+internal suspend fun <T> onIo(block: () -> T): T = withContext(Dispatchers.IO) { block() }
+
+internal suspend fun loadVolumeSections(b: OiBook, v: Int): List<BookSection>? = onIo {
+    if (b.src == "direct") Direct.sections(b, BookVolume(v, "", emptyList())) else Oi.sections(b, v)
+}
+
+/** أقسام جزء واحد محسوبة بره الـmain thread؛ [VolumeSections.loaded] بيبقى true لما النتيجة توصل. */
+@Composable
+private fun rememberVolumeSections(b: OiBook, v: Int): VolumeSections {
+    val st = produceState(VolumeSections(null, false), b, v) {
+        value = VolumeSections(loadVolumeSections(b, v), true)
+    }
+    return st.value
+}
+
 /** Library screen: 10 categories + the 5 legacy books, then book -> parts -> sections -> text. */
 @Composable
 fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? = null, onImport: () -> Unit = {}) {
@@ -292,7 +319,6 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
     val byCat = remember(lib) { lib.books.groupBy { it.cat } }
     val catCounts = remember(lib) { IntArray(lib.catOrder.size) { i -> byCat[lib.catOrder[i]]?.size ?: 0 } }
     fun vols(b: OiBook) = if (b.src == "direct") Direct.volumes(b) else Oi.volumes(b, oiIndexJs)
-    fun secs(b: OiBook, v: Int) = if (b.src == "direct") Direct.sections(b, BookVolume(v, "", emptyList())) else Oi.sections(b, v)
     val d = ZadIdentity.current
     val p = SkinC.skinCPalette(Theme22Material.active().mode == "dark")
     // هوية كل غلاف (درجة لون · زخرفة · موضع نص) محسوبة مرة واحدة من الكتالوج كله، مش لكل صف.
@@ -435,14 +461,16 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
                 else LazyColumn {
                     items(vols.size, key = { vols[it].id }) { i ->
                         ListItem(headlineContent = { Text("الجزء ${vols[i].id}") }, supportingContent = { Text("${vols[i].secs.size}") },
-                            modifier = Modifier.zadClickable { view = OiView.Sections(cur.cat, cur.books, cur.b, vols[i], secs(cur.b, vols[i].id)) }.testTag("${tag}_part_${vols[i].id}"))
+                            modifier = Modifier.zadClickable { view = OiView.Sections(cur.cat, cur.books, cur.b, vols[i], null) }.testTag("${tag}_part_${vols[i].id}"))
                     }
                 }
             }
             is OiView.Sections -> Column(Modifier.fillMaxSize()) {
                 ZadTextButton({ view = OiView.Book(cur.cat, cur.books, cur.b, vols(cur.b)) }, Modifier.testTag("${tag}_back3")) { Text("الأجزاء") }
-                val all = cur.secs
-                if (all == null) Text("ملف الجزء ده مش متاح دلوقتي", Modifier.testTag("${tag}_missing2"))
+                val load = rememberVolumeSections(cur.b, cur.v.id)
+                val all = load.secs
+                if (!load.loaded) Text("بيتم تحميل الجزء…", Modifier.testTag("${tag}_loading"))
+                else if (all == null) Text("ملف الجزء ده مش متاح دلوقتي", Modifier.testTag("${tag}_missing2"))
                 else {
                     // 2026-12-12: قسم متنُه كله حاشية محقق بيفضى بعد القصّ. القياس على الهيد بعد إصلاح
                     // نهاية الحاشية: EMPTIED=0 في سير أعلام النبلاء — الفلتر ده شبكة أمان عشان قسم فيه
@@ -458,7 +486,7 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
             }
             is OiView.Search -> LibTextSearchPane(lib, oiIndexJs, tag, searchState)
             is OiView.Reader -> Column(Modifier.fillMaxSize()) {
-                ZadTextButton({ view = OiView.Sections(cur.cat, cur.books, cur.b, cur.v, secs(cur.b, cur.v.id)) }, Modifier.testTag("${tag}_back4")) { Text("الفصول") }
+                ZadTextButton({ view = OiView.Sections(cur.cat, cur.books, cur.b, cur.v, null) }, Modifier.testTag("${tag}_back4")) { Text("الفصول") }
                 Text(DisplayText.of(cur.s.title).ifBlank { "${cur.b.name}، مقطع" }, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("${tag}_title"))
                 // 2026-12-12: حواشي المحقق بتتقصّ من العرض، والعلامة بتقول إن فيه حواشي — **بالاسم بالحرف**
                 // («حواشي المحقق» مش «ملاحظات»)، والدوسة بترجّع النص الكامل. إخفاء ٤٣٪ في صمت = تضليل.
@@ -470,7 +498,7 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
                 }
                 val paras = (if (showNotes) (cur.s.full ?: cur.s.text) else cur.s.text).split("\n")
                 // فهرس الجزء (من الفهرس المشحون أو ملف الكتاب المباشر) لأبواب خريطة الكتاب.
-                val chapterSecs = remember(cur.b, cur.v) { secs(cur.b, cur.v.id) }
+                val chapterSecs = rememberVolumeSections(cur.b, cur.v.id).secs
                 BookReaderSurface(paras, bookKey = "oi:" + cur.b.key + ":" + cur.v.id + ":" + cur.s.title,
                     source = cur.b.name + " · " + cur.s.title,
                     chapters = chapterSecs?.map { DisplayText.of(it.title) to it.text.length } ?: emptyList(),
