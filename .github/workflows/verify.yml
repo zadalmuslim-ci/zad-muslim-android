@@ -329,6 +329,12 @@ jobs:
           echo "APK_BYTES=$SZ"
           # الأرضية: ٢٩٢٬٠٦٦٬٣٥٨ بايت مقيسة على c2f073af. الأرضية ٢٠٠ ميجا = فقدان محتوى فادح، مش تقلّب حجم.
           if [ "$SZ" -lt 200000000 ]; then echo "APK-IS-THE-RIGHT-ONE: FAIL — الحجم $SZ أقل من ٢٠٠ ميجا"; exit 1; fi
+          # السقف: رقم واحد في ملف واحد - tools/APK_CEILING_MB.txt (ميجا ثنائية). مفيش رقم سقف مكتوب هنا.
+          CEIL_MB="$(head -1 tools/APK_CEILING_MB.txt | tr -cd "0-9")"
+          if [ -z "$CEIL_MB" ]; then echo "APK-IS-THE-RIGHT-ONE: FAIL — مفيش رقم سقف في tools/APK_CEILING_MB.txt"; exit 1; fi
+          CAP=$(( CEIL_MB * 1024 * 1024 ))
+          echo "APK_CEILING_MB=$CEIL_MB cap=$CAP"
+          if [ "$SZ" -gt "$CAP" ]; then echo "APK-IS-THE-RIGHT-ONE: FAIL — الحجم $SZ فوق السقف $CAP (${CEIL_MB}MiB)"; exit 1; fi
           AAPT2="$(ls "$ANDROID_HOME"/build-tools/*/aapt2 2>/dev/null | tail -1)"
           if [ -z "$AAPT2" ]; then echo "::error::aapt2 مش موجود — الملف مش مقيس"; exit 1; fi
           RAW=$("$AAPT2" dump resources "$APK" | grep -c 'type raw') || RAW=-1
