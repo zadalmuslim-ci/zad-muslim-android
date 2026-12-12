@@ -1,6 +1,6 @@
 # NUMBERS — مولَّد بـ`tools/numbers.py`. ممنوع التعديل بالإيد.
 
-الشجرة: tree-sha256 `63939ad82d188dbbf05eaf8b473c8f6877152c5789f46151e95b297953ccccf4` · ملفات متتبَّعة: 2516 · التاريخ: 2026-12-12 · المولّد: `tools/numbers.py`
+الشجرة: tree-sha256 `d407981b94df8399d7ed0e34e35beb04bfbc80ff1ceeffb97464daef32c912e7` · ملفات متتبَّعة: 2516 · التاريخ: 2026-12-12 · المولّد: `tools/numbers.py`
 
 | الرقم | قيمته | العدّاد اللي حسبه | الحالة |
 |---|---|---|---|
@@ -11,7 +11,7 @@
 | Integrity.FILES | UNMEASURED | kotlinc not available | UNMEASURED |
 | Integrity.VOL_FILES | UNMEASURED | kotlinc not available | UNMEASURED |
 | السمات | UNMEASURED | Themes22.kt مش Kotlin نقي (بيستخدم CryptoStore من Security.kt المحتاج Android) — محتاج runtime | UNMEASURED |
-| البوابات المسجّلة | 129 | import gates.py → len(GATES) | MEASURED |
+| البوابات المسجّلة | 130 | import gates.py → len(GATES) | MEASURED |
 | البوابات PASS/FAIL/N/A | UNMEASURED | PASS/FAIL/N/A محتاج تشغيل البوابات كلها. الأمر: python3 tools/gates.py . | UNMEASURED |
 | عناصر تفاعل شاشة الإعدادات | 110 | SettingsV2.kt:70-109 (30 ZadSetting) · :135 كبير وواضح · :203/207 تنفيذ · ZadIdentity.kt:226-228 (3 اتجاه) · ReadingSection.kt:67/93/132 × (ReadingPrefs.kt:18 3 أنواع · SCALE 5 مقاسات · DisplayModes.kt:35 5 أوضاع) · AdhanSettingsUi.kt:76/121/158/222 × (PrayerTracker.kt:22 5 صلوات · 4 مدد · 7 أصوات · ١ اختبار) | MEASURED |
 | تستات (@Test) | 2098 | grep -c '@Test' على 378 ملف | MEASURED |

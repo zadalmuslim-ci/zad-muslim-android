@@ -1108,7 +1108,7 @@ def run(root, skip=()):
     # 2026-12-11: --skip بالاسم الصريح. البوابة المتخطّاة بتتطبع SKIP ومش بتتحسب PASS،
     # والملخص بيقول كام واحدة اتخطّت — عشان التخطّي يبان في اللوج وميتحولش لـN/A صامت.
     skipped = []
-    fails = 0; na = 0
+    fails = 0; na = 0; exc = 0; exc_ids = []
     for gid, name, fn in gates:
         if gid in EXCEPTIONS:
             print(f"{gid} EXC {name} — استثناء مكتوب: {EXCEPTIONS[gid]}")
@@ -1117,7 +1117,20 @@ def run(root, skip=()):
             skipped.append(gid)
             print(f"{gid} SKIP {name} — متخطّاة بأمر صريح (--skip {gid})، مش PASS ومش N/A")
             continue
-        ok, detail = fn(root)
+        # 2026-12-12 (قرار main): بوابة بتنهرس كانت **بتوقف الـ١٢٦ الباقيين** (G97 →
+        # AttributeError في gate_nav_targets، والسكربت كله وقع، و`|| true` كان بيخفي ده).
+        # العزل: استثناء في بوابة = EXC **بالاسم ومعاه سطر الـtraceback**، والباقي يكمّل.
+        # وEXC مش «غير مقيس» — دي «البوابة نفسها مكسورة»، وليها مالك.
+        try:
+            ok, detail = fn(root)
+        except Exception as _e:
+            import traceback as _tb
+            exc += 1
+            exc_ids.append(gid)
+            print(f"{gid} EXC {name} — البوابة نفسها مكسورة: {type(_e).__name__}: {_e}")
+            for _ln in _tb.format_exc().strip().splitlines()[-3:]:
+                print(f"    {_ln}")
+            continue
         if ok and gid in DEVICE_GATES:
             _dev, _why = _device_evidence(root, gid)
             if _dev is None:
@@ -1134,8 +1147,12 @@ def run(root, skip=()):
         if ok is None: na += 1; print(f"{gid} N/A {name} — غير مقيس: {detail}")
         elif ok: print(f"{gid} PASS {name} — {detail}")
         else: fails += 1; print(f"{gid} FAIL {name} — {detail}")
-    print(f"# PASS={len(gates)-fails-na-len(skipped)} FAIL={fails} N/A={na}"
-          + (f" SKIP={len(skipped)} ({','.join(skipped)})" if skipped else ""))
+    print(f"# gates={len(gates)} PASS={len(gates)-fails-na-exc-len(skipped)} FAIL={fails} N/A={na} EXC={exc}"
+          + (f" SKIP={len(skipped)} ({','.join(skipped)})" if skipped else "")
+          + (f" · مكسورة: {','.join(exc_ids)}" if exc_ids else ""))
+    if exc:
+        print("# بوابة مكسورة ≠ غير مقيس: EXC يعني البوابة نفسها وقعت، ولازم تصلح — مش تتخطّى")
+        return 1
     if fails:
         return 1
     if na:
@@ -7322,6 +7339,14 @@ GATES.append(("G145", "صفحة السورة: ١١٤/١١٤ بآياتها وت�
 # مكرّرًا وR21 بيمسكه. الپاتش بتاع وكيل الدمج وسايبه زي ما هو، وبوابتي بقت G147.
 import gate_no_composed_tags as _g146c
 GATES.append(("G147", "صفر نص حرفي متجمّع في تاج/مسار (بوابة بتقارن نص حرفي لازم تلاقيه)", _g146c.gate_no_composed_tags))
+
+# 2026-12-12 (قرار main): `--tests` على كلاس مش موجود بيرجّع **نجاح** في Gradle ⇒ خطوة «شغّل التستات»
+# بتطلع خضرا وهي ما شغّلتش ولا تست. G148 بتتأكد إن كل فلتر بيطابق ملف متتبَّع.
+import gate_tests_filters as _gtf
+GATES.append(("G148", "كل --tests في أي workflow بيطابق ملف متتبَّع (Gradle بيرجّع نجاح على صفر مطابقة)", _gtf.gate))
+CANARY["G148"] = ("__files__", [
+    (".github/workflows/ghost.yml", "run: gradle :app:testDebugUnitTest --tests '*GhostTest*'\n"),
+])
 CANARY["G147"] = ("__files__", [
     ("app/src/main/java/pkg/T.kt",
      "package pkg\nval t = testTag(\"a\" + \"b\")\n"),

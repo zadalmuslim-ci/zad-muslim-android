@@ -436,6 +436,14 @@ jobs:
           set -euo pipefail
           python3 tools/gate_screen_origin.py .
 
+      # 2026-12-12 (قرار main): Gradle بيرجّع نجاح لو `--tests` ما طابقش أي كلاس ⇒ «شغّل التستات»
+      # تطلع خضرا وهي شغّلت صفر. البوابة بتتحقق إن كل فلتر في أي workflow بيطابق ملف متتبَّع.
+      - name: Gate G148 — every --tests filter matches a tracked file
+        run: |
+          set -euo pipefail
+          python3 tools/gate_tests_filters.py --selftest
+          python3 tools/gate_tests_filters.py --root .
+
       # 2026-12-12 (قرار main): جرد الميزات **مولَّد من الكود**. كل ميزة بتعلن نفسها في سطر تعليق
       # واحد (`// @feature …`). `feature_registry.tsv` هو الملف المولَّد الوحيد؛
       # `feature_probes.tsv` و`requested_features.tsv` **مصادر مكتوبة بالإيد** — مش بتتولّد.
