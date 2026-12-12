@@ -81,6 +81,11 @@ jobs:
       - name: Regression gates (no fix may come back)
         run: python3 tools/regression_gates.py .
 
+      # 2026-12-12: الأرقام اللي بتتقال لازم تكون متولّدة من نفس الشجرة. الفحص بيعيد الحساب ويقارن
+      # حرف بحرف — أي رقم اتعدّل بالإيد أو اتقاس على شجرة قديمة بيوقّف الـjob.
+      - name: Numbers are generated from this tree (docs/NUMBERS.md)
+        run: python3 tools/numbers.py --root . --sha "${{ github.sha }}" --check
+
       # 2026-12-12: قواعد نهج آبل الثمانية (لمس ٤٤ · سلّم خط · قاموس · فعل بطل · مفيش طريق مسدود
       # · إذن لحظة الحاجة · رد فعل وحركة · وصول). البوابة بتقيس الشجرة، والـ--selftest بيزرع
       # عطل في كل قاعدة ويشترط إنها تمسكه — البوابة اللي مش بتمسك عطل مش بوابة.
