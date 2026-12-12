@@ -39,7 +39,11 @@ import kotlinx.coroutines.withContext
  * وكذلك settings_<id>_icon/_label/_sub/_chevron/_divider. مجموعات التجميع القديمة اللي كان فيها صف
  * واحد بس (themes22 · about) اختفت كأسماء مجموعات، وصفوفها موجودة زي ما هي.
  */
-private class ZadSetting(val id: String, val group: String, val title: String, val sub: String)
+/**
+ * صف في شاشة الإعدادات. [go] = شاشة السجل اللي بيتفتح (افتراضيًا نفس [id]).
+ * الحقل اسمه `go` عن قصد: بوابة NavTargetsTest بتقرا `go = "…"` من كل الشجرة، فأي معرّف غلط بيتلقط.
+ */
+private class ZadSetting(val id: String, val group: String, val title: String, val sub: String, val go: String = id)
 
 private val ZAD_SETTINGS_GROUPS = listOf(
     "الأذان والمواقيت",
@@ -74,11 +78,11 @@ private val ZAD_SETTINGS: List<ZadSetting> = listOf(
 
     // ٣ المكتبة والمحتوى
     ZadSetting("library", "المكتبة والمحتوى", "المكتبة", "١٠٠٠+ كتاب مصنّف بالمصدر والترخيص"),
-    ZadSetting("tafsirSadi", "المكتبة والمحتوى", "تفسير السعدي", "تيسير الكريم الرحمن (السعدي)"),
+    ZadSetting("tafsirSadi", "المكتبة والمحتوى", "التفاسير", "الجلالين · البغوي · السعدي · الميسر · المختصر", go = "tafsirList"),
     ZadSetting("kbank", "المكتبة والمحتوى", "بنك المعرفة", "بحث في كل المحتوى المشحون مرة واحدة"),
     ZadSetting("azkar", "المكتبة والمحتوى", "الأذكار", "أذكار الصباح والمساء والنوم والسفر"),
     ZadSetting("duaJami", "المكتبة والمحتوى", "الأدعية", "أدعية جامعة مصنّفة بالموضوع"),
-    ZadSetting("bukhari", "المكتبة والمحتوى", "صحيح البخاري", "نسخة OpenITI — تُفتح في قارئ المكتبة"),
+    ZadSetting("bukhari", "المكتبة والمحتوى", "كتب الحديث", "البخاري ومسلم والسنن وكتب الحديث الباقية", go = "hadithBooks"),
 
     // ٤ الصيانة والنسخ
     ZadSetting("selfcheck", "الصيانة والنسخ", "الفحص الشامل والأعطال", "فحص الملفات والمفاتيح، وتقارير الأعطال"),
@@ -178,7 +182,7 @@ fun ZadSettingsScreen(d: ZadIdentity.Direction = ZadIdentity.current) {
                                 title = s.title,
                                 sub = s.sub,
                                 tag = "settings_" + s.id,
-                                onClick = { Nav.go(s.id, 1) },
+                                onClick = { Nav.go(s.go, 1) },
                                 // الفاصل بين آخر صف و«التعزيز الأقصى» بيتحسب هنا: الصف الأخير في مجموعة
                                 // الصيانة بياخد فاصل لأن اللي بعده صف تنفيذ، مش آخر صف في المجموعة.
                                 showDivider = i < list.size - 1 || group == "الصيانة والنسخ",

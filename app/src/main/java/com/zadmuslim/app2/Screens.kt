@@ -188,6 +188,11 @@ object Registry {
             ScreenDef("tafsirJalalayn", "تفسير الجلالين", { "1. ${quranFirst()}" }) { TafsirScreen("jalalayn") },
             ScreenDef("tafsirBaghawi", "معالم التنزيل", { "1. ${quranFirst()}" }) { TafsirScreen("baghawi") },
             ScreenDef("tafsirSadi", "تيسير الكريم الرحمن", { "1. ${quranFirst()}" }) { TafsirScreen("sadi_qenc") },
+            // 2026-12-12: صف الإعدادات «التفاسير» بقى بيفتح القايمة دي بدل تفسير واحد — الوعد بقى مطابق.
+            ScreenDef("tafsirList", "التفاسير", {
+                if (TAFSIR_ROWS.isEmpty()) throw IllegalStateException("no tafsir rows")
+                "تفسير " + TAFSIR_ROWS.size
+            }) { ZadGlassPage { TafsirListScreen() } },
             ScreenDef("tafsirMuyassar", "التفسير الميسر", { "1. ${quranFirst()}" }) { TafsirScreen("muyassar") },
             ScreenDef("tafsirMokhtasar", "المختصر في التفسير", { "1. ${quranFirst()}" }) { TafsirScreen("mokhtasar") },
             ScreenDef("whereAmI", "أنا فين", { Store.lastRead.toString() }) { WhereAmIScreen() },
