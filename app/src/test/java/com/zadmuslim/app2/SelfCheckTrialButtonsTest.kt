@@ -81,13 +81,25 @@ class SelfCheckTrialButtonsTest {
             Regex("if \\(DevTools\\.TRIAL\\)").findAll(s).count())
     }
 
-    /** ٤) مفتاح التجريب: قيمته واحدة ومكانه واحد، والشاشة نفسها لسه نسخة مطوّر. */
+    /** ٤) مفتاح التجريب: وقت بناء لكل variant، ومفيش فلاج ثابت في الكود، والتجريبية فيها الزرار فعلًا. */
     @Test fun theTrialSwitchIsTheOnlyThingThatRemovesTheFullTestButton() {
         val dev = src("DevTools.kt")
-        assertTrue("مفتاح النسخة التجريبية مش موجود", dev.contains("const val TRIAL = true"))
+        assertFalse("مفتاح التجريب رجع const في الكود — لازم يتحدد وقت البناء",
+            dev.contains("const val TRIAL"))
+        assertTrue("مفتاح التجريب مش مربوط بالـBuildConfig المولّد",
+            dev.contains("val TRIAL: Boolean get() = BuildConfig.TRIAL"))
         assertTrue("الشاشة نفسها اتفتحت للشحن — قرار المالك ٥ ديسمبر",
             dev.contains("get() = BuildConfig.DEBUG"))
-        assertTrue("شرط الشيل مش مكتوب في الكود", dev.contains("النسخة النهائية بيتقلب"))
+        val gradle = File("build.gradle.kts").readText()
+        assertTrue("TRIAL مش معرّف كـbuildConfigField افتراضي false (release/ciTest/ship)",
+            gradle.contains("buildConfigField(\"boolean\", \"TRIAL\", \"false\")"))
+        assertTrue("debug مش بيقلب TRIAL لـtrue — النسخة التجريبية هتطلع من غير الزرار",
+            gradle.contains("buildConfigField(\"boolean\", \"TRIAL\", \"true\")"))
+        assertTrue("مفيش حارس بيقيس قيمة المفتاح على كل variant بيتغلّف",
+            gradle.contains("verifyTrialFlag") && gradle.contains("trialFlagExpected"))
+        // كاناري على البناء اللي التست ده بيشتغل عليه: debug فيها الزرار، وأي نسخة تانية من غيره.
+        assertEquals("قيمة TRIAL مش مطابقة لنوع البناء (debug ⇒ true · غير كده ⇒ false)",
+            BuildConfig.DEBUG, BuildConfig.TRIAL)
     }
 
     /** ٥) الوصلة: المسار معلن في FileProvider، والكاش بيتفضّى قبل كل نسخة، والملف من التطبيق المثبَّت. */

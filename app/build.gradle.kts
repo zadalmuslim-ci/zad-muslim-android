@@ -133,6 +133,37 @@ val verifyApkSize by tasks.registering {
 tasks.matching { it.name == "packageRelease" || it.name == "packageShip" || it.name == "packageDebug" }.configureEach { finalizedBy(verifyApkSize) }
 
 /**
+ * حارس مفتاح التجريب — لكل variant على حدة، على القيمة اللي اتولدت فعلًا في BuildConfig.
+ *
+ * 2026-12-13 (قرار main): `DevTools.TRIAL` كان `const val TRIAL = true` — زرار «اختبار كامل» بيظهر في **كل**
+ * نسخة، والنسخة النهائية محتاجة تعديل سطر يدوي وحد يفتكر. بقى `buildConfigField`: false في release/ciTest/ship
+ * وtrue في debug. الحارس ده بيمسك الاتنين: نسخة شحن فيها true = FAIL، ونسخة تجريبية فيها false = FAIL.
+ * البوابة بتقرا الملف المولّد، مش نصّ في السكربت — يعني بتقيس اللي هيتغلّف فعلًا.
+ */
+val trialBuildDir = layout.buildDirectory
+val trialFlagExpected = listOf("debug" to true, "ciTest" to false, "release" to false, "ship" to false)
+trialFlagExpected.forEach { (variant, expected) ->
+    tasks.register("verifyTrialFlag" + variant.replaceFirstChar { it.uppercaseChar() }) {
+        val v = variant
+        val want = expected
+        doLast {
+            val f = trialBuildDir.file("generated/source/buildConfig/" + v + "/com/zadmuslim/app2/BuildConfig.java").get().asFile
+            if (!f.isFile) throw GradleException("TRIAL flag unmeasured: BuildConfig.java for " + v + " not found at " + f.path)
+            val m = Regex("TRIAL\\s*=\\s*(true|false)").find(f.readText())
+                ?: throw GradleException("TRIAL flag unmeasured: no TRIAL field in BuildConfig for " + v)
+            val actual = m.groupValues[1].toBoolean()
+            if (actual != want) throw GradleException(
+                "TRIAL flag wrong for " + v + ": expected " + want + ", got " + actual +
+                " — الزرار يا هيظهر في نسخة نهائية يا هيختفي من التجريبية")
+            logger.lifecycle("trial flag ok: " + v + " TRIAL=" + actual)
+        }
+    }
+}
+tasks.matching { it.name == "packageDebug" || it.name == "packageCiTest" || it.name == "packageRelease" || it.name == "packageShip" }.configureEach {
+    finalizedBy(tasks.named("verifyTrialFlag" + name.removePrefix("package")))
+}
+
+/**
  * حزمة المحتوى المنفصلة كمخرج بناء: نفس الملف اللي البصمة في `CorpusImport.kt` بتحرسه، وبيطلع جنبه sha256.
  * الفحص هنا على **الملف اللي هيتسلّم** مش على مصدره: لو الـpin والملف اتفرّقوا، الـtask بترمي.
  */
@@ -344,6 +375,10 @@ android {
     // 2026-12-11 (قرار المالك): استثناء بناء التطوير بيبقى وقت البناء، مش وقت التشغيل.
     // الافتراضي false، والـCI ما بيولّدوش أبدًا. أي build من غير العلامة دي بيتفحص توقيعه دايمًا.
     buildConfigField("Boolean", "ALLOW_DEBUG_CERT", "false")
+    // 2026-12-13 (قرار main): زرار «اختبار كامل» في الإعدادات بيتحكم بالـbuild type، مش بفلاج ثابت في الكود.
+    // الافتراضي false — release · ciTest · ship. وdebug بيقلبه true (النسخة التجريبية اللي بتتسلّم).
+    // الحارس: verifyTrialFlag<variant> تحت بيقرا القيمة من BuildConfig المولّد للـvariant اللي بيتغلّف.
+    buildConfigField("boolean", "TRIAL", "false")
   }
   buildFeatures { compose = true; buildConfig = true }
   signingConfigs {
@@ -403,7 +438,12 @@ android {
     getByName("release") { signingConfig = signingConfigs.getByName("release") }
     // Coverage instrumentation (JaCoCo) slows the build and every forked test JVM, and the debug path is built
     // on every gate run. It is off by default now: pass -Pcoverage when a coverage report is actually wanted.
-    getByName("debug") { enableUnitTestCoverage = project.hasProperty("coverage"); signingConfig = signingConfigs.getByName("release") }
+    getByName("debug") {
+        enableUnitTestCoverage = project.hasProperty("coverage")
+        signingConfig = signingConfigs.getByName("release")
+        // النسخة التجريبية: الزرار ظاهر. أي build type تاني (release · ciTest · ship) بياخد false من defaultConfig.
+        buildConfigField("boolean", "TRIAL", "true")
+    }
     // نسخة القياس على المحاكي: build type منفصل موقّع بمفتاح الـjob المؤقت. مسار release/ship زي ما هو بالحرف
     // (isMinifyEnabled/التوقيع/البصمات)، والفرق الوحيد هو الشهادة اللي بتفتح الباكات — وده بيتحسب وقت البناء.
     create("ciTest") { initWith(getByName("release")); signingConfig = signingConfigs.getByName("ciTest"); isMinifyEnabled = false; isDebuggable = false }

@@ -15,7 +15,7 @@ f05eb50db2388afd6ee258911a31450c0f794201202b698d87a1f64498942953  ./.github/work
 48efbcf82b2307ecb5f3a836e2d7c812dc21e6db571a7de6ea3c23889bd2eaa7  ./.github/workflows/spell-report.yml
 854f8adddcacb11e4396cce41bad24bbb5508ddd61d486d88c58b3320cddbbb3  ./.github/workflows/ui-audit.yml
 ff2a708f7d367dcb685a41335d89c0f563477c49a477f74a50ac5270441ac32a  ./.github/workflows/verify-patch.yml
-6c5541e3fa8dd3374bfafc2e69cb3e63206effc32f89ed9553b273932d2a0205  ./.github/workflows/verify.yml
+049f4b46815429cbee3c0bfb9ac0c82a2d746bfcd51e201abf4cb90c586deace  ./.github/workflows/verify.yml
 a1e2739a3011a39fbba2a49d5051bf8048b2a2653de47c336bd5fa70c1aa2ead  ./.gitignore
 ad15943a906488675ce71ade4a92f97036dd26fd6df32e8114433523645d78c5  ./ASSETS_SIZES.txt
 249ff13e670e78c1f47e72c5491af6d50445f9323bd20cc37e97aaf848c586db  ./CONTENT_NOTES.md
@@ -31,7 +31,7 @@ dd504249173b565b155bbc514e222f9b6f64f1bbe7952174ebd26c8b24e30ad7  ./RESULTS/moti
 b68b1f9f112cbb30859a85ca9a5181bd90a4fb89ab81dfbcc1e90f8e886b99e9  ./RESULTS/perf.json
 5112219128de749a41c4cb291d117dc9feeb90f41f8d7f7694fe7ff6f8042ba4  ./SOURCES.md
 4b709088782a148edc1318272d1a081678a0fb9cbf2555c6a71c5341a8fb0b10  ./STATE.md
-6b69406f58268467519471c5db70b7c9ecb0e8f5c23a5414b67d196a4f15caa4  ./app/build.gradle.kts
+7af529d63c768a13fe7ccb409bd808841b80b2668aefedaa9b26650df3389057  ./app/build.gradle.kts
 389071b0d9dea5ffc1bd770b18741a9c01d573dac8229a02c251fadaa29422a5  ./app/proguard-rules.pro
 1791e367a99e27e105244c0f80ecdccc7590ce8e0be962f5ef7f179d809a06fb  ./app/src/androidTest/AndroidManifest.xml
 3c341ed6cbcf59f525e217669c086360c736ad2a002f8725c5189971e9846a98  ./app/src/androidTest/java/com/zadmuslim/app2/HarmonyProbe.kt
@@ -1006,7 +1006,7 @@ b9d374f88647fc29016c4b32160aa10f256693f8a7c99b2a2f1d70616ec852ac  ./app/src/main
 ee3499f28c37fdcca0f1eb849b97efed322d9f70e02c7c4afce183ee4731a01a  ./app/src/main/java/com/zadmuslim/app2/DeedsScreen.kt
 41a3eaadd4bc3d0355e103ae4ee9cd304f4124af36a665da2a590f94839000f2  ./app/src/main/java/com/zadmuslim/app2/DeedsStore.kt
 dd1eacc442246dc3b01e41003e3e10e24d66c3d29484fe2f2eb1ecb2b7455101  ./app/src/main/java/com/zadmuslim/app2/DesignSpec.kt
-e2b5f66010778b4a87755a0e268b27a0e0deb70a55deb819a855a4854d022242  ./app/src/main/java/com/zadmuslim/app2/DevTools.kt
+c206fe976bd8b204d816328ecece7c2a5521ef40d0df962344e283709502b575  ./app/src/main/java/com/zadmuslim/app2/DevTools.kt
 c716743b177c836901672d527b79d6154cb1e85e1092d790223a44c82f57de45  ./app/src/main/java/com/zadmuslim/app2/Direct.kt
 f1f6666f4e1a0087617822cfc214ab6fea9f321ead86aa3ee83325fff2d802ef  ./app/src/main/java/com/zadmuslim/app2/DisplayModes.kt
 c2ebc9149314b917e80fe527edb3e318bac7dc0a0da0b802aea6a75656ae5962  ./app/src/main/java/com/zadmuslim/app2/DriftGuard.kt
@@ -1787,7 +1787,7 @@ f4409a1401bcdc5d6b544b02e5c58f42d0faa75bd279f06c7626ade48eff48f0  ./app/src/test
 099521d318681c181bceff3f4bfc199aff5c20c3942783130a9f052f0f625ebf  ./app/src/test/java/com/zadmuslim/app2/SelfCheckHooksTest.kt
 0ef4174e322647eca62aee58fc475bad0ecf23baf378b0dc1894ab35cdf72a77  ./app/src/test/java/com/zadmuslim/app2/SelfCheckPacksTest.kt
 520252e3766c3707ce01fd5f671802f849ec64ec727f3557c2b9b25908d0ba7c  ./app/src/test/java/com/zadmuslim/app2/SelfCheckTimingTest.kt
-c1cb165e96c54afde48e43a855a9189b3cecba15ad139954f5e1c17ef738f317  ./app/src/test/java/com/zadmuslim/app2/SelfCheckTrialButtonsTest.kt
+793bcbe1fc85513acf5599240ba8b51ad5976c3e69914401d62be362d2607790  ./app/src/test/java/com/zadmuslim/app2/SelfCheckTrialButtonsTest.kt
 d8776f0276b96e836e2124534879d18dfb976a2934fe0379697e9220d1e2922e  ./app/src/test/java/com/zadmuslim/app2/SelfCheckVerdictTest.kt
 81c125f42ebd1d5fa5d809c3de0bfeb6c573061643f4e45bd1b94dd42ddf8010  ./app/src/test/java/com/zadmuslim/app2/SelfRepairSourceTest.kt
 7cf9087c85339e0e5fd401cada93bd9b41d8f6ea9802e358a68fb452f07e8e11  ./app/src/test/java/com/zadmuslim/app2/SelfRepairTest.kt

@@ -49,6 +49,11 @@ jobs:
     timeout-minutes: 180
     env:
       RELEASE_CERT_PIN: 96b3e0aa7fe0a2378832533440106476b2b16da9252904899b17f1a2ab199444
+      # أرضية المحتوى — حاجة تانية خالص غير سقف الحجم (tools/APK_CEILING_MB.txt).
+      # دي بتقول «الـAPK ده ناقص/فاضي»، مش «كبر أوي». الرقم مسمّى هنا مرة واحدة، مش سايب في نص السكربت.
+      # مقيسة على c2f073af = 292,066,358 بايت؛ ٢٠٠ ميجا ≈ ثلثين المقيس = فقدان محتوى فادح.
+      APK_FLOOR_BYTES: "200000000"
+      APK_FLOOR_MEASURED_ON: "c2f073af"
       # 2026-12-12: الـjob ده كان بيجري على الافتراضي في gradle.properties وهو -Xmx1100m،
       # و`assembleDebug` مات مرة بـOutOfMemoryError على الهيب ده. نفس هيب الـjob بتاع الـapp في ci.yml.
       GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
@@ -327,8 +332,9 @@ jobs:
           APK="$(ls app/build/outputs/apk/debug/*.apk | head -1)"
           SZ="$(stat -c%s "$APK")"
           echo "APK_BYTES=$SZ"
-          # الأرضية: ٢٩٢٬٠٦٦٬٣٥٨ بايت مقيسة على c2f073af. الأرضية ٢٠٠ ميجا = فقدان محتوى فادح، مش تقلّب حجم.
-          if [ "$SZ" -lt 200000000 ]; then echo "APK-IS-THE-RIGHT-ONE: FAIL — الحجم $SZ أقل من ٢٠٠ ميجا"; exit 1; fi
+          # أرضية المحتوى (مش سقف حجم — السقف في tools/APK_CEILING_MB.txt).
+          if [ "$SZ" -lt "$APK_FLOOR_BYTES" ]; then echo "APK-IS-THE-RIGHT-ONE: FAIL — الحجم $SZ أقل من الأرضية $APK_FLOOR_BYTES (مقيسة على $APK_FLOOR_MEASURED_ON = 292,066,358)"; exit 1; fi
+          echo "APK_FLOOR_BYTES=$APK_FLOOR_BYTES measured_on=$APK_FLOOR_MEASURED_ON"
           # السقف: رقم واحد في ملف واحد - tools/APK_CEILING_MB.txt (ميجا ثنائية). مفيش رقم سقف مكتوب هنا.
           CEIL_MB="$(head -1 tools/APK_CEILING_MB.txt | tr -cd "0-9")"
           if [ -z "$CEIL_MB" ]; then echo "APK-IS-THE-RIGHT-ONE: FAIL — مفيش رقم سقف في tools/APK_CEILING_MB.txt"; exit 1; fi
