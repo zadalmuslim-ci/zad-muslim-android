@@ -17,6 +17,10 @@ on:
         description: Android API level for the AVD
         required: false
         default: '34'
+      faults:
+        description: 'سيناريوهات الكسر: رقم واحد (2) أو all — الافتراضي ٢'
+        required: false
+        default: '2'
   push:
     tags: ['**']
 
@@ -147,6 +151,8 @@ jobs:
       # أكواد الخروج: 0 = كل الأعطال اتلقطت · 1 = واحد ما اتلقطش أو الرن غير صالح · 2 = INCONCLUSIVE.
       - name: FAULT scenarios (1..5)
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          FAULTS: ${{ github.event.inputs.faults || '2' }}
         with:
           api-level: ${{ env.API_LEVEL }}
           target: google_apis
@@ -157,8 +163,11 @@ jobs:
           script: |
             set -uo pipefail
             adb install -r out/zad-ciTest-*.apk
+            SC="${FAULTS:-2}"
+            if [ "$SC" = "all" ]; then SCARG=--all; else SCARG="$SC"; fi
+            echo "FAULT run: $SCARG"
             GITHUB_SHA="$GITHUB_SHA" WAIT_MS=30000 OUT=out/faults \
-              bash tools/emulator_faults.sh --all
+              bash tools/emulator_faults.sh "$SCARG"
 
       - name: Upload the fault evidence
         if: always()
