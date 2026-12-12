@@ -33,7 +33,14 @@ def main():
     allp, packs = manifest_paths(man)
     loose = set()
     if loose_dir and os.path.isdir(loose_dir):
-        loose = {f[:-5] for f in os.listdir(loose_dir) if f.endswith('.lzma')}
+        # 2026-12-12: الملفات السايبة كلها في `vol/data/oi_lz/`، والمسار اللي بيتبعت هو `vol/data`،
+        # فـ`os.listdir` كان بيرجّع مجلد واحد ومايلاقيش ولا `.lzma` ⇒ مجموعة `loose` فاضية **دايمًا**،
+        # وفرع «ملف سايب ⇒ سليم» (والكاناري ٣) كان مش بيتنفّذ. ١٤ كتاب في الشجرة اتقال عنهم «غير متاح».
+        # بنبص جوّه `oi_lz` الأول؛ و`assets` بيفضل مشتق من نفس المسار الصح لصفوف `direct`.
+        d = os.path.join(loose_dir, 'oi_lz')
+        if not os.path.isdir(d):
+            d = loose_dir
+        loose = {f[:-5] for f in os.listdir(d) if f.endswith('.lzma')}
     # جذر الأصول: صفوف src=direct ملفاتها مشحونة سايبة في assets/ أو assets/vol/، مش في الباكات.
     # قبل كده البوابة كانت بتدوّر عليها في المانيفست بس، فكانت تعلنها ناقصة وهي موجودة على القرص.
     assets = os.path.dirname(os.path.dirname(loose_dir)) if loose_dir else ''
