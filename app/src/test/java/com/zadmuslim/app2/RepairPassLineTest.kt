@@ -70,6 +70,14 @@ class RepairPassLineTest {
         assertTrue("الاكتمال مش مذكور: $done", done.contains("كاملة"))
     }
 
+    /** سطر القياس: `files` من المصدر و`checks` من المحرك — حقلين، ممنوع يتخلطوا في حقل واحد. */
+    @Test fun theMeasurementKeepsFilesAndChecksApart() {
+        val line = RepairPass.measuredLine(cycles = 1, checks = 42, coveredBytes = 0L, ms = 5L, repaired = 0, failed = 0)
+        assertTrue("عدد الملفات مش من المصدر: $line", line.contains("files=" + RepairPass.onDiskCount))
+        assertTrue("عدد الفحوص مش مذكور لوحده: $line", line.contains("checks=42"))
+        assertFalse("عدد الفحوص اتحسب مكان عدد الملفات: $line", line.contains("files=42"))
+    }
+
     /** الوقت مش قابل للتأكيد في تست: بنقيس إنه بيتطبع بصيغته، مش قيمة معيّنة. */
     @Test fun theTimeIsPrintedAsAMeasurementNotPromised() {
         assertTrue(report().full().contains("مللي"))

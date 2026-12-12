@@ -37,6 +37,15 @@ object RepairPass {
 
     fun lastLine(): String? = last?.line()
 
+    /**
+     * سطر القياس في السجل: `files` = عدد الملفات اللي على القرص (من المصدر)، و`checks` = عدد الفحوص
+     * اللي المحرك عملها. حقلين منفصلين — خلطهم في حقل واحد بيقول «ملفات» على رقم فحوص.
+     * دالة نقية عشان الفصل ده يتقفل بتست، مش بتعليق.
+     */
+    fun measuredLine(cycles: Int, checks: Int, coveredBytes: Long, ms: Long, repaired: Int, failed: Int): String =
+        "REPAIR_MEASURED cycles=" + cycles + " files=" + onDiskCount + " checks=" + checks
+            + " covered_bytes=" + coveredBytes + " ms=" + ms + " repaired=" + repaired + " failed=" + failed
+
     class Progress(val cycle: Int, val total: Int, val repaired: Int, val elapsedMs: Long, val lastIssue: String?)
 
     class Report(
@@ -81,8 +90,9 @@ object RepairPass {
                 sb.append("الدورات: ").append(done).append(" من ").append(requested).append(" — كاملة").append('\n')
             }
             sb.append("الفحوص: ").append(checks).append(" · الفاشلة: ").append(failed).append('\n')
-            if (inPlaceCount > 0) {
-                sb.append("حزم بتتحقق في مكانها: ").append(inPlaceCount).append(" (من غير نسخ على الجهاز)").append('\n')
+            // الكلاس المتداخل مالوش مرجع ضمني للـobject الخارجي: التأهيل مطلوب للكومبايل.
+            if (RepairPass.inPlaceCount > 0) {
+                sb.append("حزم بتتحقق في مكانها: ").append(RepairPass.inPlaceCount).append(" (من غير نسخ على الجهاز)").append('\n')
             }
             sb.append("اتصلح: ").append(repaired.size).append(" ملف")
             if (repaired.isNotEmpty()) sb.append(" — ").append(repaired.joinToString(" · "))
@@ -95,8 +105,12 @@ object RepairPass {
         }
     }
 
+    /**
+     * [cycles] **بلا قيمة افتراضية بقصد**: السقف المخفي هو اللي خلّى ضغطة على الصف العادى تعمل ١٥٠ دورة.
+     * كل نداء بيقول رقمه صريح — الصف العادى `cycles = 1`، والإصلاح المعزّز `cycles = 150`.
+     */
     fun run(
-        cycles: Int = 150,
+        cycles: Int,
         ctx: Context?,
         onProgress: ((Progress) -> Unit)? = null,
         isCancelled: () -> Boolean = { false },
@@ -127,8 +141,14 @@ object RepairPass {
         // البايتات = مجموع أحجام الملفات المشحونة اللى الدورة ٠ بصمتها كلها (مقيس من البصمات، مش تقدير).
         val bytes = Integrity.FILES.filterKeys { it !in Integrity.EXPECTED_MISSING }.values.sumOf { it.second }
         // `covered_bytes` مش `bytes`: ده مجموع أحجام الملفات اللى الدورة ٠ بصمتها، مش بايتات مقروءة فعلًا.
-        val measured = "REPAIR_MEASURED cycles=" + (lastCycle + 1) + " files=" + (r?.checks ?: 0)
-            + " covered_bytes=" + bytes + " ms=" + ms + " repaired=" + repaired.size + " failed=" + unfixable.size
+        val measured = measuredLine(
+            cycles = lastCycle + 1,
+            checks = r?.checks ?: 0,
+            coveredBytes = bytes,
+            ms = ms,
+            repaired = repaired.size,
+            failed = unfixable.size,
+        )
         ErrLog.log("REPAIR", measured)
         val report = Report(
             requested = cycles,

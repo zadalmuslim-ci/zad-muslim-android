@@ -307,7 +307,8 @@ private fun ZadRepairRow(d: ZadIdentity.Direction, p: ZadIdentity.Palette) {
             if (!busy) {
                 busy = true
                 scope.launch {
-                    val r = withContext(Dispatchers.Default) { RepairPass.run(ctx = ctx) }
+                    // دورة واحدة صريحة: الصف العادى مسحة سريعة. الإصلاح المعزّز (شاشته) هو اللي بيمشى ١٥٠ دورة.
+                    val r = withContext(Dispatchers.Default) { RepairPass.run(cycles = 1, ctx = ctx) }
                     line = r.line()
                     busy = false
                 }
