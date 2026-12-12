@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.Indication
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.InteractionSource
@@ -138,9 +139,19 @@ fun Modifier.zadTouchRipple(
  * فمفيش تفاعلين متزامنين ولا رجّة.
  */
 @Composable
-fun Modifier.zadClickable(enabled: Boolean = true, kind: HapticKind = HapticKind.TAP, onClick: () -> Unit): Modifier {
+fun Modifier.zadClickable(
+    enabled: Boolean = true,
+    kind: HapticKind = HapticKind.TAP,
+    /* 2026-12-12 (قرار المالك): الاستثناءات بقت بابًا — أي سطح بيحتاج `interactionSource`/`indication`
+       خاص بيه بياخدهم من هنا بدل ما يكتب `.clickable` خام ويفقد الاهتزاز. الافتراضي `null` =
+       السلوك القديم بالحرف: مصدر داخلي وموجة `zadTouchRipple` بتاعتنا. */
+    interactionSource: MutableInteractionSource? = null,
+    indication: Indication? = null,
+    onClick: () -> Unit,
+): Modifier {
     val view = androidx.compose.ui.platform.LocalView.current
-    val src = remember { MutableInteractionSource() }
+    val fallback = remember { MutableInteractionSource() }
+    val src = interactionSource ?: fallback
     val pressed by src.collectIsPressedAsState()
     val p by animateFloatAsState(
         if (pressed) 1f else 0f,
@@ -156,8 +167,9 @@ fun Modifier.zadClickable(enabled: Boolean = true, kind: HapticKind = HapticKind
             scaleX = sc; scaleY = sc
             translationY = dpx(ZadMotion.PRESS_RISE_DP.toFloat()).toPx() * p
         }
-        .then(Modifier.zadTouchRipple(src))
-        .clickable(interactionSource = src, indication = null, enabled = enabled, onClick = {
+        // لو المستدعي جاب موجه بنفسه، منرسمش موجة تانية فوقها.
+        .then(if (indication == null) Modifier.zadTouchRipple(src) else Modifier)
+        .clickable(interactionSource = src, indication = indication, enabled = enabled, onClick = {
             ZadHaptic.fire(view, kind)
             onClick()
         })

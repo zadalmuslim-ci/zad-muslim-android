@@ -46,17 +46,40 @@ class DesignRulesTest {
     }
     /** Every hand-written size counts, not only the ".dp"/".sp" spelling: dpx(14f) and TextUnit(14f) are the same
      *  hand-written number as 14.dp, and before this the ratchet could be walked around by writing them. */
-    @Test fun handWrittenDpSpDoNotGrow() {
-        val n = src.filter { it.name != "Gen713.kt" }.sumOf { f ->
-            // 2026-12-11: كان بيقرا الخام، فتعليقات زي اللي في MushafPackImport.kt كانت بتتعدّ مقاسات (١١ إصابة وهمية).
-            val t = code(f.readText())
-            Regex("[0-9.]+\\.(dp|sp)\\b").findAll(t).count() +
-                Regex("\\b(dpx|spx)\\([0-9]").findAll(t).count() +
-                Regex("\\b(TextUnit|Dp)\\([0-9]").findAll(t).count()
+    /**
+     * `lineHeight`/`letterSpacing` **مش أحجام** — [handWrittenTextSizeStaysUnderItsRoleCeiling] بيستثنيهم
+     * صريحًا بنفس الجملة. الراتشيت ده كان بيعدّهم، فبقى الملف بيقول آه ولأ على نفس السطر (2026-12-12):
+     * أربع `lineHeight` (AnswerScreen 42 · AyahCompleteScreen 32 · AyahNowScreen 52 · SituationScreen 44)
+     * كانت بتتحسب «مقاسات» وهي مسافة سطر (٤٢ مع ٢٢ = ١٫٩×، ودي مسافة صح لنص عربي مش رقم غلط).
+     * بيتحسبوا في [lineHeightLiteralsAreCountedSeparately] — **ميتخفوش، بس مايتحسبوش مقاسات**.
+     */
+    private fun sizesIn(t: String): Int {
+        val notASize = Regex("(lineHeight|letterSpacing)\\s*=\\s*$")
+        var n = 0
+        for (line in t.lines()) {
+            val hits = Regex("[0-9.]+\\.(dp|sp)\\b").findAll(line).map { it.range.first }.toList() +
+                Regex("\\b(dpx|spx)\\([0-9]").findAll(line).map { it.range.first }.toList() +
+                Regex("\\b(TextUnit|Dp)\\([0-9]").findAll(line).map { it.range.first }.toList()
+            for (at in hits) if (!notASize.containsMatchIn(line.substring(0, at))) n++
         }
+        return n
+    }
+
+    @Test fun handWrittenDpSpDoNotGrow() {
+        val n = src.filter { it.name != "Gen713.kt" }.sumOf { f -> sizesIn(code(f.readText())) }
         println("HAND_DP_SP=$n baseline=$BASE_DP")
         assertTrue("the gate measured nothing, it is blind", n > 0)
         assertTrue("grew to $n", n <= BASE_DP)
+    }
+
+    /** الـ`lineHeight`/`letterSpacing` المكتوبة بالإيد: عدّاد منفصل عشان تفضل مرئية بلا ما تتلبّس على المقاسات. */
+    @Test fun lineHeightLiteralsAreCountedSeparately() {
+        val n = src.sumOf { f ->
+            Regex("(lineHeight|letterSpacing)\\s*=\\s*[0-9.]+\\.(dp|sp)\\b").findAll(code(f.readText())).count()
+        }
+        println("LINE_HEIGHT_LITERALS=$n baseline=$BASE_LINE_HEIGHT")
+        assertTrue("the gate measured nothing, it is blind", n > 0)
+        assertTrue("grew to $n", n <= BASE_LINE_HEIGHT)
     }
     /**
      * قرار ١١ ديسمبر (بند ٩): سقف **حجم** النص المكتوب بالإيد — ٤٠ للعناوين (TITLE · HEADLINE · DISPLAY)
@@ -119,6 +142,26 @@ class DesignRulesTest {
         // التوزيع الحالي: Gharib ١٤ · WhereAmIScreen ١٣ · AyahShareScreen ٧ · DeedsScreen ٧ · ZadKnowledgeMap ٧
         // · MushafPageImage ٤ · ZadStates ٤ · الباقي ١٥ = ٧١. البيسلاين هنا يتحدّث للقياس **بسبب مكتوب**،
         // وبعدها ينزل بالتصليحات (تحويل الـ٢ الزايدين لتوكنات) — مش يتفضل أقل من الواقع.
-        const val BASE_DP = 71
+        /* **السقف ما يترفعش.** لو الرقم زاد، ده عيب في الكود مش في السقف (2026-12-12).
+           الحالة اللي اتقاست: `ab8d425` كان **٨٨** والسقف **٧١** — يعني البوابة كانت حمرا على الهيد،
+           و`SurahMap.kt` كان **١٧** منها (الملف دخل بهم، مش زادهم حد بعد الدمج).
+           اتصلحوا بتوكنز وأدوار موجودة، فالرقم رجع **٧١** والسقف زي ما هو.
+           أي حد بيعدّل الرقم ده لازم يقرا السطر ده الأول. */
+        /* 2026-12-12: ٥٣ مش ٧١. الرقم نزل بسببين مقيسين، مش برفع سقف:
+           (١) `Gharib` ١٤ مقاس اتحوّلوا لتوكنز موجودة (٨·٦·١٢ dp ← space(3)/(2)/(4) · ١٢/١٥ sp ← MIN_TEXT_SP/SEARCH_RESULT_SP).
+           (٢) **٤ `lineHeight` خرجوا من العدّ** لأنهم مش أحجام — نفس استثناء التست التاني في الملف ده،
+               واتنقلوا لعدّاد `LINE_HEIGHT_LITERALS` تحت. القياس بالترتيب: ٧١ (العدّاد القديم وكان بيعدّهم)
+               − ٤ lineHeight = **٦٧**، ثم − ١٤ Gharib (اتحوّلوا لتوكنز) = **٥٣**. الاتنين مقيسين على الشجرة.
+           والرقم اللي كان مكسور اتصلّح مش اتجمّل. */
+        /* 2026-12-12 (قرار المالك): السقف = **القياس**، مش فوقه. كان ٥٣ والقياس ١٩ — يعني أي ميزة جديدة
+           تقدر تضيف ٣٤ مقاس وتعدّي بصمت (الـ٤ اللي كانوا في شاشة أسباب النزول كانوا هيدخلوا كده:
+           ١٩ + ٤ = ٢٣ < ٥٣). السقف اللي أعلى من الواقع عدّاد مش بوابة.
+           الرحلة كلها مقاسة على الشجرة: ٧١ (العدّاد القديم وكان بيعدّ lineHeight) − ٤ = ٦٧،
+           − ١٤ Gharib = ٥٣، − ٣٤ (D-07 على الشبكة) = **١٩**.
+           أي مقاس جديد دلوقتي بيفشل **وقت ما يتكتب**، مش بعد شهر. */
+        const val BASE_DP = 19
+
+        /** الـ`lineHeight`/`letterSpacing` المكتوبة بالإيد. مقاسة: ٤ (AnswerScreen · AyahCompleteScreen · AyahNowScreen · SituationScreen). */
+        const val BASE_LINE_HEIGHT = 4
     }
 }

@@ -6,7 +6,6 @@ import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -138,7 +137,7 @@ fun AyahNowScreen() {
                                                 .weight(1f)
                                                 .background(if (on) p.primary else p.raised, V2.Shape.card())
                                                 .border(dpx(V2.Shape.HAIRLINE.toFloat()), p.border, V2.Shape.card())
-                                                .clickable {
+                                                .zadClickable {
                                                     val to = MOODS.indexOf(m)
                                                     if (to != moodIdx) {
                                                         forward = to > moodIdx
@@ -206,7 +205,7 @@ fun AyahNowScreen() {
                                             loading = tf == null,
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .heightIn(min = dpx(48f))
+                                                .heightIn(min = dpx(ZadIdentity.space(10)))
                                                 .graphicsLayer { alpha = 1f - back.value },
                                         ) {
                                             V2Type(

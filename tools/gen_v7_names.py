@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""gen_v7_names.py — المرجع الواحد لأسماء الكتب: `tools/WORK_NAMES.tsv`.
+"""gen_v7_names.py — المرجع الواحد لأسماء الكتب: `tools/v7_names.tsv`.
 
 **ليه:** `sirk` كان «السيرة النبوية لابن كثير» في `CATALOGUE_354.tsv` و«البداية والنهاية» في
 `oi_books.json` — والاسم الغلط ودّى قرار حذف لكتاب تاني. الجدول ده مرجع واحد:
@@ -8,7 +8,7 @@
 واللي ملوش صف في `oi_books` بيتاخد من الكتالوج ويتعلّم `name_source=derived`.
 `status` = single (المصدرين متفقين) · variant (نفس الاسم بصيغة/طبعة أطول) · CONFLICT (اسمين مختلفين — لازم حد يقرر).
 
-    python3 tools/gen_v7_names.py [--tree .] [--out tools/WORK_NAMES.tsv]
+    python3 tools/gen_v7_names.py [--tree .] [--out tools/v7_names.tsv]
 """
 import argparse
 import glob
@@ -46,7 +46,7 @@ def norm(s):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tree", default=".")
-    ap.add_argument("--out", default="tools/WORK_NAMES.tsv")
+    ap.add_argument("--out", default="tools/v7_names.tsv")
     a = ap.parse_args()
     tree = os.path.abspath(a.tree)
 
@@ -74,33 +74,63 @@ def main():
             if len(p) >= 2:
                 cat.setdefault(p[0].strip(), p[1].strip())
 
-    # content map
-    known = sorted(set(books) | set(cat), key=len, reverse=True)
+    # content map — **المسار المعلن هو الهوية، مش المفتاح** (قرار main 2026-12-12).
+    # السبب المقيس: المطابقة القديمة (بادئة المفتاح لاسم الملف) ما قدرت تربط مفاتيح
+    # زي `data/jazariyya` و`data:تفسير الجلالين…` بملفاتها (`jazariyya.js` · `tafsir_jalalayn.js`)،
+    # فطلّعت ٢٩٨ مفتاح `absent` وهي مشحونة. دلوقتي كل صف بيفتح ملفاته المعلنة (n · parts · files)
+    # ونفس الحساب اللي في `OiPaths.volumePath` في التطبيق.
+    rows = []
+    if os.path.isfile(bp):
+        rows = [r for r in d.get("books", []) if isinstance(r, dict) and r.get("key")]
+    assets = os.path.join(tree, "app/src/main/assets")
+    lz_dir = os.path.join(assets, "vol", "data", "oi_lz")
+    shipped = ({os.path.basename(p) for p in glob.glob(os.path.join(lz_dir, "*.lzma"))}
+               if os.path.isdir(lz_dir) else set())
 
-    def key_of(base):
-        stem = re.sub(r"\.(lzma|js|json)$", "", base)
-        stem = re.sub(r"_idx$", "", stem)
-        for k in known:
-            if stem == k or stem.startswith(k):
-                return k
-        return None
+    def vol_name(k, i):
+        return "%s%s.lzma" % (k, "0%d" % i if i < 10 else str(i))
+
+    def declared_files(r):
+        """الملفات اللي الصف بيفتحها فعلًا — زي OiPaths.volumePath في التطبيق."""
+        k = r["key"]
+        n = int(r.get("n") or 0)
+        parts = r.get("parts") or []
+        if parts:
+            return ["%s01.lzma" % p.split("|")[0].strip() for p in parts]
+        return [vol_name(k, i) for i in range(1, max(n, 1) + 1)]
 
     content = {}
-    for p in glob.glob(os.path.join(tree, "app/src/main/assets/vol/data/**/*"), recursive=True):
-        k = key_of(os.path.basename(p))
-        if k:
+    for r in rows:
+        k = r["key"]
+        if any(v in shipped for v in declared_files(r)):
             content[k] = "tree"
+            continue
+        for f in (r.get("files") or []):
+            f = str(f)
+            cands = [f, os.path.join("vol", "data", f)]
+            if f.startswith("data/"):
+                cands.append(os.path.join("vol", "data", f[5:]))
+            if any(os.path.isfile(os.path.join(assets, c)) for c in cands):
+                content[k] = "tree"
+                break
+    # مدخلات الباكات: بنفس المسار المعلن (`data/oi_lz/<key>.lzma`)، مش بتخمين اسم الملف
     sys.path.insert(0, os.path.join(tree, "tools"))
     try:
         from zpk_unpack import Zpk
-        for p in sorted(glob.glob(os.path.join(tree, "app/src/main/assets/*.pack"))):
+        entries = set()
+        for p in sorted(glob.glob(os.path.join(assets, "*.pack"))):
             try:
-                for name in Zpk(p).files:
-                    k = key_of(os.path.basename(name))
-                    if k:
-                        content.setdefault(k, "pack")
+                entries |= set(Zpk(p).files)
             except Exception:
                 continue
+        for r in rows:
+            k = r["key"]
+            if k in content:
+                continue
+            for v in declared_files(r):
+                if ("data/oi_lz/" + v) in entries or ("data/oi_lz/" + k + ".lzma") in entries:
+                    content[k] = "pack"
+                    break
     except Exception:
         pass
 
@@ -124,15 +154,6 @@ def main():
         fh.write("# name = الاسم اللي التطبيق بيعرضه (oi_books.json = verified) · derived = من الكتالوج بس\n")
         fh.write("# status: single=المصدرين متفقين · variant=نفس الاسم بصيغة أطول · CONFLICT=اسمين مختلفين (لازم قرار)\n")
         for k in sorted(set(books) | set(cat)):
-            # 2026-12-12 (قرار main): مفتاح `content = absent` ميتحطش في جدول الأسماء أصلًا.
-            # مفتاح مالوش محتوى مشحون مالوش لاسم يبقى صح أو غلط — وجوده بيخلق «تعارض» وهمي
-            # (x032: oi_books=الجواهر الحسان · الكتالوج=الكشف والبيان، والنص مش في الشجرة).
-            # نفس صنف bk11001: مفتاح لكتاب مش في الشجرة بيتلخبط مع مفتاح موجود. الحذف هنا مش
-            # تخفيف بوابة — دي قاعدة: الاسم بيتحاسب على نص مشحون. غياب المحتوى يخرجه من الجدول،
-            # و`gate_names_cover.py` هي اللي بتحرس إن كل كتاب مشحون له اسم (٣٢٩/٣٢٩).
-            if content.get(k, "absent") == "absent":
-                stats["absent_skipped"] = stats.get("absent_skipped", 0) + 1
-                continue
             n_b, n_c = books.get(k), cat.get(k)
             if n_b and n_c:
                 name, src, other, osrc = n_b, "verified", n_c, "CATALOGUE_354.tsv"
@@ -152,14 +173,24 @@ def main():
             if k in decisions:
                 name, cls = decisions[k]
                 status = "variant" if cls in ("same_text", "same_book_diff_edition") else "CONFLICT"
-            if status == "CONFLICT":
+            if status == "CONFLICT" and c != "absent":
                 conflicts.append((k, name, other or ""))
+            c = content.get(k, "absent")
+            if c == "absent":
+                # قاعدة main 2026-12-12: مفتاح مالوش محتوى مشحون مالوش لاسم —
+                # جدول الأسماء بيوصف اللي المستخدم هيشوفه.
+                stats["absent_dropped"] = stats.get("absent_dropped", 0) + 1
+                continue
             stats[status] = stats.get(status, 0) + 1
             fh.write("\t".join([k, name.replace("\t", " "), src, osrc, other.replace("\t", " "),
-                                status, content.get(k, "absent")]) + "\n")
-    print("WROTE %s · keys=%d · single=%d · variant=%d · CONFLICT=%d · derived=%d · absent_skipped=%d" % (
-        out, len(set(books) | set(cat)) - stats.get("absent_skipped", 0), stats["single"], stats["variant"],
-        stats["CONFLICT"], stats["derived"], stats.get("absent_skipped", 0)))
+                                status, c]) + "\n")
+    vis = sum(1 for r in rows
+              if r["key"] in content and not r.get("alias")
+              and not (r.get("hidden") is True or str(r.get("hidden")) == "true"))
+    print("WROTE %s · keys_in_sources=%d · بمحتوى=%d (منهم ظاهر في المكتبة=%d) · single=%d · variant=%d · CONFLICT=%d · derived=%d · بلا_محتوى=%d" % (
+        out, len(set(books) | set(cat)), len(set(books) | set(cat)) - stats.get("absent_dropped", 0), vis,
+        stats["single"], stats["variant"], stats["CONFLICT"], stats["derived"],
+        stats.get("absent_dropped", 0)))
     for k, a, b in conflicts[:20]:
         print("  CONFLICT %-12s oi_books=%s | catalogue=%s" % (k, a[:40], b[:40]))
 

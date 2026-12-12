@@ -27,7 +27,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -46,6 +46,8 @@ import org.json.JSONObject
  * ٣. نص التفسير **معاينة مقتطفة** من طبعة OpenITI، مش التفسير الكامل. بيتعرض بعلامة صريحة،
  *    والكامل بييجي من كوربس التطبيق.
  * ٤. الدوسة بتفتح على `src_ayah` — الآية اللي العنوان اتنسخ منها — مش على `range[0]`.
+ * ٥. `asbab` (أسباب النزول، الواحدي): الحقل بيتعرض بس لما يكون فيه **نص الآية** من المصحف
+ *    وكلام الواحدي معاه. مفيش سبب نزول = مفيش سطر، ومفيش سطر فاضي.
  *
  * **الحركة (طلب المالك 2026-12-12):** كل الأرقام من [ZadMotion] و[ZadMotion.delayFor] و[ZadMotion.ENTER_MS]،
  * مفيش مدة مكتوبة بالإيد هنا. الكروت بتدخل متتابعة، واللي بره [MotionSpec.ENTER_BATCH] بيظهر ساكن،
@@ -64,6 +66,12 @@ object SurahMap {
     private fun fileName(surah: Int): String =
         java.lang.String.format(java.util.Locale.ROOT, "%s/surah_map_%03d.json", DIR, surah)
 
+    /**
+     * سبب نزول واحد. `quote` **نص الآية من المصحف** (مش رسم الكتاب)، و`text` كلام الواحدي.
+     * الاتنين لازم يكونوا موجودين، وإلا المدخل بيتشال من القايمة قبل العرض.
+     */
+    class Asbab(val span: String, val quote: String, val text: String)
+
     class Topic(
         val id: String,
         val title: String,
@@ -75,6 +83,8 @@ object SurahMap {
         val tafsirText: String,
         /** `null` لما `ref` فاضي أو `sunnah` مش موجود — السطر بيتخفي، مش بيتعرض فاضي. */
         val sunnahRef: String?,
+        /** أسباب النزول لنطاق الموضوع. فاضية = مفيش سطر خالص. */
+        val asbab: List<Asbab>,
     )
 
     class Block(val id: String, val title: String?, val from: Int, val to: Int, val topics: List<Topic>)
@@ -112,6 +122,18 @@ object SurahMap {
                 val tr = t.optJSONArray("range")
                 val tf = t.optJSONObject("tafsir")
                 val sn = t.optJSONObject("sunnah")
+                val ab = t.optJSONArray("asbab")
+                val asbab = ArrayList<Asbab>()
+                if (ab != null) {
+                    for (k in 0 until ab.length()) {
+                        val a = ab.optJSONObject(k) ?: continue
+                        val quote = a.optString("quote").trim()
+                        val txt = a.optString("text").trim()
+                        // القاعدة ٥: نص الآية وكلام الواحدي الاتنين شرط — مفيش مدخل نصّه ناقص.
+                        if (quote.isEmpty() || txt.isEmpty()) continue
+                        asbab.add(Asbab(a.optString("span").trim(), quote, txt))
+                    }
+                }
                 val ref = if (sn == null || sn.isNull("ref")) "" else sn.optString("ref")
                 topics.add(
                     Topic(
@@ -126,6 +148,7 @@ object SurahMap {
                         tafsirText = if (tf == null) "" else tf.optString("text"),
                         // القاعدة ٢: فاضي = مش موجود.
                         sunnahRef = ref.ifBlank { null },
+                        asbab = asbab,
                     ),
                 )
             }
@@ -173,32 +196,34 @@ fun SurahMapScreen(surah: Int) {
                 Text(
                     "مفيش خريطة لهذه السورة في النسخة دي.",
                     color = p.inkMuted,
-                    fontSize = 15.sp,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp)
+                    fontSize = spx(ScreenTokens.SEARCH_RESULT_SP),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = dpx(ZadIdentity.space(6)), vertical = dpx(ZadIdentity.space(4)))
                         .testTag("surahmap_empty"),
                 )
             }
         } else {
             map.blocks.forEachIndexed { bi, block ->
                 item(key = "b$bi") {
-                    Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = dpx(ZadIdentity.space(6)), vertical = dpx(ZadIdentity.space(3)))) {
                         if (block.title != null) {
-                            Text(
+                            // عنوان المحور: الدور مش توكن — `Role.TITLE` بيوصف وظيفة (عنوان) مش رقم.
+                            // سقف الدور ١٨–٢٠ حسب الاتجاه، يعني نفس حجم ١٩ اللي كان مكتوب بالإيد.
+                            ZadType(
                                 block.title,
-                                color = p.ink,
-                                fontSize = 19.sp,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.fillMaxWidth().testTag("surahmap_block_$bi"),
+                                ZadIdentity.Role.TITLE,
+                                d,
+                                p.ink,
+                                tag = "surahmap_block_$bi",
                             )
                             Text(
                                 "الآيات ${block.from}–${block.to}",
                                 color = p.inkMuted,
-                                fontSize = 12.sp,
+                                fontSize = spx(DesignTokens.MIN_TEXT_SP.toFloat()),
                                 modifier = Modifier.fillMaxWidth(),
                             )
                         } else {
                             // القاعدة ١: فاصل بلا عنوان — خط رفيع، وصفر نص.
-                            Spacer(Modifier.fillMaxWidth().height(1.dp).padding(top = 10.dp))
+                            Spacer(Modifier.fillMaxWidth().height(dpx(DesignTokens.HAIRLINE_DP)).padding(top = dpx(ZadIdentity.space(4))))
                         }
                         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                             // خط المسار: بيترسم من فوق لتحت مرة واحدة مع أول دخول، ومايتكررش مع التمرير
@@ -209,7 +234,9 @@ fun SurahMapScreen(surah: Int) {
                             }
                             Box(
                                 Modifier
-                                    .width(2.dp)
+                                    // ⚠️ `space(0)` = **٢dp** مش صفر: `SPACE = [2,4,6,8,12,16,20,24,32,40,48]`.
+                                    // الاسم بيقول «الخطوة صفر»، والقيمة ٢ — متقراهاش صفر (2026-12-12).
+                                    .width(dpx(ZadIdentity.space(0)))
                                     .fillMaxHeight()
                                     .graphicsLayer {
                                         scaleY = rail.value
@@ -218,13 +245,13 @@ fun SurahMapScreen(surah: Int) {
                                     .background(p.primary.copy(alpha = 0.35f))
                                     .testTag("surahmap_rail_$bi"),
                             )
-                            Column(Modifier.fillMaxWidth().padding(start = 10.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(start = dpx(ZadIdentity.space(4)))) {
                                 block.topics.forEachIndexed { ti, t ->
                                     val gi = order++
                                     Column(
                                         Modifier
                                             .fillMaxWidth()
-                                            .padding(vertical = 6.dp)
+                                            .padding(vertical = dpx(ZadIdentity.space(2)))
                                             // الحركة: التتابع والمسافة والمدة من التوكنز، ومفيش حركة بره الدفعة.
                                             .zadEnter(gi)
                                             .testTag("surahmap_topic_${bi}_$ti")
@@ -242,14 +269,14 @@ fun SurahMapScreen(surah: Int) {
                                         Text(
                                             t.title,
                                             color = p.ink,
-                                            fontSize = 16.sp,
+                                            fontSize = spx(ScreenTokens.SEARCH_RESULT_SP),
                                             fontWeight = FontWeight.SemiBold,
                                             modifier = Modifier.fillMaxWidth(),
                                         )
                                         Text(
                                             "الآيات ${t.from}–${t.to} · من الآية ${t.srcAyah}",
                                             color = p.primary,
-                                            fontSize = 12.sp,
+                                            fontSize = spx(DesignTokens.MIN_TEXT_SP.toFloat()),
                                             modifier = Modifier.fillMaxWidth().testTag("surahmap_range_${bi}_$ti"),
                                         )
                                         // القاعدة ٢: السطر بيتخفي لما `ref` فاضي.
@@ -257,9 +284,37 @@ fun SurahMapScreen(surah: Int) {
                                             Text(
                                                 t.sunnahRef,
                                                 color = p.inkMuted,
-                                                fontSize = 13.sp,
+                                                fontSize = spx(ScreenTokens.SEARCH_LABEL_SP),
                                                 modifier = Modifier.fillMaxWidth()
                                                     .testTag("surahmap_sunnah_${bi}_$ti"),
+                                            )
+                                        }
+                                        // القاعدة ٥: سبب النزول — نص الآية من المصحف، وكلام الواحدي تحته.
+                                        t.asbab.forEachIndexed { ai, ab ->
+                                            Text(
+                                                "سبب النزول — ${ab.span} · الواحدي",
+                                                color = p.primary,
+                                                fontSize = spx(DesignTokens.MIN_TEXT_SP.toFloat()),
+                                                fontWeight = FontWeight.Bold,
+                                                modifier = Modifier.fillMaxWidth()
+                                                    .padding(top = dpx(ZadIdentity.space(2)))
+                                                    .testTag("surahmap_asbab_label_${bi}_${ti}_$ai"),
+                                            )
+                                            Text(
+                                                "﴿${ab.quote}﴾",
+                                                color = p.ink,
+                                                fontSize = spx(ScreenTokens.CMP_TITLE_SP),
+                                                modifier = Modifier.fillMaxWidth()
+                                                    .testTag("surahmap_asbab_quote_${bi}_${ti}_$ai"),
+                                            )
+                                            Text(
+                                                ab.text,
+                                                color = p.inkMuted,
+                                                fontSize = spx(ScreenTokens.SEARCH_LABEL_SP),
+                                                maxLines = 4,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier.fillMaxWidth()
+                                                    .testTag("surahmap_asbab_text_${bi}_${ti}_$ai"),
                                             )
                                         }
                                         if (t.tafsirText.isNotEmpty()) {
@@ -267,7 +322,7 @@ fun SurahMapScreen(surah: Int) {
                                             Text(
                                                 "مقتطف من ${t.tafsirBookAr} (${t.tafsirSpan}) — التفسير الكامل في المكتبة",
                                                 color = p.inkMuted,
-                                                fontSize = 11.sp,
+                                                fontSize = spx(ScreenTokens.SEARCH_HINT_SP),
                                                 fontWeight = FontWeight.Bold,
                                                 modifier = Modifier.fillMaxWidth()
                                                     .testTag("surahmap_tafsir_label_${bi}_$ti")
@@ -276,7 +331,7 @@ fun SurahMapScreen(surah: Int) {
                                             Text(
                                                 t.tafsirText,
                                                 color = p.inkMuted,
-                                                fontSize = 13.sp,
+                                                fontSize = spx(ScreenTokens.SEARCH_LABEL_SP),
                                                 modifier = Modifier.fillMaxWidth()
                                                     .testTag("surahmap_tafsir_${bi}_$ti"),
                                             )

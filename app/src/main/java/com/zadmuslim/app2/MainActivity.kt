@@ -11,7 +11,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -716,7 +715,7 @@ fun Prayer() {
                             .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                             .widthIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                             .border(hair, v.gold, V2.Shape.pill())
-                            .clickable { runCatching { askNow.launch("android.permission.POST_NOTIFICATIONS") } }
+                            .zadClickable { runCatching { askNow.launch("android.permission.POST_NOTIFICATIONS") } }
                             .padding(horizontal = v2space(2), vertical = v2space(1)),
                     ) { V2Type("اسمح بالإشعارات", V2.Role.LABEL, v.gold, tag = "prayer_adhan_allow") }
                     Spacer(Modifier.width(v2space(1)))

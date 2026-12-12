@@ -22,7 +22,7 @@ class Mosque(val lat: Double, val lon: Double, val name: String)
  * (صفر صلاحية موقع)، فالمدينة هي المرجع.
  */
 object MosqueIndex {
-    const val ASSET = "mosques_eg.tsv.gz"
+    const val ASSET = "mosques_eg.tsv.gz.bin"   // .bin عشان aapt2 بيفكّ ضغط أي أصل لاحقته .gz ويشيلها (2026-12-12)
     /** سقف الحجم المفكوك: الملف الحقيقي ٨١ ك.ب؛ ٤ ميجا سقف يمنع أي ملف مستبدل إنكبر. */
     const val MAX_BYTES = 4 shl 20
 

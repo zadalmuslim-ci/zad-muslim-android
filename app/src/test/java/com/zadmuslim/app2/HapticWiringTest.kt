@@ -43,6 +43,31 @@ class HapticWiringTest {
     /** الملفات اللى مسموح فيها النداء الخام: التعريف نفسه بس. */
     private val defs = setOf("ZadHaptic.kt", "ZadDesign.kt", "ZadButton.kt")
 
+    /**
+     * استثناء **بالمكان** مش بالملف (قرار المالك 2026-12-12): كل استثناء = (ملف, نمط السطر اللي بيطابقه) + سبب مكتوب.
+     *
+     * ليه مش بالملف: ملف مستثنى بالكامل بيفتح الباب لأي `.clickable` جديد فيه يعدّي بصمت — ده باب مش قفل.
+     * الاستثناء بالمكان بيقفل الموضع ده بس، وأي موضع جديد في نفس الملف بيتحسب وبيحمر.
+     * **والاستثناء الميت بيفشل**: لو النص المطابق اتشال أو اتغيّر، العدّاد مش هيلاقيه ⇒ التست بيحمر ويقول
+     * إن الاستثناء بقى بلا مطابقة. استثناء بلا مطابقة بيبان مش بيتساب.
+     */
+    private class AllowedSite(val file: String, val pattern: Regex, val why: String)
+
+    private val allowed = listOf(
+        AllowedSite(
+            "SigBlockedScreen.kt",
+            Regex("(?<![A-Za-z])Button\\("),
+            "شاشة الحجب الأمنية fail-closed: ما تعتمدش على طبقة السمة ولا الاهتزاز. تحويلها لـzadClickable " +
+                "بيربطها بالسمة — نقض للسبب اللي وُجدت عشانه.",
+        ),
+        AllowedSite(
+            "SkinC.kt",
+            Regex("\\.clickable\\(interactionSource = src, indication = LocalIndication\\.current, onClick = onClick\\)"),
+            "السطر جوّه fun Modifier.… غير @Composable بيرجّع Modifier ويرسم graphicsLayer بنفسه؛ zadClickable " +
+                "هي @Composable فتحويله بيغيّر توقيع الدالة وكل مستدعيها. وهو تعريف مش استهلاك.",
+        ),
+    )
+
     private val rawPatterns = listOf(
         Regex("(?<!Zad)TextButton\\("),
         Regex("(?<![A-Za-z])Button\\("),
@@ -50,11 +75,73 @@ class HapticWiringTest {
     )
 
     @Test fun noButtonBypassesTheHapticHelper() {
-        val bad = files().filter { it.name !in defs }.filter { f ->
+        /* 2026-12-12 (قرار المالك): الرقم المثبّت **صفر**، مش العدد الحالي — تثبيت ٣٧ بيثبّت العيب.
+           الرسالة بتطبع العدد الحالي وتوزيعه على الملفات، فالفشل بيقول كام بالظبط وفين،
+           مش بس «فيه حاجة». القياس على 35b0690: ٣٧ موضع في ٢٣ ملف (٣٥ clickable · ١ TextButton · ١ Button). */
+        val perFile = LinkedHashMap<String, Int>()
+        var total = 0
+        var allowedHits = 0
+        for (f in files()) {
+            if (f.name in defs) continue
             val s = code(f.readText())
-            rawPatterns.sumOf { r -> r.findAll(s).count() } > 0
-        }.map { it.name }
-        assertEquals("buttons that bypass ZadHaptic: $bad", emptyList<String>(), bad)
+            var n = rawPatterns.sumOf { r -> r.findAll(s).count() }
+            for (a in allowed) {
+                if (a.file != f.name) continue
+                val c = a.pattern.findAll(s).count()
+                if (c == 0) fail(
+                    "الاستثناء المسمّى في ${a.file} بقى ميت: النمط «${a.pattern.pattern}» مش موجود في الكود. " +
+                        "استثناء بلا مطابقة = استثناء ميت — شيله أو صحّحه. السبب المكتوب وقت إقراره: ${a.why}",
+                )
+                allowedHits += c
+                n -= c
+            }
+            if (n > 0) { perFile[f.name] = n; total += n }
+        }
+        assertEquals(
+            "raw button/clickable sites that bypass ZadHaptic: $total in ${perFile.size} files -> $perFile " +
+                "(استثناءات بالمكان: $allowedHits)",
+            0,
+            total,
+        )
+        assertTrue("فيه استثناء مسمّى ما طابقش ولا موضع — استثناء ميت", allowedHits >= allowed.size)
+    }
+
+    /**
+     * هل الملف ده بيستخدم `.clickable` في الكود **وبلا** `import androidx.compose.foundation.clickable`؟
+     *
+     * نفس الدالة بتتنده من الفحص ومن الكاناري — كاناري على نسخة تانية من المنطق مش كاناري.
+     */
+    private fun lostClickableImport(raw: String): Boolean =
+        code(raw).contains(".clickable") &&
+            raw.lineSequence().none { it.trim() == "import androidx.compose.foundation.clickable" }
+
+    /**
+     * 2026-12-12 (قرار المالك): ملف فيه `zadClickable` ولسه فيه `.clickable` لازم يكون عنده الـimport.
+     *
+     * الغلطة دي **مش** بتبان في `git apply` ولا في أي بوابة — بتبان في الكومبايل بعد الدفع. والحالة كانت
+     * سليمة (صفر ملف ناقص) **بلا بوابة تحميها**، والحالة السليمة بلا بوابة بتتكسّر بعد أسبوع ومحدش يعرف.
+     */
+    @Test fun aFileThatStillCallsClickableKeepsItsImport() {
+        val missing = LinkedHashMap<String, String>()
+        for (f in files()) {
+            if (lostClickableImport(f.readText())) {
+                missing[f.name] = "بيستخدم .clickable وبلا import androidx.compose.foundation.clickable"
+            }
+        }
+        assertTrue(
+            "ملفات بتستخدم .clickable وفقدت الـimport (ده خطأ كومبايل مش ذوق): $missing",
+            missing.isEmpty(),
+        )
+    }
+
+    /** كاناري: الحالتين اللي الفحص لازم يفرّق بينهم، على نفس الدالة. */
+    @Test fun theImportCanaryCatchesBothDirections() {
+        val without = "package x\nfun f(m: Modifier) { m.clickable { } }\n"
+        val with = "package x\nimport androidx.compose.foundation.clickable\nfun f(m: Modifier) { m.clickable { } }\n"
+        val commented = "package x\n// m.clickable { }\nfun f() { }\n"
+        assertTrue("كاناري: ملف بيستخدم .clickable بلا import ما اتلقطش", lostClickableImport(without))
+        assertFalse("كاناري: ملف معاه الـimport اتلقط غلط", lostClickableImport(with))
+        assertFalse("كاناري: تعليق فيه .clickable اتحسب استخدام", lostClickableImport(commented))
     }
 
     @Test fun theWrapperFiresBeforeTheAction() {

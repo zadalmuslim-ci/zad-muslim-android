@@ -124,12 +124,12 @@ private fun ZadStateMessage(
     val c = zadPalette(ZadIdentity.current)
     val d = ZadIdentity.current
     Column(
-        modifier.fillMaxWidth().padding(dpx(24f)),
-        verticalArrangement = Arrangement.spacedBy(dpx(8f), Alignment.CenterVertically),
+        modifier.fillMaxWidth().padding(dpx(ZadIdentity.space(7))),
+        verticalArrangement = Arrangement.spacedBy(dpx(ZadIdentity.space(3)), Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         if (spinner) {
-            CircularProgressIndicator(modifier = Modifier.size(dpx(28f)), strokeWidth = dpx(2f), color = c.primary)
+            CircularProgressIndicator(modifier = Modifier.size(dpx(28f)), strokeWidth = dpx(ZadIdentity.space(0)), color = c.primary)
         }
         Text(title, style = ZadStyle(ZadIdentity.Role.TITLE, d), color = c.ink, textAlign = TextAlign.Center)
         if (body != null) {

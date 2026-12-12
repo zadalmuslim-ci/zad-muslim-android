@@ -1,7 +1,6 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -170,7 +169,7 @@ fun RecoveryScreen() {
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
-                    .clickable { openStep = if (openStep == i) -1 else i }
+                    .zadClickable { openStep = if (openStep == i) -1 else i }
                     .padding(horizontal = Pad.s16, vertical = Pad.s8),
             ) {
                 Text(s.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.testTag("recovery_step_$i"))
@@ -264,7 +263,7 @@ fun GuidesScreen() {
                     Modifier
                         .fillMaxWidth()
                         .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
-                        .clickable { open = if (open == i) -1 else i }
+                        .zadClickable { open = if (open == i) -1 else i }
                         .padding(horizontal = Pad.s16, vertical = Pad.s8),
                 ) {
                     Text(g.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.testTag("guide_open_${g.id}"))

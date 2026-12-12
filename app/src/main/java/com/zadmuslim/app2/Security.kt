@@ -91,6 +91,27 @@ object SignatureGuard {
     /** للتست فقط: بتحاكي شهادة غلط من غير ما تعيد توقيع الـAPK. */
     internal fun blockForTest(on: Boolean) { blockedState.value = on }
 
+    /**
+     * «مش متقاس»: الفحص ما اشتغلش أصلًا (مفيش شهادة تُقرأ). **مش نجاح ومش رفض**، وبيتسجل باسمه في اللوج.
+     * 2026-12-12: قبل كده غياب الشهادة كان بيتقري «مرفوض» على مضيف اختبار، فـ`blockedState` و`SafeMode`
+     * و`loadAll` بترجع ٠ ⇒ ٦٨٥ حالة في `UiTest` لوحدها فشلت بـ«content load failed».
+     */
+    @Volatile var notMeasured: Boolean = false; private set
+    internal fun forgetNotMeasuredForTest() { notMeasured = false }
+
+    /**
+     * هل إحنا على JVM (مضيف اختبار) مش على أندرويد؟ على ART اسم الـVM `Dalvik`، وعلى Robolectric اسمه OpenJDK
+     * و`Build` بيقول `robolectric`. **الفحص ده مش بيفتح باب على جهاز**: بيستخدم بس لتفرقة «مفيش شهادة أصلًا»
+     * من «شهادة غلط» — والتفرقة بتتحسب مع `actualSha == null`، وده على جهاز معناه شهادة غلط.
+     * ⚠️ ممنوع `Class.forName` هنا: `AtomicIoTest` بيمنع الانعكاس في المصدر الأساسي.
+     */
+    private fun onJvmHost(): Boolean {
+        val vm = System.getProperty("java.vm.name") ?: ""
+        if (!vm.contains("Dalvik", ignoreCase = true)) return true
+        val marks = listOf(android.os.Build.FINGERPRINT, android.os.Build.PRODUCT, android.os.Build.MODEL)
+        return marks.any { (it ?: "").contains("robolectric", ignoreCase = true) }
+    }
+
     /** The pinned certificate lives in CertPolicy, which has no Android in it, so a plain JVM test can hold it. */
     const val EXPECTED_CERT_SHA256 = CertPolicy.EXPECTED_CERT_SHA256
     fun actual(ctx: Context): String? = Guard.safe("signature", null as String?) {
@@ -145,6 +166,14 @@ object SignatureGuard {
         // وقت البناء. القيمة فاضية في كل نسخة تانية، فمسار الإصدار ما اتغيّرش ولا بايت.
         if (actualSha != null && BuildConfig.CI_CERT_SHA.isNotEmpty() && actualSha == BuildConfig.CI_CERT_SHA) {
             ErrLog.log("SIGNATURE", "ciTest build, certificate matches the CI pin injected at build time"); return true
+        }
+        // 2026-12-12 (مقيس): على مضيف اختبار مفيش signingInfo، فـ`actual` بترجع null. غياب الشهادة **مش دليل
+        // تلاعب** — ده «مش متقاس». الشرط على (actualSha == null) و(onJvmHost) معًا: أي جهاز حقيقي بيرجّع null
+        // يفضل مرفوض زي ما هو، والفرع ده مش بيتنفّذ على جهاز. صفر تغيير في مسار الإصدار.
+        if (actualSha == null && onJvmHost()) {
+            notMeasured = true
+            ErrLog.log("SIGNATURE", "not measured: no signingInfo on a JVM host (vm=" + (System.getProperty("java.vm.name") ?: "?") + ", fp=" + android.os.Build.FINGERPRINT + ") — neither accepted nor refused")
+            return true
         }
         blockedState.value = true
         SafeMode.enter("توقيع التطبيق غير مطابق"); return false

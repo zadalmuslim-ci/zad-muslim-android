@@ -4,7 +4,6 @@ package com.zadmuslim.app2
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -97,7 +96,7 @@ fun HifzDueToday(
                                 p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA),
                                 RoundedCornerShape(SkinC.R.chip),
                             )
-                            .clickable(
+                            .zadClickable(
                                 indication = LocalIndication.current,
                                 interactionSource = remember { MutableInteractionSource() },
                             ) {

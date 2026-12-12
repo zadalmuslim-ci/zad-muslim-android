@@ -45,7 +45,10 @@ object BookOpenMatrix {
             val key = b.optString("key", "")
             if (key.isEmpty()) continue
             val alias = b.optString("alias", "")
-            val visible = alias.isEmpty()
+            /* 2026-12-12: الصف المخفي مش ظاهر للمستخدم — القياس كان بيعدّه ظاهر، فـ٢١٠ صف
+               بلا محتوى كانوا داخلين في «ظاهر» وبيغطّوا على الكتاب الواحد اللي بيفتح فاضي فعلًا. */
+            val hidden = b.optBoolean("hidden", false) || b.optString("hidden", "") == "true"
+            val visible = alias.isEmpty() && !hidden
             val files = ArrayList<String>()
             b.optJSONArray("files")?.let { a -> for (j in 0 until a.length()) files.add(a.optString(j, "")) }
             val candidates = pathsFor(key, files).filter { it.isNotEmpty() }

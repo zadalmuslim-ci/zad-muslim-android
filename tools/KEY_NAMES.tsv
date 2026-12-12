@@ -73,10 +73,8 @@ dp:تهذيب التهذيب لابن حجر	تهذيب التهذيب لابن 
 dp:ثلاثة الأصول وأدلتها	ثلاثة الأصول وأدلتها	CATALOGUE_354.tsv				absent	-
 dp:ديوان أبي العتاهية (الزهديات)	ديوان أبي العتاهية (الزهديات)	CATALOGUE_354.tsv				absent	-
 dp:ديوان الإمام الشافعي	ديوان الإمام الشافعي	CATALOGUE_354.tsv				absent	-
-dp:شرح العقيدة الطحاوية لابن أبي العز	شرح العقيدة الطحاوية لابن أبي العز	oi_books.json	شرح العقيدة الطحاوية لابن أبي العز	CATALOGUE_354.tsv		absent	-
 dp:قصيدة البردة (الكواكب الدرية في مدح خير البرية)	قصيدة البردة (الكواكب الدرية في مدح خير البرية)	CATALOGUE_354.tsv				absent	-
 dp:لسان العرب	لسان العرب	CATALOGUE_354.tsv				absent	-
-dp:متن العقيدة الطحاوية	متن العقيدة الطحاوية	CATALOGUE_354.tsv				absent	-
 fb166	فتح الباري شرح صحيح البخاري	oi_books.json	فتح الباري بشرح صحيح البخاري	CATALOGUE_354.tsv	YES	tree	app/src/main/assets/vol/data
 fbari	فتح الباري شرح صحيح البخاري لابن حجر	oi_books.json	فتح الباري شرح صحيح البخاري لابن حجر	CATALOGUE_354.tsv		absent	-
 fbmq	هدي الساري مقدمة فتح الباري	oi_books.json	هدي الساري مقدمة فتح الباري	CATALOGUE_354.tsv		absent	-
@@ -267,7 +265,6 @@ osndn	سنن النسائي بشرح السيوطي وحاشية السندي	oi
 otuhf	تحفة الأحوذي بشرح جامع الترمذي	oi_books.json	تحفة الأحوذي بشرح جامع الترمذي	CATALOGUE_354.tsv		absent	-
 oumd	عمدة القاري شرح صحيح البخاري للعيني	oi_books.json	عمدة القاري شرح صحيح البخاري للعيني	CATALOGUE_354.tsv		absent	-
 qurt	الجامع لأحكام القرآن	oi_books.json	تفسير القرطبي (الجامع لأحكام القرآن)	CATALOGUE_354.tsv	YES	tree	app/src/main/assets/vol/data
-risala	الرسالة	oi_books.json	الرسالة	CATALOGUE_354.tsv		pack	oi_new6.pack
 ry12014	رياض الصالحين	oi_books.json	رياض الصالحين — نسخة OpenITI	CATALOGUE_354.tsv	YES	absent	-
 sadi	تيسير الكريم الرحمن في تفسير كلام المنان للسعدي	oi_books.json	تيسير الكريم الرحمن في تفسير كلام المنان للسعدي	CATALOGUE_354.tsv		tree	app/src/main/assets/vol/data
 sham	الشمائل المحمدية	oi_books.json	الشمائل المحمدية للترمذي	CATALOGUE_354.tsv	YES	absent	-
@@ -313,7 +310,6 @@ x049	رد المحتار على الدر المختار	oi_books.json	رد ال�
 x052	المستصفى	oi_books.json	المستصفى من علم الأصول	CATALOGUE_354.tsv	YES	absent	-
 x053	روضة الناظر وجنة المناظر في أصول الفقه على مذهب الإمام أحمد بن حنبل	oi_books.json	روضة الناظر وجنة المناظر	CATALOGUE_354.tsv	YES	absent	-
 x054	مجموع الفتاوى	oi_books.json	مجموع فتاوى شيخ الإسلام ابن تيمية	CATALOGUE_354.tsv	YES	absent	-
-x056	شرح العقيدة الطحاوية	oi_books.json	العقيدة الطحاوية وشرحها	CATALOGUE_354.tsv	YES	absent	-
 x057	العقيدة الواسطية: اعتقاد الفرقة الناجية المنصورة إلى قيام الساعة أهل السنة والجماعة	oi_books.json	العقيدة الواسطية — نسخة OpenITI	CATALOGUE_354.tsv	YES	tree	app/src/main/assets/vol/data
 x058	كتاب التوحيد وإثبات صفات الرب عز وجل	oi_books.json	كتاب التوحيد وإثبات صفات الرب	CATALOGUE_354.tsv	YES	tree	app/src/main/assets/vol/data
 x059	الأسماء والصفات	oi_books.json	الأسماء والصفات	CATALOGUE_354.tsv		tree	app/src/main/assets/vol/data

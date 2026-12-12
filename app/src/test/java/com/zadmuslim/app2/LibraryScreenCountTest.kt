@@ -53,7 +53,9 @@ class LibraryScreenCountTest {
             if (c > 0) sum += c
         }
         var legacy = 0
-        try { compose.onNode(hasScrollAction()).performScrollToIndex(cats) } catch (e: Exception) { }
+        // 2026-12-12: كان catch فاضي — فشل التمرير كان بيخلّي legacy=0 وهو رقم بيُطبع ومش بيتأكد.
+        try { compose.onNode(hasScrollAction()).performScrollToIndex(cats) }
+        catch (e: Exception) { org.junit.Assert.fail("scroll to the legacy rows failed: " + e.message) }
         compose.waitForIdle()
         for (i in 0 until 200) {
             if (compose.onAllNodesWithTag("oi_legacy_$i").fetchSemanticsNodes().isEmpty()) break
@@ -61,6 +63,10 @@ class LibraryScreenCountTest {
         }
         println("LIBRARY_SCREEN n=$cats of ${lib.catOrder.size} categories | sum_of_category_counts=$sum | legacy_rows=$legacy | total=${sum + legacy}")
         org.junit.Assert.assertEquals("every category row must be read", lib.catOrder.size, cats)
+        // القاعدة اللي كانت ناقصة: لو الكتاب أكتر من مجموع عدّادات الأقسام، يبقى فيه صفوف بلا قسم ولازم تكون اترسمت.
+        if (lib.books.size > sum) {
+            org.junit.Assert.assertTrue("legacy rows exist (" + (lib.books.size - sum) + ") but none rendered", legacy > 0)
+        }
         assertTrue("no category rows rendered", cats > 0)
     }
 }

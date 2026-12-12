@@ -1,0 +1,221 @@
+# سجل الصفوف المخفية في oi_books.json — يولّده tools/gen_hidden.py، وبوابة G135 بتقارنه بالملف.
+# key	name	reason	reason_source	content	content_files
+z144	فصول من السيرة	no-reason		no
+z145	جوامع السيرة	no-reason		no
+z146	فضائل الخلفاء الأربعة وغيرهم لأبي نعيم الأصبهاني	no-reason		no
+z147	التقريب	no-reason		no
+z148	التوابين	no-reason		no
+z149	بستان العارفين	no-reason		no
+z151	الدعاء للطبراني	no-reason		no
+z152	اختلاف الحديث	no-reason		no
+z077	وفيات الأعيان وأنباء أبناء الزمان	no-reason		no
+z143	الروض المربع شرح زاد المستقنع	no-reason		no
+z043	زاد المستقنع	no-reason		no
+z105	الكلم الطيب	no-reason		no
+x101	مغني اللبيب عن كتب الأعاريب	no-reason		no
+x102	ملحة الإعراب	no-reason		no
+x103	دلائل الإعجاز في علم المعاني	no-reason		no
+x108	تحفة الأطفال والغلمان في تجويد القرآن	no-reason		no
+x109	منظومة المقدمة فيما يجب على القارئ أن يعلمه (الجزرية)	no-reason		no
+x110	متن الشاطبية = حرز الأماني ووجه التهاني في القراءات السبع	no-reason		no
+x111	متن «طيبة النشر» في القراءات العشر	no-reason		no
+x113	المنظومة البيقونية	no-reason		no
+x087	عيون الأخبار	no-reason		no
+x090	حياة الحيوان الكبرى	no-reason		no
+x091	الجامع لأخلاق الراوي وآداب السامع	no-reason		no
+x092	الآداب الشرعية والمنح المرعية	no-reason		no
+x093	الصحاح تاج اللغة وصحاح العربية	no-reason		no
+x094	القاموس المحيط	no-reason		no
+x095	تاج العروس من جواهر القاموس	no-reason		no
+x096	تهذيب اللغة	no-reason		no
+x097	النهاية في غريب الحديث والأثر	no-reason		no
+x098	متن الآجرومية	no-reason		no
+x099	شرح ابن عقيل على ألفية ابن مالك	no-reason		no
+x100	متن قطر الندى وبل الصدى	no-reason		no
+x064	درء تعارض العقل والنقل	no-reason		no
+x066	الوفا بأحوال المصطفى	no-reason		no
+x073	الإصابة في تمييز الصحابة	no-reason		no
+x074	الاستيعاب في معرفة الأصحاب	no-reason		no
+x086	أدب الدنيا والدين	no-reason		no
+x034	محاسن التأويل	no-reason		no
+x035	الكشاف عن حقائق غوامض التنزيل	no-reason		no
+x049	رد المحتار على الدر المختار	no-reason		no
+x052	المستصفى	no-reason		no
+x053	روضة الناظر وجنة المناظر في أصول الفقه على مذهب الإمام أحمد بن حنبل	no-reason		no
+x054	مجموع الفتاوى	no-reason		no
+x025	زاد المسير في علم التفسير	no-reason		no
+x026	فتح القدير	no-reason		no
+x027	روح المعاني في تفسير القرآن العظيم والسبع المثاني	no-reason		no
+x028	مفاتيح الغيب (التفسير الكبير)	no-reason		no
+x029	تفسير البحر المحيط	no-reason		no
+x030	أنوار التنزيل وأسرار التأويل	no-reason		no
+x031	تفسير النسفي (مدارك التنزيل وحقائق التأويل)	no-reason		no
+x032	الجواهر الحسان في تفسير القرآن	no-reason		no
+x033	تفسير الماوردي = النكت والعيون	no-reason		no
+x014	التلخيص الحبير في تخريج أحاديث الرافعي الكبير	no-reason		no
+x016	مجمع الزوائد ومنبع الفوائد	no-reason		no
+x017	فيض القدير شرح الجامع الصغير	no-reason		no
+x018	كنز العمال في سنن الأقوال والأفعال	no-reason		no
+x020	شعب الإيمان	no-reason		no
+otuhf	تحفة الأحوذي بشرح جامع الترمذي	no-reason		no
+omjsn	حاشية السندي على سنن ابن ماجه = كفاية الحاجة في شرح سنن ابن ماجه	no-reason		no
+ibnqymiftah	مفتاح دار السعادة ومنشور ولاية العلم والإرادة	no-reason		no
+ibnqyaclam	إعلام الموقعين عن رب العالمين	no-reason		no
+ibnqybadai	بدائع الفوائد	no-reason		no
+ibnqysawaiq	الصواعق المرسلة على الجهمية والمعطلة	no-reason		no
+ibnqyighatha	إغاثة اللهفان من مصائد الشيطان	no-reason		no
+ibnqyshifa	شفاء العليل في مسائل القضاء والقدر والحكمة والتعليل	no-reason		no
+ibnqytahdhib	تهذيب سنن أبي داود	no-reason		no
+ibnqyhashiya	حاشية ابن القيم على سنن أبي داود	no-reason		no
+ibnqyhijratayn	طريق الهجرتين وباب السعادتين	no-reason		no
+ibnqyruh	الروح في الكلام على أرواح الأموات والأحياء بالدلائل من الكتاب والسنة	no-reason		no
+ibnqywabil	الوابل الصيب من الكلم الطيب	no-reason		no
+ibnqydawa	الجواب الكافي لمن سأل عن الدواء الشافي (الداء والدواء)	no-reason		no
+ibnqyfawaid	الفوائد	no-reason		no
+ibnqyrawda	روضة المحبين ونزهة المشتاقين	no-reason		no
+ibnqytuhfa	تحفة المودود بأحكام المولود	no-reason		no
+ibnqydhimma	أحكام أهل الذمة	no-reason		no
+ibnqykafiya	الكافية الشافية في الانتصار للفرقة الناجية (النونية)	no-reason		no
+ibnqytibb	الطب النبوي	no-reason		no
+ibnqytibyan	التبيان في أقسام القرآن	no-reason		no
+ibnqyhayara	هداية الحيارى في أجوبة اليهود والنصارى	no-reason		no
+ibnqyturuq	الطرق الحكمية في السياسة الشرعية	no-reason		no
+ibnqyjala	جلاء الأفهام في فضل الصلاة على محمد خير الأنام	no-reason		no
+ibnqyijtima	اجتماع الجيوش الإسلامية على غزو المعطلة والجهمية	no-reason		no
+ibnqyhadi	حادي الأرواح إلى بلاد الأفراح	no-reason		no
+ibnqymanar	المنار المنيف في الصحيح والضعيف	no-reason		no
+ibnqyfurus	الفروسية	no-reason		no
+ibnqysalat	الصلاة وحكم تاركها وسياق صلاة النبي من حين كان يكبر إلى أن يفرغ منها	no-reason		no
+ibnqytafsir	تفسير القرآن الكريم (ابن القيم)	no-reason		no
+ibnqysamac	الكلام على مسألة السماع	no-reason		no
+ibnqynaqd	نقد المنقول والمحك المميز بين المردود والمقبول	no-reason		no
+ibnqyrafc	رفع اليدين في الصلاة	no-reason		no
+ibnqytabuk	الرسالة التبوكية زاد المهاجر إلى ربه	no-reason		no
+ibnqyamthal	الأمثال في القرآن الكريم	no-reason		no
+ibnqyasrar	أسرار الصلاة	no-reason		no
+ibnqyfawhad	الفوائد الحديثية	no-reason		no
+ibnqymunaf	صفات المنافقين	no-reason		no
+ibnqyasma	أسماء مؤلفات شيخ الإسلام ابن تيمية	no-reason		no
+ibnqyhamd	جواب في صيغ الحمد	no-reason		no
+ibnqyfutya	فتيا في صيغة الحمد	no-reason		no
+ibnqyikhwan	رسالة ابن القيم إلى أحد إخوانه	no-reason		no
+ibnqyjalila	فائدة جليلة في قواعد الأسماء الحسنى	no-reason		no
+ojb	وفيات الأعيان لابن خلكان	no-reason		no
+ojc	سير أعلام النبلاء	no-reason		no
+ojd	السيرة الحلبية = إنسان العيون في سيرة الأمين المأمون	no-reason		no
+oje	فتوح البلدان للبلاذري	no-reason		no
+ojf	تاريخ الطبري (تاريخ الرسل والملوك)	no-reason		no
+ojg	مروج الذهب	no-reason		no
+ojh	الكامل في التاريخ لابن الأثير	no-reason		no
+oji	العبر في خبر من غبر للذهبي	no-reason		no
+ojj	تاريخ ابن خلدون (العبر والمقدمة)	no-reason		no
+ojk	تاريخ الخلفاء	no-reason		no
+ojm	مختصر القدوري	no-reason		no
+ojn	الأحكام السلطانية للماوردي	no-reason		no
+ojo	متن بداية المبتدي في فقه الإمام أبي حنيفة	no-reason		no
+ojp	منهاج الطالبين وعمدة المفتين	no-reason		no
+ojq	مختصر خليل	no-reason		no
+ojr	زاد المستقنع	no-reason		no
+olb	سنن البيهقي الكبرى	no-reason		no
+olc	المستدرك على الصحيحين	alias	alias→z004	no
+old	المصنف	no-reason		no
+olh	مسند أبي داود الطيالسي	no-reason		no
+oli	مسند الحميدي	no-reason		no
+olj	المنتقى لابن الجارود	no-reason		no
+olk	شرح معاني الآثار	no-reason		no
+oll	سنن الدارقطني	no-reason		no
+olp	تاريخ اليعقوبي	no-reason		no
+olq	تاريخ بغداد	no-reason		no
+ols	السلوك لمعرفة دول الملوك للمقريزي	no-reason		no
+olt	النجوم الزاهرة في ملوك مصر والقاهرة	no-reason		no
+olv	مختصر المزني (فقه شافعي)	no-reason		no
+olw	رسالة ابن أبي زيد القيرواني	no-reason		no
+olx	الكافي في فقه أهل المدينة	no-reason		no
+oly	المهذب في فقه الإمام الشافعي	no-reason		no
+olz	إختلاف الأئمة العلماء	no-reason		no
+oma	الهداية شرح بداية المبتدي	no-reason		no
+omb	عمدة الفقه	no-reason		no
+omc	الكافي في فقه الإمام المبجل أحمد بن حنبل	no-reason		no
+omf	الإقناع في فقه الإمام أحمد بن حنبل	no-reason		no
+omg	الشرح الكبير	no-reason		no
+omk	المبسوط	no-reason		no
+oml	الحاوي الكبير في فقه مذهب الإمام الشافعي وهو شرح مختصر المزني	no-reason		no
+olr	تاريخ الإسلام ووفيات المشاهير والأعلام	no-reason		no
+omn	المعجم الكبير للطبراني	no-reason		no
+omo	المعجم الأوسط للطبراني	no-reason		no
+omp	الروض الداني (المعجم الصغير) للطبراني	no-reason		no
+omq	تهذيب الكمال في أسماء الرجال للمزي	no-reason		no
+mizan	ميزان الاعتدال في نقد الرجال	no-reason		no
+mqys	معجم مقاييس اللغة	no-reason		no
+buld	معجم البلدان	no-reason		no
+onaw	المنهاج شرح صحيح مسلم بن الحجاج	no-reason		no
+oumd	عمدة القاري شرح صحيح البخاري للعيني	no-reason		no
+nihaya	النهاية في الفتن والملاحم	no-reason		no
+tadhkira	التذكرة بأحوال الموتى وأمور الآخرة	no-reason		no
+ishaa	الإشاعة لأشراط الساعة للبرزنجي	no-reason		no
+fitan	الفتن لنعيم بن حماد	no-reason		no
+lisan	لسان العرب	no-reason		no
+hmsa	شرح ديوان الحماسة	no-reason		no
+bayan	البيان والتبيين	no-reason		no
+kaml	الكامل في اللغة والأدب	no-reason		no
+iqd	العقد الفريد	no-reason		no
+mtb	شرح ديوان المتنبي	no-reason		no
+sham	الشمائل المحمدية	no-reason		no
+wqdy	مغازي الواقدي	no-reason		no
+uyun	عيون الأثر في فنون المغازي والشمائل والسير	no-reason		no
+nuryaq	نور اليقين في سيرة سيد المرسلين	no-reason		no
+ansab	الأنساب	no-reason		no
+asbahan	تاريخ أصبهان = أخبار أصبهان	no-reason		no
+tadhkirat	تذكرة الحفاظ	no-reason		no
+tabaqat_huffaz	طبقات الحفاظ	no-reason		no
+muntazam	المنتظم في تاريخ الأمم والملوك	no-reason		no
+fbari	فتح الباري شرح صحيح البخاري لابن حجر	alias	alias→fb166	no
+miraat	مرآة الزمان في تواريخ الأعيان لسبط ابن الجوزي	no-reason		no
+dimashq	تاريخ مدينة دمشق وذكر فضلها وتسمية من حلها من الأماثل	no-reason		no
+fbmq	هدي الساري مقدمة فتح الباري	no-reason		no
+ishq	السيرة النبوية لابن إسحاق (رواية يونس بن بكير)	no-reason		no
+oih	السيرة النبوية لابن هشام — نسخة OpenITI	second-copy	note	no
+umdat	عمدة القاري شرح صحيح البخاري	no-reason		no
+ikmal	إكمال المعلم بفوائد مسلم	no-reason		no
+mufhim	المفهم لما أشكل من تلخيص كتاب مسلم	no-reason		no
+arbasharh	شرح الأربعين النووية لابن دقيق العيد	no-reason		no
+umm	الأم	no-reason		no
+kitsunna	السنة	no-reason		no
+data:أسباب النزول	أسباب النزول	second-copy	note	yes	vol/data/asbab.js
+data:بداية المجتهد ونهاية المقتصد	بداية المجتهد ونهاية المقتصد	alias	alias→bidaya	no
+dp:العقيدة الواسطية	العقيدة الواسطية	alias	alias→x057	no
+dp:الفقه الأكبر	الفقه الأكبر	second-copy	note	no
+dp:تهذيب التهذيب لابن حجر	تهذيب التهذيب لابن حجر	second-copy	note	no
+tqrb	تقريب التهذيب لابن حجر	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/dp/rijal_taqrib_1.js;vol/data/dp/rijal_taqrib_2.js;vol/data/dp/rijal_taqrib_3.js
+dp:السيرة النبوية لابن هشام	السيرة النبوية لابن هشام	alias	alias→ibnhs	no
+ghrb	غريب القرآن	no-reason		no
+data:سنن أبي داود	سنن أبي داود	alias	alias→daud	no
+data:الأدب المفرد	الأدب المفرد	alias	alias→admuf	no
+data:الأربعون النووية	الأربعون النووية	second-copy	note	yes	vol/data/had_arbaeen.js
+data:صحيح البخاري	صحيح البخاري	second-copy	note	no
+data:سنن الدارمي	سنن الدارمي	alias	alias→darm	no
+data:صحيح ابن حبان	صحيح ابن حبان	alias	alias→olf	no
+data:صحيح ابن خزيمة	صحيح ابن خزيمة	alias	alias→khuz	no
+data:سنن ابن ماجه	سنن ابن ماجه	alias	alias→maja	no
+data:موطأ مالك	موطأ مالك	alias	alias→mwt	no
+data:صحيح مسلم	صحيح مسلم	second-copy	note	no
+data:سنن النسائي	سنن النسائي	second-copy	note	no
+data:سنن الترمذي	سنن الترمذي	alias	alias→tm140	no
+data:المقدمة الجزرية في التجويد لابن الجزري (المتوفى ٨٣٣هـ)	المقدمة الجزرية في التجويد لابن الجزري (المتوفى ٨٣٣هـ)	second-copy	note	yes	vol/data/jazariyya.js
+data:متون الحفظ: الأربعون النووية وتحفة الأطفال	متون الحفظ: الأربعون النووية وتحفة الأطفال	second-copy	note	yes	vol/data/mutun.js
+data:أبواب الطهارة من «شرح العمدة في الفقه» لشيخ الإسلام ابن تيمية (ت ٧٢٨هـ	أبواب الطهارة من «شرح العمدة في الفقه» لشيخ الإسلام ابن تيمية (ت ٧٢٨هـ	second-copy	note	yes	vol/data/omda.js
+data:تفسير الجلالين لجلال الدين المحلي (ت ٨٦٤هـ) وجلال الدين السيوطي (ت ٩١١	تفسير الجلالين	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/tafsir_jalalayn.js
+x063	الفقه الأكبر	no-reason		no
+taht	تهذيب التهذيب لابن حجر	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/dp/rijal_tahdhib_1.js;vol/data/dp/rijal_tahdhib_2.js;vol/data/dp/rijal_tahdhib_3.js;vol/data/dp/rijal_tahdhib_4.js
+data/omda	أبواب الطهارة من «شرح العمدة في الفقه»	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/omda.js
+data/qis	قصص الأنبياء — ابن كثير	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/qis.js
+data/mutun	متون الحفظ: الأربعون النووية وتحفة الأطفال	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/mutun.js
+data/arbaeen_sharh	شروح الأربعين النووية (٤٢ شرحًا)	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/arbaeen_sharh.js
+data/jazariyya	المقدمة الجزرية في التجويد	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/jazariyya.js
+data/dp/burda_busiri	الكواكب الدرية في مدح خير البرية (البردة) — البوصيري	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/dp/burda_busiri.js
+dp:تقريب التهذيب لابن حجر	تقريب التهذيب لابن حجر	second-copy	note	no
+oir_hilal	سيرة بني هلال	no-reason		no
+oir_tabacina	سيرة الملوك التَّبَاعِنَة	no-reason		no
+mkht	المختصر في التفسير	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/tafsir_mokhtasar.js
+mysr	التفسير الميسر	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/tafsir_muyassar.js
+hisn	حصن المسلم	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/hisn106.js
