@@ -314,7 +314,11 @@ def _flat(t):
 
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else "."
-    dry = "--dry" in sys.argv
+    # 2026-12-12: كان `--dry` هو اللي بيمنع الكتابة، يعني **التشغيل العادي بيكتب**.
+    # الحادثة: تشغيل واحد من غير أي فلاج كتب SPEC_BASELINE = 1 مكان 75 وSCREEN_SPECS.tsv = 121 صف.
+    # قاعدة: الفعل الخطير محتاج كلمة صريحة، مش فلاج افتراضي. القراءة هي الافتراضي.
+    write = "--write" in sys.argv
+    dry = not write
     rows, unclear, err = scan(root)
     if err:
         print(err)
@@ -327,6 +331,7 @@ def main():
         for u in unclear:
             print("  " + u)
     if dry:
+        print("# DRY — مفيش كتابة. للكتابة: --write")
         return 0
     out = os.path.join(root, "tools", "SCREEN_SPECS.tsv")
     with open(out, "w", encoding="utf-8") as f:
