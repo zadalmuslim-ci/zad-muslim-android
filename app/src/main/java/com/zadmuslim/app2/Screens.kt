@@ -153,6 +153,7 @@ object Registry {
             SpecRegistry.of("qibla"),
             ScreenDef("quran", "المصحف", { "1. ${quranFirst()}" }, search = ScreenSearch("quran", "المصحف")) {  QuranHost(d.quran) },
             SpecRegistry.of("asma"),
+            SpecRegistry.of("azkar"),
             ScreenDef("duaJami", "الأدعية", { firstStr(d.dua["cats"]) }, search = ScreenSearch("dua", "الأدعية")) { 
                 CategoryTemplate((Casts.listOr(d.dua["cats"]) ?: emptyList<Any?>()).map { Row(it?.toString() ?: "") }, tag = "duaJami_cats") { c ->
                     duaItems.mapNotNull { Casts.mapOr(it) }.filter { it["c"] == c.title }.map { Row("${it["t"]}", "${it["b"]} ${it["n"]}", "${it["x"]}") } } },
@@ -281,10 +282,10 @@ object Registry {
             ScreenDef("tools", "أدوات", { SpecRegistry.byId("tools")?.probe?.invoke() ?: "أدوات" }) {
                 SpecRegistry.byId("tools")?.let { SpecScreen(it) }
             },
-            // الأذكار: `AdhkarScreen` على `adhkar_hisn61.json` — ده الإصلاح اللي كان لينك ميت.
-            ScreenDef("azkar", "الأذكار", { "الأذكار" }) {
-                AdhkarScreen(androidx.compose.foundation.isSystemInDarkTheme(), rememberSkinCFonts(), "الأذكار", AdhkarHost.items())
-            },
+            // 2026-12-13 (قرار main): `ScreenDef("azkar")` كان بيعرض `AdhkarScreen` على
+            // `adhkar_hisn61.json` (٦١ ذكر في بابين) — ومحتواه موجود أصلًا في `adhkarHisn` تحت.
+            // و`azkar` في `SpecRegistry` بيقرا `azkar.js`: ٣٤٥ ذكر في ١٣٥ باب. القياس حكم:
+            // الاتنين ليهم محتوى، فالمكرر بيتشال مش المحتوى.
             ScreenDef("wd117", "ويكي بيانات", { Wd117.entries().firstOrNull()?.name ?: "" }) { Wd117Screen() },
             ScreenDef("wiki118", "مقتطفات من ويكيبيديا", { Wiki118.articles().probeTitle({ it.body }, { it.title }) }) { Wiki118Screen() },
             ScreenDef("wikt120", "ويكاموس", { Wikt120.words().firstOrNull()?.word ?: "" }) { Wikt120Screen() },
