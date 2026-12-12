@@ -270,30 +270,6 @@ jobs:
       - name: No excluded tests
         run: python3 tools/ci_guard_exclude.py
 
-      # 2026-12-11: تستات الجهاز ما بتترجمش في :app:testDebugUnitTest، فخطأ فيها كان بيوقّف
-      # المصفوفة عند البناء بعد ٣ دقايق من غير ما حد يشوف السطر. الخطوة دي بتصرّفها وبتطبع e: بالحرف.
-      - name: Compile the on-device tests (ciTest)
-        run: |
-          if ! gradle :app:compileCiTestAndroidTestKotlin -Pzad.testBuildType=ciTest \
-              -Pzad.ciCertSha="${CI_CERT_SHA:-}" --no-daemon > androidtest.log 2>&1; then
-            echo "::error::on-device tests do not compile:"
-            echo "--- e: lines ---"
-            grep -E "^e: |Unresolved|error:" androidtest.log | head -40 || true
-            echo "--- count: $(grep -cE '^e: ' androidtest.log || true) ---"
-            echo "--- tail 80 (why the task failed, not only the compiler lines) ---"
-            tail -80 androidtest.log || true
-            exit 1
-          fi
-          echo "ONDEVICE_TESTS_COMPILE=ok"
-
-      - name: Keep the on-device compile log
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: androidtest-compile-log
-          path: androidtest.log
-          if-no-files-found: warn
-
       # 2026-12-12 (قياس على d6e6e83): التارجتين في أمر واحد بيدّوا `COMPILE=FAIL targets=both` من غير
       # ما يقولوا أنهي واحدة. القياس الفعلي: `:app:compileDebugKotlin` نجح و`:app:compileDebugUnitTestKotlin`
       # فشل بـ١٢ خطأ كلهم في `KMapLabelsTest.kt`. اتقسمت لخطوتين، كل واحدة بتطبع اسمها.
@@ -319,6 +295,34 @@ jobs:
           fi
           echo "COMPILE=OK target=compileDebugUnitTestKotlin" | tee compile-unittest.log
 
+      # 2026-12-12 (قياس على 48076e9): خطوة ciTest كانت **قبل** كومبايل الكود الأساسي، ولما فشلت
+      # (SelfCheckScreen.kt:198 unaryPlus) اتعمل skip للخطوتين اللي بعدها **والتستات كلها**:
+      # STARTED=0 PASSED=0 FAILED=0 NEVER_STARTED=1756. البوابة اللي بتقدر تخفي إجابة الكومبايل
+      # ما ينفعش تكون قبله. الكومبايل الأساسي وتست سورس الوحدة الأول، وبعدهم ciTest.
+      # 2026-12-11: تستات الجهاز ما بتترجمش في :app:testDebugUnitTest، فخطأ فيها كان بيوقّف
+      # المصفوفة عند البناء بعد ٣ دقايق من غير ما حد يشوف السطر. الخطوة دي بتصرّفها وبتطبع e: بالحرف.
+      - name: Compile the on-device tests (ciTest)
+        run: |
+          if ! gradle :app:compileCiTestAndroidTestKotlin -Pzad.testBuildType=ciTest \
+              -Pzad.ciCertSha="${CI_CERT_SHA:-}" --no-daemon > androidtest.log 2>&1; then
+            echo "::error::on-device tests do not compile:"
+            echo "--- e: lines ---"
+            grep -E "^e: |Unresolved|error:" androidtest.log | head -40 || true
+            echo "--- count: $(grep -cE '^e: ' androidtest.log || true) ---"
+            echo "--- tail 80 (why the task failed, not only the compiler lines) ---"
+            tail -80 androidtest.log || true
+            exit 1
+          fi
+          echo "ONDEVICE_TESTS_COMPILE=ok"
+
+      - name: Keep the on-device compile log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: androidtest-compile-log
+          path: androidtest.log
+          if-no-files-found: warn
+
       - name: Unit tests (app, Robolectric)
         if: steps.assets.outputs.present == 'true'
         # 2026-12-12: السقف كان ٢٠ دقيقة، ولما الخطوة بتتقتل بالوقت التستات اللي ما بدأتش مالهاش نتيجة
@@ -329,6 +333,8 @@ jobs:
       - name: Summarize the run (counts + first 10 failures)
         if: always() && steps.assets.outputs.present == 'true'
         run: |
+          echo "APP_TEST_XML=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)" | tee -a app_tests.log
+          echo "APP_TESTS_RUN=$(grep -ho 'tests=\"[0-9]*\"' app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | sed 's/[^0-9]//g' | paste -sd+ | bc 2>/dev/null || echo 0)" | tee -a app_tests.log
           python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest \
             --unmeasured app/build/test-out/unmeasured.txt \
             --expected-from app/src/test \
