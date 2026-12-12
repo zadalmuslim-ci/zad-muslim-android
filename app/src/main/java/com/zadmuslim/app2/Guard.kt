@@ -126,6 +126,21 @@ object CrashGuard {
 object Guard {
     /** Runs f; on any exception logs it and returns the fallback, so the app keeps running. */
     fun <T> safe(tag: String, fallback: T, f: () -> T): T = try { f() } catch (e: Throwable) { ErrLog.log("ERR", "$tag ${e.javaClass.simpleName}: ${(e.message ?: "").take(160)}"); fallback }
+
+    /**
+     * 2026-12-12: نفس [safe]، بس بتقول إذا كان الافتراضي هو اللي رجع.
+     *
+     * القاعدة اللي بتحكم كل تقارير الإصلاح: **الافتراضي مش نجاح.** مسار بيرجّع رقمًا للمستخدم
+     * لازم يميّز «اشتغلت ورجّعت قيمة» من «مسكت استثناء ورجّعت البديل». قبل كده الفرق ده كان بيضيع،
+     * فأربع خطوات إنعاش كانت بتتكتب «نجحت» وهي شغالة على البديل.
+     */
+    class Attempt<T>(val value: T, val ok: Boolean)
+
+    fun <T> attempt(tag: String, fallback: T, f: () -> T): Attempt<T> =
+        try { Attempt(f(), true) } catch (e: Throwable) {
+            ErrLog.log("ERR", "$tag ${e.javaClass.simpleName}: ${(e.message ?: "").take(160)}")
+            Attempt(fallback, false)
+        }
 }
 
 /** Performance guard: times screen opens and searches, logs the slow ones. */
@@ -220,8 +235,11 @@ object DataStore {
                         served.add(name); pinMismatch.add(name)
                         ErrLog.log("PIN_MISMATCH", "$name: بصمة الأصل مخالفة — يُقرأ من الأصل، والميزة تبان ناقصة")
                     } else {
-                        sourceMissing.add(name)
-                        ErrLog.log("SOURCE_MISSING", "$name: الأصل مش موجود في الـAPK — يُقرأ من النسخة على القرص")
+                        // 2026-12-12 (عدد مقيس مش ثابت): الأصل مش موجود في الـAPK، والنسخة على القرص
+                        // هي سبب المحاولة أصلًا (ما طابقتش البصمة) ⇒ مفيش مصدر تالت. ده «غير قابل للإصلاح»
+                        // الحقيقي، وبيتعدّ بدل ما الحقل يفضل صفر على طول.
+                        sourceMissing.add(name); bad.add(name)
+                        ErrLog.log("SOURCE_MISSING", "$name: الأصل مش موجود في الـAPK والنسخة على القرص تالفة — مفيش مصدر تالت")
                     }
                 }
                 else -> { served.add(name); ErrLog.log("REPAIR", "could not write $name, serving it from the original") }
@@ -797,7 +815,11 @@ object StatusReport {
     var derivedRebuilt = 0
     fun text(): String {
         val r = DataStore.report; val s = startup
-        return "الملفات: ${r.checked} مفحوصة • ${r.restored.size} مُصلَحة • ${r.servedFromOriginal.size} من النسخة الأصلية • ${r.inApk.size} تُقرأ من داخل التطبيق • ${r.unrecoverable.size} غير قابلة للإصلاح • ${r.deferred.size} مؤجلة (حزمة المحتوى)\n" +
+        // 2026-12-12: رقم «غير قابلة للإصلاح» بقى بيتزوّد فعلًا في init، وقبل أي فحص السطر بيقول إن
+        // مفيش أرقام — «٠» قبل القياس كانت بتتقري نتيجة.
+        val filesLine = if (!DataStore.isReady()) "الملفات: لسه ما اتفحصتش — مفيش أرقام"
+            else "الملفات: ${r.checked} مفحوصة • ${r.restored.size} مُصلَحة • ${r.servedFromOriginal.size} من النسخة الأصلية • ${r.inApk.size} تُقرأ من داخل التطبيق • ${r.unrecoverable.size} غير قابلة للإصلاح • ${r.deferred.size} مؤجلة (حزمة المحتوى)"
+        return filesLine + "\n" +
             "المشتقات المُعاد بناؤها: $derivedRebuilt\n" +
             (if (r.skippedDirs.isEmpty()) "" else "مجلدات متخطّاة في مسح الملفات الغريبة: ${r.skippedDirs.size} (${r.skippedDirs.joinToString("، ")}) — الملفات جوّاها مش متفحصة\n") +
             "الشاشات: ${ScreenGuard.opens} فُتحت • ${ScreenGuard.protectedCount} حُميت\n" +

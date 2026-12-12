@@ -60,7 +60,10 @@ object SelfHeal {
                 (if (screen != null) " @screen=" + screen else "")
             CrashGuard.lastCrash = line
             Guard.safe("heal-marker", Unit) {
-                AtomicIo.writeText(File(d, MARKER), line + "\n" + (screen ?: "") + "\n" + System.currentTimeMillis())
+                val m = File(d, MARKER)
+                AtomicIo.writeText(m, line + "\n" + (screen ?: "") + "\n" + System.currentTimeMillis())
+                // الكتابة بتتحقق بعدها: ماركر مش مكتوب = الإقلاع الجاي مش هيعرف إن فيه عطل حصل.
+                if (!m.isFile) ErrLog.log("HEAL", "crash marker write did not land")
             }
             base.uncaughtException(t, e)
         }
@@ -87,22 +90,27 @@ object SelfHeal {
         if (m.isFile) {
             steps++
             var screen: String? = null
+            var readOk = false
             crash = Guard.safe("heal-read", null as String?) {
                 val parts = SafeRead.text(m).split("\n")
                 screen = parts.getOrNull(1)?.trim()?.takeIf { it.isNotEmpty() }
+                readOk = true
                 parts.getOrNull(0)?.takeIf { it.isNotBlank() }
             }
             steps++
             val gone = Guard.safe("heal-marker-del", false) { m.delete() }
             if (gone) repaired++ else failed++
+            // 2026-12-12: ماركر موجود وما اتقراش = خطوة فاشلة. قبل كده كانت خطوة بتتعدّ ومفيش لها نتيجة،
+            // فالتقرير ينقصه فشل حقيقي.
+            if (!readOk) failed++
             // 2026-12-11 (V118): العدّاد بيتقاس بالأثر مش بالنية. قبل كده `crash != null` كان كفاية يعدّه «إصلاح»
             // حتى لو كتابة العزل فشلت (مجلد مقفول · قرص ممتلئ)، فيقول للمستخدم رقم إصلاح مش موجود.
             // دلوقتي العزل بيتكتب وبعدها بيتقرا من القرص؛ لو الشاشة مش في القائمة دي، دي خطوة فاشلة مش إصلاح.
             val sc = screen
             if (sc != null) {
                 steps++
-                poisonNow(d, sc)
-                if (sc in poisonedNow(d)) { repaired++; ErrLog.log("HEAL", "screen quarantined after crash: " + sc) }
+                // poisonNow بتتحقق بنفسها بالقراءة بعد الكتابة وبترجّع النتيجة.
+                if (poisonNow(d, sc)) { repaired++; ErrLog.log("HEAL", "screen quarantined after crash: " + sc) }
                 else failed++
             }
         }
@@ -147,32 +155,43 @@ object SelfHeal {
         }
     }
 
-    private fun poisonNow(d: File, id: String) {
-        Guard.safe("poison-write", Unit) {
+    /** بيكتب العزل ويقراه تاني. `true` = الشاشة بقت معزولة فعلًا على القرص. */
+    private fun poisonNow(d: File, id: String): Boolean {
+        val wrote = Guard.safe("poison-write", false) {
             val all = (poisonedNow(d) + id).distinct().takeLast(MAX_POISON)
             AtomicIo.writeText(File(d, POISON), all.joinToString("\n") + "\n")
+            true
         }
+        return wrote && id in poisonedNow(d)
     }
 
-    /** يعزل شاشة بره العطل (للتستات ولأي مسار تاني بيكتشف عطل متكرر). */
-    fun poison(id: String) {
-        val d = dirRef ?: return
-        poisonNow(d, id)
+    /** يعزل شاشة بره العطل (للتستات ولأي مسار تاني بيكتشف عطل متكرر). `true` = العزل اتكتب واتقرا. */
+    fun poison(id: String): Boolean {
+        val d = dirRef ?: return false
+        return poisonNow(d, id)
     }
 
     /** true لو الشاشة معزولة: متترسمش، تتعرض شاشة بديلة فيها زرار فك العزل. */
     fun isPoisoned(id: String): Boolean {
-        val d = dirRef ?: return false
+        // 2026-12-12: قبل ما المجلد يتحدد، الرجوع لتقرير آخر إقلاع. الاتجاه الآمن: شاشة معزولة تفضل
+        // معزولة، مش تتفتح على عمى.
+        val d = dirRef ?: return last?.quarantined?.contains(id) == true
         return id in poisonedNow(d)
     }
 
-    /** فك عزل شاشة — بقرار المستخدم من الشاشة البديلة. */
-    fun clearPoison(id: String) {
-        val d = dirRef ?: return
-        Guard.safe("poison-clear", Unit) {
+    /**
+     * فك عزل شاشة — بقرار المستخدم. `true` = العزل اتفكّ فعلًا: الكتابة اتحققت بالقراءة بعدها.
+     * قبل 2026-12-12 كانت ترجّع Unit، فالمنادي مكانش يقدر يعرف إن الكتابة فشلت والشاشة فضلت معزولة.
+     */
+    fun clearPoison(id: String): Boolean {
+        val d = dirRef ?: return false
+        val wrote = Guard.safe("poison-clear", false) {
             val all = poisonedNow(d).filter { it != id }
             AtomicIo.writeText(File(d, POISON), if (all.isEmpty()) "" else all.joinToString("\n") + "\n")
+            true
         }
+        if (!wrote) return false
+        return id !in poisonedNow(d)
     }
 
     /** سطر واحد للإعدادات: أرقام مقيسة من الإقلاع ده. `null` = مفيش إقلاع اتسجل بعد. */

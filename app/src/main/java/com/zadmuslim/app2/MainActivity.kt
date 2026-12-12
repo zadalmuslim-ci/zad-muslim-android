@@ -414,11 +414,14 @@ fun LoadFailedScreen(onRetry: () -> Unit) {
 
 /** شاشة عزلت بعد عطل: بتتعرض بدل ما تتفتح وتوقع تاني. المستخدم بيفكّ العزل بنفسه بعد ما يشوف السبب. */
 @Composable
-fun ScreenQuarantined(id: String, onClear: () -> Unit) {
+fun ScreenQuarantined(id: String, onClear: () -> Boolean) {
+    // 2026-12-12: فك العزل بقى بيرجّع نتيجة. زرار بيفشل بصمت أسوأ من زرار بيقول «مقدرتش».
+    var failed by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().padding(Pad.s16), verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center) {
         Text("الشاشة دي قفلت التطبيق آخر مرة", style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("screen_quarantined"))
         Text("اتعزلت مؤقتًا لحد ما تتأكد إن المشكلة اتصلحت. العطل مسجّل في سجل الأخطاء بالاسم.", style = MaterialTheme.typography.bodyMedium)
-        ZadFilledButton(onClick = onClear, modifier = Modifier.padding(top = Pad.s16).testTag("screen_unquarantine")) { Text("افتحها تاني") }
+        ZadFilledButton(onClick = { failed = !onClear() }, modifier = Modifier.padding(top = Pad.s16).testTag("screen_unquarantine")) { Text(if (failed) "مقدرتش أفكّ العزل — جرّب تاني" else "افتحها تاني") }
+        if (failed) Text("ملف العزل مش قابل للكتابة، فالشاشة فضلت معزولة. السبب مسجّل في سجل الأخطاء.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = Pad.s8).testTag("screen_unquarantine_failed"))
     }
 }
 
@@ -508,7 +511,12 @@ fun App(quran: List<Surah>) {
                 }
                 // كل شاشة مفتوحة بتترسم جوه الـhost الموحّد: خلفية السمة + طبقة الزجاج (بلا blur في القارئات) + حركة الدخول.
                 ZadScreenHost(target.id, Modifier.weight(1f)) {
-                    if (quarantined) ScreenQuarantined(target.id) { SelfHeal.clearPoison(target.id); open = null; Nav.target = null }
+                    if (quarantined) ScreenQuarantined(target.id) {
+                        // المستخدم بيفضل على شاشة العزل لو الفك فشل — الشاشة بتقول له السبب.
+                        val cleared = SelfHeal.clearPoison(target.id)
+                        if (cleared) { open = null; Nav.target = null }
+                        cleared
+                    }
                     else if (ok) target.content() else Text("تعذّر فتح هذه الشاشة. ارجع للرئيسية.", Modifier.testTag("screen_fallback"))
                 }
                 // التنقّل: نفس شكل السمة اللي في الرئيسية، فالشكل واحد في كل التطبيق.

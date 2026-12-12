@@ -57,13 +57,22 @@ object RepairPass {
         val repaired: List<String>,
         val unfixable: List<String>,
         val measured: String,
+        /** المحرك نفسه وقع قبل ما يرجّع نتيجة. مش «صفر فشل» — ده «مفيش نتيجة». */
+        val engineFailed: Boolean = false,
     ) {
         /** الإصلاح وقف قبل ما يخلص كل الدورات (بطلب المستخدم أو بحد). */
         val stopped: Boolean get() = done < requested
 
         /** سطر واحد: أسماء اللي اتصلح، أو إن كل حاجة سليمة. مفيش «تم» مجرّدة. */
         fun line(): String = when {
+            // 2026-12-12 (عيب مقيس): انهيار المحرك كان بيطلع تقرير بـchecks=0 وfailed=0، والسطر يقول
+            // «كل الملفات سليمة». الانهيار له سطره الصريح، وممنوع يتقري نجاح.
+            engineFailed ->
+                "الفحص انهار — مفيش نتيجة: " + done + " دورة من " + requested + " اتعملوا قبل الوقوع · " + ms + " مللي"
             done == 0 -> "ما اشتغلش — وقف قبل أول دورة"
+            // توقف مبكر ⇒ مفيش حكم على اللي ما اتفحصش. «سليمة» محجوزة لفحص كامل رجّع نتيجة.
+            repaired.isEmpty() && unfixable.isEmpty() && done < requested ->
+                "الفحص ما كملش: " + done + " من " + requested + ". مفيش حكم على الباقي."
             repaired.isEmpty() && unfixable.isEmpty() ->
                 "كل الملفات سليمة: " + done + " دورة من " + requested + " · " + ms + " مللي"
             else -> buildString {
@@ -82,8 +91,11 @@ object RepairPass {
         fun full(): String {
             val sb = StringBuilder()
             sb.append("== الإصلاح ==").append('\n')
-            // حالة الإيقاف تتقال صريح: إيه اللي اتعمل وإيه اللي ما اتلمسش.
-            if (stopped) {
+            // الانهيار قبل الإيقاف: انهيار المحرك مش إيقاف بطلب المستخدم.
+            if (engineFailed) {
+                sb.append("المحرك انهار — مفيش نتيجة مقيسة: ").append(done).append(" دورة من ").append(requested)
+                    .append(" اتعملوا قبل الوقوع. الباقي ماتفحصش").append('\n')
+            } else if (stopped) {
                 sb.append("الإصلاح وقف عند دورة ").append(done).append(" من ").append(requested)
                     .append(" — اللي اتصلح اتصلح، والباقي ما تلمسش").append('\n')
             } else {
@@ -114,6 +126,8 @@ object RepairPass {
         ctx: Context?,
         onProgress: ((Progress) -> Unit)? = null,
         isCancelled: () -> Boolean = { false },
+        /** المحرك نفسه — قابل للاستبدال عشان انهياره يتقاس في تست، مش يتوصّف. الافتراضي هو المحرك الحقيقي. */
+        engine: (Int, Context?, SelfCheck.Hooks?) -> SelfCheck.Result? = { c, x, h -> SelfCheck.run(c, x, h) },
     ): Report {
         val t0 = System.nanoTime()
         val repaired = ArrayList<String>()
@@ -136,7 +150,9 @@ object RepairPass {
             stop = isCancelled,
         )
 
-        val r = Guard.safe("repair-pass", null) { SelfCheck.run(cycles, ctx, hooks) }
+        val r = Guard.safe("repair-pass", null) { engine(cycles, ctx, hooks) }
+        // رجّع null ⇒ الـGuard مسك استثناء من المحرك. ده مش «صفر فشل»، ده «مفيش نتيجة».
+        val engineFailed = r == null
         val ms = (System.nanoTime() - t0) / 1_000_000
         // البايتات = مجموع أحجام الملفات المشحونة اللى الدورة ٠ بصمتها كلها (مقيس من البصمات، مش تقدير).
         val bytes = Integrity.FILES.filterKeys { it !in Integrity.EXPECTED_MISSING }.values.sumOf { it.second }
@@ -148,7 +164,7 @@ object RepairPass {
             ms = ms,
             repaired = repaired.size,
             failed = unfixable.size,
-        )
+        ) + if (engineFailed) " engine=FAILED" else ""
         ErrLog.log("REPAIR", measured)
         val report = Report(
             requested = cycles,
@@ -159,6 +175,7 @@ object RepairPass {
             repaired = repaired,
             unfixable = unfixable,
             measured = measured,
+            engineFailed = engineFailed,
         )
         last = report
         return report

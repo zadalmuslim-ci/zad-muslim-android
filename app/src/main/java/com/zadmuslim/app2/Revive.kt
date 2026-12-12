@@ -19,9 +19,12 @@ object Revive {
         val failed: List<Step> get() = steps.filter { !it.ok }
     }
 
-    /** بصمة ملفات المستخدم قبل الإنعاش. */
+    /** علامة «البصمة مش مقيسة». سلسلة فاضية بصمة مش «متطابق». */
+    const val UNMEASURED = "unmeasured"
+
+    /** بصمة ملفات المستخدم قبل الإنعاش. الملف اللي فشلت قراءته بياخد [UNMEASURED]، مش "". */
     fun snapshot(files: List<File>): Map<String, String> =
-        files.filter { it.isFile }.associate { it.name to (Guard.safe("revive-snap", "") { SafeRead.sha256(it) } ?: "") }
+        files.filter { it.isFile }.associate { it.name to Guard.safe("revive-snap", UNMEASURED) { SafeRead.sha256(it) } }
 
     /**
      * @param reload  إعادة تحميل المحتوى (MainActivity بيدّى `startLoad`). لو null بنتحقق من الحالة القايمة.
@@ -43,7 +46,10 @@ object Revive {
         val t0 = System.nanoTime()
         val steps = ArrayList<Step>()
         fun step(name: String, f: () -> Step) {
-            val s = Guard.safe("revive:" + name, Step(name, false, "استثناء")) { f() }
+            // 2026-12-12 (عيب مقيس): خطوة كانت بتتكتب «نجحت» وهي شغالة على بديل الـGuard.safe.
+            // `attempt` بتقول إذا كان البديل هو اللي رجع، والخطوة بتبقى فاشلة بسببه.
+            val a = Guard.attempt("revive:" + name, Step(name, false, "استثناء"), f)
+            val s = if (a.ok) a.value else Step(name, false, a.value.note)
             steps.add(s)
             onProgress?.invoke(s)
         }
@@ -59,31 +65,35 @@ object Revive {
         }
 
         step("derived") {
-            val rebuilt = Guard.safe("rv-derived", false) { Derived.ensure(DataStore.dir) }
+            // بلا Guard.safe: الكتابة الفاشلة بترمي، والخطوة بتفشل بسببها. `true` المكتوبة بالإيد كانت
+            // بتغطي على الفشل وتقول «اتبنى/سليم».
+            val rebuilt = Derived.ensure(DataStore.dir)
             Step("derived", true, if (rebuilt) "اتبنى من جديد" else "سليم، ما اتبناش")
         }
 
         step("prayer") {
             if (ctx == null) Step("prayer", false, "مفيش سياق — غير مقيس")
             else {
-                Guard.safe("rv-prayer-settings", Unit) { PrayerSettings.load(ctx) }
-                Guard.safe("rv-arm", Unit) { PrayerAlarms.armAll(ctx) }
-                val fri = Guard.safe("rv-friday", "") { FridayScheduler.armNext(ctx) }
-                // أندرويد مفيش فيه استعلام عن منبه غير دقيق ⇒ التسليح نفسه غير مقيس، والنداء نفسه اتقال.
-                Step("prayer", true, "اتسلّح · الجمعة=" + fri + " · التسليح نفسه غير مقيس (مفيش استعلام لمنبه غير دقيق)")
+                // بلا Guard.safe: أي استثناء في تحميل الإعدادات أو التسليح بيفشّل الخطوة
+                // بدل ما تتكتب «اتسلّح».
+                PrayerSettings.load(ctx)
+                val armed = PrayerAlarms.armAll(ctx)
+                val fri = FridayScheduler.armNext(ctx)
+                // أندرويد مفيش فيه استعلام عن منبه غير دقيق ⇒ التسليح نفسه غير مقيس، واللي اتقاس هو اللي رجع.
+                Step("prayer", true, "اتسلّح " + armed + " منبه · الجمعة=" + fri + " · التسليح نفسه غير مقيس (مفيش استعلام لمنبه غير دقيق)")
             }
         }
 
         step("settings") {
             if (ctx == null) Step("settings", false, "مفيش سياق — غير مقيس")
             else {
-                Guard.safe("rv-settings", Unit) { PrayerSettings.load(ctx) }
-                Step("settings", true, "اتقرأ من المخزن")
+                val s = PrayerSettings.load(ctx)
+                Step("settings", true, "اتقرأ من المخزن · صوت الفجر=" + s.voiceOf("fajr"))
             }
         }
 
         step("cache") {
-            val rebuilt = Guard.safe("rv-cache", false) { Derived.ensure(DataStore.dir) }
+            val rebuilt = Derived.ensure(DataStore.dir)
             Step("cache", true, if (rebuilt) "الكاش المشتق اتبنى" else "الكاش المشتق سليم")
         }
 
@@ -91,10 +101,15 @@ object Revive {
             if (userData.isEmpty()) Step("userdata", false, "غير مقيس: مفيش قائمة ملفات مستخدم")
             else {
                 val after = snapshot(userData)
+                // 2026-12-12: ملف فشلت قراءته مش «متطابق» — هو «غير مقيس»، والخطوة بتفشل بسببه.
+                val unmeasured = before.filterValues { it == UNMEASURED }.keys + after.filterValues { it == UNMEASURED }.keys
                 val changed = before.keys.filter { before[it] != after[it] }
-                Step("userdata", changed.isEmpty(),
-                    if (changed.isEmpty()) "بصمة " + before.size + " ملف مستخدم متطابقة"
-                    else "اتغيّر: " + changed.joinToString("، "))
+                Step("userdata", changed.isEmpty() && unmeasured.isEmpty(),
+                    when {
+                        unmeasured.isNotEmpty() -> "غير مقيس: " + unmeasured.joinToString("، ")
+                        changed.isEmpty() -> "بصمة " + before.size + " ملف مستخدم متطابقة"
+                        else -> "اتغيّر: " + changed.joinToString("، ")
+                    })
             }
         }
 
