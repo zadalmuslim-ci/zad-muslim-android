@@ -1,0 +1,20 @@
+# الـ١٦ كتاب حديث في TakhrijIndex.EXTRA — كل واحد وعلاقته بالكتالوج · مولَّد 2026-12-12
+# مقيس: tools/search_index_build.py فيه صفر إشارة إلى had_* ⇒ الكتب دي مش في فهرس البحث،
+# فـSAME_WORK (اللي بيوصل مفتاح فهرس بكتاب كتالوج) مالوش مدخل هنا. التكرار الباقي تكرار شاشة، مش فهرس.
+extra_key	name	kotlin_const	file	file_exists	catalogue_row	relation	note
+abdurrazzaq	مصنف عبد الرزاق	HAD_ABDURRAZZAQ	data/had_abdurrazzaq.js	نعم	abdurrazzaq:hidden	same-work	صف كتالوج موجود بنفس الاسم — نفس العمل بصيغة تانية
+abuyala	مسند أبي يعلى	HAD_ABUYALA	data/had_abuyala.js	نعم	abuyala:hidden	same-work	صف كتالوج موجود بنفس الاسم — نفس العمل بصيغة تانية
+ahmad	مسند أحمد	HAD_AHMAD	data/had_ahmad.js	نعم	ahmad:hidden	same-work	صف كتالوج موجود بنفس الاسم — نفس العمل بصيغة تانية
+bayhaqi	السنن الكبرى للبيهقي	HAD_BAYHAQI	data/had_bayhaqi.js	نعم	bayhaqi:hidden	same-work	صف كتالوج موجود بنفس الاسم — نفس العمل بصيغة تانية
+bazzar	مسند البزار	HAD_BAZZAR	data/had_bazzar.js	نعم	bazzar:hidden	same-work	صف كتالوج موجود بنفس الاسم — نفس العمل بصيغة تانية
+daraqutni	سنن الدارقطني	HAD_DARAQUTNI	data/had_daraqutni.js	نعم	oll:hidden	same-work	صف كتالوج موجود بنفس الاسم — نفس العمل بصيغة تانية
+hakim	المستدرك على الصحيحين	HAD_HAKIM	data/had_hakim.js	نعم	z004:visible;olc:hidden	same-work	صف كتالوج موجود بنفس الاسم — نفس العمل بصيغة تانية
+humaydi	مسند الحميدي	HAD_HUMAYDI	data/had_humaydi.js	نعم	oli:hidden	same-work	صف كتالوج موجود بنفس الاسم — نفس العمل بصيغة تانية
+ibnabishaybah	مصنف ابن أبي شيبة	HAD_IBNABISHAYBAH	data/had_ibnabishaybah.js	نعم	ole:visible	same-work	صف كتالوج موجود بنفس الاسم — نفس العمل بصيغة تانية
+ibnjarud	المنتقى لابن الجارود	HAD_IBNJARUD	data/had_ibnjarud.js	نعم	olj:hidden	same-work	صف كتالوج موجود بنفس الاسم — نفس العمل بصيغة تانية
+nasaikubra	السنن الكبرى للنسائي	HAD_NASAIKUBRA	data/had_nasaikubra.js	نعم	nasaikubra:hidden	same-work	صف كتالوج موجود بنفس الاسم — نفس العمل بصيغة تانية
+tabaraniawsat	المعجم الأوسط للطبراني	HAD_TABARANIAWSAT	data/had_tabaraniawsat.js	نعم	omo:hidden	same-work	صف كتالوج موجود بنفس الاسم — نفس العمل بصيغة تانية
+tabaranikabir	المعجم الكبير للطبراني	HAD_TABARANIKABIR	data/had_tabaranikabir.js	نعم	omn:hidden	same-work	صف كتالوج موجود بنفس الاسم — نفس العمل بصيغة تانية
+tabaranisaghir	المعجم الصغير للطبراني	HAD_TABARANISAGHIR	data/had_tabaranisaghir.js	نعم	tabaranisaghir:hidden	same-work	صف كتالوج موجود بنفس الاسم — نفس العمل بصيغة تانية
+tahawi	شرح معاني الآثار	HAD_TAHAWI	data/had_tahawi.js	نعم	olk:hidden	same-work	صف كتالوج موجود بنفس الاسم — نفس العمل بصيغة تانية
+tayalisi	مسند الطيالسي	HAD_TAYALISI	data/had_tayalisi.js	نعم	tayalisi:hidden	same-work	صف كتالوج موجود بنفس الاسم — نفس العمل بصيغة تانية
