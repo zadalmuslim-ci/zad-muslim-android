@@ -31,10 +31,10 @@ object Parity {
     fun has(root: File, name: String): Boolean = pfile(root, name).isFile
 
     /** الملفات الأساسية اللي عندها تكافؤ — للفحص الشامل. */
-    fun covered(root: File): List<String> = Guard.ESSENTIAL.filter { has(root, it) }.sorted()
+    fun covered(root: File): List<String> = DataStore.ESSENTIAL.filter { has(root, it) }.sorted()
 
     fun write(root: File, name: String, src: File): Boolean {
-        if (name !in Guard.ESSENTIAL) return false
+        if (name !in DataStore.ESSENTIAL) return false
         if (!src.isFile || src.length() <= 0) return false
         return try {
             val size = src.length()

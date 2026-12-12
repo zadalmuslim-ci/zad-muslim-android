@@ -537,9 +537,9 @@ object SelfCheck {
             chk("crypto_roundtrip", Guard.safe("sc:crypto_roundtrip", false) { val p = "check$c".toByteArray(); (KeyHolder.keys.decrypt(KeyHolder.keys.encrypt(p)) ?: ByteArray(0)).contentEquals(p) })
             chk("keys_readonly", !KeyHolder.readOnly)
             chk("not_safe_mode", !SafeMode.on)
-            chk("pin_mismatch", report.pinMismatch.isEmpty() && report.sourceMissing.isEmpty() && report.essentialBad.isEmpty())
+            chk("pin_mismatch", DataStore.report.pinMismatch.isEmpty() && DataStore.report.sourceMissing.isEmpty() && DataStore.report.essentialBad.isEmpty())
             // المحور ١: كل ملف أساسي لازم يكون عنده تكافؤ. الناقص بند أحمر، مش سطر مخفي.
-            chk("parity_ok", Parity.covered(dir).size == ESSENTIAL.size)
+            chk("parity_ok", Parity.covered(DataStore.dir).size == DataStore.ESSENTIAL.size)
             /* الحزم ملفات ثنائية: قراءتها كنص JSON تفشل دايمًا (schema:zadlib_apk.pack). تُفحص بأنها مفتوحة
                وبصمتها مطابقة (sha:$name فوق)، والـJSON يُفحص للملفات النصية وحده. */
             if (c == 0) for ((name, _) in shipped) {
