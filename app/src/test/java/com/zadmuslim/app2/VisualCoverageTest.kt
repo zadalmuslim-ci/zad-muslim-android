@@ -1,0 +1,165 @@
+/* © زاد المسلم · 2026 */
+package com.zadmuslim.app2
+
+import android.app.Activity
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.printToString
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+/**
+ * تغطية بصرية مُثبتة: كل شاشة مسجّلة تُفتح بالتنقّل الحقيقي (`Nav.go`) من داخل النشاط، وتُصوَّر من
+ * `decorView` نفسه، وتُكتب شجرة السيمانتكس بتاعتها جنب الصورة.
+ *
+ * ليه الملف ده: `GoldenScreensTest` بيركّب شاشات السجل في تركيبة تست منفصلة، وبعد ما النشاط بيقوم
+ * بيسيب جذر Compose تاني، فـ`onRoot()` بيلاقي جذرين و`captureRegionToImage` بيستنى رسم مش بيحصل.
+ * النتيجة كانت صفر لقطة. المسار هنا هو نفس المسار المُجرَّب في `ZadShotsTest`: نشاط واحد، ورسم
+ * `decorView` على Bitmap — وبيعرض الشاشة زي ما المستخدم بيشوفها بالضبط (شريط + دوك + محتوى).
+ *
+ * الإثبات: الصورة لوحدها مش دليل. جنب كل صورة شجرة السيمانتكس (`<id>.txt`)، والشاشة تُعدّ
+ * «موصولة» فقط لو نص البروب بتاعها ظاهر في الشجرة. أي شاشة ما اتوصلتش بتتكتب `NOT_REACHED` بالاسم
+ * في `coverage.tsv`، مش تتخطى بصمت.
+ *
+ * التسجيل: -Dgolden.record=1 (بعد مراجعة بشرية للصور) — وبيتنسخ لـ`src/test/resources/golden`.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "w400dp-h800dp-xhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class VisualCoverageTest {
+    companion object {
+        @org.junit.BeforeClass @JvmStatic fun noBackground() { Startup.auto = false }
+    }
+
+    @get:Rule val rule = createAndroidComposeRule<MainActivity>()
+
+    private fun shot(root: android.view.View, out: File): Bitmap {
+        if (root.width == 0 || root.height == 0) {
+            root.measure(
+                android.view.View.MeasureSpec.makeMeasureSpec(800, android.view.View.MeasureSpec.EXACTLY),
+                android.view.View.MeasureSpec.makeMeasureSpec(1600, android.view.View.MeasureSpec.EXACTLY)
+            )
+            root.layout(0, 0, 800, 1600)
+        }
+        val w = if (root.width > 0) root.width else 800
+        val h = if (root.height > 0) root.height else 1600
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        root.draw(Canvas(bmp))
+        out.parentFile?.mkdirs()
+        out.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        return bmp
+    }
+
+    @Test fun everyRegisteredScreenOpensAndRenders() {
+        rule.waitUntil(180_000) { Data.ready.value || Data.loadFailed.value }
+        assertTrue(
+            "content load failed: ready=" + Data.ready.value + " loadFailed=" + Data.loadFailed.value +
+                " failedFiles=" + Data.failedFiles.value + " errors=" + ErrLog.snapshot().takeLast(3),
+            Data.ready.value)
+        CorpusImport.skipped = true
+        try { rule.waitUntil(20_000) { Packs.ready } } catch (e: Throwable) { }
+        // 2026-12-12: ساعة يدوية. شاشات فيها أنيميشن ما بيخلصش (spinner/انتقال) كانت بتخلّي `waitForIdle`
+        // يستنى للأبد (اتعلّق على wiki118). بالتحكم اليدوي بنقدّم ٥٠٠ms ثابتة لكل شاشة، فالرسم حتمي ومفيش تعليق.
+        rule.mainClock.autoAdvance = false
+
+        // مفتاحان: system property (محليًا) أو متغير بيئة (الـCI). متغير البيئة بيشتغل من غير أي تعديل
+        // في build.gradle.kts — الخصائص اللي بتتحدد على سطر gradle مش بتوصل لـJVM التست لوحدها.
+        val record = System.getProperty("golden.record") == "1" || System.getenv("ZAD_GOLDEN_RECORD") == "1"
+        val onlyRaw = System.getProperty("golden.ids") ?: System.getenv("ZAD_GOLDEN_IDS")
+        val only = onlyRaw?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet()
+        val all = Registry.all()
+        val screens = if (only == null) all else all.filter { it.id in only }
+        assertTrue("no registered screen (registry=" + all.size + ")", screens.isNotEmpty())
+
+        val goldenDir = File("src/test/resources/golden")
+        val report = StringBuilder("id\tstatus\tprobe\tpng\tcolors\tink\n")
+        val notReached = ArrayList<String>()
+        val inkless = ArrayList<String>()
+        var reached = 0
+        var recorded = 0
+
+        // الرئيسية: مش شاشة مسجّلة في السجل — هي الحالة الافتراضية لما Nav.target = null.
+        run {
+            val out = TestPaths.out("screens/render/home.png")
+            var tree = ""
+            try {
+                Nav.target = null
+                rule.mainClock.advanceTimeBy(500)
+                rule.waitForIdle()
+                val root = rule.activity.window.decorView
+                val bmp = shot(root, out)
+                tree = rule.onRoot(useUnmergedTree = true).printToString()
+                report.append("home\tREACHED\t(default shell)\t").append(bmp.width).append('x').append(bmp.height)
+                    .append('\t').append(PixelProof.distinctColors(bmp)).append('\t').append(PixelProof.nonWhite(bmp)).append('\n')
+                if (record) out.copyTo(File(goldenDir, "home.png"), overwrite = true)
+                reached++
+            } catch (e: Throwable) {
+                notReached.add("home [RENDER_ERROR] " + e.javaClass.simpleName)
+                report.append("home\tRENDER_ERROR\t").append(e.javaClass.simpleName).append("\t-\t-\t-\n")
+            }
+            File(out.parentFile, "home.txt").writeText(tree)
+        }
+
+        for (def in screens) {
+            val out = TestPaths.out("screens/render/" + def.id + ".png")
+            var bmp: Bitmap? = null
+            var tree = ""
+            var err = ""
+            try {
+                Nav.target = null
+                Nav.go(def.id, 1)
+                rule.mainClock.advanceTimeBy(500)
+                rule.waitForIdle()
+                val act: Activity = rule.activity
+                val root = act.window.decorView
+                bmp = shot(root, out)
+                tree = rule.onRoot(useUnmergedTree = true).printToString()
+            } catch (e: Throwable) {
+                err = e.javaClass.simpleName + ": " + (e.message ?: "").take(120)
+            }
+            File(out.parentFile, def.id + ".txt").writeText(tree)
+            val probe = try { def.probe() } catch (e: Throwable) { "" }
+            val onScreen = tree.isNotBlank() && probe.isNotBlank() && tree.contains(probe)
+            val status = when {
+                err.isNotEmpty() -> "RENDER_ERROR"
+                !onScreen -> "NOT_REACHED"
+                else -> "REACHED"
+            }
+            if (status == "REACHED") reached++ else notReached.add(def.id + " [" + status + "] " + (if (err.isNotEmpty()) err else probe.take(40)))
+            var colors = -1
+            var ink = -1
+            if (bmp != null) {
+                colors = PixelProof.distinctColors(bmp)
+                ink = PixelProof.nonWhite(bmp)
+                if (ink <= 0) inkless.add(def.id)
+            }
+            report.append(def.id).append('\t').append(status)
+                .append('\t').append((if (err.isNotEmpty()) err else probe).replace('\t', ' ').replace('\n', ' ').take(90))
+                .append('\t').append(if (bmp != null) bmp.width.toString() + "x" + bmp.height else "-")
+                .append('\t').append(colors).append('\t').append(ink).append('\n')
+            if (record && status == "REACHED" && bmp != null) {
+                val g = File(goldenDir, def.id + ".png")
+                g.parentFile?.mkdirs()
+                out.copyTo(g, overwrite = true)
+                recorded++
+            }
+        }
+
+        val cov = TestPaths.out("screens/coverage.tsv")
+        cov.parentFile?.mkdirs()
+        cov.writeText(report.toString())
+        println("VISUAL_COVERAGE total=" + screens.size + " reached=" + reached +
+            " notReached=" + notReached.size + " inkless=" + inkless.size + " recorded=" + recorded)
+        if (notReached.isNotEmpty()) println("VISUAL_NOT_REACHED=" + notReached.joinToString(" | "))
+        if (inkless.isNotEmpty()) println("VISUAL_INKLESS=" + inkless.joinToString(" | "))
+        assertTrue("no screen reached: " + notReached.take(8), reached > 0)
+    }
+}

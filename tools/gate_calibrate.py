@@ -37,6 +37,15 @@ def _():
     return (not M.markers(clean)) and bool(M.markers(planted)), 'clean=%s planted=%s' % (M.markers(clean), M.markers(planted))
 
 
+@case('counter: the smallest marker must be found (ms1, not just ms01)')
+def _():
+    # 2026-12-12 (الأب): النمط كان `\bms\d{2,}` — رقمين أو أكثر. `ms1` كان موجود في المحتوى والبوابة بتقول PASS.
+    # المعايرة على أصغر حالة: `ms1` مش `ms01`. و`PageV` لوحده (بلا أرقام) برضه ماركر.
+    probes = [('ms1', 'ms'), ('ms2', 'ms'), ('ms01', 'ms'), ('ms0048', 'ms'), ('PageV', 'PageV')]
+    missed = [t for t, k in probes if not M.markers('نص %s سليم' % t).get(k)]
+    return (not missed), 'missed=%s of %s' % (missed, [t for t, _ in probes])
+
+
 @case('counter: an unknown shape must raise, not return zero')
 def _():
     try:

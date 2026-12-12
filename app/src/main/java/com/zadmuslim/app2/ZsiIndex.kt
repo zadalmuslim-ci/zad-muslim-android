@@ -25,9 +25,6 @@ object ZsiIndex {
     /** اسم الملف المفكوك في `filesDir`. */
     const val NAME = "oi_search.idx"
 
-    /** حجم الفهرس المفكوك بالبايت (مثبّت: ١٠٣٬٩٩٦ قسمًا × بناء حتمي). أي رقم تاني = فك ضغط ناقص. */
-    const val BYTES = 8_929_742L
-
     /** آخر فتح: حجم الملف، وزمّنه، وهل جه من فك ضغط جديد. */
     class Open(val index: SearchIndex, val bytes: Long, val ms: Long, val inflated: Boolean)
 
@@ -50,7 +47,18 @@ object ZsiIndex {
         }
         val out = File(dir, NAME)
         var inflated = false
-        if (!out.isFile || out.length() != BYTES) {
+        // 2026-12-12 (الأب): كان فيه `BYTES` مكتوب بالإيد (8,929,742) بيتقارن بحجم المفكوك، والفهرس
+        // الحقيقي 6,407,665 بايت — يعني كل APK كان بيرمي المفكوك ويفضل على «الفهرس لسه ما اتبناش».
+        // رقم مكتوب بالإيد بيتقارن بأصل متغيّر = فشل مضمون. الرقم اتشال، والصلاحية بقت **الملف بيفتح
+        // فعلًا**: `SearchIndex.open` هو اللي بيتحقق من السلامة (رأس الفهرس وأطواله)، مش عدد في الكود.
+        var ix: SearchIndex? = if (out.isFile) {
+            try { SearchIndex.open(out) } catch (e: Throwable) {
+                ErrLog.log("zsi", "النسخة المفكوكة القديمة مش مقروءة، هتفك من الأصل: " + e.javaClass.simpleName)
+                out.delete()
+                null
+            }
+        } else null
+        if (ix == null) {
             val loader = BookPack.assetBytesLoader ?: run {
                 ErrLog.log("zsi", "asset loader مش جاهز")
                 return null
@@ -69,18 +77,14 @@ object ZsiIndex {
                 tmp.delete()
                 return null
             }
-            if (tmp.length() != BYTES) {
-                ErrLog.log("zsi", "حجم المفكوك " + tmp.length() + " مش " + BYTES)
-                tmp.delete()
-                return null
-            }
             if (out.exists() && !out.delete()) { tmp.delete(); return null }
             if (!tmp.renameTo(out)) { tmp.delete(); return null }
+            ix = try { SearchIndex.open(out) } catch (e: Throwable) {
+                ErrLog.log("zsi", "المفكوك مش فهرس صالح: " + e.javaClass.simpleName + " " + (e.message ?: ""))
+                out.delete()
+                return null
+            }
             inflated = true
-        }
-        val ix = try { SearchIndex.open(out) } catch (e: Throwable) {
-            ErrLog.log("zsi", "فتح الفهرس فشل: " + e.javaClass.simpleName + " " + (e.message ?: ""))
-            return null
         }
         opens++
         val ms = (System.nanoTime() - t0) / 1_000_000

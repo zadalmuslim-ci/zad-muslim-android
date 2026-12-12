@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -70,19 +69,28 @@ object SkinC {
         val gold: Color, val goldSoft: Color, val lapis: Color, val bg: Color, val surface: Color,
     )
 
-    val day = Pal(
-        paper = Color(0xFFF8F1DF), paperEdge = Color(0xFFE8D9B8), ink = Color(0xFF1D1A16),
-        inkSoft = Color(0xFF6A5843), gold = Color(0xFFB4883B), goldSoft = Color(0xFFE6CE9A),
-        lapis = Color(0xFF1B2F5A), bg = Color(0xFFF4EFE4), surface = Color(0xFFFFFFFF),
+    /**
+     * 2026-12-12 (قرار المالك): اللوحة بقت من الثيم المختار، مش من لوحتين ثابتتين.
+     *
+     * قبل كده كانت `if (dark) night else day` — يعني ٣٧ ثيم معروضين في شاشة السمات و**لوحتين** بس
+     * بيوصلوا للي بيترسم. المستخدم بيختار «فضة» ويلاقي النص زي ما هو. اللوحتين اتشالوا: صفر مرجع
+     * ليهم في الشجرة كلها.
+     *
+     * كل لون من [Theme22Material.active()]، والتباين بيتحسب بـ[Themes22.inkOn] (بحث ثنائي على ٢٤ خطوة)
+     * مش بالعين: الحبر بحد ٤٫٥:١، والخفيف والذهبي بحد ٣:١.
+     */
+    fun pal(dark: Boolean): Pal = fromTheme(Theme22Material.active())
+
+    fun fromTheme(t: Themes22.Theme22): Pal = Pal(
+        paper = hex(t.bgTop), paperEdge = hex(t.bgBottom),
+        ink = hex(Themes22.inkOn(t.text, t.background, 4.5)),
+        inkSoft = hex(Themes22.inkOn(t.text, t.background, 3.0)),
+        gold = hex(Themes22.inkOn(t.primary, t.background, 3.0)),
+        goldSoft = hex(t.accent), lapis = hex(t.blob),
+        bg = hex(t.background), surface = hex(t.surface),
     )
 
-    val night = Pal(
-        paper = Color(0xFF16233A), paperEdge = Color(0xFF0E1729), ink = Color(0xFFF2EDE3),
-        inkSoft = Color(0xFFA9B6C9), gold = Color(0xFFD8B15C), goldSoft = Color(0xFF6B5526),
-        lapis = Color(0xFF8FB0E0), bg = Color(0xFF0C1424), surface = Color(0xFF16233A),
-    )
-
-    fun pal(dark: Boolean): Pal = if (dark) night else day
+    private fun hex(h: String): Color = Color(android.graphics.Color.parseColor(h))
 
     /**
      * لوحة (ج) بنوع [ZadIdentity.Palette] — عشان أي شاشة قايمة تاخد ألوان (ج) بسطر واحد
@@ -645,35 +653,17 @@ object SkinC {
                     }
                 }
                 Preview.THEME -> Row(verticalAlignment = Alignment.CenterVertically) {
-                    listOf(day, night).forEach { q ->
-                        Box(
-                            Modifier.size(S.g20).clip(RoundedCornerShape(R.chip)).background(q.paper)
-                                .border(dpx(DesignTokens.DIVIDER_DP), p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA), RoundedCornerShape(R.chip)),
-                        ) {
-                            Box(
-                                Modifier.align(Alignment.Center).width(S.g12).height(dpx(DesignTokens.DIVIDER_DP))
-                                    .background(q.ink),
-                            )
-                        }
-                        Spacer(Modifier.width(S.g6))
-                    }
+                    // 2026-12-12 (قرار الأب): اللوحة بقت من الثيم (`SkinC.pal()` = `fromTheme(active())`)،
+                    // فمفيش «نهار» و«ليل» تانيين — كانوا لوحتين ثابتتين لـ٣٧ ثيم. الـPreview بيعرض اللوحة
+                    // الحقيقية **مرة واحدة** من `p`. عرض نسختين مخترعتين كان غش في أداة المطوّر: بيوري
+                    // ألوان مش اللي التطبيق بيرسمها.
                     Box(
-                        Modifier.size(S.g20).clip(RoundedCornerShape(R.chip)).background(day.ink)
+                        Modifier.size(S.g20).clip(RoundedCornerShape(R.chip)).background(p.paper)
                             .border(dpx(DesignTokens.DIVIDER_DP), p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA), RoundedCornerShape(R.chip)),
                     ) {
                         Box(
                             Modifier.align(Alignment.Center).width(S.g12).height(dpx(DesignTokens.DIVIDER_DP))
-                                .background(day.paper),
-                        )
-                    }
-                    Spacer(Modifier.width(S.g6))
-                    Box(
-                        Modifier.size(S.g20).clip(RoundedCornerShape(R.chip)).background(night.bg)
-                            .border(dpx(DesignTokens.DIVIDER_DP), p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA), RoundedCornerShape(R.chip)),
-                    ) {
-                        Box(
-                            Modifier.align(Alignment.Center).width(S.g12).height(dpx(DesignTokens.DIVIDER_DP))
-                                .background(night.ink),
+                                .background(p.ink),
                         )
                     }
                 }

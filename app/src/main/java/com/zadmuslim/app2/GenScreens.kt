@@ -35,6 +35,17 @@ fun genDefs(skip: Set<String>): List<ScreenDef> =
         .filter { it.id !in skip }
         .filter { SnapReader.hasText(it.id) || LegacyRoutes.destinations.containsKey(it.id) }
         .map { g -> ScreenDef(g.id, g.probe.takeIf { it.isNotBlank() && it != "undefined" } ?: "شاشة إضافية", { g.probe }) {
-        val route = LegacyRoutes.destinations[g.id]
-        if (route != null) RoutedLegacyScreen(g.id, route, g.probe) else ContentScreen(g.id)
+        // 2026-12-12: «مراجعة الحفظ» كانت بتفتح ContentScreen — لقطة قديمة — بدل الشاشة الشغّالة
+        // (HifzDueToday فوق HifzSrs). المستخدم بيدوّرها، بيلاقيها، وبيفتحها فيلاقي حاجة تانية.
+        if (g.id == "hifzSrs") {
+            HifzDueToday(
+                dark = Theme22Material.active().mode == "dark",
+                fonts = rememberSkinCFonts(),
+                title = g.probe,
+                emptyText = "مفيش مراجعة مستحقة النهارده",
+            )
+        } else {
+            val route = LegacyRoutes.destinations[g.id]
+            if (route != null) RoutedLegacyScreen(g.id, route, g.probe) else ContentScreen(g.id)
+        }
     } }

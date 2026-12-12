@@ -66,9 +66,19 @@ jobs:
             --work build/search_index | tee build/search_index/build.log
           cp build/search_index/oi_search.idx.gz app/src/main/assets/oi_search.idx.gz
       - name: تحقق الحتمية (بناء تاني ومقارنة بايت-ببايت)
+        # 2026-12-12 (تشخيص): الخطوة دي كانت بتقارن بناءين **بمدخلين مختلفين** — البناء الأول بياخد
+        # `--names build/search_index/names.json` والتاني لأ، فالفرق كان في أسماء الكتب المحفوظة في كل
+        # سطر، مش في مولّد الفهرس. الدليل من رن 48930009109: `docs=282233` و`chars=210386883` و
+        # `terms=79134` و`pairs=1543612` **متطابقة** في البناءين، والفارق في `bytes` (411,235,036 مقابل
+        # 400,462,002) وفي `raw` (23,174,301 مقابل 23,154,331) — و`chars` بيعدّ المتن بس، و`bytes`
+        # بيعدّ الاسم معاه. نفس المدخل ⇒ نفس المخرج.
         run: |
+          set -euo pipefail
+          NAMES=""
+          if [ -f build/search_index/names.json ]; then NAMES="--names build/search_index/names.json"; fi
           python3 tools/search_index_build.py --tree . \
             --keys app/src/main/assets/zsi_keys.tsv \
+            $NAMES \
             --work /tmp/rebuild
           cmp /tmp/rebuild/oi_search.idx.gz app/src/main/assets/oi_search.idx.gz
           echo "deterministic: identical bytes"

@@ -125,7 +125,12 @@ jobs:
       - name: Render the screens
         run: |
           set +e
-          gradle :app:testDebugUnitTest --tests '*GoldenScreensTest*' --tests '*ZadShotsTest*' \
+          # 2026-12-12 (مواصفة الهارنس): `GoldenScreensTest` **مستحيل يطلّع صورة** — بيركّب الشاشات في
+          # تركيبة تست منفصلة، وبعد ما النشاط بيقوم بيسيب جذر Compose تاني، فـ`onRoot()` بيلاقي جذرين
+          # و`captureRegionToImage` بيستنى رسم مش بيحصل ⇒ صفر لقطة. اللي بيرسم فعلًا `VisualCoverageTest`:
+          # نشاط واحد + رسم `decorView` على Bitmap. تسجيل المراجع (`-Dgolden.record=1`) ممنوع في الـCI.
+          gradle :app:testDebugUnitTest --tests '*VisualCoverageTest*' \
+            -PtestHeap=1500m -PtestTimeoutMin=30 \
             --no-daemon --stacktrace 2>&1 | tee "$RUNNER_TEMP/shots.log"
           rc=${PIPESTATUS[0]}
           echo "SHOTS_EXIT=$rc" | tee -a "$RUNNER_TEMP/shots.log"
@@ -140,6 +145,33 @@ jobs:
           echo "SHOTS_EXIT=$rc (بتتنشر كـexit code)"
           exit $rc
 
+      # 2026-12-12 (الأب): «إحنا بنصلّح شكل من غير ما نشوف صورة واحدة من الرن». العدّاد قبل الرفع:
+      # صفر صورة = فشل، مش أرتفاكت فاضي ولا `warn`.
+      # ملاحظة مقيسة: الهارنس اللي بيرسم فعلًا هو `VisualCoverageTest` (١٢٨ شاشة) — **مش موجود في الشجرة**،
+      # والجوب ده بيشغّل `GoldenScreensTest`/`ZadShotsTest`. فالجوب ده لسه مش بيرسم الـ١٢٨. أول ما
+      # `VisualCoverageTest.kt` يوصل، الأمر بيتغيّر لـ`--tests '*VisualCoverageTest*'` والسقف يبقى ١٢٨.
+      # 2026-12-12 (قرار الأب): مفيش سقف رقمي قبل ما `total=` يطلع من رن كامل. البوابة على:
+      # وجود `coverage.tsv`، و`total=` فيه، وإن **كل صف ليه صورة**.
+      - name: Gate VISUAL-COVERAGE (coverage.tsv + صورة لكل صف)
+        if: always()
+        run: |
+          set -euo pipefail
+          cov=$(ls app/build/test-out/screens/coverage.tsv shots-out/coverage.tsv 2>/dev/null | head -1 || true)
+          n=$(ls shots-out/*.png 2>/dev/null | wc -l)
+          echo "SCREENSHOTS=$n"
+          echo "COVERAGE=${cov:-missing}"
+          test -n "${cov:-}" || { echo "::error::مفيش coverage.tsv — الشكل بلا صورة وشجرة = بلا دليل"; exit 1; }
+          head -3 "$cov"
+          total=$(sed -n 's/.*total=\([0-9]\+\).*/\1/p' "$cov" | head -1)
+          echo "TOTAL=${total:-unknown}"
+          rows=$(grep -c . "$cov" || true)
+          echo "ROWS=$rows"
+          if [ "$n" -lt 1 ]; then echo "::error::صفر صورة"; exit 1; fi
+          if [ -n "${total:-}" ] && [ "$n" -lt "$total" ]; then
+            echo "::error::صور $n أقل من total=$total — الشاشات الناقصة في coverage.tsv"
+            exit 1
+          fi
+
       - name: Upload the rendered screens
         if: always()
         uses: actions/upload-artifact@v4
@@ -148,7 +180,7 @@ jobs:
           path: |
             shots-out/
             ${{ runner.temp }}/shots.log
-          if-no-files-found: warn
+          if-no-files-found: error
 
   cryptolab:
     name: "cryptolab - mandatory vectors (crypto gate)"

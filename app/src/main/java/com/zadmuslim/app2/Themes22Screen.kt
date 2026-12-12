@@ -53,7 +53,7 @@ fun Themes22Screen(tag: String = "themes22") {
             ) {
                 Row {
                     Text(t.name, color = hex(t.text), fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.BODY)), modifier = Modifier.testTag("${tag}_name_$i"))
-                    Text("  ·  ${sh.fontKey} · نصف قطر ${sh.radiusDp} · إطار ${sh.borderDp} · ${sh.buttonStyle} · ${t.mode} · ${t.hueDeg}°",
+                    Text("  ·  ${sh.fontKey} · نصف قطر ${sh.radiusDp} · إطار ${sh.borderDp} · ${sh.buttonStyle} · ${t.mode}",
                         color = hex(t.text), fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.CAPTION)), modifier = Modifier.testTag("${tag}_shape_$i"))
                 }
                 Row(Modifier.padding(top = dpx(ZadIdentity.space(2)))) {
@@ -65,6 +65,9 @@ fun Themes22Screen(tag: String = "themes22") {
                         Themes22.ratioOnPrimary(t), Themes22.ratioOnBackground(t), Themes22.ratioOnSurface(t))),
                         color = hex(t.text), fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.CAPTION)), modifier = Modifier.testTag("${tag}_ct_$i"))
                 }
+                // 2026-12-12: سطر `t.layout` **رجّع** بعد ما اتشال بالغلط. النص ده مش لافتة: 
+                // `HomeScreen.kt:98` بيمرّره على `HomeLayout.of(...)` اللي بيرسمه فعلًا،
+                // و`HomeLayoutTest` بيثبّت التخطيط المتوقّع لكل سمة بالاسم.
                 Text(t.layout, color = hex(t.text), fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.CAPTION)), modifier = Modifier.testTag("${tag}_layout_$i"))
                 Text(t.cardShape + " · بطاقة " + ar(t.cardRadiusDp),
                     color = hex(t.text), fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.CAPTION)), modifier = Modifier.testTag("${tag}_card_$i"))

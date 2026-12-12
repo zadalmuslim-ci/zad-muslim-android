@@ -62,6 +62,13 @@ jobs:
           keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias zad-ci -keyalg RSA -keysize 3072 \
             -validity 2 -storepass "$PW" -keypass "$PW" -dname "CN=Zad CI Test, OU=CI, O=Zad al-Muslim, C=EG" > /dev/null 2>&1
           printf '%s' "$PW" > .ci/ci-key/store.pw
+          # 2026-12-12: `debug` في app/build.gradle.kts بيستخدم signingConfig الـ**release** (alias `zad`)،
+          # والمخزن ده كان فيه `zad-ci` بس ⇒ `:app:packageDebug` بيسقط بـ
+          # `No key with alias 'zad' found` ⇒ `:app:verifyApkSize` بيسقط «no APK» ⇒ الأرتفاكت اسمه APK وجواه build.log.
+          # مفتاح تاني في نفس المخزن بنفس الـpassword، فالـdebug يوقّع والـciTest يوقّع.
+          keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias zad -keyalg RSA -keysize 3072 \
+            -validity 2 -storepass "$PW" -keypass "$PW" \
+            -dname "CN=Zad CI Debug, OU=CI, O=Zad al-Muslim, C=EG" > /dev/null 2>&1
           chmod 600 "$KS" .ci/ci-key/store.pw
           PIN="$(keytool -exportcert -keystore "$KS" -alias zad-ci -storepass "$PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
           {
@@ -82,6 +89,31 @@ jobs:
       # 2026-12-12: التستات اتشالت من هنا بقرار المالك. `:zpk:test` كان بيشتغل مرتين في الدفع الواحد (هنا وفي
       # `ci.yml`)، و`ci_summary` هنا كان بيقرا نتايج `:app:testDebugUnitTest` اللي **عمرها ما اشتغلت في الـjob ده** —
       # يعني كان بيبلّغ عن مجلد فاضي. `:app:testDebugUnitTest` مكانه `ci.yml` بس؛ هنا بقى build + حجم الـAPK.
+      # 2026-12-12 (الأب): البحث ميت في الـAPK اللي بيتشحن. السبب: `oi_search.idx.gz` مش في الشجرة،
+      # و`search-index.yml` بينسخه وقت رنه وبيرميه. الـworkflow اللي بيبني الـAPK عمره ما بناه.
+      # الفهرس بيتبني هنا قبل التجميع، وبوابة على الـAPK نفسه بعد التغليف (لأن التغليف مكان الضياع).
+      - name: kotlinc (for the index builder)
+        run: |
+          set -euo pipefail
+          curl -sSL -o /tmp/kotlin.zip https://github.com/JetBrains/kotlin/releases/download/v2.0.21/kotlin-compiler-2.0.21.zip
+          unzip -q /tmp/kotlin.zip -d /opt
+          echo "/opt/kotlinc/bin" >> $GITHUB_PATH
+
+      - name: Build the search index into assets (the verify build must carry it)
+        run: |
+          set -euo pipefail
+          python3 tools/search_index_build.py --tree . \
+            --keys app/src/main/assets/zsi_keys.tsv \
+            --work build/search_index
+          cp build/search_index/oi_search.idx.gz app/src/main/assets/oi_search.idx.gz
+          ls -l app/src/main/assets/oi_search.idx.gz
+
+      - name: Gate SEARCH-INDEX-PRESENT (before assemble)
+        run: |
+          set -euo pipefail
+          test -s app/src/main/assets/oi_search.idx.gz || {
+            echo "::error::assets/oi_search.idx.gz مش موجود — البحث هيموت في الـAPK"; exit 1; }
+
       - name: assembleDebug
         run: |
           set +e

@@ -14,8 +14,8 @@ LIT = [('CHECK', 'CHECK'), ('TODO', 'TODO'), ('FIXME', 'FIXME'), ('PLACEHOLDER',
        ('md_tilde', '~~'), ('md_hash', '###')]
 RX = [('XXX', 'XXX', re.compile(r'XXX\b')), ('TBD', 'TBD', re.compile(r'\bTBD\b')),
       ('null', 'null', re.compile(r'\bnull\b')), ('undefined', 'undefined', re.compile(r'\bundefined\b')),
-      ('NaN', 'NaN', re.compile(r'\bNaN\b')), ('pageV', 'PageV', re.compile(r'PageV\d')),
-      ('shamela_ms', 'ms', re.compile(r'\bms\d{3,}'))]
+      ('NaN', 'NaN', re.compile(r'\bNaN\b')), ('pageV', 'PageV', re.compile(r'PageV\d*')),
+      ('shamela_ms', 'ms', re.compile(r'\bms\d+\b'))]
 KEYRE = re.compile(r'DB\.oi\["([^"]+)"\]')
 ORDER = [n for n, _ in LIT] + [n for n, _, _ in RX]
 

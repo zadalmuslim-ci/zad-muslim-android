@@ -1154,7 +1154,7 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": false
   },
   {
    "key": "ibnqyaclam",
@@ -1180,7 +1180,7 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": false
   },
   {
    "key": "ibnqysawaiq",
@@ -1193,7 +1193,7 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": false
   },
   {
    "key": "ibnqyighatha",
@@ -1206,7 +1206,7 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": false
   },
   {
    "key": "ibnqyshifa",
@@ -1258,7 +1258,7 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": false
   },
   {
    "key": "ibnqyruh",
@@ -1271,7 +1271,7 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": false
   },
   {
    "key": "ibnqywabil",
@@ -1310,7 +1310,7 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": false
   },
   {
    "key": "ibnqyrawda",
@@ -1349,7 +1349,7 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": false
   },
   {
    "key": "ibnqykafiya",
@@ -1375,7 +1375,7 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": false
   },
   {
    "key": "ibnqytibyan",
@@ -1439,7 +1439,7 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": false
   },
   {
    "key": "ibnqyijtima",
@@ -1465,7 +1465,7 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": false
   },
   {
    "key": "ibnqymanar",
@@ -1569,7 +1569,7 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": false
   },
   {
    "key": "ibnqyamthal",
@@ -1738,7 +1738,7 @@
    "note": "تراجم الصحابة والتابعين والأئمة والعلماء في خمسةٍ وعشرين مجلدًا.",
    "flag": "",
    "lic": "المؤلف: الذهبي (ت ٧٤٨هـ)، والنص الأصلي في الملك العام. الملف: 0748Dhahabi.SiyarAclamNubala.Shamela0010906-ara1. النص الرقمي من مشروع OpenITI (الإصدار 2025.1.9)؛ رخصة النص كما أقرّتها ترويسة ملف المصدر: CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/ (تحقق ١٠ ديسمبر ٢٠٢٦). عُدِّل شكله فقط: أُزيلت الرموز وأرقام الصفحات وعلامات الترميز. حالة ترخيص الطبعة الحديثة المنقول عنها غير مؤكدة، وحواشي المحقق إن وُجدت لم يُتحقق منها. لم يُراجَع شرعيًا.",
-   "n": 1,
+   "n": 23,
    "idx": null,
    "src": "oi",
    "aka": [
@@ -1746,7 +1746,7 @@
    ],
    "chapters": 6235,
    "files": [],
-   "hidden": true
+   "hidden": false
   },
   {
    "key": "ojd",
@@ -4207,6 +4207,291 @@
    "idx": null,
    "src": "oi",
    "ed": ""
+  },
+  {
+   "key": "arb40",
+   "cat": "sunna",
+   "name": "الأربعين النووية",
+   "note": "النووي (ت 0676هـ) — OpenITI: 0676Nawawi.ArbacunaNawawiyya.Sham19Y0147927-ara2",
+   "flag": "",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0676Nawawi.ArbacunaNawawiyya.Sham19Y0147927-ara2",
+   "n": 1,
+   "idx": null,
+   "src": "oi",
+   "ed": "1 مجلد",
+   "aka": null,
+   "files": [],
+   "hidden": false
+  },
+  {
+   "key": "bidayan",
+   "cat": "hist",
+   "name": "البداية والنهاية",
+   "note": "ابن كثير (ت 0774هـ) — OpenITI: 0774IbnKathir.Bidaya.Shamela0004445-ara1",
+   "flag": "",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0774IbnKathir.Bidaya.Shamela0004445-ara1",
+   "n": 21,
+   "idx": null,
+   "src": "oi",
+   "ed": "21 مجلد",
+   "aka": null,
+   "files": [],
+   "hidden": false
+  },
+  {
+   "key": "fathmajid",
+   "cat": "aqida",
+   "name": "فتح المجيد شرح كتاب التوحيد",
+   "note": "عبد الرحمن بن حسن بن محمد بن عبد الوهاب بن سليمان التميمي (المتوفى: 1285هـ) (ت 1285هـ) — OpenITI: 1285IbnHasanAlShaykh.FathMajid.Shamela0002386-ara1",
+   "flag": "",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 1285IbnHasanAlShaykh.FathMajid.Shamela0002386-ara1",
+   "n": 2,
+   "idx": null,
+   "src": "oi",
+   "ed": "2 مجلد",
+   "aka": null,
+   "files": [],
+   "hidden": false
+  },
+  {
+   "key": "fmughith",
+   "cat": "sunna",
+   "name": "فتح المغيث بشرح الفية الحديث للعراقي",
+   "note": "السخاوي (ت 0902هـ) — OpenITI: 0902Sakhawi.FathMughith.Shamela0005963-ara1",
+   "flag": "",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0902Sakhawi.FathMughith.Shamela0005963-ara1",
+   "n": 1,
+   "idx": null,
+   "src": "oi",
+   "ed": "1 مجلد",
+   "aka": null,
+   "files": [],
+   "hidden": false
+  },
+  {
+   "key": "ihkam",
+   "cat": "fiqh",
+   "name": "الإحكام في أصول الأحكام",
+   "note": "ابن حزم (ت 0456هـ) — OpenITI: 0456IbnHazm.IhkamFiUsulAhkam.JK000122-ara1",
+   "flag": "",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0456IbnHazm.IhkamFiUsulAhkam.JK000122-ara1",
+   "n": 8,
+   "idx": null,
+   "src": "oi",
+   "ed": "8 مجلد",
+   "aka": null,
+   "files": [],
+   "hidden": false
+  },
+  {
+   "key": "majmuc",
+   "cat": "fiqh",
+   "name": "كتب ورسائل وفتاوى شيخ الإسلام ابن تيمية",
+   "note": "ابن تيمية (ت 0728هـ) — OpenITI: 0728IbnTaymiyya.MajmucFatawa.JK000381-ara1",
+   "flag": "",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0728IbnTaymiyya.MajmucFatawa.JK000381-ara1",
+   "n": 35,
+   "idx": null,
+   "src": "oi",
+   "ed": "35 مجلد",
+   "aka": null,
+   "files": [],
+   "hidden": false
+  },
+  {
+   "key": "masabih",
+   "cat": "sunna",
+   "name": "مصابيح السنة",
+   "note": "محيي السنة، أبو محمد الحسين بن مسعود بن محمد بن الفراء البغوي الشافعي (المتوفى: 516 ه) (ت 0510هـ) — OpenITI: 0510IbnMascudBaghawi.MasabihSunna.Sham19Y0014119-ara1",
+   "flag": "",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0510IbnMascudBaghawi.MasabihSunna.Sham19Y0014119-ara1",
+   "n": 1,
+   "idx": null,
+   "src": "oi",
+   "ed": "1 مجلد",
+   "aka": null,
+   "files": [],
+   "hidden": false
+  },
+  {
+   "key": "misbah",
+   "cat": "lugha",
+   "name": "المصباح المنير في غريب الشرح الكبير للرافعي",
+   "note": "ابن محمد الفيومي الحموي (ت 0770هـ) — OpenITI: 0770IbnMuhammadFayyumiHamawi.MisbahMunir.JK001451-ara1",
+   "flag": "",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0770IbnMuhammadFayyumiHamawi.MisbahMunir.JK001451-ara1",
+   "n": 2,
+   "idx": null,
+   "src": "oi",
+   "ed": "2 مجلد",
+   "aka": null,
+   "files": [],
+   "hidden": false
+  },
+  {
+   "key": "mukhtar",
+   "cat": "lugha",
+   "name": "مختار الصحاح",
+   "note": "محمد بن أبي بكر بن عبدالقادر الرازي (ت 0666هـ) — OpenITI: 0666IbnAbiBakrZaynDinRazi.MukhtarSihah.JK000107-ara1",
+   "flag": "",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0666IbnAbiBakrZaynDinRazi.MukhtarSihah.JK000107-ara1",
+   "n": 1,
+   "idx": null,
+   "src": "oi",
+   "ed": "1 مجلد",
+   "aka": null,
+   "files": [],
+   "hidden": false
+  },
+  {
+   "key": "muwafaqat",
+   "cat": "fiqh",
+   "name": "الموافقات",
+   "note": "ابراهيم بن موسى الغرناطي الشاطبي (ت 0790هـ) — OpenITI: 0790IbnMusaGharnatiShatibi.Muwafaqat.JK000279-ara1",
+   "flag": "",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0790IbnMusaGharnatiShatibi.Muwafaqat.JK000279-ara1",
+   "n": 4,
+   "idx": null,
+   "src": "oi",
+   "ed": "4 مجلد",
+   "aka": null,
+   "files": [],
+   "hidden": false
+  },
+  {
+   "key": "nihayatsul",
+   "cat": "fiqh",
+   "name": "نهاية السول شرح منهاج الوصول",
+   "note": "عبد الرحيم بن الحسن بن علي الإسنوي الشافعي، أبو محمد، جمال الدين (المتوفى: 772هـ) (ت 772هـ) — OpenITI: 0772IbnHasanJamalDinIsnawi.NihayatSul.Shamela0007332-ara1",
+   "flag": "",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0772IbnHasanJamalDinIsnawi.NihayatSul.Shamela0007332-ara1",
+   "n": 2,
+   "idx": null,
+   "src": "oi",
+   "ed": "2 مجلد",
+   "aka": null,
+   "files": [],
+   "hidden": false
+  },
+  {
+   "key": "nuzha",
+   "cat": "sunna",
+   "name": "نزهة النظر في توضيح نخبة الفكر في مصطلح أهل الأثر",
+   "note": "ابن حجر العسقلاني (ت 0852هـ) — OpenITI: 0852IbnHajarCasqalani.NuzhatNazar.Shamela0001565-ara1",
+   "flag": "",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0852IbnHajarCasqalani.NuzhatNazar.Shamela0001565-ara1",
+   "n": 1,
+   "idx": null,
+   "src": "oi",
+   "ed": "1 مجلد",
+   "aka": null,
+   "files": [],
+   "hidden": false
+  },
+  {
+   "key": "ojt",
+   "cat": "tibb",
+   "name": "الطب النبوي — الذهبي",
+   "note": "الذهبي (ت 0748هـ) — OpenITI: 0748Dhahabi.TibbNabawi.ShamAY0033562BK1-ara1",
+   "flag": "",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0748Dhahabi.TibbNabawi.ShamAY0033562BK1-ara1",
+   "n": 1,
+   "idx": null,
+   "src": "oi",
+   "ed": "1 مجلد",
+   "aka": null,
+   "files": [],
+   "hidden": false
+  },
+  {
+   "key": "oju",
+   "cat": "tibb",
+   "name": "المنهل الروي في الطب النبوي",
+   "note": "ابن طولون (ت 0953هـ) — OpenITI: 0953IbnTulun.TibbNabawi.ShamAY0033561-ara1",
+   "flag": "",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0953IbnTulun.TibbNabawi.ShamAY0033561-ara1",
+   "n": 1,
+   "idx": null,
+   "src": "oi",
+   "ed": "1 مجلد",
+   "aka": null,
+   "files": [],
+   "hidden": false
+  },
+  {
+   "key": "ojv",
+   "cat": "tibb",
+   "name": "الطب النبوي — الاصبهاني",
+   "note": "الاصبهاني (ت 0430هـ) — OpenITI: 0430AbuNucaymIsbahani.TibbNabawi.Shamela0026429-ara1",
+   "flag": "",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0430AbuNucaymIsbahani.TibbNabawi.Shamela0026429-ara1",
+   "n": 1,
+   "idx": null,
+   "src": "oi",
+   "ed": "1 مجلد",
+   "aka": null,
+   "files": [],
+   "hidden": false
+  },
+  {
+   "key": "ojw",
+   "cat": "tibb",
+   "name": "أربعون حديثا من الجزء الرابع من كتاب الطب",
+   "note": "الاصبهاني (ت 0430هـ) — OpenITI: 0430AbuNucaymIsbahani.ArbacunaMinTibb.Shamela0029766-ara1",
+   "flag": "",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0430AbuNucaymIsbahani.ArbacunaMinTibb.Shamela0029766-ara1",
+   "n": 1,
+   "idx": null,
+   "src": "oi",
+   "ed": "1 مجلد",
+   "aka": null,
+   "files": [],
+   "hidden": false
+  },
+  {
+   "key": "ojx",
+   "cat": "tibb",
+   "name": "طب النبي للمستغفري",
+   "note": "المستغفري (ت 0432هـ) — OpenITI: 0432Mustaghfiri.TibbNabi.ShamAY0035237-ara1",
+   "flag": "",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0432Mustaghfiri.TibbNabi.ShamAY0035237-ara1",
+   "n": 1,
+   "idx": null,
+   "src": "oi",
+   "ed": "1 مجلد",
+   "aka": null,
+   "files": [],
+   "hidden": false
+  },
+  {
+   "key": "rwdat",
+   "cat": "fiqh",
+   "name": "روضة الناظر وجنة المناظر",
+   "note": "ابن قدامة المقدسي (ت 0620هـ) — OpenITI: 0620IbnQudamaMaqdisi.RawdatNazir.JK000156-ara1",
+   "flag": "",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0620IbnQudamaMaqdisi.RawdatNazir.JK000156-ara1",
+   "n": 1,
+   "idx": null,
+   "src": "oi",
+   "ed": "1 مجلد",
+   "aka": null,
+   "files": [],
+   "hidden": false
+  },
+  {
+   "key": "tadrib",
+   "cat": "sunna",
+   "name": "تدريب الراوي",
+   "note": "جلال الدين السيوطي (ت 0911هـ) — OpenITI: 0911Suyuti.TadribRawi.JK000138-ara1",
+   "flag": "",
+   "lic": "OpenITI — CC BY-NC-SA 4.0 · المصدر: 0911Suyuti.TadribRawi.JK000138-ara1",
+   "n": 2,
+   "idx": null,
+   "src": "oi",
+   "ed": "2 مجلد",
+   "aka": null,
+   "files": [],
+   "hidden": false
   }
  ]
 }

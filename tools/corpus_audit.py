@@ -175,7 +175,7 @@ def walk_texts(v, path, out):
 
 AR_DIGIT = re.compile(r'[0-9]')
 LATIN = re.compile(r'[A-Za-z]')
-MS = re.compile(r'ms\d{4,}')
+MS = re.compile(r'\bms\d+\b')
 
 
 def check_text(s):
