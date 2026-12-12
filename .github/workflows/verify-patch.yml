@@ -1,0 +1,214 @@
+# تحقق من پاتش — الرانر هو اللي بيترجم ويشغّل، مش الوكيل.
+#
+# 2026-12-12 (قرار main): ١٨ وكيل عندهم مفيش gradle ولا JDK 17 ولا Android SDK، فكل پاتش بيتبعت
+# حالتُه «مكتوب» مش «متحقق». المسار ده هو الحلقة الوحيدة اللي بتقيس: بيطبّق الپاتش على أساس معلوم،
+# بيترجم سورس التست، بيشغّل التستات، وبيطلع العدّادات من الـXML نفسه.
+#
+# الاستخدام من أي وكيل:
+#   base64 -w0 /path/to/fix.patch > /tmp/p.b64
+#   gh workflow run verify-patch.yml --ref ci/tree-final \
+#      -f base=393d4b9a901dfb77712df63049e0364899a5ebbf \
+#      -f patch_b64="$(cat /tmp/p.b64)" \
+#      -f tests='*NotifyDeniedLineTest*'
+#
+# الحكم: أي خطوة من دول خضرا = الپاتش بيترجم وبيتشغّل. أي واحدة حمرا = الپاتش مش جاهز، والرسالة بتقول فين.
+name: Verify patch
+
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: 'الـsha اللي الپاتش بيتراكم عليه'
+        required: true
+        default: '393d4b9a901dfb77712df63049e0364899a5ebbf'
+      patch_b64:
+        description: 'الپاتش كـbase64 (base64 -w0 file.patch)'
+        required: true
+      tests:
+        description: 'فلتر --tests اختياري (مثال: *NotifyDeniedLineTest*). فاضي = كل التستات.'
+        required: false
+        default: ''
+      label:
+        description: 'اسم للعرض في الأرتفاكت (اسم الپاتش/الوكيل)'
+        required: false
+        default: 'patch'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event.inputs.base }}-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: apply + compile + test
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      # نفس هيب الـjob بتاع الـapp في ci.yml: الافتراضي في gradle.properties هو -Xmx1100m،
+      # و`assembleDebug` مات مرة بـOutOfMemoryError على الهيب ده. الهيب هنا بس — مش في gradle.properties.
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.base }}
+          fetch-depth: 1
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      # الباك مطلوب: تستات كتير بتفتح zad_corpus.pack، ومن غيره الفشل بيقول «الباك ناقص»
+      # بدل ما يقول «الكود بايظ» — والحالتين كانوا بيتلخبطوا.
+      - name: Restore the corpus pack (cache keyed by the release tag)
+        id: corpus-cache
+        uses: actions/cache@v4
+        with:
+          path: final_pack/zad_corpus.pack
+          key: corpus-pack-corpus-v1
+
+      - name: Download the corpus pack from release corpus-v1 (first run only)
+        if: steps.corpus-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 15
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p final_pack
+          if ! gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"; then
+            echo "::error::release corpus-v1 أو الأصل zad_corpus.pack مش موجود — التجربة محتاجة الباك."
+            exit 1
+          fi
+
+      - name: Point every task at the corpus pack, then verify sha256 + bytes
+        run: |
+          P="$GITHUB_WORKSPACE/final_pack/zad_corpus.pack"
+          test -f "$P" || { echo "::error::corpus pack missing at $P"; exit 1; }
+          echo "ZAD_CORPUS=$P" >> "$GITHUB_ENV"
+          gradle :app:verifyCorpusSha --no-daemon
+
+      - name: Derive the corpus manifest from the pack (the release ships the pack only)
+        run: python3 tools/zpk_manifest.py final_pack/zad_corpus.pack final_pack/zad_corpus.manifest
+
+      # ١) الپاتش: check ثم apply. صفر ملف متغيّر = الپاتش مش بيطبّق على الأساس ده ⇒ FAIL.
+      - name: Apply the patch (and prove it changed something)
+        run: |
+          set -euo pipefail
+          printf '%s' "${{ github.event.inputs.patch_b64 }}" | base64 -d > "$RUNNER_TEMP/p.diff"
+          echo "PATCH_BYTES=$(stat -c%s "$RUNNER_TEMP/p.diff")" | tee -a apply.log
+          if ! git apply --check --verbose "$RUNNER_TEMP/p.diff" 2>&1 | tee -a apply.log; then
+            echo "::error::الپاتش مش بيتطبق على ${{ github.event.inputs.base }} — ده مش عطل في الـCI، ده الپاتش على أساس تاني."
+            exit 1
+          fi
+          git apply "$RUNNER_TEMP/p.diff"
+          CHANGED=$(git status --porcelain | wc -l)
+          echo "CHANGED_FILES=$CHANGED" | tee -a apply.log
+          git status --porcelain | tee -a apply.log
+          if [ "$CHANGED" -eq 0 ]; then
+            echo "::error::ZERO DELTA — الپاتش طبق لكن ما غيّرش ولا ملف. پاتش بصفر أثر مش پاتش."
+            exit 1
+          fi
+
+      # ٢) الكومبايل. الكومبايل هو الحكم — مش `git apply --check`.
+      - name: Compile main sources
+        run: |
+          set -o pipefail
+          if ! gradle :app:compileDebugKotlin --no-daemon 2>&1 | tee compile-main.log; then
+            echo "::error::COMPILE=FAIL (main) — أول ٢٠ سطر:"
+            grep -E "^e: |error:" compile-main.log | head -20 || true
+            exit 1
+          fi
+          echo "COMPILE=OK target=compileDebugKotlin"
+
+      - name: Compile the unit-test sources (the gate that matters)
+        run: |
+          set -o pipefail
+          if ! gradle :app:compileDebugUnitTestKotlin --no-daemon 2>&1 | tee compile-unittest.log; then
+            echo "::error::COMPILE=FAIL (unit-test sources) — الپاتش بيغيّر تستات مش بتترجم. أول ٢٠ سطر:"
+            grep -E "^e: |error:" compile-unittest.log | head -20 || true
+            exit 1
+          fi
+          echo "COMPILE=OK target=compileDebugUnitTestKotlin"
+
+      - name: Compile the core test sources (N/A if the task does not exist)
+        run: |
+          set -o pipefail
+          if gradle :core:compileTestKotlin --no-daemon 2>&1 | tee compile-core.log; then
+            echo "COMPILE=OK target=:core:compileTestKotlin"
+          elif grep -qE "Task 'compileTestKotlin' not found|not found in (project|root project)" compile-core.log; then
+            echo "COMPILE=N/A — :core ملهاش compileTestKotlin"
+          else
+            echo "::error::COMPILE=FAIL (:core test sources) — أول ٢٠ سطر:"
+            grep -E "^e: |error:" compile-core.log | head -20 || true
+            exit 1
+          fi
+
+      # ٣) التست. الفلتر فاضي = كل التستات. وحارس صفر-XML: Gradle بيرجّع نجاح على صفر مطابقة.
+      - name: Run the tests
+        id: runtest
+        run: |
+          set -o pipefail
+          FILTER="${{ github.event.inputs.tests }}"
+          if [ -n "$FILTER" ]; then
+            gradle :app:testDebugUnitTest --tests "$FILTER" --no-daemon 2>&1 | tail -300 | tee test.log
+          else
+            gradle :app:testDebugUnitTest --no-daemon 2>&1 | tail -300 | tee test.log
+          fi
+          rc=${PIPESTATUS[0]}
+          XML=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
+          RUN=$(grep -ho 'tests="[0-9]*"' app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | sed 's/[^0-9]//g' | paste -sd+ - | bc 2>/dev/null || echo 0)
+          echo "APP_TEST_XML=$XML"
+          echo "APP_TESTS_RUN=${RUN:-0}"
+          echo "GRADLE_EXIT=$rc"
+          {
+            echo "FILTER=${FILTER:-(all)}"
+            echo "APP_TEST_XML=$XML"
+            echo "APP_TESTS_RUN=${RUN:-0}"
+            echo "GRADLE_EXIT=$rc"
+          } > counters.txt
+          if [ "${XML:-0}" -eq 0 ] || [ "${RUN:-0}" -eq 0 ]; then
+            echo "::error::الفلتر '${FILTER}' شغّل صفر تست (XML=$XML · tests=${RUN:-0}). Gradle بيرجّع نجاح على صفر مطابقة — ده مش نجاح."
+            exit 1
+          fi
+          exit "$rc"
+
+      # ٤) العدّادات من الـXML نفسه، والملخص اللي بيطبع STARTED/PASSED/FAILED/NEVER_STARTED.
+      - name: Counters from the XML (always)
+        if: always()
+        run: |
+          python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest \
+            --expected-from app/src/test \
+            --compile "$([ "${{ steps.runtest.outcome }}" = success ] && echo ok || echo fail)" \
+            --compile-targets "compileDebugKotlin,compileDebugUnitTestKotlin" || true
+          cat counters.txt 2>/dev/null || true
+
+      - name: Keep the results (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-patch-${{ github.event.inputs.label }}-${{ github.run_id }}
+          path: |
+            app/build/test-results/testDebugUnitTest/
+            app/build/reports/tests/testDebugUnitTest/
+            app/build/test-out/
+            counters.txt
+            apply.log
+            compile-main.log
+            compile-unittest.log
+            compile-core.log
+            test.log
+          if-no-files-found: warn
