@@ -104,7 +104,7 @@ object Integrity {
         "mushaf_frames/d10.png" to Pair("f1969f59491ed58e0f656ac768e8da35c5cd8919403b6664822e77461c43eb8a", 146506L),
         "mushaf_pages.pack" to Pair("2a9feae29aceb1b166482660474ab79c9fb5f20e3941bf26cb34bde6af0405b8", 44495963L),
         "oem_autostart.json" to Pair("cc7121945f7fbc6e9cb44cb3dd5db5dec079ded0092e4639871594a5112523ca", 11513L),
-        "oi_books.json" to Pair("956cdde789146059bbfe9f841183a5419598c8d86e892338fc3cada4433f4c7a", 295665L),
+        "oi_books.json" to Pair("40cc8c994c013e07a3beff9d51e0b0fc38f7f11f322848cd4317e0ab381cb822", 301663L),
         "oi_index.js" to Pair("bbdd87d962425d9d8e831280ec517edcf544e9174c30bba09a07e7ae0a6ca9bf", 19211805L),
         "oi_new6.manifest" to Pair("4fafc04791496934a17f175142096c88501179a4aff02da4b497c86804cdbb4c", 532L),
         "oi_new6.pack" to Pair("901e7315f3fb5587e874180316fdb1f7f356050dc800cfbd618dc0df23b96dd5", 2542145L),
@@ -238,7 +238,7 @@ object Integrity {
         "v7_names.tsv" to Pair("b8879d48805243f67c8dc87cb6ddf0c6912f620961f01bcf548e3967bbdd0d84", 46205L),
         "wisdom.js" to Pair("e7d06fdfce83c74f9809f1ef23e3103e39059d62b18649eaa264de83fe6ea778", 1481L),
         "world_map.js" to Pair("31fa5888fa8d93910f08aec92f74bf9dfb92b70d8c965f9d665e57bd53291649", 167749L),
-        "zsi_keys.tsv" to Pair("a1fbdb1403d0c6fde90c5df5e81155aab48486f3a955d45fffb7e4f2dffec31c", 19648L),
+        "zsi_keys.tsv" to Pair("1382b0e36820217bfe35ad3247c9b53bcd4a11e91a86fcd3882207a9b5e1b935", 19655L),
     )
 
     /**

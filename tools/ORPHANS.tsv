@@ -1,3 +1,41 @@
 # ملفات مجلدات مشحونة ومش معلنة في صف ظاهر — مسجّلة بسبب مكتوب، مش صامتة.
 # key	state	reason
 riyad01.lzma	superseded	قرار ١٠ ديسمبر ٢٠٢٦ (note صف ry12014): «مايتشحنش ملف رياض تاني، والصفوف كلها بتقرأ نفس ملف التطبيق» — riyad.js في assets/ هو المقروء، وriyad01.lzma بقية نسخة oi_lz مالهاش صف
+# --- تدقيق ٢٠٢٦-١٢-١٢: كل أصل مشحون في app/src/main/assets مالوش قارئ كوتلن ---
+# الحالة: no-reader = صفر قارئ (الملف بياخد حجم في الـAPK بلا فايدة) · license-notice = إشعار رخصة لازم يفضل
+#         build-artifact = ملف أدوات/توثيق اتشحن في الأصول غلط
+# العمود التالت: الحجم + دليل البحث. القرار (تشيل/تسيب) مش هنا — ده قرار main.
+data/had_bayhaqi__p02.js	wired	جزء من data/had_bayhaqi.js — Hadith.load بيبني الاسم `base + "__pNN" + ".js"` وبيقراه مع الأصل. كان مسجّل «بلا قارئ» لأن المحلل مكانش بيعرف القاعدة.
+data/had_bayhaqi.js	wired	اتوصّل 2026-12-12: صف في TakhrijIndex.EXTRA بيظهر في شاشة كتب الحديث ويفتح بنفس HadithScreen. كان أصل مشحون وصفر قارئ كوتلن: 7500424 B مشحون وصفر قارئ.
+data/had_ibnabishaybah.js	wired	اتوصّل 2026-12-12: صف في TakhrijIndex.EXTRA بيظهر في شاشة كتب الحديث ويفتح بنفس HadithScreen. كان أصل مشحون وصفر قارئ كوتلن: 7499597 B مشحون وصفر قارئ.
+data/had_tabaranikabir.js	wired	اتوصّل 2026-12-12: صف في TakhrijIndex.EXTRA بيظهر في شاشة كتب الحديث ويفتح بنفس HadithScreen. كان أصل مشحون وصفر قارئ كوتلن: 7499212 B مشحون وصفر قارئ.
+data/had_ahmad.js	wired	اتوصّل 2026-12-12: صف في TakhrijIndex.EXTRA بيظهر في شاشة كتب الحديث ويفتح بنفس HadithScreen. كان أصل مشحون وصفر قارئ كوتلن: 7490702 B مشحون وصفر قارئ.
+data/had_hakim.js	wired	اتوصّل 2026-12-12: صف في TakhrijIndex.EXTRA بيظهر في شاشة كتب الحديث ويفتح بنفس HadithScreen. كان أصل مشحون وصفر قارئ كوتلن: 7289584 B مشحون وصفر قارئ.
+data/had_abdurrazzaq.js	wired	اتوصّل 2026-12-12: صف في TakhrijIndex.EXTRA بيظهر في شاشة كتب الحديث ويفتح بنفس HadithScreen. كان أصل مشحون وصفر قارئ كوتلن: 6989872 B مشحون وصفر قارئ.
+data/had_nasaikubra.js	wired	اتوصّل 2026-12-12: صف في TakhrijIndex.EXTRA بيظهر في شاشة كتب الحديث ويفتح بنفس HadithScreen. كان أصل مشحون وصفر قارئ كوتلن: 6768842 B مشحون وصفر قارئ.
+data/had_ahmad__p02.js	wired	جزء من data/had_ahmad.js — Hadith.load بيبني الاسم `base + "__pNN" + ".js"` وبيقراه مع الأصل. كان مسجّل «بلا قارئ» لأن المحلل مكانش بيعرف القاعدة.
+data/had_tabaranikabir__p02.js	wired	جزء من data/had_tabaranikabir.js — Hadith.load بيبني الاسم `base + "__pNN" + ".js"` وبيقراه مع الأصل. كان مسجّل «بلا قارئ» لأن المحلل مكانش بيعرف القاعدة.
+data/had_bazzar.js	wired	اتوصّل 2026-12-12: صف في TakhrijIndex.EXTRA بيظهر في شاشة كتب الحديث ويفتح بنفس HadithScreen. كان أصل مشحون وصفر قارئ كوتلن: 6071510 B مشحون وصفر قارئ.
+data/had_tabaraniawsat.js	wired	اتوصّل 2026-12-12: صف في TakhrijIndex.EXTRA بيظهر في شاشة كتب الحديث ويفتح بنفس HadithScreen. كان أصل مشحون وصفر قارئ كوتلن: 5978939 B مشحون وصفر قارئ.
+data/had_ibnabishaybah__p02.js	wired	جزء من data/had_ibnabishaybah.js — Hadith.load بيبني الاسم `base + "__pNN" + ".js"` وبيقراه مع الأصل. كان مسجّل «بلا قارئ» لأن المحلل مكانش بيعرف القاعدة.
+data/had_tahawi.js	wired	اتوصّل 2026-12-12: صف في TakhrijIndex.EXTRA بيظهر في شاشة كتب الحديث ويفتح بنفس HadithScreen. كان أصل مشحون وصفر قارئ كوتلن: 4866570 B مشحون وصفر قارئ.
+data/had_bayhaqi__p03.js	wired	جزء من data/had_bayhaqi.js — Hadith.load بيبني الاسم `base + "__pNN" + ".js"` وبيقراه مع الأصل. كان مسجّل «بلا قارئ» لأن المحلل مكانش بيعرف القاعدة.
+data/had_abuyala.js	wired	اتوصّل 2026-12-12: صف في TakhrijIndex.EXTRA بيظهر في شاشة كتب الحديث ويفتح بنفس HadithScreen. كان أصل مشحون وصفر قارئ كوتلن: 3805019 B مشحون وصفر قارئ.
+vol/data/dp/sira_hisham.js	no-reader	أصل مشحون وصفر قارئ كوتلن: 2634369 B · بحثت عن الاسم بلا امتداد وعن المسار في 253 ملف كوتلن (بلا Integrity.kt لأنه جدول بصمات مش قارئ) → صفر مسار مطابق.
+data/had_daraqutni.js	wired	اتوصّل 2026-12-12: صف في TakhrijIndex.EXTRA بيظهر في شاشة كتب الحديث ويفتح بنفس HadithScreen. كان أصل مشحون وصفر قارئ كوتلن: 2607713 B مشحون وصفر قارئ.
+data/had_tayalisi.js	wired	اتوصّل 2026-12-12: صف في TakhrijIndex.EXTRA بيظهر في شاشة كتب الحديث ويفتح بنفس HadithScreen. كان أصل مشحون وصفر قارئ كوتلن: 1471885 B مشحون وصفر قارئ.
+data/had_tabaranisaghir.js	wired	اتوصّل 2026-12-12: صف في TakhrijIndex.EXTRA بيظهر في شاشة كتب الحديث ويفتح بنفس HadithScreen. كان أصل مشحون وصفر قارئ كوتلن: 828768 B مشحون وصفر قارئ.
+data/had_humaydi.js	wired	اتوصّل 2026-12-12: صف في TakhrijIndex.EXTRA بيظهر في شاشة كتب الحديث ويفتح بنفس HadithScreen. كان أصل مشحون وصفر قارئ كوتلن: 698186 B مشحون وصفر قارئ.
+data/had_ibnjarud.js	wired	اتوصّل 2026-12-12: صف في TakhrijIndex.EXTRA بيظهر في شاشة كتب الحديث ويفتح بنفس HadithScreen. كان أصل مشحون وصفر قارئ كوتلن: 616605 B مشحون وصفر قارئ.
+LICENSES.txt	wired	اتوصّل 2026-12-12: شاشة التراخيص بقت بتقراه عند الطلب (زر «النص الكامل للرخص»، قراءة على Dispatchers.IO). كان 422508 B وصفر كود بيفتحه.
+v7_names.tsv	build-artifact	ملف أدوات/توثيق اتشحن جوّه الأصول ومفيش كود بيقراه: 46205 B · صفر مسار كوتلن بيشاور عليه.
+vol/manifest.json	build-artifact	ملف أدوات/توثيق اتشحن جوّه الأصول ومفيش كود بيقراه: 26349 B · صفر مسار كوتلن بيشاور عليه.
+fonts/OFL-ScheherazadeNew.txt	license-notice	إشعار رخصة مشحون بالقصد ومفيش كود بيقراه: 4495 B. لازم يفضل في الـAPK — الرخصة بتتطلب وجود النص مع الأصل.
+fonts/OFL-ReadexPro.txt	license-notice	إشعار رخصة مشحون بالقصد ومفيش كود بيقراه: 4444 B. لازم يفضل في الـAPK — الرخصة بتتطلب وجود النص مع الأصل.
+fonts/LICENSE-NotoSansEgyptianHieroglyphs.txt	license-notice	إشعار رخصة مشحون بالقصد ومفيش كود بيقراه: 4396 B. لازم يفضل في الـAPK — الرخصة بتتطلب وجود النص مع الأصل.
+fonts/OFL-NotoArabic.txt	license-notice	إشعار رخصة مشحون بالقصد ومفيش كود بيقراه: 4382 B. لازم يفضل في الـAPK — الرخصة بتتطلب وجود النص مع الأصل.
+data/HADITH_LICENSE.txt	license-notice	إشعار رخصة مشحون بالقصد ومفيش كود بيقراه: 3814 B. لازم يفضل في الـAPK — الرخصة بتتطلب وجود النص مع الأصل.
+fonts/LICENSE-DejaVu.txt	license-notice	إشعار رخصة مشحون بالقصد ومفيش كود بيقراه: 2442 B. لازم يفضل في الـAPK — الرخصة بتتطلب وجود النص مع الأصل.
+data/dropped_empty.tsv	build-artifact	ملف أدوات/توثيق اتشحن جوّه الأصول ومفيش كود بيقراه: 2331 B · صفر مسار كوتلن بيشاور عليه.
+fonts/LICENSE-KFGQPC.txt	license-notice	إشعار رخصة مشحون بالقصد ومفيش كود بيقراه: 2108 B. لازم يفضل في الـAPK — الرخصة بتتطلب وجود النص مع الأصل.
+vol/data/HIDDEN.tsv	build-artifact	ملف أدوات/توثيق اتشحن جوّه الأصول ومفيش كود بيقراه: 596 B · صفر مسار كوتلن بيشاور عليه.

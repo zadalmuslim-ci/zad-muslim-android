@@ -7173,14 +7173,30 @@ GATES.append(("G134", _g134.NAME, _g134.gate_names))
 # مش بيلمس G134 (أسماء من WORK_NAMES.tsv) — دي بتقيس التغطية: ٣٢٩ مجلد ↔ ٦٦ صف.
 import gate_work_paths as _g139
 GATES.append(("G139", _g139.NAME, _g139.gate_work_paths))
-CANARY["G139"] = ("__files__", [("tools/ORPHANS.tsv", "key\tstate\treason\n")])
+# 2026-12-12 (أمر main): الكاناري كان بيزرع رأس `ORPHANS.tsv` فاضي — ضعيف، مش بيثبت إن
+# «ملف متن بلا صف كتالوج = FAIL». بقى بيزرع **جزء متن في الشجرة** من غير صف: لو البوابة عدّت
+# يبقى مش بتقيس القاعدة اللي اتكتبت عشانها (bidaya01 قعد ٥ ساعات في الشجرة ومش في المكتبة).
+CANARY["G139"] = ("__files__", [
+    ("app/src/main/assets/vol/data/oi_lz/zzcanary01.lzma", "canary: جزء بلا صف كتالوج"),
+])
 
 # ================= G135: الصفوف المخفية مسجّلة ومفسّرة =================
 # كوميت 1e3b072 خفى صفوف بقاعدة بتشوف دليل محتوى واحد (oi_lz) وتسيب التاني (vol/data/*.js).
+# 2026-12-12 (أمر main): صفر إخفاء بلا سبب مكتوب — ١٧٤ صف مخفي كلهم بسببِه ودليله في
+# tools/HIDDEN.tsv، والسبب الغلط (no-reason · rule-1e3b072 · هدف مش في الكتالوج · مسار باك
+# مش في المانيفست · قارئ شاشة مش موجود) بقى FAIL. الاختبار الذاتي: tools/test_gate_hidden.py.
 import gate_hidden as _g135
 GATES.append(("G135", _g135.NAME, _g135.gate_hidden))
-CANARY["G135"] = ("__files__", [("tools/HIDDEN.tsv",
-                                "# سجل الصفوف المخفية\nkey\tname\treason\treason_source\tcontent\tcontent_files\n")])
+# كاناري G135: كتالوج فيه صف مخفي واحد وسجل بيقول عليه `no-reason` ⇒ البوابة لازم تحمرّ.
+# (كان قبل كده سجل فاضي، فالبوابة كانت بتحمرّ على «صف مش مسجّل» مش على القاعدة نفسها.)
+CANARY["G135"] = ("__files__", [
+    ("app/src/main/assets/oi_books.json",
+     '{"cats":{"canary":["كاناري","كاناري"]},"tibbStrip":"","books":'
+     '[{"key":"canary","cat":"canary","name":"كاناري","n":1,"src":"oi","hidden":true}]}'),
+    ("tools/HIDDEN.tsv",
+     "# سجل الصفوف المخفية\nkey\tname\treason\treason_source\tcontent\tcontent_files\tnote\n"
+     "canary\tكاناري\tno-reason\t\tno\t\tصف مخفي بلا سبب\n"),
+])
 
 # 2026-12-12 (أمر main): G138 — خريطة الصفحات. الخريطة المشحونة كانت غلط في ٣٦ صفحة/٥٦ آية
 # (ص١٢٠ آخر آية ٥:٧٧ والخريطة ٥:٧٦)، والأثر إن التنقّل بالآية بيفتح صفحة مش فيها الآية.

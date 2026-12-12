@@ -211,7 +211,9 @@ object Registry {
             ScreenDef("dedication", "الإهداء", { need("إهداء", Dedication.LINE.length) }) { ZadGlassPage { DedicationScreen() } },
             ScreenDef("changelog", "سجل التغييرات", { Changelog.entries.first().version }) { ZadGlassPage { ChangelogScreen() } },
             ScreenDef("muezzin", "المؤذن", { Muezzins.cached.firstOrNull()?.name ?: Muezzins.originalLabel }) { ZadGlassPage { MuezzinScreen() } },
-            ScreenDef("bidaya", "البداية والنهاية", { Books.volumes(Assets.bid, "bidIdx")?.firstOrNull()?.name ?: "" }) { BookScreen(Assets.bid, "bidIdx", { "data/bid/bid%02d.js".format(it) }, { "bid[$it]" }, "bid") },
+            // 2026-12-12: شاشة «bidaya» اتشالت — كانت مكتوبة باسم «البداية والنهاية» (ابن كثير) وبتقرا
+            // Assets.bid = bid_index.js، والملف مش موجود في الأصول ولا في أي باك (data/bid/ صفر ملفات)
+            // ⇒ شاشة بتفتح فاضي. ابن كثير في المكتبة بصفّه bidayan (٢١ جزءًا)، وbidaya = بداية المجتهد لابن رشد.
             // أسد الغابة بقى الطبعة الكاملة (usdg) من المكتبة: النسخة الجزئية السبعة أجزاء اتشالت من الأصول،
             // والشاشة بتفتح الكتاب من صفّه في الكتالوج، وبتقول «يتطلب استيراد المكتبة» لو الحزمة لسه مااستوردتش.
             // 2026-12-11: `usdg` اتشال من الكتالوج (ملفاته `data/asd/asd01..34.js` مش موجودة؛ الموجود `asd_index.js` فهرس).
