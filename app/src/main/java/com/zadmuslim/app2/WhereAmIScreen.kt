@@ -51,7 +51,7 @@ fun WhereAmIScreen() {
         item(key = "legend") {
             Row(
                 Modifier.fillMaxWidth()
-                    .padding(horizontal = dpx(ZadIdentity.space(5)), vertical = dpx(ZadIdentity.space(2))),
+                    .padding(horizontal = dpx(DesignTokens.WHERE_LEGEND_PAD_X_DP), vertical = dpx(ZadIdentity.space(2))),
                 horizontalArrangement = Arrangement.spacedBy(dpx(DesignTokens.SCREEN_MARGIN.toFloat())),
             ) {
                 Text(if (last in 1..total) "وقفت عند صفحة $last" else "لسه ما بدأتش", color = p.primary, fontSize = spx(DesignTokens.WHERE_TEXT_SP),
@@ -66,21 +66,21 @@ fun WhereAmIScreen() {
             Row(
                 Modifier.fillMaxWidth().padding(
                     horizontal = dpx(DesignTokens.SCREEN_MARGIN.toFloat()),
-                    vertical = dpx(ZadIdentity.space(1)),
+                    vertical = dpx(DesignTokens.WHERE_ROW_PAD_Y_DP),
                 ),
                 horizontalArrangement = Arrangement.spacedBy(dpx(ZadIdentity.space(1)))
             ) {
                 for (c in 0 until PER_ROW) {
                     val page = r * PER_ROW + c + 1
                     if (page > total) {
-                        Box(Modifier.weight(1f).heightIn(min = dpx(ZadIdentity.space(8))))
+                        Box(Modifier.weight(1f).heightIn(min = dpx(DesignTokens.WHERE_CELL_MIN_H_DP)))
                     } else {
                         val isLast = page == last
                         val isMark = marks.contains(page)
                         Box(
                             Modifier
                                 .weight(1f)
-                                .heightIn(min = dpx(ZadIdentity.space(8)))
+                                .heightIn(min = dpx(DesignTokens.WHERE_CELL_MIN_H_DP))
                                 .background(if (isLast) p.primary else p.raised, zadShape(d, 8))
                                 .border(dpx(DesignTokens.HAIRLINE_DP), if (isMark) p.primary else p.border, zadShape(d, 8))
                                 .zadClickable { Nav.go("mushaf", page) }

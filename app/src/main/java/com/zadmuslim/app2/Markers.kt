@@ -51,7 +51,7 @@ object Markers {
     /** قسم كامل: العنوان والمتن يعدّيا نفس التفكيك. */
     fun resolve(s: BookSection): BookSection =
         if (!s.title.contains("{{") && !s.text.contains("{{")) s
-        else BookSection(resolve(s.title), resolve(s.text))
+        else BookSection(resolve(s.title), resolve(s.text), s.notes, s.full?.let { resolve(it) })
 
     /** للبوابة والتست: كل وسم في نص، بعدّاده — بلا تفكيك. */
     fun markersIn(text: String): Map<String, Int> {

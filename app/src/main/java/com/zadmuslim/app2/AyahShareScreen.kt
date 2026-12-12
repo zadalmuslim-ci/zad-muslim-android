@@ -122,8 +122,8 @@ fun AyahShareScreen(surah: Int, ayah: Int, tag: String = "ayahshare") {
             V2Type(note, V2.Role.BODY, pal.inkMuted, tag = tag + "_note")
         }
 
-        Spacer(Modifier.height(dpx(ZadIdentity.space(4))))
-        Row(horizontalArrangement = Arrangement.spacedBy(dpx(ZadIdentity.space(4)))) {
+        Spacer(Modifier.height(dpx(DesignTokens.AYAH_SHARE_GAP_DP)))
+        Row(horizontalArrangement = Arrangement.spacedBy(dpx(DesignTokens.AYAH_SHARE_GAP_DP))) {
             ZadFilledButton(
                 onClick = {
                     val b = card

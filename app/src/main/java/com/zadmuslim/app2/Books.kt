@@ -46,7 +46,9 @@ object CutTitle {
     }
 }
 
-class BookSection(val title: String, val text: String) {
+class BookSection(val title: String, val text: String, val notes: Int = 0, val full: String? = null) {
+    /* 2026-12-12: [notes] عدد حواشي المحقق المقصوصة من [text]، و[full] النص قبل القصّ — الدوسة بترجّعه.
+       الأصفار والنل الافتراضية بتخلي كل مواضع الإنشاء القديمة زي ما هي. */
     /* 2026-12-11 (G107): العنوان الفاضي مش عيب، العيب إن السطر في القائمة يطلع فاضي —
        وكمان العنوان المقطوع مش عنوان. الاتنين بيرجعوا لأول سطر من المتن، والمتن بيفضل كامل. */
     val shownTitle: String = if (CutTitle.isCut(title)) "" else title

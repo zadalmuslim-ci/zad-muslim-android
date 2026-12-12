@@ -4098,8 +4098,7 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true,
-   "unavailable": true
+   "hidden": false
   },
   {
    "key": "oir_tabacina",
@@ -4112,8 +4111,7 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true,
-   "unavailable": true
+   "hidden": false
   },
   {
    "key": "mkht",
@@ -4487,6 +4485,118 @@
    "src": "oi",
    "ed": "2 مجلد",
    "aka": null,
+   "files": [],
+   "hidden": false
+  },
+  {
+   "key": "frq",
+   "cat": "lugha",
+   "name": "الفروق اللغوية",
+   "note": "ت ٣٩٥هـ — المؤلِّف من مسار المصدر؛ النص: OpenITI RELEASE (master) 0395AbuHilalCaskari.FuruqLughawiyya.JK006960-ara1",
+   "flag": "",
+   "lic": "UNVERIFIED",
+   "n": 1,
+   "idx": null,
+   "src": "oi",
+   "aka": [],
+   "files": [],
+   "hidden": false
+  },
+  {
+   "key": "khtb",
+   "cat": "adab",
+   "name": "الخطب والمواعظ",
+   "note": "ت ٢٢٤هـ — المؤلِّف من مسار المصدر؛ النص: OpenITI RELEASE (master) 0224QasimIbnSallam.KhutabWaMawaciz.Shamela0026510-ara1",
+   "flag": "",
+   "lic": "UNVERIFIED",
+   "n": 1,
+   "idx": null,
+   "src": "oi",
+   "aka": [],
+   "files": [],
+   "hidden": false
+  },
+  {
+   "key": "oiu",
+   "cat": "sira",
+   "name": "سيرة عمر بن عبد العزيز",
+   "note": "ت ٢١٤هـ — المؤلِّف من مسار المصدر؛ النص: OpenITI RELEASE (master) 0214IbnCabdHakamMisri.SiratCumarIbnCabdCaziz.JK001206-ara1",
+   "flag": "",
+   "lic": "UNVERIFIED",
+   "n": 1,
+   "idx": null,
+   "src": "oi",
+   "aka": [],
+   "files": [],
+   "hidden": false
+  },
+  {
+   "key": "ojz",
+   "cat": "sunna",
+   "name": "أحاديث الحجامة للبوصيري",
+   "note": "ت ٨٤٠هـ — المؤلِّف من مسار المصدر؛ النص: OpenITI RELEASE (master) 0840ShihabDinBusiri.Hijama.ShamAY0034314-ara1",
+   "flag": "",
+   "lic": "UNVERIFIED",
+   "n": 1,
+   "idx": null,
+   "src": "oi",
+   "aka": [],
+   "files": [],
+   "hidden": false
+  },
+  {
+   "key": "okc",
+   "cat": "tibb",
+   "name": "المنصوري في الطب",
+   "note": "ت ٣١٣هـ — المؤلِّف من مسار المصدر؛ النص: OpenITI RELEASE (master) 0313IbnZakariyyaRazi.MansuriFiTibb.ALCorpus00034-ara1",
+   "flag": "",
+   "lic": "UNVERIFIED",
+   "n": 1,
+   "idx": null,
+   "src": "oi",
+   "aka": [],
+   "files": [],
+   "hidden": false
+  },
+  {
+   "key": "oke",
+   "cat": "tibb",
+   "name": "الكليات في الطب",
+   "note": "ت ٥٩٥هـ — المؤلِّف من مسار المصدر؛ النص: OpenITI RELEASE (master) 0595IbnRushdHafid.KulliyyatFiTibb.ALCorpus00021-ara1",
+   "flag": "",
+   "lic": "UNVERIFIED",
+   "n": 1,
+   "idx": null,
+   "src": "oi",
+   "aka": [],
+   "files": [],
+   "hidden": false
+  },
+  {
+   "key": "okf",
+   "cat": "tibb",
+   "name": "أدب الطبيب للرهاوي",
+   "note": "ت ٣٠٠هـ — المؤلِّف من مسار المصدر؛ النص: OpenITI RELEASE (master) 0300IshaqRuhawi.AdabTabib.GRAR000078-ara1",
+   "flag": "",
+   "lic": "UNVERIFIED",
+   "n": 1,
+   "idx": null,
+   "src": "oi",
+   "aka": [],
+   "files": [],
+   "hidden": false
+  },
+  {
+   "key": "omr",
+   "cat": "adab",
+   "name": "كليلة ودمنة",
+   "note": "ت ١٣٩هـ — المؤلِّف من مسار المصدر؛ النص: OpenITI RELEASE (master) 0139IbnMuqaffac.KalilaWaDimna.Shamela0026537-ara1",
+   "flag": "",
+   "lic": "UNVERIFIED",
+   "n": 1,
+   "idx": null,
+   "src": "oi",
+   "aka": [],
    "files": [],
    "hidden": false
   }

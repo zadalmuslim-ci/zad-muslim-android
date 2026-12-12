@@ -216,6 +216,7 @@ object CorpusSearchIndex {
     /** بحث واحد. بيرجع `null` لو مفيش أي محرك جاهز لسه. */
     fun search(query: String, limit: Int = 40): SearchResult? {
         lastQueryFault = null
+        Footnotes.dropped = 0
         if (query.trim().length < 2) return null
         val ix = zsi
         if (ix != null) {
@@ -325,6 +326,9 @@ object CorpusSearchIndex {
             val text = ZsiBooks.lines(r.bookKey, r.ordinal)?.firstOrNull()
             val body = text ?: r.snippet
             val sn = Snippet.of(body, terms)
+            // 2026-12-12: نتيجة جوّه حاشية محقق مش نتيجة. الفهرس المشحون فيه الحواشي خلاص، فالفلترة
+            // وقت النتيجة، و**بتتعدّ**: المستخدم بيشوف «اتشال ٧ نتايج جوّه حواشي المحقق» مش ٤٣ كأنهم كل حاجة.
+            if (Footnotes.inNote(r.bookKey, ZsiBooks.volume(r.bookKey), r.ordinal, sn.ranges)) { Footnotes.dropped++; continue }
             val slot = Slot(bi, ZsiBooks.volume(r.bookKey), r.ordinal, r.bookKey, body)
             sl.add(slot)
             hits.add(

@@ -187,7 +187,8 @@ object Oi {
 
     /** الأقسام كما تُعرض: كل نص يعدّي تفكيك وسوم ويكي مصدر (Markers). */
     fun sections(book: OiBook, volId: Int): List<BookSection>? =
-        sectionsRaw(book, volId)?.map { Markers.resolve(it) }
+        // القصّ قبل resolve: resolve بيغيّر الطول، والإزاحات محسوبة على النص الخام.
+        sectionsRaw(book, volId)?.mapIndexed { i, s -> Markers.resolve(Footnotes.cut(book.key, volId, i, s)) }
 
     private fun sectionsRaw(book: OiBook, volId: Int): List<BookSection>? {
         val k = partKey(book, volId)
@@ -456,7 +457,15 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
             is OiView.Reader -> Column(Modifier.fillMaxSize()) {
                 ZadTextButton({ view = OiView.Sections(cur.cat, cur.books, cur.b, cur.v, secs(cur.b, cur.v.id)) }, Modifier.testTag("${tag}_back4")) { Text("الفصول") }
                 Text(cur.s.title.ifBlank { "${cur.b.name}، مقطع" }, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("${tag}_title"))
-                val paras = cur.s.text.split("\n")
+                // 2026-12-12: حواشي المحقق بتتقصّ من العرض، والعلامة بتقول إن فيه حواشي — **بالاسم بالحرف**
+                // («حواشي المحقق» مش «ملاحظات»)، والدوسة بترجّع النص الكامل. إخفاء ٤٣٪ في صمت = تضليل.
+                var showNotes by remember(cur.s) { mutableStateOf(false) }
+                if (cur.s.notes > 0) {
+                    ZadTextButton({ showNotes = !showNotes }, Modifier.testTag("${tag}_notes")) {
+                        Text(Footnotes.label(cur.b.key) + " (" + ar("${cur.s.notes}") + ")" + if (showNotes) " — إخفاء" else "")
+                    }
+                }
+                val paras = (if (showNotes) (cur.s.full ?: cur.s.text) else cur.s.text).split("\n")
                 // فهرس الجزء (من الفهرس المشحون أو ملف الكتاب المباشر) لأبواب خريطة الكتاب.
                 val chapterSecs = remember(cur.b, cur.v) { secs(cur.b, cur.v.id) }
                 BookReaderSurface(paras, bookKey = "oi:" + cur.b.key + ":" + cur.v.id + ":" + cur.s.title,

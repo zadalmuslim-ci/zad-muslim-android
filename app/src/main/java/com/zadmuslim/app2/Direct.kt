@@ -172,7 +172,8 @@ object Direct {
     /** Sections of one volume. */
     /** النص بيتعرض بعد تمرير ماركرات القالب عليه — الملف على القرص ما بيتغيّرش (Markers). */
     fun sections(b: OiBook, vol: BookVolume): List<BookSection>? =
-        sectionsRaw(b, vol)?.map { Markers.resolve(it) }
+        // القصّ قبل resolve (نفس سبب OiLib.sections).
+        sectionsRaw(b, vol)?.mapIndexed { i, s -> Markers.resolve(Footnotes.cut(b.key, vol.id, i, s)) }
 
     private fun sectionsRaw(b: OiBook, vol: BookVolume): List<BookSection>? {
         val files = b.files

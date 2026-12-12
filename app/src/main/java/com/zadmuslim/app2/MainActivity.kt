@@ -261,7 +261,7 @@ internal fun loadAll(ctx: android.content.Context): Int {
 internal fun startLoad(ctx: android.content.Context, force: Boolean = false) {
     if (!force && (running || Data.ready.value)) return
     running = true
-    val app: android.content.Context = ctx.app
+    val app: android.content.Context = ctx.applicationContext
     snap { Data.ready.value = false; Data.loadFailed.value = false }
     Thread {
         // ready means "the content is loaded", not "the loader was started": a load that threw used to leave

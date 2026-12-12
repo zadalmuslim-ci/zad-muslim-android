@@ -233,7 +233,8 @@ fun UnifiedSearchScreen() {
                         q.trim().length < 2 -> "اكتب حرفين على الأقل"
                         appFault != null -> "البحث مش شغال — تعذّر تنفيذ الاستعلام. جرّب تاني، ولو فضل كده افتح التطبيق من جديد."
                         searched && total == 0 -> "مفيش نتيجة في ${ar("${ZadIndex.labels().size}")} مصدر"
-                        searched -> "${ar("$total")} نتيجة في ${ar("${results.size}")} مصدر"
+                        searched -> "${ar("$total")} نتيجة في ${ar("${results.size}")} مصدر" +
+                            (if (Footnotes.dropped > 0) " · اتشال " + ar("${Footnotes.dropped}") + " نتيجة جوّه حواشي المحقق" else "")
                         else -> ""
                     },
                     color = p.inkMuted,

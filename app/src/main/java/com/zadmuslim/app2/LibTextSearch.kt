@@ -100,7 +100,9 @@ fun LibTextSearchPane(lib: OiLib, oiIndexJs: String, tag: String, state: LibSear
         )
         Text(
             (if (state.running) "جاري البحث… " else "") + ar(state.hits.size) + " نتيجة" +
-                (if (state.capped) " (السقف)" else ""),
+                (if (state.capped) " (السقف)" else "") +
+                // 2026-12-12: النتيجة اللي جوّه حاشية بتتشال **وبتتعدّ** — «٤٣ نتيجة» بعد شيل ٧ لازم تقول ٧.
+                (if (Footnotes.dropped > 0) " · اتشال " + ar("${Footnotes.dropped}") + " نتيجة جوّه حواشي المحقق" else ""),
             color = bar, fontSize = Type.caption,
             modifier = Modifier.padding(vertical = Pad.s4).testTag(tag + "_libsearch_state")
         )
