@@ -258,6 +258,11 @@ object ZadIcons {
         "feelings" -> R.drawable.ic_heart_96          // «إنت حاسس بإيه؟»
         "surahPages" -> R.drawable.quran              // صفحات السور — نفس عيلة القرآن
         "topicPage" -> R.drawable.sec_topics          // صفحة السورة/الموضوع
+        // 2026-12-12 (باقي الباك-لوج المسجّل): تلات شاشات `ScreenDef` في `Screens.kt` ومسجّلة،
+        // وناقصها الربط. أيقونات من العائلة المعنوية الموجودة — صفر ملف جديد.
+        "hifzHide" -> R.drawable.sec_hifz            // مصحف يتكيّف مع حفظك — عيلة الحفظ
+        "pdfReader" -> R.drawable.ic_book_96         // قارئ PDF — كتاب
+        "placeItem" -> R.drawable.sec_placedetail    // المدينة المنورة — نفس عيلة تفاصيل المكان
         "hajj" -> R.drawable.sec_hajj
         "hifz" -> R.drawable.sec_hifz
         "talqeen" -> R.drawable.sec_talqeen
