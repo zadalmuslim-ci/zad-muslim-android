@@ -80,6 +80,28 @@ object MotionSpec {
 
     /** اتجاه قلب المصحف: لقدام ولا لورا. */
     enum class Dir { FORWARD, BACKWARD }
+
+    /**
+     * أقصى عدد عناصر بتتحرّك في الدفعة الواحدة (2026-12-12). اللي بعدهم بيظهر ساكن.
+     * السبب: ٤٦ كارت بأنيميشن في نفس اللحظة = تقطيع على أي جهاز ضعيف.
+     */
+    const val ENTER_BATCH = 8
+
+    /** ترتيب الحركة لعنصر: رقمه جوه الدفعة، أو `-1` يعني **بلا حركة** (بره الدفعة). */
+    fun enterIndex(index: Int): Int = if (index in 0 until ENTER_BATCH) index else -1
+
+    /**
+     * «تقليل الحركة» من إعدادات النظام: `ANIMATOR_DURATION_SCALE == 0` (المطور/إمكانية الوصول).
+     * **دي مش اختيارية** — ناس كتير بتقفلها، والحركة عندهم بتبقى دوخة.
+     * الافتراضي عند الفشل `false` (حركة شغالة) لأن غياب القراءة مش دليل على إن المستخدم قفلها.
+     */
+    fun reduceMotion(context: android.content.Context): Boolean = Guard.safe("motion-reduce", false) {
+        android.provider.Settings.Global.getFloat(
+            context.contentResolver,
+            android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
+            1f,
+        ) == 0f
+    }
 }
 
 /**

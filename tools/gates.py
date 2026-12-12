@@ -1351,6 +1351,12 @@ def build(base):
                         if _f != "tools/OWNERS.tsv" and not _f.startswith("tools/")) + "\n")
     os.makedirs(os.path.join(base, "tools"), exist_ok=True)
     open(os.path.join(base, "tools", "OWNERS.tsv"), "w", encoding="utf-8").write(_own)
+    # G134: مرجع الأسماء في الشجرة المصنوعة — صف واحد متّفق، مش تعارض.
+    # 2026-12-12: البوابة كانت N/A «tools/WORK_NAMES.tsv مش موجود» على الشجرة المصنوعة،
+    # يعني إثبات إنها بتمسك ناقص. الـfixture بيزرع المرجع، والكاناري بيستبدله بصف CONFLICT.
+    _plant_file(base, "tools/WORK_NAMES.tsv",
+                "key\tname\tname_source\tvariant_source\tvariant\tstatus\tcontent\n"
+                "zz_fixture\tاسم الشجرة المصنوعة\toi_books\t—\t—\tsingle\tx\n")
     # 2026-12-11: مانيفست الشجرة بيتولّد آخر حاجة بعد كل الـfixtures
     _out = os.path.join(base, "tools", "TREE_MANIFEST.txt")
     os.makedirs(os.path.dirname(_out), exist_ok=True)
@@ -2772,20 +2778,35 @@ def G60(root):
         return False, "SelfCheckScreen.kt مش موجود — مفيش شاشة فحص شامل"
     if not gd:
         return False, "Guard.kt مش موجود — مفيش SelfCheck يتقاس عليه"
-    sc = rd(ss[0])
-    g = rd(gd[0])
-    points, missing = [], []
-    def pt(ok, name):
-        points.append(name)
-        if not ok: missing.append(name)
-    pt("testTag(\"run_check\")" in sc, "زرار الفحص")
-    pt("SelfCheck.run(30" in sc, "٣٠ دورة من الزرار")
-    pt("val r = SelfCheck.last" in sc, "الشاشة بتقرا آخر نتيجة")
-    pt("sc_cycles" in sc and "sc_numbers" in sc, "سطر الأرقام والدورات")
-    # الأرقام من الكائن: السطرين لازم فيهم `$r.` — نص ثابت زي «30 دورة» جوه العرض مش مسموح
-    pt(("${r.passedCycles}" in sc or "${r.cycles}" in sc) and ("${r.contentChecks}" in sc or "${r.contentFailed}" in sc), "الأرقام من النتيجة")
-    ok = not missing
-    return ok, "فحص شامل مربوط — نقاط=%d مربوطة=%d" % (len(points), len(points) - len(missing)) + (" · مكسور: " + " · ".join(missing) if missing else "")
+    # 2026-12-12: كانت بتقرا `ss[0]` بس. الكاناري بيزرع نسخة معطوبة في مسار تاني (`java/pkg`)،
+    # والـglob بيرجّع الاتنين مرتّبين بالمسار — فالبوابة كانت بتقرا النسخة النظيفة وتقول PASS
+    # على عطل مزروع (قاسها الـselftest: G60 فوتت). الحكم بقى **لكل ملف لوحده**: أي نسخة ناقصة
+    # نقطة = FAIL. الجمع بالنص كان غلط لأن العطل هنا **بيشيل** سطر، والجمع بيسيب السطر من
+    # النسخة التانية فيعدّي.
+    def _points(sc):
+        pts, miss = [], []
+
+        def pt(ok, name):
+            pts.append(name)
+            if not ok:
+                miss.append(name)
+
+        pt("testTag(\"run_check\")" in sc, "زرار الفحص")
+        pt("SelfCheck.run(30" in sc, "٣٠ دورة من الزرار")
+        pt("val r = SelfCheck.last" in sc, "الشاشة بتقرا آخر نتيجة")
+        pt("sc_cycles" in sc and "sc_numbers" in sc, "سطر الأرقام والدورات")
+        # الأرقام من الكائن: السطرين لازم فيهم `$r.` — نص ثابت زي «30 دورة» جوه العرض مش مسموح
+        pt(("${r.passedCycles}" in sc or "${r.cycles}" in sc)
+           and ("${r.contentChecks}" in sc or "${r.contentFailed}" in sc), "الأرقام من النتيجة")
+        return pts, miss
+
+    for _p in ss:
+        pts, miss = _points(rd(_p))
+        if miss:
+            return False, ("فحص شامل مربوط — نقاط=%d مربوطة=%d · مكسور في %s: %s"
+                           % (len(pts), len(pts) - len(miss), os.path.basename(os.path.dirname(_p)),
+                              " · ".join(miss)))
+    return True, "فحص شامل مربوط — نقاط=5 مربوطة=5 · نسخ مقيسة=%d" % len(ss)
 
 
 GATES.append(("G60", "«فحص شامل» ٣٠ دورة بأرقام مقيسة", G60))

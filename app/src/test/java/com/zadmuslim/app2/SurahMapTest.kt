@@ -1,0 +1,122 @@
+/*
+ * زاد المسلم — © 2026
+ * جميع الحقوق محفوظة لصاحب المشروع. الكود ده ملكه الشخصي، ومينسخش ولا يتوزع من غير إذنه.
+ */
+package com.zadmuslim.app2
+
+import android.provider.Settings
+import androidx.test.core.app.ApplicationProvider
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.io.File
+
+/**
+ * خريطة السورة — قواعد المالك الأربعة + الحركة. كل قاعدة ليها كاناري ببيانات بتخالفها،
+ * عشان التست ما يعدّيش وهو مش شايف حاجة.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [26, 28, 30, 33, 34])
+class SurahMapTest {
+
+    private fun json(blocks: String): String =
+        """{"surah":1,"name":"الفاتحة","ayah_count":7,"revelation":"مكية","blocks":[$blocks]}"""
+
+    private fun block(title: String?, topics: String): String =
+        """{"id":"b1","title":$title,"range":[1,7],"topics":[$topics]}"""
+
+    private fun topic(extra: String = "", range: String = "[5,7]", src: Int = 6): String =
+        """{"id":"t1","title":"الصبر","src_ayah":$src,"range":$range,"tafsir":{"book":"qurt","book_ar":"القرطبي","span":"1:5-7","text":"نص"}$extra}"""
+
+    /** القاعدة ١: `title = null` فاصل — مش عنوان أول موضوع. */
+    @Test fun nullBlockTitleStaysNullAndIsNotBorrowed() {
+        val m = SurahMap.parse(json(block("null", topic())))
+        assertNull("البلوك اللي عنوانه null لازم يفضل null", m.blocks[0].title)
+        // كاناري: لو الشاشة استعارت عنوان أول موضوع، العنوان ده هيكون مش null.
+        assertEquals("الصبر", m.blocks[0].topics[0].title)
+        assertTrue("العنوان مش هو عنوان الموضوع", m.blocks[0].title != m.blocks[0].topics[0].title)
+    }
+
+    /** القاعدة ٢: `sunnah` غايب أو `ref` فاضي = السطر مش موجود. */
+    @Test fun blankSunnahRefMeansNoLine() {
+        val absent = SurahMap.parse(json(block("\"محور\"", topic()))).blocks[0].topics[0]
+        assertNull("sunnah غايب = مفيش سطر", absent.sunnahRef)
+
+        val blank = SurahMap.parse(
+            json(block("\"محور\"", topic(""","sunnah":{"book":"bukhari","book_ar":"صحيح البخاري","ref":""}"""))),
+        ).blocks[0].topics[0]
+        assertNull("ref فاضي = مفيش سطر، مش سطر فاضي", blank.sunnahRef)
+
+        val real = SurahMap.parse(
+            json(block("\"محور\"", topic(""","sunnah":{"book":"bukhari","book_ar":"صحيح البخاري","ref":"حديث 4344"}"""))),
+        ).blocks[0].topics[0]
+        assertEquals("ref موجود = السطر بيتعرض", "حديث 4344", real.sunnahRef)
+    }
+
+    /** القاعدة ٤: مفتاح الدوسة `src_ayah`، مش `range[0]`. */
+    @Test fun tapKeyIsSrcAyahNotTheRangeStart() {
+        val t = SurahMap.parse(json(block("\"محور\"", topic(range = "[5,7]", src = 6)))).blocks[0].topics[0]
+        assertEquals(6, t.srcAyah)
+        assertEquals(5, t.from)
+        // كاناري: لو الشاشة استخدمت `range[0]` الدوسة كانت هتفتح ٥ بدل ٦.
+        assertTrue("src_ayah لازم يختلف عن range[0] في العيّنة دي", t.srcAyah != t.from)
+    }
+
+    /** الملفات المشحونة بتتقرا: العدد والنطاق، مش «اتفتح من غير خطأ». */
+    @Test fun shippedMapsParseWithExpectedCounts() {
+        val s1 = SurahMap.parse(File("src/main/assets/surah_maps/surah_map_001.json").readText())
+        assertEquals(1, s1.number)
+        assertEquals("الفاتحة", s1.name)
+        assertEquals(7, s1.ayahCount)
+        assertEquals(1, s1.blocks.size)
+        assertEquals(2, s1.blocks.sumOf { it.topics.size })
+        assertTrue("سورة الفاتحة لازم يكون فيها محاور", s1.blocks.isNotEmpty())
+        for (b in s1.blocks) for (t in b.topics) assertTrue("آية خارج السورة: ${t.srcAyah}", t.srcAyah in 1..7)
+
+        val s2 = SurahMap.parse(File("src/main/assets/surah_maps/surah_map_002.json").readText())
+        assertEquals(2, s2.number)
+        assertEquals(286, s2.ayahCount)
+        assertEquals(10, s2.blocks.size)
+        assertEquals(46, s2.blocks.sumOf { it.topics.size })
+        for (b in s2.blocks) for (t in b.topics) assertTrue("آية خارج السورة: ${t.srcAyah}", t.srcAyah in 1..286)
+    }
+
+    /** كل الـ١١٤ سورة ليها خريطة، والمنطق بيفضل: اللي بلا خريطة **مالهاش زرار**. */
+    @Test fun everySurahHasAMapAndOutOfRangeHasNone() {
+        for (n in 1..114) assertTrue("سورة $n بلا خريطة", SurahMap.has(n))
+        assertFalse("٠ مش سورة", SurahMap.has(0))
+        assertFalse("١١٥ مش سورة", SurahMap.has(115))
+        assertNull(SurahMap.load(115))
+        // الملفات نفسها: ١١٤ ملفًا، وكل واحد اسمه رقم سورته.
+        val files = File("src/main/assets/surah_maps").listFiles { f -> f.name.endsWith(".json") }!!
+        assertEquals(114, files.size)
+    }
+
+    /** الحركة بتتخطى لما النظام يطلب تقليل الحركة — دي مش اختيارية. */
+    @Test fun motionIsSkippedWhenTheSystemAsksForReducedMotion() {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val cr = ctx.contentResolver
+        try {
+            Settings.Global.putFloat(cr, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
+            assertTrue("ANIMATOR_DURATION_SCALE = 0 لازم يوقف الحركة", MotionSpec.reduceMotion(ctx))
+            Settings.Global.putFloat(cr, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
+            assertFalse("الحركة شغالة في الوضع العادي", MotionSpec.reduceMotion(ctx))
+        } finally {
+            Settings.Global.putFloat(cr, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
+        }
+    }
+
+    /** الدفعة: ٨ عناصر بتتحرّك، والباقي بيظهر ساكن (مش متأخر). */
+    @Test fun onlyTheFirstBatchAnimates() {
+        assertEquals(8, MotionSpec.ENTER_BATCH)
+        assertEquals(0, MotionSpec.enterIndex(0))
+        assertEquals(7, MotionSpec.enterIndex(7))
+        assertEquals(-1, MotionSpec.enterIndex(8))
+        assertEquals(-1, MotionSpec.enterIndex(45))
+    }
+}

@@ -160,6 +160,9 @@ object Registry {
             ScreenDef("bookmarks", "علاماتي في المصحف", { need("سورة", d.quran.size) }) { Bookmarks() },
             ScreenDef("surah", "سورة", { need("سورة", d.quran.size) }) { SurahScreen() },
             ScreenDef("mushaf", "المصحف بالصفحات", { need("صفحة", d.pages.size) }) { MushafScreen() },
+            // خريطة السورة (2026-12-12): شاشة من بيانات، مدخلها `Nav.arg` = رقم السورة.
+            // البروب من المحاور المحمّلة فعلًا، فالـgate بيشوف رقم مش نص ثابت.
+            ScreenDef("surahmap", "خريطة السورة", { need("محور", SurahMap.load(Nav.arg)?.blocks?.size ?: 0) }) { SurahMapScreen(Nav.arg) },
             ScreenDef("selfcheck", "فحص شامل", { need("سورة", d.quran.size) }) { ZadGlassPage { SelfCheckScreen() } },
             ScreenDef("sources", "المراجع والمصادر", { RefTexts.OPENITI.substringBefore(":") }) { ZadGlassPage { ReferencesScreen() } },
             ScreenDef("dedication", "الإهداء", { need("إهداء", Dedication.LINE.length) }) { ZadGlassPage { DedicationScreen() } },

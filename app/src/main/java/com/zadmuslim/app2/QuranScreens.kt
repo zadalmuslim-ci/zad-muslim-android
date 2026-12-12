@@ -102,6 +102,10 @@ fun SurahScreen() {
                     ) {
                         ZadTextButton({ toast = Store.addBookmark(n) }, Modifier.testTag("bm_btn")) { Text("حفظ علامة") }
                         ZadTextButton({ Nav.go("mushaf", Mushaf.pageOfAyah(Data.quran, Data.pages, n, 1)) }, Modifier.testTag("to_mushaf")) { Text("صفحة المصحف") }
+                        // قرار المالك: الزرار بيختفي في السور اللي معندهاش خريطة — «زرار بيقول مفيش أسوأ من زرار مش موجود».
+                        if (SurahMap.has(n)) {
+                            ZadTextButton({ Nav.go("surahmap", n) }, Modifier.testTag("to_surahmap")) { Text("خريطة السورة") }
+                        }
                     }
                     if (toast.isNotEmpty()) {
                         ZadType(toast, ZadIdentity.Role.CAPTION, d, p.inkMuted, tag = "toast")
