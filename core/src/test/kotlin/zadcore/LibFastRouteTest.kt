@@ -36,11 +36,44 @@ class LibFastRouteTest {
         assertTrue("مفيش بديل لما الفهرس شغّال", r.fallback == null)
     }
 
+    /** 2026-12-12: الصفوف كانت بتتحسب وتترمي — الـOut كان بيرجّع قايمة فاضية في مسار الفهرس. */
+    @Test fun theIndexPathHandsBackTheRowsItFound() {
+        val dir = createTempDir()
+        val r = LibFastRoute.search(index(dir), "عبد الله بن يزيد مولى", 5, ::resolve) { "FALLBACK" }
+        assertTrue("مسار الفهرس لازم يرجّع صفوف مش قايمة فاضية", r.rows.isNotEmpty())
+        assertTrue(r.rows.any { it.bookKey == "olr5" && it.ordinal == 32 })
+    }
+
     @Test fun aMissingIndexFallsBackInsteadOfReturningNothing() {
         val r = LibFastRoute.search(null, "عبد الله بن يزيد", 5, ::resolve) { "FALLBACK" }
         assertEquals("scan", r.source)
         assertEquals("no-index", r.why)
         assertEquals("FALLBACK", r.fallback)
+    }
+
+    /**
+     * البديل لما الفهرس يرجّع أقل من ٣: لازم يتنادى فعلًا، والصفوف اللي الفهرس لاقاها تفضل معاه —
+     * مش نرميها ومش نعرض قايمة ناقصة من غير ما نقول.
+     */
+    @Test fun aThinIndexResultPullsInTheFallbackAndKeepsItsRows() {
+        val dir = createTempDir()
+        var called = 0
+        val r = LibFastRoute.search(index(dir), "عبد الله بن يزيد مولى", 5, ::resolve, thin = 3) { called++; "FALLBACK" }
+        assertEquals("index+scan", r.source)
+        assertTrue("السبب لازم يقول إن النتايج قليلة: " + r.why, r.why.startsWith("thin:"))
+        assertTrue("النتايج أقل من ٣ في التست ده", r.rows.size < 3)
+        assertEquals("البديل لازم يتنادى مرة واحدة", 1, called)
+        assertTrue("صفوف الفهرس تفضل موجودة", r.rows.isNotEmpty())
+        assertEquals("FALLBACK", r.fallback)
+    }
+
+    @Test fun aFatIndexResultDoesNotTouchTheFallback() {
+        val dir = createTempDir()
+        var called = 0
+        val r = LibFastRoute.search(index(dir), "عبد الله بن يزيد مولى", 5, ::resolve, thin = 1) { called++; "FALLBACK" }
+        assertEquals("index", r.source)
+        assertEquals("البديل ما يتنداش والفهرس كفاية", 0, called)
+        assertTrue(r.fallback == null)
     }
 
     @Test fun aQueryWithNoHitsFallsBackInsteadOfAnEmptyScreen() {

@@ -4,25 +4,31 @@ package com.zadmuslim.app2
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import zadcore.LibFastRoute
+import zadcore.SearchIndex
 import zadcore.search.ArabicNorm
 import zadcore.search.CorpusIndex
 import zadcore.search.CorpusSearch
 import zadcore.search.IndexBuilder
 import zadcore.search.Paragraphs
+import zadcore.search.SearchHit
 import zadcore.search.SearchResult
+import zadcore.search.Snippet
 
 /**
- * فهرس البحث في كوربس المكتبة (٣١٦ كتابًا) — البناء والاستعلام.
+ * فهرس البحث في كوربس المكتبة — البناء والاستعلام.
  *
- * الفهرس بيتبني **من الحزمة نفسها** (مدخلات `data/oi_lz` في الحزمة عبر [zpk.ZpkReader] جوّه [BookPack])، مش من نسخة
- * تانية من النص: نفس الملف اللي القارئ بيفتحه، فالنتيجة بتشاور على فقرة موجودة فعلًا.
+ * **المسار الحقيقي (١٢ ديسمبر ٢٠٢٦): الفهرس المشحون أولًا، والمحرك اللي بيبني فهرسه على الجهاز بديل.**
+ * الترتيب والقرار في [LibFastRoute] — نفس الدالة اللي بتتست على الـJVM — مش في الشاشة. المصدر اللي
+ * اشتغل بيتسجل في [source]، وسبب البديل في [lastWhy]، والاتنين بيتعرضوا للمستخدم في [statusLine]
+ * وبيتكتبوا في سجل الأخطاء: مفيش مسار خفي.
  *
- * ثلاث حقائق مبنية هنا، وكلها مقيسة مش موعودة:
- *  ١. **الذاكرة محدودة**: سقف [BUDGET] (ربع كومة التطبيق) — الباني بيقف عنده و[Cov.capped] بيبقى true،
- *     والشاشة بتقول كام كتاب اتفهرس. الفهرس اللي ما بيخلصش أحسن من تطبيق بيتقفل.
- *  ٢. **مفيش نص محفوظ**: الفهرس بيحفظ مكان الفقرة بس (كتاب/جزء/فصل/سطر/بداية/طول)، والمقتطف بيتقرأ
- *     من الحزمة وقت العرض عبر [textOf] بذاكرة صغيرة لآخر الأجزاء المقروءة.
- *  ٣. **البناء على خيط خلفي مرة واحدة**: الشاشة بتقرأ الحالة ([state]) وتترسم، والبناء بيكمّل لوحده.
+ * المسار المشحون: [ZsiIndex] بيفتح `oi_search.idx` **مرة واحدة** من `filesDir` (بيفك ضغط الأصل أول مرة بس)،
+ * و[ZsiBooks] بيحوّل مفتاح الفهرس (`olr5`) + رقم القسم لكتاب المكتبة وجزئه ونصه. النتيجة بتتحوّل لشكل
+ * [SearchHit] اللي الشاشة بترسمه، فالشاشة ما اتغيرتش ولا سطر — لكن اللي بيرتّب النتايج بقى الفهرس.
+ *
+ * البديل (لما الأصل مش مشحون أو تالف): نفس المحرك القديم — فهرس في الذاكرة بسقف [BUDGET]، بيتبني على
+ * خيط خلفي مرة واحدة، ونفس عيوبه المعروفة (top-3 ٨/٣٩ على gold الـ٣٩ مقابل ٣٢/٣٩ للفهرس).
  */
 object CorpusSearchIndex {
 
@@ -34,38 +40,135 @@ object CorpusSearchIndex {
         class Failed(val reason: String) : State()
     }
 
-    /** سقف ذاكرة الفهرس: ثلث كومة الجهاز، بين ٣٢ و١٦٠ ميجا. الفهرس ما بياخدش التطبيق معاه. */
+    /** سقف ذاكرة الفهرس البديل: ثلث كومة الجهاز، بين ٣٢ و١٦٠ ميجا. */
     val BUDGET: Long = (Runtime.getRuntime().maxMemory() / 3).coerceIn(32L shl 20, 160L shl 20)
 
     var state: State by mutableStateOf(State.Idle)
         private set
 
+    /** أقل عدد نتايج من فهرس العناوين قبل ما نضمّ البحث الشامل — قرار الأب ١٢ ديسمبر. */
+    const val THIN = 0
+
+    /** `index` = الفهرس المشحون · `index+scan` = ضمّينا الشامل · `scan` = المحرك البديل بس. */
+    @Volatile var source: String = "scan"
+        private set
+
+    /** ليه رحنا للبديل — للّوج وللشاشة، مش رقم مخفي. */
+    @Volatile var lastWhy: String = ""
+        private set
+
+    /** وقت فتح الفهرس المشحون بالمللي (مرة واحدة). */
+    @Volatile var openMs: Long = 0
+        private set
+
     @Volatile private var index: CorpusIndex? = null
     @Volatile private var searcher: CorpusSearch? = null
+    @Volatile private var zsi: SearchIndex? = null
     @Volatile private var books: List<OiBook> = emptyList()
     @Volatile private var oiIndexJs: String = ""
     @Volatile private var started = false
+    @Volatile private var libRef: OiLib? = null
+    @Volatile private var scanStarted = false
 
-    /** آخر الأجزاء اللي اتقرأت للمقتطفات: ٦ أجزاء كفاية لعرض نتيجة واحدة، وبتمنع إعادة فك ضغط لكل نتيجة. */
+    /** صف نتيجة واحدة من المسار المشحون — بيتخزن عشان «افتح الموضع» يقرا نفس النص اللي المقتطف منه. */
+    private class Slot(val book: Int, val volume: Int, val ordinal: Int, val key: String, val text: String)
+
+    @Volatile private var slots: List<Slot> = emptyList()
+    @Volatile private var slotNames: List<String> = emptyList()
+    @Volatile private var slotKeys: List<String> = emptyList()
+
+    /** آخر الأجزاء اللي اتقرأت للمقتطفات: ٦ أجزاء كفاية لعرض نتيجة واحدة. */
     private val sectionCache = object : LinkedHashMap<Long, List<BookSection>>(8, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Long, List<BookSection>>) = size > 6
     }
 
-    /** بيبدأ البناء مرة واحدة، وبيرجع فورًا. [lib] و[oiIndexJs] من شاشة المكتبة. */
+    /** بيبدأ مرة واحدة، وبيرجع فورًا. [lib] و[oiIndexJs] من شاشة المكتبة. */
     fun ensure(lib: OiLib?, oiIndexJs: String) {
         if (started) return
         synchronized(this) {
             if (started) return
             started = true
-            if (lib == null) { state = State.Failed("فهرس المكتبة مش متاح"); return }
-            books = lib.books
+            if (lib != null) { books = lib.books; libRef = lib }
             this.oiIndexJs = oiIndexJs
-            Thread({ build(lib) }, "corpus-index").also { it.isDaemon = true; it.priority = Thread.MIN_PRIORITY }.start()
+            Thread({ boot(lib, oiIndexJs) }, "corpus-index").also { it.isDaemon = true; it.priority = Thread.MIN_PRIORITY }.start()
         }
     }
 
-    /** البناء الفعلي. أي خطأ بيوقف الفهرس بحالة مقروءة، مش بيوقع الشاشة. */
-    private fun build(lib: OiLib) {
+    /** الفهرس المشحون لو موجود، وإلا الفهرس البديل. أي خطأ بيوقف بحالة مقروءة، مش بيوقع الشاشة. */
+    private fun boot(lib: OiLib?, js: String) {
+        val opened = try { ZsiIndex.open() } catch (e: Throwable) {
+            ErrLog.log("corpus.open", e.javaClass.simpleName + ": " + (e.message ?: ""))
+            null
+        }
+        if (opened != null) {
+            zsi = opened.index
+            openMs = opened.ms
+            source = "index"
+            lastWhy = ""
+            try { ZsiBooks.ensure(lib, js) } catch (e: Throwable) { ErrLog.log("corpus.books", e.javaClass.simpleName) }
+            val ix = opened.index
+            // حارس الانحراف: فهرس مبني على مجموعة محتوى غير اللي جدول المفاتيح بيتكلم عنها
+            // (المجموعة اتغيرت والفهرس القديم فضل في الأصول) ⇒ البديل، والسبب متسجل.
+            // كل مفتاح في الفهرس لازم الحزمة تكون شايفاه. مفتاح في الفهرس مش في الحزمة = وعد بنتيجة
+            // ما تتفتحش. بنرفض الفهرس بصوت عالي (لوج + lastWhy للمستخدم) بدل ما نسكته.
+            var noFile = 0
+            for (b in 0 until ix.bookCount()) {
+                val k = try { ix.bookKeyAt(b) } catch (e: Throwable) { "" }
+                if (k.isEmpty()) continue
+                if (!ZsiBooks.hasFile(k)) {
+                    noFile++
+                    if (noFile <= 5) ErrLog.log("corpus.key", "index key not in pack: " + k)
+                }
+            }
+            // ومفتاح ملفه موجود ومش في الكتالوج = وعد بنتيجة المستخدم ما يقدرش يفتحها من المكتبة.
+            var noCat = 0
+            for (b in 0 until ix.bookCount()) {
+                val k = try { ix.bookKeyAt(b) } catch (e: Throwable) { "" }
+                if (k.isEmpty()) continue
+                if (!ZsiBooks.inCatalogue(k)) {
+                    noCat++
+                    if (noCat <= 5) ErrLog.log("corpus.key", "index key not in catalogue: " + k)
+                }
+            }
+            if (noCat > 0) {
+                ErrLog.log("corpus.mismatch", "index keys not openable from catalogue = " + noCat)
+                zsi = null
+                lastWhy = "index-key-not-in-catalogue:" + noCat
+                source = "scan"
+                try { ix.close() } catch (e: Throwable) { }
+                build(lib)
+                return
+            }
+            if (noFile > 0) {
+                ErrLog.log("corpus.mismatch", "index keys with no file in pack = " + noFile)
+                zsi = null
+                lastWhy = "index-key-not-in-pack:" + noFile
+                source = "scan"
+                try { ix.close() } catch (e: Throwable) { }
+                build(lib)
+                return
+            }
+            val want = try { ZsiBooks.tableKeyCount() } catch (e: Throwable) { 0 }
+            if (want > 0 && ix.bookCount() != want) {
+                ErrLog.log("corpus.mismatch", "index books=" + ix.bookCount() + " table keys=" + want)
+                zsi = null
+                lastWhy = "index-mismatch:" + ix.bookCount() + "/" + want
+                source = "scan"
+                try { ix.close() } catch (e: Throwable) { }
+                build(lib)
+                return
+            }
+            state = State.Ready(ix.docCount, ix.termCount, opened.bytes, ix.bookCount(), lib?.books?.size ?: 0, false)
+            return
+        }
+        lastWhy = "no-shipped-index"
+        source = "scan"
+        build(lib)
+    }
+
+    /** البديل: بناء فهرس في الذاكرة من الحزمة (المسار القديم زي ما هو). */
+    private fun build(lib: OiLib?) {
+        if (lib == null) { state = State.Failed("فهرس المكتبة مش متاح"); return }
         try {
             val builder = IndexBuilder(BUDGET)
             val total = lib.books.size
@@ -110,20 +213,134 @@ object CorpusSearchIndex {
         }
     }
 
-    /** بحث واحد على الفهرس. بيرجع `null` لو الفهرس لسه ما اتبناش. */
+    /** بحث واحد. بيرجع `null` لو مفيش أي محرك جاهز لسه. */
     fun search(query: String, limit: Int = 40): SearchResult? {
         lastQueryFault = null
-        val s = searcher ?: return null
         if (query.trim().length < 2) return null
+        val ix = zsi
+        if (ix != null) {
+            val t0 = System.nanoTime()
+            val out = try {
+                // الفهرس أولًا، والبديل بيتنادى جوّه [LibFastRoute] **بس لما الفهرس يرجّع صفر**
+                // (أو يفشل) — القياس على ٤٥ سؤال أثبت إن البديل ما بيضيفش ولا سؤال بينما بيضيف ٦ مللي
+                // للوسيط، فاتشال من مسار «نتايج قليلة» وساب شبكة أمان للشاشة الفاضية بس.
+                LibFastRoute.search(ix, query, limit, ZsiBooks::doc, THIN) { scanQuery(query, limit) }
+            } catch (e: Throwable) {
+                ErrLog.log("search.index", "query failed: " + e.javaClass.simpleName + " — " + e.message)
+                lastQueryFault = e.javaClass.simpleName + (e.message?.let { ": " + it.take(120) } ?: "")
+                null
+            } ?: return null
+            val ms = (System.nanoTime() - t0) / 1_000_000
+            val fb = out.fallback as? SearchResult
+            when (out.source) {
+                "index" -> { source = "index"; lastWhy = ""; return fromRows(query, out.rows, ms) }
+                "index+scan" -> {
+                    val base = fromRows(query, out.rows, ms)
+                    if (fb != null && fb.hits.isNotEmpty()) {
+                        source = "index+scan"
+                        lastWhy = out.why
+                        return merge(base, fb, limit)
+                    }
+                    startScan()
+                    source = "index"
+                    lastWhy = out.why
+                    return base
+                }
+                else -> {
+                    // الفهرس رجّع صفر أو فشل: البديل لو مبني، وإلا بنبدأ نبنيه ونقول الحقيقة.
+                    source = "scan"
+                    lastWhy = out.why
+                    if (fb != null) return fb
+                    startScan()
+                    val terms = ArabicNorm.terms(query)
+                    return SearchResult(0, emptyList(), false, terms, emptyList(), ms, false)
+                }
+            }
+        }
+        val s = searcher ?: return null
         return try {
             val r = s.search(query, limit) { doc -> textOf(doc) }
             lastQueryFault = null
+            source = "scan"
             r
         } catch (e: Throwable) {
             ErrLog.log("search.run", "query failed: " + e.javaClass.simpleName + " — " + e.message)
             lastQueryFault = e.javaClass.simpleName + (e.message?.let { ": " + it.take(120) } ?: "")
             null
         }
+    }
+
+    /** بحث في المحرك البديل لو مبني خلاص؛ `null` لو لسه. */
+    private fun scanQuery(query: String, limit: Int): SearchResult? {
+        val s = searcher ?: return null
+        return try { s.search(query, limit) { doc -> textOf(doc) } } catch (e: Throwable) { null }
+    }
+
+    /** يبني البديل في الخلفية مرة واحدة — بيتنادى بس لما فهرس العناوين يرجّع أقل من [THIN]. */
+    private fun startScan() {
+        val l = libRef ?: return
+        synchronized(this) {
+            if (scanStarted) return
+            scanStarted = true
+        }
+        Thread({ build(l) }, "corpus-scan").also { it.isDaemon = true; it.priority = Thread.MIN_PRIORITY }.start()
+    }
+
+    /**
+     * ضمّ نتايج الشامل بعد نتايج الفهرس، بلا تكرار. أرقام كتب الشامل بتتزح لقايمة أسماء منفصلة
+     * عشان [bookName] ما تخلطش اسم كتاب الفهرس باسم كتاب الشامل.
+     */
+    private fun merge(base: SearchResult, extra: SearchResult, limit: Int): SearchResult {
+        val names = ArrayList<String>(slotNames)
+        val keys = ArrayList<String>(slotKeys)
+        val seen = HashSet<String>(base.hits.size * 2)
+        for (h in base.hits) seen.add(bookName(h.book) + "|" + h.volume + "|" + h.section)
+        val out = ArrayList<SearchHit>(base.hits)
+        for (h in extra.hits) {
+            if (out.size >= limit) break
+            val nm = books.getOrNull(h.book)?.name ?: "كتاب"
+            val kk = books.getOrNull(h.book)?.key ?: ""
+            if (!seen.add(nm + "|" + h.volume + "|" + h.section)) continue
+            var bi = names.indexOf(nm)
+            if (bi < 0) { names.add(nm); keys.add(kk); bi = names.size - 1 }
+            out.add(
+                SearchHit(h.doc, h.score, bi, h.volume, h.section, h.line, h.start, h.end, h.words, h.matched, h.snippet, h.ranges)
+            )
+        }
+        slotNames = names
+        slotKeys = keys
+        return SearchResult(out.size, out, base.partial || extra.partial, base.terms, extra.missing, base.ms + extra.ms, base.indexCapped || extra.indexCapped)
+    }
+
+    /** صفوف الفهرس المشحون → نفس شكل النتيجة اللي الشاشة بترسمه. */
+    private fun fromRows(query: String, rows: List<zadcore.LibFastRows.Row>, ms: Long): SearchResult {
+        val terms = ArabicNorm.terms(query)
+        val names = ArrayList<String>(4)
+        val keys = ArrayList<String>(4)
+        val sl = ArrayList<Slot>(rows.size)
+        val hits = ArrayList<SearchHit>(rows.size)
+        for (r in rows) {
+            var bi = keys.indexOf(r.bookKey)
+            if (bi < 0) { keys.add(r.bookKey); names.add(ZsiBooks.name(r.bookKey)); bi = keys.size - 1 }
+            val text = ZsiBooks.lines(r.bookKey, r.ordinal)?.firstOrNull()
+            val body = text ?: r.snippet
+            val sn = Snippet.of(body, terms)
+            val slot = Slot(bi, ZsiBooks.volume(r.bookKey), r.ordinal, r.bookKey, body)
+            sl.add(slot)
+            hits.add(
+                SearchHit(
+                    // line = رقم القسم: الكارت بيقول «الفقرة ٣٣» بدل «الفقرة ١» في كل نتيجة.
+                    // شاشة الموضع بتعمل coerce على طول السطور، فمفيش قراءة بره المدى.
+                    sl.size - 1, r.score, bi, slot.volume, r.ordinal, r.ordinal,
+                    0, body.length, 0, r.matched, sn.text, sn.ranges,
+                )
+            )
+        }
+        slots = sl
+        slotNames = names
+        slotKeys = keys
+        val partial = hits.isNotEmpty() && hits.any { it.matched < terms.size }
+        return SearchResult(hits.size, hits, partial, terms, emptyList(), ms, false)
     }
 
     /**
@@ -133,7 +350,7 @@ object CorpusSearchIndex {
     @Volatile var lastQueryFault: String? = null
         private set
 
-    /** الحالة اللي الشاشة بتعرضها من (فشل الاستعلام، عدد النتايج). مفصولة عن Compose عشان تتقاس بتست. */
+    /** الحالة اللي الشاشة بتعرضها من (فشل الاستعلام، عدد النتايج). */
     enum class QueryState { BROKEN, IDLE, EMPTY, HITS }
 
     fun queryState(fault: String?, total: Int?): QueryState = when {
@@ -143,31 +360,34 @@ object CorpusSearchIndex {
         else -> QueryState.HITS
     }
 
-    /** اسم الكتاب لرقم الفقرة (رقم الفهرس جوه [books] اللي اتبنى عليه). */
-    fun bookName(book: Int): String = books.getOrNull(book)?.name ?: "كتاب"
+    /** اسم الكتاب لرقم الفقرة: من الفهرس المشحون لو الصف منه، وإلا من فهرس الجهاز. */
+    fun bookName(book: Int): String =
+        slotNames.getOrNull(book) ?: books.getOrNull(book)?.name ?: "كتاب"
 
-    fun bookKey(book: Int): String = books.getOrNull(book)?.key ?: ""
+    fun bookKey(book: Int): String =
+        slotKeys.getOrNull(book) ?: books.getOrNull(book)?.key ?: ""
 
-    /**
-     * نص الفقرة الأصلية (بتشكيلها) لرقم الفقرة في الفهرس. بيتقرأ من الحزمة وقت الحاجة، وبذاكرة ٦ أجزاء.
-     * `null` لو الجزء ما اتقراش (حزمة مش مستوردة) — النتيجة بتتخطى بدل ما تعرض نص مقطوع.
-     */
+    /** نص القسم اللي الصف ده جاي منه — نفس النص اللي المقتطف اتاخد منه. */
     fun textOf(doc: Int): CharSequence? {
+        val s = slots.getOrNull(doc)
+        if (s != null) return s.text
         val idx = index ?: return null
-        val s = sectionAt(doc) ?: return null
+        val sec = sectionAt(doc) ?: return null
         val a = idx.start(doc)
         val b = a + idx.length(doc)
-        if (a < 0 || b > s.text.length || b <= a) return null
-        return s.text.substring(a, b)
+        if (a < 0 || b > sec.text.length || b <= a) return null
+        return sec.text.substring(a, b)
     }
 
-    /** فقرات الفصل (سطوره زي ما القارئ بيعرضها) لرقم فقرة في الفهرس — لعرض الموضع في سياقه. */
+    /** فقرات الفصل (سطوره زي ما القارئ بيعرضها) — لعرض الموضع في سياقه. */
     fun sectionLines(doc: Int): List<String>? {
+        val s = slots.getOrNull(doc)
+        if (s != null) return ZsiBooks.lines(s.key, s.ordinal)
         val sec = sectionAt(doc) ?: return null
         return sec.text.split("\n")
     }
 
-    /** الفصل اللي فيه الفقرة، من الحزمة (بذاكرة ٦ أجزاء). */
+    /** الفصل اللي فيه الفقرة، من الحزمة (بذاكرة ٦ أجزاء) — للمسار البديل. */
     private fun sectionAt(doc: Int): BookSection? {
         val idx = index ?: return null
         val book = idx.book(doc)
@@ -184,15 +404,21 @@ object CorpusSearchIndex {
         return secs.getOrNull(idx.section(doc))
     }
 
-    /** سطر الحالة اللي الشاشة بتطبعه: أرقام مقيسة من البناء، مش وعود. */
+    /** سطر الحالة اللي الشاشة بتطبعه: أرقام مقيسة من البناء/الفتح، ومصدر النتايج، مش وعود. */
     fun statusLine(): String = when (val s = state) {
         is State.Idle -> "الفهرس لسه ما اتبناش"
         is State.Building -> "بجهّز فهرس الكتب: ${ar(s.books)}/${ar(s.total)} كتابًا · ${ar(s.paragraphs)} فقرة"
         is State.Ready -> {
-            val mb = (s.bytes / 1048576.0)
-            val mem = "%.0f".format(java.util.Locale.US, mb)
-            "الفهرس: ${ar(s.books)}/${ar(s.total)} كتابًا · ${ar(s.paragraphs)} فقرة · ${ar(s.terms)} كلمة · ${ar(mem)} م.ب" +
-                if (s.capped) " (وقف عند سقف الذاكرة)" else ""
+            val mb = "%.0f".format(java.util.Locale.US, s.bytes / 1048576.0)
+            if (source == "index+scan") {
+                "الفهرس المشحون + البحث الشامل: ${ar(s.books)} كتابًا · ${ar(s.paragraphs)} قسمًا · ${ar(s.terms)} كلمة · $mb م.ب"
+            } else if (source == "index") {
+                "الفهرس المشحون: ${ar(s.books)} كتابًا · ${ar(s.paragraphs)} قسمًا · ${ar(s.terms)} كلمة · $mb م.ب · اتفتح ${ar(ZsiIndex.opens)} مرة"
+            } else {
+                "الفهرس: ${ar(s.books)}/${ar(s.total)} كتابًا · ${ar(s.paragraphs)} فقرة · ${ar(s.terms)} كلمة · $mb م.ب" +
+                    (if (s.capped) " (وقف عند سقف الذاكرة)" else "") +
+                    (if (lastWhy.isEmpty()) "" else " · بديل ($lastWhy)")
+            }
         }
         is State.Failed -> "تعذّر بناء فهرس الكتب: " + s.reason
     }
