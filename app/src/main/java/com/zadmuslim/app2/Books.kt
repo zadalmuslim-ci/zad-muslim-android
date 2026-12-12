@@ -118,8 +118,10 @@ object BookPack {
     @Volatile var newReader: zpk.ZpkReader? = null
     /** The fatawa pack (fatawa_plain.pack): plain, not sealed, so it opens without the keyring. */
     @Volatile var fatawaReader: zpk.ZpkReader? = null
-    /** الحزمة الأساسية (zad_core.pack): الكتب المُعاد بناؤها بترتيب أبوابها الصحيح. بتتقرا **الأول**،
-     *  فلو نفس المسار موجود في أكتر من حزمة، النسخة دي هي اللي بتظهر — هي أحدث نسخة مُنسَّقة. */
+    /** حزمة الكتب الأساسية — **متقفلة من ١٢ ديسمبر ٢٠٢٦**: `zad_core.pack` اتشال، والكتب بقت في
+     *  `assets/vol/data/oi_lz` (٣٩١ ملف) ببصماتها في `Integrity`. الخانة دي بتفضل `null` دايمًا، و`readers`
+     *  بيفلترها بـ`listOfNotNull`، فمفيش مسار بيقف عليها. سايبينها لأن `BookOpenMatrix` بيسألها وهي
+     *  المكان الوحيد اللي بيسمّي «الحزمة الأساسية» لو رجعت يومًا. */
     @Volatile var coreReader: zpk.ZpkReader? = null
     @Volatile var assetLoader: ((String) -> String?)? = null
     /** نفس عقد `assetLoader` بس بالبايتات — المسار اللي `volumeBytes` بيحتاجه. حزمة `.lzma` مش نص. */
@@ -128,7 +130,8 @@ object BookPack {
     @Volatile var rootLoader: ((String) -> String?)? = null
     /**
      * ترتيب الأولوية، وكل خانة فيه قرار مكتوب:
-     *  ١. `coreReader` (zad_core.pack) — أحدث حزمة مُنسَّقة، بتتغيّر كل دفعة محتوى ⇒ بتاخد الأولوية.
+     *  ١. `coreReader` (zad_core.pack) — **متقفلة**: الباك اتشال ١٢ ديسمبر، والخانة `null`، فالترتيب
+     *     الفعلي بيبدأ من الباكات الصغيرة وبعدين `assetBytesLoader` (الشجرة) اللي بقت مصدر الكتب.
      *  ٢. الباكات القديمة (gap/vol/main) — فاضية دلوقتي، وسايبينها في مكانها لأن لسه فيه مسارات بتشاور عليها.
      *  ٣. `newReader` و`fatawaReader` — حزم صغيرة ثابتة المحتوى.
      *  ٤. `corpusReader` **الأخير قبل الـassets**: الكوربس أكبر حزمة وأقلها تحديثًا (٣٣٩ ميجا مش بتتعاد كل يوم)،

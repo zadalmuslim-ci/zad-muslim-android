@@ -29,7 +29,10 @@ object Packs {
 
     /** الحزم اللي البناء بيشحنها، بالترتيب. **المصدر الوحيد لعددها** — كان مكتوب ٢ بالإيد في تلات مواضع،
      *  وأي حزمة جديدة كانت بتخلّي `mode` غلط وتخلّي تنظيف نسخ filesDir ما يشتغلش. */
-    private val SHIPPED_PACKS = listOf("oi_new6.pack", "fatawa_plain.pack", "zad_core.pack")
+    private val SHIPPED_PACKS = listOf("oi_new6.pack", "fatawa_plain.pack")
+    // 2026-12-12: zad_core.pack اتشال. كان بيحمل ٥٤ كتاب، ٣٥ منهم بنسخة قديمة من نص في الشجرة
+    // و١٩ ملهمش مصدر في الشجرة خالص. الكتب بقت في `assets/vol/data/oi_lz` (٣٩١ ملف) ببصمات
+    // مثبتة في Integrity، والشجرة هي المصدر الوحيد. مفيش نسختين لنفس الكتاب.
     /** Decoded-chunk budget for every reader. 32 MB holds four 8 MB chunks and nothing more, so a long reading
      *  session cannot grow the heap without limit; the oldest chunk is dropped first. */
     const val CACHE_BUDGET = 32L shl 20
@@ -165,7 +168,6 @@ object Packs {
             }
             one("oi_new6.pack", "oi_new6") { BookPack.newReader = it }
             one("fatawa_plain.pack", "fatawa_plain") { BookPack.fatawaReader = it }
-            one("zad_core.pack", "zad_core") { BookPack.coreReader = it }
             // 2026-12-11: العدد كان ٢ مكتوب بالإيد في تلات مواضع. أي حزمة جديدة كانت بتخلّي mode غلط
             // وتخلّي تنظيف نسخ filesDir ما يشتغلش. القايمة دي هي المصدر الوحيد للعدد.
             mode = if (fromAssets == SHIPPED_PACKS.size) "assets" else "extracted:$fromAssets/${SHIPPED_PACKS.size}"
@@ -184,12 +186,14 @@ object Packs {
             corpusReady = openCorpus(ctx)
             // Only the packs this build ships decide readiness. The retired legacy packs stay null and are never
             // counted: a null reader there used to hold the whole gate shut on every build.
-            ready = BookPack.newReader != null && BookPack.fatawaReader != null && BookPack.coreReader != null
+            // 2026-12-12: coreReader مش جزء من الشرط — الباك اللي كان بيغذّيه اتشال، والكتب بتتقرا من
+            // الشجرة عبر assetBytesLoader (Books.kt volumeBytes) فالشرط ما يعلّقش التطبيق على حزمة مش موجودة.
+            ready = BookPack.newReader != null && BookPack.fatawaReader != null
             // 2026-12-11 (V5): أطول مدخل فى كل حزمة و سقف الجهاز، قبل أى حجز. الفهرس معروف من الفتح،
             // فالسطر ده بيقول للمستخدم مقدّمًا إن فيه كتاب مش هيتفتح على الجهاز ده — بدل OOM عند الضغط.
             var tooLarge = false
             for ((n, r) in listOf("oi_new6.pack" to BookPack.newReader, "fatawa_plain.pack" to BookPack.fatawaReader,
-                                  "zad_core.pack" to BookPack.coreReader, "corpus" to BookPack.corpusReader)) {
+                                  "corpus" to BookPack.corpusReader)) {
                 val rr = r ?: continue
                 val over = rr.largestEntry > rr.entryLimitBytes()
                 if (over) tooLarge = true
