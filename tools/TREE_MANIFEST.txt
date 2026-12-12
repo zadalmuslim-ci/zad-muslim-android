@@ -933,7 +933,7 @@ bf31414d8b0ad2109d0391e660b10d786d84a5358c05e3d45547ef52d00b5c52  ./app/src/main
 e7d06fdfce83c74f9809f1ef23e3103e39059d62b18649eaa264de83fe6ea778  ./app/src/main/assets/wisdom.js
 31fa5888fa8d93910f08aec92f74bf9dfb92b70d8c965f9d665e57bd53291649  ./app/src/main/assets/world_map.js
 68d7a91b2fcabbb93e4762c7e36107507cffa8bf17341deb6abbb0d32779d199  ./app/src/main/assets/zsi_keys.tsv
-099ad9391b599b7bf6e5b91e0f6849e3a6429dbe4e27fb475c2286ccaef25790  ./app/src/main/java/com/zadmuslim/app2/AboutApp.kt
+7169bc0261ab84994b5b926a67140f8de39b09a64f70802f09b56ed96046c440  ./app/src/main/java/com/zadmuslim/app2/AboutApp.kt
 301a888eb307b6c7536256f34472586ec3c66e5cb78edaea0791c2caa4c291c9  ./app/src/main/java/com/zadmuslim/app2/AboutPermissions.kt
 445712473b2045741d1f270b5afd7ca40e17762cdb3820eb32a9c11faf55149d  ./app/src/main/java/com/zadmuslim/app2/AdhanPrefs.kt
 dfa01ca3f8bf7189a4396075cc62ff374fe5842dc95e77b2eb003f685bbb0393  ./app/src/main/java/com/zadmuslim/app2/AdhanService.kt

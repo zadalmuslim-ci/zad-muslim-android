@@ -30,7 +30,9 @@ object AboutApp {
     val changesLine: String
         get() = Changelog.entries.first().let { "آخر ما اتسجل: " + it.version + " — " + it.date }
 
-    val dedicationLine: String get() = Dedication.LINE + " — " + Dedication.PHONE
+    // 2026-12-13: الرقم اتشال من الواجهة (قرار المالك: لا بيانات شخصية في الشاشات).
+    // السطر بقى الإهداء بس — الاسم والتليفون مكانهمش هنا ولا في أي شاشة.
+    val dedicationLine: String get() = Dedication.LINE
 
     /** نص البروب: من مصدر حقيقي (BuildConfig)، مش ثابت مكتوب في الشاشة. */
     fun probe(): String = versionLine
