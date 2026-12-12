@@ -7282,6 +7282,11 @@ GATES.append(("G143", "صفر ملف فاضي/تالف في الأصول (٠ ب�
 
 # ===== عدّادات التنقّل (2026-12-12 · قرار main): G160 اتشالت كاسم، والعدّادات دخلت سطر G97 =====
 # المصدر واحد: tools/gate_nav_targets.py (دالة counts). مفيش بوابة بتعيد الحساب.
+# ===== G146: أصل الشاشة (2026-12-12 · قرار main) — ملف مستقل tools/gate_screen_origin.py =====
+# G83 اتضيّقت على ScreenDef؛ البوابة دي بتقفل الباب التاني: مفيش شاشة يدوية بره ScreenDef،
+# والعدد ما ينقصش من غير سجل، وكل GenEntry لها probe.
+import gate_screen_origin as _g146
+GATES.append(("G146", _g146.NAME, _g146.gate))
 import gate_nav_targets as _nav
 # كاناري G141: كتالوج مزيف باسم تاني ⇒ البوابة لازم تحمر.
 CANARY["G141"] = ("__files__", [("app/src/main/java/com/zadmuslim/app2/ThemeCatalogueFake.kt", """package com.zadmuslim.app2

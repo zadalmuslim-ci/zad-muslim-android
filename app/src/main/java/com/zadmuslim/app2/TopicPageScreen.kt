@@ -110,9 +110,10 @@ fun TopicPageScreen(surah: Int) {
                         sub = "${ar(pg.ayahCount)} آية · ${pg.revelation} · ${ar(pg.branches.size)} فرع",
                         subTag = "topicpage_meta",
                     )
-                    if (pg.spine != null) {
+                    val spine = pg.spine
+                    if (spine != null) {
                         ZadType(
-                            pg.spine!!,
+                            spine,
                             ZadIdentity.Role.TITLE,
                             d,
                             p.primary,

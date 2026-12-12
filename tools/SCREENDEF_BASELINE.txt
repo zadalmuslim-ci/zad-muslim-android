@@ -1,0 +1,3 @@
+# أرضية عدد ScreenDef — بيتولّد بـ gate_screen_origin.py --write-baseline
+# النزول عن الرقم = FAIL · الزيادة = FAIL لحد ما السجل يتحدّث
+112
