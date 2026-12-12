@@ -32,6 +32,25 @@ object PaperTone {
     }
 
     /**
+     * 2026-12-12 (`READER-PAPERTONE-UNWIRED`): الوضع كان بيتقرا ومش بيتغيّر — مفيش زرار بيكتبه،
+     * فاللي كان مختار «ليلي» فقد اختياره. `current` حالة Compose عشان الشاشة تتحدّث لحظة الضغط،
+     * و[set] بيكتب على القرص كمان.
+     */
+    var current by androidx.compose.runtime.mutableStateOf(read())
+        private set
+
+    /** بعد ما المخزن يبقى جاهز: يعيد القراءة من القرص (الترحيل من `viewmode=night` بيمرّ من هنا). */
+    fun refresh() {
+        val r = read()
+        if (r != current) current = r
+    }
+
+    fun set(t: Tone) {
+        current = t
+        write(t)
+    }
+
+    /**
      * الكتابة متزامنة عن قصد — نفس سبب [DisplayModes.write]: الاختيار بايتات قليلة، والاختيار اللي
      * بيضيع لو العملية اتقتلت أسوأ من كتابة قصيرة على خيط IO.
      */

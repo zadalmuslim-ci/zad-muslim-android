@@ -61,7 +61,7 @@ object DisplayModes {
         val raw = CryptoStore.read("viewmode")?.let { String(it) } ?: ""
         if (raw == LEGACY_NIGHT) {
             // الترحيل: الوضع القديم بيبقى صفحة + ورق ليلي، والاتنين بيتكتبوا مرة واحدة.
-            PaperTone.write(PaperTone.Tone.NIGHT)
+            PaperTone.set(PaperTone.Tone.NIGHT)
             persist(Mode.Page)
             return@safe Mode.Page
         }
@@ -154,6 +154,9 @@ fun ModeReader(paras: List<String>, tag: String = "reader",
                hlPara: Int = -1, hlRange: IntRange? = null,
                paper: Boolean = false, inkMode: Boolean = false, showBar: Boolean = true) {
     var mode by androidx.compose.runtime.remember { mutableStateOf(DisplayModes.read()) }
+    // المخزن بيتجهّز بعد أول تركيب، فالترحيل من `viewmode=night` (وباقي القيم المحفوظة) بيتقرا هنا
+    // مرة واحدة — من غيرها الشاشة بتفتح على الافتراضي وتضيّع اختيار المستخدم.
+    androidx.compose.runtime.LaunchedEffect(Unit) { PaperTone.refresh() }
     val listState = givenState ?: androidx.compose.foundation.lazy.rememberLazyListState()
     var pos by androidx.compose.runtime.remember { mutableStateOf(0) }
     var pending by androidx.compose.runtime.remember { mutableStateOf(-1) }
@@ -163,12 +166,12 @@ fun ModeReader(paras: List<String>, tag: String = "reader",
     val bg = when {
         inkMode -> Color(ReaderModes.INK.bg)
         paper -> Color(ReaderModes.PAPER.bg)
-        else -> DisplayModes.background(PaperTone.read(), zadPalette().page)
+        else -> DisplayModes.background(PaperTone.current, zadPalette().page)
     }
     val ink = when {
         inkMode -> Color(ReaderModes.INK.ink)
         paper -> Color(ReaderModes.PAPER.ink)
-        else -> DisplayModes.ink(PaperTone.read(), zadPalette().ink)
+        else -> DisplayModes.ink(PaperTone.current, zadPalette().ink)
     }
     // نقل موضع القراءة بين الأوضاع: pending بيتحسب عند الضغط، وهنا بيتنفّذ فعلًا (كان بيتحسب ويفضل مكانه).
     androidx.compose.runtime.LaunchedEffect(pending) {

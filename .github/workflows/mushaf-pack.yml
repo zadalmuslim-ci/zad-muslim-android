@@ -20,8 +20,9 @@ on:
         default: '50'
   # GitHub بيحل workflow_dispatch من الفرع الافتراضي بس، فالملف اللي لسه على فرع شغل مش بيتشغّل من الـAPI.
   # المسار ده بيخلّي الدفع نفسه هو اللي يشغّله على فرع الشغل.
+  # 2026-12-12: `wip/9e845a0-fixes` اتشال — فرع مسيبة. الفرع الرسمي بس.
   push:
-    branches: [wip/9e845a0-fixes, main]
+    branches: [main]
     paths:
       - 'tools/mushaf/**'
       - '.github/workflows/mushaf-pack.yml'

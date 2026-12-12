@@ -97,6 +97,15 @@ fun ReaderToolbar(
         }, modifier = Modifier.testTag(tag + "_ink")) {
             Text("حبر", color = tint, fontSize = Type.body)
         }
+        // 2026-12-12 (`READER-PAPERTONE-UNWIRED`): لون الورق (كريمي · برشمان · ليلي) بقى له زرار هنا،
+        // فبيظهر في قارئ الكتاب وفي الأرشيف مع بعض — الاتنين بيرسموا نفس الشريط. الضغطة بتكتب مش بتقرا بس.
+        ZadTextButton(onClick = {
+            val all = PaperTone.ALL
+            val i = all.indexOf(PaperTone.current)
+            PaperTone.set(all[(i + 1) % all.size])
+        }, modifier = Modifier.testTag(tag + "_tone")) {
+            Text(PaperTone.current.label, color = tint, fontSize = Type.body)
+        }
         ZadTextButton(onClick = { lock.set(!lock.on) }, modifier = Modifier.testTag(tag + "_lock")) {
             Text(if (lock.on) "قفل" else "مفتوح", color = tint, fontSize = Type.body)
         }
