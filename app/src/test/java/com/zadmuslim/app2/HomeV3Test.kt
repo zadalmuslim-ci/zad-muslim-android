@@ -8,6 +8,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.ExperimentalTestApi
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -90,6 +91,7 @@ class HomeV3Test {
     }
 
     /** الزراير الفيزيائية: أسهم تنقّل، ENTER يفتح، MENU يفتح الإعدادات. */
+    @OptIn(ExperimentalTestApi::class)
     @Test fun hardwareKeysNavigateAndOpen() {
         val s = buildHomeV3(ctx, nowOverride = 13 * 60)
         val opened = ArrayList<String>()
