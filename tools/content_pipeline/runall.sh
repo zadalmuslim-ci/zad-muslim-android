@@ -6,12 +6,20 @@ ROOT="${1:-.}"
 cd "$ROOT"
 D=app/src/main/assets/vol/data/oi_lz
 P=tools/content_pipeline
+python3 "$P/strip_markers.py" 600
+python3 "$P/fix_format.py" 600
+python3 "$P/restore_headings.py"
 python3 "$P/apply49.py" 600
 python3 "$P/apply49b.py" 600
 python3 "$P/split3.py" 120 600
 python3 "$P/split3.py" 40 600
 python3 "$P/filltitles.py" "$D" 600
 python3 "$P/fixcheck.py" "$D"
+python3 "$P/gen_derived_titles.py"
+# الفهرس: دمج الأصول الموجودة، وبعدها توليد اللي فهرسه فاضي من متنه
+python3 "$P/refresh_index.py"
+python3 "$P/merge_index.py"
+python3 "$P/gen_index.py"
 python3 tools/gen_tree_manifest.py --tree . --out tools/TREE_MANIFEST.txt
 python3 - <<'PY'
 import hashlib, json, os
@@ -31,3 +39,7 @@ json.dump(st, open('tools/CONTENT_PIPELINE.stamp','w'), ensure_ascii=False, inde
 print('ختم:', st['corpus'][:12], '·', n, 'ملف')
 PY
 python3 tools/gate_content_pipeline.py .
+python3 "$P/gate_empty_index.py" .
+python3 "$P/gate_no_markers.py" .
+python3 "$P/gate_index_sync.py" .
+python3 tools/gate_no_outside_paths.py .

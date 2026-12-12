@@ -54,16 +54,18 @@ class ZadSettingsUiTest {
     /**
      * المجموعات والصفوف **من الشجرة نفسها** (SettingsV2.kt: ZAD_SETTINGS_GROUPS و ZAD_SETTINGS).
      * 2026-12-12: القايمة القديمة كانت بتدوّر على «qibla» (مش صف في الإعدادات — القبلة في الدوك،
-     * ZadChrome.kt) وعلى مجموعة `settings_group_themes22` (اسمها بقى من أول صف فيها، `skinPreviews`)،
+     * ZadChrome.kt) وعلى مجموعة `settings_group_themes22` (اسمها بقى من أول صف فيها)،
      * وكانت ناقصة clockdate وmushafPack وautostart — يعني التست كان أحمر أو بيمشي على شجرة مش دي.
      * علامة المجموعة = `settings_group_` + معرّف أول صف فيها (SettingsV2.kt:165).
      */
     private val groups = listOf(
         "settings_group_muezzin" to listOf("muezzin", "prayer", "clockdate", "calendars", "hijri"),
-        "settings_group_skinPreviews" to
-            listOf("skinPreviews", "themes22", "appIcons", "mushaf", "mushafPack", "quran", "bookmarks", "ayahNow"),
+        // 2026-12-12 (قرار الأب): صف «معاينات التصميم» اتشال من الإعدادات، فأول صف في المجموعة بقى
+        // `themes22` وتاج المجموعة بقى `settings_group_themes22`. الشاشة نفسها لسه في الكود.
+        "settings_group_themes22" to
+            listOf("themes22", "appIcons", "mushaf", "mushafPack", "quran", "bookmarks", "ayahNow"),
         "settings_group_library" to listOf("library", "tafsirSadi", "kbank", "azkar", "duaJami", "bukhari"),
-        "settings_group_selfcheck" to listOf("selfcheck", "autostart", "corpusImport", "changelog", "sources"),
+        "settings_group_selfcheck" to listOf("selfcheck", "repair", "autostart", "corpusImport", "changelog", "sources"),
         "settings_group_about" to listOf("about", "guide", "licenses", "dedication", "emergency"),
     )
     private val rows = groups.flatMap { it.second }

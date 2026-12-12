@@ -69,4 +69,25 @@ class TopicPageLayoutTest {
         assertEquals(0, p.rows)
         assertTrue(p.cardWidthDp > 0f)
     }
+
+    /** العمود الفقري: المساران + العمود + الوصلتان + الهامشان = عرض الإطار بالحرف، مفيش تمدد ولا فراغ. */
+    @Test fun spineFillsTheFrameExactlyAndKeepsTheLaneAboveTheFloor() {
+        for (w in listOf(320f, 344f, 360f, 411f, 480f)) {
+            val sp = TopicPageLayout.spine(w)
+            assertEquals("مجموع أعمدة العمود الفقري مش عرض الإطار عند $w", w, sp.totalDp(), 0.01f)
+            assertTrue("مفيش وصلة ظاهرة عند $w", sp.stubDp > 0f)
+            assertTrue("العمود الفقري مش موجود عند $w", sp.railDp > 0f)
+            if (w >= 344f) {
+                assertTrue("مسار أضيق من الأرضية المقروءة عند $w: ${sp.laneDp}", sp.laneDp >= TopicPageLayout.MIN_CARD_DP)
+            }
+        }
+    }
+
+    /** الهامش بيتقلّص على الإطار الضيّق بدل ما المسار ينزل تحت الأرضية. */
+    @Test fun theGutterGivesWayBeforeTheLaneDoes() {
+        val narrow = TopicPageLayout.spine(320f)
+        val wide = TopicPageLayout.spine(360f)
+        assertTrue("الهامش الضيّق مش أصغر", narrow.gutterDp < wide.gutterDp)
+        assertTrue("المسار الضيّق مش أضيق", narrow.laneDp < wide.laneDp)
+    }
 }

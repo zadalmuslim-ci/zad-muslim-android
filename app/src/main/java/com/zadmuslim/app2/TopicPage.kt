@@ -36,12 +36,10 @@ object TopicPage {
     const val TITLE_CHARS = 34
 
     /**
-     * سطرا الفرع — بنية المرجع نفسه: عنوان قصير وتحته سطرين. المعاينة **اقتباس حرفي مقصوص**
-     * («…» في الآخر)، والنص الكامل موجود في [Branch.ayah]/[Branch.tafsir] وبيتفتح من اللمسة
-     * (المصحف على الآية · كتاب التفسير على الموضع). مفيش قص في التخزين، القص للعرض بس.
-     * الأرقام مقيسة على إطار ٣٦٠dp ببطاقة ١٥٧dp: ٧٦ حرفًا ≈ سطرين من نص التفسير.
+     * **الآية كاملة دايمًا** — ممنوع قصّ نص قرآني. البطاقة بتعرض [Branch.ayah] بالكامل،
+     * والصفوف بتتراكم رأسيًا فالمساحة مش مشكلة. القص لسطر التفسير بس (اقتباس حرفي + «…»)،
+     * والكامل في [Branch.tafsir] وبيتفتح في الكتاب. ٧٦ حرفًا ≈ سطرين على بطاقة ١٥٢dp.
      */
-    const val PREVIEW_AYAH_CHARS = 96
     const val PREVIEW_TAFSIR_CHARS = 76
 
     /** أنواع الأفرع: محور مشحون · آية · مقارنة بين تفسيرين (للسور اللي آياتها أقل من [MIN_BRANCHES]). */
@@ -87,9 +85,6 @@ object TopicPage {
         val kind: String,
     ) {
         val hasSource: Boolean get() = source != null && !tafsir.isNullOrBlank()
-
-        /** سطر الآية في البطاقة: اقتباس مقصوص بالحرف، والكامل في [ayah]. */
-        val ayahPreview: String get() = clip(ayah.text, PREVIEW_AYAH_CHARS)
 
         /** سطرا التفسير في البطاقة: اقتباس مقصوص، والكامل في [tafsir] وبيتفتح في الكتاب. */
         val tafsirPreview: String get() = clip(tafsir ?: "", PREVIEW_TAFSIR_CHARS)
@@ -236,9 +231,8 @@ object TopicPage {
             } else null
             out.add(
                 Branch(
-                    // ⚠️ مش `t.id`: الـid بتاع الموضوع موضعي (`t12`) وعدد المواضيع اتغيّر ١٠٦٣ ← ٢٤٠٧،
-                    // يعني `t12` في البقرة بقى موضوعًا تاني — صفحة كانت هتفتح على موضوع غلط بصمت.
-                    // المفتاح من **النطاق**: `سورة:من-إلى`.
+                    // ⚠️ مش `t.id`: الـid بتاع الموضوع موضعي (`t12`) وبيتغيّر لما عدد المواضيع يتغيّر،
+                    // فصفحة كانت هتفتح على موضوع تاني بصمت. المفتاح من **النطاق**: `سورة:من-إلى`.
                     id = pageKey(map.number, from, to),
                     title = title,
                     titleRef = "محور السورة",
@@ -340,7 +334,7 @@ object TopicPage {
         if (t.length <= chars) return t
         var cut = t.lastIndexOf(' ', chars.coerceAtMost(t.length - 1))
         if (cut <= 0) cut = chars.coerceAtMost(t.length - 1)
-        return t.substring(0, cut).trimEnd() + "…"
+        return t.substring(0, cut).trimEnd() + " …"
     }
 
     /** أفرع بأكبر نطاق آيات، بترتيب المصحف بعد الاختيار (حتمي: مفيش عشوائية). */

@@ -154,6 +154,9 @@ def _positive_control():
 
 
 def gate_reach(root):
+    import gate_common as _gc
+    if _gc.is_synthetic():
+        return None, "شجرة مصنوعة: تعريفات الشجرة المصنوعة مش كاملة — G125 مش مقاسة هنا"
     _ctl, _ctl_why = _positive_control()
     if not _ctl:
         return False, ('عيب في البوابة نفسها: كلاس مزروع بيتنادى مؤهّل من ملف تاني (نفس الپاكدج، بلا import) '

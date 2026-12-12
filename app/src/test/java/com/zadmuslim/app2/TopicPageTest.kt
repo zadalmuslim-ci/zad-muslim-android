@@ -203,10 +203,10 @@ class TopicPageTest {
     }
 
     /** سطرا البطاقة: المعاينة اقتباس مقصوص من **أول** النص، والقاطع على حدّ كلمة. */
-    @Test fun theCardPreviewsArePrefixesOfTheirFullText() {
+    @Test fun theCardShowsTheWholeAyahAndOnlyTheTafsirIsClipped() {
         for (s in listOf(1, 2, 18, 25, 36, 108, 114)) for (b in page(s).branches) {
-            val pa = b.ayahPreview
-            assertTrue("سورة $s: معاينة الآية مش من أول الآية", b.ayah.text.startsWith(pa.removeSuffix("…")))
+            // الآية كاملة في البطاقة: مفيش قصّ لنص قرآني (قرار المالك 2026-12-12).
+            assertFalse("سورة $s: نص الآية مقصوص", b.ayah.text.endsWith("…"))
             val pv = b.tafsirPreview
             val full = b.tafsir
             if (pv.isNotEmpty() && full != null) {

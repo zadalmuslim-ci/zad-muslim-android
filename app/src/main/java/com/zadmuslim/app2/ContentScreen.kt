@@ -134,7 +134,32 @@ object Reader {
 
     fun night(): Boolean = text("rn") == "1"
     fun setNight(on: Boolean) = put("rn", if (on) "1" else "0")
+
+    // 2026-12-12 (طلب محمد، «أدوات القراءة جوه الشاشة»): تباعد وهوامش، بنفس نمط الخط بالحرف.
+    const val MIN_SPACE = 0.9f
+    const val MAX_SPACE = 1.6f
+    const val MIN_MARGIN = 0.6f
+    const val MAX_MARGIN = 1.6f
+    const val STEP_SPACE = 0.1f
+    const val STEP_MARGIN = 0.1f
+
+    fun space(): Float = text("rls")?.toFloatOrNull()?.coerceIn(MIN_SPACE, MAX_SPACE) ?: 1f
+    fun setSpace(v: Float) = put("rls", clampSpace(v).toString())
+    fun margin(): Float = text("rlm")?.toFloatOrNull()?.coerceIn(MIN_MARGIN, MAX_MARGIN) ?: 1f
+    fun setMargin(v: Float) = put("rlm", clampMargin(v).toString())
 }
+
+/** قصّ التباعد — دالة نقية عشان تتقاس في تست JVM. */
+internal fun clampSpace(v: Float): Float = v.coerceIn(Reader.MIN_SPACE, Reader.MAX_SPACE)
+
+/** قصّ الهوامش — دالة نقية. */
+internal fun clampMargin(v: Float): Float = v.coerceIn(Reader.MIN_MARGIN, Reader.MAX_MARGIN)
+
+/** ارتفاع السطر بالـsp: مقاس الخط × ١٫٣٥ (الأساس) × معامل التباعد. */
+internal fun lineHeightSp(space: Float): Float = Type.title.value * 1.35f * clampSpace(space)
+
+/** الهامش الأفقي بالـdp: هامش الشاشة الأساسي × معامل الهوامش. */
+internal fun readerMarginDp(margin: Float): Float = DesignTokens.SCREEN_MARGIN.toFloat() * clampMargin(margin)
 
 private fun copyText(ctx: Context, text: String) {
     Guard.safe("cs-copy", Unit) {
@@ -158,6 +183,8 @@ fun ContentScreen(id: String) {
     var book by remember(id) { mutableStateOf(Reader.bookmark(id)) }
     var font by remember(id) { mutableStateOf(Reader.font()) }
     var night by remember(id) { mutableStateOf(Reader.night()) }
+    var space by remember(id) { mutableStateOf(Reader.space()) }
+    var margin by remember(id) { mutableStateOf(Reader.margin()) }
     // أدوات القارئ الخمسة من ReaderKit: كل واحدة ليها مدخل ظاهر في الشريط التانى، ومفيش واحدة بتتفتح لوحدها.
     var quote by remember(id) { mutableStateOf(false) }
     var map by remember(id) { mutableStateOf(false) }
@@ -216,7 +243,9 @@ fun ContentScreen(id: String) {
             items(shown, key = { it }) { i ->
                 Text(
                     all[i], color = ink, fontSize = Type.scaled(Type.title, font),
-                    modifier = Modifier.padding(horizontal = dpx(DesignTokens.SCREEN_MARGIN.toFloat()), vertical = dpx(ZadIdentity.space(1)))
+                    lineHeight = spx(lineHeightSp(space)),
+                    modifier = Modifier.padding(horizontal = dpx(readerMarginDp(margin)), vertical = dpx(ZadIdentity.space(1)))
+                        .testTag("cs_line")
                 )
             }
         }
@@ -293,6 +322,22 @@ fun ContentScreen(id: String) {
             searchLabel = "بحث داخل الشاشة",
             searchPad = dpx(ZadIdentity.space(3)),
             countLine = "${shown.size} من ${all.size} سطرًا" + if (book) " · علامة محفوظة" else "",
+            extra = {
+                Row(Modifier.fillMaxWidth().padding(horizontal = Pad.s6), horizontalArrangement = Arrangement.spacedBy(Pad.s3)) {
+                    ZadTextButton({ space = clampSpace(space - Reader.STEP_SPACE).also { Reader.setSpace(it) } },
+                        Modifier.testTag("cs_space_dn")) { Text("↕−", color = ink, fontSize = Type.body) }
+                    ZadTextButton({ space = clampSpace(space + Reader.STEP_SPACE).also { Reader.setSpace(it) } },
+                        Modifier.testTag("cs_space_up")) { Text("↕+", color = ink, fontSize = Type.body) }
+                    Text(ar(Math.round(space * 100f)) + "%", color = ink, fontSize = Type.caption,
+                        modifier = Modifier.testTag("cs_space_value"))
+                    ZadTextButton({ margin = clampMargin(margin - Reader.STEP_MARGIN).also { Reader.setMargin(it) } },
+                        Modifier.testTag("cs_margin_dn")) { Text("↔−", color = ink, fontSize = Type.body) }
+                    ZadTextButton({ margin = clampMargin(margin + Reader.STEP_MARGIN).also { Reader.setMargin(it) } },
+                        Modifier.testTag("cs_margin_up")) { Text("↔+", color = ink, fontSize = Type.body) }
+                    Text(ar(Math.round(margin * 100f)) + "%", color = ink, fontSize = Type.caption,
+                        modifier = Modifier.testTag("cs_margin_value"))
+                }
+            },
         )
         Box(Modifier.fillMaxSize()) {
             when {

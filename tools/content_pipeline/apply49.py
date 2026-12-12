@@ -8,16 +8,19 @@
 import csv, json, lzma, os, re, sys
 sys.path.insert(0, 'tools')
 from atomic_write import write_bytes
+import os as _os
+_STATEDIR = _os.path.join('.pipeline_state'); _os.makedirs(_STATEDIR, exist_ok=True)
+def _S(n): return _os.path.join(_STATEDIR, n)
 
 D = 'app/src/main/assets/vol/data/oi_lz'
 HEAD = re.compile(r'^(.*?DB\.oi(Idx)?\["[^"]+"\]=)', re.S)
-STATE = '/tmp/apply49_state.json'
-LOG = '/tmp/apply49_log.tsv'
+STATE = _S('apply49_state.json')
+LOG = _S('apply49_log.tsv')
 EXCLUDE = {'ماجه', 'العضه'}
 NAME_PREFIX = re.compile(r'(ابن|أبى|أبي|بن|أبو)\s+$')
 PROT = re.compile(r'﴿[^﴾]*﴾|«[^»]*»|"[^"]*"')
 
-rows = [r for r in list(csv.reader(open('/downloads/SPELL_REVIEW_57.tsv', encoding='utf-8'), delimiter='\t'))[1:]
+rows = [r for r in list(csv.reader(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'SPELL_REVIEW_57.tsv'), encoding='utf-8'), delimiter='\t'))[1:]
         if r[1] not in EXCLUDE and r[4] != 'اسم علم — يتراجع']
 M = {r[0]: r[1] for r in rows}
 pat = re.compile(r'(?<![\u0621-\u064A])(' + '|'.join(sorted(map(re.escape, M), key=len, reverse=True)) + r')(?![\u0621-\u064A])')
@@ -59,7 +62,7 @@ for f in todo:
         txt = m.group(1) + json.dumps(obj, ensure_ascii=False, separators=(', ', ': ')) + tail
         write_bytes(p, lzma.compress(txt.encode('utf-8'), format=lzma.FORMAT_ALONE))
         st['books'] += 1
-    st['done'].append(f)
+    st['done'].append(f); st['occ'] += occ; occ = 0
     json.dump(st, open(STATE, 'w'))
 st['occ'] += occ
 json.dump(st, open(STATE, 'w'))
