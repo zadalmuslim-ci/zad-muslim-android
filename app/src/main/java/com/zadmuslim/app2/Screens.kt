@@ -106,6 +106,15 @@ object Registry {
                 ZadGlassPage { TasbihCounterScreen() }
             },
             ScreenDef("settings", "الإعدادات", { "الإعدادات" }) { ZadGlassPage { SettingsHub() } },
+            // 2026-12-12 (قرار المالك): الرئيسية المقفولة (HomeV3) كشاشة مستقلة — **مش** بديل لـ`HomeScreen`
+            // في مكانها دلوقتي، عشان عقد `home_<id>` (٣٣ معرّف × ٨٠ استدعاء في UiTest/UiTestFast) يفضل شغّال
+            // و٧ طرق العرض في HomeScreen تفضل حية. نقل العقد وقلب الافتراضي = پاتش لوحده بعد التسليم.
+            // البروب نص ثابت بيظهر دايمًا في HomeV3 (الاسم في الكبسولة)، مش رقم بيتغيّر مع الوقت.
+            ScreenDef("homev3", "الرئيسية الجديدة", { "زاد المسلم" }) {
+                ZadGlassPage {
+                    HomeV3(buildHomeV3(androidx.compose.ui.platform.LocalContext.current)) { id -> Nav.go(id, 1) }
+                }
+            },
             // 2026-12-11: بروب بيانات بدل نص ثابت — عدد الرومات المدعومة اللي الشاشة بتعرضه في
             // `autostart_roms` (AutostartScreen.kt:187). `App.ctx` ممكن يكون null وقت بناء السجل،
             // فبنرجع لعنوان الشاشة اللي مطبوع في نفس الشاشة (سطر ٦٤) — الاتنين بيظهروا، فالتست مش بيتأثر.

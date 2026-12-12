@@ -75,6 +75,12 @@ object Integrity {
         "facts.json" to Pair("ef93ef200a3c394939136cd62182b6822114bdc6507d83a262fc194e3a5b3e0d", 30461L),
         "fatawa_plain.manifest" to Pair("5fb51dd08ec7ea488a9324793238d5f0f8e46cf9a16390e174c67da211c1fc63", 8295L),
         "fatawa_plain.pack" to Pair("a6fc42b4d9d1ab983742dd38105a9a59f0407f8ac5c1265b95e849b24a29f89e", 9078238L),
+        // 2026-12-12 (قرار المالك): وجهان جديدان للتصميم المقفول — Aref Ruqaa للعرض وAmiri للأرقام. OFL.
+        "fonts/Amiri-Bold.ttf" to Pair("cfccb794268e7d573d857e6d6a67f89cf8a053e8ffd85dfa0c8ec1bb36fc4827", 413480L),
+        "fonts/Amiri-Regular.ttf" to Pair("ab391c4147d054c48976e98322ad0eefe1427aa0e0502a12a4c75d80a70cfcd7", 431116L),
+        "fonts/ArefRuqaa-Regular.ttf" to Pair("ceb786d83ba92f35e96efcd8623c2858d288e0c543c8761ba35b1020989464f9", 110696L),
+        "fonts/OFL-Amiri.txt" to Pair("72de68e5954f4fdd24702292ef5a32f003ca960ec9330dc86e5eefb5dffb9b22", 4389L),
+        "fonts/OFL-ArefRuqaa.txt" to Pair("41ac14451a624c69490e24b9aaaaa1f65dc9dc17c3f6f38172fc43d5ba654a1b", 4464L),
         "fonts/DejaVuSans-Subset.ttf" to Pair("384e51394e6f3b12dbe5e248751a5458db6a92f322a500b1f8199489c0d9ea80", 2864L),
         "fonts/KFGQPCUthmanicScriptHAFS.ttf" to Pair("c9dd7e71a454565b13d89e5e6f2663a918acb0a20a23eea31eccb32a3aeec47a", 301356L),
         "fonts/LICENSE-DejaVu.txt" to Pair("bc0bf8c409c60d8a509375afb771216dcaa72eb50d49ef513a6b8c667acfe418", 2442L),
