@@ -8273,11 +8273,19 @@ def _g173(root):
     verdict, rep = mod.check(root)
     return verdict == 'PASS', ' · '.join(rep)
 
-GATES.append(("G173", "إملاء نصوص الواجهة: ٢٥ شكل ممنوع مايرجعش (٠ خطأ مطلوب)", _g173))
+GATES.append(("G173", "إملاء نصوص الواجهة: ٧١ شكل ممنوع مايرجعش (٠ خطأ مطلوب)", _g173))
 # كاناري G173: نص ظاهر فيه «الأصلى» — نفس العيب اللي البوابة اتولدت عشانه.
 CANARY["G173"] = ("__files__", [
     ("app/src/main/java/com/zadmuslim/app2/ZzCanaryUiSpell.kt",
      'package com.zadmuslim.app2\n\nval zzCanaryUiSpell = "الملف الأصلى"\n'),
+    # 2026-12-12 (الموجة التانية): عيب مزروع جوه نص **جديد** — تاء مربوطة مكتوبة هاء في نص «قبل النوم».
+    # البوابة لازم تمسكه بنفس اليقين اللي بتمسك بيه نص قديم.
+    ("app/src/main/java/com/zadmuslim/app2/BedtimeShortcut.kt",
+     'package com.zadmuslim.app2\n\ninternal fun zzCanaryBedtime(): String = "أذكار النوم غير متاحه الآن."\n'),
+    # 2026-12-12 (قرار الأب): عيب في ملف قايمـة تطبيع **مش مسجّل** في الاستثناءات ⇒ FAIL.
+    # الاستثناء بالاسم (ملف · كلمة) مش بالشكل، فملف تطبيع جديد بلا تسجيل بيمسك.
+    ("app/src/main/java/com/zadmuslim/app2/ZzCanaryNorm.kt",
+     'package com.zadmuslim.app2\n\nprivate val zzCanaryStop = setOf("اذا", "اكثر")\n'),
 ])
 
 if __name__ == "__main__":
