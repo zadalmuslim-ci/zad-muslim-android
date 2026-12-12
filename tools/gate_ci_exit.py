@@ -48,9 +48,8 @@ def _blocks(path):
 def audit(root):
     """→ (bad[], files, blocks)"""
     d = os.path.join(root, ".github", "workflows")
-    if not os.path.isdir(d):
-        # الشجرة المصنوعة مالهاش workflows — بنقيس اللي بيشحن مع البوابات نفسها.
-        d = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".github", "workflows")
+    # 2026-12-12 (R20): كان فيه fallback على `.github/workflows` بتاع مجلد البوابات — فالبوابة كانت
+    # بتقيس نسخة من نفسها وبتقول PASS على شجرة فاضية. الـworkflows اللي بتتحاكم هي اللي في الشجرة.
     files = sorted(glob.glob(os.path.join(d, "*.yml")) + glob.glob(os.path.join(d, "*.yaml")))
     bad = []
     blocks = 0

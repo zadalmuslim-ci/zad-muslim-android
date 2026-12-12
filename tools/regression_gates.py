@@ -328,7 +328,10 @@ def R14(f):
     """عنوان تسجيل كل بوابة بيذكر موضوعها، والوصف مش بيدّعي غير اللي بتقيسه."""
     src = need(f, "tools/gates.py")
     import re
-    regs = re.findall(r'GATES\.append\(\("([A-Za-z0-9_]+)",\s*"([^"]*)"', src)
+    # 2026-12-12: كان الـregex بيلقط **أمثلة** مكتوبة في شروح البوابات (سطر في docstring فيه
+    # GATES.append(("G76", "…")) جوّه باكتيكس) ويحسبها تسجيل حقيقي ⇒ «G76 عنوان فاضي» وهو مش موجود.
+    # القاعدة: التسجيل الحقيقي بيبدأ السطر بـGATES. — الأمثلة في الشرح مش بداية سطر.
+    regs = re.findall(r'(?m)^\s*GATES\.append\(\("([A-Za-z0-9_]+)",\s*"([^"]*)"', src)
     if not regs:
         return False, "مفيش تسجيلات GATES"
     bad = []
@@ -680,7 +683,8 @@ def R21(f):
     head, after = src.rsplit(marker, 1)
 
     def ids_in(block):
-        return _re.findall(r'\("(G\d+)"\s*,', block)
+        # 2026-12-12: نفس عيب R14 — الأمثلة في شروح البوابات كانت بتتحسب معرّفات مسجّلة.
+        return _re.findall(r'(?m)^\s*GATES\.\w+\([^\n]*?\("(G\d+)"\s*,', block)
 
     def brace_block(text, start):
         """من أول '{' بعد start لحد قوسه المقابل."""

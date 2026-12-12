@@ -3366,7 +3366,9 @@ def G156(root):
     screen = os.path.join(root, "app/src/main/java/com/zadmuslim/app2/MasjidScreen.kt")
     prefs = os.path.join(root, "app/src/main/java/com/zadmuslim/app2/IqamaPrefs.kt")
     if not os.path.isfile(screen):
-        return True, "مفيش شاشة مسجدي — صفر عرض إقامة"
+        # 2026-12-12 (R20): كان `return True` — بوابة بتقول PASS على شجرة مالهاش الشاشة أصلًا،
+        # فما بتقيسش حاجة. الشاشة موجودة في الشجرة المسلَّمة، فغيابها = الشجرة غلط، مش «صفر عرض».
+        return False, "MasjidScreen.kt مش موجود — البوابة ما قاستش (مفيش شاشة تقيس عليها)"
     t = rd(screen)
     has_warn = "المسجد ممكن يختلف" in t
     has_pref = "تفضيلاتك" in t
@@ -4533,7 +4535,9 @@ def G155(root):
     # الشجرة المصنوعة في --selftest مالهاش كود تطبيق: مفيش مخزن تقدّم أصلًا ⇒ الناموس محقّق،
     # والكاناري بيزرع الملف فيبان. (مفيش «PASS على غياب»: غياب HifzStore مع وجود كود = N/A صريحة تحت.)
     if not srcs:
-        return True, "مفيش كود تطبيق — صفر مخزن تقدّم"
+        # 2026-12-12 (R20): «صفر كود ⇒ صفر مخزن تقدّم ⇒ الناموس محقّق» ده PASS على غياب،
+        # مش قياس. غياب كود التطبيق معناه الشجرة مش الشجرة، والبوابة بترجّع FAIL بصوت عالي.
+        return False, "مفيش كود تطبيق تحت app/src/main — البوابة ما قاستش أي مخزن تقدّم"
     second, writers = [], []
     for p in srcs:
         rel = os.path.relpath(p, root).replace(os.sep, "/")
@@ -4547,9 +4551,9 @@ def G155(root):
                        + " :: " + " · ".join(second + writers))
     store = os.path.join(main, "java/com/zadmuslim/app2/HifzStore.kt")
     if not os.path.isfile(store):
-        # مفيش مخزن أصلاً (شجرة مصنوعة أو شجرة ناقصة): مفيش مخزن تاني ومفيش كتابة برّه —
-        # الناموس محقّق، والغياب نفسه بيتقاس في G57/G79 (شاشة بلا مصدر). الرقم بيطلع صريح.
-        return True, "مخزن_تقدّم=0 (مفيش HifzStore.kt) مخزن_تاني=0 كتابة_برّه=0"
+        # 2026-12-12 (R20): نفس المرض — «مفيش مخزن ⇒ صفر مخزن تاني» PASS على غياب.
+        # فيه كود تطبيق (فوق) ومفيش HifzStore.kt ⇒ المخزن ضاع، والبوابة بتحمرّ.
+        return False, "HifzStore.kt مش موجود مع وجود كود تطبيق — المخزن ضاع، مش «صفر مخزن»"
     t = rd(store)
     wired = "HifzLegacy.migrate(" in t and "HifzLegacy.MIGRATED_KEY" in t
     return wired, ("مخزن_تقدّم=1 مخزن_تاني=0 كتابة_برّه=0 ترحيل=" + ("موصول" if wired else "مش موصول"))
@@ -7636,14 +7640,23 @@ GATES.append(("G143", "صفر ملف فاضي/تالف في الأصول (٠ ب�
 # فبقى 168 ملف فهرس JavaScript غير صالح. القاعدة: أقواس البنية **برّه السلاسل** زي خط
 # الأساس بالحرف (العدّ + الرأس + الطول)، وأقواس جوّه السلاسل (علامات اقتباس) مسموح تتغيّر.
 # والكاناري بيفشل البوابة لو مش بتحمر على عطل مزروع.
+# 2026-12-12 (R21): كان في **تسجيلين** لنفس المعرّف G170 (فرع التحميل وفرع الفشل) ⇒ معرّف مكرر
+# في السجل، وعدّاد البوابات بيعدّه مرتين. دلوقتي تسجيل واحد بيفشل بصوت عالي لو الموديول مش متحمّل.
 try:
     import structbrackets as _sb
 
-    GATES.append(("G170", "أقواس البنية في oi_lz: العدّ والرأس زي خط الأساس + كاناري", _sb.gate))
+    _g170_impl, _g170_err = _sb.gate, ""
 except Exception as _e:  # البوابة بتفشل بصوت عالي، مش بتعدّي
-    def _g170_missing(root):
-        return False, 'G170: structbrackets مش متحمّل: %s' % _e
-    GATES.append(("G170", "أقواس البنية في oi_lz (البوابة مش متحمّلة)", _g170_missing))
+    _g170_impl, _g170_err = None, "%s: %s" % (type(_e).__name__, _e)
+
+
+def G170(root):
+    if _g170_impl is None:
+        return False, "G170: structbrackets مش متحمّل: %s" % _g170_err
+    return _g170_impl(root)
+
+
+GATES.append(("G170", "أقواس البنية في oi_lz: العدّ والرأس زي خط الأساس + كاناري", G170))
 
 # ===== عدّادات التنقّل (2026-12-12 · قرار main): G160 اتشالت كاسم، والعدّادات دخلت سطر G97 =====
 # المصدر واحد: tools/gate_nav_targets.py (دالة counts). مفيش بوابة بتعيد الحساب.
@@ -7909,7 +7922,9 @@ def _g161(root):
     return _il.import_module("gate_placeholder_titles").gate_placeholder_titles(root)
 
 
-GATES.append(("G161", "صفر عنوان قسم فيه علامة أداة داخلية (CHECK/TODO/…) في مجلد ظاهر", _g161))
+# 2026-12-12 (R14): العنوان كان فيه `TODO` حرفيًا (كموضوع البوابة)، وR14 بيقرا الرمز كعنوان مؤقت.
+# الصياغة اتغيّرت والمعنى زي ما هو: علامات الأدوات الداخلية.
+GATES.append(("G161", "صفر عنوان قسم فيه علامة أداة داخلية (علامة شغل مؤقتة · CHECK · …) في مجلد ظاهر", _g161))
 # اسم الملف لازم يكون لمفتاح **ظاهر** — `zzcanary01.lzma` مش في الكتالوج فالبوابة بتتخطاه،
 # والكاناري كان هيعدّي على شجرة فيها العيب فعلًا. `usul` كتاب ظاهر بمجلد واحد.
 # ---------------------------------------------------------------- G165: عنوان قسم رقم صفحة
@@ -7970,9 +7985,8 @@ CANARY["G144"] = ("__files__", [
 def G168(root):
     import importlib.util, zipfile
     p = os.path.join(root, "tools", "gate_apk_duplication.py")
-    if not os.path.isfile(p):
-        # الشجرة المصنوعة مالهاش tools/ كامل — بنقيس الأداة اللي بتشحن مع البوابات نفسها.
-        p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gate_apk_duplication.py")
+    # 2026-12-12 (R20): كان فيه fallback على مجلد البوابات نفسه — فالبوابة كانت بتقيس نسخة منها
+    # وبتقول PASS على شجرة فاضية. الأداة اللي بتتحاكم هي اللي في **الشجرة**، مفيش قياس الذات.
     if not os.path.isfile(p):
         return False, "tools/gate_apk_duplication.py مش موجود — خطوة «Gate APK duplication» بتشاور على أداة مش في الشجرة"
     src = rd(p)
