@@ -66,7 +66,7 @@ class HomeRingGeometryTest {
         for (width in widths) {
             val r = HomeRing.radiusFor(width, w)
             val ringWidth = 2f * (r + w / 2f)
-            assertTrue("عرض $width: الحلقة $ringWidthdp أوسع من المتاح", ringWidth <= width + 0.01f)
+            assertTrue("عرض $width: الحلقة ${ringWidth}dp أوسع من المتاح", ringWidth <= width + 0.01f)
         }
     }
 
@@ -120,7 +120,7 @@ class HomeRingGeometryTest {
         for (width in widths) {
             val r = HomeRing.radiusFor(width, w)
             val band = maxOf(centerH, 2f * (r + h / 2f))
-            assertTrue("عرض $width: الشريحة $banddp أقصر من الحلقة", band >= 2f * (r + h / 2f) - 0.01f)
+            assertTrue("عرض $width: الشريحة ${band}dp أقصر من الحلقة", band >= 2f * (r + h / 2f) - 0.01f)
         }
     }
 }
