@@ -3997,7 +3997,7 @@
     "data/qis.js"
    ],
    "ed": "٢ مجلد · ٨٧ قسمًا",
-   "hidden": true
+   "hidden": false
   },
   {
    "key": "data/mutun",
@@ -4015,7 +4015,7 @@
     "data/mutun.js"
    ],
    "ed": "٢ مجلد · ٥٢ متنًا",
-   "hidden": true
+   "hidden": false
   },
   {
    "key": "data/arbaeen_sharh",
@@ -4033,7 +4033,7 @@
     "data/arbaeen_sharh.js"
    ],
    "ed": "١ مجلد · ٤٢ شرحًا",
-   "hidden": true
+   "hidden": false
   },
   {
    "key": "data/jazariyya",
@@ -4051,7 +4051,7 @@
     "data/jazariyya.js"
    ],
    "ed": "١ مجلد · ١٦ بابًا · ١٠٨ أبيات",
-   "hidden": true
+   "hidden": false
   },
   {
    "key": "data/dp/burda_busiri",
@@ -4069,7 +4069,7 @@
     "data/dp/burda_busiri.js"
    ],
    "ed": "١ مجلد · ١٥٩ بيتًا",
-   "hidden": true
+   "hidden": false
   },
   {
    "key": "dp:تقريب التهذيب لابن حجر",
