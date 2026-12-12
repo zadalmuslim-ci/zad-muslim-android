@@ -22,17 +22,34 @@ HEAD = re.compile(r'^(.*?DB\.oi(Idx)?\["[^"]+"\]=)', re.S)
 OUT = os.path.join('tools', 'FOOTNOTE_SPANS.tsv')
 
 
-def spans_in(text):
+# 2026-12-12: النهاية كانت أول علامة صفحة OpenITI (`PageV01P013`/`ms001`)، فالمدى بين الشرطات وعلامة
+# الصفحة هو اللي كان بيتقاس — مش الحاشية. التوزيع كان: وسيط 375 · متوسط 441 · أطول 2,431 · 34.7% فوق 500.
+# النهاية بقت **أول `(n)` في أول سطر** (حاشية تالية)، ولو مفيش: الـspan **unbounded ويتشال** —
+# مش بيتقصّ عند رقم اعتباطي، لأن الحاشية الناقصة أسوأ من الغياب: بتدّعي إنها كاملة.
+NEXTNOTE = re.compile(r'[\(\[]\s*(?:\d+|\*)\s*[\)\]]')
+
+
+def spans_in(text, stats=None):
     out = []
     pos = 0
     for m in RULER.finditer(text):
         if m.start() < pos:
             continue
-        nxt = END.search(text, m.end())
-        e = nxt.start() if nxt else len(text)
-        if NUM.match(text[m.end():m.end() + 60].lstrip()):
-            out.append((m.start(), e))
-            pos = e
+        head = NUM.match(text[m.end():m.end() + 60].lstrip())
+        if not head:
+            continue
+        # البحث عن الحاشية **التالية** يبدأ بعد رقم الحاشية الحالية، وإلا الـspan بيقف على رقمه هو.
+        skip = m.end() + (len(text[m.end():m.end() + 60]) - len(text[m.end():m.end() + 60].lstrip())) + head.end()
+        nxt = NEXTNOTE.search(text, skip)
+        if nxt is None:
+            # مفيش حاشية تالية: مش بنقصّ، بنشيل.
+            if stats is not None:
+                stats['unbounded'] = stats.get('unbounded', 0) + 1
+            pos = m.end()
+            continue
+        e = nxt.start()
+        out.append((m.start(), e))
+        pos = e
     return out
 
 
