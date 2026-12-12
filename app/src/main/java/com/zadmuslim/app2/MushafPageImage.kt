@@ -166,7 +166,7 @@ fun MushafPageImage(
             val text = MushafScan.brokenPageText(page)
             val hint = MushafScan.brokenPageHint()
             Column(
-                Modifier.fillMaxSize().padding(dpx(24f))
+                Modifier.fillMaxSize().padding(dpx(ZadIdentity.space(7)))
                     .semantics { contentDescription = text + " — " + hint },
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -178,7 +178,7 @@ fun MushafPageImage(
                     textAlign = TextAlign.Center,
                     tag = "mpage_broken",
                 )
-                Spacer(Modifier.height(dpx(6f)))
+                Spacer(Modifier.height(dpx(ZadIdentity.space(2))))
                 V2Type(
                     hint,
                     V2.Role.CAPTION,
@@ -323,8 +323,8 @@ fun MushafPageScreen(
         }
         // تحكم العرض: التباين (٤ مستويات) والهامش (٤ خطوات) — كل ضغطة بتتحفظ فورًا في المخزن المشفّر.
         Row(
-            Modifier.align(Alignment.TopEnd).padding(dpx(6f)),
-            horizontalArrangement = Arrangement.spacedBy(dpx(4f)),
+            Modifier.align(Alignment.TopEnd).padding(dpx(ZadIdentity.space(2))),
+            horizontalArrangement = Arrangement.spacedBy(dpx(ZadIdentity.space(1))),
         ) {
             ZadTextButton({ tone = MushafTone.next(tone); MushafViewPrefs.setTone(tone) }, Modifier.testTag("ms_tone")) {
                 Text("تباين: " + MushafTone.levelName(tone))

@@ -124,9 +124,9 @@ fun ZadKnowledgeMap(
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(dpx(260f))
+                .height(dpx(DesignTokens.KNOWLEDGE_BOARD_W_DP))
                 .background(p.raised, zadShape(d, 18))
-                .border(dpx(1f), p.border, zadShape(d, 18))
+                .border(dpx(DesignTokens.HAIRLINE_DP), p.border, zadShape(d, 18))
                 // القص ضروري: التكبير بيبعت الرسم بره حدود الكارت (شوفته في رندر ×٣ قبل الإصلاح).
                 .clip(zadShape(d, 18))
                 .testTag("kmap_canvas_box")
@@ -168,15 +168,15 @@ fun ZadKnowledgeMap(
             Text(
                 picked?.name ?: (ar("${countries.size}") + " دولة"),
                 color = p.ink, style = ZadStyle(ZadIdentity.Role.CAPTION, d),
-                modifier = Modifier.align(Alignment.TopStart).padding(dpx(8f))
+                modifier = Modifier.align(Alignment.TopStart).padding(dpx(ZadIdentity.space(3)))
                     .background(p.page.copy(alpha = 0.88f), zadShape(d, 10))
-                    .padding(horizontal = dpx(6f), vertical = dpx(2f))
+                    .padding(horizontal = dpx(ZadIdentity.space(2)), vertical = dpx(ZadIdentity.space(0)))
                     .testTag("kmap_caption"),
             )
             Text(
                 "×" + ar(zoomLabel(scale)),
                 color = p.ink, style = ZadStyle(ZadIdentity.Role.CAPTION, d),
-                modifier = Modifier.align(Alignment.BottomEnd).padding(dpx(8f)).testTag("kmap_zoom"),
+                modifier = Modifier.align(Alignment.BottomEnd).padding(dpx(ZadIdentity.space(3))).testTag("kmap_zoom"),
             )
         }
     }
