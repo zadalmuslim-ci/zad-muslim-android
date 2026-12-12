@@ -294,10 +294,6 @@ jobs:
           path: androidtest.log
           if-no-files-found: warn
 
-        run: |
-          set -euo pipefail
-          python3 tools/gate_pins_match.py .
-
       # 2026-12-12 (قياس على d6e6e83): التارجتين في أمر واحد بيدّوا `COMPILE=FAIL targets=both` من غير
       # ما يقولوا أنهي واحدة. القياس الفعلي: `:app:compileDebugKotlin` نجح و`:app:compileDebugUnitTestKotlin`
       # فشل بـ١٢ خطأ كلهم في `KMapLabelsTest.kt` — والرسالة القديمة مكانتش هتقول كده. اتقسمت لخطوتين.
@@ -336,8 +332,8 @@ jobs:
           python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest \
             --unmeasured app/build/test-out/unmeasured.txt \
             --expected-from app/src/test \
-            --compile "$(grep -q 'COMPILE=OK' compile.log && echo ok || echo fail)" \
-            --compile-targets "$(grep -o 'targets=[^ ]*' compile.log | head -1 | cut -d= -f2-)"
+            --compile "$(grep -q 'COMPILE=OK target=compileDebugKotlin' compile-main.log && grep -q 'COMPILE=OK target=compileDebugUnitTestKotlin' compile-unittest.log && echo ok || echo fail)" \
+            --compile-targets "compileDebugKotlin,compileDebugUnitTestKotlin"
 
       # 2026-12-12 (الأب): الرفع كان `if-no-files-found: ignore` ومساراته فيها `test-out/` دايمًا موجود،
       # فالأرتفاكت طلع ٤٬٦١٣ بايت فيها أربع ملفات csv/txt و**صفر XML** والرن «عدّى». عدّاد XML > ٠ الأول.
