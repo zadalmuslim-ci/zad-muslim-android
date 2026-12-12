@@ -140,6 +140,22 @@ jobs:
           echo "SHOTS_EXIT=$rc (بتتنشر كـexit code)"
           exit $rc
 
+      # 2026-12-12 (الأب): «إحنا بنصلّح شكل من غير ما نشوف صورة واحدة من الرن». العدّاد قبل الرفع:
+      # صفر صورة = فشل، مش أرتفاكت فاضي ولا `warn`.
+      # ملاحظة مقيسة: الهارنس اللي بيرسم فعلًا هو `VisualCoverageTest` (١٢٨ شاشة) — **مش موجود في الشجرة**،
+      # والجوب ده بيشغّل `GoldenScreensTest`/`ZadShotsTest`. فالجوب ده لسه مش بيرسم الـ١٢٨. أول ما
+      # `VisualCoverageTest.kt` يوصل، الأمر بيتغيّر لـ`--tests '*VisualCoverageTest*'` والسقف يبقى ١٢٨.
+      - name: Gate SCREENSHOTS-PRESENT
+        if: always()
+        run: |
+          set -euo pipefail
+          n=$(ls shots-out/*.png 2>/dev/null | wc -l)
+          echo "SCREENSHOTS=$n"
+          if [ "$n" -eq 0 ]; then
+            echo "::error::صفر صورة — الشكل بلا صورة = بلا دليل"
+            exit 1
+          fi
+
       - name: Upload the rendered screens
         if: always()
         uses: actions/upload-artifact@v4
@@ -148,7 +164,7 @@ jobs:
           path: |
             shots-out/
             ${{ runner.temp }}/shots.log
-          if-no-files-found: warn
+          if-no-files-found: error
 
   cryptolab:
     name: "cryptolab - mandatory vectors (crypto gate)"
