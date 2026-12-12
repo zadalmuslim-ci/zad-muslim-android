@@ -50,7 +50,7 @@ f0a810fd85c475be708a228643a22c4b1a8a463db85a556f9d33be549952cd22  ./app/src/main
 099d9c1b22cb33a4891c8d8cf945e8a0bcd617f29fd2179861d00510f291c26c  ./app/src/main/assets/content1.js
 83e817c282b9111ac8ae8a5c03d80bb4c54a4fff18846428248712660e3e5acb  ./app/src/main/assets/content2.js
 50803d271a06635902390bfe9e9a9f44a8f014d6ca731c2627a07bfc30e22559  ./app/src/main/assets/content3.js
-f30b43adf6ac133c2f062b7c8d34d5f0b0d17c92fe3db04a58d5752c2c18a3d3  ./app/src/main/assets/content_manifest.txt
+8d9b88734a6244eb1aa4f061e0ec80c8d2f8516ebc7ec85171c2fbbe60e8aec9  ./app/src/main/assets/content_manifest.txt
 d86686f7718c9fe81ee40111c39dfdeb812aae216143b178071cbe4a4fe9ad9a  ./app/src/main/assets/data/HADITH_LICENSE.txt
 921639486f230dd39a06925a9ea0a4e3c91c7fb657122b38447ba49cc0217ee1  ./app/src/main/assets/data/content-lines.json
 68d4345a5c13138c6df2726b72761e62bfc77be05a4f2d7c7f0e0ca87c88646e  ./app/src/main/assets/data/dropped_empty.tsv
@@ -157,8 +157,8 @@ da49d1ad45aecf9833e78024ff8b942019acef1cc5cc8ec523fa332f9af5de0f  ./app/src/main
 32e3dbcb92a7729bf1131e11aed79797178501cb04d362590ed196fb2ed1002e  ./app/src/main/assets/vol/data/oi_lz/asbab_idx.lzma
 a0321e20fc04205e4d7cce027b9dbfdba1ec5cdb9559465d848891ee9182c4b4  ./app/src/main/assets/vol/data/oi_lz/bagh01.lzma
 012156d5d1f191099c3b2a92320e3ac11e15f6ac2dd78dab68e512f9a0ce5095  ./app/src/main/assets/vol/data/oi_lz/bagh_idx.lzma
-ffd91aa13469bc698f5d5d3b67bfa6377de8ae5d945829e0e7119d2a3bdee1bb  ./app/src/main/assets/vol/data/oi_lz/bidaya01.lzma
-3fbc3788f2ebc59cbda7e3bf162a6938c574086fabbc3566ef446047cdae0c9f  ./app/src/main/assets/vol/data/oi_lz/bidaya_idx.lzma
+e0f22ddfb3f4c6161f01c2e57349b2655b5205cd4b0b0e472d25ef25e85f7e59  ./app/src/main/assets/vol/data/oi_lz/bidaya01.lzma
+bc6ec99704d79ee39c2e512772d30fbd6dfa64e462079f8dd4747bbc0faca6a6  ./app/src/main/assets/vol/data/oi_lz/bidaya_idx.lzma
 44419a9f12883f7ec2d89f96db46f413fcfd9d33af3fd05a0885e2f22a131ed2  ./app/src/main/assets/vol/data/oi_lz/bk11001.lzma
 12a5ce2ae830415b953f3a265e754050c27b6b5af6226585facebd11c5109ffc  ./app/src/main/assets/vol/data/oi_lz/bk11002.lzma
 75bd8a9baf21080936f5a2950583d3144ca27470a12060916136b967c799cc19  ./app/src/main/assets/vol/data/oi_lz/bk11003.lzma
@@ -208,8 +208,8 @@ d943b2b683d56b48b2643ac3805c0f39498aec6a03f3cdfe83aca893aabeb7a5  ./app/src/main
 76d90d08ee27b3ddd22b22c749126aa2f0dc8d146f92d605a5d137a8eeecb856  ./app/src/main/assets/vol/data/oi_lz/fb16612.lzma
 d5edac8e54b719035d6d1d3cbcf3dc787b1cc46036f0bea34335ca35f436acf8  ./app/src/main/assets/vol/data/oi_lz/fb16613.lzma
 bfc4df1ce9e53abadf72d446401a163a7b5fff48c1f9cc3238129205ffaef77d  ./app/src/main/assets/vol/data/oi_lz/fb166_idx.lzma
-b74866f199750a8455cb311c2c1200af44846b2b4213f68bb3f9a3e5327e8674  ./app/src/main/assets/vol/data/oi_lz/ibnhs01.lzma
-065ada64d7980ed7e746164a1db362443e44dc3995ba0bd2b34e7dbba792a7c9  ./app/src/main/assets/vol/data/oi_lz/ibnhs_idx.lzma
+0862e1a5db6a36d11d1dba2726da3287f2a9cc30743f8836a8fe4dd479afbc78  ./app/src/main/assets/vol/data/oi_lz/ibnhs01.lzma
+a807e71e801f8b5343ba91d5dac1b1ce357932245cc79669fda793dfd7769d3d  ./app/src/main/assets/vol/data/oi_lz/ibnhs_idx.lzma
 1635401732fd4f47d2803ffe74dd88c9bb031e3d01ce57ec9fc3cf568a68982d  ./app/src/main/assets/vol/data/oi_lz/ibnqymadarij01.lzma
 ba73c0bf5ad742d9f2c2508d3600ce7bee4dc9c213fc6ae7696f21952040ce23  ./app/src/main/assets/vol/data/oi_lz/ibnqymadarij02.lzma
 ecf955d631b02578f4fa0841cc40d708b4249bc6001a9273d1643dd7e2622166  ./app/src/main/assets/vol/data/oi_lz/ibnqymadarij03.lzma
@@ -282,8 +282,8 @@ f241dba77ade5dde28390a37f1f3fa13c6247ad6d6daf6d5dfcbbb0c661dff64  ./app/src/main
 c7fbbdf763b6000f475034ec225c024aa801c0581462c2b93e8fcfeabadc6b7b  ./app/src/main/assets/vol/data/oi_lz/okh_idx.lzma
 81eb358539a818493f9a45df1680ec16ea5e18960ec4a634b3fdc35fe4d0f448  ./app/src/main/assets/vol/data/oi_lz/ola01.lzma
 4dc10583c30d70e60c9505299c1ed38f4570e15195e61a3f022035934fcda746  ./app/src/main/assets/vol/data/oi_lz/ola_idx.lzma
-97529cfdaffd6801913e9d16f2af3ce53fb6db74240cbeee7dff84091717f578  ./app/src/main/assets/vol/data/oi_lz/ole01.lzma
-af2d7505ec9a2114fc06b4c9956052426a1d3123872bce3119bcfb4e6af29cb5  ./app/src/main/assets/vol/data/oi_lz/ole_idx.lzma
+76dac7fa916d90b64ee45b372dc3265f1e3f8a0ba498f9bbed50ecaedbedbf80  ./app/src/main/assets/vol/data/oi_lz/ole01.lzma
+31ac15232b754d9ca474e9c3f84993418a30235f017df3ad4b414010be827ca0  ./app/src/main/assets/vol/data/oi_lz/ole_idx.lzma
 5a7eac34c717dc4f2b265ea19e279adac4f2b76e62ce954524b76585f606acb9  ./app/src/main/assets/vol/data/oi_lz/olf01.lzma
 36b3a01e58e57d4f3ee226c268c2fcb417ed415b6cdeb4d03c86462a3272b0d8  ./app/src/main/assets/vol/data/oi_lz/olf02.lzma
 8195010a416f07d0d19c54d43d257cab7cdbf6a765032e8512cd7a6952045309  ./app/src/main/assets/vol/data/oi_lz/olf03.lzma
@@ -538,8 +538,8 @@ dfedace7514eeaf2465d41adea5ad4f2bf053f9c72539facd48fe16c3e6559aa  ./app/src/main
 82376d80fec0aead98bb1944d05f1a9b692ea07f0b7a1c4428e134002fbeff3b  ./app/src/main/assets/vol/data/oi_lz/z04806.lzma
 ae1c739ea96adeec1be4cc8571075b9ecee85c1576535554d5f117eaaca6fb30  ./app/src/main/assets/vol/data/oi_lz/z04807.lzma
 be283e9455decd3db17048f15c93342f4ef93eac90d4c4f948c9d770d68f4430  ./app/src/main/assets/vol/data/oi_lz/z048_idx.lzma
-8f709f639504a64f11a77c35093c8b06335fe22618d0e4080a93767cf1acc9f7  ./app/src/main/assets/vol/data/oi_lz/z15001.lzma
-a263d904a0733ab886ac250ddf761d25cf88df60f22fbd6c78b0de4a2573f79a  ./app/src/main/assets/vol/data/oi_lz/z150_idx.lzma
+89f03e4db5172a86eb003f6c5638779f732ca5a686fbb34a97c7ee08526fcc80  ./app/src/main/assets/vol/data/oi_lz/z15001.lzma
+e58e4c19b9cb191ef66a1e530fb0361ecd9ab83fec61ad3d63742741978461cb  ./app/src/main/assets/vol/data/oi_lz/z150_idx.lzma
 6d923c33a58b65e37f76100f6ff55599f41e4d25db90dcc8cdc5e4b8b721a04a  ./app/src/main/assets/vol/data/oi_lz/z15301.lzma
 cf028e803b1ae493ec25b17ca1ba99685bb30e6dca4950caad634e4c20de9ba8  ./app/src/main/assets/vol/data/oi_lz/z153_idx.lzma
 5a4272bd948faec95a9b4dea4ac13a6dab6690930bcda547ba7a313d47dc115b  ./app/src/main/assets/vol/data/omda.js
@@ -649,7 +649,7 @@ f873b41ab44e481d37c14296590e2bf93c202d51a133df7d73cdd03737671fc6  ./app/src/main
 6b84280ac97d4cb63765520eca7275ca2678db4f4e0670cc817d922c4236f10e  ./app/src/main/java/com/zadmuslim/app2/Hisn.kt
 29128dd612e88757d0517c6e1a51d56faeff32cc1169eb6ebe99e4cef77a1a38  ./app/src/main/java/com/zadmuslim/app2/HomeLayout.kt
 34182d577890cfadad8a14c305bc1aa2d57d66207307a57c75c1971a4922564c  ./app/src/main/java/com/zadmuslim/app2/HomeScreen.kt
-68aac457be6ff72612281d4c97df2b59817a26f284b17149939641fe41bad3e8  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
+c334ac9106a0e5f70432ade42ffef3ff02ad25f2b92622b6cd593ffa15a1693c  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
 ac7513f2fc98ed0972934dae1d41e004623778135c0e2320c9fdc0ba74e5b8b3  ./app/src/main/java/com/zadmuslim/app2/IqamaAlarms.kt
 aeabad8d25c6db0949fd9f7cd298ea9cecd1b284dc8a28e29b9dfe5920cd0960  ./app/src/main/java/com/zadmuslim/app2/IqamaRules.kt
 9359376e10c4198b619526861fed37092030d4362272ab248d57739e8617aab3  ./app/src/main/java/com/zadmuslim/app2/Jumua.kt
@@ -1622,6 +1622,7 @@ f0048f5807a36e58ed609318c25542a06656c6b0000b0fd1d2040dfed4e2d881  ./tools/REMOVE
 6a4d735e37863f641ee08585fd3ffa90e817d86a508cd07f61fa651bdee36018  ./tools/SCREEN_SPECS.tsv
 6b7cd91a2d503464b4ed61cfde4c676718be4d21b3f1c47dea47d481b77042a9  ./tools/SCRIPTS_INDEX.tsv
 24bfff87a3fabb62efd54eaf78becce9a4bf948ad8e3fe8159b47324dd0bbdbc  ./tools/SEARCH_LIMITS.md
+1e164063746dfd1c11e66775a100ed7a6561b72df4b00a8f05c7d8777d72ac05  ./tools/SECTIONS_DEBT.tsv
 48933963c58f989b6fec1ee4e9265b9d1bc621b47b0ebde6dcf68badaca888b1  ./tools/SILENT_PATHS.tsv
 2b840aed8e3f6dcc933e62677dd5c0f2a9ea8b2e18a1317fb4b5dadd9421c8e4  ./tools/SOURCE_MATCH_STANDARD.md
 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  ./tools/SPEC_BASELINE.txt
@@ -1649,7 +1650,7 @@ b195d1e9c9e5205658854b58a24c597774eca298392023cebb5a75c7c61351a3  ./tools/apk_br
 e1c3046f871dc49b5754874c2be3a103b89c867db40222e9eb996a9203dfe331  ./tools/apk_size_report.py
 029c87fec512dbd75f59b84dc75852ae7ac5f2a37eb245d2ef06b13bc695e787  ./tools/apple_limits.py
 f73c20fb8d81f406940136aef4e12a9af10354c43941d714fecea797c60e297c  ./tools/askcalc_wire.py
-d29c6c937aeb0b10d4d0afb821e2ee8f78ddb5a4e7097aada0cec397ef054b36  ./tools/assets_sha256.txt
+669bbc65bd5bda6e927a9a704cc57304449d2752f96db2946d344a1abf7349e0  ./tools/assets_sha256.txt
 d051ad5aa41dab70e1c9b338d2ec9cbc27a7dd08faa24d615ae379fb09023027  ./tools/assume_count.py
 563a474200888543877505867b3fe2803c510ca40d6b548872737874854f9682  ./tools/attack50_any.py
 b344240060427369fc1e7f25d64aac8fd63b27fa2656e24e488d443c110ea746  ./tools/attack_rules.py
@@ -1820,6 +1821,8 @@ a4224be53f52aad9661db87324928d4847bec8a57a53cd1f705bcf383f0c606c  ./tools/sample
 85f74e675d8541d150f2cb9d771c8491ff48e45fc783849619e9bb58f44366e8  ./tools/search_gold.py
 a443dc7d58de54ef40ccd565971b03fd9ebe29cde185f0d88af9251a5a077b63  ./tools/search_index_build.py
 b746b954f53b7104fa2a4e1e2f99d6c88b95d24ea38939ac185240ffe7f2a360  ./tools/section_dup_gate.py
+9eff9a1335acb4d640a38bdb6eed45071416e64b9de128f3388757a6b5847d45  ./tools/sections_baseline.tsv
+11308cac6d24810c117643fffb478ff8041a32bf5bb32726f1d6ea2b826bf008  ./tools/sections_ratchet.py
 8571b40c13ad5aa12159a01ce24fcd23c0ace1f9c53280f946733dd885e3dbaa  ./tools/snap_oi_scan.py
 c11c8774eeeb7501f42f63badd3ba2c4537b0ec6c70110c695f32f783c4c069b  ./tools/source_identity.py
 28e77a5e408d11978f9eb960bac50ee68244364c6bf9c4fd70b5957625c1c0e2  ./tools/space_gate.sh
