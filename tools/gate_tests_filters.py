@@ -24,6 +24,8 @@ import sys
 import tempfile
 
 PAT = re.compile(r"--tests\s+'([^']+)'|--tests\s+\"([^\"]+)\"")
+# حارس وقت التشغيل: صفر ملف JUnit (أو صفر تست) ⇒ فشل. لازم يكون في نفس الـworkflow.
+GUARD = re.compile(r'XML[^\n]*?-eq\s*0|APP_TEST_XML|APP_TESTS_RUN')
 
 
 def _patterns(text):
@@ -58,8 +60,15 @@ def scan(root):
             # فلتر ديناميكي (`${{ … }}`) مش ممكن يتأكد منه ساكنًا. ما بيتحسبش PASS — بيتطبع بالاسم
             # كـ«غير قابل للتحقق»، وكل workflow فيه واحد لازم يكون فيه حارس وقت التشغيل:
             # صفر ملف JUnit ⇒ فشل (زي ما عملنا في ci.yml).
-            if "${{" in pat:
+            # 2026-12-12: الفلتر ممكن يكون **متغير شل** (`"$f"`) مش بس تعبير GitHub (`${{ … }}`).
+            # أول نسخة من `verify-patch.yml` بتلف على فلاتر متعددة بـ`--tests "$f"` فالبوابة شافته
+            # «فلتر اسمه $f» وحمرت — false positive. بس التساهل مع الديناميكي لازم يبقى **بشرط**:
+            # الفلتر الديناميكي مسموح فقط لو نفس الـworkflow فيه **حارس صفر-XML وقت التشغيل**،
+            # وإلا يبقى الطريق مفتوح لخطوة تقول «نجحت» وهي شغّلت صفر تست.
+            if "${{" in pat or "$" in pat:
                 dynamic.append((name, pat))
+                if not GUARD.search(text):
+                    fails.append((name, pat, "فلتر ديناميكي بدون حارس صفر-XML وقت التشغيل"))
                 continue
             checked += 1
             # Gradle --tests يقبل wildcards؛ نطابق بها على مسار الملف ثم على اسم الكلاس
@@ -101,6 +110,22 @@ def selftest():
             print("SELFTEST OK: فلتر بيطابق ملف متتبَّع ⇒ صفر مخالفة")
         else:
             print("SELFTEST FAIL: متوقع 0 مخالفة، طلع %s (checked=%d)" % (fails, checked))
+            ok = False
+        # (٢ب) فلتر ديناميكي بدون حارس صفر-XML ⇒ يتمسك
+        open(wf, "w").write("run: gradle :app:testDebugUnitTest --tests \"$f\"\n")
+        fails, checked, _, _dyn = scan(td)
+        if len(fails) == 1 and "حارس" in fails[0][2]:
+            print("SELFTEST OK: فلتر متغير شل بدون حارس صفر-XML ⇒ اتمسك")
+        else:
+            print("SELFTEST FAIL: الديناميكي بدون حارس عدّى: %s" % (fails,))
+            ok = False
+        # (٢ج) نفس الفلتر + حارس ⇒ مسموح
+        open(wf, "w").write('run: |\n  gradle :app:testDebugUnitTest --tests "$f"\n  if [ "${XML:-0}" -eq 0 ]; then exit 1; fi\n')
+        fails, checked, _, _dyn = scan(td)
+        if not fails and _dyn:
+            print("SELFTEST OK: فلتر متغير شل + حارس صفر-XML ⇒ مسموح ومطبوع كديناميكي")
+        else:
+            print("SELFTEST FAIL: الديناميكي مع الحارس اترفض: %s" % (fails,))
             ok = False
         # (٢) فلتر على كلاس مش موجود ⇒ يتمسك بالاسم
         open(wf, "w").write("run: gradle :app:testDebugUnitTest --tests '*GhostTest*'\n")
