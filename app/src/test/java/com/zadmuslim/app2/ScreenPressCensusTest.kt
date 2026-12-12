@@ -136,6 +136,24 @@ class ScreenPressCensusTest {
         pressAll("AZKAR", scroll = true, assertSomething = true)
     }
 
+    // ------------------------------------------------------------------ الرئيسية
+
+    /**
+     * الرئيسية (الشكل المزخرف). بتتركّب من غير بارامترات، وجذرها `home_ornate`.
+     * الكروت بتوصل بـ`Nav.go`، فالبصمة اللي فيها `Nav.target` هي اللي بتحكم إن الضغطة وصلت.
+     */
+    @Test fun homeScreenCensus() {
+        rule.setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                MaterialTheme(colorScheme = Theme22Material.scheme(Theme22Material.active())) {
+                    Box(Modifier.fillMaxSize()) { HomeOrnateScreen() }
+                }
+            }
+        }
+        rule.waitForIdle()
+        pressAll("HOME", scroll = true, assertSomething = true)
+    }
+
     // ------------------------------------------------------------------ المكتبة
 
     @Test fun libraryScreenCensus() {
