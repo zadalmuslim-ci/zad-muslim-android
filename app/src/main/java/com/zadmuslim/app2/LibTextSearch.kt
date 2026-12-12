@@ -64,7 +64,7 @@ fun LibTextSearchPane(lib: OiLib, oiIndexJs: String, tag: String, state: LibSear
         state.running = true
         withContext(Dispatchers.Default) {
             // التعداد اتنقل لدالة نقية (LibDocs.kt) عشان يتقاس على الـJVM بلا Compose — نفس السلوك بالحرف.
-            val docs = libSearchDocs(lib, oiIndexJs) { my != state.generation }
+            val docs = libSearchDocs(lib, oiIndexJs, cancelled = { my != state.generation })
             // الدفعة بتتكتب في حالة Compose من الخيط الخلفي: الكتابة في snapshot آمنة من أي خيط،
             // وإعادة الرسم بتتحوّل للـmain لوحدها.
             val n = LibSearch.scan(docs, query, LIB_SEARCH_LIMIT,

@@ -135,7 +135,7 @@ object CorpusSearchIndex {
                 zsi = null
                 lastWhy = "index-key-not-in-catalogue:" + noCat
                 source = "scan"
-                try { ix.close() } catch (e: Throwable) { }
+                try { ix.close() } catch (e: Throwable) { ErrLog.log("corpus.close", "close failed: " + e.javaClass.simpleName) }
                 build(lib)
                 return
             }
@@ -144,7 +144,7 @@ object CorpusSearchIndex {
                 zsi = null
                 lastWhy = "index-key-not-in-pack:" + noFile
                 source = "scan"
-                try { ix.close() } catch (e: Throwable) { }
+                try { ix.close() } catch (e: Throwable) { ErrLog.log("corpus.close", "close failed: " + e.javaClass.simpleName) }
                 build(lib)
                 return
             }
@@ -154,7 +154,7 @@ object CorpusSearchIndex {
                 zsi = null
                 lastWhy = "index-mismatch:" + ix.bookCount() + "/" + want
                 source = "scan"
-                try { ix.close() } catch (e: Throwable) { }
+                try { ix.close() } catch (e: Throwable) { ErrLog.log("corpus.close", "close failed: " + e.javaClass.simpleName) }
                 build(lib)
                 return
             }
