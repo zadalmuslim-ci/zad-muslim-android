@@ -58,7 +58,7 @@ jobs:
           chmod 600 "$KS" .ci/rel-key/store.pw
           echo "ZAD_STORE_FILE=$KS" >> "$GITHUB_ENV"
           echo "ZAD_STORE_PASSWORD_FILE=$GITHUB_WORKSPACE/.ci/rel-key/store.pw" >> "$GITHUB_ENV"
-          echo "ZAD_KEY_ALIAS=zad" >> "$GITHUB_ENV"
+          echo "ZAD_KEY_ALIAS=zadmuslim" >> "$GITHUB_ENV"
 
       - name: Build the signed ship APK
         # -Pzad.allowOversize=YES: فلاج المشروع لنسخ الإثبات — بيسجّل تجاوز السقف بدل ما يفشل البناء،

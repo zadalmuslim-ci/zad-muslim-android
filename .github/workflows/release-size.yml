@@ -68,7 +68,7 @@ jobs:
           chmod 600 "$KS" .ci/rel-key/store.pw
           echo "ZAD_STORE_FILE=$KS" >> "$GITHUB_ENV"
           echo "ZAD_STORE_PASSWORD_FILE=$GITHUB_WORKSPACE/.ci/rel-key/store.pw" >> "$GITHUB_ENV"
-          echo "ZAD_KEY_ALIAS=zad" >> "$GITHUB_ENV"
+          echo "ZAD_KEY_ALIAS=zadmuslim" >> "$GITHUB_ENV"
           echo "::notice title=release key::throwaway key generated in this job — size measurement only"
 
       # نسخة التسليم هي `ship` (isMinifyEnabled = true + توقيع مفتاح الإصدار) — مش release ومش ciTest.
@@ -168,7 +168,7 @@ jobs:
           chmod 600 "$KS" .ci/rel-key/store.pw
           echo "ZAD_STORE_FILE=$KS" >> "$GITHUB_ENV"
           echo "ZAD_STORE_PASSWORD_FILE=$GITHUB_WORKSPACE/.ci/rel-key/store.pw" >> "$GITHUB_ENV"
-          echo "ZAD_KEY_ALIAS=zad" >> "$GITHUB_ENV"
+          echo "ZAD_KEY_ALIAS=zadmuslim" >> "$GITHUB_ENV"
 
       - name: Build the plain release APK (gate may fail on size — the number is still the deliverable)
         continue-on-error: true
