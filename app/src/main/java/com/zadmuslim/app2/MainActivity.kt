@@ -359,11 +359,12 @@ fun App(quran: List<Surah>) {
     val nt = Nav.target
     if (nt != null && open?.id != nt) { open = defs.firstOrNull { it.id == nt } }
     // 2026-12-11: كبير وواضح — مفتاح محفوظ ⇒ التطبيق يفتح على الشاشة الكبيرة زي ما المستخدم سابه.
-    // القراءة هنا هي «نقطة الدخول» اللي بتخلّي الحفظ له معنى بعد إغلاق التطبيق.
-    LaunchedEffect(Unit) {
-        if (BigClearPrefs.isOn() && open == null && Nav.target == null) {
-            open = defs.firstOrNull { it.id == "bigclear" }
-        }
+    // 2026-12-12: القيمة بقت من state ([BigClearPrefs])، والتطبيق بيحصل **أول ما المستخدم يرجع للرئيسية**
+    // مش في التشغيل الجاي بس. ولما يتقفل والمستخدم واقف على الشاشة الكبيرة، الشاشة بتخرج لوحدها.
+    val bigClearOn = BigClearPrefs.isOn()
+    LaunchedEffect(bigClearOn, open?.id, Nav.target) {
+        if (bigClearOn && open == null && Nav.target == null) open = defs.firstOrNull { it.id == "bigclear" }
+        if (!bigClearOn && open?.id == "bigclear") open = null
     }
     val o = open
     // بند M4 (الحركة): انتقال واحد لكل الشاشات — cross-fade بمدة ZadMotion.SWITCH_MS بين الرئيسية وأى شاشة
@@ -371,7 +372,12 @@ fun App(quran: List<Surah>) {
     // والشاشة الخارجة بتفضل موجودة لحد ما التلاشى يخلص.
     // V93: زر رجوع الهاتف. مكانش فيه BackHandler في الشجرة كلها، فالرجوع من أي شاشة كان بيقفل التطبيق.
     // دلوقتي: رجوع من شاشة ⇒ الرئيسية. رجوع من الرئيسية ⇒ سلوك النظام (خروج)، وده المتوقع.
-    BackHandler(enabled = o != null) { open = null; Nav.target = null }
+    // 2026-12-12: الرجوع من «كبير وواضح» = خروج منه. من غير كده الشاشة كانت هترجع تفتح نفسها
+    // (المفتاح لسه على «مفتوح»)، والمستخدم يبقى محبوس في وضع مفيهوش زرار رجوع غير الخروج.
+    BackHandler(enabled = o != null) {
+        if (o?.id == "bigclear") BigClearPrefs.set(false)
+        open = null; Nav.target = null
+    }
     ZadScreenSwitch(o, Modifier.fillMaxSize()) { target ->
         when (target) {
             null -> GlassSurface(level = "surface", modifier = Modifier.fillMaxSize()) {
