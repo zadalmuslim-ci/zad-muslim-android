@@ -24,8 +24,9 @@ class DisplayModesTest {
         "إياك نعبد وإياك نستعين", "اهدنا الصراط المستقيم", "صراط الذين أنعمت عليهم"
     )
 
-    @Test fun sixModesAndEveryModeKeepsEveryWord() {
-        assertEquals("modes", 6, DisplayModes.ALL.size)
+    @Test fun everyModeKeepsEveryWord() {
+        // 2026-12-12: خمسة أوضاع عرض — «ليلي» خرج منهم وبقى [PaperTone.NIGHT]. وضع واحد لكل معنى.
+        assertEquals("modes", 5, DisplayModes.ALL.size)
         val base = DisplayModes.words(paras)
         assertTrue("the sample has words", base.isNotEmpty())
         for (m in DisplayModes.ALL) {
@@ -47,28 +48,33 @@ class DisplayModesTest {
         println("PAGES=${pages.size} WORDS=${DisplayModes.words(pages).size} LOST=0")
     }
 
-    @Test fun nightModeIsReadableOnEveryTheme() {
-        var worst = 99.0
-        for (t in Themes22.ALL) {
-            val bg = DisplayModes.background(DisplayModes.Mode.Night, hex(t.background))
-            val ink = DisplayModes.ink(DisplayModes.Mode.Night, hex(t.surface))
-            val r = Themes22.contrast("#%06X".format(0xFFFFFF and ink.value.toLong().let { (it shr 32).toInt() }), "#%06X".format(0xFFFFFF and bg.value.toLong().let { (it shr 32).toInt() }))
-            worst = minOf(worst, r)
+    /**
+     * 2026-12-12: التست كان بيستخدم وضع «ليلي» اللي اتشال من `DisplayModes` لأنه كان معنى تاني
+     * لكلمة «ليل» غير اللي في الثيمات. دلوقتي الليل بقى [PaperTone.Tone.NIGHT]، والتست بيلف على
+     * **٣٧ سمة** ويقيس الورقة والحبر الحقيقيين اللي الشاشة بترسمهم — مش قيمة ميتة عشان التست يعدّي.
+     */
+    @Test fun everyPaperToneIsReadableOnEveryTheme() {
+        val all = Themes37.all()
+        assertEquals("the catalogue the themes screen shows", 37, all.size)
+        for (tone in PaperTone.ALL) {
+            var worst = 99.0
+            var worstName = ""
+            for (t in all) {
+                val r = Themes22.contrast(PaperTone.inkHex(t, tone), PaperTone.paperHex(t, tone))
+                if (r < worst) { worst = r; worstName = t.name }
+            }
+            assertTrue("tone ${tone.id} must stay above 4.5:1, worst $worst on $worstName", worst >= 4.5)
+            println("PAPER_${tone.id.uppercase()}_WORST=%.2f@%s".format(worst, worstName))
         }
-        assertTrue("night text must stay above 4.5:1, worst $worst", worst >= 4.5)
-        println("NIGHT_CONTRAST_WORST=%.2f".format(worst))
     }
 
-    @Test fun theBarOpensAllSixAndKeepsTheChoice() {
+    @Test fun theBarOpensEveryModeAndKeepsTheChoice() {
         rule.setContent { ModeReader(paras, "rd") }
         for (m in DisplayModes.ALL) rule.onNodeWithTag("rd_mode_${m.id}").assertExists()
-        rule.onNodeWithTag("rd_mode_night").performClick()
-        rule.waitForIdle()
-        rule.onNodeWithTag("rd_body_night").assertExists()
         rule.onNodeWithTag("rd_mode_columns").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("rd_body_columns").assertExists()
-        println("MODE_BAR=6 CLICKED=night,columns")
+        println("MODE_BAR=${DisplayModes.ALL.size} CLICKED=columns")
     }
 
     @Test fun readingPositionFollowsTheModeSwitch() {

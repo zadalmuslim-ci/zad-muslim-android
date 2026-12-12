@@ -12,7 +12,7 @@ import androidx.compose.ui.graphics.Color
  *
  * **الوضع ده لشاشة القراءة بس:** الحالة بتتقرا جوه [ModeReader]، ومفيش أي أثر على باقي التطبيق.
  *
- * **الليل مش وضع عرض:** `Mode.Night` اتشال من [DisplayModes] عشان ميبقاش فيه معنيين لكلمة واحدة،
+ * **الليل مش وضع عرض:** وضع «ليلي» اتشال من [DisplayModes] عشان ميبقاش فيه معنيين لكلمة واحدة،
  * وأي جهاز محفوظ عنده `viewmode=night` بيترحّل في [DisplayModes.read] لـ`Page` + `papertone=night`.
  */
 object PaperTone {
@@ -55,27 +55,26 @@ object PaperTone {
      * لون الورقة. [fallback] هو أرضية الشاشة الحالية (من لوحة الاتجاه) وبيستخدم لو الثيم مش متاح.
      */
     fun paper(tone: Tone, fallback: Color): Color = Guard.safe("papertone-paper", fallback) {
-        val t = Theme22Material.active()
-        when (tone) {
-            Tone.CREAM -> blendToWhite(t.background, CREAM_MIX)
-            Tone.PARCHMENT -> blendToWhite(t.background, PARCHMENT_MIX)
-            Tone.NIGHT -> hex(t.background)
-        }
+        hex(paperHex(Theme22Material.active(), tone))
     }
 
-    /** الحبر على الورقة: بحد ٤٫٥:١ محسوب، ومش اختيار لون ثابت. */
+    /** الحبر على الورقة: بحد [INK_MIN] محسوب، ومش اختيار لون ثابت. */
     fun ink(tone: Tone, fallback: Color): Color = Guard.safe("papertone-ink", fallback) {
-        val t = Theme22Material.active()
-        val paperHex = when (tone) {
-            Tone.CREAM -> blendHex(t.background, CREAM_MIX)
-            Tone.PARCHMENT -> blendHex(t.background, PARCHMENT_MIX)
-            Tone.NIGHT -> t.background
-        }
-        hex(Themes22.inkOn(t.text, paperHex, INK_MIN))
+        hex(inkHex(Theme22Material.active(), tone))
     }
 
-    private fun blendToWhite(hexColor: String, amount: Float): Color =
-        Color(android.graphics.Color.parseColor(blendHex(hexColor, amount)))
+    /**
+     * نفس الحساب لكن على **سمة محدّدة** — للاختبار على الـ٣٧ سمة. الدالتين اللي فوق بيلفّوا على
+     * [Theme22Material.active]، وده مش كافي لتست يثبت إن الوضع مقروء على كل سمة.
+     */
+    fun paperHex(t: Themes22.Theme22, tone: Tone): String = when (tone) {
+        Tone.CREAM -> blendHex(t.background, CREAM_MIX)
+        Tone.PARCHMENT -> blendHex(t.background, PARCHMENT_MIX)
+        Tone.NIGHT -> t.background
+    }
+
+    fun inkHex(t: Themes22.Theme22, tone: Tone): String =
+        Themes22.inkOn(t.text, paperHex(t, tone), INK_MIN)
 
     /** مزج لون hex بالبياض بنسبة [amount]، وإرجاع hex — عشان التباين يتحسب على نفس القيمة المعروضة. */
     private fun blendHex(hexColor: String, amount: Float): String {

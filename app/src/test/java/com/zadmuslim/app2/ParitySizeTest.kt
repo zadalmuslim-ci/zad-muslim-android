@@ -36,7 +36,7 @@ class ParitySizeTest {
 
             val ratio = 100.0 * pf.length() / src.length()
             println("PARITY_MEASURED file=$name src=${src.length()} parity=${pf.length()} ratio=%.2f%%".format(ratio))
-            println("PARITY_MEASURED covered=${Parity.covered(root).size} essential=${Guard.ESSENTIAL.size}")
+            println("PARITY_MEASURED covered=${Parity.covered(root).size} essential=${DataStore.ESSENTIAL.size}")
 
             // الناموس: التكافؤ مش أكبر من الأصل، وبيقدر يعيد بناء شريحة واحدة تالفة.
             assertTrue("التكافؤ أكبر من الأصل: ${pf.length()} > ${src.length()}", pf.length() <= src.length())
