@@ -252,6 +252,12 @@ object ZadIcons {
         // 2026-12-12 (بند honor): اللوحة بتقرا من `DeedsStore` — نفس مصدر «خزنة الأعمال»،
         // فنفس الأيقونة عن قصد: نفس المعنى، ومفيش ملف جديد بيتشحن.
         "honor" -> R.drawable.sec_deeds
+        // 2026-12-12 (الستة بلا أيقونة): أربع شاشات مسجّلة `ScreenDef` وموجودة، وناقصها **الربط** بس.
+        // كل واحدة خدت أيقونة معناها من الموجود — صفر ملف جديد بيتشحن.
+        "challenge" -> R.drawable.ic_calendar_96      // تحدّي الشهر — مربوط بالشهر
+        "feelings" -> R.drawable.ic_heart_96          // «إنت حاسس بإيه؟»
+        "surahPages" -> R.drawable.quran              // صفحات السور — نفس عيلة القرآن
+        "topicPage" -> R.drawable.sec_topics          // صفحة السورة/الموضوع
         "hajj" -> R.drawable.sec_hajj
         "hifz" -> R.drawable.sec_hifz
         "talqeen" -> R.drawable.sec_talqeen
