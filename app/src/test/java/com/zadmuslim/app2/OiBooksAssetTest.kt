@@ -20,11 +20,22 @@ class OiBooksAssetTest {
     @Test fun everyRowNamesItsBookAndItsLicence() {
         val text = asset.readText()
         // The generated file has one "key": field per row and one "alias": field per alias row.
-        assertEquals("catalogue rows in the file", 316, Regex("\"key\":").findAll(text).count())
-        assertEquals("alias rows in the file", 33, Regex("\"alias\":").findAll(text).count())
+        // 2026-12-12: الأرقام دي كانت ٣١٦/٣٣/٢٨٣ من حالة قديمة قبل ما المكتبة تتحسم على ٦٢ عملًا ظاهرًا.
+        // المقيس على الملف المشحون: ٢٨٨ صف · ١٣ صف alias · ٦٢ ظاهر (بعد إسقاط الـalias والـhidden).
+        assertEquals("catalogue rows in the file", 288, Regex("\"key\":").findAll(text).count())
+        assertEquals("alias rows in the file", 13, Regex("\"alias\":").findAll(text).count())
         val lib = Oi.load(text)!!
         val visible = lib.books.size
-        assertEquals("visible books after aliases collapse", 283, visible)
+        assertEquals("visible books after aliases collapse", 62, visible)
+        // 2026-12-12 (قرار الأب): التست يحرس الإسناد مش العدّ بس. أي صف ظاهر بلا مصدر أو بلا نص رخصة = أحمر.
+        // الصفوف المخفية مش داخلة: المستخدم ما بيوصلهاش.
+        // ملاحظة مقيسة: `files` فاضي في ٦١ من ٦٢ صف ظاهر عن قصد — كتب OpenITI مسارها بيتولّد من
+        // المفتاح (`volumePath(book, 1)`)، و`files` بيستخدم بس لما `src == "direct"`. فتوكيد «files غير فاضي»
+        // كان هيحمّر التست على بيانات سليمة؛ اللي بيتأكد هنا: المصدر ونص الرخصة.
+        val noSrc = lib.books.filter { it.src.isBlank() }.map { it.key }
+        assertEquals("visible books with no source id", emptyList<String>(), noSrc)
+        val noLicenceId = lib.books.filter { it.lic.isBlank() }.map { it.key }
+        assertEquals("visible books with no licence id", emptyList<String>(), noLicenceId)
         assertEquals("keys must be unique", lib.books.size, lib.books.map { it.key }.toSet().size)
         val noLic = lib.books.filter { it.lic.isBlank() }.map { it.key }
         assertEquals("books with no licence text", emptyList<String>(), noLic)

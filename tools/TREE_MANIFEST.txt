@@ -1179,7 +1179,7 @@ b770a24efecab3e6beda538a51e70f00f36acf35aafe6bea4bb593e7a8fee5e6  ./app/src/test
 8a81477f3c902fce589a241dbb6b3c9a96fe7e196f9b02b6b79afbc0c2d8dd89  ./app/src/test/java/com/zadmuslim/app2/NavShapeTest.kt
 454daeb77696e94eae57d929788a1da2c21fba64be79e6e819c3ab0956096523  ./app/src/test/java/com/zadmuslim/app2/NotificationGateTest.kt
 af9b1438cfd09d282078e7f8ce93d339f608a08973937080d1803928cf0c9374  ./app/src/test/java/com/zadmuslim/app2/NotifyStateTest.kt
-274650652a5db46a25c2af098e6ca2a96a914ec17b8ff0c0ff73dd7961759fbf  ./app/src/test/java/com/zadmuslim/app2/OiBooksAssetTest.kt
+8f47d313010d57615ecbed81d974575f6d3fc7e5b0d312038c0f90fcff0668e1  ./app/src/test/java/com/zadmuslim/app2/OiBooksAssetTest.kt
 05dcf1d46f95208f2da7ed60699f46a9d260dba5a97482d9f5d439bcdeecbefe  ./app/src/test/java/com/zadmuslim/app2/OiBooksShapeTest.kt
 970f161aa2f68e4fa912fd7755863aa2343b57de837492a14664508dd724d00e  ./app/src/test/java/com/zadmuslim/app2/OiVolumeKeyTest.kt
 dcf30e06789a8125616da17a0c11175b8a21740f509a862a94619e5539c15992  ./app/src/test/java/com/zadmuslim/app2/OnThisDayTest.kt
@@ -1852,7 +1852,7 @@ aac692ac5ef34e97ef85aab847323759b7624c06133d928f1d14a9fd50fa1d2e  ./tools/test_b
 3711897b9b879d05fae8fb40cf774dcd9a2525e3d9088b8e279d1fee2d03834a  ./tools/tokens_gate.py
 42cd2d1309a7d70e9b528d3550bdc5c2fb7af40c65d42969951d0a25aab18d3c  ./tools/topics_build.py
 43ce5518ea59037b4a13886a0a5c82bfeb767bdb46c5ef58041f2decef4f7913  ./tools/ui_audit.py
-4946a43a4cbaf6d975b8ff7dae06b04893ad4fa4b40abc0789b18a7b7ef5d854  ./tools/ui_pins.json
+3f2fc5540a5d6c8e59a175c88de95b5a466db3c97ffed1bb8b7e65263a539673  ./tools/ui_pins.json
 8c7d479fb0f097b8973042685b4e11b1569875bc7ea23f742e27789e69d0300b  ./tools/unref_analyse.py
 2902b2fc678c3ea606ea231e63c7b6a7f07b7c5f06f0c504b6dbd7cf2465332f  ./tools/unref_integrity.py
 1b77d833edce1abde4988c4c3f45fac23f178d4dda4de429d43716556509eeda  ./tools/v17_accepted_all_drops.txt
