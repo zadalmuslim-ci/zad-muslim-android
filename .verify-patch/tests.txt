@@ -1,1 +1,2 @@
-com.zadmuslim.app2.VisualCoverageTest
+com.zadmuslim.app2.NotifyDeadEndTest
+com.zadmuslim.app2.NotifyFreshInstallTest
