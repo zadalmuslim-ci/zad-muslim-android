@@ -456,7 +456,7 @@ fun App(quran: List<Surah>) {
 fun ContentNotReadyLine(onCheck: () -> Unit) {
     val msg = ContentGate.message(KeyRing.count, KeyRing.state, Packs.ready, Packs.error)
     if (msg == null) return
-    Card(Modifier.fillMaxWidth().padding(dpx(ZadIdentity.space(3))).testTag("content_not_ready")) {
+    CardGlass(Modifier.fillMaxWidth().padding(dpx(ZadIdentity.space(3))).testTag("content_not_ready")) {
         Column(Modifier.padding(dpx(ZadIdentity.space(4)))) {
             Text(msg, Modifier.testTag("content_not_ready_text"))
             Text(ContentGate.reason(KeyRing.count, KeyRing.state, Packs.ready, Packs.error), Modifier.testTag("content_not_ready_reason"))

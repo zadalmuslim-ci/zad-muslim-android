@@ -39,7 +39,7 @@ private fun RecordsScreen(spec: UDSpec) {
         OutlinedTextField(
             value = text, onValueChange = { text = it },
             label = { Text("أضف عنصرًا") },
-            modifier = Modifier.fillMaxWidth().testTag("ud_input_${spec.id}"),
+            modifier = Modifier.zadFieldGlass().fillMaxWidth().testTag("ud_input_${spec.id}"),
         )
         ZadTextButton({ if (text.isNotBlank()) { UserData.add(spec.id, UDRow(text, "", 0L)); text = "" } },
             Modifier.testTag("ud_add_${spec.id}")) { Text("أضف") }
@@ -77,7 +77,7 @@ private fun CalcScreen(spec: UDSpec) {
                     inputs.value = UserData.inputs(spec.id)
                 },
                 label = { Text(f) },
-                modifier = Modifier.fillMaxWidth().testTag("ud_in_${spec.id}_$f"),
+                modifier = Modifier.zadFieldGlass().fillMaxWidth().testTag("ud_in_${spec.id}_$f"),
             )
         }
         if (spec.rule.isBlank()) {

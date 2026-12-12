@@ -138,7 +138,7 @@ fun MasjidScreen(onBack: () -> Unit = {}) {
                 label = { Text("دوّر باسم المسجد") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-                modifier = Modifier.fillMaxWidth().testTag("masjid_search"),
+                modifier = Modifier.zadFieldGlass().fillMaxWidth().testTag("masjid_search"),
             )
             // 2026-12-11: مسجد المستخدم غالبًا مش في ملف OSM (فاقوس فيها ٨ مساجد في المدينة، ٥ بأسماء)،
             // فلازم يقدر يضيفه باسمه من غير إحداثيات — الإقامة مش محتاجة إحداثيات أصلًا.

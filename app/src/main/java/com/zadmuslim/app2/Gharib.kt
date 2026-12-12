@@ -385,6 +385,7 @@ fun WordMeaningDialog(
     val st = remember(word) { Gharib.stats() }
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = zadPalette(ZadIdentity.current).surface,
         title = { Text(word, modifier = Modifier.testTag("word_dialog_head"), fontWeight = FontWeight.Bold) },
         text = {
             Column(Modifier.testTag("word_dialog_body")) {
@@ -445,7 +446,7 @@ fun GharibScreen() {
             onValueChange = { q = it },
             singleLine = true,
             label = { Text("اكتب كلمة أو جزءًا من المعنى") },
-            modifier = Modifier.fillMaxWidth().testTag("gharib_field"),
+            modifier = Modifier.zadFieldGlass().fillMaxWidth().testTag("gharib_field"),
         )
         if (all.isEmpty()) {
             // لسه بيقرا: مفيش رسالة فشل. خلص وطلع صفر: بنقول السبب بالنص.

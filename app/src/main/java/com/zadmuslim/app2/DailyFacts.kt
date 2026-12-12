@@ -109,7 +109,7 @@ fun FactsScreen() {
         if (f.cat.isNotEmpty())
             Text(f.cat, style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier.padding(top = Pad.s12).testTag("facts_cat"))
-        Card(Modifier.fillMaxWidth().padding(top = Pad.s4)) {
+        CardGlass(Modifier.fillMaxWidth().padding(top = Pad.s4)) {
             Column(Modifier.padding(Pad.s12)) {
                 Text(f.title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.testTag("facts_title"))
                 Text(f.text, style = MaterialTheme.typography.bodyLarge,

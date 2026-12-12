@@ -20,7 +20,7 @@ fun SurahSearch() {
     // ١١٤ سورة بتتفلتر مرة لكل نص بحث، مش كل بناء للشاشة.
     val hits = remember(q) { Perf.timed("search") { QTools.filter(Data.quran, q) } }
     Column(Modifier.fillMaxSize()) {
-        OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth().testTag("qsearch"), singleLine = true, label = { Text("ابحث في السور أو رقم السورة…") }, textStyle = AppFont.fieldTextStyle())
+        OutlinedTextField(q, { q = it }, Modifier.zadFieldGlass().fillMaxWidth().testTag("qsearch"), singleLine = true, label = { Text("ابحث في السور أو رقم السورة…") }, textStyle = AppFont.fieldTextStyle())
         // V93: نتائج البحث كانت نص ساكن — بتدور على سورة ومافيش طريقة تفتحها، مع إن بند «بحث» في الدوك بيفتح الشاشة دي
         // بالذات. دلوقتي كل صف بيفتح السورة نفسها بـNav.go("surah", n)، وله تاج مستقل للاختبار.
         // الفلترة متزامنة (remember(q)) فمفيش حالة تحميل هنا: N/A بسبب مكتوب، مش سبينر وهمي.
@@ -43,7 +43,7 @@ fun SurahSearch() {
 @Composable
 fun JuzMap() = LazyColumn(Modifier.fillMaxSize().padding(Pad.s8)) {
     items(30, key = { k -> k + 1 }) { k -> val j = k + 1; val c = QTools.juz(Data.quran, Data.pages, Data.juz, j)
-        Card(Modifier.fillMaxWidth().padding(bottom = Pad.s8)) { Column(Modifier.padding(Pad.s12)) {
+        CardGlass(Modifier.fillMaxWidth().padding(bottom = Pad.s8)) { Column(Modifier.padding(Pad.s12)) {
             Text("الجزء $j", style = MaterialTheme.typography.titleMedium)
             Text(c.suras.joinToString("، ") { it.name + if (it.part) " (جزء منها)" else "" })
             Text("${c.verses} آية • الصفحات ${c.p0}–${c.p1}", style = MaterialTheme.typography.bodySmall) } } }

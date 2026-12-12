@@ -137,7 +137,7 @@ fun OnThisDayScreen() {
                 style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = Pad.s4).testTag("onthisday_cover"))
             return@Column
         }
-        Card(Modifier.fillMaxWidth().padding(top = Pad.s12)) {
+        CardGlass(Modifier.fillMaxWidth().padding(top = Pad.s12)) {
             Column(Modifier.padding(Pad.s12)) {
                 Text(e.title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.testTag("onthisday_title"))
                 Text(e.text, style = MaterialTheme.typography.bodyLarge,

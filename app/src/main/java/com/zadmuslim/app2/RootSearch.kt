@@ -89,7 +89,7 @@ fun RootSearchScreen() {
                     value = q,
                     onValueChange = { q = it.take(RootSearchData.MAX_QUERY + 1) },
                     label = { Text("اكتب كلمة: صبر · الصابرين · استغفار") },
-                    modifier = Modifier.fillMaxWidth().testTag("root_search_field"),
+                    modifier = Modifier.zadFieldGlass().fillMaxWidth().testTag("root_search_field"),
                 )
                 Text(
                     when {

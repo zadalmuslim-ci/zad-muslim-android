@@ -76,7 +76,7 @@ fun NumbersVaultScreen() {
                 onValueChange = { q = it },
                 singleLine = true,
                 label = { Text("رقم (٧) أو لفظ (سبع · سبعون)") },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = dpx(ScreenTokens.PAD_18_DP), vertical = Pad.s8).testTag("numbers_field"),
+                modifier = Modifier.zadFieldGlass().fillMaxWidth().padding(horizontal = dpx(ScreenTokens.PAD_18_DP), vertical = Pad.s8).testTag("numbers_field"),
             )
         }
         if (q.isBlank()) {

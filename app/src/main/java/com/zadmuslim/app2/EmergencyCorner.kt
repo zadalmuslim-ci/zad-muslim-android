@@ -166,7 +166,7 @@ fun EmergencyCornerScreen() {
             }
             for (r in s.rows) {
                 item {
-                    Card(Modifier.fillMaxWidth().padding(bottom = Pad.s4)) {
+                    CardGlass(Modifier.fillMaxWidth().padding(bottom = Pad.s4)) {
                         Column(Modifier.padding(Pad.s12)) {
                             Text(r.entity, style = MaterialTheme.typography.bodyMedium)
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -192,7 +192,7 @@ fun EmergencyCornerScreen() {
         if (model.emails.isNotEmpty()) {
             item { Text("البريد الإلكتروني", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = Pad.s12).testTag("emails")) }
             for (e in model.emails) item {
-                Card(Modifier.fillMaxWidth().padding(bottom = Pad.s4)) {
+                CardGlass(Modifier.fillMaxWidth().padding(bottom = Pad.s4)) {
                     Column(Modifier.padding(Pad.s12)) {
                         Text(e.entity, style = MaterialTheme.typography.bodyMedium)
                         Text(e.email, style = MaterialTheme.typography.titleSmall)
@@ -204,7 +204,7 @@ fun EmergencyCornerScreen() {
         if (model.coverage.isNotEmpty()) {
             item { Text("شركات المرافق", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = Pad.s12)) }
             for ((k, v) in model.coverage) item {
-                Card(Modifier.fillMaxWidth().padding(bottom = Pad.s4)) {
+                CardGlass(Modifier.fillMaxWidth().padding(bottom = Pad.s4)) {
                     Column(Modifier.padding(Pad.s12)) {
                         Text(k, style = MaterialTheme.typography.bodyMedium)
                         Text(v ?: "اختر شركتك من القائمة", style = MaterialTheme.typography.bodySmall)
@@ -215,7 +215,7 @@ fun EmergencyCornerScreen() {
         if (model.unconfirmed.isNotEmpty()) {
             item { Text("أرقام متداولة بلا مصدر رسمي", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = Pad.s12)) }
             for (r in model.unconfirmed) item {
-                Card(Modifier.fillMaxWidth().padding(bottom = Pad.s4)) {
+                CardGlass(Modifier.fillMaxWidth().padding(bottom = Pad.s4)) {
                     Column(Modifier.padding(Pad.s12)) {
                         Text(r.entity + " — " + r.number, style = MaterialTheme.typography.bodyMedium)
                         Text(r.source, style = MaterialTheme.typography.bodySmall)
@@ -226,7 +226,7 @@ fun EmergencyCornerScreen() {
         if (model.conflicts.isNotEmpty()) {
             item { Text("تعارضات بلا ترجيح", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = Pad.s12)) }
             for (c in model.conflicts) item {
-                Card(Modifier.fillMaxWidth().padding(bottom = Pad.s4)) {
+                CardGlass(Modifier.fillMaxWidth().padding(bottom = Pad.s4)) {
                     Column(Modifier.padding(Pad.s12)) {
                         Text(c.first, style = MaterialTheme.typography.bodyMedium)
                         Text(c.second, style = MaterialTheme.typography.titleMedium)
@@ -237,7 +237,7 @@ fun EmergencyCornerScreen() {
         if (model.directories.isNotEmpty()) {
             item { Text("دليل الجهات", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = Pad.s12)) }
             for (e in model.directories) item {
-                Card(Modifier.fillMaxWidth().padding(bottom = Pad.s4)) {
+                CardGlass(Modifier.fillMaxWidth().padding(bottom = Pad.s4)) {
                     Column(Modifier.padding(Pad.s12)) {
                         Text(e.name, style = MaterialTheme.typography.bodyMedium)
                         if (e.address.isNotEmpty()) Text(e.address, style = MaterialTheme.typography.bodySmall)

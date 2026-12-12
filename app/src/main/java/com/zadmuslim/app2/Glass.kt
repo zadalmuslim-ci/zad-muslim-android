@@ -7,6 +7,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -190,6 +192,25 @@ fun Modifier.zadFieldGlass(radiusDp: Int = 14): Modifier {
     val c = zadPalette(ZadIdentity.current)
     val level = LocalGlassLevel.current ?: DesignTokens.GLASS.getOrNull(1) ?: DesignTokens.GLASS[0]
     return this.zadGlassFill(level, radiusDp, c.surface.copy(alpha = level.tintAlpha + 0.08f), c.primary)
+}
+
+/**
+ * الكارت الزجاجى — بديل `Card` بنفس شكل النداء بالظبط، عشان التحويل يبقى سطر واحد عند كل موضع
+ * (`Card(` ← `CardGlass(`) من غير ما كل ملف يجيب `CardDefaults` و`Color.Transparent` و`dp`.
+ *
+ * نفس ترتيب الرسم بتاع [ZadCard]: صبغة السمة + إطار + لمعة، وصفر RenderEffect — الطبقة المميّعة
+ * هى الـbackdrop اللى ورا الشاشة، فالكارت مش بياخد خانة من ميزانية التمويه (G30).
+ */
+@Composable
+fun CardGlass(
+    modifier: Modifier = Modifier,
+    radiusDp: Int = 16,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val c = zadPalette(ZadIdentity.current)
+    val level = LocalGlassLevel.current ?: DesignTokens.GLASS.getOrNull(1) ?: DesignTokens.GLASS[0]
+    val shape = RoundedCornerShape(dpx((if (radiusDp >= 999) ZadIdentity.DOCK_RADIUS_DP else radiusDp).toFloat()))
+    Column(modifier.clip(shape).zadGlass(level, radiusDp, c.surface, c.primary)) { content() }
 }
 
 /**
