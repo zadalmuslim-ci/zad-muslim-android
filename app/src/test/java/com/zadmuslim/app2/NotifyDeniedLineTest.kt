@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.Lifecycle
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -97,13 +98,20 @@ class NotifyDeniedLineTest {
         )
     }
 
-    /** اللي المستخدم بيشوفه بالحرف: المسار اللي اتشال بيتسمّى في السطر، مش «في حاجة غلط» عامة. */
-    @Test fun theLineNamesThePathThatWasSilenced() {
+    /**
+     * السلسلة كاملة، مش الطرفين لوحدهم: مسار **حقيقي** بيتبعت والإذن مقفول (الأذان) ⇒ السطر بيسمّي
+     * الأذان بالعربي. ده اللي بيثبت إن المستخدم بيشوف **إيه** اللي ضاع، مش بس إن في سطر.
+     */
+    @Test fun aRealSilencedAdhanIsNamedOnTheLine() {
         shadowOf(RuntimeEnvironment.getApplication()).denyPermissions(NotificationGate.PERMISSION)
-        NotifySilence.record(NotifyPaths.ADHAN)
+        PrayerAlarms.notifyPrayer(app, "fajr", PrayerSettings.DEFAULT_VOICE)
         content()
         rule.waitForIdle()
         rule.onNodeWithTag("notify_denied_silenced").assertExists()
         rule.onNodeWithText(NotifySilence.line(), substring = true).assertExists()
+        assertTrue(
+            "السطر لازم يسمّي الأذان: " + NotifySilence.line(),
+            NotifySilence.line().contains(NotifyPaths.label(NotifyPaths.ADHAN)),
+        )
     }
 }
