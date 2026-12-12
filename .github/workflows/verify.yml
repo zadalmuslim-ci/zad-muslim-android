@@ -306,6 +306,26 @@ jobs:
       # مسار التسليم. `verify.yml` هو اللي بيبني الـAPK اللي بيتسلّم، وما كانش فيه أي فحص للـ`keys.bin`
       # **من جوه الـAPK** — فالعيب المقيس (dex بيثبت `8cb43a07…` والملف المشحون `57a5078f…`) عدّى هنا
       # وظهر للمستخدم كـ«تعذّر إصلاح ١ ملف بيانات» كل إقلاع. الملف من جوه الـAPK، مش من الشجرة.
+      # 2026-12-12 (قرار main): مسار تسليم واحد. بوابة `APK-IS-THE-RIGHT-ONE` كانت في `ci-apk.yml` بس،
+      # فنسخة التسليم (من هنا) ما كانش عليها أي فحص للملف المشحون. مسارين بيطلّعوا APK = واحد بيتنسى
+      # (وده اللي حصل: إصلاح keys.bin كان في ci-apk وفضل مكسور هنا).
+      # عدّ `res/raw/` من `unzip -l` مش دليل — AAPT2 بيقصّر المسارات (`res/kM.ogg`) فالعدّ بيطلع صفر
+      # على نسخة سليمة. العدّ من جدول الموارد نفسه: `type raw`.
+      - name: Gate APK-IS-THE-RIGHT-ONE (الحجم · التوقيع · موارد raw من جدول الموارد)
+        run: |
+          set -euo pipefail
+          APK="$(ls app/build/outputs/apk/debug/*.apk | head -1)"
+          SZ="$(stat -c%s "$APK")"
+          echo "APK_BYTES=$SZ"
+          # الأرضية: ٢٩٢٬٠٦٦٬٣٥٨ بايت مقيسة على c2f073af. الأرضية ٢٠٠ ميجا = فقدان محتوى فادح، مش تقلّب حجم.
+          if [ "$SZ" -lt 200000000 ]; then echo "APK-IS-THE-RIGHT-ONE: FAIL — الحجم $SZ أقل من ٢٠٠ ميجا"; exit 1; fi
+          AAPT2="$(ls "$ANDROID_HOME"/build-tools/*/aapt2 2>/dev/null | tail -1)"
+          if [ -z "$AAPT2" ]; then echo "::error::aapt2 مش موجود — الملف مش مقيس"; exit 1; fi
+          RAW=$("$AAPT2" dump resources "$APK" | grep -c 'type raw') || RAW=-1
+          echo "RAW_RES=$RAW"
+          if [ "$RAW" -lt 7 ]; then echo "APK-IS-THE-RIGHT-ONE: FAIL — موارد raw = $RAW (المتوقع ≥ ٧)"; exit 1; fi
+          echo "APK-IS-THE-RIGHT-ONE: OK (raw=$RAW · bytes=$SZ)"
+
       - name: Gate KEYS-BIN-MATCHES-THE-DEX (من جوه الـAPK)
         run: |
           set -euo pipefail
