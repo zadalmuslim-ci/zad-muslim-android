@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""gen_v7_names.py — المرجع الواحد لأسماء الكتب: `tools/v7_names.tsv`.
+"""gen_v7_names.py — المرجع الواحد لأسماء الكتب: `tools/WORK_NAMES.tsv`.
 
 **ليه:** `sirk` كان «السيرة النبوية لابن كثير» في `CATALOGUE_354.tsv` و«البداية والنهاية» في
 `oi_books.json` — والاسم الغلط ودّى قرار حذف لكتاب تاني. الجدول ده مرجع واحد:
@@ -8,7 +8,7 @@
 واللي ملوش صف في `oi_books` بيتاخد من الكتالوج ويتعلّم `name_source=derived`.
 `status` = single (المصدرين متفقين) · variant (نفس الاسم بصيغة/طبعة أطول) · CONFLICT (اسمين مختلفين — لازم حد يقرر).
 
-    python3 tools/gen_v7_names.py [--tree .] [--out tools/v7_names.tsv]
+    python3 tools/gen_v7_names.py [--tree .] [--out tools/WORK_NAMES.tsv]
 """
 import argparse
 import glob
@@ -46,7 +46,7 @@ def norm(s):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tree", default=".")
-    ap.add_argument("--out", default="tools/v7_names.tsv")
+    ap.add_argument("--out", default="tools/WORK_NAMES.tsv")
     a = ap.parse_args()
     tree = os.path.abspath(a.tree)
 

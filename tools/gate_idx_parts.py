@@ -23,8 +23,15 @@ def rd_text(path):
 
 
 def _load(path):
-    with lzma.open(path, "rb") as f:
-        return f.read().decode("utf-8", "replace")
+    """يفك ضغط جزء. 2026-12-12: كان بيرمي EOFError على ملف مقصوص (الكاناري المزروع بتاع G137
+    بيزرع جزءًا مقطوعًا بالتصميم)، فالسيلفتست كله كان بيقع بـEOFError بدل ما البوابة تفشل.
+    البوابة اللي بتقع مش بوابة: بترجع "" وهنا الحكم يبقى «مقصوص»، مش استثناء بيوقف ١١٧ بوابة.
+    """
+    try:
+        with lzma.open(path, "rb") as f:
+            return f.read().decode("utf-8", "replace")
+    except Exception:
+        return ""
 
 
 def _balanced(txt, i):
@@ -136,6 +143,9 @@ def main(root="."):
         base, num = m.group(1), int(m.group(2))
         ip = os.path.join(d, base + "_idx.lzma")
         part_txt = _load(os.path.join(d, p + ".lzma"))
+        if not part_txt:
+            bad.append((p, 0, 0, 0))   # جزء مقصوص/مش مقروء = مدخل مش مقيس، والبواية تحمر
+            continue
         key = base + str(num)
         n_part = _json_len(part_txt, 'DB.oi["%s"]=' % key)
         n_idx = None

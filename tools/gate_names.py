@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""G134 — صفر تعارض أسماء: `tools/v7_names.tsv` هو المرجع الواحد، وأي CONFLICT = FAIL.
+"""G134 — صفر تعارض أسماء: `tools/WORK_NAMES.tsv` هو المرجع الواحد، وأي CONFLICT = FAIL.
 
 **السبب المقيس:** `sirk` اتسمّى «السيرة النبوية لابن كثير» في `CATALOGUE_354.tsv` و«البداية والنهاية»
 في `oi_books.json`، والاسم الغلط ودّى قرار حذف لكتاب تاني (٦d878da). البوابة دي بتمنع الصنف ده:
 كل مفتاح له اسم واحد مرجعي، وأي اختلاف جوهري بين المصدرين = أحمر لحد ما حد يقرر.
 
-`status` في `tools/v7_names.tsv`: single (متفقين) · variant (صيغة/طبعة أطول) · CONFLICT (اسمين مختلفين).
+`status` في `tools/WORK_NAMES.tsv`: single (متفقين) · variant (صيغة/طبعة أطول) · CONFLICT (اسمين مختلفين).
 `derived` = الاسم من الكتالوج بس (مفيش صف في oi_books) — مسموح، بس متعلَّم.
 
     python3 tools/gate_names.py <tree>
@@ -15,8 +15,8 @@ import os
 import sys
 
 GID = "G134"
-NAME = "صفر تعارض أسماء — v7_names.tsv هو المرجع الواحد"
-F = "tools/v7_names.tsv"
+NAME = "صفر تعارض أسماء — WORK_NAMES.tsv هو المرجع الواحد"
+F = "tools/WORK_NAMES.tsv"
 
 
 def gate_names(root):

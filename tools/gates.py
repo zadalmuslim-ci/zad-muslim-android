@@ -1210,10 +1210,20 @@ CANARY = {
 }
 
 def _plant_file(base, rel, text):
-    """يكتب ملف على مسار نسبي حر (موديول تاني، ملف بره java/pkg)."""
+    """يكتب ملف على مسار نسبي حر (موديول تاني، ملف بره java/pkg).
+
+    2026-12-12: كان بيفتح بوضع نص دايمًا، فأول كاناري بيزرع بايتات (ملف باينري) وقّع السيلفتست
+    بـ`TypeError: write() argument must be str, not bytes` عند G129 — يعني `--selftest` ما كانش
+    بيكمل أصلًا، وده اللي خلّى «كام بوابة بتمسك عطلها» رقمًا مجهولًا. البايتات بتتكتب بايتات.
+    """
     p = os.path.join(base, rel)
-    os.makedirs(os.path.dirname(p), exist_ok=True)
-    open(p, "w", encoding="utf-8").write(text)
+    d = os.path.dirname(p)
+    if d:
+        os.makedirs(d, exist_ok=True)
+    if isinstance(text, (bytes, bytearray)):
+        open(p, "wb").write(text)
+    else:
+        open(p, "w", encoding="utf-8").write(text)
     return p
 
 
@@ -1569,6 +1579,11 @@ def selftest():
             _seen.add(_k); _cases.append((_g, _f, _t))
     if _dups:
         print("مدخل كاناري مكرر حرفيًا في CANARY (اتشال من العدّ): " + " · ".join(_dups))
+    _only = os.environ.get("ZAD_SELFTEST_ONLY", "").strip()
+    if _only:
+        _want = {x.strip() for x in _only.split(",") if x.strip()}
+        _cases = [c for c in _cases if c[0] in _want]
+        print("# ZAD_SELFTEST_ONLY=%s ⇒ %d حالة" % (_only, len(_cases)))
     results = []
     for gid, fname, text in _cases:
         b2 = tempfile.mkdtemp(); build(b2)
