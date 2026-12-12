@@ -25,7 +25,13 @@ EXTS = (".kt", ".kts", ".py", ".java", ".xml", ".yml", ".yaml", ".tsv", ".txt",
 
 
 def scan(root):
+    """(العلامات, عدد الملفات اللي اتقرت فعلًا).
+
+    العدد بيرجع بقصد: R20 (2026-12-12) مسك إن البوابة كانت بترجّع PASS على شجرة فاضية —
+    صفر ملف اتقرا كان بيتحسب «صفر علامة» ⇒ غياب القياس اتسجل نجاح. ده عكس اللي البوابة موجودة عشانه.
+    """
     hits = []
+    files = 0
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
         for name in sorted(filenames):
@@ -35,12 +41,13 @@ def scan(root):
             rel = os.path.relpath(full, root)
             try:
                 with open(full, encoding="utf-8", errors="replace") as f:
+                    files += 1
                     for i, line in enumerate(f, 1):
                         if line.startswith(MARKERS):
                             hits.append((rel, i, line.rstrip()[:40]))
             except OSError:
                 continue
-    return hits
+    return hits, files
 
 
 def selftest():
@@ -49,7 +56,7 @@ def selftest():
     good = os.path.join(root, "A.kt")
     with open(good, "w", encoding="utf-8") as f:
         f.write("fun a() = 1\n")
-    if scan(root):
+    if scan(root)[0]:
         print("SELFTEST FAIL: ملف نضيف اتقرا كتعارض")
         ok = False
     else:
@@ -57,11 +64,18 @@ def selftest():
     bad = os.path.join(root, "B.kt")
     with open(bad, "w", encoding="utf-8") as f:
         f.write("<<<<<<< ours\nval x = 1\n=======\nval x = 2\n>>>>>>> theirs\n")
-    hits = scan(root)
+    hits, nfiles = scan(root)
     if any(h[0] == "B.kt" for h in hits):
         print("SELFTEST OK: علامة ⇒ اتمسكت بالاسم (B.kt:%d)" % hits[0][1])
     else:
         print("SELFTEST FAIL: العلامة ما اتمسكتش")
+        ok = False
+    # كاناري R20 (2026-12-12): شجرة فاضية لازم ترفض، مش تعدّي. «صفر ملف» مش «صفر علامة».
+    empty = tempfile.mkdtemp(prefix="g142.empty.")
+    if scan(empty) == ([], 0):
+        print("SELFTEST OK: شجرة فاضية ⇒ صفر ملف مقروء (main بيرجّع NO INPUT/rc=2، مش PASS)")
+    else:
+        print("SELFTEST FAIL: شجرة فاضية ما اترجعتش (0 ملف)")
         ok = False
     return 0 if ok else 1
 
@@ -73,14 +87,17 @@ def main():
     a = ap.parse_args()
     if a.selftest:
         return selftest()
-    hits = scan(a.root)
+    hits, nfiles = scan(a.root)
+    if nfiles == 0:
+        print("G142 NO INPUT · صفر ملف مصدر تحت %s — بوابة ما قرتش حاجة مش بوابة عدّت" % a.root)
+        return 2
     if hits:
         print("G142 FAIL · %d علامة تعارض في %d ملف — الشجرة مش مبنية"
               % (len(hits), len({h[0] for h in hits})))
         for rel, i, txt in hits[:40]:
             print("  %s:%d  %s" % (rel, i, txt))
         return 1
-    print("G142 PASS · صفر علامة تعارض")
+    print("G142 PASS · صفر علامة تعارض في %d ملف" % nfiles)
     return 0
 
 
