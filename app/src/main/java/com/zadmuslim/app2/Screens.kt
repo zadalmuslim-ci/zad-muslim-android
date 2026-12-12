@@ -174,7 +174,7 @@ object Registry {
             ScreenDef("surahmap", "خريطة السورة", { need("محور", SurahMap.load(Nav.arg)?.blocks?.size ?: 0) }) { SurahMapScreen(Nav.arg) },
             // 2026-12-12: «خط زمني للقصة» — ١٦ قصة · ٤٤ حلقة من `story_timeline.js`.
             // المدخل: عدد القصص (المحتوى المشحون)، مش رقم مكتوب بالإيد.
-            ScreenDef("storyTimeline", "خط زمني للقصة", { need("قصة", KStoryData.ALL.size) }) { StoryTimelineScreen() },
+            ScreenDef("storyTimeline", "خط زمني للقصة", { need("قصة", StoryData.topics().size) }) { StoryTimelineScreen() },
             ScreenDef("selfcheck", "فحص شامل", { need("سورة", d.quran.size) }) { ZadGlassPage { SelfCheckScreen() } },
             ScreenDef("sources", "المراجع والمصادر", { RefTexts.OPENITI.substringBefore(":") }) { ZadGlassPage { ReferencesScreen() } },
             ScreenDef("dedication", "الإهداء", { need("إهداء", Dedication.LINE.length) }) { ZadGlassPage { DedicationScreen() } },
