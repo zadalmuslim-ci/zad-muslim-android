@@ -850,8 +850,9 @@ def G33(root):
     if not m:
         return False, "ZAD_READER_IDS مش موجود"
     ids = re.findall(r'"([^"]+)"', m.group(1))
-    if len(ids) < 41:
-        return False, "ZAD_READER_IDS=%d (المطلوب 41 على الأقل) ناقص=%s" % (len(ids), [])
+    # 2026-12-12: كان 41 ونزل 40 بعد شيل معرّف bidaya الشبح (شاشة اتشالت وفضل المعرّف).
+    if len(ids) < 40:
+        return False, "ZAD_READER_IDS=%d (المطلوب 40 على الأقل) ناقص=%s" % (len(ids), [])
     # العدّ لوحده بيتغش: بدّلت "quran" بـ"zzz_fake_screen" والعدّ فضل 41 والبوابة قالت PASS.
     # فكل id لازم يكون مذكور كـliteral بره بلوك الـset نفسه (شاشة أو توجيه بيستخدمه فعلاً).
     rest = zt[:m.start()] + zt[m.end():]
@@ -881,7 +882,17 @@ def G33(root):
             mt = code_only(rd(p))
             if "zadGlass(" in mt and "glassFor(" not in mt:
                 return False, "شريط الزجاج فى MainActivity مش محكوم بـglassFor"
-    return True, ("قارئات=%d مصمتة · glassFor محكوم · host محكوم · كل_id_له_مرجع=%d" % (len(ids), len(ids) - len(phantom)))
+    # 2026-12-12 (أمر main): الـid له مرجع ليست الشاشة موجودة. bidaya فضل في المجموعة بعد ما
+    # شاشته اتشالت (Screens.kt:214)، والـGenEntry فضل بيوجّه لشاشة مش موجودة، والبوابة قالت PASS.
+    # كل id لازم له مسار فعلي: ScreenDef(id) أو SpecRegistry.of(id). مفيش استثناء بالاسم.
+    noscreen = sorted([i for i in ids
+                       if ('ScreenDef("%s"' % i) not in other
+                       and ('SpecRegistry.of("%s")' % i) not in other])
+    if noscreen:
+        return False, ("%d id في ZAD_READER_IDS بلا شاشة (مفيش ScreenDef ولا SpecRegistry.of): %s"
+                       % (len(noscreen), noscreen))
+    return True, ("قارئات=%d مصمتة · glassFor محكوم · host محكوم · كل_id_له_مرجع=%d · كل_id_له_شاشة=%d"
+                  % (len(ids), len(ids) - len(phantom), len(ids) - len(noscreen)))
 
 
 def _read_any(fp):
@@ -1278,7 +1289,9 @@ CANARY = {
  "G26": ("KBank.kt", 'object KBank { private var lastShard = ""; private var lastEntries: List<Array<Any?>> = emptyList() }'),
  "G30": ("HomeScreen.kt", 'fun home() = Column {}'),
  "G33": [("ZadDesign.kt", CLEAN["ZadDesign.kt"].replace('"r40"', '')),
-         ("ZadDesign.kt", CLEAN["ZadDesign.kt"].replace('"r5"', '"zzz_fake_screen"', 1))],
+         ("ZadDesign.kt", CLEAN["ZadDesign.kt"].replace('"r5"', '"zzz_fake_screen"', 1)),
+         ("ZadDesign.kt", CLEAN["ZadDesign.kt"].replace('"qisas", "seerah",', '"qisas", "seerah", "bidaya",', 1)),
+         ("ZadWidget.kt", CLEAN["ZadWidget.kt"] + '\n// "bidaya" mention only\n')],
  # G50 مش بيقرا نص: بيقرا باك. العطل المزروع بتاعه باك صغير فيه مدخل نصّه "404: Not Found"،
  # وبيتبني بنفس دالة البناء اللي الفحص الذاتي بتاعه بيستخدمها.
  "G50": ("__pack__", None),

@@ -62,7 +62,6 @@ val GEN_ENTRIES: List<GenEntry> = listOf(
     GenEntry("prophet", 1, "إدريس عليه السلام"),
     GenEntry("qstory", 1, "فسار موسى والخَضِر حتى أتيا أهل قرية"),
     GenEntry("dalil", 0, "دليل حياة المسلم"),
-    GenEntry("bidaya", 0, "هذه الصفحة تُفتح من داخل التطبيق."),
     GenEntry("spiritDash", 0, "لوحتي الروحية"),
     GenEntry("lifeChart", 0, "لوحة الحياة الإيمانية"),
     GenEntry("textStats", 0, "إحصاءات عددية من النص"),
