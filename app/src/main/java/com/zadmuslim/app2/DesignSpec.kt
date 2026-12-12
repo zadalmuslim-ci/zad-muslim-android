@@ -303,65 +303,115 @@ object DesignTokens {
     /** حشو صف واحد في قائمة المفقود. */
     const val MISSING_ROW_PAD_DP = 2f
     // ===================== أغلفة الكتب (BookCover.kt) =====================
-    // الغلاف بيتولّد من بيانات الكتاب: مفيش صورة، مفيش ملف، مفيش حقوق. كل رقم هنا هو الرقم الوحيد
-    // اللي بيحدد شكل الغلاف؛ الشاشة بتقرا توكن ومش بتكتب مقاس.
+    // الغلاف بيتولّد من بيانات الكتاب: لون العلم + إطار ذهبي + كعب + شيب العلم + النص. مفيش صورة،
+    // مفيش ملف، مفيش حقوق. كل رقم هنا هو الرقم الوحيد اللي بيحدد الشكل؛ الشاشة بتقرا توكن ومش بتكتب مقاس.
 
-    /** نسبة عرض الغلاف لارتفاعه — ٢:٣ هي نسبة الكتاب المطبوع. */
+    /** نسبة عرض الغلاف لارتفاعه — ٢:٣ نسبة الكتاب المطبوع. */
     const val COVER_ASPECT = 0.66f
     /** أصغر عرض للغلاف في الشبكة: ١٤٨ بيدي عمودين على شاشة ٣٦٠ والكتاب فيها مقروء. */
     const val COVER_MIN_W_DP = 148f
+    /** تحت العرض ده الغلاف بيدخل الوضع المصغّر: أول كلمة بس، لأن النص الصغير بيبقى نقط. */
+    const val COVER_COMPACT_MAX_DP = 72f
     /** استدارة الغلاف — من مقياس الاستدارة المسموح ([RADIUS_ALLOWED]). */
     const val COVER_RADIUS_DP = 12
-    /** سُمك إطار الغلاف الشعري. */
+    /** سُمك خط الإطار والقوس. */
     const val COVER_RIM_DP = 1f
-    /** سُمك خط الزخرفة الواحد. */
-    const val COVER_MOTIF_STROKE_DP = 1f
-    /** المسافة بين إطار الغلاف الداخلي وحرفه — الزخرفة بتحترم منطقة الكعب وما بتترسمش تحته. */
-    const val COVER_RIM_INSET_DP = 0f
-    /** حشو الغلاف الداخلي كنسبة من عرضه (مش رقم مطلق، عشان يفضل صح على أى مقاس). */
-    const val COVER_PAD_FRAC = 0.085f
+    /** سُمك الخط الذهبي تحت العنوان. */
+    const val COVER_RULE_DP = 1.5f
+    /** حشو الغلاف الداخلي كنسبة من عرضه. */
+    const val COVER_PAD_FRAC = 0.10f
     /** كعب الكتاب على اليمين كنسبة من العرض. */
     const val COVER_SPINE_FRAC = 0.075f
-    /** صبغة الزخرفة في الوضع الفاتح. */
-    const val COVER_MOTIF_ALPHA = 0.15f
-    /** صبغة الزخرفة في الوضع الغامق — أعلى شوية لأن الأرضية أغمق. */
-    const val COVER_MOTIF_ALPHA_DARK = 0.20f
-    /** أقصى سطور للعنوان على غلاف صغير. */
-    const val COVER_TITLE_LINES = 3
-    /** أقصى سطور للعنوان على غلاف مكبّر (صفحة الكتاب). */
+    /** الإطار الذهبي الخارجي والداخلي كنسبة من العرض. */
+    const val COVER_FRAME_FRAC = 0.055f
+    const val COVER_FRAME2_FRAC = 0.078f
+    /** نصف قطر قوس الركن. */
+    const val COVER_CORNER_FRAC = 0.045f
+    /** أول سطر في الغلاف (العنوان) كنسبة من الارتفاع. */
+    const val COVER_TITLE_TOP_FRAC = 0.13f
+    /** أقصى سطور للعنوان على غلاف صغير / مكبّر. */
+    const val COVER_TITLE_LINES = 4
     const val COVER_TITLE_LINES_BIG = 4
     /** الفجوة بين أغطية الشبكة — درجة من سلّم المسافات. */
     const val COVER_GRID_GAP_STEP = 3
-    /** عدد خانات لون الغلاف: كل كتاب بياخد خانة، والتوزيع بخطوة أولية مع ٥١٢ بيمنع أي تكرار. */
-    const val COVER_SLOTS = 512
-    /** خطوة التوزيع على الخانات (١٩٧ أولى مع ٥١٢) — بتخلي كل كتابين متجاورين لونين متباعدين. */
-    const val COVER_STRIDE = 197
-    /** عدد الزخارف المرسومة. */
-    const val COVER_MOTIFS = 6
+    /** شيب العلم: نصف استدارة (قرص)، حشو رأسي، وبعده عن المؤلف كنسبة من العرض. */
+    const val COVER_CHIP_RADIUS_DP = 999
+    const val COVER_CHIP_PAD_V_DP = 4f
+    const val COVER_CHIP_GAP_FRAC = 0.06f
+    /** سنة الوفاة: بُعدها عن الحد السفلي، وشفافيتها. */
+    const val COVER_YEAR_LIFT_DP = 8f
+    const val COVER_YEAR_ALPHA = 0.85f
+    /** درجة الذهب في كل الأغلفة (واحدة، عشان النظام واحد). */
+    const val COVER_GOLD_HUE = 42f
+    /** صبغات الذهب: خط الكعب · الإطار الخارجي · الإطار الداخلي · الأقواس. */
+    const val COVER_GOLD_LINE_ALPHA = 0.55f
+    const val COVER_GOLD_FRAME_ALPHA = 0.85f
+    const val COVER_GOLD_INNER_ALPHA = 0.45f
+    const val COVER_GOLD_CORNER_ALPHA = 0.80f
+    /** حبر الشيب: أبيض ثابت — التباين عليه مقيس على ١٠ علوم (أقل واحد ٥٫٤٥:١). */
+    val COVER_CHIP_INK: Long = 0xFFFFFFFF
     /**
-     * وزن كل زخرفة (سُمك خطها نسبةً لـ[COVER_MOTIF_STROKE_DP])، بنفس ترتيب الرسم في BookCover.kt.
-     * النجوم والمحراب والزجزاج خطوط قصيرة، والمعينات خطوط طويلة بتمتد الغلاف كله فبتحتاج سُمك أكبر،
-     * والنقط معبّاة فبتحتاج أصغر. من غير الأرقام دي الستة أشكال بتطلع بأوزان مختلفة والغلاف بيبان فاضي.
+     * عدد درجات الورقة داخل العلم الواحد. العلم بيفضل هو اللون، والدرجة بتفرّق الكتاب عن اللي جواه:
+     * ٢٤ كتاب حديث بلون واحد كانوا ٨٩٪ بكسلات متطابقة، والقراءة كانت الوسيلة الوحيدة للتفريق.
      */
-    val COVER_MOTIF_WEIGHT = floatArrayOf(1.6f, 1.3f, 1.2f, 2.2f, 1.6f, 1.0f)
-    /** نصف قطر النقطة في زخرفة النقط — نسبةً لسُمك الخط (معبّاة، فبتتقري أتقل من خط). */
-    const val COVER_DOT_RADIUS_X = 1.5f
-    /** عنوان أطول من كده بينزل درجة خط واحدة على الغلاف الصغير، عشان يدخل في ٣ سطور بلا قطع كلمة. */
+    const val COVER_TONE_STEPS = 8
+    /** درجة اختلاف اللون بين درجة واللي بعدها — العيلة واحدة، والفرق باين من غير مقارنة. */
+    const val COVER_TONE_HUE_STEP = 3f
+    /** تشبع وإضاءة درجات الورقة في الوضع الفاتح. الفرق بين درجة واللي بعدها ≥ ٨/٢٥٥ في قناة واحدة. */
+    val COVER_TONE_S = floatArrayOf(0.45f, 0.46f, 0.47f, 0.48f, 0.49f, 0.50f, 0.51f, 0.52f)
+    val COVER_TONE_L = floatArrayOf(0.945f, 0.912f, 0.879f, 0.846f, 0.813f, 0.780f, 0.747f, 0.714f)
+    /** درجات الورقة في الوضع الغامق — نفس السلّم مقلوب، والفرق محسوس زي الفاتح. */
+    val COVER_TONE_DARK_S = floatArrayOf(0.16f, 0.17f, 0.18f, 0.19f, 0.20f, 0.21f, 0.22f, 0.23f)
+    val COVER_TONE_DARK_L = floatArrayOf(0.205f, 0.190f, 0.175f, 0.160f, 0.145f, 0.130f, 0.115f, 0.100f)
+    /**
+     * ترتيب الدرجات في الشبكة: الجار بياخد درجة بعيدة بأربع خطوات مش اللي بعدها،
+     * فالفرق بين الجيران بيتشاف من أول نظرة (مقيس: أدنى فرق بين جيران ≥ ١٨٪ من البكسلات).
+     */
+    val COVER_TONE_ORDER = intArrayOf(0, 4, 1, 5, 2, 6, 3, 7)
+    /**
+     * عنوان أطول من كده بينزل درجة خط واحدة (CAPTION بدل TITLE) عشان يدخل في أربع سطور
+     * بلا قطع — مقيس على الكتالوج المشحون.
+     */
     const val COVER_LONG_TITLE_CHARS = 34
-    /** المقاس اللي الزخرفة بتوصل عنده لقوتها الكاملة: أصغر منه بتخف، عشان تفضل أثر مش بقع. */
-    const val COVER_MOTIF_FULL_W_DP = 240f
-    /** أدنى تباين مقبول بين حبر الغلاف وأرضيته — حد النص الصغير، ومقيس في BookCoverTest. */
+
+    /** عدد الزخارف. كل كتاب بياخد واحدة، ودرجة × زخرفة = ٦٤ تركيبة، فمفيش كتابين متطابقين. */
+    const val COVER_ORNAMENTS = 8
+    /** حدود شريطي الزخرفة كنسبة من ارتفاع الغلاف: فوق العنوان وتحت السنة — الزخرفة متلمسش النص. */
+    const val COVER_ORNA_TOP0 = 0.062f
+    const val COVER_ORNA_TOP1 = 0.104f
+    const val COVER_ORNA_BOT0 = 0.896f
+    const val COVER_ORNA_BOT1 = 0.938f
+    /** صبغة الزخرفة: ذهب العلم على ورقته. */
+    const val COVER_ORNA_ALPHA = 0.95f
+
+    /** أدنى تباين مقبول بين حبر الغلاف وورقته — حد النص الصغير، ومقيس في BookCoverTest. */
     const val COVER_INK_MIN_CONTRAST = 4.5f
-    /** الوضع الفاتح: تشبع وإضاءة أعلى/أسفل التدرّج، والحبر والزخرفة. كل زوج (تشبع، إضاءة). */
-    val COVER_LIGHT_TOP = floatArrayOf(0.52f, 0.94f)
-    val COVER_LIGHT_BOTTOM = floatArrayOf(0.62f, 0.79f)
-    val COVER_LIGHT_INK = floatArrayOf(0.62f, 0.16f)
-    val COVER_LIGHT_ACCENT = floatArrayOf(0.66f, 0.40f)
-    /** الوضع الغامق: نفس الأزواج، والأرضية بتبدأ غامقة والحبر فاتح. */
-    val COVER_DARK_TOP = floatArrayOf(0.30f, 0.24f)
-    val COVER_DARK_BOTTOM = floatArrayOf(0.36f, 0.10f)
-    val COVER_DARK_INK = floatArrayOf(0.12f, 0.97f)
-    val COVER_DARK_ACCENT = floatArrayOf(0.52f, 0.64f)
+
+    // درجات العلوم (تشبع وإضاءة). الورق والحبر والكعب والشيب بيتحسبوا من نفس درجة العلم.
+    // الفاتح: ورق فاتح جدًا وحبر غامق. الغامق: ورق غامق وحبر فاتح.
+    val COVER_LIGHT_PAGE = floatArrayOf(0.30f, 0.95f)
+    val COVER_LIGHT_INK = floatArrayOf(0.62f, 0.11f)
+    val COVER_LIGHT_SPINE = floatArrayOf(0.60f, 0.36f)
+    val COVER_LIGHT_GOLD = floatArrayOf(0.68f, 0.42f)
+    val COVER_LIGHT_CHIP = floatArrayOf(0.60f, 0.28f)
+    val COVER_DARK_PAGE = floatArrayOf(0.34f, 0.15f)
+    val COVER_DARK_INK = floatArrayOf(0.12f, 0.95f)
+    val COVER_DARK_SPINE = floatArrayOf(0.45f, 0.30f)
+    val COVER_DARK_GOLD = floatArrayOf(0.55f, 0.66f)
+    val COVER_DARK_CHIP = floatArrayOf(0.60f, 0.28f)
+
+    // درجات لون العلوم: تفسير · حديث · فقه · عقيدة · سيرة وتاريخ · رقائق · لغة · أدب · تجويد · طب · متن.
+    const val COVER_HUE_TAFSIR = 158f
+    const val COVER_HUE_HADITH = 26f
+    const val COVER_HUE_FIQH = 222f
+    const val COVER_HUE_AQIDA = 190f
+    const val COVER_HUE_SIRA = 350f
+    const val COVER_HUE_RAQAIQ = 292f
+    const val COVER_HUE_LUGHA = 78f
+    const val COVER_HUE_ADAB = 45f
+    const val COVER_HUE_TAJWID = 168f
+    const val COVER_HUE_TIBB = 105f
+    const val COVER_HUE_MATN = 42f
 }
 
 /** One theme is a palette AND a font AND a button shape AND a card shape AND a layout.

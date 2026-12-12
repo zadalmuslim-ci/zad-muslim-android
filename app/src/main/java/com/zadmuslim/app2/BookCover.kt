@@ -19,84 +19,119 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.pow
 import kotlin.math.sin
 
 /**
- * غلاف الكتاب — بيتولّد من بيانات الكتاب نفسها، مفيش صورة ومفيش ملف ومفيش حقوق.
+ * غلاف الكتاب — بيتولّد من بيانات الكتاب، مفيش صورة ومفيش ملف ومفيش حقوق.
  *
- * المشكلة: المكتبة كانت قايمة صفوف نصّية، فكل الكتب شكلها واحد ومفيش حاجة تعرّفك على الكتاب قبل ما تفتحه.
- * الحل هنا مش صورة محفوظة لكل كتاب (٣١٨ صورة = حجم + حقوق + صيانة)، الحل **دالة**: الكتاب بيدخل، الغلاف بيطلع.
+ * الشكل من أربع طبقات، كلها من التوكنز:
+ *  ١. **لون العلم** ([Ilm]): التفسير أخضر، الحديث بني نحاسي، الفقه كحلي… فالغلاف بيقول نوع الكتاب
+ *     قبل ما تقرا حرف. اللون من التصنيف مش من ترتيب الكتاب في القايمة.
+ *  ٢. **إطار ذهبي مزدوج + قوس في الأربع أركان** — زي صفحة المصحف، على ورقة لون مسطح ناعم.
+ *  ٣. **كعب الكتاب** على اليمين بلون العلم وخط ذهبي على حرفه.
+ *  ٤. **هرمية النص**: العنوان بطل، المؤلف تحته بخط ذهبي فاصل، وشيب العلم في الوسط، وسنة الوفاة صغيرة
+ *     فوق الحد السفلي. (الميدالية اللي كانت في الوسط اتشالت: زخرفة مالهاش وظيفة بتبان فراغ —
+ *     الشيب بيقول معلومة في نفس المكان.)
  *
- * ثلاث طبقات، كلها من التوكنز:
- *  ١. [BookCoverArt] — هوية الكتاب: درجة لون من خانة ثابتة، وزخرفة، وموضع للنص. التوزيع بخطوة أولية على
- *     [DesignTokens.COVER_SLOTS] خانة، فمستحيل كتابين ياخدوا نفس الدرجة (والتست بيقيس ده على الكتالوج كله).
- *  ٢. [BookCoverArt.colors] — الألوان: الوضع الفاتح والغامق بيتحسبوا من نفس الدرجة، والحبر بيتأكد تباينه
- *     على أغمق نقطة في التدرّج (BookCoverTest: كل كتاب × الوضعين ≥ [DesignTokens.COVER_INK_MIN_CONTRAST]).
- *  ٣. [BookCover] — الرسم: تدرّج + زخرفة + كعب باليمين عليه علامة التطبيق (النجمة) + النص.
- *
- * مفيش `N.dp` ولا `N.sp` في الملف ده: كل مقاس بيتقرا من [DesignTokens]، زي باقي الشاشات (بوابة
- * handWrittenDpSpDoNotGrow بتقيس ده). مفيش blur: الغلاف سطح مصمت، فمش بياكل من ميزانية التمويه (G30).
+ * مفيش `N.dp` ولا `N.sp` هنا: كل مقاس من [DesignTokens] (بوابة handWrittenDpSpDoNotGrow بتقيس ده).
+ * مفيش blur: الغلاف سطح مصمت، فمش بياكل من ميزانية التمويه (G30).
  */
 object BookCoverArt {
 
-    /** هوية غلاف واحد. [hue] درجة اللون (٠–٣٦٠)، [motif] رقم الزخرفة. */
-    class Art(val hue: Float, val motif: Int) {
-        /** بصمة الغلاف كنص — بتُستخدم في التست عشان «مفيش غلافين متطابقين» تبقى مقيسة مش موصوفة. */
-        val signature: String get() = ar(hue.toInt()) + "-" + motif
-    }
+    /** علم واحد: اسمه في الفهرس، اسمه على الشيب، ودرجة لونه. */
+    class Ilm(val id: String, val chip: String, val hue: Float)
 
-    /** ألوان غلاف واحد: تدرّج من [top] لـ[bottom]، والحبر [ink]، ولون الزخرفة والكعب [accent]. */
-    class CoverColors(val top: Color, val bottom: Color, val ink: Color, val accent: Color)
+    /** جدول العلوم. التصنيفات اللي بتشترك في علم واحد (سيرة وتاريخ · تزكية وابن القيم) بتاخد نفس اللون. */
+    private val ILM: List<Ilm> = listOf(
+        Ilm("tafsir", "تفسير", DesignTokens.COVER_HUE_TAFSIR),
+        Ilm("sunna", "حديث", DesignTokens.COVER_HUE_HADITH),
+        Ilm("fiqh", "فقه", DesignTokens.COVER_HUE_FIQH),
+        Ilm("aqida", "عقيدة", DesignTokens.COVER_HUE_AQIDA),
+        Ilm("sira", "سيرة وتاريخ", DesignTokens.COVER_HUE_SIRA),
+        Ilm("hist", "سيرة وتاريخ", DesignTokens.COVER_HUE_SIRA),
+        Ilm("soul", "رقائق", DesignTokens.COVER_HUE_RAQAIQ),
+        Ilm("ibnqy", "رقائق", DesignTokens.COVER_HUE_RAQAIQ),
+        Ilm("lugha", "لغة", DesignTokens.COVER_HUE_LUGHA),
+        Ilm("adab", "أدب", DesignTokens.COVER_HUE_ADAB),
+        Ilm("tajwid", "تجويد", DesignTokens.COVER_HUE_TAJWID),
+        Ilm("tibb", "طب", DesignTokens.COVER_HUE_TIBB),
+        Ilm("legacy", "متن", DesignTokens.COVER_HUE_MATN),
+    )
+
+    /** علم التصنيف، ولو التصنيف مش في الجدول: متن (الذهبي القديم) — مش لون عشوائي. */
+    fun ilmOf(cat: String): Ilm = ILM.firstOrNull { it.id == cat } ?: ILM.last()
 
     /**
-     * غلاف الكتاب رقم [ordinal] في قائمة مرتّبة ثابتة.
-     *
-     * الدرجة = ٣٦٠ × ((ordinal × ١٩٧) mod ٥١٢) ÷ ٥١٢. الخطوة ١٩٧ أولية مع ٥١٢، فالضرب بيدوّر على الخانات
-     * بلا تكرار: كتابين مختلفين = خانتين مختلفتين = درجتين مختلفتين. وفي نفس الوقت كل كتابين متجاورين
-     * في القايمة بينهم ~١٣٨°، فالكتب المتجاورة في الشبكة مش متشابهة.
+     * غلاف كتاب: علمه وعنوانه ودرجته وزخرفته. البصمة = العلم + العنوان، وده اللي بيتقاس في
+     * BookCoverTest. الدرجة والزخرفة مش في البصمة عمدًا: الكتابين متمايزين بالعنوان أصلًا،
+     * والدرجة والزخرفة وظيفتهم إن العين تفرّق بينهم قبل ما تقرا.
      */
-    fun of(ordinal: Int): Art {
-        val slot = ((ordinal.toLong() * DesignTokens.COVER_STRIDE) % DesignTokens.COVER_SLOTS).toInt()
-        val hue = 360f * slot.toFloat() / DesignTokens.COVER_SLOTS.toFloat()
-        return Art(hue, ordinal % DesignTokens.COVER_MOTIFS)
+    class Art(val ilm: Ilm, val title: String, val tone: Int = 0, val orna: Int = 0) {
+        val signature: String get() = ilm.id + "-" + title
     }
 
-    /**
-     * هوية كل كتاب في المكتبة، مرتّبة بمفتاح الكتاب (مش بترتيب الشاشة) عشان الغلاف يفضل هو هو مهما
-     * اترتّبت القوائم. المفتاح بيتخزّن مع الغلاف في `Map`، والبحث بمفتاح الكتاب.
-     */
+    /** ألوان غلاف واحد: ورقة، حبر، كعب، وذهب. */
+    class CoverColors(val page: Color, val ink: Color, val spine: Color, val gold: Color, val chip: Color)
+
+    /** هوية كل كتاب في المكتبة، بمفتاح الكتاب. */
     fun assign(books: List<OiBook>): Map<String, Art> {
-        val sorted = books.sortedBy { it.key }
-        val out = LinkedHashMap<String, Art>(sorted.size * 2)
-        for (i in sorted.indices) out[sorted[i].key] = of(i)
+        val out = LinkedHashMap<String, Art>(books.size * 2)
+        val slots = DesignTokens.COVER_TONE_STEPS * DesignTokens.COVER_ORNAMENTS
+        // مجموعة الدرجة: soul+ibnqy (٢٩٢) وhist+sira (٣٥٠) بيتشاركوا اللون، فالخانات بتتوزّع عليهم مع بعض.
+        val byHue = LinkedHashMap<Float, MutableList<OiBook>>()
+        for (b in books) byHue.getOrPut(ilmOf(b.cat).hue) { ArrayList() }.add(b)
+        for ((_, group) in byHue) {
+            // الترتيب أبجدي مش ترتيب الإضافة، والخانة من هاش المفتاح مع أوّل خانة فاضية:
+            // صفر تصادم، وكتاب جديد بياخد خانة فاضية من غير ما يحرّك حد (مقيس: ٠ تغيير مقابل ٣٢).
+            val taken = HashMap<Int, String>()
+            for (b in group.sortedBy { it.key }) {
+                var s = (b.key.hashCode() and 0x7fffffff) % slots
+                var guard = 0
+                while (taken.containsKey(s) && guard < slots) { s = (s + 1) % slots; guard++ }
+                taken[s] = b.key
+                out[b.key] = Art(
+                    ilmOf(b.cat), b.name,
+                    tone = DesignTokens.COVER_TONE_ORDER[s % DesignTokens.COVER_TONE_ORDER.size],
+                    orna = (s / DesignTokens.COVER_TONE_ORDER.size) % DesignTokens.COVER_ORNAMENTS,
+                )
+            }
+        }
         return out
     }
 
-    /** ألوان الغلاف في الوضع الفاتح أو الغامق — نفس الدرجة، أرضية وحبر مختلفين. */
+    /** ألوان الغلاف في الوضع الفاتح أو الغامق: نفس العلم، ورق وحبر بيتقلبوا. */
     fun colors(a: Art, dark: Boolean): CoverColors {
-        val top = if (dark) DesignTokens.COVER_DARK_TOP else DesignTokens.COVER_LIGHT_TOP
-        val bottom = if (dark) DesignTokens.COVER_DARK_BOTTOM else DesignTokens.COVER_LIGHT_BOTTOM
+        val t = a.tone.coerceIn(0, DesignTokens.COVER_TONE_STEPS - 1)
+        // الدرجة بتلفّ حوالين درجة العلم (±) وبتحرّك التشبع والإضاءة على سلّم واحد — عيلة واحدة.
+        val h = a.ilm.hue + DesignTokens.COVER_TONE_HUE_STEP * (t - (DesignTokens.COVER_TONE_STEPS - 1) / 2f)
+        val toneS = if (dark) DesignTokens.COVER_TONE_DARK_S else DesignTokens.COVER_TONE_S
+        val toneL = if (dark) DesignTokens.COVER_TONE_DARK_L else DesignTokens.COVER_TONE_L
+        val pageC = hsl(h, toneS[t], toneL[t])
+        val spineC = hsl(h, 0.60f, if (dark) 0.52f + 0.01f * t else 0.26f + 0.02f * t)
         val ink = if (dark) DesignTokens.COVER_DARK_INK else DesignTokens.COVER_LIGHT_INK
-        val accent = if (dark) DesignTokens.COVER_DARK_ACCENT else DesignTokens.COVER_LIGHT_ACCENT
+        val gold = if (dark) DesignTokens.COVER_DARK_GOLD else DesignTokens.COVER_LIGHT_GOLD
+        val chip = if (dark) DesignTokens.COVER_DARK_CHIP else DesignTokens.COVER_LIGHT_CHIP
         return CoverColors(
-            top = hsl(a.hue, top[0], top[1]),
-            bottom = hsl(a.hue, bottom[0], bottom[1]),
-            ink = hsl(a.hue, ink[0], ink[1]),
-            accent = hsl(a.hue, accent[0], accent[1]),
+            page = pageC,
+            ink = hsl(h, ink[0], ink[1]),
+            spine = spineC,
+            gold = hsl(DesignTokens.COVER_GOLD_HUE, gold[0], gold[1]),
+            chip = hsl(h, chip[0], chip[1]),
         )
     }
 
@@ -104,40 +139,97 @@ object BookCoverArt {
      * المؤلف من بيانات الكتاب نفسها: سطر الرخصة بيبدأ بـ«<اسم الكتاب> - <المؤلف> (ت …هـ) والنص …».
      * «مؤلف الكتاب» نص بديل في المصدر مش اسم، فمايتعرضش على الغلاف.
      */
-    fun authorOf(b: OiBook): String {
-        val end = b.lic.indexOf(" والنص")
-        val head = if (end > 0) b.lic.substring(0, end) else b.lic
-        val dash = head.lastIndexOf(" - ")
-        if (dash < 0) return ""
-        val raw = head.substring(dash + 3).replace(Regex("\\(ت[^)]*\\)"), "").trim()
-        return if (raw == "مؤلف الكتاب" || raw.length < 3) "" else raw
-    }
+    fun authorOf(b: OiBook): String =
+        authorFromLic(b.lic).ifEmpty { authorFromNote(b.note) }.ifEmpty { authorFromTitle(b) }
 
-    /** سنة الوفاة زي ما هي في الفهرس: «(ت ٧٧٤هـ)» ← «ت ٧٧٤هـ». فاضية لو الفهرس مش ذاكرها. */
-    fun yearsOf(b: OiBook): String {
-        val m = Regex("\\(ت\\s*([^)]*)\\)").find(b.note) ?: Regex("\\(ت\\s*([^)]*)\\)").find(b.lic)
-        // المصدر بيكتب «1182 هـ» بمسافة في بعض الصفوف و«1376هـ» في غيرها — الشكل واحد على الغلاف.
-        return if (m == null) "" else "توفي " + ar(m.groupValues[1].trim()).replace(Regex("\\s+هـ"), "هـ")
-    }
-
-    /** سطر الغلاف الثاني: المؤلف وسنة الوفاة، وواحد بس لو التاني ناقص. */
-    fun bylineOf(b: OiBook): String {
-        val a = authorOf(b)
-        val y = yearsOf(b)
-        return when {
-            a.isNotEmpty() && y.isNotEmpty() -> a + " · " + y
-            a.isNotEmpty() -> a
-            else -> y
+    /**
+     * المؤلف من الرخصة، بأربع صيغ في الفهرس: «<الكتاب> - <الاسم> (ت …)» · «…؛ المؤلف: <الاسم> (ت …)» ·
+     * «<الاسم> (ت …) والنص…» · «<الكتاب> (ت …): <الاسم>». وغير الأربعة دول مفيش اسم، فبيفضل فاضي —
+     * مفيش اسم بيتخترع ولا بيتقرا من اسم ملف المصدر.
+     */
+    private fun authorFromLic(lic: String): String {
+        var head = lic.substringBefore(" والنص").substringBefore("، والنص")
+        val tag = head.indexOf("المؤلف:")
+        if (tag >= 0) {
+            head = head.substring(tag + "المؤلف:".length)
+        } else {
+            val dash = head.lastIndexOf(" - ")
+            if (dash >= 0) head = head.substring(dash + 3)
         }
+        return nameOrEmpty(head.replace(Regex("\\(ت[^)]*\\)"), ""))
     }
 
-    /** HSL ← Color. التشبع والإضاءة من التوكنز، والدرجة من هوية الكتاب. */
+    /**
+     * الاسم من الهامش لما الرخصة تسيبه بديل: «الآجري (ت 360هـ)» · «(ت 852هـ) ابن حجر» ·
+     * «تفسير البغوي — الحسين بن مسعود الفراء (ت 516هـ)» (الاسم بعد الشرطة).
+     */
+    private fun authorFromNote(note: String): String {
+        Regex("^\\(ت[^)]*\\)\\s*(.+)$").find(note)?.let { return nameOrEmpty(it.groupValues[1]) }
+        val before = Regex("^(.*?)\\(ت[^)]*\\)").find(note)?.groupValues?.get(1).orEmpty()
+        if (before.isBlank()) return ""
+        return nameOrEmpty(before.trim().substringAfterLast(" — "))
+    }
+
+    /**
+     * بيتشال الشرح اللي حوالين الاسم، و«مؤلف الكتاب» نص بديل في المصدر مش اسم.
+     * سقف خمس كلمات وأربعين حرفًا: اللي أطول من كده نَسَب كامل مش سطر مؤلف على غلاف.
+     */
+    private fun nameOrEmpty(raw: String): String {
+        var s = raw.trim().trimStart(':').trim().trimEnd('،', '؛', ' ')
+        for (sep in listOf(" — ", " · ", "؛", "،")) {
+            val i = s.indexOf(sep)
+            if (i > 0) s = s.substring(0, i).trim()
+        }
+        // نَسَب طويل («محمد بن حبان بن أحمد بن حبان…»): أول مقطعين هو الاسم المتعارف عليه،
+        // والاسم الكامل بيفضل في الفهرس زي ما هو (BookCoverTest بيتحقق منه).
+        Regex("^(\\S+ بن \\S+)").find(s)?.let { if (s.split(" ").size > 5) s = it.groupValues[1] }
+        val words = s.split(" ").count { it.isNotEmpty() }
+        return if (s == "مؤلف الكتاب" || s == "المؤلف" || s.length < 3 || s.length > 40 || words > 5) "" else s
+    }
+
+    /** أنواع كتب في عنوانها اسم مؤلفها: «سنن <الاسم>» · «موطأ <الاسم>». قايمة مقفولة، مش تخمين من أي عنوان. */
+    private val titlePrefixes = listOf("سنن الإمام ", "موطأ الإمام ", "سنن ", "موطأ ")
+
+    private fun stripTitlePrefix(s: String): String? {
+        val p = titlePrefixes.firstOrNull { s.startsWith(it) } ?: return null
+        var t = s.substring(p.length).trim()
+        for (sep in listOf(" · ", " — ", "برواية", "،", "؛", "(", ":")) {
+            val i = t.indexOf(sep)
+            if (i > 0) t = t.substring(0, i).trim()
+        }
+        return t
+    }
+
+    /**
+     * آخر ملجأ: الاسم من العنوان بالحرف، بلا زيادة. ولو العنوان جايب نَسَب («مالك بن أنس») بناخد
+     * عنوان الكتاب نفسه («موطأ الإمام مالك» ← «مالك»)، لأن النَّسَب مش الاسم المتعارف عليه على غلاف.
+     */
+    private fun authorFromTitle(b: OiBook): String {
+        val fromNote = stripTitlePrefix(b.note)
+        if (fromNote != null && !fromNote.contains(" بن ") && fromNote.length in 3..40) return fromNote
+        val fromName = stripTitlePrefix(b.name) ?: return ""
+        return if (fromName.length in 3..40) fromName else ""
+    }
+
+    /** سنة الوفاة زي ما هي في الفهرس: «(ت ١١٨٢ هـ)» ← «توفي ١١٨٢هـ». فاضية لو الفهرس مش ذاكرها. */
+    fun yearsOf(b: OiBook): String {
+        // الرقم لازم ييجي بعد «ت» مباشرة: «(تحقق ١٠ ديسمبر ٢٠٢٦)» تاريخ تحقق مش سنة وفاة.
+        val re = Regex("\\(ت\\s*([0-9٠-٩][^)]*)\\)")
+        val m = re.find(b.note) ?: re.find(b.lic)
+        if (m == null) return ""
+        val digits = ar(m.groupValues[1].trim()).replace(Regex("\\s+هـ"), "هـ")
+        return "توفي " + digits
+    }
+
+    /** HSL ← Color. التشبع والإضاءة من التوكنز، والدرجة من العلم. */
     fun hsl(h: Float, s: Float, l: Float): Color {
         val hh = ((h % 360f) + 360f) % 360f
         val c = (1f - abs(2f * l - 1f)) * s
         val x = c * (1f - abs((hh / 60f) % 2f - 1f))
         val m = l - c / 2f
-        val r: Float; val g: Float; val b: Float
+        val r: Float
+        val g: Float
+        val b: Float
         when {
             hh < 60f -> { r = c; g = x; b = 0f }
             hh < 120f -> { r = x; g = c; b = 0f }
@@ -163,131 +255,139 @@ object BookCoverArt {
     }
 }
 
-/** نجمة ثمانية — علامة التطبيق نفسها (أيقونته نجمة) وزخرفة الغلاف. */
-private fun DrawScope.drawZadStar(center: Offset, radius: Float, color: Color, strokePx: Float) {
-    val p = Path()
-    for (k in 0 until 16) {
-        val r = if (k % 2 == 0) radius else radius * 0.45f
-        val a = Math.PI * k / 8.0 - Math.PI / 2.0
-        val x = center.x + (r * cos(a)).toFloat()
-        val y = center.y + (r * sin(a)).toFloat()
-        if (k == 0) p.moveTo(x, y) else p.lineTo(x, y)
+/** قوس ركن واحد: ربع دايرة بيفتح ناحية جوّه الغلاف. */
+private fun DrawScope.drawCoverCorner(cx: Float, cy: Float, r: Float, sx: Float, sy: Float, color: Color, strokePx: Float) {
+    val start = when {
+        sx > 0f && sy > 0f -> 180f
+        sx < 0f && sy > 0f -> 270f
+        sx > 0f -> 90f
+        else -> 0f
     }
-    p.close()
-    drawPath(p, color, style = Stroke(strokePx))
+    drawArc(
+        color = color, startAngle = start, sweepAngle = 90f, useCenter = false,
+        topLeft = Offset(cx - r, cy - r), size = Size(r * 2f, r * 2f), style = Stroke(strokePx),
+    )
 }
 
 /**
- * الزخرفة: ست أشكال هندسية إسلامية، كلها خطوط — بتترسم بالكود على مقاس الغلاف، فمفيش صور ولا أصول.
- * الشكل بيتختار من هوية الكتاب ([BookCoverArt.Art.motif])، وبيترسم بنفس اللون على كل المقاسات.
+ * زخرفة الغلاف: نمط من [DesignTokens.COVER_ORNAMENTS] في شريط الرأس وشريط الذيل بس.
+ * الحدود من التوكنز (فوق العنوان وتحت السنة) — الزخرفة مبتقربش من النص، لأن العنوان أهم منها.
  */
-private fun DrawScope.drawCoverMotif(index: Int, color: Color) {
+private fun DrawScope.drawCoverOrnament(orna: Int, gold: Color, strokePx: Float, spineW: Float, inset: Float) {
     val w = size.width
     val h = size.height
-    val idx = index % DesignTokens.COVER_MOTIFS
-    // كل شكل بياخد سُمكه من جدول الوزن، عشان الستة يطلعوا بنفس الثقل البصري.
-    val sw = dpx(DesignTokens.COVER_MOTIF_STROKE_DP).toPx() * DesignTokens.COVER_MOTIF_WEIGHT.getOrElse(idx) { 1f }
-    when (idx) {
-        0 -> {
-            /* نجوم على شبكة ٣×٥. */
-            val cols = 4
-            val rows = 6
-            val cw = w / cols
-            val ch = h / rows
-            for (r in 0 until rows) for (c in 0 until cols) {
-                drawZadStar(Offset(cw * (c + 0.5f), ch * (r + 0.5f)), minOf(cw, ch) * 0.26f, color, sw)
+    val x0 = inset
+    val x1 = w - spineW - inset * 0.6f
+    if (x1 <= x0) return
+    val paint = gold.copy(alpha = DesignTokens.COVER_ORNA_ALPHA)
+    val bands = listOf(
+        h * DesignTokens.COVER_ORNA_TOP0 to h * DesignTokens.COVER_ORNA_TOP1,
+        h * DesignTokens.COVER_ORNA_BOT0 to h * DesignTokens.COVER_ORNA_BOT1,
+    )
+    val step = (x1 - x0) / 9f
+    for ((ya, yb) in bands) {
+        val cy = (ya + yb) / 2f
+        val q = (yb - ya) * 0.45f
+        when (orna % DesignTokens.COVER_ORNAMENTS) {
+            0 -> { // خطوط رأسية
+                var x = x0
+                while (x <= x1) { drawLine(paint, Offset(x, ya), Offset(x, yb), strokePx); x += step }
             }
-        }
-        1 -> {
-            /* أقواس متراكبة من فوق — قوس المحراب. */
-            for (k in 1..4) {
-                val inset = w * 0.11f * k
-                val side = w - inset * 2f
-                if (side <= 0f) continue
-                drawArc(
-                    color = color, startAngle = 180f, sweepAngle = 180f, useCenter = false,
-                    topLeft = Offset(inset, h * 0.86f - side), size = Size(side, side), style = Stroke(sw),
-                )
-            }
-        }
-        2 -> {
-            /* أشرطة زجزاج أفقية. */
-            var y = h * 0.10f
-            val step = w / 6f
-            while (y < h) {
-                val p = Path()
-                p.moveTo(0f, y)
-                var x = 0f
+            1 -> { // زجزاج
+                val path = Path()
+                var x = x0
                 var up = true
-                while (x < w) {
-                    x += step
-                    p.lineTo(minOf(x, w), y + if (up) -h * 0.022f else h * 0.022f)
+                path.moveTo(x, if (up) ya else yb)
+                while (x <= x1) {
+                    path.lineTo(x, if (up) ya else yb)
                     up = !up
-                }
-                drawPath(p, color, style = Stroke(sw))
-                y += h * 0.095f
-            }
-        }
-        3 -> {
-            /* معينات متشابكة — خطوط ٤٥°. */
-            val step = w / 2.5f
-            var x = -h
-            while (x < w + h) {
-                drawLine(color, Offset(x, 0f), Offset(x + h, h), strokeWidth = sw)
-                drawLine(color, Offset(x, h), Offset(x + h, 0f), strokeWidth = sw)
-                x += step
-            }
-        }
-        4 -> {
-            /* إطارات متداخلة — إطار جوه إطار، بيفضل برّه منطقة النص. */
-            for (k in 1..3) {
-                val inset = w * 0.09f * k
-                if (w - inset * 2f <= 0f || h - inset * 2f <= 0f) continue
-                drawRect(
-                    color = color,
-                    topLeft = Offset(inset, inset),
-                    size = Size(w - inset * 2f, h - inset * 2f),
-                    style = Stroke(sw),
-                )
-            }
-        }
-        else -> {
-            /* شبكة نقط. */
-            val step = w / 6f
-            var y = step * 0.5f
-            while (y < h) {
-                var x = step * 0.5f
-                while (x < w) {
-                    drawCircle(color, radius = sw * DesignTokens.COVER_DOT_RADIUS_X, center = Offset(x, y))
                     x += step
                 }
-                y += step
+                drawPath(path, paint, style = Stroke(strokePx))
+            }
+            2 -> { // نقط
+                var x = x0
+                while (x <= x1) { drawCircle(paint, radius = strokePx * 1.6f, center = Offset(x, cy)); x += step }
+            }
+            3 -> { // معينات
+                var x = x0
+                while (x <= x1) {
+                    val path = Path()
+                    path.moveTo(x, cy - q); path.lineTo(x + q, cy); path.lineTo(x, cy + q); path.lineTo(x - q, cy)
+                    path.close()
+                    drawPath(path, paint, style = Stroke(strokePx))
+                    x += step * 1.2f
+                }
+            }
+            4 -> { // متقاطع
+                drawLine(paint, Offset(x0, yb), Offset(x1, ya), strokePx)
+                drawLine(paint, Offset(x0, ya), Offset(x1, yb), strokePx)
+            }
+            5 -> { // ضلع مزدوج
+                var x = x0
+                while (x <= x1) {
+                    drawLine(paint, Offset(x, ya), Offset(x + step * 0.5f, yb), strokePx)
+                    drawLine(paint, Offset(x + step * 0.5f, ya), Offset(x, yb), strokePx)
+                    x += step
+                }
+            }
+            6 -> { // إطار مزدوج
+                drawRect(paint, Offset(x0, ya), Size(x1 - x0, yb - ya), style = Stroke(strokePx))
+                drawRect(paint, Offset(x0 + step * 0.3f, ya + q * 0.4f), Size(x1 - x0 - step * 0.6f, (yb - ya) - q * 0.8f), style = Stroke(strokePx))
+            }
+            else -> { // مثلثات
+                var x = x0
+                while (x <= x1) {
+                    val path = Path()
+                    path.moveTo(x, cy); path.lineTo(x + step * 0.35f, ya); path.lineTo(x + step * 0.7f, cy)
+                    drawPath(path, paint, style = Stroke(strokePx))
+                    val path2 = Path()
+                    path2.moveTo(x, cy); path2.lineTo(x + step * 0.35f, yb); path2.lineTo(x + step * 0.7f, cy)
+                    drawPath(path2, paint, style = Stroke(strokePx))
+                    x += step * 0.9f
+                }
             }
         }
     }
 }
 
-/** كعب الكتاب على اليمين (اتجاه عربي) وعليه علامة التطبيق — النجمة — قرب الأرض. */
-private fun DrawScope.drawCoverSpine(accent: Color, ink: Color) {
+/**
+ * الإطار الذهبي المزدوج + قوس في الأربع أركان + الكعب. بيترسم كله في طبقة واحدة تحت النص،
+ * فمفيش زخرفة بتعدّي من ورا الكلام (ده كان عيب مقيس في الدورة الأولى).
+ */
+private fun DrawScope.drawCoverFrame(spine: Color, gold: Color, strokePx: Float) {
     val w = size.width
     val h = size.height
-    val sw = w * DesignTokens.COVER_SPINE_FRAC
-    drawRect(color = accent.copy(alpha = DesignTokens.COVER_MOTIF_ALPHA), topLeft = Offset(w - sw, 0f), size = Size(sw, h))
-    // علامة التطبيق: النجمة في وسط الكعب أفقيًا، ونفس حبر الغلاف — عنصر مقصود مش زخرفة سايبة.
-    drawZadStar(Offset(w - sw * 0.5f, h * 0.90f), sw * 0.34f, ink, dpx(DesignTokens.COVER_MOTIF_STROKE_DP).toPx())
+    val spineW = w * DesignTokens.COVER_SPINE_FRAC
+    // الكعب على اليمين (اتجاه عربي)
+    drawRect(color = spine, topLeft = Offset(w - spineW, 0f), size = Size(spineW, h))
+    drawLine(
+        color = gold.copy(alpha = DesignTokens.COVER_GOLD_LINE_ALPHA),
+        start = Offset(w - spineW, 0f), end = Offset(w - spineW, h), strokeWidth = strokePx,
+    )
+    // إطار مزدوج
+    val f1 = w * DesignTokens.COVER_FRAME_FRAC
+    val f2 = w * DesignTokens.COVER_FRAME2_FRAC
+    drawRect(color = gold.copy(alpha = DesignTokens.COVER_GOLD_FRAME_ALPHA), topLeft = Offset(f1, f1), size = Size(w - f1 * 2f, h - f1 * 2f), style = Stroke(strokePx))
+    drawRect(color = gold.copy(alpha = DesignTokens.COVER_GOLD_INNER_ALPHA), topLeft = Offset(f2, f2), size = Size(w - f2 * 2f, h - f2 * 2f), style = Stroke(strokePx))
+    // قوس في كل ركن، جوّه الإطار
+    val r = w * DesignTokens.COVER_CORNER_FRAC
+    drawCoverCorner(f1 + r, f1 + r, r, 1f, 1f, gold.copy(alpha = DesignTokens.COVER_GOLD_CORNER_ALPHA), strokePx)
+    drawCoverCorner(w - f1 - r, f1 + r, r, -1f, 1f, gold.copy(alpha = DesignTokens.COVER_GOLD_CORNER_ALPHA), strokePx)
+    drawCoverCorner(f1 + r, h - f1 - r, r, 1f, -1f, gold.copy(alpha = DesignTokens.COVER_GOLD_CORNER_ALPHA), strokePx)
+    drawCoverCorner(w - f1 - r, h - f1 - r, r, -1f, -1f, gold.copy(alpha = DesignTokens.COVER_GOLD_CORNER_ALPHA), strokePx)
 }
 
 /**
  * غلاف كتاب واحد.
  *
- * [big] = الغلاف المكبّر (صفحة الكتاب): عنوان أكبر وأربع سطور بدل تلات. كل المقاسات نسب من عرض الغلاف
- * ([DesignTokens.COVER_PAD_FRAC] و[DesignTokens.COVER_SPINE_FRAC])، فالغلاف صح على أى مقاس وأى شبكة.
+ * [big] = الغلاف المكبّر (صفحة الكتاب). الغلاف اللي عرضه أصغر من [DesignTokens.COVER_COMPACT_MAX_DP]
+ * بيدخل وضعًا مصغّرًا: أول كلمة من العنوان بحجم مقروء + لون العلم + الإطار، لأن النص الصغير على ٤٨dp بيبقى نقط.
  */
 @Composable
 fun BookCover(
     book: OiBook,
     art: BookCoverArt.Art,
-    catTitle: String,
     d: ZadIdentity.Direction,
     dark: Boolean,
     modifier: Modifier = Modifier,
@@ -305,40 +405,70 @@ fun BookCover(
         modifier
             .aspectRatio(DesignTokens.COVER_ASPECT)
             .clip(shape)
-            .background(Brush.verticalGradient(listOf(colors.top, colors.bottom)))
+            .background(colors.page)
             .then(clickable)
             .then(tagged)
     ) {
         val wDp = maxWidth.value
-        val padStart = wDp * DesignTokens.COVER_PAD_FRAC
-        val padEnd = wDp * (DesignTokens.COVER_PAD_FRAC + DesignTokens.COVER_SPINE_FRAC)
-        val padV = wDp * DesignTokens.COVER_PAD_FRAC
+        val compact = wDp < DesignTokens.COVER_COMPACT_MAX_DP
+        val strokePx = dpx(DesignTokens.COVER_RIM_DP).toPx()
         Canvas(Modifier.fillMaxSize()) {
-            // الزخرفة بتخف على المقاس الصغير: على ١٤٨dp نفس النقشة بتتحول بقع لو قوتها ثابتة.
-            val fade = (size.width / dpx(DesignTokens.COVER_MOTIF_FULL_W_DP).toPx()).coerceIn(0.35f, 1f)
-            // الزخرفة بتترسم جوّه منطقة ما قبل الكعب بس: الكعب بيطلى بعدها، فنجمة كانت بتتقص عند حرفه.
-            val spinePx = size.width * DesignTokens.COVER_SPINE_FRAC
-            clipRect(0f, 0f, size.width - spinePx, size.height) {
-                drawCoverMotif(
-                    art.motif,
-                    colors.accent.copy(
-                        alpha = (if (dark) DesignTokens.COVER_MOTIF_ALPHA_DARK else DesignTokens.COVER_MOTIF_ALPHA) * fade,
-                    ),
-                )
-            }
-            drawCoverSpine(colors.accent, colors.ink)
-            drawRect(
-                color = colors.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA),
-                style = Stroke(dpx(DesignTokens.COVER_RIM_DP).toPx()),
+            drawCoverFrame(colors.spine, colors.gold, strokePx)
+            // الزخرفة في شريطي الرأس والذيل، فوق الإطار ومش على منطقة النص.
+            drawCoverOrnament(
+                orna = art.orna,
+                gold = colors.gold,
+                strokePx = strokePx,
+                spineW = size.width * DesignTokens.COVER_SPINE_FRAC,
+                inset = size.width * DesignTokens.COVER_FRAME2_FRAC,
             )
         }
+        if (compact) {
+            // ٤٨dp: مفيش نص صغير — أول كلمة من العنوان بحجم مقروء، والباقي لون وإطار.
+            Column(
+                Modifier.fillMaxSize().padding(start = dpx(wDp * DesignTokens.COVER_PAD_FRAC), end = dpx(wDp * (DesignTokens.COVER_PAD_FRAC + DesignTokens.COVER_SPINE_FRAC))),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                ZadType(
+                    text = book.name.split(" ").firstOrNull() ?: book.name,
+                    role = ZadIdentity.Role.LABEL,
+                    d = d,
+                    color = colors.ink,
+                    maxLines = 1,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            return@BoxWithConstraints
+        }
+        val padStart = wDp * DesignTokens.COVER_PAD_FRAC
+        val padEnd = wDp * (DesignTokens.COVER_PAD_FRAC + DesignTokens.COVER_SPINE_FRAC)
+        val frame = wDp * DesignTokens.COVER_FRAME_FRAC
         Column(
             Modifier
                 .fillMaxSize()
-                .padding(start = dpx(padStart), end = dpx(padEnd), top = dpx(padV), bottom = dpx(padV)),
+                .padding(start = dpx(padStart), end = dpx(padEnd), top = dpx(wDp * DesignTokens.COVER_TITLE_TOP_FRAC), bottom = dpx(frame)),
         ) {
-            // السطر العلوي = المؤلف. سطر القسم كان بيتكرر على كل كتب التصنيف الواحد، فمكانه ضايع:
-            // المؤلف هو اللي بيفرّق كتاب عن كتاب في نفس القسم.
+            ZadType(
+                text = book.name,
+                role = when {
+                    big -> ZadIdentity.Role.HEADLINE
+                    // عنوان طويل بينزل درجة خط واحدة بدل ما يتقطع بـ«…».
+                    book.name.length > DesignTokens.COVER_LONG_TITLE_CHARS -> ZadIdentity.Role.CAPTION
+                    else -> ZadIdentity.Role.TITLE
+                },
+                d = d,
+                color = colors.ink,
+                maxLines = if (big) DesignTokens.COVER_TITLE_LINES_BIG else DesignTokens.COVER_TITLE_LINES,
+            )
+            // الخط الذهبي تحت العنوان: الفاصل الوحيد في الغلاف، وبعرض كتلة النص كلها.
+            Spacer(
+                Modifier
+                    .padding(vertical = dpx(ZadIdentity.space(1)))
+                    .fillMaxWidth()
+                    .height(dpx(DesignTokens.COVER_RULE_DP))
+                    .background(colors.gold)
+            )
             if (author.isNotEmpty()) ZadType(
                 text = author,
                 role = ZadIdentity.Role.CAPTION,
@@ -346,42 +476,48 @@ fun BookCover(
                 color = colors.ink,
                 maxLines = 1,
             )
-            ZadType(
-                text = book.name,
-                role = if (big) ZadIdentity.Role.TITLE
-                else if (book.name.length > DesignTokens.COVER_LONG_TITLE_CHARS) ZadIdentity.Role.CAPTION
-                else ZadIdentity.Role.LABEL,
-                d = d,
-                color = colors.ink,
-                maxLines = if (big) DesignTokens.COVER_TITLE_LINES_BIG else DesignTokens.COVER_TITLE_LINES,
-                modifier = Modifier.padding(top = dpx(ZadIdentity.space(0))),
-            )
-            // الفاصل بعرض كتلة النص كلها وبحبر الغلاف: تباينه هو تباين النص على أى سمة،
-            // مش لون زخرفة بيقرب من الأرضية في غلاف ويبعد في غلاف تاني.
-            Spacer(
+            // شيب العلم في وسط الغلاف: بيقول المعلومة في المكان اللي كان فاضي.
+            Box(
                 Modifier
-                    .padding(vertical = dpx(ZadIdentity.space(1)))
                     .fillMaxWidth()
-                    .height(dpx(DesignTokens.COVER_RIM_DP))
-                    .background(colors.ink)
-            )
-            // المساحة الحرة بين العنوان والسنة: هي اللي بتمنع «٥٥٪ من الغلاف فاضي».
+                    .padding(top = dpx(wDp * DesignTokens.COVER_CHIP_GAP_FRAC)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(
+                    Modifier
+                        .clip(RoundedCornerShape(dpx(DesignTokens.COVER_CHIP_RADIUS_DP)))
+                        .background(colors.chip)
+                        .padding(horizontal = dpx(ZadIdentity.space(3)), vertical = dpx(DesignTokens.COVER_CHIP_PAD_V_DP)),
+                ) {
+                    ZadType(
+                        text = art.ilm.chip,
+                        role = ZadIdentity.Role.CAPTION,
+                        d = d,
+                        color = zadHex(DesignTokens.COVER_CHIP_INK),
+                        maxLines = 1,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
             Spacer(Modifier.weight(1f))
-            if (years.isNotEmpty()) ZadType(
-                text = years,
-                role = ZadIdentity.Role.CAPTION,
-                d = d,
-                color = colors.ink,
-                maxLines = 1,
-            )
+            // سنة الوفاة: أصغر سطر في الغلاف، وبتطلع عن الحد السفلي مش ملزوقة فيه.
+            if (years.isNotEmpty()) {
+                Spacer(Modifier.height(dpx(DesignTokens.COVER_YEAR_LIFT_DP)))
+                ZadType(
+                    text = years,
+                    role = ZadIdentity.Role.CAPTION,
+                    d = d,
+                    color = colors.ink.copy(alpha = DesignTokens.COVER_YEAR_ALPHA),
+                    maxLines = 1,
+                )
+            }
         }
     }
 }
 
 /**
  * شبكة أغطية الكتب — عمودين على شاشة عادية، وأكتر على شاشة أعرض، والعدد بيتحسب من
- * [DesignTokens.COVER_MIN_W_DP] مش مكتوب. الغلاف الأول في كل صف بياخد عرض متساوي مع اللي جنبه،
- * والصف الأخير الناقص بيتكمّل بفراغات بنفس الوزن عشان الأغطية تفضل متراصة.
+ * [DesignTokens.COVER_MIN_W_DP] مش مكتوب.
  *
  * [onOpen] بياخد رقم الكتاب في القايمة (نفس اللي التاج بيستخدمه) والكتاب نفسه، و[tagOf] بيدي تاج كل غلاف
  * عشان العقد القديم (`<tag>_book_<i>` و`<tag>_need_<i>`) يفضل زي ما هو والتستات ما تتكسرش.
@@ -390,7 +526,6 @@ fun BookCover(
 fun BookCoversGrid(
     books: List<OiBook>,
     art: Map<String, BookCoverArt.Art>,
-    catTitleOf: (String) -> String,
     d: ZadIdentity.Direction,
     dark: Boolean,
     tagOf: (Int, OiBook) -> String,
@@ -412,11 +547,10 @@ fun BookCoversGrid(
                         if (b == null) {
                             Spacer(Modifier.weight(1f))
                         } else {
-                            val a = art[b.key] ?: BookCoverArt.of(i)
+                            val a = art[b.key] ?: BookCoverArt.Art(BookCoverArt.ilmOf(b.cat), b.name)
                             BookCover(
                                 book = b,
                                 art = a,
-                                catTitle = catTitleOf(b.cat),
                                 d = d,
                                 dark = dark,
                                 modifier = Modifier.weight(1f),

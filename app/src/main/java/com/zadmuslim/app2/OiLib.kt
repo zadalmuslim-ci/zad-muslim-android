@@ -295,7 +295,6 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
     // والوضع الغامق/الفاتح بيتقرا من السمة النشطة: الغلاف هو هو في الاتنين، الأرضية والحبر بس بيتقلبوا.
     val darkMode = Theme22Material.active().mode == "dark"
     val coverArt = remember(lib) { BookCoverArt.assign(lib.books) }
-    val catTitles = remember(lib) { lib.catOrder.mapIndexed { i, c -> c to lib.cats[i].first }.toMap() }
     // تبويبات المكتبة (قرار المالك 2026-12-10): التصنيفات · الكتب · بحث النص. الاختيار محفوظ،
     // وكل تبويب بموضع تمرير مستقل عشان التبديل ما يرجّعش القايمة لأولها.
     var tab by remember { mutableIntStateOf(if (startBook == null) LibTabs.read() else 0) }
@@ -383,7 +382,6 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
                 BookCoversGrid(
                     books = lib.books,
                     art = coverArt,
-                    catTitleOf = { c -> catTitles[c] ?: "" },
                     d = d, dark = darkMode,
                     tagOf = { i, _ -> "${tag}_all_$i" },
                     onOpen = { _, b -> view = OiView.Book(b.cat, byCat[b.cat] ?: emptyList(), b, vols(b)) },
@@ -398,7 +396,6 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
                 BookCoversGrid(
                     books = cur.books,
                     art = coverArt,
-                    catTitleOf = { c -> catTitles[c] ?: "" },
                     d = d, dark = darkMode,
                     tagOf = { i, b -> if (Oi.needsPack(b)) "${tag}_need_$i" else "${tag}_book_$i" },
                     onOpen = { _, b ->
@@ -411,8 +408,7 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
                 // غلاف الكتاب المكبّر: نفس هوية الغلاف اللي في الشبكة، بحجم يقرأ منه العنوان كامل.
                 BookCover(
                     book = cur.b,
-                    art = coverArt[cur.b.key] ?: BookCoverArt.of(0),
-                    catTitle = catTitles[cur.b.cat] ?: "",
+                    art = coverArt[cur.b.key] ?: BookCoverArt.Art(BookCoverArt.ilmOf(cur.b.cat), cur.b.name),
                     d = d, dark = darkMode, big = true,
                     modifier = Modifier.padding(start = dpx(d.rowPadDp), bottom = dpx(ZadIdentity.space(2)))
                         .fillMaxWidth(0.42f),
