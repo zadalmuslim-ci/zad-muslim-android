@@ -291,11 +291,15 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
     fun secs(b: OiBook, v: Int) = if (b.src == "direct") Direct.sections(b, BookVolume(v, "", emptyList())) else Oi.sections(b, v)
     val d = ZadIdentity.current
     val p = SkinC.skinCPalette(Theme22Material.active().mode == "dark")
+    // هوية كل غلاف (درجة لون · زخرفة · موضع نص) محسوبة مرة واحدة من الكتالوج كله، مش لكل صف.
+    // والوضع الغامق/الفاتح بيتقرا من السمة النشطة: الغلاف هو هو في الاتنين، الأرضية والحبر بس بيتقلبوا.
+    val darkMode = Theme22Material.active().mode == "dark"
+    val coverArt = remember(lib) { BookCoverArt.assign(lib.books) }
+    val catTitles = remember(lib) { lib.catOrder.mapIndexed { i, c -> c to lib.cats[i].first }.toMap() }
     // تبويبات المكتبة (قرار المالك 2026-12-10): التصنيفات · الكتب · بحث النص. الاختيار محفوظ،
     // وكل تبويب بموضع تمرير مستقل عشان التبديل ما يرجّعش القايمة لأولها.
     var tab by remember { mutableIntStateOf(if (startBook == null) LibTabs.read() else 0) }
     val catsScroll = rememberLazyListState()
-    val booksScroll = rememberLazyListState()
     val searchList = rememberLazyListState()
     val searchState = remember { LibSearchState(searchList) }
     fun goTab(i: Int) {
@@ -369,59 +373,51 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
                     }
                 }
             }
-            is OiView.AllBooks -> LazyColumn(
-                Modifier.fillMaxSize(),
-                state = booksScroll,
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = dockReserve()),
-            ) {
-                item(key = "all_title") {
-                    ZadLargeTitle(
-                        "كل الكتب", d, p,
-                        tag = "${tag}_allbooks_title",
-                        sub = ar(lib.books.size) + " كتابًا",
-                    )
-                }
-                items(lib.books.size, key = { lib.books[it].key }) { i ->
-                    val b = lib.books[i]
-                    ListItem(
-                        headlineContent = { Text(b.name) },
-                        supportingContent = { if (b.note.isNotEmpty()) Text(b.note) },
-                        modifier = Modifier.zadClickable {
-                            view = OiView.Book(b.cat, byCat[b.cat] ?: emptyList(), b, vols(b))
-                        }.testTag("${tag}_all_$i"),
-                    )
-                }
+            is OiView.AllBooks -> Column(Modifier.fillMaxSize()) {
+                ZadLargeTitle(
+                    "كل الكتب", d, p,
+                    tag = "${tag}_allbooks_title",
+                    sub = ar(lib.books.size) + " كتابًا",
+                )
+                // نفس الشبكة، وكل كتاب بتاجه `_all_` زي القايمة القديمة بالحرف.
+                BookCoversGrid(
+                    books = lib.books,
+                    art = coverArt,
+                    catTitleOf = { c -> catTitles[c] ?: "" },
+                    d = d, dark = darkMode,
+                    tagOf = { i, _ -> "${tag}_all_$i" },
+                    onOpen = { _, b -> view = OiView.Book(b.cat, byCat[b.cat] ?: emptyList(), b, vols(b)) },
+                )
             }
             is OiView.Cat -> Column(Modifier.fillMaxSize()) {
                 ZadTextButton({ view = OiView.Cats }, Modifier.testTag("${tag}_back")) { Text("المكتبة") }
                 if (cur.cat == "tibb") Text(lib.tibbStrip, Modifier.testTag("${tag}_tibb"))
-                LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = dockReserve())) {
-                    item(key = "books") {
-                        ZadGroup(d, p, tag = "${tag}_books") {
-                            cur.books.forEachIndexed { i, b ->
-                                // تعليم مش إخفاء: الكتاب اللي محتاج حزمة المحتوى بيفضل في مكانه ومكتوب تحته،
-                                // والدوس عليه يودّي على شاشة الاستيراد بدل رسالة خطأ.
-                                val need = Oi.needsPack(b)
-                                ZadRow(
-                                    d = d, p = p,
-                                    icon = ZadIcons.BOOK,
-                                    title = b.name,
-                                    sub = when {
-                                        need -> "يتطلب استيراد المكتبة"
-                                        b.note.isNotEmpty() -> b.note
-                                        else -> null
-                                    },
-                                    tag = if (need) "${tag}_need_$i" else "${tag}_book_$i",
-                                    onClick = { if (need) onImport() else view = OiView.Book(cur.cat, cur.books, b, vols(b)) },
-                                    showDivider = i < cur.books.size - 1,
-                                )
-                            }
-                        }
-                    }
-                }
+                // 2026-12-12 (أمر محمد: «كل كتب هيبقى ليه غلاف واضح في البرنامج»): الكتب بتتعرض أغطية مولّدة
+                // من بياناتها، مش صفوف نصّية. نفس التاجين القديمين (`_book_` و`_need_`) على الغلاف نفسه،
+                // فالضغط ومسار الاستيراد ما اتغيروش والتستات القايمة على التاجين تفضل شغالة.
+                BookCoversGrid(
+                    books = cur.books,
+                    art = coverArt,
+                    catTitleOf = { c -> catTitles[c] ?: "" },
+                    d = d, dark = darkMode,
+                    tagOf = { i, b -> if (Oi.needsPack(b)) "${tag}_need_$i" else "${tag}_book_$i" },
+                    onOpen = { _, b ->
+                        if (Oi.needsPack(b)) onImport() else view = OiView.Book(cur.cat, cur.books, b, vols(b))
+                    },
+                )
             }
             is OiView.Book -> Column(Modifier.fillMaxSize()) {
                 ZadTextButton({ view = OiView.Cat(cur.cat, cur.books) }, Modifier.testTag("${tag}_back2")) { Text("الكتب") }
+                // غلاف الكتاب المكبّر: نفس هوية الغلاف اللي في الشبكة، بحجم يقرأ منه العنوان كامل.
+                BookCover(
+                    book = cur.b,
+                    art = coverArt[cur.b.key] ?: BookCoverArt.of(0),
+                    catTitle = catTitles[cur.b.cat] ?: "",
+                    d = d, dark = darkMode, big = true,
+                    modifier = Modifier.padding(start = dpx(d.rowPadDp), bottom = dpx(ZadIdentity.space(2)))
+                        .fillMaxWidth(0.42f),
+                    tag = "${tag}_cover",
+                )
                 Text(cur.b.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("${tag}_bookname"))
                 if (cur.b.ed.isNotEmpty()) Text(cur.b.ed, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("${tag}_ed"))
                 if (cur.b.flag.isNotEmpty()) Text(cur.b.flag, Modifier.testTag("${tag}_flag"))
