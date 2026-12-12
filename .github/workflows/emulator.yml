@@ -162,6 +162,8 @@ jobs:
             ui-home.xml
             ui-settings.xml
             ui-mushaf.xml
+            07-gharib.png
+            ui-gharib.xml
           if-no-files-found: ignore
 
       - name: Collect the APK

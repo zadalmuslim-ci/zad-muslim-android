@@ -3,7 +3,6 @@ package com.zadmuslim.app2
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -45,7 +44,7 @@ fun Themes22Screen(tag: String = "themes22") {
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .clickable { Themes22.Chosen.select(t.name) }
+                    .zadClickable { Themes22.Chosen.select(t.name) }
                     .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                     .background(Brush.verticalGradient(listOf(hex(t.bgTop), hex(t.bgBottom))))
                     .border(dpx(sh.borderDp.toFloat()), primary.copy(alpha = 0.55f), shape)

@@ -4,7 +4,6 @@ package com.zadmuslim.app2
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -90,7 +89,7 @@ fun ZadAdhanSection(
                                 if (silent) p.gold else p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA),
                                 RoundedCornerShape(SkinC.R.chip),
                             )
-                            .clickable(
+                            .zadClickable(
                                 indication = LocalIndication.current,
                                 interactionSource = remember { MutableInteractionSource() },
                             ) {
@@ -123,7 +122,7 @@ fun ZadAdhanSection(
                                     if (on) p.gold else p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA),
                                     RoundedCornerShape(SkinC.R.chip),
                                 )
-                                .clickable(
+                                .zadClickable(
                                     indication = LocalIndication.current,
                                     interactionSource = remember { MutableInteractionSource() },
                                 ) {
@@ -155,7 +154,7 @@ fun ZadAdhanSection(
                                 .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                                 .clip(RoundedCornerShape(SkinC.R.chip))
                                 .background(if (on) p.gold else p.surface)
-                                .clickable(
+                                .zadClickable(
                                     indication = LocalIndication.current,
                                     interactionSource = remember { MutableInteractionSource() },
                                 ) {
@@ -188,7 +187,7 @@ fun ZadAdhanSection(
                 .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                 .clip(RoundedCornerShape(SkinC.R.button))
                 .background(p.gold)
-                .clickable(
+                .zadClickable(
                     indication = LocalIndication.current,
                     interactionSource = remember { MutableInteractionSource() },
                 ) {

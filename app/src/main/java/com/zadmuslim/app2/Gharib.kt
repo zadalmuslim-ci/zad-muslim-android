@@ -392,14 +392,14 @@ fun WordMeaningDialog(
                 if (e == null) {
                     Text(Gharib.NOT_FOUND, modifier = Modifier.testTag("word_dialog_none"))
                     if (!st.ok) {
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(dpx(ZadIdentity.space(3))))
                         Text("القارئ: " + st.note + " · شاف " + st.seen + " · قبل " + st.accepted + " · رفض " + st.dropped,
-                            fontSize = 12.sp, modifier = Modifier.testTag("word_dialog_stats"))
+                            fontSize = spx(DesignTokens.MIN_TEXT_SP.toFloat()), modifier = Modifier.testTag("word_dialog_stats"))
                     }
                 } else {
                     Text(e.body, modifier = Modifier.testTag("word_dialog_meaning"))
-                    Spacer(Modifier.height(8.dp))
-                    Text("من: " + Gharib.FILE + " · مادة: " + e.head, fontSize = 12.sp,
+                    Spacer(Modifier.height(dpx(ZadIdentity.space(3))))
+                    Text("من: " + Gharib.FILE + " · مادة: " + e.head, fontSize = spx(DesignTokens.MIN_TEXT_SP.toFloat()),
                         modifier = Modifier.testTag("word_dialog_src"))
                 }
             }
@@ -408,7 +408,7 @@ fun WordMeaningDialog(
             Row {
                 if (extraLabel != null && onExtra != null) {
                     ZadTextButton(onExtra, Modifier.testTag("word_dialog_extra")) { Text(extraLabel) }
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(dpx(ZadIdentity.space(3))))
                 }
                 ZadTextButton(onDismiss, Modifier.testTag("word_dialog_close")) { Text("تم") }
             }
@@ -431,15 +431,15 @@ fun GharibScreen() {
         st = Gharib.stats()
     }
     val hits = remember(q, all) { Gharib.search(q) }
-    Column(Modifier.fillMaxSize().padding(12.dp)) {
+    Column(Modifier.fillMaxSize().padding(dpx(ZadIdentity.space(4)))) {
         ZadLargeTitle("معجم الغريب", d, p, tag = "gharib_title",
             sub = "معنى الكلمة من كتب غريب القرآن المشحونة. اللي مش موجود بيتقال إنه مش موجود.")
         val s0 = st
         Text(
             if (s0 == null) "بجهّز المعجم…"
             else "مواد: " + ar(s0.accepted) + " · مرفوض: " + ar(s0.dropped) + " · " + s0.note,
-            fontSize = 12.sp,
-            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp).testTag("gharib_stats"),
+            fontSize = spx(DesignTokens.MIN_TEXT_SP.toFloat()),
+            modifier = Modifier.fillMaxWidth().padding(vertical = dpx(ZadIdentity.space(2))).testTag("gharib_stats"),
         )
         OutlinedTextField(
             value = q,
@@ -450,17 +450,17 @@ fun GharibScreen() {
         )
         if (all.isEmpty()) {
             // لسه بيقرا: مفيش رسالة فشل. خلص وطلع صفر: بنقول السبب بالنص.
-            if (st != null) Text(Gharib.NOT_LOADED, modifier = Modifier.padding(top = 12.dp).testTag("gharib_empty"))
+            if (st != null) Text(Gharib.NOT_LOADED, modifier = Modifier.padding(top = dpx(ZadIdentity.space(4))).testTag("gharib_empty"))
             return@Column
         }
         Text(if (hits.isEmpty()) "مفيش نتيجة" else ar(hits.size.toString()) + " نتيجة",
-            fontSize = 12.sp, modifier = Modifier.padding(vertical = 6.dp).testTag("gharib_count"))
+            fontSize = spx(DesignTokens.MIN_TEXT_SP.toFloat()), modifier = Modifier.padding(vertical = dpx(ZadIdentity.space(2))).testTag("gharib_count"))
         LazyColumn(Modifier.fillMaxSize().testTag("gharib_list")) {
             items(hits.size) { i ->
                 val e = hits[i]
-                Column(Modifier.fillMaxWidth().padding(vertical = 6.dp).testTag("gharib_row_$i")) {
-                    Text(e.head, color = p.primary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                    Text(e.body, fontSize = 14.sp, maxLines = 4)
+                Column(Modifier.fillMaxWidth().padding(vertical = dpx(ZadIdentity.space(2))).testTag("gharib_row_$i")) {
+                    Text(e.head, color = p.primary, fontSize = spx(DesignTokens.SEARCH_RESULT_SP), fontWeight = FontWeight.Bold)
+                    Text(e.body, fontSize = spx(DesignTokens.SEARCH_RESULT_SP), maxLines = 4)
                 }
             }
         }

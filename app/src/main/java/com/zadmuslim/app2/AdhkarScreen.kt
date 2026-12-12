@@ -4,7 +4,6 @@ package com.zadmuslim.app2
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -71,7 +70,7 @@ fun AdhkarScreen(
                             RoundedCornerShape(SkinC.R.chip),
                         )
                         .testTag("adhkar_tab_" + i)
-                        .clickable(
+                        .zadClickable(
                             indication = LocalIndication.current,
                             interactionSource = remember { MutableInteractionSource() },
                         ) { tab = i }

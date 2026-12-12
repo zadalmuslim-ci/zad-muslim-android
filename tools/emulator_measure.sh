@@ -61,6 +61,12 @@ adb shell uiautomator dump /sdcard/ui.xml && adb pull /sdcard/ui.xml ui-bigclear
 for w in "الصلاة الجاية" "المصحف" "الأذكار"; do grep -q "$w" ui-bigclear-after-restart.xml || echo "BIGCLEAR_MISSING_AFTER_RESTART: $w"; done
 grep -q "الصلاة الجاية" ui-bigclear-after-restart.xml && echo "BIGCLEAR_RESTART_OK" || echo "BIGCLEAR_RESTART_FAILED"
 
+# الغريب — نص متن بخط ١٤/١٥: الصورة دي هي اللي تحكم على تحويل المقاس (D-07).
+# «قبل» بييجي من نفس الـworkflow بـ`ref` قديم، و«بعد» من الهيد — نفس الجهاز ونفس الخطوات.
+adb shell input keyevent KEYCODE_BACK; sleep 2
+tap_text "الغريب" && sleep 6 && adb exec-out screencap -p > 07-gharib.png \
+  && adb shell uiautomator dump /sdcard/ui.xml && adb pull /sdcard/ui.xml ui-gharib.xml || true
+
 # Anything that crashed is evidence, not noise
 adb logcat -d -s AndroidRuntime:E ZAD:V *:F | tail -200 > logcat.txt || true
 ls -l *.png *.txt 2>/dev/null
