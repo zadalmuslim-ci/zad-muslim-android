@@ -124,20 +124,20 @@ jobs:
 
       # الرفع قبل الهجوم وبـ always(): الحزمة المبنية لازم تفضل موجودة حتى لو بوابة الهجوم حمّرّت،
       # عشان الملف يتنزّل ويتقاس. الهجوم بوابة على نفس الملف، مش شرط لوجوده.
-      - name: Gate APK-IS-THE-RIGHT-ONE (الصوت جوه، والتوقيع سليم، والحجم زي المتوقع)
+      - name: Gate APK-IS-THE-RIGHT-ONE (الملف هو نسخة الصوت، والتوقيع سليم، والحجم زي المتوقع)
         # 2026-12-12: الحجم معقول والاسم صح والملف اللي جوه غلط — عيب بيعدّي كل بوابة بتقيس وجود الملف.
-        # الفحص هنا على **محتوى** الـAPK: لازم يكون فيه res/raw (صوت الأذان)، والحجم فوق ١٩٧ ميجا،
-        # والتوقيع يتفحص بـapksigner على نفس الملف اللي هيتشحن.
+        # الفحص على **هوية الملف**: نفس بايتات /tmp/with-audio.apk (نسخة الصوت المبنية فوق)، + الحجم،
+        # + apksigner على نفس الملف اللي هيتشحن. ملاحظة: `grep res/raw/` مش دليل — AAPT2 بيقصّر
+        # مسارات الموارد (`res/-8.png`)، فالبوابة الأولى كانت بتحمر على ملف سليم.
         run: |
           set -euo pipefail
           APK="$(ls out/zad-ciTest-*.apk | head -1)"
-          N="$(unzip -l "$APK" | grep -c 'res/raw/' || true)"
           SZ="$(stat -c%s "$APK")"
-          echo "RAW_AUDIO_ENTRIES=$N APK_BYTES=$SZ"
-          if [ "$N" -lt 1 ]; then echo "APK-IS-THE-RIGHT-ONE: FAIL — مفيش res/raw، دي نسخة القياس بلا صوت"; exit 1; fi
-          if [ "$SZ" -lt 197000000 ]; then echo "APK-IS-THE-RIGHT-ONE: FAIL — الحجم $SZ أقل من المتوقع (نسخة بلا صوت؟)"; exit 1; fi
+          echo "APK_BYTES=$SZ"
+          if ! cmp -s "$APK" /tmp/with-audio.apk; then echo "APK-IS-THE-RIGHT-ONE: FAIL — الملف المشحون مش نسخة الصوت"; exit 1; fi
+          if [ "$SZ" -lt 197000000 ]; then echo "APK-IS-THE-RIGHT-ONE: FAIL — الحجم $SZ أقل من المتوقع"; exit 1; fi
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK" | head -3
-          echo "APK-IS-THE-RIGHT-ONE: OK"
+          echo "APK-IS-THE-RIGHT-ONE: OK (نفس بايتات نسخة الصوت)"
 
       - name: Gate ASSET-UNPINNED (كل أصل في الـAPK له بصمة)
         # 2026-12-12: الهجوم ٢٣ في attack50 كان بيمسك ٣ أصول بلا بصمة، والبوابة دي بتفصل
