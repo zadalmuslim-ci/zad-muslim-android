@@ -1,0 +1,3 @@
+zadcore.GharibStatusTest
+zadcore.HifzHideTest
+zadcore.SentenceSplitTest

@@ -1,0 +1,7 @@
+com.zadmuslim.app2.HifzHideScreenTest
+com.zadmuslim.app2.LongPressProbeTest
+com.zadmuslim.app2.PdfReaderScreenTest
+com.zadmuslim.app2.PlaceItemScreenTest
+com.zadmuslim.app2.QuoteCardShareTest
+com.zadmuslim.app2.ReaderHighlightTest
+com.zadmuslim.app2.ReaderSpacingTest
