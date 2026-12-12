@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="local.ttsprobe">
+  <uses-sdk android:minSdkVersion="33" android:targetSdkVersion="35"/>
+  <queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
+  <application android:label="TTS probe"/>
+  <instrumentation android:name=".Probe" android:targetPackage="local.ttsprobe"/>
+</manifest>
