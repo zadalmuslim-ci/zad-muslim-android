@@ -11,6 +11,7 @@
   (ب) أي اسم مدينة من `cities.js` **جوه ±٢ سطر** من معرّف شخصي (اسم/رقم/إيميل) ⇒ FAIL.
 """
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -146,16 +147,44 @@ def scan_text(path, text, cities=()):
 
 
 def tracked_files(root):
-    out = subprocess.run(['git', 'ls-files', '-z'], cwd=root, check=True,
-                         capture_output=True).stdout
-    return [root / name for name in out.decode().split('\0') if name]
+    """ملفات الشجرة المتتبَّعة. المصدر git لو الشجرة مستودع، وإلا مشي على الشجرة.
+
+    2026-12-13: `git ls-files` بيفشل (exit 128) على شجرة مصنوعة، فالبوابة كانت **تقع** على
+    الـfixture بدل ما تقيس — والكاناري ما كانش يقدر يثبت إنها بتمسك. المصدر بيتطبع في سطر
+    النتيجة (files_source=git|walk) عشان «بيقرا من المشي» يبان، مش يتخفى.
+    """
+    try:
+        out = subprocess.run(['git', 'ls-files', '-z'], cwd=str(root), check=True,
+                             capture_output=True).stdout
+        names = [n for n in out.decode('utf-8', 'replace').split('\0') if n]
+        if names:
+            return [root / n for n in names], 'git'
+    except (subprocess.CalledProcessError, OSError):
+        pass
+    skip_dirs = {'.git', 'build', '__pycache__', '.gradle', '.kotlin', '.idea'}
+    found = []
+    for base, dirs, files in os.walk(root):
+        dirs[:] = [d for d in dirs if d not in skip_dirs]
+        for f in files:
+            found.append(Path(base) / f)
+    return found, 'walk'
 
 
 def scan_tree(root):
-    scanned = skipped_binary = 0
+    # 2026-12-13: الماسح لازم يعرف القيم عشان يمسكها، فالقيم موجودة في **تعريفاته** هنا.
+    # من غير التخطّي ده، البوابة بتحمر على نفسها ٣٩ مرة والملف الوحيد اللي فيه بيانات المالك
+    # هو الملف اللي بيحرسها. التخطّي بيخص ملف الماسح بالظبط (بالـpath المحلول)، وبيتطبع
+    # في سطر النتيجة (skipped_self) عشان يبان مش يتخفى، والكاناري بيثبت إن القيمة لو
+    # اتزرعت في أي ملف تاني بتمسك.
+    scanned = skipped_binary = skipped_self = 0
     violations = []
+    self_path = Path(__file__).resolve()
     cities = city_names(root)
-    for path in tracked_files(root):
+    files, files_source = tracked_files(root)
+    for path in files:
+        if path.resolve() == self_path:
+            skipped_self += 1
+            continue
         try:
             blob = path.read_bytes()
         except OSError:
@@ -171,7 +200,7 @@ def scan_tree(root):
         scanned += 1
         for line_no, kind, value in scan_text(path.relative_to(root), text, cities):
             violations.append((path.relative_to(root), line_no, kind, value))
-    return scanned, skipped_binary, violations, len(cities)
+    return scanned, skipped_binary, violations, len(cities), skipped_self, files_source
 
 
 def selftest():
@@ -226,11 +255,13 @@ def main():
         if opts.root is None:
             return 0
     root = (opts.root or Path('.')).resolve()
-    scanned, skipped_binary, violations, cities = scan_tree(root)
+    scanned, skipped_binary, violations, cities, skipped_self, files_source = scan_tree(root)
     for path, line_no, kind, value in violations:
         print('G175 FAIL %s:%d [%s] %s' % (path, line_no, kind, value))
-    print('G175 %s scanned=%d files binary_skipped=%d city_names=%d violations=%d'
-          % ('FAIL' if violations else 'PASS', scanned, skipped_binary, cities, len(violations)))
+    print('G175 %s scanned=%d files binary_skipped=%d detector_skipped=%d city_names=%d '
+          'files_source=%s violations=%d'
+          % ('FAIL' if violations else 'PASS', scanned, skipped_binary, skipped_self, cities,
+             files_source, len(violations)))
     return 1 if violations else 0
 
 

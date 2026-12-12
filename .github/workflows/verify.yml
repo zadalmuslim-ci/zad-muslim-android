@@ -395,8 +395,29 @@ jobs:
           fi
           sha256sum "$APK" | tee apk-audit/apk.sha256
           printf 'commit=%s\nrun=%s\napk=%s\nbytes=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$APK" "$(stat -c%s "$APK")" | tee apk-audit/commit.txt
+          # 2026-12-13 (G169): الكود كان بيتطبع وبس — قياس بيترمي. بقى بيحكم، بالقاعدة دي:
+          # بنود FAIL **مسجّلة بالاسم** (تحت) مسموحة وبتتطبع كل رن؛ أي بند FAIL جديد = job أحمر.
+          # M08 = activity الإقلاع (MAIN/LAUNCHER) لازم تكون exported بلا صلاحية، ده تصميم أندرويد مش عيب.
+          # C03 = نداءات شبكة/WebView/تحميل ديناميكي — مقيسة ومقصودة (تحديث المحتوى).
+          # I01 = فرق واحد في مطابقة content_manifest — مسجّل وبيتتبع، مش مقبول كحالة نهائية.
+          ACCEPTED_FAILS="M08 C03 I01"
+          set +e
           python3 tools/apk_audit/apkcheck.py --apk "$APK" --expect tools/apk_audit/zad_expect.json --json apk-audit/report.json > apk-audit/report.txt 2>&1
-          echo "apkcheck_exit=$?" | tee -a apk-audit/report.txt
+          RC=$?
+          set -e
+          echo "apkcheck_exit=$RC" | tee -a apk-audit/report.txt
+          NEW=""
+          for id in $(awk '$2=="FAIL"{print $1}' apk-audit/report.txt); do
+            case " $ACCEPTED_FAILS " in
+              *" $id "*) : ;;
+              *) NEW="$NEW $id" ;;
+            esac
+          done
+          echo "apkcheck_fails_accepted=[$ACCEPTED_FAILS] apkcheck_fails_new=[$NEW]" | tee -a apk-audit/report.txt
+          if [ -n "${NEW// /}" ]; then
+            echo "::error::apkcheck: بنود FAIL جديدة مش مسجّلة:$NEW — التقرير في apk-audit/report.txt"
+            exit 1
+          fi
           grep -E '^(M0[1-6]|G0[1-3]|S0[1-5])' apk-audit/report.txt || true
 
       - name: Upload the ciTest APK audit (always)

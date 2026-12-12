@@ -7751,7 +7751,9 @@ CANARY["G145"] = [("__topicpages__", "no_tafsir"), ("__topicpages__", "missing_m
 
 
 FEATURE_REGISTRY = "tools/feature_registry.tsv"
-FEATURE_STATES = ("wired", "partial", "missing", "queued", "owed", "unavailable", "screen")
+# 2026-12-13: «wired_thin» حالة حقيقية (موصولة والشاشة بتفتح، لكن محتواها على قد اللي في البيانات).
+# كانت مكتوبة في السجل ومش في المفردات، فـG144 كانت بتحمر عليها كحالة مجهولة بدل ما تقيسها.
+FEATURE_STATES = ("wired", "wired_thin", "partial", "missing", "queued", "owed", "unavailable", "screen")
 
 
 def _plant_feature_registry(base):
@@ -7873,7 +7875,7 @@ def _g144(root):
         if not ok:
             dead.append(feat + " — " + why)
             continue
-        if state == "wired":
+        if state in ("wired", "wired_thin"):
             ok2, why2 = _fw_alive(root, reach)
             if not ok2:
                 unreached.append(feat + " — " + why2)
@@ -8298,6 +8300,49 @@ CANARY["G173"] = ("__files__", [
     # الاستثناء بالاسم (ملف · كلمة) مش بالشكل، فملف تطبيع جديد بلا تسجيل بيمسك.
     ("app/src/main/java/com/zadmuslim/app2/ZzCanaryNorm.kt",
      'package com.zadmuslim.app2\n\nprivate val zzCanaryStop = setOf("اذا", "اكثر")\n'),
+])
+
+# ---------------------------------------------------------------- G175: بيانات شخصية للمالك
+# 2026-12-13 (قرار main): الأداة كانت مكتوبة ومش مربوطة بأي حاجة — لا في GATES ولا في workflow.
+# بوابة بتشتغل لما حد يفتكرها مش بوابة. التسجيل هنا معناه إنها بتتقاس مع كل `gates.py .`.
+# القاعدة على **القيمة جنب معرّف شخصي** مش على كلمة مدينة: ١٢ اسم مدينة مشروع لازم يعدّوا،
+# وأي موبايل مصري في `app/src/main` غير الوهمي ⇒ FAIL. الأداة نفسها في `tools/gate_personal_data.py`
+# وفيها سيلف تيست لكل قاعدة؛ البوابة بتشغّله الأول (بوابة مش مثبتة إنها بتمسك = FAIL).
+def _g175(root):
+    import importlib.util
+    from pathlib import Path
+    here = os.path.dirname(os.path.abspath(__file__))
+    p = os.path.join(here, 'gate_personal_data.py')
+    if not os.path.isfile(p):
+        return False, 'tools/gate_personal_data.py مش موجود — البوابة مش مقيسة'
+    spec = importlib.util.spec_from_file_location('g175_personal_data', p)
+    mod = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(mod)
+    except Exception as e:
+        return False, 'الأداة ما اتحمّلتش: %s: %s' % (type(e).__name__, e)
+    import contextlib, io
+    try:
+        # مخرجات السيلف تيست مش جزء من لوج البوابات — المهم إنه يعدّي أو يقع.
+        with contextlib.redirect_stdout(io.StringIO()):
+            mod.selftest()
+    except Exception as e:
+        return False, 'سيلف تيست الأداة وقع — البوابة نفسها مش مثبتة إنها بتمسك: %s: %s' % (type(e).__name__, e)
+    scanned, skipped_binary, violations, cities, skipped_self, files_source = mod.scan_tree(Path(root).resolve())
+    if violations:
+        # بلا طباعة القيمة: مسار وسطر ونوع بس — اللوج مش مكان لبيانات المالك.
+        first = ' | '.join('%s:%d [%s]' % (v[0], v[1], v[2]) for v in violations[:5])
+        return False, 'مخالفات=%d · أولها: %s' % (len(violations), first)
+    return True, 'مقروء=%d ثنائي_متخطّى=%d ماسح_متخطّى=%d أسماء_مدن=%d مصدر=%s' % (
+        scanned, skipped_binary, skipped_self, cities, files_source)
+
+
+GATES.append(("G175", "بيانات شخصية للمالك مش في الشجرة (اسم · موبايل · إيميل · عنوان)", _g175))
+# كاناري G175: موبايل مصري بشكل صحيح (مش رقم المالك — عشان الكاناري نفسه ما يبقاش بيانات)
+# مزروع في `app/src/main`. القاعدة (أ) على **الشكل** مش على رقم بعينه، فلازم يمسك.
+CANARY["G175"] = ("__files__", [
+    ("app/src/main/java/com/zadmuslim/app2/ZzCanaryPhone.kt",
+     'package com.zadmuslim.app2\n\ninternal const val ZZ_CONTACT = "01123456789"\n'),
 ])
 
 if __name__ == "__main__":
