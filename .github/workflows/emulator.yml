@@ -141,6 +141,33 @@ jobs:
           # الحل الجذري: السكربت كله في ملف واحد tools/emulator_measure.sh وبيتشغل في شل واحد.
           script: |
             bash tools/emulator_measure.sh
+
+      # الطبقة الثامنة: ٥ سيناريوهات كسر على محاكي حقيقي. الأداة بتطبع سطر FAULT_MEASURED
+      # لكل سيناريو، والفشل بيطلّع detected=0 مسمّى (مش سطر ناقص بيبان كأنه عدّى).
+      # أكواد الخروج: 0 = كل الأعطال اتلقطت · 1 = واحد ما اتلقطش أو الرن غير صالح · 2 = INCONCLUSIVE.
+      - name: FAULT scenarios (1..5)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ env.API_LEVEL }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            set -uo pipefail
+            adb install -r out/zad-ciTest-*.apk
+            GITHUB_SHA="$GITHUB_SHA" WAIT_MS=30000 OUT=out/faults \
+              bash tools/emulator_faults.sh --all
+
+      - name: Upload the fault evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fault-scenarios
+          path: out/faults/
+          # بوابة بلا دليل = بوابة ميتة: رن أعطال بلا ملف قياس يفشل.
+          if-no-files-found: error
       - name: Collect measurements
         if: always()
         uses: actions/upload-artifact@v4
