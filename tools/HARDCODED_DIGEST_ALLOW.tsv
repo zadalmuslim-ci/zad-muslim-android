@@ -1,0 +1,6 @@
+# G160 — استثناءات مسجّلة بالاسم والدليل. كل سطر: path<TAB>value<TAB>reason
+# ممنوع تضيف سطر هنا لحجم أصل أو بصمة حزمة: دول قياسات، ولازم تتقرا من ثابت في الكود.
+app/src/test/java/com/zadmuslim/app2/CryptoOpenTest.kt	96b3e0aa7fe0a2378832533440106476b2b16da9252904899b17f1a2ab199444	بصمة شهادة الإصدار (نفس القيمة في RELEASE_CERT_PIN داخل .github/workflows/verify.yml) — هوية موقّع مش قياس أصل
+app/src/test/java/com/zadmuslim/app2/PackFaultTooLargeTest.kt	100663296	حجم مصنوع لاختبار عطل (٩٦ م.ب) — مدخل تست مش قياس
+app/src/test/java/com/zadmuslim/app2/PackFaultTooLargeTest.kt	24330240	حجم مصنوع لاختبار عطل — مدخل تست مش قياس
+zpk/src/test/kotlin/zpk/ZpkWriterRoundTripTest.kt	88c14c4087ce05c221825fdfff4fdf0583ea3d622f300607c8cfb2afb16b70b5	متجه ثابت لكتابة/قراءة zpk — المدخل والمخرج في نفس التست
