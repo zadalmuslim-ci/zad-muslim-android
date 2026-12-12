@@ -1733,8 +1733,12 @@ def selftest():
             import subprocess as _sp
             _here = os.path.dirname(os.path.abspath(__file__))
             _d3 = tempfile.mkdtemp()
-            for _py in glob.glob(os.path.join(_here, "*.py")):
-                open(os.path.join(_d3, os.path.basename(_py)), "wb").write(open(_py, "rb").read())
+            # 2026-12-12: كان بينسخ `tools/*.py` بس، و`gates.py` بيستورد موديولات من
+            # `tools/gate/` — فالسكربت المنسوخ كان بيقع بـModuleNotFoundError، والخرج فاضي،
+            # والكاناري بيتحوّل PASS. النتيجة: G108 «فوتت» من غير ما حد يشوف. النسخة بقت
+            # للشجرة كاملة (بلا __pycache__) عشان أي استيراد يلاقي موديوله.
+            shutil.copytree(_here, _d3, dirs_exist_ok=True,
+                            ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
             _gp = os.path.join(_d3, "gates.py")
             _cur = open(_gp, encoding="utf-8").read()
             _o, _n = text
