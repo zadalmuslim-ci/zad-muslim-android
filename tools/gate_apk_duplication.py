@@ -55,7 +55,35 @@ def groups(entries):
     return total, content, code
 
 
-def check(apk, max_derived_mb):
+def consumers(name, tree):
+    """مستهلكو ملف مشتق: الملفات اللي بتسمّي اسم الأصل في الكود.
+
+    2026-12-12 (قرار main): المشتق **الضروري** مسموح لو له مستهلك حيّ في الكود — `oi_search.idx`
+    فهرس بحث، وبنيانه وقت التشغيل على ٢٩٢ ميجا محتوى = دقايق CPU على تليفون المستخدم في أول فتح.
+    شحنه مع المصدر مش تكرار، هو اللي بيخلّي البحث يشتغل في ثانية.
+    والقاعدة اللي تمنع الباب الخلفي: مشتق **بلا مستهلك** = وزن بلا فايدة ⇒ FAIL (وكاناري في --selftest).
+    """
+    base = os.path.basename(name)
+    if not base:
+        return []
+    stem = base.rsplit(".", 1)[0]
+    hits = []
+    for root, dirs, files in os.walk(tree):
+        dirs[:] = [d for d in dirs if d not in (".git", "build", ".gradle")]
+        for f in files:
+            if not f.endswith((".kt", ".java")):
+                continue
+            fp = os.path.join(root, f)
+            try:
+                t = open(fp, encoding="utf-8", errors="replace").read()
+            except Exception:
+                continue
+            if base in t or ("\"" + stem + "\"") in t:
+                hits.append(os.path.relpath(fp, tree).replace(os.sep, "/"))
+    return hits
+
+
+def check(apk, max_derived_mb, tree=None):
     entries = scan(apk)
     if not entries:
         return False, ["الـAPK فاضي — مفيش حاجة تتقاس"], {}
@@ -63,7 +91,7 @@ def check(apk, max_derived_mb):
     src_bytes = sum(s for n, s in entries if n.startswith(SOURCE_PREFIXES))
     src_files = sum(1 for n, _ in entries if n.startswith(SOURCE_PREFIXES))
     limit = max_derived_mb * 1048576
-    bad = []
+    bad, allowed = [], []
     for n, s in sorted(entries, key=lambda x: -x[1]):
         if not DERIVED.match(n):
             continue
@@ -71,7 +99,11 @@ def check(apk, max_derived_mb):
             continue
         if src_bytes <= 0:
             continue  # مفيش مصدر جوّه ⇒ مش تكرار، ده المحتوى الوحيد
-        bad.append("%s = %.2f ميجا · المصدر جوّه الـAPK: %d ملف / %.2f ميجا"
+        used = consumers(n, tree) if tree else []
+        if used:
+            allowed.append("%s = %.2f ميجا · مستهلكه: %s" % (n, s / 1048576.0, " · ".join(used[:2])))
+            continue
+        bad.append("%s = %.2f ميجا · المصدر جوّه الـAPK: %d ملف / %.2f ميجا · **بلا مستهلك في الكود**"
                    % (n, s / 1048576.0, src_files, src_bytes / 1048576.0))
     info = {
         "apk_bytes": os.path.getsize(apk),
@@ -80,13 +112,14 @@ def check(apk, max_derived_mb):
         "content_pct": (100.0 * content / total) if total else 0.0,
         "code_mib": code / 1048576.0,
         "derived_limit_mib": max_derived_mb,
+        "allowed_derived": allowed,
         "top": [(n, s / 1048576.0) for n, s in sorted(entries, key=lambda x: -x[1])[:8]],
     }
     return (len(bad) == 0), bad, info
 
 
-def report(apk, max_derived_mb):
-    ok, bad, info = check(apk, max_derived_mb)
+def report(apk, max_derived_mb, tree=None):
+    ok, bad, info = check(apk, max_derived_mb, tree)
     if not info:
         print("FAIL - " + (bad[0] if bad else "مفيش قياس"))
         return 1
@@ -97,8 +130,10 @@ def report(apk, max_derived_mb):
     print("DERIVED_LIMIT=%.1f MiB (حد الملف المشتق، مش سقف محتوى)" % info["derived_limit_mib"])
     for n, m in info["top"]:
         print("  %8.2f ميجا  %s" % (m, n))
+    for a in info.get("allowed_derived") or []:
+        print("ALLOWED_DERIVED %s" % a)
     if bad:
-        print("FAIL - %d ملف مشتق ومصدره جوّه نفس الـAPK:" % len(bad))
+        print("FAIL - %d ملف مشتق بلا مستهلك ومصدره جوّه نفس الـAPK:" % len(bad))
         for b in bad:
             print("  - " + b)
         print("الرسالة: التكرار ده مش محتوى زايد، ده نفس المحتوى محسوب مرتين. "
@@ -119,12 +154,24 @@ def selftest():
     with zipfile.ZipFile(os.path.join(d, "clean.apk"), "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("assets/vol/data/oi_lz/a.lzma", big)
         z.writestr("classes.dex", b"y" * 1024)
-    rc_dup = report(os.path.join(d, "dup.apk"), 5)
-    rc_clean = report(os.path.join(d, "clean.apk"), 5)
-    if rc_dup == 1 and rc_clean == 0:
-        print("SELFTEST OK — التكرار فشل، والنضيف عدّى")
+    # شجرة مصنوعة فيها مستهلك للفهرس
+    with_consumer = os.path.join(d, "tree_ok")
+    os.makedirs(os.path.join(with_consumer, "app/src/main/java/com/x"), exist_ok=True)
+    open(os.path.join(with_consumer, "app/src/main/java/com/x/Idx.kt"), "w", encoding="utf-8").write(
+        'package com.x\nobject Idx { val A = "oi_search.idx" }\n')
+    # وشجرة بلا مستهلك
+    without = os.path.join(d, "tree_bare")
+    os.makedirs(os.path.join(without, "app/src/main/java/com/x"), exist_ok=True)
+    open(os.path.join(without, "app/src/main/java/com/x/Other.kt"), "w", encoding="utf-8").write(
+        'package com.x\nobject Other { val A = "nothing_here.js" }\n')
+    rc_dup = report(os.path.join(d, "dup.apk"), 5, without)          # مشتق بلا مستهلك ⇒ FAIL
+    rc_clean = report(os.path.join(d, "clean.apk"), 5, without)      # نضيف ⇒ PASS
+    rc_used = report(os.path.join(d, "dup.apk"), 5, with_consumer)   # مشتق بمستهلك ⇒ PASS
+    if rc_dup == 1 and rc_clean == 0 and rc_used == 0:
+        print("SELFTEST OK — بلا مستهلك فشل، النضيف عدّى، وبمستهلك عدّى")
         return 0
-    print("SELFTEST FAIL — البوابة مش بتميّز (dup rc=%d · clean rc=%d)" % (rc_dup, rc_clean))
+    print("SELFTEST FAIL — (dup/no-consumer rc=%d · clean rc=%d · dup/consumer rc=%d)"
+          % (rc_dup, rc_clean, rc_used))
     return 1
 
 
@@ -133,13 +180,15 @@ def main():
     ap.add_argument("apk", nargs="?")
     ap.add_argument("--max-derived-mb", type=float, default=5.0)
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--tree", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                    help="جذر الشجرة اللي بيتدوّر فيها على مستهلك الملف المشتق")
     a = ap.parse_args()
     if a.selftest:
         return selftest()
     if not a.apk:
         print("محتاج مسار APK أو --selftest", file=sys.stderr)
         return 2
-    return report(a.apk, a.max_derived_mb)
+    return report(a.apk, a.max_derived_mb, a.tree)
 
 
 if __name__ == "__main__":
