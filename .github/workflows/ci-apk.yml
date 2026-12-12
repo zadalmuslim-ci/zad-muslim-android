@@ -216,6 +216,20 @@ jobs:
           fi
           echo "KEYS-BIN-MATCHES-THE-DEX: OK"
 
+      # 2026-12-12: نفس البوابة بس على **ملفات الـAPK المستخرجة**، مش على الشجرة. الشجرة بعد الـre-wrap
+      # مش مرجع: `Integrity.kt` فيه بصمة النسخة الملطوفة و`src/main/assets` فيه النسخة الأصلية. المرجع
+      # الوحيد هو اللي محمد هيقراه من جوه الـAPK.
+      - name: Gate PINS-MATCH-INSIDE-THE-APK (الأصول كما شُحنت)
+        run: |
+          set -euo pipefail
+          APK="$(ls out/zad-ciTest-*.apk | head -1)"
+          rm -rf /tmp/pins /tmp/pins_tmp
+          unzip -q -o "$APK" 'assets/*' -d /tmp/pins_tmp
+          mkdir -p /tmp/pins/app/src/main/java/com/zadmuslim/app2
+          mv /tmp/pins_tmp/assets /tmp/pins/app/src/main/assets
+          cp app/src/main/java/com/zadmuslim/app2/Integrity.kt /tmp/pins/app/src/main/java/com/zadmuslim/app2/
+          python3 tools/gate_pins_match.py /tmp/pins
+
       - name: Gate ASSET-UNPINNED (كل أصل في الـAPK له بصمة)
         # 2026-12-12: الهجوم ٢٣ في attack50 كان بيمسك ٣ أصول بلا بصمة، والبوابة دي بتفصل
         # السؤال لوحده: بتقيس الـAPK المبني مش الشجرة، لأن الأصول المولّدة بتظهر في الـAPK بس.

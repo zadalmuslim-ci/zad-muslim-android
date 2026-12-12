@@ -275,6 +275,14 @@ jobs:
       # 2026-12-12 (قرار المالك): الكومبايل أول بوابة، وكل حاجة بعدها تعتمد عليها.
       # بواباتنا كلها Python، فبوابات خضرا ≠ كود بيترجم. الشجرة قعدت ساعة مش بتترجم (55 خطأ COVER_*)
       # وكل التقارير كانت بتطبع أرقام تستات — صفر بدأ، ومحدش عرف السبب.
+      # 2026-12-12 (بند الركن ٥): كل مدخل في `Integrity.FILES` لازم يطابق بصمته وحجمه على القرص.
+      # العيب اللي اتولدت منه: APK مشحون بـ`keys.bin` مخالف للـpin ⇒ `restoreStreaming` يرجّع ٢ كل إقلاع
+      # ⇒ «تعذّر إصلاح ١ ملف بيانات»، وإعادة التثبيت مش بتحله لأن الـAPK نفسه فيه الأصل الغلط.
+      - name: Gate PINS-MATCH-THE-TREE (Integrity.FILES ضد القرص)
+        run: |
+          set -euo pipefail
+          python3 tools/gate_pins_match.py .
+
       - name: Compile the app (the first gate)
         run: |
           set -o pipefail
