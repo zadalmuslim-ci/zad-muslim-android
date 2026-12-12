@@ -7358,6 +7358,16 @@ GATES.append(("G147", "صفر نص حرفي متجمّع في تاج/مسار (�
 
 # 2026-12-12 (قرار main): `--tests` على كلاس مش موجود بيرجّع **نجاح** في Gradle ⇒ خطوة «شغّل التستات»
 # بتطلع خضرا وهي ما شغّلتش ولا تست. G148 بتتأكد إن كل فلتر بيطابق ملف متتبَّع.
+# 2026-12-12 (قرار main): رقم القياس المكتوب بالإيد في تست بيكدب بعد أول تغيير، والتست بيفضل
+# أخضر لأنه بيقارن سترينج بستريج. مقيس على الشجرة: CorpusFastPathTest.kt:14 و CorpusStampTest.kt:15
+# بيثبّتوا `da2488b1…`/`339_132_509` والكود بيثبّت `b512bbf7…`/`68_560_422` — والاتنين عدّوا.
+import gate_no_hardcoded_digest as _gnd
+GATES.append(("G160", "صفر بصمة/حجم أصل مكتوب بالإيد في التستات (رقم القياس يتقرا من ثابت)", _gnd.gate))
+CANARY["G160"] = ("__files__", [
+    ("app/src/test/java/pkg/Pinned.kt",
+     "package pkg\nval pin = \"da2488b15b584ee48ae676dddbce383ee3b12ff5b10c7780c926529b3b4774e4\"\n"),
+])
+
 import gate_tests_filters as _gtf
 GATES.append(("G148", "كل --tests في أي workflow بيطابق ملف متتبَّع (Gradle بيرجّع نجاح على صفر مطابقة)", _gtf.gate))
 CANARY["G148"] = ("__files__", [
