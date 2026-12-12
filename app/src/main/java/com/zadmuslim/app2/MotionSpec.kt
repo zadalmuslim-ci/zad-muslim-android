@@ -203,7 +203,7 @@ fun ZadStateLayer(
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(
                     modifier = Modifier.fillMaxSize(0.28f),
-                    strokeWidth = dpx(2f),
+                    strokeWidth = dpx(ZadIdentity.space(0)),
                     color = zadPalette(ZadIdentity.current).primary,
                 )
             }

@@ -108,7 +108,7 @@ fun AppIconsScreen(tag: String = "appicons") {
                     modifier = Modifier
                         .size(dpx(ZadIdentity.space(14)))
                         .clip(zadShape(d, 16))
-                        .border(1.dp, p.border, zadShape(d, 16))
+                        .border(dpx(DesignTokens.HAIRLINE_DP), p.border, zadShape(d, 16))
                         .testTag("${tag}_pic_$n"),
                 )
                 Column(Modifier.weight(1f).padding(start = dpx(ZadIdentity.space(3)))) {
@@ -144,7 +144,7 @@ fun AppIconsScreen(tag: String = "appicons") {
                     Modifier
                         .fillMaxWidth()
                         .padding(start = dpx(d.rowPadDp + ZadIdentity.space(14)))
-                        .size(1.dp)
+                        .size(dpx(DesignTokens.HAIRLINE_DP))
                         .background(p.border.copy(alpha = 0.5f)),
                 )
             }

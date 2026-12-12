@@ -79,11 +79,11 @@ fun AyahShareScreen(surah: Int, ayah: Int, tag: String = "ayahshare") {
     }
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(dpx(12f)),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(dpx(ZadIdentity.space(4))),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         V2Type("مشاركة الآية كصورة", V2.Role.H1, pal.ink, tag = tag + "_title")
-        Row(horizontalArrangement = Arrangement.spacedBy(dpx(8f))) {
+        Row(horizontalArrangement = Arrangement.spacedBy(dpx(ZadIdentity.space(3)))) {
             CardSize.values().forEach { s ->
                 ZadTextButton(
                     onClick = { size = s },
@@ -98,8 +98,8 @@ fun AyahShareScreen(surah: Int, ayah: Int, tag: String = "ayahshare") {
         }
 
         Row(
-            Modifier.fillMaxWidth().padding(vertical = dpx(6f)),
-            horizontalArrangement = Arrangement.spacedBy(dpx(4f)),
+            Modifier.fillMaxWidth().padding(vertical = dpx(ZadIdentity.space(2))),
+            horizontalArrangement = Arrangement.spacedBy(dpx(ZadIdentity.space(1))),
         ) {
             MushafFrames.names.forEach { (id, _) ->
                 ZadTextButton(
@@ -147,7 +147,7 @@ fun AyahShareScreen(surah: Int, ayah: Int, tag: String = "ayahshare") {
             ) { Text("احفظ في الجهاز") }
         }
         if (card != null) {
-            Spacer(Modifier.height(dpx(6f)))
+            Spacer(Modifier.height(dpx(ZadIdentity.space(2))))
             V2Type(note, V2.Role.CAPTION, pal.inkMuted, tag = tag + "_caption")
         }
     }

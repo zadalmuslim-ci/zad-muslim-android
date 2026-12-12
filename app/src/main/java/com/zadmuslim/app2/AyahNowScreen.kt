@@ -205,7 +205,7 @@ fun AyahNowScreen() {
                                             loading = tf == null,
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .heightIn(min = dpx(48f))
+                                                .heightIn(min = dpx(ZadIdentity.space(10)))
                                                 .graphicsLayer { alpha = 1f - back.value },
                                         ) {
                                             V2Type(

@@ -84,10 +84,10 @@ fun AyahFrameScreen(tag: String = "ayahframe") {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val pal = zadPalette(ZadIdentity.current)
     androidx.compose.foundation.layout.Column(
-        Modifier.fillMaxWidth().padding(dpx(16f)),
+        Modifier.fillMaxWidth().padding(dpx(ZadIdentity.space(5))),
     ) {
         V2Type("اختار إطار صورة الآية", V2.Role.H1, pal.ink, tag = "${tag}_title")
-        androidx.compose.foundation.layout.Spacer(Modifier.height(dpx(12f)))
+        androidx.compose.foundation.layout.Spacer(Modifier.height(dpx(ZadIdentity.space(4))))
         MushafFrames.names.forEach { (id, name) ->
             val on = AyahFrameStore.Chosen.id == id
             ZadTextButton(

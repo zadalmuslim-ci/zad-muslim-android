@@ -219,7 +219,7 @@ private fun WeekStrip(log: DeedLog, today: Int, ink: Color, muted: Color) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     ZadType(names[i], ZadIdentity.Role.CAPTION, d, muted, tag = "wk_name_$i")
-                    Box(Modifier.size(dpx(28f)).padding(top = dpx(2f))) {
+                    Box(Modifier.size(dpx(28f)).padding(top = dpx(ZadIdentity.space(0)))) {
                         Canvas(Modifier.fillMaxSize()) {
                             val r = size.minDimension / 2f
                             val c = Offset(size.width / 2f, size.height / 2f)
@@ -277,7 +277,7 @@ private fun DeedMonthGrid(
                     val cell = cells.getOrNull(i + col)
                     val isToday = cell != null && firstEpoch + cell - 1 == today
                     val frame = if (isToday)
-                        Modifier.border(dpx(1.5f), muted, RoundedCornerShape(dpx(6f)))
+                        Modifier.border(dpx(DesignTokens.HAIRLINE_THICK_DP), muted, RoundedCornerShape(dpx(ZadIdentity.space(2))))
                     else Modifier
                     Box(
                         Modifier.weight(1f).aspectRatio(1f).then(frame),
@@ -293,11 +293,11 @@ private fun DeedMonthGrid(
                                     if (mask != 0) ink else muted,
                                     tag = "deeds_day_$cell",
                                 )
-                                Row(horizontalArrangement = Arrangement.spacedBy(dpx(2f))) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(dpx(ZadIdentity.space(0)))) {
                                     for (k in 0 until 4) {
                                         val on = (mask shr k) and 1 == 1
                                         Box(
-                                            Modifier.size(dpx(4f)).background(
+                                            Modifier.size(dpx(ZadIdentity.space(1))).background(
                                                 if (on) ink else muted.copy(alpha = 0.10f),
                                             ),
                                         )

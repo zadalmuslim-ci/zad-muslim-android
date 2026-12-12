@@ -52,7 +52,7 @@ fun WhereAmIScreen() {
             ZadLargeTitle("أنا فين", d, p, tag = "where_title", sub = "٦٠٤ صفحة في نظرة — اللي وقفت عندها وعلاماتك")
         }
         item(key = "legend") {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = dpx(ZadIdentity.space(2))), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text(if (last in 1..total) "وقفت عند صفحة $last" else "لسه ما بدأتش", color = p.primary, fontSize = 13.sp,
                     modifier = Modifier.weight(1f, fill = false).testTag("where_stop"),
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -64,7 +64,7 @@ fun WhereAmIScreen() {
         items(rows) { r ->
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 3.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                horizontalArrangement = Arrangement.spacedBy(dpx(ZadIdentity.space(1)))
             ) {
                 for (c in 0 until PER_ROW) {
                     val page = r * PER_ROW + c + 1
@@ -78,7 +78,7 @@ fun WhereAmIScreen() {
                                 .weight(1f)
                                 .heightIn(min = 34.dp)
                                 .background(if (isLast) p.primary else p.raised, zadShape(d, 8))
-                                .border(1.dp, if (isMark) p.primary else p.border, zadShape(d, 8))
+                                .border(dpx(DesignTokens.HAIRLINE_DP), if (isMark) p.primary else p.border, zadShape(d, 8))
                                 .zadClickable { Nav.go("mushaf", page) }
                                 .testTag("where_page_$page"),
                             contentAlignment = Alignment.Center
@@ -87,7 +87,7 @@ fun WhereAmIScreen() {
                                 "$page",
                                 color = if (isLast) p.onPrimary else p.inkMuted,
                                 fontSize = 11.sp,
-                                modifier = Modifier.padding(vertical = 4.dp),
+                                modifier = Modifier.padding(vertical = dpx(ZadIdentity.space(1))),
                                 fontWeight = if (isMark || isLast) FontWeight.Bold else FontWeight.Normal,
                                 textAlign = TextAlign.Center
                             )
