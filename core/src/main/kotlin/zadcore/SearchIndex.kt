@@ -148,7 +148,9 @@ class SearchIndex private constructor(
     private val docLens: IntArray,
     private val titles: Array<String>,
     /** عدد أقسام كل كتاب بترتيب [bookKeys] — بيتعدّ وقت الفتح من نفس جدول المستندات. */
-    private val bookDocs: IntArray
+    private val bookDocs: IntArray,
+    /** رقم كتاب كل مستند — بيتقرا من نفس جدول المستندات وقت الفتح (١٫٢٥ ميجا لـ٣١٣ ألف قسم). */
+    private val docBook: IntArray
 ) {
 
     /** بيانات قسم: كتابه وترتيبه وعنوانه. */
@@ -177,6 +179,19 @@ class SearchIndex private constructor(
      * السؤال. القسمة على ln(الأقسام + 2) رفعت التوب-٣ من ٢٩/٤٥ لـ٣٢/٤٥ والتوب-١٠ من ٣٣ لـ٣٤،
      * والتوب-١ نزل ٢٣←٢٢. الحساب هنا مجاني: العدّاد بيتعبّى وقت الفتح من نفس قراءة جدول المستندات.
      */
+    /** اسم الكتاب المخزّن في الفهرس (فاضي لو الفهرس اتبنى بلا أسماء). */
+    fun bookName(bookKey: String): String {
+        val i = bookIdx[bookKey] ?: return ""
+        return if (i in bookNames.indices) bookNames[i] else ""
+    }
+
+    /** اسم كتاب المستند برقمه — من مصفوفة في الذاكرة، بلا قراءة ملف. */
+    fun bookOfDoc(docId: Int): String {
+        if (docId !in 0 until docCount) return ""
+        val b = docBook[docId]
+        return if (b in bookNames.indices) bookNames[b] else ""
+    }
+
     fun bookSections(bookKey: String): Int {
         val i = bookIdx[bookKey] ?: return 0
         return if (i in bookDocs.indices) bookDocs[i] else 0
@@ -601,9 +616,11 @@ class SearchIndex private constructor(
             val lens = IntArray(docCount)
             val ttl = arrayOfNulls<String>(docCount)
             val perBook = IntArray(bookCount)
+            val docBookArr = IntArray(docCount)
             for (i in 0 until docCount) {
                 val bid = bb.int; bb.int
                 if (bid in 0 until bookCount) perBook[bid]++
+                docBookArr[i] = bid
                 lens[i] = bb.int
                 val tl = bb.int
                 if (tl > 0) {
@@ -626,7 +643,7 @@ class SearchIndex private constructor(
             }
             return SearchIndex(
                 raf, docCount, termCount, avg, postOff, dictOff, sparseOff, sparseStep,
-                st.toTypedArray(), so.toLongArray(), docSparseOff, docSparseCount, keys, names, lens, titlesArr, perBook
+                st.toTypedArray(), so.toLongArray(), docSparseOff, docSparseCount, keys, names, lens, titlesArr, perBook, docBookArr
             )
         }
     }

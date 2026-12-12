@@ -54,6 +54,9 @@ class TitleWeights(
 }
 
 object BookSearch {
+
+    /** مضاعف درجة القسم اللي كتابه مذكور في السؤال — 1.0 = مطفّي. */
+    var BOOK_NAME_BOOST: Double = 1.5
     const val K1 = 1.2
     const val B = 0.75
 
@@ -81,6 +84,33 @@ object BookSearch {
     )
 
     /** كلمات سؤال المستخدم بعد التطبيع، بلا وظائف وبلا تكرار. */
+    /** سوابق ولواحق مصرية شائعة — بتتجرّد من الكلمة لو الشكل المجرّد موجود في الفهرس. */
+    private val AFFIX_PREFIX = arrayOf("وال", "بال", "كال", "فال", "لل", "و", "ف", "ب", "ل")
+    private val AFFIX_SUFFIX = arrayOf("ها", "هم", "كم", "ش", "ه", "ي")
+
+    /**
+     * توسيع الاستعلام بأشكال مجرّدة من السوابق واللواحق.
+     *
+     * السبب: على ٤٥ سؤالًا فيه ٦ كلمات مش في الفهرس خالص، منها ٤ مش لهجة بل صيغة:
+     * «نتعلمها» = نتعلم + ها · «والتمثيل» = و + التمثيل · «تقبلش» = تقبل + ش. التجريد بيرجّع
+     * الكلمة لأصلها الموجود في النص بدل ما السؤال يقع على كلمة مش مفهرسة.
+     * مش بيتضاف شكل إلا لو موجود فعلًا في الفهرس (`docFreq > 0`) وطوله ٣ حروف على الأقل.
+     */
+    fun expandTerms(base: List<String>, index: SearchIndex): List<String> {
+        if (base.isEmpty()) return base
+        val out = ArrayList<String>(base.size + 4)
+        for (t in base) out.add(t)
+        fun add(w: String) {
+            if (w.length < 3 || out.contains(w)) return
+            if (index.docFreq(w) > 0) out.add(w)
+        }
+        for (t in base) {
+            for (p in AFFIX_PREFIX) if (t.length > p.length + 2 && t.startsWith(p)) add(t.substring(p.length))
+            for (x in AFFIX_SUFFIX) if (t.length > x.length + 2 && t.endsWith(x)) add(t.substring(0, t.length - x.length))
+        }
+        return out
+    }
+
     fun terms(query: String): List<String> {
         val n = SearchNorm.norm(query.replace('\u0670', 'ا'))
         if (n.isEmpty()) return emptyList()
@@ -121,7 +151,10 @@ object BookSearch {
         w: TitleWeights = TitleWeights(),
         textOf: ((bookKey: String, ordinal: Int) -> String?)? = null
     ): List<SearchHit> {
-        val ts = terms(query)
+        val base = terms(query)
+        // التجريد بيتفعّل **بس** لو كل كلمات السؤال مش في الفهرس (استعلام هيرجع صفر أصلًا)،
+        // فمستحيل يغيّر نتيجة استعلام كان شغال.
+        val ts = if (base.isNotEmpty() && base.none { index.docFreq(it) > 0 }) expandTerms(base, index) else base
         if (ts.isEmpty() || index.docCount == 0) return emptyList()
         val n = index.docCount
         val avg = if (index.avgDocChars > 0) index.avgDocChars else 1.0
@@ -208,6 +241,21 @@ object BookSearch {
 
         // العنوان في كتب التراجم هو اسم المترجم له. فمطابقة كلمات السؤال بالترتيب
         // جوه العنوان (مع سماح بكلمتين فاصلتين زي «بن» و«أبو») إشارة قوية إن ده القسم المطلوب.
+        // دفعة اسم الكتاب: السؤال اللي فيه اسم الكتاب (كلمة ٤ حروف أو أكتر موجودة في اسم الكتاب
+        // المطبّع) بيرفع أقسام الكتاب ده ×[BOOK_NAME_BOOST]. محدودة، ومقيسة على ٤٥ سؤالًا.
+        if (BOOK_NAME_BOOST > 1.0) {
+            val perBook = HashMap<String, Boolean>()
+            for (e in cand) {
+                val bn = index.bookOfDoc(e.key)
+                if (bn.isEmpty()) continue
+                val hit = perBook.getOrPut(bn) {
+                    val n = SearchNorm.norm(bn)
+                    n.isNotEmpty() && ts.any { it.length >= 4 && n.contains(it) }
+                }
+                if (hit) e.setValue(e.value * BOOK_NAME_BOOST)
+            }
+        }
+
         for (e in cand) {
             // العنوان من الكاش في الذاكرة مش من قراءة عشوائية لكل مرشح (مقيس: ٢٢٥ مللي لـ١٢٠٠ مرشح).
             val title = index.titleOf(e.key)

@@ -6,6 +6,7 @@ fun main(args: Array<String>) {
     val zsiPath = args[0]; val fullPath = args[1]; val pairsPath = args[2]; val goldPath = args[3]
     val limit = if (args.size > 4) args[4].toInt() else 10
     val thin = if (args.size > 5) args[5].toInt() else 3
+    if (args.size > 6) zadcore.BookSearch.BOOK_NAME_BOOST = args[6].toDouble()
 
     val pairs = HashMap<String, ArrayList<Pair<String, String>>>()
     for (l in File(pairsPath).readLines(Charsets.UTF_8)) {
