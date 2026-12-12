@@ -103,6 +103,7 @@ hifz	hand	مراجعة المحفوظ	app/src/main/java/com/zadmuslim/app2/Glass
 khatma	hand	خطة الختمة	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	4	253	khatmaPlansThePortionAdvancesAndRefusesAnImpossibleTarget	yes	no	wired	-	-
 takhrij	hand	تخريج الحديث	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	5	253	takhrijRefusesShortQueryAndSaysSo	yes	no	wired	-	-
 hadithBooks	hand	كتب الحديث	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	6	253	hadithBooksOpensACollectionFromTheList	yes	no	wired	-	-
+narrator	hand	الراوي	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	15	253	narratorCardOpensFromTheChainWithItsNameAndDate	yes	no	wired	-	-
 gharib	hand	معجم الغريب	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	11	253	gharibSearchFiltersToNothing	yes	no	wired	-	-
 topics	hand	الفهرس الموضوعي	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	9	253	topicsShowsThreeGroupsAndCountFromTheModel	yes	no	wired	-	-
 numbersVault	hand	خزانة الأرقام	app/src/main/java/com/zadmuslim/app2/GlassPage.kt	-	14	253	numbersVaultScansTheQuranAndFindsByValue	yes	no	wired	-	-

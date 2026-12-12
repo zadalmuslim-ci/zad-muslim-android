@@ -1089,6 +1089,7 @@ e52466efda706515a41d12ef1f808818f5a534ebb652b43824efd460f215c50c  ./app/src/main
 9a2b2f321907221a327fa621ce48ad181960839101b1f442f9cd40ffb2f16586  ./app/src/main/java/com/zadmuslim/app2/MushafScan.kt
 4e41715cac45c940f7bccadacc45e8d12f93af53e1b844cf3f1108fbbd502389  ./app/src/main/java/com/zadmuslim/app2/MushafViewPrefs.kt
 768d1263a8d356549648bda0a37ce0f9cdb80977530c739bb5f84fbf4044c36c  ./app/src/main/java/com/zadmuslim/app2/NarratorCardsApp.kt
+8d1f1928c92c2f763982bd0d06c150e0132e8a7beb1f1a9624a0e983dd65f043  ./app/src/main/java/com/zadmuslim/app2/NarratorRoute.kt
 2d158d39edaac3ab748293799a0612252cc2aab8bee4f7c77027954f8deef0f2  ./app/src/main/java/com/zadmuslim/app2/NarratorScreen.kt
 bfdfa3cb84e3d2caffeff3f933aa4cc411ca193c6733548d35dacd450a742bdb  ./app/src/main/java/com/zadmuslim/app2/Narrators.kt
 79bc6b13c68468520b760b2680356314f220d00a692e24b3bf02a68ba52b1a3d  ./app/src/main/java/com/zadmuslim/app2/NavShapes.kt
@@ -1699,6 +1700,7 @@ f2f0330e150b965d39604e73ea55c2850084afa5a568c53569614652f0d8df2f  ./app/src/test
 b770a24efecab3e6beda538a51e70f00f36acf35aafe6bea4bb593e7a8fee5e6  ./app/src/test/java/com/zadmuslim/app2/MushafWordIntegrityTest.kt
 f9fac67765aeb5f63e4e2a93f610023076b185b6180f3ba33006218f678c886a  ./app/src/test/java/com/zadmuslim/app2/NarratorCardsAppTest.kt
 516af1d78591039f2ea9c5afc7382ffa42afcfd94c36237db7d1078eb1888fd7  ./app/src/test/java/com/zadmuslim/app2/NarratorIndexGateTest.kt
+da22458eac68fd3abef9839ce637fb5f34e033fd2656207008c1f902a160d4cd  ./app/src/test/java/com/zadmuslim/app2/NarratorRouteTest.kt
 e14f64aa079219e4547230e8da631d266758c790f1bbfca7b65fa9a6e92232a2  ./app/src/test/java/com/zadmuslim/app2/NarratorsTest.kt
 8ae0249939a77caba79379068a978d0a421bf0171db11b4608464b4f4032e0b7  ./app/src/test/java/com/zadmuslim/app2/NavDiagTest.kt
 9ec99a673491f74875688eba7c62899f64dba70754b1e2e97861ecca5c3aec64  ./app/src/test/java/com/zadmuslim/app2/NavShapeRenderTest.kt
@@ -2240,7 +2242,7 @@ f23602118039f1760d16165b561afdfc6109dea2fdba90a7ccc61a8e6db216fa  ./tools/G85_EX
 be0d25720c68e17c81a6010b642ffc15311aa4b9b5369093bff7ba1258fd09b4  ./tools/ICON_PNG_BASELINE.txt
 480ffeee7a50b27a7e7613f7703e090753f105b652ccc354b7ce4aa502b95c6d  ./tools/IDX_PARTS_BASELINE.tsv
 d881a58c79660afe80275fe6bb4dc6850579e1eb3151cc87f38b2becfdabde9b  ./tools/INTEGRATION_BASELINE.tsv
-b78fc80920ef415455f3fcec21d6472169ae1287ce635f3bc5427fb77c837a91  ./tools/INTEGRATION_MAP.tsv
+cdcccef63dbe31055db4a444b70143558cdc6f21e0c12be3588a9b747fd1643c  ./tools/INTEGRATION_MAP.tsv
 5e14bf46aacd86f8bea9e2f14489176baf4cd5f556fcef8ebbe2ea3db895d377  ./tools/INTERACTION.txt
 4f135746ce4065b44783cdb910325828557be201502e05f75050d463d040e837  ./tools/JALALAYN_DISPLAY_NO_BRACKETS.tsv
 63ea35279319ec8e51cb70b8adb5865da03546b28b2838d5d76e7f83c2f4b0dc  ./tools/KEYS.tsv
