@@ -21,6 +21,12 @@ def norm_key(k):
     return (m.group(1) + m.group(3)) if m else k
 
 
+def strip_tens_zero(k):
+    """`bk1101` → `bk1101` · `bk11001` → `bk1101`: يشيل صفر العشرات في الآخر (المرحلة الوسطى)."""
+    m = re.match(r'^(.*?\d)0(\d)$', k)
+    return (m.group(1) + m.group(2)) if m else k
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--names', required=True, help='جدول الأسماء TSV (مفتاح · اسم_العمل · …)')
@@ -33,24 +39,40 @@ def main():
         if line.startswith('#') or not line.strip():
             continue
         keys.append(line.split('\t')[0].strip())
-    keyset = set(keys)
 
-    # المطابقة: الاسم الحرفي أولًا، وبعدين تطبيع الصفر البادئ — وبس لو الناتج مفتاح موجود فعلًا.
-    # التطبيع الأعمى بيخرّب مفاتيح زي `x0851` (بيحوّلها `x851`).
+    # 2026-12-12: فضاءين مفاتيح مش واحد. الشجرة فيها `bk11001` والجدول فيه `bk1101` — يعني الفرق
+    # **صفر جوّه الرقم**، مش صفر بادئ. فبنوسّع مفاتيح الشجرة بتلات أشكال (حرفي · بلا صفر العشرات ·
+    # بلا أصفار اللاحقة) وبنطابق مفتاح الجدول عليهم بنفس الترتيب. الحرفي بيكسب دايمًا.
+    index = {}
+    for k in keys:
+        for cand in (k, strip_tens_zero(k), norm_key(k)):
+            if cand and cand not in index:
+                index[cand] = k
+    keyset = set(index)
+
+    # الاسم المعروض هو العمود الرابع (`الاسم_المعروض`) لما يكون موجود — العمود التاني (`اسم_العمل`)
+    # فيه اسم العمل من المصدر، وفيه شوائب زي «— نسخة الشاملة ١٦٨١» بتظهر للمستخدم.
     names = {}
     for line in io.open(a.names, encoding='utf-8'):
         if line.startswith('#') or not line.strip():
             continue
         f = line.rstrip('\n').split('\t')
-        if len(f) < 2 or not f[1].strip():
+        if len(f) < 2:
             continue
-        k = f[0].strip()
-        if k not in keyset:
-            k2 = norm_key(k)
-            if k2 not in keyset:
-                continue
-            k = k2
-        names[k] = f[1].strip()
+        raw_key = f[0].strip()
+        if raw_key == 'key':
+            continue
+        label = (f[3].strip() if len(f) > 3 and f[3].strip() else f[1].strip())
+        if not label:
+            continue
+        k = None
+        for cand in (raw_key, strip_tens_zero(raw_key), norm_key(raw_key)):
+            if cand in index:
+                k = index[cand]
+                break
+        if k is None:
+            continue
+        names[k] = label
 
     books = [{'key': k, 'name': names[k]} for k in keys if k in names]
     missing = [k for k in keys if k not in names]
