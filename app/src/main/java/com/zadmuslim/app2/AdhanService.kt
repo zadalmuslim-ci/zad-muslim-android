@@ -121,7 +121,9 @@ class AdhanService : Service() {
             false
         }
         if (!fgOk) {
-            PrayerAlarms.notifyPrayer(this, prayer, voice)
+            // 2026-12-12: الإشعار الصامت هنا كان بيسيب المستخدم بلا أي صوت لما الخدمة تترفض. القناة الناطقة
+            // (adhan_fb_*) بتشغّل صوت الأذان بـUSAGE_ALARM، والخدمة مش شغالة في الحالة دي فمفيش صوت مكرر.
+            PrayerAlarms.notifyPrayerFallback(this, prayer, voice)
             finishPlayback()
             return START_NOT_STICKY
         }

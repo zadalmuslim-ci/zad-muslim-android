@@ -106,9 +106,15 @@ class AlarmReceiver : BroadcastReceiver() {
             val scheduledAt = intent.getLongExtra(PrayerAlarms.EXTRA_SCHEDULED_AT, 0L)
             if (scheduledAt > 0L) PrayerAlarms.recordDelivery(context, scheduledAt, System.currentTimeMillis())
             if (s.isOn(p)) {
-                PrayerAlarms.notifyPrayer(context, p, s.voiceOf(p))
-                // V-FGS: الصوت في خدمة أمامية عشان العملية ما تتقتلش في نص الأذان على الرومات القاتلة.
-                AdhanService.start(context, p, s.voiceOf(p))
+                if (AlarmScheduler.canExactNow(context)) {
+                    PrayerAlarms.notifyPrayer(context, p, s.voiceOf(p))
+                    // V-FGS: الصوت في خدمة أمامية عشان العملية ما تتقتلش في نص الأذان على الرومات القاتلة.
+                    AdhanService.start(context, p, s.voiceOf(p))
+                } else {
+                    // المسار غير الدقيق: مفيش استثناء يسمح ببدء خدمة أمامية من الخلفية — المستند بيسمّي
+                    // «exact alarm» بس. فبدل ما الخدمة تترفض ويطلع تنبيه ساكت، إشعار ناطق.
+                    PrayerAlarms.notifyPrayerFallback(context, p, s.voiceOf(p))
+                }
             }
             PrayerAlarms.armAll(context)
         }

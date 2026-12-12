@@ -288,6 +288,60 @@ object PrayerAlarms {
         return id
     }
 
+    /**
+     * قناة الأذان البديلة — ناطقة. بتُستعمل **بس** لما المنبّه الدقيق مرفوض: المسار غير الدقيق مالوش
+     * استثناء يسمح ببدء خدمة أمامية من الخلفية (قائمة الاستثناءات بتسمّي «exact alarm» بس)، وبدون الخدمة
+     * مفيش صوت أصلًا. فالقناة دي هي الصوت الوحيد المتاح على المسار ده.
+     *
+     * **قناة جديدة مش تعديل على [channelId]:** المستند — «After you create a notification channel, you
+     * can't change the notification behaviors... you can't change the importance level». والقناة القديمة
+     * ساكنة بالتصميم عشان ما يحصلش صوتين في نفس اللحظة مع الخدمة.
+     *
+     * **USAGE_ALARM مش USAGE_NOTIFICATION:** التاني بيتكتم في الصامت وفي «عدم الإزعاج»، والأول بيضرب.
+     */
+    fun ensureFallbackChannel(context: Context, p: String, voice: String): String {
+        val id = "adhan_fb_" + p + "_" + voice
+        if (Build.VERSION.SDK_INT < 26) return id
+        val nm = context.getSystemService(NotificationManager::class.java) ?: return id
+        if (nm.getNotificationChannel(id) != null) return id
+        val ch = NotificationChannel(id, "أذان " + (LABEL[p] ?: p) + " (تنبيه)", NotificationManager.IMPORTANCE_HIGH)
+        ch.description = "صوت الأذان لما إذن المنبّه الدقيق مقفول"
+        ch.setShowBadge(false)
+        val attrs = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_ALARM)
+            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build()
+        val u = soundUri(context, voice)
+            ?: android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM)
+        if (u != null) ch.setSound(u, attrs) else ch.setSound(null, null)
+        ch.enableVibration(true)
+        nm.createNotificationChannel(ch)
+        return id
+    }
+
+    /**
+     * تنبيه الصلاة على المسار غير الدقيق: إشعار ناطق بدل الخدمة الأمامية.
+     * النص بيقول للمستخدم إن ده بديل — الوعد بصوت كامل من غير الصلاحية يبقى وعد ناقص.
+     */
+    fun notifyPrayerFallback(context: Context, p: String, voice: String) {
+        val nm = context.getSystemService(NotificationManager::class.java) ?: return
+        val id = ensureFallbackChannel(context, p, voice)
+        if (!canNotify(context)) { ErrLog.log("ADHAN", "no POST_NOTIFICATIONS, fallback alert for " + p + " skipped"); return }
+        val title = "حان الآن وقت صلاة " + (LABEL[p] ?: p)
+        val body = "تنبيه صوتي قصير. الصوت الكامل محتاج تفعيل «المنبّه الدقيق» من إعدادات التطبيق."
+        val open = PendingIntent.getActivity(context, reqOf(p) + 20, Intent(context, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val n = Notification.Builder(context, id)
+            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(Notification.BigTextStyle().bigText(title + " — " + body))
+            .setCategory(Notification.CATEGORY_ALARM)
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .build()
+        Guard.safe("adhan-notify-fallback", Unit) { nm.notify(reqOf(p), n) }
+    }
+
     /** يعرض تنبيه الصلاة. بلا إذن إشعارات لا يرمى استثناء: يخرج بهدوء ويُسجَّل. */
     fun notifyPrayer(context: Context, p: String, voice: String) {
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
