@@ -74,6 +74,9 @@ object DesignTokens {
     val SWATCH_RIM: Long = 0x33141A18
 
     const val TEXT_CAPTION = 12; const val TEXT_LABEL = 13; const val TEXT_BODY = 14
+    /** مقاس تسمية خريطة المعرفة ١١sp — **١١ بالحرف، مش CAPTION (١٢)**: تسمية الخريطة كانت ١١
+     *  قبل التوكن، وربطها بـCAPTION كان بيغيّر بكسل. التوكن بيشيل الرقم المكشوف من غير ما يغيّر الشكل. */
+    const val TEXT_MAP_LABEL = 11
     const val TEXT_TITLE = 17; const val TEXT_HEADLINE = 24
     const val MIN_TEXT_SP = 12
     /**

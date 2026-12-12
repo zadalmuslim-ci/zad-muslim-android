@@ -292,7 +292,7 @@ fun ZadKnowledgeMap(
             // **أسماء الأماكن برّه الطبقة المكبّرة:** النص جوّه `graphicsLayer` بيتكبّر مع الخريطة،
             // فاسم واحد بيغطي الشاشة عند ٣×. هنا الموضع محسوب بالشاشة والحجم ثابت.
             Canvas(Modifier.fillMaxSize().testTag("kmap_labels")) {
-                val labelPx = dpx(11f).toPx()
+                val labelPx = dpx(DesignTokens.TEXT_MAP_LABEL.toFloat()).toPx()
                 val labels = KMapLabels.pick(
                     clusters = clusters,
                     scale = scale,
