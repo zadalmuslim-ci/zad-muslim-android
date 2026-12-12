@@ -179,6 +179,9 @@ fun ZadSettingsScreen(d: ZadIdentity.Direction = ZadIdentity.current) {
                                 // الصيانة بياخد فاصل لأن اللي بعده صف تنفيذ، مش آخر صف في المجموعة.
                                 showDivider = i < list.size - 1 || group == "الصيانة والنسخ",
                             )
+                            // «إصلاح» جنب «الفحص الشامل والأعطال»: صف تنفيذ (ضغطة بتشتغل) مش صف تنقّل،
+                            // وبيفضل في نفس الشاشة ويسيب سطر النتيجة تحته.
+                            if (s.id == "selfcheck") ZadRepairRow(d, p)
                         }
                         // «التعزيز الأقصى» صف تنفيذ مش صف تنقّل: ضغطة واحدة بتشغّل كل تحسينات الأداء
                         // المتاحة (ZadBoost) وبتفضل في نفس الشاشة، والسطر اللي تحته بيبقى تقرير الضغطة.
@@ -261,6 +264,47 @@ private fun ZadBoostRow(d: ZadIdentity.Direction, p: ZadIdentity.Palette) {
             }
         },
         showDivider = false,
+        trailing = false,
+        haptic = HapticKind.COMMIT,
+        enabled = !busy,
+    )
+}
+
+/**
+ * صف «إصلاح»: ضغطة واحدة تفحص بصمة كل ملف بيانات، وتصلّح التالف بـ[DataStore.repairOne] نفسه اللي
+ * الفحص الشامل بيستعمله، والسطر تحت الصف بيبقى **أسماء الملفات اللي اتصلحت** أو «كل الملفات سليمة».
+ *
+ * ممنوع «تم» بلا تفصيل، وممنوع إصلاح في الخلفية بلا نتيجة: الشغل على [Dispatchers.Default]، والصف
+ * بيستنى النتيجة قبل ما يكتب أي حاجة، والزرار بيتقفل وهو شغّال.
+ */
+@Composable
+private fun ZadRepairRow(d: ZadIdentity.Direction, p: ZadIdentity.Palette) {
+    val scope = rememberCoroutineScope()
+    var line by remember { mutableStateOf(RepairPass.lastLine()) }
+    var busy by remember { mutableStateOf(false) }
+    val sub = when {
+        busy -> "جارٍ فحص البصمات وإصلاح التالف…"
+        line != null -> "آخر إصلاح: " + ar(line ?: "")
+        else -> "يفحص بصمة كل ملف، ويصلّح التالف، ويقول اسم كل ملف اتصلح"
+    }
+    ZadRow(
+        d = d,
+        p = p,
+        icon = ZadIcons.section("repair") ?: ZadIcons.INFO,
+        title = "إصلاح",
+        sub = sub,
+        tag = "settings_repair",
+        onClick = {
+            if (!busy) {
+                busy = true
+                scope.launch {
+                    val r = withContext(Dispatchers.Default) { RepairPass.run() }
+                    line = r.line()
+                    busy = false
+                }
+            }
+        },
+        showDivider = true,
         trailing = false,
         haptic = HapticKind.COMMIT,
         enabled = !busy,
