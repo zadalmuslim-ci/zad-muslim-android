@@ -7356,11 +7356,11 @@ CANARY["G137"] = ("__edit__", [("tools/IDX_PARTS_BASELINE.tsv",
                                "count\tout_of_range\t586", "count\tout_of_range\t100")])
 
 import gate_topic_pages as _gtp
-GATES.append(("G144", "صفحة السورة: ١١٤/١١٤ بآياتها وتفسيرها بمصدره و٤–٦ أفرع", _gtp.gate_topic_pages))
+GATES.append(("G145", "صفحة السورة: ١١٤/١١٤ بآياتها وتفسيرها بمصدره و٤–٦ أفرع", _gtp.gate_topic_pages))
 # صفر تفسير مشحون ⇒ كل فرع بلا مصدر ⇒ FAIL · خريطة سورة ناقصة ⇒ ١١٣ من ١١٤ ⇒ FAIL ·
 # عدد آيات السورة مش مطابق لآياتها في المصحف ⇒ FAIL. (سطر واحد مقصود: G108 بيقرا
 # `("اسم", "نص")` اللي في أول سطر بـ٤ مسافات كأنه تسجيل بوابة، فالشكل ده مش بيتلخبط.)
-CANARY["G144"] = [("__topicpages__", "no_tafsir"), ("__topicpages__", "missing_map"), ("__topicpages__", "total_mismatch")]
+CANARY["G145"] = [("__topicpages__", "no_tafsir"), ("__topicpages__", "missing_map"), ("__topicpages__", "total_mismatch")]
 
 
 
