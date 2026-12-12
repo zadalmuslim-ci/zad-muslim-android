@@ -1,7 +1,7 @@
 570ecc2a5789f79a69f9912cee93c549c1a7eb12c9d7d95edc17c9b3e54598bf  ./.githooks/pre-commit
 433de04ddb8b34c266014353b536720c270cc77be90a7d94b0c0d4ac4cb56580  ./.github/workflows/app-tests.yml
 477381cd83b5294292d289df463bba5a701970a4dfbc011e7f58a6a3afbde3a4  ./.github/workflows/ci-apk.yml
-2fba196b6592cdda67b7a9804379c4ad6ef3ebbf782d1fc7796e9f9f3d19b2cb  ./.github/workflows/ci.yml
+608c858bde2f9e5bc68c88d71fce955ec3ce80e15692edff21b690525f518491  ./.github/workflows/ci.yml
 ba11184b2763d6e419eb2ea2c69551acfd16b49c7da7103f4bc3efebb5dca35e  ./.github/workflows/deliver.yml
 48b993388aab2b8264e9e87cc03326a4335d37938f073d743335d5f2389c62db  ./.github/workflows/emulator-matrix.yml
 2854e21d6c5b58c6690aa1e0fa7f269d4be65c80ad3f77d9807ddd2079279751  ./.github/workflows/emulator.yml
@@ -2167,7 +2167,7 @@ af81229d34a66e5819fd10c93fdd2f2d768cf87c42c7b34968775aadd12bb19e  ./tools/DECISI
 1f10b310fa75ae013955bd3cd0b821183109d55e272b607b04b3db513921111b  ./tools/DEFECTS.tsv
 65e337808ffd97db35a0d7be365690ff03abc7b58d43f549729e4e4c4d546187  ./tools/DEFECTS_D30.tsv
 d340b9e1e26344918ae0972a221e35a88e13fe4a905c05a5a19d1c3c8b475e3a  ./tools/DRAWABLE_RESERVED.txt
-c066ddb7d8b3865e4ffe07faccc53d1e7f88f8238256be30b1eea1373c9bea4b  ./tools/FOOTNOTE_SPANS.tsv
+8ef2ed81789d7189d6115edf4dfe826e14be6d313839f38fa953a4e2b6f80693  ./tools/FOOTNOTE_SPANS.tsv
 0abf9f4b137a8e2c485ff136cffb68fdaa78188e1cb604e8fb8460d42a6e149a  ./tools/G82_SPEC.md
 b5930eca65c9cf582717064d041c5b3573cdf6e3b400d2c0ec78e6e6468ba460  ./tools/G85_EXCEPTIONS.tsv
 718370b20bc3581911bfab44f4e7c1b9ea9fd8631e10852c26d0a6951c480688  ./tools/GLOSSARY.tsv
@@ -2451,7 +2451,7 @@ b022bc25505a8dee890e0fcf64d5a17fbd23796bee23f17fc7133465bc65710a  ./tools/gen_ap
 19dcb43447c69b263bd1a251d3f79a6d9866e18ca73ae35d4cd6efb103c631a8  ./tools/gen_content_backlog.py
 a2d3b38245950c675285ec25fe01805c83c4b349ccefbfa5d666c4bf9576a9d9  ./tools/gen_feature_registry.py
 9a3db9df055252bf189c60ca4343b2fbdfa1ed6b545e19e4518892f3bcab48f5  ./tools/gen_footnote_asset.py
-b58c39c0492395af4e04815fad52b287ab0b18bbaf05a2fecb3f7151d1cf75ef  ./tools/gen_footnote_spans.py
+e0ec72e0d586f0195ca43fd824a77a0077d5f89830ac3e50067e48ee4badb737  ./tools/gen_footnote_spans.py
 7341dc9f1574ef4bb8e13c15e3232a8f3d1a0c3116e9584e6d5b3acf48278a13  ./tools/gen_hidden.py
 e20e2a3abdf7893d4e5b773dd9189daaf8e7324e6d576de79fe70136f53d8654  ./tools/gen_key_names.py
 a66a0e8e15e6f2f66b172e1db7075d4df5db1418426945a7767b98c61957ba5e  ./tools/gen_packs_manifest.py

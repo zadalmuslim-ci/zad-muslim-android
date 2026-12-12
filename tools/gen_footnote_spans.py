@@ -48,6 +48,13 @@ def spans_in(text, stats=None):
             pos = m.end()
             continue
         e = nxt.start()
+        # حاشية بلا نص (رقم وبس) مش حاشية — بتعرض للمستخدم رقم من غير كلام. بتتشال وتتعدّ لوحدها.
+        body = text[m.end():e].strip()
+        if len(NUM.sub('', body, count=1).strip()) < 3:
+            if stats is not None:
+                stats['empty'] = stats.get('empty', 0) + 1
+            pos = e
+            continue
         out.append((m.start(), e))
         pos = e
     return out
