@@ -76,7 +76,23 @@ def main():
     ck('OiBooksShapeTest.theLoaderOpensTheWholeCatalogue', not pre and not typebad,
        ('Oi.load would return null: ' + ', '.join(pre)) if pre else 'Oi.load preconditions hold')
     if hidden:
-        print('NOTE   hidden rows = %d: Oi.load drops them, so visible != rows - alias and that test fails' % hidden)
+        # 2026-12-12 (قرار الأب): العيب اللي كان بيتطبع كملاحظة بقى بيتقاس. صف مخفي مقبول
+        # بس لو مسجّل بسببه في tools/HIDDEN.tsv — وإلا الرقم «N مخفي» رجع رقم مجهول.
+        reg = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'HIDDEN.tsv')
+        registered = set()
+        if os.path.isfile(reg):
+            for line in open(reg, encoding='utf-8'):
+                if not line.strip() or line.startswith('#'):
+                    continue
+                c = line.rstrip('\n').split('\t')
+                if len(c) >= 3 and c[0] != 'key':
+                    registered.add(c[0])
+        unreg = [b.get('key') for b in books
+                 if isinstance(b, dict) and (b.get('hidden') is True or b.get('hidden') == 'true')
+                 and b.get('key') not in registered]
+        ck('catalogue.hiddenRowsAreRegistered', not unreg,
+           ('%d صف مخفي مش في tools/HIDDEN.tsv: %s' % (len(unreg), unreg[:4])) if unreg
+           else 'hidden=%d كلهم مسجّلين بسبابهم' % hidden)
     keys = [b.get('key') for b in visible]
     ck('OiBooksAssetTest.keysAreUnique', len(keys) == len(set(keys)), 'visible=%d unique=%d' % (len(keys), len(set(keys))))
     no_name = [b.get('key') for b in visible if not (b.get('name') or '').strip()]

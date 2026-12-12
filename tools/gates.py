@@ -3,6 +3,15 @@
 كل بوابة بتقيس قيمة من الشجرة وبتفشل لو الإصلاح اترجع.
 usage: gates.py <tree> [--skip G125,...]  |  gates.py --selftest
 """
+
+# ── قاعدة القياس (2026-12-12، قرار main بعد نقاش G122/G124/G137/G46/G79) ──────────────
+# البوابة بتفشل على **ناموس** (invariant)، والإجمالي بيتطبع في سطر التقرير وما بيدخلش شرط
+# الفشل. أمثلة: G122 ناموسها «صفر عنوان > ١٢٠» و`أقسام=` تقرير · G124 «صفر متن فاضي بلا
+# سند» و`متن_فاضي=` تقرير · G137 «أجزاء == تسميات» والإجمالي تقرير · G46 «كل شاشة بلا
+# تغطية معلنة» والعدد تقرير.
+# البوابة اللي شرط فشلها رقم بيكبر مع المحتوى = بوابة هتتعوّد الناس على تجاهل الأحمر.
+# ولذلك أي رقم إجمالي في سطر الطباعة جنبه كلمة «(تقرير)» عشان ما يتفتكرش شرط.
+# ──────────────────────────────────────────────────────────────────────────────────────
 import sys, os, re, glob, tempfile, shutil, json, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 try:
@@ -2237,7 +2246,7 @@ def G46(root):
         unc = hand - mapped
         if unc != base:
             return False, "الـbaseline مش مطابق للشجرة: زيادة=%s ناقص=%s" % (sorted(unc - base)[:5], sorted(base - unc)[:5])
-        return True, "أسماء=%d مطابقة للشجرة (شاشات=%d مغطاة=%d)" % (len(base), len(hand), len(mapped))
+        return True, "أسماء=%d مطابقة للشجرة (شاشات=%d (تقرير) مغطاة=%d (تقرير))" % (len(base), len(hand), len(mapped))
     if not base:
         return False, "قايمة الـbaseline فاضية ومفيش Screens.kt يثبت إن كل الشاشات مغطاة"
     return None, "الشاشات مش في الشجرة — عدد الأسماء مش متقيس (N/A مش PASS)"
@@ -6844,7 +6853,7 @@ def G122(root):
     c, err = _g12x_counts(root)
     if c is None:
         return False, err
-    head = "أقسام=%d · عنوان>120=%d" % (c["total"], c["overlong"])
+    head = "أقسام=%d (تقرير) · عنوان>120=%d" % (c["total"], c["overlong"])
     if c["overlong"]:
         return False, head + " || أطول مثال: " + (c["worst"][0][:90] if c["worst"] else "-")
     return True, head
@@ -6931,7 +6940,7 @@ def G124(root):
                     examples.append("%s#%d «%s…»" % (name, i, (it[0] or "")[:24]))
     if total == 0:
         return False, "صفر قسم — مش مقيس"
-    head = "أقسام=%d · متن_فاضي=%d · فاضي_بسند_من_المصدر=%d · فاضي_بلا_سند=%d" % (
+    head = "أقسام=%d (تقرير) · متن_فاضي=%d (تقرير) · فاضي_بسند_من_المصدر=%d (تقرير) · فاضي_بلا_سند=%d" % (
         total, empty, from_src, unsourced)
     if unsourced:
         return False, head + " || " + " · ".join(examples)
@@ -6979,6 +6988,20 @@ GATES.append(("G137", _g137.NAME, _g137.main))
 import gate_names as _g134
 GATES.append(("G134", _g134.NAME, _g134.gate_names))
 
+# ================= G139: كل عمل بيشحن نص له صف واحد بالمسار المعلن =================
+# قرار main 2026-12-12: «المفتاح مش هوية الكتاب. المسار المعلن هو الهوية.»
+# مش بيلمس G134 (أسماء من WORK_NAMES.tsv) — دي بتقيس التغطية: ٣٢٩ مجلد ↔ ٦٦ صف.
+import gate_work_paths as _g139
+GATES.append(("G139", _g139.NAME, _g139.gate_work_paths))
+CANARY["G139"] = ("__files__", [("tools/ORPHANS.tsv", "key\tstate\treason\n")])
+
+# ================= G135: الصفوف المخفية مسجّلة ومفسّرة =================
+# كوميت 1e3b072 خفى صفوف بقاعدة بتشوف دليل محتوى واحد (oi_lz) وتسيب التاني (vol/data/*.js).
+import gate_hidden as _g135
+GATES.append(("G135", _g135.NAME, _g135.gate_hidden))
+CANARY["G135"] = ("__files__", [("tools/HIDDEN.tsv",
+                                "# سجل الصفوف المخفية\nkey\tname\treason\treason_source\tcontent\tcontent_files\n")])
+
 # 2026-12-12 (أمر main): G138 — خريطة الصفحات. الخريطة المشحونة كانت غلط في ٣٦ صفحة/٥٦ آية
 # (ص١٢٠ آخر آية ٥:٧٧ والخريطة ٥:٧٦)، والأثر إن التنقّل بالآية بيفتح صفحة مش فيها الآية.
 # المرجع مولَّد من ميتاداتا الـSVG المشحونة، فالخريطة تُقاس على الصفحات نفسها لا على مصدر تاني.
@@ -7019,4 +7042,3 @@ if __name__ == "__main__":
         elif _a.startswith("--skip="):
             _skip = {x.strip() for x in _a.split("=", 1)[1].split(",") if x.strip()}
     sys.exit(run(_args[0], _skip))
-

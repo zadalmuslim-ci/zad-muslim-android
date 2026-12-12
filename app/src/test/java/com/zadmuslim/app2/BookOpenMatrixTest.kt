@@ -42,9 +42,13 @@ class BookOpenMatrixTest {
         out.writeText(BookOpenMatrix.toTsv(rows), Charsets.UTF_8)
 
         val opens = rows.count { it.opens == "Y" }
-        val no = rows.count { it.opens == "N" }
-        val unknown = rows.count { it.opens == "?" }
-        println("BOOK_OPEN_MATRIX rows=${rows.size} opens=$opens closed=$no unmeasured=$unknown out=" + out.absolutePath)
-        assertTrue("مفيش كتاب واحد فتح — القياس مش بيقيس", opens > 0)
+        val closed = rows.filter { it.opens == "N" }
+        println("BOOK_OPEN_MATRIX rows=${rows.size} opens=$opens closed=${closed.size} out=" + out.absolutePath)
+        // 2026-12-12 (أمر main): الشرط القديم `opens > 0` كان بيعدّي و٦١ كتاب مقفول وواحد فاتح —
+        // «الفحص عدّى والنتيجة غلط». الشرط بقى صفر كتاب مقفول، والرسالة بتسمّي كل واحد بسبب.
+        assertTrue(
+            "كتب مقفولة (${closed.size}): " + closed.joinToString(" | ") { "${it.key} [${it.layer}] ${it.reason}" },
+            closed.isEmpty()
+        )
     }
 }

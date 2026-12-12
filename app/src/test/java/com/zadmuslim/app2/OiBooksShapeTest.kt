@@ -39,6 +39,13 @@ class OiBooksShapeTest {
         assertTrue("Oi.load must open the shipped catalogue; a null here empties the library screen", lib != null)
         val books = zadcore.Jx.list(zadcore.Jx.map(zadcore.Json(json).parsePrefix())!!["books"])!!
         val aliased = books.count { zadcore.Jx.str(zadcore.Jx.map(it)?.get("alias")) != null }
-        assertEquals("the library shows every entry that is not an alias", books.size - aliased, lib!!.books.size)
+        /* 2026-12-12: الصف المخفي صف مقصود — صف بلا محتوى مشحون، مسجّل بسبب في tools/HIDDEN.tsv.
+           Oi.load بيسقط الـalias والـhidden الاتنين، فالمعادلة كانت ناقصة طرفًا وبتحمرّ على ملف سليم. */
+        val hidden = books.count {
+            val m = zadcore.Jx.map(it)
+            m?.get("hidden") == true || zadcore.Jx.str(m?.get("hidden")) == "true"
+        }
+        assertEquals("the library shows every entry that is neither an alias nor hidden",
+            books.size - aliased - hidden, lib!!.books.size)
     }
 }

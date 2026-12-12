@@ -38,7 +38,9 @@ class DedicationTest {
                 rule.onNodeWithTag("dedication_footer").assertTextEquals(Dedication.FOOTER)
                 ok++
             } catch (e: Throwable) { failed.add(id + ": " + e.message?.take(80)) }
-            try { rule.onNodeWithTag("back_home").performClick() } catch (e: Throwable) {}
+            // 2026-12-12: كان catch فاضي — رجوع فاشل كان بيسيب الشاشة على صفحة تانية ويكمّل.
+            try { rule.onNodeWithTag("back_home").performClick() }
+            catch (e: Throwable) { failed.add("back_home after " + id + ": " + e.message?.take(80)) }
         }
         println("FOOTER_OK=$ok OF=${sample.size} FAILED=$failed")
         assertEquals("footer missing on: $failed", emptyList<String>(), failed)
