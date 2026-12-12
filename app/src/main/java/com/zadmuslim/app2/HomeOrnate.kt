@@ -317,7 +317,7 @@ private fun OrnateMedallion(name: String, time: String, diameter: androidx.compo
     val s by breathe.animateFloat(
         initialValue = 0.98f,
         targetValue = 1.02f,
-        animationSpec = infiniteRepeatable(tween(6000, easing = LinearEasing), RepeatMode.Reverse),
+        animationSpec = infiniteRepeatable(tween(ZadMotion.BREATHE_MS, easing = LinearEasing), RepeatMode.Reverse),
         label = "ornate-scale",
     )
     // مقاس خط واحد لكل الأسماء، متسوّى على **أطولهم** بالقياس مش بالتقدير:
@@ -811,7 +811,8 @@ private fun ornatePlace(ctx: android.content.Context): String? = Guard.safe<Stri
         val lat = zadcore.Jx.dbl(m["lat"]) ?: continue
         val lng = zadcore.Jx.dbl(m["lng"]) ?: continue
         val d = kotlin.math.hypot(lat - s.lat, lng - s.lng)
-        if (best == null || d < best!!.second) best = n to d
+        val cur = best
+        if (cur == null || d < cur.second) best = n to d
     }
     val b = best ?: return@safe null
     // ٠٫٥٤ درجة تقريبًا = ٦٠ كم. أبعد من كده مش «موقع المستخدم».

@@ -271,6 +271,15 @@ class MainActivity : ComponentActivity() {
             if (reviveAfterCrash) {
                 reviveAfterCrash = false
                 Guard.safe("crash-revive-run", Unit) { CrashRevive.run(applicationContext) }
+                // «إنعاش فورى» (طلب المالك 2026-12-12، منقول من patch الپاتش ٢): سبع خطوات كل واحدة
+                // بتتحقق من نفسها، وبصمة قبل/بعد على ملفات المستخدم. التريجر هو نفسه «قفل مش نضيف»،
+                // والزر اليدوي في شاشة الإصلاح بينادي نفس الدالة.
+                // مفيش reload: المحتوى محمّل بالفعل و`startLoad` بيصفّر ready.value ويفتح ثريد تحميل
+                // جديد، فكانت هتقرا حالة فاضية وتفشل دايمًا.
+                val userFiles = (DataStore.dir.listFiles() ?: emptyArray()).filter {
+                    it.isFile && !it.name.endsWith(".pack") && it.name !in Integrity.FILES
+                }.toList()
+                Guard.safe("revive", Unit) { Revive.run(applicationContext, userData = userFiles) }
             }
         }.start()
     }
