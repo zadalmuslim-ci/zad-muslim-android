@@ -19,7 +19,9 @@ TOK = r'(?:ms\d+|PageV\d+P\d+)'
 PATTERNS = [
     ('ms_pagev', re.compile(r'\s*' + TOK + r'(?:\s+' + TOK + r')*')),
     ('openiti',  re.compile(r'\ufeff?######OpenITI#(?:\\n)?')),
-    ('bio_man',  re.compile(r'### \$BIO_MAN\$ ?')),
+    ('bio_man',  re.compile(r'#*\s*\$BIO_MAN\$\s*')),
+    ('endnotes', re.compile(r'#*\s*ENDNOTES#*\s*')),
+    ('nopage',   re.compile(r'\s*-{2,}\s*NO PAGE NO\s*-{2,}\s*')),
     ('empty_tag', re.compile(r' ?<\\n>')),
 ]
 

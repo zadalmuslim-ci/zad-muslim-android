@@ -7,10 +7,11 @@ import json, lzma, os, re, sys
 
 HEAD = re.compile(r'^(.*?DB\.oi(Idx)?\["[^"]+"\]=)', re.S)
 BAD = [('ms', re.compile(r'(?<![\u0621-\u064A])ms\d+')),
-       ('pagev', re.compile(r'PageV\d+P\d+')),
        ('openiti', re.compile(r'######OpenITI#')),
        ('bio_man', re.compile(r'\$BIO_MAN\$')),
-       ('empty_tag', re.compile(r'<\\n>'))]
+       ('empty_tag', re.compile(r'<\\n>')),
+       ('atxxx', re.compile(r'@[A-Z]{2,4}\\d+')),
+       ('tilde', re.compile(r'~~'))]
 
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else '.'

@@ -3,7 +3,7 @@
 
 بيشتغل على الكتب اللي لسه `secs` بتاعها فاضي في `oi_index.js` **بعد** `merge_index.py`.
 المفتاح بيتطابق مع ملف المتن عن طريق المفتاح المعلن جوه الملف: `DB.oi["z1501"]` ⇒ مفتاح الفهرس `z150`.
-الشكل نفس شكل الفهرس الموجود: `[{"id": <مجلد>, "secs": ["", عنوان كل صف...]}]`.
+الشكل نفس شكل الفهرس الموجود: `[{"id": <مجلد>, "secs": [عنوان كل صف...]}]` — عنصر لكل قسم، بلا عنوان فاضي في الأول.
 الكتب `unavailable` واللي مش في `oi_books.json` مبتتولّدش.
 """
 import json, lzma, os, re, sys
@@ -54,7 +54,7 @@ def main():
             t = lzma.decompress(open(os.path.join(D, f), 'rb').read(), format=lzma.FORMAT_ALONE).decode('utf-8')
             m = DECL.match(t)
             rows, _ = json.JSONDecoder().raw_decode(t[m.end():])
-            secs = [''] + [(r[0] or '').strip() for r in rows]
+            secs = [(r[0] or '').strip() for r in rows]
             if not any(x for x in secs):
                 continue
             entries.append({'id': vol, 'secs': secs})

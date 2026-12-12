@@ -44,11 +44,11 @@ def main():
         entries = []
         for vol, f in sorted(vols):
             rs = rows_of(os.path.join(D, f))
-            entries.append({'id': vol, 'secs': [''] + [(r[0] or '').strip() for r in rs]})
+            entries.append({'id': vol, 'secs': [(r[0] or '').strip() for r in rs]})
         new_n = sum(len(x['secs']) for x in entries)
         cur_secs = [ (x.get('secs') or []) for x in cur ]
         same_text = cur_n == new_n and all(
-            [ (a or '').strip() for a in (cur_secs[k] or []) ][1:] == [b for b in entries[k]['secs'][1:]]
+            [ (a or '').strip() for a in (cur_secs[k] or []) ] == [b for b in entries[k]['secs']]
             for k in range(min(len(cur_secs), len(entries))))
         if same_text:
             ok += 1; continue

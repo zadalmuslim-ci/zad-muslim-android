@@ -42,4 +42,6 @@ python3 tools/gate_content_pipeline.py .
 python3 "$P/gate_empty_index.py" .
 python3 "$P/gate_no_markers.py" .
 python3 "$P/gate_index_sync.py" .
+python3 tools/gate_source_ratio.py .
+python3 "$P/gate_source_anchors.py" .
 python3 tools/gate_no_outside_paths.py .
