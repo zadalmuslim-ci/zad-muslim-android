@@ -119,8 +119,11 @@ def gen_entry_ids(root):
     if not os.path.isfile(p):
         return None
     try:
-        with open(p, encoding="utf-8", errors="replace") as f:
-            return set(re.findall(r'GenEntry\("([^"]+)"', f.read()))
+        # 2026-12-12: بلا تعليقات — ماركر جوّه تعليق ما يتعدّش.
+        import sys as _s, os as _o
+        _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
+        import ktsrc
+        return set(re.findall(r'GenEntry\("([^"]+)"', ktsrc.read(p)))
     except Exception:
         return None
 

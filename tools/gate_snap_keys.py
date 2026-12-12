@@ -25,6 +25,7 @@ import json
 import os
 import re
 import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tempfile
 
 SRC = os.path.join("app", "src", "main", "java", "com", "zadmuslim", "app2")
@@ -39,6 +40,11 @@ def read(root, rel):
     p = os.path.join(root, rel)
     if not os.path.isfile(p):
         return None
+    # 2026-12-12: ملفات .kt بتتقرا بلا تعليقات — `ScreenDef("azkar")` جوّه تعليق في Screens.kt:215
+    # خلّى عدّاد ساذج يقرا ١٠٦ شاشة بدل ١٠٥.
+    if rel.endswith('.kt'):
+        import ktsrc
+        return ktsrc.read(p)
     with open(p, encoding="utf-8", errors="replace") as f:
         return f.read()
 

@@ -4,6 +4,9 @@
 تقرا الشجرة وبتفشل لو ظهر مسار كتابة جديد مش مصنَّف.
 Usage: python3 zad_store_audit.py <tree>
 """
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+import ktsrc
 import os, re, sys
 
 # (ملف:نوع المسار) -> (التصنيف, السبب)
@@ -26,7 +29,7 @@ def scan(tree):
         for f in files:
             if not f.endswith(".kt"): continue
             p = os.path.join(root, f)
-            txt = open(p, encoding="utf-8", errors="replace").read()
+            txt = ktsrc.read(p)
             hits = []
             for i, line in enumerate(txt.splitlines(), 1):
                 if "getSharedPreferences" in line:
@@ -56,7 +59,7 @@ def main():
         for f in files:
             if f.endswith(".kt"):
                 enc += len(re.findall(r"CryptoStore\.(write|writeAsync|writeNow)\(",
-                          open(os.path.join(root, f), encoding="utf-8", errors="replace").read()))
+                          ktsrc.read(os.path.join(root, f))))
     print("== ملخص: %d ملف بيكتب · %d مسار مشفّر (CryptoStore) · %d ملف نص صريح لمستخدم" %
           (len(sinks), enc, len(plain_user)))
     print("== حقل مستخدم بنص صريح: %d (المسموح 0) — %s" % (len(plain_user), ", ".join(plain_user) or "مفيش"))

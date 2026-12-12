@@ -19,6 +19,8 @@ import glob
 import os
 import re
 import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ktsrc
 
 BASE = os.path.join("tools", "SCREENS_BASELINE.tsv")
 REMOVED = os.path.join("tools", "SCREENS_REMOVED.tsv")
@@ -54,13 +56,13 @@ def read_removed(root):
 
 
 def live_ids(root):
-    gen = open(os.path.join(root, AP, "Gen713.kt"), encoding="utf-8").read()
+    gen = ktsrc.read(os.path.join(root, AP, "Gen713.kt"))
     ids = set(re.findall(r'GenEntry\("([^"]+)"', gen))
-    screens = open(os.path.join(root, AP, "Screens.kt"), encoding="utf-8").read()
+    screens = ktsrc.read(os.path.join(root, AP, "Screens.kt"))
     ids |= set(re.findall(r'ScreenDef\(\s*"([A-Za-z0-9_]+)"', screens))
     ids |= set(re.findall(r'SpecRegistry\.of\(\s*"([A-Za-z0-9_]+)"', screens))
     for p in glob.glob(os.path.join(root, AP, "*.kt")):
-        t = open(p, encoding="utf-8").read()
+        t = ktsrc.read(p)
         ids |= set(re.findall(r'ScreenSpec\(\s*\n?\s*id\s*=\s*"([A-Za-z0-9_]+)"', t))
     return ids
 

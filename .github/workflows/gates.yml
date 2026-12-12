@@ -70,6 +70,10 @@ jobs:
 
       # 2026-12-12: العدّاد التالت — كل كتاب في الشجرة له اسم معروض. ١٩ كتابًا دخلوا بلا مفتاح في جدول
       # الأسماء، وأسماء تانية كانت شايلة «— نسخة الشاملة ١٦٨١» من المصدر.
+      # 2026-12-12: عدّاد بيقرا كود خام بيغلط (ScreenDef جوّه تعليق = ١٠٦ شاشة بدل ١٠٥). البوابة دي بتضمن
+      # إن كل عدّاد .kt بيقرا بـktsrc (بلا تعليقات) وبتشغّل كاناري الدالة نفسها.
+      - name: Counters read Kotlin without comments
+        run: python3 tools/gate_ktsrc_use.py .
       - name: Every book has a display name
         run: python3 tools/gate_names_cover.py .
       - name: Upload the gate log
