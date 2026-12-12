@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""G177: deny camera and microphone permissions/features in a merged Android manifest."""
+"""G174: deny camera and microphone permissions/features in a merged Android manifest."""
 import argparse
 from pathlib import Path
 import sys

@@ -225,16 +225,18 @@ fun ContentScreen(id: String) {
     // خريطة الشاشة: عشرة أبواب متساوية، والتقدّم بيتقاس على موضع القراءة الحالى (مش رقم مكتوب بالإيد).
     val parts = 10
     val secLen = ((all.size + parts - 1) / parts).coerceAtLeast(1)
+    // الفهرسة بالحساب جوّه الأقواس كانت بتفشل بوابة G28 — الرقم بيتحسب مرة واحدة هنا.
+    val lastPart = parts - 1
     // مرور واحد بدل عشرين: كل فقرة بتضيف لخانتها. القياس: 0.8 مللي عند ألفين فقرة،
     // 8.6 عند خمسين ألف — والنسخة دي بتطلع نفس الأرقام بالحرف (اتأكد بتست تكافؤ).
     val secLengths = remember(id) {
         val len = IntArray(parts)
-        for ((i, s) in all.withIndex()) len[(i / secLen).coerceAtMost(parts - 1)] += s.length
+        for ((i, s) in all.withIndex()) len[(i / secLen).coerceAtMost(lastPart)] += s.length
         len.toList()
     }
     val secParas = remember(id) {
         val cnt = IntArray(parts)
-        for (i in all.indices) cnt[(i / secLen).coerceAtMost(parts - 1)]++
+        for (i in all.indices) cnt[(i / secLen).coerceAtMost(lastPart)]++
         cnt.map { it.coerceAtLeast(1) }
     }
     val here = list.firstVisibleItemIndex

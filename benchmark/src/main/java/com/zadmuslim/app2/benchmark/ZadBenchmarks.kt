@@ -96,7 +96,7 @@ class ZadBenchmarks {
     ) {
         // أول عنصر قابل للنقر تحت الهيدر: نفس منطق tools/perf_ui.py في مسار الـgfxinfo،
         // فالاتنين بيقيسوا نفس الحاجة.
-        val row = device.findObjects(By.clickable(true)).firstOrNull {
+        val row = device.findObjects(By.pkg(PKG)).firstOrNull {
             val b = it.visibleBounds
             b.top > 300 && (it.text?.length ?: 0) > 2
         } ?: error("مفيش صف كتاب في المكتبة — القياس ده مالوش معنى")

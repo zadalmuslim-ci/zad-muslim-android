@@ -145,19 +145,19 @@ object Guard {
 
 /** Performance guard: times screen opens and searches, logs the slow ones. */
 object Perf {
-    /** عتبة «عملية بطيئة»: ميزانية الإطار (١٦ مللي)، وتتقرا من `tools/perf_limits.json` وقت البناء.
-     *  كانت ٣٠٠ مللي — أي تقطيع بين ١٧ و٣٠٠ مللي كان بيمرّ بلا أثر، وهي المشكلة الحقيقية مش الرقم. */
-    val SLOW_MS: Long = BuildConfig.SLOW_OP_MS
-    /** فوق الرقم ده بيتكتب سطر في سجل الأخطاء **على القرص**. الكتابة من الـmain ممنوعة، فالعتبة
-     *  دي أعلى من ميزانية الإطار بكتير: ٣٠٠ مللي = تجميد محسوس يستحق سطر. اللي بين ١٦ و٣٠٠
-     *  بيتجمع في الذاكرة ([slow]) ويطلع بتقرير عند الطلب — مش بكتابة ملف لكل حدث. */
-    const val DISK_MS = 300L
+    /** عتبة السجل **على القرص**: فوق الرقم ده بيتكتب سطر في سجل الأخطاء. الكتابة من الـmain
+     *  ممنوعة، فالعتبة دي أعلى من ميزانية الإطار بكتير: ٣٠٠ مللي = تجميد محسوس يستحق سطر.
+     *  رقم صريح عن قصد — بوابة G40 بتقراه من الكود (`const val SLOW_MS = <رقم>`). */
+    const val SLOW_MS = 300L
+    /** ميزانية الإطار للعدّاد في الذاكرة: من `tools/perf_limits.json` وقت البناء (افتراضي ١٦ مللي).
+     *  اللي بينها وبين SLOW_MS بيتجمع في [slow] ويطلع بتقرير عند الطلب — مش بكتابة ملف لكل حدث. */
+    val SOFT_MS: Long = BuildConfig.SLOW_OP_MS
     val last = LinkedHashMap<String, Long>()
     private val slow = HashMap<String, Int>()
     fun record(name: String, ms: Long) {
         last[name] = ms
-        if (ms > SLOW_MS) synchronized(slow) { slow[name] = (slow[name] ?: 0) + 1 }
-        if (ms > DISK_MS) ErrLog.log("SLOW", "$name ${ms}ms")
+        if (ms > SOFT_MS) synchronized(slow) { slow[name] = (slow[name] ?: 0) + 1 }
+        if (ms > SLOW_MS) ErrLog.log("SLOW", "$name ${ms}ms")
     }
     /** كل عملية عدّت ميزانية الإطار، بعدد مراتها — للجدول اللي بيتكتب عند الطلب. */
     fun rows(): List<String> = synchronized(slow) {

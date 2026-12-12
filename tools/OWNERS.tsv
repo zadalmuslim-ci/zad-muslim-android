@@ -65,3 +65,5 @@ testdata/	content	مراجع التستات (manifest الحزمة)
 CONTENT_NOTES.md	content	ملاحظات مصدر المحتوى — بتتكتب مع كل كتاب جديد، ومين صاحبه
 STATE.md	main	حالة مفتوحة — بنود مقيسة لسه مفتوحة، بتتحدث مع كل دورة
 PATCH_QUEUE.md	ci	سجل الپاتشات — كل پاتش ببصمته وملفاته وحالته ومين مالكه
+benchmark/	struct	موديول القياس Macrobenchmark — ملفات القياس على الجهاز
+app/src/benchmark/	struct	مانيفست <profileable> لنسخة القياس — مش بينزل للمستخدم
