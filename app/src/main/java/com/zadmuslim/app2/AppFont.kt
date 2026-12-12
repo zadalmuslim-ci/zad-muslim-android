@@ -47,6 +47,11 @@ object AppFont {
         // الرموز اللي المحتوى بيستعملها ومالهاش غطاء في الخطين المتغيرين (أسهم · أشكال · فراغات):
         // مجموعة مقتطعة من DejaVuSans، ٢٫٨ كيلو بدل ١٫٤ ميجا، ونفس اسم العائلة عشان سلسلة الاحتياط ما تتغيّرش.
         LATIN("fonts/DejaVuSans-Subset.ttf", "fonts/DejaVuSans-Subset.ttf"),
+        // 2026-12-12 (قرار المالك): الوجهان اللي التصميم المقفول متكتوب بيهم. OFL، ومثبّتين في Integrity.
+        /** Aref Ruqaa — وجه العرض: «زاد المسلم» · اسم الصلاة · «باقي». ملف واحد، مفيش وزن غامق. */
+        RUQAA("fonts/ArefRuqaa-Regular.ttf", "fonts/ArefRuqaa-Regular.ttf"),
+        /** Amiri — الأرقام والنصوص: المواقيت · «الآن» · التاريخ. العادي والغامق ملفين منفصلين. */
+        AMIRI("fonts/Amiri-Regular.ttf", "fonts/Amiri-Bold.ttf"),
         /** الهيروغليفي: سبع علامات أرقام بس، مقتطعة من Noto Sans Egyptian Hieroglyphs (OFL). مش في سلسلة الاحتياط. */
         HIERO("fonts/NotoSansEgyptianHieroglyphs-Subset.ttf", "fonts/NotoSansEgyptianHieroglyphs-Subset.ttf"),
     }

@@ -33,12 +33,14 @@ class DedicationTest {
         var ok = 0; val failed = ArrayList<String>()
         for (id in sample) {
             try {
-                rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_" + id))
-                rule.onNodeWithTag("home_" + id).performClick()
+                // 2026-12-12: نفس القرار — الطريق بقى Nav (التنقّل الحقيقي)، والضمانة إن الفوتر موجود على كل شاشة.
+                Nav.target = id
+                rule.waitForIdle()
                 rule.onNodeWithTag("dedication_footer").assertTextEquals(Dedication.FOOTER)
                 ok++
             } catch (e: Throwable) { failed.add(id + ": " + e.message?.take(80)) }
-            try { rule.onNodeWithTag("back_home").performClick() } catch (e: Throwable) {}
+            Nav.target = null
+            rule.waitForIdle()
         }
         println("FOOTER_OK=$ok OF=${sample.size} FAILED=$failed")
         assertEquals("footer missing on: $failed", emptyList<String>(), failed)
