@@ -30,8 +30,8 @@ import androidx.compose.ui.text.font.FontFamily
  *   4. the platform default, reached only when 1 to 3 all lack a glyph; [uncovered] names every such codepoint, and
  *      the gate fails on any.
  *
- * All thirteen files ship inside the APK, so the same text draws with the same glyph on every device instead of
- * depending on what the phone's own font set happens to include.
+ * All five font files ship inside the APK (assets/fonts/), so the same text draws with the same glyph on every
+ * device instead of depending on what the phone's own font set happens to include.
  */
 object AppFont {
 

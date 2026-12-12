@@ -56,13 +56,17 @@ fun LicencesScreen(tag: String = "licenses") {
         item(key = "fonts") {
             Column(Modifier.padding(Pad.s12).testTag("${tag}_fonts")) {
                 Text("الخطوط", fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.BODY)), modifier = Modifier.testTag("${tag}_fonts_head"))
-                Text("ست أسر خط مضمَّنة داخل التطبيق، ١٢ ملفًا: Noto Naskh Arabic وNoto Kufi Arabic وNoto Sans Arabic " +
-                    "وNoto Sans Arabic Condensed (عادي وسميك لكل أسرة)، وScheherazade New للعلامات القرآنية، " +
-                    "وDejaVu Sans للحروف اللاتينية والترقيم والرموز.",
+                Text("خمسة ملفات خط مضمَّنة داخل التطبيق في assets/fonts/: KFGQPC Hafs V3 لخط المصحف، " +
+                    "وNoto Naskh Arabic وReadex Pro (ملف متغيّر لكل منهما، والوزن من محور wght)، " +
+                    "وDejaVu Sans مقتطع للحروف اللاتينية والترقيم والرموز، " +
+                    "وNoto Sans Egyptian Hieroglyphs مقتطع لأرقام صفحات المصحف.",
                     fontSize = Type.caption, modifier = Modifier.testTag("${tag}_fonts_list"))
-                Text("الترخيص: " + "SIL Open Font License 1.1" + " لخطوط Noto وScheherazade New، ورخصة DejaVu لخط DejaVu Sans. " +
-                    "النص الكامل للرخصتين داخل التطبيق في assets/fonts/. الخطوط مجانية للاستخدام والتوزيع، ولا تُباع منفصلة.",
+                Text("الترخيص: " + "SIL Open Font License 1.1" + " لخطوط Noto وReadex Pro، ورخصة DejaVu لخط DejaVu Sans، " +
+                    "ورخصة مجمع الملك فهد لخط المصحف. النص الكامل للرخص داخل التطبيق في assets/fonts/. " +
+                    "الخطوط مجانية للاستخدام والتوزيع، ولا تُباع منفصلة.",
                     fontSize = Type.caption, modifier = Modifier.testTag("${tag}_fonts_lic"))
+                Text("النص القرآني وأشكال الحروف من مجمع الملك فهد لطباعة المصحف الشريف ودار المعرفة.",
+                    fontSize = Type.caption, modifier = Modifier.testTag("${tag}_fonts_attrib"))
             }
         }
         items(list.size, key = { it }) { i ->
