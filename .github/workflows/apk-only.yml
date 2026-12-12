@@ -3,6 +3,8 @@
 # وبعدها upload-artifact. صفر تستات · صفر بوابات · صفر شاردات.
 name: APK only (build, no tests, no gates)
 'on':
+  push:
+    branches: [ci/apk-only]
   workflow_dispatch: null
 concurrency:
   group: apk-only-${{ github.sha }}
