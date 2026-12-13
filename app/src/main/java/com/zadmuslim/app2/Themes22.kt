@@ -93,6 +93,30 @@ object Themes22 {
      * primary at 2.70:1 on its own surface and ربيع at 2.98:1 — both below the 3.0 a large glyph needs and far below
      * the 4.5 body text needs.
      */
+    /**
+     * 2026-12-13: الحدود والحسابات اللي الشاشات بترسم بيها — **مكان واحد**، والتستات بتقيس نفس الدوال
+     * اللي الشاشات بتستخدمها (مش نسخة تانية من المعادلة).
+     *
+     * ليه الذهبي بحد ٤٫٥ مش ٣٫٠: الذهبي بيتعبّى وراه الشيبس، والنص اللي فوقه `p.bg`. قبل التغيير ده،
+     * خمس سمات من الـ٢٢ كانت بتكتب نص على الذهبي تحت ٤٫٥ (ليمون ٣٫٠١ · ربيع ٣٫٣٩ · يشم ٣٫٥١ ·
+     * محيط ٤٫٠٠ · ليل ٤٫٤٦)، والذهبي نفسه كنص/أيقونة على `surface` كان ٢٫٧٠ في ليمون.
+     */
+    const val INK_MIN = 4.5
+    const val SOFT_MIN = 3.0
+    const val GOLD_MIN = 4.5
+
+    /** نص الشاشة الأساسي على الخلفية. */
+    fun inkFor(t: Theme22): String = inkOn(t.text, t.background, INK_MIN)
+
+    /** النص الخفيف/الوصفي على الخلفية. */
+    fun inkSoftFor(t: Theme22): String = inkOn(t.text, t.background, SOFT_MIN)
+
+    /** الذهبي: تعبئة الشيبس (النص فوقها `bg`) وأيقونات/نص على `surface` — فالحد هو حد النص العادي. */
+    fun goldFor(t: Theme22): String = inkOn(t.primary, t.background, GOLD_MIN)
+
+    /** الورق = تدرّج أعلى الخلفية. */
+    fun paperFor(t: Theme22): String = t.bgTop
+
     fun inkOn(ink: String, ground: String, min: Double): String {
         if (contrast(ink, ground) >= min) return ink
         val towardBlack = luminance(ground) > 0.5

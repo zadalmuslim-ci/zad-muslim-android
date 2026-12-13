@@ -184,30 +184,71 @@ def scan(root):
 BASELINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "REACH_DYNAMIC.tsv")
 
 
+# 2026-12-13 (قرار main): المفتاح **مش رقم السطر**. الـbaseline كان بيمفتح على `file:line`، فأي
+# تعديل فوق موضع في `MainActivity.kt`/`Screens.kt` بيزحزح ٩ سطور والبوابة بتحمرّ كذبًا (نفس عيب
+# G108 بـ`index` بدل `rindex`، ونفس عيب P7 اللي بيلاقي الاسم في سطر الاستخدام).
+# المفتاح دلوقتي: (kind · file · الدالة الحاوية · ترتيب الموضع جوه الدالة). السطر للعرض بس.
+_DECL = re.compile(r'^\s*(?:@\w+\s*)*(?:private |internal |public |override |suspend )*fun\s+'
+                   r'(?:<[^>]*>\s*)?(?:[\w.]+\.)?(\w+)\s*\(')
+
+
+def _enclosing_fun(lines, idx):
+    """اسم الدالة الحاوية للسطر `idx` (0-based) — أو `<top>` لو مفيش."""
+    for i in range(idx, -1, -1):
+        m = _DECL.match(lines[i])
+        if m:
+            return m.group(1)
+    return "<top>"
+
+
 def unmeasured_sites(root):
-    """[(kind, file, line, reason)] — كل هدف تنقّل مش مقيس ثابتًا."""
+    """[(kind, file, line, reason, ident)] — كل هدف تنقّل مش مقيس ثابتًا.
+
+    `ident` هو المفتاح الثابت: الدالة الحاوية + ترتيب الموضع جواها. مش بيتغيّر لما الكود فوقه يطول.
+    """
     r = scan(root)
     out = []
+    cache = {}
+
+    def lines_of(f):
+        if f not in cache:
+            p = os.path.join(root, f)
+            try:
+                cache[f] = strip_keep_lines(im.read(p)).split('\n')
+            except Exception:  # noqa: BLE001
+                cache[f] = []
+        return cache[f]
+
+    def push(kind, f, ln, reason, base_ident):
+        ls = lines_of(f)
+        fn = _enclosing_fun(ls, max(0, (ln or 1) - 1)) if ls else "<top>"
+        # ترتيب الموضع جوه نفس الدالة — ثابت ما دام عدد المواضع جواها ما اتغيرش.
+        seen = sum(1 for o in out if o[0] == kind and o[1] == f and o[4].startswith(fn + "#"))
+        out.append((kind, f, ln, reason, "%s#%d" % (fn, seen + 1)))
+
     for f, ln, snippet in r["dynamic"]:
-        out.append(("نداء_محسوب", f, ln, "هدف التنقّل متغيّر وقت التشغيل: " + snippet.strip()[:90]))
+        push("نداء_محسوب", f, ln, "هدف التنقّل متغيّر وقت التشغيل: " + snippet.strip()[:90], "")
     for d in r["data_nav"]:
         if d.get("dead") is None:
-            out.append(("هدف_من_بيانات", d.get("screen_line", "?"), 0,
-                        "معرّفات الشاشة بتيجي من أصل `%s` مش في الشجرة" % d.get("asset", "?")))
+            push("هدف_من_بيانات", d.get("screen_line", "?"), 0,
+                 "معرّفات الشاشة بتيجي من أصل `%s` مش في الشجرة" % d.get("asset", "?"),
+                 "asset:" + str(d.get("asset", "?")))
     return sorted(out)
 
 
 def write_baseline(root):
     rows = unmeasured_sites(root)
     with open(BASELINE, "w", encoding="utf-8") as f:
-        f.write("# مواضع «غير مقيس» المسموحة في G78 — كل سطر: kind · file:line · reason\n")
+        f.write("# مواضع «غير مقيس» المسموحة في G78 — كل سطر: kind · file · ident · file:line (للعرض) · reason\n")
+        f.write("# المفتاح هو (kind · file · ident). رقم السطر للعرض بس — مش بيكسر البوابة لما يتزحزح.\n")
         f.write("# يتولّد بـ: python3 tools/reach_map.py . --write-baseline — ممنوع يتعدّل بالإيد\n")
-        for kind, fpath, ln, reason in rows:
-            f.write("%s\t%s:%d\t%s\n" % (kind, fpath, ln, reason))
+        for kind, fpath, ln, reason, ident in rows:
+            f.write("%s\t%s\t%s\t%s:%d\t%s\n" % (kind, fpath, ident, fpath, ln, reason))
     return len(rows)
 
 
 def _baseline_keys():
+    """{(kind, file, ident)} — ولا رقم سطر واحد جوه المفتاح."""
     if not os.path.isfile(BASELINE):
         return None
     keys = set()
@@ -215,7 +256,11 @@ def _baseline_keys():
         if line.startswith("#") or not line.strip():
             continue
         parts = line.rstrip("\n").split("\t")
-        keys.add((parts[0], parts[1]))
+        if len(parts) < 3:
+            # صيغة قديمة (kind · file:line · reason) — مرفوضة: المفتاح كان رقم سطر.
+            raise SystemExit("REACH_DYNAMIC.tsv بصيغة قديمة (مفتاح برقم سطر) — أعد توليده: "
+                             "python3 tools/reach_map.py . --write-baseline")
+        keys.add((parts[0], parts[1], parts[2]))
     return keys
 
 
@@ -255,16 +300,19 @@ def gate(root):
         line += " — بلا مسار:" + "،".join(r["unreachable"][:12])
     # 2026-12-12: «غير مقيس» بقى شرط — لازم يطابق الـbaseline بالاسم، مش رقم في السطر.
     sites = unmeasured_sites(root)
-    have = {(k, "%s:%d" % (f, ln)) for k, f, ln, _ in sites}
+    have = {(k, f, ident) for k, f, ln, _, ident in sites}
+    where = {(k, f, ident): "%s:%s" % (f, ln) for k, f, ln, _, ident in sites}
     base = _baseline_keys()
     if base is None:
         return False, line + " — غير مقيس بلا baseline (tools/REACH_DYNAMIC.tsv مش موجود): %d موضع مش مسجّل" % len(sites)
     new = sorted(have - base)
     gone = sorted(base - have)
     if new:
-        line += " — غير مقيس جديد مش مسجّل=%d: %s" % (len(new), "، ".join("%s:%s" % (k, w) for k, w in new[:8]))
+        line += " — غير مقيس جديد مش مسجّل=%d: %s" % (
+            len(new), "، ".join("%s@%s(%s)" % (ident, f, where.get((k, f, ident), "?")) for k, f, ident in new[:8]))
     if gone:
-        line += " — baseline فيه مواضع اتصلحت/اختفت=%d: %s" % (len(gone), "، ".join("%s:%s" % (k, w) for k, w in gone[:8]))
+        line += " — baseline فيه مواضع اتصلحت/اختفت=%d: %s" % (
+            len(gone), "، ".join("%s@%s" % (ident, f) for k, f, ident in gone[:8]))
     return (not dead and not dead_data and not r["unreachable"] and not new and not gone), line
 
 

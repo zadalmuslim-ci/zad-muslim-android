@@ -1,15 +1,16 @@
-# مواضع «غير مقيس» المسموحة في G78 — كل سطر: kind · file:line · reason
+# مواضع «غير مقيس» المسموحة في G78 — كل سطر: kind · file · ident · file:line (للعرض) · reason
+# المفتاح هو (kind · file · ident). رقم السطر للعرض بس — مش بيكسر البوابة لما يتزحزح.
 # يتولّد بـ: python3 tools/reach_map.py . --write-baseline — ممنوع يتعدّل بالإيد
-نداء_محسوب	app/src/main/java/com/zadmuslim/app2/DailyFacts.kt:134	هدف التنقّل متغيّر وقت التشغيل: .zadClickable { Nav.go(bookId, 1) })
-نداء_محسوب	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt:43	هدف التنقّل متغيّر وقت التشغيل: ZadTextButton({ Nav.go(destination, 1) }, modifier = Modifier.testTag("route_open_$id")) {
-نداء_محسوب	app/src/main/java/com/zadmuslim/app2/MainActivity.kt:483	هدف التنقّل متغيّر وقت التشغيل: ZadNavTop(navShape, null, onPick = { Nav.go(it, 1) }, onHome = { open = null; Nav.target =
-نداء_محسوب	app/src/main/java/com/zadmuslim/app2/MainActivity.kt:492	هدف التنقّل متغيّر وقت التشغيل: ZadNav(navShape, null, defs, onPick = { Nav.go(it, 1) }, onHome = { open = null; Nav.targe
-نداء_محسوب	app/src/main/java/com/zadmuslim/app2/MainActivity.kt:499	هدف التنقّل متغيّر وقت التشغيل: onPick = { Nav.go(it, 1) },
-نداء_محسوب	app/src/main/java/com/zadmuslim/app2/MainActivity.kt:509	هدف التنقّل متغيّر وقت التشغيل: ZadNavTop(navShape, target.id, onPick = { Nav.go(it, 1) }, onHome = { open = null; Nav.tar
-نداء_محسوب	app/src/main/java/com/zadmuslim/app2/MainActivity.kt:537	هدف التنقّل متغيّر وقت التشغيل: ZadNav(navShape, target.id, defs, onPick = { Nav.go(it, 1) }, onHome = { open = null; Nav.
-نداء_محسوب	app/src/main/java/com/zadmuslim/app2/MainActivity.kt:544	هدف التنقّل متغيّر وقت التشغيل: onPick = { Nav.go(it, 1) },
-نداء_محسوب	app/src/main/java/com/zadmuslim/app2/OnThisDay.kt:189	هدف التنقّل متغيّر وقت التشغيل: .zadClickable { Nav.go(bookId, 1) })
-نداء_محسوب	app/src/main/java/com/zadmuslim/app2/Screens.kt:318	هدف التنقّل متغيّر وقت التشغيل: ScreenDef("aboutApp", "عن التطبيق", { AboutApp.versionLine }) { ZadGlassPage { AboutAppScr
-نداء_محسوب	app/src/main/java/com/zadmuslim/app2/Screens.kt:367	هدف التنقّل متغيّر وقت التشغيل: ScreenDef("guide", "دليل الاستخدام", { need("قسم", Guide.sections(Assets.guide).size) }) {
-نداء_محسوب	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt:226	هدف التنقّل متغيّر وقت التشغيل: onClick = { r.go?.let { Nav.go(it, r.argc) } },
-هدف_من_بيانات	app/src/main/java/com/zadmuslim/app2/Screens.kt:240:0	معرّفات الشاشة بتيجي من أصل `oi` مش في الشجرة
+نداء_محسوب	app/src/main/java/com/zadmuslim/app2/DailyFacts.kt	FactsScreen#1	app/src/main/java/com/zadmuslim/app2/DailyFacts.kt:134	هدف التنقّل متغيّر وقت التشغيل: .zadClickable { Nav.go(bookId, 1) })
+نداء_محسوب	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt	RoutedLegacyScreen#1	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt:68	هدف التنقّل متغيّر وقت التشغيل: ZadTextButton({ Nav.go(destination, 1) }, modifier = Modifier.testTag("route_open_$id")) {
+نداء_محسوب	app/src/main/java/com/zadmuslim/app2/MainActivity.kt	App#1	app/src/main/java/com/zadmuslim/app2/MainActivity.kt:492	هدف التنقّل متغيّر وقت التشغيل: ZadNavTop(navShape, null, onPick = { Nav.go(it, 1) }, onHome = { open = null; Nav.target =
+نداء_محسوب	app/src/main/java/com/zadmuslim/app2/MainActivity.kt	App#2	app/src/main/java/com/zadmuslim/app2/MainActivity.kt:501	هدف التنقّل متغيّر وقت التشغيل: ZadNav(navShape, null, defs, onPick = { Nav.go(it, 1) }, onHome = { open = null; Nav.targe
+نداء_محسوب	app/src/main/java/com/zadmuslim/app2/MainActivity.kt	App#3	app/src/main/java/com/zadmuslim/app2/MainActivity.kt:508	هدف التنقّل متغيّر وقت التشغيل: onPick = { Nav.go(it, 1) },
+نداء_محسوب	app/src/main/java/com/zadmuslim/app2/MainActivity.kt	App#4	app/src/main/java/com/zadmuslim/app2/MainActivity.kt:518	هدف التنقّل متغيّر وقت التشغيل: ZadNavTop(navShape, target.id, onPick = { Nav.go(it, 1) }, onHome = { open = null; Nav.tar
+نداء_محسوب	app/src/main/java/com/zadmuslim/app2/MainActivity.kt	App#5	app/src/main/java/com/zadmuslim/app2/MainActivity.kt:546	هدف التنقّل متغيّر وقت التشغيل: ZadNav(navShape, target.id, defs, onPick = { Nav.go(it, 1) }, onHome = { open = null; Nav.
+نداء_محسوب	app/src/main/java/com/zadmuslim/app2/MainActivity.kt	App#6	app/src/main/java/com/zadmuslim/app2/MainActivity.kt:553	هدف التنقّل متغيّر وقت التشغيل: onPick = { Nav.go(it, 1) },
+نداء_محسوب	app/src/main/java/com/zadmuslim/app2/OnThisDay.kt	OnThisDayScreen#1	app/src/main/java/com/zadmuslim/app2/OnThisDay.kt:189	هدف التنقّل متغيّر وقت التشغيل: .zadClickable { Nav.go(bookId, 1) })
+نداء_محسوب	app/src/main/java/com/zadmuslim/app2/Screens.kt	all#1	app/src/main/java/com/zadmuslim/app2/Screens.kt:324	هدف التنقّل متغيّر وقت التشغيل: ScreenDef("aboutApp", "عن التطبيق", { AboutApp.versionLine }) { ZadGlassPage { AboutAppScr
+نداء_محسوب	app/src/main/java/com/zadmuslim/app2/Screens.kt	all#2	app/src/main/java/com/zadmuslim/app2/Screens.kt:373	هدف التنقّل متغيّر وقت التشغيل: ScreenDef("guide", "دليل الاستخدام", { need("قسم", Guide.sections(Assets.guide).size) }) {
+نداء_محسوب	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt	SpecBlockView#1	app/src/main/java/com/zadmuslim/app2/SpecScreen.kt:226	هدف التنقّل متغيّر وقت التشغيل: onClick = { r.go?.let { Nav.go(it, r.argc) } },
+هدف_من_بيانات	app/src/main/java/com/zadmuslim/app2/Screens.kt:246	<top>#1	app/src/main/java/com/zadmuslim/app2/Screens.kt:246:0	معرّفات الشاشة بتيجي من أصل `oi` مش في الشجرة

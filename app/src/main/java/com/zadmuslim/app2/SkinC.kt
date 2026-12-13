@@ -82,10 +82,12 @@ object SkinC {
     fun pal(dark: Boolean): Pal = fromTheme(Theme22Material.active())
 
     fun fromTheme(t: Themes22.Theme22): Pal = Pal(
-        paper = hex(t.bgTop), paperEdge = hex(t.bgBottom),
-        ink = hex(Themes22.inkOn(t.text, t.background, 4.5)),
-        inkSoft = hex(Themes22.inkOn(t.text, t.background, 3.0)),
-        gold = hex(Themes22.inkOn(t.primary, t.background, 3.0)),
+        paper = hex(Themes22.paperFor(t)), paperEdge = hex(t.bgBottom),
+        ink = hex(Themes22.inkFor(t)),
+        inkSoft = hex(Themes22.inkSoftFor(t)),
+        // 2026-12-13: كان ٣٫٠ — والنص اللي بيتكتب على الذهبي (`p.bg` جوه الشيبس) كان بيطلع ٣٫٠١
+        // في ليمون. الحد بقى حد النص العادي، والحساب مكانه واحد في Themes22.
+        gold = hex(Themes22.goldFor(t)),
         goldSoft = hex(t.accent), lapis = hex(t.blob),
         bg = hex(t.background), surface = hex(t.surface),
     )
@@ -209,9 +211,10 @@ object SkinC {
     fun Modifier.skinPress(onClick: () -> Unit): Modifier {
         val src = remember { MutableInteractionSource() }
         val down by src.collectIsPressedAsState()
+        // 2026-12-13: تأثير الضغط بيتحرك بس لما الحركة مسموحة — سياسة واحدة من MotionSpec.
         val t by animateFloatAsState(
             targetValue = if (down) 1f else 0f,
-            animationSpec = tween(DesignTokens.PRESS_DOWN_MS, easing = ZadMotion.EASING),
+            animationSpec = MotionSpec.motionSpec(MotionSpec.LocalReduceMotion.current, tween(DesignTokens.PRESS_DOWN_MS, easing = ZadMotion.EASING)),
             label = "press",
         )
         return this

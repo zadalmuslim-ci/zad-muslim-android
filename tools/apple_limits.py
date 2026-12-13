@@ -127,7 +127,8 @@ def tokens(root):
               "INK_MIN_A", "INK_MIN_B", "INK_MIN_C", "RAISE_A_MIX", "RAISE_B_MIX", "RAISE_C_MIX",
               "MUTED_CAP_A", "MUTED_CAP_B", "MUTED_CAP_C",
               "MUTED_TARGET_A", "MUTED_TARGET_B", "MUTED_TARGET_C",
-              "CONTRAST_TEXT_SMALL_MIN", "CONTRAST_LARGE_MIN"):
+              "CONTRAST_TEXT_SMALL_MIN", "CONTRAST_LARGE_MIN",
+              "MIN_TEXT_SP", "BIG_LABEL_SP", "BIG_HEADLINE_SP", "BIG_VALUE_SP", "BIG_TOUCH_DP"):
         v = num(n)
         if v is not None:
             out[n] = v
@@ -300,6 +301,54 @@ def roles_for(t, tk):
     return out
 
 
+def big_clear_case(root, tk, th, small_min):
+    """وضع «كبير وواضح»: أصغر خط في الوضع الكبير مقابل أصغر خط عادي · اللمس · تباين نصوص الوضع الكبير.
+
+    الخلفية في الوضع الكبير هي `p.bg` والأزرار `p.surface` — يعني التباين نفسه بيتقاس على الأرضيتين
+    دول لكل سمة، مش على «الوضع العادي» بس.
+    """
+    out = {"problems": [], "numbers": {}}
+    src = None
+    for p in kt_files(root):
+        if p.endswith("BigClearMode.kt"):
+            src = code_only(rd(p))
+            break
+    if src is None:
+        out["problems"].append("BigClearMode.kt مش موجود — الوضع الكبير غير مقيس")
+        return out
+    big_label = tk.get("BIG_LABEL_SP")
+    min_text = tk.get("MIN_TEXT_SP")
+    big_touch = tk.get("BIG_TOUCH_DP")
+    touch = tk.get("TOUCH_TARGET_DP")
+    out["numbers"] = {"min_text_sp": min_text, "big_label_sp": big_label,
+                      "touch_dp": touch, "big_touch_dp": big_touch}
+    if not all((big_label, min_text, big_touch, touch)):
+        out["problems"].append("توكنز الوضع الكبير ناقصة (BIG_LABEL_SP/BIG_TOUCH_DP/MIN_TEXT_SP/TOUCH_TARGET_DP)")
+        return out
+    if big_label < 2 * min_text:
+        out["problems"].append("أصغر خط في الوضع الكبير %dsp مش ضعف العادي %dsp" % (big_label, min_text))
+    if big_touch < 2 * touch:
+        out["problems"].append("هدف اللمس في الوضع الكبير %ddp مش ضعف العادي %ddp" % (big_touch, touch))
+    # كل نص في الشاشة لازم يمر على bigStyle (مفيش نمط عادي بيتسرّب)
+    if "fun bigStyle(" not in src:
+        out["problems"].append("bigStyle مش موجودة — نصوص الوضع الكبير مش موحّدة")
+    # تباين نصوص الوضع الكبير: الحبر والخافت على bg وsurface لكل سمة
+    worst = 99.0
+    worst_at = ""
+    for t in th:
+        for ground_name, ground in (("bg", t["background"]), ("surface", t["surface"])):
+            for role, ink, mn in (("نص", ink_on(t["text"], t["background"], small_min), small_min),
+                                  ("نص خفيف", ink_on(t["text"], t["background"], 3.0), 3.0)):
+                c = contrast(ink, ground)
+                if c < worst:
+                    worst, worst_at = c, "%s/%s/%s" % (t["name"], ground_name, role)
+                if c < mn:
+                    out["problems"].append("%s/%s/%s = %.2f < %.1f" % (t["name"], ground_name, role, c, mn))
+    out["numbers"]["worst_big_contrast"] = round(worst, 2)
+    out["numbers"]["worst_big_contrast_at"] = worst_at
+    return out
+
+
 def l2(root):
     tk = tokens(root)
     if not tk:
@@ -336,11 +385,50 @@ def l2(root):
                 leaked.append("%s:%d" % (os.path.basename(p), t.count("\n", 0, m.start()) + 1))
     if leaked:
         bad.append("نص صغير بلون التمييز (٣٫٠:١ بدل ٤٫٥): " + ", ".join(leaked[:5]))
+
+    # 2026-12-13: الأرضيات اللي كانت بره القياس — `paper` (تدرّج أعلى الخلفية) و`gold` (تعبئة الشيبس
+    # اللي النص بيقعد فوقها). الحبر بيتحسب على `background` بس، والاتنين مش هما. مقيس على الشجرة:
+    # ٥ سمات بتكتب نص على الذهبي تحت ٤٫٥ (ليمون ٣٫٠١ · ربيع ٣٫٣٩ · يشم ٣٫٥١ · محيط ٤٫٠٠ · ليل ٤٫٤٦)،
+    # والذهبي كنص على `surface` ٢٫٧٠ في ليمون. الحد للذهب هو حد النص العادي لأنه تعبئة نص.
+    gold_min = tk.get("CONTRAST_TEXT_SMALL_MIN", 4.5)
+    extra_worst = {"paper": (99, ""), "goldBg": (99, ""), "goldOnSurface": (99, "")}
+    for t in th:
+        paper = t.get("bgTop") or t["background"]
+        gold = ink_on(t["primary"], t["background"], gold_min)
+        ink = ink_on(t["text"], t["background"], small_min)
+        muted = ink_on(t["text"], t["background"], large_min)
+        c_paper = contrast(ink, paper)
+        c_paper_muted = contrast(muted, paper)
+        c_gold_bg = contrast(t["background"], gold)      # النص اللي بيترسم على التعبئة هو bg
+        c_gold_on_surface = contrast(gold, t["surface"])  # الذهبي كنص/أيقونة
+        for key, val in (("paper", min(c_paper, c_paper_muted)), ("goldBg", c_gold_bg),
+                         ("goldOnSurface", c_gold_on_surface)):
+            if val < extra_worst[key][0]:
+                extra_worst[key] = (val, t["name"])
+        if min(c_paper, c_paper_muted) < small_min:
+            bad.append("%s: الحبر على الورق %.2f" % (t["name"], min(c_paper, c_paper_muted)))
+        if c_gold_bg < gold_min:
+            bad.append("%s: النص على تعبئة الذهبي %.2f" % (t["name"], c_gold_bg))
+        if c_gold_on_surface < large_min:
+            bad.append("%s: الذهبي كنص على السطح %.2f" % (t["name"], c_gold_on_surface))
+
+    # ---- وضع «كبير وواضح»: نفس الشاشة بأرقام أكبر — النسبة واللمس والتباين في الوضع الكبير.
+    big = big_clear_case(root, tk, th, small_min)
+    if big.get("problems"):
+        bad.extend(big["problems"])
     if bad:
         return False, " | ".join(bad[:4])[:300]
-    return True, ("سمات=%d × ٣ اتجاهات · أسوأ حبر %.2f (%s) · باهت %.2f · تمييز %.2f · حبر التمييز %.2f"
+    if big.get("numbers"):
+        bn = big["numbers"]
+        extra_line = (" · ورق=%.2f ذهبي=%.2f ذهبي/سطح=%.2f · كبير: %ssp/%ssp · %sdp/%sdp · تباين=%.2f"
+                               % (extra_worst["paper"][0], extra_worst["goldBg"][0],
+                                  extra_worst["goldOnSurface"][0], bn.get("min_text_sp"),
+                                  bn.get("big_label_sp"), bn.get("touch_dp"), bn.get("big_touch_dp"),
+                                  bn.get("worst_big_contrast", 0.0)))
+    return True, ("سمات=%d × ٣ اتجاهات · أسوأ حبر %.2f (%s) · باهت %.2f · تمييز %.2f · حبر التمييز %.2f%s"
                   % (len(th), worst["ink"][0], worst["ink"][1], worst["muted"][0],
-                     worst["primary"][0], worst["primaryInk"][0]))
+                     worst["primary"][0], worst["primaryInk"][0],
+                     extra_line if big.get("numbers") else ""))
 
 
 # ------------------------------------------------------------------ L3 الحركة

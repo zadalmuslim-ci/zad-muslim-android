@@ -568,6 +568,9 @@ private fun HomeStrip(
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     // اتجاه الشريط: في LTR الشاشة التانية على اليمين، وفي RTL على الشمال.
     val dir = if (rtl) -1f else 1f
+    // 2026-12-13: الشريط ده snapTo وقت السحب (الصباع هو اللي بيقود) — مفيش حركة تلقائية
+    // تتقفل، والسياسة بتتقرأ هنا عشان تبقى صريحة مش مفهومة بالغلط.
+    val reduce = MotionSpec.LocalReduceMotion.current
     val scroll = remember(defs.size) { Animatable(0f) }
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
@@ -660,7 +663,10 @@ private fun HomeCarousel(
                             },
                             onDragEnd = {
                                 val k = progress.value.roundToInt().coerceIn(0, pages.size - 1)
-                                scope.launch { progress.animateTo(k.toFloat(), tween(ZadMotion.SWITCH_MS)) }
+                                scope.launch {
+                                    // 2026-12-13: تثبيت الصفحة بعد السحب حركة — snap لما الحركة مقفولة.
+                                    progress.animateTo(k.toFloat(), MotionSpec.motionSpec(reduce, tween(ZadMotion.SWITCH_MS)))
+                                }
                             },
                         )
                     },

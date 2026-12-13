@@ -86,9 +86,10 @@ fun ZadButtonSurface(
     }
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
+    // 2026-12-13: غطسة الزرار حركة — بتحترم «تقليل الحركة» من نفس المصدر.
     val sink by animateFloatAsState(
         if (pressed && enabled) ZadButtonSpec.sink(true) else 0f,
-        tween(ZadButtonSpec.PRESS_MS), label = "zad-button-sink"
+        MotionSpec.motionSpec(MotionSpec.LocalReduceMotion.current, tween(ZadButtonSpec.PRESS_MS)), label = "zad-button-sink"
     )
     Box(
         modifier

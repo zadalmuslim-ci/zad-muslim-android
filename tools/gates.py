@@ -1556,12 +1556,12 @@ def _plant_bad_lzma(base, relname):
     import lzma as _lz
     try:
         import structbrackets as _sb
-    except Exception:
-        return
+    except Exception as _e:
+        raise RuntimeError("الكاناري مش قادر يزرع — structbrackets مش موجود: %s" % _e)
     here = os.path.dirname(os.path.abspath(__file__))
     real = os.path.normpath(os.path.join(here, '..', 'app/src/main/assets/vol/data/oi_lz', relname))
     if not os.path.isfile(real):
-        return
+        raise RuntimeError("الكاناري مش قادر يزرع — الهدف غايب: %s" % real)
     clean = _sb.read(real)
     so, sc = _sb.counts(clean)
     os.makedirs(os.path.join(base, 'tools'), exist_ok=True)
@@ -1999,11 +1999,10 @@ _REQUIRES_REAL_DATA = {
     "G166": "settings.gradle ومصادر التنبيه مش في الشجرة المصنوعة — دليلها: tools/gate/gate_notify_paths.py --selftest (٨ أعطال)",
     "G159": "Screens.kt في الشجرة المصنوعة ناقص — محتاجة الشجرة الحقيقية",
     "G94": "registry الأزرار + الشجرة الحقيقية",
-    "G143": "content_manifest.txt", "G146": "tools/SCREENDEF_BASELINE.txt", "G148": ".github/workflows",
-    "G151": "tools/gates_registry.tsv", "G152": "مرجع المواقيت + مُصدِّر", "G63": "بيانات المصحف ناقصة في المصنوعة",
     "G125": "تعريفات المصنوعة مش كاملة",
+    "G63": "بيانات المصحف ناقصة في المصنوعة — كاناري G63 بيتغطى بنسخ النص الحقيقي",
+    "G189": "سجل شاشات حقيقي: الشجرة المصنوعة فيها ٤ ScreenDef مقابل ٤١ قارئ — الكاناري بيتغطى بشاشات المولّد",
 
-    "G64": "بصمة نص المصحف الموقّع — مفيش نسخة مصنوعة تعدّيها",
     "G137": "أجزاء الكوربس (oi_lz + oi_index.js) — الشجرة المصنوعة مالهاش",
     "G77": "ميزانية الطاقة: بتحتاج build.gradle.kts فيه compileSdk + إعلان الصلوات + صفوف الخطة — الشجرة المصنوعة مالهاش",
     "G76": "محرك الأسئلة المحسوب: QAsk.kt/QAskTest.kt الحقيقيين — الشجرة المصنوعة مالهاش",
@@ -2011,9 +2010,7 @@ _REQUIRES_REAL_DATA = {
     # 2026-12-12 (قرار الأب: «غير مقيس في بوابة = لا شيء»): الحداشر دول كانوا بيطبعوا
     # N/A وبيتحسبوا «غير مقيس» فالسيلفتست يفشل عليهم للأبد. كل واحد سبب N/A متقاس
     # من مخرجه على الشجرة المصنوعة، مكتوب هنا كمرجع — مش إعفاء عام.
-    "G127": "صفر ملف كوتلن في app/src/androidTest وrig — الشجرة المصنوعة مالهاش",
     "G80": "مقارنة التوقيع محتاجة كيستور على الجهاز (ZAD_STORE_FILE) — مش موجود",
-    "G86": "بصمات الحزم المشحونة محتاجة حزمة مشحونة — الشجرة المصنوعة مالهاش",
     "G87": "البوابة بترفض القياس على شجرة مصنوعة (صناعية عمدًا) — محتاجة الشجرة الحقيقية",
     "G88": "البوابة بترفض القياس على شجرة مصنوعة (صناعية عمدًا) — محتاجة الشجرة الحقيقية",
     "G89": "البوابة بترفض القياس على شجرة مصنوعة (صناعية عمدًا) — محتاجة الشجرة الحقيقية",
@@ -2023,7 +2020,6 @@ _REQUIRES_REAL_DATA = {
     "G98": "حدود الأداء (tools/perf_limits.json) — الشجرة المصنوعة مالهاش",
 }
 _REQUIRES_REAL_DATA.update({
-    "G189": "سجل شاشات حقيقي: الشجرة المصنوعة فيها ٤ ScreenDef مقابل ٤١ قارئ",
     "G170": "أقواس بنية oi_lz: الشجرة المصنوعة مالهاش كوربس oi_lz ولا خط أساس — مقيسة في الـCI على الحقيقة",
     "G35": "ودجت الشاشة الرئيسية: كلاس + res/xml + AndroidManifest الحقيقيين",
     "G36": "العدّاد مربوط بالصلوات المجدولة — محتاج كود M6 الحقيقي",
@@ -2031,12 +2027,10 @@ _REQUIRES_REAL_DATA.update({
     "G72": "سلّم الحفظ محتاج Hifz.kt الحقيقي وتست HifzLadderEdgesTest.kt",
     "G100": "انتقالات مقيسة على جهاز — device_measured=false، JVM مش دليل سلاسة",
     "G101": "عتبة ٢٥ استعمال ZadIcons رقم شجرة حقيقية",
-    "G102": "أرضية تغطية الحالات محتاجة شاشات موصولة فعلية",
     "G112": "موديول zpk: محتاج ZpkReader.kt الحقيقي",
     "G113": "موديول content: محتاج PackError.kt الحقيقي",
     "G114": "موديول cryptolab: محتاج كوده الحقيقي",
     "G116": "بوابة «سنّي فقط» بتقيس كوربس الكتب المشحون",
-    "G126": "مدخلات الحزمة والمانيفست المشحونة",
     "G138": "خريطة الصفحات بتتقاس على الكوربس الحقيقي (٦٢٣٦ آية · ٦٠٤ صفحة)",
 })
 
@@ -2092,168 +2086,178 @@ def selftest():
         _cases = [c for c in _cases if c[0] in _want]
         print("# ZAD_SELFTEST_ONLY=%s ⇒ %d حالة" % (_only, len(_cases)))
     results = []
+    broken = []
+    planted_ok = 0
     for gid, fname, text in _cases:
         b2 = tempfile.mkdtemp(); build(b2)
-        override = None
-        if fname == "__topicpages__":
-            # 2026-12-12: كاناري G144 — بيعيد زرع محتوى صفحة السورة بعطل واحد.
-            _plant_topic_pages(b2, text)
-        if fname == "__lzma__":
-            _plant_bad_lzma(b2, text)
-        elif fname == "__pack__":
-            _plant_bad_pack(b2)
-        elif fname == "__shadow__":
-            _plant_shadow(b2)
-        elif fname == "__append__":
-            # 2026-12-11 (red team): كاناري بالبنية — بيلزق سطر/نداء جديد بدل ما يدوّر على نص قديم
-            # بيموت أول ما الكود يتصلّح (G97 كان كده: النص `tag = "autostart_open",` راح).
-            _rel, _txt = text
-            _fp = os.path.join(b2, _rel)
-            # 2026-12-12: مجلد الملف مش موجود في الشجرة المصنوعة (rig/) ⇒ open للكتابة كان بيرمي
-            # FileNotFoundError ويوقّف السيلفتست كله عند كاناري G127 — فالرقم الكامل للسيلفتست
-            # ما كانش بيتوصل أبدًا (القياس اتقسّم نصين: 90/90 + 52/52 بعد السطر ده).
-            os.makedirs(os.path.dirname(_fp), exist_ok=True)
-            _cur = open(_fp, encoding="utf-8").read() if os.path.isfile(_fp) else ""
-            open(_fp, "w", encoding="utf-8").write(_cur + _txt)
-        elif fname == "__edit__":
-            # كاناري تعديل: (مسار نسبي، القديم، الجديد) على fixture موجود — مش كتابة ملف من الأول
-            for rel, old, new in text:
-                fp = os.path.join(b2, rel)
-                cur = open(fp, encoding="utf-8").read() if os.path.isfile(fp) else ""
-                if old not in cur:
-                    print("!! كاناري __edit__ مالقاش النص في " + rel)
-                open(fp, "w", encoding="utf-8").write(cur.replace(old, new, 1))
-        elif fname == "__cat__":
-            # كاناري الكتالوج لازم يكتب على مسار الكتالوج الحقيقي، مش في java/pkg
-            # (كان بيعتمد على ترتيب glob: ساعات _cat_path كان بيلاقي نسخة الكاناري وساعات لا)
-            _plant_file(b2, "app/src/main/assets/oi_books.json", text)
-        elif fname == "__snap__":
-            _plant_screens_snap(b2, text)
-        elif fname == "__quranidx__":
-            _plant_quran_idx(b2)
-        elif fname == "__qurantext__":
-            _plant_quran_text(b2)
-        elif fname == "__quran__":
-            _plant_quran(b2)
-        elif fname == "__manifest__":
-            _plant_tree_manifest(b2, text)
-        elif fname == "__mushaf__":
-            _plant_mushaf(b2, text)
-        elif fname == "__bid__":
-            _plant_bid(b2, text)
-        elif fname == "__otd__":
-            import json as _j
-            _plant_otd(b2)
-            _p = os.path.join(b2, OTD_EVENTS)
-            _o = _j.load(open(_p, encoding="utf-8"))
-            _o["entries"][0]["source"] = ""
-            open(_p, "w", encoding="utf-8").write(_j.dumps(_o, ensure_ascii=False))
-        elif fname == "__otdwire__":
-            # المحرّك موجود والشاشة مش مسجّلة: الربط لازم يمسكها
-            _plant_otd(b2)
-            _plant_file(b2, "app/src/main/java/com/zadmuslim/app2/OnThisDay.kt",
-                        "object OnThisDay { fun pickFor(d: Any?): Any? = null }\n")
-        elif fname == "__golden__":
-            # كاناري بصري: نزحزح بكسل واحد في المرجع — عين بشرية مش هتشوفه، والبوابة لازم تشوفه
-            _plant_golden(b2)
-            _shift_one_pixel(os.path.join(b2, GOLDEN_DIR, text + ".png"))
-        elif fname == "__goldenall__":
-            # كل المراجع اتشالت: صفر مرجع لازم يكون FAIL، مش PASS
-            _plant_golden(b2)
-            for _f in glob.glob(os.path.join(b2, GOLDEN_DIR, "*.png")):
-                os.remove(_f)
-        elif fname == "__goldendefault__":
-            # 2026-12-12: شاشة عندها بديل بس ومفيش افتراضي ⇒ FAIL. المرجع والرسم الاتنين بيتسمّوا
-            # <screenId>__dark.png، فالمقارنة نفسها مطابقة — الأحمر لازم ييجي من غياب الافتراضي وحده.
-            _plant_golden(b2)
-            for _d in (GOLDEN_DIR, RENDER_DIR):
-                _s = os.path.join(b2, _d, text + ".png")
-                if os.path.isfile(_s):
-                    os.rename(_s, os.path.join(b2, _d, text + "__dark.png"))
-        elif fname == "__goldenmiss__":
-            _plant_golden(b2)
-            _p = os.path.join(b2, GOLDEN_DIR, text + ".png")
-            if os.path.isfile(_p): os.remove(_p)
-        elif fname == "__rendermiss__":
-            _plant_golden(b2)
-            _p = os.path.join(b2, RENDER_DIR, text + ".png")
-            if os.path.isfile(_p): os.remove(_p)
-        elif fname == "__spec__":
-            _plant_specs(b2)
-            if text == "baseline":
-                open(os.path.join(b2, SPEC_BASELINE), "w", encoding="utf-8").write("5\n")
+        try:
+            override = None
+            if fname == "__topicpages__":
+                # 2026-12-12: كاناري G144 — بيعيد زرع محتوى صفحة السورة بعطل واحد.
+                _plant_topic_pages(b2, text)
+            if fname == "__lzma__":
+                _plant_bad_lzma(b2, text)
+            elif fname == "__pack__":
+                _plant_bad_pack(b2)
+            elif fname == "__shadow__":
+                _plant_shadow(b2)
+            elif fname == "__append__":
+                # 2026-12-11 (red team): كاناري بالبنية — بيلزق سطر/نداء جديد بدل ما يدوّر على نص قديم
+                # بيموت أول ما الكود يتصلّح (G97 كان كده: النص `tag = "autostart_open",` راح).
+                _rel, _txt = text
+                _fp = os.path.join(b2, _rel)
+                # 2026-12-12: مجلد الملف مش موجود في الشجرة المصنوعة (rig/) ⇒ open للكتابة كان بيرمي
+                # FileNotFoundError ويوقّف السيلفتست كله عند كاناري G127 — فالرقم الكامل للسيلفتست
+                # ما كانش بيتوصل أبدًا (القياس اتقسّم نصين: 90/90 + 52/52 بعد السطر ده).
+                os.makedirs(os.path.dirname(_fp), exist_ok=True)
+                _cur = open(_fp, encoding="utf-8").read() if os.path.isfile(_fp) else ""
+                open(_fp, "w", encoding="utf-8").write(_cur + _txt)
+            elif fname == "__edit__":
+                # كاناري تعديل: (مسار نسبي، القديم، الجديد) على fixture موجود — مش كتابة ملف من الأول
+                for rel, old, new in text:
+                    fp = os.path.join(b2, rel)
+                    cur = open(fp, encoding="utf-8").read() if os.path.isfile(fp) else ""
+                    if old not in cur:
+                        print("!! كاناري __edit__ مالقاش النص في " + rel)
+                    open(fp, "w", encoding="utf-8").write(cur.replace(old, new, 1))
+            elif fname == "__cat__":
+                # كاناري الكتالوج لازم يكتب على مسار الكتالوج الحقيقي، مش في java/pkg
+                # (كان بيعتمد على ترتيب glob: ساعات _cat_path كان بيلاقي نسخة الكاناري وساعات لا)
+                _plant_file(b2, "app/src/main/assets/oi_books.json", text)
+            elif fname == "__snap__":
+                _plant_screens_snap(b2, text)
+            elif fname == "__quranidx__":
+                _plant_quran_idx(b2)
+            elif fname == "__qurantext__":
+                _plant_quran_text(b2)
+            elif fname == "__quran__":
+                _plant_quran(b2)
+            elif fname == "__manifest__":
+                _plant_tree_manifest(b2, text)
+            elif fname == "__mushaf__":
+                _plant_mushaf(b2, text)
+            elif fname == "__bid__":
+                _plant_bid(b2, text)
+            elif fname == "__otd__":
+                import json as _j
+                _plant_otd(b2)
+                _p = os.path.join(b2, OTD_EVENTS)
+                _o = _j.load(open(_p, encoding="utf-8"))
+                _o["entries"][0]["source"] = ""
+                open(_p, "w", encoding="utf-8").write(_j.dumps(_o, ensure_ascii=False))
+            elif fname == "__otdwire__":
+                # المحرّك موجود والشاشة مش مسجّلة: الربط لازم يمسكها
+                _plant_otd(b2)
+                _plant_file(b2, "app/src/main/java/com/zadmuslim/app2/OnThisDay.kt",
+                            "object OnThisDay { fun pickFor(d: Any?): Any? = null }\n")
+            elif fname == "__golden__":
+                # كاناري بصري: نزحزح بكسل واحد في المرجع — عين بشرية مش هتشوفه، والبوابة لازم تشوفه
+                _plant_golden(b2)
+                _shift_one_pixel(os.path.join(b2, GOLDEN_DIR, text + ".png"))
+            elif fname == "__goldenall__":
+                # كل المراجع اتشالت: صفر مرجع لازم يكون FAIL، مش PASS
+                _plant_golden(b2)
+                for _f in glob.glob(os.path.join(b2, GOLDEN_DIR, "*.png")):
+                    os.remove(_f)
+            elif fname == "__goldendefault__":
+                # 2026-12-12: شاشة عندها بديل بس ومفيش افتراضي ⇒ FAIL. المرجع والرسم الاتنين بيتسمّوا
+                # <screenId>__dark.png، فالمقارنة نفسها مطابقة — الأحمر لازم ييجي من غياب الافتراضي وحده.
+                _plant_golden(b2)
+                for _d in (GOLDEN_DIR, RENDER_DIR):
+                    _s = os.path.join(b2, _d, text + ".png")
+                    if os.path.isfile(_s):
+                        os.rename(_s, os.path.join(b2, _d, text + "__dark.png"))
+            elif fname == "__goldenmiss__":
+                _plant_golden(b2)
+                _p = os.path.join(b2, GOLDEN_DIR, text + ".png")
+                if os.path.isfile(_p): os.remove(_p)
+            elif fname == "__rendermiss__":
+                _plant_golden(b2)
+                _p = os.path.join(b2, RENDER_DIR, text + ".png")
+                if os.path.isfile(_p): os.remove(_p)
+            elif fname == "__spec__":
+                _plant_specs(b2)
+                if text == "baseline":
+                    open(os.path.join(b2, SPEC_BASELINE), "w", encoding="utf-8").write("5\n")
+                else:
+                    _p = os.path.join(b2, "app/src/main/java/pkg/Screens.kt")
+                    cur = open(_p, encoding="utf-8").read()
+                    cur = cur.replace("val hand = listOf(",
+                                      'val hand = listOf(\n        ScreenDef("ScreenD", "د", { probe("d") }) { Data.quran },', 1)
+                    open(_p, "w", encoding="utf-8").write(cur)
+            elif fname == "__text__":
+                _plant_text(b2, text)
+            elif fname == "__g107prov__":
+                # 2026-12-11: كاناري G107 لازم يزرع الأثر كمان — من غيره البوابة «غير مقيسة»
+                # والكاناري بيفوّت. (عنوان مشحون, متن, عنوان في الأثر) — الأثر بيخالفه ⇒ لازم تفشل.
+                import lzma as _lz5, json as _j5
+                _t5, _b5, _pt5 = text
+                _d5 = os.path.join(b2, "app/src/main/assets/data/oi_lz")
+                os.makedirs(_d5, exist_ok=True)
+                _raw5 = 'DB.oi["canary"]=' + _j5.dumps([[_t5, _b5]], ensure_ascii=False)
+                open(os.path.join(_d5, "oi_canary.lzma"), "wb").write(_lz5.compress(_raw5.encode("utf-8")))
+                _tp5 = os.path.join(b2, "tools")
+                os.makedirs(_tp5, exist_ok=True)
+                with open(os.path.join(_tp5, "TITLES_PROVENANCE.tsv"), "w", encoding="utf-8") as _f5:
+                    _f5.write("data/oi_lz/oi_canary.lzma\t0\t1\tdeadbeef\t%s\t0\n" % _pt5)
+            elif fname == "__empty__":
+                # 2026-12-13 (R20): كاناري الشجرة الفاضية — بيشيل مصادر الكوتلن كلها، فأي بوابة
+                # «بتعدّي على صفر مدخل» بتتقاس فعلًا. مفيش بوابة بتعدّي على صفر من غير ما تتحمر هنا.
+                import shutil as _sh
+                for _d in ("app", "core"):
+                    _sh.rmtree(os.path.join(b2, _d), ignore_errors=True)
+            elif fname == "__files__":
+                for rel, txt in text:
+                    _fp = _plant_file(b2, rel, txt)
+                    # كاناري G81 بيزرع gradlew مزيف — لازم يتنفذ، وإلا البوابة ترمي PermissionError.
+                    if os.path.basename(rel) == "gradlew":
+                        os.chmod(_fp, 0o755)
+            elif fname == "__registry__":
+                # كاناري G164: سجل بوابات مصنوع في الشجرة — البوابة بتقراه من tools/gates.py فيها.
+                _rp = _plant_file(b2, "tools/gates.py", text)
+                if os.path.getsize(_rp) != len(text.encode("utf-8")):
+                    print("!! كاناري __registry__ كتب مقاس غلط")
+            elif fname == "__g107__":
+                # كاناري بوابة المتن: ملف .lzma فيه عنوان ٨٠ حرفًا بلا علامة نهاية ⇒ عنوان مقصوص
+                import lzma as _lz, json as _j2
+                d4 = os.path.join(b2, "app/src/main/assets/data/oi_lz")
+                os.makedirs(d4, exist_ok=True)
+                # 2026-12-11: بيقبل (عنوان, متن) كمان — عشان كاناري المتن الفاضي والعنوان الطويل
+                # يزرعوا الحالة اللي بيمسكوها، مش حالة واحدة بس.
+                _row = list(text) if isinstance(text, (list, tuple)) else [text, "متن تجريبي قصير"]
+                raw = 'DB.oi["canary"]=' + _j2.dumps([_row], ensure_ascii=False)
+                open(os.path.join(d4, "oi_canary.lzma"), "wb").write(_lz.compress(raw.encode("utf-8")))
+            elif fname == "__self__":
+                # كاناري بوابة بتقرا ملفها من القرص: نسخة كاملة من tools/ في مجلد مؤقت، تتعدّل، وتتشنّغل
+                import subprocess as _sp
+                _here = os.path.dirname(os.path.abspath(__file__))
+                _d3 = tempfile.mkdtemp()
+                # 2026-12-12: كان بينسخ `tools/*.py` بس، و`gates.py` بيستورد موديولات من
+                # `tools/gate/` — فالسكربت المنسوخ كان بيقع بـModuleNotFoundError، والخرج فاضي،
+                # والكاناري بيتحوّل PASS. النتيجة: G108 «فوتت» من غير ما حد يشوف. النسخة بقت
+                # للشجرة كاملة (بلا __pycache__) عشان أي استيراد يلاقي موديوله.
+                shutil.copytree(_here, _d3, dirs_exist_ok=True,
+                                ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+                _gp = os.path.join(_d3, "gates.py")
+                _cur = open(_gp, encoding="utf-8").read()
+                _o, _n = text
+                if _o not in _cur:
+                    print("!! كاناري __self__ مالقاش النص في gates.py")
+                open(_gp, "w", encoding="utf-8").write(_cur.replace(_o, _n, 1))
+                _rr = _sp.run([sys.executable, _gp, b2], capture_output=True, text=True)
+                _line = [l for l in (_rr.stdout or "").splitlines() if l.startswith(gid + " ")]
+                override = (("FAIL", _line[0]) if (_line and " FAIL " in _line[0])
+                            else ("PASS", _line[0] if _line else "مفيش سطر من النسخة المعدّلة"))
+                shutil.rmtree(_d3)
             else:
-                _p = os.path.join(b2, "app/src/main/java/pkg/Screens.kt")
-                cur = open(_p, encoding="utf-8").read()
-                cur = cur.replace("val hand = listOf(",
-                                  'val hand = listOf(\n        ScreenDef("ScreenD", "د", { probe("d") }) { Data.quran },', 1)
-                open(_p, "w", encoding="utf-8").write(cur)
-        elif fname == "__text__":
-            _plant_text(b2, text)
-        elif fname == "__g107prov__":
-            # 2026-12-11: كاناري G107 لازم يزرع الأثر كمان — من غيره البوابة «غير مقيسة»
-            # والكاناري بيفوّت. (عنوان مشحون, متن, عنوان في الأثر) — الأثر بيخالفه ⇒ لازم تفشل.
-            import lzma as _lz5, json as _j5
-            _t5, _b5, _pt5 = text
-            _d5 = os.path.join(b2, "app/src/main/assets/data/oi_lz")
-            os.makedirs(_d5, exist_ok=True)
-            _raw5 = 'DB.oi["canary"]=' + _j5.dumps([[_t5, _b5]], ensure_ascii=False)
-            open(os.path.join(_d5, "oi_canary.lzma"), "wb").write(_lz5.compress(_raw5.encode("utf-8")))
-            _tp5 = os.path.join(b2, "tools")
-            os.makedirs(_tp5, exist_ok=True)
-            with open(os.path.join(_tp5, "TITLES_PROVENANCE.tsv"), "w", encoding="utf-8") as _f5:
-                _f5.write("data/oi_lz/oi_canary.lzma\t0\t1\tdeadbeef\t%s\t0\n" % _pt5)
-        elif fname == "__empty__":
-            # 2026-12-13 (R20): كاناري الشجرة الفاضية — بيشيل مصادر الكوتلن كلها، فأي بوابة
-            # «بتعدّي على صفر مدخل» بتتقاس فعلًا. مفيش بوابة بتعدّي على صفر من غير ما تتحمر هنا.
-            import shutil as _sh
-            for _d in ("app", "core"):
-                _sh.rmtree(os.path.join(b2, _d), ignore_errors=True)
-        elif fname == "__files__":
-            for rel, txt in text:
-                _fp = _plant_file(b2, rel, txt)
-                # كاناري G81 بيزرع gradlew مزيف — لازم يتنفذ، وإلا البوابة ترمي PermissionError.
-                if os.path.basename(rel) == "gradlew":
-                    os.chmod(_fp, 0o755)
-        elif fname == "__registry__":
-            # كاناري G164: سجل بوابات مصنوع في الشجرة — البوابة بتقراه من tools/gates.py فيها.
-            _rp = _plant_file(b2, "tools/gates.py", text)
-            if os.path.getsize(_rp) != len(text.encode("utf-8")):
-                print("!! كاناري __registry__ كتب مقاس غلط")
-        elif fname == "__g107__":
-            # كاناري بوابة المتن: ملف .lzma فيه عنوان ٨٠ حرفًا بلا علامة نهاية ⇒ عنوان مقصوص
-            import lzma as _lz, json as _j2
-            d4 = os.path.join(b2, "app/src/main/assets/data/oi_lz")
-            os.makedirs(d4, exist_ok=True)
-            # 2026-12-11: بيقبل (عنوان, متن) كمان — عشان كاناري المتن الفاضي والعنوان الطويل
-            # يزرعوا الحالة اللي بيمسكوها، مش حالة واحدة بس.
-            _row = list(text) if isinstance(text, (list, tuple)) else [text, "متن تجريبي قصير"]
-            raw = 'DB.oi["canary"]=' + _j2.dumps([_row], ensure_ascii=False)
-            open(os.path.join(d4, "oi_canary.lzma"), "wb").write(_lz.compress(raw.encode("utf-8")))
-        elif fname == "__self__":
-            # كاناري بوابة بتقرا ملفها من القرص: نسخة كاملة من tools/ في مجلد مؤقت، تتعدّل، وتتشنّغل
-            import subprocess as _sp
-            _here = os.path.dirname(os.path.abspath(__file__))
-            _d3 = tempfile.mkdtemp()
-            # 2026-12-12: كان بينسخ `tools/*.py` بس، و`gates.py` بيستورد موديولات من
-            # `tools/gate/` — فالسكربت المنسوخ كان بيقع بـModuleNotFoundError، والخرج فاضي،
-            # والكاناري بيتحوّل PASS. النتيجة: G108 «فوتت» من غير ما حد يشوف. النسخة بقت
-            # للشجرة كاملة (بلا __pycache__) عشان أي استيراد يلاقي موديوله.
-            shutil.copytree(_here, _d3, dirs_exist_ok=True,
-                            ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
-            _gp = os.path.join(_d3, "gates.py")
-            _cur = open(_gp, encoding="utf-8").read()
-            _o, _n = text
-            if _o not in _cur:
-                print("!! كاناري __self__ مالقاش النص في gates.py")
-            open(_gp, "w", encoding="utf-8").write(_cur.replace(_o, _n, 1))
-            _rr = _sp.run([sys.executable, _gp, b2], capture_output=True, text=True)
-            _line = [l for l in (_rr.stdout or "").splitlines() if l.startswith(gid + " ")]
-            override = (("FAIL", _line[0]) if (_line and " FAIL " in _line[0])
-                        else ("PASS", _line[0] if _line else "مفيش سطر من النسخة المعدّلة"))
-            shutil.rmtree(_d3)
-        else:
-            _put(b2, fname, text)
+                _put(b2, fname, text)
+        except RuntimeError as _pe:
+            shutil.rmtree(b2, ignore_errors=True)
+            broken.append("%s:%s" % (gid, fname))
+            results.append((gid, fname, False))
+            print(f"{gid} BROKEN [{fname}] {_pe}")
+            continue
+        planted_ok += 1
         st = status_all(b2); shutil.rmtree(b2)
         if override is not None:
             st[gid] = override
@@ -2296,7 +2300,6 @@ def selftest():
         "G54": "محتاج كتالوج + باك مفتوح",
         "G55": "محتاج كتالوج + ملفات vol",
         "G58": "محتاج tools/TREE_MANIFEST.txt مطابق للشجرة",
-        "G63": "محتاج quran.js + quran_pages.json",
         "G65": "محتاج فهرس ٣٠ جزء/٦٠ حزب/٢٤٠ ربع — بيانات حقيقية",
         "G77": "محتاج build.gradle.kts فيه compileSdk وإعلان صلوات — شجرة التطبيق نفسها",
         "G81": "محتاج gradle + Android SDK لكومبايل التستات — مش متاح على شجرة الاختبار",
@@ -2320,7 +2323,12 @@ def selftest():
     # `_expected_canaries` ومرة في فلتر `missed`. المتوقع = اللي اتزرع فعلًا ناقص اللي
     # اتأجّل بسبب بيانات حقيقية. لو كاناري G64 اتمسك، بيتحسب؛ لو ماتمسكش، بيتأجّل.
     _exp = len(_cases) - len(allowed_miss)
+    # 2026-12-13 (قرار الأب): كاناري بيقول «اتمسك» وهو مازرعش حاجة أخطر من بوابة نايمة.
+    # عدّاد الزرع لازم يساوي عدد الحالات، وأي كاناري رمى استثناء = لاغي = فشل صريح بالاسم.
+    if broken:
+        print("كاناري لاغي (زرع فشل)=%d %s" % (len(broken), broken))
     ok = ((not clean_bad) and (not clean_broken) and (not unmeasured) and (not missed) and (not uncovered)
+          and (not broken) and (planted_ok == len(_cases))
           and (caught == _exp))
     # 2026-12-12 (الأب: «عدّاد بيكدب بيلغي قيمة السيلفتست»): الفوت المسموح (بوابة بياناتها
     # الحقيقية بس) كان بيتشال من `missed` قبل الطباعة، فالسطر يقول «فوتت=[]» وفوقه سطر
@@ -2328,7 +2336,8 @@ def selftest():
     print(f"# SELFTEST {'PASS' if ok else 'FAIL'} (نظيفة_غير_PASS={len(clean_bad)} BROKEN={clean_broken}"
           f" غير_مقيس={len(unmeasured)}"
           f" {unmeasured} اتمسك={caught}/{_exp}"
-          f" فوتت={missed} فوتت_مسموح={allowed_miss} بوابات_بلا_كاناري={uncovered})")
+          f" فوتت={missed} فوتت_مسموح={allowed_miss} بوابات_بلا_كاناري={uncovered}"
+          f" زرع_نجح={planted_ok}/{len(_cases)} كاناري_لاغي={len(broken)})")
     return 0 if ok else 1
 
 
@@ -3670,10 +3679,10 @@ def _plant_quran(root):
     import json as _json
     pg = os.path.join(root, "app", "src", "main", "assets", "quran_pages.json")
     if not os.path.isfile(pg):
-        return
+        raise RuntimeError("الكاناري مش قادر يزرع — الهدف غايب: %s" % pg)
     m = _json.loads(rd(pg))
     if not m:
-        return
+        raise RuntimeError("الكاناري مش قادر يزرع — خريطة الصفحات فاضية: %s" % pg)
     k = sorted(m, key=lambda x: (int(x.split(":")[0]), int(x.split(":")[1])))[len(m) // 2]
     del m[k]
     open(pg, "w", encoding="utf-8").write(_json.dumps(m, ensure_ascii=False))
@@ -3721,7 +3730,7 @@ def _plant_quran_text(root):
     os.makedirs(d, exist_ok=True)
     rq, rp = _real_mushaf()
     if not os.path.isfile(rq):
-        return
+        raise RuntimeError("الكاناري مش قادر يزرع — النص الحقيقي غايب: %s" % rq)
     t = rd(rq)
     m = re.search(r'DB\.quran\s*=\s*(\[)', t)
     import json as _json
@@ -3798,10 +3807,10 @@ def _plant_quran_idx(root):
     import json as _json
     pg = os.path.join(root, "app", "src", "main", "assets", "quran_pages.json")
     if not os.path.isfile(pg):
-        return
+        raise RuntimeError("الكاناري مش قادر يزرع — الهدف غايب: %s" % pg)
     m = _json.loads(rd(pg))
     if not m:
-        return
+        raise RuntimeError("الكاناري مش قادر يزرع — خريطة الصفحات فاضية: %s" % pg)
     k = sorted(m, key=lambda x: (int(x.split(":")[0]), int(x.split(":")[1])))[len(m) // 3]
     v = list(m[k])
     v[1] = v[1] + 3
@@ -5163,7 +5172,14 @@ object Screens {
                    ("app/src/main/java/pkg/Host.kt",
                     "package pkg\n\nfun ui() {\n    val defs = remember(Registry.extra.size) { Registry.all() + Registry.extra.toList() }\n    HomeScreen(defs) {}\n}\n"),
                    ("app/src/main/java/pkg/HomeScreen.kt",
-                    "package pkg\n\n@Composable\nfun HomeScreen(defs: List<ScreenDef>, onOpen: (ScreenDef) -> Unit) {\n    val pages = homePages(defs.filter { it.id != \"ScreenB\" }, HomeLayout.GRID_3X2)\n    pages.flatten().forEach { d -> Box(Modifier.testTag(homeTag(d))) }\n}\nfun homeTag(d: ScreenDef): String = \"home_\" + d.id\n")]),
+                    "package pkg\n\n@Composable\nfun HomeScreen(defs: List<ScreenDef>, onOpen: (ScreenDef) -> Unit) {\n    val pages = homePages(defs.filter { it.id != \"ScreenB\" }, HomeLayout.GRID_3X2)\n    pages.flatten().forEach { d -> Box(Modifier.testTag(homeTag(d))) }\n}\nfun homeTag(d: ScreenDef): String = \"home_\" + d.id\n")]),    # ٤) 2026-12-13: موقع تنقّل جديد مش مقيس جوه دالة جديدة — الـbaseline مفتوح بالمُعرّف
+    # (kind · file · الدالة · الترتيب)، فموقع جديد بيفشل. (كان بيمفتح برقم السطر، وأي إزاحة فوقه
+    # كانت بتخلي البوابة تحمرّ على شغل سليم.)
+    ("__files__", [("app/src/main/java/pkg/Screens.kt", _CANARY_SCREENS),
+                   ("app/src/main/java/pkg/Host.kt",
+                    "package pkg\n\nfun ui() {\n    val defs = remember(Registry.extra.size) { Registry.all() + Registry.extra.toList() }\n    HomeScreen(defs) {}\n}\n"),
+                   ("app/src/main/java/pkg/Fresh.kt",
+                    "package pkg\n\n@Composable\nfun FreshNav() {\n    Box(Modifier.zadClickable { Nav.go(it, 1) })\n}\n")]),
 ]
 
 
@@ -9942,6 +9958,33 @@ GATES.append(("G221", "خطوات «مامقاسش» لازم تفشل مش تع
 GATES.append(("G223", "A11Y: احترام «تقليل الحركة» مصدر واحد + مدخل موصول + تست", G223))
 GATES.append(("G224", "C-08: الشاشات الستة ليهم تست سلوك والسقف صفر", G224))
 
+
+def G226(root):
+    """A11Y: كل أيقونة جوه عنصر بيتداس ليها اسم — `contentDescription = null` مسموح للزينة أو جوه نص ظاهر بس."""
+    script = os.path.join(root, "tools", "gate", "gate_icon_label.py")
+    if not os.path.isfile(script):
+        script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gate", "gate_icon_label.py")
+    r = subprocess.run([sys.executable, script, "--tree", root], capture_output=True, text=True)
+    lines = [l.strip() for l in (r.stdout or "").splitlines() if l.strip()]
+    verdict = lines[-1] if lines else ""
+    if r.returncode == 0 and verdict == "verdict=PASS":
+        return True, (lines[-2] if len(lines) > 1 else verdict)
+    if r.returncode == 2:
+        return None, "غير مقيسة على الشجرة المصنوعة"
+    return False, (verdict or (r.stderr or "").strip()[:200] or "exit=%d" % r.returncode)
+
+
+GATES.append(("G226", "A11Y: كل أيقونة جوه عنصر بيتداس ليها اسم (contentDescription)", G226))
+
+# كاناري G226: أيقونة بلا وصف جوه Box بيتداس وبلا نص ظاهر ⇒ لازم تحمر
+CANARY["G226"] = ("__files__", [
+    ("app/src/main/java/com/zadmuslim/app2/A11yIconCanary.kt",
+     'package com.zadmuslim.app2\n\nfun A11yIconCanary() {\n'
+     '    Box(Modifier.size(48.dp).zadClickable { go() }) {\n'
+     '        Icon(ZadVectors.of(VIcon.CHEVRON), null, Modifier.size(24.dp))\n'
+     '    }\n}\n'),
+])
+
 # كاناري G221: خطوة بتقول «مامقاسش» وبتخلص بلا خروج غير صفري ⇒ لازم تحمر
 CANARY["G221"] = ("__files__", [
     (".github/workflows/zz_canary_guards.yml",
@@ -10032,12 +10075,282 @@ def _plant_spell_pins(base):
 
 
 
+def _plant_quran_pages(base):
+    # G63: مفاتيح `quran_pages.json` لازم تكون **جوه حدود سورها** ومطابقة لعدد الآيات في `quran.js`.
+    # الشجرة المصنوعة فيها ٩ آيات و٢٩١ مفتاح لآيات مش موجودة. المولّد بيقرا السور من `quran.js`
+    # ويبني مفاتيح الصفحات من العدّ نفسه (٣ آيات في الصفحة) — مفيش مفتاح بالإيد.
+    import json as _json
+    import re as _re
+    adir = os.path.join(base, "app", "src", "main", "assets")
+    qj = os.path.join(adir, "quran.js")
+    if not os.path.isfile(qj):
+        raise RuntimeError("المولّد مش قادر يزرع — الهدف غايب: %s" % qj)
+    t = open(qj, encoding="utf-8", errors="replace").read()
+    i = t.find("[")
+    j = t.rfind("]")
+    if i < 0 or j <= i:
+        raise RuntimeError("المولّد مش قادر يقرا quran.js: %s" % qj)
+    try:
+        suras = _json.loads(t[i:j + 1])
+    except BaseException as _e:
+        raise RuntimeError("المولّد مش قادر يفك quran.js: %s (%s)" % (qj, _e))
+    out = {}
+    n = 0
+    for si, s in enumerate(suras, 1):
+        for ai in range(1, len(s.get("v") or []) + 1):
+            out["%d:%d" % (si, ai)] = [(n // 3) + 1, si, 1, ai, 0]
+            n += 1
+    if not out:
+        raise RuntimeError("المولّد مش قادر يزرع — صفر آية في quran.js: %s" % qj)
+    # 2026-12-13 (قرار الأب): النص القرآني **مش بيتولّد**. لو الشجرة المصنوعة ١١٤ سورة بآيات ناقصة،
+    # المولّد بينسخ `quran.js` و`quran_pages.json` **من الشجرة الحقيقية** (نفس الملفين المشحونين،
+    # ١١٤ سورة · ٦٢٣٦ آية · ٦٠٤ صفحة) — نسخ بايتات، مش كتابة آيات. ولو الملفين مش موجودين، بيسيب
+    # مفاتيحه المولّدة (والبوابة تفضل N/A بسبب مكتوب، مش PASS كاذب).
+    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    real_q = os.path.join(repo, "app", "src", "main", "assets", "quran.js")
+    real_p = os.path.join(repo, "app", "src", "main", "assets", "quran_pages.json")
+    if len(suras) == 114 and n < 6236 and os.path.isfile(real_q) and os.path.isfile(real_p):
+        import shutil as _sh
+        _sh.copyfile(real_q, qj)
+        _sh.copyfile(real_p, os.path.join(adir, "quran_pages.json"))
+        return
+    with open(os.path.join(adir, "quran_pages.json"), "w", encoding="utf-8") as fh:
+        fh.write(_json.dumps(out, ensure_ascii=False))
+
+
+def _plant_content_manifest(base):
+    # 2026-12-13 (R20): content_manifest.txt **بيتولّد من الشجرة نفسها** (بصمة كل ملف أصول)،
+    # زي أي خط أساس: بصمة مكتوبة بالإيد هتتعارض مع الواقع يوم. الكاناري بيزرع ملف ٠ بايت ⇒ بتحمرّ.
+    import hashlib as _h2
+    adir = os.path.join(base, "app", "src", "main", "assets")
+    rows = []
+    for dp, _d, fs in os.walk(adir):
+        for f in fs:
+            fp = os.path.join(dp, f)
+            rel = os.path.relpath(fp, adir)
+            if rel == "content_manifest.txt":
+                continue
+            with open(fp, "rb") as fh:
+                rows.append("%s %s" % (_h2.sha256(fh.read()).hexdigest(), rel))
+    with open(os.path.join(adir, "content_manifest.txt"), "w", encoding="utf-8") as fh:
+        fh.write("\n".join(sorted(rows)) + "\n")
+    _ensure_owner(base, "app/src/main/assets/content_manifest.txt", "content")
+
+
+def _ensure_owner(base, rel, owner="ci"):
+    # G128: كل ملف في الشجرة له مالك. المولّد بيزرع الملف، فلازم يزرع سطر ملكيته كمان —
+    # وإلا بوابة الملكية بتحمرّ على شجرة نضيفة، وده عطل في الشجرة المصنوعة مش في البوابة.
+    op = os.path.join(base, "tools", "OWNERS.tsv")
+    rows = []
+    if os.path.isfile(op):
+        rows = open(op, encoding="utf-8", errors="replace").read().split("\n")
+    if any(r.split("\t")[0].strip() == rel for r in rows):
+        return
+    if not rows or rows[0].strip() == "":
+        rows = ["pattern\towner\tnote"]
+    while rows and rows[-1] == "":
+        rows.pop()
+    rows.append("%s\t%s\tشجرة مصنوعة" % (rel, owner))
+    open(op, "w", encoding="utf-8").write("\n".join(rows) + "\n")
+
+
+def _plant_gen713(base):
+    # G146: الشاشات المولّدة بتتقاس من Gen713.kt — من غير الملف ده البوابة بتحمرّ «الشاشات المولّدة
+    # مش مقيسة» على شجرة نضيفة. المولّد بيزرع GenEntry بـprobe غير فاضي، والكاناري بيزرع ghost.
+    _plant_file(base, "app/src/main/java/com/zadmuslim/app2/Gen713.kt",
+                'package com.zadmuslim.app2\n\n'
+                'val GEN_ENTRIES = listOf(\n'
+                '    GenEntry("g_home", 1, "home"),\n'
+                ')\n')
+    _ensure_owner(base, "app/src/main/java/com/zadmuslim/app2/Gen713.kt", "struct")
+
+
+def _plant_screendef_baseline(base):
+    # G146: أرضية عدد الشاشات بتتولّد من **عدّ البوابة نفسها** على الشجرة المصنوعة — مش رقم بالإيد.
+    import gate_screen_origin as _gso
+    _plant_file(base, "tools/SCREENDEF_BASELINE.txt",
+                "# baseline\n%d\n" % len(_gso.screendefs(base)))
+    _ensure_owner(base, "tools/SCREENDEF_BASELINE.txt", "ci")
+
+
+def _pin_integrity(base, files):
+    # G86: كل `*.pack` في جذر assets لازم يكون مثبَّت في Integrity.FILES (بصمة + حجم)،
+    # وأي `<name>.manifest` مشحون كذلك. السطر بيتولّد من بايتات الملف نفسه.
+    import hashlib as _h
+    rows = []
+    for fp in files:
+        if not os.path.isfile(fp):
+            continue
+        rows.append('        "%s" to Pair("%s", %dL),' % (
+            os.path.basename(fp), _h.sha256(open(fp, "rb").read()).hexdigest(), os.path.getsize(fp)))
+    if not rows:
+        return
+    for dp, _d, fs in os.walk(os.path.join(base, "app", "src", "main")):
+        if "Integrity.kt" in fs:
+            ip = os.path.join(dp, "Integrity.kt")
+            t = open(ip, encoding="utf-8").read()
+            anchor = "val PINS = mapOf(\n"
+            if anchor in t:
+                open(ip, "w", encoding="utf-8").write(t.replace(anchor, anchor + "\n".join(rows) + "\n", 1))
+            return
+
+
+def _plant_top_pack(base):
+    # G86: البوابة بتدوّر على `assets/*.pack` **في الجذر** — باك الشجرة موجود في `assets/vol/`،
+    # فالبوابة بترجع «مفيش حزمة مشحونة». المولّد بيبني باك v3 حقيقي (نفس بناء zad_ok: مفتاح + keys.bin
+    # + مانيفست) في الجذر، وبيسجّل بصمته وبصمة مانيفسته في Integrity.FILES.
+    # (مقيس: باك ZPK1 مصطنع من غير تشفير بيمرّي G86 بس بيحمّر G50 — فالباك لازم يبقى حقيقي.)
+    import importlib.util as _ilu
+    import lzma as _lz
+    import corpus_lz as _C
+    here = os.path.dirname(os.path.abspath(__file__))
+    spec = _ilu.spec_from_file_location("g53p_top", os.path.join(here, "g53_proof.py"))
+    g53p = _ilu.module_from_spec(spec)
+    spec.loader.exec_module(g53p)
+    adir = os.path.join(base, "app", "src", "main", "assets")
+    if not os.path.isdir(adir):
+        raise RuntimeError("المولّد مش قادر يزرع الباك — مجلد الأصول غايب: %s" % adir)
+    pin = "ab" * 32
+    AESGCM = _C._aesgcm()
+    kek = _C.hkdf(pin.encode(), _C.SALT, _C.INFO)
+    body = ('window.DB=window.DB||{};DB.dp=DB.dp||{};'
+            'DB.dp["kitab1"]=[["باب الطهارة","الماء طهور لا ينجسه شيء"]];')
+    entries = {"data/oi_lz/dp01.lzma": _lz.compress(body.encode(), format=_lz.FORMAT_ALONE)}
+    dek = os.urandom(32)
+    pack = os.path.join(adir, "zad_pin.pack")
+    g53p.build_v3(pack, entries, dek, "zad_pin")
+    nonce = os.urandom(12)
+    blob = AESGCM(kek).encrypt(nonce, dek + b"\x00" * 96, b"keys.bin")
+    kb = os.path.join(adir, "keys.bin")
+    if os.path.isfile(kb):
+        txt = open(kb, encoding="ascii").read().rstrip("\n")
+        open(kb, "w", encoding="ascii").write(txt + "\nzad_pin %s %s\n" % (nonce.hex(), blob.hex()))
+    import gate_manifest_shadow as _gms
+    man = pack[:-len(".pack")] + ".manifest"
+    _gms._write_manifest(man, sorted(entries))
+    # بصمة الباك + بصمة مانيفسته في Integrity.FILES
+    import hashlib as _h
+    rows = []
+    for fp in (pack, man):
+        rows.append('        "%s" to Pair("%s", %dL),' % (
+            os.path.basename(fp), _h.sha256(open(fp, "rb").read()).hexdigest(), os.path.getsize(fp)))
+    ip = None
+    for dp, _d, fs in os.walk(os.path.join(base, "app", "src", "main")):
+        if "Integrity.kt" in fs:
+            ip = os.path.join(dp, "Integrity.kt")
+            break
+    if ip:
+        t = open(ip, encoding="utf-8").read()
+        anchor = "val PINS = mapOf(\n"
+        if anchor in t:
+            t = t.replace(anchor, anchor + "\n".join(rows) + "\n", 1)
+            open(ip, "w", encoding="utf-8").write(t)
+    _ensure_owner(base, "app/src/main/assets/zad_pin.pack", "content")
+    _ensure_owner(base, "app/src/main/assets/zad_pin.manifest", "content")
+
+
+def _plant_mushaf_manifest(base):
+    # G126: مانيفست المصحف لازم يكون **ناتج توليده من بايتات `mushaf_pages.pack`**. الشجرة المصنوعة
+    # مالهاش الحزمة أصلًا ⇒ «الحزمة أو المانيفست مش موجودين». فالمولّد بيبني حزمة صغيرة بصفحتين
+    # بأداة الشجرة نفسها (`tools/mushaf/mkpack.py`)، وبعدين يشغّل مولّد المانيفست
+    # (`tools/mushaf_manifest.py --write`) — مفيش سطر مكتوب بالإيد.
+    import subprocess as _sp
+    import tempfile as _tf
+    here = os.path.dirname(os.path.abspath(__file__))
+    adir = os.path.join(base, "app", "src", "main", "assets")
+    if not os.path.isdir(adir):
+        raise RuntimeError("المولّد مش قادر يزرع حزمة المصحف — مجلد الأصول غايب: %s" % adir)
+    src = _tf.mkdtemp()
+    for i in (1, 2):
+        with open(os.path.join(src, "p%03d.webp" % i), "wb") as fh:
+            fh.write(b"RIFF-zad-fixture-page-%03d" % i)
+    pack = os.path.join(adir, "mushaf_pages.pack")
+    r = _sp.run([sys.executable, os.path.join(here, "mushaf", "mkpack.py"), src, pack],
+                capture_output=True, text=True)
+    if r.returncode != 0 or not os.path.isfile(pack):
+        raise RuntimeError("mkpack فشل — مش قادر يبني %s (%s)" % (pack, (r.stderr or "")[:120]))
+    _ensure_owner(base, "app/src/main/assets/mushaf_pages.pack", "content")
+    _pin_integrity(base, [pack])
+    _sp.run([sys.executable, os.path.join(here, "mushaf_manifest.py"), "--write", "--tree", base],
+            capture_output=True, text=True)
+
+
+def _plant_states_floor(base):
+    # G102: أرضية تغطية الحالات. الشجرة المصنوعة مالهاش `tools/STATES_FLOOR.txt` ولا شاشة مربوطة
+    # بمكوّن الحالات ⇒ «مفيش أرضية مسجّلة». المولّد بيزرع شاشة موصولة واحدة، **ويعدّ** الشاشات
+    # الموصولة على الشجرة بنفس شرط البوابة، ويكتب الأرضية من العدّ (مش رقم بالإيد).
+    R = os.path.join(base, "app", "src", "main", "java", "com", "zadmuslim", "app2")
+    if not os.path.isdir(R):
+        raise RuntimeError("المولّد مش قادر يزرع أرضية الحالات — مجلد الشاشات غايب: %s" % R)
+    _plant_file(base, "app/src/main/java/com/zadmuslim/app2/ScreenWired.kt",
+                "package com.zadmuslim.app2\n\n"
+                "fun screenWiredState() = ZadStateView(state = ZadListState.EMPTY)\n")
+    _ensure_owner(base, "app/src/main/java/com/zadmuslim/app2/ScreenWired.kt", "ui")
+    wired = []
+    for f in sorted(os.listdir(R)):
+        if not f.endswith(".kt"):
+            continue
+        body = rd(os.path.join(R, f))
+        if "ZadListState" in body or "ZadStateView" in body:
+            wired.append(f[:-3])
+    n = len([w for w in wired if w != "ZadStates"])
+    _plant_file(base, "tools/STATES_FLOOR.txt", "# أرضية تغطية الحالات — مولّدة من العدّ\n%d\tمصنوعة\n" % n)
+    _ensure_owner(base, "tools/STATES_FLOOR.txt", "ci")
+
+
+def _plant_workflows(base):
+    # G148: كل `--tests` لازم يطابق ملف متتبَّع، والبوابة بتقرا `git ls-files` — فالشجرة المصنوعة
+    # لازم تبقى مستودع git فعلي (زي selftest البوابة نفسها: git init + git add -A).
+    # المولّد بيزرع تست حقيقي + workflow بيفلتره، والكاناري بيزرع فلتر لكلاس مش موجود ⇒ FAIL.
+    import subprocess as _sp
+    _plant_file(base, "app/src/test/java/pkg/RealTest.kt",
+                "package pkg\n\nimport org.junit.Test\n\nclass RealTest {\n    @Test\n    fun ok() {\n        check(true)\n    }\n}\n")
+    _ensure_owner(base, "app/src/test/java/pkg/RealTest.kt", "ui")
+    _plant_file(base, ".github/workflows/ci.yml",
+                "name: ci\non: [push]\njobs:\n  unit:\n    runs-on: ubuntu-latest\n    steps:\n"
+                "      - uses: actions/checkout@v4\n"
+                "      - run: ./gradlew :app:testDebugUnitTest --tests '*RealTest*'\n")
+    _ensure_owner(base, ".github/workflows/ci.yml", "ci")
+    if not os.path.isdir(os.path.join(base, ".git")):
+        _sp.run(["git", "init", "-q"], cwd=base, capture_output=True)
+        _sp.run(["git", "add", "-A", "-f"], cwd=base, capture_output=True)
+
+
+def _plant_androidtest_entry(base):
+    # 2026-12-13 (R20): G127 بترفض PASS على صفر ملف («صفر استيراد» على صفر ملف مش قياس)،
+    # فالمولّد بيزرع ملف androidTest حقيقي بلا أي استيراد سطح مكتب، والكاناري بيزرع واحد
+    # بـ org.jetbrains.skia ⇒ FAIL. القاعدة: اللي كاناريه محتاج بيانات، المولّد بيزرعها.
+    _plant_file(base, "rig/ScreenSmokeTest.kt",
+        "package com.zadmuslim.rig\n\n"
+        "import androidx.test.ext.junit.runners.AndroidJUnit4\n"
+        "import org.junit.Test\n"
+        "import org.junit.runner.RunWith\n\n"
+        "@RunWith(AndroidJUnit4::class)\n"
+        "class ScreenSmokeTest {\n"
+        "    @Test\n"
+        "    fun screensRender() {\n"
+        "        val frames = listOf(\"home\", \"mushaf\")\n"
+        "        check(frames.isNotEmpty())\n"
+        "    }\n"
+        "}\n")
+    _ensure_owner(base, "rig/ScreenSmokeTest.kt", "ui")
+
+
 _build_inner = build
 
 
 def build(base):
     # الشجرة المصنوعة كاملة، وبعدها التثبيت — الترتيب هو اللي بيخلي التثبيت شايف كل الباكات.
     _build_inner(base)
+    _plant_androidtest_entry(base)
+    _plant_top_pack(base)
+    _plant_quran_pages(base)
+    _plant_content_manifest(base)
+    _plant_mushaf_manifest(base)
+    _plant_gen713(base)
+    _plant_screendef_baseline(base)
+    _plant_states_floor(base)
+    _plant_workflows(base)
     _plant_spell_pins(base)
 
 if __name__ == "__main__":

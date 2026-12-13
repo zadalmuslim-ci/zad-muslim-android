@@ -234,8 +234,10 @@ fun SurahMapScreen(surah: Int) {
                             // خط المسار: بيترسم من فوق لتحت مرة واحدة مع أول دخول، ومايتكررش مع التمرير
                             // (الـitem بيتركّب مرة واحدة، والـAnimatable محفوظ بـremember).
                             val rail = remember { Animatable(0f) }
+                            // 2026-12-13: رسم خط المسار حركة دخول — بيبقى فوري لما الحركة مقفولة.
+                            val reduce = MotionSpec.LocalReduceMotion.current
                             LaunchedEffect(Unit) {
-                                rail.animateTo(1f, tween(ZadMotion.ENTER_MS, easing = ZadMotion.EASING))
+                                rail.animateTo(1f, MotionSpec.motionSpec(reduce, tween(ZadMotion.ENTER_MS, easing = ZadMotion.EASING)))
                             }
                             Box(
                                 Modifier

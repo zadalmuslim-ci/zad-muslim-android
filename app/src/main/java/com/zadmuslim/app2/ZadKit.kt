@@ -79,9 +79,11 @@ fun zadTheme(): Themes22.Theme22 = Theme22Material.active()
 @Composable
 fun Modifier.zadEnterD(d: ZadIdentity.Direction, index: Int = 0): Modifier {
     val v = remember(d.id) { Animatable(0f) }
+    // 2026-12-13: حركة الدخول بالاتجاه بتعدّي على سياسة الحركة.
+    val reduce = MotionSpec.LocalReduceMotion.current
     LaunchedEffect(d.id, index) {
         delay((index.coerceIn(0, ZadMotion.MAX_STAGGER_STEPS) * d.staggerMs).toLong())
-        v.animateTo(1f, tween(d.enterMs, easing = ZadMotion.EASING))
+        v.animateTo(1f, MotionSpec.motionSpec(reduce, tween(d.enterMs, easing = ZadMotion.EASING)))
     }
     val p = v.value
     return this.graphicsLayer {

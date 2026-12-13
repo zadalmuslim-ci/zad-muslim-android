@@ -68,9 +68,11 @@ fun PrayerTrackChips(
         ) {
             // السهم بيتقلب في RTL: «افتح التفاصيل» بيشاور ناحية نهاية السطر.
             val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+            // 2026-12-13: الزر ده أيقونة بس — كان `contentDescription = null` وبلا نص ظاهر،
+            // فقارئ الشاشة كان بيقول «زر» من غير اسم. الوصف بقى على الأيقونة نفسها.
             Icon(
                 ZadVectors.of(VIcon.CHEVRON),
-                null,
+                "افتح تفاصيل الأسبوع",
                 Modifier.size(SkinC.S.inlineIcon).graphicsLayer { scaleX = if (rtl) -1f else 1f },
                 tint = p.inkSoft,
             )

@@ -198,6 +198,11 @@ class ButtonSweepRobolectricTest {
         // دقيقة. اللي بيتقصّ **بيتعدّ ويتطبع**، مش بيتشال بصمت.
         val maxPerScreen = (System.getProperty("sweep.max")?.toIntOrNull() ?: 40).coerceAtLeast(1)
         var trimmed = 0
+        // ميزانية وقت: الشِرد في الـCI مسقوف ١٨ دقيقة **لكل الكلاسات**، و٢٨٠ شاشة × لحد ٤٠ ضغطة
+        // ممكن ياكلوها كلها. لو الميزانية خلصت بنوقف ونعلن `truncated` ونفشل — «قياس ناقص» مش «صفر ميت».
+        val budgetMs = (System.getProperty("sweep.budgetMin")?.toIntOrNull() ?: 8) * 60_000L
+        val startedAt = System.currentTimeMillis()
+        var truncated = false
 
         val rows = ArrayList<String>()
         rows.add("screen,index,label,outcome")
@@ -210,6 +215,7 @@ class ButtonSweepRobolectricTest {
         val deadList = ArrayList<String>()
 
         for (def in screens) {
+            if (System.currentTimeMillis() - startedAt > budgetMs) { truncated = true; break }
             gen.intValue = gen.intValue + 1
             current.value = def
             Nav.target = null
@@ -265,9 +271,15 @@ class ButtonSweepRobolectricTest {
         csv.writeText(rows.joinToString("\n") + "\n")
         println("ZAD_BUTTONS_JVM screens=" + screens.size + " clicks=" + clicks + " changed=" + changed +
             " dead=" + dead + " guarded=" + guarded + " unstable=" + unstableRows + " textless=" + textless.size +
-            " trimmed=" + trimmed + " cap=" + maxPerScreen)
+            " trimmed=" + trimmed + " cap=" + maxPerScreen + " truncated=" + truncated +
+            " elapsedMs=" + (System.currentTimeMillis() - startedAt))
         if (deadList.isNotEmpty()) println("ZAD_DEAD_BUTTONS=" + deadList.joinToString(" | "))
 
+        assertTrue(
+            "القياس ناقص: الميزانية " + budgetMs / 60_000 + " دقيقة خلصت قبل آخر شاشة " +
+                "(screens=" + screens.size + " trimmed=" + trimmed + ") — " +
+                "ارفع sweep.budgetMin أو قسّم بـ-Dsweep.ids. الرقم الجزئي مش رقم.",
+            !truncated)
         assertTrue("شاشات بلا أي نص ظاهر: " + textless, textless.isEmpty())
         assertTrue("الهارنس ما ضغطش ولا زرار (screens=" + screens.size + ")", clicks > 0)
         assertTrue("أزرار ميتة (مفيش أي أثر للضغط): " + deadList, deadList.isEmpty())

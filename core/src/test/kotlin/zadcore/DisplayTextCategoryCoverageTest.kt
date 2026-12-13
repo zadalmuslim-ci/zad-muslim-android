@@ -15,9 +15,25 @@ import java.io.File
  */
 class DisplayTextCategoryCoverageTest {
 
+    /**
+     * 2026-12-13 (طلب main، إصلاح ٢ — الجذري): المسار النسبي بيتحل من **مجلد العمل**، والـtest task
+     * بيشتغل من `core/` (أو من `app/` في جوب تاني) ⇒ `app/src/main/assets` بيتحل لمكان مش موجود،
+     * والتست كان بيسقط على «الكتالوج مش موجود» مش على عيب حقيقي. بدل ما نعتمد على حقن خاصية
+     * (اللي بتتنسى في أي جوب جديد)، بنطلع من CWD لحد جذر الريبو اللي فيه الكتالوج. الخاصية لو
+     * اتحقنت بتفضل الأولوية — الجوبات القديمة ماتتغيّرش.
+     */
     private fun catalogue(): File {
-        val assets = File(System.getProperty("zad.assets") ?: "app/src/main/assets")
-        return File(assets, "oi_books.json")
+        val declared = System.getProperty("zad.assets")?.let { File(it) }
+        if (declared != null && File(declared, "oi_books.json").isFile) {
+            return File(declared, "oi_books.json")
+        }
+        var dir: File? = File(".").absoluteFile
+        while (dir != null) {
+            val candidate = File(dir, "app/src/main/assets/oi_books.json")
+            if (candidate.isFile) return candidate
+            dir = dir.parentFile
+        }
+        return File("app/src/main/assets/oi_books.json")
     }
 
     /** فئات الكتالوج المميّزة — من الملف نفسه، مش من قائمة مكتوبة هنا. */
