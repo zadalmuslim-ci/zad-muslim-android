@@ -59,9 +59,11 @@ def check(root=HERE):
     if gone:
         fails.append('C5 خط الأساس فيه مفاتيح اتشالت (%d) — قلّص الخط بالمولّد: %s'
                      % (len(gone), ', '.join(gone[:4])))
-    stat = ('صفوف=%d · ظاهرة=%d · أغلفة=%d · مفاتيح مباشرة=%d · خط الأساس=%d · أزواج غلاف=%d/%d'
+    all_cover = collections.Counter((x.get('cat'), x.get('name')) for x in books)
+    all_pairs = sum(1 for v in all_cover.values() if v > 1)
+    stat = ('صفوف=%d · ظاهرة=%d · أغلفة=%d · مفاتيح مباشرة=%d · خط الأساس=%d · أزواج غلاف ظاهرة=%d/%d · أزواج غلاف بكل الصفوف=%d'
             % (len(books), len(vis), len(g), sum(1 for k in keys if DER.match(k)), len(base_keys),
-               len(pairs), len(base_covers)))
+               len(pairs), len(base_covers), all_pairs))
     if fails:
         return 1, 'FAIL · ' + stat + ' · ' + ' · '.join(fails)
     return 0, 'PASS · ' + stat

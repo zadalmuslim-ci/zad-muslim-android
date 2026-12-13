@@ -54,16 +54,28 @@ def main():
             v = 'NOTE_ONLY'
         else:
             v = 'NONE'
+        # قاعدة المالك (2026-12-14): note أولاً، وبادئة اسم الملف احتياطي، والاختلاف يتسجّل مش يتخفي.
+        if yn and yf and yn.lstrip('0') == yf.lstrip('0'):
+            used, src = yn, 'note=file'
+        elif yn:
+            used, src = yn, 'note'
+        elif yf:
+            used, src = yf, 'file'
+        else:
+            used, src = '', 'none'
         rows.append(dict(key=x['key'], name=x.get('name', ''), cat=x.get('cat', ''),
-                         year_file=yf, year_note=yn, verdict=v))
+                         year_file=yf, year_note=yn, year_used=used, year_source=src, verdict=v))
     out = os.path.join(HERE, 'tools', 'CATALOGUE_YEARS.tsv')
     with open(out, 'w', encoding='utf-8') as f:
-        f.write('key\tcat\tname\tyear_file\tyear_note\tverdict\n')
+        f.write('key\tcat\tname\tyear_used\tyear_source\tyear_file\tyear_note\tverdict\n')
         for r in rows:
-            f.write('%s\t%s\t%s\t%s\t%s\t%s\n' % (r['key'], r['cat'], r['name'], r['year_file'], r['year_note'], r['verdict']))
+            f.write('%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' % (r['key'], r['cat'], r['name'], r['year_used'],
+                                                              r['year_source'], r['year_file'], r['year_note'], r['verdict']))
     c = collections.Counter(r['verdict'] for r in rows)
     have = len(rows) - c['NONE']
     print('كتبت %s · صفوف=%d · بسنة=%d · بلا سنة=%d' % (out, len(rows), have, c['NONE']))
+    import collections as _c
+    print('  مصدر السنة: ' + ' · '.join('%s=%d' % (k, n) for k, n in _c.Counter(r['year_source'] for r in rows).most_common()))
     for k in ('AGREE', 'DISAGREE', 'FILE_ONLY', 'NOTE_ONLY', 'MULTI_AUTHOR', 'NONE'):
         if c[k]:
             print('  %-12s %d' % (k, c[k]))
