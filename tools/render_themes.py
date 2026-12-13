@@ -2,7 +2,7 @@
 """كل سمة من الكتالوج → صورة 1080×1920 بالتوكنز الحقيقية (HTML+CSS → كروم headless → PNG)،
 ثم قياس التباين **من بكسل الصورة** (pngdiff.read_png): الخلفية = اللون الأغلب، الحبر = أغمق لون
 متكرر (أفتحه في السمات الغامقة)، واللكنة = البكسل المطابق للتوكن بالحرف."""
-import json,os,subprocess,sys,collections
+import json,os,re,subprocess,sys,collections
 ROOT='/tmp/zq'; sys.path.insert(0,ROOT+'/tools')
 import pngdiff
 FONTS={'Noto Naskh Arabic':'file://%s/app/src/main/assets/fonts/NotoNaskhArabicVar.ttf'%ROOT,
@@ -11,6 +11,19 @@ FONTS={'Noto Naskh Arabic':'file://%s/app/src/main/assets/fonts/NotoNaskhArabicV
        'Readex Pro':'file://%s/app/src/main/assets/fonts/ReadexProVar.ttf'%ROOT}
 OUT='/tmp/an/th'; os.makedirs(OUT,exist_ok=True)
 spec=json.load(open(ROOT+'/spec/themes_41.json',encoding='utf-8'))
+
+
+NUMFONT="file:///usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf"
+def isolate_nums(h):
+    """يلفّ كل سلسلة أرقام عربية-هندية في <bdi class="n">: عزل ثنائي الاتجاه + خط واحد لكل السمات،
+    فالوقت والأرقام يتقروا بنفس الشكل ونفس الترتيب في أي سمة."""
+    out=[]; i=0
+    for part in re.split(r'(<[^>]*>)', h):
+        if part.startswith('<'):
+            out.append(part); continue
+        out.append(re.sub(r'[\u0660-\u0669]+(?:[.:\u066B][\u0660-\u0669]+)*',
+                          lambda m: '<bdi class="n">%s</bdi>'%m.group(0), part))
+    return ''.join(out)
 
 def btn(shape,acc):
     m={'outline':'background:transparent;border:3px solid %s;color:%s;border-radius:999px'%(acc,acc),
@@ -73,6 +86,8 @@ def page(t):
     else: pad='padding:40px 44px 340px'
     return '''<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><style>
 @font-face{font-family:'TF';src:url('%s');}
+@font-face{font-family:'NUM';src:url('%s');}
+.n{font-family:'NUM',sans-serif;unicode-bidi:isolate;direction:ltr}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:1080px;height:1920px;overflow:hidden}
 body{background:linear-gradient(180deg,%s 0%%,%s 100%%);color:%s;font-family:'TF',sans-serif}
@@ -81,9 +96,11 @@ body{background:linear-gradient(180deg,%s 0%%,%s 100%%);color:%s;font-family:'TF
 .brand{font-size:62px;font-weight:700}.chip{font-size:30px;padding:16px 34px}
 .hero{border:1px solid rgba(0,0,0,.05);padding:40px 40px 36px;flex:0 0 auto}
 .hn{font-size:36px;opacity:.85}.ht{font-size:110px;font-weight:700;line-height:1.05}.hsub{font-size:28px;opacity:.75;margin-top:10px}
-.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;flex:1 1 0;min-height:0}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;flex:0 0 auto}
 .tile{border:1px solid rgba(0,0,0,.05);padding:32px 28px;display:flex;flex-direction:column;justify-content:center}
-.strip .tile{min-height:0;padding:24px 16px}
+.strip .tile{min-height:190px;padding:22px 14px}
+.strip .tv{font-size:72px;margin-top:10px}
+.strip .tn{font-size:30px}
 .bento{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:20px;flex:1 1 0;min-height:0}
 .bento .tile.wide{grid-column:span 2}
 .bento .tile:first-child{grid-column:span 2;min-height:0}
@@ -93,7 +110,7 @@ body{background:linear-gradient(180deg,%s 0%%,%s 100%%);color:%s;font-family:'TF
 .grid23{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:1fr;gap:22px;flex:1 1 0;min-height:0}
 .grid23 .tile{min-height:0}
 .tn{font-size:34px;font-weight:600}.tv{font-size:60px;font-weight:700;margin-top:16px}
-.ayah{border:1px solid rgba(0,0,0,.05);flex:0 1 auto;overflow:hidden;padding:30px 34px;border-right:8px solid %s;flex:0 0 auto}
+.ayah{border:1px solid rgba(0,0,0,.05);flex:1 1 auto;overflow:hidden;padding:30px 34px;display:flex;flex-direction:column;justify-content:center;border-right:8px solid %s;flex:0 0 auto}
 .an{font-size:28px;opacity:.7}.at{font-size:44px;font-weight:600;line-height:1.6;margin-top:10px}
 .acts{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;flex:0 0 auto}
 .act{font-size:27px;text-align:center;padding:20px 6px}
@@ -105,7 +122,7 @@ body{background:linear-gradient(180deg,%s 0%%,%s 100%%);color:%s;font-family:'TF
 .nav.pillwrap{background:transparent;padding:0 0 46px}
 .pillIn{display:grid;grid-template-columns:repeat(4,1fr);width:880px;margin:0 auto;border-radius:999px;padding:28px 0;text-align:center;font-size:36px;box-shadow:0 10px 34px rgba(0,0,0,.18)}
 </style></head><body><div class="frame">%s%s%s%s</div>%s</body></html>'''%(
-        src,t['bgTop'],t['bgBottom'],t['text'],pad,t['accent'],tabs,top,content(t,ccss),acts,body_nav)
+        src,NUMFONT,t['bgTop'],t['bgBottom'],t['text'],pad,t['accent'],tabs,top,isolate_nums(content(t,ccss)),isolate_nums(acts),body_nav)
 
 def render(rows,tag=''):
     out=[]
