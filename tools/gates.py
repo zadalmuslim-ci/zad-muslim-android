@@ -9080,6 +9080,55 @@ CANARY["G193"] = ("__files__", [
      "    fun search(q: String, limit: Int = 40): Any? = null\n}\n"),
 ])
 
+
+# ================= G194: كل بصمة في Integrity.kt تطابق بايتات الملف على القرص =================
+# 2026-12-13 (مقاس على الـAPK المسلَّم): ١٤ بصمة من ٦٦٥ كانت قديمة بعد ما حزمة الإملاء عدّلت ١٤ ملف
+# `.lzma`، ورسالة التطبيق كانت بتقول «١ ملف مش مطابق». `G44` بتفحص ملفين بس، و`sync_pins.py --check`
+# بيقارن الكل **في خطوة CI** — بس مش بوابة مسجَّلة. دي البوابة.
+INTEGRITY_REL = "app/src/main/java/com/zadmuslim/app2/Integrity.kt"
+
+
+def G194(root):
+    import hashlib as _h, re as _re
+    ip = os.path.join(root, INTEGRITY_REL)
+    if not os.path.isfile(ip):
+        return _fixture_absent(INTEGRITY_REL + " مش موجود")
+    t = rd(ip)
+    total = ok = 0
+    bad = []
+    for blk in ("FILES", "VOL_FILES", "HADITH_FILES"):
+        m = _re.search(blk + r'[^=]*=\s*mapOf\((.*?)\n\s*\)', t, _re.S)
+        if not m:
+            continue
+        for rel, sha, size in _re.findall(
+                r'"([^"]+)"\s+to\s+Pair\(\s*"([0-9a-f]{64})"\s*,\s*(\d+)L?\s*\)', m.group(1)):
+            total += 1
+            fp = os.path.join(root, "app/src/main/assets", rel)
+            if not os.path.isfile(fp):
+                bad.append(rel + " (مش موجود)")
+                continue
+            d = open(fp, "rb").read()
+            if _h.sha256(d).hexdigest() == sha and len(d) == int(size):
+                ok += 1
+            else:
+                bad.append(rel + " (%+d بايت)" % (len(d) - int(size)))
+    if total == 0:
+        return _fixture_absent("مفيش بصمات Integrity.kt في الشجرة المصنوعة")
+    if bad:
+        return False, ("%d بصمة مش مطابقة من %d: %s" % (len(bad), total, " · ".join(bad[:5])))
+    return True, "بصمات=%d كلها مطابقة (sha256 + الحجم)" % total
+
+
+GATES.append(("G194", "كل بصمة في Integrity.kt تطابق بايتات الملف على القرص", G194))
+# كاناري: ملف أصل + بصمة قديمة له ⇒ لازم تفشل. (وهو نفس عيب الـ١٤ المقيس.)
+CANARY["G194"] = ("__files__", [
+    ("app/src/main/assets/basmala.txt", "بسم الله\n"),
+    (INTEGRITY_REL, 'object Integrity {\n    val FILES: Map<String, Pair<String, Long>> = mapOf(\n'
+                    '        "basmala.txt" to Pair("' + ("0" * 64) + '", 9L),\n    )\n'
+                    '    val VOL_FILES: Map<String, Pair<String, Long>> = mapOf(\n    )\n'
+                    '    val HADITH_FILES: Map<String, Pair<String, Long>> = mapOf(\n    )\n}\n'),
+])
+
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):
