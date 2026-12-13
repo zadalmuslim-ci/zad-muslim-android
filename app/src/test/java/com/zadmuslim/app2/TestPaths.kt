@@ -49,6 +49,21 @@ object TestPaths {
 
     fun refOrNull(rel: String): File? = runCatching { ref(rel) }.getOrNull()
 
+    /**
+     * 2026-12-13 (طلب main): المسار اللي البوابة بتقراه كان مكتوب في مكانين مختلفين —
+     * `screens/render/coverage.tsv` في سطر ٨٩ و`screens/coverage.tsv` في سطر ١٩٦ من
+     * `VisualCoverageTest`، والبوابة بتدوّر في `app/build/test-out/screens/render/`.
+     * فملف واحد كان بيتكتب في مكان البوابة مش شايفاه. المسار بقى معرّف هنا مرة واحدة،
+     * ونفس القيمة في `tools/gates.py` (`RENDER_DIR`).
+     */
+    const val RENDER = "screens/render"
+
+    /** صورة/ملف جوّه مجلد الرسم اللي البوابة بتقراه. */
+    fun render(name: String): File = out(RENDER + "/" + name)
+
+    /** ملف التغطية — مكان واحد، يستخدمه الكاتب والبوابة. */
+    fun coverage(): File = render("coverage.tsv")
+
     /** Where a test writes evidence. Never the source tree, never a fixed machine path. */
     fun out(rel: String): File {
         val root = System.getProperty("zad.out")?.let { File(it) } ?: File("build/test-out")

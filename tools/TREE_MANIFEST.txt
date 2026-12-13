@@ -5,7 +5,7 @@ e7e8a9040067e1afff55e3be5e47ef25f3436f64d183b61e02e996347c57e42a  ./.github/work
 d2c8686a611701090efa541b16f4fdffdb26bea68bdf87b9d148d9ed30aea3f6  ./.github/workflows/deliver.yml
 7a6636caa1b61f35db605ff485db2a6700fd12c34770091a09a6dd642520780f  ./.github/workflows/emulator-matrix.yml
 5a085e45f90296cec7fc58959bc065d852ab358db3d818f6c21b02dc19df3b8c  ./.github/workflows/emulator.yml
-f06aec04d8a901ef43b319c13539585b723d3adca2528c68f5d92574f1c3f827  ./.github/workflows/gates.yml
+a38008cd2d69e7ca4fe32ede875d0dfee96f8d4d93f6d5136b272ab927747dde  ./.github/workflows/gates.yml
 cd61cf53d7228f64e59a0b3e370638530b90b9d8c414bdb508b55a19fb5a130c  ./.github/workflows/measures.yml
 1e85f1eabb954e668a5125f6cabe0fc3f3ec5777402f1974c531a54b69b40db7  ./.github/workflows/motion.yml
 4df58fe9f2972c67f21a01ba20ba1abf47c51bd8e67eaf72fe426eae2723e19a  ./.github/workflows/mushaf-pack.yml
@@ -1869,7 +1869,7 @@ f070cd401f7cc1dfc0960447fb00c73f0bf7994b97ffc1d322ea72dd3615c7e5  ./app/src/test
 312ea6d129da6786c557806424aa069901944565a9c7b5cae050541674051b5c  ./app/src/test/java/com/zadmuslim/app2/TamperPolicyTest.kt
 794f81bdd574896ab0b22f554288e881fc9d3914116fe571c5184b6a51b69feb  ./app/src/test/java/com/zadmuslim/app2/TemplatesEmptyStateTest.kt
 b464093c10b809c20d2cc7b4662cfe2f2c1deb14707e7c9c14cded7f62b0f265  ./app/src/test/java/com/zadmuslim/app2/TestPacks.kt
-aa4f069058f474ab7597675472216570dbe8c5e72a431c153ffe50e1078e337d  ./app/src/test/java/com/zadmuslim/app2/TestPaths.kt
+70e2747d6d480a374f70c73c926bbcb1f80bf1f96a31a56d1a91d43427397ab4  ./app/src/test/java/com/zadmuslim/app2/TestPaths.kt
 0135ea9d5c9ae91b0d849a96ebbadcf7644db97013e2120f0a45adb45b340dde  ./app/src/test/java/com/zadmuslim/app2/ThemeCatalogueTest.kt
 ef96174f6ac6fc1812b02b168052d8d5eabb0efcdf313d58ad90162195e6ebc8  ./app/src/test/java/com/zadmuslim/app2/Themes22ScreenTest.kt
 231dd7dd7ebda3e934db231bc279d972bdfa66134f23bb39825495d44a10eb81  ./app/src/test/java/com/zadmuslim/app2/Themes22Test.kt
@@ -1894,7 +1894,7 @@ fba123e8df7b1ea7a1152a7673191b76b62f1e66b6ffe68544320de7ddb1c61f  ./app/src/test
 0698df538e98324cfeb39dcdb920b18849894620a616237a4c28634aae66bd48  ./app/src/test/java/com/zadmuslim/app2/UserDataReadPathTest.kt
 a3fc5591fbf31d4a6a5e0f697719225d17ffa8dc4b025778e67e5bc4faea146f  ./app/src/test/java/com/zadmuslim/app2/UserDataTest.kt
 c652d88a446c3db2fb883096fb3caf3ebb14410724796626d7aaceafd0dcde8b  ./app/src/test/java/com/zadmuslim/app2/V2WiringTest.kt
-ca24882fa497b37d3cc5d04bca7dec9dcc1c3bfa6c9543bdbf6bd9e215b0068b  ./app/src/test/java/com/zadmuslim/app2/VisualCoverageTest.kt
+30908bd69752a54c3ccdeeb7654eda26a8e55c6e136f7816096425615b05eeb6  ./app/src/test/java/com/zadmuslim/app2/VisualCoverageTest.kt
 d2c4f1f9b8300b18d417fcc187bd434c22062cd8c7e6b7f42c1d293a8e217c85  ./app/src/test/java/com/zadmuslim/app2/VolIntegrityCheckTest.kt
 4628de04d4077216d61d42dd1bd8ac849f85fe44cf42f988e0cc16c898679324  ./app/src/test/java/com/zadmuslim/app2/VolIntegrityTest.kt
 340cef20edc0d2c6a79368d3bd7565cddb0e3ec59f1b55f4305b7215e3cb6a4f  ./app/src/test/java/com/zadmuslim/app2/VolIntegrityWiringTest.kt
@@ -2200,7 +2200,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-c3b130d6f81243cde717ecd020596b5701ad7373ccd9ea7962efa43d11bcca8d  ./docs/NUMBERS.md
+93c1af67f2b50831706d7217a83f95da5ece199a2c9a80bd89d73381becf4f7b  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 822e5f51d3a2e53e85ca30e806442ad01e6103d678038a0e78d2328b5dd7b6b5  ./docs/SEARCH.md

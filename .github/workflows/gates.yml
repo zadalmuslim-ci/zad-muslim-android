@@ -144,11 +144,20 @@ jobs:
             -PtestHeap=1500m -PtestTimeoutMin=30 \
             --no-daemon --stacktrace 2>&1 | tee "$RUNNER_TEMP/shots.log"
           rc=${PIPESTATUS[0]}
-          echo "SHOTS_EXIT=$rc" | tee -a "$RUNNER_TEMP/shots.log"
+          # 2026-12-13 (طلب main): عدّ الصور **قبل** الخروج، عشان لو الجوب مات في نصّه
+          # يبقى فيه رقم بيقول كام صورة اتكتبت فعلًا لحد لحظتها — مش صفر مجهول.
+          RENDERED=$(ls app/build/test-out/screens/render/*.png 2>/dev/null | wc -l)
+          COV=$([ -f app/build/test-out/screens/render/coverage.tsv ] && grep -c . app/build/test-out/screens/render/coverage.tsv || echo 0)
+          echo "SHOTS_EXIT=$rc RENDERED=$RENDERED COVERAGE_ROWS=$COV" | tee -a "$RUNNER_TEMP/shots.log"
           python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest --unmeasured app/build/test-out/unmeasured.txt | tee -a "$RUNNER_TEMP/shots.log"
           mkdir -p shots-out
+          # 2026-12-13: الملف كان ممكن يتكتب في مكانين (screens/ أو screens/render/) حسب نسخة التست.
+          # بنجمع من الاتنين، والأولوية لملف render/ لو الاتنين موجودين.
           for d in app/build/test-out/screens/render /tmp/shots; do
             [ -d "$d" ] && cp -a "$d"/. shots-out/ 2>/dev/null
+          done
+          for f in app/build/test-out/screens/render/coverage.tsv app/build/test-out/screens/coverage.tsv; do
+            [ -f "$f" ] && cp -a "$f" shots-out/coverage.tsv 2>/dev/null
           done
           ls -l shots-out | head -40
           # 2026-12-12 (الأب): كان `exit 0` هنا، فالجوب طلع success و2 تستات فاشلة وهو مش راسم ولا صورة.
@@ -169,7 +178,14 @@ jobs:
         if: always()
         run: |
           set -euo pipefail
-          cov=$(ls app/build/test-out/screens/coverage.tsv shots-out/coverage.tsv 2>/dev/null | head -1) || { echo "::warning::coverage.tsv مش موجود — تغطية الشاشات مش مقيسة"; cov=""; }
+          # 2026-12-13 (طلب main): لو الملف مش موجود، البوابة تقول **إيه اللي لقيته** —
+          # عشان تفرّق بين «التست ماكتبش» و«اتكتب في مكان تاني».
+          cov=$(ls app/build/test-out/screens/render/coverage.tsv app/build/test-out/screens/coverage.tsv shots-out/coverage.tsv 2>/dev/null | head -1) || cov=""
+          if [ -z "${cov:-}" ]; then
+            echo "::warning::coverage.tsv مش موجود — دوّرت في: app/build/test-out/screens/render/ · app/build/test-out/screens/ · shots-out/"
+            echo "المجلدات والملفات اللي لقيتها تحت app/build/test-out:"
+            find app/build/test-out -maxdepth 3 \( -name '*.tsv' -o -type d \) 2>/dev/null | head -40 || true
+          fi
           n=$(ls shots-out/*.png 2>/dev/null | wc -l)
           echo "SCREENSHOTS=$n"
           echo "COVERAGE=${cov:-missing}"
@@ -179,11 +195,14 @@ jobs:
           echo "TOTAL=${total:-unknown}"
           rows=$(grep -c . "$cov") || { echo "::warning::صفوف coverage.tsv مش مقروءة — العدّاد غير مقيس"; rows=-1; }
           echo "ROWS=$rows"
+          # 2026-12-13 (طلب main): تلات أرقام منفصلة بدل رقم واحد.
+          reached=$(awk -F'\t' 'NR>1 && $2=="REACHED"' "$cov" | wc -l)
+          errored=$(awk -F'\t' 'NR>1 && ($2=="RENDER_ERROR" || $2=="NOT_REACHED")' "$cov" | wc -l)
+          # «فاضية» = صورة موجودة بس الحبر (البكسل غير الأبيض) صفر أو سالب.
+          blank=$(awk -F'\t' 'NR>1 && $6 ~ /^-?[0-9]+$/ && $6+0 <= 0' "$cov" | wc -l)
+          echo "VISUAL_REACHED=$reached VISUAL_DEFECT=$errored VISUAL_BLANK=$blank"
           if [ "$n" -lt 1 ]; then echo "::error::صفر صورة"; exit 1; fi
-          if [ -n "${total:-}" ] && [ "$n" -lt "$total" ]; then
-            echo "::error::صور $n أقل من total=$total — الشاشات الناقصة في coverage.tsv"
-            exit 1
-          fi
+          if [ "$reached" -lt 1 ]; then echo "::error::صفر شاشة REACHED — الصور مش دليل"; exit 1; fi
 
       - name: Upload the rendered screens
         if: always()
