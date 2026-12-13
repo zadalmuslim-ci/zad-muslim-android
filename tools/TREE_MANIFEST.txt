@@ -1679,7 +1679,7 @@ ec5135cd31b1804653c15531721d8546f4398d6002d504bb1267b1740fbc0566  ./app/src/test
 96cb119a0c646ab149ff346be06238dd710dbe7c1f3985fd96151c3d8fe246b1  ./app/src/test/java/com/zadmuslim/app2/DesignSpecTest.kt
 bb12641fce9d1becb8f419445d8be64b9dbe2a5105991b6ca5b4d2e4903617bc  ./app/src/test/java/com/zadmuslim/app2/DesignV2Test.kt
 3c7fa0abac33a0c8d4207f402f38f53cb3079a5d51334ee8e2568a4b5c6d7cea  ./app/src/test/java/com/zadmuslim/app2/DirectBooksResolvableTest.kt
-3bec215ddf8a1508966339b7b9fcd1fd28163fe329b626c8b0ab1690757f0e1b  ./app/src/test/java/com/zadmuslim/app2/DirectionShotsTest.kt
+42a2af17fc2cbb78d6f9e3a8cea497146e070546f0a1ede31f5ff4b7994b464e  ./app/src/test/java/com/zadmuslim/app2/DirectionShotsTest.kt
 d487f1279b8682b1338310c1de551e1b9edeb393d0b3fcaaf8733a4fd5dc5914  ./app/src/test/java/com/zadmuslim/app2/DisplayMarkerTest.kt
 51c27f355e2930d7e45d94e3b844d872e9ceb248975d4f1e9d9d1d588d98cec1  ./app/src/test/java/com/zadmuslim/app2/DisplayModesTest.kt
 23f1d18e960f195cd3fd9faefa3f197254177abaa14bb79b814776323d65a572  ./app/src/test/java/com/zadmuslim/app2/DrawableDecodeProbeTest.kt
