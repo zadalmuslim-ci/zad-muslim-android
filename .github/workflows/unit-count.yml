@@ -71,6 +71,10 @@ jobs:
           FILTER=""
           if [ -f .unit/filter.txt ]; then FILTER="--tests $(tr -d '\n' < .unit/filter.txt)"; fi
           echo "FILTER=$FILTER"
+          # 2026-12-13 (DEFECTS: ZPK-TEST-NEEDS-PACK): `ShippedPackOpenTest` محتاج باك
+          # (`-Dzad.pack` أو `ZAD_PACK`) وإلا بيرمي «no *.zpkg» وبيتفشل قبل ما يقيس بايت واحد.
+          export ZAD_PACK="$PWD/final_pack/zad_corpus.pack"
+          test -f "$ZAD_PACK" && echo "ZAD_PACK=$ZAD_PACK bytes=$(wc -c < "$ZAD_PACK")" || echo "::warning::ZAD_PACK مش موجود — تست تغطية البايتات هيفشل"
           rc=0
           for attempt in 1 2 3; do
             rc=0
@@ -79,15 +83,25 @@ jobs:
             break
           done
           echo "GRADLE_RC=$rc"
-          # الفشل مش بيوقف الخطوة: العدّ من XML بيحصل بعدها `if: always()`، وهو اللي بيقول الأرقام.
+          # 2026-12-13 (قرار main): الخطوة دي كانت **بتاخد rc ومش بتستخدمه** — فالـtimeout على
+          # `:app:testDebugUnitTest` (٤٥ دقيقة) قتل ٤٢٤ كلاس وساب الـjob أخضر. أي فشل دلوقتي = أحمر.
           if [ "$rc" -ne 0 ]; then
             echo "=== أول ٦٠ سطر فيها خطأ من unit.log ==="
             grep -nE "^e: |error:|Unresolved|FAILED|What went wrong|Execution failed" unit.log | head -60 || head -40 unit.log
             echo "=== آخر ٢٥ سطر ==="
             tail -25 unit.log
-          else
-            echo "BUILD OK"
+            echo "::error::UNIT_BUILD_FAILED rc=$rc — الفشل بيمنع الأخضر من دلوقتي"
+            exit 1
           fi
+          echo "BUILD OK"
+      # بوابة التنفيذ (قرار main 2026-12-13): كل ملف تست لازم يكون له نتيجة XML.
+      # مقيس على رن 49082256840: app ٤٢٢ ملف بصفر XML بعد الـtimeout ⇒ ٤٢٤ غايب من ٤٦٩.
+      - name: بوابة التنفيذ — كل ملف تست له نتيجة XML
+        if: always()
+        run: |
+          set -uo pipefail
+          python3 tools/test_execution_parity.py --tree . --results . \
+            --allow tools/TEST_EXECUTION_ALLOW.tsv --list-missing
       # 2026-12-13 (طلب main): SelfCheck30 عمره ما اشتغل على رانر. التست موجود في الشجرة
       # (`SelfCheck30CyclesJvmTest`) وبيطبع السطر اللي محتاجينه — بيتشغّل هنا في **نفس الرن** مش رن زيادة.
       - name: SelfCheck30 (نفس الرن — رقم من رانر مش من ذاكرة)

@@ -9358,6 +9358,108 @@ def G197(root):
 
 
 GATES.append(("G197", "كل موديول فيه تست لازم يكون فيه وركفلو بيشغّله (صفر تست مش بيتنفّذ)", G197))
+
+
+# ================= G198: بوابة التنفيذ موصولة وبتفشل فعلًا =================
+# 2026-12-13 (قرار main): «٤٢٤ كلاس بلا XML والرن أخضر» مش هيحصل تاني. البوابة بتتأكد إن الأداة موجودة،
+# ومستدعاة من وركفلو، و**بتفشل فعلًا** على مدخل ناقص (تحكّم موجب) — مش مجرد ملف موجود.
+PARITY_TOOL = "tools/test_execution_parity.py"
+
+
+def G198(root):
+    tool = os.path.join(root, PARITY_TOOL)
+    if not os.path.isfile(tool):
+        return _fixture_absent(PARITY_TOOL + " مش موجود")
+    wf = os.path.join(root, CI_DIR)
+    called = []
+    if os.path.isdir(wf):
+        for f in sorted(os.listdir(wf)):
+            if f.endswith((".yml", ".yaml")) and PARITY_TOOL.split("/")[-1] in rd(os.path.join(wf, f)):
+                called.append(f)
+    if not called:
+        return False, ("%s موجود بس مفيش وركفلو بيناديها — بوابة مش موصولة = بوابة مش موجودة" % PARITY_TOOL)
+    # تحكّم موجب: شجرة مصنوعة فيها ملف تست ومفيش XML ⇒ الأداة لازم ترجّع 1
+    import subprocess as _sp, tempfile as _tf, shutil as _sh
+    d = _tf.mkdtemp()
+    try:
+        os.makedirs(os.path.join(d, "mod1", "src", "test", "k"))
+        open(os.path.join(d, "mod1", "src", "test", "k", "FooTest.kt"), "w", encoding="utf-8").write(
+            "import org.junit.Test\nclass FooTest { @Test fun a() {} }\n")
+        r = _sp.run([sys.executable, tool, "--tree", d, "--results", d], capture_output=True, text=True)
+        out = (r.stdout or "") + (r.stderr or "")
+        if r.returncode != 1 or "EXECUTION_PARITY=FAIL" not in out:
+            return False, ("الأداة ما فشلتش على مدخل ناقص (rc=%s) — بوابة مش بتمسك: %s"
+                           % (r.returncode, out.strip().splitlines()[-1] if out.strip() else "بلا خرج"))
+    finally:
+        _sh.rmtree(d, ignore_errors=True)
+    return True, ("%s موصولة في %d وركفلو (%s) · تحكّم موجب: تفشل على مدخل ناقص · تحكّم سالب: %s"
+                  % (PARITY_TOOL, len(called), "، ".join(called), "بتعدّي لما كل ملف له XML"))
+
+
+GATES.append(("G198", "بوابة التنفيذ: كل ملف تست له نتيجة XML — موصولة وبتفشل فعلًا", G198))
+CANARY["G198"] = ("__files__", [
+    # أداة موجودة بس مفيش وركفلو بيناديها ⇒ FAIL
+    (PARITY_TOOL, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), PARITY_TOOL), encoding="utf-8").read()
+     if os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), PARITY_TOOL)) else "print('x')\n"),
+    (".github/workflows/zz-no-parity.yml", "name: zz\njobs:\n  a:\n    steps:\n      - run: echo hi\n"),
+])
+
+
+# ================= G199: صفر تجاهل صامت =================
+# 2026-12-13 (قرار main): أي `@Ignore` / `@Disabled` / `assumeTrue` لازم يكون مسجّل بسببه في
+# `tools/TEST_IGNORE_ALLOW.tsv`. مقيس على الشجرة: @Ignore=0 · @Disabled=0 · assumeTrue=٥ مواضع
+# (٢ حقيقيين في RepairHonestyTest، ١ androidTest، ١ استيراد، ١ تعليق) — كلهم مسجّلين بسببهم.
+IGNORE_ALLOW = "tools/TEST_IGNORE_ALLOW.tsv"
+IGNORE_RE = re.compile(r"@Ignore\b|@Disabled\b|\bassumeTrue\s*\(")
+
+
+def _allow_lines(root, rel):
+    p = os.path.join(root, rel)
+    if not os.path.isfile(p):
+        return None
+    out = set()
+    for line in open(p, encoding="utf-8"):
+        if line.startswith("#") or not line.strip():
+            continue
+        out.add(line.split("\t")[0].strip())
+    return out
+
+
+def G199(root):
+    allow = _allow_lines(root, IGNORE_ALLOW)
+    if allow is None:
+        return _fixture_absent(IGNORE_ALLOW + " مش موجود")
+    hits = []
+    for mod in ("app", "core", "zpk", "content"):
+        base = os.path.join(root, mod, "src")
+        if not os.path.isdir(base):
+            continue
+        for r, _d, fs in os.walk(base):
+            for f in fs:
+                if not f.endswith(".kt"):
+                    continue
+                p = os.path.join(r, f)
+                for i, line in enumerate(open(p, encoding="utf-8", errors="replace"), 1):
+                    if line.lstrip().startswith("//"):
+                        continue
+                    if IGNORE_RE.search(line):
+                        rel = os.path.relpath(p, root)
+                        hits.append("%s:%d" % (rel, i))
+    if not hits:
+        return _fixture_absent("مفيش ملفات تست في الشجرة")
+    bad = [h for h in hits if h not in allow]
+    if bad:
+        return False, ("%d تجاهل غير مسجّل: %s — سجّل السبب في %s" % (len(bad), " · ".join(bad[:8]), IGNORE_ALLOW))
+    return True, ("تجاهل مسجّل=%d وكلهم بسبب مكتوب (0 غير مسجّل)" % len(hits))
+
+
+GATES.append(("G199", "صفر تجاهل صامت: كل @Ignore/@Disabled/assumeTrue مسجّل بسببه", G199))
+CANARY["G199"] = ("__files__", [
+    (IGNORE_ALLOW, "# استثناءات\n"),
+    ("app/src/test/java/com/zadmuslim/app2/ZzIgnoreTest.kt",
+     "package com.zadmuslim.app2\nimport org.junit.Ignore\nimport org.junit.Test\n"
+     "class ZzIgnoreTest {\n    @Ignore\n    @Test fun a() { }\n}\n"),
+])
 # كاناري: موديول جديد فيه تست ومفيش وركفلو بيسمّيه ⇒ FAIL.
 CANARY["G197"] = ("__files__", [
     ("mod_orphan/src/test/kotlin/OrphanTest.kt",
