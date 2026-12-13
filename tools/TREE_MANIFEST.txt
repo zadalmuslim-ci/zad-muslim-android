@@ -1171,7 +1171,7 @@ ced5d1fe9331e30cd142e605fd55829da48cf23dd42f86dac294cfe37ebf00a9  ./app/src/main
 6de4243d3a540c05522b2f2fbe45a555d8cae44e593d4939ffec20ba15c67c1b  ./app/src/main/java/com/zadmuslim/app2/StoryTimelineScreen.kt
 8eca1625b1fdc4fc08b9785173842054bf081dfce843e758f54cbf8ae51d3173  ./app/src/main/java/com/zadmuslim/app2/SurahMap.kt
 81a72a7e27c4ea953d72ca099eab1649db42d6d93f0d37b27d2285c808f6203e  ./app/src/main/java/com/zadmuslim/app2/SurahMapLayout.kt
-8a8a2fe24981bcbacde630adde43e889ce57b30b701160ccded992e2d68a80b0  ./app/src/main/java/com/zadmuslim/app2/SystemFlags.kt
+5647345a66f75e3c1e8e551755d99e722879bad7eecd9ecafc3f2708613c25bf  ./app/src/main/java/com/zadmuslim/app2/SystemFlags.kt
 57e99c0c2d0bea02f83c00df1d44bbc0fc276e86353980850a180dfc6bf7da60  ./app/src/main/java/com/zadmuslim/app2/Tafsir.kt
 0199195ec66638bde7cd550d3c23b307443b39792f05f5f09deba15b299d5556  ./app/src/main/java/com/zadmuslim/app2/TafsirCompareScreen.kt
 1806efb1aafc8b050a8cd7c38f11d8a1599a5d8a6512ef4b81811b443f4e3fc2  ./app/src/main/java/com/zadmuslim/app2/TafsirListScreen.kt
@@ -1197,7 +1197,7 @@ b289798f9d73ab76dfa3696f1b676c5faccfa33f944f5d77eb9bdb4f453e3be9  ./app/src/main
 0fc75b1029d4c474ced92222ffeb971b5ee4a2f6814f691f1cae449af053c495  ./app/src/main/java/com/zadmuslim/app2/UnifiedSearchScreen.kt
 6acc1da4769a15742858736660b4360ede0c5cfdcf26f6e8751e42894d6a77d0  ./app/src/main/java/com/zadmuslim/app2/UserData.kt
 ffc31dc950e28ca8b9985c6d7c91f39a2636321472611081546a451b7daca829  ./app/src/main/java/com/zadmuslim/app2/UserDataDigest.kt
-d05d8b6ec3664dd076243ada34d1df34ceb7f945cd587a998882432f7786034a  ./app/src/main/java/com/zadmuslim/app2/UserDataScreens.kt
+bc9e593d4dc45dda27d0ece38a46a8c946d53c9bd3d5baed9b1cf2ce3575bd0a  ./app/src/main/java/com/zadmuslim/app2/UserDataScreens.kt
 7fa94b5cd73e1fc93cb3a80bac573f4f50bbdce97ccabdd1b1eac319a5a75a13  ./app/src/main/java/com/zadmuslim/app2/V2Bridge.kt
 d499b4bf069215254a804a789d48caf3311d5840a580226d4205675e06fb9851  ./app/src/main/java/com/zadmuslim/app2/VolIntegrity.kt
 828a8ab5a0949b93a9ceabec7ea17895f4a98e6247a1c8c186fc8358bdf68bd9  ./app/src/main/java/com/zadmuslim/app2/WhereAmIScreen.kt

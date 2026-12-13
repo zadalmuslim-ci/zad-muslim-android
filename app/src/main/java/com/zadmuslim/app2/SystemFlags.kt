@@ -89,6 +89,9 @@ object SystemFlags {
         // الإذن بيتطلب لحظة الفتح، ولو مقفول المفتاح بيرجع مقفول والنص بيقول السبب.
         id == "adhkarRem" -> Reminders.set(context, Reminders.ADHKAR, on)
         id == "b12Quiet" -> Reminders.set(context, Reminders.QUIET, on)
+        // النطق لكبار السن: المفتاح بقى بيتقرا فعلًا وبيشغّل محرك النطق، ولو الجهاز بلا محرك
+        // المفتاح بيرجع مقفول والنص بيقول السبب.
+        id == "b12Elder" -> ElderVoice.set(context, on)
         id == BATTERY -> {
             if (on && !batteryExempt(context)) {
                 openBatterySettings(context)

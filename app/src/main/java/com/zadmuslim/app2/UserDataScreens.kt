@@ -107,6 +107,10 @@ private fun TogglesScreen(spec: UDSpec) {
     val flags = remember(spec.id) { mutableStateOf(UserData.flags(spec.id)) }
     val context = androidx.compose.ui.platform.LocalContext.current
     var note by remember(spec.id) { mutableStateOf<String?>(null) }
+    // 2026-12-13: وضع كبار السن — الشاشة بتنطق اسمها لما تتفتح والمفتاح مفتوح (القراءة من المخزن).
+    LaunchedEffect(spec.id, flags.value["تشغيل"]) {
+        if (spec.id == "b12Elder") ElderVoice.speakIfEnabled(context, spec.title)
+    }
     Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("ud_root_${spec.id}")) {
         Text(spec.title, style = MaterialTheme.typography.titleLarge)
         val keys = if (spec.fields.isEmpty()) listOf("تشغيل") else spec.fields
@@ -121,6 +125,13 @@ private fun TogglesScreen(spec: UDSpec) {
                 if (msg != null) { UserData.setFlag(spec.id, k, false); note = msg } else note = null
                 flags.value = UserData.flags(spec.id)
             }, Modifier.testTag("ud_flag_${spec.id}_$k")) { Text((if (on) "✓ " else "✗ ") + k) }
+        }
+        // كبار السن: زرار يسمعهم الشاشة الحالية بصوت عالي — نفس مسار [ElderVoice] اللي المفتاح بيقيسه.
+        if (spec.id == "b12Elder") {
+            ZadTextButton({
+                val st = if (ElderVoice.enabled(context)) "النطق مفتوح" else "النطق مقفول — افتح المفتاح الأول"
+                ElderVoice.speak(context, spec.title + " — " + st)
+            }, Modifier.testTag("ud_speak_${spec.id}")) { Text("اسمع") }
         }
         val n = note
         if (n != null) Text(n, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("ud_note_${spec.id}"))
