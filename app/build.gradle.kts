@@ -628,6 +628,10 @@ tasks.withType<Test>().configureEach {
     // TestPaths needs its two roots forwarded: a property set on the Gradle command line does not reach a forked
     // test JVM by itself, and a test that cannot find its reference must fail loudly rather than read a stale path.
     listOf("zad.ref", "zad.out").forEach { k -> providers.systemProperty(k).orNull?.let { systemProperty(k, it) } }
+    // 2026-12-13: هارنس الزراير بيقرا ميزانيته/سقفه/شاشاته من خصائص نظام، وكانت مش متمرّرة —
+    // فكل تمرير من الـCI كان بيتوه، والافتراضي (٨ دقايق) هو اللي بيحكم.
+    listOf("sweep.budgetMin", "sweep.max", "sweep.ids")
+      .forEach { k -> providers.systemProperty(k).orNull?.let { systemProperty(k, it) } }
     /* 2026-12-13 (طلب main، جذري): القياس الثقيل ميتشغّلش كامل في كل دفع.
        `FuzzTest` بيقرا fuzzCycles/fuzzSeed من خصائص النظام، لكن خاصية على سطر أوامر Gradle
        مش بتوصل لـJVM المتفوّر لوحدها — فكانت دايمًا الافتراضي ١٠٠٠٠ دورة، وده اللي خلّى

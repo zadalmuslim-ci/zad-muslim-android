@@ -490,12 +490,13 @@ jobs:
           export ZAD_CORPUS="$GITHUB_WORKSPACE/final_pack/zad_corpus.pack"
           gradle :app:testDebugUnitTest --tests '*ButtonSweepRobolectricTest*' \
             -PtestTimeoutMin=30 -PtestForks=2 -PtestHeap=1200m -PtestForkEvery=0 -Pzad.embedCorpus=YES --no-daemon --continue \
+            -Dsweep.budgetMin=25 \
             > sweep.log 2>&1 || true
           grep -h "ZAD_BUTTONS_JVM" sweep.log || echo "::warning::التست ما طبعش سطر ZAD_BUTTONS_JVM — العدّادات بتتطبع من الـCSV تحت"
           # 2026-12-13 (قرار محمد): الملف مش موجود = FAIL · موجود وفاضي = FAIL · فيه صفوف = PASS بالعدد.
           # 2026-12-13: الـCSV بيتكتب في `test-out/screens/` والخطوة كانت بتدوّر عليه في `test-out/` —
           # فكانت بتحمر على فحص شغال، وكانت كمان بتشترط PNG وRobolectric مش بيرسم. الاتنين اتشالوا.
-          CSV=$(ls app/build/test-out/screens/buttons_jvm.csv build/test-out/screens/buttons_jvm.csv 2>/dev/null | head -1)
+          CSV=$(ls screens/buttons_jvm.csv app/build/test-out/screens/buttons_jvm.csv app/build/test-out/buttons_jvm.csv build/test-out/buttons_jvm.csv 2>/dev/null | head -1)
           if [ -z "$CSV" ]; then
             echo "::error::buttons_jvm.csv مش موجود — الفحص مشتغلش (FAIL مش SKIP)"
             exit 1
@@ -517,6 +518,7 @@ jobs:
         with:
           name: button-sweep
           path: |
+            screens/
             app/build/test-out/
             sweep.log
           if-no-files-found: warn

@@ -99,6 +99,23 @@ object TestPaths {
     /** ملف التغطية — مكان واحد، يستخدمه الكاتب والبوابة. */
     fun coverage(): File = render("coverage.tsv")
 
+    /**
+     * ملف دليل بيتكتب في **الشجرة المتعقَّبة** مش في `build/`.
+     * 2026-12-13 (قرار main): `build/` في .gitignore، فبوابة بتقرا `build/buttons_jvm.csv` عمرها ما
+     * هتلاقيه (G463 فضلت MISSING). الدليل اللي بوابة بتقيسه لازم يعيش في الشجرة.
+     */
+    fun tracked(rel: String): File {
+        var d: File? = File("").absoluteFile
+        while (d != null) {
+            if (File(d, "settings.gradle.kts").isFile) {
+                val f = File(d, rel); f.parentFile?.mkdirs(); return f
+            }
+            d = d.parentFile
+        }
+        // مش لاقي جذر الشجرة (تشغيل من مكان غريب): منكتبش في مسار عشوائي — نفس المسار القديم.
+        return out(rel)
+    }
+
     /** Where a test writes evidence. Never the source tree, never a fixed machine path. */
     fun out(rel: String): File {
         val root = System.getProperty("zad.out")?.let { File(it) } ?: File("build/test-out")
