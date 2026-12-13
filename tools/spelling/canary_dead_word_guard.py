@@ -6,6 +6,7 @@ in_quran() returned False for every word (quran.js writes alef wasla U+0671 and 
 mangled the set), so it protected nothing while looking like protection. It was removed.
 This canary plants it back and fails.
 """
+# Gate ID: G383 (block G380-G399)
 import os, re, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))

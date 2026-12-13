@@ -10,6 +10,7 @@ not a gate. This one builds a real tree and runs the real tool.
 
 Plant: put the brace check back on `raw` and this canary goes red (audited 0).
 """
+# Gate ID: G381 (block G380-G399)
 import lzma, os, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))

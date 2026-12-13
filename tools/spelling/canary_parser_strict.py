@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """Canary: a truncated model answer must be REJECTED, and the reject must be counted."""
+# Gate ID: G384 (block G380-G399)
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from model_output import Tally, parse_suggestions, Rejected

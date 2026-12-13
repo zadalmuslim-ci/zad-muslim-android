@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 """Canary for the literal Quran gate. Both directions must be planted and both must pass:
 a paragraph carrying a quote is skipped, and a paragraph without one is editable."""
+# Gate ID: G385 (block G380-G399)
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from quran_literal import Gate

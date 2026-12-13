@@ -5,6 +5,7 @@
 A gate that never fails on a planted defect is not a gate. This one plants the defect:
 the v7 wrapper's `||{}` must NOT protect a book, and a real Quran brace MUST.
 """
+# Gate ID: G381 (block G380-G399)
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rule_corrector import rows_have_brace

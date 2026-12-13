@@ -6,6 +6,7 @@ The old run printed 511/511 because a skipped book still counted as done. This c
 corrector twice: once with nothing to audit (must exit 2 and say MISSING) and once on a real
 book (must audit at least one). A tool that says "0 findings" when it read nothing is the bug.
 """
+# Gate ID: G382 (block G380-G399)
 import os, subprocess, sys, tempfile, glob
 
 HERE = os.path.dirname(os.path.abspath(__file__))

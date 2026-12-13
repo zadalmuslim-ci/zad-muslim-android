@@ -1,0 +1,7 @@
+gate_id	file	what	owner_block	canary
+G380	tools/gen_content_pins.py (pins work, not in this tree yet)	content_pins.tsv is generated, not hand-written (regenerate + compare)	G380-G399	--
+G381	tools/spelling/canary_wrapper_skip.py + canary_brace_guard.py	a JS wrapper brace must not skip a book (real tree, real tool)	G380-G399	tools/spelling/canary_wrapper_skip.py
+G382	tools/spelling/canary_counts_honest.py	zero audited books is MISSING (exit 2), never a clean pass	G380-G399	tools/spelling/canary_counts_honest.py
+G383	tools/spelling/canary_dead_word_guard.py	the dead word-level Quran guard must not come back	G380-G399	tools/spelling/canary_dead_word_guard.py
+G384	tools/spelling/canary_parser_strict.py	a truncated model answer is a reject and the reject is counted	G380-G399	tools/spelling/canary_parser_strict.py
+G385	tools/spelling/canary_quran_literal.py	Quran protection: broad markers + literal run / skeleton match, canaried both ways	G380-G399	tools/spelling/canary_quran_literal.py
