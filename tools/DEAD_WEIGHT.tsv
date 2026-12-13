@@ -1,8 +1,8 @@
 # DEAD_WEIGHT — جرد الوزن الميت في الحزمة (قياس 2026-12-14 · رأس content/corpus-pack e4138caa)
 # cat	file	bytes	reader	verdict	evidence
 # إجمالي الأصول المشحونة: 1,262 ملفًا · 553.5 ميجابايت · الأصول بلا قارئ حرفي: 0 · تكرار بايت-لبايت: 0 مجموعة
-1_dead_asset	asd_index.js	484418	Security.kt:323 (isNotEmpty فقط — مش قارئ محتوى)	DEAD — أصل ميت	DB.asdIdx · 7 مجلدات · 7,692 عنوان قسم · متن data/asd/asd01..07.js: 0 على القرص و0 في مانيفست الباك · 0 صف كتالوجي · 0 قارئ محتوى
-1_dead_asset	topic_index.js	260224	—	DEAD (محتاج تأكيد صف واحد)	0 ملفات محتوى بنفس المفتاح على القرص · 0 في مانيفست الباك · 0 صف كتالوجي باسم topic
+1_dead_asset	asd_index.js	484418	(اتشال) Security.kt:323 (isNotEmpty فقط — مش قارئ محتوى)	ARCHIVED 2026-12-14 → corpus/archive/asd_index.js	DB.asdIdx · 7 مجلدات · 7,692 عنوان قسم · متن data/asd/asd01..07.js: 0 على القرص و0 في مانيفست الباك · 0 صف كتالوجي · 0 قارئ محتوى
+1_dead_asset	topic_index.js	260224	TopicIndex.kt:122 (بيقرا DB.topicIdx فعليًا) + TopicScreenTest · TopicIndexTest · UiTest	NOT DEAD — فهرس موضوعي مبني مسبقًا (311 موضوعًا · 51,358 موضعًا) بيقراه كود التطبيق	0 ملفات محتوى بنفس المفتاح على القرص · 0 في مانيفست الباك · 0 صف كتالوجي باسم topic
 2_orphan_index	bzn_index.js	1497966	قارئ نمطي (DB.<key>Idx)	PACK_ONLY — مش ميت	36 ملف متن في مانيفست الباك (data/bzn/bzn_*.js) · 0 على القرص ⇒ الفهرس مشحون والمتن يجي مع الحزمة
 2_orphan_index	bzd_index.js	692934	قارئ نمطي (DB.<key>Idx)	PACK_ONLY — مش ميت	29 ملف متن في مانيفست الباك · 0 على القرص
 2_orphan_index	bz_index.js	557908	قارئ نمطي (DB.<key>Idx)	PACK_ONLY — مش ميت	24 ملف متن في مانيفست الباك · 0 على القرص
