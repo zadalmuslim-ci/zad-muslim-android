@@ -43,17 +43,29 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Throwaway release key (generated here, never stored)
+      # 2026-12-13 (قاعدة): مفتاح واحد للمشروع، من مكان واحد، ومحدش يولّد غيره.
+      # المفتاح المؤقت اللي كان هنا ولّد APK بشهادة c0be1001… (مش 96b3e0aa…) — يعني نسخة
+      # مش هتتحدّث فوقها بمفتاح المشروع. بقى المفتاح الثابت من أسرار الريبو.
+      - name: المفتاح الثابت (secrets الريبو)
+        env:
+          KS_B64: ${{ secrets.ZAD_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.ZAD_STORE_PASSWORD }}
+          KS_PIN: ${{ secrets.ZAD_SIGNER_SHA256 }}
         run: |
           set -euo pipefail
+          [ -n "${KS_B64:-}" ] && [ -n "${KS_PW:-}" ] || { echo "::error::ZAD_KEYSTORE_B64/ZAD_STORE_PASSWORD مش مضبوطين"; exit 1; }
           mkdir -p .ci/rel-key
           KS="$GITHUB_WORKSPACE/.ci/rel-key/zad-release.jks"
-          PW="$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
-          keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias zad -keyalg RSA -keysize 3072 \
-            -validity 2 -storepass "$PW" -keypass "$PW" \
-            -dname "CN=Zad Deliver Line, OU=CI, O=Zad al-Muslim, C=EG" > /dev/null 2>&1
-          printf '%s' "$PW" > .ci/rel-key/store.pw
+          printf '%s' "$KS_B64" | base64 -d > "$KS"
+          printf '%s' "$KS_PW" > .ci/rel-key/store.pw
           chmod 600 "$KS" .ci/rel-key/store.pw
+          keytool -list -keystore "$KS" -storepass "$KS_PW" -alias zad > /dev/null 2>&1 \
+            || { echo "::error::alias zad مش موجود في المخزن الثابت"; exit 1; }
+          SIGNER="$(keytool -exportcert -keystore "$KS" -alias zad -storepass "$KS_PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
+          echo "SIGNER_STABLE_SHA256=$SIGNER"
+          if [ -n "${KS_PIN:-}" ] && [ "$KS_PIN" != "$SIGNER" ]; then
+            echo "::error::بصمة المفتاح الثابت اتغيرت: المتوقع $KS_PIN والطلع $SIGNER"; exit 1
+          fi
           echo "ZAD_STORE_FILE=$KS" >> "$GITHUB_ENV"
           echo "ZAD_STORE_PASSWORD_FILE=$GITHUB_WORKSPACE/.ci/rel-key/store.pw" >> "$GITHUB_ENV"
           echo "ZAD_KEY_ALIAS=zad" >> "$GITHUB_ENV"
