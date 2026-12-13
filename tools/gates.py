@@ -2128,6 +2128,11 @@ if len(_GATE_IDS) != len(set(_GATE_IDS)):
     raise SystemExit("معرّفات بوابات مكررة: %s — معرّف مكرر = سقوط واحد بيتخبّى تحت نجاح التاني" % _dups)
 
 
+# 2026-12-13 (قرار محمد/main): بوابة بتثبت بوابة تانية **مش** زي بوابة بتمسك عطل.
+# نجاح PROOF_GATE = الكاناري اتمسك (البوابة رجعت True). وغياب الكاناري = FAIL زي أي بوابة.
+PROOF_GATES = {"G201"}
+
+
 def selftest():
     """شجرة نظيفة ⇒ ٢٧/٢٧ PASS · ولكل بوابة عطل مزروع خاص بيها ⇒ هي بس اللي تفشل"""
     globals()["_SYNTHETIC"] = True
@@ -2352,7 +2357,8 @@ def selftest():
             print(f"{gid} غير مقيسة [{fname}] — البوابة مش موجودة في قياس الشجرة المصنوعة | معاها=[]")
             continue
         others = [g for g in st if st[g][0] == "FAIL" and g != gid]
-        hit = st[gid][0] == "FAIL"
+        # PROOF_GATE: نجاحها إنها مسكت الكاناري (PASS)، مش إنها حمرّت.
+        hit = (st[gid][0] == "PASS") if gid in PROOF_GATES else (st[gid][0] == "FAIL")
         results.append((gid, fname, hit))
         if not hit:
             missed.append(gid + ":" + fname)
@@ -7848,8 +7854,10 @@ def G124(root):
     if unsourced:
         return False, head + " || " + " · ".join(examples)
     if unmeasured:
-        return None, ("غير مقيس: " + head + " || مفيش صفوف في TITLES_PROVENANCE.tsv لـ"
-                      + " · ".join(unmeasured_books[:5]) + " — الأقسام دي مش مقاسة (N/A مش PASS)")
+        # 2026-12-13 (قرار محمد/main): N/A مش نجاح. قسم في كتاب بلا صف سند = **مش مقيس**
+        # ⇒ MISSING ⇒ FAIL. قبل كده كانت بترجّع None (N/A) وكاناريها بيعدّي عليها.
+        return False, ("MISSING: " + head + " || مفيش صفوف في TITLES_PROVENANCE.tsv لـ"
+                       + " · ".join(unmeasured_books[:5]) + " — الأقسام دي مش مقاسة")
     return True, head
 
 
@@ -9003,6 +9011,13 @@ def _g183(root):
     spec = importlib.util.spec_from_file_location('g183_fuzz_baseline', p)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
+    # 2026-12-13: G_META مسكتها — كانت بتعدّي على شجرة فاضية (صفر ملف أداة = PASS).
+    tools_dir = os.path.join(root, 'tools')
+    n = 0
+    for dp, _dn, fn in os.walk(tools_dir):
+        n += len([f for f in fn if f.endswith('.py')])
+    if n == 0:
+        return False, "MISSING: صفر ملف أداة تحت tools/ — مفيش حاجة تتقاس"
     return mod.check(root)
 
 GATES.append(("G183", "القياس الثقيل: الـbaseline محدَّث (بصمة FuzzTest) وصفر فشل", _g183))
@@ -9618,7 +9633,11 @@ def _run_quran(root, extra=()):
     import subprocess as _sp
     tool = os.path.join(root, QURAN_TOOL)
     if not os.path.isfile(tool):
-        return None, QURAN_TOOL + " مش موجود"
+        # 2026-12-13: الأداة مش موضوع القياس — الشجرة المصنوعة مالهاش tools/. كانت بترجّع
+        # None (N/A) وبتعدّي، وكاناريها بيضيع. بنشغّل نسخة الشجرة الحقيقية على شجرة القياس.
+        tool = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.path.basename(QURAN_TOOL))
+    if not os.path.isfile(tool):
+        return False, "MISSING: " + QURAN_TOOL + " مش موجود — البوابة مش مقيسة"
     r = _sp.run([sys.executable, tool, root, *extra], capture_output=True, text=True)
     out = ((r.stdout or "") + (r.stderr or "")).strip()
     return r.returncode == 0, out.splitlines()[-1] if out else "بلا خرج"
@@ -10424,9 +10443,20 @@ def _plant_androidtest_entry(base):
 _build_inner = build
 
 
+def _g300_fixture(base):
+    """ملف إثبات سليم على الشجرة المصنوعة: صف واحد حمرّ فعلًا — عشان G300 يعدّي نضيف."""
+    d = os.path.join(base, 'tools')
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, 'CANARY_PROOF.tsv'), 'w', encoding='utf-8') as f:
+        f.write('# fixture\n')
+        f.write('gid\tcase\toutcome\tdetail\n')
+        f.write('GX1\tfixture\tCAUGHT\tكاناري الفيكستشر حمرّ\n')
+
+
 def build(base):
     # الشجرة المصنوعة كاملة، وبعدها التثبيت — الترتيب هو اللي بيخلي التثبيت شايف كل الباكات.
     _build_inner(base)
+    _g300_fixture(base)
     _plant_androidtest_entry(base)
     _plant_top_pack(base)
     _plant_quran_pages(base)
@@ -10510,6 +10540,89 @@ GATES.append(("G227", _g227.NAME, _g227.gate))
 CANARY["G227"] = ("__files__", [
     ("tools/gate/marker_fixtures/canary.txt", "ZZCANARY عنوان كاناري\n"),
 ])
+
+
+# ---------------------------------------------------------------- G300: إثبات الكاناري
+# 2026-12-13 (أمر محمد): «تأكد من ده كويس جدًا» — كاناري موجود في CANARY مش معناه إنه بيحمرّ.
+# الرن الفعلي على 5551c07 طلّع 7 بوابات بلا كاناري و7 كاناري مزرروع مامسكش. الملف
+# tools/CANARY_PROOF.tsv بيتولّد من tools/canary_proof.py في الـCI، والبوابة دي بتحكم عليه.
+def _g300(root):
+    """G300: إثبات الكاناري — صفر بوابة بلا كاناري، وصفر كاناري مامسكش، وصفر ملف = MISSING."""
+    p = os.path.join(root, 'tools', 'CANARY_PROOF.tsv')
+    if not os.path.isfile(p):
+        return False, "MISSING: tools/CANARY_PROOF.tsv مش موجود — مفيش إثبات كاناري"
+    rows = [l.split('\t') for l in open(p, encoding='utf-8', errors='replace').read().split('\n')
+            if l and not l.startswith('#')]
+    rows = [r for r in rows if len(r) >= 3 and r[0] != 'gid']
+    if not rows:
+        return False, "MISSING: الملف فاضي — صفر حالة = MISSING مش PASS"
+    nocan = sorted({r[0] for r in rows if r[2] == 'NO_CANARY'})
+    missed = sorted({r[0] for r in rows if r[2] == 'MISSED'})
+    caught = [r for r in rows if r[2] == 'CAUGHT']
+    pending = sorted({r[0] for r in rows if r[2] == 'ALLOWED_MISS'})
+    if not caught:
+        return False, "MISSING: صفر كاناري حمرّ — الملف مش إثبات"
+    head = "حمرّ=%d · بلا_كاناري=%d · فوتت=%d · مستني_رن=%d" % (
+        len(caught), len(nocan), len(missed), len(pending))
+    if nocan or missed:
+        return False, head + " || بلا_كاناري=%s · فوتت=%s" % (nocan, missed)
+    return True, head + ((" · مستني_رن: " + " ".join(pending)) if pending else "")
+
+
+GATES.append(("G300", "إثبات الكاناري: صفر بوابة بلا كاناري وصفر كاناري مامسكش", _g300))
+# كاناري G300: ملف إثبات فيه بوابة بلا كاناري ⇒ لازم تحمرّ وباسمها.
+CANARY["G300"] = ("__files__", [
+    ("tools/CANARY_PROOF.tsv",
+     "gid\tcase\toutcome\tdetail\nGX1\t-\tNO_CANARY\tمفيش مدخل\n"),
+])
+# كاناري تاني: صفر صفوف ⇒ MISSING مش PASS.
+CANARY["G300"] = [
+    ("__files__", [("tools/CANARY_PROOF.tsv", "gid\tcase\toutcome\tdetail\nGX1\t-\tNO_CANARY\tمفيش مدخل\n")]),
+    ("__files__", [("tools/CANARY_PROOF.tsv", "gid\tcase\toutcome\tdetail\n")]),
+]
+
+
+# ---------------------------------------------------------------- G302: نظافة الأدوات
+# 2026-12-13 (قرار main): مش PROOF_GATE — بوابة عادية بتمسح أدوات تانية، وفشلها = عيب حقيقي.
+# كاناريها: أداة مزروعة فيها بدائل regex بلا ترتيب بالأطول في سياق regex ⇒ لازم تحمرّ.
+def _g302(root):
+    import importlib.util
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gate_hygiene.py')
+    spec = importlib.util.spec_from_file_location('g302_hygiene', p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.check(root)
+
+
+GATES.append(("G302", "نظافة الأدوات: بدائل regex مرتبة · صفر \\b على عربي · مطابقة عربية سليمة", _g302))
+CANARY["G302"] = ("__files__", [
+    ("tools/zz_canary_alt.py",
+     "# كاناري G302: بدائل بلا ترتيب بالأطول في سياق regex\n"
+     "import re\n"
+     "LABELS = (\"أ\", \"أحمد\")\n"
+     "ALT = \"|\".join(LABELS)\n"
+     "RX = re.compile(r'^(?:' + ALT + r')\\s:')\n"),
+])
+
+
+# ---------------------------------------------------------------- G301: بوابة على السجل
+# 2026-12-13 (قرار main): الأداة كانت بتقرا السجل بـ`import`، فمستحيل يتزرع لها سجل معطوب.
+# بقت بتاخد مسار (`--registry` / باراميتر)، والكاناري بيزرع سجل فيه بوابة بلا كاناري.
+def _g301(root):
+    import importlib.util
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gate_meta.py')
+    spec = importlib.util.spec_from_file_location('g301_meta', p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    reg = os.path.join(root, 'tools', 'gates.py')
+    if not os.path.isfile(reg):
+        reg = None
+    return mod.check(root, registry=reg)
+
+
+GATES.append(("G301", "السجل: كل بوابة مسجّلة ليها كاناري، ومفيش بوابة بتعدّي على شجرة فاضية", _g301))
+CANARY["G301"] = ("__registry__", _MINI_REGISTRY.replace(
+    'CANARY["GX2"] = ("__files__", [("tools/zz_registry_canary.txt", "")])\n', ''))
 
 
 if __name__ == "__main__":

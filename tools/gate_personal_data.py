@@ -153,9 +153,17 @@ def tracked_files(root):
     الـfixture بدل ما تقيس — والكاناري ما كانش يقدر يثبت إنها بتمسك. المصدر بيتطبع في سطر
     النتيجة (files_source=git|walk) عشان «بيقرا من المشي» يبان، مش يتخفى.
     """
+    # 2026-12-13 (عيب مقيس): `git ls-files` في مجلد **جوّه** مستودع بيرجع ملفات المستودع كله
+    # مش ملفات الجذر اللي بنقيسه — فكاناري مزروع في شجرة مصنوعة كان بيتخطّى، والبوابة تقول
+    # «0 مخالفات» وهي قارئة شجرة تانية. الشرط بقى: git مسموح بس لو جذر المستودع = جذر القياس،
+    # والملفات غير المتتبَّعة بتتضم (الملف المزروع مش متتبَّع).
     try:
-        out = subprocess.run(['git', 'ls-files', '-z'], cwd=str(root), check=True,
-                             capture_output=True).stdout
+        top = subprocess.run(['git', 'rev-parse', '--show-toplevel'], cwd=str(root), check=True,
+                             capture_output=True).stdout.decode('utf-8', 'replace').strip()
+        if os.path.realpath(top) != os.path.realpath(str(root)):
+            raise subprocess.CalledProcessError(128, 'git')
+        out = subprocess.run(['git', 'ls-files', '-z', '--cached', '--others', '--exclude-standard'],
+                             cwd=str(root), check=True, capture_output=True).stdout
         names = [n for n in out.decode('utf-8', 'replace').split('\0') if n]
         if names:
             return [root / n for n in names], 'git'

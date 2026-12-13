@@ -86,6 +86,11 @@ def verdict(tree: pathlib.Path):
             problems.append(("captureToImage سقف مكتبة: %s × %d (المسجّل %d) — استخدم captureRoboImage" % (f, n, b), f, n, b))
     if scanned == 0:
         problems.append(("صفر ملف مفحوص — المسار غلط أو الشجرة ناقصة", "<scanned=0>", 0, 0))
+    elif not literals and not captures:
+        # 2026-12-13 (قرار محمد/main): صفر موضع مقيس ≠ نجاح. ملفات موجودة ومفيش ولا نداء
+        # انتظار ولا capture ⇒ البوابة مش بتقيس حاجة ⇒ MISSING ⇒ FAIL (كانت بتعدّي).
+        problems.append(("MISSING: صفر موضع انتظار/التقاط في %d ملف — مفيش حاجة تتقاس" % scanned,
+                         "<no-sites>", 0, 0))
     return literals, captures, problems, base, scanned
 
 
