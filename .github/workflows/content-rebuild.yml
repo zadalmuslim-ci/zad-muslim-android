@@ -1,0 +1,143 @@
+name: content-rebuild
+
+# 2026-12-13: خط المحتوى بقى في الشجرة. قبله مكانش فيه أي سكربت بيحوّل مصدر OpenITI إلى
+# `vol/data/oi_lz/*.lzma` — الكتب المشحونة اتعملت بأدوات مؤقتة ضاعت. ده اللي بيقفل علة
+# «المحتوى مش قابل لإعادة البناء».
+#
+# الترتيب: fetch → build → gate (جوب منفصل) → integrate → commit → manifest/بوابات → أرتيفاكت.
+# الدفع بيتوقف لو البوابة حمرا: جوب `integrate` عنده `needs: gate`.
+on:
+  workflow_dispatch:
+    inputs:
+      workers:
+        description: 'عدد الأنوية للبناء'
+        required: false
+        default: '4'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: content-rebuild
+  cancel-in-progress: false
+
+env:
+  ZAD_TREE: ${{ github.workspace }}
+  ZAD_WORK: ${{ github.workspace }}/.content-work
+
+jobs:
+  fetch-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: الموارد (الرقم قبل الشغل)
+        run: |
+          set -uo pipefail
+          nproc; free -m; df -h /
+          python3 -VV
+      - name: fetch — ١٣٧ مصدرًا من OpenITI RELEASE
+        run: |
+          set -euo pipefail
+          mkdir -p "$ZAD_WORK"
+          cd tools/content_pipeline
+          time python3 content_build.py fetch --workers 8
+          du -sh "$ZAD_WORK/src" || true
+      - name: build — يستأنف (بيتخطى الموجود في build/oi_lz)
+        run: |
+          set -uo pipefail
+          cd tools/content_pipeline
+          W="${{ github.event.inputs.workers }}"; [ -n "$W" ] || W=4
+          echo "WORKERS=$W"
+          START=$(date +%s)
+          python3 content_build.py build --workers "$W"; rc=$?
+          END=$(date +%s)
+          echo "BUILD_SECONDS=$((END-START))"
+          echo "BUILD_MINUTES=$(( (END-START)/60 ))"
+          ls "$ZAD_WORK/build/oi_lz" | wc -l
+          du -sh "$ZAD_WORK/build/oi_lz" || true
+          exit $rc
+      - name: أرتيفاكت البناء (قبل البوابة، عشان أي فشل يبقى له دليل)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: content-build
+          path: |
+            .content-work/build/oi_lz
+            .content-work/build.tsv
+          if-no-files-found: warn
+
+  gate:
+    needs: fetch-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/download-artifact@v4
+        with: { name: content-build, path: .content-work }
+      - name: البوابة الخمسة شروط
+        run: |
+          set -uo pipefail
+          cd tools/content_pipeline
+          python3 content_build.py gate; rc=$?
+          echo "GATE_EXIT=$rc"
+          exit $rc
+
+  integrate:
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/download-artifact@v4
+        with: { name: content-build, path: .content-work }
+      - name: integrate — نسخ إلى vol/data/oi_lz + تحديث oi_index.js
+        run: |
+          set -euo pipefail
+          cd tools/content_pipeline
+          python3 content_build.py integrate
+          cd "$GITHUB_WORKSPACE"
+          git status --porcelain -- app/src/main/assets/vol/data/oi_lz app/src/main/assets/oi_index.js | head -20
+          git diff --stat -- app/src/main/assets/oi_index.js | tail -3
+      - name: المشتقات (G58 + الفهرس + البصمات)
+        run: |
+          set -uo pipefail
+          python3 tools/gen_tree_manifest.py --tree . --out tools/TREE_MANIFEST.txt || true
+          python3 tools/gen_feature_registry.py || true
+          python3 tools/sync_pins.py || true
+          python3 tools/gen_tree_manifest.py --tree . --out tools/TREE_MANIFEST.txt
+      - name: بوابات الشجرة (لو حمرا، الدفع بيتوقف)
+        run: |
+          set -uo pipefail
+          python3 tools/gates.py .
+      - name: commit — المحتوى الجديد على الفرع
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config user.name "zad-content"
+          git config user.email "content@zad.invalid"
+          git add app/src/main/assets/vol/data/oi_lz app/src/main/assets/oi_index.js \
+                  app/src/main/assets/content_manifest.txt app/src/main/java/com/zadmuslim/app2/Integrity.kt \
+                  tools/TREE_MANIFEST.txt tools/assets_sha256.txt tools/feature_registry.tsv 2>/dev/null || true
+          if git diff --cached --quiet; then echo "مفيش تغيير — مفيش كوميت"; exit 0; fi
+          git commit -m "content: rebuild oi_lz from OpenITI RELEASE (manifest-driven, gate-passed)"
+          git push
+      - name: أرتيفاكت (الـmanifest + نتيجة البوابة)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: content-integrate
+          path: |
+            tools/content_pipeline/manifest.tsv
+            .content-work/build.tsv
+          if-no-files-found: warn
