@@ -20,6 +20,8 @@ import sys
 import tempfile
 
 NAME = "صفر نداء مباشر لـperformScrollToNode بره الـhelper"
+GATE_ID = "G1000"
+AUTO_REGISTER = True   # 2026-12-13: تسجيل ذاتي
 HELPER = "app/src/testShared/java/com/zadmuslim/app2/UiWait.kt"
 DIRS = ("app/src/test", "app/src/androidTest", "core/src/test", "zpk/src/test",
         "content/src/test", "rig")
@@ -152,3 +154,7 @@ if __name__ == "__main__":
     r = gate_scroll_cap(sys.argv[1])
     print(("PASS " if r[0] else "FAIL ") + NAME + " — " + r[1])
     sys.exit(0 if r[0] else 1)
+
+
+# العقد الموحّد: AUTO_REGISTER بينادي gate(root)
+gate = gate_scroll_cap

@@ -26,6 +26,9 @@ import os
 import re
 import sys
 
+NAME = 'الفحص الذاتي: عدّاد في لوج الإقلاع يثبت إنه اشتغل بعد أول فريم'
+GATE_ID = 'G225'
+AUTO_REGISTER = True   # 2026-12-13: تسجيل ذاتي (كان بيتسجّل بعد __main__ فما كانش بيشتغل)
 DEFAULT_LOG = os.path.join('RESULTS', 'startup.log')
 LINE = re.compile(r'selfcheck\s+cycles=(\d+)(?:\s+failed=(-?\d+))?(?:\s+skipped=([\w-]+))?(?:\s+version=(\S+))?(?:\s+started=([\w-]+))?')
 
@@ -74,3 +77,13 @@ def main(argv=None):
 
 if __name__ == '__main__':
     sys.exit(main())
+
+
+# العقد الموحّد: AUTO_REGISTER بينادي gate(root)
+def gate(root):
+    return check(os.path.join(root, "RESULTS", "startup.log"))
+
+# 2026-12-13: كاناري G225 — لوج بيقول إن الفحص اشتغل **قبل** أول فريم لازم يفشل.
+CANARY = {"G225": ("__files__", [
+    ("RESULTS/startup.log", "boot\nselfcheck cycles=30 failed=0 version=9.9 started=pre-first-frame\n"),
+])}

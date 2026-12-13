@@ -18,6 +18,10 @@ import os
 import re
 import sys
 
+NAME = 'شاشة مبنية ومفيش طريق بيوصلها — خط أساس وأي زيادة تفشل'
+# 2026-12-13: كان G226، وG226 محجوز لبوابة الأيقونات (A11Y) ⇒ تكرار معرّف. أول فاضي G228.
+GATE_ID = 'G228'
+AUTO_REGISTER = True
 SRC = 'app/src/main/java/com/zadmuslim/app2'
 BASELINE = os.path.join('tools', 'SCREENS_UNREACHABLE_BASELINE.tsv')
 
@@ -90,3 +94,15 @@ def main(argv=None):
 
 if __name__ == '__main__':
     sys.exit(main())
+
+
+# العقد الموحّد: AUTO_REGISTER بينادي gate(root)
+gate = check
+
+# 2026-12-13: كاناري G228 — شاشة معلنة ومحدش بينادي عليها لازم تفشل بالاسم.
+CANARY = {"G228": ("__files__", [
+    ("app/src/main/java/com/zadmuslim/app2/OrphanCanaryScreen.kt",
+     "package com.zadmuslim.app2\n"
+     "@Composable\n"
+     "fun OrphanCanaryScreen() { Text(\"كاناري\") }\n"),
+])}

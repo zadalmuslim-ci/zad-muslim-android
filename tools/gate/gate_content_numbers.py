@@ -26,6 +26,8 @@ import sys
 import tempfile
 
 NAME = "رقم محتوى يتشتق من الملف (قايمة ملفات)"
+GATE_ID = "G215"
+AUTO_REGISTER = True   # 2026-12-13: تسجيل ذاتي — مفيش سطر في gates.py
 BASELINE = "tools/content_numbers_baseline.tsv"
 LIST = "tools/content_mirror_tests.tsv"
 DESIGN_MARK = "// design:"
@@ -137,6 +139,10 @@ def main():
 
     counts, total, examples = scan(tree)
     base = read_baseline(tree)
+    if not counts:
+        print("FAIL صفر ملف محتوى مقروء — القياس مش حاصل (شجرة فاضية أو قايمة غايبة)")
+        print("verdict=FAIL")
+        return 1
     problems = [(f, n, base.get(f, 0)) for f, n in sorted(counts.items()) if n > base.get(f, 0)]
     for f, n, b in problems:
         print("FAIL %s: %d literal expected numbers, baseline %d" % (f, n, b))
@@ -153,6 +159,10 @@ def gate(root="."):
     tree = pathlib.Path(root).resolve()
     counts, total, _ = scan(tree)
     base = read_baseline(tree)
+    # 2026-12-13 (طلب main، R20): صفر ملف مقروء = القياس مش حاصل. البوابة كانت بتقول PASS
+    # على شجرة فاضية، و«بوابة بتعدّي على صفر مدخلات» مش بوابة.
+    if not counts:
+        return False, "صفر ملف محتوى مقروء — القياس مش حاصل (شجرة فاضية أو قايمة غايبة)"
     problems = [(f, n, base.get(f, 0)) for f, n in sorted(counts.items()) if n > base.get(f, 0)]
     if problems:
         return False, "؛ ".join("%s: %d > %d" % (f.split('/')[-1], n, b) for f, n, b in problems[:4])
@@ -161,3 +171,16 @@ def gate(root="."):
 
 if __name__ == "__main__":
     sys.exit(main())
+
+# 2026-12-13: كاناري G215 — الرقم الحرفي في ملف من القايمة لازم يفشل البوابة بالاسم.
+# القايمة صريحة (tools/content_mirror_tests.tsv)، فالكاناري بيزرع في ملف **منها**،
+# وإلا البوابة مش هتشوفه و«الكاناري بيمسك» يبقى كلام.
+CANARY = {"G215": ("__files__", [
+    ("app/src/test/java/com/zadmuslim/app2/AyahCardTest.kt",
+     "package com.zadmuslim.app2\n"
+     "class AyahCardTest {\n"
+     "    @Test fun canaryLiteralNumber() {\n"
+     "        assertEquals(310, books().size)\n"
+     "    }\n"
+     "}\n"),
+])}

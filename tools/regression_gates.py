@@ -785,8 +785,35 @@ def R21(f):
         end = tail.find("\n})")
         can |= set(_re.findall(r'"(G\d+)"\s*:', tail[:end if end > 0 else len(tail)]))
 
+    # 2026-12-13 (main): التسجيل بقى ذاتيًا — الوحدة في tools/gate/gate_*.py بتعرّف
+    # GATE_ID + AUTO_REGISTER، وgates.py بيلقطها بحلقة قبل نقطة الدخول. التحليل النصّي لـgates.py
+    # لوحده مايشوفهاش، فالبوابة كانت هتقول «كاناري لبوابة مش مسجّلة» على كل وحدة جديدة.
+    # بنقرا المصدرين، وبنشترط نفس الشروط على الاتنين.
+    import glob as _glob, os as _os
+    _root = f.get("__root__") or "."
+    _mods = 0
+    for _mp in sorted(_glob.glob(_os.path.join(_root, "tools", "gate", "gate_*.py"))):
+        try:
+            _mt = io.open(_mp, encoding="utf-8", errors="replace").read()
+        except Exception:
+            continue
+        if "AUTO_REGISTER" not in _mt:
+            continue
+        _gm = _re.search(r'(?m)^GATE_ID\s*=\s*["\'](G\d+)["\']', _mt)
+        if not _gm:
+            continue
+        _mods += 1
+        reg.append(_gm.group(1))
+        can |= set(_re.findall(r'"(G\d+)"\s*:', _mt))
+        can |= set(_re.findall(r'CANARY\["(G\d+)"\]\s*=', _mt))
+
     if not reg:
         return False, "صفر تسجيل مقروء — البوابة مش قادرة تقيس"
+    # 2026-12-13 (main): العدّاد لازم يتساوى. `len(reg)` هو عدد التسجيلات، `len(set(reg))` عدد
+    # المعرّفات. أي فرق = تكرار، وده يتقال بالرقم مش بالوصف.
+    if len(reg) != len(set(reg)):
+        _d = sorted(i for i in set(reg) if reg.count(i) > 1)
+        return False, "total=%d != unique=%d — معرّفات مكرّرة: %s" % (len(reg), len(set(reg)), " · ".join(_d))
     if dead:
         return False, "تسجيل بعد نقطة الدخول (عمره ما بيتنفّذ): " + " · ".join(sorted(set(dead)))
     dupes = sorted(set(i for i in reg if reg.count(i) > 1))
@@ -798,7 +825,8 @@ def R21(f):
     orphan = sorted(can - set(reg))
     if orphan:
         return False, "كاناري لبوابة مش مسجّلة: " + " · ".join(orphan)
-    return True, "مسجّل=%d · كاناري=%d · مكرّر=0 · ميت=0" % (len(set(reg)), len(can))
+    return True, ("مسجّل=%d · فريد=%d · كاناري=%d · وحدات=%d · مكرّر=0 · ميت=0"
+                  % (len(reg), len(set(reg)), len(can), _mods))
 
 
 GATES.append(("R21", "تسجيل البوابات: كل مسجّل له كاناري، مفيش مكرر ولا ميت", R21))

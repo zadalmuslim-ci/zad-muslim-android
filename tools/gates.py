@@ -10403,7 +10403,9 @@ def _auto_register_gate_modules():
             continue
         GATES.append((gid, getattr(mod, 'NAME', gid), fn))
         cn = getattr(mod, 'CANARY', None)
-        if cn is not None:
+        if isinstance(cn, dict) and gid in cn:
+            CANARY[gid] = cn[gid]
+        elif cn is not None:
             CANARY[gid] = cn
         have.add(gid)
         added.append(gid)
@@ -10434,15 +10436,12 @@ CANARY["G227"] = ("__files__", [
 # ===== G1000: صفر نداء مباشر لـperformScrollToNode (2026-12-13) — ملف مستقل tools/gate/gate_scroll_cap.py =====
 # ليه: performScrollToNode بتحلّ الهدف في while(true) وبتقف بس على isAtEnd؛ على قائمة lazy اللف
 # ما بيخلصش (frame كل لفة، CPU ١٠٠٪). كل سكرول يمرّ على helper واحد بسقف محاولات.
-import gate_scroll_cap as _g1000
-GATES.append(("G1000", _g1000.NAME, _g1000.gate_scroll_cap))
+# 2026-12-13: التسجيل بقى ذاتيًا من tools/gate/gate_*.py (AUTO_REGISTER) — مش هنا.
 
 # ===== G215: رقم محتوى في تست يتشتق من الملف — ملف مستقل tools/gate/gate_content_numbers.py =====
 # البوابة على قايمة ملفات صريحة (tools/content_mirror_tests.tsv)، مش قاعدة عامة: الشكل واحد
 # (assertEquals(5, x.size)) والفرق في النية. توسيع القايمة = قرار مش إصلاح.
-import gate_content_numbers as _g215
-GATES.append(("G215", _g215.NAME, _g215.gate))
-CANARY["G1000"] = _g1000.CANARY["G1000"]
+# 2026-12-13: التسجيل بقى ذاتيًا من tools/gate/gate_*.py (AUTO_REGISTER) — مش هنا.
 
 if __name__ == "__main__":
     _args = sys.argv[1:]
@@ -10458,30 +10457,6 @@ if __name__ == "__main__":
             _skip = {x.strip() for x in _a.split("=", 1)[1].split(",") if x.strip()}
     sys.exit(run(_args[0], _skip))
 
-# ---------------------------------------------------------------- G225: الفحص الذاتي اشتغل فعلًا
-# 2026-12-13: البند كان مكتوب «٣٠ دورة عند كل إقلاع»، والقياس على 3b553a5: صفر دورة
-# (Guard.kt auto=false) و604 حساب صفحة لكل ضغطة (Guard.kt:695). الرقم اللي مفيش عدّاد بيثبته =
-# رقم مكتوب بالإيد، فالبوابة دي بتقرا عدّاد اللوج مش الكود. وبعد ما الفحص بقى يشتغل مرة واحدة
-# لكل نسخة وبعد أول فريم، البوابة بتشترط كمان started=post-first-frame (خارج المسار الحرج).
-def _g225(root):
-    import importlib.util
-    here = os.path.dirname(os.path.abspath(__file__))
-    spec = importlib.util.spec_from_file_location('gate_selfcheck_ran', os.path.join(here, 'gate_selfcheck_ran.py'))
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod.check(os.path.join(root, 'RESULTS', 'startup.log'))
-
-GATES.append(("G225", "الفحص الذاتي: عدّاد في لوج الإقلاع يثبت إنه اشتغل بعد أول فريم", _g225))
-
-# ---------------------------------------------------------------- G226: شاشة مبنية ومفيش مسار بيوصلها
-# 2026-12-13: القياس على مستوى الرمز مش الملف. `PrayerWeekScreen` طلعت موصولة (Screens.kt:109)،
-# و`LicensesScreen` و`BookScreen` لأ. خط الأساس بأسباب مكتوبة، وأي شاشة جديدة بلا مسار = FAIL.
-def _g226(root):
-    import importlib.util
-    here = os.path.dirname(os.path.abspath(__file__))
-    spec = importlib.util.spec_from_file_location('gate_screens_unreachable', os.path.join(here, 'gate_screens_unreachable.py'))
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod.check(root)
-
-GATES.append(("G226", "شاشة مبنية ومفيش طريق بيوصلها — خط أساس وأي زيادة تفشل", _g226))
+# 2026-12-13: G225 وG228 (شاشة مبيوصلها طريق) بقوا وحدات مستقلة في tools/gate/ وبتسجّل
+# نفسها بـAUTO_REGISTER **قبل** نقطة الدخول. التسجيل اليدوي هنا كان بعد `if __name__`
+# فما كانش بيتنفّذ أبدًا لما gates.py يتشغّل كـmain (R15 كانت بتحمر عليه).
