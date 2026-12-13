@@ -159,8 +159,10 @@ sources_pinned	137	sources	cfc4157a	main	SOURCES_PIN-39e47b11.tsv — ٦١٧٫١
 
 books_verified_wrong_measure	137	books	cfc4157a	main	الرقم القديم — مقيس بمقياس خاطئ (norm القديم كان بيفصل الحروف بـfindall فيتغاضى عن تقطيع الكلمات). مش محذوف، مسجّل كمرجع
 books_full	38	books	cfc4157a	main	verify_all-1292f0fc.tsv: verdict=full من ١٣٨ كتاب عندهم متن
-books_partial	88	books	cfc4157a	main	verdict=partial (٨٧ + shifa اللي نزلت من verified)
+books_partial	87	books	cfc4157a	content-agent	verify_all: verdict=partial بعد تنزيل shifa لـpartial
 books_hidden_short	13	books	cfc4157a	main	أقل من ٨٠٪ من المرجع — مخفيين: usul 38% · nuzha 43 · omi 48 · ibnqyruh 55 · okg 56 · asbab 58 · ibnhs 62 · mwt 62 · darm 62 · olr 65 · x057 70 · rwdat 74 · muwafaqat 74
-books_no_text_visible	42	books	cfc4157a	main	ظاهرين في الكتالوج بلا متن — بيفتحوا على شاشة فاضية (بند مفتوح عند وكيل المحتوى)
+books_no_text_visible	0	books	cfc4157a	content-agent + main	القياس الكامل: صفر كتاب ظاهر بلا متن. الرقم 42 اللي كان مسجّل هنا كان من تشغيل جزئي (٤٢ «لسه ما اتقاسوش») مش فئة — اتصحح
 source_verify_peak_rss	671	MB	cfc4157a	main	gate_source_anchors على الـ137 مرة واحدة — السقف بقى 900MB والبوابة تفشل لو عدّته بدل ما تتقتل بـOOM
 source_verify_seconds	42	s	cfc4157a	main	زمن قياس الـ137 مصدرًا · مطابق=137 · غير مطابق=0
+books_hidden_no_text	138	books	cfc4157a	content-agent	مخفي بلا متن — ١٣٨ كتابًا، منهم ٢ عندهم متن وبيتفكّوا بپاتش (x052 · omb)
+books_partial_discrepancy	1	books	cfc4157a	ci	الفرق بين ٨٧ (وكيل المحتوى) و٨٨ (حسابي: ٨٧ + shifa اللي نزلت من verified) — مسجّل بالاسمين لحد ما يتطابقوا

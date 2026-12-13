@@ -118,3 +118,5 @@ area	class	file
 الإعدادات	KeyStoreOnlyTest	app/src/test/java/com/zadmuslim/app2/KeyStoreOnlyTest.kt
 الإعدادات	SingleProgressStoreTest	app/src/test/java/com/zadmuslim/app2/SingleProgressStoreTest.kt
 الإعدادات	CryptoOpenTest	app/src/test/java/com/zadmuslim/app2/CryptoOpenTest.kt
+فتح التطبيق	HomeLayoutTest	app/src/test/java/com/zadmuslim/app2/HomeLayoutTest.kt
+الإعدادات	DesignSpecTest	app/src/test/java/com/zadmuslim/app2/DesignSpecTest.kt
