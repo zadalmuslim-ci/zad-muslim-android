@@ -8238,50 +8238,23 @@ GATES.append(("G328", "تقسيم أقسام oi مطابق للمصدر: بصم�
 # كان في 199 آية فيها «۞ U+00A0» (مسافة غير فاصلة). منع كسر السطر بعد علامة الحزب شغل الريندرر،
 # مش شغل النص. البوابة دي بتمنع رجوع U+00A0 وبتتحقق من العدّ (١١٤ سورة · ٦٢٣٦ آية) ومن البصمة.
 def G329(root):
-    import hashlib as _h, json as _j, re as _re
-    p = os.path.join(root, 'app/src/main/assets/quran.js')
+    """2026-12-14 (main): البوابة بقت من المصدر نفسه — بايت ببايت، مش رقم مكتوب بالإيد.
+
+    النسخة القديمة كانت بتشترط U+00A0=0، وده كان **بيحمي غلطة**: المصدر الرسمي
+    (hafs-3.0.zip · sha256 db6329e4…) عنده U+00A0 في ١٩٩ موضع بعد علامة الحزب ۞.
+    فالبوابة دلوقتي بتفك المصدر المثبّت وتقارن الـ٦٢٣٦ آية بايت ببايت.
+    """
+    import importlib.util as _u
+    p = os.path.join(root, 'tools', 'gate_quran_source.py')
     if not os.path.isfile(p):
-        return False, "quran.js مش موجود — صفر مدخلات ≠ نجاح"
-    raw = open(p, 'rb').read()
-    try:
-        s = raw.decode('utf-8')
-    except UnicodeDecodeError as e:
-        return False, "quran.js مش UTF-8 صالح: %r" % (e,)
-    nbsp = s.count('\u00a0')
-    m = _re.search(r'=\s*(\[.*\])\s*;?\s*$', s, _re.S)
-    if not m:
-        return False, "quran.js مفيهوش مصفوفة سور — الشكل مش مفهوم"
-    data = _j.loads(m.group(1))
-    suras = len(data)
-    verses = sum(len(x.get('v') or []) for x in data)
-    fails = []
-    if nbsp:
-        fails.append("U+00A0=%d (المصدر بيستخدم U+0020)" % nbsp)
-    if suras != 114:
-        fails.append("سور=%d بدل ١١٤" % suras)
-    if verses != 6236:
-        fails.append("آيات=%d بدل ٦٢٣٦" % verses)
-    pins = os.path.join(root, 'tools/QURAN_PINS.tsv')
-    if os.path.isfile(pins):
-        want = None
-        for ln in open(pins, encoding='utf-8'):
-            f = ln.rstrip('\n').split('\t')
-            if len(f) == 3 and f[2] == 'app/src/main/assets/quran.js':
-                want = (f[0], int(f[1]))
-        if not want:
-            fails.append("quran.js مش في QURAN_PINS.tsv")
-        else:
-            got = _h.sha256(raw).hexdigest()
-            if got != want[0]:
-                fails.append("sha256 مش مطابق للـpin (%s… ≠ %s…)" % (got[:12], want[0][:12]))
-            if len(raw) != want[1]:
-                fails.append("بايتات=%d بدل %d" % (len(raw), want[1]))
-    if fails:
-        return False, "نص قرآني مخالف: " + " · ".join(fails)
-    return True, "١١٤ سورة · ٦٢٣٦ آية · U+00A0=0 · بصمة مطابقة للـpin"
+        return None, "MISSING — tools/gate_quran_source.py مش في الشجرة؛ المصحف مش مقيس"
+    spec = _u.spec_from_file_location('g329src', p)
+    m = _u.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m.gate(root)
 
 
-GATES.append(("G329", "بايتات النص القرآني مطابقة للمصدر: صفر U+00A0 · ١١٤ سورة · ٦٢٣٦ آية · بصمة", G329))
+GATES.append(("G329", "بايتات النص القرآني مطابقة للمصدر بايت ببايت: ١١٤ سورة · ٦٢٣٦ آية · بصمة المصدر", G329))
 
 # 2026-12-13: gate/gate_markup_parity.py كان مكتوب ومش مربوط بأي تسجيل (G366 محجوز ومفيش له بوابة).
 import gate_markup_parity as _g366
