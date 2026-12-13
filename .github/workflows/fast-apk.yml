@@ -136,9 +136,23 @@ jobs:
             TASK=":app:assembleCiTest"; EXTRA="-Pzad.ciCertSha=$CI_CERT_SHA"
             echo "MODE=ciTest"
           fi
-          gradle "$TASK" -Pzad.testBuildType=ciTest $EMBED $EXTRA \
-            --no-daemon --stacktrace > build.log 2>&1 \
-            || { grep -nE "^(FAILURE|\* What went wrong|Caused by:|e: file|e: )" build.log | head -40; tail -60 build.log; echo "::error::FAST_BUILD_FAILED"; exit 1; }
+          # 2026-12-13 (مقاس على run 49072483851): Maven Central بيرد 429 Too Many Requests،
+          # والبناء بيفشل قبل R8 خالص. إعادة محاولة مع تراجع أسّي بدل ما نحسبها عيب كود.
+          rc=0
+          for attempt in 1 2 3 4; do
+            rc=0
+            gradle "$TASK" -Pzad.testBuildType=ciTest $EMBED $EXTRA --no-daemon --stacktrace > build.log 2>&1 || rc=$?
+            [ "$rc" -eq 0 ] && break
+            if grep -qE 'status code 429|Too Many Requests' build.log; then
+              echo "MAVEN_429 attempt=$attempt/4 — إعادة بعد $((attempt*45)) ثانية"
+              sleep $((attempt*45)); continue
+            fi
+            break
+          done
+          if [ "$rc" -ne 0 ]; then
+            grep -nE "^(FAILURE|\* What went wrong|Caused by:|e: file|e: )" build.log | head -40; tail -60 build.log
+            echo "::error::FAST_BUILD_FAILED rc=$rc"; exit 1
+          fi
           cp app/build/outputs/apk/ciTest/app-ciTest.apk out/ 2>/dev/null || true
           cp app/build/outputs/apk/ship/app-ship.apk out/ 2>/dev/null || true
           find app/build/outputs/apk -name '*.apk' -exec cp {} out/ \; 2>/dev/null || true
