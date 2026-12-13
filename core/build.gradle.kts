@@ -9,4 +9,7 @@ kotlin { jvmToolchain(17) }
 
 dependencies {
   testImplementation("junit:junit:4.13.2")
+  // adhan-java 1.2.1 (MIT) — محرّك مواقيت مستقل بجانب بورت PrayTimes في PrayerCalc. الجار في
+  // tools/m2repo (بصمته مثبتة في gate_adhan_java.py) فالبلد ما بتحتاجش نت وقت البناء.
+  implementation("com.batoulapps.adhan:adhan:1.2.1")
 }

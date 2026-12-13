@@ -8821,6 +8821,14 @@ CANARY["G187"] = ("__files__", [
      'package com.zadmuslim.app2\n\nfun zzCanaryOptIn() {\n    Box(Modifier.semantics { invisibleToUser() })\n}\n'),
 ])
 
+# ===== G188: adhan-java (MIT) داخل الخدمة — tools/gate/gate_adhan_java.py =====
+# 2026-12-13: محرك المواقيت التاني (adhan-java 1.2.1) بدل ما يبقى ملف سايب في الشجرة. البوابة بتشغّل
+# المكتبة نفسها (java + الجار المثبّت في tools/m2repo) على جدول الهيئة المصرية للمساحة وبتفشل لو
+# التبعية/الرخصة/البصمة اتغيّرت أو أي مدينة-صلاة فوق دقيقتين ومش مستثناة بفرق مرجع مفسّر.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "gate"))
+import gate_adhan_java as _g188
+GATES.append(("G188", _g188.NAME, _g188.run))
+
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):

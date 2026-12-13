@@ -2013,7 +2013,7 @@ e8748125fb2a27f7af5b46f3a4b3ac33b9ee6c77af46f7280836e093500f6ab6  ./build.gradle
 26b1d9b0be5b7ff1085a22798eae167f46d0b8077a01eaabc2d9d83cc58f2c5f  ./content/src/main/kotlin/com/zadmuslim/content/PackSource.kt
 7d45655371f1ec805e148b1760c1d8a8aaf8f04e57b2eb73fe89df6c75833b6f  ./content/src/test/kotlin/com/zadmuslim/content/ContentTest.kt
 a99ca817df24b46416738dd9e25e04a3bee9b2dff3bf616c6f687a8bcf022d40  ./content/src/test/kotlin/com/zadmuslim/content/PackErrorsTest.kt
-b10bc6511e112262c51e31c56f17304a0ed5c9d9e66d8f8c2d96bd375070a667  ./core/build.gradle.kts
+80c57c2274ea6b0d139261613ddd36d89611f18c6c6217e3043487eeb4805f14  ./core/build.gradle.kts
 491f9fbda8ea077fc91b05cff54cb37807cd7ce1fdc753a66dceda9b61c66a51  ./core/src/main/kotlin/zadcore/AsmaOrder.kt
 0fcbbdc05d47d76987d5ee349ced5577d112c6f8878a23b55ccd4b5f1e390a0f  ./core/src/main/kotlin/zadcore/ClockPlan.kt
 7b24aae2e55b59411e3776e8001145c9539b3ee9bd12a705f31266c3840ce12a  ./core/src/main/kotlin/zadcore/Coptic.kt
@@ -2243,7 +2243,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-7c9127791ebe46f5999248d3ba89be1845e25cb3ee66a991b565318dbb9410b8  ./docs/NUMBERS.md
+3672cf625f9d141e48226fc4f686b49c1fd2a03477732626e664006a7447eedc  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 7bf8778537ddbae46595f7d9c6b855a0daed192fad571b859f0b189f433f6490  ./docs/SEARCH.md
@@ -2262,7 +2262,7 @@ bc164f87c5a15a8d1edf4dfef0f5756b485c7a2428e6da03c0d00f4990651e7e  ./docs/sources
 8bd7dde0eb28663f0e7609b546f6b2de15b14b4afeddc1c8cc68a2fb7a235272  ./gradle.properties
 40df1508a631ac609cc79486f3ef5710bd75754e1f2036060f36696ad939747a  ./gradlew
 e21c679d4670e7e4c2d74780bb25079f4bea778ff76af791223a9dc1f8bcf3a9  ./rig/MotionPerfTest.kt
-4bc7d37f8a3fdcce7d3731d39d628aa217d84bdfdfdc1ac12acf117594396675  ./settings.gradle.kts
+3109c462ea914e1b45c2ea0df0e3682c6190c27581f432e0063f6884958cf831  ./settings.gradle.kts
 0fcb95cf17e84c01742aa8daaf39da3d41dc7bc41f960aafd5134e06e4a16c47  ./spec/adhan_sources.csv
 838fb00635171c192bcd498a71ecb26bef6b89f04144706c443a2f858f1bb350  ./spec/contrast_37x5.csv
 141690b6efefd33ea1dd4d93eed7679f914a6b7a45dbf8c0185085bb2bebb6cb  ./spec/contrast_all22x5.csv
@@ -2296,7 +2296,7 @@ b2cf0c85bb3a0e3bf6efb36cd137c342e8e86911baf095f038e0af658426bb18  ./tools/CONTEN
 7b89db481fdf4de923188790a0e739a61621e2e61ee3bd348a42d78fd126806d  ./tools/CapExp2.kt
 71a6acdaea8ad8df260e76f17225dac08a8d854d538b0617a458ed60f1999619  ./tools/CombinedGold.kt
 ea8133263cd06039379fb9ab17b64401b7f45db1316ea505f6d1b8d381fab781  ./tools/DEADEND_EXEMPT.tsv
-b950b6d1bc2a006cda1ee76635361ffb1d35d8bbf29ec0c7b124a8f6f15ef5ba  ./tools/DECISIONS.tsv
+bd977b98107fcbe806fd995b80cc5c297452d4704cf7128cbdecf2b08d31befa  ./tools/DECISIONS.tsv
 df6007018511dff76c81d0a60e837934b461cf7cdc03d61f27b56712fae29e6f  ./tools/DECISIONS_LESSONS.md
 c9ba75362402d948875612f23a6855c98abc923e16cd896ace979ad8f2a9b832  ./tools/DEFECTS.tsv
 65e337808ffd97db35a0d7be365690ff03abc7b58d43f549729e4e4c4d546187  ./tools/DEFECTS_D30.tsv
@@ -2322,7 +2322,7 @@ bbde54895ae6a7fc07b43db254ea554d957f199232c945ffe278b6c65bbf0341  ./tools/KEYS_c
 c243368380719181eb1194eac55335d3e3465f67cb608b01facf8f946d550e76  ./tools/KEYS_from_tree.txt
 af1d18d13338119c868a5add3b033063d9cb572575e92b48e71ed9fbdd24508b  ./tools/KEY_NAMES.tsv
 48d0af66f71281364eba3122ccd9a26257a1a4015ccd302a1118aeb45b6d7089  ./tools/KEY_TO_FILE.tsv
-bab84f708d51188da344c196bf207f44277f292454f2f824fa501e55d6694988  ./tools/LIB_LICENSES.tsv
+b66fc2a4df928a697fab5c18134849f5fb44fff5848f90b5b6748faaf9e361da  ./tools/LIB_LICENSES.tsv
 dc11fa0f3ca95b5d46068c97330c5822f1c110172a59db4af0faa0a5fbae5b71  ./tools/MANIFEST_ALL.tsv
 78bcf6680beac3818f0656b4834b948e1bb1b870522cd05facc86a0ee3540a09  ./tools/MEASUREMENT_RULES.md
 50912af9fed6c4e1e33f50c62a83d9e36b500258715f979e8fad147b7d8b21b5  ./tools/MIN_HEIGHT_EXCEPTIONS.tsv
@@ -2625,7 +2625,7 @@ bc45756889683a9a6ce975051ebc974e2bcefe6f84bce724650133202dbec964  ./tools/gate_s
 c4459a33c1aeb9b8f46f044f10e137aaf61efbdfcb555c8d00b5291a70f1d89c  ./tools/gate_ud_reach.py
 301cf38b7ab55aeec402e67796043aafed6b07db5403c9e1ec7c126a4342acd6  ./tools/gate_visible_books.py
 a005bcd92848f4955e9b8b89e6bc9fef3703d966db1ed7231a6fda4e9521b496  ./tools/gate_work_paths.py
-e3e8672a9be4d54aa3c38b6a921eaec7199c506bf57a907b386dfd183e02a3aa  ./tools/gates.py
+f2aa3d65f50b2c5747fe3fa0d30a6c2661c0bb3918c5147814f0dc7543b32cdf  ./tools/gates.py
 b022bc25505a8dee890e0fcf64d5a17fbd23796bee23f17fc7133465bc65710a  ./tools/gen_app_icons.py
 3c641aa396744a28907f04e3ab0e471264f66d79a510e291fb9e88e489951120  ./tools/gen_catalogue.py
 19dcb43447c69b263bd1a251d3f79a6d9866e18ca73ae35d4cd6efb103c631a8  ./tools/gen_content_backlog.py

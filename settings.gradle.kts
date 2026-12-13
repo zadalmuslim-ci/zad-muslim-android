@@ -10,7 +10,7 @@ pluginManagement {
 dependencyResolutionManagement {
     repositories {
         // مستودع محلى جوه الشجرة: أى artifact مش موجود فى الكاش بيتحط هنا، فالبناء offline وقابل للتكرار.
-        maven { url = uri(rootDir.resolve("tools/m2repo")); content { includeGroup("com.google.guava") } }
+        maven { url = uri(rootDir.resolve("tools/m2repo")); content { includeGroup("com.google.guava"); includeGroup("com.batoulapps.adhan") } }
         google(); mavenCentral()
     }
 }
