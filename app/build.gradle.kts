@@ -800,7 +800,7 @@ val oiIndexBuild = tasks.register<Exec>("oiIndexBuild") {
 tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }.configureEach { dependsOn(oiIndexBuild) }
 
 // الرخص والنسبة (AboutLibraries 11.6.3): بلوك منفصل عن بلوك الاعتماديات الأساسي عشان الپاتش
-// يتطبق لوحده من غير ما يتعارض مع پاتش Haze. 12.2.4 بتطلب androidx.core 1.16.0 اللي عايز AGP 8.6+.
+// يتطبق لوحده. 12.2.4 بتطلب androidx.core 1.16.0 اللي عايز AGP 8.6+.
 dependencies {
   implementation("com.mikepenz:aboutlibraries-compose-m3:11.6.3")
 }
