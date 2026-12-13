@@ -216,7 +216,7 @@ jobs:
       - name: Gate ONE-KEY (APK cert == keys.bin seal pin == code constant)
         run: |
           set -euo pipefail
-          python3 -m pip install --quiet --break-system-packages cryptography 2>/dev/null || true
+          python3 -m pip install --quiet --break-system-packages cryptography pillow 2>/dev/null || true
           APK="$(ls out/zad-ciTest-*.apk | head -1)"
           python3 tools/gate_one_key.py --apk "$APK" --tree .
 

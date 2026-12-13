@@ -143,7 +143,11 @@ jobs:
             TASK=":app:assembleShip"; EXTRA="-Pzad.ciCertSha= -Pzad.keystore=$ZAD_KS1 -Pzad.keystore2=$ZAD_KS2"
             echo "MODE=ship"
           else
-            TASK=":app:assembleCiTest"; EXTRA="-Pzad.ciCertSha=$CI_CERT_SHA"
+            # 2026-12-13 (مقاس على رن 49085133725): `assembleCiTest` بيبني نسخة فيها الكوربس كامل،
+            # وحارس الحجم بيقارنها بأساس نسخة `ship` ⇒ `verifyApkSize` بيرمي «كبرت أكتر من 5% فوق
+            # الأساس 345735003». دي **نسخة إثبات** مش نسخة تسليم، فبتاخد نفس الاستثناء اللي في
+            # `ci-apk.yml` و`emulator-matrix`. الأساس ما بيتغيّرش في الصمت.
+            TASK=":app:assembleCiTest"; EXTRA="-Pzad.ciCertSha=$CI_CERT_SHA -Pzad.allowOversize=YES"
             echo "MODE=ciTest"
           fi
           # 2026-12-13 (مقاس على run 49072483851): Maven Central بيرد 429 Too Many Requests،

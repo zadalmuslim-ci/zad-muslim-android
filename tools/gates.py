@@ -1647,6 +1647,12 @@ def build(base):
             + "\n".join("%s\tci\tشجرة مصنوعة" % _f for _f in sorted(_all)
                         if _f != "tools/OWNERS.tsv" and not _f.startswith("tools/")) + "\n")
     os.makedirs(os.path.join(base, "tools"), exist_ok=True)
+    # 2026-12-13: G195 — محرك الكاروسيل لازم يكون في الشجرة المصنوعة كمان، وإلا البوابة «غير مقيسة»
+    # والكاناري بتاعها بيضيع (عطل مزروع في شجرة محدش بيقراها = بوابة ميتة).
+    _csrc = os.path.join(os.path.dirname(os.path.abspath(__file__)), "carousel")
+    if os.path.isdir(_csrc):
+        shutil.copytree(_csrc, os.path.join(base, "tools", "carousel"), dirs_exist_ok=True,
+                        ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     open(os.path.join(base, "tools", "OWNERS.tsv"), "w", encoding="utf-8").write(_own)
     # G134: مرجع الأسماء في الشجرة المصنوعة — صف واحد متّفق، مش تعارض.
     # 2026-12-12: البوابة كانت N/A «tools/WORK_NAMES.tsv مش موجود» على الشجرة المصنوعة،
@@ -9120,6 +9126,95 @@ def G194(root):
 
 
 GATES.append(("G194", "كل بصمة في Integrity.kt تطابق بايتات الملف على القرص", G194))
+
+
+# ================= G195: كاروسيل الأربعين — النص من الشجرة حرفًا بحرف =================
+# 2026-12-13 (أمر main): محرك الكاروسيل بيدخل الشجرة في `tools/carousel/`، وبوابته تتسجل هنا.
+# المحرك بيولّد ٦٨٦ شريحة (٤٢ حديثًا × ٣ مقاسات) من نص `vol/data/mutun.js` و`arbaeen_sharh.js` نفسه —
+# صفر حرف مكتوب بالإيد. البوابة بتعيد التوليد وبتقارن النص بالشجرة بالحرف، وبتقيس الطفح والقص
+# والسطر اليتيم والتسمية والصحابي، وبتشغّل كاناري مزروع (٩ عيوب) — البوابة اللي مش بتمسك عيبًا مزروعًا ميتة.
+CAROUSEL_REL = "tools/carousel"
+
+
+def _carousel_pkg(root):
+    """يستورد حزمة `tools/carousel` باسم فريد.
+
+    `tools/` على `sys.path` (باقي البوابات بتستورده)، وفيه `numbers.py` — فـ`import numbers` جوه Pillow
+    كان بياخد ملف الشجرة مش ستاندرد ليبراري، ويرمي `module 'numbers' has no attribute 'Number'`.
+    بنشيل `tools/` من المسار وقت الاستيراد بس، ونرجّعه زي ما كان.
+    """
+    import importlib.util as _iu
+    d = os.path.join(root, CAROUSEL_REL)
+    if not os.path.isfile(os.path.join(d, "__init__.py")):
+        return None
+    tdir = os.path.abspath(os.path.join(root, "tools"))
+    saved = list(sys.path)
+    sys.path[:] = [p for p in sys.path if os.path.abspath(p or ".") != tdir]
+    try:
+        import importlib as _il, importlib.util as _iu2
+        # `tools/` على المسار، وفيه `numbers.py` — فأي `import numbers` (Pillow عن طريق
+        # `decimal` ← `fractions`) بياخد ملف الشجرة ويموت بـ`module 'numbers' has no attribute 'Number'`.
+        # اللي محمّل من الشجرة بنشيله ونحمّل ستاندرد ليبراري بدله — مرة واحدة، وبيفضل في `sys.modules`.
+        _stems = ({f[:-3] for f in os.listdir(tdir) if f.endswith(".py")}
+                  if os.path.isdir(tdir) else set())
+        for _m in sorted(_stems):
+            if _m in ("gates", "__init__"):
+                continue
+            _cur = sys.modules.get(_m)
+            _f = getattr(_cur, "__file__", None) if _cur is not None else None
+            if not (_f and os.path.abspath(_f).startswith(tdir + os.sep)):
+                continue
+            try:
+                if _iu2.find_spec(_m) is None:      # مفيش ستاندرد ليبراري بالاسم ده ⇒ سيبه
+                    continue
+            except Exception:
+                continue
+            del sys.modules[_m]
+            try:
+                _il.import_module(_m)
+            except Exception:
+                pass
+        import PIL.Image, PIL.ImageDraw, PIL.ImageFont  # noqa: F401
+        name = "zad_carousel_%d" % (abs(hash(d)) % 100000)
+        spec = _iu.spec_from_file_location(name, os.path.join(d, "__init__.py"), submodule_search_locations=[d])
+        mod = _iu.module_from_spec(spec)
+        sys.modules[name] = mod
+        spec.loader.exec_module(mod)
+        return mod
+    finally:
+        sys.path[:] = saved
+
+
+def G195(root):
+    pkg = _carousel_pkg(root)
+    if pkg is None:
+        return _fixture_absent("محرك الكاروسيل مش في الشجرة")
+    try:
+        rep = pkg.check.run(root, sizes=[(1080, 1350, "feed"), (1080, 1920, "story"), (1080, 1080, "square")])
+    except Exception as e:
+        return False, ("المحرك وقع: %s: %s" % (type(e).__name__, str(e)[:200]))
+    if "NO_SOURCE" in rep["codes"]:
+        return _fixture_absent("مصادر الأربعين مش في الشجرة")
+    m = rep.get("markers") or {}
+    if rep["codes"]:
+        return False, ("%d كود: %s · %s" % (len(rep["codes"]), ",".join(rep["codes"]),
+                                            " · ".join(rep["details"][:4])))
+    c = rep.get("canary") or {}
+    return True, ("أحاديث=%d · شرائح=%d · وسوم=%s (خارج الخريطة=%s) · كاناري=%s/%s · بصري=%s"
+                  % (rep["hadiths"], rep["slides"], m.get("total"), m.get("outside_n"),
+                     c.get("caught", 0), c.get("total", 0),
+                     "مقيس" if rep["pixel_measured"] else "غير مقيس"))
+
+
+GATES.append(("G195", "كاروسيل الأربعين: نص الشرائح = نص الشجرة بالحرف، صفر طفح/قص/سطر يتيم، وكاناري حيّ", G195))
+# كاناري: نفس المصدر بوسم خارج خريطة `Markers.kt` ⇒ البوابة لازم تحمر.
+CANARY["G195"] = ("__files__", [
+    ("app/src/main/assets/vol/data/mutun.js",
+     'DB.mutun=[{"title":"الأربعين النووية","items":[{"n":1,"t":"«عن أمير المؤمنين عمر رضي الله عنه قال:'
+     ' سمعت رسول الله {{زز}} يقول: إنما الأعمال بالنيات، وإنما لكل امرئ ما نوى»"}]}];'),
+    ("app/src/main/assets/vol/data/arbaeen_sharh.js",
+     'DB.arbaeen_sharh=[{"t":"شرح الحديث الأول","x":"دل الحديث على أن النية معيار لتصحيح الأعمال."}];'),
+])
 # كاناري: ملف أصل + بصمة قديمة له ⇒ لازم تفشل. (وهو نفس عيب الـ١٤ المقيس.)
 CANARY["G194"] = ("__files__", [
     ("app/src/main/assets/basmala.txt", "بسم الله\n"),
