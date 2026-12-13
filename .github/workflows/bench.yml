@@ -5,6 +5,13 @@ on:
       models:
         description: "matrix subset: all | allam,fanar,acegpt,qwen"
         default: all
+  # مؤقت (main، 2026-12-13): الفرع مش على `main` فـworkflow_dispatch بيرجّع 404.
+  # بيتشال في كوميت واحد بعد ما الجوبات تخلص.
+  push:
+    branches: [ci/integration-20261213]
+    paths:
+      - 'arabic_bench.py'
+      - '.github/workflows/bench.yml'
 
 jobs:
   bench:
