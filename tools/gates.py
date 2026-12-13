@@ -4454,6 +4454,7 @@ def _text_scan(assets_dir):
 
 
 def G70(root):
+    # DENOM: ملفات assets المشحونة = 1242 — البوابة بتعدّ الشجرة كلها
     assets = _os.path.join(root, "app/src/main/assets")
     if not _os.path.isdir(assets):
         return None, "مفيش مجلد أصول — التدقيق النصي مش مقيس"
@@ -5934,6 +5935,7 @@ def _zpkg_desc_ok(path):
 
 
 def G86(root):
+    # DENOM: ملفات .pack في assets = 3 — البوابة بتقارن الحزم ببصماتها | else: G117 وG194 بيقارنوا بصمات كل الأصول المشحونة بالقرص
     """G86: بصمات الحزم المشحونة.
     كل *.pack في assets لازم يكون مثبَّت في Integrity.FILES بالبصمة والحجم، ومانيفسته (`<name>.manifest`)
     يتحقق: بصمة ذاتية + عدد مدخلات = عدد مدخلات فهرس الحاوية + كل بصمة ٦٤ حرف hex. وأي *.zpkg مشحون لازم
@@ -7357,6 +7359,7 @@ def _pin_entries_rooted(root):
 
 
 def G117(root):
+    # DENOM: بصمات Integrity (الخرايط التلاتة) = 1241 — مجموعة البوابة هي البصمات نفسها | else: الملف الوحيد اللي بلا بصمة في أي خريطة (oi_search.idx.gz.gz، مقاس 1 من 1242) مسجّل صف بيانات
     """كل بصمة في Integrity.kt لازم تطابق الملف اللي على القرص — بالاسم والرقم.
 
     2026-12-11 (الأب): ١٠١ بصمة من ٢٠٧ كانت قديمة، ففحص النزاهة الداخلي كان هيرفض نص
@@ -7397,6 +7400,7 @@ CANARY["G117"] = ("__files__", [
 
 
 def G118(root):
+    # DENOM: بصمات Integrity (الخرايط التلاتة) = 1241 — البوابة بتدور على مسار مكرّر في نفس الخرايط | else: الملف الوحيد اللي بلا بصمة في أي خريطة (oi_search.idx.gz.gz، مقاس 1 من 1242) مسجّل صف بيانات
     """ممنوع مسار مكرّر في Integrity.FILES: المكرر بيخلي البصمة الأولى ميتة مش بتتقاس."""
     ent, why = _pin_entries(root)
     if ent is None:
@@ -8014,6 +8018,7 @@ GATES.append(("G124", "قسم بمتن فاضي", G124))
 # G124 بتاعة المحقق وبتقيس الكوربس (صندوق السند وتصنيف الفراغ) — دي حاجة تانية، وما اتلمستش.
 # البوابة نفسها في `tools/gate/gate_oi_join.py` (وفيها سيلف تيست بـ٤ أشجار)، وهنا التسجيل بس.
 def _g179(root):
+    # DENOM: ملفات oi_lz في data وvol = 989 — بوابة وصل المكتبة بتقيس مجلدات oi_lz | else: G117 وG194 بيقارنوا بصمات كل الأصول
     import importlib.util
     here = os.path.dirname(os.path.abspath(__file__))
     p = os.path.join(here, 'gate', 'gate_oi_join.py')
@@ -8209,6 +8214,7 @@ GATES.append(("G443", _gte.NAME, _gte.gate))
 # فكانت بتقرا نفسها بوابة تانية وعمرها ما اشتغلت. اتاخد ليها رقم من بلوكي (G320-G339).
 import importlib.util as _ilu
 def _g328(root):
+    # DENOM: ملفات oi_lz في data وvol = 989 — بوابة تقسيم oi_lz بتقيس مجلدات oi_lz | else: G117 وG194 بيقارنوا بصمات كل الأصول
     _p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gate', 'gate_oi_split.py')
     _spec = _ilu.spec_from_file_location('g328_oi_split', _p)
     _m = _ilu.module_from_spec(_spec)
@@ -8330,6 +8336,7 @@ GATES.append(("G142", "صفر علامة تعارض في الشجرة (ملف ب
 # 2026-12-12: `qurt20.lzma` اتفضّى لصفر بايت أثناء كتابة في الشجرة. ملف فاضي بيتشحن
 # ككتاب فاضي: المستخدم بيدوس ويلاقي فراغ وإحنا بنقول «تمام».
 def _g143(root):
+    # DENOM: ملفات assets المشحونة = 1242 — البوابة بتعدّ الشجرة كلها للفاضي/التالف
     if not os.path.isfile(os.path.join(root, "app", "src", "main", "assets", "content_manifest.txt")):
         return missing_artifact("app/src/main/assets/content_manifest.txt")
     import subprocess as _sp
@@ -8902,6 +8909,7 @@ def _g171_tool(path):
 
 
 def G171(root):
+    # DENOM: البوابات المسجّلة في tools/gates.py = 136 — البوابة عن سجل البوابات مش عن الأصول | else: الأصول بيتحقق منها G70 وG143 وG117
     """كل ملف بوابة مكتوب في راسه رقم بوابته؛ الرقم ده لازم يكون من أرقام تسجيله في GATES."""
     gpath = os.path.join(root, "tools", "gates.py")
     if not os.path.isfile(gpath):
@@ -9025,6 +9033,7 @@ CANARY["G172"] = ("__files__", [
 # `tools/gate/gate_ui_spell.py` (وفيه سيلف تيست: كل قاعدة لوحدها + نظيفة + تعليق + تست + XML)،
 # والقايمة الممنوعة في `tools/ui_spell_forbidden.tsv`. هنا التسجيل بس.
 def _g173(root):
+    # DENOM: ملفات .kt تحت app/src/main = 317 — تدقيق إملاء الواجهة، وبيستثني /assets/ صراحة | else: الأصول النصية بيتحقق منها G70 وG143
     import importlib.util
     here = os.path.dirname(os.path.abspath(__file__))
     p = os.path.join(here, 'gate', 'gate_ui_spell.py')
@@ -9183,6 +9192,7 @@ CANARY["G177"] = [("__files__", [
 # القاعدة: كل `data/had_*.js` على القرص لازم يكون في HADITH_FILES ببصمة وحجم مطابقين؛ وأي مدخل
 # في الخريطة بلا ملف = بصمة ميتة = FAIL. ومفيش ملفات حديث في الشجرة ⇒ N/A بالاسم، مش PASS.
 def G178(root):
+    # DENOM: ملفات data/had_*.js = 32 — بوابة الحديث بتقيس ملفات الحديث المشحونة | else: G194 بيقارن بصمات HADITH_FILES بالقرص
     import hashlib as _h
     d = os.path.join(root, "app/src/main/assets/data")
     files = []
@@ -9296,6 +9306,7 @@ CANARY["G180"] = ("__files__", [
 # ---------------------------------------------------------------- G181: شاشات UDSpec موصولة
 # 2026-12-13: ٦٢ شاشة UDSpec في الكود و٠ واصلها المستخدم — `Showable.yes` كان بيشيلهم قبل العرض.
 def _g181(root):
+    # DENOM: ملفات .kt تحت app/src/main = 317 — بوابة وصول الشاشات بتقيس الكود مش الأصول | else: الأصول بيتحقق منها G70 وG143
     import importlib.util
     here = os.path.dirname(os.path.abspath(__file__))
     p = os.path.join(here, 'gate_ud_reach.py')
@@ -9587,6 +9598,7 @@ INTEGRITY_REL = "app/src/main/java/com/zadmuslim/app2/Integrity.kt"
 
 
 def G194(root):
+    # DENOM: بصمات Integrity (الخرايط التلاتة) = 1241 — مجموعة البوابة هي البصمات نفسها | else: الملف الوحيد اللي بلا بصمة في أي خريطة (oi_search.idx.gz.gz، مقاس 1 من 1242) مسجّل صف بيانات
     import hashlib as _h, re as _re
     ip = os.path.join(root, INTEGRITY_REL)
     if not os.path.isfile(ip):
@@ -10008,6 +10020,7 @@ GATES.append(("G201", "كاناري النص القرآني: بايت مزروع
 # ده لبوابة «كل موديول فيه تست لازم وركفلو بيشغّله» (مسجّلة ومدفوعة قبله). الاسم `gate_nav_targets`
 # زي ما هو، والكاناري زي ما هو.
 def _g202(root):
+    # DENOM: ملفات .kt + screens_snap.json = 318 — بوابة الزراير بتقرا التسجيل من الكود ومن اللقطة | else: الأصول التانية بيتحقق منها G70 وG143
     import importlib.util
     here = os.path.dirname(os.path.abspath(__file__))
     p = os.path.join(here, 'gate_nav_targets_v2.py')
@@ -11169,6 +11182,7 @@ CANARY["G302"] = ("__files__", [
 # 2026-12-13 (قرار main): الأداة كانت بتقرا السجل بـ`import`، فمستحيل يتزرع لها سجل معطوب.
 # بقت بتاخد مسار (`--registry` / باراميتر)، والكاناري بيزرع سجل فيه بوابة بلا كاناري.
 def _g301(root):
+    # DENOM: البوابات المسجّلة في tools/gates.py = 136 — البوابة عن سجل البوابات مش عن الأصول | else: الأصول بيتحقق منها G70 وG143 وG117
     import importlib.util
     p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gate_meta.py')
     spec = importlib.util.spec_from_file_location('g301_meta', p)
