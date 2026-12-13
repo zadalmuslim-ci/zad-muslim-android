@@ -48,3 +48,10 @@ screens_static_snapshot_displayed_after	0	screen	197f17a	themes/41 task	بعد �
 screens_registered_after	278	screen	197f17a	themes/41 task	281 - 3 صفوف اتشالوا من GEN_ENTRIES (home/imam169/mnq)
 screens_displayed_after	271	screen	197f17a	themes/41 task	278 - 7 في HOME_HIDDEN
 routes_forwarding_to_real_screen	78	screen	197f17a	themes/41 task	genDefs: 53 قديم + 25 جديد (LegacyRoutes)
+themes_in_catalogue	41	theme	fbf97c0	themes41-parse	Themes22.SPEC(22)+Themes41.EXTRA(15)+Themes41.NEW4(4)
+theme_combos_distinct	41	combo	fbf97c0	themes41-parse	layout|buttonShape|cardShape, zero duplicates
+theme_layout_texts	29	text	fbf97c0	themes41-parse	distinct layout strings
+theme_home_layouts_used	11	layout	fbf97c0	themes41-parse	all HomeLayout enum values used (incl. ORNATE)
+theme_proof_images	4	image	fbf97c0	tools/render_themes.py	1080x1920 PNG per new theme
+theme_ink_contrast_min	15.63	ratio	fbf97c0	spec/contrast_new4_measured.csv	measured from rendered pixels
+theme_accent_contrast_min	5.34	ratio	fbf97c0	spec/contrast_new4_measured.csv	measured from rendered pixels
