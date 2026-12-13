@@ -230,40 +230,7 @@ jobs:
           arch: x86_64
           disable-animations: true
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 6144 -cores 4 -no-snapshot
-          script: |
-            set -uo pipefail
-            APK=out/app-ship.apk; [ -s "$APK" ] || APK=out/app-ciTest.apk
-            [ -s "$APK" ] || { echo "::error::APK_MISSING"; ls -l out; exit 1; }
-            echo "INSTALL_APK=$APK bytes=$(wc -c < "$APK")"
-            adb install -r -t "$APK" || { adb kill-server; adb start-server; adb wait-for-device; adb install -r -t "$APK"; }
-            adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS || true
-            adb logcat -c || true
-            adb shell am start -W -n "$APP_ID/.MainActivity" | tee start.txt
-            sleep 15
-            PID="$(adb shell pidof "$APP_ID" | tr -d '\r')"; echo "PID_AFTER_15S=[$PID]"; [ -n "$PID" ] || { echo "::error::APP_NOT_RUNNING_AFTER_15S"; adb logcat -d -b crash | tail -40; }
-            adb exec-out screencap -p > home.png || echo "::error::SCREENCAP_FAIL"
-            ls -l home.png
-            adb shell cat /proc/meminfo | head -3
-            # 2026-12-13: فرضية main = قتل LMK عند تحميل الكوربس. بناخد عيّنات رام قبل أي قتل،
-            # وبنسأل الـkernel نفسه مين قتل العملية، بدل ما نخمّن من crash buffer فاضي.
-            for t in 15 30 60; do
-              sleep $t
-              P="$(adb shell pidof "$APP_ID" | tr -d '\r')"
-              echo "SAMPLE+${t}s PID=[$P]"
-              if [ -n "$P" ]; then
-                adb shell dumpsys meminfo "$APP_ID" | grep -E 'TOTAL PSS|TOTAL RSS|Native Heap|Dalvik Heap' | head -4
-              fi
-            done
-            adb exec-out screencap -p > home_late.png || true
-            echo "== kill evidence =="
-            adb logcat -d -b all | grep -iE 'lmkd|lowmemory|am_kill|Killing|ANR in|Process .* has died' | tail -25 || true
-            adb shell dumpsys activity processes | grep -E 'com.zadmuslim.app2' | head -6 || true
-            adb logcat -d -b crash > crash.txt 2>/dev/null || true
-            # 2026-12-13: الكراش بافر فاضي والعدّاد وصل ٢ — يعني العطل مش FATAL. محتاجين اللوج كامل.
-            adb logcat -d > logcat.txt 2>/dev/null || true
-            adb shell getprop ro.build.version.sdk > sdk.txt 2>/dev/null || true
-            adb shell dumpsys activity processes | grep -E 'com.zadmuslim.app2|ProcessRecord' > procs.txt 2>/dev/null || true
-            grep -nE 'BOOT_LOOP|SafeMode|FATAL|AndroidRuntime|ZadApp|BootCounter' logcat.txt | tail -40 || true
+          script: bash tools/emulator_smoke.sh
       - name: الأرتيفاكت
         if: always()
         uses: actions/upload-artifact@v4
