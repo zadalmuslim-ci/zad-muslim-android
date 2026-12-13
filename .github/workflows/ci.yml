@@ -82,6 +82,9 @@ jobs:
           path: final_pack/zad_corpus.pack
           key: corpus-pack-corpus-v1
 
+      # ملاحظة (2026-12-13): عنوان الـrelease `corpus-v1` بيقول «zad_corpus.pack (391 entries)»
+      # لكن الملف اللي جوّاه ٦٣٧ entry (١١٨٬٠٤٣٬٩٣٩ بايت · sha256 9c7719d2…).
+      # العنوان قديم — الملف هو الصح. متغيّرش الفلتر بناءً على العنوان.
       - name: Download the corpus pack from release corpus-v1 (first run only)
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         env:
