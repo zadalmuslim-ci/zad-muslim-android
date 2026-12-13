@@ -151,7 +151,12 @@ jobs:
           done
           adb install -r -t dl/zad-ship.apk || { adb kill-server; adb start-server; adb wait-for-device; adb install -r -t dl/zad-ship.apk; }
           echo "── الحجم على الجهاز بعد التثبيت ──"
-          adb shell du -sh /data/app/*/com.zadmuslim.app2-* 2>/dev/null || echo "DU_FAILED"
+          CODE=$(adb shell dumpsys package "$APP_ID" | grep -m1 codePath | cut -d= -f2 | tr -d '\r')
+          DATA=$(adb shell dumpsys package "$APP_ID" | grep -m1 dataDir | cut -d= -f2 | tr -d '\r')
+          echo "CODE_PATH=$CODE"; echo "DATA_DIR=$DATA"
+          adb shell du -sh "$CODE" 2>/dev/null || echo "DU_CODE_FAILED"
+          adb shell du -sh "$DATA" 2>/dev/null || echo "DU_DATA_FAILED"
+          adb shell df -h /data | tail -1 || true
           adb shell df -h /data | tail -2 || true
           adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS || true
           adb logcat -c || true
@@ -199,10 +204,17 @@ jobs:
           set -uo pipefail
           ls -l *.png 2>/dev/null || true
           TAG="shots-${GITHUB_RUN_ID}"
-          gh release create "$TAG" *.png *.txt crash.txt start.txt 2>/dev/null \
-            --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes "ship proof shots" --latest=false \
-            && echo "SHOTS_URL=https://github.com/${GITHUB_REPOSITORY}/releases/tag/$TAG" \
-            || echo "::warning::SHOTS_UPLOAD_FAILED"
+          ARGS=()
+          for f in *.png *.txt; do [ -f "$f" ] && ARGS+=("$f"); done
+          echo "UPLOAD_FILES=${#ARGS[@]}"
+          if [ "${#ARGS[@]}" -gt 0 ]; then
+            gh release create "$TAG" "${ARGS[@]}" \
+              --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes "ship proof shots" --latest=false \
+              && echo "SHOTS_URL=https://github.com/${GITHUB_REPOSITORY}/releases/download/$TAG" \
+              || echo "::warning::SHOTS_UPLOAD_FAILED"
+          else
+            echo "::warning::NO_FILES_TO_UPLOAD"
+          fi
 
       - name: الحكم — أرقام مش إحساس
         if: always()
