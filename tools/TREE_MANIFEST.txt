@@ -85,6 +85,7 @@ dd504249173b565b155bbc514e222f9b6f64f1bbe7952174ebd26c8b24e30ad7  ./RESULTS/moti
 b68b1f9f112cbb30859a85ca9a5181bd90a4fb89ab81dfbcc1e90f8e886b99e9  ./RESULTS/perf.json
 3606df969e03487f22f2902a8cb2d684aa84a3e7ad192588213eda9d6c6f08f3  ./SOURCES.md
 4b709088782a148edc1318272d1a081678a0fb9cbf2555c6a71c5341a8fb0b10  ./STATE.md
+f79b39f7ee5bbb8b70a46ce13bea88d588c96298aca0c1be16c50451dca5fad5  ./VERIFIED_CLAIMS.tsv
 07cde9c554ecad544da1667c3a21a89cde232bc97743be50bffff5bf9bae1306  ./app/build.gradle.kts
 389071b0d9dea5ffc1bd770b18741a9c01d573dac8229a02c251fadaa29422a5  ./app/proguard-rules.pro
 a37143fb28a4e13e64bd8506cff082957b1729c023ec71514971df34b68accf9  ./app/src/androidTest/AndroidManifest.xml
@@ -121,7 +122,7 @@ b2a2ef3fde58fb751689c5c91103c2e86f18d3f4dcf0391a7477d0f98c961944  ./app/src/main
 099d9c1b22cb33a4891c8d8cf945e8a0bcd617f29fd2179861d00510f291c26c  ./app/src/main/assets/content1.js
 83e817c282b9111ac8ae8a5c03d80bb4c54a4fff18846428248712660e3e5acb  ./app/src/main/assets/content2.js
 50803d271a06635902390bfe9e9a9f44a8f014d6ca731c2627a07bfc30e22559  ./app/src/main/assets/content3.js
-8649dc1a1ccd19162d657c3c00e5d72642c543d711601b5e83d61e3944ecdb9e  ./app/src/main/assets/content_manifest.txt
+307624f5ed7dac27950a456b6778fd64916fd6df2aa48d330e79159698865eca  ./app/src/main/assets/content_manifest.txt
 66e71ada33bf589b7657c5828a73ed3b7d2f0d6c6f744d9e9e16dc0f6b73c08b  ./app/src/main/assets/daily_hadith.json
 d86686f7718c9fe81ee40111c39dfdeb812aae216143b178071cbe4a4fe9ad9a  ./app/src/main/assets/data/HADITH_LICENSE.txt
 921639486f230dd39a06925a9ea0a4e3c91c7fb657122b38447ba49cc0217ee1  ./app/src/main/assets/data/content-lines.json
@@ -2675,7 +2676,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
 6ac7fa403703444edb90663b2f78a2e0b37a96618ac2c2227a98abe05a16c5a9  ./docs/NEEDS_SOURCE.md
-2dbbf12d2c65994f16cf04f0f1e8d81f613e8a6ed8773b44d6af04ba45b630ed  ./docs/NUMBERS.md
+1598b9165c52f007d773d11d07cbf771b101f10702504d8d78f817f9e61e71a3  ./docs/NUMBERS.md
 966b3b11e987fc2df36dfe5d3172f6b461d0c1ecc0d7a50dbbb117852445fadc  ./docs/ORPHAN_ROWS.tsv
 3e84b8ffa831bc823f9bafdc6e36b3d227048b1bd026cf96936204e61c009efe  ./docs/PROCEDURE_VERIFY.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
@@ -2915,7 +2916,7 @@ e1c3046f871dc49b5754874c2be3a103b89c867db40222e9eb996a9203dfe331  ./tools/apk_si
 cdc4ad24ee88f602ff3b0c3df598ebce9ca098f684a277bb2af6f788b645880e  ./tools/apple_limits.py
 05d60a128ed68985d328fdd7fac524eaabaec2a0ab0c70e2bfd08fd70a9817ff  ./tools/apply_surah_titles.py
 f73c20fb8d81f406940136aef4e12a9af10354c43941d714fecea797c60e297c  ./tools/askcalc_wire.py
-92120fbf1dfb401fc7a66b7778bc1454e001587f235f1bf2f880451bb1780282  ./tools/assets_sha256.txt
+4ad90a5ddef525a53d1c1828309fa0fcaf8151b9ad5f085f9f660eba5084937f  ./tools/assets_sha256.txt
 d051ad5aa41dab70e1c9b338d2ec9cbc27a7dd08faa24d615ae379fb09023027  ./tools/assume_count.py
 495ba94c44a6a4d5463aa4283d68415cfb813956d4f5a5d943e42add71a4033f  ./tools/atomic_write.py
 563a474200888543877505867b3fe2803c510ca40d6b548872737874854f9682  ./tools/attack50_any.py
@@ -3479,6 +3480,7 @@ e1f702c1850bf7392a6e30044cb3a48b58eccbd46843e4b364dd530ea3d0c50e  ./tools/v17_pa
 132c81ea5198d09021f38543d5e1a47da989f2621c5438412861fc3dee8f582e  ./tools/v7_names_to_json.py
 cfad9ddabeaec33890900105965e6fe39c08722d58ed19efe38a15ff9dc11c0a  ./tools/verify_apk.sh
 3f8496d10ca574aecec62dd120c6e988c64231f7b0b5ef223db5f80f2f5eaad9  ./tools/verify_attestation.py
+da2ad6e0d0329f92790842494fa81e0ea35396d4467e96792bf2b8bed5109752  ./tools/verify_claims.py
 6277c8d35c135cc105ab49a6c5c12405954276bc075f782153a0a13b8ae088a5  ./tools/verify_everything.sh
 10858c9bbf3c0f4aedf1bdef8465d8ce2156c90dd594fecb35c2ea45866d3316  ./tools/verify_patch.sh
 4aa1dadfb9e299aa58dae1203c4d540434c347db6c2479bb4e4ba4396b57f6bf  ./tools/verse_span_audit.py
