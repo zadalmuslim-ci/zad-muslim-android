@@ -26,8 +26,35 @@ A = os.path.join("app", "src", "main", "assets", "vol", "data", "oi_lz")
 MARKS = [b"<div", b"</div", b"<span", b"</span", b"{{", b"}}", b"#META#", b"PageV"]
 
 
+def _visible_volumes(root):
+    """المتن اللي المستخدم بيقراه: الملفات المعلنة في صفوف ظاهرة بس.
+
+    2026-12-13 (قرار main): «بوابة على ملف محدش بيشوفه بتعلّم الناس تتجاهل البوابة» — والمخفي
+    ما يتنسيش: بيتعدّ ويتطبع كـ`hidden_markup=N` في نفس السطر، مش بيسقّط البوابة ومش بيتخبّى.
+    ملفات `_idx.lzma` فهارس مولّدة (مراجع صفحات ومصطلحات) مش متن كتاب.
+    """
+    cat = os.path.join(root, "app", "src", "main", "assets", "oi_books.json")
+    books = json.load(open(cat, encoding="utf-8"))["books"]
+    vis, hid = set(), set()
+    for b in books:
+        if b.get("alias") or (b.get("src") or "oi").lower() == "direct":
+            continue
+        parts = b.get("parts") or []
+        n = int(b.get("n") or 1)
+        if parts:
+            names = ["%s01.lzma" % p.split("|")[0].strip() for p in parts]
+        else:
+            names = ["%s%s.lzma" % (b.get("key"), "0%d" % i if i < 10 else str(i)) for i in range(1, n + 1)]
+        hidden = b.get("hidden") is True or str(b.get("hidden")) == "true"
+        for nm in names:
+            p = os.path.join(root, A, nm)
+            if os.path.isfile(p):
+                (hid if hidden else vis).add(p)
+    return sorted(vis), sorted(hid - vis)
+
+
 def _volumes(root):
-    # ملفات _idx.lzma فهارس مولّدة (مراجع صفحات ومصطلحات) مش متن كتاب، فـPageV فيها مرجع مش أثر ترميز.
+    # كل الملفات (للأداة المستقلة) — البوابة تستعمل _visible_volumes.
     return sorted(p for p in glob.glob(os.path.join(root, A, "*.lzma")) if not p.endswith("_idx.lzma"))
 
 
@@ -43,9 +70,9 @@ def scan_file(path):
 
 
 def gate_markup_parity(root="."):
-    vols = _volumes(root)
+    vols, hidden = _visible_volumes(root)
     if not vols:
-        return False, "مفيش مجلدات مشحونة في %s" % A
+        return False, "مفيش مجلدات معلنة في صفوف ظاهرة تحت %s" % A
     bad = []
     for p in vols:
         try:
@@ -55,10 +82,22 @@ def gate_markup_parity(root="."):
             continue
         if hits:
             bad.append("%s: %s" % (os.path.basename(p), " · ".join("%s×%d" % (m, c) for m, c in hits)))
+    # دَين المخفي: بيتعدّ ويتطبع، مش بيسقّط البوابة ومش بيتنسى.
+    hidden_bad = []
+    for p in hidden:
+        try:
+            if scan_file(p):
+                hidden_bad.append(os.path.basename(p))
+        except Exception:
+            pass
+    tail = " · hidden_markup=%d من %d" % (len(hidden_bad), len(hidden))
+    if hidden_bad:
+        tail += " (" + " · ".join(hidden_bad[:5]) + ")"
     if bad:
-        return False, ("%d ملف فيه أثر ترميز من %d: %s"
-                       % (len(bad), len(vols), " · ".join(bad[:6])))
-    return True, "مجلدات=%d · صفر أثر ترميز (%s)" % (len(vols), " · ".join(m.decode() for m in MARKS))
+        return False, ("%d ملف ظاهر فيه أثر ترميز من %d%s: %s"
+                       % (len(bad), len(vols), tail, " · ".join(bad[:6])))
+    return True, "مجلدات ظاهرة=%d · صفر أثر ترميز (%s)%s" % (
+        len(vols), " · ".join(m.decode() for m in MARKS), tail)
 
 
 def canary():
@@ -66,6 +105,9 @@ def canary():
     import tempfile
     d = tempfile.mkdtemp()
     os.makedirs(os.path.join(d, A), exist_ok=True)
+    cat = os.path.join(d, "app", "src", "main", "assets", "oi_books.json")
+    json.dump({"books": [{"key": "clean", "cat": "sira", "name": "كاناري", "n": 1, "src": "oi"}]},
+              open(cat, "w", encoding="utf-8"), ensure_ascii=False)
     clean = b'DB.oi=window.DB.oi||{};DB.oi["k1"]=[["\xd8\xa8\xd8\xa7\xd8\xa8", "\xd9\x86\xd8\xb5"]];'
     dirty = clean[:-2] + b'<div dir="rtl"> \xd9\x86\xd8\xb5 {{ </div>]];'
     ok1 = ok2 = None
