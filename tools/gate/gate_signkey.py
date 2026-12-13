@@ -103,11 +103,48 @@ APKSIGNER_CANDIDATES = ('apksigner', '/tmp/tc/bt/android-14/apksigner',
                        '/downloads/android-sdk/build-tools/*/lib/apksigner.jar')
 
 
+def apksigner_candidates():
+    """2026-12-13: القايمة كانت مثبّتة على مسارات بوكس واحد. على رانر GitHub الأداة موجودة في
+    `$ANDROID_HOME/build-tools/<ver>/apksigner`، والبوابة قالت «مفيش apksigner» ووقّفت البناء على
+    APK سليم (fast-apk 49095034019 على 3134665c: COPIES/SAME/KEY/PIN كلهم PASS وVERDICT: FAIL
+    بسبب الأداة). فالمسارات بقت مشتقة من متغيّرات البيئة، وكل إصدارات build-tools بتتقرا مش واحد مثبت
+    بالاسم — إصدار جديد على الرانر ما يكسرش البوابة."""
+    import glob
+    out = ['apksigner']
+    roots = []
+    for env in ('ANDROID_HOME', 'ANDROID_SDK_ROOT', 'ANDROID_SDK'):
+        v = os.environ.get(env)
+        if v:
+            roots.append(v)
+    roots += ['/usr/local/lib/android/sdk', '/tmp/tc/sdk', '/opt/android-sdk', '/downloads/android-sdk']
+    seen = set()
+    for r in roots:
+        if r in seen:
+            continue
+        seen.add(r)
+        out.append(os.path.join(r, 'build-tools', '*', 'apksigner'))
+        out.append(os.path.join(r, 'build-tools', '*', 'lib', 'apksigner.jar'))
+    out += ['/tmp/tc/bt/android-14/apksigner']
+    return tuple(out)
+
+
+def searched_paths():
+    """المسارات اللي دوّرنا فيها فعليًا — تتطبع مع الفشل عشان الرسالة تقول الحقيقة مش «مفيش apksigner»."""
+    import glob
+    hits = []
+    for c in apksigner_candidates():
+        if '*' in c:
+            hits.extend(sorted(glob.glob(c)))
+        else:
+            hits.append(c)
+    return hits
+
+
 def find_apksigner():
     import glob
-    for c in APKSIGNER_CANDIDATES:
+    for c in apksigner_candidates():
         if '*' in c:
-            for g in sorted(glob.glob(c)):
+            for g in sorted(glob.glob(c), reverse=True):
                 if os.path.isfile(g) and os.access(g, os.X_OK):
                     return g
         elif os.path.isabs(c):
@@ -164,7 +201,8 @@ def apk_v2(apk):
     """توقيع APK v2/v3 عبر apksigner."""
     a = find_apksigner()
     if not a:
-        return 'unmeasured', None, 'مفيش apksigner'
+        tried = [p for p in searched_paths() if p][:6]
+        return 'unmeasured', None, 'مفيش apksigner — دوّرت في: ' + ' · '.join(tried)
     # apksigner.jar لازم يتشغّل بـjava -jar: سكربت الغلاف بيفشل على البوكس ده.
     argv = [a, 'verify', '--print-certs', apk]
     if a.endswith('.jar'):
