@@ -1,0 +1,113 @@
+name: Search index diagnostic (build only — no publish)
+
+# 2026-12-13 (قرار main): الـrelease مش وسيلة تشخيص. الوركفلو ده بيبني بس ويطبع،
+# وبيرفع اللوج كـartifact. صفر نشر: مفيش release، مفيش attest، مفيش رفع.
+# السؤال اللي بيجاوبه: مين بيحوّل assets/oi_search.idx.gz لـassets/oi_search.idx الخام في مسار assembleShip؟
+#
+# زرار يدوي فقط (workflow_dispatch) — مفيش push، فمفيش بناء تلقائي.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: search-index-diag-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  diag:
+    name: "assembleShip → مين بيفك ضغط oi_search.idx.gz؟"
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      # التوقيع وقت التغليف بس. الـAPK مش بيطلع من هنا ومش بيتنشر.
+      - name: المفتاح الثابت (للتغليف فقط — صفر نشر)
+        env:
+          KS_B64: ${{ secrets.ZAD_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.ZAD_STORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          [ -n "${KS_B64:-}" ] && [ -n "${KS_PW:-}" ] || { echo "::error::ZAD_KEYSTORE_B64/ZAD_STORE_PASSWORD مش مضبوطين"; exit 1; }
+          mkdir -p .ci/rel-key
+          KS="$GITHUB_WORKSPACE/.ci/rel-key/zad-release.jks"
+          printf '%s' "$KS_B64" | base64 -d > "$KS"
+          printf '%s' "$KS_PW" > .ci/rel-key/store.pw
+          chmod 600 "$KS" .ci/rel-key/store.pw
+          echo "ZAD_STORE_FILE=$KS" >> "$GITHUB_ENV"
+          echo "ZAD_STORE_PASSWORD_FILE=$GITHUB_WORKSPACE/.ci/rel-key/store.pw" >> "$GITHUB_ENV"
+          echo "ZAD_KEY_ALIAS=zad" >> "$GITHUB_ENV"
+
+      - name: ١) الأصول قبل البناء
+        run: |
+          set -uo pipefail
+          {
+            echo "── date: $(date -u +%FT%TZ) · sha: $GITHUB_SHA"
+            echo "── ls -l app/src/main/assets/oi_search* ──"
+            ls -l app/src/main/assets/oi_search* || true
+            echo "── sha256 للـ.gz ──"
+            sha256sum app/src/main/assets/oi_search.idx.gz 2>/dev/null || echo "MISSING_GZ"
+            echo "── موجود خام في الشجرة؟ ──"
+            test -e app/src/main/assets/oi_search.idx && echo "RAW_PRESENT_IN_TREE=YES" || echo "RAW_PRESENT_IN_TREE=NO"
+            echo "── sha256 للخام ──"
+            sha256sum app/src/main/assets/oi_search.idx 2>/dev/null || echo "NO_RAW_IN_TREE"
+          } 2>&1 | tee -a diag.log
+
+      - name: ٢) البناء — assembleShip فقط
+        run: |
+          set -o pipefail
+          gradle :app:assembleShip -Pzad.allowOversize=YES -x lintVitalAnalyzeRelease -x verifySigning -x verifyApkSigned --no-daemon --stacktrace 2>&1 | tee -a diag.log
+
+      - name: ٣) بعد البناء — كل oi_search تحت app/build والـAPK والبوابة
+        if: always()
+        run: |
+          set -uo pipefail
+          {
+            echo "── find app/build -name 'oi_search*' ──"
+            find app/build -name 'oi_search*' -exec ls -l {} \; 2>/dev/null | head -50 || true
+            echo "── الأصول بعد البناء (اتغيرت في مكانها؟) ──"
+            ls -l app/src/main/assets/oi_search* || true
+            test -e app/src/main/assets/oi_search.idx && echo "RAW_APPEARED_IN_TREE=YES" || echo "RAW_APPEARED_IN_TREE=NO"
+          } 2>&1 | tee -a diag.log
+          APK=$(ls -S app/build/outputs/apk/ship/*.apk 2>/dev/null | head -1)
+          {
+            echo "── APK=$APK ──"
+          } 2>&1 | tee -a diag.log
+          if [ -n "${APK:-}" ]; then
+            {
+              ls -l "$APK"
+              echo "── unzip -l | grep -i oi_search ──"
+              unzip -l "$APK" | grep -i oi_search || true
+              echo "── بوابة فهرس البحث ──"
+            } 2>&1 | tee -a diag.log
+            python3 tools/gate_search_index_apk.py --apk "$APK" 2>&1 | tee -a diag.log || echo "GATE_EXIT=$?" | tee -a diag.log
+          fi
+
+      - name: ٤) ارفع اللوج (artifact فقط — مفيش release)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: search-index-diag
+          path: diag.log
+          if-no-files-found: warn
