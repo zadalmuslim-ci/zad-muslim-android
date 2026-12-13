@@ -96,16 +96,6 @@ object Registry {
 
     /** Extra screens added at run time (used by tests to prove a failing screen does not close the app). */
     val extra = androidx.compose.runtime.mutableStateListOf<ScreenDef>()
-    /**
-     * 2026-12-14 (G202): المعرّفات المسجّلة في التشغيل الحالي. بتتكتب مرة واحدة في MainActivity لما
-     * `defs` تتحسب، فأي زرار يعرف هل هدفه موجود قبل ما يرسم نفسه قابلًا للضغط. المقيس: ٥ أهداف
-     * (program · tracker · b3Prio · goals · health) في GEN_ENTRIES ومش مسجّلة، وكلهم كانوا أزرار ميّتة.
-     */
-    @Volatile var registeredIds: Set<String> = emptySet()
-
-    /** دالة تنقّل، أو null لو الهدف مش مسجّل — الصف بيبقى كارت إحصائي، مش زرار بيضغط ومفيش حاجة بتحصل. */
-    fun nav(id: String, arg: Int = 1): (() -> Unit)? = if (id in registeredIds) ({ Nav.go(id, arg) }) else null
-
     fun all(): List<ScreenDef> {
         val d = Data
         // A key that is missing must not crash the screen list: the registry is built at start-up for every screen,
