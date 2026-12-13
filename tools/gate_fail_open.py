@@ -26,6 +26,8 @@ import re
 import sys
 import tempfile
 
+# DENOM: ملفات .kt تحت app/src/main = 317 — G340 بتدور على نمط في الكود (null بيفتح · بصمة من خريطة واحدة)، مش بتعدّ أصول | else: الأصول المشحونة بتعدّها G76 وG302 وG86 وG193
+
 APP = os.path.join('app', 'src', 'main')
 NULLISH = re.compile(r'(==\s*null|null\s*==|isNullOrBlank\(\))')
 OPEN_RESULT = re.compile(r'(notMeasured\s*=\s*true|return\s+true\b)')
