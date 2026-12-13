@@ -11,8 +11,17 @@ name: Emulator matrix
 
 on:
   workflow_dispatch:
-  # 2026-12-13 (قرار main): المسار السريع fast-apk.yml بيغطي الحاجة الأساسية،
-  # ومصفوفة المحاكي بتاخد رَنَر كامل — بقت بالطلب بس.
+  # 2026-12-13 (قرار محمد عبر main): التطبيق لازم يشتغل على أندرويد ١٣، والمصفوفة هي اللي
+  # بتثبت ده على كل إصدار. رجعت على push. لو بقت تقيلة، تتضيّق لفرع التسليم بالاسم.
+  push:
+    branches: [main, 'ci/**']
+    paths:
+      - 'app/**'
+      - 'core/**'
+      - 'zpk/**'
+      - 'gradle/**'
+      - 'build.gradle.kts'
+      - '.github/workflows/emulator-matrix.yml'
 permissions:
   contents: read
 
@@ -444,9 +453,11 @@ jobs:
           api-level: ${{ matrix.api }}
           target: google_apis
           arch: ${{ matrix.arch }}
-          profile: pixel_5
+          # 2026-12-13 (قرار محمد): أحدث بروفايل متاح في الرَنَر — أقرب لجهاز حقيقي من pixel_5.
+          profile: pixel_7
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          # 2026-12-13: موارد صريحة — من غيرها المحاكي بياخد الافتراضي (٢ جيجا/٢ نواة) والقياس بيبقى أبطأ من جهاز حقيقي.
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -memory 4096 -cores 4 -no-snapshot
           script: |
             bash matrix.sh
 
