@@ -2769,7 +2769,7 @@ c9b3cce65c9f87c39a0a171fd5b108a7682c3f43aed98b26a46bed761f3ebc0b  ./zpk/src/main
 cc3366e747248f601b6570e63d034125e0b8f1570fb7f59e907b3db651ca27c1  ./zpk/src/test/kotlin/zpk/EntryCapTest.kt
 d2d50ef92cdfd54540d8d58a897106d6034f6b351f86d5d4f5a1c4cf22d3d354  ./zpk/src/test/kotlin/zpk/ManifestSafetyTest.kt
 687a46e7771a76a71f383c035846eb7520e6f13a03e651e1acf8aa7620759803  ./zpk/src/test/kotlin/zpk/ReaderRegressionTest.kt
-d0afe357c8959d592b4afe1a644a30e2c48f7a38b67ee9b91f36d8fcb3eef4bf  ./zpk/src/test/kotlin/zpk/ShippedPackOpenTest.kt
+07d62ad30d2bf1e0aab277c1594c878aac942de95b8b997f5f3fc926275dab36  ./zpk/src/test/kotlin/zpk/ShippedPackOpenTest.kt
 5d53054e0b1420dae443b11b5b0a69f08faf77bbea7e699179d408f9c73d2fb2  ./zpk/src/test/kotlin/zpk/ZpkWriterRoundTripTest.kt
 b09b1a602a9ee9c8bc5ff1c345bf5c5f2704cf8af06a0d183324deedcdeef05d  ./zpk/src/test/resources/zpk_writer.manifest
 374914b3d40653a261896aa0024894a9e5e7608a96d49b10bc2bbfd59da60d9d  ./zpk/src/test/resources/zpk_writer.pack.b64
