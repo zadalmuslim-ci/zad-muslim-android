@@ -30,3 +30,14 @@ features_cancelled	32	feature	c9b4361	themes/41 task	tools/REMOVED.tsv (state=go
 themes_built	22	theme	c9b4361	themes/41 task	Themes22.kt SPEC count · DesignSpecTest.kt:11
 themes_specified	37	theme	c9b4361	themes/41 task	spec/themes_37.json
 themes_requested	41	theme	c9b4361	themes/41 task	طلب محمد ٢ ديسمبر (٣٠ ثم ٤٠ ثم ٤١) — /memory salawati.md
+dead_assets	10	file	f26dc4d	themes/41 task	python3 /tmp/an/measure_dead.py — vol/data/oi_lz/olq01.lzma, vol/data/oi_lz/olq_idx.lzma, vol/data/oi_lz/ojg01.lzma, vol/data/oi_lz/ojg_idx.lzma, vol/data/dp/sira_hisham.js, v7_names.tsv, quran_quote_no_brackets.tsv, vol/manifest.json, data/dropped_empty.tsv, vol/data/HIDDEN.tsv
+dead_assets_bytes	6740273	byte	f26dc4d	themes/41 task	python3 /tmp/an/measure_dead.py
+pending_decision_assets	2	file	f26dc4d	themes/41 task	رياض الصالحين — نسخة oi_lz مكررة؛ القرار عند main
+pending_decision_bytes	253931	byte	f26dc4d	themes/41 task	python3 /tmp/an/measure_dead.py
+stems_lexicon_rows	145890	word	f26dc4d	themes/41 task	wc -l app/src/main/assets/ar-stems.tsv ناقص سطر العنوان — معجم جذور بلا قارئ: ميزة ناقصة مش مخلفات
+stems_quran_distinct_words	13986	word	f26dc4d	themes/41 task	python3 /tmp/an/stems_cov.py — quran.js بعد شيل التشكيل
+stems_quran_coverage_distinct	51.8	percent	f26dc4d	themes/41 task	python3 /tmp/an/stems_cov.py
+stems_quran_coverage_tokens	69.8	percent	f26dc4d	themes/41 task	python3 /tmp/an/stems_cov.py
+screens_displayed_total	279	screen	f26dc4d	themes/41 task	Registry.homeEntries(Registry.all()) · MainActivity.kt:489 · HomeScreen بلا فلتر
+screens_displayed_static_snapshot	33	screen	f26dc4d	themes/41 task	من الـ89: ContentScreen بلقطة قديمة (GenScreens.kt:66) وبتُعرض في الرئيسية
+screens_displayed_forward_only	56	screen	f26dc4d	themes/41 task	LegacyForward بيحوّل على شاشة موجودة (GenScreens.kt:65) وبتُعرض في الرئيسية
