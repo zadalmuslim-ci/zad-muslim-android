@@ -19,8 +19,18 @@ import java.util.zip.GZIPInputStream
  */
 object ZsiIndex {
 
-    /** اسم الأصل المضغوط جوه الـAPK. */
+    /** اسم الأصل المضغوط جوه الـAPK — الاسم المنطقي المفضّل. */
     const val ASSET = "oi_search.idx.gz"
+
+    /**
+     * 2026-12-13 (عيب مقيس): الكود كان بيفتح اسم واحد (`oi_search.idx.gz`) والشجرة بتشحن
+     * `oi_search.idx.gz.gz` (10,164,314 بايت) — فالفهرس ما كانش بيتفتح أصلًا.
+     * AGP بيفك `*.gz` وقت التعبئة، والبناء ممكن يضغط مرتين، فالاسم اللي بيوصل للـAPK مش مضمون.
+     * الحل: بنجرّب الأسماء المحتملة بالترتيب، وبنفكّ **حسب الامتداد اللي لقيناه**.
+     */
+    val CANDIDATES: List<String> = listOf(
+        "oi_search.idx.xz", "oi_search.idx.gz", "oi_search.idx.gz.gz", "oi_search.idx",
+    )
 
     /** اسم الملف المفكوك في `filesDir`. */
     const val NAME = "oi_search.idx"
@@ -92,15 +102,32 @@ object ZsiIndex {
                 ErrLog.log("zsi", "asset loader مش جاهز")
                 return null
             }
-            val gz = try { loader(ASSET) } catch (e: Throwable) {
-                ErrLog.log("zsi", "قراءة " + ASSET + " فشلت: " + e.javaClass.simpleName)
-                null
-            } ?: return null
+            var picked = ""
+            var gz: ByteArray? = null
+            for (cand in CANDIDATES) {
+                val b = try { loader(cand) } catch (e: Throwable) { null }
+                if (b != null && b.isNotEmpty()) { picked = cand; gz = b; break }
+            }
+            if (gz == null) {
+                ErrLog.log("zsi", "مفيش أصل فهرس تحت أي اسم من: " + CANDIDATES.joinToString(" · "))
+                return null
+            }
+            if (picked.endsWith(".xz")) {
+                // JDK مفيهوش XZ؛ لو البناء شحن .xz لازم يتحوّل .gz أو نضيف فاكّ XZ صريح.
+                ErrLog.log("zsi", "الأصل المشحون xz ومفيش فاكّ XZ في التطبيق: " + picked)
+                return null
+            }
+            ErrLog.log("zsi", "فهرس البحث: الأصل المشحون = " + picked + " (" + gz.size + " بايت)")
             val tmp = File(dir, NAME + ".tmp")
             try {
-                GZIPInputStream(ByteArrayInputStream(gz)).use { ins ->
-                    FileOutputStream(tmp).use { fos -> ins.copyTo(fos, 1 shl 16) }
+                // فكّ طبقات gzip كلها: .gz.gz معناها طبقتين (البناء ضغط أصلًا مضغوط).
+                var cur: ByteArray = gz
+                var name = picked
+                while (name.endsWith(".gz")) {
+                    cur = GZIPInputStream(ByteArrayInputStream(cur)).use { it.readBytes() }
+                    name = name.removeSuffix(".gz")
                 }
+                FileOutputStream(tmp).use { fos -> fos.write(cur) }
             } catch (e: Throwable) {
                 ErrLog.log("zsi", "فك الضغط فشل: " + e.javaClass.simpleName)
                 tmp.delete()
