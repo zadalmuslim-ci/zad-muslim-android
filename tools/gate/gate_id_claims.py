@@ -26,8 +26,10 @@ GATES = 'tools/gates.py'
 GATE_DIR = 'tools/gate'
 
 # A registered id is either a tuple entry in the registry list or a gate function.
-REG_RE = re.compile(r'\("(G\d{3})",\s*"')
-DEF_RE = re.compile(r'^def (G\d{3})\(', re.M)
+# G\d{3,4}: G1000+ is a real gate number (G1000 shipped in the selfcheck module). A \d{3}-only
+# pattern skipped it entirely, so a four digit number could be taken twice with nothing to see.
+REG_RE = re.compile(r'\("(G\d{3,4})",\s*"')
+DEF_RE = re.compile(r'^def (G\d{3,4})\(', re.M)
 
 
 def registered_ids(root):
