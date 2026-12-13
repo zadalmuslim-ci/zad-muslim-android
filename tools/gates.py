@@ -8134,21 +8134,77 @@ def _g141(root):
     files = sorted(_glob.glob(os.path.join(root, "app/src/main/java/com/zadmuslim/app2/*.kt")))
     if not files:
         return None, "مفيش ملفات كوتلن — البوابة مش مقاسة"
+    # 2026-12-13: القائمة الثابتة كانت بتحمر على `NEW4` في Themes41.kt — وهي مش كتالوج تاني:
+    # نفس الملف، ومكوّنة جوّه `all()`. القاعدة بقت: الاسم مقبول لو (أ) في القائمة المعلنة،
+    # أو (ب) في ملف الكتالوج الواحد و**مذكور في تعبير all()** — يعني بيدخل في الكتالوج المعروض.
+    comp = set()
+    for f in files:
+        try:
+            txt = open(f, encoding="utf-8").read()
+        except OSError:
+            continue
+        for m in re.finditer(r"fun\s+all\s*\(\s*\)[^=]*=\s*([^\n]+)", txt):
+            comp |= set(re.findall(r"[A-Za-z_][A-Za-z0-9_]*", m.group(1)))
     bad = []
     for f in files:
         try:
             txt = open(f, encoding="utf-8").read()
         except OSError:
             continue
+        base = os.path.basename(f)
         for m in _THEME_CATALOGUE_DECL.finditer(txt):
-            if m.group(1) not in _THEME_CATALOGUE_OK:
-                bad.append("%s:%s" % (os.path.basename(f), m.group(1)))
+            name = m.group(1)
+            if name in _THEME_CATALOGUE_OK:
+                continue
+            if base == "Themes41.kt" and name in comp:
+                continue
+            bad.append("%s:%s" % (base, name))
     if bad:
         return False, "كتالوج سمات تاني غير المعلن (%d): %s" % (len(bad), " · ".join(bad[:5]))
-    return True, "كتالوج واحد: SPEC + EXTRA = Themes41.all()"
+    return True, "كتالوج واحد: %s = Themes41.all()" % (" + ".join(sorted(comp - {"Themes22", "List", "Themes41", "fun", "all"})) or "SPEC")
 
 
 GATES.append(("G141", "كتالوج السمات واحد (SPEC + EXTRA) ومفيش كتالوج تاني", _g141))
+
+# 2026-12-13: ٣ موديولات كانت مكتوبة في `tools/gate/` وعمرها ما اشتغلت (G171: «مش مربوط بأي تسجيل»).
+# كود موجود وتغطية غايبة = أسوأ من غياب الكود. الربط هنا، والموديول هو المرجع مش نسخة تانية.
+import gate_guard_discard as _ggd
+GATES.append(("G441", _ggd.NAME, _ggd.gate))
+import gate_regex_alt_order as _gra
+GATES.append(("G442", _gra.NAME, _gra.gate))
+import gate_test_tag_exists as _gte
+GATES.append(("G443", _gte.NAME, _gte.gate))
+
+# G580: `*.gz` في assets بيتشال منه اللاحقة في الـAPK — كود بيقراه بـGZIPInputStream بيموت بصمت.
+# الموديول CLI (لازم --root) فمش مسجّل زي الباقي؛ الربط هنا بمهايء بياخد الجذر من الرن.
+import gate_no_implicit_gz as _gnig
+def _g580(root):
+    exc = _gnig.load_exceptions(root)
+    ok, total, bad = _gnig.report(root, exc, quiet=True)
+    if not ok:
+        return False, "أصل .gz مقروء بالاسم وبـGZIPInputStream: %d من %d — %s" % (
+            len(bad), total, " · ".join(str(b) for b in list(bad)[:4]))
+    return True, "أصول .gz=%d · صفر قراءة بالاسم الخام" % total
+GATES.append(("G580", "لا أصل .gz بيقراه الكود بنفس الاسم بـGZIPInputStream", _g580))
+
+# G328: بوابة تقسيم أقسام oi — كانت مكتوبة براس G181، وG181 محجوز لبوابة «شاشات UDSpec موصولة»،
+# فكانت بتقرا نفسها بوابة تانية وعمرها ما اشتغلت. اتاخد ليها رقم من بلوكي (G320-G339).
+import importlib.util as _ilu
+def _g328(root):
+    _p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gate', 'gate_oi_split.py')
+    _spec = _ilu.spec_from_file_location('g328_oi_split', _p)
+    _m = _ilu.module_from_spec(_spec)
+    _spec.loader.exec_module(_m)
+    if hasattr(_m, 'check'):
+        fails, n = _m.check(root)
+        if fails:
+            return False, "كتب=%d · %d مخالف: %s" % (n, len(fails), " · ".join(fails[:5]))
+        return True, "كتب=%d · بصمة العناوين + نسبة التقسيم سليمة" % n
+    fn = getattr(_m, 'gate', None) or getattr(_m, 'run', None)
+    if fn is None:
+        return False, "gate_oi_split.py مفيهوش check() ولا gate() — البوابة مش قابلة للتنفيذ"
+    return fn(root)
+GATES.append(("G328", "تقسيم أقسام oi مطابق للمصدر: بصمة العناوين + نسبة التقسيم", _g328))
 
 
 # ---------------------------------------------------------------- G142: صفر علامة تعارض
@@ -8718,6 +8774,34 @@ def _g171_workflow_ids(root):
     return out
 
 
+def _g171_ci_step(root, mod):
+    """الموديول بيتشغّل كخطوة CI (workflow أو gate_all) — الشكل مش تسجيل في GATES بس."""
+    import glob as _glob
+    pats = [os.path.join(root, '.github/workflows/*.yml'),
+            os.path.join(root, '.github/workflows/*.yaml'),
+            os.path.join(root, 'tools/gate_all.py'),
+            os.path.join(root, 'tools/*.sh')]
+    for pat in pats:
+        for p in _glob.glob(pat):
+            try:
+                if mod in rd(p):
+                    return True
+            except OSError:
+                continue
+    return False
+
+
+def _g171_tool(path):
+    """أداة CLI (argparse + مُعامِلات) بلا `gate(` وبلا `GATE_ID` ⇒ مش بوابة."""
+    try:
+        src = rd(path)
+    except OSError:
+        return False
+    if 'GATE_ID' in src or re.search(r'^def\s+gate\s*\(', src, re.M):
+        return False
+    return 'argparse' in src
+
+
 def G171(root):
     """كل ملف بوابة مكتوب في راسه رقم بوابته؛ الرقم ده لازم يكون من أرقام تسجيله في GATES."""
     gpath = os.path.join(root, "tools", "gates.py")
@@ -8732,7 +8816,7 @@ def G171(root):
     if not reg:
         return False, "مفيش ولا موديول بوابة مربوط بتسجيل — الفحص نفسه مش شغّال"
     ids = {gid for gid, _, _ in GATES}
-    heads, bad, dead = [], [], []
+    heads, bad, dead, tools_only = [], [], [], []
     for f in sorted(glob.glob(os.path.join(root, "tools", "gate_*.py")) +
                     glob.glob(os.path.join(root, "tools", "gate", "gate_*.py"))):
         mod = os.path.basename(f)[:-3]
@@ -8752,6 +8836,16 @@ def G171(root):
             bad.append("%s: الراس %s · السجل %s" % (mod, H, "/".join(regs)))
         elif H in (wf.get(mod) or set()):
             pass
+        elif _g171_ci_step(root, mod):
+            # 2026-12-13: `gate_no_deletion.py` بيتشغّل كخطوة في `ci.yml` و`tools/gate_all.py`،
+            # مش كتسجيل في GATES. الشكل ده مش «مش مربوط» — ده مربوط بخطوة CI، وG171 كانت
+            # بتحمر عليه لأنها بتعرف شكل التسجيل بس.
+            pass
+        elif _g171_tool(f):
+            # أداة CLI بمُعامِلات إجبارية (repo/branch/local · تقرير) مش بوابة شجرة:
+            # مينفعش تتنادى من مشغّل البوابات بلا مدخلات. ملكيتها لـG203 (موديول ميت)، مش لـG171.
+            tools_only.append("%s:%s" % (mod, H))
+            continue
         elif H not in ids:
             dead.append("%s: الراس %s · مش مسجّل في GATES ولا في workflow بيشغّله" % (mod, H))
         else:
@@ -8760,7 +8854,10 @@ def G171(root):
         return None, "مفيش ملف بوابة في راسه رقم — مفيش حاجة تتقاس (N/A مش PASS)"
     if bad or dead:
         return False, "مخالف=%d · " % (len(bad) + len(dead)) + " · ".join(bad + dead)
-    return True, "ملفات برقم=%d · موديولات مربوطة=%d · كلها مطابقة" % (len(heads), len(reg))
+    det = "ملفات برقم=%d · موديولات مربوطة=%d · كلها مطابقة" % (len(heads), len(reg))
+    if tools_only:
+        det += " · أدوات CLI مش بوابات (خارج نطاق G171، ملك G203): " + " · ".join(tools_only)
+    return True, det
 
 GATES.append(("G171", "تسمية البوابة في راس ملفها مطابقة لتسجيلها في GATES", G171))
 

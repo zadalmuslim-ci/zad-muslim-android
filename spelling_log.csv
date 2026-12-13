@@ -378,8 +378,6 @@ test/KBankStreamTest.kt,14,كلمة,حقيقى,حقيقي,1
 test/KBankStreamTest.kt,14,كلمة,التدريجى,التدريجي,1
 test/KBankStreamTest.kt,45,كلمة,الإجمالى,الإجمالي,1
 test/KBankTest.kt,12,كلمة,فى,في,1
-app/src/main/assets/vol/data/oi_lz/ibnqyfawaid01.lzma,30,كلمة,لاكن,لكن,1
-app/src/main/assets/vol/data/oi_lz/ibnqyhijratayn01.lzma,22,كلمة,ذالك,ذلك,1
 app/src/main/assets/vol/data/oi_lz/ibnqyighatha02.lzma,0,كلمة,ذالك,ذلك,1
 app/src/main/assets/vol/data/oi_lz/ibnqyzad04.lzma,148,كلمة,هؤلا,هؤلاء,1
 app/src/main/assets/vol/data/oi_lz/icro01.lzma,72,كلمة,هؤلا,هؤلاء,1
@@ -388,7 +386,6 @@ app/src/main/assets/vol/data/oi_lz/majmuc08.lzma,15,كلمة,ذالك,ذلك,1
 app/src/main/assets/vol/data/oi_lz/ojc02.lzma,585,كلمة,كذالك,كذلك,1
 app/src/main/assets/vol/data/oi_lz/oke01.lzma,33,كلمة,هؤلا,هؤلاء,1
 app/src/main/assets/vol/data/oi_lz/olq01.lzma,40647,كلمة,كذالك,كذلك,1
-app/src/main/assets/vol/data/oi_lz/omd01.lzma,242,كلمة,ذالك,ذلك,1
 app/src/main/assets/vol/data/oi_lz/omh07.lzma,224,كلمة,كذالك,كذلك,1
 app/src/main/assets/vol/data/oi_lz/oumd01.lzma,4521,كلمة,هاذه,هذه,1
 app/src/main/assets/vol/data/oi_lz/oumd01.lzma,6816,كلمة,هاذا,هذا,1
@@ -1461,8 +1458,6 @@ app/src/main/assets/vol/data/oi_lz/oumd01.lzma,60394,كلمة,هاذه,هذه,1
 app/src/main/assets/vol/data/oi_lz/oumd01.lzma,60400,كلمة,هاذه,هذه,1
 app/src/main/assets/vol/data/oi_lz/qurt01.lzma,38,كلمة,هؤلا,هؤلاء,2
 app/src/main/assets/vol/data/oi_lz/x03901.lzma,195,كلمة,هؤلا,هؤلاء,2
-app/src/main/assets/vol/data/oi_lz/ibnqyfawaid01.lzma,30,كلمة,لاكن,لكن,1
-app/src/main/assets/vol/data/oi_lz/ibnqyhijratayn01.lzma,22,كلمة,ذالك,ذلك,1
 app/src/main/assets/vol/data/oi_lz/ibnqyighatha02.lzma,0,كلمة,ذالك,ذلك,1
 app/src/main/assets/vol/data/oi_lz/ibnqyzad04.lzma,148,كلمة,هؤلا,هؤلاء,1
 app/src/main/assets/vol/data/oi_lz/icro01.lzma,72,كلمة,هؤلا,هؤلاء,1
@@ -1471,7 +1466,6 @@ app/src/main/assets/vol/data/oi_lz/majmuc08.lzma,15,كلمة,ذالك,ذلك,1
 app/src/main/assets/vol/data/oi_lz/ojc02.lzma,585,كلمة,كذالك,كذلك,1
 app/src/main/assets/vol/data/oi_lz/oke01.lzma,33,كلمة,هؤلا,هؤلاء,1
 app/src/main/assets/vol/data/oi_lz/olq01.lzma,40647,كلمة,كذالك,كذلك,1
-app/src/main/assets/vol/data/oi_lz/omd01.lzma,242,كلمة,ذالك,ذلك,1
 app/src/main/assets/vol/data/oi_lz/omh07.lzma,224,كلمة,كذالك,كذلك,1
 app/src/main/assets/vol/data/oi_lz/oumd01.lzma,4521,كلمة,هاذه,هذه,1
 app/src/main/assets/vol/data/oi_lz/oumd01.lzma,6816,كلمة,هاذا,هذا,1
