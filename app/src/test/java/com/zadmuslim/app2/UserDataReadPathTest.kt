@@ -40,6 +40,8 @@ class UserDataReadPathTest {
         "iweek", "lifeChart", "spiritDash", "timetrack", "b20Shop",
         // الدفعة ٩
         "ahMarks", "b10vnote", "fontarch", "sharecodes",
+        // الدفعة ١٠ — العرض بدون إذن (السلوك النظامي واقف على قرار الصلاحيات)
+        "adhkarRem", "b10dnd", "b12Quiet", "b12Elder", "focus", "silence", "saver", "protectionLimits", "meds", "b20Meds",
     )
 
     /** ملفات القوالب: بتعرض وبتخزن، ومش دليل توصيل. */
@@ -107,6 +109,6 @@ class UserDataReadPathTest {
 
     companion object {
         /** السقف: شاشات بيانات المستخدم − الموصول. بينزل مع كل دفعة، ومينفعش يطلع. */
-        const val BASELINE_UNWIRED = 18
+        const val BASELINE_UNWIRED = 8
     }
 }

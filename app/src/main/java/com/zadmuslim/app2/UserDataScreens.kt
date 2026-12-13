@@ -93,16 +93,25 @@ private fun CalcScreen(spec: UDSpec) {
 @Composable
 private fun TogglesScreen(spec: UDSpec) {
     val flags = remember(spec.id) { mutableStateOf(UserData.flags(spec.id)) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var note by remember(spec.id) { mutableStateOf<String?>(null) }
     Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("ud_root_${spec.id}")) {
         Text(spec.title, style = MaterialTheme.typography.titleLarge)
         val keys = if (spec.fields.isEmpty()) listOf("تشغيل") else spec.fields
         keys.forEach { k ->
             val on = flags.value[k] == true
             ZadTextButton({
-                UserData.setFlag(spec.id, k, !on)
+                val next = !on
+                UserData.setFlag(spec.id, k, next)
+                // 2026-12-13: المفاتيح اللي بتحتاج وصول نظام بتطلب الإذن لحظة الفتح، ولو رفض
+                // المفتاح بيرجع مقفول والنص بيقول السبب — الوعد ما يفضلش معلّق.
+                val msg = SystemFlags.apply(spec.id, next, context)
+                if (msg != null) { UserData.setFlag(spec.id, k, false); note = msg } else note = null
                 flags.value = UserData.flags(spec.id)
             }, Modifier.testTag("ud_flag_${spec.id}_$k")) { Text((if (on) "✓ " else "✗ ") + k) }
         }
+        val n = note
+        if (n != null) Text(n, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("ud_note_${spec.id}"))
     }
 }
 
