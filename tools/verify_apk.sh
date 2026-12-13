@@ -83,14 +83,29 @@ def need(cond, mid, message):
         raise HardError(mid, message)
 
 
+GATES = {
+    'apk.bytes': 'G630', 'apk.sha256': 'G630',
+    'sig.verified': 'G631',
+    'perms.camera': 'G632', 'perms.microphone': 'G632',
+    'books.state_missing': 'G633', 'books.state_missing_volume': 'G633',
+    'books.state_unreachable': 'G633', 'books.state_read_error': 'G633',
+    'books.state_bad_parse': 'G633',
+    'books.state_section_mismatch': 'G634',
+    'books.orphan_content_files': 'G635',
+    'books.missing_list_stale': 'G636', 'books.missing_list_undeclared': 'G636',
+    'version.code_floor': 'G637', 'version.code_increase': 'G637',
+    'keys.pin_in_dex': 'G638',
+}
+
+
 class Report:
     def __init__(self, apk):
         self.rows = []
         self.apk = apk
 
     def add(self, mid, value, method, status='INFO', expected=None, note=''):
-        self.rows.append({'id': mid, 'value': value, 'method': method, 'status': status,
-                          'expected': expected, 'note': note})
+        self.rows.append({'id': mid, 'gate': GATES.get(mid, ''), 'value': value, 'method': method,
+                          'status': status, 'expected': expected, 'note': note})
 
     def failures(self):
         return [r for r in self.rows if r['status'] == 'FAIL']
@@ -711,6 +726,7 @@ def step_strings(rep, args, ctx):
     dex_ar = set(s for s in dex_all if ARABIC.search(s))
     union = res_ar | dex_ar
     ctx['all_strings'] = set(dex_all) | set(res)
+    ctx['dex_all'] = dex_all
     ctx['arabic_union'] = union
     rep.add('strings.arsc_total', len(set(res)),
             'distinct strings in the resources.arsc global string pool', 'INFO')
@@ -722,6 +738,25 @@ def step_strings(rep, args, ctx):
             'distinct dex strings containing U+0600-U+06FF', 'INFO')
     rep.add('strings.arabic_unique', len(union),
             'size of the union of the two Arabic sets above', 'INFO')
+
+
+def step_keys(rep, args, ctx):
+    """G638: the shipped keys.bin against the pin that sits inside the same APK."""
+    zf, names = ctx['zf'], ctx['names']
+    kb = [n for n in names if n.endswith('keys.bin')]
+    if not kb:
+        rep.add('keys.present', 'MISSING', 'APK has no assets/keys.bin', 'MISSING')
+        return
+    blob = zf.read(kb[0])
+    kb_sha = hashlib.sha256(blob).hexdigest()
+    hex64 = set(x for x in ctx['dex_all'] if re.match(r'^[0-9a-f]{64}$', x))
+    in_dex = kb_sha in hex64
+    rep.add('keys.bytes', len(blob), 'size of %s inside the APK' % kb[0], 'INFO')
+    rep.add('keys.sha256', kb_sha, 'sha256sum of %s inside the APK' % kb[0], 'INFO')
+    rep.add('keys.pin_in_dex', 'YES' if in_dex else 'NO',
+            'is that sha256 one of the %d 64-hex constants in the APK dex' % len(hex64),
+            'PASS' if in_dex else 'FAIL',
+            note='' if in_dex else 'the dex pins a different hash than the shipped keys.bin')
 
 
 def step_screens(rep, args, ctx):
@@ -925,18 +960,22 @@ def step_books(rep, args, ctx):
             cmp_status(len(rows), args.expect_books), args.expect_books)
     rep.add('books.with_text', counts['OK'],
             'rows whose every declared volume resolves, decompresses and parses', 'INFO')
+    rep.add('books.with_content', sum(1 for r in rows if r['sha256']),
+            'rows that carry content bytes at all, reachable or not', 'INFO')
     rep.add('books.declared_no_text', counts['DECLARED_NO_TEXT'],
             'no content, and listed in assets/MISSING_BOOKS.txt or flagged pending/unavailable', 'INFO')
     rep.add('books.hidden_no_text', counts['HIDDEN_NO_TEXT'],
             'no content, not declared, but hidden from the library', 'INFO')
     rep.add('books.volumes', tot['vols'], 'content entries resolved and parsed, all books', 'INFO')
     rep.add('books.sections', tot['secs'],
-            'sum of per-book section counts (rule per shape: list length, secs length, block or item count)',
+            'sum of per-book section counts over %d books / %d volumes (rule per shape: list length, '
+            'secs length, block or item count)' % (sum(1 for r in rows if r['sha256']), tot['vols']),
             cmp_status(tot['secs'], args.expect_sections), args.expect_sections)
     rep.add('books.sections_declared', tot['secs_declared'],
             'sum of the section counts the books\' own _idx tables declare for the volumes that shipped', 'INFO')
     rep.add('books.letters', tot['letters'],
-            'sum over all books of the characters in every string value parsed (titles and bodies)',
+            'sum over the same %d books / %d volumes of the characters in every string value parsed '
+            '(titles and bodies)' % (sum(1 for r in rows if r['sha256']), tot['vols']),
             cmp_status(tot['letters'], args.expect_letters), args.expect_letters)
     rep.add('books.content_bytes', tot['bytes'],
             'sum of the bytes of every resolved content entry inside the APK', 'INFO')
@@ -1130,7 +1169,7 @@ def read_tsv(path):
 
 
 STEPS = [('zip', step_zip), ('size', step_size), ('signature', step_signature), ('manifest', step_manifest),
-         ('strings', step_strings), ('screens', step_screens), ('spelling', step_spelling),
+         ('strings', step_strings), ('keys', step_keys), ('screens', step_screens), ('spelling', step_spelling),
          ('books', step_books)]
 
 
@@ -1191,7 +1230,7 @@ def main(argv):
     rep.add('apk.out_dir', args.out, 'directory holding books.tsv, report.json, spelling_hits.tsv',
             'INFO')
 
-    fails = rep.failures()
+    fails = [r for r in rep.rows if r['status'] in ('FAIL', 'MISSING')]
     verdict = 'PASS' if not fails else 'FAIL'
     payload = {'apk': os.path.abspath(args.apk), 'verdict': verdict,
                'metrics': rep.rows, 'failures': len(fails), 'missing': len(rep.missing())}
@@ -1207,6 +1246,8 @@ def main(argv):
             if args.quiet and r['status'] not in ('FAIL', 'MISSING'):
                 continue
             line = '%-*s %-14s %s' % (w, r['id'], str(r['value'])[:90], r['status'])
+            if r['gate']:
+                line = r['gate'] + ' ' + line
             if r['expected'] is not None:
                 line += '  expected=%s' % r['expected']
             print(line)

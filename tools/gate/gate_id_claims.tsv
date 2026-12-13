@@ -146,3 +146,13 @@ G642	agent-01M9QJWBD8YMSKPAJE73DEHZM8	الرقم الحيّ هو اللي الب
 G643	agent-01M9QJWBD8YMSKPAJE73DEHZM8	كل رقم بأداة وشجرة ومقام (VERIFY-PROVENANCE)	2026-12-13	
 G644	agent-01M9QJWBD8YMSKPAJE73DEHZM8	صفر مدخلات = MISSING مش نجاح (VERIFY-ZERO-IS-MISSING)	2026-12-13	
 G645	agent-01M9QJWBD8YMSKPAJE73DEHZM8	أرقام البوابات جوّه البلوك وصفر تكرار (VERIFY-CLAIMS)	2026-12-13	
+G630	agent-01M9QFNR7E40ZZRZY8PMZR3CW3	APK identity: bytes and sha256 measured from the file, compared with the written values	2026-12-13
+G631	agent-01M9QFNR7E40ZZRZY8PMZR3CW3	APK signature v2/v3 verified from the bytes: signature over signed data plus the APK content digest	2026-12-13
+G632	agent-01M9QFNR7E40ZZRZY8PMZR3CW3	No camera and no microphone permission in the shipped manifest	2026-12-13
+G633	agent-01M9QFNR7E40ZZRZY8PMZR3CW3	Every volume a book declares resolves to a shipped entry through the path rule the app itself uses	2026-12-13
+G634	agent-01M9QFNR7E40ZZRZY8PMZR3CW3	Sections parsed from each volume equal the count the book's own _idx table declares	2026-12-13
+G635	agent-01M9QFNR7E40ZZRZY8PMZR3CW3	No oi_lz content file that no book row claims	2026-12-13
+G636	agent-01M9QFNR7E40ZZRZY8PMZR3CW3	MISSING_BOOKS.txt agrees with what the APK actually carries	2026-12-13
+G637	agent-01M9QFNR7E40ZZRZY8PMZR3CW3	versionCode above the floor and above the previous APK, both read from their manifests	2026-12-13
+G638	agent-01M9QFNR7E40ZZRZY8PMZR3CW3	sha256 of the shipped keys.bin is one of the 64-hex constants inside the same APK's dex	2026-12-13
+G639	agent-01M9QFNR7E40ZZRZY8PMZR3CW3	raw resources counted from resources.arsc and every one resolves to a file inside the APK	2026-12-13
