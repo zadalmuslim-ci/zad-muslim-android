@@ -9592,6 +9592,19 @@ CANARY["G194"] = ("__files__", [
                     '    val HADITH_FILES: Map<String, Pair<String, Long>> = mapOf(\n    )\n}\n'),
 ])
 
+# ================= G211: صفر نشر بلا تحقق قبله في نفس الـjob =================
+# 2026-12-13 (تدقيق الإصدار): مسارا النشر الوحيدان هما deliver.yml وci-apk.yml. القاعدة: كل
+# `gh release create/upload` لازم تكون قبله — في نفس الـjob — خطوة تحقق بتسمّي نفس الملف المنشور،
+# ومش متعلّمة بـcontinue-on-error أو `|| true`. التحقق في job تاني مش كفاية: ممكن يكون «مسموح يفشل».
+import gate_release_needs_verify as _g211
+GATES.append(("G211", _g211.NAME, _g211.gate))
+CANARY["G211"] = ("__files__", [
+    (".github/workflows/zz_canary.yml",
+     "name: zz-canary\non: workflow_dispatch\njobs:\n  ship:\n    runs-on: ubuntu-latest\n"
+     "    steps:\n      - name: build\n        run: echo build\n"
+     "      - name: publish\n        run: gh release create t out/app.apk\n"),
+])
+
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):

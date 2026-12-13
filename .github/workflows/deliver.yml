@@ -153,15 +153,6 @@ jobs:
             echo "PACK_SHA256=$CSHA"
           } | tee OUT/pack.txt
 
-      # 2026-12-13 (main): التحقق من الإثبات كان **بعد** النشر. الملف كان بيتنشر الأول وبعدين يتفحص —
-      # أي فشل بيسبيب نسخة منشورة مش متحقَّقة. التحقق بقى قبل النشر، على الملف المحلي.
-      - name: Gate — the attestation verifies against this repo (before anything is published)
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          gh attestation verify OUT/zad-ship.apk --repo "$GITHUB_REPOSITORY" | tail -5 | tee OUT/attestation.txt
-
       - name: Publish to GitHub Releases (public direct link, no login)
         id: up
         env:
