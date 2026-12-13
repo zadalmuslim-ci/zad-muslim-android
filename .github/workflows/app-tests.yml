@@ -124,6 +124,43 @@ jobs:
           test -f "$P" || { echo "::error::corpus pack missing at $P"; exit 1; }
           echo "ZAD_CORPUS=$P" >> "$GITHUB_ENV"
           gradle :app:verifyCorpusSha --no-daemon
+      # 2026-12-14 (أمر main): `screens_snap.json` المشحون فيه ٣٣ مفتاح من ٧٠، والمولّد موجود
+      # وصح ومحدش بيشغّله في الـCI. الخطوة دي بتولّد من الباك نفسه وتقارن بالمشحون.
+      # ملاحظة مقيسة: `tools/gate_screens_snap_complete.py` **مش موجود في الشجرة** — فالعدّ هنا
+      # من تقرير المولّد نفسه (id/status)، مش من بوابة مفترضة.
+      - name: Rebuild screens_snap.json from the corpus pack (G330)
+        run: |
+          set -o pipefail
+          python3 tools/gen_screens_snap.py \
+            --pack "$ZAD_CORPUS" --search \
+            --gen app/src/main/java/com/zadmuslim/app2/Gen713.kt \
+            --screens app/src/main/java/com/zadmuslim/app2/Screens.kt \
+            --routes app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt \
+            --out /tmp/screens_snap.json \
+            --report tools/SCREENS_SNAP_REPORT.tsv
+          python3 - <<'PY_SNAP'
+          import collections, sys
+          rows = [l.rstrip().split('\t') for l in open('tools/SCREENS_SNAP_REPORT.tsv', encoding='utf-8')][1:]
+          c = collections.Counter(r[1] for r in rows if len(r) > 1)
+          measured = c.get('مقيس', 0)
+          print('::notice::SNAPS rows=%d measured=%d unresolved=%d errors=%d of %d'
+                % (len(rows), measured, c.get('مش_محلول', 0), c.get('خطأ', 0), len(rows)))
+          if len(rows) == 0 or measured != len(rows):
+              sys.exit('SNAPS: %d صف، %d مقيس — النسبة مش 100%%' % (len(rows), measured))
+          PY_SNAP
+          if ! cmp -s /tmp/screens_snap.json app/src/main/assets/screens_snap.json; then
+            echo "::error::المشحون قديم — المولّد طلّع ملف مختلف. نزّل الأرتفاكت وارفع المشحون."
+            exit 1
+          fi
+      - name: Upload the snap report + generated snap
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens-snap
+          path: |
+            tools/SCREENS_SNAP_REPORT.tsv
+            /tmp/screens_snap.json
+
       - name: Compile every test source once
         run: |
           set -o pipefail
