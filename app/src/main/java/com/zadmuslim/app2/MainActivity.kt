@@ -274,6 +274,9 @@ internal fun startLoad(ctx: android.content.Context, force: Boolean = false) {
     val app: android.content.Context = ctx.applicationContext
     snap { Data.ready.value = false; Data.loadFailed.value = false }
     Thread {
+        // 2026-12-13: معجم الجذور المشحون (`ar-stems.tsv`) بيتحمّل هنا على خيط الخلفية مع المحتوى،
+        // قبل أي بحث جذري. قبل كده الملف كان مشحونًا بلا قارئ والجذر بيشتغل بقواعد بس (٧٠٫٨٪ ⇒ ٧٧٫٠٪).
+        Stems.warm()
         // ready means "the content is loaded", not "the loader was started": a load that threw used to leave
         // ready=true with empty data, and every screen then read empty lists behind a probe that could not fail (V69).
         val bad = Guard.safe("load", -1) { loadAll(app) }
