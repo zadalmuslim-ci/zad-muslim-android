@@ -120,7 +120,7 @@ object Packs {
         // Fail closed: no manifest, or one that does not parse, means the pack is not verified, and an unverified pack
         // of religious text must not open. The reason is logged and shown, never swallowed into "opened anyway" (V78).
         val parsed = if (m.isFile) Guard.safe("manifest:" + id, null as Map<String, String>?) {
-            SafeRead.bytesOrNull(m, SafeRead.MAX_MANIFEST)?.let { zpk.ZpkReader.parseManifest(it.toString(Charsets.US_ASCII)) }
+            SafeRead.bytesOrNull(m, SafeRead.MAX_MANIFEST)?.let { zpk.ZpkReader.parseManifest(it.toString(Charsets.UTF_8)) }
         } else null
         if (parsed == null) { ErrLog.log("PACKS", "no usable manifest for $id — pack not opened"); error = PackFault.MANIFEST; runCatching { r.close() }; return@packTry null }
         r.setManifest(parsed)
@@ -333,7 +333,7 @@ object Packs {
                     SafeRead.bytesOrNull(i, SafeRead.MAX_MANIFEST)
                         ?: throw zpk.ZpkManifestException("manifest unreadable: " + id)
                 }
-                r.setManifest(zpk.ZpkReader.parseManifest(manifest.toString(Charsets.US_ASCII)))
+                r.setManifest(zpk.ZpkReader.parseManifest(manifest.toString(Charsets.UTF_8)))
                 r
             } catch (e: Throwable) { r.close(); throw e }
         } finally { afd.close() }
