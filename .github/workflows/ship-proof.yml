@@ -1,0 +1,226 @@
+name: Ship proof (skip-import on a device)
+
+# 2026-12-13 (طلب main): السؤال الحاكم — «التطبيق بيفتح بالمكتبة كاملة بلا استيراد؟»
+# رن واحد، رقمين:
+#   1) على محاكي API 33: تثبيت الـAPK المسلَّم، ضغط «بعدين» (import_skip) من غير أي استيراد،
+#      لقطات للشاشة اللي بتفتح، ومحاولة دمب نص مع --compressed وبدون أنيميشن.
+#   2) الحجم على الجهاز بعد التثبيت: du -sh /data/app/.../com.zadmuslim.app2-*
+# واللقطات بتتنشر كأصول release عشان تتشاف من برّه الأرتيفاكت.
+#
+# 2026-12-13 (قرار main): جوب BundledCorpusTest (JVM) اتشال من الوركفلو — بيفشل على JVM بالتصميم
+# (Robolectric بيحقن needed=false ومفيش توقيع في KeyRing) وبيحرق ~١٣ دقيقة رَنَر. المحاكي هو اللي بيقيس.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.ship-proof/**'
+      - '.github/workflows/ship-proof.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ship-proof-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  skip:
+    name: "APK → محاكي API 33 → «بعدين» بلا استيراد → لقطات + حجم"
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      APP_ID: com.zadmuslim.app2
+    steps:
+      - name: نزّل الـAPK المسلَّم
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 40 --json tagName \
+            -q '.[] | select(.tagName|startswith("deliver-")) | .tagName' | head -1)
+          [ -n "$TAG" ] || { echo "::error::NO_DELIVER_RELEASE"; exit 1; }
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          mkdir -p dl
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern zad-ship.apk --pattern sha.txt --dir dl
+          echo "APK_BYTES=$(wc -c < dl/zad-ship.apk)"
+          sha256sum dl/zad-ship.apk
+      - name: KVM
+        run: |
+          set -euo pipefail
+          [ -e /dev/kvm ] || { echo "::error::NO_KVM"; exit 1; }
+          sudo chmod 666 /dev/kvm || true
+          ls -l /dev/kvm
+      - name: helper — دمب مع إعادة محاولة
+        run: |
+          cat > ui.py <<'PY'
+          import re, subprocess, sys, time, xml.etree.ElementTree as ET
+
+          def sh(cmd):
+              return subprocess.run(cmd, shell=True, capture_output=True, text=True).stdout
+
+          def dump(path, tries=4):
+              for i in range(tries):
+                  sh("adb shell uiautomator dump --compressed /sdcard/ui.xml >/dev/null 2>&1")
+                  xml = sh("adb shell cat /sdcard/ui.xml")
+                  if xml.strip().startswith("<?xml") or "<hierarchy" in xml:
+                      open(path, "w", encoding="utf-8").write(xml)
+                      return xml
+                  time.sleep(4)
+              open(path, "w", encoding="utf-8").write(xml or "")
+              return xml or ""
+
+          def nodes(xml):
+              out = []
+              try:
+                  root = ET.fromstring(xml)
+              except Exception:
+                  return out
+              for n in root.iter():
+                  t = n.get("text") or ""
+                  d = n.get("content-desc") or ""
+                  b = n.get("bounds") or ""
+                  if (t or d) and b:
+                      m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", b)
+                      if m:
+                          x1, y1, x2, y2 = map(int, m.groups())
+                          out.append({"text": t, "desc": d, "cx": (x1+x2)//2, "cy": (y1+y2)//2})
+              return out
+
+          def find(xml, pat, field="text"):
+              rx = re.compile(pat)
+              for n in nodes(xml):
+                  if rx.search(n[field] or ""):
+                      return n
+              return None
+
+          cmd = sys.argv[1]
+          if cmd == "texts":
+              xml = dump(sys.argv[2])
+              ns = nodes(xml)
+              print("UI_NODES=%d" % len(ns))
+              for n in ns:
+                  print("UI_TEXT:", (n["text"] or n["desc"])[:120])
+          elif cmd == "tap":
+              pat, tries = sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 6
+              for i in range(tries):
+                  xml = dump("/tmp/ui_tap.xml", 2)
+                  n = find(xml, pat, "text") or find(xml, pat, "desc")
+                  if n:
+                      print("TAP ok:", n["text"] or n["desc"])
+                      sh("adb shell input tap %d %d" % (n["cx"], n["cy"]))
+                      sys.exit(0)
+                  time.sleep(4)
+              print("TAP_MISS:", pat); sys.exit(1)
+          PY
+          python3 -c "import ast;ast.parse(open('ui.py').read());print('ui.py ok')"
+
+          cat > emu.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          for s in window_animation_scale transition_animation_scale animator_duration_scale; do
+            adb shell settings put global $s 0 || true
+          done
+          adb install -r -t dl/zad-ship.apk || { adb kill-server; adb start-server; adb wait-for-device; adb install -r -t dl/zad-ship.apk; }
+          echo "── الحجم على الجهاز بعد التثبيت ──"
+          adb root >/dev/null 2>&1 || true
+          sleep 3
+          adb wait-for-device || true
+          CODE=$(adb shell dumpsys package "$APP_ID" | grep -m1 codePath | cut -d= -f2 | tr -d '\r')
+          DATA=$(adb shell dumpsys package "$APP_ID" | grep -m1 dataDir | cut -d= -f2 | tr -d '\r')
+          echo "CODE_PATH=$CODE"; echo "DATA_DIR=$DATA"
+          adb shell du -sh "$CODE" 2>/dev/null || echo "DU_CODE_FAILED"
+          adb shell du -sh "$DATA" 2>/dev/null || echo "DU_DATA_FAILED"
+          adb shell df -h /data | tail -1 || true
+          adb shell df -h /data | tail -2 || true
+          adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS || true
+          adb logcat -c || true
+          adb shell am start -W -n "$APP_ID/.MainActivity" | tee start.txt
+          sleep 30
+          adb exec-out screencap -p > 01_first_open.png
+          echo "── نص أول فتح ──"
+          python3 ui.py texts 01_first_open.txt
+          echo "── ضغط «بعدين» (import_skip) — من غير أي استيراد ──"
+          python3 ui.py tap 'بعدين' 6 || echo "::error::SKIP_BUTTON_NOT_FOUND"
+          sleep 25
+          adb exec-out screencap -p > 02_after_skip.png
+          echo "── نص بعد «بعدين» ──"
+          python3 ui.py texts 02_after_skip.txt
+          echo "── حاول تفتح كتاب (الأدب المفرد) ──"
+          python3 ui.py tap 'الأدب المفرد|المكتبة|كتب' 5 || echo "::warning::NO_TARGET_TEXT"
+          sleep 12
+          adb exec-out screencap -p > 03_after_tap.png
+          python3 ui.py texts 03_after_tap.txt
+          adb shell input swipe 160 500 160 200 300 || true
+          sleep 8
+          adb exec-out screencap -p > 04_scrolled.png
+          python3 ui.py texts 04_scrolled.txt
+          adb logcat -d -b crash > crash.txt 2>/dev/null || true
+          adb logcat -d | grep -aE "PACK init|KEYRING|CORPUS|keystore|OiLib" | tail -30 || true
+          SH
+          chmod +x emu.sh
+          bash -n emu.sh && echo "emu.sh ok"
+
+      - name: المحاكي
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: default
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
+          script: bash emu.sh
+
+      - name: انشر اللقطات كأصول release (عشان تتشاف من برّه)
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+          ls -l *.png 2>/dev/null || true
+          TAG="shots-${GITHUB_RUN_ID}"
+          ARGS=()
+          # 2026-12-13 (من رن 49084208076): gh رفض crash.txt بـHTTP 400 Bad Content-Length لأنه فاضي.
+          # الشرط بقى -s (غير فاضي) مش -f (موجود).
+          for f in *.png *.txt; do [ -s "$f" ] && ARGS+=("$f"); done
+          echo "UPLOAD_FILES=${#ARGS[@]}"
+          if [ "${#ARGS[@]}" -gt 0 ]; then
+            gh release create "$TAG" "${ARGS[@]}" \
+              --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes "ship proof shots" --latest=false \
+              && echo "SHOTS_URL=https://github.com/${GITHUB_REPOSITORY}/releases/download/$TAG" \
+              || echo "::warning::SHOTS_UPLOAD_FAILED"
+          else
+            echo "::warning::NO_FILES_TO_UPLOAD"
+          fi
+
+      - name: الحكم — أرقام مش إحساس
+        if: always()
+        run: |
+          set -uo pipefail
+          rc=0
+          for f in 01_first_open.png 02_after_skip.png 03_after_tap.png 04_scrolled.png; do
+            if [ -s "$f" ]; then echo "$f bytes=$(wc -c < $f)"; else echo "::error::MISSING_SHOT $f"; rc=1; fi
+          done
+          echo "── نص أول فتح ──";      head -25 01_first_open.txt 2>/dev/null || true
+          echo "── نص بعد «بعدين» ──";  head -25 02_after_skip.txt 2>/dev/null || true
+          echo "── نص بعد الضغط ──";    head -25 03_after_tap.txt 2>/dev/null || true
+          if grep -q 'بعدين' 01_first_open.txt 2>/dev/null; then
+            echo "FIRST_OPEN=import_screen"
+          else
+            echo "FIRST_OPEN=no_import_screen"
+          fi
+          N2=$(grep -c 'UI_TEXT:' 02_after_skip.txt 2>/dev/null | head -1); N2=${N2:-0}
+          echo "AFTER_SKIP_TEXT_NODES=$N2"
+          [ -s crash.txt ] && echo "::warning::CRASH_BUFFER_NOT_EMPTY"
+          [ "$rc" = "0" ] && echo "SHIP_PROOF_SHOTS_OK"
+          exit $rc
+
+      - name: الأرتيفاكت
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ship-proof
+          path: |
+            *.png
+            *.txt
+          if-no-files-found: warn
