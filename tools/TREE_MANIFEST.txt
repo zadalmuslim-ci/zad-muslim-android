@@ -1240,7 +1240,7 @@ d8989d549dd627f3ae9374df5a9014fc24c6af2cadc27710ec8e34715e5980d9  ./app/src/main
 e674773eb1ee8eefcd1dec4c278b59aeeb9b0762442a8ca323c6007bf8cf810f  ./app/src/main/java/com/zadmuslim/app2/Theme22Material.kt
 8c4dc3eadf8cb8086ed55ed8a6d32d1083066defba04ff556cc64254d3b935e2  ./app/src/main/java/com/zadmuslim/app2/ThemeV2.kt
 9ab56c6d59d2538f56e44ac8436813e388c6617de8b9eebe484c7dae9de59484  ./app/src/main/java/com/zadmuslim/app2/Themes22.kt
-af7375a491581cf1d726c105f1b470d3be45121df7ff7955153c539b1aa25f29  ./app/src/main/java/com/zadmuslim/app2/Themes22Screen.kt
+acbbd33299766cf6cec3bc520f48beaa172e3b2222801f491d057711ae23c864  ./app/src/main/java/com/zadmuslim/app2/Themes22Screen.kt
 9739e3d3b85498a1bd571d7339ca765dd9d949f565c3b2324b6cf3a1274a5938  ./app/src/main/java/com/zadmuslim/app2/Themes37.kt
 d3001646ecf96cca0bd62e8bc72dab259f9eaf2f5e37eee80d818623e08e7296  ./app/src/main/java/com/zadmuslim/app2/TopicIndex.kt
 9b77fd7b0d99b28cae95065df38aeba5ec32bbf800b22742fe09f6f00b27e19a  ./app/src/main/java/com/zadmuslim/app2/TopicIndexScreen.kt

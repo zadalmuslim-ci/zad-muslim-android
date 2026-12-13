@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -64,6 +67,29 @@ fun Themes22Screen(tag: String = "themes22") {
                     Text("  تباين " + ar("%.2f / %.2f / %.2f".format(
                         Themes22.ratioOnPrimary(t), Themes22.ratioOnBackground(t), Themes22.ratioOnSurface(t))),
                         color = hex(t.text), fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.CAPTION)), modifier = Modifier.testTag("${tag}_ct_$i"))
+                }
+                // 2026-12-13: المواصفة المعلنة «**دايرة مركزية مش بلاطات متزحلقة**» — والكود ماكانش فيه
+                // دايرة خالص، كان مستطيل بزوايا مدوّرة (`RoundedCornerShape(radiusDp)`). الدايرة هنا
+                // قطرها من `radiusDp` نفسه: الـband = radius*2 + tile*2، وجواها **عنصر مركزي واحد**.
+                val tileDp = ZadIdentity.space(5)
+                val band = dpx((sh.radiusDp * 2 + tileDp * 2).toFloat())
+                androidx.compose.foundation.layout.Box(
+                    Modifier.fillMaxWidth().padding(top = dpx(ZadIdentity.space(2))),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    androidx.compose.foundation.layout.Box(
+                        Modifier.size(band).clip(CircleShape)
+                            .background(Brush.radialGradient(listOf(primary, bg)))
+                            .border(dpx(sh.borderDp.toFloat()), primary.copy(alpha = 0.55f), CircleShape)
+                            .testTag("${tag}_circle_$i"),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        androidx.compose.foundation.layout.Box(
+                            Modifier.size(dpx(tileDp.toFloat())).clip(CircleShape).background(surface)
+                                .border(dpx(DesignTokens.HAIRLINE_DP.toFloat()), Color(DesignTokens.SWATCH_RIM), CircleShape)
+                                .testTag("${tag}_circle_center_$i"),
+                        )
+                    }
                 }
                 // 2026-12-12: سطر `t.layout` **رجّع** بعد ما اتشال بالغلط. النص ده مش لافتة: 
                 // `HomeScreen.kt:98` بيمرّره على `HomeLayout.of(...)` اللي بيرسمه فعلًا،
