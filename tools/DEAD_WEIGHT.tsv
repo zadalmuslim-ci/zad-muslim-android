@@ -1,0 +1,23 @@
+# DEAD_WEIGHT — جرد الوزن الميت في الحزمة (قياس 2026-12-14 · رأس content/corpus-pack e4138caa)
+# cat	file	bytes	reader	verdict	evidence
+# إجمالي الأصول المشحونة: 1,262 ملفًا · 553.5 ميجابايت · الأصول بلا قارئ حرفي: 0 · تكرار بايت-لبايت: 0 مجموعة
+1_dead_asset	asd_index.js	484418	Security.kt:323 (isNotEmpty فقط — مش قارئ محتوى)	DEAD — أصل ميت	DB.asdIdx · 7 مجلدات · 7,692 عنوان قسم · متن data/asd/asd01..07.js: 0 على القرص و0 في مانيفست الباك · 0 صف كتالوجي · 0 قارئ محتوى
+1_dead_asset	topic_index.js	260224	—	DEAD (محتاج تأكيد صف واحد)	0 ملفات محتوى بنفس المفتاح على القرص · 0 في مانيفست الباك · 0 صف كتالوجي باسم topic
+2_orphan_index	bzn_index.js	1497966	قارئ نمطي (DB.<key>Idx)	PACK_ONLY — مش ميت	36 ملف متن في مانيفست الباك (data/bzn/bzn_*.js) · 0 على القرص ⇒ الفهرس مشحون والمتن يجي مع الحزمة
+2_orphan_index	bzd_index.js	692934	قارئ نمطي (DB.<key>Idx)	PACK_ONLY — مش ميت	29 ملف متن في مانيفست الباك · 0 على القرص
+2_orphan_index	bz_index.js	557908	قارئ نمطي (DB.<key>Idx)	PACK_ONLY — مش ميت	24 ملف متن في مانيفست الباك · 0 على القرص
+2_orphan_index	bzj_index.js	177540	قارئ نمطي (DB.<key>Idx)	PACK_ONLY — مش ميت	8 ملفات متن في مانيفست الباك · 0 على القرص
+3_no_row_no_index	vol/data/oi_lz/jarh01.lzma	957576	مش في الكتالوج · مش في فهرس البحث	UNVERIFIED — مسجّل في ORPHANS.tsv	مفتاح jarh: 0 صف كتالوجي · 0 ذكر في oi_search.idx.gz.gz · المصدر مش مثبّت بعد محاولتين (أعلى تداخل 0.013)
+3_no_row_no_index	vol/data/oi_lz/oib01.lzma	3600894	مش في الكتالوج · مش في فهرس البحث	SECOND-COPY — مسجّل في ORPHANS.tsv	مفتاح oib: مجرى حروفه مطابق بالحرف للصف الظاهر bidayan (8,942,974 = 8,942,974)
+3_no_row_no_index	vol/data/oi_lz/tirm01.lzma	490679	مش في الكتالوج · مش في فهرس البحث	SECOND-EDITION — مسجّل في ORPHANS.tsv	مفتاح tirm: طبعة تانية من سنن الترمذي؛ المتن كله داخل 0279Tirmidhi.Sunan.Shamela0007895-ara2 (1,437,225 = 1,437,225)؛ الصف المعلن tm140
+4_duplicate	vol/data/oi_lz/oib01.lzma	3600894	—	DUPLICATE (محتوى)	نفس متن bidayan بالحرف: 8,942,974 = 8,942,974 حرفًا بعد تجريد التشكيل · الأقسام 7,108 مقابل 3,870
+4_duplicate	vol/data/oi_lz/tirm01.lzma	490679	—	DUPLICATE (طبعة)	نفس كتاب tm140 بطبعة تانية: 1,437,225 حرفًا · تداخل النوافذ مع tm140 = 0.001
+5_wrong_declaration	tools/PACK_ONLY.tsv (17 صفًا)	0	—	بيان غلط	18 مسنود حرفيًا · 3 أنماط مسنودة (3/23/97 مدخلًا) · 17 بلا سند: 4 الملف موجود بمسار تاني · 13 غائب
+5_wrong_declaration	tools/MISSING_ASSETS.tsv (4 صفوف)	0	—	بيان غلط/ناقص	gharib6.js MISSING_CONTENT · books_ref_20261204 MISSING_REFERENCE · fiqh_*.lzma PACK_ONLY (11) · asd_index.js ORPHAN_INDEX
+#
+# مجموع 1_dead_asset           = 744642 بايت (0.71 ميجابايت)
+# مجموع 2_orphan_index         = 2926348 بايت (2.79 ميجابايت)
+# مجموع 3_no_row_no_index      = 5049149 بايت (4.82 ميجابايت)
+# مجموع 4_duplicate            = 4091573 بايت (3.90 ميجابايت)
+# مجموع 5_wrong_declaration    = 0 بايت (0.00 ميجابايت)
+# المجموع الكلي للصفوف الموزونة = 12811712 بايت (12.22 ميجابايت)
