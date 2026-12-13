@@ -339,6 +339,9 @@ private fun OrnateNextLabel() {
 
 // ---------------------------------------------------------------- الميدالية
 
+/** عدد دورات نبض الميدالية قبل ما تستقر. ٣ دورات × ٦ ثواني ≈ ١٨ ثانية. مش حلقة مفتوحة عن قصد. */
+private const val BREATHE_CYCLES = 3
+
 @Composable
 private fun OrnateMedallion(name: String, time: String, diameter: androidx.compose.ui.unit.Dp) {
     // «بتتنفّس بهدوء»: ٦ ثواني للدورة، ونطاق ±٢٪ — حركة بتتحس ومش بتلفت.
@@ -354,10 +357,16 @@ private fun OrnateMedallion(name: String, time: String, diameter: androidx.compo
             breathe.snapTo(1f)
             return@LaunchedEffect
         }
-        while (true) {
+        // 2026-12-14 (قرار main): كانت حلقة **مفتوحة** ما بتقفش طول ما الشاشة في التركيب.
+        // النبض جزء من التصميم، فمش بنشيله — بنحدّه: ٣ دورات (≈١٨ ثانية) وبعدها تستقر عند 1f.
+        // ليه: (١) على الجهاز ده أنيميشن شغّال على مدار الساعة = بطارية وسخونة؛
+        //      (٢) في تستات Compose الحلقة المفتوحة بتخلّي `waitForIdle` ما يوصلش أبدًا —
+        //          ده أصل AppNotIdle في ZadStatesTest وZadDockTest (ملايين محاولات).
+        repeat(BREATHE_CYCLES) {
             breathe.animateTo(1.02f, tween(ZadMotion.BREATHE_MS / 2, easing = LinearEasing))
             breathe.animateTo(0.98f, tween(ZadMotion.BREATHE_MS / 2, easing = LinearEasing))
         }
+        breathe.snapTo(1f)
     }
     val s = breathe.value
     // مقاس خط واحد لكل الأسماء، متسوّى على **أطولهم** بالقياس مش بالتقدير:
