@@ -2306,7 +2306,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-a4fb75c17682e63d32ba1d93a007095d5e1ae6956ab98c4d9057ba8bc96ed795  ./docs/NUMBERS.md
+e8a807a6a64e57ce9ab52f65d6dfad5a00a30d4b440691e2151b65fb7d0c41c1  ./docs/NUMBERS.md
 3e84b8ffa831bc823f9bafdc6e36b3d227048b1bd026cf96936204e61c009efe  ./docs/PROCEDURE_VERIFY.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 12bb59ee0005b80d4f16837ddc6676537a6a2fd60115e2da0c0fc06bd4e28dbf  ./docs/README.md
@@ -2858,7 +2858,7 @@ e2982c26548d7fe98313b08c3b376f1aedc1677e16040f416cd071ee177f4b37  ./tools/mark_u
 0a5ee0a9235a29a22102a12ef95327e3d904fe76308b8e1dca28074d759d6182  ./tools/marker_scan.py
 a23eabe0a0f5db390b216ede958b253dac064c0abe1d56b20900339eaa28bc8b  ./tools/marker_scan_fast.py
 9eb55bacb64ddfc69b8ae13b6d6d883a77d0cb6a8279ffe64b1e6a793390f6d9  ./tools/matrix_script_gate.py
-16b07908e62bf574378529ec9bd83edf79eb8eaea43e4026d853f10fe14a3de3  ./tools/measure.py
+cb88ca44ff8316199a8674cade6133db00ca555148b2d1ff4f442668f468c7f9  ./tools/measure.py
 a5e4af234bdea921cfecde6bf87446829339ecfc83e9344c3feaebdcb9f8f1cf  ./tools/measure/finalize.py
 a3a8595ea511d75c81605786fd45282f87f49b087e2be56d02eeb86d0ac3aeb5  ./tools/measure/inv.py
 9aa7921616b396c6b2b5d9a1bbf12f0064ce3da7dcebc6305fb4c12aa6ff5670  ./tools/measure/measure_log.py
