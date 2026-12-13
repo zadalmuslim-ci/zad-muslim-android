@@ -26,6 +26,7 @@ OI_CONTENT_GATES = [
     ("G341", "تغطية MISSING_BOOKS"),
     ("G342", "كتاب مخفي وملفه موجود"),
     ("G343", "صف SOURCES لكل جزء"),
+    ("G345", "بدائل regex من الأطول للأقصر"),
 ]
 
 def kt_files(root):

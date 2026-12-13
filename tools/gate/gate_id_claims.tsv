@@ -93,3 +93,4 @@ G340	oi-content	طول متن كل كتاب مقابل CLENGTH المرجعي	20
 G341	oi-content	تغطية MISSING_BOOKS: كل مفتاح له جزء أو استبعاد مكتوب	2026-12-13
 G342	oi-content	كتاب مخفي وملفه موجود = FAIL	2026-12-13
 G343	oi-content	كل جزء له صف في SOURCES.md وكل صف له ملف	2026-12-13
+G345	oi-content	بدائل regex من الأطول للأقصر	2026-12-13

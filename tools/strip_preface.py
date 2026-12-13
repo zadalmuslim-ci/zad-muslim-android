@@ -30,7 +30,8 @@ import sys
 
 LABELS = ("الكتاب", "المؤلف", "المحقق", "الناشر", "الطبعة", "عدد الأجزاء", "عدد الصفحات",
           "المصدر", "الجزء", "تحقيق", "الناشرون")
-LABEL_ALT = "|".join(LABELS)
+# 2026-12-13: البديل الأطول الأول — نفس عطل build_oi_part.py (G345).
+LABEL_ALT = "|".join(sorted(LABELS, key=len, reverse=True))
 LABEL_AT = re.compile(r'^\s*(?:' + LABEL_ALT + r')\s*:')
 NEXT_LABEL = re.compile(r'(?:^|\n)\s*(?:' + LABEL_ALT + r')\s*:')
 BRACKET_AT = re.compile(r'^\s*\[[^\]]*\]')
