@@ -22,7 +22,7 @@ d37125348525d040b9f5fbd19e4bc47b64f8c04432360636a0fe3a40d38e49ef  ./.github/work
 9b59df7da78678616401f2a65bc28e4e43ab7aa368cc6659275950be1415a760  ./.github/workflows/prayer-times-engine.yml
 331a3b47bead1ed79721fd49b0f149e582960ee240d2e3430e89db78dbb1d0e7  ./.github/workflows/release-size.yml
 7b907f8b5d73c3d917bc5e3f78b0103628cac5a00e9cfbe0920b79fbafb68672  ./.github/workflows/search-index.yml
-265b98c414190d75bcb6b5ed8026bc3da265ca065945eca75ad86c04fe1041c0  ./.github/workflows/ship-import.yml
+b2baa2e114df090a75dc06ff5a1effa60742b622c72175eab90c8bbf1a0b9786  ./.github/workflows/ship-import.yml
 d8598c333bdd010bc620af4023741f6a03914cfd708e676fe02cc0f428155dc8  ./.github/workflows/single-test.yml
 21c7b9ceaa2d8118d63fa428a5c29410a4172dec9a90c825f659b6fa4e1aa00b  ./.github/workflows/smoke-ship.yml
 fba82d7ea80531efe1931a3c63f3037cc0a78ab78f7c60f40b188f52dbdae8a1  ./.github/workflows/smoke.yml
@@ -40,7 +40,7 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.shard/run-2
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.shard/run-20261213T0619
 783cf8ec3dfd0c09ef934a824f722eaef6800bd21785da72ccc5a6342d4d3bab  ./.shard/run-20261213T0641
 d2d988f50ba86c85cbdce54af8c097adc69b9345bca97e7f107e1c7d52e09ba5  ./.shard/run-20261213T0646
-56576cec6e133bd90a43adcf1dc96e44b74639a66522065f4f383e510e945786  ./.ship-smoke/request
+359204c9bbf81c6e20c084c3d520da5e71138a81424c0dfea68ed5faee8228ce  ./.ship-smoke/request
 72d1a7432a15d956fa4d33e36c020f869944717a5a810101c3eba0999fcf867b  ./.ship/deliver
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.ship/embed
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.ship/release

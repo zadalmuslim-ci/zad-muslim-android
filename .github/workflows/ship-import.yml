@@ -10,6 +10,11 @@ name: Ship import line (APK + pack → emulator → import → library)
 # كل نص الشاشة بيتطبع في اللوج العام — الدليل مش محبوس في artifact.
 
 on:
+  # 2026-12-13: `workflow_dispatch` بيشتغل بس لو الملف على الفرع الافتراضي، فالتشغيل من الفرع
+  # بيمشي بماركر على مسار — نفس نمط `.shard/` و`.unit/` و`.ship-smoke/`.
+  push:
+    paths:
+      - '.ship-import/**'
   workflow_dispatch:
     inputs:
       tag:
