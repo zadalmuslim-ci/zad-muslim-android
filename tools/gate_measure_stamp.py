@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""G197 — لا رقم قياس بلا ختم شجرة.
+"""G581 — لا رقم قياس بلا ختم شجرة.
 
 الغلطة اللي البوابة دي بتمنعها (حصلت ٣ مرات ٢٠٢٦-١٢-١٣): رقم اتقاس على شجرة فرع
 واتقارن برقم من فرع تاني، فطلع «٧٥٪ من المتن مش في الفهرس» وهو رقم مالوش وجود.
@@ -42,18 +42,18 @@ def tree_state(tree):
 def stamp(tree, tool, denominator):
     sha, dirty, info = tree_state(tree)
     if sha is None:
-        print("G197 MISSING: %s" % info)
+        print("G581 MISSING: %s" % info)
         return False
     if dirty is None:
-        print("G197 MISSING: حالة الشجرة مش مقروءة")
+        print("G581 MISSING: حالة الشجرة مش مقروءة")
         return False
     if dirty:
         first = "\n".join(info.splitlines()[:5])
-        print("G197 FAIL: الشجرة فيها تعديلات غير مدفوعة — الرقم مش قابل لإعادة الإنتاج")
+        print("G581 FAIL: الشجرة فيها تعديلات غير مدفوعة — الرقم مش قابل لإعادة الإنتاج")
         print(first)
         return False
     if denominator is None or int(denominator) <= 0:
-        print("G197 FAIL: المقام لازم يكون رقم أكبر من صفر (صفر مدخلات = MISSING مش نجاح)")
+        print("G581 FAIL: المقام لازم يكون رقم أكبر من صفر (صفر مدخلات = MISSING مش نجاح)")
         return False
     print("MEASURE tree=%s dirty=no tool=%s denominator=%d" % (sha, tool, int(denominator)))
     return True
@@ -100,7 +100,7 @@ def selftest():
         print(("PASS  " if passed else "FAIL  ") + name)
         if not passed:
             failed += 1
-    print("G197-SELFTEST: %s (%d/%d)" % ("PASS" if failed == 0 else "FAIL", len(cases) - failed, len(cases)))
+    print("G581-SELFTEST: %s (%d/%d)" % ("PASS" if failed == 0 else "FAIL", len(cases) - failed, len(cases)))
     return failed == 0
 
 
