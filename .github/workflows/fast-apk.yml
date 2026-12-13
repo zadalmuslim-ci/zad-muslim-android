@@ -16,7 +16,10 @@ permissions:
 
 concurrency:
   group: fast-apk-${{ github.ref }}
-  cancel-in-progress: true
+  # 2026-12-13 (قرار main): كان true، وكل دفع بيلغي الرن المعلّق اللي قبله.
+  # ٢٠ دفع في ساعة = صفر قياس (run 49128597354: cancelled بعد ٣٦ ثانية وjobs=0).
+  # رقم الحجم والجرد أهم من سرعة الدفع ⇒ الرن يتستّى بدل ما يتلغي.
+  cancel-in-progress: false
 
 jobs:
   shot:
