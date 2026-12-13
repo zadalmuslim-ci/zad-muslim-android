@@ -14,6 +14,12 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '0 */6 * * *'
+  # 2026-12-13: `workflow_dispatch` بيشتغل من الفرع الافتراضي بس (الـAPI بيرجّع 404 من فرع شغل)،
+  # ونفس المشكلة موجودة في app-tests. المسار ده هو التريجر الصريح: ملف فاضي واحد تحت `.smoke/`
+  # يشغّل السموك من أي فرع — **مش على كل push**، وملف التريجر هو الاستثناء الوحيد.
+  push:
+    paths:
+      - '.smoke/**'
 
 permissions:
   contents: read
