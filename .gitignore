@@ -20,3 +20,6 @@ final_pack/
 .pipeline_state/
 tools/free_ai_router/log.tsv
 tools/free_ai_router/state.json
+
+# 2026-12-13 (D-391): كاش رسم مولّد، مش محتوى — ما يتثبّتش ولا يتشحن.
+app/src/main/assets/screens_snap.json
