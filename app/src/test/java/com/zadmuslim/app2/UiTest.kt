@@ -1317,8 +1317,11 @@ class UiTest {
         val ready = shown.single() == "mimp_state_ready"
         assertEquals("زرار «افتح المصحف» في حالة الجاهزية بس", if (ready) 1 else 0,
             rule.onAllNodesWithTag("mimp_open").fetchSemanticsNodes().size)
-        assertEquals("زرار اختيار الحزمة في حالتي «مفيش» و«مرفوض» بس", if (ready) 0 else 1,
-            rule.onAllNodesWithTag("mimp_pick").fetchSemanticsNodes().size)
+        // 2026-12-13: التاج اتفرّق على الحالات (mimp_pick_broken / mimp_pick / mimp_pick_rejected) —
+        // نفس الشرط بالحرف: زرار اختيار واحد بس، وفي حالتي «مفيش» و«مرفوض».
+        val pickNodes = listOf("mimp_pick_broken", "mimp_pick", "mimp_pick_rejected")
+            .sumOf { rule.onAllNodesWithTag(it).fetchSemanticsNodes().size }
+        assertEquals("زرار اختيار الحزمة في حالتي «مفيش» و«مرفوض» بس", if (ready) 0 else 1, pickNodes)
     }
 
     // استرجاع 2026-12-11: التست ده اتمسح في الكوميت eb124c6 والـbaseline اتنزّل ٩->٦ معاه.

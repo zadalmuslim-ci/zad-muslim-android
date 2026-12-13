@@ -270,7 +270,7 @@ private fun DailyPage(
         Row(Modifier.fillMaxWidth().padding(top = dpx(ZadIdentity.space(1)))) {
             ZadTextButton(
                 { onToday() },
-                Modifier.heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())).testTag("muhasaba_today"),
+                Modifier.heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())).testTag("muhasaba_today_alt"),
             ) { Text("يوم النهارده") }
         }
     }

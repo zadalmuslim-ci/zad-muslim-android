@@ -190,7 +190,7 @@ fun OnThisDayScreen() {
             }
         }
         Text("التغطية: ${ar(OnThisDay.coverage())} يومًا من ${ar(OnThisDay.TOTAL_DAYS)}، و${ar(OnThisDay.count())} حدثًا مسجلًا.",
-            style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = Pad.s12).testTag("onthisday_cover"))
+            style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = Pad.s12).testTag("onthisday_cover_full"))
     }
     }
 }

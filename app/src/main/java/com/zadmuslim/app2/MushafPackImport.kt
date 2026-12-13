@@ -158,7 +158,7 @@ fun MushafPackImportScreen(
                     ) { Text(if (busy) "بيصلّح…" else "أصلح") }
                     ZadFilledButton(
                         onClick = { pick() },
-                        modifier = Modifier.testTag("mimp_pick"),
+                        modifier = Modifier.testTag("mimp_pick_broken"),
                         enabled = !busy,
                     ) { Text("اختار حزمة تانية") }
                 }
@@ -206,7 +206,7 @@ fun MushafPackImportScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(dpx(12f))) {
                     ZadFilledButton(
                         onClick = { pick() },
-                        modifier = Modifier.testTag("mimp_pick"),
+                        modifier = Modifier.testTag("mimp_pick_rejected"),
                         enabled = !busy,
                     ) { Text(if (busy) "بيستورد…" else "اختار حزمة تانية") }
                     ZadTextButton(

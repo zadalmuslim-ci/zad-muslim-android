@@ -99,7 +99,7 @@ fun DailyHadithScreen() {
                 })
                 if (shareMsg.isNotEmpty())
                     ZadType(shareMsg, ZadIdentity.Role.CAPTION, d, p.inkMuted,
-                        modifier = Modifier.padding(top = dpx(ZadIdentity.space(2))).testTag("dh_share_msg"))
+                        modifier = Modifier.padding(top = dpx(ZadIdentity.space(2))).testTag("dh_share_msg_alt"))
             }
 
             // ===== البحث =====

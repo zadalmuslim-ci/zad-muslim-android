@@ -85,7 +85,7 @@ fun TopicPageScreen(surah: Int) {
     }
     if (pg == null || pg.empty) {
         // صفحة بصفر آيات أو صفر تفسير = عطل مش «قيد التنفيذ»: الشاشة بتقول السبب مش بتسكت.
-        LazyColumn(Modifier.fillMaxSize().testTag("topicpage_screen")) {
+        LazyColumn(Modifier.fillMaxSize().testTag("topicpage_screen_empty")) {
             item(key = "empty") {
                 ZadType(
                     "مفيش صفحة للسورة " + ar(surah) + " في النسخة دي — المصحف أو التفسير مش مقروء.",
@@ -107,7 +107,7 @@ fun TopicPageScreen(surah: Int) {
         LocalDensity provides Density(LocalDensity.current.density, LocalDensity.current.fontScale * zoom),
     ) {
         LazyColumn(
-            Modifier.fillMaxSize().testTag("topicpage_screen"),
+            Modifier.fillMaxSize().testTag("topicpage_screen_ready"),
             contentPadding = PaddingValues(bottom = dockReserve()),
         ) {
             item(key = "title") {

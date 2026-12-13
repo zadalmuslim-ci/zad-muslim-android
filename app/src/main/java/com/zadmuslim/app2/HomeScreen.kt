@@ -367,7 +367,7 @@ private fun HomeHead(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = dpx(d.rowPadDp), vertical = dpx(ZadIdentity.space(3)))
-                    .testTag("home_next_prayer"),
+                    .testTag("home_next_prayer_wide"),
             ) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
