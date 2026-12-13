@@ -320,3 +320,51 @@ jobs:
           name: tafsir-char-defects
           path: "*-char.tsv"
           if-no-files-found: warn
+
+  # 2026-12-13 (قرار main): «كل كتاب بمصدره» — الرقم الوحيد اللي بيقوله هو رن كامل على 676.
+  # المصادر الخام (924 ميجا) مش في الشجرة، فبتتنزّل بكاش إلزامي، وبعدها الأثر بيتقاس.
+  provenance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: كاش المصادر (مفتاحه الـsha)
+        uses: actions/cache@v4
+        with:
+          path: src-cache
+          key: oi-sources-${{ hashFiles('tools/SOURCE_MAP_132.tsv') }}-cfc4157a3cf2054c0888f133970a4eaa3e22e58c
+      - name: تنزيل المصادر
+        run: |
+          set -o pipefail
+          mkdir -p src-cache
+          python3 tools/fetch_sources.py --root . --out src-cache \
+            --sha cfc4157a3cf2054c0888f133970a4eaa3e22e58c 2>&1 | tee fetch.log
+          {
+            echo "### تنزيل المصادر"
+            echo '```'
+            grep -E '^(نزّل|سجل 404|UNMEASURED)' fetch.log | tail -20 || true
+            echo "files=$(find src-cache -type f | wc -l)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: أثر كل قسم إلى مصدره
+        run: |
+          set -o pipefail
+          python3 tools/provenance_trace.py --root . --src src-cache --out out/ 2>&1 | tee prov.log
+          {
+            echo "### الأثر"
+            echo '```'
+            grep -E 'exact|near|missing|unverified|unknown|مقيس|TOTAL' prov.log | tail -40 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: provenance
+          path: |
+            prov.log
+            fetch.log
+            out/
+          if-no-files-found: warn
