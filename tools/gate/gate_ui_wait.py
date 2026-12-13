@@ -43,11 +43,12 @@ def read_baseline(tree: pathlib.Path):
 
 
 def scan(tree: pathlib.Path):
-    counts, total = {}, 0
+    counts, total, scanned = {}, 0, 0
     root = tree / "app/src/test"
     if not root.is_dir():
-        return counts, total
+        return counts, total, scanned
     for p in sorted(root.rglob("*.kt")):
+        scanned += 1
         rel = str(p.relative_to(tree))
         n = 0
         for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
@@ -59,14 +60,18 @@ def scan(tree: pathlib.Path):
         if n:
             counts[rel] = n
             total += n
-    return counts, total
+    return counts, total, scanned
 
 
 def verdict(tree: pathlib.Path):
-    counts, total = scan(tree)
+    counts, total, scanned = scan(tree)
     base = read_baseline(tree)
     problems = [(f, n, base.get(f, 0)) for f, n in sorted(counts.items()) if n > base.get(f, 0)]
-    return counts, total, problems, base
+    # 2026-12-13 (main): صفر ملف **مفحوص** = FAIL (المسار غلط أو الشجرة ناقصة) — بوابة على صفر
+    # مدخلات مش بوابة. أما صفر **مخالفة** مع ملفات مفحوصة فده PASS حقيقي.
+    if scanned == 0:
+        problems = problems + [("<scanned=0>", 0, 0)]
+    return counts, total, problems, base, scanned
 
 
 def main():
@@ -115,10 +120,13 @@ def main():
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
-    counts, total, problems, base = verdict(tree)
+    counts, total, problems, base, scanned = verdict(tree)
     for f, n, b in problems:
         print("FAIL %s: %d sites under %dms, baseline %d" % (f, n, FLOOR_MS, b))
-    print("files=%d sites_under_floor=%d baseline_sites=%d" % (len(counts), total, sum(base.values())))
+    print("scanned=%d files_with_sites=%d sites_under_floor=%d baseline_sites=%d"
+          % (scanned, len(counts), total, sum(base.values())))
+    if scanned == 0:
+        print("FAIL صفر ملف مقيس — المسار غلط أو الشجرة ناقصة")
     print("verdict=" + ("PASS" if not problems else "FAIL"))
     return 0 if not problems else 1
 

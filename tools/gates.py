@@ -9789,7 +9789,15 @@ CANARY["G209"] = ("__files__", [
     ("app/src/test/java/com/zadmuslim/app2/CanaryPackPath.kt",
      'package com.zadmuslim.app2\nclass CanaryPackPath { val p = TestPaths.ref("books.pack") }\n'),
 ])
-CANARY["G210"] = ("__files__", [
-    ("app/src/test/java/com/zadmuslim/app2/CanaryWait.kt",
-     'package com.zadmuslim.app2\nclass CanaryWait { fun f() { rule.waitUntil(2000) { true } } }\n'),
-])
+# كاناري G210: سقف مكتوب بالإيد ⇒ تحمر · وملفات بلا سقوف ⇒ تعدّي · ومجلد فاضي ⇒ تحمر
+# (صفر ملف مفحوص = بوابة على صفر مدخلات، مش بوابة).
+CANARY["G210"] = [
+    ("__files__", [
+        ("app/src/test/java/com/zadmuslim/app2/CanaryWait.kt",
+         'package com.zadmuslim.app2\nclass CanaryWait { fun f() { rule.waitUntil(2000) { true } } }\n'),
+    ]),
+    ("__files__", [
+        ("app/src/test/java/com/zadmuslim/app2/CanaryNoWait.kt",
+         'package com.zadmuslim.app2\nclass CanaryNoWait { fun f() = 1 }\n'),
+    ]),
+]
