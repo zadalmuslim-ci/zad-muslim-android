@@ -60,7 +60,10 @@ object WirdPlan {
     fun pick(size: Int, day: Long, perDay: Int = PER_DAY): List<Int> {
         if (size <= 0 || perDay <= 0) return emptyList()
         val n = if (perDay < size) perDay else size
-        val start = (((day % size) + size) % size).toInt()
+// 2026-12-13 (قرار main): ده **مقصود** على مرساة ١٩٧٠-٠١-٠١ الضمنية (`epochDay mod الحجم`).
+        // «حديث اليوم» هو الوحيد اللي على `DailyHadith.CYCLE_ANCHOR_DAY`. ما توحّدهمش: تغيير المرساة هنا
+        // بيغيّر اللي بيظهر لمستخدمين حاليين بلا سبب، ومفيش عيب في الدورة نفسها (دورة كاملة = حجم المجموعة).
+                        val start = (((day % size) + size) % size).toInt()
         val out = ArrayList<Int>(n)
         for (i in 0 until n) out.add((start + i) % size)
         return out

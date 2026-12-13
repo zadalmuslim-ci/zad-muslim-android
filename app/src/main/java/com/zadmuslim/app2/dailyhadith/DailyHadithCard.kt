@@ -84,16 +84,23 @@ fun DailyHadithCard(
 /**
  * كاش المتن: أول حساب هو اللي بيتعرض على طول، مش كل رسم بيحسب من جديد.
  *
- * المفتاح مقارنة **بالمرجع** (`===`) مش بالمعرّف: نفس الكائن = نفس النص بالحرف، فمفيش خطر إن مدخل
- * بمعرّف مكرر من أصل تاني ياخد متن حد تاني. الكاش لمدخل واحد كفاية — الكارت بيعرض حديث يوم واحد.
+ * **المفتاح قيمي** (`id` + نص الحديث بالحرف)، مش مقارنة مرجعية: كائنين بنفس القيمة ومختلفين في المرجع
+ * بيدّوا كاش-hit، فلو الكومبوزر أعاد بناء المدخل كل رسم الكاش بيفضل شغّال. والمفتاح بيحمل النص نفسه
+ * مش بصمته، فمفيش احتمال تصادم يخلّي حديث ياخد متن حديث تاني. الكاش لمدخل واحد كفاية — الكارت بحديث يوم.
  */
-@Volatile private var cachedEntry: DailyHadithEntry? = null
+@Volatile private var cachedKey: String = ""
 @Volatile private var cachedBody: String = ""
 
+/** عدد الحسابات الفعلية للمتن — التست بيقيس بيه إن ١٠٠ رسم = حساب واحد. */
+@Volatile var matnComputations: Int = 0
+    private set
+
 fun matnCached(entry: DailyHadithEntry): String {
-    if (cachedEntry === entry && cachedBody.isNotEmpty()) return cachedBody
+    val k = entry.id.toString() + "\u0000" + entry.text
+    if (cachedKey == k && cachedBody.isNotEmpty()) return cachedBody
     val v = matnOf(entry)
-    cachedEntry = entry
+    matnComputations += 1
+    cachedKey = k
     cachedBody = v
     return v
 }

@@ -92,7 +92,10 @@ object MuhasabaBank {
     fun plan(epochDay: Int): List<MuhasabaQuestion> {
         val n = ROTATING.size
         if (n == 0) return CORE
-        val start = Math.floorMod(epochDay.toLong() * ROTATING_PER_DAY, n.toLong()).toInt()
+// 2026-12-13 (قرار main): ده **مقصود** على مرساة ١٩٧٠-٠١-٠١ الضمنية (`epochDay mod الحجم`).
+        // «حديث اليوم» هو الوحيد اللي على `DailyHadith.CYCLE_ANCHOR_DAY`. ما توحّدهمش: تغيير المرساة هنا
+        // بيغيّر اللي بيظهر لمستخدمين حاليين بلا سبب، ومفيش عيب في الدورة نفسها (دورة كاملة = حجم المجموعة).
+                        val start = Math.floorMod(epochDay.toLong() * ROTATING_PER_DAY, n.toLong()).toInt()
         val extra = (0 until ROTATING_PER_DAY).map { ROTATING[(start + it) % n] }
         return CORE + extra
     }

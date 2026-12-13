@@ -1054,7 +1054,7 @@ bb17ef848b65f884da1694c6fe0841ee7f326c4d95783d853733497848cb0e13  ./app/src/main
 b52e32b595276d7c089dcb420f5905eac31000a6601a0a9fffd33a743a383494  ./app/src/main/java/com/zadmuslim/app2/CorpusStamp.kt
 d6608812ce9b2ecc8e058503ed49a9f81e7446958dc5e6d42846d35430c403d9  ./app/src/main/java/com/zadmuslim/app2/CrashRevive.kt
 cc1a3cc13183ad45435ef537d8af1346d2bd3a25a4e135fd53dabc12aafba524  ./app/src/main/java/com/zadmuslim/app2/CuratedTopics.kt
-ee435f87c648beeca3ffc36de2c0e30b7d523dcf78554824547351d345c4ba89  ./app/src/main/java/com/zadmuslim/app2/DailyFacts.kt
+f09039f2688dab3063c65a75e88e95a888f7c5d525813daaf5340c3e52c9a921  ./app/src/main/java/com/zadmuslim/app2/DailyFacts.kt
 89f7c3c9569d6a87d0f57749956b4b465a7299a386ec5081350d5da817f0c375  ./app/src/main/java/com/zadmuslim/app2/Dedication.kt
 ef47b70385d54e28064540f4ebd7a7795e1044717c4c3f4226de3941f428b28b  ./app/src/main/java/com/zadmuslim/app2/Deeds.kt
 b9d374f88647fc29016c4b32160aa10f256693f8a7c99b2a2f1d70616ec852ac  ./app/src/main/java/com/zadmuslim/app2/DeedsHonors.kt
@@ -1158,7 +1158,7 @@ e5adb8b7ab14fd82b0482f1cd1255c323dccbe2e23db2f7136517100b579cada  ./app/src/main
 db8509439d3b5306fbd129a6ae87dfc9d35ec5a70c1ced0f05ff4b71bd5f7068  ./app/src/main/java/com/zadmuslim/app2/OiLib.kt
 b4634c0e410fc74c98fa1a0fa0ee8feeab04f0a3a0a128171a914430cae80466  ./app/src/main/java/com/zadmuslim/app2/OiPaths.kt
 ca09f5bb12c7c0cfc7ea5ffee883f84ed66fdcdcc58d9662e6a7b216f819ba52  ./app/src/main/java/com/zadmuslim/app2/OiSectionJoin.kt
-79fe2af074e64e08b66de5c1258611086cf6a6756995b15fde012099e6ecd95c  ./app/src/main/java/com/zadmuslim/app2/OnThisDay.kt
+2e738898b06d54cc36c87cf4b79a2d912639677dd8a0c0e8502a67cde1f44c85  ./app/src/main/java/com/zadmuslim/app2/OnThisDay.kt
 68feaf03679af078b73c41ddf4c1f7668cef19028e0c943cd041a81fdfd0da91  ./app/src/main/java/com/zadmuslim/app2/OpLedger.kt
 35af9d7a06a7e592bb1e96c6d607f9581d669afde22b7a47e17c30e409d6cfe9  ./app/src/main/java/com/zadmuslim/app2/PackFault.kt
 6b4d6e2f8773d8d9e3d0aa17c37fe08ca62a78e90841d21a35676de10537fcae  ./app/src/main/java/com/zadmuslim/app2/PackNames.kt
@@ -1260,7 +1260,7 @@ cc13db4451ce23cffe3d69105a21460853e59136b2eec327f8163f36dee8a7f4  ./app/src/main
 d499b4bf069215254a804a789d48caf3311d5840a580226d4205675e06fb9851  ./app/src/main/java/com/zadmuslim/app2/VolIntegrity.kt
 a8e5959f239b97a39365f4e9375ec46724f18038e9222f193d3180c717c1e7aa  ./app/src/main/java/com/zadmuslim/app2/WaveOneScreens.kt
 828a8ab5a0949b93a9ceabec7ea17895f4a98e6247a1c8c186fc8358bdf68bd9  ./app/src/main/java/com/zadmuslim/app2/WhereAmIScreen.kt
-6d25c612885f409472b7d39178ca05e74c3ac048ae68b2a225d4a6c40e02a5ce  ./app/src/main/java/com/zadmuslim/app2/WirdKhatma.kt
+fb2952e57e3d36bacd1ddce7f29c073eeceb8f5cf948275db3c98cc32e3be587  ./app/src/main/java/com/zadmuslim/app2/WirdKhatma.kt
 be9be5175d05e11fd7fdb7d9cf56bce7cdf4fd8643b2913202e95819f86b764b  ./app/src/main/java/com/zadmuslim/app2/WisdomText.kt
 1a19e420fcd0d6868e92e8c152b1e8994caf5f76f2b1b79ff4712794adedca26  ./app/src/main/java/com/zadmuslim/app2/WordTap.kt
 0b2fb28d560c55f8953aa9d8bd08b0d5a8a013eb089ce04592a9901860fa1fac  ./app/src/main/java/com/zadmuslim/app2/WriteRefusal.kt
@@ -1287,11 +1287,11 @@ de7e7bcf68a2cab8ee543a18dd4d7a30cd1028e93260849febf0759f83fa43a3  ./app/src/main
 10ca53889efa71a9a6da39c69d15143a8b429c12927f995800595b84e8219d58  ./app/src/main/java/com/zadmuslim/app2/assistant/AssistantRegistry.kt
 a1763499da4803cdb685e57bf8f5a80a0b50af90ec0a7eeae67b5964390aeab5  ./app/src/main/java/com/zadmuslim/app2/assistant/OfflineAssistant.kt
 d1bfa4e6353ab243cf30a95fd54d717c44343ceaf8a51c5f96c3f1eec76c7fe0  ./app/src/main/java/com/zadmuslim/app2/dailyhadith/DailyHadith.kt
-9ff07f085193fa91bdd07a95831bc5c820f35591f8b88d06f5331ab39a17ea4a  ./app/src/main/java/com/zadmuslim/app2/dailyhadith/DailyHadithCard.kt
+0b6afece83163059816853333ceb873d01bd963ef5c9bb3753f490cb0a9d3a3b  ./app/src/main/java/com/zadmuslim/app2/dailyhadith/DailyHadithCard.kt
 7ff421bf82df626b1484528407a2384ffcbc27a1e1de34a693a7233902a86100  ./app/src/main/java/com/zadmuslim/app2/dailyhadith/DailyHadithScreen.kt
 406ca50e07e8781aea9b59e693df0e1fee1f16c7883dca0aec3b111caeaf2ce2  ./app/src/main/java/com/zadmuslim/app2/dailyhadith/HadithCardImage.kt
 7dbb031b82f83eb6c7e177582c5d91a6e34c38063de9dd9acb9e5893082832c4  ./app/src/main/java/com/zadmuslim/app2/harmony_gate.py
-1fa645a0163ba91a18334af905f7daaa1c43385fbf3a07d0e4d438d236a53666  ./app/src/main/java/com/zadmuslim/app2/muhasaba/Muhasaba.kt
+7939fada6e6245cc3a26bdc28343709c868f26677e51c0c8492c1116541c741e  ./app/src/main/java/com/zadmuslim/app2/muhasaba/Muhasaba.kt
 a0d409084bd88478fe15f4739aa602c645fc6a3a405a3e9d401d30b74144d88b  ./app/src/main/java/com/zadmuslim/app2/muhasaba/MuhasabaScreen.kt
 02c3dfa69a77063955a060d74187fe8299b6b59abbbd1702c593243d9de036de  ./app/src/main/java/com/zadmuslim/app2/muhasaba/MuhasabaStore.kt
 df0eac8dbb2d3cc7be18938655460160093d3ed3eb421c2d290a320fa64abe26  ./app/src/main/java/com/zadmuslim/app2/task_sweep.py
@@ -1656,7 +1656,7 @@ dea7c52e101ea402d99f4684e551f10bc9f218972b40e24806cc91aec1543596  ./app/src/test
 ee847dd17caa07eb12e12305052306f5e27dd4926f16834858e7c3ad3867813c  ./app/src/test/java/com/zadmuslim/app2/CryptoStoreHardeningTest.kt
 c5b73cf3199f9e340467b7b22e14bfbb2cf90bad671fb7cbf90468154c2c0c9c  ./app/src/test/java/com/zadmuslim/app2/CuratedTopicsTest.kt
 e96d4e293339b4e70e86bb8e6fc8a61d34f2cd1cfb24ace4e6af7fe9e2c4ed0b  ./app/src/test/java/com/zadmuslim/app2/CutTitleTest.kt
-2aae047ebcaf07cf10b53a7a94b8d576180a544541bdb50925303d8b51173e87  ./app/src/test/java/com/zadmuslim/app2/DailyHadithTest.kt
+3ba92e44cc88065a84c8fad18b100a65e74280f53ab28f5f0010e5b02e08dc09  ./app/src/test/java/com/zadmuslim/app2/DailyHadithTest.kt
 bb1e1a08768e7a71db048543da8513ab70da8c538c8a2e7ed724f716b45a1cc9  ./app/src/test/java/com/zadmuslim/app2/DataBootTest.kt
 1aa2a8f361e206b3d77a5bd8588efaaff214c208d78142f014bb18ae20122d89  ./app/src/test/java/com/zadmuslim/app2/DeathYearCorpusTest.kt
 58fbf00b8dabef76edb5f86b3a4f66633a958bfa45d2971ea35f7b552cef76f7  ./app/src/test/java/com/zadmuslim/app2/DeclaredHolidaysTest.kt
@@ -2280,7 +2280,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-462dea025fa9c51f48a2a93f408be41f20e0a9e384624f85d26d9f8166e57db5  ./docs/NUMBERS.md
+54b2d315d73e61c70c6f788b721c24c89f6978c97039e891752832ae7b76ed52  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 7bf8778537ddbae46595f7d9c6b855a0daed192fad571b859f0b189f433f6490  ./docs/SEARCH.md
@@ -2479,6 +2479,14 @@ a22f94288271940030c9da1aa1aec08d1a6f0df4287e9618f9f7d8ee9b4b947f  ./tools/build_
 db799ecada4d6cffdb4b1b6fddf901d740b5a4a9dab09f57b901602a84870cf8  ./tools/calendar_ref.json
 6d74dcff38d33e5a37c7d8b93fd67ef5060652698540cb874414e5850ddee364  ./tools/calendar_ref.py
 e4af03c70496a3a584e088a94394e955df15c4708bfab986647b6bce49250eb1  ./tools/calendar_ref/CalendarRef.kt
+ea1782e90a82e39262d6dca74bf94bc1ef58dbc923e3df12905614f46422976b  ./tools/carousel/README.md
+297bd73e8ecd9065fd2f35bcf67faeb75e2553c9a9fd7ba7ceac0f290853eeb5  ./tools/carousel/__init__.py
+b05914a9ab21aa15bcff58afef0c7bdfbe8e4db0e0a99aebda8fc6e551706cdc  ./tools/carousel/build.py
+6156acac6b66c05f8bd1a92973141a074859eb201bad25a28f0a5e94c688b6ae  ./tools/carousel/canary.py
+97a3e8ee008dd350d2255640f8f97c3f3d691c68fc72d69dd194f428e6f25e71  ./tools/carousel/check.py
+dc101f804a80f2bf63d2fd3ca259ca5a018f0cbe3e7af7508367ff8bb1f9633b  ./tools/carousel/lib.py
+38dda9647c83721f58f5e927908bc1cc3ce4b9add2b8379bd07f62d7585966fb  ./tools/carousel/markers.py
+8db0ce45013dcd1d4db1aab99a5b7d343450e2600c299d0821f223e40ab3cad8  ./tools/carousel/render.py
 009e1b331a3e0b8285946ec957e3cfeb8c6c4b75a4554c21ad546fb43be374c7  ./tools/catalogue_probe.py
 c287f152d60221387e1f1161ad1690e69a229645d93fe3728c272f33f9b0310c  ./tools/check_surah_titles.py
 c4104017d8c0341856e346a8fa868016ac41106bf207cd0e67d73fa91ccf9105  ./tools/check_topics_index.py

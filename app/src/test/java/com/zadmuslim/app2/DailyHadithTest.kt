@@ -4,6 +4,7 @@ package com.zadmuslim.app2
 import com.zadmuslim.app2.dailyhadith.DailyHadith
 import com.zadmuslim.app2.dailyhadith.DailyHadithEntry
 import com.zadmuslim.app2.dailyhadith.matnCached
+import com.zadmuslim.app2.dailyhadith.matnComputations
 import com.zadmuslim.app2.dailyhadith.matnOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -233,6 +234,28 @@ class DailyHadithTest {
         val bodies = (1..100).map { matnCached(e) }.toSet()
         assertEquals(1, bodies.size)
         assertTrue(e.text.contains(bodies.first()))
+        DailyHadith.forget()
+    }
+
+    /**
+     * الكاش بالقياس: ١٠٠ رسم = **حساب واحد** بالعدّاد، وكائن جديد بنفس القيمة (مرجع مختلف)
+     * بيدّي نفس النص من غير حساب جديد — المفتاح قيمي مش مرجعي.
+     */
+    @Test fun cardBody_computedOnceForHundredDraws_andKeyedByValue() {
+        DailyHadith.forget()
+        DailyHadith.adopt(DailyHadith.parse(sample))
+        val e = DailyHadith.all().first()
+        val before = matnComputations
+        val first = matnCached(e)
+        repeat(100) { assertEquals(first, matnCached(e)) }
+        assertEquals("١٠٠ رسم لازم يكون حساب واحد", 1, matnComputations - before)
+
+        // نفس القيمة، كائن مختلف (مرجع مختلف): لازم يكون كاش-hit.
+        val clone = DailyHadithEntry(e.id, e.book, e.bookTitle, e.kit, e.bab, e.num, e.text,
+            e.grade, e.gradeKind, e.gradeBasis, e.source)
+        assertTrue("الكائن الجديد لازم يكون كائنًا تاني", clone !== e)
+        assertEquals(first, matnCached(clone))
+        assertEquals("مرجع مختلف بنفس القيمة مش حساب جديد", 1, matnComputations - before)
         DailyHadith.forget()
     }
 

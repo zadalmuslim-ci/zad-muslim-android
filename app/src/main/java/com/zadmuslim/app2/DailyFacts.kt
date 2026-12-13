@@ -80,7 +80,10 @@ object DailyFacts {
     /** حقيقة [step] بعد تاريخ [date]. حتمي، وبيعيد الدورة على القايمة كلها. */
     fun pick(date: LocalDate, step: Int = 0): Fact? {
         if (list.isEmpty()) return null
-        val i = Math.floorMod(date.toEpochDay() + step.toLong(), list.size.toLong()).toInt()
+// 2026-12-13 (قرار main): ده **مقصود** على مرساة ١٩٧٠-٠١-٠١ الضمنية (`epochDay mod الحجم`).
+        // «حديث اليوم» هو الوحيد اللي على `DailyHadith.CYCLE_ANCHOR_DAY`. ما توحّدهمش: تغيير المرساة هنا
+        // بيغيّر اللي بيظهر لمستخدمين حاليين بلا سبب، ومفيش عيب في الدورة نفسها (دورة كاملة = حجم المجموعة).
+                        val i = Math.floorMod(date.toEpochDay() + step.toLong(), list.size.toLong()).toInt()
         return list[i]
     }
 
