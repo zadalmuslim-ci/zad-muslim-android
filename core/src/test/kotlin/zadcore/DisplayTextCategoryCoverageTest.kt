@@ -22,7 +22,7 @@ class DisplayTextCategoryCoverageTest {
 
     /** فئات الكتالوج المميّزة — من الملف نفسه، مش من قائمة مكتوبة هنا. */
     private fun categories(f: File): List<String> =
-        Regex("\"cat\"\\s*:\\s*\"([^\"]+)\"").findAll(f.readText(encoding = Charsets.UTF_8))
+        Regex("\"cat\"\\s*:\\s*\"([^\"]+)\"").findAll(f.readText(Charsets.UTF_8))
             .map { it.groupValues[1] }.distinct().sorted().toList()
 
     @Test fun everyCatalogueCategoryShowsCleanText() {

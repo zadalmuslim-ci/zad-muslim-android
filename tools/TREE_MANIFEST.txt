@@ -2123,7 +2123,7 @@ ca38b3d796b109fd433093dfd886fb2d3f62d88732f0a548004a9e205ac46a67  ./core/src/tes
 e0d5f4ec435c93d111106d41099c45642241b64dfab588fbda1d8be81d74ef39  ./core/src/test/kotlin/zadcore/ClockPlanTest.kt
 6bb40c6eba56ba0ffe537c82c4305720ed8e3c3f00dd02c680840a13b3c7159a  ./core/src/test/kotlin/zadcore/Dbg.kt
 056daca433734d6fdf387f3ee55dc89c94dd546fea45047f9b747f4d733b47ec  ./core/src/test/kotlin/zadcore/DeathYearTest.kt
-02697de31716e1e41a9e98e7136916e1428ba48dfcf70d1706b884e94a75fcf2  ./core/src/test/kotlin/zadcore/DisplayTextCategoryCoverageTest.kt
+f340f5edc38d19a6cae3256114999e147c16b98d0d4243edcc16d465b05244f4  ./core/src/test/kotlin/zadcore/DisplayTextCategoryCoverageTest.kt
 a7251e272dec875d78064dcd69e90d7ff82898539083096f6eb7319899e20b61  ./core/src/test/kotlin/zadcore/DisplayTextLineMarkTest.kt
 f01ae4e4b41cc0751d3b8e9f92aa3be3c52ca219e042ca87499e0de413b535e1  ./core/src/test/kotlin/zadcore/DisplayTextMarkerTest.kt
 577a5121ae2fafa2438a63f210c8754ebd7504ac00164b66338b83e3ff3b8e32  ./core/src/test/kotlin/zadcore/EgyptianCalendarTest.kt
@@ -2308,7 +2308,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-4f39b9774e2e2c2ade1787e8962e9ed2365b0f0ba2efe17ba715f501b3e641d7  ./docs/NUMBERS.md
+f2cc47a10aac9cf249c97aa6ccc1b29bbda6f20b860e1e492839bc070b6d6a05  ./docs/NUMBERS.md
 3e84b8ffa831bc823f9bafdc6e36b3d227048b1bd026cf96936204e61c009efe  ./docs/PROCEDURE_VERIFY.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 12bb59ee0005b80d4f16837ddc6676537a6a2fd60115e2da0c0fc06bd4e28dbf  ./docs/README.md
