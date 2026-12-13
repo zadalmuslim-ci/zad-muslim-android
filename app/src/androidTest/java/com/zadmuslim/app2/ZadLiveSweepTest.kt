@@ -139,7 +139,11 @@ class ZadLiveSweepTest {
         fontScale = rootNode.layoutInfo.density.fontScale
         rootW = rootNode.boundsInRoot.width; rootH = rootNode.boundsInRoot.height; rootCx = rootW / 2f
 
-        assertEquals("اتجاه التخطيط لازم Rtl لكل التطبيق", LayoutDirection.Rtl, rootNode.layoutInfo.layoutDirection)
+        // 2026-12-13 (مقاس على run 49068855985): الجذر بياخد اتجاهه من Configuration بتاع الـActivity
+        // (لغة الجهاز)، مش من CompositionLocalProvider. فالتأكيد على الجذر بيفشل على أي محاكي إنجليزي
+        // حتى والتطبيق Rtl صح. القياس بقى على عقدة المحتوى اللي جوّه الـprovider.
+        val contentNode = rule.onNodeWithTag("home_scroller").fetchSemanticsNode()
+        assertEquals("اتجاه التخطيط لازم Rtl لكل التطبيق", LayoutDirection.Rtl, contentNode.layoutInfo.layoutDirection)
 
         // الفلتر كان بيقرا System.getProperty بس، والـinstrumentation args مش بتوصل كده —
         // فكل تشغيل كان بيلف على كل الشاشات. الاتنين بيتقروا دلوقتي.

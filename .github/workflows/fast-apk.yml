@@ -79,8 +79,11 @@ jobs:
           if [ -n "${KS_PIN:-}" ] && [ "$KS_PIN" != "$SIGNER" ]; then
             echo "::error::بصمة المفتاح الثابت اتغيرت: المتوقع $KS_PIN والطلع $SIGNER"; exit 1
           fi
-          echo "ZAD_REL_STORE_FILE=$GITHUB_WORKSPACE/.ci/rel-key/zad.jks" >> "$GITHUB_ENV"
-          echo "ZAD_REL_STORE_PW_FILE=$GITHUB_WORKSPACE/.ci/rel-key/store.pw" >> "$GITHUB_ENV"
+          # 2026-12-13 (مقاس على run 49071077740): أسماء المتغيّرات اللي الـbuild بيقراها فعلاً —
+          # الأسماء القديمة (ZAD_REL_*) ماحدش بيقراها، فالبناء وقع بـ«release build needs a keystore».
+          echo "ZAD_STORE_FILE=$GITHUB_WORKSPACE/.ci/rel-key/zad.jks" >> "$GITHUB_ENV"
+          echo "ZAD_STORE_PASSWORD_FILE=$GITHUB_WORKSPACE/.ci/rel-key/store.pw" >> "$GITHUB_ENV"
+          echo "ZAD_KEY_ALIAS=zad" >> "$GITHUB_ENV"
 
       - name: مفتاح ciTest
         if: ${{ hashFiles('.ship/release') == '' }}

@@ -9,7 +9,7 @@ b5ba7caa9dde29a9ae3fc40d177d97f4ce01bfe690add655e2dbfcb6ade55865  ./.github/work
 3d8f257b2031a838c2f9cea77a7ac2f3b45e6716d1f53a64fccc18fe353521bb  ./.github/workflows/deliver.yml
 27a87e18cd9741dc0dedbe23db67941101c1724da7b1ebea44c04d0cf1752ace  ./.github/workflows/emulator-matrix.yml
 5a085e45f90296cec7fc58959bc065d852ab358db3d818f6c21b02dc19df3b8c  ./.github/workflows/emulator.yml
-ff705c6672969d5fa0662e876ba5f8491d12fddb32221db3933ef1f4a816ac09  ./.github/workflows/fast-apk.yml
+e84d7f36563d15dbae5da82748044bd2e5fe82d5fc00737dd161aba0c062aa14  ./.github/workflows/fast-apk.yml
 a38008cd2d69e7ca4fe32ede875d0dfee96f8d4d93f6d5136b272ab927747dde  ./.github/workflows/gates.yml
 cd61cf53d7228f64e59a0b3e370638530b90b9d8c414bdb508b55a19fb5a130c  ./.github/workflows/measures.yml
 6715d21e80d003c9357c18bca5917876d8a0558132b92897b5f20d15f838ca39  ./.github/workflows/motion.yml
@@ -65,7 +65,7 @@ f689525dd25ca4ac6319f7e62fccf21bd3e40b5d467750ff43686f4cca7bc83a  ./app/src/andr
 ae83456fca8b0d7a53494294f3cdf2cd60a72652a64061be28ce608d14004dbe  ./app/src/androidTest/java/com/zadmuslim/app2/UdSpecReachTest.kt
 cc202a302e62e8b5d2c39a7372f1acc6a40781c096b00dbd29d777d3c5724079  ./app/src/androidTest/java/com/zadmuslim/app2/ZadButtonSweepTest.kt
 90660e1a2d6104fc592928ecb7da0ce2ee12135b81e7517a243073402b77b4f4  ./app/src/androidTest/java/com/zadmuslim/app2/ZadDesignSweepTest.kt
-0c1ad9a23c562724198608e0dc6019b6039f165ea3d7749055f31df470ecfccc  ./app/src/androidTest/java/com/zadmuslim/app2/ZadLiveSweepTest.kt
+9597adf2eab4b858c2dd215983e6fb5ae670bb31f34e2c2e7c3ffe388769bfcd  ./app/src/androidTest/java/com/zadmuslim/app2/ZadLiveSweepTest.kt
 058cc9ec2f8e96bf741c2b4c75b0c11d545585e02c8da51f5975001ea4d8ff2a  ./app/src/benchmark/AndroidManifest.xml
 f30c892eaa98c5d8e622069b29ecb8b240fc4adb41a27125e477e3e774adfbef  ./app/src/main/AndroidManifest.xml
 baa9907c0f04436868971a854bbcc286481896e25fc292a392713c74d914c212  ./app/src/main/assets/HADITH_CODE_MAP.tsv
@@ -2232,7 +2232,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-69af1e4bf857420359bb216d26a60e1df91bab3b2d5b54aca9d64dcd713ee45b  ./docs/NUMBERS.md
+944f5d638b985ab66759a0cdd2251b4b2458dfe1dc4c31eb85206f3949045ed1  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 7bf8778537ddbae46595f7d9c6b855a0daed192fad571b859f0b189f433f6490  ./docs/SEARCH.md
