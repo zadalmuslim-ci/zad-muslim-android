@@ -1025,7 +1025,7 @@ f850d0e57524081288889c45a50c1bf2a3431d31afadfe6e72126981a2f1ad4a  ./app/src/main
 9885110ff1cfe18d47bd054391dfc74299865a0077f2b649a747d06a3ed5b89b  ./app/src/main/java/com/zadmuslim/app2/FolkSira.kt
 427bfe25216f625a698548690b30066eb682af6b60350ecef6e9fb8433002adc  ./app/src/main/java/com/zadmuslim/app2/Footnotes.kt
 9fe16f6056514d0107e51f956b07ec5fadc8cfedb614a8b1220e13d3a6e0f1d3  ./app/src/main/java/com/zadmuslim/app2/Friday.kt
-d017b9dd1cb519d91401bc7475c0f7678dd758791d15cd1f34adeab2d97e1fdb  ./app/src/main/java/com/zadmuslim/app2/FridayScheduler.kt
+257cdf66895529cfb400b948a6f8186e3ccaa5f673d3dd40492e02c65eebcaee  ./app/src/main/java/com/zadmuslim/app2/FridayScheduler.kt
 c94b6a66278c9f0ec3fd19fcd291d38a3b272f0786930c17a34535ee776139b8  ./app/src/main/java/com/zadmuslim/app2/Gen713.kt
 9b09c6993240f4e5aade8e17b38036f8072bc7c6e2f61dc3eb9516641c8bfa3a  ./app/src/main/java/com/zadmuslim/app2/GenScreens.kt
 42cb54c0959dc8f50f105a4d029d30b88fedb838ac4b2574004417e663fd0891  ./app/src/main/java/com/zadmuslim/app2/Gharib.kt
@@ -1170,7 +1170,7 @@ ced5d1fe9331e30cd142e605fd55829da48cf23dd42f86dac294cfe37ebf00a9  ./app/src/main
 6de4243d3a540c05522b2f2fbe45a555d8cae44e593d4939ffec20ba15c67c1b  ./app/src/main/java/com/zadmuslim/app2/StoryTimelineScreen.kt
 8eca1625b1fdc4fc08b9785173842054bf081dfce843e758f54cbf8ae51d3173  ./app/src/main/java/com/zadmuslim/app2/SurahMap.kt
 81a72a7e27c4ea953d72ca099eab1649db42d6d93f0d37b27d2285c808f6203e  ./app/src/main/java/com/zadmuslim/app2/SurahMapLayout.kt
-2dec589691a338ad387899185a961a5abebf310403b6c57bfa02b9c55032eb90  ./app/src/main/java/com/zadmuslim/app2/SystemFlags.kt
+8a8a2fe24981bcbacde630adde43e889ce57b30b701160ccded992e2d68a80b0  ./app/src/main/java/com/zadmuslim/app2/SystemFlags.kt
 57e99c0c2d0bea02f83c00df1d44bbc0fc276e86353980850a180dfc6bf7da60  ./app/src/main/java/com/zadmuslim/app2/Tafsir.kt
 0199195ec66638bde7cd550d3c23b307443b39792f05f5f09deba15b299d5556  ./app/src/main/java/com/zadmuslim/app2/TafsirCompareScreen.kt
 1806efb1aafc8b050a8cd7c38f11d8a1599a5d8a6512ef4b81811b443f4e3fc2  ./app/src/main/java/com/zadmuslim/app2/TafsirListScreen.kt
@@ -2005,7 +2005,6 @@ cd7ebcd252576b7e08f41016467c56628f1ff070e5e54c3e542c82a7c6346a45  ./core/src/mai
 958e9b91fb6b16701c68c26d71030dc5cc576e3551f5a66cd3837f5b7422f153  ./core/src/main/kotlin/zadcore/search/CorpusIndexer.kt
 8ccc1da9ba6ee26b7233d60a52a3b401193dbd78deeca4242210427116942c21  ./core/src/main/kotlin/zadcore/search/CorpusSearch.kt
 9fbf36927ec70a8d6274e982e204b542e9003ac1f5cf2dd3cd7757fdc8e982e1  ./core/src/main/kotlin/zadcore/search/Paragraphs.kt
-f92f69aed514f6538a8da0087239316fa2813627bc8e71e260759f0d6b88053e  ./core/src/main/kotlin/zadcore/search/SearchBench.kt
 0af87a8fa2366f6d3bd9f0b332fa02db9d2a035075cb11f74a81d262ed5d2d60  ./core/src/main/kotlin/zadcore/search/Snippet.kt
 ca38b3d796b109fd433093dfd886fb2d3f62d88732f0a548004a9e205ac46a67  ./core/src/test/kotlin/zadcore/AsmaOrderTest.kt
 5ff15b092a8bd1c93510828274ba8a2895c93467bb5eda5c1354779ede08b6c1  ./core/src/test/kotlin/zadcore/CalendarReferenceTest.kt
@@ -2049,6 +2048,7 @@ d0ff9d208f4dc13d1e3f1201c47ebe482fa36072dff7f4b74e3e0511da5ecc03  ./core/src/tes
 b98eb102583e31d035bd1a18f6642ec88bb47ce3cffd5831bfd1b0c88a0bc5b0  ./core/src/test/kotlin/zadcore/search/CorpusIndexMeasureTest.kt
 abd1af4f5570e097445ffd4d528136329b6f8aa83f794eee35c1feadccf9028d  ./core/src/test/kotlin/zadcore/search/CorpusSearchTest.kt
 379cd83a89b43f8a243f67237d9eea72cef582052da1bcd7a3492335e4353712  ./core/src/test/kotlin/zadcore/search/ParagraphsTest.kt
+f92f69aed514f6538a8da0087239316fa2813627bc8e71e260759f0d6b88053e  ./core/src/test/kotlin/zadcore/search/SearchBench.kt
 d818289b280d95274444ae4b882d12773d66143bc138bf62e82e75fe262638ec  ./corpus/archive/oi_lz/dalayl02.lzma
 10720652b503129ce20ea6b313b42d83b9b5961f7e7ab32be552b5c13f5aeb17  ./corpus/archive/oi_lz/dalayl03.lzma
 83fe5b98138951bb71cca2a3265b10a058f60c332309ee53d3245b1c8d8925bb  ./corpus/archive/oi_lz/dalayl04.lzma

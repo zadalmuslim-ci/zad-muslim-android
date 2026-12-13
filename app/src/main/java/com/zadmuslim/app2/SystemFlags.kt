@@ -85,6 +85,10 @@ object SystemFlags {
                 "الوصول ممنوح — الكتم نفسه بيشتغل مع الأذان (المسار لسه مش متنفّذ)"
             } else null
         }
+        // 2026-12-13 (main): التذكيرات — المفتاح بقى بيسلّح منبّهًا حقيقيًا بدل ما يخزّن وبس.
+        // الإذن بيتطلب لحظة الفتح، ولو مقفول المفتاح بيرجع مقفول والنص بيقول السبب.
+        id == "adhkarRem" -> Reminders.set(context, Reminders.ADHKAR, on)
+        id == "b12Quiet" -> Reminders.set(context, Reminders.QUIET, on)
         id == BATTERY -> {
             if (on && !batteryExempt(context)) {
                 openBatterySettings(context)

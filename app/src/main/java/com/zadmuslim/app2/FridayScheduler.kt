@@ -72,6 +72,15 @@ object FridayScheduler {
  */
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        // تذكيرات المستخدم: فرع مستقل بيخرج قبل الباقي — إشعار + تسليح اليوم اللي بعده.
+        val ra = intent.action
+        if (ra != null && ra.startsWith(Reminders.ACTION_PREFIX)) {
+            Guard.safe("reminder-receive", Unit) {
+                App.boot(context)
+                Reminders.onFire(context, ra, intent.getIntExtra("slot", 0))
+            }
+            return
+        }
         if (intent.action == FridayScheduler.ACTION_FRIDAY) {
             FridayScheduler.notifyFriday(context); FridayScheduler.armNext(context); return
         }
@@ -195,6 +204,8 @@ class BootReceiver : BroadcastReceiver() {
             Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_MY_PACKAGE_REPLACED -> Guard.safe("boot-rearm", Unit) {
                 App.boot(context); PrayerAlarms.armAll(context, now()); FridayScheduler.armNext(context)
+                // تذكيرات المستخدم (الأذكار والإشعارات اللطيفة) بتتسلّح كمان بعد إعادة التشغيل.
+                Reminders.armEnabled(context)
                 ClockAlarms.rearm(context, now())
             }
             ACTION_EXACT_ALARM_GRANTED -> Guard.safe("exact-granted-rearm", Unit) {
