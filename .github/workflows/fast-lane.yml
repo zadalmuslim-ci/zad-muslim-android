@@ -1,0 +1,119 @@
+name: fast-lane
+
+# 2026-12-13 (أمر main): مسار سريع منفصل — كومبايل + بناء APK + فتحه على المحاكي. بلا تستات كاملة
+# وبلا بوابات. الغرض: دورة تطوير بالدقايق بدل الساعات. التستات والبوابات في وركفلو تاني على نفس
+# الـref، والمجموعة هنا مختلفة عشان الاتنين ما يلغوش بعض (cancel-in-progress: false).
+#
+# ليه مسار تاني: `fast-apk` بيبني بلا محاكي، و`smoke` بيمشي على جدول كل ٦ ساعات، و`App tests`
+# بياخد عشرين شردة. اللي بيبطّئ الدورة هو الانتظار في الطابور، مش البناء نفسه.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'ci/**'
+
+concurrency:
+  group: fast-lane-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  APP_ID: com.zadmuslim.app2
+  API_LEVEL: 34
+
+jobs:
+  fast:
+    name: "كومبايل → APK → المحاكي"
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CI_CERT_SHA: e9dfd9a4368fed0c0c47e00239a9bd767ff94c624d715fbd97ec270e34a05428
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+
+      # ١) الكومبايل أول حاجة: لو الشجرة مش بتترجم، مش محتاجين نبني APK ولا نشغّل محاكي.
+      #    الأنوتيشن بيحمل النص نفسه — اللي بيقرا من الـAPI العام بيشوف السبب بلا توكن.
+      - name: Compile (app + unit-test sources)
+        run: |
+          set -o pipefail
+          if ! gradle :app:compileDebugKotlin :app:compileDebugUnitTestKotlin --no-daemon > compile.log 2>&1; then
+            L=$(grep -E "^e: |error:" compile.log | head -20 | sed ':a;N;$!ba;s/\n/%0A/g')
+            echo "::error::COMPILE=FAIL — $L"
+            exit 1
+          fi
+          echo "COMPILE=OK"
+
+      - name: Release key (temporary, inside the job)
+        run: bash tools/ci_release_key.sh
+
+      # ٢) الـAPK: ciTest — نفس اللي السموك بيسطّبه، بمفتاح مؤقت جوّه الـjob.
+      - name: Build the APK
+        run: |
+          set -o pipefail
+          mkdir -p out
+          if ! gradle :app:assembleCiTest -Pzad.ciCertSha="$CI_CERT_SHA" -Pzad.testBuildType=ciTest \
+               --no-daemon --stacktrace > build.log 2>&1; then
+            L=$(grep -E "^e: |^FAILURE|What went wrong|Execution failed|Caused by:" build.log | head -20 | sed ':a;N;$!ba;s/\n/%0A/g')
+            echo "::error::APK_BUILD=FAIL — $L"
+            exit 1
+          fi
+          find app/build/outputs/apk -name '*.apk' -exec cp {} out/ \; 2>/dev/null || true
+          for f in out/*.apk; do [ -s "$f" ] && echo "APK_BYTES=$(wc -c < "$f") FILE=$(basename "$f")"; done
+          ls -1 out/*.apk >/dev/null 2>&1 || { echo "::error::APK_MISSING"; exit 1; }
+
+      # ٣) المحاكي: تسطيب + فتح + صورة. التلات أدلة اللي في smoke.yml (مسطّب · شغال · في المقدمة)
+      #    هي نفسها هنا — «مش متسطّب» غير «مش بيفتح» غير «بيسقط بعد الفتح».
+      - name: Emulator — install, open, screenshot
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
+          script: |
+            set -uo pipefail
+            APKFILE=out/app-ciTest.apk
+            [ -s "$APKFILE" ] || { echo "::error::APK_MISSING — اللي في out:"; ls -l out; exit 1; }
+            echo "APK=$APKFILE bytes=$(wc -c < "$APKFILE")"
+            adb install -r -t "$APKFILE" || { adb kill-server; adb start-server; adb wait-for-device; adb install -r -t "$APKFILE"; }
+            adb shell pm list packages | grep -F "$APP_ID" > installed.txt || true
+            grep -qF "package:$APP_ID" installed.txt || { echo "::error::NOT_INSTALLED"; exit 1; }
+            adb logcat -c || true
+            adb shell am force-stop "$APP_ID"
+            adb shell am start -W -n "$APP_ID/.MainActivity" | tee start.txt
+            sleep 20
+            PID="$(adb shell pidof "$APP_ID" | tr -d '\r')"; echo "PID_AFTER_20S=[$PID]"
+            [ -n "$PID" ] || { echo "::error::APP_NOT_RUNNING_AFTER_20S"; adb logcat -d -b crash | tail -40; }
+            adb shell dumpsys activity activities | grep -m1 -E 'mResumedActivity|topResumedActivity' | tee resumed.txt || true
+            grep -qF "$APP_ID" resumed.txt || echo "::error::NOT_IN_FOREGROUND"
+            mkdir -p screens
+            adb exec-out screencap -p > screens/fast-lane-open.png || echo "::error::SCREENCAP_FAIL"
+            ls -l screens/fast-lane-open.png || true
+            echo "FAST_LANE=done"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fast-lane-shot
+          path: screens/fast-lane-open.png
+          if-no-files-found: warn
