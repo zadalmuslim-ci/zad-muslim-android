@@ -4,6 +4,8 @@ package com.zadmuslim.app2
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /**
  * نظام التصميم v2 — كل قاعدة صارمة في DESIGN_V2.md لها قياس هنا، بنفس الأرقام اللي بوابة
@@ -14,6 +16,7 @@ import org.junit.Test
  * التباين محسوب بـ[V2.contrast] — نفس صيغة WCAG 2.1 اللي في البوابة بالحرف — فالرقم في التقرير
  * والرقم في التست واحد.
  */
+@RunWith(RobolectricTestRunner::class)
 class DesignV2Test {
 
     @Test

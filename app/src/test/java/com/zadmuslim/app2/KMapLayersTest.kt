@@ -9,6 +9,8 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /**
  * خريطة الأماكن: **شاشة واحدة، صفر تبديل** (قرار المالك ٢٠٢٦-١٢-١٢ — «طبقة واحدة ومتنسي أي شيء»).
@@ -20,6 +22,7 @@ import org.junit.Test
  *    ٢٠٢٦-١٢-١٢: علامة واحدة بتبان «٢»، والدوس بيفتح الأسماء بأساسها. والأماكن **المتباعدة** في
  *    طبقتين مختلفتين ما بيتدمجوش.
  */
+@RunWith(RobolectricTestRunner::class)
 class KMapLayersTest {
 
     @Test fun everyPlaceIsShownFromTheFirstOpen() {

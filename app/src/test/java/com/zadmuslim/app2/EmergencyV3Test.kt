@@ -6,6 +6,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /**
  * أرقام الطوارئ: الملف هو الحكم. كل رقم هنا مقيس من `emergency_v3.json` نفسه مش من ملخص.
@@ -13,6 +15,7 @@ import org.junit.Test
  * على `c77bd5b`: ١٤٣ صف في ٢٤ قسم · ٢٣ مصدرها صورة فقط · ٣ أرقام متعارضة (منهم `185` مشترك)
  * ⇒ **١١٨ معروض في ٢٢ قسم** · صفر صف يحتاج «اتأكد» · ٢ بلا زرار اتصال.
  */
+@RunWith(RobolectricTestRunner::class)
 class EmergencyV3Test {
     private val file = File("src/main/assets/emergency_v3.json")
     private val json by lazy { file.readText() }

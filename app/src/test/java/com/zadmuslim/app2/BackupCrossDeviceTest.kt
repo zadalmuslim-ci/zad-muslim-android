@@ -6,6 +6,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /**
  * النسخة الاحتياطية بين الأجهزة — JVM نقي (Backup نموذج نقي: Kotlin + zadcore بلا أندرويد).
@@ -13,6 +15,7 @@ import org.junit.Test
  * بيقيس اللي بيوجع المستخدم فعلًا: إن اللي بيتصدّر على جهاز بيرجع كامل على جهاز تاني بكلمة سر،
  * وإن الملف المحمي بكلمة سر بيقول «محتاج كلمة سر» مش «تالف»، وإن الملف القديم بيتقرا.
  */
+@RunWith(RobolectricTestRunner::class)
 class BackupCrossDeviceTest {
 
     private val prayer = PrayerState(

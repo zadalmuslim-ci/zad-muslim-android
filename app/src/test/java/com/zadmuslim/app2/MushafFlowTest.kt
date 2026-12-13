@@ -4,11 +4,14 @@ package com.zadmuslim.app2
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /**
  * كسر السطور والعدل بالكشيدة وخريطة الصفحات — كله دوال خالصة، فبيتّست من غير جهاز.
  * نصوص الاختبار حروف مباني (ب ب ا) مش نص قرآني.
  */
+@RunWith(RobolectricTestRunner::class)
 class MushafFlowTest {
 
     /** عرض كل حرف ١٠، والتطويلة حرف زيه — قياس ثابت عشان النتيجة تبقى محسوبة مش مُقدّرة. */
