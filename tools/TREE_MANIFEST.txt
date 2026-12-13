@@ -2015,7 +2015,7 @@ ca38b3d796b109fd433093dfd886fb2d3f62d88732f0a548004a9e205ac46a67  ./core/src/tes
 e0d5f4ec435c93d111106d41099c45642241b64dfab588fbda1d8be81d74ef39  ./core/src/test/kotlin/zadcore/ClockPlanTest.kt
 6bb40c6eba56ba0ffe537c82c4305720ed8e3c3f00dd02c680840a13b3c7159a  ./core/src/test/kotlin/zadcore/Dbg.kt
 056daca433734d6fdf387f3ee55dc89c94dd546fea45047f9b747f4d733b47ec  ./core/src/test/kotlin/zadcore/DeathYearTest.kt
-934641591e137ca522465cd098865402c95b1abe1984b2ba2bdb1aa284fa498b  ./core/src/test/kotlin/zadcore/DisplayTextMarkerTest.kt
+f01ae4e4b41cc0751d3b8e9f92aa3be3c52ca219e042ca87499e0de413b535e1  ./core/src/test/kotlin/zadcore/DisplayTextMarkerTest.kt
 577a5121ae2fafa2438a63f210c8754ebd7504ac00164b66338b83e3ff3b8e32  ./core/src/test/kotlin/zadcore/EgyptianCalendarTest.kt
 7dde1057f03594a166a1037a874919b58c8d507e21fdfd14981539568cd899f0  ./core/src/test/kotlin/zadcore/HifzHideTest.kt
 9e61ce491cf6b831096c21c2f11197771de1f6655e6cdcab4769807b05676d10  ./core/src/test/kotlin/zadcore/HifzLadderEdgesTest.kt
@@ -2191,7 +2191,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-cb494e8752c6bb419ffa72bc3fd7f4d7f7bd6de590183dabe50fddd707df3df3  ./docs/NUMBERS.md
+e0e233fe69f4a72473aa34d9d1404b19fb5f53bf6677f0930d102a1dd723350a  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 822e5f51d3a2e53e85ca30e806442ad01e6103d678038a0e78d2328b5dd7b6b5  ./docs/SEARCH.md

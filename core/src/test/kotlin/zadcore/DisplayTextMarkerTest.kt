@@ -20,7 +20,9 @@ class DisplayTextMarkerTest {
         )
         for ((src, want) in cases) {
             val shown = DisplayText.of(src)
-            assertEquals(src, want, shown)
+            // 2026-12-13: الرسالة كانت `src` بس، والـComparisonFailure بيطلع مقطوع في لوج CI.
+            // دلوقتي الحالتين في السطر: المتوقع واللي طلع فعلًا.
+            assertEquals("input=[$src] expected=[$want] actual=[$shown]", want, shown)
             assertFalse(src, DisplayText.has(shown))
         }
     }
