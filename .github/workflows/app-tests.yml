@@ -39,8 +39,85 @@ concurrency:
   # الإلغاء يفضل للبناء بس. القياس مايتلغيش عشان فيه كوميت أحدث.
   cancel-in-progress: false
 jobs:
+  # 2026-12-13 (قرار main): الكومبايل مرة واحدة. العشرين شِردة كانت بتعيد نفس الكومبايل، فالمكسب
+  # بيتاكل في أول دقيقتين من كل شِردة. الجوب ده بيبني كلاسات التست ويرفعها، والشِردات بتنزّلها.
+  compile:
+    name: compile once (app + core + zpk test classes)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+          cache-read-only: false
+      - name: Restore the corpus pack (cache keyed by the release tag)
+        id: corpus-cache
+        uses: actions/cache@v4
+        with:
+          path: final_pack/zad_corpus.pack
+          key: corpus-pack-corpus-v1
+      - name: Download the corpus pack from release corpus-v1 (first run only)
+        if: steps.corpus-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 15
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p final_pack
+          if ! gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"; then
+            echo "::error::release corpus-v1 أو الأصل zad_corpus.pack مش موجود — التجربة محتاجة الباك."
+            exit 1
+          fi
+      - name: Point every task at the corpus pack, then verify sha256 + bytes
+        run: |
+          P="$GITHUB_WORKSPACE/final_pack/zad_corpus.pack"
+          test -f "$P" || { echo "::error::corpus pack missing at $P"; exit 1; }
+          echo "ZAD_CORPUS=$P" >> "$GITHUB_ENV"
+          gradle :app:verifyCorpusSha --no-daemon
+      - name: Compile every test source once
+        run: |
+          set -o pipefail
+          start=$(date +%s)
+          if ! gradle :app:compileDebugUnitTestKotlin :core:compileDebugUnitTestKotlin :zpk:compileDebugUnitTestKotlin --no-daemon --build-cache 2>&1 | tee compile.log; then
+            echo "::error::COMPILE=FAIL — أول ٢٠ سطر:"
+            grep -E "^e: |error:" compile.log | head -20 || true
+            exit 1
+          fi
+          end=$(date +%s)
+          echo "COMPILE=OK seconds=$((end-start))"
+      - name: Upload the compiled classes for the shards
+        uses: actions/upload-artifact@v4
+        with:
+          name: compiled-classes
+          path: |
+            app/build/classes/
+            app/build/intermediates/
+            app/build/generated/
+            app/build/tmp/
+            core/build/classes/
+            core/build/libs/
+            zpk/build/classes/
+          if-no-files-found: warn
+
   shard:
-    name: shard ${{ matrix.shard }}/4
+    name: shard ${{ matrix.shard }}/20
+    needs: compile
     runs-on: ubuntu-latest
     # 2026-12-13 (طلب main، جذري): ٤ شِردات × ~٢٩ دقيقة = رن ساعة، بعدها ١٢ شِردة × ~١٠ دقايق.
     # 2026-12-13 (قرار main، القاعدة الجديدة): الحساب عنده **٢٠ رَنَر متزامن** (٤ أنوية × ١٦ جيجا = ٨٠ نواة)،
@@ -86,6 +163,12 @@ jobs:
           path: final_pack/zad_corpus.pack
           key: corpus-pack-corpus-v1
 
+      - name: Take the classes the compile job built (no second compile)
+        uses: actions/download-artifact@v4
+        with:
+          name: compiled-classes
+          path: .
+
       - name: Download the corpus pack from release corpus-v1 (first run only)
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         timeout-minutes: 15
@@ -111,7 +194,7 @@ jobs:
       - name: Compile the unit-test sources
         run: |
           set -o pipefail
-          if ! gradle :app:compileDebugUnitTestKotlin --no-daemon 2>&1 | tee compile.log; then
+          if ! gradle :app:compileDebugUnitTestKotlin --no-daemon --build-cache 2>&1 | tee compile.log; then
             echo "::error::COMPILE=FAIL — أول ٢٠ سطر:"
             grep -E "^e: |error:" compile.log | head -20 || true
             exit 1
