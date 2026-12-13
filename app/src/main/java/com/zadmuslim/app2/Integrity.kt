@@ -10,8 +10,8 @@ object Integrity {
      * order, its name, a NUL byte, and its sha256 as lowercase hex; the sha256 of that byte run.
      * CORPUS_BYTES is the sum of the shipped pack sizes. Both move when the packs are sealed (v2 -> v3).
      */
-    const val CORPUS_SHA = "1cef3d22cfad3be1001bc0351b49eb0bb969c1fcb6aa2328159f62b5e4235fea"
-    const val CORPUS_BYTES = 11707067L
+    const val CORPUS_SHA = "3f69f23c35b790015a0724f55e8284e70b80e6de8e18772ae98ccc60a53fec33"
+    const val CORPUS_BYTES = 11620383L
     val CORPUS_PACKS = listOf("fatawa_plain.pack", "oi_new6.pack")   // alphabetical, fixed: the two packs this build ships
 
     val FILES: Map<String, Pair<String, Long>> = mapOf(

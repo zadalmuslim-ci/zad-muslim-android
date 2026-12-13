@@ -25,6 +25,7 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.shard/run-2
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.shard/run-20261213T0317
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.smoke/run-20261213T0331
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.smoke/run-20261213T0335
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.smoke/run-20261213T0540
 ad15943a906488675ce71ade4a92f97036dd26fd6df32e8114433523645d78c5  ./ASSETS_SIZES.txt
 249ff13e670e78c1f47e72c5491af6d50445f9323bd20cc37e97aaf848c586db  ./CONTENT_NOTES.md
 40aec773e3780cbe88d5ee27682ab0c411ec93799e5f291aaad6a7f8ea5a192f  ./LIMITS.md
@@ -1063,7 +1064,7 @@ e7c36ce7b58530027ca4cee38c0027afdcae7933bae3b8727813d7d4a93b8243  ./app/src/main
 e33b7ff49ce335255cf2d97c5d6f8230959e9deb9c6010dd17846dc158fbc97c  ./app/src/main/java/com/zadmuslim/app2/HomeOrnate.kt
 07130defe00ebe537c676d294fadb9574b7b824be1b89ed03cd34e227634487c  ./app/src/main/java/com/zadmuslim/app2/HomeScreen.kt
 c1f934c50f115d2a965c0448c0b0cd94d964a0198ba141e131b2ddfaf6166bc4  ./app/src/main/java/com/zadmuslim/app2/HonorBoardScreen.kt
-d787c89acfb35ecc1316849f8f378f16bc868d4d32b3c6e5fb81d8ef67e1bd45  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
+9bbc77fb5bf658dae71cd1de8dd67adb93207dd8c3bddbf07f2e47cd9367819f  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
 9d480f5ba153eff0b850c3304cc008faf22f5ddcd6614111adba1e0533aa9de4  ./app/src/main/java/com/zadmuslim/app2/IqamaAlarms.kt
 7ba1715bec34bdc069c10fa9658ddb9a7dc582e4813207ad9c6f307d5ff42a5b  ./app/src/main/java/com/zadmuslim/app2/IqamaPrefs.kt
 aeabad8d25c6db0949fd9f7cd298ea9cecd1b284dc8a28e29b9dfe5920cd0960  ./app/src/main/java/com/zadmuslim/app2/IqamaRules.kt
@@ -2213,7 +2214,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-0f71c69e0c400b170cc0700726e08b23aecfffaf143a9f8cf6a0ae84446139d6  ./docs/NUMBERS.md
+06a459be59ee13685e950998cd5db484279547d1cf88cd3fd884c75894aabcda  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 7bf8778537ddbae46595f7d9c6b855a0daed192fad571b859f0b189f433f6490  ./docs/SEARCH.md
@@ -2260,7 +2261,7 @@ b2cf0c85bb3a0e3bf6efb36cd137c342e8e86911baf095f038e0af658426bb18  ./tools/CONTEN
 7b89db481fdf4de923188790a0e739a61621e2e61ee3bd348a42d78fd126806d  ./tools/CapExp2.kt
 71a6acdaea8ad8df260e76f17225dac08a8d854d538b0617a458ed60f1999619  ./tools/CombinedGold.kt
 ea8133263cd06039379fb9ab17b64401b7f45db1316ea505f6d1b8d381fab781  ./tools/DEADEND_EXEMPT.tsv
-fc035b8c30ba750cdb41dbe856cb37cbbf3924eff1ebf958c6abd7ad7165a087  ./tools/DECISIONS.tsv
+e3d771f2fe5b017a32e92a8ce6464e1015d42445b4d16b8ae002694be6edce2f  ./tools/DECISIONS.tsv
 c9ba75362402d948875612f23a6855c98abc923e16cd896ace979ad8f2a9b832  ./tools/DEFECTS.tsv
 65e337808ffd97db35a0d7be365690ff03abc7b58d43f549729e4e4c4d546187  ./tools/DEFECTS_D30.tsv
 328be29471fc8881d6e94c87e94bcbe77476380cfdef5ba152765c62d20129f7  ./tools/DISPLAY_SURFACES.tsv
@@ -2303,7 +2304,7 @@ b7488c309393e803f69c48a1d85be4a41abd7178ce28c8c0992f31d7acf7589c  ./tools/PACK_A
 fb1120fedceb9a06d6a39f58e7c992c2165123770b10d46d4466551224ad5a4b  ./tools/PATH_EXEMPT.tsv
 8d3de1ccb64657f39a0af4048244a5a300c0add64e21ceab048e8f89119c53b5  ./tools/PIN_FIX.tsv
 88b147d78128deeb72c5066f82b559bca4fb5452b21b96144824e89f1ece18bf  ./tools/PROPERTIES.tsv
-0c2c9a18532d48f7f905a2d392c508f0f664f71538656aa273b60241c99e9598  ./tools/QUEUE.tsv
+82818a50427fa07652214112b48c6a86135d48dea4fa40fa392f7b652c5e063b  ./tools/QUEUE.tsv
 7d4109616ee8ec79c099f6f55a209af43429236e04f2691d459e9d2361aee336  ./tools/RANKING.md
 eb409e040bea394defea5535686b2d1ba5c3e7ddc22045dafa03891fbb66cf16  ./tools/REACH_DYNAMIC.tsv
 73fa81008ea8768c05687b2232f107fb194d6192eecf1cec32d9f884e9bdd0e8  ./tools/READER_FEATURES.tsv
@@ -2735,7 +2736,7 @@ d1b9efea2099050583fce5d3b77081358401d323b68923eac843d4ff8361f09f  ./tools/spell_
 1535bbd4eb1a1d067fbe3315cf318688d949a283a2f418c10873bee75790aead  ./tools/spell_pins.json
 c7e1ea983c3ed27d85118c289814bf86ec21653810e972c7fbcb08a740eeedaf  ./tools/spell_r026_table.tsv
 47843113d2738ca5ea61825d885e1f74ab5a01dababc5933672cb0e736c26dcf  ./tools/spell_refused_sample.tsv
-685a91ef94b90813248a7cff4414a0d73435c70fe84649985ce7f943c2b17707  ./tools/stage_packs.py
+43293da5cb6c61ea3f3882dbfc59eabae79b36a79a402139bcb3585345d3de79  ./tools/stage_packs.py
 f7449762df444a364119ccdbee5e2fcbe15f570dd55d29158b49fb347d7d4064  ./tools/stories_manifest.tsv
 41dd10a63f4cce55eb3769553bc6199db0c16a0e022a717df3be8add016854bf  ./tools/strip_title_tokens.py
 d190ab8b9a00541a184c898d9534630c1754ce9e024019252ae0f8814baaca46  ./tools/struct_baseline.json

@@ -205,8 +205,14 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--revert", action="store_true")
+    # 2026-12-13: إعادة توليد CORPUS_SHA/CORPUS_BYTES من البايتات اللي في الشجرة، من غير ختم ولا تعديل باكات.
+    # السبب: 28e43636 شال كتابين من oi_new6.pack (2,628,829 ← 2,542,145) ومحدش أعاد توليد الرقم،
+    # فـPackPinsTest فضل فاشل. الأمر ده بيخلي التوليد خطوة بتتكرر، مش تعديل بالإيد.
+    ap.add_argument("--repin", action="store_true")
     a = ap.parse_args()
-    if a.check:
+    if a.repin:
+        write_fingerprint()
+    elif a.check:
         raise SystemExit(check())
     elif a.revert:
         revert()
