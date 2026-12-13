@@ -206,6 +206,15 @@ object BookPack {
             null
         }
     }
+    /**
+     * 2026-12-14 (قرار main): «مفيش حزمة مفتوحة ولا أصول» حالة تالتة، مش «الكتاب محتاج الباك».
+     *
+     * قبل كده أي كتاب مساره مش في حزمة مفتوحة كان بيتحسب `needsPack`، والحالة دي بتحصل قبل ما الحزم
+     * تتفتح أصلًا (أو في تست وحدة بلا سياق أندرويد) ⇒ كل كتب المكتبة تتحسب مقفولة، والفهرس يرجع صفر
+     * مستندات (`libSearchDocs` بتعمل `continue` على كل كتاب).
+     */
+    val nothingOpen: Boolean get() = readers.isEmpty() && assetBytesLoader == null
+
     /** Can this file be read right now from anything the app already has open (its own packs, or the imported
      *  corpus)? The library asks this before a tap, to say which books arrive with the content pack. */
     fun readableNow(path: String): Boolean {

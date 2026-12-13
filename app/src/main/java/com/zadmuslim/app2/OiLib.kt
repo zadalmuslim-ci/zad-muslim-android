@@ -236,6 +236,8 @@ object Oi {
     fun needsPack(book: OiBook): Boolean {
         val paths = if (book.src == "direct") book.files else listOf(volumePath(book, 1))
         if (paths.isEmpty()) return false
+        // 2026-12-14 (قرار main): مفيش حاجة مفتوحة ⇒ «مش متحمّل بعد»، مش «الكتاب محتاج باك».
+        if (BookPack.nothingOpen) return false
         return paths.any { !BookPack.readableNow(it) }
     }
 
