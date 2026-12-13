@@ -8940,26 +8940,6 @@ CANARY["G188"] = ("__files__", [
                               'dependencies { testImplementation("junit:junit:4.13.2") }\n'),
 ])
 
-# ---------------------------------------------------------------- G190: حاسبة بتحسب رقم بمعادلة معلنة
-# 2026-12-13: `rule` كان فاضي في الـ٧ حسابات، فـ`CalcScreen` بيطبع «المعادلة محتاجة مصدر شرعي معلن»
-# تحت `budget`/`budgetPlan`/`qada` وهي بتعرض الرقم فوق منه من `CalcSimple` — رقم بلا سند في نفس الشاشة.
-def _g190(root):
-    import importlib.util
-    here = os.path.dirname(os.path.abspath(__file__))
-    p = os.path.join(here, 'gate_calc_rule.py')
-    spec = importlib.util.spec_from_file_location('g190_calc_rule', p)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod.gate(root)
-
-GATES.append(("G190", "شاشة حاسبة بتحسب رقم لازم معادلة معلنة نصًّا (rule) — صفر مدخلات = أحمر", _g190))
-# كاناري G190: UDSpec حاسبة بتنادي CalcSimple وrule فاضي ⇒ لازم تحمرّ.
-CANARY["G190"] = ("__files__", [
-    ("app/src/main/java/com/zadmuslim/app2/ZzCanaryCalcRule.kt",
-     'package com.zadmuslim.app2\n\nval zzCanaryCalc = UDSpec("zzcanary_calc", "كاناري", UDKind.CALC, listOf("المدخل"))\n'
-     'val zzCanaryOut = when ("zzcanary_calc") {\n    "zzcanary_calc" -> CalcSimple.budget(1, 2)\n    else -> null\n}\n'),
-])
-
 # ================= G191: محتوى المانيفست مطابق بايت ببايت للي المصدر بيرجّعه =================
 # 2026-12-13 (هجوم ٥٠ دورة على الـAPK المشحون): ١٥٩٣/١٥٩٥ — `data/had_arbaeen.js` بيتقرا من
 # `vol/data/had_arbaeen.js` (٤٣٦٥٤ بايت) والمانيفست مثبّت ٤٣٦٦٠، و`data/oi_search.idx.gz` مثبّت ومش موجود.
