@@ -299,6 +299,7 @@
   "app/src/main/java/com/zadmuslim/app2/ZsiBooks.kt": "1727e6926226899a381406ddf9e6856fa5b9774fd907d712a8365f6392b73c09",
   "app/src/main/java/com/zadmuslim/app2/ZsiIndex.kt": "2f62aad07f0870fa2c93989fc221a5134e86f9eef70886510d28871e71e4404b",
   "app/src/main/java/com/zadmuslim/app2/assistant/AssistantRegistry.kt": "276501b2d230d08bd19067a7a0a9e23cb27f241e350020e361916b49499976fa",
+  "app/src/main/java/com/zadmuslim/app2/assistant/OfflineAssistant.kt": "a1763499da4803cdb685e57bf8f5a80a0b50af90ec0a7eeae67b5964390aeab5",
   "app/src/main/java/com/zadmuslim/app2/assistant/PollinationsAssistant.kt": "6555d95d70cff72dd82465a713274e195ae2a4f11dad5aa39e12d725a796934d",
   "app/src/main/java/com/zadmuslim/app2/dailyhadith/DailyHadith.kt": "31eb7d4582416f8614c861a6290fbb7d8e4a509a2d41b662c79580b0ddd91f98",
   "app/src/main/java/com/zadmuslim/app2/dailyhadith/DailyHadithCard.kt": "2048986175dbf3da98d6a8377bba02e3c99493608483035810abb331232fe115",
