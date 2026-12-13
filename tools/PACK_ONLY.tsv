@@ -1,4 +1,5 @@
 # أصول مش في الـAPK عن قصد: بتيجي مع حزمة المحتوى. الاسم<TAB>السبب.
+# تدقيق ٢٠٢٦-١٢-١٤: ٣٨ تصريحًا. مسنود بمدخل حرفي في MANIFEST_ALL = ١٨ · مسنود بنمط (وفيه مدخلات مطابقة: ٣ · ٢٣ · ٩٧) = ٣ · بلا سند = ١٧ (٤ منهم الملف موجود بمسار تاني فالبيان غلط، و١٣ غائب تمامًا). التفاصيل الكاملة في tools/MISSING_ASSETS.tsv.
 # G52 بترفض اسم مش موجود في أي باك، وبترفض سطر بلا سبب — الإعلان مش طريقة تخفي.
 data/asd/asd01.js	أسد الغابة جزء 1 — داخل zad_corpus (Screens.kt:96) [zadlib_vol2.pack]
 data/asd/asd02.js	أسد الغابة جزء 2 — داخل zad_corpus (Screens.kt:96) [zadlib_vol2.pack]
@@ -32,7 +33,7 @@ data/tafsir_$id.js	اسم مبني من Tafsir.titles (jalalayn/baghawi/sadi_qen
 data/search/$k.js	اسم مبني من فهرس البحث data/search/manifest.js — مغطّى بـgap252	dynamic
 data/$coll/${coll}_$file.js	اسم مبني من fatawa_plain.manifest — الباك نفسه مشحون في الـAPK	dynamic
 screens_snap.json	رندر كاش للشاشات المولّدة يُقرأ اختياريًا عند الإقلاع — غيابه طبيعي ومايسلّحش الإصلاح (MainActivity.kt txtOpt)	dynamic
-data/gharib6.js	غريب القرآن — داخل zad_corpus (Gharib.kt:27 «المعنى من كتب غريب القرآن المشحونة») · القارئ FailClosed بيقول «بييجي مع حزمة المحتوى»
+data/gharib6.js	MISSING_CONTENT — مش في الشجرة (٠ كوميت في كل التاريخ) ومش في MANIFEST_ALL (٠ مدخل)؛ التصريح القديم «داخل zad_corpus» كان بلا سند. القارئ Gharib.kt:55، والتست GharibCoverageTest بيقيس أصلًا مش موجود في أي مكان. مش هيتولّد بالكتابة: محتاج مصدر.
 oir_antara01.lzma	سيرة عنترة — مجلد في الحزمة (OiPaths.kt) · مش في الأصول
 oir_antara_idx.lzma	فهرس سيرة عنترة — في الحزمة (OiPaths.kt) · مش في الأصول
 mushaf/001.webp	صفحة مصحف — **داخل mushaf_pages.pack** (٦٠٤ مدخل، اتأكدت بقراءة الباك: mushaf/001.webp موجود). MushafPack.state() بيسأل عن المسار ده على قارئ الباك مش على الأصول
