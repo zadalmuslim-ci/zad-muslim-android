@@ -1,13 +1,13 @@
-MUTAMMIM cycle=5 at=2026-12-13T00:58:57+00:00 tree_sha=042b598f
-RATE closed_evidence=1 total=86 rate=0.00 prev=0.00 delta=+0.00 new_evidence=0 inflation_blocked=1 verdict=ESCALATE_MOHAMED+FAIL_STUCK_NUMBER+FAIL_NO_OUTPUT
+MUTAMMIM cycle=6 at=2026-12-13T01:10:04+00:00 tree_sha=87e050a6
+RATE closed_evidence=1 total=88 rate=0.00 prev=0.00 delta=+0.00 new_evidence=0 inflation_blocked=1 verdict=ESCALATE_MOHAMED+FAIL_STUCK_NUMBER+FAIL_NO_OUTPUT
 DELIVERY conditions=14 yes=2 no=12 deliver=NO
 COND id=build yes=NO code=NO inputs=1.0 BUILD_EXIT=1.0 ==0 NO; APK_BYTES=0.0 >0 NO
 COND id=screens_open yes=NO code=EMPTY_INPUTS inputs=0.0 INPUTS=0.0; SCREENS_EMPTY=0.0; SCREENS_NO_CONTENT=0.0; SCREENS_OPENED=0.0; SCREENS_REGISTERED=0.0; WHY=NO_REGISTRY; exit=0
 COND id=no_empty_screens yes=NO code=EMPTY_INPUTS inputs=0.0 INPUTS=0.0; SCREENS_EMPTY=0.0; SCREENS_NO_CONTENT=0.0; SCREENS_OPENED=0.0; SCREENS_REGISTERED=0.0; WHY=NO_REGISTRY; exit=0
 COND id=no_dupe_ids yes=YES code=OK inputs=119.0 DUPES=0.0 ==0 OK
 COND id=main_tests_green yes=NO code=NO inputs=1.0 TESTS_FAILED=16.0 ==0 NO
-COND id=no_open_na yes=YES code=OK inputs=86 open_na=0
-COND id=no_overdue_fail yes=NO code=NO inputs=86 overdue=0 fail=7
+COND id=no_open_na yes=YES code=OK inputs=88 open_na=0
+COND id=no_overdue_fail yes=NO code=NO inputs=88 overdue=0 fail=7
 COND id=no_jank yes=NO code=EMPTY_INPUTS inputs=0.0 INPUTS=0.0; JANK_FRAMES=0.0; JANK_FREEZE_MS=0.0; WHY=NO_PERF_REPORT; exit=0
 COND id=no_dead_error yes=NO code=EMPTY_INPUTS inputs=0.0 ERRORS_LIST=-; ERRORS_NO_NEXT_STEP=0.0; ERRORS_TOTAL=0.0; INPUTS=0.0; exit=0
 COND id=text_sourced yes=NO code=EMPTY_INPUTS inputs=0.0 INPUTS=0.0; TEXTS_LIST=-; TEXTS_NO_SOURCE=0.0; TEXTS_TOTAL=0.0; exit=0
@@ -15,7 +15,7 @@ COND id=no_empty_sections yes=NO code=EMPTY_INPUTS inputs=0.0 BID_CHARS=0.0; BID
 COND id=spelling_content yes=NO code=EMPTY_INPUTS inputs=0.0 INPUTS=0.0; SPELLING_ERRORS=0.0; SPELLING_WORDS=0.0; WHY=NO_DICT; exit=0
 COND id=no_orphans yes=NO code=NO inputs=113.0 ORPHAN_FILES=1.0 ==0 NO; SCREENS_NO_ROUTE=0.0 ==0 OK
 COND id=decisions_written yes=NO code=NO inputs=54.0 DECISIONS_INCOMPLETE=1.0 ==0 NO
-COUNTS open=44 closed=7 fail=7 na=0 hold=11 decision=0 overdue=0 reassigned=0 rollback=0 blocked_owners=0 no_probe=79 dup_ids=0
+COUNTS open=46 closed=7 fail=7 na=0 hold=11 decision=0 overdue=0 reassigned=0 rollback=0 blocked_owners=0 no_probe=81 dup_ids=0
 DISPATCH assigned=0 idle_owners=26 active_owners=6 independent_ready=10 dependency_ordered=0
 WASTE minutes=390 owners=26 target=0
 WASTE|owner=agent-01M9NJRX2QCG06QQGBC8SBMKT7|minutes=15|reason=no_ready_item
@@ -100,5 +100,5 @@ D-29|content||OPEN||-|-
 CLOSED|id|evidence
 
 EVENTS|id|event|owner|detail
--|RATE_INFLATION_BLOCKED|-|claimed=1.16 prev=0.00
--|METHOD_CHANGE_REQUIRED|main|effort_probes=12 output_closed=0 streak=5
+-|RATE_INFLATION_BLOCKED|-|claimed=1.14 prev=0.00
+-|METHOD_CHANGE_REQUIRED|main|effort_probes=12 output_closed=0 streak=6
