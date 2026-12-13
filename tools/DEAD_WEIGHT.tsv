@@ -8,9 +8,9 @@
 2_orphan_index	bz_index.js	557908	قارئ نمطي (DB.<key>Idx)	PACK_ONLY — مش ميت	24 ملف متن في مانيفست الباك · 0 على القرص
 2_orphan_index	bzj_index.js	177540	قارئ نمطي (DB.<key>Idx)	PACK_ONLY — مش ميت	8 ملفات متن في مانيفست الباك · 0 على القرص
 3_no_row_no_index	vol/data/oi_lz/jarh01.lzma	957576	مش في الكتالوج · مش في فهرس البحث	UNVERIFIED — مسجّل في ORPHANS.tsv	مفتاح jarh: 0 صف كتالوجي · 0 ذكر في oi_search.idx.gz.gz · المصدر مش مثبّت بعد محاولتين (أعلى تداخل 0.013)
-3_no_row_no_index	vol/data/oi_lz/oib01.lzma	3600894	مش في الكتالوج · مش في فهرس البحث	SECOND-COPY — مسجّل في ORPHANS.tsv	مفتاح oib: مجرى حروفه مطابق بالحرف للصف الظاهر bidayan (8,942,974 = 8,942,974)
+3_no_row_no_index	vol/data/oi_lz/oib01.lzma	3600894	مش في الكتالوج · مش في فهرس البحث	ARCHIVED 2026-12-14 → corpus/archive/oi_lz/oib01.lzma (التقسيم الأكثف بقى هو المعروض في صف bidayan)	مفتاح oib: مجرى حروفه مطابق بالحرف للصف الظاهر bidayan (8,942,974 = 8,942,974)
 3_no_row_no_index	vol/data/oi_lz/tirm01.lzma	490679	مش في الكتالوج · مش في فهرس البحث	SECOND-EDITION — مسجّل في ORPHANS.tsv	مفتاح tirm: طبعة تانية من سنن الترمذي؛ المتن كله داخل 0279Tirmidhi.Sunan.Shamela0007895-ara2 (1,437,225 = 1,437,225)؛ الصف المعلن tm140
-4_duplicate	vol/data/oi_lz/oib01.lzma	3600894	—	DUPLICATE (محتوى)	نفس متن bidayan بالحرف: 8,942,974 = 8,942,974 حرفًا بعد تجريد التشكيل · الأقسام 7,108 مقابل 3,870
+4_duplicate	vol/data/oi_lz/oib01.lzma	3600894	—	ARCHIVED 2026-12-14 (نفس المتن اتبنى في bidayan بتقسيم ٧٬٠٧٤ قسمًا · الحروف ٨٬٩٤٢٬٩٧٤ = ٨٬٩٤٢٬٩٧٤)	نفس متن bidayan بالحرف: 8,942,974 = 8,942,974 حرفًا بعد تجريد التشكيل · الأقسام 7,108 مقابل 3,870
 4_duplicate	vol/data/oi_lz/tirm01.lzma	490679	—	DUPLICATE (طبعة)	نفس كتاب tm140 بطبعة تانية: 1,437,225 حرفًا · تداخل النوافذ مع tm140 = 0.001
 5_wrong_declaration	tools/PACK_ONLY.tsv (17 صفًا)	0	—	بيان غلط	18 مسنود حرفيًا · 3 أنماط مسنودة (3/23/97 مدخلًا) · 17 بلا سند: 4 الملف موجود بمسار تاني · 13 غائب
 5_wrong_declaration	tools/MISSING_ASSETS.tsv (4 صفوف)	0	—	بيان غلط/ناقص	gharib6.js MISSING_CONTENT · books_ref_20261204 MISSING_REFERENCE · fiqh_*.lzma PACK_ONLY (11) · asd_index.js ORPHAN_INDEX
