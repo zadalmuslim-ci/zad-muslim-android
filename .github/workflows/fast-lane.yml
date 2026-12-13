@@ -66,8 +66,14 @@ jobs:
         run: |
           set -o pipefail
           if ! gradle :app:compileDebugKotlin :app:compileDebugUnitTestKotlin --no-daemon > compile.log 2>&1; then
-            L=$(grep -E "^e: |error:" compile.log | head -20 | sed ':a;N;$!ba;s/\n/%0A/g')
+            # 2026-12-14 (مقاس · رن 49177521581): السكربت بيقف قبل الأنوتيشن. الـshell
+            # هو `bash -e`، و`L=$(grep ...)` بيرجّع 1 لما مفيش سطر يبدأ بـ"e: " ⇒ الملف
+            # بيموت عند السطر ده والنص الحقيقي (What went wrong) ما بيتطبعش خالص.
+            # المقيس: 37 ثانية وبعدها exit 1 بلا أي سطر خطأ في اللوج.
+            L=$(grep -E "^e: |error:" compile.log | head -20 | sed ':a;N;$!ba;s/\n/%0A/g' || true)
             echo "::error::COMPILE=FAIL — $L"
+            echo "----- compile.log (آخر ٤٠ سطر) -----"
+            tail -40 compile.log || true
             exit 1
           fi
           echo "COMPILE=OK"
