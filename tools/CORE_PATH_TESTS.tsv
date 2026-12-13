@@ -1,0 +1,120 @@
+# المسار الأساسي — الكلاسات اللي لازم تعدّي قبل أي تسليم. مالك الملف: ci.
+# قرار 2026-12-13: «المسار الأساسي» معرَّف بالاسم مش بالنسبة. أي كلاس هنا أحمر = التسليم موقوف.
+area	class	file
+فتح التطبيق	BigClearLaunchTest	app/src/test/java/com/zadmuslim/app2/BigClearLaunchTest.kt
+فتح التطبيق	StartupTest	app/src/test/java/com/zadmuslim/app2/StartupTest.kt
+فتح التطبيق	AboutAppTest	app/src/test/java/com/zadmuslim/app2/AboutAppTest.kt
+فتح التطبيق	AppCharsTest	app/src/test/java/com/zadmuslim/app2/AppCharsTest.kt
+فتح التطبيق	AppClockTest	app/src/test/java/com/zadmuslim/app2/AppClockTest.kt
+فتح التطبيق	AppIconsStaticTest	app/src/test/java/com/zadmuslim/app2/AppIconsStaticTest.kt
+فتح التطبيق	AppIconsTest	app/src/test/java/com/zadmuslim/app2/AppIconsTest.kt
+فتح التطبيق	AppStandbyIqamaTest	app/src/test/java/com/zadmuslim/app2/AppStandbyIqamaTest.kt
+فتح التطبيق	NarratorCardsAppTest	app/src/test/java/com/zadmuslim/app2/NarratorCardsAppTest.kt
+استيراد الحزمة	CorpusImportCheckTest	app/src/test/java/com/zadmuslim/app2/CorpusImportCheckTest.kt
+استيراد الحزمة	CorpusImportPolicyTest	app/src/test/java/com/zadmuslim/app2/CorpusImportPolicyTest.kt
+استيراد الحزمة	BackupExportImportTest	app/src/test/java/com/zadmuslim/app2/BackupExportImportTest.kt
+استيراد الحزمة	ImportOrderTest	app/src/test/java/com/zadmuslim/app2/ImportOrderTest.kt
+استيراد الحزمة	ImportScreenTest	app/src/test/java/com/zadmuslim/app2/ImportScreenTest.kt
+استيراد الحزمة	ImportSkipTest	app/src/test/java/com/zadmuslim/app2/ImportSkipTest.kt
+استيراد الحزمة	ImportWarmToggleTest	app/src/test/java/com/zadmuslim/app2/ImportWarmToggleTest.kt
+استيراد الحزمة	CorpusStampTest	app/src/test/java/com/zadmuslim/app2/CorpusStampTest.kt
+استيراد الحزمة	CorpusStampWiringTest	app/src/test/java/com/zadmuslim/app2/CorpusStampWiringTest.kt
+استيراد الحزمة	BooksPack20261206Test	app/src/test/java/com/zadmuslim/app2/BooksPack20261206Test.kt
+استيراد الحزمة	MushafPackInstallTest	app/src/test/java/com/zadmuslim/app2/MushafPackInstallTest.kt
+استيراد الحزمة	MushafPackStateTest	app/src/test/java/com/zadmuslim/app2/MushafPackStateTest.kt
+استيراد الحزمة	MushafPackSwapTest	app/src/test/java/com/zadmuslim/app2/MushafPackSwapTest.kt
+استيراد الحزمة	PackExceptionTypeTest	app/src/test/java/com/zadmuslim/app2/PackExceptionTypeTest.kt
+استيراد الحزمة	PackFaultTooLargeTest	app/src/test/java/com/zadmuslim/app2/PackFaultTooLargeTest.kt
+استيراد الحزمة	PackKeyTest	app/src/test/java/com/zadmuslim/app2/PackKeyTest.kt
+استيراد الحزمة	PackManifestPathRegressionTest	app/src/test/java/com/zadmuslim/app2/PackManifestPathRegressionTest.kt
+استيراد الحزمة	PackPinTest	app/src/test/java/com/zadmuslim/app2/PackPinTest.kt
+استيراد الحزمة	PackPinsTest	app/src/test/java/com/zadmuslim/app2/PackPinsTest.kt
+استيراد الحزمة	PackReasonTest	app/src/test/java/com/zadmuslim/app2/PackReasonTest.kt
+استيراد الحزمة	PacksTimingProbeTest	app/src/test/java/com/zadmuslim/app2/PacksTimingProbeTest.kt
+استيراد الحزمة	PeriodicPackGateTest	app/src/test/java/com/zadmuslim/app2/PeriodicPackGateTest.kt
+استيراد الحزمة	RepairOnePackGateTest	app/src/test/java/com/zadmuslim/app2/RepairOnePackGateTest.kt
+استيراد الحزمة	SelfCheckPacksTest	app/src/test/java/com/zadmuslim/app2/SelfCheckPacksTest.kt
+استيراد الحزمة	VolPackTest	app/src/test/java/com/zadmuslim/app2/VolPackTest.kt
+فتح المصحف	MushafFlowTest	app/src/test/java/com/zadmuslim/app2/MushafFlowTest.kt
+فتح المصحف	MushafPackInstallTest	app/src/test/java/com/zadmuslim/app2/MushafPackInstallTest.kt
+فتح المصحف	MushafPackStateTest	app/src/test/java/com/zadmuslim/app2/MushafPackStateTest.kt
+فتح المصحف	MushafPackSwapTest	app/src/test/java/com/zadmuslim/app2/MushafPackSwapTest.kt
+فتح المصحف	MushafPageCacheTest	app/src/test/java/com/zadmuslim/app2/MushafPageCacheTest.kt
+فتح المصحف	MushafRealPageContrastTest	app/src/test/java/com/zadmuslim/app2/MushafRealPageContrastTest.kt
+فتح المصحف	MushafRealPageTest	app/src/test/java/com/zadmuslim/app2/MushafRealPageTest.kt
+فتح المصحف	MushafSourceCloseTest	app/src/test/java/com/zadmuslim/app2/MushafSourceCloseTest.kt
+فتح المصحف	MushafTonePixelTest	app/src/test/java/com/zadmuslim/app2/MushafTonePixelTest.kt
+فتح المصحف	MushafToneRenderTest	app/src/test/java/com/zadmuslim/app2/MushafToneRenderTest.kt
+فتح المصحف	MushafViewPrefsTest	app/src/test/java/com/zadmuslim/app2/MushafViewPrefsTest.kt
+فتح المصحف	MushafWordIntegrityTest	app/src/test/java/com/zadmuslim/app2/MushafWordIntegrityTest.kt
+فتح المصحف	MushafToneTest	core/src/test/kotlin/zadcore/MushafToneTest.kt
+فتح المصحف	QuranQuoteDisplayTest	app/src/test/java/com/zadmuslim/app2/QuranQuoteDisplayTest.kt
+فتح المصحف	TopicPageLayoutTest	app/src/test/java/com/zadmuslim/app2/TopicPageLayoutTest.kt
+فتح المصحف	TopicPageTapsTest	app/src/test/java/com/zadmuslim/app2/TopicPageTapsTest.kt
+فتح المصحف	TopicPageTest	app/src/test/java/com/zadmuslim/app2/TopicPageTest.kt
+فتح كتاب	BookCoverTest	app/src/test/java/com/zadmuslim/app2/BookCoverTest.kt
+فتح كتاب	BookLabelsMatchShippedNamesTest	app/src/test/java/com/zadmuslim/app2/BookLabelsMatchShippedNamesTest.kt
+فتح كتاب	BookOpenMatrixTest	app/src/test/java/com/zadmuslim/app2/BookOpenMatrixTest.kt
+فتح كتاب	BooksDiffTest	app/src/test/java/com/zadmuslim/app2/BooksDiffTest.kt
+فتح كتاب	BooksJoinHeadingsTest	app/src/test/java/com/zadmuslim/app2/BooksJoinHeadingsTest.kt
+فتح كتاب	BooksPack20261206Test	app/src/test/java/com/zadmuslim/app2/BooksPack20261206Test.kt
+فتح كتاب	DirectBooksResolvableTest	app/src/test/java/com/zadmuslim/app2/DirectBooksResolvableTest.kt
+فتح كتاب	OiBooksAssetTest	app/src/test/java/com/zadmuslim/app2/OiBooksAssetTest.kt
+فتح كتاب	OiBooksShapeTest	app/src/test/java/com/zadmuslim/app2/OiBooksShapeTest.kt
+فتح كتاب	SourceBookTest	app/src/test/java/com/zadmuslim/app2/SourceBookTest.kt
+فتح كتاب	TopicScreenBookNameTest	app/src/test/java/com/zadmuslim/app2/TopicScreenBookNameTest.kt
+فتح كتاب	ZsiDirectBooksTest	app/src/test/java/com/zadmuslim/app2/ZsiDirectBooksTest.kt
+فتح كتاب	LibDocsTest	app/src/test/java/com/zadmuslim/app2/LibDocsTest.kt
+فتح كتاب	LibTabsPersistenceTest	app/src/test/java/com/zadmuslim/app2/LibTabsPersistenceTest.kt
+فتح كتاب	LibraryAltTest	app/src/test/java/com/zadmuslim/app2/LibraryAltTest.kt
+فتح كتاب	LibraryCountTest	app/src/test/java/com/zadmuslim/app2/LibraryCountTest.kt
+فتح كتاب	LibraryScreenCountTest	app/src/test/java/com/zadmuslim/app2/LibraryScreenCountTest.kt
+فتح كتاب	LibraryWiringTest	app/src/test/java/com/zadmuslim/app2/LibraryWiringTest.kt
+فتح كتاب	OiLibVolumeLoadTest	app/src/test/java/com/zadmuslim/app2/OiLibVolumeLoadTest.kt
+فتح كتاب	LibFastRouteTest	core/src/test/kotlin/zadcore/LibFastRouteTest.kt
+فتح كتاب	LibFastRowsTest	core/src/test/kotlin/zadcore/LibFastRowsTest.kt
+فتح كتاب	LibSearchTest	core/src/test/kotlin/zadcore/LibSearchTest.kt
+فتح كتاب	HadithOiReaderTest	app/src/test/java/com/zadmuslim/app2/HadithOiReaderTest.kt
+فتح كتاب	OiSectionJoinTest	app/src/test/java/com/zadmuslim/app2/OiSectionJoinTest.kt
+فتح كتاب	OiVolumeKeyTest	app/src/test/java/com/zadmuslim/app2/OiVolumeKeyTest.kt
+مواقيت الصلاة	PrayerAlarmEdgeTest	app/src/test/java/com/zadmuslim/app2/PrayerAlarmEdgeTest.kt
+مواقيت الصلاة	PrayerAlarmsTest	app/src/test/java/com/zadmuslim/app2/PrayerAlarmsTest.kt
+مواقيت الصلاة	PrayerDstTest	app/src/test/java/com/zadmuslim/app2/PrayerDstTest.kt
+مواقيت الصلاة	PrayerInstantTest	app/src/test/java/com/zadmuslim/app2/PrayerInstantTest.kt
+مواقيت الصلاة	PrayerLineRenderTest	app/src/test/java/com/zadmuslim/app2/PrayerLineRenderTest.kt
+مواقيت الصلاة	PrayerSourceTest	app/src/test/java/com/zadmuslim/app2/PrayerSourceTest.kt
+مواقيت الصلاة	PrayerTimesCairoTest	app/src/test/java/com/zadmuslim/app2/PrayerTimesCairoTest.kt
+مواقيت الصلاة	PrayerTrackerTest	app/src/test/java/com/zadmuslim/app2/PrayerTrackerTest.kt
+مواقيت الصلاة	PrayerWeekScreenTest	app/src/test/java/com/zadmuslim/app2/PrayerWeekScreenTest.kt
+مواقيت الصلاة	PrayerTimesEngineMeasureTest	core/src/test/kotlin/zadcore/PrayerTimesEngineMeasureTest.kt
+مواقيت الصلاة	AdhanJavaParityTest	core/src/test/kotlin/zadcore/AdhanJavaParityTest.kt
+مواقيت الصلاة	ClockPlanTest	core/src/test/kotlin/zadcore/ClockPlanTest.kt
+الأذان	AdhanChannelUsageTest	app/src/test/java/com/zadmuslim/app2/AdhanChannelUsageTest.kt
+الأذان	AdhanIntegrityTest	app/src/test/java/com/zadmuslim/app2/AdhanIntegrityTest.kt
+الأذان	AdhanPrefsTest	app/src/test/java/com/zadmuslim/app2/AdhanPrefsTest.kt
+الأذان	AdhanSelfRepairTest	app/src/test/java/com/zadmuslim/app2/AdhanSelfRepairTest.kt
+الأذان	AdhanServiceTest	app/src/test/java/com/zadmuslim/app2/AdhanServiceTest.kt
+الأذان	AdhanSettingsStateTest	app/src/test/java/com/zadmuslim/app2/AdhanSettingsStateTest.kt
+الأذان	AdhanSettingsTest	app/src/test/java/com/zadmuslim/app2/AdhanSettingsTest.kt
+الأذان	AdhanSingleAudioPathTest	app/src/test/java/com/zadmuslim/app2/AdhanSingleAudioPathTest.kt
+الأذان	AdhanVoiceFilesTest	app/src/test/java/com/zadmuslim/app2/AdhanVoiceFilesTest.kt
+الأذان	ReadingAdhanPressTest	app/src/test/java/com/zadmuslim/app2/ReadingAdhanPressTest.kt
+الأذان	AdhanJavaParityTest	core/src/test/kotlin/zadcore/AdhanJavaParityTest.kt
+الوضع الكبير	BigClearLaunchTest	app/src/test/java/com/zadmuslim/app2/BigClearLaunchTest.kt
+الوضع الكبير	BigClearRestartTest	app/src/test/java/com/zadmuslim/app2/BigClearRestartTest.kt
+الوضع الكبير	BigClearToggleTest	app/src/test/java/com/zadmuslim/app2/BigClearToggleTest.kt
+الوضع الكبير	PackFaultTooLargeTest	app/src/test/java/com/zadmuslim/app2/PackFaultTooLargeTest.kt
+الوضع الكبير	DisplayMarkerTest	app/src/test/java/com/zadmuslim/app2/DisplayMarkerTest.kt
+الوضع الكبير	DisplayModesTest	app/src/test/java/com/zadmuslim/app2/DisplayModesTest.kt
+الوضع الكبير	QuranQuoteDisplayTest	app/src/test/java/com/zadmuslim/app2/QuranQuoteDisplayTest.kt
+الوضع الكبير	DisplayTextMarkerTest	core/src/test/kotlin/zadcore/DisplayTextMarkerTest.kt
+الإعدادات	AdhanSettingsStateTest	app/src/test/java/com/zadmuslim/app2/AdhanSettingsStateTest.kt
+الإعدادات	AdhanSettingsTest	app/src/test/java/com/zadmuslim/app2/AdhanSettingsTest.kt
+الإعدادات	SettingsCoverageCensusTest	app/src/test/java/com/zadmuslim/app2/SettingsCoverageCensusTest.kt
+الإعدادات	SettingsPressTest	app/src/test/java/com/zadmuslim/app2/SettingsPressTest.kt
+الإعدادات	ZadSettingsUiTest	app/src/test/java/com/zadmuslim/app2/ZadSettingsUiTest.kt
+الإعدادات	CryptoStoreHardeningTest	app/src/test/java/com/zadmuslim/app2/CryptoStoreHardeningTest.kt
+الإعدادات	HifzStoreToleranceTest	app/src/test/java/com/zadmuslim/app2/HifzStoreToleranceTest.kt
+الإعدادات	KeyStoreOnlyTest	app/src/test/java/com/zadmuslim/app2/KeyStoreOnlyTest.kt
+الإعدادات	SingleProgressStoreTest	app/src/test/java/com/zadmuslim/app2/SingleProgressStoreTest.kt
+الإعدادات	CryptoOpenTest	app/src/test/java/com/zadmuslim/app2/CryptoOpenTest.kt
