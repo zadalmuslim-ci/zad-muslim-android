@@ -14,7 +14,9 @@ on:
       - 'ci/**'
 
 concurrency:
-  group: fast-lane-${{ github.ref }}
+  # 2026-12-14 (مقاس): نفس علة `single-test` — المجموعة على الـref بلا `sha` بتخلّي جيتهاب يلغي
+  # الرنات **المستنية** لما يجي رن أحدث. دخل sha عشان كل رأس ياخد رنه والحكم ما يضيعش.
+  group: fast-lane-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: false
 
 permissions:
@@ -31,6 +33,10 @@ jobs:
     timeout-minutes: 25
     env:
       CI_CERT_SHA: e9dfd9a4368fed0c0c47e00239a9bd767ff94c624d715fbd97ec270e34a05428
+      # 2026-12-14 (مقاس): `tools/ci_release_key.sh` بيطلب `RELEASE_CERT_PIN` بالاسم ده بالحرف
+      # (`[ -n "$PIN_EXPECTED" ] || { echo "::error::RELEASE_CERT_PIN مش معرّف في الـworkflow"; exit 1; }`)
+      # والوركفلو كان بيعرّف `CI_CERT_SHA` بس ⇒ الخطوة ٧ كانت بتفشل قبل ما تلمس المفتاح أصلًا.
+      RELEASE_CERT_PIN: e9dfd9a4368fed0c0c47e00239a9bd767ff94c624d715fbd97ec270e34a05428
     steps:
       - uses: actions/checkout@v4
 
