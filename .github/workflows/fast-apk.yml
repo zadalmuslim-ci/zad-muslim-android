@@ -69,12 +69,13 @@ jobs:
           set -euo pipefail
           [ -n "${KS_B64:-}" ] && [ -n "${KS_PW:-}" ] || { echo "::error::ZAD_KEYSTORE_B64/ZAD_STORE_PASSWORD مش مضبوطين"; exit 1; }
           mkdir -p .ci/rel-key
-          printf '%s' "$KS_B64" | base64 -d > .ci/rel-key/zad.jks
+          KS="$GITHUB_WORKSPACE/.ci/rel-key/zad.jks"
+          printf '%s' "$KS_B64" | base64 -d > "$KS"
           printf '%s' "$KS_PW" > .ci/rel-key/store.pw
-          chmod 600 .ci/rel-key/zad.jks .ci/rel-key/store.pw
-          keytool -list -keystore .ci/rel-key/zad.jks -storepass "$KS_PW" -alias zad > /dev/null 2>&1 \
+          chmod 600 "$KS" .ci/rel-key/store.pw
+          keytool -list -keystore "$KS" -storepass "$KS_PW" -alias zad > /dev/null 2>&1 \
             || { echo "::error::alias zad مش موجود في المخزن الثابت"; exit 1; }
-          SIGNER="$(keytool -exportcert -keystore .ci/rel-key/zad.jks -alias zad -storepass "$KS_PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
+          SIGNER="$(keytool -exportcert -keystore "$KS" -alias zad -storepass "$KS_PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
           echo "SIGNER_STABLE_SHA256=$SIGNER"
           if [ -n "${KS_PIN:-}" ] && [ "$KS_PIN" != "$SIGNER" ]; then
             echo "::error::بصمة المفتاح الثابت اتغيرت: المتوقع $KS_PIN والطلع $SIGNER"; exit 1
