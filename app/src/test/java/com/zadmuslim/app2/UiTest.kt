@@ -555,6 +555,9 @@ class UiTest {
         rule.onAllNodesWithText("" + ch["title"], substring = true).onFirst().assertExists()
         rule.onNodeWithTag("back_home").performClick(); rule.waitForIdle()
         openHome("library")
+        // 2026-12-13 (إصلاح ترجمة): `lib` كانت مستخدمة هنا بلا تعريف في نطاق fiveBooksAllOpen() —
+        // التعريف موجود في دوال تانية (:432 و:656). نفس نمط :432.
+        val lib = Oi.load(Assets.oi)!!
         rule.scrollToAndAssert(hasTestTag("oi_legacy_1"), scrollCapFor(lib.books.size))
         rule.onNodeWithTag("oi_legacy_1").performClick(); rule.waitForIdle()
         rule.onNodeWithTag("oi_bookname").assertTextEquals("دليل الفالحين لابن علان")

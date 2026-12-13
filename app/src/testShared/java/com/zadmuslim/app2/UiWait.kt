@@ -8,7 +8,8 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.hasScrollAction
-import androidx.compose.ui.test.onNode
+// 2026-12-13 (إصلاح ترجمة): `onNode` عضو في SemanticNodeInteractionsProvider مش دالة حرة،
+// والنداء تحت شغال كعضو على المستقبِل ⇒ الـimport كان Unresolved reference.
 import androidx.compose.ui.test.performSemanticsAction
 
 /**
