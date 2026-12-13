@@ -297,28 +297,51 @@ var Assets.worldZ79: String
 
 object ZWorld {
 
-    /** للاختبارات: طبقات جاهزة بدل قراءة الأصول. */
-    @Volatile var override: List<ZLevel>? = null
+    /** للاختبارات: طبقة جاهزة بدل قراءة الأصل. */
+    @Volatile var override: MutableMap<String, ZLevel>? = null
 
-    @Volatile private var cache: List<ZLevel>? = null
+    @Volatile private var cache: MutableMap<String, ZLevel> = java.util.concurrent.ConcurrentHashMap()
 
-    fun reset() { cache = null; override = null }
+    fun reset() { cache = java.util.concurrent.ConcurrentHashMap(); override = null }
 
-    fun levels(): List<ZLevel> {
-        override?.let { return it }
-        cache?.let { return it }
-        val built = ArrayList<ZLevel>(3)
-        ZWorldData.parse(Assets.worldZ03, ZWORLD_NAME_Z03, 2.5f)?.let { built.add(it) }
-        ZWorldData.parse(Assets.worldZ46, ZWORLD_NAME_Z46, 8f)?.let { built.add(it) }
-        ZWorldData.parse(Assets.worldZ79, ZWORLD_NAME_Z79, Float.MAX_VALUE)?.let { built.add(it) }
-        cache = built
-        return built
+    /** اسم الطبقة المناسبة للتكبير. **قرار الاسم رخيص** — مش محتاج قراءة أي أصل. */
+    fun nameFor(scale: Float, detail: Boolean): String = when {
+        scale <= 2.5f -> ZWORLD_NAME_Z03
+        !detail -> ZWORLD_NAME_Z46
+        scale <= 8f -> ZWORLD_NAME_Z46
+        else -> ZWORLD_NAME_Z79
+    }
+
+    private fun textOf(name: String): String = when (name) {
+        ZWORLD_NAME_Z03 -> Assets.worldZ03
+        ZWORLD_NAME_Z46 -> Assets.worldZ46
+        else -> Assets.worldZ79
     }
 
     /**
-     * الطبقة المناسبة للتكبير الحالي. [detail] = false بيشيل التفصيلية نهائيًا (مفتاح الطوارئ)
-     * والتكبير بيتقفل عند [ZWORLD_CAP_SCALE] في الشاشة نفسها.
+     * طبقة واحدة بالاسم، بتتقرا **عند أول احتياج ليها بس**: z0-3 (٥٩ كيلو) عند أول فتحة،
+     * z4-6 (٤٣١ كيلو) عند تكبير ٢٫٥، وz7-9 (٢٫١٩ ميجا) عند تكبير ٨.
+     * **`null` يعني الملف مش موجود أو فاضي** — الشاشة بتقولها بالنص، مش بترسم خريطة فاضية.
      */
+    fun level(name: String): ZLevel? {
+        override?.get(name)?.let { return it }
+        cache[name]?.let { return it }
+        val text = textOf(name)
+        if (text.isBlank()) return null
+        val up = when (name) {
+            ZWORLD_NAME_Z03 -> 2.5f
+            ZWORLD_NAME_Z46 -> 8f
+            else -> Float.MAX_VALUE
+        }
+        val l = ZWorldData.parse(text, name, up) ?: return null
+        cache[name] = l
+        return l
+    }
+
+    /** الطبقة الحالية للتكبير — `null` لو أصلها ناقص. */
+    fun pick(scale: Float, detail: Boolean): ZLevel? = level(nameFor(scale, detail))
+
+    /** اختيار طبقة من قايمة جاهزة — للتست ولأي شاشة بتمرّر طبقاتها. */
     fun pick(levels: List<ZLevel>, scale: Float, detail: Boolean): ZLevel? {
         if (levels.isEmpty()) return null
         val use = if (detail) levels else levels.filter { it.name != ZWORLD_NAME_Z79 }
@@ -389,7 +412,6 @@ fun DrawScope.drawCities(cities: List<FloatArray>, tint: Color, radiusPx: Float)
 @Composable
 fun ZadWorldMap(
     modifier: Modifier = Modifier,
-    levels: List<ZLevel> = ZWorld.levels(),
     pins: List<KPlace> = KPlaces.pins(),
     regions: List<KPlace> = KPlaces.regions(),
     enableDetailLevel: Boolean = true,
@@ -414,7 +436,7 @@ fun ZadWorldMap(
     val cityPx = with(density) { dpx(0.7f).toPx() }
     val measurer = rememberTextMeasurer()
 
-    val level = remember(levels, scale, enableDetailLevel) { ZWorld.pick(levels, scale, enableDetailLevel) }
+    val level = remember(scale, enableDetailLevel) { ZWorld.pick(scale, enableDetailLevel) }
     val clusters = remember(scale, canvas, pins) {
         if (canvas.width == 0) emptyList()
         else KClusters.group(pins, scale, canvas.width.toFloat(), canvas.height.toFloat(), clusterPx)

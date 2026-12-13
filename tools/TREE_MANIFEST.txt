@@ -1287,7 +1287,7 @@ bd53a4e58d37d5b38ef9e3eeab9583b5898ddce1b2703aa8a5eeef00a0557fbe  ./app/src/main
 de7e7bcf68a2cab8ee543a18dd4d7a30cd1028e93260849febf0759f83fa43a3  ./app/src/main/java/com/zadmuslim/app2/ZadTypography.kt
 3f18c34ed80b47fe6d3f6221a9485af5159fc8baf24240a4bfac15b83c4dbd83  ./app/src/main/java/com/zadmuslim/app2/ZadVectorIcons.kt
 2b7667226669c98695ac61299779af4c6fa7a46e3b661ec1cb305b6ae51f140e  ./app/src/main/java/com/zadmuslim/app2/ZadWidget.kt
-f24973ba9a0eec9d65c2f22ada1eabaeaa47f36b4e0bd546c973c0cedc8ee30d  ./app/src/main/java/com/zadmuslim/app2/ZadWorldMap.kt
+68e64d0a9cdb75597507ec978968b6f140dd1216f2c3742a80c7581151641a2d  ./app/src/main/java/com/zadmuslim/app2/ZadWorldMap.kt
 0951f046c099c618f5ed763f191309a5dac3da47c9e1145068a1e9b8b6184d25  ./app/src/main/java/com/zadmuslim/app2/ZsiBooks.kt
 2f62aad07f0870fa2c93989fc221a5134e86f9eef70886510d28871e71e4404b  ./app/src/main/java/com/zadmuslim/app2/ZsiIndex.kt
 10ca53889efa71a9a6da39c69d15143a8b429c12927f995800595b84e8219d58  ./app/src/main/java/com/zadmuslim/app2/assistant/AssistantRegistry.kt
@@ -2292,7 +2292,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-58f22c896545157ca13bb4895e244a3efac3c7b20761523e6b35dd8faf3d28b2  ./docs/NUMBERS.md
+f9d5beb80f02458d5ef01e4feefa86068b0148dab63ffb64c0a2c932aa57ce88  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 7bf8778537ddbae46595f7d9c6b855a0daed192fad571b859f0b189f433f6490  ./docs/SEARCH.md
