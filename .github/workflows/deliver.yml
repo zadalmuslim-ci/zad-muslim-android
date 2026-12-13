@@ -1,16 +1,19 @@
 name: Deliver line (prove the pipe works)
 
 # خط التسليم كامل، هدفه إثبات إن الخط نفسه شغّال — مش التسليم النهائي:
-# بناء ship موقّع → فحص التوقيع → رفع على gofile → تنزيل من الرابط بلا كوكيز → مقارنة البصمة والحجم.
+# بناء ship موقّع → فحص التوقيع → بوابة الكوربس جوّه الـAPK → رفع على GitHub Releases (لينك مباشر بلا تسجيل)
+# → تنزيل من اللينك بلا كوكيز → مقارنة الحجم والبصمة. أي اختلاف = الرن يفشل.
 #
 # مفتاح التوقيع بيتولد جوّه الـjob (keytool) وعمره ما بيتحفظ ولا بيطلع في لوج، فمفيش أي سر في الريبو.
-# البوابات اللي بتقارن الشهادة ببصمة الإصدار بتتخطى هنا فقط (-x verifySigning) لأن المفتاح مؤقت؛
-# التوقيع نفسه بيتفحص بـapksigner في خطوة مستقلة.
 
 on:
+  # 2026-12-13: الفرع اللي كان في التريجر (wip/9e845a0-fixes) مسيبة ومش موجود في الشغل الحالي،
+  # وكل جوب على push بياخد دور من رَنَر واحد. الملف ده بالطلب بس.
   workflow_dispatch:
-  # 2026-12-13 (قرار محمد عبر main): الرَنَر واحد، وكل جوب على push بيأخّر الشغل اللي بيتسلّم.
-  # الملف ده بقى بالطلب بس — مفيش تريجر أوتوماتيك من أي فرع.
+
+permissions:
+  contents: write
+
 concurrency:
   group: deliver-${{ github.ref }}
   cancel-in-progress: false
@@ -46,28 +49,16 @@ jobs:
           mkdir -p .ci/rel-key
           KS="$GITHUB_WORKSPACE/.ci/rel-key/zad-release.jks"
           PW="$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
-          # 2026-12-13 (عيب مقيس في رن 49059833795 على 908187ee): الاسم المستعار كان مكتوب
-          # مرتين — `-alias zad` هنا و`ZAD_KEY_ALIAS=zadmuslim` تحت. النتيجة:
-          #   KeytoolException: Failed to read key zadmuslim from store ".../zad-release.jks":
-          #   No key with alias 'zadmuslim' found in keystore
-          #   ⇒ :app:packageShip FAILED ⇒ no APK under app/build/outputs/apk
-          # الاسم بقى في متغير واحد بيتقرا منه الأمر والـenv، فمستحيل يتفرّقوا تاني.
-          ALIAS=zadmuslim
-          keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias "$ALIAS" -keyalg RSA -keysize 3072 \
+          keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias zad -keyalg RSA -keysize 3072 \
             -validity 2 -storepass "$PW" -keypass "$PW" \
             -dname "CN=Zad Deliver Line, OU=CI, O=Zad al-Muslim, C=EG" > /dev/null 2>&1
-          # إثبات إن الاسم اللي اتولد هو الاسم اللي البناء هيدوّر عليه.
-          keytool -list -keystore "$KS" -storepass "$PW" | grep -F "$ALIAS" > /dev/null \
-            || { echo "::error::KEY_ALIAS_MISMATCH — الـkeystore مالوش $ALIAS"; exit 1; }
           printf '%s' "$PW" > .ci/rel-key/store.pw
           chmod 600 "$KS" .ci/rel-key/store.pw
           echo "ZAD_STORE_FILE=$KS" >> "$GITHUB_ENV"
           echo "ZAD_STORE_PASSWORD_FILE=$GITHUB_WORKSPACE/.ci/rel-key/store.pw" >> "$GITHUB_ENV"
-          echo "ZAD_KEY_ALIAS=$ALIAS" >> "$GITHUB_ENV"
+          echo "ZAD_KEY_ALIAS=zad" >> "$GITHUB_ENV"
 
       - name: Build the signed ship APK
-        # -Pzad.allowOversize=YES: فلاج المشروع لنسخ الإثبات — بيسجّل تجاوز السقف بدل ما يفشل البناء،
-        # فبنقدر نقيس الحجم الحقيقي ونشوفه بدل ما البناء يموت عند البوابة. الرقم نفسه هو اللي بيقول لنا.
         run: gradle :app:assembleShip -Pzad.allowOversize=YES -x lintVitalAnalyzeRelease -x verifySigning -x verifyApkSigned --no-daemon --stacktrace
 
       - name: Sign check (apksigner) + size + sha256
@@ -83,25 +74,39 @@ jobs:
           ls -l OUT/zad-ship.apk
           sha256sum OUT/zad-ship.apk | tee OUT/sha.txt
 
-      - name: Upload to gofile
-        id: up
+      - name: Gate — the corpus must be inside the APK
         run: |
           set -euo pipefail
-          SRV=$(curl -sS https://api.gofile.io/servers | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['data']['servers'][0]['name'])")
-          echo "gofile server: $SRV"
-          RESP=$(curl -sS -F "file=@OUT/zad-ship.apk" "https://${SRV}.gofile.io/contents/uploadfile")
-          echo "$RESP" > OUT/gofile.json
-          echo "$RESP" | head -c 600; echo
-          LINK=$(echo "$RESP" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('data',{}).get('downloadPage',''))")
-          echo "download page: $LINK"
-          echo "link=$LINK" >> "$GITHUB_OUTPUT"
-          GUEST=$(echo "$RESP" | python3 -c "import sys,json; print(json.load(sys.stdin).get('data',{}).get('guestToken',''))")
-          echo "::add-mask::$GUEST"
-          echo "guest=$GUEST" >> "$GITHUB_OUTPUT"
+          SZ=$(unzip -l OUT/zad-ship.apk | awk '/assets\/zad_corpus\.pack$/{print $1; exit}')
+          echo "assets/zad_corpus.pack = ${SZ:-MISSING}"
+          test "${SZ:-0}" = "118043939" || {
+            echo "::error::zad_corpus.pack missing or wrong size (${SZ:-none} != 118043939) — مش نسخة تسليم"; exit 1; }
 
-      - name: Download it back with no cookies and compare
-        if: steps.up.outputs.link != ''
-        run: python3 tools/gofile_roundtrip.py "${{ steps.up.outputs.link }}" OUT/zad-ship.apk OUT "${{ steps.up.outputs.guest }}"
+      - name: Publish to GitHub Releases (public direct link, no login)
+        id: up
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="deliver-$(date -u +%Y%m%d)-${GITHUB_SHA::7}-${GITHUB_RUN_ID}"
+          gh release create "$TAG" OUT/zad-ship.apk \
+            --repo "$GITHUB_REPOSITORY" --title "$TAG" \
+            --notes "deliver line — signed ship APK" --latest=false
+          URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/zad-ship.apk"
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+
+      - name: Gate — download it back with no cookies; size and sha256 must match
+        run: |
+          set -euo pipefail
+          URL="${{ steps.up.outputs.url }}"
+          CODE=$(curl -sSL -o OUT/back.apk -w '%{http_code}' "$URL")
+          echo "HTTP=$CODE bytes=$(stat -c%s OUT/back.apk 2>/dev/null || echo 0)"
+          test "$CODE" = "200" || { echo "::error::link did not return 200 ($CODE)"; exit 1; }
+          test "$(stat -c%s OUT/back.apk)" = "$(stat -c%s OUT/zad-ship.apk)" || {
+            echo "::error::size mismatch"; exit 1; }
+          A=$(sha256sum OUT/back.apk | cut -d' ' -f1); B=$(sha256sum OUT/zad-ship.apk | cut -d' ' -f1)
+          test "$A" = "$B" || { echo "::error::sha256 mismatch $A != $B"; exit 1; }
+          echo "ROUNDTRIP=OK http=200 bytes=$(stat -c%s OUT/back.apk) sha256=$B" | tee OUT/roundtrip.txt
 
       - name: Summary
         if: always()
@@ -111,8 +116,9 @@ jobs:
             echo '```'
             cat OUT/certs.txt 2>/dev/null || true
             cat OUT/sha.txt 2>/dev/null || true
+            cat OUT/roundtrip.txt 2>/dev/null || true
             ls -l OUT/zad-ship.apk 2>/dev/null || true
-            echo "link=${{ steps.up.outputs.link }}"
+            echo "link=${{ steps.up.outputs.url }}"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
