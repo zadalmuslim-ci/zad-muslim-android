@@ -25,6 +25,48 @@ CONFIG_PATH = os.path.join(ROOT, "providers.json")
 STATE_PATH = os.path.join(ROOT, "state.json")
 LOG_PATH = os.path.join(ROOT, "log.tsv")
 CORPUS_PATH = os.path.join(ROOT, "data", "quran_uthmani.jsonl")
+# ---------------------------------------------------------------- بوابة اللغة
+# 2026-12-13 (قرار main): الراوتر ردّ بالفارسية على طلب عربي. القايمة البيضاء للمزوّدين مش حل — المزوّد
+# الواحد بيرد بلغتين حسب الطلب. الشرط على **المخرَج**: نسبة الحروف العربية من كل الحروف ≥ ٦٠٪ في أي
+# وضع عربي. أقل من كده ⇒ الرد مرفوض، يتسجل `LANG_MISMATCH`، والنداء يروح لمزوّد تاني. المزوّد **مش**
+# بيتقتل ولا بيتحط cooldown: الرد الغلط مش فشل مزوّد، هو فشل مخرَج في وضع معيّن.
+LANG_MODES = ("chat", "tashkeel", "verified")
+AR_MIN_RATIO = 0.60
+AR_RANGES = ((0x0600, 0x06FF), (0x0750, 0x077F), (0x08A0, 0x08FF),
+             (0xFB50, 0xFDFF), (0xFE70, 0xFEFF))
+
+
+def arabic_ratio(text):
+    """نسبة الحروف العربية من حروف النص. النص الفارغ = ٠٫٠ (مش ١٫٠ — الفاضي مش عربي)."""
+    letters = [c for c in (text or "") if c.isalpha()]
+    if not letters:
+        return 0.0
+    ar = 0
+    for c in letters:
+        o = ord(c)
+        for lo, hi in AR_RANGES:
+            if lo <= o <= hi:
+                ar += 1
+                break
+    return ar / len(letters)
+
+
+def needs_arabic(cap):
+    return any(cap == m or cap.startswith(m + "_") for m in LANG_MODES)
+
+
+# نسبة الحروف العربية **مش كافية**: الفارسية والأردية بتتكتب بنفس نطاق اليونيكود العربي، فالنسبة
+# بتطلع ١٠٠٪ على نص فارسي. مقيس 2026-12-13: «تمام\n\nهر چه می‌خواهید بفرمایید» ⇒ النسبة ١٠٠٪،
+# والرد مش عربي. الفرق في **حروف مش موجودة في العربية**: پ چ ژ گ ڤ (وفارسية ک ی بدل ك ي).
+# وجود أي واحد منهم ⇒ مش عربي، مهما كانت النسبة.
+NON_ARABIC_SCRIPT = set("\u067e\u0686\u0698\u06a9\u06af\u06cc\u06c0\u06c1\u06d2\u06d5\u06f0\u06f1\u06f2\u06f3\u06f4\u06f5\u06f6\u06f7\u06f8\u06f9")
+
+
+def non_arabic_markers(text):
+    """الحروف اللي بتكشف فارسي/أردي مكتوب بالخط العربي."""
+    return sorted({c for c in (text or "") if c in NON_ARABIC_SCRIPT})
+
+
 LOG_HEADER = "ts\tmode\tprovider\tmodel\tattempt\tcode\tlatency_ms\tok\tfree_flag\treasoning_tokens\tfallback_from\tgate\tnote\n"
 _lock = threading.RLock()
 
@@ -658,6 +700,29 @@ class Router:
                                 res.get("free"), key, gate_label, "NEEDS_HIGH_CAP", rt)
             attempts.append({"model": key, "code": res.get("code"), "ok": ok, "ms": res.get("ms"),
                              "note": "" if ok else str(res.get("error", ""))[:180]})
+            # بوابة اللغة قبل أي قبول: الرد بلغة غلط مش نجاح.
+            if ok and needs_arabic(cap):
+                _ar = arabic_ratio(res.get("text"))
+                _mk = non_arabic_markers(res.get("text"))
+                if _mk:
+                    ok = False
+                    res = dict(res, ok=False, code=206,
+                               error="LANG_MISMATCH non-arabic letters %r" % "".join(_mk))
+                    mst["note"] = "LANG_MISMATCH script=%r" % "".join(_mk)
+                    log_attempt(cap, pid, model_id, n, 206, res.get("ms", 0), False,
+                                res.get("free"), key, gate_label,
+                                "LANG_MISMATCH script=%r" % "".join(_mk))
+                    fallback_from = key
+                    continue
+                if _ar < AR_MIN_RATIO:
+                    ok = False
+                    res = dict(res, ok=False, code=206,
+                               error="LANG_MISMATCH ar=%.0f%% < %.0f%%" % (_ar * 100, AR_MIN_RATIO * 100))
+                    mst["note"] = "LANG_MISMATCH ar=%.0f%%" % (_ar * 100)
+                    log_attempt(cap, pid, model_id, n, 206, res.get("ms", 0), False,
+                                res.get("free"), key, gate_label, "LANG_MISMATCH ar=%.0f%%" % (_ar * 100))
+                    fallback_from = key
+                    continue
             if ok:
                 pst["ok"] += 1
                 pst["last_ok_at"] = utc_now()
