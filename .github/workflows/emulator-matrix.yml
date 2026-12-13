@@ -400,6 +400,11 @@ jobs:
           adb pull "/sdcard/Android/data/$APP_ID/files/screens/." shots/ || echo "::warning::سحب صور الشاشات فشل — الأرتفاكت هيفضل فاضي"
           echo "SHOTS=$(ls shots/*.png 2>/dev/null | wc -l)"
           ls shots | head -5
+          # 2026-12-13 (قرار main): شاشات UDSpec كانت مخفية قبل إصلاح Showable.yes.
+          # وجود shots/<id>.png دليل مقيس إن الشاشة اتفتحت فعلًا، مش إن صفها في القايمة.
+          for want in b20Sadaqa b20Countdown budget b3Prio b20Shop; do
+            if [ -f "shots/$want.png" ]; then echo "SHOT_OK $want"; else echo "SHOT_MISSING $want"; fi
+          done
 
           python3 - "$API" "$ARCH" "$((T1 - T0))" <<'PY'
           import re, sys, os
