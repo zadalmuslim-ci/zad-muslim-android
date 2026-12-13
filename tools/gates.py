@@ -10364,6 +10364,8 @@ GATES.append(("G213", _gtit.NAME, _gtit.run))
 CANARY["G213"] = _gtit.CANARY
 
 
+# ===== GATE REGISTRATIONS END — كل تسجيل جديد فوق السطر ده =====
+
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):
