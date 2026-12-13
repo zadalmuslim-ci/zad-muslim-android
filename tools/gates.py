@@ -1191,6 +1191,17 @@ def G234(root):
     _rc = _m.main([])
     return _rc == 0, "SHARD_EXIT_SELFTEST rc=%d" % _rc
 
+def G235(root):
+    """باتش بيتحسب «اتطبق» بس لما يتطبق فعلًا والنتيجة تُصرَّف (2026-12-13: ستة عيوب عدّت --check)."""
+    import importlib.util as _iu
+    import os as _os
+    _p = _os.path.join(root, "tools/gate/gate_patch_proof.py")
+    _spec = _iu.spec_from_file_location("gate_patch_proof", _p)
+    _m = _iu.module_from_spec(_spec)
+    _spec.loader.exec_module(_m)
+    _rc = _m.main([])
+    return _rc == 0, "PATCH_PROOF_SELFTEST rc=%d" % _rc
+
 def G232(root):
     """سجل تخصيص أرقام البوابات: رقم واحد = مالك واحد. (2026-12-13: G228 اتكتب مرتين عند وكيلين.)"""
     import importlib.util as _iu
@@ -1211,7 +1222,8 @@ GATES = [("G1","الصلاحيات",G1),("G2","المكوّنات المكشوف
          ("G189","كل معرّف قارئ له شاشة فعلية (ScreenDef أو SpecRegistry.of)",G189),
          ("G232","رقم البوابة مملوك لمالك واحد (سجل تخصيص)",G232),
          ("G233","ملف مولّد بيتغير بمولّده مش بإيد (سجل بصمات)",G233),
-         ("G234","شِردة بفشل تخرج بغير صفر (سكربت مقيس)",G234)]
+         ("G234","شِردة بفشل تخرج بغير صفر (سكربت مقيس)",G234),
+         ("G235","باتش = اتطبق + صُرِّف مش apply --check",G235)]
 
 
 # ---------------------------------------------------------------------------
