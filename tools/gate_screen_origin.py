@@ -72,13 +72,41 @@ def _baseline(root):
 
 
 def write_baseline(root):
-    n = len(screendefs(root))
+    sd = screendefs(root)
+    n = len(sd)
     p = os.path.join(root, BASELINE)
     with open(p, "w", encoding="utf-8") as f:
         f.write("# أرضية عدد ScreenDef — بيتولّد بـ gate_screen_origin.py --write-baseline\n")
         f.write("# النزول عن الرقم = FAIL · الزيادة = FAIL لحد ما السجل يتحدّث\n")
+        # 2026-12-14 (قرار main): بعد الرقم أسماء الشاشات وقت التوليد — الرقم لوحده بيقول
+        # «فيه شاشة ناقصة» وما يقدرش يسمّيها، والبوابة اللي بتسمّي أنفع من اللي بتعدّ.
+        f.write("# بعد الرقم: أسماء الشاشات وقت التوليد (سطر لكل شاشة) — النقص والزيادة بيتسمّوا بالاسم\n")
         f.write("%d\n" % n)
+        for name in sorted(nm for nm, _ in sd):
+            f.write(name + "\n")
     return n
+
+
+def baseline_names(root):
+    """أسماء الشاشات المسجّلة في الأرضية. مجموعة فاضية = السجل قديم (رقم بلا أسماء)."""
+    p = os.path.join(root, BASELINE)
+    if not os.path.isfile(p):
+        return set()
+    out = set()
+    seen_num = False
+    for line in open(p, encoding="utf-8"):
+        s = line.strip()
+        if not s or s.startswith("#"):
+            continue
+        if not seen_num:
+            try:
+                int(s)
+            except ValueError:
+                return set()
+            seen_num = True
+            continue
+        out.add(s)
+    return out
 
 
 def gate(root):
@@ -95,10 +123,20 @@ def gate(root):
             return _m
         errs.append(_m[1])
     elif len(sd) < base:
-        missing = sorted(set(names) ^ set(names))  # placeholder مفيش مقارنة أسماء عبر الزمن
-        errs.append("عدد ScreenDef نزل من %d لـ%d — شاشة يدوية اختفت بلا سجل" % (base, len(sd)))
+        # 2026-12-14: كان `set(names) ^ set(names)` — فرق مجموعة مع نفسها = فاضي دايمًا،
+        # فالبوابة كانت بتوعد بأسماء الشاشة الناقصة وما تجيبهاش أبدًا. الأسماء بقت في السجل.
+        bnames = baseline_names(root)
+        missing = sorted(bnames - set(names))
+        errs.append("عدد ScreenDef نزل من %d لـ%d — شاشة يدوية اختفت بلا سجل%s" % (
+            base, len(sd),
+            (" · الناقص: " + " · ".join(missing[:8])) if missing
+            else " (السجل بلا أسماء — أعد توليده بـ--write-baseline عشان الناقص يتسمّى)"))
     elif len(sd) > base:
-        errs.append("عدد ScreenDef زاد من %d لـ%d — حدّث %s" % (base, len(sd), BASELINE))
+        bnames = baseline_names(root)
+        added = sorted(set(names) - bnames) if bnames else []
+        errs.append("عدد ScreenDef زاد من %d لـ%d — حدّث %s%s" % (
+            base, len(sd), BASELINE,
+            (" · الزيادة: " + " · ".join(added[:8])) if added else ""))
     if dups:
         errs.append("ScreenDef مكرر=%d: %s" % (len(dups), " · ".join(dups[:5])))
     gen = gen_entries(root)
