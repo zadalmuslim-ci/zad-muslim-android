@@ -25,6 +25,8 @@ class SelfCheckContractTest {
         assertTrue("زرار الفحص مش موجود", src.contains("testTag(\"run_check\")"))
         assertTrue("الشاشة مش بتقرا آخر نتيجة", src.contains("val r = SelfCheck.last"))
         assertTrue("سطر الأرقام والدورات مش موجود", src.contains("sc_cycles") && src.contains("sc_numbers"))
-        assertTrue("الأرقام مش من كائن النتيجة", src.contains("${r.passedCycles}") || src.contains("${r.cycles}"))
+        // 2026-12-13: النص المطلوب فيه `${r.passedCycles}` حرفيًا، فلازم `\$` وإلا كوتلن يحاول
+        // يعمل interpolation لـ`r` (مش معرّف هنا) والتست ما يترجمش.
+        assertTrue("الأرقام مش من كائن النتيجة", src.contains("\${r.passedCycles}") || src.contains("\${r.cycles}"))
     }
 }

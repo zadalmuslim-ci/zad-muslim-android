@@ -107,7 +107,10 @@ class RemindersTest {
     }
 
     @Test fun refusedPermissionKeepsTheSwitchOffAndSaysWhy() {
-        shadowOf(app).denyPermissions(NotificationGate.PERMISSION)
+        // 2026-12-13: `app` معرّفة `Context`، و`shadowOf(Context)` بيرجّع `ShadowContextWrapper` اللي
+        // مالوش `denyPermissions`. الميثود على `ShadowApplication`، فلازم النوع يكون `Application`.
+        shadowOf(ApplicationProvider.getApplicationContext<android.app.Application>())
+            .denyPermissions(NotificationGate.PERMISSION)
         val before = shadowOf(am).scheduledAlarms.size
         val note = Reminders.set(app, Reminders.ADHKAR, true)
         assertNotNull("المفتاح ما ينفعش يفضل مفتوح من غير إذن", note)
