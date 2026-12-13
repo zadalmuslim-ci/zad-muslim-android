@@ -22,7 +22,7 @@ on:
   # المسار ده بيخلّي الدفع نفسه هو اللي يشغّله على فرع الشغل.
   # 2026-12-12: `wip/9e845a0-fixes` اتشال — فرع مسيبة. الفرع الرسمي بس.
   push:
-    branches: [main]
+    branches: [main, 'ci/**']
     paths:
       - 'tools/mushaf/**'
       - '.github/workflows/mushaf-pack.yml'

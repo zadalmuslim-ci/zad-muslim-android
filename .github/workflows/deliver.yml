@@ -12,7 +12,7 @@ on:
   # 2026-12-12: كان متزنّد على `wip/9e845a0-fixes` — فرع مسيبة. التسليم على فرع مسيبة معناه
   # إن أي تسليم بيتشغّل من شجرة مش هي اللي بتتسلّم. بقى على الفرع الرسمي، والـdispatch من أي فرع.
   push:
-    branches: [main]
+    branches: [main, 'ci/**']
     paths:
       - '.github/workflows/deliver.yml'
 

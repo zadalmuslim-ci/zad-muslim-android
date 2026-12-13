@@ -13,7 +13,7 @@ on:
     # بوابة بتقف بصمت أسوأ من طابور.
     workflows: ["CI"]
     types: [completed]
-    branches: [main]
+    branches: [main, 'ci/**']
 
 concurrency:
   # 2026-12-12 (قرار main): على الـref + cancel-in-progress. الـsha في المجموعة كان بيبني طابور
@@ -24,6 +24,11 @@ concurrency:
   # والرن اللي بدأ بيكمّل لآخره. باقي الـworkflows زي ما هي.
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
+
+# 2026-12-13: الـAPK بيتنشر release asset عشان لينك يفتح تحميل مباشر بلا تسجيل دخول.
+# من غير السطر ده التوكن contents:read و`gh release upload` بيرجع 403.
+permissions:
+  contents: write
 
 jobs:
   ci-apk:
@@ -268,6 +273,25 @@ jobs:
             out/zad-ciTest-*.apk
             attack50.txt
           if-no-files-found: warn
+
+      # 2026-12-13 (قرار main): المخرج اللي المستخدم بيستلمه هو **لينك release asset**، مش artifact
+      # (الأرتفاكت محتاج تسجيل دخول). التاج `trial-<short-sha>` فكل نسخة لها عنوانها.
+      - name: Publish the APK as a release asset (trial-<short-sha>)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="trial-${GITHUB_SHA::7}"
+          APK="$(ls out/zad-ciTest-*.apk | head -1)"
+          echo "APK=$APK bytes=$(wc -c < "$APK")"
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" \
+              --notes "نسخة تجريبية من $GITHUB_SHA · موقّعة بمفتاح ciTest مؤقت (بيتولد في نفس الرن)"
+          gh release upload "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --clobber
+          URL="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets \
+                 -q '.assets[] | select(.name | endswith(".apk")) | .url' | head -1)"
+          echo "RELEASE_ASSET_URL=$URL"
+          echo "RELEASE_PAGE=https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
 
       # 2026-12-11 (طلب محمد: «هاجم بناؤك… واجعل البنية مصفّحة»): الهجمات الخمسون بتشتغل على
       # نفس الـAPK اللي طلع من نفس الشجرة — الشرط اللي السكربت نفسه بيحطه (هجمات ٢٣/٢٤ بتقارن نسخة).

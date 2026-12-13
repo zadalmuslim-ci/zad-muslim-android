@@ -14,7 +14,7 @@ on:
     # بوابة بتقف بصمت أسوأ من طابور.
     workflows: ["CI"]
     types: [completed]
-    branches: [main]
+    branches: [main, 'ci/**']
 
 concurrency:
   # 2026-12-12 (قرار main): على الـref + cancel-in-progress. الـsha في المجموعة كان بيبني طابور
