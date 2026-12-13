@@ -302,6 +302,14 @@ jobs:
           # (maxParallelForks = testForks) · ومراقب jstack بياخد ستاك العمال كل ٣٠ ثانية عشان
           # الكلاس اللي بيضرب السقف يطلع **بالاسم** مش «الرن قعد كتير».
           NPROC=$(nproc); echo "NPROC=$NPROC"
+          # 2026-12-13 (قرار محمد): 429 من Maven Central على org.jacoco:org.jacoco.agent وقّف شارد 16 كامل
+          # و٢١ كلاس طلعوا بلا XML. الـretry هنا على **فشل شبكة بس** — مش على تست فاشل.
+          for a in 1 2 3; do
+            if gradle :app:dependencies --configuration debugUnitTestRuntimeClasspath --no-daemon -q > /dev/null 2> prewarm.log; then break; fi
+            if ! grep -qE 'status code 429|status code 5[0-9][0-9]|Could not GET|Read timed out|Connection reset' prewarm.log; then break; fi
+            echo "::warning::تنزيل gradle فشل على الشبكة (محاولة $a) — إعادة بعد $((a*15)) ثانية"
+            sleep $((a*15))
+          done
           ( gradle :app:testDebugUnitTest -PtestTimeoutMin=18 -PtestForks=2 -PtestHeap=1200m -PtestForkEvery=0 -DfuzzCycles=$CYCLES $HP \
               -Pzad.embedCorpus=YES --no-daemon --continue --max-workers=2 \
               ${ARGS[@]+"${ARGS[@]}"} > test.log 2>&1 ; echo $? > gradle_rc.txt ) &
