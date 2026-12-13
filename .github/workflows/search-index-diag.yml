@@ -72,8 +72,10 @@ jobs:
             echo "── date: $(date -u +%FT%TZ) · sha: $GITHUB_SHA"
             echo "── ls -l app/src/main/assets/oi_search* ──"
             ls -l app/src/main/assets/oi_search* || true
-            echo "── sha256 للـ.gz ──"
-            sha256sum app/src/main/assets/oi_search.idx.gz 2>/dev/null || echo "MISSING_GZ"
+            echo "── sha256 للـ.gz.gz ──"
+            sha256sum app/src/main/assets/oi_search.idx.gz.gz 2>/dev/null || echo "MISSING_GZ_GZ"
+            echo "── لا حقة واحدة .gz (هتفك عند الدمج)؟ ──"
+            test -e app/src/main/assets/oi_search.idx.gz && echo "SINGLE_GZ_IN_TREE=YES" || echo "SINGLE_GZ_IN_TREE=NO"
             echo "── موجود خام في الشجرة؟ ──"
             test -e app/src/main/assets/oi_search.idx && echo "RAW_PRESENT_IN_TREE=YES" || echo "RAW_PRESENT_IN_TREE=NO"
             echo "── sha256 للخام ──"
