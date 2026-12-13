@@ -10,6 +10,9 @@ on:
 
 permissions:
   contents: read
+  # 2026-12-13: إثبات المنشأ (Artifact Attestations) — مجاني على الريبو العام.
+  id-token: write
+  attestations: write
 
 concurrency:
   group: fast-apk-${{ github.ref }}
@@ -178,6 +181,13 @@ jobs:
           [ -n "$APK" ] || { echo "::error::مفيش APK للبوابة"; exit 1; }
           echo "GATE_APK=$APK"
           python3 tools/gate_one_key.py --apk "$APK" --tree .
+      - name: Attest build provenance for this run's APK
+        # إثبات إن الـAPK اللي الرن ده بناه طالع من الكوميت ده ومن الـworkflow ده،
+        # موقّع بـSigstore. التحقق لاحقًا: gh attestation verify <apk> --repo <owner>/<repo>
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: 'out/*.apk'
+
       - name: محاكي + صورة
         uses: reactivecircus/android-emulator-runner@v2
         with:
