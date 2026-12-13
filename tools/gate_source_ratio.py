@@ -17,6 +17,7 @@ import argparse, csv, json, os, sys
 TOL = 0.005          # سماحية تقريب القياس، مش تصريح بالنزول
 FLOOR = 0.995         # عتبة الكتاب الجديد
 HEADER = ['book', 'source', 'volFiles', 'shippedLetters', 'sourceLetters', 'ratio']
+IDENT = 0.0015       # أقصى فرق مسموح بين العمود ٦ و ٣÷٤ — أكبر منه = الصف مش مقيس، مش PASS
 
 def read_tsv(p):
     with open(p, encoding='utf-8') as f:
@@ -31,6 +32,13 @@ def compare(base, cur, catalog_keys):
             fails.append(f'صف اختفى: {k}')
             continue
         b, c = float(row[5]), float(cur[k][5])
+        # العمود ٦ لازم يكون ناتج ٣÷٤. لو مش كده، الرقم مش مقيس — الصف يحمرّ مش يعدّي.
+        try:
+            _ident = abs(int(cur[k][3]) / int(cur[k][4]) - c)
+        except (ValueError, ZeroDivisionError, IndexError):
+            _ident = None
+        if _ident is None or _ident > IDENT:
+            fails.append(f'غير مقيس (النسبة مش محسوبة من العمودين): {k} {c} مقابل {cur[k][3]}/{cur[k][4]}')
         basis = (cur[k][7] if len(cur[k]) > 7 else '').strip()
         if c < b - TOL:
             fails.append(f'نزل عن أساسه: {k} {b} → {c}')
