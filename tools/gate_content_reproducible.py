@@ -20,6 +20,7 @@ import argparse
 import csv
 import hashlib
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -58,6 +59,29 @@ def build(src, key, out):
     return p.returncode, (p.stdout or "") + (p.stderr or "")
 
 
+def reader_keys(stem, part_count=None):
+    """المفاتيح اللي `OiPaths.dbKeys` بتقبلها، مرتّبة: المرقّم الأول وبعده المجرّد (للجزء الواحد).
+    `bidayan02` ⇒ ['bidayan2'] · `bagh01` بجزء واحد ⇒ ['bagh1', 'bagh']."""
+    m = re.match(r"^(.*?)(\d{2})$", stem)
+    partkey, vol = (m.group(1), int(m.group(2))) if m else (stem, 1)
+    numbered = "%s%d" % (partkey, vol)
+    keys = [numbered]
+    if part_count in (None, 1, "1") and partkey != numbered:
+        keys.append(partkey)
+    return keys
+
+
+def embedded_key(path):
+    """المفتاح المكتوب جوّه الملف المضغوط (أول ١٥٠ بايت بعد الفك)."""
+    import lzma as _lz
+    try:
+        head = _lz.decompress(open(path, "rb").read(), format=_lz.FORMAT_ALONE)[:150].decode("utf-8", "replace")
+    except Exception:
+        return None
+    m = re.search(r'DB\.oi\["([^"]*)"\]', head)
+    return m.group(1) if m else None
+
+
 def check_row(row, work, cache, builder=BUILDER, verbose=False):
     """بیرجع (ok, msg). الغياب والغموض FAIL — مش SKIP."""
     asset = (row.get("asset_path") or "").strip()
@@ -77,7 +101,12 @@ def check_row(row, work, cache, builder=BUILDER, verbose=False):
     got_src = sha256_file(src)
     if want_src and got_src != want_src:
         return False, "بصمة المصدر مختلفة: متوقع %s · موجود %s" % (want_src[:16], got_src[:16])
-    key = "".join(c for c in name.split(".")[0] if not c.isdigit())
+    # المفتاح = **اسم الملف كامل** بلا `.lzma` (`olr01`)، مش جذر الكتاب بلا أرقام (`olr`).
+    # 2026-12-13: الفرق ده هو الـ٤٢ بايت اللي حيّرتنا — الـblob بيتغيّر في `DB.oi["<key>"]`،
+    # والقارئ بيدوّر على المفتاح الصح. `--key olr01` ⇒ 31e8d5e6 · 5284694 · blob b89e3a81 (مطابق تمامًا).
+    # مفتاح البناء: العمود `key` لو موجود، وإلا اسم الملف (اتفاق البيان الحالي — وده بيفشل فحص القراءة)
+    stem = os.path.splitext(name)[0]
+    key = (row.get(KEY_COL) or "").strip() or stem
     rc, log = build(src, key, out)
     if rc != 0 or not os.path.isfile(out):
         return False, "الباني فشل (rc=%d): %s" % (rc, log.strip().splitlines()[-1][:140] if log.strip() else "")
@@ -88,14 +117,26 @@ def check_row(row, work, cache, builder=BUILDER, verbose=False):
     for tok in log.replace("·", " ").split():
         if tok.startswith("أقسام="):
             secs = tok
-    if got_sha == want_sha:
-        return True, "مطابق · %d بايت · %s · مصدر=%s" % (got_b, secs, how)
+    # فحص القراءة: المفتاح اللي جوّه الملف لازم يكون من ضمن مفاتيح القارئ
+    emb = embedded_key(out)
+    rk = reader_keys(stem, row.get("part_count"))
+    loadable = emb in rk
+    keynote = "مفتاح=%s %s" % (emb, "مقبول" if loadable else "**مش من مفاتيح القارئ** (%s)" % "/".join(rk))
+    if got_sha == want_sha and loadable:
+        return True, "مطابق · %d بايت · %s · %s · مصدر=%s" % (got_b, secs, keynote, how)
+    if got_sha == want_sha and not loadable:
+        return False, ("مطابق بالبايت لكن **الكتاب مش هيتقرا**: %s · الملف في الشجرة والتطبيق مش هيلاقيه"
+                       % keynote)
+    return False, ("مختلف: bytes %s مقابل %s (فرق %s) · sha %s مقابل %s · %s · %s"
+                   % (got_b, want_b, ("%+d" % delta) if delta is not None else "?",
+                      got_sha[:16], want_sha[:16], secs, keynote))
     return False, ("مختلف: bytes %s مقابل %s (فرق %s) · sha %s مقابل %s · %s"
                    % (got_b, want_b, ("%+d" % delta) if delta is not None else "?", got_sha[:16], want_sha[:16], secs))
 
 
 # أعمدة الشرائح اللي البيان لازم يحملها للكتب متعددة الأجزاء (main، 2026-12-13).
 PART_COLS = ("part_index", "part_count", "section_start", "section_end")
+KEY_COL = "key"   # المفتاح اللي الملف بيتكتب بيه — مش بيتخمّن من اسم الملف
 PRESET_COL = "builder_preset"
 
 
@@ -107,6 +148,13 @@ def columns_audit(rows, builder=BUILDER):
         urls.setdefault((r.get("src_url") or "").strip(), []).append(r)
     multi = {u: v for u, v in urls.items() if len(v) > 1}
     n_multi = sum(len(v) for v in multi.values())
+    have = set(rows[0].keys())
+    # 2026-12-13: المفتاح **مش** اسم الملف. `olr01.lzma` بيتقرا من `DB.oi["olr1"]`
+    # (OiPaths.dbKey: partkey+volId بلا حشو، و`olr` مقبول كبديل للجزء الواحد).
+    # بناء بمفتاح الحشو يخلي الملف في الشجرة والتطبيق مش لاقيه — فالمفتاح لازم يتكتب في البيان.
+    if KEY_COL not in have:
+        problems.append("البيان مالوش عمود `key` — المفتاح بيتخمّن من اسم الملف، والاسم مش المفتاح "
+                        "(olr01.lzma ⇒ DB.oi[\"olr1\"])")
     if multi:
         have = set(rows[0].keys())
         missing = [c for c in PART_COLS if c not in have]
@@ -177,17 +225,19 @@ def selftest():
         open(src, "w", encoding="utf-8").write(
             "#META#Header#End#\n### | باب أول\n# نص المتن الأول\n### | باب ثاني\n# نص المتن الثاني\n")
         out = os.path.join(work, "canary01.lzma")
-        rc, log = build(src, "canary", out)
+        # المفتاح اللي القارئ بيطلبه لـ`canary01`: `canary1` (partkey + volId بلا حشو)
+        rc, log = build(src, "canary1", out)
         if rc != 0:
             print("FAIL selftest: الباني مش موجود أو فشل: " + log[-200:])
             return 1
         good = sha256_file(out)
         size = os.path.getsize(out)
         man = os.path.join(work, "m.tsv")
-        cols = ["asset_path", "src_url", "src_sha256", "built_sha256", "bytes", "sections"]
+        cols = ["asset_path", "src_url", "src_sha256", "built_sha256", "bytes", "sections", "key"]
         with open(man, "w", encoding="utf-8") as f:
             f.write("\t".join(cols) + "\n")
-            f.write("\t".join(["x/canary01.lzma", "file://" + src, sha256_file(src), good, str(size), "2"]) + "\n")
+            f.write("\t".join(["x/canary01.lzma", "file://" + src, sha256_file(src), good,
+                                str(size), "2", "canary1"]) + "\n")
         stub = os.path.join(work, "builder_stub.py")
         open(stub, "w").write("lzma.compress(blob, preset=6)\n")
         r = run(man, audit_builder=stub)
@@ -195,7 +245,7 @@ def selftest():
         with open(man, "w", encoding="utf-8") as f:
             f.write("\t".join(cols) + "\n")
             f.write("\t".join(["x/canary01.lzma", "file://" + src, sha256_file(src),
-                               "0" * 64, str(size), "2"]) + "\n")
+                               "0" * 64, str(size), "2", "canary1"]) + "\n")
         r2 = run(man, audit_builder=stub)
         print("== كاناري ببصمة مقلوبة: %s" % ("PASS (مسكت)" if r2 == 1 else "FAIL (فوّت)"))
         return 0 if (r == 0 and r2 == 1) else 1
