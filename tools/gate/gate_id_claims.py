@@ -50,6 +50,25 @@ def registered_ids(root):
 
 
 
+def block_overlaps(root):
+    """[(a, b, lo, hi)] where two owners were given overlapping ranges.
+
+    Two owners on the same range is the same defect as two owners on the same number, one level up:
+    neither can be told apart by the gate, so both look legal.
+    """
+    bl = blocks(root) or {}
+    names = [n for n in bl if n != 'pre-2026-12-13']
+    out = []
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            lo1, hi1 = bl[a]
+            lo2, hi2 = bl[b]
+            lo, hi = max(lo1, lo2), min(hi1, hi2)
+            if lo <= hi:
+                out.append((a, b, lo, hi))
+    return out
+
+
 def blocks(root):
     """{owner: (first, last)} — the range an owner may take a number from."""
     p = os.path.join(root, BLOCKS)
@@ -103,7 +122,14 @@ def check(root):
                 problems.append('CLAIM_DUPLICATE %s claimed %d times: %s'
                                 % (gid, len(owners), ' | '.join('%s/%s' % (o, p) for o, p, _ in owners)))
     bl = blocks(root)
+    for a, b, lo, hi in block_overlaps(root):
+        problems.append('BLOCK_OVERLAP %s and %s both own G%d-G%d' % (a, b, lo, hi))
     if bl is not None:
+        for gid, owners in sorted(by_id.items()):
+            for owner, purpose, line in owners:
+                if owner not in bl:
+                    problems.append('OWNER_WITHOUT_BLOCK %s owner=%s (line %d) — give the owner a row in %s'
+                                    % (gid, owner, line, BLOCKS))
         for gid, owners in sorted(by_id.items()):
             num = int(gid[1:])
             for owner, purpose, line in owners:
@@ -115,8 +141,13 @@ def check(root):
     for gid in sorted(reg):
         if gid not in by_id:
             problems.append('UNCLAIMED %s registered in %s' % (gid, ','.join(reg[gid])))
+    # Staleness is only decidable for owners whose gates live on this branch. A claim from another
+    # owner describes a gate on their branch; calling it stale here would be a false positive.
+    local = {'main', 'pre-2026-12-13'}
     for gid in sorted(by_id):
-        if gid not in reg:
+        if gid in reg:
+            continue
+        if any(o in local for o, _, _ in by_id[gid]):
             problems.append('STALE_CLAIM %s claimed but no gate registers it' % gid)
     measured = {'registered': len(reg), 'claims': len(by_id)}
     return not problems, problems, measured
