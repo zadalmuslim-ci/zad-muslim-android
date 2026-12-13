@@ -195,3 +195,5 @@ a11y_icon_null_description	16	calls	29875bae	task-agent:silent-writes (agent-01M
 a11y_clickable_sites	90	sites	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	zadClickable·clickable·toggleable
 a11y_clickable_without_min_size	53	sites	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	مفيش TOUCH_TARGET_DP/heightIn(min في سلسلة الموديفاير (٥١ بره ملفات الأزرار) — حد أعلى تقريبي، القياس الدقيق محتاج تحليل سلسلة
 a11y_font_fixed_dp	0	sites	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	صفر حجم خط ثابت بالـdp — الـ١١٣ حجم كلهم على spx/sp فبيتجاوبوا مع إعداد التكبير في النظام
+g108_entry_point_anchored	1	occurrences	bc90ff3	task-agent:ci (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	G108 بتستخدم ^if __name__ == __main__: مع re.M وبتشترط ظهور واحد بالظبط؛ الأربعة التانية جوّه نصوص قوالب ومش بداية سطر فمش بتتطابق. أي بحث بـindex على أول ظهور بيغلط في 4 من 5 (وده اللي كسر P5 القديم)
+py_files_broken	0	files	bc90ff3	task-agent:ci (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	py_compile على 403 ملف .py في الشجرة · bash -n على 20 ملف .sh · صفر مكسور
