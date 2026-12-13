@@ -55,3 +55,11 @@ okc_sections	794	sections	fac08284	task-agent:architecture-inventory (agent-01M9
 okc_titled_sections	0	sections	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	lzma decode of okc01.lzma
 oke_sections	34	sections	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	lzma decode of oke01.lzma
 oke_titled_sections	0	sections	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	lzma decode of oke01.lzma
+search_index_raw	36731579	bytes	ace6f952	task-agent:ci	cmd
+search_index_gz	10164314	bytes	ace6f952	task-agent:ci	cmd
+search_index_sha	27b8147efd38c3ef80bc758d9c2ca37bdb9eb099667a5451734ccd3e795f0e19	sha256	ace6f952	task-agent:ci	cmd
+search_index_stamp_md5	ba54383f979ed28fba522b355cac7859	md5	ace6f952	task-agent:ci	cmd
+titles_with_tag_residue	0	titles	ace6f952	task-agent:ci	cmd
+titles_scanned	137554	titles	ace6f952	task-agent:ci	cmd
+v7_names_covered	511/511	books	ace6f952	task-agent:ci	cmd
+screen_census_defs	62	screens	ace6f952	task-agent:ci	cmd

@@ -68,7 +68,7 @@ SUBPROC = [
     ("gate_smoke_rows", "artifact", 60, "محتاج --tsv"),
     ("gate_source_ratio", "root", 150, ""),
     ("gate_theme_fields", "root", 60, ""),
-    ("gate_title_tokens", "root", 90, ""),
+    ("gate_title_tokens", "dir", 90, ""),
     ("gate_visible_books", "root", 60, ""),
 ]
 
@@ -111,9 +111,12 @@ def _subproc_job(args):
     if mode == "artifact":
         return mod, "SKIP", 0.0, "مش مقيسة محليًا: " + why
     t0 = time.time()
+    # "dir": البوابة بتاخد `--dir` على مجلد أجزاء oi_lz مش جذر الشجرة
+    argv = ([sys.executable, os.path.join(HERE, mod + ".py"), "--dir",
+             os.path.join(root, "app/src/main/assets/vol/data/oi_lz")] if mode == "dir"
+            else [sys.executable, os.path.join(HERE, mod + ".py"), root])
     try:
-        p = subprocess.run([sys.executable, os.path.join(HERE, mod + ".py"), root],
-                           capture_output=True, text=True, timeout=to)
+        p = subprocess.run(argv, capture_output=True, text=True, timeout=to)
     except subprocess.TimeoutExpired:
         return mod, "FAIL", time.time() - t0, "تجاوزت المهلة %ds — بوابة معلّقة مش ناجحة" % to
     out = (p.stdout or "") + (p.stderr or "")
