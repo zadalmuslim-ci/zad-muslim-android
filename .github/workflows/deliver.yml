@@ -98,6 +98,19 @@ jobs:
           test "$CSHA" = "9c7719d25ddf412fe74e85621d58eb13bf5e2e72cc3cce009975476f2d340f52" || {
             echo "::error::بصمة الحزمة $CSHA != البصمة اللي CorpusImport.kt بيثبتها"; exit 1; }
 
+      - name: أصول البحث قبل البناء — الاسم اللي الكود بيفتحه (ZsiIndex.ASSET)
+        run: |
+          set -euo pipefail
+          ls -l app/src/main/assets/oi_search* || true
+          # AGP بيفكّ أي أصل لاحقته .gz في mergeShipAssets وبيرميه بدون اللاحقة (رن 49088932780).
+          # فالأصل المضغوط في الشجرة لازم يكون .gz.gz — الـAPK بيطلع فيه assets/oi_search.idx.gz
+          # بالبايتات اللي ZsiIndex.ASSET بيفتحها. البوابة tools/gate_no_implicit_gz.py بتفرض الصنف كله.
+          test -f app/src/main/assets/oi_search.idx.gz.gz || { echo "::error::assets/oi_search.idx.gz.gz مش موجود قبل assembleShip"; exit 1; }
+          test ! -e app/src/main/assets/oi_search.idx.gz || { echo "::error::assets/oi_search.idx.gz بلاحقة واحدة — AGP هيفكّه ويرميه بدون .gz، والكود مش هيلاقي أصله"; exit 1; }
+          test ! -e app/src/main/assets/oi_search.idx || { echo "::error::الخام assets/oi_search.idx ظهر قبل البناء — حاجة فكّت الضغط"; exit 1; }
+          echo "SHIPPED_GZ_SIZE=$(stat -c%s app/src/main/assets/oi_search.idx.gz.gz)"
+          echo "SHIPPED_GZ_SHA=$(sha256sum app/src/main/assets/oi_search.idx.gz.gz | cut -d' ' -f1)"
+
       - name: Build the signed ship APK
         run: gradle :app:assembleShip -Pzad.allowOversize=YES -x lintVitalAnalyzeRelease -x verifySigning -x verifyApkSigned --no-daemon --stacktrace
 
@@ -113,6 +126,19 @@ jobs:
           "$BT/apksigner" verify OUT/zad-ship.apk && echo "APK_SIGNATURE=OK" | tee -a OUT/certs.txt
           ls -l OUT/zad-ship.apk
           sha256sum OUT/zad-ship.apk | tee OUT/sha.txt
+
+      - name: Gate — فهرس البحث جوّه الـAPK بالاسم اللي الكود بيفتحه
+        # قاعدة ملزمة: أي بوابة بتقيس مخرَج التسليم (الـAPK) لازم تكون جوّه deliver.yml.
+        # gate_search_index_apk.py كانت موجودة في الريبو وفشلت على الـAPK المسلَّم (assets/oi_search.idx الخام)
+        # لأنها مكانتش في المسار اللي بيسلّم. 2026-12-13.
+        run: |
+          set -euo pipefail
+          unzip -l OUT/zad-ship.apk | grep -i oi_search || true
+          if unzip -l OUT/zad-ship.apk | grep -qE 'assets/oi_search[.]idx$'; then
+            echo "::error::assets/oi_search.idx الخام جوّه الـAPK — الكود بيفتح .gz (ZsiIndex.ASSET) والبصمة والختم على .gz"
+            exit 1
+          fi
+          python3 tools/gate_search_index_apk.py --apk OUT/zad-ship.apk
 
       - name: Attest build provenance (free for public repos)
         # الإثبات على الملف اللي اتبني هنا بالظبط: أي حد ينزّل الـAPK من الـRelease
