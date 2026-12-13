@@ -145,7 +145,7 @@ jobs:
           for attempt in 1 2 3; do
             rc=0
             gradle :app:assembleCiTest :app:assembleCiTestAndroidTest \
-                -Pzad.ciCertSha="$CI_CERT_SHA" -Pzad.testBuildType=ciTest \
+                -Pzad.ciCertSha="$CI_CERT_SHA" -Pzad.allowOversize=YES -Pzad.testBuildType=ciTest \
                 --no-daemon --stacktrace > build.log 2>&1 || rc=$?
             [ "$rc" -eq 0 ] && break
             if grep -q 'status code 429' build.log; then

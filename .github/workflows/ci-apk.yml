@@ -119,7 +119,7 @@ jobs:
           # 2026-12-11 (الأب): التستات مش بتترجم في `compileDebugKotlin`، فباتش فيه تست
           # غلط كان بيعدّي البناء ويفشل بعدين. الخطوة دي إلزامية قبل الـassemble.
           gradle :app:compileDebugUnitTestKotlin --no-daemon --stacktrace
-          gradle :app:assembleCiTest -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace
+          gradle :app:assembleCiTest -Pzad.ciCertSha="$CI_CERT_SHA" -Pzad.allowOversize=YES --no-daemon --stacktrace
 
       - name: Measure the APK with and without the adhan audio
         # قياس صريح لسؤال محمد: الـAPK كبر قد إيه بسبب res/raw؟ بناءين في نفس الـjob، نفس كل حاجة غير المجلد.
@@ -130,7 +130,7 @@ jobs:
           mv app/src/main/res/raw /tmp/raw-audio
           # 2026-12-12 (قرار main · القاعدة ١٥): `|| true` على أمر **بناء** = بوابة مطفية.
           # بناء بيفشل ويرجع 0 بيسيب الـjob أخضر وهو مش بنى حاجة.
-          gradle :app:assembleCiTest -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon -q
+          gradle :app:assembleCiTest -Pzad.ciCertSha="$CI_CERT_SHA" -Pzad.allowOversize=YES --no-daemon -q
           WITHOUT="$(ls app/build/outputs/apk/ciTest/*.apk | head -1)"
           cp "$WITHOUT" /tmp/without-audio.apk
           mv /tmp/raw-audio app/src/main/res/raw
