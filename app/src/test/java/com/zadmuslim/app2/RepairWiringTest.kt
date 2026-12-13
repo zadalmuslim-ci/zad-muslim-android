@@ -23,14 +23,29 @@ class RepairWiringTest {
         return f.readText()
     }
 
+    /**
+     * 2026-12-13 (أمر main: أي تست بيقيس نص لازم يثبت إنه بيفشل على عيب مزروع):
+     * الفحص اتطلع لدالة نقية عشان الكاناري يقيس **نفس** المنطق، مش نسخة تانية منه.
+     */
+    private fun callsBothEngines(s: String): Boolean =
+        s.contains("RepairPass.run(") && s.contains("Revive.run(") &&
+            s.contains("isCancelled =") && s.contains("cycles = RepairUi.ENHANCED_CYCLES")
+
     @Test fun theScreenCallsBothEnginesForReal() {
         val s = src("RepairScreen.kt")
-        assertTrue("الشاشة مش بتنده الإصلاح", s.contains("RepairPass.run("))
-        assertTrue("الشاشة مش بتنده الإنعاش", s.contains("Revive.run("))
-        // الإيقاف حقيقي: بيتسلّم للمحرك كـisCancelled، مش زرار شكله إيقاف.
-        assertTrue("الإيقاف مش موصول بالمحرك", s.contains("isCancelled ="))
-        // السقف بيتبعت صريح من الشاشة، مفيش افتراضي مخفي.
-        assertTrue("عدد الدورات مش مبعوت صريح", s.contains("cycles = RepairUi.ENHANCED_CYCLES"))
+        // الكاناري الأول: نص فيه محرّك واحد بس لازم يفشل بنفس الدالة.
+        assertTrue(
+            "الفحص أعمى — نص فيه RepairPass.run بلا Revive.run عدّى",
+            !callsBothEngines("RepairPass.run(cycles = 1)\n"),
+        )
+        assertTrue(
+            "الفحص أعمى — نص بلا isCancelled عدّى",
+            !callsBothEngines("RepairPass.run(x)\nRevive.run(y)\ncycles = RepairUi.ENHANCED_CYCLES\n"),
+        )
+        assertTrue(
+            "الشاشة مش بتنده الاتنين لبعض (RepairPass.run + Revive.run + isCancelled + cycles)",
+            callsBothEngines(s),
+        )
     }
 
     @Test fun theScreenIsRegisteredAndReachableFromSettings() {

@@ -773,7 +773,10 @@ object Startup {
      *  (the self-check screen runs it with SelfCheck.run(SELF_CHECK_CYCLES, ctx) = دورة واحدة); running it at every launch spent that cost on every
      *  user to produce a number nothing blocks on, and it competed with the content load for the same thread pool.
      *  A build that wants the old behaviour sets this back to true. */
-    var auto = false
+    /* 2026-12-13 (قرار main): اتفتح تاني، والتكلفة محدودة بالنسخة في MainActivity: الفحص بيشتغل
+       مرة واحدة بعد كل تحديث وبعد أول فريم. كان مقفول من 2026-12-11 لأنه كان بيشتغل كل إقلاع
+       بـ٣٠ دورة — والدورات بقت 1 (SELF_CHECK_CYCLES). */
+    var auto = true
 }
 
 /** The content count the app itself reports (filled once packs are open; the number is derived, never typed). */

@@ -87,28 +87,4 @@ class ScreenCoverageExtraTest {
         rule.onNodeWithTag("pdf_page").assertDoesNotExist()
     }
 
-    // ---------------------------------------------------------------- قارئ الكتاب
-
-    @Test fun bookScreenRendersVolumesSectionsAndReaderFromTheDataShape() {
-        // نفس شكل البيانات الحقيقي (DB.bidIdx= و DB.bid[N]=) — الفهرس والأجزاء مصدرها الأصل، مش نص مألَّف.
-        val idx = "DB.bidIdx=[{\"id\":1,\"name\":\"الجزء 1\",\"secs\":[\"باب أول\"]}]"
-        val vol = "DB.bid[1]=[[\"باب أول\",\"نص المتن\"]]"
-        BookPack.assetLoader = { path -> if (path == "v1") vol else null }
-        try {
-            rule.setContent {
-                BookScreen(idx, "bidIdx", { "v1" }, { "bid[1]" }, "book")
-            }
-            rule.waitForIdle()
-            rule.onNodeWithTag("book_vol_1").assertExists()
-            rule.onNodeWithTag("book_vol_1").performClick()
-            rule.waitForIdle()
-            rule.onNodeWithTag("book_sec_0").assertExists()
-            rule.onNodeWithTag("book_sec_0").performClick()
-            rule.waitForIdle()
-            rule.onNodeWithTag("book_title").assertExists()
-            rule.onAllNodesWithText("نص المتن", substring = true).fetchSemanticsNodes().isNotEmpty()
-        } finally {
-            BookPack.assetLoader = null
-        }
-    }
 }

@@ -249,7 +249,13 @@ internal fun loadAll(ctx: android.content.Context): Int {
     SelfHeal.step("store", Unit) { Store.init(ctx) }
     if (SelfHeal.step("derived-ensure", false) { OpLedger.tracked(ctx, "derived-ensure") { Derived.ensure(DataStore.dir) } }) { /* rebuilt, logged */ }
     val gen = ++StatusReport.generation; StatusReport.startup = null
-    if (Startup.auto) Thread {
+    /* 2026-12-13 (قرار main): الفحص الذاتي مرة واحدة بعد كل تحديث — مش كل إقلاع ومش ابدا — وبعد أول
+       فريم، مش في مسار الإقلاع. أول فتح بعد تحديث هو أول انطباع، ومش هيتقايض مقابل تشخيص.
+       النسخة اللي اتفحصت بتتخزن مشفرة، واللوج بيقول بالرقم ليه اشتغل أو ليه اتخطى (بوابة G212). */
+    val scVersion = BuildConfig.VERSION_NAME
+    val scSeen = Guard.safe("sc:seen", "") { CryptoStore.read("selfcheck.version")?.toString(Charsets.UTF_8) ?: "" }
+    val scDue = scSeen != scVersion
+    if (Startup.auto && scDue) android.view.Choreographer.getInstance().postFrameCallback { Thread {
         // 2026-12-11 (V115): الفحص الخفيف بيثق في الحجم ووقت التعديل من كاش موقّع، فملف تلف بنفس الحجم
         // ونفس الوقت بيعدّي. إعادة البصمة الكاملة غالية على البطارية، فبتتنفّذ بس لما العملية اللي فاتت
         // ما قفلتش نضيف (عطل أو مهمة اتقتلت في نصها) — وده الوقت اللي التلف ده بيحصل فيه. غير كده الفحص
@@ -264,7 +270,9 @@ internal fun loadAll(ctx: android.content.Context): Int {
         }
         /* DataStore.init already ran in loadAll: a second concurrent init re-read and re-wrote data.sums while the
          first one was still writing, which is how a half-written HMAC made every file look damaged (V56). */
-        val res = Guard.safe("startcheck", null) { SelfCheck.run(1, ctx) }; if (gen == StatusReport.generation) StatusReport.startup = res; res?.let { if (it.failed > 0) ErrLog.log("CHECK", "startup check found ${it.failed} problems: ${it.firstFailures}") } }.start()
+        val res = Guard.safe("startcheck", null) { SelfCheck.run(1, ctx) }; if (gen == StatusReport.generation) StatusReport.startup = res; res?.let { if (it.failed > 0) ErrLog.log("CHECK", "startup check found ${it.failed} problems: ${it.firstFailures}") }; ErrLog.log("CHECK", "selfcheck cycles=1 failed=" + (res?.failed ?: -1) + " checks=" + (res?.checks ?: -1) + " version=" + scVersion + " started=post-first-frame"); Guard.safe("sc:verw", Unit) { CryptoStore.writeWait("selfcheck.version", scVersion.toByteArray(Charsets.UTF_8)) } }.start() }
+    if (!Startup.auto) ErrLog.log("CHECK", "selfcheck cycles=0 skipped=auto-false version=" + scVersion)
+    else if (!scDue) ErrLog.log("CHECK", "selfcheck cycles=0 skipped=same-version version=" + scVersion)
     OpLedger.end(ctx, opLoad, bad >= 0)
     return bad
 }

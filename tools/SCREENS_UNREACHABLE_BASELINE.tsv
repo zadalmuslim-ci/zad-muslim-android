@@ -1,0 +1,3 @@
+# شاشات مبنية ومفيش مسار بيوصلها — خط الأساس. كل سطر بسبب مكتوب. أي شاشة جديدة مش موصولة = FAIL.
+# name	file	line	reason	date	owner
+BookScreen	Books.kt	254	الكتب بتتفتح بـContentScreen(id) (GenScreens.kt:64 · LegacyRoutes.kt:74)؛ BookScreen بيتندى من تست بس (ScreenCoverageExtraTest.kt:99)	2026-12-13	agent-01M9PZ2MN9J660D48B6P9MTMV6

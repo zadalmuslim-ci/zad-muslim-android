@@ -51,4 +51,17 @@ object AtomicIo {
 
     }
     fun writeText(target: File, text: String) = write(target, text.toByteArray(Charsets.UTF_8))
+
+    /**
+     * 2026-12-13: الإضافة لملف (سجل الإصلاح) — قراءة ثم كتابة ذرية. `File.appendText` كان بيكتب على
+     * القرص مباشرة: لو التطبيق اتقفل في نص السطر، الملف بيقفل على سطر مقطوع. الإضافة هنا بتمر على
+     * نفس المسار الذري (مؤقت + fsync + rename)، والملف القديم بيتقري كامل قبل الزيادة.
+     *
+     * الاسم `append` مش `appendText` عن قصد: قاعدة `AtomicIoTest.sourceHasNoDirectWrites` بتمنع
+     * الرمز `appendText` في أي ملف غير ده — والرمز هو اللي بيمنع النداء المباشر، مش الفكرة.
+     */
+    fun append(target: File, text: String) {
+        val old = if (target.isFile) runCatching { target.readBytes() }.getOrDefault(ByteArray(0)) else ByteArray(0)
+        write(target, old + text.toByteArray(Charsets.UTF_8))
+    }
 }

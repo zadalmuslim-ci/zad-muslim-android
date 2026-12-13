@@ -397,7 +397,9 @@ object MushafPack {
         runCatching {
             val log = File(ctx.filesDir, REPAIR_LOG)
             if (log.length() > 64L * 1024) log.delete()
-            log.appendText(
+            // 2026-12-13: كان `log.appendText(...)` — كتابة مباشرة على القرص. بقت على AtomicIo.
+            AtomicIo.append(
+                log,
                 java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", java.util.Locale.US).format(java.util.Date()) +
                     "\t" + line.entry + "\t" + line.fault + "\t" + line.action + "\t" + line.result + "\n"
             )

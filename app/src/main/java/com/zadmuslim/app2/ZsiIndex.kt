@@ -115,14 +115,14 @@ object ZsiIndex {
             }
             inflated = true
             if (assetStamp.isNotEmpty()) {
-                try { stamp.writeText(assetStamp) } catch (e: Throwable) {
+                try { AtomicIo.writeText(stamp, assetStamp) } catch (e: Throwable) {
                     ErrLog.log("zsi", "كتابة بصمة الفهرس فشلت: " + e.javaClass.simpleName)
                 }
             }
             try {
                 val h = shaOf(out)
                 if (h == null) { ErrLog.log("zsi", "مفيش بصمة للمفكوك — مش هيتقبل في الفتح الجاي") }
-                else shaFile.writeText(h)
+                else AtomicIo.writeText(shaFile, h)
             } catch (e: Throwable) {
                 ErrLog.log("zsi", "كتابة بصمة المفكوك فشلت: " + e.javaClass.simpleName)
             }

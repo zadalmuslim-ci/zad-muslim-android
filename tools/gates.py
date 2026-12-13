@@ -10440,3 +10440,31 @@ if __name__ == "__main__":
         elif _a.startswith("--skip="):
             _skip = {x.strip() for x in _a.split("=", 1)[1].split(",") if x.strip()}
     sys.exit(run(_args[0], _skip))
+
+# ---------------------------------------------------------------- G225: الفحص الذاتي اشتغل فعلًا
+# 2026-12-13: البند كان مكتوب «٣٠ دورة عند كل إقلاع»، والقياس على 3b553a5: صفر دورة
+# (Guard.kt auto=false) و604 حساب صفحة لكل ضغطة (Guard.kt:695). الرقم اللي مفيش عدّاد بيثبته =
+# رقم مكتوب بالإيد، فالبوابة دي بتقرا عدّاد اللوج مش الكود. وبعد ما الفحص بقى يشتغل مرة واحدة
+# لكل نسخة وبعد أول فريم، البوابة بتشترط كمان started=post-first-frame (خارج المسار الحرج).
+def _g225(root):
+    import importlib.util
+    here = os.path.dirname(os.path.abspath(__file__))
+    spec = importlib.util.spec_from_file_location('gate_selfcheck_ran', os.path.join(here, 'gate_selfcheck_ran.py'))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.check(os.path.join(root, 'RESULTS', 'startup.log'))
+
+GATES.append(("G225", "الفحص الذاتي: عدّاد في لوج الإقلاع يثبت إنه اشتغل بعد أول فريم", _g225))
+
+# ---------------------------------------------------------------- G226: شاشة مبنية ومفيش مسار بيوصلها
+# 2026-12-13: القياس على مستوى الرمز مش الملف. `PrayerWeekScreen` طلعت موصولة (Screens.kt:109)،
+# و`LicensesScreen` و`BookScreen` لأ. خط الأساس بأسباب مكتوبة، وأي شاشة جديدة بلا مسار = FAIL.
+def _g226(root):
+    import importlib.util
+    here = os.path.dirname(os.path.abspath(__file__))
+    spec = importlib.util.spec_from_file_location('gate_screens_unreachable', os.path.join(here, 'gate_screens_unreachable.py'))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.check(root)
+
+GATES.append(("G226", "شاشة مبنية ومفيش طريق بيوصلها — خط أساس وأي زيادة تفشل", _g226))

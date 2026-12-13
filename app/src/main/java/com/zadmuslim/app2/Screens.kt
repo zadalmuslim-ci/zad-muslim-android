@@ -370,6 +370,9 @@ object Registry {
             // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
             ScreenDef("adabmufrad", "الأدب المفرد", { Oi.load(Assets.oi)?.book("admuf")?.name ?: "" }) { OiBookHost("admuf", "الأدب المفرد", "adb") },
             ScreenDef("licenses", "التراخيص", { "${ar(Licences.rows(Assets.oi).size)} كتابًا" }) { ZadGlassPage { LicencesScreen() } },
+            // 2026-12-13 (قرار main): شاشة رخص **الاعتماديات** كانت مبنية ومش موصولة (G226).
+            // التبعية aboutlibraries-compose-m3 معلنة، ورخص Apache-2.0 بتطلب نسبة العمل ⇒ الشاشة تتوصل، متتشالش.
+            ScreenDef("libLicenses", "رخص المكتبات", { "المكتبات مفتوحة المصدر وتراخيصها" }) { ZadGlassPage { LicensesScreen() } },
             ScreenDef("guide", "دليل الاستخدام", { need("قسم", Guide.sections(Assets.guide).size) }) { ZadGlassPage { GuideScreen(onOpen = { Nav.go(it, 1) }) } },
             ScreenDef("emergencyCorner", "ركن الطوارئ", { need("رقم", EmergencyCorner.count()) }) { ZadGlassPage { EmergencyCornerScreen() } },
             ScreenDef("themes22", "السمات", { need("سمة", Themes41.all().size) }) { ZadGlassPage { Themes22Screen() } },

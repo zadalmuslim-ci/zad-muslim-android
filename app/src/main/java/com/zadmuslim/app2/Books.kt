@@ -249,62 +249,6 @@ private sealed class BookView {
     class Reader(val v: BookVolume, val s: BookSection) : BookView()
 }
 
-/** Template for a book: volumes -> sections -> text. Data is typed and checked; a missing pack file shows one plain line. */
-@Composable
-fun BookScreen(idxJs: String, idxName: String, volPath: (Int) -> String, volName: (Int) -> String, tag: String) {
-    val d = ZadIdentity.current
-    val p = zadPalette(d)
-
-    val vols = remember { Books.volumes(idxJs, idxName) }
-    var view by remember { mutableStateOf<BookView>(BookView.Volumes) }
-    if (vols == null) { Text("تعذّر قراءة فهرس الكتاب", Modifier.testTag("${tag}_bad")); return }
-    fun load(v: BookVolume): List<BookSection>? = Books.sections(BookPack.volumeJs(volPath(v.id)) ?: "", volName(v.id))
-    when (val cur = view) {
-        is BookView.Volumes -> ZadListState(
-            count = vols.size,
-            modifier = Modifier.fillMaxSize(),
-            emptyTitle = "مفيش أجزاء في هذا الكتاب",
-            emptyBody = "ملف بيانات الجزء مش موجود — استورد حزمة المحتوى",
-            emptyAction = { Nav.go("corpusImport", 1) },
-            emptyActionLabel = "استورد حزمة المحتوى",
-        ) {
-        LazyColumn(Modifier.fillMaxSize()) {
-            items(vols.size, key = { vols[it].id }) { i ->
-                val v = vols[i]
-                ZadListRow(d, p, v.name, "${v.secs.size}", tag = "${tag}_vol_${v.id}",
-                    onClick = { view = BookView.Sections(v, load(v)) }, showDivider = i != vols.size - 1)
-            }
-        }
-        }
-        is BookView.Sections -> Column(Modifier.fillMaxSize()) {
-            ZadTextButton({ view = BookView.Volumes }, Modifier.testTag("${tag}_back")) { Text("الأجزاء") }
-            // 2026-12-13: الأقسام الفاضية بتتشال من القايمة (مش من الملف) — قسم بلا متن بيفتح قارئ فاضي.
-            // 2026-12-13: الضم الأول (عنوان في قسم ومتنه في اللي بعده) وبعدين فلترة visibleSections،
-            // عشان الإخفاء ما يبقاش بيلغي الضم. بعد الضم مفيش قسم فاضي إلا اللي في آخر الجزء.
-            val secs = cur.secs?.let { Books.visibleSections(Books.joinHeadings(it)) }
-            if (secs == null) Text("ملف بيانات هذا الجزء غير متاح الآن", Modifier.testTag("${tag}_missing"))
-            else LazyColumn {
-                items(secs.size, key = { it }) { i -> ZadListRow(d, p, secs[i].label, tag = "${tag}_sec_$i",
-                    onClick = { view = BookView.Reader(cur.v, secs[i]) }, showDivider = i != secs.size - 1) }
-            }
-        }
-        is BookView.Reader -> Column(Modifier.fillMaxSize()) {
-            ZadTextButton({ view = BookView.Sections(cur.v, load(cur.v)) }, Modifier.testTag("${tag}_back2")) { Text("الفصول") }
-            // G107: قسم بلا علامة عنوان مبيطبعش عنوان فاضي فوق متنه.
-            if (cur.s.shownTitle.isNotBlank()) Text(cur.s.shownTitle, style = ZadStyle(ZadIdentity.Role.TITLE, d), modifier = Modifier.testTag("${tag}_title"))
-            val paras = cur.s.text.split("\n")
-            // فهرس الجزء: خريطة الكتاب بتتقاس بأطوال أبوابه الحقيقية، والدوس على باب بيفتحه.
-            val chapterSecs = remember(cur.v) { load(cur.v) }
-            // Item 19: six display modes over the same paragraphs، وعليها أدوات القارئ العشرة.
-            BookReaderSurface(paras, bookKey = tag + ":" + cur.v.id + ":" + cur.s.label,
-                source = if (cur.s.shownTitle.isBlank()) cur.v.name else cur.v.name + " · " + cur.s.shownTitle,
-                chapters = chapterSecs?.map { it.label to it.text.length } ?: emptyList(),
-                chapterAt = chapterSecs?.indexOfFirst { it.label == cur.s.label && it.text == cur.s.text } ?: -1,
-                onChapter = { i -> chapterSecs?.getOrNull(i)?.let { s -> view = BookView.Reader(cur.v, s) } },
-                tag = tag)
-        }
-    }
-}
 
 /** Index files carried as byte-identical assets (loaded off the main thread with the other data). */
 object Assets { @Volatile var asd: String = ""; @Volatile var bz: String = ""; @Volatile var bzd: String = ""; @Volatile var bzj: String = ""; @Volatile var bzn: String = ""; @Volatile var oi: String = ""; @Volatile var hijri: String = ""; @Volatile var events: String = ""; @Volatile var holidays: String = ""; @Volatile var guide: String = ""; @Volatile var kmap: String = ""; @Volatile var places: String = ""; @Volatile var stories: String = ""; @Volatile var placeContent: String = ""; @Volatile var feelings: String = ""; @Volatile var placeHist: String = ""

@@ -155,7 +155,8 @@ object PerfJank {
      */
     fun writeReport(file: File) {
         val header = "screen\tframes\tjank_pct\tover_32ms\tp50_ms\tp90_ms\tp99_ms\tmax_ms\n"
-        file.writeText(header + rows().joinToString("\n") + "\n")
+        // 2026-12-13: كان `file.writeText(...)` — تقرير مقطوع لو العملية اتقتلت في النص. بقى ذري.
+        AtomicIo.writeText(file, header + rows().joinToString("\n") + "\n")
     }
 
     private fun fmt(v: Double): String = String.format(java.util.Locale.US, "%.2f", v)
