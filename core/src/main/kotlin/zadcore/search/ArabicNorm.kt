@@ -149,14 +149,69 @@ object ArabicNorm {
     private fun at(cs: CharSequence, i: Int, c: Char): Boolean = i < cs.length && cs[i] == c
 
     /**
-     * مفاتيح الاستعلام لكلمة: الشكل المجرّد ومعه الشكل المعرَّف — الاتنين بيتدوّروا، فالمستخدم مش لازم
-     * يعرف إذا كان الكتاب كتب «مسجد» ولا «المسجد».
+     * مفاتيح الاستعلام لكلمة: الشكل المجرّد، الشكل المعرَّف، **وكل شكل تاني للكلمة اتكتب في المصدر**
+     * ([ArabicVariants]) — فالمستخدم مش لازم يعرف إذا كان الكتاب كتب «مسجد» ولا «المسجد»، ولا «هذا»
+     * ولا «هاذا». التوسيع ده **في الاستعلام بس**: الفهرس زي ما هو، فمفيش إعادة بناء ولا تغيير حرف.
      */
     fun keys(normalizedTerm: String): List<String> {
-        val k = key(normalizedTerm)
-        val core = if (k.startsWith("#")) k.substring(1) else k
-        if (core.isEmpty()) return listOf(k)
-        return listOf(core, "#" + core)
+        if (normalizedTerm.isEmpty()) return emptyList()
+        val skip = prefixSkip(normalizedTerm)
+        val core = if (skip > 0) normalizedTerm.substring(skip) else normalizedTerm
+        if (core.isEmpty()) return listOf(normalizedTerm)
+        val out = ArrayList<String>(8)
+        addKey(out, core)
+        for (sp in spellings(normalizedTerm)) {
+            addRaw(out, sp)
+            val s = prefixSkip(sp)
+            if (s > 0) {
+                addRaw(out, "#" + sp.substring(s))
+                addKey(out, sp.substring(s))
+            } else {
+                addKey(out, sp)
+            }
+        }
+        return out
+    }
+
+    /** بيضيف المفتاح المجرّد ومعه المعرَّف، مرة واحدة لكل شكل. */
+    private fun addKey(out: MutableList<String>, core: String) {
+        addRaw(out, core)
+        if (core.isNotEmpty()) addRaw(out, "#" + core)
+    }
+
+    private fun addRaw(out: MutableList<String>, key: String) {
+        if (key.isNotEmpty() && key !in out) out.add(key)
+    }
+
+    /**
+     * أشكال [tok] البديلة: الكلمة نفسها في [ArabicVariants.WORD_ALTS]، وأي شكل بيبدأ/بينتهي بكلمة
+     * من الجدول، وأي زوج في [ArabicVariants.SUBST] موجود جوّها — في الاتجاهين.
+     */
+    private fun spellings(tok: String): List<String> {
+        val out = ArrayList<String>(4)
+        ArabicVariants.WORD_ALTS[tok]?.let { out.addAll(it) }
+        for (w in ArabicVariants.WORD_ALTS.keys) {
+            if (tok.length > w.length) {
+                if (tok.endsWith(w)) {
+                    val head = tok.substring(0, tok.length - w.length)
+                    for (v in ArabicVariants.WORD_ALTS.getValue(w)) if (head + v !in out) out.add(head + v)
+                } else if (tok.startsWith(w)) {
+                    val tail = tok.substring(w.length)
+                    for (v in ArabicVariants.WORD_ALTS.getValue(w)) if (v + tail !in out) out.add(v + tail)
+                }
+            }
+        }
+        for (p in ArabicVariants.SUBST) {
+            if (tok.contains(p[0])) {
+                val alt = tok.replace(p[0], p[1])
+                if (alt != tok && alt !in out) out.add(alt)
+            }
+            if (tok.contains(p[1])) {
+                val alt = tok.replace(p[1], p[0])
+                if (alt != tok && alt !in out) out.add(alt)
+            }
+        }
+        return out
     }
 
     /** عدد الكلمات في نص مطبَّع (اللي الفهرس بيحسبه لطول الفقرة في BM25). */

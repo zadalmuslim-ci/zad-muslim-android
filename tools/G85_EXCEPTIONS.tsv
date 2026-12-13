@@ -8,3 +8,13 @@ core/src/main/kotlin/zadcore/SearchEngine.kt	68	اذا	كلمة تطبيع بح�
 core/src/main/kotlin/zadcore/SearchEngine.kt	69	اين	كلمة تطبيع بحث جوّه قايمة STOP — الهمزات مشالة بالتصميم	zadalmuslim-ci	2026-12-12
 core/src/main/kotlin/zadcore/SearchEngine.kt	79	اين	كلمة تطبيع بحث جوّه قايمة STOP — الهمزات مشالة بالتصميم	zadalmuslim-ci	2026-12-12
 app/src/main/java/com/zadmuslim/app2/QuranQuoteDisplay.kt	512	اين	قايمة أدوات نفي/استفهام مطبَّعة (أ→ا · ى→ي) لمطابقة نص الآية — بيانات مطابقة، مش نص ظاهر	zadalmuslim-ci	2026-12-13
+core/src/main/kotlin/zadcore/search/ArabicVariants.kt	26	هاذا	جدول أشكال البحث: الشكل غير القياسي هو الموضوع نفسه — مفيش نص عرض هنا ومفيش تعديل	zadalmuslim-ci	2026-12-13
+core/src/main/kotlin/zadcore/search/ArabicVariants.kt	27	هاذه	جدول أشكال البحث: الشكل غير القياسي هو الموضوع نفسه — مفيش نص عرض هنا ومفيش تعديل	zadalmuslim-ci	2026-12-13
+core/src/main/kotlin/zadcore/search/ArabicVariants.kt	28	هاذين	جدول أشكال البحث: الشكل غير القياسي هو الموضوع نفسه — مفيش نص عرض هنا ومفيش تعديل	zadalmuslim-ci	2026-12-13
+core/src/main/kotlin/zadcore/search/ArabicVariants.kt	29	ذالك	جدول أشكال البحث: الشكل غير القياسي هو الموضوع نفسه — مفيش نص عرض هنا ومفيش تعديل	zadalmuslim-ci	2026-12-13
+core/src/main/kotlin/zadcore/search/ArabicVariants.kt	30	لاكن	جدول أشكال البحث: الشكل غير القياسي هو الموضوع نفسه — مفيش نص عرض هنا ومفيش تعديل	zadalmuslim-ci	2026-12-13
+core/src/main/kotlin/zadcore/search/ArabicVariants.kt	48	هاذا	جدول أشكال البحث: الشكل غير القياسي هو الموضوع نفسه — مفيش نص عرض هنا ومفيش تعديل	zadalmuslim-ci	2026-12-13
+core/src/main/kotlin/zadcore/search/ArabicVariants.kt	49	هاذه	جدول أشكال البحث: الشكل غير القياسي هو الموضوع نفسه — مفيش نص عرض هنا ومفيش تعديل	zadalmuslim-ci	2026-12-13
+core/src/main/kotlin/zadcore/search/ArabicVariants.kt	50	هاذين	جدول أشكال البحث: الشكل غير القياسي هو الموضوع نفسه — مفيش نص عرض هنا ومفيش تعديل	zadalmuslim-ci	2026-12-13
+core/src/main/kotlin/zadcore/search/ArabicVariants.kt	51	ذالك	جدول أشكال البحث: الشكل غير القياسي هو الموضوع نفسه — مفيش نص عرض هنا ومفيش تعديل	zadalmuslim-ci	2026-12-13
+core/src/main/kotlin/zadcore/search/ArabicVariants.kt	52	لاكن	جدول أشكال البحث: الشكل غير القياسي هو الموضوع نفسه — مفيش نص عرض هنا ومفيش تعديل	zadalmuslim-ci	2026-12-13
