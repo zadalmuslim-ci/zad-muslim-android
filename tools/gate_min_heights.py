@@ -179,7 +179,8 @@ def check(root):
     tokens, space = _consts(root)
     files = _kt_files(root)
     if not files:
-        return None, "مفيش ملفات .kt — مفيش حاجة تتقاس (N/A مش PASS)"
+        # 2026-12-13: N/A مش نجاح — غياب المدخل = MISSING = FAIL.
+        return False, "MISSING: مفيش ملفات .kt — مفيش حاجة تتقاس"
     exc, exc_bad = _exceptions(root)
     measured, low, unmeasured, exempt, containers = [], [], [], [], []
     wrapped_ok = []
@@ -221,7 +222,8 @@ def check(root):
     total = len(measured) + len(low) + len(unmeasured) + len(exempt) + len(containers)
     if total == 0:
         # صفر موضع = مفيش حاجة تتقاس. N/A صريح، مش PASS — نفس قاعدة G99/G83.
-        return None, "صفر موضع heightIn(min=…) في الشجرة — مفيش حاجة تتقاس (N/A مش PASS)"
+        # 2026-12-13: N/A مش نجاح — غياب المدخل = MISSING = FAIL.
+        return False, "MISSING: صفر موضع heightIn(min=…) في الشجرة — مفيش حاجة تتقاس"
     head = ("مواضع=%d · مقيس=%d · تحت_الأرضية=%d · غير_مقيس(تفاعلي)=%d · استثناء=%d · حاوية=%d"
             % (total, len(measured), len(low), len(unmeasured), len(exempt), len(containers)))
     stale = [("%s · %s" % k) for k in exc if k not in used_exc]

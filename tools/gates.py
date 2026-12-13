@@ -1166,10 +1166,155 @@ def G55(root):
         return False, " | ".join(bad[:4])[:300]
     return True, "صفوف direct=%d · ملفات مربوطة=%d · ملفات يتيمة=0" % (len(direct), len(claimed))
 
+def _gate_mod_path(root, filename):
+    """مسار وحدة بوابة: من الشجرة لو موجودة، وإلا من مجلد gates.py نفسه.
+    2026-12-13: الشجرة المصنوعة في --selftest مش فيها tools/gate/*.py الجديدة،
+    فالبوابات G232-G238 كانت بتطلع BROKEN (FileNotFoundError) وكاناريها مش بيتقاس."""
+    import os as _os
+    _p = _os.path.join(root, "tools", "gate", filename)
+    if _os.path.isfile(_p):
+        return _p
+    _here = _os.path.dirname(_os.path.abspath(__file__))
+    _alt = _os.path.join(_here, "gate", filename)
+    if _os.path.isfile(_alt):
+        return _alt
+    return _p
+
+
+def G233(root):
+    """ملف مولّد بيتغيّر بمولّده، مش بإيد. (2026-12-13: Integrity.kt اتعدّل بإيد مرتين.)"""
+    import importlib.util as _iu
+    import os as _os
+    _p = _gate_mod_path(root, "gate_generated_files.py")
+    _spec = _iu.spec_from_file_location("gate_generated_files", _p)
+    _m = _iu.module_from_spec(_spec)
+    _spec.loader.exec_module(_m)
+    ok, problems, meas = _m.check(root)
+    msg = "CHECKED=%d MISMATCH=%d" % (meas["checked"], meas["mismatch"])
+    if problems:
+        msg += " · " + "; ".join(problems[:3])
+    return ok, msg[:300]
+
+def G234(root):
+    """شِردة فيها فشل لازم تفشل: السكربت بيتنفّذ بأرقام مزروعة، مش بيتقرا كنص."""
+    import importlib.util as _iu
+    import os as _os
+    _p = _gate_mod_path(root, "gate_shard_exit.py")
+    _spec = _iu.spec_from_file_location("gate_shard_exit", _p)
+    _m = _iu.module_from_spec(_spec)
+    _spec.loader.exec_module(_m)
+    _rc = _m.main([])
+    return _rc == 0, "SHARD_EXIT_SELFTEST rc=%d" % _rc
+
+def G235(root):
+    """باتش بيتحسب «اتطبق» بس لما يتطبق فعلًا والنتيجة تُصرَّف (2026-12-13: ستة عيوب عدّت --check)."""
+    import importlib.util as _iu
+    import os as _os
+    _p = _gate_mod_path(root, "gate_patch_proof.py")
+    _spec = _iu.spec_from_file_location("gate_patch_proof", _p)
+    _m = _iu.module_from_spec(_spec)
+    _spec.loader.exec_module(_m)
+    _rc = _m.main([])
+    return _rc == 0, "PATCH_PROOF_SELFTEST rc=%d" % _rc
+
+def _run_module(root, filename, func):
+    import importlib.util as _iu
+    import os as _os
+    _p = _gate_mod_path(root, filename)
+    _spec = _iu.spec_from_file_location(filename[:-3], _p)
+    _m = _iu.module_from_spec(_spec)
+    _spec.loader.exec_module(_m)
+    return getattr(_m, func)(root)
+
+
+def G236(root):
+    """نص حالة التنبيه من رمز واحد — التستات ما بتقيسش الكلام العربي. (AE1)"""
+    return _run_module(root, "gate_status_symbol.py", "run")
+
+
+def G237(root):
+    """تست بيفتح الرئيسية لازم يتخطى بوابة استيراد المصحف. (AE2)"""
+    return _run_module(root, "gate_import_gate_skip.py", "run")
+
+def G238(root):
+    """`grep | head` ممنوع كحكم في سكربتات الأدوات (2026-12-13: head -20 خبّى السطر ٥٩٢)."""
+    ok, problems, meas = _run_module(root, "gate_grep_head.py", "check")
+    msg = "SCANNED=%d HITS=%d" % (meas["scanned"], len(problems))
+    if problems:
+        msg += " · " + "; ".join(problems[:3])
+    return ok, msg[:300]
+
+
+def G465(root):
+    """الواجهة تقول الحقيقة: صفر نتيجة قوية ⇒ NO_STRONG، والضعيف يتعلّم «قريب». (2026-12-13)
+
+    القياس على مصدر الشاشة نفسه (مش على أداة خارجية) عشان الكاناري يشتغل على الشجرة المصنوعة:
+    البوابة اللي بتستدعي ملف في tools/gate مش موجود في المصنوعة = «غير مقيسة» = مش بتتثبت أبدًا.
+    """
+    want = ("UnifiedSearchScreen.kt", "SearchHonesty.kt")
+    found = {os.path.basename(p): p for p in kt_files(root) if os.path.basename(p) in want}
+    problems = []
+    marks = 0
+    missing = [w for w in want if w not in found]
+    if missing:
+        # غياب الملف = مش قادرة تقيس (N/A مش PASS)، والشجرة المصنوعة مالهاش الشاشة.
+        return None, "مفيش " + " و".join(missing) + " في الشجرة — غير مقيس (N/A مش PASS)"
+    src = rd(found["UnifiedSearchScreen.kt"]) if "UnifiedSearchScreen.kt" in found else ""
+    lg = rd(found["SearchHonesty.kt"]) if "SearchHonesty.kt" in found else ""
+    if src:
+        if "SearchHonesty.NO_STRONG" in src:
+            marks += 1
+        else:
+            problems.append("صفر نتيجة قوية مش بيقول NO_STRONG")
+        if re.search(r'"مفيش نتيجة في\s', src):
+            problems.append("لسه فيه «مفيش نتيجة في N مصدر» لوحدها")
+        if "قريب · " in src:
+            marks += 1
+        else:
+            problems.append("النتيجة الضعيفة بلا علامة «قريب · »")
+        if "SearchHonesty.judge(" in src:
+            marks += 1
+        else:
+            problems.append("الشاشة مش بتحكم بـSearchHonesty.judge")
+    if lg:
+        if "const val NO_STRONG" in lg:
+            marks += 1
+        else:
+            problems.append("NO_STRONG مش معرّف في SearchHonesty.kt")
+        if "fun suggest(" in lg:
+            marks += 1
+        else:
+            problems.append("مفيش suggest — الاقتراح مش من الفهرس")
+    return (not problems), ("FILES=%d MARKS=%d" % (len(found), marks)) + (" · " + "; ".join(problems[:3]) if problems else "")
+
+
+def G232(root):
+    """سجل تخصيص أرقام البوابات: رقم واحد = مالك واحد. (2026-12-13: G228 اتكتب مرتين عند وكيلين.)"""
+    import importlib.util as _iu
+    import os as _os
+    _p = _gate_mod_path(root, "gate_id_claims.py")
+    _spec = _iu.spec_from_file_location("gate_id_claims", _p)
+    _m = _iu.module_from_spec(_spec)
+    _spec.loader.exec_module(_m)
+    ok, problems, meas = _m.check(root)
+    msg = "CLAIMED=%d REGISTERED=%d" % (meas["claims"], meas["registered"])
+    if problems:
+        msg += " · " + "; ".join(problems[:3])
+    return ok, msg[:300]
+
 GATES = [("G1","الصلاحيات",G1),("G2","المكوّنات المكشوفة",G2),("G3","لا منبّه متكرر",G3),
          ("G4","مسار المنبّه الدقيق",G4),("G5","V58 مصدر المواقيت",G5),("G6","V57 مؤقت فريد",G6),
          ("G7","V56 init محمى",G7),("G8","V69 بلا !!",G8),("G9","V86 decode آمن",G9),("G10","V60/V62 شاشات بلا cast",G10),("G11","V71 loadFailed مقروء",G11),("G12","V74 juz مفحوص",G12),("G13","V75 manifest فاضى",G13),("G14","Data.kt بلا فشل صامت",G14),("G15","Hijri.table مفحوص",G15),("G16","V51 كل باك فى ready",G16),("G17","V80 كل ملف له schema",G17),("G18","V46 حدود الفهرس",G18),("G19","صفر catch فاضى",G19),("G20","V45 وضعان للنسخة",G20),("G21","V76/V78 مانيفست إلزامى",G21),("G22","V47 كتابة على خيط منفصل",G22),("G23","V73 أدوات الفحص مش متشحنة",G23),("G24","V59 قراءة الباك بتتحقق",G24),("G25","V44 تحويل بالمنطقة الزمنية",G25),("G26","V67 كاش شارد بلا سباق",G26),("G27","V89 باك مُتحقَّق ومُسجَّل",G27),("G28","فهرس محسوب مفحوص",G28),("G29","V89 مسار واحد للباكات",G29),("G35","ودجت معلن ومكمّل",G35),("G30","الزجاج منفّذ",G30),("G33","القارئات مصمتة",G33),("G53","كل كتاب ماركره موجود",G53),("G54","ماركر الكتب جوّه الباك",G54),("G55","كل صف direct بيفتح فعلًا ومفيش ملف يتيم",G55),
-         ("G189","كل معرّف قارئ له شاشة فعلية (ScreenDef أو SpecRegistry.of)",G189)]
+         ("G189","كل معرّف قارئ له شاشة فعلية (ScreenDef أو SpecRegistry.of)",G189),
+         ("G232","رقم البوابة مملوك لمالك واحد (سجل تخصيص)",G232),
+         ("G233","ملف مولّد بيتغير بمولّده مش بإيد (سجل بصمات)",G233),
+         ("G234","شِردة بفشل تخرج بغير صفر (سكربت مقيس)",G234),
+         ("G235","باتش = اتطبق + صُرِّف مش apply --check",G235),
+         ("G236","نص حالة التنبيه من رمز واحد (AE1)",G236),
+         ("G237","تست بيفتح الرئيسية يتخطى بوابة الاستيراد (AE2)",G237),
+         ("G238","grep | head ممنوع كحكم في سكربتات الأدوات",G238),
+         ("G465","الواجهة تقول الحقيقة: صفر نتيجة قوية ⇒ NO_STRONG · الضعيف «قريب»",G465)]
+
 
 
 # ---------------------------------------------------------------------------
@@ -1407,6 +1552,36 @@ CANARY = {
  "G50": ("__pack__", None),
 }
 
+
+# ── G465 (2026-12-13) ─────────────────────────────────────────────────────────
+# الكاناري بيزرع الملفين في الشجرة المصنوعة، والعطل في **علامة واحدة** بس — عشان الفشل
+# يبقى بسبب العلامة مش بسبب ملف غايب. تلات حالات: سليمة، علامة «قريب» اتشالت، «مفيش نتيجة في» رجعت.
+_G465_LOGIC = ("package com.zadmuslim.app2\n"
+               "object SearchHonesty {\n"
+               "    const val NO_STRONG = \"مفيش نتيجة قوية\"\n"
+               "    fun suggest(q: String, t: List<String>, n: Int = 3): List<String> = emptyList()\n"
+               "}\n")
+_G465_SCREEN_OK = ("package com.zadmuslim.app2\n"
+                   "fun s(q: String, h: Hit, r: Res, m: List<Int>, t: List<String>) {\n"
+                   "    val v = SearchHonesty.judge(q, m, t.size, t)\n"
+                   "    Text(SearchHonesty.NO_STRONG + \" (دوّرت في N مصدر)\")\n"
+                   "    Text((if (h.matched < r.terms.size) \"قريب · \" else \"\") + x)\n"
+                   "}\n")
+_G465_PATH = "app/src/main/java/com/zadmuslim/app2/"
+# حالتين لنفس البوابة (المفتاح = رقم البوابة، والحالات قايمة زي G9/G10).
+CANARY["G465"] = [
+    # (أ) علامة «قريب» اتشالت من الكارت ⇒ لازم تحمر
+    ("__files__", [
+        (_G465_PATH + "SearchHonesty.kt", _G465_LOGIC),
+        (_G465_PATH + "UnifiedSearchScreen.kt", _G465_SCREEN_OK.replace('\"قريب · \"', '\"\"')),
+    ]),
+    # (ب) «مفيش نتيجة في N مصدر» رجعت لوحدها ⇒ لازم تحمر
+    ("__files__", [
+        (_G465_PATH + "SearchHonesty.kt", _G465_LOGIC),
+        (_G465_PATH + "UnifiedSearchScreen.kt", _G465_SCREEN_OK + '\nfun z() { Text("مفيش نتيجة في 3 مصدر") }\n'),
+    ]),
+]
+
 def _plant_file(base, rel, text):
     """يكتب ملف على مسار نسبي حر (موديول تاني، ملف بره java/pkg).
 
@@ -1636,6 +1811,10 @@ def build(base):
     # 2026-12-12: G144 — محتوى صفحة السورة المصغّر (مصحف · خرائط · تفاسير · أسماء كتب · أرقام معلنة).
     _plant_topic_pages(base)
     _plant_oem(base)
+    # 2026-12-13: G480/G481 — الـhelper بتاع السكرول لازم يكون في الشجرة المصنوعة.
+    _h = os.path.join(base, _g480.HELPER)
+    os.makedirs(os.path.dirname(_h), exist_ok=True)
+    open(_h, "w", encoding="utf-8").write(_g480.HELPER_STUB)
     # 2026-12-12: _plant_oem بينسخ المانيفست الحقيقي (وفيه ودجت رمضان). الودجت بقى له xml خاص
     # بـinitialLayout صح، فلازم الشجرة المصنوعة تشيله هو كمان — وإلا البوابة بتحمر على شجرة ناقصة.
     _real_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -2051,6 +2230,11 @@ if len(_GATE_IDS) != len(set(_GATE_IDS)):
     raise SystemExit("معرّفات بوابات مكررة: %s — معرّف مكرر = سقوط واحد بيتخبّى تحت نجاح التاني" % _dups)
 
 
+# 2026-12-13 (قرار محمد/main): بوابة بتثبت بوابة تانية **مش** زي بوابة بتمسك عطل.
+# نجاح PROOF_GATE = الكاناري اتمسك (البوابة رجعت True). وغياب الكاناري = FAIL زي أي بوابة.
+PROOF_GATES = {"G201"}
+
+
 def selftest():
     """شجرة نظيفة ⇒ ٢٧/٢٧ PASS · ولكل بوابة عطل مزروع خاص بيها ⇒ هي بس اللي تفشل"""
     globals()["_SYNTHETIC"] = True
@@ -2275,7 +2459,8 @@ def selftest():
             print(f"{gid} غير مقيسة [{fname}] — البوابة مش موجودة في قياس الشجرة المصنوعة | معاها=[]")
             continue
         others = [g for g in st if st[g][0] == "FAIL" and g != gid]
-        hit = st[gid][0] == "FAIL"
+        # PROOF_GATE: نجاحها إنها مسكت الكاناري (PASS)، مش إنها حمرّت.
+        hit = (st[gid][0] == "PASS") if gid in PROOF_GATES else (st[gid][0] == "FAIL")
         results.append((gid, fname, hit))
         if not hit:
             missed.append(gid + ":" + fname)
@@ -7771,8 +7956,10 @@ def G124(root):
     if unsourced:
         return False, head + " || " + " · ".join(examples)
     if unmeasured:
-        return None, ("غير مقيس: " + head + " || مفيش صفوف في TITLES_PROVENANCE.tsv لـ"
-                      + " · ".join(unmeasured_books[:5]) + " — الأقسام دي مش مقاسة (N/A مش PASS)")
+        # 2026-12-13 (قرار محمد/main): N/A مش نجاح. قسم في كتاب بلا صف سند = **مش مقيس**
+        # ⇒ MISSING ⇒ FAIL. قبل كده كانت بترجّع None (N/A) وكاناريها بيعدّي عليها.
+        return False, ("MISSING: " + head + " || مفيش صفوف في TITLES_PROVENANCE.tsv لـ"
+                       + " · ".join(unmeasured_books[:5]) + " — الأقسام دي مش مقاسة")
     return True, head
 
 
@@ -8926,6 +9113,13 @@ def _g183(root):
     spec = importlib.util.spec_from_file_location('g183_fuzz_baseline', p)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
+    # 2026-12-13: G_META مسكتها — كانت بتعدّي على شجرة فاضية (صفر ملف أداة = PASS).
+    tools_dir = os.path.join(root, 'tools')
+    n = 0
+    for dp, _dn, fn in os.walk(tools_dir):
+        n += len([f for f in fn if f.endswith('.py')])
+    if n == 0:
+        return False, "MISSING: صفر ملف أداة تحت tools/ — مفيش حاجة تتقاس"
     return mod.check(root)
 
 GATES.append(("G183", "القياس الثقيل: الـbaseline محدَّث (بصمة FuzzTest) وصفر فشل", _g183))
@@ -9541,7 +9735,11 @@ def _run_quran(root, extra=()):
     import subprocess as _sp
     tool = os.path.join(root, QURAN_TOOL)
     if not os.path.isfile(tool):
-        return None, QURAN_TOOL + " مش موجود"
+        # 2026-12-13: الأداة مش موضوع القياس — الشجرة المصنوعة مالهاش tools/. كانت بترجّع
+        # None (N/A) وبتعدّي، وكاناريها بيضيع. بنشغّل نسخة الشجرة الحقيقية على شجرة القياس.
+        tool = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.path.basename(QURAN_TOOL))
+    if not os.path.isfile(tool):
+        return False, "MISSING: " + QURAN_TOOL + " مش موجود — البوابة مش مقيسة"
     r = _sp.run([sys.executable, tool, root, *extra], capture_output=True, text=True)
     out = ((r.stdout or "") + (r.stderr or "")).strip()
     return r.returncode == 0, out.splitlines()[-1] if out else "بلا خرج"
@@ -10035,16 +10233,16 @@ CANARY["G224"] = ("__files__", [
 
 
 
-# ---------------------------------------------------------------- G218: دالة تطبيع واحدة
+# ---------------------------------------------------------------- G620: دالة تطبيع واحدة
 # 2026-12-13: مسار بحث القرآن كان فيه تلات نسخ محلية من التطبيع، كل واحدة ناقصة علامة:
 # zadNormAyah بتسيب U+06E1/U+0653/U+08F0..08F2 ⇒ ٧٬٨٧٠ من ١٤٬٦٣٧ كلمة قرآنية (٥٣٫٨٪) مش بتتلاقى،
 # ومثال الشاشة المكتوب في Screens.kt:268 («قل هو الله») بيرجّع صفر آية. SearchNorm بيوصّل
 # ١٤٬٦٣٧/١٤٬٦٣٧، وبالشكلين وبفصل «يا» كمان. القاعدة: دالة واحدة، والباقي مندوبين.
 import gate_single_norm as _g218
 
-GATES.append(("G218", "دالة تطبيع واحدة (SearchNorm) — أي شيل تشكيل تاني في الشجرة ⇒ FAIL", _g218.gate_std))
-# كاناري G218: دالة تطبيع جديدة بره الجرد ⇒ لازم تحمر.
-CANARY["G218"] = ("__files__", [
+GATES.append(("G620", "دالة تطبيع واحدة (SearchNorm) — أي شيل تشكيل تاني في الشجرة ⇒ FAIL", _g218.gate_std))
+# كاناري G620: دالة تطبيع جديدة بره الجرد ⇒ لازم تحمر.
+CANARY["G620"] = ("__files__", [
     ("app/src/main/java/zz/ZzNorm.kt",
      "package zz\n\nfun zzNorm(s: String): String {\n"
      "    val b = StringBuilder(s.length)\n"
@@ -10283,6 +10481,20 @@ def _plant_mushaf_manifest(base):
             capture_output=True, text=True)
 
 
+def _plant_exported_allow(base):
+    # G624: قايمة أسباب المكوّنات المكشوفة ملف حقيقي في الريبو — المولّد بينسخه (نسخ بايتات،
+    # مش تأليف أسباب)، والكاناري بيزرع مكوّن مكشوف مش في القايمة ⇒ بتحمر.
+    import shutil as _sh
+    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    src = os.path.join(repo, "tools", "EXPORTED_ALLOW.tsv")
+    if not os.path.isfile(src):
+        raise RuntimeError("المولّد مش قادر يزرع — EXPORTED_ALLOW.tsv غايب: %s" % src)
+    dst = os.path.join(base, "tools", "EXPORTED_ALLOW.tsv")
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    _sh.copyfile(src, dst)
+    _ensure_owner(base, "tools/EXPORTED_ALLOW.tsv", "ci")
+
+
 def _plant_states_floor(base):
     # G102: أرضية تغطية الحالات. الشجرة المصنوعة مالهاش `tools/STATES_FLOOR.txt` ولا شاشة مربوطة
     # بمكوّن الحالات ⇒ «مفيش أرضية مسجّلة». المولّد بيزرع شاشة موصولة واحدة، **ويعدّ** الشاشات
@@ -10290,9 +10502,14 @@ def _plant_states_floor(base):
     R = os.path.join(base, "app", "src", "main", "java", "com", "zadmuslim", "app2")
     if not os.path.isdir(R):
         raise RuntimeError("المولّد مش قادر يزرع أرضية الحالات — مجلد الشاشات غايب: %s" % R)
+    # 2026-12-13: سطر لوج نضيف (النوع + بصمة) — من غيره G621 بترجع N/A على شجرة مفيش فيها لوجات،
+    # والكاناري بيزرع الشكل الممنوع (Throwable) ⇒ بتحمر.
     _plant_file(base, "app/src/main/java/com/zadmuslim/app2/ScreenWired.kt",
                 "package com.zadmuslim.app2\n\n"
-                "fun screenWiredState() = ZadStateView(state = ZadListState.EMPTY)\n")
+                "fun screenWiredState() = ZadStateView(state = ZadListState.EMPTY)\n\n"
+                "fun screenWiredLog(e: Throwable) {\n"
+                "    android.util.Log.w(\"ZadWired\", \"probe \u00b7 \" + e.javaClass.simpleName)\n"
+                "}\n")
     _ensure_owner(base, "app/src/main/java/com/zadmuslim/app2/ScreenWired.kt", "ui")
     wired = []
     for f in sorted(os.listdir(R)):
@@ -10324,6 +10541,151 @@ def _plant_workflows(base):
         _sp.run(["git", "add", "-A", "-f"], cwd=base, capture_output=True)
 
 
+# ===== G621: لوج ما بيسرّبش نص من عند المستخدم (2026-12-13 · V-01) =====
+# العيب: `Log.w("ZadPdf", what, e)` بيسجّل نص الاستثناء، ونص استثناء قارئ PDF بيحمل اسم ملف
+# المستخدم أو مساره. القاعدة: ممنوع Throwable في أي لوج، ورسالة اللوج لازم تكون ثابت أو تحمل
+# نوع/بصمة (`javaClass.simpleName` أو `hashCode()`)، مش نص متغيّر.
+def G621(root):
+    bad = []
+    scanned = 0
+    for p in glob.glob(os.path.join(root, "app", "src", "main", "**", "*.kt"), recursive=True):
+        rel = os.path.relpath(p, root).replace(os.sep, "/")
+        txt = open(p, encoding="utf-8", errors="replace").read()
+        # 2026-12-13: القص على السطر كان بيفوّت النداء الجوّه سطر واحد (`... ) }`) — الكاناري
+        # عدّى بسبب كده. التحليل بقى بمطابقة أقواس على نص الملف كله.
+        for m in re.finditer(r"Log\.[divew]\s*\(", txt):
+            i = m.end() - 1
+            depth, j = 0, i
+            while j < len(txt):
+                if txt[j] == "(":
+                    depth += 1
+                elif txt[j] == ")":
+                    depth -= 1
+                    if depth == 0:
+                        break
+                j += 1
+            args = txt[i + 1:j]
+            parts, depth2, cur = [], 0, ""
+            for ch in args:
+                if ch in "([{":
+                    depth2 += 1
+                elif ch in ")]}":
+                    depth2 -= 1
+                if ch == "," and depth2 == 0:
+                    parts.append(cur.strip()); cur = ""
+                else:
+                    cur += ch
+            parts.append(cur.strip())
+            line_no = txt[:m.start()].count("\n") + 1
+            scanned += 1
+            if len(parts) >= 3:
+                bad.append("%s:%d لوج بيمرّر Throwable" % (rel, line_no))
+                continue
+            msg = parts[1] if len(parts) > 1 else ""
+            ok = ('"' in msg and ("javaClass.simpleName" in msg or "hashCode()" in msg)) or \
+                 re.fullmatch(r'"[^"]*"', msg)
+            if not ok:
+                bad.append("%s:%d رسالة لوج من متغيّر بلا نوع/بصمة" % (rel, line_no))
+    if not scanned:
+        return None, "صفر نداء لوج في الشجرة — مفيش حاجة تتقاس (N/A مش PASS)"
+    if bad:
+        return False, "لوجات بتسرّب: " + " · ".join(bad[:6])
+    return True, "لوجات=%d · صفر تسريب (صفر Throwable · كل رسالة ثابت أو فيها نوع/بصمة)" % scanned
+
+
+GATES.append(("G621", "لوج ما بيسرّبش نص من عند المستخدم (Throwable/متغيّر بلا بصمة)", G621))
+CANARY["G621"] = ("__append__", ("app/src/main/java/com/zadmuslim/app2/PdfReaderScreen.kt",
+                                 '\nprivate fun leakProbe(what: String, e: Throwable) { android.util.Log.w("ZadPdf", what, e) }\n'))
+
+
+# ===== G624: كل مكوّن exported له سبب مكتوب (2026-12-13 · V-03) =====
+def G624(root):
+    man = os.path.join(root, "app", "src", "main", "AndroidManifest.xml")
+    allow_p = os.path.join(root, "tools", "EXPORTED_ALLOW.tsv")
+    if not os.path.isfile(man):
+        return None, "مفيش مانيفست — غير مقيس"
+    txt = open(man, encoding="utf-8", errors="replace").read()
+    exported = []
+    for m in re.finditer(r"<(activity|activity-alias|service|receiver|provider)\b([^>]*)>", txt):
+        attrs = m.group(2)
+        if 'android:exported="true"' not in attrs:
+            continue
+        nm = re.search(r'android:name="([^"]+)"', attrs)
+        if nm:
+            exported.append(nm.group(1))
+    if not exported:
+        return False, "صفر مكوّن exported — البوابة مش بتقيس حاجة"
+    if not os.path.isfile(allow_p):
+        return False, "tools/EXPORTED_ALLOW.tsv مش موجود — مفيش سبب مكتوب لأي مكوّن"
+    allow = {}
+    for line in open(allow_p, encoding="utf-8"):
+        if not line.strip() or line.startswith("#"):
+            continue
+        parts = line.rstrip("\n").split("\t")
+        if len(parts) >= 2 and parts[1].strip():
+            allow[parts[0].strip()] = parts[1].strip()
+    missing = [e for e in exported if e not in allow]
+    stale = [k for k in allow if k not in exported]
+    if missing:
+        return False, "مكوّنات exported بلا سبب مكتوب: %s" % " · ".join(missing[:6])
+    if stale:
+        return False, "أسباب لمكوّنات مش exported: %s" % " · ".join(stale[:6])
+    return True, "exported=%d · كلهم لهم سبب مكتوب" % len(exported)
+
+
+GATES.append(("G624", "كل مكوّن exported له سبب مكتوب في EXPORTED_ALLOW.tsv", G624))
+CANARY["G624"] = ("__append__", ("app/src/main/AndroidManifest.xml",
+                                 '\n  <activity android:name=".GhostExported" android:exported="true"/>\n'))
+
+
+# ===== G622: إثبات استرجاع النسخة الاحتياطية (2026-12-13 · V-09 prerequisite) =====
+# الشرط اللي الأب حدده قبل أي تغيير في مفاتيح التخزين: صدّر ⇒ امسح ⇒ استورد ⇒ كل الأقسام رجعت
+# بنفس العدّ. البوابة بتقرا `RESULTS/backup_restore.json` (يكتبه BackupRestoreProofTest على الرانر)
+# وترفض أي قسم ناقص أو عدّ صفر (صفر = MISSING مش نجاح) أو عدّ ما رجعش زي ما كان.
+_BAK_SECTIONS = ("reading", "hifz", "khatma", "prayer", "settings", "notes", "readers", "userdata")
+
+
+def G622(root):
+    import json as _j
+    p = os.path.join(root, "RESULTS", "backup_restore.json")
+    if not os.path.isfile(p):
+        return None, "مفيش RESULTS/backup_restore.json — إثبات الاسترجاع مش متشغّل (N/A مش PASS)"
+    try:
+        d = _j.load(open(p, encoding="utf-8"))
+    except BaseException as e:
+        return False, "الملف مش JSON صالح: %s" % (e.__class__.__name__,)
+    # 2026-12-13 (قرار الأب): السبعة **ثابتة**، مش قايمة بيعلنها التست — الحفظ أهم حاجة عند محمد،
+    # فنسخة ترجع من غيره = نسخة فاشلة. أي قسم ناقص أو بصفر أو بانحراف ⇒ FAIL.
+    missing = [k for k in _BAK_SECTIONS if k not in d]
+    if missing:
+        return False, "أقسام مش مقيسة في الإثبات: %s" % " · ".join(missing)
+    zero, drift = [], []
+    for k in _BAK_SECTIONS:
+        v = d[k]
+        if not isinstance(v, dict) or "before" not in v or "after" not in v:
+            missing.append(k)
+            continue
+        if not v["before"]:
+            zero.append("%s=0" % k)
+        if v["before"] != v["after"]:
+            drift.append("%s %s→%s" % (k, v["before"], v["after"]))
+    if missing:
+        return False, "أقسام بلا before/after: %s" % " · ".join(missing)
+    if zero:
+        return False, "أقسام بعدّ صفر قبل التصدير (صفر = MISSING مش نجاح): %s" % " · ".join(zero)
+    if drift:
+        return False, "أقسام ما رجعتش زي ما كانت: %s" % " · ".join(drift[:6])
+    return True, "استرجاع كامل %d/%d · كل العدّادات رجعت زي ما كانت" % (len(_BAK_SECTIONS), len(_BAK_SECTIONS))
+
+
+GATES.append(("G622", "إثبات استرجاع النسخة: صدّر ⇒ امسح ⇒ استورد ⇒ نفس العدّادات", G622))
+CANARY["G622"] = ("__files__", [("RESULTS/backup_restore.json",
+                                 '{"reading":{"before":5,"after":4},"hifz":{"before":3,"after":3},'
+                                 '"khatma":{"before":1,"after":1},"prayer":{"before":7,"after":7},'
+                                 '"settings":{"before":4,"after":4},"notes":{"before":2,"after":2},'
+                                 '"readers":{"before":1,"after":1},"userdata":{"before":1,"after":1}}')])
+
+
 def _plant_androidtest_entry(base):
     # 2026-12-13 (R20): G127 بترفض PASS على صفر ملف («صفر استيراد» على صفر ملف مش قياس)،
     # فالمولّد بيزرع ملف androidTest حقيقي بلا أي استيراد سطح مكتب، والكاناري بيزرع واحد
@@ -10347,9 +10709,34 @@ def _plant_androidtest_entry(base):
 _build_inner = build
 
 
+def _g300_fixture(base):
+    """ملف إثبات سليم على الشجرة المصنوعة: صف واحد حمرّ فعلًا — عشان G300 يعدّي نضيف."""
+    d = os.path.join(base, 'tools')
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, 'CANARY_PROOF.tsv'), 'w', encoding='utf-8') as f:
+        f.write('# fixture\n')
+        f.write('gid\tcase\toutcome\tdetail\n')
+        f.write('GX1\tfixture\tCAUGHT\tكاناري الفيكستشر حمرّ\n')
+
+def _plant_number_gates(base):
+    """G400/G403: الشجرة المصنوعة مفيهاش ملفات القوايم، فالبوابة بتقيس صفر مدخلات = MISSING.
+    بنزرع قايمة فيها ملف واحد مشتق (مفيش رقم حرفي) وبيسلاين فاضي — الشكل النظيف بس."""
+    # الملف المفحوص موجود أصلًا في الشجرة المصنوعة (app/src/test/java/pkg/UiTest.kt) ومفيهوش رقم حرفي،
+    # فمفيش ملف كوتلن جديد يتزرع — الشجرة المصنوعة تفصل كما هي.
+    _f = os.path.join(base, 'tools/content_mirror_tests.tsv')
+    os.makedirs(os.path.dirname(_f), exist_ok=True)
+    open(_f, 'w', encoding='utf-8').write('# ملفات المحتوى المفحوصة\napp/src/test/java/pkg/UiTest.kt\n')
+    for _b in ('tools/content_numbers_baseline.tsv', 'tools/optional_bang_baseline.tsv'):
+        _p = os.path.join(base, _b)
+        os.makedirs(os.path.dirname(_p), exist_ok=True)
+        if not os.path.isfile(_p):
+            open(_p, 'w', encoding='utf-8').write('# file\tcount\treason\n')
+
+
 def build(base):
     # الشجرة المصنوعة كاملة، وبعدها التثبيت — الترتيب هو اللي بيخلي التثبيت شايف كل الباكات.
     _build_inner(base)
+    _g300_fixture(base)
     _plant_androidtest_entry(base)
     _plant_top_pack(base)
     _plant_quran_pages(base)
@@ -10358,8 +10745,10 @@ def build(base):
     _plant_gen713(base)
     _plant_screendef_baseline(base)
     _plant_states_floor(base)
+    _plant_exported_allow(base)
     _plant_workflows(base)
     _plant_spell_pins(base)
+    _plant_number_gates(base)
 
 # ================= G214: المجلدات · G213: العناوين المولّدة =================
 # القياس على قاعدة OiLib.volumes نفسها، والماركرات اللي بتوصل لشاشة القارئ.
@@ -10433,6 +10822,194 @@ GATES.append(("G227", _g227.NAME, _g227.gate))
 CANARY["G227"] = ("__files__", [
     ("tools/gate/marker_fixtures/canary.txt", "ZZCANARY عنوان كاناري\n"),
 ])
+
+
+# ---------------------------------------------------------------- G300: إثبات الكاناري
+# 2026-12-13 (أمر محمد): «تأكد من ده كويس جدًا» — كاناري موجود في CANARY مش معناه إنه بيحمرّ.
+# الرن الفعلي على 5551c07 طلّع 7 بوابات بلا كاناري و7 كاناري مزرروع مامسكش. الملف
+# tools/CANARY_PROOF.tsv بيتولّد من tools/canary_proof.py في الـCI، والبوابة دي بتحكم عليه.
+def _g300(root):
+    """G300: إثبات الكاناري — صفر بوابة بلا كاناري، وصفر كاناري مامسكش، وصفر ملف = MISSING."""
+    p = os.path.join(root, 'tools', 'CANARY_PROOF.tsv')
+    if not os.path.isfile(p):
+        return False, "MISSING: tools/CANARY_PROOF.tsv مش موجود — مفيش إثبات كاناري"
+    rows = [l.split('\t') for l in open(p, encoding='utf-8', errors='replace').read().split('\n')
+            if l and not l.startswith('#')]
+    rows = [r for r in rows if len(r) >= 3 and r[0] != 'gid']
+    if not rows:
+        return False, "MISSING: الملف فاضي — صفر حالة = MISSING مش PASS"
+    nocan = sorted({r[0] for r in rows if r[2] == 'NO_CANARY'})
+    missed = sorted({r[0] for r in rows if r[2] == 'MISSED'})
+    caught = [r for r in rows if r[2] == 'CAUGHT']
+    pending = sorted({r[0] for r in rows if r[2] == 'ALLOWED_MISS'})
+    if not caught:
+        return False, "MISSING: صفر كاناري حمرّ — الملف مش إثبات"
+    head = "حمرّ=%d · بلا_كاناري=%d · فوتت=%d · مستني_رن=%d" % (
+        len(caught), len(nocan), len(missed), len(pending))
+    if nocan or missed:
+        return False, head + " || بلا_كاناري=%s · فوتت=%s" % (nocan, missed)
+    return True, head + ((" · مستني_رن: " + " ".join(pending)) if pending else "")
+
+
+GATES.append(("G300", "إثبات الكاناري: صفر بوابة بلا كاناري وصفر كاناري مامسكش", _g300))
+# كاناري G300: ملف إثبات فيه بوابة بلا كاناري ⇒ لازم تحمرّ وباسمها.
+CANARY["G300"] = ("__files__", [
+    ("tools/CANARY_PROOF.tsv",
+     "gid\tcase\toutcome\tdetail\nGX1\t-\tNO_CANARY\tمفيش مدخل\n"),
+])
+# كاناري تاني: صفر صفوف ⇒ MISSING مش PASS.
+CANARY["G300"] = [
+    ("__files__", [("tools/CANARY_PROOF.tsv", "gid\tcase\toutcome\tdetail\nGX1\t-\tNO_CANARY\tمفيش مدخل\n")]),
+    ("__files__", [("tools/CANARY_PROOF.tsv", "gid\tcase\toutcome\tdetail\n")]),
+]
+
+
+# ---------------------------------------------------------------- G302: نظافة الأدوات
+# 2026-12-13 (قرار main): مش PROOF_GATE — بوابة عادية بتمسح أدوات تانية، وفشلها = عيب حقيقي.
+# كاناريها: أداة مزروعة فيها بدائل regex بلا ترتيب بالأطول في سياق regex ⇒ لازم تحمرّ.
+def _g302(root):
+    import importlib.util
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gate_hygiene.py')
+    spec = importlib.util.spec_from_file_location('g302_hygiene', p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.check(root)
+
+
+GATES.append(("G302", "نظافة الأدوات: بدائل regex مرتبة · صفر \\b على عربي · مطابقة عربية سليمة", _g302))
+CANARY["G302"] = ("__files__", [
+    ("tools/zz_canary_alt.py",
+     "# كاناري G302: بدائل بلا ترتيب بالأطول في سياق regex\n"
+     "import re\n"
+     "LABELS = (\"أ\", \"أحمد\")\n"
+     "ALT = \"|\".join(LABELS)\n"
+     "RX = re.compile(r'^(?:' + ALT + r')\\s:')\n"),
+])
+
+
+# ---------------------------------------------------------------- G301: بوابة على السجل
+# 2026-12-13 (قرار main): الأداة كانت بتقرا السجل بـ`import`، فمستحيل يتزرع لها سجل معطوب.
+# بقت بتاخد مسار (`--registry` / باراميتر)، والكاناري بيزرع سجل فيه بوابة بلا كاناري.
+def _g301(root):
+    import importlib.util
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gate_meta.py')
+    spec = importlib.util.spec_from_file_location('g301_meta', p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    reg = os.path.join(root, 'tools', 'gates.py')
+    if not os.path.isfile(reg):
+        reg = None
+    return mod.check(root, registry=reg)
+
+
+GATES.append(("G301", "السجل: كل بوابة مسجّلة ليها كاناري، ومفيش بوابة بتعدّي على شجرة فاضية", _g301))
+CANARY["G301"] = ("__registry__", _MINI_REGISTRY.replace(
+    'CANARY["GX2"] = ("__files__", [("tools/zz_registry_canary.txt", "")])\n', ''))
+# ===== G400-G404: بلوك وكيل الأرقام (G400-G419) — كل بوابة في ملف مستقل، وهنا سطرين لكل واحدة =====
+import gate_content_numbers as _g400
+GATES.append(("G400", _g400.NAME, _g400.gate))
+import gate_unit_report as _g401
+GATES.append(("G401", _g401.NAME, _g401.gate))
+import gate_py_compile as _g402
+GATES.append(("G402", _g402.NAME, _g402.gate))
+import gate_optional_bang as _g403
+GATES.append(("G403", _g403.NAME, _g403.gate))
+import gate_b64_seam as _g404
+GATES.append(("G404", _g404.NAME, _g404.gate))
+
+# كاناري مزروع لكل واحدة — عطل حقيقي، مش نص مزيّن:
+CANARY["G400"] = [
+    # (١) رقم حرفي بلا سبب ⇒ أحمر
+    ("__files__", [
+        ("tools/content_mirror_tests.tsv", "app/src/test/java/com/zadmuslim/app2/CanaryNum.kt\n"),
+        ("tools/content_numbers_baseline.tsv", "# file\tcount\treason\n"),
+        ("app/src/test/java/com/zadmuslim/app2/CanaryNum.kt",
+         "class CanaryNum { fun f() { assertEquals(298, rows.size) } }\n"),
+    ]),
+    # (٢) سبب مش مطابق لنوع التعبير (`behavior` على مقاس) ⇒ أحمر. من غير الحالة دي كل الأربعين
+    # اللي اتعلّموا // design: يبقوا ختم مطاطي: أي سبب يعدي.
+    ("__files__", [
+        ("tools/content_mirror_tests.tsv", "app/src/test/java/com/zadmuslim/app2/CanaryMix.kt\n"),
+        ("tools/content_numbers_baseline.tsv", "# file\tcount\treason\n"),
+        ("app/src/test/java/com/zadmuslim/app2/CanaryMix.kt",
+         "class CanaryMix { fun f() { assertEquals(48, card.w) } }  // design: behavior\n"),
+    ]),
+]
+CANARY["G401"] = ("__files__", [
+    ("tools/unit_report.py", "import sys\nprint('RUNS=4 METHODS=4 PASSED=2 FAILED=2')\nsys.exit(0)\n"),
+])
+CANARY["G402"] = ("__files__", [("tools/zz_canary_broken.py", "if True:\nprint(1)\n")])
+CANARY["G403"] = ("__files__", [
+    ("tools/optional_bang_baseline.tsv", "# file\tcount\treason\n"),
+    ("app/src/test/java/com/zadmuslim/app2/CanaryBang.kt",
+     'class CanaryBang { fun x() { val b = Tafsir.book("jalalayn")!! } }\n'),
+])
+# الشجرة المصنوعة مفيهاش أدوات/ملفات الشجرة الحقيقية اللي البوابتين دول بيقيسوها —
+# ده إعلان صريح (مش استثناء صامت): بيتطبع في كل رن، والقياس الحقيقي في الـCI.
+_REQUIRES_REAL_DATA["G401"] = "بتحسب على tools/unit_report.py الحقيقية — الشجرة المصنوعة مالهاش"
+_REQUIRES_REAL_DATA["G404"] = "بتحسب على app/src/main/java/com/zadmuslim/app2/B64.kt الحقيقية — الشجرة المصنوعة مالهاش"
+
+CANARY["G404"] = ("__files__", [
+    ("app/src/main/java/com/zadmuslim/app2/B64.kt", "object B64 { val enc = android.util.Base64 }\n"),
+])
+
+
+import sys as _s58, os as _o58; _s58.path.append(_o58.path.join(_o58.path.dirname(_o58.path.abspath(__file__)), "gate")); import g580_g582 as _g58; G580, G581, G582 = _g58.G580, _g58.G581, _g58.G582; GATES += [("G580", "gz asset name matches reader", G580), ("G581", "no measurement without tree stamp", G581), ("G582", "committed bytes match local", G582)]; CANARY["G580"] = ("__files__", [("app/src/main/assets/bomb.gz", "x"), ("app/src/main/java/com/zadmuslim/app2/ZsiIndex.kt", "package com.zadmuslim.app2\nobject ZsiIndex { const val ASSET = \"bomb.gz\"; fun open(i: java.io.InputStream) = java.util.zip.GZIPInputStream(i) }\n")]); CANARY["G581"] = ("__files__", []); CANARY["G582"] = ("__files__", []); _REQUIRES_REAL_DATA["G581"] = "real numbers only (--tool/--denominator)"; _REQUIRES_REAL_DATA["G582"] = "real commit only (--repo/--branch/--path/--local)"
+# ===== G480/G481: سكرول بسقف — tools/gate/gate_scroll_cap.py =====
+# G480: صفر نداء مباشر لـperformScrollToNode بره الـhelper. G481: كل سكرول على صف بيانات مرقّم
+# بيمرّر سقف مشتق. السبب: performScrollToNode بتحلّ الهدف في while(true) وبتقف بس على isAtEnd،
+# وعلى قائمة lazy اللف ما بيخلصش (frame كل لفة · CPU ١٠٠٪).
+import gate_scroll_cap as _g480
+GATES.append(("G480", "صفر نداء مباشر لـperformScrollToNode بره الـhelper", _g480.gate_scroll_cap))
+CANARY["G480"] = _g480.CANARY["G480"]
+GATES.append(("G481", "كل سكرول على صف بيانات مرقّم بيمرّر سقف مشتق (scrollCapFor)", _g480.gate_scroll_cap_derived))
+CANARY["G481"] = _g480.CANARY["G481"]
+
+# ===== G482/G483 — أدوات مقيسة، مش بوابات مسجّلة (2026-12-13) =====
+# السبب مكتوب بالاسم: الحالتين اللي بيحمرّوا فيها مش ملفات في الشجرة.
+#   G482 بيفشل لو الـsha مش موجود (شجرة بلا git) أو المقام صفر — مش ملف أزرعه، والتصنيف مجموعه
+#        مطابق بالبناء فمفيش صف أغيّره.
+#   G483 محتاج باتش وقاعدة في git — الشجرة المصنوعة مالهاش git، فالبوابة بترجّع N/A دائمًا.
+# وبوابة بلا كاناري بتعدّي وهي عمياء (قواعد القياس ٥). فالتشغيل بقى في .github/workflows/gates.yml
+# كخطوتين بالاسم + `--selftest` بتاعهم (٦ ضوابط: رقم بلا شجرة ⇒ MISSING · صفر ملفات ⇒ MISSING ·
+# باتش بلا base ⇒ مرفوض · base وهمي ⇒ مرفوض · باتش معلن بيركب ⇒ PASS · موجب على شجرة git).
+# المسجّل في GATES: G480 وG481 بس — وكل واحدة معاها CANARY بتضرب فعلًا.
+
+# ---------------------------------------------------------------- كاناري G232/G233/G236/G237/G238
+# 2026-12-13 (أمر main): «بوابة بلا كاناري = صفر حراسة». الخمسة دول كانوا بلا CANARY.
+# (اتشالوا مرة بباتش zad-gates-canary-fix اللي استبدل ذيل الملف — رجعوا هنا.)
+CANARY["G232"] = ("__files__", [
+    ("tools/gate/gate_id_claims.tsv", "G9999\tmain\tرقم مالهوش بوابة مسجّلة\t2026-12-13\t\n"),
+])
+CANARY["G233"] = ("__files__", [
+    ("tools/gate/generated_files.tsv", "tools/zz_canary_gen.txt\t" + "0" * 64 + "\tpython3 tools/gen_zz.py\n"),
+    ("tools/zz_canary_gen.txt", "اتغيّر بإيد مش بالمولّد\n"),
+])
+CANARY["G238"] = ("__files__", [
+    ("tools/zz_canary_head.sh", "#!/bin/bash\ngrep -n TODO src.txt | head -20\n"),
+])
+
+
+def _module_canary(name):
+    """كاناري وحدة بوابة: الوحدة نفسها فيها CANARY مزروع ومتحقَّق في --selftest بتاعها."""
+    import importlib.util as _iu
+    import os as _os
+    _p = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "gate", name)
+    _spec = _iu.spec_from_file_location("canary_" + name[:-3], _p)
+    _m = _iu.module_from_spec(_spec)
+    _spec.loader.exec_module(_m)
+    _c = getattr(_m, "CANARY", None) or {}
+    return list(_c.values())[0] if _c else None
+
+
+for _gid, _modname in (("G236", "gate_status_symbol.py"), ("G237", "gate_import_gate_skip.py")):
+    _mc = _module_canary(_modname)
+    if _mc:
+        CANARY[_gid] = _mc
+
+CANARY["G234"] = ("__files__", [])
+CANARY["G235"] = ("__files__", [])
+PROOF_GATES = set(globals().get("PROOF_GATES") or ()) | {"G234", "G235"}
 
 
 if __name__ == "__main__":

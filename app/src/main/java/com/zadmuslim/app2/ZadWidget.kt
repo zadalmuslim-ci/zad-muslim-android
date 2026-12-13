@@ -177,7 +177,7 @@ class ZadWidget : AppWidgetProvider() {
         fun line(context: Context, today: LocalDate): String {
             lineCache?.let { c -> if (c.first == today) return c.second }
             val cop = Coptic.fromGregorian(today)
-            val js = try { SafeRead.text(context.assets.open("hijri.js").bufferedReader()) } catch (e: Exception) { ErrLog.log("WIDGET", "hijri.js unreadable: ${e.message}"); "" }
+            val js = try { SafeRead.text(AssetIo.open(context, "hijri.js").bufferedReader()) } catch (e: Exception) { ErrLog.log("WIDGET", "hijri.js unreadable: ${e.message}"); "" }
             val hij = if (js.isEmpty()) "" else Calendars.hijriLabel(js, today, CalSettings.get(context))
             val left = "${cop[2]} ${Coptic.monthName(cop[1])} ${cop[0]}"
             val out = if (hij.isEmpty()) left else "$left · $hij"

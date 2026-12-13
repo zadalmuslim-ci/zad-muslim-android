@@ -1,0 +1,3 @@
+# path<TAB>reason — a file whose grep|head only displays, never decides
+# tools/emulator_smoke.sh	سطر ٨٦: عرض ٦ أسطر من dumpsys، وبعده || true — مفيش قرار على الناتج
+tools/emulator_smoke.sh	سطر ٨٦: عرض ٦ أسطر من dumpsys، وبعده || true — مفيش قرار على الناتج

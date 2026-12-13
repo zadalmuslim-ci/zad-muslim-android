@@ -3,6 +3,7 @@ package com.zadmuslim.app2
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import zadcore.HifzHide
@@ -61,10 +63,13 @@ object HifzHideStore {
         return HifzHide.parse(String(raw, Charsets.UTF_8))
     }
 
-    fun save(surah: Int, set: Set<Int>) {
-        Guard.safe("hifzhide-write", Unit) {
-            CryptoStore.writeAsync(hifzHideKey(surah), HifzHide.format(set).toByteArray(Charsets.UTF_8))
+    /** `false` = الحفظ فشل. الشاشة بتقرا من المخزن بعد الكتابة، فالفاشل ما بيظهرش كأنه اتحفظ. */
+    fun save(surah: Int, set: Set<Int>): Boolean {
+        val ok = Guard.safe("hifzhide-write", false) {
+            CryptoStore.writeNow(hifzHideKey(surah), HifzHide.format(set).toByteArray(Charsets.UTF_8))
         }
+        if (!ok) WriteFaults.fail("hifzhide")
+        return ok
     }
 }
 
@@ -167,7 +172,9 @@ fun HifzHideScreen(surah: Int = 67, tag: String = "hifzhide") {
     val verses = remember(surah) { s?.verses ?: emptyList() }
     var memorized by remember(surah) { mutableStateOf(HifzHideStore.load(surah)) }
     var revealed by remember(surah) { mutableStateOf(setOf<Int>()) }
+    var failed by remember(surah) { mutableStateOf<String?>(null) }
 
+    Box(Modifier.fillMaxSize()) {
     HifzHideBody(
         surahName = s?.name ?: ("سورة " + ar(surah)),
         verses = verses,
@@ -176,10 +183,22 @@ fun HifzHideScreen(surah: Int = 67, tag: String = "hifzhide") {
         onReveal = { a -> revealed = revealed + a },
         onToggle = { a ->
             val next = HifzHide.toggle(memorized, a)
-            memorized = next
-            HifzHideStore.save(surah, next)
-            if (next.contains(a)) revealed = revealed + a else revealed = revealed - a
+            // 2026-12-13: الحالة على الشاشة بتمشي على اللي **اتحفظ**. لو الحفظ فشل، الشاشة بترجع
+            // للحالة المحفوظة وبتحط سطر «تعذّر الحفظ» بدل ما تعرض آية مخفية وهي مش على القرص.
+            val ok = HifzHideStore.save(surah, next)
+            memorized = if (ok) next else HifzHideStore.load(surah)
+            if (!ok) failed = SaveNote.FAILED
+            if (ok) { if (next.contains(a)) revealed = revealed + a else revealed = revealed - a }
         },
         tag = tag,
     )
+    // 2026-12-13: سطر فشل الحفظ ظاهر على الشاشة — قبل كده الحفظ كان بيفشل بلا أثر.
+    failed?.let { m ->
+        Text(
+            m,
+            style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+            modifier = Modifier.align(Alignment.BottomCenter).padding(SkinC.S.g12).testTag(tag + "_write_note"),
+        )
+    }
+    }
 }

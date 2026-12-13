@@ -11,7 +11,6 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performScrollToNode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -67,10 +66,10 @@ class CalendarsUiTest {
         assertEquals("من أول ٢٠٢٦ فيه ٥ عطلات معلنة قادمة", 5, hol.size)
         rule.setContent { MaterialTheme { CalendarsScreen(today = day) } }
         rule.waitForIdle()
-        rule.onNodeWithTag("calendars").performScrollToNode(hasTestTag("calendars_holh"))
+        rule.scrollToAndAssert(rule.onNodeWithTag("calendars"), hasTestTag("calendars_holh"))
         rule.onNodeWithTag("calendars_holh").assertTextContains("العطلات الرسمية القادمة")
         for (i in hol.indices) {
-            rule.onNodeWithTag("calendars").performScrollToNode(hasTestTag("calendars_hol_$i"))
+            rule.scrollToAndAssert(rule.onNodeWithTag("calendars"), hasTestTag("calendars_hol_$i"))
             rule.onNodeWithTag("calendars_hol_$i").assertTextContains(hol[i].name)
         }
         println("CAL_HOL_UI rows=" + hol.size + " first=" + hol[0].name + " declared2026=" + Calendars.declared(Assets.holidays, 2026).days.size)

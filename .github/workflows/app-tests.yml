@@ -302,6 +302,14 @@ jobs:
           # (maxParallelForks = testForks) · ومراقب jstack بياخد ستاك العمال كل ٣٠ ثانية عشان
           # الكلاس اللي بيضرب السقف يطلع **بالاسم** مش «الرن قعد كتير».
           NPROC=$(nproc); echo "NPROC=$NPROC"
+          # 2026-12-13 (قرار محمد): 429 من Maven Central على org.jacoco:org.jacoco.agent وقّف شارد 16 كامل
+          # و٢١ كلاس طلعوا بلا XML. الـretry هنا على **فشل شبكة بس** — مش على تست فاشل.
+          for a in 1 2 3; do
+            if gradle :app:dependencies --configuration debugUnitTestRuntimeClasspath --no-daemon -q > /dev/null 2> prewarm.log; then break; fi
+            if ! grep -qE 'status code 429|status code 5[0-9][0-9]|Could not GET|Read timed out|Connection reset' prewarm.log; then break; fi
+            echo "::warning::تنزيل gradle فشل على الشبكة (محاولة $a) — إعادة بعد $((a*15)) ثانية"
+            sleep $((a*15))
+          done
           ( gradle :app:testDebugUnitTest -PtestTimeoutMin=18 -PtestForks=2 -PtestHeap=1200m -PtestForkEvery=0 -DfuzzCycles=$CYCLES $HP \
               -Pzad.embedCorpus=YES --no-daemon --continue --max-workers=2 \
               ${ARGS[@]+"${ARGS[@]}"} > test.log 2>&1 ; echo $? > gradle_rc.txt ) &
@@ -379,6 +387,10 @@ jobs:
             echo "::error::الشِرد ${{ matrix.shard }} طلّع صفر XML — صفر قياس مش صفر فشل."
             exit 1
           fi
+          # 2026-12-13: شِردة فيها فشل لازم تفشل. قبل كده كانت تطبع SHARD_FAIL=11 وتخرج 0،
+          # فالـjob يبقى أخضر و«18/20 نجحت» مكانش معناها صفر فشل (رن 49109171256: شردة ١ FAIL=11 · شردة ٢ FAIL=9).
+          # القاعدة في سكربت عشان تتقاس: tools/gate/gate_shard_exit.py بيزرع الأرقام وبيتأكد من كود الخروج.
+          bash tools/shard_exit_gate.sh . || exit 1
           exit 0
 
       - name: Upload the heap dump when the shard fails (shard 1 only)
@@ -478,21 +490,35 @@ jobs:
           export ZAD_CORPUS="$GITHUB_WORKSPACE/final_pack/zad_corpus.pack"
           gradle :app:testDebugUnitTest --tests '*ButtonSweepRobolectricTest*' \
             -PtestTimeoutMin=30 -PtestForks=2 -PtestHeap=1200m -PtestForkEvery=0 -Pzad.embedCorpus=YES --no-daemon --continue \
+            -Dsweep.budgetMin=25 \
             > sweep.log 2>&1 || true
-          grep -h "ZAD_BUTTONS_JVM" sweep.log || echo "::error::سطر ZAD_BUTTONS_JVM غايب — الفحص مشتغلش (FAIL مش SKIP)"
-          CSV=$(ls app/build/test-out/buttons_jvm.csv build/test-out/buttons_jvm.csv 2>/dev/null | head -1)
-          SHOTS=$(ls app/build/test-out/screens/btn/*.png 2>/dev/null | wc -l)
-          echo "SWEEP_CSV=${CSV:-none} SWEEP_SHOTS=$SHOTS"
-          if [ -z "$CSV" ] || [ "${SHOTS:-0}" -eq 0 ]; then
-            echo "::error::مخرجات الفحص مش اتولدت (csv=$CSV shots=$SHOTS) — FAIL"
+          grep -h "ZAD_BUTTONS_JVM" sweep.log || echo "::warning::التست ما طبعش سطر ZAD_BUTTONS_JVM — العدّادات بتتطبع من الـCSV تحت"
+          # 2026-12-13 (قرار محمد): الملف مش موجود = FAIL · موجود وفاضي = FAIL · فيه صفوف = PASS بالعدد.
+          # 2026-12-13: الـCSV بيتكتب في `test-out/screens/` والخطوة كانت بتدوّر عليه في `test-out/` —
+          # فكانت بتحمر على فحص شغال، وكانت كمان بتشترط PNG وRobolectric مش بيرسم. الاتنين اتشالوا.
+          CSV=$(ls screens/buttons_jvm.csv app/build/test-out/screens/buttons_jvm.csv app/build/test-out/buttons_jvm.csv build/test-out/buttons_jvm.csv 2>/dev/null | head -1)
+          if [ -z "$CSV" ]; then
+            echo "::error::buttons_jvm.csv مش موجود — الفحص مشتغلش (FAIL مش SKIP)"
             exit 1
           fi
+          ROWS=$(( $(wc -l < "$CSV") - 1 ))
+          if [ "$ROWS" -le 0 ]; then
+            echo "::error::buttons_jvm.csv فاضي — صفر صف = FAIL مش SKIP"
+            exit 1
+          fi
+          CHANGED=$(awk -F, 'NR>1 && $NF=="CHANGED"' "$CSV" | wc -l)
+          NORESP=$(awk -F, 'NR>1 && $NF=="NO_RESPONSE"' "$CSV" | wc -l)
+          SCREENS=$(awk -F, 'NR>1 {print $1}' "$CSV" | sort -u | wc -l)
+          LINE="ZAD_BUTTONS_JVM rows=$ROWS screens=$SCREENS CHANGED=$CHANGED NO_RESPONSE=$NORESP"
+          echo "$LINE"
+          echo "$LINE" >> "$GITHUB_STEP_SUMMARY"
       - name: Upload the sweep evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: button-sweep
           path: |
+            screens/
             app/build/test-out/
             sweep.log
           if-no-files-found: warn

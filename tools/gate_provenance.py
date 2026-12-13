@@ -27,7 +27,7 @@
 """
 import argparse, collections, json, lzma, os, re, sys
 
-STATES = ('exact', 'exact_num', 'empty', 'missing', 'unverified')
+STATES = ('exact', 'exact_num', 'near', 'empty', 'missing', 'unverified')
 VERDICTS = ('identity', 'truncation', 'over_split', 'no_source_file', 'no_source', 'broken', 'ok')
 
 
@@ -187,9 +187,9 @@ def main():
         print('UNMEASURED: المصادر مش موجودة (--sources) والبوابة مطلوب منها التحقق الحرفي.')
         return 2
 
-    head = ('أقسام=%d (ظاهر=%d · مخفي=%d) · exact=%d · exact_num=%d · empty=%d · missing=%d · unverified=%d'
+    head = ('أقسام=%d (ظاهر=%d · مخفي=%d) · exact=%d · exact_num=%d · near=%d · empty=%d · missing=%d · unverified=%d'
             % (sum(counts.values()), visible_sec, hidden_sec,
-               counts['exact'], counts['exact_num'], counts['empty'], counts['missing'], counts['unverified']))
+               counts['exact'], counts['exact_num'], counts['near'], counts['empty'], counts['missing'], counts['unverified']))
     per = ' · '.join('%s=%d' % (v, verdicts[v]) for v in VERDICTS if verdicts[v])
     print(('FAIL: ' if fails else 'PASS: ') + head + ' || كتب: ' + (per or '-'))
     for f in fails[:15]:

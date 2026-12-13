@@ -34,7 +34,7 @@ class DedicationTest {
         var ok = 0; val failed = ArrayList<String>()
         for (id in sample) {
             try {
-                rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_" + id))
+                rule.scrollToAndAssert(hasTestTag("home_" + id), scrollCapFor(Registry.all().size))
                 rule.onNodeWithTag("home_" + id).performClick()
                 rule.onNodeWithTag("dedication_footer").assertTextEquals(Dedication.FOOTER)
                 ok++
@@ -59,7 +59,7 @@ class DedicationTest {
     }
 
     @Test fun dedicationPageShowsTheBrandLineAndTheDeceased() {
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_dedication"))
+        rule.scrollToAndAssert(hasTestTag("home_dedication"), scrollCapFor(Registry.all().size))
         rule.onNodeWithTag("home_dedication").performClick()
         rule.onNodeWithTag("ded_line").assertTextEquals(Dedication.LINE)
         rule.onNodeWithTag("ded_name").assertTextEquals(Dedication.DEDICATEE)
@@ -67,7 +67,7 @@ class DedicationTest {
     }
 
     @Test fun changelogListsEveryVersionWithItsDateAndLines() {
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_changelog"))
+        rule.scrollToAndAssert(hasTestTag("home_changelog"), scrollCapFor(Registry.all().size))
         rule.onNodeWithTag("home_changelog").performClick()
         for (e in Changelog.entries) {
             rule.onNodeWithTag("chg_ver_" + e.version).assertTextEquals("${e.version} — ${e.date}")

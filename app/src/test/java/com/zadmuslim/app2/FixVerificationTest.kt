@@ -17,9 +17,9 @@ import zadcore.PrayerCalc
  */
 class FixVerificationTest {
     @org.junit.Before fun jvmBase64() {
-        // android.util.Base64 is a stub on the JVM: swap the seam, do not silence the stub.
-        B64.enc = { java.util.Base64.getEncoder().encodeToString(it) }
-        B64.dec = { java.util.Base64.getDecoder().decode(it) }
+        // 2026-12-13: الـseam بقى بيختار من البيئة بنفسه (B64.jvm)، فالتوصيل اليدوي ده مش محتاج.
+        // reset() بيرجّع الاختيار الصحيح للبيئة الحالية بدل ما التست يكتب التطبيق بإيده.
+        B64.reset()
     }
 
     /** V60: الهيلبر rowsOf كان بيعمل `v as List<*>` على Any? ⇒ مفتاح غايب = انهيار الشاشة. */

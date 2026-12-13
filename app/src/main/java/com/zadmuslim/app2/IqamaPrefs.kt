@@ -49,11 +49,14 @@ object IqamaPrefs {
             decode(CryptoStore.read(KEY)?.let { String(it, Charsets.UTF_8) })
         }
 
-    fun save(context: Context, offsets: Map<String, Int>) {
-        Guard.safe("iqama-prefs-write", Unit) {
+    /** `false` = الحفظ فشل (والسطر «saved» ما بيتكتبش). الشاشة بتقرا من المخزن بعد الكتابة. */
+    fun save(context: Context, offsets: Map<String, Int>): Boolean {
+        val ok = Guard.safe("iqama-prefs-write", false) {
             CryptoStore.writeNow(KEY, encode(offsets).toByteArray(Charsets.UTF_8))
         }
-        ErrLog.log("IQAMA", "preferences saved: " + offsets.size + " prayer(s)")
+        if (ok) ErrLog.log("IQAMA", "preferences saved: " + offsets.size + " prayer(s)")
+        else WriteFaults.fail("iqama-prefs")
+        return ok
     }
 
     /** نسخة بفرق صلاة واحدة (للتعديل من الشاشة). */

@@ -13,7 +13,6 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.LayoutDirection
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -56,7 +55,7 @@ class BigClearToggleTest {
 
     @Test fun pressingTheToggleFlipsTheStateLineRightAway() {
         mount()
-        rule.onNodeWithTag("settings_hub").performScrollToNode(hasTestTag("settings_big_clear"))
+        rule.scrollToAndAssert(rule.onNodeWithTag("settings_hub"), hasTestTag("settings_big_clear"))
         rule.onNodeWithTag("settings_big_clear_state").assertTextContains("مقفول", substring = true)
         assertFalse("المفتاح بدأ مقفول", BigClearPrefs.isOn())
 

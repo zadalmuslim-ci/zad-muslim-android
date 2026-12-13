@@ -153,9 +153,11 @@ object PerfJank {
      * كتابة التقرير على القرص. **ممنوع تنادي عليها من الـmain**: بتعمل I/O.
      * النداء المتوقع من شاشة التشخيص على خيط خلفي، أو من `PeriodicCheck`.
      */
-    fun writeReport(file: File) {
+    fun writeReport(file: File): Boolean {
         val header = "screen\tframes\tjank_pct\tover_32ms\tp50_ms\tp90_ms\tp99_ms\tmax_ms\n"
-        file.writeText(header + rows().joinToString("\n") + "\n")
+        val ok = Guard.safe("perf-report", false) { file.writeText(header + rows().joinToString("\n") + "\n"); true }
+        if (!ok) WriteFaults.fail("perf-report")
+        return ok
     }
 
     private fun fmt(v: Double): String = String.format(java.util.Locale.US, "%.2f", v)

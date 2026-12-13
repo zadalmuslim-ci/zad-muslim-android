@@ -19,8 +19,18 @@ import java.util.zip.GZIPInputStream
  */
 object ZsiIndex {
 
-    /** اسم الأصل المضغوط جوه الـAPK. */
+    /** اسم الأصل المضغوط جوه الـAPK — الاسم المنطقي المفضّل. */
     const val ASSET = "oi_search.idx.gz"
+
+    /**
+     * 2026-12-13 (عيب مقيس): الكود كان بيفتح اسم واحد (`oi_search.idx.gz`) والشجرة بتشحن
+     * `oi_search.idx.gz.gz` (10,164,314 بايت) — فالفهرس ما كانش بيتفتح أصلًا.
+     * AGP بيفك `*.gz` وقت التعبئة، والبناء ممكن يضغط مرتين، فالاسم اللي بيوصل للـAPK مش مضمون.
+     * الحل: بنجرّب الأسماء المحتملة بالترتيب، وبنفكّ **حسب الامتداد اللي لقيناه**.
+     */
+    val CANDIDATES: List<String> = listOf(
+        "oi_search.idx.xz", "oi_search.idx.gz", "oi_search.idx.gz.gz", "oi_search.idx",
+    )
 
     /** اسم الملف المفكوك في `filesDir`. */
     const val NAME = "oi_search.idx"
@@ -46,6 +56,19 @@ object ZsiIndex {
      * بيفك الضغط مرة واحدة بس (وبيتحقق من الحجم بعد الفك)، وبعدها بيفتح الملف.
      */
     /** بصمة الملف المفكوك، أو null لو مش مقروء (null = مش متحقق، مش «سليم»). */
+    /** أول ٤ بايت بالهيكس — للتشخيص لما الأصل يبقى بنوع مش متوقع. */
+    private fun hex4(b: ByteArray): String {
+        val n = minOf(4, b.size)
+        val sb = StringBuilder()
+        for (i in 0 until n) sb.append(String.format("%02x", b[i]))
+        return sb.toString()
+    }
+
+    /** هل البايتات فهرس ZSI1 خام؟ (5a 53 49 31) */
+    private fun isZsi1(b: ByteArray): Boolean =
+        b.size >= 4 && b[0] == 0x5a.toByte() && b[1] == 0x53.toByte() &&
+            b[2] == 0x49.toByte() && b[3] == 0x31.toByte()
+
     private fun shaOf(f: File): String? = try {
         if (f.isFile) SafeRead.sha256(f) else null
     } catch (e: Throwable) {
@@ -92,15 +115,39 @@ object ZsiIndex {
                 ErrLog.log("zsi", "asset loader مش جاهز")
                 return null
             }
-            val gz = try { loader(ASSET) } catch (e: Throwable) {
-                ErrLog.log("zsi", "قراءة " + ASSET + " فشلت: " + e.javaClass.simpleName)
-                null
-            } ?: return null
+            var picked = ""
+            var gz: ByteArray? = null
+            for (cand in CANDIDATES) {
+                val b = try { loader(cand) } catch (e: Throwable) { null }
+                if (b != null && b.isNotEmpty()) { picked = cand; gz = b; break }
+            }
+            if (gz == null) {
+                ErrLog.log("zsi", "مفيش أصل فهرس تحت أي اسم من: " + CANDIDATES.joinToString(" · "))
+                return null
+            }
+            // 2026-12-13 (عيب مقيس): الامتداد بيكدب. الشحنة `oi_search.idx.gz` والـFIRST4 = 5a534931
+            // (ZSI1 خام) — AGP فكّ الـgzip الخارجي وقت التعبئة. فأي فك «حسب الاسم» بيفشل هنا:
+            // GZIPInputStream على ZSI1 بيرمي استثناء. الفك بقى **حسب البايتات**:
+            //   1f 8b ⇒ gzip (طبقة أو أكتر)
+            //   5a 53 49 31 ⇒ ZSI1 خام، يتكتب زي ما هو
+            //   غير كده ⇒ ErrLog بالاسم وأول ٤ بايت، وnull صريح — مش سقوط صامت
+            ErrLog.log("zsi", "فهرس البحث: الأصل المشحون = " + picked + " (" + gz.size + " بايت) first4=" + hex4(gz))
             val tmp = File(dir, NAME + ".tmp")
             try {
-                GZIPInputStream(ByteArrayInputStream(gz)).use { ins ->
-                    FileOutputStream(tmp).use { fos -> ins.copyTo(fos, 1 shl 16) }
+                var cur: ByteArray = gz
+                var layers = 0
+                while (layers < 4 && cur.size >= 2 &&
+                    cur[0] == 0x1f.toByte() && cur[1] == 0x8b.toByte()) {
+                    cur = GZIPInputStream(ByteArrayInputStream(cur)).use { it.readBytes() }
+                    layers++
                 }
+                if (!isZsi1(cur)) {
+                    ErrLog.log("zsi", "الأصل المشحون مش gzip ومش ZSI1: asset=" + picked +
+                        " first4=" + hex4(cur) + " gzipLayers=" + layers)
+                    tmp.delete()
+                    return null
+                }
+                FileOutputStream(tmp).use { fos -> fos.write(cur) }
             } catch (e: Throwable) {
                 ErrLog.log("zsi", "فك الضغط فشل: " + e.javaClass.simpleName)
                 tmp.delete()

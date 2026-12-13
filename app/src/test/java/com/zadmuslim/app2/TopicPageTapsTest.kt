@@ -16,7 +16,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToNode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -113,7 +112,7 @@ class TopicPageTapsTest {
         val pg = TopicPageLoader.load(1)!!
         val b = pg.branches.first()
         val expected = zadcore.Mushaf.pageOfAyah(Data.quran, Data.pages, 1, b.ayah.n)
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("topicpage_branch_head_0"))
+        rule.scrollToAndAssert(hasTestTag("topicpage_branch_head_0"))
         rule.onNodeWithTag("topicpage_branch_head_0", useUnmergedTree = true).performClick()
         rule.waitForIdle()
         assertEquals("مش فتح المصحف", "mushaf", Nav.target)
@@ -136,7 +135,7 @@ class TopicPageTapsTest {
             return
         }
         val idx = pg.branches.indexOf(b)
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("topicpage_branch_src_$idx"))
+        rule.scrollToAndAssert(hasTestTag("topicpage_branch_src_$idx"))
         rule.onNodeWithTag("topicpage_branch_src_$idx", useUnmergedTree = true).performClick()
         rule.waitForIdle()
         assertEquals("مش فتح كتاب التفسير", tafsirRoute(b.source!!.bookId), Nav.target)
@@ -145,7 +144,7 @@ class TopicPageTapsTest {
     /** صف الآية في المصحف بيفتح على الآية نفسها. */
     @Test fun anAyahRowOpensTheMushafAtThatAyah() {
         openPageFromSurah()
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("topicpage_ayah_3"))
+        rule.scrollToAndAssert(hasTestTag("topicpage_ayah_3"))
         rule.onNodeWithTag("topicpage_ayah_3").performClick()
         rule.waitForIdle()
         assertEquals("mushaf", Nav.target)
@@ -171,10 +170,10 @@ class TopicPageTapsTest {
 
     /** الفهرس: الصف بيفتح صفحة السورة برقمها. */
     @Test fun anIndexRowOpensThatSurahsPage() {
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_surahPages"))
+        rule.scrollToAndAssert(hasTestTag("home_surahPages"), scrollCapFor(Registry.all().size))
         rule.onNodeWithTag("home_surahPages").performClick()
         rule.waitForIdle()
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("surahpages_row_114"))
+        rule.scrollToAndAssert(hasTestTag("surahpages_row_114"), scrollCapFor(Data.quran.size))
         rule.onNodeWithTag("surahpages_row_114").performClick()
         rule.waitForIdle()
         assertEquals("topicPage", Nav.target)

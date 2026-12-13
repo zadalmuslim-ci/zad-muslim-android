@@ -21,7 +21,6 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.LayoutDirection
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -104,12 +103,12 @@ class ZadSettingsUiTest {
         dir.value = d
         dock.value = withDock
         rule.waitForIdle()
-        rule.onNodeWithTag("settings_hub").performScrollToNode(hasTestTag("settings_title"))
+        rule.scrollToAndAssert(rule.onNodeWithTag("settings_hub"), hasTestTag("settings_title"))
         rule.waitForIdle()
     }
 
     private fun scrollTo(tag: String) {
-        rule.onNodeWithTag("settings_hub").performScrollToNode(hasTestTag(tag))
+        rule.scrollToAndAssert(rule.onNodeWithTag("settings_hub"), hasTestTag(tag))
         rule.waitForIdle()
     }
 

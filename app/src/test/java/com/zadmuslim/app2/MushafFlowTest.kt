@@ -49,10 +49,10 @@ class MushafFlowTest {
 
     @Test fun justifyFillsTheLineWithKashida() {
         val delta = MushafFlow.kashidaDelta(m10)
-        assertEquals(10f, delta, 0.01f)
+        assertEquals(10f, delta, 0.01f) // design: behavior
         val out = MushafFlow.justify("بب بب", 100f, m10, delta)
-        assertEquals("السطر ما اتملاش", 100f, m10(out), 0.01f)
-        assertEquals("عدد التطويلات", 5, out.count { it == TATWEEL })
+        assertEquals("السطر ما اتملاش", 100f, m10(out), 0.01f) // design: behavior
+        assertEquals("عدد التطويلات", 5, out.count { it == TATWEEL }) // design: behavior
         assertTrue("الكشيدة غيّرت الكلمات", out.replace(TATWEEL.toString(), "") == "بب بب")
     }
 
@@ -73,23 +73,23 @@ class MushafFlowTest {
         // سورة ٢ آية ١: البسملة سطر لوحدها، وبعدها الآية في سطر جديد.
         val verses = listOf(PageAyah(2, 1, "بب بب"), PageAyah(2, 2, "ببب"))
         val lines = MushafFlow.layout(verses, 1000f, m10)
-        assertEquals("عدد السطور", 3, lines.size)
+        assertEquals("عدد السطور", 3, lines.size) // design: behavior
         assertEquals("سطر البسملة", BASMALA, lines[0].text)
         assertTrue("البسملة مش متوسّطة", lines[0].centre)
         assertTrue("الآية التانية مش في سطر لوحدها", !lines[1].centre)
         // سورة ١: البسملة هي الآية الأولى، مفيش سطر زيادة.
         val fatiha = MushafFlow.layout(listOf(PageAyah(1, 1, "بب بب")), 1000f, m10)
-        assertEquals("الفاتحة اتزادت فيها بسملة", 1, fatiha.size)
+        assertEquals("الفاتحة اتزادت فيها بسملة", 1, fatiha.size) // design: behavior
     }
 
     @Test fun mapLoadsAndPaginates() {
         MushafMap.clear()
         MushafMap.load("""{"1:1":[1,1,1,1,0],"1:2":[1,1,1,1,0],"2:1":[2,1,1,1,0],"2:2":[2,1,1,1,1]}""")
         assertTrue(MushafMap.isLoaded())
-        assertEquals("صفحة الفاتحة", 2, MushafMap.page(1).size)
-        assertEquals("صفحة البقرة", 2, MushafMap.page(2).size)
-        assertEquals("ترقيم الآية", 2, MushafMap.pageOf(2, 1))
-        assertEquals("الجزء", 1, MushafMap.pageMarks(2)?.juz)
+        assertEquals("صفحة الفاتحة", 2, MushafMap.page(1).size) // design: behavior
+        assertEquals("صفحة البقرة", 2, MushafMap.page(2).size) // design: behavior
+        assertEquals("ترقيم الآية", 2, MushafMap.pageOf(2, 1)) // design: behavior
+        assertEquals("الجزء", 1, MushafMap.pageMarks(2)?.juz) // design: behavior
         assertEquals("آيات السجدة", listOf(2), MushafMap.pageMarks(2)?.sajda)
         assertEquals("سور الصفحة", listOf(2), MushafMap.surahsOn(2))
         MushafMap.clear()

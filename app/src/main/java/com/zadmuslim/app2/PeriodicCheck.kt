@@ -52,11 +52,15 @@ object PeriodicCheck {
         null
     }
 
-    fun stamp(now: Long) {
-        val d = dir ?: return
+    fun stamp(now: Long): Boolean {
+        val d = dir ?: return false
+        // 2026-12-13: لو الختم ما اتكتبش، الفحص الدوري هيتكرر كل إقلاع — لازم يبان، مش يتبلع.
+        var ok = false
         for (n in arrayOf(NAME, BAK)) {
-            Guard.safe("periodic-stamp", Unit) { AtomicIo.writeText(File(d, n), now.toString()) }
+            if (Guard.safe("periodic-stamp", false) { AtomicIo.writeText(File(d, n), now.toString()); true }) ok = true
         }
+        if (!ok) WriteFaults.fail("periodic-stamp")
+        return ok
     }
 
     fun due(now: Long): Boolean = now - lastMs() >= EVERY_MS

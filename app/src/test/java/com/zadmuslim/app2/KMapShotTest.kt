@@ -91,6 +91,7 @@ class KMapShotTest {
         copy.parentFile?.mkdirs()
         copy.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         println("SHOT=${out.path} ${out.length()} ${bmp.width}x${bmp.height} colors=${distinctColors(bmp)}")
+        assertTrue("صورة $name مش مكتوبة على القرص: " + out.path, out.isFile && out.length() > 0L)
         assertTrue("صورة $name فاضية (${out.length()} بايت)", out.length() > 4000)
         assertTrue("صورة $name لون واحد — الرسم ما اتنفذش", distinctColors(bmp) >= 8)
         return bmp

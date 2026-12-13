@@ -43,7 +43,7 @@ class TagPressTest {
         rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
 
     private fun openHome(id: String) {
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_$id"))
+        rule.scrollToAndAssert(hasTestTag("home_$id"), scrollCapFor(Registry.all().size))
         rule.onNodeWithTag("home_$id").performClick()
         rule.waitForIdle()
     }

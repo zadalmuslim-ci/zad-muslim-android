@@ -105,7 +105,11 @@ private val ORNATE_NAME_BASE_SP: Float get() = ZadIdentity.textSp(ZadIdentity.Ro
 private val ORNATE_PRAYER_LABELS = listOf("الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء")
 
 @Composable
-fun HomeOrnateScreen(modifier: Modifier = Modifier) {
+fun HomeOrnateScreen(
+    modifier: Modifier = Modifier,
+    defs: List<ScreenDef> = emptyList(),
+    onOpen: (ScreenDef) -> Unit = {},
+) {
     val ctx = LocalContext.current
     var now by remember { mutableLongStateOf(AppClock.nowMillis(ctx)) }
     // العدّاد بيتحدّث كل دقيقة — مش كل ثانية: التصميم بيعدّ بالساعات والدقايق، والتحديث كل ثانية
@@ -126,6 +130,7 @@ fun HomeOrnateScreen(modifier: Modifier = Modifier) {
         modifier
             .fillMaxSize()
             .background(Brush.verticalGradient(listOf(NAVY_TOP, NAVY_MID, NAVY_BOT)))
+            .homeEntries(defs)
             .testTag("home_ornate"),
     ) {
         // المقاس من الشاشة نفسها مش من رقم ثابت: الميدالية بتاخد ٣٤٪ من الارتفاع كحد أقصى،
@@ -161,6 +166,16 @@ fun HomeOrnateScreen(modifier: Modifier = Modifier) {
             // الأربعة كانوا بيتخزنوا ومحدش بيقراهم؛ اللوحة هنا هي القارئ، والضغط يفتح الشاشة نفسها.
             item(key = "board") { OrnateDailyBoard() }
             item(key = "feelings") { OrnateFeelingsRow() }
+            // 2026-12-13: نفس مداخل الرئيسية العادية — حديث اليوم، تتبّع الصلاة، محاسبة النفس،
+            // وبعدهم بلاطة لكل شاشة مسجّلة. قبل كده السمة دي كانت بتفقد التنقّل كله: الشاشة
+            // بترسم من غير `defs` خالص، فالمستخدم مش قادر يوصل لأي شاشة من الرئيسية.
+            item(key = "daily_hadith") { HomeDailyHadithItem(defs, onOpen) }
+            item(key = "prayer_track") { HomePrayerTrackItem(defs, onOpen) }
+            item(key = "muhasaba") { HomeMuhasabaItem(defs, onOpen) }
+            val entryPages = homeEntryPages(defs, HomeLayout.of(Theme22Material.active().layout))
+            entryPages.forEachIndexed { i, page ->
+                item(key = "entries_" + i) { HomeEntriesPage(page, onOpen) }
+            }
             // 2026-12-12: تحت التلات كروت وفوق كارت الموقع. مفيش موضع ⇒ مفيش عنصر.
             val resume = ornateResume()
             if (resume != null) {

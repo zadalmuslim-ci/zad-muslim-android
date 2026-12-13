@@ -60,14 +60,15 @@ class AssetSource(private val ctx: Context) : ByteSource {
 
     override fun has(path: String): Boolean {
         val n = names
-        for (p in variants(path)) if (p in n) return true
+        // 2026-12-13: الأصول النصية بتتشحن "<name>.xz"، فالاسم في الـAPK بيبقى باللاحقة.
+        for (p in variants(path)) if (p in n || (p + ".xz") in n) return true
         return false
     }
 
     override fun bytes(path: String): ByteArray? {
         for (p in variants(path)) {
             val b = Guard.safe("asset:$p", null as ByteArray?) {
-                ctx.assets.open(p).use { SafeRead.bytesOrNull(it, SafeRead.MAX_CONTENT) }
+                AssetIo.open(ctx, p).use { SafeRead.bytesOrNull(it, SafeRead.MAX_CONTENT) }
             }
             if (b != null) return b
         }

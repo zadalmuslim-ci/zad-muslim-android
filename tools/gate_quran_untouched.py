@@ -62,7 +62,8 @@ def declared_source(tree):
 def check(tree):
     pins = read_pins(tree)
     if pins is None:
-        return None, PINS + " مش موجود"
+        # 2026-12-13: N/A مش نجاح — غياب سجل البصمات = MISSING = FAIL.
+        return False, "MISSING: " + PINS + " مش موجود"
     src = declared_source(tree)
     drift = []
     for want_sha, want_bytes, rel in pins:

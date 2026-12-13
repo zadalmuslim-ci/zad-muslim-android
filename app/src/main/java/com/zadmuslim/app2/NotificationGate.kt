@@ -91,19 +91,23 @@ object NotificationGate {
      * المستخدم مش هيتسأل تاني أبدًا، والسطر في الرئيسية هو اللي هيفضل يقول له. قبلناها لأن البديل
      * (سؤال كل فتحة للتطبيق) أسوأ بكتير: بيزهّق المستخدم وبيخلّيه يرفض رفضًا دائمًا أسرع.
      */
-    fun markAsked(ctx: Context) {
+    fun markAsked(ctx: Context): Boolean {
         // 2026-12-13: النتيجة مستهلكة عن قصد — الفشل بيتعدّ في CryptoStore.commit (WriteFaults) وبيتسجل
         // هنا كمان؛ اللي كان بيحصل قبل كده إن الـBoolean يترمي في السكوت خالص.
         if (!Guard.safe("notify-asked-write", false) { CryptoStore.writeNow(ASKED_KEY, "1".toByteArray()) }) {
             ErrLog.log("STATE", "notify-asked flag not persisted")
+            return false
         }
+        return true
     }
 
     /** صفر الفلاج (تست فقط). */
-    fun forgetAsked(ctx: Context) {
+    fun forgetAsked(ctx: Context): Boolean {
         if (!Guard.safe("notify-asked-clear", false) { CryptoStore.writeNow(ASKED_KEY, "0".toByteArray()) }) {
             ErrLog.log("STATE", "notify-asked flag could not be cleared")
+            return false
         }
+        return true
     }
 
     /** خطّاف تست: يثبّت إجابة «اتسأل قبل كده؟» بلا مخزن. */

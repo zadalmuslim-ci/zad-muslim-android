@@ -565,7 +565,7 @@ object MushafLineCounts {
         table?.let { return it }
         val m = HashMap<Int, Int>(700)
         try {
-            val txt = ctx.assets.open("data/content-lines.json").use { String(SafeRead.bytesOrNull(it, SafeRead.MAX_CONTENT) ?: ByteArray(0), Charsets.UTF_8) }
+            val txt = AssetIo.open(ctx, "data/content-lines.json").use { String(SafeRead.bytesOrNull(it, SafeRead.MAX_CONTENT) ?: ByteArray(0), Charsets.UTF_8) }
             val o = org.json.JSONObject(txt)
             for (k in o.keys()) {
                 val p = k.toIntOrNull() ?: continue

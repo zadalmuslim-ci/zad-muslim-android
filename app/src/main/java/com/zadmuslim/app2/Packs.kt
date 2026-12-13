@@ -92,7 +92,7 @@ object Packs {
         if (matches && man.isFile) return@packTry f
         if (f.isFile && !matches) { ErrLog.log("PACKS", "extracted $name does not match its pin — extracting again"); f.delete() }
         dir.listFiles()?.forEach { old -> if (old.name.startsWith(name) && old.name != f.name && old.name != man.name && old.name != pinFile.name) old.delete() }
-        ctx.assets.open(name).use { i -> f.outputStream().use { o -> i.copyTo(o, 1 shl 16) } }
+        AssetIo.open(ctx, name).use { i -> f.outputStream().use { o -> i.copyTo(o, 1 shl 16) } }
         // النسخة اللى لسه مستخرجة تتقاس دلوقتي: مقيسة سليمة ومطابقة، أو تتكتب بصمتها مرة واحدة، أو تترفض وتتمسح.
         val measured = Guard.safe("sha-new:$name", null as String?) { SafeRead.sha256(f) }
         when (PackPin.verdict(want, sidecarSha(), measured)) {
@@ -110,7 +110,7 @@ object Packs {
             }
         }
         val manOk = Guard.safe("man:$name", false) {
-            ctx.assets.open(extractedManifestName(name)).use { i -> man.outputStream().use { o -> i.copyTo(o, 1 shl 16) } }; true
+            AssetIo.open(ctx, extractedManifestName(name)).use { i -> man.outputStream().use { o -> i.copyTo(o, 1 shl 16) } }; true
         }
         // A manifest that could not be copied used to be swallowed: the pack then opened with no verification at all (V78).
         if (!manOk || !man.isFile) { ErrLog.log("PACKS", "manifest missing for $name — " + PACK_REFUSED_MARKER + ", it will not open unverified"); error = PackFault.MANIFEST; return@packTry null }
@@ -299,8 +299,12 @@ object Packs {
             }
             if (KeyHolder.persistent) {
                 // 2026-12-11 (بوابة AtomicIoTest): عبر AtomicIo، مش كتابة مباشرة — الختم بيتكتب مرة واحدة وهيتقرى كل إقلاع.
-                Guard.safe("corpus-stamp-upgrade", Unit) { AtomicIo.writeText(stamp, CorpusStamp.seal(sha, f.length(), KeyHolder.keys::hmac)) }
-                ErrLog.log("PACKS", "legacy corpus stamp upgraded after a full-file hash match")
+                // 2026-12-13: الختم لو ما اتكتبش، الترقية هتتعاد كل إقلاع بلا أثر — الفشل بيتعدّ.
+                val upgraded = Guard.safe("corpus-stamp-upgrade", false) {
+                    AtomicIo.writeText(stamp, CorpusStamp.seal(sha, f.length(), KeyHolder.keys::hmac)); true
+                }
+                if (!upgraded) WriteFaults.fail("corpus-stamp")
+                else ErrLog.log("PACKS", "legacy corpus stamp upgraded after a full-file hash match")
             }
             return null
         }
@@ -357,7 +361,7 @@ object Packs {
                 val key = KeyRing.dek(id)
                 if (r.encrypted && key == null) throw zpk.ZpkNoKeyException("no key for pack " + id)
                 if (key != null) r.setKey(id, key)
-                val manifest = ctx.assets.open(extractedManifestName(name)).use { i ->
+                val manifest = AssetIo.open(ctx, extractedManifestName(name)).use { i ->
                     SafeRead.bytesOrNull(i, SafeRead.MAX_MANIFEST)
                         ?: throw zpk.ZpkManifestException("manifest unreadable: " + id)
                 }

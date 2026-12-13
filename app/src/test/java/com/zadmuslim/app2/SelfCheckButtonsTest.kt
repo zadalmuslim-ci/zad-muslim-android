@@ -30,7 +30,7 @@ class SelfCheckButtonsTest {
         // قرار 2026-12-07: انتظار ٩٠ ثانية على Packs.ready مستحيل ينجح على شجرة من غير حزمة المحتوى،
         // وبيحرق ٩٠ ثانية في كل تست. بنستنى ١٠ ثوانى وبعدها التست بيكمّل — والنتيجة بتتسجّل زي ما هي.
         try { rule.waitUntil(UiWait.CAP_MS) { Packs.ready } } catch (e: Throwable) { }
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_selfcheck"))
+        rule.scrollToAndAssert(hasTestTag("home_selfcheck"), scrollCapFor(Registry.all().size))
         rule.onNodeWithTag("home_selfcheck").performClick()
     }
 

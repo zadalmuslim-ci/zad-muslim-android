@@ -97,17 +97,26 @@ object MasjidStore {
         return m
     }
 
-    fun save(context: Context, m: Masjid) {
+    fun save(context: Context, m: Masjid): Boolean {
+        // 2026-12-13: `writeNow` بترجّع Boolean وكانت بتترمي، والحالة بتتحدث قبل القرص.
+        if (!CryptoStore.writeNow(KEY, Masjid.encode(m).toByteArray(Charsets.UTF_8))) {
+            WriteFaults.fail("masjid")
+            return false
+        }
         current = m; loaded = true; damaged = false
-        CryptoStore.writeNow(KEY, Masjid.encode(m).toByteArray(Charsets.UTF_8))
         ErrLog.log("MASJID", "saved masjid, offsets=" + m.offsets.size)
+        return true
     }
 
-    fun clear(context: Context) {
-        current = null; loaded = true; damaged = false
+    fun clear(context: Context): Boolean {
         // مفيش delete في CryptoStore: الكتابة الفاضية بتقرأ فاضية، و`decode` بيرجّع null — نفس النتيجة بلا API جديد.
-        Guard.safe("masjid-clear", Unit) { CryptoStore.writeNow(KEY, ByteArray(0)) }
+        if (!Guard.safe("masjid-clear", false) { CryptoStore.writeNow(KEY, ByteArray(0)) }) {
+            WriteFaults.fail("masjid-clear")
+            return false
+        }
+        current = null; loaded = true; damaged = false
         ErrLog.log("MASJID", "cleared")
+        return true
     }
 
     /** للاختبارات. */

@@ -32,7 +32,7 @@ class MuhasabaTest {
         val plan = MuhasabaBank.plan(day)
         var log = MuhasabaLog()
         log = log.put(day, plan[0].id, 3).put(day, plan[1].id, 1)
-        assertEquals(2, log.answered(day))
+        assertEquals(2, log.answered(day)) // design: behavior
         assertEquals(Math.round(100.0 * 4 / (plan.size * 3)).toInt(), log.score(day))
         val missed = MuhasabaView.missed(log, DeedLog(), day).map { it.id }
         assertTrue(missed.contains(plan[1].id))       // «بعضه» مش كمال
@@ -72,12 +72,12 @@ class MuhasabaTest {
     }
 
     @Test fun scale_percent() {
-        assertEquals(-1, MuhasabaScale.percent(emptyList()))
-        assertEquals(0, MuhasabaScale.percent(listOf(0)))
-        assertEquals(100, MuhasabaScale.percent(listOf(3, 3, 3)))
-        assertEquals(50, MuhasabaScale.percent(listOf(3, 0)))
+        assertEquals(-1, MuhasabaScale.percent(emptyList())) // design: behavior
+        assertEquals(0, MuhasabaScale.percent(listOf(0))) // design: behavior
+        assertEquals(100, MuhasabaScale.percent(listOf(3, 3, 3))) // design: behavior
+        assertEquals(50, MuhasabaScale.percent(listOf(3, 0))) // design: behavior
         // قيمة برّه السلّم بتتقصّ، مش بترمي استثناء.
-        assertEquals(100, MuhasabaScale.percent(listOf(9)))
+        assertEquals(100, MuhasabaScale.percent(listOf(9))) // design: behavior
         assertFalse(MuhasabaScale.valid(4))
         assertFalse(MuhasabaScale.valid(-1))
         assertTrue(MuhasabaScale.valid(3))
@@ -86,19 +86,19 @@ class MuhasabaTest {
     @Test fun log_putEraseClear() {
         val day = 20_001
         var log = MuhasabaLog()
-        assertEquals(-1, log.score(day))
+        assertEquals(-1, log.score(day)) // design: behavior
         log = log.put(day, "wird", 3)
-        assertEquals(3, log.value(day, "wird"))
-        assertEquals(1, log.answered(day))
+        assertEquals(3, log.value(day, "wird")) // design: behavior
+        assertEquals(1, log.answered(day)) // design: behavior
         log = log.put(day, "wird", 9)      // قيمة غير صالحة: مفيش تغيير
-        assertEquals(3, log.value(day, "wird"))
+        assertEquals(3, log.value(day, "wird")) // design: behavior
         log = log.erase(day, "wird")
-        assertEquals(-1, log.value(day, "wird"))
-        assertEquals(0, log.recordedDays)  // اليوم اللي فضى بيتشال بالكامل
+        assertEquals(-1, log.value(day, "wird")) // design: behavior
+        assertEquals(0, log.recordedDays)  // اليوم اللي فضى بيتشال بالكامل // design: behavior
         log = log.put(day, "sidq", 2).put(day, "lisan", 1)
-        assertEquals("يوم واحد فيه إجابتين = يوم واحد مسجَّل", 1, log.recordedDays)
-        assertEquals(2, log.answered(day))
-        assertEquals(0, log.clear(day).recordedDays)
+        assertEquals("يوم واحد فيه إجابتين = يوم واحد مسجَّل", 1, log.recordedDays) // design: behavior
+        assertEquals(2, log.answered(day)) // design: behavior
+        assertEquals(0, log.clear(day).recordedDays) // design: behavior
     }
 
     @Test fun scoreAndComplete() {
@@ -107,7 +107,7 @@ class MuhasabaTest {
         var log = MuhasabaLog()
         for (q in plan) log = log.put(day, q.id, 3)
         assertTrue(log.complete(day))
-        assertEquals(100, log.score(day))
+        assertEquals(100, log.score(day)) // design: behavior
         log = log.put(day, plan.first().id, 0)
         // درجة واحدة صفر والباقي كامل ⇒ النسبة = (n−1)/n من ١٠٠ بالتقريب.
         val expected = Math.round(100.0 * (plan.size - 1) / plan.size).toInt()
@@ -122,12 +122,12 @@ class MuhasabaTest {
         var log = MuhasabaLog()
         val today = 20_020
         for (d in listOf(today, today - 1, today - 2)) for (q in MuhasabaBank.plan(d)) log = log.put(d, q.id, 3)
-        assertEquals(3, log.streak(today))
-        assertEquals(3, log.bestStreak())
+        assertEquals(3, log.streak(today)) // design: behavior
+        assertEquals(3, log.bestStreak()) // design: behavior
         // يوم ناقص في النص بيقطع السلسلة.
         log = log.clear(today - 1)
-        assertEquals(1, log.streak(today))
-        assertEquals(1, log.bestStreak())
+        assertEquals(1, log.streak(today)) // design: behavior
+        assertEquals(1, log.bestStreak()) // design: behavior
     }
 
     @Test fun streak_todayIncompleteDoesNotBreakIt() {
@@ -135,7 +135,7 @@ class MuhasabaTest {
         val today = 20_030
         for (d in listOf(today - 1, today - 2)) for (q in MuhasabaBank.plan(d)) log = log.put(d, q.id, 3)
         // النهارده لسه ما بدأش — السلسلة بتفضل ٢ مش صفر.
-        assertEquals(2, log.streak(today))
+        assertEquals(2, log.streak(today)) // design: behavior
     }
 
     @Test fun weekAverage_onlyCountsDaysWithAnswers() {
@@ -143,13 +143,13 @@ class MuhasabaTest {
         val today = 20_040
         val plan = MuhasabaBank.plan(today)
         for (q in plan) log = log.put(today, q.id, 3)
-        assertEquals(100, log.weekAverage(today))
-        assertEquals(1, log.weekDays(today))
-        assertEquals(-1, MuhasabaLog().weekAverage(today))
-        assertEquals(14, log.trend(today).size)
-        assertEquals(7, log.trend(today, 7).size)
-        assertEquals(100, log.trend(today).last())
-        assertEquals(-1, log.trend(today).first())
+        assertEquals(100, log.weekAverage(today)) // design: behavior
+        assertEquals(1, log.weekDays(today)) // design: behavior
+        assertEquals(-1, MuhasabaLog().weekAverage(today)) // design: behavior
+        assertEquals(14, log.trend(today).size) // design: behavior
+        assertEquals(7, log.trend(today, 7).size) // design: behavior
+        assertEquals(100, log.trend(today).last()) // design: behavior
+        assertEquals(-1, log.trend(today).first()) // design: behavior
     }
 
     @Test fun codec_roundTrip_andRejectsGarbage() {
@@ -168,16 +168,16 @@ class MuhasabaTest {
         assertNull(MuhasabaCodec.decode("v1;x=wird:3"))
         assertNull(MuhasabaCodec.decode("v1;1=wird"))
         assertNull(MuhasabaCodec.decode("v1;1=w ird:3"))
-        assertEquals(0, MuhasabaCodec.decode("v1;")!!.recordedDays)
+        assertEquals(0, MuhasabaCodec.decode("v1;")!!.recordedDays) // design: behavior
     }
 
     @Test fun merge_isUnion_andNeverDeletes() {
         val a = MuhasabaLog().put(20_060, "wird", 1)
         val b = MuhasabaLog().put(20_060, "wird", 3).put(20_061, "sidq", 2)
         val m = a.mergedWith(b)
-        assertEquals(3, m.value(20_060, "wird"))   // الأعلى بيفوز
-        assertEquals(2, m.value(20_061, "sidq"))
-        assertEquals(2, m.recordedDays)
+        assertEquals(3, m.value(20_060, "wird"))   // الأعلى بيفوز // design: behavior
+        assertEquals(2, m.value(20_061, "sidq")) // design: behavior
+        assertEquals(2, m.recordedDays) // design: behavior
         // التكرار بنفس النتيجة.
         assertEquals(MuhasabaCodec.encode(m), MuhasabaCodec.encode(m.mergedWith(b)))
     }
@@ -207,21 +207,21 @@ class MuhasabaTest {
         val day = 20_080
         val deeds = DeedLog().set(day, Deed.WIRD, true)
         var log = MuhasabaLog()
-        assertEquals(100, MuhasabaView.score(log, deeds, day))  // سؤال واحد مربوط، وجوابه من الخزنة
+        assertEquals(100, MuhasabaView.score(log, deeds, day))  // سؤال واحد مربوط، وجوابه من الخزنة // design: behavior
         assertFalse(MuhasabaView.complete(log, deeds, day))
         // إجابة المستخدم بتغلب الخزنة.
         log = log.put(day, "wird", 0)
-        assertEquals(0, MuhasabaView.score(log, deeds, day))
+        assertEquals(0, MuhasabaView.score(log, deeds, day)) // design: behavior
         assertTrue(MuhasabaView.missed(log, deeds, day).any { it.id == "wird" })
     }
 
     /** التذكير مسجَّل في نظام التذكيرات الواحد: وقت واحد في اليوم، وموجود في جدول الأوقات. */
     @Test fun reminder_isRegisteredInTheOneReminderSystem() {
         assertTrue(Reminders.TIMES.containsKey(Reminders.MUHASABA))
-        assertEquals(1, Reminders.TIMES[Reminders.MUHASABA]!!.size)
+        assertEquals(1, Reminders.TIMES[Reminders.MUHASABA]!!.size) // design: behavior
         val hm = Reminders.TIMES[Reminders.MUHASABA]!!.first()
-        assertEquals(21, hm[0])
-        assertEquals(0, hm[1])
+        assertEquals(21, hm[0]) // design: behavior
+        assertEquals(0, hm[1]) // design: behavior
     }
 
     @Test fun reminder_nextAtIsOneQuietSlotPerDay() {
@@ -232,9 +232,9 @@ class MuhasabaTest {
         val morning = cal.timeInMillis
         val at = Reminders.nextAt(21, 0, morning, zone)
         val c2 = java.util.Calendar.getInstance(zone).apply { timeInMillis = at }
-        assertEquals(21, c2.get(java.util.Calendar.HOUR_OF_DAY))
-        assertEquals(0, c2.get(java.util.Calendar.MINUTE))
-        assertEquals(13, c2.get(java.util.Calendar.DAY_OF_MONTH))
+        assertEquals(21, c2.get(java.util.Calendar.HOUR_OF_DAY)) // design: behavior
+        assertEquals(0, c2.get(java.util.Calendar.MINUTE)) // design: behavior
+        assertEquals(13, c2.get(java.util.Calendar.DAY_OF_MONTH)) // design: behavior
         // لو الوقت عدّى الموعد، المنبّه بيروح لبكرة — مش بيترمي في الماضي.
         val evening = at + 60_000
         val next = Reminders.nextAt(21, 0, evening, zone)

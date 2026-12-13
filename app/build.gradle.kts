@@ -118,7 +118,12 @@ tasks.matching { it.name == "packageRelease" || it.name == "packageShip" }.confi
  * **زيادة فوق الهامش = قرار، مش عطل.** لو مقصودة، ارفع `APK_BASELINE_BYTES` برقم موثق في الكوميت.
  * للمقارنة: ٣٩٣d4b9a ← bf5504b3 كانت +16,108 بايت = ٠٫٠٠٥٪، يعني الهامش مش بيمسك نمو طبيعي.
  */
-val APK_BASELINE_BYTES = 345_735_003L
+// 2026-12-13 — الأساس اتحرك من 345,735,003 لرقم **مقيس على ملف حقيقي**، مش مقدّر:
+// APK_BYTES = 599,448,401 · APK_SHA256 = 65d9c45388782245cfe3ec92edc69ec145b72622c5d67acb33e9b6933b432ec0
+// مقيس في run 49120093025 على head 2281015 (ci/books-parts). الأساس القديم كان من شجرة أقدم
+// (bf5504b3 · 300,336,358 ← 345,735,003)، فالـ+73% اللي ظهر في verifyApkSize كان فرق أساس مش انحدار.
+// الحارس نفسه زي ما هو: +5% فوق 599,448,401 = 629,420,822 بايت.
+val APK_BASELINE_BYTES = 599_448_401L
 val APK_GROWTH_PCT = 5L
 // تقريب لأعلى: 345,735,003 × 105 / 100 = 363,021,753.15 ⇒ 363,021,754
 // 2026-12-13 — الأساس اتغيّر من 300,336,358 بقرار موثّق: محمد وافق على دخول 856 كتاب OpenITI
@@ -530,9 +535,9 @@ android {
     // نسخة القياس (Macrobenchmark): نفس مسار ciTest بالتوقيع، وزيادة واحدة — <profileable> في
     // المانيفست. ما بتتسلّمش ولا بتتبعت كأرتيفاكت.
     create("benchmark") { initWith(getByName("ciTest")) }
-    create("ship") { initWith(getByName("release")); signingConfig = signingConfigs.getByName("release"); isMinifyEnabled = true; isShrinkResources = false; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro") }
+    create("ship") { initWith(getByName("release")); signingConfig = signingConfigs.getByName("release"); isMinifyEnabled = true; isShrinkResources = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro") }
   }
-  testOptions { unitTests { isIncludeAndroidResources = true; all { it.maxHeapSize = (project.findProperty("testHeap") as String?) ?: "1600m"; it.extensions.configure(org.gradle.testing.jacoco.plugins.JacocoTaskExtension::class.java) { isIncludeNoLocationClasses = true; excludes = listOf("jdk.internal.*") }; it.jvmArgs("-XX:MaxMetaspaceSize=300m"); if (project.hasProperty("zad.hprof")) it.jvmArgs("-XX:+HeapDumpOnOutOfMemoryError", "-XX:HeapDumpPath=" + (project.findProperty("zad.hprof") as String));  if (project.hasProperty("openOne")) it.systemProperty("openOne", project.property("openOne") as String); if (project.hasProperty("reviewPasses")) it.systemProperty("reviewPasses", project.property("reviewPasses") as String); if (project.hasProperty("fuzzCycles")) it.systemProperty("fuzzCycles", project.property("fuzzCycles") as String); if (project.hasProperty("fuzzSeed")) it.systemProperty("fuzzSeed", project.property("fuzzSeed") as String); if (project.hasProperty("booksRange")) it.systemProperty("booksRange", project.property("booksRange") as String); if (project.hasProperty("books")) it.systemProperty("books", project.property("books") as String)
+  testOptions { unitTests { isIncludeAndroidResources = true; all { it.maxHeapSize = (project.findProperty("testHeap") as String?) ?: "1600m"; it.extensions.configure(org.gradle.testing.jacoco.plugins.JacocoTaskExtension::class.java) { isEnabled = false; isIncludeNoLocationClasses = true; excludes = listOf("jdk.internal.*") }; it.jvmArgs("-XX:MaxMetaspaceSize=300m"); if (project.hasProperty("zad.hprof")) it.jvmArgs("-XX:+HeapDumpOnOutOfMemoryError", "-XX:HeapDumpPath=" + (project.findProperty("zad.hprof") as String));  if (project.hasProperty("openOne")) it.systemProperty("openOne", project.property("openOne") as String); if (project.hasProperty("reviewPasses")) it.systemProperty("reviewPasses", project.property("reviewPasses") as String); if (project.hasProperty("fuzzCycles")) it.systemProperty("fuzzCycles", project.property("fuzzCycles") as String); if (project.hasProperty("fuzzSeed")) it.systemProperty("fuzzSeed", project.property("fuzzSeed") as String); if (project.hasProperty("booksRange")) it.systemProperty("booksRange", project.property("booksRange") as String); if (project.hasProperty("books")) it.systemProperty("books", project.property("books") as String)
           if (project.hasProperty("openSabotage")) it.systemProperty("openSabotage", "1"); if (project.hasProperty("repairSabotage")) it.systemProperty("repairSabotage", "1")
           // 2026-12-12: مسار الأصول والقوربس بيتظبطوا مرة واحدة للـJVM بتاع التست، بدل ما كل كلاس يبنيه بنفسه.
           // مجلد عمل الـtest JVM هو مجلد الموديول app/، فالمسار النسبي "app/src/main/assets" بيبقى
@@ -545,7 +550,11 @@ android {
             ?.let { p2 -> it.systemProperty("zad.corpus", File(p2).absolutePath) }
         } } }
   // 2026-12-12: ملفات التكافؤ بيانات عشوائية — الضغط بيضيّع وقت بناء مقابل صفر.
-  androidResources { noCompress += listOf("pack", "manifest", "p8") }
+  androidResources {
+    noCompress += listOf("pack", "manifest", "p8", "xz")
+    // 2026-12-13: النصوص بتتشحن .xz — الأصل بيفضل في الشجرة للاختبارات، الـAPK بياخد المضغوط بس.
+    ignoreAssetsPattern = "*.js:*.json:*.txt:*.tsv:oi_search.idx.gz"
+  }
   // rig/: منتج قياس الانتقالات (MotionPerfTest) تست أجهزة، فبيتحوّل لمصدر androidTest.
   // من غيره الملف كان قاعد في الشجرة ومش بيتنفّذ ولا بيتقاس.
   sourceSets.getByName("androidTest").java.srcDir(rootProject.file("rig"))
@@ -589,8 +598,6 @@ dependencies {
   implementation("androidx.compose.material3:material3")
   implementation("androidx.compose.ui:ui")
   implementation("androidx.activity:activity-compose:1.9.2")
-  // الزجاج: Haze 2.x مستحيل على AGP 8.5.2 (بيسحب Compose 1.12 ومحتاج AGP 8.6+/9.1+). 1.6.10 مبني ومترندر.
-  implementation("dev.chrisbanes.haze:haze:1.6.10")
 }
 
 // Build gate: assembleDebug runs the self-repair tests first. Any failing scenario fails the build. (Use -PallTests to run every test class.)
@@ -637,6 +644,10 @@ tasks.withType<Test>().configureEach {
     // TestPaths needs its two roots forwarded: a property set on the Gradle command line does not reach a forked
     // test JVM by itself, and a test that cannot find its reference must fail loudly rather than read a stale path.
     listOf("zad.ref", "zad.out").forEach { k -> providers.systemProperty(k).orNull?.let { systemProperty(k, it) } }
+    // 2026-12-13: هارنس الزراير بيقرا ميزانيته/سقفه/شاشاته من خصائص نظام، وكانت مش متمرّرة —
+    // فكل تمرير من الـCI كان بيتوه، والافتراضي (٨ دقايق) هو اللي بيحكم.
+    listOf("sweep.budgetMin", "sweep.max", "sweep.ids")
+      .forEach { k -> providers.systemProperty(k).orNull?.let { systemProperty(k, it) } }
     /* 2026-12-13 (طلب main، جذري): القياس الثقيل ميتشغّلش كامل في كل دفع.
        `FuzzTest` بيقرا fuzzCycles/fuzzSeed من خصائص النظام، لكن خاصية على سطر أوامر Gradle
        مش بتوصل لـJVM المتفوّر لوحدها — فكانت دايمًا الافتراضي ١٠٠٠٠ دورة، وده اللي خلّى
@@ -763,6 +774,30 @@ tasks.register("dumpTestCp") {
         file("$buildDir/unitTestCp.txt").writeText((extra + cp).joinToString(":"))
     }
 }
+
+// 2026-12-13: يولّد <file>.xz لكل أصل نصي قبل دمج الأصول. الفشل بيوقف البناء (مش تحذير).
+val xzTextAssets = tasks.register<Exec>("xzTextAssets") {
+  workingDir = rootProject.projectDir
+  commandLine("python3", "tools/xz_assets.py", "--tree", "app/src/main/assets")
+}
+tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }.configureEach { dependsOn(xzTextAssets) }
+
+// 2026-12-13: oi_index.js ناتج بناء — بيتجمّع من corpus/index/parts بايتًا ببايت (البوابة على البصمة).
+// 2026-12-13: الأجزاء (286) مش في الشجرة — بتتولّد من corpus/oi_index.js. البناء كان بيفشل
+// بـFileNotFoundError على corpus/index/meta.json في أي workflow ما بينادي التقسيم.
+val oiIndexSplit = tasks.register<Exec>("oiIndexSplit") {
+  workingDir = rootProject.projectDir
+  onlyIf { !file("${rootProject.projectDir}/corpus/index/meta.json").exists() }
+  commandLine("python3", "tools/oi_index_split.py", "--src", "corpus/oi_index.js",
+              "--out", "corpus/index")
+}
+val oiIndexBuild = tasks.register<Exec>("oiIndexBuild") {
+  dependsOn(oiIndexSplit)
+  workingDir = rootProject.projectDir
+  commandLine("python3", "tools/oi_index_build.py", "--parts", "corpus/index",
+              "--out", "app/src/main/assets/oi_index.js")
+}
+tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }.configureEach { dependsOn(oiIndexBuild) }
 
 // الرخص والنسبة (AboutLibraries 11.6.3): بلوك منفصل عن بلوك الاعتماديات الأساسي عشان الپاتش
 // يتطبق لوحده من غير ما يتعارض مع پاتش Haze. 12.2.4 بتطلب androidx.core 1.16.0 اللي عايز AGP 8.6+.

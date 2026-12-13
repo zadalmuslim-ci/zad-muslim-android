@@ -61,7 +61,9 @@ fun pdfPageLabel(index: Int, total: Int): String =
  * (`pdf_render_failed` · `pdf_note`)، وإحنا بنشوف السبب في اللوج.
  */
 private fun pdfLog(what: String, e: Throwable) {
-    android.util.Log.w("ZadPdf", what, e)
+    // 2026-12-13 (V-01): نص الاستثناء ممكن يحمل اسم ملف المستخدم أو مساره — اللوج بيسجّل النوع
+    // وبصمة الرسالة بس (مش قابلة للعكس)، مش النص. بوابة G621 بتمنع رجوع Throwable في أي لوج.
+    android.util.Log.w("ZadPdf", what + " · " + e.javaClass.simpleName + " · msg#" + (e.message ?: "").hashCode().toString(16))
 }
 
 /** تثبيت رقم الصفحة جوه المدى. ملف بلا صفحات بيرجّع ٠ بدل ما نرمي. */

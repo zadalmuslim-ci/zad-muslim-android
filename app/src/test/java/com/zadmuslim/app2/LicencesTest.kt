@@ -57,16 +57,16 @@ class LicencesTest {
     @Test fun everyVisibleBookHasANamedLicence() {
         assertTrue("the catalogue must carry books", visible.isNotEmpty())
         val empty = visible.count { licenceOf(it).isBlank() }
-        assertEquals("books with no licence text", 0, empty)
+        assertEquals("books with no licence text", 0, empty) // design: behavior
         val markers = listOf("CC BY", "الملك العام", "ملك عام", "The Unlicense", "بإذن", "الموسوعة القرآنية",
             "binbaz.org.sa", "wikisource", "naturalearthdata", "QuranEnc", "تأليف فريق زاد", "مصدر", "OpenITI")
         val unnamed = visible.count { b -> markers.none { licenceOf(b).contains(it) } }
-        assertEquals("books with an unnamed licence", 0, unnamed)
+        assertEquals("books with an unnamed licence", 0, unnamed) // design: behavior
         val keys = books.mapNotNull { zadcore.Jx.str(it["key"]) }.toSet()
         val badTarget = aliased.count { zadcore.Jx.str(it["alias"]) !in keys }
-        assertEquals("every alias points at a book that stays", 0, badTarget)
+        assertEquals("every alias points at a book that stays", 0, badTarget) // design: behavior
         val dups = visible.map { name(it) }.groupingBy { it }.eachCount().filterValues { it > 1 }
-        assertEquals("no two visible books share a name: $dups", 0, dups.size)
+        assertEquals("no two visible books share a name: $dups", 0, dups.size) // design: behavior
         assertEquals("one licence row per visible book", visible.size, Licences.rows(json).size)
         val ccsa = visible.count { licenceOf(it).contains("CC BY-SA") }
         val ccncsa = visible.count { licenceOf(it).contains("CC BY-NC-SA") }
@@ -142,16 +142,16 @@ class LicencesTest {
             "(see OiBooksShapeTest), so the library is empty in the app", lib)
         val keys = books.mapNotNull { zadcore.Jx.str(it["key"]) }.toSet()
         val badTarget = aliased.count { zadcore.Jx.str(it["alias"]) !in keys }
-        assertEquals("every alias points at a book that stays", 0, badTarget)
+        assertEquals("every alias points at a book that stays", 0, badTarget) // design: behavior
         assertEquals("the library shows every shipped book that is neither an alias nor hidden", live.size, lib!!.books.size)
         assertEquals("one attribution row per visible book", visible.size, Licences.rows(json).size)
         assertEquals("every alias row still travels in the file", aliased.size, lib.aliases.size)
         val unresolved = lib.aliases.keys.filter { lib.book(it) == null }
-        assertEquals("every alias key resolves to a book that stays", 0, unresolved.size)
+        assertEquals("every alias key resolves to a book that stays", 0, unresolved.size) // design: behavior
         val snames = lib.searchNames().map { it.first }
         assertTrue("an alias name is searchable", snames.contains("صحيح مسلم") && snames.contains("سنن الترمذي"))
         val byName = lib.searchNames().groupBy { it.first }.filterValues { v -> v.map { it.second.key }.distinct().size > 1 }
-        assertEquals("no search name opens two different books", 0, byName.size)
+        assertEquals("no search name opens two different books", 0, byName.size) // design: behavior
         val merged = mapOf("z069" to "dalayl", "omj" to "z048", "nw137" to "onaw", "z061" to "kitsunna")
         for ((k, t) in merged) {
             assertEquals("the merged key $k opens $t", t, lib.book(k)?.key)

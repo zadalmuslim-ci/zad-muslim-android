@@ -133,7 +133,7 @@ object MushafPack {
         bundledVerdict ?: run {
             val v = try {
                 val len = ctx.assets.openFd(ASSET_NAME).use { it.length }
-                len == EXPECTED_BYTES && sha256(ctx.assets.open(ASSET_NAME)).equals(EXPECTED_SHA256, ignoreCase = true)
+                len == EXPECTED_BYTES && sha256(AssetIo.open(ctx, ASSET_NAME)).equals(EXPECTED_SHA256, ignoreCase = true)
             } catch (e: Throwable) {
                 // فشل الفتح من الـAPK كان بيبان «الحزمة مش مدمجة» ⇒ التطبيق يطلب استيراد من المستخدم بلا سبب.
                 ErrLog.log("MUSHAF", "bundled probe failed: " + e.javaClass.simpleName)
@@ -235,7 +235,7 @@ object MushafPack {
         mushafEntries ?: run {
             // مانيفست مش مقروء ⇒ صفر مدخل ⇒ `firstBad` على صفر مدخل = «صفر عيوب» = شهادة سلامة كدب.
             val mine = try {
-                ctx.assets.open(MANIFEST_ASSET).use { i ->
+                AssetIo.open(ctx, MANIFEST_ASSET).use { i ->
                     Manifest.parse(i.readBytes().toString(Charsets.UTF_8))
                 }
             } catch (e: Throwable) {
@@ -374,7 +374,7 @@ object MushafPack {
     private fun reinstallFromAsset(ctx: Context): Boolean {
         val tmp = File(ctx.filesDir, FILE_NAME + ".incoming")
         if (tmp.exists()) tmp.delete()
-        val open: () -> java.io.InputStream? = assetForTest ?: { ctx.assets.open(ASSET_NAME) }
+        val open: () -> java.io.InputStream? = assetForTest ?: { AssetIo.open(ctx, ASSET_NAME) }
         val copied = try {
             open()?.use { i -> tmp.outputStream().use { o -> copyCapped(i, o) } }
         } catch (e: Throwable) {

@@ -231,17 +231,18 @@ object ZadIdentity {
             return byId(picked.value)
         }
 
-    fun select(id: String) {
-        if (ALL.none { it.id == id }) return
+    fun select(id: String): Boolean {
+        if (ALL.none { it.id == id }) return false
         // SAFE-MAIN: select() من شاشة الإعدادات على الـmain
         picked.value = id
         loaded = true
         // الحفظ على القرص اختيارى: لو المخزن المشفّر لسه ما اتهيّأش (بداية العملية، أو تست)،
         // الاختيار بيفضل شغّال في الذاكرة ومش بيرمي.
-        if (CryptoStore.ready) {
-            runCatching { CryptoStore.writeAsync("uiDir", id.toByteArray()) }
-                .onFailure { ErrLog.log("STATE", "uiDir write rejected: " + (it.message ?: it.javaClass.simpleName)) }
-        }
+        if (!CryptoStore.ready) return true   // المخزن لسه ما اتهيّأش: الاختيار في الذاكرة، مش وعد بحفظ
+        val saved = runCatching { CryptoStore.write("uiDir", id.toByteArray()) }
+            .getOrElse { ErrLog.log("STATE", "uiDir write rejected: " + (it.message ?: it.javaClass.simpleName)); false }
+        if (!saved) WriteFaults.fail("ui-dir")
+        return saved
     }
 
     // ------------------------------------------------------------------ أدوار الألوان

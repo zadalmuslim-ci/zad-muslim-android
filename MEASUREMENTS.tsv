@@ -203,3 +203,38 @@ a11y_motion_unguarded_after	0	sites	29875bae+P1P2P3+motion	task-agent:silent-wri
 a11y_reduce_motion_readers	1	files	29875bae+P1P2P3+motion	G223 R1	قراءة ANIMATOR_DURATION_SCALE فضلت في MotionSpec.kt بس — السياسة مصدر واحد
 gate_G223_rules	5	rules	29875bae+P1P2P3+motion	G223	R1 قراءة واحدة · R2 الجسم بيقرا الإعداد · R3 zadEnter بيحترم · R4 تست بالاسم · R5 كل موقع حركة في app/src/main محروس
 gate_G223_on_HEAD	FAIL	verdict	29875bae	G223 --tree على HEAD	R5: 20 موقع حركة بلا سياسة — البوابة بتمسك العيب الحقيقي قبل الإصلاح
+gate_registry_total	204	gates	ad1385a+patch15	number-gates (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	python3 -c "import gates,sys;sys.path.insert(0,'tools');print(len(gates.GATES))"
+gate_G400_files	8	files	ad1385a+patch15	G400 --tree .	python3 tools/gate/gate_content_numbers.py --tree .
+gate_G400_literal_sites	40	sites	ad1385a+patch15	G400 --tree .	python3 tools/gate/gate_content_numbers.py --tree .
+gate_G400_baseline_sites	40	sites	ad1385a+patch15	G400 --tree .	python3 tools/gate/gate_content_numbers.py --tree .
+gate_G401_verdict	PASS	verdict	ad1385a+patch15	G401 --tree .	python3 tools/gate/gate_unit_report.py --tree .
+gate_G402_files	420	files	ad1385a+patch15	G402 --tree .	python3 tools/gate/gate_py_compile.py --tree .
+gate_G403_scanned	438	files	ad1385a+patch15	G403 --tree .	python3 tools/gate/gate_optional_bang.py --tree .
+gate_G403_bang_sites	0	sites	ad1385a+patch15	G403 --tree .	python3 tools/gate/gate_optional_bang.py --tree .
+gate_G404_manual_rewire	0	sites	ad1385a+patch15	G404 --tree .	python3 tools/gate/gate_b64_seam.py --tree .
+gate_canaries_caught	5	cases	ad1385a+patch15	number-gates (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	زرع كل CANARY[G400..G404] في شجرة مؤقتة وتشغيل بوابته — ٥/٥ حمرت
+gate_id_claims_registered_before_regex_fix	90	ids	ad1385a	gate_id_claims.py --tree .	python3 tools/gate/gate_id_claims.py --tree .
+gate_id_claims_registered_after_regex_fix	113	ids	ad1385a+patch15	gate_id_claims.py --tree .	python3 tools/gate/gate_id_claims.py --tree .
+gate_id_claims_unclaimed_seeded	18	ids	ad1385a+patch15	gate_id_claims.py registered_ids()	البوابات المتسجلة بالطريقة الحديثة اللي السجل ما كانش شايفها
+gate_id_claims_verdict	PASS	verdict	ad1385a+patch15	gate_id_claims.py --tree .	python3 tools/gate/gate_id_claims.py --tree . (CLAIMED=113 REGISTERED=113)
+defects_rows_total	388	rows	ad1385a	number-gates	awk over DEFECTS_OWNERS_20261213.tsv
+defects_open	281	rows	ad1385a	number-gates	awk -F"\t" status column
+defects_root_fixed	101	rows	ad1385a	number-gates	awk -F"\t" status column
+defects_closed_at_head	6	rows	ad1385a	number-gates	awk -F"\t" status column
+defects_need_run_rows	202	rows	ad1385a	number-gates	C8-RELATION 38 + C9-LOGIC 20 + C7-TAIL 144
+defects_need_run_classes	91	classes	ad1385a	number-gates	distinct classes in NEEDS_RUN_CLASSES_20261213.tsv
+junit_runs_here	0	runs	ad1385a	number-gates	لا gradle ولا Android SDK في البيئة — الرن عند وكيل الكومبايلر
+defects_master_rows	444	rows	5551c07	number-gates (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	awk over MASTER_DEFECTS-6b8e1dbc.tsv (D-388 + 56 مش من سجلي)
+defects_master_open_before	390	rows	5551c07	number-gates	awk -F"\t" state column
+defects_master_open_after	48	rows	5551c07	number-gates	awk -F"\t" state column على MASTER_DEFECTS_OWNED_20261213.tsv
+defects_master_open_mine_after	46	rows	5551c07	number-gates	40 C3-CONTENT + 6 C5-REPAIR (مجمّد)
+defects_master_root_fixed_after	149	rows	5551c07	number-gates	101 مدموج (C1 46 + C2 55) + 39 في patch15 (C4 25 + C6 7 + C3-DESIGN 7) + 9 مش من سجلي
+defects_master_needs_run_after	235	rows	5551c07	number-gates	202 من سجلي (C7 144 + C8 38 + C9 20) + 33 مش من سجلي
+defects_master_unowned_after	202	rows	5551c07	number-gates	صفوف needs_run بلا مالك لحد ما وكيل الكومبايلر يترشح
+content_number_sites_before	40	sites	ad1385a	number-gates (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	python3 tools/gate/gate_content_numbers.py --tree . (قبل التعليم)
+content_number_sites_after	0	sites	ad1385a+patch15	number-gates	python3 tools/gate/gate_content_numbers.py --tree . (بعد تعليم ٤٠ سطر)
+content_design_labels_pinned	31	lines	ad1385a+patch15	number-gates	// design: pinned-by-contract — قرار main: وصف المحتوى المشحون عقد مش مرآة
+content_design_labels_behavior	9	lines	ad1385a+patch15	number-gates	// design: behavior — ثوابت API وعدّادات سلوك
+gate_G400_listed	20	files	ad1385a+patch15	G400 --tree .	python3 tools/gate/gate_content_numbers.py --tree . (listed=20 present=20)
+gate_canary_cases	6	cases	ad1385a+patch15	number-gates	٦ حالات مزروعة على ٥ بوابات: G400 حالتين (رقم بلا سبب · سبب مش مطابق) + G401 + G402 + G403 + G404
+c3_rows_closed_by_labels	0	rows	ad1385a+patch15	number-gates	التعليم بينزّل الدين، مش بيقفل صف: القفل محتاج XML

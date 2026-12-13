@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # © زاد المسلم · 2026
-"""G218: **دالة تطبيع واحدة** للتطبيق كله — أي شيل تشكيل تاني في الشجرة ⇒ FAIL بالاسم.
+"""G620: **دالة تطبيع واحدة** للتطبيق كله — أي شيل تشكيل تاني في الشجرة ⇒ FAIL بالاسم.
 
 ليه
 ---
@@ -205,7 +205,7 @@ def main(argv):
         print("INFO", i)
     for b in bad:
         print("FAIL", b)
-    print("G218:", "FAIL %d" % len(bad) if bad else "PASS — دالة تطبيع واحدة")
+    print("G620:", "FAIL %d" % len(bad) if bad else "PASS — دالة تطبيع واحدة")
     return 1 if bad else 0
 
 

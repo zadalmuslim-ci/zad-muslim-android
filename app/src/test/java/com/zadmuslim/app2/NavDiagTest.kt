@@ -49,7 +49,7 @@ class NavDiagTest {
         awaitData()
         compose.waitUntil(UiWait.CAP_MS) { compose.onAllNodes(hasScrollAction()).fetchSemanticsNodes().isNotEmpty() }
         assertEquals("home_library مش موجود في الرئيسية", 1, nodes("home_library"))
-        compose.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_library"))
+        compose.scrollToAndAssert(hasTestTag("home_library"), scrollCapFor(Registry.all().size))
         compose.onNodeWithTag("home_library").performClick()
         Thread.sleep(3000)
         println("LIB_DIAG tree_begin\n" + compose.onRoot().printToString(maxDepth = 10) + "\nLIB_DIAG tree_end")

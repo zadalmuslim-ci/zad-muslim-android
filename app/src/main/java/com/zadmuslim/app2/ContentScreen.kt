@@ -110,9 +110,13 @@ object Reader {
         return r.ifEmpty { null }
     }
 
-    private fun put(name: String, v: String) {
+    private fun put(name: String, v: String): Boolean {
+        // 2026-12-13: كان `Guard.safe(..., Unit)` — نتيجة الكتابة بتترمي جوه الحارس، والقيمة في
+        // `written` بتتحدث قبل القرص. دلوقتي اللي بيتعرض هو اللي اتحفظ.
+        val ok = Guard.safe("reader-write", false) { CryptoStore.write(name, v.toByteArray()) }
+        if (!ok) { WriteFaults.fail("reader-" + name.take(40)); return false }
         written[name] = v
-        Guard.safe("reader-write", Unit) { CryptoStore.writeAsync(name, v.toByteArray()) }
+        return true
     }
 
     fun bookmark(id: String): Boolean = text("rb_$id") == "1"

@@ -67,7 +67,9 @@ fun LibTextSearchPane(lib: OiLib, oiIndexJs: String, tag: String, state: LibSear
         val fast = withContext(Dispatchers.Default) { CorpusSearchIndex.search(query, limit = 40) }
         if (fast != null) {
             state.hits = fast.hits.map {
-                LibSearch.Hit(CorpusSearchIndex.hitBookName(it), CorpusSearchIndex.hitTitle(it), it.section, false, it.snippet)
+                // 2026-12-13: مقتطف الفهرس ممكن يكون فيه وسوم لو المسار اللي رجّعه ما فكّوش؛ التفكيك هنا
+                // كخط دفاع تاني (نفس اللي في CorpusSearchIndex.fromRows).
+                LibSearch.Hit(CorpusSearchIndex.hitBookName(it), CorpusSearchIndex.hitTitle(it), it.section, false, Markers.resolve(it.snippet))
             }
             state.running = false
             state.capped = false
@@ -83,7 +85,12 @@ fun LibTextSearchPane(lib: OiLib, oiIndexJs: String, tag: String, state: LibSear
             // وإعادة الرسم بتتحوّل للـmain لوحدها.
             val n = LibSearch.scan(docs, query, LIB_SEARCH_LIMIT,
                 isCancelled = { my != state.generation },
-                onBatch = { batch -> if (my == state.generation) state.hits = state.hits + batch })
+                onBatch = { batch ->
+                    if (my == state.generation) {
+                        // 2026-12-13: المسح البديل بيرجّع مقتطفات من النص الأصلي؛ الوسوم بتتفكّ قبل العرض.
+                        state.hits = state.hits + batch.map { it.copy(snippet = Markers.resolve(it.snippet)) }
+                    }
+                })
             withContext(Dispatchers.Main) {
                 if (my == state.generation) {
                     state.running = false

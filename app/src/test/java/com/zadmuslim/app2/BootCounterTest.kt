@@ -42,7 +42,7 @@ class BootCounterTest {
     @Test fun twoIncompleteBootsEnterSafeMode() {
         incomplete()
         assertFalse("إقلاع واحد مش كفاية", SafeMode.on)
-        assertEquals("العدّاد بعد إقلاع واحد", 1, BootCounter.read())
+        assertEquals("العدّاد بعد إقلاع واحد", 1, BootCounter.read()) // design: behavior
 
         incomplete()
         assertTrue("إقلاعين ورا بعض من غير شاشة رئيسية ⇒ وضع آمن", SafeMode.on)
@@ -54,36 +54,36 @@ class BootCounterTest {
         incomplete()
         // المستخدم وصل للشاشة الرئيسية فى الوضع الآمن
         BootCounter.done()
-        assertEquals("العدّاد بيتصفّر", 0, BootCounter.read())
+        assertEquals("العدّاد بيتصفّر", 0, BootCounter.read()) // design: behavior
 
         // الإقلاع اللى بعده كامل
         complete()
-        assertEquals(0, BootCounter.read())
+        assertEquals(0, BootCounter.read()) // design: behavior
         assertFalse("إقلاع كامل ⇒ مفيش وضع آمن", SafeMode.on)
     }
 
     @Test fun counterStaysBumpedWhenBootDiesBeforeHome() {
         incomplete()
         // مفيش done() — كأن العملية ماتت
-        assertEquals("الزيادة بتفضل لو الإقلاع ما وصلش", 1, BootCounter.read())
+        assertEquals("الزيادة بتفضل لو الإقلاع ما وصلش", 1, BootCounter.read()) // design: behavior
         incomplete()
-        assertEquals("والتانية بتكمّلها", 2, BootCounter.read())
+        assertEquals("والتانية بتكمّلها", 2, BootCounter.read()) // design: behavior
         assertTrue(SafeMode.on)
     }
 
     @Test fun corruptCounterCountsAsZero() {
         raw("مش رقم")
         File(dir, BootCounter.BAK).writeText("")
-        assertEquals("التالف = صفر", 0, BootCounter.read())
+        assertEquals("التالف = صفر", 0, BootCounter.read()) // design: behavior
         assertFalse("عدّاد تالف ما يقفلش التطبيق", BootCounter.begin())
         assertFalse(SafeMode.on)
-        assertEquals("الإقلاع ده اتحسب واحد بس", 1, BootCounter.read())
+        assertEquals("الإقلاع ده اتحسب واحد بس", 1, BootCounter.read()) // design: behavior
     }
 
     @Test fun corruptPrimaryFallsBackToBackup() {
         raw("تالف")
         File(dir, BootCounter.BAK).writeText("2")
-        assertEquals("الاحتياطى بيتقرا", 2, BootCounter.read())
+        assertEquals("الاحتياطى بيتقرا", 2, BootCounter.read()) // design: behavior
         assertTrue("والعدّاد ٢ بيدخّل وضع آمن", BootCounter.begin())
         assertTrue(SafeMode.on)
     }
@@ -92,8 +92,8 @@ class BootCounterTest {
         SafeMode.enter("BOOT_LOOP 2")
         raw("2")
         assertFalse("مفيش دخول تانى", BootCounter.begin())
-        assertEquals("ومفيش عدّ جديد", 0, BootCounter.read())
-        assertEquals("والسبب ما اتكررش", 1, SafeMode.reasons.size)
+        assertEquals("ومفيش عدّ جديد", 0, BootCounter.read()) // design: behavior
+        assertEquals("والسبب ما اتكررش", 1, SafeMode.reasons.size) // design: behavior
     }
 
     @Test fun retryButtonThenSuccessfulBootLeavesSafeMode() {
@@ -103,11 +103,11 @@ class BootCounterTest {
 
         BootCounter.retry()
         assertFalse("الزرار بيطلع من الوضع الآمن", SafeMode.on)
-        assertEquals(0, BootCounter.read())
+        assertEquals(0, BootCounter.read()) // design: behavior
         assertTrue("والسبب اتشال من الحالة المحفوظة", SafeMode.reasons.isEmpty())
 
         complete()
-        assertEquals(0, BootCounter.read())
+        assertEquals(0, BootCounter.read()) // design: behavior
         assertFalse(SafeMode.on)
         assertTrue("مفيش سبب قديم رجع", SafeMode.reasons.isEmpty())
     }

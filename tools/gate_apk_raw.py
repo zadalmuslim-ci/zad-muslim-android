@@ -117,6 +117,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--apk', required=True)
     ap.add_argument('--min', type=int, default=1, help='minimum number of raw entries')
+    ap.add_argument('--expect-count', type=int,
+                    help='exact number of raw entries the build must carry')
     ap.add_argument('--expect-name', action='append', default=[],
                     help='a raw resource path that must be present (repeatable)')
     ap.add_argument('--expect-fail', action='store_true',
@@ -139,6 +141,8 @@ def main():
     print('RAW ENTRIES: %d' % len(entries))
     for p in sorted(set(paths))[:10]:
         print('  %s' % p)
+    if a.expect_count is not None and len(entries) != a.expect_count:
+        bad.append('raw entries %d != expected %d' % (len(entries), a.expect_count))
     if len(entries) < a.min:
         bad.append('raw entries %d < minimum %d' % (len(entries), a.min))
     missing = sorted(p for p in set(paths) if p and p not in names)

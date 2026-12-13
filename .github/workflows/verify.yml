@@ -202,16 +202,16 @@ jobs:
             --keys app/src/main/assets/zsi_keys.tsv \
             --verify-source \
             --work build/search_index
-          cp build/search_index/oi_search.idx.gz app/src/main/assets/oi_search.idx.gz
-          ls -l app/src/main/assets/oi_search.idx.gz
+          cp build/search_index/oi_search.idx.xz app/src/main/assets/oi_search.idx.xz
+          ls -l app/src/main/assets/oi_search.idx.xz
 
       # 2026-12-12 (وكيل البحث): بوابة نص البحث — بتمسك `{{` في العنوان والمتن، وأي مفتاح مش في
       # zsi_keys.tsv. بتشتغل **بعد** بناء الفهرس (بتقرا الفهرس المبني) و**قبل** رفع الـAPK.
       - name: Gate SEARCH-INDEX-PRESENT (before assemble)
         run: |
           set -euo pipefail
-          test -s app/src/main/assets/oi_search.idx.gz || {
-            echo "::error::assets/oi_search.idx.gz مش موجود — البحث هيموت في الـAPK"; exit 1; }
+          test -s app/src/main/assets/oi_search.idx.xz || {
+            echo "::error::assets/oi_search.idx.xz مش موجود — البحث هيموت في الـAPK"; exit 1; }
 
       # 2026-12-12 (قرار main): نسخة التسليم بتحتاج الحزمة على القرص عند `final_pack/zad_corpus.pack`
       # (المسار اللي build.gradle.kts بيقراه). بتنزّل من release `corpus-v1` وبتتقارن ببصمة

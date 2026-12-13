@@ -17,6 +17,9 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.junit4.createComposeRule
 // 2026-12-13: `onAllNodes` **دالة عضو** في `SemanticsNodeInteractionsProvider` مش extension في الحزمة،
 // فالـimport ليها بيفشل بـ«Unresolved reference: onAllNodes» — والنداء `rule.onAllNodes(...)` شغال بدونها.
@@ -111,6 +114,16 @@ class ButtonSweepRobolectricTest {
         return (t + " " + d + " " + g).trim().replace(',', '،').replace('\n', ' ').take(80)
     }
 
+    /**
+     * الزرار بلا أي اسم (لا نص ولا contentDescription ولا testTag) — في الـCSV بيتكتب «زرار #رقم».
+     * 2026-12-13 (قرار main): العدد ده يتقال لوحده، عشان «زرار #٣» في التقرير تبقى حالة معروفة مش غموض.
+     */
+    private fun unnamed(n: SemanticsNode): Boolean =
+        (n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text } ?: "").isBlank() &&
+            (n.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ") ?: "").isBlank() &&
+            (n.config.getOrNull(SemanticsProperties.TestTag) ?: "").isBlank()
+    }
+
     /** بصمتين بلا ضغط: الشاشة اللي بتتغيّر لوحدها (ساعة/عدّاد) بتخلّي أي ضغطة تطلع CHANGED كذب. */
     private fun unstable(): Boolean {
         val a = fingerprint()
@@ -129,15 +142,73 @@ class ButtonSweepRobolectricTest {
             else -> NO_RESPONSE
         }
 
-    private fun shot(name: String) {
-        try {
+    /**
+     * صورة + دليل إنها **فيها حبر**، مكتوبة في الشجرة المتعقَّبة (`screens/btn/`).
+     * 2026-12-13: إطار أبيض أو أسود بيكتب PNG سليم وبيعدّي فحوص الحجم — البكسلات نفسها هي الدليل.
+     * صورة فاضية أو مش مكتوبة = MISSING، مش PASS.
+     */
+    private fun shot(name: String): Bitmap? {
+        return try {
             val img = rule.onRoot().captureToImage().asAndroidBitmap()
-            val out = TestPaths.out("screens/btn/" + name + ".png")
+            val out = TestPaths.tracked("screens/btn/" + name + ".png")
             out.parentFile?.mkdirs()
             out.outputStream().use { img.compress(Bitmap.CompressFormat.PNG, 90, it) }
+            assertTrue("الصورة مش مكتوبة على القرص: " + out.path, out.isFile && out.length() > 0L)
+            if (ink(img) == 0) emptyShots.add(name)
+            img
+        } catch (e: AssertionError) {
+            throw e
         } catch (e: Throwable) {
+            shotFail.add(name + "(" + e.javaClass.simpleName + ")")
             println("SHOT_FAIL $name ${e.javaClass.simpleName}: ${e.message}")
+            null
         }
+    }
+
+    /**
+     * بيكتب نص في كل خانة إدخال قبل الضغط.
+     * 2026-12-13 (رن CI حقيقي): ٨٢ من ٩١ ضغطة طلعت NO_RESPONSE، وكلها أزواج (خانة إدخال + زرار «أضف»)
+     * — الزرار مش ميت، هو محتاج نص. من غير الملء، الرقم بيكذب ويحوّل ٣١ شاشة لعطل وهمي.
+     */
+    private fun fillInputs(): Int {
+        var filled = 0
+        val n = try { rule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().size } catch (e: Throwable) { 0 }
+        for (j in 0 until n) {
+            try {
+                rule.onAllNodes(hasSetTextAction())[j].performTextReplacement("1")
+                filled++
+            } catch (e: Throwable) {
+                try { rule.onAllNodes(hasSetTextAction())[j].performTextInput("1"); filled++ } catch (e2: Throwable) { }
+            }
+        }
+        if (filled > 0) rule.waitForIdle()
+        return filled
+    }
+
+    /** بكسلات مش خلفية (الخلفية = لون الكورنر) — عيّنة كل ٤ بكسل، رخيصة وكافية. */
+    private fun ink(bmp: Bitmap): Int {
+        val bg = bmp.getPixel(0, 0)
+        var n = 0
+        var y = 0
+        while (y < bmp.height) {
+            var x = 0
+            while (x < bmp.width) { if (bmp.getPixel(x, y) != bg) n++; x += 4 }
+            y += 4
+        }
+        return n
+    }
+
+    /** كام بكسل اتغيّر بين صورتين — -1 لو المقاس مختلف (يعني مفيش مقارنة أصلًا). */
+    private fun diffPx(a: Bitmap?, b: Bitmap?): Int {
+        if (a == null || b == null || a.width != b.width || a.height != b.height) return -1
+        var n = 0
+        var y = 0
+        while (y < a.height) {
+            var x = 0
+            while (x < a.width) { if (a.getPixel(x, y) != b.getPixel(x, y)) n++; x += 4 }
+            y += 4
+        }
+        return n
     }
 
     // ---------------------------------------------------------------- الكاناري
@@ -200,12 +271,14 @@ class ButtonSweepRobolectricTest {
         var trimmed = 0
         // ميزانية وقت: الشِرد في الـCI مسقوف ١٨ دقيقة **لكل الكلاسات**، و٢٨٠ شاشة × لحد ٤٠ ضغطة
         // ممكن ياكلوها كلها. لو الميزانية خلصت بنوقف ونعلن `truncated` ونفشل — «قياس ناقص» مش «صفر ميت».
-        val budgetMs = (System.getProperty("sweep.budgetMin")?.toIntOrNull() ?: 8) * 60_000L
+        // 2026-12-13: ٨ دقايق خلصت عند شاشة ٢٧٦ من ٢٧٨ في الرن الحقيقي — والملء بيزوّد الوقت،
+        // فالافتراضي بقى ٢٠، و`-Dsweep.budgetMin` بيوصّل قيمة الـCI (build.gradle.kts بيمرّرها).
+        val budgetMs = (System.getProperty("sweep.budgetMin")?.toIntOrNull() ?: 20) * 60_000L
         val startedAt = System.currentTimeMillis()
         var truncated = false
 
         val rows = ArrayList<String>()
-        rows.add("screen,index,label,outcome")
+        rows.add("screen,index,label,outcome,px,filled,named")
         val textless = ArrayList<String>()
         var clicks = 0
         var changed = 0
@@ -213,6 +286,13 @@ class ButtonSweepRobolectricTest {
         var guarded = 0
         var unstableRows = 0
         val deadList = ArrayList<String>()
+        val emptyShots = ArrayList<String>()
+        // 2026-12-13: من ٢٧٦ شاشة اتفتحت في الرن، ٥٠ بس كان فيها عنصر قابل للضغط. الـ٢٢٦ الباقيين
+        // لازم يطلعوا بالاسم عشان يتفرّقوا: شاشة عرض مقصودة (قايمة مسموحة بسبب) ولا شاشة مكسورة.
+        val zeroClick = ArrayList<String>()
+        var unnamedCount = 0
+        val unnamedList = ArrayList<String>()
+        val shotFail = ArrayList<String>()
 
         for (def in screens) {
             if (System.currentTimeMillis() - startedAt > budgetMs) { truncated = true; break }
@@ -229,6 +309,7 @@ class ButtonSweepRobolectricTest {
             println("SWEEP_SCREEN id=" + def.id + " clicks=" + n + " texts=" + texts.size + " unstable=" + moving)
             shot(def.id + "_screen")
 
+            if (n == 0) zeroClick.add(def.id + "\t" + texts.size)
             if (n > maxPerScreen) {
                 trimmed += n - maxPerScreen
                 println("SWEEP_TRIM " + def.id + " clicks=" + n + " cap=" + maxPerScreen)
@@ -241,10 +322,14 @@ class ButtonSweepRobolectricTest {
                 rule.waitForIdle()
                 if (rule.onAllNodes(hasClickAction()).fetchSemanticsNodes().size <= i) continue
 
+                // النص الأول، وبعدين البصمة: الضغط بيحصل على شاشة فيها محتوى، مش على خانة فاضية.
+                val filled = fillInputs()
                 val before = fingerprint()
                 val navBefore = Nav.target
-                val lbl = label(rule.onAllNodes(hasClickAction()).fetchSemanticsNodes()[i])
-                shot(def.id + "_" + i + "_before")
+                val node = rule.onAllNodes(hasClickAction()).fetchSemanticsNodes()[i]
+                val lbl = label(node)
+                if (unnamed(node)) { unnamedCount++; unnamedList.add(def.id + " #" + i) }
+                val beforeBmp = shot(def.id + "_" + i + "_before")
                 val verdict = try {
                     rule.onAllNodes(hasClickAction())[i].performSemanticsAction(SemanticsActions.OnClick)
                     rule.waitForIdle()
@@ -253,8 +338,10 @@ class ButtonSweepRobolectricTest {
                     println("CLICK_FAIL " + def.id + " i=" + i + " " + e.javaClass.simpleName + ": " + e.message)
                     "CLICK_FAILED"
                 }
-                shot(def.id + "_" + i + "_after")
-                rows.add(def.id + "," + i + ",\"" + lbl + "\"," + verdict)
+                val afterBmp = shot(def.id + "_" + i + "_after")
+                // اتغيروا فعلًا؟ عمود مقيس، مش استنتاج من شجرة الـsemantics وحدها.
+                val px = diffPx(beforeBmp, afterBmp)
+                rows.add(def.id + "," + i + ",\"" + lbl + "\"," + verdict + "," + px + "," + filled + "," + (if (unnamed(node)) 0 else 1))
                 clicks++
                 when (verdict) {
                     CHANGED -> changed++
@@ -266,7 +353,14 @@ class ButtonSweepRobolectricTest {
             }
         }
 
-        val csv = TestPaths.out("screens/buttons_jvm.csv")
+        // قايمة الشاشات بلا أي عنصر قابل للضغط: الاسم + عدد النصوص الظاهرة (صفر نص = شاشة فاضية كمان).
+        val zeroFile = TestPaths.tracked("screens/buttons_zero.tsv")
+        zeroFile.parentFile?.mkdirs()
+        zeroFile.writeText("screen\tvisible_texts\n" + zeroClick.joinToString("\n") + "\n")
+        println("ZAD_ZERO_CLICK=" + zeroClick.size + " من " + screens.size)
+        println("ZAD_UNNAMED=" + unnamedCount + " من " + clicks + " ضغطة" +
+            (if (unnamedList.isEmpty()) "" else " | " + unnamedList.joinToString(" ")))
+        val csv = TestPaths.tracked("screens/buttons_jvm.csv")
         csv.parentFile?.mkdirs()
         csv.writeText(rows.joinToString("\n") + "\n")
         println("ZAD_BUTTONS_JVM screens=" + screens.size + " clicks=" + clicks + " changed=" + changed +
@@ -280,6 +374,7 @@ class ButtonSweepRobolectricTest {
                 "(screens=" + screens.size + " trimmed=" + trimmed + ") — " +
                 "ارفع sweep.budgetMin أو قسّم بـ-Dsweep.ids. الرقم الجزئي مش رقم.",
             !truncated)
+        assertTrue("صور فاضية أو مش مكتوبة (MISSING مش PASS): " + (emptyShots + shotFail), emptyShots.isEmpty() && shotFail.isEmpty())
         assertTrue("شاشات بلا أي نص ظاهر: " + textless, textless.isEmpty())
         assertTrue("الهارنس ما ضغطش ولا زرار (screens=" + screens.size + ")", clicks > 0)
         assertTrue("أزرار ميتة (مفيش أي أثر للضغط): " + deadList, deadList.isEmpty())

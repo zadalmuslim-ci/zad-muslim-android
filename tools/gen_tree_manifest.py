@@ -25,7 +25,12 @@ OUT = os.path.join(HERE, 'TREE_MANIFEST.txt')
 # Build outputs and caches: they are regenerated, they change on every build, and they are not
 # part of what a reviewer audits. The old copy listed .kotlin/errors/*.log, which is exactly the
 # churn this list does not need.
-DEFAULT_EXCLUDE = ('.git', '.gradle', '.kotlin', '.idea', 'build', '__pycache__')
+# 2026-12-13 (قرار main): مخرجات الرن بتتستثنى من المانيفست، مش بس من الشجرة.
+# `screens/` = صور + `buttons_jvm.csv` بيولّدهم هارنس الزراير في **كل** بناء. المانيفست غرضه
+# يثبت إن **المصدر** ما اتغيرش؛ مخرج رن جوّه = سطر بيتغير كل بناء، وضجيج دائم يخلي المانيفست
+# يتجاهل. الاستثناء هنا هو نفس المنطق اللي استثنى `build/` من الأول.
+RUN_OUTPUT_DIRS = ('screens',)
+DEFAULT_EXCLUDE = ('.git', '.gradle', '.kotlin', '.idea', 'build', '__pycache__') + RUN_OUTPUT_DIRS
 
 
 def sha(p):

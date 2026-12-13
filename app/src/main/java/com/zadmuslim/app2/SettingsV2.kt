@@ -296,6 +296,7 @@ private fun ZadDirectionSwitch(d: ZadIdentity.Direction, p: ZadIdentity.Palette)
                     title = dir.name,
                     sub = if (active) pair.second + " — المختار الآن" else pair.second,
                     tag = "settings_dir_" + dir.id,
+                    // 2026-12-13: الاختيار بيرجع Boolean — اللي ما اتحفظش على القرص ما بيعرضش «المختار الآن».
                     onClick = { ZadIdentity.select(dir.id) },
                     showDivider = i < list.size - 1,
                     trailing = false,

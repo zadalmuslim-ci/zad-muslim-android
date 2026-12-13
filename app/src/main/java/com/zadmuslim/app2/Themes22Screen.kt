@@ -47,6 +47,7 @@ fun Themes22Screen(tag: String = "themes22") {
             Column(
                 Modifier
                     .fillMaxWidth()
+                    // 2026-12-13: الثيم ما بيتغيّرش على الشاشة غير لما يتكتب على القرص.
                     .testTag("themes22_pick").zadClickable { Themes22.Chosen.select(t.name) }
                     .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                     .background(Brush.verticalGradient(listOf(hex(t.bgTop), hex(t.bgBottom))))

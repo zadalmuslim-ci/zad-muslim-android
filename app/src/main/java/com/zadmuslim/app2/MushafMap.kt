@@ -51,7 +51,7 @@ object MushafMap {
     fun ensure(ctx: Context): Boolean {
         if (raw != null) return true
         return try {
-            val txt = ctx.assets.open(ASSET).use { String(readCapped(it, MAX_ASSET_BYTES), Charsets.UTF_8) }
+            val txt = AssetIo.open(ctx, ASSET).use { String(readCapped(it, MAX_ASSET_BYTES), Charsets.UTF_8) }
             load(txt)
             raw != null
         } catch (t: Throwable) {

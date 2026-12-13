@@ -59,22 +59,22 @@ class KBankStreamTest {
         val full = stream("الصلاة", limit = 100000)
         val cut = stream("الصلاة", limit = 100000, cancelAfter = 2)
         println("STREAM_CANCEL full_done=" + full.progress.lastOrNull()?.done + " cut_done=" + cut.progress.lastOrNull()?.done + " cut_emitted=" + cut.emitted)
-        assertTrue("الإلغاء لازم يوقف المرور بدل ما يكمّل", cut.progress.lastOrNull()!!.done < full.progress.lastOrNull()!!.done)
+        assertTrue("الإلغاء لازم يوقف المرور بدل ما يكمّل", (cut.progress.lastOrNull() ?: throw AssertionError("المرور الملغي ما سجّلش تقدّم — UNMEASURED stream.cut")).done < (full.progress.lastOrNull() ?: throw AssertionError("المرور الكامل ما سجّلش تقدّم — UNMEASURED stream.full")).done)
     }
 
     @Test fun capStopsAndSaysCapped() = withPacks {
         val r = stream("الصلاة", limit = 5)
         println("STREAM_CAP emitted=" + r.emitted + " capped=" + (r.progress.lastOrNull()?.capped ?: false))
-        assertEquals(5, r.emitted)
-        assertTrue("السقف لازم يُعلَن", r.progress.lastOrNull()!!.capped)
+        assertEquals(5, r.emitted) // design: behavior
+        assertTrue("السقف لازم يُعلَن", (r.progress.lastOrNull() ?: throw AssertionError("السقف ما سجّلش تقدّم — UNMEASURED stream.cap")).capped)
     }
 
     @Test fun progressReachesEveryShard() = withPacks {
         val r = stream("الصلاة", limit = 100000)
         val last = r.progress.last()
         println("STREAM_PROGRESS done=" + last.done + " total=" + last.total)
-        assertEquals(23, last.total)
-        assertEquals(23, last.done)
+        assertEquals(23, last.total)  // design: behavior
+        assertEquals(23, last.done)  // design: behavior
     }
 
     /** التطبيع: نفس الكلمة بالتطويل وبالزوائد غير المرئية لازم تعطى نفس النتيجة. */
