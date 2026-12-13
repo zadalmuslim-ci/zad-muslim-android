@@ -47,7 +47,7 @@ class NavDiagTest {
 
     @Test fun printLibraryTree() {
         awaitData()
-        compose.waitUntil(30000) { compose.onAllNodes(hasScrollAction()).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(UiWait.CAP_MS) { compose.onAllNodes(hasScrollAction()).fetchSemanticsNodes().isNotEmpty() }
         assertEquals("home_library مش موجود في الرئيسية", 1, nodes("home_library"))
         compose.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_library"))
         compose.onNodeWithTag("home_library").performClick()

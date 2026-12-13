@@ -52,7 +52,7 @@ class ZadShotsTest {
         // الانتظار على شرط حقيقي (ready أو loadFailed) بميزانية ١٨٠ ثانية، والرسالة بتفرّق
         // بين «مهلة خلصت والمحتوى لسه بيحمّل» و«المحتوى فشل فعلًا» — قبل كده الاتنين كانوا
         // بيطلعوا نفس الرسالة وضيّعوا سبب الفشل.
-        rule.waitUntil(180_000) { Data.ready.value || Data.loadFailed.value }
+        rule.waitUntil(UiWait.CAP_MS) { Data.ready.value || Data.loadFailed.value }
         assertTrue(
             "content load failed: ready=" + Data.ready.value + " loadFailed=" + Data.loadFailed.value +
                 " failedFiles=" + Data.failedFiles.value + " errors=" + ErrLog.snapshot().takeLast(3),

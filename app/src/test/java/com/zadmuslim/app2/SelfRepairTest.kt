@@ -31,7 +31,7 @@ class SelfRepairTest {
     private val ctx get() = rule.activity.applicationContext
     private fun openHome(id: String) {
         // Data.ready flips on a background thread; until Compose recomposes there is no scrollable node to scroll.
-        rule.waitUntil(30000) { rule.onAllNodes(hasScrollAction()).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodes(hasScrollAction()).fetchSemanticsNodes().isNotEmpty() }
         rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_$id")); rule.onNodeWithTag("home_$id").performClick()
     }
 
@@ -110,7 +110,7 @@ class SelfRepairTest {
         openHome("selfcheck")
         rule.onNodeWithTag("run_check").performClick()
         // The check runs on Dispatchers.IO, so its result rows exist only after it finishes.
-        rule.waitUntil(90000) { rule.onAllNodesWithTag("sc_cycles").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("sc_cycles").fetchSemanticsNodes().isNotEmpty() }
         // Thirty cycles must run. The passed-cycle count reads 0 of 30 in a debug JVM because the platform axes
         // (signature, security, permissions, speed) cannot pass there; the content and integrity axes must be full,
         // which is the property this test owns.

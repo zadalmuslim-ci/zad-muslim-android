@@ -292,12 +292,12 @@ class UiTest {
         openHome("askCalc")
         rule.onNodeWithTag("ask_calc_field").performTextInput("كم آية في القرآن")
         rule.onNodeWithTag("ask_calc_go").performClick()
-        rule.waitUntil(30_000) { rule.onAllNodesWithTag("ask_calc_number").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("ask_calc_number").fetchSemanticsNodes().isNotEmpty() }
         rule.onNode(hasText("٦٢٣٦", substring = true)).assertExists()
         rule.onNodeWithTag("ask_calc_field").performTextClearance()
         rule.onNodeWithTag("ask_calc_field").performTextInput("ايه الكلام ده")
         rule.onNodeWithTag("ask_calc_go").performClick()
-        rule.waitUntil(30_000) { rule.onAllNodesWithTag("ask_calc_no").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("ask_calc_no").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("ask_calc_no").assertExists()
     }
 
@@ -461,7 +461,7 @@ class UiTest {
     private fun hadithFlow(screen: String, varName: String, file: String, tag: String) {
         openHome(screen)
         val book = Hadiths.load(varName, file)!!
-        rule.waitUntil(30_000) { rule.onAllNodesWithTag("${tag}_kit_0").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("${tag}_kit_0").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("${tag}_name").assertTextEquals(book.name)
         rule.onNodeWithTag("${tag}_kit_0").performClick(); rule.waitForIdle()
         val kit = 0
@@ -487,11 +487,11 @@ class UiTest {
      */
     @Test fun hadithBooksOpensACollectionFromTheList() = withRealPack {
         openHome("hadithBooks")
-        rule.waitUntil(30_000) { rule.onAllNodesWithTag("hadithBooks_row_0").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("hadithBooks_row_0").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("hadithBooks_row_0").performClick()
         rule.waitForIdle()
         val book = Hadiths.load("HAD_BUKHARI", "data/had_bukhari.js")!!
-        rule.waitUntil(30_000) { rule.onAllNodesWithTag("hadithBooks_bukhari_kit_0").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("hadithBooks_bukhari_kit_0").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("hadithBooks_bukhari_name").assertTextEquals(book.name)
         rule.onNodeWithTag("hadithBooks_all").performClick()
         rule.waitForIdle()
@@ -506,10 +506,10 @@ class UiTest {
      */
     @Test fun narratorCardOpensFromTheChainWithItsNameAndDate() = withRealPack {
         openHome("hadithBooks")
-        rule.waitUntil(30_000) { rule.onAllNodesWithTag("hadithBooks_row_0").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("hadithBooks_row_0").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("hadithBooks_row_0").performClick()
         val book = Hadiths.load("HAD_BUKHARI", "data/had_bukhari.js")!!
-        rule.waitUntil(30_000) { rule.onAllNodesWithTag("hadithBooks_bukhari_kit_0").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("hadithBooks_bukhari_kit_0").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("hadithBooks_bukhari_kit_0").performClick(); rule.waitForIdle()
         val bab = book.babs.indices.first { i -> book.hadiths.any { it.kit == 0 && it.bab == i } }
         rule.onNodeWithTag("hadithBooks_bukhari_bab_0").performClick(); rule.waitForIdle()
@@ -539,13 +539,13 @@ class UiTest {
 
     /** M2 item 20: the five books all open from home (3 hadith collections + riyad + its commentary dalil140). */
     @Test fun fiveBooksAllOpen() = withRealPack {
-        openHome("bukhari"); rule.waitUntil(30_000) { rule.onAllNodesWithTag("bkh_kit_0").fetchSemanticsNodes().isNotEmpty() }
+        openHome("bukhari"); rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("bkh_kit_0").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("bkh_name").assertExists()
         rule.onNodeWithTag("back_home").performClick(); rule.waitForIdle()
-        openHome("muslim"); rule.waitUntil(30_000) { rule.onAllNodesWithTag("msl_kit_0").fetchSemanticsNodes().isNotEmpty() }
+        openHome("muslim"); rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("msl_kit_0").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("msl_name").assertExists()
         rule.onNodeWithTag("back_home").performClick(); rule.waitForIdle()
-        openHome("tirmidhi"); rule.waitUntil(30_000) { rule.onAllNodesWithTag("trm_kit_0").fetchSemanticsNodes().isNotEmpty() }
+        openHome("tirmidhi"); rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("trm_kit_0").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("trm_name").assertExists()
         rule.onNodeWithTag("back_home").performClick(); rule.waitForIdle()
         openHome("riyad")
@@ -1100,7 +1100,7 @@ class UiTest {
         openHomeScreen("settings")
         rule.onNodeWithTag("settings_hub").performScrollToNode(hasTestTag("settings_boost"))
         rule.onNodeWithTag("settings_boost").performClick()
-        rule.waitUntil(120_000) { ZadBoost.last != null }
+        rule.waitUntil(UiWait.CAP_MS) { ZadBoost.last != null }
         val r = ZadBoost.last!!
         println("BOOST_STEPS=" + r.steps.joinToString(" | ") { it.name + "=" + it.ms + "ms " + it.detail })
         assertEquals("كل الخطوات بتشتغل في كل ضغطة", 5, r.steps.size)
@@ -1303,7 +1303,7 @@ class UiTest {
     @Test fun mushafPackShowsOneRealStateAndButtonsThatFollowIt() {
         openHomeScreen("mushafPack")
         val tags = listOf("mimp_state_missing", "mimp_state_rejected", "mimp_state_ready")
-        rule.waitUntil(30_000L) {
+        rule.waitUntil(UiWait.CAP_MS) {
             tags.any { rule.onAllNodesWithTag(it).fetchSemanticsNodes().isNotEmpty() }
         }
         val shown = tags.filter { rule.onAllNodesWithTag(it).fetchSemanticsNodes().isNotEmpty() }
@@ -1409,7 +1409,7 @@ class UiTest {
         openHomeScreen("answer")
         assertEquals("كارت آية قبل الكتابة", 0, rule.onAllNodesWithTag("answer_ayah_card").fetchSemanticsNodes().size)
         rule.onNodeWithTag("answer_field").performTextInput("الصبر")
-        rule.waitUntil(30_000) { rule.onAllNodesWithTag("answer_ayah_card").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("answer_ayah_card").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("answer_ayah_src").assertExists()
         assertTrue("مصدر الآية مش ظاهر", rule.onAllNodesWithText("من القرآن", substring = true).fetchSemanticsNodes().isNotEmpty())
         assertTrue("كارت الآية فاضي", rule.onNodeWithTag("answer_ayah_card").fetchSemanticsNode().children.isNotEmpty())
@@ -1422,7 +1422,7 @@ class UiTest {
         rule.waitForIdle()
         assertEquals("كارت قبل الكتابة", 0, rule.onAllNodesWithTag("situation_card").fetchSemanticsNodes().size)
         rule.onNodeWithTag("situation_field").performTextInput("أنا خايف")
-        rule.waitUntil(30_000) { rule.onAllNodesWithTag("situation_card").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("situation_card").fetchSemanticsNodes().isNotEmpty() }
         assertTrue("مرجع السورة مش ظاهر", rule.onAllNodesWithText("سورة", substring = true).fetchSemanticsNodes().isNotEmpty())
         assertTrue("كارت الموقف فاضي", rule.onNodeWithTag("situation_card").fetchSemanticsNode().children.isNotEmpty())
     }
@@ -1485,9 +1485,9 @@ class UiTest {
         openHomeScreen("unifiedSearch")
         rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("unified_field").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("unified_tab_btn_1").performClick()
-        rule.waitUntil(30_000) { rule.onAllNodesWithText("اكتب حرفين على الأقل", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithText("اكتب حرفين على الأقل", substring = true).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("unified_field").performTextInput("الصبر")
-        rule.waitUntil(30_000) { rule.onAllNodesWithText("نتيجة في", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithText("نتيجة في", substring = true).fetchSemanticsNodes().isNotEmpty() }
     }
 
     /** «التلقين»: الآية المعروضة من المصحف المشحون (سورة الملك)، و«اللي بعدها» بتنقّل لآية تانية فعلًا. */

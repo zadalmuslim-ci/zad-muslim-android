@@ -76,7 +76,7 @@ class VisualCoverageTest {
         append('\t').append(tags.size).append('\t').append(tags.joinToString(",").take(300))
 
     @Test fun everyRegisteredScreenOpensAndRenders() {
-        rule.waitUntil(180_000) { Data.ready.value || Data.loadFailed.value }
+        rule.waitUntil(UiWait.CAP_MS) { Data.ready.value || Data.loadFailed.value }
         // 2026-12-12: **التحميل مش الرسم.** لو المحتوى ما اتحمّلش، التست كان بيرمي قبل أي شاشة، والنتيجة
         // كانت تبان زي ١١٦ عطل رسم — وده يوجّه أي حد يفتّش في مكان غلط. الحالة `DATA_NOT_READY` بتقول
         // الحقيقة بالاسم في نفس `coverage.tsv`، والتست لسه بيفشل (المحتوى شرط، مش اختيار).

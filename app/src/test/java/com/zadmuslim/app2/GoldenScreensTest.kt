@@ -57,7 +57,7 @@ class GoldenScreensTest {
     }
 
     @Test fun everyRegisteredScreenRendersToAPng() {
-        rule.waitUntil(180_000) { Data.ready.value || Data.loadFailed.value }
+        rule.waitUntil(UiWait.CAP_MS) { Data.ready.value || Data.loadFailed.value }
         assertTrue(
             "content load failed: ready=" + Data.ready.value + " loadFailed=" + Data.loadFailed.value +
                 " failedFiles=" + Data.failedFiles.value + " errors=" + ErrLog.snapshot().takeLast(3),

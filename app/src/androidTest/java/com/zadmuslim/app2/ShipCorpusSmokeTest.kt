@@ -65,7 +65,7 @@ class ShipCorpusSmokeTest {
         val cats = lib?.cats?.size ?: 0
         println("SHIP_SMOKE books=$books cats=$cats")
 
-        rule.waitUntil(60_000) { rule.onAllNodesWithTag("import_button").fetchSemanticsNodes().isEmpty() }
+        rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("import_button").fetchSemanticsNodes().isEmpty() }
         println("SHIP_SMOKE importScreen=gone")
         assertTrue("كتب المكتبة = $books — المحتوى مش متاح بعد الاستيراد", books > 0)
     }

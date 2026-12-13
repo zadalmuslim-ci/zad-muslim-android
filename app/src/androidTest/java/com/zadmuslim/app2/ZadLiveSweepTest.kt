@@ -112,7 +112,7 @@ class ZadLiveSweepTest {
         // بس ده في عملية تانية وبيتمسح مع أول `am instrument`.
         // الإصلاح: نفس اللي بيعمله المستخدم — لو شاشة الاستيراد ظاهرة، دوس «بعدين»، وبعدين استنى الرئيسية.
         val ready = runCatching {
-            rule.waitUntil(timeoutMillis = 30_000) {
+            rule.waitUntil(UiWait.CAP_MS) {
                 rule.onAllNodesWithTag("home_scroller").fetchSemanticsNodes().isNotEmpty() ||
                     rule.onAllNodesWithTag("import_skip").fetchSemanticsNodes().isNotEmpty() ||
                     rule.onAllNodesWithTag("load_failed").fetchSemanticsNodes().isNotEmpty()
@@ -127,7 +127,7 @@ class ZadLiveSweepTest {
             rule.onNodeWithTag("import_skip").performClick()
             rule.waitForIdle()
         }
-        rule.waitUntil(timeoutMillis = 120_000) {
+        rule.waitUntil(UiWait.CAP_MS) {
             rule.onAllNodesWithTag("home_scroller").fetchSemanticsNodes().isNotEmpty() ||
                 rule.onAllNodesWithTag("load_failed").fetchSemanticsNodes().isNotEmpty()
         }

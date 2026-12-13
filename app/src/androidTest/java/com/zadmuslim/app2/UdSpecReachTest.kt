@@ -30,7 +30,7 @@ class UdSpecReachTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
 
     @Test fun everyUdSpecScreenIsReachableFromTheHomeIndex() {
-        rule.waitUntil(timeoutMillis = 120_000) {
+        rule.waitUntil(UiWait.CAP_MS) {
             rule.onAllNodesWithTag("home_scroller").fetchSemanticsNodes().isNotEmpty() ||
                 rule.onAllNodesWithTag("load_failed").fetchSemanticsNodes().isNotEmpty()
         }

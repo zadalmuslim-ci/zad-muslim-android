@@ -56,7 +56,7 @@ class LibraryCountTest {
 
         // The home list is a LazyColumn: an item below the fold is not composed at all, so waiting for its tag can
         // never succeed. Wait for the scrollable, then scroll the item into view before clicking it.
-        compose.waitUntil(30000) { compose.onAllNodes(hasScrollAction()).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(UiWait.CAP_MS) { compose.onAllNodes(hasScrollAction()).fetchSemanticsNodes().isNotEmpty() }
         compose.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_library"))
         compose.onNodeWithTag("home_library").performClick()
         compose.waitUntil(UiWait.CAP_MS) {

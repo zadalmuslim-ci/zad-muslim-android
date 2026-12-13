@@ -1,14 +1,21 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""G210 — سقف انتظار الواجهة: مصدر واحد + سدّاد (ratchet).
+"""G210 — سقف انتظار الواجهة: مصدر واحد، وصفر رقم مكتوب بالإيد.
 
-العطل اللي بتمنعه: كل تست بيكتب سقف انتظاره بإيده. كان في ٩٣ موضع، واللي تحت ٣٠ ثانية بيفشل على رانر
+العطل اللي بتمنعه: كل تست بيكتب سقف انتظاره بإيده. كان في ١٠١ موضع، بتسعة أرقام مختلفة (٢٠٠٠ · ٣٠٠٠ ·
+٥٠٠٠ · ١٠٠٠٠ · ١٥٠٠٠ · ٢٠٠٠٠ · ٣٠٠٠٠ · ٦٠٠٠٠ · ١٨٠٠٠٠ · ٣٠٠٠٠٠) — واللي تحت ٣٠ ثانية بيفشل على رانر
 CI محمّل بـ"Condition still not satisfied" وهو بيسأل سؤالًا سليم.
 
-القاعدة: سقف الانتظار في تستات الواجهة مصدره `UiWait.CAP_MS`. أي رقم مكتوب بإيده تحت الأرضية
-(`FLOOR_MS = 30000`) لازم يكون مسجّل في `tools/ui_wait_baseline.tsv` بعدد، والبوابة بتفشل لو العدد
-**زاد** — السدّاد بيمنع عطل جديد من أول يوم، وبيسمح بتنزيل الدين الموجود بالتدريج.
-سطر عليه `// UiWait: short by design` معفي (استنى الغياب مش الحضور، والشرط نفسه هو اللي بيفصل).
+2026-12-13 (قرار main): الأرضية الـ٣٠ ثانية اتشالت. سقف ١٨٠٬٠٠٠ مكتوب بالإيد **نفس العيب برقم أكبر**:
+بيخبّي هنج حقيقي بدل ما يفشّل. الرقم واحد: `UiWait.CAP_MS`.
+
+القاعدة: كل انتظار في التستات يمرّر `UiWait.CAP_MS`. صفر رقم مكتوب بالإيد في:
+  app/src/test · app/src/androidTest · app/src/testShared
+
+والقاعدة التانية اللي بتقيس «سقف مش بتاعنا» (2026-12-13، main): `captureToImage` في Compose بيحمل سقف
+مكتبة (2000 مللي في `WindowCapture.forceRedraw`) مش سقفنا. البديل `captureRoboImage` (roborazzi-compose
+موجود أصلًا). الـ٢١ موضع الموجودة مسجّلة كدَين بمالك في `tools/capture_to_image_baseline.tsv`:
+العدد ما يزيدش، وأي ملف جديد بيستخدم `captureToImage` بيحمرّ.
 
 الاستخدام:
   python3 tools/gate/gate_ui_wait.py --tree .
@@ -22,10 +29,11 @@ import shutil
 import sys
 import tempfile
 
-FLOOR_MS = 30_000
-WAIT = re.compile(r"waitUntil\(\s*([0-9][0-9_]*)\s*L?\s*\)")
+SOURCES = ("app/src/test", "app/src/androidTest", "app/src/testShared")
+WAIT = re.compile(r"waitUntil\(\s*(?:timeoutMillis\s*=\s*)?([0-9][0-9_]*)\s*L?\s*\)")
+CAPTURE = re.compile(r"\bcaptureToImage\s*\(")
 EXEMPT = "UiWait: short by design"
-BASELINE = "tools/ui_wait_baseline.tsv"
+BASELINE = "tools/capture_to_image_baseline.tsv"
 
 
 def read_baseline(tree: pathlib.Path):
@@ -37,41 +45,48 @@ def read_baseline(tree: pathlib.Path):
         if not line.strip() or line.startswith("#"):
             continue
         parts = line.split("\t")
-        if len(parts) >= 2:
+        if len(parts) >= 2 and parts[1].strip().isdigit():
             out[parts[0]] = int(parts[1])
     return out
 
 
 def scan(tree: pathlib.Path):
-    counts, total, scanned = {}, 0, 0
-    root = tree / "app/src/test"
-    if not root.is_dir():
-        return counts, total, scanned
-    for p in sorted(root.rglob("*.kt")):
-        scanned += 1
-        rel = str(p.relative_to(tree))
-        n = 0
-        for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
-            if EXEMPT in line or line.lstrip().startswith(("//", "*", "/*")):
-                continue
-            for m in WAIT.finditer(line):
-                if int(m.group(1).replace("_", "")) < FLOOR_MS:
-                    n += 1
-        if n:
-            counts[rel] = n
-            total += n
-    return counts, total, scanned
+    """يرجّع (literals, captures, scanned): كل نداء waitUntil برقم مكتوب، وكل captureToImage."""
+    literals, captures, scanned = {}, {}, 0
+    for src in SOURCES:
+        root = tree / src
+        if not root.is_dir():
+            continue
+        for p in sorted(root.rglob("*.kt")):
+            scanned += 1
+            rel = str(p.relative_to(tree))
+            n = c = 0
+            for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+                if line.lstrip().startswith(("//", "*", "/*")):
+                    continue
+                if EXEMPT not in line:
+                    n += len(WAIT.findall(line))
+                c += len(CAPTURE.findall(line))
+            if n:
+                literals[rel] = n
+            if c:
+                captures[rel] = c
+    return literals, captures, scanned
 
 
 def verdict(tree: pathlib.Path):
-    counts, total, scanned = scan(tree)
+    literals, captures, scanned = scan(tree)
     base = read_baseline(tree)
-    problems = [(f, n, base.get(f, 0)) for f, n in sorted(counts.items()) if n > base.get(f, 0)]
-    # 2026-12-13 (main): صفر ملف **مفحوص** = FAIL (المسار غلط أو الشجرة ناقصة) — بوابة على صفر
-    # مدخلات مش بوابة. أما صفر **مخالفة** مع ملفات مفحوصة فده PASS حقيقي.
+    problems = []
+    for f, n in sorted(literals.items()):
+        problems.append(("رقم سقف مكتوب بالإيد: %s × %d — استخدم UiWait.CAP_MS" % (f, n), f, n, 0))
+    for f, n in sorted(captures.items()):
+        b = base.get(f, 0)
+        if n > b:
+            problems.append(("captureToImage سقف مكتبة: %s × %d (المسجّل %d) — استخدم captureRoboImage" % (f, n, b), f, n, b))
     if scanned == 0:
-        problems = problems + [("<scanned=0>", 0, 0)]
-    return counts, total, problems, base, scanned
+        problems.append(("صفر ملف مفحوص — المسار غلط أو الشجرة ناقصة", "<scanned=0>", 0, 0))
+    return literals, captures, problems, base, scanned
 
 
 def main():
@@ -83,50 +98,63 @@ def main():
     tree = pathlib.Path(a.tree).resolve()
 
     if a.write_baseline:
-        counts, total = scan(tree)
-        lines = ["# سقف انتظار الواجهة — الدين المسجّل تحت الأرضية %d مللي. السدّاد: العدد ما يزيدش." % FLOOR_MS,
-                 "# file\tcount\treason",
-                 "# يتنزّل صف واحد كل ما تست يتحوّل لـUiWait.CAP_MS. الملف ده ما يتكبرش."]
-        for f, n in sorted(counts.items()):
-            lines.append("%s\t%d\t%s" % (f, n, "لسه برقمه — يتحوّل لـUiWait.CAP_MS"))
+        _, captures, _ = scan(tree)
+        lines = ["# captureToImage — سقف مكتبة Compose (2000 مللي) مش سقفنا. الدَين المسجّل بمالك.",
+                 "# file\tcount\towner\treason",
+                 "# العدد ما يزيدش. أي ملف جديد بيستخدم captureToImage ⇒ G210 تحمرّ."]
+        owners = {
+            "app/src/test/java/com/zadmuslim/app2/DirectionShotsTest.kt": "ci (أول المتحوّلين — هو اللي بيفشل فعلًا)",
+        }
+        for f, n in sorted(captures.items()):
+            lines.append("%s\t%d\t%s\t%s" % (f, n, owners.get(f, "ci (تحويل تدريجي لـRoborazzi)"),
+                                             "يتحوّل لـcaptureRoboImage"))
         (tree / BASELINE).write_text("\n".join(lines) + "\n", encoding="utf-8")
-        print("baseline written: files=%d sites=%d" % (len(counts), total))
+        print("baseline written: capture_files=%d capture_sites=%d" % (len(captures), sum(captures.values())))
         return 0
 
     if a.selftest:
-        tmp = pathlib.Path(tempfile.mkdtemp(prefix="gate-g201-"))
+        tmp = pathlib.Path(tempfile.mkdtemp(prefix="gate-g210-"))
         try:
             (tmp / BASELINE).parent.mkdir(parents=True, exist_ok=True)
-            (tmp / BASELINE).write_text("app/src/test/A.kt\t1\treason\n", encoding="utf-8")
+            (tmp / BASELINE).write_text("app/src/test/A.kt\t1\towner\tknown debt\n", encoding="utf-8")
             t = tmp / "app/src/test"
             t.mkdir(parents=True)
-            (t / "A.kt").write_text('class A { fun f() { rule.waitUntil(2000) { true } } }\n', encoding="utf-8")
-            _, _, p1, _ = verdict(tmp)
-            ok_known = not p1
-            (t / "B.kt").write_text('class B { fun f() { rule.waitUntil(5000) { true } } }\n', encoding="utf-8")
-            _, _, p2, _ = verdict(tmp)
-            caught = len(p2) == 1
+            # ١) الدَين المعروف ما بيفشلش
+            (t / "A.kt").write_text('class A { fun f() { n.captureToImage() } }\n', encoding="utf-8")
+            _, _, p1, _, s1 = verdict(tmp)
+            known_ok = not p1 and s1 == 1
+            # ٢) رقم سقف مكتوب بالإيد ⇒ تحمرّ
+            (t / "B.kt").write_text('class B { fun f() { rule.waitUntil(2000) { true } } }\n', encoding="utf-8")
+            _, _, p2, _, _ = verdict(tmp)
+            literal_caught = any("UiWait.CAP_MS" in p[0] for p in p2)
+            # ٣) سطر معفي بكلمة مسبَّبة ⇒ يعدّي
             (t / "B.kt").write_text('class B { fun f() { rule.waitUntil(5000) { !x } } } // %s\n' % EXEMPT, encoding="utf-8")
-            _, _, p3, _ = verdict(tmp)
-            exempt_ok = not p3
+            _, _, p3, _, _ = verdict(tmp)
+            exempt_ok = not any("UiWait.CAP_MS" in p[0] for p in p3)
+            # ٤) UiWait.CAP_MS ⇒ يعدّي
             (t / "B.kt").write_text('class B { fun f() { rule.waitUntil(UiWait.CAP_MS) { true } } }\n', encoding="utf-8")
-            _, _, p4, _ = verdict(tmp)
-            cap_ok = not p4
-            ok = ok_known and caught and exempt_ok and cap_ok
-            print("selftest: known-debt=%s new-violation-caught=%s exempt=%s cap=%s"
-                  % (ok_known, caught, exempt_ok, cap_ok))
+            _, _, p4, _, _ = verdict(tmp)
+            cap_ok = not any("UiWait.CAP_MS" in p[0] for p in p4)
+            # ٥) captureToImage جديد فوق الدَين ⇒ تحمرّ · captureRoboImage ⇒ يعدّي
+            (t / "C.kt").write_text('class C { fun f() { n.captureToImage() } }\n', encoding="utf-8")
+            _, _, p5, _, _ = verdict(tmp)
+            capture_caught = any("captureRoboImage" in p[0] for p in p5)
+            (t / "C.kt").write_text('class C { fun f() { n.captureRoboImage("x.png") } }\n', encoding="utf-8")
+            _, _, p6, _, _ = verdict(tmp)
+            robo_ok = not any("captureRoboImage" in p[0] for p in p6)
+            ok = known_ok and literal_caught and exempt_ok and cap_ok and capture_caught and robo_ok
+            print("selftest: debt=%s literal=%s exempt=%s cap=%s capture=%s robo=%s"
+                  % (known_ok, literal_caught, exempt_ok, cap_ok, capture_caught, robo_ok))
             print("verdict=" + ("PASS" if ok else "FAIL"))
             return 0 if ok else 1
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
-    counts, total, problems, base, scanned = verdict(tree)
-    for f, n, b in problems:
-        print("FAIL %s: %d sites under %dms, baseline %d" % (f, n, FLOOR_MS, b))
-    print("scanned=%d files_with_sites=%d sites_under_floor=%d baseline_sites=%d"
-          % (scanned, len(counts), total, sum(base.values())))
-    if scanned == 0:
-        print("FAIL صفر ملف مقيس — المسار غلط أو الشجرة ناقصة")
+    literals, captures, problems, base, scanned = verdict(tree)
+    for msg, f, n, b in problems:
+        print("FAIL " + msg)
+    print("scanned=%d files=%d literal_sites=%d capture_files=%d capture_sites=%d capture_debt=%d"
+          % (scanned, len(literals), sum(literals.values()), len(captures), sum(captures.values()), sum(base.values())))
     print("verdict=" + ("PASS" if not problems else "FAIL"))
     return 0 if not problems else 1
 

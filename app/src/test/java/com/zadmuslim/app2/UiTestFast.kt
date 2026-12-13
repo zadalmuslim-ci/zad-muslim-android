@@ -34,7 +34,7 @@ class UiTestFast {
     private fun hadithFlow(screen: String, varName: String, file: String, tag: String) {
         openHome(screen)
         val book = Hadiths.load(varName, file)!!
-        rule.waitUntil(30_000) { rule.onAllNodesWithTag("${tag}_kit_0").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("${tag}_kit_0").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("${tag}_name").assertTextEquals(book.name)
         rule.onNodeWithTag("${tag}_kit_0").performClick(); rule.waitForIdle()
         val kit = 0

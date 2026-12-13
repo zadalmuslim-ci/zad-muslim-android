@@ -58,7 +58,7 @@ class SelfCheckDeviceTimingTest {
         val t0 = System.nanoTime()
         rule.onNodeWithTag("run_check").performClick()
 
-        rule.waitUntil(timeoutMillis = 300_000) {
+        rule.waitUntil(UiWait.CAP_MS) {
             rule.onAllNodesWithTag("sc_numbers").fetchSemanticsNodes().isNotEmpty()
         }
         val wallS = (System.nanoTime() - t0) / 1_000_000_000.0

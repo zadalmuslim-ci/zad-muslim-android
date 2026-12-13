@@ -174,7 +174,7 @@ class ButtonSweepRobolectricTest {
     // ---------------------------------------------------------------- القياس الحقيقي
 
     @Test fun everyScreenHasContentAndEveryButtonHasAnEffect() {
-        rule.waitUntil(180_000) { Data.ready.value || Data.loadFailed.value }
+        rule.waitUntil(UiWait.CAP_MS) { Data.ready.value || Data.loadFailed.value }
         assertTrue("content load failed: ready=" + Data.ready.value + " failedFiles=" + Data.failedFiles.value,
             Data.ready.value)
         CorpusImport.skipped = true

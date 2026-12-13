@@ -195,7 +195,7 @@ class TopicPageTapsTest {
         Nav.go("topicPage", 1)
         rule.waitForIdle()
         // الصفحة بتقرا التفسير في الخلفية — بنستنى الرسم مش بنفترضه.
-        rule.waitUntil(30_000) {
+        rule.waitUntil(UiWait.CAP_MS) {
             rule.onAllNodesWithTag("topicpage_branch_num_0", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
         }
     }
@@ -215,14 +215,14 @@ class TopicPageTapsTest {
         println("PROBE after Nav.go: target=" + Nav.target + " arg=" + Nav.arg + " quran=" + Data.quran.size + " surahMissing=" + rule.onAllNodesWithTag("surah_missing").fetchSemanticsNodes().size)
         assertTrue("الشاشة على surah_missing مش على السورة",
             rule.onAllNodesWithTag("surah_missing").fetchSemanticsNodes().isEmpty())
-        rule.waitUntil(30_000) {
+        rule.waitUntil(UiWait.CAP_MS) {
             rule.onAllNodesWithTag("to_topicpage", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
         }
         rule.onNodeWithTag("to_topicpage", useUnmergedTree = true).performClick()
         rule.waitForIdle()
         assertEquals("زر صفحة السورة مش بيفتحها", "topicPage", Nav.target)
         assertEquals("الصفحة مش صفحة السورة المطلوبة", 1, Nav.arg)
-        rule.waitUntil(30_000) {
+        rule.waitUntil(UiWait.CAP_MS) {
             rule.onAllNodesWithTag("topicpage_branch_num_0", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
         }
     }

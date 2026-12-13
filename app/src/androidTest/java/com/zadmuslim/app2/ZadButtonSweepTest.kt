@@ -137,7 +137,7 @@ class ZadButtonSweepTest {
         // نفس إصلاح `ZadLiveSweepTest`: عملية `am instrument` جديدة بترجّع شاشة استيراد المحتوى
         // (`CorpusImport.skipped` في الذاكرة مش على القرص)، فلازم دوسة «بعدين» قبل أي حاجة.
         runCatching {
-            rule.waitUntil(timeoutMillis = 30_000) {
+            rule.waitUntil(UiWait.CAP_MS) {
                 rule.onAllNodesWithTag("home_scroller").fetchSemanticsNodes().isNotEmpty() ||
                     rule.onAllNodesWithTag("import_skip").fetchSemanticsNodes().isNotEmpty()
             }
@@ -150,7 +150,7 @@ class ZadButtonSweepTest {
             rule.onNodeWithTag("import_skip").performClick()
             rule.waitForIdle()
         }
-        rule.waitUntil(timeoutMillis = 120_000) {
+        rule.waitUntil(UiWait.CAP_MS) {
             rule.onAllNodesWithTag("home_scroller").fetchSemanticsNodes().isNotEmpty()
         }
         assertTrue("الشاشة الرئيسية ما فتحتش",

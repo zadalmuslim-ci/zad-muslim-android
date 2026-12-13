@@ -504,6 +504,10 @@ android {
   // rig/: منتج قياس الانتقالات (MotionPerfTest) تست أجهزة، فبيتحوّل لمصدر androidTest.
   // من غيره الملف كان قاعد في الشجرة ومش بيتنفّذ ولا بيتقاس.
   sourceSets.getByName("androidTest").java.srcDir(rootProject.file("rig"))
+  // 2026-12-13 (main): سقف الانتظار واحد لكل التستات — والملف كان في test بس، فـandroidTest (٧ مواضع)
+  // كان بيكتب أرقامه بإيده. مصدر واحد للاتنين بدل نسختين من الرقم.
+  sourceSets.getByName("test").java.srcDir("src/testShared/java")
+  sourceSets.getByName("androidTest").java.srcDir("src/testShared/java")
   compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
   kotlinOptions { jvmTarget = "17" }
 }

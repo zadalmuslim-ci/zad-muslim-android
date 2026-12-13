@@ -37,7 +37,7 @@ class BundledCorpusTest {
         assertTrue("Data.ready never became true", Data.ready.value)
         // The content is "there" when it can be reached by scrolling: the home list is a LazyColumn and composes only
         // what is on screen, so the reachability proof is a scroll to the tag, the same way the other tests do it.
-        compose.waitUntil(60000) { compose.onAllNodes(hasScrollAction()).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(UiWait.CAP_MS) { compose.onAllNodes(hasScrollAction()).fetchSemanticsNodes().isNotEmpty() }
         compose.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_quran"))
         compose.onNodeWithTag("home_quran").assertExists()
         val asked = compose.onAllNodesWithTag("import_skip").fetchSemanticsNodes().isNotEmpty()

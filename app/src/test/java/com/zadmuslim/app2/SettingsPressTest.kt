@@ -194,12 +194,12 @@ class SettingsPressTest {
 
             // ---- ٤) أزرار المحرك: مقيسة لو المحرك رجّع تقرير، وغير مقيسة لو لأ (مش ناجحة)
             clickTag("settings_boost")
-            boostOk = runCatching { rule.waitUntil(30_000L) { ZadBoost.last != null } }.isSuccess
+            boostOk = runCatching { rule.waitUntil(UiWait.CAP_MS) { ZadBoost.last != null } }.isSuccess
             if (boostOk) pressed++ else unmeasured += "settings_boost"
             if (shot("settings_boost")) shots++
 
             clickTag("settings_repair")
-            repairOk = runCatching { rule.waitUntil(60_000L) { RepairPass.last != null } }.isSuccess
+            repairOk = runCatching { rule.waitUntil(UiWait.CAP_MS) { RepairPass.last != null } }.isSuccess
             if (repairOk) pressed++ else unmeasured += "settings_repair"
             if (shot("settings_repair")) shots++
         } catch (t: Throwable) {
