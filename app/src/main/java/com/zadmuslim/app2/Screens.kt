@@ -51,9 +51,6 @@ class ScreenDef(
 private val SKIN_C_DOCK_LABELS = listOf("الرئيسية", "المصحف", "الأذكار", "المكتبة", "الإعدادات")
 private val SKIN_C_DOCK_ICONS = listOf(VIcon.HOME, VIcon.MUSHAF, VIcon.AZKAR, VIcon.LIBRARY, VIcon.SETTINGS)
 
-/** شاشة أداة تجريب: بتتسجّل في نسخ التطوير بس (قرار المالك ٥ ديسمبر — «فحص شامل» مش في المنتج). */
-private fun devOnly(def: ScreenDef): List<ScreenDef> = if (DevTools.enabled) listOf(def) else emptyList()
-
 object Registry {
     /**
      * شاشات **مخفية من مداخل الوصول** (الرئيسية والفهرس) ومش محذوفة: `situation` و`ayahNow` كانوا
@@ -490,7 +487,13 @@ object Registry {
             ScreenDef("blindReader", "القراءة المتتابعة", {
                 val s = Data.quran.firstOrNull() ?: throw IllegalStateException("no quran")
                 BlindReaderData.label(s.name, s.verses.size)
-            }) { ZadGlassPage { BlindReaderScreen() } }) + devOnly(ScreenDef("selfcheck", "فحص شامل", { need("سورة", d.quran.size) }) { ZadGlassPage { SelfCheckScreen() } })
+            }) { ZadGlassPage { BlindReaderScreen() } },
+            // 2026-12-13 (قرار محمد: «الزرار ده موجود أساسي»): «فحص شامل» بقى مسجّل في **release** كمان،
+            // مش نسخة المطوّر بس. سبع مداخل (deviceCheck · devicecheck149 · appHealth · packCenter ·
+            // qmetrics145 · reports · securityCenter) بتودّي عليه، وكانت بتفتح بابًا مقفولًا في الـAPK الرسمي.
+            // الزرار بيشتغل **بالضغط بس**: `Startup.auto = false` (Guard.kt:759) من 2026-12-11، فمفيش
+            // أي دورات فحص عند الإقلاع — التكلفة صفر على كل فتح.
+            ScreenDef("selfcheck", "فحص شامل", { need("سورة", d.quran.size) }) { ZadGlassPage { SelfCheckScreen() } }
         // 2026-12-11: «مدرّب التلقين للأطفال» (b2Talqin) مدخل مولّد بيفتح شاشة أرشيف نصية، مش وضع التلقين.
         // المدخل الحقيقي هو «التلقين» فوق، فالمولّد بيتشال عشان ما يبقاش زرارين بوعدين مختلفين.
         val skip = hand.map { it.id }.toSet() + "b2Talqin"

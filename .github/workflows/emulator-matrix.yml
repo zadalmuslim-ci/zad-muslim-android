@@ -349,6 +349,18 @@ jobs:
           fi
           echo "DEVICE_TESTS=OK"
 
+          # 2026-12-13 (قرار main): زمن «فحص شامل» على جهاز — ٣٠ دورة = ١٨٬١٢٠ حساب.
+          # الزرار بقى ظاهر في نسخة التسليم، فلازم رقم حقيقي مش تقدير. التست بيتخطّى لو الشرط
+          # مش مبعوت، فالسطر ده هو اللي بيشغّله فعلًا — وبيطبع ZAD_SELFCHECK_MS وZAD_SELFCHECK_WALL_S.
+          adb shell am instrument -w -r \
+            -e class com.zadmuslim.app2.SelfCheckDeviceTimingTest \
+            -e zad.selfcheck.timing 1 \
+            "$APP_ID.test/androidx.test.runner.AndroidJUnitRunner" > timing.txt 2>&1
+          TRC=$?
+          echo "TIMING_EXIT=$TRC"
+          grep -E 'ZAD_SELFCHECK_' timing.txt || echo "TIMING_NO_NUMBER — التست ماطلعش رقم"
+          tail -5 timing.txt
+
           # 4) بصمة الكراش
           adb logcat -d -b crash > crash.txt 2>/dev/null || true
           adb logcat -d > full-logcat.txt 2>/dev/null || true
@@ -446,6 +458,7 @@ jobs:
             start.txt
             instr.txt
             crash.txt
+            timing.txt
             full-logcat.txt
             last-screen.png
             build.log
@@ -466,7 +479,7 @@ jobs:
         run: |
           set -uo pipefail
           python3 - <<'PY'
-          import os, sys
+          import os, re, sys
 
           def err(m):
               print("::error::" + m)
@@ -491,6 +504,13 @@ jobs:
                   sys.exit(0)
 
           bad = []
+
+          # 2026-12-13: خطوة قياس الزمن لازم تطلع رقم. خطوة بتقول «بتقيس» وما بتطلعش رقم = عيب.
+          if os.path.isfile("timing.txt"):
+              t = open("timing.txt", encoding="utf-8", errors="replace").read()
+              m = re.search(r"ZAD_SELFCHECK_MS=(-?\d+)", t)
+              if not m or int(m.group(1)) <= 0:
+                  bad.append("زمن «فحص شامل» ماطلعش رقم — الزرار مالوش قياس على الجهاز")
           if not (os.path.isfile("row.tsv") and os.path.getsize("row.tsv") > 0):
               bad.append("row.tsv مش موجود — مفيش قياس، وده أحمر مش N/A")
           else:

@@ -3,7 +3,7 @@
 e39ea579cc39be60d2b279c553aa936070b3939992ff027ef89cb3d92f943763  ./.github/workflows/ci-apk.yml
 e7e8a9040067e1afff55e3be5e47ef25f3436f64d183b61e02e996347c57e42a  ./.github/workflows/ci.yml
 ba11184b2763d6e419eb2ea2c69551acfd16b49c7da7103f4bc3efebb5dca35e  ./.github/workflows/deliver.yml
-5fb534a4e2a3ba56b501d6e8166d02865d6299e9e01ffe977229eb034824b3f7  ./.github/workflows/emulator-matrix.yml
+ee9bb2ca7d3b8724a58e8f9f6b1901c04cb0c26a3d11e589c8c0252df5d9ecf5  ./.github/workflows/emulator-matrix.yml
 71e6da9b50f0e34d19145c71bf9f74b2dc280d6dcdc4466d8b2f37f20ea56a20  ./.github/workflows/emulator.yml
 7d5cbb7c6c291b2f06f80cba4a9578e29dfb61727a883c9a519c72545c08260c  ./.github/workflows/gates.yml
 995fea0b489c4b42c91bf816f9ac56155d361b59a99fa8f17304bc34e04b8033  ./.github/workflows/measures.yml
@@ -39,6 +39,7 @@ b68b1f9f112cbb30859a85ca9a5181bd90a4fb89ab81dfbcc1e90f8e886b99e9  ./RESULTS/perf
 3c341ed6cbcf59f525e217669c086360c736ad2a002f8725c5189971e9846a98  ./app/src/androidTest/java/com/zadmuslim/app2/HarmonyProbe.kt
 4018004be2b3bf034c358308cf7759812ffefb2b2da5922f6189235259b5fa15  ./app/src/androidTest/java/com/zadmuslim/app2/HarmonyProbeActivity.kt
 f689525dd25ca4ac6319f7e62fccf21bd3e40b5d467750ff43686f4cca7bc83a  ./app/src/androidTest/java/com/zadmuslim/app2/MushafPageLinesTest.kt
+784657033c0b1d8588d65f0e9a25b3b543ea22a7b2fc6b18cea1875393e4efee  ./app/src/androidTest/java/com/zadmuslim/app2/SelfCheckDeviceTimingTest.kt
 90660e1a2d6104fc592928ecb7da0ce2ee12135b81e7517a243073402b77b4f4  ./app/src/androidTest/java/com/zadmuslim/app2/ZadDesignSweepTest.kt
 1e7c4388fd2840572de51ad4e026cc4e4dae24a355d89e9537bc5642b762fc21  ./app/src/androidTest/java/com/zadmuslim/app2/ZadLiveSweepTest.kt
 058cc9ec2f8e96bf741c2b4c75b0c11d545585e02c8da51f5975001ea4d8ff2a  ./app/src/benchmark/AndroidManifest.xml
@@ -1010,7 +1011,7 @@ b9d374f88647fc29016c4b32160aa10f256693f8a7c99b2a2f1d70616ec852ac  ./app/src/main
 ee3499f28c37fdcca0f1eb849b97efed322d9f70e02c7c4afce183ee4731a01a  ./app/src/main/java/com/zadmuslim/app2/DeedsScreen.kt
 41a3eaadd4bc3d0355e103ae4ee9cd304f4124af36a665da2a590f94839000f2  ./app/src/main/java/com/zadmuslim/app2/DeedsStore.kt
 dd1eacc442246dc3b01e41003e3e10e24d66c3d29484fe2f2eb1ecb2b7455101  ./app/src/main/java/com/zadmuslim/app2/DesignSpec.kt
-c206fe976bd8b204d816328ecece7c2a5521ef40d0df962344e283709502b575  ./app/src/main/java/com/zadmuslim/app2/DevTools.kt
+7e4f82ac218f4404d62fa7f720fedd85896da32863288a91917986dcd94c1729  ./app/src/main/java/com/zadmuslim/app2/DevTools.kt
 c716743b177c836901672d527b79d6154cb1e85e1092d790223a44c82f57de45  ./app/src/main/java/com/zadmuslim/app2/Direct.kt
 f1f6666f4e1a0087617822cfc214ab6fea9f321ead86aa3ee83325fff2d802ef  ./app/src/main/java/com/zadmuslim/app2/DisplayModes.kt
 c2ebc9149314b917e80fe527edb3e318bac7dc0a0da0b802aea6a75656ae5962  ./app/src/main/java/com/zadmuslim/app2/DriftGuard.kt
@@ -1150,7 +1151,7 @@ ce329db719cc05916773d71fe3915f053939fcbf757a519d58742de07886322b  ./app/src/main
 3216d0fcaf28adeba89b293603e45fe654bdc6a0a7783e4617423df81251c610  ./app/src/main/java/com/zadmuslim/app2/RulerScreen.kt
 8970fa5787c32e0b0d584e829bf21150d6b56c46781fc98d9cc37fc0eac769a0  ./app/src/main/java/com/zadmuslim/app2/SafeRead.kt
 dacbe8a7e3b46293c16410cb839146b69ddedd15eddf7f11ee9f7125a4b07873  ./app/src/main/java/com/zadmuslim/app2/SafeState.kt
-ae37cb8211dc60afa0e01904cae0d96c4dfc719fbde93ed974e1e0a8b8c55567  ./app/src/main/java/com/zadmuslim/app2/Screens.kt
+e89e06e6f68780c959d2038e1318f0b9dea73c950a9678923449340c2fe5c961  ./app/src/main/java/com/zadmuslim/app2/Screens.kt
 3d56fc397aa35e15a06ffd76f3706a912f0c89d85785abbc2f533d460f8748b2  ./app/src/main/java/com/zadmuslim/app2/Seal.kt
 babbe69df31ea6ba0bb70b7d62b2001d12133c0df2eee0578706cdd701b0739e  ./app/src/main/java/com/zadmuslim/app2/SecureScreen.kt
 d45663984fa274bf8efa068a654647870bb562dbd7a1b5010b56b59622ea5a50  ./app/src/main/java/com/zadmuslim/app2/Security.kt
@@ -1159,7 +1160,7 @@ e50c22b7d3570bc14996276bf20300f1e58c4605220418ae05316be3973e342a  ./app/src/main
 9149841436c6e7095d6ff3245c714f4306457b6c8b97b68c32735c537b1d8a40  ./app/src/main/java/com/zadmuslim/app2/SelfCheckVerdict.kt
 46a03efc55f738bb9d27d70194c231c826b9069620f37cf824296d3871831ff9  ./app/src/main/java/com/zadmuslim/app2/SelfHeal.kt
 3a0e668c0ef94b7256bb2c764b5ad7a752d9260bed28b00343225f3fbbdfad9d  ./app/src/main/java/com/zadmuslim/app2/Seq.kt
-b33f9d1fd912d3c7c481e730326ed01f042b3d6c758e9591bd179aba539b8ec0  ./app/src/main/java/com/zadmuslim/app2/SettingsV2.kt
+c31b35a493c4c38466ae0f76d9cc78153d897d9f5ffc8f57c6a441ac908d98e4  ./app/src/main/java/com/zadmuslim/app2/SettingsV2.kt
 43d7add7b9200b7f1daf7c8eeaa7eed93dce1a09183e213a61e77f362e52b25d  ./app/src/main/java/com/zadmuslim/app2/SigBlockedScreen.kt
 510663f1567413ff0c466c6f330cad1f2febf771ce6a56f4af50a9d5aa796f77  ./app/src/main/java/com/zadmuslim/app2/SituationScreen.kt
 f8a0aa9b9b8138d8f1683ba641dbac51bedd923901b7308fed170e9e21cdd707  ./app/src/main/java/com/zadmuslim/app2/SkinC.kt
@@ -1816,7 +1817,7 @@ d982f37c24c21a4a250c9f7aad64e6990c0ba4d3d86de354f74e8c4cd0796351  ./app/src/test
 82e0af0bd2e98c9e1f116077f4c2a761392687ec5a1509cb03dd5bca81e7a127  ./app/src/test/java/com/zadmuslim/app2/SelfCheck30CyclesJvmTest.kt
 e148df9e282fb26765d040f5645a739c87b6469e99a259109d71cb5d2619240b  ./app/src/test/java/com/zadmuslim/app2/SelfCheckButtonsTest.kt
 f03e0b5676fb3a3848db10ca534f2ec967f0214900ed4919d7561fd9af135ff7  ./app/src/test/java/com/zadmuslim/app2/SelfCheckContractTest.kt
-ce80869eaa02eca5e15778d0f3d23cefa379b1ed16aacaec556cf5fef9bf7a6f  ./app/src/test/java/com/zadmuslim/app2/SelfCheckDevTest.kt
+fa93b47c5ed0b3fc2162d7d1ffade798c0e3d2d7c7e3214d0772bbd385240cec  ./app/src/test/java/com/zadmuslim/app2/SelfCheckDevTest.kt
 f4409a1401bcdc5d6b544b02e5c58f42d0faa75bd279f06c7626ade48eff48f0  ./app/src/test/java/com/zadmuslim/app2/SelfCheckDiagnosticsTest.kt
 099521d318681c181bceff3f4bfc199aff5c20c3942783130a9f052f0f625ebf  ./app/src/test/java/com/zadmuslim/app2/SelfCheckHooksTest.kt
 0ef4174e322647eca62aee58fc475bad0ecf23baf378b0dc1894ab35cdf72a77  ./app/src/test/java/com/zadmuslim/app2/SelfCheckPacksTest.kt
@@ -2192,7 +2193,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-a772b7945859ec37fbd0d09a297e3da165440161b9c5796f79d9ca2bffaab757  ./docs/NUMBERS.md
+ee2ba8ba602891dc2db9e2d74abbfbe86d2ede53710bbe3d8e517baf7016396d  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 822e5f51d3a2e53e85ca30e806442ad01e6103d678038a0e78d2328b5dd7b6b5  ./docs/SEARCH.md

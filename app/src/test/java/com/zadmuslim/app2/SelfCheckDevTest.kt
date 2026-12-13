@@ -8,13 +8,20 @@ import org.junit.Test
 import java.io.File
 
 /**
- * «فحص شامل ٣٠ دورة» — أداة تجريب: مش في نسخة الشحن · بتعرض تقدّم حي · وبتوقف بتقرير.
+ * «فحص شامل ٣٠ دورة» — الزرار **ظاهر للمستخدم في نسخة التسليم**، وتكلفته على الإقلاع صفر.
  *
- * **قرار المالك (٥ ديسمبر ٢٠٢٦):** الأداة دي **تتشال قبل النسخة النهائية**، ومنفصلة عن «التعزيز الأقصى»
- * اللي بيشحن. ولو الشاشة اتسجّلت في الإصدار، الراوت لسه شغّال وأي `Nav.go("selfcheck")` بيوصلها —
- * فالشاشة «المخفية» تبقى عيب شحن. المطلوب: **مش موجودة أصلًا**.
+ * **قرار المالك (١٣ ديسمبر ٢٠٢٦): «ايوه الزرار ده موجود أساسي»** — الزرار ظاهر في نسخة التسليم،
+ * مش شاشة مسجّلة وصف مخفي: الشاشة مسجّلة بلا `devOnly`، والصف في الإعدادات بلا `devOnly`، والسبع
+ * مداخل القديمة (`deviceCheck` · `reports` · `appHealth` · `packCenter` · `securityCenter` ·
+ * `qmetrics145` · `devicecheck149`) كانت بتفتح بابًا مقفولًا — بقت بتوصل شاشة حقيقية.
  *
- * وشرطين تانيين من نفس البند: تقدّم حي **برقم** (دورة كام من كام + اسم الفحص الجاري + عدّاد الفشل)،
+ * **ده بيلغي قرار ٥ ديسمبر ٢٠٢٦** اللي كان بيقول الأداة تتشال قبل النسخة النهائية. القرار القديم
+ * مسجَّل في تاريخه (هنا وفي `DevTools.kt`) **مش ممسوح** — القرارات بتتقلب بتسجيل.
+ *
+ * **اللي بيحمي التكلفة بقى `Startup.auto = false` (`Guard.kt`):** مفيش أي دورة فحص عند الإقلاع،
+ * الزرار بيشتغل بالضغط بس. اللي يرجّعه `true` بيرجّع ٣٠ دورة على كل فتح — والكاناري بيوقّع أحمر.
+ *
+ * **وشرطين من بند ٥ ديسمبر لسه ساريين:** تقدّم حي برقم (دورة كام من كام + اسم الفحص + عدّاد الفشل)،
  * والإيقاف **بيسيب تقرير** بأرقام اللي عدّى — مش شاشة فاضية.
  *
  * **الكاناري:** كل فحص بيتقاس على نسخة معدّلة من نفس النص — لازم يرجع false.
@@ -27,25 +34,40 @@ class SelfCheckDevTest {
         return f.readText()
     }
 
-    /** أداة تجريب: التسجيل شرطي، والبوابة هي BuildConfig.DEBUG وبس. */
-    private fun devOnly(screens: String, dev: String): Boolean =
-        screens.contains("devOnly(ScreenDef(\"selfcheck\"") &&
-            dev.contains("get() = BuildConfig.DEBUG") &&
-            !dev.contains("CryptoStore.read")   // مفيش فلاج يفتحها في الشحن
+    /** الصف اللي بيفتح «فحص شامل» في الإعدادات، بالحرف. */
+    private fun selfCheckRow(settings: String): String =
+        settings.lineSequence().firstOrNull { it.contains("ZadSetting(\"selfcheck\"") } ?: ""
 
-    @Test fun theDevScreenIsNotRegisteredInAShippingBuild() {
+    /**
+     * الحالة المطلوبة: الشاشة مسجّلة بلا شرط، الصف بلا `devOnly`، والفحص التلقائي عند الإقلاع مقفول.
+     * أي واحدة منهم تنقلب ⇒ false.
+     */
+    private fun shipping(screens: String, settings: String, guard: String): Boolean =
+        screens.contains("ScreenDef(\"selfcheck\"") &&
+            !screens.contains("devOnly(ScreenDef(\"selfcheck\"") &&
+            selfCheckRow(settings).contains("devOnly = false") &&
+            guard.contains("var auto = false")
+
+    @Test fun theSelfCheckButtonIsVisibleInAShippingBuild() {
         val screens = src("Screens.kt")
-        val dev = src("DevTools.kt")
-        assertTrue("شاشة الفحص الشامل مش خلف بوابة التطوير", devOnly(screens, dev))
-        // والصف في الإعدادات كمان: صف بيوعد بشاشة مش موجودة = زرار ميت.
-        assertTrue("الصف مش معلَّم devOnly", src("SettingsV2.kt").contains("\"الفحص الشامل والأعطال\"" ) &&
-            src("SettingsV2.kt").contains("devOnly = true"))
-        assertTrue("قايمة الإعدادات مش بتفلتر أدوات التجريب",
-            src("SettingsV2.kt").contains("!it.devOnly || DevTools.enabled"))
-        // كاناري: تسجيل غير شرطي (زي ما كان) لازم يوقّع أحمر.
-        assertFalse("الكاناري: التسجيل غير الشرطي عدّى", devOnly(screens.replace("devOnly(ScreenDef(\"selfcheck\"", "ScreenDef(\"selfcheck\""), dev))
-        // كاناري: فلاج بيفتح الأداة في الشحن لازم يوقّع أحمر.
-        assertFalse("الكاناري: فلاج مخزَّن عدّى", devOnly(screens, dev.replace("get() = BuildConfig.DEBUG", "get() = BuildConfig.DEBUG || CryptoStore.read(\"devtools\") != null")))
+        val settings = src("SettingsV2.kt")
+        val guard = src("Guard.kt")
+
+        assertTrue("الزرار مش مسجّل في نسخة التسليم (أو لسه خلف devOnly)", shipping(screens, settings, guard))
+        assertTrue("صف «فحص شامل» مش موجود في الإعدادات", selfCheckRow(settings).contains("الفحص الشامل والأعطال"))
+        assertTrue("الصف مش بيوعد بالشاشة اللي اتسجّلت", selfCheckRow(settings).contains("selfcheck"))
+
+        // كاناري ١: الصف رجع مخفي ⇒ أحمر.
+        assertFalse("الكاناري: صف مخفي عدّى",
+            shipping(screens, settings.replace("devOnly = false", "devOnly = true"), guard))
+
+        // كاناري ٢: التسجيل رجع شرطي ⇒ أحمر.
+        assertFalse("الكاناري: تسجيل شرطي عدّى",
+            shipping(screens.replace("ScreenDef(\"selfcheck\"", "devOnly(ScreenDef(\"selfcheck\""), settings, guard))
+
+        // كاناري ٣: الفحص التلقائي رجع شغّال عند الإقلاع ⇒ أحمر (التكلفة على كل فتح).
+        assertFalse("الكاناري: Startup.auto=true عدّى",
+            shipping(screens, settings, guard.replace("var auto = false", "var auto = true")))
     }
 
     /** التقدّم الحي: رقم + اسم الفحص + عدّاد الفشل، على StateFlow مش mutableStateOf لكل فحص. */
