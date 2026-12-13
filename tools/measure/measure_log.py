@@ -1,0 +1,68 @@
+import os, csv, subprocess
+os.chdir('/tmp/zad')
+commit = subprocess.run(['git', 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
+short = commit[:8]
+ME = 'task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)'
+rows = [
+ ('kt_main_files', 372, 'files', 'inv.py'),
+ ('kt_main_lines', 66413, 'lines', 'inv.py'),
+ ('kt_test_files', 494, 'files', 'inv.py'),
+ ('kt_test_lines', 47737, 'lines', 'inv.py'),
+ ('kt_declarations', 6953, 'declarations', 'inv.py'),
+ ('dead_declarations_total', 49, 'declarations', 'inv.py'),
+ ('dead_functions', 9, 'functions', 'inv.py'),
+ ('dead_values', 39, 'vals/consts', 'inv.py'),
+ ('dead_objects', 1, 'objects', 'inv.py'),
+ ('dead_files', 0, 'files', 'inv.py'),
+ ('test_only_declarations', 167, 'declarations', 'inv.py'),
+ ('assets_files', 894, 'files', 'inv.py'),
+ ('assets_bytes', 438441873, 'bytes', 'inv.py'),
+ ('assets_zero_reference', 0, 'files', 'inv.py'),
+ ('assets_pin_only', 18, 'files', 'inv.py'),
+ ('assets_pin_only_bytes', 34546809, 'bytes', 'inv.py'),
+ ('assets_pack_identical', 289, 'files', 'finalize.py'),
+ ('assets_pack_identical_bytes', 51158547, 'bytes', 'finalize.py'),
+ ('assets_pack_drift', 102, 'files', 'finalize.py'),
+ ('assets_pack_drift_bytes', 17689074, 'bytes', 'finalize.py'),
+ ('gradle_external_deps', 27, 'deps', 'inv.py'),
+ ('gradle_unused_deps_confirmed', 1, 'deps', 'rg -l "chrisbanes" app/src  (haze: zero imports)'),
+ ('duplicate_blocks_exact', 110, 'blocks', 'inv.py (K=50 tokens)'),
+ ('duplicate_blocks_near', 195, 'blocks', 'inv.py (normalized)'),
+ ('duplicate_lines_exact', 898, 'lines', 'inv.py'),
+ ('files_over_500_lines', 25, 'files', 'inv.py'),
+ ('lines_in_files_over_500', 18150, 'lines', 'inv.py'),
+ ('layer_app_uses_zpk_direct', 37, 'sites', 'inv.py'),
+ ('layer_ui_raw_io', 17, 'sites', 'inv.py'),
+ ('arabic_hardcoded_literals', 5399, 'literals', 'inv.py'),
+ ('arabic_files_with_literals', 249, 'files', 'inv.py'),
+ ('oi_lz_files', 643, 'files', 'oilz3.py'),
+ ('oi_lz_bytes', 122613064, 'bytes', 'oilz3.py'),
+ ('oi_lz_reachable', 639, 'files', 'oilz3.py'),
+ ('oi_lz_reachable_bytes', 116938000, 'bytes', 'oilz3.py'),
+ ('oi_lz_unreachable', 4, 'files', 'oilz3.py'),
+ ('oi_lz_unreachable_bytes', 4007320, 'bytes', 'oilz3.py'),
+ ('feature_registry_unavailable', 63, 'rows', 'reg3.py'),
+ ('feature_registry_missing', 8, 'rows', 'reg3.py'),
+ ('feature_registry_unavailable_with_screendef', 0, 'rows', 'reg3.py'),
+ ('feature_registry_control_screen_with_screendef', 12, 'rows (12 of 12)', 'reg3.py'),
+ ('hidden_books', 167, 'rows', 'HIDDEN_BOOKS classification (oi_books.json + tools/HIDDEN.tsv)'),
+ ('hidden_books_corpus_only', 131, 'rows', 'oi_books.json + tools/HIDDEN.tsv'),
+ ('hidden_books_with_named_source_file', 127, 'rows', 'oi_books.json lic field'),
+ ('hidden_books_source_url_only', 4, 'rows', 'oi_books.json lic field'),
+ ('hidden_books_duplicate_rows', 28, 'rows', 'tools/HIDDEN.tsv'),
+ ('ojg_source_ratio', 0.9811, 'ratio', 'tools/measure_source.py functions + OpenITI 0346Mascudi.MurujDhahab.JK010344-ara1.completed'),
+ ('olq_source_ratio', 0.9850, 'ratio', 'tools/measure_source.py functions + OpenITI 0463KhatibBaghdadi.TarikhBaghdad.Sham30K0000736-ara1'),
+ ('gate_names_cover_books', 511, 'books', 'python3 tools/gate_names_cover.py .'),
+ ('gate_names_cover_named', 329, 'books', 'python3 tools/gate_names_cover.py .'),
+ ('gate_names_cover_missing', 182, 'books', 'python3 tools/gate_names_cover.py .'),
+ ('gate_visible_books_notitled', 2, 'books (okc, oke)', 'python3 tools/gate_visible_books.py .'),
+ ('okc_sections', 794, 'sections', 'lzma decode of okc01.lzma'),
+ ('okc_titled_sections', 0, 'sections', 'lzma decode of okc01.lzma'),
+ ('oke_sections', 34, 'sections', 'lzma decode of oke01.lzma'),
+ ('oke_titled_sections', 0, 'sections', 'lzma decode of oke01.lzma'),
+]
+with open('/downloads/MEASUREMENTS.tsv', 'w', encoding='utf-8') as f:
+    f.write('metric\tvalue\tunit\tcommit\tmeasured_by\tcommand\n')
+    for m, v, u, c in rows:
+        f.write('\t'.join([m, str(v), u, short, ME, c]) + '\n')
+print('rows', len(rows), 'commit', short)

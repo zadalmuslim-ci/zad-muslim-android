@@ -1,0 +1,57 @@
+metric	value	unit	commit	measured_by	command
+kt_main_files	372	files	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+kt_main_lines	66413	lines	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+kt_test_files	494	files	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+kt_test_lines	47737	lines	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+kt_declarations	6953	declarations	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+dead_declarations_total	49	declarations	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+dead_functions	9	functions	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+dead_values	39	vals/consts	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+dead_objects	1	objects	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+dead_files	0	files	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+test_only_declarations	167	declarations	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+assets_files	894	files	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+assets_bytes	438441873	bytes	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+assets_zero_reference	0	files	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+assets_pin_only	18	files	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+assets_pin_only_bytes	34546809	bytes	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+assets_pack_identical	289	files	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	finalize.py
+assets_pack_identical_bytes	51158547	bytes	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	finalize.py
+assets_pack_drift	102	files	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	finalize.py
+assets_pack_drift_bytes	17689074	bytes	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	finalize.py
+gradle_external_deps	27	deps	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+gradle_unused_deps_confirmed	1	deps	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	rg -l "chrisbanes" app/src  (haze: zero imports)
+duplicate_blocks_exact	110	blocks	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py (K=50 tokens)
+duplicate_blocks_near	195	blocks	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py (normalized)
+duplicate_lines_exact	898	lines	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+files_over_500_lines	25	files	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+lines_in_files_over_500	18150	lines	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+layer_app_uses_zpk_direct	37	sites	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+layer_ui_raw_io	17	sites	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+arabic_hardcoded_literals	5399	literals	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+arabic_files_with_literals	249	files	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+oi_lz_files	643	files	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	oilz3.py
+oi_lz_bytes	120933325	bytes	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	oilz3.py
+oi_lz_reachable	639	files	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	oilz3.py
+oi_lz_reachable_bytes	116946005	bytes	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	oilz3.py
+oi_lz_unreachable	4	files	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	oilz3.py
+oi_lz_unreachable_bytes	3987320	bytes	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	oilz3.py
+feature_registry_unavailable	63	rows	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	reg3.py
+feature_registry_missing	8	rows	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	reg3.py
+feature_registry_unavailable_with_screendef	0	rows	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	reg3.py
+feature_registry_control_screen_with_screendef	12	rows (12 of 12)	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	reg3.py
+hidden_books	167	rows	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	HIDDEN_BOOKS classification (oi_books.json + tools/HIDDEN.tsv)
+hidden_books_corpus_only	131	rows	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	oi_books.json + tools/HIDDEN.tsv
+hidden_books_with_named_source_file	127	rows	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	oi_books.json lic field
+hidden_books_source_url_only	4	rows	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	oi_books.json lic field
+hidden_books_duplicate_rows	28	rows	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	tools/HIDDEN.tsv
+ojg_source_ratio	0.9811	ratio	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	tools/measure_source.py functions + OpenITI 0346Mascudi.MurujDhahab.JK010344-ara1.completed
+olq_source_ratio	0.985	ratio	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	tools/measure_source.py functions + OpenITI 0463KhatibBaghdadi.TarikhBaghdad.Sham30K0000736-ara1
+gate_names_cover_books	511	books	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	python3 tools/gate_names_cover.py .
+gate_names_cover_named	329	books	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	python3 tools/gate_names_cover.py .
+gate_names_cover_missing	182	books	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	python3 tools/gate_names_cover.py .
+gate_visible_books_notitled	2	books (okc, oke)	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	python3 tools/gate_visible_books.py .
+okc_sections	794	sections	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	lzma decode of okc01.lzma
+okc_titled_sections	0	sections	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	lzma decode of okc01.lzma
+oke_sections	34	sections	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	lzma decode of oke01.lzma
+oke_titled_sections	0	sections	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	lzma decode of oke01.lzma
