@@ -160,11 +160,6 @@ fun ZadSettingsScreen(d: ZadIdentity.Direction = ZadIdentity.current) {
                 }
             }
         }
-        item(key = "assistant") {
-            Box(Modifier.zadEnterD(d, 0)) {
-                ZadAssistantSection(d = d, p = p)
-            }
-        }
         item(key = "reading") {
             Box(Modifier.zadEnterD(d, 0)) {
                 ZadGroup(d = d, p = p, tag = "settings_group_reading") {
