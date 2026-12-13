@@ -1,4 +1,4 @@
-# keys generated from the tree app/src/main/assets/vol - 274 keys in 11 groups. Never hand-written.
+# keys generated from the tree app/src/main/assets/vol - 272 keys in 11 groups. Never hand-written.
 [ibnqy]
 ibnqyaclam
 ibnqyamthal
@@ -76,7 +76,6 @@ ishaa
 miraat
 mizan
 muntazam
-nihaya
 nihayatsul
 oje
 ojf
@@ -126,7 +125,6 @@ omi
 omk
 oml
 rwdat
-umm
 x049
 x052
 x053
