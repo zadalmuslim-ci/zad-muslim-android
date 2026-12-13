@@ -5,7 +5,7 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.aiprobe/run
 ed491baca47fb2f269e7149b6d25c6cbdf2589d59a740383712a96a3f3e3fc0e  ./.github/dependabot.yml
 0cc83cc3322440c88951b7ea9915461ee53f64331e0fb8e3e3a56bd9d8212013  ./.github/workflows/ai-models-probe.yml
 42670c625894f5b2f7a480fd216f7b98f9a99eef04c061b89ec88fab606485ff  ./.github/workflows/ai-probe.yml
-2537f9dbfa87e3cf7ba2c825f4df88b13903c989091b1aeacad3bf2adfe06672  ./.github/workflows/app-tests.yml
+6b0a8f84c0edd32dc2ddd5aedfeeace29900406ca6ebf063d51f44b209802913  ./.github/workflows/app-tests.yml
 ef73fa69d4acc57a22ee5590f9a88b59ce710492aacc7187d88459d7483ff7c0  ./.github/workflows/ci-apk.yml
 fbd531fb7e5f79d8c0f8bc7b3d953d7aab89470bc97eb3890f31f344e8a1566c  ./.github/workflows/ci.yml
 73399b033384ac4d51c2ce739dd43a2e82e2e866b30f36b17dd839507aecf2e7  ./.github/workflows/codeql.yml
@@ -2280,7 +2280,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-8f2e8064eda9b8eac359e442f1ad0d0ae95c2a2da97ef9e4909587fd70b6a80f  ./docs/NUMBERS.md
+52c39723049070faa888082738d0a1d58d1a0877acf670c08e84d47b00e97607  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 7bf8778537ddbae46595f7d9c6b855a0daed192fad571b859f0b189f433f6490  ./docs/SEARCH.md
@@ -2419,6 +2419,8 @@ b6fe34dfeb1517e544429dc0c7f89691032ec3966bb5caae1c96aca972dc1a5d  ./tools/SOURCE
 8376fd969a38b257f5f2198e18db730b866d2a6b65f70de97ecbe0c6dd24abf5  ./tools/SearchProof.kt
 6ba4d7d07aaee79d97e9ec726f27496908902f72f8dd9b859fe2a35365f8f9fb  ./tools/SweepWeights.kt
 dcfae9bdeb8867ac358e506cb1941a657ccb23f0863b8ef8feb25a345bb4a3db  ./tools/TASHKEEL_MEASURED.tsv
+c30b8c4658c8a2433eb203a9b83a1bff9616a77c43939f69170b7250542dbbcc  ./tools/TEST_EXECUTION_ALLOW.tsv
+02ca53df143e508709d7d96cd70595c98f691b060e2c254643e9c03c5d88627e  ./tools/TEST_IGNORE_ALLOW.tsv
 d5a88bd6792bdd24100554b2c03d21fb917e206d4c89b11fca570297c0d4f3a5  ./tools/TITLES_PROVENANCE.tsv
 5ff7c33cd408751800719d5b37e1b25ca2859c0e8bfb69cf3c7239a5252f433c  ./tools/TITLE_TRACE.tsv
 fc7377e41e74b0e95ac63d2ea8cbb90cdc78a687d2b75d086e7220ed2da1374c  ./tools/TOPIC_MISSING_SOURCE.tsv
@@ -2906,6 +2908,7 @@ d84b9d57ab9c5fd3de14f5d0849c40b426e464384ef8f1cb85de6c86eaaf7bec  ./tools/sweep2
 daf9c01c0114a2ee2936a176841fbdbc57fe69851b0e809355c1b4f85eef8964  ./tools/tashkeel_audit.py
 0af5d6f4d0fc4714327614de70e96b08ef1131e45fa9ba2d5146e54a70abd3f0  ./tools/tashkeel_batch.py
 7fe5d4c78301389e684096f0a135d76d93727a0190136ba7f66dded4ee418fdd  ./tools/test_build_pack.py
+ce52afe6e604b05b26058857dc22f558e2d03e90ff6db19b03a20650831e78bb  ./tools/test_execution_parity.py
 4ab525f86dba92036f13330368500496b8c5066454126c4d12753ebd5a7fc996  ./tools/test_gate_hidden.py
 6df7cb93a86aea84ca7d2f9d12f501848c679513a64f107bf57a52d777ba8e64  ./tools/test_mutammim.py
 556f735e338080bbc4394bde818bd41e1f414039c4105650061ce0a745f48aed  ./tools/test_perf_tools.py

@@ -291,6 +291,14 @@ jobs:
 
       # 2026-12-13 (طلب main): XML دايماً. من غير ده أي تصنيف للفشل بيبقى تخمين — والملفات بتتولد
       # فعلًا (شِردة ٤: ٩٨ ملف) بس مكانت بتترفع كأرتيفاكت مستقل.
+      # بوابة التنفيذ (قرار main 2026-12-13): كل كلاس في الشارد ده لازم ينتج XML — بالاسم.
+      - name: بوابة التنفيذ — كلاسات الشارد لها XML
+        if: always()
+        run: |
+          set -uo pipefail
+          python3 tools/test_execution_parity.py --tree . --results . --module app \
+            --classes-file shard_classes.txt --allow tools/TEST_EXECUTION_ALLOW.tsv --list-missing
+
       - name: Upload this shard's XML (always)
         if: always()
         uses: actions/upload-artifact@v4

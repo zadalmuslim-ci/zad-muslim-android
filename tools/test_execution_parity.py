@@ -64,6 +64,8 @@ def main(argv=None):
     ap.add_argument("--module", action="append", default=None)
     ap.add_argument("--list-missing", action="store_true")
     ap.add_argument("--allow", default=None, help="TSV: file<TAB>reason — استثناءات مكتوبة")
+    ap.add_argument("--classes-file", default=None,
+                    help="قايمة كلاسات الـshard (سطر لكل كلاس) — البوابة تتحقق من دول بس")
     a = ap.parse_args(argv)
 
     mods = a.module or sorted({module_of(p) for p in
@@ -81,10 +83,18 @@ def main(argv=None):
             if len(parts) >= 2:
                 allowed[parts[0]] = parts[1]
 
+    only = None
+    if a.classes_file and os.path.isfile(a.classes_file):
+        only = {x.strip() for x in open(a.classes_file, encoding="utf-8") if x.strip()}
+        if not only:
+            only = None
+
     total_files = total_exec = 0
     missing_all = []
     for m in mods:
         files = [f for f in test_files(a.tree, m) if f not in allowed]
+        if only is not None and m == "app":
+            files = [f for f in files if os.path.splitext(os.path.basename(f))[0] in only]
         ex = executed_classes(a.results, m)
         total_files += len(files)
         total_exec += len(ex)
