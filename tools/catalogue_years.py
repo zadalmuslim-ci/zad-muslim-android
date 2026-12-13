@@ -63,14 +63,26 @@ def main():
             used, src = yf, 'file'
         else:
             used, src = '', 'none'
+        if used:
+            reason = ''
+        elif not str(x.get('lic') or '').strip():
+            reason = 'مفيش lic خالص (صف قارئ مباشر src=%s)' % (x.get('src') or '?')
+        elif not fy and not ny:
+            reason = 'lic موجود بس بلا معرّف OpenITI وبلا سنة في الملاحظة'
+        elif ny:
+            reason = 'السنة في الملاحظة بس مش قابلة للقراءة كأربع أرقام'
+        else:
+            reason = 'بلا سنة من أي مصدر'
         rows.append(dict(key=x['key'], name=x.get('name', ''), cat=x.get('cat', ''),
-                         year_file=yf, year_note=yn, year_used=used, year_source=src, verdict=v))
+                         year_file=yf, year_note=yn, year_used=used, year_source=src,
+                         year_reason=reason, verdict=v))
     out = os.path.join(HERE, 'tools', 'CATALOGUE_YEARS.tsv')
     with open(out, 'w', encoding='utf-8') as f:
-        f.write('key\tcat\tname\tyear_used\tyear_source\tyear_file\tyear_note\tverdict\n')
+        f.write('key\tcat\tname\tyear_used\tyear_source\tyear_file\tyear_note\tyear_reason\tverdict\n')
         for r in rows:
-            f.write('%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' % (r['key'], r['cat'], r['name'], r['year_used'],
-                                                              r['year_source'], r['year_file'], r['year_note'], r['verdict']))
+            f.write('%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' % (r['key'], r['cat'], r['name'], r['year_used'],
+                                                              r['year_source'], r['year_file'], r['year_note'],
+                                                              r['year_reason'], r['verdict']))
     c = collections.Counter(r['verdict'] for r in rows)
     have = len(rows) - c['NONE']
     print('كتبت %s · صفوف=%d · بسنة=%d · بلا سنة=%d' % (out, len(rows), have, c['NONE']))
@@ -82,7 +94,9 @@ def main():
     for r in rows:
         if r['verdict'] in ('DISAGREE', 'MULTI_AUTHOR'):
             print('  %-12s %-28s ملف=%s ملاحظة=%s' % (r['verdict'], r['key'][:28], r['year_file'], r['year_note']))
-    print('  بلا سنة: ' + ', '.join(r['key'] for r in rows if r['verdict'] == 'NONE'))
+    import collections as _cc
+    for reason, n in _cc.Counter(r['year_reason'] for r in rows if not r['year_used']).most_common():
+        print('  none %-2d %s' % (n, reason))
     return 1 if c['NONE'] else 0
 
 
