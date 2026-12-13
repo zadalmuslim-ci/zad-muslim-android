@@ -100,8 +100,18 @@ jobs:
           rc=0
           for attempt in 1 2 3; do
             rc=0
-            gradle :app:assembleCiTest :app:assembleCiTestAndroidTest \
-              -Pzad.ciCertSha="$CI_CERT_SHA" -Pzad.testBuildType=ciTest \
+            # 2026-12-13 (قرار main): السموك لازم يجرّب **نسخة التسليم** لما الشجرة في وضع ship،
+            # مش نسخة القياس. المفتاح واحد (ci_release_key.sh) فالفرق في الـbuild type بس.
+            if [ -f .ship/release ]; then
+              TARGETS=":app:assembleShip :app:assembleCiTestAndroidTest"
+              KEYARGS="-Pzad.ciCertSha= -Pzad.keystore=$ZAD_KS1 -Pzad.keystore2=$ZAD_KS2"
+              echo "SMOKE_MODE=ship"
+            else
+              TARGETS=":app:assembleCiTest :app:assembleCiTestAndroidTest"
+              KEYARGS="-Pzad.ciCertSha=$CI_CERT_SHA"
+              echo "SMOKE_MODE=ciTest"
+            fi
+            gradle $TARGETS $KEYARGS -Pzad.testBuildType=ciTest \
               --no-daemon --stacktrace > build.log 2>&1 || rc=$?
             [ "$rc" -eq 0 ] && break
             if grep -q 'status code 429' build.log; then
@@ -146,7 +156,8 @@ jobs:
             # (app-ciTest.apk = 259,441,270 بايت) — والفشل كان إن `APK=` بيروح في `sh -c` لوحده:
             # الـaction بينفّذ كل سطر في shell مستقل، فالمتغيّر مابيوصلش للسطر اللي بعده وطلع فاضي.
             # الحل: مسار حرفي واحد + فحص وجود قبل التسطيب، مش متغيّر.
-            [ -s out/app-ciTest.apk ] || { echo "::error::APK_MISSING — اللي في out:"; ls -l out; exit 1; }; echo "APK=out/app-ciTest.apk bytes=$(wc -c < out/app-ciTest.apk)"; adb install -r -t out/app-ciTest.apk || { adb kill-server; adb start-server; adb wait-for-device; adb install -r -t out/app-ciTest.apk; }; [ -s out/app-ciTest-androidTest.apk ] && adb install -r -t out/app-ciTest-androidTest.apk || true
+            APKFILE=out/app-ciTest.apk; [ -s out/app-ship.apk ] && APKFILE=out/app-ship.apk
+            [ -s "$APKFILE" ] || { echo "::error::APK_MISSING — اللي في out:"; ls -l out; exit 1; }; echo "APK=$APKFILE bytes=$(wc -c < "$APKFILE")"; adb install -r -t "$APKFILE" || { adb kill-server; adb start-server; adb wait-for-device; adb install -r -t out/app-ciTest.apk; }; [ -s out/app-ciTest-androidTest.apk ] && adb install -r -t out/app-ciTest-androidTest.apk || true
             # 2026-12-13 (قرار main): تلات أدلة على إن النسخة اتسطّبت واتفتحت — مش استنتاج من اللوج.
             # «مش متسطّب» غير «مش بيفتح» غير «بيسقط بعد الفتح»، ولازم الفرق يبان في اللوج.
             adb shell pm list packages | grep -F "$APP_ID" | tee installed.txt
