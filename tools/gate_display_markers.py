@@ -35,6 +35,8 @@ EXTRA = (
     re.compile(r"<\\n>"),
 )
 BRACES = re.compile(r"\{\{([^{}]{0,80})\}\}")
+# محارف غير مرئية: نفس المجموعة اللي في DisplayText.INVISIBLE — بتتشال وقت العرض بس.
+INVISIBLE = re.compile("[\u200b-\u200f\u00ad\u2060-\u2064\u202a-\u202e\u2066-\u2069\ufeff]")
 RULES = (MS, EXTRA[0], BIO, BARE, *EXTRA[1:])
 ASSIGN = re.compile(r'DB\.oi\["[^"\n]+"\]\s*=\s*')
 AR = re.compile(r"[\x00-\x7F]")  # البقايا غير الـASCII: الحروف العربية والتشكيل والرموز
@@ -58,8 +60,11 @@ REAL_MARK = "app/src/main/java/com/zadmuslim/app2/OiLib.kt"
 
 def display(text):
     """قاعدة العرض: شيل العلامة، حوّل ms### لمسافة، ووحّد المسافات اللي فضلت."""
-    if not any(token in text for token in ("ms", "PageV", "$", "OpenITI", "ENDNOTES", "NO PAGE NO", "<", "{{")):
+    if not any(token in text for token in ("ms", "PageV", "$", "OpenITI", "ENDNOTES", "NO PAGE NO", "<", "{{")) \
+            and not INVISIBLE.search(text):
         return text
+    if INVISIBLE.search(text):
+        text = INVISIBLE.sub("", text)
     for rx in RULES:
         original = text
         text = rx.sub(lambda m: " " if m.start() and m.end() < len(original)
@@ -118,6 +123,7 @@ def main(root):
         return True, "بنية: %d مسار عرض (%d في الجدول) · الكوربس مش في الشجرة" % (checked, len(rows))
 
     total = leftover = ar_before = ar_after = 0
+    inv_before = inv_after = 0
     with_marks = 0
     dirty = []
     for p in files:
@@ -144,15 +150,22 @@ def main(root):
                 l = markers(d)
                 total += m
                 leftover += l
-                av, ad = AR.sub("", value.replace("\ufeff", "")), AR.sub("", d.replace("\ufeff", ""))
+                inv_before += len(INVISIBLE.findall(value))
+                inv_after += len(INVISIBLE.findall(d))
+                av = AR.sub("", INVISIBLE.sub("", value.replace("\ufeff", "")))
+                ad = AR.sub("", INVISIBLE.sub("", d.replace("\ufeff", "")))
                 ar_before += len(av)
                 ar_after += len(ad)
                 if l or av != ad:
                     dirty.append("%s#%d.%d(باقي=%d)" % (os.path.basename(p), i, field, l))
         with_marks += bool(file_hits)
     head = ("ملفات=%d · فيها_علامات=%d (تقرير) · علامات_في_المحتوى=%d (تقرير) · "
-            "باقي_في_العرض=%d · غير_ASCII_قبل=%d بعد=%d" % (
-                len(files), with_marks, total, leftover, ar_before, ar_after))
+            "باقي_في_العرض=%d · محارف_غير_مرئية_في_المصدر=%d · باقي_منها_في_العرض=%d · "
+            "غير_ASCII_قبل=%d بعد=%d" % (
+                len(files), with_marks, total, leftover, inv_before, inv_after,
+                ar_before, ar_after))
+    if inv_after:
+        return False, head + " || محارف غير مرئية فضلت في العرض: %d" % inv_after
     if leftover:
         return False, head + " || علامة باقية في العرض: " + " · ".join(dirty[:4])
     if dirty or ar_before != ar_after:
