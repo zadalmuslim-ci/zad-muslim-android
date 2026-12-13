@@ -137,14 +137,13 @@ class LibraryWiringTest {
         println("SADI_AYAHS=${b.map.size} SURAHS=${surahs.size} FIRST=${t!!.take(40)}")
     }
 
-    /** No catalogue book may point at an index group that does not exist. */
-    @Test fun everyGroupIndexExists() {
-        val groups = Regex("DB\\.oiIdx\\s*=\\s*\\{").find(Assets.oiIndex) != null
-        assertTrue("oi_index.js has no oiIdx", groups)
-        val bad = lib().books.mapNotNull { b -> b.idxGroup }.filter { g ->
-            !Assets.oiIndex.contains("\"" + g.removePrefix("group:") + "\"")
-        }
-        println("GROUPS_OK=${lib().books.count { it.idxGroup != null } - bad.size} BAD=$bad")
-        assertEquals(emptyList<String>(), bad)
+    /** 2026-12-13: the app ships no index text, so no catalogue book may point at an index group.
+     *  This used to assert every `idx` group was present in `oi_index.js`; the file left the APK
+     *  (61.6 MB, about 124 MB of heap, zero readers), so the invariant is the stronger one: nothing points. */
+    @Test fun noBookPointsAtIndexGroup() {
+        assertEquals("the app no longer carries an index string", "", Assets.oiIndex)
+        val withGroup = lib().books.filter { it.idxGroup != null }.map { it.key to it.idxGroup }
+        println("BOOKS_WITH_IDX_GROUP=${withGroup.size} ${withGroup.take(5)}")
+        assertEquals(emptyList<Pair<String, String?>>(), withGroup)
     }
 }

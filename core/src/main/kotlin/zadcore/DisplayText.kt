@@ -17,7 +17,11 @@ object DisplayText {
     private val NO_PAGE = Regex("-{2,}[ \t]*NO PAGE NO[ \t]*-{2,}")
     private val EMPTY_TAG = Regex("<\\\\n>")
     private val BRACES = Regex("\\{\\{([^{}]{0,80})\\}\\}")
-    private val MARKERS = listOf(MS, PAGE, BIO, BARE, OPENITI, ENDNOTES, NO_PAGE, EMPTY_TAG)
+    // 2026-12-13: وسم السطر — #/|/@ في **أول السطر** بس (وسط النص ممكن يكون محتوى).
+    // مقيس: ١٩١ من ٥١١ ملف مشحون أول متنهم وسم، والقارئ كان بيعرضه للمستخدم.
+    private val LINE_MARK = Regex("(?m)^[ \\t]*[#|@][#|@ \\t]*")
+    private val META_BLOCK = Regex("(?m)^#META#[^\\n]*\\n?")
+    private val MARKERS = listOf(META_BLOCK, MS, PAGE, BIO, BARE, OPENITI, ENDNOTES, NO_PAGE, EMPTY_TAG, LINE_MARK)
 
     /**
      * محارف غير مرئية: رابط صفري (ZWJ) جوّه الكلمة زي «ضعيف‍الحديث» بيخلّي الكلمة تتقري غلط في بعض
@@ -40,7 +44,7 @@ object DisplayText {
     fun of(s: String): String {
         if ("ms" !in s && "PageV" !in s && '$' !in s && "OpenITI" !in s &&
             "ENDNOTES" !in s && "NO PAGE NO" !in s && '<' !in s && "{{" !in s &&
-            !hasInvisible(s)) return s
+            '#' !in s && '|' !in s && '@' !in s && !hasInvisible(s)) return s
         var t = if (hasInvisible(s)) INVISIBLE.replace(s, "") else s
         for (rule in MARKERS) t = rule.replace(t) { m ->
             val before = t.getOrNull(m.range.first - 1)

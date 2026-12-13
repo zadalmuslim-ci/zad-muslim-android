@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Apply oi_index_proposal.json to app/src/main/assets/oi_index.js.
+"""Apply oi_index_proposal.json to corpus/oi_index.js.
 
 The proposal was built from each book's own row titles, so every entry is literal text the app
 already carries — zero generation. Keys are replaced whole; a key whose proposal has fewer parts
@@ -9,7 +9,7 @@ than the current bundle is skipped and reported.
 import json, os, sys
 
 TREE = os.environ.get('ZAD_TREE', '.')
-IDX = os.path.join(TREE, 'app/src/main/assets/oi_index.js')
+IDX = os.path.join(TREE, 'corpus/oi_index.js')
 PROP = os.path.join(TREE, 'tools/spelling/oi_index_proposal.json')
 
 

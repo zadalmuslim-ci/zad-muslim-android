@@ -63,13 +63,8 @@ fun UnifiedSearchScreen() {
 
     // فهرس الكتب: بيبدأ مرة واحدة، وبيستنى نص فهرس المكتبة (١٩ ميجا) لو لسه بيتقرأ.
     LaunchedEffect(Unit) {
-        var js = Assets.oiIndexOrStart()
-        var spins = 0
-        while (js.isEmpty() && spins < 150) {
-            delay(100)
-            js = Assets.oiIndexOrStart()
-            spins++
-        }
+        // 2026-12-13: الفهرس خرج من الـAPK — مفيش نص بنستناه، فالحلقة اللي كانت بتدوّر ١٥ ثانية اتشالت.
+        val js = Assets.oiIndexOrStart()
         withContext(Dispatchers.IO) { CorpusSearchIndex.ensure(Oi.load(Assets.oi), js) }
     }
 

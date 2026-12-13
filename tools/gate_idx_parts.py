@@ -170,7 +170,7 @@ def main(root="."):
     parts = sorted(f[:-5] for f in os.listdir(d) if f.endswith(".lzma") and not f.endswith("_idx.lzma"))
     if not parts:
         return None, "مفيش أجزاء — مش مقيس"
-    js_p = os.path.join(root, "app/src/main/assets/oi_index.js")
+    js_p = os.path.join(root, "corpus/oi_index.js")
     js_idx = rd_text(js_p) if os.path.isfile(js_p) else None
     bad, checked, noidx, short = [], 0, [], []
     # 2026-12-12: كاش بمفتاح sha256 من المانيفست (مش mtime — النسخ بيعيد كتابة الملفات).

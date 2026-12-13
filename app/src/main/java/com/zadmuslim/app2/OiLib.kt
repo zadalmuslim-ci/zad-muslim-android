@@ -97,7 +97,10 @@ object Oi {
             if (al != null) { aliasTargets[key] = al; aliasNames[key] = name; continue }
             val files = zadcore.Jx.strings(x["files"]) ?: emptyList()
             books.add(OiBook(key, cat, name, str(x["note"]) ?: "", str(x["flag"]) ?: "", str(x["lic"]) ?: "", n,
-                if (idx is String) idx else null, str(x["src"]) ?: "oi", str(x["shape"]) ?: "", str(x["glob"]) ?: "",
+                /* 2026-12-13: the catalogue stores the literal text "None" for books with no index group,
+                   so `idx is String` turned it into a group named "None" and every such book asked the index
+                   for a group that cannot exist. A placeholder string is not a group name. */
+                if (idx is String && idx != "None" && idx != "null") idx else null, str(x["src"]) ?: "oi", str(x["shape"]) ?: "", str(x["glob"]) ?: "",
                 files, str(x["ed"]) ?: "", zadcore.Jx.strings(x["parts"]) ?: emptyList(),
                 zadcore.Jx.strings(x["aka"]) ?: emptyList()))
         }
@@ -215,8 +218,10 @@ object Oi {
             val key = OiPaths.dbKeys(book, volId).firstOrNull { js.contains("oi[\"$it\"]") } ?: return null
             val secs = Books.sections(js, "oi[\"$key\"]") ?: return null
             if (book.key == "dalil140") return secs.map { BookSection(dalilTitle(it.title, it.text), it.text) }
-            if (book.cat == "sira") return secs.map { BookSection(it.title, stripAnchors(it.text)) }
-            return secs
+            // 2026-12-13 (main): العيب كان شرط فئة — `stripAnchors` للسير بس، فـ`ms####` و`PageV`
+            // بيتسرّبوا في كل الفئات التانية. القاعدة بقت على كل الفئات: البيانات بتتنضّف في الباني،
+            // والعرض بيمنع أي كتاب جديد بوسم من إنه يظهر للمستخدم.
+            return secs.map { BookSection(it.title, stripAnchors(it.text)) }
         }
         val single = lz("data/oi_lz/$k.lzma") ?: return null
         return Books.fiqhSections(single)

@@ -8,7 +8,7 @@ import json, os, re, sys
 
 ROOT = os.environ.get('ZAD_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TSV = os.path.join(ROOT, 'tools/topics_index.tsv')
-IDX = os.path.join(ROOT, 'app/src/main/assets/oi_index.js')
+IDX = os.path.join(ROOT, 'corpus/oi_index.js')
 ASSETS = os.path.join(ROOT, 'app/src/main/assets')
 PACKDIR = os.path.join(ASSETS, 'vol/data/oi_lz')
 

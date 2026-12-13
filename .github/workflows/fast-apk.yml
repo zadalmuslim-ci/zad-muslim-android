@@ -46,6 +46,30 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+
+      # G215 (2026-12-13 · main): سكربتات البناء لازم تتكوّن قبل أي بناء. `gradle help` بيشغّل مرحلة
+      # الإعداد بس (ثوانٍ، بلا كومبايل كود) وبيمسك أي غلط في build.gradle.kts. مقيس: `java.io.X` مش
+      # بيتحل في الـKotlin DSL، و`forkEvery` بيتوقع Long — الغلطتين دول خلو الشجرة مكانتش بتترجم،
+      # وكل رن بعدها قال «فشل» لسبب مش السبب الحقيقي. ٣٠ ثانية بتمنع ٢٠ دقيقة رن فاشل.
+      # 2026-12-13 (main): الإشارتين مع بعض — كود الخروج **و**الـgrep. الاعتماد على واحدة بيفوّت نص الحالات.
+      # و`configure.log` بيتكتب كامل (المصدر)، والطباعة آخر ٢٠ سطر منه — مش tee اللي بيقصّ النص.
+      - name: G215 — build scripts must configure (catches build.gradle.kts errors before any build)
+        run: |
+          set +e
+          gradle help --no-daemon > configure.log 2>&1
+          rc=$?
+          tail -20 configure.log
+          G215=OK
+          if [ "$rc" -ne 0 ]; then
+            echo "::error::G215 FAIL — gradle help رجع rc=$rc (سكربت البناء مش بيتكوّن)"
+            G215=FAIL
+          fi
+          if grep -qE 'Unresolved reference|Type mismatch|ScriptCompilationException' configure.log; then
+            echo "::error::G215 FAIL — غلطة سكربت ظاهرة في configure.log رغم rc=$rc"
+            G215=FAIL
+          fi
+          echo "G215=$G215 rc=$rc"
+          [ "$G215" = "OK" ] || exit 1
           # 2026-12-13 (قياس): كان `false`، وده كان بيكتب مدخل كاش جديد ~0.75–1.1 جيجا
           # **كل رن** (١٣ مدخل `gradle-home|shot[...]` = الجزء الأكبر من ٥.٣٧ جيجا).
           # حد كاش الريبو المجاني ١٠ جيجا، وإحنا على ١١.٨٦ ⇒ GitHub بيطرد الأقدم، فالبناء

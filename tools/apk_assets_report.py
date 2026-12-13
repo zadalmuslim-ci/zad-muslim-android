@@ -12,7 +12,6 @@ GROUPS = [
     ("assets/vol/", "assets/vol/ (mushaf pages)"),
     ("assets/data/", "assets/data/ (books + indexes)"),
     ("assets/fonts/", "assets/fonts/"),
-    ("assets/oi_index.js", "assets/oi_index.js"),
     ("assets/fatawa_plain.pack", "assets/fatawa_plain.pack"),
     ("assets/keys.bin", "assets/keys.bin"),
     ("res/", "res/ (compiled)"),

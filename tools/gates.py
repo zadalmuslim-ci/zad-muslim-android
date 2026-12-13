@@ -8904,7 +8904,7 @@ CANARY["G184"] = ("__files__", [
 GATES.append(("G185", "المكتبة: كتاب ظاهر مدخله في الفهرس بأقسام فاضية = بيفتح على فراغ", _g185))
 CANARY["G185"] = ("__files__", [
     ("app/src/main/assets/oi_books.json", '{"books":[{"key":"zz","name":"كتاب"}]}\n'),
-    ("app/src/main/assets/oi_index.js", 'window.DB={};DB.oiIdx={"zz": [{"id": 1, "secs": []}]};\n'),
+    ("corpus/oi_index.js", 'window.DB={};DB.oiIdx={"zz": [{"id": 1, "secs": []}]};\n'),
 ])
 
 # ---------------------------------------------------------------- G186: MANIFEST_ALL مطابق لمانيفست الباكات

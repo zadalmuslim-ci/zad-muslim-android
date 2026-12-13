@@ -351,10 +351,9 @@ class MainActivity : ComponentActivity() {
                 // المقيس على 1a16918: أول استعلام للمستخدم بعد التسخين ٣٧–٣٨ م.ث في ٣ جولات
                 // (كان ١٩٠–٢١٦). النداء في الشاشة بيفضل زي ما هو شبكة أمان لو الخيط ده فشل.
                 Guard.safe("search-warm", Unit) {
-                    var js = Assets.oiIndexOrStart()
-                    var spins = 0
-                    while (js.isEmpty() && spins < 150) { Thread.sleep(100); js = Assets.oiIndexOrStart(); spins++ }
-                    CorpusSearchIndex.ensure(Oi.load(Assets.oi), js)
+                    // 2026-12-13: كان هنا انتظار ١٥ ثانية لنص فهرس المكتبة. الفهرس خرج من الـAPK (مفيش
+                    // قارئ بيحلله)، فالانتظار بقى انتظار لحاجة مش جاية.
+                    CorpusSearchIndex.ensure(Oi.load(Assets.oi), Assets.oiIndexOrStart())
                     // الاستعلام ده مش للمستخدم: بيسخّن مسار البحث (JIT + أول قراءة صفحات من الفهرس).
                     // الشاشة بتستعلم من جديد لما المستخدم يكتب، فالنتيجة دي بتتبدّل.
                     CorpusSearchIndex.search("صلاة", 1)

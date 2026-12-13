@@ -308,42 +308,17 @@ fun BookScreen(idxJs: String, idxName: String, volPath: (Int) -> String, volName
 
 /** Index files carried as byte-identical assets (loaded off the main thread with the other data). */
 object Assets { @Volatile var asd: String = ""; @Volatile var bz: String = ""; @Volatile var bzd: String = ""; @Volatile var bzj: String = ""; @Volatile var bzn: String = ""; @Volatile var oi: String = ""; @Volatile var hijri: String = ""; @Volatile var events: String = ""; @Volatile var holidays: String = ""; @Volatile var guide: String = ""; @Volatile var kmap: String = ""; @Volatile var places: String = ""; @Volatile var stories: String = ""; @Volatile var placeContent: String = ""; @Volatile var feelings: String = ""; @Volatile var placeHist: String = ""
-    /* 2026-12-11 (fix 5): oi_index.js is 19 MB of text - about 25 MB of heap held as a String - and only the library
-       screen reads it. It used to be read and shape-checked on every boot for a screen most launches never open.
-       Read on first use, once, here. DataStore.txtG never throws, so a missing file is "" and the library says so. */
-    @Volatile private var oiIdxText: String? = null
-    var oiIndex: String
-        get() {
-            val c = oiIdxText
-            if (c != null) return c
-            return synchronized(this) { oiIdxText ?: (DataStore.txtG("oi_index.js") ?: "").also { oiIdxText = it } }
-        }
-        /** Tests and a forced re-read set it directly; the span cache is dropped with it. */
-        set(v) { synchronized(this) { oiIdxText = v }; zadcore.DataJsIndex.clear() }
+    /* 2026-12-13: `oi_index.js` moved out of the APK. Measured: 61,661,538 bytes shipped as a String
+       (about 124 MB of heap) on every library screen and every search boot, and NOT ONE reader parses it.
+       `Oi.volumes` reads a book's volume list from `data/oi_lz/<key>_idx.lzma` first and falls back to
+       `ownVolumes(book)`, which reads the volume files themselves; the only branch that touches this text is
+       `idxGroup != null`, and no shipped book has an `idx` group. So the file is content, not an app asset:
+       it lives at `corpus/oi_index.js` for the build tools and gates, and the app no longer carries it.
+       Kept as a named empty constant so the callers that pass an index string stay explicit rather than
+       silently reading a missing asset. */
+    @Volatile var oiIndex: String = ""
+        set(v) { field = v; zadcore.DataJsIndex.clear() }
 
-    /** Flips when the background read has finished, so a screen that asked early redraws when the text lands. */
-    private val oiIdxLoaded = androidx.compose.runtime.mutableStateOf(false)
-    @Volatile private var oiIdxLoading = false
-
-    /**
-     * For the library screens (fix 5). Hands back the index if it is here; otherwise "" and starts the read on a
-     * background thread. Reading the 19 MB asset plus its shape check measured 68-193 ms on the JVM, and that is not
-     * work for the main thread - a plain `Assets.oiIndex` read from a composition blocked the library screen for it.
-     * The screen shows the state it already has for "no index" for a frame and redraws when the text arrives.
-     */
-    fun oiIndexOrStart(): String {
-        oiIdxLoaded.value // subscribes the caller, so the redraw happens when the read finishes
-        val c = oiIdxText
-        if (c != null) return c
-        if (!oiIdxLoading) {
-            oiIdxLoading = true
-            Thread {
-                val t = DataStore.txtG("oi_index.js") ?: ""
-                oiIdxText = t
-                try { androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot { oiIdxLoaded.value = true } }
-                catch (e: Throwable) { oiIdxLoaded.value = true }
-            }.also { it.isDaemon = true }.start()
-        }
-        return ""
-    }
+    /** The index used to arrive asynchronously; there is nothing left to wait for. */
+    fun oiIndexOrStart(): String = oiIndex
 }

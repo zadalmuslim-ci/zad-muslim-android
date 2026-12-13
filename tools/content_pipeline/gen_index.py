@@ -11,7 +11,7 @@ sys.path.insert(0, 'tools')
 from atomic_write import write_bytes
 
 D = 'app/src/main/assets/vol/data/oi_lz'
-BUNDLE = 'app/src/main/assets/oi_index.js'
+BUNDLE = 'corpus/oi_index.js'
 BOOKS = 'app/src/main/assets/oi_books.json'
 DECL = re.compile(r'^.*?DB\.oi(?:Idx)?\["([^"]+)"\]\s*=\s*', re.S)
 VOL = re.compile(r'^(.*?)(\d{1,2})$')

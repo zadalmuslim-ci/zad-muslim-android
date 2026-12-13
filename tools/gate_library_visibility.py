@@ -18,7 +18,7 @@ import os
 import re
 
 BOOKS = "app/src/main/assets/oi_books.json"
-INDEX = "app/src/main/assets/oi_index.js"
+INDEX = "corpus/oi_index.js"
 MANIFEST = "tools/MANIFEST_ALL.tsv"
 
 

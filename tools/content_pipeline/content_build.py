@@ -33,7 +33,7 @@ SRC = os.path.join(WORK, 'src')
 OUT = os.path.join(WORK, 'build', 'oi_lz')
 LOG = os.path.join(WORK, 'build.tsv')
 OI = os.path.join(TREE, 'app/src/main/assets/vol/data/oi_lz')
-BUNDLE = os.path.join(TREE, 'app/src/main/assets/oi_index.js')
+BUNDLE = os.path.join(TREE, 'corpus/oi_index.js')
 BOOKS = os.path.join(TREE, 'app/src/main/assets/oi_books.json')
 
 HAR = re.compile('[\u064B-\u0652\u0670\u0653-\u0655\u06D6-\u06ED]')

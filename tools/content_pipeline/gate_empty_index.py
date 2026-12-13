@@ -10,7 +10,7 @@ Usage: gate_empty_index.py [ROOT]      Exit: 0 = PASS · 1 = FAIL · 2 = الم�
 import json, os, re, sys
 
 def load(root):
-    idx = os.path.join(root, 'app/src/main/assets/oi_index.js')
+    idx = os.path.join(root, 'corpus/oi_index.js')
     books = os.path.join(root, 'app/src/main/assets/oi_books.json')
     s = open(idx, encoding='utf-8').read()
     i = s.index('DB.oiIdx=') + len('DB.oiIdx=')

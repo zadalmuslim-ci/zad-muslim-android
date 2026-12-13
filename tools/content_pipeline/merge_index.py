@@ -12,7 +12,7 @@ sys.path.insert(0, 'tools')
 from atomic_write import write_bytes
 
 D = 'app/src/main/assets/vol/data/oi_lz'
-BUNDLE = 'app/src/main/assets/oi_index.js'
+BUNDLE = 'corpus/oi_index.js'
 DECL = re.compile(r'^.*?DB\.oiIdx\["([^"]+)"\]\s*=\s*', re.S)
 
 def nonempty(v):

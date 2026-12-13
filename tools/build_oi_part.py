@@ -63,6 +63,79 @@ def parse(text):
     return [(t, ' '.join(b).strip()) for t, b in secs]
 
 
+# ---------------------------------------------------------------- ترويسة الناشر/المحقق
+# 2026-12-13 (قرار main): الترويسة الببليوغرافية في أول المتن (`المؤلف:` · `المحقق:` · `الناشر:` ·
+# `الطبعة:` · `عدد الأجزاء:` · `[ترقيم الكتاب…]`) مش كلام المؤلف، والمستخدم بيقراها على إنها كلامه.
+# **مكان التنقية هنا — في الباني — مش أداة بتمشي بعده**: أداة بعد الباني معناها أول إعادة بناء
+# بترجّع الترويسة ومحدش يعرف ليه. مقيس: ٧ متون من ٥١١.
+# **اللي بيتشال**: البلوك المنظّم بس. **اللي بيفضل**: النثر بعده (ترجمة المؤلف، مقدمة المحقق النصية) —
+# شيل بيانات ≠ شيل محتوى.
+BIB_LABELS = ("الكتاب", "المؤلف", "المحقق", "الناشر", "الطبعة", "عدد الأجزاء", "عدد الصفحات",
+              "المصدر", "الجزء", "تحقيق", "الناشرون")
+_BIB_ALT = "|".join(BIB_LABELS)
+_BIB_AT = re.compile(r'^\s*(?:' + _BIB_ALT + r')\s*:')
+_BIB_NEXT = re.compile(r'(?:^|\n)\s*(?:' + _BIB_ALT + r')\s*:')
+_BIB_BRACKET = re.compile(r'^\s*\[[^\]]*\]')
+_BIB_META = re.compile(r'^\s*#+\s*META#\S*.*$', re.M)
+BIB_MAX_STRIP = 1200
+
+
+def _bib_cut_one(s):
+    """يقصّ حقلًا واحدًا من أول النص، أو None لو مفيش حقل."""
+    m = _BIB_AT.match(s)
+    if m:
+        rest = s[m.end():]
+        stops = [len(rest)]
+        for rx in (_BIB_NEXT, _BIB_BRACKET):
+            mm = rx.search(rest)
+            if mm:
+                stops.append(mm.start())
+        nn = re.search(r'\n\s*\n', rest)
+        if nn:
+            stops.append(nn.start())
+        # الحقل ممكن يمتد على أكتر من سطر: القص بينتهي عند أول سطر جديد بيبدأ بحقل أو قوس أو سطر فاضي.
+        mline = re.search(r'\n(?=\s*(?:(?:' + _BIB_ALT + r')\s*:|\[|\n))', rest)
+        if mline:
+            stops.append(mline.start())
+        return rest[min(stops):]
+    m = _BIB_BRACKET.match(s)
+    if m:
+        return s[m.end():]
+    m = _BIB_META.match(s)
+    if m:
+        return s[m.end():]
+    return None
+
+
+def strip_bib_header(secs):
+    """يشيل الترويسة الببليوغرافية البادئة فقط. بيرجّع (secs, عدد_الأحرف_المشالة).
+
+    2026-12-13 (main): **حارس fail-closed على المدى القرآني**. `{` ممكن يكون في قسم و`}` في القسم اللي بعده،
+    فحماية على مستوى الفقرة مش كفاية. الحارس هنا: **عدد `{` و`}` قبل الشيل لازم يساوي بعدُه بالظبط** —
+    لو اختلف، يبقى الشيل قطّع مدى قرآني ⇒ **نرفض ولا نكتب الملف** (الكتاب يتخطى، مش يتنضّف بالغلط).
+    """
+    before = (sum((b or '').count('{') for _t, b in secs), sum((b or '').count('}') for _t, b in secs))
+    out = [list(x) for x in secs]
+    removed = 0
+    for i in range(len(out)):
+        body = out[i][1] or ''
+        while True:
+            nxt = _bib_cut_one(body)
+            if nxt is None:
+                break
+            removed += len(body) - len(nxt)
+            body = nxt
+            if removed > BIB_MAX_STRIP:
+                raise SystemExit('FAIL: الشيل عدّى %d حرف في قسم %d — ده مش بلوك مقدمة' % (BIB_MAX_STRIP, i))
+        out[i][1] = body
+        if body.strip():
+            break
+    after = (sum((b or '').count('{') for _t, b in out), sum((b or '').count('}') for _t, b in out))
+    if after != before:
+        raise SystemExit('FAIL: الشيل غيّر عدد أقواس المدى القرآني (%s ⇒ %s) — مدى عبر الأقسام. الكتاب يترفض.' % (before, after))
+    return [tuple(x) for x in out], removed
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--source', required=True)
@@ -79,13 +152,15 @@ def main():
               file=sys.stderr)
         return 3
     secs = parse(text)
+    # 2026-12-13 (قرار main): الترويسة الببليوغرافية بتتشال هنا — في الباني — مش في أداة بعده.
+    secs, bib_removed = strip_bib_header(secs)
     arr = [[t, b] for t, b in secs]
     head = 'DB.oi=window.DB.oi||{};DB.oi["%s"]=' % a.key
     blob = (head + json.dumps(arr, ensure_ascii=False) + ';').encode('utf-8')
     open(a.out, 'wb').write(lzma.compress(blob, format=lzma.FORMAT_ALONE, filters=FILTERS))
     data = open(a.out, 'rb').read()
     letters = sum(len(t) + len(b) for t, b in secs)
-    print('key=%s · أقسام=%d · بعنوان=%d · بلا_عنوان=%d · حروف=%d · lzma=%d · sha256=%s' % (
+    print('bib_removed=%d ' % bib_removed + 'key=%s · أقسام=%d · بعنوان=%d · بلا_عنوان=%d · حروف=%d · lzma=%d · sha256=%s' % (
         a.key, len(secs), sum(1 for t, b in secs if t), sum(1 for t, b in secs if not t),
         letters, len(data), hashlib.sha256(data).hexdigest()))
     return 0
