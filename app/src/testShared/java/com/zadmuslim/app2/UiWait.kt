@@ -49,11 +49,60 @@ const val MAX_SCROLL_ATTEMPTS = 10
  */
 fun scrollCapFor(rows: Int): Int = rows + 8
 
-/** سكرول على أول حاوية قابلة للسكرول لحد ما [target] يظهر، أو فشل بعدد محاولات معدود. */
+/**
+ * سكرول لحد ما [target] يظهر، أو فشل بعدد محاولات معدود.
+ *
+ * 2026-12-14 (قرار main): قبل كده كانت بتاخد **أول** حاوية قابلة للسكرول (`onNode(hasScrollAction())`).
+ * الشاشة اللي فيها أكتر من حاوية (الرئيسية فيها صفوف أفقية جوه صفحات، والإعدادات مجموعات) كانت
+ * بتلف الحاوية الغلط ٢٨٥ مرة والهدف موجود على الشاشة — «مش موجود» وهي ما لفّتش الشجرة الصح.
+ * المستخدم بيلف الحاوية الكبيرة، فبنجرّب الحاويات من الأكبر للأصغر، بميزانية محاولات واحدة،
+ * وبعدها بنسأل الشجرة كلها قبل ما نعلن الفشل. مفيش لف أعمى: الميزانية هي [maxAttempts].
+ */
 fun SemanticsNodeInteractionsProvider.scrollToAndAssert(
     target: SemanticsMatcher,
     maxAttempts: Int = MAX_SCROLL_ATTEMPTS,
-): SemanticsNodeInteraction = scrollToAndAssert(onNode(hasScrollAction()), target, maxAttempts)
+): SemanticsNodeInteraction {
+    val all = onAllNodes(hasScrollAction())
+    val nodes = all.fetchSemanticsNodes()
+    if (nodes.isEmpty()) return assertAnywhere(target, "مفيش حاوية قابلة للسكرول في الشجرة")
+    val order = nodes.indices.sortedByDescending { n -> nodes[n].size.width.toLong() * nodes[n].size.height.toLong() }
+    var attempts = 0
+    var containers = 0
+    for (i in order) {
+        if (attempts >= maxAttempts) break
+        val sc = all[i]
+        containers++
+        if (visible(sc, target)) return sc
+        while (attempts < maxAttempts) {
+            attempts++
+            scrollOneScreen(sc)
+            if (visible(sc, target)) return sc
+        }
+    }
+    return assertAnywhere(
+        target,
+        "بعد $attempts محاولة على $containers حاوية (من ${nodes.size}) والسقف $maxAttempts",
+    )
+}
+
+/**
+ * آخر فرصة قبل الفشل: الهدف موجود في الشجرة بس بره الحاويات اللي لفّيناها (شريط علوي، فوتر، حوار)؟
+ * لو موجود بنرجّعه — ده «موجود على الشاشة» بمعنى المستخدم. ولو مش موجود الرسالة بتقول كده صراحة.
+ */
+private fun SemanticsNodeInteractionsProvider.assertAnywhere(
+    target: SemanticsMatcher,
+    what: String,
+): SemanticsNodeInteraction {
+    val hits = onAllNodes(target).fetchSemanticsNodes().size
+    if (hits == 1) {
+        println("SCROLL_FOUND_OUTSIDE_CONTAINER «${target.description}»")
+        return onAllNodes(target)[0]
+    }
+    throw AssertionError(
+        "الهدف «${target.description}» مش موجود في الشجرة — $what، وعدد المطابقات في الشجرة كلها $hits. " +
+            "لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه."
+    )
+}
 
 /** نفس اللي فوق، بس على حاوية محددة ([scrollable]). */
 fun SemanticsNodeInteractionsProvider.scrollToAndAssert(
