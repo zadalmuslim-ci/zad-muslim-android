@@ -164,6 +164,43 @@ class PrayerAlarmsTest {
         }
     }
 
+    /**
+     * 2026-12-13 (طلب main): **البوابة نفسها بتتقاس** — ضابط سالب وضابط موجب.
+     * سالب: منبّه الفجر بيتقدّم **1 مللي** ⇒ لازم ترمي، والسبب «قبل وقته» مش «مفيش منبّه».
+     * موجب: نفس المجموعة + الفجر **1 مللي بعد** الوقت ⇒ لازم تعدّي.
+     * من غير الاتنين، البوابة ممكن تعدّي كل حاجة وما حدش ياخد باله.
+     */
+    @Test fun gateRejectsAnAlarmOneMillisecondEarly() {
+        val now = at(2026, 12, 5, 0, 30)
+        val day = midnightOf(now)
+        val s = PrayerSettings.DEFAULT
+        PrayerSettings.save(ctx, s)
+        am().scheduledAlarms.clear()
+        PrayerAlarms.armAll(ctx, now)
+        val base = alarms().map { it.triggerAtTime }.toMutableList()
+        val fajr = expected(day, s, "fajr")
+        val idx = base.indexOfFirst { Math.abs(it - fajr) <= 1000L }
+        assertTrue("لازم نلاقي منبّه الفجر في المجموعة: $base", idx >= 0)
+
+        // ضابط موجب: 1 مللي بعد الوقت ⇒ تعدّي
+        val plus = base.toMutableList().also { it[idx] = fajr + 1L }
+        val posErr = try { assertArmedInTheMinuteAfter(plus.sorted(), day, s, "positive-control"); null }
+                     catch (e: AssertionError) { e }
+        println("GATE_POSITIVE_CONTROL passed=" + (posErr == null) + " fajr=$fajr shifted=" + (fajr + 1) +
+            " msg=" + (posErr?.message ?: "لا شىء"))
+        assertNull("1 مللي بعد الوقت لازم يعدّي — البوابة بترفض الصح: " + posErr?.message, posErr)
+
+        // ضابط سالب: 1 مللي قبل الوقت ⇒ لازم ترمي بسبب التقديم
+        val minus = base.toMutableList().also { it[idx] = fajr - 1L }
+        val negErr = try { assertArmedInTheMinuteAfter(minus.sorted(), day, s, "negative-control"); null }
+                     catch (e: AssertionError) { e }
+        println("GATE_NEGATIVE_CONTROL rejected=" + (negErr != null) + " fajr=$fajr shifted=" + (fajr - 1) +
+            " msg=" + (negErr?.message ?: "لا شىء"))
+        assertNotNull("1 مللي قبل الوقت لازم يترفض — البوابة عدّت غلط", negErr)
+        assertTrue("الرفض لازم يكون بسبب التقديم مش بسبب منبّه ناقص: " + negErr!!.message,
+            negErr.message!!.contains("قبل وقته"))
+    }
+
     /** ٤) قفل صلاة ⇒ أربعة منبّهات بس، ومنبّه الصلاة المقفولة مش مجدول. */
     @Test fun disablingOnePrayerLeavesFour() {
         val now = at(2026, 12, 5, 0, 30)
