@@ -14,6 +14,11 @@ HEAD = re.compile(r'^#+\s*\|')  # عنوان = أي مستوى # + شرطة، م
 
 
 PAGE = re.compile(r'^#+\s*\$\s*[\d\s\-–—]*')   # علامة صفحة `### $ 1 -` — مش عنوان ومش متن
+# 2026-12-13 (قرار main): علامة الصفحة اللي بعدها كلام مش علامة — دي مدخل بنصه.
+# مقيس: `### $ 2 - ومنه عبيد مولى رسول الله ...` في تاريخ دمشق ٨٤٦٤ سطر، تهذيب التهذيب ١١٩٥٨،
+# ومعجم البلدان ٨٣٧٧، وأسد الغابة ٦٦٩٢ — كانت بتتشال كلها كأنها أرقام صفحات ⇒ نص ضايع.
+PAGE_NUM = re.compile(r'^#+\s*\$+\s*[\d\s\-–—]*(?:ms\d+)?\s*')
+ENTRY_TITLE_MAX = 120   # مدخل قصير ⇒ عنوان قسم؛ أطول ⇒ متن قسم بلا عنوان (صفر حذف وصفر اختراع)
 
 
 def strip_markup(s):
@@ -22,7 +27,9 @@ def strip_markup(s):
     return s
 
 
-def parse(text):
+def parse(text, fallback=False):
+    # fallback: مصدر بلا `#+ |` خالص ⇒ عناوينه `#`/`##`/`###` بلا شرطة (اصطلاح OpenITI نفسه).
+    head_rx = HEAD if not fallback else re.compile(r'^#+\s+\S')
     lines = text.split('\n')
     start = 0
     for i, l in enumerate(lines):
@@ -36,8 +43,20 @@ def parse(text):
         if not l.strip():
             continue
         if PAGE.match(l):
-            continue                      # علامة صفحة: تتشال، مش قسم ومش متن
-        if HEAD.match(l):
+            m = PAGE_NUM.match(l)
+            rest = l[m.end():].strip() if m else ''
+            if not rest:
+                continue                  # علامة صفحة فاضية: تتشال، مش قسم ومش متن
+            if len(rest) <= ENTRY_TITLE_MAX:
+                if cur:
+                    secs.append(cur)
+                cur = [strip_markup(rest), []]
+            else:
+                if cur is None:
+                    cur = ['', []]
+                cur[1].append(strip_markup(rest))
+            continue
+        if head_rx.match(l):
             if cur:
                 secs.append(cur)
             cur = [re.sub(r'^#+\s*\|*\s*', '', l).strip(), []]
@@ -60,7 +79,13 @@ def parse(text):
             cur[1].append(strip_markup(l.strip()))
     if cur:
         secs.append(cur)
-    return [(t, ' '.join(b).strip()) for t, b in secs]
+    out = [(t, ' '.join(b).strip()) for t, b in secs]
+    if fallback and not any(t for t, _b in out):
+        # مفيش عنوان خالص: أول سطر غير فاضي يبقى عنوان القسم الوحيد (قرار main)، وإلا رفض.
+        body = ' '.join(b for _t, b in out).strip()
+        first = next((x.strip() for x in body.split('\n') if x.strip()), '')
+        return [('', body)] if body else []
+    return out
 
 
 # ---------------------------------------------------------------- ترويسة الناشر/المحقق
@@ -147,11 +172,13 @@ def main():
     # وده يمسح الكتاب. فبنرفض البناء بدل ما نطلّع ناتج غلط (2026-12-13، عيّنة ٣ من ٦).
     # `######OpenITI#` بيبدأ بـ### كمان — فبنعدّ العناوين الحقيقية `#+ |` (أي مستوى)
     n_head = sum(1 for l in text.split(chr(10)) if re.match(r'^#+\s*\|', l))
-    if n_head == 0:
-        print('REFUSED — المصدر بلا ### (صفر عنوان) ⇒ قاعدة مختلفة · مش هبني · ' + a.source,
-              file=sys.stderr)
-        return 3
-    secs = parse(text)
+    fallback = (n_head == 0)
+    if fallback:
+        n_alt = sum(1 for l in text.split(chr(10)) if re.match(r'^#+\s+\S', l))
+        if n_alt == 0 and not any(x.strip() for x in text.split(chr(10))):
+            print('REFUSED — صفر عنوان وصفر سطر غير فاضي ⇒ مفيش قاعدة · ' + a.source, file=sys.stderr)
+            return 3
+    secs = parse(text, fallback=fallback)
     # 2026-12-13 (قرار main): الترويسة الببليوغرافية بتتشال هنا — في الباني — مش في أداة بعده.
     secs, bib_removed = strip_bib_header(secs)
     arr = [[t, b] for t, b in secs]
