@@ -518,6 +518,33 @@ jobs:
         run: |
           mkdir -p final_pack
           gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"
+      # 2026-12-14 (مقاس على 25dd56a · رن 49170558721): جوب الـshard أخد خطوتي الكاش والزرع بتوع
+      # جرة Robolectric، وجوب الـsweep لأ — فالتلات تستات وقعت بـ«Failed to fetch maven artifact
+      # org.robolectric:android-all-instrumented:14-robolectric-10818077-i6» قبل ما توصل للمحتوى،
+      # واللوج طلع PASS=0 FAIL=3 وصفر سطر PACK. نفس الخطوتين هنا، بنفس المفتاح، فالكاش مشترك.
+      - name: Cache the seeded Robolectric android-all jars
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric/android-all-instrumented
+          key: robolectric-android-all-i6-v1
+
+      - name: Seed the Robolectric android-all jars (no maven call during the sweep)
+        run: |
+          set -euo pipefail
+          BASE="$HOME/.m2/repository/org/robolectric/android-all-instrumented"
+          for V in 13-robolectric-9030017-i6 14-robolectric-10818077-i6; do
+            D="$BASE/$V"; mkdir -p "$D"
+            for EXT in jar pom; do
+              F="$D/android-all-instrumented-$V.$EXT"
+              if [ -s "$F" ]; then echo "have $V.$EXT"; continue; fi
+              curl -fsSL --retry 8 --retry-delay 5 --retry-all-errors --max-time 900 \
+                -o "$F.tmp" "https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/$V/android-all-instrumented-$V.$EXT"
+              mv "$F.tmp" "$F"
+              echo "fetched $V.$EXT $(stat -c%s "$F") bytes"
+            done
+          done
+          ls -l "$BASE"/*/android-all-instrumented-*.jar
+
       - name: Run the sweep
         id: sweep
         run: |

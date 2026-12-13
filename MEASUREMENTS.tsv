@@ -243,3 +243,13 @@ app_tests_total	4186	tests	9d2cd17	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMM
 app_tests_failed	1594	tests	9d2cd17	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	نفس الرن — failed=1594 (errors+failures)، الأغلبية بيئة: robolectric maven + أصول مش على كلاس باث التست
 app_tests_passed	2592	tests	9d2cd17	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	نفس الرن — passed=2592 · skipped=0
 sweep_button_measure	0	screens	9d2cd17	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	ButtonSweepRobolectricTest: content load failed ready=false failedFiles=0 ⇒ صفر شاشة مقاسة (PASS=1 FAIL=2)
+canary_realdata_cases	30	cases	25dd56a+patch18	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	ZAD_SELFTEST_ONLY على مفاتيح _REQUIRES_REAL_DATA، مقسوم على أمرين ١٥+١٥؛ كل أمر طبع سطر SELFTEST كامل
+canary_caught	27	cases	25dd56a+patch18	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	اتمسك=13/13 في الشوط الأول + 14/14 في التاني؛ صفر فوتت بلا إعفاء
+canary_missed_unexcused	0	cases	25dd56a+patch18	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	فوتت=[] في الشوطين
+canary_missed_allowed	3	cases	25dd56a+patch18	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	فوتت_مسموح: G63:__quran__ · G77:__files__ · G125:__append__ — patch18 ادّعى ١، والمقاس ٣
+canary_planted	30	cases	25dd56a+patch18	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	زرع_نجح=15/15 + 15/15 — كل عطل مزروع اتزرع فعلًا
+gate_G303_canary	1	cases	25dd56a+G303	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	python3 tools/gates.py --selftest بـZAD_SELFTEST_ONLY=G303: G303 PASS على النضيفة · أمسكت zzorphan01.lzma(30) · 1/1
+robolectric_fetchfail_49146814058	0	test-failures	d958db7	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	لوجات الرن الـ46 ملف: صفر «Failed to fetch maven artifact» ⇒ الجرة اتحمّلت، ورقم ٨١٠ مش ملوّث بفشل تحميل
+robolectric_fetchfail_49141394963	42	test-failures	9d2cd17	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	FAIL_MSG فيها «Failed to fetch maven artifact» من 611 FAIL_MSG مطبوعة ⇒ رقم 1594 المبلَّغ عنه ملوّث بالقدر ده
+robolectric_fetchfail_49143042979	40	test-failures	cf08e58	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	نفس القياس على نفس النمط: 40 من 626 FAIL_MSG
+robolectric_fetchfail_runs_clean	6	runs	d958db7	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	٦ رنات متتالية بعد إضافة خطوة الزرع (49143253779 · 49144445965 · 49144681065 · 49145423471 · 49146772068 · 49146814058) كلها صفر فشل تحميل؛ الفشل باقي في جوب sweep بس (25dd56a · رن 49170558721) لأن الخطوة مكنتش فيه

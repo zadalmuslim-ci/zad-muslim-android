@@ -259,10 +259,28 @@ class ButtonSweepRobolectricTest {
         // 2026-12-13 (رن حقيقي 9d2cd17): المحتوى ما اتحمّلش في ٦٠ ثانية (ready=false failedFiles=0)
         // على شجرة بحزمة محتوى مدمجة — التحميل ما خلصش، ما فشلش. السقف هنا صريح ومقيس ومطبوع،
         // وميزانية الشاشات (٢٥ دقيقة) أكبر منه، فالسقف ده ما بياكلش القياس.
+        // 2026-12-14 (رن 49170558721): `rule.waitUntil` **بيرمي** عند انتهاء السقف، فالسطر اللي بعده
+        // ما بيطبعش أبدًا — يعني الرقم اللي بيقول «التحميل أخد كام» كان بيضيع بالظبط في الحالة اللي محتاجينه فيها.
+        // الحلقة دي بتطبع كل ١٥ ثانية (باسم مرحلة `Packs.init` الحالية) وبتطبع السطر الأخير قبل أي assert،
+        // فالرقم بيوصل سواء التحميل خلص أو السقف خلص.
         val contentT0 = System.nanoTime()
-        rule.waitUntil(CONTENT_WAIT_MS) { Data.ready.value || Data.loadFailed.value }
-        println("CONTENT_WAIT ms=" + (System.nanoTime() - contentT0) / 1_000_000 +
-            " cap=" + CONTENT_WAIT_MS + " ready=" + Data.ready.value + " loadFailed=" + Data.loadFailed.value)
+        var waited = 0L
+        var mark = 0L
+        while (!Data.ready.value && !Data.loadFailed.value && waited < CONTENT_WAIT_MS) {
+            Thread.sleep(250)
+            rule.waitForIdle()
+            waited = (System.nanoTime() - contentT0) / 1_000_000
+            if (waited / 15_000 > mark) {
+                mark = waited / 15_000
+                println("CONTENT_WAIT_SO_FAR ms=" + waited + " step=" + Packs.step +
+                    " ready=" + Data.ready.value + " loadFailed=" + Data.loadFailed.value)
+            }
+        }
+        println("CONTENT_WAIT ms=" + waited + " cap=" + CONTENT_WAIT_MS +
+            " ready=" + Data.ready.value + " loadFailed=" + Data.loadFailed.value + " step=" + Packs.step)
+        // 2026-12-14 (أمر main): ErrLog بيكتب في ملف في تخزين التطبيق مش في stdout (Guard.kt:44)،
+        // فسطور `Packs.init` عمرها ما كانت هتظهر في أرتفاكت button-sweep. طبعة واحدة تنقلها للّوج.
+        ErrLog.snapshot().forEach { println("ERRLOG " + it) }
         assertTrue("content load failed: ready=" + Data.ready.value + " failedFiles=" + Data.failedFiles.value,
             Data.ready.value)
         CorpusImport.skipped = true

@@ -1749,6 +1749,17 @@ def _plant_bad_lzma(base, relname):
         bad = clean.replace('{}', '', 1)
     open(os.path.join(d, relname), 'wb').write(_lz.compress(bad.encode('utf-8'), format=_lz.FORMAT_ALONE))
 
+def _g303_fixture(base):
+    """كتالوج بمفتاح واحد ومجلد مطابق — عشان G303 يعدّي نضيف على الشجرة المصنوعة."""
+    a = os.path.join(base, 'app', 'src', 'main', 'assets')
+    os.makedirs(os.path.join(a, 'vol', 'data', 'oi_lz'), exist_ok=True)
+    with open(os.path.join(a, 'oi_books.json'), 'w', encoding='utf-8') as f:
+        f.write('{"books": [{"key": "zzfix", "src": "oi", "n": 1},'
+                ' {"key": "kitab_oi", "src": "oi", "n": 2}]}\n')
+    with open(os.path.join(a, 'vol', 'data', 'oi_lz', 'zzfix01.lzma'), 'wb') as f:
+        f.write(b'DB.oi["zzfix"]=[["","x"]];\n')
+
+
 def build(base):
     for k, v in CLEAN.items():
         _put(base, k, v)
@@ -1925,8 +1936,15 @@ def _has_sources(root):
     return False
 
 
-def status_all(root):
-    """كل البوابات بلا استثناء — السيلفتست محتاج يشوف حتى اللي بتتقاس في CI بس."""
+def status_all(root, excuse=True):
+    """كل البوابات بلا استثناء — السيلفتست محتاج يشوف حتى اللي بتتقاس في CI بس.
+
+    2026-12-14: `excuse` — إعلان `_REQUIRES_REAL_DATA` بيعفو على الشجرة **النظيفة** بس.
+    في مرحلة الكاناري فيه عطل **مزروع**؛ لو البوابة حمرّت عليه يبقى مسكته، والإعلان ما يلغيش
+    الإمساك. قبل كده `status_all` كان بيحوّل الحمرا لـN/A في المرحلتين، فالكاناري بيتحسب «فوتت»
+    وهو ماسك: قياس 2026-12-14 — ١٤ من ١٦ «فوتت» كانت إمساك فعلًا (G35 G72 G98 G101 G112 G113
+    G114 G116 G138 G203 G204 G206×3). الباقي ٢ (G63 · G170) بيرجعوا N/A فعلًا.
+    """
     synthetic = os.path.isfile(os.path.join(root, SYNTHETIC_MARK))
     out = {}
     for gid, name, fn in GATES:
@@ -1937,7 +1955,7 @@ def status_all(root):
         except Exception as _e:
             out[gid] = ("BROKEN", "البوابة وقعت: %s: %s" % (type(_e).__name__, str(_e)[:200]))
             continue
-        if ok is False and synthetic and gid in _REQUIRES_REAL_DATA:
+        if ok is False and synthetic and excuse and gid in _REQUIRES_REAL_DATA:
             ok = None
             detail = "غير مقيس على الشجرة المصنوعة — مقيس في الـCI على الحقيقة: %s" % _REQUIRES_REAL_DATA[gid]
         out[gid] = ("N/A" if ok is None else ("PASS" if ok else "FAIL"), detail)
@@ -2453,7 +2471,7 @@ def selftest():
             print(f"{gid} BROKEN [{fname}] {_pe}")
             continue
         planted_ok += 1
-        st = status_all(b2); shutil.rmtree(b2)
+        st = status_all(b2, excuse=False); shutil.rmtree(b2)
         if override is not None:
             st[gid] = override
         if gid not in st:
@@ -10945,6 +10963,7 @@ def build(base):
     # الشجرة المصنوعة كاملة، وبعدها التثبيت — الترتيب هو اللي بيخلي التثبيت شايف كل الباكات.
     _build_inner(base)
     _g300_fixture(base)
+    _g303_fixture(base)
     _plant_androidtest_entry(base)
     _plant_top_pack(base)
     _plant_quran_pages(base)
@@ -11218,6 +11237,49 @@ for _gid, _modname in (("G236", "gate_status_symbol.py"), ("G237", "gate_import_
 CANARY["G234"] = ("__files__", [])
 CANARY["G235"] = ("__files__", [])
 PROOF_GATES = set(globals().get("PROOF_GATES") or ()) | {"G234", "G235"}
+
+
+# ---------------------------------------------------------------- G303: أصول بلا مفتاح كتالوج
+# 2026-12-14 (أمر main): الأداة `assets_uncatalogued.py` بقت بوابة، مش تقرير.
+# العيب اللي اتولدت منه: ٨ ملفات كتب بتتشحن بلا مفتاح كتالوج (6,736,922 بايت)، واحد منهم
+# `usdg01.lzma` مكتوب في `Screens.kt:233` إنه «اتشال من الكتالوج» وهو لسه في الأصول.
+# والقاعدة: المفتاح **بادئة** لاسم الملف — مش الاسم الكامل (ده كان بلاغ غلط مني).
+def _g303(root):
+    import importlib.util
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets_uncatalogued.py')
+    if not os.path.isfile(p):
+        return False, 'MISSING: tools/assets_uncatalogued.py مش موجود — البوابة مش مقيسة'
+    spec = importlib.util.spec_from_file_location('g303_assets', p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assets = os.path.join(root, 'app/src/main/assets')
+    keys = mod.catalog_keys(assets)
+    if not keys:
+        return False, 'MISSING: oi_books.json مش موجود أو بلا مفاتيح — صفر مدخل مش نجاح'
+    lz = os.path.join(assets, 'vol/data/oi_lz')
+    if not os.path.isdir(lz):
+        return False, 'MISSING: مجلد vol/data/oi_lz مش موجود — صفر مدخل مش نجاح'
+    volumes = [f for f in sorted(os.listdir(lz)) if f.endswith('.lzma') and not f.endswith('_idx.lzma')]
+    if not volumes:
+        return False, 'MISSING: صفر مجلد كتاب — البوابة مش بتقيس حاجة'
+    bad = [(os.path.getsize(os.path.join(lz, f)), f) for f in volumes if mod.owner(f, keys) is None]
+    if bad:
+        return False, '%d ملف بلا مفتاح كتالوج · %d بايت · أولها: %s' % (
+            len(bad), sum(s for s, _ in bad),
+            ' · '.join('%s(%d)' % (f, s) for s, f in sorted(bad, reverse=True)[:4]))
+    return True, 'مجلدات=%d · كلها لها مفتاح كتالوج' % len(volumes)
+
+
+GATES.append(("G303", "أصول بلا مفتاح كتالوج: صفر ملف كتب مشحون ومش موصول", _g303))
+# كاناري G303: مجلد كتاب في الأصول بلا مفتاح في الكتالوج ⇒ لازم تحمرّ وباسمه.
+CANARY["G303"] = ("__files__", [
+    ("app/src/main/assets/oi_books.json",
+     '{"books": [{"key": "zzcan", "src": "oi", "n": 1},'
+     ' {"key": "zzfix", "src": "oi", "n": 1},'
+     ' {"key": "kitab_oi", "src": "oi", "n": 2}]}\n'),
+    ("app/src/main/assets/vol/data/oi_lz/zzorphan01.lzma",
+     'DB.oi["zzorphan"]=[["","x"]];\n'),
+])
 
 
 if __name__ == "__main__":
