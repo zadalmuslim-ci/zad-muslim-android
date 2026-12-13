@@ -278,6 +278,35 @@ jobs:
 
       # السقف لكل shard أقل من الكلي: ٢٥ دقيقة. لو shard عدّاها يبقى فيه كلاس واحد بياكل الوقت،
       # وده اللي محتاجين نعرفه — مش نرفع السقف.
+      # 2026-12-13 (مقاس على 9d2cd17 · رن 49141394963): جرة Robolectric (android-all-instrumented)
+      # بتتنزّل من Maven Central **وقت تشغيل التست**، و٢٠ شِردة بتطلبها في نفس اللحظة ⇒
+      # 164 تست فشلت بـ«Failed to fetch maven artifact org.robolectric:android-all-instrumented:
+      # 14-robolectric-10818077-i6». الملف موجود على Central (http=200)، فالطلب هو اللي بيفشل،
+      # فالحل مش «زود المهلة» — الحل إن مفيش طلب وقت التست: بنحطها في المستودع المحلي قبله.
+      # النسخ مطابقة للي Robolectric 4.13 بيطلبه: PREINSTRUMENTED_VERSION = i6، وSDK 33/34 هما
+      # اللي @Config(sdk = [33, 34]) بيلزمهم في أغلب كلاسات التست.
+      - name: Cache the seeded Robolectric android-all jars
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric/android-all-instrumented
+          key: robolectric-android-all-i6-v1
+
+      - name: Seed the Robolectric android-all jars (no maven call during the tests)
+        run: |
+          set -euo pipefail
+          BASE="$HOME/.m2/repository/org/robolectric/android-all-instrumented"
+          for V in 13-robolectric-9030017-i6 14-robolectric-10818077-i6; do
+            D="$BASE/$V"; mkdir -p "$D"
+            for EXT in jar pom; do
+              F="$D/android-all-instrumented-$V.$EXT"
+              if [ -s "$F" ]; then echo "have $V.$EXT"; continue; fi
+              curl -fsSL --retry 8 --retry-delay 5 --retry-all-errors --max-time 900 \
+                -o "$F.tmp" "https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/$V/android-all-instrumented-$V.$EXT"
+              mv "$F.tmp" "$F"
+              echo "fetched $V.$EXT $(stat -c%s "$F") bytes"
+            done
+          done
+
       - name: Run this shard
         id: run
         run: |
