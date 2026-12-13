@@ -419,8 +419,12 @@ def main():
     if unpinned:
         # 2026-12-13: كان بيطبع ١٠ أسماء بس والعدّاد بيقول ١٤ — أسماء مخفية عن اللي بيصلّح.
         # القايمة كلها بتطلع، والعدّاد len() نفسه مش رقم مكتوب لوحده.
+        # 2026-12-13 (قرار main): الرسالة تقول الأمر اللي يتنفّذ — إرشاد مش تنفيذ.
+        # التثبيت يفضل يدوي: لو اتولّد تلقائيًا البوابة بتقارن الشجرة بنفسها وتفضل خضرا على أي تغيير.
         print(json.dumps({'unpinned': unpinned, 'count': len(unpinned),
-                          'error': 'ملفات واجهة بلا تثبيت — FAIL'}, ensure_ascii=False))
+                          'error': 'ملفات واجهة بلا تثبيت — FAIL',
+                          'fix': 'python3 tools/ui_audit.py pin . --write ثم دفع tools/ui_pins.json'},
+                         ensure_ascii=False))
         return 1
     if not changed:
         print(json.dumps({'fix_total': 0, 'changed': 0, 'strings': stat['strings'],
