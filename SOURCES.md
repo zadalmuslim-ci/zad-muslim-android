@@ -335,3 +335,39 @@
 | z149 | بستان العارفين | 0676Nawawi.BustanCarifin.JK009329-ara1 | CC BY-NC-SA 4.0 — OpenITI 2025.1.9 (10.5281/zenodo.17767721) · المتن ملك عام · حقوق طبعة المحقق غير مؤكدة | 20 | 91179 |
 | z151 | الدعاء | 0360Tabarani.Duca.JK000675-ara1 | CC BY-NC-SA 4.0 — OpenITI 2025.1.9 (10.5281/zenodo.17767721) · المتن ملك عام · حقوق طبعة المحقق غير مؤكدة | 364 | 792601 |
 | z152 | اختلاف الحديث | 0204Shafici.IkhtilafHadith.JK000560-ara1 | CC BY-NC-SA 4.0 — OpenITI 2025.1.9 (10.5281/zenodo.17767721) · المتن ملك عام · حقوق طبعة المحقق غير مؤكدة | 77 | 267859 |
+
+## كتب موجودة قبل دفعة 2026-12-13 — مقيسة، ومصدرها من أثر الشجرة
+
+| المفتاح | الكتاب | ملف OpenITI | الرخصة/الأثر | أقسام | حروف |
+|---|---|---|---|---|---|
+| arb40 | الأربعين النووية | 0676Nawawi.ArbacunaNawawiyya.Sham19Y0147927-ara2 | OpenITI — CC BY-NC-SA 4.0 · المصدر: 0676Nawawi.ArbacunaNawawiyya.Sham19Y0147927-ara2 | 66 | 29862 |
+| bidayan | البداية والنهاية | 0774IbnKathir.Bidaya.Shamela0004445-ara1 | OpenITI — CC BY-NC-SA 4.0 · المصدر: 0774IbnKathir.Bidaya.Shamela0004445-ara1 | 3870 | 11683044 |
+| dalayl | دلائل النبوة للبيهقي | 0458Bayhaqi.DalailNubuwwa.JK006838-ara1 | المؤلف (ت 458هـ) والنص في الملك العام؛ الملف: 0458Bayhaqi.DalailNubuwwa.JK006838-ara1؛ النص الرقمي من مشروع OpenITI (الإ | 759 | 4283826 |
+| fathmajid | فتح المجيد شرح كتاب التوحيد | 1285IbnHasanAlShaykh.FathMajid.Shamela0002386-ara1 | OpenITI — CC BY-NC-SA 4.0 · المصدر: 1285IbnHasanAlShaykh.FathMajid.Shamela0002386-ara1 | 67 | 651441 |
+| fmughith | فتح المغيث بشرح الفية الحديث للعراقي | 0902Sakhawi.FathMughith.Shamela0005963-ara1 | OpenITI — CC BY-NC-SA 4.0 · المصدر: 0902Sakhawi.FathMughith.Shamela0005963-ara1 | 938 | 1570656 |
+| ihkam | الإحكام في أصول الأحكام | 0456IbnHazm.IhkamFiUsulAhkam.JK000122-ara1 | OpenITI — CC BY-NC-SA 4.0 · المصدر: 0456IbnHazm.IhkamFiUsulAhkam.JK000122-ara1 | 158 | 2046833 |
+| majmuc | كتب ورسائل وفتاوى شيخ الإسلام ابن تيمية | 0728IbnTaymiyya.MajmucFatawa.JK000381-ara1 | OpenITI — CC BY-NC-SA 4.0 · المصدر: 0728IbnTaymiyya.MajmucFatawa.JK000381-ara1 | 5683 | 15408155 |
+| masabih | مصابيح السنة | 0510IbnMascudBaghawi.MasabihSunna.Sham19Y0014119-ara1 | OpenITI — CC BY-NC-SA 4.0 · المصدر: 0510IbnMascudBaghawi.MasabihSunna.Sham19Y0014119-ara1 | 325 | 1048102 |
+| misbah | المصباح المنير في غريب الشرح الكبير للرافعي | 0770IbnMuhammadFayyumiHamawi.MisbahMunir.JK001451-ara1 | OpenITI — CC BY-NC-SA 4.0 · المصدر: 0770IbnMuhammadFayyumiHamawi.MisbahMunir.JK001451-ara1 | 33 | 1262138 |
+| mizan | ميزان الاعتدال في نقد الرجال للذهبي | 0748Dhahabi.MizanIctidal.Shamela0001692-ara3 | الذهبي (ت 748هـ) والنص في الملك العام؛ الملف: 0748Dhahabi.MizanIctidal.Shamela0001692-ara3؛ النص الرقمي من مشروع OpenITI | 28919 | 2951296 |
+| mukhtar | مختار الصحاح | 0666IbnAbiBakrZaynDinRazi.MukhtarSihah.JK000107-ara1 | OpenITI — CC BY-NC-SA 4.0 · المصدر: 0666IbnAbiBakrZaynDinRazi.MukhtarSihah.JK000107-ara1 | 24 | 833508 |
+| muwafaqat | الموافقات | 0790IbnMusaGharnatiShatibi.Muwafaqat.JK000279-ara1 | OpenITI — CC BY-NC-SA 4.0 · المصدر: 0790IbnMusaGharnatiShatibi.Muwafaqat.JK000279-ara1 | 468 | 1442461 |
+| nihayatsul | النهاية في الفتن والملاحم | 0774IbnKathir.NihayaFiFitan.JK009265-ara1 | ابن كثير (ت 774هـ) والنص في الملك العام؛ الملف: 0774IbnKathir.NihayaFiFitan.JK009265-ara1؛ النص الرقمي من مشروع OpenITI  | 630 | 870913 |
+| nuzha | نزهة النظر في توضيح نخبة الفكر في مصطلح أهل الأثر | 0852IbnHajarCasqalani.NuzhatNazar.Shamela0001565-ara1 | OpenITI — CC BY-NC-SA 4.0 · المصدر: 0852IbnHajarCasqalani.NuzhatNazar.Shamela0001565-ara1 | 84 | 100228 |
+| oir_hilal | سيرة بني هلال | غير مسجل — محتاج تثبيت | شوقي عبد الحكيم (ت ١٤٢٣هـ) — مؤسسة هنداوي؛ النص الرقمي من مشروع OpenITI (الإصدار 2025.1.9)؛ الرخصة كما أقرّتها ترويسة مل | 21 | 157402 |
+| oir_tabacina | سيرة الملوك التَّبَاعِنَة | غير مسجل — محتاج تثبيت | شوقي عبد الحكيم (ت ١٤٢٣هـ) — مؤسسة هنداوي؛ النص الرقمي من مشروع OpenITI (الإصدار 2025.1.9)؛ الرخصة كما أقرّتها ترويسة مل | 32 | 294133 |
+| ojc | سير أعلام النبلاء للذهبي | 0748Dhahabi.SiyarAclamNubala.Sham30K0010906-ara1 | المؤلف: الذهبي (ت ٧٤٨هـ)، والنص الأصلي في الملك العام. الملف: 0748Dhahabi.SiyarAclamNubala.Sham30K0010906-ara1. النص الر | 25358 | 17864416 |
+| ojg | مروج الذهب ومعادن الجوهر للمسعودي | 0346Mascudi.MurujDhahab.JK010344-ara1 | المؤلف: المسعودي (ت ٣٤٦هـ)، والنص الأصلي في الملك العام. الملف: 0346Mascudi.MurujDhahab.JK010344-ara1. النص الرقمي من مش | 7192 | 2005489 |
+| ojk | تاريخ الخلفاء للسيوطي | 0911Suyuti.TarikhKhulafa.ShamAY0033820-ara1 | المؤلف: السيوطي (ت ٩١١هـ)، والنص الأصلي في الملك العام. الملف: 0911Suyuti.TarikhKhulafa.ShamAY0033820-ara1. النص الرقمي  | 3899 | 687960 |
+| ola | مسند الإمام أحمد بن حنبل | 0241IbnHanbal.Musnad.ShamAY0033964-ara2 | المؤلف: أحمد بن حنبل (ت 241 هـ)، والنص الأصلي في الملك العام. الملف: 0241IbnHanbal.Musnad.ShamAY0033964-ara2. النص الرقم | 28518 | 8743705 |
+| ole | مصنف ابن أبي شيبة | 0235IbnAbiShayba.Musannaf.Shamela0009944-ara1 | المؤلف: ابن أبي شيبة (ت 235 هـ)، والنص الأصلي في الملك العام. الملف: 0235IbnAbiShayba.Musannaf.Shamela0009944-ara1. النص | 45785 | 6253332 |
+| olq | تاريخ بغداد للخطيب البغدادي | 0463KhatibBaghdadi.TarikhBaghdad.Shamela0000736-ara2 | المؤلف: الخطيب البغدادي (ت 463 هـ)، والنص الأصلي في الملك العام. الملف: 0463KhatibBaghdadi.TarikhBaghdad.Shamela0000736- | 45904 | 9723666 |
+| olr | تاريخ الإسلام ووفيات المشاهير والأعلام للذهبي | 0748Dhahabi.TarikhIslam.Sham30K0004263-ara1 | المؤلف: الذهبي (ت 748 هـ)، والنص الأصلي في الملك العام. الملف: 0748Dhahabi.TarikhIslam.Sham30K0004263-ara1. النص الرقمي  | 33866 | 18517924 |
+| rwdat | روضة الناظر وجنة المناظر | 0620IbnQudamaMaqdisi.RawdatNazir.JK000156-ara1 | OpenITI — CC BY-NC-SA 4.0 · المصدر: 0620IbnQudamaMaqdisi.RawdatNazir.JK000156-ara1 | 374 | 364943 |
+| shifa | الشفا بتعريف حقوق المصطفى | 0544QadiCiyad.Shifa.Masaha002067Vols-ara1 | المؤلف (ت 544هـ) والنص في الملك العام؛ الملف: 0544QadiCiyad.Shifa.Masaha002067Vols-ara1؛ النص الرقمي من مشروع OpenITI (ا | 198 | 1564197 |
+| tadrib | تدريب الراوي | 0911Suyuti.TadribRawi.JK000138-ara1 | OpenITI — CC BY-NC-SA 4.0 · المصدر: 0911Suyuti.TadribRawi.JK000138-ara1 | 76 | 817196 |
+| z150 | الزهد الكبير | 0458Bayhaqi.ZuhdKabir.Shamela0013025-ara1 | الزهد الكبير - البيهقي (ت 458هـ) والنص في الملك العام؛ الملف: 0458Bayhaqi.ZuhdKabir.Shamela0013025-ara1؛ النص الرقمي من  | 1321 | 295540 |
+| z153 | صفة الصفوة | 0597IbnJawzi.SifatSafwa.JK000067-ara2 | صفة الصفوة - ابن الجوزي (ت 597هـ) والنص في الملك العام؛ الملف: 0597IbnJawzi.SifatSafwa.JK000067-ara2؛ النص الرقمي من مشر | 9377 | 1602229 |
+| sadi | تيسير الكريم الرحمن في تفسير كلام المنان | 1376CabdRahmanSacdi.TaysirKarimRahman.Tafsir10098-ara1 | CC BY-NC-SA 4.0 — OpenITI 2025.1.9 · المؤلف ت ١٩٥٦ ⇒ ملك عام · نسخة ناقصة | 1870 | 2940550 |
+| miraat | مرآة الزمان في تواريخ الأعيان لسبط ابن الجوزي | 0654SibtIbnJawzi.MiratZaman.Sham19Y0023644-ara1 | CC BY-NC-SA 4.0 — OpenITI 2025.1.9 · ناقص ~٣٪ (MISSING_SECTIONS) | 6237 | 13131087 |
+| oiz | الزير سالم (سيرة شعبية) | ويكي مصدر: الزير سالم | CC BY-SA 4.0 — ويكي مصدر · الأجزاء ١–٣ كاملة ومقتطفات ٤/٦/٧/٩ | 5 | 229448 |

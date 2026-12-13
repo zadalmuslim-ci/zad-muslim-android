@@ -3,6 +3,12 @@
 """بوابة: كل كتاب في الشجرة له صف في SOURCES.md، وكل صف له ملف موجود.
   python3 tools/gate_sources_rows.py
 """
+# كسر التعادل في الأزواج المكررة (قرار main 2026-12-13، مسجّل هنا عشان ما يضيعش في رسالة):
+#   ١) المفتاح الموجود في oi_books.json يكسب.
+#   ٢) لو الاتنين موجودين: اللي عنده أقسام أكتر.
+#   ٣) لو نفس عدد الأقسام (نفس ملف المصدر): المفتاح في مساحة `o` + الأكثر مراجع في MANIFEST_ALL.
+# المطبَّق: fb166>fbari · z004>olc · ojl>umm · ibnqytibb>ojs · okg>ibnqydawa · okh>ibnqywabil
+#           umdat>oumd (٢٦ مرجع مقابل ٢) · ojr>z043 · ojb>z077
 import os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, 'app/src/main/assets/vol/data/oi_lz')
