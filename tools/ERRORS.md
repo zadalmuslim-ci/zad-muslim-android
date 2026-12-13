@@ -76,3 +76,23 @@
 **القاعدة:** أي أداة بتحفظ نتيجة، لازم بوابة تتأكد إن الملف **موجود وفيه حبر** — مش إن النداء حصل.
 `isFile` لوحده ما بيكفيش (إطار أبيض بيكتب PNG سليم)، فالدليل بكسلات: `getPixel`/`PixelProof.assertHasInk`
 (حبر > ٥٠ وألوان ≥ ٨). صورة فاضية = MISSING مش PASS.
+## (12) a consistency gate mistaken for a currency gate -> gate: G364
+`:app:verifyCorpusSha` proves the pack handed to the build is the one the branch pins. It cannot see
+that the branch's own pin is old: `origin/main` pinned `b512bbf7` / 68,560,422 while release
+`corpus-v1` held `9c7719d2` / 118,043,939, and every build stayed green. Rule: a gate that compares a
+file to a pin answers "is it the file we expected", never "is it the current file". Currency needs a
+second, named source of truth - here the release the build downloads from, read through the GitHub
+API (size + sha256 digest), not guessed. `--severity warn` keeps `main` buildable until the shipping
+sync, and turns to `fail` once shipping is done.
+
+## (13) a readiness check that asks about the pack, not the content -> gate: none (Kotlin) / two tests
+`CorpusImport.check` decided whether to show the import screen from `Packs.corpusReady` alone. That is
+"is the corpus pack open", not "does the app have books". On the 2026-12-13 tree the APK ships 675
+volumes + 312 index files under `assets/vol/data/oi_lz`, `corpusReady` is false because the pack is not
+inside the APK, so the app opened on the import screen with the whole library inside it. Rule: a
+readiness check asks about the thing the user needs (content), and treats an optional accelerator (the
+pack) as an accelerator. Measured counts come from two sources and the larger wins: the build's own
+declaration (`Integrity.VOL_FILES`) and the actual `assets/vol/data/oi_lz` listing; a failed listing is
+-1 ("unknown"), never 0 ("none"). Tests: `CorpusImportPolicyTest.theImportScreenIsForMissingContentNotForAMissingPack`
+and `CorpusImportCheckTest.contentInTheApkTreeMeansNoImportScreenEvenWithNoPack`.
+
