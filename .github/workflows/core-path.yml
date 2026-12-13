@@ -176,9 +176,15 @@ jobs:
                   slow.append((float(tc.get("time") or 0), tc.get("classname") + "." + tc.get("name")))
           slow.sort(reverse=True)
           print("XML_FILES=%d" % len(files))
+          print("APP_TESTS_RUN=%d" % ran)
           print("RAN=%d FAILED=%d ERRORS=%d SKIPPED=%d TIMED_OUT=%d SECONDS=%.1f" % (ran, fail, err, skip, len(timed), secs))
+          # 2026-12-13 (G148): الفلاتر هنا ديناميكية (`--tests "$c"`)، وقاعدة البوابة إن الفلتر
+          # الديناميكي مسموح فقط لو نفس الـworkflow فيه حارس صفر-XML **وقت التشغيل**. كان فيه
+          # رسالة `::error::` بس من غير خروج غير صفري — يعني الخطوة كانت تطبع التحذير وتعدّي،
+          # والجوب يقول أخضر وهو شغّل صفر تست. الحارس بقى حقيقي.
           if not files:
               print("::error::صفر JUnit XML — الرن مامقاسش (صفر تست مش نجاح)")
+              raise SystemExit(1)
           for b in bad[:40]:
               print("FAILED_CLASS " + b)
           for t in timed[:20]:

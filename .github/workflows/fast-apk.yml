@@ -46,6 +46,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+          # 2026-12-13: كان داخل بلوك run فبقى أمر شل (line 21: cache-read-only:: command not found
+          # ⇒ exit 127) بعد ما G215=OK. مكانه هنا: مفتاح على خطوة setup-gradle.
+          # وكان `false` بيكتب مدخل كاش ~0.75-1.1 جيجا كل رن؛ الكاتب يفضل app-tests.
+          cache-read-only: true
 
       # G215 (2026-12-13 · main): سكربتات البناء لازم تتكوّن قبل أي بناء. `gradle help` بيشغّل مرحلة
       # الإعداد بس (ثوانٍ، بلا كومبايل كود) وبيمسك أي غلط في build.gradle.kts. مقيس: `java.io.X` مش
@@ -75,7 +79,6 @@ jobs:
           # حد كاش الريبو المجاني ١٠ جيجا، وإحنا على ١١.٨٦ ⇒ GitHub بيطرد الأقدم، فالبناء
           # بيرجع بارد. الرن ده بيرمز صورة شاشة؛ ما يحقّش يملك نص ميزانية الكاش.
           # الكاتب الوحيد يفضل app-tests (اللي بيحتاج الكاش فعلًا لتستات الـ287 ملف).
-          cache-read-only: true
       - name: KVM
         run: |
           set -euo pipefail
