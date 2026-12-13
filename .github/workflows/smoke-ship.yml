@@ -29,6 +29,8 @@ jobs:
         api: [33, 36]
     env:
       APP_ID: com.zadmuslim.app2
+      # 2026-12-13: نفس البصمة الثابتة في ci-apk.yml وemulator-matrix.yml — السكربت بيرفض أي مفتاح تاني.
+      RELEASE_CERT_PIN: e9dfd9a4368fed0c0c47e00239a9bd767ff94c624d715fbd97ec270e34a05428
       GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
     steps:
       - uses: actions/checkout@v4
@@ -46,6 +48,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.7' }
       - name: المفتاح الثابت (نفس مفتاح التسليم — نسخة ship موقّعة)
+        env:
+          KS_B64: ${{ secrets.ZAD_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.ZAD_STORE_PASSWORD }}
         run: bash tools/ci_release_key.sh
       - name: الباك (نفس اللي التطبيق بيتوقعه)
         env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }

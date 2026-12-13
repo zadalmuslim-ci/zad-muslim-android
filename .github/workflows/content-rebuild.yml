@@ -47,6 +47,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$ZAD_WORK"
+          # 2026-12-13 (مقاس): content_build.py بيقرا $ZAD_WORK/manifest.tsv، والمانيفست في المستودع
+          # جوه tools/content_pipeline/. من غير النسخة دي: FileNotFoundError قبل أي تنزيل.
+          cp tools/content_pipeline/manifest.tsv "$ZAD_WORK/manifest.tsv"
           cd tools/content_pipeline
           time python3 content_build.py fetch --workers 8
           du -sh "$ZAD_WORK/src" || true
