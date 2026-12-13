@@ -64,6 +64,14 @@ object SurahMap {
     /** مستويات `verify` اللي مقتطفها متحقق. `loose` مش منهم — بيتعرض إحالة بس. */
     private val TAFSIR_VERIFIED: Set<String> = setOf("full", "strict")
 
+    /**
+     * القيم المعرّفة لـ`verify` (قرار ٠٧:٤٩): full/strict = المقتطف متحقق · loose = إحالة بلا مقتطف.
+     * 2026-12-14: أي قيمة برّا التلاتة، أو حقل غايب، كانت بتعدّي بصمت كـ«مش متحقق» — فغلطة كتابة
+     * بتتحوّل تصنيف محتوى من غير ما حد يشوفها. المقيس على الـ١١٤ ملف المشحونة: strict 1,828 · full 409 ·
+     * loose 170 · بلا حقل 114. اللي برّا التلاتة بيتسجّل باسمه.
+     */
+    private val VERIFY_LEVELS: Set<String> = setOf("full", "strict", "loose")
+
     // `Locale.ROOT` مقصود: بـlocale عربي `%03d` بيطلع أرقامًا عربية-هندية (٠٠١) والملف مش هيتلاقى.
     private fun fileName(surah: Int): String =
         java.lang.String.format(java.util.Locale.ROOT, "%s/surah_map_%03d.json", DIR, surah)
@@ -138,6 +146,12 @@ object SurahMap {
                         asbab.add(Asbab(a.optString("span").trim(), quote, txt))
                     }
                 }
+                val rawVerify = t.optString("verify")
+                if (rawVerify !in VERIFY_LEVELS) ErrLog.log(
+                    "SURAHMAP",
+                    "verify='" + rawVerify + "' مش من " + VERIFY_LEVELS.joinToString("/") +
+                        " — بيتحسب غير متحقق (سورة " + o.optInt("surah") + " · موضوع " + t.optString("id") + ")",
+                )
                 val ref = if (sn == null || sn.isNull("ref")) "" else sn.optString("ref")
                 topics.add(
                     Topic(
