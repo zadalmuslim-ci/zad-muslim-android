@@ -12,7 +12,6 @@ package com.zadmuslim.app2
 object Markers {
     private val MAP = mapOf(
         "صل" to "صلى الله عليه وسلم",
-        "بسملة" to "بسم الله الرحمن الرحيم",
         "نثر" to "",
     )
 
@@ -38,6 +37,14 @@ object Markers {
                     val before = text.substring(0, m.range.first)
                     val last = WORD.findAll(before).lastOrNull()?.value
                     if (last != null && last in PROPHETS) "عليه السلام" else MAP.getValue("صل")
+                }
+                // 2026-12-13 (main): مصدر واحد للبسملة. الأصل المثبّت بيتقرا في
+                // `MainActivity: Basmala.text = txtG("basmala.txt")`، والقراءة هنا **وقت العرض**
+                // (مش وقت التحميل) — فمفيش اعتماد على ترتيب التهيئة. لو الأصل لسه ما اتحمّلش
+                // بنرجّع الوسم نفسه ونسجّله: عرض خام ظاهر أهون من سطر فاضي بلا أثر.
+                key == "بسملة" -> Basmala.text.ifEmpty {
+                    ErrLog.log("MARKERS", "بسملة اتقرأت قبل تحميل الأصل — الوسم اتعرض كما هو")
+                    m.value
                 }
                 MAP.containsKey(key) -> MAP.getValue(key)
                 else -> {
