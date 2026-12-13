@@ -207,6 +207,5 @@ val GEN_ENTRIES: List<GenEntry> = listOf(
     GenEntry("b20Tools", 1, "أدواتي"),
     GenEntry("b20Countdown", 0, "المناسبات الهجرية"),
     GenEntry("b20Sadaqa", 0, "بطاقة صدقة جارية"),
-    GenEntry("b20Mashaeri", 1, "هذه الميزة تعمل عبر «مصحف يراعي حالتك» ("),
     GenEntry("b20Mutash", 1, "المتشابهات"),
 )
