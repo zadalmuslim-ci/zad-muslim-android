@@ -2703,7 +2703,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
 6ac7fa403703444edb90663b2f78a2e0b37a96618ac2c2227a98abe05a16c5a9  ./docs/NEEDS_SOURCE.md
-6f1a2c9187ba87313f0859cc6d79b5a33a6c6a2f50e15c88bc2083fca315e010  ./docs/NUMBERS.md
+3e255682b869e08f4433864fb9917fbbeb4b56f82400e1395fb34a1e0e755bb9  ./docs/NUMBERS.md
 966b3b11e987fc2df36dfe5d3172f6b461d0c1ecc0d7a50dbbb117852445fadc  ./docs/ORPHAN_ROWS.tsv
 3e84b8ffa831bc823f9bafdc6e36b3d227048b1bd026cf96936204e61c009efe  ./docs/PROCEDURE_VERIFY.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
@@ -3123,7 +3123,7 @@ ddddf5179cd83baccad326d38fbfc263a7e4ad0cbf15f63edc72937da6479714  ./tools/gate/g
 d39b8356cfe8df2e987633f6836793cd2a8ecee537e9ce62521a375274784f6e  ./tools/gate/gate_icon_label.py
 635169b5d6449beebd14ba34b6cd5150d9879053f8fffbe75628417f53fe5379  ./tools/gate/gate_id_blocks.tsv
 6a57753e6b89305ddb73e9e0e794556ba85f1ef5195569d9e844d4694d7954e7  ./tools/gate/gate_id_claims.py
-0739e06e8401562f9cef6a647fc6eca3cae8cd0b9e2c86e02b2d753897424aa4  ./tools/gate/gate_id_claims.tsv
+00df6cfd5b2039cf56a81a37ce8ef7f4c1441660f12b07c9251d681c3c436f5b  ./tools/gate/gate_id_claims.tsv
 a0088c98a4fd84a8af08744c0cec56a7f48b6281decc6aafd4c96315ceedc3af  ./tools/gate/gate_import_gate_skip.py
 2a6a51080e6ad7a9d349e9bd3900c38f2060af8347a5ccc080a37a8c1e8162ac  ./tools/gate/gate_loadability.py
 a68695093d3e3cf55a1028d249d33e95c5f99d5975b7b2f4060bc5112559e855  ./tools/gate/gate_lzma_format.py
