@@ -1,0 +1,55 @@
+name: ai-models-probe
+
+# 2026-12-13: هل GitHub Models متاح لحسابنا من جوه الرن؟ جوب واحد بالطلب بس — مش على push.
+# لو اشتغل: موديل مجاني بلا كارت، يفتح تشكيل الكتب على التوازي مع المحلي.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  models: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: القائمة + نداء واحد
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+          echo "== catalog"
+          code=$(curl -s -o catalog.json -w '%{http_code}' \
+            -H "Authorization: Bearer $GITHUB_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            https://models.github.ai/catalog/models)
+          echo "CATALOG_HTTP=$code"
+          if [ "$code" = "200" ]; then
+            python3 -c "import json;d=json.load(open('catalog.json'));print('MODELS_COUNT=%d'%len(d if isinstance(d,list) else d.get('data',[])));print('FIRST=%s'%(str((d if isinstance(d,list) else d.get('data',[]))[:3])[:400]))" || head -c 400 catalog.json
+          else
+            echo "CATALOG_BODY_HEAD:"; head -c 600 catalog.json; echo
+          fi
+          echo "== chat"
+          cat > req.json <<'JSON'
+          {"model":"openai/gpt-4o-mini","messages":[{"role":"user","content":"شكّل هذه الفقرة: إنما الأعمال بالنيات"}]}
+          JSON
+          code2=$(curl -s -o resp.json -w '%{http_code}' \
+            -H "Authorization: Bearer $GITHUB_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d @req.json \
+            https://models.github.ai/inference/chat/completions)
+          echo "CHAT_HTTP=$code2"
+          echo "CHAT_BODY:"
+          head -c 1500 resp.json; echo
+          if [ "$code2" = "200" ]; then
+            python3 -c "import json;d=json.load(open('resp.json'));print('REPLY=%r'%d['choices'][0]['message']['content'])"
+          fi
+      - name: الأرتيفاكت
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-models-probe
+          path: |
+            catalog.json
+            resp.json
+          if-no-files-found: warn
