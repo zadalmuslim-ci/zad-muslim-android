@@ -36,7 +36,7 @@ fun StoryTimelineScreen(modifier: Modifier = Modifier) {
     if (all.isEmpty()) {
         // أصل مش موجود ⇒ نقول السبب، مش شاشة فاضية.
         Text(
-            "قصص القرآن محتاجة ملف story_timeline_42.js في الأصول",
+            "قصص القرآن محتاجة ملف الأصول الناقص — مش موجود في النسخة دي",
             color = p.inkMuted, style = ZadStyle(ZadIdentity.Role.BODY, d),
             modifier = modifier.fillMaxWidth().padding(dpx(ZadIdentity.space(3))).testTag("stories_missing"),
         )

@@ -286,7 +286,7 @@ object Reminders {
     fun syncMeds(context: Context): String {
         for (i in 0 until MED_MAX) AlarmScheduler.cancel(context, medPending(context, i))
         val list = medList(context)
-        if (list.isEmpty()) return "مفيش دواء متسجّل — اكتب الاسم ووقته (مثال: أسبرين 8:00 ص)"
+        if (list.isEmpty()) return "مفيش دواء متسجّل — اكتب الاسم ووقته (مثال: أسبرين ٨:٠٠ ص)"
         if (!PrayerAlarms.canNotify(context)) {
             openNotificationSettings(context)
             return "محتاج إذن الإشعارات — من غيره التذكير مش هيوصلك، والدواء محفوظ زي ما هو"
