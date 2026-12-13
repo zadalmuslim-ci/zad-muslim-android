@@ -152,17 +152,20 @@ ui_wait_literal_lt_30000	0	sites	a862249e	ci (task)	رقم مكتوب بالإي
 test_capture_to_image_sites	21	sites	a862249e	ci (task)	grep -rn 'captureToImage' app/src/test app/src/androidTest --include=*.kt | wc -l (٩ ملفات) — السقف 2000ms جوه Compose نفسه
 test_capture_to_image_files	9	files	a862249e	ci (task)	grep -rlc 'captureToImage' — DirectionShots(3) · MushafToneRender(4) · الباقي 2 لكل ملف
 test_capture_robo_image_sites	7	sites	a862249e	ci (task)	grep -rn 'captureRoboImage' --include=*.kt | wc -l — المسار اللي مش بيمر على WindowCapture.forceRedraw
-books_verified	136	books	cfc4157a	main	SOURCE_RATIOS_511-0259c12f.tsv: status=verified (shifa ٤/٥ ⇒ partial، verified = ٥/٥ فقط)
 books_fail	0	books	cfc4157a	main	SOURCE_RATIOS_511-b8f6d62e.tsv: status=fail
 books_no_source	3	books	cfc4157a	main	oir_hilal · oir_tabacina (سيرة شعبية، مخفيين) · riyad (نسخة مكررة من riyad.js)
 sources_pinned	137	sources	cfc4157a	main	SOURCES_PIN-39e47b11.tsv — ٦١٧٫١ ميجا (commit مثبّت + sha256 لكل مصدر)
 
-books_verified_wrong_measure	137	books	cfc4157a	main	الرقم القديم — مقيس بمقياس خاطئ (norm القديم كان بيفصل الحروف بـfindall فيتغاضى عن تقطيع الكلمات). مش محذوف، مسجّل كمرجع
-books_full	38	books	cfc4157a	main	verify_all-1292f0fc.tsv: verdict=full من ١٣٨ كتاب عندهم متن
-books_partial	87	books	cfc4157a	content-agent	verify_all: verdict=partial بعد تنزيل shifa لـpartial
-books_hidden_short	13	books	cfc4157a	main	أقل من ٨٠٪ من المرجع — مخفيين: usul 38% · nuzha 43 · omi 48 · ibnqyruh 55 · okg 56 · asbab 58 · ibnhs 62 · mwt 62 · darm 62 · olr 65 · x057 70 · rwdat 74 · muwafaqat 74
-books_no_text_visible	0	books	cfc4157a	content-agent + main	القياس الكامل: صفر كتاب ظاهر بلا متن. الرقم 42 اللي كان مسجّل هنا كان من تشغيل جزئي (٤٢ «لسه ما اتقاسوش») مش فئة — اتصحح
 source_verify_peak_rss	671	MB	cfc4157a	main	gate_source_anchors على الـ137 مرة واحدة — السقف بقى 900MB والبوابة تفشل لو عدّته بدل ما تتقتل بـOOM
 source_verify_seconds	42	s	cfc4157a	main	زمن قياس الـ137 مصدرًا · مطابق=137 · غير مطابق=0
-books_hidden_no_text	138	books	cfc4157a	content-agent	مخفي بلا متن — ١٣٨ كتابًا، منهم ٢ عندهم متن وبيتفكّوا بپاتش (x052 · omb)
-books_partial_discrepancy	1	books	cfc4157a	ci	الفرق بين ٨٧ (وكيل المحتوى) و٨٨ (حسابي: ٨٧ + shifa اللي نزلت من verified) — مسجّل بالاسمين لحد ما يتطابقوا
+source_verified	135	books	6c37cc99dbe22a2b6762e392cabeaa759f5a66c7	content-agent	SOURCE_RATIOS_511: status=verified (٥/٥ فقط). shifa ٤/٥ ⇒ partial
+source_partial	2	books	6c37cc99dbe22a2b6762e392cabeaa759f5a66c7	content-agent	status=partial (٤/٥)
+source_no_source	3	books	6c37cc99dbe22a2b6762e392cabeaa759f5a66c7	content-agent	oir_hilal · oir_tabacina · riyad
+source_fail	0	books	6c37cc99dbe22a2b6762e392cabeaa759f5a66c7	content-agent	status=fail
+catalogue_full	38	books	6c37cc99dbe22a2b6762e392cabeaa759f5a66c7	content-agent	verdict=full
+catalogue_partial	87	books	6c37cc99dbe22a2b6762e392cabeaa759f5a66c7	content-agent	verdict=partial (حالة العرض)
+catalogue_hidden_short	13	books	6c37cc99dbe22a2b6762e392cabeaa759f5a66c7	content-agent	أقل من ٨٠٪ من المرجع ⇒ مخفي
+catalogue_hidden_no_text	138	books	6c37cc99dbe22a2b6762e392cabeaa759f5a66c7	content-agent	مخفي بلا متن
+books_verified_legacy	136	books	6c37cc99dbe22a2b6762e392cabeaa759f5a66c7	ci	اسم قديم اتشال — كان بيخلط محور المطابقة بمحور العرض. الصح source_verified=135
+books_partial_legacy	87	books	6c37cc99dbe22a2b6762e392cabeaa759f5a66c7	ci	اسم قديم اتشال — نفس السبب. محور العرض catalogue_partial=87
+books_no_text_visible_legacy	0	books	6c37cc99dbe22a2b6762e392cabeaa759f5a66c7	ci	اسم قديم اتشال — الظاهر بلا متن 0 · المخفي بلا متن catalogue_hidden_no_text=138
