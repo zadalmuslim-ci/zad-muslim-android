@@ -46,6 +46,15 @@ jobs:
           gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"
           echo "ZAD_CORPUS=$GITHUB_WORKSPACE/final_pack/zad_corpus.pack" >> "$GITHUB_ENV"
           ls -l final_pack/zad_corpus.pack
+      # 2026-12-13: `app-tests` بيولّد المانيفست ده بعد تنزيل الباك؛ `unit-count` مكانش بيعمله،
+      # فدمج الأصول بيفشل والبناء يقع قبل أي تست (UNIT STARTED=0 · BUILD FAILED in 56s).
+      - name: اشتقّ مانيفست الحزمة من الباك (نفس خطوة app-tests)
+        run: |
+          set -euo pipefail
+          test -f final_pack/zad_corpus.pack || { echo "::error::الباك مش موجود"; exit 1; }
+          python3 tools/zpk_manifest.py final_pack/zad_corpus.pack final_pack/zad_corpus.manifest
+          ls -l final_pack/
+
       - name: testDebugUnitTest
         run: |
           set -uo pipefail
@@ -63,7 +72,16 @@ jobs:
             grep -qE 'status code 429|Too Many Requests' unit.log && { echo "MAVEN_429 attempt=$attempt/3"; sleep $((attempt*45)); continue; }
             break
           done
-          tail -30 unit.log
+          if [ "$rc" -ne 0 ]; then
+            echo "=== BUILD FAILED (rc=$rc) — أول ٤٠ سطر من unit.log ==="
+            head -40 unit.log
+            echo "=== آخر ٢٠ سطر ==="
+            tail -20 unit.log
+            echo "::error::BUILD FAILED قبل التستات (rc=$rc) — السبب في أول ٤٠ سطر فوق، مش في الستاك تريس"
+            exit 1
+          fi
+          echo "BUILD OK"
+          tail -5 unit.log
       - name: العدّ من XML
         if: always()
         run: |
@@ -78,6 +96,8 @@ jobs:
               for ts in ([r] if r.tag=='testsuite' else r.iter('testsuite')):
                   t+=int(ts.get('tests',0)); f+=int(ts.get('failures',0)); e+=int(ts.get('errors',0)); s+=int(ts.get('skipped',0))
           print('UNIT STARTED=%d PASSED=%d FAILED=%d ERRORS=%d SKIPPED=%d' % (t, t-f-e, f, e, s))
+          if t == 0:
+              raise SystemExit('::error::UNIT STARTED=0 — مفيش تست اتشغّل؛ صفر مش نجاح')
           PY
       - uses: actions/upload-artifact@v4
         if: always()
