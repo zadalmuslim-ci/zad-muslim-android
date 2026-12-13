@@ -92,6 +92,18 @@ class ZadButtonSweepTest {
         }
     }
 
+    /**
+     * 2026-12-13: شاشة فيها ساعة/عدّاد بتتغيّر **لوحدها** بين البصمتين، فأي ضغطة عليها تطلع
+     * `CHANGED` كذب — وده أسوأ من `NO_RESPONSE` لأنه بيدّي شهادة حياة لزرار ميت.
+     * القياس: بصمتين بلا أي ضغطة بينهم. اتغيّرت ⇒ الشاشة مش ثابتة، والحكم عليها `UNSTABLE`.
+     */
+    private fun unstable(): Boolean {
+        val a = fingerprint()
+        Thread.sleep(700)
+        rule.waitForIdle()
+        return fingerprint() != a
+    }
+
     private fun backHome() {
         runCatching { rule.onNodeWithTag("back_home").performClick() }
         rule.waitForIdle()
@@ -153,6 +165,7 @@ class ZadButtonSweepTest {
         var pressed = 0
         var dead = 0
         var guarded = 0
+        var unstableRows = 0
         for (d in defs) {
             backHome()
             // 2026-12-13: `continue` جوه onFailure (inline) = "break continue in inline lambdas" experimental
@@ -166,7 +179,9 @@ class ZadButtonSweepTest {
                 continue
             }
             val list = targets()
-            println("BTN_SCREEN id=${d.id} targets=${list.size}")
+            val moving = unstable()
+            if (moving) println("BTN_UNSTABLE_SCREEN ${d.id}")
+            println("BTN_SCREEN id=${d.id} targets=${list.size} unstable=$moving")
             for ((i, t) in list.withIndex()) {
                 // إعادة فتح الشاشة قبل كل ضغطة: الضغطة اللي قبلها ممكن تكون نقلت مكان تاني.
                 backHome()
@@ -176,6 +191,7 @@ class ZadButtonSweepTest {
                 }
                 val before = fingerprint()
                 shot("btn_${d.id}_${i}_before")
+                if (moving) unstableRows++
                 // زرار تدميري واحد بيمسح المحتوى بيخرّب باقي التشغيل كله، فبنسيبه **معلن**:
                 // صف GUARDED في الـCSV بالاسم، والعدد في سطر ZAD_BUTTONS. مش تخطّي صامت.
                 if (DESTRUCTIVE.any { t.first.contains(it) }) {
@@ -188,7 +204,12 @@ class ZadButtonSweepTest {
                 rule.onRoot().performTouchInput { click(Offset(t.second, t.third)) }
                 rule.waitForIdle()
                 val after = fingerprint()
-                val outcome = if (after == before) "NO_RESPONSE" else "CHANGED"
+                // شاشة بتتحرك لوحدها: مفيش حكم على الضغطة — بتتسجّل UNSTABLE وبتتحسب لوحدها.
+                val outcome = when {
+                    moving -> "UNSTABLE"
+                    after == before -> "NO_RESPONSE"
+                    else -> "CHANGED"
+                }
                 shot("btn_${d.id}_${i}_after")
                 rows.add("${d.id},$i,\"${t.first}\",${t.second.toInt()},${t.third.toInt()},$outcome")
                 pressed++
@@ -198,6 +219,11 @@ class ZadButtonSweepTest {
 
         val dir = java.io.File(rule.activity.getExternalFilesDir(null), "screens").apply { mkdirs() }
         java.io.File(dir, "buttons.csv").writeText(rows.joinToString("\n") + "\n")
-        println("ZAD_BUTTONS pressed=$pressed total=${rows.size - 1} dead=$dead guarded=$guarded")
+        val total = rows.size - 1
+        val unreachable = rows.count { it.endsWith(",UNREACHABLE") }
+        println("ZAD_BUTTONS pressed=$pressed total=$total dead=$dead guarded=$guarded unstable=$unstableRows unreachable=$unreachable screens=${defs.size}")
+        // 2026-12-13: الهارنس اللي بيخلص على صفر ضغطة كان بيفضل أخضر — بوابة على صفر مدخلات مش بوابة.
+        assertTrue("الهارنس ما ضغطش ولا زرار (screens=${defs.size})", pressed > 0)
+        assertTrue("كل الشاشات غير قابلة للفتح ($unreachable/${defs.size})", unreachable < defs.size)
     }
 }

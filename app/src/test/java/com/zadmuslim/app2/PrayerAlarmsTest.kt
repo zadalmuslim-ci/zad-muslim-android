@@ -159,7 +159,10 @@ class PrayerAlarmsTest {
         PrayerAlarms.notifyPrayer(ctx, "fajr", PrayerSettings.DEFAULT_VOICE)
         val st = PrayerAlarms.status(ctx, 5)
         println("STATUS_DENIED=" + st)
-        assertTrue("الحالة لازم تقول إن الإشعارات ممنوعة: " + st, st.contains("ممنوعة"))
+        // 2026-12-13 (قرار main): النص الفعلي في `status()` بيقول **«مقفولة»**، ومش «ممنوعة».
+        // «ممنوعة» موجودة في نص واجهة تاني (`MainActivity.kt:827`) — والتست الشاذ واحد مش الاتنين،
+        // و`AdhanSettingsTest:88` بيتأكد من «مقفولة» ومتسق مع `status()`. فالكلمة بتتغيّر هنا.
+        assertTrue("الحالة لازم تقول إن الإشعارات مقفولة: " + st, st.contains("مقفولة"))
         assertNull("مفيش تنبيه بلا إذن", shadowOf(ctx.getSystemService(NotificationManager::class.java)).getNotification(PrayerAlarms.reqOf("fajr")))
     }
 

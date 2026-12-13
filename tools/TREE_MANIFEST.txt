@@ -84,7 +84,7 @@ f689525dd25ca4ac6319f7e62fccf21bd3e40b5d467750ff43686f4cca7bc83a  ./app/src/andr
 d7d52d886de30927844f2d7f0d051f98a76d8aa2dd218dfc5a9c253cad2aaff6  ./app/src/androidTest/java/com/zadmuslim/app2/ShipCorpusSmokeTest.kt
 5a71dd2b09cb5e156987092dd73fbfb11d59592a89d8c36b9ca332add927faab  ./app/src/androidTest/java/com/zadmuslim/app2/TestPackProvider.kt
 ae83456fca8b0d7a53494294f3cdf2cd60a72652a64061be28ce608d14004dbe  ./app/src/androidTest/java/com/zadmuslim/app2/UdSpecReachTest.kt
-cc202a302e62e8b5d2c39a7372f1acc6a40781c096b00dbd29d777d3c5724079  ./app/src/androidTest/java/com/zadmuslim/app2/ZadButtonSweepTest.kt
+9c077af0ac7b4b59cb79478674067a0f64c3a7c9c1c3a935d284cf5c6042efcd  ./app/src/androidTest/java/com/zadmuslim/app2/ZadButtonSweepTest.kt
 90660e1a2d6104fc592928ecb7da0ce2ee12135b81e7517a243073402b77b4f4  ./app/src/androidTest/java/com/zadmuslim/app2/ZadDesignSweepTest.kt
 9597adf2eab4b858c2dd215983e6fb5ae670bb31f34e2c2e7c3ffe388769bfcd  ./app/src/androidTest/java/com/zadmuslim/app2/ZadLiveSweepTest.kt
 058cc9ec2f8e96bf741c2b4c75b0c11d545585e02c8da51f5975001ea4d8ff2a  ./app/src/benchmark/AndroidManifest.xml
@@ -1831,7 +1831,7 @@ cb15446ae312c43aa2bab7d792b53cfc89e03716a7cf9b285e957b44b822fe8b  ./app/src/test
 53ca6eb71c2b1cb1e12253c7009dc4a98c8d2cb43b289dc1366fb6b3073fdccf  ./app/src/test/java/com/zadmuslim/app2/PowerBudgetTest.kt
 d8508100fc7ebdabb12b4a664a6b8239ad35f8a00d981a47335fbf546445eb4b  ./app/src/test/java/com/zadmuslim/app2/PracticalScreensRegressionTest.kt
 c40f0f0bbeedcc640feb71f9c315da77161e4bc24d023ff1a2761b5759f5faf4  ./app/src/test/java/com/zadmuslim/app2/PrayerAlarmEdgeTest.kt
-dba566cbfc48f370efc746319e8b2ea3f839e1c7c8c0ebd94af5da0537fbc352  ./app/src/test/java/com/zadmuslim/app2/PrayerAlarmsTest.kt
+5f40f2fa9a2f141fe20f3b839fc713c22cf8b76c8abca34b6ba8f060ee7beed5  ./app/src/test/java/com/zadmuslim/app2/PrayerAlarmsTest.kt
 2067dcb9b14ff25b2a0e23d9778abddcc6c21dd9d7c9209d81934c6d65652c2d  ./app/src/test/java/com/zadmuslim/app2/PrayerDstTest.kt
 24478d512e8c740b2c484f55e8afb868854399feb366b35988de26e5d255d3d4  ./app/src/test/java/com/zadmuslim/app2/PrayerInstantTest.kt
 022ba42a376327a64d6e628266cd81f4f901f6af547848d5d4ca3dc1ea38f8f9  ./app/src/test/java/com/zadmuslim/app2/PrayerLineRenderTest.kt
@@ -2280,7 +2280,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-cad3e4c1ae1ad3d91da0b56af4d3bc5b77141c5e5eda812924142a13e769c17d  ./docs/NUMBERS.md
+dd28064b7ada2f850d273b50a2e53cee58ce9c960ecb2b729f119b3541bc0645  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 7bf8778537ddbae46595f7d9c6b855a0daed192fad571b859f0b189f433f6490  ./docs/SEARCH.md
