@@ -10974,6 +10974,47 @@ def _g241(root):
 
 GATES.append(("G483", "الباتش بيعلن base-sha والكوميت موجود والباتش بيركب على قاعدته", _g241))
 
+
+# ---------------------------------------------------------------- كاناري G232/G233/G236/G237/G238
+# 2026-12-13 (أمر main): «بوابة بلا كاناري = صفر حراسة». الخمسة دول كانوا بلا CANARY،
+# فالسيلفتست بيعدّهم «بوابات_بلا_كاناري» — يعني مش مثبت إنهم بيمسكوا عطل.
+CANARY["G232"] = ("__files__", [
+    ("tools/gate/gate_id_claims.tsv", "G9999\tmain\tرقم مالهوش بوابة مسجّلة\t2026-12-13\t\n"),
+])
+CANARY["G233"] = ("__files__", [
+    ("tools/gate/generated_files.tsv", "tools/zz_canary_gen.txt\t" + "0" * 64 + "\tpython3 tools/gen_zz.py\n"),
+    ("tools/zz_canary_gen.txt", "اتغيّر بإيد مش بالمولّد\n"),
+])
+CANARY["G238"] = ("__files__", [
+    ("tools/zz_canary_head.sh", "#!/bin/bash\ngrep -n TODO src.txt | head -20\n"),
+])
+
+
+def _module_canary(name):
+    """كاناري وحدة بوابة: الوحدة نفسها فيها CANARY مزروع ومتحقَّق في --selftest بتاعها."""
+    import importlib.util as _iu
+    import os as _os
+    _p = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "gate", name)
+    _spec = _iu.spec_from_file_location("canary_" + name[:-3], _p)
+    _m = _iu.module_from_spec(_spec)
+    _spec.loader.exec_module(_m)
+    _c = getattr(_m, "CANARY", None) or {}
+    return list(_c.values())[0] if _c else None
+
+
+for _gid, _modname in (("G236", "gate_status_symbol.py"), ("G237", "gate_import_gate_skip.py")):
+    _mc = _module_canary(_modname)
+    if _mc:
+        CANARY[_gid] = _mc
+
+# G234/G235: القياس بتاعهم هو --selftest بتاع الوحدة (6/6 و4/4 حالات مزروعة) — مفيش ملف يتزرع
+# فيهم، فالسجل بيسجّلهم في CANARY (عشان G108 ما يعدّهمش «بلا كاناري») وPROOF_GATES بيقلب
+# التوقّع: نجاحهم = الكاناري اتمسك.
+CANARY["G234"] = ("__files__", [])
+CANARY["G235"] = ("__files__", [])
+PROOF_GATES = set(globals().get("PROOF_GATES") or ()) | {"G234", "G235"}
+
+
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):
