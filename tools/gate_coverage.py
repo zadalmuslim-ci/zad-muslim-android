@@ -116,6 +116,33 @@ def check(root, gates_list=None, canary_map=None):
                 no_gate.append(did + "(مرجع مش موجود في الشجرة)")
         if no_gate:
             problems.append("%d عيب مقفول بلا حارس حقيقي: %s" % (len(no_gate), ",".join(no_gate[:14])))
+    # 2026-12-13: نفس صنف «بوابة بتمسح بوابة» بس على مستوى التعريف — دالة معرّفة مرتين في
+    # `gates.py` بتخلي الأولى تختفي بلا أثر، و`CANARY["X"] = ...` مكتوب مرتين بيمسح أول كاناري.
+    try:
+        import ast as _ast
+        tree_ast = _ast.parse(src)
+        fdefs = {}
+        for node in tree_ast.body:
+            if isinstance(node, (_ast.FunctionDef, _ast.AsyncFunctionDef)):
+                fdefs.setdefault(node.name, []).append(node.lineno)
+        dupf = {k: v for k, v in fdefs.items() if len(v) > 1}
+        cass = {}
+        for node in _ast.walk(tree_ast):
+            if isinstance(node, _ast.Assign) and len(node.targets) == 1:
+                tg = node.targets[0]
+                if isinstance(tg, _ast.Subscript) and getattr(tg.value, "id", "") == "CANARY":
+                    key = getattr(getattr(tg.slice, "value", None), "value", None)
+                    if isinstance(key, str):
+                        cass.setdefault(key, []).append(node.lineno)
+        dupc = {k: v for k, v in cass.items() if len(v) > 1}
+        if dupf:
+            problems.append("%d دالة معرّفة مرتين في gates.py (الأولى بتختفي): %s"
+                            % (len(dupf), ", ".join("%s@%s" % (k, v) for k, v in list(dupf.items())[:6])))
+        if dupc:
+            problems.append("%d كاناري مكتوب مرتين بنفس المفتاح (التاني بيمسح الأول): %s"
+                            % (len(dupc), ", ".join("%s@%s" % (k, v) for k, v in list(dupc.items())[:6])))
+    except Exception as e:
+        problems.append("تحليل gates.py فشل (%s) — فحص التكرار مش مقيس" % type(e).__name__)
     if problems:
         return False, "%d مشكلة: %s" % (len(problems), " · ".join(problems))
     return True, ("موديولات=%d (ميتة=0) · بوابات=%d (بلا كاناري=%d) · عيوب مقفولة=%d (بلا بوابة=0)"
