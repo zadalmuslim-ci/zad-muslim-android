@@ -89,10 +89,27 @@ def main():
             rows404.append((k, sid, '-', 'معرّف مش صالح للبناء'))
             notfound += 1
             continue
+        # 2026-12-14: كتير من ملفات OpenITI متخزّنة بامتداد `.completed` والاسم المجرّد 404.
+        # مقيس: 0346Mascudi.MurujDhahab.JK010344-ara1 ⇒ 404 · نفس الاسم + .completed ⇒ 200.
+        cands = [u] + ([u + '.completed'] if not sid.endswith('.completed') else [])
+        data = None; u_hit = None
         try:
-            req = urllib.request.Request(u, headers=UA)
-            with urllib.request.urlopen(req, timeout=a.timeout) as r:
-                data = r.read()
+            for cand in cands:
+                try:
+                    req = urllib.request.Request(cand, headers=UA)
+                    with urllib.request.urlopen(req, timeout=a.timeout) as r:
+                        data = r.read()
+                    u_hit = cand
+                    break
+                except urllib.error.HTTPError as e:
+                    if e.code == 404:
+                        continue
+                    raise
+            if data is None:
+                rows404.append((k, sid, u, '404 (جرّبت الشكلين)'))
+                notfound += 1
+                continue
+            u = u_hit
             if not data.strip():
                 rows404.append((k, sid, u, 'ملف فاضي'))
                 notfound += 1

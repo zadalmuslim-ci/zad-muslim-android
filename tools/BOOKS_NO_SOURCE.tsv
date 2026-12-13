@@ -1,0 +1,52 @@
+book	source_id	reason	name
+olq	0463KhatibBaghdadi.TarikhBaghdad.Shamela0000736-ara2	404_AFTER_VARIANTS	
+omm	0430AbuNucaymIsbahani.HilyatAwliya.JK000022-ara1	404_AFTER_VARIANTS	
+omq	0742Mizzi.TahdhibKamal.Shamela0003722-ara1	404_AFTER_VARIANTS	
+oumd	0855BadrDinCayni.CumdatQari.0855BadrDinCayni.CumdatQari.Shamela0005756-ara1.completed	404_AFTER_VARIANTS	
+dalayl	0458Bayhaqi.DalailNubuwwa.JK006838-ara1	404_AFTER_VARIANTS	
+umdat	0855BadrDinCayni.CumdatQari.0855BadrDinCayni.CumdatQari.Shamela0005756-ara1.completed	404_AFTER_VARIANTS	
+bk110	0256Bukhari.Sahih.0256Bukhari.Sahih.JK000110-ara1.completed	404_AFTER_VARIANTS	
+tm140	0279Tirmidhi.Sunan.0279Tirmidhi.Sunan.JK000140-ara1.completed	404_AFTER_VARIANTS	
+dp:الفقه الأكبر	0150AbuHanifa.FiqhAkbar.JK001085-ara1	404_AFTER_VARIANTS	
+dp:تهذيب التهذيب لابن حجر	0852IbnHajarCasqalani.TahdhibTahdhib.JK000134-ara1	404_AFTER_VARIANTS	
+data:سنن أبي داود		DATA_KEY_NO_ID	سنن أبي داود
+data:الأدب المفرد		DATA_KEY_NO_ID	الأدب المفرد
+data:الأربعون النووية		DATA_KEY_NO_ID	الأربعون النووية
+data:صحيح البخاري		DATA_KEY_NO_ID	صحيح البخاري
+data:سنن الدارمي		DATA_KEY_NO_ID	سنن الدارمي
+data:صحيح ابن حبان		DATA_KEY_NO_ID	صحيح ابن حبان
+data:صحيح ابن خزيمة		DATA_KEY_NO_ID	صحيح ابن خزيمة
+data:سنن ابن ماجه		DATA_KEY_NO_ID	سنن ابن ماجه
+data:موطأ مالك		DATA_KEY_NO_ID	موطأ مالك
+data:صحيح مسلم		DATA_KEY_NO_ID	صحيح مسلم
+data:سنن النسائي		DATA_KEY_NO_ID	سنن النسائي
+data:سنن الترمذي		DATA_KEY_NO_ID	سنن الترمذي
+data:المقدمة الجزرية في التجويد لابن الجزري (المتوفى ٨٣٣هـ)		DATA_KEY_NO_ID	المقدمة الجزرية في التجويد لابن الجزري (المتوفى ٨٣٣هـ)
+data:أبواب الطهارة من «شرح العمدة في الفقه» لشيخ الإسلام ابن تيمية (ت ٧٢٨هـ		DATA_KEY_NO_ID	أبواب الطهارة من «شرح العمدة في الفقه» لشيخ الإسلام ابن تيمي
+taht	0852IbnHajarCasqalani.TahdhibTahdhib.JK000134-ara1	404_AFTER_VARIANTS	
+data/omda		NO_ID_IN_CATALOGUE	أبواب الطهارة من «شرح العمدة في الفقه»
+data/qis		NO_ID_IN_CATALOGUE	قصص الأنبياء — ابن كثير
+data/mutun		NO_ID_IN_CATALOGUE	متون الحفظ: الأربعون النووية وتحفة الأطفال
+data/arbaeen_sharh		NO_ID_IN_CATALOGUE	شروح الأربعين النووية (٤٢ شرحًا)
+data/jazariyya		NO_ID_IN_CATALOGUE	المقدمة الجزرية في التجويد
+data/dp/burda_busiri		NO_ID_IN_CATALOGUE	الكواكب الدرية في مدح خير البرية (البردة) — البوصيري
+oir_hilal		NO_ID_IN_CATALOGUE	سيرة بني هلال
+oir_tabacina		NO_ID_IN_CATALOGUE	سيرة الملوك التَّبَاعِنَة
+mkht		NO_ID_IN_CATALOGUE	المختصر في التفسير
+mysr		NO_ID_IN_CATALOGUE	التفسير الميسر
+hisn		NO_ID_IN_CATALOGUE	حصن المسلم
+frq		NO_ID_IN_CATALOGUE	الفروق اللغوية
+khtb		NO_ID_IN_CATALOGUE	الخطب والمواعظ
+oiu		NO_ID_IN_CATALOGUE	سيرة عمر بن عبد العزيز
+ojz		NO_ID_IN_CATALOGUE	أحاديث الحجامة للبوصيري
+okc		NO_ID_IN_CATALOGUE	المنصوري في الطب
+oke		NO_ID_IN_CATALOGUE	الكليات في الطب
+okf		NO_ID_IN_CATALOGUE	أدب الطبيب للرهاوي
+omr		NO_ID_IN_CATALOGUE	كليلة ودمنة
+oim		NO_ID_IN_CATALOGUE	مختصر سيرة الرسول ﷺ لمحمد بن عبد الوهاب
+oiq		NO_ID_IN_CATALOGUE	قصص الأنبياء لابن كثير (نسخة OpenITI)
+ojs		NO_ID_IN_CATALOGUE	الطب النبوي لابن القيم
+ojy		NO_ID_IN_CATALOGUE	كتاب الأمراض والكفارات والطب والرقيات للمقدسي
+oka		NO_ID_IN_CATALOGUE	الجامع لمفردات الأدوية والأغذية لابن البيطار
+okb		NO_ID_IN_CATALOGUE	المعتمد في الأدوية المفردة للتركماني
+okd		NO_ID_IN_CATALOGUE	الحاوي في الطب للرازي
