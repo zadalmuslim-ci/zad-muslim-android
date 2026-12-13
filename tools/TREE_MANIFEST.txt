@@ -2292,7 +2292,7 @@ bf4292cc8e7f78bfa90a46874f6701d35498080dab65a9797456311c82ddce37  ./corpus/archi
 665fb4238ad6e499131bcd9a4704d5c67edf408f47d577fcac6497bf335831fe  ./corpus/archive/oi_lz/z04301.lzma
 3d3a2be0981193b1929065f5b2b279b75e1af3ac316d99f9d89a8562e37e607b  ./corpus/archive/oi_lz/z15302.lzma
 4ccb3c4ad72ccb9d7ddb073d2bea4704f9a9affb7f5d92e5be27b9426d2cd106  ./corpus/archive/oi_lz/z15303.lzma
-68dcfb0b417c9fadf0c746aab7220a7fbe9ec95fe4cf140eaceaec22c4616aa2  ./corpus/oi_index.js
+d1e7a7af67395370823fdcae85c2bb49e169afd93ab33ab56d004a657547ccde  ./corpus/oi_index.js
 6a8bfdaebf12dd3ae1210f282588d66955c9f02772b2cc13503e37cd8746325c  ./cryptolab/build.gradle.kts
 8e5ac81913cadfc696c52d1c9a4b8b5841c8aada2b9c9631ef828da554421aa8  ./cryptolab/src/main/kotlin/cryptolab/Main.kt
 121c618789b478340c5f40db75c5f8c13d34a46348a1854ce03ad85dd537f753  ./cryptolab/vectors.txt
@@ -2311,7 +2311,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
 6ac7fa403703444edb90663b2f78a2e0b37a96618ac2c2227a98abe05a16c5a9  ./docs/NEEDS_SOURCE.md
-75842f55d9a12ec57048a5789a322a04628ce95f2f42e2236e2c904bb189bc84  ./docs/NUMBERS.md
+58483dcedf198f7f1e9956b75d6244edad0b614635c7f96ce02f362de5e8daaa  ./docs/NUMBERS.md
 966b3b11e987fc2df36dfe5d3172f6b461d0c1ecc0d7a50dbbb117852445fadc  ./docs/ORPHAN_ROWS.tsv
 3e84b8ffa831bc823f9bafdc6e36b3d227048b1bd026cf96936204e61c009efe  ./docs/PROCEDURE_VERIFY.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
@@ -2821,7 +2821,7 @@ e07838932e0e4e482e25d56dbd5df89fbb4691c0bf83b670d32c38a6a42a1092  ./tools/gate_t
 c4459a33c1aeb9b8f46f044f10e137aaf61efbdfcb555c8d00b5291a70f1d89c  ./tools/gate_ud_reach.py
 301cf38b7ab55aeec402e67796043aafed6b07db5403c9e1ec7c126a4342acd6  ./tools/gate_visible_books.py
 a005bcd92848f4955e9b8b89e6bc9fef3703d966db1ed7231a6fda4e9521b496  ./tools/gate_work_paths.py
-91609a748da76be05c1a390ca6f8c2f1f294a1bb538187c87c0a24b4b284e9cd  ./tools/gates.py
+d1d00706a2bc70e823d39b3f702759bece61a8dd3bca4c5e63329a95989a9eae  ./tools/gates.py
 b022bc25505a8dee890e0fcf64d5a17fbd23796bee23f17fc7133465bc65710a  ./tools/gen_app_icons.py
 3c641aa396744a28907f04e3ab0e471264f66d79a510e291fb9e88e489951120  ./tools/gen_catalogue.py
 19dcb43447c69b263bd1a251d3f79a6d9866e18ca73ae35d4cd6efb103c631a8  ./tools/gen_content_backlog.py
