@@ -16,7 +16,7 @@ bc479e2238532495a5b3af79eb02fc3e6195d60a0850a215763c48c703b5fb28  ./.github/work
 e5ef5b736cf3d27b07964b6a0bb16c7696493d501ab90c73d7e847a461283946  ./.github/workflows/deliver.yml
 0a6eda8592570b19dbdf0256c02a23e83d2048b55e2c5083f58bb00750a33267  ./.github/workflows/emulator-matrix.yml
 d84a20d4c07d97792b9221519a71ba31c6a7f979fd737e68f0efa64b9df63246  ./.github/workflows/emulator.yml
-d04fb8d25b148fb53fbd4edf103b03b0f8635dde6cf4f33b54995a1175dc07f5  ./.github/workflows/fast-apk.yml
+b8977292941ca9c600d32020028862c2b9d6b765f979bb669708b0b36445a77b  ./.github/workflows/fast-apk.yml
 9ba815b082829e90ac32ed99031bd12b5e4b8307e35b3c585e660dcafa11ff21  ./.github/workflows/gate-selftest.yml
 8166512e4c7c40218a72eb1affc3bacfbf9fe916fb3215dd3d18a7cce2cefa8c  ./.github/workflows/gates.yml
 cd61cf53d7228f64e59a0b3e370638530b90b9d8c414bdb508b55a19fb5a130c  ./.github/workflows/measures.yml
@@ -2738,6 +2738,7 @@ c6631dd4932cb9971dd6458b5c2c511a5b41ec689156907874c83aabb04bd68f  ./tools/gate_f
 b539519e026e0f02cbd06243c21e2fe8b7b4841e8bb667960eb162c355386698  ./tools/gate_footnote_asset.py
 3ec3fedeb7f61fb614faf6cc9b2832c382913a9d74531b5c268e6791710ab991  ./tools/gate_footnote_spans.py
 173082e9aaa46816c24f34801c3d46ac2f02fb2d63c7e0fb1cdf1b01d74fddaa  ./tools/gate_gate_hygiene.py
+aec89dce2b7079742a91d6df987c3640e77eaf92d54eaa6ea0beabf73f57658a  ./tools/gate_guards_exit.py
 e32c71614a1587e3e77d32d92db683d44b3cdd57075e0b44de8083a79371dd10  ./tools/gate_hidden.py
 12577c020fad8fa865ae9f570bc96b471f8c9e0596e0610db388fb982f3da100  ./tools/gate_icons.py
 16f2f71535b334cc5b1d802bd2780e3aa43c8caab266059eb498d0eddc89c90f  ./tools/gate_idx_parts.py

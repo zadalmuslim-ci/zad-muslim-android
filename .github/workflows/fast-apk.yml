@@ -203,7 +203,10 @@ jobs:
           find app/build/outputs/apk -name '*.apk' -exec cp {} out/ \; 2>/dev/null || true
           ls -l out
           [ -s out/app-ship.apk ] || [ -s out/app-ciTest.apk ] || { echo "::error::APK_MISSING"; find app/build/outputs/apk -name '*.apk'; exit 1; }
-          echo "APK_BYTES=$(wc -c < out/app-ciTest.apk)"
+                    # 2026-12-13: MODE=ship بيبني app-ship.apk بس، والسطر ده كان بيقرا app-ciTest.apk
+          # فبقى «No such file or directory» وset -e قتلت الخطوة، والرسالة طلعت APK_MISSING
+          # والـAPK موجود (359,842,118 بايت على 03bf923c). بقى يطبع كل APK موجود.
+          for f in out/*.apk; do [ -s "$f" ] && echo "APK_BYTES=$(wc -c < "$f") FILE=$(basename "$f")"; done
       - name: Gate ONE-KEY (APK cert == keys.bin seal pin == code constant)
         run: |
           set -euo pipefail
