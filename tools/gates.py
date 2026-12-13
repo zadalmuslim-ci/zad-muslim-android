@@ -9593,3 +9593,24 @@ if __name__ == "__main__":
             _skip = {x.strip() for x in _a.split("=", 1)[1].split(",") if x.strip()}
     sys.exit(run(_args[0], _skip))
 
+
+
+# ================== G203: بوابة على البوابات — التغطية (طلب main 2026-12-13) ==================
+# ليه: ٤٠ موديول `tools/gate_*.py` كانوا في الشجرة ومحدش بيناديهم — منهم ١٥ حمرا على الشجرة
+# الحقيقية. البوابة اللي مش متوصّلة مش حماية، والبوابة اللي بلا عطل مزروع مش بتتثبت.
+def G203(root):
+    import gate_coverage
+    return gate_coverage.check(root, GATES, CANARY)
+
+
+GATES.append(("G203", "تغطية البوابات: صفر موديول ميت · صفر بوابة بلا كاناري · صفر عيب مقفول بلا حارس", G203))
+# كاناري: سجل فاضي + موديول بوابة مش مذكور فيه ⇒ التغطية لازم تحمر.
+CANARY["G203"] = ("__files__", [
+    ("tools/gates.py", "GATES = []\nCANARY = {}\n"),
+    ("tools/gate_orphan_zz.py", "def main():\n    return 0\n"),
+])
+# التغطية مش مقيسة على شجرة مصنوعة بلا `tools/gates.py` — مقيسة على الشجرة الحقيقية.
+try:
+    _REQUIRES_REAL_DATA["G203"] = "محتاج tools/ الحقيقية (٨٦ موديول بوابة) — الشجرة المصنوعة مفيهاش سجل"
+except NameError:  # pragma: no cover
+    pass

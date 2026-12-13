@@ -1,0 +1,290 @@
+#!/usr/bin/env python3
+"""gate_all.py — نقطة واحدة: كل بوابة وكل كاناري في تقرير واحد.
+
+ليه: `gate_search_index_apk` كانت صح، وكانت بتحمرّ، ومحدش شغّلها — لأن التشغيل كان
+قايمة خطوات في وركفلو بتتنسى. من دلوقتي `deliver.yml` بينادي الملف ده وبس.
+
+بيغطي التلات أنواع اللي في `tools/`:
+1. بوابات السجل في `tools/gates.py` (GATES) — بتتنفّذ في العملية، بعدد عمّال.
+2. موديولات `tools/gate_*.py` اللي مش في السجل — بتتنفّذ كعمليات مستقلة (rc: 0=PASS، غير كده FAIL).
+3. الكاناري — بـ`gates.py --selftest` وقراءة سطر كل عطل مزروع (أمسكت/فوتت).
+
+قواعد الإصدار (fail-closed):
+· استثناء في بوابة = FAIL (مش SKIP) · بوابة بترجع صفر أرقام مقيسة = FAIL (بوابة بلا مدخلات مش بوابة)
+· `--release`: أي SKIP أو N/A أو كاناري فوتت = فشل.
+"""
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import gates          # noqa: E402
+import gate_coverage  # noqa: E402
+
+# موديولات مش في سجل gates.py: (الموديول، الوضع، مهلة، سبب التخطّي لو artifact)
+# الوضع: "root" = بياخد مسار الشجرة · "artifact" = محتاج مدخل مش موجود إلا في الـCI (APK/TSV/مفتاح)
+SUBPROC = [
+    ("gate_apk_parity", "artifact", 60, "محتاج APK مبنى (--apk)"),
+    ("gate_arabic_digits3", "root", 60, ""),
+    ("gate_asset_pack_parity", "root", 90, ""),
+    ("gate_asset_pins", "artifact", 60, "محتاج APK/مانيفست أصول"),
+    ("gate_assets_tracked", "root", 90, ""),
+    ("gate_basmala", "root", 60, ""),
+    ("gate_book_has_file", "artifact", 60, "محتاج كتالوج + باك مفتوح"),
+    ("gate_calibrate", "artifact", 60, "محتاج مدخلات معايرة"),
+    ("gate_canary_ledger", "root", 150, ""),
+    ("gate_cancelled", "artifact", 60, "محتاج --terms (قايمة الكلمات الملغية)"),
+    ("gate_compose_state", "root", 60, ""),
+    ("gate_content_pipeline", "root", 90, ""),
+    ("gate_corpus_pin", "artifact", 60, "محتاج باك + pin كاملين"),
+    ("gate_cover_distinct", "root", 60, ""),
+    ("gate_digit_states", "root", 60, ""),
+    ("gate_display_numbers", "root", 60, ""),
+    ("gate_drawable_refs", "root", 60, ""),
+    ("gate_footnote_asset", "root", 90, ""),
+    ("gate_footnote_spans", "root", 150, ""),
+    ("gate_icons", "root", 60, ""),
+    ("gate_index_map", "root", 60, ""),
+    ("gate_ktsrc_use", "root", 60, ""),
+    ("gate_lic_shape", "root", 60, ""),
+    ("gate_license", "root", 60, ""),
+    ("gate_names_cover", "root", 60, ""),
+    ("gate_no_deletion", "root", 60, ""),
+    ("gate_no_empty", "root", 150, ""),
+    ("gate_no_outside_paths", "root", 60, ""),
+    ("gate_one_key", "artifact", 60, "محتاج --apk"),
+    ("gate_pack_hash", "root", 90, ""),
+    ("gate_pins_match", "root", 60, ""),
+    ("gate_provenance", "artifact", 60, "محتاج مدخلات أثر"),
+    ("gate_search_index_apk", "artifact", 60, "محتاج APK مبنى"),
+    ("gate_search_text", "artifact", 60, "محتاج APK مبنى"),
+    ("gate_selftest_report", "root", 150, ""),
+    ("gate_smoke_rows", "artifact", 60, "محتاج --tsv"),
+    ("gate_source_ratio", "root", 150, ""),
+    ("gate_theme_fields", "root", 60, ""),
+    ("gate_title_tokens", "root", 90, ""),
+    ("gate_visible_books", "root", 60, ""),
+]
+
+SKIP = "SKIP"
+
+
+def _last_line(text, n=160):
+    for ln in reversed([x for x in text.splitlines() if x.strip()]):
+        return ln.strip()[:n]
+    return ""
+
+
+def _gate_job(args):
+    """عملية مستقلة: بوابة واحدة من السجل. بتتنفّذ في ProcessPool."""
+    root, gid, name = args
+    g = globals()
+    try:
+        import gates as _g
+        fn = dict((i, f) for i, _n, f in _g.GATES)[gid]
+    except Exception as e:  # pragma: no cover
+        return gid, name, "FAIL", 0.0, "تعذّر تحميل البوابة: %s" % e
+    t0 = time.time()
+    try:
+        ok, detail = fn(root)
+    except Exception as e:
+        return gid, name, "FAIL", time.time() - t0, "البوابة نفسها وقعت (fail-closed): %s: %s" % (type(e).__name__, str(e)[:200])
+    dt = time.time() - t0
+    if ok is None:
+        return gid, name, "N/A", dt, str(detail)
+    if not ok:
+        return gid, name, "FAIL", dt, str(detail)
+    # fail-closed: بوابة ناجحة بلا رقم مقيس = بوابة على صفر مدخلات
+    if not re.search(r"\d", str(detail)):
+        return gid, name, "FAIL", dt, "صفر أرقام مقيسة في نتيجة البوابة — بوابة بلا مدخلات مش بوابة: " + str(detail)[:120]
+    return gid, name, "PASS", dt, str(detail)
+
+
+def _subproc_job(args):
+    root, mod, mode, to, why = args
+    if mode == "artifact":
+        return mod, "SKIP", 0.0, "مش مقيسة محليًا: " + why
+    t0 = time.time()
+    try:
+        p = subprocess.run([sys.executable, os.path.join(HERE, mod + ".py"), root],
+                           capture_output=True, text=True, timeout=to)
+    except subprocess.TimeoutExpired:
+        return mod, "FAIL", time.time() - t0, "تجاوزت المهلة %ds — بوابة معلّقة مش ناجحة" % to
+    out = (p.stdout or "") + (p.stderr or "")
+    dt = time.time() - t0
+    if p.returncode == 0:
+        return mod, "PASS", dt, _last_line(out)
+    if re.search(r"unrecognized arguments|the following arguments are required|error:", out):
+        return mod, "FAIL", dt, "طريقة النداء غلط (البوابة محتاجة وسائط): " + _last_line(out, 120)
+    return mod, "FAIL", dt, "rc=%d · %s" % (p.returncode, _last_line(out))
+
+
+def _canary_phase():
+    """بيشغّل selftest مرة واحدة ويقرا سطر كل عطل مزروع: `<gid> أمسكت|فوتت [fname]`."""
+    t0 = time.time()
+    p = subprocess.run([sys.executable, os.path.join(HERE, "gates.py"), "--selftest"],
+                       capture_output=True, text=True, timeout=1800)
+    out = (p.stdout or "") + (p.stderr or "")
+    dt = time.time() - t0
+    per, counts = {}, {}
+    for ln in out.splitlines():
+        m = re.match(r"^(\S+) (أمسكت|فوتت) \[([^\]]*)\]", ln)
+        if m:
+            gid, hit, fname = m.group(1), m.group(2) == "أمسكت", m.group(3)
+            per.setdefault(gid, {"cases": 0, "caught": 0, "missed": []})
+            per[gid]["cases"] += 1
+            if hit:
+                per[gid]["caught"] += 1
+            else:
+                per[gid]["missed"].append(fname)
+        m2 = re.match(r"^== عدّ الكاناري لكل بوابة: (.*)$", ln)
+        if m2:
+            for tok in m2.group(1).split("·"):
+                tok = tok.strip()
+                if "=" in tok:
+                    k, v = tok.split("=", 1)
+                    if "/" in v:
+                        a, b = v.split("/", 1)
+                        counts[k.strip()] = (int(a), int(b))
+    summary = [ln for ln in out.splitlines() if ln.startswith("# SELFTEST")]
+    return per, counts, dt, p.returncode, (summary[-1] if summary else "")
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(description="كل البوابات والكاناري في تقرير واحد")
+    ap.add_argument("tree", nargs="?", default=".")
+    ap.add_argument("--out", default=os.path.join(HERE, "..", "gates_report.json"))
+    ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--release", action="store_true", help="أي SKIP/N/A/كاناري فوتت = فشل")
+    ap.add_argument("--canary", action="store_true", help="شغّل الكاناري كمان (selftest)")
+    ap.add_argument("--only", default="", help="أرقام بوابات مفصولة بفاصلة")
+    ap.add_argument("--no-subproc", action="store_true")
+    ap.add_argument("--resume", action="store_true", help="كمّل من تقرير سابق لنفس الشجرة")
+    a = ap.parse_args(argv)
+    root = os.path.abspath(a.tree)
+    only = {x.strip() for x in a.only.split(",") if x.strip()}
+
+    report = {"tree": root, "started_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+              "gates": [], "subproc": [], "canary": {}, "summary": {}}
+    if os.path.isfile(a.out):
+        try:
+            old = json.load(open(a.out, encoding="utf-8"))
+            if old.get("tree") == root:
+                report["canary"] = old.get("canary", {})
+                if a.resume:
+                    report["gates"] = old.get("gates", [])
+                    report["subproc"] = old.get("subproc", [])
+        except Exception:
+            pass
+
+    done = {r["id"] for r in report.get("gates", [])} if os.path.isfile(a.out) else set()
+    jobs = []
+    for gid, name, fn in gates.GATES:
+        if only and gid not in only:
+            continue
+        if gid in done:            # --resume: اللي اتقاس في نداء سابق ما يتقاسش تاني
+            continue
+        if gid in gates.EXCEPTIONS:
+            report["gates"].append({"id": gid, "title": name, "verdict": "FAIL", "seconds": 0.0,
+                                    "detail": "استثناء مكتوب: " + gates.EXCEPTIONS[gid]})
+            continue
+        if gid in gates.CI_ONLY and not os.environ.get("ZAD_CI"):
+            report["gates"].append({"id": gid, "title": name, "verdict": SKIP, "seconds": 0.0,
+                                    "detail": "CI-only: " + gates.CI_ONLY[gid]})
+            continue
+        jobs.append((root, gid, name))
+
+    t_all = time.time()
+    from concurrent.futures import ProcessPoolExecutor
+    try:
+        with ProcessPoolExecutor(max_workers=max(1, a.jobs)) as ex:
+            for gid, name, verdict, dt, detail in ex.map(_gate_job, jobs, chunksize=1):
+                report["gates"].append({"id": gid, "title": name, "verdict": verdict,
+                                        "seconds": round(dt, 2), "detail": detail})
+    except Exception as e:
+        # عامل اتقتل (ذاكرة/إشارة) — ما نفقدش اللي خلص: بنكمّل واحد واحد في العملية
+        print("# pool وقع (%s: %s) — بنكمّل تسلسليًا" % (type(e).__name__, e))
+        got = {r["id"] for r in report["gates"]}
+        for job in jobs:
+            if job[1] in got:
+                continue
+            gid, name, verdict, dt, detail = _gate_job(job)
+            report["gates"].append({"id": gid, "title": name, "verdict": verdict,
+                                    "seconds": round(dt, 2), "detail": detail})
+    gates_seconds = time.time() - t_all
+
+    if not a.no_subproc:
+        t1 = time.time()
+        sdone = {r["id"] for r in report.get("subproc", [])}
+        sjobs = [(root, m, mode, to, why) for m, mode, to, why in SUBPROC if m not in sdone]
+        with ProcessPoolExecutor(max_workers=max(1, a.jobs)) as ex:
+            for mod, verdict, dt, detail in ex.map(_subproc_job, sjobs, chunksize=1):
+                report["subproc"].append({"id": mod, "verdict": verdict,
+                                          "seconds": round(dt, 2), "detail": detail})
+        gates_seconds += time.time() - t1
+
+    cov = gate_coverage.check(root, gates.GATES, gates.CANARY)
+    report["coverage"] = {"verdict": "N/A" if cov[0] is None else ("PASS" if cov[0] else "FAIL"),
+                          "detail": cov[1]}
+
+    if a.canary:
+        per, counts, cdt, crc, csum = _canary_phase()
+        report["canary"] = {"per_gate": per, "counts": counts, "seconds": round(cdt, 1),
+                            "rc": crc, "summary": csum}
+    report["summary"]["gates_seconds"] = round(gates_seconds, 1)
+
+    all_rows = [{"id": r["id"], "verdict": r["verdict"], "seconds": r["seconds"], "detail": r["detail"]}
+                for r in report["gates"]] + \
+               [{"id": r["id"], "verdict": r["verdict"], "seconds": r["seconds"], "detail": r["detail"]}
+                for r in report["subproc"]] + \
+               [{"id": "gate_coverage", "verdict": report["coverage"]["verdict"], "seconds": 0.0,
+                 "detail": report["coverage"]["detail"]}]
+    tally = {}
+    for r in all_rows:
+        tally[r["verdict"]] = tally.get(r["verdict"], 0) + 1
+    can = report["canary"].get("counts", {})
+    report["summary"].update({
+        "total": len(all_rows), "tally": tally,
+        "gates_registry": len(report["gates"]), "subproc_modules": len(report["subproc"]),
+        "canary_gates": len(can), "canary_failed": sorted([k for k, v in can.items() if v[0] != v[1]]),
+    })
+    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+    json.dump(report, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+    # الجدول
+    w = max([len(r["id"]) for r in all_rows] + [6])
+    for r in all_rows:
+        print("%-*s %-5s %6.2fs  %s" % (w, r["id"], r["verdict"], r["seconds"], r["detail"][:120]))
+    for gid in sorted(can):
+        c, t = can[gid]
+        print("%-*s %-5s %6s   كاناري %d/%d" % (w, gid, "PASS" if c == t else "FAIL", "", c, t))
+    print("# gate_all: total=%d %s gates=%.1fs canary=%ss" %
+          (len(all_rows), tally, gates_seconds, report["canary"].get("seconds", "-")))
+    if report["canary"].get("summary"):
+        print("# " + report["canary"]["summary"])
+
+    bad = [r for r in all_rows if r["verdict"] in ("FAIL", "BROKEN")]
+    skipped = [r["id"] for r in all_rows if r["verdict"] == SKIP]
+    na = [r["id"] for r in all_rows if r["verdict"] == "N/A"]
+    miss = [g for g, v in can.items() if v[0] != v[1]] if can else []
+    if bad:
+        print("# FAIL: " + ", ".join(r["id"] for r in bad))
+    if skipped:
+        print("# SKIP(%d): %s" % (len(skipped), ",".join(skipped)))
+    if na:
+        print("# N/A(%d): %s" % (len(na), ",".join(na)))
+    if miss:
+        print("# كاناري فوتت: " + ",".join(miss))
+    if a.release and (bad or skipped or na or miss):
+        print("# RELEASE: فشل — SKIP/N-A/كاناري-فوتت ممنوعين في وضع الإصدار")
+        return 1
+    return 1 if bad else (2 if (na or skipped) else 0)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
