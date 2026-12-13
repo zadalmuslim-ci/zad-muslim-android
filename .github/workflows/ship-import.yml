@@ -1,0 +1,210 @@
+name: Ship import line (APK + pack → emulator → import → library)
+
+# 2026-12-13 (طلب main): قرار محمد إن الحزمة منفصلة (M3) — والشرط المقابل إن التطبيق
+# يفتح، يستورد الحزمة، ويعرض المكتبة. الوظيفة دي بتثبت الشرط ده أو بتفشل بالاسم.
+#
+# مفيش بناء هنا: بتنزّل آخر deliver release (zad-ship.apk + zad_corpus.pack) وتتحقق من
+# البصمات، وتثبّتها على محاكي API 33، وتدفع الحزمة للتنزيلات، وتضغط «استيراد» في منتقي
+# النظام، وتصوّر ٣ لقطات: أول فتح · المنتقي/الاستيراد · المكتبة بعد الاستيراد.
+#
+# كل نص الشاشة بيتطبع في اللوج العام — الدليل مش محبوس في artifact.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag فيه zad-ship.apk + zad_corpus.pack (فاضي = آخر deliver release)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ship-import-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  import-smoke:
+    name: "ship + pack → محاكي API 33 → استيراد → مكتبة"
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      APP_ID: com.zadmuslim.app2
+      PACK_SHA: 9c7719d25ddf412fe74e85621d58eb13bf5e2e72cc3cce009975476f2d340f52
+      PACK_BYTES: "118043939"
+    steps:
+      - name: نزّل آخر deliver release وتحقق من البصمات
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="${{ inputs.tag }}"
+          if [ -z "$TAG" ]; then
+            TAG=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 40 --json tagName \
+              -q '.[] | select(.tagName|startswith("deliver-")) | .tagName' | head -1)
+          fi
+          [ -n "$TAG" ] || { echo "::error::NO_DELIVER_RELEASE"; exit 1; }
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          mkdir -p dl
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern zad-ship.apk --pattern zad_corpus.pack --pattern sha.txt --dir dl
+          ls -l dl
+          APK_B=$(wc -c < dl/zad-ship.apk); PACK_B=$(wc -c < dl/zad_corpus.pack)
+          APK_S=$(sha256sum dl/zad-ship.apk | cut -d' ' -f1)
+          PACK_S=$(sha256sum dl/zad_corpus.pack | cut -d' ' -f1)
+          echo "APK_BYTES=$APK_B APK_SHA=$APK_S"
+          echo "PACK_BYTES=$PACK_B PACK_SHA=$PACK_S"
+          [ "$PACK_B" = "$PACK_BYTES" ] || { echo "::error::PACK_SIZE_MISMATCH $PACK_B"; exit 1; }
+          [ "$PACK_S" = "$PACK_SHA" ] || { echo "::error::PACK_SHA_MISMATCH $PACK_S"; exit 1; }
+          grep -q "$APK_S" dl/sha.txt || { echo "::error::APK_SHA_NOT_IN_SHA_TXT"; exit 1; }
+
+      - name: KVM
+        run: |
+          set -euo pipefail
+          [ -e /dev/kvm ] || { echo "::error::NO_KVM"; exit 1; }
+          sudo chmod 666 /dev/kvm || true
+          ls -l /dev/kvm
+
+      - name: helper — يقرا الشاشة ويضغط بالاسم
+        run: |
+          cat > ui.py <<'PY'
+          import re, subprocess, sys, time, xml.etree.ElementTree as ET
+
+          def sh(cmd):
+              return subprocess.run(cmd, shell=True, capture_output=True, text=True).stdout
+
+          def dump(path):
+              sh("adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1")
+              xml = sh("adb shell cat /sdcard/ui.xml")
+              open(path, "w", encoding="utf-8").write(xml)
+              return xml
+
+          def nodes(xml):
+              out = []
+              try:
+                  root = ET.fromstring(xml)
+              except Exception:
+                  return out
+              for n in root.iter():
+                  t = n.get("text") or ""
+                  d = n.get("content-desc") or ""
+                  b = n.get("bounds") or ""
+                  if (t or d) and b:
+                      m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", b)
+                      if m:
+                          x1, y1, x2, y2 = map(int, m.groups())
+                          out.append({"text": t, "desc": d, "cx": (x1+x2)//2, "cy": (y1+y2)//2})
+              return out
+
+          def find(xml, pat, field="text"):
+              rx = re.compile(pat)
+              for n in nodes(xml):
+                  if rx.search(n[field] or ""):
+                      return n
+              return None
+
+          def tap(n):
+              sh("adb shell input tap %d %d" % (n["cx"], n["cy"]))
+
+          cmd = sys.argv[1]
+          if cmd == "texts":
+              xml = dump(sys.argv[2])
+              for n in nodes(xml):
+                  print("UI_TEXT:", (n["text"] or n["desc"])[:120])
+          elif cmd == "tap":
+              pat, tries = sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 6
+              for i in range(tries):
+                  xml = dump("/tmp/ui_%s.xml" % cmd)
+                  n = find(xml, pat, "text") or find(xml, pat, "desc")
+                  if n:
+                      print("TAP ok:", n["text"] or n["desc"]); tap(n); sys.exit(0)
+                  time.sleep(5)
+              print("TAP_MISS:", pat); sys.exit(1)
+          elif cmd == "wait-gone":
+              pat, tries = sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 12
+              for i in range(tries):
+                  xml = dump("/tmp/ui_wait.xml")
+                  if not find(xml, pat, "text"):
+                      print("GONE ok:", pat); sys.exit(0)
+                  time.sleep(10)
+              print("STILL_THERE:", pat); sys.exit(1)
+          PY
+          python3 -c "import ast;ast.parse(open('ui.py').read());print('ui.py ok')"
+
+      - name: المحاكي — تثبيت، دفع الحزمة، استيراد، صور
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: default
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
+          script: |
+            set -uo pipefail
+            adb shell settings put global window_animation_scale 0
+            adb install -r -t dl/zad-ship.apk || { adb kill-server; adb start-server; adb wait-for-device; adb install -r -t dl/zad-ship.apk; }
+            adb push dl/zad_corpus.pack /sdcard/Download/zad_corpus.pack
+            adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/zad_corpus.pack >/dev/null 2>&1 || true
+            adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS || true
+            adb logcat -c || true
+            adb shell am start -W -n "$APP_ID/.MainActivity" | tee start.txt
+            sleep 25
+            adb exec-out screencap -p > 01_first_open.png
+            python3 ui.py texts 01_first_open.txt
+            adb logcat -d -b crash > crash_01.txt 2>/dev/null || true
+
+            echo "── ضغط «استيراد» ──"
+            python3 ui.py tap '^استيراد$' 8 || echo "::error::IMPORT_BUTTON_NOT_FOUND"
+            sleep 6
+            adb exec-out screencap -p > 02_picker.png
+            python3 ui.py texts 02_picker.txt
+
+            echo "── اختيار الحزمة من المنتقي ──"
+            python3 ui.py tap 'zad_corpus\.pack' 6 || {
+              python3 ui.py tap 'Downloads|التنزيلات' 4 || true
+              sleep 3
+              python3 ui.py tap 'zad_corpus\.pack' 6 || echo "::error::PACK_NOT_SELECTED"
+            }
+            sleep 8
+            adb exec-out screencap -p > 03_importing.png
+            python3 ui.py texts 03_importing.txt
+
+            echo "── استنى لحد ما شاشة الاستيراد تختفي ──"
+            python3 ui.py wait-gone 'دوس «استيراد»' 18 || echo "::warning::IMPORT_SCREEN_STILL_UP"
+            sleep 10
+            adb exec-out screencap -p > 04_library.png
+            python3 ui.py texts 04_library.txt
+            adb logcat -d -b crash > crash_04.txt 2>/dev/null || true
+            adb logcat -d -t 80 > tail.txt || true
+
+      - name: الحكم — بالاسم مش بالإحساس
+        if: always()
+        run: |
+          set -uo pipefail
+          rc=0
+          for f in 01_first_open.png 02_picker.png 03_importing.png 04_library.png; do
+            [ -s "$f" ] && echo "$f bytes=$(wc -c < $f)" || { echo "::error::MISSING_SHOT $f"; rc=1; }
+          done
+          echo "── نص أول فتح ──";        head -30 01_first_open.txt 2>/dev/null || true
+          echo "── نص المنتقي ──";        head -20 02_picker.txt 2>/dev/null || true
+          echo "── نص بعد الاستيراد ──";  head -40 04_library.txt 2>/dev/null || true
+          grep -q 'استيراد' 01_first_open.txt 2>/dev/null || { echo "::error::NO_IMPORT_SCREEN_ON_FIRST_OPEN — التطبيق ما عرضش شاشة الاستيراد"; rc=1; }
+          if grep -q 'دوس «استيراد»' 04_library.txt 2>/dev/null; then
+            echo "::error::IMPORT_NEVER_FINISHED — شاشة الاستيراد لسه ظاهرة بعد الانتظار"; rc=1
+          fi
+          N=$(grep -c 'UI_TEXT:' 04_library.txt 2>/dev/null || echo 0)
+          echo "LIBRARY_TEXT_NODES=$N"
+          [ "$N" -ge 5 ] || { echo "::error::LIBRARY_EMPTY — نص الشاشة بعد الاستيراد $N عنصر"; rc=1; }
+          [ "$rc" = "0" ] && echo "SHIP_IMPORT_OK"
+          exit $rc
+
+      - name: الأرتفاكتات (٤ صور + نصوص + logcat)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ship-import
+          path: |
+            *.png
+            *.txt
+          if-no-files-found: warn
