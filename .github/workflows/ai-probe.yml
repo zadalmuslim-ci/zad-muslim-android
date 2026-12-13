@@ -85,11 +85,16 @@ jobs:
                                  capture_output=True, text=True)
               dt = time.time() - t0
               out = r.stdout
+              # 2026-12-13 (مقاس): البانر بيطلع على stdout وقائمة أوامره بتنتهي بسطر «history»،
+              # فالقص على ٤٠٠ حرف كان بيسجّل البانر بس ويطلّع kept_base_text=0 لكل النصوص —
+              # «صفر» بيبان نتيجة موديل وهو عيب هارنس. البانر يتشال الأول، والسقف ١٢٠٠.
+              if "history" in out:
+                  out = out.rsplit("history", 1)[1]
               # strip the CLI banner/thinking: keep what follows the last think block
               for marker in ("</think>", "النص النهائي:", "Final:"):
                   if marker in out:
                       out = out.rsplit(marker, 1)[1]
-              out = " ".join(out.split())[:400]
+              out = " ".join(out.split())[:1200]
               base = re.sub(r"[\u064B-\u0652\u0670\u0640]", "", t)
               obase = re.sub(r"[\u064B-\u0652\u0670\u0640]", "", out)
               kept = int(base in obase or all(w in obase for w in base.split()))

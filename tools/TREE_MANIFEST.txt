@@ -1,6 +1,6 @@
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.aiprobe/run-20261213T0553
 570ecc2a5789f79a69f9912cee93c549c1a7eb12c9d7d95edc17c9b3e54598bf  ./.githooks/pre-commit
-24f869ea307b6f546a5ed5305c84dab026828a2b155a31ee2e6c16fb5a3c5909  ./.github/workflows/ai-probe.yml
+42670c625894f5b2f7a480fd216f7b98f9a99eef04c061b89ec88fab606485ff  ./.github/workflows/ai-probe.yml
 8d832d64b6b10e015e31019e30735986f1961d0980fbec8e65a4bfead9ea1b40  ./.github/workflows/app-tests.yml
 2d57fba016c1020174d98e7cd8f13d48888a1dedf5e55e066ee48a05d733e7d2  ./.github/workflows/ci-apk.yml
 f37fc85902fe5c1494bdea47c25cdc7617b36a9707404468a5358053404eba37  ./.github/workflows/ci.yml
