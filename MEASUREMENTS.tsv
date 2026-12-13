@@ -1,0 +1,32 @@
+# سجل القياسات — أي رقم بيتقال في تقرير لازم يكون له سطر هنا.
+# القاعدة: metric · value · unit · commit · measured_by · command
+# القياس كله على شجرة /tmp/zq عند الكوميت المكتوب، بأمر معاد توليده.
+metric	value	unit	commit	measured_by	command
+screens_registered_total	281	screen	c9b4361	themes/41 task	ScreenDef literals (121) + SpecRegistry.of (10, واحد منهم مكرر مع حرفي) + UDSpec defs() (62) + genDefs live (89)
+screens_home_entries	279	screen	c9b4361	themes/41 task	same minus Registry.HOME_HIDDEN (situation, ayahNow)
+screens_literal_screendef	121	screen	c9b4361	themes/41 task	grep 'ScreenDef("' بعد شيل سطور التعليقات — 120 في Screens.kt + 1 في MushafFrames.kt:80
+screens_specregistry	10	screen	c9b4361	themes/41 task	grep 'SpecRegistry.of("' في Screens.kt — أسماؤها في SpecRegistry.kt:41+
+screens_udspec	62	screen	c9b4361	themes/41 task	UserData.kt:112-176 (ALL) + UserData.kt:181-182 (ALL.map { ScreenDef(...) }) · UserDataTest.kt:33-36
+screens_generated_live	89	screen	c9b4361	themes/41 task	GEN_ENTRIES (187) بعد فلتر SnapReader.hasText/LegacyRoutes/GEN_REAL_BODY وقبل Showable
+screens_forward_only	56	screen	c9b4361	themes/41 task	من الـ89: بتفتح LegacyForward وتحوّل على شاشة موجودة (GenScreens.kt:65-66)
+screens_static_snapshot	33	screen	c9b4361	themes/41 task	من الـ89: بتفتح ContentScreen بلقطة نص قديمة (GenScreens.kt:66)
+screens_interface_without_feature	9	screen	c9b4361	themes/41 task	3 UdNeedsSource + hijriage + 2 CardScreen + 2 toggle بلا تنفيذ + b10dnd
+assets_files	895	file	c9b4361	themes/41 task	git ls-tree -r -l HEAD app/src/main/assets
+assets_bytes	438442559	byte	c9b4361	themes/41 task	git ls-tree -r -l HEAD app/src/main/assets
+assets_dead_files	13	file	c9b4361	themes/41 task	/sim:/tmp/an/assets.py + oilz2.py (oi_lz بمفاتيح oi_books.json غير المخفية) + قراءة القوالب في الكود
+assets_dead_bytes	12473782	byte	c9b4361	themes/41 task	same
+assets_unreachable_oilz	6	file	c9b4361	themes/41 task	olq01 · olq_idx · ojg01 · ojg_idx (كتاب مخفي: OiLib.kt:94) · riyad01 · riyad_idx (صفر صف كتاب)
+assets_unwired_tafsir_muyassar	2863775	byte	c9b4361	themes/41 task	المسار الوحيد من SituationScreen.kt:90 وAyahNowScreen.kt:84 (شاشتين في HOME_HIDDEN · Screens.kt:60)
+kotlin_declarations	12892	declaration	c9b4361	themes/41 task	/sim:/tmp/an/reach5.py (regex تصريح + شيل تعليقات ونصوص)
+kotlin_dead_declarations	15	declaration	c9b4361	themes/41 task	same — صفر مسار من أي شاشة مسجّلة
+kotlin_zero_ref_declarations	14	declaration	c9b4361	themes/41 task	same — صفر مرجع في 371 ملف إنتاج
+gates_total	84	gate	c9b4361	themes/41 task	ls tools/gate_*.py
+gates_unused	24	gate	c9b4361	themes/41 task	grep في tools/*.py + .github/workflows/*.yml + docs
+features_total	260	feature	c9b4361	themes/41 task	feature_registry.tsv (319 صف) + requested_features.tsv (20) بعد دمج 53 اسم مكرر + 5 صفوف من كلام محمد
+features_wired	202	feature	c9b4361	themes/41 task	same
+features_unwired	37	feature	c9b4361	themes/41 task	same
+features_missing	21	feature	c9b4361	themes/41 task	same
+features_cancelled	32	feature	c9b4361	themes/41 task	tools/REMOVED.tsv (state=gone)
+themes_built	22	theme	c9b4361	themes/41 task	Themes22.kt SPEC count · DesignSpecTest.kt:11
+themes_specified	37	theme	c9b4361	themes/41 task	spec/themes_37.json
+themes_requested	41	theme	c9b4361	themes/41 task	طلب محمد ٢ ديسمبر (٣٠ ثم ٤٠ ثم ٤١) — /memory salawati.md
