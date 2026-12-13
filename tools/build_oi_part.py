@@ -102,7 +102,11 @@ _BIB_AT = re.compile(r'^\s*(?:' + _BIB_ALT + r')\s*:')
 _BIB_NEXT = re.compile(r'(?:^|\n)\s*(?:' + _BIB_ALT + r')\s*:')
 _BIB_BRACKET = re.compile(r'^\s*\[[^\]]*\]')
 _BIB_META = re.compile(r'^\s*#+\s*META#\S*.*$', re.M)
-BIB_MAX_STRIP = 1200
+# 2026-12-13 (main): الحد **مقيس** مش مخمَّن. أطول ترويسة ببليوغرافية حقيقية في الدفعة:
+# ms1727 (صحيح مسلم — نسخة الشاملة) = ١٦٧٣ حرفًا مقيسة بـstrip_bib_header. الحد ١٨٠٠ = المقيس + هامش.
+# مش أكبر: oja بيرفع ١٨٣٨٣ حرفًا (مش ترويسة — الشيل بياكل متن)، وdata:موطأ مالك بيشيل ٤٤ مدى قرآني
+# (حارس الأقواس بيرفضه) — الاتنين بيفضلوا مرفوضين بالسبب، مش بحد أكبر.
+BIB_MAX_STRIP = 1800
 
 
 def _bib_cut_one(s):
@@ -142,7 +146,10 @@ def strip_bib_header(secs):
     before = (sum((b or '').count('{') for _t, b in secs), sum((b or '').count('}') for _t, b in secs))
     out = [list(x) for x in secs]
     removed = 0
-    for i in range(len(out)):
+    # 2026-12-13 (main): الشيل في **القسم الأول بس**. القياس: oja كان الشيل بيمشي على أقسام كتير
+    # ويشيل ١٨٣٨٣ حرفًا من متنه (٠٫١٨٩ من الكتاب)، وdata:موطأ مالك شال ٤٤ مدى قرآني. الترويسة
+    # مكانها أول المتن، مش أي قسم. الحد الأقصى للسيل (BIB_MAX_STRIP) بيفضل حارسًا فوق ده.
+    for i in range(min(1, len(out))):
         body = out[i][1] or ''
         while True:
             nxt = _bib_cut_one(body)

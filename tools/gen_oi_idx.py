@@ -8,7 +8,7 @@ def build(key,parts):
     for n,p in enumerate(parts,1):
         arr=read_part(p)
         if not arr: raise SystemExit('FAIL: empty part '+p)
-        vols.append({'id':n,'secs':[t for t,_b in arr]})
+        vols.append({'id':n,'secs':[x[0] for x in arr]})
     head='window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx["%s"]='%key
     return lzma.compress((head+json.dumps(vols,ensure_ascii=False)+';').encode('utf-8'),format=lzma.FORMAT_ALONE,filters=FILTERS)
 
