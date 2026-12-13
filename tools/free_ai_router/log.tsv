@@ -1,0 +1,2 @@
+ts	mode	provider	model	attempt	code	latency_ms	ok	free_flag	reasoning_tokens	fallback_from	gate	note
+2026-12-13T07:07:29Z	chat_ar	blockrun	nvidia/nemotron-3-ultra-550b	1	200	3940	1	free	163		-	

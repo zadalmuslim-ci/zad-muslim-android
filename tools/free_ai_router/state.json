@@ -1,0 +1,28 @@
+{
+ "version": 1,
+ "created": "2026-12-13T07:07:25Z",
+ "providers": {
+  "blockrun": {
+   "status": "up",
+   "last_call_at": 1797145649.1638455,
+   "last_code": 200,
+   "cooldown_until": 0,
+   "fails": 0,
+   "total": 1,
+   "ok": 1,
+   "last_ok_at": "2026-12-13T07:07:29Z"
+  }
+ },
+ "models": {
+  "blockrun/nvidia/nemotron-3-ultra-550b": {
+   "status": "up",
+   "last_code": 200,
+   "fails": 0,
+   "total": 1,
+   "ok": 1,
+   "free": "free",
+   "note": ""
+  }
+ },
+ "updated": "2026-12-13T07:07:29Z"
+}
