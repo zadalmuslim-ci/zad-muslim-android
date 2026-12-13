@@ -8758,6 +8758,35 @@ CANARY["G183"] = ("__files__", [
      "A\t-\t10000\t10000\t0\tdeadbeefdeadbeef\t2026-01-01T00:00:00Z\n"),
 ])
 
+# ---------------------------------------------------------------- G184 / G185: مكتبة — المخفي والظاهر
+# 2026-12-13 (طلب main): ١٤٢ كتاب مخفي ونصّه مشحون بلا سبب، و١٨ كتاب ظاهر بيفتح على فراغ.
+def _lib_visibility(root, fn):
+    import importlib.util
+    here = os.path.dirname(os.path.abspath(__file__))
+    p = os.path.join(here, 'gate_library_visibility.py')
+    spec = importlib.util.spec_from_file_location('gate_library_visibility', p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return getattr(mod, fn)(root)
+
+def _g184(root):
+    return _lib_visibility(root, 'g184')
+
+def _g185(root):
+    return _lib_visibility(root, 'g185')
+
+GATES.append(("G184", "المكتبة: كتاب مخفي ونصّه مشحون في الحزمة لازم يكون له سبب مسجّل", _g184))
+CANARY["G184"] = ("__files__", [
+    ("app/src/main/assets/oi_books.json",
+     '{"books":[{"key":"zz","name":"كتاب","hidden":true}]}\n'),
+    ("tools/MANIFEST_ALL.tsv", "pack\tdata/oi/zz01.lzma\t10\n"),
+])
+GATES.append(("G185", "المكتبة: كتاب ظاهر مدخله في الفهرس بأقسام فاضية = بيفتح على فراغ", _g185))
+CANARY["G185"] = ("__files__", [
+    ("app/src/main/assets/oi_books.json", '{"books":[{"key":"zz","name":"كتاب"}]}\n'),
+    ("app/src/main/assets/oi_index.js", 'window.DB={};DB.oiIdx={"zz": [{"id": 1, "secs": []}]};\n'),
+])
+
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):
