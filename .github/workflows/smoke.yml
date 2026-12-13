@@ -230,21 +230,6 @@ jobs:
           PY
           cat emulator_smoke.tsv | head -20
 
-      - name: الأرتفاكتات (صور + الجدول + logcat)
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: emulator-smoke
-          path: |
-            emulator_smoke.tsv
-            shots/
-            apk-size.tsv
-            apk-unzip.txt
-            crash.txt
-            sweep.txt
-            start.txt
-          if-no-files-found: warn
-
       - name: apk-size.tsv — الـAPK مركّب من إيه
         if: always()
         run: |
@@ -283,6 +268,21 @@ jobs:
           for k, v in per.most_common(12): print('  %-28s %12d  %5.1f%%' % (k, v, 100.0*v/tot))
           PY2
 
+      - name: الأرتفاكتات (صور + الجدول + logcat)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-smoke
+          path: |
+            emulator_smoke.tsv
+            shots/
+            apk-size.tsv
+            apk-unzip.txt
+            crash.txt
+            sweep.txt
+            start.txt
+          if-no-files-found: warn
+
       - name: الحكم — فشل بالاسم
         if: always()
         run: |
@@ -292,3 +292,10 @@ jobs:
           echo "SMOKE_REACHED=$REACHED"
           if [ "$REACHED" -lt 1 ]; then echo "::error::SMOKE_ZERO — صفر شاشة اتفتحت على المحاكي"; exit 1; fi
           if [ -s crash.txt ]; then echo "::warning::فيه crash buffer — شوف crash.txt في الأرتفاكت"; fi
+          # 2026-12-13: الرن ده «نجح» والسويب واقع على أول تأكيد — يعني ٢٤٣ شاشة مااتفتحتش
+          # والحكم قال تمام. الحكم لازم يقول الحقيقة: سقوط السويب = فشل.
+          if grep -qE 'FAILURES!!!|AssertionError|Error in everyRegisteredScreen' sweep.txt 2>/dev/null; then
+            echo "::error::SWEEP_FAILED — السويب وقع، والشاشات اللي بعده مااتقاستش:"
+            grep -E 'AssertionError|Error in |Tests run' sweep.txt | head -5
+            exit 1
+          fi

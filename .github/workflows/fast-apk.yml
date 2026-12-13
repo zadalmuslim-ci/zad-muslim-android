@@ -85,7 +85,10 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p out
-          gradle :app:assembleCiTest -Pzad.ciCertSha="$CI_CERT_SHA" -Pzad.testBuildType=ciTest \
+          # 2026-12-13: وجود الملف `.ship/embed` في الشجرة = ابني النسخة اللي جوّاها الكوربس،
+          # عشان الصورة تبقى للرئيسية الحقيقية مش لبوابة الاستيراد.
+          EMBED=""; [ -f .ship/embed ] && EMBED="-Pzad.embedCorpus=YES"; echo "EMBED=$EMBED"
+          gradle :app:assembleCiTest -Pzad.ciCertSha="$CI_CERT_SHA" -Pzad.testBuildType=ciTest $EMBED \
             --no-daemon --stacktrace > build.log 2>&1 \
             || { grep -nE "^(FAILURE|\* What went wrong|Caused by:|e: file|e: )" build.log | head -40; tail -60 build.log; echo "::error::FAST_BUILD_FAILED"; exit 1; }
           cp app/build/outputs/apk/ciTest/app-ciTest.apk out/ 2>/dev/null || find app/build/outputs/apk -name 'app-ciTest.apk' -exec cp {} out/ \;
