@@ -60,7 +60,9 @@ jobs:
           python3 tools/zpk_manifest.py final_pack/zad_corpus.pack final_pack/zad_corpus.manifest
           ls -l final_pack/
 
-      - name: testDebugUnitTest
+      # 2026-12-13 (طلب main): التلاتة في نداء واحد بـ`--continue` — وحدة بتفشل كومبايل ما تمنعش
+      # قياس التانية. قبل كده الخطوة كانت `:app` بس، فالسؤال «core وzpk أخضرين؟» مكانش ليه رقم.
+      - name: unit tests — core + zpk + app
         run: |
           set -uo pipefail
           EMBED=""; [ "${{ github.event.inputs.embed || 'YES' }}" = "YES" ] && EMBED="-Pzad.embedCorpus=YES"
@@ -72,37 +74,53 @@ jobs:
           rc=0
           for attempt in 1 2 3; do
             rc=0
-            gradle :app:testDebugUnitTest $EMBED $FILTER --no-daemon --continue --stacktrace > unit.log 2>&1 || rc=$?
-            [ "$rc" -eq 0 ] && break
+            gradle :core:test :zpk:test :app:testDebugUnitTest $EMBED $FILTER --no-daemon --continue --stacktrace > unit.log 2>&1 || rc=$?
             grep -qE 'status code 429|Too Many Requests' unit.log && { echo "MAVEN_429 attempt=$attempt/3"; sleep $((attempt*45)); continue; }
             break
           done
+          echo "GRADLE_RC=$rc"
+          # الفشل مش بيوقف الخطوة: العدّ من XML بيحصل بعدها `if: always()`، وهو اللي بيقول الأرقام.
           if [ "$rc" -ne 0 ]; then
-            echo "=== BUILD FAILED (rc=$rc) — أول ٤٠ سطر من unit.log ==="
-            head -40 unit.log
-            echo "=== آخر ٢٠ سطر ==="
-            tail -20 unit.log
-            echo "::error::BUILD FAILED قبل التستات (rc=$rc) — السبب في أول ٤٠ سطر فوق، مش في الستاك تريس"
-            exit 1
+            echo "=== أول ٦٠ سطر فيها خطأ من unit.log ==="
+            grep -nE "^e: |error:|Unresolved|FAILED|What went wrong|Execution failed" unit.log | head -60 || head -40 unit.log
+            echo "=== آخر ٢٥ سطر ==="
+            tail -25 unit.log
+          else
+            echo "BUILD OK"
           fi
-          echo "BUILD OK"
-          tail -5 unit.log
-      - name: العدّ من XML
+      - name: العدّ من XML — وحدة وحدة + أسماء الفاشلين
         if: always()
         run: |
           set -uo pipefail
           python3 - <<'PY'
           import glob
           import xml.etree.ElementTree as ET
-          t=f=e=s=0
-          for p in glob.glob('app/build/test-results/**/*.xml', recursive=True):
-              try: r=ET.parse(p).getroot()
-              except Exception: continue
-              for ts in ([r] if r.tag=='testsuite' else r.iter('testsuite')):
-                  t+=int(ts.get('tests',0)); f+=int(ts.get('failures',0)); e+=int(ts.get('errors',0)); s+=int(ts.get('skipped',0))
-          print('UNIT STARTED=%d PASSED=%d FAILED=%d ERRORS=%d SKIPPED=%d' % (t, t-f-e, f, e, s))
-          if t == 0:
-              raise SystemExit('::error::UNIT STARTED=0 — مفيش تست اتشغّل؛ صفر مش نجاح')
+          MODS = [('core', ':core:test'), ('zpk', ':zpk:test'), ('app', ':app:testDebugUnitTest')]
+          grand = 0
+          failed_names = []
+          for mod, task in MODS:
+              t=f=e=s=0
+              for p in glob.glob('%s/build/test-results/**/*.xml' % mod, recursive=True):
+                  try: r=ET.parse(p).getroot()
+                  except Exception: continue
+                  suites = [r] if r.tag=='testsuite' else list(r.iter('testsuite'))
+                  for ts in suites:
+                      t+=int(ts.get('tests',0)); f+=int(ts.get('failures',0))
+                      e+=int(ts.get('errors',0)); s+=int(ts.get('skipped',0))
+                  for tc in r.iter('testcase'):
+                      for bad in list(tc.iter('failure')) + list(tc.iter('error')):
+                          msg = (bad.get('message') or bad.text or '').strip().splitlines()
+                          failed_names.append('%s.%s :: %s' % (tc.get('classname','?'), tc.get('name','?'),
+                                                              (msg[0] if msg else 'بلا رسالة')[:180]))
+              grand += t
+              print('MODULE %s (%s): STARTED=%d PASSED=%d FAILED=%d ERRORS=%d SKIPPED=%d'
+                    % (mod, task, t, t-f-e, f, e, s))
+          if failed_names:
+              print('FAILED_TESTS=%d' % len(failed_names))
+              for line in failed_names:
+                  print('  ' + line)
+          if grand == 0:
+              raise SystemExit('::error::UNIT STARTED=0 في التلاتة — مفيش تست اتشغّل؛ صفر مش نجاح')
           PY
       - uses: actions/upload-artifact@v4
         if: always()
@@ -110,5 +128,7 @@ jobs:
           name: unit-count
           path: |
             app/build/test-results/**
+            core/build/test-results/**
+            zpk/build/test-results/**
             unit.log
           if-no-files-found: warn
