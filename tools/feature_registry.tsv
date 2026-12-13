@@ -218,7 +218,7 @@ OCR عربي	-	-	-	missing	صفر: مفيش OCR/Tesseract/MLKit في أي ملف
 شاشة: bzn	bzn	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bzn"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bzn"	screen	مسجّلة في Screens.kt
 شاشة: calc	calc	app/src/main/java/com/zadmuslim/app2/Screens.kt::SpecRegistry.of("calc")	app/src/main/java/com/zadmuslim/app2/Screens.kt::SpecRegistry.of("calc")	screen	مسجّلة في Screens.kt
 شاشة: calendars	calendars	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("calendars"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("calendars"	screen	مسجّلة في Screens.kt
-شاشة: challenge	challenge	app/src/main/java/com/zadmuslim/app2/MonthChallenge.kt::ScreenDef("challenge"	app/src/main/java/com/zadmuslim/app2/MonthChallenge.kt::ScreenDef("challenge"	screen	مسجّلة في MonthChallenge.kt
+شاشة: challenge	challenge	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::ScreenDef("challenge"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::ScreenDef("challenge"	screen	مسجّلة في LegacyRoutes.kt
 شاشة: changelog	changelog	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("changelog"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("changelog"	screen	مسجّلة في Screens.kt
 شاشة: cities	cities	app/src/main/java/com/zadmuslim/app2/Screens.kt::SpecRegistry.of("cities")	app/src/main/java/com/zadmuslim/app2/Screens.kt::SpecRegistry.of("cities")	screen	مسجّلة في Screens.kt
 شاشة: clock	clock	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("clock"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("clock"	screen	مسجّلة في Screens.kt

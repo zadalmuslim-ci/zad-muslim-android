@@ -100,34 +100,32 @@ def audit(root):
     except Exception as e:
         return False, "screens_snap.json مش JSON صالح: %s" % e
 
-    # `GenScreens.genDefs` بيرسم المولّد بس لما فيه نص في الـsnap أو مسار في LegacyRoutes.
-    # يعني شاشة مولّدة **مستحيل** توصل `ContentScreen(id)` بلا نص: اللي مالهوش نص ولا مسار
-    # مش بيتعرض أصلًا (مخزون). فالفحص الحقيقي هو: المسار بيوصل لشاشة معروفة؟ والمفاتيح اليتيمة.
+    # 2026-12-13 (محقق مستقل): الأرقام هنا **حقائق مستقلة**، مش متطابقات.
+    # اتشال «ناقص» لأنه كان معرّف كـ(keys ∪ routes) وبعدين بيتفلتر على keys ⇒ صفر بالبناء دايمًا.
+    # ورجع عدّاد «مسار بلا نص» اللي كان اسمه «أرشيف فارغ» واتشال في نفس التغيير: شاشات المستخدم
+    # بيوصلها بالمسار ومالهاش نص في الـsnap ⇒ بيلاقي نص فاضي. ده عيب، مش رقم.
     candidates = gen - hand
-    needed = {i for i in candidates if i in keys or i in routes or i in real_body}
-    hidden = sorted(candidates - needed)     # مخزون: بلا نص وبلا مسار ⇒ مش بتتعرض
-    direct = {i for i in needed - routes if i not in real_body}   # ContentScreen(id) ⇒ محتاج نص في keys
-    archive = needed & routes                # LegacyForward(dest)
-    dead_route = sorted(i for i in archive if rmap.get(i) not in hand)
+    by_text = candidates & keys
+    by_route = candidates & routes
+    route_no_text = sorted(by_route - keys)
+    by_real_body = candidates & real_body - keys - routes
+    hidden = sorted(candidates - (keys | routes | real_body))
+    dead_route = sorted(i for i in by_route if rmap.get(i) not in hand)
     orphans = sorted(keys - (gen | hand))
 
-    # 2026-12-13 (اختبار التمييع): المقام والبسط لازم يطلعوا في سطر واحد، وإلا رقم بينزل
-    # لأن المقام صغر (شاشات اتنقلت من «مولّدة» لـ«يدوي») مش لأن العيب اتصالح.
-    # GEN = إجمالي GenEntry (المقام الأصلي، ما بيتغيّرش بإصلاح البوابة) · needed = اللي بيتعرض فعلًا
-    # · keys = المفاتيح المتاحة · ناقص = اللي بيقع فعلًا · مخزون = مولّد مش بيتعرض (بالأسماء، للمراجعة).
-    n_missing = len([i for i in direct if i not in keys]) + len(dead_route)
-    # ملاحظة على «ناقص»: `needed` معرّف كـ(keys ∪ routes ∪ real_body) فـ`ناقص` مش بيطلع غير لو
-    # مسار أرشيف بيوصل لشاشة مش معروفة. اللي بيتغير فعلاً هو «مخزون» — فبيتطبع بالأسماء.
-    head = ("GEN=%d · مولّدة=%d (مباشرة=%d · أرشيف=%d · مخزون=%d) · يدوي=%d · مفاتيح=%d"
-            " · ناقص=%d · مسار_ميت=%d · مفاتيح_يتيمة=%d" % (
-                len(gen), len(needed), len(direct), len(archive), len(hidden), len(hand), len(keys),
-                n_missing, len(dead_route), len(orphans)))
+    head = ("GEN=%d · مولّد مش يدوي=%d · بنص=%d · بمسار=%d · بكومبوزابل=%d · مخفي=%d"
+            " · مسار بلا نص (بيعرض وجهته)=%d · مسار ميت=%d · مفاتيح يتيمة=%d" % (
+                len(gen), len(candidates), len(by_text), len(by_route), len(by_real_body),
+                len(hidden), len(route_no_text), len(dead_route), len(orphans)))
     if hidden:
-        head += " · مخزون مش بيتعرض: " + ", ".join(hidden)
+        head += " · مخفي: " + ", ".join(hidden)
     bad = []
+    # 2026-12-13: `LegacyForward` (LegacyRoutes.kt:60-64) بيرسم `target.content()` لو الوجهة مسجّلة،
+    # يعني المحتوى بييجي من الوجهة مش من نص الـsnap. فـ«مسار بلا نص» **حقيقة مش عيب** — العيب
+    # الحقيقي هو مسار لوجهة مش مسجّلة (`dead_route`) أو دايرة (`loop`)، والتاني بيتحسب في dead_route.
     if dead_route:
-        bad.append("مسار أرشيف لشاشة مش معروفة=%d (أول ١٠: %s)" % (
-            len(dead_route), ", ".join(dead_route[:10])))
+        bad.append("مسار لشاشة مش معروفة=%d: %s" % (
+            len(dead_route), ", ".join(dead_route[:15])))
     if bad:
         return False, head + " · " + " | ".join(bad)
     return True, head + (" · مفاتيح_يتيمة=%s" % (", ".join(orphans[:10]) if orphans else "صفر"))
@@ -164,23 +162,23 @@ def selftest():
         ok += 1
         b = os.path.join(t, "notext"); plant(b, ["b", "c"])
         st, msg = audit(b)
-        if st is not True or "مخزون=1" not in msg:
+        if st is not True or "مخفي=1" not in msg:
             print("selftest: اللي بلا نص ما اتحسبش مخزون: %s" % msg); return 1
         ok += 1
         dr = os.path.join(t, "deadroute"); plant(dr, ["a", "b", "c"], routes=['"c" to "zzz"'])
         st, msg = audit(dr)
-        if st is not False or "مسار_ميت=1" not in msg:
+        if st is not False or "مسار ميت=1" not in msg:
             print("selftest: المسار الميت ما فشلش: %s" % msg); return 1
         ok += 1
         c = os.path.join(t, "orphan"); plant(c, ["a", "b", "c", "zzz"])
         st, msg = audit(c)
-        if st is not True or "مفاتيح_يتيمة=1" not in msg:
+        if st is not True or "مفاتيح يتيمة=1" not in msg:
             print("selftest: اليتيم ما اتطبعش: %s" % msg); return 1
         ok += 1
         # مخزون: id مولّد مالهوش نص ولا مسار ⇒ مش بيتعرض ⇒ مش عيب
         h = os.path.join(t, "stock"); plant(h, ["a", "b", "c"], gen_ids=("a", "b", "c", "stock1"))
         st, msg = audit(h)
-        if st is not True or "مخزون=1" not in msg:
+        if st is not True or "مخفي=1" not in msg:
             print("selftest: المخزون ما اتحسبش صح: %s" % msg); return 1
         ok += 1
         d = os.path.join(t, "nosnap"); plant(d, [])

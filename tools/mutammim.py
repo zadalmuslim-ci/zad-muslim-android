@@ -589,6 +589,18 @@ def cycle(cfg, tree, now=None, verbose=True):
     # فممنوع نكتب دليل من عندنا؛ الرقم verified=0 لازم يفضل ظاهر.
     def _st(r):
         return (r.get("status") or "").strip().upper()
+    # 2026-12-13: عدّاد بيقرا id/status/evidence بس وهو مش شايف tools/defects/library-audit.tsv —
+    # مصدر حقيقة تاني محدش بيربطه. بنربطه هنا: أي صف ليه وصف هناك بيتحسب «described_in_file».
+    _described = set()
+    try:
+        _dp = os.path.join(tree, "tools", "defects", "library-audit.tsv")
+        if os.path.isfile(_dp):
+            for _ln in open(_dp, encoding="utf-8"):
+                _c = _ln.split("\t")
+                if _c and _c[0].strip() and _c[0].strip() != "id":
+                    _described.add(_c[0].strip())
+    except BaseException:
+        pass
     live_rows = [r for r in all_rows if _st(r) != "REASSIGNED"]
     total = len(live_rows)
     closed_all = [r for r in live_rows if _st(r) == "CLOSED"]
@@ -669,8 +681,13 @@ def cycle(cfg, tree, now=None, verbose=True):
         "cycle": cycle_no, "at": iso(now), "tree_sha": tree_sha(tree),
         "rate": rate, "prev_rate": prev_rate, "total": total,
         "closed_with_evidence": len(closed_ok), "closed_status": len(closed_all),
-        "defects_line": "DEFECTS total=%d closed=%d verified=%d open=%d OPEN=%d HOLD=%d FAIL=%d N/A=%d accepted=%d" % (
+        "defects_line": "DEFECTS total=%d closed=%d verified=%d description_only=%d nothing=%d described_in_file=%d open=%d OPEN=%d HOLD=%d FAIL=%d N/A=%d accepted=%d" % (
             total, len(closed_all), len(closed_ok),
+            len([r for r in closed_all if (r.get("evidence") or "").strip().startswith("description_only")]),
+            len([r for r in closed_all if "verified=1" not in (r.get("evidence") or "")
+                 and not (r.get("evidence") or "").strip().startswith("description_only")]),
+            len([r for r in live_rows if r["id"] in _described]),
+            
             len([r for r in live_rows if _st(r) == "OPEN" and (r.get("status") or "").strip() == "open"]),
             len([r for r in live_rows if (r.get("status") or "").strip() == "OPEN"]),
             len([r for r in live_rows if _st(r) == "HOLD"]),
@@ -963,10 +980,21 @@ def cmd_status(args, cfg):
         rows = [r for led in load_ledgers(cfg, args.tree) for r in led.rows]
         st_ = lambda r: (r.get("status") or "").strip().upper()
         live = [r for r in rows if st_(r) != "REASSIGNED"]
-        print("DEFECTS total=%d closed=%d verified=%d open=%d OPEN=%d HOLD=%d FAIL=%d N/A=%d accepted=%d" % (
-            len(live),
-            len([r for r in live if st_(r) == "CLOSED"]),
-            len([r for r in live if st_(r) == "CLOSED" and "verified=1" in (r.get("evidence") or "")]),
+        _cl = [r for r in live if st_(r) == "CLOSED"]
+        _ver = [r for r in _cl if "verified=1" in (r.get("evidence") or "")]
+        _desc = [r for r in _cl if (r.get("evidence") or "").strip().startswith("description_only")]
+        _none = [r for r in _cl if "verified=1" not in (r.get("evidence") or "")
+                 and not (r.get("evidence") or "").strip().startswith("description_only")]
+        _described = set()
+        _dp = os.path.join(args.tree, "tools", "defects", "library-audit.tsv")
+        if os.path.isfile(_dp):
+            for _ln in open(_dp, encoding="utf-8"):
+                _c = _ln.split("\t")
+                if _c and _c[0].strip() and _c[0].strip() != "id":
+                    _described.add(_c[0].strip())
+        print("DEFECTS total=%d closed=%d verified=%d description_only=%d nothing=%d described_in_file=%d open=%d OPEN=%d HOLD=%d FAIL=%d N/A=%d accepted=%d" % (
+            len(live), len(_cl), len(_ver), len(_desc), len(_none),
+            len([r for r in live if r["id"] in _described]),
             len([r for r in live if (r.get("status") or "").strip() == "open"]),
             len([r for r in live if (r.get("status") or "").strip() == "OPEN"]),
             len([r for r in live if st_(r) == "HOLD"]),

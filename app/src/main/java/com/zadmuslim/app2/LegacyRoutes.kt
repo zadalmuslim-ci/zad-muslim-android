@@ -24,7 +24,13 @@ object LegacyRoutes {
         "adhkar" to "azkar", "ibadah" to "azkar", "adhkarCat" to "azkar", "duaIndex" to "duaJami",
         "duas14" to "duaJami", "hisn106" to "hisn", "b8Sit" to "azkar", "b8Cat" to "azkar",
         "calendar" to "calendars", "holidays" to "calendars", "hday" to "hijri",
-        "changeLog" to "changelog", "sirpop139Item" to "sirpop139", "siyarQisas" to "sirpop139"
+        "changeLog" to "changelog", "sirpop139Item" to "sirpop139", "siyarQisas" to "sirpop139",
+        // 2026-12-13 (عيب مقيس): تلات معرّفات في GEN_ENTRIES كانوا ميتين — مفيش نص لقطة ولا مسار،
+        // فمش بيتعرضوا خالص. الميزة نفسها موجودة ومعاها تست تحت معرّف تاني، فالوصلة بتودّي عليها
+        // بدل ما نبني شاشة تانية بنفس المحتوى (صفر تكرار).
+        "honorBoard" to "honor",          // اللوحة الشرفية: ScreenDef("honor") + DeedsHonorsTest
+        "monthChallenge" to "challenge",  // تحدّي الشهر: ScreenDef("challenge") + MonthChallengeTest
+        "asmaOrder" to "asma"             // ترتيب الأسماء: SpecRegistry "asma" + AsmaSortTest
     )
 }
 

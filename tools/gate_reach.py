@@ -145,6 +145,23 @@ def scan(root):
             test_text += strip_comments(open(tp, encoding='utf-8', errors='replace').read())
         except OSError:
             pass
+    # 2026-12-13 (محقق مستقل): النداء من جوّه `fun main(` (CLI) ما كانش بيتفرّق عن نداء من التطبيق،
+    # فنقل تعريف «خامل» جوّه كلاس + نداء من CLI كان بيخبّيه. هنا بنستثني سطور جسم `main(` من البحث
+    # عن المستهلك: الـCLI نقطة دخول، مش مستهلك للتطبيق.
+    main_spans = {}
+    for p, t in texts.items():
+        lines = t.split('\n')
+        for i, ln in enumerate(lines):
+            if re.match(r'^\s*(?:private\s+|internal\s+)?fun\s+main\s*\(', ln):
+                depth = 0
+                started = False
+                for j in range(i, len(lines)):
+                    depth += lines[j].count('{') - lines[j].count('}')
+                    if '{' in lines[j]:
+                        started = True
+                    if started and depth <= 0:
+                        main_spans.setdefault(p, []).append((i, j))
+                        break
     dead, declared, exempt = [], 0, 0
     for p in files:
         for name, kind, line, priv, jvm in declarations(p, texts[p]):
@@ -157,8 +174,13 @@ def scan(root):
             declared += 1
             # المستهلك = أي إشارة للاسم غير سطر تعريفه، في ملفه أو في ملف تاني. دالة بتستخدمها نفس
             # الملف اللي فيه تعريفها حيّة، ومش «خاملة» لمجرد إنها مقصورة على الملف.
-            own = len(re.findall(r'\b%s\b' % re.escape(name), texts[p])) - 1
-            other = sum(len(re.findall(r'\b%s\b' % re.escape(name), texts[q])) for q in index.get(name, set()) - {p})
+            def _refs(rel, txt):
+                n = len(re.findall(r'\b%s\b' % re.escape(name), txt))
+                for (a, b) in main_spans.get(rel, []):
+                    n -= len(re.findall(r'\b%s\b' % re.escape(name), '\n'.join(txt.split('\n')[a:b + 1])))
+                return n
+            own = _refs(p, texts[p]) - 1
+            other = sum(_refs(q, texts[q]) for q in index.get(name, set()) - {p})
             if own + other <= 0:
                 in_test = len(re.findall(r'\b%s\b' % re.escape(name), test_text))
                 # 2026-12-12 (قرار main): «main=0» لوحدها مش حكم. التعريف اللي له مستهلك في
