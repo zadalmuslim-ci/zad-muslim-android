@@ -132,10 +132,15 @@ object RulerCal {
         return v
     }
 
-    fun set(ctx: android.content.Context, v: Float) {
+    fun set(ctx: android.content.Context, v: Float): Boolean {
         val c = Ruler.clampCalibration(v)
+        // 2026-12-13: المعايرة كانت بتتحفظ في الذاكرة قبل القرص، والنتيجة بتترمي.
+        if (!Guard.safe("rulercal-write", false) { CryptoStore.writeNow(KEY, c.toString().toByteArray()) }) {
+            WriteFaults.fail("ruler-cal")
+            return false
+        }
         cached = c
-        Guard.safe("rulercal-write", Unit) { CryptoStore.writeNow(KEY, c.toString().toByteArray()) }
+        return true
     }
 
     fun nudge(ctx: android.content.Context, delta: Float) = set(ctx, load(ctx) + delta)

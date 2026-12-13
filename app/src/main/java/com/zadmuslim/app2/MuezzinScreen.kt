@@ -179,7 +179,13 @@ object Muezzins {
         return ORIGINAL_ID
     }
 
-    fun choose(ctx: Context, id: String) { if (SafeMode.on) return; CryptoStore.writeAsync("muezzin", id.toByteArray()) }
+    fun choose(ctx: Context, id: String): Boolean {
+        // 2026-12-13: اختيار المؤذن — نتيجة الحفظ كانت بتتبلع في سطر واحد.
+        if (SafeMode.on) return false
+        if (CryptoStore.write("muezzin", id.toByteArray())) return true
+        WriteFaults.fail("muezzin")
+        return false
+    }
 
     /**
      * عيّنة من res/raw (أو الأصل من assets للصوت الأصلي). المطلوب أولًا، وبعده أول صوت سليم، وبعده الأصل:

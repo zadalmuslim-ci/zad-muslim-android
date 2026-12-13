@@ -72,7 +72,7 @@ object DriftGuard {
             }
             return Pair(es.takeLast(MAX_ENTRIES), as_)
         }
-        private fun save(es: List<Entry>, as_: List<Adjustment>) {
+        private fun save(es: List<Entry>, as_: List<Adjustment>): Boolean {
             try {
                 val sb = StringBuilder()
                 for (e in es.takeLast(MAX_ENTRIES)) sb.append("D|").append(e.scheduled).append('|').append(e.actual).append('\n')
@@ -80,7 +80,8 @@ object DriftGuard {
                 // (one line per fire would be ~1825 lines a year).
                 for (a in as_.takeLast(MAX_ADJUSTMENTS)) sb.append("A|").append(a.at).append('|').append(a.compMillis).append('|').append(a.reason).append('\n')
                 AtomicIo.writeText(file, sb.toString())
-            } catch (e: Throwable) { ErrLog.log("ERR", "save " + e.javaClass.simpleName); throw e }
+                return true
+            } catch (e: Throwable) { ErrLog.log("ERR", "save " + e.javaClass.simpleName); WriteFaults.fail("drift"); return false }
 
         }
         /** Record one fired alert and re-analyze. The adjustment, if any, is logged with its reason. */

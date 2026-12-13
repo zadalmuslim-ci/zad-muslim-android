@@ -498,7 +498,10 @@ object DataStore {
         }
         if (SchemaGuard.validate(name, t)) return t
         ErrLog.log("SCHEMA", "$name does not match its schema, restoring"); val o = SafeRead.text((assetOpen(name) ?: error("assets unavailable for $name")).bufferedReader())
-        if (!SchemaGuard.validate(name, o)) error("original of $name does not match its schema"); Guard.safe("schema-write", Unit) { AtomicIo.writeText(File(dir, name), o) }; return o
+        if (!SchemaGuard.validate(name, o)) error("original of $name does not match its schema")
+        // 2026-12-13: الكتابة دي هي الإصلاح نفسه — لو فشلت، الملف التالف بيرجع في الفتح الجاي بلا أثر.
+        if (!Guard.safe("schema-write", false) { AtomicIo.writeText(File(dir, name), o); true }) WriteFaults.fail("schema-restore:" + name)
+        return o
     }
     /** read() that returns null instead of throwing, so one damaged file cannot take the whole load down.
      *  The reason is logged here and the caller counts the failure (V80). */

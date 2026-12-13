@@ -41,12 +41,17 @@ object BootCounter {
         null
     }
 
-    private fun put(n: Int) {
-        val d = dir ?: return
+    private fun put(n: Int): Boolean {
+        val d = dir ?: return false
         val v = n.coerceIn(0, MAX_VALUE).toString()
+        // 2026-12-13: النتيجة كانت بتتبلع — عداد الإقلاع كان ممكن يفضل صفر بلا ما حد يعرف.
+        // AtomicIo مش بيمر على `CryptoStore.commit`، فالفشل هنا مش بيتعدّ في مكان تاني.
+        var ok = false
         for (name in arrayOf(NAME, BAK)) {
-            Guard.safe("boot-count-write", Unit) { AtomicIo.writeText(File(d, name), v) }
+            if (Guard.safe("boot-count-write", false) { AtomicIo.writeText(File(d, name), v); true }) ok = true
         }
+        if (!ok) WriteFaults.fail("boot-count")
+        return ok
     }
 
     /**

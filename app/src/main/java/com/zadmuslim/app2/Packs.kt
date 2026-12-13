@@ -296,8 +296,12 @@ object Packs {
             }
             if (KeyHolder.persistent) {
                 // 2026-12-11 (بوابة AtomicIoTest): عبر AtomicIo، مش كتابة مباشرة — الختم بيتكتب مرة واحدة وهيتقرى كل إقلاع.
-                Guard.safe("corpus-stamp-upgrade", Unit) { AtomicIo.writeText(stamp, CorpusStamp.seal(sha, f.length(), KeyHolder.keys::hmac)) }
-                ErrLog.log("PACKS", "legacy corpus stamp upgraded after a full-file hash match")
+                // 2026-12-13: الختم لو ما اتكتبش، الترقية هتتعاد كل إقلاع بلا أثر — الفشل بيتعدّ.
+                val upgraded = Guard.safe("corpus-stamp-upgrade", false) {
+                    AtomicIo.writeText(stamp, CorpusStamp.seal(sha, f.length(), KeyHolder.keys::hmac)); true
+                }
+                if (!upgraded) WriteFaults.fail("corpus-stamp")
+                else ErrLog.log("PACKS", "legacy corpus stamp upgraded after a full-file hash match")
             }
             return null
         }

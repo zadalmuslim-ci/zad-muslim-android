@@ -39,8 +39,11 @@ object BookResume {
      * الوحيد. **مش executor رابع**: `LibTabs` و`Store` و`CryptoStore` كل واحد فيهم عامل executor
      * خاص بيه، وأربعة خيوط بتكتب نفس المخزن في نفس اللحظة سباق حقيقي — الواحد المشترك هو الصح.
      */
-    fun write(p: Pos) {
-        CryptoStore.writeAsync(KEY, encode(p).toByteArray(Charsets.UTF_8))
+    fun write(p: Pos): Boolean {
+        // 2026-12-13: آخر موضع قراءة — لو ما اتحفظش، المستخدم بيرجع لأول صفحة بلا سبب مفهوم.
+        if (CryptoStore.write(KEY, encode(p).toByteArray(Charsets.UTF_8))) return true
+        WriteFaults.fail("book-resume")
+        return false
     }
 }
 

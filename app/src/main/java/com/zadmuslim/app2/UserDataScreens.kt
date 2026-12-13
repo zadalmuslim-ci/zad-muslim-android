@@ -75,9 +75,19 @@ private fun RecordsScreen(spec: UDSpec) {
         )
         // 2026-12-13 (توصيل): القيد بياخد تاريخه وقت الإضافة. قبل كده كان `0L` دايمًا، فأي قراءة
         // «النهاردة» أو «سلسلة أيام» كانت مستحيلة — البيانات كانت بتتخزن بلا زمن.
+        // 2026-12-13 (عيب واجهة مقيس): دوسة على «أضف» والخانة فاضية كانت بتصمت — مفيش رسالة
+        // ومفيش سبب مفهوم. الزر بقى معطّل والخانة فاضية، وفيه سطر بيقول المطلوب.
+        val canAdd = text.isNotBlank()
         ZadTextButton({
-            if (text.isNotBlank() && save(UDRow(text, "", UserDataDigest.todayEpochDay()))) text = ""
-        }, Modifier.testTag("ud_add_${spec.id}")) { Text("أضف") }
+            if (save(UDRow(text, "", UserDataDigest.todayEpochDay()))) text = ""
+        }, Modifier.testTag("ud_add_${spec.id}"), enabled = canAdd) { Text("أضف") }
+        if (!canAdd) {
+            Text(
+                "اكتب حاجة الأول — «أضف» بيتفتح لما تكتب.",
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.testTag("ud_hint_${spec.id}"),
+            )
+        }
         val p = pending
         if (p != null) {
             ZadTextButton({ if (save(p)) text = "" }, Modifier.testTag("ud_retry_${spec.id}")) { Text(SaveNote.RETRY) }

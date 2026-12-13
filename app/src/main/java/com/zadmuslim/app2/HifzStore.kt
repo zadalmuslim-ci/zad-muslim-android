@@ -81,13 +81,23 @@ object HifzStore {
         }
         val m = HifzLegacy.migrate(legacy, items, today())
         if (m.adopted > 0) {
-            Guard.safe("hifz-migrate-write", Unit) {
-                CryptoStore.writeAsync(KEY_DECK, HifzCodec.encode(m.items).toByteArray(Charsets.UTF_8))
+            // 2026-12-13: نتيجة الترحيل ما بتتبلعش — لو الحفظ فشل، الترحيل بيتكرر في الفتح الجاي
+            // (وهو idempotent) والفشل بيتعدّ في WriteFaults بدل ما يختفي.
+            if (!Guard.safe("hifz-migrate-write", false) {
+                    CryptoStore.writeNow(KEY_DECK, HifzCodec.encode(m.items).toByteArray(Charsets.UTF_8))
+                }) WriteFaults.fail("hifz-migrate")
+        }
+        for (id in ids) {
+            if (!Guard.safe("hifz-legacy-clear", false) { CryptoStore.writeNow(HifzLegacy.key(id), ByteArray(0)) }) {
+                WriteFaults.fail("hifz-legacy-clear")
             }
         }
-        for (id in ids) Guard.safe("hifz-legacy-clear", Unit) { CryptoStore.writeNow(HifzLegacy.key(id), ByteArray(0)) }
-        Guard.safe("hifz-legacy-index-clear", Unit) { CryptoStore.writeNow(HifzLegacy.INDEX_KEY, ByteArray(0)) }
-        Guard.safe("hifz-migrated-mark", Unit) { CryptoStore.writeNow(HifzLegacy.MIGRATED_KEY, byteArrayOf(49)) }
+        if (!Guard.safe("hifz-legacy-index-clear", false) { CryptoStore.writeNow(HifzLegacy.INDEX_KEY, ByteArray(0)) }) {
+            WriteFaults.fail("hifz-legacy-index")
+        }
+        if (!Guard.safe("hifz-migrated-mark", false) { CryptoStore.writeNow(HifzLegacy.MIGRATED_KEY, byteArrayOf(49)) }) {
+            WriteFaults.fail("hifz-migrated-mark")
+        }
         ErrLog.log("HIFZ", "legacy review table migrated: adopted=" + m.adopted + " rejected=" + m.rejected + " of " + legacy.size)
         return m.items
     }
@@ -120,11 +130,14 @@ object HifzStore {
         return d.items
     }
 
-    fun saveDeck(items: List<Hifz.Item>) {
-        deckCache = items
-        Guard.safe("hifz-write", Unit) {
-            CryptoStore.writeAsync(KEY_DECK, HifzCodec.encode(items).toByteArray(Charsets.UTF_8))
+    fun saveDeck(items: List<Hifz.Item>): Boolean {
+        // 2026-12-13: الكاش كان بيتحدث قبل الكتابة، والنتيجة بتترمي في الحارس.
+        val ok = Guard.safe("hifz-write", false) {
+            CryptoStore.write(KEY_DECK, HifzCodec.encode(items).toByteArray(Charsets.UTF_8))
         }
+        if (!ok) { WriteFaults.fail("hifz-deck"); return false }
+        deckCache = items
+        return true
     }
 
     /** خطة الختمة المحفوظة، أو null لو مفيش خطة (أو القيمة تالفة). */
@@ -168,14 +181,16 @@ object HifzStore {
     }
 
     /** حفظ الخطة، أو مسحها بـnull (المخزن مفيهوش حذف: القيمة الفاضية = مفيش خطة). */
-    fun savePlan(plan: Khatma.Plan?) {
-        planCache = plan
-        planLoaded = true
+    fun savePlan(plan: Khatma.Plan?): Boolean {
         val text = if (plan == null) "" else
             PLAN_HEADER + "\n" + plan.targetDay + "\t" + plan.nextPage + "\t" + plan.maxDailyPages + "\n"
-        Guard.safe("khatma-write", Unit) {
-            CryptoStore.writeAsync(KEY_PLAN, text.toByteArray(Charsets.UTF_8))
+        val ok = Guard.safe("khatma-write", false) {
+            CryptoStore.write(KEY_PLAN, text.toByteArray(Charsets.UTF_8))
         }
+        if (!ok) { WriteFaults.fail("khatma-plan"); return false }
+        planCache = plan
+        planLoaded = true
+        return true
     }
 
     // ───── إضافات ٢٠٢٦-١٢-١١: نصوص جاهزة للشاشة من نفس المحرّك ─────

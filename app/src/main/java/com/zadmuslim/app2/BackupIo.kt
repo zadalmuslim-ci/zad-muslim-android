@@ -136,36 +136,36 @@ object BackupIo {
             if (!Guard.safe("bak-apply-reading", false) { Store.persistNow() }) refused++
         }
 
-        if (merged.hifz != local.hifz) Guard.safe("bak-apply-hifz", Unit) { HifzStore.saveDeck(merged.hifz) }
-        if (merged.khatma != local.khatma) Guard.safe("bak-apply-khatma", Unit) { HifzStore.savePlan(merged.khatma) }
+        if (merged.hifz != local.hifz) if (!Guard.safe("bak-apply-hifz", false) { HifzStore.saveDeck(merged.hifz) }) refused++
+        if (merged.khatma != local.khatma) if (!Guard.safe("bak-apply-khatma", false) { HifzStore.savePlan(merged.khatma) }) refused++
 
         val mp = merged.prayer
         if (c != null && mp != null && mp != local.prayer) {
-            Guard.safe("bak-apply-prayer", Unit) { PrayerSettings.save(c, mp.toS()) }
+            if (!Guard.safe("bak-apply-prayer", false) { PrayerSettings.save(c, mp.toS()) }) refused++
         }
 
         val ms = merged.settings
         val ls = local.settings
         if (ms.theme != ls.theme && Themes22.Chosen.isPaintable(ms.theme)) {
-            Guard.safe("bak-apply-theme", Unit) { Themes22.Chosen.select(ms.theme) }
+            if (!Guard.safe("bak-apply-theme", false) { Themes22.Chosen.select(ms.theme) }) refused++
         }
         if (ms.viewMode != ls.viewMode) {
             if (!Guard.safe("bak-apply-view", false) { DisplayModes.write(DisplayModes.byId(ms.viewMode)) }) refused++
         }
         if (c != null && ms.appIcon != ls.appIcon) {
-            Guard.safe("bak-apply-icon", Unit) { AppIcons.select(c, ms.appIcon.toIntOrNull() ?: AppIcons.DEFAULT) }
+            if (!Guard.safe("bak-apply-icon", false) { AppIcons.select(c, ms.appIcon.toIntOrNull() ?: AppIcons.DEFAULT) }) refused++
         }
-        if (ms.uiDir != ls.uiDir) Guard.safe("bak-apply-dir", Unit) { ZadIdentity.select(ms.uiDir) }
+        if (ms.uiDir != ls.uiDir) if (!Guard.safe("bak-apply-dir", false) { ZadIdentity.select(ms.uiDir) }) refused++
         if (c != null && ms.muezzin != ls.muezzin) {
-            Guard.safe("bak-apply-muezzin", Unit) { Muezzins.choose(c, ms.muezzin) }
+            if (!Guard.safe("bak-apply-muezzin", false) { Muezzins.choose(c, ms.muezzin) }) refused++
         }
-        if (c != null && ms.clockMin != ls.clockMin) Guard.safe("bak-apply-clock", Unit) { AppClock.save(c, ms.clockMin) }
-        if (ms.liTab != ls.liTab) Guard.safe("bak-apply-libtab", Unit) { LibTabs.write(ms.liTab.toIntOrNull() ?: 0) }
+        if (c != null && ms.clockMin != ls.clockMin) if (!Guard.safe("bak-apply-clock", false) { AppClock.save(c, ms.clockMin) }) refused++
+        if (ms.liTab != ls.liTab) if (!Guard.safe("bak-apply-libtab", false) { LibTabs.write(ms.liTab.toIntOrNull() ?: 0) }) refused++
         if (c != null && ms.hijriOffset != ls.hijriOffset) {
-            Guard.safe("bak-apply-hijri", Unit) { CalSettings.save(c, ms.hijriOffset) }
+            if (!Guard.safe("bak-apply-hijri", false) { CalSettings.save(c, ms.hijriOffset) }) refused++
         }
         if (c != null && ms.gregOffset != ls.gregOffset) {
-            Guard.safe("bak-apply-greg", Unit) { CalSettings.saveGregorian(c, ms.gregOffset) }
+            if (!Guard.safe("bak-apply-greg", false) { CalSettings.saveGregorian(c, ms.gregOffset) }) refused++
         }
 
         for ((name, value) in merged.notes) {
@@ -182,7 +182,7 @@ object BackupIo {
             if (local.readers[name] == value) continue
             if (!readerNameOk(name)) { ErrLog.log("BAK", "reader key refused: " + LogRedact.clean(name).take(80)); refused++; continue }
             // إعدادات القارئ بتتكتب على نفس المفتاح؛ النسخة اللي في ذاكرة العملية بتتحدّث مع أول إعادة فتح.
-            Guard.safe("bak-apply-reader", Unit) { applyReader(name, value) }
+            if (!Guard.safe("bak-apply-reader", false) { applyReader(name, value) }) refused++
         }
         for ((name, value) in merged.userdata) {
             if (local.userdata[name] == value) continue
@@ -249,9 +249,11 @@ object BackupIo {
     }
 
     /** كتابة إعداد قارئ واحد (rf · rn · rb_* · rp_*). العائلة معلنة في BackupSchema.DYNAMIC_WRITE_SITES. */
-    private fun applyReader(name: String, value: String) {
-        if (!readerNameOk(name)) { ErrLog.log("BAK", "reader key refused: " + LogRedact.clean(name).take(80)); return }
-        CryptoStore.writeAsync(name, value.toByteArray(Charsets.UTF_8))
+    private fun applyReader(name: String, value: String): Boolean {
+        if (!readerNameOk(name)) { ErrLog.log("BAK", "reader key refused: " + LogRedact.clean(name).take(80)); return false }
+        if (CryptoStore.write(name, value.toByteArray(Charsets.UTF_8))) return true
+        WriteFaults.fail("bak-reader-" + LogRedact.clean(name).take(40))
+        return false
     }
 
     private fun isReaderKey(name: String): Boolean =

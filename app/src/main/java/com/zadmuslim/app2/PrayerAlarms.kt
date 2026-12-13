@@ -460,7 +460,13 @@ object PrayerSettings {
      *  تغيير طريقة حساب مرئى للمستخدم — والأسوأ إن المنبّهات بتتسلّح بالحالة الجديدة، فلو العملية اتقتلت
      *  قبل الفلاش يفضل المنبّه شغّال على إعداد قديم. `writeNow` بترجع بعد ما البايتات تتفلش. */
     // WRITE-NOW-CAP: 256
-    fun save(context: Context, s: S) { current = s; loaded = true; CryptoStore.writeNow("prayer", encode(s).toByteArray()) }
+    fun save(context: Context, s: S): Boolean {
+        // 2026-12-13: `writeNow` بترجّع Boolean وكانت بتترمي، والحالة بتتحدث قبل القرص — يعني الشاشة
+        // بتعرض مواقيت محفوظة وهي مش محفوظة.
+        if (!CryptoStore.writeNow("prayer", encode(s).toByteArray())) { WriteFaults.fail("prayer-settings"); return false }
+        current = s; loaded = true
+        return true
+    }
 
     /** للاختبارات: يُعيد الحالة إلى «لم تُقرأ بعد». */
     fun forget() { current = DEFAULT; loaded = false; damaged = false }

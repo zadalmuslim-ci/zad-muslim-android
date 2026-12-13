@@ -22,18 +22,20 @@ object DeedsStore {
 
     @Volatile private var migrated = false
 
-    fun migrate(ctx: Context) {
-        if (migrated) return
+    fun migrate(ctx: Context): Boolean {
+        if (migrated) return true
         migrated = true
-        if (!CryptoStore.ready) { migrated = false; return }   // لسه مش جاهز: جرّب تاني في النداء الجاي
+        if (!CryptoStore.ready) { migrated = false; return false }   // لسه مش جاهز: جرّب تاني في النداء الجاي
         val p = ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val plan = DeedsMigration.plan(CryptoStore.read(ENC)?.let { String(it) }, p.getString(KEY, null))
         if (plan.write != null) {
             // بنمسح القديم **بس** لو الكتابة المشفّرة نجحت — وإلا النص يفضل مكانه لحد ما تنجح.
             if (CryptoStore.writeWait(ENC, plan.write.toByteArray(Charsets.UTF_8))) p.edit().remove(KEY).apply()
+            else { WriteFaults.fail("deeds-migrate"); return false }
         } else if (plan.clearPrefs) {
             p.edit().remove(KEY).apply()
         }
+        return true
     }
 
     /** بيرجّع سجل فاضي لو مفيش حاجة متخزّنة أو النص بايظ — مش بيرمي استثناء. */

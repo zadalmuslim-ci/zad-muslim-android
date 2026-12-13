@@ -73,9 +73,11 @@ object SafeMode {
      */
     val bootLoop: Boolean get() = reasons.any { it.startsWith("BOOT_LOOP") }
 
-    private fun persist() {
-        val f = file ?: return
-        Guard.safe("safemode-write", Unit) { AtomicIo.writeText(f, SafeState.encode(reasons)) }
+    private fun persist(): Boolean {
+        val f = file ?: return false
+        if (Guard.safe("safemode-write", false) { AtomicIo.writeText(f, SafeState.encode(reasons)); true }) return true
+        WriteFaults.fail("safemode")
+        return false
     }
 
     private fun wipe() {
@@ -522,16 +524,22 @@ object CryptoStore {
         return n
     }
 
-    private fun ledgerSave() {
-        if (SafeMode.on || KeyHolder.readOnly) return
+    private fun ledgerSave(): Boolean {
+        if (SafeMode.on || KeyHolder.readOnly) return false
         val body = seqs.entries.sortedBy { it.key }.joinToString("\n") { it.key + "|" + it.value }
         // المختوم الأول: مفتاح في الذاكرة ما بيختمش ملف على القرص (نفس قاعدة `keys.enc`).
-        if (KeyHolder.persistent) Guard.safe("seq-save", Unit) {
-            AtomicIo.write(ledgerFile(), KeyHolder.keys.encrypt(body.toByteArray(Charsets.UTF_8), LEDGER_AAD))
+        // 2026-12-13: السجل ده بيحمي من إعادة التشغيل (replay). لو الحفظ فشل بلا أثر، الحماية بتضعف
+        // في السكوت — فالفشل بيتعدّ في WriteFaults ويظهر في تقرير الفحص.
+        var ok = true
+        if (KeyHolder.persistent) {
+            if (!Guard.safe("seq-save", false) {
+                    AtomicIo.write(ledgerFile(), KeyHolder.keys.encrypt(body.toByteArray(Charsets.UTF_8), LEDGER_AAD)); true
+                }) { WriteFaults.fail("seq-ledger"); ok = false }
         }
-        Guard.safe("seq-save-legacy", Unit) {
-            AtomicIo.writeText(legacyLedgerFile(), KeyHolder.keys.hmac(body.toByteArray()).joinToString("") { "%02x".format(it) } + "\n" + body)
-        }
+        if (!Guard.safe("seq-save-legacy", false) {
+                AtomicIo.writeText(legacyLedgerFile(), KeyHolder.keys.hmac(body.toByteArray()).joinToString("") { "%02x".format(it) } + "\n" + body); true
+            }) { WriteFaults.fail("seq-ledger-legacy"); ok = false }
+        return ok
     }
 
     /* 2026-12-11 (red team، عيب عالي): `nextSeq` كان بيفلّش اللوحة على القرص **قبل** ما البلوب يتكتب. قتل
@@ -731,7 +739,17 @@ object CryptoStore {
 object HmacManifest {
     class Entry(val size: Long, val mtime: Long, val sha: String)
     private fun body(m: Map<String, Entry>) = m.entries.sortedBy { it.key }.joinToString("\n") { "${it.key}|${it.value.size}|${it.value.mtime}|${it.value.sha}" }
-    fun save(f: File, m: Map<String, Entry>) { if (SafeMode.on || KeyHolder.readOnly) return; val b = body(m); AtomicIo.writeText(f, KeyHolder.keys.hmac(b.toByteArray()).joinToString("") { "%02x".format(it) } + "\n" + b) }
+    fun save(f: File, m: Map<String, Entry>): Boolean {
+        // 2026-12-13: بصمة الملفات (HMAC) — لو ما اتكتبتش، التطبيق بيعيد حساب كل حاجة بلا ما يقول؛
+        // والنتيجة كانت بتتبلع في سطر واحد.
+        if (SafeMode.on || KeyHolder.readOnly) return false
+        val b = body(m)
+        val ok = Guard.safe("manifest-write", false) {
+            AtomicIo.writeText(f, KeyHolder.keys.hmac(b.toByteArray()).joinToString("") { "%02x".format(it) } + "\n" + b); true
+        }
+        if (!ok) WriteFaults.fail("manifest")
+        return ok
+    }
     /** Empty map when the file is missing, forged or damaged (everything is then re-hashed). */
     fun load(f: File): Map<String, Entry> = Guard.safe("sums-load", emptyMap()) {
         if (!f.isFile) return@safe emptyMap<String, Entry>()
@@ -904,8 +922,15 @@ object KeyRing {
             ErrLog.log("KEYRING", "keys.enc not written: " + why)
             Snapshot.withMutableSnapshot { state = "first run, " + ok + " packs, nothing written (" + KeyHolder.keys.kind + " key)" }
         } else {
-            Guard.safe("keys-enc", Unit) { AtomicIo.write(f, KeyHolder.keys.encrypt(KeyGen.compose(KeyGen.CURRENT, String(body, Charsets.UTF_8)).toByteArray(Charsets.UTF_8), "keys.enc")) }
-            Snapshot.withMutableSnapshot { state = "first run, " + ok + " packs re-wrapped by the device key" }
+            // 2026-12-13: لو keys.enc ما اتكتبش، المفاتيح هتتولد من جديد في الإقلاع الجاي والمحتوى
+            // المشفّر بيهم يبقى غير قابل للفتح. الفشل بيتعدّ ويظهر، مش يتبلع.
+            val wrapped = Guard.safe("keys-enc", false) {
+                AtomicIo.write(f, KeyHolder.keys.encrypt(KeyGen.compose(KeyGen.CURRENT, String(body, Charsets.UTF_8)).toByteArray(Charsets.UTF_8), "keys.enc")); true
+            }
+            if (!wrapped) WriteFaults.fail("keys-enc")
+            Snapshot.withMutableSnapshot {
+                state = "first run, " + ok + " packs re-wrapped by the device key" + (if (wrapped) "" else " — keys.enc NOT written")
+            }
         }
         java.util.Arrays.fill(body, 0)
         ok > 0
