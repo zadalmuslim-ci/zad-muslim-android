@@ -7,7 +7,7 @@ Every rule comes from a real pair: `tools/spell_pairs.json` (fix / review) plus 
 correct form depends on the context. Quran spans and Quran words are skipped entirely — an error inside an
 ayah is recorded, never changed.
 """
-import lzma, re, json, os, sys, glob, collections, time
+import lzma, re, json, os, sys, glob, collections, time, hashlib
 
 TREE = os.environ.get('ZAD_TREE', '.')
 sys.path.insert(0, os.path.join(TREE, 'tools/spelling'))
@@ -17,7 +17,10 @@ import quran_literal as QL
 SRC = os.path.join(TREE, 'app/src/main/assets/vol/data/oi_lz')
 PAIRS = os.path.join(TREE, 'tools/spell_pairs.json')
 LOG = os.path.join(TREE, 'spelling_log.csv')
-STATE = '/downloads/zad_spell/rule_state.json'
+# State is per tree. A shared state file made a rerun on another tree skip every book and
+# report "0 corrections" - silence that looks like success. The suffix is the tree path hash.
+STATE = os.environ.get('ZAD_STATE') or ('/downloads/zad_spell/rule_state_%s.json'
+                                        % hashlib.sha1(os.path.abspath(TREE).encode()).hexdigest()[:12])
 APPLIED = '/downloads/zad_spell/rule_applied.tsv'
 CAND = '/downloads/zad_spell/rule_candidates.tsv'
 LZ = [{'id': lzma.FILTER_LZMA1, 'dict_size': 2 << 20, 'lc': 2, 'lp': 0, 'pb': 0}]
@@ -52,6 +55,11 @@ def load_rules():
 def main():
     budget = float(os.environ.get('BUDGET', '50'))
     apply_ = '--apply' in sys.argv
+    # A missing input is MISSING, not a crash and not a clean run.
+    for need in (PAIRS, SRC):
+        if not os.path.exists(need):
+            print('MISSING — %s does not exist; nothing was audited' % need)
+            return 2
     fix, review, ev = load_rules()
     global FIXPAT
     FIXPAT = re.compile(r'(?<![' + AR + '])(?:' + '|'.join(sorted((re.escape(w) for w in fix), key=len, reverse=True)) + r')(?![' + AR + '])')
@@ -69,6 +77,7 @@ def main():
     t_end = time.time() + budget
     edits = books = 0
     stats = collections.Counter()
+    audited = skipped = 0
     fapp = open(APPLIED, 'a', encoding='utf-8')
     fcand = open(CAND, 'a', encoding='utf-8')
     if not done:
@@ -86,6 +95,7 @@ def main():
             continue
         if QG.is_sharh_book(b) and os.environ.get('ALLOW_SHARH') != '1':
             stats['sharh_book_skipped'] += 1
+            skipped += 1
             done.add(b)
             continue
         raw = lzma.decompress(open(f, 'rb').read()).decode('utf-8', 'replace')
@@ -103,8 +113,10 @@ def main():
         _allbody = '\n'.join(r[1] for r in rows if len(r) > 1 and isinstance(r[1], str))
         if rows_have_brace(rows):
             stats['file_has_brace'] += 1
+            skipped += 1
             done.add(b)
             continue
+        audited += 1
         before_all = json.dumps(rows, ensure_ascii=False)
         _counts = {}
 
@@ -175,8 +187,14 @@ def main():
           % ('APPLY' if apply_ else 'DRY', len(done), len(files), stats['applied'], stats['candidate'],
              stats['quran_skipped'], stats['paragraph_protected'], stats['sharh_book_skipped']))
     print('edits skipped as the book own orthography:', stats['own_orthography_skipped'])
+    # 'skipped' is not 'done'. A run that audited nothing is MISSING, never a clean pass.
+    print('audited=%d skipped=%d total=%d' % (audited, skipped, audited + skipped))
+    if audited == 0:
+        print('MISSING — no book was audited; zero findings here is not a clean result')
+        return 2
+    return 0
     print('files skipped for a file-level brace:', stats['file_has_brace'])
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main() or 0)
