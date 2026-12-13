@@ -131,6 +131,12 @@ object SignatureGuard {
         val signers = info.apkContentsSigners ?: run { ErrLog.log("SIGNATURE", "no apkContentsSigners"); return@safe null }
         certOf(signers.map { it.toByteArray() }) }
 
+    /** هل المنصة سلّمت شهادات فعلًا (موجودة، وممكن تكون مرفوضة)؟ بيفرّق «مفيش قياس» من «رفض». */
+    fun signersPresent(ctx: Context): Boolean = Guard.safe("signers", false) {
+        @Suppress("DEPRECATION") val pi = ctx.packageManager.getPackageInfo(ctx.packageName, android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES)
+        pi.signingInfo?.apkContentsSigners?.isNotEmpty() == true
+    }
+
     /** The decision on a signer set. The rule is [CertPolicy] (no Android, testable on a plain JVM); the log line is here.
      *  Null means "not our build", never "trust it": one signer only, so a second one is refused even when the
      *  first certificate is the right one. */
@@ -179,7 +185,10 @@ object SignatureGuard {
         // 2026-12-12 (مقيس): على مضيف اختبار مفيش signingInfo، فـ`actual` بترجع null. غياب الشهادة **مش دليل
         // تلاعب** — ده «مش متقاس». الشرط على (actualSha == null) و(onJvmHost) معًا: أي جهاز حقيقي بيرجّع null
         // يفضل مرفوض زي ما هو، والفرع ده مش بيتنفّذ على جهاز. صفر تغيير في مسار الإصدار.
-        if (actualSha == null && onJvmHost()) {
+        // 2026-12-14: الشرط زاد `!signersPresent`. `certOf` بترجّع null للغياب **وللرفض** مع بعض، فالفرع ده
+        // كان بيحوّل «شهادة موجودة ومرفوضة» لـ«مش متقاس» ويعدّيها — رفض أمني بيتحوّل لقبول بجملة لوج.
+        // الرفض حكم (بيوصل تحت للسطر اللي بيدخل الوضع الآمن)، والنقص الحقيقي هو إن المنصة ما سلّمتش شهادات.
+        if (actualSha == null && onJvmHost() && !signersPresent(ctx)) {
             notMeasured = true
             ErrLog.log("SIGNATURE", "not measured: no signingInfo on a JVM host (vm=" + (System.getProperty("java.vm.name") ?: "?") + ", fp=" + android.os.Build.FINGERPRINT + ") — neither accepted nor refused")
             return true

@@ -48,8 +48,10 @@ class SignatureNotMeasuredTest {
         assertFalse(SignatureGuard.decide(false, "ab".repeat(32)))
         assertFalse(SignatureGuard.decide(false, null))
         assertTrue("الشهادة الصح مقبولة", SignatureGuard.decide(false, SignatureGuard.EXPECTED_CERT_SHA256))
-        // وفي التشغيل: شهادة موجودة وغالطة على بناء debug بتتسجّل وبتعدّي — بس **مش** بتتحسب «مش متقاس».
-        assertTrue(SignatureGuard.verify(ctx, "ab".repeat(32)))
+        // وفي التشغيل: شهادة موجودة وغالطة بتترفض على أي بناء — **وما بتتحسبش** «مش متقاس».
+        // 2026-12-14: السطر ده كان بيتوقع إن البناء الـdebug بيعدّيها؛ الكود بيقول العكس (قرار المالك
+        // 2026-12-11، و`ALLOW_DEBUG_CERT=false` في build.gradle.kts:460). التست اتظبط على القاعدة المنفّذة.
+        assertFalse(SignatureGuard.verify(ctx, "ab".repeat(32)))
         assertFalse("شهادة موجودة ما ينفعش تتحسب «مش متقاس»", SignatureGuard.notMeasured)
     }
 }
