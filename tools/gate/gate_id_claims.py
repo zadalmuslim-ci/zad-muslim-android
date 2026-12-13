@@ -110,7 +110,7 @@ def _base(root):
     فالبوابة كانت بتطلع BROKEN بـFileNotFoundError بدل ما تقيس."""
     if os.path.isdir(os.path.join(root, GATE_DIR)):
         return root
-    return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    return os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 def check(root):
