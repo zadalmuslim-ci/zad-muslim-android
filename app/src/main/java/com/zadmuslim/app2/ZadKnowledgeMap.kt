@@ -49,7 +49,9 @@ import androidx.compose.ui.text.drawText
  * لو دخلت `SPACE` أو `CARD_PAD` يتغيّر شكل الخريطة. القيم **بالحرف** زي ما كانت: الرقم طلع من
  * سطر النداء لاسم واحد، وصفر بكسل اتغيّر.
  */
-private object MapGeometry {
+// 2026-12-13: كانت private — وZadWorldMap.kt بيستخدمها (٤ مواضع) ⇒ «Cannot access object MapGeometry:
+// it is private in file». الملفين في نفس الحزمة، فـinternal هو الظاهر الصح.
+internal object MapGeometry {
     const val PIN_DP = 4f
     const val HIT_DP = 22f
     const val WORLD_STROKE_DP = 0.8f

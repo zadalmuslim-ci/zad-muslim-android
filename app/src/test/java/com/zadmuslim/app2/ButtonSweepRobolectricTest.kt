@@ -18,7 +18,8 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onAllNodes
+// 2026-12-13: `onAllNodes` **دالة عضو** في `SemanticsNodeInteractionsProvider` مش extension في الحزمة،
+// فالـimport ليها بيفشل بـ«Unresolved reference: onAllNodes» — والنداء `rule.onAllNodes(...)` شغال بدونها.
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performSemanticsAction
 import org.junit.Assert.assertTrue
