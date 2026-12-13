@@ -1811,6 +1811,7 @@ cba157a26f79843d6371324eafc09cb01bbc4f85e1abcf9b41fc0666357510f9  ./app/src/test
 d36d79285ab016194bb5b713c6f9ffefef103b13c1c0fae8041c77f42a4adbb9  ./app/src/test/java/com/zadmuslim/app2/PackPinTest.kt
 df34d9efd3d4ec9314d802148f9844557a3490bb0422053285f5c4c299bd4403  ./app/src/test/java/com/zadmuslim/app2/PackPinsTest.kt
 c02f161d538e1ee88f1cf97e1dd77c04ef93df985621f5ba00fe1f2ed4feb7a0  ./app/src/test/java/com/zadmuslim/app2/PackReasonTest.kt
+7e6b7c0a73f96b879ccd628d486f7313e15bee2c522e41bb5cc81e32149cb41f  ./app/src/test/java/com/zadmuslim/app2/PacksStampStreamClosedTest.kt
 2a98c93f4139a251d4289e410c25dca08bd073e033db81e58fac3f130d9c814c  ./app/src/test/java/com/zadmuslim/app2/PacksTimingProbeTest.kt
 8834e5654c88f951f5aa4a1b97a090057ca812112a3336d0d34f14167b8d5578  ./app/src/test/java/com/zadmuslim/app2/PaperToneTest.kt
 e84cdca8c22224a759571c9b592a78426def9589647465192b9c26272918a341  ./app/src/test/java/com/zadmuslim/app2/ParityHealTest.kt
@@ -2222,6 +2223,7 @@ cdce96d197bd1d1afb4c9e275d09a88e0bc069d5abdcbd4c8a872be26ee7f431  ./corpus/archi
 4a49cd01c498d64c5635c8698de02068ed4f44bb2875dfcaa4ebdd52fe2a9b66  ./corpus/archive/oi_lz/olq13.lzma
 0723d4581b66ab8ff55a646c7cad39e42e9bdf9f8bd3551cdba03182abc72179  ./corpus/archive/oi_lz/olq_idx.lzma
 a94ef302b905ecf62c983635626924325f8a7c021244a4a50173cd26997976b6  ./corpus/archive/oi_lz/olr01.lzma
+d549a8e6620a6ac0cc0b010a854e5bb6bd31a8f6aa2ad0dd78e255d7f20af88c  ./corpus/archive/oi_lz/olr01_pre_c51ad79f_20261213.lzma
 e73fc0d7cee92bc3e38d44620cc8d8e162869deda06b01f43dc1913d48a35bb0  ./corpus/archive/oi_lz/olr02.lzma
 a8154f108f8e4bb4d53add2a506c54e80d378296b5ba6b6bcf68e3cfcbe1a911  ./corpus/archive/oi_lz/olr03.lzma
 c4a7cd1f98f9072b6d970cf72670a6c33150b2e31293f4f83a33304793173988  ./corpus/archive/oi_lz/olr04.lzma
@@ -2280,7 +2282,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-3dcab383f8538d5177b78fbd685da42132f4d043f520d9042c2ef6e968343ec0  ./docs/NUMBERS.md
+e35a861dba448429ff86c3ffc0a1ebf920c3498ff8e4c0a5f738a44437ea206a  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 7bf8778537ddbae46595f7d9c6b855a0daed192fad571b859f0b189f433f6490  ./docs/SEARCH.md
@@ -2379,6 +2381,7 @@ c065971245f9e2ff0ea7ff33b37da014fbec8c73a80bdda4e5f4c1ecf65f76e7  ./tools/MUTAMM
 4bd1ae2faeb1571b4edfacc2cdcf1ffaa91c8d8308f58b9ea79140c320d2d526  ./tools/MeasureRead.kt
 5b6dd7e21c1cca5c661e25c71b98c840b8b2cc92071bf24f0e62489b87c4d275  ./tools/Miss5.kt
 88a649dbd2f8f5ded7c5aaeeb3ff24e3140dd09acb751a3603eda773e92a1348  ./tools/MissWhy.kt
+62129d22d83e51e2f2d3e8efd9cda16254343d5d9e16c20b13ca9f57845ced0f  ./tools/OI_SPLIT_BASELINE.tsv
 d17a92bfaf38f80b8d018567194c543177e97e683599c7dfdf86363e89349b48  ./tools/ONTHISDAY_COVERAGE.tsv
 b7c7195cfcbd98a74072e93a7206211d5d4749cee4d955b97333a95c8b0b4801  ./tools/ORPHANS.tsv
 2d44da7f5df8f098434d2104a7ba0963f6656b1a73479af90d38a9e67ce7e7b6  ./tools/OWNERS.tsv
@@ -2390,6 +2393,7 @@ fb1120fedceb9a06d6a39f58e7c992c2165123770b10d46d4466551224ad5a4b  ./tools/PATH_E
 7dc4b632aba61d2e3c39e6d3c77c9edb90a5b108abaefc739aef951bc41a91ff  ./tools/PROMPT_DIALECT_GUARD.md
 88b147d78128deeb72c5066f82b559bca4fb5452b21b96144824e89f1ece18bf  ./tools/PROPERTIES.tsv
 6e15b865c14d06610ff94b453fb8f06e5a156ba1f32772424908b857a56af6e2  ./tools/QUEUE.tsv
+b440134962894d6a9411256d341b2ee6fcba9a4bdb68d05cbf137059dd934de0  ./tools/QURAN_PINS.tsv
 7d4109616ee8ec79c099f6f55a209af43429236e04f2691d459e9d2361aee336  ./tools/RANKING.md
 10db54e44c6372402c27024862bd7a729ea6e416c61f43546acd2edf7ec21ed5  ./tools/REACH_DYNAMIC.tsv
 73fa81008ea8768c05687b2232f107fb194d6192eecf1cec32d9f884e9bdd0e8  ./tools/READER_FEATURES.tsv
@@ -2430,7 +2434,7 @@ f69f2c52e3df380e2eaafbaf5842c25c02d4e7590afdd1271314466bc9fbea71  ./tools/TOPIC_
 5bf8555dc07bc601b85c595f73f32836b667b7a21138c21736103c03d6bcaf46  ./tools/UI_RUNBOOK.md
 b134b13201add64a14a26f7829e3b0af86a71c012083a038fb9a57730fbcba30  ./tools/WORKFLOWS.tsv
 ed0adf58cadb08094a2937acc22f33985f7e6c62df534ae57547d44b717b771b  ./tools/WORK_NAMES.tsv
-7a4dd0321ed9dec3cce63a81e051b8afe85cd221ac9070b3ad1c8a13b1dac595  ./tools/ZsiSourceParity.kt
+d04654d2db459731ab40f2a986fa96122438d678acd17cb42bbddd97912e2f17  ./tools/ZsiSourceParity.kt
 cb415d2b43af15118af293f2ea00c05111bc59e2b68249413b126f18bdca20fa  ./tools/add_pack_pins.py
 a49d316b351c0a2539ccacd9940d26c4b0090677c3f9f93fd2e9c7113ef618d7  ./tools/add_sira_books.py
 8e0b95e81c7c20fc0ca6bcebcaf5deebf903be346989d5d28bcedfd933ce6161  ./tools/adhan_check.py
@@ -2480,6 +2484,7 @@ c742d5dcb2e67a225786556ced358fb3dd509cb0c0e4259dabbcfbeba974a516  ./tools/book_p
 89b187c45d026f82c90879188544854e721727e63a98cc7aea0703c8fa12b1a0  ./tools/bottom_cta.py
 0484f0d9fdbccbc0456101458a08d811bca8519a2fca185b4cfdff657627f2f9  ./tools/bottom_cta_registry.txt
 9b5fd9d37e698023444e95fa70f3cfbcef41722cb8278ddd0b71456800602cde  ./tools/build_licenses.py
+92edeefb9dfc095c59ecc121098c4dc632421a6dbd3d378bf4bc174845e8809d  ./tools/build_oi_part.py
 a22f94288271940030c9da1aa1aec08d1a6f0df4287e9618f9f7d8ee9b4b947f  ./tools/build_pack.py
 db799ecada4d6cffdb4b1b6fddf901d740b5a4a9dab09f57b901602a84870cf8  ./tools/calendar_ref.json
 6d74dcff38d33e5a37c7d8b93fd67ef5060652698540cb874414e5850ddee364  ./tools/calendar_ref.py
@@ -2612,6 +2617,7 @@ a68695093d3e3cf55a1028d249d33e95c5f99d5975b7b2f4060bc5112559e855  ./tools/gate/g
 8680d3f4d98e8a2f29f262542b66eaf8d5a63afbc1215797c5d9600c92b705f6  ./tools/gate/gate_manifest_selftest.py
 ce9189f1a49d8153970a0d059fdd55909963a46884bdd467676c547732f33205  ./tools/gate/gate_notify_paths.py
 5546e193547dfde3cb7c3d531a59f98c5a52ff9e7a1dee51e7e3aea256975f3e  ./tools/gate/gate_oi_join.py
+328a3b969b1dcff7cd86f1f0c91c572b9050bb833f581aabed95e23aa59d9570  ./tools/gate/gate_oi_split.py
 a64e818673ed897965c9136d7c94d94bd07d359257fac059445641fbf977d171  ./tools/gate/gate_pins_complete.py
 81b74515e6cdbb50c16f9c0b1bfea3503f8cf2180821497c20474f729c3b3501  ./tools/gate/gate_prayer_times.py
 86953dbff0318ccd7f233e36995f16d569190258f8f4d35dca02bd847000670b  ./tools/gate/gate_rtl_keys.py
@@ -2673,6 +2679,7 @@ f179054ed1973f3cadef3a038bf61648eaaf76001a39a11b027a034e27efd87e  ./tools/gate_m
 7a150af8df7606507b41b481b97593ea5f801460e7dd6ce83690148302a4fe90  ./tools/gate_names.py
 4e32b21719eb7181e18d78157025c8cfc4c93fa9e2eb743478c137371a415406  ./tools/gate_names_cover.py
 e32d4b3d69c6c3d37f6a0e3f44642989da8c99c76de6e7e7b359d9b83abe8b56  ./tools/gate_nav_targets.py
+c4989e2254019e29474db0c366b3351c6fccc6af00a66161bfb4fabc02f2ea80  ./tools/gate_nav_targets_v2.py
 927f1740e96a001ec75700ed10e033c24e5be5b96c3085a75db748c4cd800087  ./tools/gate_no_capture_permissions.py
 fd6d20f7115bc6a65f7b8e1347ab144977f45a16ceff27b48510da24581eeb66  ./tools/gate_no_composed_tags.py
 ce50cbd0ad4626646e38331f8ad57d2f311fe111a494767892b0e1fe94388e46  ./tools/gate_no_conflict_markers.py
@@ -2693,6 +2700,7 @@ d3ed6a17c64d085fb0fe2262ae2237ddbec0d98e4929f1713ed05c27a476764a  ./tools/gate_p
 9867868de999fa541fe3b37d7d4aa9b72be9729cdac7558a1186f32001d92233  ./tools/gate_placeholder_titles.py
 658005627d70465c8e5089c5b1b5dc7db2e50deb888eafcb61113385422ea67b  ./tools/gate_provenance.py
 c12b30e63fe85968e84e6af1007e820eaeb3db1058e902ef279fcc900e71d174  ./tools/gate_qask.py
+fdec154f091e4a04fb5171ac67a5baa9ddc770fa85c6ea32729afcd9dd4afc5b  ./tools/gate_quran_untouched.py
 7b16632c472a31c8ec5964cf378844b625fd250ca32b8e31320b3aa8511cff95  ./tools/gate_reach.py
 e536282da3ec8e747c447924455d46a4dfa8309afa46d3b76c887fb5786bf2b2  ./tools/gate_removed.py
 a22f5b9f093eec9dcfa210077761fb94b2e835aa1f246641b5cbde2e0f56120b  ./tools/gate_screen_assets.py
@@ -2711,7 +2719,7 @@ ec180f07dffe972d06de74bdb63c64bfd3dad38de51160a157331ed208bcf805  ./tools/gate_t
 c4459a33c1aeb9b8f46f044f10e137aaf61efbdfcb555c8d00b5291a70f1d89c  ./tools/gate_ud_reach.py
 301cf38b7ab55aeec402e67796043aafed6b07db5403c9e1ec7c126a4342acd6  ./tools/gate_visible_books.py
 a005bcd92848f4955e9b8b89e6bc9fef3703d966db1ed7231a6fda4e9521b496  ./tools/gate_work_paths.py
-f71ffd744b986c1c9778c004b1d84d72657b308a92ccab983bba51aa2f989e29  ./tools/gates.py
+ab3f91e879472db82ed647115abfb0295ee326cbeb2247ded4e2e75ba9f43705  ./tools/gates.py
 b022bc25505a8dee890e0fcf64d5a17fbd23796bee23f17fc7133465bc65710a  ./tools/gen_app_icons.py
 3c641aa396744a28907f04e3ab0e471264f66d79a510e291fb9e88e489951120  ./tools/gen_catalogue.py
 19dcb43447c69b263bd1a251d3f79a6d9866e18ca73ae35d4cd6efb103c631a8  ./tools/gen_content_backlog.py

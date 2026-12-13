@@ -37,10 +37,11 @@ fun main(args: Array<String>) {
                 var n = 0
                 var explicitRaw = 0
                 while (pending != null) {
-                    val key = pending!!.substringBefore('\t')
+                    val cur = pending ?: break          // G8: صفر `!!` — الفحص الصريح بدل تأكيد غير آمن
+                    val key = cur.substringBefore('\t')
                     val pairs = sequence {
                         while (pending?.substringBefore('\t') == key) {
-                            val p = pending!!.split('\t', limit = 3)
+                            val p = (pending ?: break).split('\t', limit = 3)
                             pending = raw.readLine()
                             yield(p[1].fromHex() to p[2].fromHex())
                         }

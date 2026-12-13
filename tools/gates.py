@@ -9497,6 +9497,30 @@ def G201(root):
 
 
 GATES.append(("G201", "كاناري النص القرآني: بايت مزروع في quran.js لازم يتمسك", G201))
+
+
+# ---------------------------------------------------------------- G202: كل زرار له هدف حقيقي
+# 2026-12-13 (پاتش main `nav-targets-g197` · sha256 caa18c86…): `Nav.go("x")` لشاشة مش مسجّلة مش بيعمل
+# كراش — `MainActivity` بيرجع للرئيسية، فالزرار بيتضغط ومفيش حاجة بتحصل (فشل صامت). نفس الكلام
+# لـ`onClick = { }`. **رقم البوابة اتغيّر لـG202**: الپاتش كان مسجّلها G197، وG197 محجوز في القطار
+# ده لبوابة «كل موديول فيه تست لازم وركفلو بيشغّله» (مسجّلة ومدفوعة قبله). الاسم `gate_nav_targets`
+# زي ما هو، والكاناري زي ما هو.
+def _g202(root):
+    import importlib.util
+    here = os.path.dirname(os.path.abspath(__file__))
+    p = os.path.join(here, 'gate_nav_targets_v2.py')
+    spec = importlib.util.spec_from_file_location('g202_nav_targets', p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.gate(root)
+
+
+GATES.append(("G202", "كل زرار له هدف: التنقّل لشاشة مسجّلة · صفر معالِج فاضي · صفر مدخلات = أحمر", _g202))
+# كاناري G202: زرار بينادي شاشة وهمية ⇒ لازم تحمرّ.
+CANARY["G202"] = ("__files__", [
+    ("app/src/main/java/com/zadmuslim/app2/ZzCanaryNavGhost.kt",
+     'package com.zadmuslim.app2\n\nfun zzCanaryNavGhost() {\n    Nav.go("zzz_ghost_screen", 1)\n}\n'),
+])
 CANARY["G201"] = ("__files__", [
     ("tools/QURAN_PINS.tsv", "sha256\tbytes\tpath\n"
                              "0000000000000000000000000000000000000000000000000000000000000000\t10\tapp/src/main/assets/quran.js\n"),
