@@ -8250,6 +8250,12 @@ def G329(root):
 
 
 GATES.append(("G329", "بايتات النص القرآني مطابقة للمصدر: صفر U+00A0 · ١١٤ سورة · ٦٢٣٦ آية · بصمة", G329))
+
+# 2026-12-13: gate/gate_markup_parity.py كان مكتوب ومش مربوط بأي تسجيل (G366 محجوز ومفيش له بوابة).
+import gate_markup_parity as _g366
+GATES.append(("G366", _g366.NAME, _g366.gate_markup_parity))
+CANARY["G366"] = ("__files__", [("app/src/main/assets/vol/data/oi_lz/zz_canary_markup.lzma", "canary")])
+_REQUIRES_REAL_DATA["G366"] = "محتاج صفوف ظاهرة بمجلدات مشحونة — الشجرة المصنوعة مالهاش"
 # كاناري: آية فيها مسافة غير فاصلة ⇒ لازم تحمرّ (والبصمة مش هتطابق كمان).
 CANARY["G329"] = ("__files__", [
     ("app/src/main/assets/quran.js",
