@@ -1,0 +1,88 @@
+name: arabic-bench
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: "matrix subset: all | allam,fanar,acegpt,qwen"
+        default: all
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - label: Qwen2.5-7B
+            repo: bartowski/Qwen2.5-7B-Instruct-GGUF
+            file: Qwen2.5-7B-Instruct-Q4_K_M.gguf
+          - label: ALLaM-7B
+            repo: Omartificial-Intelligence-Space/ALLaM-7B-Instruct-preview-Q4_K_M-GGUF
+            file: allam-7b-instruct-preview-q4_k_m.gguf
+          - label: Fanar-9B
+            repo: mradermacher/Fanar-1-9B-Instruct-GGUF
+            file: Fanar-1-9B-Instruct.Q4_K_M.gguf
+          - label: AceGPT-8B
+            repo: mradermacher/AceGPT-v2-8B-chat-GGUF
+            file: AceGPT-v2-8B-Chat.Q4_K_M.gguf
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: install
+        run: pip install --no-cache-dir llama-cpp-python huggingface_hub
+
+      - name: cache model
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/models
+          key: gguf-${{ matrix.label }}
+
+      - name: download
+        run: |
+          mkdir -p /home/runner/models
+          python - <<'PY'
+          import os
+          from huggingface_hub import hf_hub_download
+          repo = os.environ["REPO"]; fn = os.environ["FILE"]
+          p = hf_hub_download(repo_id=repo, filename=fn, local_dir="/home/runner/models")
+          print("downloaded", p, os.path.getsize(p))
+          PY
+        env:
+          REPO: ${{ matrix.repo }}
+          FILE: ${{ matrix.file }}
+
+      - name: bench
+        run: |
+          python arabic_bench.py \
+            --model "/home/runner/models/${{ matrix.file }}" \
+            --label "${{ matrix.label }}" \
+            --threads 4 --out "result-${{ matrix.label }}.json"
+        env:
+          HF_HUB_DISABLE_PROGRESS_BARS: "1"
+
+      - name: summary
+        if: always()
+        run: |
+          python - <<'PY'
+          import glob, json
+          for f in glob.glob("result-*.json"):
+              r = json.load(open(f))
+              q = r["quality"]; t = r["tashkeel"]
+              print(f'{r["label"]} | tok/s={r["tokens_per_second"]} | load={r["load_seconds"]}s | '
+                    f'startup={r["startup_seconds"]}s | ram={r["peak_rss_mb"]}MB | '
+                    f'english={q["english_replies"]}/{q["answered"]} | mangled={q["mangled_words"]} | '
+                    f'web={q["web_artifacts"]} | tashkeel={t["mean_exact_accuracy"]:.3f}')
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: result-${{ matrix.label }}
+          path: result-*.json
+          retention-days: 7

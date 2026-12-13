@@ -6,6 +6,7 @@ ed491baca47fb2f269e7149b6d25c6cbdf2589d59a740383712a96a3f3e3fc0e  ./.github/depe
 0cc83cc3322440c88951b7ea9915461ee53f64331e0fb8e3e3a56bd9d8212013  ./.github/workflows/ai-models-probe.yml
 42670c625894f5b2f7a480fd216f7b98f9a99eef04c061b89ec88fab606485ff  ./.github/workflows/ai-probe.yml
 6b0a8f84c0edd32dc2ddd5aedfeeace29900406ca6ebf063d51f44b209802913  ./.github/workflows/app-tests.yml
+0d47ea1e996265c9b53c0eb31fb2563afd50d80acd05375ce1fe190b4d38c5cd  ./.github/workflows/bench.yml
 ef73fa69d4acc57a22ee5590f9a88b59ce710492aacc7187d88459d7483ff7c0  ./.github/workflows/ci-apk.yml
 fbd531fb7e5f79d8c0f8bc7b3d953d7aab89470bc97eb3890f31f344e8a1566c  ./.github/workflows/ci.yml
 73399b033384ac4d51c2ce739dd43a2e82e2e866b30f36b17dd839507aecf2e7  ./.github/workflows/codeql.yml
@@ -2034,6 +2035,7 @@ a39f938184812232da7bf265a95f6d2c015e65866cafd229f00dfbedad067f29  ./app/src/test
 28f256ed9d5533d3ce70504f89902cf15e45a15f405d171449f7f0879d787c60  ./app/testdata/gap252.manifest
 1332ef2942ec4a6c164682dc0c84831e02047a8edcd1aad23cdb62fde83632f5  ./app/testdata/lzma_full_20261204/expected.csv
 69de7ded7a283e456870b55f0c5c04d45ba645c146249f386eba788f968ce4b1  ./app/testdata/zadlib_vol2.manifest
+73ef3e5a7a0ad2284464e67933068434d6886f60da6592faed730c5234ad2b76  ./arabic_bench.py
 a2dd4d5d9bd508528a56b27532e3382c4e6d2b015bb406fa592c950577a5a706  ./benchmark/build.gradle.kts
 596fe2ddf229093dd972fec2471c40fa8ff83839eab549efabe7e33c7bf8c18a  ./benchmark/src/main/java/com/zadmuslim/app2/benchmark/ZadBenchmarks.kt
 e8748125fb2a27f7af5b46f3a4b3ac33b9ee6c77af46f7280836e093500f6ab6  ./build.gradle.kts
@@ -2282,7 +2284,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-f0869af0fcfa629b7975803a5dce3b77f6bf31f8b74d2102ad2f5f036eb47179  ./docs/NUMBERS.md
+93bd111e0566a7a4c8227a85d27850b4007379f187f6fbb1e5c844b80a713912  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 7bf8778537ddbae46595f7d9c6b855a0daed192fad571b859f0b189f433f6490  ./docs/SEARCH.md
