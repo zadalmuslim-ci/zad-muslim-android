@@ -316,7 +316,7 @@ fun ZadKnowledgeMap(
                     ?: picked?.name
                     // اسم الطبقة صريح: المستخدم لازم يعرف من غير ما يدوّر إن الدبوس قرآني ولا لأ.
                     // 2026-12-12: الاسم بقى «أماكن القرآن والسيرة» — والاسم القديم مع دمشق جوّاه كدب.
-                    ?: layerCaption(KPlaces.ALL.size, KPlaces.seerah.size),
+                    ?: layerCaption(KPlaces.quran.size, KPlaces.seerah.size),
                 color = p.ink, style = ZadStyle(ZadIdentity.Role.CAPTION, d),
                 modifier = Modifier.align(Alignment.TopStart).padding(dpx(ZadIdentity.space(3)))
                     .background(p.page.copy(alpha = 0.88f), zadShape(d, 10))
@@ -566,6 +566,13 @@ object KPlaces {
 
     /** **طبقة السيرة كما هي في الأصل المشحون** — بتتحسب من `layer`، مش من القايمة الفاضية فوق. */
     val seerah: List<KPlace> get() = rows().filter { it.layer == LAYER_SEERAH }
+
+    /**
+     * **طبقة القرآن كما هي في الأصل المشحون.** لافتة الخريطة كانت بتاخد [ALL].size (١١ صف مكتوبين
+     * في الكود كاحتياطي) بدل ٤٢ في `places_all.js`، فكانت الشاشة بتقول «١١ في القرآن» والبيانات فيها ٤٢.
+     * العدد بيتحسب من الصفوف المقروءة، والاحتياطي بيتحسب برضه لو الأصل فاضي.
+     */
+    val quran: List<KPlace> get() = rows().filter { it.layer == LAYER_QURAN }
 
     /**
      * **الـ٥٣ كلهم** — «ولا ننسى أي شيء»: حتى اللي بلا دبوس بيظهر في قايمة الأماكن بآيته وسبب عدم الدبوس.

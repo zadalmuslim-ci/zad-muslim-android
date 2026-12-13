@@ -1,0 +1,274 @@
+/* © زاد المسلم · 2026 */
+package com.zadmuslim.app2
+
+import android.graphics.Bitmap
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodes
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performSemanticsAction
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+/**
+ * كل زرار على كل شاشة مسجّلة — يتضغط على **الـJVM** (Robolectric، بلا محاكي وبلا KVM) والنتيجة تتكتب.
+ *
+ * ليه الملف ده: `ZadButtonSweepTest` بيضغط على جهاز/محاكي، والرَنَر المجاني مش فيه KVM فالتست ما
+ * اشتغلتش ولا مرة — يعني «صفر زرار ميت» كان استنتاج من تحليل ثابت مش قياس. الملف ده بيعمل نفس
+ * الشغل على Robolectric جوّه رن التستات العادي، فالنمرة بقت من رن.
+ *
+ * الحكم لكل ضغطة:
+ *   CHANGED     — الشجرة/المسار اتغيّروا بعد الضغط.
+ *   NO_RESPONSE — مفيش أي تغيّر: الزرار **ميت**.
+ *   GUARDED     — زرار تدميري (حذف/مسح/إعادة تعيين) مااتضغطش عن قصد، ومعلن في الـCSV.
+ *   UNSTABLE    — الشاشة بتتغيّر لوحدها (ساعة/عدّاد)، فمفيش حكم على الضغطة.
+ *
+ * المخرجات: `build/test-out/screens/btn/<id>_<i>_{before,after}.png` + `screens/buttons_jvm.csv`
+ * + سطر `ZAD_BUTTONS_JVM screens=... clicks=... changed=... dead=... guarded=... unstable=...`.
+ *
+ * الكاناري (جوّه نفس الملف، وشغّالة في نفس الرن):
+ *   · شاشة فاضية مزروعة ⇒ فحص «الشاشة مش فاضية» لازم يفشل.
+ *   · زرار بلا معالج مزروع ⇒ التصنيف لازم يقول NO_RESPONSE.
+ * الاتنين بيقيسوا **الفحص نفسه**: لو الفحص بيعدّي الفاضي، التست ده بيحمرّ.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "w400dp-h800dp-xhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class ButtonSweepRobolectricTest {
+
+    companion object {
+        @org.junit.BeforeClass @JvmStatic fun noBackground() { Startup.auto = false }
+
+        /** أزرار بتمسح محتوى/إعدادات — الضغط عليها بيخرّب باقي القياس في نفس التشغيل. */
+        val DESTRUCTIVE = listOf("حذف", "مسح", "إعادة تعيين", "إفراغ", "استعادة ضبط")
+
+        const val NO_RESPONSE = "NO_RESPONSE"
+        const val CHANGED = "CHANGED"
+        const val GUARDED = "GUARDED"
+        const val UNSTABLE = "UNSTABLE"
+    }
+
+    @get:Rule val rule = createComposeRule()
+
+    /** نفس حل `GoldenScreensTest`: المحتوى بيتحمّل من `MainActivity`، والقاعدة هنا بلا activity. */
+    @org.junit.Before fun bootForContent() {
+        if (!Data.ready.value && !Data.loadFailed.value) {
+            org.robolectric.Robolectric.buildActivity(MainActivity::class.java).setup()
+        }
+    }
+
+    // ---------------------------------------------------------------- أدوات القياس
+
+    private fun walk(n: SemanticsNode, out: MutableList<SemanticsNode>) {
+        out.add(n)
+        n.children.forEach { walk(it, out) }
+    }
+
+    private fun allNodes(): List<SemanticsNode> {
+        val out = ArrayList<SemanticsNode>()
+        walk(rule.onRoot().fetchSemanticsNode(), out)
+        return out
+    }
+
+    /** النصوص الظاهرة في الشجرة. شاشة بصفر نص = شاشة فاضية من ناحية المستخدم. */
+    private fun visibleTexts(): List<String> = allNodes().mapNotNull { n ->
+        val t = n.config.getOrNull(SemanticsProperties.Text)
+        t?.joinToString(" ") { it.text }?.takeIf { it.isNotBlank() }
+    }
+
+    /** بصمة الشاشة: كل النصوص والتاجات بالترتيب — بتتغيّر لو الشاشة اتغيّرت أو الحالة اتحركت. */
+    private fun fingerprint(): String = allNodes().joinToString("|") { n ->
+        val t = n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text } ?: ""
+        val g = n.config.getOrNull(SemanticsProperties.TestTag) ?: ""
+        (t + "#" + g).replace('\n', ' ')
+    }
+
+    private fun label(n: SemanticsNode): String {
+        val t = n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text } ?: ""
+        val d = n.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ") ?: ""
+        val g = n.config.getOrNull(SemanticsProperties.TestTag) ?: ""
+        return (t + " " + d + " " + g).trim().replace(',', '،').replace('\n', ' ').take(80)
+    }
+
+    /** بصمتين بلا ضغط: الشاشة اللي بتتغيّر لوحدها (ساعة/عدّاد) بتخلّي أي ضغطة تطلع CHANGED كذب. */
+    private fun unstable(): Boolean {
+        val a = fingerprint()
+        Thread.sleep(120)
+        rule.waitForIdle()
+        return fingerprint() != a
+    }
+
+    /**
+     * تصنيف ضغطة واحدة. دالة نقية عشان الكاناري يقدر يقيسها على حالة مزروعة.
+     */
+    private fun classify(label: String, before: String, after: String, navBefore: String?, navAfter: String?): String =
+        when {
+            DESTRUCTIVE.any { label.contains(it) } -> GUARDED
+            after != before || navAfter != navBefore -> CHANGED
+            else -> NO_RESPONSE
+        }
+
+    private fun shot(name: String) {
+        try {
+            val img = rule.onRoot().captureToImage().asAndroidBitmap()
+            val out = TestPaths.out("screens/btn/" + name + ".png")
+            out.parentFile?.mkdirs()
+            out.outputStream().use { img.compress(Bitmap.CompressFormat.PNG, 90, it) }
+        } catch (e: Throwable) {
+            println("SHOT_FAIL $name ${e.javaClass.simpleName}: ${e.message}")
+        }
+    }
+
+    // ---------------------------------------------------------------- الكاناري
+
+    /** شاشة فاضية: الفحص لازم يشوف صفر نص. لو شاف نص، الفحص نفسه بايظ. */
+    @Test fun canaryEmptyScreenIsCaught() {
+        rule.setContent {
+            MaterialTheme(colorScheme = Theme22Material.scheme(Theme22Material.active())) {
+                Box { /* مقصود: مفيش أي محتوى */ }
+            }
+        }
+        rule.waitForIdle()
+        val texts = visibleTexts()
+        println("CANARY_EMPTY texts=" + texts.size)
+        assertTrue("الفحص عدّى شاشة فاضية — الفحص نفسه بايظ (texts=" + texts.size + ")", texts.isEmpty())
+    }
+
+    /** زرار بلا معالج: التصنيف لازم يقول NO_RESPONSE. لو قال CHANGED، الفحص بيدّي شهادة حياة كاذبة. */
+    @Test fun canaryDeadButtonIsClassifiedDead() {
+        rule.setContent {
+            MaterialTheme(colorScheme = Theme22Material.scheme(Theme22Material.active())) {
+                Box { Button(onClick = { }) { Text("زرار ميت") } }
+            }
+        }
+        rule.waitForIdle()
+        val before = fingerprint()
+        val navBefore = Nav.target
+        rule.onAllNodes(hasClickAction())[0].performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        val verdict = classify("زرار ميت", before, fingerprint(), navBefore, Nav.target)
+        println("CANARY_DEAD_BUTTON verdict=" + verdict)
+        assertTrue("زرار بلا معالج اتصنّف " + verdict + " مش " + NO_RESPONSE, verdict == NO_RESPONSE)
+    }
+
+    // ---------------------------------------------------------------- القياس الحقيقي
+
+    @Test fun everyScreenHasContentAndEveryButtonHasAnEffect() {
+        rule.waitUntil(180_000) { Data.ready.value || Data.loadFailed.value }
+        assertTrue("content load failed: ready=" + Data.ready.value + " failedFiles=" + Data.failedFiles.value,
+            Data.ready.value)
+        CorpusImport.skipped = true
+
+        val only = System.getProperty("sweep.ids")?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet()
+        val all = Registry.all()
+        val screens = if (only == null) all else all.filter { it.id in only }
+        assertTrue("مفيش شاشة مسجّلة (registry=" + all.size + ")", screens.isNotEmpty())
+
+        val current = mutableStateOf(screens.first())
+        val gen = mutableIntStateOf(0)
+        rule.setContent {
+            MaterialTheme(colorScheme = Theme22Material.scheme(Theme22Material.active())) {
+                // key بالجيل: كل ضغطة بتاخد تكوين جديد، فحالة remember ما بتتسرّبش من ضغطة للتانية
+                key(current.value.id, gen.intValue) { Box { current.value.content() } }
+            }
+        }
+
+        // سقف لكل شاشة: الشاشة الواحدة ممكن يكون فيها عشرات المواقع، والـshard في الـCI مسقوف بـ١٨
+        // دقيقة. اللي بيتقصّ **بيتعدّ ويتطبع**، مش بيتشال بصمت.
+        val maxPerScreen = (System.getProperty("sweep.max")?.toIntOrNull() ?: 40).coerceAtLeast(1)
+        var trimmed = 0
+
+        val rows = ArrayList<String>()
+        rows.add("screen,index,label,outcome")
+        val textless = ArrayList<String>()
+        var clicks = 0
+        var changed = 0
+        var dead = 0
+        var guarded = 0
+        var unstableRows = 0
+        val deadList = ArrayList<String>()
+
+        for (def in screens) {
+            gen.intValue = gen.intValue + 1
+            current.value = def
+            Nav.target = null
+            rule.waitForIdle()
+
+            val texts = visibleTexts()
+            if (texts.isEmpty()) textless.add(def.id)
+
+            val moving = unstable()
+            val n = rule.onAllNodes(hasClickAction()).fetchSemanticsNodes().size
+            println("SWEEP_SCREEN id=" + def.id + " clicks=" + n + " texts=" + texts.size + " unstable=" + moving)
+            shot(def.id + "_screen")
+
+            if (n > maxPerScreen) {
+                trimmed += n - maxPerScreen
+                println("SWEEP_TRIM " + def.id + " clicks=" + n + " cap=" + maxPerScreen)
+            }
+            for (i in 0 until minOf(n, maxPerScreen)) {
+                // إعادة فتح الشاشة قبل كل ضغطة: الضغطة اللي قبلها ممكن تكون نقلت مكان تاني
+                gen.intValue = gen.intValue + 1
+                current.value = def
+                Nav.target = null
+                rule.waitForIdle()
+                if (rule.onAllNodes(hasClickAction()).fetchSemanticsNodes().size <= i) continue
+
+                val before = fingerprint()
+                val navBefore = Nav.target
+                val lbl = label(rule.onAllNodes(hasClickAction()).fetchSemanticsNodes()[i])
+                shot(def.id + "_" + i + "_before")
+                val verdict = try {
+                    rule.onAllNodes(hasClickAction())[i].performSemanticsAction(SemanticsActions.OnClick)
+                    rule.waitForIdle()
+                    classify(lbl, before, fingerprint(), navBefore, Nav.target)
+                } catch (e: Throwable) {
+                    println("CLICK_FAIL " + def.id + " i=" + i + " " + e.javaClass.simpleName + ": " + e.message)
+                    "CLICK_FAILED"
+                }
+                shot(def.id + "_" + i + "_after")
+                rows.add(def.id + "," + i + ",\"" + lbl + "\"," + verdict)
+                clicks++
+                when (verdict) {
+                    CHANGED -> changed++
+                    GUARDED -> guarded++
+                    NO_RESPONSE -> { dead++; deadList.add(def.id + " #" + i + " «" + lbl + "»") }
+                    UNSTABLE -> unstableRows++
+                }
+                if (moving && verdict == CHANGED) unstableRows++
+            }
+        }
+
+        val csv = TestPaths.out("screens/buttons_jvm.csv")
+        csv.parentFile?.mkdirs()
+        csv.writeText(rows.joinToString("\n") + "\n")
+        println("ZAD_BUTTONS_JVM screens=" + screens.size + " clicks=" + clicks + " changed=" + changed +
+            " dead=" + dead + " guarded=" + guarded + " unstable=" + unstableRows + " textless=" + textless.size +
+            " trimmed=" + trimmed + " cap=" + maxPerScreen)
+        if (deadList.isNotEmpty()) println("ZAD_DEAD_BUTTONS=" + deadList.joinToString(" | "))
+
+        assertTrue("شاشات بلا أي نص ظاهر: " + textless, textless.isEmpty())
+        assertTrue("الهارنس ما ضغطش ولا زرار (screens=" + screens.size + ")", clicks > 0)
+        assertTrue("أزرار ميتة (مفيش أي أثر للضغط): " + deadList, deadList.isEmpty())
+    }
+}

@@ -207,6 +207,8 @@ internal fun loadAll(ctx: android.content.Context): Int {
     // بترجّع فاضي و`KBankScreen` بتعرض «محتاجة ملف» بدل الخريطة. الأصل موجود في الشجرة (١٦٧٬٧٤٩ ب) وما كانش مربوط.
     Assets.kmap = txtG("world_map.js")
     Assets.places = txtG("places_all.js")
+    // 2026-12-13: طبقات خريطة العالم (z0-3 · z4-6 · z7-9) — نفس بلوك تسجيل الأصول، وقراءة كسولة للتفصيلية.
+    Assets.worldZ03 = txtG("world_z0_3.js"); Assets.worldZ46 = txtG("world_z4_6.js"); Assets.worldZ79 = txtG("world_z7_9.js")
     Assets.stories = txtG("story_timeline_42.js")
     Assets.placeContent = txtG("places_content.js")
     Assets.feelings = txtG("feelings_states.js")

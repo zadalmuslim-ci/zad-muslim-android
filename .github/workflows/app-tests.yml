@@ -393,6 +393,79 @@ jobs:
             compile.log
           if-no-files-found: warn
 
+  # 2026-12-13 (main): هارنس الزراير (Robolectric) تقيل — ٢٨٠ شاشة × لحد ٤٠ ضغطة — وسقف
+  # الشِرد ١٨ دقيقة، وكلاس واحد مش بيتقسّم. فبياخد جوب لوحده بسقف أعلى، وصوره تترفع كأرتيفاكت.
+  # مخرج غايب (مفيش CSV/صور) = FAIL مش SKIP: «الفحص مشتغلش» ≠ «التست رسب».
+  sweep:
+    name: button sweep (Robolectric harness)
+    needs: compile
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - uses: actions/download-artifact@v4
+        with:
+          name: compiled-classes
+          path: .
+      - name: Restore the corpus pack
+        id: corpus-cache
+        uses: actions/cache@v4
+        with:
+          path: final_pack/zad_corpus.pack
+          key: corpus-pack-corpus-v1
+      - name: Download the corpus pack from release corpus-v1 (first run only)
+        if: steps.corpus-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 15
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p final_pack
+          gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"
+      - name: Run the sweep
+        id: sweep
+        run: |
+          set -o pipefail
+          export ZAD_CORPUS="$GITHUB_WORKSPACE/final_pack/zad_corpus.pack"
+          gradle :app:testDebugUnitTest --tests '*ButtonSweepRobolectricTest*' \
+            -PtestTimeoutMin=30 -PtestForks=$(nproc) -Pzad.embedCorpus=YES --no-daemon --continue \
+            > sweep.log 2>&1 || true
+          grep -h "ZAD_BUTTONS_JVM" sweep.log || echo "::error::سطر ZAD_BUTTONS_JVM غايب — الفحص مشتغلش (FAIL مش SKIP)"
+          CSV=$(ls app/build/test-out/buttons_jvm.csv build/test-out/buttons_jvm.csv 2>/dev/null | head -1)
+          SHOTS=$(ls app/build/test-out/screens/btn/*.png 2>/dev/null | wc -l)
+          echo "SWEEP_CSV=${CSV:-none} SWEEP_SHOTS=$SHOTS"
+          if [ -z "$CSV" ] || [ "${SHOTS:-0}" -eq 0 ]; then
+            echo "::error::مخرجات الفحص مش اتولدت (csv=$CSV shots=$SHOTS) — FAIL"
+            exit 1
+          fi
+      - name: Upload the sweep evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: button-sweep
+          path: |
+            app/build/test-out/
+            sweep.log
+          if-no-files-found: warn
+
   summarize:
     name: one number for all twenty shards
     needs: shard

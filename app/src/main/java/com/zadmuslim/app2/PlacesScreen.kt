@@ -4,6 +4,7 @@ package com.zadmuslim.app2
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.OutlinedTextField
@@ -24,6 +25,9 @@ import androidx.compose.ui.platform.testTag
  * البحث محلي بالكامل فوق القايمة المشحونة ([KPlaces.listed])، بنفس تطبيع النص العربي اللي
  * «كمّل الآية» بيستخدمه ([zadNormAyah]) — اللي بيكتب من الذاكرة بيكتب بلا تشكيل وبإملاء مختلف.
  */
+
+/** ارتفاع خريطة العالم في شاشة الأماكن — بانل واحد مش نص الشاشة، عشان اللستة تفضل هي الأساس. */
+const val PLACES_MAP_H_DP = 240f
 
 /** رقم السورة: الحقل، وإلا من `"سورة:آية"` (الأماكن المكتوبة في الكود عندها الآية بس). */
 fun surahOf(pl: KPlace): Int =
@@ -142,6 +146,13 @@ fun PlacesScreen(modifier: Modifier = Modifier) {
             singleLine = true,
             modifier = Modifier.fillMaxWidth().padding(horizontal = dpx(ZadIdentity.space(3)))
                 .testTag("places_q"),
+        )
+        // خريطة العالم بثلاث طبقات تفصيل: الدبابيس هي نفسها أماكن القرآن والسيرة، والدوس على دبوس
+        // بيفتح صفحة المكان. اللستة تحت ما اتغيّرتش — الخريطة زيادة فوقها، مش بديل عنها.
+        ZadWorldMap(
+            modifier = Modifier.fillMaxWidth().height(dpx(PLACES_MAP_H_DP))
+                .padding(horizontal = dpx(ZadIdentity.space(3))),
+            onPinClick = { KPlaceDetail.open(it.key.ifBlank { it.id }) },
         )
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = dpx(ZadIdentity.space(3)))) {
             if (query.isNotBlank() && hits.isEmpty()) {

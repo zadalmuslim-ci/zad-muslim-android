@@ -139,7 +139,7 @@ jobs:
           # نشاط واحد + رسم `decorView` على Bitmap. تسجيل المراجع (`-Dgolden.record=1`) ممنوع في الـCI.
           # 2026-12-12: لقطات الودجت (RemoteViews → Bitmap) بتتشغّل هنا كمان. `ZadShotsTest` بيرسم
           # `decorView` — شاشات التطبيق بس، مش ودجت — فودجت بلا لقطة كان بند «شغال ومش مقيس».
-          gradle :app:testDebugUnitTest --tests '*VisualCoverageTest*' \
+          gradle :app:testDebugUnitTest --tests '*VisualCoverageTest*' --tests '*KMapShotTest*' --tests '*ZWorldDataTest*' \
             --tests '*WidgetIqamaShotTest*' --tests '*RamadanWidgetShotTest*' \
             -PtestHeap=1500m -PtestTimeoutMin=30 \
             --no-daemon --stacktrace 2>&1 | tee "$RUNNER_TEMP/shots.log"
