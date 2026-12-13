@@ -1030,7 +1030,7 @@ cb6aa72224edf91d9d3048cbd469609b3b0cc4401c7a553dbb98f944b206ec9f  ./app/src/main
 e2b2f9ac5276e367633d905540180c380b29fc4b4242173f411a29125e7179f3  ./app/src/main/java/com/zadmuslim/app2/BioPrompt.kt
 1ea58ce9526c0092a3f15ab085f7b5af070b711eb82d2c8f9c6d9abb58d1c652  ./app/src/main/java/com/zadmuslim/app2/BlindReader.kt
 b013e3575df53e29c13e0758576716776fc8b7a0cd239e0027780ce167dc1e5b  ./app/src/main/java/com/zadmuslim/app2/BookCover.kt
-a88f7300d16695785347691aee05be9f492d8eb11e531cd2bce76786bcc364a3  ./app/src/main/java/com/zadmuslim/app2/BookResume.kt
+e772ea7de68e5328effc22d2a83a18388d25f9cd5fb1acb91fa498eb073641e2  ./app/src/main/java/com/zadmuslim/app2/BookResume.kt
 7f9f86bf6f640038faccbc70208c3d8657906441f58a2352e9d4ba1324445174  ./app/src/main/java/com/zadmuslim/app2/Books.kt
 ba4ed67a2741f0177911703e43774092e86fad5fc02a8eabdc5e8bcf917f1a2c  ./app/src/main/java/com/zadmuslim/app2/BootCounter.kt
 1efe0df2d2ce77791954fb51f974ac0e9f68136c39b7757fd3d884b5a9740241  ./app/src/main/java/com/zadmuslim/app2/CalSettings.kt
@@ -1291,7 +1291,7 @@ a1763499da4803cdb685e57bf8f5a80a0b50af90ec0a7eeae67b5964390aeab5  ./app/src/main
 212887bd8d9260fac2e59a1fd7cba376ebd80a25e597e1491dfb68c650615c5a  ./app/src/main/java/com/zadmuslim/app2/dailyhadith/DailyHadithScreen.kt
 406ca50e07e8781aea9b59e693df0e1fee1f16c7883dca0aec3b111caeaf2ce2  ./app/src/main/java/com/zadmuslim/app2/dailyhadith/HadithCardImage.kt
 7dbb031b82f83eb6c7e177582c5d91a6e34c38063de9dd9acb9e5893082832c4  ./app/src/main/java/com/zadmuslim/app2/harmony_gate.py
-b804933e493492cd79c6662024954479a33e4614ccff26340b409e4f090ce492  ./app/src/main/java/com/zadmuslim/app2/muhasaba/Muhasaba.kt
+1fa645a0163ba91a18334af905f7daaa1c43385fbf3a07d0e4d438d236a53666  ./app/src/main/java/com/zadmuslim/app2/muhasaba/Muhasaba.kt
 a0d409084bd88478fe15f4739aa602c645fc6a3a405a3e9d401d30b74144d88b  ./app/src/main/java/com/zadmuslim/app2/muhasaba/MuhasabaScreen.kt
 02c3dfa69a77063955a060d74187fe8299b6b59abbbd1702c593243d9de036de  ./app/src/main/java/com/zadmuslim/app2/muhasaba/MuhasabaStore.kt
 df0eac8dbb2d3cc7be18938655460160093d3ed3eb421c2d290a320fa64abe26  ./app/src/main/java/com/zadmuslim/app2/task_sweep.py

@@ -266,8 +266,13 @@ object MuhasabaCodec {
 object MuhasabaDeeds {
 
     /** أسئلة المحاسبة اللي ليها عمل في خزنة الأعمال، بمعرّف العمل. */
+    /**
+     * 2026-12-13 (G8): كان `filter { it.deed != null }` وبعده `it.deed!!`. الفلتر مش بيثبت حاجة
+     * للكومبايلر، فـ`!!` كان ممكن يرمي لو القايمة اتغيّرت بين السطرين — والأسوأ إنه بيقول للقارئ
+     * «مستحيل يكون null» وهو مش متأكد. `mapNotNull` بيعمل التصفية والتأكيد في خطوة واحدة.
+     */
     val LINKED: Map<String, Deed> =
-        MuhasabaBank.CORE.filter { it.deed != null }.associate { it.id to it.deed!! }
+        MuhasabaBank.CORE.mapNotNull { q -> q.deed?.let { q.id to it } }.toMap()
 
     /** تعبئة أولية من خزنة الأعمال: العمل المسجَّل النهارده = «أتممت». مش بتكتب فوق إجابة المستخدم. */
     fun prefill(deeds: DeedLog, day: Int): Map<String, Int> {

@@ -33,8 +33,14 @@ object BookResume {
         decode(CryptoStore.read(KEY)?.let { String(it, Charsets.UTF_8) })
     }
 
+    /**
+     * 2026-12-13 (G22): كانت كتابة **متزامنة على خيط الرسم** — تشفير AES-GCM + قرص في `onDispose`
+     * يعني هنة في آخر الكتاب. بقت على `CryptoStore.writeAsync` اللي بتفوّض لخيط `crypto-writer`
+     * الوحيد. **مش executor رابع**: `LibTabs` و`Store` و`CryptoStore` كل واحد فيهم عامل executor
+     * خاص بيه، وأربعة خيوط بتكتب نفس المخزن في نفس اللحظة سباق حقيقي — الواحد المشترك هو الصح.
+     */
     fun write(p: Pos) {
-        Guard.safe("book-resume-write", false) { CryptoStore.write(KEY, encode(p).toByteArray(Charsets.UTF_8)) }
+        CryptoStore.writeAsync(KEY, encode(p).toByteArray(Charsets.UTF_8))
     }
 }
 
