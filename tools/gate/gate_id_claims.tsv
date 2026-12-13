@@ -156,3 +156,6 @@ G636	agent-01M9QFNR7E40ZZRZY8PMZR3CW3	MISSING_BOOKS.txt agrees with what the APK
 G637	agent-01M9QFNR7E40ZZRZY8PMZR3CW3	versionCode above the floor and above the previous APK, both read from their manifests	2026-12-13
 G638	agent-01M9QFNR7E40ZZRZY8PMZR3CW3	sha256 of the shipped keys.bin is one of the 64-hex constants inside the same APK's dex	2026-12-13
 G639	agent-01M9QFNR7E40ZZRZY8PMZR3CW3	raw resources counted from resources.arsc and every one resolves to a file inside the APK	2026-12-13
+G580	agent-01M9PX4YCDJZE4WVS2CMZRHPAT	أصل *.gz بيقراه الكود بنفس الاسم بـGZIPInputStream (AGP بيفكّ *.gz بصمت)	2026-12-13	
+G581	agent-01M9PX4YCDJZE4WVS2CMZRHPAT	لا رقم قياس بلا ختم شجرة (sha + dirty + مقام)	2026-12-13	
+G582	agent-01M9PX4YCDJZE4WVS2CMZRHPAT	الملف اللي اتكومّت لازم يطابق بايتات اللي كتبته (حجم + sha256)	2026-12-13	

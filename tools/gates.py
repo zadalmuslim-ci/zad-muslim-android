@@ -10942,6 +10942,7 @@ CANARY["G404"] = ("__files__", [
 ])
 
 
+import sys as _s58, os as _o58; _s58.path.append(_o58.path.join(_o58.path.dirname(_o58.path.abspath(__file__)), "gate")); import g580_g582 as _g58; G580, G581, G582 = _g58.G580, _g58.G581, _g58.G582; GATES += [("G580", "gz asset name matches reader", G580), ("G581", "no measurement without tree stamp", G581), ("G582", "committed bytes match local", G582)]; CANARY["G580"] = ("__files__", [("app/src/main/assets/bomb.gz", "x"), ("app/src/main/java/com/zadmuslim/app2/ZsiIndex.kt", "package com.zadmuslim.app2\nobject ZsiIndex { const val ASSET = \"bomb.gz\"; fun open(i: java.io.InputStream) = java.util.zip.GZIPInputStream(i) }\n")]); CANARY["G581"] = ("__files__", []); CANARY["G582"] = ("__files__", []); _REQUIRES_REAL_DATA["G581"] = "real numbers only (--tool/--denominator)"; _REQUIRES_REAL_DATA["G582"] = "real commit only (--repo/--branch/--path/--local)"
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):
