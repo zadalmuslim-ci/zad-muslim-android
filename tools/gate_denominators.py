@@ -53,22 +53,38 @@ def _scope_count(root, sub):
 
 
 def gate_sources(root):
-    """لكل معرّف بوابة: نص الكود اللي بيمثّلها (دالته في gates.py + ملفها في tools/gate لو بيفوّض)."""
+    """لكل معرّف بوابة: **جسم دالة البوابة بس** (+ ملفها في tools/gate لو بيفوّض).
+
+    2026-12-14: النسخة الأولى كانت بتاخد النص لحد `GATES.append` اللي بعده، فكانت بتلمّ **كتل الكاناري**
+    (`zzcanary.js` · `x.js` · `bomb.gz`) وتحسبها «نطاق البوابة» — فطلعت ١٠ بوابات حمرا غلط. الكاناري
+    بيزرع ملفات وهمية ليتأكد إن البوابة بتحمرّ؛ مش نطاق عدّها. النطاق = جسم الدالة.
+    """
     gp = os.path.join(root, GATES)
     if not os.path.isfile(gp):
         return None
     text = open(gp, encoding='utf-8', errors='replace').read()
     out = {}
-    starts = [(m.start(), m.group(1)) for m in ENTRY.finditer(text)]
-    for i, (pos, gid) in enumerate(starts):
-        end = starts[i + 1][0] if i + 1 < len(starts) else len(text)
-        chunk = text[pos:end]
+    for m in ENTRY.finditer(text):
+        gid = m.group(1)
+        rest = text[m.end():]
+        fn = re.match(r'[^\n]*?\b(_g\d+|[A-Za-z_][A-Za-z0-9_]*)\s*\)', rest)
+        name = fn.group(1) if fn else '_g' + gid[1:]
+        d = re.search(r'^def ' + re.escape(name) + r'\(', text, re.M)
+        body = ''
+        if d:
+            tail = text[d.start():]
+            stop = len(tail)
+            for pat in (r'\nGATES\.append\(', r'\nCANARY\[', r'\ndef '):
+                k = re.search(pat, tail[1:])
+                if k:
+                    stop = min(stop, k.start() + 1)
+            body = tail[:stop]
         extra = ''
-        for m in re.finditer(r"['\"]([A-Za-z0-9_]+\.py)['\"]", chunk):
-            for cand in (os.path.join(root, GATE_DIR, m.group(1)), os.path.join(root, 'tools', m.group(1))):
+        for mm in re.finditer(r"['\"]([A-Za-z0-9_]+\.py)['\"]", body):
+            for cand in (os.path.join(root, GATE_DIR, mm.group(1)), os.path.join(root, 'tools', mm.group(1))):
                 if os.path.isfile(cand):
                     extra += open(cand, encoding='utf-8', errors='replace').read()
-        out[gid] = chunk + extra
+        out[gid] = body + extra
     return out
 
 
