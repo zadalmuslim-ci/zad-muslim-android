@@ -59,7 +59,10 @@ def parse(log):
             caught.add(m.group(1)); continue
         m = re.match(r'^(G\d+) فوتت ', line)
         if m:
-            missed.add(m.group(1)); continue
+            # «فوّتت» على شجرة مصنوعة لأن البوابة محتاجة بيانات حقيقية = غير مقيسة، مش ميتة.
+            # الفرق مهم: الميتة عطلها عدّى، وغير المقيسة ما اتحقنتش أصلًا. خلطهم بيسقّط الأرقام.
+            (unmeasured if any(k in line for k in _UNMEASURED_MARKERS) else missed).add(m.group(1))
+            continue
         m = re.match(r'^(G\d+) غير مقيسة', line)
         if m:
             unmeasured.add(m.group(1)); continue
