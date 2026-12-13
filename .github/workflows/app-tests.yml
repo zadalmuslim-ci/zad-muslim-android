@@ -12,9 +12,21 @@ on:
   # نفس سبب verify-patch: `workflow_dispatch` بيشتغل بس لو الملف على الفرع الافتراضي.
   # فالتشغيل من أي فرع بيدفعة على `.shard/` (ملف واحد فاضي يكفي).
   push:
-    branches: ['ci/**']
+    branches: ['ci/**', 'main']
     paths:
       - '.shard/**'
+      # 2026-12-13 (قرار task، بتفويض main): ده بديل جوب :app:testDebugUnitTest اللي اتشال من ci.yml.
+      # فالطقم لازم يتزنّد على أي دفع يلمس الكود، مش على ملف التريجر بس.
+      - 'app/**'
+      - 'core/**'
+      - 'zpk/**'
+      - 'gradle/**'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - 'gradle.properties'
+  # 2026-12-13: تشغيل ليلي كامل — الشرط اللي وضعه main: مفيش سوييت تختفي من غير بديل شغال.
+  schedule:
+    - cron: '0 2 * * *'
   workflow_dispatch:
 
 permissions:
