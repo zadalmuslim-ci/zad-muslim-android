@@ -7,11 +7,11 @@ e18b3b9367abb61a2c143ff567060fefe890581dedcb74751d31de7dc9ef19a0  ./.github/work
 b7969b5efc24d3a852ef8cf9a06a478f59a37ed41983bf6f9135f50d0a28bb13  ./.github/workflows/app-tests.yml
 84154b99e33389db276e04e47d4ad6898b9d6a8b7b9d0f77b0180ee1c4883c4f  ./.github/workflows/ci-apk.yml
 b5ba7caa9dde29a9ae3fc40d177d97f4ce01bfe690add655e2dbfcb6ade55865  ./.github/workflows/ci.yml
-2086bfe76708e52a132eae619d24fee67f4574bca3d85c842eb5bfcb0407025b  ./.github/workflows/codeql.yml
+73399b033384ac4d51c2ce739dd43a2e82e2e866b30f36b17dd839507aecf2e7  ./.github/workflows/codeql.yml
 8ed034c3a88af304c76117825501831bef2c4401347c36df3bc11e67b32f06d0  ./.github/workflows/deliver.yml
 2e3d476d9aa844b016f8889ee99731ce29eef479364809e63377bafe9d034d43  ./.github/workflows/emulator-matrix.yml
 d84a20d4c07d97792b9221519a71ba31c6a7f979fd737e68f0efa64b9df63246  ./.github/workflows/emulator.yml
-bb7e616245348c50b9fd260e80e8c20ef059c5d432dfb219de2e0f00d0ad85e3  ./.github/workflows/fast-apk.yml
+4d21909720db9de06fb051620c078535ed36fde34d9bcbdedd5c053bb6045a4d  ./.github/workflows/fast-apk.yml
 a38008cd2d69e7ca4fe32ede875d0dfee96f8d4d93f6d5136b272ab927747dde  ./.github/workflows/gates.yml
 cd61cf53d7228f64e59a0b3e370638530b90b9d8c414bdb508b55a19fb5a130c  ./.github/workflows/measures.yml
 ba59c45e74cc04f924dbed0eab2142242b76db2851d271969a7694d9361a5c5b  ./.github/workflows/motion.yml
@@ -1570,6 +1570,8 @@ cc099749712e2e4a2637ae6897b7650d7289e2c017481daff7307236b981a667  ./app/src/test
 71273794a88f36489ab223d9141eb061bc356c213141dc344c605bf40283b42f  ./app/src/test/java/com/zadmuslim/app2/AsdShipsTest.kt
 968cf20ad224b646e34101eb0de05d783b8fba5179954be244592421a4a6fad3  ./app/src/test/java/com/zadmuslim/app2/AskRealAssetsTest.kt
 c9221564293136c8ad465197ead0fc629b37e30b4d252073b034adc804b79e8f  ./app/src/test/java/com/zadmuslim/app2/AsmaSortTest.kt
+6f74316ca97e3c8fb0f15a1242fdc80711e6006404edeffb74ac145aad3c26f2  ./app/src/test/java/com/zadmuslim/app2/AssetPinGuardTest.kt
+131b3f8cb644f606d73b4fa8e7c1ca05129349d289ba9b469e071a4d734148b6  ./app/src/test/java/com/zadmuslim/app2/AssetSourceProbeTest.kt
 95e9d9be5c37ea807fd7d759d861404a8edda65529ec89e02feba6faaa8ad821  ./app/src/test/java/com/zadmuslim/app2/AssetWiringTest.kt
 d8fc8dbe39c1d059eaa61c7360682789e4bbfb6ba754bbde17db15b511d4d6a3  ./app/src/test/java/com/zadmuslim/app2/AtomicIoRootTest.kt
 04854dde05ee179e55e4c45db200b70651cfff8c227578d85414523fa2de22b7  ./app/src/test/java/com/zadmuslim/app2/AtomicIoTest.kt
@@ -1619,6 +1621,7 @@ f8506884f42b4f819c13d746afb46688d7892d6e2e43c93ffb764fd9d6cd5085  ./app/src/test
 7e4e47333bf7b6e27a617cf99040d842a87a2bb0c155608f680eeb84a1629256  ./app/src/test/java/com/zadmuslim/app2/ContentCheckTest.kt
 ee020ea1c40fe05f6f6a0818fed7d5dca0a8a0c0464b02e1363f0a2cb42b113d  ./app/src/test/java/com/zadmuslim/app2/ContentCycleSuite.kt
 1a22a3d434140f814c939ec50fa53e1145c2a224a3db4fd16b451e7e5f317a01  ./app/src/test/java/com/zadmuslim/app2/ContentGateTest.kt
+014085c3577c8b38ce977610890c7b9aeb9e3d7f151b2485f773ec6963e09c8e  ./app/src/test/java/com/zadmuslim/app2/ContentLayerProbeTest.kt
 f7829187ab4ad273cc5caf75928070d9a06b5abaa8cdbd464a3318620bfe682a  ./app/src/test/java/com/zadmuslim/app2/ContentScreenTest.kt
 3ad0fc4816560cc65fb828ea8b0ef0576155e698cbf89932c347a3a095afcab5  ./app/src/test/java/com/zadmuslim/app2/ContentServeIntegrityTest.kt
 ac612eaf925fae983f18c0d8e5caccd3a30e4f6d314a10d2086272fcec21f6e1  ./app/src/test/java/com/zadmuslim/app2/CorpusFastPathTest.kt
@@ -2254,7 +2257,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-1dc53a81ae894446135ebc61037f0667491b2f06aa149be6bc94f3edf0e21bd5  ./docs/NUMBERS.md
+fccab7ff376417f2c3eb32fcf3da6bae847345cb7eda20970a7012d28d655fb1  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 7bf8778537ddbae46595f7d9c6b855a0daed192fad571b859f0b189f433f6490  ./docs/SEARCH.md
@@ -2315,6 +2318,7 @@ df6007018511dff76c81d0a60e837934b461cf7cdc03d61f27b56712fae29e6f  ./tools/DECISI
 24a4ba29714850e4f74d6ae315560ef970fa0ef54c9e418e516a3d1f2306b6a2  ./tools/DEFECTS.tsv
 65e337808ffd97db35a0d7be365690ff03abc7b58d43f549729e4e4c4d546187  ./tools/DEFECTS_D30.tsv
 328be29471fc8881d6e94c87e94bcbe77476380cfdef5ba152765c62d20129f7  ./tools/DISPLAY_SURFACES.tsv
+aff895de8cb13f7a2777cb160aaff64c420c83788313b480506ab7c2fea82417  ./tools/DOCLING_BAGH_MEASURED.tsv
 d340b9e1e26344918ae0972a221e35a88e13fe4a905c05a5a19d1c3c8b475e3a  ./tools/DRAWABLE_RESERVED.txt
 7554f70723472438363d0ad269910ac0f817cc8fa51b6042f0bcb0ce292e6206  ./tools/FONT_AMIRI_MEASURED.tsv
 8fdd785bf3860484079dbbd2d900d1763d02292ac4607377dff081264f85d367  ./tools/FOOTNOTE_SPANS.tsv
@@ -2339,6 +2343,9 @@ af1d18d13338119c868a5add3b033063d9cb572575e92b48e71ed9fbdd24508b  ./tools/KEY_NA
 48d0af66f71281364eba3122ccd9a26257a1a4015ccd302a1118aeb45b6d7089  ./tools/KEY_TO_FILE.tsv
 b66fc2a4df928a697fab5c18134849f5fb44fff5848f90b5b6748faaf9e361da  ./tools/LIB_LICENSES.tsv
 dc11fa0f3ca95b5d46068c97330c5822f1c110172a59db4af0faa0a5fbae5b71  ./tools/MANIFEST_ALL.tsv
+18966dca40e0ac57dba73f1ec80615ec8c6974f6dc8cd4ce2e43ef1b307ae386  ./tools/MAQAM_10VERSES_MEASURED.tsv
+b75db4f34a5f0f18030f0784a06b0c02ff302d39de3cee743d4287f42ada765f  ./tools/MAQAM_POS_AUDIT.tsv
+ae9d50ed12466519eba8db28075647c5bf4e109eacd01d9f99210712e5fc1d67  ./tools/MAQAM_WORDCARD_MEASURED.tsv
 78bcf6680beac3818f0656b4834b948e1bb1b870522cd05facc86a0ee3540a09  ./tools/MEASUREMENT_RULES.md
 50912af9fed6c4e1e33f50c62a83d9e36b500258715f979e8fad147b7d8b21b5  ./tools/MIN_HEIGHT_EXCEPTIONS.tsv
 c065971245f9e2ff0ea7ff33b37da014fbec8c73a80bdda4e5f4c1ecf65f76e7  ./tools/MUTAMMIM.md
@@ -2694,6 +2701,7 @@ c5858c556bf6edafc95002f79be0972f9a8a7da711a89badf8e25fb1309304d7  ./tools/m2repo
 c52e9718ea0df106f784fc6c1c0eb289f91db9bb84add3f8fe1f47aa7bc42e61  ./tools/make_baseline.py
 52f7ca14fdba3bad1006665c042a7c60a0b96f2bfc10d506bf96c16b4b94f5c1  ./tools/make_section_icons.py
 9b65ae664ca19c5e491019dda2845ee80827d48845c476bafa5f78eae3d388a6  ./tools/manifests_audit.py
+46eac64c92668f99440640ff7ce4d0a09dd5426561933a1e5a6db77f166610f6  ./tools/maqam/maqam_words.tsv
 e2982c26548d7fe98313b08c3b376f1aedc1677e16040f416cd071ee177f4b37  ./tools/mark_unlicensed_unavailable.py
 0a5ee0a9235a29a22102a12ef95327e3d904fe76308b8e1dca28074d759d6182  ./tools/marker_scan.py
 a23eabe0a0f5db390b216ede958b253dac064c0abe1d56b20900339eaa28bc8b  ./tools/marker_scan_fast.py
