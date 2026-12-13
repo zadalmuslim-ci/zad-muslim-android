@@ -783,3 +783,48 @@ jobs:
       # الانحدار +٠٫٠١ يفشل، وأي كتاب جديد فوق ٢٫٥ لازم يكون في SECTIONS_DEBT.tsv بسببه.
       - name: Sections ratchet (baseline per book)
         run: python3 tools/sections_ratchet.py --scan app/src/main/assets/vol/data/oi_lz
+
+  # 2026-12-13 (main): الحزمة على المسار الحرج لأربع حاجات — gate_book_has_file · MANIFEST_ALL ·
+  # الـURI بتاع oir_hilal/oir_tabacina · measure على الباقي — ومحدش يقدر يعملها من غير الباك، والباك
+  # مش في الشجرة. الجوب ده بيبنيه من الشجرة **ويرفعه artifact** (مش release: قرار محمد إن الباك
+  # مايتحملش كـrelease من غير موافقة). الوكلاء ينزّلوه بـgh run download.
+  # المقيس محليًا: 85 ثانية تحضير (تغطية 991/991) + ضغط 329 ميجا preset 6 ⇒ فوق سقف أي أمر محلي،
+  # وداخل الـCI عادي.
+  corpus-pack-artifact:
+    name: "corpus pack + manifest (artifact for the agents)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build the corpus pack from the tree
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          python3 tools/build_pack.py \
+            --keys tools/PACK_KEYS.txt \
+            --src app/src/main/assets \
+            --under vol/data/oi_lz/ \
+            --out out/zad_corpus.pack \
+            --manifest-out out/zad_corpus.manifest \
+            --pin-out out/PACK_PINS.tsv
+          echo "PACK_BYTES=$(stat -c%s out/zad_corpus.pack)"
+          echo "PACK_SHA256=$(sha256sum out/zad_corpus.pack | cut -d' ' -f1)"
+          echo "MANIFEST_SHA256=$(sha256sum out/zad_corpus.manifest | cut -d' ' -f1)"
+      - name: MANIFEST_ALL section for zad_corpus.pack
+        run: |
+          set -euo pipefail
+          python3 tools/gen_packs_manifest.py out/zad_corpus.pack --out out/MANIFEST_ALL_zad_corpus.tsv
+          wc -l out/MANIFEST_ALL_zad_corpus.tsv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zad_corpus-pack
+          path: |
+            out/zad_corpus.pack
+            out/zad_corpus.manifest
+            out/MANIFEST_ALL_zad_corpus.tsv
+            out/PACK_PINS.tsv
+          if-no-files-found: error
+          retention-days: 30
