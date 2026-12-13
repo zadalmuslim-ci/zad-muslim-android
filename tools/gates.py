@@ -8736,6 +8736,28 @@ CANARY["G182"] = ("__files__", [
      'package com.zadmuslim.app2.benchmark\n\nclass ZzCanaryBench\n'),
 ])
 
+# ---------------------------------------------------------------- G183: سجل القياس الثقيل
+# 2026-12-13 (طلب main): «القياس الثقيل ميتشغّلش في CI خالص … الـCI يشغّل النتيجة مش الحساب».
+# FuzzTest بياخد ١٠٠٠٠ دورة × جولتين. دفع الفرع بياخد ٥٠٠، والليلي بياخد الـ١٠٠٠٠.
+# البوابة دي بتخلّي الفرق مقيس مش مخفي: السجل لازم يكون محدَّث (بصمة FuzzTest.kt) وصفر فشل.
+def _g183(root):
+    import importlib.util
+    here = os.path.dirname(os.path.abspath(__file__))
+    p = os.path.join(here, 'fuzz_baseline.py')
+    spec = importlib.util.spec_from_file_location('g183_fuzz_baseline', p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.check(root)
+
+GATES.append(("G183", "القياس الثقيل: الـbaseline محدَّث (بصمة FuzzTest) وصفر فشل", _g183))
+# كاناري G183: بصمة قديمة في السجل ⇒ لازم تحمرّ.
+CANARY["G183"] = ("__files__", [
+    ("app/src/test/java/com/zadmuslim/app2/FuzzTest.kt", "package com.zadmuslim.app2\n\nclass FuzzTest\n"),
+    ("tools/fuzz_baseline.tsv",
+     "round\tseed\tcycles\tok\tfailures\tsrc_sha256\trecorded_at\n"
+     "A\t-\t10000\t10000\t0\tdeadbeefdeadbeef\t2026-01-01T00:00:00Z\n"),
+])
+
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):
