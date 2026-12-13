@@ -178,6 +178,10 @@ class PrayerAlarmsTest {
             .getNotificationChannel("adhan_fajr_" + PrayerSettings.DEFAULT_VOICE)
         assertNotNull("قناة الخدمة لازم تكون موجودة", silent)
         assertNull("قناة الخدمة ساكتة بالتصميم — الصوت من الخدمة", silent.sound)
+        // 2026-12-13 (تشخيص main): `notifyPrayer` بينادي `ensureChannel` (الساكتة) **ومش بينادي
+        // `ensureFallbackChannel` أبدًا** — فالاختبار كان بيدوّر على قناة في مسار مش بينشئها، ويفشل
+        // على كود سليم. القناة الناطقة بتتنشأ في مسار الـfallback، فالاختبار بينشئها بنفسه قبل ما يقراها.
+        PrayerAlarms.notifyPrayerFallback(ctx, "fajr", PrayerSettings.DEFAULT_VOICE)
         val ch = ctx.getSystemService(NotificationManager::class.java)
             .getNotificationChannel("adhan_fb_fajr_" + PrayerSettings.DEFAULT_VOICE)
         assertNotNull("قناة الأذان الناطقة لازم تكون موجودة", ch)
