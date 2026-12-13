@@ -35,7 +35,7 @@ object Snaps {
  * بيدوّر على نص لقطة أو مسار تحويل بس — يعني شاشة شغّالة ومخفيّة. الفلتر بقى بيعدّي أي معرّف
  * له جسم حقيقي في [genDefs] نفسه، مش لقطة ومش تحويل.
  */
-internal val GEN_REAL_BODY: Set<String> = setOf("hifzSrs", "b3Group")
+internal val GEN_REAL_BODY: Set<String> = setOf("hifzSrs", "b3Group", "futuhat")
 
 fun genDefs(skip: Set<String>): List<ScreenDef> =
     GEN_ENTRIES
@@ -46,7 +46,11 @@ fun genDefs(skip: Set<String>): List<ScreenDef> =
         // وبعد توحيد المخزن (٢٠٢٦-١٢-١٢) الكارت ده بيقرا نفس جدول «ورد المراجعة» ويكتب فيه.
         // 2026-12-13 (main): «خطط الحفظ الجماعية» — جسم حقيقي محلي ([MyGroupScreen])، فالمعرّف
         // بيظهر بقرار صريح بدل ما يفضل صف في السجل بلا شاشة.
-        if (g.id == "b3Group") {
+        // 2026-12-13 (main): «أطلس الفتوحات» — المصدر بقى على الشجرة (فتوح البلدان للبلاذري، `oje`،
+        // ٩٢ قسمًا)، والشاشة بتفتح قارئ المكتبة على الكتاب نفسه. مفيش خريطة مرسومة بالإيد.
+        if (g.id == "futuhat") {
+            FutuhatScreen()
+        } else if (g.id == "b3Group") {
             MyGroupScreen()
         } else if (g.id == "hifzSrs") {
             HifzDueToday(
