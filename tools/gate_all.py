@@ -30,6 +30,7 @@ import gate_coverage  # noqa: E402
 # الوضع: "root" = بياخد مسار الشجرة · "artifact" = محتاج مدخل مش موجود إلا في الـCI (APK/TSV/مفتاح)
 SUBPROC = [
     ("gate_apk_parity", "artifact", 60, "محتاج APK مبنى (--apk)"),
+    ("gate_content_reproducible", "artifact", 900, "محتاج شبكة + البيان الكامل (NEEDS_CI_INPUT)"),
     ("gate_arabic_digits3", "root", 60, ""),
     ("gate_asset_pack_parity", "root", 90, ""),
     ("gate_asset_pins", "artifact", 60, "محتاج APK/مانيفست أصول"),
