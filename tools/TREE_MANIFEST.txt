@@ -1,11 +1,13 @@
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.aiprobe/run-20261213T0553
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.aiprobe/run-20261213T0611
 570ecc2a5789f79a69f9912cee93c549c1a7eb12c9d7d95edc17c9b3e54598bf  ./.githooks/pre-commit
+ed491baca47fb2f269e7149b6d25c6cbdf2589d59a740383712a96a3f3e3fc0e  ./.github/dependabot.yml
 e18b3b9367abb61a2c143ff567060fefe890581dedcb74751d31de7dc9ef19a0  ./.github/workflows/ai-models-probe.yml
 42670c625894f5b2f7a480fd216f7b98f9a99eef04c061b89ec88fab606485ff  ./.github/workflows/ai-probe.yml
 b7969b5efc24d3a852ef8cf9a06a478f59a37ed41983bf6f9135f50d0a28bb13  ./.github/workflows/app-tests.yml
 84154b99e33389db276e04e47d4ad6898b9d6a8b7b9d0f77b0180ee1c4883c4f  ./.github/workflows/ci-apk.yml
 b5ba7caa9dde29a9ae3fc40d177d97f4ce01bfe690add655e2dbfcb6ade55865  ./.github/workflows/ci.yml
+2086bfe76708e52a132eae619d24fee67f4574bca3d85c842eb5bfcb0407025b  ./.github/workflows/codeql.yml
 3d8f257b2031a838c2f9cea77a7ac2f3b45e6716d1f53a64fccc18fe353521bb  ./.github/workflows/deliver.yml
 2e3d476d9aa844b016f8889ee99731ce29eef479364809e63377bafe9d034d43  ./.github/workflows/emulator-matrix.yml
 d84a20d4c07d97792b9221519a71ba31c6a7f979fd737e68f0efa64b9df63246  ./.github/workflows/emulator.yml
@@ -2248,7 +2250,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-fd8ad4df135369a965b8107a84a456eed54cd951a5c4620fcc9e94163c4849bf  ./docs/NUMBERS.md
+5f0e6f1e59366cd29c0b77cfac1ee6f2d373d55dd80e94b43de9e84899dca88d  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 7bf8778537ddbae46595f7d9c6b855a0daed192fad571b859f0b189f433f6490  ./docs/SEARCH.md
@@ -2832,7 +2834,7 @@ f6cba67772ac2d95ea3a69b45da10ffb0becb00447bf4c45421bef6b5e28b67a  ./tools/topic_
 42cd2d1309a7d70e9b528d3550bdc5c2fb7af40c65d42969951d0a25aab18d3c  ./tools/topics_build.py
 ac92ce6a0895765a85741b14a0d3daa4d84e204e1fd73e606d86af682a20df65  ./tools/topics_index.tsv
 0d8b4593f1abf32cc973046066e57d90f7215601c5b94373c657a11bab99ae58  ./tools/ui_audit.py
-06a92e7418010b56086a7723ee8066e06f35468570aefd914331722f4ff86a6e  ./tools/ui_pins.json
+f204142c34017fcd58ed1c0eaa438c0ef43a9ec845411306ba0ebcddfb47f2df  ./tools/ui_pins.json
 f450b908f10b419f567cb63de2b1c1e65ae9a4ab668ecf530f5cde685de00d43  ./tools/ui_spell_allow.tsv
 b13416911db32fecd48cb19312eeb99fae4c2eb8600ca677037736351b780b45  ./tools/ui_spell_forbidden.tsv
 8c7d479fb0f097b8973042685b4e11b1569875bc7ea23f742e27789e69d0300b  ./tools/unref_analyse.py
