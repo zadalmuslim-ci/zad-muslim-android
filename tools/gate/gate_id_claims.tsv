@@ -166,5 +166,6 @@ G483	agent-01M9QK1WJJEPKT2SNMG5Z10NFH	الباتش بيعلن base-sha والك�
 G443	agent-01M9QG8JGH2CQRZYNTJHSRRQ5F	كل تاج بيشاور عليه تست موجود في كود الإنتاج — tools/gate/gate_test_tag_exists.py	2026-12-13
 G328	agent-01M9PDZC69JBD7CKQXXR04Z6CZ	تقسيم أقسام oi مطابق للمصدر (كان براس G181 المحجوز) — tools/gate/gate_oi_split.py	2026-12-13
 G303	agent-01M9PZ2MN9J660D48B6P9MTMV6	أصول بلا مفتاح كتالوج — tools/assets_uncatalogued.py: صفر ملف كتب مشحون ومش موصول	2026-12-14
-G329	pre-2026-12-13	بوابة بايتات المصحف مقابل المصدر المثبّت hafs-3.0.zip — رقم في نطاق ما قبل السجل؛ اللي ربطها بgate_quran_source.py هو خط content/quran-source-revert (2026-12-14)	2026-12-14
 G366	pre-2026-12-13	بوابة تطابق الترميز في الكتل — رقم في نطاق ما قبل السجل؛ اللي ربطها هو task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F) 2026-12-14	2026-12-14
+
+G329	agent-01M9PDZC69JBD7CKQXXR04Z6CZ	نص القرآن المشحون = مصدر مجمع الملك فهد بالبايت (6236 آية · 114 سورة · U+00A0 = 199) — tools/gate_quran_source.py · الرقم في بلوك 320-339 فالمالك هو صاحب البلوك	2026-12-14

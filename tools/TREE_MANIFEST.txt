@@ -19,7 +19,7 @@ d84a20d4c07d97792b9221519a71ba31c6a7f979fd737e68f0efa64b9df63246  ./.github/work
 4b11e7198baf75dfb4425cb707e3895244f6b062d6a9ba13db811cd7856b68ef  ./.github/workflows/fast-apk.yml
 d4a98824fd5bb5724eec09e7336b9e2c6073ac1f75c5fbf4781c693c41a4812d  ./.github/workflows/fast-lane.yml
 9ba815b082829e90ac32ed99031bd12b5e4b8307e35b3c585e660dcafa11ff21  ./.github/workflows/gate-selftest.yml
-e790d9a7ffea8b129ceef05ad01dab209c9c29d6d662881596273dd9651464c2  ./.github/workflows/gates.yml
+71a9eb5ec2f3a05ad15f19d23cf85c6858d01a89c2fba13a86151fae3c485aef  ./.github/workflows/gates.yml
 cd61cf53d7228f64e59a0b3e370638530b90b9d8c414bdb508b55a19fb5a130c  ./.github/workflows/measures.yml
 479553eeceb8b935e41c055cac6a4de90f1d117504f5c9c3e935cf05a5ee4401  ./.github/workflows/motion.yml
 bd9b540b499f468cd58d5fd6b5145142aded33315864ef2c0f5de1883247c0a1  ./.github/workflows/mushaf-pack.yml
@@ -2703,7 +2703,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
 6ac7fa403703444edb90663b2f78a2e0b37a96618ac2c2227a98abe05a16c5a9  ./docs/NEEDS_SOURCE.md
-3e255682b869e08f4433864fb9917fbbeb4b56f82400e1395fb34a1e0e755bb9  ./docs/NUMBERS.md
+de5f77065dced0dbad28c385080f84799c36208def85bc71f7bd384c65e2df53  ./docs/NUMBERS.md
 966b3b11e987fc2df36dfe5d3172f6b461d0c1ecc0d7a50dbbb117852445fadc  ./docs/ORPHAN_ROWS.tsv
 3e84b8ffa831bc823f9bafdc6e36b3d227048b1bd026cf96936204e61c009efe  ./docs/PROCEDURE_VERIFY.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
@@ -3123,7 +3123,7 @@ ddddf5179cd83baccad326d38fbfc263a7e4ad0cbf15f63edc72937da6479714  ./tools/gate/g
 d39b8356cfe8df2e987633f6836793cd2a8ecee537e9ce62521a375274784f6e  ./tools/gate/gate_icon_label.py
 635169b5d6449beebd14ba34b6cd5150d9879053f8fffbe75628417f53fe5379  ./tools/gate/gate_id_blocks.tsv
 6a57753e6b89305ddb73e9e0e794556ba85f1ef5195569d9e844d4694d7954e7  ./tools/gate/gate_id_claims.py
-00df6cfd5b2039cf56a81a37ce8ef7f4c1441660f12b07c9251d681c3c436f5b  ./tools/gate/gate_id_claims.tsv
+664f9ed08b3b82db760667d4c92ae631518a9b7676c7bd328bc239d7180122e4  ./tools/gate/gate_id_claims.tsv
 a0088c98a4fd84a8af08744c0cec56a7f48b6281decc6aafd4c96315ceedc3af  ./tools/gate/gate_import_gate_skip.py
 2a6a51080e6ad7a9d349e9bd3900c38f2060af8347a5ccc080a37a8c1e8162ac  ./tools/gate/gate_loadability.py
 a68695093d3e3cf55a1028d249d33e95c5f99d5975b7b2f4060bc5112559e855  ./tools/gate/gate_lzma_format.py
