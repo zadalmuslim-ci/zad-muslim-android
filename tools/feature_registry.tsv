@@ -255,6 +255,7 @@ OCR عربي	-	-	-	missing	صفر: مفيش OCR/Tesseract/MLKit في أي ملف
 شاشة: juzMap	juzMap	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("juzMap"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("juzMap"	screen	مسجّلة في Screens.kt
 شاشة: kbank	kbank	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("kbank"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("kbank"	screen	مسجّلة في Screens.kt
 شاشة: khatma	khatma	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("khatma"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("khatma"	screen	مسجّلة في Screens.kt
+شاشة: libLicenses	libLicenses	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("libLicenses"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("libLicenses"	screen	مسجّلة في Screens.kt
 شاشة: library	library	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("library"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("library"	screen	مسجّلة في Screens.kt
 شاشة: licenses	licenses	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("licenses"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("licenses"	screen	مسجّلة في Screens.kt
 شاشة: malik	malik	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("malik"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("malik"	screen	مسجّلة في Screens.kt
@@ -323,3 +324,4 @@ OCR عربي	-	-	-	missing	صفر: مفيش OCR/Tesseract/MLKit في أي ملف
 شاشة: wikt120	wikt120	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("wikt120"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("wikt120"	screen	مسجّلة في Screens.kt
 شاشة: wird	wird	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("wird"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("wird"	screen	مسجّلة في Screens.kt
 شاشة: wisdom	wisdom	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("wisdom"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("wisdom"	screen	مسجّلة في Screens.kt
+شاشة: worldmap	worldmap	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("worldmap"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("worldmap"	screen	مسجّلة في Screens.kt
