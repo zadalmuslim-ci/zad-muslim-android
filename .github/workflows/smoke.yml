@@ -36,6 +36,9 @@ jobs:
     env:
       GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
       APP_ID: com.zadmuslim.app2
+      # نفس اللي emulator-matrix.yml بيستخدمه — keys.bin مختوم بشهادة الإصدار، ولازم يتعاد ختمه
+      # تحت شهادة ciTest المؤقتة وإلا التطبيق ما بيفتحش على المحاكي.
+      RELEASE_CERT_PIN: 96b3e0aa7fe0a2378832533440106476b2b16da9252904899b17f1a2ab199444
     steps:
       - uses: actions/checkout@v4
         with:
@@ -93,9 +96,50 @@ jobs:
           echo "ZAD_CI_STORE_FILE=$GITHUB_WORKSPACE/.ci/ci-key/zad-ci.jks" >> "$GITHUB_ENV"
           echo "ZAD_CI_STORE_PW_FILE=$GITHUB_WORKSPACE/.ci/ci-key/store.pw" >> "$GITHUB_ENV"
           echo "ZAD_CI_KEY_ALIAS=$ALIAS" >> "$GITHUB_ENV"
+          PIN="$(keytool -exportcert -keystore .ci/ci-key/zad-ci.jks -alias "$ALIAS" -storepass "$PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
+          echo "CI_CERT_SHA=$PIN" >> "$GITHUB_ENV"
+          echo "::notice title=ciTest key::certificate sha256=$PIN"
+
+      # 2026-12-13 (عيب مقيس في أول رن للسموك، 49061945755):
+      #   Cannot locate tasks that match ':app:assembleCiTestAndroidTest' as task 'assembleCiTestAndroidTest' not found
+      # السبب: التاسك ده بيتسجّل بس لما -Pzad.testBuildType=ciTest مبعوت — وemulator-matrix.yml بيبعته،
+      # والسموك لأ. ونفس الحاجة keys.bin لازم يتعاد ختمه تحت شهادة ciTest.
+      - name: إعادة ختم keys.bin تحت شهادة ciTest
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet --break-system-packages cryptography 2>/dev/null \
+            || python3 -m pip install --quiet cryptography 2>/dev/null || true
+          python3 tools/zpk_unseal.py \
+            --keys-bin app/src/main/assets/keys.bin \
+            --from-pin "$RELEASE_CERT_PIN" \
+            --to-pin "$CI_CERT_SHA" \
+            --out app/src/ciTest/assets/keys.bin
+
+      - name: بناء APK ciTest + APK التستات
+        run: |
+          set -o pipefail
           mkdir -p out
-          gradle :app:assembleCiTest :app:assembleCiTestAndroidTest --no-daemon
-          find app/build/outputs/apk -name '*.apk' -exec cp {} out/ \; || true
+          rc=0
+          for attempt in 1 2 3; do
+            rc=0
+            gradle :app:assembleCiTest :app:assembleCiTestAndroidTest \
+              -Pzad.ciCertSha="$CI_CERT_SHA" -Pzad.testBuildType=ciTest \
+              --no-daemon --stacktrace > build.log 2>&1 || rc=$?
+            [ "$rc" -eq 0 ] && break
+            if grep -q 'status code 429' build.log; then
+              echo "MAVEN_429 attempt=$attempt/3 — إعادة بعد ٦٠ ثانية"
+              [ "$attempt" -lt 3 ] && sleep 60
+              continue
+            fi
+            break
+          done
+          if [ "$rc" -ne 0 ]; then
+            grep -nE "^(FAILURE|\* What went wrong|Caused by:|e: file|e: |Execution failed)" build.log | head -40 || true
+            tail -100 build.log
+            echo "::error::SMOKE_BUILD_FAILED rc=$rc — التفاصيل فوق وفي build.log"
+            exit 1
+          fi
+          find app/build/outputs/apk -name '*.apk' -exec cp {} out/ \; 2>/dev/null || true
           ls -l out
 
       - name: تشغيل المحاكي والبناء عليه
