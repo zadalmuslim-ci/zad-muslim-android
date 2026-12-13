@@ -599,7 +599,12 @@ tasks.withType<Test>().configureEach {
         .forEach { k -> providers.systemProperty(k).orNull?.let { systemProperty(k, it) } }
     // A fresh JVM per class: Compose/AppNotIdle state from one class used to leak into the next and turn a green
     // class red in a shared JVM. One fork per class costs time and buys a real result for all 69 classes at once.
-    forkEvery = 1
+    // 2026-12-13 (main، مقيس): `forkEvery = 1` = JVM جديد **لكل كلاس** (469 إقلاع). الـworker كان
+    // بيموت وهو بيقلع (12 JVM في 60 ثانية · STARTED=0 · الـstack RUNNABLE في تحميل كلاسات مش WAITING
+    // على قفل ⇒ مش deadlock · والذاكرة 634 من 1993 ميجا ⇒ مش جوع ذاكرة). الـfork اللي بيعدّي بيشتغل
+    // عادي (PrayerAlarmsTest 14/14 في 19.5 ثانية). ⇒ ميزانية الـ45 دقيقة كانت بتخلص في الإقلاع.
+    // forkEvery = 0: JVM واحد لكل worker. لو ظهر تسريب حالة بين تستات، يرجع 20 (مش 1).
+    forkEvery = (project.findProperty("testForkEvery") as String?)?.toIntOrNull() ?: 0
     // 2026-12-13 (طلب main): الرَنَر فيه ٤ أنوية والشِردة كانت بتشغّل فورك واحد ⇒ ٧٥٪ من الجهاز نايم.
     // forkEvery = 1 بيدي كل كلاس JVM نضيف (وده اللي حلّ تسريب حالة Compose)، وmaxParallelForks
     // بيشغّل ٤ من الأجهزة دي في نفس الوقت — نضيف برضه، مجرد توازي.

@@ -63,3 +63,6 @@ titles_with_tag_residue	2	titles	ace6f952	task-agent:ci	cmd
 titles_scanned	137554	titles	ace6f952	task-agent:ci	cmd
 v7_names_covered	511/511	books	ace6f952	task-agent:ci	cmd
 screen_census_defs	62	screens	ace6f952	task-agent:ci	cmd
+test_fork_every	0	jvm	dfe313ad	task-agent:ci	app/build.gradle.kts forkEvery (كان 1 = JVM لكل كلاس)
+test_heap	1200m	heap	dfe313ad	task-agent:ci	-PtestHeap في app-tests.yml
+test_forks	2	workers	dfe313ad	task-agent:ci	-PtestForks في app-tests.yml (كان nproc)

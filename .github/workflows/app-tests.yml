@@ -271,8 +271,8 @@ jobs:
           # (maxParallelForks = testForks) · ومراقب jstack بياخد ستاك العمال كل ٣٠ ثانية عشان
           # الكلاس اللي بيضرب السقف يطلع **بالاسم** مش «الرن قعد كتير».
           NPROC=$(nproc); echo "NPROC=$NPROC"
-          ( gradle :app:testDebugUnitTest -PtestTimeoutMin=18 -PtestForks=$NPROC -DfuzzCycles=$CYCLES $HP \
-              -Pzad.embedCorpus=YES --no-daemon --continue --max-workers=$((NPROC)) \
+          ( gradle :app:testDebugUnitTest -PtestTimeoutMin=18 -PtestForks=2 -PtestHeap=1200m -PtestForkEvery=0 -DfuzzCycles=$CYCLES $HP \
+              -Pzad.embedCorpus=YES --no-daemon --continue --max-workers=2 \
               ${ARGS[@]+"${ARGS[@]}"} > test.log 2>&1 ; echo $? > gradle_rc.txt ) &
           GRADLE_PID=$!
           mkdir -p jstack
@@ -446,7 +446,7 @@ jobs:
           set -o pipefail
           export ZAD_CORPUS="$GITHUB_WORKSPACE/final_pack/zad_corpus.pack"
           gradle :app:testDebugUnitTest --tests '*ButtonSweepRobolectricTest*' \
-            -PtestTimeoutMin=30 -PtestForks=$(nproc) -Pzad.embedCorpus=YES --no-daemon --continue \
+            -PtestTimeoutMin=30 -PtestForks=2 -PtestHeap=1200m -PtestForkEvery=0 -Pzad.embedCorpus=YES --no-daemon --continue \
             > sweep.log 2>&1 || true
           grep -h "ZAD_BUTTONS_JVM" sweep.log || echo "::error::سطر ZAD_BUTTONS_JVM غايب — الفحص مشتغلش (FAIL مش SKIP)"
           CSV=$(ls app/build/test-out/buttons_jvm.csv build/test-out/buttons_jvm.csv 2>/dev/null | head -1)
