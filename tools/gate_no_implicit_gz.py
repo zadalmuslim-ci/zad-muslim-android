@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""G196 — لا أصل `*.gz` بيقراه الكود بنفس الاسم بـGZIPInputStream.
+"""G580 — لا أصل `*.gz` بيقراه الكود بنفس الاسم بـGZIPInputStream.
 
 السبب (مقاس، رن 49088932780): تاسك AGP `mergeShipAssets` بيفكّ ضغط أي أصل في
 `assets/` لاحقته `.gz` وبيرميه **بدون** اللاحقة. يعني:
@@ -109,14 +109,14 @@ def report(root, exc, quiet=False):
     bad = [o for o in offenders if o[0] not in exc]
     if not adir_exists:
         if not quiet:
-            print("G196 MISSING: مجلد app/src/main/assets مش موجود تحت %s — صفر مدخلات ≠ نجاح" % root)
+            print("G580 MISSING: مجلد app/src/main/assets مش موجود تحت %s — صفر مدخلات ≠ نجاح" % root)
         return False, 0, 0
     if gz_count == 0:
         if not quiet:
-            print("G196 MISSING: صفر أصل *.gz متتبَّع تحت app/src/main/assets — مش مقيس، مش ناجح")
+            print("G580 MISSING: صفر أصل *.gz متتبَّع تحت app/src/main/assets — مش مقيس، مش ناجح")
         return False, 0, 0
     if not quiet:
-        print("G196 مقيس: أصول .gz = %d · مقروءة بـGZIPInputStream = %d · مستثناة = %d · مخالفة = %d"
+        print("G580 مقيس: أصول .gz = %d · مقروءة بـGZIPInputStream = %d · مستثناة = %d · مخالفة = %d"
               % (gz_count, len(offenders), len(offenders) - len(bad), len(bad)))
         for asset, path, ln in bad:
             print("FAIL  %s  ←  %s:%d  (GZIPInputStream على نفس الاسم)" % (asset, path, ln))
@@ -183,7 +183,7 @@ def selftest():
         print(("PASS  " if passed else "FAIL  ") + name)
         if not passed:
             failed += 1
-    print("G196-SELFTEST: %s (%d/%d)" % ("PASS" if failed == 0 else "FAIL", len(cases) - failed, len(cases)))
+    print("G580-SELFTEST: %s (%d/%d)" % ("PASS" if failed == 0 else "FAIL", len(cases) - failed, len(cases)))
     return failed == 0
 
 
@@ -199,7 +199,7 @@ def main():
         sys.exit(2)
     exc = load_exceptions(a.root)
     ok, total, bad = report(a.root, exc)
-    print("G196: %s" % ("PASS" if ok else "FAIL"))
+    print("G580: %s" % ("PASS" if ok else "FAIL"))
     sys.exit(0 if ok else 1)
 
 
