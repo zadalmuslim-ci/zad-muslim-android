@@ -25,9 +25,12 @@ def is_delivery(tree='.'):
 def model_touches_ui_text(tree='.'):
     """هل فيه سكربت في الشجرة بينادي مزوّد على نص واجهة؟ (شرط الحالة ٢ و٣)"""
     roots = [os.path.join(tree, 'tools'), os.path.join(tree, 'scripts')]
+    # 2026-12-13 (مقاس): أول نسخة من الدالة طابقت **نفسها** — الملف ده فيه أنماط المزوّد وأنماط نص
+    # الواجهة كنصوص، فالفحص لقى نفسه وقال «فيه موديل في المسار». البوابات نفسها مش خط إنتاج، فبتتشال.
+    _gate_dir = os.path.join(tree, 'tools', 'gate')
     for root in roots:
         for dirpath, _dirs, files in os.walk(root):
-            if '__pycache__' in dirpath:
+            if '__pycache__' in dirpath or os.path.abspath(dirpath).startswith(os.path.abspath(_gate_dir)):
                 continue
             for fn in files:
                 if not fn.endswith(('.py', '.sh', '.kt')):
