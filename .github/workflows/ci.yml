@@ -34,6 +34,42 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # 2026-12-13 (طلب main، جذري): مفيش سوييت كاملة على كل دفعة. الـjob ده بيقول أي مجلد اتغيّر
+  # في الدفعة دي، والجوبات التقيلة بتشتغل بس لو مجلدها اتغيّر. السوييت الكاملة بقت على
+  # app-tests.yml (١٢ شِردة) مش هنا.
+  changes:
+    name: "اللي اتغيّر في الدفعة"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      app: ${{ steps.d.outputs.app }}
+      core: ${{ steps.d.outputs.core }}
+      zpk: ${{ steps.d.outputs.zpk }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: d
+        name: Diff against the previous commit on the branch
+        run: |
+          set -euo pipefail
+          BASE="$(git rev-parse HEAD^ 2>/dev/null || echo '')"
+          if [ -z "$BASE" ]; then
+            echo "BASE=none — أول كوميت على الفرع، كل حاجة اتغيّرت"
+            echo "app=true" >> "$GITHUB_OUTPUT"; echo "core=true" >> "$GITHUB_OUTPUT"; echo "zpk=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          CH="$(git diff --name-only "$BASE" HEAD)"
+          echo "CHANGED_FILES=$(printf '%s\n' "$CH" | wc -l)"
+          printf '%s\n' "$CH" | head -40
+          for m in app core zpk; do
+            if printf '%s\n' "$CH" | grep -qE "^$m/|^gradle/|^build.gradle|^settings.gradle|^gradle.properties"; then
+              echo "$m=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "$m=false" >> "$GITHUB_OUTPUT"
+            fi
+          done
+
   triggers:
     # 2026-12-12 (قرار main): الـworkflows بقت متسلسلة بـ`workflow_run`. لو اسم في `workflows:`
     # مش مطابق، اللي بعده ما بيشتغلش **وما بيقولش إنه ما اشتغلش**. الـjob ده بيسأل السؤال ده
@@ -57,9 +93,12 @@ jobs:
           echo "TRIGGERS=OK"
 
   core-tests:
+    needs: changes
+    if: needs.changes.outputs.core == 'true'
     name: ":core:test"
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # 2026-12-13 (طلب main): سقف ٢٠ دقيقة لكل جوب قياس. اللي يعدّيها يفشل بصوت عالي.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -201,9 +240,13 @@ jobs:
         run: gradle :app:verifyCorpusSha --no-daemon --stacktrace
 
   app-unit-tests:
+    needs: changes
+    # 2026-12-13 (طلب main): الجوب ده بقاله بديل مقسّم على ١٢ شِردة في app-tests.yml.
+    # هنا بيشتغل بس لما app/ يتغيّر، وبسقف زمني بيعلن نفسه بدل ما يتقتل صامت.
+    if: needs.changes.outputs.app == 'true'
     name: ":app:testDebugUnitTest (Robolectric)"
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 20
     # gh release download محتاج قراءة المحتويات. قراءة بس.
     permissions:
       contents: read

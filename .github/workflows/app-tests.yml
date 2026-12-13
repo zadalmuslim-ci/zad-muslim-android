@@ -30,11 +30,13 @@ jobs:
   shard:
     name: shard ${{ matrix.shard }}/4
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # 2026-12-13 (طلب main، جذري): ٤ شِردات × ~٢٩ دقيقة = رن ساعة. بقوا ١٢ شِردة × ~١٠ دقايق.
+    # والسقف ٢٠ دقيقة على الجوب: أي رن بيعدّيها بيفشل بالاسم بدل ما يتقتل صامت.
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     env:
       GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
     steps:
@@ -100,6 +102,8 @@ jobs:
       # تدّي نفس الأقسام في كل تشغيل، والرقم يبقى قابل للتكرار.
       - name: Pick this shard's classes (deterministic round-robin)
         id: pick
+        env:
+          SHARDS: '12'
         run: |
           set -euo pipefail
           python3 - "${{ matrix.shard }}" <<'PY'
@@ -118,7 +122,8 @@ jobs:
                   fq = os.path.relpath(p, root)[:-3].replace(os.sep, ".")
                   names.append(fq)
           names.sort()
-          mine = [n for i, n in enumerate(names) if i % 4 == shard - 1]
+          TOTAL = int(os.environ.get("SHARDS", "12"))
+          mine = [n for i, n in enumerate(names) if i % TOTAL == shard - 1]
           print("TOTAL_CLASSES=%d SHARD_CLASSES=%d" % (len(names), len(mine)))
           if not mine:
               print("::error::الشِرد ده فاضي — التقسيم غلط، مش الشجرة")
@@ -139,11 +144,10 @@ jobs:
             [ -n "$c" ] && ARGS+=(--tests "$c")
           done < shard_classes.txt
           echo "FILTERS=${#ARGS[@]}"
-          # 2026-12-13 (قرار main، مقيس): السقف كان ٢٥ دقيقة للشِرد. المقاس من الرن الكامل
-          # `bb70ba99`: ٦٩٢ تست في ٤٥ دقيقة = ٣.٩ ثانية/تست ⇒ ١٧٧١ تست ÷ ٤ شِردات ≈ ٢٩ دقيقة
-          # للشِرد الواحد. يعني ٢٥ كان هيقتل كل شِرد قبل ما يخلّص ويرجّعنا لنفس «صفر XML».
-          # ٤٥ بتسيب ١٦ دقيقة فايض، وجوب الـworkflow كله ٩٠.
-          gradle :app:testDebugUnitTest -PtestTimeoutMin=45 --no-daemon --max-workers=2 ${ARGS[@]+"${ARGS[@]}"} 2>&1 | tail -400 | tee test.log
+          # 2026-12-13 (قرار main، مقيس): المقاس من الرن الكامل على bb70ba99: ٦٩٢ تست في ٤٥ دقيقة
+          # = ٣.٩ ثانية/تست ⇒ ١٧٧١ تست. بـ٤ شِردات ≈ ٢٩ دقيقة للشِرد (٢٥ كان بيقتلها).
+          # بـ١٢ شِردة ≈ ١٠ دقايق. السقف ١٨ = فايض ٨ دقايق تحت سقف الجوب ٢٠.
+          gradle :app:testDebugUnitTest -PtestTimeoutMin=18 --no-daemon --max-workers=2 ${ARGS[@]+"${ARGS[@]}"} 2>&1 | tail -400 | tee test.log
           rc=${PIPESTATUS[0]}
           XML=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
           echo "SHARD_XML=$XML"
