@@ -7882,9 +7882,7 @@ def G123(root):
 
     قبل التعديل: 11 حالة كلها بتفشّل. بعده: 0 من (ب) — والـ11 (أ) بتتسجل بأسمائها في التفصيل.
     """
-    books = list(_g107_load(root))
-    if not books:
-        return False, "مفيش ملفات متن مقروءة — البوابة مش قادرة تقيس"
+    # 2026-12-13: نفس عطل G124 — `list()` لكل الكتب = OOM. القياس ملف ملف.
     prov = {}
     for name, rows in _g107_prov_groups(root):
         prov[name] = {r[0]: r[3] for r in rows}
@@ -7892,7 +7890,7 @@ def G123(root):
     from_src = 0
     ours = 0
     examples = []
-    for name, arr in books:
+    for name, arr in _g107_load(root):
         rows = prov.get(name, {})
         for i, it in enumerate(arr):
             if not isinstance(it, list) or len(it) < 2:
@@ -7925,13 +7923,14 @@ def G124(root):
     (علامتان ورا بعض، والسطر اللي بعد عنوان بسطر واحد). الأقسام دي مش عيب عندنا — العيب هو قسم
     فاضي **بلا سند**: عنوان ومتنه ضاع في الاستخراج. الرقم الخام بيتعرض كله، والفشل على بلا_سند.
     """
-    books = list(_g107_load(root))
-    if not books:
-        return False, "مفيش ملفات متن مقروءة — البوابة مش قادرة تقيس"
+    # 2026-12-13: كان `list(_g107_load(root))` بيمسك كل الكتب في الرام ⇒ البوابة كانت
+    # بتتقتل OOM على الشجرة الحقيقية (675 ملف / 325MB lzma) ومحدش شاف رقمها.
+    # القياس بقى ملف ملف: نفس الحكم، ذاكرة ثابتة.
     prov = {}
     for name, rows in _g107_prov_groups(root):
         prov[name] = {r[0]: r[3] for r in rows}
     bad_rows = len(_G107_PROV_BAD)
+    _nfiles = 0
     total = 0
     empty = 0
     from_src = 0
@@ -7939,7 +7938,8 @@ def G124(root):
     unmeasured = 0
     unmeasured_books = []
     examples = []
-    for name, arr in books:
+    for name, arr in _g107_load(root):
+        _nfiles += 1
         measured = name in prov
         rows = prov.get(name, {})
         if not measured:
@@ -7959,6 +7959,8 @@ def G124(root):
                 unsourced += 1
                 if len(examples) < 5:
                     examples.append("%s#%d «%s…»" % (name, i, (it[0] or "")[:24]))
+    if _nfiles == 0:
+        return False, "مفيش ملفات متن مقروءة — البوابة مش قادرة تقيس"
     if total == 0:
         return False, "صفر قسم — مش مقيس"
     head = ("أقسام=%d (تقرير) · متن_فاضي=%d (تقرير) · فاضي_بسند_من_المصدر=%d (تقرير) · "

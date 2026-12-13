@@ -542,7 +542,7 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
                     // 2026-12-12: قسم متنُه كله حاشية محقق بيفضى بعد القصّ. القياس على الهيد بعد إصلاح
                     // نهاية الحاشية: EMPTIED=0 في سير أعلام النبلاء — الفلتر ده شبكة أمان عشان قسم فيه
                     // حاشية ما يختفيش من القايمة لو القاعدة اتغيّرت تاني.
-                    val shown = remember(all) { all.filter { it.text.isNotBlank() || it.notes > 0 } }
+                    val shown = remember(all) { Books.visibleSections(all) }
                     val hidden = all.size - shown.size
                     if (hidden > 0) Text("$hidden عنوانًا بلا نص — مخفي", Modifier.testTag("${tag}_hidden_count"))
                     LazyColumn {
@@ -565,7 +565,9 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
                 }
                 val paras = (if (showNotes) (cur.s.full ?: cur.s.text) else cur.s.text).split("\n")
                 // فهرس الجزء (من الفهرس المشحون أو ملف الكتاب المباشر) لأبواب خريطة الكتاب.
-                val chapterSecs = rememberVolumeSections(cur.b, cur.v.id).secs
+                // 2026-12-13: خريطة الأبواب كانت بتاخد الأقسام **الخام**، وقايمة الأقسام تحت بتاخد
+                // المفلتر (`shown`) — فاختيار باب من الخريطة بيوصل لقسم متنه فاضي. الفلتر بقى واحد.
+                val chapterSecs = readerChapters(rememberVolumeSections(cur.b, cur.v.id).secs)
                 // 2026-12-13: حفظ الموضع لكل مقطع بيتفتح — عشان «متابعة قراءة الكتاب» ترجع لنفس المكان.
                 // بيتكتب بس لما قايمة أقسام الجزء تكون وصلت، وإلا الفهرس بيبقى -1 ونحفظ صفر بالغلط.
                 LaunchedEffect(cur.b.key, cur.v.id, chapterSecs) {
@@ -623,3 +625,12 @@ private fun MissingBooksRow(tag: String) {
         }
     }
 }
+
+/**
+ * فهرس أبواب القارئ = **نفس** قايمة الأقسام المعروضة، بنفس الفلتر (`Books.visibleSections`).
+ *
+ * 2026-12-13: الخريطة كانت بتاخد الأقسام الخام والقايمة بتاخد المفلتر، فالباب اللي متنه فاضي
+ * (فاصل أو عنوان فقط) بيظهر في الخريطة وبيوصل لقسم فاضي. دالة واحدة عشان الفلتر ما يتفرّقش تاني.
+ */
+fun readerChapters(secs: List<BookSection>?): List<BookSection>? =
+    secs?.let { Books.visibleSections(it) }

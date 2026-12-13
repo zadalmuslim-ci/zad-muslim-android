@@ -95,6 +95,12 @@ def parse(text, fallback=False):
 # بترجّع الترويسة ومحدش يعرف ليه. مقيس: ٧ متون من ٥١١.
 # **اللي بيتشال**: البلوك المنظّم بس. **اللي بيفضل**: النثر بعده (ترجمة المؤلف، مقدمة المحقق النصية) —
 # شيل بيانات ≠ شيل محتوى.
+# 2026-12-13: ماركرات الخط الآلي (AUTO / EDITOR / CHECK) كانت بتدخل العناوين المشحونة —
+# G161 قاس ١٬٢١٩ عنوان في ١١ مجلد. الماركر أثر أداة، مش نص كتاب، فبيتشال هنا في الباني:
+# من **أول** العنوان بس، وبقية العنوان ما تتلمسش (نفس قاعدة tools/clean_titles.py).
+TITLE_MARK = re.compile(r'^\s*(AUTO|EDITOR|CHECK)\s*[|\]:\-]?\s*')
+
+
 BIB_LABELS = ("الكتاب", "المؤلف", "المحقق", "الناشر", "الطبعة", "عدد الأجزاء", "عدد الصفحات",
               "المصدر", "الجزء", "تحقيق", "الناشرون")
 _BIB_ALT = "|".join(BIB_LABELS)
@@ -188,13 +194,23 @@ def main():
     secs = parse(text, fallback=fallback)
     # 2026-12-13 (قرار main): الترويسة الببليوغرافية بتتشال هنا — في الباني — مش في أداة بعده.
     secs, bib_removed = strip_bib_header(secs)
+    marks = 0
+    if secs:
+        fixed = []
+        for t, b in secs:
+            t = t or ''
+            if TITLE_MARK.match(t):
+                t = TITLE_MARK.sub('', t, count=1).strip()
+                marks += 1
+            fixed.append((t, b))
+        secs = fixed
     arr = [[t, b] for t, b in secs]
     head = 'DB.oi=window.DB.oi||{};DB.oi["%s"]=' % a.key
     blob = (head + json.dumps(arr, ensure_ascii=False) + ';').encode('utf-8')
     open(a.out, 'wb').write(lzma.compress(blob, format=lzma.FORMAT_ALONE, filters=FILTERS))
     data = open(a.out, 'rb').read()
     letters = sum(len(t) + len(b) for t, b in secs)
-    print('bib_removed=%d ' % bib_removed + 'key=%s · أقسام=%d · بعنوان=%d · بلا_عنوان=%d · حروف=%d · lzma=%d · sha256=%s' % (
+    print('bib_removed=%d markers_cleaned=%d ' % (bib_removed, marks) + 'key=%s · أقسام=%d · بعنوان=%d · بلا_عنوان=%d · حروف=%d · lzma=%d · sha256=%s' % (
         a.key, len(secs), sum(1 for t, b in secs if t), sum(1 for t, b in secs if not t),
         letters, len(data), hashlib.sha256(data).hexdigest()))
     return 0
