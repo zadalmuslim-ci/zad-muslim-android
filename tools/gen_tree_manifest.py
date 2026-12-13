@@ -71,13 +71,13 @@ def list_files(root, exclude):
     if not top:
         return walk(root, exclude)
     try:
-        # 2026-12-13 (مقاس): `git ls-files` لوحده بيرجّع **المتتبَّع بس**، فملف جديد لسه
-        # untracked بيغيب عن المانيفست ⇒ لو اتولّد المانيفست قبل `git add`، الكوميت بيدخل
-        # ناقص ملف والبوابة G58 بتحمرّ بعد الدفع (حصل النهاردة على 0f9db5e: 3081 بدل 3084).
-        # و`--others --exclude-standard` بيضيف غير المتتبَّع **غير المستثنى في .gitignore**،
-        # فالناتج بقى نفسه قبل `git add` وبعده: الترتيب مبقاش بيفرق، والقاعدة الإجرائية اتشالت.
-        raw = subprocess.run(["git", "-C", top, "ls-files", "-z", "--cached", "--others",
-                              "--exclude-standard"],
+        # 2026-12-13 (رجوع بعد قياس): جرّبت أضيف --others --exclude-standard عشان المانيفست
+        # يشوف الملفات غير المتتبَّعة، فبقى الناتج نفسه قبل git add وبعده. بس ده كسر G58 في الـCI:
+        # الخطوات اللي قبل الفحص في نفس الـjob بتولّد ملفات غير متتبَّعة (feature_registry.tsv
+        # وأخواتها)، فدخلت المانيفست ⇒ STALE على الـrunner والمانيفست مطابق محليًا.
+        # رجعنا لـgit ls-files (المتتبَّع بس): تعريف الشجرة = اللي بيتشحن، مش اللي على القرص.
+        # والقاعدة بقت صريحة: ولّد المانيفست بعد git add.
+        raw = subprocess.run(["git", "-C", top, "ls-files", "-z"],
                              capture_output=True, check=True).stdout.decode("utf-8", "replace")
     except Exception:
         return walk(root, exclude)
