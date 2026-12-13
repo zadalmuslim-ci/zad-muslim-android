@@ -251,7 +251,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
+      # 2026-12-13 (قرار main): G187 بيقارن الكوميت بأبوه، فمحتاج تاريخ — fetch-depth: 2.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - uses: actions/setup-python@v5
         with:
@@ -268,6 +271,11 @@ jobs:
 
       # 2026-12-12: `git apply -3` ساب تعارض في `Guard.kt` و`RepairPass.kt` واتدفع. الشجرة اللي فيها
       # علامة تعارض مش شجرة، وأي رقم عليها رقم على حاجة مش موجودة.
+      # 2026-12-13 (قرار main): «ممنوع الحذف» قاعدة مفروضة، مش وعد. أي ملف محتوى بيتشال من غير
+      # سطر في tools/REMOVED.tsv (أو REMOVED_PATHS.tsv) = FAIL بالاسم.
+      - name: Gate G187 — no content deletion without a removal-log row
+        run: python3 tools/gate_no_deletion.py .
+
       - name: Gate G142 — no conflict markers (a file with a marker is not a build)
         run: |
           set -euo pipefail
