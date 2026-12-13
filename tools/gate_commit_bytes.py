@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""G198 — الملف اللي اتكومّت لازم يكون بنفس بايتات اللي كتبته.
+"""G582 — الملف اللي اتكومّت لازم يكون بنفس بايتات اللي كتبته.
 
 الغلطة اللي البوابة دي بتمنعها (٢٠٢٦-١٢-١٣): `docs/SEARCH.md` اتكومّت ومحتواه مكرر
 (20,309 بايت بدل 11,592) لأن محرّر الويب اتملا مرتين، وأنا اتأكدت إن **جزء** من النص
@@ -49,7 +49,7 @@ def compare(local_bytes, remote_bytes):
 
 def check(repo, branch, path, local):
     if not os.path.isfile(local):
-        print("G198 MISSING: الملف المحلي مش موجود: %s" % local)
+        print("G582 MISSING: الملف المحلي مش موجود: %s" % local)
         return False
     local_bytes = open(local, "rb").read()
     try:
@@ -59,13 +59,13 @@ def check(repo, branch, path, local):
             remote = None
             status = 404
         else:
-            print("G198 MISSING: الشبكة رجّعت %s" % e.code)
+            print("G582 MISSING: الشبكة رجّعت %s" % e.code)
             return False
     except Exception as e:
-        print("G198 MISSING: مقدرتش أقرا من الفرع (%s)" % e.__class__.__name__)
+        print("G582 MISSING: مقدرتش أقرا من الفرع (%s)" % e.__class__.__name__)
         return False
     ok, reason = compare(local_bytes, remote)
-    print("G198 %s  %s@%s:%s — %s" % ("PASS" if ok else "FAIL", repo, branch, path, reason))
+    print("G582 %s  %s@%s:%s — %s" % ("PASS" if ok else "FAIL", repo, branch, path, reason))
     return ok
 
 
@@ -83,7 +83,7 @@ def selftest():
         print(("PASS  " if passed else "FAIL  ") + name)
         if not passed:
             failed += 1
-    print("G198-SELFTEST: %s (%d/%d)" % ("PASS" if failed == 0 else "FAIL", len(cases) - failed, len(cases)))
+    print("G582-SELFTEST: %s (%d/%d)" % ("PASS" if failed == 0 else "FAIL", len(cases) - failed, len(cases)))
     return failed == 0
 
 
