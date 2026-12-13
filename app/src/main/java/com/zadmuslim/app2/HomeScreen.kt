@@ -148,11 +148,12 @@ fun HomeScreen(defs: List<ScreenDef>, modifier: Modifier = Modifier, onOpen: (Sc
                         Modifier.zadEnterD(d, 1)
                             .padding(horizontal = dpx(DesignTokens.SCREEN_MARGIN.toFloat()), vertical = dpx(DesignTokens.SPACE[3].toFloat())),
                     ) {
-                        // المحتوى بيتحمّل هنا مرة واحدة (كارت الرئيسية بيترسم قبل ما أي شاشة تفتح).
+                        // 2026-12-13: التحميل بيتنفّذ **قبل** أول قراءة في نفس التركيب، واليوم بيتحسب
+                        // بدالة واحدة (`DailyHadith.todayEpoch`) بنفس توقيت المستخدم — مش حساب محلّي هنا.
                         remember { com.zadmuslim.app2.dailyhadith.DailyHadith.load(ctx) }
                         com.zadmuslim.app2.dailyhadith.DailyHadithCard(
                             entry = com.zadmuslim.app2.dailyhadith.DailyHadith.ofDay(
-                                com.zadmuslim.app2.deeds.DeedCalendar.epochDayOfMillis(
+                                com.zadmuslim.app2.dailyhadith.DailyHadith.todayEpoch(
                                     System.currentTimeMillis(), java.util.TimeZone.getDefault()
                                 )
                             ),

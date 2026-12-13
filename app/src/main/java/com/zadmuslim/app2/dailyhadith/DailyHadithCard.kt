@@ -47,7 +47,9 @@ fun DailyHadithCard(
 ) {
     val d = ZadIdentity.current
     val p = zadPalette(d)
-    val body = remember(entry) { entry?.let { matnOf(it) } ?: "" }
+    // 2026-12-13: المتن بيتحسب **مرة واحدة** لكل حديث وبيتخزن. قبل كده كان بيتحسب وقت الرسم، و`IsnadParser`
+    // بسقف ٥٠ مللي (حالة TIMEOUT بترجّع النص كامل) — فنفس الحديث كان بيطلع بمتن تارة وبسند تارة على جهاز مشغول.
+    val body = remember(entry) { entry?.let { matnCached(it) } ?: "" }
     ZadCard(
         d, p,
         modifier.fillMaxWidth()
@@ -77,6 +79,23 @@ fun DailyHadithCard(
             modifier = Modifier.padding(top = dpx(ZadIdentity.space(1)), bottom = dpx(ZadIdentity.space(2)))
                 .testTag("home_hadith_grade_basis"))
     }
+}
+
+/**
+ * كاش المتن: أول حساب هو اللي بيتعرض على طول، مش كل رسم بيحسب من جديد.
+ *
+ * المفتاح مقارنة **بالمرجع** (`===`) مش بالمعرّف: نفس الكائن = نفس النص بالحرف، فمفيش خطر إن مدخل
+ * بمعرّف مكرر من أصل تاني ياخد متن حد تاني. الكاش لمدخل واحد كفاية — الكارت بيعرض حديث يوم واحد.
+ */
+@Volatile private var cachedEntry: DailyHadithEntry? = null
+@Volatile private var cachedBody: String = ""
+
+fun matnCached(entry: DailyHadithEntry): String {
+    if (cachedEntry === entry && cachedBody.isNotEmpty()) return cachedBody
+    val v = matnOf(entry)
+    cachedEntry = entry
+    cachedBody = v
+    return v
 }
 
 /** المتن من النص الأصلي، وإلا النص كامل. مش بيكتب حرف من عنده. */

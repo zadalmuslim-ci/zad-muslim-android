@@ -51,7 +51,8 @@ fun DailyHadithScreen() {
     val d = ZadIdentity.current
     val p = zadPalette(d)
     val ctx = LocalContext.current
-    val today = remember { DeedCalendar.epochDayOfMillis(System.currentTimeMillis(), java.util.TimeZone.getDefault()) }
+    // 2026-12-13: نفس دالة اليوم اللي الرئيسية بتستعملها — يوم واحد في التطبيق كله.
+    val today = remember { DailyHadith.todayEpoch(System.currentTimeMillis(), java.util.TimeZone.getDefault()) }
     val entries = remember { DailyHadith.load(ctx) }
     var selected by remember { mutableStateOf<DailyHadithEntry?>(null) }
     var query by remember { mutableStateOf("") }

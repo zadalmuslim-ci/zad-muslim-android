@@ -459,7 +459,9 @@ object Registry {
             ScreenDef("dailyHadith", "حديث اليوم", {
                 App.ctx?.let { com.zadmuslim.app2.dailyhadith.DailyHadith.load(it) }
                 val e = com.zadmuslim.app2.dailyhadith.DailyHadith.ofDay(
-                    DeedCalendar.epochDayOfMillis(System.currentTimeMillis(), java.util.TimeZone.getDefault())
+                    com.zadmuslim.app2.dailyhadith.DailyHadith.todayEpoch(
+                        System.currentTimeMillis(), java.util.TimeZone.getDefault()
+                    )
                 ) ?: throw IllegalStateException("no daily hadith")
                 e.source
             }) { ZadGlassPage { com.zadmuslim.app2.dailyhadith.DailyHadithScreen() } },

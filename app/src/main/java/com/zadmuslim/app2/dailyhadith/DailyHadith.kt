@@ -1,6 +1,7 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2.dailyhadith
 
+import com.zadmuslim.app2.deeds.DeedCalendar
 import zadcore.search.ArabicNorm
 
 /**
@@ -10,8 +11,11 @@ import zadcore.search.ArabicNorm
  * **نص الحديث منسوخ حرفيًا**، ومعاه مرجعه (الكتاب ورقم الباب ورقم الحديث) ودرجته. مفيش حرف مكتوب بالإيد،
  * ومفيش نداء شبكة ولا API: الملف جوّه الحزمة، والاختيار حتمي بالتاريخ.
  *
- * الاختيار: (رقم اليوم mod عدد الأحاديث) — نفس اليوم بيرجّع نفس الحديث على أي جهاز، والأرشيف بيتحسب
- * من نفس القاعدة فمش محتاج تخزين: الأيام اللي فاتت بتتفكّ من التاريخ نفسه.
+ * الاختيار: `(رقم اليوم − CYCLE_ANCHOR_DAY) mod عدد الأحاديث` — دورة كاملة: كل حديث بيظهر **مرة واحدة**
+ * قبل أي تكرار، واليوم اللي بعده مختلف دايمًا، والدورة بتبدأ من يوم **مكتوب في الكود** مش من `now()`
+ * عند أول تشغيل، فكل المستخدمين بيشوفوا نفس الحديث في نفس اليوم. اليوم بيتغيّر عند منتصف الليل
+ * بتوقيت المستخدم (`DeedCalendar.epochDayOfMillis` على `TimeZone.getDefault()`)، والأرشيف بيتحسب من
+ * نفس القاعدة فمش محتاج تخزين: الأيام اللي فاتت بتتفكّ من التاريخ نفسه.
  *
  * الدرجة: [DailyHadithEntry.gradeKind] بيقول مصدرها، و[gradeBasis] بيشرحه للمستخدم:
  *  · `sahih` — الكتاب اللي أخرجه مصنَّف في الصحيح (صحيح البخاري / صحيح مسلم).
@@ -119,11 +123,30 @@ object DailyHadith {
     fun count(): Int = list.size
     fun license(): String = lic
 
-    /** حديث [epochDay]. حتمي، وبيلف على القايمة كلها. null = مفيش محتوى. */
+    /**
+     * يوم بداية الدورة — **ثابت ومكتوب** (٢٠٢٦-٠١-٠١ = ٢٠٤٥٤ في أرقام الحقبة).
+     *
+     * ليه ثابت مش `now()`: لو الدورة بتبدأ من أول تشغيل، مستخدمين مختلفين (أو نفس المستخدم بعد
+     * إعادة تثبيت) بيشوفوا أحاديث مختلفة في نفس اليوم. الثابت ده بيخلي «حديث اليوم» حقيقة مشتركة:
+     * ١ يناير ٢٠٢٦ = أول حديث في القايمة، لكل الناس.
+     */
+    const val CYCLE_ANCHOR_DAY = 20_454
+
+    /** فهرس اليوم: دالة نقية من (التاريخ, عدد الأحاديث) — صفر عشوائية وصفر ساعة. −1 = مفيش محتوى. */
+    fun indexFor(epochDay: Int): Int {
+        val n = list.size
+        if (n <= 0) return -1
+        return Math.floorMod(epochDay.toLong() - CYCLE_ANCHOR_DAY.toLong(), n.toLong()).toInt()
+    }
+
+    /** رقم اليوم في توقيت المستخدم — المدخل الوحيد لاختيار اليوم في كل الشاشات. */
+    fun todayEpoch(millis: Long, zone: java.util.TimeZone): Int =
+        DeedCalendar.epochDayOfMillis(millis, zone)
+
+    /** حديث [epochDay]. حتمي، ودورة كاملة بلا تكرار قبل ما تخلص. null = مفيش محتوى. */
     fun ofDay(epochDay: Int): DailyHadithEntry? {
-        if (list.isEmpty()) return null
-        val i = Math.floorMod(epochDay.toLong(), list.size.toLong()).toInt()
-        return list[i]
+        val i = indexFor(epochDay)
+        return if (i < 0) null else list[i]
     }
 
     /** الأرشيف: [days] يومًا تنتهي بالنهارده، الأحدث الأول. */

@@ -3,6 +3,7 @@ package com.zadmuslim.app2
 
 import com.zadmuslim.app2.dailyhadith.DailyHadith
 import com.zadmuslim.app2.dailyhadith.DailyHadithEntry
+import com.zadmuslim.app2.dailyhadith.matnCached
 import com.zadmuslim.app2.dailyhadith.matnOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -11,6 +12,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import java.util.TimeZone
 
 /**
  * حديث اليوم — المحرّك والأصل.
@@ -154,6 +156,84 @@ class DailyHadithTest {
             checked++
         }
         assertTrue("مفيش حديث واحد اتقاس", checked >= 100)
+    }
+
+    // ================= «حديث اليوم»: دورة كاملة، صفر عشوائية (2026-12-13) =================
+    // المواصفة اللي اتقالت بالحرف: كل حديث مرة واحدة قبل أي تكرار · اليوم الجديد ≠ اللي قبله ·
+    // ثابت طول اليوم لكل المستخدمين · نقطة البداية مكتوبة في الكود · واليوم بيتغيّر عند منتصف الليل
+    // بتوقيت المستخدم. التستات دي بتقيس الأربعة، مش بتوصفهم.
+
+    /** (أ) ١٠٠ نداء في نفس اليوم ⇒ نفس الرقم، وبنفس المعرّف مش بنفس النص بس. */
+    @Test fun sameDay_oneHundredReadsSameHadith() {
+        DailyHadith.forget()
+        DailyHadith.adopt(DailyHadith.parse(sample))
+        val day = 20_800
+        val ids = (1..100).map { DailyHadith.ofDay(day)!!.id }.toSet()
+        assertEquals("١٠٠ نداء في نفس اليوم لازم يرجعوا حديث واحد", 1, ids.size)
+        DailyHadith.forget()
+    }
+
+    /** (ب) ٤٢ يوم متتاليين ⇒ ٤٢ رقم مختلف بلا تكرار — على الأصل المشحون نفسه. */
+    @Test fun fortyTwoConsecutiveDays_noRepeat() {
+        val json = TestPaths.asset("daily_hadith.json").readText(Charsets.UTF_8)
+        DailyHadith.forget()
+        DailyHadith.adopt(DailyHadith.parse(json))
+        val n = DailyHadith.count()
+        assertTrue("الأصل لازم يكون أكبر من ٤٢ حديثًا", n > 42)
+        val start = DailyHadith.CYCLE_ANCHOR_DAY
+        val ids = (0 until 42).map { DailyHadith.ofDay(start + it)!!.id }
+        assertEquals("٤٢ يوم لازم يطلعوا ٤٢ حديثًا مختلفًا", 42, ids.toSet().size)
+        // واليوم اللي بعده مختلف عن اللي قبله دايمًا، في الدورة كلها.
+        for (i in 0 until n) {
+            assertTrue("يوم %d زيه زي اليوم اللي بعده".format(i),
+                DailyHadith.ofDay(start + i)!!.id != DailyHadith.ofDay(start + i + 1)!!.id)
+        }
+        DailyHadith.forget()
+    }
+
+    /** (ج) اليوم ٤٣ مش بيكرر، وبعد دورة كاملة بيرجع لأول حديث بالظبط. */
+    @Test fun afterFullCycle_returnsToTheFirst() {
+        DailyHadith.forget()
+        DailyHadith.adopt(DailyHadith.parse(sample))
+        val n = DailyHadith.count()
+        val a = DailyHadith.CYCLE_ANCHOR_DAY
+        assertEquals(DailyHadith.all().first().id, DailyHadith.ofDay(a)!!.id)
+        assertEquals(DailyHadith.ofDay(a)!!.id, DailyHadith.ofDay(a + n)!!.id)
+        assertEquals(DailyHadith.ofDay(a + 1)!!.id, DailyHadith.ofDay(a + n + 1)!!.id)
+        // القبل البداية بيلف للورا صح (مش فهرس سالب ولا استثناء).
+        val before = DailyHadith.indexFor(a - 1)
+        assertTrue(before in 0 until n)
+        DailyHadith.forget()
+    }
+
+    /** نقطة البداية ثابتة في الكود: نفس اليوم ⇒ نفس الحديث على أي جهاز ومهما اتعاد التثبيت. */
+    @Test fun cycleAnchorIsAFixedDayNotNow() {
+        assertEquals(20_454, DailyHadith.CYCLE_ANCHOR_DAY)   // ٢٠٢٦-٠١-٠١
+        DailyHadith.forget()
+        DailyHadith.adopt(DailyHadith.parse(sample))
+        assertEquals(0, DailyHadith.indexFor(DailyHadith.CYCLE_ANCHOR_DAY))
+        assertEquals(1, DailyHadith.indexFor(DailyHadith.CYCLE_ANCHOR_DAY + 1))
+        DailyHadith.forget()
+    }
+
+    /** اليوم بيتحسب بتوقيت المستخدم: ٢٢:٣٠ UTC = ٠٠:٣٠ القاهرة ⇒ يوم مختلف. */
+    @Test fun todayEpoch_followsTheUserZone() {
+        val millis = 1_796_941_800_000L
+        val cairo = DailyHadith.todayEpoch(millis, TimeZone.getTimeZone("Africa/Cairo"))
+        val utc = DailyHadith.todayEpoch(millis, TimeZone.getTimeZone("UTC"))
+        assertEquals(20_798, cairo)
+        assertEquals(20_797, utc)
+    }
+
+    /** متن الكارت بيتحسب مرة واحدة: ١٠٠ نداء ⇒ نفس النص بالحرف (مش مرة بمتن ومرة بالسند). */
+    @Test fun cardBody_isTheSameTextEveryTime() {
+        DailyHadith.forget()
+        DailyHadith.adopt(DailyHadith.parse(sample))
+        val e = DailyHadith.all().first()
+        val bodies = (1..100).map { matnCached(e) }.toSet()
+        assertEquals(1, bodies.size)
+        assertTrue(e.text.contains(bodies.first()))
+        DailyHadith.forget()
     }
 
 }
