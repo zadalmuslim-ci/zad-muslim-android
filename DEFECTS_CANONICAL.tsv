@@ -5,6 +5,9 @@
 # LedgerOrderTest CODE على Security.kt:484/573 مش OpLedger · FiqhTopicsTest DATA (صفر ملف fiqh في الشجرة) ·
 # ContentScreenTest.everyGeneratedScreenHasText TEST (118 من 604 مش متسجلين) · MushafSourceCloseTest CODE (فتح/قفل متكرر، مش close فاضي).
 # الحالة CODE = مثبّت بالقراءة ولسه من غير رقم رن · CODE_CONFIRMED = بعد رن مقيس · CODE_CANDIDATE = قراءة بس.
+# 2026-12-14 (قاعدة main): كل رقم «مش متقاس» يتفرّع في التقرير لـ UNMEASURED_BUILD (الرن مات قبل أي تست — زي
+# 49173511768: packageDebugUnitTestForUnitTest FAILED و STARTED=0) و UNMEASURED_TEST (الرن اشتغل والتست مش قادر
+# يشتغل). الأول مش قياس أصلًا وميدخلش المقام؛ التاني قياس فاشل. مثال مقيس: رن واحد بـ NEVER_STARTED=2219.
 # every FIXED row carries the commit it was measured on; a row is never removed, only re-stated
 test	class	category	owner	state	measured_on_commit	evidence_file
 theScreenIsShownInTheRegistryWithItsRealBody	com.zadmuslim.app2.MyGroupTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
