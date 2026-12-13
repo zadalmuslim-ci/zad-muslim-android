@@ -270,7 +270,7 @@ val verifyContentParity by tasks.registering {
         for ((script, args) in checks) {
             val f = file("../" + script)
             if (!f.isFile) throw GradleException("PREPACKAGE FAIL — البوابة نفسها مش موجودة: " + f.path)
-            val out = java.io.ByteArrayOutputStream()
+            val out = ByteArrayOutputStream()   // مستورد فوق — java.io.X مش بيتحل في الـKotlin DSL
             val rc = exec {
                 commandLine(listOf("python3", f.path) + args)
                 standardOutput = out; errorOutput = out; isIgnoreExitValue = true
@@ -639,7 +639,8 @@ tasks.withType<Test>().configureEach {
     // على قفل ⇒ مش deadlock · والذاكرة 634 من 1993 ميجا ⇒ مش جوع ذاكرة). الـfork اللي بيعدّي بيشتغل
     // عادي (PrayerAlarmsTest 14/14 في 19.5 ثانية). ⇒ ميزانية الـ45 دقيقة كانت بتخلص في الإقلاع.
     // forkEvery = 0: JVM واحد لكل worker. لو ظهر تسريب حالة بين تستات، يرجع 20 (مش 1).
-    forkEvery = (project.findProperty("testForkEvery") as String?)?.toIntOrNull() ?: 0
+    // 2026-12-13 (مقاس على 3c642b0c · fast-apk): forkEvery في Gradle ده بيتوقع Long مش Int.
+    forkEvery = (project.findProperty("testForkEvery") as String?)?.toLongOrNull() ?: 0L
     // 2026-12-13 (طلب main): الرَنَر فيه ٤ أنوية والشِردة كانت بتشغّل فورك واحد ⇒ ٧٥٪ من الجهاز نايم.
     // forkEvery = 1 بيدي كل كلاس JVM نضيف (وده اللي حلّ تسريب حالة Compose)، وmaxParallelForks
     // بيشغّل ٤ من الأجهزة دي في نفس الوقت — نضيف برضه، مجرد توازي.
