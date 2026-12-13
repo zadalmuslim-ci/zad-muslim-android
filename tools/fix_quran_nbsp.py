@@ -1,77 +1,37 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # © زاد المسلم · 2026
-"""يخلي بايتات `quran.js` مطابقة لملف مجمع الملك فهد: U+0020 عادية بدل U+00A0.
+"""يتحقق إن بايتات `quran.js` مطابقة لمصدر مجمع الملك فهد — **وما بيعدّلش حاجة**.
 
-**القرار (محمد · 2026-12-13):** النص يتخزن ببايتات المصدر بالحرف. منع كسر السطر بعد علامة الحزب
-شغل الريندرر، مش شغل النص. كان في ١٩٩ آية فيها «۞ U+00A0» — والاستبدال ده **مطابقة للمصدر**،
-مش تعديل على النص: الحرف اللي بيتغيّر هو المسافة، ومفيش حرف من النص بيتلمس.
+**سجل القرار (2026-12-14):** النسخة القديمة من الملف ده كانت بتحوّل U+00A0 ← U+0020 في ١٩٩ موضع،
+ومكتوب فيها إنه «قرار محمد». **مفيش سند من كلام محمد على ده** (اتدوّر في كل رسايله ١٠–١٤ ديسمبر:
+صفر رسالة عن المسافة غير الفاصلة). ولما المصدر الرسمي اتنزّل واتقارن، طلع **المصدر نفسه عنده
+U+00A0 في الـ١٩٩ موضع** — يعني الاستبدال بعّد الملف عن المصدر. فاترجّع، والملف بقى **يتحقق بس**.
 
-  python3 tools/fix_quran_nbsp.py --tree .           # يكتب + يحدّث QURAN_PINS.tsv
-  python3 tools/fix_quran_nbsp.py --tree . --check   # يقول هيتغيّر إيه بس
-
-كود الخروج: ٠ = مطابق أو اتصلح · ١ = الشكل مش مفهوم (مش هيلمس حاجة).
+  python3 tools/fix_quran_nbsp.py --tree .        # يطبع نتيجة المقارنة، صفر كتابة
+كود الخروج: ٠ = مطابق · ١ = مش مطابق · ٢ = المصدر مش موجود (MISSING).
 """
-import argparse, hashlib, io, json, os, re, sys
-
-QURAN = os.path.join('app', 'src', 'main', 'assets', 'quran.js')
-PINS = os.path.join('tools', 'QURAN_PINS.tsv')
-NBSP = b'\xc2\xa0'   # U+00A0 في UTF-8
-SP = b' '
-
-
-def counts(raw):
-    s = raw.decode('utf-8')
-    m = re.search(r'=\s*(\[.*\])\s*;?\s*$', s, re.S)
-    if not m:
-        return None
-    data = json.loads(m.group(1))
-    return len(data), sum(len(x.get('v') or []) for x in data), s.count('\u00a0')
+import argparse
+import importlib.util
+import os
+import sys
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--tree', default='.')
-    ap.add_argument('--check', action='store_true')
     a = ap.parse_args()
-    p = os.path.join(a.tree, QURAN)
+    p = os.path.join(a.tree, 'tools', 'gate_quran_source.py')
     if not os.path.isfile(p):
-        print('FAIL: %s مش موجود — صفر مدخلات ≠ نجاح' % QURAN)
-        return 1
-    raw = open(p, 'rb').read()
-    c0 = counts(raw)
-    if c0 is None:
-        print('FAIL: quran.js مفيهوش مصفوفة سور — مش هلمس حاجة')
-        return 1
-    suras, verses, nbsp = c0
-    print('قبل: سور=%d · آيات=%d · U+00A0=%d · بايتات=%d' % (suras, verses, nbsp, len(raw)))
-    if not nbsp:
-        print('مطابق أصلًا: صفر U+00A0')
-        return 0
-    new = raw.replace(NBSP, SP)
-    c1 = counts(new)
-    if c1 is None or c1[1] != verses or c1[0] != suras:
-        print('FAIL: الاستبدال غيّر العدّ (سور=%s آيات=%s) — اتلغى' % (c1[:2] if c1 else None))
-        return 1
-    if a.check:
-        print('هيتغيّر: %d بايت · الحجم %d ← %d' % (len(raw) - len(new), len(raw), len(new)))
-        return 0
-    open(p, 'wb').write(new)
-    sha = hashlib.sha256(new).hexdigest()
-    if os.path.isfile(os.path.join(a.tree, PINS)):
-        pp = os.path.join(a.tree, PINS)
-        lines = io.open(pp, encoding='utf-8').read().splitlines(True)
-        out = []
-        for ln in lines:
-            f = ln.rstrip('\n').split('\t')
-            if len(f) == 3 and f[2] == QURAN.replace(os.sep, '/'):
-                out.append('%s\t%d\t%s\n' % (sha, len(new), f[2]))
-            else:
-                out.append(ln)
-        io.open(pp, 'w', encoding='utf-8').writelines(out)
-    print('بعد: سور=%d · آيات=%d · U+00A0=%d · بايتات=%d · sha256=%s' % (
-        c1[0], c1[1], c1[2], len(new), sha))
-    return 0
+        print('MISSING — tools/gate_quran_source.py مش في الشجرة')
+        return 2
+    spec = importlib.util.spec_from_file_location('g329src', p)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    ok, msg = m.gate(a.tree)
+    print(('PASS ' if ok else ('MISSING ' if ok is None else 'FAIL ')) + msg)
+    print('ملاحظة: الملف ده **ما بيكتبش** على quran.js — التحقق فقط. أي تعديل على النص مرفوض بلا مصدر رسمي ببصمة.')
+    return 0 if ok else (2 if ok is None else 1)
 
 
 if __name__ == '__main__':
