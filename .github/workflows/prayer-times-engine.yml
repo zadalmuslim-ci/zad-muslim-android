@@ -1,0 +1,56 @@
+name: prayer-times-engine
+
+# 2026-12-13: بوابة المواقيت على **محرك التطبيق** (zadcore.PrayerCalc) مش على المكتبة.
+# المحرك مبيتشغّلش غير على CI (مفيش Android SDK على جهاز الشغل)، فده المسار الوحيد اللي بيقيس
+# نفس الكود اللي بيركب في الـAPK، على مرجع الهيئة المصري نفسه (٢٨ محافظة × شتوي/صيفي = ٥٦ صف).
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'core/src/main/kotlin/zadcore/PrayerCalc.kt'
+      - 'core/src/main/kotlin/zadcore/AdhanJavaTimes.kt'
+      - 'tools/gate/data/prayer_reference_esa.tsv'
+      - 'tools/gate/gate_prayer_times.py'
+      - '.prayer/**'
+
+permissions:
+  contents: read
+
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" > /dev/null
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - name: تشغيل المحرك على مرجع الهيئة (٥٦ صف)
+        run: |
+          set -uo pipefail
+          gradle :core:test --tests 'zadcore.PrayerTimesEngineMeasureTest' --no-daemon --stacktrace 2>&1 | tail -30
+          ls -l core/build/prayer_engine.tsv
+          head -3 core/build/prayer_engine.tsv
+      - name: البوابة
+        run: |
+          set -uo pipefail
+          python3 tools/gate/gate_prayer_times.py core/build/prayer_engine.tsv | tee gate_prayer_times.txt
+      - name: أرتيفاكت
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prayer-times-engine
+          path: |
+            core/build/prayer_engine.tsv
+            gate_prayer_times.txt
+          if-no-files-found: warn

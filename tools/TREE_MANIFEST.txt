@@ -19,6 +19,7 @@ ba59c45e74cc04f924dbed0eab2142242b76db2851d271969a7694d9361a5c5b  ./.github/work
 bd9b540b499f468cd58d5fd6b5145142aded33315864ef2c0f5de1883247c0a1  ./.github/workflows/mushaf-pack.yml
 c95dbc577d4951fbf191739c9ebdb2628b909250956158c5579b7f62b50ed5da  ./.github/workflows/mutammim-daily.yml
 d37125348525d040b9f5fbd19e4bc47b64f8c04432360636a0fe3a40d38e49ef  ./.github/workflows/mutammim.yml
+9b59df7da78678616401f2a65bc28e4e43ab7aa368cc6659275950be1415a760  ./.github/workflows/prayer-times-engine.yml
 331a3b47bead1ed79721fd49b0f149e582960ee240d2e3430e89db78dbb1d0e7  ./.github/workflows/release-size.yml
 7b907f8b5d73c3d917bc5e3f78b0103628cac5a00e9cfbe0920b79fbafb68672  ./.github/workflows/search-index.yml
 d8598c333bdd010bc620af4023741f6a03914cfd708e676fe02cc0f428155dc8  ./.github/workflows/single-test.yml
@@ -2118,6 +2119,7 @@ ef2f17fde93cd4b2d0eb59d281c353903c763f74d5e1f097db51b77b6345d351  ./core/src/tes
 1ef9317c2cb2221c3a9a3ab7f44d89a25855c42919fc590d8d6cceae455d6e32  ./core/src/test/kotlin/zadcore/P5Check.kt
 d7046cdd3b1f667db76f0dcfe080146209dec17edcac628731b65d2f2aec7b77  ./core/src/test/kotlin/zadcore/P6Check.kt
 a4c0ef147ca880f82dbd49bb91a42f58fc9d1c612bd6e7cc5372b8259930268b  ./core/src/test/kotlin/zadcore/P7Check.kt
+1b006958c033e13d6ebaeb20c0c87ab3c30034111f0a4a3fb232e44da3f26f3e  ./core/src/test/kotlin/zadcore/PrayerTimesEngineMeasureTest.kt
 2475b0950f17ce18bba5b2f17a84f6f2eff84b3dcfd0057ed059f364f4b740bb  ./core/src/test/kotlin/zadcore/QAskTest.kt
 56f6cdbeca5e667a1bc62c4668943c88da8d8f9a1059d59430b8d14d13152532  ./core/src/test/kotlin/zadcore/RulerTest.kt
 7844b681a11ef24ed56570811c20e6ee7c09335adcd1df3c9f33423e48756bea  ./core/src/test/kotlin/zadcore/SearchNormTest.kt
@@ -2268,8 +2270,6 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-80592cbb01e5e61059fa6c12f2b00e41cc5edf4dd3e9f597f143d67ecfd2fdb7  ./docs/NUMBERS.md
-80592cbb01e5e61059fa6c12f2b00e41cc5edf4dd3e9f597f143d67ecfd2fdb7  ./docs/NUMBERS.md
 80592cbb01e5e61059fa6c12f2b00e41cc5edf4dd3e9f597f143d67ecfd2fdb7  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
@@ -2569,6 +2569,7 @@ c1e7087f07ad982fdcfd47094f128a1a31e2d752d68146bbd9c3dcf9fb796117  ./tools/fuzz_b
 588d2445bb4c7c51969d303703ec0343ff58776b53d253ab75b7984ea1673e58  ./tools/gate/apk_cert.py
 8366c5139739400e5f528ef29575c61aa03448c301cf7672db2b8568d7ad34c0  ./tools/gate/canonical_packs.tsv
 f595279c45f46f2a9b99a781a145f22a40fef3c84d0e080cc3c1be3a12035ff3  ./tools/gate/contentpack_canary.sh
+c54c7815280953fa855ce2df2940af4a0e15b7951542bc4a133a8f3f7f2c6139  ./tools/gate/data/prayer_reference_esa.tsv
 c71c7fe561d85c0f233254ed3b8b18eea2d62abbfa9194869085033dd426f00b  ./tools/gate/delivery_mode.py
 28ec76242c6a796076e6587718a1b2d58415a54d6c422aeecf4e19e08d5fdb42  ./tools/gate/dp_sp_baseline.txt
 8ebb7ccb2d5436817fca12a0b0c1a3a10be062694d28ecbd27c264ecc33bebd3  ./tools/gate/gate_adhan_java.py
@@ -2583,6 +2584,7 @@ a68695093d3e3cf55a1028d249d33e95c5f99d5975b7b2f4060bc5112559e855  ./tools/gate/g
 ce9189f1a49d8153970a0d059fdd55909963a46884bdd467676c547732f33205  ./tools/gate/gate_notify_paths.py
 5546e193547dfde3cb7c3d531a59f98c5a52ff9e7a1dee51e7e3aea256975f3e  ./tools/gate/gate_oi_join.py
 a64e818673ed897965c9136d7c94d94bd07d359257fac059445641fbf977d171  ./tools/gate/gate_pins_complete.py
+81b74515e6cdbb50c16f9c0b1bfea3503f8cf2180821497c20474f729c3b3501  ./tools/gate/gate_prayer_times.py
 86953dbff0318ccd7f233e36995f16d569190258f8f4d35dca02bd847000670b  ./tools/gate/gate_rtl_keys.py
 09e201585dc13e2d81ef475b2323579cb8eb1ee9691026906bc506f9e18c1bc3  ./tools/gate/gate_run.py
 afd8780f0487414229ec1f166bcc8c9f3a6e04fb1eb3e75d628a8c06123203d5  ./tools/gate/gate_selftest.py
