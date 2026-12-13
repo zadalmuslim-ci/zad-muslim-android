@@ -143,3 +143,16 @@ theme_home_layouts_used	11	layout	fbf97c0	themes41-parse	all HomeLayout enum val
 theme_proof_images	4	image	fbf97c0	tools/render_themes.py	1080x1920 PNG per new theme
 theme_ink_contrast_min	15.63	ratio	fbf97c0	spec/contrast_new4_measured.csv	measured from rendered pixels
 theme_accent_contrast_min	5.34	ratio	fbf97c0	spec/contrast_new4_measured.csv	measured from rendered pixels
+themes_total	41	theme	a862249e	ci (task)	Themes22.SPEC + Themes41.(METALS+HERITAGE+APPROVED+NEW4) — عدّ Theme22( في الملفين
+themes_distinct_fingerprints	41	fingerprint	a862249e	ci (task)	بعد شيل الاسم: mode+bgTop+bgBottom+accent+text+blob+hueDeg+font+buttonShape+cardShape+cardRadiusDp+layout — كلهم متمايزين
+theme_images	41	png	a862249e	ci (task)	git ls-tree -r HEAD -- themes/*.png | wc -l (كل سمة ملفها 1080x1920)
+theme_test_classes_modified	7	files	a862249e	ci (task)	git diff --name-only 86c55337 HEAD -- app/src/test app/src/androidTest
+ui_wait_literal_ge_30000	40	sites	a862249e	ci (task)	رقم مكتوب بالإيد >= 30000 (خارج شرط G210 الحالي اللي بيقيس < 30000)
+ui_wait_literal_lt_30000	0	sites	a862249e	ci (task)	رقم مكتوب بالإيد < 30000 — شرط G210 الحالي
+test_capture_to_image_sites	21	sites	a862249e	ci (task)	grep -rn 'captureToImage' app/src/test app/src/androidTest --include=*.kt | wc -l (٩ ملفات) — السقف 2000ms جوه Compose نفسه
+test_capture_to_image_files	9	files	a862249e	ci (task)	grep -rlc 'captureToImage' — DirectionShots(3) · MushafToneRender(4) · الباقي 2 لكل ملف
+test_capture_robo_image_sites	7	sites	a862249e	ci (task)	grep -rn 'captureRoboImage' --include=*.kt | wc -l — المسار اللي مش بيمر على WindowCapture.forceRedraw
+books_verified	137	books	cfc4157a	main	SOURCE_RATIOS_511-b8f6d62e.tsv: status=verified (مقيس عند main على pin cfc4157a)
+books_fail	0	books	cfc4157a	main	SOURCE_RATIOS_511-b8f6d62e.tsv: status=fail
+books_no_source	3	books	cfc4157a	main	oir_hilal · oir_tabacina (سيرة شعبية، مخفيين) · riyad (نسخة مكررة من riyad.js)
+sources_pinned	137	sources	cfc4157a	main	SOURCES_PIN-67e4210b.tsv — ٦٠٠٫٣ ميجا (كان ٧٩ مصدرًا)
