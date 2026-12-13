@@ -118,9 +118,23 @@ def scan(root):
                         verified.append((name, pat))
                 continue
             checked += 1
-            # Gradle --tests يقبل wildcards؛ نطابق بها على مسار الملف ثم على اسم الكلاس
-            glob = "*" + pat.strip("*") + "*"
+            # 2026-12-13 (G148 كان بيفشل على فلتر صحيح): Gradle `--tests` بياخد **اسم كلاس
+            # مؤهَّل بالباكدج** (`zadcore.PrayerTimesEngineMeasureTest`)، والبوابة كانت بتطابق
+            # النمط كله على `basename` — فالباكدج بيخلّي المطابقة مستحيلة ⇒ FAIL كاذب على فلتر
+            # سليم. الإصلاح بيفصل الباكدج عن الكلاس ويتحقق من الاتنين، مش بيتساهل:
+            #   (١) الكلاس لازم يطابق `basename` لملف متتبَّع.
+            #   (٢) لو النمط فيه باكدج، مسار الملف المتتبَّع لازم يحتوي مسار الباكدج (`a/b/`).
+            # كده فلتر باكدج غلط لسه بيفشل، وفلتر سليم بيعدّي.
+            raw = pat.strip("*")
+            pkg, _, simple = raw.rpartition(".")
+            glob = "*" + simple + "*"
             hit = [p for p in tracked if fnmatch.fnmatch(os.path.basename(p), glob)]
+            if hit and pkg and "*" not in pkg:
+                pkg_path = pkg.replace(".", "/") + "/"
+                hit = [p for p in hit if pkg_path in p]
+                if not hit:
+                    fails.append((name, pat, "الملف موجود بس مش في الباكدج %r" % pkg))
+                    continue
             if not hit:
                 fails.append((name, pat, "مفيش ملف متتبَّع اسمه يطابق %r" % glob))
     return fails, checked, files, dynamic, verified
@@ -192,6 +206,23 @@ def selftest():
             print("SELFTEST FAIL: الشظايا الوهمية عدّت: %s" % (fails,))
             ok = False
         os.remove(os.path.join(td, "tools", "app_test_shards.py"))
+        # (٢هـ) فلتر مؤهَّل بالباكدج والملف فعلًا في الباكدج ده ⇒ مسموح
+        # (ده بالظبط اللي كان بيفشل كاذب على zadcore.PrayerTimesEngineMeasureTest)
+        open(wf, "w").write("run: gradle :core:test --tests 'pkg.RealTest'\n")
+        fails, checked, _, _dyn, _ver = scan(td)
+        if not fails and checked == 1:
+            print("SELFTEST OK: فلتر مؤهَّل بالباكدج وملفه في نفس الباكدج ⇒ مسموح")
+        else:
+            print("SELFTEST FAIL: فلتر مؤهَّل سليم اترفض: %s" % (fails,))
+            ok = False
+        # (٢و) نفس اسم الكلاس لكن باكدج غلط ⇒ يتمسك (مش تساهل مع النقطة)
+        open(wf, "w").write("run: gradle :core:test --tests 'wrongpkg.RealTest'\n")
+        fails, checked, _, _dyn, _ver = scan(td)
+        if len(fails) == 1 and "الباكدج" in fails[0][2]:
+            print("SELFTEST OK: فلتر باسم كلاس موجود في باكدج غلط ⇒ اتمسك")
+        else:
+            print("SELFTEST FAIL: الباكدج الغلط عدّى: %s" % (fails,))
+            ok = False
         # (٢) فلتر على كلاس مش موجود ⇒ يتمسك بالاسم
         open(wf, "w").write("run: gradle :app:testDebugUnitTest --tests '*GhostTest*'\n")
         fails, checked, _, _dyn, _ver = scan(td)

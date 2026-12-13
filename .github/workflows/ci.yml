@@ -249,7 +249,9 @@ jobs:
   gates-files:
     name: "gates-files (G142 · G143 · G146 · G144 · G58 · PINS · التوليد المركزي) — متوازي"
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # 2026-12-13 (قرار main): ٣٠ دقيقة. البوابة اللي ماوصلتش للآخر = غير مقيسة، مش ناجحة —
+    # فالمهلة لازم تسمح لكل البوابات تخلص؛ لو خلصت المهلة، الخطوة بتبقى فاشلة مش خضرا.
+    timeout-minutes: 30
     steps:
       # 2026-12-13 (قرار main): G187 بيقارن الكوميت بأبوه، فمحتاج تاريخ — fetch-depth: 2.
       - uses: actions/checkout@v4

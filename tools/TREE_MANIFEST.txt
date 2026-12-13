@@ -7,7 +7,7 @@ ed491baca47fb2f269e7149b6d25c6cbdf2589d59a740383712a96a3f3e3fc0e  ./.github/depe
 42670c625894f5b2f7a480fd216f7b98f9a99eef04c061b89ec88fab606485ff  ./.github/workflows/ai-probe.yml
 2537f9dbfa87e3cf7ba2c825f4df88b13903c989091b1aeacad3bf2adfe06672  ./.github/workflows/app-tests.yml
 84154b99e33389db276e04e47d4ad6898b9d6a8b7b9d0f77b0180ee1c4883c4f  ./.github/workflows/ci-apk.yml
-b5ba7caa9dde29a9ae3fc40d177d97f4ce01bfe690add655e2dbfcb6ade55865  ./.github/workflows/ci.yml
+99b9adafd257eb7a389fc0abadbcf32e156db034603e7a40b122ee5fc485b587  ./.github/workflows/ci.yml
 73399b033384ac4d51c2ce739dd43a2e82e2e866b30f36b17dd839507aecf2e7  ./.github/workflows/codeql.yml
 bc479e2238532495a5b3af79eb02fc3e6195d60a0850a215763c48c703b5fb28  ./.github/workflows/content-rebuild.yml
 6e7c19c17cb6e6a833df564625ac1b42266419fb8f6f990925b0eeab33c2d445  ./.github/workflows/deliver.yml
@@ -1985,7 +1985,6 @@ e8a4cb84205b698ea51a3616123281df3e38329e42b69523a721868fa2dbca53  ./app/src/test
 f636d29d3e1d8e6710a1d4805ba29b453debae5f5b0265381185024a924e599a  ./app/src/test/java/com/zadmuslim/app2/ZadShotsTest.kt
 1be74badd0a90ffc75645c235b118f387a042ce4a4af5e853a0490fd157900eb  ./app/src/test/java/com/zadmuslim/app2/ZadStatesTest.kt
 4f55ba4542f56db325665b88aa1a2d56d6af9161135d2a361f2c824799cabeb3  ./app/src/test/java/com/zadmuslim/app2/ZsiDirectBooksTest.kt
-5823d5c9e1efb183b4c0f715ea955dc53661fec3244d22f573d169ff3b37387a  ./app/src/test/java/com/zadmuslim/app2/assistant/AssistantAbsentTest.kt
 4644b161188fff2a720e09cfb5bbdf66b7528b5ab6bdea95e39f5ccb286e6b9b  ./app/src/test/java/zadcore/SearchNormTest.kt
 a835f7e9a931184f71d48344c948498a8465976119385d2f9362de9d57a4defe  ./app/src/test/resources/broken_sample.json
 8737a4826a4403f89cec7266d28c5e930eee99226ec094f072fa475a3fc6ec73  ./app/src/test/resources/golden/prayer_times_kufi.png
@@ -2681,7 +2680,7 @@ e2b4bd6662cd5d326600496d79c20486b64f7d4688c05704610ed2d3f4d66efe  ./tools/gate_s
 87d93e48c280f6c37d49ffe3b76066f16ae81fa2a2bd12d0632d2a2b47095723  ./tools/gate_smoke_rows.py
 bc45756889683a9a6ce975051ebc974e2bcefe6f84bce724650133202dbec964  ./tools/gate_snap_keys.py
 9078c89994269ecec876c3f533a71392a8ee0e742612644209fe616031a86306  ./tools/gate_source_ratio.py
-89e9934cd535ffe170bd034cd38b2ed9689436c5b7166c06c4e6579a29cd6cb4  ./tools/gate_tests_filters.py
+ec180f07dffe972d06de74bdb63c64bfd3dad38de51160a157331ed208bcf805  ./tools/gate_tests_filters.py
 47bfe97ce7244a2eadc379612d85527f73181497fa3e62a7ddba930f93bfdb75  ./tools/gate_theme_fields.py
 242868fd0614a2a03893ec4fee132dad07432f69f3350ead3282cfd91a6b93ca  ./tools/gate_title_tokens.py
 185445a8baaf2940e101edbe8e7cabc564e6ff2f905f006d89eaff889266ece5  ./tools/gate_topic_pages.py
