@@ -130,6 +130,12 @@ def check(root):
                 if owner not in bl:
                     problems.append('OWNER_WITHOUT_BLOCK %s owner=%s (line %d) — give the owner a row in %s'
                                     % (gid, owner, line, BLOCKS))
+                # An owner is an agent id, or one of the two reserved names. A descriptive name
+                # ("redtests", "a11y-agent") collides with the real owner's row and looks like a
+                # block conflict, so it is a defect on its own.
+                if owner not in ('main', 'pre-2026-12-13') and not owner.startswith('agent-'):
+                    problems.append('OWNER_NOT_AN_ID %s owner=%s (line %d) — an owner is agent-… , main or pre-2026-12-13'
+                                    % (gid, owner, line))
         for gid, owners in sorted(by_id.items()):
             num = int(gid[1:])
             for owner, purpose, line in owners:
