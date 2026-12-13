@@ -327,7 +327,10 @@ object DataStore {
     private fun assetOpen(name: String): java.io.InputStream? {
         val am = assetsRef ?: return null
         for (v in assetVariants(name)) {
-            val s = Guard.safe<java.io.InputStream?>("asset:open:$v", null) { am.open(v) }
+            // 2026-12-13: النصوص بتتشحن `.xz` بس (ignoreAssetsPattern في app/build.gradle.kts)،
+            // فـ`am.open(v)` بيرجّع «مش موجود» لكل ملف مثبّت ⇒ الاستعادة بتفشل ⇒ تحميل المحتوى بيفشل.
+            // AssetIo بيفك الـ`.xz` ويرجّع نفس البايتات اللي البصمات اتحسبت عليها.
+            val s = Guard.safe<java.io.InputStream?>("asset:open:$v", null) { AssetIo.open(am, v) }
             if (s != null) return s
         }
         return null

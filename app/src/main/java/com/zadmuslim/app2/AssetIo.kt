@@ -27,8 +27,16 @@ object AssetIo {
         return n.endsWith(".js") || n.endsWith(".json") || n.endsWith(".txt") || n.endsWith(".tsv")
     }
 
-    fun open(ctx: Context, name: String): InputStream {
-        val am = ctx.assets
+    fun open(ctx: Context, name: String): InputStream = open(ctx.assets, name)
+
+    /**
+     * 2026-12-13 (إصلاح جذري): نفس [open] لكن على `AssetManager` مباشرة.
+     *
+     * ليه: مسار الإصلاح في `DataStore` (`Guard.assetOpen`) كان بيفتح الاسم الخام من غير أي علم بالـ`.xz`،
+     * فالملفات النصية المشحونة مضغوطة كانت بتتحسب «مش موجودة» ⇒ `bad=37` ⇒ شاشة «أعد المحاولة».
+     * كل من عنده `AssetManager` (زي `DataStore`) لازم يمر من هنا، مش من `am.open`.
+     */
+    fun open(am: android.content.res.AssetManager, name: String): InputStream {
         if (!isText(name)) return am.open(name)   // باكات/صور/صوت: مسار مباشر، مفيش محاولة .xz
         return try {
             XZInputStream(am.open("$name.xz"))
