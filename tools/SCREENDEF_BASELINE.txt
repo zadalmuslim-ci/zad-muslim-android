@@ -1,7 +1,7 @@
 # أرضية عدد ScreenDef — بيتولّد بـ gate_screen_origin.py --write-baseline
 # النزول عن الرقم = FAIL · الزيادة = FAIL لحد ما السجل يتحدّث
 # بعد الرقم: أسماء الشاشات وقت التوليد (سطر لكل شاشة) — النقص والزيادة بيتسمّوا بالاسم
-121
+123
 about
 aboutApp
 abudawud
@@ -58,6 +58,7 @@ jumua
 juzMap
 kbank
 khatma
+libLicenses
 library
 licenses
 malik
@@ -123,3 +124,4 @@ wiki118
 wikt120
 wird
 wisdom
+worldmap
