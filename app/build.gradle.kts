@@ -485,9 +485,11 @@ android {
   kotlinOptions { jvmTarget = "17" }
 }
 dependencies {
-  // 2026-12-13: PerfJank بيستورد androidx.metrics.performance (JankStats/FrameData) والاعتمادية
-  // مكانتش معلنة أصلًا ⇒ ١١ خطأ كومبايل. 1.0.0 هو المستقر (developer.android.com/jetpack/androidx/releases/metrics).
-  implementation("androidx.metrics:metrics-performance:1.0.0")
+  // 2026-12-13: PerfJank بيستورد androidx.metrics.performance (JankStats/FrameData) والاعتمادية مكانتش
+  // معلنة أصلًا ⇒ ١١ خطأ كومبايل. النسخة beta01 مقصودة: AAR metadata بتاع 1.0.0 بيطلب AGP 8.6.0
+  // وإحنا على 8.5.2 (الرسالة: "requires Android Gradle plugin 8.6.0 or higher")، وbeta01 بيطلب 1.0.0
+  // وminCompileSdk=34 — الاتنين مقروءين من الملف نفسه مش من تخمين.
+  implementation("androidx.metrics:metrics-performance:1.0.0-beta01")
   testImplementation("junit:junit:4.13.2")
   testImplementation("org.robolectric:robolectric:4.13")
   // Screenshot capture on the JVM. Roborazzi sits on the Robolectric native-graphics path this module already

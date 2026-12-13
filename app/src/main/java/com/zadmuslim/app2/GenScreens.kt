@@ -30,10 +30,17 @@ object Snaps {
  * `GEN_ENTRIES` بتفضل زي ما هي (٣٣٥): البيانات تفضل، الظهور يتوقف. الرجوع لأي شاشة = سطر واحد
  * لما يبقى لها نص أو مسار.
  */
+/**
+ * 2026-12-13 (عيب مقيس): `hifzSrs` كان ليه كومبوزابل حقيقي ([HifzDueToday]) والفلتر بيرميه لأنه
+ * بيدوّر على نص لقطة أو مسار تحويل بس — يعني شاشة شغّالة ومخفيّة. الفلتر بقى بيعدّي أي معرّف
+ * له جسم حقيقي في [genDefs] نفسه، مش لقطة ومش تحويل.
+ */
+internal val GEN_REAL_BODY: Set<String> = setOf("hifzSrs")
+
 fun genDefs(skip: Set<String>): List<ScreenDef> =
     GEN_ENTRIES
         .filter { it.id !in skip }
-        .filter { SnapReader.hasText(it.id) || LegacyRoutes.destinations.containsKey(it.id) }
+        .filter { SnapReader.hasText(it.id) || LegacyRoutes.destinations.containsKey(it.id) || it.id in GEN_REAL_BODY }
         .map { g -> ScreenDef(g.id, g.probe.takeIf { it.isNotBlank() && it != "undefined" } ?: "شاشة إضافية", { g.probe }) {
         // 2026-12-12: «مراجعة الحفظ» كانت بتفتح ContentScreen — لقطة قديمة — بدل الشاشة الشغّالة.
         // وبعد توحيد المخزن (٢٠٢٦-١٢-١٢) الكارت ده بيقرا نفس جدول «ورد المراجعة» ويكتب فيه.

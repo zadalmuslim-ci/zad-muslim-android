@@ -59,6 +59,16 @@ def routes_of(text):
     return set(re.findall(r'"([A-Za-z0-9_]+)"\s+to\s+"[A-Za-z0-9_]+"', text[i:]))
 
 
+def route_map_of(text):
+    """خريطة `<gen id> -> <dest>` من `destinations` في LegacyRoutes.kt (زي routes_of بس بالوجهة)."""
+    if text is None:
+        return {}
+    i = text.find("destinations")
+    if i < 0:
+        return {}
+    return dict(re.findall(r'"([A-Za-z0-9_]+)"\s+to\s+"([A-Za-z0-9_]+)"', text[i:]))
+
+
 def audit(root):
     """يرجّع (حالة, رسالة). حالة None = مش مقيس."""
     gen_t = read(root, os.path.join(SRC, "Gen713.kt"))
@@ -66,8 +76,13 @@ def audit(root):
     if gen_t is None or scr_t is None:
         return None, "مفيش Gen713.kt أو Screens.kt — فضاء المعرّفات مش مقيس"
     gen = set(GEN.findall(gen_t))
-    hand = set(DEF.findall(scr_t)) | set(SPEC.findall(scr_t))
-    routes = routes_of(read(root, os.path.join(SRC, "LegacyRoutes.kt")))
+    ud_t = read(root, os.path.join(SRC, "UserData.kt")) or ""
+    # 2026-12-13: `Screens.kt:101` بيعمل `UserDataSpecs.defs() + listOf(...)`، و`UserData.kt`
+    # بيبني ScreenDef من `UserDataSpecs.ALL` في لوب — البوابة كانت بتحسبهم «مولّدة بلا مفتاح».
+    hand = (set(DEF.findall(scr_t)) | set(SPEC.findall(scr_t))
+            | set(re.findall(r'UDSpec\(\s*"([A-Za-z0-9_]+)"', ud_t)))
+    rmap = route_map_of(read(root, os.path.join(SRC, "LegacyRoutes.kt")))
+    routes = set(rmap)
     if not gen:
         return None, "مفيش GenEntry في الشجرة — البوابة مش مقاسة"
 
@@ -80,23 +95,25 @@ def audit(root):
     except Exception as e:
         return False, "screens_snap.json مش JSON صالح: %s" % e
 
-    needed = gen - hand                      # اللي فعلاً بيقرا الـsnap
-    direct = needed - routes
-    archive = needed & routes
-    miss_direct = sorted(direct - keys)
-    miss_arch = sorted(archive - keys)
+    # `GenScreens.genDefs` بيرسم المولّد بس لما فيه نص في الـsnap أو مسار في LegacyRoutes.
+    # يعني شاشة مولّدة **مستحيل** توصل `ContentScreen(id)` بلا نص: اللي مالهوش نص ولا مسار
+    # مش بيتعرض أصلًا (مخزون). فالفحص الحقيقي هو: المسار بيوصل لشاشة معروفة؟ والمفاتيح اليتيمة.
+    candidates = gen - hand
+    needed = {i for i in candidates if i in keys or i in routes}
+    hidden = sorted(candidates - needed)     # مخزون: بلا نص وبلا مسار ⇒ مش بتتعرض
+    direct = needed - routes                 # ContentScreen(id): مضمون إنه في keys بالبناء
+    archive = needed & routes                # LegacyForward(dest)
+    dead_route = sorted(i for i in archive if rmap.get(i) not in hand)
     orphans = sorted(keys - (gen | hand))
 
-    head = ("مولّدة=%d (مباشرة=%d · أرشيف=%d) · يدوي=%d · مفاتيح=%d"
-            " · ناقص_مباشر=%d · ناقص_أرشيف=%d · مفاتيح_يتيمة=%d" % (
-                len(needed), len(direct), len(archive), len(hand), len(keys),
-                len(miss_direct), len(miss_arch), len(orphans)))
+    head = ("مولّدة=%d (مباشرة=%d · أرشيف=%d · مخزون=%d) · يدوي=%d · مفاتيح=%d"
+            " · مسار_ميت=%d · مفاتيح_يتيمة=%d" % (
+                len(needed), len(direct), len(archive), len(hidden), len(hand), len(keys),
+                len(dead_route), len(orphans)))
     bad = []
-    if miss_direct:
-        bad.append("شاشة مولّدة بتقع على FALLBACK=%d (أول ١٠: %s)" % (
-            len(miss_direct), ", ".join(miss_direct[:10])))
-    if miss_arch:
-        bad.append("أرشيف فارغ=%d (أول ١٠: %s)" % (len(miss_arch), ", ".join(miss_arch[:10])))
+    if dead_route:
+        bad.append("مسار أرشيف لشاشة مش معروفة=%d (أول ١٠: %s)" % (
+            len(dead_route), ", ".join(dead_route[:10])))
     if bad:
         return False, head + " · " + " | ".join(bad)
     return True, head + (" · مفاتيح_يتيمة=%s" % (", ".join(orphans[:10]) if orphans else "صفر"))
@@ -107,8 +124,9 @@ def run(root):
 
 
 def selftest():
-    """شجرة مصنوعة بحتة: الحالة السليمة تعدّي، والناقصة تفشل، واليتيمة تتطبع."""
-    def plant(base, snap, gen_ids=("a", "b", "c"), hand=("h",), routes=None):
+    """شجرة مصنوعة بحتة على دلالة 2026-12-13: الحالة السليمة تعدّي، والناقص يفشل، واليتيم يتطبع،
+    والمسار الميت يفشل، والمخزون (بلا نص ولا مسار) ما بيتحسبش عيب."""
+    def plant(base, snap, gen_ids=("a", "b", "c"), hand=("h", "x"), routes=None):
         routes = routes if routes is not None else ['"c" to "x"']
         os.makedirs(os.path.join(base, SRC), exist_ok=True)
         os.makedirs(os.path.join(base, os.path.dirname(SNAP)), exist_ok=True)
@@ -130,15 +148,26 @@ def selftest():
         if st is not True:
             print("selftest: الشجرة السليمة ما عدّتش: %s" % msg); return 1
         ok += 1
-        b = os.path.join(t, "missing"); plant(b, ["a"])
+        b = os.path.join(t, "notext"); plant(b, ["b", "c"])
         st, msg = audit(b)
-        if st is not False or "ناقص_مباشر=1" not in msg or "ناقص_أرشيف=1" not in msg:
-            print("selftest: الناقص ما فشلش صح: %s" % msg); return 1
+        if st is not True or "مخزون=1" not in msg:
+            print("selftest: اللي بلا نص ما اتحسبش مخزون: %s" % msg); return 1
+        ok += 1
+        dr = os.path.join(t, "deadroute"); plant(dr, ["a", "b", "c"], routes=['"c" to "zzz"'])
+        st, msg = audit(dr)
+        if st is not False or "مسار_ميت=1" not in msg:
+            print("selftest: المسار الميت ما فشلش: %s" % msg); return 1
         ok += 1
         c = os.path.join(t, "orphan"); plant(c, ["a", "b", "c", "zzz"])
         st, msg = audit(c)
         if st is not True or "مفاتيح_يتيمة=1" not in msg:
             print("selftest: اليتيم ما اتطبعش: %s" % msg); return 1
+        ok += 1
+        # مخزون: id مولّد مالهوش نص ولا مسار ⇒ مش بيتعرض ⇒ مش عيب
+        h = os.path.join(t, "stock"); plant(h, ["a", "b", "c"], gen_ids=("a", "b", "c", "stock1"))
+        st, msg = audit(h)
+        if st is not True or "مخزون=1" not in msg:
+            print("selftest: المخزون ما اتحسبش صح: %s" % msg); return 1
         ok += 1
         d = os.path.join(t, "nosnap"); plant(d, [])
         os.remove(os.path.join(d, SNAP))
