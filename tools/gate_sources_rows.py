@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""بوابة: كل كتاب في الشجرة له صف في SOURCES.md، وكل صف له ملف موجود.
+"""G343 — بوابة: كل كتاب في الشجرة له صف في SOURCES.md، وكل صف له ملف موجود.
   python3 tools/gate_sources_rows.py
 """
 # كسر التعادل في الأزواج المكررة (قرار main 2026-12-13، مسجّل هنا عشان ما يضيعش في رسالة):
@@ -27,6 +27,9 @@ def main():
     print('parts=%d rows=%d' % (len(parts), len(rows)))
     for label, lst in (('بلا صف', no_row), ('صف بلا ملف', no_file), ('صف بلا رخصة', no_lic), ('صف بلا مصدر', no_src)):
         print('  %s: %d %s' % (label, len(lst), lst[:8]))
+    if not parts or not rows:
+        print('MISSING — صفر أجزاء أو صفر صفوف')
+        return 2
     bad = bool(no_row or no_file or no_lic or no_src)
     print('FAIL' if bad else 'PASS')
     return 1 if bad else 0

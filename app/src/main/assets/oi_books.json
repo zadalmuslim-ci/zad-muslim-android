@@ -1805,7 +1805,7 @@
 ],
 "chapters": 1613,
 "files": [],
-"hidden": true
+"hidden": false
 },
 {
 "key": "ojh",
@@ -2213,7 +2213,7 @@
 ],
 "chapters": 7901,
 "files": [],
-"hidden": true
+"hidden": false
 },
 {
 "key": "ols",
@@ -3149,7 +3149,7 @@
 "idx": null,
 "src": "oi",
 "files": [],
-"hidden": true
+"hidden": false
 },
 {
 "key": "dimashq",
@@ -3655,7 +3655,9 @@
 "src": "direct",
 "shape": "had",
 "glob": "HAD_BUKHARI",
-"files": [],
+"files": [
+"data/had_bukhari.js"
+],
 "ed": "",
 "pending": "نسخة تانية من «صحيح البخاري — نسخة OpenITI» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
 "hidden": false
@@ -3762,7 +3764,9 @@
 "src": "direct",
 "shape": "had",
 "glob": "HAD_MUSLIM",
-"files": [],
+"files": [
+"data/had_muslim.js"
+],
 "ed": "",
 "pending": "نسخة تانية من «صحيح مسلم» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
 "hidden": false
@@ -3779,7 +3783,9 @@
 "src": "direct",
 "shape": "had",
 "glob": "HAD_NASAI",
-"files": [],
+"files": [
+"data/had_nasai.js"
+],
 "ed": "",
 "pending": "نسخة تانية من «المجتبى من السنن» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
 "hidden": false
