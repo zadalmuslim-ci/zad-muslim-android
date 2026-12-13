@@ -594,7 +594,7 @@ object MissingBooks {
     fun list(ctx: android.content.Context): List<String> {
         cache?.let { return it }
         val out = Guard.safe("missing-books", emptyList<String>()) {
-            ctx.assets.open("MISSING_BOOKS.txt").use { readCapped(it, MAX_STAMP_BYTES).toString(Charsets.UTF_8) }
+            AssetIo.open(ctx, "MISSING_BOOKS.txt").use { readCapped(it, MAX_STAMP_BYTES).toString(Charsets.UTF_8) }
                 .lines().map { it.trim() }.filter { it.isNotEmpty() }
         }
         cache = out

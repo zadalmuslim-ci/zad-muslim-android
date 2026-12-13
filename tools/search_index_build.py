@@ -255,6 +255,14 @@ def gzip_index(raw, gz_path):
         shutil.copyfileobj(fi, fo)
 
 
+def xz_index(raw, xz_path):
+    """2026-12-13 (قياس): نفس الفهرس بـxz بدل gzip — 6,726,783 → 4,961,312 بايت في الـAPK (−1,765,471).
+    القرار: الزيادة في أول فك ضغط +0.21 ث مرة واحدة بعد التثبيت. الـdecoder (org.tukaani:xz) مشحون أصلًا."""
+    with open(raw, 'rb') as fi, open(xz_path, 'wb') as fo:
+        fo.write(lzma.compress(fi.read(), format=lzma.FORMAT_XZ,
+                               preset=9 | lzma.PRESET_EXTREME))
+
+
 def md5(path):
     h = hashlib.md5()
     with open(path, 'rb') as f:
@@ -340,6 +348,8 @@ def main():
         os.unlink(pairs)  # Do not include an extracted text copy in build artifacts.
     gz = os.path.join(work, 'oi_search.idx.gz')
     gzip_index(raw, gz)
+    xz = os.path.join(work, 'oi_search.idx.xz')
+    xz_index(raw, xz)
     # بصمة الأصل المشحون — بيقراها ZsiIndex وقت التشغيل عشان يعرف إن المفكوك في filesDir
     # بتاع نسخة قديمة فيشيله ويفك من جديد. رقم من البناء، مش مكتوب بالإيد في الكود.
     stamp = os.path.join(work, 'oi_search.stamp')
@@ -348,6 +358,7 @@ def main():
     print('STAMP ' + md5(gz) + ' oi_search.stamp')
     print('INDEX raw=%d bytes raw_md5=%s' % (os.path.getsize(raw), md5(raw)))
     print('INDEX gz=%d bytes gz_md5=%s' % (os.path.getsize(gz), md5(gz)))
+    print('INDEX xz=%d bytes xz_md5=%s' % (os.path.getsize(xz), md5(xz)))
 
     pin_path = os.path.join(tree, 'tools/oi_search.idx.md5')
     if a.check:
@@ -362,7 +373,7 @@ def main():
                 if len(parts) == 2:
                     pin[parts[1]] = parts[0]
         bad = []
-        for name, path in (('oi_search.idx', raw), ('oi_search.idx.gz', gz), ('docs.tsv', docs)):
+        for name, path in (('oi_search.idx', raw), ('oi_search.idx.gz', gz), ('oi_search.idx.xz', xz), ('docs.tsv', docs)):
             want = pin.get(name)
             got = md5(path)
             print('CHECK %s want=%s got=%s %s' % (name, want, got, 'OK' if want == got else 'DRIFT'))

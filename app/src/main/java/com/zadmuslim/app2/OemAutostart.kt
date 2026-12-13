@@ -47,7 +47,7 @@ object OemAutostart {
 
     fun roms(ctx: Context): List<Rom> {
         cached?.let { return it }
-        val text = ctx.assets.open(ASSET).use { String(readCapped(it, MAX_ASSET_BYTES), Charsets.UTF_8) }
+        val text = AssetIo.open(ctx, ASSET).use { String(readCapped(it, MAX_ASSET_BYTES), Charsets.UTF_8) }
         val arr = JSONObject(text).getJSONArray("roms")
         val out = ArrayList<Rom>(arr.length())
         for (i in 0 until arr.length()) {

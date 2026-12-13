@@ -17,7 +17,7 @@ object ContentCheck {
     class Result(val ok: Int, val total: Int, val missing: List<String>, val bad: List<String>, val inApk: Int, val inCorpus: Int)
 
     fun manifest(ctx: Context): List<Pair<String, String>> = Guard.safe("content_manifest", emptyList()) {
-        val t = ctx.assets.open("content_manifest.txt").use { SafeRead.bytesOrNull(it, SafeRead.MAX_MANIFEST)?.toString(Charsets.UTF_8) } ?: return@safe emptyList()
+        val t = AssetIo.open(ctx, "content_manifest.txt").use { SafeRead.bytesOrNull(it, SafeRead.MAX_MANIFEST)?.toString(Charsets.UTF_8) } ?: return@safe emptyList()
         t.lineSequence().filter { it.length > 66 }.map { it.substring(0, 64) to it.substring(65) }.toList()
     }
 

@@ -20,3 +20,7 @@ final_pack/
 .pipeline_state/
 tools/free_ai_router/log.tsv
 tools/free_ai_router/state.json
+
+# 2026-12-13: oi_index.js ناتج بناء من corpus/index/parts (286 جزءًا) — مش مصدر.
+# الملف الواحد كان 61,661,538 بايت على سطر واحد، فGitHub بيرفض دفعه (GH001) وأي تعديل بيدفع blob ٦٠ ميجا.
+app/src/main/assets/oi_index.js

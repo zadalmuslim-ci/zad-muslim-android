@@ -79,7 +79,7 @@ object AyahCardGenerator {
 
         // فشل الإطار بيرجع للرسم اليدوي (احتياطي مقصود)، بس السبب بيتسجّل: إطار مش بيتقرأ = شكل مختلف للمستخدم.
         val frame = try {
-            ctx.assets.open(MushafFrames.assetPath(spec.template)).use { BitmapFactory.decodeStream(it) }
+            AssetIo.open(ctx, MushafFrames.assetPath(spec.template)).use { BitmapFactory.decodeStream(it) }
         } catch (e: Throwable) {
             ErrLog.log("AYAH", "frame decode failed (" + spec.template + "): " + e.javaClass.simpleName)
             null

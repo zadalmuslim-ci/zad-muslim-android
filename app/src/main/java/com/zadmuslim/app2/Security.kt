@@ -862,7 +862,7 @@ object KeyRing {
         } else null
         if (pin.isNullOrBlank()) { ErrLog.log("KEYRING", "no signing certificate readable"); Snapshot.withMutableSnapshot { state = "no certificate" }; return false }
         return loadFrom(ctx.filesDir, pin) {
-            ctx.assets.open(asset).use { SafeRead.bytesOrNull(it, SafeRead.MAX_CONTENT)?.toString(Charsets.US_ASCII) } ?: ""
+            AssetIo.open(ctx, asset).use { SafeRead.bytesOrNull(it, SafeRead.MAX_CONTENT)?.toString(Charsets.US_ASCII) } ?: ""
         }
     }
 

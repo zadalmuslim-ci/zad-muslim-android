@@ -106,14 +106,22 @@ jobs:
             --keys app/src/main/assets/zsi_keys.tsv \
             --verify-source \
             --work build/search_index
-          cp build/search_index/oi_search.idx.gz app/src/main/assets/oi_search.idx.gz
-          ls -l app/src/main/assets/oi_search.idx.gz
+          cp build/search_index/oi_search.idx.xz app/src/main/assets/oi_search.idx.xz
+          ls -l app/src/main/assets/oi_search.idx.xz
+
+      - name: Gate OI-INDEX-REASSEMBLED (corpus/index/parts == oi_index.js, byte-exact)
+        # 2026-12-13: oi_index.js بقى ناتج بناء من ٢٨٦ جزءًا تحت corpus/index/parts.
+        # البوابة على البصمة: أي جزء اتغيّر بلا تحديث tools/oi_index.sha256 = فشل، مش تحذير.
+        run: |
+          set -euo pipefail
+          python3 tools/oi_index_build.py --parts corpus/index \
+            --out app/src/main/assets/oi_index.js --check "$(cat tools/oi_index.sha256)"
 
       - name: Gate SEARCH-INDEX-PRESENT (before assemble)
         run: |
           set -euo pipefail
-          test -s app/src/main/assets/oi_search.idx.gz || {
-            echo "::error::assets/oi_search.idx.gz مش موجود — البحث هيموت في الـAPK"; exit 1; }
+          test -s app/src/main/assets/oi_search.idx.xz || {
+            echo "::error::assets/oi_search.idx.xz مش موجود — البحث هيموت في الـAPK"; exit 1; }
 
       - name: Build the ciTest APK
         run: |
@@ -186,13 +194,30 @@ jobs:
           set -euo pipefail
           APK="$(ls out/zad-ciTest-*.apk | head -1)"
           python3 tools/gate_search_index_apk.py --apk "$APK"
+          APK="out/zad-ciTest-${GITHUB_SHA::7}.apk"
+          test -s "$APK"
+          sz=$(unzip -l "$APK" | awk '/assets\/oi_search.idx.xz/{print $1}')
+          echo "SEARCH_INDEX_IN_APK=${sz:-missing}"
+          test -n "${sz:-}" || { echo "::error::assets/oi_search.idx.xz مش جوه الـAPK"; exit 1; }
+          test "$sz" -gt 4000000 || { echo "::error::الفهرس في الـAPK $sz بايت — مش فهرس حقيقي"; exit 1; }
 
-      - name: Gate G500 ASSET-NAMES (كل أصل بيفتحه الكود موجود في الـAPK)
+      - name: Gate XZ-EXT-PARITY (static — نفس الامتدادات في الأداة والقارئ)
+        run: |
+          set -euo pipefail
+          python3 tools/gate_xz_ext.py --tree .
+
+      - name: Gate ASSET-NAMES (كل أصل بيفتحه الكود موجود في الـAPK)
         # 2026-12-13: الـAPK المسلَّم كان فيه assets/oi_search.idx خام والكود بيفتح oi_search.idx.gz.
         run: |
           set -euo pipefail
           APK="out/zad-ciTest-${GITHUB_SHA::7}.apk"
           python3 tools/gate_asset_names.py --apk "$APK" --tree .
+
+      - name: Gate XZ-COVERAGE (كل أصل نصي مضغوط، والمانيفست بيغطيه)
+        run: |
+          set -euo pipefail
+          APK="out/zad-ciTest-${GITHUB_SHA::7}.apk"
+          python3 tools/gate_xz_coverage.py --apk "$APK"
 
       # الرفع قبل الهجوم وبـ always(): الحزمة المبنية لازم تفضل موجودة حتى لو بوابة الهجوم حمّرّت،
       # عشان الملف يتنزّل ويتقاس. الهجوم بوابة على نفس الملف، مش شرط لوجوده.

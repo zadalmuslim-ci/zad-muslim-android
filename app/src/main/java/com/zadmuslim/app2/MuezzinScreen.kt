@@ -110,7 +110,7 @@ object Muezzins {
      */
     fun inspect(ctx: Context): Report = Guard.safe("muezzin-inspect", Report(emptyList(), listOf("فحص المؤذنين لم يكتمل"), emptyList(), emptyList())) {
         val text = Guard.safe("muezzin-json", "") {
-            ctx.assets.open("adhan/muezzins.json").use { SafeRead.bytesOrNull(it, SafeRead.MAX_MANIFEST)?.toString(Charsets.UTF_8) } ?: ""
+            AssetIo.open(ctx, "adhan/muezzins.json").use { SafeRead.bytesOrNull(it, SafeRead.MAX_MANIFEST)?.toString(Charsets.UTF_8) } ?: ""
         }
         inspectFrom(text, rawKeys(), { k -> hasAudio(ctx, k) }, { k -> playable(ctx, k) })
     }
