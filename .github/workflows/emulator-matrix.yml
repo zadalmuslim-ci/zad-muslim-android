@@ -139,6 +139,12 @@ jobs:
             --out app/src/ciTest/assets/keys.bin
 
       - name: Build ciTest APK and its instrumented-test APK
+        # 2026-12-13 (عيب مقيس في الرن 49046734351): الـbuild هنا سقط بجوبات API 33/34/35 x86_64 بـ
+        #   java.lang.OutOfMemoryError: Metaspace · Not enough memory to run compilation
+        # لأن gradle.properties بيقول -Xmx1100m -XX:MaxMetaspaceSize=384m، والـjob ده ما كانش
+        # بياخد الهيب اللي ci.yml بياخده. نفس أرقام ci.yml بالحرف — هي اللي :app بيبني بيها هناك.
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
         run: |
           set -o pipefail
           # 2026-12-13: كان `| tail -60` بيقص رسالة Gradle نفسها (خطأ إعداد ١٨ ثانية وصلنا كـstack trace
