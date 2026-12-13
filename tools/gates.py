@@ -8201,6 +8201,60 @@ def _g328(root):
     return fn(root)
 GATES.append(("G328", "تقسيم أقسام oi مطابق للمصدر: بصمة العناوين + نسبة التقسيم", _g328))
 
+# ---------------------------------------------------------------- G329: بايتات النص القرآني = المصدر
+# 2026-12-13 (قرار محمد): النص يتخزن ببايتات ملف مجمع الملك فهد بالحرف — U+0020 عادية، مش U+00A0.
+# كان في 199 آية فيها «۞ U+00A0» (مسافة غير فاصلة). منع كسر السطر بعد علامة الحزب شغل الريندرر،
+# مش شغل النص. البوابة دي بتمنع رجوع U+00A0 وبتتحقق من العدّ (١١٤ سورة · ٦٢٣٦ آية) ومن البصمة.
+def G329(root):
+    import hashlib as _h, json as _j, re as _re
+    p = os.path.join(root, 'app/src/main/assets/quran.js')
+    if not os.path.isfile(p):
+        return False, "quran.js مش موجود — صفر مدخلات ≠ نجاح"
+    raw = open(p, 'rb').read()
+    try:
+        s = raw.decode('utf-8')
+    except UnicodeDecodeError as e:
+        return False, "quran.js مش UTF-8 صالح: %r" % (e,)
+    nbsp = s.count('\u00a0')
+    m = _re.search(r'=\s*(\[.*\])\s*;?\s*$', s, _re.S)
+    if not m:
+        return False, "quran.js مفيهوش مصفوفة سور — الشكل مش مفهوم"
+    data = _j.loads(m.group(1))
+    suras = len(data)
+    verses = sum(len(x.get('v') or []) for x in data)
+    fails = []
+    if nbsp:
+        fails.append("U+00A0=%d (المصدر بيستخدم U+0020)" % nbsp)
+    if suras != 114:
+        fails.append("سور=%d بدل ١١٤" % suras)
+    if verses != 6236:
+        fails.append("آيات=%d بدل ٦٢٣٦" % verses)
+    pins = os.path.join(root, 'tools/QURAN_PINS.tsv')
+    if os.path.isfile(pins):
+        want = None
+        for ln in open(pins, encoding='utf-8'):
+            f = ln.rstrip('\n').split('\t')
+            if len(f) == 3 and f[2] == 'app/src/main/assets/quran.js':
+                want = (f[0], int(f[1]))
+        if not want:
+            fails.append("quran.js مش في QURAN_PINS.tsv")
+        else:
+            got = _h.sha256(raw).hexdigest()
+            if got != want[0]:
+                fails.append("sha256 مش مطابق للـpin (%s… ≠ %s…)" % (got[:12], want[0][:12]))
+            if len(raw) != want[1]:
+                fails.append("بايتات=%d بدل %d" % (len(raw), want[1]))
+    if fails:
+        return False, "نص قرآني مخالف: " + " · ".join(fails)
+    return True, "١١٤ سورة · ٦٢٣٦ آية · U+00A0=0 · بصمة مطابقة للـpin"
+
+
+GATES.append(("G329", "بايتات النص القرآني مطابقة للمصدر: صفر U+00A0 · ١١٤ سورة · ٦٢٣٦ آية · بصمة", G329))
+# كاناري: آية فيها مسافة غير فاصلة ⇒ لازم تحمرّ (والبصمة مش هتطابق كمان).
+CANARY["G329"] = ("__files__", [
+    ("app/src/main/assets/quran.js",
+     '/* canary */\nDB.quran=[{"n": 1, "name": "الفاتحة", "v": ["بِسۡمِ ٱللَّهِ\u00a0ٱلرَّحۡمَٰنِ"]}];\n')])
+
 # 2026-12-13: الأربعة اللي فوق اتوصلوا بلا كاناري ⇒ «بوابة بلا عطل مزروع» = تغطية على الورق.
 # كل واحد بيزرع العيب اللي بيمنعه بالحرف. G442/G328 بياناتهم حقيقية بس، فسجلّهم «غير مقيس (مسموح)».
 CANARY["G441"] = ("__files__", [
