@@ -771,7 +771,16 @@ val xzTextAssets = tasks.register<Exec>("xzTextAssets") {
 tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }.configureEach { dependsOn(xzTextAssets) }
 
 // 2026-12-13: oi_index.js ناتج بناء — بيتجمّع من corpus/index/parts بايتًا ببايت (البوابة على البصمة).
+// 2026-12-13: الأجزاء (286) مش في الشجرة — بتتولّد من corpus/oi_index.js. البناء كان بيفشل
+// بـFileNotFoundError على corpus/index/meta.json في أي workflow ما بينادي التقسيم.
+val oiIndexSplit = tasks.register<Exec>("oiIndexSplit") {
+  workingDir = rootProject.projectDir
+  onlyIf { !file("${rootProject.projectDir}/corpus/index/meta.json").exists() }
+  commandLine("python3", "tools/oi_index_split.py", "--src", "corpus/oi_index.js",
+              "--out", "corpus/index")
+}
 val oiIndexBuild = tasks.register<Exec>("oiIndexBuild") {
+  dependsOn(oiIndexSplit)
   workingDir = rootProject.projectDir
   commandLine("python3", "tools/oi_index_build.py", "--parts", "corpus/index",
               "--out", "app/src/main/assets/oi_index.js")
