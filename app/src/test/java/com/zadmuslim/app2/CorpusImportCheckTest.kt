@@ -37,6 +37,9 @@ class CorpusImportCheckTest {
         corpus.delete(); stamp.delete()
         Packs.forgetCorpusVerdict(); Packs.corpusReady = false; Packs.corpusPin = CorpusImport.EXPECTED_SHA
         CorpusImport.resetForTest()
+        // 2026-12-13: القواعد تحت بتاعت مسار الحزمة، فالاختبار بيفترض شجرة فاضية. وجود المحتوى في الشجرة
+        // ليه تست لوحده (contentInTheApkTreeMeansNoImportScreenEvenWithNoPack).
+        CorpusImport.contentVolumes = { 0 }
     }
 
     @After fun down() {
@@ -96,5 +99,25 @@ class CorpusImportCheckTest {
         assertFalse("اللى اختار «لاحقًا» ما يتزنقش", CorpusImport.needed)
         // والسبب يفضل مكتوب، فشاشة الاستيراد من القائمة بتشرحه لما يفتحها بنفسه.
         assertEquals(CorpusImportPolicy.rejectionLine("no stamp"), CorpusImport.message)
+    }
+
+    /** 2026-12-13 (أمر main): الكتب جوّه الشجرة ⇒ صفر شاشة استيراد، والحزمة تسريع اختياري. */
+    @Test fun contentInTheApkTreeMeansNoImportScreenEvenWithNoPack() {
+        CorpusImport.contentVolumes = { 675 }
+        CorpusImport.check(app)
+        assertFalse("المحتوى موجود في الشجرة: مفيش شاشة استيراد", CorpusImport.needed)
+        assertNull("ومن غير رسالة إزعاج", CorpusImport.message)
+        assertTrue("والسبب مكتوب في السجل",
+            ErrLog.snapshot().any { it.contains("content in the APK asset tree") })
+    }
+
+    /** باك مرفوض + شجرة فيها كتب: التطبيق يفتح على الكتب، والسبب يتسجل ويظهر في الشاشة الاختيارية بس. */
+    @Test fun aRefusedPackDoesNotBlockTheAppWhenTheTreeHasContent() {
+        corpus.writeBytes(ByteArray(1024) { 5 })
+        CorpusImport.contentVolumes = { 675 }
+        CorpusImport.check(app)
+        assertFalse("الشجرة فيها المحتوى: مفيش شاشة إجبارية", CorpusImport.needed)
+        assertEquals("والسبب مكتوب عشان يظهر في شاشة الاستيراد الاختيارية",
+            CorpusImportPolicy.rejectionLine("no stamp"), CorpusImport.message)
     }
 }

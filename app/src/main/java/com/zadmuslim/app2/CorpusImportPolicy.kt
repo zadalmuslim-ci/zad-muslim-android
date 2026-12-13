@@ -19,6 +19,20 @@ package com.zadmuslim.app2
  */
 object CorpusImportPolicy {
 
+    /**
+     * متى تظهر شاشة الاستيراد؟ (2026-12-13، أمر main: «المحتوى مش موجود»، مش «الحزمة مش موجودة»)
+     *
+     * الكتب بتتشحن جوّه الشجرة (`assets/vol/data/oi_lz`)، والحزمة تسريع اختياري. الشرط القديم كان
+     * بيسأل عن الحزمة بس، فالتطبيق كان بيفتح على شاشة استيراد والمكتبة كلها جوّاه — عطل ظاهر للمستخدم.
+     * الشاشة تظهر بس لما الحزمة مش جاهزة **و**الشجرة فيها صفر مجلد.
+     */
+    fun importNeeded(corpusReady: Boolean, volumesInTree: Int): Boolean = !corpusReady && volumesInTree <= 0
+
+    /** سطر اللوج لما المحتوى يبقى في الشجرة والحزمة غايبة: السبب مكتوب في السجل، مش تخطٍّ صامت. */
+    fun treeContentLine(volumes: Int): String =
+        "content in the APK asset tree (" + volumes + " volumes) — the corpus pack is an optional accelerator, " +
+            "so the import screen is not shown"
+
     /** هل القراءة الجاية (n بايت) هتخلّي الملف أكبر من المتوقع؟ لو أيوه، النسخ بيقف فورًا. */
     fun exceedsCap(done: Long, next: Int, expected: Long): Boolean = next > 0 && done + next > expected
 
