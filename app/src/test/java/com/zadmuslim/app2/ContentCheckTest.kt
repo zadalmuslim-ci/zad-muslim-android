@@ -29,7 +29,7 @@ class ContentCheckTest {
     }
 
     @Test fun everyContentFileIsReachable() {
-        val rs = readers(); org.junit.Assert.assertEquals("all three must open (corpus, fatawa_plain, oi_new6)", 3, rs.size)
+        val rs = readers(); org.junit.Assert.assertEquals("all three must open (corpus, fatawa_plain, oi_new6)", 3, rs.size) // design: behavior
         BookPack.corpusReader = rs[0]; BookPack.fatawaReader = rs[1]; BookPack.newReader = rs[2]
         try {
             val ctx = RuntimeEnvironment.getApplication()
@@ -57,12 +57,12 @@ class ContentCheckTest {
         assertEquals(r.total, r.ok)
         // The shipped layout changed: every content file now lives in the APK's packs, the corpus carries only oi_lz.
         assertEquals("every manifest entry must resolve from the APK packs", r.total, r.inApk)
-        assertEquals("nothing in the manifest should need the corpus", 0, r.inCorpus)
+        assertEquals("nothing in the manifest should need the corpus", 0, r.inCorpus) // design: behavior
         assertEquals("manifest size", ContentCheck.manifest(ctx).size, r.total)
     }
 
     @Test fun shaSpotCheckOnEverySourceKind() {
-        val rs = readers(); org.junit.Assert.assertEquals("all three must open (corpus, fatawa_plain, oi_new6)", 3, rs.size)
+        val rs = readers(); org.junit.Assert.assertEquals("all three must open (corpus, fatawa_plain, oi_new6)", 3, rs.size) // design: behavior
         BookPack.corpusReader = rs[0]; BookPack.fatawaReader = rs[1]; BookPack.newReader = rs[2]
         try {
             val ctx = RuntimeEnvironment.getApplication()

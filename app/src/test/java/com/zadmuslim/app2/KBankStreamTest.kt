@@ -65,7 +65,7 @@ class KBankStreamTest {
     @Test fun capStopsAndSaysCapped() = withPacks {
         val r = stream("الصلاة", limit = 5)
         println("STREAM_CAP emitted=" + r.emitted + " capped=" + (r.progress.lastOrNull()?.capped ?: false))
-        assertEquals(5, r.emitted)
+        assertEquals(5, r.emitted) // design: behavior
         assertTrue("السقف لازم يُعلَن", r.progress.lastOrNull()!!.capped)
     }
 

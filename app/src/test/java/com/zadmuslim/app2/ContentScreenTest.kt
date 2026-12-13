@@ -68,7 +68,7 @@ class ContentScreenTest {
             chars += l.sumOf { it.length }
         }
         println("CS_SCREENS=${generated.size} CS_EMPTY=$empty CS_CHARS=$chars")
-        assertEquals("every generated screen carries text", 0, empty)
+        assertEquals("every generated screen carries text", 0, empty) // design: behavior
         assertTrue("604 generated screens", generated.size == 604)
     }
 
@@ -84,7 +84,7 @@ class ContentScreenTest {
             if (hit.isEmpty()) noHit++
         }
         println("CS_SEARCH_SCREENS=${generated.size} CS_NO_HIT=$noHit CS_LINES=$lines")
-        assertEquals("every generated screen finds its own word", 0, noHit)
+        assertEquals("every generated screen finds its own word", 0, noHit) // design: behavior
     }
 
     @Test fun bookmarkAndPositionPersistForEveryScreen() {
@@ -98,15 +98,15 @@ class ContentScreenTest {
             if (Reader.pos(id) != n % 7) bad++
         }
         println("CS_BOOKMARK_BAD=$bad OF=${generated.size}")
-        assertEquals("bookmark and position round-trip for every generated screen", 0, bad)
+        assertEquals("bookmark and position round-trip for every generated screen", 0, bad) // design: behavior
     }
 
     @Test fun readerKeepsFontAndNight() {
         Reader.setFont(1f)
         Reader.setNight(false)
-        assertEquals("font starts at 1.0", 1f, Reader.font(), 0.001f)
-        Reader.bigger(1f); assertEquals("A+ raises the font", 1.15f, Reader.font(), 0.001f)
-        Reader.smaller(Reader.font()); assertEquals("A- lowers it back", 1f, Reader.font(), 0.001f)
+        assertEquals("font starts at 1.0", 1f, Reader.font(), 0.001f) // design: behavior
+        Reader.bigger(1f); assertEquals("A+ raises the font", 1.15f, Reader.font(), 0.001f) // design: behavior
+        Reader.smaller(Reader.font()); assertEquals("A- lowers it back", 1f, Reader.font(), 0.001f) // design: behavior
         for (i in 0..20) Reader.bigger(Reader.font())
         assertEquals("font stops at the maximum", Reader.MAX_FONT, Reader.font(), 0.001f)
         Reader.setNight(true); assertTrue("night is kept", Reader.night())
@@ -155,6 +155,6 @@ class ContentScreenTest {
         rule.waitForIdle()
         val list = rule.onNodeWithTag("cs_list")
         list.assertExists()
-        assertEquals("the saved position is the one the screen opens on", 3, Reader.pos(id))
+        assertEquals("the saved position is the one the screen opens on", 3, Reader.pos(id)) // design: behavior
     }
 }

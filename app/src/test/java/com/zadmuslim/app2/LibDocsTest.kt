@@ -27,7 +27,7 @@ class LibDocsTest {
             lib(book("a", "كتاب أ"), book("b", "كتاب ب"), book("c", "كتاب ج")), "",
             volumes = oneVolume, sections = oneSection,
         ).toList()
-        assertEquals(3, docs.size)
+        assertEquals(3, docs.size) // design: behavior
         assertEquals(listOf("كتاب أ", "كتاب ب", "كتاب ج"), docs.map { it.book })
     }
 
@@ -36,7 +36,7 @@ class LibDocsTest {
             lib(book("a", "كتاب أ"), book("b", "كتاب ب"), book("c", "كتاب ج")), "",
             needsPack = { it.key == "b" }, volumes = oneVolume, sections = oneSection,
         ).toList()
-        assertEquals(2, docs.size)
+        assertEquals(2, docs.size) // design: behavior
         assertEquals(listOf("كتاب أ", "كتاب ج"), docs.map { it.book })
     }
 
@@ -46,7 +46,7 @@ class LibDocsTest {
             volumes = { b, _ -> if (b.key == "b") null else listOf(BookVolume(1, "", emptyList())) },
             sections = oneSection,
         ).toList()
-        assertEquals(1, docs.size)
+        assertEquals(1, docs.size) // design: behavior
         assertEquals("كتاب أ", docs[0].book)
     }
 
@@ -75,7 +75,7 @@ class LibDocsTest {
             volumes = { _, _ -> listOf(BookVolume(1, "", emptyList()), BookVolume(2, "", emptyList())) },
             sections = { _, v -> listOf(BookSection("فصل " + v.id, "سطر ١\nسطر ٢")) },
         ).toList()
-        assertEquals(2, docs.size)
+        assertEquals(2, docs.size) // design: behavior
         assertEquals(listOf("سطر ١", "سطر ٢"), docs[0].paras)
     }
 }

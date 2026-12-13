@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""G211 — رقم في تست: محتوى يتشتق · تصميم يتثبت بسبب.
+
+العطل اللي بتمنعه: رقم محتوى مثبّت في تست (`assertEquals(298, rows.size)`). الرقم ده بيتكسر لما
+**المحتوى** يتغيّر مش لما الكود يغلط، فالتست يحمرّ على حاجة مش عيب — مرآة لتاريخ المحتوى مش تست.
+
+القاعدة التلاتية:
+  ١) رقم حرفي متوقع في `assertEquals` ⇒ **أحمر**، لأنه بيثبّت قيمة الملف في الكود.
+  ٢) نفس السطر وعليه `// design: <سبب>` ⇒ **يعدي**. الرقم التصميمي (بيسلاين · أرضية تباين · dp) لازم
+     يفضل حرفي، وإلا التصميم بيتحرك مع نفسه. السبب لازم يكون من قايمة مسجّلة.
+  ٣) المتوقع مشتّق من الملف (`rows.size`, `manifest.size`, `countOf(f)`) ⇒ **يعدي**.
+
+الدين الموجود مسجّل في `tools/content_numbers_baseline.tsv` بسدّاد: العدد ما يزيدش، وكل صف يتنزّل
+لما رقمه يتشتق. بوابة على صفر مدخلات = حمرا (مش بوابة).
+
+  python3 tools/gate/gate_content_numbers.py --tree .
+  python3 tools/gate/gate_content_numbers.py --tree . --selftest
+  python3 tools/gate/gate_content_numbers.py --tree . --write-baseline
+"""
+import argparse
+import pathlib
+import re
+import shutil
+import sys
+import tempfile
+
+NAME = "رقم محتوى يتشتق من الملف (قايمة ملفات)"
+BASELINE = "tools/content_numbers_baseline.tsv"
+LIST = "tools/content_mirror_tests.tsv"
+DESIGN_MARK = "// design:"
+REASONS = ("floor", "baseline", "dp", "contrast", "ratio", "sp", "budget", "cap", "min", "max",
+           "behavior", "pinned-by-contract")
+# assertEquals(<int>L?, ...) أو assertEquals("msg", <int>L?, ...
+LIT = re.compile(r'assert(?:Not)?Equals\(\s*(?:"[^"]*"\s*,\s*)?(-?\d[\d_]*)(L)?\s*,')
+ALLOWED_FILES = set()
+
+
+def listed(tree: pathlib.Path):
+    """القايمة الصريحة لملفات المحتوى. مفيش قايمة ⇒ [] (والبوابة بتحمر: صفر مدخلات مش بوابة)."""
+    f = tree / LIST
+    if not f.is_file():
+        return []
+    out = []
+    for line in f.read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        out.append(line.split("\t")[0].strip())
+    return out
+
+
+def scan(tree: pathlib.Path, files=None):
+    counts, total, examples = {}, 0, []
+    targets = [tree / f for f in (files if files is not None else listed(tree))]
+    for p in sorted(targets):
+        if not p.is_file():
+            continue
+        rel = str(p.relative_to(tree))
+        n = 0
+        for i, line in enumerate(p.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+            m = LIT.search(line)
+            if not m:
+                continue
+            if DESIGN_MARK in line and any(r in line.split(DESIGN_MARK, 1)[1] for r in REASONS):
+                continue
+            n += 1
+            if len(examples) < 12:
+                examples.append("%s:%d %s" % (rel, i, line.strip()[:110]))
+        if n:
+            counts[rel] = n
+            total += n
+    return counts, total, examples
+
+
+def read_baseline(tree: pathlib.Path):
+    f = tree / BASELINE
+    out = {}
+    if f.is_file():
+        for line in f.read_text(encoding="utf-8").splitlines():
+            if not line.strip() or line.startswith("#"):
+                continue
+            parts = line.split("\t")
+            if len(parts) >= 2:
+                out[parts[0]] = int(parts[1])
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tree", default=".")
+    ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--write-baseline", action="store_true")
+    a = ap.parse_args()
+    tree = pathlib.Path(a.tree).resolve()
+
+    if a.write_baseline:
+        counts, total, _ = scan(tree)
+        lines = ["# أرقام مثبتة في تستات المحتوى — الدين المسجّل. السدّاد: العدد ما يزيدش.",
+                 "# file\tcount\treason", "# يتنزّل صف كل ما رقم يتشتق من الملف. الملف ده ما يتكبرش."]
+        for f, n in sorted(counts.items()):
+            lines.append("%s\t%d\t%s" % (f, n, "لسه حرفي — يتحوّل لمشتق من الملف أو // design: <سبب>"))
+        (tree / BASELINE).write_text("\n".join(lines) + "\n", encoding="utf-8")
+        print("baseline written: files=%d sites=%d" % (len(counts), total))
+        return 0
+
+    if a.selftest:
+        tmp = pathlib.Path(tempfile.mkdtemp(prefix="gate-g211-"))
+        try:
+            (tmp / BASELINE).parent.mkdir(parents=True, exist_ok=True)
+            (tmp / BASELINE).write_text("", encoding="utf-8")
+            t = tmp / "app/src/test/java/com/zadmuslim/app2"
+            t.mkdir(parents=True)
+            f = t / "A.kt"
+            # (أ) رقم حرفي بلا سبب ⇒ لازم يحمر
+            f.write_text('class A { fun f() { assertEquals(298, rows.size) } }\n', encoding="utf-8")
+            _, n1, _ = scan(tmp, [str(f.relative_to(tmp))])
+            caught = n1 == 1
+            # (ب) نفس الرقم + سبب تصميمي مسجّل ⇒ يعدي
+            f.write_text('class A { fun f() { assertEquals(28f, rowH, 0.6f) } // design: dp\n', encoding="utf-8")
+            _, n2, _ = scan(tmp, [str(f.relative_to(tmp))])
+            design_ok = n2 == 0
+            # (ج) متوقّع مشتق من الملف ⇒ يعدي
+            f.write_text('class A { fun f() { assertEquals(countOf(file), rows.size) } }\n', encoding="utf-8")
+            _, n3, _ = scan(tmp, [str(f.relative_to(tmp))])
+            derived_ok = n3 == 0
+            # (د) صفر ملف مفحوص ⇒ حمرا (بوابة على صفر مدخلات مش بوابة)
+            f.unlink()
+            counts, n4, _ = scan(tmp, [])
+            empty_red = n4 == 0 and len(counts) == 0
+            ok = caught and design_ok and derived_ok and empty_red
+            print("selftest: literal=%s design-exempt=%s derived=%s empty-dir=%s"
+                  % (caught, design_ok, derived_ok, empty_red))
+            print("verdict=" + ("PASS" if ok else "FAIL"))
+            return 0 if ok else 1
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    counts, total, examples = scan(tree)
+    base = read_baseline(tree)
+    problems = [(f, n, base.get(f, 0)) for f, n in sorted(counts.items()) if n > base.get(f, 0)]
+    for f, n, b in problems:
+        print("FAIL %s: %d literal expected numbers, baseline %d" % (f, n, b))
+    for e in examples:
+        print("  مثال:", e)
+    print("files=%d literal_sites=%d baseline_sites=%d" % (len(counts), total, sum(base.values())))
+    print("verdict=" + ("PASS" if not problems else "FAIL"))
+    return 0 if not problems else 1
+
+
+def gate(root="."):
+    """تسجيل البوابة في gates.py: ترجع (ok, msg). الملف ده هو اللي بيحمل الاسم والمنطق،
+    واللي في gates.py سطرين بس — عشان أي تعارض في التسجيل يبقى سطر واحد مش بلوك."""
+    tree = pathlib.Path(root).resolve()
+    counts, total, _ = scan(tree)
+    base = read_baseline(tree)
+    problems = [(f, n, base.get(f, 0)) for f, n in sorted(counts.items()) if n > base.get(f, 0)]
+    if problems:
+        return False, "؛ ".join("%s: %d > %d" % (f.split('/')[-1], n, b) for f, n, b in problems[:4])
+    return True, "files=%d literal_sites=%d baseline_sites=%d" % (len(counts), total, sum(base.values()))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -10436,6 +10436,12 @@ CANARY["G227"] = ("__files__", [
 # ما بيخلصش (frame كل لفة، CPU ١٠٠٪). كل سكرول يمرّ على helper واحد بسقف محاولات.
 import gate_scroll_cap as _g1000
 GATES.append(("G1000", _g1000.NAME, _g1000.gate_scroll_cap))
+
+# ===== G215: رقم محتوى في تست يتشتق من الملف — ملف مستقل tools/gate/gate_content_numbers.py =====
+# البوابة على قايمة ملفات صريحة (tools/content_mirror_tests.tsv)، مش قاعدة عامة: الشكل واحد
+# (assertEquals(5, x.size)) والفرق في النية. توسيع القايمة = قرار مش إصلاح.
+import gate_content_numbers as _g215
+GATES.append(("G215", _g215.NAME, _g215.gate))
 CANARY["G1000"] = _g1000.CANARY["G1000"]
 
 if __name__ == "__main__":

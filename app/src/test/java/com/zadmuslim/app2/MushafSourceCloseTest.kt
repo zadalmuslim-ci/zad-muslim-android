@@ -33,8 +33,8 @@ class MushafSourceCloseTest {
         var closed = 0
         var show by mutableStateOf(true)
         rule.setContent { if (show) { rememberMushafSource { Fake { closed++ } } } }
-        rule.runOnIdle { assertEquals("اتقفل بدري", 0, closed); show = false }
-        rule.runOnIdle { assertEquals("المصدر ما اتقفلش لما الشاشة اتشالت", 1, closed) }
+        rule.runOnIdle { assertEquals("اتقفل بدري", 0, closed); show = false } // design: behavior
+        rule.runOnIdle { assertEquals("المصدر ما اتقفلش لما الشاشة اتشالت", 1, closed) } // design: behavior
     }
 
     @Test fun everyNewSourceGetsItsOwnClose() {
@@ -43,7 +43,7 @@ class MushafSourceCloseTest {
         rule.setContent { if (show) { rememberMushafSource { opened++; Fake { closed++ } } } }
         rule.runOnIdle { show = false }
         rule.runOnIdle { show = true }
-        rule.runOnIdle { assertEquals(2, opened); assertEquals(1, closed); show = false }
-        rule.runOnIdle { assertEquals("الفتحة التانية ما اتقفلتش", 2, closed) }
+        rule.runOnIdle { assertEquals(2, opened); assertEquals(1, closed); show = false } // design: behavior
+        rule.runOnIdle { assertEquals("الفتحة التانية ما اتقفلتش", 2, closed) } // design: behavior
     }
 }

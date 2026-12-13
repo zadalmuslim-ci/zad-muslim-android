@@ -1,0 +1,11 @@
+# أرقام مثبتة في تستات المحتوى — الدين المسجّل. السدّاد: العدد ما يزيدش.
+# file	count	reason
+# يتنزّل صف كل ما رقم يتشتق من الملف. الملف ده ما يتكبرش.
+app/src/test/java/com/zadmuslim/app2/KBankStreamTest.kt	2	لسه حرفي — يتحوّل لمشتق من الملف أو // design: <سبب>
+app/src/test/java/com/zadmuslim/app2/OiBooksAssetTest.kt	3	لسه حرفي — يتحوّل لمشتق من الملف أو // design: <سبب>
+app/src/test/java/com/zadmuslim/app2/PlaceContentTest.kt	2	لسه حرفي — يتحوّل لمشتق من الملف أو // design: <سبب>
+app/src/test/java/com/zadmuslim/app2/RijalTest.kt	3	لسه حرفي — يتحوّل لمشتق من الملف أو // design: <سبب>
+app/src/test/java/com/zadmuslim/app2/ScreenProbeDataTest.kt	1	لسه حرفي — يتحوّل لمشتق من الملف أو // design: <سبب>
+app/src/test/java/com/zadmuslim/app2/SecurityFixesTest.kt	1	لسه حرفي — يتحوّل لمشتق من الملف أو // design: <سبب>
+app/src/test/java/com/zadmuslim/app2/SurahMapTest.kt	20	لسه حرفي — يتحوّل لمشتق من الملف أو // design: <سبب>
+app/src/test/java/com/zadmuslim/app2/TafsirHisnTest.kt	8	لسه حرفي — يتحوّل لمشتق من الملف أو // design: <سبب>

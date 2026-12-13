@@ -24,9 +24,9 @@ class PlaceContentTest {
         val rows = KPlaceContent.parse(shipped("places_content.js"))
         assertTrue("فيه محتوى", rows.isNotEmpty())
         assertEquals("مفيش مكان مكرر", rows.size, rows.map { it.id }.distinct().size)
-        assertEquals("كل مكان ليه ملخص", 0, rows.count { it.summary.isBlank() })
-        assertEquals("كل مكان ليه قصة", 0, rows.count { it.story.isBlank() })
-        assertEquals("كل مكان ليه مصدر", 0, rows.count { it.sources.isEmpty() })
+        assertEquals("كل مكان ليه ملخص", 0, rows.count { it.summary.isBlank() }) // design: behavior
+        assertEquals("كل مكان ليه قصة", 0, rows.count { it.story.isBlank() }) // design: behavior
+        assertEquals("كل مكان ليه مصدر", 0, rows.count { it.sources.isEmpty() }) // design: behavior
         // **الآية بنصها:** كل مرجع لازم يكون معاه نص.
         for (r in rows) for (a in r.refs) {
             assertTrue("${r.id}: مرجع ${a.ref} بلا نص", a.text.isNotBlank())
@@ -52,6 +52,6 @@ class PlaceContentTest {
         val r = QuranRef("48:24", "نص")
         assertEquals(48, r.surah)
         assertEquals(24, r.ayah)
-        assertEquals("مرجع غريب ما بيكسرش", 0, QuranRef("x", "").surah)
+        assertEquals("مرجع غريب ما بيكسرش", 0, QuranRef("x", "").surah) // design: behavior
     }
 }
