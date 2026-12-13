@@ -11,6 +11,7 @@
 ويعيد تشغيل نفس البوابة. فالكشف والكاناري بيمشّوا على نفس الكود بالحرف — مفيش نسختين تتفارقوا.
 """
 import io
+import re
 import os
 import sys
 import tempfile
@@ -21,6 +22,7 @@ K = APP + "%s.kt"
 FILES = [
     K % "Security", K % "BackupIo", K % "ReaderSurface", K % "ContentScreen",
     K % "Packs", K % "MushafPack", K % "MushafPageImage", K % "QuranScreens", K % "WhereAmIScreen",
+    K % "DesignSpec",
     K % "SelfCheckScreen", K % "MainActivity",
     "tools/gates.py", "tools/gate/gate_core.py", "tools/reach_map.py",
     ".github/workflows/verify.yml", ".github/workflows/ci.yml",
@@ -238,14 +240,43 @@ def R08(f):
 
 
 # ───────────────────────── ٩ · ارتفاع ثابت ─────────────────────────
+FLOOR_CELL_DP = 34.0
+
+
 def R09(f):
-    """خلايا خريطة المصحف بتكبر مع حجم خط المستخدم."""
+    """خلايا خريطة المصحف بتكبر مع حجم خط المستخدم — **القياس على الرقم مش على شكل النص**.
+
+    2026-12-13 (R09 + R26): البوابة كانت بتدوّر على النص الحرفي `heightIn(min = 34.dp)`، والشاشة
+    بتكتب `heightIn(min = dpx(DesignTokens.WHERE_CELL_MIN_H_DP))` والقيمة 34f في `DesignSpec.kt`.
+    يعني كود سليم كان بيحمرّ، والكاناري كان بيزرع نص مش موجود أصلًا (كاناري ميت). دلوقتي البوابة
+    بتقرا التوكن من `DesignSpec` وبتقارن الرقم بالأرضية، وأي تعبير مش مقروء بيتبلّغ بالاسم.
+    """
     t = need(f, K % "WhereAmIScreen")
-    if ".height(34.dp)" in t:
-        return False, "لسه فيه ارتفاع ثابت .height(34.dp)"
-    if "heightIn(min = 34.dp)" not in t:
-        return False, "مفيش heightIn(min = 34.dp)"
-    return True, "heightIn(min = 34.dp) · صفر .height(34.dp)"
+    spec = need(f, K % "DesignSpec")
+    consts = dict((m.group(1), float(m.group(2)))
+                  for m in re.finditer(r'const\s+val\s+(\w+)\s*=\s*([0-9]+(?:\.[0-9]+)?)f', spec))
+    fixed = re.findall(r'\.height\(\s*([0-9]+(?:\.[0-9]+)?)\.dp\s*\)', t)
+    if fixed:
+        return False, "لسه فيه ارتفاع ثابت: .height(%s.dp)" % " · ".join(fixed)
+    vals = []
+    for m in re.finditer(r'heightIn\(\s*min\s*=\s*dpx\(\s*([^)]+?)\s*\)\s*\)', t):
+        expr = m.group(1).strip()
+        tm = re.match(r'DesignTokens\.(\w+)$', expr)
+        if tm:
+            if tm.group(1) not in consts:
+                return False, "التوكن مش موجود في DesignSpec: %s" % tm.group(1)
+            vals.append((tm.group(1), consts[tm.group(1)]))
+        elif re.match(r'^[0-9]+(?:\.[0-9]+)?f?$', expr):
+            vals.append((expr, float(expr.rstrip("f"))))
+        else:
+            return False, "قيمة غير مقيسة: heightIn(min = dpx(%s))" % expr
+    if not vals:
+        return False, "مفيش heightIn(min = …) في الشاشة"
+    under = ["%s=%.0f" % (n, v) for n, v in vals if v < FLOOR_CELL_DP]
+    if under:
+        return False, "تحت الأرضية %.0f: %s" % (FLOOR_CELL_DP, " · ".join(under))
+    return True, "heightIn(min) = %s ≥ %.0f · صفر ارتفاع ثابت" % (
+        " · ".join("%s=%.0f" % (n, v) for n, v in vals), FLOOR_CELL_DP)
 
 
 # ───────────────────────── ١٠ · «تم الحفظ» الكاذب ─────────────────────────
@@ -505,7 +536,9 @@ CANARY = {
     "R06": (K % "MushafPageImage", "DisposableEffect(src) { onDispose { runCatching { src?.close() } } }", "Unit"),
     "R07": (K % "MushafPack", "renameTo(prev)", "delete()"),
     "R08": (K % "SelfCheckScreen", "SafeRead.bytesOrNull(i, SafeRead.MAX_PACK)", "i.readBytes()"),
-    "R09": (K % "WhereAmIScreen", "heightIn(min = 34.dp)", "height(34.dp)"),
+    # 2026-12-13 (R26): الكاناري كان بيزرع نص `heightIn(min = 34.dp)` اللي مابقاش موجود في الشجرة ⇒
+    # كاناري ميت (زرع صفر وحاجة، والبوابة عدّت). دلوقتي بيعدّل **قيمة التوكن** نفسها اللي البوابة بتقراها.
+    "R09": (K % "DesignSpec", "const val WHERE_CELL_MIN_H_DP = 34f", "const val WHERE_CELL_MIN_H_DP = 20f"),
     "R10": (K % "ReaderSurface", "if (Notes.write(", "run { Notes.write("),
     "R11": ("tools/gate/gate_core.py", "def compare(base, cur, deletions=None, size_tol=1.0):", "def compare(base, cur, deletions=None, size_tol=1.0):\n    return []\n\ndef _dead(base, cur, deletions=None, size_tol=1.0):"),
     # ٣١ مقاسًا مكتوبًا باليد: يعدّي سقف ٣٠
@@ -703,7 +736,10 @@ def R21(f):
 
     # معرّف البوابة نفسه نص حرفي، فما ينفعش نشيل النصوص كلها. الكاناري اللي بيكتب تسجيلًا حرفيًا
     # بيتكتب بالجمع (شوف CANARY["G108"]) عشان ما يتحسبش تسجيلًا هنا.
-    reg = _re.findall(r'GATES\.append\(\("(G\d+)"', head)
+    # 2026-12-13 (R21): البحث كان بلا تثبيت على أول السطر، فمثال التوثيق في تعليق
+    # (`GATES.append(("G76", …))` في شرح G171) كان بيتحسب **تسجيلًا تاني** — فالبوابة كانت بتقول
+    # «معرّفات مكرّرة: G76» وفيه تسجيل حقيقي واحد بس. نفس عيب `ids_in` اللي اتصلّح فوق: التعليق مش كود.
+    reg = _re.findall(r'(?m)^\s*GATES\.append\(\("(G\d+)"', head)
     def bracket_block(text, start):
         """من أول '[' بعد start لحد قوسه المقابل — مش أول ']' في أول العمود."""
         i = text.find("[", start)
@@ -720,15 +756,34 @@ def R21(f):
         return text[i:]
 
     for m in _re.finditer(r'GATES\.extend\(', head):
-        reg += ids_in(bracket_block(head, m.end()))
+        blk = bracket_block(head, m.end())
+        # 2026-12-13 (R21): نفس سبب القائمة الأولية — صفوف `extend` مكتوبة `("G36", …)` بلا `GATES.`.
+        reg += _re.findall(r'\(\s*"(G\d+)"\s*,', blk) + ids_in(blk)
+    # 2026-12-13 (R21): القائمة الأولية `GATES = [("G1", …), …]` مش مكتوبة بصيغة `GATES.append(`،
+    # فـ`ids_in` (اللي بيطلب `GATES.` في أول السطر) عمره ما قراها — والنتيجة إن ٥٠ كاناري كانوا
+    # بيتقال عليهم «لبوابة مش مسجّلة». الفحص ده كان مخبّي ورا فشل «المعرّف المكرر» اللي فوقه.
     for m in _re.finditer(r'^GATES = ', head, flags=_re.M):
-        reg += ids_in(bracket_block(head, m.end()))
+        blk = bracket_block(head, m.end())
+        reg += _re.findall(r'\(\s*"(G\d+)"\s*,', blk) + ids_in(blk)
     dead = _re.findall(r'GATES\.append\(\("(G\d+)"', after)
 
     # الكاناري بيتكتب بشكلين: CANARY["Gx"] = ... أو مفتاح جوه CANARY = { / CANARY.update({.
     # العدّ سطري عن قصد: عدّ الأقواس بيتلغبط لأن نصوص الكاناري نفسها فيها أقواس كوتلن.
     can = set(_re.findall(r'CANARY\["(G\d+)"\]\s*=', src))
-    can |= set(_re.findall(r'^\s*"(G\d+)"\s*:', src, flags=_re.M))
+    # 2026-12-13 (R21): كان بياخد **أي** مفتاح بالشكل `"Gx":` في الملف كله — فمفاتيح جداول الشروح
+    # (`"G151": "tools/gates_registry.tsv"` في `_REQUIRES_REAL_DATA`) كانت بتتحسب كاناري، والبوابة
+    # بتقول «كاناري لبوابة مش مسجّلة». الكاناري بيتقرا من `CANARY = {…}` و`CANARY.update({…})` بس.
+    # حدود الكتلة بتتقري بالسطر اللي بيقفلها (`}` / `})` في أول العمود)، **مش بعدّ الأقواس**:
+    # جوه الكاناري نصوص كوتلن فيها `{` و`}` (زي `tasks.named("…") { … }`)، وعدّ الأقواس كان
+    # بيقصّ الكتلة عند أول قوس جوه نص — فبوابات كتير كانت بتظهر «بلا كاناري» وهي ليها كاناري.
+    for m in _re.finditer(r'(?m)^CANARY\s*=\s*\{', src):
+        tail = src[m.start():]
+        end = tail.find("\n}")
+        can |= set(_re.findall(r'"(G\d+)"\s*:', tail[:end if end > 0 else len(tail)]))
+    for m in _re.finditer(r'(?m)^CANARY\.update\(\s*\{', src):
+        tail = src[m.start():]
+        end = tail.find("\n})")
+        can |= set(_re.findall(r'"(G\d+)"\s*:', tail[:end if end > 0 else len(tail)]))
 
     if not reg:
         return False, "صفر تسجيل مقروء — البوابة مش قادرة تقيس"

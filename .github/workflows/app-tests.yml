@@ -139,7 +139,11 @@ jobs:
             [ -n "$c" ] && ARGS+=(--tests "$c")
           done < shard_classes.txt
           echo "FILTERS=${#ARGS[@]}"
-          gradle :app:testDebugUnitTest -PtestTimeoutMin=25 --no-daemon --max-workers=2 ${ARGS[@]+"${ARGS[@]}"} 2>&1 | tail -400 | tee test.log
+          # 2026-12-13 (قرار main، مقيس): السقف كان ٢٥ دقيقة للشِرد. المقاس من الرن الكامل
+          # `bb70ba99`: ٦٩٢ تست في ٤٥ دقيقة = ٣.٩ ثانية/تست ⇒ ١٧٧١ تست ÷ ٤ شِردات ≈ ٢٩ دقيقة
+          # للشِرد الواحد. يعني ٢٥ كان هيقتل كل شِرد قبل ما يخلّص ويرجّعنا لنفس «صفر XML».
+          # ٤٥ بتسيب ١٦ دقيقة فايض، وجوب الـworkflow كله ٩٠.
+          gradle :app:testDebugUnitTest -PtestTimeoutMin=45 --no-daemon --max-workers=2 ${ARGS[@]+"${ARGS[@]}"} 2>&1 | tail -400 | tee test.log
           rc=${PIPESTATUS[0]}
           XML=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
           echo "SHARD_XML=$XML"

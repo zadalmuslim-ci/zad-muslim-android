@@ -1593,6 +1593,16 @@ FIXTURE_NA = {}
 
 
 
+def _has_sources(root):
+    """فيه مصادر كوتلن في الشجرة؟ — الشرط اللي بيمنع «PASS على صفر مدخل» (R20)."""
+    for base, dirs, files in os.walk(os.path.join(root, "app")):
+        dirs[:] = [d for d in dirs if d not in ("build", ".gradle", ".kotlin", "__pycache__")]
+        for f in files:
+            if f.endswith(".kt"):
+                return True
+    return False
+
+
 def status_all(root):
     """كل البوابات بلا استثناء — السيلفتست محتاج يشوف حتى اللي بتتقاس في CI بس."""
     synthetic = os.path.isfile(os.path.join(root, SYNTHETIC_MARK))
@@ -2054,6 +2064,12 @@ def selftest():
             os.makedirs(_tp5, exist_ok=True)
             with open(os.path.join(_tp5, "TITLES_PROVENANCE.tsv"), "w", encoding="utf-8") as _f5:
                 _f5.write("data/oi_lz/oi_canary.lzma\t0\t1\tdeadbeef\t%s\t0\n" % _pt5)
+        elif fname == "__empty__":
+            # 2026-12-13 (R20): كاناري الشجرة الفاضية — بيشيل مصادر الكوتلن كلها، فأي بوابة
+            # «بتعدّي على صفر مدخل» بتتقاس فعلًا. مفيش بوابة بتعدّي على صفر من غير ما تتحمر هنا.
+            import shutil as _sh
+            for _d in ("app", "core"):
+                _sh.rmtree(os.path.join(b2, _d), ignore_errors=True)
         elif fname == "__files__":
             for rel, txt in text:
                 _fp = _plant_file(b2, rel, txt)
@@ -6622,13 +6638,19 @@ GATES.append(("G107", "العنوان معزول عن المتن: صفر عنو�
 # البوابة بتقيس البنية (كل مسار عرض بيعدّي على DisplayText) + المحتوى (صفر علامة بعد الفلتر،
 # الحروف العربية قبل = بعد، والعلامات لسه في المحتوى — عشان الفلتر ما يتحولش لحذف).
 import gate_display_markers as _g140
-GATES.append(("G140", _g140.NAME, _g140.main))
+def _g140w(root):
+    # 2026-12-13 (R20): على شجرة بلا مصادر كانت بترجّع PASS بـ«0 مسار عرض». صفر مدخل ≠ PASS.
+    if not _has_sources(root):
+        return False, "شجرة بلا مصادر كوتلن — G140 مش بتقيس حاجة (صفر مدخل ≠ PASS)"
+    return _g140.main(root)
+
+GATES.append(("G140", _g140.NAME, _g140w))
 # كاناري G140: جدول مسارات بيطلب الفلتر من ملف موجود في الشجرة المصنوعة وما فيهوش ⇒ لازم تحمر.
-CANARY["G140"] = ("__files__", [
+CANARY["G140"] = [("__files__", [
     ("tools/DISPLAY_SURFACES.tsv",
      "# ملف\tنص لازم يتكرر\tأقل عدد\tليه\n"
      "app/src/main/java/pkg/Screens.kt\tDisplayText.of(\t1\tكاناري: مسار عرض بلا فلتر\n"),
-])
+]), ("__empty__", "")]
 
 def G108(root):
     """صفر بوابة ميتة: كل تسجيل (append · extend · القائمة الأولية) قبل نقطة الدخول،
@@ -8413,12 +8435,14 @@ def _g173(root):
     spec = importlib.util.spec_from_file_location('g173_ui_spell', p)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
+    if not _has_sources(root):
+        return False, "شجرة بلا مصادر كوتلن — G173 مش بتقيس حاجة (صفر مدخل ≠ PASS)"
     verdict, rep = mod.check(root)
     return verdict == 'PASS', ' · '.join(rep)
 
 GATES.append(("G173", "إملاء نصوص الواجهة: ٧١ شكل ممنوع مايرجعش (٠ خطأ مطلوب)", _g173))
 # كاناري G173: نص ظاهر فيه «الأصلى» — نفس العيب اللي البوابة اتولدت عشانه.
-CANARY["G173"] = ("__files__", [
+CANARY["G173"] = [("__files__", [
     ("app/src/main/java/com/zadmuslim/app2/ZzCanaryUiSpell.kt",
      'package com.zadmuslim.app2\n\nval zzCanaryUiSpell = "الملف الأصلى"\n'),
     # 2026-12-12 (الموجة التانية): عيب مزروع جوه نص **جديد** — تاء مربوطة مكتوبة هاء في نص «قبل النوم».
@@ -8429,7 +8453,7 @@ CANARY["G173"] = ("__files__", [
     # الاستثناء بالاسم (ملف · كلمة) مش بالشكل، فملف تطبيع جديد بلا تسجيل بيمسك.
     ("app/src/main/java/com/zadmuslim/app2/ZzCanaryNorm.kt",
      'package com.zadmuslim.app2\n\nprivate val zzCanaryStop = setOf("اذا", "اكثر")\n'),
-])
+]), ("__empty__", "")]
 
 # ---------------------------------------------------------------- G175: بيانات شخصية للمالك
 # 2026-12-13 (قرار main): الأداة كانت مكتوبة ومش مربوطة بأي حاجة — لا في GATES ولا في workflow.
@@ -8457,6 +8481,8 @@ def _g175(root):
             mod.selftest()
     except Exception as e:
         return False, 'سيلف تيست الأداة وقع — البوابة نفسها مش مثبتة إنها بتمسك: %s: %s' % (type(e).__name__, e)
+    if not _has_sources(root):
+        return False, "شجرة بلا مصادر كوتلن — G175 مش بتقيس حاجة (صفر مدخل ≠ PASS)"
     scanned, skipped_binary, violations, cities, skipped_self, files_source = mod.scan_tree(Path(root).resolve())
     if violations:
         # بلا طباعة القيمة: مسار وسطر ونوع بس — اللوج مش مكان لبيانات المالك.
@@ -8469,10 +8495,10 @@ def _g175(root):
 GATES.append(("G175", "بيانات شخصية للمالك مش في الشجرة (اسم · موبايل · إيميل · عنوان)", _g175))
 # كاناري G175: موبايل مصري بشكل صحيح (مش رقم المالك — عشان الكاناري نفسه ما يبقاش بيانات)
 # مزروع في `app/src/main`. القاعدة (أ) على **الشكل** مش على رقم بعينه، فلازم يمسك.
-CANARY["G175"] = ("__files__", [
+CANARY["G175"] = [("__files__", [
     ("app/src/main/java/com/zadmuslim/app2/ZzCanaryPhone.kt",
      'package com.zadmuslim.app2\n\ninternal const val ZZ_CONTACT = "01123456789"\n'),
-])
+]), ("__empty__", "")]
 
 # ---------------------------------------------------------------- G176: معرّف شاشة واحد
 # 2026-12-13 (قرار main): `Screens.kt` كان فيه `SpecRegistry.of("tools")` و`SpecRegistry.of("azkar")`
@@ -8519,6 +8545,8 @@ CANARY["G176"] = ("__files__", [
 # «Key was already used» ويسقّط الشاشة. المفتاح بقى رقم الصف. البوابة دي بتمنع رجوع النمط في أي ملف.
 def G177(root):
     import re as _re
+    if not _has_sources(root):
+        return False, "شجرة بلا مصادر كوتلن — G177 مش بتقيس حاجة (صفر مدخل ≠ PASS)"
     bad = []
     for base, dirs, files in os.walk(root):
         dirs[:] = [d for d in dirs if d not in (".git", "build", "__pycache__", ".gradle", ".kotlin")]
@@ -8542,14 +8570,14 @@ def G177(root):
 
 GATES.append(("G177", "مفتاح صف القايمة رقم فريد مش عنوان", G177))
 # كاناري G177: سطر `key = { i -> rows[i].title }` مزروع ⇒ FAIL.
-CANARY["G177"] = ("__files__", [
+CANARY["G177"] = [("__files__", [
     ("app/src/main/java/com/zadmuslim/app2/ZzCanaryKey.kt",
      'package com.zadmuslim.app2\n\nval zzKey = 1\n'
      '// val zzKeyRows = listOf(1)\n'
      'val zzKeyList = listOf(\n'
      '    "key = { i -> rows[i].title }",\n'
      ')\n'),
-])
+]), ("__empty__", "")]
 
 # ---------------------------------------------------------------- G178: بصمات الحديث في خريطتها
 # 2026-12-13 (قرار main): `Integrity.HADITH_FILES` كانت فاضية تمامًا، و`assets/data/` فيها ٣٢ ملف
@@ -8685,6 +8713,27 @@ GATES.append(("G181", "شاشات بيانات المستخدم موصولة n/m
 CANARY["G181"] = ("__files__", [
     ("app/src/main/java/com/zadmuslim/app2/ZzCanaryUdSpec.kt",
      'package com.zadmuslim.app2\n\nval zzCanaryUd = UDSpec("zzcanary_ud", "كاناري", UDKind.RECORDS, listOf("أ"))\n'),
+])
+
+# ---------------------------------------------------------------- G182: موديول القياس متماسك
+# 2026-12-13 (R27): `benchmark/` كان مجلد مصدر بره نطاق أي بوابة — R27 مسكه.
+def _g182(root):
+    import importlib.util
+    here = os.path.dirname(os.path.abspath(__file__))
+    p = os.path.join(here, 'gate_benchmark_module.py')
+    spec = importlib.util.spec_from_file_location('g182_benchmark_module', p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    if not os.path.isdir(os.path.join(root, 'benchmark')):
+        return None, "غير مقيسة: مفيش موديول benchmark/ في الشجرة"
+    return mod.gate(root)
+
+GATES.append(("G182", "موديول القياس benchmark متماسك ومربوط (include · com.android.test · @Test · نوع بناء)", _g182))
+# كاناري G182: موديول قياس بلا com.android.test وبلا @Test ⇒ لازم تحمرّ.
+CANARY["G182"] = ("__files__", [
+    ("benchmark/build.gradle.kts", "plugins { id(\"com.android.library\") }\n"),
+    ("benchmark/src/main/java/com/zadmuslim/app2/benchmark/ZzCanaryBench.kt",
+     'package com.zadmuslim.app2.benchmark\n\nclass ZzCanaryBench\n'),
 ])
 
 if __name__ == "__main__":
