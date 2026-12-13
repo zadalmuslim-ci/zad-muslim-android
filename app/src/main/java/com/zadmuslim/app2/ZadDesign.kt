@@ -254,6 +254,8 @@ object ZadIcons {
         "topics" -> R.drawable.sec_topics
         "surahmap" -> R.drawable.sec_surahmap
         "places" -> R.drawable.sec_places
+        // 2026-12-13: شاشة «خريطة العالم» — أيقونة بوصلة موجودة في الشجرة (مفيش ملف جديد بيتشحن).
+        "worldmap" -> R.drawable.ic_compass_96
         "placeDetail" -> R.drawable.sec_placedetail
         "whereAmI" -> R.drawable.sec_whereami
         "masjid" -> R.drawable.sec_masjid

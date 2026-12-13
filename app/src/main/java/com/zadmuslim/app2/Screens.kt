@@ -308,6 +308,14 @@ object Registry {
             // 2026-12-12: **شاشة الأماكن** — الـ٥٣ كلهم (اللي على الخريطة واللي بلا دبوس) بآياتهم وأسبابهم،
             // وفيها بحث. القايمة واحدة من الأصل المشحون، والأقسام للقراءة بس.
             ScreenDef("places", "أماكن القرآن والسيرة", { KPlaces.listed().size.toString() }) { ZadGlassPage { PlacesScreen() } },
+            // 2026-12-13 (قرار main): **شاشة مستقلة «خريطة العالم»** — نفس الـcomposable اللي في أول شاشة
+            // الأماكن، مدخل تاني. السبب: طبقة z0-3 (٥٩ كيلو) بقت بتتعرض من إطار العالم، وشاشة باسمها هي اللي
+            // توصلها للمستخدم بدل ما تكون مدفونة في بلاطة «أماكن القرآن والسيرة» (بلاطة من ~١٢٠).
+            ScreenDef("worldmap", "خريطة العالم", {
+                val n = ZWorld.level(ZWORLD_NAME_Z03)?.countries?.size ?: 0
+                if (n <= 0) throw IllegalStateException("خريطة العالم: مفيش طبقة مشحونة")
+                "طبقة z0-3: " + n + " دولة"
+            }) { ZadGlassPage { ZadWorldMap(Modifier.fillMaxSize()) } },
             // 2026-12-12: **قصص القرآن** — ٤٢ موضوعًا و١١١ مقطعًا من `story_timeline_42.js`،
             // والنوع (`story_kind`) على المقطع: الذكر والجدال والخطاب مش سرد.
             ScreenDef("stories", "قصص القرآن", { StoryData.topics().size.toString() }) { ZadGlassPage { StoryTimelineScreen() } },
