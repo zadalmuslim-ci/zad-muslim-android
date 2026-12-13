@@ -166,3 +166,5 @@ G483	agent-01M9QK1WJJEPKT2SNMG5Z10NFH	الباتش بيعلن base-sha والك�
 G443	agent-01M9QG8JGH2CQRZYNTJHSRRQ5F	كل تاج بيشاور عليه تست موجود في كود الإنتاج — tools/gate/gate_test_tag_exists.py	2026-12-13
 G328	agent-01M9PDZC69JBD7CKQXXR04Z6CZ	تقسيم أقسام oi مطابق للمصدر (كان براس G181 المحجوز) — tools/gate/gate_oi_split.py	2026-12-13
 G303	agent-01M9PZ2MN9J660D48B6P9MTMV6	أصول بلا مفتاح كتالوج — tools/assets_uncatalogued.py: صفر ملف كتب مشحون ومش موصول	2026-12-14
+G390	agent-01M9Q28Q06JDKDK65951H0ZMVX	نص القرآن المشحون = مصدر مجمع الملك فهد بالبايت: 6236 آية · 114 سورة · U+00A0 = 199 زي المصدر (مش صفر) — tools/gate_quran_source.py + كاناري tools/canary_g329_source.py	2026-12-14	
+G391	agent-01M9Q28Q06JDKDK65951H0ZMVX	نموذج مفتاح الكتالوج: ممنوع صف جديد بمفتاح data:/dp: وممنوع غلاف مكرر جديد — tools/gate_catalogue_keys.py	2026-12-14	
