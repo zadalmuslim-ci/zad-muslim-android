@@ -133,6 +133,7 @@ def build_page(surah, smap, books, titles):
     """نفس خوارزمية TopicPage.build في Kotlin — مرآة حرفية، والتست بيقارن الاتنين بالاسم."""
     ayahs = list(surah["v"])
     notes, out, seen = [], [], set()
+    own_used = [0]
 
     def add(b):
         if b["title"] in seen:
@@ -168,15 +169,18 @@ def build_page(surah, smap, books, titles):
                 frm = max(1, min(len(ayahs), int(rng[0])))
                 to = max(frm, min(len(ayahs), int(rng[1])))
                 src = max(1, min(len(ayahs), int(t.get("src_ayah") or frm)))
-                bk, body = first_source(smap["surah"], src)
+                # 2026-12-13 (قرار main): تفسير المحور الأول بمصدره وموضعه، وبعده أول كتاب مشحون.
+                # المحور المشحون معاه تفسيره هو — ورميه أرضًا كان بيخفي ٢٬٤٠٧ مقتطف مشحون.
                 tf = t.get("tafsir") or {}
-                if bk is None and (tf.get("text") or "").strip() and (tf.get("book_ar") or "").strip():
-                    bk, body = tf.get("book_ar"), tf.get("text").strip()
-                    span = tf.get("span")
+                if (tf.get("text") or "").strip() and (tf.get("book_ar") or "").strip():
+                    bk, body, span = tf.get("book_ar"), tf.get("text").strip(), tf.get("span")
+                    own_used[0] += 1
                 else:
+                    bk, body = first_source(smap["surah"], src)
                     span = "%d:%d" % (smap["surah"], src) if bk else None
                 axes.append(dict(kind="محور", title=title, title_ref="محور السورة", frm=frm, to=to,
-                                 ayah=src, text=ayahs[src - 1], book=bk, span=span, tafsir=body))
+                                 ayah=src, text=ayahs[src - 1], book=bk, span=span, tafsir=body,
+                                 own=bool((tf.get("text") or "").strip())))
     for b in axes:
         add(b)
     if len(out) > MAX_BRANCHES:
@@ -223,7 +227,8 @@ def build_page(surah, smap, books, titles):
             add(ayah_branch(n))
 
     return dict(surah=surah["n"], name=surah["name"], ayahs=ayahs,
-                branches=sorted(out, key=lambda b: (b["frm"], b["kind"])), notes=notes)
+                branches=sorted(out, key=lambda b: (b["frm"], b["kind"])), notes=notes,
+                own=sum(1 for b in out if b.get("own")))
 
 
 BASELINE = os.path.join("tools", "TOPIC_PAGES_BASELINE.tsv")
@@ -273,6 +278,7 @@ def gate_topic_pages(root):
     ayah_total = 0
     branch_total = 0
     sourced_total = 0
+    own_total = 0
     max_title = 0
     max_preview = 0
     longest = ""
@@ -297,6 +303,7 @@ def gate_topic_pages(root):
         for block in smap.get("blocks") or []:
             for t in block.get("topics") or []:
                 shipped_titles.add((t.get("title") or "").strip())
+        own_total += pg.get("own", 0)
         for b in pg["branches"]:
             branch_total += 1
             if b["text"] not in shipped:
@@ -307,7 +314,7 @@ def gate_topic_pages(root):
                 sourced_total += 1
             if NO_SOURCE in (b["tafsir"] or ""):
                 bad.append("سورة %d: علامة غياب جوّه نص مشحون" % n)
-            if b["span"] and not re.match(r"^\d+:\d+$", b["span"]):
+            if b["span"] and not re.match(r"^\d+:\d+(?:-\d+)?$", b["span"]):
                 bad.append("سورة %d: موضع غلط %s" % (n, b["span"]))
             cut = b["title"][:-1] if b["title"].endswith("…") else b["title"]
             quoted = b["text"].startswith(cut)
@@ -339,8 +346,9 @@ def gate_topic_pages(root):
     if sourced_total != branch_total:
         bad.append("أفرع بمصدر %d من %d" % (sourced_total, branch_total))
 
-    head = ("صفحات=%d/%d · آيات=%d · أفرع=%d · بمصدر=%d · أطول_عنوان=%d حرفًا «%s» · أطول_معاينة=%d · قياسات_تخطيط=%d"
-            % (pages, base.get("surahs", 0), ayah_total, branch_total, sourced_total, max_title, longest[:24], max_preview, plan_checks))
+    head = ("صفحات=%d/%d · آيات=%d · أفرع=%d · بمصدر=%d · بمصدر_المحور=%d · أطول_عنوان=%d حرفًا «%s» · أطول_معاينة=%d · قياسات_تخطيط=%d"
+            % (pages, base.get("surahs", 0), ayah_total, branch_total, sourced_total, own_total,
+               max_title, longest[:24], max_preview, plan_checks))
     if bad:
         return False, head + " || " + " · ".join(bad[:6]) + (" (+%d)" % (len(bad) - 6) if len(bad) > 6 else "")
     return True, head + " · صفر صفحة فاضية · صفر عنوان مخترع"

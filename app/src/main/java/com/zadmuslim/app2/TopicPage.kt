@@ -224,11 +224,17 @@ object TopicPage {
             // اللي العنوان اتنسخ منها، مش على أول الآية في النطاق.
             val src = t.srcAyah.coerceIn(1, ayahs.size)
             val a = ayahs[src - 1]
-            val hit = firstSource(tafsir, bookTitle, map.number, a.n)
-            // المحور المشحون معاه مقتطف تفسير بمصدره هو كمان — بنستعمله لو الكتب مالهاش مدخل للآية.
-            val excerpt = if (hit == null && t.tafsirText.isNotBlank() && t.tafsirBookAr.isNotBlank()) {
-                Source("map", t.tafsirBookAr, t.tafsirSpan, excerpt = true) to t.tafsirText.trim()
+            // 2026-12-13 (قرار main): تفسير المحور الأول بمصدره وموضعه، وبعده أول كتاب مشحون.
+            // كان بيتستعمل بس لو الكتب مالهاش مدخل للآية — والميسر مغطي 6236/6236، فـ2407 مقتطف
+            // مشحون في خرائط السور كانوا مش بيتعرضوا ولا مرة.
+            // كتاب المحور لو مش مشحون في Tafsir.kt ⇒ يتعرض باسمه بلا رابط (`excerpt = true`)، مش يتخفي.
+            val own = if (t.tafsirText.isNotBlank() && t.tafsirBookAr.isNotBlank()) {
+                val shipped = Tafsir.book(t.tafsirBook) != null
+                Source(if (shipped) t.tafsirBook else "map", t.tafsirBookAr, t.tafsirSpan, excerpt = !shipped) to
+                    t.tafsirText.trim()
             } else null
+            val hit = firstSource(tafsir, bookTitle, map.number, a.n)
+            val chosen = own ?: hit
             out.add(
                 Branch(
                     // ⚠️ مش `t.id`: الـid بتاع الموضوع موضعي (`t12`) وبيتغيّر لما عدد المواضيع يتغيّر،
@@ -239,8 +245,8 @@ object TopicPage {
                     from = from,
                     to = to,
                     ayah = a,
-                    source = hit?.first ?: excerpt?.first,
-                    tafsir = hit?.second ?: excerpt?.second,
+                    source = chosen?.first,
+                    tafsir = chosen?.second,
                     kind = KIND_AXIS,
                 ),
             )
