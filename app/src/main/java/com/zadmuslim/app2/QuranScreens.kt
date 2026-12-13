@@ -273,6 +273,8 @@ fun SurahScreen() {
     if (w != null) WordMeaningDialog(
         word = w,
         onDismiss = { word = null },
+        surah = n,
+        ayah = wordAyah,
         extraLabel = if (wordAyah > 0) "حفظ علامة عند الآية " + ar(wordAyah) else null,
         onExtra = {
             if (wordAyah > 0) toast = Store.setResume(n, wordAyah) ?: "حُفظت العلامة عند الآية " + ar(wordAyah)

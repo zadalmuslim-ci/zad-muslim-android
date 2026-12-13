@@ -212,6 +212,16 @@ internal fun loadAll(ctx: android.content.Context): Int {
     Assets.feelings = txtG("feelings_states.js")
     Assets.placeHist = txtG("places_hist.js")
     BookPack.assetLoader = { p -> assetText(ctx, p, preferVol = true) }
+    // 2026-12-13 (`DEC-2033`): أصل بطاقة الكلمة — مقروء عند أول ضغطة على كلمة، ومتحقَّق من بصمته.
+    // البصمة من `Integrity` (مولّدة بـtools/sync_pins.py)، فالأصل الغلط بيترفض مش بيتعرض.
+    MaqamWords.loader = {
+        assetBytes(ctx, MaqamWords.ASSET)?.let { b ->
+            when (val r = LazyData.load("maqam_words", b, Integrity.FILES[MaqamWords.ASSET]?.first)) {
+                is LazyData.Result.Ok -> b
+                is LazyData.Result.Bad -> { ErrLog.log("ERR", "maqam-asset " + r.reason); null }
+            }
+        }
+    }
     // 2026-12-12: الفهرس له سقفه (MAX_INDEX) مش سقف المحتوى: ملف مضغوط بحجم معروف، وسقف المحتوى
     // بيخنقه (المضغوط 6,288,606 والمتاح 8 ميجا) فأي نمو بسيط بيخلّي كل قراءة تترفض.
     BookPack.assetBytesLoader = { p ->

@@ -392,6 +392,9 @@ fun WordMeaningDialog(
     /** إجراء إضافي تحت المعنى (حفظ علامة عند الآية مثلًا). الشاشة اللي بتفتحه هي اللي بتحدده. */
     extraLabel: String? = null,
     onExtra: (() -> Unit)? = null,
+    /** موضع الكلمة: (سورة، آية) تفتح بطاقة النوع والجذر من MAQAM. صفر = مفيش بطاقة (زي شاشة الكتاب). */
+    surah: Int = 0,
+    ayah: Int = 0,
 ) {
     // 2026-12-13 (توصيل — الموجة ١): «قاموسي الشخصي» كان بيتخزن ومحدش بيقراه.
     // مدخل المستخدم بيظهر قبل المعجم، والتطبيع بنفس دالة المعجم (تشكيل/تطويل/ألف/ياء/تاء).
@@ -410,6 +413,15 @@ fun WordMeaningDialog(
         title = { Text(word, modifier = Modifier.testTag("word_dialog_head"), fontWeight = FontWeight.Bold) },
         text = {
             Column(Modifier.testTag("word_dialog_body")) {
+                // 2026-12-13 (`DEC-2033`): بطاقة النوع والجذر من MAQAM — **معلومة منفصلة** فوق المعنى،
+                // ومش ملزوقة في نص الآية. الوسم من الملف كما هو؛ «—» معناها مش موجود، مش تخمين.
+                val mq = remember(word, surah, ayah) {
+                    if (surah > 0 && ayah > 0) MaqamWords.tag(surah, ayah, word) else null
+                }
+                if (mq != null) {
+                    Text(mq.line(), modifier = Modifier.testTag("word_card_maqam"))
+                    Spacer(Modifier.height(dpx(ZadIdentity.space(3))))
+                }
                 val m = mine
                 if (m != null) {
                     Text("من قاموسك: " + m.text.ifBlank { m.title }, modifier = Modifier.testTag("word_dialog_mine"))
