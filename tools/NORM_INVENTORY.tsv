@@ -1,0 +1,63 @@
+# G218 — جرد سطور شيل العلامات العربية. النوع: single (الدالة الواحدة) · delegate (بينادي SearchNorm) · other (مش تطبيع بحث، وليه سبب).
+# path	lines	kind	reason
+core/src/main/kotlin/zadcore/SearchNorm.kt	5	single	التطبيع الواحد للتطبيق كله
+app/src/main/java/com/zadmuslim/app2/AyahCompleteScreen.kt	0	delegate	zadNormAyah بقى نداء على SearchNorm — كان سطر واحد بيشيل 064B..0652+0670+0640 بس
+app/src/main/java/com/zadmuslim/app2/ContentScreen.kt	0	delegate	SnapReader.norm بقى نداء على SearchNorm — كان سطرين وبيسيب U+0653 وU+08F0..08F2
+core/src/main/kotlin/zadcore/QAsk.kt	1	delegate	pre() بيحوّل 0670 لألف قبل نداء SearchNorm
+core/src/main/kotlin/zadcore/SearchEngine.kt	6	delegate	نداءات SearchNorm.norm على العنوان والنص
+app/src/main/java/com/zadmuslim/app2/Gharib.kt	2	other	قاموس الغريب: مفتاح بحث داخلي، التحويل محتاج قياس قبل/بعد على الدالة الحالية
+app/src/main/java/com/zadmuslim/app2/MaqamWords.kt	1	other	وسم كلمات المصحف: بيوسّع Gharib.norm بـ0653..065F — 77424/77432 مقيس بالدالة الحالية
+app/src/main/java/com/zadmuslim/app2/MushafFlow.kt	3	other	كسر سطور المصحف، مش تطبيع بحث
+app/src/main/java/com/zadmuslim/app2/QuranQuoteDisplay.kt	3	other	حدود كلمة وعرض الاقتباس
+app/src/main/java/com/zadmuslim/app2/Rijal.kt	1	other	stripTashkeel لمطابقة أسماء الرواة بنمط
+app/src/main/java/com/zadmuslim/app2/SourceBook.kt	1	other	مطابقة اسم مصدر بعنوان شاشة (تشابه، مش بحث نص)
+app/src/main/java/com/zadmuslim/app2/WordTap.kt	5	other	حدود الكلمة عند اللمس
+app/src/main/java/com/zadmuslim/app2/ZadIndex.kt	1	other	عدّ حروف عربية 0621..064A
+app/src/main/java/com/zadmuslim/app2/ZadMushaf.kt	1	other	علامة آخر آية U+06DD
+core/src/main/kotlin/zadcore/AsmaOrder.kt	1	other	isMark لترتيب أسماء الله
+core/src/main/kotlin/zadcore/DeathYear.kt	1	other	تطبيع سنة وفاة لمطابقة أسماء
+core/src/main/kotlin/zadcore/Isnad.kt	2	other	تطبيع إسناد لمقارنة رواة
+core/src/main/kotlin/zadcore/QTools.kt	2	other	عدّ كلمات وإحصاءات، مش بحث مستخدم
+core/src/main/kotlin/zadcore/search/ArabicNorm.kt	3	other	تطبيع فهرس الحزم — الفهرس المشحون مبني عليه، وتغييره يحتاج إعادة بناء الفهرس
+tools/axes170.py	7	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/book_patterns.py	1	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/book_source_check.py	2	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/build_licenses.py	1	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/contain.py	2	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/contain3.py	2	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/detect_footnotes.py	1	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/diffdir.py	2	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/dupcheck.py	1	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/fingerprints.py	1	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/g69_bid_titles.py	1	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/gate_basmala.py	1	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/gate_cancelled.py	1	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/gate_personal_data.py	1	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/gate_single_norm.py	4	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/gate_source_ratio.py	1	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/gates.py	6	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/gen_daily_hadith.py	1	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/gen_screens_snap.py	2	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/gen_v7_names.py	1	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/measure.py	1	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/measure_source.py	2	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/pack_content_probe.py	1	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/provenance_trace.py	2	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/quran_brackets.py	2	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/restore_missing_sections.py	2	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/restore_mustalah.py	1	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/search_gold.py	1	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/source_identity.py	2	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/spell_apply.py	3	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/spell_audit.py	7	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/sweep.py	2	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/sweep2.py	2	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/tafsir_char_gate.py	8	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/tafsir_quote_gate.py	5	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/tashkeel_audit.py	5	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/topics_build.py	1	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/unref_analyse.py	1	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/v17_pack_noregress.py	1	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/verse_span_audit.py	2	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/wc_exact.py	1	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
+tools/zadnorm.py	5	canonical	التطبيع الواحد في بايثون — نسخة مطابقة لـ SearchNorm.kt

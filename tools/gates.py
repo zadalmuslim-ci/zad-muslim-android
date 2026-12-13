@@ -1585,6 +1585,38 @@ def build(base):
     _plant_file(base, "app/build.gradle.kts", 'tasks.named<Jar>("jar") { exclude("**/K1Check*") }\n')
     # 2026-12-11: كتالوج مصنوع + ملفاته + بصمته في Integrity.kt عشان G49/G53/G55 يتقاسوا
     _plant_catalogue(base)
+    # 2026-12-13 (R20): بوابات كانت **مستثناة** من السيلفتست (_REQUIRES_REAL_DATA) لأن ملفاتها
+    # مش في الشجرة المصنوعة، فكانت بتفشل على «الملف مش موجود» مهما كان العطل المزروع، وكاناري-ها
+    # بيتسجّل «فوتت_مسموح». بمدخل صالح (رأس بس) الشجرة النظيفة تعدّي، والعطل المزروع بتحمرّ.
+    _plant_file(base, "tools/HIDDEN.tsv",
+                "# سجل الصفوف المخفية\nkey\tname\treason\treason_source\tcontent\tcontent_files\tnote\n")
+    _plant_file(base, "tools/TITLES_PROVENANCE.tsv",
+                "# path\tindex\tinherited\tline_sha\ttitle\tsrc_line\n")
+    _plant_file(base, "core/src/main/kotlin/zadcore/SearchNorm.kt",
+                "package zadcore\n\nobject SearchNorm {\n"
+                "    private fun isMark(c: Char): Boolean = c.code in 0x064B..0x065F\n"
+                "    fun norm(s: String?): String = s ?: \"\"\n}\n")
+    # 2026-12-13 (R20): G133 — سجل الحذف. صف `state=gone` ومساره **غايب فعلًا** (نص مش موجود
+    # في الشجرة) ⇒ الشجرة النظيفة تعدّي. الكاناري بيزرع نفس الشكل بمسار موجود ⇒ بتحمرّ.
+    _plant_file(base, "tools/REMOVED.tsv",
+                "key\tname\tkind\tdate\tsource\tstate\tnote\n"
+                "zz_gone_fixture\tبند محذوف (fixture)\tfeature\t2026-12-13\tselftest\tgone\t\n")
+    _plant_file(base, "tools/REMOVED_PATHS.tsv",
+                "key\tplane\ttype\tlocator\twhere\tnote\n"
+                "zz_gone_fixture\tcode\ttext\tzz_never_present_zz\tcode\t\n")
+    # 2026-12-13 (R20): G129 — المدن. الشجرة المصنوعة بتزرع ٩٠ مدينة وهمية بإحداثيات جوّه
+    # نطاق مصر (زي ما البوابة بتشترط)، والكاناري بيزرع مدينة بلا إحداثي ⇒ بتحمرّ.
+    _cities = ["window.DB=window.DB||{};DB.cities=["]
+    for _i in range(90):
+        _lat = 22.5 + (_i % 80) * 0.1
+        _lng = 25.0 + (_i % 100) * 0.1
+        _cities.append("{n:'مدينة%d', lat:%.2f, lng:%.2f, tz:'EG'}," % (_i + 1, _lat, _lng))
+    _cities.append("];\n")
+    _plant_file(base, "app/src/main/assets/cities.js", "".join(_cities))
+    _plant_file(base, "tools/NORM_INVENTORY.tsv",
+                "# path\tlines\tkind\treason\n"
+                "core/src/main/kotlin/zadcore/SearchNorm.kt\t1\tsingle\tالتطبيع الواحد\n"
+                "core/src/main/kotlin/zadcore/search/ArabicNorm.kt\t1\tother\tتطبيع فهرس الحزم\n")
     # 2026-12-13: ملف حديث مبصوم في الشجرة المصنوعة عشان G178 تقيس PASS مش N/A.
     _plant_hadith_pins(base)
     _plant_g161_fixture(base)
@@ -1966,7 +1998,7 @@ _REQUIRES_REAL_DATA = {
     # ولا مصادر تنبيه، فالبوابة مالهاش حاجة تقيسها هناك. دليلها في سيلف تيست الموديول نفسه (٨ أعطال مزروعة).
     "G166": "settings.gradle ومصادر التنبيه مش في الشجرة المصنوعة — دليلها: tools/gate/gate_notify_paths.py --selftest (٨ أعطال)",
     "G159": "Screens.kt في الشجرة المصنوعة ناقص — محتاجة الشجرة الحقيقية",
-    "G94": "registry الأزرار + الشجرة الحقيقية", "G133": "tools/REMOVED.tsv", "G135": "tools/HIDDEN.tsv",
+    "G94": "registry الأزرار + الشجرة الحقيقية",
     "G143": "content_manifest.txt", "G146": "tools/SCREENDEF_BASELINE.txt", "G148": ".github/workflows",
     "G151": "tools/gates_registry.tsv", "G152": "مرجع المواقيت + مُصدِّر", "G63": "بيانات المصحف ناقصة في المصنوعة",
     "G125": "تعريفات المصنوعة مش كاملة",
@@ -1975,14 +2007,11 @@ _REQUIRES_REAL_DATA = {
     "G137": "أجزاء الكوربس (oi_lz + oi_index.js) — الشجرة المصنوعة مالهاش",
     "G77": "ميزانية الطاقة: بتحتاج build.gradle.kts فيه compileSdk + إعلان الصلوات + صفوف الخطة — الشجرة المصنوعة مالهاش",
     "G76": "محرك الأسئلة المحسوب: QAsk.kt/QAskTest.kt الحقيقيين — الشجرة المصنوعة مالهاش",
-    "G84": "الفحص الإملائي: محتاج كوربس + tools/spell_pins.json — الشجرة المصنوعة مالهاش",
     "G81": "كومبايل التستات: محتاج gradle + Android SDK — الشجرة المصنوعة مالهاش",
-    "G107": "أثر العناوين (tools/TITLES_PROVENANCE.tsv) — الشجرة المصنوعة مالهاش",
     # 2026-12-12 (قرار الأب: «غير مقيس في بوابة = لا شيء»): الحداشر دول كانوا بيطبعوا
     # N/A وبيتحسبوا «غير مقيس» فالسيلفتست يفشل عليهم للأبد. كل واحد سبب N/A متقاس
     # من مخرجه على الشجرة المصنوعة، مكتوب هنا كمرجع — مش إعفاء عام.
     "G127": "صفر ملف كوتلن في app/src/androidTest وrig — الشجرة المصنوعة مالهاش",
-    "G129": "محتاج cities.js (قائمة المدن المشحونة) — الشجرة المصنوعة مالهاش",
     "G80": "مقارنة التوقيع محتاجة كيستور على الجهاز (ZAD_STORE_FILE) — مش موجود",
     "G86": "بصمات الحزم المشحونة محتاجة حزمة مشحونة — الشجرة المصنوعة مالهاش",
     "G87": "البوابة بترفض القياس على شجرة مصنوعة (صناعية عمدًا) — محتاجة الشجرة الحقيقية",
@@ -2000,7 +2029,6 @@ _REQUIRES_REAL_DATA.update({
     "G36": "العدّاد مربوط بالصلوات المجدولة — محتاج كود M6 الحقيقي",
     "G44": "بصمات Integrity.kt بتتقاس على ملفات الشجرة الحقيقية وبايتاتها",
     "G72": "سلّم الحفظ محتاج Hifz.kt الحقيقي وتست HifzLadderEdgesTest.kt",
-    "G84": "الفحص الإملائي محتاج الكوربس + tools/spell_pins.json",
     "G100": "انتقالات مقيسة على جهاز — device_measured=false، JVM مش دليل سلاسة",
     "G101": "عتبة ٢٥ استعمال ZadIcons رقم شجرة حقيقية",
     "G102": "أرضية تغطية الحالات محتاجة شاشات موصولة فعلية",
@@ -9954,6 +9982,63 @@ CANARY["G224"] = ("__files__", [
      "talqeen\thand\tt\tf\t-\t1\t2\ttalqeenBehaviourTest\tyes\tno\twired\t-\t-\n"),
 ])
 
+
+
+# ---------------------------------------------------------------- G218: دالة تطبيع واحدة
+# 2026-12-13: مسار بحث القرآن كان فيه تلات نسخ محلية من التطبيع، كل واحدة ناقصة علامة:
+# zadNormAyah بتسيب U+06E1/U+0653/U+08F0..08F2 ⇒ ٧٬٨٧٠ من ١٤٬٦٣٧ كلمة قرآنية (٥٣٫٨٪) مش بتتلاقى،
+# ومثال الشاشة المكتوب في Screens.kt:268 («قل هو الله») بيرجّع صفر آية. SearchNorm بيوصّل
+# ١٤٬٦٣٧/١٤٬٦٣٧، وبالشكلين وبفصل «يا» كمان. القاعدة: دالة واحدة، والباقي مندوبين.
+import gate_single_norm as _g218
+
+GATES.append(("G218", "دالة تطبيع واحدة (SearchNorm) — أي شيل تشكيل تاني في الشجرة ⇒ FAIL", _g218.gate_std))
+# كاناري G218: دالة تطبيع جديدة بره الجرد ⇒ لازم تحمر.
+CANARY["G218"] = ("__files__", [
+    ("app/src/main/java/zz/ZzNorm.kt",
+     "package zz\n\nfun zzNorm(s: String): String {\n"
+     "    val b = StringBuilder(s.length)\n"
+     "    for (c in s) if (c.code !in 0x064B..0x0652) b.append(c)\n"
+     "    return b.toString()\n}\n"),
+])
+
+def _plant_spell_pins(base):
+    # 2026-12-13 (R20): تثبيت فحص إملائي **صالح** للشجرة المصنوعة — بصمة كل ملف نصي وباك زي ما هو،
+    # بعد كل الـfixtures. بلا كده G84 بترفض («باك جديد بلا تثبيت») أو بتفشل على تثبيت فاضي،
+    # وكاناري-ها بيتسجّل «فوتت_مسموح». الكاناري بيزرع بعد كده أصل فيه «هذة المسئلة» ⇒ البوابة بتحمرّ.
+    import hashlib as _h, json as _j
+    import spell_audit as _sa
+    _files, _skip = _sa.tree_files(base)
+    files = {}
+    for rel in _files:
+        with open(os.path.join(base, rel), "rb") as f:
+            files[rel] = _h.sha256(f.read()).hexdigest()
+    packs = {}
+    for pp in _sa.CL.find_packs(base):
+        relp = os.path.relpath(pp, base)
+        with open(pp, "rb") as f:
+            packs[relp] = _h.sha256(f.read()).hexdigest()
+    _plant_file(base, "tools/spell_pins.json",
+                _j.dumps({"files": files, "packs": packs, "schema": "spell-pins/2"},
+                         ensure_ascii=False) + "\n")
+    # المانيفست (G58) بيتولّد بنفس الدالة اللي البوابة بتقارن بيها — سطر مكتوب بالإيد مش هيطابق.
+    mp = os.path.join(base, "tools", "TREE_MANIFEST.txt")
+    if os.path.isfile(mp):
+        try:
+            import gen_tree_manifest as _gtm
+            body = _gtm.render(os.path.abspath(base), set(_gtm.DEFAULT_EXCLUDE), mp)
+            open(mp, "w", encoding="utf-8").write(body)
+        except BaseException:
+            pass
+
+
+
+_build_inner = build
+
+
+def build(base):
+    # الشجرة المصنوعة كاملة، وبعدها التثبيت — الترتيب هو اللي بيخلي التثبيت شايف كل الباكات.
+    _build_inner(base)
+    _plant_spell_pins(base)
 
 if __name__ == "__main__":
     _args = sys.argv[1:]

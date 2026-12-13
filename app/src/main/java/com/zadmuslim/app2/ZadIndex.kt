@@ -26,7 +26,7 @@ internal class IndexHit(
     val routeArg: Int,
     val title: String,
     val text: String,
-    val norm: String,
+    val norm: List<String>,
 )
 
 internal object ZadIndex {
@@ -104,14 +104,14 @@ internal object ZadIndex {
         val t = raw.trim()
         if (t.length < MIN_TEXT || t.length > MAX_TEXT) return
         if (arabicLetters(t) < 4) return
-        out.add(IndexHit(src.label, src.route, arg, title.trim().take(120), t, zadNormAyah(t)))
+        out.add(IndexHit(src.label, src.route, arg, title.trim().take(120), t, zadcore.SearchNorm.forms(t)))
     }
 
     /** عنوان الشاشة بيدخل الفهرس بلا شروط طول: «أدوات» عنوان قصير وسليم، ومش عايزين شاشة تختفي عشانه. */
     private fun addTitle(out: MutableList<IndexHit>, id: String, title: String) {
         val t = title.trim()
         if (t.isEmpty()) return
-        out.add(IndexHit(SCREENS, id, 1, "", t, zadNormAyah(t)))
+        out.add(IndexHit(SCREENS, id, 1, "", t, zadcore.SearchNorm.forms(t)))
     }
 
     /** بيمشي على أي شكل JSON (map/list) وبياخد كل نص عربي. الشكل مش متعاقد عليه، فالمشي عام ومحصَّن. */
@@ -240,7 +240,7 @@ internal object ZadIndex {
             var total = 0
             val matched = ArrayList<IndexHit>(64)
             for (h in list) {
-                if (!h.norm.contains(q)) continue
+                if (!h.norm.any { it.contains(q) }) continue
                 total++
                 if (matched.size < 400) matched.add(h)
             }

@@ -75,28 +75,19 @@ object SnapReader {
         Jx.int(e["n"]) ?: 0
     }
 
-    /** Folds the letters that Arabic writes several ways and drops the marks, so a search matches the eye. */
-    fun norm(s: String): String {
-        val b = StringBuilder(s.length)
-        for (c in s) {
-            val ch = c.code
-            if ((ch in 0x064B..0x0652) || ch == 0x0670 || (ch in 0x06D6..0x06ED) || ch == 0x0640) continue
-            when (ch) {
-                0x0623, 0x0625, 0x0622, 0x0671 -> b.append('ا')
-                0x0649 -> b.append('ي')
-                0x0629 -> b.append('ه')
-                else -> b.append(c.lowercaseChar())
-            }
-        }
-        return b.toString().split(' ', '\u00a0', '\n', '\t').filter { it.isNotEmpty() }.joinToString(" ")
-    }
+    /**
+     * تطبيع البحث = [zadcore.SearchNorm] نفسه. 2026-12-13: النسخة المحلية كانت بتسيب المدّة U+0653
+     * (٥٬٦٥٢ موضع) وU+08F0–08F2 (٦٬٦٤٣) جوّه الكلمة، وبتشيل الألف الخنجرية بدل ما تحوّلها لألف —
+     * فـ«يا أيها» و«إبراهيم» مكانوش بيلاقوا آياتهم: ١٬٥٤٤ من ١٤٬٦٣٧ كلمة (١٠٫٥٪). اتشالت.
+     */
+    fun norm(s: String): String = zadcore.SearchNorm.norm(s)
 
     /** Indices of the lines that match the query; every line when the query is blank. */
     fun hits(all: List<String>, q: String): List<Int> {
         val nq = norm(q)
         if (nq.isEmpty()) return all.indices.toList()
         val out = ArrayList<Int>()
-        for (i in all.indices) if (norm(all[i]).contains(nq)) out.add(i)
+        for (i in all.indices) if (zadcore.SearchNorm.hit(all[i], nq)) out.add(i)
         return out
     }
 }
