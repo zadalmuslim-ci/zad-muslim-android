@@ -8,6 +8,8 @@
 import argparse, hashlib, json, lzma, re, sys
 
 META_END = '#META#Header#End#'
+# ضغط حتمي: كل المعاملات مكتوبة — صفر اعتماد على الافتراضي (2026-12-13)
+FILTERS = [{'id': lzma.FILTER_LZMA1, 'preset': 6, 'dict_size': 1 << 23}]
 HEAD = re.compile(r'^#+\s*\|')  # عنوان = أي مستوى # + شرطة، مش النص اللي بيبدأ بـ#
 
 
@@ -80,7 +82,7 @@ def main():
     arr = [[t, b] for t, b in secs]
     head = 'DB.oi=window.DB.oi||{};DB.oi["%s"]=' % a.key
     blob = (head + json.dumps(arr, ensure_ascii=False) + ';').encode('utf-8')
-    open(a.out, 'wb').write(lzma.compress(blob, format=lzma.FORMAT_ALONE))
+    open(a.out, 'wb').write(lzma.compress(blob, format=lzma.FORMAT_ALONE, filters=FILTERS))
     data = open(a.out, 'rb').read()
     letters = sum(len(t) + len(b) for t, b in secs)
     print('key=%s · أقسام=%d · بعنوان=%d · بلا_عنوان=%d · حروف=%d · lzma=%d · sha256=%s' % (
