@@ -98,21 +98,24 @@ object PrayerAlarms {
     /**
      * V44: التحويل من ساعة محسوبة إلى لحظة حقيقية، دالة نقية بلا أندرويد ولا PrayerCalc — عشان تتقاس بتست JVM عادي.
      * ترجع null للساعة المرفوضة (NaN أو سالبة أو ≥٤٨)، وأي ساعة في [0,48) بتتجدول مع اليوم المزاح،
-     * وبالطبع لفوق لأقرب دقيقة (LIMITS.md §10).
+     * **وبالطبع لفوق لأقرب ثانية** — صفر تقريب لدقيقة.
      */
     internal fun instantFor(day: java.time.LocalDate, h: Double, zone: java.time.ZoneId, manualMin: Int, fajr: Boolean = false): Long? {
         if (!h.isFinite() || h < 0.0 || h >= 48.0) return null
-        // 2026-12-11 (قرار المالك): الإعلان في أول دقيقة **عند** الوقت المحسوب أو بعده، أبدًا قبله.
-        // كان Math.round (لأقرب دقيقة)، فالفجر ٠٥:٠٤:١٣ كان بيتضبط ٠٥:٠٤:٠٠ — ١٣ ثانية قبل دخول الوقت.
-        // 1e-9 بتشيل ضجيج الفاصلة العائمة بس: قيمة صحيحة زي 300.0000000001 ما تطلعش دقيقة زيادة.
-        // 2026-12-12 (قرار محمد: «أي حاجة في التوقيتات متظبطة ١٠٠٪»): الفجر **يتقدّم** مش يتأخر.
-        // ceil كان بيأخّر الفجر لحد ٥٩ ثانية — وده بيسمح بأكل بعد دخول الوقت. الفجر floor، والباقي ceil.
-        val totalMins = if (fajr) Math.floor(h * 60.0 + 1e-9).toInt() else Math.ceil(h * 60.0 - 1e-9).toInt()
-        val dayShift = totalMins / 1440
-        val mins = totalMins - dayShift * 1440
-        val hh = mins / 60; val mm = mins % 60
+        // 2026-12-13 (قرار main، مقيس على ١٠٩ تست): التقريب **لدقيقة** هو أصل العيب، في الاتجاهين.
+        //   · الفجر كان `floor` ⇒ القاهرة ٠٥:٠٩:١٣٫٣٧١ اتحادت ٠٥:٠٩:٠٠ = **١٣٫٣٧١ ثانية بدري**،
+        //     ومكة ٤٦٫٨٧٥ بدري. والسبب حتمي: كسر الدقيقة نفسه.
+        //   · و`ceil` للباقي كان بيأخّر لحد ٥٩ ثانية.
+        // الحل: **دقة بالثانية، لفوق، لكل الصلوات** ⇒ صفر بدري بأي جزء من الثانية، وأقصى تأخير ثانية واحدة.
+        // ده بيحقق القرارين: «الإعلان عند الوقت أو بعده أبدًا قبله» (١٩:٠٠)، و«الفجر يتقدّم مش يتأخر»
+        // (التأخير اللي كان ٥٩ ثانية بقى ≤١). والـ1e-9 بتشيل ضجيج الفاصلة العائمة بس، مش تقريب.
+        // `fajr` باقي في التوقيع للنداءات القديمة، ومبقاش بيغيّر الحساب — مفيش تقريبين تانيين.
+        val totalSecs = Math.ceil(h * 3600.0 - 1e-9).toLong()
+        val dayShift = totalSecs / 86400L
+        val secs = (totalSecs - dayShift * 86400L).toInt()
+        val hh = secs / 3600; val mm = (secs % 3600) / 60; val ss = secs % 60
         // V41: the manual offset shifts the scheduling/display instant only; the computed prayer time is untouched.
-        return TzOffset.apply(day.plusDays(dayShift.toLong()).atTime(hh, mm).atZone(zone).toInstant().toEpochMilli(), manualMin)
+        return TzOffset.apply(day.plusDays(dayShift).atTime(hh, mm, ss).atZone(zone).toInstant().toEpochMilli(), manualMin)
     }
 
     private fun midnight(now: Long): Long = Calendar.getInstance().apply {

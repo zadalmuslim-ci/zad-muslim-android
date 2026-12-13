@@ -81,7 +81,9 @@ class PrayerAlarmsTest {
             assertNotNull("$label: مفيش منبّه لـ$p قريب من $exact (المضبوط=$armed)", hit)
             val late = hit!! - exact
             println("PRAYER_ARM $label $p exact=$exact armed=$hit lateMs=$late")
+            // بوابة إلزامية (قرار main 2026-12-13): صفر بدري بأي مقدار، وأقصى تأخير ١٠٠٠ مللي.
             assertTrue("$label: منبّه $p بيضرب قبل وقته المحسوب بـ" + (-late) + " مللى ثانية", late >= 0)
+            assertTrue("$label: منبّه $p متأخر $late مللي — أكتر من ثانية", late <= 1000)
             assertTrue("$label: منبّه $p متأخر $late مللى ثانية، أكتر من دقيقة", late < LATENESS_BUDGET_MS)
         }
     }
@@ -168,8 +170,17 @@ class PrayerAlarmsTest {
         val nm = shadowOf(ctx.getSystemService(NotificationManager::class.java))
         val n = nm.getNotification(PrayerAlarms.reqOf("fajr"))
         assertNotNull("التنبيه لازم يظهر", n)
-        val ch = ctx.getSystemService(NotificationManager::class.java).getNotificationChannel("adhan_fajr_" + PrayerSettings.DEFAULT_VOICE)
-        assertNotNull("قناة الأذان لازم تكون موجودة", ch)
+        // 2026-12-13 (تصحيح): التست كان بيقيس `adhan_fajr_<voice>` — ودي **قناة ساكتة بالتصميم**
+        // (`PrayerAlarms.channelId` · setSound(null))، لأن الصوت بيتشغّل من الخدمة الأمامية مش من القناة.
+        // القناة اللي شايلة الصوت هي البديلة `adhan_fb_<prayer>_<voice>` (`ensureFallbackChannel`)،
+        // واللي بتُستعمل لما إذن المنبّه الدقيق مرفوض. فالعيب كان في التست مش في الكود.
+        val silent = ctx.getSystemService(NotificationManager::class.java)
+            .getNotificationChannel("adhan_fajr_" + PrayerSettings.DEFAULT_VOICE)
+        assertNotNull("قناة الخدمة لازم تكون موجودة", silent)
+        assertNull("قناة الخدمة ساكتة بالتصميم — الصوت من الخدمة", silent.sound)
+        val ch = ctx.getSystemService(NotificationManager::class.java)
+            .getNotificationChannel("adhan_fb_fajr_" + PrayerSettings.DEFAULT_VOICE)
+        assertNotNull("قناة الأذان الناطقة لازم تكون موجودة", ch)
         println("CHANNEL sound=" + ch.sound)
         assertEquals(Uri.parse("android.resource://" + ctx.packageName + "/raw/azan_" + PrayerSettings.DEFAULT_VOICE), ch.sound)
     }
