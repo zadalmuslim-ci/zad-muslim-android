@@ -52,7 +52,13 @@ jobs:
     env:
       GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
     steps:
+      # 2026-12-13 (طلب main): الريبو ٧٣٢ ميجا والتاريخ كامل بيتنزّل في كل جوب من الـ١٢.
+      # fetch-depth: 1 بيمنع تنزيل تاريخ الـcommits (مفيش حاجة في الشِردة بتقراه).
+      # sparse-checkout مااتعملش عن قصد: التستات بتقرا app/src/main/assets وأدوات في tools/ وdocs/،
+      # ومساراتها بتتوسّع مع الوقت — استثناء غلط بيكسر تست بصمت، والمكسب مش مستحق المخاطرة.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -201,6 +207,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
       - uses: actions/download-artifact@v4
         with:
           pattern: app-shard-*

@@ -586,7 +586,11 @@ tasks.withType<Test>().configureEach {
     // A fresh JVM per class: Compose/AppNotIdle state from one class used to leak into the next and turn a green
     // class red in a shared JVM. One fork per class costs time and buys a real result for all 69 classes at once.
     forkEvery = 1
-    maxParallelForks = 1
+    // 2026-12-13 (طلب main): الرَنَر فيه ٤ أنوية والشِردة كانت بتشغّل فورك واحد ⇒ ٧٥٪ من الجهاز نايم.
+    // forkEvery = 1 بيدي كل كلاس JVM نضيف (وده اللي حلّ تسريب حالة Compose)، وmaxParallelForks
+    // بيشغّل ٤ من الأجهزة دي في نفس الوقت — نضيف برضه، مجرد توازي.
+    // يتقلّل من الـCI بـ-PtestForks=2 لو الرام ضاقت.
+    maxParallelForks = (project.findProperty("testForks") as String?)?.toIntOrNull() ?: 4
     // One summary line per run, and no silent skip: a skipped test fails the run, an UNMEASURED test (input
     // legitimately absent, recorded by name in <zad.out>/unmeasured.txt by Unmeasured.kt) is counted and listed,
     // never counted as PASS.
