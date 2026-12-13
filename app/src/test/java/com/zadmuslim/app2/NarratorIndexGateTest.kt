@@ -24,7 +24,10 @@ class NarratorIndexGateTest {
             return
         }
         val data = File("src/main/assets/data")
-        val regenerated = NarratorIndex.buildFromDir(data)
+        // 2026-12-13: `buildFromDir` **مش موجود** في `zadcore.NarratorIndex` — الدالة اللي في الـcompanion
+        // هي `build(books, entries)`، و`main` نفسه بيبنيها كده: `build(bookLabels(dir), entries(dir))`.
+        // التست كان بينادي اسم في تعليق توثيقي بس، فماكانش بيترجم (ومجموعة تستات الـapp ما اترجمتش ولا مرة).
+        val regenerated = NarratorIndex.build(NarratorIndex.bookLabels(data), NarratorIndex.entries(data))
         val onDisk = shipped.readBytes()
         val idx = NarratorIndex.read(onDisk)
         println("NARRATOR_INDEX_GATE shipped=" + onDisk.size + " regenerated=" + regenerated.size +

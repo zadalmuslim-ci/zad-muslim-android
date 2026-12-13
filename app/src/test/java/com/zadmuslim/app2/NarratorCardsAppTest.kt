@@ -67,8 +67,11 @@ class NarratorCardsAppTest {
     @Test fun hadithRowsCarryTheBookNameAndTheNumber() {
         val rows = NarratorCardsApp.hadithRows("عمرو بن يحيى بن عمارة بن أبي حسن")
         assertEquals(2, rows.size)
-        assertEquals("صحيح البخاري", rows[0].first)
-        assertEquals(42, rows[0].second[2])
-        assertEquals(NarratorCards.hadithLabel("صحيح البخاري", 42), NarratorCards.hadithLabel(rows[0].first, rows[0].second[2]))
+        // 2026-12-13: `hadithRows` بترجّع `NarratorCardsApp.Row(label, num, bookId, row)` — مش `Pair`.
+        // التست كان مكتوب على `.first/.second` (API متخيّل) فماكانش بيترجم. اتصلّح على الشكل الحقيقي:
+        // `num` هو `ref[2]` اللي كان `.second[2]` بيشاور عليه.
+        assertEquals("صحيح البخاري", rows[0].label)
+        assertEquals(42, rows[0].num)
+        assertEquals(NarratorCards.hadithLabel("صحيح البخاري", 42), NarratorCards.hadithLabel(rows[0].label, rows[0].num))
     }
 }

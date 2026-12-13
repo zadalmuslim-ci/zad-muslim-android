@@ -20,7 +20,9 @@ class PerfJankTest {
 
     private fun feed(screen: String, values: List<Double>) {
         PerfJank.screen(screen)
-        for (ms in values) PerfJank.onFrame(FrameData((ms * 1_000_000).toLong(), ms > PerfJank.BUDGET_MS))
+        // 2026-12-13: توقيع FrameData في metrics-performance 1.0.0-beta01 هو (frameStartNanos: Long,
+        // frameDurationUiNanos: Long, isJank: Boolean) — التست كان بينادي (Long, Boolean) فماكانش بيترجم.
+        for (ms in values) PerfJank.onFrame(FrameData(0L, (ms * 1_000_000).toLong(), ms > PerfJank.BUDGET_MS))
     }
 
     private fun exact(values: List<Double>, q: Double): Double {
