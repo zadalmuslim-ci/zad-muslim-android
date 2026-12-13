@@ -29,15 +29,15 @@ class RijalTest {
     }
 
     @Test fun readsEveryNumberedEntryInTheShippedTaqrib() {
-        assertEquals(5986, Rijal.entries())
-        assertEquals(9, Rijal.filesShipped())
+        assertEquals(5986, Rijal.entries())  // design: pinned-by-contract
+        assertEquals(9, Rijal.filesShipped())  // design: pinned-by-contract
     }
 
     @Test fun aShortenedNameInTheChainResolvesToItsEntryByName() {
         val h = Rijal.lookup("عمرو بن يحيى بن عمارة بن أبي حسن")
         assertNotNull("الاسم مش مطابق ولا بالبادئة", h)
         assertEquals(Rijal.BY_NAME, h!!.by)
-        assertEquals(5139, h.num)
+        assertEquals(5139, h.num)  // design: pinned-by-contract
         assertTrue("الترجمة غلط: " + h.name, h.name.startsWith("عمرو بن يحيى بن عمارة"))
     }
 

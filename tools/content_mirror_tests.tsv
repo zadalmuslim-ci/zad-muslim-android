@@ -1,0 +1,24 @@
+# ملفات بتقيس محتوى: رقمها المتوقع لازم يتشتق من الملف، مش حرفي.
+# البوابة G211 على القايمة دي بس — **مش قاعدة عامة**: الشكل واحد (assertEquals(5, x.size)) والفرق في النية،
+# وقاعدة نحوية على الشجرة كلها = ١٠٦٤ موضع، ٣٣٦ منهم على الأقل سلوك سليم. توسيع القايمة = قرار، مش إصلاح.
+# file	reason
+app/src/test/java/com/zadmuslim/app2/AyahCardTest.kt	يقيس محتوى منشور (كتب/مواضيع/شاشات/مفاتيح)
+app/src/test/java/com/zadmuslim/app2/BackupFormatTest.kt	يقيس محتوى منشور (كتب/مواضيع/شاشات/مفاتيح)
+app/src/test/java/com/zadmuslim/app2/BootCounterTest.kt	يقيس محتوى منشور (كتب/مواضيع/شاشات/مفاتيح)
+app/src/test/java/com/zadmuslim/app2/ContentCheckTest.kt	يقيس محتوى منشور (كتب/مواضيع/شاشات/مفاتيح)
+app/src/test/java/com/zadmuslim/app2/ContentScreenTest.kt	يقيس محتوى منشور (كتب/مواضيع/شاشات/مفاتيح)
+app/src/test/java/com/zadmuslim/app2/KBankStreamTest.kt	يقيس محتوى منشور (كتب/مواضيع/شاشات/مفاتيح)
+app/src/test/java/com/zadmuslim/app2/LibDocsTest.kt	يقيس محتوى منشور (كتب/مواضيع/شاشات/مفاتيح)
+app/src/test/java/com/zadmuslim/app2/LicencesTest.kt	يقيس محتوى منشور (كتب/مواضيع/شاشات/مفاتيح)
+app/src/test/java/com/zadmuslim/app2/MuhasabaTest.kt	يقيس محتوى منشور (كتب/مواضيع/شاشات/مفاتيح)
+app/src/test/java/com/zadmuslim/app2/MushafFlowTest.kt	يقيس محتوى منشور (كتب/مواضيع/شاشات/مفاتيح)
+app/src/test/java/com/zadmuslim/app2/MushafSourceCloseTest.kt	يقيس محتوى منشور (كتب/مواضيع/شاشات/مفاتيح)
+app/src/test/java/com/zadmuslim/app2/MushafViewPrefsTest.kt	يقيس محتوى منشور (كتب/مواضيع/شاشات/مفاتيح)
+app/src/test/java/com/zadmuslim/app2/OiBooksAssetTest.kt	يقيس محتوى منشور (كتب/مواضيع/شاشات/مفاتيح)
+app/src/test/java/com/zadmuslim/app2/PlaceContentTest.kt	يقيس محتوى منشور (كتب/مواضيع/شاشات/مفاتيح)
+app/src/test/java/com/zadmuslim/app2/RijalTest.kt	يقيس محتوى منشور (كتب/مواضيع/شاشات/مفاتيح)
+app/src/test/java/com/zadmuslim/app2/ScreenProbeDataTest.kt	يقيس محتوى منشور (كتب/مواضيع/شاشات/مفاتيح)
+app/src/test/java/com/zadmuslim/app2/SecurityFixesTest.kt	يقيس محتوى منشور (كتب/مواضيع/شاشات/مفاتيح)
+app/src/test/java/com/zadmuslim/app2/SelfRepairTest.kt	يقيس محتوى منشور (كتب/مواضيع/شاشات/مفاتيح)
+app/src/test/java/com/zadmuslim/app2/SurahMapTest.kt	يقيس محتوى منشور (كتب/مواضيع/شاشات/مفاتيح)
+app/src/test/java/com/zadmuslim/app2/TafsirHisnTest.kt	يقيس محتوى منشور (كتب/مواضيع/شاشات/مفاتيح)

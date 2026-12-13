@@ -409,7 +409,7 @@ class UiTest {
         rule.onNodeWithTag("${tag}_item_0").assertExists()
         rule.onNodeWithTag("${tag}_item_0").performClick(); rule.waitForIdle()
         val e = rows[0]
-        val items = Fatawa.chunk(BookPack.volumeJs("data/$coll/${coll}_${e.file}.js")!!, coll, e.file)!!
+        val items = Fatawa.chunk(BookPack.volumeJs("data/$coll/${coll}_${e.file}.js") ?: throw AssertionError("مجلد $coll/${e.file} مش في الحزمة — UNMEASURED fatawa.$coll"), coll, e.file)!!
         val f = items.first { it.n == e.n }
         rule.onNodeWithTag("${tag}_title").assertTextEquals(f.t)
         rule.onNodeWithTag("${tag}_q").assertExists()
@@ -675,7 +675,7 @@ class UiTest {
 
     @Test fun kbankIndexShowsGroupsAndCounts() {
         openHome("kbank")
-        val man = KBank.manifest()!!
+        val man = KBank.manifest() ?: throw AssertionError("مانيفست المعرفة مش في الحزمة — UNMEASURED kbank.manifest")
         rule.onNodeWithText("الفهرس: ${man.order.size} مجموعة · ${man.total} نص").assertExists()
         rule.onAllNodesWithText("الحديث").onFirst().assertExists()
         println("KBANK_SCREEN opened")

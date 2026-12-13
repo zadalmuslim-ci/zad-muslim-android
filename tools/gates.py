@@ -10631,6 +10631,20 @@ def _g300_fixture(base):
         f.write('gid\tcase\toutcome\tdetail\n')
         f.write('GX1\tfixture\tCAUGHT\tكاناري الفيكستشر حمرّ\n')
 
+def _plant_number_gates(base):
+    """G400/G403: الشجرة المصنوعة مفيهاش ملفات القوايم، فالبوابة بتقيس صفر مدخلات = MISSING.
+    بنزرع قايمة فيها ملف واحد مشتق (مفيش رقم حرفي) وبيسلاين فاضي — الشكل النظيف بس."""
+    # الملف المفحوص موجود أصلًا في الشجرة المصنوعة (app/src/test/java/pkg/UiTest.kt) ومفيهوش رقم حرفي،
+    # فمفيش ملف كوتلن جديد يتزرع — الشجرة المصنوعة تفصل كما هي.
+    _f = os.path.join(base, 'tools/content_mirror_tests.tsv')
+    os.makedirs(os.path.dirname(_f), exist_ok=True)
+    open(_f, 'w', encoding='utf-8').write('# ملفات المحتوى المفحوصة\napp/src/test/java/pkg/UiTest.kt\n')
+    for _b in ('tools/content_numbers_baseline.tsv', 'tools/optional_bang_baseline.tsv'):
+        _p = os.path.join(base, _b)
+        os.makedirs(os.path.dirname(_p), exist_ok=True)
+        if not os.path.isfile(_p):
+            open(_p, 'w', encoding='utf-8').write('# file\tcount\treason\n')
+
 
 def build(base):
     # الشجرة المصنوعة كاملة، وبعدها التثبيت — الترتيب هو اللي بيخلي التثبيت شايف كل الباكات.
@@ -10647,6 +10661,7 @@ def build(base):
     _plant_exported_allow(base)
     _plant_workflows(base)
     _plant_spell_pins(base)
+    _plant_number_gates(base)
 
 # ================= G214: المجلدات · G213: العناوين المولّدة =================
 # القياس على قاعدة OiLib.volumes نفسها، والماركرات اللي بتوصل لشاشة القارئ.
@@ -10803,6 +10818,53 @@ def _g301(root):
 GATES.append(("G301", "السجل: كل بوابة مسجّلة ليها كاناري، ومفيش بوابة بتعدّي على شجرة فاضية", _g301))
 CANARY["G301"] = ("__registry__", _MINI_REGISTRY.replace(
     'CANARY["GX2"] = ("__files__", [("tools/zz_registry_canary.txt", "")])\n', ''))
+# ===== G400-G404: بلوك وكيل الأرقام (G400-G419) — كل بوابة في ملف مستقل، وهنا سطرين لكل واحدة =====
+import gate_content_numbers as _g400
+GATES.append(("G400", _g400.NAME, _g400.gate))
+import gate_unit_report as _g401
+GATES.append(("G401", _g401.NAME, _g401.gate))
+import gate_py_compile as _g402
+GATES.append(("G402", _g402.NAME, _g402.gate))
+import gate_optional_bang as _g403
+GATES.append(("G403", _g403.NAME, _g403.gate))
+import gate_b64_seam as _g404
+GATES.append(("G404", _g404.NAME, _g404.gate))
+
+# كاناري مزروع لكل واحدة — عطل حقيقي، مش نص مزيّن:
+CANARY["G400"] = [
+    # (١) رقم حرفي بلا سبب ⇒ أحمر
+    ("__files__", [
+        ("tools/content_mirror_tests.tsv", "app/src/test/java/com/zadmuslim/app2/CanaryNum.kt\n"),
+        ("tools/content_numbers_baseline.tsv", "# file\tcount\treason\n"),
+        ("app/src/test/java/com/zadmuslim/app2/CanaryNum.kt",
+         "class CanaryNum { fun f() { assertEquals(298, rows.size) } }\n"),
+    ]),
+    # (٢) سبب مش مطابق لنوع التعبير (`behavior` على مقاس) ⇒ أحمر. من غير الحالة دي كل الأربعين
+    # اللي اتعلّموا // design: يبقوا ختم مطاطي: أي سبب يعدي.
+    ("__files__", [
+        ("tools/content_mirror_tests.tsv", "app/src/test/java/com/zadmuslim/app2/CanaryMix.kt\n"),
+        ("tools/content_numbers_baseline.tsv", "# file\tcount\treason\n"),
+        ("app/src/test/java/com/zadmuslim/app2/CanaryMix.kt",
+         "class CanaryMix { fun f() { assertEquals(48, card.w) } }  // design: behavior\n"),
+    ]),
+]
+CANARY["G401"] = ("__files__", [
+    ("tools/unit_report.py", "import sys\nprint('RUNS=4 METHODS=4 PASSED=2 FAILED=2')\nsys.exit(0)\n"),
+])
+CANARY["G402"] = ("__files__", [("tools/zz_canary_broken.py", "if True:\nprint(1)\n")])
+CANARY["G403"] = ("__files__", [
+    ("tools/optional_bang_baseline.tsv", "# file\tcount\treason\n"),
+    ("app/src/test/java/com/zadmuslim/app2/CanaryBang.kt",
+     'class CanaryBang { fun x() { val b = Tafsir.book("jalalayn")!! } }\n'),
+])
+# الشجرة المصنوعة مفيهاش أدوات/ملفات الشجرة الحقيقية اللي البوابتين دول بيقيسوها —
+# ده إعلان صريح (مش استثناء صامت): بيتطبع في كل رن، والقياس الحقيقي في الـCI.
+_REQUIRES_REAL_DATA["G401"] = "بتحسب على tools/unit_report.py الحقيقية — الشجرة المصنوعة مالهاش"
+_REQUIRES_REAL_DATA["G404"] = "بتحسب على app/src/main/java/com/zadmuslim/app2/B64.kt الحقيقية — الشجرة المصنوعة مالهاش"
+
+CANARY["G404"] = ("__files__", [
+    ("app/src/main/java/com/zadmuslim/app2/B64.kt", "object B64 { val enc = android.util.Base64 }\n"),
+])
 
 
 if __name__ == "__main__":

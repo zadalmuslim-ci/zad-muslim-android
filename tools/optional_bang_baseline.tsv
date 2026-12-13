@@ -1,0 +1,3 @@
+# !! على nullable في التست — الدين المسجّل. السدّاد: العدد ما يزيدش.
+# file	count	reason
+# يتنزّل صف كل ما `!!` يتحوّل لـ?: throw AssertionError أو Unmeasured.

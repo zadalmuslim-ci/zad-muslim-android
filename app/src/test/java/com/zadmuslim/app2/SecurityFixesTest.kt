@@ -24,7 +24,7 @@ class SecurityFixesTest {
     @Test fun aHealthyRingStillPasses() {
         val good = """{"rings":[[0.0,0.0,10.0,0.0,10.0,10.0,0.0,10.0]]}"""
         val rings = KMapData.rings(good)
-        assertEquals("الحلقة السليمة عدّت", 1, rings.size)
+        assertEquals("الحلقة السليمة عدّت", 1, rings.size) // design: behavior
         assertTrue("كل القيم منتهية", rings[0].all { it.isFinite() })
     }
 
@@ -38,12 +38,12 @@ class SecurityFixesTest {
     /** ٣) طلب قديم لسورة تانية ما بينطّش لآية غلط، والطلب بيتفضّى في كل الحالات. */
     @Test fun aStaleAyahRequestNeverJumpsIntoAnotherSurah() {
         QuranOpen.request(5, 2)
-        assertEquals("سورة تانية ⇒ صفر", 0, QuranOpen.consume(36))
-        assertEquals("والتفريغ حصل", 0, QuranOpen.consume(2))
+        assertEquals("سورة تانية ⇒ صفر", 0, QuranOpen.consume(36)) // design: behavior
+        assertEquals("والتفريغ حصل", 0, QuranOpen.consume(2)) // design: behavior
 
         QuranOpen.request(7, 2)
-        assertEquals("نفس السورة ⇒ الآية", 7, QuranOpen.consume(2))
-        assertEquals("مرة واحدة بس", 0, QuranOpen.consume(2))
+        assertEquals("نفس السورة ⇒ الآية", 7, QuranOpen.consume(2)) // design: behavior
+        assertEquals("مرة واحدة بس", 0, QuranOpen.consume(2)) // design: behavior
     }
 
     /** ٣ب) `KMapFocus.take()` بيفضّي حتى لو مفيش هدف مطابق. */
@@ -63,11 +63,11 @@ class SecurityFixesTest {
             {"seq":4,"surah":36,"from":1,"to":5}
         ]}]}"""
         val topics = StoryData.parse(json)
-        assertEquals("موضوع واحد", 1, topics.size)
+        assertEquals("موضوع واحد", 1, topics.size) // design: behavior
         val eps = topics[0].episodes
-        assertEquals("مقطع واحد سليم بس", 1, eps.size)
-        assertEquals("والتسلسل بتاعه", 4, eps[0].seq)
-        assertEquals(36, eps[0].surah)
+        assertEquals("مقطع واحد سليم بس", 1, eps.size) // design: behavior
+        assertEquals("والتسلسل بتاعه", 4, eps[0].seq) // design: behavior
+        assertEquals(36, eps[0].surah)  // design: pinned-by-contract
     }
 
     /** ٥) معرّف مكرر في المحتوى ما يظهرش لمكان تاني. */
@@ -79,7 +79,7 @@ class SecurityFixesTest {
             {"id":"بدر","summary":"بدر"}
         ]}"""
         )
-        assertEquals("التلاتة اتقروا", 3, rows.size)
+        assertEquals("التلاتة اتقروا", 3, rows.size) // design: behavior
         val m = LinkedHashMap<String, PlaceContent>()
         val dup = ArrayList<String>()
         for (r in rows) {

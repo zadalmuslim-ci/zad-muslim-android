@@ -34,12 +34,12 @@ class TafsirHisnTest {
      *  (measured 11 Dec 15:36 from /tmp/unp/data/tafsir_jalalayn.js = assets copy, 1,499,554 chars).
      *  1:1 and 114:6 are both present and no value is empty. */
     @Test fun jalalaynHasEveryAyah() = withPacks {
-        val b = Tafsir.book("jalalayn")!!
+        val b = Tafsir.book("jalalayn") ?: throw AssertionError("تفسير الجلالين مش في الحزمة — UNMEASURED tafsir.jalalayn")
         val surahs = b.map.keys.map { it.substringBefore(':') }.toSet().size
         println("JALALAYN entries=" + b.map.size + " surahs=" + surahs + " blanks=" + b.map.values.count { it.isBlank() })
-        assertEquals("source file key count", 6010, b.map.size)
-        assertEquals(114, surahs)
-        assertEquals(0, b.map.values.count { it.isBlank() })
+        assertEquals("source file key count", 6010, b.map.size)  // design: pinned-by-contract
+        assertEquals(114, surahs)  // design: pinned-by-contract
+        assertEquals(0, b.map.values.count { it.isBlank() })  // design: behavior
         assertTrue((b.map["2:255"] ?: "").isNotBlank())
         assertTrue((b.map["114:6"] ?: "").isNotBlank())
     }
@@ -47,7 +47,7 @@ class TafsirHisnTest {
     /** نافذة الآية: النص الثابت «غير منقول» مايظهرش لما الباك فيه تفسير. */
     @Test fun ayahDialogShowsShippedTafsir() = withPacks {
         val body = Tafsir.dialogBody("jalalayn", 2, 255)
-        val book = Tafsir.book("jalalayn")!!
+        val book = Tafsir.book("jalalayn") ?: throw AssertionError("تفسير الجلالين مش في الحزمة — UNMEASURED tafsir.jalalayn")
         val covered = book.map.size
         println("DIALOG covered=" + covered + " bodyLen=" + (body?.length ?: -1))
         assertTrue("١١٤:٧ مش آية أصلًا فالمفروض fallback", Tafsir.dialogBody("jalalayn", 114, 7) == null)
@@ -58,12 +58,12 @@ class TafsirHisnTest {
 
     /** The source file data/tafsir_baghawi.js itself holds 5857 keys over 114 surahs; the rest of the mushaf has no entry in it. */
     @Test fun baghawiHasEveryAyah() = withPacks {
-        val b = Tafsir.book("baghawi")!!
+        val b = Tafsir.book("baghawi") ?: throw AssertionError("تفسير البغوي مش في الحزمة — UNMEASURED tafsir.baghawi")
         val surahs = b.map.keys.map { it.substringBefore(':') }.toSet().size
         println("BAGHAWI entries=" + b.map.size + " surahs=" + surahs + " blanks=" + b.map.values.count { it.isBlank() })
-        assertEquals("source file key count", 5857, b.map.size)
-        assertEquals(114, surahs)
-        assertEquals(0, b.map.values.count { it.isBlank() })
+        assertEquals("source file key count", 5857, b.map.size)  // design: pinned-by-contract
+        assertEquals(114, surahs)  // design: pinned-by-contract
+        assertEquals(0, b.map.values.count { it.isBlank() })  // design: behavior
         assertTrue((b.map["1:1"] ?: "").isNotBlank())
         assertTrue((b.map["2:255"] ?: "").isNotBlank())
     }
@@ -78,8 +78,8 @@ class TafsirHisnTest {
         val chs = Hisn.chapters()
         val texts = chs.sumOf { it.texts.size }
         println("HISN chapters=" + chs.size + " texts=" + texts)
-        assertEquals(132, chs.size)
-        assertEquals("source item count in data/hisn106.js", 267, texts)
+        assertEquals(132, chs.size)  // design: pinned-by-contract
+        assertEquals("source item count in data/hisn106.js", 267, texts)  // design: pinned-by-contract
         assertTrue(chs.all { it.title.isNotBlank() })
         assertTrue(chs.count { it.texts.isEmpty() } == 0)
     }

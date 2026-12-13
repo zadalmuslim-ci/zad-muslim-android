@@ -133,8 +133,8 @@ class SelfRepairTest {
     @Test fun selfCheckCanaryDetectsCorruption() {
         rule.waitUntil(UiWait.CAP_MS) { Data.ready.value }
         val saved = Data.cities
-        try { Data.cities = saved.take(1); val r = SelfCheck.run(1); assertTrue(r.failed > 0); assertEquals(0, r.passedCycles) } finally { Data.cities = saved }
-        assertEquals(0, SelfCheck.run(1).failed)
+        try { Data.cities = saved.take(1); val r = SelfCheck.run(1); assertTrue(r.failed > 0); assertEquals(0, r.passedCycles) } finally { Data.cities = saved } // design: behavior
+        assertEquals(0, SelfCheck.run(1).failed) // design: behavior
     }
 
     @Test fun slowOperationsAreLoggedAndFastOnesAreNot() {
@@ -237,7 +237,7 @@ class SelfRepairTest {
             { it.writeText(it.readText().lines().dropLast(3).joinToString("\n")) }, { it.writeText(it.readText().replaceFirst("1,0,7", "1,0,8")) }, { it.deleteRecursively(); it.mkdirs() })
         for (x in damage) { Derived.ensure(d); x(f); assertTrue(Derived.ensure(d)); assertTrue(Derived.valid(f.readText())); assertFalse(Derived.ensure(d)); n++ }
         println("SCENARIOS derived $n of ${damage.size} repaired")
-        assertEquals(7, n)
+        assertEquals(7, n) // design: behavior
     }
 
     @Test fun errorLogSurvivesItsOwnDamage() {

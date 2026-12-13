@@ -38,7 +38,7 @@ class KBankTest {
     }
 
     @Test fun indexComesFromTheShippedManifest() = withPacks {
-        val man = KBank.manifest()!!
+        val man = KBank.manifest() ?: throw AssertionError("مانيفست المعرفة مش في الحزمة — UNMEASURED kbank.manifest")
         val counted = man.order.sumOf { man.counts[it] ?: 0 }
         println("KBANK_INDEX shards=${man.order.size} texts=$counted groups=${KBank.groups.size}")
         assertEquals(23, man.order.size)

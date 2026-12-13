@@ -62,7 +62,7 @@ class BackupFormatTest {
     @Test
     fun fileCarriesMagicVersionAndChecksum() {
         val lines = Backup.export(sample(), "2026-12-11T06:00:00Z", "1.0.0").trimEnd('\n').split('\n')
-        assertEquals(3, lines.size)
+        assertEquals(3, lines.size) // design: behavior
         assertEquals("ZADMUSLIM-BACKUP 3", lines[0])
         assertTrue("سطر البصمة", lines[2].matches(Regex("^SHA256 [0-9a-f]{64}$")))
         assertEquals(Backup.sha256Hex(lines[1].toByteArray()), lines[2].removePrefix("SHA256 "))
@@ -116,7 +116,7 @@ class BackupFormatTest {
         val out = Backup.read(fileAt(2))
         assertTrue("لازم يتقبل: $out", out is Backup.Outcome.Ok)
         val ok = out as Backup.Outcome.Ok
-        assertEquals(2, ok.migratedFrom)
+        assertEquals(2, ok.migratedFrom) // design: behavior
         assertEquals(sample(), ok.state)
     }
 
@@ -125,7 +125,7 @@ class BackupFormatTest {
         val out = Backup.read(fileAt(2, drop = BackupSchema.READERS))
         assertTrue("لازم يتقبل: $out", out is Backup.Outcome.Ok)
         val ok = out as Backup.Outcome.Ok
-        assertEquals(2, ok.migratedFrom)
+        assertEquals(2, ok.migratedFrom) // design: behavior
         assertEquals(emptyMap<String, String>(), ok.state.readers)
         assertEquals(sample().notes, ok.state.notes)
         assertEquals(sample().reading, ok.state.reading)
@@ -236,7 +236,7 @@ class BackupFormatTest {
         assertTrue("البنية زي ما هي", file.startsWith("ZADMUSLIM-BACKUP 3\n"))
         assertTrue("المحتوى بقى حاوية", file.contains("\"mode\":\"password\""))
         assertFalse("المحتوى ما بقاش مقروء", file.contains("\"lastRead\""))
-        assertEquals(3, file.trimEnd('\n').split('\n').size)
+        assertEquals(3, file.trimEnd('\n').split('\n').size) // design: behavior
 
         val noPw = (Backup.read(file) as Backup.Outcome.Rejected).reason
         assertTrue("لازم يطلب كلمة السر: $noPw", noPw.contains("محمي بكلمة سر"))
@@ -285,8 +285,8 @@ class BackupFormatTest {
             "esc" to bStr("سطر\nجدول\t\"اقتباس\""),
         )
         val back = BJson.parse(BJson.write(v)).asObj()!!
-        assertEquals(-42, back.int("neg"))
-        assertEquals(2.6, back.double("d")!!, 0.0)
+        assertEquals(-42, back.int("neg")) // design: behavior
+        assertEquals(2.6, back.double("d")!!, 0.0) // design: behavior
         assertEquals("وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ", back.str("ar"))
         assertEquals("سطر\nجدول\t\"اقتباس\"", back.str("esc"))
     }
