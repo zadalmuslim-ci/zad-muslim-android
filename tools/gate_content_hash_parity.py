@@ -23,6 +23,7 @@ import argparse
 import hashlib
 import lzma
 import os
+import apk_names
 import re
 import struct
 import sys
@@ -218,7 +219,12 @@ def walk_assets(assets):
     for root, dirs, files in os.walk(assets):
         rel = os.path.relpath(root, assets).replace(os.sep, "/")
         for f in files:
-            names.add(f if rel == "." else rel + "/" + f)
+            n = f if rel == "." else rel + "/" + f
+            names.add(n)
+            # `X.gz.gz` في الشجرة بيشحن `X.gz` في الـAPK — والمانيفست بيسمّي اسم الـAPK
+            a = apk_names.apk_name(n)
+            if a != n:
+                names.add(a)
     return names
 
 

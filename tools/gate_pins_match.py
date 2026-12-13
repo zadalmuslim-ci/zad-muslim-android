@@ -19,6 +19,7 @@
 الاستخدام: python3 tools/gate_pins_match.py <tree>
 """
 import hashlib
+import apk_names
 import os
 import re
 import sys
@@ -55,8 +56,8 @@ def run(root):
     base = os.path.join(root, ASSETS)
     missing, bad = [], []
     for name, want, size in ps:
-        f = os.path.join(base, name)
-        if not os.path.isfile(f):
+        f = apk_names.resolve(base, name)
+        if f is None:
             missing.append(name)
             continue
         b = open(f, "rb").read()
