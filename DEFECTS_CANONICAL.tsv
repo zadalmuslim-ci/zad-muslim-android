@@ -1,5 +1,10 @@
-# DEFECTS_CANONICAL — single reference. Rows: 299 · CODE 86 · HARNESS 48 · TEST 38 · DATA 49 · INFRA 2 · UNKNOWN 76 · FIXED(measured) 19
+# DEFECTS_CANONICAL — single reference. Rows: 300 · CODE 90 · HARNESS 48 · TEST 41 · DATA 51 · INFRA 2 · UNKNOWN 68 · FIXED(measured) 19
 # basis commit d958db7f (run 49146814058, 17/20 shards) · FIXED measured on 25dd56a (partial 14/20 shards)
+# 2026-12-14 00:38 — pass على ٩ صفوف من جدول الـ٨٨ بعد قراءة الكود بنفسي: Integrity (verifyServed) CODE مصلَّح في b6f0ed6 ·
+# ثغرة «الرفض اتحوّل لمش متقاس» CODE مصلَّحة في f0b02bd · SecurityTest/SignatureNotMeasured TEST (تجاوز debug اتشال بقرار المالك) ·
+# LedgerOrderTest CODE على Security.kt:484/573 مش OpLedger · FiqhTopicsTest DATA (صفر ملف fiqh في الشجرة) ·
+# ContentScreenTest.everyGeneratedScreenHasText TEST (118 من 604 مش متسجلين) · MushafSourceCloseTest CODE (فتح/قفل متكرر، مش close فاضي).
+# الحالة CODE = مثبّت بالقراءة ولسه من غير رقم رن · CODE_CONFIRMED = بعد رن مقيس · CODE_CANDIDATE = قراءة بس.
 # every FIXED row carries the commit it was measured on; a row is never removed, only re-stated
 test	class	category	owner	state	measured_on_commit	evidence_file
 theScreenIsShownInTheRegistryWithItsRealBody	com.zadmuslim.app2.MyGroupTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
@@ -205,7 +210,7 @@ everyIlmHasItsOwnColour	com.zadmuslim.app2.BookCoverTest	CODE	model-task (me)	CO
 mushafPageKeepsItsShape	com.zadmuslim.app2.ZadScreensTagsTest	TEST	model-task (me)	TEST	d958db7f	run 49146814058 (test-xml-*)
 libraryAndToolsKeepTheirContract	com.zadmuslim.app2.ZadScreensTagsTest	TEST	model-task (me)	TEST	d958db7f	run 49146814058 (test-xml-*)
 dump	com.zadmuslim.app2.DumpDirectTest	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-aWrongCertificateIsStillRefusedAndIsNotCalledNotMeasured	com.zadmuslim.app2.SignatureNotMeasuredTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
+aWrongCertificateIsStillRefusedAndIsNotCalledNotMeasured	com.zadmuslim.app2.SignatureNotMeasuredTest	TEST	model-task (me)	TEST	f0b02bd	قاعدة منفّذة: شهادة غلط = رفض على كل بناء (ALLOW_DEBUG_CERT=false في build.gradle.kts:460) — التست كان بيقيس تجاوز اتشال 2026-12-11
 theAnnouncedTableStillWins	com.zadmuslim.app2.HolidayFallbackTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
 aSuccessfulInstallReplacesTheOldPackAndLeavesNoPrev	com.zadmuslim.app2.MushafPackInstallTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
 measuresTheShippedGharibAgainstTheWholeQuran	com.zadmuslim.app2.GharibCoverageTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
@@ -221,8 +226,8 @@ sourceMissingFromApkIsOneCalmLine	com.zadmuslim.app2.SelfRepairSourceTest	CODE	m
 sourceHashMismatchSameSizeDoesNotShowFailure	com.zadmuslim.app2.SelfRepairSourceTest	TEST	model-task (me)	TEST	d958db7f	run 49146814058 (test-xml-*)
 leapBoundaryAndNayrouz	com.zadmuslim.app2.CalendarTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
 theFinalReportSaysTheCyclesAndWhetherItStopped	com.zadmuslim.app2.RepairPassLineTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-deletingEveryCounterCopyLocksTheState	com.zadmuslim.app2.LedgerOrderTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-reinitRestoresWritingAndTheLedger	com.zadmuslim.app2.LedgerOrderTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
+deletingEveryCounterCopyLocksTheState	com.zadmuslim.app2.LedgerOrderTest	CODE	model-task (me)	CODE	d958db7f	الهدف الحقيقي Security.kt:484/573 (CryptoStore.locked / reinitLocked) مش OpLedger.kt — إسناد الجدول غلط
+reinitRestoresWritingAndTheLedger	com.zadmuslim.app2.LedgerOrderTest	CODE	model-task (me)	CODE	d958db7f	الهدف الحقيقي Security.kt:484/573 (CryptoStore.locked / reinitLocked) مش OpLedger.kt — OpLedger.append عليها @Synchronized و sweep لها منادٍ (MainActivity.kt:137)
 integrityHasNoPinEntryForIt	com.zadmuslim.app2.ScreensSnapPinRemovedTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
 noManifestPinsTheRenderCache	com.zadmuslim.app2.ScreensSnapPinRemovedTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
 theShippedStoriesAssetMatchesItsManifest	com.zadmuslim.app2.StoryTimelineTest	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
@@ -261,9 +266,9 @@ counterStaysBumpedWhenBootDiesBeforeHome	com.zadmuslim.app2.BootCounterTest	CODE
 aPageCellGrowsWithTheUserFontSize	com.zadmuslim.app2.WhereAmIRowHeightTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
 everyHandScreenHasADrawable	com.zadmuslim.app2.IconDistinctTest	TEST	model-task (me)	TEST	d958db7f	run 49146814058 (test-xml-*)
 generatedChipsAreDistinctEnough	com.zadmuslim.app2.IconDistinctTest	TEST	model-task (me)	TEST	d958db7f	run 49146814058 (test-xml-*)
-everyNewSourceGetsItsOwnClose	com.zadmuslim.app2.MushafSourceCloseTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-theSourceIsClosedWhenItLeavesComposition	com.zadmuslim.app2.MushafSourceCloseTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-everyGeneratedScreenHasText	com.zadmuslim.app2.ContentScreenTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
+everyNewSourceGetsItsOwnClose	com.zadmuslim.app2.MushafSourceCloseTest	CODE	model-task (me)	CODE	d958db7f	الرسالة الحقيقية: «اتقفل بدري expected 0 but was 1» — المصدر بيتفتح ويتقفل أكتر من مرة لكل تركيب؛ close() مش فاضي (الافتراضي في الـinterface وPackPageSource بتعمل reader.close())
+theSourceIsClosedWhenItLeavesComposition	com.zadmuslim.app2.MushafSourceCloseTest	CODE	model-task (me)	CODE	d958db7f	الرسالة الحقيقية: «expected 1 but was 3» — كل تركيب بيفتح مصدر جديد ويقفل القديم؛ الجذر (إعادة التركيب مقابل produceState) لسه مش مثبّت
+everyGeneratedScreenHasText	com.zadmuslim.app2.ContentScreenTest	TEST	model-task (me)	TEST	d958db7f	التست بيقيس 604 من GEN_ENTRIES؛ 118 منهم مش متسجلين أصلًا (SnapReader.hasText=false في GenScreens.kt:43) — الرقم 118 لصاحب المحتوى
 searchIgnoresTheMarksAndTheLetterForms	com.zadmuslim.app2.ContentScreenTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
 contentScreenShowsSearchesBookmarksAndCopies	com.zadmuslim.app2.ContentScreenTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
 passwordLayerRoundTripsAndRefusesWithoutIt	com.zadmuslim.app2.BackupFormatTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
@@ -272,8 +277,8 @@ newerVersionIsRejected	com.zadmuslim.app2.BackupFormatTest	CODE	model-task (me)	
 fileCarriesMagicVersionAndChecksum	com.zadmuslim.app2.BackupFormatTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
 packsAreCheckedInPlaceAndNeverCopiedToTheDevice	com.zadmuslim.app2.SelfCheckPacksTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
 everyScreenHasContentAndEveryButtonHasAnEffect	com.zadmuslim.app2.ButtonSweepRobolectricTest	INFRA	model-task (me)	INFRA	d958db7f	run 49146814058 (test-xml-*)
-screenShowsTopicsAndOpensTheBook	com.zadmuslim.app2.FiqhTopicsTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-topicsCoverEveryIdentifiedExtract	com.zadmuslim.app2.FiqhTopicsTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
+screenShowsTopicsAndOpensTheBook	com.zadmuslim.app2.FiqhTopicsTest	DATA	books-agent	DATA	d958db7f	data/oi_lz/fiqh_*.lzma: صفر ملف على القرص وصفر بصمة في VOL_FILES — buildFromPack فاضية لأن الحزمة فاضية، والشاشة بترسم «لا موضوعات متاحة الآن» وده صح
+topicsCoverEveryIdentifiedExtract	com.zadmuslim.app2.FiqhTopicsTest	DATA	books-agent	DATA	d958db7f	نفس السبب: مفيش extracts في الحزمة، مش عطل في الدالة
 corruptStampMeansRun	com.zadmuslim.app2.PeriodicCheckTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
 noStampMeansDue	com.zadmuslim.app2.PeriodicCheckTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
 aBrokenStoredLevelFallsBackToTheOriginal	com.zadmuslim.app2.MushafViewPrefsTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
@@ -287,7 +292,7 @@ aValidValueStillParses	com.zadmuslim.app2.BJsonContractTest	UNKNOWN	unknown-read
 userStateIsEncryptedOnDiskAndTamperingIsRejected	com.zadmuslim.app2.SecurityTest	TEST	model-task (me)	TEST	d958db7f	run 49146814058 (test-xml-*)
 forgedFingerprintCacheIsRejectedAndTheFileRepaired	com.zadmuslim.app2.SecurityTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
 schemaGuardRejectsBrokenJsonAndTamperedStructure	com.zadmuslim.app2.SecurityTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-signatureMismatchEntersSafeModeAndRightCertDoesNot	com.zadmuslim.app2.SecurityTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
+signatureMismatchEntersSafeModeAndRightCertDoesNot	com.zadmuslim.app2.SecurityTest	TEST	model-task (me)	TEST	f0b02bd	نفس القاعدة: التست كان بيتوقع إن البناء الـdebug بيعدّي شهادة غلط
 codeFilesAppearingInStorageAreRemovedAndSourcesHaveNoDynamicCode	com.zadmuslim.app2.SecurityTest	TEST	model-task (me)	TEST	d958db7f	run 49146814058 (test-xml-*)
 unknownFileInDataFolderIsIsolatedRemovedAndLogged	com.zadmuslim.app2.SecurityTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
 aParentInheritsItsParentsPointAndName	com.zadmuslim.app2.KMapLayersTest	DATA	content-gates-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
@@ -301,3 +306,5 @@ everyVisibleBookSaysWhetherItOpens	com.zadmuslim.app2.BookOpenMatrixTest	DATA	bo
 countWithTheShippedLayout	com.zadmuslim.app2.ContentCheckTest	DATA	content-gates-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
 everyContentFileIsReachable	com.zadmuslim.app2.ContentCheckTest	DATA	content-gates-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
 shaSpotCheckOnEverySourceKind	com.zadmuslim.app2.ContentCheckTest	DATA	content-gates-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
+
+signatureRefusalIsNeverRelabelledNotMeasured	com.zadmuslim.app2.SignatureNotMeasuredTest	CODE	model-task (me)	CODE	f0b02bd	Security.kt signersPresent(): certOf بترجّع null للغياب والرفض معًا، وverify كان بيحوّل الرفض لـ«مش متقاس» ويعدّي — رن القياس لسه شغال
