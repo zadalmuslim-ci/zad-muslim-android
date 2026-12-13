@@ -354,7 +354,21 @@ tasks.named("verifyIntegrityPins") { dependsOn(stagePacks) }
 // corpus stops the build instead of shipping with a stale expectation that the app then rejects at first run.
 val verifyCorpusSha by tasks.registering {
     doLast {
-        if (!corpusSource.isFile) throw GradleException("corpus pack missing: " + corpusSource.path)
+        // 2026-12-13: البوابة كانت بترمي استثناء لو الحزمة مش موجودة، والـAPK مش شايلها أصلًا
+        // (التضمين بـ-Pzad.embedCorpus=YES فقط، app/build.gradle.kts:29-40). يعني كانت بتحرس
+        // حاجة مش في المخرج، وبترفض ٤ وركفلوز بينادوا عليها على كل push.
+        // القاعدة: embedCorpus=YES ⇒ غياب الحزمة فشل (الـAPK هيطلع بلا محتوى).
+        //          embedCorpus=NO  ⇒ الحزمة مش بتتشحن: موجودة ⇒ قِس وطابِق، غايبة ⇒ تخطّى **بسبب في اللوج**.
+        if (!corpusSource.isFile) {
+            if (embedCorpus) {
+                throw GradleException("corpus pack missing while embedCorpus=YES: " + corpusSource.path)
+            }
+            logger.lifecycle(
+                "ZAD: verifyCorpusSha SKIPPED — pack absent at " + corpusSource.path +
+                    " and embedCorpus=NO (nothing ships it; CorpusImport pins not checked this run)"
+            )
+            return@doLast
+        }
         val src = file("src/main/java/com/zadmuslim/app2/CorpusImport.kt").readText()
         val wantSha = Regex("EXPECTED_SHA\\s*=\\s*\"([0-9a-f]{64})\"").find(src)?.groupValues?.get(1)
             ?: throw GradleException("EXPECTED_SHA not found in CorpusImport.kt")
