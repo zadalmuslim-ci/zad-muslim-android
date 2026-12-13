@@ -114,9 +114,12 @@ tasks.matching { it.name == "packageRelease" || it.name == "packageShip" }.confi
  * **زيادة فوق الهامش = قرار، مش عطل.** لو مقصودة، ارفع `APK_BASELINE_BYTES` برقم موثق في الكوميت.
  * للمقارنة: ٣٩٣d4b9a ← bf5504b3 كانت +16,108 بايت = ٠٫٠٠٥٪، يعني الهامش مش بيمسك نمو طبيعي.
  */
-val APK_BASELINE_BYTES = 300_336_358L
+val APK_BASELINE_BYTES = 345_735_003L
 val APK_GROWTH_PCT = 5L
-// تقريب لأعلى: 300,336,358 × 105 / 100 = 315,353,175.9 ⇒ 315,353,176
+// تقريب لأعلى: 345,735,003 × 105 / 100 = 363,021,753.15 ⇒ 363,021,754
+// 2026-12-13 — الأساس اتغيّر من 300,336,358 بقرار موثّق: محمد وافق على دخول 856 كتاب OpenITI
+// (147,799,764 بايت lzma) على المرجع build-20261212-c5d8135 (197,935,239 بايت) = 345,735,003 بايت،
+// مقابل صفر فقدان في المحتوى. السقف من tools/APK_CEILING_MB.txt اترفع لـ350 MiB في نفس الكوميت.
 val APK_CAP_BYTES = (APK_BASELINE_BYTES * (100 + APK_GROWTH_PCT) + 99) / 100
 val verifyApkSize by tasks.registering {
     doLast {
