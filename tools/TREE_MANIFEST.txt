@@ -1620,7 +1620,7 @@ e952d557ed3a64521a83e8d191912088e65c9417e7ae89921daa9e55a07c2dc8  ./app/src/test
 3b0ee6735d511cadf62ff19d0181db5b51f4bc15fea223f68339286667b5e3aa  ./app/src/test/java/com/zadmuslim/app2/DeedsHonorsTest.kt
 df2d27471203276bb7aad6f8d288e004b63ebcc16da6d1b9db27ac1eb38568fc  ./app/src/test/java/com/zadmuslim/app2/DeedsMigrationTest.kt
 abd70688335510943e24e30411baf8eb284983f5456e1ca841d2cd75d0e12583  ./app/src/test/java/com/zadmuslim/app2/DeedsTest.kt
-7ea533abfcfba9efef3104b15f67fa8663efada77fa20068b833828e1f136956  ./app/src/test/java/com/zadmuslim/app2/DesignRulesTest.kt
+ec5135cd31b1804653c15531721d8546f4398d6002d504bb1267b1740fbc0566  ./app/src/test/java/com/zadmuslim/app2/DesignRulesTest.kt
 57829eb8db4f0c7fc868a506536fa9c300872d5927379ce917b4f52decaa26c9  ./app/src/test/java/com/zadmuslim/app2/DesignSpecTest.kt
 0c136d502061eaf6bd2d6fb094c10d098df4c0579f5cfdcec5c29bcb3b10f0e2  ./app/src/test/java/com/zadmuslim/app2/DesignV2Test.kt
 3c7fa0abac33a0c8d4207f402f38f53cb3079a5d51334ee8e2568a4b5c6d7cea  ./app/src/test/java/com/zadmuslim/app2/DirectBooksResolvableTest.kt
@@ -2227,6 +2227,7 @@ c29eaa501ae240341ff39b08cedb1fd61987cf6d093533eafee0907e46811e74  ./docs/NUMBERS
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 7bf8778537ddbae46595f7d9c6b855a0daed192fad571b859f0b189f433f6490  ./docs/SEARCH.md
 df3e9c0be509cef6cc46961aa08b968f5a3118fd86946dae056590254ef354cb  ./docs/WORK_ENV.md
+b2c96558f789389f9957d4ce20c2e6a4b23203ac9dd9d69b83858cf7e46b1687  ./docs/gates.md
 fbe3f83a9fe0f0c9eb1adb5b5f902b0a61bbf41d187b7812683258fc47ce502a  ./docs/licences/CONTENT11_DEFECTS.json
 20c7e60b18e4dc4e1261c5226d414e6788bc8d973afe069eab872c9b6069ceac  ./docs/licences/CONTENT_NOTES.md
 d31bb473f47aeb149a1da825bc226b0ba0a293ba2c75802abf3f8ef9faf32b48  ./docs/licences/CONTENT_SOURCES.md
@@ -2560,6 +2561,7 @@ ce50cbd0ad4626646e38331f8ad57d2f311fe111a494767892b0e1fe94388e46  ./tools/gate_n
 a161a391244a25ce42b74bf33b7dcedd9f7737395d4f519347a528b81ac2397e  ./tools/gate_no_empty_or_corrupt.py
 f7847a84edb0c77f6e91d0ec644b8f166447c12d1cb327aeca375b7d4d19c085  ./tools/gate_no_hardcoded_digest.py
 62855ed3ed29df6dd70a377acb08c02ca35cdeaef07a7fc74c89bf6be1511f8b  ./tools/gate_no_outside_paths.py
+a882feebb5efabb5e834b0b56a5455113264dfdc249d1070e81871046d39ed56  ./tools/gate_optin_experimental.py
 be119259a8e13ecd6379b5f36b182756a27484999e6eb144c2eb57e7c6fdd161  ./tools/gate_owners.py
 87d1d510c4db95eb47752aee9715b5eabc9a42740889d355b0317206fd0cecc1  ./tools/gate_pack_hash.py
 258b3f78f6f7c08ac4aa81d484516133a6dfaa4dd08f4231056052ad6a14f615  ./tools/gate_page_map.py

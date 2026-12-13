@@ -208,7 +208,7 @@ class DesignRulesTest {
         planted.writeText("val h = 70.sp\n")
         val canaryBad = scanTextSizes(listOf(planted)).second
         assertTrue("البوابة عمياء — مسكتش المخالفة المزروعة (70.sp في ملف مزروع)", canaryBad.isNotEmpty())
-        val real = scanTextSizes(src)
+        val real = scanTextSizes(src.toList())   // src مصفوفة من listFiles، والفحص بياخد List
         println("TEXT_SIZE_CEILING seen=" + real.first + " bad=" + real.second.size)
         assertEquals("نص أكبر من سقف دوره", emptyList<String>(), real.second)
     }
