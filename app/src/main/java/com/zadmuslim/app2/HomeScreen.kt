@@ -118,11 +118,14 @@ fun HomeScreen(defs: List<ScreenDef>, modifier: Modifier = Modifier, onOpen: (Sc
     if (layout.ornate) {
         Column(modifier.fillMaxSize()) {
             NotifyDeniedLine()
-            HomeOrnateScreen(Modifier.weight(1f).fillMaxWidth())
+            // 2026-12-13: الأورنات بياخد `defs` و`onOpen` — قبل كده كان بيترسم **بدل** شجرة الرئيسية
+            // ومن غير `defs`، فالسمة اللي بتستخدمه كانت بتفقد كل البلاطات وكل المداخل الثابتة.
+            HomeOrnateScreen(Modifier.weight(1f).fillMaxWidth(), defs, onOpen)
         }
         return
     }
-    Column(modifier.fillMaxSize()) {
+    // عدد المداخل اللي الشجرة دي بترسمها فعلاً — الحارس بيقراه لكل سمة (HomeEntriesParityTest).
+    Column(modifier.fillMaxSize().homeEntries(defs)) {
         NotifyDeniedLine()
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().background(SkinC.pal(theme.mode == "dark").bg)) {
             GlassBackdrop(budget, ZadSurface.blobs(theme), Modifier.fillMaxSize())
@@ -143,23 +146,12 @@ fun HomeScreen(defs: List<ScreenDef>, modifier: Modifier = Modifier, onOpen: (Sc
                     Box(Modifier.zadEnterD(d, 0)) { HomeHead(d, p, date, user, next, d.grid || layout.hero) }
                 }
                 // حديث اليوم: كارت في أعلى الرئيسية بمصدره ودرجته (2026-12-13). المحتوى جوّه الحزمة، صفر نداء شبكة.
+                // الرسم نفسه في `HomeDailyHadithItem` — نفس الدالة بيستخدمها التصميم الزخرفي كمان.
                 item(key = "daily_hadith") {
                     Box(
                         Modifier.zadEnterD(d, 1)
                             .padding(horizontal = dpx(DesignTokens.SCREEN_MARGIN.toFloat()), vertical = dpx(DesignTokens.SPACE[3].toFloat())),
-                    ) {
-                        // 2026-12-13: التحميل بيتنفّذ **قبل** أول قراءة في نفس التركيب، واليوم بيتحسب
-                        // بدالة واحدة (`DailyHadith.todayEpoch`) بنفس توقيت المستخدم — مش حساب محلّي هنا.
-                        remember { com.zadmuslim.app2.dailyhadith.DailyHadith.load(ctx) }
-                        com.zadmuslim.app2.dailyhadith.DailyHadithCard(
-                            entry = com.zadmuslim.app2.dailyhadith.DailyHadith.ofDay(
-                                com.zadmuslim.app2.dailyhadith.DailyHadith.todayEpoch(
-                                    System.currentTimeMillis(), java.util.TimeZone.getDefault()
-                                )
-                            ),
-                            onOpen = { Registry.all().firstOrNull { it.id == "dailyHadith" }?.let { onOpen(it) } },
-                        )
-                    }
+                    ) { HomeDailyHadithItem(defs, onOpen) }
                 }
                 // تتبّع الصلاة: ٥ خانات، ضغطة واحدة، والحالة ظاهرة. البيانات محلية (PrayerTracker) —
                 // البوابة G79/G99 بتطلب مدخل من الواجهة، وده المدخل.
@@ -167,16 +159,15 @@ fun HomeScreen(defs: List<ScreenDef>, modifier: Modifier = Modifier, onOpen: (Sc
                     Box(
                         Modifier.zadEnterD(d, 1)
                             .padding(horizontal = dpx(DesignTokens.SCREEN_MARGIN.toFloat()), vertical = dpx(DesignTokens.SPACE[3].toFloat())),
-                    ) {
-                        PrayerTrackChips(
-                            day = PrayerTracker.today(),
-                            dark = theme.mode == "dark",
-                            fonts = rememberSkinCFonts(),
-                            onOpenWeek = {
-                                Registry.all().firstOrNull { it.id == "prayerWeek" }?.let { onOpen(it) }
-                            },
-                        )
-                    }
+                    ) { HomePrayerTrackItem(defs, onOpen) }
+                }
+                // محاسبة النفس: كانت مسجّلة وبتفتح، بس مدخلها الوحيد كان البلاطة رقم ١٧٧ من ١٨٦
+                // (٢٩ مجموعة سكرول). السطر ده ضغطة واحدة من أول الشاشة، وبيعرض حالة النهارده.
+                item(key = "muhasaba") {
+                    Box(
+                        Modifier.zadEnterD(d, 1)
+                            .padding(horizontal = dpx(DesignTokens.SCREEN_MARGIN.toFloat()), vertical = dpx(DesignTokens.SPACE[3].toFloat())),
+                    ) { HomeMuhasabaItem(defs, onOpen) }
                 }
                 // V93: «متابعة القراءة». الموضع كان محفوظ في Store.lastRead ومفيش أي طريق للرجوع له من الرئيسية،
                 // فالمستخدم كان لازم يفتكر رقم السورة كل مرة. بيظهر بس لما يكون فيه موضع محفوظ فعلاً.
@@ -1006,4 +997,63 @@ private fun hijriLine(ctx: android.content.Context): String = Guard.safe("home-d
     // تاريخ اليوم من ساعة التطبيق + تصحيح اليوم الهجري المحفوظ، مش من ساعة الجهاز مباشرة.
     val t = AppClock.hijriToday(ctx)
     HijriLabel.of(Data.hijOrNull(), t.year, t.monthValue, t.dayOfMonth)
+}
+
+// ---------------------------------------------------------------- مداخل الرئيسية الثابتة
+
+/**
+ * المداخل التلاتة اللي لازم تظهر في **كل** سمة: حديث اليوم · تتبّع الصلاة · محاسبة النفس.
+ *
+ * الدوال دي هي الرسم الوحيد ليهم، والمساريْن (التخطيطات العادية في [HomeScreen] والتصميم الزخرفي
+ * في `HomeOrnateScreen`) بينادوا على نفس الدوال — فمفيش مسار بيقدر ينسى واحد منهم، ولو حد شال
+ * واحد منهم الحارس `HomeEntriesParityTest` بيبقى أحمر بالاسم.
+ */
+@Composable
+fun HomeDailyHadithItem(defs: List<ScreenDef>, onOpen: (ScreenDef) -> Unit) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    // المحتوى بيتحمّل هنا مرة واحدة (كارت الرئيسية بيترسم قبل ما أي شاشة تفتح).
+    remember { com.zadmuslim.app2.dailyhadith.DailyHadith.load(ctx) }
+    Box(Modifier.testTag("home_daily_hadith")) {
+        // 2026-12-13: التحميل بيتنفّذ **قبل** أول قراءة في نفس التركيب، واليوم بيتحسب
+        // بدالة واحدة (`DailyHadith.todayEpoch`) بنفس توقيت المستخدم — مش حساب محلّي هنا.
+        com.zadmuslim.app2.dailyhadith.DailyHadithCard(
+            entry = com.zadmuslim.app2.dailyhadith.DailyHadith.ofDay(
+                com.zadmuslim.app2.dailyhadith.DailyHadith.todayEpoch(
+                    System.currentTimeMillis(), java.util.TimeZone.getDefault()
+                )
+            ),
+            onOpen = { defs.firstOrNull { it.id == "dailyHadith" }?.let { onOpen(it) } },
+        )
+    }
+}
+
+@Composable
+fun HomePrayerTrackItem(defs: List<ScreenDef>, onOpen: (ScreenDef) -> Unit) {
+    Box(Modifier.testTag("home_prayer_track")) {
+        PrayerTrackChips(
+            day = PrayerTracker.today(),
+            dark = Theme22Material.active().mode == "dark",
+            fonts = rememberSkinCFonts(),
+            onOpenWeek = { defs.firstOrNull { it.id == "prayerWeek" }?.let { onOpen(it) } },
+        )
+    }
+}
+
+@Composable
+fun HomeMuhasabaItem(defs: List<ScreenDef>, onOpen: (ScreenDef) -> Unit) {
+    com.zadmuslim.app2.muhasaba.MuhasabaHomeRow(dark = Theme22Material.active().mode == "dark") {
+        defs.firstOrNull { it.id == "muhasaba" }?.let { onOpen(it) }
+    }
+}
+
+/** صفحات بلاطات المداخل — نفس تقسيم التخطيط، متاحة للتصميم الزخرفي عشان يرسم نفس البلاطات. */
+fun homeEntryPages(defs: List<ScreenDef>, layout: HomeLayout): List<List<ScreenDef>> =
+    homePages(defs, layout, layout.pageSize)
+
+@Composable
+fun HomeEntriesPage(page: List<ScreenDef>, onOpen: (ScreenDef) -> Unit) {
+    val d = ZadIdentity.current
+    val p = SkinC.skinCPalette(Theme22Material.active().mode == "dark")
+    val layout = HomeLayout.of(Theme22Material.active().layout)
+    HomeTileGrid(d, p, layout, page, onOpen)
 }
