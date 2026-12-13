@@ -87,40 +87,12 @@ jobs:
           echo "ZAD_CORPUS=$GITHUB_WORKSPACE/final_pack/zad_corpus.pack" >> "$GITHUB_ENV"
           ls -l final_pack/zad_corpus.pack
 
-      - name: مفتاح ciTest مؤقت + بناء APK
-        run: |
-          set -euo pipefail
-          mkdir -p .ci/ci-key
-          PW="$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
-          ALIAS=zadci
-          keytool -genkeypair -keystore .ci/ci-key/zad-ci.jks -storetype PKCS12 -alias "$ALIAS" \
-            -keyalg RSA -keysize 2048 -validity 2 -storepass "$PW" -keypass "$PW" \
-            -dname "CN=Zad Smoke, OU=CI, O=Zad al-Muslim, C=EG" > /dev/null 2>&1
-          printf '%s' "$PW" > .ci/ci-key/store.pw
-          keytool -list -keystore .ci/ci-key/zad-ci.jks -storepass "$PW" | grep -F "$ALIAS" > /dev/null \
-            || { echo "::error::KEY_ALIAS_MISMATCH"; exit 1; }
-          echo "ZAD_CI_STORE_FILE=$GITHUB_WORKSPACE/.ci/ci-key/zad-ci.jks" >> "$GITHUB_ENV"
-          echo "ZAD_CI_STORE_PW_FILE=$GITHUB_WORKSPACE/.ci/ci-key/store.pw" >> "$GITHUB_ENV"
-          echo "ZAD_CI_KEY_ALIAS=$ALIAS" >> "$GITHUB_ENV"
-          PIN="$(keytool -exportcert -keystore .ci/ci-key/zad-ci.jks -alias "$ALIAS" -storepass "$PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
-          echo "CI_CERT_SHA=$PIN" >> "$GITHUB_ENV"
-          echo "::notice title=ciTest key::certificate sha256=$PIN"
-
-      # 2026-12-13 (عيب مقيس في أول رن للسموك، 49061945755):
-      #   Cannot locate tasks that match ':app:assembleCiTestAndroidTest' as task 'assembleCiTestAndroidTest' not found
-      # السبب: التاسك ده بيتسجّل بس لما -Pzad.testBuildType=ciTest مبعوت — وemulator-matrix.yml بيبعته،
-      # والسموك لأ. ونفس الحاجة keys.bin لازم يتعاد ختمه تحت شهادة ciTest.
-      - name: إعادة ختم keys.bin تحت شهادة ciTest
-        run: |
-          set -euo pipefail
-          python3 -m pip install --quiet --break-system-packages cryptography 2>/dev/null \
-            || python3 -m pip install --quiet cryptography 2>/dev/null || true
-          python3 tools/zpk_unseal.py \
-            --keys-bin app/src/main/assets/keys.bin \
-            --from-pin "$RELEASE_CERT_PIN" \
-            --to-pin "$CI_CERT_SHA" \
-            --out app/src/ciTest/assets/keys.bin
-
+      # 2026-12-13 (DEC-2026-12-13-ONE-KEY): مفتاح واحد من مكان واحد، جاي من أسرار الريبو. مفيش توليد مفتاح هنا.
+      - name: The one release key (repo secrets) — no signing key is generated here
+        env:
+          KS_B64: ${{ secrets.ZAD_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.ZAD_STORE_PASSWORD }}
+        run: bash tools/ci_release_key.sh
       - name: بناء APK ciTest + APK التستات
         run: |
           set -o pipefail
@@ -148,6 +120,14 @@ jobs:
           find app/build/outputs/apk -name '*.apk' -exec cp {} out/ \; 2>/dev/null || true
           ls -l out
 
+      - name: Gate ONE-KEY (APK cert == keys.bin seal pin == code constant)
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet --break-system-packages cryptography 2>/dev/null || true
+          APK=$(ls -1 out/*.apk app/build/outputs/apk/*/*.apk 2>/dev/null | head -1)
+          [ -n "$APK" ] || { echo "::error::مفيش APK للبوابة"; exit 1; }
+          echo "GATE_APK=$APK"
+          python3 tools/gate_one_key.py --apk "$APK" --tree .
       - name: تشغيل المحاكي والبناء عليه
         uses: reactivecircus/android-emulator-runner@v2
         with:

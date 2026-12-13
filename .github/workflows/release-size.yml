@@ -22,6 +22,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   release-size:
+    env:
+      RELEASE_CERT_PIN: e9dfd9a4368fed0c0c47e00239a9bd767ff94c624d715fbd97ec270e34a05428
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     name: assembleRelease (size + breakdown)
     runs-on: ubuntu-latest
@@ -50,25 +52,12 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Make a throwaway release signing key (generated in this job, never stored)
-        run: |
-          set -euo pipefail
-          mkdir -p .ci/rel-key
-          KS="$GITHUB_WORKSPACE/.ci/rel-key/zad-release.jks"
-          PW="$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
-          keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias zad -keyalg RSA -keysize 3072 \
-            -validity 2 -storepass "$PW" -keypass "$PW" \
-            -dname "CN=Zad Release Size, OU=CI, O=Zad al-Muslim, C=EG" > /dev/null 2>&1
-          printf '%s' "$PW" > .ci/rel-key/store.pw
-          chmod 600 "$KS" .ci/rel-key/store.pw
-          echo "ZAD_STORE_FILE=$KS" >> "$GITHUB_ENV"
-          echo "ZAD_STORE_PASSWORD_FILE=$GITHUB_WORKSPACE/.ci/rel-key/store.pw" >> "$GITHUB_ENV"
-          echo "ZAD_KEY_ALIAS=zadmuslim" >> "$GITHUB_ENV"
-          echo "::notice title=release key::throwaway key generated in this job — size measurement only"
-
-      # نسخة التسليم هي `ship` (isMinifyEnabled = true + توقيع مفتاح الإصدار) — مش release ومش ciTest.
-      # -Pzad.allowOversize=YES فلاج معرّف في المشروع نفسه لنسخ الإثبات: بيسجّل التجاوز بدل ما يفشل البناء،
-      # عشان القياس يشتغل. continue-on-error لأن بوابة التوقيع بترفض المفتاح المؤقت (بصمة الشهادة مثبّتة).
+      # 2026-12-13 (DEC-2026-12-13-ONE-KEY): مفتاح واحد من مكان واحد، جاي من أسرار الريبو. مفيش توليد مفتاح هنا.
+      - name: The one release key (repo secrets) — no signing key is generated here
+        env:
+          KS_B64: ${{ secrets.ZAD_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.ZAD_STORE_PASSWORD }}
+        run: bash tools/ci_release_key.sh
       - name: Build the signed ship APK
         continue-on-error: true
         # بوابات التوقيع بتقارن الشهادة ببصمة مثبّتة، والمفتاح المؤقت مش هيعدهاش — وده بالظبط سبب
@@ -122,6 +111,8 @@ jobs:
   # الهدف رقم بالبايت، مش بناء يعدّي: لو بوابة الحجم حمرّت، الـjob بيكمّل ويطلع الرقم برضه
   # (الـAPK بيتحزم قبل البوابة، فبيكون موجود على الديسك). الـAPK نفسه بيترفع كـartifact.
   release-plain:
+    env:
+      RELEASE_CERT_PIN: e9dfd9a4368fed0c0c47e00239a9bd767ff94c624d715fbd97ec270e34a05428
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     name: assembleRelease (plain, no oversize, no corpus)
     runs-on: ubuntu-latest
@@ -150,21 +141,12 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Make a throwaway release signing key (generated in this job, never stored)
-        run: |
-          set -euo pipefail
-          mkdir -p .ci/rel-key
-          KS="$GITHUB_WORKSPACE/.ci/rel-key/zad-release.jks"
-          PW="$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
-          keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias zad -keyalg RSA -keysize 3072 \
-            -validity 2 -storepass "$PW" -keypass "$PW" \
-            -dname "CN=Zad Release Plain, OU=CI, O=Zad al-Muslim, C=EG" > /dev/null 2>&1
-          printf '%s' "$PW" > .ci/rel-key/store.pw
-          chmod 600 "$KS" .ci/rel-key/store.pw
-          echo "ZAD_STORE_FILE=$KS" >> "$GITHUB_ENV"
-          echo "ZAD_STORE_PASSWORD_FILE=$GITHUB_WORKSPACE/.ci/rel-key/store.pw" >> "$GITHUB_ENV"
-          echo "ZAD_KEY_ALIAS=zadmuslim" >> "$GITHUB_ENV"
-
+      # 2026-12-13 (DEC-2026-12-13-ONE-KEY): مفتاح واحد من مكان واحد، جاي من أسرار الريبو. مفيش توليد مفتاح هنا.
+      - name: The one release key (repo secrets) — no signing key is generated here
+        env:
+          KS_B64: ${{ secrets.ZAD_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.ZAD_STORE_PASSWORD }}
+        run: bash tools/ci_release_key.sh
       - name: Build the plain release APK (gate may fail on size — the number is still the deliverable)
         continue-on-error: true
         run: |

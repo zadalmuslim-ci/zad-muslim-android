@@ -161,6 +161,14 @@ jobs:
           ls -l out
           [ -s out/app-ship.apk ] || [ -s out/app-ciTest.apk ] || { echo "::error::APK_MISSING"; find app/build/outputs/apk -name '*.apk'; exit 1; }
           echo "APK_BYTES=$(wc -c < out/app-ciTest.apk)"
+      - name: Gate ONE-KEY (APK cert == keys.bin seal pin == code constant)
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet --break-system-packages cryptography 2>/dev/null || true
+          APK=$(ls -1 out/*.apk app/build/outputs/apk/*/*.apk 2>/dev/null | head -1)
+          [ -n "$APK" ] || { echo "::error::مفيش APK للبوابة"; exit 1; }
+          echo "GATE_APK=$APK"
+          python3 tools/gate_one_key.py --apk "$APK" --tree .
       - name: محاكي + صورة
         uses: reactivecircus/android-emulator-runner@v2
         with:

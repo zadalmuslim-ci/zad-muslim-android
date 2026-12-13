@@ -59,27 +59,12 @@ jobs:
           rc=${PIPESTATUS[0]}
           python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest | tee -a motion.log
           echo "MOTION_EXIT=$rc" >> "$GITHUB_ENV"
-      - name: Throwaway ciTest key
-        run: |
-          set -euo pipefail
-          mkdir -p .ci/ci-key
-          KS="$GITHUB_WORKSPACE/.ci/ci-key/zad-ci.jks"
-          PW="$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
-          keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias zad-ci -keyalg RSA -keysize 3072 \
-            -validity 2 -storepass "$PW" -keypass "$PW" -dname "CN=Zad CI Test, OU=CI, O=Zad al-Muslim, C=EG" > /dev/null 2>&1
-          printf '%s' "$PW" > .ci/ci-key/store.pw
-          chmod 600 "$KS" .ci/ci-key/store.pw
-          PIN="$(keytool -exportcert -keystore "$KS" -alias zad-ci -storepass "$PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
-          echo "CI_CERT_SHA=$PIN" >> "$GITHUB_ENV"
-          echo "ZAD_CI_STORE_FILE=$KS" >> "$GITHUB_ENV"
-          echo "ZAD_CI_STORE_PW_FILE=$GITHUB_WORKSPACE/.ci/ci-key/store.pw" >> "$GITHUB_ENV"
-      - name: Re-wrap keys.bin under the ciTest certificate
-        run: |
-          set -euo pipefail
-          python3 -m pip install --quiet --break-system-packages cryptography 2>/dev/null \
-            || python3 -m pip install --quiet cryptography 2>/dev/null || true
-          python3 tools/zpk_unseal.py --keys-bin app/src/main/assets/keys.bin \
-            --from-pin "$RELEASE_CERT_PIN" --to-pin "$CI_CERT_SHA" --out app/src/ciTest/assets/keys.bin
+      # 2026-12-13 (DEC-2026-12-13-ONE-KEY): مفتاح واحد من مكان واحد، جاي من أسرار الريبو. مفيش توليد مفتاح هنا.
+      - name: The one release key (repo secrets) — no signing key is generated here
+        env:
+          KS_B64: ${{ secrets.ZAD_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.ZAD_STORE_PASSWORD }}
+        run: bash tools/ci_release_key.sh
       - name: assembleCiTest
         run: |
           set -euo pipefail
@@ -128,27 +113,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Throwaway ciTest key
-        run: |
-          set -euo pipefail
-          mkdir -p .ci/ci-key
-          KS="$GITHUB_WORKSPACE/.ci/ci-key/zad-ci.jks"
-          PW="$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
-          keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias zad-ci -keyalg RSA -keysize 3072 \
-            -validity 2 -storepass "$PW" -keypass "$PW" -dname "CN=Zad CI Test, OU=CI, O=Zad al-Muslim, C=EG" > /dev/null 2>&1
-          printf '%s' "$PW" > .ci/ci-key/store.pw
-          chmod 600 "$KS" .ci/ci-key/store.pw
-          PIN="$(keytool -exportcert -keystore "$KS" -alias zad-ci -storepass "$PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
-          echo "CI_CERT_SHA=$PIN" >> "$GITHUB_ENV"
-          echo "ZAD_CI_STORE_FILE=$KS" >> "$GITHUB_ENV"
-          echo "ZAD_CI_STORE_PW_FILE=$GITHUB_WORKSPACE/.ci/ci-key/store.pw" >> "$GITHUB_ENV"
-      - name: Re-wrap keys.bin under the ciTest certificate
-        run: |
-          set -euo pipefail
-          python3 -m pip install --quiet --break-system-packages cryptography 2>/dev/null \
-            || python3 -m pip install --quiet cryptography 2>/dev/null || true
-          python3 tools/zpk_unseal.py --keys-bin app/src/main/assets/keys.bin \
-            --from-pin "$RELEASE_CERT_PIN" --to-pin "$CI_CERT_SHA" --out app/src/ciTest/assets/keys.bin
+      # 2026-12-13 (DEC-2026-12-13-ONE-KEY): مفتاح واحد من مكان واحد، جاي من أسرار الريبو. مفيش توليد مفتاح هنا.
+      - name: The one release key (repo secrets) — no signing key is generated here
+        env:
+          KS_B64: ${{ secrets.ZAD_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.ZAD_STORE_PASSWORD }}
+        run: bash tools/ci_release_key.sh
       - name: Build the ciTest APK and its test APK
         run: |
           gradle :app:assembleCiTest :app:assembleCiTestAndroidTest -Pzad.ciCertSha="$CI_CERT_SHA" -Pzad.testBuildType=ciTest --no-daemon --stacktrace
