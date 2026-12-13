@@ -27,6 +27,7 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.shard/run-2
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.shard/run-20261213T0316
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.shard/run-20261213T0317
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.shard/run-20261213T0557
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.shard/run-20261213T0612
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.smoke/run-20261213T0331
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.smoke/run-20261213T0335
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.smoke/run-20261213T0540
@@ -1247,7 +1248,7 @@ de7e7bcf68a2cab8ee543a18dd4d7a30cd1028e93260849febf0759f83fa43a3  ./app/src/main
 1727e6926226899a381406ddf9e6856fa5b9774fd907d712a8365f6392b73c09  ./app/src/main/java/com/zadmuslim/app2/ZsiBooks.kt
 2f62aad07f0870fa2c93989fc221a5134e86f9eef70886510d28871e71e4404b  ./app/src/main/java/com/zadmuslim/app2/ZsiIndex.kt
 31eb7d4582416f8614c861a6290fbb7d8e4a509a2d41b662c79580b0ddd91f98  ./app/src/main/java/com/zadmuslim/app2/dailyhadith/DailyHadith.kt
-8d5b3169243a75b5e54b2bd68899dc741428130a20615baae7f22ce0ef213e60  ./app/src/main/java/com/zadmuslim/app2/dailyhadith/DailyHadithCard.kt
+2048986175dbf3da98d6a8377bba02e3c99493608483035810abb331232fe115  ./app/src/main/java/com/zadmuslim/app2/dailyhadith/DailyHadithCard.kt
 212887bd8d9260fac2e59a1fd7cba376ebd80a25e597e1491dfb68c650615c5a  ./app/src/main/java/com/zadmuslim/app2/dailyhadith/DailyHadithScreen.kt
 406ca50e07e8781aea9b59e693df0e1fee1f16c7883dca0aec3b111caeaf2ce2  ./app/src/main/java/com/zadmuslim/app2/dailyhadith/HadithCardImage.kt
 7dbb031b82f83eb6c7e177582c5d91a6e34c38063de9dd9acb9e5893082832c4  ./app/src/main/java/com/zadmuslim/app2/harmony_gate.py

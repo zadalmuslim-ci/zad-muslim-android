@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.semantics.invisibleToUser
 import androidx.compose.ui.semantics.semantics
 import com.zadmuslim.app2.ZadCard
@@ -89,6 +90,9 @@ fun matnOf(entry: DailyHadithEntry): String {
  * زخرفة الكارت: إطار شعرة بزوايا مقصوصة، ومعين في النص فوق، وثلاث نقاط تحته.
  * كل المقاسات نسبة من عرض الكارت، فالشكل واحد على أي مقاس شاشة.
  */
+// 2026-12-13: `invisibleToUser()` في semantics بقت @ExperimentalComposeUiApi، والـciTest بيكومبايلها
+// كخطأ مش تحذير ⇒ :app:compileCiTestKotlin فشل على السطر 95. نفس النمط الموجود في TestTagResourceIds.kt:16.
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun HadithOrnament(accent: Color, line: Color, modifier: Modifier = Modifier) {
     // الزخرفة ديكور: بتتشال من شجرة القارئ الشاشي عشان ما تقرأش حاجة مالهاش معنى.
