@@ -51,11 +51,11 @@ class DisplayModesTest {
     /**
      * 2026-12-12: التست كان بيستخدم وضع «ليلي» اللي اتشال من `DisplayModes` لأنه كان معنى تاني
      * لكلمة «ليل» غير اللي في الثيمات. دلوقتي الليل بقى [PaperTone.Tone.NIGHT]، والتست بيلف على
-     * **٣٧ سمة** ويقيس الورقة والحبر الحقيقيين اللي الشاشة بترسمهم — مش قيمة ميتة عشان التست يعدّي.
+     * **٤١ سمة** ويقيس الورقة والحبر الحقيقيين اللي الشاشة بترسمهم — مش قيمة ميتة عشان التست يعدّي.
      */
     @Test fun everyPaperToneIsReadableOnEveryTheme() {
-        val all = Themes37.all()
-        assertEquals("the catalogue the themes screen shows", 37, all.size)
+        val all = Themes41.all()
+        assertEquals("the catalogue the themes screen shows", 41, all.size)
         for (tone in PaperTone.ALL) {
             var worst = 99.0
             var worstName = ""

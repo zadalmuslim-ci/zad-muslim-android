@@ -372,7 +372,7 @@ object Registry {
             ScreenDef("licenses", "التراخيص", { "${ar(Licences.rows(Assets.oi).size)} كتابًا" }) { ZadGlassPage { LicencesScreen() } },
             ScreenDef("guide", "دليل الاستخدام", { need("قسم", Guide.sections(Assets.guide).size) }) { ZadGlassPage { GuideScreen(onOpen = { Nav.go(it, 1) }) } },
             ScreenDef("emergencyCorner", "ركن الطوارئ", { need("رقم", EmergencyCorner.count()) }) { ZadGlassPage { EmergencyCornerScreen() } },
-            ScreenDef("themes22", "السمات", { need("سمة", Themes37.all().size) }) { ZadGlassPage { Themes22Screen() } },
+            ScreenDef("themes22", "السمات", { need("سمة", Themes41.all().size) }) { ZadGlassPage { Themes22Screen() } },
             // 2026-12-11: الورد والخطة بيتخزنوا في المخزن المشفر، فمحتواهم مش من الأصول.
             // 2026-12-11: البروب كان نصًا ثابتًا («ورد المراجعة»)، والرقم اللي على الشاشة (`hifz_due_count`)
             // حالة حقيقية من السجل. بقى من نفس المصدر اللي الشاشة بتقرا منه: مستحق النهاردة من الـdeck.

@@ -7850,7 +7850,7 @@ def _g141(root):
                 bad.append("%s:%s" % (os.path.basename(f), m.group(1)))
     if bad:
         return False, "كتالوج سمات تاني غير المعلن (%d): %s" % (len(bad), " · ".join(bad[:5]))
-    return True, "كتالوج واحد: SPEC + EXTRA = Themes37.all()"
+    return True, "كتالوج واحد: SPEC + EXTRA = Themes41.all()"
 
 
 GATES.append(("G141", "كتالوج السمات واحد (SPEC + EXTRA) ومفيش كتالوج تاني", _g141))

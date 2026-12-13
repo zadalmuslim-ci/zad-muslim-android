@@ -3,7 +3,7 @@
 البوابة بتقيس نفسها بحقن عطل مزروع (كاناري) قبل ما تقول PASS."""
 import re,os,sys,json
 ROOT='app/src/main/java/com/zadmuslim/app2'
-TOK=re.compile(r'\b(Pad|Type|ZadKit|ZadIdentity|ZadButton|ZadMotion|Glass|GlassSurface|GlassPage|Themes22|Theme22Material|ZadChrome|ZadHaptic|UiUnits|ZadDesign|Themes37|ZadGlassPage|ZadStyle|ZadRow|ZadType|V2|GlassV2|IconV2)\b')
+TOK=re.compile(r'\b(Pad|Type|ZadKit|ZadIdentity|ZadButton|ZadMotion|Glass|GlassSurface|GlassPage|Themes22|Theme22Material|ZadChrome|ZadHaptic|UiUnits|ZadDesign|Themes41|ZadGlassPage|ZadStyle|ZadRow|ZadType|V2|GlassV2|IconV2)\b')
 RAW=re.compile(r'\b(?:dp|sp)x?\(\s*\d+(?:\.\d+)?[fF]?\s*\)|\.(?:dp|sp)\b')
 BASE={'ui':51,'on':51,'bare':0,'raw':0}
 

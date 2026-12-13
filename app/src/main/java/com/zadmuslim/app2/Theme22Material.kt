@@ -15,11 +15,11 @@ import androidx.compose.ui.graphics.Color
  */
 object Theme22Material {
     /**
-     * السمة الشغالة. بتتحل من [Themes37.all] — الكتالوج اللي شاشة السمات بتعرضه فعلًا — مش من SPEC وALL بس.
+     * السمة الشغالة. بتتحل من [Themes41.all] — الكتالوج اللي شاشة السمات بتعرضه فعلًا — مش من SPEC وALL بس.
      * قبل كده الاسم لو كان من الـ١٥ الجديدة كان بيرجع null ويرسم SPEC[0]، يعني تختار «فضة» وتشوف السمة الأولى.
      */
     fun active(): Themes22.Theme22 =
-        Themes37.all().firstOrNull { it.name == Themes22.Chosen.name }
+        Themes41.all().firstOrNull { it.name == Themes22.Chosen.name }
             ?: Themes22.specByName(Themes22.Chosen.name)
             ?: Themes22.byName(Themes22.Chosen.name)
             ?: Themes22.SPEC[0]

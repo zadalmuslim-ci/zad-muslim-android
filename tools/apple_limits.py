@@ -136,7 +136,7 @@ def tokens(root):
 
 def themes(root):
     out = []
-    for name in ("Themes22.kt", "Themes37.kt"):
+    for name in ("Themes22.kt", "Themes41.kt"):
         p = find(root, name)
         if not p:
             continue
