@@ -34,7 +34,7 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.shard/run-2
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.shard/run-20261213T0557
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.shard/run-20261213T0612
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.shard/run-20261213T0619
-4b34e3b34ae4a5fb38a9a8b7b5bd97f3e993f9676be03a6faaaa0f9a27542759  ./.ship/deliver
+816a4caab14af3c69942517fd09349885c8e8285f8bb0734c4a40502cc8a44a0  ./.ship/deliver
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.ship/embed
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.ship/release
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.smoke/run-20261213T0331
@@ -1269,6 +1269,7 @@ de7e7bcf68a2cab8ee543a18dd4d7a30cd1028e93260849febf0759f83fa43a3  ./app/src/main
 1727e6926226899a381406ddf9e6856fa5b9774fd907d712a8365f6392b73c09  ./app/src/main/java/com/zadmuslim/app2/ZsiBooks.kt
 2f62aad07f0870fa2c93989fc221a5134e86f9eef70886510d28871e71e4404b  ./app/src/main/java/com/zadmuslim/app2/ZsiIndex.kt
 276501b2d230d08bd19067a7a0a9e23cb27f241e350020e361916b49499976fa  ./app/src/main/java/com/zadmuslim/app2/assistant/AssistantRegistry.kt
+a1763499da4803cdb685e57bf8f5a80a0b50af90ec0a7eeae67b5964390aeab5  ./app/src/main/java/com/zadmuslim/app2/assistant/OfflineAssistant.kt
 6555d95d70cff72dd82465a713274e195ae2a4f11dad5aa39e12d725a796934d  ./app/src/main/java/com/zadmuslim/app2/assistant/PollinationsAssistant.kt
 31eb7d4582416f8614c861a6290fbb7d8e4a509a2d41b662c79580b0ddd91f98  ./app/src/main/java/com/zadmuslim/app2/dailyhadith/DailyHadith.kt
 2048986175dbf3da98d6a8377bba02e3c99493608483035810abb331232fe115  ./app/src/main/java/com/zadmuslim/app2/dailyhadith/DailyHadithCard.kt
@@ -2253,7 +2254,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-bdf2b5043f5cc7866656f5ab8c27e8e306dcc582a8de7d45713499ff755e2afc  ./docs/NUMBERS.md
+bd78874123dabc3ebe2376492f08248fd24ccd137b22e8c53707dc9d05001f19  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 7bf8778537ddbae46595f7d9c6b855a0daed192fad571b859f0b189f433f6490  ./docs/SEARCH.md
