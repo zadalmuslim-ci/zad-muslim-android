@@ -242,6 +242,16 @@ jobs:
           path: |
             home.png
             home_late.png
+
+      # 2026-12-13: الـAPK نفسه لازم يتسجل كأرتفاكت. كان بيتبنى ويضيع — فأي وكيل عايز يقيس عليه
+      # (جدول الأصول · verify_apk) ماكانش يلاقيه، وكل مرة نبني ٥٨٢ ميجا من الأول.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fast-apk-binary
+          path: out/*.apk
+          if-no-files-found: warn
+          retention-days: 3
             start.txt
             crash.txt
             logcat.txt
