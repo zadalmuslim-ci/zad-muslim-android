@@ -267,8 +267,77 @@ jobs:
           # مش مضمَّنة) فكل تست بيقرا من الحزمة كان بيلاقي صفر — `hisnHasChaptersWithTexts` ١٣٢→٠،
           # `HadithKeyTest`، `IsnadCorpusMeasureTest`، `LibDocsTest`، `ContentCheckTest`، `StartupTest`.
           # الإصلاح في مكانه الصح: نفس الباك اللي الـworkflow بينزّله ويتحقق منه هو اللي بيتضمّن في أصول debug.
-          gradle :app:testDebugUnitTest -PtestTimeoutMin=18 -DfuzzCycles=$CYCLES $HP -Pzad.embedCorpus=YES --no-daemon --max-workers=2 ${ARGS[@]+"${ARGS[@]}"} 2>&1 | tail -400 | tee test.log
-          rc=${PIPESTATUS[0]}
+          # 2026-12-13 (main): --continue عشان كلاس بيموت ما يقفش الباقي · الأنوية كلها للفوركات
+          # (maxParallelForks = testForks) · ومراقب jstack بياخد ستاك العمال كل ٣٠ ثانية عشان
+          # الكلاس اللي بيضرب السقف يطلع **بالاسم** مش «الرن قعد كتير».
+          NPROC=$(nproc); echo "NPROC=$NPROC"
+          ( gradle :app:testDebugUnitTest -PtestTimeoutMin=18 -PtestForks=$NPROC -DfuzzCycles=$CYCLES $HP \
+              -Pzad.embedCorpus=YES --no-daemon --continue --max-workers=$((NPROC)) \
+              ${ARGS[@]+"${ARGS[@]}"} > test.log 2>&1 ; echo $? > gradle_rc.txt ) &
+          GRADLE_PID=$!
+          mkdir -p jstack
+          i=0
+          while kill -0 "$GRADLE_PID" 2>/dev/null; do
+            i=$((i+1))
+            for pid in $(pgrep -f "Gradle Test Executor" 2>/dev/null | head -4); do
+              jstack "$pid" > "jstack/w${pid}-$(printf %03d $i).log" 2>/dev/null || true
+            done
+            sleep 30
+          done
+          wait "$GRADLE_PID" || true
+          rc=$(cat gradle_rc.txt 2>/dev/null || echo 1)
+          tail -400 test.log | tee /dev/stderr > /dev/null || true
+          echo "JSTACK_SAMPLES=$i"
+          # الأرقام الأربعة بالاسم: عدّى · فشل · بلا XML (ضرب السقف) — من الـXML مش من اللوج
+          python3 - "$PWD" <<'PY'
+          import glob, os, sys, xml.etree.ElementTree as ET
+          root = sys.argv[1]
+          ran, passed, failed, skipped = 0, 0, 0, 0
+          fails, slow = [], []
+          for f in glob.glob(os.path.join(root, "app/build/test-results/testDebugUnitTest/*.xml")):
+              try:
+                  t = ET.parse(f).getroot()
+              except Exception:
+                  continue
+              ran += 1
+              cls = t.get("name") or os.path.basename(f)
+              nf = int(t.get("failures") or 0) + int(t.get("errors") or 0)
+              if int(t.get("skipped") or 0):
+                  skipped += 1
+              if nf:
+                  failed += 1
+                  first = ""
+                  for tc in t.iter("testcase"):
+                      for bad in list(tc.iter("failure")) + list(tc.iter("error")):
+                          first = (bad.get("message") or bad.text or "")[:160].replace("\n", " ")
+                          break
+                      if first:
+                          break
+                  fails.append("%s :: %s" % (cls, first))
+              else:
+                  passed += 1
+              tm = float(t.get("time") or 0)
+              if tm >= 60:
+                  slow.append("%s=%.0fs" % (cls, tm))
+          want = [l.strip() for l in open(os.path.join(root, "shard_classes.txt"), encoding="utf-8") if l.strip()]
+          have = set()
+          for f in glob.glob(os.path.join(root, "app/build/test-results/testDebugUnitTest/*.xml")):
+              try:
+                  have.add(ET.parse(f).getroot().get("name") or "")
+              except Exception:
+                  pass
+          noxml = [c for c in want if c not in have]
+          print("SHARD_RAN=%d SHARD_PASS=%d SHARD_FAIL=%d SHARD_NO_XML=%d SHARD_SKIPPED=%d"
+                % (ran, passed, failed, len(noxml), skipped))
+          for x in fails:
+              print("FAILED_CLASS " + x)
+          for x in noxml:
+              print("NO_XML_CLASS " + x)
+          for x in slow:
+              print("SLOW_CLASS " + x)
+          open(os.path.join(root, "shard_numbers.txt"), "w", encoding="utf-8").write(
+              "RAN=%d PASS=%d FAIL=%d NO_XML=%d SKIPPED=%d\n" % (ran, passed, failed, len(noxml), skipped))
+          PY
           XML=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
           echo "SHARD_XML=$XML"
           echo "SHARD_GRADLE_EXIT=$rc"
@@ -318,6 +387,8 @@ jobs:
             app/build/test-out/
             shard_classes.txt
             shard_xml_count.txt
+            shard_numbers.txt
+            jstack/
             test.log
             compile.log
           if-no-files-found: warn
