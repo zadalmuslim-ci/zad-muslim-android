@@ -52,7 +52,7 @@ jobs:
     # 2026-12-12 (عيب مقاس): الشرط ده كان بيسمح بـworkflow_dispatch أو workflow_run ناجح بس،
     # فأول ما ضفت تريجر `push` على ci/** الرن طلع **skipped** (48966366773) — التريجر موجود والبوابة مقفولة.
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event.workflow_run.conclusion == 'success'
-    name: "API ${{ matrix.api }} · ${{ matrix.arch }}"
+    name: "API ${{ matrix.api }} · ${{ matrix.arch }} · ${{ matrix.mode }}"
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
     strategy:
@@ -61,16 +61,23 @@ jobs:
       # Maven Central بيرد 429 Too Many Requests ويسقّط الـbuild. السقف مش خسارة —
       # إعادة تشغيل بعد ٤٢٩ أكبر خسارة.
       max-parallel: 2
+      # 2026-12-13 (قرار main بعد رن 49050454236): المصفوفة بتتقسم على نوعين، مش تتشال:
+      #   mode: measure — جوب بيقيس فعلاً على المحاكي (x86_64 على Linux بـKVM).
+      #   mode: build   — جوب بيبني بس وبيقف. الحكم عليه `BUILD_OK`، ومش بيدّعي إنه شغّل حاجة.
+      # السبب: `API 33 · arm64-v8a` على macos-15 سقط بـ`HVF error: HV_UNSUPPORTED` وبعدها
+      # ١٢٠ مرة `adb: device 'emulator-5554' not found` — الـrunner ماعندهوش virtualization
+      # للـAVD ده، فالجوب ده **مستحيل يقيس** مهما اتصلّح في التطبيق. البناء عليه نجح وطلع
+      # APK ٢٥٩٬٢٥٧٬٤٩٦ بايت، وده دليل قيمته حقيقية — فبنسيب البناء ونشيل الادّعاء.
       matrix:
         include:
-          - { api: 33, arch: x86_64,    os: ubuntu-latest }
-          - { api: 34, arch: x86_64,    os: ubuntu-latest }
-          - { api: 35, arch: x86_64,    os: ubuntu-latest }
-          - { api: 36, arch: x86_64,    os: ubuntu-latest }
+          - { api: 33, arch: x86_64,    os: ubuntu-latest, mode: measure }
+          - { api: 34, arch: x86_64,    os: ubuntu-latest, mode: measure }
+          - { api: 35, arch: x86_64,    os: ubuntu-latest, mode: measure }
+          - { api: 36, arch: x86_64,    os: ubuntu-latest, mode: measure }
           # arm64 على مضيف x86 بيبقى محاكاة برمجية (ساعات ساعات). على macOS arm يبقى أصلي.
           # macos-14 اتقفل نهائيًا من GitHub في 2026-11-02، فالـjob كان بيفضل بلا runner
           # ويتلغي بصفر خطوات (runner_name=null). البديل الحالي arm64 هو macos-15.
-          - { api: 33, arch: arm64-v8a, os: macos-15 }
+          - { api: 33, arch: arm64-v8a, os: macos-15,      mode: build }
     env:
       APP_ID: com.zadmuslim.app2
       API_LEVEL: ${{ matrix.api }}
@@ -202,14 +209,36 @@ jobs:
           cp "$TAPK" out/zad-ciTest-test.apk
           ls -l out/
 
+      # 2026-12-13: قدرة البيئة بتتقاس **قبل** أي تشغيل. لو الـrunner مش قادر يشغّل محاكي،
+      # الجوب بيكتب `N/A: السبب` وبينتهي بلا أحمر وبلا نجاح — لأن الاتنين كدب في حالة زي دي.
+      - name: Can this runner boot an emulator?
+        if: matrix.mode == 'measure'
+        run: |
+          set -uo pipefail
+          why=""
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            [ -e /dev/kvm ] || why="no /dev/kvm — الـrunner مش بيسلّم KVM"
+          elif [ "$RUNNER_OS" = "macOS" ]; then
+            hv="$(sysctl -n kern.hv_support 2>/dev/null || echo 0)"
+            [ "$hv" = "1" ] || why="HVF_UNSUPPORTED — الـrunner مش بيدعم virtualization (kern.hv_support=$hv)"
+          fi
+          if [ -n "$why" ]; then
+            printf 'N/A: %s\n' "$why" > emu_env.txt
+            echo "::warning::EMULATOR_ENV_N/A — $why"
+          else
+            echo OK > emu_env.txt
+          fi
+          cat emu_env.txt
+
       - name: Enable KVM
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && matrix.mode == 'measure'
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
       - name: Write the on-device script
+        if: matrix.mode == 'measure'
         # الـaction بيشغّل كل سطر من الـscript في sh -c لوحده، فالمتغيرات والدوال مش بتعيش من سطر لسطر.
         # الحل: كل المنطق في ملف واحد بيتشغّل في شل واحد.
         run: |
@@ -385,6 +414,7 @@ jobs:
           chmod +x matrix.sh
 
       - name: Run on the emulator
+        if: matrix.mode == 'measure'
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -397,7 +427,7 @@ jobs:
             bash matrix.sh
 
       - name: Collect the row
-        if: always()
+        if: always() && matrix.mode == 'measure'
         run: |
           echo "=== row ==="; cat row.tsv 2>/dev/null || echo "NO_ROW (الـjob فشل قبل القياس — السبب في الخطوة اللي فشلت)"
           echo "=== nav ==="; cat nav.tsv 2>/dev/null || true
@@ -425,12 +455,41 @@ jobs:
       # والجوب طلع **أخضر** — خطوة الـemulator ما بترجّعش كود الخروج للـjob. والنتيجة إن تطبيق
       # بيسقط وهو بيفتح عدّى على إنه نجاح. البوابة بقت خطوة مستقلة بتقرا الملفات بنفسها:
       # fatal_exception=YES · fail>0 · أي NOT_FOUND في nav.tsv · row.tsv غايب ⇒ الجوب يحمر.
+      # 2026-12-13: الجوب بقى له ٣ أحكام منفصلة ومش بتخلط:
+      #   BUILD_OK — جوب بناء بس، والـAPK اتبنى. مفيش ادّعاء تشغيل.
+      #   MATRIX_NA — البيئة نفسها مش قادرة تشغّل محاكي (KVM/HVF). بسبب مكتوب في emu_env.txt.
+      #   MATRIX_GREEN / MATRIX_RED — قياس حقيقي على الجهاز.
       - name: Assert the matrix is honest (green must mean the app ran)
         if: always()
+        env:
+          MODE: ${{ matrix.mode }}
         run: |
           set -uo pipefail
           python3 - <<'PY'
           import os, sys
+
+          def err(m):
+              print("::error::" + m)
+
+          # ١) جوب بناء بس: الحكم الوحيد إن الـAPK موجود. مفيش قياس فمفيش ادّعاء.
+          if os.environ.get("MODE", "measure") != "measure":
+              apks = sorted(f for f in os.listdir("out") if f.endswith(".apk")) if os.path.isdir("out") else []
+              if not apks:
+                  err("BUILD_RED — الجوب بناء بس ومفيش APK في out/")
+                  print("MATRIX_RED BUILD_RED — الجوب بناء بس ومفيش APK في out/")
+                  sys.exit(1)
+              a = os.path.join("out", apks[0])
+              print("BUILD_OK — الـAPK اتبنى: %s · %d بايت" % (apks[0], os.path.getsize(a)))
+              sys.exit(0)
+
+          # ٢) البيئة مش قادرة تشغّل محاكي: N/A بسبب مكتوب، مش نجاح ومش فشل.
+          if os.path.isfile("emu_env.txt"):
+              first = open("emu_env.txt", encoding="utf-8").read().strip()
+              if first.startswith("N/A:"):
+                  print("::notice::" + first)
+                  print("MATRIX_NA " + first)
+                  sys.exit(0)
+
           bad = []
           if not (os.path.isfile("row.tsv") and os.path.getsize("row.tsv") > 0):
               bad.append("row.tsv مش موجود — مفيش قياس، وده أحمر مش N/A")
