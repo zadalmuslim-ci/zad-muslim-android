@@ -93,6 +93,48 @@ def check(root):
     return not problems, problems, measured
 
 
+
+def remote_claims(root):
+    """{id: {(owner, purpose): [refs]}} across every local and remote branch that carries the register.
+
+    A claim written on one branch is invisible to another branch's tree, so two agents can take the
+    same number and both trees stay clean (G219/G220 did exactly that on 2026-12-13). Union the
+    register over the refs and the collision shows up before the merge, not after.
+    """
+    import subprocess
+    def git(*a):
+        return subprocess.run(['git', '-C', root] + list(a), capture_output=True, text=True)
+    refs = []
+    for pat in ('refs/heads', 'refs/remotes'):
+        r = git('for-each-ref', '--format=%(refname:short)', pat)
+        refs += [x for x in r.stdout.split() if x and not x.endswith('/HEAD')]
+    out = {}
+    for ref in refs:
+        r = git('show', '%s:%s' % (ref, CLAIMS))
+        if r.returncode != 0:
+            continue
+        for line in r.stdout.splitlines():
+            line = line.strip()
+            if not line or line.startswith('#'):
+                continue
+            parts = line.split('\t')
+            if len(parts) != 4:
+                continue
+            out.setdefault(parts[0], {}).setdefault((parts[1], parts[2]), []).append(ref)
+    return out, refs
+
+
+def check_remote(root):
+    """(ok, problems, measured) for the cross-branch view."""
+    problems = []
+    table, refs = remote_claims(root)
+    for gid, owners in sorted(table.items()):
+        if len(owners) > 1:
+            problems.append('CLAIM_CROSS_BRANCH %s: %s' % (
+                gid, ' | '.join('%s/%s on %s' % (o, p, ','.join(sorted(set(r))[:3]))
+                                for (o, p), r in sorted(owners.items()))))
+    return not problems, problems, {'ids': len(table), 'refs': len(refs)}
+
 def _seed(root, ids):
     with open(os.path.join(root, CLAIMS), 'w', encoding='utf-8') as f:
         f.write('# id\towner\tpurpose\tdate — write a row before using a number\n')
@@ -165,6 +207,11 @@ def main(argv):
         root = argv[argv.index('--tree') + 1]
     ok, problems, m = check(root)
     print('CLAIMED=%d REGISTERED=%d' % (m['claims'], m['registered']))
+    if '--remote' in argv:
+        rok, rproblems, rm = check_remote(root)
+        print('CROSS_BRANCH_IDS=%d REFS=%d' % (rm['ids'], rm['refs']))
+        problems += rproblems
+        ok = ok and rok
     for x in problems:
         print('::error::' + x)
     print('PASS' if ok else 'FAIL')
