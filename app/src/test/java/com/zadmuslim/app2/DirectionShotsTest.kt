@@ -98,6 +98,9 @@ class DirectionShotsTest {
         // 2026-12-13: `captureToImage` بيمرّ على `WindowCapture.forceRedraw` اللي فيه سقف ٢٠٠٠ مللي جوّه
         // مكتبة Compose نفسها (WindowCapture.android.kt:178) — مش سقفنا ومش متمرّر ومش بيتقاس.
         // Roborazzi بيصوّر من غير المسار ده، فالسقف مش موجود أصلًا.
+        // 2026-12-13: من غير مفتاح التسجيل `captureRoboImage` مش بيكتب الملف أصلًا (no-op)،
+        // والتست بيعدّي وهو مش مصوّر حاجة — نفس العيب اللي G48 بيقيسه.
+        System.setProperty("roborazzi.test.record", "true")
         root.captureRoboImage(out)
         val img = android.graphics.BitmapFactory.decodeFile(out.absolutePath)
             ?: throw AssertionError("الصورة $name ما اتقرتش بعد الكتابة")
