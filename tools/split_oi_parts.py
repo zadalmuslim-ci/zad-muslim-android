@@ -4,7 +4,7 @@
 نسبة كل جزء = نسبة أقسامه الأصلية (أكبر باقٍ)، وكل جزء بياخد قسم واحد على الأقل.
   python3 split_oi_parts.py --source X.mARkdown --key majmuc --parts 35 --outdir /tmp/out
 """
-import argparse, hashlib, json, lzma, os, sys
+import argparse, hashlib, json, lzma, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_oi_part as B
 FILTERS = B.FILTERS
@@ -38,9 +38,22 @@ def main():
     ap.add_argument('--outdir', required=True)
     a = ap.parse_args()
     text = open(a.source, encoding='utf-8', errors='replace').read()
-    secs = B.parse(text)
+    # 2026-12-13: نفس قواعد الباني (`build_oi_part.py`) بالحرف — التقسيم كان بيقرا المصدر بقاعدة
+    # واحدة بس (عناوين `#+ |`)، فمصدر بلا العناوين دي كان بيرجع قسم واحد ويرفض التقسيم
+    # («أقسام 1 أقل من أجزاء 15» — قِيس على لسان العرب). وزي الباني: الترويسة الببليوغرافية
+    # بتتشال مرة واحدة قبل التقسيم، وماركرات AUTO/EDITOR/CHECK بتتشال من أول العنوان بس.
+    n_head = sum(1 for l in text.split('\n') if re.match(r'^#+\s*\|', l))
+    secs = B.parse(text, fallback=(n_head == 0))
     if not secs:
         raise SystemExit('REFUSED — صفر أقسام')
+    secs, _bib = B.strip_bib_header(secs)
+    fixed = []
+    for t, b in secs:
+        t = t or ''
+        if B.TITLE_MARK.match(t):
+            t = B.TITLE_MARK.sub('', t, count=1).strip()
+        fixed.append((t, b))
+    secs = fixed
     if a.parts == 1:
         orig = [1]
     else:
