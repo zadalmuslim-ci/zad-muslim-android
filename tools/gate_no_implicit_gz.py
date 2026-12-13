@@ -64,9 +64,13 @@ def load_exceptions(root):
 
 
 def find_offenders(root):
-    """يرجّع [(asset_name, code_file, line_no)] لكل أصل .gz بيقراه الكود بنفس الاسم بـGZIPInputStream."""
+    """يرجّع ([(asset_name, code_file, line_no)], assets_dir_exists, gz_asset_count).
+
+    صفر مدخلات مش نجاح: لو مجلد الأصول مش موجود، القياس كله = MISSING مش PASS.
+    """
     assets = set()
     adir = os.path.join(root, "app", "src", "main", "assets")
+    adir_exists = os.path.isdir(adir)
     for dirpath, dirnames, filenames in os.walk(adir):
         for fn in filenames:
             if fn.endswith(".gz"):
@@ -97,15 +101,23 @@ def find_offenders(root):
                         ln = i
                         break
                 offenders.append((asset, os.path.relpath(path, root), ln))
-    return sorted(set(offenders))
+    return sorted(set(offenders)), adir_exists, len(assets)
 
 
 def report(root, exc, quiet=False):
-    offenders = find_offenders(root)
+    offenders, adir_exists, gz_count = find_offenders(root)
     bad = [o for o in offenders if o[0] not in exc]
+    if not adir_exists:
+        if not quiet:
+            print("G196 MISSING: مجلد app/src/main/assets مش موجود تحت %s — صفر مدخلات ≠ نجاح" % root)
+        return False, 0, 0
+    if gz_count == 0:
+        if not quiet:
+            print("G196 MISSING: صفر أصل *.gz متتبَّع تحت app/src/main/assets — مش مقيس، مش ناجح")
+        return False, 0, 0
     if not quiet:
-        print("G196 مقيس: أصول .gz مقروءة بـGZIPInputStream = %d · مستثناة = %d · مخالفة = %d"
-              % (len(offenders), len(offenders) - len(bad), len(bad)))
+        print("G196 مقيس: أصول .gz = %d · مقروءة بـGZIPInputStream = %d · مستثناة = %d · مخالفة = %d"
+              % (gz_count, len(offenders), len(offenders) - len(bad), len(bad)))
         for asset, path, ln in bad:
             print("FAIL  %s  ←  %s:%d  (GZIPInputStream على نفس الاسم)" % (asset, path, ln))
             print("      الحل: سمّي الأصل في الشجرة %s.gz (AGP بيفك طبقة واحدة) أو سجّله في %s بسبب"
@@ -149,9 +161,22 @@ def selftest():
 
     # ٤) أصل .gz والكود بيقراه خام (مفيش GZIPInputStream) ⇒ PASS
     with tempfile.TemporaryDirectory() as r:
-        build(r, "raw.gz.bin", 'const val ASSET = "raw.gz.bin"\nfun f() { java.io.File(ASSET).readBytes() }\n')
+        build(r, "raw.gz", 'const val ASSET = "raw.gz"\nfun f() { java.io.File(ASSET).readBytes() }\n')
         ok, total, bad = report(r, {}, quiet=True)
-        cases.append(("أصل بدون GZIPInputStream ⇒ PASS", ok is True and total == 0))
+        cases.append(("أصل *.gz مقروء خام (مفيش GZIPInputStream) ⇒ PASS", ok is True and total == 0))
+
+    # ٥) شجرة بلا مجلد أصول ⇒ MISSING مش PASS (صفر مدخلات ≠ نجاح)
+    with tempfile.TemporaryDirectory() as r:
+        os.makedirs(os.path.join(r, "tools"), exist_ok=True)
+        ok, total, bad = report(r, {}, quiet=True)
+        cases.append(("مجلد أصول مش موجود ⇒ MISSING (FAIL) مش PASS", ok is False))
+
+    # ٦) مجلد أصول موجود بس صفر *.gz ⇒ MISSING مش PASS
+    with tempfile.TemporaryDirectory() as r:
+        os.makedirs(os.path.join(r, "app", "src", "main", "assets"), exist_ok=True)
+        open(os.path.join(r, "app", "src", "main", "assets", "plain.txt"), "w").write("x")
+        ok, total, bad = report(r, {}, quiet=True)
+        cases.append(("صفر أصل *.gz ⇒ MISSING (FAIL) مش PASS", ok is False))
 
     failed = 0
     for name, passed in cases:
