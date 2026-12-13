@@ -12,12 +12,54 @@
 الأساس: `tools/SOURCE_RATIOS_BASELINE.tsv` · القياس: `tools/content_pipeline/measure_source_ratios.py`
 `--selftest` بيزرع حالة نازلة ويتأكد إن البوابة بتحمرّ (كاناري).
 """
-import argparse, csv, json, os, sys
+import argparse, csv, json, lzma, os, re, sys
 
 TOL = 0.005          # سماحية تقريب القياس، مش تصريح بالنزول
 FLOOR = 0.995         # عتبة الكتاب الجديد
 HEADER = ['book', 'source', 'volFiles', 'shippedLetters', 'sourceLetters', 'ratio']
 IDENT = 0.0015       # أقصى فرق مسموح بين العمود ٦ و ٣÷٤ — أكبر منه = الصف مش مقيس، مش PASS
+
+# إعادة حساب حروف المشحون من الشجرة نفسها — عشان صف قديم ما يعدّيش.
+_HEAD = re.compile(r'^(.*?DB\.oi(Idx)?\["[^"]+"\]=)', re.S)
+_CODE = re.compile(r'#META#[^\n]*|######OpenITI#|@[A-Z]{2,8}\d+|ms\d+|PageV\d+P\d+|\[\s*ص\s*:\s*\d+\s*\]|ص\s*:\s*\d+|\[\d+\]')
+_AR = re.compile(r'[\u0621-\u064A\u0671-\u06D3]')
+
+def _letters(s):
+    return len(_AR.findall(_CODE.sub(' ', s)))
+
+def _norm(s):
+    return re.sub(r'\s+', '', _CODE.sub(' ', s))
+
+def recompute_shipped(root, keys):
+    D = os.path.join(root, 'app/src/main/assets/vol/data/oi_lz')
+    books = json.load(open(os.path.join(root, 'app/src/main/assets/oi_books.json'), encoding='utf-8'))['books']
+    byk = {b.get('key'): b for b in books}
+    files = os.listdir(D)
+    out = {}
+    for k in keys:
+        dead = set((byk.get(k) or {}).get('supersededVolumes') or [])
+        tot = 0
+        for f in sorted(files):
+            if not f.endswith('.lzma') or '_idx' in f or not f.startswith(k):
+                continue
+            base = f[len(k):-5]
+            if base and not base.isdigit():
+                continue
+            if f[:-5] in dead:
+                continue
+            raw = lzma.open(os.path.join(D, f), 'rt', encoding='utf-8').read()
+            mm = _HEAD.match(raw)
+            d, _ = json.JSONDecoder().raw_decode(raw[mm.end():])
+            body = _norm('\n'.join((x[1] or '') for x in d))
+            for x in d:
+                tt, bd = x[0] or '', x[1] or ''
+                tot += _letters(bd)
+                nt = _norm(tt)
+                if not (len(nt) > 12 and nt in body):
+                    tot += _letters(tt)
+        if tot:
+            out[k] = tot
+    return out
 
 def read_tsv(p):
     with open(p, encoding='utf-8') as f:
@@ -73,6 +115,16 @@ def main():
             print(f'FAIL: مش لاقي {p}')
             return 1
     base, cur = read_tsv(bp), read_tsv(cp)
+    # صف مش مطابق للملفات اللي في نفس الكوميت = رقم مش مقيس على الشجرة دي
+    try:
+        shipped = recompute_shipped(root, list(cur))
+    except Exception as e:
+        shipped = {}
+        print(f'FAIL: مش قادر أعيد حساب المشحون من الشجرة: {e}')
+    stale = [f'صف قديم (مش مطابق للشجرة): {k} الجدول {row[3]} ≠ المقيس {shipped[k]}'
+             for k, row in cur.items() if k in shipped and int(row[3]) != shipped[k]]
+    undocumented = [f'غير موثّق (basis فاضي): {k}' for k, row in cur.items()
+                    if not (row[7] if len(row) > 7 else '').strip()]
     books = json.load(open(os.path.join(root, 'app/src/main/assets/oi_books.json'), encoding='utf-8'))['books']
     keys = [b.get('key') for b in books if b.get('key')]
     fails, news, uncovered, excused = compare(base, cur, keys)
@@ -82,6 +134,11 @@ def main():
         print('NEW ', n)
     for f in fails:
         print('FAIL', f)
+    for s in stale:
+        print('FAIL', s)
+    for u in undocumented:
+        print('FAIL', u)
+    fails = fails + stale + undocumented
     print(f'مقيس: {len(cur)} · أساس: {len(base)} · كتالوج: {len(keys)} · بلا مصدر محلي: {len(uncovered)}')
     if uncovered:
         print('بلا مصدر محلي (مش PASS — مش مقيس):', ' · '.join(uncovered))
