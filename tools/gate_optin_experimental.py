@@ -1,68 +1,165 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""G188 — نداء لـAPI تجريبي في Compose من غير `@OptIn` = FAIL قبل الكومبايل.
+"""G187: أي نداء لـAPI تجريبي في Compose لازم يكون جوّه `@OptIn` — قبل الكومبايل، بلا SDK.
 
-ليه: 2026-12-13 `DailyHadithCard.kt:95` نادى `semantics { invisibleToUser() }` من غير `@OptIn`،
-والـ`ciTest` بياخد الـAPI التجريبي **خطأ مش تحذير** ⇒ `:app:compileCiTestKotlin` فشل بعد ٤ دقايق
-من الرن (smoke run 509fa30e). البوابة دي بتلقطها في ثانية على أي ماكينة، من غير Gradle ولا Android SDK.
+العيب اللي البوابة اتولدت عشانه (2026-12-13): `invisibleToUser()` بقت `@ExperimentalComposeUiApi`،
+والـ`ciTest` variant بياخد تحذير الـopt-in **كخطأ**، فـ`:app:compileCiTestKotlin` كسر والكومبايل
+العادي عدّى. اللي مش بيتقاس على الـvariant الصح بيسقط في الـCI.
 
-القاعدة: كل نداء لاسم من `EXPERIMENTAL` لازم يكون:
-  · جوه تعريف عليه `@OptIn(...)` (السطر اللي قبله أو قبل اللي قبله)، أو
-  · ملف فيه `@file:OptIn(...)`.
+القاعدة: نداء لـAPI معلّم `@Experimental*` لازم يكون داخل `@OptIn(<الماركر>::class)` — على الدالة
+أو الكلاس اللي حاويه، أو `@file:OptIn(...)` في أول الملف. البوابة بتمسك الدالة بالمعرّف والقوس
+المقابل، مش بالسطر اللي فوق النداء (سطر واحد فوق مش دليل تغطية).
 
-    python3 tools/gate_optin_experimental.py <tree>
+النطاق: `app/src/main` بس. بايثون قياسي، صفر Gradle وصفر Android SDK.
+الاستخدام: python3 tools/gate_optin_experimental.py <tree> | --selftest
+الخروج: 0 PASS · 1 FAIL · 2 N/A
 """
+import glob
 import os
 import re
 import sys
+import tempfile
 
-SRC = "app/src/main/java"
-# أسماء معروفة إنها @ExperimentalComposeUiApi (أو تجريبية) في Compose اللي بنستخدمه.
-# الإضافة هنا سطر واحد لما نلاقي واحدة جديدة — والبوابة بتشرح السبب في رسالتها.
+# خريطة: نداء/استخدام → الماركر اللي لازم يغطّيه. القايمة مقصورة على APIs مقيسة الاستخدام في الشجرة
+# (زيادة صف مش مقيس بتخلق إحمرار كاذب، فكل صف هنا له سبب).
 EXPERIMENTAL = {
     "invisibleToUser": "ExperimentalComposeUiApi",
-    "testTagsAsResourceId": "ExperimentalComposeUiApi",
+    "isTraversalGroup": "ExperimentalComposeUiApi",
+    "FlowRow": "ExperimentalLayoutApi",
+    "FlowColumn": "ExperimentalLayoutApi",
+    "combinedClickable": "ExperimentalFoundationApi",
 }
 
 
-def _files(root):
+def strip_noise(src):
+    """بيشيل التعليقات والنصوص ويسيب نفس عدد السطور (عشان أرقام السطور تفضل صح)."""
     out = []
-    for dp, _dn, fns in os.walk(os.path.join(root, SRC)):
-        for fn in fns:
-            if fn.endswith(".kt"):
-                out.append(os.path.join(dp, fn))
-    return sorted(out)
+    i, n = 0, len(src)
+    while i < n:
+        c = src[i]
+        if src.startswith("//", i):
+            j = src.find("\n", i)
+            j = n if j < 0 else j
+            out.append(" " * (j - i)); i = j; continue
+        if src.startswith("/*", i):
+            j = src.find("*/", i + 2)
+            j = n if j < 0 else j + 2
+            out.append("".join(ch if ch == "\n" else " " for ch in src[i:j])); i = j; continue
+        if src.startswith('"""', i):
+            j = src.find('"""', i + 3)
+            j = n if j < 0 else j + 3
+            out.append("".join(ch if ch == "\n" else " " for ch in src[i:j])); i = j; continue
+        if c == '"' or c == "'":
+            q = c; j = i + 1
+            while j < n:
+                if src[j] == "\\": j += 2; continue
+                if src[j] == q or src[j] == "\n": break
+                j += 1
+            out.append("".join(ch if ch == "\n" else " " for ch in src[i:j + 1])); i = j + 1; continue
+        out.append(c); i += 1
+    return "".join(out)
 
 
-def G188(root):
-    files = _files(root)
-    if not files:
-        return None, "مفيش مصادر Kotlin تحت %s — مش مقيس (N/A مش PASS)" % SRC
-    bad = []
+def brace_end(text, start):
+    """فهرس القوس المقابل لأول '{' بعد start."""
+    i = text.find("{", start)
+    if i < 0:
+        return -1
+    d = 0
+    for k in range(i, len(text)):
+        if text[k] == "{": d += 1
+        elif text[k] == "}":
+            d -= 1
+            if d == 0: return k
+    return len(text)
+
+
+def optin_ranges(code):
+    """[(من, إلى, الماركر)] لكل `@OptIn(...)` والكتلة اللي بيغطيها."""
+    out = []
+    for m in re.finditer(r"@OptIn\(([^)]*)\)", code):
+        body = m.group(1)
+        mk = re.findall(r"(\w+?)::class", body)
+        if not mk:
+            continue
+        end = brace_end(code, m.end())
+        out.append((m.start(), end, set(mk)))
+    return out
+
+
+def file_optins(code):
+    mk = set()
+    for m in re.finditer(r"@file:\s*OptIn\(([^)]*)\)", code):
+        mk |= set(re.findall(r"(\w+?)::class", m.group(1)))
+    return mk
+
+
+def scan_tree(root):
+    scope = os.path.join(root, "app", "src", "main")
+    files = sorted(glob.glob(os.path.join(scope, "**", "*.kt"), recursive=True))
+    hits = []
     for p in files:
-        try:
-            lines = open(p, encoding="utf-8", errors="replace").read().splitlines()
-        except OSError:
-            continue
-        file_optin = any(l.strip().startswith("@file:OptIn") for l in lines[:10])
-        if file_optin:
-            continue
-        for i, line in enumerate(lines):
-            if line.strip().startswith("//") or line.strip().startswith("*"):
-                continue
-            for sym, marker in EXPERIMENTAL.items():
-                if not re.search(r"\b" + re.escape(sym) + r"\s*\(", line):
+        raw = open(p, encoding="utf-8", errors="replace").read()
+        code = strip_noise(raw)
+        fr = file_optins(code)
+        ranges = optin_ranges(code)
+        rel = os.path.relpath(p, root).replace(os.sep, "/")
+        for api, marker in EXPERIMENTAL.items():
+            for m in re.finditer(r"(?<![\w.])" + re.escape(api) + r"\s*[({]", code):
+                pos = m.start()
+                if marker in fr:
                     continue
-                # @OptIn في الـ٦ سطور اللي فوق النداء (تعريف + تعليقات) = مقبول
-                window = "\n".join(lines[max(0, i - 6):i])
-                if "@OptIn(" in window or "@OptIn(" in line:
+                if any(a <= pos <= b and marker in mk for a, b, mk in ranges):
                     continue
-                bad.append("%s:%d %s (محتاج @OptIn(%s::class))" % (
-                    os.path.relpath(p, root), i + 1, sym, marker))
-    if bad:
-        return False, "نداء تجريبي بلا @OptIn: " + " · ".join(bad[:5])
-    return True, "صفر نداء تجريبي بلا @OptIn · ملفات=%d · أسماء=%d" % (len(files), len(EXPERIMENTAL))
+                line = code.count("\n", 0, pos) + 1
+                hits.append((rel, line, api, marker))
+    return files, hits
+
+
+def gate(root):
+    files, hits = scan_tree(root)
+    if not files:
+        return None, "غير مقيسة: مفيش ملفات كوتلن في app/src/main"
+    if hits:
+        first = " · ".join("%s:%d %s (%s)" % (f, l, a, mk) for f, l, a, mk in hits[:8])
+        return False, "G187 نداء تجريبي بلا @OptIn: %d — أولها: %s" % (len(hits), first)
+    return True, "G187 صفر نداء تجريبي بلا @OptIn (ملفات مقيسة=%d · APIs مراقبة=%d)" % (len(files), len(EXPERIMENTAL))
+
+
+def selftest():
+    ok = True
+    with tempfile.TemporaryDirectory() as d:
+        scope = os.path.join(d, "app", "src", "main", "java", "p")
+        os.makedirs(scope)
+        # ١) جوّه @OptIn — لازم تعدّي
+        open(os.path.join(scope, "Inside.kt"), "w", encoding="utf-8").write(
+            "package p\nimport androidx.compose.ui.semantics.invisibleToUser\n"
+            "@OptIn(ExperimentalComposeUiApi::class)\nfun A() {\n  Box(Modifier.semantics { invisibleToUser() })\n}\n")
+        # ٢) بره @OptIn — لازم تتحمر
+        open(os.path.join(scope, "Outside.kt"), "w", encoding="utf-8").write(
+            "package p\nfun B() {\n  Box(Modifier.semantics { invisibleToUser() })\n}\n")
+        # ٣) جوّه تعليق ونص — مش نداء
+        open(os.path.join(scope, "Comment.kt"), "w", encoding="utf-8").write(
+            "package p\n// invisibleToUser() في تعليق\nval s = \"invisibleToUser()\"\n")
+        good, msg = gate(d)
+        if good:
+            print("!! الكاناري ما اتمسكش: %s" % msg); ok = False
+        else:
+            print("CAUGHT %s" % msg)
+        # شيل الملف الغلط ⇒ لازم تعدّي
+        os.remove(os.path.join(scope, "Outside.kt"))
+        good2, msg2 = gate(d)
+        if not good2:
+            print("!! نظيفة وفشلت: %s" % msg2); ok = False
+        else:
+            print("PASS %s" % msg2)
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":
-    print(G188(sys.argv[1] if len(sys.argv) > 1 else "."))
+    a = sys.argv[1:]
+    if a and a[0] == "--selftest":
+        sys.exit(selftest())
+    if not a:
+        print(__doc__); sys.exit(2)
+    v, msg = gate(a[0])
+    print(msg)
+    sys.exit(2 if v is None else (0 if v else 1))

@@ -8802,6 +8802,25 @@ CANARY["G186"] = ("__files__", [
 ])
 
 
+# ---------------------------------------------------------------- G187: @OptIn للـAPIs التجريبية
+# 2026-12-13: `invisibleToUser()` بقت @ExperimentalComposeUiApi، والـciTest بيكومبايلها كخطأ —
+# فالبوابة دي بتقيسها قبل الكومبايل، بلا Gradle وبلا SDK.
+def _g187(root):
+    import importlib.util
+    here = os.path.dirname(os.path.abspath(__file__))
+    p = os.path.join(here, 'gate_optin_experimental.py')
+    spec = importlib.util.spec_from_file_location('g187_optin_experimental', p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.gate(root)
+
+GATES.append(("G187", "نداء API تجريبي في Compose لازم يكون جوّه @OptIn (نطاق app/src/main · صفر Gradle)", _g187))
+# كاناري G187: نداء `invisibleToUser()` بره @OptIn ⇒ لازم تحمرّ بالملف والسطر.
+CANARY["G187"] = ("__files__", [
+    ("app/src/main/java/com/zadmuslim/app2/ZzCanaryOptIn.kt",
+     'package com.zadmuslim.app2\n\nfun zzCanaryOptIn() {\n    Box(Modifier.semantics { invisibleToUser() })\n}\n'),
+])
+
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):
