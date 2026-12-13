@@ -371,6 +371,28 @@ def dispatch(cfg, rows, cycle_no, now):
             events.append((mine[0]["id"], "DISPATCH", o,
                            "severity=%s" % mine[0].get("severity")))
 
+    # 2026-12-13 (main): البنود الجاهزة المستقلة كانت بتتعدّ وتتعرض وتتصعّد **ومش بتتوزّع**.
+    # ١٠ جاهزين + ٢٦ مالك خامل = صفر شغل. التوزيع هنا: أي بند جاهز مش متسلَّم ⇒ مالك خامل،
+    # والبند ياخد المالك الجديد ده (مش يتسيب على مالك مشغول).
+    ready_left = [r for r in rows if r["status"] == "OPEN"
+                  and (r.get("claimed") or "") != str(cycle_no) and deps_ready(r, by_id)]
+    ready_left.sort(key=lambda r: (SEV_ORDER.get(r.get("severity") or "P2", 2),
+                                   r.get("deadline") or "9999"))
+    idle_now = [o for o in owners if not active(o)]
+    reassigned_ready = 0
+    for o in idle_now:
+        if not ready_left:
+            break
+        if active(o):
+            continue
+        r = ready_left.pop(0)
+        old_owner = r["owner"]
+        r["owner"] = o
+        r["claimed"] = str(cycle_no)
+        reassigned_ready += 1
+        assigned += 1
+        events.append((r["id"], "DISPATCH_READY", o, "from=%s severity=%s" % (old_owner, r.get("severity"))))
+
     interval = int(cfg.get("cycle_interval_minutes", 15))
     idle = [o for o in owners if not active(o)]
     waste = []
@@ -389,7 +411,8 @@ def dispatch(cfg, rows, cycle_no, now):
         else:
             reason = "no_ready_item"
         waste.append((o, interval, reason))
-    return {"assigned": assigned, "idle_owners": idle, "blocked": [r["id"] for r in blocked],
+    return {"assigned": assigned, "reassigned_ready": reassigned_ready, "ready_left": len(ready_left),
+            "idle_owners": idle, "blocked": [r["id"] for r in blocked],
             "waste": waste, "wasted_minutes": interval * len(idle),
             "events": events,
             "active_owners": [o for o in owners if active(o)]}
@@ -404,6 +427,21 @@ def cycle(cfg, tree, now=None, verbose=True):
     dups = sorted({d for led in ledgers for d in led.dup_ids()})
 
     events = []          # (id, event, owner, detail)
+    # 2026-12-13 (main): الحالة بحروف مختلفة (`closed` مقابل `CLOSED`) كانت بتخلي ٧ بنود مقفولة
+    # **غير مرئية** للآلة: مش مقفولة في نظرها ومش مفتوحة ⇒ لا تتوزّع ولا تتراجع. والتطبيع الأول.
+    for row in all_rows:
+        row["status"] = (row.get("status") or "").strip().upper()
+    # 2026-12-13 (main): المهلة إلزامية. بند بلا مهلة = بند غير صالح = FAIL، لأن P02 («تعدي المهلة
+    # = نزع ملكية») مستحيلة عليه. ١٨ بند (٧ FAIL + ١١ HOLD) كانوا بلا مهلة ⇒ ٢٠٪ من السجل بلا ساعة.
+    _nodl = [r for r in all_rows
+             if r["status"] not in ("CLOSED", "REASSIGNED", "SUPERSEDED") and not (r.get("deadline") or "").strip()]
+    for r in _nodl:
+        r["status"] = "FAIL"
+        r["evidence"] = ("بلا مهلة — بند غير صالح (P02 مش قابلة للتنفيذ عليه). "
+                         "أول تعديل: اكتب deadline ثم ارجعه OPEN.")
+    if _nodl:
+        events.append(("-", "INVALID_NO_DEADLINE", "", ",".join(r["id"] for r in _nodl[:20])))
+
     counts = {k: 0 for k in ("open", "closed", "fail", "na", "hold", "decision",
                              "overdue", "reassigned", "rollback", "blocked_owners",
                              "no_probe", "superseded", "blocked", "escalated",
@@ -521,6 +559,24 @@ def cycle(cfg, tree, now=None, verbose=True):
         f.write(iso(now))
 
     # ٤ب) توزيع الشغل: صفر وكيل خامل، واللي خلص بياخد اللي بعده في نفس الدورة
+    # 2026-12-13 (main): «مقفول» ادعاء مرة واحدة ومش بيتفتّش. كل دورة تعيد التحقق من ١٠ مقفولين
+    # (الأقدم إغلاقًا الأول). دليل مش موجود = البند يرجع OPEN — الإقفال مش بيبقى نهائي بلا دليل حي.
+    _closed = [r for r in all_rows if r["status"] == "CLOSED"]
+    _closed.sort(key=lambda r: (r.get("closed_cycle") or "9999", r["id"]))
+    _recheck = _closed[:10]
+    _reopened = []
+    for r in _recheck:
+        ev = (r.get("evidence") or "").strip()
+        ok_ev = bool(re.search(r"\d", ev)) or bool(re.search(r"\.(tsv|json|py|kt|md|log|xml|png|csv)|tools/|app/src|commit|[0-9a-f]{7,}", ev))
+        if not ok_ev:
+            r["status"] = "OPEN"
+            r["closed_cycle"] = ""
+            _reopened.append(r["id"])
+            events.append((r["id"], "REOPEN_NO_EVIDENCE", r["owner"], "evidence=%r" % ev[:60]))
+    if _recheck:
+        events.append(("-", "RECHECK_CLOSED", "", "فحص=%d رجع_مفتوح=%d" % (len(_recheck), len(_reopened))))
+
+
     disp = dispatch(cfg, all_rows, cycle_no, now)
     events.extend(disp["events"])
 
