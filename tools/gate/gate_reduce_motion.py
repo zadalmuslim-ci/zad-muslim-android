@@ -18,6 +18,11 @@
   R2  `MotionSpec.reduceMotion` موجودة وجسمها بيقرا `ANIMATOR_DURATION_SCALE`.
   R3  `Modifier.zadEnter` — مدخل حركة الدخول — جسمها بينادي `reduceMotion` (وإلا الشرط مش موصول).
   R4  فيه تست بالاسم بيثبت السلوك (`*educedMotion*` أو `*educeMotion*`) في `app/src/test`.
+  R5  **كل** موقع حركة في `app/src/main` (animateFloatAsState · animateDpAsState ·
+      animateColorAsState · AnimatedVisibility · AnimatedContent · Crossfade · Animatable)
+      بيتحسب على الدالة اللي حاويته: لو مفيش فيها أي إشارة لسياسة الحركة
+      (`reduceMotion` · `LocalReduceMotion` · `motionSpec` · `motionEnter` · `motionExit`) ⇒ FAIL.
+      ده اللي بيمنع «حركة واحدة منسية» ترجّف محمد بعد ما الباقي اتصلّح.
 
 الاستخدام:
   python3 tools/gate/gate_reduce_motion.py --tree .
@@ -33,6 +38,20 @@ import tempfile
 SRC = "app/src/main/java/com/zadmuslim/app2"
 TEST = "app/src/test/java/com/zadmuslim/app2"
 SETTING = "ANIMATOR_DURATION_SCALE"
+MOTION_APIS = [
+    ("animateFloatAsState", r"\banimateFloatAsState\s*\("),
+    ("animateDpAsState", r"\banimateDpAsState\s*\("),
+    ("animateColorAsState", r"\banimateColorAsState\s*\("),
+    ("AnimatedVisibility", r"\bAnimatedVisibility\s*\("),
+    ("AnimatedContent", r"\bAnimatedContent\s*\("),
+    ("Crossfade", r"\bCrossfade\s*\("),
+    ("Animatable", r"\bAnimatable\s*\("),
+]
+POLICY_MARKS = ("reduceMotion", "LocalReduceMotion", "motionSpec", "motionEnter", "motionExit")
+# الدوال دي **هي** السياسة نفسها (بتستقبل reduce أو بترجّعه) — مش مواقع حركة محتاجة حارس.
+POLICY_HELPERS = {"motionSpec", "motionEnter", "motionExit", "reduceMotion"}
+DECL = re.compile(r"^\s*(?:@\w+\s*)*(?:private |internal |public |override |suspend )*fun\s+"
+                  r"(?:<[^>]*>\s*)?(?:[\w.]+\.)?(\w+)\s*\(")
 SYNTHETIC_MARK = "tools/SYNTHETIC_TREE.txt"
 
 
@@ -65,6 +84,45 @@ def body_of(text, needle):
             if depth == 0:
                 return text[b:k + 1]
     return text[b:]
+
+
+def enclosing_fun(lines, idx):
+    """الدالة الحاوية للسطر `idx`: اسمها، وأول سطر، وآخر سطر (بأقواس متوازنة من أول `{` بعدها)."""
+    for i in range(idx, -1, -1):
+        m = DECL.match(lines[i])
+        if m:
+            depth = 0
+            started = False
+            end = len(lines) - 1
+            for k in range(i, len(lines)):
+                depth += lines[k].count("{") - lines[k].count("}")
+                if "{" in lines[k]:
+                    started = True
+                if started and depth <= 0:
+                    end = k
+                    break
+            return m.group(1), i, end
+    return None, 0, len(lines) - 1
+
+
+def unguarded_motion(tree):
+    """كل موقع حركة والدالة الحاوية له مالهاش أي إشارة لسياسة الحركة."""
+    src = tree / SRC
+    out = []
+    for f in sorted(src.glob("*.kt")):
+        lines = code_only(read(f)).split("\n")
+        for n, line in enumerate(lines):
+            for name, pat in MOTION_APIS:
+                if not re.search(pat, line):
+                    continue
+                fn, s0, e0 = enclosing_fun(lines, n)
+                if fn in POLICY_HELPERS:
+                    continue
+                body = "\n".join(lines[s0:e0 + 1])
+                if any(p in body for p in POLICY_MARKS):
+                    continue
+                out.append("%s:%d %s() — %s" % (f.name, n + 1, name, fn))
+    return out
 
 
 def check(tree):
@@ -106,6 +164,12 @@ def check(tree):
             bad.append("R3 Modifier.zadEnter مش موجودة")
         elif "reduceMotion" not in b:
             bad.append("R3 Modifier.zadEnter مش بتنادي reduceMotion — الحركة بتشتغل حتى لو النظام طالب تقليلها")
+
+    # R5: كل مواقع الحركة محروسة
+    loose = unguarded_motion(tree)
+    if loose:
+        bad.append("R5 " + str(len(loose)) + " موقع حركة بلا أي إشارة لسياسة الحركة: "
+                   + "; ".join(loose[:6]) + (" ..." if len(loose) > 6 else ""))
 
     # R4: تست بالاسم
     td = tree / TEST
@@ -180,10 +244,20 @@ def selftest():
             "package com.zadmuslim.app2\nclass SurahMapTest { fun x() { } }\n", encoding="utf-8")
         ok3, bad3 = verdict(tmp)
         caught_test = (ok3 is False) and any("R4" in b for b in bad3)
+        (tmp / TEST / "SurahMapTest.kt").write_text(good_test, encoding="utf-8")
 
-        ok = clean_ok and caught_entry and caught_read and caught_test
-        print("selftest: clean=%s entry=%s read=%s test=%s"
-              % (clean_ok, caught_entry, caught_read, caught_test))
+        # (٤) موقع حركة جديد في دالة مالهاش سياسة ⇒ لازم تحمر (R5)
+        good_zd_full = good_zd + (
+            '\n@Composable\nfun LooseThing() {\n'
+            '    val a by animateFloatAsState(1f)\n    Text("x")\n}\n')
+        (src / "ZadDesign.kt").write_text(good_zd_full, encoding="utf-8")
+        ok4, bad4 = verdict(tmp)
+        caught_motion = (ok4 is False) and any("R5" in b for b in bad4)
+        (src / "ZadDesign.kt").write_text(good_zd, encoding="utf-8")
+
+        ok = clean_ok and caught_entry and caught_read and caught_test and caught_motion
+        print("selftest: clean=%s entry=%s read=%s test=%s motion=%s"
+              % (clean_ok, caught_entry, caught_read, caught_test, caught_motion))
         print("verdict=" + ("PASS" if ok else "FAIL"))
         return 0 if ok else 1
     finally:
@@ -205,7 +279,7 @@ def main():
         print("measured=0 · الشجرة المصنوعة مالهاش مصادر التطبيق — مقيسة على الحقيقة")
         print("verdict=NOT_MEASURED")
         return 2
-    print("rules=4 · violations=%d" % len(bad))
+    print("rules=5 · violations=%d" % len(bad))
     print("verdict=" + ("PASS" if ok else "FAIL"))
     return 0 if ok else 1
 

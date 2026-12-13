@@ -211,9 +211,10 @@ object SkinC {
     fun Modifier.skinPress(onClick: () -> Unit): Modifier {
         val src = remember { MutableInteractionSource() }
         val down by src.collectIsPressedAsState()
+        // 2026-12-13: تأثير الضغط بيتحرك بس لما الحركة مسموحة — سياسة واحدة من MotionSpec.
         val t by animateFloatAsState(
             targetValue = if (down) 1f else 0f,
-            animationSpec = tween(DesignTokens.PRESS_DOWN_MS, easing = ZadMotion.EASING),
+            animationSpec = MotionSpec.motionSpec(MotionSpec.LocalReduceMotion.current, tween(DesignTokens.PRESS_DOWN_MS, easing = ZadMotion.EASING)),
             label = "press",
         )
         return this

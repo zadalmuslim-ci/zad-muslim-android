@@ -156,6 +156,8 @@ fun ModeReader(paras: List<String>, tag: String = "reader",
                fontScale: Float = 1f, onWord: ((String) -> Unit)? = null,
                onLongPress: ((Int, Int) -> Unit)? = null) {
     var mode by androidx.compose.runtime.remember { mutableStateOf(DisplayModes.read()) }
+    // 2026-12-13: الحركة في القارئ (حجم الخط · ارتفاع السطر · لون الوضع) بتعدّي على سياسة الحركة.
+    val reduce = MotionSpec.LocalReduceMotion.current
     // المخزن بيتجهّز بعد أول تركيب، فالترحيل من `viewmode=night` (وباقي القيم المحفوظة) بيتقرا هنا
     // مرة واحدة — من غيرها الشاشة بتفتح على الافتراضي وتضيّع اختيار المستخدم.
     androidx.compose.runtime.LaunchedEffect(Unit) { PaperTone.refresh() }
@@ -198,7 +200,7 @@ fun ModeReader(paras: List<String>, tag: String = "reader",
                     val on = m == mode
                     val col by animateColorAsState(
                         if (on) zadPalette().primary else zadPalette().ink.copy(alpha = 0.70f),
-                        tween(ZadMotion.DUR_FAST_MS, easing = ZadMotion.EASING), label = "mode-" + m.id
+                        MotionSpec.motionSpec(reduce, tween(ZadMotion.DUR_FAST_MS, easing = ZadMotion.EASING)), label = "mode-" + m.id
                     )
                     Text(m.label, fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.CAPTION)), color = col)
                 }
@@ -209,8 +211,8 @@ fun ModeReader(paras: List<String>, tag: String = "reader",
         // والمستخدم بيزوّد أو يقلّل منه، والحدود من Reader.MIN_FONT/MAX_FONT.
         val fs by animateFloatAsState(
             DisplayModes.fontSp(mode).toFloat() * fontScale.coerceIn(Reader.MIN_FONT, Reader.MAX_FONT),
-            tween(ZadMotion.ENTER_MS, easing = ZadMotion.EASING), label = "reader-fs")
-        val lh by animateFloatAsState(DisplayModes.lineHeight(mode).toFloat(), tween(ZadMotion.ENTER_MS, easing = ZadMotion.EASING), label = "reader-lh")
+            MotionSpec.motionSpec(reduce, tween(ZadMotion.ENTER_MS, easing = ZadMotion.EASING)), label = "reader-fs")
+        val lh by animateFloatAsState(DisplayModes.lineHeight(mode).toFloat(), MotionSpec.motionSpec(reduce, tween(ZadMotion.ENTER_MS, easing = ZadMotion.EASING)), label = "reader-lh")
         val size = spx(fs)
         // قرار المالك 2026-12-10: الفقرة الفاضية جزء من تنسيق النص المنقول، فما بتتشالش من القائمة —
         // بتترسم مسافة. كده فضاء الفهارس واحد في الستة كلهم، و«الموضع يتبعك» بيشتغل بين أى وضعين.

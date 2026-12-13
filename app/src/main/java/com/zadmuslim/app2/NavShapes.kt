@@ -206,6 +206,8 @@ fun ZadNavTop(
     onHome: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // 2026-12-13: مؤشر الشريط العلوي حركة — سياسة واحدة من MotionSpec.
+    val reduce = MotionSpec.LocalReduceMotion.current
     if (shape != NavShape.TOP_TABS) return
     val d = ZadIdentity.current
     val p = zadPalette(d)
@@ -223,11 +225,11 @@ fun ZadNavTop(
             val on = id == current
             val lineW by animateDpAsState(
                 targetValue = dpx((if (on) V2.Space.S3 else V2.Space.S1).toFloat()),
-                animationSpec = tween(ZadMotion.DUR_SLOW_MS, easing = ZadMotion.EASING),
+                animationSpec = MotionSpec.motionSpec(reduce, tween(ZadMotion.DUR_SLOW_MS, easing = ZadMotion.EASING)),
             )
             val lineA by animateFloatAsState(
                 targetValue = if (on) 1f else 0f,
-                animationSpec = tween(ZadMotion.DUR_FAST_MS, easing = ZadMotion.EASING),
+                animationSpec = MotionSpec.motionSpec(reduce, tween(ZadMotion.DUR_FAST_MS, easing = ZadMotion.EASING)),
             )
             Column(
                 Modifier.weight(1f)
@@ -444,6 +446,8 @@ private fun NavDrawerFab(
     modifier: Modifier = Modifier,
     startOpen: Boolean = false,
 ) {
+    // 2026-12-13: دخول/خروج الدرج حركة — بيحترم «تقليل الحركة».
+    val reduce = MotionSpec.LocalReduceMotion.current
     val d = ZadIdentity.current
     val p = zadPalette(d)
     val level = ZadChrome.levelFor(current ?: "home_root")
@@ -481,8 +485,8 @@ private fun NavDrawerFab(
         // الحجاب: بيقفل الدرج باللمس عليه، وبيمنع الوصول للمحتوى وراه.
         AnimatedVisibility(
             visible = open,
-            enter = androidx.compose.animation.fadeIn(tween(ZadMotion.DUR_FAST_MS)),
-            exit = androidx.compose.animation.fadeOut(tween(ZadMotion.DUR_FAST_MS)),
+            enter = MotionSpec.motionEnter(reduce, androidx.compose.animation.fadeIn(tween(ZadMotion.DUR_FAST_MS))),
+            exit = MotionSpec.motionExit(reduce, androidx.compose.animation.fadeOut(tween(ZadMotion.DUR_FAST_MS))),
         ) {
             Box(
                 Modifier.fillMaxSize()
@@ -494,8 +498,8 @@ private fun NavDrawerFab(
 
         AnimatedVisibility(
             visible = open,
-            enter = slideInHorizontally(tween(ZadMotion.DUR_SLOW_MS, easing = ZadMotion.EASING)) { it },
-            exit = slideOutHorizontally(tween(ZadMotion.DUR_SLOW_MS, easing = ZadMotion.EASING)) { it },
+            enter = MotionSpec.motionEnter(reduce, slideInHorizontally(tween(ZadMotion.DUR_SLOW_MS, easing = ZadMotion.EASING)) { it }),
+            exit = MotionSpec.motionExit(reduce, slideOutHorizontally(tween(ZadMotion.DUR_SLOW_MS, easing = ZadMotion.EASING)) { it }),
         ) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {
                 Column(
