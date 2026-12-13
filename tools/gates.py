@@ -3234,7 +3234,8 @@ CANARY["G59"] = ("MainActivity.kt", CLEAN["MainActivity.kt"].replace("SelfHeal.i
 CLEAN["SelfCheckScreen.kt"] = (
     "package com.zadmuslim.app2\n"
     "fun SelfCheckScreen() {\n"
-    "  ZadFilledButton(onClick = { scope.launch { SelfCheck.run(30, ctx) } }, Modifier.testTag(\"run_check\")) { Text(\"ابدأ الفحص\") }\n"
+    "  ZadFilledButton(onClick = { scope.launch { SelfCheck.run(SELF_CHECK_CYCLES, ctx) } }, Modifier.testTag(\"run_check\")) { Text(\"ابدأ الفحص\") }\n"
+    "  // SELF_CHECK_CYCLES = 1\n"
     "  val r = SelfCheck.last\n"
     "  if (r != null) {\n"
     "    Text(\"الدورات الناجحة: ${r.passedCycles} من ${r.cycles}\", Modifier.testTag(\"sc_cycles\"))\n"
@@ -3246,7 +3247,7 @@ CLEAN["SelfCheckScreen.kt"] = (
 
 
 def G60(root):
-    """«فحص شامل» في الإعدادات = ٣٠ دورة، والأرقام المعروضة من نتيجة التشغيل مش من نص ثابت.
+    """«فحص شامل» في الإعدادات = دورة واحدة، والأرقام المعروضة من نتيجة التشغيل مش من نص ثابت.
 
     بوابة بنيوية على الربط: الزرار بيرمي التشغيل بـ٣٠ دورة، والشاشة بتقرا `SelfCheck.last`،
     والسطرين اللي فيهم الأرقام بيقروا من الكائن. السلوك نفسه (٣٠ دورة فعلية على جهاز) بيتقاس
@@ -3283,7 +3284,8 @@ def G60(root):
                 miss.append(name)
 
         pt("testTag(\"run_check\")" in sc, "زرار الفحص")
-        pt("SelfCheck.run(30" in sc, "٣٠ دورة من الزرار")
+        pt("SelfCheck.run(SELF_CHECK_CYCLES" in sc, "الزرار بينادي بالثابت (مفيش رقم مكتوب بالإيد)")
+        pt("SELF_CHECK_CYCLES = 1" in sc, "دورة واحدة (قرار 2026-12-13: ١٨٬١٢٠ ⇒ ٦٠٤ حساب صفحة)")
         pt("val r = SelfCheck.last" in sc, "الشاشة بتقرا آخر نتيجة")
         pt("sc_cycles" in sc and "sc_numbers" in sc, "سطر الأرقام والدورات")
         # الأرقام من الكائن: السطرين لازم فيهم `$r.` — نص ثابت زي «30 دورة» جوه العرض مش مسموح
@@ -3301,7 +3303,7 @@ def G60(root):
 
 
 GATES.append(("G60", "«فحص شامل» ٣٠ دورة بأرقام مقيسة", G60))
-CANARY["G60"] = ("SelfCheckScreen.kt", CLEAN["SelfCheckScreen.kt"].replace("SelfCheck.run(30, ctx)", "SelfCheck.run(1, ctx)"))
+CANARY["G60"] = ("SelfCheckScreen.kt", CLEAN["SelfCheckScreen.kt"].replace("SelfCheck.run(SELF_CHECK_CYCLES, ctx)", "SelfCheck.run(30, ctx)"))
 
 
 # ================= G61: بوابة التناغم موجودة وبتقيس التلاتة =================

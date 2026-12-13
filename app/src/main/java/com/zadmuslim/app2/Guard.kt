@@ -770,7 +770,7 @@ fun packKeyState(): Triple<Set<String>, Set<String>, Set<String>> {
 /** Level 2: counts the screens that were replaced by the safe fallback. */
 object Startup {
     /** 2026-12-11 (fix 6): the 30-cycle self-check no longer runs on every boot. It is a proof the user can ask for
-     *  (the self-check screen runs it with SelfCheck.run(30, ctx)); running it at every launch spent that cost on every
+     *  (the self-check screen runs it with SelfCheck.run(SELF_CHECK_CYCLES, ctx) = دورة واحدة); running it at every launch spent that cost on every
      *  user to produce a number nothing blocks on, and it competed with the content load for the same thread pool.
      *  A build that wants the old behaviour sets this back to true. */
     var auto = false

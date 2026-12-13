@@ -24,8 +24,11 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /** عدد دورات «الفحص الشامل» — رقم النداء، مش قياس: كل مكان بيبعت رقمه صريح.
  * 2026-12-12: بقى `internal` لأن زرار «اختبار كامل» في الإعدادات (SettingsV2.kt) بينفّذ نفس
- * الرقم ده بالظبط — رقم واحد في مكان واحد بدل رقمين بيتقادموا. */
-internal const val SELF_CHECK_CYCLES = 30
+ * الرقم ده بالظبط — رقم واحد في مكان واحد بدل رقمين بيتقادموا.
+ * 2026-12-13 (قرار main): ٣٠ ⇒ **١**. الـ٢٩ الزيادة بنفس المدخلات بالظبط ⇒ مخرجهم متطابق ⇒ تكرار بلا
+ * قيمة، وتكلفته مقيسة: كل دورة بتحسب ٦٠٤ صفحة (`for (p in 1..604)` في Guard.kt:695)، فالضغطة كانت
+ * ٣٠ × ٦٠٤ = **١٨٬١٢٠** حساب صفحة. بقت **٦٠٤**. */
+internal const val SELF_CHECK_CYCLES = 1
 
 /**
  * حالة الفحص الحيّة: الدورة الحالية · اسم آخر فحص ونتيجته · عدّاد الفشل.
@@ -179,10 +182,9 @@ fun SelfCheckScreen() {
                 scope.launch {
                     withContext(Dispatchers.IO) {
                         Guard.safe("selfcheck", null) {
-                            // 2026-12-13: الرقم مكتوب بالحرف هنا بقصد — عقد المالك «ضغطة = ٣٠ دورة كاملة»،
-                            // وبوابة G60 بتقرا النداء نفسه. الثابت [SELF_CHECK_CYCLES] فاضل للعرض،
-                            // وتست `SelfCheckContractTest` بيثبت إن الاتنين ٣٠ فمافيش انزلاق.
-                            SelfCheck.run(30, ctx, SelfCheck.Hooks(
+                            // 2026-12-13 (قرار main): دورة واحدة، والرقم من الثابت نفسه — مفيش رقم مكتوب
+                            // بالإيد هنا تاني، فمافيش انزلاق بين اللي بيتقال واللي بيتنفّذ.
+                            SelfCheck.run(SELF_CHECK_CYCLES, ctx, SelfCheck.Hooks(
                                 onCycle = { c ->
                                     live.value = live.value.copy(cycle = c, total = SELF_CHECK_CYCLES)
                                 },

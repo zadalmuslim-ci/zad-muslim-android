@@ -15,13 +15,14 @@ import java.io.File
  */
 class SelfCheckContractTest {
 
-    @Test fun theConstantIsStillThirty() {
-        assertEquals("الثابت اللي بيظهر للمستخدم لازم يفضل ٣٠", 30, SELF_CHECK_CYCLES)
+    @Test fun theConstantIsOneCycle() {
+        assertEquals("الثابت اللي بيظهر للمستخدم = دورة واحدة (قرار 2026-12-13: ١٨٬١٢٠ ⇒ ٦٠٤ حساب صفحة)", 1, SELF_CHECK_CYCLES)
     }
 
-    @Test fun theButtonRunsThirtyCyclesAndTheFivePointsAreThere() {
+    @Test fun theButtonRunsOneCycleAndTheFivePointsAreThere() {
         val src = File("src/main/java/com/zadmuslim/app2/SelfCheckScreen.kt").readText()
-        assertTrue("الزرار مش بينادي ٣٠ دورة بالحرف", src.contains("SelfCheck.run(30"))
+        assertTrue("الزرار مش بينادي بالثابت", src.contains("SelfCheck.run(SELF_CHECK_CYCLES"))
+        assertTrue("الثابت مش ١ في الملف", src.contains("SELF_CHECK_CYCLES = 1"))
         assertTrue("زرار الفحص مش موجود", src.contains("testTag(\"run_check\")"))
         assertTrue("الشاشة مش بتقرا آخر نتيجة", src.contains("val r = SelfCheck.last"))
         assertTrue("سطر الأرقام والدورات مش موجود", src.contains("sc_cycles") && src.contains("sc_numbers"))
