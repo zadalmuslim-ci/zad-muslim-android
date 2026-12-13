@@ -14,12 +14,29 @@
 
 stdlib فقط. `--selftest` بيزرع العطلين ويتأكد إن البوابة بتحمرّ، وبعدين بيشيلهم ويتأكد إنها بتعدّي.
 """
+import json
 import os
 import re
 import sys
 import tempfile
 
 KT_DIR = os.path.join("app", "src", "main", "java", "com", "zadmuslim", "app2")
+
+
+def _snap_keys(root):
+    """مفاتيح `screens_snap.json` المشحون — نص اللقطة هو أول شرط في تسجيل شاشة مولّدة."""
+    p = os.path.join(root, "app", "src", "main", "assets", "screens_snap.json")
+    try:
+        with open(p, encoding="utf-8") as fh:
+            return set(json.load(fh).keys())
+    except Exception:
+        return set()
+
+
+def _real_body(text):
+    """`GEN_REAL_BODY` من `GenScreens.kt`: معرّفات ليها كومبوزابل حقيقي، فبتتسجّل بلا نص لقطة."""
+    m = re.search(r'GEN_REAL_BODY[^=]*=\s*setOf\(([^)]*)\)', text)
+    return set(re.findall(r'"([A-Za-z0-9_]+)"', m.group(1))) if m else set()
 
 
 def _files(root):
@@ -73,7 +90,17 @@ def measure(root):
     everything = "\n".join(src.values())
     screens = set(re.findall(r'ScreenDef\(\s*"([A-Za-z0-9_]+)"', everything))
     screens |= set(re.findall(r'UDSpec\(\s*"([A-Za-z0-9_]+)"', everything))
-    screens |= set(re.findall(r'GenEntry\(\s*"([A-Za-z0-9_]+)"', everything))
+    screens |= set(re.findall(r'SpecRegistry\.of\(\s*"([A-Za-z0-9_]+)"\)', everything))
+    # 2026-12-14 (عيب مقيس في البوابة نفسها): `GenEntry` **مش تسجيل**. `genDefs` بيفلتر بـ
+    # (SnapReader.hasText || LegacyRoutes || GEN_REAL_BODY)، فالصفوف اللي بتفشل الفلتر مش شاشات أصلًا —
+    # والبواية كانت بتعدّها «مسجّلة»، فخمسة أزرار ميتة (program · tracker · b3Prio · goals · health)
+    # عدّت من تحت G202 وهي بتضغط ومفيش حاجة بتحصل. التسجيل = اللي بيتعرض فعلًا، مش اللي في الجدول.
+    gen = set(re.findall(r'GenEntry\(\s*"([A-Za-z0-9_]+)"', everything))
+    snap = _snap_keys(root)
+    routes = set(re.findall(r'"([A-Za-z0-9_]+)"\s+to',
+                            src.get(os.path.join(root, KT_DIR, 'LegacyRoutes.kt'), '')))
+    real = _real_body(src.get(os.path.join(root, KT_DIR, 'GenScreens.kt'), ''))
+    screens |= {g for g in gen if g in snap or g in routes or g in real}
     navs = []
     for p, t in src.items():
         for m in re.finditer(r'Nav\.go\(\s*"([A-Za-z0-9_]+)"', t):
