@@ -94,7 +94,7 @@ jobs:
         run: |
           set -o pipefail
           start=$(date +%s)
-          if ! gradle :app:compileDebugUnitTestKotlin :core:compileDebugUnitTestKotlin :zpk:compileDebugUnitTestKotlin --no-daemon --build-cache 2>&1 | tee compile.log; then
+          if ! gradle :app:compileDebugUnitTestKotlin :core:compileTestKotlin :zpk:compileTestKotlin --no-daemon --build-cache 2>&1 | tee compile.log; then
             echo "::error::COMPILE=FAIL — أول ٢٠ سطر:"
             grep -E "^e: |error:" compile.log | head -20 || true
             exit 1
