@@ -1166,11 +1166,26 @@ def G55(root):
         return False, " | ".join(bad[:4])[:300]
     return True, "صفوف direct=%d · ملفات مربوطة=%d · ملفات يتيمة=0" % (len(direct), len(claimed))
 
+def _gate_mod_path(root, filename):
+    """مسار وحدة بوابة: من الشجرة لو موجودة، وإلا من مجلد gates.py نفسه.
+    2026-12-13: الشجرة المصنوعة في --selftest مش فيها tools/gate/*.py الجديدة،
+    فالبوابات G232-G238 كانت بتطلع BROKEN (FileNotFoundError) وكاناريها مش بيتقاس."""
+    import os as _os
+    _p = _os.path.join(root, "tools", "gate", filename)
+    if _os.path.isfile(_p):
+        return _p
+    _here = _os.path.dirname(_os.path.abspath(__file__))
+    _alt = _os.path.join(_here, "gate", filename)
+    if _os.path.isfile(_alt):
+        return _alt
+    return _p
+
+
 def G233(root):
     """ملف مولّد بيتغيّر بمولّده، مش بإيد. (2026-12-13: Integrity.kt اتعدّل بإيد مرتين.)"""
     import importlib.util as _iu
     import os as _os
-    _p = _os.path.join(root, "tools/gate/gate_generated_files.py")
+    _p = _gate_mod_path(root, "gate_generated_files.py")
     _spec = _iu.spec_from_file_location("gate_generated_files", _p)
     _m = _iu.module_from_spec(_spec)
     _spec.loader.exec_module(_m)
@@ -1184,7 +1199,7 @@ def G234(root):
     """شِردة فيها فشل لازم تفشل: السكربت بيتنفّذ بأرقام مزروعة، مش بيتقرا كنص."""
     import importlib.util as _iu
     import os as _os
-    _p = _os.path.join(root, "tools/gate/gate_shard_exit.py")
+    _p = _gate_mod_path(root, "gate_shard_exit.py")
     _spec = _iu.spec_from_file_location("gate_shard_exit", _p)
     _m = _iu.module_from_spec(_spec)
     _spec.loader.exec_module(_m)
@@ -1195,7 +1210,7 @@ def G235(root):
     """باتش بيتحسب «اتطبق» بس لما يتطبق فعلًا والنتيجة تُصرَّف (2026-12-13: ستة عيوب عدّت --check)."""
     import importlib.util as _iu
     import os as _os
-    _p = _os.path.join(root, "tools/gate/gate_patch_proof.py")
+    _p = _gate_mod_path(root, "gate_patch_proof.py")
     _spec = _iu.spec_from_file_location("gate_patch_proof", _p)
     _m = _iu.module_from_spec(_spec)
     _spec.loader.exec_module(_m)
@@ -1205,7 +1220,7 @@ def G235(root):
 def _run_module(root, filename, func):
     import importlib.util as _iu
     import os as _os
-    _p = _os.path.join(root, "tools/gate", filename)
+    _p = _gate_mod_path(root, filename)
     _spec = _iu.spec_from_file_location(filename[:-3], _p)
     _m = _iu.module_from_spec(_spec)
     _spec.loader.exec_module(_m)
@@ -1234,7 +1249,7 @@ def G232(root):
     """سجل تخصيص أرقام البوابات: رقم واحد = مالك واحد. (2026-12-13: G228 اتكتب مرتين عند وكيلين.)"""
     import importlib.util as _iu
     import os as _os
-    _p = _os.path.join(root, "tools/gate/gate_id_claims.py")
+    _p = _gate_mod_path(root, "gate_id_claims.py")
     _spec = _iu.spec_from_file_location("gate_id_claims", _p)
     _m = _iu.module_from_spec(_spec)
     _spec.loader.exec_module(_m)
