@@ -38,10 +38,18 @@ object DriftGuard {
         return State(e, med, false, "stable_drift")
     }
 
-    /** The instant to hand to AlarmScheduler so the alert lands on the computed prayer time. Prayer time itself is untouched.
-     *  [now] guards the past: a compensation larger than the time left would put the trigger behind the clock, and an
-     *  alarm scheduled in the past never fires. When that would happen the unadjusted time is used instead. */
+    /**
+     * اللحظة اللي بتتسلّم لـ`AlarmScheduler`. وقت الصلاة نفسه ما بيتغيّرش أبدًا.
+     *
+     * **القاعدة الحاكمة (قرار main 2026-12-13): المنبّه ما بيضربش قبل وقت الصلاة المحسوب، بأي مقدار.**
+     * النسخة القديمة كانت بتقدّم المنبّه بمقدار `compMillis` لما الجهاز يتأخر — يعني منبّه فجر **قبل**
+     * الفجر، والصلاة قبل دخول الوقت غير صحيحة. التعويض بقى في اتجاه واحد بس:
+     *  · `compMillis >= 0` (جهاز بيتأخر) ⇒ **صفر تقديم**، المنبّه على الوقت المحسوب بالظبط.
+     *  · `compMillis < 0` (جهاز بيضرب بدري) ⇒ بيتأخّر بمقدار |comp| — متأخر مسموح، بدري ممنوع.
+     *  · و[now] حارس إضافي: أي لحظة بقت في الماضي بترجع للوقت المحسوب.
+     */
     fun adjustTrigger(prayerTimeMillis: Long, compMillis: Long, now: Long = Long.MIN_VALUE): Long {
+        if (compMillis >= 0L) return prayerTimeMillis
         val t = prayerTimeMillis - compMillis
         if (now != Long.MIN_VALUE && t <= now) return prayerTimeMillis
         return t

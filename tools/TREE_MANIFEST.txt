@@ -1064,7 +1064,7 @@ dd1eacc442246dc3b01e41003e3e10e24d66c3d29484fe2f2eb1ecb2b7455101  ./app/src/main
 7e4f82ac218f4404d62fa7f720fedd85896da32863288a91917986dcd94c1729  ./app/src/main/java/com/zadmuslim/app2/DevTools.kt
 c716743b177c836901672d527b79d6154cb1e85e1092d790223a44c82f57de45  ./app/src/main/java/com/zadmuslim/app2/Direct.kt
 f1f6666f4e1a0087617822cfc214ab6fea9f321ead86aa3ee83325fff2d802ef  ./app/src/main/java/com/zadmuslim/app2/DisplayModes.kt
-c2ebc9149314b917e80fe527edb3e318bac7dc0a0da0b802aea6a75656ae5962  ./app/src/main/java/com/zadmuslim/app2/DriftGuard.kt
+865574eae23ea1c9052fe806cc2bc02886b2c86f4026213344a0b94b520de021  ./app/src/main/java/com/zadmuslim/app2/DriftGuard.kt
 c3f02c0742e8301a3e4030a85fff494188cd7361e9c45d10291b62d5633875ee  ./app/src/main/java/com/zadmuslim/app2/ElderVoice.kt
 8a5d05df22a7d293cee4b546c49c189ec61544e5540a1aaaec644df081eca7f8  ./app/src/main/java/com/zadmuslim/app2/EmergencyCorner.kt
 94ad2d89004035899557d99c364833d572f6ca5ae1b6232ebe2d3580d6cce4a8  ./app/src/main/java/com/zadmuslim/app2/EmergencyV3.kt
@@ -1570,7 +1570,7 @@ aa26a58ff4498b88acd887133cdd08f64d266adcc62583255e4f00c437d70f4c  ./app/src/test
 ab12146d853d192d440a49e9f542c53a8af33f8308fa5f2ff8d5b38a8f445061  ./app/src/test/java/com/zadmuslim/app2/AdhanSingleAudioPathTest.kt
 ae5daffcbf96e42578506e6f5aae0768fb88d0db6ae8fae3e1efd2b5a98b2af2  ./app/src/test/java/com/zadmuslim/app2/AdhanVoiceFilesTest.kt
 941678632ddaf7b93c4e3d753f79fbead635fbd5fa1243f0e8f8e79aeb8c3cbe  ./app/src/test/java/com/zadmuslim/app2/Adversarial20kTest.kt
-5ca2f1b7adc2378b82571e8a3010480502c9c758478740663d38edb78f40b42b  ./app/src/test/java/com/zadmuslim/app2/AlarmDriftWiringTest.kt
+50f84375294138e9c7249b8870f529c1e7f4408ffcae115670c78057654c2953  ./app/src/test/java/com/zadmuslim/app2/AlarmDriftWiringTest.kt
 17e4bdafeb247b42ec76ecada80ae2ad492d49576d1d7ff7f271a08906771c25  ./app/src/test/java/com/zadmuslim/app2/AlarmSchedulerTest.kt
 e60cc6d37f96c570cdd155b7f9121956052fd7b597e5df8b74277729cd11ba14  ./app/src/test/java/com/zadmuslim/app2/AllContentReachableTest.kt
 1891269b81078e2926e7c2241fec4101d2a4b06e0a7fc0c5d7dafbae1a51f271  ./app/src/test/java/com/zadmuslim/app2/ApkOnlyCharsTest.kt
@@ -1672,7 +1672,7 @@ bb12641fce9d1becb8f419445d8be64b9dbe2a5105991b6ca5b4d2e4903617bc  ./app/src/test
 d487f1279b8682b1338310c1de551e1b9edeb393d0b3fcaaf8733a4fd5dc5914  ./app/src/test/java/com/zadmuslim/app2/DisplayMarkerTest.kt
 ee87b90646e9271be48bd419afa7acaf2da34a1870ee3e7306baa46c4bc2aa42  ./app/src/test/java/com/zadmuslim/app2/DisplayModesTest.kt
 23f1d18e960f195cd3fd9faefa3f197254177abaa14bb79b814776323d65a572  ./app/src/test/java/com/zadmuslim/app2/DrawableDecodeProbeTest.kt
-705efb4a231257a5aa6361cf92db5c17b8c8ff5591f54e5090fb277080a19fc1  ./app/src/test/java/com/zadmuslim/app2/DriftGuardTest.kt
+8b376e9745ac3377bb6052f93622ce2722aba8fe983db80c4ed154d7a75777c3  ./app/src/test/java/com/zadmuslim/app2/DriftGuardTest.kt
 ea04b6a931617d31bd39cff0a58c0a5b7e5cf42a5dc437a8b83fb3951ff76db8  ./app/src/test/java/com/zadmuslim/app2/DumpDirectTest.kt
 f488ea2a22446a10521d02625db3b22915279445c9edf6419361f42987d1efff  ./app/src/test/java/com/zadmuslim/app2/EgyptDstWiringTest.kt
 2063c8720d57eca80dac7bfb1b034ca07901e127919fcca9f49c4792961ea350  ./app/src/test/java/com/zadmuslim/app2/EgyptHolidaysTest.kt
@@ -2280,7 +2280,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-54b2d315d73e61c70c6f788b721c24c89f6978c97039e891752832ae7b76ed52  ./docs/NUMBERS.md
+275fd31a08e2d470d5767d09695d1d146208c0e3be37c3b979211ce225c11e75  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 7bf8778537ddbae46595f7d9c6b855a0daed192fad571b859f0b189f433f6490  ./docs/SEARCH.md
@@ -2483,10 +2483,12 @@ ea1782e90a82e39262d6dca74bf94bc1ef58dbc923e3df12905614f46422976b  ./tools/carous
 297bd73e8ecd9065fd2f35bcf67faeb75e2553c9a9fd7ba7ceac0f290853eeb5  ./tools/carousel/__init__.py
 b05914a9ab21aa15bcff58afef0c7bdfbe8e4db0e0a99aebda8fc6e551706cdc  ./tools/carousel/build.py
 6156acac6b66c05f8bd1a92973141a074859eb201bad25a28f0a5e94c688b6ae  ./tools/carousel/canary.py
+cc77bf506c64f7d0836dbe3d5dfcfe5055de1fb1c4c14d97c3cb94dfbffc2500  ./tools/carousel/card.py
 97a3e8ee008dd350d2255640f8f97c3f3d691c68fc72d69dd194f428e6f25e71  ./tools/carousel/check.py
 dc101f804a80f2bf63d2fd3ca259ca5a018f0cbe3e7af7508367ff8bb1f9633b  ./tools/carousel/lib.py
 38dda9647c83721f58f5e927908bc1cc3ce4b9add2b8379bd07f62d7585966fb  ./tools/carousel/markers.py
 8db0ce45013dcd1d4db1aab99a5b7d343450e2600c299d0821f223e40ab3cad8  ./tools/carousel/render.py
+716c03a6b87d8fbe1913d6ed471c7357a49f8871a7cacec3ea04b14ee195a03d  ./tools/carousel/variants.py
 009e1b331a3e0b8285946ec957e3cfeb8c6c4b75a4554c21ad546fb43be374c7  ./tools/catalogue_probe.py
 c287f152d60221387e1f1161ad1690e69a229645d93fe3728c272f33f9b0310c  ./tools/check_surah_titles.py
 c4104017d8c0341856e346a8fa868016ac41106bf207cd0e67d73fa91ccf9105  ./tools/check_topics_index.py
@@ -2704,7 +2706,7 @@ ec180f07dffe972d06de74bdb63c64bfd3dad38de51160a157331ed208bcf805  ./tools/gate_t
 c4459a33c1aeb9b8f46f044f10e137aaf61efbdfcb555c8d00b5291a70f1d89c  ./tools/gate_ud_reach.py
 301cf38b7ab55aeec402e67796043aafed6b07db5403c9e1ec7c126a4342acd6  ./tools/gate_visible_books.py
 a005bcd92848f4955e9b8b89e6bc9fef3703d966db1ed7231a6fda4e9521b496  ./tools/gate_work_paths.py
-14d1f41fc7f633caaf9c101ffe6c15709226a11e9269c884176810bc4676553d  ./tools/gates.py
+041dc0f8b156ce654ce7c1a2b79c0564337051685c23faf53dff0b27b286ed03  ./tools/gates.py
 b022bc25505a8dee890e0fcf64d5a17fbd23796bee23f17fc7133465bc65710a  ./tools/gen_app_icons.py
 3c641aa396744a28907f04e3ab0e471264f66d79a510e291fb9e88e489951120  ./tools/gen_catalogue.py
 19dcb43447c69b263bd1a251d3f79a6d9866e18ca73ae35d4cd6efb103c631a8  ./tools/gen_content_backlog.py

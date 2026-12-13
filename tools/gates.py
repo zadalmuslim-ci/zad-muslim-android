@@ -9207,6 +9207,121 @@ def G195(root):
 
 
 GATES.append(("G195", "كاروسيل الأربعين: نص الشرائح = نص الشجرة بالحرف، صفر طفح/قص/سطر يتيم، وكاناري حيّ", G195))
+
+
+# ================= G196: صفر منبّه بيضرب قبل وقته المحسوب =================
+# 2026-12-13 (قرار main): «الصلاة قبل دخول الوقت غير صحيحة» — والفجر أخطرها. العيب المقيس كان في
+# `DriftGuard.adjustTrigger`: تعويض تأخير الجهاز كان **بيقدّم** منبّه الصلاة بمقدار التعويض (حتى ١٢٠ ثانية)،
+# فالتست كان بيطلب «وقت الصلاة بالمللي» والتطبيق بيضبط قبله. البوابة دي بتمنع رجوعه من ٤ أبواب:
+#  ١) قمع واحد: كل نداء AlarmManager في الشجرة لازم يكون في `AlarmScheduler.kt`.
+#  ٢) `armAll` بيمرّر كل وقت صلاة على `DriftGuard.adjustTrigger`.
+#  ٣) `adjustTrigger` فيها الحارس `compMillis >= 0L ⇒ prayerTimeMillis` (صفر تقديم).
+#  ٤) القياس موجود في التستات: `late >= 0` في PrayerAlarmsTest و`armed >= prayer` في DriftGuardTest.
+ALARM_SETTERS = ("setExactAndAllowWhileIdle(", "setAndAllowWhileIdle(", "setAlarmClock(",
+                 "setExact(", "setWindow(", "setRepeating(")
+PRAYER_ALARMS_REL = "app/src/main/java/com/zadmuslim/app2/PrayerAlarms.kt"
+DRIFT_REL = "app/src/main/java/com/zadmuslim/app2/DriftGuard.kt"
+SCHEDULER_REL = "app/src/main/java/com/zadmuslim/app2/AlarmScheduler.kt"
+PRAYER_TEST_REL = "app/src/test/java/com/zadmuslim/app2/PrayerAlarmsTest.kt"
+DRIFT_TEST_REL = "app/src/test/java/com/zadmuslim/app2/DriftGuardTest.kt"
+
+
+def _fn_body(src, sig):
+    i = src.find(sig)
+    if i < 0:
+        return ""
+    j = src.find("{", i)
+    if j < 0:
+        return ""
+    d = 0
+    for k in range(j, len(src)):
+        if src[k] == "{":
+            d += 1
+        elif src[k] == "}":
+            d -= 1
+            if d == 0:
+                return src[j:k + 1]
+    return src[j:]
+
+
+def G196(root):
+    for rel in (PRAYER_ALARMS_REL, DRIFT_REL, SCHEDULER_REL):
+        if not os.path.isfile(os.path.join(root, rel)):
+            return _fixture_absent(rel + " مش موجود")
+    # ١) قمع واحد للـAlarmManager
+    offenders = []
+    jroot = os.path.join(root, "app", "src", "main", "java")
+    for dirpath, _dirs, files in os.walk(jroot):
+        for f in files:
+            if not f.endswith(".kt"):
+                continue
+            p = os.path.join(dirpath, f)
+            rel = os.path.relpath(p, root)
+            if f == "AlarmScheduler.kt":   # القمع نفسه — بأي مسار (الـfixture بيحطه في pkg/)
+                continue
+            t = code_only(rd(p))
+            for st in ALARM_SETTERS:
+                if st in t:
+                    offenders.append(rel + ":" + st.rstrip("("))
+    if offenders:
+        return False, ("%d نداء AlarmManager بره القمع: %s" % (len(offenders), " · ".join(sorted(set(offenders))[:4])))
+
+    # ٢) المسار: armAll ⇒ adjustTrigger
+    arm = _fn_body(rd(os.path.join(root, PRAYER_ALARMS_REL)), "fun armAll(")
+    if not arm:
+        return False, "مش لاقي armAll في PrayerAlarms.kt"
+    if "DriftGuard.adjustTrigger(" not in arm:
+        return False, "armAll بيجدول منبّهات من غير DriftGuard.adjustTrigger — مفيش حارس على الوقت"
+
+    # ٣) الحارس نفسه: صفر تقديم
+    adj = _fn_body(rd(os.path.join(root, DRIFT_REL)), "fun adjustTrigger(")
+    if not adj:
+        return False, "مش لاقي adjustTrigger في DriftGuard.kt"
+    if "compMillis >= 0" not in adj or "return prayerTimeMillis" not in adj:
+        return False, ("adjustTrigger من غير حارس «صفر تقديم» — المنبّه ممكن يضرب قبل وقت الصلاة "
+                       "(لازم `compMillis >= 0` ⇒ `return prayerTimeMillis`)")
+
+    # ٤) القياس موجود في التستات
+    pt = os.path.join(root, PRAYER_TEST_REL)
+    dt = os.path.join(root, DRIFT_TEST_REL)
+    if os.path.isfile(pt):
+        t = rd(pt)
+        if "late >= 0" not in t:
+            return False, "PrayerAlarmsTest مابقاش يطلب late >= 0 — البدري مش مقيس"
+    if os.path.isfile(dt):
+        t = rd(dt)
+        if "armed >= prayer" not in t:
+            return False, "DriftGuardTest مابقاش يقيس armed >= prayer — الخاصية مش مقيسة"
+
+    # أرقام: كام نداء AlarmManager في القمع، وكام مسار جدولة
+    n_set = sum(code_only(rd(os.path.join(root, SCHEDULER_REL))).count(x) for x in ALARM_SETTERS)
+    return True, ("نداءات AlarmManager: %d كلها في AlarmScheduler · armAll ⇒ adjustTrigger · "
+                  "حارس صفر-تقديم موجود · القياس في التستين" % n_set)
+
+
+GATES.append(("G196", "صفر منبّه بيضرب قبل وقته المحسوب (قمع AlarmManager · حارس adjustTrigger · قياس في التست)", G196))
+# كاناري: `adjustTrigger` بالنسخة القديمة (بتقدّم بمقدار التعويض) ⇒ البوابة لازم تحمر.
+CANARY["G196"] = ("__files__", [
+    ("app/src/main/java/com/zadmuslim/app2/AlarmScheduler.kt",
+     "package com.zadmuslim.app2\nobject AlarmScheduler {\n"
+     "    fun scheduleOnce(c: Any, t: Long, p: Any): String { return \"ok\" }\n}\n"),
+    ("app/src/main/java/com/zadmuslim/app2/PrayerAlarms.kt",
+     "package com.zadmuslim.app2\nobject PrayerAlarms {\n"
+     "    fun armAll(context: Any, now: Long = 0L): Int {\n"
+     "        val when_ = DriftGuard.adjustTrigger(now, 0L, now)\n"
+     "        return if (AlarmScheduler.scheduleOnce(context, when_, 0) != \"failed\") 1 else 0\n"
+     "    }\n}\n"),
+    ("app/src/main/java/com/zadmuslim/app2/DriftGuard.kt",
+     "package com.zadmuslim.app2\nobject DriftGuard {\n"
+     "    fun adjustTrigger(prayerTimeMillis: Long, compMillis: Long, now: Long = Long.MIN_VALUE): Long {\n"
+     "        val t = prayerTimeMillis - compMillis\n"
+     "        if (now != Long.MIN_VALUE && t <= now) return prayerTimeMillis\n"
+     "        return t\n    }\n}\n"),
+    ("app/src/test/java/com/zadmuslim/app2/PrayerAlarmsTest.kt",
+     "class PrayerAlarmsTest { fun a() { assertTrue(\"x\", late >= 0) } }\n"),
+    ("app/src/test/java/com/zadmuslim/app2/DriftGuardTest.kt",
+     "class DriftGuardTest { fun b() { assertTrue(armed >= prayer) } }\n"),
+])
 # كاناري: نفس المصدر بوسم خارج خريطة `Markers.kt` ⇒ البوابة لازم تحمر.
 CANARY["G195"] = ("__files__", [
     ("app/src/main/assets/vol/data/mutun.js",

@@ -24,10 +24,10 @@ class DriftGuardTest {
     @Test fun constantDriftCompensatesAndImproves() {
         val st = DriftGuard.analyze(entries(COMP_MS, 10))
         assertEquals(COMP_MS, st.compMillis); assertFalse(st.stopped); assertEquals("stable_drift", st.reason)
-        // verify improvement: with the trigger moved earlier by comp, a constant 45s late delivery lands exactly on time
+        // 2026-12-13 (قرار main): التعويض **ما بيقدّمش** منبّه الصلاة. الجهاز اللي بيتأخر ٤٥ ثانية
+        // بيتسلّح على وقت الصلاة المحسوب، وبيوصل متأخر ٤٥ ثانية — ده مسموح، والبدري ممنوع.
         val prayer = 1_800_000_000_000L
-        val actual = DriftGuard.adjustTrigger(prayer, st.compMillis) + COMP_MS
-        assertEquals(prayer, actual)
+        assertEquals("تعويض التأخير ما يقدّمش المنبّه", prayer, DriftGuard.adjustTrigger(prayer, st.compMillis))
     }
 
     @Test fun constantNegativeDriftCompensatesLater() {
@@ -36,6 +36,27 @@ class DriftGuardTest {
         val prayer = 1_800_000_000_000L
         val actual = DriftGuard.adjustTrigger(prayer, st.compMillis) - BACK_MS
         assertEquals(prayer, actual)
+    }
+
+    /**
+     * الخاصية الأمنية بالقياس: لأي تعويض ولأي ساعة، المنبّه **ما بيسبقش** وقت الصلاة المحسوب.
+     * ٢٤٥ تركيبة (٤٩ تعويض × ٥ ساعات) — سالب واحد = فشل.
+     */
+    @Test fun armedIsNeverBeforeThePrayerTime() {
+        val prayer = 1_800_000_000_000L
+        var checked = 0
+        var early = 0
+        for (comp in -120_000L..120_000L step 5_000L) {
+            for (now in listOf(Long.MIN_VALUE, prayer - 600_000L, prayer - 1L, prayer, prayer + 600_000L)) {
+                val armed = DriftGuard.adjustTrigger(prayer, comp, now)
+                if (armed < prayer) early++
+                assertTrue("comp=$comp now=$now armed=$armed < prayer=$prayer", armed >= prayer)
+                checked++
+            }
+        }
+        println("DRIFT_INVARIANT checked=$checked early=$early")
+        assertEquals("صفر منبّه بدري", 0, early)
+        assertEquals(245, checked)
     }
 
     @Test fun randomDriftNoCompensation() {
