@@ -13,6 +13,10 @@ on:
 
 permissions:
   contents: write
+  # 2026-12-13: Artifact Attestations — مجانية على الريبو العام (GitHub Free، واتأكدنا من التوثيق).
+  # بتثبت إن الـAPK اتبني من الكوميت ده على رانر GitHub، موقّعة بـSigstore.
+  id-token: write
+  attestations: write
 
 concurrency:
   group: deliver-${{ github.ref }}
@@ -86,6 +90,14 @@ jobs:
           ls -l OUT/zad-ship.apk
           sha256sum OUT/zad-ship.apk | tee OUT/sha.txt
 
+      - name: Attest build provenance (free for public repos)
+        # الإثبات على الملف اللي اتبني هنا بالظبط: أي حد ينزّل الـAPK من الـRelease
+        # يشغّل gh attestation verify zad-ship.apk --repo <owner>/<repo>
+        # ويعرف إنه طالع من الكوميت ده ومن الـworkflow ده.
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: OUT/zad-ship.apk
+
       - name: Gate — the corpus must be inside the APK
         run: |
           set -euo pipefail
@@ -101,9 +113,9 @@ jobs:
         run: |
           set -euo pipefail
           TAG="deliver-$(date -u +%Y%m%d)-${GITHUB_SHA::7}-${GITHUB_RUN_ID}"
-          gh release create "$TAG" OUT/zad-ship.apk \
+          gh release create "$TAG" OUT/zad-ship.apk OUT/sha.txt \
             --repo "$GITHUB_REPOSITORY" --title "$TAG" \
-            --notes "deliver line — signed ship APK" --latest=false
+            --notes "deliver line — signed ship APK · sha256 في sha.txt · الإثبات: gh attestation verify zad-ship.apk --repo $GITHUB_REPOSITORY" --latest=false
           URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/zad-ship.apk"
           echo "url=$URL" >> "$GITHUB_OUTPUT"
 
@@ -119,6 +131,13 @@ jobs:
           A=$(sha256sum OUT/back.apk | cut -d' ' -f1); B=$(sha256sum OUT/zad-ship.apk | cut -d' ' -f1)
           test "$A" = "$B" || { echo "::error::sha256 mismatch $A != $B"; exit 1; }
           echo "ROUNDTRIP=OK http=200 bytes=$(stat -c%s OUT/back.apk) sha256=$B" | tee OUT/roundtrip.txt
+
+      - name: Gate — the attestation verifies against this repo
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh attestation verify OUT/back.apk --repo "$GITHUB_REPOSITORY" | tail -5 | tee OUT/attestation.txt
 
       - name: Summary
         if: always()
