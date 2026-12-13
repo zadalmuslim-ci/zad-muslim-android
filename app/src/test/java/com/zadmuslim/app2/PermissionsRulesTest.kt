@@ -19,9 +19,16 @@ class PermissionsRulesTest {
     private val manifest = File("src/main/AndroidManifest.xml").readText()
     private val allowed = setOf(
         "android.permission.POST_NOTIFICATIONS",
+        /* 2026-12-13 (قرار main، بالاسم): بتخلّي مفاتيح الصمت/التركيز وكتم وقت الصلاة تشتغل — الجزء اللي
+           بيخلي الأذان يسمع في الصامت. الوصول بيتطلب لحظة فتح المفتاح من شاشة النظام، والسبب مكتوب للمستخدم
+           في AppPermissions (يُعرض في «عن التطبيق»). */
+        "android.permission.ACCESS_NOTIFICATION_POLICY",
         "android.permission.USE_EXACT_ALARM",
         "android.permission.SCHEDULE_EXACT_ALARM",
         "android.permission.RECEIVE_BOOT_COMPLETED",
+        /* 2026-12-13 (قرار main، بالاسم): استثناء من تحسين البطارية عشان النظام ما يقتلش منبّه الفجر —
+           نفس شرط «الأذان لازم يضرب في وقته». بيتطلب من المستخدم وقت الحاجة، والسبب مكتوب في AppPermissions. */
+        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
         "android.permission.FOREGROUND_SERVICE",
         "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
     )
@@ -34,7 +41,7 @@ class PermissionsRulesTest {
         val bad = found - allowed
         assertEquals("banned permissions in manifest: $bad", emptySet<String>(), bad)
         assertFalse("INTERNET is banned forever", manifest.contains("android.permission.INTERNET"))
-        assertTrue("at most the six allowed entries", found.size <= 6)
+        assertTrue("at most the eight allowed entries", found.size <= 8)
         // المصدر الواحد لازم يطابق المانيفست بالحرف: صلاحية في المانيفست ومش في AppPermissions = فشل.
         assertEquals("manifest and AppPermissions.kt disagree", found, AppPermissions.names.map { "android.permission." + it }.toSet())
     }

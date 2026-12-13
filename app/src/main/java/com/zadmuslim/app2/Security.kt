@@ -637,7 +637,13 @@ object CryptoStore {
     fun write(name: String, plain: ByteArray): Boolean = commit(name, plain, "enc-write")
 
     private fun commit(name: String, plain: ByteArray, tag: String): Boolean {
-        if (!ready) return false
+        // 2026-12-13: كان بيرجّع false في السكوت، و٢٤ موضع في التطبيق بينادوا `writeNow` جوه `Guard.safe`
+        // وبيرموا النتيجة (PaperTone.set واحد منهم). يعني المستخدم يغيّر اختيار والشاشة تتغيّر والاختيار
+        // ما يتكتبش ومحدش يعرف. السطر ده مش بيغيّر السلوك: بيخلّي الصمت مقروء في اللوج باسم المفتاح.
+        if (!ready) {
+            ErrLog.log("STATE", tag + ": refused, the store is not initialised — " + LogRedact.clean(name).take(80) + " was NOT written")
+            return false
+        }
         if (!nameOk(name)) { ErrLog.log("STATE", tag + ": refused name " + LogRedact.clean(name).take(80)); return false }
         if (SafeMode.on || KeyHolder.readOnly) return false
         val key = diskName(name)

@@ -45,7 +45,13 @@ class OiBooksShapeTest {
             val m = zadcore.Jx.map(it)
             m?.get("hidden") == true || zadcore.Jx.str(m?.get("hidden")) == "true"
         }
-        assertEquals("the library shows every entry that is neither an alias nor hidden",
-            books.size - aliased - hidden, lib!!.books.size)
+        /* 2026-12-13: `books.size - aliased - hidden` بيطرح المخفي مرتين لما يكون الاسم المستعار نفسه مخفي
+           (١٣ من ١٦٧). الرقم الصح بيتحسب بالشرط اللي `Oi.load` بتمشي بيه بالحرف: مش alias ومش hidden. */
+        val live = books.count {
+            val m = zadcore.Jx.map(it)
+            zadcore.Jx.str(m?.get("alias")) == null &&
+                !(m?.get("hidden") == true || zadcore.Jx.str(m?.get("hidden")) == "true")
+        }
+        assertEquals("the library shows every entry that is neither an alias nor hidden", live, lib!!.books.size)
     }
 }

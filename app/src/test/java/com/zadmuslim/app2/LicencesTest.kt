@@ -34,6 +34,17 @@ class LicencesTest {
         zadcore.Jx.list(root["books"])!!.map { zadcore.Jx.map(it)!! }
     }
     private val visible: List<Map<*, *>> by lazy { books.filter { zadcore.Jx.str(it["alias"]) == null } }
+    /**
+     * 2026-12-13: «ظاهر في المكتبة» ≠ «مش alias». `Oi.load` بتسقط **الـhidden كمان**، و١٥٤ من الـ٢٩٨
+     * غير المستعارة مخفيين (بيتشحنوا في حزمة المحتوى). التست كان بيقارن ٢٩٨ بـ١٤٤ ويحمرّ على ملف سليم.
+     * التعريفين اتفصلوا: [visible] = كل كتاب مشحون (الإسناد واجب عليه)، [live] = اللي المستخدم بيشوفه.
+     */
+    private val live: List<Map<*, *>> by lazy {
+        books.filter {
+            zadcore.Jx.str(it["alias"]) == null &&
+                !(it["hidden"] == true || zadcore.Jx.str(it["hidden"]) == "true")
+        }
+    }
     private val aliased: List<Map<*, *>> by lazy { books.filter { zadcore.Jx.str(it["alias"]) != null } }
     private fun name(b: Map<*, *>) = (zadcore.Jx.str(b["name"]) ?: "").trim()
     private fun licenceOf(b: Map<*, *>) = (zadcore.Jx.str(b["lic"]) ?: "").trim()
@@ -132,7 +143,7 @@ class LicencesTest {
         val keys = books.mapNotNull { zadcore.Jx.str(it["key"]) }.toSet()
         val badTarget = aliased.count { zadcore.Jx.str(it["alias"]) !in keys }
         assertEquals("every alias points at a book that stays", 0, badTarget)
-        assertEquals("the library shows the catalogue without the aliases", visible.size, lib!!.books.size)
+        assertEquals("the library shows every shipped book that is neither an alias nor hidden", live.size, lib!!.books.size)
         assertEquals("one attribution row per visible book", visible.size, Licences.rows(json).size)
         assertEquals("every alias row still travels in the file", aliased.size, lib.aliases.size)
         val unresolved = lib.aliases.keys.filter { lib.book(it) == null }

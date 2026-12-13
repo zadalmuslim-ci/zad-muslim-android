@@ -47,9 +47,21 @@ object PaperTone {
         if (r != current) current = r
     }
 
-    fun set(t: Tone) {
+    /**
+     * 2026-12-13 (`PAPERTONE-FALSE-SUCCESS`): [set] كان بيبدأ بتغيير [current] وبعدها بينادي [write]
+     * ويرمي نتيجتها. لو الكتابة فشلت، الشاشة كانت بتفضل مبيّنة اختيار مش محفوظ ومحدش يعرف —
+     * نجاح كاذب بالحرف. دلوقتي [write] بترجّع `Boolean`، و[set] بتتحقق منها: فشلت ⇒ [current] ترجع
+     * للحالة القديمة، وسطر في السجل باسم المفتاح. والاختيار اللي على الشاشة يبقى هو المحفوظ.
+     */
+    fun set(t: Tone, writer: (Tone) -> Boolean = ::write): Boolean {
+        val prev = current
         current = t
-        write(t)
+        val ok = writer(t)
+        if (!ok) {
+            current = prev
+            ErrLog.log("ERR", "papertone-set NOT-SAVED key=$KEY tone=${t.id} kept=${prev.id}")
+        }
+        return ok
     }
 
     /**
@@ -57,9 +69,8 @@ object PaperTone {
      * بيضيع لو العملية اتقتلت أسوأ من كتابة قصيرة على خيط IO.
      */
     // WRITE-NOW-CAP: 32
-    fun write(t: Tone) {
+    fun write(t: Tone): Boolean =
         Guard.safe("papertone-write", false) { CryptoStore.writeNow(KEY, t.id.toByteArray()) }
-    }
 
     private const val KEY = "papertone"
 

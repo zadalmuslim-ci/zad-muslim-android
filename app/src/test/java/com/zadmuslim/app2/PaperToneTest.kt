@@ -2,6 +2,7 @@
 package com.zadmuslim.app2
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -54,5 +55,29 @@ class PaperToneTest {
         assertEquals("three tones", 3, PaperTone.ALL.size)
         assertEquals("distinct", 3, PaperTone.ALL.toSet().size)
         assertTrue("ids are unique", PaperTone.ALL.map { it.id }.toSet().size == 3)
+    }
+
+    /**
+     * `PAPERTONE-FALSE-SUCCESS` (2026-12-13): لو الكتابة فشلت، الاختيار اللي على الشاشة لازم يرجع
+     * للحالة المحفوظة، والنتيجة ترجّع فشل، والسجل يسمّي المفتاح. الشاشة مش بتفضل مبيّنة اختيار مش محفوظ.
+     */
+    @Test fun aFailedWriteRevertsTheScreenAndReportsIt() {
+        PaperTone.set(PaperTone.Tone.CREAM)
+        val saved = PaperTone.current
+        val ok = PaperTone.set(PaperTone.Tone.NIGHT) { false }
+
+        assertFalse("set reports the failure instead of swallowing it", ok)
+        assertEquals("the screen keeps the saved tone", saved, PaperTone.current)
+        assertEquals("and nothing was written to the store", saved, PaperTone.read())
+        assertTrue(
+            "the failure names the key",
+            ErrLog.snapshot().any { it.contains("papertone-set") && it.contains("papertone") },
+        )
+    }
+
+    @Test fun aSuccessfulWriteIsReportedTrueAndKept() {
+        val ok = PaperTone.set(PaperTone.Tone.PARCHMENT) { true }
+        assertTrue("set reports success", ok)
+        assertEquals("and the choice stands", PaperTone.Tone.PARCHMENT, PaperTone.current)
     }
 }
