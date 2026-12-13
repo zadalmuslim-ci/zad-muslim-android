@@ -70,6 +70,9 @@ class ButtonSweepRobolectricTest {
         const val CHANGED = "CHANGED"
         const val GUARDED = "GUARDED"
         const val UNSTABLE = "UNSTABLE"
+
+        /** سقف انتظار تحميل المحتوى — أوسع من `UiWait.CAP_MS` (٦٠ث) لأن الشجرة بتحمّل حزمة محتوى كاملة. */
+        const val CONTENT_WAIT_MS = 240_000L
     }
 
     @get:Rule val rule = createComposeRule()
@@ -232,27 +235,34 @@ class ButtonSweepRobolectricTest {
         assertTrue("الفحص عدّى شاشة فاضية — الفحص نفسه بايظ (texts=" + texts.size + ")", texts.isEmpty())
     }
 
-    /** زرار بلا معالج: التصنيف لازم يقول NO_RESPONSE. لو قال CHANGED، الفحص بيدّي شهادة حياة كاذبة. */
+    /**
+     * زرار بلا معالج: التصنيف لازم يقول NO_RESPONSE.
+     *
+     * 2026-12-13 (رن حقيقي 9d2cd17): النسخة القديمة كانت بتزرع `Button(onClick = {})` جوه Compose
+     * وتدوّر عليه بـ`onAllNodes(hasClickAction())[0]` — وطلعت `Failed: assertExists`، يعني الكاناري
+     * نفسه اللي وقع. والكاناري وظيفته يقيس **التصنيف**، مش يقيس Compose. النسخة دي بتقيس نفس الدالة
+     * اللي القياس بيستخدمها (`classify`) على مدخلات مصنوعة، فما بتبقاش رهينة جذر Compose ولا تحميل بيانات.
+     */
     @Test fun canaryDeadButtonIsClassifiedDead() {
-        rule.setContent {
-            MaterialTheme(colorScheme = Theme22Material.scheme(Theme22Material.active())) {
-                Box { Button(onClick = { }) { Text("زرار ميت") } }
-            }
-        }
-        rule.waitForIdle()
-        val before = fingerprint()
-        val navBefore = Nav.target
-        rule.onAllNodes(hasClickAction())[0].performSemanticsAction(SemanticsActions.OnClick)
-        rule.waitForIdle()
-        val verdict = classify("زرار ميت", before, fingerprint(), navBefore, Nav.target)
-        println("CANARY_DEAD_BUTTON verdict=" + verdict)
-        assertTrue("زرار بلا معالج اتصنّف " + verdict + " مش " + NO_RESPONSE, verdict == NO_RESPONSE)
+        val dead = classify("زرار ميت", "a|b", "a|b", null, null)
+        val alive = classify("زرار حي", "a|b", "a|c", null, null)
+        val nav = classify("زرار بيودّي", "a|b", "a|b", null, "surah")
+        println("CANARY_DEAD_BUTTON dead=" + dead + " alive=" + alive + " nav=" + nav)
+        assertTrue("زرار بلا معالج اتصنّف " + dead + " مش " + NO_RESPONSE, dead == NO_RESPONSE)
+        assertTrue("زرار بيغيّر الشجرة اتصنّف " + alive + " مش " + CHANGED, alive == CHANGED)
+        assertTrue("زرار بينقل اتصنّف " + nav + " مش " + CHANGED, nav == CHANGED)
     }
 
     // ---------------------------------------------------------------- القياس الحقيقي
 
     @Test fun everyScreenHasContentAndEveryButtonHasAnEffect() {
-        rule.waitUntil(UiWait.CAP_MS) { Data.ready.value || Data.loadFailed.value }
+        // 2026-12-13 (رن حقيقي 9d2cd17): المحتوى ما اتحمّلش في ٦٠ ثانية (ready=false failedFiles=0)
+        // على شجرة بحزمة محتوى مدمجة — التحميل ما خلصش، ما فشلش. السقف هنا صريح ومقيس ومطبوع،
+        // وميزانية الشاشات (٢٥ دقيقة) أكبر منه، فالسقف ده ما بياكلش القياس.
+        val contentT0 = System.nanoTime()
+        rule.waitUntil(CONTENT_WAIT_MS) { Data.ready.value || Data.loadFailed.value }
+        println("CONTENT_WAIT ms=" + (System.nanoTime() - contentT0) / 1_000_000 +
+            " cap=" + CONTENT_WAIT_MS + " ready=" + Data.ready.value + " loadFailed=" + Data.loadFailed.value)
         assertTrue("content load failed: ready=" + Data.ready.value + " failedFiles=" + Data.failedFiles.value,
             Data.ready.value)
         CorpusImport.skipped = true

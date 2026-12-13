@@ -1991,7 +1991,7 @@ e1895c32f12bb1e431cd649ae1f444c7abcc7274840da60b3cae87e40eeac8e8  ./app/src/test
 3c18b5daad0583f7ae2f656a540bb5451cc9f8dc550ba331ecc0b9ee7f29cf2b  ./app/src/test/java/com/zadmuslim/app2/BootCounterTest.kt
 ee9888a0ed271b7cce839512b5a397262a101ee7b20585fffcbc0d5516d4e53d  ./app/src/test/java/com/zadmuslim/app2/BootRearmTest.kt
 0f64960a2db4e2c9ae917d76860cea11644e8eeed52086896261a15871e25ac4  ./app/src/test/java/com/zadmuslim/app2/BundledCorpusTest.kt
-89f4ffdf5c1a26ba931beac51a1b093849cb5e43b26448b6b885af02d9092cc1  ./app/src/test/java/com/zadmuslim/app2/ButtonSweepRobolectricTest.kt
+e4ffc6d1ffe07160e6f2f057bb87f15bbc095e1d59d5b468bdcc6d95a3f3cf74  ./app/src/test/java/com/zadmuslim/app2/ButtonSweepRobolectricTest.kt
 c7b30006b0609dfe25f99b7d21b45d6ba66b99dff6b5a59157f0e6655f5b0ff5  ./app/src/test/java/com/zadmuslim/app2/CalcSimpleTest.kt
 d6bb450fd9fb5adac185160ffbb7e9b584051fc96bd12177f5a7f05b2fc9972f  ./app/src/test/java/com/zadmuslim/app2/CalendarAllKeysTest.kt
 f7939f8d5db2fc3d9ee7b72984af3201996e39d3151e21129990992953972e54  ./app/src/test/java/com/zadmuslim/app2/CalendarGapsTest.kt
@@ -2676,7 +2676,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
 6ac7fa403703444edb90663b2f78a2e0b37a96618ac2c2227a98abe05a16c5a9  ./docs/NEEDS_SOURCE.md
-c38f35c8810f3394eb634d470260defa57d4376040ffa2bedae3c6ef6fbcdbfd  ./docs/NUMBERS.md
+efb8947fc772c6bb0ca52ccd2a2ea074bc70f9560288e86911731226635e318f  ./docs/NUMBERS.md
 966b3b11e987fc2df36dfe5d3172f6b461d0c1ecc0d7a50dbbb117852445fadc  ./docs/ORPHAN_ROWS.tsv
 3e84b8ffa831bc823f9bafdc6e36b3d227048b1bd026cf96936204e61c009efe  ./docs/PROCEDURE_VERIFY.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
