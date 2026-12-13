@@ -102,10 +102,14 @@ jobs:
         run: |
           set -euo pipefail
           ls -l app/src/main/assets/oi_search* || true
-          test -f app/src/main/assets/oi_search.idx.gz || { echo "::error::assets/oi_search.idx.gz مش موجود قبل assembleShip"; exit 1; }
+          # AGP بيفكّ أي أصل لاحقته .gz في mergeShipAssets وبيرميه بدون اللاحقة (رن 49088932780).
+          # فالأصل المضغوط في الشجرة لازم يكون .gz.gz — الـAPK بيطلع فيه assets/oi_search.idx.gz
+          # بالبايتات اللي ZsiIndex.ASSET بيفتحها. البوابة tools/gate_no_implicit_gz.py بتفرض الصنف كله.
+          test -f app/src/main/assets/oi_search.idx.gz.gz || { echo "::error::assets/oi_search.idx.gz.gz مش موجود قبل assembleShip"; exit 1; }
+          test ! -e app/src/main/assets/oi_search.idx.gz || { echo "::error::assets/oi_search.idx.gz بلاحقة واحدة — AGP هيفكّه ويرميه بدون .gz، والكود مش هيلاقي أصله"; exit 1; }
           test ! -e app/src/main/assets/oi_search.idx || { echo "::error::الخام assets/oi_search.idx ظهر قبل البناء — حاجة فكّت الضغط"; exit 1; }
-          echo "SHIPPED_GZ_SIZE=$(stat -c%s app/src/main/assets/oi_search.idx.gz)"
-          echo "SHIPPED_GZ_SHA=$(sha256sum app/src/main/assets/oi_search.idx.gz | cut -d' ' -f1)"
+          echo "SHIPPED_GZ_SIZE=$(stat -c%s app/src/main/assets/oi_search.idx.gz.gz)"
+          echo "SHIPPED_GZ_SHA=$(sha256sum app/src/main/assets/oi_search.idx.gz.gz | cut -d' ' -f1)"
 
       - name: Build the signed ship APK
         run: gradle :app:assembleShip -Pzad.allowOversize=YES -x lintVitalAnalyzeRelease -x verifySigning -x verifyApkSigned --no-daemon --stacktrace
