@@ -2,3 +2,4 @@
 G360	agent-01M9Q00BBZYA2ZXAMR9BR59HZV	zero empty display blocks across every data/oi_lz volume (was G228 on my branch)	2026-12-13
 G361	agent-01M9Q00BBZYA2ZXAMR9BR59HZV	one catalog row per book: no unmarked duplicate (was G229)	2026-12-13
 G362	agent-01M9Q00BBZYA2ZXAMR9BR59HZV	shipped text matches its declared source, letters and windows (was G230)	2026-12-13
+G363	agent-01M9Q00BBZYA2ZXAMR9BR59HZV	every volume file opens on a real catalog key	2026-12-13

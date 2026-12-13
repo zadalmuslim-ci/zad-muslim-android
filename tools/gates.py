@@ -10470,3 +10470,9 @@ def G362(root):
 GATES.append(("G360", "zero empty display blocks across data/oi_lz", G360))
 GATES.append(("G361", "one catalog row per book", G361))
 GATES.append(("G362", "shipped text matches its declared source", G362))
+
+def G363(root):
+    return _content_gate(root, 'gate_pack_key_names')
+
+
+GATES.append(("G363", "every volume file opens on a real catalog key", G363))
