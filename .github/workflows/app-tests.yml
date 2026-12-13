@@ -135,6 +135,27 @@ jobs:
           fi
           end=$(date +%s)
           echo "COMPILE=OK seconds=$((end-start))"
+      # 2026-12-13 (main، مقيس على run 49107348553 · shard 5/20 job 151060544009):
+      # الشِردات فشلت وهي بتجيب org.jacoco.agent:0.8.11 من Maven Central:
+      #   Could not GET .../org.jacoco.agent-0.8.11.pom  ==>  Received status code 429 from server: Too Many Requests
+      #   RAN=0 PASS=0 FAIL=0 NO_XML=22
+      # يعني صفر تست اشتغل: الفشل قبل التشغيل، والسبب ٢٠ شِردة بتضرب Maven في نفس اللحظة.
+      # الحل: الكاش يتحلّ هنا كامل (jacocoAgent بيتجاب وقت تشغيل التست، مش وقت الترجمة)،
+      # والشِردات تشتغل --offline فما تكلّمش Maven خالص.
+      - name: Warm the dependency cache the shards will use offline
+        run: |
+          set -o pipefail
+          if ! gradle :app:dependencies --configuration debugUnitTestRuntimeClasspath --no-daemon > deps.log 2>&1; then
+            echo "::error::DEP-RESOLVE=FAIL"; tail -25 deps.log; exit 1
+          fi
+          # تشغيل كلاس واحد سريع هو اللي بيجيب jacocoAgent فعليًا في الكاش —
+          # resolve التبعيات لوحده ما بيمسّش configuration الـagent المفصولة.
+          if ! gradle :app:testDebugUnitTest --tests 'com.zadmuslim.app2.PrayerAlarmsTest' \
+                -Pzad.embedCorpus=YES --no-daemon > warm.log 2>&1; then
+            echo "::error::WARM-TEST=FAIL"; tail -25 warm.log; exit 1
+          fi
+          echo "DEP-CACHE=WARM"
+
       - name: Upload the compiled classes for the shards
         uses: actions/upload-artifact@v4
         with:
@@ -302,8 +323,10 @@ jobs:
           # (maxParallelForks = testForks) · ومراقب jstack بياخد ستاك العمال كل ٣٠ ثانية عشان
           # الكلاس اللي بيضرب السقف يطلع **بالاسم** مش «الرن قعد كتير».
           NPROC=$(nproc); echo "NPROC=$NPROC"
+          # 2026-12-13 (main): --offline مقصود. الكاش اتجهّز في جوب الترجمة (jacocoAgent + التبعيات)،
+          # فالشِردة ما بتحتاجش Maven. أي تبعية ناقصة هتفشل **بالاسم** بدل 429 صامت.
           ( gradle :app:testDebugUnitTest -PtestTimeoutMin=18 -PtestForks=2 -PtestHeap=1200m -PtestForkEvery=0 -DfuzzCycles=$CYCLES $HP \
-              -Pzad.embedCorpus=YES --no-daemon --continue --max-workers=2 \
+              -Pzad.embedCorpus=YES --offline --no-daemon --continue --max-workers=2 \
               ${ARGS[@]+"${ARGS[@]}"} > test.log 2>&1 ; echo $? > gradle_rc.txt ) &
           GRADLE_PID=$!
           mkdir -p jstack
