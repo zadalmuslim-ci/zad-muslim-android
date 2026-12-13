@@ -171,3 +171,4 @@ G362	agent-01M9Q00BBZYA2ZXAMR9BR59HZV	shipped text matches its declared source	2
 G363	agent-01M9Q00BBZYA2ZXAMR9BR59HZV	every volume file opens on a real catalog key	2026-12-14
 G364	agent-01M9Q00BBZYA2ZXAMR9BR59HZV	branch pins the pack that release corpus-v1 actually holds	2026-12-14
 G365	agent-01M9Q00BBZYA2ZXAMR9BR59HZV	pack pins: table matches the files and CorpusImport	2026-12-14
+G367	agent-01M9Q00BBZYA2ZXAMR9BR59HZV	catalogue row count == pinned constant · visible unverified and unresolved-delta counters may only go down	2026-12-14
