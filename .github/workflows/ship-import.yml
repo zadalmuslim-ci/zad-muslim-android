@@ -15,6 +15,7 @@ on:
   push:
     paths:
       - '.ship-import/**'
+      - '.github/workflows/ship-import.yml'
   workflow_dispatch:
     inputs:
       tag:
@@ -170,7 +171,9 @@ jobs:
           adb exec-out screencap -p > 04_library.png
           python3 ui.py texts 04_library.txt
           adb logcat -d -b crash > crash_04.txt 2>/dev/null || true
-          adb logcat -d -t 80 > tail.txt || true
+          adb logcat -d -t 200 > tail.txt || true
+          echo "── PACK / KEYRING / CORPUS من اللوج ──"
+          adb logcat -d | grep -aE "PACK init|KEYRING|CORPUS|CorpusImport|keystore" | tail -40 || true
           SH
           chmod +x emu.sh
           bash -n emu.sh && echo "emu.sh ok"
