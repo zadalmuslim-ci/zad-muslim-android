@@ -9037,6 +9037,49 @@ CANARY["G192"] = ("__files__", [
     ("app/src/main/assets/vol/data/oi_lz/c1.lzma", _g192_blob("لاكن")),
 ])
 
+
+# ================= G193: مسار البحث بيفك وسوم المحتوى قبل ما المستخدم يشوفها =================
+# 2026-12-13 (عيب مقيس على المسلَّم): ٧٢٨ وسم `{{صل}}` في `qis.js` (٥٣٨) و`arbearien_sharh.js` (١٨٦)
+# كانوا بيوصلوا **خام** في نتائج البحث. القارئ سليم لأنه بيمرّ على `Markers`، ومسار البحث ما كانش.
+# `gate_markers.py` كانت بتقيس **المحتوى** مش **مخرج البحث** — فطبع PASS والمستخدم شايف الوسم.
+SEARCH_PATHS = (
+    "app/src/main/java/com/zadmuslim/app2/CorpusSearchIndex.kt",
+    "app/src/main/java/com/zadmuslim/app2/LibTextSearch.kt",
+    "app/src/main/java/com/zadmuslim/app2/RootSearch.kt",
+)
+
+
+def G193(root):
+    """كل مسار بحث لازم يمرّر النص على `Markers.resolve` أو يفوّض لمسار بيعمل كده."""
+    missing = []
+    checked = 0
+    for rel in SEARCH_PATHS:
+        p = os.path.join(root, rel)
+        if not os.path.isfile(p):
+            continue
+        checked += 1
+        t = code_only(rd(p))
+        if "Markers.resolve(" in t:
+            continue
+        # التفويض مسموح بس لو بيدوّر من الفهرس اللي بيفك الوسوم بنفسه.
+        if "CorpusSearchIndex.search(" in t:
+            continue
+        missing.append(os.path.basename(rel))
+    if checked == 0:
+        return _fixture_absent("ملفات البحث مش في الشجرة")
+    if missing:
+        return False, ("%d مسار بحث بيرجّع نص بلا تفكيك وسوم: %s" % (len(missing), " · ".join(missing)))
+    return True, "%d مسار بحث كلهم بيفكوا الوسوم (مباشر أو بالتفويض)" % checked
+
+
+GATES.append(("G193", "مسارات البحث بتفك وسوم المحتوى قبل العرض ({{صل}} ما توصلش للمستخدم)", G193))
+# كاناري: نفس ملف البحث بلا `Markers.resolve` وبلا تفويض ⇒ لازم تفشل.
+CANARY["G193"] = ("__files__", [
+    ("app/src/main/java/com/zadmuslim/app2/CorpusSearchIndex.kt",
+     "package com.zadmuslim.app2\n\nobject CorpusSearchIndex {\n"
+     "    fun search(q: String, limit: Int = 40): Any? = null\n}\n"),
+])
+
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):

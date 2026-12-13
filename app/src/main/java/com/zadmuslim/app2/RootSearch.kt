@@ -45,11 +45,13 @@ object RootSearchData {
     fun bookOf(book: String, ref: String): String =
         if (book.isNotBlank()) book else ref.substringBefore("#").trim()
 
-    fun line(answer: AskAnswer?): String = when {
+    // 2026-12-13: `answer.note` و`unit.label` بييجوا من نصوص الكتب، والكتب فيها وسوم `{{…}}`.
+    // التحويل هنا كخط دفاع تاني — المصدر الأنضف يتنضّف في البناء، بس المحتوى المشحون أصلًا لسه فيه.
+    fun line(answer: AskAnswer?): String = Markers.resolve(when {
         answer == null -> ""
         !answer.understood -> answer.note
         else -> ar(answer.number) + " " + (answer.unit?.label ?: "")
-    }
+    })
 }
 
 @Composable

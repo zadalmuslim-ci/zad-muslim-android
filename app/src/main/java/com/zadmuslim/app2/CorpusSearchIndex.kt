@@ -330,7 +330,11 @@ object CorpusSearchIndex {
             var bi = keys.indexOf(r.bookKey)
             if (bi < 0) { keys.add(r.bookKey); names.add(ZsiBooks.name(r.bookKey)); bi = keys.size - 1 }
             val text = ZsiBooks.lines(r.bookKey, r.ordinal)?.firstOrNull()
-            val body = DisplayText.of(text ?: r.snippet)
+            // 2026-12-13 (عيب مقيس على المسلَّم): ٧٢٨ وسم `{{صل}}` في `qis.js` (٥٣٨) و`arbaeen_sharh.js` (١٨٦)
+            // كانوا بيوصلوا للمستخدم **خام** في نتائج البحث. القارئ سليم لأنه بيمرّ على `Markers`،
+            // ومسار البحث ما كانش. التحويل هنا **قبل** `Snippet` عشان التمييز (ranges) يتحسب على
+            // النص اللي المستخدم هيشوفه، مش على نص فيه وسوم.
+            val body = Markers.resolve(DisplayText.of(text ?: r.snippet))
             val sn = Snippet.of(body, terms)
             // 2026-12-12: نتيجة جوّه حاشية محقق مش نتيجة. الفهرس المشحون فيه الحواشي خلاص، فالفلترة
             // وقت النتيجة، و**بتتعدّ**: المستخدم بيشوف «اتشال ٧ نتايج جوّه حواشي المحقق» مش ٤٣ كأنهم كل حاجة.

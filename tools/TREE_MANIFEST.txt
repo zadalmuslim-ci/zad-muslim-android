@@ -1050,7 +1050,7 @@ a6f5c7805be71e99eb49789ca92318b5a045e84be62fd7a76784116051a62518  ./app/src/main
 e89f56793a545ca5090d6a963a3fef1ce94cb8925f1d047a889d633e742d2ba2  ./app/src/main/java/com/zadmuslim/app2/CorpusFastPath.kt
 a12ca03959db95b8c07f27499d23d3f9cdc0fbdeb42b734757b4e375de8b134f  ./app/src/main/java/com/zadmuslim/app2/CorpusImport.kt
 b30d070d6bd50d3b291b0510fe47eb9b4186ac5a74c49e1333943c68d280a47c  ./app/src/main/java/com/zadmuslim/app2/CorpusImportPolicy.kt
-8adf47d2d8be9d27eb131a94614e2d5e63bf89a0e33540e6e30d84e2ba253973  ./app/src/main/java/com/zadmuslim/app2/CorpusSearchIndex.kt
+bb17ef848b65f884da1694c6fe0841ee7f326c4d95783d853733497848cb0e13  ./app/src/main/java/com/zadmuslim/app2/CorpusSearchIndex.kt
 b52e32b595276d7c089dcb420f5905eac31000a6601a0a9fffd33a743a383494  ./app/src/main/java/com/zadmuslim/app2/CorpusStamp.kt
 d6608812ce9b2ecc8e058503ed49a9f81e7446958dc5e6d42846d35430c403d9  ./app/src/main/java/com/zadmuslim/app2/CrashRevive.kt
 cc1a3cc13183ad45435ef537d8af1346d2bd3a25a4e135fd53dabc12aafba524  ./app/src/main/java/com/zadmuslim/app2/CuratedTopics.kt
@@ -1199,7 +1199,7 @@ df01ab9d48b3b8078f4ac1f8ab43ba4cfc637abebd4074d2e3da9a3432b735e7  ./app/src/main
 52a961d69a98e4975f4fd85d8eec63d03a81e747302aebc9664b629b9678313e  ./app/src/main/java/com/zadmuslim/app2/Res.kt
 cac15449a43c0fcb3ed2bf5c47cac637f7b542e70efa33b6cf80511bf9eb41fe  ./app/src/main/java/com/zadmuslim/app2/Revive.kt
 c8d54c7c094b781929cf977bdabb8b3ad72bad4949bdf9522cf31ef90a57ff0d  ./app/src/main/java/com/zadmuslim/app2/Rijal.kt
-ce329db719cc05916773d71fe3915f053939fcbf757a519d58742de07886322b  ./app/src/main/java/com/zadmuslim/app2/RootSearch.kt
+5adf921d22bc9fdfae33a04a998c09253cc3c0bf31cba816d673211f5e12e958  ./app/src/main/java/com/zadmuslim/app2/RootSearch.kt
 3216d0fcaf28adeba89b293603e45fe654bdc6a0a7783e4617423df81251c610  ./app/src/main/java/com/zadmuslim/app2/RulerScreen.kt
 8970fa5787c32e0b0d584e829bf21150d6b56c46781fc98d9cc37fc0eac769a0  ./app/src/main/java/com/zadmuslim/app2/SafeRead.kt
 dacbe8a7e3b46293c16410cb839146b69ddedd15eddf7f11ee9f7125a4b07873  ./app/src/main/java/com/zadmuslim/app2/SafeState.kt
@@ -2280,7 +2280,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-f3481199b466942fe876f1144a2fa98b9cce7da5747a58abcb22855acc28d097  ./docs/NUMBERS.md
+8706d792b50a596ca19c298f382925b4a665365d188862d78958250bad0ca659  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 7bf8778537ddbae46595f7d9c6b855a0daed192fad571b859f0b189f433f6490  ./docs/SEARCH.md
@@ -2696,7 +2696,7 @@ ec180f07dffe972d06de74bdb63c64bfd3dad38de51160a157331ed208bcf805  ./tools/gate_t
 c4459a33c1aeb9b8f46f044f10e137aaf61efbdfcb555c8d00b5291a70f1d89c  ./tools/gate_ud_reach.py
 301cf38b7ab55aeec402e67796043aafed6b07db5403c9e1ec7c126a4342acd6  ./tools/gate_visible_books.py
 a005bcd92848f4955e9b8b89e6bc9fef3703d966db1ed7231a6fda4e9521b496  ./tools/gate_work_paths.py
-a2048d7b9b8a27a6cf2137901e0be17325f3d3b6153a15da359eda2d8db5949d  ./tools/gates.py
+884e9502fff8d8f7ef6bd7614e08d6ca0ee14b141db5fc7c67f2b4fe838abc70  ./tools/gates.py
 b022bc25505a8dee890e0fcf64d5a17fbd23796bee23f17fc7133465bc65710a  ./tools/gen_app_icons.py
 3c641aa396744a28907f04e3ab0e471264f66d79a510e291fb9e88e489951120  ./tools/gen_catalogue.py
 19dcb43447c69b263bd1a251d3f79a6d9866e18ca73ae35d4cd6efb103c631a8  ./tools/gen_content_backlog.py
