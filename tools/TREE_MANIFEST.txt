@@ -1014,6 +1014,7 @@ c206fe976bd8b204d816328ecece7c2a5521ef40d0df962344e283709502b575  ./app/src/main
 c716743b177c836901672d527b79d6154cb1e85e1092d790223a44c82f57de45  ./app/src/main/java/com/zadmuslim/app2/Direct.kt
 f1f6666f4e1a0087617822cfc214ab6fea9f321ead86aa3ee83325fff2d802ef  ./app/src/main/java/com/zadmuslim/app2/DisplayModes.kt
 c2ebc9149314b917e80fe527edb3e318bac7dc0a0da0b802aea6a75656ae5962  ./app/src/main/java/com/zadmuslim/app2/DriftGuard.kt
+c3f02c0742e8301a3e4030a85fff494188cd7361e9c45d10291b62d5633875ee  ./app/src/main/java/com/zadmuslim/app2/ElderVoice.kt
 8a5d05df22a7d293cee4b546c49c189ec61544e5540a1aaaec644df081eca7f8  ./app/src/main/java/com/zadmuslim/app2/EmergencyCorner.kt
 94ad2d89004035899557d99c364833d572f6ca5ae1b6232ebe2d3580d6cce4a8  ./app/src/main/java/com/zadmuslim/app2/EmergencyV3.kt
 7feb827f21733e15d2a91a898b93f92df69d1717c9e499ce5b968037a7c94da0  ./app/src/main/java/com/zadmuslim/app2/ExportedPolicy.kt
@@ -1601,6 +1602,7 @@ ee87b90646e9271be48bd419afa7acaf2da34a1870ee3e7306baa46c4bc2aa42  ./app/src/test
 ea04b6a931617d31bd39cff0a58c0a5b7e5cf42a5dc437a8b83fb3951ff76db8  ./app/src/test/java/com/zadmuslim/app2/DumpDirectTest.kt
 f488ea2a22446a10521d02625db3b22915279445c9edf6419361f42987d1efff  ./app/src/test/java/com/zadmuslim/app2/EgyptDstWiringTest.kt
 2063c8720d57eca80dac7bfb1b034ca07901e127919fcca9f49c4792961ea350  ./app/src/test/java/com/zadmuslim/app2/EgyptHolidaysTest.kt
+165b666a5c718194a78acd86a67347cd4623696b682c4c4a088a0f64a1e70a15  ./app/src/test/java/com/zadmuslim/app2/ElderVoiceTest.kt
 5fb5f4e353a3949d66f073063401a8d58241e995e39a92965324262981442688  ./app/src/test/java/com/zadmuslim/app2/EmergencyV3Test.kt
 01219978012f2522175e922f2f5a8c86bbceb565a73f5c38d180f901f36a869a  ./app/src/test/java/com/zadmuslim/app2/ExactAlarmContractTest.kt
 98c504af65c53ee6803cc8f85935d73a023904475316516e3b401b019880bdd5  ./app/src/test/java/com/zadmuslim/app2/ExportedPolicyTest.kt
@@ -1956,7 +1958,7 @@ e8748125fb2a27f7af5b46f3a4b3ac33b9ee6c77af46f7280836e093500f6ab6  ./build.gradle
 26b1d9b0be5b7ff1085a22798eae167f46d0b8077a01eaabc2d9d83cc58f2c5f  ./content/src/main/kotlin/com/zadmuslim/content/PackSource.kt
 7d45655371f1ec805e148b1760c1d8a8aaf8f04e57b2eb73fe89df6c75833b6f  ./content/src/test/kotlin/com/zadmuslim/content/ContentTest.kt
 a99ca817df24b46416738dd9e25e04a3bee9b2dff3bf616c6f687a8bcf022d40  ./content/src/test/kotlin/com/zadmuslim/content/PackErrorsTest.kt
-1d8e4db117554b81faa34b16a8aef2422dc98843197b65e0a56051aa9324303c  ./core/build.gradle.kts
+b10bc6511e112262c51e31c56f17304a0ed5c9d9e66d8f8c2d96bd375070a667  ./core/build.gradle.kts
 491f9fbda8ea077fc91b05cff54cb37807cd7ce1fdc753a66dceda9b61c66a51  ./core/src/main/kotlin/zadcore/AsmaOrder.kt
 0fcbbdc05d47d76987d5ee349ced5577d112c6f8878a23b55ccd4b5f1e390a0f  ./core/src/main/kotlin/zadcore/ClockPlan.kt
 7b24aae2e55b59411e3776e8001145c9539b3ee9bd12a705f31266c3840ce12a  ./core/src/main/kotlin/zadcore/Coptic.kt
@@ -1984,9 +1986,6 @@ f5473912448476772ea2ed9929dfb381f31cd2d70979e1b9fb757809e823a896  ./core/src/mai
 726a0ab1bb272cb3fcc752581a88c3906b208b8dbea278d09e1afc76d03b873a  ./core/src/main/kotlin/zadcore/NarratorIndex.kt
 6b1153fa87abc56cadc79d509d95f984075f1638e06ae017e9228be3b3091119  ./core/src/main/kotlin/zadcore/NarratorKey.kt
 6d91d2c9f3e326049146f19d6e3291fa6ddad4fc7d28dd38219d8e21533952e8  ./core/src/main/kotlin/zadcore/NumberIndex.kt
-7f686d21cb7f81ac39abbd273c5162c2bf16853961a95ce64860e453ddc81731  ./core/src/main/kotlin/zadcore/P3Check.kt
-ef2f17fde93cd4b2d0eb59d281c353903c763f74d5e1f097db51b77b6345d351  ./core/src/main/kotlin/zadcore/P4bCheck.kt
-d7046cdd3b1f667db76f0dcfe080146209dec17edcac628731b65d2f2aec7b77  ./core/src/main/kotlin/zadcore/P6Check.kt
 ffa597bc71a137a7ba7bda6c10ced87e2646469b998c70b70fa478adbacc7f66  ./core/src/main/kotlin/zadcore/PracticalTools.kt
 e2a79c80e94d353a07810f000665a20e913121aeee5d3347aa59698099d6a82b  ./core/src/main/kotlin/zadcore/PrayerCalc.kt
 0e88b289d21f671add419d4ee030457cd313ab0729ea7d39cb4aca984c285971  ./core/src/main/kotlin/zadcore/QAsk.kt
@@ -2035,8 +2034,11 @@ ee6522e2667d33cb834251a1a5f3614657b98c673a9f400340b2a0e6d9a3be1f  ./core/src/tes
 c887d52bedd1a423aa15b7fe879e4e56a9c1f63e9a0f5a1f6f374b3d56cf07dc  ./core/src/test/kotlin/zadcore/NarratorKeyTest.kt
 23a64c0f25f20490cb2be447fc741102229002155b2bedcf8663a6883fb1cb66  ./core/src/test/kotlin/zadcore/NormParityTest.kt
 5887672fb81e9265cf97337478ef9229605fe809c72c74841520ffa4e6317f8a  ./core/src/test/kotlin/zadcore/NumberIndexTest.kt
+7f686d21cb7f81ac39abbd273c5162c2bf16853961a95ce64860e453ddc81731  ./core/src/test/kotlin/zadcore/P3Check.kt
 b10782d179c9edee1ea85c9096319121c2b86ba78dfa0874aa74801fa919fa27  ./core/src/test/kotlin/zadcore/P4Check.kt
+ef2f17fde93cd4b2d0eb59d281c353903c763f74d5e1f097db51b77b6345d351  ./core/src/test/kotlin/zadcore/P4bCheck.kt
 1ef9317c2cb2221c3a9a3ab7f44d89a25855c42919fc590d8d6cceae455d6e32  ./core/src/test/kotlin/zadcore/P5Check.kt
+d7046cdd3b1f667db76f0dcfe080146209dec17edcac628731b65d2f2aec7b77  ./core/src/test/kotlin/zadcore/P6Check.kt
 a4c0ef147ca880f82dbd49bb91a42f58fc9d1c612bd6e7cc5372b8259930268b  ./core/src/test/kotlin/zadcore/P7Check.kt
 2475b0950f17ce18bba5b2f17a84f6f2eff84b3dcfd0057ed059f364f4b740bb  ./core/src/test/kotlin/zadcore/QAskTest.kt
 56f6cdbeca5e667a1bc62c4668943c88da8d8f9a1059d59430b8d14d13152532  ./core/src/test/kotlin/zadcore/RulerTest.kt
@@ -2185,7 +2187,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-22cf9a1ffe8ab7a9ef76a730b25940b3df7a8e33b11a8274c9e239778bec6780  ./docs/NUMBERS.md
+0631cfe4405710be0028b59534a4904b0fb32c626bc223f839ad37c8934bb1c3  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 822e5f51d3a2e53e85ca30e806442ad01e6103d678038a0e78d2328b5dd7b6b5  ./docs/SEARCH.md
@@ -2724,7 +2726,7 @@ f6cba67772ac2d95ea3a69b45da10ffb0becb00447bf4c45421bef6b5e28b67a  ./tools/topic_
 42cd2d1309a7d70e9b528d3550bdc5c2fb7af40c65d42969951d0a25aab18d3c  ./tools/topics_build.py
 ac92ce6a0895765a85741b14a0d3daa4d84e204e1fd73e606d86af682a20df65  ./tools/topics_index.tsv
 31613f9b3738eb8aa418f88f860828d9c13e1d08acb3d6e5b4d3353868535121  ./tools/ui_audit.py
-1f62bde3dc5ec4ea43c3c77f5f6bfd234e6728cc11391a290ba93d32ff3cd9d3  ./tools/ui_pins.json
+df305bd7695210b765417758d29868a7dff29732f5086f827b5ee487d985eeed  ./tools/ui_pins.json
 f450b908f10b419f567cb63de2b1c1e65ae9a4ab668ecf530f5cde685de00d43  ./tools/ui_spell_allow.tsv
 b13416911db32fecd48cb19312eeb99fae4c2eb8600ca677037736351b780b45  ./tools/ui_spell_forbidden.tsv
 8c7d479fb0f097b8973042685b4e11b1569875bc7ea23f742e27789e69d0300b  ./tools/unref_analyse.py
