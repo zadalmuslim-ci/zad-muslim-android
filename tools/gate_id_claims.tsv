@@ -5,3 +5,4 @@ G382	tools/spelling/canary_counts_honest.py	zero audited books is MISSING (exit 
 G383	tools/spelling/canary_dead_word_guard.py	the dead word-level Quran guard must not come back	G380-G399	tools/spelling/canary_dead_word_guard.py
 G384	tools/spelling/canary_parser_strict.py	a truncated model answer is a reject and the reject is counted	G380-G399	tools/spelling/canary_parser_strict.py
 G385	tools/spelling/canary_quran_literal.py	Quran protection: broad markers + literal run / skeleton match, canaried both ways	G380-G399	tools/spelling/canary_quran_literal.py
+G386	tools/gate_text_integrity.py	text integrity per book: tree letters vs source letters using the builder's own parse+strip_bib_header (cumulative volume coverage, partial sources unmeasured); loss<98% or duplication>102% fails	G380-G399	tools/canary_g386.py

@@ -4,7 +4,8 @@
 import glob, os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 fail = 0
-for f in sorted(glob.glob(os.path.join(HERE, 'canary_*.py'))):
+files = sorted(glob.glob(os.path.join(HERE, 'canary_*.py'))) + sorted(glob.glob(os.path.join(HERE, '..', 'canary_*.py')))
+for f in files:
     r = subprocess.run([sys.executable, f], capture_output=True, text=True, timeout=300)
     last = [l for l in r.stdout.strip().splitlines() if l.strip()][-1:] or ['<no output>']
     print('%-34s exit=%d  %s' % (os.path.basename(f), r.returncode, last[0]))
