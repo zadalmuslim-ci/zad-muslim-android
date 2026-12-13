@@ -14,6 +14,7 @@ import re
 
 DEFECTS = os.path.join("tools", "DEFECTS.tsv")
 CLOSED = {"fixed", "closed", "done"}
+SELF_GATE = "G203"   # البوابة ما تشهدش لنفسها (main، 2026-12-13)
 
 
 def _mods(tools_dir):
@@ -54,22 +55,62 @@ def check(root, gates_list=None, canary_map=None):
             problems.append("%d بوابة بلا عطل مزروع: %s" % (len(uncov), ",".join(uncov)))
         if stray:
             problems.append("كاناري لأرقام مش في السجل: %s" % ",".join(sorted(stray)))
-    # كل عيب مقفول لازم بوابة
+    # كل عيب مقفول لازم حارس حقيقي: بوابة موجودة في السجل ومعاها كاناري (ومش G203 نفسها)،
+    # أو تست موجود فعلًا في الشجرة باسمه. «حقل مكتوب» مش حماية.
     df = os.path.join(root, DEFECTS)
     n_def, no_gate = 0, []
     if os.path.isfile(df):
         import csv
         with open(df, encoding="utf-8") as f:
             rows = list(csv.DictReader(f, delimiter="\t"))
+        ids = {g[0] for g in gates_list} if gates_list is not None else set()
         for r in rows:
             st = (r.get("status") or "").strip().lower()
-            if st in CLOSED:
-                n_def += 1
-                ref = (r.get("canary") or r.get("gate_id") or "").strip()
-                if not ref:
-                    no_gate.append((r.get("id") or "?").strip())
+            if st not in CLOSED:
+                continue
+            n_def += 1
+            ref = (r.get("canary") or r.get("gate_id") or "").strip()
+            did = (r.get("id") or "?").strip()
+            if not ref:
+                no_gate.append(did + "(بلا مرجع)")
+                continue
+            gids = re.findall(r"G\d+", ref)
+            if gids:
+                bad = []
+                for g in gids:
+                    if g == SELF_GATE:
+                        bad.append(g + "=البوابة نفسها")
+                    elif gates_list is not None and g not in ids:
+                        bad.append(g + "=مش في السجل")
+                    elif canary_map is not None and g not in canary_map:
+                        bad.append(g + "=بلا كاناري")
+                if bad:
+                    no_gate.append(did + "(" + ",".join(bad) + ")")
+                continue
+            # مرجع تست: لازم ملف التست موجود في الشجرة بالاسم
+            found = False
+            want = ref.split()[0].split(".")[0]
+            for dirpath, dns, fns in os.walk(root):
+                dns[:] = [d for d in dns if d not in (".git", "build", ".gradle", "__pycache__")]
+                if "src/test" not in dirpath.replace(os.sep, "/") and \
+                        "src/androidTest" not in dirpath.replace(os.sep, "/"):
+                    continue
+                for fn in fns:
+                    if not fn.endswith(".kt"):
+                        continue
+                    try:
+                        txt = open(os.path.join(dirpath, fn), encoding="utf-8").read()
+                    except Exception:
+                        continue
+                    if want in fn or want in txt:
+                        found = True
+                        break
+                if found:
+                    break
+            if not found:
+                no_gate.append(did + "(مرجع مش موجود في الشجرة)")
         if no_gate:
-            problems.append("%d عيب مقفول بلا بوابة: %s" % (len(no_gate), ",".join(no_gate[:12])))
+            problems.append("%d عيب مقفول بلا حارس حقيقي: %s" % (len(no_gate), ",".join(no_gate[:14])))
     if problems:
         return False, "%d مشكلة: %s" % (len(problems), " · ".join(problems))
     return True, ("موديولات=%d (ميتة=0) · بوابات=%d (بلا كاناري=%d) · عيوب مقفولة=%d (بلا بوابة=0)"

@@ -9614,3 +9614,32 @@ try:
     _REQUIRES_REAL_DATA["G203"] = "محتاج tools/ الحقيقية (٨٦ موديول بوابة) — الشجرة المصنوعة مفيهاش سجل"
 except NameError:  # pragma: no cover
     pass
+
+
+# ============ G204/G205: حراس العيبين المقفولين بلا حماية (main، 2026-12-13) ============
+# الدرس: «عيوب بتتقفل بلا حماية» — كل عيب مقفول لازم بوابة بكاناري بيزرع العيب ويثبت إنها بتحمرّ.
+# G203 ما تشهدش لنفسها؛ دي بوابات حقيقية بتقيس الشجرة.
+import gate_defect_guards as _gdg
+
+
+def G204(root):
+    return _gdg.gates_paths_app(root)
+
+
+def G205(root):
+    return _gdg.frame_d09_absent(root)
+
+
+GATES.append(("G204", "مسارات بوابات الـCI بتسمع app/core/zpk/assets — مش tools/** بس", G204))
+GATES.append(("G205", "الأصل المشال frame_d09 والكود اللي بيستدعيه ما رجعوش", G205))
+# كاناري G204: gates.yml بيسمع tools/** بس ⇒ لازم تحمر.
+CANARY["G204"] = ("__files__", [
+    (".github/workflows/gates.yml",
+     "name: gates\non:\n  pull_request:\n    paths:\n      - 'tools/**'\n"),
+])
+# كاناري G205: ملف كود بيشاور على الأصل المشال ⇒ لازم تحمر.
+CANARY["G205"] = ("__files__", [
+    ("app/src/main/java/com/zadmuslim/app2/ZzFrameCanary.kt",
+     "package com.zadmuslim.app2\n// يرسم mushaf/frame_d09_1332x2808.webp\n"),
+])
+_REQUIRES_REAL_DATA["G204"] = "محتاج .github/workflows/gates.yml الحقيقي"
