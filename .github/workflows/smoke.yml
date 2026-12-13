@@ -238,10 +238,50 @@ jobs:
           path: |
             emulator_smoke.tsv
             shots/
+            apk-size.tsv
+            apk-unzip.txt
             crash.txt
             sweep.txt
             start.txt
           if-no-files-found: warn
+
+      - name: apk-size.tsv — الـAPK مركّب من إيه
+        if: always()
+        run: |
+          set -uo pipefail
+          [ -s out/app-ciTest.apk ] || { echo "::warning::مفيش APK — مفيش جدول حجم"; exit 0; }
+          unzip -l out/app-ciTest.apk > apk-unzip.txt 2>/dev/null || true
+          python3 - <<'PY2'
+          import re, os, collections
+          tot = 0; per = collections.Counter(); big = []
+          for ln in open('apk-unzip.txt', errors='replace'):
+              m = re.match(r'\s*(\d+)\s+\S+\s+\S+\s+(.+)$', ln)
+              if not m: continue
+              n = int(m.group(1)); name = m.group(2).strip()
+              if name.endswith('/') or name == 'Name': continue
+              tot += n
+              if name.startswith('classes') and name.endswith('.dex'): k = 'classes*.dex'
+              elif name.startswith('lib/'): k = 'lib/' + (name.split('/')[1] if name.count('/') > 1 else '?')
+              elif name.startswith('assets/'):
+                  rest = name[len('assets/'):]
+                  k = 'assets/' + (rest.split('/')[0] + '/' if '/' in rest else rest)
+              elif name.startswith('res/'): k = 'res/'
+              elif name.startswith('META-INF/'): k = 'META-INF/'
+              elif name.startswith('fonts/') or '/fonts/' in name or name.endswith('.ttf') or name.endswith('.otf'): k = 'fonts'
+              else: k = name.split('/')[0] + '/' if '/' in name else name
+              per[k] += n
+              if n >= 1_000_000: big.append((n, name))
+          with open('apk-size.tsv', 'w', encoding='utf-8') as f:
+              f.write('section\tbytes\tpct\n')
+              for k, v in per.most_common():
+                  f.write('%s\t%d\t%.2f\n' % (k, v, 100.0 * v / tot if tot else 0))
+              f.write('TOTAL\t%d\t100.00\n' % tot)
+              f.write('# files >= 1MB\n')
+              for n, name in sorted(big, reverse=True):
+                  f.write('%s\t%d\t%.2f\n' % (name, n, 100.0 * n / tot if tot else 0))
+          print('APK_TOTAL_BYTES=%d sections=%d big_files=%d' % (tot, len(per), len(big)))
+          for k, v in per.most_common(12): print('  %-28s %12d  %5.1f%%' % (k, v, 100.0*v/tot))
+          PY2
 
       - name: الحكم — فشل بالاسم
         if: always()
