@@ -460,6 +460,12 @@ def main():
         print("FAIL " + b)
     print("scanned_calls=%d bool_write_funs=%d bool_write_sites=%d violations=%d"
           % (calls, len(writers), sites, len(bad)))
+    # 2026-12-13 (طلب main، R20): صفر نداء مقيس = القياس مش حاصل. البوابة كانت بتقول PASS
+    # على شجرة فاضية، و«بوابة بتعدّي على صفر مدخلات» مش بوابة.
+    if calls == 0:
+        print("FAIL صفر نداء كتابة مقيس — القياس مش حاصل (شجرة فاضية أو مشروع مش موجود)")
+        print("verdict=FAIL")
+        return 1
     print("verdict=" + ("PASS" if not bad else "FAIL"))
     return 0 if not bad else 1
 

@@ -77,7 +77,14 @@ def main():
     bad = scan(tree)
     for f, line, kind, what in bad:
         print("FAIL %s:%d %s %s" % (f, line, kind, what))
-    print("checked=%s violations=%d" % (tree / "app/src/test", len(bad)))
+    testdir = tree / "app/src/test"
+    nfiles = sum(1 for _ in testdir.rglob("*.kt")) if testdir.is_dir() else 0
+    print("checked=%s files=%d violations=%d" % (testdir, nfiles, len(bad)))
+    # 2026-12-13 (طلب main، R20): صفر ملف تست مقروء = القياس مش حاصل، مش PASS.
+    if nfiles == 0:
+        print("FAIL صفر ملف تست مقروء — القياس مش حاصل (شجرة فاضية أو مسار غلط)")
+        print("verdict=FAIL")
+        return 1
     print("verdict=" + ("PASS" if not bad else "FAIL"))
     return 0 if not bad else 1
 
