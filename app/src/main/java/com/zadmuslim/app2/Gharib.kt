@@ -397,7 +397,7 @@ fun WordMeaningDialog(
     // مدخل المستخدم بيظهر قبل المعجم، والتطبيع بنفس دالة المعجم (تشكيل/تطويل/ألف/ياء/تاء).
     val mine = remember(word) {
         val q = Gharib.norm(word)
-        if (q.isBlank()) null else UserDataDigest.rows("myGloss").firstOrNull {
+        if (q.isBlank()) null else UserData.rows("myGloss").firstOrNull {
             val t = Gharib.norm(it.title)
             t == q || (t.isNotEmpty() && q.isNotEmpty() && (t.contains(q) || q.contains(t)))
         }

@@ -33,7 +33,7 @@ dd504249173b565b155bbc514e222f9b6f64f1bbe7952174ebd26c8b24e30ad7  ./RESULTS/moti
 b68b1f9f112cbb30859a85ca9a5181bd90a4fb89ab81dfbcc1e90f8e886b99e9  ./RESULTS/perf.json
 5112219128de749a41c4cb291d117dc9feeb90f41f8d7f7694fe7ff6f8042ba4  ./SOURCES.md
 4b709088782a148edc1318272d1a081678a0fb9cbf2555c6a71c5341a8fb0b10  ./STATE.md
-3481137109fca69a94d382f9df11f6b0452ca259cd6b47e6016b24272f99533f  ./app/build.gradle.kts
+88ecd6d860609ad2be07af6fee813e555d7b2354743ef87b8df10c5b5d52ecb1  ./app/build.gradle.kts
 389071b0d9dea5ffc1bd770b18741a9c01d573dac8229a02c251fadaa29422a5  ./app/proguard-rules.pro
 1791e367a99e27e105244c0f80ecdccc7590ce8e0be962f5ef7f179d809a06fb  ./app/src/androidTest/AndroidManifest.xml
 3c341ed6cbcf59f525e217669c086360c736ad2a002f8725c5189971e9846a98  ./app/src/androidTest/java/com/zadmuslim/app2/HarmonyProbe.kt
@@ -985,7 +985,7 @@ a88f7300d16695785347691aee05be9f492d8eb11e531cd2bce76786bcc364a3  ./app/src/main
 7f9f86bf6f640038faccbc70208c3d8657906441f58a2352e9d4ba1324445174  ./app/src/main/java/com/zadmuslim/app2/Books.kt
 ba4ed67a2741f0177911703e43774092e86fad5fc02a8eabdc5e8bcf917f1a2c  ./app/src/main/java/com/zadmuslim/app2/BootCounter.kt
 1efe0df2d2ce77791954fb51f974ac0e9f68136c39b7757fd3d884b5a9740241  ./app/src/main/java/com/zadmuslim/app2/CalSettings.kt
-9437c5d3e219095b0fafeb040e691826bc5d538c28522ddf657d5a534bbe47d2  ./app/src/main/java/com/zadmuslim/app2/Calendars.kt
+2e96db075449954aa4cebc0f4e5fbcc72c2e3bb38b285abe545f032996d12f3d  ./app/src/main/java/com/zadmuslim/app2/Calendars.kt
 81d4e581b9dd58d2d67cd24e2bbc7df380e8f27c4da7d4f55002d68c1947c709  ./app/src/main/java/com/zadmuslim/app2/Casts.kt
 41f87ce1b6fd3aef5f71f8d6a252232806fb7ceb7af73d4a71939863a988f400  ./app/src/main/java/com/zadmuslim/app2/CertPolicy.kt
 1ec2c900afd29665968ff095139e3d025463072559faad4068e7de1e68aedef7  ./app/src/main/java/com/zadmuslim/app2/ClockAlarms.kt
@@ -1028,7 +1028,7 @@ f850d0e57524081288889c45a50c1bf2a3431d31afadfe6e72126981a2f1ad4a  ./app/src/main
 d017b9dd1cb519d91401bc7475c0f7678dd758791d15cd1f34adeab2d97e1fdb  ./app/src/main/java/com/zadmuslim/app2/FridayScheduler.kt
 179f1b62b5217402e2625f0a6c17a4a8b2cc79355b03edb402bbece146701c3a  ./app/src/main/java/com/zadmuslim/app2/Gen713.kt
 7bc44f2a68ec4aa802fa849bd65a3760831f0af3f549a3c1260f2911365520d6  ./app/src/main/java/com/zadmuslim/app2/GenScreens.kt
-724f4c6459d9f554f1d81de60f8f938d803eca7dad90a8ea6a0410ecb922357a  ./app/src/main/java/com/zadmuslim/app2/Gharib.kt
+42cb54c0959dc8f50f105a4d029d30b88fedb838ac4b2574004417e663fd0891  ./app/src/main/java/com/zadmuslim/app2/Gharib.kt
 b6557f5b79648bff30467613db50788bf1c8f8622b2e13d04d823d0b4a0ce1b5  ./app/src/main/java/com/zadmuslim/app2/Glass.kt
 eb22c8d508fe84f898d22aa8b7e8b770b45679aa3611421e33c4a7905c650f39  ./app/src/main/java/com/zadmuslim/app2/GlassPage.kt
 259faaafbed30ac311ee372e5380d4d1b1b98f2c9cd949482539f0a5aa41078d  ./app/src/main/java/com/zadmuslim/app2/GlassSurface.kt
@@ -1146,7 +1146,7 @@ ce329db719cc05916773d71fe3915f053939fcbf757a519d58742de07886322b  ./app/src/main
 3216d0fcaf28adeba89b293603e45fe654bdc6a0a7783e4617423df81251c610  ./app/src/main/java/com/zadmuslim/app2/RulerScreen.kt
 8970fa5787c32e0b0d584e829bf21150d6b56c46781fc98d9cc37fc0eac769a0  ./app/src/main/java/com/zadmuslim/app2/SafeRead.kt
 dacbe8a7e3b46293c16410cb839146b69ddedd15eddf7f11ee9f7125a4b07873  ./app/src/main/java/com/zadmuslim/app2/SafeState.kt
-a2f8ce043ab5c2ab45628c6e1006da98b152ada1ce8e4e1aa7167e73c4b61c6c  ./app/src/main/java/com/zadmuslim/app2/Screens.kt
+ae37cb8211dc60afa0e01904cae0d96c4dfc719fbde93ed974e1e0a8b8c55567  ./app/src/main/java/com/zadmuslim/app2/Screens.kt
 3d56fc397aa35e15a06ffd76f3706a912f0c89d85785abbc2f533d460f8748b2  ./app/src/main/java/com/zadmuslim/app2/Seal.kt
 babbe69df31ea6ba0bb70b7d62b2001d12133c0df2eee0578706cdd701b0739e  ./app/src/main/java/com/zadmuslim/app2/SecureScreen.kt
 11386bd06e1e3fc75ee6510227917862dbebf1f1093abf330a2e7ad9dcc807d2  ./app/src/main/java/com/zadmuslim/app2/Security.kt
@@ -1189,7 +1189,7 @@ af7375a491581cf1d726c105f1b470d3be45121df7ff7955153c539b1aa25f29  ./app/src/main
 9b77fd7b0d99b28cae95065df38aeba5ec32bbf800b22742fe09f6f00b27e19a  ./app/src/main/java/com/zadmuslim/app2/TopicIndexScreen.kt
 381cbb5ec8b3cbc345ec9013a2d6c7e46e3c0d34b1dd8630b0e94c1808e832ef  ./app/src/main/java/com/zadmuslim/app2/TopicPage.kt
 f980f88b03f039f067b3655bae3ec97ee0416f2b3896b0efe275b4f1a4cd7f77  ./app/src/main/java/com/zadmuslim/app2/TopicPageLayout.kt
-1419b8e52e37567c144778489f9ba562cdd2d7a8366d496cd061a950770b48d5  ./app/src/main/java/com/zadmuslim/app2/TopicPageScreen.kt
+c79a7959c6d38d3a2b0377199fa32fd9178046171c2e88b7e3a3d91f0733cd12  ./app/src/main/java/com/zadmuslim/app2/TopicPageScreen.kt
 678620978092aa4e9b06c21d015b6a01ccf0f76474da84e2d96cf877f9563c85  ./app/src/main/java/com/zadmuslim/app2/TzOffset.kt
 b289798f9d73ab76dfa3696f1b676c5faccfa33f944f5d77eb9bdb4f453e3be9  ./app/src/main/java/com/zadmuslim/app2/UiUnits.kt
 0fc75b1029d4c474ced92222ffeb971b5ee4a2f6814f691f1cae449af053c495  ./app/src/main/java/com/zadmuslim/app2/UnifiedSearchScreen.kt
@@ -2217,7 +2217,7 @@ af7b0e1c5c0ee70ca13847ea4bfddf6a73c92819bf0e56d748a03d21b668a111  ./spec/token_f
 c7074850cd629f769dbf9ad1fa60536a8405339a6ddfb4ae357e7d86b1f54687  ./spelling_log.csv
 d1042fcc5df16a550922fe816cd3bceb0c93ce758b6e4a3cde0fb038b8869224  ./testdata/zad_corpus.manifest
 25df9379274b4bb767c5efc510a534dc886431e8924eca9ee553ada52c1e35cb  ./tools/A2_EXCEPTIONS.tsv
-f5797481ca38071f9e1ef3f840d8254a3d4aef0c2345abae8049c99e8c2750e7  ./tools/ALERTS.tsv
+718943b697e95e22dcb3cfca6b9465668479db488d616e4a76852522d55bbb7e  ./tools/ALERTS.tsv
 e48d9c778f5a7927ce3d0849c898845cbab87286d3e0c3560444404855b90864  ./tools/APK_CEILING_MB.txt
 45a7b47a832576c89bcfd002a44ee6ccd059b1a9e1373c6d84411b7763fbaf2b  ./tools/APPLE8_BASELINE.txt
 ea83644bea6c85da3a889bed021133885c85f0532e3a4f601f4269bde13d212c  ./tools/CATALOGUE_354.tsv
@@ -2589,18 +2589,18 @@ be474936558668082414ed8ae74fd6d9526bfeefd2b2ef353e0aa5f08855fbc7  ./tools/mushaf
 0b833cda5d916c55b91d2abb4db1e5880ddada1ad4492bb1ba51c075b9a484cc  ./tools/mushaf_manifest.py
 577005675b3af3192ade43f7c72a2467575515fd0ccfc1554d27bd2692fcd6b8  ./tools/mutammim.json
 b8f36d73274e7f67837396929e5840781e2daa684f39b50b13d8ce4205cd2bd6  ./tools/mutammim.py
-14113c483c8d79a299e69133a5787a8ecfe88bec49f639f579ad317bdf93b4f1  ./tools/mutammim_alerts_outbox.md
+afd7e549def8ad6429b40e1f35a784022b0af57ae9cfcbee5f612c42e23d19f6  ./tools/mutammim_alerts_outbox.md
 c7060722e7d3ebf3448c8eaf05250a09e2b7b910f725610012e1b70814d51cb4  ./tools/mutammim_audit.py
 7be7ffbb3aa79df66897e9fa2fd6ee0bc4a3c89ec695de92763b96f66024bb3c  ./tools/mutammim_daemon.sh
 93853f9e22693967b0092711e40686fd041cb9c72f1a1500d4c012e3c989c771  ./tools/mutammim_fill.py
-b4b507ea86a4298d2165af348135a982662bb1de01f1ac1a7605b4e425d854b8  ./tools/mutammim_heartbeat.txt
+2aed74eb63c90f4b90d507f8572b49690bad42343588f1d031ded16ee619f3bf  ./tools/mutammim_heartbeat.txt
 52e7cdaca930ff8ad9c6cd70d5a59ceb093a3812277abc956cd7113ce8de1e49  ./tools/mutammim_install.py
-686d7fbc9256e7e601554258ffc08f7acee948cc3977a9c96d249af0a9fb2012  ./tools/mutammim_log.tsv
+9542b88389645788e3e4ee608d49246c1c770bbda6e78235094d0b75a90c326a  ./tools/mutammim_log.tsv
 1b0314b8b5b4afa32d340b2fc22c82ce14899b8137c9fbd48b14176037abc190  ./tools/mutammim_plan_alerts.py
 df303109cbf7400ae416c77444f32a34637352e6138fd7bed66e9fbd5069427f  ./tools/mutammim_probes.py
-51dabf2b3e07d99ff25ea1a468ab1ee58d4d6193b65151ae9ed66db562e5ac21  ./tools/mutammim_report.md
+14fc968ed15d1259552fb91e94cdb46be3f57c70a9ce63c18b53d93fc38b5f26  ./tools/mutammim_report.md
 b95240f79b4895f38d4f4f5c1f369cf4f36784a76da6543ef14efd6f225744e6  ./tools/mutammim_seed.json
-4f9d57b3a56cfe1aeae12a46ff3b72262de7579c39052cfab8c4473fe9a66232  ./tools/mutammim_state.json
+d482b02093c5111bb785b955257592b662686631185899d102967a596b6b8095  ./tools/mutammim_state.json
 548b1f87a4d691e1b9eb06bd56389df8ba351c64ef115379efe1fd0f34c2306a  ./tools/mutation_check.py
 2f52467923aa017f0cabc83e423d6fa6ac1abcfae435ed1e8949dfaa0365208f  ./tools/name_decisions.tsv
 affcde96d86a254f4547542cba2765d7388bafb09e20a9966500faeaa40cb97f  ./tools/next_id.py

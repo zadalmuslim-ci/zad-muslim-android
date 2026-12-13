@@ -140,7 +140,7 @@ fun TopicPageScreen(surah: Int) {
                             modifier = Modifier.padding(horizontal = dpx(ZadIdentity.space(6))).testTag("topicpage_tadabbur_empty"),
                         )
                     } else {
-                        UserDataDigest.rows("tadabburLog").takeLast(3).forEach { r ->
+                        UserData.rows("tadabburLog").takeLast(3).forEach { r ->
                             ZadType(
                                 "• " + r.title,
                                 ZadIdentity.Role.BODY, d, p.primaryInk,

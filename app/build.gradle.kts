@@ -485,6 +485,9 @@ android {
   kotlinOptions { jvmTarget = "17" }
 }
 dependencies {
+  // 2026-12-13: PerfJank بيستورد androidx.metrics.performance (JankStats/FrameData) والاعتمادية
+  // مكانتش معلنة أصلًا ⇒ ١١ خطأ كومبايل. 1.0.0 هو المستقر (developer.android.com/jetpack/androidx/releases/metrics).
+  implementation("androidx.metrics:metrics-performance:1.0.0")
   testImplementation("junit:junit:4.13.2")
   testImplementation("org.robolectric:robolectric:4.13")
   // Screenshot capture on the JVM. Roborazzi sits on the Robolectric native-graphics path this module already

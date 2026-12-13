@@ -281,9 +281,10 @@ fun CalendarsScreen(tag: String = "calendars", today: LocalDate = AppClock.grego
             }
         }
         // 2026-12-13 (توصيل): «دفتر المناسبات» كان بيتخزن ومحدش بيقراه — أقرب مناسبة منه تظهر هنا.
-        val occasion = remember { UserDataDigest.nextUpcoming("dates", today.toEpochDay()) }
-        if (occasion != null) item(key = "dates") {
-            Column(Modifier.fillMaxWidth().padding(top = dpx(ZadIdentity.space(3)))) {
+        // remember لازم يكون جوه item: الـLazyListScope مش @Composable (كان بيمنع الكومبايل).
+        item(key = "dates") {
+            val occasion = remember { UserDataDigest.nextUpcoming("dates", today.toEpochDay()) }
+            if (occasion != null) Column(Modifier.fillMaxWidth().padding(top = dpx(ZadIdentity.space(3)))) {
                 Text(
                     "أقرب مناسبة في دفترك",
                     style = ZadStyle(ZadIdentity.Role.TITLE, d),
