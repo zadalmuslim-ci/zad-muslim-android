@@ -1,4 +1,4 @@
-# G218 — جرد سطور شيل العلامات العربية. النوع: single (الدالة الواحدة) · delegate (بينادي SearchNorm) · other (مش تطبيع بحث، وليه سبب).
+# G620 — جرد سطور شيل العلامات العربية. النوع: single (الدالة الواحدة) · delegate (بينادي SearchNorm) · other (مش تطبيع بحث، وليه سبب).
 # path	lines	kind	reason
 core/src/main/kotlin/zadcore/SearchNorm.kt	5	single	التطبيع الواحد للتطبيق كله
 app/src/main/java/com/zadmuslim/app2/AyahCompleteScreen.kt	0	delegate	zadNormAyah بقى نداء على SearchNorm — كان سطر واحد بيشيل 064B..0652+0670+0640 بس
