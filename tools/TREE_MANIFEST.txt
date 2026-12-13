@@ -17,7 +17,7 @@ c683e62419977b8b762068850c8c643feb66ccc3833e0f639604d1631e9bee80  ./.github/work
 11f01f080f5f9b8c2d83d7848acb09534e707980b96c8c6400c4e904dce380f8  ./.github/workflows/release-size.yml
 7390a4b2de47cf4fde8d58397c6af5df523451af8bd6f95b0e09fd1cac5a0790  ./.github/workflows/search-index.yml
 d8598c333bdd010bc620af4023741f6a03914cfd708e676fe02cc0f428155dc8  ./.github/workflows/single-test.yml
-aebfe1b5d22c08bb5ba078c9d642c36bdc2c8dc4a1e6d2de77bfda892bdc3e18  ./.github/workflows/smoke.yml
+94e74525d52a4f125930417b14f6e6e51dc184bf9a557f6cde91df455c82ddb8  ./.github/workflows/smoke.yml
 16e6996f42f8be4240120e7dee0d92a7c9808bc207f1f69565e2a20d46f1b3ab  ./.github/workflows/spell-report.yml
 da1b72c768ba3f7e003196378fd440e027640a47e2a1def4fd965dd04ac735de  ./.github/workflows/ui-audit.yml
 ff2a708f7d367dcb685a41335d89c0f563477c49a477f74a50ac5270441ac32a  ./.github/workflows/verify-patch.yml

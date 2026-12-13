@@ -159,9 +159,14 @@ jobs:
           script: |
             set -uo pipefail
             adb shell settings put global window_animation_scale 0
-            APK="$(ls out/zad-ciTest-*.apk | head -1)"
-            TAPK="$(ls out/*test*.apk | head -1)"
+            # 2026-12-13 (مقاس على run 49065616241): المحاكي **قلع في 28,719 مللي ثانية** بعد chmod 666
+            # على /dev/kvm، والـAPK اتبني (app-ciTest.apk = 259,441,270 بايت) — والفشل كان في **اسم الملف**:
+            # الخطوة بتدوّر على `zad-ciTest-*.apk` والبناء بيكتب `app-ciTest.apk` ⇒ APK فاضي ⇒ adb install فشل.
+            APK="$(ls out/app-ciTest.apk 2>/dev/null | head -1)"
+            [ -n "$APK" ] || APK="$(ls out/*ciTest*.apk 2>/dev/null | grep -v androidTest | head -1)"
+            TAPK="$(ls out/*androidTest*.apk 2>/dev/null | head -1)"
             echo "APK=$APK TAPK=$TAPK"
+            [ -n "$APK" ] || { echo "::error::APK_NOT_FOUND — اللي في out:"; ls -l out; exit 1; }
             adb install -r -t "$APK" || { adb kill-server; adb start-server; adb wait-for-device; adb install -r -t "$APK"; }
             adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS || true
             adb install -r -t "$TAPK" || true
