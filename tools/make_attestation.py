@@ -86,9 +86,20 @@ def build(apk, root, workflow, gates_report=None, cert=None):
         try:
             rep = json.load(open(gates_report, encoding="utf-8"))
             tally = rep.get("summary", {}).get("tally", {})
+            # 2026-12-13 (main): N/A مش كفاية — لازم **السبب الحرفي** لكل بوابة في الإثبات،
+            # والعدد. كده «صفر حماية» مستحيل يعدّي بصمت: الرقم بيتنشر مع البناء.
+            na = []
+            for row in (rep.get("gates") or []) + (rep.get("subproc") or []):
+                if row.get("verdict") == "N/A":
+                    na.append({"gate": row.get("id"), "reason": (row.get("detail") or "").strip()})
+            if (rep.get("coverage") or {}).get("verdict") == "N/A":
+                na.append({"gate": "gate_coverage",
+                           "reason": ((rep.get("coverage") or {}).get("detail") or "").strip()})
+            na.sort(key=lambda x: str(x.get("gate")))
             d["gates"] = {"total": rep.get("summary", {}).get("total", 0),
                           "fail": tally.get("FAIL", 0), "skipped": tally.get("SKIP", 0),
-                          "na": tally.get("N/A", 0), "report_sha256": sha256_file(gates_report)}
+                          "na_count": len(na), "na": na,
+                          "report_sha256": sha256_file(gates_report)}
         except Exception:
             d["gates"] = {"total": 0, "fail": 0, "skipped": 0, "na": 0, "report_sha256": ""}
     return d

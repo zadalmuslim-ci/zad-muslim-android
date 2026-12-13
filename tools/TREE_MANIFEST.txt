@@ -43,6 +43,7 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.shard/run-2
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.shard/run-20261213T0619
 783cf8ec3dfd0c09ef934a824f722eaef6800bd21785da72ccc5a6342d4d3bab  ./.shard/run-20261213T0641
 d2d988f50ba86c85cbdce54af8c097adc69b9345bca97e7f107e1c7d52e09ba5  ./.shard/run-20261213T0646
+b081bac99761b36dabd5c7fb9359f7409ce2ffb44ada59f40f9f89b9c8f4efaa  ./.shard/trigger.txt
 80181e59e74f06308f4ee9a0051a2f1336de4a0ff1332fe20d781c3fc9e8dbe1  ./.ship-import/request
 80181e59e74f06308f4ee9a0051a2f1336de4a0ff1332fe20d781c3fc9e8dbe1  ./.ship-smoke/request
 4b5234c77fa767e5a66195e9661323a8ed82ce5bb7f0bac2e6086f916ce226a3  ./.ship/deliver
@@ -2284,7 +2285,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-b1593078428f5c93b24e129714b059a3a38d0004e3ef4dbcd1b27cc12b99111a  ./docs/NUMBERS.md
+1018efeac7d2b093da0fa22e2be53d7c98edc853513953caf564a786c1f0e2da  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 7bf8778537ddbae46595f7d9c6b855a0daed192fad571b859f0b189f433f6490  ./docs/SEARCH.md
@@ -2640,7 +2641,7 @@ aefe12c7835006d56a76d1d1cd94803f5a5cd1e25756c6efb1b39ffa4265f67c  ./tools/gate/g
 81b96569f36b4fa6c2178687ea3c8d680cf9e8a5aa3ac74482c826c577c7f0a7  ./tools/gate/min_small_not_applicable.md
 5af1f3b474f79df41960b4c86e17512ae237163eee565e8bcf09db714847e3fe  ./tools/gate/on_primary_before_after.tsv
 d8b76f9e7ded5db48e6d83064a78dbdc17339a83d670befc2aba2a71afeb13bf  ./tools/gate/run_baseline.json
-4db2ee442d73ee83df404c603d7ce147430c8ff4ec2a404639477db02fd6f0b5  ./tools/gate_all.py
+a6bc4cea9528822a77d4b8793b3125140409a45d10161819aae9180f2f5e467a  ./tools/gate_all.py
 11956569f385a1ad847ac1545f6b6023994375685ea6d75a374ffebe47ccfbc1  ./tools/gate_apk_duplication.py
 79cd9d5cab8e951054b9f35b5be7277f6dafcca3c2e4e919c0eed72571679f6e  ./tools/gate_apk_parity.py
 eb6129beefd8d74201fabe07795ad5fca555abd3d2533337552a4d96d9bf1c0d  ./tools/gate_arabic_digits3.py
@@ -2695,7 +2696,7 @@ c4989e2254019e29474db0c366b3351c6fccc6af00a66161bfb4fabc02f2ea80  ./tools/gate_n
 927f1740e96a001ec75700ed10e033c24e5be5b96c3085a75db748c4cd800087  ./tools/gate_no_capture_permissions.py
 fd6d20f7115bc6a65f7b8e1347ab144977f45a16ceff27b48510da24581eeb66  ./tools/gate_no_composed_tags.py
 ce50cbd0ad4626646e38331f8ad57d2f311fe111a494767892b0e1fe94388e46  ./tools/gate_no_conflict_markers.py
-53b2d3568326fbcb75376201f79faec1272f4c15a67e5bffb9d30ad6c3b955db  ./tools/gate_no_deletion.py
+1057d7c81e38bb7c9273784006bfa54b4dcf2697e0c20caf5800579b38d25597  ./tools/gate_no_deletion.py
 808daaf391346ff67a52244994aaecfccf1666b164878943f0023cf3e4d84a98  ./tools/gate_no_empty.py
 a161a391244a25ce42b74bf33b7dcedd9f7737395d4f519347a528b81ac2397e  ./tools/gate_no_empty_or_corrupt.py
 f7847a84edb0c77f6e91d0ec644b8f166447c12d1cb327aeca375b7d4d19c085  ./tools/gate_no_hardcoded_digest.py
@@ -2773,7 +2774,7 @@ eba99a3d6a3ab47cd6a622bdece60fff75aaf02f801b54bdb9d3b6edd867bdd8  ./tools/m2repo
 e4ad7607e5c0477c6f890ef26a49cb8d1bb4dffb650bab4502afee64644e3069  ./tools/m2repo/com/google/guava/listenablefuture/1.0/listenablefuture-1.0.jar
 c5858c556bf6edafc95002f79be0972f9a8a7da711a89badf8e25fb1309304d7  ./tools/m2repo/com/google/guava/listenablefuture/1.0/listenablefuture-1.0.pom
 169a2e9d5bcf4bdd799c8caefe24755940626a6dc59cefce912e9a749c1d8d92  ./tools/make_apk_parity.py
-709a8bedb6e1cbb4c41566dc094321c10315c68a350fc01f02cbc1928d67a948  ./tools/make_attestation.py
+a4f02c0be1e4f711b47b9d934286f408e2f2f241c4925c6275a49f0b1f7522ed  ./tools/make_attestation.py
 c52e9718ea0df106f784fc6c1c0eb289f91db9bb84add3f8fe1f47aa7bc42e61  ./tools/make_baseline.py
 52f7ca14fdba3bad1006665c042a7c60a0b96f2bfc10d506bf96c16b4b94f5c1  ./tools/make_section_icons.py
 9b65ae664ca19c5e491019dda2845ee80827d48845c476bafa5f78eae3d388a6  ./tools/manifests_audit.py

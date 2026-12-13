@@ -34,6 +34,10 @@ def G187(root):
     d = _git(root, "diff", "--name-status", "HEAD^", "HEAD")
     if d.returncode != 0:
         return None, "git diff فشل: " + d.stderr.strip()[:120]
+    # 2026-12-13 (main): الپاس الصح = **diff مقروء وفيه صفر حذف**. أما diff غايب/فاضي فمفيش
+    # كوميت يتقاس ⇒ None. الپاس على «صفر مدخل» هو نفس صنف «بوابة بتحمي من غير ما تقيس».
+    if not d.stdout.strip():
+        return None, "الـdiff فاضي (صفر تغيير) — مفيش كوميت يتقاس"
     deleted = []
     for line in d.stdout.splitlines():
         parts = line.split("\t")

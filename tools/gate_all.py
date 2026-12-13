@@ -281,6 +281,13 @@ def main(argv):
         print("# N/A(%d): %s" % (len(na), ",".join(na)))
     if miss:
         print("# كاناري فوتت: " + ",".join(miss))
+    # 2026-12-13 (main): N/A بلا سبب مكتوب = FAIL في وضع الإصدار. السبب لازم يكون نص مقيس،
+    # مش تفريغ. (N/A بسبب مكتوب بيعدّي — وبيتنشر في BUILD_ATTESTATION.gates.na)
+    na_noreason = [r["id"] for r in all_rows
+                   if r["verdict"] == "N/A" and not str(r.get("detail") or "").strip()]
+    if na_noreason:
+        print("# N/A بلا سبب مكتوب (FAIL): " + ",".join(na_noreason))
+        bad = bad + [{"id": x, "verdict": "FAIL"} for x in na_noreason]
     if a.release and (bad or skipped or na or miss):
         print("# RELEASE: فشل — SKIP/N-A/كاناري-فوتت ممنوعين في وضع الإصدار")
         return 1
