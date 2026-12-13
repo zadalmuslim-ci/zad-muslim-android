@@ -1,2 +1,25 @@
-# owner	first	last — a block is the only place an owner may take a number from
-main	232	239
+# owner<TAB>first<TAB>last — a block is the only place an owner may take a number from
+# pre-2026-12-13 is grandfathered: those numbers were registered before this file existed.
+pre-2026-12-13	0	9999
+ci	232	239
+structure	300	319
+content	320	339
+books	340	359
+fetch	360	379
+contentline	380	399
+faults	400	419
+redtests	420	439
+silentwrite	440	459
+buttons	460	479
+scroll	480	499
+size	500	519
+compiler	520	539
+debunker	540	559
+hosting	580	599
+map	600	609
+filtered	610	619
+counterattack	620	629
+verify_apk	630	639
+conflicts	640	649
+vectors	650	659
+watcher	660	669
