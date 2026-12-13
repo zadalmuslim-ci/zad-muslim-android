@@ -42,13 +42,15 @@ jobs:
   shard:
     name: shard ${{ matrix.shard }}/4
     runs-on: ubuntu-latest
-    # 2026-12-13 (طلب main، جذري): ٤ شِردات × ~٢٩ دقيقة = رن ساعة. بقوا ١٢ شِردة × ~١٠ دقايق.
+    # 2026-12-13 (طلب main، جذري): ٤ شِردات × ~٢٩ دقيقة = رن ساعة، بعدها ١٢ شِردة × ~١٠ دقايق.
+    # 2026-12-13 (قرار main، القاعدة الجديدة): الحساب عنده **٢٠ رَنَر متزامن** (٤ أنوية × ١٦ جيجا = ٨٠ نواة)،
+    # وإحنا كنا بنستخدم ٤-٥. فالشغل التقيل بيتقسّم على ٢٠ جوب متزامن، مش واحد: ٢٠ شِردة × ~٦ دقايق.
     # والسقف ٢٠ دقيقة على الجوب: أي رن بيعدّيها بيفشل بالاسم بدل ما يتقتل صامت.
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
     env:
       GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
     steps:
@@ -121,7 +123,7 @@ jobs:
       - name: Pick this shard's classes (deterministic round-robin)
         id: pick
         env:
-          SHARDS: '12'
+          SHARDS: '20'
         run: |
           set -euo pipefail
           python3 - "${{ matrix.shard }}" <<'PY'
@@ -200,7 +202,7 @@ jobs:
           if-no-files-found: warn
 
   summarize:
-    name: one number for all four shards
+    name: one number for all twenty shards
     needs: shard
     if: always()
     runs-on: ubuntu-latest
@@ -213,7 +215,7 @@ jobs:
         with:
           pattern: app-shard-*
           path: shards
-      - name: Aggregate the four shards into ONE line
+      - name: Aggregate all twenty shards into ONE line
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -247,7 +249,7 @@ jobs:
           if names:
               print("FIRST_FAILURES=" + " | ".join(names[:20]))
           if tests == 0:
-              print("::error::صفر testcase في الأربعة — التقسيم شغّل صفر تست، وده مش نجاح.")
+              print("::error::صفر testcase في العشرين — التقسيم شغّل صفر تست، وده مش نجاح.")
               raise SystemExit(1)
           if fail:
               print("::error::%d فشل من %d — الأسماء والسبب فوق." % (fail, tests))
