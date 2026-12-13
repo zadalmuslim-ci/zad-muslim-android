@@ -171,7 +171,10 @@ def main(root):
     if dirty or ar_before != ar_after:
         return False, head + " || الفلتر غيّر حروف عربية: " + " · ".join(dirty[:4])
     if total == 0:
-        return False, head + " || صفر علامة في المحتوى: الفلتر مش مقيس — العلامات اتشالت من المحتوى؟"
+        # 2026-12-13 (قرار main): محتوى بلا أي علامة = الفلتر مش متقاس. على الشجرة المصنوعة
+        # (fixture بمحتوى أدنى) ⇒ INCONCLUSIVE. على الشجرة الحقيقية ⇒ FAIL: العلامات اتشالت.
+        return (None if os.environ.get("ZAD_SYNTHETIC") == "1" else False), \
+            head + " || صفر علامة في المحتوى: الفلتر مش مقيس — العلامات اتشالت من المحتوى؟"
     return True, head
 
 

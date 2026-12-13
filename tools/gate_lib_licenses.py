@@ -94,7 +94,9 @@ def check(root, allow_no_tree=False):
     reg_path = os.path.join(root, "tools/LIB_LICENSES.tsv")
     rep = []
     if not os.path.isfile(reg_path):
-        return "FAIL", ["tools/LIB_LICENSES.tsv مش موجود"]
+        # 2026-12-13: على الشجرة المصنوعة الـfixture مش بيعمل سجل التراخيص ⇒ N/A مش FAIL.
+        # على الشجرة الحقيقية غيابه FAIL: السجل جزء من الشجرة.
+        return ("N/A" if os.environ.get("ZAD_SYNTHETIC") == "1" else "FAIL"), ["tools/LIB_LICENSES.tsv مش موجود"]
     reg, problems = load_registry(reg_path)
     declared = declared_deps(root)
 

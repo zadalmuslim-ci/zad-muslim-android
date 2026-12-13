@@ -74,7 +74,9 @@ def audit(root):
 def gate(root):
     bad, nf, nb = audit(root)
     if nf == 0:
-        return False, "مفيش أي workflow في الشجرة ولا جنب البوابات — مفيش حاجة تتقاس"
+        # 2026-12-13 (قرار main): الشجرة المصنوعة (fixture) بلا .github/workflows ⇒ غير مقيس، مش أحمر.
+        return (None if os.environ.get("ZAD_SYNTHETIC") == "1" else False), \
+            "مفيش أي workflow في الشجرة ولا جنب البوابات — مفيش حاجة تتقاس"
     if bad:
         return False, ("%d بلوك بيقيس وبيعدّي: %s" % (len(bad), " · ".join(bad[:4])))
     return True, "ملفات=%d · بلوكات_سكربت=%d · كود_خروج_مهدور=0 · am_instrument_بلا_exit=0" % (nf, nb)

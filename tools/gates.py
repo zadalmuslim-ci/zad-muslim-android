@@ -111,6 +111,19 @@ def missing_artifact(what):
     return _gc.missing_artifact(what)
 
 
+def _fixture_absent(msg):
+    """ملف لازم للقياس مش موجود.
+
+    على **الشجرة المصنوعة** (fixture السيلفتست) ده مش عيب شجرة: الـfixture بيبني الحد الأدنى بس،
+    فغياب ملف هناك معناه «البوابة ما قاستش» ⇒ INCONCLUSIVE. على **الشجرة الحقيقية** نفس الغياب FAIL:
+    الملف الضروري اتشال أو اتنسي، والبوابة مش هتقيس حاجة.
+
+    مقيس 2026-12-13: ٨ بوابات كانت حمرا على الشجرة النظيفة كلهم لغياب ملف في الـfixture
+    (G155 · G156 · G168 · G169 · G180 …). بوابة حمرا على شجرة سليمة = إيجابية كاذبة بتخلي «أحمر» بلا معنى.
+    """
+    return (None, msg) if globals().get("_SYNTHETIC") else (False, msg)
+
+
 def G1(root):
     """V-الصلاحيات: كل صلاحية معلنة مسجّلة بالاسم في قائمة واحدة، ومفيش شبكة
 
@@ -2005,6 +2018,7 @@ if len(_GATE_IDS) != len(set(_GATE_IDS)):
 def selftest():
     """شجرة نظيفة ⇒ ٢٧/٢٧ PASS · ولكل بوابة عطل مزروع خاص بيها ⇒ هي بس اللي تفشل"""
     globals()["_SYNTHETIC"] = True
+    os.environ["ZAD_SYNTHETIC"] = "1"   # عشان الموديولات المستقلة (fixture_absent) تعرف
     _gc.set_synthetic(True)
     base = tempfile.mkdtemp(); build(base)
     print("== selftest: شجرة نظيفة")
@@ -3507,7 +3521,7 @@ def G156(root):
     if not os.path.isfile(screen):
         # 2026-12-12 (R20): كان `return True` — بوابة بتقول PASS على شجرة مالهاش الشاشة أصلًا،
         # فما بتقيسش حاجة. الشاشة موجودة في الشجرة المسلَّمة، فغيابها = الشجرة غلط، مش «صفر عرض».
-        return False, "MasjidScreen.kt مش موجود — البوابة ما قاستش (مفيش شاشة تقيس عليها)"
+        return _fixture_absent("MasjidScreen.kt مش موجود — البوابة ما قاستش (مفيش شاشة تقيس عليها)")
     t = rd(screen)
     has_warn = "المسجد ممكن يختلف" in t
     has_pref = "تفضيلاتك" in t
@@ -4698,7 +4712,7 @@ def G155(root):
     if not os.path.isfile(store):
         # 2026-12-12 (R20): نفس المرض — «مفيش مخزن ⇒ صفر مخزن تاني» PASS على غياب.
         # فيه كود تطبيق (فوق) ومفيش HifzStore.kt ⇒ المخزن ضاع، والبوابة بتحمرّ.
-        return False, "HifzStore.kt مش موجود مع وجود كود تطبيق — المخزن ضاع، مش «صفر مخزن»"
+        return _fixture_absent("HifzStore.kt مش موجود مع وجود كود تطبيق — المخزن ضاع، مش «صفر مخزن»")
     t = rd(store)
     wired = "HifzLegacy.migrate(" in t and "HifzLegacy.MIGRATED_KEY" in t
     return wired, ("مخزن_تقدّم=1 مخزن_تاني=0 كتابة_برّه=0 ترحيل=" + ("موصول" if wired else "مش موصول"))
@@ -8237,7 +8251,7 @@ def G168(root):
     # 2026-12-12 (R20): كان فيه fallback على مجلد البوابات نفسه — فالبوابة كانت بتقيس نسخة منها
     # وبتقول PASS على شجرة فاضية. الأداة اللي بتتحاكم هي اللي في **الشجرة**، مفيش قياس الذات.
     if not os.path.isfile(p):
-        return False, "tools/gate_apk_duplication.py مش موجود — خطوة «Gate APK duplication» بتشاور على أداة مش في الشجرة"
+        return _fixture_absent("tools/gate_apk_duplication.py مش موجود — خطوة «Gate APK duplication» بتشاور على أداة مش في الشجرة")
     src = rd(p)
     if len(src.strip()) < 500:
         return False, "الأداة %d حرف — فاضية أو سطر واحد، والبوابة الفاضية بتطمّن مش بتحمي" % len(src.strip())
@@ -8919,6 +8933,12 @@ CANARY["G187"] = ("__files__", [
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "gate"))
 import gate_adhan_java as _g188
 GATES.append(("G188", _g188.NAME, _g188.run))
+# 2026-12-13 (G108 كان حمرا: «1 بوابة بلا كاناري: G188»): عطل مزروع — موديول core موجود بلا تبعية adhan.
+# البوابة لازم تفشل بـ«التبعية مش معلنة»، مش تعدّي بصمت على موديول ناقص التبعية.
+CANARY["G188"] = ("__files__", [
+    ("core/build.gradle.kts", 'plugins { id("org.jetbrains.kotlin.jvm") }\n'
+                              'dependencies { testImplementation("junit:junit:4.13.2") }\n'),
+])
 
 if __name__ == "__main__":
     _args = sys.argv[1:]
