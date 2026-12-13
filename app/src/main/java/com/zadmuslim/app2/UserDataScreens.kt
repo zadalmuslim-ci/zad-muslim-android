@@ -20,6 +20,13 @@ import com.zadmuslim.app2.ui.Pad
  */
 @Composable
 fun UserDataScreen(spec: UDSpec) {
+    // 2026-12-13: `b20Meds` مكرر بالحرف لـ`meds` (نفس العنوان ونفس الحقول). بيفضل مسجّل باسمه،
+    // وبيفتح شاشة `meds` نفسها — alias في السجل، وصفر حذف لأي ملف أو محتوى.
+    if (spec.id == "b20Meds") {
+        val target = UserDataSpecs.BY_ID["meds"] ?: spec
+        UserDataScreen(target)
+        return
+    }
     when (spec.kind) {
         UDKind.RECORDS -> RecordsScreen(spec)
         UDKind.CALC -> CalcScreen(spec)
@@ -40,6 +47,11 @@ private fun RecordsScreen(spec: UDSpec) {
     val isMeds = spec.id == "meds" || spec.id == "b20Meds"
     Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("ud_root_${spec.id}")) {
         Text(spec.title, style = MaterialTheme.typography.titleLarge)
+        // 2026-12-13: سطر الملخّص — قراءة حقيقية من السجل لنفس المعرّف (عدّاد + آخر سطر)،
+        // فتقرا الشاشة اللي بتخزّن. `null` = الشاشة مش على القايمة، صفر تغيير في سلوكها.
+        UdSummary.of(spec.id)?.let { s ->
+            Text(s, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("ud_summary_${spec.id}"))
+        }
         OutlinedTextField(
             value = text, onValueChange = { text = it },
             label = { Text("أضف عنصرًا") },
@@ -78,6 +90,15 @@ private fun RecordsScreen(spec: UDSpec) {
  */
 @Composable
 private fun CalcScreen(spec: UDSpec) {
+    // 2026-12-13: `needs_source` بيتقفل **قبل** أي مدخلات — الشاشة بتفضل موجودة وبسطر واحد،
+    // ومفيش حاسبة ولا أرقام. القرار: مفيش شاشة بتوعد بحاجة مش موجودة، ومفيش شاشة بتختفي.
+    UdNeedsSource.message(spec.id)?.let { msg ->
+        Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("ud_root_${spec.id}")) {
+            Text(spec.title, style = MaterialTheme.typography.titleLarge)
+            Text(msg, Modifier.testTag("ud_needs_source_${spec.id}"))
+        }
+        return
+    }
     val inputs = remember(spec.id) { mutableStateOf(UserData.inputs(spec.id)) }
     Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("ud_root_${spec.id}")) {
         Text(spec.title, style = MaterialTheme.typography.titleLarge)
@@ -113,6 +134,10 @@ private fun TogglesScreen(spec: UDSpec) {
     }
     Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("ud_root_${spec.id}")) {
         Text(spec.title, style = MaterialTheme.typography.titleLarge)
+        // 2026-12-13: حالة العلامة المخزّنة بتتقرا وتتعرض (قراءة حقيقية، بلا أي صلاحية نظام).
+        UdSummary.of(spec.id)?.let { s ->
+            Text(s, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("ud_summary_${spec.id}"))
+        }
         val keys = if (spec.fields.isEmpty()) listOf("تشغيل") else spec.fields
         keys.forEach { k ->
             val on = flags.value[k] == true

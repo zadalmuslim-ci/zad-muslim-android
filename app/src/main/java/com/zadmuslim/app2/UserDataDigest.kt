@@ -24,6 +24,15 @@ object UserDataDigest {
 
     fun last(id: String): UDRow? = UserData.rows(id).lastOrNull()
 
+    /** مدخلات حاسبة محفوظة — قراءة حقيقية للمدخلات اللي المستخدم كتبها. */
+    fun inputs(id: String): Map<String, Long> = UserData.inputs(id)
+
+    /** عدد المفاتيح المفتوحة في شاشة إعدادات — قراءة حقيقية لعلامات المستخدم. */
+    fun flagsOn(id: String): Int = UserData.flags(id).count { it.value }
+
+    /** عدد المفاتيح كلها (المعروضة على الشاشة). */
+    fun flagsAll(id: String): Int = UserData.flags(id).size
+
     fun streak(id: String, today: Long): Int = streakOf(UserData.rows(id), today)
 
     fun sinceDays(id: String, days: Int, today: Long): Int = sinceDaysOf(UserData.rows(id), days, today)
