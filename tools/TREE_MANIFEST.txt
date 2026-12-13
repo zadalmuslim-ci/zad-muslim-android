@@ -18,7 +18,7 @@ e5ef5b736cf3d27b07964b6a0bb16c7696493d501ab90c73d7e847a461283946  ./.github/work
 d84a20d4c07d97792b9221519a71ba31c6a7f979fd737e68f0efa64b9df63246  ./.github/workflows/emulator.yml
 d2ee731f19be9e2d849d83653ce6064e9eeea6511dd5ea64b214abc93c440422  ./.github/workflows/fast-apk.yml
 9ba815b082829e90ac32ed99031bd12b5e4b8307e35b3c585e660dcafa11ff21  ./.github/workflows/gate-selftest.yml
-8166512e4c7c40218a72eb1affc3bacfbf9fe916fb3215dd3d18a7cce2cefa8c  ./.github/workflows/gates.yml
+dc3e4640119c62db706d28752ce81fd6d36546e17b6a904b420394a1e1d155e1  ./.github/workflows/gates.yml
 cd61cf53d7228f64e59a0b3e370638530b90b9d8c414bdb508b55a19fb5a130c  ./.github/workflows/measures.yml
 ba59c45e74cc04f924dbed0eab2142242b76db2851d271969a7694d9361a5c5b  ./.github/workflows/motion.yml
 bd9b540b499f468cd58d5fd6b5145142aded33315864ef2c0f5de1883247c0a1  ./.github/workflows/mushaf-pack.yml
@@ -2300,7 +2300,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-f58d7d5294c81c68f5c732f5f3681494310a8f6326dff054af459ce419b41649  ./docs/NUMBERS.md
+9e23b781a1bb2cb644abb542b32bed399ba911bebcd0d7f39e058f779056ccef  ./docs/NUMBERS.md
 3e84b8ffa831bc823f9bafdc6e36b3d227048b1bd026cf96936204e61c009efe  ./docs/PROCEDURE_VERIFY.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 12bb59ee0005b80d4f16837ddc6676537a6a2fd60115e2da0c0fc06bd4e28dbf  ./docs/README.md

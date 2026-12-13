@@ -180,7 +180,16 @@ jobs:
           set -euo pipefail
           # 2026-12-13 (طلب main): لو الملف مش موجود، البوابة تقول **إيه اللي لقيته** —
           # عشان تفرّق بين «التست ماكتبش» و«اتكتب في مكان تاني».
-          cov=$(ls app/build/test-out/screens/render/coverage.tsv app/build/test-out/screens/coverage.tsv shots-out/coverage.tsv 2>/dev/null | head -1) || cov=""
+          # 2026-12-13 (مقاس على run 49099837670 · job 151035194291): السطر ده كان
+          #   cov=$(ls A B C 2>/dev/null | head -1) || cov=""
+          # و`ls` بتلات مسارات، واتنين منهم مش موجودين ⇒ بتخرج 2 **حتى لما تلاقي واحد** ⇒
+          # مع pipefail الـpipeline بيفشل ⇒ `|| cov=""` بتمسح النتيجة الصح. البوابة قالت
+          # «مفيش coverage.tsv» و`find` في نفس اللوج طبع الملف الموجود و٢١٧ صورة.
+          # القاعدة: `||` بديل لما الأمر يفشل، مش لما يملاش. بنجرّب كل مسار لوحده.
+          cov=""
+          for c in app/build/test-out/screens/render/coverage.tsv app/build/test-out/screens/coverage.tsv shots-out/coverage.tsv; do
+            if [ -s "$c" ]; then cov="$c"; break; fi
+          done
           if [ -z "${cov:-}" ]; then
             echo "::warning::coverage.tsv مش موجود — دوّرت في: app/build/test-out/screens/render/ · app/build/test-out/screens/ · shots-out/"
             echo "المجلدات والملفات اللي لقيتها تحت app/build/test-out:"
@@ -193,7 +202,9 @@ jobs:
           head -3 "$cov"
           total=$(sed -n 's/.*total=\([0-9]\+\).*/\1/p' "$cov" | head -1)
           echo "TOTAL=${total:-unknown}"
-          rows=$(grep -c . "$cov") || { echo "::warning::صفوف coverage.tsv مش مقروءة — العدّاد غير مقيس"; rows=-1; }
+          # نفس الصنف: `grep -c` بيخرج 1 لما العدّاد صفر، فالـ`||` كان بيحوّل «صفر صف» لـ«غير مقيس».
+          rows=$(grep -c . "$cov" || true)
+          [ -n "$rows" ] || { echo "::warning::صفوف coverage.tsv مش مقروءة — العدّاد غير مقيس"; rows=-1; }
           echo "ROWS=$rows"
           # 2026-12-13 (طلب main): تلات أرقام منفصلة بدل رقم واحد.
           reached=$(awk -F'\t' 'NR>1 && $2=="REACHED"' "$cov" | wc -l)
