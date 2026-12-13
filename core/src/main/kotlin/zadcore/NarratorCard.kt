@@ -13,7 +13,8 @@ package zadcore
  */
 class NarratorCard(
     val name: String,
-    val inTaqrib: Boolean,
+    /** في الفهرس المشحون ترجمة للراوي (تقريب التهذيب أو تهذيب التهذيب) — مش شرط يكون لها حال. */
+    val inIndex: Boolean,
     val entryNum: Int?,
     val matchedByName: Boolean,
     /** «ت 73هـ» أو «السنة مش في المصدر» أو «السنة تقريبية في المصدر» أو «مش في المصدر». */
@@ -30,13 +31,27 @@ class NarratorCard(
 
 object NarratorCards {
 
-    /** ترجمة كما جابها مصدرها — الشكل اللي [com.zadmuslim.app2.Rijal] بيرجّعه. */
-    class Entry(val num: Int, val name: String, val phrase: String?, val source: String, val byName: Boolean)
+    /**
+     * ترجمة كما جابها مصدرها — الشكل اللي [com.zadmuslim.app2.Rijal] بيرجّعه.
+     * [byTahdhib] = الترجمة من تهذيب التهذيب: الاسم متطابق، والحال مش في المصدر.
+     */
+    class Entry(
+        val num: Int,
+        val name: String,
+        val phrase: String?,
+        val source: String,
+        val byName: Boolean,
+        val byTahdhib: Boolean = false,
+    )
 
     /** السطر اللي بيتعرض لما مفيش راوٍ مفتوح — نفس النص في الشاشة وفي البروب، من مكان واحد. */
     const val NO_NAME = "اختار راويًا"
 
     const val NOTICE = "حال هذا الراوي غير متاح في المصادر المشحونة"
+
+    /** الترجمة موجودة، والحال مش في المصدر: بنقول الترجمة ورقمها، وما بنخترعش حالًا. */
+    fun tahdhibLine(source: String, num: Int): String =
+        "الترجمة في " + source + " رقم " + num + " (مطابقة بالاسم) — الحال مش في المصدر"
     const val NOT_IN_SOURCE = "مش في المصدر"
 
     /** سطر صف حديث لكتاب مش مشحون مع التطبيق — عرض بلا وعد بفتح. */
@@ -64,9 +79,14 @@ object NarratorCards {
             DeathYears.APPROX -> HEDGED_YEAR
             else -> NO_YEAR
         }
-        val how = if (entry.byName) " (مطابقة بالاسم: الترجمة رقم " + entry.num + ")" else ""
+        val how = if (entry.byName && !entry.byTahdhib) " (مطابقة بالاسم: الترجمة رقم " + entry.num + ")" else ""
         val phrase = entry.phrase
-        val line = if (phrase == null) NOTICE else "من نصّ " + entry.source + how + ": «" + phrase + "»"
+        val line = when {
+            // تهذيب التهذيب: الترجمة موجودة، والحال مش فيه — ما بنقولش «غير متاح» كأن الاسم غايب.
+            entry.byTahdhib -> tahdhibLine(entry.source, entry.num)
+            phrase == null -> NOTICE
+            else -> "من نصّ " + entry.source + how + ": «" + phrase + "»"
+        }
         return NarratorCard(name, true, entry.num, entry.byName, label, death.phrase, line, hadiths, count)
     }
 }

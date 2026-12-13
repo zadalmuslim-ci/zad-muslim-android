@@ -41,11 +41,32 @@ object Rijal {
     /** الاسم في السند بادئة فريدة لاسم ترجمة واحدة — **مطابقة بالاسم**، مش نص صريح. */
     const val BY_NAME = "name"
 
+    /**
+     * الاسم مش في فهرس الرتب، لكنه **جزء متصل** من عنوان ترجمة واحدة في تهذيب التهذيب المشحون.
+     * دي مطابقة بالاسم كذلك، و**ما بترجّعش حال**: تهذيب التهذيب مش فيه ألفاظ الرتب، فالسطر
+     * بيقول الترجمة رقمها ومصدرها، والحال بيفضل «مش في المصدر» (صفر اختراع حال).
+     */
+    const val BY_TAHDHIB = "tahdhib"
+
     /** الملفات اللي بنستخرج منها الحال، بالأولوية. */
     private val RANK_FILES = listOf(
         "data/dp/rijal_taqrib_1.js",
         "data/dp/rijal_taqrib_2.js",
         "data/dp/rijal_taqrib_3.js",
+    )
+
+    /**
+     * ملفات الأسماء: تهذيب التهذيب (٦ أجزاء) — مشحون في الـAPK من الأول، وكان بيتحسب في
+     * [filesShipped] للقياس بس. اتقيس 2026-12-13: فهرسته بتضيف ٢٧٬٤٩٤ موضع راوٍ متحل
+     * (١٧٫٣١٪ → ١٩٫٥٨٪) بصفر ميجا زيادة في الحزمة.
+     */
+    private val NAME_FILES = listOf(
+        "data/dp/rijal_tahdhib_1.js",
+        "data/dp/rijal_tahdhib_2.js",
+        "data/dp/rijal_tahdhib_3.js",
+        "data/dp/rijal_tahdhib_4.js",
+        "data/dp/rijal_tahdhib_5.js",
+        "data/dp/rijal_tahdhib_6.js",
     )
 
     /** كل ملفات الرواة المشحونة — للقياس والفحص، مش كلها فيها رتب. */
@@ -83,6 +104,7 @@ object Rijal {
     internal fun resetForTest() {
         index = null
         sortedKeys = null
+        tindex = null
     }
 
     @Volatile private var index: Map<String, Hit>? = null
@@ -95,8 +117,16 @@ object Rijal {
 
     fun available(): Boolean = load().isNotEmpty()
 
-    /** تحميل مسبق من خيط خلفي: أول فتح لراوي مش هيستنى قراءة الملفات على الـmain. */
-    fun warm(): Int = load().size
+    /**
+     * تحميل مسبق من خيط خلفي: أول فتح لراوي مش هيستنى قراءة الملفات على الـmain.
+     * وبيبني فهرس الأسماء (تهذيب التهذيب) كمان، لأنه ١٢ م.ب من النصّ: بناءه على الـmain
+     * كان هيوقف الشاشة، والبناء على خيط الخلفية هو الفرق بين بطاقة تفتح فورًا وبطاقة بتستنى.
+     */
+    fun warm(): Int {
+        val n = load().size
+        if (n > 0) tindex()
+        return n
+    }
 
     /** الملفات اللي فتحت فعلًا من المشحون — القياس بيطبع الأرقام دي. */
     fun filesShipped(): Int {
@@ -114,7 +144,7 @@ object Rijal {
         // «عبد الله بن يوسف» في السند مقابل «عبدالله بن يوسف» في الترجمة: بنجرب بلا «بن» كذلك.
         val short = k.replace(" بن ", " ").trim()
         idx[short]?.let { return it }
-        return lookupByName(k)
+        return lookupByName(k) ?: lookupTahdhib(k)
     }
 
     /** المطابقة بالاسم وحدها: بادئة فريدة لترجمة واحدة، وإلا null. منفصلة عشان الواجهة تقول أي نوع مطابقة. */
@@ -131,6 +161,97 @@ object Rijal {
         if (i + 1 < sk.size && sk[i + 1].startsWith(pre)) return null
         val h = idx[sk[i]] ?: return null
         return Hit(h.num, h.name, h.phrase, h.source, h.entry, BY_NAME)
+    }
+
+    /** ترجمة تهذيب التهذيب: رقمها، وعنوانها، ومفتاحها المطبَّع، وملفها. */
+    private class TEntry(val num: Int, val title: String, val key: String, val source: String)
+
+    /** فهرس الأسماء: التراجم + قوايم الكلمات (كلمة ← أرقام التراجم اللي فيها). */
+    private class TIndex(val entries: List<TEntry>, val postings: Map<String, IntArray>)
+
+    @Volatile private var tindex: TIndex? = null
+
+    /**
+     * فهرس تهذيب التهذيب: التراجم بأرقامها، وقوايم كلمات عشان البحث يبدأ من أندر كلمة.
+     * مش بنخزّن نصوص التراجم: البطاقة بتعرض رقم الترجمة ومصدرها بس، والحال مش من هنا.
+     */
+    private fun tindex(): TIndex {
+        tindex?.let { return it }
+        synchronized(this) {
+            tindex?.let { return it }
+            val entries = ArrayList<TEntry>(1 shl 13)
+            val seen = HashSet<String>(1 shl 13)
+            val post = HashMap<String, MutableList<Int>>(1 shl 16)
+            for (f in NAME_FILES) {
+                val js = reader(f) ?: continue
+                val start = js.indexOf('{')
+                if (start < 0) continue
+                val root = try {
+                    Json(js.substring(start)).parsePrefix()
+                } catch (e: Exception) {
+                    ErrLog.log("RIJAL", "name file unreadable " + f + ": " + e.javaClass.simpleName)
+                    null
+                } ?: continue
+                val pairs = ArrayList<Pair<String, String>>(1 shl 13)
+                collect(root, pairs, 0)
+                val label = f.substringAfterLast('/')
+                for ((n, _) in pairs) {
+                    // تراجم تهذيب التهذيب بتبدأ برقمها؛ العناوين اللي مش كده («الجزء ١ — ٢»)
+                    // مش تراجم، ولو دخلت الفهرس بتخلق مطابقات وهمية.
+                    val (num, nm0) = splitTitle(n) ?: continue
+                    // عنوان الترجمة في تهذيب التهذيب بيبدأ بأكواد التخريج («١ د فق أبي داود وابن ماجة…»)،
+                    // والكود مش جزء من الاسم: لو دخل المفتاح، اسم سند ممكن يطابق عنوان ترجمة تانية
+                    // بسبب الكود. بنشيل الكلمات القصيرة اللي في الأول (حرف أو حرفين) وبس.
+                    val nm = dropLeadingCodes(nm0)
+                    val k = key(nm)
+                    if (k.length < 3 || !seen.add(k)) continue
+                    val id = entries.size
+                    entries.add(TEntry(num, nm, k, label))
+                    for (w in k.split(' ').toSet()) post.getOrPut(w) { ArrayList() } .add(id)
+                }
+            }
+            val packed = HashMap<String, IntArray>(post.size)
+            for ((w, l) in post) packed[w] = l.toIntArray()
+            val built = TIndex(entries, packed)
+            tindex = built
+            return built
+        }
+    }
+
+    /** يشيل أكواد التخريج اللي في أول عنوان الترجمة (كلمات حرف أو حرفين)، وبيسيب الاسم. */
+    private fun dropLeadingCodes(title: String): String {
+        val w = title.split(' ').filter { it.isNotBlank() }.toMutableList()
+        while (w.size > 1 && w[0].length <= 2) w.removeAt(0)
+        return w.joinToString(" ")
+    }
+
+    /**
+     * مطابقة الاسم على تهذيب التهذيب: الاسم لازم يكون **جزء متصل** من عنوان ترجمة **واحدة**.
+     * لو لقى أكتر من ترجمة بيرجّع null — مش بيختار ولا بيرجّح (نفس قاعدة البادئة الفريدة).
+     */
+    private fun lookupTahdhib(k: String): Hit? {
+        val w = k.split(' ').filter { it.isNotEmpty() }
+        if (w.size < 2) return null
+        val t = tindex()
+        if (t.entries.isEmpty()) return null
+        // قوايم «بن» و«عبد» فيها آلاف؛ بنبدأ من أندر كلمة في الاسم.
+        var list: IntArray? = null
+        for (tok in w.toSet()) {
+            val l = t.postings[tok] ?: return null
+            if (list == null || l.size < list.size) list = l
+        }
+        val ids = list ?: return null
+        val needle = " " + k + " "
+        var found: TEntry? = null
+        for (id in ids) {
+            val e = t.entries[id]
+            if ((" " + e.key + " ").contains(needle)) {
+                if (found != null) return null
+                found = e
+            }
+        }
+        val e = found ?: return null
+        return Hit(e.num, e.title, null, e.source, e.title, BY_TAHDHIB)
     }
 
     /** أول موضع في مصفوفة مرتّبة لمفتاح ≥ [x]. */
@@ -165,11 +286,17 @@ object Rijal {
     /** سطر الشاشة تحت الراوي: حال من المصدر، أو السطر الصريح. */
     fun lineFor(name: String): String {
         val h = lookup(name) ?: return "حال هذا الراوي غير متاح في المصادر المشحونة"
+        // الترجمة موجودة في تهذيب التهذيب، والحال مش فيه: بنقول الترجمة، وما بنقولش حال.
+        if (h.by == BY_TAHDHIB) return tahdhibLine(h.source, h.num)
         val phrase = h.phrase ?: return "حال هذا الراوي غير متاح في المصادر المشحونة"
         // المطابقة بالاسم استنتاج، والفرق بيبان للمستخدم: التراجم بتتطابق بالاسم مش بسرد صريح.
         val how = if (h.by == BY_NAME) " (مطابقة بالاسم: الترجمة رقم " + h.num + ")" else ""
         return "من نصّ " + h.source + how + ": «" + phrase + "»"
     }
+
+    /** سطر الترجمة اللي في تهذيب التهذيب: رقمها وملفها صريحين، والحال «مش في المصدر». */
+    fun tahdhibLine(source: String, num: Int): String =
+        "الترجمة في " + source + " رقم " + num + " (مطابقة بالاسم) — الحال مش في المصدر"
 
     /**
      * مفتاح الترجمة والبحث: [NarratorKey] مش التطبيع وحده.

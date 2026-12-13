@@ -51,7 +51,18 @@ jobs:
           set -uo pipefail
           EMBED=""; [ "${{ github.event.inputs.embed || 'YES' }}" = "YES" ] && EMBED="-Pzad.embedCorpus=YES"
           echo "EMBED=$EMBED"
-          gradle :app:testDebugUnitTest $EMBED --no-daemon --continue --stacktrace > unit.log 2>&1 || true
+          # 2026-12-13: ملف `.unit/filter.txt` = فلتر --tests بدل الطقم كله (تست واحد في دقيقة بدل ٤٠).
+          FILTER=""
+          if [ -f .unit/filter.txt ]; then FILTER="--tests $(tr -d '\n' < .unit/filter.txt)"; fi
+          echo "FILTER=$FILTER"
+          rc=0
+          for attempt in 1 2 3; do
+            rc=0
+            gradle :app:testDebugUnitTest $EMBED $FILTER --no-daemon --continue --stacktrace > unit.log 2>&1 || rc=$?
+            [ "$rc" -eq 0 ] && break
+            grep -qE 'status code 429|Too Many Requests' unit.log && { echo "MAVEN_429 attempt=$attempt/3"; sleep $((attempt*45)); continue; }
+            break
+          done
           tail -30 unit.log
       - name: العدّ من XML
         if: always()

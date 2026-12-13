@@ -22,7 +22,7 @@ class NarratorCardTest {
 
     @Test fun aNarratorOutsideTheSourceSaysSoAndShowsNoDate() {
         val c = NarratorCards.of("زيد بن مجهول", null, death(DeathYears.ABSENT), 0)
-        assertFalse(c.inTaqrib)
+        assertFalse(c.inIndex)
         assertEquals(NarratorCards.NOT_IN_SOURCE, c.dateLabel)
         assertNull(c.datePhrase)
         assertEquals(NarratorCards.NOTICE, c.sourceLine)
@@ -30,7 +30,7 @@ class NarratorCardTest {
 
     @Test fun anExactYearShowsTheHijriYear() {
         val c = NarratorCards.of("عمرو بن يحيى", entry(), death(DeathYears.EXACT, 73), 12)
-        assertTrue(c.inTaqrib)
+        assertTrue(c.inIndex)
         assertEquals("ت 73هـ", c.dateLabel)
         assertEquals(12, c.hadiths)
         assertTrue(c.sourceLine.contains("مطابقة بالاسم"))

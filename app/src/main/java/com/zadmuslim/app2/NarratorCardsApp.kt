@@ -16,7 +16,11 @@ object NarratorCardsApp {
     fun of(name: String): NarratorCard {
         val hit = Rijal.lookup(name)
         val entry = hit?.let {
-            NarratorCards.Entry(it.num, it.name, it.phrase, it.source, it.by == Rijal.BY_NAME)
+            NarratorCards.Entry(
+                it.num, it.name, it.phrase, it.source,
+                byName = it.by != Rijal.BY_EXACT,
+                byTahdhib = it.by == Rijal.BY_TAHDHIB,
+            )
         }
         // الترجمة نفسها هي اللي بتقول السنة: عنوانها وجسمها، مش استنتاج من اسم الراوي.
         val death = if (hit == null) DeathYears.of("", "") else DeathYears.of(hit.name, hit.entry)

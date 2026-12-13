@@ -40,7 +40,7 @@ class NarratorCardsAppTest {
 
     @Test fun aKnownNarratorGetsHisEntryHisYearAndHisHadiths() {
         val c = NarratorCardsApp.of("عمرو بن يحيى بن عمارة بن أبي حسن")
-        assertTrue(c.inTaqrib)
+        assertTrue(c.inIndex)
         assertEquals(5139, c.entryNum)
         assertTrue("السطر مش بيقول مطابقة بالاسم: " + c.sourceLine, c.sourceLine.contains("مطابقة بالاسم"))
         assertEquals(2, c.hadiths)
@@ -50,7 +50,7 @@ class NarratorCardsAppTest {
 
     @Test fun anUnknownNarratorSaysSoAndStillShowsHisHadiths() {
         val c = NarratorCardsApp.of("زيد بن عبد الرحمن بن زيد")
-        assertFalse(c.inTaqrib)
+        assertFalse(c.inIndex)
         assertEquals(NarratorCards.NOT_IN_SOURCE, c.dateLabel)
         assertEquals(NarratorCards.NOTICE, c.sourceLine)
         assertEquals(0, c.hadiths)
@@ -61,7 +61,7 @@ class NarratorCardsAppTest {
         Narrators.resetForTest()
         val c = NarratorCardsApp.of("عمرو بن يحيى بن عمارة بن أبي حسن")
         assertTrue(c.hadithsLabel.contains("غير متاح"))
-        assertTrue("الترجمة لازم تفضل معروضة", c.inTaqrib)
+        assertTrue("الترجمة لازم تفضل معروضة", c.inIndex)
     }
 
     @Test fun hadithRowsCarryTheBookNameAndTheNumber() {
