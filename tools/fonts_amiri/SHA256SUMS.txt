@@ -1,0 +1,3 @@
+ab391c4147d054c48976e98322ad0eefe1427aa0e0502a12a4c75d80a70cfcd7  Amiri-Regular.ttf
+e2a47644762d16bdfb6d33e0d8db8c6ff30beae84150ef5a705316bbd829455c  AmiriQuran-Regular.ttf
+72de68e5954f4fdd24702292ef5a32f003ca960ec9330dc86e5eefb5dffb9b22  OFL-Amiri.txt

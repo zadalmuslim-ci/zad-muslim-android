@@ -1,0 +1,12 @@
+# قياس خطّي Amiri / Amiri Quran (OFL 1.1) مقابل الخطوط المشحونة — 2026-12-13.
+# المصدر: raw.githubusercontent.com/google/fonts/main/ofl/amiri/ وofl/amiriquran/ (توزيع OFL الرسمي) · الرخصة: OFL.txt في tools/fonts_amiri.
+# بايت = حجم الملف · deflate9 = حجمه داخل الـAPK (الأصول بتتضغط deflate) · cmap = عدد المحارف في الخط.
+# miss_quran = محارف مستخدمة في assets/quran.js (٧٨ محرفًا غير آسكي) ومش في الخط · miss_book = نفس الشيء على ٧٣ محرفًا من ٢٠ كتابًا.
+# marks = علامات (تشكيل/وقف) في آية البقرة ٥ عند تشكيل HarfBuzz · attached = ملتصقة بـGPOS (y_offset≠0) · floating = عائمة.
+# ink100 = ارتفاع رسم «الحمد» بالبكسل عند حجم ١٠٠px (مقياس الحجم الظاهري).
+font	bytes	deflate9	cmap	miss_quran	miss_quran_cps	miss_book	glyphs_in_sample	marks	attached	floating	ink100	verdict
+KFGQPCUthmanicScriptHAFS (المشحون للمصحف)	301356	147769	618	3	U+00AB U+00BB U+0622	1	75	35	35	0	74	مشحون — ناقص ٣ محارف من نص المصحف نفسه (٦ مواضع) فبيرسمها من خط تاني
+NotoNaskhArabicVar (المشحون للنص)	307592	158113	1551	0		0	86	46	43	3	68	مشحون — تغطية كاملة، مفيش داعي لبديل
+ReadexProVar (المشحون للعناوين)	278544	151829	761	23	علامات الوقف والتشكيل (U+06D6..U+06ED, U+08F0..U+08F2)	11	0	0	0	0	76	مشحون — مش خط مصحف أصلًا (٢٣ محرفًا ناقص من نص القرآن)
+Amiri-Regular	431116	209811	1699	0		0	77	37	8	29	74	مرشّح — تغطية كاملة وحجم ظاهري مطابق للمصحف، بس ٢٩ من ٣٧ علامة عائمة ⇒ مش خط مصحف
+AmiriQuran-Regular	136920	77648	266	0		1	79	39	30	9	72	مرفوض لخط المصحف — ٩ من ٣٩ علامة عائمة، وعلامة السجدة/الوقف شكلها مختلف (docs/fonts/amiri-mushaf-compare.png)
