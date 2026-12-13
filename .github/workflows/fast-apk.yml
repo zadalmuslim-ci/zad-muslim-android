@@ -1,0 +1,124 @@
+name: fast-apk
+
+# 2026-12-13 (قرار main): مسار سريع مستقل تمامًا — من الدفع لصورة الشاشة الرئيسية.
+# مفيش needs، مفيش شِردات، مفيش بوابات. لو المسار الكامل اتزنق، ده بيعدّي.
+# المخرج الوحيد: home.png + PID_AFTER_15S.
+on:
+  push:
+    branches: ['ci/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fast-apk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  shot:
+    name: "APK → محاكي → home.png"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+      APP_ID: com.zadmuslim.app2
+      RELEASE_CERT_PIN: 96b3e0aa7fe0a2378832533440106476b2b16da9252904899b17f1a2ab199444
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" "emulator" "system-images;android-34;default;x86_64" > /dev/null
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+          cache-read-only: false
+      - name: KVM
+        run: |
+          set -euo pipefail
+          [ -e /dev/kvm ] || { echo "::error::NO_KVM"; exit 1; }
+          sudo chmod 666 /dev/kvm || true
+          ls -l /dev/kvm
+      - name: الباك
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p final_pack
+          gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY" \
+            || { echo "::error::CORPUS_RELEASE_MISSING"; exit 1; }
+          echo "ZAD_CORPUS=$GITHUB_WORKSPACE/final_pack/zad_corpus.pack" >> "$GITHUB_ENV"
+      - name: مفتاح ciTest
+        run: |
+          set -euo pipefail
+          mkdir -p .ci/ci-key
+          PW="$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
+          ALIAS=zadci
+          keytool -genkeypair -keystore .ci/ci-key/zad-ci.jks -storetype PKCS12 -alias "$ALIAS" \
+            -keyalg RSA -keysize 2048 -validity 2 -storepass "$PW" -keypass "$PW" \
+            -dname "CN=Zad Fast, OU=CI, O=Zad al-Muslim, C=EG" > /dev/null 2>&1
+          printf '%s' "$PW" > .ci/ci-key/store.pw
+          echo "ZAD_CI_STORE_FILE=$GITHUB_WORKSPACE/.ci/ci-key/zad-ci.jks" >> "$GITHUB_ENV"
+          echo "ZAD_CI_STORE_PW_FILE=$GITHUB_WORKSPACE/.ci/ci-key/store.pw" >> "$GITHUB_ENV"
+          echo "ZAD_CI_KEY_ALIAS=$ALIAS" >> "$GITHUB_ENV"
+          PIN="$(keytool -exportcert -keystore .ci/ci-key/zad-ci.jks -alias "$ALIAS" -storepass "$PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
+          echo "CI_CERT_SHA=$PIN" >> "$GITHUB_ENV"
+      - name: keys.bin تحت شهادة ciTest
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet --break-system-packages cryptography 2>/dev/null || true
+          python3 tools/zpk_unseal.py --keys-bin app/src/main/assets/keys.bin \
+            --from-pin "$RELEASE_CERT_PIN" --to-pin "$CI_CERT_SHA" \
+            --out app/src/ciTest/assets/keys.bin
+      - name: assembleCiTest
+        run: |
+          set -o pipefail
+          mkdir -p out
+          gradle :app:assembleCiTest -Pzad.ciCertSha="$CI_CERT_SHA" -Pzad.testBuildType=ciTest \
+            --no-daemon --stacktrace > build.log 2>&1 \
+            || { grep -nE "^(FAILURE|\* What went wrong|Caused by:|e: file|e: )" build.log | head -40; tail -60 build.log; echo "::error::FAST_BUILD_FAILED"; exit 1; }
+          cp app/build/outputs/apk/ciTest/app-ciTest.apk out/ 2>/dev/null || find app/build/outputs/apk -name 'app-ciTest.apk' -exec cp {} out/ \;
+          [ -s out/app-ciTest.apk ] || { echo "::error::APK_MISSING"; ls -l out; find app/build/outputs/apk -name '*.apk'; exit 1; }
+          echo "APK_BYTES=$(wc -c < out/app-ciTest.apk)"
+      - name: محاكي + صورة
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
+          script: |
+            set -uo pipefail
+            [ -s out/app-ciTest.apk ] || { echo "::error::APK_MISSING"; ls -l out; exit 1; }
+            adb install -r -t out/app-ciTest.apk || { adb kill-server; adb start-server; adb wait-for-device; adb install -r -t out/app-ciTest.apk; }
+            adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS || true
+            adb logcat -c || true
+            adb shell am start -W -n "$APP_ID/.MainActivity" | tee start.txt
+            sleep 15
+            PID="$(adb shell pidof "$APP_ID" | tr -d '\r')"; echo "PID_AFTER_15S=[$PID]"; [ -n "$PID" ] || { echo "::error::APP_NOT_RUNNING_AFTER_15S"; adb logcat -d -b crash | tail -40; }
+            adb exec-out screencap -p > home.png || echo "::error::SCREENCAP_FAIL"
+            ls -l home.png
+            adb logcat -d -b crash > crash.txt 2>/dev/null || true
+      - name: الأرتيفاكت
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fast-apk-shot
+          path: |
+            home.png
+            start.txt
+            crash.txt
+            build.log
+          if-no-files-found: warn
