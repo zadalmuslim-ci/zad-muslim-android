@@ -10023,6 +10023,32 @@ CANARY["G202"] = ("__files__", [
     ("app/src/main/java/com/zadmuslim/app2/ZzCanaryNavGhost.kt",
      'package com.zadmuslim.app2\n\nfun zzCanaryNavGhost() {\n    Nav.go("zzz_ghost_screen", 1)\n}\n'),
 ])
+
+# ---------------------------------------------------------------- G340: الحكم بيتهرّب
+# 2026-12-14: تلات مرات في ليلة واحدة، دالة قرار أمني رجّعت **قيمة واحدة** للغياب وللرفض مع بعض،
+# واللي بيناديها خد الرفض وافتكره غياب وفتح:
+#   ١. SignatureGuard.verify (شهادة مرفوضة عدّت) — f0b02bd
+#   ٢. KeyRing.load (فتح الـkeyring بالشهادة المتوقّعة) — 829cab9
+#   ٣. Guard.verifyServed (ملف بصمته في خريطة تانية بيتخدم بلا فحص) — b6f0ed6
+# والقاعدة: `absent` و`rejected` حالتين مختلفتين، مش قيمة واحدة. البوابة بتقرا الأنماط من الكود
+# نفسه (مش من قايمة مكتوبة بالإيد) وبتفشل باسم المكان.
+def _g340(root):
+    import importlib.util
+    here = os.path.dirname(os.path.abspath(__file__))
+    p = os.path.join(here, 'gate_fail_open.py')
+    spec = importlib.util.spec_from_file_location('g340_fail_open', p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.gate(root)
+
+
+GATES.append(("G340", "الحكم بيتهرّب: مرفوض مش «مش متقاس» · وكل سؤال بصمة بيسأل كل الخرايط", _g340))
+# كاناري G340: فرع null بيفتح من غير فصل الغياب عن الرفض ⇒ لازم تحمرّ بالاسم.
+CANARY["G340"] = ("__files__", [
+    ("app/src/main/java/com/zadmuslim/app2/ZzCanaryFailOpen.kt",
+     'package com.zadmuslim.app2\n\nfun zzCanaryFailOpen(actualSha: String?) {\n'
+     '    if (actualSha == null) {\n        notMeasured = true\n        return\n    }\n}\n'),
+])
 CANARY["G201"] = ("__files__", [
     ("tools/QURAN_PINS.tsv", "sha256\tbytes\tpath\n"
                              "0000000000000000000000000000000000000000000000000000000000000000\t10\tapp/src/main/assets/quran.js\n"),

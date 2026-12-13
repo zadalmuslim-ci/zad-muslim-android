@@ -75,7 +75,9 @@ object PeriodicCheck {
      * والفحص الدورى كان بيلاقي بصمتها غلط (مفيش نسخة في filesDir) وينده `repairOne` عليها،
      * فأول فحص دورى بينسخ ~٥٣.٥ ميجا من الـAPK لمساحة المستخدم بلا سبب.
      */
-    fun covers(name: String): Boolean = !name.endsWith(".pack") && Integrity.FILES.containsKey(name)
+    // 2026-12-14 (G340): كان بيسأل FILES بس، فالـ١٬٠٤٣ ملف المثبتين في HADITH_FILES/VOL_FILES كانوا
+    // برّه الفحص الدورى خالص. المقاس: الفحص كان بيغطي ١٩٨ من ١٢٤٢ ملف.
+    fun covers(name: String): Boolean = !name.endsWith(".pack") && Integrity.pin(name) != null
 
     /** قرار نقي: null = اشتغل، وإلا سبب التخطى. */
     fun decide(now: Long, last: Long, level: Int, powerSave: Boolean): String? = when {
@@ -108,7 +110,7 @@ object PeriodicCheck {
         var n = 0
         for (name in names()) {
             if (!covers(name)) continue   // بوابة صريحة عند نقطة الإصلاح نفسها: مفيش repairOne على حزمة
-            val exp = Integrity.FILES[name] ?: continue
+            val exp = Integrity.pin(name) ?: continue   // G340: كل الخرايط، مش FILES بس
             n++
             bytes += exp.second
             val f = File(DataStore.dir, name)
