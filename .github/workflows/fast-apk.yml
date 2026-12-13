@@ -81,6 +81,14 @@ jobs:
           fi
           # 2026-12-13 (مقاس على run 49071077740): أسماء المتغيّرات اللي الـbuild بيقراها فعلاً —
           # الأسماء القديمة (ZAD_REL_*) ماحدش بيقراها، فالبناء وقع بـ«release build needs a keystore».
+          # 2026-12-13 (مقاس على run 49071429724): :app:verifySigning بيطلب **مسارين مختلفين** لنفس
+          # المفتاح (الأصل + نسخة احتياطية) وبيقارن الشهادتين. من غير نسخة تانية البوابة بتفشل:
+          # "signing gate did not pass (exit 1)". فبنعمل نسخة مطابقة في مسار تاني هنا.
+          mkdir -p "$GITHUB_WORKSPACE/.ci/rel-key-backup"
+          cp "$KS" "$GITHUB_WORKSPACE/.ci/rel-key-backup/zad-release.jks"
+          chmod 600 "$GITHUB_WORKSPACE/.ci/rel-key-backup/zad-release.jks"
+          echo "ZAD_KS1=$KS" >> "$GITHUB_ENV"
+          echo "ZAD_KS2=$GITHUB_WORKSPACE/.ci/rel-key-backup/zad-release.jks" >> "$GITHUB_ENV"
           echo "ZAD_STORE_FILE=$GITHUB_WORKSPACE/.ci/rel-key/zad.jks" >> "$GITHUB_ENV"
           echo "ZAD_STORE_PASSWORD_FILE=$GITHUB_WORKSPACE/.ci/rel-key/store.pw" >> "$GITHUB_ENV"
           echo "ZAD_KEY_ALIAS=zad" >> "$GITHUB_ENV"
@@ -121,7 +129,7 @@ jobs:
           # 2026-12-13: `.ship/release` موجود ⇒ ابني نسخة التسليم الحقيقية (ship) بالمفتاح الثابت.
           # غيره ⇒ ciTest بالمفتاح المؤقت (قياس على المحاكي).
           if [ -f .ship/release ]; then
-            TASK=":app:assembleShip"; EXTRA="-Pzad.ciCertSha="
+            TASK=":app:assembleShip"; EXTRA="-Pzad.ciCertSha= -Pzad.keystore=$ZAD_KS1 -Pzad.keystore2=$ZAD_KS2"
             echo "MODE=ship"
           else
             TASK=":app:assembleCiTest"; EXTRA="-Pzad.ciCertSha=$CI_CERT_SHA"
