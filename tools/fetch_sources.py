@@ -91,7 +91,27 @@ def main():
             continue
         # 2026-12-14: كتير من ملفات OpenITI متخزّنة بامتداد `.completed` والاسم المجرّد 404.
         # مقيس: 0346Mascudi.MurujDhahab.JK010344-ara1 ⇒ 404 · نفس الاسم + .completed ⇒ 200.
-        cands = [u] + ([u + '.completed'] if not sid.endswith('.completed') else [])
+        # 2026-12-14: أربع صيغ دايمًا + تطبيع البادئة المكرّرة.
+        # مقيس: 0256Bukhari.Sahih.0256Bukhari.Sahih.JK000110-ara1 ⇒ 404 في كل صيغة،
+        # و0256Bukhari.Sahih.JK000110-ara1.completed ⇒ 200. نفس الشيء للترمذي.
+        base_sid = sid[:-len('.completed')] if sid.endswith('.completed') else sid
+        forms = []
+        for v in (base_sid, re.sub(r'-ara\d+$', '-ara1', base_sid)):
+            if v not in forms:
+                forms.append(v)
+        for v in list(forms):
+            if v + '.completed' not in forms:
+                forms.append(v + '.completed')
+        for v in list(forms):
+            parts = v.split('.')
+            if len(parts) >= 4 and parts[0] == parts[2] and parts[1] == parts[3]:
+                fixed = '.'.join(parts[:2] + parts[4:])
+                if fixed not in forms:
+                    forms.append(fixed)
+                    if not fixed.endswith('.completed'):
+                        forms.append(fixed + '.completed')
+        cands = [url_of(f, a.sha) for f in forms]
+        cands = [c for c in cands if c]
         data = None; u_hit = None
         try:
             for cand in cands:
