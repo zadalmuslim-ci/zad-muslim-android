@@ -55,7 +55,7 @@ object ApkShareTexts {
     const val PREPARING = "بجهّز ملف التطبيق…"
     const val OPENED = "اتفتحت قائمة المشاركة — اختار الطريقة اللي هتوصّل الملف"
 
-    const val NO_FILE = "مش قادر أقرا ملف التطبيق المثبَّت"
+    const val NO_FILE = "مش قادر أقرأ ملف التطبيق المثبَّت"
     const val NO_V2V3 = "التوقيع الحديث (v2/v3) مش سليم في الملف ده، وأندرويد بيرفض تسطيب أي APK اتغيّر فيه بايت — مش هشيّره"
     const val CERT_UNMEASURED = "مش قادر أتأكد من توقيع الملف، فمش هشيّره"
     const val CERT_MISMATCH = "توقيع الملف مش توقيع النسخة الرسمية — مش هشيّره"

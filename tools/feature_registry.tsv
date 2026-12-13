@@ -264,6 +264,7 @@ OCR عربي	-	-	-	missing	صفر: مفيش OCR/Tesseract/MLKit في أي ملف
 شاشة: mushaf	mushaf	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("mushaf"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("mushaf"	screen	مسجّلة في Screens.kt
 شاشة: mushafPack	mushafPack	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("mushafPack"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("mushafPack"	screen	مسجّلة في Screens.kt
 شاشة: muslim	muslim	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("muslim"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("muslim"	screen	مسجّلة في Screens.kt
+شاشة: narrator	narrator	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("narrator"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("narrator"	screen	مسجّلة في Screens.kt
 شاشة: nasai	nasai	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("nasai"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("nasai"	screen	مسجّلة في Screens.kt
 شاشة: numbersVault	numbersVault	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("numbersVault"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("numbersVault"	screen	مسجّلة في Screens.kt
 شاشة: occasions	occasions	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("occasions"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("occasions"	screen	مسجّلة في Screens.kt
