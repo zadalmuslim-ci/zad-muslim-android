@@ -155,8 +155,13 @@ class ZadButtonSweepTest {
         var guarded = 0
         for (d in defs) {
             backHome()
-            runCatching { openScreen(d.id) }.onFailure {
-                println("BTN_SCREEN_UNREACHABLE ${d.id} ${it.javaClass.simpleName}: ${it.message}")
+            // 2026-12-13: `continue` جوه onFailure (inline) = "break continue in inline lambdas" experimental
+            // ⇒ :app:compileCiTestAndroidTestKotlin بيفشل (smoke run 49062670773). الفشل بيتقرا كـoutcome
+            // وبعدين `continue` في جسم الحلقة نفسه — نفس السلوك بلا خاصية تجريبية.
+            val opened = runCatching { openScreen(d.id) }
+            if (opened.isFailure) {
+                val err = opened.exceptionOrNull()
+                println("BTN_SCREEN_UNREACHABLE ${d.id} ${err?.javaClass?.simpleName}: ${err?.message}")
                 rows.add("${d.id},-1,\"UNREACHABLE\",0,0,UNREACHABLE")
                 continue
             }

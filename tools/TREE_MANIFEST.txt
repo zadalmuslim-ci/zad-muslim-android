@@ -48,7 +48,7 @@ b68b1f9f112cbb30859a85ca9a5181bd90a4fb89ab81dfbcc1e90f8e886b99e9  ./RESULTS/perf
 f689525dd25ca4ac6319f7e62fccf21bd3e40b5d467750ff43686f4cca7bc83a  ./app/src/androidTest/java/com/zadmuslim/app2/MushafPageLinesTest.kt
 784657033c0b1d8588d65f0e9a25b3b543ea22a7b2fc6b18cea1875393e4efee  ./app/src/androidTest/java/com/zadmuslim/app2/SelfCheckDeviceTimingTest.kt
 ae83456fca8b0d7a53494294f3cdf2cd60a72652a64061be28ce608d14004dbe  ./app/src/androidTest/java/com/zadmuslim/app2/UdSpecReachTest.kt
-a4a99c43e3b1309bc7491a34ccfa930c5ce96906cbcbb7fae5ea1e9ef69017b4  ./app/src/androidTest/java/com/zadmuslim/app2/ZadButtonSweepTest.kt
+cc202a302e62e8b5d2c39a7372f1acc6a40781c096b00dbd29d777d3c5724079  ./app/src/androidTest/java/com/zadmuslim/app2/ZadButtonSweepTest.kt
 90660e1a2d6104fc592928ecb7da0ce2ee12135b81e7517a243073402b77b4f4  ./app/src/androidTest/java/com/zadmuslim/app2/ZadDesignSweepTest.kt
 0c1ad9a23c562724198608e0dc6019b6039f165ea3d7749055f31df470ecfccc  ./app/src/androidTest/java/com/zadmuslim/app2/ZadLiveSweepTest.kt
 058cc9ec2f8e96bf741c2b4c75b0c11d545585e02c8da51f5975001ea4d8ff2a  ./app/src/benchmark/AndroidManifest.xml
@@ -2214,7 +2214,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-89d12061161b29ecaafcf9557979a4085ae2f73f2c945bedec30be56dbbc6e1a  ./docs/NUMBERS.md
+b4a348b586b061e64e4a4551d25a784917e89110b6dcaf5c0c81e24e51f1b9b3  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 7bf8778537ddbae46595f7d9c6b855a0daed192fad571b859f0b189f433f6490  ./docs/SEARCH.md
@@ -2226,6 +2226,8 @@ ad24a3f87886b388f2a6c3166cde399665c95bb970a1ee12d967020cc3421f2e  ./docs/licence
 be4b556ca5b9a219a1ec5f9f63bc07c51384d63c771f6fd831fb285fb1ac30a8  ./docs/licences/LEGACY_NAME_MAP_PROPOSAL.tsv
 eadf72f0aed2f981070e261a06c1b4928b2694fa70fc81694b9f0a03f6f9507e  ./docs/licences/TIRMIDHI_SOURCE_GAP.md
 67ad529083f801269fe2e689f33879004b1d330d4bd7607aea3e277168e598a7  ./docs/licences/ibn-baz.md
+68e1520874a1e7314befaebb8377c95e406ca95a25d002d56a089f5aa37e1f30  ./docs/shard4_failures.tsv
+92423c0df166e7ba3dd18f47bf2dad242afbb7d56e797fc7046eaf91d1b0421d  ./docs/shard4_families.tsv
 bc164f87c5a15a8d1edf4dfef0f5756b485c7a2428e6da03c0d00f4990651e7e  ./docs/sources/ibnqyikhwan_endnotes.txt
 8bd7dde0eb28663f0e7609b546f6b2de15b14b4afeddc1c8cc68a2fb7a235272  ./gradle.properties
 40df1508a631ac609cc79486f3ef5710bd75754e1f2036060f36696ad939747a  ./gradlew
@@ -2534,6 +2536,7 @@ b767553a6ea8138806517b369efc7072e83cb47e9d8cc941b10836a7cb558826  ./tools/gate_i
 8d64c2bebc49777ceaa3b2bf47d1993403064729d8f6447d0d3b6b5875b8bc92  ./tools/gate_lib_licenses.py
 af69097b53f9f2a093778f5bb0d5612769ebd0b06e96dcdaca8d36e44ca5e0d3  ./tools/gate_library_visibility.py
 9a5fbb3ab57b3c09a66629da3cd095b05a18ab63e690ae58e48b33c1ddd2144d  ./tools/gate_lic_shape.py
+e07e1bf8ce0a97fb0b0cbe5d0a2bda42af72cb2618cb9a4ece8df9a46ce1a4dd  ./tools/gate_manifest_all.py
 303c4f2936d8ba0d61113bb12c23c469634a2fd22a69fd4dc104b1ff7135319d  ./tools/gate_manifest_shadow.py
 b319809102cf8b22d42ee64a75db15acbc4a0a5f3ab5db7bdc13a241a7a8483c  ./tools/gate_markers.py
 f179054ed1973f3cadef3a038bf61648eaaf76001a39a11b027a034e27efd87e  ./tools/gate_min_heights.py
