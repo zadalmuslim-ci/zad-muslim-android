@@ -8,7 +8,7 @@ ed491baca47fb2f269e7149b6d25c6cbdf2589d59a740383712a96a3f3e3fc0e  ./.github/depe
 84154b99e33389db276e04e47d4ad6898b9d6a8b7b9d0f77b0180ee1c4883c4f  ./.github/workflows/ci-apk.yml
 b5ba7caa9dde29a9ae3fc40d177d97f4ce01bfe690add655e2dbfcb6ade55865  ./.github/workflows/ci.yml
 73399b033384ac4d51c2ce739dd43a2e82e2e866b30f36b17dd839507aecf2e7  ./.github/workflows/codeql.yml
-fa3846e3570957339a8739db17448d8a6513eeed418323d4abcecd4aff238605  ./.github/workflows/content-rebuild.yml
+5294fb8ab8549ab4e7de4e45a5fe82cf8387c49c318f6dda8ba684125fa63949  ./.github/workflows/content-rebuild.yml
 6e7c19c17cb6e6a833df564625ac1b42266419fb8f6f990925b0eeab33c2d445  ./.github/workflows/deliver.yml
 2e3d476d9aa844b016f8889ee99731ce29eef479364809e63377bafe9d034d43  ./.github/workflows/emulator-matrix.yml
 d84a20d4c07d97792b9221519a71ba31c6a7f979fd737e68f0efa64b9df63246  ./.github/workflows/emulator.yml
@@ -40,6 +40,7 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.shard/run-2
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.shard/run-20261213T0619
 783cf8ec3dfd0c09ef934a824f722eaef6800bd21785da72ccc5a6342d4d3bab  ./.shard/run-20261213T0641
 d2d988f50ba86c85cbdce54af8c097adc69b9345bca97e7f107e1c7d52e09ba5  ./.shard/run-20261213T0646
+359204c9bbf81c6e20c084c3d520da5e71138a81424c0dfea68ed5faee8228ce  ./.ship-import/request
 359204c9bbf81c6e20c084c3d520da5e71138a81424c0dfea68ed5faee8228ce  ./.ship-smoke/request
 72d1a7432a15d956fa4d33e36c020f869944717a5a810101c3eba0999fcf867b  ./.ship/deliver
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.ship/embed

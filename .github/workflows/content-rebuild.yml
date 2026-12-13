@@ -7,6 +7,10 @@ name: content-rebuild
 # الترتيب: fetch → build → gate (جوب منفصل) → integrate → commit → manifest/بوابات → أرتيفاكت.
 # الدفع بيتوقف لو البوابة حمرا: جوب `integrate` عنده `needs: gate`.
 on:
+  # 2026-12-13: التشغيل من الفرع بماركر على مسار (workflow_dispatch بيحتاج الفرع الافتراضي).
+  push:
+    paths:
+      - '.content/**'
   workflow_dispatch:
     inputs:
       workers:
