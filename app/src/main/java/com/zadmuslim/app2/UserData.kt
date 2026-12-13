@@ -176,6 +176,6 @@ object UserDataSpecs {
     val BY_ID: Map<String, UDSpec> = ALL.associateBy { it.id }
 
     fun defs(): List<ScreenDef> = ALL.map { s ->
-        ScreenDef(s.id, s.title, { s.title }) { ZadGlassPage { UserDataScreen(s) } }
+        ScreenDef(s.id, s.title, { s.title }) { ZadGlassPage { if (!WaveOne.render(s.id)) UserDataScreen(s) } }
     }
 }
