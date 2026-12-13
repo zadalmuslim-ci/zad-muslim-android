@@ -24,3 +24,5 @@ ts	cycle	id	event	owner	detail
 2026-12-12T23:46:53+00:00	1	D-25	DISPATCH	agent	severity=
 2026-12-12T23:46:53+00:00	1	D-27	DISPATCH	content	severity=
 2026-12-13T00:09:20+00:00	2	-	METHOD_CHANGE_REQUIRED	main	effort_probes=12 output_closed=0 streak=2
+2026-12-13T00:34:29+00:00	3	-	RATE_INFLATION_BLOCKED		claimed=1.16 prev=0.00
+2026-12-13T00:34:29+00:00	3	-	METHOD_CHANGE_REQUIRED	main	effort_probes=12 output_closed=0 streak=3

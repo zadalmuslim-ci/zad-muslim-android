@@ -1,5 +1,5 @@
-MUTAMMIM cycle=2 at=2026-12-13T00:06:28+00:00 tree_sha=fbf23c85
-RATE closed_evidence=0 total=86 rate=0.00 prev=0.00 delta=+0.00 new_evidence=0 inflation_blocked=0 verdict=FAIL_STUCK_NUMBER+FAIL_NO_OUTPUT
+MUTAMMIM cycle=3 at=2026-12-13T00:30:42+00:00 tree_sha=978aef94
+RATE closed_evidence=1 total=86 rate=0.00 prev=0.00 delta=+0.00 new_evidence=0 inflation_blocked=1 verdict=ESCALATE_MOHAMED+FAIL_STUCK_NUMBER+FAIL_NO_OUTPUT
 DELIVERY conditions=14 yes=2 no=12 deliver=NO
 COND id=build yes=NO code=NO inputs=1.0 BUILD_EXIT=1.0 ==0 NO; APK_BYTES=0.0 >0 NO
 COND id=screens_open yes=NO code=EMPTY_INPUTS inputs=0.0 INPUTS=0.0; SCREENS_EMPTY=0.0; SCREENS_NO_CONTENT=0.0; SCREENS_OPENED=0.0; SCREENS_REGISTERED=0.0; WHY=NO_REGISTRY; exit=0
@@ -15,7 +15,7 @@ COND id=no_empty_sections yes=NO code=EMPTY_INPUTS inputs=0.0 BID_CHARS=0.0; BID
 COND id=spelling_content yes=NO code=EMPTY_INPUTS inputs=0.0 INPUTS=0.0; SPELLING_ERRORS=0.0; SPELLING_WORDS=0.0; WHY=NO_DICT; exit=0
 COND id=no_orphans yes=NO code=NO inputs=113.0 ORPHAN_FILES=1.0 ==0 NO; SCREENS_NO_ROUTE=0.0 ==0 OK
 COND id=decisions_written yes=NO code=NO inputs=54.0 DECISIONS_INCOMPLETE=1.0 ==0 NO
-COUNTS open=10 closed=0 fail=7 na=0 hold=11 decision=0 overdue=0 reassigned=0 rollback=0 blocked_owners=0 no_probe=86 dup_ids=0
+COUNTS open=44 closed=7 fail=7 na=0 hold=11 decision=0 overdue=0 reassigned=0 rollback=0 blocked_owners=0 no_probe=79 dup_ids=0
 DISPATCH assigned=0 idle_owners=26 active_owners=6 independent_ready=10 dependency_ordered=0
 WASTE minutes=390 owners=26 target=0
 WASTE|owner=agent-01M9NJRX2QCG06QQGBC8SBMKT7|minutes=15|reason=no_ready_item
@@ -100,4 +100,5 @@ D-29|content||OPEN||-|-
 CLOSED|id|evidence
 
 EVENTS|id|event|owner|detail
--|METHOD_CHANGE_REQUIRED|main|effort_probes=12 output_closed=0 streak=2
+-|RATE_INFLATION_BLOCKED|-|claimed=1.16 prev=0.00
+-|METHOD_CHANGE_REQUIRED|main|effort_probes=12 output_closed=0 streak=3
