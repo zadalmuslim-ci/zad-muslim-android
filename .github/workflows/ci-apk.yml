@@ -114,6 +114,12 @@ jobs:
         # البوابة على البصمة: أي جزء اتغيّر بلا تحديث tools/oi_index.sha256 = فشل، مش تحذير.
         run: |
           set -euo pipefail
+          # 2026-12-13: corpus/index/parts مش متتبَّع في الشجرة (بيتولّد من corpus/oi_index.js)،
+          # فالجوب ده كان بيموت على FileNotFoundError: corpus/index/meta.json بعد ٣٦ دقيقة بناء.
+          # نفس خطوة oiIndexSplit اللي في app/build.gradle.kts — قبل البوابة، مش بعدها.
+          if [ ! -f corpus/index/meta.json ]; then
+            python3 tools/oi_index_split.py --src corpus/oi_index.js --out corpus/index
+          fi
           python3 tools/oi_index_build.py --parts corpus/index \
             --out app/src/main/assets/oi_index.js --check "$(cat tools/oi_index.sha256)"
 
