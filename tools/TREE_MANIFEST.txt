@@ -1942,7 +1942,7 @@ ae258a3df1206e379b9a011aa296ded118aaebc0c3f704978db4475bfa65983c  ./app/src/test
 69de7ded7a283e456870b55f0c5c04d45ba645c146249f386eba788f968ce4b1  ./app/testdata/zadlib_vol2.manifest
 a2dd4d5d9bd508528a56b27532e3382c4e6d2b015bb406fa592c950577a5a706  ./benchmark/build.gradle.kts
 596fe2ddf229093dd972fec2471c40fa8ff83839eab549efabe7e33c7bf8c18a  ./benchmark/src/main/java/com/zadmuslim/app2/benchmark/ZadBenchmarks.kt
-66896a10a0731be7b19863cc6fcb10a2d7e022e14b2acd822331309e1022efc5  ./build.gradle.kts
+e8748125fb2a27f7af5b46f3a4b3ac33b9ee6c77af46f7280836e093500f6ab6  ./build.gradle.kts
 56286cf48c4dffa15b60bfda43f303ae186dc901b92f087ab14c93e4bf5bd6d7  ./content/build.gradle.kts
 4f5165a1c877b49a2b0a84b5866aa66041b5a6ac5d6ee308185c7477b67514f6  ./content/src/main/kotlin/com/zadmuslim/content/ByteSource.kt
 1d84ae9b809539aa1c3f4d102ce0404eb2a7d08b0775151d78215de33ed983b8  ./content/src/main/kotlin/com/zadmuslim/content/Content.kt
@@ -2197,7 +2197,7 @@ bc164f87c5a15a8d1edf4dfef0f5756b485c7a2428e6da03c0d00f4990651e7e  ./docs/sources
 a7d6277d159a0cf062c18ec50bcaec2080a0ac9c1253285b2c4fc2e7925bc7a8  ./gradle.properties
 40df1508a631ac609cc79486f3ef5710bd75754e1f2036060f36696ad939747a  ./gradlew
 e21c679d4670e7e4c2d74780bb25079f4bea778ff76af791223a9dc1f8bcf3a9  ./rig/MotionPerfTest.kt
-8ee8169d5e38a66107c4a62c26de79f271564b6c4c6312960aabab8d23b04256  ./settings.gradle.kts
+4bc7d37f8a3fdcce7d3731d39d628aa217d84bdfdfdc1ac12acf117594396675  ./settings.gradle.kts
 0fcb95cf17e84c01742aa8daaf39da3d41dc7bc41f960aafd5134e06e4a16c47  ./spec/adhan_sources.csv
 838fb00635171c192bcd498a71ecb26bef6b89f04144706c443a2f858f1bb350  ./spec/contrast_37x5.csv
 141690b6efefd33ea1dd4d93eed7679f914a6b7a45dbf8c0185085bb2bebb6cb  ./spec/contrast_all22x5.csv
@@ -2621,7 +2621,7 @@ c389c72929b126582b1fb36944af7758dfbe379c5061fcaa592992d205167eeb  ./tools/pack_w
 f219be43392911e638cc4ffced819d5b0b007cccf5c76d940a6a32c0b9df2917  ./tools/pack_words_baseline_zadlib_vol2.tsv
 85c83df05787f122b449e62ba67c1489dae76aef3a3d04ac28f09ec5cdb3c26a  ./tools/page_ayahs_reference.json
 26c273a6a37f0eab7bd4661853fe21d830987c61e4d7c348f804fc50ea2e9f64  ./tools/parse_compile_errors.py
-2b1e6dfb86b0cd0437822723633f9bb383b2b63f953472ef87add701e18d7fa4  ./tools/perf_device.sh
+c75bcb3827b7748384c7850df0196f5fe9e95b3ce6cb8808d1b3b5e767e934de  ./tools/perf_device.sh
 fd148b6d1f57ff98082b3265d094cab8b6e6ce61a37f766c8600b77feee34607  ./tools/perf_frames.py
 995131ebb622a23bebc8e5e9994c200773b016eb9ed7b285eb2459502bae737b  ./tools/perf_limits.json
 9bc58e885b721917f5bd259caa8e83bcd434a6e2f34e5a6d63c4972bed136d2b  ./tools/perf_publish.py

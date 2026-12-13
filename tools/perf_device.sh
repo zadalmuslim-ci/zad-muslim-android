@@ -27,6 +27,9 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$OUT"
 
 fail() { echo "PERF_FAIL: $*" >&2; exit 1; }
+# خرج كامل في الملف: كل أمر وردّ `adb` بيتحفظوا، مش ٦٠ سطر بس.
+exec > >(tee -a "$OUT/perf_run.log") 2>&1
+echo "PERF_LOG → $OUT/perf_run.log"
 
 command -v adb >/dev/null || fail "adb مش موجود"
 adb wait-for-device || fail "مفيش جهاز موصول"
@@ -75,7 +78,7 @@ printf 'screen\titer\tcommit\topen_ms\n' > "$OUT/open.tsv"
 record_open() {  # $1=screen $2=iter $3=frames file $4=tap ns
   local open_ms
   open_ms="$(python3 "$HERE/perf_frames.py" "$3" --after-ns "$4" --json 2>/dev/null \
-    | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("open_ms"))' 2>/dev/null)"
+    | python3 -c 'import json,sys; d=json.load(sys.stdin); v=d.get("open_ms"); print(v if v is not None else "NOT_MEASURED")' 2>/dev/null)"
   printf '%s\t%s\t%s\t%s\n' "$1" "$2" "$COMMIT" "${open_ms:-NOT_MEASURED}" >> "$OUT/open.tsv"
 }
 
@@ -127,7 +130,7 @@ mushaf_open() {
     tap_ns="$LAST_TAP_NS"
     sleep 5
     frames_dump "$OUT/mushaf_open-$i.frames.txt" && record "mushaf_open" "$i" "$OUT/mushaf_open-$i.frames.txt"
-    record_open "mushaf" "$i" "$OUT/mushaf_open-$i.frames.txt" "$tap_ns"
+    record_open "mushaf_open" "$i" "$OUT/mushaf_open-$i.frames.txt" "$tap_ns"
   else
     printf 'mushaf_open\t%s\t%s\tNOT_REACHED\tNOT_REACHED\tNOT_REACHED\tNOT_REACHED\tNOT_REACHED\tNOT_REACHED\tNOT_REACHED\tNOT_REACHED\tNOT_REACHED\n' "$i" "$COMMIT" >> "$OUT/results.tsv"
   fi
@@ -174,7 +177,7 @@ search_open() {
     tap_ns="$LAST_TAP_NS"
     sleep 4
     frames_dump "$OUT/search_open-$i.frames.txt" && record "search_open" "$i" "$OUT/search_open-$i.frames.txt"
-    record_open "search" "$i" "$OUT/search_open-$i.frames.txt" "$tap_ns"
+    record_open "search_open" "$i" "$OUT/search_open-$i.frames.txt" "$tap_ns"
   else
     printf 'search_open\t%s\t%s\tNOT_REACHED\tNOT_REACHED\tNOT_REACHED\tNOT_REACHED\tNOT_REACHED\tNOT_REACHED\tNOT_REACHED\tNOT_REACHED\tNOT_REACHED\n' "$i" "$COMMIT" >> "$OUT/results.tsv"
   fi
