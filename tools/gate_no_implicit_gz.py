@@ -92,20 +92,27 @@ def find_offenders(root):
             gzip_files.append((path, names, txt))
 
     offenders = []
+    reads = 0
     for asset in sorted(assets):
+        # AGP بيفك طبقة واحدة: الأصل X.gz.gz بيوصل الـAPK اسمه X.gz. فالكود السليم بيفتح الاسم
+        # الداخلي ده. لو الكود بيجرّب الاتنين (قايمة مرشحين)، ده سليم كمان — مش مخالفة.
+        inner = asset[:-3] if asset.endswith(".gz") else asset
         for path, names, txt in gzip_files:
             if asset in names:
+                reads += 1
+                if inner in names:
+                    continue
                 ln = 1
                 for i, line in enumerate(txt.split("\n"), 1):
                     if '"' + asset + '"' in line:
                         ln = i
                         break
                 offenders.append((asset, os.path.relpath(path, root), ln))
-    return sorted(set(offenders)), adir_exists, len(assets)
+    return sorted(set(offenders)), adir_exists, len(assets), reads
 
 
 def report(root, exc, quiet=False):
-    offenders, adir_exists, gz_count = find_offenders(root)
+    offenders, adir_exists, gz_count, reads = find_offenders(root)
     bad = [o for o in offenders if o[0] not in exc]
     if not adir_exists:
         if not quiet:
@@ -117,7 +124,7 @@ def report(root, exc, quiet=False):
         return False, 0, 0
     if not quiet:
         print("G580 مقيس: أصول .gz = %d · مقروءة بـGZIPInputStream = %d · مستثناة = %d · مخالفة = %d"
-              % (gz_count, len(offenders), len(offenders) - len(bad), len(bad)))
+              % (gz_count, reads, len(offenders) - len(bad), len(bad)))
         for asset, path, ln in bad:
             print("FAIL  %s  ←  %s:%d  (GZIPInputStream على نفس الاسم)" % (asset, path, ln))
             print("      الحل: سمّي الأصل في الشجرة %s.gz (AGP بيفك طبقة واحدة) أو سجّله في %s بسبب"
@@ -177,6 +184,12 @@ def selftest():
         open(os.path.join(r, "app", "src", "main", "assets", "plain.txt"), "w").write("x")
         ok, total, bad = report(r, {}, quiet=True)
         cases.append(("صفر أصل *.gz ⇒ MISSING (FAIL) مش PASS", ok is False))
+
+    # ٧) .gz.gz والكود بيجرّب الاتنين (قايمة مرشحين) ⇒ PASS، مش مخالفة
+    with tempfile.TemporaryDirectory() as r:
+        build(r, "probe.gz.gz", 'import java.util.zip.GZIPInputStream\nval C = listOf("probe.gz", "probe.gz.gz")\nfun f() { GZIPInputStream(null) }\n')
+        ok, total, bad = report(r, {}, quiet=True)
+        cases.append((".gz.gz + الكود بيجرّب الاتنين ⇒ PASS", ok is True and bad == 0))
 
     failed = 0
     for name, passed in cases:
