@@ -41,9 +41,18 @@ def owner_files(root):
             own[m.group(1)] = "tools/" + name
     return own
 
+# علامات إن جزءًا من البوابة **مش متقاس** وهي راجعة PASS. قرار main 2026-12-13:
+# «أي بوابة جزء منها غير مقيس ترجع INCONCLUSIVE مش خضرا». البوابة اللي بتقول PASS وجوّاها «غير مقيس»
+# بتكدب على القارئ: نجاح على جزء ما اتحسبش. الـledger بيفصلها في خانة لوحدها.
+_UNMEASURED_MARKERS = ("غير مقيس", "غير متقاس", "مش مقيس", "مش متقاس", "غير محسوب")
+
+
 def parse(log):
-    """(caught, missed, unmeasured, nocanary) من مخرَج السيلفتست."""
-    caught, missed, unmeasured, nocanary = set(), set(), set(), set()
+    """(caught, missed, unmeasured, nocanary, inconclusive) من مخرَج السيلفتست.
+
+    `inconclusive` = بوابة راجعة PASS وتفصيلها بيقول إن جزءًا منها مش متقاس.
+    """
+    caught, missed, unmeasured, nocanary, inconclusive = set(), set(), set(), set(), set()
     for line in log.splitlines():
         m = re.match(r'^(G\d+) أمسكت ', line)
         if m:
@@ -57,7 +66,11 @@ def parse(log):
         m = re.match(r'^(G\d+) بلا عطل مزروع', line)
         if m:
             nocanary.add(m.group(1)); continue
-    return caught, missed, unmeasured, nocanary
+        # سطر الشجرة النظيفة: `Gxx PASS الاسم — التفصيل`
+        m = re.match(r'^(G\d+) PASS .*?— (.*)$', line)
+        if m and any(k in m.group(2) for k in _UNMEASURED_MARKERS):
+            inconclusive.add(m.group(1))
+    return caught, missed, unmeasured, nocanary, inconclusive
 
 def main():
     args = [a for a in sys.argv[1:]]
@@ -84,34 +97,43 @@ def main():
         if not log.strip():
             sys.stderr.write("السيلفتست ما طلعش أي مخرَج — مش مقيس\n")
             return 2
-    caught, missed, unmeasured, nocanary = parse(log)
+    caught, missed, unmeasured, nocanary, inconclusive = parse(log)
     own = owner_files(root)
     rows, dead, alive, unknown = [], [], [], []
     for gid in gates:
         has = "yes" if gid in canary else "no"
         owner = own.get(gid, "tools/gates.py")
-        if gid in caught:
-            verdict = "caught"
-        elif gid in missed:
+        if gid in missed:
             verdict = "MISSED"
-        elif gid in unmeasured:
-            verdict = "unmeasured"
         elif gid in nocanary or gid not in canary:
             verdict = "NO-CANARY"
+        elif gid in caught and gid in inconclusive:
+            verdict = "INCONCLUSIVE"
+        elif gid in caught:
+            verdict = "caught"
         else:
             verdict = "unmeasured"
         rows.append((gid, has, owner, verdict))
-        (alive if verdict == "caught" else dead if verdict in ("MISSED", "NO-CANARY") else unknown).append(gid)
+        if verdict == "caught":
+            alive.append(gid)
+        elif verdict in ("MISSED", "NO-CANARY"):
+            dead.append(gid)
+        else:
+            unknown.append(gid)
     with open(os.path.join(root, out), "w", encoding="utf-8") as f:
         f.write("gate_id\tcanary\towner_file\tverdict\n")
         for r in rows:
             f.write("\t".join(r) + "\n")
-    print("بوابات=%d · حيّة(أمسكت)=%d · ميتة(فوّتت أو بلا عطل)=%d · غير مقيسة=%d"
-          % (len(rows), len(alive), len(dead), len(unknown)))
+    incon = [r[0] for r in rows if r[3] == "INCONCLUSIVE"]
+    other = [g for g in unknown if g not in incon]
+    print("بوابات=%d · حيّة(أمسكت)=%d · ميتة(فوّتت أو بلا عطل)=%d · INCONCLUSIVE=%d · غير مقيسة=%d"
+          % (len(rows), len(alive), len(dead), len(incon), len(other)))
     if dead:
         print("ميتة بالاسم: " + " · ".join(dead))
-    if unknown:
-        print("غير مقيسة بالاسم: " + " · ".join(unknown[:40]) + (" …" if len(unknown) > 40 else ""))
+    if incon:
+        print("INCONCLUSIVE بالاسم (PASS وجزء منها غير مقيس): " + " · ".join(incon))
+    if other:
+        print("غير مقيسة بالاسم: " + " · ".join(other[:40]) + (" …" if len(other) > 40 else ""))
     print("الجدول: %s (%d صف)" % (out, len(rows)))
     return 0 if not dead and not unknown else 1
 
