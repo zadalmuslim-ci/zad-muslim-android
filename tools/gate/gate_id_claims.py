@@ -245,7 +245,9 @@ def selftest():
         # a hardcoded one can already be registered, and then this case would plant a duplicate
         # instead of a stale claim and prove nothing.
         free = next('G%03d' % n for n in range(900, 1000) if 'G%03d' % n not in reg)
-        open(p, 'a', encoding='utf-8').write('%s\tagent-b\tلا بوابة بهذا الرقم\t2026-12-13\n' % free)
+        # The owner must be one whose gates live on this branch, otherwise the new staleness scope
+        # skips the row and the case proves nothing (this exact slip shipped a 4/5 once).
+        open(p, 'a', encoding='utf-8').write('%s\tmain\tلا بوابة بهذا الرقم\t2026-12-13\n' % free)
         ok, probs, _ = check(root)
         cases.append(('stale claim', ok is False
                       and any(x.startswith('STALE_CLAIM ' + free) for x in probs), probs[:1]))
