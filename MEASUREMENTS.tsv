@@ -41,3 +41,10 @@ stems_quran_coverage_tokens	69.8	percent	f26dc4d	themes/41 task	python3 /tmp/an/
 screens_displayed_total	279	screen	f26dc4d	themes/41 task	Registry.homeEntries(Registry.all()) · MainActivity.kt:489 · HomeScreen بلا فلتر
 screens_displayed_static_snapshot	33	screen	f26dc4d	themes/41 task	من الـ89: ContentScreen بلقطة قديمة (GenScreens.kt:66) وبتُعرض في الرئيسية
 screens_displayed_forward_only	56	screen	f26dc4d	themes/41 task	LegacyForward بيحوّل على شاشة موجودة (GenScreens.kt:65) وبتُعرض في الرئيسية
+stems_root_coverage_before	70.8	percent	c9b4361	themes/41 task	python3 /tmp/an/stems_ba.py — القواعد لوحدها على 13986 كلمة مختلفة من المصحف (بعد تطبيع الجذور)
+stems_root_coverage_after	77.0	percent	c9b4361	themes/41 task	python3 /tmp/an/stems_ba.py — المعجم أولًا والقواعد بديل
+stems_words_gained	876	word	c9b4361	themes/41 task	10775 - 9899 كلمة بقت توصل جذر موجود في المعجم
+screens_static_snapshot_displayed_after	0	screen	197f17a	themes/41 task	بعد التوجيه والتحفية: كان 33 — قياس بمحاكاة genDefs + HOME_HIDDEN
+screens_registered_after	278	screen	197f17a	themes/41 task	281 - 3 صفوف اتشالوا من GEN_ENTRIES (home/imam169/mnq)
+screens_displayed_after	271	screen	197f17a	themes/41 task	278 - 7 في HOME_HIDDEN
+routes_forwarding_to_real_screen	78	screen	197f17a	themes/41 task	genDefs: 53 قديم + 25 جديد (LegacyRoutes)

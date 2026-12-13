@@ -30,7 +30,32 @@ object LegacyRoutes {
         // بدل ما نبني شاشة تانية بنفس المحتوى (صفر تكرار).
         "honorBoard" to "honor",          // اللوحة الشرفية: ScreenDef("honor") + DeedsHonorsTest
         "monthChallenge" to "challenge",  // تحدّي الشهر: ScreenDef("challenge") + MonthChallengeTest
-        "asmaOrder" to "asma"             // ترتيب الأسماء: SpecRegistry "asma" + AsmaSortTest
+        "asmaOrder" to "asma",            // ترتيب الأسماء: SpecRegistry "asma" + AsmaSortTest
+        "lastread" to "quran",
+        "qisa" to "qisas",
+        "prophet" to "stories",
+        "qstory" to "stories",
+        "ptreeItem" to "stories",
+        "sadaqaCounter" to "b20Sadaqa",
+        "assistant" to "answer",
+        "protect" to "selfcheck",
+        "hadithBook" to "hadithBooks",
+        "hadithKit" to "hadithBooks",
+        "hadithPage" to "hadithBooks",
+        "hadithCmp" to "takhrij",
+        "tdPage" to "tadabburLog",
+        "rawiItem" to "narrator",
+        "haram190One" to "places",
+        "khilafBab" to "fiqhTopics",
+        "dalil47Bab" to "dalil",
+        "darkRead202" to "quran",
+        "b8Seg" to "library",
+        "b7AlamItem" to "asd",
+        "b7AsbabCards" to "topicPage",
+        "b15Read" to "library",
+        "harammonths" to "calendars",
+        "b20Tools" to "tools",
+        "qnItem" to "quran"
     )
 }
 

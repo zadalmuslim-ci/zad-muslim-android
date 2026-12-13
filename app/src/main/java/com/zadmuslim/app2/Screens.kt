@@ -57,7 +57,13 @@ object Registry {
      * نفس فكرة «قول حالتك» بطريقة الكلمات المفتاحية، واتستبدلوا بـ`feelings` (محتوى بمصدر).
      * قرار المالك ٢٠٢٦-١٢-١٢: «ما تحذفش حاجة» — الكود بيفضل، والمسار الضعيف بيتشال من الواجهة.
      */
-    val HOME_HIDDEN: Set<String> = setOf("situation", "ayahNow")
+    val HOME_HIDDEN: Set<String> = setOf(
+        "situation", "ayahNow",
+        /* 2026-12-13 (جرد الـ٣٣ لقطة): ٥ مداخل كانت بتفتح لقطة نص قديم ومحتواها موجود في الكوربس،
+           بس توليدها من المصدر لسه ما اتعملش. القاعدة: مفيش مدخل في الرئيسية بيفتح نص ثابت قديم —
+           الشاشة تفضل مسجّلة ومخفية لحد ما تتولّد من مصدرها. مسجّلين في tools/CONTENT_BACKLOG.tsv. */
+        "matn", "arbaeenT", "qiyam", "mutashabih", "b20Mutash"
+    )
 
     /** الشاشات اللي بتظهر في المداخل: كل المسجّل ما عدا [HOME_HIDDEN]. */
     fun homeEntries(all: List<ScreenDef>): List<ScreenDef> = all.filter { it.id !in HOME_HIDDEN }
