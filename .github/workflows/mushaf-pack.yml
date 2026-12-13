@@ -57,11 +57,21 @@ jobs:
           grep -c "<svg" /tmp/svg/001.svg || { echo "001.svg is not an SVG"; exit 1; }
 
       - name: Render 604 WebP pages
+        # 2026-12-13 (عيب مقيس في رن 49059833828 على 908187ee): ١٦ سطر
+        #   magick: MissingArgument `-quality' at CLI arg 8 @ fatal/magick-cli.c/ProcessCommandOptions/676
+        # والسبب مش ImageMagick: الـworkflow بيتزنّد على `push` كمان (سطر ٢٣)، والـ`inputs` في تشغيل
+        # الدفع فاضية، فـQ وW وH طلعوا فاضيين والأمر بقى `-resize x! -quality  /tmp/...`.
+        # الافتراضيات بقت في الـenv نفسه، والفحص بيفشل بصوت عالي لو أي واحد فاضي.
         env:
-          W: ${{ inputs.width }}
-          H: ${{ inputs.height }}
-          Q: ${{ inputs.quality }}
+          W: ${{ inputs.width || '800' }}
+          H: ${{ inputs.height || '1784' }}
+          Q: ${{ inputs.quality || '50' }}
         run: |
+          set -euo pipefail
+          for v in W H Q; do
+            [ -n "${!v}" ] || { echo "::error::MUSHAF_EMPTY_VAR $v — الأمر هيعدّي بسكوت، والقيمة لازم تكون موجودة"; exit 1; }
+          done
+          echo "MUSHAF_SIZE=${W}x${H} MUSHAF_QUALITY=${Q}"
           mkdir -p /tmp/pages800
           export W H Q
           seq -f "%03g" 1 604 | xargs -P 8 -I{} sh -c 'magick -background white /tmp/svg/{}.svg -alpha remove -resize ${W}x${H}! -quality ${Q} /tmp/pages800/{}.webp'
@@ -70,9 +80,13 @@ jobs:
 
       - name: Check pages (604 · no blank · no duplicate)
         env:
-          W: ${{ inputs.width }}
-          H: ${{ inputs.height }}
+          W: ${{ inputs.width || '800' }}
+          H: ${{ inputs.height || '1784' }}
         run: |
+          set -euo pipefail
+          for v in W H; do
+            [ -n "${!v}" ] || { echo "::error::MUSHAF_EMPTY_VAR $v — الفحص بمقاس فاضي مش فحص"; exit 1; }
+          done
           python3 tools/mushaf/check_pages.py /tmp/pages800 "$W" "$H" | tee /tmp/check.txt
           grep -q "^pages 604$" /tmp/check.txt || { echo "NOT 604 pages"; exit 1; }
           grep -q "^bad 0 " /tmp/check.txt || { echo "bad pages"; exit 1; }

@@ -2,13 +2,13 @@
 00993f992d2a765171159373c8733471ac97e54559ec0043ef46cd256c166ab1  ./.github/workflows/app-tests.yml
 2d57fba016c1020174d98e7cd8f13d48888a1dedf5e55e066ee48a05d733e7d2  ./.github/workflows/ci-apk.yml
 e7e8a9040067e1afff55e3be5e47ef25f3436f64d183b61e02e996347c57e42a  ./.github/workflows/ci.yml
-387a56941e8720406e37bc7cd88edb63bb9a0a37e0db341947b40eb825c57944  ./.github/workflows/deliver.yml
+d2c8686a611701090efa541b16f4fdffdb26bea68bdf87b9d148d9ed30aea3f6  ./.github/workflows/deliver.yml
 7a6636caa1b61f35db605ff485db2a6700fd12c34770091a09a6dd642520780f  ./.github/workflows/emulator-matrix.yml
 5a085e45f90296cec7fc58959bc065d852ab358db3d818f6c21b02dc19df3b8c  ./.github/workflows/emulator.yml
 f06aec04d8a901ef43b319c13539585b723d3adca2528c68f5d92574f1c3f827  ./.github/workflows/gates.yml
 cd61cf53d7228f64e59a0b3e370638530b90b9d8c414bdb508b55a19fb5a130c  ./.github/workflows/measures.yml
 1e85f1eabb954e668a5125f6cabe0fc3f3ec5777402f1974c531a54b69b40db7  ./.github/workflows/motion.yml
-7ee7147fb1b01f187fba8dae64b5cd3634164a138847cde98895ec505298ba6c  ./.github/workflows/mushaf-pack.yml
+4df58fe9f2972c67f21a01ba20ba1abf47c51bd8e67eaf72fe426eae2723e19a  ./.github/workflows/mushaf-pack.yml
 c683e62419977b8b762068850c8c643feb66ccc3833e0f639604d1631e9bee80  ./.github/workflows/mutammim-daily.yml
 684ace441704e733fa3e04a21f9a3273da2255df7e7a1bdbb102a4a0e9074cd5  ./.github/workflows/mutammim.yml
 11f01f080f5f9b8c2d83d7848acb09534e707980b96c8c6400c4e904dce380f8  ./.github/workflows/release-size.yml
@@ -36,7 +36,7 @@ dd504249173b565b155bbc514e222f9b6f64f1bbe7952174ebd26c8b24e30ad7  ./RESULTS/moti
 b68b1f9f112cbb30859a85ca9a5181bd90a4fb89ab81dfbcc1e90f8e886b99e9  ./RESULTS/perf.json
 5112219128de749a41c4cb291d117dc9feeb90f41f8d7f7694fe7ff6f8042ba4  ./SOURCES.md
 4b709088782a148edc1318272d1a081678a0fb9cbf2555c6a71c5341a8fb0b10  ./STATE.md
-3e7351ff1e7a06f83426cde5e43e3cf84b7d0aa223c3af590a5f67428b3b4bb9  ./app/build.gradle.kts
+e9b12910d419590c0cd917ae74be14d4a6f1e80871ffef092ae6870d0713ec30  ./app/build.gradle.kts
 389071b0d9dea5ffc1bd770b18741a9c01d573dac8229a02c251fadaa29422a5  ./app/proguard-rules.pro
 1791e367a99e27e105244c0f80ecdccc7590ce8e0be962f5ef7f179d809a06fb  ./app/src/androidTest/AndroidManifest.xml
 3c341ed6cbcf59f525e217669c086360c736ad2a002f8725c5189971e9846a98  ./app/src/androidTest/java/com/zadmuslim/app2/HarmonyProbe.kt
@@ -2200,7 +2200,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-3cd4f07452e8a4f5b686c47c4995c569b6c195b1afc49386b0c00dd4ae3b5d9e  ./docs/NUMBERS.md
+c3b130d6f81243cde717ecd020596b5701ad7373ccd9ea7962efa43d11bcca8d  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 822e5f51d3a2e53e85ca30e806442ad01e6103d678038a0e78d2328b5dd7b6b5  ./docs/SEARCH.md

@@ -51,20 +51,24 @@ jobs:
           mkdir -p .ci/rel-key
           KS="$GITHUB_WORKSPACE/.ci/rel-key/zad-release.jks"
           PW="$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
-          # 2026-12-13 (عيب مقيس في رن 49059833795 على 908187ee): الـkeystore كان بيتولد
-          # باسم مستعار `zad`، والبناء بيدوّر على `zadmuslim` (السطر اللي تحت). النتيجة:
+          # 2026-12-13 (عيب مقيس في رن 49059833795 على 908187ee): الاسم المستعار كان مكتوب
+          # مرتين — `-alias zad` هنا و`ZAD_KEY_ALIAS=zadmuslim` تحت. النتيجة:
           #   KeytoolException: Failed to read key zadmuslim from store ".../zad-release.jks":
           #   No key with alias 'zadmuslim' found in keystore
-          #   ⇒ :app:packageShip FAILED ⇒ no APK under app/build/outputs/apk — the size gate has nothing to measure
-          # الاسم المستعار بقى واحد في المكانين.
-          keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias zadmuslim -keyalg RSA -keysize 3072 \
+          #   ⇒ :app:packageShip FAILED ⇒ no APK under app/build/outputs/apk
+          # الاسم بقى في متغير واحد بيتقرا منه الأمر والـenv، فمستحيل يتفرّقوا تاني.
+          ALIAS=zadmuslim
+          keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias "$ALIAS" -keyalg RSA -keysize 3072 \
             -validity 2 -storepass "$PW" -keypass "$PW" \
             -dname "CN=Zad Deliver Line, OU=CI, O=Zad al-Muslim, C=EG" > /dev/null 2>&1
+          # إثبات إن الاسم اللي اتولد هو الاسم اللي البناء هيدوّر عليه.
+          keytool -list -keystore "$KS" -storepass "$PW" | grep -F "$ALIAS" > /dev/null \
+            || { echo "::error::KEY_ALIAS_MISMATCH — الـkeystore مالوش $ALIAS"; exit 1; }
           printf '%s' "$PW" > .ci/rel-key/store.pw
           chmod 600 "$KS" .ci/rel-key/store.pw
           echo "ZAD_STORE_FILE=$KS" >> "$GITHUB_ENV"
           echo "ZAD_STORE_PASSWORD_FILE=$GITHUB_WORKSPACE/.ci/rel-key/store.pw" >> "$GITHUB_ENV"
-          echo "ZAD_KEY_ALIAS=zadmuslim" >> "$GITHUB_ENV"
+          echo "ZAD_KEY_ALIAS=$ALIAS" >> "$GITHUB_ENV"
 
       - name: Build the signed ship APK
         # -Pzad.allowOversize=YES: فلاج المشروع لنسخ الإثبات — بيسجّل تجاوز السقف بدل ما يفشل البناء،

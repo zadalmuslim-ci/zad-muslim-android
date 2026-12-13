@@ -122,7 +122,18 @@ val verifyApkSize by tasks.registering {
     doLast {
         val out = layout.buildDirectory.dir("outputs/apk").get().asFile
         val apks = out.walkTopDown().filter { it.isFile && it.name.endsWith(".apk") }.toList()
-        if (apks.isEmpty()) throw GradleException("no APK under " + out.path + " — the size gate has nothing to measure")
+        if (apks.isEmpty()) {
+            // 2026-12-13 (طلب main بعد رن 49059833795): الرسالة كانت بتقول المسار الأب بس،
+            // ومش بتقول إيه اللي لقيته جوّاه. دلوقتي بتطبع كل مجلد تحت المسار ده، فتعرف فورًا
+            // إذا كان المسار غلط ولا الـAPK مااتبناش أصلاً.
+            val seen = out.walkTopDown().filter { it.isDirectory }
+                .map { it.relativeTo(out).path.ifEmpty { "." } }.take(20).toList()
+            throw GradleException(
+                "no APK under " + out.path + " — searched everything below it; directories found: " +
+                    (if (seen.isEmpty()) "none (the path does not exist)" else seen.joinToString(", ")) +
+                    " — the size gate has nothing to measure"
+            )
+        }
         val allowOversize = project.hasProperty("zad.allowOversize")
         var over = 0
         for (apk in apks) {
