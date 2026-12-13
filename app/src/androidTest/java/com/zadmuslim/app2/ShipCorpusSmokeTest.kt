@@ -27,7 +27,7 @@ import java.io.File
  *  1. الاستيراد بيمرّ من **نفس الكود اللي بيشتغل من منتقي الملفات** ([CorpusImport.import] على `content://`).
  *  2. `Packs.corpusReady` = true — والختم الموقّع هو اللي بيخليها true، فالباك بلا ختم ما بيعدّيش.
  *  3. الملف المستورد **١١٨٬٠٤٣٬٩٣٩ بايت** بالظبط.
- *  4. **كتب المكتبة > ٠** من `OiLib.load` على الفهرس المشحون — رقم بالحرف، مش «أكبر من صفر».
+ *  4. **كتب المكتبة > ٠** من `Oi.load` على الفهرس المشحون — رقم بالحرف، مش «أكبر من صفر».
  *  5. شاشة الاستيراد بتختفي بعد النجاح (مفيش `import_button`).
  *
  * **زرار «بعدين» مش نجاح:** التيست ما بيدوسوش، ولو حد داسه المكتبة بتفضل فاضية والتيست بيفشل عند (٤).
@@ -60,7 +60,7 @@ class ShipCorpusSmokeTest {
 
         val js = assetText(ctx, "oi_index.js", false) ?: ""
         assertTrue("فهرس المكتبة المشحون فاضي", js.isNotBlank())
-        val lib = OiLib.load(js)
+        val lib = Oi.load(js)
         val books = lib?.books?.size ?: 0
         val cats = lib?.cats?.size ?: 0
         println("SHIP_SMOKE books=$books cats=$cats")

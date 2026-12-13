@@ -94,7 +94,7 @@ abfca68e3a1190907f923df8ca16135cfbfd8193c8165c7e8c0fb56a3d8943cb  ./app/src/andr
 4018004be2b3bf034c358308cf7759812ffefb2b2da5922f6189235259b5fa15  ./app/src/androidTest/java/com/zadmuslim/app2/HarmonyProbeActivity.kt
 f689525dd25ca4ac6319f7e62fccf21bd3e40b5d467750ff43686f4cca7bc83a  ./app/src/androidTest/java/com/zadmuslim/app2/MushafPageLinesTest.kt
 fab393d19b5e5300158711bcb0e922c395d69556156de7d57e95fb365da4a39e  ./app/src/androidTest/java/com/zadmuslim/app2/SelfCheckDeviceTimingTest.kt
-0e1dab03e1b6115221778f8fd2c90fb7cd5b70fc5056c456ae461c1d95e97a97  ./app/src/androidTest/java/com/zadmuslim/app2/ShipCorpusSmokeTest.kt
+be95cfc30ed5319a78a2773d4dc640e724990c9879ccb6221ad49edf1b41d3c8  ./app/src/androidTest/java/com/zadmuslim/app2/ShipCorpusSmokeTest.kt
 5a71dd2b09cb5e156987092dd73fbfb11d59592a89d8c36b9ca332add927faab  ./app/src/androidTest/java/com/zadmuslim/app2/TestPackProvider.kt
 b6ea84a13cbec04ee30bc331f7a73d2f3515b6458c815b75edad0a6413ef236d  ./app/src/androidTest/java/com/zadmuslim/app2/UdSpecReachTest.kt
 be264bd52f45658e1f3c165061aef4c064085c9f03f4bb4691e1c2a159e90794  ./app/src/androidTest/java/com/zadmuslim/app2/XzAssetReadTest.kt
@@ -2412,7 +2412,7 @@ ae258a3df1206e379b9a011aa296ded118aaebc0c3f704978db4475bfa65983c  ./app/src/test
 3221738d3b48034d2e8e22ae2f182e7d55bbcd85ed43e52f9728a9796503c5e0  ./app/src/test/resources/oi/oir_antara_idx.lzma
 922b9f01b1ade88c847314f83856c4ab2334a952aaccfb69b841bb9037fbadaa  ./app/src/test/resources/page293_crop.png
 a39f938184812232da7bf265a95f6d2c015e65866cafd229f00dfbedad067f29  ./app/src/test/resources/robolectric.properties
-b6a2377ee2f46c9f46201e0ccb3d99509badd7cfd0de27910ff5f893bb30ff50  ./app/src/testShared/java/com/zadmuslim/app2/UiWait.kt
+857f2584ffaf124bacbdeb31fc27d1f397b67ce82dc68ba35317405687627241  ./app/src/testShared/java/com/zadmuslim/app2/UiWait.kt
 346c0343f36a9c6fe032cf9ac1915c542239ea896d02e363cd292434ba0f4a9c  ./app/testdata/README.md
 9515e620e2c93af03aae314c39b8fa3d58baffa510d4f38c9830697a1d66363e  ./app/testdata/books_20261206.manifest
 544d631222544a5c3ae8f5928599bcbededf2139b4bfde04bd607a1a5f152cac  ./app/testdata/cal_ref_20261205.csv
@@ -2674,7 +2674,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
 6ac7fa403703444edb90663b2f78a2e0b37a96618ac2c2227a98abe05a16c5a9  ./docs/NEEDS_SOURCE.md
-ce34202b5a48ce670d64675cc4a221e67d94122abac184b92555c8c5e8e2aa52  ./docs/NUMBERS.md
+5bee50238d6ab683f757bb6a51d90677005a122bbf1efa0dc6c4bd3c9f52132c  ./docs/NUMBERS.md
 966b3b11e987fc2df36dfe5d3172f6b461d0c1ecc0d7a50dbbb117852445fadc  ./docs/ORPHAN_ROWS.tsv
 3e84b8ffa831bc823f9bafdc6e36b3d227048b1bd026cf96936204e61c009efe  ./docs/PROCEDURE_VERIFY.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
