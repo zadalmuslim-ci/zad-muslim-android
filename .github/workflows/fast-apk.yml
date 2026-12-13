@@ -242,20 +242,23 @@ jobs:
           path: |
             home.png
             home_late.png
-
-      # 2026-12-13: الـAPK نفسه لازم يتسجل كأرتفاكت. كان بيتبنى ويضيع — فأي وكيل عايز يقيس عليه
-      # (جدول الأصول · verify_apk) ماكانش يلاقيه، وكل مرة نبني ٥٨٢ ميجا من الأول.
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: fast-apk-binary
-          path: out/*.apk
-          if-no-files-found: warn
-          retention-days: 3
             start.txt
             crash.txt
             logcat.txt
             sdk.txt
             procs.txt
             build.log
+
+      # 2026-12-13: الـAPK نفسه لازم يتسجل كأرتفاكت. كان بيتبنى وبيضيع — فأي وكيل عايز يقيس عليه
+      # (جدول الأصول · verify_apk) ماكانش يلاقيه، وكل مرة نبني ٥٨٢ ميجا من الأول.
+      # 2026-12-14 (عيب مني، مقيس): الخطوة دي كانت متحشورة **جوّه** `path:` بتاع الأرتيفاكت اللي
+      # قبلها، فـ`retention-days` بقى `3 start.txt crash.txt ...` وجيتهاب رفض الوركفلو كله
+      # (رن بلا jobs، واسمه مسار الملف). اتصلحت والأدلة رجعت لمكانها.
+      - name: الأرتيفاكت — الـAPK
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fast-apk-binary
+          path: out/*.apk
           if-no-files-found: warn
+          retention-days: 3
