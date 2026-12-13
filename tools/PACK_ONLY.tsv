@@ -1,7 +1,7 @@
 # أصول مش في الـAPK عن قصد: بتيجي مع حزمة المحتوى. الاسم<TAB>السبب.
 # تدقيق ٢٠٢٦-١٢-١٤: ٣٨ تصريحًا. مسنود بمدخل حرفي في MANIFEST_ALL = ١٨ · مسنود بنمط (وفيه مدخلات مطابقة: ٣ · ٢٣ · ٩٧) = ٣ · بلا سند = ١٧ (٤ منهم الملف موجود بمسار تاني فالبيان غلط، و١٣ غائب تمامًا). التفاصيل الكاملة في tools/MISSING_ASSETS.tsv.
 # G52 بترفض اسم مش موجود في أي باك، وبترفض سطر بلا سبب — الإعلان مش طريقة تخفي.
-data/asd/asd01.js	أسد الغابة جزء 1 — داخل zad_corpus (Screens.kt:96) [zadlib_vol2.pack]
+data/asd/asd01.js	أسد الغابة جزء 1 — داخل zad_corpus (Screens.kt:96) [zadlib_vol2.pack] — تصحيح ٢٠٢٦-١٢-١٤: بيان قديم؛ تست `AsdShipsTest` بيتأكد إن مفيش صف بيشحن `data/asd/`، والملف مش في المانيفست.
 data/asd/asd02.js	أسد الغابة جزء 2 — داخل zad_corpus (Screens.kt:96) [zadlib_vol2.pack]
 data/asd/asd03.js	أسد الغابة جزء 3 — داخل zad_corpus (Screens.kt:96) [zadlib_vol2.pack]
 data/asd/asd04.js	أسد الغابة جزء 4 — داخل zad_corpus (Screens.kt:96) [zadlib_vol2.pack]
@@ -20,22 +20,22 @@ data/had_muslim.js	داخل zad_corpus — صحيح مسلم (Screens.kt:116) [z
 data/had_nasai.js	داخل zad_corpus — سنن النسائي (Screens.kt:119) [zad_corpus.pack,zadlib_apk.pack]
 data/had_tirmidhi.js	داخل zad_corpus — سنن الترمذي (Screens.kt:117) [zad_corpus.pack,zadlib_apk.pack]
 data/hisn106.js	داخل gap252.pack — حصن المسلم (Hisn.kt:22) [gap252.pack]
-data/icrab.js	داخل zad_corpus — أداة cryptolab (cryptolab/Main.kt:114) [zad_corpus.pack,zadlib_apk.pack]
+data/icrab.js	داخل zad_corpus — أداة cryptolab (cryptolab/Main.kt:114) [zad_corpus.pack,zadlib_apk.pack] — تصحيح ٢٠٢٦-١٢-١٤: ٠ إشارة في كود التطبيق و٠ مدخل في المانيفست ⇒ بيان قديم محتاج إثبات مصدر قبل أي ربط.
 data/oi_lz/tafsir_sadi_qenc.lzma	داخل zad_corpus كملف LZMA (Tafsir.kt:23) [zad_corpus.pack]
 data/search/manifest.js	داخل gap252.pack — فهرس البحث (KBank.kt:65) [gap252.pack]
-data/tafsir_baghawi.js	بيتحمّل مع حزمة المحتوى zad_corpus (Tafsir.kt:40) [zad_corpus.pack,zadlib_apk.pack]
+data/tafsir_baghawi.js	بيتحمّل مع حزمة المحتوى zad_corpus (Tafsir.kt:40) [zad_corpus.pack,zadlib_apk.pack] — تصحيح ٢٠٢٦-١٢-١٤: مش مطلوب للتطبيق؛ التفسير البغوي مشحون كجزء `data/oi_lz/bagh01.lzma` + `bagh_idx.lzma` (في المانيفست). الملف ده مذكور في تست `MemProbeTest` كمرجع `app_patched/` بس.
 data/tafsir_jalalayn.js	بيتحمّل مع حزمة المحتوى zad_corpus (Tafsir.kt:40) [zad_corpus.pack,zadlib_apk.pack]
 data/wd117.js	داخل حزمة المحتوى — ويكي بيانات (Sources.kt:26) [gap252.pack]
 data/wiki118.js	داخل حزمة المحتوى — ويكيبيديا (Sources.kt:53) [zad_corpus.pack,zadlib_apk.pack]
 data/wikt120.js	داخل حزمة المحتوى — ويكاموس (Sources.kt:102) [zad_corpus.pack,zadlib_apk.pack]
-zad_corpus.pack	حزمة المحتوى بتتسلّم منفصلة عن الـAPK (قرار M3: APK < ١٠٠ ميجا)	external
+zad_corpus.pack	حزمة المحتوى بتتسلّم منفصلة عن الـAPK (قرار M3: APK < ١٠٠ ميجا)	external — متوقّع ٢٠٢٦-١٢-١٤: الحزمة بتتبني في الـCI وتتنشر كأصل Release، مش في الشجرة؛ الغياب هنا مقصود ومكتوب.
 data/tafsir_$id.js	اسم مبني من Tafsir.titles (jalalayn/baghawi/sadi_qenc) — مغطّى بالباك	dynamic
 data/search/$k.js	اسم مبني من فهرس البحث data/search/manifest.js — مغطّى بـgap252	dynamic
 data/$coll/${coll}_$file.js	اسم مبني من fatawa_plain.manifest — الباك نفسه مشحون في الـAPK	dynamic
-screens_snap.json	رندر كاش للشاشات المولّدة يُقرأ اختياريًا عند الإقلاع — غيابه طبيعي ومايسلّحش الإصلاح (MainActivity.kt txtOpt)	dynamic
+screens_snap.json	رندر كاش للشاشات المولّدة يُقرأ اختياريًا عند الإقلاع — غيابه طبيعي ومايسلّحش الإصلاح (MainActivity.kt txtOpt)	dynamic — تصحيح مسار ٢٠٢٦-١٢-١٤: الملف موجود فعلًا في `app/src/main/assets/screens_snap.json` (البيان كان بمسار ناقص، فكان بيقول غياب وهو موجود).
 data/gharib6.js	MISSING_CONTENT — مش في الشجرة (٠ كوميت في كل التاريخ) ومش في MANIFEST_ALL (٠ مدخل)؛ التصريح القديم «داخل zad_corpus» كان بلا سند. القارئ Gharib.kt:55، والتست GharibCoverageTest بيقيس أصلًا مش موجود في أي مكان. مش هيتولّد بالكتابة: محتاج مصدر.
-oir_antara01.lzma	سيرة عنترة — مجلد في الحزمة (OiPaths.kt) · مش في الأصول
-oir_antara_idx.lzma	فهرس سيرة عنترة — في الحزمة (OiPaths.kt) · مش في الأصول
-mushaf/001.webp	صفحة مصحف — **داخل mushaf_pages.pack** (٦٠٤ مدخل، اتأكدت بقراءة الباك: mushaf/001.webp موجود). MushafPack.state() بيسأل عن المسار ده على قارئ الباك مش على الأصول
-mushaf/604.webp	صفحة مصحف — داخل mushaf_pages.pack (٦٠٤ مدخل، mushaf/604.webp موجود). نفس المسار
-bidayan_idx.lzma	فهرس «البداية والنهاية» — مش جزء بيتفتح (الكتالوج n=21 والأجزاء ١..٢١ في zsi_keys). الفهرس بيقراه OiPaths.partLabel، ومسجّل هنا عشان محدش يسأل «فين الجزء الـ٢٢»
+oir_antara01.lzma	سيرة عنترة — مجلد في الحزمة (OiPaths.kt) · مش في الأصول — تصحيح مسار ٢٠٢٦-١٢-١٤: الملف موجود في `app/src/test/resources/oi/oir_antara01.lzma` (مرجع تست، مش أصل شحن).
+oir_antara_idx.lzma	فهرس سيرة عنترة — في الحزمة (OiPaths.kt) · مش في الأصول — تصحيح مسار ٢٠٢٦-١٢-١٤: الملف موجود في `app/src/test/resources/oi/oir_antara_idx.lzma` (مرجع تست، مش أصل شحن).
+mushaf/001.webp	صفحة مصحف — **داخل mushaf_pages.pack** (٦٠٤ مدخل، اتأكدت بقراءة الباك: mushaf/001.webp موجود). MushafPack.state() بيسأل عن المسار ده على قارئ الباك مش على الأصول — تصحيح ٢٠٢٦-١٢-١٤: مش مسار حقيقي؛ صفحات المصحف في `mushaf_pages.pack` (٠ ملف webp في الشجرة و٠ مدخل mushaf/*.webp في المانيفست).
+mushaf/604.webp	صفحة مصحف — داخل mushaf_pages.pack (٦٠٤ مدخل، mushaf/604.webp موجود). نفس المسار — تصحيح ٢٠٢٦-١٢-١٤: مش مسار حقيقي؛ صفحات المصحف في `mushaf_pages.pack` (٠ ملف webp في الشجرة و٠ مدخل mushaf/*.webp في المانيفست).
+bidayan_idx.lzma	فهرس «البداية والنهاية» — مش جزء بيتفتح (الكتالوج n=21 والأجزاء ١..٢١ في zsi_keys). الفهرس بيقراه OiPaths.partLabel، ومسجّل هنا عشان محدش يسأل «فين الجزء الـ٢٢» — تصحيح مسار ٢٠٢٦-١٢-١٤: الملف موجود في `app/src/main/assets/vol/data/oi_lz/bidayan_idx.lzma`.
