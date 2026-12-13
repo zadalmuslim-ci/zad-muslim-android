@@ -104,8 +104,18 @@ def claims(root):
     return rows
 
 
+def _base(root):
+    """جذر سجل التخصيص: الشجرة لو فيها tools/gate، وإلا مجلد الوحدة نفسه.
+    2026-12-13: الشجرة المصنوعة في gates.py --selftest مالهاش tools/gate خالص،
+    فالبوابة كانت بتطلع BROKEN بـFileNotFoundError بدل ما تقيس."""
+    if os.path.isdir(os.path.join(root, GATE_DIR)):
+        return root
+    return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
 def check(root):
     """(ok, problems, measured)."""
+    root = _base(root)
     problems = []
     reg = registered_ids(root)
     rows = claims(root)
