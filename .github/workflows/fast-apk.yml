@@ -152,7 +152,11 @@ jobs:
             break
           done
           if [ "$rc" -ne 0 ]; then
-            grep -nE "^(FAILURE|\* What went wrong|Caused by:|e: file|e: )" build.log | head -40; tail -60 build.log
+            grep -nE "^(FAILURE|\* What went wrong|Caused by:|e: file|e: )" build.log | head -40
+            # 2026-12-13: البوابة بتطبع سببها في سطور مش مطابقة للفلتر فوق، فالسبب كان بيضيع ويوصل
+            # للمستخدم «failed (exit 1)» بس. بنطبع كل اللي بين «What went wrong» و«Caused by» بالحرف.
+            sed -n '/\* What went wrong/,/Caused by:/p' build.log | head -60
+            tail -60 build.log
             echo "::error::FAST_BUILD_FAILED rc=$rc"; exit 1
           fi
           cp app/build/outputs/apk/ciTest/app-ciTest.apk out/ 2>/dev/null || true

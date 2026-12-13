@@ -83,7 +83,11 @@ val verifyApkSigned by tasks.registering {
         val py = file("../tools/gate/gate_signkey.py")
         if (!py.isFile) throw GradleException("signing gate missing: " + py.path)
         // كل نسخ المفتاح الموجودة بتتمرر، مش أول واحدة بس: البوابة بتتحقق إن فيه >= 2 مسار متطابقين.
-        val ksList = listOfNotNull(System.getenv("ZAD_STORE_FILE"), "/downloads/zadbuild/keys/zad-release.jks",
+        // 2026-12-13 (مقاس على fast-apk 49074237051): البوابة بتطلب **مسارين مختلفين** للمفتاح،
+        // والليست دي كانت بتقرا ZAD_STORE_FILE بس — فعدّت مسار واحد وCOPIES=FAIL و«APK signature gate failed».
+        // المفتاح الثابت بيطلع مسارين من ci_release_key.sh (ZAD_KS1 + ZAD_KS2) فلازم يتقرا الاتنين.
+        val ksList = listOfNotNull(System.getenv("ZAD_KS1"), System.getenv("ZAD_KS2"),
+                                   System.getenv("ZAD_STORE_FILE"), "/downloads/zadbuild/keys/zad-release.jks",
                                    "/tmp/kt/keys/zad-release.jks").filter { file(it).isFile }.distinct()
         val ks = ksList.firstOrNull()
         val pw = listOfNotNull(System.getenv("ZAD_STORE_PASSWORD_FILE"),
