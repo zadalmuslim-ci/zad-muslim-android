@@ -529,11 +529,28 @@ object Derived {
     fun build(): String { val sb = StringBuilder(); for (p in 1..604) { val g = zadcore.Mushaf.page(Data.quran, Data.pages, Data.juz, p); sb.append("${g.p},${g.i0},${g.i1},${g.jz},${g.js}\n") }; return sb.toString() }
     fun wrap(body: String) = sha256Hex(body.toByteArray()) + "\n" + body
     fun valid(txt: String): Boolean { val i = txt.indexOf('\n'); if (i < 0) return false; val body = txt.substring(i + 1); return txt.substring(0, i) == sha256Hex(body.toByteArray()) && body.lines().count { it.isNotEmpty() } == 604 }
+    /**
+     * المجلد الشارد مكان الملف: الاسترجاع ساب **مجلدًا** باسم `derived_pages.idx` (SelfRepairTest: `deleteRecursively()`
+     * بعدها `mkdirs()`)، و`AtomicIo.write` بترفض الهدف اللي مجلد — فالملف عمره ما اتبنى تاني والشاشة تفضل ناقصة.
+     *
+     * مش `deleteRecursively`: بيتشال **بس** لو مجلد فاضي أو فيه مؤقتات الكتابة الذرّية (`io.*.tmp`) بس — دول
+     * بقايا كتابة اتقطعت، مش بيانات. أي ملف تاني جوّه = المجلد مش شارد، والباب يتقفل باسمه بدل ما يتمسح.
+     */
+    private fun clearStrayDir(f: File): Boolean {
+        if (!f.isDirectory) return true
+        val left = f.listFiles() ?: return false
+        val strays = left.filter { it.isFile && it.name.startsWith("io.") && it.name.endsWith(".tmp") }
+        if (strays.size != left.size) return false
+        for (s in strays) s.delete()
+        return f.delete()
+    }
+
     /** Returns true when the file had to be rebuilt. */
     fun ensure(dir: File): Boolean {
         val f = File(dir, "derived_pages.idx")
         val ok = f.isFile && Guard.safe("derived", false) { valid(SafeRead.text(f)) }
         if (ok) return false
+        if (!clearStrayDir(f)) throw IllegalStateException("derived_pages.idx مجلد فيه ملفات — مش شارد، مش هلمسه")
         AtomicIo.writeText(f, wrap(build())); StatusReport.derivedRebuilt++; ErrLog.log("REPAIR", "rebuilt derived_pages.idx from the source"); return true
     }
 }
