@@ -329,8 +329,8 @@ if (!embedCorpus && corpusEnv != null) {
     tasks.named("stageCorpus") { dependsOn(verifyCorpusSha) }
 }
 if (embedCorpus) {
-    tasks.matching { it.name == "packageShip" || it.name == "assembleShip" || it.name == "mergeShipAssets" }.configureEach { dependsOn(verifyCorpusSha) }
-    tasks.matching { it.name == "packageShip" || it.name == "assembleShip" || it.name == "mergeShipAssets" }.configureEach { dependsOn(stageCorpus) }
+    tasks.matching { it.name in listOf("packageShip", "assembleShip", "mergeShipAssets", "packageCiTest", "assembleCiTest", "mergeCiTestAssets") }.configureEach { dependsOn(verifyCorpusSha) }
+    tasks.matching { it.name in listOf("packageShip", "assembleShip", "mergeShipAssets", "packageCiTest", "assembleCiTest", "mergeCiTestAssets") }.configureEach { dependsOn(stageCorpus) }
 }
 // Lint reads the merged ship assets, so it must wait for the corpus to be staged: Gradle 8 fails the build on the
 // implicit dependency otherwise, and a lint run against a stale asset dir would be a false green.
@@ -633,7 +633,16 @@ tasks.withType<Test>().configureEach {
 // The corpus pack lives in a build dir, not in src/main/assets: unit tests must stay small.
 if (embedCorpus) {
     android.sourceSets.getByName("ship").assets.srcDir(layout.buildDirectory.dir("generated/corpusAssets"))
-    logger.lifecycle("ZAD: الكوربس جوّه APK الإثبات (-Pzad.embedCorpus=YES) — النسخة دي فوق سقف المية ميجا ومش نسخة تسليم")
+    // 2026-12-13 (مقاس): الكوربس كان بيتحط في `ship` بس، وإحنا بنبني `ciTest` وبنقيس عليه — فالـAPK
+    // اللي بيتسطّب على المحاكي كان **بلا محتوى**، والتطبيق كان بيعرض شاشة الاستيراد بحق (الشرط في
+    // CorpusImport.kt:58 هو `Packs.corpusReady`، وهو مش علامة build). الـciTest بياخده كمان عشان
+    // الصورة تبقى للرئيسية الحقيقية.
+    android.sourceSets.getByName("ciTest").assets.srcDir(layout.buildDirectory.dir("generated/corpusAssets"))
+    // 2026-12-13: الرسالة القديمة كانت بتقول «الكوربس جوّه APK» بمجرد وجود الخاصية، ولو الـvariant
+    // مش من الاتنين دول يبقى كلامها مش صحيح. بقت تقول: أنهي variant، والملف المصدر وحجمه الحقيقي.
+    val stagedBytes = if (corpusSource.exists()) corpusSource.length() else -1L
+    logger.lifecycle("ZAD: embedCorpus=YES ⇒ variants: ship + ciTest · source=" + corpusSource +
+        " bytes=" + stagedBytes + " (0/-1 = الملف مش موجود، يعني مفيش حاجة هتدخل الأصول) · مش نسخة تسليم")
 } else {
     logger.lifecycle("ZAD: الكوربس بره الـAPK — نسخة التسليم + حزمة منفصلة (build/outputs/content/zad_corpus.pack)")
 }
