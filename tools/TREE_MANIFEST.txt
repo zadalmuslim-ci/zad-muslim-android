@@ -1174,7 +1174,7 @@ df80438cddd3c7a2de046ce1e033be59dd37dd9cfb0f12ef75ac5e6550738443  ./app/src/main
 e5d59aa6abb3c2046ee6a341f4edbe33b009a255bae17b61e8fe0fffe3109d47  ./app/src/main/java/com/zadmuslim/app2/PlaceVerse.kt
 805e7592fc099f1fb2d4fc81e973c37b70c034c430026fa9e690364a368d980e  ./app/src/main/java/com/zadmuslim/app2/PlacesScreen.kt
 69ab844b226e57ceb909ec087af7d59fca2e62e36d41f26271bcc5e4ac95a699  ./app/src/main/java/com/zadmuslim/app2/PracticalScreens.kt
-eba3ea2fb4888eebcbb6eabedf9448afa14cef1ba5cc67eaf58f9a99c1152260  ./app/src/main/java/com/zadmuslim/app2/PrayerAlarms.kt
+8423ce78765571ffb00450b1e0874e9dfa7eb22bee7b59490e77cc2c2436e443  ./app/src/main/java/com/zadmuslim/app2/PrayerAlarms.kt
 595a8af96954effd4edfeb44d7c2d8a80346bf801fd9e9d580678b8e4eb2ddc9  ./app/src/main/java/com/zadmuslim/app2/PrayerTrackUi.kt
 8f4d20f8e0aae73aed174feaba2dc10e117ea768b56e68ec9537dbba3dc6da1b  ./app/src/main/java/com/zadmuslim/app2/PrayerTracker.kt
 f57f36b2b9d4b946f9e4a98b7516d6a13de03698ad8f17e52f360a589bb07f2d  ./app/src/main/java/com/zadmuslim/app2/ProbePick.kt
@@ -2116,6 +2116,7 @@ cffa533efc68d813ae5f503df45d51be9f9bfb2f7507e76e6875d1a98fc92eeb  ./core/src/tes
 743ff5c0f551e7face4191db7ffe306c3cf25f193db22409fc50c8fe37e73f71  ./core/src/test/kotlin/zadcore/LibSearchTest.kt
 d9de1c1251c12dbadfe15587f2b26ca3d2312e43b2a4f12a9072da900c372eb1  ./core/src/test/kotlin/zadcore/MushafToneTest.kt
 8f0c9264e143a918ff4f0623c71f5633df45d5eac310ea99dc88dc2d5eb8398f  ./core/src/test/kotlin/zadcore/NarratorCardTest.kt
+b2f2e998a91f1971618ede99e4c191ea9070b12939a03a3cafa553069b27957d  ./core/src/test/kotlin/zadcore/NarratorIndexMain.kt
 ee6522e2667d33cb834251a1a5f3614657b98c673a9f400340b2a0e6d9a3be1f  ./core/src/test/kotlin/zadcore/NarratorIndexTest.kt
 c887d52bedd1a423aa15b7fe879e4e56a9c1f63e9a0f5a1f6f374b3d56cf07dc  ./core/src/test/kotlin/zadcore/NarratorKeyTest.kt
 23a64c0f25f20490cb2be447fc741102229002155b2bedcf8663a6883fb1cb66  ./core/src/test/kotlin/zadcore/NormParityTest.kt

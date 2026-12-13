@@ -85,7 +85,7 @@ object PrayerAlarms {
             // و٢٣:٥٩:٣٠+ كانت بتلف لـ٠٠:٠٠ في نفس اليوم، فتبقى في الماضي ويضيع منبّه الليلة.
             // V43: ساعة حقيقية بعد نص الليل (عشاء في مدينة عالية العرض بترجع ٢٤+) كانت بتترفض وتختفي من الجدول.
             // دلوقتي: أي ساعة في [0,48) بتتجدول باليوم المزاح، والـNaN والسالبة بس هي اللي تترفض.
-            val inst = instantFor(day, h, zone, s.manualMin + AppClock.get(), fajr = p == "fajr")
+            val inst = instantFor(day, h, zone, s.manualMin + AppClock.get())
             if (inst == null) {
                 ErrLog.log("ALARM", "hour refused: " + p + "=" + h)
                 continue
@@ -100,8 +100,15 @@ object PrayerAlarms {
      * ترجع null للساعة المرفوضة (NaN أو سالبة أو ≥٤٨)، وأي ساعة في [0,48) بتتجدول مع اليوم المزاح،
      * **وبالطبع لفوق لأقرب ثانية** — صفر تقريب لدقيقة.
      */
-    internal fun instantFor(day: java.time.LocalDate, h: Double, zone: java.time.ZoneId, manualMin: Int, fajr: Boolean = false): Long? {
-        if (!h.isFinite() || h < 0.0 || h >= 48.0) return null
+    internal fun instantFor(day: java.time.LocalDate, h: Double, zone: java.time.ZoneId, manualMin: Int): Long? {
+        // 2026-12-13 (مراجعة nemotron، قرار main): الحد على `h` بقى [-24, 48) مش [0, 48).
+        // كان `h < 0` بيرجّع null — والوقت السالب مش خيال: عند خطوط العرض العالية الفجر بيطلع قبل
+        // نص الليل بالساعات، والقيمة بتوصل سالب. رفضها كان بيسقّط الصلاة كلها. دلوقتي بتتحوّل لتاريخ
+        // اليوم اللي قبلها، وده الصح.
+        // وبعدين: `dayShift` كان `totalSecs / 86400` — قسمة Kotlin بتقرّب **نحو الصفر**، فـ`-1800`
+        // كانت بتطلع `dayShift=0` و`secs=-1800`، و`atTime(-0, -30, 0)` بيرمي استثناء. `floorDiv`/
+        // `floorMod` بيدوّروا للأسفل، فالباقي دايماً في [0, 86400) والاستثناء مستحيل.
+        if (!h.isFinite() || h <= -24.0 || h >= 48.0) return null
         // 2026-12-13 (قرار main، مقيس على ١٠٩ تست): التقريب **لدقيقة** هو أصل العيب، في الاتجاهين.
         //   · الفجر كان `floor` ⇒ القاهرة ٠٥:٠٩:١٣٫٣٧١ اتحادت ٠٥:٠٩:٠٠ = **١٣٫٣٧١ ثانية بدري**،
         //     ومكة ٤٦٫٨٧٥ بدري. والسبب حتمي: كسر الدقيقة نفسه.
@@ -109,10 +116,11 @@ object PrayerAlarms {
         // الحل: **دقة بالثانية، لفوق، لكل الصلوات** ⇒ صفر بدري بأي جزء من الثانية، وأقصى تأخير ثانية واحدة.
         // ده بيحقق القرارين: «الإعلان عند الوقت أو بعده أبدًا قبله» (١٩:٠٠)، و«الفجر يتقدّم مش يتأخر»
         // (التأخير اللي كان ٥٩ ثانية بقى ≤١). والـ1e-9 بتشيل ضجيج الفاصلة العائمة بس، مش تقريب.
-        // `fajr` باقي في التوقيع للنداءات القديمة، ومبقاش بيغيّر الحساب — مفيش تقريبين تانيين.
+        // 2026-12-13: باراميتر `fajr` اتشال — كان بلا أثر في الحساب (كود ميت)، وباراميتر بلا أثر
+        // بيوهم القارئ إن فيه تقريبين. الحساب واحد لكل الصلوات: لفوق بالثانية.
         val totalSecs = Math.ceil(h * 3600.0 - 1e-9).toLong()
-        val dayShift = totalSecs / 86400L
-        val secs = (totalSecs - dayShift * 86400L).toInt()
+        val dayShift = Math.floorDiv(totalSecs, 86400L)
+        val secs = Math.floorMod(totalSecs, 86400L).toInt()
         val hh = secs / 3600; val mm = (secs % 3600) / 60; val ss = secs % 60
         // V41: the manual offset shifts the scheduling/display instant only; the computed prayer time is untouched.
         return TzOffset.apply(day.plusDays(dayShift).atTime(hh, mm, ss).atZone(zone).toInstant().toEpochMilli(), manualMin)
