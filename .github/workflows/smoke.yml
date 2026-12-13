@@ -147,12 +147,20 @@ jobs:
             # الـaction بينفّذ كل سطر في shell مستقل، فالمتغيّر مابيوصلش للسطر اللي بعده وطلع فاضي.
             # الحل: مسار حرفي واحد + فحص وجود قبل التسطيب، مش متغيّر.
             [ -s out/app-ciTest.apk ] || { echo "::error::APK_MISSING — اللي في out:"; ls -l out; exit 1; }; echo "APK=out/app-ciTest.apk bytes=$(wc -c < out/app-ciTest.apk)"; adb install -r -t out/app-ciTest.apk || { adb kill-server; adb start-server; adb wait-for-device; adb install -r -t out/app-ciTest.apk; }; [ -s out/app-ciTest-androidTest.apk ] && adb install -r -t out/app-ciTest-androidTest.apk || true
+            # 2026-12-13 (قرار main): تلات أدلة على إن النسخة اتسطّبت واتفتحت — مش استنتاج من اللوج.
+            # «مش متسطّب» غير «مش بيفتح» غير «بيسقط بعد الفتح»، ولازم الفرق يبان في اللوج.
+            adb shell pm list packages | grep -F "$APP_ID" | tee installed.txt
+            grep -qF "package:$APP_ID" installed.txt || { echo "::error::NOT_INSTALLED — الـAPK اتبنى بس مااتسطّبش"; exit 1; }
+            echo "INSTALLED=yes"
             adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS || true
             adb logcat -c || true
             adb shell am force-stop "$APP_ID"
             adb shell am start -W -n "$APP_ID/.MainActivity" | tee start.txt
             sleep 15
             PID="$(adb shell pidof "$APP_ID" | tr -d '\r')"; echo "PID_AFTER_15S=[$PID]"; [ -n "$PID" ] || { echo "::error::APP_NOT_RUNNING_AFTER_15S"; adb logcat -d -b crash | tail -40; }
+            # الدليل التالت: النشاط اللي في المقدمة فعلًا، مش مجرد عملية شغالة.
+            adb shell dumpsys activity activities | grep -m1 -E 'mResumedActivity|topResumedActivity' | tee resumed.txt || echo "::warning::مفيش سطر نشاط في المقدمة"
+            grep -qF "$APP_ID" resumed.txt || { echo "::error::NOT_IN_FOREGROUND — العملية شغالة والنشاط مش في المقدمة"; }
             adb exec-out screencap -p > home.png || echo "::error::SCREENCAP_FAIL"
             mkdir -p shots
             mv home.png shots/00_home.png
