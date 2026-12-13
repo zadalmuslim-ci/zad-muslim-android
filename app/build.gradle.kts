@@ -598,8 +598,6 @@ dependencies {
   implementation("androidx.compose.material3:material3")
   implementation("androidx.compose.ui:ui")
   implementation("androidx.activity:activity-compose:1.9.2")
-  // الزجاج: Haze 2.x مستحيل على AGP 8.5.2 (بيسحب Compose 1.12 ومحتاج AGP 8.6+/9.1+). 1.6.10 مبني ومترندر.
-  implementation("dev.chrisbanes.haze:haze:1.6.10")
 }
 
 // Build gate: assembleDebug runs the self-repair tests first. Any failing scenario fails the build. (Use -PallTests to run every test class.)
