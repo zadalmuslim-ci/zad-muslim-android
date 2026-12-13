@@ -861,11 +861,14 @@ def G33(root):
         return False, "ZAD_READER_IDS=%d (المطلوب 40 على الأقل) ناقص=%s" % (len(ids), [])
     # العدّ لوحده بيتغش: بدّلت "quran" بـ"zzz_fake_screen" والعدّ فضل 41 والبوابة قالت PASS.
     # فكل id لازم يكون مذكور كـliteral بره بلوك الـset نفسه (شاشة أو توجيه بيستخدمه فعلاً).
-    rest = zt[:m.start()] + zt[m.end():]
+    # 2026-12-13 (G33 كان بيفوّت كاناري التعليق): العدّ كان بيقرا الملفات **بتعليقاتها**، فسطر
+    # تعليق فيه معرّف كان بيعدّي كأنه شاشة بتستخدمه. الشاشة اللي بتستخدم معرّف بتبنيه في كود، مش في
+    # تعليق. القياس بقى على الكود وحده.
+    rest = code_only(zt[:m.start()] + zt[m.end():])
     other = ""
     for p in kt_files(root):
         if os.path.basename(p) != "ZadDesign.kt":
-            other += rd(p)
+            other += code_only(rd(p))
     phantom = [i for i in ids if ('"%s"' % i) not in rest and ('"%s"' % i) not in other]
     if phantom:
         return False, ("ids في ZAD_READER_IDS مش مذكورة في أي شاشة ولا توجيه — قارئ وهمي: %s"
@@ -888,26 +891,77 @@ def G33(root):
             mt = code_only(rd(p))
             if "zadGlass(" in mt and "glassFor(" not in mt:
                 return False, "شريط الزجاج فى MainActivity مش محكوم بـglassFor"
-    # 2026-12-12 (أمر main): الـid له مرجع ليست الشاشة موجودة. bidaya فضل في المجموعة بعد ما
-    # شاشته اتشالت (Screens.kt:214)، والـGenEntry فضل بيوجّه لشاشة مش موجودة، والبوابة قالت PASS.
-    # كل id لازم له مسار فعلي: ScreenDef(id) أو SpecRegistry.of(id). مفيش استثناء بالاسم.
-    # 2026-12-12 (مقاس على الشجرة المصنوعة): نص الفحص ده («كل id له شاشة») بيحتاج سجل شاشات حقيقي.
-    # الشجرة المصنوعة فيها ZadDesign.kt مصغّر بـr0..r40 وبلا Screens.kt ⇒ الفحص كان بيحمّرها دايمًا
-    # لأسباب الـfixture مش لأسباب الشجرة، وده «غير مقيس» متنكّر في شكل FAIL. بنقيسه لما السجل موجود،
-    # وبنقول صريح إنه مش متقاس لما مش موجود — بدل ما نخبّيه وبدل ما نحمّر على الفاضي.
-    # الشرط: السجل لازم يكون **بحجم** المطالبة. الشجرة المصنوعة فيها ٤ ScreenDef ومجموعة قارئات ٤١
-    # ⇒ مفيش سجل يقيس عليه، والفحص كان بيحمّرها لأسباب الـfixture. الشجرة الحقيقية فيها ٢٨٥ ScreenDef
-    # مقابل ٤٠ قارئ ⇒ الفحص بيشتغل. الفرق بين «السجل ناقص» و«الشجرة مصنوعة» هنا مقاس بالعدد.
-    has_registry = (other.count("ScreenDef(") + other.count("SpecRegistry.of(")) >= len(ids)
+    # 2026-12-13 (قرار main: «لو مش قادرة تقيس، تبقى INCONCLUSIVE مش PASS»): فحص «كل id له شاشة»
+    # اتنقل لبوابة مستقلة (G189). كان بيطبع «غير مقاس» جوه تفصيل بوابة **راجعة PASS** — يعني نجاح على
+    # جزء مش متقاس، وده أسوأ من أحمر. دلوقتي كل بوابة بتقول حاجة واحدة: مقاسة، أو مش مقاسة.
+    return True, ("قارئات=%d مصمتة · glassFor محكوم · host محكوم · كل_id_له_مرجع=%d · «كل_id_له_شاشة» في G189"
+                  % (len(ids), len(ids) - len(phantom)))
+
+
+def _g33_phantom(zt):
+    """كاناري G33 الوهمي: يستبدل معرّفًا **جوه الـset** باسم مش موجود في أي شاشة.
+
+    النسخة القديمة عملت `replace('"r5"', ..., 1)` على الملف كله، فأول "r5" ممكن يكون في تعليق أو
+    مثال — والـset يفضل زي ما هو، والكاناري يعدّي على عطل مش مزروع أصلًا.
+    """
+    m = re.search(r'ZAD_READER_IDS: Set<String>\s*=\s*setOf\((.*?)\)', zt, re.S)
+    body = m.group(1)
+    new = body.replace('"r5"', '"zzz_fake_screen"', 1)
+    return zt[:m.start(1)] + new + zt[m.end(1):]
+
+
+def _g33_drop(zt, n=2):
+    """كاناري G33 بالعدّ: يشيل `n` معرّفات من **جوه الـset** لحد ما ينزل تحت الحد (٤٠)."""
+    m = re.search(r'ZAD_READER_IDS: Set<String>\s*=\s*setOf\((.*?)\)', zt, re.S)
+    body = m.group(1)
+    ids = re.findall(r'"([^"]+)"', body)
+    for x in ids[:n]:
+        body = body.replace('"%s",' % x, '', 1).replace('"%s"' % x, '', 1)
+    return zt[:m.start(1)] + body + zt[m.end(1):]
+
+
+def _g33_comment_only(zt):
+    """كاناري G33: معرّف **جديد** في مجموعة القارئات، وذكره الوحيد في تعليق — لازم يتمسك كوهمي."""
+    m = re.search(r'ZAD_READER_IDS: Set<String>\s*=\s*setOf\((.*?)\)', zt, re.S)
+    body = m.group(1)
+    return zt[:m.start(1)] + body + '\n        "bidaya",\n    ' + zt[m.end(1):]
+
+
+def G189(root):
+    """كل id في ZAD_READER_IDS له شاشة فعلية: `ScreenDef(id)` أو `SpecRegistry.of(id)`.
+
+    2026-12-12 (أمر main): `bidaya` فضل في مجموعة القارئات بعد ما شاشته اتشالت، والـGenEntry فضل
+    بيوجّه لشاشة مش موجودة، والبوابة قالت PASS. المفحوص هنا المسار الفعلي مش العدّ.
+
+    2026-12-13 (قرار main): كان جزءًا من G33 وبيطبع «غير مقاس» جوه بوابة PASS. بقى بوابة مستقلة،
+    وبيرجّع INCONCLUSIVE (None) لما السجل أصغر من المطالبة — الشجرة المصنوعة فيها ٤ ScreenDef مقابل
+    ٤١ قارئ، فمفيش سجل يقيس عليه. الشجرة الحقيقية فيها ٢٨٥ مقابل ٤٠.
+    """
+    zt = ""
+    for p in kt_files(root):
+        if os.path.basename(p) == "ZadDesign.kt":
+            zt = rd(p)
+    if not zt:
+        return None, "ZadDesign.kt مش موجود"
+    m = re.search(r'ZAD_READER_IDS: Set<String>\s*=\s*setOf\((.*?)\)', zt, re.S)
+    if not m:
+        return False, "ZAD_READER_IDS مش موجود"
+    ids = re.findall(r'"([^"]+)"', m.group(1))
+    other = ""
+    for p in kt_files(root):
+        if os.path.basename(p) != "ZadDesign.kt":
+            other += code_only(rd(p))
+    regs = other.count("ScreenDef(") + other.count("SpecRegistry.of(")
+    if regs < len(ids):
+        return None, ("سجل الشاشات أصغر من المطالبة (سجل=%d · قارئات=%d) — غير مقيس، مش PASS"
+                      % (regs, len(ids)))
     noscreen = sorted([i for i in ids
                        if ('ScreenDef("%s"' % i) not in other
-                       and ('SpecRegistry.of("%s")' % i) not in other]) if has_registry else []
+                       and ('SpecRegistry.of("%s")' % i) not in other])
     if noscreen:
         return False, ("%d id في ZAD_READER_IDS بلا شاشة (مفيش ScreenDef ولا SpecRegistry.of): %s"
                        % (len(noscreen), noscreen))
-    return True, ("قارئات=%d مصمتة · glassFor محكوم · host محكوم · كل_id_له_مرجع=%d · كل_id_له_شاشة=%s"
-                  % (len(ids), len(ids) - len(phantom),
-                     (len(ids) - len(noscreen)) if has_registry else "غير متقاس (مفيش سجل شاشات في الشجرة)"))
+    return True, "كل_id_له_شاشة=%d/%d · سجل=%d" % (len(ids), len(ids), regs)
 
 
 def _read_any(fp):
@@ -1101,7 +1155,8 @@ def G55(root):
 
 GATES = [("G1","الصلاحيات",G1),("G2","المكوّنات المكشوفة",G2),("G3","لا منبّه متكرر",G3),
          ("G4","مسار المنبّه الدقيق",G4),("G5","V58 مصدر المواقيت",G5),("G6","V57 مؤقت فريد",G6),
-         ("G7","V56 init محمى",G7),("G8","V69 بلا !!",G8),("G9","V86 decode آمن",G9),("G10","V60/V62 شاشات بلا cast",G10),("G11","V71 loadFailed مقروء",G11),("G12","V74 juz مفحوص",G12),("G13","V75 manifest فاضى",G13),("G14","Data.kt بلا فشل صامت",G14),("G15","Hijri.table مفحوص",G15),("G16","V51 كل باك فى ready",G16),("G17","V80 كل ملف له schema",G17),("G18","V46 حدود الفهرس",G18),("G19","صفر catch فاضى",G19),("G20","V45 وضعان للنسخة",G20),("G21","V76/V78 مانيفست إلزامى",G21),("G22","V47 كتابة على خيط منفصل",G22),("G23","V73 أدوات الفحص مش متشحنة",G23),("G24","V59 قراءة الباك بتتحقق",G24),("G25","V44 تحويل بالمنطقة الزمنية",G25),("G26","V67 كاش شارد بلا سباق",G26),("G27","V89 باك مُتحقَّق ومُسجَّل",G27),("G28","فهرس محسوب مفحوص",G28),("G29","V89 مسار واحد للباكات",G29),("G35","ودجت معلن ومكمّل",G35),("G30","الزجاج منفّذ",G30),("G33","القارئات مصمتة",G33),("G53","كل كتاب ماركره موجود",G53),("G54","ماركر الكتب جوّه الباك",G54),("G55","كل صف direct بيفتح فعلًا ومفيش ملف يتيم",G55)]
+         ("G7","V56 init محمى",G7),("G8","V69 بلا !!",G8),("G9","V86 decode آمن",G9),("G10","V60/V62 شاشات بلا cast",G10),("G11","V71 loadFailed مقروء",G11),("G12","V74 juz مفحوص",G12),("G13","V75 manifest فاضى",G13),("G14","Data.kt بلا فشل صامت",G14),("G15","Hijri.table مفحوص",G15),("G16","V51 كل باك فى ready",G16),("G17","V80 كل ملف له schema",G17),("G18","V46 حدود الفهرس",G18),("G19","صفر catch فاضى",G19),("G20","V45 وضعان للنسخة",G20),("G21","V76/V78 مانيفست إلزامى",G21),("G22","V47 كتابة على خيط منفصل",G22),("G23","V73 أدوات الفحص مش متشحنة",G23),("G24","V59 قراءة الباك بتتحقق",G24),("G25","V44 تحويل بالمنطقة الزمنية",G25),("G26","V67 كاش شارد بلا سباق",G26),("G27","V89 باك مُتحقَّق ومُسجَّل",G27),("G28","فهرس محسوب مفحوص",G28),("G29","V89 مسار واحد للباكات",G29),("G35","ودجت معلن ومكمّل",G35),("G30","الزجاج منفّذ",G30),("G33","القارئات مصمتة",G33),("G53","كل كتاب ماركره موجود",G53),("G54","ماركر الكتب جوّه الباك",G54),("G55","كل صف direct بيفتح فعلًا ومفيش ملف يتيم",G55),
+         ("G189","كل معرّف قارئ له شاشة فعلية (ScreenDef أو SpecRegistry.of)",G189)]
 
 
 # ---------------------------------------------------------------------------
@@ -1311,10 +1366,29 @@ CANARY = {
  "G25": ("PrayerAlarms.kt", CLEAN["PrayerAlarms.kt"].replace("day.atZone(zone).plusHours(hh.toLong()).toInstant().toEpochMilli()", "dayStartMillis + Math.round(hh * 3_600_000.0)")),
  "G26": ("KBank.kt", 'object KBank { private var lastShard = ""; private var lastEntries: List<Array<Any?>> = emptyList() }'),
  "G30": ("HomeScreen.kt", 'fun home() = Column {}'),
- "G33": [("ZadDesign.kt", CLEAN["ZadDesign.kt"].replace('"r40"', '')),
-         ("ZadDesign.kt", CLEAN["ZadDesign.kt"].replace('"r5"', '"zzz_fake_screen"', 1)),
-         ("ZadDesign.kt", CLEAN["ZadDesign.kt"].replace('"qisas", "seerah",', '"qisas", "seerah", "bidaya",', 1)),
-         ("ZadWidget.kt", CLEAN["ZadWidget.kt"] + '\n// "bidaya" mention only\n')],
+ # 2026-12-13 (جرد الكاناري): الأربعة كانوا **بيفوّتوا** كلهم:
+ #  · الأول شال "r40" من ٤١ ⇒ ٤٠، والحد `< 40` ⇒ ٤٠ مش أقل من ٤٠ ⇒ عدّى. كاناري بفرق واحد.
+ #  · التاني استبدل أول "r5" في الملف كله — مش جوه الـset ⇒ الـids ما اتغيّرت ⇒ عدّى.
+ #  · التالت ضاف معرّفًا مذكورًا في **تعليق** ⇒ العدّ كان بيقرا التعليقات ⇒ عدّى.
+ #  · الرابع زرع تعليق فيه المعرّف بس — نفس العيب ⇒ عدّى.
+ # الإصلاح في البوابة (code_only) وفي الكاناري (نطاق الاستبدال + عبور الحد)، مش في العدّاد.
+ "G33": [("ZadDesign.kt", _g33_drop(CLEAN["ZadDesign.kt"], 2)),
+         ("ZadDesign.kt", _g33_phantom(CLEAN["ZadDesign.kt"])),
+         ("ZadDesign.kt", CLEAN["ZadDesign.kt"].replace("id !in ZAD_READER_IDS", "true")),
+         # المعرّف الوهمي في الـset، وذكره الوحيد **تعليق** في ملف تاني: لازم يتمسك.
+         ("__files__", [("app/src/main/java/pkg/ZadDesign.kt", _g33_comment_only(CLEAN["ZadDesign.kt"])),
+                        ("app/src/main/java/pkg/ZadWidget.kt",
+                         CLEAN["ZadWidget.kt"] + '\n// "bidaya" mention only\n')])],
+ # G189: سجل شاشات بحجم المطالبة، ومعرّف واحد بلا شاشة ⇒ لازم تفشل.
+ "G189": ("__files__", [
+     ("app/src/main/java/pkg/ZadDesign.kt",
+      "package pkg\n\nobject ZadDesign {\n    val ZAD_READER_IDS: Set<String> = setOf(\n"
+      + "".join('        "r%d",\n' % _i for _i in range(40)) + "    )\n}\n"),
+     ("app/src/main/java/pkg/Screens.kt",
+      "package pkg\n\n"
+      + "".join('val s%d = ScreenDef("r%d", "t", { "p" }) { }\n' % (_i, _i) for _i in range(39))
+      + 'val s99 = ScreenDef("zzz_other", "t", { "p" }) { }\n'),
+ ]),
  # G50 مش بيقرا نص: بيقرا باك. العطل المزروع بتاعه باك صغير فيه مدخل نصّه "404: Not Found"،
  # وبيتبني بنفس دالة البناء اللي الفحص الذاتي بتاعه بيستخدمها.
  "G50": ("__pack__", None),
@@ -1327,6 +1401,16 @@ def _plant_file(base, rel, text):
     بـ`TypeError: write() argument must be str, not bytes` عند G129 — يعني `--selftest` ما كانش
     بيكمل أصلًا، وده اللي خلّى «كام بوابة بتمسك عطلها» رقمًا مجهولًا. البايتات بتتكتب بايتات.
     """
+    # 2026-12-13 (جرد الكاناري — عيب في المشغّل نفسه): الكاناري بيكتب ملف باسم مجرّد (`ZadDesign.kt`)
+    # **في جذر الشجرة**، والبوابة بتقرا المسار الحقيقي `app/src/main/java/pkg/ZadDesign.kt` ⇒
+    # العطل المزروع بيتكتب في مكان محدش بيقراه، والبوابة تعدّي، ويطلع «فوّتت» على عطل **ما اتزرعش
+    # أصلًا**. مقاس: كتابة ZadDesign في الجذر ⇒ البوابة شافت ٤١ معرّف زي الأصل. دلوقتي الاسم المجرّد
+    # بيتحوّل لمساره الحقيقي في الشجرة (أول ملف بنفس الاسم)، ولو مفيش، الجذر زي الأول.
+    if "/" not in rel:
+        for _r, _d, _fs in os.walk(base):
+            if rel in _fs and os.path.relpath(os.path.join(_r, rel), base) != rel:
+                rel = os.path.relpath(os.path.join(_r, rel), base)
+                break
     p = os.path.join(base, rel)
     d = os.path.dirname(p)
     if d:
@@ -1891,6 +1975,7 @@ _REQUIRES_REAL_DATA = {
     "G98": "حدود الأداء (tools/perf_limits.json) — الشجرة المصنوعة مالهاش",
 }
 _REQUIRES_REAL_DATA.update({
+    "G189": "سجل شاشات حقيقي: الشجرة المصنوعة فيها ٤ ScreenDef مقابل ٤١ قارئ",
     "G170": "أقواس بنية oi_lz: الشجرة المصنوعة مالهاش كوربس oi_lz ولا خط أساس — مقيسة في الـCI على الحقيقة",
     "G35": "ودجت الشاشة الرئيسية: كلاس + res/xml + AndroidManifest الحقيقيين",
     "G36": "العدّاد مربوط بالصلوات المجدولة — محتاج كود M6 الحقيقي",
