@@ -87,3 +87,5 @@ waituntil_literal_sites_total	93	sites	dfe313a	task-agent:335-defects-rootcause 
 ui_wait_consumers	29	files	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	grep -rln 'UiWait.CAP_MS' app/src/test --include=*.kt | wc -l
 junit_suite_runs_here	0	runs	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	لا gradle ولا Android SDK في البيئة (java 11 فقط)
 patches_merged_into_repo	0	patches	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	مفيش push — وكيل الـCI هو الكاتب الوحيد
+ui_wait_cap_ms	60000	ms	89635426	task-agent:ci	UiWait.CAP_MS (قابل للتمرير -Dzad.uiWait · مدى 1000-600000)
+ui_wait_sites	63	sites	89635426	task-agent:ci	عدد مواضع CAP_MS في app/src/test
