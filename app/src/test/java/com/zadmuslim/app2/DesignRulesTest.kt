@@ -36,9 +36,72 @@ class DesignRulesTest {
         assertTrue("onCreate must delegate loading", "startLoad(this)" in body)
         assertTrue("loader must run on a background thread", "Thread {" in t)
     }
+    /**
+     * 2026-12-13 (قرار المالك): البوابة بتقيس **أجسام دوال @Composable** مش الملف كله.
+     *
+     * كانت بتلقط أى `Thread.sleep` فى أى ملف، فحمرت على `MainActivity.kt:341` — وهو **خيط خلفى محدود**
+     * (أقصى ١٥٠ دورة × ١٠٠ م.ث = سقف ١٥ ثانية) بيسخّن فهرس البحث مع شغل الإقلاع، مش على الـmain ومش جوّه
+     * كومبوزابل. النداء **سايبينه عن قصد**: شيله معناه نلغى تسخين مقيس أثره (أول استعلام للمستخدم نزل من
+     * ١٩٠–٢١٦ م.ث لـ٣٧–٣٨ م.ث). اللي بيحرس الـmain هو **نطاق الكومبوزابل** هنا، مش منع الـsleep فى أى خيط.
+     * يعنى: سيبنا النداء، وضيّقنا البوابة — مش سيبنا عيب.
+     */
+    private fun composableBodies(raw: String): List<String> {
+        val lines = code(raw).lines()
+        val bodies = ArrayList<String>()
+        var i = 0
+        while (i < lines.size) {
+            if (!lines[i].trimStart().startsWith("@Composable")) { i++; continue }
+            // جسم الدالة بيبدأ بأول قوس فتح بعد التعليق (بحث محدود بـ٣ سطور: التوقيع مش أبعد من كده)
+            var j = i
+            var open = -1
+            while (j < lines.size && j <= i + 3) {
+                if ('{' in lines[j]) { open = j; break }
+                j++
+            }
+            if (open < 0) { i++; continue }
+            var depth = 0
+            val body = StringBuilder()
+            var k = open
+            while (k < lines.size) {
+                val l = lines[k]
+                body.append(l).append('\n')
+                depth += l.count { it == '{' } - l.count { it == '}' }
+                k++
+                if (depth <= 0) break
+            }
+            bodies.add(body.toString())
+            i = k
+        }
+        return bodies
+    }
+
     @Test fun noBlockingCallsInComposablesSource() {
-        val bad = src.filter { Regex("runBlocking|Thread\\.sleep|\\.get\\(\\)\\s*//\\s*blocking").containsMatchIn(code(it.readText())) }.map { it.name }
+        val blocking = Regex("runBlocking|Thread\\.sleep|\\.get\\(\\)\\s*//\\s*blocking")
+        val bad = src.filter { f -> composableBodies(f.readText()).any { blocking.containsMatchIn(it) } }.map { it.name }
         assertEquals(emptyList<String>(), bad)
+    }
+
+    /**
+     * كاناري على **النطاق** نفسه: كومبوزابل فيه `Thread.sleep` لازم يتلقط، وخيط خلفى فيه `Thread.sleep`
+     * لازم يعدّى. من غير الكاناري ده، أى تضييق للبوابة ممكن يبقى «صمت» بدل «قياس».
+     */
+    @Test fun theBlockingCanaryKnowsScope() {
+        val sleep = Regex("Thread\\.sleep")
+        val inComposable = "package x\n@Composable\nfun A() {\n    Thread.sleep(10)\n}\n"
+        assertTrue(
+            "كاناري: sleep جوّه كومبوزابل ما اتلقطش",
+            composableBodies(inComposable).any { sleep.containsMatchIn(it) },
+        )
+        val inBackgroundThread = "package x\nfun boot() {\n    Thread {\n        Thread.sleep(10)\n    }.start()\n}\n"
+        assertFalse(
+            "كاناري: خيط خلفى فيه sleep اتلقط غلط",
+            composableBodies(inBackgroundThread).any { sleep.containsMatchIn(it) },
+        )
+        val blockingInComposable = "package x\n@Composable\nfun B() {\n    runBlocking { }\n}\n"
+        assertTrue(
+            "كاناري: runBlocking جوّه كومبوزابل ما اتلقطش",
+            composableBodies(blockingInComposable).any { Regex("runBlocking").containsMatchIn(it) },
+        )
     }
     @Test fun lazyItemsWithoutKeyDoNotGrow() {
         val n = src.filter { it.name != "Gen713.kt" }.sumOf { f -> code(f.readText()).lines().count { l -> Regex("\\bitems\\(").containsMatchIn(l) && !l.contains("key") } }

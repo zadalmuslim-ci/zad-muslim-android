@@ -1597,7 +1597,7 @@ e952d557ed3a64521a83e8d191912088e65c9417e7ae89921daa9e55a07c2dc8  ./app/src/test
 3b0ee6735d511cadf62ff19d0181db5b51f4bc15fea223f68339286667b5e3aa  ./app/src/test/java/com/zadmuslim/app2/DeedsHonorsTest.kt
 df2d27471203276bb7aad6f8d288e004b63ebcc16da6d1b9db27ac1eb38568fc  ./app/src/test/java/com/zadmuslim/app2/DeedsMigrationTest.kt
 abd70688335510943e24e30411baf8eb284983f5456e1ca841d2cd75d0e12583  ./app/src/test/java/com/zadmuslim/app2/DeedsTest.kt
-0144ae5941550e1492f3ca9e4a3d65b4f969632cacb091042760b4c79a3df45b  ./app/src/test/java/com/zadmuslim/app2/DesignRulesTest.kt
+b3569f56372bad47ae725e5f52be5fc47f8fecf532b32225dba352841a51d5c4  ./app/src/test/java/com/zadmuslim/app2/DesignRulesTest.kt
 57829eb8db4f0c7fc868a506536fa9c300872d5927379ce917b4f52decaa26c9  ./app/src/test/java/com/zadmuslim/app2/DesignSpecTest.kt
 0c136d502061eaf6bd2d6fb094c10d098df4c0579f5cfdcec5c29bcb3b10f0e2  ./app/src/test/java/com/zadmuslim/app2/DesignV2Test.kt
 3c7fa0abac33a0c8d4207f402f38f53cb3079a5d51334ee8e2568a4b5c6d7cea  ./app/src/test/java/com/zadmuslim/app2/DirectBooksResolvableTest.kt
@@ -2198,9 +2198,9 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-9dfa9505d86f946bb7dad173231d967a238f6f1a1109267b35d0d6a419511925  ./docs/NUMBERS.md
-9dfa9505d86f946bb7dad173231d967a238f6f1a1109267b35d0d6a419511925  ./docs/NUMBERS.md
-9dfa9505d86f946bb7dad173231d967a238f6f1a1109267b35d0d6a419511925  ./docs/NUMBERS.md
+626007a6e175c883d8c2ca1cdbbb0e2108bf1ac785120c5062367cd840ebef9a  ./docs/NUMBERS.md
+626007a6e175c883d8c2ca1cdbbb0e2108bf1ac785120c5062367cd840ebef9a  ./docs/NUMBERS.md
+626007a6e175c883d8c2ca1cdbbb0e2108bf1ac785120c5062367cd840ebef9a  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 822e5f51d3a2e53e85ca30e806442ad01e6103d678038a0e78d2328b5dd7b6b5  ./docs/SEARCH.md
