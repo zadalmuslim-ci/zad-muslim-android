@@ -372,12 +372,7 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.argb(0x80, 0, 0, 0))
         )
         setContent {
-            // 2026-12-13: سياسة الحركة بتتقرا مرة وتتوزّع على الشجرة كلها — كل موديفاير حركة
-            // بياخدها من `MotionSpec.LocalReduceMotion` بدل ما يقرا الإعداد بنفسه (أو ينساه).
-            CompositionLocalProvider(
-                LocalLayoutDirection provides LayoutDirection.Rtl,
-                MotionSpec.LocalReduceMotion provides MotionSpec.reduceMotion(this@MainActivity),
-            ) {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 // السمة المختارة بتتقرا من state، فتغييرها بيعيد الرسم فورًا (V46: صفر سمة مطبقة قبل كده).
                 // 2026-12-12: تعريف الخط الواحد. قبل كده مكانش فيه `typography =` خالص، فـ٢٣٢ موضع
                 // `MaterialTheme.typography` كانوا بيرسموا بمقاسات Material الافتراضية.

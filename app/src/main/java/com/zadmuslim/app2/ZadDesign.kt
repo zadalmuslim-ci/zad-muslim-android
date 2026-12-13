@@ -86,7 +86,7 @@ fun <T> ZadScreenSwitch(target: T, modifier: Modifier = Modifier, content: @Comp
     Crossfade(
         targetState = target,
         modifier = modifier,
-        animationSpec = MotionSpec.motionSpec(MotionSpec.LocalReduceMotion.current, tween(ZadMotion.SWITCH_MS, easing = ZadMotion.EASING)),
+        animationSpec = tween(ZadMotion.SWITCH_MS, easing = ZadMotion.EASING),
     ) { t -> ZadRise(t) { content(t) } }
 }
 
@@ -94,9 +94,7 @@ fun <T> ZadScreenSwitch(target: T, modifier: Modifier = Modifier, content: @Comp
 @Composable
 private fun <T> ZadRise(key: T, content: @Composable () -> Unit) {
     val v = remember(key) { Animatable(0f) }
-    // 2026-12-13: صعود الشاشة الجديدة بيحترم سياسة الحركة (snap بدل tween).
-    val reduce = MotionSpec.LocalReduceMotion.current
-    LaunchedEffect(key) { v.animateTo(1f, MotionSpec.motionSpec(reduce, tween(ZadMotion.ENTER_MS, easing = ZadMotion.EASING))) }
+    LaunchedEffect(key) { v.animateTo(1f, tween(ZadMotion.ENTER_MS, easing = ZadMotion.EASING)) }
     val p = v.value
     Box(Modifier.fillMaxSize().graphicsLayer {
         val sc = ZadMotion.SCALE_FROM + (1f - ZadMotion.SCALE_FROM) * p
@@ -123,11 +121,9 @@ fun Modifier.zadTouchRipple(
 ): Modifier {
     val pressed by src.collectIsPressedAsState()
     val a = remember { Animatable(0f) }
-    // 2026-12-13: المويجة (ripple) حركة — بتتحول لـsnap لما النظام يطلب تقليل الحركة.
-    val reduce = MotionSpec.LocalReduceMotion.current
     LaunchedEffect(pressed) {
-        if (pressed) a.animateTo(1f, MotionSpec.motionSpec(reduce, tween(durMs, easing = ZadMotion.EASING)))
-        else a.animateTo(0f, MotionSpec.motionSpec(reduce, tween(durMs * 2, easing = ZadMotion.EASING)))
+        if (pressed) a.animateTo(1f, tween(durMs, easing = ZadMotion.EASING))
+        else a.animateTo(0f, tween(durMs * 2, easing = ZadMotion.EASING))
     }
     val p = a.value
     return drawBehind {
@@ -159,7 +155,7 @@ fun Modifier.zadClickable(
     val pressed by src.collectIsPressedAsState()
     val p by animateFloatAsState(
         if (pressed) 1f else 0f,
-        MotionSpec.motionSpec(MotionSpec.LocalReduceMotion.current, tween(ZadMotion.DUR_FAST_MS, easing = ZadMotion.EASING)),
+        tween(ZadMotion.DUR_FAST_MS, easing = ZadMotion.EASING),
         label = "zad-press"
     )
     return this
