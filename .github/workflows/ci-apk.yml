@@ -165,6 +165,19 @@ jobs:
           printf '%s  %s  %s bytes\n' "$SHA" "$(basename "$APK")" "$SZ" | tee out/apk.sha256
           { echo "### APK sha256"; echo '```'; cat out/apk.sha256; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: APK inventory (كل أصل بحجمه — الجرد الكامل مش الأربعة)
+        # 2026-12-13 (طلب محمد): «الجرد مش مفسّر ٢٢٩ ميجا» — كل أصل بالحجم مرتّب تنازليًا، والمجموع.
+        run: |
+          set -euo pipefail
+          APK="$(ls out/zad-ciTest-*.apk | head -1)"
+          {
+            echo "### APK inventory — أعلى ٦٠ أصل بالحجم"
+            echo '```'
+            unzip -l "$APK" | sort -k1 -rn | head -60
+            unzip -l "$APK" | awk 'NR>3 && $1 ~ /^[0-9]+$/ && NF>=4 {s+=$1; n++} END {print "TOTAL="s" ENTRIES="n}'
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Gate SEARCH-INDEX-IN-APK (the tested script, on the file itself)
         # 2026-12-12: البوابة المكتوبة بالإيد كانت بتشوف الأصل موجود وحجمه > ١ ميجا وخلاص. السكربت ده
         # بيفكّه ويقرا رأس الفهرس (MAGIC ZSI1 · نسخة · أقسام · مصطلحات) — واتجرّب على ٣ حالات:
