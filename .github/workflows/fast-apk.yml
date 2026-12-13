@@ -114,6 +114,11 @@ jobs:
             adb exec-out screencap -p > home.png || echo "::error::SCREENCAP_FAIL"
             ls -l home.png
             adb logcat -d -b crash > crash.txt 2>/dev/null || true
+            # 2026-12-13: الكراش بافر فاضي والعدّاد وصل ٢ — يعني العطل مش FATAL. محتاجين اللوج كامل.
+            adb logcat -d > logcat.txt 2>/dev/null || true
+            adb shell getprop ro.build.version.sdk > sdk.txt 2>/dev/null || true
+            adb shell dumpsys activity processes | grep -E 'com.zadmuslim.app2|ProcessRecord' > procs.txt 2>/dev/null || true
+            grep -nE 'BOOT_LOOP|SafeMode|FATAL|AndroidRuntime|ZadApp|BootCounter' logcat.txt | tail -40 || true
       - name: الأرتيفاكت
         if: always()
         uses: actions/upload-artifact@v4
@@ -123,5 +128,8 @@ jobs:
             home.png
             start.txt
             crash.txt
+            logcat.txt
+            sdk.txt
+            procs.txt
             build.log
           if-no-files-found: warn
