@@ -69,6 +69,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+          # 2026-12-13 (مقاس على run 49102560868 · job 151043797111): السطر ده كان **آخر سطر
+          # جوّه بلوك `run:` بتاع G215**، فبقى أمر شل:
+          #   /home/runner/work/_temp/….sh: line 16: cache-read-only:: command not found
+          #   ##[error] Process completed with exit code 127
+          # بعد ما G215=OK rc=0. يعني الخطوة كانت بتنجح في فحصها وتموت على سطر مش أمر.
+          # ومكانه الصح هنا: مفتاح على خطوة setup-gradle. app-tests هو **كاتب الكاش**
+          # (fast-apk بيقرا بس: cache-read-only: true)، فالـfalse هنا مقصود.
+          cache-read-only: false
 
       # G215 (2026-12-13 · main): سكربتات البناء لازم تتكوّن قبل أي بناء. `gradle help` بيشغّل مرحلة
       # الإعداد بس (ثوانٍ، بلا كومبايل كود) وبيمسك أي غلط في build.gradle.kts. مقيس: `java.io.X` مش
@@ -93,7 +101,6 @@ jobs:
           fi
           echo "G215=$G215 rc=$rc"
           [ "$G215" = "OK" ] || exit 1
-          cache-read-only: false
       - name: Restore the corpus pack (cache keyed by the release tag)
         id: corpus-cache
         uses: actions/cache@v4
