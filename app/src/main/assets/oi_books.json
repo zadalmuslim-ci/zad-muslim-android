@@ -1667,7 +1667,8 @@
    "n": 1,
    "idx": null,
    "src": "oi",
-   "files": []
+   "files": [],
+   "hidden": true
   },
   {
    "key": "ojc",
