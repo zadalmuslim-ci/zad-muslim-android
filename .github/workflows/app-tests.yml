@@ -255,7 +255,12 @@ jobs:
           # بيتقاس كل ليلة، والبوابة بتقارن بالـbaseline.
           if [ "${GITHUB_EVENT_NAME:-push}" = "schedule" ]; then CYCLES=10000; else CYCLES=500; fi
           echo "FUZZ_CYCLES=$CYCLES event=${GITHUB_EVENT_NAME:-push}"
-          gradle :app:testDebugUnitTest -PtestTimeoutMin=18 -DfuzzCycles=$CYCLES --no-daemon --max-workers=2 ${ARGS[@]+"${ARGS[@]}"} 2>&1 | tail -400 | tee test.log
+          # 2026-12-13 (طلب main): تشخيص الـOOM. شِردة واحدة بس (١) بتاخد heap dump عند الفشل،
+          # والـartifact بيترفع لما الجوب يفشل. الـ-Xmx مش بيتغيّر: العَرَض يتشخّص، مش يتغطّى.
+          HP=""
+          if [ "${{ matrix.shard }}" = "1" ]; then mkdir -p app/build/hprof; HP="-Pzad.hprof=app/build/hprof"; fi
+          echo "HEAPDUMP=${HP:-off}"
+          gradle :app:testDebugUnitTest -PtestTimeoutMin=18 -DfuzzCycles=$CYCLES $HP --no-daemon --max-workers=2 ${ARGS[@]+"${ARGS[@]}"} 2>&1 | tail -400 | tee test.log
           rc=${PIPESTATUS[0]}
           XML=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
           echo "SHARD_XML=$XML"
@@ -268,6 +273,14 @@ jobs:
             exit 1
           fi
           exit 0
+
+      - name: Upload the heap dump when the shard fails (shard 1 only)
+        if: failure() && matrix.shard == 1
+        uses: actions/upload-artifact@v4
+        with:
+          name: heap-dump-shard-1
+          path: app/build/hprof/*.hprof
+          if-no-files-found: warn
 
       - name: Upload this shard's results (always)
         if: always()
