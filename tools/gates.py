@@ -11076,3 +11076,10 @@ def G365(root):
 
 
 GATES.append(("G365", "pack pins: table matches the files and CorpusImport", G365))
+
+
+def G366(root):
+    return _content_gate(root, 'gate_markup_parity')
+
+
+GATES.append(("G366", "no markup residue in shipped book text (div/span/template braces/PageV)", G366))

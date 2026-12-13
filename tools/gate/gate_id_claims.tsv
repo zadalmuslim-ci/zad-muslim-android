@@ -164,3 +164,4 @@ G481	agent-01M9QK1WJJEPKT2SNMG5Z10NFH	سكرول على صف بيانات مرق
 G482	agent-01M9QK1WJJEPKT2SNMG5Z10NFH	الرقم بشجرته ومقامه (sha + المفحوص + مجموع الأصناف)	2026-12-13
 G483	agent-01M9QK1WJJEPKT2SNMG5Z10NFH	الباتش بيعلن base-sha والكوميت موجود والباتش بيركب على قاعدته	2026-12-13
 G443	agent-01M9QG8JGH2CQRZYNTJHSRRQ5F	كل تاج بيشاور عليه تست موجود في كود الإنتاج — tools/gate/gate_test_tag_exists.py	2026-12-13
+G366	agent-01M9Q00BBZYA2ZXAMR9BR59HZV	markup residue in shipped text (div/span/{{ }}/PageV) — canary: tools/gate_markup_parity.py --canary	2026-12-13
