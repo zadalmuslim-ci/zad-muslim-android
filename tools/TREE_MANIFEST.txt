@@ -42,7 +42,7 @@ b68b1f9f112cbb30859a85ca9a5181bd90a4fb89ab81dfbcc1e90f8e886b99e9  ./RESULTS/perf
 f689525dd25ca4ac6319f7e62fccf21bd3e40b5d467750ff43686f4cca7bc83a  ./app/src/androidTest/java/com/zadmuslim/app2/MushafPageLinesTest.kt
 784657033c0b1d8588d65f0e9a25b3b543ea22a7b2fc6b18cea1875393e4efee  ./app/src/androidTest/java/com/zadmuslim/app2/SelfCheckDeviceTimingTest.kt
 90660e1a2d6104fc592928ecb7da0ce2ee12135b81e7517a243073402b77b4f4  ./app/src/androidTest/java/com/zadmuslim/app2/ZadDesignSweepTest.kt
-1e7c4388fd2840572de51ad4e026cc4e4dae24a355d89e9537bc5642b762fc21  ./app/src/androidTest/java/com/zadmuslim/app2/ZadLiveSweepTest.kt
+0c1ad9a23c562724198608e0dc6019b6039f165ea3d7749055f31df470ecfccc  ./app/src/androidTest/java/com/zadmuslim/app2/ZadLiveSweepTest.kt
 058cc9ec2f8e96bf741c2b4c75b0c11d545585e02c8da51f5975001ea4d8ff2a  ./app/src/benchmark/AndroidManifest.xml
 f30c892eaa98c5d8e622069b29ecb8b240fc4adb41a27125e477e3e774adfbef  ./app/src/main/AndroidManifest.xml
 baa9907c0f04436868971a854bbcc286481896e25fc292a392713c74d914c212  ./app/src/main/assets/HADITH_CODE_MAP.tsv
@@ -2196,9 +2196,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-c5471e6c13cb07c38b3f26cc940d4807f0ece643650d5727d8f489da81afbd10  ./docs/NUMBERS.md
-c5471e6c13cb07c38b3f26cc940d4807f0ece643650d5727d8f489da81afbd10  ./docs/NUMBERS.md
-c5471e6c13cb07c38b3f26cc940d4807f0ece643650d5727d8f489da81afbd10  ./docs/NUMBERS.md
+f545ecb26c57e0db31f8d14cef1e4d9b10b6655fcdba560afee875dd796de319  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 822e5f51d3a2e53e85ca30e806442ad01e6103d678038a0e78d2328b5dd7b6b5  ./docs/SEARCH.md

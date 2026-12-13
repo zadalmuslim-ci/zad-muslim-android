@@ -102,6 +102,31 @@ class ZadLiveSweepTest {
     }
 
     @Test fun everyRegisteredScreenIsMeasuredOnThisDevice() {
+        // 2026-12-13 (عيب مقيس في رن 49052677282 · API 34 · x86_64): الجوب ده طلع
+        // `ComposeTimeoutException: Condition still not satisfied after 120000 ms` على السطر ده،
+        // فـrow.tsv ما اتكتبش و**صفر صورة** من ١٢٥ شاشة. السبب مش الرئيسية: `am instrument`
+        // بيفتح عملية جديدة، و`CorpusImport.skipped` (CorpusImport.kt:72) حالة في الذاكرة مش على
+        // القرص، فبترجع false — و`CorpusImport.warmUp` بيحوّل `needed` لـtrue (سطر ٦٢)،
+        // و`MainActivity.kt:395` بيعرض `CorpusImportScreen()` بدل الرئيسية. يعني التست كان
+        // مستني `home_scroller` على شاشة استيراد. الـworkflow بيدوس «بعدين» بالتاتش قبل السويب،
+        // بس ده في عملية تانية وبيتمسح مع أول `am instrument`.
+        // الإصلاح: نفس اللي بيعمله المستخدم — لو شاشة الاستيراد ظاهرة، دوس «بعدين»، وبعدين استنى الرئيسية.
+        val ready = runCatching {
+            rule.waitUntil(timeoutMillis = 30_000) {
+                rule.onAllNodesWithTag("home_scroller").fetchSemanticsNodes().isNotEmpty() ||
+                    rule.onAllNodesWithTag("import_skip").fetchSemanticsNodes().isNotEmpty() ||
+                    rule.onAllNodesWithTag("load_failed").fetchSemanticsNodes().isNotEmpty()
+            }
+        }.isSuccess
+        if (!ready) println("SWEEP_NOT_READY — لا رئيسية ولا شاشة استيراد ولا load_failed في ٣٠ ثانية")
+        if (runCatching {
+                rule.onAllNodesWithTag("import_skip").fetchSemanticsNodes().isNotEmpty()
+            }.getOrDefault(false)
+        ) {
+            println("SWEEP_SKIPPED_IMPORT")
+            rule.onNodeWithTag("import_skip").performClick()
+            rule.waitForIdle()
+        }
         rule.waitUntil(timeoutMillis = 120_000) {
             rule.onAllNodesWithTag("home_scroller").fetchSemanticsNodes().isNotEmpty() ||
                 rule.onAllNodesWithTag("load_failed").fetchSemanticsNodes().isNotEmpty()
