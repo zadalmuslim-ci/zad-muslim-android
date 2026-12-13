@@ -137,6 +137,44 @@ jobs:
           PY
           python3 -c "import ast;ast.parse(open('ui.py').read());print('ui.py ok')"
 
+          # 2026-12-13 (من رن 49078880730): الـemulator action بينفّذ كل سطر في shell مستقل، فأي
+          # بلوك متعدد السطور (|| { ... }) أو set -o pipefail بيكسر. الحل: السكربت كله في ملف،
+          # والـaction بينادي سطر واحد بس: bash emu.sh
+          cat > emu.sh <<'SH'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          adb shell settings put global window_animation_scale 0
+          adb install -r -t dl/zad-ship.apk || { adb kill-server; adb start-server; adb wait-for-device; adb install -r -t dl/zad-ship.apk; }
+          adb push dl/zad_corpus.pack /sdcard/Download/zad_corpus.pack
+          adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/zad_corpus.pack >/dev/null 2>&1 || true
+          adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS || true
+          adb logcat -c || true
+          adb shell am start -W -n "$APP_ID/.MainActivity" | tee start.txt
+          sleep 25
+          adb exec-out screencap -p > 01_first_open.png
+          python3 ui.py texts 01_first_open.txt
+          adb logcat -d -b crash > crash_01.txt 2>/dev/null || true
+          echo "── ضغط استيراد ──"
+          python3 ui.py tap '^استيراد$' 8 || echo "::error::IMPORT_BUTTON_NOT_FOUND"
+          sleep 6
+          adb exec-out screencap -p > 02_picker.png
+          python3 ui.py texts 02_picker.txt
+          echo "── اختيار الحزمة من المنتقي ──"
+          python3 ui.py tap 'zad_corpus\.pack' 6 || python3 ui.py tap 'zad_corpus\.pack' 6 || echo "::error::PACK_NOT_SELECTED"
+          sleep 10
+          adb exec-out screencap -p > 03_importing.png
+          python3 ui.py texts 03_importing.txt
+          echo "── استنى لحد ما شاشة الاستيراد تختفي ──"
+          python3 ui.py wait-gone 'دوس «استيراد»' 24 || echo "::warning::IMPORT_SCREEN_STILL_UP"
+          sleep 15
+          adb exec-out screencap -p > 04_library.png
+          python3 ui.py texts 04_library.txt
+          adb logcat -d -b crash > crash_04.txt 2>/dev/null || true
+          adb logcat -d -t 80 > tail.txt || true
+          SH
+          chmod +x emu.sh
+          bash -n emu.sh && echo "emu.sh ok"
+
       - name: المحاكي — تثبيت، دفع الحزمة، استيراد، صور
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -145,44 +183,7 @@ jobs:
           arch: x86_64
           disable-animations: true
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
-          script: |
-            set -uo pipefail
-            adb shell settings put global window_animation_scale 0
-            adb install -r -t dl/zad-ship.apk || { adb kill-server; adb start-server; adb wait-for-device; adb install -r -t dl/zad-ship.apk; }
-            adb push dl/zad_corpus.pack /sdcard/Download/zad_corpus.pack
-            adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/zad_corpus.pack >/dev/null 2>&1 || true
-            adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS || true
-            adb logcat -c || true
-            adb shell am start -W -n "$APP_ID/.MainActivity" | tee start.txt
-            sleep 25
-            adb exec-out screencap -p > 01_first_open.png
-            python3 ui.py texts 01_first_open.txt
-            adb logcat -d -b crash > crash_01.txt 2>/dev/null || true
-
-            echo "── ضغط «استيراد» ──"
-            python3 ui.py tap '^استيراد$' 8 || echo "::error::IMPORT_BUTTON_NOT_FOUND"
-            sleep 6
-            adb exec-out screencap -p > 02_picker.png
-            python3 ui.py texts 02_picker.txt
-
-            echo "── اختيار الحزمة من المنتقي ──"
-            python3 ui.py tap 'zad_corpus\.pack' 6 || {
-              python3 ui.py tap 'Downloads|التنزيلات' 4 || true
-              sleep 3
-              python3 ui.py tap 'zad_corpus\.pack' 6 || echo "::error::PACK_NOT_SELECTED"
-            }
-            sleep 8
-            adb exec-out screencap -p > 03_importing.png
-            python3 ui.py texts 03_importing.txt
-
-            echo "── استنى لحد ما شاشة الاستيراد تختفي ──"
-            python3 ui.py wait-gone 'دوس «استيراد»' 18 || echo "::warning::IMPORT_SCREEN_STILL_UP"
-            sleep 10
-            adb exec-out screencap -p > 04_library.png
-            python3 ui.py texts 04_library.txt
-            adb logcat -d -b crash > crash_04.txt 2>/dev/null || true
-            adb logcat -d -t 80 > tail.txt || true
-
+          script: bash emu.sh
       - name: الحكم — بالاسم مش بالإحساس
         if: always()
         run: |
@@ -201,6 +202,7 @@ jobs:
           N=$(grep -c 'UI_TEXT:' 04_library.txt 2>/dev/null || echo 0)
           echo "LIBRARY_TEXT_NODES=$N"
           [ "$N" -ge 5 ] || { echo "::error::LIBRARY_EMPTY — نص الشاشة بعد الاستيراد $N عنصر"; rc=1; }
+          grep -q "تم استيراد ملف المحتوى" 04_library.txt 2>/dev/null && echo "IMPORT_SUCCESS_LINE_FOUND"
           [ "$rc" = "0" ] && echo "SHIP_IMPORT_OK"
           exit $rc
 
