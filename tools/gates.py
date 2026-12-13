@@ -1993,6 +1993,7 @@ def _plant_text(root, text):
 # 2026-12-12 (قرار المالك): بوابات مقيسة على الشجرة الحقيقية بس — إثبات إنها بتمسك عطل مش
 # موجود، والسبب مكتوب هنا وبيتطبع بالاسم في كل رن. مش N/A صامت ومش PASS.
 _REQUIRES_REAL_DATA = {
+    "G364": "needs the GitHub API (release corpus-v1 asset digest) - proof: tools/gate_pack_currency.py --canary",
     "G362": "needs a work dir with src/<key>.txt (fetch from OpenITI RELEASE) - proof: tools/gate_source_parity.py --canary",
     # 2026-12-12: G166 بقت بتتنفّذ فعلًا (كانت مسجّلة بعد نقطة الدخول) ⇒ أول قياس ليها على الشجرة
     # المصنوعة طلع FAIL «settings.gradle مش مقروء — النطاق مجهول». والمصنوعة مالهاش settings.gradle
@@ -10476,3 +10477,9 @@ def G363(root):
 
 
 GATES.append(("G363", "every volume file opens on a real catalog key", G363))
+
+def G364(root):
+    return _content_gate(root, 'gate_pack_currency')
+
+
+GATES.append(("G364", "branch pins the pack that release corpus-v1 actually holds", G364))

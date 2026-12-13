@@ -69,3 +69,12 @@ OpenITI file. Two reasons: the rule compared row names only, and the id reader k
 pairs, not 1. Rule: a uniqueness gate must be defined on the identity the product uses (the source
 file), not on the row; and an id reader must cover every phrasing the data actually contains,
 measured rather than assumed.
+
+## (12) a consistency gate mistaken for a currency gate -> gate: G364
+`:app:verifyCorpusSha` proves the pack handed to the build is the one the branch pins. It cannot see
+that the branch's own pin is old: `origin/main` pinned `b512bbf7` / 68,560,422 while release
+`corpus-v1` held `9c7719d2` / 118,043,939, and every build stayed green. Rule: a gate that compares a
+file to a pin answers "is it the file we expected", never "is it the current file". Currency needs a
+second, named source of truth - here the release the build downloads from, read through the GitHub
+API (size + sha256 digest), not guessed. `--severity warn` keeps `main` buildable until the shipping
+sync, and turns to `fail` once shipping is done.
