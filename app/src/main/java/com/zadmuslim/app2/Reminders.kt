@@ -35,6 +35,9 @@ object Reminders {
     /** الإشعارات اللطيفة — مرة واحدة في نص النهار. */
     const val QUIET = "quiet"
 
+    /** محاسبة النفس — تذكير واحد هادي في اليوم (قرار 2026-12-13: نظام واحد مش اتنين). */
+    const val MUHASABA = "muhasaba"
+
     /** تذكير الدواء — منبّه لكل دواء في الوقت المكتوب في سطره. */
     const val MEDS = "meds"
 
@@ -42,18 +45,21 @@ object Reminders {
     val TIMES: Map<String, List<IntArray>> = mapOf(
         ADHKAR to listOf(intArrayOf(7, 0), intArrayOf(19, 0)),
         QUIET to listOf(intArrayOf(12, 30)),
+        MUHASABA to listOf(intArrayOf(21, 0)),
     )
 
     /** معرّف المخزن في [UserData] — نفس المعرّف اللي الشاشة بتقراه. */
     fun udId(kind: String): String = when (kind) {
         ADHKAR -> "adhkarRem"
         QUIET -> "b12Quiet"
+        MUHASABA -> "muhasabaRem"
         else -> kind
     }
 
     private fun reqBase(kind: String): Int = when (kind) {
         ADHKAR -> 7300
         QUIET -> 7320
+        MUHASABA -> 7360
         else -> 7340
     }
 
@@ -61,6 +67,7 @@ object Reminders {
         ADHKAR -> "تذكير الأذكار"
         QUIET -> "إشعارات لطيفة"
         MEDS -> "تذكير الدواء"
+        MUHASABA -> "تذكير محاسبة النفس"
         else -> kind
     }
 
@@ -165,10 +172,16 @@ object Reminders {
             val nm = context.getSystemService(NotificationManager::class.java) ?: return id
             if (nm.getNotificationChannel(id) == null) {
                 // «لطيف» بالحرف: أهمية منخفضة = بلا صوت وبلا اهتزاز وبلا ظهور على الشاشة.
-                val imp = if (kind == QUIET) NotificationManager.IMPORTANCE_LOW else NotificationManager.IMPORTANCE_DEFAULT
+                // «هادي» بالحرف: محاسبة النفس زي الإشعار اللطيف — بلا صوت وبلا اهتزاز.
+                val quiet = kind == QUIET || kind == MUHASABA
+                val imp = if (quiet) NotificationManager.IMPORTANCE_LOW else NotificationManager.IMPORTANCE_DEFAULT
                 val ch = NotificationChannel(id, channelName(kind), imp)
-                ch.description = if (kind == QUIET) "تنبيه هادئ مرة واحدة في اليوم، وما بيوصلش في ساعات الهدوء" else "تذكير أذكار الصباح والمساء"
-                if (kind == QUIET) ch.setSound(null, null)
+                ch.description = when (kind) {
+                    QUIET -> "تنبيه هادئ مرة واحدة في اليوم، وما بيوصلش في ساعات الهدوء"
+                    MUHASABA -> "تذكير واحد هادي في اليوم لمراجعة النفس، وبس لما اليوم يبقى ناقص"
+                    else -> "تذكير أذكار الصباح والمساء"
+                }
+                if (quiet) ch.setSound(null, null)
                 nm.createNotificationChannel(ch)
             }
         }
@@ -185,13 +198,31 @@ object Reminders {
             ErrLog.log("REM", "quiet reminder skipped: quiet hours")
             return false
         }
+        // محاسبة النفس: ما بنبعتش تذكير ليوم اتسأل بالكامل — «بدون أي إزعاج».
+        if (kind == MUHASABA) {
+            val day = com.zadmuslim.app2.muhasaba.MuhasabaStore.today()
+            val log = com.zadmuslim.app2.muhasaba.MuhasabaStore.load(context)
+            val deeds = com.zadmuslim.app2.deeds.DeedsStore.load(context)
+            if (com.zadmuslim.app2.muhasaba.MuhasabaView.complete(log, deeds, day)) {
+                ErrLog.log("REM", "muhasaba reminder skipped: today complete")
+                return false
+            }
+        }
         if (!NotifyGuard.allow(context, "rem_" + kind)) return false
         val open = PendingIntent.getActivity(
             context, reqBase(kind) + 90, Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val title = if (kind == ADHKAR) "أذكار الصباح والمساء" else "وقفة قصيرة"
-        val body = if (kind == ADHKAR) "﴿ألا بذكر الله تطمئن القلوب﴾ — افتح أذكارك دقيقة واحدة" else "آية أو ذكر صغير في نص يومك"
+        val title = when (kind) {
+            ADHKAR -> "أذكار الصباح والمساء"
+            MUHASABA -> "محاسبة النفس"
+            else -> "وقفة قصيرة"
+        }
+        val body = when (kind) {
+            ADHKAR -> "﴿ألا بذكر الله تطمئن القلوب﴾ — افتح أذكارك دقيقة واحدة"
+            MUHASABA -> "دقيقة واحدة: عدّد على نفسك وأكمل اللي فات من يومك"
+            else -> "آية أو ذكر صغير في نص يومك"
+        }
         val n = android.app.Notification.Builder(context, channel(context, kind))
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle(title)

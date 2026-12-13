@@ -117,3 +117,5 @@ shareApp	if (AppShare.shareText().isBlank()) throw IllegalStateException("no sha
 rootSearch	val r = RootSearchData.rootOf("الصابرين") · if (r.isBlank()) throw IllegalStateException("root engine returned empty") · "الجذر: " + r · RootSearchScreen() في app/src/main/java/com/zadmuslim/app2/RootSearch.kt:56	spec	—	شرط فراغ في الجسم (isEmpty) من غير نص بديل — الفراغ بيترسم فاضي
 blindReader	val s = Data.quran.firstOrNull() ?: throw IllegalStateException("no quran") · BlindReaderData.label(s.name, s.verses.size) · BlindReaderScreen() في app/src/main/java/com/zadmuslim/app2/BlindReader.kt:48	spec	—	غير مقيس: حالة الفراغ جوه BlindReaderScreen — مش معلنة في أول 220 سطر
 selfcheck	need("سورة", d.quran.size) · SelfCheckScreen() في app/src/main/java/com/zadmuslim/app2/SelfCheckScreen.kt:46	spec	—	غير مقيس: حالة الفراغ جوه SelfCheckScreen — مش معلنة في أول 220 سطر
+muhasaba	MuhasabaBank.plan(MuhasabaStore.today()) · plan.first().text	spec	—	مقيس: الخطة من البنك والدرجة والسلسلة من MuhasabaLog
+dailyHadith	DailyHadith.ofDay(DeedCalendar.epochDayOfMillis(...)) · e.source	spec	—	مقيس: اختيار حتمي بالتاريخ من assets/daily_hadith.json

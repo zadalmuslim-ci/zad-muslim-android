@@ -12,6 +12,7 @@
 | فهرس المواضيع | `topic_index.js` (v16) | `45838ca5576892ce3360b2fad3a7c7ff8f1f98f18defc18bcc5c50f984825706` | 262,464 | ٣١٣ موضوعًا · ٥١٬٨٢١ موضعًا |
 | نص القرآن | `app/src/main/assets/quran.js` | `6bf164744a6d1c0863e873d53d1d103fc8f9cfc5284d37f63e79f2f6fcca60a1` | 1,368,557 | نفس البصمة في ٣ شجرات |
 | رياض الصالحين | `app/src/main/assets/riyad.js` | `e9a2e4e9b00d352bbf373a4f4e95597b60bac00c7b8e6a0f1b78866d1568579d` | 1,500,829 | النسخة الموثقة ١ ديسمبر · ٤٧١ بابًا · ١٨٩٦ حديثًا |
+| حديث اليوم | `app/src/main/assets/daily_hadith.json` | `66e71ada33bf589b7657c5828a73ed3b7d2f0d6c6f744d9e9e16dc0f6b73c08b` | 143,487 | ١٨٠ حديثًا منسوخين حرفيًا من حزمة الحديث المشحونة (`had_bukhari.js` · `had_muslim.js`) بـ`tools/gen_daily_hadith.py` — الدرجة من تصنيف الكتاب؛ أحكام المحققين مش مشحونة ومش مستخدمة |
 | الرخص | `assets/LICENSES.txt` | `3c6493161602e43498e4881ef4ebe984b1db7e5b597e46ce2e474218deab6c1f` | 320,820 | مطابق للمدخل `data/LICENSES.txt` في الحزمة |
 
 ## أصول لسه ما اتبنتش (تتسجّل ببصمتها وقت البناء — ممنوع رقم تقديري)

@@ -68,6 +68,9 @@ class BehaviorCoverageTest {
         "challenge" to "unreachableGoalIsFlaggedNotHidden",
         "honor" to "streakBeatsHistoryInTheOrder",
         "mosques" to "nearestIsSortedByDistanceAndKeepsTheLimit",
+        // 2026-12-13: البندين الناقصين عن المنافس — لكل شاشة تست سلوك في ملفها.
+        "muhasaba" to "muhasabaAnswersScoreAndReviewListMissed",
+        "dailyHadith" to "dailyHadithArchiveAndSearchComeFromTheShippedAsset",
     )
     // 2026-12-12 (إذن main): كان `UiTest.kt` لوحده، فتست في أي ملف تاني كان بيتقرا «مش موجود».
     // بوابة بتقول «التست مش موجود» وهو موجود أسوأ من بوابة مش موجودة — بتخلي الناس تكتب تستات مكررة.

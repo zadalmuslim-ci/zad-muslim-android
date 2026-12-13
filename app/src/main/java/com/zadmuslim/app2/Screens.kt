@@ -445,6 +445,24 @@ object Registry {
             ScreenDef("wird", "ورد القراءة", { ar(Store.resume.size) + " موضعًا محفوظًا" }) { WirdScreen() },
             // أمر ٤ ديسمبر ٢٠٢٦: تعديل يدوي للساعة، ولليوم الهجري والميلادي.
             ScreenDef("clockdate", "الساعة والتاريخ", { AppClock.label(AppClock.get(App.ctx)) }) { ZadGlassPage { ClockDateScreen() } },
+            // 2026-12-13 (البند الناقص عن المنافس): محاسبة النفس — البروب من خطة اليوم نفسها ومن السجل
+            // المشفّر، مش نص مكتوب بالإيد. الشاشة ما بتفتحش لو الخطة فاضية.
+            ScreenDef("muhasaba", "محاسبة النفس", {
+                val plan = com.zadmuslim.app2.muhasaba.MuhasabaBank.plan(
+                    com.zadmuslim.app2.muhasaba.MuhasabaStore.today()
+                )
+                if (plan.isEmpty()) throw IllegalStateException("no muhasaba questions")
+                // البروب لازم يكون نصًّا الشاشة بترسمه فعلًا (قاعدة VisualCoverageTest) — أول سؤال في خطة اليوم.
+                plan.first().text
+            }) { ZadGlassPage { com.zadmuslim.app2.muhasaba.MuhasabaScreen() } },
+            // 2026-12-13: حديث اليوم — البروب من الحديث المختار فعلًا لليوم ده (نفس اختيار الشاشة).
+            ScreenDef("dailyHadith", "حديث اليوم", {
+                App.ctx?.let { com.zadmuslim.app2.dailyhadith.DailyHadith.load(it) }
+                val e = com.zadmuslim.app2.dailyhadith.DailyHadith.ofDay(
+                    DeedCalendar.epochDayOfMillis(System.currentTimeMillis(), java.util.TimeZone.getDefault())
+                ) ?: throw IllegalStateException("no daily hadith")
+                e.source
+            }) { ZadGlassPage { com.zadmuslim.app2.dailyhadith.DailyHadithScreen() } },
             // 2026-12-11: خزنة الأعمال كانت مبنية وموجودة في الشجرة بس مفيش مدخل ليها — الشاشة ماكانتش بتتفتح من أي مكان.
             // البروب من بيانات السجل نفسه (تاريخ النهارده المحسوب من DeedCalendar) مش نص مكتوب بالإيد.
             ScreenDef("deeds", "خزنة الأعمال", {

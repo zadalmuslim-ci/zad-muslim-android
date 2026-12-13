@@ -224,6 +224,7 @@ OCR عربي	-	-	-	missing	صفر: مفيش OCR/Tesseract/MLKit في أي ملف
 شاشة: clock	clock	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("clock"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("clock"	screen	مسجّلة في Screens.kt
 شاشة: clockdate	clockdate	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("clockdate"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("clockdate"	screen	مسجّلة في Screens.kt
 شاشة: corpusImport	corpusImport	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("corpusImport"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("corpusImport"	screen	مسجّلة في Screens.kt
+شاشة: dailyHadith	dailyHadith	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("dailyHadith"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("dailyHadith"	screen	مسجّلة في Screens.kt
 شاشة: dalil	dalil	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("dalil"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("dalil"	screen	مسجّلة في Screens.kt
 شاشة: darimi	darimi	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("darimi"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("darimi"	screen	مسجّلة في Screens.kt
 شاشة: datecalc	datecalc	app/src/main/java/com/zadmuslim/app2/Screens.kt::SpecRegistry.of("datecalc")	app/src/main/java/com/zadmuslim/app2/Screens.kt::SpecRegistry.of("datecalc")	screen	مسجّلة في Screens.kt
@@ -260,6 +261,7 @@ OCR عربي	-	-	-	missing	صفر: مفيش OCR/Tesseract/MLKit في أي ملف
 شاشة: masjid	masjid	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("masjid"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("masjid"	screen	مسجّلة في Screens.kt
 شاشة: mosques	mosques	app/src/main/java/com/zadmuslim/app2/MosquesScreen.kt::ScreenDef("mosques"	app/src/main/java/com/zadmuslim/app2/MosquesScreen.kt::ScreenDef("mosques"	screen	مسجّلة في MosquesScreen.kt
 شاشة: muezzin	muezzin	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("muezzin"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("muezzin"	screen	مسجّلة في Screens.kt
+شاشة: muhasaba	muhasaba	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("muhasaba"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("muhasaba"	screen	مسجّلة في Screens.kt
 شاشة: mushaf	mushaf	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("mushaf"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("mushaf"	screen	مسجّلة في Screens.kt
 شاشة: mushafPack	mushafPack	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("mushafPack"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("mushafPack"	screen	مسجّلة في Screens.kt
 شاشة: muslim	muslim	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("muslim"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("muslim"	screen	مسجّلة في Screens.kt

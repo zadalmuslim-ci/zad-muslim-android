@@ -142,6 +142,24 @@ fun HomeScreen(defs: List<ScreenDef>, modifier: Modifier = Modifier, onOpen: (Sc
                 item(key = "head") {
                     Box(Modifier.zadEnterD(d, 0)) { HomeHead(d, p, date, user, next, d.grid || layout.hero) }
                 }
+                // حديث اليوم: كارت في أعلى الرئيسية بمصدره ودرجته (2026-12-13). المحتوى جوّه الحزمة، صفر نداء شبكة.
+                item(key = "daily_hadith") {
+                    Box(
+                        Modifier.zadEnterD(d, 1)
+                            .padding(horizontal = dpx(DesignTokens.SCREEN_MARGIN.toFloat()), vertical = dpx(DesignTokens.SPACE[3].toFloat())),
+                    ) {
+                        // المحتوى بيتحمّل هنا مرة واحدة (كارت الرئيسية بيترسم قبل ما أي شاشة تفتح).
+                        remember { com.zadmuslim.app2.dailyhadith.DailyHadith.load(ctx) }
+                        com.zadmuslim.app2.dailyhadith.DailyHadithCard(
+                            entry = com.zadmuslim.app2.dailyhadith.DailyHadith.ofDay(
+                                com.zadmuslim.app2.deeds.DeedCalendar.epochDayOfMillis(
+                                    System.currentTimeMillis(), java.util.TimeZone.getDefault()
+                                )
+                            ),
+                            onOpen = { Registry.all().firstOrNull { it.id == "dailyHadith" }?.let { onOpen(it) } },
+                        )
+                    }
+                }
                 // تتبّع الصلاة: ٥ خانات، ضغطة واحدة، والحالة ظاهرة. البيانات محلية (PrayerTracker) —
                 // البوابة G79/G99 بتطلب مدخل من الواجهة، وده المدخل.
                 item(key = "prayer_track") {
