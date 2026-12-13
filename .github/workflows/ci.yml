@@ -142,7 +142,7 @@ jobs:
       - name: Unit tests (core + zpk)
         env:
           ZAD_PACK: ${{ github.workspace }}/final_pack/zad_corpus.pack
-        run: gradle :core:test :zpk:test --no-daemon --stacktrace
+        run: gradle :core:test :zpk:test :content:test --no-daemon --stacktrace
 
       - name: Summarize the run (counts + first 10 failures)
         if: always()

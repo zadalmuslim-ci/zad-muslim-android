@@ -9300,6 +9300,72 @@ def G196(root):
 
 
 GATES.append(("G196", "صفر منبّه بيضرب قبل وقته المحسوب (قمع AlarmManager · حارس adjustTrigger · قياس في التست)", G196))
+
+
+# ================= G197: كل موديول فيه تست لازم يكون فيه وركفلو بيشغّله =================
+# 2026-12-13 (DEFECTS: APP-UNIT-TESTS-NEVER-COMPILED): كل أوامر الـCI في الشجرة بتسمّي الموديولات
+# بالاسم (`:core:test` · `:zpk:test` · `:app:testDebugUnitTest`). موديول `content` فيه **١١ تست**
+# ومفيش وركفلو واحد بينادي `:content:test` — يعني التستات دي عمرها ما اشتغلت ولا اترجمت.
+# البوابة دي بتقرا الموديولات اللي فيها `src/test` وتقارنها بالموديولات اللي أي وركفلو بينادي تستها.
+CI_DIR = ".github/workflows"
+TEST_MODULE_TASKS = ("test", "testDebugUnitTest", "testReleaseUnitTest")
+
+
+def _test_modules(root):
+    out = []
+    for name in sorted(os.listdir(root)):
+        d = os.path.join(root, name, "src", "test")
+        if os.path.isdir(d):
+            n = 0
+            for _r, _ds, fs in os.walk(d):
+                n += sum(1 for f in fs if f.endswith(".kt") or f.endswith(".java"))
+            if n:
+                out.append((name, n))
+    return out
+
+
+def _ci_test_tasks(root):
+    """كل الموديولات اللي أي وركفلو بينادي تستها: 'app' · 'core' …"""
+    called = set()
+    wf = os.path.join(root, CI_DIR)
+    if not os.path.isdir(wf):
+        return None
+    for f in sorted(os.listdir(wf)):
+        if not f.endswith((".yml", ".yaml")):
+            continue
+        t = rd(os.path.join(wf, f))
+        for m in re.finditer(r":([A-Za-z0-9_]+):(test[A-Za-z]*)\b", t):
+            if m.group(2).startswith(TEST_MODULE_TASKS):
+                called.add(m.group(1))
+    return called
+
+
+def G197(root):
+    mods = _test_modules(root)
+    if not mods:
+        return _fixture_absent("مفيش موديول فيه src/test في الشجرة")
+    called = _ci_test_tasks(root)
+    if called is None:
+        return _fixture_absent(CI_DIR + " مش موجود")
+    if not called:
+        return False, "مفيش أي وركفلو بينادي تست موديول — كل التستات مش بتشتغل"
+    orphans = [(m, n) for m, n in mods if m not in called]
+    if orphans:
+        return False, ("%d موديول فيه تست ومفيش وركفلو بيشغّله: %s"
+                       % (len(orphans), " · ".join("%s(%d ملف)" % (m, n) for m, n in orphans)))
+    return True, ("موديولات فيها تست=%d وكلها بتشتغل من الـCI: %s"
+                  % (len(mods), " · ".join("%s(%d)" % (m, n) for m, n in mods)))
+
+
+GATES.append(("G197", "كل موديول فيه تست لازم يكون فيه وركفلو بيشغّله (صفر تست مش بيتنفّذ)", G197))
+# كاناري: موديول جديد فيه تست ومفيش وركفلو بيسمّيه ⇒ FAIL.
+CANARY["G197"] = ("__files__", [
+    ("mod_orphan/src/test/kotlin/OrphanTest.kt",
+     "package mod_orphan\nimport org.junit.Test\nclass OrphanTest { @Test fun a() { } }\n"),
+    # وركفلو بيسمّي موديول تاني بس — فالموديول الجديد يبقى يتيم والتست بتاعه مش بيتنفّذ
+    (".github/workflows/zz-canary.yml",
+     "name: canary\njobs:\n  t:\n    steps:\n      - run: gradle :app:testDebugUnitTest --no-daemon\n"),
+])
 # كاناري: `adjustTrigger` بالنسخة القديمة (بتقدّم بمقدار التعويض) ⇒ البوابة لازم تحمر.
 CANARY["G196"] = ("__files__", [
     ("app/src/main/java/com/zadmuslim/app2/AlarmScheduler.kt",

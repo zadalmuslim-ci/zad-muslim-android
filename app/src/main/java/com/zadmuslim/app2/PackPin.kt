@@ -42,7 +42,16 @@ object PackPin {
      */
     fun verdict(buildPin: String?, sidecar: String?, measured: String?): Verdict {
         val m = normalise(measured) ?: return Verdict.REFUSE
-        val w = normalise(buildPin) ?: return Verdict.REFUSE
-        return if (w == m) Verdict.ACCEPT else Verdict.REFUSE
+        val w = normalise(buildPin)
+        val s = normalise(sidecar)
+        // 2026-12-13 (DEFECTS: PACKPIN-SIDECAR-IGNORED): النسخة القديمة كانت `?: return Verdict.REFUSE`
+        // على بصمة البناء، فالـ`sidecar` **ما كانش بيتقرا خالص** و`Verdict.RECORD` كان ميتًا:
+        // أي باك مش مثبّت في البناء كان بيترفض بدل ما تتقاس بصمته وتتحفظ جنبه (Packs.kt).
+        // التستات في `PackPinTest` كانت بتتوقع RECORD وACCEPT من الـsidecar من الأول.
+        return when {
+            w == null && s == null -> Verdict.RECORD
+            w != null -> if (w == m) Verdict.ACCEPT else Verdict.REFUSE
+            else -> if (s == m) Verdict.ACCEPT else Verdict.REFUSE
+        }
     }
 }

@@ -74,7 +74,7 @@ jobs:
           rc=0
           for attempt in 1 2 3; do
             rc=0
-            gradle :core:test :zpk:test :app:testDebugUnitTest $EMBED $FILTER --no-daemon --continue --stacktrace > unit.log 2>&1 || rc=$?
+            gradle :core:test :zpk:test :content:test :app:testDebugUnitTest $EMBED $FILTER --no-daemon --continue --stacktrace > unit.log 2>&1 || rc=$?
             grep -qE 'status code 429|Too Many Requests' unit.log && { echo "MAVEN_429 attempt=$attempt/3"; sleep $((attempt*45)); continue; }
             break
           done
@@ -109,7 +109,7 @@ jobs:
           python3 - <<'PY'
           import glob
           import xml.etree.ElementTree as ET
-          MODS = [('core', ':core:test'), ('zpk', ':zpk:test'), ('app', ':app:testDebugUnitTest')]
+          MODS = [('core', ':core:test'), ('zpk', ':zpk:test'), ('content', ':content:test'), ('app', ':app:testDebugUnitTest')]
           grand = 0
           failed_names = []
           for mod, task in MODS:
