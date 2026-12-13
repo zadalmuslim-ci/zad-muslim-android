@@ -23,7 +23,7 @@ jobs:
     env:
       GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
       APP_ID: com.zadmuslim.app2
-      RELEASE_CERT_PIN: 96b3e0aa7fe0a2378832533440106476b2b16da9252904899b17f1a2ab199444
+      RELEASE_CERT_PIN: e9dfd9a4368fed0c0c47e00239a9bd767ff94c624d715fbd97ec270e34a05428
     steps:
       - uses: actions/checkout@v4
         with:
@@ -94,32 +94,34 @@ jobs:
           echo "ZAD_STORE_PASSWORD_FILE=$GITHUB_WORKSPACE/.ci/rel-key/store.pw" >> "$GITHUB_ENV"
           echo "ZAD_KEY_ALIAS=zad" >> "$GITHUB_ENV"
 
-      - name: مفتاح ciTest
-        if: ${{ hashFiles('.ship/release') == '' }}
+      # 2026-12-13 (قرار main · DEC-2026-12-13-ONE-KEY): مفتاح واحد للمشروع من مكان واحد.
+      # الـworkflow **مبيولّدش** مفتاح توقيع بنفسه أبدًا — المفتاح الثابت جاي من أسرار الريبو، وبصمته
+      # لازم تطابق RELEASE_CERT_PIN بالحرف وإلا البوابة بتحمر قبل أي بناء. و`keys.bin` المشحون مختوم
+      # بنفس البصمة، فمفيش إعادة لف هنا: المفتاح اللي ختم المفاتيح هو نفسه اللي بيوقّع.
+      - name: The one release key (repo secrets) — no signing key is generated here
+        env:
+          KS_B64: ${{ secrets.ZAD_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.ZAD_STORE_PASSWORD }}
         run: |
           set -euo pipefail
-          mkdir -p .ci/ci-key
-          PW="$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
-          ALIAS=zadci
-          keytool -genkeypair -keystore .ci/ci-key/zad-ci.jks -storetype PKCS12 -alias "$ALIAS" \
-            -keyalg RSA -keysize 2048 -validity 2 -storepass "$PW" -keypass "$PW" \
-            -dname "CN=Zad Fast, OU=CI, O=Zad al-Muslim, C=EG" > /dev/null 2>&1
-          printf '%s' "$PW" > .ci/ci-key/store.pw
-          echo "ZAD_CI_STORE_FILE=$GITHUB_WORKSPACE/.ci/ci-key/zad-ci.jks" >> "$GITHUB_ENV"
-          echo "ZAD_CI_STORE_PW_FILE=$GITHUB_WORKSPACE/.ci/ci-key/store.pw" >> "$GITHUB_ENV"
-          echo "ZAD_CI_KEY_ALIAS=$ALIAS" >> "$GITHUB_ENV"
-          PIN="$(keytool -exportcert -keystore .ci/ci-key/zad-ci.jks -alias "$ALIAS" -storepass "$PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
+          [ -n "${KS_B64:-}" ] && [ -n "${KS_PW:-}" ] || { echo "::error::ZAD_KEYSTORE_B64/ZAD_STORE_PASSWORD مش مضبوطين"; exit 1; }
+          mkdir -p .ci/rel-key
+          KS="$GITHUB_WORKSPACE/.ci/rel-key/zad.jks"
+          printf '%s' "$KS_B64" | base64 -d > "$KS"
+          printf '%s' "$KS_PW" > .ci/rel-key/store.pw
+          chmod 600 "$KS" .ci/rel-key/store.pw
+          keytool -list -keystore "$KS" -storepass "$KS_PW" -alias zad > /dev/null 2>&1 \
+            || { echo "::error::alias zad مش موجود في المخزن الثابت"; exit 1; }
+          PIN="$(keytool -exportcert -keystore "$KS" -alias zad -storepass "$KS_PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
+          echo "KEY: cert_sha256=$PIN"
+          if [ "$PIN" != "$RELEASE_CERT_PIN" ]; then
+            echo "::error::بصمة المفتاح ($PIN) مش مطابقة للثابت ($RELEASE_CERT_PIN) — قف: هويتين مختلفتين"
+            exit 1
+          fi
           echo "CI_CERT_SHA=$PIN" >> "$GITHUB_ENV"
-      - name: keys.bin تحت شهادة ciTest
-        # 2026-12-13: في وضع ship المفتاح هو نفسه مفتاح الإصدار الثابت اللي keys.bin مختوم بيه،
-        # فمفيش إعادة ختم. إعادة الختم للـciTest بس (شهادة مؤقتة).
-        if: ${{ hashFiles('.ship/release') == '' }}
-        run: |
-          set -euo pipefail
-          python3 -m pip install --quiet --break-system-packages cryptography 2>/dev/null || true
-          python3 tools/zpk_unseal.py --keys-bin app/src/main/assets/keys.bin \
-            --from-pin "$RELEASE_CERT_PIN" --to-pin "$CI_CERT_SHA" \
-            --out app/src/ciTest/assets/keys.bin
+          echo "ZAD_CI_STORE_FILE=$KS" >> "$GITHUB_ENV"
+          echo "ZAD_CI_STORE_PW_FILE=$GITHUB_WORKSPACE/.ci/rel-key/store.pw" >> "$GITHUB_ENV"
+          echo "ZAD_CI_KEY_ALIAS=zad" >> "$GITHUB_ENV"
       - name: assembleCiTest
         run: |
           set -o pipefail

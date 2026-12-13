@@ -131,7 +131,7 @@ object Rijal {
     /** الملفات اللي فتحت فعلًا من المشحون — القياس بيطبع الأرقام دي. */
     fun filesShipped(): Int {
         var n = 0
-        for (f in ALL_FILES) if (BookPack.volumeJs(f) != null) n++
+        for (f in ALL_FILES) if (reader(f) != null) n++
         return n
     }
 

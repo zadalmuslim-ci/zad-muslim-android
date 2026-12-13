@@ -1,6 +1,6 @@
 # NUMBERS — مولَّد بـ`tools/numbers.py`. ممنوع التعديل بالإيد.
 
-الشجرة: tree-sha256 `18b81e5c7788a488584d4e51b24b1357a34b9b64ecddbb34e574dfd9a1390f59` · ملفات متتبَّعة: 2842 · التاريخ: 2026-12-13 · المولّد: `tools/numbers.py`
+الشجرة: tree-sha256 `e18fe74b6aa1cfa8d73ff75e22ea0b73a0971231c4c73f69698e9359bfdf1177` · ملفات متتبَّعة: 2842 · التاريخ: 2026-12-13 · المولّد: `tools/numbers.py`
 
 | الرقم | قيمته | العدّاد اللي حسبه | الحالة |
 |---|---|---|---|
@@ -16,7 +16,7 @@
   File "<frozen importlib._bootstrap_external> | UNMEASURED |
 | البوابات PASS/FAIL/N/A | UNMEASURED | PASS/FAIL/N/A محتاج تشغيل البوابات كلها. الأمر: python3 tools/gates.py . | UNMEASURED |
 | عناصر تفاعل شاشة الإعدادات | 109 | SettingsV2.kt:80-121 (29 ZadSetting) · :147 كبير وواضح · :248/250 تنفيذ · ZadIdentity.kt:270-272 (3 اتجاه) · ReadingSection.kt:68/96/136 × (ReadingPrefs.kt:18 3 أنواع · SCALE 5 مقاسات · DisplayModes.kt:35 5 أوضاع) · AdhanSettingsUi.kt:77/122/159/226 × (PrayerTracker.kt:22 5 صلوات · 4 مدد · 7 أصوات · ١ اختبار) | MEASURED |
-| تستات (@Test) | 2497 | grep -c '@Test' على 457 ملف | MEASURED |
+| تستات (@Test) | 2489 | grep -c '@Test' على 456 ملف | MEASURED |
 | تستات معلَّقة (@Ignore) | 0 | grep -c '@Ignore' (صفر مقبول هنا: مفيش معلَّق) | MEASURED |
 | حجم الـAPK (بايت) | UNMEASURED | حجم الـAPK محتاج بناء. الأمر: gradle :app:assembleDebug | UNMEASURED |
 | تكافؤ الـAPK (%) | UNMEASURED | تكافؤ الـAPK محتاج بناء + قياس. الأمر: gradle :app:assembleDebug + tools/apk_breakdown.py | UNMEASURED |

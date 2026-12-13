@@ -402,7 +402,7 @@ def main():
     ap.add_argument('--override', default='', help='مجلد بيتغطى على --from-pack (نفس المسارات)')
     ap.add_argument('--add', default='', help='مجلد بيتضاف على --from-pack (مسارات جديدة)')
     ap.add_argument('--keys', default='', help='keys.bin لفك باك v3 عند القراءة')
-    ap.add_argument('--pin', default='96b3e0aa7fe0a2378832533440106476b2b16da9252904899b17f1a2ab199444')
+    ap.add_argument('--pin', default='e9dfd9a4368fed0c0c47e00239a9bd767ff94c624d715fbd97ec270e34a05428')
     ap.add_argument('--out', required=True)
     ap.add_argument('--manifest-out', default='')
     ap.add_argument('--index-out', default='')

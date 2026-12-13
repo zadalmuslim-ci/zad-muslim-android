@@ -4645,7 +4645,7 @@ CANARY["G41"].append(("SelfRepairM6.kt", _M6 + "\nobject CanaryBadOrder {\n"
 CERTPOLICY_FIXTURE = """package com.zadmuslim.app2
 
 object CertPolicy {
-    const val EXPECTED_CERT_SHA256 = "96b3e0aa7fe0a2378832533440106476b2b16da9252904899b17f1a2ab199444"
+    const val EXPECTED_CERT_SHA256 = "e9dfd9a4368fed0c0c47e00239a9bd767ff94c624d715fbd97ec270e34a05428"
 }
 """
 

@@ -36,7 +36,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 180
     env:
-      RELEASE_CERT_PIN: 96b3e0aa7fe0a2378832533440106476b2b16da9252904899b17f1a2ab199444
+      RELEASE_CERT_PIN: e9dfd9a4368fed0c0c47e00239a9bd767ff94c624d715fbd97ec270e34a05428
       # أرضية المحتوى — حاجة تانية خالص غير سقف الحجم (tools/APK_CEILING_MB.txt).
       # دي بتقول «الـAPK ده ناقص/فاضي»، مش «كبر أوي». الرقم مسمّى هنا مرة واحدة، مش سايب في نص السكربت.
       # مقيسة على c2f073af = 292,066,358 بايت؛ ٢٠٠ ميجا ≈ ثلثين المقيس = فقدان محتوى فادح.

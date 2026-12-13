@@ -39,7 +39,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.environ.get('ZAD_ROOT') or os.path.dirname(HERE)
 ASSETS = os.path.join(ROOT, 'app/src/main/assets')
 INTEGRITY = os.path.join(ROOT, 'app/src/main/java/com/zadmuslim/app2/Integrity.kt')
-PIN = '96b3e0aa7fe0a2378832533440106476b2b16da9252904899b17f1a2ab199444'
+PIN = 'e9dfd9a4368fed0c0c47e00239a9bd767ff94c624d715fbd97ec270e34a05428'
 
 sys.path.insert(0, HERE)
 import zpk_write  # noqa: E402

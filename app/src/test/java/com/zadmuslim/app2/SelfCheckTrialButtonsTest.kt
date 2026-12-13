@@ -198,6 +198,6 @@ class SelfCheckTrialButtonsTest {
     }
 
     private companion object {
-        const val CERT = "0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad4"
+        const val CERT = "e9dfd9a4368fed0c0c47e00239a9bd767ff94c624d715fbd97ec270e34a05428"
     }
 }

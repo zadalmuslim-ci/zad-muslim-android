@@ -73,7 +73,7 @@ def main():
     ap.add_argument('--out', required=True)
     ap.add_argument('--id', required=True)
     ap.add_argument('--keys', default='')
-    ap.add_argument('--pin', default='96b3e0aa7fe0a2378832533440106476b2b16da9252904899b17f1a2ab199444')
+    ap.add_argument('--pin', default='e9dfd9a4368fed0c0c47e00239a9bd767ff94c624d715fbd97ec270e34a05428')
     ap.add_argument('--dek-hex', default='', help='reuse a fixed DEK (tests only)')
     ap.add_argument('--verify', action='store_true')
     a = ap.parse_args()
