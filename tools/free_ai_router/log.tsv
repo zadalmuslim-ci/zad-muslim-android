@@ -1,7 +1,0 @@
-ts	mode	provider	model	attempt	code	latency_ms	ok	free_flag	reasoning_tokens	fallback_from	gate	note
-2026-12-13T07:07:29Z	chat_ar	blockrun	nvidia/nemotron-3-ultra-550b	1	200	3940	1	free	163		-	
-2026-12-13T07:08:29Z	chat_ar	blockrun	nvidia/nemotron-3-ultra-550b	1	200	2358	1	free	177		-	
-2026-12-13T07:08:37Z	chat_ar	blockrun	nvidia/nemotron-3-ultra-550b	1	200	4463	1	free	340		-	
-2026-12-13T07:08:37Z	chat_ar	blockrun	nvidia/nemotron-3-ultra-550b	1	206	4463	0	free	0	blockrun/nvidia/nemotron-3-ultra-550b	-	LANG_MISMATCH script='ی'
-2026-12-13T07:08:38Z	chat_ar	ovh	Qwen3.5-397B-A17B	2	400	535	0	unknown	0	blockrun/nvidia/nemotron-3-ultra-550b	-	{"message":"feature 'extra arguments: {\"_exclude_providers\":[\"cloudflare\"]}' is not currently supported"}
-2026-12-13T07:08:42Z	chat_ar	blockrun	nvidia/nemotron-3-super-120b	3	200	4029	1	free	211	ovh/Qwen3.5-397B-A17B	-	

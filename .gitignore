@@ -18,3 +18,5 @@ app/src/main/assets/fonts/ScheherazadeNew-*.ttf
 *.rej
 final_pack/
 .pipeline_state/
+tools/free_ai_router/log.tsv
+tools/free_ai_router/state.json
