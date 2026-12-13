@@ -555,6 +555,32 @@ android {
     // 2026-12-13: النصوص بتتشحن .xz — الأصل بيفضل في الشجرة للاختبارات، الـAPK بياخد المضغوط بس.
     ignoreAssetsPattern = "*.js:*.json:*.txt:*.tsv:oi_search.idx.gz"
   }
+
+// 2026-12-13: `ignoreAssetsPattern` فوق بيشيل الأصول النصية من مجلد الدمج، و`AssetIo.open` بيدوّر على
+// `.xz` الأول وبعده الاسم الخام — والـ.xz بيتولّد وقت البناء مش في `src/main/assets`. النتيجة في
+// اختبارات الوحدة (Robolectric): `FileNotFoundException: quran.js · topic_index.js · adhan/muezzins.json`،
+// و`Data.ready=false` مع `failedFiles=0` — يعني صفر قياس على ١٥٩٤ تست.
+// الإصلاح: بعد دمج أصول debug، بننسخ الأصول النصية الأصلية جوه مجلد الدمج. نسخ مش توليد: نفس البايتات
+// اللي في الشجرة، والـAPK المسلَّم ما بيتغيّرش (النسخ على debug بس، والـship بياخد .xz).
+val zadTestAssetNames = listOf(
+    "quran.js", "cities.js", "topic_index.js", "oi_index.js",
+    "adhan/muezzins.json", "keys.bin", "oi_search.stamp",
+)
+tasks.matching { it.name == "mergeDebugAssets" }.configureEach {
+    doLast {
+        val src = project.file("src/main/assets")
+        val outs = outputs.files.files.filter { it.isDirectory }
+        zadTestAssetNames.forEach { rel ->
+            val f = File(src, rel)
+            if (!f.isFile) return@forEach
+            outs.forEach { out ->
+                val dst = File(out, rel)
+                dst.parentFile?.mkdirs()
+                f.copyTo(dst, overwrite = true)
+            }
+        }
+    }
+}
   // rig/: منتج قياس الانتقالات (MotionPerfTest) تست أجهزة، فبيتحوّل لمصدر androidTest.
   // من غيره الملف كان قاعد في الشجرة ومش بيتنفّذ ولا بيتقاس.
   sourceSets.getByName("androidTest").java.srcDir(rootProject.file("rig"))

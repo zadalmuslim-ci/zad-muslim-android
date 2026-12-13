@@ -239,3 +239,7 @@ gate_G400_listed	20	files	ad1385a+patch15	G400 --tree .	python3 tools/gate/gate_
 gate_canary_cases	6	cases	ad1385a+patch15	number-gates	٦ حالات مزروعة على ٥ بوابات: G400 حالتين (رقم بلا سبب · سبب مش مطابق) + G401 + G402 + G403 + G404
 c3_rows_closed_by_labels	0	rows	ad1385a+patch15	number-gates	التعليم بينزّل الدين، مش بيقفل صف: القفل محتاج XML
 canary_absent_ms	MISSING	ms	39fe818	task-agent:scroll-cap (agent-01M9QK1WJJEPKT2SNMG5Z10NFH)	gradle :app:testDebugUnitTest --tests '*UiWaitCanaryTest*' --no-daemon — مش مقيس: رن «App tests (sharded)» 49140605956 على 39fe818 فشل في «Compile every test source once» وكل الـ20 شِردة + button sweep = skipped ⇒ الكاناري ما اشتغلش؛ اللوج actions/jobs/*/logs = 403 بلا توكن؛ ومفيش تولتشين محلي (١ CPU · ٢ جيجا · لا SDK ولا Gradle ولا كاش)
+app_tests_total	4186	tests	9d2cd17	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	App tests (sharded) run 49141394963 — ٢٠ شردة، ٦٩٢ ملف XML مجموع tests=4186
+app_tests_failed	1594	tests	9d2cd17	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	نفس الرن — failed=1594 (errors+failures)، الأغلبية بيئة: robolectric maven + أصول مش على كلاس باث التست
+app_tests_passed	2592	tests	9d2cd17	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	نفس الرن — passed=2592 · skipped=0
+sweep_button_measure	0	screens	9d2cd17	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	ButtonSweepRobolectricTest: content load failed ready=false failedFiles=0 ⇒ صفر شاشة مقاسة (PASS=1 FAIL=2)
