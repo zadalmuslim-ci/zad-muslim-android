@@ -1,0 +1,198 @@
+name: Smoke (emulator)
+
+# 2026-12-13 (قرار main): المحاكي هو الرقم الوحيد اللي مستنيينه، ومينفعش يبقى واقف في طابور
+# ورا حاجة تانية. الـworkflow ده مستقل تمامًا: concurrency خاص بيه، مفتاحه smoke-<ref>،
+# وإلغاء مقفول — فمش بيصفّر حد ومحدش بيصفّره.
+#
+# مش على كل push عن قصد: كل ٦ ساعات + يدوي. الشِردات بتاخد الـrunners على الدفعات.
+#
+# المخرج: emulator_smoke.tsv — لكل شاشة في السويب الحقيقي (ZadLiveSweepTest على Registry.all())
+# سطر: الشاشة · فتحت · مسار الصورة · استثناء. والصفوف اللي في feature_registry.tsv ومالهاش
+# شاشة مقيسة تتكتب unmeasured — السجل مش دليل، الرندر هو الدليل.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 */6 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smoke-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    name: "APK → محاكي → كل شاشة → صور"
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+      APP_ID: com.zadmuslim.app2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: KVM متاح؟
+        run: |
+          set -euo pipefail
+          if [ ! -e /dev/kvm ]; then echo "::error::NO_KVM — الرَنَر ماعندهوش /dev/kvm، والمحاكي مش هيقوم"; exit 1; fi
+          echo "KVM_OK $(ls -l /dev/kvm)"
+
+      - name: المحتوى (الباك) — ShippedPackOpenTest محتاجه
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p final_pack
+          if ! gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"; then
+            echo "::error::release corpus-v1 مش موجود — السموك محتاج الباك"
+            exit 1
+          fi
+          echo "ZAD_CORPUS=$GITHUB_WORKSPACE/final_pack/zad_corpus.pack" >> "$GITHUB_ENV"
+          ls -l final_pack/zad_corpus.pack
+
+      - name: مفتاح ciTest مؤقت + بناء APK
+        run: |
+          set -euo pipefail
+          mkdir -p .ci/ci-key
+          PW="$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
+          ALIAS=zadci
+          keytool -genkeypair -keystore .ci/ci-key/zad-ci.jks -storetype PKCS12 -alias "$ALIAS" \
+            -keyalg RSA -keysize 2048 -validity 2 -storepass "$PW" -keypass "$PW" \
+            -dname "CN=Zad Smoke, OU=CI, O=Zad al-Muslim, C=EG" > /dev/null 2>&1
+          printf '%s' "$PW" > .ci/ci-key/store.pw
+          keytool -list -keystore .ci/ci-key/zad-ci.jks -storepass "$PW" | grep -F "$ALIAS" > /dev/null \
+            || { echo "::error::KEY_ALIAS_MISMATCH"; exit 1; }
+          echo "ZAD_CI_STORE_FILE=$GITHUB_WORKSPACE/.ci/ci-key/zad-ci.jks" >> "$GITHUB_ENV"
+          echo "ZAD_CI_STORE_PW_FILE=$GITHUB_WORKSPACE/.ci/ci-key/store.pw" >> "$GITHUB_ENV"
+          echo "ZAD_CI_KEY_ALIAS=$ALIAS" >> "$GITHUB_ENV"
+          mkdir -p out
+          gradle :app:assembleCiTest :app:assembleCiTestAndroidTest --no-daemon
+          find app/build/outputs/apk -name '*.apk' -exec cp {} out/ \; || true
+          ls -l out
+
+      - name: تشغيل المحاكي والبناء عليه
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
+          script: |
+            set -uo pipefail
+            adb shell settings put global window_animation_scale 0
+            APK="$(ls out/zad-ciTest-*.apk | head -1)"
+            TAPK="$(ls out/*test*.apk | head -1)"
+            echo "APK=$APK TAPK=$TAPK"
+            adb install -r -t "$APK" || { adb kill-server; adb start-server; adb wait-for-device; adb install -r -t "$APK"; }
+            adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS || true
+            adb install -r -t "$TAPK" || true
+            adb logcat -c || true
+            adb shell am force-stop "$APP_ID"
+            adb shell am start -W -n "$APP_ID/.MainActivity" | tee start.txt
+            sleep 15
+            PID="$(adb shell pidof "$APP_ID" | tr -d '\r')"
+            echo "PID_AFTER_15S=[$PID]"
+            adb exec-out screencap -p > home.png || echo "::error::SCREENCAP_FAIL"
+            mkdir -p shots
+            mv home.png shots/00_home.png
+            adb logcat -d -b crash > crash.txt 2>/dev/null || true
+            # السويب الحقيقي: كل شاشة مسجّلة، صورة لكل واحدة، والحالة من الرندر نفسه.
+            adb shell am instrument -w -r -e class com.zadmuslim.app2.ZadLiveSweepTest \
+              "$APP_ID.test/androidx.test.runner.AndroidJUnitRunner" > sweep.txt 2>&1
+            echo "SWEEP_EXIT=$?"
+            tail -20 sweep.txt
+            adb pull "/sdcard/Android/data/$APP_ID/files/screens/." shots/ || echo "::warning::سحب صور الشاشات فشل"
+            adb pull "/data/data/$APP_ID/files/../cache/." shots_cache/ 2>/dev/null || true
+            echo "SHOTS=$(ls shots/*.png 2>/dev/null | wc -l)"
+
+      - name: emulator_smoke.tsv — من الرندر مش من السجل
+        if: always()
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import csv, glob, os, re
+          # ١) اللي اتقاس فعلًا: وجود shots/<id>.png = الشاشة اتفتحت واترسمت.
+          shots = {os.path.basename(p)[:-4]: p for p in glob.glob("shots/*.png")}
+          # ٢) حالات السويب من اللوج (REACHED / RENDER_ERROR / NOT_REACHED) لو موجودة.
+          status = {}
+          if os.path.isfile("sweep.txt"):
+              for line in open("sweep.txt", errors="replace"):
+                  m = re.search(r"ZAD_LIVE screens=(\d+).*clipped=(\d+).*threw=(\d+)", line)
+                  if m:
+                      status["__summary__"] = m.groups()
+          # ٣) صفوف السجل — للحوالة بس، مش دليل.
+          reg = []
+          if os.path.isfile("tools/feature_registry.tsv"):
+              with open("tools/feature_registry.tsv", encoding="utf-8") as f:
+                  for row in csv.DictReader(f, delimiter="\t"):
+                      reg.append(row)
+          ids = set(shots)
+          out = []
+          for r in reg:
+              reach = (r.get("reach") or "").strip()
+              sid = reach.split()[0] if reach and reach not in ("-", "—") else ""
+              if sid and sid in shots:
+                  out.append([r.get("feature", ""), "yes", shots[sid], ""])
+              elif sid:
+                  out.append([r.get("feature", ""), "not_reached", "", ""])
+              else:
+                  out.append([r.get("feature", ""), "unmeasured", "", "no screen id in reach"])
+          for sid, p in sorted(shots.items()):
+              if not any(o[2] == p for o in out):
+                  out.append([sid, "yes", p, ""])
+          with open("emulator_smoke.tsv", "w", encoding="utf-8") as f:
+              f.write("feature\treached\tshot\texception\n")
+              for row in out:
+                  f.write("\t".join(row) + "\n")
+          yes = sum(1 for o in out if o[1] == "yes")
+          no = sum(1 for o in out if o[1] == "not_reached")
+          un = sum(1 for o in out if o[1] == "unmeasured")
+          print("SMOKE rows=%d reached=%d not_reached=%d unmeasured=%d shots=%d" % (len(out), yes, no, un, len(shots)))
+          PY
+          cat emulator_smoke.tsv | head -20
+
+      - name: الأرتفاكتات (صور + الجدول + logcat)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-smoke
+          path: |
+            emulator_smoke.tsv
+            shots/
+            crash.txt
+            sweep.txt
+            start.txt
+          if-no-files-found: warn
+
+      - name: الحكم — فشل بالاسم
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ ! -f emulator_smoke.tsv ]; then echo "::error::SMOKE_NO_TSV — مفيش جدول، مفيش قياس"; exit 1; fi
+          REACHED=$(awk -F'\t' 'NR>1 && $2=="yes"' emulator_smoke.tsv | wc -l)
+          echo "SMOKE_REACHED=$REACHED"
+          if [ "$REACHED" -lt 1 ]; then echo "::error::SMOKE_ZERO — صفر شاشة اتفتحت على المحاكي"; exit 1; fi
+          if [ -s crash.txt ]; then echo "::warning::فيه crash buffer — شوف crash.txt في الأرتفاكت"; fi
