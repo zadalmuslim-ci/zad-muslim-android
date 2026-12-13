@@ -1,0 +1,13 @@
+platform	status	email	key_location	daily_cap	last_verified	assigned_job	reason
+OpenRouter	working	—	API key: OpenRouter (Zad code agent)	50/يوم (موديل مجاني)	2026-12-13 (HTTP 200 — موديل مجاني، الساعة مش مسجّلة)	وكيل كود زاد	مجرّب فعلًا: النداء رجع 200
+GitHub Copilot Free	blocked	zadalmuslimapp@atomicmail.io	GitHub CI (Zad/Project X)	2000 إكمال/شهر + رصيد AI credits (غير معلن)	2026-12-13 04:40 (فحص الإعدادات فقط، مفيش نداء API)	تنفيذ كود على ريبو zad-muslim-android	CLI v1.0.125 متسطّب وبيشتغل، ناقص توثيق device code
+GitHub Models	blocked	zadalmuslimapp@atomicmail.io	GitHub Models PAT (project account)	غير معلن	لا يوجد نداء بعد	نماذج LLM للسكربتات والمراجعة	قيمة التوكن الحالي مش متاحة للقراءة؛ محتاج PAT جديد بصلاحية Models
+Gemini API (AI Studio)	rejected	zadmuslim.jobs@gmail.com	API key: Gemini (Zad project, AI Studio)	0 (الطبقة المجانية غير متاحة للمشروع)	2026-12-13 04:57 (HTTP 403)	—	المفتاح صحيح لكن المشروع مستورد من Cloud: The Gemini API free tier is not available for this project. Egypt مدعومة رسميًا
+Groq	rejected	zadalmuslimapp@atomicmail.io	لا يوجد	—	2026-12-13 04:58	—	Groq رفض التسجيل: signup_blocked · Ref 45ee369aaba07afb0ef543686bb7f913
+Cursor (أصبح Grok Build)	rejected	—	—	—	2026-12-13 04:41	—	تسجيل الدخول بـGitHub رجّع policy_denied / Access blocked
+Cerebras	blocked	zadalmuslimapp@atomicmail.io	لا يوجد	—	لم يُجرّب	—	لم يبدأ بعد
+Mistral	blocked	zadalmuslimapp@atomicmail.io	لا يوجد	—	لم يُجرّب	—	لم يبدأ بعد
+HuggingFace	blocked	zadalmuslimapp@atomicmail.io	API key: HuggingFace (search-hall)	—	لم يُجرّب	—	لم يبدأ بعد
+Pollinations	blocked	zadalmuslimapp@atomicmail.io	لا يوجد	—	لم يُجرّب	—	لم يبدأ بعد
+Kiro	blocked	zadalmuslimapp@atomicmail.io	لا يوجد	50 credit/شهر (خطة Free، من صفحة الأسعار)	لم يُجرّب	—	لم يبدأ بعد
+Antigravity	blocked	zadalmuslimapp@atomicmail.io	لا يوجد	—	لم يُجرّب	—	لم يبدأ بعد

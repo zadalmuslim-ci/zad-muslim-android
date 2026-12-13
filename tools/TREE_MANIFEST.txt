@@ -10,7 +10,7 @@ d021b6bb1102f4475c66af7d19e294881096c2ac42772aef7febd483c3f3a8bc  ./.github/work
 a4a9cd5b158e41b5be32752a7fd8f9116798cd958ea98dedb9928fda84fbdb83  ./.github/workflows/motion.yml
 7ee7147fb1b01f187fba8dae64b5cd3634164a138847cde98895ec505298ba6c  ./.github/workflows/mushaf-pack.yml
 c683e62419977b8b762068850c8c643feb66ccc3833e0f639604d1631e9bee80  ./.github/workflows/mutammim-daily.yml
-213a68ff5b20d94d9ec4ad941d3757bd578b7f85eecf230168770552a2367ee3  ./.github/workflows/mutammim.yml
+684ace441704e733fa3e04a21f9a3273da2255df7e7a1bdbb102a4a0e9074cd5  ./.github/workflows/mutammim.yml
 4b5936fd0263274298818a2991264cb58fa1e523dcefd98ad41972bd09913812  ./.github/workflows/release-size.yml
 f05eb50db2388afd6ee258911a31450c0f794201202b698d87a1f64498942953  ./.github/workflows/search-index.yml
 6ef0b93366cb2acb8c2802e387810749a81d02d80d6ae5f6a0601324a66285fd  ./.github/workflows/single-test.yml
@@ -2198,9 +2198,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-626007a6e175c883d8c2ca1cdbbb0e2108bf1ac785120c5062367cd840ebef9a  ./docs/NUMBERS.md
-626007a6e175c883d8c2ca1cdbbb0e2108bf1ac785120c5062367cd840ebef9a  ./docs/NUMBERS.md
-626007a6e175c883d8c2ca1cdbbb0e2108bf1ac785120c5062367cd840ebef9a  ./docs/NUMBERS.md
+f531b85a5cf7b77965bf58e84ca609e0f58a7e4ec287ed9f89d8e75c5d429ab3  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 822e5f51d3a2e53e85ca30e806442ad01e6103d678038a0e78d2328b5dd7b6b5  ./docs/SEARCH.md

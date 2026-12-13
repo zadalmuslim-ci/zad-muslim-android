@@ -35,6 +35,16 @@ jobs:
           set -euo pipefail
           python3 tools/mutammim.py --tree . cycle | tee mutammim_cycle.txt
 
+      # 2026-12-13 (قرار main): سعة الذكاء الاصطناعي بقت بند بأرقام مش كلام.
+      # NO_DATA (ملف ناقص أو أعمدة غلط) = exit غير صفر ⇒ الرن يفشل مع set -euo pipefail.
+      # FAIL_NO_WORKING_CAPACITY = verdict في التقرير بس، مش فشل رن — ٣٤ إنذار مش مطلوبين.
+      - name: سعة الذكاء الاصطناعي (بند بأرقام)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/ai_capacity.py --json > ai_capacity.json
+          python3 tools/ai_capacity.py | tee -a mutammim_report.md
+
       - name: بوابة منع الرجوع (تفشل بالرقم لو عيب رجع)
         shell: bash
         run: |
