@@ -75,6 +75,9 @@ jobs:
           # (`-Dzad.pack` أو `ZAD_PACK`) وإلا بيرمي «no *.zpkg» وبيتفشل قبل ما يقيس بايت واحد.
           export ZAD_PACK="$PWD/final_pack/zad_corpus.pack"
           test -f "$ZAD_PACK" && echo "ZAD_PACK=$ZAD_PACK bytes=$(wc -c < "$ZAD_PACK")" || echo "::warning::ZAD_PACK مش موجود — تست تغطية البايتات هيفشل"
+          # 2026-12-13 (قرار main): `--continue` **مقصود** — بيخلي الموديولات التانية تكتب XML
+          # حتى لو واحد فشل، والفحص الصريح (بوابة التنفيذ) هو اللي بيمنع الأخضر الكاذب.
+          echo "CONTINUE_KEPT_FOR_COVERAGE=1 — --continue مقصود؛ الفشل بيتحاسب في بوابة التنفيذ وفي exit 1"
           rc=0
           for attempt in 1 2 3; do
             rc=0
