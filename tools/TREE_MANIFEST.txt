@@ -2333,7 +2333,7 @@ a60af1b7771108bd43ed497d265666318254e172dceb2e33e7075ce988e74659  ./app/src/test
 fe1cdf00adfdbd8bb5a74724edfbe47c8c866d5f3b26a3aa9a1c008c99d9ecee  ./app/src/test/java/com/zadmuslim/app2/TzOffsetTest.kt
 53eedb79fc4dcb7fd0402ff9350b37d76dee237c24e7fc93b68f37e02892194b  ./app/src/test/java/com/zadmuslim/app2/TzOffsetWiringTest.kt
 21b78cd320e7367d78d6a99dcb0e2b7d0b3ebf0187ad9656e8e97895679c1c13  ./app/src/test/java/com/zadmuslim/app2/UdNeedsSourceTest.kt
-6b1f0cc71944389d09350b172ad2e4b5aacbd077de38d3d512cd07de22d0365a  ./app/src/test/java/com/zadmuslim/app2/UiTest.kt
+f515a5b13d7adcf78caa02fd7a2dda1ae1600b98bd60a370d9577cccc51d3652  ./app/src/test/java/com/zadmuslim/app2/UiTest.kt
 a5eff31527b098468688c60c0cbb535c30ead72cf9e785dcb85e1697abff90a5  ./app/src/test/java/com/zadmuslim/app2/UiTestFast.kt
 a1c7884c0072217d8f8e9bad73eb22e36712044490018975354b74486408e06d  ./app/src/test/java/com/zadmuslim/app2/UiTextRulesTest.kt
 0d9e0feb282e31082ac015fb3c5cdd9ea90d8a22cc84cfb6c6890f0f0e55d36f  ./app/src/test/java/com/zadmuslim/app2/UiWaitCanaryTest.kt
@@ -2364,7 +2364,7 @@ c55632f8260d4f60c83ae7827505049bc80b22f9253313606023544896bc8dd1  ./app/src/test
 87b781dd54d197e0c427caaf3a3c0797a7f51200186e1a92438d151ff5d59e30  ./app/src/test/java/com/zadmuslim/app2/ZadDesignTest.kt
 1df69bf9e8e5112326da87f83d45adb2a4e87bb29d89383d8cc7b4ec294edb6e  ./app/src/test/java/com/zadmuslim/app2/ZadDockTest.kt
 a554db4a0832e6b3ed08d9431b1879a57ad98798d032a97aadc95fbfb78a6831  ./app/src/test/java/com/zadmuslim/app2/ZadIdentityTest.kt
-e8a4cb84205b698ea51a3616123281df3e38329e42b69523a721868fa2dbca53  ./app/src/test/java/com/zadmuslim/app2/ZadScreensTagsTest.kt
+6c9ae38fe0f0c411646f824cef1323e502a3f1fda75d8a86fbf1882e45286e4e  ./app/src/test/java/com/zadmuslim/app2/ZadScreensTagsTest.kt
 422b90ade99591b89c15802c2a4cc2c05fa8cf8c59fd7f609e655eebcfcb463a  ./app/src/test/java/com/zadmuslim/app2/ZadSettingsUiTest.kt
 7c9edb0a879cbd3f183efd5441a5fc4ec670f6c810e105fbd39aa1f94c66abab  ./app/src/test/java/com/zadmuslim/app2/ZadShotsTest.kt
 1be74badd0a90ffc75645c235b118f387a042ce4a4af5e853a0490fd157900eb  ./app/src/test/java/com/zadmuslim/app2/ZadStatesTest.kt
@@ -3079,7 +3079,7 @@ ddddf5179cd83baccad326d38fbfc263a7e4ad0cbf15f63edc72937da6479714  ./tools/gate/g
 d69cf17f8494f33e7b9ecff83cc0fb0375b7151945c33405f5e06a1acc28bff4  ./tools/gate/gate_icon_label.py
 635169b5d6449beebd14ba34b6cd5150d9879053f8fffbe75628417f53fe5379  ./tools/gate/gate_id_blocks.tsv
 6a57753e6b89305ddb73e9e0e794556ba85f1ef5195569d9e844d4694d7954e7  ./tools/gate/gate_id_claims.py
-aba7f34f58eaa9d7298d6c2738d6e493923bdad571bb353936b11adfc61f4a60  ./tools/gate/gate_id_claims.tsv
+7d61a0e520ae351cf613d44182d199b2e19cfd33ea75eb1a8175312b4e6f5c6f  ./tools/gate/gate_id_claims.tsv
 a0088c98a4fd84a8af08744c0cec56a7f48b6281decc6aafd4c96315ceedc3af  ./tools/gate/gate_import_gate_skip.py
 2a6a51080e6ad7a9d349e9bd3900c38f2060af8347a5ccc080a37a8c1e8162ac  ./tools/gate/gate_loadability.py
 a68695093d3e3cf55a1028d249d33e95c5f99d5975b7b2f4060bc5112559e855  ./tools/gate/gate_lzma_format.py
@@ -3107,6 +3107,7 @@ dd5722b1dd96a8c3941403e4a21bb909cc928da3fb116c01c8fe06932b0608af  ./tools/gate/g
 bf76150aaddc9a27b21981542ca00ef389a1885c48cd7660264d6dea215076b3  ./tools/gate/gate_status_symbol.py
 5136d7c76ea40999f486009a66008f48d7876d991589ba99b6d15664cc8fb507  ./tools/gate/gate_sunni_sources.py
 24a80192806dd88cd525e86ef84ea52aca52cc032043b4112e0a743b84b6452f  ./tools/gate/gate_test_artifacts.py
+1cc9b8596cb6ca191570ca8012946822ce926b16925410d958c7ac0c2943dbd8  ./tools/gate/gate_test_tag_exists.py
 6dc3aa1e05e62ba4d0cbb1d153967d4ed5c921458713e6daf517c93e8e46f5e3  ./tools/gate/gate_text_resolution.py
 02bcdf4b6b7c49ce626c79169b6132604230f99836f096a36c6a3fdee0db57fb  ./tools/gate/gate_titles.py
 aefe12c7835006d56a76d1d1cd94803f5a5cd1e25756c6efb1b39ffa4265f67c  ./tools/gate/gate_ui_spell.py
@@ -3121,6 +3122,7 @@ fee12665511d45ee49055326100246ebbe2d91cf635d66d3c0eec343f26c7500  ./tools/gate/m
 81b96569f36b4fa6c2178687ea3c8d680cf9e8a5aa3ac74482c826c577c7f0a7  ./tools/gate/min_small_not_applicable.md
 5af1f3b474f79df41960b4c86e17512ae237163eee565e8bcf09db714847e3fe  ./tools/gate/on_primary_before_after.tsv
 d8b76f9e7ded5db48e6d83064a78dbdc17339a83d670befc2aba2a71afeb13bf  ./tools/gate/run_baseline.json
+f5d32397235592a177cfb75cd1211973a181dfc60271baaba9d35ea5829658a1  ./tools/gate/tag_fixtures.tsv
 3c09b3efaa8e84b59d20af5c39ff9e3249ccda91426a810623c36be99c0bf86c  ./tools/gate/verify_apk_gates.py
 51694008e7684ed4db947e72039817936e72f36cf49ee6ad02587100f64be867  ./tools/gate/verify_claims.py
 0796359fcd3721d306983cb887d4396ba944897ccb9a01ae9e5b5925fbd0fa1e  ./tools/gate_all.py
@@ -3201,7 +3203,7 @@ be119259a8e13ecd6379b5f36b182756a27484999e6eb144c2eb57e7c6fdd161  ./tools/gate_o
 b7877e68b9be9df9002100d0b644f60cf7013ede0e88111ee5a4c9b6eda1d1b2  ./tools/gate_pin_sync.py
 de2d63ea0e827120335ed15dfca7cec8c865b6d9417d0bd88886422cd5a2e217  ./tools/gate_pins_match.py
 9867868de999fa541fe3b37d7d4aa9b72be9729cdac7558a1186f32001d92233  ./tools/gate_placeholder_titles.py
-658005627d70465c8e5089c5b1b5dc7db2e50deb888eafcb61113385422ea67b  ./tools/gate_provenance.py
+dd145ae298ba1b982c343733ec528ed5b9be7161062353a9c6e39ac0699db75b  ./tools/gate_provenance.py
 c12b30e63fe85968e84e6af1007e820eaeb3db1058e902ef279fcc900e71d174  ./tools/gate_qask.py
 05192a29e42165389bc441813eb477cecf8263275f17c5206e6c03234ad503b1  ./tools/gate_quran_untouched.py
 7b16632c472a31c8ec5964cf378844b625fd250ca32b8e31320b3aa8511cff95  ./tools/gate_reach.py
@@ -3354,7 +3356,7 @@ ec0f2340f34f1d644770c128af7367c2339a72a069685a1f5c93350bd9f4df19  ./tools/previe
 cc973f3e4995c25d18882c7f9d3bff63ef54c47b38cf52e1956babd3f13137e0  ./tools/preview/V2Preview.kt
 7d0e392084120e623a0ab56b468445577765abee3850f0cc4c0814a57a2cdb2c  ./tools/proof_axes170.csv
 7a8e683839d21ba6349816417fc714cb305e9f91b88cdec7826a9cccff43f1a8  ./tools/proof_ledger.json
-f4106ecda1df353480620099a641c9c1b459f52fe09c9c91d8765597181db3d8  ./tools/provenance_trace.py
+85e4e5fbd19004cc336f86a551b7b14a787e941e8782a8cad3d181e2a7b22012  ./tools/provenance_trace.py
 79a13f62d57bdf26182c680f0f5aeb56adeee58db6d5c8b117a62195cd86d3b7  ./tools/prune_index.py
 d651822ca99467376f8fa6b618beb9f769db23255d7ba6f0ca399af0af82f16d  ./tools/quarantine/bk1681/README.txt
 135f5995f7f14d76df9ea2433bdec9eb114df76a8955c1e3f20ebbe6df32c761  ./tools/quarantine/bk1681/bk168102.lzma
