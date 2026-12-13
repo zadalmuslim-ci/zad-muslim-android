@@ -18,6 +18,8 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -323,6 +325,9 @@ class ButtonSweepRobolectricTest {
         // 2026-12-13: من ٢٧٦ شاشة اتفتحت في الرن، ٥٠ بس كان فيها عنصر قابل للضغط. الـ٢٢٦ الباقيين
         // لازم يطلعوا بالاسم عشان يتفرّقوا: شاشة عرض مقصودة (قايمة مسموحة بسبب) ولا شاشة مكسورة.
         val zeroClick = ArrayList<String>()
+        // 2026-12-14 (قرار main): hasClickAction() ما بيشوفش pointerInput/detectTapGestures.
+        // الشاشة الإيمائية (خريطة العالم) كانت هتتحسب «صفر عنصر» وهي شغّالة. دي بتتفصل لوحدها.
+        val gestureOnly = ArrayList<String>()
         var unnamedCount = 0
         val unnamedList = ArrayList<String>()
 
@@ -341,7 +346,24 @@ class ButtonSweepRobolectricTest {
             println("SWEEP_SCREEN id=" + def.id + " clicks=" + n + " texts=" + texts.size + " unstable=" + moving)
             shot(def.id + "_screen")
 
-            if (n == 0) zeroClick.add(def.id + "\t" + texts.size)
+            if (n == 0) {
+                // لمسة واحدة في نص الشاشة: لو البصمة اتغيّرت، الشاشة بتستجيب للمس لكن مالهاش OnClick.
+                val beforeTap = fingerprint()
+                var gesture = false
+                try {
+                    rule.onRoot().performTouchInput { click(center) }
+                    rule.waitForIdle()
+                    gesture = fingerprint() != beforeTap
+                } catch (e: Throwable) {
+                    gesture = false
+                }
+                if (gesture) {
+                    gestureOnly.add(def.id)
+                    println("GESTURE_ONLY " + def.id + " texts=" + texts.size)
+                } else {
+                    zeroClick.add(def.id + "\t" + texts.size)
+                }
+            }
             if (n > maxPerScreen) {
                 trimmed += n - maxPerScreen
                 println("SWEEP_TRIM " + def.id + " clicks=" + n + " cap=" + maxPerScreen)
@@ -397,7 +419,7 @@ class ButtonSweepRobolectricTest {
         csv.writeText(rows.joinToString("\n") + "\n")
         println("ZAD_BUTTONS_JVM screens=" + screens.size + " clicks=" + clicks + " changed=" + changed +
             " dead=" + dead + " guarded=" + guarded + " unstable=" + unstableRows + " textless=" + textless.size +
-            " trimmed=" + trimmed + " cap=" + maxPerScreen + " truncated=" + truncated +
+            " gesture_only=" + gestureOnly.size + " trimmed=" + trimmed + " cap=" + maxPerScreen + " truncated=" + truncated +
             " elapsedMs=" + (System.currentTimeMillis() - startedAt))
         if (deadList.isNotEmpty()) println("ZAD_DEAD_BUTTONS=" + deadList.joinToString(" | "))
 
