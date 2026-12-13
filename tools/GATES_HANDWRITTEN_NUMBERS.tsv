@@ -1,0 +1,200 @@
+# أرقام مكتوبة بالإيد في منطق البوابات — كل صف للقياس عند صاحب المحتوى
+# source	line	gate	number	operator	context
+tools/gates.py	296	G8	6	>	detail += " · " + " · ".join(prod_hits[:6]) + (" …+%d" % (len(prod_hits) - 6) if len(prod_
+tools/gates.py	492	G20	600	>=	"iter>=600k": ("600_000" in t) or ("600000" in t),
+tools/gates.py	513	G21	2	>=	marker, refuses, copy_logged = markers > 0, (markers > 0 and refusal_msgs > 0), pack_logs 
+tools/gates.py	526	G21	2	<	if pack_logs < 2:
+tools/gates.py	527	G21	2	<	bad.append("سجلات الفشل=%d (<2) — فشل نسخ المانيفست مش متسجل" % pack_logs)
+tools/gates.py	825	G30	3	<	if len(blurs) < 3:
+tools/gates.py	873	G33	40	<	if len(ids) < 40:
+tools/gates.py	1342	G232	4	<	if len(f) < 4 or f[0] != gate:
+tools/gates.py	1457	G232	2	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	3	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	4	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	5	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	6	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	7	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	8	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	9	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	10	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	11	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	12	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	13	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	14	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	15	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	16	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	17	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	18	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	19	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	20	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	21	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	22	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	23	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	24	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	25	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	26	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	27	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	28	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	29	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	30	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	31	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	32	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	33	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	34	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	35	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	36	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	37	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	38	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	39	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	1457	G232	40	>	"ZadDesign.kt": 'object ZadMotion { const val ENTER_MS = 240 }\nval ZAD_READER_IDS: Set<St
+tools/gates.py	2113	G232	3	==	declared = 99 if (fault == "total_mismatch" and n == 3) else len(verses)
+tools/gates.py	2119	G232	114	==	if fault == "missing_map" and n == 114:
+tools/gates.py	2678	G40	2000	<=	if not (0 < int(m.group(1)) <= 2000):
+tools/gates.py	2791	G42	25	>	if pct <= 0 or pct > 25:
+tools/gates.py	2793	G42	100	<	if cap_mib < 100:
+tools/gates.py	2830	G43	8	<	if int(marg.group(1)) < 8:
+tools/gates.py	2917	G45	4	==	if indent == 4 and st.startswith(("private val ", "val ", "internal val ", "private var ")
+tools/gates.py	3148	G50	2	==	if r.returncode == 2:
+tools/gates.py	3191	G50	256	>	if (f.exists() && f.length() > 256 * 1024) { val t = SafeRead.text(f); AtomicIo.writeText(
+tools/gates.py	3278	G50	256	>	"G38": ("SelfRepairM6.kt", _M6.replace('if (f.exists() && f.length() > 256 * 1024) { val t
+tools/gates.py	3382	G58	6	>	detail += " · " + " · ".join(show[:6]) + (" …" if len(changed) + len(gone) + len(new) > 6 
+tools/gates.py	3401	G58	70	>	if len(l) > 70:
+tools/gates.py	3459	G59	3	>=	pt(m.count("SelfHeal.step(") >= 3, "خطوات الإصلاح ملفوفة")
+tools/gates.py	3751	G62	3	>=	pt(m.count("OpLedger.tracked(") >= 3, "الشغل الخلفي مسجّل (٣ على الأقل)")
+tools/gates.py	3859	G63	114	==	if len(suras) == 114:
+tools/gates.py	3860	G63	6236	!=	if tot != 6236:
+tools/gates.py	3862	G63	604	!=	if pgs[-1] != 604:
+tools/gates.py	3866	G63	604	!=	if page_of[order[-1]] != 604:
+tools/gates.py	3967	G65	5	<	if not isinstance(v, list) or len(v) < 5:
+tools/gates.py	3985	G65	15	!=	if len(sajda_pages) != 15 or len(set(sajda_pages)) != 15:
+tools/gates.py	3985	G65	15	!=	if len(sajda_pages) != 15 or len(set(sajda_pages)) != 15:
+tools/gates.py	4095	G66	2	==	c1 = re.match(r'splitFixed\(\s*\w+\s*,\s*\w+\s*,\s*maxWidth\s*,\s*lines\s*(?:,\s*\w+\s*)?\
+tools/gates.py	4096	G66	2	==	c2 = re.match(r'splitFixed\(\s*\w+\s*,\s*\w+\s*,\s*maxWidth\s*\*\s*1\.02f\s*,\s*lines\s*(?
+tools/gates.py	4097	G66	2	==	pt(len(calls) == 2 and c1 is not None and c2 is not None, "محاولتين: الأصل ثم ٢٪")
+tools/gates.py	4100	G66	2	==	ordered = (len(calls) == 2 and len(greedy) == 1 and len(empties) == 2
+tools/gates.py	4100	G66	2	==	ordered = (len(calls) == 2 and len(greedy) == 1 and len(empties) == 2
+tools/gates.py	4347	G67	604	==	assert len(vals) == 604 and sum(1 for v in vals.values() if v < 15) == 98
+tools/gates.py	4347	G67	15	<	assert len(vals) == 604 and sum(1 for v in vals.values() if v < 15) == 98
+tools/gates.py	4347	G67	98	==	assert len(vals) == 604 and sum(1 for v in vals.values() if v < 15) == 98
+tools/gates.py	4561	G71	20	<	if not isinstance(x, str) or len(x.strip()) < 20:
+tools/gates.py	4587	G71	20	<	if not isinstance(t, str) or not t.strip() or not isinstance(x, str) or len(x.strip()) < 2
+tools/gates.py	4610	G71	2	==	if len(q) == 2 and q[1].isdigit():
+tools/gates.py	5062	G155	3	<	if len(parts) < 3:
+tools/gates.py	5750	G82	5	>	head += " · بلا_مرجع=" + " · ".join(gap[:5]) + ("…" if len(gap) > 5 else "")
+tools/gates.py	5773	G83	3	<	if len(f) < 3:
+tools/gates.py	5794	G83	6	>	head += " · يدوي=" + " · ".join(hand[:6]) + ("…" if len(hand) > 6 else "")
+tools/gates.py	5872	G84	20	<	b = f.read(1 << 20)
+tools/gates.py	5885	G84	12	!=	if len(head) != 12 or head[:4] != b"ZPKG":
+tools/gates.py	5890	G84	20	<	if dlen <= 0 or dlen > (4 << 20):
+tools/gates.py	5899	G84	20	<	b = f.read(1 << 20)
+tools/gates.py	5964	G86	40	<	if len(hb0) < 40 or hb0[:4] != b"ZPK1":
+tools/gates.py	5970	G86	40	<=	if _ioff <= 40 or _ioff >= len(hb0) or _nfiles <= 0:
+tools/gates.py	5973	G86	4	<	if len(idx) < 4 or _z.crc32(idx[:-4]) & 0xFFFFFFFF != struct.unpack("<I", idx[-4:])[0]:
+tools/gates.py	5987	G86	3	<	if len(lines) < 3 or not lines[0].startswith("ZPKMANIFEST2 ") or not lines[-1].startswith(
+tools/gates.py	5997	G86	64	!=	if len(h) != 64 or any(c not in "0123456789abcdef" for c in h) or not path:
+tools/gates.py	6001	G86	40	!=	if len(hb) != 40 or hb[:4] != b"ZPK1":
+tools/gates.py	6267	G90	7	!=	if len(caps) != 7:
+tools/gates.py	6269	G90	2	>	if any(c > 2.0 or c < 1.0 for c in caps):
+tools/gates.py	6701	G101	3	>=	if len(parts) >= 3:
+tools/gates.py	6736	G101	25	<	if uses < 25:
+tools/gates.py	6797	G101	2	<	if not isinstance(it, list) or len(it) < 2:
+tools/gates.py	6805	G101	60	>=	if len(ts) >= 60 and (not ts or ts[-1] not in TERM):
+tools/gates.py	6807	G101	5	<	if len(worst) < 5:
+tools/gates.py	6809	G101	120	>	if len(ts) > 120:
+tools/gates.py	6814	G101	12	>=	if ts and b.lstrip().startswith(ts[:20]) and len(ts) >= 12:
+tools/gates.py	6816	G101	5	<	if len(dup_worst) < 5:
+tools/gates.py	6840	G101	5	<	if len(q) < 5:
+tools/gates.py	6856	G101	5	>	buf.append((int(q[1]), q[4], int(q[2]), int(q[5]) if len(q) > 5 else 0))
+tools/gates.py	6906	G107	2	<	if not isinstance(it, list) or len(it) < 2:
+tools/gates.py	6910	G107	2	>	inh = len(it) > 2 and bool(it[2] & 1)
+tools/gates.py	6938	G107	3	<	if len(miss_ex) < 3:
+tools/gates.py	6942	G107	3	<	if len(mis_ex) < 3:
+tools/gates.py	6946	G107	12	>=	if b.lstrip().startswith(t[:20]) and len(t) >= 12:
+tools/gates.py	6954	G107	3	<	if len(dup_worst) < 3:
+tools/gates.py	7358	G117	20	<	for chunk in iter(lambda: f.read(1 << 20), b""):
+tools/gates.py	7876	G122	120	>	head = "أقسام=%d (تقرير) · عنوان>120=%d" % (c["total"], c["overlong"])
+tools/gates.py	7903	G123	2	<	if not isinstance(it, list) or len(it) < 2:
+tools/gates.py	7908	G123	12	>=	if not (t and b.lstrip().startswith(t[:20]) and len(t) >= 12):
+tools/gates.py	7916	G123	5	<	if len(examples) < 5:
+tools/gates.py	7955	G124	2	<	if not isinstance(it, list) or len(it) < 2:
+tools/gates.py	7967	G124	5	<	if len(examples) < 5:
+tools/gates.py	8235	G329	114	!=	if suras != 114:
+tools/gates.py	8237	G329	6236	!=	if verses != 6236:
+tools/gates.py	8244	G329	3	==	if len(f) == 3 and f[2] == 'app/src/main/assets/quran.js':
+tools/gates.py	8503	G170	6	<	if len(c) < 6:
+tools/gates.py	8687	G168	500	<	if len(src.strip()) < 500:
+tools/gates.py	9194	G178	20	<	for chunk in iter(lambda: f.read(1 << 20), b""):
+tools/gates.py	9472	G192	5	<	if len(f) < 5 or '/oi_lz/' not in f[0]:
+tools/gates.py	10353	G221	2	==	if r.returncode == 2:
+tools/gates.py	10368	G223	2	==	if r.returncode == 2:
+tools/gates.py	10383	G224	2	==	if r.returncode == 2:
+tools/gates.py	10403	G226	2	==	if r.returncode == 2:
+tools/gates.py	10543	G226	114	==	if len(suras) == 114 and n < 6236 and os.path.isfile(real_q) and os.path.isfile(real_p):
+tools/gates.py	10543	G226	6236	<	if len(suras) == 114 and n < 6236 and os.path.isfile(real_q) and os.path.isfile(real_p):
+tools/gates.py	10806	G621	3	>=	if len(parts) >= 3:
+tools/gates.py	10850	G624	2	>=	if len(parts) >= 2 and parts[1].strip():
+tools/gates.py	11063	G622	3	>=	rows = [r for r in rows if len(r) >= 3 and r[0] != 'gid']
+tools/gate/gate_adhan_java.py	13	(module-level)	٢	>	· أي مدينة/صلاة فرقها عن الهيئة > ٢ دقيقة وليست في `tools/adhan_esa_exceptions.tsv`
+tools/gate/gate_adhan_java.py	55	(module-level)	20	<	for chunk in iter(lambda: fh.read(1 << 20), b""):
+tools/gate/gate_adhan_java.py	67	(module-level)	10	<	if len(c) < 10 or c[0].startswith("#") or c[0] == "city":
+tools/gate/gate_adhan_java.py	85	(module-level)	5	<	if len(c) < 5 or c[0].startswith("#") or c[0] == "engine":
+tools/gate/gate_adhan_java.py	114	(module-level)	5	!=	if len(c) != 5 or c[0] == "city":
+tools/gate/gate_adhan_java.py	137	(module-level)	7	>=	if len(c) >= 7 and c[0] == GROUP_ARTIFACT and "MIT" in c[2] and any(x.startswith("http") f
+tools/gate/gate_adhan_java.py	217	(module-level)	10	>=	if len(c) >= 10 and not c[0].startswith("#") and c[0] != "city":
+tools/gate/gate_behavior_coverage.py	97	(module-level)	8	>=	if len(f) >= 8:
+tools/gate/gate_content_numbers.py	83	(module-level)	12	<	if len(examples) < 12:
+tools/gate/gate_content_numbers.py	87	(module-level)	12	<	if len(examples) < 12:
+tools/gate/gate_content_numbers.py	103	(module-level)	2	>=	if len(parts) >= 2:
+tools/gate/gate_core.py	19	(module-level)	20	<	for chunk in iter(lambda: f.read(1 << 20), b''):
+tools/gate/gate_dp_sp.py	69	(module-level)	2	==	ok = total == 2
+tools/gate/gate_font_cov.py	105	(module-level)	2	==	if len(parts) == 2 and '/' in parts[1]:
+tools/gate/gate_font_cov.py	203	(module-level)	6	==	elif rec.nameID == 6:
+tools/gate/gate_font_cov.py	564	(module-level)	4	==	cases.append(('one Arabic letter on the Latin face -> control hit, exit 4', rc == 4))
+tools/gate/gate_font_cov.py	583	(module-level)	2	==	cases.append(('unshipped family -> exit 2, never PASS', rc == 2))
+tools/gate/gate_font_cov.py	590	(module-level)	4	==	cases.append(('chain order mismatch -> exit 4', rc == 4))
+tools/gate/gate_generated_files.py	30	(module-level)	20	<	for b in iter(lambda: f.read(1 << 20), b''):
+tools/gate/gate_generated_files.py	46	(module-level)	2	>	parts[2] if len(parts) > 2 else '', i))
+tools/gate/gate_icon_label.py	106	(module-level)	2	>=	return args[1] if len(args) >= 2 else None
+tools/gate/gate_id_claims.py	85	(module-level)	3	==	if len(parts) == 3 and parts[1].isdigit() and parts[2].isdigit():
+tools/gate/gate_id_claims.py	100	(module-level)	4	<	if len(parts) < 4:
+tools/gate/gate_id_claims.py	199	(module-level)	4	<	if len(parts) < 4:
+tools/gate/gate_loadability.py	46	(module-level)	2	<	if len(parts) < 2:
+tools/gate/gate_loadability.py	244	(module-level)	2	==	good = rc == 2
+tools/gate/gate_loadability.py	251	(module-level)	2	==	good = rc == 2
+tools/gate/gate_loadability.py	258	(module-level)	2	==	good = rc == 2
+tools/gate/gate_loadability.py	263	(module-level)	2	==	good = rc == 2
+tools/gate/gate_marker_coverage.py	105	(module-level)	2	>=	if isinstance(a, list) and len(a) >= 2:
+tools/gate/gate_marker_coverage.py	109	(module-level)	2	>=	if isinstance(secs, list) and len(secs) >= 2:
+tools/gate/gate_oi_join.py	104	(module-level)	2	>=	for it in arr if isinstance(it, list) and len(it) >= 2]
+tools/gate/gate_optional_bang.py	38	(module-level)	2	>=	if len(p) >= 2:
+tools/gate/gate_optional_bang.py	56	(module-level)	8	<	if len(ex) < 8:
+tools/gate/gate_pins_complete.py	25	(module-level)	20	<	for b in iter(lambda: f.read(1 << 20), b''):
+tools/gate/gate_prayer_times.py	26	(module-level)	2	!=	if len(parts) != 2:
+tools/gate/gate_prayer_times.py	29	(module-level)	23	>	if h < 0 or h > 23 or m < 0 or m > 59:
+tools/gate/gate_prayer_times.py	29	(module-level)	59	>	if h < 0 or h > 23 or m < 0 or m > 59:
+tools/gate/gate_prayer_times.py	111	(module-level)	2	>	if p == 'dhuhr' and abs(d) > 2:
+tools/gate/gate_prayer_times.py	112	(module-level)	2	>	fails.append('DHUHR %s %s — فرق %+d دقيقة (> 2) = خطأ كود' % (key[0], key[1], d))
+tools/gate/gate_prayer_times.py	113	(module-level)	3	>	if abs(d) > 3:
+tools/gate/gate_prayer_times.py	114	(module-level)	3	>	fails.append('PRAYER %s %s %s — فرق %+d دقيقة (> 3)' % (key[0], key[1], p, d))
+tools/gate/gate_prayer_times.py	118	(module-level)	2	>	if abs(bias) > 2:
+tools/gate/gate_prayer_times.py	119	(module-level)	2	>	fails.append('BIAS %s — متوسط الفرق %+.2f دقيقة (> 2) = زاوية غلط' % (p, bias))
+tools/gate/gate_reduce_motion.py	172	(module-level)	6	>	+ "; ".join(loose[:6]) + (" ..." if len(loose) > 6 else ""))
+tools/gate/gate_run.py	42	(module-level)	20	>	if len(fails) > 20:
+tools/gate/gate_scroll_cap.py	249	(module-level)	2	<	if len(sys.argv) < 2:
+tools/gate/gate_signkey.py	8	(module-level)	2	>=	COPIES   عدد نسخ الـkeystore وعدد المسارات المختلفة (لازم >= 2 مسار)
+tools/gate/gate_signkey.py	30	(module-level)	20	<	for c in iter(lambda: f.read(1 << 20), b''):
+tools/gate/gate_signkey.py	40	(module-level)	2	>=	ok = len(live) >= 2 and len(dirs) >= 2
+tools/gate/gate_signkey.py	40	(module-level)	2	>=	ok = len(live) >= 2 and len(dirs) >= 2
+tools/gate/gate_sources_pin.py	35	(module-level)	20	<	for b in iter(lambda: f.read(1 << 20), b''):
+tools/gate/gate_sources_pin.py	48	(module-level)	3	<	if len(cells) < 3:
+tools/gate/gate_sources_pin.py	72	(module-level)	3	>	if len(hits) > 3:
+tools/gate/gate_sources_pin.py	125	(module-level)	8_000_000	>	if os.path.getsize(full) > 8_000_000:
+tools/gate/gate_sunni_sources.py	11	(module-level)	٠	>	CAT    الكتالوج مقروء وعدد كتبه > ٠ (ملف غايب = غير مقيس = FAIL، مش PASS)
+tools/gate/gate_test_artifacts.py	67	(module-level)	2	>=	ok = len(caught) >= 2
+tools/gate/gate_test_tag_exists.py	165	(module-level)	4	>=	if sum(len(q) for q in parts) >= 4:
+tools/gate/gate_ui_spell.py	60	(module-level)	4	<	if len(parts) < 4:
+tools/gate/gate_ui_spell.py	63	(module-level)	4	>	note = parts[4] if len(parts) > 4 else ''
+tools/gate/gate_ui_spell.py	79	(module-level)	3	<	if len(parts) < 3 or not parts[2].strip():
+tools/gate/gate_ui_spell.py	245	(module-level)	40	>	if len(hits) > 40:
+tools/gate/gate_ui_wait.py	48	(module-level)	2	>=	if len(parts) >= 2 and parts[1].strip().isdigit():
+tools/gate/verify_claims.py	79	(module-level)	2	<	if len(lines) < 2:
