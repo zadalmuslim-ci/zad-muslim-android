@@ -16,7 +16,7 @@
   python3 tools/gate_hidden_reason.py
   python3 tools/gate_hidden_reason.py --selftest   # كاناري: يشيل سطر ⇒ لازم FAIL
 """
-import argparse, json, os, sys
+import argparse, json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CAT = os.path.join(ROOT, 'app/src/main/assets/oi_books.json')
 REG = os.path.join(ROOT, 'tools/HIDDEN_BOOKS.tsv')
@@ -30,7 +30,7 @@ def load_reg(path=REG):
             continue
         p = line.rstrip('\n').split('\t')
         if len(p) >= 3:
-            out[p[0].strip()] = p[2].strip()
+            out[p[0].strip()] = (p[2].strip(), (p[4].strip() if len(p) > 4 else ''))
     return out
 
 
@@ -38,14 +38,26 @@ def run(cat_path=CAT, reg_path=REG):
     reg = load_reg(reg_path)
     if not reg:
         return 'MISSING', ['القايمة فاضية — مفيش حاجة نقيسها']
-    books = json.load(open(cat_path, encoding='utf-8')).get('books') or []
-    hidden = {b.get('key'): b for b in books if b.get('hidden')}
+    books = {b.get('key'): b for b in (json.load(open(cat_path, encoding='utf-8')).get('books') or [])}
+    hidden = {k: b for k, b in books.items() if b.get('hidden')}
     bad = []
     for k, b in hidden.items():
         if k not in reg:
             bad.append('%s: مخفي ومش في HIDDEN_BOOKS.tsv — سبب مجهول' % k)
-        elif reg[k] not in ALLOWED:
-            bad.append('%s: تصنيف غير مصنّف (%r) — يتصنّف أو يبان بعلامة' % (k, reg[k]))
+        elif reg[k][0] not in ALLOWED:
+            bad.append('%s: تصنيف غير مصنّف (%r) — يتصنّف أو يبان بعلامة' % (k, reg[k][0]))
+        elif reg[k][0] == 'مكرر':
+            # 2026-12-13: «مكرر» بلا اسم الزوج تصنيف ناقص — الزوج لازم يتسمّى ويكون ظاهر،
+            # وإلا الكتابين ممكن يكونوا مخفيين مع بعض ومحدش شايف الكتاب أصلًا.
+            m = re.search(r'مكرر لـ(\S+)', reg[k][1])
+            if not m:
+                bad.append('%s: مكرر بلا اسم الزوج في السبب (%r)' % (k, reg[k][1]))
+            else:
+                tw = m.group(1)
+                if tw not in books:
+                    bad.append('%s: الزوج %s مش في الكتالوج' % (k, tw))
+                elif books[tw].get('hidden'):
+                    bad.append('%s: الزوج %s مخفي كمان — مفيش نسخة ظاهرة' % (k, tw))
     for k in reg:
         if k not in hidden:
             bad.append('%s: في القايمة ومش مخفي في الكتالوج' % k)
