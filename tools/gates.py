@@ -1763,8 +1763,10 @@ def build(base):
     # 2026-12-13 (R20): بوابات كانت **مستثناة** من السيلفتست (_REQUIRES_REAL_DATA) لأن ملفاتها
     # مش في الشجرة المصنوعة، فكانت بتفشل على «الملف مش موجود» مهما كان العطل المزروع، وكاناري-ها
     # بيتسجّل «فوتت_مسموح». بمدخل صالح (رأس بس) الشجرة النظيفة تعدّي، والعطل المزروع بتحمرّ.
+    # 2026-12-13 (أمر main): صف واحد على الأقل — G135 بتفشل على سجل فاضي (صفر مدخلات = FAIL).
     _plant_file(base, "tools/HIDDEN.tsv",
-                "# سجل الصفوف المخفية\nkey\tname\treason\treason_source\tcontent\tcontent_files\tnote\n")
+                "# سجل الصفوف المخفية\nkey\tname\treason\treason_source\tcontent\tcontent_files\tnote\n"
+                "z144\tمرادف مخفي (fixture)\talias\talias→kitab_oi\tno\t\tfixture\n")
     _plant_file(base, "tools/TITLES_PROVENANCE.tsv",
                 "# path\tindex\tinherited\tline_sha\ttitle\tsrc_line\n")
     _plant_file(base, "core/src/main/kotlin/zadcore/SearchNorm.kt",
@@ -2390,6 +2392,15 @@ def selftest():
                 import shutil as _sh
                 for _d in ("app", "core"):
                     _sh.rmtree(os.path.join(b2, _d), ignore_errors=True)
+            elif fname == "__files_rm__":
+                # 2026-12-13 (أمر main): كاناري «صفر مدخلات» محتاج يشيل ملفات من الشجرة النظيفة
+                # كمان، مش يزرع بس. text = ([(مسار, نص)], [مسارات تتحذف]).
+                for rel, txt in text[0]:
+                    _plant_file(b2, rel, txt)
+                for rel in text[1]:
+                    _p = os.path.join(b2, rel)
+                    if os.path.isfile(_p):
+                        os.remove(_p)
             elif fname == "__files__":
                 for rel, txt in text:
                     _fp = _plant_file(b2, rel, txt)
@@ -4264,6 +4275,16 @@ def _plant_catalogue(root):
     cat["books"].append({
         "key": "kitab_oi", "cat": "fiqh", "name": "كتاب oi", "n": 1, "lic": "الملك العام",
         "src": "direct", "shape": "oi", "glob": "oi_lz", "files": ["data/oi_lz/kitab_oi.lzma"],
+    })
+    # 2026-12-13 (أمر main): صف مخفي واحد بسببِه في الشجرة النظيفة.
+    # ليه: G135 بقت تفشل على «صفر صف مخفي» (صفر مدخلات = FAIL). من غير صف هنا الشجرة النظيفة
+    # نفسها بتحمرّ على الشرط الجديد — وده مش عطل، ده إن البوابة مالهاش مدخل. الصف مرادف
+    # (`alias→kitab_oi`) فمابيدّعي ملف ومابيدخلش في عدّ G139 (اللي بيستثني alias).
+    # المفتاح `z144` حقيقي ومسجّل في tools/HIDDEN.tsv الحقيقي، لأن G49 (catalogue_probe)
+    # بيقرا السجل الحقيقي مش المصنوع — بمفتاح مصنوع كان G49 بيحمرّ على الشجرة النظيفة.
+    cat["books"].append({
+        "key": "z144", "cat": "fiqh", "name": "مرادف مخفي (fixture)", "n": 1,
+        "lic": "الملك العام", "src": "oi", "hidden": True, "alias": "kitab_oi",
     })
     raw = _json.dumps(cat, ensure_ascii=False, indent=1).encode("utf-8")
     path = os.path.join(d, "oi_books.json")
@@ -8027,9 +8048,19 @@ GATES.append(("G139", _g139.NAME, _g139.gate_work_paths))
 # 2026-12-12 (أمر main): الكاناري كان بيزرع رأس `ORPHANS.tsv` فاضي — ضعيف، مش بيثبت إن
 # «ملف متن بلا صف كتالوج = FAIL». بقى بيزرع **جزء متن في الشجرة** من غير صف: لو البوابة عدّت
 # يبقى مش بتقيس القاعدة اللي اتكتبت عشانها (bidaya01 قعد ٥ ساعات في الشجرة ومش في المكتبة).
-CANARY["G139"] = ("__files__", [
-    ("app/src/main/assets/vol/data/oi_lz/zzcanary01.lzma", "canary: جزء بلا صف كتالوج"),
-])
+CANARY["G139"] = [
+    ("__files__", [
+        ("app/src/main/assets/vol/data/oi_lz/zzcanary01.lzma", "canary: جزء بلا صف كتالوج"),
+    ]),
+    # 2026-12-13 (أمر main): حالة «صفر مدخلات». الكاناري القديم بيزرع ملف بلا صف — ده بيثبت
+    # قاعدة اليتامى، ومش بيثبت إن البوابة بتحمرّ لما مفيش حاجة تتقاس. الحالة دي بتشيل الملف
+    # المشحون وتزرع كتالوج بلا صفوف: البوابة كانت بتقول PASS بـ«كتب=0 · مجلدات مشحونة=0».
+    ("__files_rm__", ([
+        ("app/src/main/assets/oi_books.json", '{"cats":{},"tibbStrip":"","books":[]}'),
+    ], [
+        "app/src/main/assets/vol/data/oi_lz/kitab_oi01.lzma",
+    ])),
+]
 
 # ================= G135: الصفوف المخفية مسجّلة ومفسّرة =================
 # كوميت 1e3b072 خفى صفوف بقاعدة بتشوف دليل محتوى واحد (oi_lz) وتسيب التاني (vol/data/*.js).
@@ -8040,14 +8071,23 @@ import gate_hidden as _g135
 GATES.append(("G135", _g135.NAME, _g135.gate_hidden))
 # كاناري G135: كتالوج فيه صف مخفي واحد وسجل بيقول عليه `no-reason` ⇒ البوابة لازم تحمرّ.
 # (كان قبل كده سجل فاضي، فالبوابة كانت بتحمرّ على «صف مش مسجّل» مش على القاعدة نفسها.)
-CANARY["G135"] = ("__files__", [
-    ("app/src/main/assets/oi_books.json",
-     '{"cats":{"canary":["كاناري","كاناري"]},"tibbStrip":"","books":'
-     '[{"key":"canary","cat":"canary","name":"كاناري","n":1,"src":"oi","hidden":true}]}'),
-    ("tools/HIDDEN.tsv",
-     "# سجل الصفوف المخفية\nkey\tname\treason\treason_source\tcontent\tcontent_files\tnote\n"
-     "canary\tكاناري\tno-reason\t\tno\t\tصف مخفي بلا سبب\n"),
-])
+CANARY["G135"] = [
+    ("__files__", [
+        ("app/src/main/assets/oi_books.json",
+         '{"cats":{"canary":["كاناري","كاناري"]},"tibbStrip":"","books":'
+         '[{"key":"canary","cat":"canary","name":"كاناري","n":1,"src":"oi","hidden":true}]}'),
+        ("tools/HIDDEN.tsv",
+         "# سجل الصفوف المخفية\nkey\tname\treason\treason_source\tcontent\tcontent_files\tnote\n"
+         "canary\tكاناري\tno-reason\t\tno\t\tصف مخفي بلا سبب\n"),
+    ]),
+    # 2026-12-13 (أمر main): حالة «صفر مدخلات» — كتالوج بلا صفوف وسجل برأس بس.
+    # البوابة كانت بتقول PASS بـ«مخفي=0 · مسجّل=0»، والكاناري «رأس فقط» بيفوت عليها.
+    ("__files__", [
+        ("app/src/main/assets/oi_books.json", '{"cats":{},"tibbStrip":"","books":[]}'),
+        ("tools/HIDDEN.tsv",
+         "# سجل الصفوف المخفية\nkey\tname\treason\treason_source\tcontent\tcontent_files\tnote\n"),
+    ]),
+]
 
 # 2026-12-12 (أمر main): G138 — خريطة الصفحات. الخريطة المشحونة كانت غلط في ٣٦ صفحة/٥٦ آية
 # (ص١٢٠ آخر آية ٥:٧٧ والخريطة ٥:٧٦)، والأثر إن التنقّل بالآية بيفتح صفحة مش فيها الآية.

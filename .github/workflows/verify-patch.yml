@@ -186,8 +186,8 @@ jobs:
         run: |
           set -o pipefail
           if ! gradle :app:compileDebugUnitTestKotlin --no-daemon 2>&1 | tee compile-unittest.log; then
-            echo "::error::COMPILE=FAIL (unit-test sources) — الپاتش بيغيّر تستات مش بتترجم. أول ٢٠ سطر:"
-            grep -E "^e: |error:" compile-unittest.log | head -20 || true
+            L=$(grep -E "^e: |error:" compile-unittest.log | head -20 | sed ':a;N;$!ba;s/\n/%0A/g')
+            echo "::error::COMPILE=FAIL (unit-test sources) — الپاتش بيغيّر تستات مش بترجم — $L"
             exit 1
           fi
           echo "COMPILE=OK target=compileDebugUnitTestKotlin"
@@ -200,8 +200,8 @@ jobs:
           elif grep -qE "Task 'compileTestKotlin' not found|not found in (project|root project)" compile-core.log; then
             echo "COMPILE=N/A — :core ملهاش compileTestKotlin"
           else
-            echo "::error::COMPILE=FAIL (:core test sources) — أول ٢٠ سطر:"
-            grep -E "^e: |error:" compile-core.log | head -20 || true
+            L=$(grep -E "^e: |error:" compile-core.log | head -20 | sed ':a;N;$!ba;s/\n/%0A/g')
+            echo "::error::COMPILE=FAIL (:core test sources) — $L"
             exit 1
           fi
 

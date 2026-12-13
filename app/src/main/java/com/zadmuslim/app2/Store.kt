@@ -101,9 +101,20 @@ fun Bookmarks() {
     Text("علاماتي في المصحف", Modifier.padding(Pad.s16), style = MaterialTheme.typography.titleMedium)
     // A bookmark number past the loaded list used to index out of bounds and kill the screen (V81).
     for (n in Store.bookmarks) { val s = Data.quran.getOrNull(n - 1) ?: continue
-        ListItem(headlineContent = { Text("سورة ${s.name}") }, supportingContent = { Text("${s.type} • ${ar(s.total)} ${plural(s.total, "آية", "آيتان", "آيات")}") }) }
+        // 2026-12-13 (جرد الزراير): الصف كان بيُعرض بلا onClick — المستخدم شايف علاماته وما يقدرش يروحها.
+        // الفتح بيمر على نفس مسار الشجرة (AyahNav.goTo → QuranOpen.request + Nav.go("surah"))، مش نسخة تانية.
+        ListItem(
+            modifier = Modifier.zadClickable { AyahNav.goTo(1, n) },
+            headlineContent = { Text("سورة ${s.name}") },
+            supportingContent = { Text("${s.type} • ${ar(s.total)} ${plural(s.total, "آية", "آيتان", "آيات")}") },
+        ) }
     if (keys.isEmpty() && Store.bookmarks.isEmpty()) Text("لا علامات بعد. افتح أي سورة واضغط رقم أي آية لتحفظ مكانك.", Modifier.padding(Pad.s16))
     else LazyColumn(Modifier.fillMaxSize()) { items(keys, key = { it }) { n ->
-        ListItem(headlineContent = { Text("سورة ${Data.quran.getOrNull(n - 1)?.name ?: "—"}") }, supportingContent = { Text("آخر موضع: الآية ${Store.resume[n]}") }) } }
+        ListItem(
+            // نفس العيب في قايمة «آخر موضع»: صفوف بلا onClick. بتفتح السورة على الآية المحفوظة نفسها.
+            modifier = Modifier.zadClickable { AyahNav.goTo(Store.resume[n] ?: 1, n) },
+            headlineContent = { Text("سورة ${Data.quran.getOrNull(n - 1)?.name ?: "—"}") },
+            supportingContent = { Text("آخر موضع: الآية ${Store.resume[n]}") },
+        ) } }
     }
 }
