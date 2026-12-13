@@ -1417,7 +1417,7 @@ cc1a3cc13183ad45435ef537d8af1346d2bd3a25a4e135fd53dabc12aafba524  ./app/src/main
 ef47b70385d54e28064540f4ebd7a7795e1044717c4c3f4226de3941f428b28b  ./app/src/main/java/com/zadmuslim/app2/Deeds.kt
 b9d374f88647fc29016c4b32160aa10f256693f8a7c99b2a2f1d70616ec852ac  ./app/src/main/java/com/zadmuslim/app2/DeedsHonors.kt
 ee3499f28c37fdcca0f1eb849b97efed322d9f70e02c7c4afce183ee4731a01a  ./app/src/main/java/com/zadmuslim/app2/DeedsScreen.kt
-8950eab6ff7e4581f70db945e115110df098f0da68625e6a5323c41e0c5754d7  ./app/src/main/java/com/zadmuslim/app2/DeedsStore.kt
+50898feb70245dfb169d074620570b2509928d3c3084ed05889f3f529b3d7659  ./app/src/main/java/com/zadmuslim/app2/DeedsStore.kt
 dd1eacc442246dc3b01e41003e3e10e24d66c3d29484fe2f2eb1ecb2b7455101  ./app/src/main/java/com/zadmuslim/app2/DesignSpec.kt
 7e4f82ac218f4404d62fa7f720fedd85896da32863288a91917986dcd94c1729  ./app/src/main/java/com/zadmuslim/app2/DevTools.kt
 c716743b177c836901672d527b79d6154cb1e85e1092d790223a44c82f57de45  ./app/src/main/java/com/zadmuslim/app2/Direct.kt
@@ -3463,7 +3463,7 @@ f6cba67772ac2d95ea3a69b45da10ffb0becb00447bf4c45421bef6b5e28b67a  ./tools/topic_
 42cd2d1309a7d70e9b528d3550bdc5c2fb7af40c65d42969951d0a25aab18d3c  ./tools/topics_build.py
 ac92ce6a0895765a85741b14a0d3daa4d84e204e1fd73e606d86af682a20df65  ./tools/topics_index.tsv
 0d8b4593f1abf32cc973046066e57d90f7215601c5b94373c657a11bab99ae58  ./tools/ui_audit.py
-1569fd4d4b0753e2b0b3c921a386c8047bbf6d0fc54ebb1685232d017297fac9  ./tools/ui_pins.json
+2fd1f706bb54184fb02485a6f7d630875fa33395d957250507e780d85e6b75f0  ./tools/ui_pins.json
 f450b908f10b419f567cb63de2b1c1e65ae9a4ab668ecf530f5cde685de00d43  ./tools/ui_spell_allow.tsv
 b13416911db32fecd48cb19312eeb99fae4c2eb8600ca677037736351b780b45  ./tools/ui_spell_forbidden.tsv
 aca2a1b740e0ad9ad526ed707ca7c220c001a3929a92a31afc1d471d2a74e060  ./tools/unit_report.py
