@@ -1,0 +1,38 @@
+name: gate-selftest
+
+# 2026-12-13 (أمر main): رقم البوابات مبقاش يتقال من ذاكرة حد. الـjob ده بيشغّل `gates.py --selftest`
+# ويطبع: len(GATES) · عدد الكاناري · اللي فاتوا بالاسم · اللي «غير مقيس» بالاسم.
+# **بوابة إلزامية:** أي فوتة أو «غير مقيس» توقف البناء. بوابة مش متحققة = بوابة مش موجودة.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.gate-selftest/**'
+      - 'tools/gates.py'
+      - 'tools/gate/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gate-selftest-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: selftest — الأرقام والأسماء
+        run: python3 tools/gate_selftest_report.py .
+      - name: الأرتيفاكت (اللوج الكامل)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-selftest
+          path: gate_selftest.log
+          if-no-files-found: warn
