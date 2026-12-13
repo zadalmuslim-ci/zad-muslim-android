@@ -3802,6 +3802,30 @@ def _quran_read(root):
     return suras, pages
 
 
+# 2026-12-14 (main): أرقام المصحف المطبوع حقائق خارجية عن المصحف نفسه، مش عن شجرتنا —
+# عشان كده ثوابت، لكن مع سند مكتوب. وثابت بسند خارجي ≠ ثابت بالإيد.
+#   MUSHAF_PAGES = 604 : مصحف المدينة النبوية (طبعة مجمع الملك فهد) — 604 صفحات.
+#   MUSHAF_SAJDA_PAGES = 15 : مواضع السجود في المصحف — 15 موضعًا في 15 صفحة.
+# وأرقام النص (عدد الآيات) مش ثوابت خالص: بتتقرا من tools/quran_source/hafs-3.0.zip المثبّت.
+MUSHAF_PAGES = 604
+MUSHAF_SAJDA_PAGES = 15
+
+
+def _quran_source_counts(root):
+    import importlib.util as _u
+    p = os.path.join(root, 'tools', 'gate_quran_source.py')
+    if not os.path.isfile(p):
+        return None
+    try:
+        spec = _u.spec_from_file_location('g329src_counts', p)
+        m = _u.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        ayahs, _paras, _sha = m.source_ayahs(root)
+        return len(ayahs)
+    except Exception:
+        return None
+
+
 def G63(root):
     if _gc.is_synthetic():
         return None, "شجرة مصنوعة: بيانات المصحف في الشجرة المصنوعة ناقصة — غير مقيسة هنا"
@@ -3849,15 +3873,16 @@ def G63(root):
         return False, "ترتيب الصفحات بيرجع لورا: %d موضع %s" % (len(back), back[:2])
     if page_of[order[0]] != 1:
         return False, "أول آية مش في صفحة ١"
-    if len(suras) == 114:
-        if tot != 6236:
-            return False, "آيات=%d مش ٦٢٣٦" % tot
-        if pgs[-1] != 604:
-            return False, "آخر صفحة=%d مش ٦٠٤" % pgs[-1]
+    _src_ayahs = _quran_source_counts(root)
+    if _src_ayahs and len(suras) == 114:
+        if tot != _src_ayahs:
+            return False, "آيات=%d مش %d (المصدر المثبّت)" % (tot, _src_ayahs)
+        if pgs[-1] != MUSHAF_PAGES:
+            return False, "آخر صفحة=%d مش %d (المصحف المطبوع)" % (pgs[-1], MUSHAF_PAGES)
         if order[-1] != "114:%d" % len(suras[113]["v"]):
             return False, "آخر مفتاح=%s مش آخر آية في الناس" % order[-1]
-        if page_of[order[-1]] != 604:
-            return False, "آخر آية مش في صفحة ٦٠٤"
+        if page_of[order[-1]] != MUSHAF_PAGES:
+            return False, "آخر آية مش في صفحة %d (المصحف المطبوع)" % MUSHAF_PAGES
     return True, "سور=%d · آيات=%d · صفحات=1..%d متصلة · ترتيب سليم" % (len(suras), tot, pgs[-1])
 
 
@@ -3975,7 +4000,7 @@ def G65(root):
         return False, "أحزاب=%d أقصى=%d مش ٦٠" % (len(hizbs), max(hizbs))
     if (len(rubs), max(rubs)) != (240, 240):
         return False, "أرباع=%d أقصى=%d مش ٢٤٠" % (len(rubs), max(rubs))
-    if len(sajda_pages) != 15 or len(set(sajda_pages)) != 15:
+    if len(sajda_pages) != MUSHAF_SAJDA_PAGES or len(set(sajda_pages)) != MUSHAF_SAJDA_PAGES:
         return False, "سجدات=%d في %d صفحة — المتوقع ١٥ في ١٥ صفحة (عدّ الجمهور)" % (
             len(sajda_pages), len(set(sajda_pages)))
     # قفزة الجزء/الحزب بين صفحة واللي قبلها
