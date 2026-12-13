@@ -1268,7 +1268,6 @@ be9be5175d05e11fd7fdb7d9cf56bce7cdf4fd8643b2913202e95819f86b764b  ./app/src/main
 d1c19af57da7dce112f8b95c9b1aecd50ea8b4c6582c71912a2a1ed1789fa1ac  ./app/src/main/java/com/zadmuslim/app2/ZadButton.kt
 b021823feaf98339c338f904d88cda0099e21b70a4109cf32dc3717bb4d564ee  ./app/src/main/java/com/zadmuslim/app2/ZadChrome.kt
 9d36088be0adfa2c95b13c0604d1861b1eaec4d1c08755a91c104bebf882ea72  ./app/src/main/java/com/zadmuslim/app2/ZadDesign.kt
-05e7da3fcf4c3683489b5ecbd4fbed82e8e205861f2d12bc9e6524f89e48cc7c  ./app/src/main/java/com/zadmuslim/app2/ZadGlass.kt
 2c83c0478f70623a74c1880b0ea3676bca93f9965dff62a78e9c66284861fe7e  ./app/src/main/java/com/zadmuslim/app2/ZadHaptic.kt
 9f461b750dc1b5d8909acd676f57d849509eb4bedf244c9cb5e15f97cf65475c  ./app/src/main/java/com/zadmuslim/app2/ZadIconV2.kt
 9b3423521e9bdc0ce054a818f28cddef4895c136de5d4c693ab7767ae129ab63  ./app/src/main/java/com/zadmuslim/app2/ZadIdentity.kt
@@ -2069,7 +2068,7 @@ f5473912448476772ea2ed9929dfb381f31cd2d70979e1b9fb757809e823a896  ./core/src/mai
 9cea3d0917c8e8fcce9c0d8df5a16c44f2cd8c710ae5a3298ca9993fe9ecb577  ./core/src/main/kotlin/zadcore/LibSearch.kt
 192717de9d7476335dd23b581d51431fbd6f09e2322c5323a6981dbd51e7157e  ./core/src/main/kotlin/zadcore/MushafTone.kt
 04382e8d3499906ad6a394fb6f75fc47df01169063473762daf5320397e52bad  ./core/src/main/kotlin/zadcore/NarratorCard.kt
-726a0ab1bb272cb3fcc752581a88c3906b208b8dbea278d09e1afc76d03b873a  ./core/src/main/kotlin/zadcore/NarratorIndex.kt
+6147a785ca026db18992c76db4652cce6a7f0d45d408c2784496c2f754f05533  ./core/src/main/kotlin/zadcore/NarratorIndex.kt
 6b1153fa87abc56cadc79d509d95f984075f1638e06ae017e9228be3b3091119  ./core/src/main/kotlin/zadcore/NarratorKey.kt
 6d91d2c9f3e326049146f19d6e3291fa6ddad4fc7d28dd38219d8e21533952e8  ./core/src/main/kotlin/zadcore/NumberIndex.kt
 ffa597bc71a137a7ba7bda6c10ced87e2646469b998c70b70fa478adbacc7f66  ./core/src/main/kotlin/zadcore/PracticalTools.kt
@@ -2353,7 +2352,7 @@ f23602118039f1760d16165b561afdfc6109dea2fdba90a7ccc61a8e6db216fa  ./tools/G85_EX
 22fc8fb704a5e1b3651b76bcfe909be531a0e31bffeae5edfaaed861231d2cb3  ./tools/HIDDEN.tsv
 be0d25720c68e17c81a6010b642ffc15311aa4b9b5369093bff7ba1258fd09b4  ./tools/ICON_PNG_BASELINE.txt
 480ffeee7a50b27a7e7613f7703e090753f105b652ccc354b7ce4aa502b95c6d  ./tools/IDX_PARTS_BASELINE.tsv
-d881a58c79660afe80275fe6bb4dc6850579e1eb3151cc87f38b2becfdabde9b  ./tools/INTEGRATION_BASELINE.tsv
+e8824332616c062116133cf422832fed394550dbc32b0b094e1742fef251f76a  ./tools/INTEGRATION_BASELINE.tsv
 cdcccef63dbe31055db4a444b70143558cdc6f21e0c12be3588a9b747fd1643c  ./tools/INTEGRATION_MAP.tsv
 5e14bf46aacd86f8bea9e2f14489176baf4cd5f556fcef8ebbe2ea3db895d377  ./tools/INTERACTION.txt
 4f135746ce4065b44783cdb910325828557be201502e05f75050d463d040e837  ./tools/JALALAYN_DISPLAY_NO_BRACKETS.tsv
@@ -2615,6 +2614,7 @@ c567775eba37ce840ae2d2388145347b462b9964da1cffb321f48166fd56d5c0  ./tools/gate_b
 7a9d8d9cfbc6c2af99746a8d6c3043dd210410b2c528709e0240173918e8a957  ./tools/gate_benchmark_module.py
 008b71ffe8fb893520b6a3299e2afca6f88c4aa967f3b91ab29f2eb0a96f1977  ./tools/gate_book_has_file.py
 0b5975f2c2177698feb9241df0a35c0359982ca1851a732c57b0c30378b0852b  ./tools/gate_calibrate.py
+885c6dcabde5fa18b11f6bf0db82135d4cc824c1732358acdf4472739e11a5cd  ./tools/gate_canary_ledger.py
 4c6cdba2f666b381563af09985ee0f4f2403756a3d7b81e262677870e6e12a74  ./tools/gate_cancelled.py
 ab6079a7bafa6690991bdbcc0cb61a4004a3a515ff90e9f3b2c4f86a4c2f698e  ./tools/gate_ci_exit.py
 bba49e5462fc5b645cbdcc0a5d3bdf4922f27e4e64d10fdd8266157d38373ff1  ./tools/gate_cities.py
@@ -2687,7 +2687,7 @@ ec180f07dffe972d06de74bdb63c64bfd3dad38de51160a157331ed208bcf805  ./tools/gate_t
 c4459a33c1aeb9b8f46f044f10e137aaf61efbdfcb555c8d00b5291a70f1d89c  ./tools/gate_ud_reach.py
 301cf38b7ab55aeec402e67796043aafed6b07db5403c9e1ec7c126a4342acd6  ./tools/gate_visible_books.py
 a005bcd92848f4955e9b8b89e6bc9fef3703d966db1ed7231a6fda4e9521b496  ./tools/gate_work_paths.py
-f2aa3d65f50b2c5747fe3fa0d30a6c2661c0bb3918c5147814f0dc7543b32cdf  ./tools/gates.py
+c8ca3764d98c24e589b0876b4f47ea7042f5a4295552dc1c77a33f3f190fe967  ./tools/gates.py
 b022bc25505a8dee890e0fcf64d5a17fbd23796bee23f17fc7133465bc65710a  ./tools/gen_app_icons.py
 3c641aa396744a28907f04e3ab0e471264f66d79a510e291fb9e88e489951120  ./tools/gen_catalogue.py
 19dcb43447c69b263bd1a251d3f79a6d9866e18ca73ae35d4cd6efb103c631a8  ./tools/gen_content_backlog.py

@@ -209,16 +209,6 @@ class NarratorIndex(
             }
         }
 
-        @JvmStatic fun main(args: Array<String>) {
-            val dir = File(args[0])
-            val out = File(args[1])
-            val bytes = NarratorIndex.build(bookLabels(dir), entries(dir))
-            out.writeBytes(bytes)
-            val idx = NarratorIndex.read(bytes)
-            println("NARRATOR_INDEX file=" + out.name + " bytes=" + bytes.size +
-                " keys=" + idx.keyCount + " entries=" + idx.entryCount)
-        }
-
         private class Reader(val b: ByteArray) {
             var i = 0
             fun ascii(n: Int): String { val s = String(b, i, n, Charsets.US_ASCII); i += n; return s }

@@ -556,6 +556,12 @@ def G23(root):
     for p in kt_files(root):
         if "fun main(" in rd(p):
             rel = os.path.relpath(p, root).replace("\\", "/")
+            # 2026-12-13: `fun main` في `src/test` أو `src/androidTest` **مش بيتشحن** — الجار بياخد
+            # مخرج `src/main` بس. البوابة كانت بتعدّه فبتطلب `exclude` على هارنسات التست في `core`
+            # (P4Check · P5Check · P7Check) — وده إقصاء مستحيل: مفيش حاجة تتشال أصلًا. القياس بقى
+            # على المصدر المشحون وحده، والكاناري (zzcore/src/main/kotlin/C.kt) لسه بيقيس الحالة الحقيقية.
+            if "/src/main/" not in "/" + rel:
+                continue
             mod = rel.split("/", 1)[0] if "/" in rel else "."
             mains.setdefault(mod, []).append(os.path.basename(p))
     if not mains:
