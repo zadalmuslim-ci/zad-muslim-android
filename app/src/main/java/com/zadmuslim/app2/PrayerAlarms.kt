@@ -258,22 +258,26 @@ object PrayerAlarms {
 
     fun exactAllowed(context: Context): Boolean = AlarmScheduler.canExactNow(context)
 
+    /**
+     * النص العربي لحالة التنبيه — **المكان الوحيد اللي بيكتبها**. الرمز [NotifyState] هو العقد،
+     * والنص عرض. التستات بتقيس الرمز، فتغيير الكلام هنا مش بيكسر تست.
+     */
+    fun notifyStateText(state: NotifyState, blocked: String? = null): String = when (state) {
+        NotifyState.OK -> "الإشعارات شغالة"
+        NotifyState.PERMISSION_DENIED -> "الإشعارات ممنوعة — إشعار الأذان مش هيظهر"
+        NotifyState.CHANNEL_BLOCKED ->
+            "قناة أذان " + (LABEL[blocked] ?: blocked.orEmpty()) + " مقفولة من إعدادات النظام — التنبيه مش هيظهر"
+    }
+
     /** سطر حالة واحد يُعرض للمستخدم: العدد، والدقة، والإشعارات. لا يقول «شغّال» وهو مش شغّال. */
     fun status(context: Context, scheduled: Int = -1): String {
         val s = PrayerSettings.load(context)
         val open = PRAYERS.count { s.isOn(it) }
         val exact = if (exactAllowed(context)) "دقيق" else "غير دقيق (إذن المنبّه الدقيق مقفول)"
-        val blocked = if (canNotify(context)) blockedPrayer(context, s) else null
-        val notif = when {
-            // 2026-12-13: كلمة واحدة للحالة الواحدة. الشاشات (MainActivity:827، MuezzinScreen:362) بتقول
-            // «الإشعارات ممنوعة»، والسطر ده كان بيقول «مقفولة» — فالتست اللي بيقيس الحالة وقع على الفرق اللفظي،
-            // والمستخدم كان بيشوف كلمتين لحالة واحدة. اللفظ الموحّد هو اللي على الشاشة.
-            !canNotify(context) -> "الإشعارات ممنوعة — إشعار الأذان مش هيظهر"
-            blocked != null -> "قناة أذان " + (LABEL[blocked] ?: blocked) + " مقفولة من إعدادات النظام — التنبيه مش هيظهر"
-            else -> "الإشعارات شغالة"
-        }
+        val state = notifyState(context, s)
+        val blocked = if (state == NotifyState.CHANNEL_BLOCKED) blockedPrayer(context, s) else null
         val n = if (scheduled >= 0) scheduled else open
-        return "منبّهات الصلاة: $n من $open · $exact · $notif"
+        return "منبّهات الصلاة: $n من $open · $exact · " + notifyStateText(state, blocked)
     }
 
     private fun channelId(p: String, voice: String) = "adhan_${p}_$voice"

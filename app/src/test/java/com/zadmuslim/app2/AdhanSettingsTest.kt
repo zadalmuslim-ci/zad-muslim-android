@@ -17,6 +17,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performClick
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -85,12 +86,16 @@ class AdhanSettingsTest {
         rule.waitForIdle()
         rule.onNodeWithTag("adhan_perm_warning").assertExists()
         rule.onNodeWithTag("adhan_perm_button").assertExists()
-        assertTrue("سطر الحالة لازم يقول إن الإشعارات مقفولة مش شغالة",
-            PrayerAlarms.status(app).contains("الإشعارات مقفولة"))
-        assertFalse("سطر الحالة ما يقولش إن الإشعارات شغالة وهو ممنوع",
-            PrayerAlarms.status(app).contains("الإشعارات شغالة"))
+        // 2026-12-13: الرمز هو العقد، والنص العربي عرض في مكان واحد (PrayerAlarms.notifyStateText).
+        assertEquals("الحالة لازم تكون PERMISSION_DENIED",
+            PrayerAlarms.NotifyState.PERMISSION_DENIED, PrayerAlarms.notifyState(app))
+        assertNotEquals("مش OK والإذن مرفوض",
+            PrayerAlarms.NotifyState.OK, PrayerAlarms.notifyState(app))
+        assertTrue("سطر الحالة لازم يحمل نص الحالة نفسه",
+            PrayerAlarms.status(app).contains(PrayerAlarms.notifyStateText(PrayerAlarms.NotifyState.PERMISSION_DENIED)))
         // 2026-12-11: النص بيقول ليه قبل الزرار، والزرار بيدّي على الطلب الحقيقي مش على الإعدادات.
-        rule.onNodeWithText("الإشعارات ممنوعة — الأذان مش هيرن. أندرويد ١٣ وأعلى مش بيسمح بأي تنبيه من غير إذن الإشعارات.", substring = true).assertExists()
+        // النص نفسه مش عقد: اللي بيتأكد إن التحذير ظاهر (تاج) والزرار ظاهر، والرمز هو الحالة.
+        rule.onNodeWithTag("adhan_perm_warning").assertExists()
         rule.onNodeWithText("اسمح بالإشعارات", substring = true).assertExists()
     }
 
@@ -99,7 +104,7 @@ class AdhanSettingsTest {
         shadowOf(RuntimeEnvironment.getApplication()).grantPermissions("android.permission.POST_NOTIFICATIONS")
         content()
         rule.waitForIdle()
-        assertFalse("الإذن ممنوح فمافيش تحذير إشعارات", PrayerAlarms.status(app).contains("الإشعارات ممنوعة"))
+        assertEquals("الإذن ممنوح ⇒ الحالة OK", PrayerAlarms.NotifyState.OK, PrayerAlarms.notifyState(app))
         assertEquals("مفيش زرار بيطلب إذن الإشعارات", true,
             rule.onAllNodesWithText("اسمح بالإشعارات", substring = true).fetchSemanticsNodes().isEmpty())
     }

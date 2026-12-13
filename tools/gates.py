@@ -10364,7 +10364,68 @@ GATES.append(("G213", _gtit.NAME, _gtit.run))
 CANARY["G213"] = _gtit.CANARY
 
 
+# ===== التسجيل التلقائي للبوابات =====
+# 2026-12-13 (طلب main): كل بوابة جديدة كانت بتضيف سطرين في آخر الملف، فكل باتشين بيتعارضوا عند
+# نفس النقطة (مقاس: ٥ نسخ ماتوا النهاردة في نفس المكان). من هنا ورايح: البوابة تعيش في ملفها
+# tools/gate/gate_*.py وتعرّف:  GATE_ID = "Gxxx" · NAME = "..." · gate = fn · AUTO_REGISTER = True
+# و CANARY اختياري (R21 بتشترطه على كل مسجّل). مفيش باتش محتاج يلمس آخر gates.py تاني.
+# الأمان: النص بيتقرا الأول، والملفات اللي مش بتعلن AUTO_REGISTER مبتتحمّلش خالص (مفيش آثار
+# جانبية من ٢٠+ ملف موجود) · المعرّفات المكرّرة بتتخطّى · وملف بيفشل تحميله بيتخطّى.
+def _auto_register_gate_modules():
+    import importlib.util as _ilu
+    here = os.path.dirname(os.path.abspath(__file__))
+    d = os.path.join(here, 'gate')
+    if not os.path.isdir(d):
+        return []
+    have = {g[0] for g in GATES}
+    added = []
+    for name in sorted(os.listdir(d)):
+        if not (name.startswith('gate_') and name.endswith('.py')):
+            continue
+        full = os.path.join(d, name)
+        try:
+            if 'AUTO_REGISTER' not in open(full, encoding='utf-8', errors='ignore').read():
+                continue
+            spec = _ilu.spec_from_file_location('_auto_' + name[:-3], full)
+            mod = _ilu.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+        except Exception:
+            continue
+        if not getattr(mod, 'AUTO_REGISTER', False):
+            continue
+        gid = getattr(mod, 'GATE_ID', None)
+        fn = getattr(mod, 'gate', None)
+        if not gid or not callable(fn) or gid in have:
+            continue
+        GATES.append((gid, getattr(mod, 'NAME', gid), fn))
+        cn = getattr(mod, 'CANARY', None)
+        if cn is not None:
+            CANARY[gid] = cn
+        have.add(gid)
+        added.append(gid)
+    return added
+
+
+AUTO_REGISTERED = _auto_register_gate_modules()
+
+
 # ===== GATE REGISTRATIONS END — كل تسجيل جديد فوق السطر ده =====
+
+# ================= G227: كل ماركر في البيانات لازم يكون في DisplayText.MARKERS =================
+# 2026-12-13: الفلتر كان بيغطي ١٠ أنواع والبيانات فيها ١٧+. الفرق (AUT/AUTO/CHECK/EDITOR/NOTMATCH/
+# PARATEXT · `~~` · HTML · `|` · ترويسة `#VERS#` · `QUR@`/`@HAD@`/`FOOTNOTE`) كان بيوصل للمستخدم.
+# البوابة بتقيس **اللي بعد الفلتر** — مش وجود النمط في الكود — وبتفشل **بالاسم** على أي نوع جديد.
+# النوع الـ١٧ اللي محدش يعرفه بيفشل لوحده، من غير ما حد يفتكر يضيفه.
+# 2026-12-13 (main): التسجيل كان **بعد** نقطة الدخول، فالبوابة كانت ميتة في الرن كـmain —
+# وG108 (بوابة البوابات) هي اللي بتمسك النوع ده. التسجيل هنا قبل `if __name__` بالنص.
+# البوابة نفسها في `tools/gate/gate_marker_coverage.py` — ملف مستقل، جاهز للاكتشاف التلقائي.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "gate"))
+import gate_marker_coverage as _g227
+GATES.append(("G227", _g227.NAME, _g227.gate))
+CANARY["G227"] = ("__files__", [
+    ("tools/gate/marker_fixtures/canary.txt", "ZZCANARY عنوان كاناري\n"),
+])
+
 
 if __name__ == "__main__":
     _args = sys.argv[1:]

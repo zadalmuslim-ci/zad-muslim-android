@@ -20,8 +20,27 @@ object DisplayText {
     // 2026-12-13: وسم السطر — #/|/@ في **أول السطر** بس (وسط النص ممكن يكون محتوى).
     // مقيس: ١٩١ من ٥١١ ملف مشحون أول متنهم وسم، والقارئ كان بيعرضه للمستخدم.
     private val LINE_MARK = Regex("(?m)^[ \\t]*[#|@][#|@ \\t]*")
-    private val META_BLOCK = Regex("(?m)^#META#[^\\n]*\\n?")
-    private val MARKERS = listOf(META_BLOCK, MS, PAGE, BIO, BARE, OPENITI, ENDNOTES, NO_PAGE, EMPTY_TAG, LINE_MARK)
+    private val META_BLOCK = Regex("(?m)^[ \\t]*#?META#[^\\n]*\\n?")
+    // 2026-12-13 (G212): الماركرات كانت بتوصل للمستخدم. الرقم مقيس **بعد الفلتر**، مش بوجود
+    // النمط في الكود — والفرق بين الاتنين هو اللي خلّى ٦ أنواع تفوت.
+    // ملاحظة تنفيذ: `\b` مش بيتعامل مع الحروف العربية في JVM (بيعتمد على `\w` اللي ASCII)،
+    // فبنستخدم lookaround على نطاق العربية. وترتيب `AUTO|AUT` مقصود: `AUT|AUTO` بيسيب `O` في
+    // «AUTO مقدمة» ⇒ `' O مقدمة'`. الاتنين اتكشفوا **بالاختبار** مش بالمراجعة.
+    private val TITLE_MARK = Regex("(?<![\\u0621-\\u064A])(?:AUTO|AUT|CHECK|EDITOR|NOTMATCH|PARATEXT)(?![\\u0621-\\u064A])")
+    private val TILDE = Regex("~~")
+    private val HTML_TAG = Regex("<[a-zA-Z/][^>]{0,40}>")
+    // `|` في OpenITI علامة كسر سطر: عيّنة ٢٠/٢٠ كسر سطر، مفيش جدول واحد.
+    private val PIPE_MARK = Regex("\\|")
+    // `[ص: 12]` **عنوان قسم** = رقم صفحة الطبعة. أمّا جوّه المتن `[ص: 35]` = سورة ص آية ٣٥
+    // (عيّنة ٢٠/٢٠ في المتن آية، ٤/٢٠ في العنوان رقم صفحة) ⇒ التنظيف على العنوان الكامل بس.
+    private val PAGE_REF = Regex("^\\s*\\[\\s*ص\\s*:\\s*\\d+\\s*\\]\\s*$")
+    // ترويسة OpenITI الوصفية: `00#VERS#CLENGTH##: 1257663 00#VERS#URI###: ...` — بيانات بناء
+    // مش نص المؤلف. حقل واحد في المرة، بحدود الحقل اللي بعده، عشان مياكلش نص ورا الترويسة.
+    private val VERS_BLOCK = Regex("\\d{0,2}#VERS#[A-Z]+#*:.*?(?=\\s\\d{2}#VERS#|\\n|$)")
+    // ماركرات التحويل داخل المتن: `QUR@016` (آية) · `@HAD@` (حديث) · `FOOTNOTE`.
+    private val INLINE_MARK = Regex("@?QUR@\\d*|@HAD@|FOOTNOTE")
+    private val MARKERS = listOf(META_BLOCK, MS, PAGE, BIO, BARE, OPENITI, ENDNOTES, NO_PAGE, EMPTY_TAG,
+        TITLE_MARK, TILDE, HTML_TAG, PIPE_MARK, PAGE_REF, VERS_BLOCK, INLINE_MARK, LINE_MARK)
 
     /**
      * محارف غير مرئية: رابط صفري (ZWJ) جوّه الكلمة زي «ضعيف‍الحديث» بيخلّي الكلمة تتقري غلط في بعض

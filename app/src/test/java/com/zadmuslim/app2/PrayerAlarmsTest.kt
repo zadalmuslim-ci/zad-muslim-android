@@ -137,6 +137,33 @@ class PrayerAlarmsTest {
         assertArmedInTheMinuteAfter(after, midnightOf(now), makkah, "makkah")
     }
 
+    /**
+     * 2026-12-13 (طلب main): الفجر أخطر صلاة، والحساب لازم يتقاس على أكتر من مدينة — مش القاهرة ومكة بس.
+     * القاهرة · الإسكندرية · أسوان (خطوط عرض مصر) + إستنبول وبرلين (خط عرض أعلى، الشفق مش بيغيب زي مصر).
+     * الشرط واحد لكل مدينة: صفر بدري، وأقصى تأخير دقيقة. والصلاة اللي الحساب بيرجعها null بتتقال بالاسم
+     * (مش بتتخطى) — «مش قادر أحسب» غير «حسبت وطلعت صح».
+     */
+    @Test fun everyCityNeverFiresEarly() {
+        val now = at(2026, 12, 5, 0, 30)
+        val cities = listOf(
+            "cairo" to (30.0444 to 31.2357),
+            "alexandria" to (31.2001 to 29.9187),
+            "aswan" to (24.0889 to 32.8998),
+            "istanbul" to (41.0082 to 28.9784),
+            "berlin" to (52.5200 to 13.4050),
+        )
+        for ((label, latlng) in cities) {
+            val s = PrayerSettings.DEFAULT.withCity(latlng.first, latlng.second)
+            PrayerSettings.save(ctx, s)
+            am().scheduledAlarms.clear()
+            val n = PrayerAlarms.armAll(ctx, now)
+            val armed = alarms().map { it.triggerAtTime }
+            println("CITY_ARM $label lat=${latlng.first} n=$n armed=$armed")
+            assertTrue("$label: عدد المنبّهات $n مش ٥", n in 4..5)
+            assertArmedInTheMinuteAfter(armed, midnightOf(now), s, label)
+        }
+    }
+
     /** ٤) قفل صلاة ⇒ أربعة منبّهات بس، ومنبّه الصلاة المقفولة مش مجدول. */
     @Test fun disablingOnePrayerLeavesFour() {
         val now = at(2026, 12, 5, 0, 30)
@@ -159,10 +186,10 @@ class PrayerAlarmsTest {
         PrayerAlarms.notifyPrayer(ctx, "fajr", PrayerSettings.DEFAULT_VOICE)
         val st = PrayerAlarms.status(ctx, 5)
         println("STATUS_DENIED=" + st)
-        // 2026-12-13 (قرار main): النص الفعلي في `status()` بيقول **«مقفولة»**، ومش «ممنوعة».
-        // «ممنوعة» موجودة في نص واجهة تاني (`MainActivity.kt:827`) — والتست الشاذ واحد مش الاتنين،
-        // و`AdhanSettingsTest:88` بيتأكد من «مقفولة» ومتسق مع `status()`. فالكلمة بتتغيّر هنا.
-        assertTrue("الحالة لازم تقول إن الإشعارات مقفولة: " + st, st.contains("مقفولة"))
+        // 2026-12-13 (العلاج الجذري): التست بيقيس **الرمز** مش الكلمة. الكلمة اتقلبت مرتين في يوم واحد
+        // (6cf588f «ممنوعة» ← 85b96e8 رجّع التست لـ«مقفولة») وكسرت تست سليم؛ الرمز ما بيتقلبش بالغلط.
+        assertEquals("الحالة لازم تكون PERMISSION_DENIED: " + st,
+            PrayerAlarms.NotifyState.PERMISSION_DENIED, PrayerAlarms.notifyState(ctx))
         assertNull("مفيش تنبيه بلا إذن", shadowOf(ctx.getSystemService(NotificationManager::class.java)).getNotification(PrayerAlarms.reqOf("fajr")))
     }
 
