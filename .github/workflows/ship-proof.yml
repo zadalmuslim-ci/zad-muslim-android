@@ -151,6 +151,9 @@ jobs:
           done
           adb install -r -t dl/zad-ship.apk || { adb kill-server; adb start-server; adb wait-for-device; adb install -r -t dl/zad-ship.apk; }
           echo "── الحجم على الجهاز بعد التثبيت ──"
+          adb root >/dev/null 2>&1 || true
+          sleep 3
+          adb wait-for-device || true
           CODE=$(adb shell dumpsys package "$APP_ID" | grep -m1 codePath | cut -d= -f2 | tr -d '\r')
           DATA=$(adb shell dumpsys package "$APP_ID" | grep -m1 dataDir | cut -d= -f2 | tr -d '\r')
           echo "CODE_PATH=$CODE"; echo "DATA_DIR=$DATA"
@@ -205,7 +208,9 @@ jobs:
           ls -l *.png 2>/dev/null || true
           TAG="shots-${GITHUB_RUN_ID}"
           ARGS=()
-          for f in *.png *.txt; do [ -f "$f" ] && ARGS+=("$f"); done
+          # 2026-12-13 (من رن 49084208076): gh رفض crash.txt بـHTTP 400 Bad Content-Length لأنه فاضي.
+          # الشرط بقى -s (غير فاضي) مش -f (موجود).
+          for f in *.png *.txt; do [ -s "$f" ] && ARGS+=("$f"); done
           echo "UPLOAD_FILES=${#ARGS[@]}"
           if [ "${#ARGS[@]}" -gt 0 ]; then
             gh release create "$TAG" "${ARGS[@]}" \
