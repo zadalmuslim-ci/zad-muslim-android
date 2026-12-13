@@ -22,6 +22,7 @@ import sys
 import tempfile
 
 CLAIMS = 'tools/gate/gate_id_claims.tsv'
+BLOCKS = 'tools/gate/gate_id_blocks.tsv'
 GATES = 'tools/gates.py'
 GATE_DIR = 'tools/gate'
 
@@ -47,6 +48,22 @@ def registered_ids(root):
             out.setdefault(gid, []).append(rel)
     return out
 
+
+
+def blocks(root):
+    """{owner: (first, last)} — the range an owner may take a number from."""
+    p = os.path.join(root, BLOCKS)
+    if not os.path.isfile(p):
+        return None
+    out = {}
+    for line in open(p, encoding='utf-8'):
+        line = line.strip()
+        if not line or line.startswith('#'):
+            continue
+        parts = line.split('\t')
+        if len(parts) == 3 and parts[1].isdigit() and parts[2].isdigit():
+            out[parts[0]] = (int(parts[1]), int(parts[2]))
+    return out
 
 def claims(root):
     """[(id, owner, purpose, date, lineno)] from the register."""
@@ -85,6 +102,16 @@ def check(root):
             if len(seen) > 1:
                 problems.append('CLAIM_DUPLICATE %s claimed %d times: %s'
                                 % (gid, len(owners), ' | '.join('%s/%s' % (o, p) for o, p, _ in owners)))
+    bl = blocks(root)
+    if bl is not None:
+        for gid, owners in sorted(by_id.items()):
+            num = int(gid[1:])
+            for owner, purpose, line in owners:
+                if owner in bl:
+                    lo, hi = bl[owner]
+                    if not (lo <= num <= hi):
+                        problems.append('OUT_OF_BLOCK %s owner=%s block=G%d-G%d (line %d)'
+                                        % (gid, owner, lo, hi, line))
     for gid in sorted(reg):
         if gid not in by_id:
             problems.append('UNCLAIMED %s registered in %s' % (gid, ','.join(reg[gid])))
