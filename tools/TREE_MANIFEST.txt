@@ -18,7 +18,7 @@ e5ef5b736cf3d27b07964b6a0bb16c7696493d501ab90c73d7e847a461283946  ./.github/work
 d84a20d4c07d97792b9221519a71ba31c6a7f979fd737e68f0efa64b9df63246  ./.github/workflows/emulator.yml
 d2ee731f19be9e2d849d83653ce6064e9eeea6511dd5ea64b214abc93c440422  ./.github/workflows/fast-apk.yml
 9ba815b082829e90ac32ed99031bd12b5e4b8307e35b3c585e660dcafa11ff21  ./.github/workflows/gate-selftest.yml
-85e69fb137303c1128b881a56a9489ff7280633877f43a0c55556d7e8316adf1  ./.github/workflows/gates.yml
+7f1aef8b7c91c3742a984eb79cff4e7f2e540dc8aa8227c1b9ca5f67abc56be6  ./.github/workflows/gates.yml
 cd61cf53d7228f64e59a0b3e370638530b90b9d8c414bdb508b55a19fb5a130c  ./.github/workflows/measures.yml
 ba59c45e74cc04f924dbed0eab2142242b76db2851d271969a7694d9361a5c5b  ./.github/workflows/motion.yml
 bd9b540b499f468cd58d5fd6b5145142aded33315864ef2c0f5de1883247c0a1  ./.github/workflows/mushaf-pack.yml
@@ -3038,6 +3038,7 @@ e8fbcc0d32ffb9f3a8b0bd4b9117d550e7820e88df6fe137e86c21f295e9bd9a  ./tools/facts.
 bbd063bd44a37d8c018a4f00f11b2900c2719bf1e1bc577bec4717c28853032d  ./tools/feature_gates.py
 588b83ab8fb40c641ba2258b2166ff6e5014e47c0e7febb4bebcf731795f2a9a  ./tools/feature_probes.tsv
 59a8f77989233c0308444f0b66bdd8c0d39f6223e33a7d139939ea45d71d75e4  ./tools/feature_registry.tsv
+8b3e74464d364ef751e052e225f28a2fc7cf7a9bf41749ca1f08303387c8f41b  ./tools/fetch_sources.py
 7d704203e7d9d848d36cd8c46b5319a752195b03aa1fe9e2022e891037baec52  ./tools/fingerprints.py
 22e8213ce6cedb414c395cfce4b5973d97bcb9476da4428765493f9382ff1d06  ./tools/fiqh_books.py
 240290daa985acc271fd2911a2d2082c94cbaf7c97a158895d2f6030c187a32a  ./tools/fire_drill.py
