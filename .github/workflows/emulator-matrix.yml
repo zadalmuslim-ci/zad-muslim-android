@@ -294,8 +294,30 @@ jobs:
           # أول تشغيل بيفتح شاشة استيراد حزمة المحتوى (MainActivity:309 → CorpusImport.needed)،
           # ومفيش أي تنقّل قبلها. بنضغط «بعدين» (testTag=import_skip) عشان التطبيق يفتح على واجهته،
           # وبعدها بنعمل dump ابتدائي — الحلقة القديمة كانت بتضغط قبل أول dump أصلاً.
-          adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-          adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
+          # 2026-12-13 (عيب مقيس في رن 49052677282 · API 34): المشي الخماسي طلع
+          # «الرئيسية NOT_FOUND» و«المصحف NOT_FOUND» والثلاثة الباقيين FOUND. السبب مش التطبيق:
+          # بعد «بعدين» كان فيه `sleep 3` ثابتة والقائمة السفلية لسه ما اترسمتش، فالدورة ١ و٢
+          # شافوا شجرة فاضية، والدورة ٣ (+١٠ ثواني) لقتها. الانتظار الثابت مش قياس — بنسأل.
+          dump_ui() {
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+            adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
+          }
+          # بيرجع 0 أول ما أي ليبل من ليبلات الشريط السفلي يظهر، وبعد ٣٠ محاولة بيرجع 1.
+          wait_dock() {
+            for i in $(seq 1 30); do
+              dump_ui
+              for w in "الرئيسية" "المصحف" "الأذكار" "المكتبة" "الإعدادات"; do
+                if [ -n "$(python3 tap.py "$w" 2>/dev/null)" ]; then
+                  echo "DOCK_READY_AFTER=${i}s"
+                  return 0
+                fi
+              done
+              sleep 1
+            done
+            echo "DOCK_NOT_READY_AFTER=30s"
+            return 1
+          }
+          dump_ui
           SKIP_XY="$(python3 tap.py "بعدين" 2>/dev/null)"
           if [ -n "$SKIP_XY" ]; then
             echo "TAP_SKIP_IMPORT=[$SKIP_XY]"
@@ -304,18 +326,25 @@ jobs:
           else
             echo "TAP_SKIP_IMPORT=NOT_FOUND"
           fi
+          wait_dock || true
           : > nav.tsv
           for want in "الرئيسية" "المصحف" "الأذكار" "المكتبة" "الإعدادات"; do
-            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-            adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
-            xy="$(python3 tap.py "$want" 2>/dev/null)"
+            # ٥ محاولات × ١ ثانية لكل ليبل بدل قراءة واحدة: الشاشة اللي لسه بترسم بتتقرا فاضية.
+            xy=""
+            tries=0
+            while [ -z "$xy" ] && [ "$tries" -lt 5 ]; do
+              dump_ui
+              xy="$(python3 tap.py "$want" 2>/dev/null)"
+              tries=$((tries + 1))
+              [ -z "$xy" ] && sleep 1
+            done
             if [ -n "$xy" ]; then
               adb shell input tap $xy
               sleep 3
               alive="$(adb shell pidof "$APP_ID" | tr -d '\r')"
-              printf '%s\tFOUND\t%s\n' "$want" "${alive:-DIED}" >> nav.tsv
+              printf '%s\tFOUND\t%s\ttries=%s\n' "$want" "${alive:-DIED}" "$tries" >> nav.tsv
             else
-              printf '%s\tNOT_FOUND\t-\n' "$want" >> nav.tsv
+              printf '%s\tNOT_FOUND\t-\ttries=%s\n' "$want" "$tries" >> nav.tsv
             fi
           done
           cat nav.tsv
