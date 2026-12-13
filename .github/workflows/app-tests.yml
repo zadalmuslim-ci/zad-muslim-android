@@ -379,6 +379,10 @@ jobs:
             echo "::error::الشِرد ${{ matrix.shard }} طلّع صفر XML — صفر قياس مش صفر فشل."
             exit 1
           fi
+          # 2026-12-13: شِردة فيها فشل لازم تفشل. قبل كده كانت تطبع SHARD_FAIL=11 وتخرج 0،
+          # فالـjob يبقى أخضر و«18/20 نجحت» مكانش معناها صفر فشل (رن 49109171256: شردة ١ FAIL=11 · شردة ٢ FAIL=9).
+          # القاعدة في سكربت عشان تتقاس: tools/gate/gate_shard_exit.py بيزرع الأرقام وبيتأكد من كود الخروج.
+          bash tools/shard_exit_gate.sh . || exit 1
           exit 0
 
       - name: Upload the heap dump when the shard fails (shard 1 only)
