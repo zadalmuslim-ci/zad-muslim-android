@@ -1,4 +1,4 @@
-ALERTS outbox at=2026-12-12T23:46:53+00:00 open=29
+ALERTS outbox at=2026-12-13T00:09:20+00:00 open=30
 ALERT|A-001|AGENT_STOPPED|what=ROLLBACK_NO_EVIDENCE · D-01|where=D-01|owner=agent-01M9NJRX2QCG06QQGBC8SBMKT7|deadline=2026-12-13T02:43:14+00:00|reason=بند اتقفل بكلام بلا دليل مقيس|next=المالك يقيس البند بالدليل المطلوب (ROLLBACK_NO_EVIDENCE) ويعيد verify|state=OPEN
 ALERT|A-002|AGENT_STOPPED|what=ROLLBACK_NO_EVIDENCE · D-06|where=D-06|owner=وكيل الأمان|deadline=2026-12-13T02:43:14+00:00|reason=بند اتقفل بكلام بلا دليل مقيس|next=المالك يقيس البند بالدليل المطلوب (ROLLBACK_NO_EVIDENCE) ويعيد verify|state=OPEN
 ALERT|A-003|AGENT_STOPPED|what=ROLLBACK_NO_EVIDENCE · D-15|where=D-15|owner=agent-01M9NJRX2QCG06QQGBC8SBMKT7|deadline=2026-12-13T02:43:14+00:00|reason=بند اتقفل بكلام بلا دليل مقيس|next=المالك يقيس البند بالدليل المطلوب (ROLLBACK_NO_EVIDENCE) ويعيد verify|state=OPEN
@@ -28,3 +28,4 @@ ALERT|A-026|GATE_RED|what=text_sourced inputs=0.0 INPUTS=0.0; TEXTS_LIST=-; TEXT
 ALERT|A-027|GATE_RED|what=no_empty_sections inputs=0.0 BID_CHARS=0.0; BID_EMPTY_SECTIONS=0.0; BID_PARTS=0.0; BID_SECTIONS=0.0; INPUTS=0.0; exit=0|where=delivery:no_empty_sections|owner=main|deadline=2026-12-13T02:46:53+00:00|reason=شرط تسليم فاشل: EMPTY_INPUTS|next=افتح البند المقابل في DEFECTS.tsv وقِيسه بمسبار|state=OPEN
 ALERT|A-028|GATE_RED|what=spelling_content inputs=0.0 INPUTS=0.0; SPELLING_ERRORS=0.0; SPELLING_WORDS=0.0; WHY=NO_DICT; exit=0|where=delivery:spelling_content|owner=main|deadline=2026-12-13T02:46:53+00:00|reason=شرط تسليم فاشل: EMPTY_INPUTS|next=افتح البند المقابل في DEFECTS.tsv وقِيسه بمسبار|state=OPEN
 ALERT|A-029|GATE_RED|what=no_orphans inputs=113.0 ORPHAN_FILES=1.0 ==0 NO; SCREENS_NO_ROUTE=0.0 ==0 OK|where=delivery:no_orphans|owner=main|deadline=2026-12-13T02:46:53+00:00|reason=شرط تسليم فاشل: NO|next=افتح البند المقابل في DEFECTS.tsv وقِيسه بمسبار|state=OPEN
+ALERT|A-030|GATE_RED|what=decisions_written inputs=54.0 DECISIONS_INCOMPLETE=1.0 ==0 NO|where=delivery:decisions_written|owner=main|deadline=2026-12-13T03:09:20+00:00|reason=شرط تسليم فاشل: NO|next=افتح البند المقابل في DEFECTS.tsv وقِيسه بمسبار|state=OPEN

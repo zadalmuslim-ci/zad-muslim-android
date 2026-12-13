@@ -1,10 +1,6 @@
 {
- "blocked_owners": [
-  "main",
-  "task:build",
-  "وكيل الأمان"
- ],
- "cycle": 1,
+ "blocked_owners": [],
+ "cycle": 2,
  "history": [
   {
    "at": "2026-12-12T23:43:14+00:00",
@@ -14,9 +10,18 @@
    "total": 86,
    "tree_sha": "0743b194",
    "verdict": "OK"
+  },
+  {
+   "at": "2026-12-13T00:06:28+00:00",
+   "closed": 0,
+   "cycle": 2,
+   "rate": 0.0,
+   "total": 86,
+   "tree_sha": "fbf23c85",
+   "verdict": "FAIL_STUCK_NUMBER+FAIL_NO_OUTPUT"
   }
  ],
  "last_wasted_minutes": 390,
- "no_output_streak": 1,
+ "no_output_streak": 2,
  "rate": 0.0
 }
