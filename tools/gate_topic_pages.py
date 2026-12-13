@@ -30,6 +30,8 @@ PREVIEW_AYAH_CHARS = 96
 PREVIEW_TAFSIR_CHARS = 76
 NO_SOURCE = "مفيش مصدر عندنا"
 BOOKS = ["muyassar", "mokhtasar", "jalalayn"]
+# 2026-12-13 (main): مفتاح الخريطة `bagh` هو نفسه `baghawi` في Tafsir.kt — ربط مؤكد من المالك.
+BOOK_ALIAS = {"bagh": "baghawi"}
 
 # نفس أرقام TopicPageLayout.kt — أي اختلاف بينهم عيب، والتست بيقيسها من الملف.
 MIN_CARD_DP = 148.0
@@ -175,12 +177,15 @@ def build_page(surah, smap, books, titles):
                 if (tf.get("text") or "").strip() and (tf.get("book_ar") or "").strip():
                     bk, body, span = tf.get("book_ar"), tf.get("text").strip(), tf.get("span")
                     own_used[0] += 1
+                    own_key = BOOK_ALIAS.get(tf.get("book") or "", tf.get("book") or "")
+                    linked = own_key in titles
                 else:
                     bk, body = first_source(smap["surah"], src)
                     span = "%d:%d" % (smap["surah"], src) if bk else None
                 axes.append(dict(kind="محور", title=title, title_ref="محور السورة", frm=frm, to=to,
                                  ayah=src, text=ayahs[src - 1], book=bk, span=span, tafsir=body,
-                                 own=bool((tf.get("text") or "").strip())))
+                                 own=bool((tf.get("text") or "").strip()),
+                                 own_key=own_key, linked=linked))
     for b in axes:
         add(b)
     if len(out) > MAX_BRANCHES:
@@ -279,6 +284,7 @@ def gate_topic_pages(root):
     branch_total = 0
     sourced_total = 0
     own_total = 0
+    linked_total = 0
     max_title = 0
     max_preview = 0
     longest = ""
@@ -304,6 +310,7 @@ def gate_topic_pages(root):
             for t in block.get("topics") or []:
                 shipped_titles.add((t.get("title") or "").strip())
         own_total += pg.get("own", 0)
+        linked_total += sum(1 for b in pg["branches"] if b.get("linked"))
         for b in pg["branches"]:
             branch_total += 1
             if b["text"] not in shipped:
@@ -346,8 +353,8 @@ def gate_topic_pages(root):
     if sourced_total != branch_total:
         bad.append("أفرع بمصدر %d من %d" % (sourced_total, branch_total))
 
-    head = ("صفحات=%d/%d · آيات=%d · أفرع=%d · بمصدر=%d · بمصدر_المحور=%d · أطول_عنوان=%d حرفًا «%s» · أطول_معاينة=%d · قياسات_تخطيط=%d"
-            % (pages, base.get("surahs", 0), ayah_total, branch_total, sourced_total, own_total,
+    head = ("صفحات=%d/%d · آيات=%d · أفرع=%d · بمصدر=%d · بمصدر_المحور=%d · محور_مرتبط=%d · أطول_عنوان=%d حرفًا «%s» · أطول_معاينة=%d · قياسات_تخطيط=%d"
+            % (pages, base.get("surahs", 0), ayah_total, branch_total, sourced_total, own_total, linked_total,
                max_title, longest[:24], max_preview, plan_checks))
     if bad:
         return False, head + " || " + " · ".join(bad[:6]) + (" (+%d)" % (len(bad) - 6) if len(bad) > 6 else "")

@@ -2058,13 +2058,15 @@ def selftest():
         if gid not in st0:
             why = CI_ONLY.get(gid, "مش مسجّلة في القياس")
             unmeasured_clean.append(gid)
-            print(f"{gid} غير مقيسة — {name} — مش موجودة في قياس الشجرة المصنوعة: {why}")
+            print(f"[synthetic] {gid} غير مقيسة — {name} — مش موجودة في قياس الشجرة المصنوعة: {why}")
             continue
-        print(f"{gid} {st0[gid][0]} {name} — {st0[gid][1]}")
+        # 2026-12-13 (main): كل سطر في السيلف تست لازم يقول synthetic في نفس السطر — أرقام الشجرة
+        # المصنوعة كانت بتتطبع بشكل أرقام التطبيق، وواحد قراها كقياس حقيقي (661/526/135).
+        print(f"[synthetic] {gid} {st0[gid][0]} {name} — {st0[gid][1]}")
     clean_bad = [g for g in st0 if st0[g][0] == "FAIL"]
     clean_broken = [g for g in st0 if st0[g][0] == "BROKEN"]
     clean_na = [g for g in st0 if st0[g][0] == "N/A"]
-    print(f"# نظيفة: PASS={len(st0)-len(clean_bad)-len(clean_broken)-len(clean_na)} FAIL={clean_bad}"
+    print(f"# نظيفة [synthetic — شجرة اختبار مصنوعة، مش التطبيق]: PASS={len(st0)-len(clean_bad)-len(clean_broken)-len(clean_na)} FAIL={clean_bad}"
           f" BROKEN={clean_broken} N/A={clean_na}"
           + (f" · غير_مقيسة={unmeasured_clean}" if unmeasured_clean else ""))
     missed = []; collateral = []

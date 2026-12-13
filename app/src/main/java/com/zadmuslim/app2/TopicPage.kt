@@ -229,8 +229,10 @@ object TopicPage {
             // مشحون في خرائط السور كانوا مش بيتعرضوا ولا مرة.
             // كتاب المحور لو مش مشحون في Tafsir.kt ⇒ يتعرض باسمه بلا رابط (`excerpt = true`)، مش يتخفي.
             val own = if (t.tafsirText.isNotBlank() && t.tafsirBookAr.isNotBlank()) {
-                val shipped = Tafsir.book(t.tafsirBook) != null
-                Source(if (shipped) t.tafsirBook else "map", t.tafsirBookAr, t.tafsirSpan, excerpt = !shipped) to
+                // مفتاح الخريطة `bagh` = `baghawi` في Tafsir.kt (تأكيد المالك 2026-12-13)
+                val key = if (t.tafsirBook == "bagh") "baghawi" else t.tafsirBook
+                val shipped = Tafsir.book(key) != null
+                Source(if (shipped) key else "map", t.tafsirBookAr, t.tafsirSpan, excerpt = !shipped) to
                     t.tafsirText.trim()
             } else null
             val hit = firstSource(tafsir, bookTitle, map.number, a.n)
