@@ -162,28 +162,23 @@ jobs:
             # 2026-12-13 (مقاس على run 49065616241): المحاكي **قلع في 28,719 مللي ثانية** بعد chmod 666
             # على /dev/kvm، والـAPK اتبني (app-ciTest.apk = 259,441,270 بايت) — والفشل كان في **اسم الملف**:
             # الخطوة بتدوّر على `zad-ciTest-*.apk` والبناء بيكتب `app-ciTest.apk` ⇒ APK فاضي ⇒ adb install فشل.
-            APK="$(ls out/app-ciTest.apk 2>/dev/null | head -1)"
-            [ -n "$APK" ] || APK="$(ls out/*ciTest*.apk 2>/dev/null | grep -v androidTest | head -1)"
-            TAPK="$(ls out/*androidTest*.apk 2>/dev/null | head -1)"
-            echo "APK=$APK TAPK=$TAPK"
-            [ -n "$APK" ] || { echo "::error::APK_NOT_FOUND — اللي في out:"; ls -l out; exit 1; }
-            adb install -r -t "$APK" || { adb kill-server; adb start-server; adb wait-for-device; adb install -r -t "$APK"; }
+            # 2026-12-13 (مقاس على run 49066398857): المحاكي قلع في 25,788 مللي والـAPK اتبني
+            # (app-ciTest.apk = 259,441,270 بايت) — والفشل كان إن `APK=` بيروح في `sh -c` لوحده:
+            # الـaction بينفّذ كل سطر في shell مستقل، فالمتغيّر مابيوصلش للسطر اللي بعده وطلع فاضي.
+            # الحل: مسار حرفي واحد + فحص وجود قبل التسطيب، مش متغيّر.
+            [ -s out/app-ciTest.apk ] || { echo "::error::APK_MISSING — اللي في out:"; ls -l out; exit 1; }; echo "APK=out/app-ciTest.apk bytes=$(wc -c < out/app-ciTest.apk)"; adb install -r -t out/app-ciTest.apk || { adb kill-server; adb start-server; adb wait-for-device; adb install -r -t out/app-ciTest.apk; }; [ -s out/app-ciTest-androidTest.apk ] && adb install -r -t out/app-ciTest-androidTest.apk || true
             adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS || true
-            adb install -r -t "$TAPK" || true
             adb logcat -c || true
             adb shell am force-stop "$APP_ID"
             adb shell am start -W -n "$APP_ID/.MainActivity" | tee start.txt
             sleep 15
-            PID="$(adb shell pidof "$APP_ID" | tr -d '\r')"
-            echo "PID_AFTER_15S=[$PID]"
+            PID="$(adb shell pidof "$APP_ID" | tr -d '\r')"; echo "PID_AFTER_15S=[$PID]"; [ -n "$PID" ] || { echo "::error::APP_NOT_RUNNING_AFTER_15S"; adb logcat -d -b crash | tail -40; }
             adb exec-out screencap -p > home.png || echo "::error::SCREENCAP_FAIL"
             mkdir -p shots
             mv home.png shots/00_home.png
             adb logcat -d -b crash > crash.txt 2>/dev/null || true
             # السويب الحقيقي: كل شاشة مسجّلة، صورة لكل واحدة، والحالة من الرندر نفسه.
-            adb shell am instrument -w -r -e class com.zadmuslim.app2.ZadLiveSweepTest \
-              "$APP_ID.test/androidx.test.runner.AndroidJUnitRunner" > sweep.txt 2>&1
-            echo "SWEEP_EXIT=$?"
+            adb shell am instrument -w -r -e class com.zadmuslim.app2.ZadLiveSweepTest "$APP_ID.test/androidx.test.runner.AndroidJUnitRunner" > sweep.txt 2>&1; echo "SWEEP_EXIT=$?"
             tail -20 sweep.txt
             adb pull "/sdcard/Android/data/$APP_ID/files/screens/." shots/ || echo "::warning::سحب صور الشاشات فشل"
             adb pull "/data/data/$APP_ID/files/../cache/." shots_cache/ 2>/dev/null || true
