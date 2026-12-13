@@ -1,56 +1,105 @@
 name: ai-models-probe
 
-# 2026-12-13: هل GitHub Models متاح لحسابنا من جوه الرن؟ جوب واحد بالطلب بس — مش على push.
-# لو اشتغل: موديل مجاني بلا كارت، يفتح تشكيل الكتب على التوازي مع المحلي.
+# 2026-12-13: النسخة القديمة كانت بتقيس GitHub Models (اتشال ٣٠ يوليو). دي مكتوبة من جديد لهدف تاني:
+# **benchmark للموديلات المحلية على رانر GitHub** (ubuntu-latest: ٤ أنوية · ١٦ جيجا رام · ~١٤ جيجا ديسك).
+#
+# ليه: القياس المحلي بيقف عند الرام. الرانر بيدينا رقم حقيقي بلا دفع وبلا جهاز.
+# **مش على push** — أداة قياس بتتشغّل لما نحتاجها بس.
 on:
   workflow_dispatch:
+    inputs:
+      models:
+        description: 'gemma | qwen | glm | all'
+        required: false
+        default: 'all'
 
 permissions:
   contents: read
-  models: read
 
 jobs:
-  probe:
-    timeout-minutes: 10
+  bench:
+    timeout-minutes: 45
     runs-on: ubuntu-latest
     steps:
-      - name: القائمة + نداء واحد
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/checkout@v4
+
+      - name: الموارد قبل أي حاجة (الرقم اللي بيحدد لو الموديل مش هيدخل)
         run: |
           set -uo pipefail
-          echo "== catalog"
-          code=$(curl -s -o catalog.json -w '%{http_code}' \
-            -H "Authorization: Bearer $GITHUB_TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            https://models.github.ai/catalog/models)
-          echo "CATALOG_HTTP=$code"
-          if [ "$code" = "200" ]; then
-            python3 -c "import json;d=json.load(open('catalog.json'));print('MODELS_COUNT=%d'%len(d if isinstance(d,list) else d.get('data',[])));print('FIRST=%s'%(str((d if isinstance(d,list) else d.get('data',[]))[:3])[:400]))" || head -c 400 catalog.json
-          else
-            echo "CATALOG_BODY_HEAD:"; head -c 600 catalog.json; echo
-          fi
-          echo "== chat"
-          cat > req.json <<'JSON'
-          {"model":"openai/gpt-4o-mini","messages":[{"role":"user","content":"شكّل هذه الفقرة: إنما الأعمال بالنيات"}]}
-          JSON
-          code2=$(curl -s -o resp.json -w '%{http_code}' \
-            -H "Authorization: Bearer $GITHUB_TOKEN" \
-            -H "Content-Type: application/json" \
-            -d @req.json \
-            https://models.github.ai/inference/chat/completions)
-          echo "CHAT_HTTP=$code2"
-          echo "CHAT_BODY:"
-          head -c 1500 resp.json; echo
-          if [ "$code2" = "200" ]; then
-            python3 -c "import json;d=json.load(open('resp.json'));print('REPLY=%r'%d['choices'][0]['message']['content'])"
-          fi
-      - name: الأرتيفاكت
+          echo "== cpu =="; nproc; grep -m1 'model name' /proc/cpuinfo || true
+          echo "== ram =="; free -m
+          echo "== disk =="; df -h / /mnt 2>/dev/null || df -h /
+          echo "== python =="; python3 -VV
+
+      - name: llama.cpp (بايناري جاهز b13171 — صفر كومبايل وصفر pip)
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/lcpp"
+          curl -sSL --retry 3 -o "$RUNNER_TEMP/llama.tar.gz" \
+            https://github.com/ggml-org/llama.cpp/releases/download/b13171/llama-b13171-bin-ubuntu-x64.tar.gz
+          tar xzf "$RUNNER_TEMP/llama.tar.gz" -C "$RUNNER_TEMP/lcpp"
+          SRV="$(find "$RUNNER_TEMP/lcpp" -name llama-server -type f | head -1)"
+          [ -n "$SRV" ] || { echo "::error::llama-server مش موجود في التار"; exit 1; }
+          chmod +x "$SRV"
+          echo "SRV=$SRV" >> "$GITHUB_ENV"
+          "$SRV" --version | head -3
+
+      - name: الأوزان (تحميل من HuggingFace بلا توكن — كلها عامة)
+        id: w
+        run: |
+          set -uo pipefail
+          M="$RUNNER_TEMP/models"; mkdir -p "$M"
+          dl () {
+            if [ -f "$2" ] && [ "$(stat -c%s "$2")" -gt 1000000 ]; then echo "have $(basename "$2")"; return 0; fi
+            echo "GET $1"
+            curl -L --retry 3 -C - --fail -o "$2" "$1" || { echo "::error::فشل تنزيل $1"; return 1; }
+          }
+          dl https://huggingface.co/ggml-org/gemma-3-4b-it-GGUF/resolve/main/gemma-3-4b-it-Q4_K_M.gguf "$M/gemma.gguf"
+          dl https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/main/qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf "$M/qwen-00001.gguf"
+          dl https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/main/qwen2.5-7b-instruct-q4_k_m-00002-of-00002.gguf "$M/qwen-00002.gguf"
+          dl https://huggingface.co/bartowski/THUDM_GLM-4-9B-0414-GGUF/resolve/main/THUDM_GLM-4-9B-0414-Q4_K_M.gguf "$M/glm.gguf"
+          ls -l "$M"; du -sh "$M"; df -h /
+          echo "M=$M" >> "$GITHUB_ENV"
+
+      - name: القياس (موديل واحد في المرة · ٤ threads · ctx ٢٠٤٨ · -ngl 0)
+        id: bench
+        run: |
+          set -uo pipefail
+          cd "$RUNNER_TEMP"
+          cp "$GITHUB_WORKSPACE/tools/bench/harness_runner.py" .
+          WHICH="${{ github.event.inputs.models }}"; [ -n "$WHICH" ] || WHICH=all
+          run () {
+            echo "=== $1"; df -h / | tail -1
+            python3 harness_runner.py --name "$1" --model "$2" --server "$SRV" --threads 4 --ctx 2048 --port "$3"
+            rc=$?
+            if [ $rc -ne 0 ]; then
+              echo "::warning::$1 خرج بكود $rc — شوف results_$1.jsonl (LOAD_FAILED معناها رام أو ديسك، والرقم في اللوج)"
+            fi
+            free -m | head -2
+          }
+          case "$WHICH" in
+            gemma) run gemma-3-4b "$M/gemma.gguf" 8081 ;;
+            qwen)  run qwen25-7b "$M/qwen-00001.gguf" 8082 ;;
+            glm)   run glm4-9b-0414 "$M/glm.gguf" 8083 ;;
+            *) run gemma-3-4b "$M/gemma.gguf" 8081; run qwen25-7b "$M/qwen-00001.gguf" 8082; run glm4-9b-0414 "$M/glm.gguf" 8083 ;;
+          esac
+          echo "== النتايج =="; ls -l results_*.jsonl 2>/dev/null || echo "مفيش نتايج"
+
+      - name: SUMMARY (من الـjsonl نفسه، مش من الذاكرة)
+        if: always()
+        run: |
+          set -uo pipefail
+          cd "$RUNNER_TEMP"
+          cp "$GITHUB_WORKSPACE/tools/bench/summarize.py" .
+          python3 summarize.py "$GITHUB_WORKSPACE/BENCH_SUMMARY.md"
+
+      - name: أرتيفاكت (النتايج + لوجات السيرفر + الملخص)
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ai-models-probe
+          name: ai-models-bench
           path: |
-            catalog.json
-            resp.json
+            BENCH_SUMMARY.md
+            /home/runner/work/_temp/results_*.jsonl
+            /home/runner/work/_temp/server_*.log
           if-no-files-found: warn
