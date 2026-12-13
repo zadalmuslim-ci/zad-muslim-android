@@ -29,7 +29,7 @@ import androidx.compose.ui.platform.testTag
  */
 @Composable
 fun Themes22Screen(tag: String = "themes22") {
-    val list = Themes37.all()
+    val list = Themes41.all()
     LazyColumn(Modifier.fillMaxSize().testTag("${tag}_list")) {
         item(key = "head") {
             Column(Modifier.padding(dpx(ZadIdentity.space(4)))) {

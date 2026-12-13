@@ -6,13 +6,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * يثبّت الـ٣٧ سمة بالاسم على شكل التنقّل اللي بتعلنه، ويثبّت إن الـ٨ أشكال كلها منفّذة.
+ * يثبّت الـ٤١ سمة بالاسم على شكل التنقّل اللي بتعلنه، ويثبّت إن الـ٨ أشكال كلها منفّذة.
  *
  * **القاعدة اللي الملف ده بيحرسها:** السمة بتعلن شكل التنقّل في الجزء التاني من `layout` بعد « · »،
  * و[NavShape.of] بيترجمه. قبل الشغل ده كانت ٣٧ سمة بتعلن ٩ نصوص و٨ أشكال، والمنفّذ واحد. الجدول تحت
  * مكتوب بالاسم مش بالتعداد، فأي تعديل على نص `layout` في سمة بيفشّل التست باسم السمة.
  *
- * الأرقام من الشجرة الحالية: ٣٧ سمة · ٨ أشكال · كل شكل مستخدم (٦/٦/٥/٤/٤/٤/٤/٤).
+ * الأرقام من الشجرة الحالية (2026-12-13): ٤١ سمة · ٨ أشكال · كل شكل مستخدم (٧/٤/٥/٥/٥/٥/٥/٥).
  */
 class NavShapeTest {
 
@@ -55,12 +55,17 @@ class NavShapeTest {
         "النيل" to NavShape.DOCK_PILL,
         "الأزهر" to NavShape.TOP_TABS,
         "مصحف الليل" to NavShape.DOCK_ICONS_LINE,
+        // ٤ سمات من Themes41.NEW4 (2026-12-13)
+        "الأوقات" to NavShape.DOCK_NAMES,
+        "الفسيفساء" to NavShape.TOP_TABS,
+        "الرخام والذهب" to NavShape.RAIL_RIGHT,
+        "الزجاج" to NavShape.DOCK_PILL,
     )
 
-    @Test fun allThirtySevenThemesArePinnedByName() {
-        val themes = Themes37.all()
-        assertEquals("عدد السمات", 37, themes.size)
-        assertEquals("عدد السمات المثبتة بالاسم", 37, expected.size)
+    @Test fun allFortyOneThemesArePinnedByName() {
+        val themes = Themes41.all()
+        assertEquals("عدد السمات", 41, themes.size)
+        assertEquals("عدد السمات المثبتة بالاسم", 41, expected.size)
         assertEquals("أسماء السمات في الشجرة مش في الجدول", emptyList<String>(),
             themes.map { it.name }.filter { it !in expected })
         val wrong = themes.filter { expected[it.name] != NavShape.of(it.layout) }
@@ -68,12 +73,12 @@ class NavShapeTest {
     }
 
     @Test fun everyThemeDeclaresANavPart() {
-        val missing = Themes37.all().filter { !it.layout.contains("·") || it.layout.substringAfter("·").isBlank() }
+        val missing = Themes41.all().filter { !it.layout.contains("·") || it.layout.substringAfter("·").isBlank() }
         assertEquals("سمات بلا شكل تنقّل معلن", emptyList<String>(), missing.map { it.name })
     }
 
     @Test fun allEightShapesAreUsedAndDeclared() {
-        val used = Themes37.all().map { NavShape.of(it.layout) }.toSet()
+        val used = Themes41.all().map { NavShape.of(it.layout) }.toSet()
         assertEquals("عدد الأشكال المعلنة", 8, NavShape.values().size)
         assertEquals("أشكال معلنة ومش مستخدمة في أي سمة", emptyList<NavShape>(),
             NavShape.values().filter { it !in used })
@@ -82,9 +87,9 @@ class NavShapeTest {
     }
 
     @Test fun shapeTableIsPrinted() {
-        val table = Themes37.all().joinToString("\n") { "${it.name}\t${NavShape.of(it.layout).name}\t${it.layout}" }
-        println("=== ٣٧ سمة ← الشكل ===")
+        val table = Themes41.all().joinToString("\n") { "${it.name}\t${NavShape.of(it.layout).name}\t${it.layout}" }
+        println("=== ٤١ سمة ← الشكل ===")
         println(table)
-        assertTrue(table.lines().size == 37)
+        assertTrue(table.lines().size == 41)
     }
 }

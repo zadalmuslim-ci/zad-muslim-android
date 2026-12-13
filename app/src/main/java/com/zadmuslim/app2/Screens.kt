@@ -57,7 +57,13 @@ object Registry {
      * نفس فكرة «قول حالتك» بطريقة الكلمات المفتاحية، واتستبدلوا بـ`feelings` (محتوى بمصدر).
      * قرار المالك ٢٠٢٦-١٢-١٢: «ما تحذفش حاجة» — الكود بيفضل، والمسار الضعيف بيتشال من الواجهة.
      */
-    val HOME_HIDDEN: Set<String> = setOf("situation", "ayahNow")
+    val HOME_HIDDEN: Set<String> = setOf(
+        "situation", "ayahNow",
+        /* 2026-12-13 (جرد الـ٣٣ لقطة): ٥ مداخل كانت بتفتح لقطة نص قديم ومحتواها موجود في الكوربس،
+           بس توليدها من المصدر لسه ما اتعملش. القاعدة: مفيش مدخل في الرئيسية بيفتح نص ثابت قديم —
+           الشاشة تفضل مسجّلة ومخفية لحد ما تتولّد من مصدرها. مسجّلين في tools/CONTENT_BACKLOG.tsv. */
+        "matn", "arbaeenT", "qiyam", "mutashabih", "b20Mutash"
+    )
 
     /** الشاشات اللي بتظهر في المداخل: كل المسجّل ما عدا [HOME_HIDDEN]. */
     fun homeEntries(all: List<ScreenDef>): List<ScreenDef> = all.filter { it.id !in HOME_HIDDEN }
@@ -366,7 +372,7 @@ object Registry {
             ScreenDef("licenses", "التراخيص", { "${ar(Licences.rows(Assets.oi).size)} كتابًا" }) { ZadGlassPage { LicencesScreen() } },
             ScreenDef("guide", "دليل الاستخدام", { need("قسم", Guide.sections(Assets.guide).size) }) { ZadGlassPage { GuideScreen(onOpen = { Nav.go(it, 1) }) } },
             ScreenDef("emergencyCorner", "ركن الطوارئ", { need("رقم", EmergencyCorner.count()) }) { ZadGlassPage { EmergencyCornerScreen() } },
-            ScreenDef("themes22", "السمات", { need("سمة", Themes37.all().size) }) { ZadGlassPage { Themes22Screen() } },
+            ScreenDef("themes22", "السمات", { need("سمة", Themes41.all().size) }) { ZadGlassPage { Themes22Screen() } },
             // 2026-12-11: الورد والخطة بيتخزنوا في المخزن المشفر، فمحتواهم مش من الأصول.
             // 2026-12-11: البروب كان نصًا ثابتًا («ورد المراجعة»)، والرقم اللي على الشاشة (`hifz_due_count`)
             // حالة حقيقية من السجل. بقى من نفس المصدر اللي الشاشة بتقرا منه: مستحق النهاردة من الـdeck.

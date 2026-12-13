@@ -1,0 +1,5 @@
+theme	ground	ink	ink_on_ground	accent_on_ground	pixels	source
+الأوقات	#FBF8F2	#13202A	15.63	5.57	1014	pixel (tools/render_themes.py measure)
+الفسيفساء	#FFFFFF	#0D1720	18.10	7.51	11758	pixel (tools/render_themes.py measure)
+الرخام والذهب	#F6F4EC	#1B1914	15.95	5.34	991	pixel (tools/render_themes.py measure)
+الزجاج	#FFFFFF	#0E1A21	17.67	6.01	10992	pixel (tools/render_themes.py measure)

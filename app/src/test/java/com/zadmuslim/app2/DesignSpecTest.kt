@@ -7,10 +7,21 @@ import org.junit.Test
 
 /** The design tokens and the 22 themes are data, so they are checked as data: no device, no pixels. */
 class DesignSpecTest {
-    @Test fun twentyTwoThemesWithTwentyTwoDistinctCombos() {
-        assertEquals(22, Themes22.SPEC.size)
-        assertEquals("layout+button+card must be unique per theme", 22, Themes22.distinctCombos())
-        println("THEMES total=${Themes22.SPEC.size} distinct=${Themes22.distinctCombos()} dark=${Themes22.darkCount()} light=${Themes22.SPEC.size - Themes22.darkCount()}")
+    /**
+     * 2026-12-13: الرقم المثبّت (٢٢) اتشال من هنا. الكتالوج اللي الشاشة بتعرضه بقى ٤١ سمة
+     * (`Themes41.all()` = SPEC + EXTRA + NEW4)، والرقم القديم كان بيقيس `SPEC` لوحده مش اللي بيترسم.
+     * الاختبار بقى يقيس **الخاصية** اللي بتفرق: كل سمة لها بصمة (تخطيط · زر · كارت) خاصة بها،
+     * وعدد البصمات = عدد السمات. أي تكرار بيفشّل التست بأسماء السمات، وأي سمة جديدة تدخل
+     * الكتالوج من غير ما تتفرد بتفشّله — من غير رقم ثابت يتقادم.
+     */
+    @Test fun everyThemeInTheCatalogueHasItsOwnCombo() {
+        val all = Themes41.all()
+        assertEquals("أسماء مكررة", all.size, all.map { it.name }.toSet().size)
+        val byCombo = all.groupBy { it.layout + "|" + it.buttonShape + "|" + it.cardShape }
+            .filterValues { it.size > 1 }
+        assertEquals("سمات بنفس البصمة (تخطيط·زر·كارت)", emptyMap<String, List<Themes22.Theme22>>(), byCombo)
+        assertEquals("عدد البصمات لازم يساوي عدد السمات", all.size, Themes22.distinctCombos())
+        println("THEMES total=${all.size} distinct=${Themes22.distinctCombos()} dark=${Themes22.darkCount()} light=${all.size - Themes22.darkCount()}")
     }
 
     @Test fun everyRadiusIsOnTheScale() {

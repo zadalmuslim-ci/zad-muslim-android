@@ -59,15 +59,15 @@ object Themes22 {
         Theme22("جلّنار", "#EC6577", "#36161B", "#17080D", mode = "dark", bgTop = "#36161B", bgBottom = "#17080D", accent = "#EC6577", text = "#F5F0F0", blob = "#972062", hueDeg = 352, font = "Noto Naskh Arabic Medium/SemiBold", buttonShape = "مستطيل دائري بحد", cardShape = "مربع بحد مزدوج (١٢)", cardRadiusDp = 12, layout = "قائمة صفوف بأيقونة يسار · شريط سفلي عائم (حبة)"),
     )
 
-    // 2026-12-12: `ALL` اتشال مع توحيد الكتالوج. النداء بقى على الكتالوج الواحد `Themes37.all()`.
-    fun byName(name: String): Theme22? = Themes37.all().firstOrNull { it.name == name } ?: SPEC.firstOrNull { it.name == name }
+    // 2026-12-12: `ALL` اتشال مع توحيد الكتالوج. النداء بقى على الكتالوج الواحد `Themes41.all()`.
+    fun byName(name: String): Theme22? = Themes41.all().firstOrNull { it.name == name } ?: SPEC.firstOrNull { it.name == name }
 
     fun specByName(name: String): Theme22? = SPEC.firstOrNull { it.name == name }
 
     /** كل تركيبة (تخطيط + زرار + بطاقة) لازم تكون فريدة، وإلا سمتان بيتبانوا زى بعض. */
     /** التوليفات المختلفة (تخطيط|زر|كارت) على كل السمات المعروضة، مش على الـ٢٢ بس. */
-    fun distinctCombos(): Int = Themes37.all().map { it.layout + "|" + it.buttonShape + "|" + it.cardShape }.toSet().size
-    fun darkCount(): Int = Themes37.all().count { it.mode == "dark" }
+    fun distinctCombos(): Int = Themes41.all().map { it.layout + "|" + it.buttonShape + "|" + it.cardShape }.toSet().size
+    fun darkCount(): Int = Themes41.all().count { it.mode == "dark" }
 
     /** WCAG relative luminance of an RRGGBB hex string. */
     fun luminance(hex: String): Double {
@@ -182,7 +182,7 @@ object Themes22 {
             set(v) { state.value = v }
 
         /**
-         * A name this build can paint. The catalogue is [Themes37.all] — ٢٢ من SPEC + ١٥ من Themes37 — مش SPEC لوحده.
+         * A name this build can paint. The catalogue is [Themes41.all] — ٢٢ من SPEC + ١٥ من Themes41 — مش SPEC لوحده.
          *
          * كان هنا `SPEC.firstOrNull`، وSPEC فيه ٢٢ سمة بس. النتيجة: الـ١٥ سمة اللي شاشة السمات بتعرضهم كان
          * الضغط عليهم بيرجع من غير ما يعمل حاجة (`select` بتعمل `?: return`)، والاسم لو اتخزن بالعافية كان
@@ -190,7 +190,7 @@ object Themes22 {
          */
         internal fun legal(n: String?): String? {
             if (n.isNullOrBlank()) return null
-            return Themes37.all().firstOrNull { it.name == n }?.name
+            return Themes41.all().firstOrNull { it.name == n }?.name
         }
 
         /** هل الاسم ده سمة الشاشة بتعرضها والتطبيق يقدر يرسمها؟ تست الانحدار بيسأل السؤال ده على ٣٧ اسم. */

@@ -37,7 +37,7 @@ PROVIDERS = [
     "Oi", "Fatawa", "Hisn", "KBank", "Hadiths", "Books", "Licences", "Licenses", "Guide",
     "EmergencyCorner", "Dedication", "Changelog", "Muezzins", "Wd117", "Wiki118", "Wikt120",
     "Folk139", "Calendars", "CalSettings", "Coptic", "PrayerCalc", "Wisdom", "QTools",
-    "Hijri", "Jumua", "Themes37", "RefTexts", "ContentSources", "SafeRead", "Direct",
+    "Hijri", "Jumua", "Themes41", "RefTexts", "ContentSources", "SafeRead", "Direct",
 ]
 
 DECL = re.compile(

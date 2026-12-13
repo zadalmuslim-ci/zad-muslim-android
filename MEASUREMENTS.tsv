@@ -89,3 +89,57 @@ junit_suite_runs_here	0	runs	dfe313a	task-agent:335-defects-rootcause (agent-01M
 patches_merged_into_repo	0	patches	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	مفيش push — وكيل الـCI هو الكاتب الوحيد
 ui_wait_cap_ms	60000	ms	89635426	task-agent:ci	UiWait.CAP_MS (قابل للتمرير -Dzad.uiWait · مدى 1000-600000)
 ui_wait_sites	63	sites	89635426	task-agent:ci	عدد مواضع CAP_MS في app/src/test
+# سجل القياسات — أي رقم بيتقال في تقرير لازم يكون له سطر هنا.
+# القاعدة: metric · value · unit · commit · measured_by · command
+# القياس كله على شجرة /tmp/zq عند الكوميت المكتوب، بأمر معاد توليده.
+screens_registered_total	281	screen	c9b4361	themes/41 task	ScreenDef literals (121) + SpecRegistry.of (10, واحد منهم مكرر مع حرفي) + UDSpec defs() (62) + genDefs live (89)
+screens_home_entries	279	screen	c9b4361	themes/41 task	same minus Registry.HOME_HIDDEN (situation, ayahNow)
+screens_literal_screendef	121	screen	c9b4361	themes/41 task	grep 'ScreenDef("' بعد شيل سطور التعليقات — 120 في Screens.kt + 1 في MushafFrames.kt:80
+screens_specregistry	10	screen	c9b4361	themes/41 task	grep 'SpecRegistry.of("' في Screens.kt — أسماؤها في SpecRegistry.kt:41+
+screens_udspec	62	screen	c9b4361	themes/41 task	UserData.kt:112-176 (ALL) + UserData.kt:181-182 (ALL.map { ScreenDef(...) }) · UserDataTest.kt:33-36
+screens_generated_live	89	screen	c9b4361	themes/41 task	GEN_ENTRIES (187) بعد فلتر SnapReader.hasText/LegacyRoutes/GEN_REAL_BODY وقبل Showable
+screens_forward_only	56	screen	c9b4361	themes/41 task	من الـ89: بتفتح LegacyForward وتحوّل على شاشة موجودة (GenScreens.kt:65-66)
+screens_static_snapshot	33	screen	c9b4361	themes/41 task	من الـ89: بتفتح ContentScreen بلقطة نص قديمة (GenScreens.kt:66)
+screens_interface_without_feature	9	screen	c9b4361	themes/41 task	3 UdNeedsSource + hijriage + 2 CardScreen + 2 toggle بلا تنفيذ + b10dnd
+assets_dead_files	13	file	c9b4361	themes/41 task	/sim:/tmp/an/assets.py + oilz2.py (oi_lz بمفاتيح oi_books.json غير المخفية) + قراءة القوالب في الكود
+assets_dead_bytes	12473782	byte	c9b4361	themes/41 task	same
+assets_unreachable_oilz	6	file	c9b4361	themes/41 task	olq01 · olq_idx · ojg01 · ojg_idx (كتاب مخفي: OiLib.kt:94) · riyad01 · riyad_idx (صفر صف كتاب)
+assets_unwired_tafsir_muyassar	2863775	byte	c9b4361	themes/41 task	المسار الوحيد من SituationScreen.kt:90 وAyahNowScreen.kt:84 (شاشتين في HOME_HIDDEN · Screens.kt:60)
+kotlin_declarations	12892	declaration	c9b4361	themes/41 task	/sim:/tmp/an/reach5.py (regex تصريح + شيل تعليقات ونصوص)
+kotlin_dead_declarations	15	declaration	c9b4361	themes/41 task	same — صفر مسار من أي شاشة مسجّلة
+kotlin_zero_ref_declarations	14	declaration	c9b4361	themes/41 task	same — صفر مرجع في 371 ملف إنتاج
+gates_total	84	gate	c9b4361	themes/41 task	ls tools/gate_*.py
+gates_unused	24	gate	c9b4361	themes/41 task	grep في tools/*.py + .github/workflows/*.yml + docs
+features_total	260	feature	c9b4361	themes/41 task	feature_registry.tsv (319 صف) + requested_features.tsv (20) بعد دمج 53 اسم مكرر + 5 صفوف من كلام محمد
+features_wired	202	feature	c9b4361	themes/41 task	same
+features_unwired	37	feature	c9b4361	themes/41 task	same
+features_missing	21	feature	c9b4361	themes/41 task	same
+features_cancelled	32	feature	c9b4361	themes/41 task	tools/REMOVED.tsv (state=gone)
+themes_built	22	theme	c9b4361	themes/41 task	Themes22.kt SPEC count · DesignSpecTest.kt:11
+themes_specified	37	theme	c9b4361	themes/41 task	spec/themes_37.json
+themes_requested	41	theme	c9b4361	themes/41 task	طلب محمد ٢ ديسمبر (٣٠ ثم ٤٠ ثم ٤١) — /memory salawati.md
+dead_assets	10	file	f26dc4d	themes/41 task	python3 /tmp/an/measure_dead.py — vol/data/oi_lz/olq01.lzma, vol/data/oi_lz/olq_idx.lzma, vol/data/oi_lz/ojg01.lzma, vol/data/oi_lz/ojg_idx.lzma, vol/data/dp/sira_hisham.js, v7_names.tsv, quran_quote_no_brackets.tsv, vol/manifest.json, data/dropped_empty.tsv, vol/data/HIDDEN.tsv
+dead_assets_bytes	6740273	byte	f26dc4d	themes/41 task	python3 /tmp/an/measure_dead.py
+pending_decision_assets	2	file	f26dc4d	themes/41 task	رياض الصالحين — نسخة oi_lz مكررة؛ القرار عند main
+pending_decision_bytes	253931	byte	f26dc4d	themes/41 task	python3 /tmp/an/measure_dead.py
+stems_lexicon_rows	145890	word	f26dc4d	themes/41 task	wc -l app/src/main/assets/ar-stems.tsv ناقص سطر العنوان — معجم جذور بلا قارئ: ميزة ناقصة مش مخلفات
+stems_quran_distinct_words	13986	word	f26dc4d	themes/41 task	python3 /tmp/an/stems_cov.py — quran.js بعد شيل التشكيل
+stems_quran_coverage_distinct	51.8	percent	f26dc4d	themes/41 task	python3 /tmp/an/stems_cov.py
+stems_quran_coverage_tokens	69.8	percent	f26dc4d	themes/41 task	python3 /tmp/an/stems_cov.py
+screens_displayed_total	279	screen	f26dc4d	themes/41 task	Registry.homeEntries(Registry.all()) · MainActivity.kt:489 · HomeScreen بلا فلتر
+screens_displayed_static_snapshot	33	screen	f26dc4d	themes/41 task	من الـ89: ContentScreen بلقطة قديمة (GenScreens.kt:66) وبتُعرض في الرئيسية
+screens_displayed_forward_only	56	screen	f26dc4d	themes/41 task	LegacyForward بيحوّل على شاشة موجودة (GenScreens.kt:65) وبتُعرض في الرئيسية
+stems_root_coverage_before	70.8	percent	c9b4361	themes/41 task	python3 /tmp/an/stems_ba.py — القواعد لوحدها على 13986 كلمة مختلفة من المصحف (بعد تطبيع الجذور)
+stems_root_coverage_after	77.0	percent	c9b4361	themes/41 task	python3 /tmp/an/stems_ba.py — المعجم أولًا والقواعد بديل
+stems_words_gained	876	word	c9b4361	themes/41 task	10775 - 9899 كلمة بقت توصل جذر موجود في المعجم
+screens_static_snapshot_displayed_after	0	screen	197f17a	themes/41 task	بعد التوجيه والتحفية: كان 33 — قياس بمحاكاة genDefs + HOME_HIDDEN
+screens_registered_after	278	screen	197f17a	themes/41 task	281 - 3 صفوف اتشالوا من GEN_ENTRIES (home/imam169/mnq)
+screens_displayed_after	271	screen	197f17a	themes/41 task	278 - 7 في HOME_HIDDEN
+routes_forwarding_to_real_screen	78	screen	197f17a	themes/41 task	genDefs: 53 قديم + 25 جديد (LegacyRoutes)
+themes_in_catalogue	41	theme	fbf97c0	themes41-parse	Themes22.SPEC(22)+Themes41.EXTRA(15)+Themes41.NEW4(4)
+theme_combos_distinct	41	combo	fbf97c0	themes41-parse	layout|buttonShape|cardShape, zero duplicates
+theme_layout_texts	29	text	fbf97c0	themes41-parse	distinct layout strings
+theme_home_layouts_used	11	layout	fbf97c0	themes41-parse	all HomeLayout enum values used (incl. ORNATE)
+theme_proof_images	4	image	fbf97c0	tools/render_themes.py	1080x1920 PNG per new theme
+theme_ink_contrast_min	15.63	ratio	fbf97c0	spec/contrast_new4_measured.csv	measured from rendered pixels
+theme_accent_contrast_min	5.34	ratio	fbf97c0	spec/contrast_new4_measured.csv	measured from rendered pixels
