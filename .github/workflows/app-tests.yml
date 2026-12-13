@@ -159,7 +159,12 @@ jobs:
           # 2026-12-13 (قرار main، مقيس): المقاس من الرن الكامل على bb70ba99: ٦٩٢ تست في ٤٥ دقيقة
           # = ٣.٩ ثانية/تست ⇒ ١٧٧١ تست. بـ٤ شِردات ≈ ٢٩ دقيقة للشِرد (٢٥ كان بيقتلها).
           # بـ١٢ شِردة ≈ ١٠ دقايق. السقف ١٨ = فايض ٨ دقايق تحت سقف الجوب ٢٠.
-          gradle :app:testDebugUnitTest -PtestTimeoutMin=18 --no-daemon --max-workers=2 ${ARGS[@]+"${ARGS[@]}"} 2>&1 | tail -400 | tee test.log
+          # 2026-12-13 (طلب main): الليلي بياخد الطقم كامل بالدورات الكاملة، ودفع الفرع بياخد
+          # ٥٠٠ دورة بدل ١٠٠٠٠ — FuzzTest كان بياخد نص الرن لوحده (١٠٠٠٠ دورة × ٢). الرقم الحقيقي
+          # بيتقاس كل ليلة، والبوابة بتقارن بالـbaseline.
+          if [ "${GITHUB_EVENT_NAME:-push}" = "schedule" ]; then CYCLES=10000; else CYCLES=500; fi
+          echo "FUZZ_CYCLES=$CYCLES event=${GITHUB_EVENT_NAME:-push}"
+          gradle :app:testDebugUnitTest -PtestTimeoutMin=18 -DfuzzCycles=$CYCLES --no-daemon --max-workers=2 ${ARGS[@]+"${ARGS[@]}"} 2>&1 | tail -400 | tee test.log
           rc=${PIPESTATUS[0]}
           XML=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
           echo "SHARD_XML=$XML"

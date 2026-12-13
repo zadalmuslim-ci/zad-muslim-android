@@ -574,6 +574,11 @@ tasks.withType<Test>().configureEach {
     // TestPaths needs its two roots forwarded: a property set on the Gradle command line does not reach a forked
     // test JVM by itself, and a test that cannot find its reference must fail loudly rather than read a stale path.
     listOf("zad.ref", "zad.out").forEach { k -> providers.systemProperty(k).orNull?.let { systemProperty(k, it) } }
+    /* 2026-12-13 (طلب main، جذري): القياس الثقيل ميتشغّلش كامل في كل دفع.
+       `FuzzTest` بيقرا fuzzCycles/fuzzSeed من خصائص النظام، لكن خاصية على سطر أوامر Gradle
+       مش بتوصل لـJVM المتفوّر لوحدها — فكانت دايمًا الافتراضي ١٠٠٠٠ دورة، وده اللي خلّى
+       رن bb70ba99 يتقتل عند ٤٥ دقيقة. بقوا متمرّرين بالاسم، فالـCI بيدّي عدد أقل والليلي ١٠٠٠٠. */
+    listOf("fuzzCycles", "fuzzSeed").forEach { k -> providers.systemProperty(k).orNull?.let { systemProperty(k, it) } }
     // Roborazzi reads its mode from the test JVM, not from the Gradle project: without this line -Droborazzi.test.record=true
     // on the command line never reaches the forked test, and a run that captured nothing still prints PASS.
     listOf("roborazzi.test.record", "roborazzi.test.verify", "roborazzi.test.compare", "roborazzi.outputDir")
