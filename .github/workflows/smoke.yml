@@ -182,9 +182,19 @@ jobs:
           # ٣) صفوف السجل — للحوالة بس، مش دليل.
           reg = []
           if os.path.isfile("tools/feature_registry.tsv"):
+              # 2026-12-13 (مقاس): أول سطر في الملف تعليق بيبدأ بـ`#`، وcsv.DictReader بياخده هيدر —
+              # فاسم العمود بقى `# feature` و`r.get("feature")` رجّع فاضي في ٣٢٥ صف من ٣٢٥.
+              # النتيجة كانت ملف قياس بلا أسماء شاشات، والبوابة عدّت عليه. بنشيل التعليقات قبل القراءة
+              # وبنفشل بصوت عالي لو العمود مش موجود بدل ما نكتب صفوف فاضية.
               with open("tools/feature_registry.tsv", encoding="utf-8") as f:
-                  for row in csv.DictReader(f, delimiter="\t"):
-                      reg.append(row)
+                  lines = [ln for ln in f if not ln.lstrip().startswith("#")]
+              rdr = csv.DictReader(lines, delimiter="\t")
+              need = {"feature", "reach"}
+              if not need.issubset(set(rdr.fieldnames or [])):
+                  raise SystemExit("feature_registry.tsv بلا عمود %s (الموجود: %s)"
+                                   % (sorted(need - set(rdr.fieldnames or [])), rdr.fieldnames))
+              for row in rdr:
+                  reg.append(row)
           ids = set(shots)
           out = []
           for r in reg:
@@ -209,6 +219,13 @@ jobs:
           print("SMOKE rows=%d reached=%d not_reached=%d unmeasured=%d shots=%d" % (len(out), yes, no, un, len(shots)))
           PY
           cat emulator_smoke.tsv | head -20
+
+      - name: Gate SMOKE-ROWS (صف بلا حكم أو بلا اسم شاشة = FAIL)
+        if: always()
+        run: |
+          set -euo pipefail
+          test -s emulator_smoke.tsv || { echo "::error::emulator_smoke.tsv مش موجود"; exit 1; }
+          python3 tools/gate_smoke_rows.py --tsv emulator_smoke.tsv
 
       - name: apk-size.tsv — الـAPK مركّب من إيه
         if: always()
