@@ -19,6 +19,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.invisibleToUser
+import androidx.compose.ui.semantics.semantics
 import com.zadmuslim.app2.ZadCard
 import com.zadmuslim.app2.ZadIdentity
 import com.zadmuslim.app2.ZadType
@@ -89,7 +91,8 @@ fun matnOf(entry: DailyHadithEntry): String {
  */
 @Composable
 fun HadithOrnament(accent: Color, line: Color, modifier: Modifier = Modifier) {
-    Canvas(modifier.height(dpx(26f)).testTag("hadith_ornament")) {
+    // الزخرفة ديكور: بتتشال من شجرة القارئ الشاشي عشان ما تقرأش حاجة مالهاش معنى.
+    Canvas(modifier.height(dpx(26f)).testTag("hadith_ornament").semantics { invisibleToUser() }) {
         val w = size.width
         val h = size.height
         val cy = h / 2f

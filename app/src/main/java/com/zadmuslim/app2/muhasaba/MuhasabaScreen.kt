@@ -31,6 +31,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import com.zadmuslim.app2.DesignTokens
 import com.zadmuslim.app2.ErrLog
@@ -221,6 +223,7 @@ private fun DailyPage(
         }
         TrendBars(
             values = MuhasabaView.trend(log, deeds, day),
+            desc = trendDesc(MuhasabaView.trend(log, deeds, day)),
             ink = p.ink, muted = p.inkMuted, primary = p.primary,
             modifier = Modifier.fillMaxWidth().padding(top = dpx(ZadIdentity.space(3))),
         )
@@ -340,13 +343,15 @@ private fun QuestionRow(
 @Composable
 private fun TrendBars(
     values: List<Int>,
+    desc: String,
     ink: Color,
     muted: Color,
     primary: Color,
     modifier: Modifier = Modifier,
 ) {
     val h = dpx(56f)
-    Canvas(modifier.height(h).testTag("muhasaba_trend")) {
+    // القارئ الشاشي مش شايف الأعمدة: بياخد الأرقام نفسها في وصف واحد.
+    Canvas(modifier.height(h).testTag("muhasaba_trend").semantics { contentDescription = desc }) {
         if (values.isEmpty()) return@Canvas
         val gap = size.width / (values.size * 6f)
         val bw = (size.width - gap * (values.size - 1)) / values.size
@@ -362,6 +367,16 @@ private fun TrendBars(
                 topLeft = Offset(x, size.height - bh), size = androidx.compose.ui.geometry.Size(bw, bh))
         }
     }
+}
+
+/** وصف الرسم للقارئ الشاشي: الأيام المسجّلة بأرقامها، والفراغ بيتقال «من غير تسجيل». */
+private fun trendDesc(values: List<Int>): String {
+    val recorded = values.count { it >= 0 }
+    val last = values.lastOrNull { it >= 0 }
+    if (recorded == 0) return "مفيش تسجيل في آخر " + ar(values.size) + " يومًا"
+    val avg = Math.round(values.filter { it >= 0 }.average()).toInt()
+    return "تطور الدرجة في آخر " + ar(values.size) + " يومًا: " + ar(recorded) + " يومًا مسجَّلة، ومتوسطها " +
+        ar(avg) + " بالمئة" + (last?.let { "، وآخر يوم " + ar(it) + " بالمئة" } ?: "")
 }
 
 /** صفحة المراجعة: اللي فات بالاسم، وبعدها التصفير — لمسة أولى بتفتح التأكيد، والتانية بتنفّذ. */

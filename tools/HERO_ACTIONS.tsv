@@ -125,3 +125,5 @@ surahPages|read|شاشة تصفّح: قايمة سور بصفوف قابلة ل�
 tafsirList|read|شاشة تصفّح: قايمة تفاسير بـ`ZadListRow` وكل صف بيفتح تفسيره (onClick). صفر `ZadFilledButton`/`ZadOutlinedButton`/`ZadTextButton`/`ZadBottomAction` في TafsirListScreen.kt — الفعل هو الصف نفسه
 topicPage|read|شاشة قراءة: صفحة سورة بأفرعها وآياتها ومصادرها. صفر `ZadFilledButton`/`ZadOutlinedButton`/`ZadBottomAction`؛ `ZadTextButton` ×٢ للزوم فقط (`topicpage_zoom_in` · `topicpage_zoom_out`) — تحكّم في العرض، مش فعل بطل
 repair|one:repair_run|شاشة «الإصلاح والإنعاش»: فعل بطل واحد `repair_run` (ممتلئ، RepairScreen.kt) و«إنعاش» `revive_run` بقى `ZadOutlinedButton` — ثانوي. صفر `ZadBottomAction` تاني، والـ`ZadOutlinedButton` التاني (`repair_copy`) نسخ تقرير مش فعل بطل
+muhasaba|one|فعل بطل واحد: «مراجعة اليوم» (tag muhasaba_review في DailyPage) هو اللي بيكمّل غرض اليوم؛ التقييم نفسه إدخال مباشر على الأسئلة مش زرار، والتصدير/الاستيراد مساندين
+dailyHadith|read|شاشة قراءة: حديث اليوم والأرشيف والبحث — القراءة والتنقّل هما الغرض، ومشاركة الصورة مساندة
