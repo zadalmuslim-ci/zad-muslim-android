@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""G221 — guards-exit-nonzero.
+
+كل خطوة في أي workflow بتقول «مامقاسش» لازم **تفشل**. التحذير اللي بيعدّي هو الطريقة اللي بيبني
+بيها بايبلاين أخضر وبيقفل تطبيق مكسور.
+
+المقاس النهاردة (2026-12-13) أربع مرات في نفس اليوم: G189 · G215 · G218 · core-path.yml.
+كل مرة كانت عيب مستقل، وكل مرة اتصلحت لوحدها. البوابة دي بتقفل العيب من أصله: أي خطوة جديدة
+بتتكتب بعد كده بتقع تحت نفس الفحص.
+
+القاعدة: في أي ملف `.github/workflows/*.yml`، لو خطوة فيها نداء بيقول «صفر/مامقاسش/not measured»
+أو بتحرس على عدّاد == 0، لازم في نفس الخطوة (أو في الخطوة اللي بعدها بـ`if: always()`)
+`exit 1` أو `raise SystemExit(1)` أو `::error::` **متبوع بخروج غير صفري**.
+
+الاستثناء المسموح: `::error::` جوه خطوة فيها `exit 1` أو `raise SystemExit` بالفعل.
+"""
+import os, re, sys
+
+WORKFLOWS = os.path.join('.github', 'workflows')
+
+# نداءات «مامقاسش» — أي واحدة منها في خطوة معناها إن الخطوة بتقدر تخلص بلا قياس.
+NOT_MEASURED = re.compile(
+    r'مامقاسش|مش مقيس|صفر\s+JUnit|ZERO_|NOT_MEASURED|not\s+measured|NO_TESTS|صفر\s+تست'
+)
+# دليل إن الخطوة بتفشل فعلًا.
+EXITS = re.compile(r'exit\s+[1-9]|raise\s+SystemExit\(\s*[1-9]|sys\.exit\(\s*[1-9]')
+
+
+def steps(text):
+    """(اسم الخطوة, نص الخطوة) — تقسيم بسيط على `- name:`/`- uses:`."""
+    out = []
+    cur = None
+    buf = []
+    for line in text.splitlines():
+        if re.match(r'^\s{4,6}-\s+(name|uses):', line):
+            if cur is not None:
+                out.append((cur, '\n'.join(buf)))
+            cur = line.strip()
+            buf = [line]
+        elif cur is not None:
+            buf.append(line)
+    if cur is not None:
+        out.append((cur, '\n'.join(buf)))
+    return out
+
+
+def main(root='.'):
+    wf = os.path.join(root, WORKFLOWS)
+    if not os.path.isdir(wf):
+        print('G221 غير مقيس · مفيش %s' % wf)
+        return 2
+    files = sorted(f for f in os.listdir(wf) if f.endswith(('.yml', '.yaml')))
+    if not files:
+        print('G221 غير مقيس · صفر ملف workflow')
+        return 2
+    bad = []
+    checked = 0
+    for f in files:
+        text = open(os.path.join(wf, f), encoding='utf-8', errors='replace').read()
+        for name, body in steps(text):
+            if not NOT_MEASURED.search(body):
+                continue
+            checked += 1
+            if not EXITS.search(body):
+                first = (NOT_MEASURED.search(body).group(0) if NOT_MEASURED.search(body) else '')
+                bad.append((f, name, first))
+    if bad:
+        for f, name, what in bad:
+            print('FAIL %s :: %s :: «%s» وبيعدّي بلا خروج غير صفري' % (f, name, what))
+        print('G221 FAIL · خطوات بتقول «مامقاسش» وبتعدّي=%d من %d' % (len(bad), checked))
+        return 1
+    print('G221 PASS · كل خطوة بتقول «مامقاسش» بتفشل · خطوات مفحوصة=%d · ملفات=%d'
+          % (checked, len(files)))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else '.'))
