@@ -40,7 +40,7 @@ class UiTest {
         var ok = 0; val failed = ArrayList<String>()
         for (d in defs) {
             try {
-                rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_" + d.id)); rule.onNodeWithTag("home_" + d.id).performClick()
+                rule.scrollToAndAssert(hasTestTag("home_" + d.id), scrollCapFor(defs.size)); rule.onNodeWithTag("home_" + d.id).performClick()
                 var p = ""
                 ScreenBarrier.open(d.id) { p = d.probe() }
                 assertEquals("probe '${p}' for ${d.id}", true, rule.onAllNodesWithText(p, substring = true).fetchSemanticsNodes().isNotEmpty())
@@ -67,14 +67,14 @@ class UiTest {
     }
 
     @Test fun surahSearchFilters() {
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_surahSearch")); rule.onNodeWithTag("home_surahSearch").performClick()
+        rule.scrollToAndAssert(hasTestTag("home_surahSearch"), scrollCapFor(Registry.all().size)); rule.onNodeWithTag("home_surahSearch").performClick()
         rule.onNodeWithTag("qsearch").performTextInput("2")
         val expected = zadcore.QTools.filter(Data.quran, "2").size
         assertEquals(expected, rule.onAllNodesWithText(". ", substring = true).fetchSemanticsNodes().size)
     }
 
     @Test fun qTourNext() {
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_qTour")); rule.onNodeWithTag("home_qTour").performClick()
+        rule.scrollToAndAssert(hasTestTag("home_qTour"), scrollCapFor(Registry.all().size)); rule.onNodeWithTag("home_qTour").performClick()
         rule.onNodeWithTag("qt_next").performClick()
         rule.onNodeWithText("صفحة 2 من 604").assertExists()
     }
@@ -85,7 +85,7 @@ class UiTest {
         rule.onNodeWithTag("verse_3").performClick()
         rule.onNodeWithText("رجوع").performClick()
         rule.onNodeWithTag("back_home").performClick()
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_bookmarks")); rule.onNodeWithTag("home_bookmarks").performClick()
+        rule.scrollToAndAssert(hasTestTag("home_bookmarks"), scrollCapFor(Registry.all().size)); rule.onNodeWithTag("home_bookmarks").performClick()
         rule.onNodeWithText("آخر موضع: الآية 3").assertExists()
     }
 
@@ -104,7 +104,7 @@ class UiTest {
         val defs = Registry.homeEntries(Registry.all()); val sl = defs.subList(minOf(from, defs.size), minOf(to, defs.size)); var ok = 0; val failed = ArrayList<String>()
         for (d in sl) {
             try {
-                rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_" + d.id)); rule.onNodeWithTag("home_" + d.id).performClick()
+                rule.scrollToAndAssert(hasTestTag("home_" + d.id), scrollCapFor(defs.size)); rule.onNodeWithTag("home_" + d.id).performClick()
                 var p = ""
                 ScreenBarrier.open(d.id) { p = d.probe() }
                 assertEquals("probe for ${d.id}", true, rule.onAllNodesWithText(p, substring = true).fetchSemanticsNodes().isNotEmpty())
@@ -126,8 +126,8 @@ class UiTest {
     @Test fun range5() = openRange(522, 622)
     @Test fun range6() = openRange(622, 700)
 
-    private fun sc(tag: String) = rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag(tag))
-    private fun openHome(id: String) { rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_$id")); rule.onNodeWithTag("home_$id").performClick() }
+    private fun sc(tag: String) = rule.scrollToAndAssert(hasTestTag(tag))
+    private fun openHome(id: String) { rule.scrollToAndAssert(hasTestTag("home_$id"), scrollCapFor(Registry.all().size)); rule.onNodeWithTag("home_$id").performClick() }
 
     @Test fun surahBehaviour() {
         Store.resume.clear(); Store.bookmarks.clear()
@@ -184,7 +184,7 @@ class UiTest {
     @Test fun asmaListsAll99FromData() {
         openHome("asma")
         val last = (Data.asma[98] as Map<*, *>)["n"] as String
-        rule.onNode(hasScrollAction()).performScrollToNode(hasText("99. $last", substring = true))
+        rule.scrollToAndAssert(hasText("99. $last", substring = true), scrollCapFor(Data.asma.size))
         rule.onNode(hasText("99. $last", substring = true)).assertExists()
         assertEquals(99, Data.asma.size)
     }
@@ -219,14 +219,14 @@ class UiTest {
         assertEquals("v3 displayed rows", 118, rows.size)
         val last = rows.last()
         assertTrue("last row entity empty", last.entity.isNotBlank())
-        rule.onNode(hasScrollAction()).performScrollToNode(hasText(last.entity, substring = true))
+        rule.scrollToAndAssert(hasText(last.entity, substring = true), scrollCapFor(rows.size))
         rule.onNode(hasText(last.entity, substring = true)).assertExists()
     }
 
     @Test fun citiesListsLastCityFromData() {
         openHome("cities")
         val last = (Data.cities.last() as Map<*, *>)["n"] as String
-        rule.onNode(hasScrollAction()).performScrollToNode(hasText(last, substring = true))
+        rule.scrollToAndAssert(hasText(last, substring = true), scrollCapFor(Data.cities.size))
         rule.onNode(hasText(last, substring = true)).assertExists()
         assertEquals(58, Data.cities.size)
     }
@@ -256,7 +256,7 @@ class UiTest {
         openHome("riyad")
         val hs = (Data.riyad["hadiths"] as List<*>).map { it as Map<*, *> }
         val ch = (Data.riyad["chapters"] as List<*>).map { it as Map<*, *> }.first { c -> hs.any { (it["ch"] as Double).toInt() == (c["id"] as Double).toInt() } }
-        rule.onNode(hasScrollAction()).performScrollToNode(hasText("" + ch["title"], substring = true))
+        rule.scrollToAndAssert(hasText("" + ch["title"], substring = true))
         rule.onAllNodesWithText("" + ch["title"], substring = true).onFirst().performClick(); rule.waitForIdle()
         val h = hs.first { (it["ch"] as Double).toInt() == (ch["id"] as Double).toInt() }
         val t = h["t"] as String
@@ -316,7 +316,7 @@ class UiTest {
 
     @Test fun juzMapReachesJuz30() {
         openHome("juzMap")
-        rule.onNode(hasScrollAction()).performScrollToNode(hasText("الجزء 30", substring = true))
+        rule.scrollToAndAssert(hasText("الجزء 30", substring = true))
         rule.onNode(hasText("الجزء 30", substring = true)).assertExists()
     }
 
@@ -337,7 +337,7 @@ class UiTest {
                 val lines = ((Snaps.map[id] as Map<*, *>)["l"] as List<*>).map { it as String }.filter { it.isNotBlank() }
                 val last = lines.last()
                 openHome(id)
-                rule.onNode(hasScrollAction()).performScrollToNode(hasText(last))
+                rule.scrollToAndAssert(hasText(last), scrollCapFor(lines.size))
                 assertEquals("last line of $id", true, rule.onAllNodesWithText(last).fetchSemanticsNodes().isNotEmpty())
                 ok++
             } catch (e: Throwable) { failed.add(id + ": " + (e.message ?: e.javaClass.simpleName).take(100)) }
@@ -414,7 +414,7 @@ class UiTest {
         rule.onNodeWithTag("${tag}_title").assertTextEquals(f.t)
         rule.onNodeWithTag("${tag}_q").assertExists()
         val meta = Fatawa.meta(idxJs, coll + "Meta")!!
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("${tag}_src"))
+        rule.scrollToAndAssert(hasTestTag("${tag}_src"))
         rule.onNodeWithTag("${tag}_src").assertTextEquals(meta.source)
         rule.onNodeWithTag("${tag}_back2").performClick(); rule.waitForIdle()
         rule.onNodeWithTag("${tag}_item_0").assertExists()
@@ -452,7 +452,7 @@ class UiTest {
             rule.onNodeWithTag("oi_book_0").assertExists()
             rule.onNodeWithTag("oi_back").performClick(); rule.waitForIdle()
             rule.onNodeWithTag("oi_cat_0").assertExists()
-            rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("oi_legacy_0"))
+            rule.scrollToAndAssert(hasTestTag("oi_legacy_0"), scrollCapFor(lib.books.size))
             rule.onNodeWithTag("oi_legacy_0").performClick(); rule.waitForIdle()
             val legacy = lib.books.filter { it.cat == "legacy" }
             rule.onNodeWithTag("oi_bookname").assertTextEquals(legacy[0].name)
@@ -551,11 +551,11 @@ class UiTest {
         openHome("riyad")
         val hs = (Data.riyad["hadiths"] as List<*>).map { it as Map<*, *> }
         val ch = (Data.riyad["chapters"] as List<*>).map { it as Map<*, *> }.first { c -> hs.any { (it["ch"] as Double).toInt() == (c["id"] as Double).toInt() } }
-        rule.onNode(hasScrollAction()).performScrollToNode(hasText("" + ch["title"], substring = true))
+        rule.scrollToAndAssert(hasText("" + ch["title"], substring = true))
         rule.onAllNodesWithText("" + ch["title"], substring = true).onFirst().assertExists()
         rule.onNodeWithTag("back_home").performClick(); rule.waitForIdle()
         openHome("library")
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("oi_legacy_1"))
+        rule.scrollToAndAssert(hasTestTag("oi_legacy_1"), scrollCapFor(lib.books.size))
         rule.onNodeWithTag("oi_legacy_1").performClick(); rule.waitForIdle()
         rule.onNodeWithTag("oi_bookname").assertTextEquals("دليل الفالحين لابن علان")
     }
@@ -779,7 +779,7 @@ class UiTest {
     }
 
     // ===== BehaviorCoverage دفعة ١: tasbih · calc · datecalc · tools · qibla  (تُلصق داخل class UiTest) =====
-    private fun openHomeScreen(id: String) { rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_$id")); rule.onNodeWithTag("home_$id").performClick() }
+    private fun openHomeScreen(id: String) { rule.scrollToAndAssert(hasTestTag("home_$id"), scrollCapFor(Registry.all().size)); rule.onNodeWithTag("home_$id").performClick() }
 
     @Test fun tasbihCountsUndoesAndResets() {
         openHomeScreen("tasbih")
@@ -797,7 +797,7 @@ class UiTest {
     @Test fun recoveryShowsStepsFromContent() {
         openHomeScreen("recovery")
         rule.onNodeWithTag("recovery_title").assertExists()
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("recovery_step_0"))
+        rule.scrollToAndAssert(hasTestTag("recovery_step_0"))
         rule.onNodeWithTag("recovery_step_0").performClick()
         rule.onNodeWithTag("recovery_body_0").assertExists()
     }
@@ -805,7 +805,7 @@ class UiTest {
     @Test fun guidesOpensAStepFromContent() {
         openHomeScreen("guides")
         rule.onNodeWithTag("guides_title").assertExists()
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("guide_open_wudu"))
+        rule.scrollToAndAssert(hasTestTag("guide_open_wudu"))
         rule.onNodeWithTag("guide_open_wudu").performClick()
         rule.onNodeWithTag("guide_step_wudu_0").assertExists()
     }
@@ -978,7 +978,7 @@ class UiTest {
         rule.onNodeWithTag("calendars_h").assertTextContains(ar(hij), substring = true)
         val hol = Calendars.upcomingDeclared(Assets.holidays, today, 5)
         if (hol.isNotEmpty()) {
-            rule.onNodeWithTag("calendars").performScrollToNode(hasTestTag("calendars_hol_0"))
+            rule.scrollToAndAssert(rule.onNodeWithTag("calendars"), hasTestTag("calendars_hol_0"))
             rule.onNodeWithTag("calendars_hol_0").assertTextContains(hol[0].name, substring = true)
         }
     }
@@ -1001,7 +1001,7 @@ class UiTest {
         rule.onNodeWithTag("emergency_missing").assertDoesNotExist()
         rule.onNodeWithTag("emergency_corner").assertExists()
         val s = model!!.sections.first()
-        rule.onNodeWithTag("emergency_corner").performScrollToNode(hasTestTag("sec_" + s.id))
+        rule.scrollToAndAssert(rule.onNodeWithTag("emergency_corner"), hasTestTag("sec_" + s.id))
         rule.onNodeWithTag("sec_" + s.id).assertTextEquals(s.title)
     }
 
@@ -1033,7 +1033,7 @@ class UiTest {
     @Test fun settingsRowsOpenTheirScreensAndTheDirectionSwitchSticks() {
         for (id in listOf("about", "guide", "licenses", "themes22", "muezzin", "selfcheck")) {
             openHomeScreen("settings")
-            rule.onNodeWithTag("settings_hub").performScrollToNode(hasTestTag("settings_$id"))
+            rule.scrollToAndAssert(rule.onNodeWithTag("settings_hub"), hasTestTag("settings_$id"))
             rule.onNodeWithTag("settings_$id").performClick()
             rule.onNodeWithTag("settings_hub").assertDoesNotExist()
             rule.onNodeWithTag("back_home").performClick()
@@ -1041,7 +1041,7 @@ class UiTest {
         val before = ZadIdentity.current.id
         try {
             openHomeScreen("settings")
-            rule.onNodeWithTag("settings_hub").performScrollToNode(hasTestTag("settings_dir_" + ZadIdentity.B.id))
+            rule.scrollToAndAssert(rule.onNodeWithTag("settings_hub"), hasTestTag("settings_dir_" + ZadIdentity.B.id))
             rule.onNodeWithTag("settings_dir_" + ZadIdentity.B.id).performClick()
             rule.waitForIdle()
             assertEquals(ZadIdentity.B.id, ZadIdentity.current.id)
@@ -1066,9 +1066,9 @@ class UiTest {
         try {
             openHomeScreen("themes22")
             rule.onNodeWithTag("themes22_head").assertExists()
-            rule.onNodeWithTag("themes22_list").performScrollToNode(hasTestTag("themes22_row_${spec.size - 1}"))
+            rule.scrollToAndAssert(rule.onNodeWithTag("themes22_list"), hasTestTag("themes22_row_${spec.size - 1}"), scrollCapFor(spec.size))
             rule.onNodeWithTag("themes22_name_${spec.size - 1}").assertTextEquals(spec.last().name)
-            rule.onNodeWithTag("themes22_list").performScrollToNode(hasTestTag("themes22_row_1"))
+            rule.scrollToAndAssert(rule.onNodeWithTag("themes22_list"), hasTestTag("themes22_row_1"))
             rule.onNodeWithTag("themes22_row_1").performClick()
             rule.waitForIdle()
             assertEquals(spec[1].name, Themes22.Chosen.name)
@@ -1082,7 +1082,7 @@ class UiTest {
             openHomeScreen("appIcons")
             rule.onNodeWithTag("appicons_head").assertExists()
             assertEquals("١٠ بدائل مشحونة", 10, AppIcons.count)
-            rule.onNodeWithTag("appicons_list").performScrollToNode(hasTestTag("appicons_row_10"))
+            rule.scrollToAndAssert(rule.onNodeWithTag("appicons_list"), hasTestTag("appicons_row_10"))
             rule.onNodeWithTag("appicons_name_10").assertTextEquals(AppIcons.ALL.last().name)
             rule.onNodeWithTag("appicons_row_10").performClick()
             rule.waitForIdle()
@@ -1098,7 +1098,7 @@ class UiTest {
     /** «التعزيز الأقصى»: ضغطة واحدة بتشغّل كل الخطوات وتكتب الأرقام اللي اتقاست. */
     @Test fun boostRowRunsEveryStepAndShowsTheMeasuredLine() {
         openHomeScreen("settings")
-        rule.onNodeWithTag("settings_hub").performScrollToNode(hasTestTag("settings_boost"))
+        rule.scrollToAndAssert(rule.onNodeWithTag("settings_hub"), hasTestTag("settings_boost"))
         rule.onNodeWithTag("settings_boost").performClick()
         rule.waitUntil(UiWait.CAP_MS) { ZadBoost.last != null }
         val r = ZadBoost.last!!
@@ -1117,18 +1117,18 @@ class UiTest {
         rule.onNodeWithTag("hifz_title").assertExists()
         rule.onNodeWithTag("hifz_empty").assertExists()
         rule.onNodeWithTag("hifz_add_title").performTextInput("سورة الملك")
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("hifz_add_btn"))
+        rule.scrollToAndAssert(hasTestTag("hifz_add_btn"))
         rule.onNodeWithTag("hifz_add_btn").performClick()
         val id = zadcore.Hifz.idFor(zadcore.Hifz.Kind.SURAH, "سورة الملك", "")
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("hifz_item_$id"))
+        rule.scrollToAndAssert(hasTestTag("hifz_item_$id"))
         rule.onNodeWithTag("hifz_item_$id").assertExists()
         rule.onNodeWithTag("hifz_item_$id").performClick()
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("hifz_grade_5"))
+        rule.scrollToAndAssert(hasTestTag("hifz_grade_5"))
         rule.onNodeWithTag("hifz_grade_5").performClick()
         rule.waitForIdle()
         // الفاصل بعد التقييم الناجح الأول يوم واحد ⇒ العنصر مش مستحق النهاردة تاني
         assertEquals(0, rule.onAllNodesWithTag("hifz_item_$id").fetchSemanticsNodes().size)
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("hifz_progress"))
+        rule.scrollToAndAssert(hasTestTag("hifz_progress"))
         rule.onNodeWithTag("hifz_progress").assertTextContains(
             "اتُراجع النهاردة: " + zadcore.Khatma.arDigits("1") + " من " + zadcore.Khatma.arDigits("1"),
             substring = true,
@@ -1148,15 +1148,15 @@ class UiTest {
         rule.onNodeWithTag("khatma_portion").assertTextContains(zadcore.Khatma.arDigits(planned.portion.toString()), substring = true)
         rule.onNodeWithTag("khatma_remaining").assertTextContains(zadcore.Khatma.arDigits(planned.remaining.toString()), substring = true)
         rule.onNodeWithTag("khatma_finish").assertTextContains(zadcore.Khatma.formatDate(planned.finishDay), substring = true)
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("khatma_advance"))
+        rule.scrollToAndAssert(hasTestTag("khatma_advance"))
         rule.onNodeWithTag("khatma_advance").performClick()
         rule.waitForIdle()
         val left = planned.remaining - planned.portion
         rule.onNodeWithTag("khatma_remaining").assertTextContains(zadcore.Khatma.arDigits(left.toString()), substring = true)
         // هدف فات: التاريخ بيتكتب بأرقام عربية زي ما الشاشة بتعرضه
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("khatma_target"))
+        rule.scrollToAndAssert(hasTestTag("khatma_target"))
         rule.onNodeWithTag("khatma_target").performTextInput(zadcore.Khatma.formatDate(today - 3))
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("khatma_calc"))
+        rule.scrollToAndAssert(hasTestTag("khatma_calc"))
         rule.onNodeWithTag("khatma_calc").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("khatma_impossible_title").assertExists()
@@ -1198,7 +1198,7 @@ class UiTest {
     }
 
     @Test fun takhrijRefusesShortQueryAndSaysSo() {
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_takhrij"))
+        rule.scrollToAndAssert(hasTestTag("home_takhrij"), scrollCapFor(Registry.all().size))
         rule.onNodeWithTag("home_takhrij").performClick()
         rule.onNodeWithTag("takhrij_field").performTextInput("قال رسول")
         rule.waitUntil(UiWait.CAP_MS) {
@@ -1454,13 +1454,13 @@ class UiTest {
         rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("feeling_text_ayah").fetchSemanticsNodes().isNotEmpty() }
         assertTrue("مصدر الآية مش ظاهر", rule.onAllNodesWithTag("feeling_src_ayah").fetchSemanticsNodes().isNotEmpty())
         assertTrue("أساس الآية مش ظاهر", rule.onAllNodesWithTag("feeling_basis_ayah").fetchSemanticsNodes().isNotEmpty())
-        rule.onNodeWithTag("feelings_screen").performScrollToNode(hasTestTag("feeling_text_hadith"))
+        rule.scrollToAndAssert(rule.onNodeWithTag("feelings_screen"), hasTestTag("feeling_text_hadith"))
         assertTrue("الحديث مش ظاهر", rule.onAllNodesWithTag("feeling_text_hadith").fetchSemanticsNodes().isNotEmpty())
         assertTrue("تصنيف إسناد الحديث مش ظاهر", rule.onAllNodesWithTag("feeling_grade_hadith").fetchSemanticsNodes().isNotEmpty())
-        rule.onNodeWithTag("feelings_screen").performScrollToNode(hasTestTag("feeling_text_dua"))
+        rule.scrollToAndAssert(rule.onNodeWithTag("feelings_screen"), hasTestTag("feeling_text_dua"))
         assertTrue("الدعاء مش ظاهر", rule.onAllNodesWithTag("feeling_text_dua").fetchSemanticsNodes().isNotEmpty())
         // الرجوع لاختيار حالة تانية بيرجّع شبكة الحالات.
-        rule.onNodeWithTag("feelings_screen").performScrollToNode(hasTestTag("feelings_back"))
+        rule.scrollToAndAssert(rule.onNodeWithTag("feelings_screen"), hasTestTag("feelings_back"))
         rule.onNodeWithTag("feelings_back").performClick()
         rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("feeling_huzn").fetchSemanticsNodes().isNotEmpty() }
     }
@@ -1472,7 +1472,7 @@ class UiTest {
             rule.runOnIdle { Store.lastRead = 42 }
             openHomeScreen("whereAmI")
             rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithText("وقفت عند صفحة 42", substring = true).fetchSemanticsNodes().isNotEmpty() }
-            rule.onNodeWithTag("where_screen").performScrollToNode(hasTestTag("where_page_42"))
+            rule.scrollToAndAssert(rule.onNodeWithTag("where_screen"), hasTestTag("where_page_42"))
             rule.onNodeWithTag("where_page_42").performClick()
             rule.waitForIdle()
             assertEquals("وجهة النقر", "mushaf", Nav.target)
@@ -1693,7 +1693,7 @@ class UiTest {
         openHomeScreen("surahPages")
         rule.onNodeWithTag("surahpages_title").assertExists()
         rule.onNodeWithTag("surahpages_meta").assertTextContains(ar(Data.quran.size) + " سورة", substring = true)
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("surahpages_row_108"))
+        rule.scrollToAndAssert(hasTestTag("surahpages_row_108"))
         rule.onNodeWithTag("surahpages_row_108").performClick()
         rule.waitForIdle()
         assertEquals("مش فتح صفحة السورة", "topicPage", Nav.target)

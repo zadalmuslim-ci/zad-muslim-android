@@ -9,7 +9,6 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToNode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -112,7 +111,7 @@ class SurahMapTapsTest {
         val t = s.blocks.last().topics.last()
         val tag = "surahmap_topic_${lastBlock}_$lastTopic"
 
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag(tag))
+        rule.scrollToAndAssert(hasTestTag(tag), scrollCapFor(s.blocks.size + s.blocks.sumOf { it.topics.size }))
         rule.onNodeWithTag(tag).performClick()
         rule.mainClock.advanceTimeBy(400)
         rule.waitForIdle()
@@ -129,7 +128,7 @@ class SurahMapTapsTest {
     }
 
     private fun openMapFromSurah() {
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_surah"))
+        rule.scrollToAndAssert(hasTestTag("home_surah"), scrollCapFor(Registry.all().size))
         rule.onNodeWithTag("home_surah").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("to_surahmap").performClick()

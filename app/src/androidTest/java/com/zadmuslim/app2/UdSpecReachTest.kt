@@ -6,7 +6,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -49,7 +48,7 @@ class UdSpecReachTest {
 
         val failed = ArrayList<String>()
         for (id in ids) {
-            rule.onNodeWithTag("home_scroller").performScrollToNode(hasTestTag("home_" + id))
+            rule.scrollToAndAssert(rule.onNodeWithTag("home_scroller"), hasTestTag("home_" + id), scrollCapFor(Registry.all().size))
             rule.onNodeWithTag("home_" + id).performClick()
             rule.waitForIdle()
             if (rule.onAllNodesWithTag("ud_root_" + id).fetchSemanticsNodes().isEmpty()) failed.add(id)

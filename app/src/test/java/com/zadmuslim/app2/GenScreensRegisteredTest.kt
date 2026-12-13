@@ -8,7 +8,6 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.hasScrollAction
-import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasTestTag
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -68,7 +67,7 @@ class GenScreensRegisteredTest {
         // النص اللي الشاشة المفروض ترسمه، مقروء من نفس المصدر اللي الشاشة بتقرا منه.
         val line = SnapReader.lines(id).first { it.isNotBlank() }
 
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_$id"))
+        rule.scrollToAndAssert(hasTestTag("home_$id"), scrollCapFor(Registry.all().size))
         rule.onNodeWithTag("home_$id").performClick()
         rule.waitForIdle()
 

@@ -13,7 +13,6 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.LayoutDirection
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -52,7 +51,7 @@ class TafsirListScreenTest {
         rule.onNodeWithTag("tafsirList_title").assertIsDisplayed()
         for (i in TAFSIR_ROWS.indices) {
             val tag = "tafsirList_row_$i"
-            rule.onNodeWithTag("tafsirList_list").performScrollToNode(hasTestTag(tag))
+            rule.scrollToAndAssert(rule.onNodeWithTag("tafsirList_list"), hasTestTag(tag))
             rule.onNodeWithTag(tag).assertExists()
             val title = Tafsir.title(TAFSIR_ROWS[i].key)
             assertTrue(
@@ -64,7 +63,7 @@ class TafsirListScreenTest {
         for (i in TAFSIR_ROWS.indices) {
             Nav.target = null
             val tag = "tafsirList_row_$i"
-            rule.onNodeWithTag("tafsirList_list").performScrollToNode(hasTestTag(tag))
+            rule.scrollToAndAssert(rule.onNodeWithTag("tafsirList_list"), hasTestTag(tag))
             rule.onNodeWithTag(tag).performClick()
             assertEquals(
                 "الصف " + TAFSIR_ROWS[i].key + " لازم يفتح " + TAFSIR_ROWS[i].go,

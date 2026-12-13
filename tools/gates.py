@@ -1636,6 +1636,10 @@ def build(base):
     # 2026-12-12: G144 — محتوى صفحة السورة المصغّر (مصحف · خرائط · تفاسير · أسماء كتب · أرقام معلنة).
     _plant_topic_pages(base)
     _plant_oem(base)
+    # 2026-12-13: G1000 — الـhelper بتاع السكرول لازم يكون في الشجرة المصنوعة.
+    _h = os.path.join(base, _g1000.HELPER)
+    os.makedirs(os.path.dirname(_h), exist_ok=True)
+    open(_h, "w", encoding="utf-8").write(_g1000.HELPER_STUB)
     # 2026-12-12: _plant_oem بينسخ المانيفست الحقيقي (وفيه ودجت رمضان). الودجت بقى له xml خاص
     # بـinitialLayout صح، فلازم الشجرة المصنوعة تشيله هو كمان — وإلا البوابة بتحمر على شجرة ناقصة.
     _real_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -10426,6 +10430,13 @@ CANARY["G227"] = ("__files__", [
     ("tools/gate/marker_fixtures/canary.txt", "ZZCANARY عنوان كاناري\n"),
 ])
 
+
+# ===== G1000: صفر نداء مباشر لـperformScrollToNode (2026-12-13) — ملف مستقل tools/gate/gate_scroll_cap.py =====
+# ليه: performScrollToNode بتحلّ الهدف في while(true) وبتقف بس على isAtEnd؛ على قائمة lazy اللف
+# ما بيخلصش (frame كل لفة، CPU ١٠٠٪). كل سكرول يمرّ على helper واحد بسقف محاولات.
+import gate_scroll_cap as _g1000
+GATES.append(("G1000", _g1000.NAME, _g1000.gate_scroll_cap))
+CANARY["G1000"] = _g1000.CANARY["G1000"]
 
 if __name__ == "__main__":
     _args = sys.argv[1:]

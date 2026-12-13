@@ -34,7 +34,7 @@ class StartupTest {
         // The load runs on its own thread: the home list only exists once Data.ready flips and Compose recomposes.
         // Scrolling before that finds no scrollable node at all, which is a timing defect in the test, not the app.
         rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodes(hasScrollAction()).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_selfcheck")); rule.onNodeWithTag("home_selfcheck").performClick()
+        rule.scrollToAndAssert(hasTestTag("home_selfcheck"), scrollCapFor(Registry.all().size)); rule.onNodeWithTag("home_selfcheck").performClick()
         rule.onNodeWithTag("status_report").assertExists()
         val txt = StatusReport.text()
         assertTrue("the report must state the cycle count: $txt", txt.contains("من 30 دورة"))

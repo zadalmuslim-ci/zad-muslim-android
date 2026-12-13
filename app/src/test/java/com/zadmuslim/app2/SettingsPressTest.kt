@@ -19,7 +19,6 @@ import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.LayoutDirection
 import java.io.File
 import org.junit.Assert.assertTrue
@@ -118,7 +117,7 @@ class SettingsPressTest {
 
     /** يوصّل للعنصر، يتأكد إنه ظاهر فعلًا، يضغطه، ويستنى التركيب يستقر. */
     private fun clickTag(tag: String) {
-        rule.onNodeWithTag("settings_hub").performScrollToNode(hasTestTag(tag))
+        rule.scrollToAndAssert(rule.onNodeWithTag("settings_hub"), hasTestTag(tag))
         rule.waitForIdle()
         rule.onNodeWithTag(tag).assertIsDisplayed()
         rule.onNodeWithTag(tag).performClick()

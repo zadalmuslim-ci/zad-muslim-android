@@ -9,7 +9,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertTrue
@@ -52,7 +51,7 @@ class SelfCheckDeviceTimingTest {
         )
 
         // نفس مسار المستخدم: من الرئيسية للشاشة، وبعدها ضغطة الزرار.
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_selfcheck"))
+        rule.scrollToAndAssert(hasTestTag("home_selfcheck"), scrollCapFor(Registry.all().size))
         rule.onNodeWithTag("home_selfcheck").performClick()
 
         val t0 = System.nanoTime()
