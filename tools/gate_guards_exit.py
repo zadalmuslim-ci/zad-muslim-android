@@ -37,6 +37,14 @@ def steps(text):
                 out.append((cur, '\n'.join(buf)))
             cur = line.strip()
             buf = [line]
+        elif cur is not None and re.match(r'^\s{0,4}\S', line) and line.strip():
+            # سطر بمسافة بادئة 0-4 = مفتاح جوب أو مفتاح أعلى ⇒ الخطوة خلصت.
+            # من غير الشرط ده، تعليقات الجوب اللي بعدها كانت بتتحسب جوه الخطوة،
+            # و`ci.yml :: verifyCorpusSha` اتمسكت غلط بسبب تعليق بيقول «صفر JUnit XML»
+            # في جوب تاني. بوابة بتعلّم على خطوة سليمة أسوأ من بوابة مش موجودة.
+            out.append((cur, '\n'.join(buf)))
+            cur = None
+            buf = []
         elif cur is not None:
             buf.append(line)
     if cur is not None:
@@ -82,5 +90,42 @@ def main(root='.'):
     return 0
 
 
+def selftest():
+    """حالتان سالبتان — البوابة اللي مالهاش حالة سالبة مانعرفش هي بتشتغل ولا لأ.
+    (١) «مامقاسش» + `if:` ⇒ skipped مش failed.
+    (٢) «مامقاسش» بلا `if:` ⇒ failed.
+    """
+    import tempfile, shutil
+    ok = True
+    tmp = tempfile.mkdtemp()
+    try:
+        wf = os.path.join(tmp, WORKFLOWS)
+        os.makedirs(wf)
+        open(os.path.join(wf, 'a.yml'), 'w', encoding='utf-8').write(
+            "jobs:\n  j:\n    steps:\n      - name: measured-ish\n"
+            "        if: always()\n        run: |\n          echo 'مامقاسش'\n")
+        rc = main(tmp)
+        if rc != 0:
+            ok = False
+            print('SELFTEST FAIL: خطوة بـif: اتحسبت فشل')
+        else:
+            print('SELFTEST OK: «مامقاسش» + if: ⇒ skipped')
+        open(os.path.join(wf, 'b.yml'), 'w', encoding='utf-8').write(
+            "jobs:\n  j:\n    steps:\n      - name: bad\n"
+            "        run: |\n          echo 'مامقاسش'\n")
+        rc = main(tmp)
+        if rc == 0:
+            ok = False
+            print('SELFTEST FAIL: خطوة بلا if: عدّت')
+        else:
+            print('SELFTEST OK: «مامقاسش» بلا if: ⇒ failed')
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    print('SELFTEST: ' + ('PASS' if ok else 'FAIL'))
+    return 0 if ok else 1
+
+
 if __name__ == '__main__':
+    if len(sys.argv) > 1 and sys.argv[1] == '--selftest':
+        sys.exit(selftest())
     sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else '.'))
