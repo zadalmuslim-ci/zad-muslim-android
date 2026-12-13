@@ -2307,7 +2307,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-1fad04a29473a5fbf7aea6294e3f3bd3749878b5fc420511c81e1e014f3cd4e8  ./docs/NUMBERS.md
+064223d7bbea16b87b1352c44a7a54c076aaeecc9bf98b66b370e2036823ac43  ./docs/NUMBERS.md
 3e84b8ffa831bc823f9bafdc6e36b3d227048b1bd026cf96936204e61c009efe  ./docs/PROCEDURE_VERIFY.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 12bb59ee0005b80d4f16837ddc6676537a6a2fd60115e2da0c0fc06bd4e28dbf  ./docs/README.md
@@ -3027,7 +3027,7 @@ f6cba67772ac2d95ea3a69b45da10ffb0becb00447bf4c45421bef6b5e28b67a  ./tools/topic_
 42cd2d1309a7d70e9b528d3550bdc5c2fb7af40c65d42969951d0a25aab18d3c  ./tools/topics_build.py
 ac92ce6a0895765a85741b14a0d3daa4d84e204e1fd73e606d86af682a20df65  ./tools/topics_index.tsv
 0d8b4593f1abf32cc973046066e57d90f7215601c5b94373c657a11bab99ae58  ./tools/ui_audit.py
-9ca9df25e22afd7ad21da43ad5becf17706b41eb95f6776769f1982f471229c5  ./tools/ui_pins.json
+295077639acf240fe74d14cc78ea66b34c1182b2a551c11fba9ebb11108e9ece  ./tools/ui_pins.json
 f450b908f10b419f567cb63de2b1c1e65ae9a4ab668ecf530f5cde685de00d43  ./tools/ui_spell_allow.tsv
 b13416911db32fecd48cb19312eeb99fae4c2eb8600ca677037736351b780b45  ./tools/ui_spell_forbidden.tsv
 aca2a1b740e0ad9ad526ed707ca7c220c001a3929a92a31afc1d471d2a74e060  ./tools/unit_report.py
