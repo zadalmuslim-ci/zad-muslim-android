@@ -182,6 +182,15 @@ jobs:
             adb pull "/sdcard/Android/data/$APP_ID/files/screens/." shots/ || echo "::warning::سحب صور الشاشات فشل"
             adb pull "/data/data/$APP_ID/files/../cache/." shots_cache/ 2>/dev/null || true
             echo "SHOTS=$(ls shots/*.png 2>/dev/null | wc -l)"
+            # 2026-12-13: إثبات استرجاع النسخة (بوابة G622). التست بيكتب JSON في مجلد التطبيق،
+            # والمولّد بينشره في RESULTS/ — من غيره البوابة بتفضل N/A للأبد (ثقب سلسلة إثبات).
+            adb shell am instrument -w -r -e class com.zadmuslim.app2.BackupRestoreProofTest "$APP_ID.test/androidx.test.runner.AndroidJUnitRunner" > restore.txt 2>&1; echo "RESTORE_EXIT=$?"
+            tail -25 restore.txt
+            grep -q "FAILURES!!!" restore.txt && { echo "::error::BACKUP_RESTORE_TEST_FAILED"; exit 1; } || true
+            adb pull "/sdcard/Android/data/$APP_ID/files/RESULTS/backup_restore.json" backup_restore.json \
+              || adb exec-out run-as "$APP_ID" cat files/backup_restore.json > backup_restore.json || true
+            python3 tools/backup_restore_publish.py backup_restore.json --device \
+              || { echo "::error::BACKUP_RESTORE_PROOF_FAILED"; exit 1; }
 
       - name: emulator_smoke.tsv — من الرندر مش من السجل
         if: always()

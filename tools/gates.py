@@ -10146,16 +10146,16 @@ CANARY["G224"] = ("__files__", [
 
 
 
-# ---------------------------------------------------------------- G218: دالة تطبيع واحدة
+# ---------------------------------------------------------------- G620: دالة تطبيع واحدة
 # 2026-12-13: مسار بحث القرآن كان فيه تلات نسخ محلية من التطبيع، كل واحدة ناقصة علامة:
 # zadNormAyah بتسيب U+06E1/U+0653/U+08F0..08F2 ⇒ ٧٬٨٧٠ من ١٤٬٦٣٧ كلمة قرآنية (٥٣٫٨٪) مش بتتلاقى،
 # ومثال الشاشة المكتوب في Screens.kt:268 («قل هو الله») بيرجّع صفر آية. SearchNorm بيوصّل
 # ١٤٬٦٣٧/١٤٬٦٣٧، وبالشكلين وبفصل «يا» كمان. القاعدة: دالة واحدة، والباقي مندوبين.
 import gate_single_norm as _g218
 
-GATES.append(("G218", "دالة تطبيع واحدة (SearchNorm) — أي شيل تشكيل تاني في الشجرة ⇒ FAIL", _g218.gate_std))
-# كاناري G218: دالة تطبيع جديدة بره الجرد ⇒ لازم تحمر.
-CANARY["G218"] = ("__files__", [
+GATES.append(("G620", "دالة تطبيع واحدة (SearchNorm) — أي شيل تشكيل تاني في الشجرة ⇒ FAIL", _g218.gate_std))
+# كاناري G620: دالة تطبيع جديدة بره الجرد ⇒ لازم تحمر.
+CANARY["G620"] = ("__files__", [
     ("app/src/main/java/zz/ZzNorm.kt",
      "package zz\n\nfun zzNorm(s: String): String {\n"
      "    val b = StringBuilder(s.length)\n"
@@ -10394,6 +10394,20 @@ def _plant_mushaf_manifest(base):
             capture_output=True, text=True)
 
 
+def _plant_exported_allow(base):
+    # G624: قايمة أسباب المكوّنات المكشوفة ملف حقيقي في الريبو — المولّد بينسخه (نسخ بايتات،
+    # مش تأليف أسباب)، والكاناري بيزرع مكوّن مكشوف مش في القايمة ⇒ بتحمر.
+    import shutil as _sh
+    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    src = os.path.join(repo, "tools", "EXPORTED_ALLOW.tsv")
+    if not os.path.isfile(src):
+        raise RuntimeError("المولّد مش قادر يزرع — EXPORTED_ALLOW.tsv غايب: %s" % src)
+    dst = os.path.join(base, "tools", "EXPORTED_ALLOW.tsv")
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    _sh.copyfile(src, dst)
+    _ensure_owner(base, "tools/EXPORTED_ALLOW.tsv", "ci")
+
+
 def _plant_states_floor(base):
     # G102: أرضية تغطية الحالات. الشجرة المصنوعة مالهاش `tools/STATES_FLOOR.txt` ولا شاشة مربوطة
     # بمكوّن الحالات ⇒ «مفيش أرضية مسجّلة». المولّد بيزرع شاشة موصولة واحدة، **ويعدّ** الشاشات
@@ -10401,9 +10415,14 @@ def _plant_states_floor(base):
     R = os.path.join(base, "app", "src", "main", "java", "com", "zadmuslim", "app2")
     if not os.path.isdir(R):
         raise RuntimeError("المولّد مش قادر يزرع أرضية الحالات — مجلد الشاشات غايب: %s" % R)
+    # 2026-12-13: سطر لوج نضيف (النوع + بصمة) — من غيره G621 بترجع N/A على شجرة مفيش فيها لوجات،
+    # والكاناري بيزرع الشكل الممنوع (Throwable) ⇒ بتحمر.
     _plant_file(base, "app/src/main/java/com/zadmuslim/app2/ScreenWired.kt",
                 "package com.zadmuslim.app2\n\n"
-                "fun screenWiredState() = ZadStateView(state = ZadListState.EMPTY)\n")
+                "fun screenWiredState() = ZadStateView(state = ZadListState.EMPTY)\n\n"
+                "fun screenWiredLog(e: Throwable) {\n"
+                "    android.util.Log.w(\"ZadWired\", \"probe \u00b7 \" + e.javaClass.simpleName)\n"
+                "}\n")
     _ensure_owner(base, "app/src/main/java/com/zadmuslim/app2/ScreenWired.kt", "ui")
     wired = []
     for f in sorted(os.listdir(R)):
@@ -10433,6 +10452,151 @@ def _plant_workflows(base):
     if not os.path.isdir(os.path.join(base, ".git")):
         _sp.run(["git", "init", "-q"], cwd=base, capture_output=True)
         _sp.run(["git", "add", "-A", "-f"], cwd=base, capture_output=True)
+
+
+# ===== G621: لوج ما بيسرّبش نص من عند المستخدم (2026-12-13 · V-01) =====
+# العيب: `Log.w("ZadPdf", what, e)` بيسجّل نص الاستثناء، ونص استثناء قارئ PDF بيحمل اسم ملف
+# المستخدم أو مساره. القاعدة: ممنوع Throwable في أي لوج، ورسالة اللوج لازم تكون ثابت أو تحمل
+# نوع/بصمة (`javaClass.simpleName` أو `hashCode()`)، مش نص متغيّر.
+def G621(root):
+    bad = []
+    scanned = 0
+    for p in glob.glob(os.path.join(root, "app", "src", "main", "**", "*.kt"), recursive=True):
+        rel = os.path.relpath(p, root).replace(os.sep, "/")
+        txt = open(p, encoding="utf-8", errors="replace").read()
+        # 2026-12-13: القص على السطر كان بيفوّت النداء الجوّه سطر واحد (`... ) }`) — الكاناري
+        # عدّى بسبب كده. التحليل بقى بمطابقة أقواس على نص الملف كله.
+        for m in re.finditer(r"Log\.[divew]\s*\(", txt):
+            i = m.end() - 1
+            depth, j = 0, i
+            while j < len(txt):
+                if txt[j] == "(":
+                    depth += 1
+                elif txt[j] == ")":
+                    depth -= 1
+                    if depth == 0:
+                        break
+                j += 1
+            args = txt[i + 1:j]
+            parts, depth2, cur = [], 0, ""
+            for ch in args:
+                if ch in "([{":
+                    depth2 += 1
+                elif ch in ")]}":
+                    depth2 -= 1
+                if ch == "," and depth2 == 0:
+                    parts.append(cur.strip()); cur = ""
+                else:
+                    cur += ch
+            parts.append(cur.strip())
+            line_no = txt[:m.start()].count("\n") + 1
+            scanned += 1
+            if len(parts) >= 3:
+                bad.append("%s:%d لوج بيمرّر Throwable" % (rel, line_no))
+                continue
+            msg = parts[1] if len(parts) > 1 else ""
+            ok = ('"' in msg and ("javaClass.simpleName" in msg or "hashCode()" in msg)) or \
+                 re.fullmatch(r'"[^"]*"', msg)
+            if not ok:
+                bad.append("%s:%d رسالة لوج من متغيّر بلا نوع/بصمة" % (rel, line_no))
+    if not scanned:
+        return None, "صفر نداء لوج في الشجرة — مفيش حاجة تتقاس (N/A مش PASS)"
+    if bad:
+        return False, "لوجات بتسرّب: " + " · ".join(bad[:6])
+    return True, "لوجات=%d · صفر تسريب (صفر Throwable · كل رسالة ثابت أو فيها نوع/بصمة)" % scanned
+
+
+GATES.append(("G621", "لوج ما بيسرّبش نص من عند المستخدم (Throwable/متغيّر بلا بصمة)", G621))
+CANARY["G621"] = ("__append__", ("app/src/main/java/com/zadmuslim/app2/PdfReaderScreen.kt",
+                                 '\nprivate fun leakProbe(what: String, e: Throwable) { android.util.Log.w("ZadPdf", what, e) }\n'))
+
+
+# ===== G624: كل مكوّن exported له سبب مكتوب (2026-12-13 · V-03) =====
+def G624(root):
+    man = os.path.join(root, "app", "src", "main", "AndroidManifest.xml")
+    allow_p = os.path.join(root, "tools", "EXPORTED_ALLOW.tsv")
+    if not os.path.isfile(man):
+        return None, "مفيش مانيفست — غير مقيس"
+    txt = open(man, encoding="utf-8", errors="replace").read()
+    exported = []
+    for m in re.finditer(r"<(activity|activity-alias|service|receiver|provider)\b([^>]*)>", txt):
+        attrs = m.group(2)
+        if 'android:exported="true"' not in attrs:
+            continue
+        nm = re.search(r'android:name="([^"]+)"', attrs)
+        if nm:
+            exported.append(nm.group(1))
+    if not exported:
+        return False, "صفر مكوّن exported — البوابة مش بتقيس حاجة"
+    if not os.path.isfile(allow_p):
+        return False, "tools/EXPORTED_ALLOW.tsv مش موجود — مفيش سبب مكتوب لأي مكوّن"
+    allow = {}
+    for line in open(allow_p, encoding="utf-8"):
+        if not line.strip() or line.startswith("#"):
+            continue
+        parts = line.rstrip("\n").split("\t")
+        if len(parts) >= 2 and parts[1].strip():
+            allow[parts[0].strip()] = parts[1].strip()
+    missing = [e for e in exported if e not in allow]
+    stale = [k for k in allow if k not in exported]
+    if missing:
+        return False, "مكوّنات exported بلا سبب مكتوب: %s" % " · ".join(missing[:6])
+    if stale:
+        return False, "أسباب لمكوّنات مش exported: %s" % " · ".join(stale[:6])
+    return True, "exported=%d · كلهم لهم سبب مكتوب" % len(exported)
+
+
+GATES.append(("G624", "كل مكوّن exported له سبب مكتوب في EXPORTED_ALLOW.tsv", G624))
+CANARY["G624"] = ("__append__", ("app/src/main/AndroidManifest.xml",
+                                 '\n  <activity android:name=".GhostExported" android:exported="true"/>\n'))
+
+
+# ===== G622: إثبات استرجاع النسخة الاحتياطية (2026-12-13 · V-09 prerequisite) =====
+# الشرط اللي الأب حدده قبل أي تغيير في مفاتيح التخزين: صدّر ⇒ امسح ⇒ استورد ⇒ كل الأقسام رجعت
+# بنفس العدّ. البوابة بتقرا `RESULTS/backup_restore.json` (يكتبه BackupRestoreProofTest على الرانر)
+# وترفض أي قسم ناقص أو عدّ صفر (صفر = MISSING مش نجاح) أو عدّ ما رجعش زي ما كان.
+_BAK_SECTIONS = ("reading", "hifz", "khatma", "prayer", "settings", "notes", "readers", "userdata")
+
+
+def G622(root):
+    import json as _j
+    p = os.path.join(root, "RESULTS", "backup_restore.json")
+    if not os.path.isfile(p):
+        return None, "مفيش RESULTS/backup_restore.json — إثبات الاسترجاع مش متشغّل (N/A مش PASS)"
+    try:
+        d = _j.load(open(p, encoding="utf-8"))
+    except BaseException as e:
+        return False, "الملف مش JSON صالح: %s" % (e.__class__.__name__,)
+    # 2026-12-13 (قرار الأب): السبعة **ثابتة**، مش قايمة بيعلنها التست — الحفظ أهم حاجة عند محمد،
+    # فنسخة ترجع من غيره = نسخة فاشلة. أي قسم ناقص أو بصفر أو بانحراف ⇒ FAIL.
+    missing = [k for k in _BAK_SECTIONS if k not in d]
+    if missing:
+        return False, "أقسام مش مقيسة في الإثبات: %s" % " · ".join(missing)
+    zero, drift = [], []
+    for k in _BAK_SECTIONS:
+        v = d[k]
+        if not isinstance(v, dict) or "before" not in v or "after" not in v:
+            missing.append(k)
+            continue
+        if not v["before"]:
+            zero.append("%s=0" % k)
+        if v["before"] != v["after"]:
+            drift.append("%s %s→%s" % (k, v["before"], v["after"]))
+    if missing:
+        return False, "أقسام بلا before/after: %s" % " · ".join(missing)
+    if zero:
+        return False, "أقسام بعدّ صفر قبل التصدير (صفر = MISSING مش نجاح): %s" % " · ".join(zero)
+    if drift:
+        return False, "أقسام ما رجعتش زي ما كانت: %s" % " · ".join(drift[:6])
+    return True, "استرجاع كامل %d/%d · كل العدّادات رجعت زي ما كانت" % (len(_BAK_SECTIONS), len(_BAK_SECTIONS))
+
+
+GATES.append(("G622", "إثبات استرجاع النسخة: صدّر ⇒ امسح ⇒ استورد ⇒ نفس العدّادات", G622))
+CANARY["G622"] = ("__files__", [("RESULTS/backup_restore.json",
+                                 '{"reading":{"before":5,"after":4},"hifz":{"before":3,"after":3},'
+                                 '"khatma":{"before":1,"after":1},"prayer":{"before":7,"after":7},'
+                                 '"settings":{"before":4,"after":4},"notes":{"before":2,"after":2},'
+                                 '"readers":{"before":1,"after":1},"userdata":{"before":1,"after":1}}')])
 
 
 def _plant_androidtest_entry(base):
@@ -10480,6 +10644,7 @@ def build(base):
     _plant_gen713(base)
     _plant_screendef_baseline(base)
     _plant_states_floor(base)
+    _plant_exported_allow(base)
     _plant_workflows(base)
     _plant_spell_pins(base)
 

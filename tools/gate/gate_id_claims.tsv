@@ -76,7 +76,6 @@ G206	pre-2026-12-13	registered before the register existed	2026-12-13
 G209	pre-2026-12-13	registered before the register existed	2026-12-13
 G210	pre-2026-12-13	registered before the register existed	2026-12-13
 G212	pre-2026-12-13	registered before the register existed	2026-12-13
-G218	pre-2026-12-13	registered before the register existed	2026-12-13
 G221	pre-2026-12-13	registered before the register existed	2026-12-13
 G223	pre-2026-12-13	registered before the register existed	2026-12-13
 G224	pre-2026-12-13	registered before the register existed	2026-12-13
@@ -135,3 +134,7 @@ G385	agent-01M9Q28Q06JDKDK65951H0ZMVX	بوابة محتوى مرقّمة من G2
 G300	agent-01M9PZ2MN9J660D48B6P9MTMV6	إثبات الكاناري — tools/canary_proof.py: صفر بوابة بلا كاناري وصفر كاناري مامسكش	2026-12-13	
 G301	agent-01M9PZ2MN9J660D48B6P9MTMV6	بوابة على السجل: كل بوابة ليها كاناري ومفيش بوابة بتعدّي على شجرة فاضية — tools/gate_meta.py --registry	2026-12-13
 G302	agent-01M9PZ2MN9J660D48B6P9MTMV6	نظافة الأدوات: بدائل regex مرتبة + مطابقة عربية — tools/gate_hygiene.py	2026-12-13
+G620	agent-01M9Q257YNM2XG9JTM0HST0PP2	بوابة التطبيع الموحّد (SearchNorm) — أُعيد ترقيمها من G218	2026-12-13	
+G621	agent-01M9Q257YNM2XG9JTM0HST0PP2	لوج ما بيسرّبش نص من عند المستخدم (V-01)	2026-12-13	
+G622	agent-01M9Q257YNM2XG9JTM0HST0PP2	إثبات استرجاع النسخة الاحتياطية قبل تغيير المفاتيح	2026-12-13	
+G624	agent-01M9Q257YNM2XG9JTM0HST0PP2	كل مكوّن exported له سبب مكتوب (V-03)	2026-12-13	
