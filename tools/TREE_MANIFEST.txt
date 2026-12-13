@@ -946,7 +946,7 @@ f9ca07f2614797e2eb5bea683052e31edd7f45af820958686d7e9e1270ab6ca6  ./app/src/main
 c80f4f3ada9a5186c751967bf971be753f84ffbeeb50cd77a24bdfc0340fea3b  ./app/src/main/java/com/zadmuslim/app2/AlarmScheduler.kt
 caf3a9bae8848aee14426be9732c8f291a9c929e9498a3f9c6a9b006b2cc0395  ./app/src/main/java/com/zadmuslim/app2/AnswerScreen.kt
 190be68809cd796c188ae46e5567685126bafde836d15fe455745a35ce0f7ac4  ./app/src/main/java/com/zadmuslim/app2/ApkScheme.kt
-76e80efff08f3af0d9fbeac1304b20619674610a1e7947e9ef813f44c421bd77  ./app/src/main/java/com/zadmuslim/app2/ApkShare.kt
+fe0b983ae25a73225ec4ab3099a471092d00c227f5b6057fc7cc31f017a51f9b  ./app/src/main/java/com/zadmuslim/app2/ApkShare.kt
 91e5101ee15edc04ac4559a8526aee34b86b7c032080a1ec09ee5af6c9518696  ./app/src/main/java/com/zadmuslim/app2/AppClock.kt
 0fefbfc75c80d1f0e51bbe464c50557ed089a665e509227b80b310407fbef32c  ./app/src/main/java/com/zadmuslim/app2/AppFont.kt
 afda9d10ba00a5b042de1253430cb36fc14f0b1d569d023a49c43b094673488c  ./app/src/main/java/com/zadmuslim/app2/AppIcons.kt
@@ -1026,7 +1026,7 @@ f850d0e57524081288889c45a50c1bf2a3431d31afadfe6e72126981a2f1ad4a  ./app/src/main
 427bfe25216f625a698548690b30066eb682af6b60350ecef6e9fb8433002adc  ./app/src/main/java/com/zadmuslim/app2/Footnotes.kt
 9fe16f6056514d0107e51f956b07ec5fadc8cfedb614a8b1220e13d3a6e0f1d3  ./app/src/main/java/com/zadmuslim/app2/Friday.kt
 d017b9dd1cb519d91401bc7475c0f7678dd758791d15cd1f34adeab2d97e1fdb  ./app/src/main/java/com/zadmuslim/app2/FridayScheduler.kt
-179f1b62b5217402e2625f0a6c17a4a8b2cc79355b03edb402bbece146701c3a  ./app/src/main/java/com/zadmuslim/app2/Gen713.kt
+c94b6a66278c9f0ec3fd19fcd291d38a3b272f0786930c17a34535ee776139b8  ./app/src/main/java/com/zadmuslim/app2/Gen713.kt
 7bc44f2a68ec4aa802fa849bd65a3760831f0af3f549a3c1260f2911365520d6  ./app/src/main/java/com/zadmuslim/app2/GenScreens.kt
 42cb54c0959dc8f50f105a4d029d30b88fedb838ac4b2574004417e663fd0891  ./app/src/main/java/com/zadmuslim/app2/Gharib.kt
 b6557f5b79648bff30467613db50788bf1c8f8622b2e13d04d823d0b4a0ce1b5  ./app/src/main/java/com/zadmuslim/app2/Glass.kt

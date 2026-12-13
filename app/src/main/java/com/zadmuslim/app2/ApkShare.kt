@@ -232,7 +232,10 @@ object ApkShare {
         (b[at].toInt() and 0xff) or ((b[at + 1].toInt() and 0xff) shl 8) or
             ((b[at + 2].toInt() and 0xff) shl 16) or ((b[at + 3].toInt() and 0xff) shl 24)
 
-    /** الشهادة المتوقعة: نسخة الـCI ليها مفتاح مؤقت وبصمته محقونة وقت البناء؛ غير كده توقيع الإصدار. */
+    /** الشهادة المتوقعة: نسخة الـCI ليها مفتاح مؤقت وبصمته محقونة وقت البناء؛ غير كده توقيع الإصدار.
+     *  2026-12-13 (خطأ كومبايل من رن 0743b194): الاسم الصح هو [SignatureGuard] مش `Security` — ده الكائن
+     *  اللي بيتحقق من التوقيع وقت التشغيل (actual/certOf/decide/verify)، والثابت جوّاه
+     *  (Security.kt:123) هو نفسه [CertPolicy.EXPECTED_CERT_SHA256] حرف بحرف: مصدر واحد مش نسختين. */
     fun expectedCert(ctx: Context): String =
         if (BuildConfig.CI_CERT_SHA.isNotEmpty()) BuildConfig.CI_CERT_SHA else SignatureGuard.EXPECTED_CERT_SHA256
 
