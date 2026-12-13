@@ -24,6 +24,12 @@ ENTRY_TITLE_MAX = 120   # مدخل قصير ⇒ عنوان قسم؛ أطول ⇒
 def strip_markup(s):
     s = re.sub(r'\s?PageV\d+P\d+', '', s)
     s = re.sub(r'\s?ms\d+', '', s)
+    # 2026-12-13 (main): تفريغات ويكي مصدر بتسيب وسوم HTML وأقواس قوالب جوّه المتن.
+    # مقيس في `x033` (النكت والعيون للماوردي): ٤٬٤٣٩ سطر فيه <div dir="rtl" id="book-container">
+    # و`{{` حوالين آية. الوسم والقوس مش نص كتاب، والنص اللي بينهم بيفضل زي ما هو.
+    s = re.sub(r'</?div[^>]*>', ' ', s)
+    s = re.sub(r'</?span[^>]*>', ' ', s)
+    s = re.sub(r'\{\{|\}\}', ' ', s)
     return s
 
 
@@ -202,6 +208,15 @@ def main():
             if TITLE_MARK.match(t):
                 t = TITLE_MARK.sub('', t, count=1).strip()
                 marks += 1
+            # 2026-12-13 (main): ماركر الصفحة ممكن يبقى **ملزوق في آخر عنوان حقيقي**
+            # («كتاب الوحي PageV01P216» في olf01) أو وسم span في آخره («…</span>» في oumd01).
+            # فالتنضيف بيتطبق على كل عنوان، مش بس اللي بيبدأ بعلامة صفحة.
+            t2 = strip_markup(t).strip()
+            if t2 != t:
+                marks += 1
+                t = t2
+            if not t and not (b or '').strip():
+                continue
             fixed.append((t, b))
         secs = fixed
     arr = [[t, b] for t, b in secs]

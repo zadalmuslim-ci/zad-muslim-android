@@ -282,6 +282,8 @@ def main():
     ap.add_argument('--out', default='', help='ملف الباك الناتج')
     ap.add_argument('--manifest-out', default='', help='مانيفست ZPKMANIFEST2 الناتج')
     ap.add_argument('--pin-out', default='', help='جدول البصمات (اسم<TAB>بايت<TAB>sha256) — السطر بيتحدّث مش يتكرر')
+    ap.add_argument('--catalog', default='',
+                    help='oi_books.json used to group keys (default: next to --src)')
     ap.add_argument('--keys-from-tree', metavar='OUT',
                     help='يولّد ملف مفاتيح من الشجرة (كل <key><NN>.lzma) ويكتبه في OUT')
     ap.add_argument('--cover-all', action='store_true', default=True,
@@ -329,14 +331,34 @@ def main():
                     continue
                 tree_keys.setdefault(m.group('key'), 0)
                 tree_keys[m.group('key')] += 1
-        with open(a.keys_from_tree, 'w', encoding='utf-8') as f:
-            f.write('# مفاتيح متولّدة من الشجرة %s — %d مفتاحًا. متكتبهاش بالإيد.\n'
-                    % (a.src, len(tree_keys)))
-            for k in sorted(tree_keys):
-                f.write('%s\n' % k)
-        print('== مفاتيح من الشجرة: %d مفتاحًا ⇒ %s' % (len(tree_keys), a.keys_from_tree))
+        # 2026-12-13: the file must carry `[group]` lines too. Without them --group/--exclude-group
+        # cannot select anything and MANIFEST_ALL stops on the missing-keys report. The group is the
+        # catalog category (`cat`); keys that are not in the catalog go to a visible `uncatalogued`
+        # group instead of being dropped.
+        cat_path = a.catalog or os.path.normpath(os.path.join(a.src, '..', 'oi_books.json'))
+        key_cat, cat_order = {}, []
+        if os.path.isfile(cat_path):
+            cat = json.load(open(cat_path, encoding='utf-8'))
+            cat_order = list((cat.get('cats') or {}).keys())
+            for row in cat.get('books') or []:
+                if row.get('key') and row.get('cat'):
+                    key_cat[row['key']] = row['cat']
+        grouped = {}
         for k in sorted(tree_keys):
-            print('  %-12s %d ملف' % (k, tree_keys[k]))
+            grouped.setdefault(key_cat.get(k, 'uncatalogued'), []).append(k)
+        order = [c for c in cat_order if c in grouped] + sorted(c for c in grouped if c not in cat_order)
+        with open(a.keys_from_tree, 'w', encoding='utf-8') as f:
+            f.write('# keys generated from the tree %s - %d keys in %d groups. Never hand-written.\n'
+                    % (a.src, len(tree_keys), len(order)))
+            for g in order:
+                f.write('[%s]\n' % g)
+                for k in grouped[g]:
+                    f.write('%s\n' % k)
+        print('== keys from tree: %d keys in %d groups => %s'
+              % (len(tree_keys), len(order), a.keys_from_tree))
+        for g in order:
+            head = ' '.join(grouped[g][:6]) + (' ...' if len(grouped[g]) > 6 else '')
+            print('  [%s] %d keys: %s' % (g, len(grouped[g]), head))
         return 0
 
     if not os.path.isdir(a.src):
@@ -441,10 +463,15 @@ def main():
             # دخلوا الشجرة (a632767) والقايمة فضلت ٦٢ مفتاحًا، فالبناء الموثّق بقى مستحيل. الرسالة
             # دلوقتي بتقول **المفاتيح الناقصة** والطريق اللي بيولّدها من الشجرة، مش سطور ملفات بس.
             def _key_of(rel):
-                base = rel.rsplit('/', 1)[-1][:-len('.lzma')]
-                if base.endswith('_idx'):
-                    base = base[:-len('_idx')]
-                return re.sub(r'\d+$', '', base) or base
+                # 2026-12-13: the old rule stripped every trailing digit, so `arb4001.lzma` was
+                # reported as key `arb` and `x01801.lzma` as `x` - a misleading list
+                # ("missing keys: arb bk dalil fb ms tm x z"). Same rule as resolve(): the file
+                # name minus the two-digit volume id is the key.
+                name = rel.rsplit('/', 1)[-1]
+                if name.endswith('_idx.lzma'):
+                    return name[:-len('_idx.lzma')]
+                m = VOL_LZMA.match(name)
+                return m.group('key') if m else name[:-len('.lzma')]
             missing = sorted({_key_of(r) for r in orphan})
             sys.stderr.write('build_pack.py: %d ملف .lzma في الشجرة مالوش مدخل في الحزمة:\n'
                              % len(orphan))

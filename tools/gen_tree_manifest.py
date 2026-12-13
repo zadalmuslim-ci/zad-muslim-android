@@ -108,6 +108,43 @@ def list_files(root, exclude):
     return out
 
 
+def untracked(root, exclude, self_path=None):
+    """ملفات على القرص ومش متتبَّعة في git — كانت بتتشال بصمت من المانيفست.
+
+    `list_files` بيقرا `git ls-files` (المتتبَّع بس)، فملف untracked جوّه مجلد متتبَّع كان
+    بيغيب من المانيفست و`--check` بيقول IN STEP على شجرة فيها أصل مشحون مش محسوب.
+    (نفس صنف التغطية الكاذبة: أداة بتتحقق من اللي تعرفه بس.)
+
+    بترجع مسارات نسبية للشجرة، من غير مجلدات `exclude` ومن غير المانيفست نفسه.
+    """
+    import subprocess
+    try:
+        top = subprocess.run(["git", "-C", root, "rev-parse", "--show-toplevel"],
+                             capture_output=True, text=True, check=True).stdout.strip()
+        raw = subprocess.run(["git", "-C", top, "ls-files", "--others", "--exclude-standard", "-z"],
+                             capture_output=True, check=True).stdout.decode("utf-8", "replace")
+    except Exception:
+        return []
+    root_abs = os.path.abspath(root)
+    self_abs = os.path.abspath(self_path) if self_path else None
+    out = []
+    for rel in raw.split("\x00"):
+        if not rel:
+            continue
+        full = os.path.abspath(os.path.join(top, rel))
+        if not full.startswith(root_abs + os.sep):
+            continue
+        if self_abs and full == self_abs:
+            continue
+        trel = os.path.relpath(full, root_abs).replace(os.sep, "/")
+        parts = trel.split("/")
+        if any(p in exclude for p in parts[:-1]):
+            continue
+        out.append(trel)
+    out.sort()
+    return out
+
+
 def render(root, exclude, self_path=None):
     # The manifest is not a row in itself: its own hash would be the hash of the previous version,
     # so --check could never come back in step. Excluded, and said out loud here.
@@ -137,9 +174,16 @@ def main():
         except OSError:
             print('STALE: %s is missing' % a.out)
             return 1
-        if cur == body:
-            print('IN STEP: %s (%d lines)' % (a.out, body.count('\n')))
+        loose = untracked(os.path.abspath(a.tree), exclude, a.out)
+        if cur == body and not loose:
+            print('IN STEP: %s (%d lines) · untracked=0' % (a.out, body.count('\n')))
             return 0
+        if loose:
+            for rel in loose[:10]:
+                print('  ? untracked ' + rel)
+            print('FAIL: %d ملف على القرص ومش متتبَّع في git — مش في المانيفست ومش محسوب '
+                  '(الملف اللي مش متتبَّع لازم يبان، مش يتشال)' % len(loose))
+            return 1
         old = set(cur.split('\n'))
         new = set(body.split('\n'))
         for line in sorted(new - old)[:10]:

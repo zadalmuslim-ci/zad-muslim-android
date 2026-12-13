@@ -329,7 +329,6 @@ object SchemaGuard {
             "content1.js", "content2.js" -> all(name, text).containsKey("content")
             "content3.js" -> all(name, text).let { it.containsKey("content") || it.containsKey("guides") }
             "bid_index.js" -> (js("bid_index.js", text, "bidIdx") as List<*>).isNotEmpty()
-            "asd_index.js" -> (js("asd_index.js", text, "asdIdx") as List<*>).isNotEmpty()
             "bz_index.js" -> (js("bz_index.js", text, "bzIndex") as List<*>).isNotEmpty()
             "bzd_index.js" -> (js("bzd_index.js", text, "bzdIndex") as List<*>).isNotEmpty()
             "bzj_index.js" -> (js("bzj_index.js", text, "bzjIndex") as List<*>).isNotEmpty()
