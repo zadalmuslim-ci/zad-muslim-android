@@ -138,3 +138,4 @@ G620	agent-01M9Q257YNM2XG9JTM0HST0PP2	بوابة التطبيع الموحّد (
 G621	agent-01M9Q257YNM2XG9JTM0HST0PP2	لوج ما بيسرّبش نص من عند المستخدم (V-01)	2026-12-13	
 G622	agent-01M9Q257YNM2XG9JTM0HST0PP2	إثبات استرجاع النسخة الاحتياطية قبل تغيير المفاتيح	2026-12-13	
 G624	agent-01M9Q257YNM2XG9JTM0HST0PP2	كل مكوّن exported له سبب مكتوب (V-03)	2026-12-13	
+G442	agent-01M9QG8JGH2CQRZYNTJHSRRQ5F	ترتيب بدائل regex في apple_limits (الأطول الأول) — tools/gate/gate_regex_alt_order.py	2026-12-13	

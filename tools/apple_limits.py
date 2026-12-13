@@ -188,10 +188,12 @@ def motion(root):
 
 # ------------------------------------------------------------------ L1 اللمس
 
-MIN_TOKENS = ("TOUCH_TARGET_DP", "ROW_MIN_DP", "ROW_TWO_LINE_MIN_DP", "NAV_PILL_HEIGHT",
-              "DOCK_HEIGHT_DP", "tileMinHeightDp", "minHeightDp")
+# 2026-12-13: البدائل مرتّبة **الأطول الأول** — البديل الأقصر اللي بيحصل جوه الأطول (زي
+# `minHeightDp` جوه `tileMinHeightDp`) بياكل الحالة لو اتجرّب قبله. الترتيب جزء من المعنى، مش شكل.
+MIN_TOKENS = ("ROW_TWO_LINE_MIN_DP", "TOUCH_TARGET_DP", "NAV_PILL_HEIGHT", "DOCK_HEIGHT_DP",
+              "tileMinHeightDp", "minHeightDp", "ROW_MIN_DP")
 PRIMITIVE_FILE = "ZadDesign.kt"
-CLICK = re.compile(r'(?<!fun )\.(?:clickable|zadClickable)\(')
+CLICK = re.compile(r'(?<!fun )\.(?:zadClickable|clickable)\(')
 
 
 BODY_LIMIT = 800
@@ -249,7 +251,7 @@ def l1(root):
             if len(tail) > BODY_LIMIT:
                 too_long.append(_site)
                 continue
-            hit = re.search(r'(?:heightIn|sizeIn|defaultMinSize)\([^;]{0,200}?(%s)' % "|".join(MIN_TOKENS),
+            hit = re.search(r'(?:defaultMinSize|heightIn|sizeIn)\([^;]{0,200}?(%s)' % "|".join(MIN_TOKENS),
                             tail, flags=re.S)
             if hit:
                 guarded += 1
