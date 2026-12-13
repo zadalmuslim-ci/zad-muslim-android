@@ -122,7 +122,6 @@ class ButtonSweepRobolectricTest {
         (n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text } ?: "").isBlank() &&
             (n.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ") ?: "").isBlank() &&
             (n.config.getOrNull(SemanticsProperties.TestTag) ?: "").isBlank()
-    }
 
     /** بصمتين بلا ضغط: الشاشة اللي بتتغيّر لوحدها (ساعة/عدّاد) بتخلّي أي ضغطة تطلع CHANGED كذب. */
     private fun unstable(): Boolean {
