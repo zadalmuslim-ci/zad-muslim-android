@@ -79,6 +79,11 @@ record_open() {  # $1=screen $2=iter $3=frames file $4=tap ns
   local open_ms
   open_ms="$(python3 "$HERE/perf_frames.py" "$3" --after-ns "$4" --json 2>/dev/null \
     | python3 -c 'import json,sys; d=json.load(sys.stdin); v=d.get("open_ms"); print(v if v is not None else "NOT_MEASURED")' 2>/dev/null)"
+  # قيمة مستحيلة = ساعة الجهاز مش متزامنة مع framestats، مش تطبيق بطيء: بتتكتب SUSPECT مش رقم.
+  if [ -n "$open_ms" ] && [ "$open_ms" != "NOT_MEASURED" ] && ! awk -v v="$open_ms" 'BEGIN{exit !(v>0 && v<60000)}' 2>/dev/null; then
+    echo "OPEN_IMPLAUSIBLE: $1 open_ms=$open_ms tap_ns=$4" >&2
+    open_ms="SUSPECT_$open_ms"
+  fi
   printf '%s\t%s\t%s\t%s\n' "$1" "$2" "$COMMIT" "${open_ms:-NOT_MEASURED}" >> "$OUT/open.tsv"
 }
 
