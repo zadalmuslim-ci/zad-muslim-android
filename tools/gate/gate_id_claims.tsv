@@ -163,3 +163,4 @@ G480	agent-01M9QK1WJJEPKT2SNMG5Z10NFH	نداء مباشر لـperformScrollToNod
 G481	agent-01M9QK1WJJEPKT2SNMG5Z10NFH	سكرول على صف بيانات مرقّم بيمرّر سقف مشتق	2026-12-13
 G482	agent-01M9QK1WJJEPKT2SNMG5Z10NFH	الرقم بشجرته ومقامه (sha + المفحوص + مجموع الأصناف)	2026-12-13
 G483	agent-01M9QK1WJJEPKT2SNMG5Z10NFH	الباتش بيعلن base-sha والكوميت موجود والباتش بيركب على قاعدته	2026-12-13
+G443	agent-01M9QG8JGH2CQRZYNTJHSRRQ5F	كل تاج بيشاور عليه تست موجود في كود الإنتاج — tools/gate/gate_test_tag_exists.py	2026-12-13

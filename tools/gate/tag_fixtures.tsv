@@ -1,0 +1,12 @@
+# تاجات بيعملها التست نفسه (fixture) — تخطّي **بالاسم**، مش تخطّي عام.
+# الصيغة: tag · المكان اللي بيعملها · السبب
+# 2026-12-13: كل صف اتأكد بسطر الإنشاء في الشجرة، مش بالتخمين.
+a	app/src/test/java/com/zadmuslim/app2/MotionBehaviorTest.kt:76	testTag(if (t) "a" else "b") — عنصر تجريبي للحركة
+b	app/src/test/java/com/zadmuslim/app2/MotionBehaviorTest.kt:76	testTag(if (t) "a" else "b") — عنصر تجريبي للحركة
+p1	app/src/test/java/com/zadmuslim/app2/MotionBehaviorTest.kt:95	testTag("p" + p) — عنصر تجريبي للحركة
+p2	app/src/test/java/com/zadmuslim/app2/MotionBehaviorTest.kt:95	testTag("p" + p) — عنصر تجريبي للحركة
+srt_first	app/src/test/java/com/zadmuslim/app2/SpecTemplateTest.kt:35	SpecSort("الأول", "srt_first") — بيانات الاختبار بتمرّر التاج
+srt_second	app/src/test/java/com/zadmuslim/app2/SpecTemplateTest.kt:36	SpecSort("التاني", "srt_second") — بيانات الاختبار بتمرّر التاج
+canary_sort_raw	app/src/test/java/com/zadmuslim/app2/AsmaSortTest.kt:37	SpecSort("الأصل", "canary_sort_raw") — كاناري الفرز
+canary_sort_rev	app/src/test/java/com/zadmuslim/app2/AsmaSortTest.kt:38	SpecSort("معكوس", "canary_sort_rev") — كاناري الفرز
+canary_absent	app/src/test/java/com/zadmuslim/app2/UiWaitCanaryTest.kt:49	هدف **غائب عن قصد** — كاناري مساعد التمرير لازم يفشل في لاقيه

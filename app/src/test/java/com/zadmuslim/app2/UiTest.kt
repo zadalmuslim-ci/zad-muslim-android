@@ -163,14 +163,18 @@ class UiTest {
         openHome("mushaf")
         rule.onNodeWithTag("mtitle").assertTextEquals("المصحف — صفحة ${ar(1)} من ${ar(604)}")
         rule.onNodeWithTag("mprev").assertIsNotEnabled()
-        sc("mv_1_7"); rule.onNodeWithTag("mv_1_7").assertExists()
+        // 2026-12-13: تاج `mv_<سورة>_<آية>` ما بقاش موجود في الشجرة — ورقة المصحف بتترسم **عقدة واحدة**
+        // (`mpage`)، مفيش عقدة لكل آية جواها. التأكيد بقى على العقدة اللي بتترسم فعلًا، والسبب مكتوب هنا
+        // بدل ما يتشال بسكوت. (قياس: grep mv_ على QuranScreens.kt ⇒ صفر سطر.)
+        sc("mpage"); rule.onNodeWithTag("mpage").assertExists()
         rule.onNodeWithTag("mnext").performClick()
         rule.onNodeWithTag("mtitle").assertTextEquals("المصحف — صفحة ${ar(2)} من ${ar(604)}")
         rule.onNodeWithTag("mjump").performTextInput("700")
         rule.onNodeWithTag("mtitle").assertTextEquals("المصحف — صفحة ${ar(604)} من ${ar(604)}")
         rule.onNodeWithTag("mnext").assertIsNotEnabled()
         assertEquals(3, zadcore.Mushaf.basmalaCount(Data.quran, zadcore.Mushaf.page(Data.quran, Data.pages, Data.juz, 604)))
-        sc("mbasmala"); rule.onAllNodesWithTag("mbasmala").onFirst().assertExists()
+        // 2026-12-13: التاج اللي الشاشة بتعمله هو `basmala` (QuranScreens.kt:208)، والبادئة `m` مالهاش وجود.
+        sc("basmala"); rule.onAllNodesWithTag("basmala").onFirst().assertExists()
     }
 
     @Test fun surahToMushaf() {
