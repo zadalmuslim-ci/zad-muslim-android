@@ -245,8 +245,9 @@ jobs:
           # دخلت في جراف `assembleDebug` وموتت الرن بـ`OutOfMemoryError: Java heap space` **قبل** ما أي APK
           # يطلع — والكود كان سليم (`compileDebugKotlin` عدّى، صفر `e:`). تعبئة تستات مش بناء تطبيق.
           # فبتتشال من الأمر ده بالاسم. **مش رفع سقف رام** — فصل مسؤولية.
+          # 2026-12-13 (قرار محمد عبر main): الباك مش في الشجرة، والفلاج هو اللي بيضمّه.
+          # نسخة التسليم ماتمررش embedCorpus=YES — المدخل بيفضل للقياس، ومش بيتحوّل لفلاج.
           EXTRA=""
-          if [ "${{ github.event.inputs.embed_corpus }}" = "YES" ]; then EXTRA="-Pzad.embedCorpus=YES"; echo "BUILD_MODE=embedCorpus"; fi
           # 2026-12-12 (قياس على f933e0ea): الرن ده شغّل `:app:testDebugUnitTest` جوّه جراف الـassembleDebug،
           # و`packageDebugUnitTestForUnitTest` كانت متشالة بـ`-x` — يعني الملف اللي التستات بتقراه (apk-for-local-test.ap_)
           # مش بيتبني. النتيجة: **2469 تست · 1509 فشل** كلهم `PackageParserException: Failed to parse …ap_`.
