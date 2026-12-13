@@ -1968,7 +1968,7 @@ b10bc6511e112262c51e31c56f17304a0ed5c9d9e66d8f8c2d96bd375070a667  ./core/build.g
 7b24aae2e55b59411e3776e8001145c9539b3ee9bd12a705f31266c3840ce12a  ./core/src/main/kotlin/zadcore/Coptic.kt
 f89a0ff1e7321e5f0e73ba9e16c392274631321ad9883ae873c01bfe1461f735  ./core/src/main/kotlin/zadcore/Data.kt
 0da05788efac5f51ef7fb48ae54f9b51f509f3686cba0230efec84ca5a83ab6b  ./core/src/main/kotlin/zadcore/DeathYear.kt
-abafaf6488a46bfa17d110058bb565fed4e2ec3b22e189b23c9a8d991ffc3ca8  ./core/src/main/kotlin/zadcore/DisplayText.kt
+66f050abe5694b8b54c6be40336539b4b5b98cef0813fdb1c1c235d027842b14  ./core/src/main/kotlin/zadcore/DisplayText.kt
 cbf322b1d9e50ffaf414acc7fe37b08f06269537540b60e9e4363e98ff472f89  ./core/src/main/kotlin/zadcore/EgyptDst.kt
 1f27982f7b92fedb1e1ecd212f7c7485d39f3d5f07528d9fc4ee062a0b005b75  ./core/src/main/kotlin/zadcore/EgyptHolidays.kt
 407d8596cc8377142d7f2256f4ce161234afb8e7fe87cb98703afee79aa73ea6  ./core/src/main/kotlin/zadcore/Egyptian.kt
@@ -2191,7 +2191,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-bec25fea0340375c15614083ee0dd55f1e0db2b9a25c6ab5ef79b9adce2d0806  ./docs/NUMBERS.md
+aa5563af220265c42f071d13a02bff264b5bfbfd1e5faf8b569907b6d1f9e72d  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 822e5f51d3a2e53e85ca30e806442ad01e6103d678038a0e78d2328b5dd7b6b5  ./docs/SEARCH.md
@@ -2730,7 +2730,7 @@ f6cba67772ac2d95ea3a69b45da10ffb0becb00447bf4c45421bef6b5e28b67a  ./tools/topic_
 42cd2d1309a7d70e9b528d3550bdc5c2fb7af40c65d42969951d0a25aab18d3c  ./tools/topics_build.py
 ac92ce6a0895765a85741b14a0d3daa4d84e204e1fd73e606d86af682a20df65  ./tools/topics_index.tsv
 31613f9b3738eb8aa418f88f860828d9c13e1d08acb3d6e5b4d3353868535121  ./tools/ui_audit.py
-91979e14bd110b4f35905d98551ccdda8ebd9ef817b54097ef34ba0ff11c0ccb  ./tools/ui_pins.json
+3158c0018b2a4b0f18354d47fa528257da50d67f8d1551cbcbbed6cea8b706be  ./tools/ui_pins.json
 f450b908f10b419f567cb63de2b1c1e65ae9a4ab668ecf530f5cde685de00d43  ./tools/ui_spell_allow.tsv
 b13416911db32fecd48cb19312eeb99fae4c2eb8600ca677037736351b780b45  ./tools/ui_spell_forbidden.tsv
 8c7d479fb0f097b8973042685b4e11b1569875bc7ea23f742e27789e69d0300b  ./tools/unref_analyse.py

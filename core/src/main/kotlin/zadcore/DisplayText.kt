@@ -6,8 +6,12 @@ object DisplayText {
 
     private val MS = Regex("ms[0-9]+")
     private val PAGE = Regex("PageV[0-9]+P[0-9]+")
-    private val BIO = Regex("#{1,6}[ \t]*${'$'}[ \t]*BIO_MAN${'$'}[ \t]*")
-    private val BARE = Regex("${'$'}[ \t]*BIO_MAN${'$'}[ \t]*")
+    // 2026-12-13 (عيب مقيس من رن 49048112477): `${'$'}` في كوتلن بيدّي `$` **عارية في الـregex**،
+    // و`$` في الـregex = علامة نهاية النص مش حرف. فالـBIO والـBARE كانوا مستحيل يطابقوا حاجة أبدًا:
+    // الدليل من اللوج بالحرف: input=[### $BIO_MAN$باب] expected=[باب] actual=[### $BIO_MAN$باب].
+    // يعني العلامة كانت بتوصل للقارئ زي ما هي. التصليح: `\\${'$'}` = `\$` = دولار حرفي.
+    private val BIO = Regex("#{1,6}[ \t]*\\${'$'}[ \t]*BIO_MAN\\${'$'}[ \t]*")
+    private val BARE = Regex("\\${'$'}[ \t]*BIO_MAN\\${'$'}[ \t]*")
     private val OPENITI = Regex("\uFEFF?######OpenITI#")
     private val ENDNOTES = Regex("#*\\bENDNOTES\\b#*")
     private val NO_PAGE = Regex("-{2,}[ \t]*NO PAGE NO[ \t]*-{2,}")
