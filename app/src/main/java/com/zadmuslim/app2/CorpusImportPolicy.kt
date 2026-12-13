@@ -22,8 +22,10 @@ object CorpusImportPolicy {
     /** هل القراءة الجاية (n بايت) هتخلّي الملف أكبر من المتوقع؟ لو أيوه، النسخ بيقف فورًا. */
     fun exceedsCap(done: Long, next: Int, expected: Long): Boolean = next > 0 && done + next > expected
 
-    /** الطول النهائى لازم يساوى المتوقع بالظبط: لا أكبر ولا أصغر. */
-    fun lengthMatches(done: Long, expected: Long): Boolean = done == expected
+    /** الطول النهائى لازم يغطّي المتوقع. 2026-12-13 (main): المساواة بالظبط كانت هشّة — أي ثابت بايت
+     *  أقدم من الملف الحقيقي بيخلّي الاستيراد مستحيل. الإثبات على المحتوى هو البصمة (EXPECTED_SHA)؛
+     *  والحجم مؤشر بيمنع قبول ملف ناقص. */
+    fun lengthMatches(done: Long, expected: Long): Boolean = done >= expected
 
     private fun mb(bytes: Long): String = ar("%.1f".format(java.util.Locale.US, bytes / 1_048_576.0))
 

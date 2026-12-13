@@ -1057,7 +1057,7 @@ a6f5c7805be71e99eb49789ca92318b5a045e84be62fd7a76784116051a62518  ./app/src/main
 83dd060d0b16f9211191cf308cd55d8a0ed5b9e36b180338585aab8eda0ad3d4  ./app/src/main/java/com/zadmuslim/app2/ContentSources.kt
 e89f56793a545ca5090d6a963a3fef1ce94cb8925f1d047a889d633e742d2ba2  ./app/src/main/java/com/zadmuslim/app2/CorpusFastPath.kt
 a12ca03959db95b8c07f27499d23d3f9cdc0fbdeb42b734757b4e375de8b134f  ./app/src/main/java/com/zadmuslim/app2/CorpusImport.kt
-b30d070d6bd50d3b291b0510fe47eb9b4186ac5a74c49e1333943c68d280a47c  ./app/src/main/java/com/zadmuslim/app2/CorpusImportPolicy.kt
+d3571627473654052ccf328456bc53047d9af7ef524f785282c11192d2416257  ./app/src/main/java/com/zadmuslim/app2/CorpusImportPolicy.kt
 bb17ef848b65f884da1694c6fe0841ee7f326c4d95783d853733497848cb0e13  ./app/src/main/java/com/zadmuslim/app2/CorpusSearchIndex.kt
 b52e32b595276d7c089dcb420f5905eac31000a6601a0a9fffd33a743a383494  ./app/src/main/java/com/zadmuslim/app2/CorpusStamp.kt
 d6608812ce9b2ecc8e058503ed49a9f81e7446958dc5e6d42846d35430c403d9  ./app/src/main/java/com/zadmuslim/app2/CrashRevive.kt
@@ -1654,7 +1654,7 @@ f7829187ab4ad273cc5caf75928070d9a06b5abaa8cdbd464a3318620bfe682a  ./app/src/test
 3ad0fc4816560cc65fb828ea8b0ef0576155e698cbf89932c347a3a095afcab5  ./app/src/test/java/com/zadmuslim/app2/ContentServeIntegrityTest.kt
 ac612eaf925fae983f18c0d8e5caccd3a30e4f6d314a10d2086272fcec21f6e1  ./app/src/test/java/com/zadmuslim/app2/CorpusFastPathTest.kt
 48e5a81aefed9da8de2dd7be32cccda23fe16f670fa348c7d79e027fced72e92  ./app/src/test/java/com/zadmuslim/app2/CorpusImportCheckTest.kt
-f1b13769d60837c4b471ef4bfcbd2c865a677d24ca71a329cbcefdc3f6defa92  ./app/src/test/java/com/zadmuslim/app2/CorpusImportPolicyTest.kt
+a72a802d7a8b09c4ddb42b1c122c529bd42ce7e5e2d5cc3777259d05d5518896  ./app/src/test/java/com/zadmuslim/app2/CorpusImportPolicyTest.kt
 4a2481b9db66102bba8d5aa9f236fd8f4c9792daddff74bd3c9bcbd36976ecb9  ./app/src/test/java/com/zadmuslim/app2/CorpusPath.kt
 7adfd031c914c859463e0510408038de6b59096dd805b46ed4cba99a42f1d1fe  ./app/src/test/java/com/zadmuslim/app2/CorpusPathTest.kt
 bb3f38d9ddcc86712713804b69e05cfbacb0a4cfb8ae321d74f0c59ae55208e0  ./app/src/test/java/com/zadmuslim/app2/CorpusQueryStateTest.kt
@@ -2297,7 +2297,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-0627af521228697b0fe6efaad34c3db5136332cf1053ac267929077fa313d2be  ./docs/NUMBERS.md
+aaa796e5b97916217a4cb031f78b45a0f8adbd1ac1e145bb58c0bcd4e0068119  ./docs/NUMBERS.md
 3e84b8ffa831bc823f9bafdc6e36b3d227048b1bd026cf96936204e61c009efe  ./docs/PROCEDURE_VERIFY.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 12bb59ee0005b80d4f16837ddc6676537a6a2fd60115e2da0c0fc06bd4e28dbf  ./docs/README.md

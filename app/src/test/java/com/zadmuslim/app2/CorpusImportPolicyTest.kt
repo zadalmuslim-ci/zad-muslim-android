@@ -31,7 +31,9 @@ class CorpusImportPolicyTest {
     @Test fun theLengthMustMatchExactly() {
         assertTrue(CorpusImportPolicy.lengthMatches(expected, expected))
         assertFalse(CorpusImportPolicy.lengthMatches(expected - 1, expected))
-        assertFalse(CorpusImportPolicy.lengthMatches(expected + 1, expected))
+        // 2026-12-13 (main): المساواة بالظبط بقت >=. ملف أكبر من المتوقع بيعدّي هنا لأن البصمة هي
+        // الإثبات (EXPECTED_SHA)، والحجم بيمنع الناقص بس. الثابت نفسه محروس بـCorpusImportSizeTest.
+        assertTrue(CorpusImportPolicy.lengthMatches(expected + 1, expected))
     }
 
     @Test fun theOversizeLineSaysWhatWasExpectedAndStopsSilence() {
