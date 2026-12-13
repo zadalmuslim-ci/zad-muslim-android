@@ -1,0 +1,174 @@
+# المسار الأساسي — الشرط الخامس: «صفر تست فاشل في المسار الأساسي».
+#
+# 2026-12-13 (قرار main): المسار الأساسي معرَّف بالاسم في tools/CORE_PATH_TESTS.tsv، مش بالنسبة من
+# الطقم الكامل. الرن الكامل بقاله ساعات، والشرط الخامس بيتوقف على رقم من ~١٢٠ كلاس. الملف هو المصدر
+# الوحيد للقائمة: الـworkflow بيقراه، مش بيكتب كلاساته بإيده.
+name: Core path
+
+on:
+  push:
+    paths:
+      - '.core-path/**'
+      - 'tools/CORE_PATH_TESTS.tsv'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  shard:
+    name: core shard ${{ matrix.shard }}/4
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Restore the corpus pack (cache keyed by the release tag)
+        id: corpus-cache
+        uses: actions/cache@v4
+        with:
+          path: final_pack/zad_corpus.pack
+          key: corpus-pack-corpus-v1
+      - name: Download the corpus pack from release corpus-v1 (first run only)
+        if: steps.corpus-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 15
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p final_pack
+          gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"
+      - name: Point every task at the corpus pack
+        run: |
+          P="$GITHUB_WORKSPACE/final_pack/zad_corpus.pack"
+          test -f "$P" || { echo "::error::corpus pack missing"; exit 1; }
+          echo "ZAD_CORPUS=$P" >> "$GITHUB_ENV"
+      - name: Pick this shard's classes from tools/CORE_PATH_TESTS.tsv
+        run: |
+          set -euo pipefail
+          python3 - "${{ matrix.shard }}" <<'PY'
+          import sys
+          shard = int(sys.argv[1])
+          rows = []
+          for ln in open("tools/CORE_PATH_TESTS.tsv", encoding="utf-8"):
+              if not ln.strip() or ln.startswith("#"):
+                  continue
+              p = ln.rstrip("\n").split("\t")
+              if len(p) < 3 or p[0] == "area":
+                  continue
+              rows.append((p[1].strip(), p[2].strip()))
+          app = [c for c, f in rows if f.startswith("app/")]
+          core = [c for c, f in rows if f.startswith("core/")]
+          print("CORE_PATH_ROWS=%d APP=%d CORE=%d" % (len(rows), len(app), len(core)))
+          if not rows:
+              print("::error::القائمة فاضية — الملف اتقرا غلط")
+              sys.exit(1)
+          N = 4
+          mine_app = [c for i, c in enumerate(app) if i % N == shard - 1]
+          mine_core = [c for i, c in enumerate(core) if i % N == shard - 1]
+          open("app_classes.txt", "w", encoding="utf-8").write("\n".join(mine_app) + "\n")
+          open("core_classes.txt", "w", encoding="utf-8").write("\n".join(mine_core) + "\n")
+          print("SHARD app=%d core=%d" % (len(mine_app), len(mine_core)))
+          for c in mine_app + mine_core:
+              print("  " + c)
+          PY
+      - name: Run the core-path classes of this shard
+        id: run
+        run: |
+          set -o pipefail
+          start=$(date +%s)
+          AARGS=(); while IFS= read -r c; do [ -n "$c" ] && AARGS+=(--tests "$c"); done < app_classes.txt
+          CARGS=(); while IFS= read -r c; do [ -n "$c" ] && CARGS+=(--tests "$c"); done < core_classes.txt
+          echo "APP_FILTERS=${#AARGS[@]} CORE_FILTERS=${#CARGS[@]}"
+          rc=0
+          if [ "${#AARGS[@]}" -gt 0 ]; then
+            gradle :app:testDebugUnitTest -PtestTimeoutMin=30 -PtestForks=2 -PtestHeap=1200m -PtestForkEvery=0 \
+              -DfuzzCycles=500 -Pzad.embedCorpus=YES --no-daemon --continue --max-workers=2 \
+              ${AARGS[@]+"${AARGS[@]}"} > app.log 2>&1 || rc=1
+          fi
+          if [ "${#CARGS[@]}" -gt 0 ]; then
+            gradle :core:test -PtestTimeoutMin=30 --no-daemon --continue \
+              ${CARGS[@]+"${CARGS[@]}"} > core.log 2>&1 || rc=1
+          fi
+          end=$(date +%s)
+          echo "SHARD_SECONDS=$((end-start))"
+          tail -60 app.log 2>/dev/null || true
+          tail -40 core.log 2>/dev/null || true
+          echo "GRADLE_RC=$rc"
+      - name: Numbers from the JUnit XML (ran / failed / timed out / seconds)
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          files = glob.glob("**/build/test-results/**/TEST-*.xml", recursive=True)
+          ran = fail = err = skip = 0
+          timed = []; slow = []; bad = []; secs = 0.0
+          for f in files:
+              try:
+                  r = ET.parse(f).getroot()
+              except Exception as e:
+                  print("UNREADABLE_XML", f, e); continue
+              secs += float(r.get("time") or 0)
+              for tc in r.iter("testcase"):
+                  ran += 1
+                  for ch in tc:
+                      tag = ch.tag.split("}")[-1]
+                      msg = (ch.get("message") or "").strip().replace("\n", " ")[:200]
+                      if tag == "failure":
+                          fail += 1
+                          bad.append("%s.%s :: %s" % (tc.get("classname"), tc.get("name"), msg))
+                          if "timeout" in msg.lower() or "timed out" in msg.lower():
+                              timed.append("%s.%s" % (tc.get("classname"), tc.get("name")))
+                      elif tag == "error":
+                          err += 1
+                          bad.append("ERROR %s.%s :: %s" % (tc.get("classname"), tc.get("name"), msg))
+                      elif tag == "skipped":
+                          skip += 1
+                  slow.append((float(tc.get("time") or 0), tc.get("classname") + "." + tc.get("name")))
+          slow.sort(reverse=True)
+          print("XML_FILES=%d" % len(files))
+          print("RAN=%d FAILED=%d ERRORS=%d SKIPPED=%d TIMED_OUT=%d SECONDS=%.1f" % (ran, fail, err, skip, len(timed), secs))
+          if not files:
+              print("::error::صفر JUnit XML — الرن مامقاسش (صفر تست مش نجاح)")
+          for b in bad[:40]:
+              print("FAILED_CLASS " + b)
+          for t in timed[:20]:
+              print("TIMED_OUT_CLASS " + t)
+          for s, n in slow[:8]:
+              print("SLOW %.1fs %s" % (s, n))
+          PY
+      - name: Upload logs and XML
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: core-shard-${{ matrix.shard }}
+          path: |
+            app.log
+            core.log
+            **/build/test-results/**
+          if-no-files-found: warn
