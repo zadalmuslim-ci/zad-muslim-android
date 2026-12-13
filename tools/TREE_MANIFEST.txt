@@ -1293,7 +1293,7 @@ bd53a4e58d37d5b38ef9e3eeab9583b5898ddce1b2703aa8a5eeef00a0557fbe  ./app/src/main
 de7e7bcf68a2cab8ee543a18dd4d7a30cd1028e93260849febf0759f83fa43a3  ./app/src/main/java/com/zadmuslim/app2/ZadTypography.kt
 3f18c34ed80b47fe6d3f6221a9485af5159fc8baf24240a4bfac15b83c4dbd83  ./app/src/main/java/com/zadmuslim/app2/ZadVectorIcons.kt
 2b7667226669c98695ac61299779af4c6fa7a46e3b661ec1cb305b6ae51f140e  ./app/src/main/java/com/zadmuslim/app2/ZadWidget.kt
-68e64d0a9cdb75597507ec978968b6f140dd1216f2c3742a80c7581151641a2d  ./app/src/main/java/com/zadmuslim/app2/ZadWorldMap.kt
+0aa160664a37eb98b72ac56617210c7f0f7d16e623e86651902a48ed81c03303  ./app/src/main/java/com/zadmuslim/app2/ZadWorldMap.kt
 0951f046c099c618f5ed763f191309a5dac3da47c9e1145068a1e9b8b6184d25  ./app/src/main/java/com/zadmuslim/app2/ZsiBooks.kt
 2f62aad07f0870fa2c93989fc221a5134e86f9eef70886510d28871e71e4404b  ./app/src/main/java/com/zadmuslim/app2/ZsiIndex.kt
 10ca53889efa71a9a6da39c69d15143a8b429c12927f995800595b84e8219d58  ./app/src/main/java/com/zadmuslim/app2/assistant/AssistantRegistry.kt
@@ -1749,7 +1749,7 @@ ef321443f41d9034a87d556e21ca5c0af03b17dde041bf6a172ffe73e197d7ab  ./app/src/test
 ee204441df4f1fe474840ada04beddd2d7eccbb9c25c50701f6a6fe329643fca  ./app/src/test/java/com/zadmuslim/app2/KBankTest.kt
 def12a3907d42961aba8878fda69222c51b1b644104841ee663ff65d51ba2bf4  ./app/src/test/java/com/zadmuslim/app2/KMapLabelsTest.kt
 32355d44ee2d3cc0f4aeea6aca0ddee102104201ec264c384930447387c4c67c  ./app/src/test/java/com/zadmuslim/app2/KMapLayersTest.kt
-c689779a740b1632a1b063138ff256653537132ab58bef3e91486b61f7e81030  ./app/src/test/java/com/zadmuslim/app2/KMapShotTest.kt
+60f1d69aa92e6698ddddbc67e06f30eefd80b9881cd0bce8eb6322712ccb244d  ./app/src/test/java/com/zadmuslim/app2/KMapShotTest.kt
 cd52630f29f2f4acc0bc66ba986164fd0a5bcd733dbc2bf45dbde4eb6de02c36  ./app/src/test/java/com/zadmuslim/app2/KMapZoomPanTest.kt
 be9cb2a625f0f6e1c09e4cff7c9dc446a6f138157765d473aa113cac30bdb858  ./app/src/test/java/com/zadmuslim/app2/KeyGenTest.kt
 a5e70c240efc1c36a4ba51ea48ea4da68b757c10ecfc03fb3c4563d9fc594703  ./app/src/test/java/com/zadmuslim/app2/KeyRingCertTest.kt
@@ -2307,7 +2307,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-6e44f37e33f8cece8e8d9663da22f97ad308e5372daff58accf6f9d40d7c112c  ./docs/NUMBERS.md
+5627420143ff9f06cb03a5d5013bd014a431abcaf5a3b03053f311ed894fc91f  ./docs/NUMBERS.md
 3e84b8ffa831bc823f9bafdc6e36b3d227048b1bd026cf96936204e61c009efe  ./docs/PROCEDURE_VERIFY.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 12bb59ee0005b80d4f16837ddc6676537a6a2fd60115e2da0c0fc06bd4e28dbf  ./docs/README.md

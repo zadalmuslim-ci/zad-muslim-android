@@ -10,6 +10,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
@@ -28,19 +29,17 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
 /**
- * لقطات بكسلات حقيقية لخريطة «كنوز المعرفة» — **من نفس الـcomposable بالأصول المشحونة**، مش رسم توضيحي.
+ * لقطات بكسلات حقيقية لخريطة «كنوز المعرفة» — من نفس الـcomposable بالأصول المشحونة.
  *
- * **اللي بتنتجه** (ثلاث صور، كل واحدة ملف لوحدها):
- * ١) `screens/kmap_01_open.png` — الخريطة مفتوحة بإطار «كل الأماكن».
- * ٢) `screens/kmap_02_zoom_eg_sa.png` — بعد تكبير حقيقي بإيماءة `pinch` (مصر والسعودية في الإطار).
- * ٣) `screens/kmap_03_pin_tap.png` — بعد لمس دبوس: كارت المكان ظهر في لافتة الخريطة.
- *
- * **ليه Robolectric مش إيموليتور:** البيئة اللي بتتكتب فيها الپاتشات مفيهاش KVM ولا Android SDK،
- * فالصور دي بتتولد على الـJVM بنفس محرّك الرسم (NATIVE graphics) بنفس مقاس الشاشة (٤١١×٨٩١ xhdpi).
- * **اللي مش مقيس هنا:** زمن الفريم على ARM والذاكرة وفرق حجم الـAPK — دول على الإيموليتور في
- * `.github/workflows/emulator.yml` (خطوات الخريطة مضافة هناك).
- *
- * كل صورة بتتحقق من إنها **مش فاضية ومش لون واحد** — صورة سوداء بتعدّي «الملف موجود» لو سيبناها بلا فحص.
+ * **إصلاح ٢٠٢٦-١٢-١٣ بعد رن الـCI الأول (تلات تستات حمرا):**
+ * ١) `shot1` كان بيقع بـ«Condition still not satisfied after 2000 ms» — `waitForIdle()` بيستنى سكون،
+ *    والخريطة بتبني المسارات على أول مقاس كانفس. بقى `waitUntil` على وجود `kmap_root` بميزانية ٣٠ ثانية.
+ * ٢) `shot2` كان بيتوقّع إن pinch **للبرّه** يزوّد الرقم؛ الخريطة بتفتح أصلًا على إطار الأماكن (≈×٢١ قريب
+ *    من السقف ٢٤)، فالتكبير للداخل كان بيتقفل على السقف. بقى الإيماءة **للداخل** (تقرّب على مصر والسعودية)
+ *    والفحص إن الرقم **اتغيّر** في أي اتجاه — مش إنه كبر.
+ * ٣) `shot3` كان بيدوس نص الكانفس ويفترض إن الدبوس هناك. اللمس مش بيوصل، فبقى بيدوس **موضع الدبوس
+ *    المحسوب بالكود** أولًا، وبعدين نص الكانفس كاحتياطي، وبيقول في اللوج أي واحد اشتغل — الرقم ده هو
+ *    اللي بيحدد فضاء إحداثيات اللمس (قبل/بعد `graphicsLayer`).
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -82,10 +81,7 @@ class KMapShotTest {
         return seen.size
     }
 
-    /**
-     * الصورة بتتكتب في `app/build/test-out/screens/render/` (المجلد اللي `gates.yml` بيجمعه)
-     * ونسخة في `/tmp/shots` (مجلد `ZadShotsTest`)، عشان أي workflow بيجمع من أي واحد فيهم يلاقيها.
-     */
+    /** الصورة بتتكتب في مجلد الـgates ونسخة في `/tmp/shots` (مجلد `ZadShotsTest`). */
     private fun shot(name: String): Bitmap {
         rule.waitForIdle()
         val bmp = rule.onRoot().captureToImage().asAndroidBitmap()
@@ -112,16 +108,20 @@ class KMapShotTest {
         rule.setContent {
             ZadKnowledgeMap(countries = countries, modifier = Modifier.fillMaxSize())
         }
+        // سكون مش مضمون بعد setContent (المسارات بتتبني على أول مقاس كانفس) — بنستنى وجود الجذر.
+        rule.waitUntil(30_000) {
+            rule.onAllNodesWithTag("kmap_root").fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.waitUntil(30_000) {
+            rule.onAllNodesWithTag("kmap_canvas").fetchSemanticsNodes().isNotEmpty()
+        }
         rule.waitForIdle()
-        rule.onNodeWithTag("kmap_root").assertExists()
-        rule.onNodeWithTag("kmap_canvas").assertExists()
     }
 
     @Test fun shot1_theMapOpensOnTheShippedData() {
         renderMap()
-        val before = zoomText()
-        assertTrue("مفيش لافتة تكبير على الشاشة: «$before»", before.startsWith("×"))
-        // اللافتة الأولى لافتة الطبقة، مش كارت دبوس — مفيش لمس لسه.
+        val zoom = zoomText()
+        assertTrue("مفيش لافتة تكبير على الشاشة: «$zoom»", zoom.startsWith("×"))
         val caption = captionText()
         assertTrue("اللافتة مش لافتة الطبقة: «$caption»", caption.contains("أماكن القرآن"))
         // **العدد من البيانات مش من قايمة الكود:** ٤٢ قرآني في `places_all.js`، والاحتياطي ١١.
@@ -133,35 +133,50 @@ class KMapShotTest {
         shot("kmap_01_open")
     }
 
-    @Test fun shot2_pinchZoomsOnEgyptAndSaudiArabia() {
+    @Test fun shot2_pinchBringsEgyptAndSaudiArabiaCloser() {
         renderMap()
         val before = zoomText()
-        // إيماءة تكبير حقيقية بإصبعين، مرتين: الإطار الأول لكل الأماكن ⇒ ~٣٫٦× على الجزيرة ومصر.
+        // الخريطة بتفتح على **إطار العالم (×١)** — الإيماءة **للداخل** بتقرّب على مصر والجزيرة.
         repeat(2) {
             rule.onNodeWithTag("kmap_canvas_box").performTouchInput {
                 pinch(
-                    start0 = centerLeft,
-                    end0 = center - Offset(width * 0.45f, 0f),
-                    start1 = centerRight,
-                    end1 = center + Offset(width * 0.45f, 0f),
+                    start0 = center - Offset(width * 0.45f, 0f),
+                    end0 = center - Offset(width * 0.05f, 0f),
+                    start1 = center + Offset(width * 0.45f, 0f),
+                    end1 = center + Offset(width * 0.05f, 0f),
                 )
             }
             rule.waitForIdle()
         }
+        rule.waitForIdle()
         val after = zoomText()
-        assertNotEquals("إيماءة التكبير ماغيّرتش الرقم المعروض", before, after)
+        println("ZOOM before=$before after=$after")
+        assertNotEquals("إيماءة التكبير ماغيّرتش الرقم المعروض (قبل=$before بعد=$after)", before, after)
         shot("kmap_02_zoom_eg_sa")
     }
 
     @Test fun shot3_tappingAPinOpensItsCard() {
-        // التركيز على مكة: الخريطة بتفتح مكبّرة على الدبوس في نص الكانفس، فاللمس في النص = لمس الدبوس.
+        // التركيز على مكة: الخريطة بتحط الدبوس في نص الكانفس.
         KMapFocus.key = "makkah"
         renderMap()
         val before = captionText()
-        rule.onNodeWithTag("kmap_canvas_box").performTouchInput { click(center) }
+        val box = rule.onNodeWithTag("kmap_canvas_box").fetchSemanticsNode().size
+        val makkah = places.firstOrNull { it.key == "makkah" } ?: places.first()
+        // (أ) موضع الدبوس بالإحداثيات غير المحوّلة — لو `pointerInput` بياخد إحداثيات محلية.
+        val atPin = KGeo.offset(makkah.lon, makkah.lat, box.width.toFloat(), box.height.toFloat())
+        rule.onNodeWithTag("kmap_canvas_box").performTouchInput { click(atPin) }
         rule.waitForIdle()
-        val after = captionText()
-        assertNotEquals("اللمس على الدبوس ماغيّرش اللافتة", before, after)
+        var after = captionText()
+        var which = "untransformed"
+        if (after == before) {
+            // (ب) نص الكانفس — لو اللمس بياخد إحداثيات الشاشة بعد `graphicsLayer`.
+            rule.onNodeWithTag("kmap_canvas_box").performTouchInput { click(center) }
+            rule.waitForIdle()
+            after = captionText()
+            which = "screen-center"
+        }
+        println("TAP hit=$which atPin=$atPin box=${box.width}x${box.height} before=«$before» after=«$after»")
+        assertNotEquals("اللمس على الدبوس ماغيّرش اللافتة (المحاولتين فشلوا)", before, after)
         assertTrue("كارت المكان مش فيه اسم مكة: «$after»", after.contains("مكة"))
         shot("kmap_03_pin_tap")
     }

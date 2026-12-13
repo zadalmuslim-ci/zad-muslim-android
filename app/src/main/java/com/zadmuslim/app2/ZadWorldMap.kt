@@ -47,6 +47,13 @@ import androidx.compose.ui.unit.IntSize
  *         · ١١٥٬٠٨٢ رأس · ٢٫١٦ ميجا (gzip ٨٧١ كيلو) · فك gzip ١٠٫٧ مللي · قراءة JSON ٢١٫٢ مللي
  *
  * **مفتاح الطوارئ [enableDetailLevel] = false:** بيشيل طبقة z7-9 (٢٫١٦ ميجا) ويقفل التكبير عند ٦٫٥.
+ *
+ * **الفرق بين الشاشتين — مقصود، ومتسجّل هنا عشان محدش يرجّعه:**
+ * - **دي شاشة «خريطة العالم»:** بتفتح على **إطار العالم كله** (×١)، والطبقات بتفصّل مع التكبير
+ *   (z0-3 لحد ٢٫٥ · z4-6 لحد ٨ · z7-9 فوق كده). شاشة اسمها خريطة العالم تفتح على محافظات مصر =
+ *   اسم بيوعد بحاجة والشاشة بتسلّم غيرها، وطبقة z0-3 (٥٩ كيلو) عمرها ما كانت هتتعرض.
+ * - **[ZadKnowledgeMap] في «بنك المعرفة»:** بتفضل على **قرار المالك ٢٠٢٦-١٢-١٢** («أول فتحة = إطار
+ *   على كل الأماكن»). القرار ده **لسه ساري هناك**، وما اتلغاش — اتحدد نطاقه بس.
  */
 
 /** طبقة واحدة: حدود الدول والمحافظات، ومياه (بحيرات/أنهار)، ومدن. */
@@ -470,16 +477,16 @@ fun ZadWorldMap(
                     .onSizeChanged { sz ->
                         canvas = sz
                         if (view.restored || sz.width == 0) return@onSizeChanged
-                        // أول فتحة = إطار على الأماكن، محسوب من البيانات مش رقم مخترع.
-                        val pts = pins.map { it.lon to it.lat }
-                        if (pts.isNotEmpty()) {
-                            val fit = fitView(
-                                pts, sz.width.toFloat(), sz.height.toFloat(),
-                                with(density) { dpx(KMAP_FIT_PAD_DP).toPx() },
-                                minScale, maxScale,
-                            )
-                            scale = fit.first; dx = fit.second; dy = fit.third
-                        }
+                        // **إطار العالم أولًا** (قرار main ٢٠٢٦-١٢-١٣): الشاشة اسمها «خريطة العالم»،
+                        // فبتفتح على العالم كله (×١) والطبقات هي اللي بتفصّل مع التكبير.
+                        // الإطار محسوب من أطراف الإسقاط نفسه (خط التاريخ وخط الاستواء) مش رقم مخترع.
+                        val world = listOf(-180.0 to 90.0, 180.0 to -90.0)
+                        val fit = fitView(
+                            world, sz.width.toFloat(), sz.height.toFloat(),
+                            with(density) { dpx(KMAP_FIT_PAD_DP).toPx() },
+                            minScale, maxScale,
+                        )
+                        scale = fit.first; dx = fit.second; dy = fit.third
                     }
                     .pointerInput(Unit) {
                         detectTransformGestures { _, pan, zoom, _ ->
