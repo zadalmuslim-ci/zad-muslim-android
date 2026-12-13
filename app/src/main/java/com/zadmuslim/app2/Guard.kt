@@ -814,6 +814,7 @@ object StatusReport {
             if (r.repaired > 0) sb.append("  أُصلح تلقائيًا أثناء الفحص: ").append(r.repaired).append(" ملف\n")
             if (r.firstFailures.isNotEmpty()) sb.append("أول الفشل: ").append(r.firstFailures.joinToString("، ")).append('\n')
         }
+        sb.append(WriteFaults.line()).append('\n')
         sb.append("  بطارية: ").append(AlarmPlan.rows.size).append(" منبّه • ")
           .append("%.3f".format(java.util.Locale.US, AlarmPlan.perDay)).append(" منبّه/يوم • السقف ")
           .append("%.0f".format(java.util.Locale.US, AlarmPlan.cap)).append(" • ")

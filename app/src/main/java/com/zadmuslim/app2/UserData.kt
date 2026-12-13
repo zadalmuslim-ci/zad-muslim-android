@@ -54,13 +54,13 @@ object UserData {
         String(b, Charset.forName("UTF-8"))
     }
 
-    fun put(id: String, body: String) {
+    fun put(id: String, body: String): Boolean {
         // 2026-12-11 (G22): الكتابة بتتفوّض لخيط `crypto-writer` اللي جوه CryptoStore (`writeWait`) — مش
         // بنفتح executor رابع: التلاتة اللي موجودة (LibTabs · CryptoStore · Store) كفاية، وواحد مشترك هنا
         // معناه ترتيب غير مضمون بين كتابتين على نفس الاسم.
         // `writeWait` **بتستنى** النتيجة عن قصد: `add`/`removeAt`/`setFlag`/`setInput` كلهم بيقروا ثم يكتبوا،
         // فلو الكتابة بقت fire-and-forget كان آخر نداءين هيقروا نفس القيمة القديمة ويضيّعوا الأولى.
-        Guard.safe("ud-write:$id", false) { CryptoStore.writeWait(key(id), body.toByteArray(Charset.forName("UTF-8"))) }
+        return Guard.safe("ud-write:$id", false) { CryptoStore.writeWait(key(id), body.toByteArray(Charset.forName("UTF-8"))) }
     }
 
     /** صفوف السجل. قائمة فاضية = سجل فاضي، مش عطل. */
@@ -125,7 +125,12 @@ object UserDataSpecs {
         UDSpec("b8MirathTree", "شجرة المواريث المصوّرة", UDKind.CALC, listOf("المدخل")),
         UDSpec("budget", "الميزانية والزكاة", UDKind.CALC, listOf("المدخل")),
         UDSpec("budgetPlan", "الادخار وصندوق الطوارئ", UDKind.CALC, listOf("المدخل")),
-        UDSpec("hijriage", "عمرك بالهجري", UDKind.CALC, listOf("المدخل")),
+        // 2026-12-13: عمرك بالهجري — الحقل الواحد «المدخل» كان نقصًا بنيويًا (تاريخ من رقم واحد؟).
+        // تلات حقول، والمعادلة معلنة نصًّا هنا ومحسوبة في [Calc]: أيام من الميلاد ÷ متوسط السنة الهجرية
+        // (١٠٦٣١ ÷ ٣٠)، والثابت منشور (van Gent) — لا تقدير ولا تقريب.
+        UDSpec("hijriage", "عمرك بالهجري", UDKind.CALC,
+            listOf("سنة الميلاد", "شهر الميلاد", "يوم الميلاد"),
+            rule = "عدد الأيام من الميلاد ÷ متوسط السنة الهجرية (١٠٦٣١ يومًا ÷ ٣٠ سنة = ٣٥٤٫٣٦٦٧ يومًا)"),
         UDSpec("qada", "حاسبة قضاء الصيام", UDKind.CALC, listOf("المدخل")),
         UDSpec("ahMarks", "آياتي المظلَّلة", UDKind.RECORDS, listOf("العنوان", "النص", "التاريخ")),
         UDSpec("b10vnote", "ملاحظات على الآيات", UDKind.RECORDS, listOf("العنوان", "النص", "التاريخ")),

@@ -2,6 +2,8 @@
 package com.zadmuslim.app2
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
@@ -72,31 +74,62 @@ private fun RecordsScreen(spec: UDSpec) {
 }
 
 /**
- * حاسبة: مدخلات محفوظة + ناتج.
- * المعادلة لازم تكون معلنة في [UDSpec.rule]. لو مش معلنة، الشاشة بتاخد المدخلات وبتقول إن المعادلة
- * محتاجة مصدر شرعي — مش بتحسب رقم من عندها.
+ * حاسبة: مدخلات محفوظة + ناتج **محسوب** بمصادره.
+ *
+ * قبل 2026-12-13 كان القالب بياخد مدخلًا واحدًا اسمه «المدخل» ويعرض «المعادلة محتاجة مصدر شرعي» —
+ * صفر حساب في السبع. القالب دلوقتي:
+ *  - الحقول من [UDSpec.fields] (أي عدد: حاسبة الفرائض هتاخد حقلًا لكل وارث)، والحالة محلية مع حفظ في [UserData].
+ *  - الحساب في [Calc] — دوال خالصة بلا أندرويد، فتتست على JVM مباشرة.
+ *  - **كل سطر نتيجة بيتعرض تحته مصدره** (كتاب + باب/رقم، أو فتوى + رقمها، أو مادة قانون، أو بحث منشور).
+ *  - `null` من [Calc] = معادلة لسه مش معلنة → الشاشة تقول كده. و`gate` = الحالة مقفولة بقصد
+ *    (خلاف أو باب محتاج عالم) → الشاشة تقول السبب. الاتنين **امتناع مقصود**، مش عطل.
  */
 @Composable
 private fun CalcScreen(spec: UDSpec) {
-    val inputs = remember(spec.id) { mutableStateOf(UserData.inputs(spec.id)) }
-    Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("ud_root_${spec.id}")) {
+    val saved = remember(spec.id) { UserData.inputs(spec.id) }
+    val vals = remember(spec.id) {
+        val m = androidx.compose.runtime.mutableStateMapOf<String, String>()
+        spec.fields.forEach { f -> m[f] = saved[f]?.toString() ?: "" }
+        m
+    }
+    val out = Calc.compute(spec.id, spec.fields.associateWith { vals[it]?.toLongOrNull() ?: 0L })
+    Column(
+        Modifier.fillMaxSize().padding(Pad.s12)
+            .verticalScroll(rememberScrollState())
+            .testTag("ud_root_${spec.id}")
+    ) {
         Text(spec.title, style = MaterialTheme.typography.titleLarge)
         spec.fields.forEach { f ->
-            var v by remember(spec.id, f) { mutableStateOf(inputs.value[f]?.toString() ?: "") }
             OutlinedTextField(
-                value = v, onValueChange = { s ->
-                    v = s.filter { it.isDigit() }
+                value = vals[f] ?: "",
+                onValueChange = { s ->
+                    val v = s.filter { it.isDigit() }
+                    vals[f] = v
                     UserData.setInput(spec.id, f, v.toLongOrNull() ?: 0L)
-                    inputs.value = UserData.inputs(spec.id)
                 },
                 label = { Text(f) },
                 modifier = Modifier.zadFieldGlass().fillMaxWidth().testTag("ud_in_${spec.id}_$f"),
             )
         }
-        if (spec.rule.isBlank()) {
+        if (spec.rule.isNotBlank()) {
+            Text("القاعدة: ${spec.rule}", style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.testTag("ud_formula_${spec.id}"))
+        }
+        val o = out
+        if (o == null) {
             Text("المعادلة محتاجة مصدر شرعي معلن قبل ما الشاشة تحسب.", Modifier.testTag("ud_rule_${spec.id}"))
+        } else if (o.gate.isNotBlank()) {
+            Text(o.gate, Modifier.testTag("ud_gate_${spec.id}"))
         } else {
-            Text("القاعدة: ${spec.rule}", Modifier.testTag("ud_rule_${spec.id}"))
+            o.lines.forEach { line ->
+                Text(line.label + ": " + line.value, style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.testTag("ud_out_${spec.id}_${line.tag}"))
+                line.src.forEach { s ->
+                    Text("المصدر: " + s.ref + (if (s.note.isNotBlank()) " — " + s.note else ""),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.testTag("ud_src_${spec.id}_${line.tag}"))
+                }
+            }
         }
     }
 }
