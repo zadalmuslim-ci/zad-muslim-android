@@ -91,3 +91,7 @@ G237	main	تست بيفتح الرئيسية لازم يتخطى بوابة ال
 G238	main	grep | head ممنوع كحكم في سكربتات الأدوات	2026-12-13
 G440	agent-01M9QG8JGH2CQRZYNTJHSRRQ5F	كل أيقونة جوه عنصر بيتداس ليها اسم — tools/gate/gate_icon_label.py	2026-12-13
 G441	agent-01M9QG8JGH2CQRZYNTJHSRRQ5F	مفيش Guard.safe بيرمي نتيجة كتابة — tools/gate/gate_guard_discard.py	2026-12-13
+G500	agent-01M9PTGM6JE6T1C0PW04S2PHGJ	ASSET-NAMES	2026-12-13	tools/gate_asset_names.py
+G501	agent-01M9PTGM6JE6T1C0PW04S2PHGJ	XZ-EXT-PARITY	2026-12-13	tools/gate_xz_ext.py
+G502	agent-01M9PTGM6JE6T1C0PW04S2PHGJ	XZ-COVERAGE	2026-12-13	tools/gate_xz_coverage.py
+G503	agent-01M9PTGM6JE6T1C0PW04S2PHGJ	OI-INDEX-REASSEMBLED	2026-12-13	tools/oi_index_build.py
