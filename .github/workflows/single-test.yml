@@ -92,6 +92,14 @@ jobs:
       # 2026-12-12 (قرار main · G148): الفلتر هنا **ديناميكي**، فالبوابة الساكنة ما تقدرش تتأكد منه.
       # وGradle بيرجّع **نجاح** لو `--tests` ما طابقش أي كلاس ⇒ الرن يبان أخضر وهو شغّل صفر تست.
       # الحارس وقت التشغيل: صفر ملف JUnit XML ⇒ فشل، مع طباعة الرقم صريحًا.
+      # 2026-12-14 (أمر main، رنتين ماتوا عند :app:packageDebugUnitTestForUnitTest): التغليف بيمرّر
+      # ٢٥٣ ميجا خام من الأصول في test APK، والرَنة ١٤ جيجا. المساحة والأحجام لازم تتطبع قبل الحكم.
+      - name: Disk and asset budget before packaging
+        run: |
+          df -h / /home/runner /tmp || true
+          du -sh app/src/main/assets app/build/intermediates 2>/dev/null || true
+          find app/build -name '*.apk' -exec ls -l {} \; 2>/dev/null || echo "NO APK yet"
+
       - name: Run the one test
         id: runtest
         run: |
@@ -102,6 +110,10 @@ jobs:
           gradle :app:testDebugUnitTest --tests "${{ github.event.inputs.filter }}" --no-daemon --stacktrace > single-test.log 2>&1
           rc=$?
           tail -200 single-test.log
+          # 2026-12-14: لو التغليف فشل، المساحة والأحجام هي أول حاجة تتشوف — مش تخمين.
+          df -h / /home/runner /tmp || true
+          find app/build -name '*.apk' -exec ls -l {} \; 2>/dev/null || echo "NO APK produced"
+          du -sh app/build/intermediates/apk_for_local_test 2>/dev/null || true
           XML=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
           RUN=$(grep -ho 'tests="[0-9]*"' app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | sed 's/[^0-9]//g' | paste -sd+ - | bc 2>/dev/null || echo 0)
           echo "APP_TEST_XML=$XML"
