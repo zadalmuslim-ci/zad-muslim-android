@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: mutammim
+  group: mutammim-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
