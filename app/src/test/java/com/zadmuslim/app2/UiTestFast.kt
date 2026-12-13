@@ -20,9 +20,9 @@ class UiTestFast {
         // وبيحرق ٩٠ ثانية في كل تست. بنستنى ١٠ ثوانى وبعدها التست بيكمّل — والنتيجة بتتسجّل زي ما هي.
         try { rule.waitUntil(UiWait.CAP_MS) { Packs.ready } } catch (e: Throwable) { } }
 
-    private fun openHome(id: String) { rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_$id")); rule.onNodeWithTag("home_$id").performClick() }
+    private fun openHome(id: String) { rule.scrollToAndAssert(hasTestTag("home_$id"), scrollCapFor(Registry.all().size)); rule.onNodeWithTag("home_$id").performClick() }
 
-    private fun openHomeScreen(id: String) { rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_$id")); rule.onNodeWithTag("home_$id").performClick() }
+    private fun openHomeScreen(id: String) { rule.scrollToAndAssert(hasTestTag("home_$id"), scrollCapFor(Registry.all().size)); rule.onNodeWithTag("home_$id").performClick() }
 
     private fun withRealPack(block: (zpk.ZpkReader) -> Unit) {
         val pack = CorpusPath.pack(); val man = CorpusPath.manifest()
@@ -213,7 +213,7 @@ class UiTestFast {
         rule.onNodeWithTag("calendars_h").assertTextContains(ar(hij), substring = true)
         val hol = Calendars.upcomingDeclared(Assets.holidays, today, 5)
         if (hol.isNotEmpty()) {
-            rule.onNodeWithTag("calendars").performScrollToNode(hasTestTag("calendars_hol_0"))
+            rule.scrollToAndAssert(rule.onNodeWithTag("calendars"), hasTestTag("calendars_hol_0"))
             rule.onNodeWithTag("calendars_hol_0").assertTextContains(hol[0].name, substring = true)
         }
     }
@@ -236,7 +236,7 @@ class UiTestFast {
         rule.onNodeWithTag("emergency_missing").assertDoesNotExist()
         rule.onNodeWithTag("emergency_corner").assertExists()
         val s = model!!.sections.first()
-        rule.onNodeWithTag("emergency_corner").performScrollToNode(hasTestTag("sec_" + s.id))
+        rule.scrollToAndAssert(rule.onNodeWithTag("emergency_corner"), hasTestTag("sec_" + s.id))
         rule.onNodeWithTag("sec_" + s.id).assertTextEquals(s.title)
     }
 
@@ -268,7 +268,7 @@ class UiTestFast {
     @Test fun settingsRowsOpenTheirScreensAndTheDirectionSwitchSticks() {
         for (id in listOf("about", "guide", "licenses", "themes22", "muezzin", "selfcheck")) {
             openHomeScreen("settings")
-            rule.onNodeWithTag("settings_hub").performScrollToNode(hasTestTag("settings_$id"))
+            rule.scrollToAndAssert(rule.onNodeWithTag("settings_hub"), hasTestTag("settings_$id"))
             rule.onNodeWithTag("settings_$id").performClick()
             rule.onNodeWithTag("settings_hub").assertDoesNotExist()
             rule.onNodeWithTag("back_home").performClick()
@@ -276,7 +276,7 @@ class UiTestFast {
         val before = ZadIdentity.current.id
         try {
             openHomeScreen("settings")
-            rule.onNodeWithTag("settings_hub").performScrollToNode(hasTestTag("settings_dir_" + ZadIdentity.B.id))
+            rule.scrollToAndAssert(rule.onNodeWithTag("settings_hub"), hasTestTag("settings_dir_" + ZadIdentity.B.id))
             rule.onNodeWithTag("settings_dir_" + ZadIdentity.B.id).performClick()
             rule.waitForIdle()
             assertEquals(ZadIdentity.B.id, ZadIdentity.current.id)
@@ -289,9 +289,9 @@ class UiTestFast {
         try {
             openHomeScreen("themes22")
             rule.onNodeWithTag("themes22_head").assertExists()
-            rule.onNodeWithTag("themes22_list").performScrollToNode(hasTestTag("themes22_row_${spec.size - 1}"))
+            rule.scrollToAndAssert(rule.onNodeWithTag("themes22_list"), hasTestTag("themes22_row_${spec.size - 1}"), scrollCapFor(spec.size))
             rule.onNodeWithTag("themes22_name_${spec.size - 1}").assertTextEquals(spec.last().name)
-            rule.onNodeWithTag("themes22_list").performScrollToNode(hasTestTag("themes22_row_1"))
+            rule.scrollToAndAssert(rule.onNodeWithTag("themes22_list"), hasTestTag("themes22_row_1"))
             rule.onNodeWithTag("themes22_row_1").performClick()
             rule.waitForIdle()
             assertEquals(spec[1].name, Themes22.Chosen.name)

@@ -159,3 +159,7 @@ G639	agent-01M9QFNR7E40ZZRZY8PMZR3CW3	raw resources counted from resources.arsc 
 G580	agent-01M9PX4YCDJZE4WVS2CMZRHPAT	أصل *.gz بيقراه الكود بنفس الاسم بـGZIPInputStream (AGP بيفكّ *.gz بصمت)	2026-12-13	
 G581	agent-01M9PX4YCDJZE4WVS2CMZRHPAT	لا رقم قياس بلا ختم شجرة (sha + dirty + مقام)	2026-12-13	
 G582	agent-01M9PX4YCDJZE4WVS2CMZRHPAT	الملف اللي اتكومّت لازم يطابق بايتات اللي كتبته (حجم + sha256)	2026-12-13	
+G480	agent-01M9QK1WJJEPKT2SNMG5Z10NFH	نداء مباشر لـperformScrollToNode في التستات ممنوع (سقف واحد)	2026-12-13
+G481	agent-01M9QK1WJJEPKT2SNMG5Z10NFH	سكرول على صف بيانات مرقّم بيمرّر سقف مشتق	2026-12-13
+G482	agent-01M9QK1WJJEPKT2SNMG5Z10NFH	الرقم بشجرته ومقامه (sha + المفحوص + مجموع الأصناف)	2026-12-13
+G483	agent-01M9QK1WJJEPKT2SNMG5Z10NFH	الباتش بيعلن base-sha والكوميت موجود والباتش بيركب على قاعدته	2026-12-13

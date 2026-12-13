@@ -7,7 +7,6 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNode
-import androidx.compose.ui.test.performScrollToNode
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -71,7 +70,7 @@ class HomeEntriesParityTest {
             rule.waitForIdle()
             for (tag in listOf("home_daily_hadith", "home_prayer_track", "home_muhasaba")) {
                 try {
-                    rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag(tag))
+                    rule.scrollToAndAssert(hasTestTag(tag))
                     if (rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isEmpty()) missing.add(t.name + ":" + tag + ":غايب")
                 } catch (e: Throwable) {
                     missing.add(t.name + ":" + tag + ":" + (e.message ?: e.javaClass.simpleName).take(70))

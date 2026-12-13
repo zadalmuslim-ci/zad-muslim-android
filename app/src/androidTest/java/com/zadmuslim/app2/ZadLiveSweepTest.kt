@@ -12,7 +12,6 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.toSize
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -155,7 +154,7 @@ class ZadLiveSweepTest {
         rows.add("screen,font_scale,density,clipped_text,outside_root,small_touch,clickables,back_on_right,body_threw")
 
         for (d in defs) {
-            rule.onNodeWithTag("home_scroller").performScrollToNode(hasTestTag("home_" + d.id))
+            rule.scrollToAndAssert(rule.onNodeWithTag("home_scroller"), hasTestTag("home_" + d.id), scrollCapFor(defs.size))
             rule.onNodeWithTag("home_" + d.id).performClick()
             rule.waitForIdle()
             measure(d.id)

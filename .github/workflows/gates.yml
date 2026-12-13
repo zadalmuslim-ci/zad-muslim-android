@@ -90,6 +90,16 @@ jobs:
       # الأسماء، وأسماء تانية كانت شايلة «— نسخة الشاملة ١٦٨١» من المصدر.
       # 2026-12-12: عدّاد بيقرا كود خام بيغلط (ScreenDef جوّه تعليق = ١٠٦ شاشة بدل ١٠٥). البوابة دي بتضمن
       # إن كل عدّاد .kt بيقرا بـktsrc (بلا تعليقات) وبتشغّل كاناري الدالة نفسها.
+      # 2026-12-13: G482/G483 — الرقم لازم يمشي بشجرته ومقامه، والباتش يعلن قاعدته.
+      - name: G482 — الرقم بشجرته ومقامه (sha + المفحوص + مجموع الأصناف)
+        run: python3 tools/gate/gate_measurement.py .
+
+      - name: ضوابط بوابات السكرول والقياس (كاناري كل بوابة بيتشغّل كل دفع)
+        run: |
+          set -e
+          python3 tools/gate/gate_scroll_cap.py --selftest
+          python3 tools/gate/gate_measurement.py --selftest
+
       - name: Counters read Kotlin without comments
         run: python3 tools/gate_ktsrc_use.py .
       - name: Every book has a display name

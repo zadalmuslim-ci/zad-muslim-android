@@ -1811,6 +1811,10 @@ def build(base):
     # 2026-12-12: G144 — محتوى صفحة السورة المصغّر (مصحف · خرائط · تفاسير · أسماء كتب · أرقام معلنة).
     _plant_topic_pages(base)
     _plant_oem(base)
+    # 2026-12-13: G480/G481 — الـhelper بتاع السكرول لازم يكون في الشجرة المصنوعة.
+    _h = os.path.join(base, _g480.HELPER)
+    os.makedirs(os.path.dirname(_h), exist_ok=True)
+    open(_h, "w", encoding="utf-8").write(_g480.HELPER_STUB)
     # 2026-12-12: _plant_oem بينسخ المانيفست الحقيقي (وفيه ودجت رمضان). الودجت بقى له xml خاص
     # بـinitialLayout صح، فلازم الشجرة المصنوعة تشيله هو كمان — وإلا البوابة بتحمر على شجرة ناقصة.
     _real_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -10943,6 +10947,33 @@ CANARY["G404"] = ("__files__", [
 
 
 import sys as _s58, os as _o58; _s58.path.append(_o58.path.join(_o58.path.dirname(_o58.path.abspath(__file__)), "gate")); import g580_g582 as _g58; G580, G581, G582 = _g58.G580, _g58.G581, _g58.G582; GATES += [("G580", "gz asset name matches reader", G580), ("G581", "no measurement without tree stamp", G581), ("G582", "committed bytes match local", G582)]; CANARY["G580"] = ("__files__", [("app/src/main/assets/bomb.gz", "x"), ("app/src/main/java/com/zadmuslim/app2/ZsiIndex.kt", "package com.zadmuslim.app2\nobject ZsiIndex { const val ASSET = \"bomb.gz\"; fun open(i: java.io.InputStream) = java.util.zip.GZIPInputStream(i) }\n")]); CANARY["G581"] = ("__files__", []); CANARY["G582"] = ("__files__", []); _REQUIRES_REAL_DATA["G581"] = "real numbers only (--tool/--denominator)"; _REQUIRES_REAL_DATA["G582"] = "real commit only (--repo/--branch/--path/--local)"
+# ===== G480/G481: سكرول بسقف — tools/gate/gate_scroll_cap.py =====
+# G480: صفر نداء مباشر لـperformScrollToNode بره الـhelper. G481: كل سكرول على صف بيانات مرقّم
+# بيمرّر سقف مشتق. السبب: performScrollToNode بتحلّ الهدف في while(true) وبتقف بس على isAtEnd،
+# وعلى قائمة lazy اللف ما بيخلصش (frame كل لفة · CPU ١٠٠٪).
+import gate_scroll_cap as _g480
+GATES.append(("G480", "صفر نداء مباشر لـperformScrollToNode بره الـhelper", _g480.gate_scroll_cap))
+CANARY["G480"] = _g480.CANARY["G480"]
+GATES.append(("G481", "كل سكرول على صف بيانات مرقّم بيمرّر سقف مشتق (scrollCapFor)", _g480.gate_scroll_cap_derived))
+CANARY["G481"] = _g480.CANARY["G481"]
+
+# ===== G482/G483: القياس والباتش — tools/gate/gate_measurement.py =====
+# G482: أي رقم عن الشجرة لازم يطلع بـsha والمفحوص ومجموع أصناف مطابق (قواعد القياس ١ و٢ و٥).
+# G483: الباتش بيعلن `# base-sha:` والكوميت موجود وبيركب على قاعدته (٥ نسخ باتش في يوم = السبب).
+import gate_measurement as _g240
+GATES.append(("G482", "الرقم بشجرته ومقامه (sha + المفحوص + مجموع الأصناف)", _g240.gate_measurement))
+
+
+def _g241(root):
+    """باتش معلن في ZAD_PATCH ⇒ يتقاس؛ وغيره N/A بسبب مكتوب (مش PASS)."""
+    p = os.environ.get("ZAD_PATCH")
+    if not p:
+        return None, "مفيش ZAD_PATCH في البيئة — البوابة بتتقاس على باتش معلن (N/A بسبب مكتوب)"
+    return _g240.gate_patch_base(root, p)
+
+
+GATES.append(("G483", "الباتش بيعلن base-sha والكوميت موجود والباتش بيركب على قاعدته", _g241))
+
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):

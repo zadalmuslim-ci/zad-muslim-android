@@ -32,7 +32,7 @@ class SelfRepairTest {
     private fun openHome(id: String) {
         // Data.ready flips on a background thread; until Compose recomposes there is no scrollable node to scroll.
         rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodes(hasScrollAction()).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_$id")); rule.onNodeWithTag("home_$id").performClick()
+        rule.scrollToAndAssert(hasTestTag("home_$id"), scrollCapFor(Registry.all().size)); rule.onNodeWithTag("home_$id").performClick()
     }
 
     @Test fun integrityVolMatchesAssets() {

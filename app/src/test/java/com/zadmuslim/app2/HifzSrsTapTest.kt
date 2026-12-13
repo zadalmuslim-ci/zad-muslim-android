@@ -10,7 +10,6 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -51,7 +50,7 @@ class HifzSrsTapTest {
                 Hifz.newItem(Hifz.Kind.SURAH, "سورة النبأ", "", today),
             )
         )
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_wird"))
+        rule.scrollToAndAssert(hasTestTag("home_wird"), scrollCapFor(Registry.all().size))
         rule.onNodeWithTag("home_wird").performClick()
         rule.onNodeWithTag("wird_list").assertExists()
 
