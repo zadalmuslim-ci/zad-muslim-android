@@ -1,0 +1,30 @@
+# VERIFIED_CLAIMS — رقم بيتبعت = رقم بيتعاد بنفس الأمر · claim_id · claim · value · unit · command · extract · sha · measured_at · status
+C-GATES-REGISTERED	عدد البوابات المسجلة	220	gates	python3 -c "import sys;sys.path[:0]=['tools','tools/gate'];import gates;print(len(gates.GATES))"	^(\d+)$	9d2cd17	2026-12-13T19:45:52+0200	VERIFIED
+C-MY-GATES-GREEN	بواباتي الخمسة خضرا	5	gates	c=0; for s in content_numbers unit_report py_compile optional_bang b64_seam; do python3 tools/gate/gate_$s.py --tree . | grep -q "verdict=PASS" && c=$((c+1)); done; echo $c	^(\d+)$	9d2cd17	2026-12-13T19:45:52+0200	VERIFIED
+C-G400-LISTED	ملفات قايمة المحتوى	20	files	python3 tools/gate/gate_content_numbers.py --tree .	listed=(\d+)	9d2cd17	2026-12-13T19:45:52+0200	VERIFIED
+C-G400-LITERAL-SITES	أرقام محتوى حرفية متبقية	0	sites	python3 tools/gate/gate_content_numbers.py --tree .	literal_sites=(\d+)	9d2cd17	2026-12-13T19:45:52+0200	VERIFIED
+C-G400-BASELINE-SITES	دين البيسلاين	0	sites	python3 tools/gate/gate_content_numbers.py --tree .	baseline_sites=(\d+)	9d2cd17	2026-12-13T19:45:52+0200	VERIFIED
+C-CONTENT-PINNED-LABELS	أسطر // design: pinned-by-contract	31	lines	grep -rho '// design: pinned-by-contract' app/src/test | wc -l	^(\d+)$	9d2cd17	2026-12-13T19:45:52+0200	VERIFIED
+C-G403-BANG-SITES	!! على nullable في التست	0	sites	python3 tools/gate/gate_optional_bang.py --tree .	bang_sites=(\d+)	9d2cd17	2026-12-13T19:45:52+0200	VERIFIED
+C-G403-SCANNED	ملفات تست مفحوصة	447	files	python3 tools/gate/gate_optional_bang.py --tree .	scanned=(\d+)	9d2cd17	2026-12-13T19:45:52+0200	VERIFIED
+C-G402-PYFILES	ملفات بايثون في tools/ بتكومبايل	448	files	python3 tools/gate/gate_py_compile.py --tree .	files=(\d+)	9d2cd17	2026-12-13T19:45:52+0200	VERIFIED
+C-G404-REWIRE	إعادة توصيل B64 يدوي في التست	0	sites	python3 tools/gate/gate_b64_seam.py --tree .	manual_rewire=(\d+)	9d2cd17	2026-12-13T19:45:52+0200	VERIFIED
+C-G401-VERDICT	unit_report بيفصل بالـmethod	PASS	verdict	python3 tools/gate/gate_unit_report.py --tree .	verdict=(PASS|FAIL)	9d2cd17	2026-12-13T19:45:52+0200	VERIFIED
+C-CLAIMS-CLAIMED	أرقام في سجل التخصيص	166	ids	python3 tools/gate/gate_id_claims.py --tree .	CLAIMED=(\d+)	9d2cd17	2026-12-13T19:45:52+0200	VERIFIED
+C-CLAIMS-REGISTERED	بوابات متسجلة في الشجرة	145	gates	python3 tools/gate/gate_id_claims.py --tree .	REGISTERED=(\d+)	9d2cd17	2026-12-13T19:45:52+0200	VERIFIED
+C-CLAIMS-VERDICT	السجل والقايمة متطابقين	PASS	verdict	python3 tools/gate/gate_id_claims.py --tree .	^(PASS)$	9d2cd17	2026-12-13T19:45:52+0200	VERIFIED
+C-G210-CAP-SITES	سقوف انتظار مكتوبة بالإيد	0	sites	python3 tools/gate/gate_ui_wait.py --tree .	literal_sites=(\d+)	9d2cd17	2026-12-13T19:45:52+0200	VERIFIED
+C-G210-CAPTURE-SITES	captureToImage بسقف مكتبة	10	sites	python3 tools/gate/gate_ui_wait.py --tree .	capture_sites=(\d+)	9d2cd17	2026-12-13T19:45:52+0200	VERIFIED
+C-RED-GATES-PREV41	من الـ٤١ اللي كانت حمرا على ad1385a: لسه حمرا على 9d2cd17	23	gates	python3 gate_sweep.py --tree .	not_green=(\d+)	9d2cd17	2026-12-13T19:45:52+0200	EXTERNAL
+C-UNMEASURED-PREV41	من الـ٤١: ما اتقاستش (OOM/MemoryError/مفيش gradle)	7	gates	python3 gate_sweep.py --tree .	unmeasured=(\d+)	9d2cd17	2026-12-13T19:45:52+0200	EXTERNAL
+C-CLOSED-ON-HEAD-PREV41	من الـ٤١: بقت PASS على 9d2cd17	10	gates	python3 gate_sweep.py --tree .	passed=(\d+)	9d2cd17	2026-12-13T19:45:52+0200	EXTERNAL
+C-DEFECTS-OPEN	صفوف open في السجل	78	rows	awk -F"\t" '$5=="open"' MASTER_DEFECTS_OWNED_20261213.tsv | wc -l	^(\d+)$	9d2cd17	2026-12-13T19:45:52+0200	EXTERNAL
+C-NEEDS-RUN-XML	صفوف needs_run اللي بقى لها XML	0	rows	awk -F"\t" '$5=="needs_run" && $9!=""' MASTER_DEFECTS_OWNED_20261213.tsv | wc -l	^(\d+)$	9d2cd17	2026-12-13T19:45:52+0200	EXTERNAL
+C-SIZE-572	الحجم (الوحدة مش محددة)	572	?			9d2cd17	2026-12-13T19:45:52+0200	NOT_MINE
+C-BOOKS-280	عدد الكتب	280	books			9d2cd17	2026-12-13T19:45:52+0200	NOT_MINE
+C-SILENT-WRITES-11	كتابات صامتة	11	sites			9d2cd17	2026-12-13T19:45:52+0200	NOT_MINE
+C-CANARY-CAUGHT-122	كاناري اتمسك	122/122	cases			9d2cd17	2026-12-13T19:45:52+0200	NOT_MINE
+C-BOOKS-279	عدد الكتب (نسخة تانية)	279	books			9d2cd17	2026-12-13T19:45:52+0200	NOT_MINE
+C-SECTIONS-989581	عدد الأقسام	989581	sections			9d2cd17	2026-12-13T19:45:52+0200	NOT_MINE
+C-EMPTY-170643	أقسام بمتن فاضي	170643	sections			9d2cd17	2026-12-13T19:45:52+0200	NOT_MINE
+C-MARKER-TITLES-38187	عناوين بماركر	38187	titles			9d2cd17	2026-12-13T19:45:52+0200	NOT_MINE
