@@ -125,16 +125,40 @@ def write_integrity(sha, total):
     return True
 
 
-def check(extra_dir=None, quiet=False):
+CORPUSIMPORT = os.path.join(ROOT, 'app/src/main/java/com/zadmuslim/app2/CorpusImport.kt')
+
+
+def corpus_import_pins():
+    """(sha, bytes) that the app itself pins for the corpus pack - the branch's "current pack"."""
+    if not os.path.isfile(CORPUSIMPORT):
+        return None, None
+    src = open(CORPUSIMPORT, encoding='utf-8').read()
+    m = re.search(r'EXPECTED_SHA\s*=\s*"([0-9a-f]{64})"', src)
+    b = re.search(r'BYTES\s*=\s*([0-9_]+)L', src)
+    return (m.group(1) if m else None,
+            int(b.group(1).replace('_', '')) if b else None)
+
+
+def check(extra_dir=None, quiet=False, allow_absent=False):
     """يرجّع قائمة أخطاء. فاضية = كل البصمات مطابقة."""
     errs = []
+    unverified = []
     pairs = tracked()
     got = measure(pairs)
     table = read_table()
     for name, path in pairs:
         if path and not os.path.isfile(path):
-            # الحزمة الخارجية (zad_corpus.pack) ممكن تكون مش على الديسك: بنتحقق منها بس لو موجودة.
-            if name not in EXTERNAL:
+            # 2026-12-13: the external pack used to be "verified only if present", so its absence
+            # printed ok - and the table kept registering 67,112,756 while CorpusImport on the same
+            # branch pins 118,043,939. Absence is now a named UNVERIFIED that fails, unless the
+            # caller passes --allow-absent-external (and then it is printed, never a silent pass).
+            if name in EXTERNAL:
+                if allow_absent:
+                    unverified.append(name)
+                else:
+                    errs.append('UNVERIFIED: %s مسجّلة في الجدول ومش على الديسك (%s) — مش مقيسة'
+                                % (name, path))
+            else:
                 errs.append('الحزمة المشحونة %s مش على الديسك (%s)' % (name, path))
             continue
         if name not in table:
@@ -162,6 +186,15 @@ def check(extra_dir=None, quiet=False):
                 errs.append('حزمة في %s مش مسجّلة: %s (%d B, %s)' % (extra_dir, f, size, sha[:16]))
             elif table.get(f, (None, None))[1] != sha:
                 errs.append('حزمة في %s مسجّلة ببصمة غلط: %s' % (extra_dir, f))
+    csha, cbytes = corpus_import_pins()
+    if 'zad_corpus.pack' in table and csha:
+        tsize, tsha = table['zad_corpus.pack']
+        if tsha != csha:
+            errs.append('table registers zad_corpus.pack %s while CorpusImport.EXPECTED_SHA is %s'
+                        % (tsha[:16], csha[:16]))
+        if tsize is not None and cbytes is not None and tsize != cbytes:
+            errs.append('table registers zad_corpus.pack %d bytes while CorpusImport.BYTES is %d'
+                        % (tsize, cbytes))
     sha, total = corpus_digest(pairs, got)
     src = open(INTEGRITY, encoding='utf-8').read()
     m = re.search(r'const val CORPUS_SHA = "([0-9a-f]{64})"', src)
@@ -173,6 +206,8 @@ def check(extra_dir=None, quiet=False):
     if not quiet:
         for e in errs:
             print('  FAIL: ' + e)
+        for u in unverified:
+            print('  UNVERIFIED (allowed): ' + u)
     return errs
 
 
@@ -199,9 +234,44 @@ def canary():
         caught = fake_sha != real_sha
         if not caught:
             raise SystemExit('FAIL: الكاناري عدّى (باك مغيّر ببصمة قديمة) — البوابة مش بتقيس')
-        print('canary ok: باك وهمي ببصمة مختلفة (%s != %s) ⇒ البوابة بتقفشه'
+        print('canary ok: باك وهمي ببصمة مختلفة (%s != %s) => البوابة بتقفشه'
               % (fake_sha[:16], real_sha[:16]))
-        return 0
+        keep = (TABLE, CORPUSIMPORT, INTEGRITY, ASSETS)
+        t2 = tempfile.mkdtemp(prefix='pinpack-canary2-')
+        try:
+            os.makedirs(os.path.join(t2, 'tools'))
+            os.makedirs(os.path.join(t2, 'app/src/main/java/com/zadmuslim/app2'))
+            os.makedirs(os.path.join(t2, 'app/src/main/assets'))
+            pack = os.path.join(t2, 'app/src/main/assets/oi_new6.pack')
+            shutil.copyfile(os.path.join(ASSETS, 'oi_new6.pack'), pack)
+            size, sha = os.path.getsize(pack), sha256(pack)
+            globals()['TABLE'] = os.path.join(t2, 'tools/PACK_SHA256.txt')
+            # a zad_corpus row must exist for the table<->CorpusImport cross-check to run
+            open(TABLE, 'w', encoding='utf-8').write(
+                'zad_corpus.pack\t%d\t%s\noi_new6.pack\t%d\t%s\n' % (size, sha, size, sha))
+            globals()['CORPUSIMPORT'] = os.path.join(t2, 'app/src/main/java/com/zadmuslim/app2/CorpusImport.kt')
+            globals()['INTEGRITY'] = os.path.join(t2, 'Integrity.kt')
+            open(INTEGRITY, 'w', encoding='utf-8').write(
+                'const val CORPUS_SHA = "%s"\nconst val CORPUS_BYTES = 0L\n'
+                'val CORPUS_PACKS = listOf("oi_new6.pack")\n' % ('0' * 64))
+            open(CORPUSIMPORT, 'w', encoding='utf-8').write(
+                'const val EXPECTED_SHA = "%s"\nconst val BYTES = %dL\n' % (sha, size))
+            errs = [e for e in check(None, quiet=True, allow_absent=True) if 'CorpusImport' in e]
+            if errs:
+                print('canary2: تطابق الجدول والكود ما عدّاش: %s' % errs[0])
+                return 1
+            print('canary2 step1: table == CorpusImport => zero diff PASS')
+            open(CORPUSIMPORT, 'w', encoding='utf-8').write(
+                'const val EXPECTED_SHA = "%s"\nconst val BYTES = %dL\n' % ('1' * 64, size))
+            errs = [e for e in check(None, quiet=True, allow_absent=True) if 'CorpusImport' in e]
+            if not errs:
+                print('canary2: code pins a different sha and the gate stayed green')
+                return 1
+            print('canary2 step2: CorpusImport pins another sha => FAIL: %s' % errs[0][:80])
+            return 0
+        finally:
+            globals()['TABLE'], globals()['CORPUSIMPORT'], globals()['INTEGRITY'], globals()['ASSETS'] = keep
+            shutil.rmtree(t2, ignore_errors=True)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -211,13 +281,14 @@ def main():
     ap.add_argument('--check', action='store_true', help='ما تكتبش: افشل لو في بصمة قديمة/ناقصة/زيادة')
     ap.add_argument('--packs-dir', default='', help='أي *.pack هنا لازم يكون مسجّل ببصمته الصح')
     ap.add_argument('--canary', action='store_true', help='اختبار ذاتي للبوابة')
+    ap.add_argument('--allow-absent-external', action='store_true')
     a = ap.parse_args()
     if a.canary:
         return canary()
     pairs = tracked()
     got = measure(pairs)
     if a.check:
-        errs = check(a.packs_dir or None)
+        errs = check(a.packs_dir or None, allow_absent=a.allow_absent_external)
         if errs:
             print('pin_pack: FAIL (%d)' % len(errs))
             return 1
@@ -228,7 +299,7 @@ def main():
     changed = write_integrity(sha, total)
     print('pin_pack: كتبت %d صفًا · CORPUS_SHA=%s · CORPUS_BYTES=%d · Integrity.kt %s'
           % (len(got), sha[:16], total, 'اتغيّر' if changed else 'ما اتغيّرش'))
-    errs = check(a.packs_dir or None, quiet=True)
+    errs = check(a.packs_dir or None, quiet=True, allow_absent=a.allow_absent_external)
     if errs:
         for e in errs:
             print('  FAIL: ' + e)
