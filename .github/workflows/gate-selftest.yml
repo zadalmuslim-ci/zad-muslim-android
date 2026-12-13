@@ -27,6 +27,17 @@ jobs:
         with: { fetch-depth: 1 }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
+      # 2026-12-13 (مقاس على رن 49084297988): السيلفتست **عمره ما اشتغل على رانر**. الفشل مش في بوابة:
+      #   File "tools/g53_proof.py", line 32, in build_v3
+      #     assert AESGCM, "محتاج cryptography"
+      #   AssertionError: محتاج cryptography
+      # `ci.yml` و`ci-apk.yml` بينصّبوا `cryptography`، وده الوركفلو كان ناسيها — فبناء الشجرة المصنوعة
+      # نفسه بيقع قبل أي كاناري. النتيجة: «٠ اتمسك» كل مرة، ومحدش عرف الأرقام.
+      - name: Python deps (cryptography) — بناء الشجرة المصنوعة محتاجها
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check --quiet 'cryptography==43.0.3'
+          python3 -c "import cryptography; print('cryptography', cryptography.__version__)"
       - name: selftest — الأرقام والأسماء
         run: python3 tools/gate_selftest_report.py .
       - name: الأرتيفاكت (اللوج الكامل)

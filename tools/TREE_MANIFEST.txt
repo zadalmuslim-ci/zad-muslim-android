@@ -14,7 +14,7 @@ bc479e2238532495a5b3af79eb02fc3e6195d60a0850a215763c48c703b5fb28  ./.github/work
 0a6eda8592570b19dbdf0256c02a23e83d2048b55e2c5083f58bb00750a33267  ./.github/workflows/emulator-matrix.yml
 d84a20d4c07d97792b9221519a71ba31c6a7f979fd737e68f0efa64b9df63246  ./.github/workflows/emulator.yml
 4d21909720db9de06fb051620c078535ed36fde34d9bcbdedd5c053bb6045a4d  ./.github/workflows/fast-apk.yml
-b06b8214c2a502e374d0f6ff63c5cb4bad32ff2e1aa4cf34f877b53b57fc6b54  ./.github/workflows/gate-selftest.yml
+0766f2489091a4078f9bbbf7fad39cffb3db17c7623102341eecec4ec552ad15  ./.github/workflows/gate-selftest.yml
 a38008cd2d69e7ca4fe32ede875d0dfee96f8d4d93f6d5136b272ab927747dde  ./.github/workflows/gates.yml
 cd61cf53d7228f64e59a0b3e370638530b90b9d8c414bdb508b55a19fb5a130c  ./.github/workflows/measures.yml
 ba59c45e74cc04f924dbed0eab2142242b76db2851d271969a7694d9361a5c5b  ./.github/workflows/motion.yml
@@ -2280,7 +2280,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-78d5f8c9546487761ba6ef5b41d7898a0f691f85c3d5e70587b034925da8ad1a  ./docs/NUMBERS.md
+4b5e4e28eef00496ddad3e954bc2aeb129fa5bd386e6dc9de917dd2e6f62723f  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 7bf8778537ddbae46595f7d9c6b855a0daed192fad571b859f0b189f433f6490  ./docs/SEARCH.md
