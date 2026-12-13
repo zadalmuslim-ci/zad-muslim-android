@@ -103,6 +103,19 @@ jobs:
 
       # ٣) المحاكي: تسطيب + فتح + صورة. التلات أدلة اللي في smoke.yml (مسطّب · شغال · في المقدمة)
       #    هي نفسها هنا — «مش متسطّب» غير «مش بيفتح» غير «بيسقط بعد الفتح».
+      # 2026-12-14 (مقاس · رن 49179828944): `##[error]Timeout waiting for emulator to boot` بعد ١٠ دقايق
+      # و`adb: device 'emulator-5554' not found`. السبب مش غياب KVM — smoke.yml:65 على نفس الرنر بيفشل
+      # لو /dev/kvm مش موجود، وعدّى. السبب إن fast-lane مكنش بيعمل chmod 666 على /dev/kvm (ملكه root:kvm
+      # بصلاحية 660)، فالـaction وقع على `-accel off` = محاكاة كاملة ⇒ إقلاع ما بيخلصش في ١٠ دقايق.
+      - name: KVM — الوجود لوحده مش كفاية، الصلاحية هي الحكم
+        run: |
+          set -euo pipefail
+          if [ ! -e /dev/kvm ]; then echo "::error::NO_KVM — الرَنَر ماعندهوش /dev/kvm، والمحاكي مش هيقوم"; exit 1; fi
+          echo "KVM_OK $(ls -l /dev/kvm)"
+          sudo chmod 666 /dev/kvm || true
+          ls -l /dev/kvm
+          "$ANDROID_HOME/emulator/emulator" -accel-check || true
+
       - name: Emulator — install, open, screenshot
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -110,7 +123,10 @@ jobs:
           target: default
           arch: x86_64
           disable-animations: true
-          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
+          # 2026-12-14: ٢٠ دقيقة بدل ١٠، و`-accel on` عشان لو التسريع مش متاح يفشل بصوت عالي
+          # بدل ما يقع على محاكاة كاملة ويقعد ١٠ دقايق على الفاضي.
+          emulator-boot-timeout: 1200
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -accel on
           script: |
             set -uo pipefail
             APKFILE=out/app-ciTest.apk
