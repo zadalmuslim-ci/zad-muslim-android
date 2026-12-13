@@ -50,21 +50,26 @@ object TestPaths {
     fun refOrNull(rel: String): File? = runCatching { ref(rel) }.getOrNull()
 
     /**
-     * سجل «اتطلب ومكانش موجود» — سبب مكتوب، مش skip صامت.
-     * 2026-12-13: تسعة عشر تست كانوا بيفشلوا على `gap252.pack`، وحزمة اسمها كده مش بتتشحن في الـAPK أصلاً
+     * ملف من الشجرة لو موجود؛ لو مش موجود: null + سطر UNMEASURED بالاسم والسبب.
+     *
+     * 2026-12-13: تسعة عشر تست كانوا بيفشلوا على `gap252.pack`، وحزمة اسمها كده مش بتتشحن في الـAPK
      * (assets فيها: fatawa_plain.pack · mushaf_pages.pack · oi_new6.pack). الفشل كان بيقول «الملف ناقص»
-     * مش «إحنا بنقيس حاجة مش في المنتج». السطر هنا بيخلّي الحالة مقيسة ومكتوبة.
+     * مش «إحنا بنقيس حاجة مش في المنتج».
+     *
+     * **مش ملف جديد:** التسجيل بيروح على [Unmeasured] (`build/test-out/unmeasured.txt`) — نفس الملف
+     * اللي `tools/ci_summary.py` بيقراه ويعدّ منه UNMEASURED. أي ملف تاني بيفضل مكتوب ومش مقروء،
+     * يعني «حاجة بتبان مقيسة وهي مش مقيسة».
      */
-    fun unmeasured(what: String, why: String) {
-        val f = out("unmeasured.tsv")
-        if (!f.isFile) f.writeText("what\twhy\n")
-        f.appendText(what + "\t" + why + "\n")
-    }
-
-    /** ملف من الشجرة لو موجود؛ لو مش موجود: null + سطر في unmeasured.tsv. مفيش استثناء يوقّع تست على غياب مدخل. */
-    fun optionalAsset(name: String): File? = runCatching { asset(name) }.getOrElse {
-        unmeasured("asset:" + name, "مش في الشجرة ولا في الـAPK — اتطلب من TestPaths.asset")
-        null
+    fun optionalAsset(name: String): File? {
+        val f = runCatching { asset(name) }.getOrNull()
+        val tag = "asset:" + name
+        if (f != null) {
+            // موجود: لو كان متسجّل UNMEASURED، Unmeasured.gate بيرمي بالاسم — التسجيل القديم لازم يتشال.
+            Unmeasured.gate(tag, f, "موجود في الشجرة")
+            return f
+        }
+        Unmeasured.gate(tag, File(out("absent-assets"), name), "مش في الشجرة ولا في الـAPK — اتطلب من TestPaths.asset")
+        return null
     }
 
     /**

@@ -1887,7 +1887,7 @@ f070cd401f7cc1dfc0960447fb00c73f0bf7994b97ffc1d322ea72dd3615c7e5  ./app/src/test
 312ea6d129da6786c557806424aa069901944565a9c7b5cae050541674051b5c  ./app/src/test/java/com/zadmuslim/app2/TamperPolicyTest.kt
 794f81bdd574896ab0b22f554288e881fc9d3914116fe571c5184b6a51b69feb  ./app/src/test/java/com/zadmuslim/app2/TemplatesEmptyStateTest.kt
 b464093c10b809c20d2cc7b4662cfe2f2c1deb14707e7c9c14cded7f62b0f265  ./app/src/test/java/com/zadmuslim/app2/TestPacks.kt
-9c3a295b44d58b5bb6da97e0c3421982a92af7a513a5585a96cdc25374e21130  ./app/src/test/java/com/zadmuslim/app2/TestPaths.kt
+69ec7067d4332d71776e90e47492afce295bc71e01625651190174a8c447ee1a  ./app/src/test/java/com/zadmuslim/app2/TestPaths.kt
 0135ea9d5c9ae91b0d849a96ebbadcf7644db97013e2120f0a45adb45b340dde  ./app/src/test/java/com/zadmuslim/app2/ThemeCatalogueTest.kt
 ef96174f6ac6fc1812b02b168052d8d5eabb0efcdf313d58ad90162195e6ebc8  ./app/src/test/java/com/zadmuslim/app2/Themes22ScreenTest.kt
 231dd7dd7ebda3e934db231bc279d972bdfa66134f23bb39825495d44a10eb81  ./app/src/test/java/com/zadmuslim/app2/Themes22Test.kt
@@ -2551,6 +2551,7 @@ e32d4b3d69c6c3d37f6a0e3f44642989da8c99c76de6e7e7b359d9b83abe8b56  ./tools/gate_n
 927f1740e96a001ec75700ed10e033c24e5be5b96c3085a75db748c4cd800087  ./tools/gate_no_capture_permissions.py
 fd6d20f7115bc6a65f7b8e1347ab144977f45a16ceff27b48510da24581eeb66  ./tools/gate_no_composed_tags.py
 ce50cbd0ad4626646e38331f8ad57d2f311fe111a494767892b0e1fe94388e46  ./tools/gate_no_conflict_markers.py
+53b2d3568326fbcb75376201f79faec1272f4c15a67e5bffb9d30ad6c3b955db  ./tools/gate_no_deletion.py
 808daaf391346ff67a52244994aaecfccf1666b164878943f0023cf3e4d84a98  ./tools/gate_no_empty.py
 a161a391244a25ce42b74bf33b7dcedd9f7737395d4f519347a528b81ac2397e  ./tools/gate_no_empty_or_corrupt.py
 f7847a84edb0c77f6e91d0ec644b8f166447c12d1cb327aeca375b7d4d19c085  ./tools/gate_no_hardcoded_digest.py
@@ -2778,6 +2779,7 @@ d3c764f204c402843ecc430720552c2fd7208b7ea4e3bf91e2b455482a766694  ./tools/v17_pa
 5e7bbcbeb7efa6a4340ea2fed48647b819c5c2fb016f7bf1ed11597b61402ed7  ./tools/v7_names.tsv
 132c81ea5198d09021f38543d5e1a47da989f2621c5438412861fc3dee8f582e  ./tools/v7_names_to_json.py
 6277c8d35c135cc105ab49a6c5c12405954276bc075f782153a0a13b8ae088a5  ./tools/verify_everything.sh
+10858c9bbf3c0f4aedf1bdef8465d8ce2156c90dd594fecb35c2ea45866d3316  ./tools/verify_patch.sh
 4aa1dadfb9e299aa58dae1203c4d540434c347db6c2479bb4e4ba4396b57f6bf  ./tools/verse_span_audit.py
 a61387ab5bb77e52cfd06be6eb8fb00fb5e1c0f29478a0e52f12a79ce1ca3c75  ./tools/visual_heal.py
 1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2  ./tools/visual_proof_baseline.txt
