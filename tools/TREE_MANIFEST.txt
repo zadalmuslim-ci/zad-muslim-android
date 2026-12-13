@@ -1174,7 +1174,7 @@ df80438cddd3c7a2de046ce1e033be59dd37dd9cfb0f12ef75ac5e6550738443  ./app/src/main
 e5d59aa6abb3c2046ee6a341f4edbe33b009a255bae17b61e8fe0fffe3109d47  ./app/src/main/java/com/zadmuslim/app2/PlaceVerse.kt
 805e7592fc099f1fb2d4fc81e973c37b70c034c430026fa9e690364a368d980e  ./app/src/main/java/com/zadmuslim/app2/PlacesScreen.kt
 69ab844b226e57ceb909ec087af7d59fca2e62e36d41f26271bcc5e4ac95a699  ./app/src/main/java/com/zadmuslim/app2/PracticalScreens.kt
-4e3144aa7e419a05d66e8782e3022b3f9a47515c7343b22a4cd04feb88505e47  ./app/src/main/java/com/zadmuslim/app2/PrayerAlarms.kt
+eba3ea2fb4888eebcbb6eabedf9448afa14cef1ba5cc67eaf58f9a99c1152260  ./app/src/main/java/com/zadmuslim/app2/PrayerAlarms.kt
 595a8af96954effd4edfeb44d7c2d8a80346bf801fd9e9d580678b8e4eb2ddc9  ./app/src/main/java/com/zadmuslim/app2/PrayerTrackUi.kt
 8f4d20f8e0aae73aed174feaba2dc10e117ea768b56e68ec9537dbba3dc6da1b  ./app/src/main/java/com/zadmuslim/app2/PrayerTracker.kt
 f57f36b2b9d4b946f9e4a98b7516d6a13de03698ad8f17e52f360a589bb07f2d  ./app/src/main/java/com/zadmuslim/app2/ProbePick.kt
@@ -1943,6 +1943,7 @@ f070cd401f7cc1dfc0960447fb00c73f0bf7994b97ffc1d322ea72dd3615c7e5  ./app/src/test
 b464093c10b809c20d2cc7b4662cfe2f2c1deb14707e7c9c14cded7f62b0f265  ./app/src/test/java/com/zadmuslim/app2/TestPacks.kt
 69ec7067d4332d71776e90e47492afce295bc71e01625651190174a8c447ee1a  ./app/src/test/java/com/zadmuslim/app2/TestPaths.kt
 0135ea9d5c9ae91b0d849a96ebbadcf7644db97013e2120f0a45adb45b340dde  ./app/src/test/java/com/zadmuslim/app2/ThemeCatalogueTest.kt
+132ad37e0c75c116851b1943550d651d6c10d036ac69dcb6f11f219df6856f21  ./app/src/test/java/com/zadmuslim/app2/Themes22CircleGateTest.kt
 ef96174f6ac6fc1812b02b168052d8d5eabb0efcdf313d58ad90162195e6ebc8  ./app/src/test/java/com/zadmuslim/app2/Themes22ScreenTest.kt
 231dd7dd7ebda3e934db231bc279d972bdfa66134f23bb39825495d44a10eb81  ./app/src/test/java/com/zadmuslim/app2/Themes22Test.kt
 6190abc6fadacb690e4f8ec22db60877b451757baffa1ebefc7f0cb77dfac523  ./app/src/test/java/com/zadmuslim/app2/ToolsTasbihReachTest.kt
