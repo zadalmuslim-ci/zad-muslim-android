@@ -51,19 +51,21 @@ fun main(args: Array<String>) {
     // death-date/grade trailer that only adds terms. 0 keeps the whole title.
     fun cut(t: String): String = if (titleCap > 0 && t.length > titleCap) t.substring(0, titleCap) else t
 
-    val it = File(docs).readLines(Charsets.UTF_8).asSequence()
-        .filter { it.isNotEmpty() }
-        .map { l ->
-            val p = l.split('\t')
-            val title = p.getOrElse(3) { "" }
-            val body = p.getOrElse(4) { "" }
-            when (text) {
-                "title" -> DocText(p[0], p[1], p[2].toInt(), cut(title), cut(title))
-                "body" -> DocText(p[0], p[1], p[2].toInt(), "", body)
-                else -> DocText(p[0], p[1], p[2].toInt(), cut(title), body)
-            }
-        }.iterator()
+    val st = File(docs).useLines(Charsets.UTF_8) { lines ->
+        val it = lines
+            .filter { it.isNotEmpty() }
+            .map { l ->
+                val p = l.split('\t', limit = 5)
+                val title = p.getOrElse(3) { "" }
+                val body = p.getOrElse(4) { "" }
+                when (text) {
+                    "title" -> DocText(p[0], p[1], p[2].toInt(), cut(title), cut(title))
+                    "body" -> DocText(p[0], p[1], p[2].toInt(), "", body)
+                    else -> DocText(p[0], p[1], p[2].toInt(), cut(title), body)
+                }
+            }.iterator()
 
-    val st = SearchIndex.build(it, outFile, tmpDir, buckets = 32, sparseStep = 32, minDf = 1, storeTitle = storeTitle)
+        SearchIndex.build(it, outFile, tmpDir, buckets = 32, sparseStep = 32, minDf = 1, storeTitle = storeTitle)
+    }
     println("BUILD docs=${st.docs} terms=${st.terms} pairs=${st.pairs} bytes=${st.bytes} ms=${st.buildMs} text=$text storeTitle=$storeTitle titleCap=$titleCap")
 }

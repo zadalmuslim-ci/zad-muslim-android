@@ -1282,7 +1282,7 @@ bd53a4e58d37d5b38ef9e3eeab9583b5898ddce1b2703aa8a5eeef00a0557fbe  ./app/src/main
 de7e7bcf68a2cab8ee543a18dd4d7a30cd1028e93260849febf0759f83fa43a3  ./app/src/main/java/com/zadmuslim/app2/ZadTypography.kt
 3f18c34ed80b47fe6d3f6221a9485af5159fc8baf24240a4bfac15b83c4dbd83  ./app/src/main/java/com/zadmuslim/app2/ZadVectorIcons.kt
 2b7667226669c98695ac61299779af4c6fa7a46e3b661ec1cb305b6ae51f140e  ./app/src/main/java/com/zadmuslim/app2/ZadWidget.kt
-6e68d3691535ef459b841f2cae7a35e1950ffcbd0799499821f2b9b54724d21e  ./app/src/main/java/com/zadmuslim/app2/ZsiBooks.kt
+0951f046c099c618f5ed763f191309a5dac3da47c9e1145068a1e9b8b6184d25  ./app/src/main/java/com/zadmuslim/app2/ZsiBooks.kt
 2f62aad07f0870fa2c93989fc221a5134e86f9eef70886510d28871e71e4404b  ./app/src/main/java/com/zadmuslim/app2/ZsiIndex.kt
 10ca53889efa71a9a6da39c69d15143a8b429c12927f995800595b84e8219d58  ./app/src/main/java/com/zadmuslim/app2/assistant/AssistantRegistry.kt
 a1763499da4803cdb685e57bf8f5a80a0b50af90ec0a7eeae67b5964390aeab5  ./app/src/main/java/com/zadmuslim/app2/assistant/OfflineAssistant.kt
@@ -2280,10 +2280,11 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-d3a8175dfa858e055f775b88f8c8b2f2ef7526a92d5e53c314b616635bb318dd  ./docs/NUMBERS.md
+01a3e2974daf2655dcaff9c656535e0998cf01283c2d0599885a34a39b412793  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 7bf8778537ddbae46595f7d9c6b855a0daed192fad571b859f0b189f433f6490  ./docs/SEARCH.md
+49a3e11cdf23eea8533975ce7772499542b42998006b7e8d52330fb58ca4ca3c  ./docs/VECTOR-LAB.md
 df3e9c0be509cef6cc46961aa08b968f5a3118fd86946dae056590254ef354cb  ./docs/WORK_ENV.md
 75c854772814d4be3e87e07d1a68d4a2c89057f9baf6daf5c0e9bace502ad632  ./docs/fonts/amiri-book-compare.png
 99b499db5a865a51565f053f4e9a5cacc777fdee6c8c9185385115b3188bd7fd  ./docs/fonts/amiri-mushaf-compare.png
@@ -2852,7 +2853,7 @@ bd6e9e35fba661022162577bbc73b4ed69cf38de7964d4ddbf3197b4f1de3deb  ./tools/review
 f14efbddd43d92f1e97f535262c705c0607597c072c431f722a325cf5cfa4d39  ./tools/run_all.sh
 a4224be53f52aad9661db87324928d4847bec8a57a53cd1f705bcf383f0c606c  ./tools/samples.py
 85f74e675d8541d150f2cb9d771c8491ff48e45fc783849619e9bb58f44366e8  ./tools/search_gold.py
-2da1d3c74aef7b35b8d1971b3593f1ce1d9a9906234f4d4e1d5b35a0344ec28b  ./tools/search_index_build.py
+b44ca317abcf47ea3a527d7294b0394a2bdddb71857f932484983050db8efa42  ./tools/search_index_build.py
 f25b75b8e87419376a10f72203ea2fa95774e63fdf40a70b4f8f91626c8b6b03  ./tools/search_text_baseline.txt
 adc7a6f5459ff41c25a8796bc9f0d2309a09b6971ebd06f66a704e696b6ea749  ./tools/section_dup_allow.tsv
 742ed7f74c3f152a903390f52ff36047feaf7a41adb64620e504fe8bc593b7f7  ./tools/section_dup_gate.py

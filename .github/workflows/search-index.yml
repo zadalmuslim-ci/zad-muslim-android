@@ -55,6 +55,7 @@ jobs:
             python3 tools/v7_names_to_json.py \
               --names app/src/main/assets/v7_names.tsv \
               --keys app/src/main/assets/zsi_keys.tsv \
+            --verify-source \
               --out build/search_index/names.json
           else
             echo "v7_names.tsv مش موجود — الفهرس هيتحسب بأسماء = مفاتيح"
