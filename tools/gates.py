@@ -9454,6 +9454,54 @@ def G199(root):
 
 
 GATES.append(("G199", "صفر تجاهل صامت: كل @Ignore/@Disabled/assumeTrue مسجّل بسببه", G199))
+
+
+# ================= G200/G201: النص القرآني ما يتغيّرش (خط أحمر من محمد) =================
+# 2026-12-13: «أي تعديل على نص قرآني بالذكاء الاصطناعي = ممنوع نهائيًا». البصمة هنا تطابق بالبايت
+# مع مصدر مجمع الملك فهد (١١٤ سورة · ٦٢٣٦ آية)، مش رأي. الاستثناء الوحيد: كوميت فيه
+# `QURAN-SOURCE: <url> sha256=<64hex>` والمقيس يطابق المعلن.
+QURAN_TOOL = "tools/gate_quran_untouched.py"
+
+
+def _run_quran(root, extra=()):
+    import subprocess as _sp
+    tool = os.path.join(root, QURAN_TOOL)
+    if not os.path.isfile(tool):
+        return None, QURAN_TOOL + " مش موجود"
+    r = _sp.run([sys.executable, tool, root, *extra], capture_output=True, text=True)
+    out = ((r.stdout or "") + (r.stderr or "")).strip()
+    return r.returncode == 0, out.splitlines()[-1] if out else "بلا خرج"
+
+
+def G200(root):
+    ok, msg = _run_quran(root)
+    if ok is None:
+        return _fixture_absent(msg)
+    return ok, msg
+
+
+GATES.append(("G200", "النص القرآني مطابق بالبايت لبصماته — صفر تعديل بلا مصدر معلن", G200))
+CANARY["G200"] = ("__files__", [
+    ("tools/QURAN_PINS.tsv", "sha256\tbytes\tpath\n"
+                             "0000000000000000000000000000000000000000000000000000000000000000\t10\tapp/src/main/assets/quran.js\n"),
+    ("app/src/main/assets/quran.js", "window.DB.quran=[];\n"),
+])
+
+
+def G201(root):
+    """الكاناري: بايت واحد في quran.js ⇒ البوابة لازم تفشل. لو عدّى، البوابة نفسها FAIL."""
+    ok, msg = _run_quran(root, ("--canary",))
+    if ok is None:
+        return _fixture_absent(msg)
+    return ok, msg
+
+
+GATES.append(("G201", "كاناري النص القرآني: بايت مزروع في quran.js لازم يتمسك", G201))
+CANARY["G201"] = ("__files__", [
+    ("tools/QURAN_PINS.tsv", "sha256\tbytes\tpath\n"
+                             "0000000000000000000000000000000000000000000000000000000000000000\t10\tapp/src/main/assets/quran.js\n"),
+    ("app/src/main/assets/quran.js", "window.DB.quran=[];\n"),
+])
 CANARY["G199"] = ("__files__", [
     (IGNORE_ALLOW, "# استثناءات\n"),
     ("app/src/test/java/com/zadmuslim/app2/ZzIgnoreTest.kt",

@@ -1,0 +1,7 @@
+sha256	bytes	path
+6bf164744a6d1c0863e873d53d1d103fc8f9cfc5284d37f63e79f2f6fcca60a1	1368557	app/src/main/assets/quran.js
+a0209a165452fd8148e03435c07e1352c4fa1816b89932773b081188caf0d457	7301	app/src/main/assets/pages.js
+3217690225db9acceb1b6ef0eb4350460f4c25ee9d888f1e0512240815aa421f	156512	app/src/main/assets/quran_pages.json
+2a9feae29aceb1b166482660474ab79c9fb5f20e3941bf26cb34bde6af0405b8	44495963	app/src/main/assets/mushaf_pages.pack
+4f135746ce4065b44783cdb910325828557be201502e05f75050d463d040e837	43103	app/src/main/assets/quran_quote_no_brackets.tsv
+fd7783314d014c2ea75f0ec54c71174f8b45c46945581f6fa0c3919b172047da	1262	core/src/main/kotlin/zadcore/Quran.kt
