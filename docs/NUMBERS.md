@@ -1,6 +1,6 @@
 # NUMBERS — مولَّد بـ`tools/numbers.py`. ممنوع التعديل بالإيد.
 
-الشجرة: tree-sha256 `f92f834daad8b6fab5ba5fdf19c4acde2d250433ae7f5db7c9b1f1cf10c98fdc` · ملفات متتبَّعة: 2780 · التاريخ: 2026-12-13 · المولّد: `tools/numbers.py`
+الشجرة: tree-sha256 `bf4348bdf5af3dba03d433bd1275aa2059f5ba8e54a4c2cb6a36df8974ad12f5` · ملفات متتبَّعة: 2780 · التاريخ: 2026-12-13 · المولّد: `tools/numbers.py`
 
 | الرقم | قيمته | العدّاد اللي حسبه | الحالة |
 |---|---|---|---|

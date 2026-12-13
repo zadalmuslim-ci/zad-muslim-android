@@ -20,9 +20,13 @@ class PerfJankTest {
 
     private fun feed(screen: String, values: List<Double>) {
         PerfJank.screen(screen)
-        // 2026-12-13: توقيع FrameData في metrics-performance 1.0.0-beta01 هو (frameStartNanos: Long,
-        // frameDurationUiNanos: Long, isJank: Boolean) — التست كان بينادي (Long, Boolean) فماكانش بيترجم.
-        for (ms in values) PerfJank.onFrame(FrameData(0L, (ms * 1_000_000).toLong(), ms > PerfJank.BUDGET_MS))
+        // 2026-12-13: التوقيع الحقيقي في metrics-performance 1.0.0-beta01 هو
+        // FrameData(frameStartNanos: Long, frameDurationUiNanos: Long, isJank: Boolean, states: List)
+        // — أربعة معاملات بلا قيم افتراضية، ومفيش كونستراكتور مخنصر. التست كان بينادي
+        // (Long, Boolean) على السطرين ١٠٩ و١١٢ فماكانش بيترجم.
+        for (ms in values) {
+            PerfJank.onFrame(FrameData(0L, (ms * 1_000_000).toLong(), ms > PerfJank.BUDGET_MS, emptyList()))
+        }
     }
 
     private fun exact(values: List<Double>, q: Double): Double {
@@ -106,10 +110,10 @@ class PerfJankTest {
     fun countingOneFrameCostsLessThanOneMicrosecond() {
         // العدّاد نفسه ممنوع يبقى سبب التقطيع: ميزانية الإطار ١٦٫٧ مللي، وإحنا بنقيس نانوثانية.
         PerfJank.screen("test_cost")
-        repeat(20_000) { PerfJank.onFrame(FrameData(8_000_000, false)) }
+        repeat(20_000) { PerfJank.onFrame(FrameData(0L, 8_000_000L, false, emptyList())) }
         val n = 50_000
         val t0 = System.nanoTime()
-        repeat(n) { PerfJank.onFrame(FrameData(8_000_000, false)) }
+        repeat(n) { PerfJank.onFrame(FrameData(0L, 8_000_000L, false, emptyList())) }
         val nsPerFrame = (System.nanoTime() - t0).toDouble() / n
         assertTrue("الإطار بيكلّف $nsPerFrame نانوثانية", nsPerFrame < 1_000.0)
     }

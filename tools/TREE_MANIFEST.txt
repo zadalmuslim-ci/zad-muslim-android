@@ -1743,7 +1743,7 @@ e84cdca8c22224a759571c9b592a78426def9589647465192b9c26272918a341  ./app/src/test
 941f73fd84c5aee14a89ecfc39d0dcb1f460496f48749b5e7ad60f8a04fde599  ./app/src/test/java/com/zadmuslim/app2/ParitySizeTest.kt
 fe0d59d52bd71b7c1f2032174beebff837b76f77d3e04e15b3627c50a5d44089  ./app/src/test/java/com/zadmuslim/app2/PdfReaderScreenTest.kt
 7ef106c30e3a1cfa4162aa7e22019e1e0bf3eb0367dcc75fc7aaa77ede44d292  ./app/src/test/java/com/zadmuslim/app2/PerfJankAttachTest.kt
-82c83fd3be6e44321cb83faabb62d2f2043d2d5ad193996d4a20804fe6474959  ./app/src/test/java/com/zadmuslim/app2/PerfJankTest.kt
+f76c86435686537ee6f48121c39cc7983678462dea46bdf22ab7d666e932a628  ./app/src/test/java/com/zadmuslim/app2/PerfJankTest.kt
 4ffeff41bb3b540321d2de9a7c9c127767329900e422bfb13a6df9e0642a7d26  ./app/src/test/java/com/zadmuslim/app2/PeriodicCheckTest.kt
 d9fa13153ec1d37a5e0d2d73538aa48b8583aa8ea4268368a43721a99863ab34  ./app/src/test/java/com/zadmuslim/app2/PeriodicPackGateTest.kt
 ad35bc014e8cc23ddbb424c346d5a3fa1810d09c8cb5c5ffd1fa3ec5d2727303  ./app/src/test/java/com/zadmuslim/app2/PermissionsRulesTest.kt
@@ -2192,7 +2192,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-5d09b4ce29f946d5016c12cd4d24e0d540270878b985d5600add3b009afb7791  ./docs/NUMBERS.md
+6bea35134a8acf1cb1e2d411e9f9e1eee6d16de25ecb7a2caebc0bc1dcc0c11d  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 822e5f51d3a2e53e85ca30e806442ad01e6103d678038a0e78d2328b5dd7b6b5  ./docs/SEARCH.md
