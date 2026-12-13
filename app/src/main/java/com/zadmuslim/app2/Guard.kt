@@ -480,7 +480,9 @@ object DataStore {
 
     private fun verifyServed(name: String) {
         if (name in verifiedNow) return
-        val exp = Integrity.FILES[name] ?: return          // غير مثبّت: مفيش بصمة نقارن بيها
+        // 2026-12-14: كان بيسأل FILES بس، فالـ١٬٠٤٣ ملف المثبتين في HADITH_FILES/VOL_FILES كانوا بيتخدموا
+        // ويتصلحوا من غير أي فحص. المقيس: ١٩٨ ⇒ ١٬٢٤١ ملف بيوصلهم المسار ده.
+        val exp = Integrity.pin(name) ?: return          // غير مثبّت: مفيش بصمة نقارن بيها
         val f = File(dir, name)
         if (f.isFile && Guard.safe("serve:$name", false) { SafeRead.sha256(f) == exp.first }) { verifiedNow.add(name); return }
         val rc = restoreStreaming(name, exp.first, exp.second)

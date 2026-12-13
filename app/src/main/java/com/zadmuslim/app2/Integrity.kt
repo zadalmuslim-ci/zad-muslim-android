@@ -1292,4 +1292,15 @@ object Integrity {
     /** Empty in the tree: the keyring is written by tools/stage_packs.py at packaging time and pinned by that step,
      *  so nothing here is pinned-but-absent. Kept as a name because the self check and ContentBundle both read it. */
     val EXPECTED_MISSING: Set<String> = emptySet()
+
+    /**
+     * Pin of any shipped file, in whichever of the three maps carries it.
+     * 2026-12-14: `Guard.verifyServed` asked `FILES` only, so every file pinned in `HADITH_FILES` or
+     * `VOL_FILES` was served and repaired with no verification at all. Measured before this: 198 of the
+     * 1,242 shipped files were reachable through the serve path; after: 1,241 (the one left is
+     * `oi_search.idx.gz.gz`, which carries no pin in any map).
+     */
+    fun pin(name: String): Pair<String, Long>? = FILES[name]
+        ?: HADITH_FILES[name] ?: HADITH_FILES["data/$name"]
+        ?: VOL_FILES[name] ?: VOL_FILES["vol/$name"] ?: VOL_FILES["vol/data/$name"]
 }
