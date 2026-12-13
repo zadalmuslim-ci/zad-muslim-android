@@ -83,7 +83,7 @@ private fun SadaqaScreen() {
         Text(ar(total.toString()) + " · " + ar(rows.size) + " مرة", Modifier.testTag("sadaqa_total"))
         if (rows.isEmpty()) Text("مفيش صدقات مسجّلة بعد.", Modifier.testTag("sadaqa_empty"))
         else LazyColumn(Modifier.fillMaxWidth().testTag("sadaqa_list")) {
-            itemsIndexed(rows) { _, r -> Text(r.title + " — " + ar(r.text.toLongOrNull() ?: 0L).toString()) }
+            itemsIndexed(rows) { _, r -> Text(r.title + " — " + ar((r.text.toLongOrNull() ?: 0L).toString())) }
         }
     }
 }
