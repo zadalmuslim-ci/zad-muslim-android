@@ -42,7 +42,9 @@ class RemindersTest {
         NotifySilence.forget()
         Reminders.zone = { cairo }
         Reminders.now = { millis(2026, Calendar.DECEMBER, 13, 9, 0) }
-        shadowOf(app).grantPermissions(NotificationGate.PERMISSION)
+        // 2026-12-13: نفس عيب السطر ١١٠ — `app` معرّفة `Context`، و`grantPermissions` على `ShadowApplication`.
+        shadowOf(ApplicationProvider.getApplicationContext<android.app.Application>())
+            .grantPermissions(NotificationGate.PERMISSION)
         Reminders.cancel(app, Reminders.ADHKAR)
         Reminders.cancel(app, Reminders.QUIET)
         UserData.put("meds", "")
