@@ -3,6 +3,7 @@ package com.zadmuslim.app2.deeds
 
 import android.content.Context
 import com.zadmuslim.app2.CryptoStore
+import com.zadmuslim.app2.WriteFaults
 
 /**
  * تخزين محلي بحت — **مشفّر** (2026-12-11، V94).
