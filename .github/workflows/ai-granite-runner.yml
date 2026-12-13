@@ -1,0 +1,97 @@
+name: ai-granite-runner
+
+# قياس موديل granite-4.0-h-3b-ar على 300 آية من Tanzil
+# يدوي فقط — مش بيتشغّل على push.
+on:
+  workflow_dispatch:
+
+    inputs:
+      verses:
+        description: 'عدد الآيات (افتراضي 300)'
+        required: false
+        default: '300'
+      max_tokens:
+        description: 'أقصى توكنات للمخرج لكل آية'
+        required: false
+        default: '160'
+  # 2026-12-13: `workflow_dispatch` من الـAPI بيرجّع 404 من فرع شغل (مجرّب النهارده على ai-probe).
+  # فالتريجر الصريح: ملف واحد تحت `.granite/` — **مش على كل push**، زي smoke/aiprobe بالحرف.
+  push:
+    paths:
+      - '.granite/**'
+
+permissions:
+  contents: read
+
+jobs:
+  eval:
+    name: granite-4.0-h-3b-ar Q4_K_M / 4 threads / 16 GB
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: معلومات الرَنَر
+        run: |
+          echo "cores=$(nproc)  mem=$(free -g | awk '/^Mem:/{print $2}')GB"
+          python3 --version
+
+      - name: تنزيل ثنائيات llama.cpp (b13171)
+        run: |
+          set -euo pipefail
+          curl -sSL --retry 3 -o llama.tar.gz \
+            https://github.com/ggml-org/llama.cpp/releases/download/b13171/llama-b13171-bin-ubuntu-x64.tar.gz
+          tar xzf llama.tar.gz
+          ls llama-b13171/llama-server llama-b13171/llama-completion
+          ./llama-b13171/llama-server --version 2>&1 | head -2 || true
+
+      - name: تنزيل الموديل Q4_K_M + بصمة الملف
+        run: |
+          set -euo pipefail
+          URL="https://huggingface.co/mradermacher/granite-4.0-h-3b-ar-GGUF/resolve/main/granite-4.0-h-3b-ar.Q4_K_M.gguf"
+          echo "URL: $URL"
+          curl -sSL --retry 3 -o granite-4.0-h-3b-ar.Q4_K_M.gguf "$URL"
+          ls -l granite-4.0-h-3b-ar.Q4_K_M.gguf
+          echo "size_bytes=$(stat -c %s granite-4.0-h-3b-ar.Q4_K_M.gguf)"
+          echo "sha256=$(sha256sum granite-4.0-h-3b-ar.Q4_K_M.gguf | cut -d' ' -f1)"
+          echo "MODEL_SHA256=$(sha256sum granite-4.0-h-3b-ar.Q4_K_M.gguf | cut -d' ' -f1)" >> "$GITHUB_ENV"
+
+      - name: تنزيل نص Tanzil العثماني (في الجوب فقط)
+        run: |
+          set -euo pipefail
+          curl -sSL --retry 3 -o tanzil-uthmani.txt \
+            'https://tanzil.net/pub/download/index.php?quranType=uthmani&outType=txt-2&agree=true'
+          wc -l tanzil-uthmani.txt
+          head -2 tanzil-uthmani.txt
+          echo "verses_parsed=$(grep -c '|' tanzil-uthmani.txt)"
+
+      - name: تشغيل القياس
+        env:
+          VERSES: ${{ github.event.inputs.verses }}
+          MAX_TOKENS: ${{ github.event.inputs.max_tokens }}
+        run: |
+          set -euo pipefail
+          python3 eval_granite.py \
+            --model granite-4.0-h-3b-ar.Q4_K_M.gguf \
+            --server ./llama-b13171/llama-server \
+            --verses tanzil-uthmani.txt \
+            --n "${VERSES:-300}" \
+            --threads 4 \
+            --max-tokens "${MAX_TOKENS:-160}" \
+            --out granite-eval.json
+
+      - name: رفع النتيجة كـartifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: granite-eval
+          path: |
+            granite-eval.json
+            llama-server.log
+          retention-days: 14
+
+      - name: سجل الخادم عند الفشل
+        if: failure()
+        run: tail -60 llama-server.log || true
