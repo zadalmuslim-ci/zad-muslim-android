@@ -140,3 +140,9 @@ G622	agent-01M9Q257YNM2XG9JTM0HST0PP2	إثبات استرجاع النسخة ا�
 G624	agent-01M9Q257YNM2XG9JTM0HST0PP2	كل مكوّن exported له سبب مكتوب (V-03)	2026-12-13	
 G442	agent-01M9QG8JGH2CQRZYNTJHSRRQ5F	ترتيب بدائل regex في apple_limits (الأطول الأول) — tools/gate/gate_regex_alt_order.py	2026-12-13	
 G465	agent-01M9NJRX2QCG06QQGBC8SBMKT7	بحث: صفر نتيجة قوية تقول الحقيقة وتقترح من الفهرس	2026-12-13	
+G640	agent-01M9QJWBD8YMSKPAJE73DEHZM8	الغياب بالاسم المجرّد على كل الفروع، مش بالمسار (VERIFY-ABSENCE)	2026-12-13	
+G641	agent-01M9QJWBD8YMSKPAJE73DEHZM8	أي «البناء بيعمل X» لازم ليها سطر workflow بينفّذها (VERIFY-MECHANISM)	2026-12-13	
+G642	agent-01M9QJWBD8YMSKPAJE73DEHZM8	الرقم الحيّ هو اللي البوابة اللي بتحكم بتقراه (VERIFY-LIVE)	2026-12-13	
+G643	agent-01M9QJWBD8YMSKPAJE73DEHZM8	كل رقم بأداة وشجرة ومقام (VERIFY-PROVENANCE)	2026-12-13	
+G644	agent-01M9QJWBD8YMSKPAJE73DEHZM8	صفر مدخلات = MISSING مش نجاح (VERIFY-ZERO-IS-MISSING)	2026-12-13	
+G645	agent-01M9QJWBD8YMSKPAJE73DEHZM8	أرقام البوابات جوّه البلوك وصفر تكرار (VERIFY-CLAIMS)	2026-12-13	
