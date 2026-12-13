@@ -252,6 +252,37 @@ val verifyIntegrityPins by tasks.registering {
 }
 tasks.matching { it.name == "packageShip" || it.name == "assembleShip" || it.name == "mergeShipAssets" }.configureEach { dependsOn(verifyIntegrityPins) }
 
+// 2026-12-13 (main): بوابتين بتحمرّوا على تغيير بايت في أصل، وكانوا شغالين في job تاني — يعني البناء
+// بيحزم ويطلع وهو مش عارف. قياس main: زيادة بايت في basmala.txt ⇒ gate_pins_match FAIL و G191 FAIL،
+// وبرضه الحزم كان بيكمل. القاعدتين بقوا **تبعية على الحزم نفسه**:
+//   · G191 (tools/gate_content_hash_parity.py) — بصمة المحتوى مطابقة بايت ببايت للمصدر.
+//   · ASSET-PINNED (tools/gate_asset_pins.py --tree) — كل أصل في الشجرة له بصمة (مفيش أصل بلا حارس).
+// `verifyIntegrityPins` فوق بتقيس الاتجاه التاني (كل بصمة لها ملف). الاتنين مع بعض = صفر فرق في الاتجاهين.
+val verifyContentParity by tasks.registering {
+    doLast {
+        val root = rootProject.projectDir.absolutePath
+        // 2026-12-13 (مقاس): `gate_asset_pins.py --tree` **مش** بوابة شجرة — بترجع «ASSET_PINS=FAIL لا APK»
+        // على شجرة سليمة، فمينفعش تبقى تبعية على الحزم (كانت هتوقف كل بناء). مكانها الصح بعد البناء على
+        // الـAPK نفسه، وهي شغالة هناك في ci-apk.yml. اللي بيتقاس هنا: G191 على الشجرة.
+        val checks = listOf(
+            "tools/gate_content_hash_parity.py" to listOf(root),
+        )
+        for ((script, args) in checks) {
+            val f = file("../" + script)
+            if (!f.isFile) throw GradleException("PREPACKAGE FAIL — البوابة نفسها مش موجودة: " + f.path)
+            val out = java.io.ByteArrayOutputStream()
+            val rc = exec {
+                commandLine(listOf("python3", f.path) + args)
+                standardOutput = out; errorOutput = out; isIgnoreExitValue = true
+            }.exitValue
+            val text = out.toString().trim()
+            logger.lifecycle("PREPACKAGE " + script + " rc=" + rc + " :: " + (text.lines().lastOrNull() ?: ""))
+            if (rc != 0) throw GradleException("PREPACKAGE FAIL " + script + " rc=" + rc + "\n" + text.takeLast(3000))
+        }
+    }
+}
+tasks.matching { it.name == "packageShip" || it.name == "assembleShip" || it.name == "mergeShipAssets" }.configureEach { dependsOn(verifyContentParity) }
+
 // Sealing the content packs is part of packaging, not a step somebody remembers to run (measured 2026-12-10: a build
 // shipped an APK whose packs were plaintext, so KeyRing had no key and the home screen said المحتوى غير جاهز).
 // tools/stage_packs.py turns the v2 containers the tree carries into the v3 containers plus keys.bin that the APK

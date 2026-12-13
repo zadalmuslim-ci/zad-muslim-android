@@ -7,11 +7,11 @@ ed491baca47fb2f269e7149b6d25c6cbdf2589d59a740383712a96a3f3e3fc0e  ./.github/depe
 42670c625894f5b2f7a480fd216f7b98f9a99eef04c061b89ec88fab606485ff  ./.github/workflows/ai-probe.yml
 2ba56070552e7d8df66865290b09d84cb3082a55e3209f530623d2f6ff53ec3d  ./.github/workflows/app-tests.yml
 e006ded1d2656aa9f76b05fdcb6c55c04a5410c4c3e0c244e56ee42e2a18c6cf  ./.github/workflows/bench.yml
-ef73fa69d4acc57a22ee5590f9a88b59ce710492aacc7187d88459d7483ff7c0  ./.github/workflows/ci-apk.yml
+2ced559a0fb2cdfc51809843bc093243c25437b50e9edc0ed39c2b6df96c20de  ./.github/workflows/ci-apk.yml
 fbd531fb7e5f79d8c0f8bc7b3d953d7aab89470bc97eb3890f31f344e8a1566c  ./.github/workflows/ci.yml
 73399b033384ac4d51c2ce739dd43a2e82e2e866b30f36b17dd839507aecf2e7  ./.github/workflows/codeql.yml
 bc479e2238532495a5b3af79eb02fc3e6195d60a0850a215763c48c703b5fb28  ./.github/workflows/content-rebuild.yml
-6e7c19c17cb6e6a833df564625ac1b42266419fb8f6f990925b0eeab33c2d445  ./.github/workflows/deliver.yml
+6b182c07079b8a557cfb125b8e485f6a32d76f604e2b920642fccb5a5d7bf122  ./.github/workflows/deliver.yml
 0a6eda8592570b19dbdf0256c02a23e83d2048b55e2c5083f58bb00750a33267  ./.github/workflows/emulator-matrix.yml
 d84a20d4c07d97792b9221519a71ba31c6a7f979fd737e68f0efa64b9df63246  ./.github/workflows/emulator.yml
 fe91f1e80e17706526b802b6f35d1822976e3006402459990923871ae425c7ef  ./.github/workflows/fast-apk.yml
@@ -79,7 +79,7 @@ dd504249173b565b155bbc514e222f9b6f64f1bbe7952174ebd26c8b24e30ad7  ./RESULTS/moti
 b68b1f9f112cbb30859a85ca9a5181bd90a4fb89ab81dfbcc1e90f8e886b99e9  ./RESULTS/perf.json
 3606df969e03487f22f2902a8cb2d684aa84a3e7ad192588213eda9d6c6f08f3  ./SOURCES.md
 4b709088782a148edc1318272d1a081678a0fb9cbf2555c6a71c5341a8fb0b10  ./STATE.md
-41387153518315d0b4d29ccb66126e17859ac72b45f868cb0dc620b94852adef  ./app/build.gradle.kts
+0c3f8b02d011fb857eb2eea105118a30a5b6cdc0c60dc6da871fb8331c8a3bb2  ./app/build.gradle.kts
 389071b0d9dea5ffc1bd770b18741a9c01d573dac8229a02c251fadaa29422a5  ./app/proguard-rules.pro
 a37143fb28a4e13e64bd8506cff082957b1729c023ec71514971df34b68accf9  ./app/src/androidTest/AndroidManifest.xml
 3c341ed6cbcf59f525e217669c086360c736ad2a002f8725c5189971e9846a98  ./app/src/androidTest/java/com/zadmuslim/app2/HarmonyProbe.kt
@@ -1763,7 +1763,7 @@ ae7b1788be5466a4e286430b9a694c179287c1091874a97dc49259f101828b08  ./app/src/test
 f0e5ade0dade637f5a87559fe8ddc670925d4129f8c4a4526bd8683ec0b1e54b  ./app/src/test/java/com/zadmuslim/app2/LibraryWiringTest.kt
 3dc1475be2efaf577187480acc2517af8e8b78943633c9faf072f6e7bbbd57a6  ./app/src/test/java/com/zadmuslim/app2/LicencesTest.kt
 a0e7a4e76b0b5b3bf1ce479aa35166422ebc6a9d2bc753c82d1fdb0673403057  ./app/src/test/java/com/zadmuslim/app2/LockPolicyTest.kt
-ecf8a241ee39e5534b84f8dea7d8c49598a0cbb69a44b7cf5ea15ae0326bab66  ./app/src/test/java/com/zadmuslim/app2/LogRedactTest.kt
+0e76b067b86bb7a99fd417163972a6969afe82d76c9c8372be475efa6e9d8bc6  ./app/src/test/java/com/zadmuslim/app2/LogRedactTest.kt
 810c910a9acce96533d63e408ed05d6977492ec787e1f4fb89018c8c3a2eb446  ./app/src/test/java/com/zadmuslim/app2/LongPressProbeTest.kt
 7f97bed39d6eab62c6e12c0cb4d92b8579fb7d757546fa596b0c567b454691d5  ./app/src/test/java/com/zadmuslim/app2/LzmaBombTest.kt
 808308f027b875a9f251c9f6efe34ed142a558fed3b1c5030430dbc345eefb9b  ./app/src/test/java/com/zadmuslim/app2/ManifestTaskAffinityTest.kt

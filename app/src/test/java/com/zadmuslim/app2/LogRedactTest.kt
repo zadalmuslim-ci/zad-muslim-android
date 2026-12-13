@@ -17,7 +17,8 @@ class LogRedactTest {
     }
 
     @Test fun aLongMixedCaseTokenIsReplaced() {
-        val token = "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789+/ab"
+        // 2026-12-13 (main): القيمة دي **وهمية** — بادئتها FAKE_ عشان أي فحص تاني ما يعتبرهاش سر حقيقي.
+        val token = "FAKE_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789+/ab"
         assertEquals("sig=<token>", LogRedact.clean("sig=$token"))
     }
 

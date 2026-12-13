@@ -50,6 +50,15 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      # 2026-12-13 (main، ثغرة أمنية مقيسة): البوابات كانت workflow تاني، و`deliver` مالوش `needs` عليها —
+      # يعني البناء والتسليم بيعدّوا والبوابات حمرا. «بوابة مش تبعية = صفر حماية». البوابات بقت خطوة
+      # **قبل** أي بناء في نفس الـjob: أي بوابة حمرا = صفر بناء وصفر نشر.
+      - name: Gates must be green before anything is built or published
+        run: |
+          set -o pipefail
+          python3 tools/gen_tree_manifest.py --tree . --out tools/TREE_MANIFEST.txt
+          python3 tools/gates.py . 2>&1 | tee gates.log | tail -60
+
       # 2026-12-13 (قاعدة): مفتاح واحد للمشروع، من مكان واحد، ومحدش يولّد غيره.
       # المفتاح المؤقت اللي كان هنا ولّد APK بشهادة c0be1001… (مش 96b3e0aa…) — يعني نسخة
       # مش هتتحدّث فوقها بمفتاح المشروع. بقى المفتاح الثابت من أسرار الريبو.
@@ -144,6 +153,15 @@ jobs:
             echo "PACK_SHA256=$CSHA"
           } | tee OUT/pack.txt
 
+      # 2026-12-13 (main): التحقق من الإثبات كان **بعد** النشر. الملف كان بيتنشر الأول وبعدين يتفحص —
+      # أي فشل بيسبيب نسخة منشورة مش متحقَّقة. التحقق بقى قبل النشر، على الملف المحلي.
+      - name: Gate — the attestation verifies against this repo (before anything is published)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh attestation verify OUT/zad-ship.apk --repo "$GITHUB_REPOSITORY" | tail -5 | tee OUT/attestation.txt
+
       - name: Publish to GitHub Releases (public direct link, no login)
         id: up
         env:
@@ -156,27 +174,36 @@ jobs:
             --notes "deliver line — signed ship APK · sha256 في sha.txt · الإثبات: gh attestation verify zad-ship.apk --repo $GITHUB_REPOSITORY" --latest=false
           URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/zad-ship.apk"
           PURL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/zad_corpus.pack"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "url=$URL" >> "$GITHUB_OUTPUT"
           echo "pack_url=$PURL" >> "$GITHUB_OUTPUT"
 
-      - name: Gate — download it back with no cookies; size and sha256 must match
+      - name: Gate — download it back with no cookies; size and sha256 must match (unpublish on any mismatch)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -euo pipefail
+          set -uo pipefail
+          TAG="${{ steps.up.outputs.tag }}"
+          fail() {
+            echo "::error::$1"
+            echo "UNPUBLISH: الملف مش متحقَّق ⇒ بنشيل الـrelease $TAG فمايفضلش منشور"
+            gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag \
+              || echo "::error::فشل حذف الـrelease $TAG — لازم يتشال بالإيد قبل أي تسليم"
+            exit 1
+          }
           URL="${{ steps.up.outputs.url }}"
           CODE=$(curl -sSL -o OUT/back.apk -w '%{http_code}' "$URL")
           echo "HTTP=$CODE bytes=$(stat -c%s OUT/back.apk 2>/dev/null || echo 0)"
-          test "$CODE" = "200" || { echo "::error::link did not return 200 ($CODE)"; exit 1; }
-          test "$(stat -c%s OUT/back.apk)" = "$(stat -c%s OUT/zad-ship.apk)" || {
-            echo "::error::size mismatch"; exit 1; }
+          test "$CODE" = "200" || fail "link did not return 200 ($CODE)"
+          test "$(stat -c%s OUT/back.apk)" = "$(stat -c%s OUT/zad-ship.apk)" || fail "size mismatch"
           A=$(sha256sum OUT/back.apk | cut -d' ' -f1); B=$(sha256sum OUT/zad-ship.apk | cut -d' ' -f1)
-          test "$A" = "$B" || { echo "::error::sha256 mismatch $A != $B"; exit 1; }
+          test "$A" = "$B" || fail "sha256 mismatch $A != $B"
           echo "ROUNDTRIP=OK http=200 bytes=$(stat -c%s OUT/back.apk) sha256=$B" | tee OUT/roundtrip.txt
           PC=$(curl -sSL -o OUT/back.pack -w '%{http_code}' "${{ steps.up.outputs.pack_url }}")
-          test "$PC" = "200" || { echo "::error::لينك الحزمة مرجّعش 200 ($PC)"; exit 1; }
-          test "$(stat -c%s OUT/back.pack)" = "$(stat -c%s OUT/zad_corpus.pack)" || {
-            echo "::error::حجم الحزمة المنزّلة مختلف"; exit 1; }
+          test "$PC" = "200" || fail "لينك الحزمة مرجّعش 200 ($PC)"
+          test "$(stat -c%s OUT/back.pack)" = "$(stat -c%s OUT/zad_corpus.pack)" || fail "حجم الحزمة المنزّلة مختلف"
           PA=$(sha256sum OUT/back.pack | cut -d' ' -f1); PB=$(sha256sum OUT/zad_corpus.pack | cut -d' ' -f1)
-          test "$PA" = "$PB" || { echo "::error::بصمة الحزمة المنزّلة $PA != $PB"; exit 1; }
+          test "$PA" = "$PB" || fail "بصمة الحزمة المنزّلة $PA != $PB"
           echo "PACK_ROUNDTRIP=OK http=200 bytes=$(stat -c%s OUT/back.pack) sha256=$PB" | tee -a OUT/roundtrip.txt
 
       - name: Gate — the attestation verifies against this repo
