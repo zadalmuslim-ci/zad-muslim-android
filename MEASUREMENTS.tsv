@@ -66,3 +66,24 @@ screen_census_defs	62	screens	ace6f952	task-agent:ci	cmd
 test_fork_every	0	jvm	dfe313ad	task-agent:ci	app/build.gradle.kts forkEvery (كان 1 = JVM لكل كلاس)
 test_heap	1200m	heap	dfe313ad	task-agent:ci	-PtestHeap في app-tests.yml
 test_forks	2	workers	dfe313ad	task-agent:ci	-PtestForks في app-tests.yml (كان nproc)
+defects_registry_rows	388	defects	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	wc -l docs/DEFECTS_REGISTRY.tsv (389 سطر − ١ هيدر)
+defects_root_causes	7	clusters	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	docs/DEFECTS_TRIAGE_20261213.tsv | cut -f3 | sort -u | wc -l
+defects_classified_by_root_cause	388	defects	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	docs/DEFECTS_TRIAGE_20261213.tsv (صف لكل عطل)
+defects_root_C1_pack_path	46	defects	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	grep -c 'C1-PACK' docs/DEFECTS_TRIAGE_20261213.tsv
+defects_root_C2_wait_cap	55	defects	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	grep -c 'C2-WAIT' docs/DEFECTS_TRIAGE_20261213.tsv
+defects_root_C3_pinned_numbers	105	defects	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	grep -c 'C3-PIN' docs/DEFECTS_TRIAGE_20261213.tsv
+defects_root_C4_robolectric_env	25	defects	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	grep -c 'C4-ENV' docs/DEFECTS_TRIAGE_20261213.tsv
+defects_root_C5_selfrepair_apk_assets	6	defects	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	grep -c 'C5-REPAIR' docs/DEFECTS_TRIAGE_20261213.tsv
+defects_root_C6_npe	7	defects	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	grep -c 'C6-NPE' docs/DEFECTS_TRIAGE_20261213.tsv
+defects_root_C7_tail	144	defects	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	grep -c 'C7-TAIL' docs/DEFECTS_TRIAGE_20261213.tsv
+defects_rows_fixed_at_head	12	defects	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	grep -c 'مقفول على HEAD' docs/DEFECTS_TRIAGE_20261213.tsv
+defects_rows_live	376	defects	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	388 − 12
+gate_G209_violations_before	7	sites	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	python3 tools/gate/gate_test_artifacts.py --tree .
+gate_G209_violations_after	0	sites	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	python3 tools/gate/gate_test_artifacts.py --tree . (بعد patch1)
+gate_G210_sites_below_30000ms_before	60	sites	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	python3 tools/gate/gate_ui_wait.py --tree .
+gate_G210_files_below_30000ms_before	29	files	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	python3 tools/gate/gate_ui_wait.py --tree .
+gate_G210_sites_below_30000ms_after	0	sites	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	python3 tools/gate/gate_ui_wait.py --tree . (بعد patch2)
+waituntil_literal_sites_total	93	sites	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	grep -rn 'waitUntil(' app/src/test --include=*.kt | wc -l
+ui_wait_consumers	29	files	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	grep -rln 'UiWait.CAP_MS' app/src/test --include=*.kt | wc -l
+junit_suite_runs_here	0	runs	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	لا gradle ولا Android SDK في البيئة (java 11 فقط)
+patches_merged_into_repo	0	patches	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	مفيش push — وكيل الـCI هو الكاتب الوحيد

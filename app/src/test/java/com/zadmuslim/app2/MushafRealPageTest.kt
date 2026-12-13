@@ -30,7 +30,7 @@ class MushafRealPageTest {
             "build/outputs/content/mushaf_pages.pack",
             "../build/outputs/content/mushaf_pages.pack",
         ).forEach { rel -> TestPaths.refOrNull(rel)?.let { if (it.isFile) return it } }
-        TestPaths.refOrNull("app/src/main/assets/mushaf_pages.pack")?.let { if (it.isFile) return it }
+        runCatching { TestPaths.asset("mushaf_pages.pack") }.getOrNull()?.let { if (it.isFile) return it }
         return null
     }
 

@@ -41,7 +41,7 @@ class SurahMapTapsTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
 
     @org.junit.Before fun dataReady() {
-        rule.waitUntil(10000) { Data.ready.value || Data.loadFailed.value }
+        rule.waitUntil(UiWait.CAP_MS) { Data.ready.value || Data.loadFailed.value }
         assertTrue("content load failed", Data.ready.value)
         CorpusImport.skipped = true
     }

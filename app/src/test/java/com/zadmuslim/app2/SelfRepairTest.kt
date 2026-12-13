@@ -25,7 +25,7 @@ class SelfRepairTest {
         // Every other test class that needs the home does the same (SelfCheckButtonsTest.kt:25); this class tests
         // repair, not the import flow, and the import screen always carries a working skip button.
         CorpusImport.skipped = true
-        rule.waitUntil(10000) { Data.ready.value || Data.loadFailed.value }; assertTrue("content load failed: " + ErrLog.snapshot().takeLast(3), Data.ready.value)
+        rule.waitUntil(UiWait.CAP_MS) { Data.ready.value || Data.loadFailed.value }; assertTrue("content load failed: " + ErrLog.snapshot().takeLast(3), Data.ready.value)
     }
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
     private val ctx get() = rule.activity.applicationContext
@@ -131,7 +131,7 @@ class SelfRepairTest {
     }
 
     @Test fun selfCheckCanaryDetectsCorruption() {
-        rule.waitUntil(10_000) { Data.ready.value }
+        rule.waitUntil(UiWait.CAP_MS) { Data.ready.value }
         val saved = Data.cities
         try { Data.cities = saved.take(1); val r = SelfCheck.run(1); assertTrue(r.failed > 0); assertEquals(0, r.passedCycles) } finally { Data.cities = saved }
         assertEquals(0, SelfCheck.run(1).failed)
@@ -257,7 +257,7 @@ class SelfRepairTest {
             Snaps.raw = "{broken"
             assertEquals(listOf(SnapReader.FALLBACK), SnapReader.lines(id))
             rule.activity.setContent { ContentScreen(id) }
-            rule.waitUntil(20000) { rule.onAllNodesWithText(SnapReader.FALLBACK).fetchSemanticsNodes().isNotEmpty() }
+            rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithText(SnapReader.FALLBACK).fetchSemanticsNodes().isNotEmpty() }
             rule.onNodeWithText(SnapReader.FALLBACK).assertExists()
             assertTrue(ErrLog.snapshot().any { it.contains("snap:") })
         } finally { Snaps.raw = saved }

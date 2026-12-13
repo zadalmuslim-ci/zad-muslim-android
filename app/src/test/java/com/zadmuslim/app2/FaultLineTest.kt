@@ -29,7 +29,7 @@ class FaultLineTest {
         val t0 = System.currentTimeMillis()
         while (!Data.ready.value && !Data.loadFailed.value && System.currentTimeMillis() - t0 < 10000) Thread.sleep(50)
         assertTrue("Data.ready never became true", Data.ready.value)
-        compose.waitUntil(20000) { compose.onAllNodesWithTag("home_quran").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(UiWait.CAP_MS) { compose.onAllNodesWithTag("home_quran").fetchSemanticsNodes().isNotEmpty() }
         val ctx = RuntimeEnvironment.getApplication()
         val savedLoader = BookPack.assetLoader
         val cases = listOf<Pair<String, () -> Unit>>(

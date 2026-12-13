@@ -36,7 +36,7 @@ class BigClearLaunchTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
 
     @Before fun ready() {
-        rule.waitUntil(20_000) { Data.ready.value || Data.loadFailed.value }
+        rule.waitUntil(UiWait.CAP_MS) { Data.ready.value || Data.loadFailed.value }
         assertTrue("محتوى التطبيق ما اتحمّلش: " + ErrLog.snapshot().takeLast(3), Data.ready.value)
         CorpusImport.skipped = true
     }
@@ -54,14 +54,14 @@ class BigClearLaunchTest {
         // (١) كاناري: المفتاح مطفي ⇒ إقلاع ⇒ الرئيسية العادية
         BigClearPrefs.set(false)
         relaunch()
-        rule.waitUntil(20_000) { shown("home_scroller") }
+        rule.waitUntil(UiWait.CAP_MS) { shown("home_scroller") }
         assertTrue("المفتاح مطفي والتطبيق ما فتحش على الرئيسية العادية", shown("home_scroller"))
         assertFalse("الوضع الكبير فتح والمفتاح مطفي", shown("bigclear_next"))
 
         // (٢) المفتاح شغّال ⇒ إقلاع ⇒ الوضع الكبير
         BigClearPrefs.set(true)
         relaunch()
-        rule.waitUntil(20_000) { shown("bigclear_next") }
+        rule.waitUntil(UiWait.CAP_MS) { shown("bigclear_next") }
         assertTrue("المفتاح شغّال والتطبيق ما فتحش على الوضع الكبير", shown("bigclear_next"))
         assertTrue("زر «المصحف» مش على شاشة الوضع الكبير", shown("bigclear_mushaf"))
         assertTrue("زر «الأذكار» مش على شاشة الوضع الكبير", shown("bigclear_azkar"))

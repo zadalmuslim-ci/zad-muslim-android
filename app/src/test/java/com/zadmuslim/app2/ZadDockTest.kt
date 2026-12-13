@@ -36,7 +36,7 @@ class ZadDockTest {
     private fun waitForHome() {
         val t0 = System.currentTimeMillis()
         while (!Data.ready.value && !Data.loadFailed.value && System.currentTimeMillis() - t0 < 10000) Thread.sleep(50)
-        compose.waitUntil(20000) {
+        compose.waitUntil(UiWait.CAP_MS) {
             compose.onAllNodesWithTag("home_tasbih").fetchSemanticsNodes().isNotEmpty()
         }
     }

@@ -30,6 +30,26 @@ object CorpusPath {
 
     /** True when the tests are reading the shipped file rather than an override build. */
     val isShipped: Boolean get() = override == null
+
+    /**
+     * A named reference pack (`books_20261206.pack`, `zad_corpus_2m_v2.pack`, …).
+     *
+     * One search order for every pack a test reads: `-Dzad.corpus` / `ZAD_CORPUS` (the file CI downloaded) →
+     * `final_pack/` → `testdata/`. Before this, each test spelled its own path (`TestPaths.ref("<name>.pack")`),
+     * which only resolves under `testdata/` — a folder CI does not have — so thirteen content tests failed with
+     * "reference missing under testdata" on a tree that did hold a pack, under another name and another folder.
+     */
+    fun named(name: String): File? {
+        val env = listOf(System.getProperty("zad.corpus"), System.getenv("ZAD_CORPUS"))
+            .filterNotNull().filter { it.isNotBlank() }.map { File(it) }
+        val cands = buildList {
+            env.filter { it.name == name }.forEach { add(it) }
+            add(File("final_pack", name)); add(File("testdata", name))
+            var d = File("").absoluteFile
+            repeat(4) { add(File(d, "final_pack/$name")); add(File(d, "testdata/$name")); d = d.parentFile ?: d }
+        }
+        return cands.firstOrNull { it.isFile }
+    }
 }
 
 /**

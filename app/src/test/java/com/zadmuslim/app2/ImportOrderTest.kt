@@ -59,7 +59,7 @@ class ImportOrderTest {
     @Test fun a_importScreenWithPacksOpen() {
         awaitData(); awaitPacks()
         assertTrue("الشرط اللي التست بيقيسه مش متحقق: CorpusImport.needed", CorpusImport.needed)
-        compose.waitUntil(20000) { compose.onAllNodesWithTag("import_button").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(UiWait.CAP_MS) { compose.onAllNodesWithTag("import_button").fetchSemanticsNodes().isNotEmpty() }
         assertEquals("شاشة الاستيراد لازم يكون فيها زرار استيراد واحد", 1, nodes("import_button"))
         assertEquals("زرار «بعدين» لازم يبقى موجود مع الاستيراد", 1, nodes("import_skip"))
         assertFalse("العلم skipped اتفعّل قبل أي ضغط", CorpusImport.skipped)
@@ -67,10 +67,10 @@ class ImportOrderTest {
 
     @Test fun b_skipAfterTheImportScreenInTheSameJvm() {
         awaitData()
-        compose.waitUntil(20000) { compose.onAllNodesWithTag("import_skip").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(UiWait.CAP_MS) { compose.onAllNodesWithTag("import_skip").fetchSemanticsNodes().isNotEmpty() }
         assertFalse("العلم skipped كان true قبل الضغط — القياس مش بيقيس الضغط", CorpusImport.skipped)
         compose.onNodeWithTag("import_skip").performClick()
-        compose.waitUntil(20000) { compose.onAllNodesWithTag("home_quran").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(UiWait.CAP_MS) { compose.onAllNodesWithTag("home_quran").fetchSemanticsNodes().isNotEmpty() }
         assertTrue("الضغط على «بعدين» ما فعّلش CorpusImport.skipped", CorpusImport.skipped)
         assertEquals("شاشة الاستيراد لسه مرسومة بعد «بعدين»", 0, nodes("import_skip"))
         assertEquals("الرئيسية ما ظهرتش بعد «بعدين»", 1, nodes("home_quran"))

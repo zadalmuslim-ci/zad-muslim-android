@@ -33,7 +33,7 @@ class IsnadCorpusMeasureTest {
         if (of <= 0) "n/a" else String.format(Locale.US, "%.1f", 100.0 * n / of)
 
     @Test fun measuresIsnadAndTakhrijOverTheShippedCorpus() {
-        val pack: File = try { CorpusPath.pack() } catch (e: Throwable) { File("testdata/zad_corpus.pack") }
+        val pack: File = CorpusPath.named("zad_corpus.pack") ?: File("zad_corpus.pack")
         if (!Unmeasured.gate("isnad-corpus-measure", pack, "حزمة المحتوى مش موجودة — القياس محتاج zad_corpus.pack")) return
         val app = org.robolectric.RuntimeEnvironment.getApplication()
         Packs.init(app)

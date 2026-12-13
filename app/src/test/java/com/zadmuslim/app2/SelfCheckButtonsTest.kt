@@ -25,11 +25,11 @@ class SelfCheckButtonsTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
 
     private fun openSelfCheck() {
-        rule.waitUntil(10000) { Data.ready.value || Data.loadFailed.value }; assertTrue("content load failed: " + ErrLog.snapshot().takeLast(3), Data.ready.value)
+        rule.waitUntil(UiWait.CAP_MS) { Data.ready.value || Data.loadFailed.value }; assertTrue("content load failed: " + ErrLog.snapshot().takeLast(3), Data.ready.value)
         CorpusImport.skipped = true
         // قرار 2026-12-07: انتظار ٩٠ ثانية على Packs.ready مستحيل ينجح على شجرة من غير حزمة المحتوى،
         // وبيحرق ٩٠ ثانية في كل تست. بنستنى ١٠ ثوانى وبعدها التست بيكمّل — والنتيجة بتتسجّل زي ما هي.
-        try { rule.waitUntil(10_000) { Packs.ready } } catch (e: Throwable) { }
+        try { rule.waitUntil(UiWait.CAP_MS) { Packs.ready } } catch (e: Throwable) { }
         rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_selfcheck"))
         rule.onNodeWithTag("home_selfcheck").performClick()
     }

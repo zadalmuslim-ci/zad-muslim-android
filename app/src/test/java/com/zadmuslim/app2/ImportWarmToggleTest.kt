@@ -50,7 +50,7 @@ class ImportWarmToggleTest {
 
     @Test fun a_homeWithoutTheImportScreen() {
         awaitData()
-        compose.waitUntil(20000) { compose.onAllNodesWithTag("home_quran").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(UiWait.CAP_MS) { compose.onAllNodesWithTag("home_quran").fetchSemanticsNodes().isNotEmpty() }
         assertEquals("الرئيسية مش مرسومة مع needed=false", 1, nodes("home_quran"))
         assertEquals("شاشة الاستيراد ظهرت مع needed=false", 0, nodes("import_button"))
         assertFalse("العلم needed اتفعّل من غير سبب", CorpusImport.needed)
@@ -60,7 +60,7 @@ class ImportWarmToggleTest {
     @Test fun b_importScreenInSecondPosition() {
         CorpusImport.needed = true
         awaitData()
-        compose.waitUntil(20000) { compose.onAllNodesWithTag("import_button").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(UiWait.CAP_MS) { compose.onAllNodesWithTag("import_button").fetchSemanticsNodes().isNotEmpty() }
         assertEquals("شاشة الاستيراد مش مرسومة مع needed=true", 1, nodes("import_button"))
         assertEquals("الرئيسية لسه مرسومة مع شاشة الاستيراد", 0, nodes("home_quran"))
         assertTrue("العلم needed مش متفعل", CorpusImport.needed)

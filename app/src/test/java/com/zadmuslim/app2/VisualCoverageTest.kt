@@ -92,7 +92,7 @@ class VisualCoverageTest {
             assertTrue("content load failed (" + all.size + " screens marked DATA_NOT_READY, no render attempted): " + why, false)
         }
         CorpusImport.skipped = true
-        try { rule.waitUntil(20_000) { Packs.ready } } catch (e: Throwable) { }
+        try { rule.waitUntil(UiWait.CAP_MS) { Packs.ready } } catch (e: Throwable) { }
         // 2026-12-12: ساعة يدوية. شاشات فيها أنيميشن ما بيخلصش (spinner/انتقال) كانت بتخلّي `waitForIdle`
         // يستنى للأبد (اتعلّق على wiki118). بالتحكم اليدوي بنقدّم ٥٠٠ms ثابتة لكل شاشة، فالرسم حتمي ومفيش تعليق.
         rule.mainClock.autoAdvance = false

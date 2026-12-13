@@ -9751,3 +9751,45 @@ CANARY["G206"] = [
     ("__files__", [("tools/ATT_CANARY.txt", "no_sig")]),
 ]
 _REQUIRES_REAL_DATA["G206"] = "محتاج APK مبني + BUILD_ATTESTATION.json + مفتاح عام (الـCI)"
+
+# ===========================================================================
+# 2026-12-13 — جذرين اتقاسوا من سجل الـ٣٨٨ عطل (docs/DEFECTS_TRIAGE_20261213.tsv):
+#   C1 مسار حزمة التست: TestPaths.ref("<name>.pack") بيحل من testdata/ بس، ومجلد testdata مش في الـCI
+#      ⇒ ١٣ عطل "reference missing under testdata" على شجرة فيها الحزمة في final_pack (٤٦ صف في العائلة).
+#   C2 سقف انتظار بإيد كل تست: ٩٣ موضع، واللي تحت ٣٠ ثانية بيفشل كاذب على رانر محمّل
+#      ⇒ ٥٥ صف (ComposeTimeout + اللي بعده: assertExists/touch).
+# البوابتين بيقيسوا القاعدة نفسها (مسار واحد · رقم واحد)، والكاناري بيزرع العطل جوه نسخة من الشجرة.
+# ===========================================================================
+def _gate_script(root, name):
+    """يشغّل بوابة بايثون مستقلة ويقرا سطر الحكم بتاعها."""
+    script = os.path.join(root, "tools", "gate", name)
+    if not os.path.isfile(script):
+        return False, "البوابة نفسها مش موجودة: tools/gate/" + name
+    r = subprocess.run([sys.executable, script, "--tree", root], capture_output=True, text=True)
+    lines = [l.strip() for l in (r.stdout or "").splitlines() if l.strip()]
+    verdict = lines[-1] if lines else ""
+    if r.returncode == 0 and verdict == "verdict=PASS":
+        return True, (lines[-2] if len(lines) > 1 else verdict)
+    return False, (verdict or (r.stderr or "").strip()[:200] or "exit=%d" % r.returncode)
+
+
+def G209(root):
+    """حزم التست: مسار واحد — صفر TestPaths.ref("*.pack") وصفر "testdata/..." مكتوب في ملف تست."""
+    return _gate_script(root, "gate_test_artifacts.py")
+
+
+def G210(root):
+    """سقف انتظار الواجهة: مصدر واحد — صفر رقم مكتوب بالإيد تحت ٣٠٠٠٠ مللي."""
+    return _gate_script(root, "gate_ui_wait.py")
+
+
+GATES.append(("G209", "مسار واحد لحزمة التست", G209))
+GATES.append(("G210", "سقف انتظار واجهة واحد", G210))
+CANARY["G209"] = ("__files__", [
+    ("app/src/test/java/com/zadmuslim/app2/CanaryPackPath.kt",
+     'package com.zadmuslim.app2\nclass CanaryPackPath { val p = TestPaths.ref("books.pack") }\n'),
+])
+CANARY["G210"] = ("__files__", [
+    ("app/src/test/java/com/zadmuslim/app2/CanaryWait.kt",
+     'package com.zadmuslim.app2\nclass CanaryWait { fun f() { rule.waitUntil(2000) { true } } }\n'),
+])

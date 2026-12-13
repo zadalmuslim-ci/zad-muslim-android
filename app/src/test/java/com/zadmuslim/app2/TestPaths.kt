@@ -50,6 +50,18 @@ object TestPaths {
     fun refOrNull(rel: String): File? = runCatching { ref(rel) }.getOrNull()
 
     /**
+     * حزمة مرجعية بالاسم — المسار الوحيد [CorpusPath.named] (ZAD_CORPUS → final_pack → testdata).
+     * مش موجودة ⇒ null + سطر UNMEASURED بالاسم؛ مش استثناء ومش skip صامت. المستدعي بيكمّل بـ
+     * `?: throw AssertionError("no corpus pack: ...")` لما الحزمة شرط للقياس، أو بيرجع لما ممكن تكون غايبة.
+     */
+    fun packOrNull(name: String): File? {
+        val f = CorpusPath.named(name)
+        if (f != null) { Unmeasured.gate("pack:$name", f, "موجود في الشجرة"); return f }
+        Unmeasured.gate("pack:$name", out("absent-packs/$name"), "مش في الشجرة ولا final_pack — اتطلب من TestPaths.packOrNull")
+        return null
+    }
+
+    /**
      * ملف من الشجرة لو موجود؛ لو مش موجود: null + سطر UNMEASURED بالاسم والسبب.
      *
      * 2026-12-13: تسعة عشر تست كانوا بيفشلوا على `gap252.pack`، وحزمة اسمها كده مش بتتشحن في الـAPK

@@ -59,7 +59,7 @@ class LibraryCountTest {
         compose.waitUntil(30000) { compose.onAllNodes(hasScrollAction()).fetchSemanticsNodes().isNotEmpty() }
         compose.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_library"))
         compose.onNodeWithTag("home_library").performClick()
-        compose.waitUntil(20000) {
+        compose.waitUntil(UiWait.CAP_MS) {
             compose.onAllNodesWithTag("oi_cat_0").fetchSemanticsNodes().isNotEmpty() ||
                 compose.onAllNodesWithTag("oi_bad").fetchSemanticsNodes().isNotEmpty()
         }

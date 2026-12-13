@@ -44,7 +44,7 @@ class AllContentReachableTest {
         }
         // asset() throws when a file is absent, so the old guard could never be false: it either ran or the class died.
         // The corpus pack lives under the reference root, not in assets, so ask the resolver that allows absence.
-        if (TestPaths.refOrNull("zad_corpus.pack") != null) {
+        if (CorpusPath.named("zad_corpus.pack") != null) {
             CorpusPath.manifest().readLines().forEach { l -> val p = l.split(' '); if (p.size == 2) packNames.add(p[1]) }
         }
         val nonPack = use.filter { it !in packNames }

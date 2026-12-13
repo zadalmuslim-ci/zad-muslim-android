@@ -58,7 +58,7 @@ class TopicPageTapsTest {
         // الحالة مشتركة بين تستات الكلاس (Nav كائن واحد في الـJVM)، فبنبدأ من الصفر كل تست.
         Nav.target = null
         Nav.arg = 1
-        rule.waitUntil(10000) { Data.ready.value || Data.loadFailed.value }
+        rule.waitUntil(UiWait.CAP_MS) { Data.ready.value || Data.loadFailed.value }
         assertTrue("content load failed", Data.ready.value)
         CorpusImport.skipped = true
     }
@@ -191,7 +191,7 @@ class TopicPageTapsTest {
      * مسار الدخول له تست واحد مخصص ([theEntryButtonOpensTheSurahPage]) عشان فشل واحد ما يسقّطش الباقي.
      */
     private fun openPageFromSurah() {
-        rule.waitUntil(20_000) { Data.ready.value || Data.loadFailed.value }
+        rule.waitUntil(UiWait.CAP_MS) { Data.ready.value || Data.loadFailed.value }
         Nav.go("topicPage", 1)
         rule.waitForIdle()
         // الصفحة بتقرا التفسير في الخلفية — بنستنى الرسم مش بنفترضه.
@@ -208,7 +208,7 @@ class TopicPageTapsTest {
      * اللي اسمه بيقوله، مش سكرول الرئيسية.
      */
     @Test fun theEntryButtonOpensTheSurahPage() {
-        rule.waitUntil(20_000) { Data.ready.value || Data.loadFailed.value }
+        rule.waitUntil(UiWait.CAP_MS) { Data.ready.value || Data.loadFailed.value }
         println("PROBE before Nav.go: target=" + Nav.target + " arg=" + Nav.arg + " quran=" + Data.quran.size + " ready=" + Data.ready.value)
         Nav.go("surah", 1)
         rule.waitForIdle()

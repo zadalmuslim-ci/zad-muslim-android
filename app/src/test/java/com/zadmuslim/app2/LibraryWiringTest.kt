@@ -20,16 +20,19 @@ import org.robolectric.annotation.Config
 @Config(sdk = [33, 34])
 class LibraryWiringTest {
     companion object {
-        val CORPUS_SRC: String get() = TestPaths.ref("zad_corpus_2m_v2.pack").path
+        // 2026-12-13: كان بيحل من testdata بس (مجلد مش في الـCI) ⇒ "reference missing under testdata".
+        // المسار الوحيد CorpusPath.named: ZAD_CORPUS → final_pack → testdata، وبعدها الحزمة المشحونة نفسها.
+        val CORPUS_SRC: String? get() = (TestPaths.packOrNull("zad_corpus_2m_v2.pack")
+            ?: CorpusPath.named("zad_corpus.pack"))?.path
         @org.junit.BeforeClass @JvmStatic fun noBackground() { Startup.auto = false }
     }
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
     @org.junit.Before fun ready() {
-        rule.waitUntil(10000) { Data.ready.value || Data.loadFailed.value }; assertTrue("content load failed: " + ErrLog.snapshot().takeLast(3), Data.ready.value); CorpusImport.skipped = true
+        rule.waitUntil(UiWait.CAP_MS) { Data.ready.value || Data.loadFailed.value }; assertTrue("content load failed: " + ErrLog.snapshot().takeLast(3), Data.ready.value); CorpusImport.skipped = true
         // قرار 2026-12-06: مهلة ٩٠ ثانية كانت بتخفي السبب وتخلّي الكلاس يتعدى أي ميزانية وقت.
         // بنستنى ١٠ ثوانى، ولو الحزمة مش موجودة التست بيكمّل وبيفشل بسبب مقروء (كتالوج/تفسير) بدل مهلة عمياء.
         // مفيش skip: الشجرة بترفضه (app/build.gradle.kts:200)، ومفيش تخفيف للتست.
-        try { rule.waitUntil(10_000) { Packs.ready } } catch (e: Throwable) { }
+        try { rule.waitUntil(UiWait.CAP_MS) { Packs.ready } } catch (e: Throwable) { }
         ensureCorpus()
     }
 
@@ -37,10 +40,11 @@ class LibraryWiringTest {
     private fun ensureCorpus() {
         if (Packs.corpusReady) return
         val dst = Packs.corpusFile(rule.activity)
-        val src = java.io.File(CORPUS_SRC)
+        val src = CORPUS_SRC?.let { java.io.File(it) }
+            ?: throw AssertionError("no corpus pack: ZAD_CORPUS / final_pack / testdata (UNMEASURED pack:zad_corpus_2m_v2.pack)")
         org.junit.Assert.assertTrue("corpus pack not present at $CORPUS_SRC", src.isFile)
         if (dst.length() != src.length()) { dst.delete(); src.copyTo(dst, overwrite = true) }
-        val manSrc = java.io.File(CORPUS_SRC.removeSuffix(".pack") + ".manifest")
+        val manSrc = java.io.File(src.path.removeSuffix(".pack") + ".manifest")
         val manDst = java.io.File(dst.parentFile, dst.name.replace(".pack", ".manifest"))
         if (manSrc.isFile && (!manDst.isFile || manDst.length() != manSrc.length())) manSrc.copyTo(manDst, overwrite = true)
         org.junit.Assert.assertTrue("corpus did not open", Packs.openCorpus(rule.activity))

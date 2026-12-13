@@ -58,7 +58,7 @@ class ZadShotsTest {
                 " failedFiles=" + Data.failedFiles.value + " errors=" + ErrLog.snapshot().takeLast(3),
             Data.ready.value)
         CorpusImport.skipped = true
-        try { rule.waitUntil(10_000) { Packs.ready } } catch (e: Throwable) { }
+        try { rule.waitUntil(UiWait.CAP_MS) { Packs.ready } } catch (e: Throwable) { }
         // اختيارى: /tmp/shotsel.txt فيه سطور "dir:screen" — لو موجود بنصوّر المطلوب بس
         val selFile = File("/tmp/shotsel.txt")
         val sel: List<Pair<String, String>>? = if (selFile.exists())

@@ -28,9 +28,9 @@ import org.robolectric.annotation.Config
 class UiTest {
     companion object { @org.junit.BeforeClass @JvmStatic fun noBackground() { Startup.auto = false } }
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
-    @org.junit.Before fun dataReady() { rule.waitUntil(10000) { Data.ready.value || Data.loadFailed.value }; assertTrue("content load failed: " + ErrLog.snapshot().takeLast(3), Data.ready.value); CorpusImport.skipped = true; // قرار 2026-12-07: انتظار ٩٠ ثانية على Packs.ready مستحيل ينجح على شجرة من غير حزمة المحتوى،
+    @org.junit.Before fun dataReady() { rule.waitUntil(UiWait.CAP_MS) { Data.ready.value || Data.loadFailed.value }; assertTrue("content load failed: " + ErrLog.snapshot().takeLast(3), Data.ready.value); CorpusImport.skipped = true; // قرار 2026-12-07: انتظار ٩٠ ثانية على Packs.ready مستحيل ينجح على شجرة من غير حزمة المحتوى،
         // وبيحرق ٩٠ ثانية في كل تست. بنستنى ١٠ ثوانى وبعدها التست بيكمّل — والنتيجة بتتسجّل زي ما هي.
-        try { rule.waitUntil(10_000) { Packs.ready } } catch (e: Throwable) { println("PACKS_NOT_READY after 10s: " + (e.message ?: e.javaClass.simpleName)) } }
+        try { rule.waitUntil(UiWait.CAP_MS) { Packs.ready } } catch (e: Throwable) { println("PACKS_NOT_READY after 10s: " + (e.message ?: e.javaClass.simpleName)) } }
 
     /** Mandatory open test for EVERY registered screen: opens it from home and requires a data-derived probe text on screen. */
     @Test fun everyRegisteredScreenOpens() {
@@ -527,7 +527,7 @@ class UiTest {
         assertEquals("narrator", Nav.target)
         assertEquals(name, NarratorRoute.name)
         // البطاقة بتتحمّل في الخلفية، فبنستنى سطر التاريخ نفسه (مش العنوان اللي موجود من أول لحظة).
-        rule.waitUntil(20_000) { rule.onAllNodesWithTag("narrator_date").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("narrator_date").fetchSemanticsNodes().isNotEmpty() }
         assertTrue("narrator title is not the chain name",
             rule.onAllNodesWithText(name, substring = true).fetchSemanticsNodes().isNotEmpty())
         rule.onNodeWithTag("narrator_date").assertExists()
@@ -1106,7 +1106,7 @@ class UiTest {
         assertEquals("كل الخطوات بتشتغل في كل ضغطة", 5, r.steps.size)
         assertTrue("خطوات ناجحة=" + r.okCount + " من " + r.steps.size, r.okCount >= 3)
         assertTrue("التقرير فيه أرقام مقيسة", r.line().contains("مللي"))
-        rule.waitUntil(10_000) {
+        rule.waitUntil(UiWait.CAP_MS) {
             rule.onAllNodesWithText("آخر تشغيل", substring = true).fetchSemanticsNodes().isNotEmpty()
         }
     }
@@ -1201,7 +1201,7 @@ class UiTest {
         rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_takhrij"))
         rule.onNodeWithTag("home_takhrij").performClick()
         rule.onNodeWithTag("takhrij_field").performTextInput("قال رسول")
-        rule.waitUntil(20_000) {
+        rule.waitUntil(UiWait.CAP_MS) {
             rule.onAllNodesWithText("الجزء المكتوب قصير", substring = true).fetchSemanticsNodes().isNotEmpty()
         }
         assertTrue(
@@ -1449,9 +1449,9 @@ class UiTest {
      */
     @Test fun feelingsShowsAyahHadithAndDuaForAChosenState() {
         openHomeScreen("feelings")
-        rule.waitUntil(10_000) { rule.onAllNodesWithTag("feeling_qalaq").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("feeling_qalaq").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("feeling_qalaq").performClick()
-        rule.waitUntil(10_000) { rule.onAllNodesWithTag("feeling_text_ayah").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("feeling_text_ayah").fetchSemanticsNodes().isNotEmpty() }
         assertTrue("مصدر الآية مش ظاهر", rule.onAllNodesWithTag("feeling_src_ayah").fetchSemanticsNodes().isNotEmpty())
         assertTrue("أساس الآية مش ظاهر", rule.onAllNodesWithTag("feeling_basis_ayah").fetchSemanticsNodes().isNotEmpty())
         rule.onNodeWithTag("feelings_screen").performScrollToNode(hasTestTag("feeling_text_hadith"))
@@ -1462,7 +1462,7 @@ class UiTest {
         // الرجوع لاختيار حالة تانية بيرجّع شبكة الحالات.
         rule.onNodeWithTag("feelings_screen").performScrollToNode(hasTestTag("feelings_back"))
         rule.onNodeWithTag("feelings_back").performClick()
-        rule.waitUntil(10_000) { rule.onAllNodesWithTag("feeling_huzn").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("feeling_huzn").fetchSemanticsNodes().isNotEmpty() }
     }
 
     /** «أنا فين»: الصفحة المحفوظة بتظهر برقمها، والضغط عليها بيفتح المصحف على نفس الصفحة. */
@@ -1471,7 +1471,7 @@ class UiTest {
         try {
             rule.runOnIdle { Store.lastRead = 42 }
             openHomeScreen("whereAmI")
-            rule.waitUntil(10_000) { rule.onAllNodesWithText("وقفت عند صفحة 42", substring = true).fetchSemanticsNodes().isNotEmpty() }
+            rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithText("وقفت عند صفحة 42", substring = true).fetchSemanticsNodes().isNotEmpty() }
             rule.onNodeWithTag("where_screen").performScrollToNode(hasTestTag("where_page_42"))
             rule.onNodeWithTag("where_page_42").performClick()
             rule.waitForIdle()
@@ -1483,7 +1483,7 @@ class UiTest {
     /** «بحث شامل»: تبويب محتوى التطبيق بيدّي عدّاد نتايج حقيقي بعد حرفين، ومش بيفضل على تلميح البداية. */
     @Test fun unifiedSearchCountsResultsFromTheIndex() {
         openHomeScreen("unifiedSearch")
-        rule.waitUntil(10_000) { rule.onAllNodesWithTag("unified_field").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("unified_field").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("unified_tab_btn_1").performClick()
         rule.waitUntil(30_000) { rule.onAllNodesWithText("اكتب حرفين على الأقل", substring = true).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("unified_field").performTextInput("الصبر")
@@ -1504,11 +1504,11 @@ class UiTest {
     /** «مقارنة التفاسير»: اختيار سورة ثم آية بيفتح العرض، والعرض فيه كارت الآية ومرجعها. */
     @Test fun tafsirCompareOpensAViewForAChosenVerse() {
         openHomeScreen("tafsirCompare")
-        rule.waitUntil(10_000) { rule.onAllNodesWithTag("cmp_surah_1").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("cmp_surah_1").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("cmp_surah_1").performClick()
-        rule.waitUntil(10_000) { rule.onAllNodesWithTag("cmp_ayah_1").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("cmp_ayah_1").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("cmp_ayah_1").performClick()
-        rule.waitUntil(10_000) { rule.onAllNodesWithTag("cmp_view").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("cmp_view").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("cmp_ayah_card").assertExists()
         assertTrue("مرجع الآية مش ظاهر", rule.onAllNodesWithText("آية 1", substring = true).fetchSemanticsNodes().isNotEmpty())
     }
@@ -1542,7 +1542,7 @@ class UiTest {
 
         // ٣. كتابة الموضوع بتطلّع الآيات.
         rule.onNodeWithTag("topic_field").performTextInput("الام")
-        rule.waitUntil(20_000) { rule.onAllNodesWithTag("topic_ayah_0").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("topic_ayah_0").fetchSemanticsNodes().isNotEmpty() }
 
         // ٤. الترتيب المصحفي: أول صف = أصغر (سورة، آية)، واللي بعده مش قبله.
         val ordered = inMushafOrder(expect)
@@ -1556,7 +1556,7 @@ class UiTest {
         // ٥. موضوع مش في الفهرس: الشاشة بتقول مفيش، مش بتسكت ولا بتخترع.
         rule.onNodeWithTag("topic_field").performTextClearance()
         rule.onNodeWithTag("topic_field").performTextInput("زززززززز")
-        rule.waitUntil(5_000) { rule.onAllNodesWithTag("topic_none").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("topic_none").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("topic_none").assertExists()
 
         println("TOPIC_UI topics=" + TopicIndex.topicCount() + " postings=" + TopicIndex.postings() +
@@ -1566,13 +1566,13 @@ class UiTest {
     // ————————————————————— خزانة الأرقام —————————————————————
     @Test fun numbersVaultScansTheQuranAndFindsByValue() {
         openHomeScreen("numbersVault")
-        rule.waitUntil(20_000) { rule.onAllNodesWithTag("numbers_status").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("numbers_status").fetchSemanticsNodes().isNotEmpty() }
         val hits = zadcore.NumberIndex.scan(Data.quran)
         assertTrue("the shipped quran must carry number words", hits.isNotEmpty())
         rule.onNodeWithTag("numbers_field").performTextInput("7")
         val seven = zadcore.NumberIndex.byValue(hits, 7).size
         assertTrue("the value 7 must occur in the shipped quran", seven > 0)
-        rule.waitUntil(10_000) {
+        rule.waitUntil(UiWait.CAP_MS) {
             rule.onAllNodesWithText(ar(seven), substring = true).fetchSemanticsNodes().isNotEmpty()
         }
         rule.onNodeWithTag("numbers_status").assertTextContains(ar(seven), substring = true)

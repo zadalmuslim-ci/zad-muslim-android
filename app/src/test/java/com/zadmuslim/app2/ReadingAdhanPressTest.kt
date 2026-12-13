@@ -180,7 +180,7 @@ class ReadingAdhanPressTest {
                     if (!exists(tag)) { missing += tag; continue }
                     tagged++
                     val ok = click(tag) && runCatching {
-                        rule.waitUntil(3_000L) { AdhanSettingsState(app).s.voiceOf(pr.id) == v }
+                        rule.waitUntil(UiWait.CAP_MS) { AdhanSettingsState(app).s.voiceOf(pr.id) == v }
                     }.isSuccess
                     if (ok) pressed++ else dead += tag + " (الصوت فضل " + AdhanSettingsState(app).s.voiceOf(pr.id) + ")"
                 }

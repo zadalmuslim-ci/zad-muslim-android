@@ -51,7 +51,7 @@ class TagPressTest {
     @Test fun everyCuratedRowOpensAndComesBack() {
         rule.waitUntil(180_000) { Data.ready.value || Data.loadFailed.value }
         CorpusImport.skipped = true
-        try { rule.waitUntil(20_000) { Packs.ready } } catch (e: Throwable) { }
+        try { rule.waitUntil(UiWait.CAP_MS) { Packs.ready } } catch (e: Throwable) { }
 
         val done = ArrayList<String>()
         val failed = ArrayList<String>()

@@ -64,7 +64,7 @@ class ImportScreenTest {
         awaitData(); awaitPacks()
         /* Node existence is read straight from the semantics tree. Espresso's idle wait is unusable here: the same
            screen passes its sibling test, and the failure was AppNotIdle (an idling artifact), not a missing node. */
-        compose.waitUntil(20000) {
+        compose.waitUntil(UiWait.CAP_MS) {
             compose.onAllNodesWithText(CorpusImport.name, substring = true).fetchSemanticsNodes().isNotEmpty()
         }
         val named = compose.onAllNodesWithText(CorpusImport.name, substring = true).fetchSemanticsNodes().size

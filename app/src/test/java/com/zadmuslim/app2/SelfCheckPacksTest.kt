@@ -26,7 +26,7 @@ class SelfCheckPacksTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
 
     @Test fun packsAreCheckedInPlaceAndNeverCopiedToTheDevice() {
-        rule.waitUntil(15000) { Data.ready.value || Data.loadFailed.value }
+        rule.waitUntil(UiWait.CAP_MS) { Data.ready.value || Data.loadFailed.value }
         val ctx = rule.activity.applicationContext
         val shipped = Integrity.FILES.filterKeys { it !in Integrity.EXPECTED_MISSING }
         val packs = shipped.keys.filter { it.endsWith(".pack") }

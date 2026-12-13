@@ -62,7 +62,7 @@ class NavDiagTest {
 
     @Test fun printHomeTree() {
         awaitData()
-        compose.waitUntil(20000) { compose.onAllNodesWithTag("home_quran").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(UiWait.CAP_MS) { compose.onAllNodesWithTag("home_quran").fetchSemanticsNodes().isNotEmpty() }
         val scrollables = compose.onAllNodes(hasScrollAction()).fetchSemanticsNodes()
         println("NAV_DIAG scrollables=" + scrollables.size + " tags=" + scrollables.map { it.config.toString().take(80) })
         println("NAV_DIAG home_quran_nodes=" + nodes("home_quran"))
