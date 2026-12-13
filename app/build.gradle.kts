@@ -329,8 +329,9 @@ if (!embedCorpus && corpusEnv != null) {
     tasks.named("stageCorpus") { dependsOn(verifyCorpusSha) }
 }
 if (embedCorpus) {
-    tasks.matching { it.name in listOf("packageShip", "assembleShip", "mergeShipAssets", "packageCiTest", "assembleCiTest", "mergeCiTestAssets") }.configureEach { dependsOn(verifyCorpusSha) }
-    tasks.matching { it.name in listOf("packageShip", "assembleShip", "mergeShipAssets", "packageCiTest", "assembleCiTest", "mergeCiTestAssets") }.configureEach { dependsOn(stageCorpus) }
+    val corpusConsumers = listOf("packageShip", "assembleShip", "mergeShipAssets", "packageCiTest", "assembleCiTest", "mergeCiTestAssets", "mergeDebugAssets", "processDebugUnitTestJavaRes", "testDebugUnitTest")
+    tasks.matching { it.name in corpusConsumers }.configureEach { dependsOn(verifyCorpusSha) }
+    tasks.matching { it.name in corpusConsumers }.configureEach { dependsOn(stageCorpus) }
 }
 // Lint reads the merged ship assets, so it must wait for the corpus to be staged: Gradle 8 fails the build on the
 // implicit dependency otherwise, and a lint run against a stale asset dir would be a false green.
@@ -638,6 +639,10 @@ if (embedCorpus) {
     // CorpusImport.kt:58 هو `Packs.corpusReady`، وهو مش علامة build). الـciTest بياخده كمان عشان
     // الصورة تبقى للرئيسية الحقيقية.
     android.sourceSets.getByName("ciTest").assets.srcDir(layout.buildDirectory.dir("generated/corpusAssets"))
+    // 2026-12-13 (تجربة main): تستات الوحدة بتشتغل على variant الـdebug، والكوربس مش في `main/assets`
+    // (بيتولّد في build dir). فتجربة «هل بوابة المحتوى هي السبب المشترك في ٣٣٥ فشل؟» محتاجة الكوربس
+    // في `debug` كمان، وإلا التجربة بتقيس نفس الحالة القديمة.
+    android.sourceSets.getByName("debug").assets.srcDir(layout.buildDirectory.dir("generated/corpusAssets"))
     // 2026-12-13: الرسالة القديمة كانت بتقول «الكوربس جوّه APK» بمجرد وجود الخاصية، ولو الـvariant
     // مش من الاتنين دول يبقى كلامها مش صحيح. بقت تقول: أنهي variant، والملف المصدر وحجمه الحقيقي.
     val stagedBytes = if (corpusSource.exists()) corpusSource.length() else -1L
