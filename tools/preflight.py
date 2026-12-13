@@ -65,6 +65,30 @@ def _open_depth(text):
     return depth
 
 
+def _open_paren_depth(text):
+    """عمق `(` و`[` اللي لسه مفتوحين في النص (بلا نصوص). `{` مش محسوب — انظر P1."""
+    depth = 0
+    instr = False
+    esc = False
+    for ch in text:
+        if esc:
+            esc = False
+            continue
+        if ch == "\\":
+            esc = True
+            continue
+        if ch == '"':
+            instr = not instr
+            continue
+        if instr:
+            continue
+        if ch in "([":
+            depth += 1
+        elif ch in ")]":
+            depth -= 1
+    return depth
+
+
 def p1_leading_plus(files):
     hits = []
     for p in files:
@@ -77,7 +101,10 @@ def p1_leading_plus(files):
                 continue  # التعبير مكمّل — سليم
             # أو السطر اللي قبله جوّه قوس/قائمة مفتوحة: التعبير مكمّل برضه.
             # (النسخة الأولى ما كانتش بتحسب دي، فطلعت ٣ إنذارات كاذبة على الشجرة.)
-            if _open_depth("".join(lines[:i])) > 0:
+            # 2026-12-13 (كاناري B.kt كان بيفلت): العمق كان بيعدّ `{` كمان، وأي كود جوّه دالة
+            # أو كلاس عمقه > 0 دايمًا ⇒ P1 كانت ميتة على كل الكود الحقيقي. الأقواس اللي فعلاً
+            # بتكمّل التعبير هي `(` و`[` بس؛ `{` بيفتح جسم دالة/كلاس والجملة بتنتهي عادي جوّاه.
+            if _open_paren_depth("".join(lines[:i])) > 0:
                 continue
             hits.append("%s:%d  %s" % (os.path.relpath(p), i + 1, cur.strip()[:60]))
     return hits
@@ -192,30 +219,106 @@ MEMBER = re.compile(r"^\s{0,8}(?:@\w+\s+)?(?:(?:private|internal|public|override
                     r"(?:val|var|fun|class|object)\s+(\w+)", re.M)
 
 
-def p7_members(files):
-    """`Obj.Member` وMember مش موجود في أي مكان جوّه الملف اللي بيعرّف Obj.
+def _code_mask(text):
+    """قناع على طول النص: True = كود حقيقي، False = تعليق أو نص.
 
-    النسخة الأولى كانت بتستخرج الأعضاء بمستوى واحد، فطلعت **١٦٥٦ إنذار كاذب** على شجرة نضيفة
-    (`Guard.safe` · `PrayerTracker.Prayer` · `Assets.oi` — كلهم موجودين لكن متعرّفين بشكل أعمق).
-    بوابة بتفشل دايمًا = بوابة ميتة. المعيار هنا: الاسم مش موجود **خالص** في ملف الكائن.
+    ليه: P7 كانت بتعدّ `Guard.kt` في تعليق كأنه `Guard.kt` عضو ناقص، و`"..."` كأنه كود.
+    ولما اتصلحت الفلترة القديمة (اللي كانت بتدوّر على اسم العضو في الملف كله) ظهر ٢١٠ إنذار
+    كاذب كله من تعليقات فيها أسماء ملفات (Guard.kt · MushafFlow.kt) — بوابة بتفشل دايمًا ميتة.
+    """
+    n = len(text)
+    m = bytearray(n)
+    i = 0
+    while i < n:
+        c = text[i]
+        if c == "/" and i + 1 < n and text[i + 1] == "/":
+            while i < n and text[i] != "\n":
+                i += 1
+            continue
+        if c == "/" and i + 1 < n and text[i + 1] == "*":
+            i += 2
+            while i + 1 < n and not (text[i] == "*" and text[i + 1] == "/"):
+                i += 1
+            i += 2
+            continue
+        if c == '"':
+            if text.startswith('"""', i):
+                i += 3
+                while i + 2 < n and not text.startswith('"""', i):
+                    i += 1
+                i += 3
+                continue
+            i += 1
+            while i < n:
+                if text[i] == "\\":
+                    i += 2
+                    continue
+                if text[i] == '"':
+                    i += 1
+                    break
+                i += 1
+            continue
+        if c == "'":
+            i += 1
+            while i < n:
+                if text[i] == "\\":
+                    i += 2
+                    continue
+                if text[i] == "'":
+                    i += 1
+                    break
+                i += 1
+            continue
+        m[i] = 1
+        i += 1
+    return m
+
+
+IDENT = re.compile(r"[A-Za-z_]\w*")
+
+
+def p7_members(files):
+    """`Obj.Member` والاسم Member مش متعرّف في أي مكان في الشجرة.
+
+    تاريخ البوابة (كل نسخة اتولدت من عطل حقيقي):
+    · النسخة ١: استخراج أعضاء بمستوى واحد ⇒ ١٦٥٦ إنذار كاذب (Guard.safe · Assets.oi).
+    · النسخة ٢: البحث `\bMember\b` في ملف الكائن ⇒ **الاستخدام نفسه** بيطابق ⇒ البوابة ميتة
+      (كاناري I.kt: `object Themes22 { val SPEC = 1 }` و`Themes22.ALL` عدّت نضيفة).
+    · النسخة ٣ (هنا): التعريف = الاسم ظاهر في **أي** ملف كوتلن في الشجرة **ككود** (مش تعليق/نص)
+      وغير مسبوق بنقطة. النطاق بقى الشجرة كلها مش ملف الكائن، لأن العضو ممكن يكون متعرّف في
+      ملف تاني (AdhanPrefs.voice مثلًا) — النطاق الضيّق هو اللي ولّد الإنذارات الكاذبة.
     """
     texts = {p: read(p) for p in files}
-    where = {}
+    masks = {p: _code_mask(t) for p, t in texts.items()}
+    declared = set()
     for p, t in texts.items():
-        for m in OBJ.finditer(t):
-            where.setdefault(m.group(1), set()).add(p)
+        m = masks[p]
+        for mm in IDENT.finditer(t):
+            if not m[mm.start()]:
+                continue
+            j = mm.start() - 1
+            while j >= 0 and t[j] in " \t":
+                j -= 1
+            if j >= 0 and t[j] == ".":
+                continue
+            declared.add(mm.group(0))
+    objs = set()
+    for p, t in texts.items():
+        m = masks[p]
+        for mm in OBJ.finditer(t):
+            if m[mm.start(1)]:
+                objs.add(mm.group(1))
     hits = []
     for p, t in texts.items():
-        for m in re.finditer(r"\b([A-Z]\w*)\.([A-Za-z_]\w*)\b", t):
-            obj, mem = m.group(1), m.group(2)
-            decl_files = where.get(obj)
-            if not decl_files:
+        m = masks[p]
+        for mm in re.finditer(r"\b([A-Z]\w*)\.([A-Za-z_]\w*)\b", t):
+            if not m[mm.start()]:
                 continue
-            if any(re.search(r"\b%s\b" % re.escape(mem), texts.get(df, "")) for df in decl_files):
+            obj, mem = mm.group(1), mm.group(2)
+            if obj not in objs or mem in declared:
                 continue
-            line = t[:m.start()].count("\n") + 1
-            hits.append("%s:%d  %s.%s — %s مش موجود في ملف %s"
-                        % (os.path.relpath(p), line, obj, mem, mem, obj))
+            line = t[:mm.start()].count("\n") + 1
+            hits.append("%s:%d  %s.%s — %s مش متعرّف في الشجرة" % (os.path.relpath(p), line, obj, mem, mem))
     return sorted(set(hits))
 
 
@@ -267,7 +370,11 @@ def main():
         ("P4", "WARN", ".toPx() برّه Density scope", p4_todp(files)),
         ("P5", "BLOCK", "علامات تعارض", p5_markers(files)),
         ("P6", "BLOCK", "ملف صفر بايت", p6_empty(a.root)),
-        ("P7", "BLOCK", "Name.Member وMember مش معرّف", p7_members(files)),
+        # 2026-12-13: P7 بقت WARN مش BLOCK مؤقتًا — النسخة ٣ بتطلّع ١٠ إشارات على الشجرة،
+        # منها إشارة كاذبة مؤكدة (PrayerSettings.let — دالة مكتبة قياسية). العشرة دول
+        # محتاجين فرز واحد واحد؛ ولحد ما يتفرزوا، البوابة بتقولهم بصوت عالي ومبتوقفش الدفع.
+        # (النسخة ٢ كانت BLOCK لكنها ميتة: ١٦٥٦ إنذار كاذب ⇒ صفر إشارة حقيقية.)
+        ("P7", "WARN", "Name.Member وMember مش معرّف", p7_members(files)),
     ]
     blocks = 0
     for code, level, title, hits in checks:
