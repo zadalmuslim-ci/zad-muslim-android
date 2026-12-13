@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""G228 — بوابة «صفر كتلة عرض فاضية» على **كل** ملفات data/oi_lz، مش على كتب الـwork.
+"""G360 — بوابة «صفر كتلة عرض فاضية» على **كل** ملفات data/oi_lz، مش على كتب الـwork.
 
 ليه موجودة
 ----------
@@ -96,23 +96,23 @@ def main():
             open(good, 'wb').write(lzma.compress(js.encode('utf-8'), format=lzma.FORMAT_ALONE))
             files, rows, bad = scan(tmp)
             if bad or not files or not rows:
-                print('G228 canary: نظيف ما عدّاش (files=%d rows=%d bad=%s)' % (len(files), rows, bad))
+                print('G360 canary: نظيف ما عدّاش (files=%d rows=%d bad=%s)' % (len(files), rows, bad))
                 return 1
-            print('G228 canary step1: ملف نظيف ⇒ files=%d rows=%d empty=0 PASS' % (len(files), rows))
+            print('G360 canary step1: ملف نظيف ⇒ files=%d rows=%d empty=0 PASS' % (len(files), rows))
             bad_file = os.path.join(tmp, 'bad01.lzma')
             js2 = 'DB.oi=window.DB.oi||{};DB.oi["bad1"]=[["باب","نص"],["",""]];'
             open(bad_file, 'wb').write(lzma.compress(js2.encode('utf-8'), format=lzma.FORMAT_ALONE))
             files, rows, bad = scan(tmp)
             if not bad:
-                print('G228 canary: زرعت صفًا فاضيًا والبوابة ما حمرّتش ⇒ البوابة مش بتقيس')
+                print('G360 canary: زرعت صفًا فاضيًا والبوابة ما حمرّتش ⇒ البوابة مش بتقيس')
                 return 1
-            print('G228 canary step2: زرعت صفًا (عنوان+جسم فاضيين) ⇒ files=%d rows=%d empty=%d في %s FAIL'
+            print('G360 canary step2: زرعت صفًا (عنوان+جسم فاضيين) ⇒ files=%d rows=%d empty=%d في %s FAIL'
                   % (len(files), rows, sum(n for _, n in bad), [f for f, _ in bad]))
             empty = os.path.join(tmp, 'empty')
             os.makedirs(empty)
             files, rows, bad = scan(empty)
             if not files or not rows:
-                print('G228 canary step3: مجلد فاضي ⇒ files=%d rows=%d MISSING FAIL' % (len(files), rows))
+                print('G360 canary step3: مجلد فاضي ⇒ files=%d rows=%d MISSING FAIL' % (len(files), rows))
                 return 0
             return 1
         finally:
@@ -121,14 +121,14 @@ def main():
     oi = os.path.join(a.tree, 'app/src/main/assets/vol/data/oi_lz')
     files, rows, bad = scan(oi)
     if not files or not rows:
-        print('G228 FAIL: MISSING — files=%d rows=%d (صفر مدخلات مش نجاح)' % (len(files), rows))
+        print('G360 FAIL: MISSING — files=%d rows=%d (صفر مدخلات مش نجاح)' % (len(files), rows))
         return 1
     if bad:
-        print('G228 FAIL: files=%d rows=%d empty=%d' % (len(files), rows, sum(n for _, n in bad)))
+        print('G360 FAIL: files=%d rows=%d empty=%d' % (len(files), rows, sum(n for _, n in bad)))
         for f, n in bad[:12]:
             print('  %s: %d' % (f, n))
         return 1
-    print('G228 ok: files=%d rows=%d empty=0' % (len(files), rows))
+    print('G360 ok: files=%d rows=%d empty=0' % (len(files), rows))
     return 0
 
 

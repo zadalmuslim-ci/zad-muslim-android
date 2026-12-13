@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""G229 — بوابة «صف واحد لكل كتاب» في الكتالوج.
+"""G361 — بوابة «صف واحد لكل كتاب» في الكتالوج.
 
 ليه موجودة
 ----------
@@ -99,35 +99,35 @@ def main():
                      {'key': 'a2', 'name': 'كتاب ثانٍ', 'lic': 'الملف: X2-ara1؛ نص'}]
             p, _doc = find_dups(books)
             if p:
-                print('G229 canary: نظيف ما عدّاش: %s' % p)
+                print('G361 canary: نظيف ما عدّاش: %s' % p)
                 return 1
-            print('G229 canary step1: كتالوج نظيف (٢ كتاب) ⇒ 0 مشاكل PASS')
+            print('G361 canary step1: كتالوج نظيف (٢ كتاب) ⇒ 0 مشاكل PASS')
             books2 = books + [{'key': 'a3', 'name': 'كتاب الأُصول', 'lic': 'الملف: X1-ara1؛ نص'}]
             p, _doc = find_dups(books2)
             if not p:
-                print('G229 canary: زرعت صفًا مكررًا والبوابة ما حمرّتش')
+                print('G361 canary: زرعت صفًا مكررًا والبوابة ما حمرّتش')
                 return 1
-            print('G229 canary step2: زرعت صفًا مكررًا (نفس الاسم ونفس الملف) ⇒ %d مشكلة FAIL: %s'
+            print('G361 canary step2: زرعت صفًا مكررًا (نفس الاسم ونفس الملف) ⇒ %d مشكلة FAIL: %s'
                   % (len(p), p[0]))
             if guard([]) != 'MISSING':
-                print('G229 canary step3: قايمة فاضية ما حمرّتش')
+                print('G361 canary step3: قايمة فاضية ما حمرّتش')
                 return 1
-            print('G229 canary step3: كتالوج فاضي ⇒ MISSING FAIL')
+            print('G361 canary step3: كتالوج فاضي ⇒ MISSING FAIL')
             return 0
         finally:
             import shutil
             shutil.rmtree(tmp, ignore_errors=True)
     books = load(cat)
     if guard(books):
-        print('G229 FAIL: MISSING — 0 كتاب في الكتالوج')
+        print('G361 FAIL: MISSING — 0 كتاب في الكتالوج')
         return 1
     problems, documented = find_dups(books)
     if problems:
-        print('G229 FAIL: books=%d duplicates=%d' % (len(books), len(problems)))
+        print('G361 FAIL: books=%d duplicates=%d' % (len(books), len(problems)))
         for p in problems[:12]:
             print('  ' + p)
         return 1
-    print('G229 ok: books=%d duplicates=0 (documented alternates: %d)' % (len(books), documented))
+    print('G361 ok: books=%d duplicates=0 (documented alternates: %d)' % (len(books), documented))
     return 0
 
 

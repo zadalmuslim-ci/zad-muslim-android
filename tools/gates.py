@@ -1993,6 +1993,7 @@ def _plant_text(root, text):
 # 2026-12-12 (قرار المالك): بوابات مقيسة على الشجرة الحقيقية بس — إثبات إنها بتمسك عطل مش
 # موجود، والسبب مكتوب هنا وبيتطبع بالاسم في كل رن. مش N/A صامت ومش PASS.
 _REQUIRES_REAL_DATA = {
+    "G362": "needs a work dir with src/<key>.txt (fetch from OpenITI RELEASE) - proof: tools/gate_source_parity.py --canary",
     # 2026-12-12: G166 بقت بتتنفّذ فعلًا (كانت مسجّلة بعد نقطة الدخول) ⇒ أول قياس ليها على الشجرة
     # المصنوعة طلع FAIL «settings.gradle مش مقروء — النطاق مجهول». والمصنوعة مالهاش settings.gradle
     # ولا مصادر تنبيه، فالبوابة مالهاش حاجة تقيسها هناك. دليلها في سيلف تيست الموديول نفسه (٨ أعطال مزروعة).
@@ -10440,3 +10441,32 @@ if __name__ == "__main__":
         elif _a.startswith("--skip="):
             _skip = {x.strip() for x in _a.split("=", 1)[1].split(",") if x.strip()}
     sys.exit(run(_args[0], _skip))
+
+# 2026-12-13 (content agent · block G360-G379): three content gates, each calling its own module,
+# and each module carries its own --canary that plants the defect.
+def _content_gate(root, mod, timeout=240):
+    import os
+    import subprocess
+    import sys
+    p = os.path.join(root, 'tools', mod + '.py')
+    if not os.path.isfile(p):
+        return False
+    r = subprocess.run([sys.executable, p, root], capture_output=True, text=True, timeout=timeout)
+    return r.returncode == 0
+
+
+def G360(root):
+    return _content_gate(root, 'gate_package_empty')
+
+
+def G361(root):
+    return _content_gate(root, 'gate_dup_rows')
+
+
+def G362(root):
+    return _content_gate(root, 'gate_source_parity')
+
+
+GATES.append(("G360", "zero empty display blocks across data/oi_lz", G360))
+GATES.append(("G361", "one catalog row per book", G361))
+GATES.append(("G362", "shipped text matches its declared source", G362))

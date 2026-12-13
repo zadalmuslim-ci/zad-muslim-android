@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""G230 — بوابة «المشحون = مصدره المعلن» (حروف + تغطية نوافذ + تكافؤ نصي).
+"""G362 — بوابة «المشحون = مصدره المعلن» (حروف + تغطية نوافذ + تكافؤ نصي).
 
 ليه موجودة
 ----------
@@ -132,7 +132,7 @@ def check(work, tree):
 def report(keys, rows):
     bad = [r for r in rows if r[4] != 'ok']
     if not keys:
-        print('G230 FAIL: MISSING — صفر كتاب عنده مصدر في src/ (صفر مدخلات مش نجاح)')
+        print('G362 FAIL: MISSING — صفر كتاب عنده مصدر في src/ (صفر مدخلات مش نجاح)')
         return 1
     for k, sl, sh, dc, st in rows:
         if dc is None:
@@ -141,9 +141,9 @@ def report(keys, rows):
             print('  %-12s source=%-9d shipped=%-9d delta=%+6.2f%% window_cov=%5.1f%% %s'
                   % (k, sl, sh, 100.0 * dc[0], 100.0 * dc[1], st))
     if bad:
-        print('G230 FAIL: books=%d bad=%d' % (len(keys), len(bad)))
+        print('G362 FAIL: books=%d bad=%d' % (len(keys), len(bad)))
         return 1
-    print('G230 ok: books=%d delta<=%.0f%% window_cov>=%.0f%%' % (len(keys), LETTER_TOL * 100, WINDOW_TOL * 100))
+    print('G362 ok: books=%d delta<=%.0f%% window_cov>=%.0f%%' % (len(keys), LETTER_TOL * 100, WINDOW_TOL * 100))
     return 0
 
 
@@ -156,7 +156,7 @@ def canary(tree):
         old = subprocess.run(['git', '-C', tree, 'show', '2a38d606:app/src/main/assets/vol/data/oi_lz/ola01.lzma'],
                              capture_output=True)
         if old.returncode != 0:
-            print('G230 canary: مش قادر أجيب ola القديم من git')
+            print('G362 canary: مش قادر أجيب ola القديم من git')
             return 1
         open(os.path.join(oi, 'ola01.lzma'), 'wb').write(old.stdout)
         work = os.path.join(tmp, 'w')
@@ -164,12 +164,12 @@ def canary(tree):
         shutil.copyfile('/tmp/w_fix2/src/ola.txt', os.path.join(work, 'src', 'ola.txt'))
         keys, rows = check(work, tmp)
         rc = report(keys, rows)
-        print('G230 canary step1: الملف القديم (2a38d606) ⇒ rc=%d (المطلوب 1 = حمرّت)' % rc)
+        print('G362 canary step1: الملف القديم (2a38d606) ⇒ rc=%d (المطلوب 1 = حمرّت)' % rc)
         if rc != 1:
             return 1
         keys, rows = check(work, tree)
         rc2 = report(keys, rows)
-        print('G230 canary step2: الملف الحالي ⇒ rc=%d (المطلوب 0 = عدّى)' % rc2)
+        print('G362 canary step2: الملف الحالي ⇒ rc=%d (المطلوب 0 = عدّى)' % rc2)
         return 0 if rc2 == 0 else 1
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
