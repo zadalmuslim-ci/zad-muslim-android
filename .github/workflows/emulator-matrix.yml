@@ -390,3 +390,41 @@ jobs:
             last-screen.png
             build.log
           if-no-files-found: ignore
+
+      # 2026-12-13 (عيب مقيس في الرن 49048371087): `TESTS_RED failed=1 total=1` اتطبع في اللوج
+      # والجوب طلع **أخضر** — خطوة الـemulator ما بترجّعش كود الخروج للـjob. والنتيجة إن تطبيق
+      # بيسقط وهو بيفتح عدّى على إنه نجاح. البوابة بقت خطوة مستقلة بتقرا الملفات بنفسها:
+      # fatal_exception=YES · fail>0 · أي NOT_FOUND في nav.tsv · row.tsv غايب ⇒ الجوب يحمر.
+      - name: Assert the matrix is honest (green must mean the app ran)
+        if: always()
+        run: |
+          set -uo pipefail
+          python3 - <<'PY'
+          import os, sys
+          bad = []
+          if not (os.path.isfile("row.tsv") and os.path.getsize("row.tsv") > 0):
+              bad.append("row.tsv مش موجود — مفيش قياس، وده أحمر مش N/A")
+          else:
+              lines = [l for l in open("row.tsv", encoding="utf-8").read().splitlines() if l.strip()]
+              hdr = lines[0].split("\t")
+              for l in lines[1:]:
+                  f = l.split("\t")
+                  d = dict(zip(hdr, f))
+                  if d.get("fatal_exception", "") == "YES":
+                      bad.append("fatal_exception=YES · API %s %s" % (d.get("api"), d.get("arch")))
+                  try:
+                      if int(d.get("fail") or 0) > 0:
+                          bad.append("tests failed=%s · API %s %s · %s" % (d.get("fail"), d.get("api"), d.get("arch"), d.get("failed_names")))
+                  except ValueError:
+                      bad.append("fail عمود مش رقم · API %s" % d.get("api"))
+          if os.path.isfile("nav.tsv"):
+              miss = [l for l in open("nav.tsv", encoding="utf-8").read().splitlines() if "NOT_FOUND" in l]
+              if miss:
+                  bad.append("شاشات NOT_FOUND (%d): %s" % (len(miss), " · ".join(m.split("\t")[0] for m in miss)))
+          if bad:
+              for b in bad:
+                  print("::error::" + b)
+              print("MATRIX_RED " + " | ".join(bad))
+              sys.exit(1)
+          print("MATRIX_GREEN — التطبيق فتح، الشاشات اتلاقت، وصفر سقوط")
+          PY

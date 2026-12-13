@@ -96,6 +96,14 @@ object PerfJank {
             stats?.isTrackingEnabled = true
             return
         }
+        // 2026-12-13 (سقوط مقيس في مصفوفة الـEmulator): `JankStats.createAndTrack` بيرمي
+        // IllegalStateException لو النافذة لسه بلا DecorView، و`onCreate` بيسبق تركيب الديكور.
+        // الدليل بالحرف: window.peekDecorView() is null: JankStats can only be created with a Window
+        // that has a non-null DecorView. التأجيل بدل الرمي — والنداء من أي مكان يبقى آمن.
+        if (w.peekDecorView() == null) {
+            w.decorView.post { attach(activity) }
+            return
+        }
         stats?.isTrackingEnabled = false
         trackedWindow = w
         stats = JankStats.createAndTrack(w) { frame -> onFrame(frame) }
