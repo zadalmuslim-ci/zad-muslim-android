@@ -8960,6 +8960,17 @@ CANARY["G190"] = ("__files__", [
      'val zzCanaryOut = when ("zzcanary_calc") {\n    "zzcanary_calc" -> CalcSimple.budget(1, 2)\n    else -> null\n}\n'),
 ])
 
+# ================= G191: محتوى المانيفست مطابق بايت ببايت للي المصدر بيرجّعه =================
+# 2026-12-13 (هجوم ٥٠ دورة على الـAPK المشحون): ١٥٩٣/١٥٩٥ — `data/had_arbaeen.js` بيتقرا من
+# `vol/data/had_arbaeen.js` (٤٣٦٥٤ بايت) والمانيفست مثبّت ٤٣٦٦٠، و`data/oi_search.idx.gz` مثبّت ومش موجود.
+# مفيش بوابة كانت بتقارن البايتات اللي المصدر بيرجّعها بالبصمة المعلنة: التثبيت ≠ المطابقة.
+import gate_content_hash_parity as _g191
+GATES.append(("G191", _g191.NAME, _g191.gate))
+CANARY["G191"] = ("__files__", [
+    ("app/src/main/assets/basmala.txt", "بسم الله\n"),
+    ("app/src/main/assets/content_manifest.txt", "0" * 64 + " data/basmala.txt\n"),
+])
+
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):
