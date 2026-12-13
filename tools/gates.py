@@ -10073,6 +10073,12 @@ def _g342(root):
 
 
 GATES.append(("G342", "تدقيق المقامات: كل بوابة تعدّ الكون المشحون أو تعلن مقامها بسبب مكتوب", _g342))
+# كاناري G342: شجرة فيها أصل + بوابة بتلمس الأصول بلا # DENOM ⇒ لازم تحمرّ باسمها.
+CANARY["G342"] = ("__files__", [
+    ("app/src/main/assets/x.js", "x\n"),
+    ("tools/gates.py",
+     'GATES.append(("G1", "x", _g1))\ndef _g1(root):\n    return "app/src/main/assets"\n'),
+])
 # كاناري G340: فرع null بيفتح من غير فصل الغياب عن الرفض ⇒ لازم تحمرّ بالاسم.
 CANARY["G340"] = ("__files__", [
     ("app/src/main/java/com/zadmuslim/app2/ZzCanaryFailOpen.kt",
