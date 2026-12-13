@@ -169,3 +169,4 @@ G303	agent-01M9PZ2MN9J660D48B6P9MTMV6	أصول بلا مفتاح كتالوج �
 G366	pre-2026-12-13	بوابة تطابق الترميز في الكتل — رقم في نطاق ما قبل السجل؛ اللي ربطها هو task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F) 2026-12-14	2026-12-14
 
 G329	agent-01M9PDZC69JBD7CKQXXR04Z6CZ	نص القرآن المشحون = مصدر مجمع الملك فهد بالبايت (6236 آية · 114 سورة · U+00A0 = 199) — tools/gate_quran_source.py · الرقم في بلوك 320-339 فالمالك هو صاحب البلوك	2026-12-14
+G392	agent-01M9Q28Q06JDKDK65951H0ZMVX	بصمات القرآن مولّدة ومتزامنة: QURAN_PINS.tsv = الشجرة — tools/gen_quran_pins.py --check	2026-12-14	

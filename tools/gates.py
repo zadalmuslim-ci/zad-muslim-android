@@ -11339,3 +11339,21 @@ if __name__ == "__main__":
         elif _a.startswith("--skip="):
             _skip = {x.strip() for x in _a.split("=", 1)[1].split(",") if x.strip()}
     sys.exit(run(_args[0], _skip))
+
+# ===== G392: بصمات القرآن مولّدة ومتزامنة (2026-12-14) =====
+def G392(root):
+    """`tools/QURAN_PINS.tsv` ملف مكتوب بالإيد جنب أصل مشحون — وده اللي خلّاه يتأخر عن `quran.js`
+    ويقلب `gate_quran_untouched` أحمر على الشجرة الصح. البوابة بتشترط إن السجل = الشجرة،
+    والمولّد `tools/gen_quran_pins.py` هو اللي بيكتبه (ومش بيكتب أي أصل).
+    """
+    import subprocess as _sp
+    r = _sp.run([sys.executable, os.path.join(root, 'tools', 'gen_quran_pins.py'), '--tree', root, '--check'],
+                capture_output=True, text=True)
+    msg = ((r.stdout or '') + (r.stderr or '')).strip().splitlines()
+    msg = msg[0][:200] if msg else ''
+    if r.returncode == 2:
+        return None, msg
+    return (r.returncode == 0), msg
+
+
+GATES.append(("G392", "بصمات القرآن مولّدة ومتزامنة مع الشجرة — tools/gen_quran_pins.py --check", G392))
