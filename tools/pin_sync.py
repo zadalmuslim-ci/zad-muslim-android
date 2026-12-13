@@ -24,10 +24,29 @@ ROOTS = ('app/src/main/assets', 'app/src/main', 'app/src/main/assets/vol')
 
 
 def resolve(root, rel):
+    """اسم البصمة = **اسم مدخل الـAPK**، والقرص ممكن يكون ملف تاني بنفس المحتوى.
+
+    2026-12-13: AGP بيفك `*.gz` وقت التعبئة، فالبصمة `oi_search.idx.gz` على القرص اسمها
+    `oi_search.idx.gz.gz` (المحتوى نفسه بالبايت: 10,164,314 بايت · sha 27b8147e…). القاعدة دي
+    مكتوبة في tools/apk_names.py ومطبَّقة في sync_pins.py؛ pin_sync.py كان لسه بيقول
+    «مفقود: oi_search.idx.gz» على بصمة سليمة. نفس الطبقة هنا: جرّب الاسم زي ما هو، وبعده
+    اسم الشجرة (`X.gz` ⇒ `X.gz.gz`)، وقبل الاتنين استعمل apk_names.tree_name لو موجودة.
+    """
+    names = [rel]
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import apk_names
+        t = apk_names.tree_name(rel)
+        if t and t != rel:
+            names.append(t)
+    except Exception:
+        if rel.endswith('.gz'):
+            names.append(rel + '.gz')
     for r in ROOTS:
-        p = os.path.join(root, r, rel)
-        if os.path.isfile(p):
-            return p
+        for n in names:
+            p = os.path.join(root, r, n)
+            if os.path.isfile(p):
+                return p
     return None
 
 
