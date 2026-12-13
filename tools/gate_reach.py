@@ -264,9 +264,8 @@ def _negative_control():
 
 
 def gate_reach(root):
-    import gate_common as _gc
-    if _gc.is_synthetic():
-        return None, "شجرة مصنوعة: تعريفات الشجرة المصنوعة مش كاملة — G125 مش مقاسة هنا"
+    # 2026-12-14 (أمر main): الإعفاء كان جوه البوابة. `scan` بيشتغل على أي شجرة فيها Kotlin،
+    # والتحكّمين (إيجابي/سلبي) بيبنيوا شجرتهم بنفسهم — فمفيش سبب إن الشجرة المصنوعة تتخطى القياس.
     _ctl, _ctl_why = _positive_control()
     if not _ctl:
         return False, ('عيب في البوابة نفسها: كلاس مزروع بيتنادى مؤهّل من ملف تاني (نفس الپاكدج، بلا import) '

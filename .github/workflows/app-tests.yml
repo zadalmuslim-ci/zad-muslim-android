@@ -578,6 +578,9 @@ jobs:
           SCREENS=$(awk -F, 'NR>1 {print $1}' "$CSV" | sort -u | wc -l)
           LINE="ZAD_BUTTONS_JVM rows=$ROWS screens=$SCREENS CHANGED=$CHANGED NO_RESPONSE=$NORESP"
           echo "$LINE"
+          # 2026-12-14 (طلب وكيل الزراير عبر main): السطر ده كان stdout بس، وحلقة الـ::notice:: فوق
+          # مش شاملة ZAD_BUTTONS_JVM — فحد كان لازم يطلب اللوج بتوكن. سطر أنوتيشن واحد يخلّيه مقروء.
+          echo "::notice::$LINE"
           echo "$LINE" >> "$GITHUB_STEP_SUMMARY"
       - name: Upload the sweep evidence
         if: always()
