@@ -27,6 +27,9 @@ object Packs {
     internal fun extractedManifestName(name: String): String = name.replace(".pack", ".manifest")
     const val CORPUS = "zad_corpus.pack"
 
+    /** مجلد المجلدات المشحونة جوّه الأصول — نفس المسار اللي `BookPack.assetBytesLoader` بيقرا منه. */
+    private const val ASSET_VOLUMES = "vol/data/oi_lz"
+
     /** الحزم اللي البناء بيشحنها، بالترتيب. **المصدر الوحيد لعددها** — كان مكتوب ٢ بالإيد في تلات مواضع،
      *  وأي حزمة جديدة كانت بتخلّي `mode` غلط وتخلّي تنظيف نسخ filesDir ما يشتغلش. */
     private val SHIPPED_PACKS = listOf("oi_new6.pack", "fatawa_plain.pack")
@@ -305,6 +308,31 @@ object Packs {
         if (!b.first.equals(sha, true)) return "hash does not match the stamp"
         if (!sha.equals(corpusPin, true)) return "hash does not match the build pin"
         return null
+    }
+
+    /**
+     * 2026-12-13 (أمر main): عدد مجلدات المحتوى اللي التطبيق شايفها من غير أي استيراد.
+     *
+     * الرقم من مصدرين، وبيتاخد الأكبر لأن كل واحد منهم دليل وجود:
+     *  · `Integrity.VOL_FILES` — إعلان البناء عن اللي اتشحن (مولّد، مش مكتوب بالإيد).
+     *  · سرد `assets/vol/data/oi_lz` فعليًا — دليل إن الملفات موجودة في النسخة اللي في الإيد.
+     * فشل السرد بيرجّع -1 («مش عارف»)، مش صفر («مفيش») — والاتنين بيتغطّوا بإعلان البناء.
+     */
+    @Volatile private var contentVolumes = -1
+
+    internal fun forgetContentVolumes() { contentVolumes = -1 }
+
+    fun contentVolumeCount(ctx: Context): Int {
+        val cached = contentVolumes
+        if (cached >= 0) return cached
+        val declared = Integrity.VOL_FILES.keys.count { it.endsWith(".lzma") && !it.endsWith("_idx.lzma") }
+        val listed = Guard.safe("corpus-assets", -1) {
+            (ctx.assets.list(ASSET_VOLUMES) ?: emptyArray<String>())
+                .count { it.endsWith(".lzma") && !it.endsWith("_idx.lzma") }
+        }
+        val n = maxOf(declared, listed)
+        if (n > 0) contentVolumes = n
+        return n
     }
 
     fun openCorpus(ctx: Context): Boolean {
