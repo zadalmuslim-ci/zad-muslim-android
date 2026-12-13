@@ -1245,6 +1245,49 @@ def G238(root):
     return ok, msg[:300]
 
 
+def G465(root):
+    """الواجهة تقول الحقيقة: صفر نتيجة قوية ⇒ NO_STRONG، والضعيف يتعلّم «قريب». (2026-12-13)
+
+    القياس على مصدر الشاشة نفسه (مش على أداة خارجية) عشان الكاناري يشتغل على الشجرة المصنوعة:
+    البوابة اللي بتستدعي ملف في tools/gate مش موجود في المصنوعة = «غير مقيسة» = مش بتتثبت أبدًا.
+    """
+    want = ("UnifiedSearchScreen.kt", "SearchHonesty.kt")
+    found = {os.path.basename(p): p for p in kt_files(root) if os.path.basename(p) in want}
+    problems = []
+    marks = 0
+    missing = [w for w in want if w not in found]
+    if missing:
+        # غياب الملف = مش قادرة تقيس (N/A مش PASS)، والشجرة المصنوعة مالهاش الشاشة.
+        return None, "مفيش " + " و".join(missing) + " في الشجرة — غير مقيس (N/A مش PASS)"
+    src = rd(found["UnifiedSearchScreen.kt"]) if "UnifiedSearchScreen.kt" in found else ""
+    lg = rd(found["SearchHonesty.kt"]) if "SearchHonesty.kt" in found else ""
+    if src:
+        if "SearchHonesty.NO_STRONG" in src:
+            marks += 1
+        else:
+            problems.append("صفر نتيجة قوية مش بيقول NO_STRONG")
+        if re.search(r'"مفيش نتيجة في\s', src):
+            problems.append("لسه فيه «مفيش نتيجة في N مصدر» لوحدها")
+        if "قريب · " in src:
+            marks += 1
+        else:
+            problems.append("النتيجة الضعيفة بلا علامة «قريب · »")
+        if "SearchHonesty.judge(" in src:
+            marks += 1
+        else:
+            problems.append("الشاشة مش بتحكم بـSearchHonesty.judge")
+    if lg:
+        if "const val NO_STRONG" in lg:
+            marks += 1
+        else:
+            problems.append("NO_STRONG مش معرّف في SearchHonesty.kt")
+        if "fun suggest(" in lg:
+            marks += 1
+        else:
+            problems.append("مفيش suggest — الاقتراح مش من الفهرس")
+    return (not problems), ("FILES=%d MARKS=%d" % (len(found), marks)) + (" · " + "; ".join(problems[:3]) if problems else "")
+
+
 def G232(root):
     """سجل تخصيص أرقام البوابات: رقم واحد = مالك واحد. (2026-12-13: G228 اتكتب مرتين عند وكيلين.)"""
     import importlib.util as _iu
@@ -1269,7 +1312,9 @@ GATES = [("G1","الصلاحيات",G1),("G2","المكوّنات المكشوف
          ("G235","باتش = اتطبق + صُرِّف مش apply --check",G235),
          ("G236","نص حالة التنبيه من رمز واحد (AE1)",G236),
          ("G237","تست بيفتح الرئيسية يتخطى بوابة الاستيراد (AE2)",G237),
-         ("G238","grep | head ممنوع كحكم في سكربتات الأدوات",G238)]
+         ("G238","grep | head ممنوع كحكم في سكربتات الأدوات",G238),
+         ("G465","الواجهة تقول الحقيقة: صفر نتيجة قوية ⇒ NO_STRONG · الضعيف «قريب»",G465)]
+
 
 
 # ---------------------------------------------------------------------------
@@ -1506,6 +1551,36 @@ CANARY = {
  # وبيتبني بنفس دالة البناء اللي الفحص الذاتي بتاعه بيستخدمها.
  "G50": ("__pack__", None),
 }
+
+
+# ── G465 (2026-12-13) ─────────────────────────────────────────────────────────
+# الكاناري بيزرع الملفين في الشجرة المصنوعة، والعطل في **علامة واحدة** بس — عشان الفشل
+# يبقى بسبب العلامة مش بسبب ملف غايب. تلات حالات: سليمة، علامة «قريب» اتشالت، «مفيش نتيجة في» رجعت.
+_G465_LOGIC = ("package com.zadmuslim.app2\n"
+               "object SearchHonesty {\n"
+               "    const val NO_STRONG = \"مفيش نتيجة قوية\"\n"
+               "    fun suggest(q: String, t: List<String>, n: Int = 3): List<String> = emptyList()\n"
+               "}\n")
+_G465_SCREEN_OK = ("package com.zadmuslim.app2\n"
+                   "fun s(q: String, h: Hit, r: Res, m: List<Int>, t: List<String>) {\n"
+                   "    val v = SearchHonesty.judge(q, m, t.size, t)\n"
+                   "    Text(SearchHonesty.NO_STRONG + \" (دوّرت في N مصدر)\")\n"
+                   "    Text((if (h.matched < r.terms.size) \"قريب · \" else \"\") + x)\n"
+                   "}\n")
+_G465_PATH = "app/src/main/java/com/zadmuslim/app2/"
+# حالتين لنفس البوابة (المفتاح = رقم البوابة، والحالات قايمة زي G9/G10).
+CANARY["G465"] = [
+    # (أ) علامة «قريب» اتشالت من الكارت ⇒ لازم تحمر
+    ("__files__", [
+        (_G465_PATH + "SearchHonesty.kt", _G465_LOGIC),
+        (_G465_PATH + "UnifiedSearchScreen.kt", _G465_SCREEN_OK.replace('\"قريب · \"', '\"\"')),
+    ]),
+    # (ب) «مفيش نتيجة في N مصدر» رجعت لوحدها ⇒ لازم تحمر
+    ("__files__", [
+        (_G465_PATH + "SearchHonesty.kt", _G465_LOGIC),
+        (_G465_PATH + "UnifiedSearchScreen.kt", _G465_SCREEN_OK + '\nfun z() { Text("مفيش نتيجة في 3 مصدر") }\n'),
+    ]),
+]
 
 def _plant_file(base, rel, text):
     """يكتب ملف على مسار نسبي حر (موديول تاني، ملف بره java/pkg).

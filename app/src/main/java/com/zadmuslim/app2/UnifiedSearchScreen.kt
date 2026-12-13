@@ -212,6 +212,25 @@ fun UnifiedSearchScreen() {
                 }
             }
             val r = corpusResult
+            // 2026-12-13 (٥٤٪ من الأسئلة بس بتلاقي إجابة قوية): لو مفيش ولا نتيجة طابقت كل الكلمات،
+            // الشاشة تقول كده، وتقترح ٣ كلمات من نص النتايج نفسها (فهرس، مش تخمين).
+            val honesty = if (r != null && q.trim().length >= 2) SearchHonesty.judge(
+                q, r.hits.map { it.matched }, r.terms.size, r.hits.map { it.snippet },
+            ) else null
+            val honestMsg = honesty?.message
+            if (honestMsg != null) {
+                val sug = honesty.suggestions
+                item(key = "cstrong") {
+                    Text(
+                        honestMsg + if (sug.isEmpty()) "" else " — جرّب: " + sug.joinToString(" · "),
+                        color = p.inkMuted,
+                        fontSize = spx(ScreenTokens.SEARCH_LABEL_SP),
+                        modifier = Modifier.fillMaxWidth()
+                            .padding(horizontal = dpx(ZadIdentity.space(6)), vertical = dpx(ZadIdentity.space(2)))
+                            .testTag("unified_no_strong"),
+                    )
+                }
+            }
             if (r != null) {
                 items(r.hits.size) { i ->
                     val h = r.hits[i]
@@ -227,7 +246,9 @@ fun UnifiedSearchScreen() {
                         appBusy -> "بدوّر…"
                         q.trim().length < 2 -> "اكتب حرفين على الأقل"
                         appFault != null -> "البحث مش شغال — تعذّر تنفيذ الاستعلام. جرّب تاني، ولو فضل كده افتح التطبيق من جديد."
-                        searched && total == 0 -> "مفيش نتيجة في ${ar("${ZadIndex.labels().size}")} مصدر"
+                        // 2026-12-13: «مفيش نتايج» لوحدها بتقفل الباب. الحقيقة + الخطوة اللي بعدها.
+                        searched && total == 0 -> SearchHonesty.NO_STRONG +
+                            " (دوّرت في ${ar("${ZadIndex.labels().size}")} مصدر)"
                         searched -> "${ar("$total")} نتيجة في ${ar("${results.size}")} مصدر" +
                             (if (Footnotes.dropped > 0) " · اتشال " + ar("${Footnotes.dropped}") + " نتيجة جوّه حواشي المحقق" else "")
                         else -> ""
@@ -363,6 +384,8 @@ private fun CorpusHitCard(
             .testTag("unified_corpus_hit_$i"),
     ) {
         Text(
+            // 2026-12-13: نتيجة طابقت بعض الكلمات مش إجابة — بتتسمّى «قريب» في الواجهة.
+            (if (h.matched < r.terms.size) "قريب · " else "") +
             "$book · الجزء ${ar("${h.volume}")} · الفقرة ${ar("${h.line + 1}")}" +
                 if (r.partial) " · ${ar("${h.matched}")} من ${ar("${r.terms.size}")} كلمة" else "",
             color = p.primary, fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.CAPTION)),
