@@ -35,7 +35,7 @@ object Snaps {
  * بيدوّر على نص لقطة أو مسار تحويل بس — يعني شاشة شغّالة ومخفيّة. الفلتر بقى بيعدّي أي معرّف
  * له جسم حقيقي في [genDefs] نفسه، مش لقطة ومش تحويل.
  */
-internal val GEN_REAL_BODY: Set<String> = setOf("hifzSrs")
+internal val GEN_REAL_BODY: Set<String> = setOf("hifzSrs", "b3Group")
 
 fun genDefs(skip: Set<String>): List<ScreenDef> =
     GEN_ENTRIES
@@ -44,7 +44,11 @@ fun genDefs(skip: Set<String>): List<ScreenDef> =
         .map { g -> ScreenDef(g.id, g.probe.takeIf { it.isNotBlank() && it != "undefined" } ?: "شاشة إضافية", { g.probe }) {
         // 2026-12-12: «مراجعة الحفظ» كانت بتفتح ContentScreen — لقطة قديمة — بدل الشاشة الشغّالة.
         // وبعد توحيد المخزن (٢٠٢٦-١٢-١٢) الكارت ده بيقرا نفس جدول «ورد المراجعة» ويكتب فيه.
-        if (g.id == "hifzSrs") {
+        // 2026-12-13 (main): «خطط الحفظ الجماعية» — جسم حقيقي محلي ([MyGroupScreen])، فالمعرّف
+        // بيظهر بقرار صريح بدل ما يفضل صف في السجل بلا شاشة.
+        if (g.id == "b3Group") {
+            MyGroupScreen()
+        } else if (g.id == "hifzSrs") {
             HifzDueToday(
                 dark = Theme22Material.active().mode == "dark",
                 fonts = rememberSkinCFonts(),
