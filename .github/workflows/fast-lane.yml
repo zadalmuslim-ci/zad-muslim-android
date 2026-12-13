@@ -39,7 +39,11 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # 2026-12-13: النسخة مثبتة بالاسم. من غيرها gradle بيروح على نسخة الرانر (9.x) اللي شالت
+      # Project.exec، وسكربت البناء (build.gradle.kts:57) بيرفض يترجم: Unresolved reference exec.
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7' 
 
       - name: Android SDK
         run: |

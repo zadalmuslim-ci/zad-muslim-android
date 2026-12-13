@@ -6,7 +6,7 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.aiprobe/run
 ed491baca47fb2f269e7149b6d25c6cbdf2589d59a740383712a96a3f3e3fc0e  ./.github/dependabot.yml
 0cc83cc3322440c88951b7ea9915461ee53f64331e0fb8e3e3a56bd9d8212013  ./.github/workflows/ai-models-probe.yml
 42670c625894f5b2f7a480fd216f7b98f9a99eef04c061b89ec88fab606485ff  ./.github/workflows/ai-probe.yml
-e266913aeb3d012dd7bcd6fb75330b1e4a20c4d22d69027b3ccc323060bdd77a  ./.github/workflows/app-tests.yml
+9680add6a551a2e06ef08446eeebd826302c1f76517b0dcd195df5828ec6e9c3  ./.github/workflows/app-tests.yml
 e006ded1d2656aa9f76b05fdcb6c55c04a5410c4c3e0c244e56ee42e2a18c6cf  ./.github/workflows/bench.yml
 17f85157637da27bf7be4cffeb5ff4a819c6213889417af96b4f2992cc675a62  ./.github/workflows/ci-apk.yml
 fbd531fb7e5f79d8c0f8bc7b3d953d7aab89470bc97eb3890f31f344e8a1566c  ./.github/workflows/ci.yml
@@ -17,6 +17,7 @@ e5ef5b736cf3d27b07964b6a0bb16c7696493d501ab90c73d7e847a461283946  ./.github/work
 0a6eda8592570b19dbdf0256c02a23e83d2048b55e2c5083f58bb00750a33267  ./.github/workflows/emulator-matrix.yml
 d84a20d4c07d97792b9221519a71ba31c6a7f979fd737e68f0efa64b9df63246  ./.github/workflows/emulator.yml
 f261eeb6fdaf576b92c6d361ad3e084d7e2b8a3923fc14488227ceb6fe2a5ce7  ./.github/workflows/fast-apk.yml
+13aaad54de657478c751f042bb69698e7cb0ea886c6b1745e5fbd8adcf5f92d5  ./.github/workflows/fast-lane.yml
 9ba815b082829e90ac32ed99031bd12b5e4b8307e35b3c585e660dcafa11ff21  ./.github/workflows/gate-selftest.yml
 e790d9a7ffea8b129ceef05ad01dab209c9c29d6d662881596273dd9651464c2  ./.github/workflows/gates.yml
 cd61cf53d7228f64e59a0b3e370638530b90b9d8c414bdb508b55a19fb5a130c  ./.github/workflows/measures.yml
@@ -46,6 +47,7 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.shard/run-2
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.shard/run-20261213T0619
 783cf8ec3dfd0c09ef934a824f722eaef6800bd21785da72ccc5a6342d4d3bab  ./.shard/run-20261213T0641
 d2d988f50ba86c85cbdce54af8c097adc69b9345bca97e7f107e1c7d52e09ba5  ./.shard/run-20261213T0646
+0706d7bb724264c82d4b4b904e70c16c66de0414f270d4318921fa1e3914e41b  ./.shard/run-20261213T1826
 b081bac99761b36dabd5c7fb9359f7409ce2ffb44ada59f40f9f89b9c8f4efaa  ./.shard/trigger.txt
 80181e59e74f06308f4ee9a0051a2f1336de4a0ff1332fe20d781c3fc9e8dbe1  ./.ship-import/request
 80181e59e74f06308f4ee9a0051a2f1336de4a0ff1332fe20d781c3fc9e8dbe1  ./.ship-smoke/request
@@ -1369,7 +1371,7 @@ f589b028e62c6f1aba7bd3747e99c8beba1b501edcd4f2a0e36f1af4cca153e9  ./app/src/main
 75d3ff6ba9fad1f385c5a6857ca0150e43653b6bebe449cd6cf42296fc5e1471  ./app/src/main/java/com/zadmuslim/app2/ArabicNumberFormat.kt
 297346a4555feaa7c7666c9ed1015aa68a8398f5c992dee884bc574df7c7d6ff  ./app/src/main/java/com/zadmuslim/app2/AskCatalog.kt
 b6cd88b4b6f4985f53b17fe0e10d6176d23ca8613b49be9b3a852f371e5bd390  ./app/src/main/java/com/zadmuslim/app2/AskComputed.kt
-6c5e2c36a721fc9ec1889bd7bb0db6d4d256a49210a04aab36c3d9507b0dd9ac  ./app/src/main/java/com/zadmuslim/app2/AssetIo.kt
+a7c0df01fdb83f07e2c5be2a82f3a8b8da46f8bf48bf3ed16d5fa68513d6d4d4  ./app/src/main/java/com/zadmuslim/app2/AssetIo.kt
 8a4df1fe236fc6916099d1cf2a894f70aab517bfe1dc6d36f36ae75c54aa769f  ./app/src/main/java/com/zadmuslim/app2/AssetPaths.kt
 845e941afbc8883d71e0cc8744b92264e8ca1895bfe9e879af656f7de693cfa9  ./app/src/main/java/com/zadmuslim/app2/AssetSource.kt
 6a1570597712ada3db449fb24d9a4a88d38371b23bc9dbbf83edb1b53ef9e698  ./app/src/main/java/com/zadmuslim/app2/AtomicIo.kt
@@ -1449,7 +1451,7 @@ b6557f5b79648bff30467613db50788bf1c8f8622b2e13d04d823d0b4a0ce1b5  ./app/src/main
 eb22c8d508fe84f898d22aa8b7e8b770b45679aa3611421e33c4a7905c650f39  ./app/src/main/java/com/zadmuslim/app2/GlassPage.kt
 259faaafbed30ac311ee372e5380d4d1b1b98f2c9cd949482539f0a5aa41078d  ./app/src/main/java/com/zadmuslim/app2/GlassSurface.kt
 cb0efd141d31cf229e3fde240e4b978fedd109b3b3741324cfbbbc75b91ad8e5  ./app/src/main/java/com/zadmuslim/app2/GlassV2.kt
-c0d55c7316a50e33b4334d63f03dfe482c2e50c2cd813a482e4805fef9c0efff  ./app/src/main/java/com/zadmuslim/app2/Guard.kt
+5b0e8bb217a24e6a76d09eec58ebfb5d68167a436fb97e9d1c96c58f59eb2ed6  ./app/src/main/java/com/zadmuslim/app2/Guard.kt
 7c80731bfe4ac3f3869e3a0dfb020d736c2aa5e0cf705580b2f6219547fde3d5  ./app/src/main/java/com/zadmuslim/app2/Guide.kt
 debb0a6c3e92bc3e0ede3d2852d1ba3d7d667ed2ab2e5f9bfbbeefc3088c9d7c  ./app/src/main/java/com/zadmuslim/app2/Hadith.kt
 38bdd5b37dc57c32cdacfd7ed6f2f218d91a5d3745d0c58072cf1b3120c8a35d  ./app/src/main/java/com/zadmuslim/app2/HadithBooksScreen.kt
@@ -2679,7 +2681,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
 6ac7fa403703444edb90663b2f78a2e0b37a96618ac2c2227a98abe05a16c5a9  ./docs/NEEDS_SOURCE.md
-a1b42b16cad85ec34993a1e04002d6f53fde0d5af04c4e7fbce833c07a36360d  ./docs/NUMBERS.md
+dca9f69972dfc1aea92481895ca270c39f50e9ba8f4131972319711ae05ccb70  ./docs/NUMBERS.md
 966b3b11e987fc2df36dfe5d3172f6b461d0c1ecc0d7a50dbbb117852445fadc  ./docs/ORPHAN_ROWS.tsv
 3e84b8ffa831bc823f9bafdc6e36b3d227048b1bd026cf96936204e61c009efe  ./docs/PROCEDURE_VERIFY.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
@@ -3473,7 +3475,7 @@ f6cba67772ac2d95ea3a69b45da10ffb0becb00447bf4c45421bef6b5e28b67a  ./tools/topic_
 42cd2d1309a7d70e9b528d3550bdc5c2fb7af40c65d42969951d0a25aab18d3c  ./tools/topics_build.py
 ac92ce6a0895765a85741b14a0d3daa4d84e204e1fd73e606d86af682a20df65  ./tools/topics_index.tsv
 0d8b4593f1abf32cc973046066e57d90f7215601c5b94373c657a11bab99ae58  ./tools/ui_audit.py
-2b9c0425db5b4aa4e0a775dc9c1b1dc26a74e163dac0d27df4447c4049ee5ec5  ./tools/ui_pins.json
+07c04cb759b171c660925907a93ec75d7339eadd2cc3eb3141ebe567c95606a8  ./tools/ui_pins.json
 f450b908f10b419f567cb63de2b1c1e65ae9a4ab668ecf530f5cde685de00d43  ./tools/ui_spell_allow.tsv
 b13416911db32fecd48cb19312eeb99fae4c2eb8600ca677037736351b780b45  ./tools/ui_spell_forbidden.tsv
 aca2a1b740e0ad9ad526ed707ca7c220c001a3929a92a31afc1d471d2a74e060  ./tools/unit_report.py
