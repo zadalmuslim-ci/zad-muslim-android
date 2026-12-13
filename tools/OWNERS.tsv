@@ -84,3 +84,8 @@ arabic_bench.py	content	مقياس العربية على مستوى الجذر �
 MEASUREMENTS.tsv	ci	سجل القياس الموثَّق — كل رقم بيتكتب هنا بمصدره
 MEASUREMENTS_GENERATED.tsv	ci	ناتج tools/measure.py — مولّد، مش بيتعدل بإيد
 .core-path/	ci	علامة تشغيل workflow core-path.yml (بيتفرّع على .core-path/**) — مش كود
+# 2026-12-14 (قرار main، G128): ٥ ملفات بلا مالك — ٢ كانوا على التكامل و٣ من دمج الكوربس.
+.pipeline_state/	ci	حالة خط الپاتشات — بتتولّد من الخط، زي .ship/ و.shard/
+spell_pairs.json	content	أزواج التهجئة — بيانات محتوى
+DEFECTS_CANONICAL.tsv	main	سجل العيوب الكانوني — بيمس كل المسارات
+VERIFIED_CLAIMS.tsv	main	سجل الادعاءات المتحققة — بيمس كل المسارات
