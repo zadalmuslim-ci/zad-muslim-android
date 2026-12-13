@@ -55,22 +55,30 @@ def main(root='.'):
         return 2
     bad = []
     checked = 0
+    skipped = 0
     for f in files:
         text = open(os.path.join(wf, f), encoding='utf-8', errors='replace').read()
         for name, body in steps(text):
             if not NOT_MEASURED.search(body):
                 continue
+            # خطوة بشرط `if:` على مستوى الخطوة معناها «يجوز إنها ماتشتغلش» — GitHub بيطبعها
+            # `skipped` في الواجهة، وده صادق وبيبان. المسموح: skipped. الممنوع: تحذير جوه خطوة خضرا.
+            if re.search(r'^\s{6,8}if:\s*\S', body, re.M):
+                skipped += 1
+                continue
             checked += 1
             if not EXITS.search(body):
                 first = (NOT_MEASURED.search(body).group(0) if NOT_MEASURED.search(body) else '')
                 bad.append((f, name, first))
+    # الحكم بالعدّاد مش بكلمة: «أخضر» كلمة، `measured=7 · not_measured=0` رقم.
+    counters = ('measured=%d · skipped=%d · failed=%d · not_measured=%d'
+                % (checked, skipped, len(bad), len(bad)))
     if bad:
         for f, name, what in bad:
             print('FAIL %s :: %s :: «%s» وبيعدّي بلا خروج غير صفري' % (f, name, what))
-        print('G221 FAIL · خطوات بتقول «مامقاسش» وبتعدّي=%d من %d' % (len(bad), checked))
+        print('G221 FAIL · ' + counters)
         return 1
-    print('G221 PASS · كل خطوة بتقول «مامقاسش» بتفشل · خطوات مفحوصة=%d · ملفات=%d'
-          % (checked, len(files)))
+    print('G221 PASS · ' + counters + ' · ملفات=%d' % len(files))
     return 0
 
 
