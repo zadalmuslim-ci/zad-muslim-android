@@ -3,7 +3,7 @@ import java.io.ByteArrayOutputStream
 import java.security.MessageDigest
 import java.time.Duration
 
-plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id("org.jetbrains.kotlin.plugin.compose"); id("jacoco") }
+plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id("org.jetbrains.kotlin.plugin.compose"); id("jacoco"); id("com.mikepenz.aboutlibraries.plugin") version "11.6.3" }
 // The shipped APK carries the whole corpus. Staging is part of the build, not a manual step: a build with no
 // corpus source fails here instead of quietly producing a smaller APK.
 // Default = the file whose sha256 CorpusImport.kt pins (verified below by :app:verifyCorpusSha).
@@ -528,6 +528,8 @@ dependencies {
   implementation("androidx.compose.material3:material3")
   implementation("androidx.compose.ui:ui")
   implementation("androidx.activity:activity-compose:1.9.2")
+  // الزجاج: Haze 2.x مستحيل على AGP 8.5.2 (بيسحب Compose 1.12 ومحتاج AGP 8.6+/9.1+). 1.6.10 مبني ومترندر.
+  implementation("dev.chrisbanes.haze:haze:1.6.10")
 }
 
 // Build gate: assembleDebug runs the self-repair tests first. Any failing scenario fails the build. (Use -PallTests to run every test class.)
@@ -680,4 +682,10 @@ tasks.register("dumpTestCp") {
         ).filter { file(it).exists() }
         file("$buildDir/unitTestCp.txt").writeText((extra + cp).joinToString(":"))
     }
+}
+
+// الرخص والنسبة (AboutLibraries 11.6.3): بلوك منفصل عن بلوك الاعتماديات الأساسي عشان الپاتش
+// يتطبق لوحده من غير ما يتعارض مع پاتش Haze. 12.2.4 بتطلب androidx.core 1.16.0 اللي عايز AGP 8.6+.
+dependencies {
+  implementation("com.mikepenz:aboutlibraries-compose-m3:11.6.3")
 }
