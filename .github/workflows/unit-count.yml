@@ -17,6 +17,11 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  # 2026-12-13: على الكوميت مش على الفرع — دفع جديد ما بيلغيش قياس قديم.
+  group: ${{ github.workflow }}-${{ github.sha }}
+  cancel-in-progress: false
+
 jobs:
   count:
     runs-on: ubuntu-latest

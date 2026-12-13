@@ -4,7 +4,7 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.aiprobe/run
 ed491baca47fb2f269e7149b6d25c6cbdf2589d59a740383712a96a3f3e3fc0e  ./.github/dependabot.yml
 0cc83cc3322440c88951b7ea9915461ee53f64331e0fb8e3e3a56bd9d8212013  ./.github/workflows/ai-models-probe.yml
 42670c625894f5b2f7a480fd216f7b98f9a99eef04c061b89ec88fab606485ff  ./.github/workflows/ai-probe.yml
-2b35a4005b7bb6d8aa531211ab38781de0ae8f12a57bb4c6de7b68441f23593f  ./.github/workflows/app-tests.yml
+2537f9dbfa87e3cf7ba2c825f4df88b13903c989091b1aeacad3bf2adfe06672  ./.github/workflows/app-tests.yml
 84154b99e33389db276e04e47d4ad6898b9d6a8b7b9d0f77b0180ee1c4883c4f  ./.github/workflows/ci-apk.yml
 b5ba7caa9dde29a9ae3fc40d177d97f4ce01bfe690add655e2dbfcb6ade55865  ./.github/workflows/ci.yml
 73399b033384ac4d51c2ce739dd43a2e82e2e866b30f36b17dd839507aecf2e7  ./.github/workflows/codeql.yml
@@ -23,10 +23,11 @@ d37125348525d040b9f5fbd19e4bc47b64f8c04432360636a0fe3a40d38e49ef  ./.github/work
 331a3b47bead1ed79721fd49b0f149e582960ee240d2e3430e89db78dbb1d0e7  ./.github/workflows/release-size.yml
 7b907f8b5d73c3d917bc5e3f78b0103628cac5a00e9cfbe0920b79fbafb68672  ./.github/workflows/search-index.yml
 d8598c333bdd010bc620af4023741f6a03914cfd708e676fe02cc0f428155dc8  ./.github/workflows/single-test.yml
+9562c10de428220cd906807f2b42957c9b114a9fc9e9738a37cdbec0d1a04db8  ./.github/workflows/smoke-ship.yml
 fba82d7ea80531efe1931a3c63f3037cc0a78ab78f7c60f40b188f52dbdae8a1  ./.github/workflows/smoke.yml
 16e6996f42f8be4240120e7dee0d92a7c9808bc207f1f69565e2a20d46f1b3ab  ./.github/workflows/spell-report.yml
 da1b72c768ba3f7e003196378fd440e027640a47e2a1def4fd965dd04ac735de  ./.github/workflows/ui-audit.yml
-f8f91c0170a5facf4fa2ec938a7c8825599a138b57b1032b00d0ef67b0f63906  ./.github/workflows/unit-count.yml
+7e2f85ac011df18a06502c738d1d255727e14c9d91dddb1feb156c4b68a9284f  ./.github/workflows/unit-count.yml
 ff2a708f7d367dcb685a41335d89c0f563477c49a477f74a50ac5270441ac32a  ./.github/workflows/verify-patch.yml
 9896f34a9b4ed985250883d2580ac5c578730baa6140444a8c2227056451ce7d  ./.github/workflows/verify.yml
 a1e2739a3011a39fbba2a49d5051bf8048b2a2653de47c336bd5fa70c1aa2ead  ./.gitignore
@@ -72,6 +73,8 @@ a37143fb28a4e13e64bd8506cff082957b1729c023ec71514971df34b68accf9  ./app/src/andr
 4018004be2b3bf034c358308cf7759812ffefb2b2da5922f6189235259b5fa15  ./app/src/androidTest/java/com/zadmuslim/app2/HarmonyProbeActivity.kt
 f689525dd25ca4ac6319f7e62fccf21bd3e40b5d467750ff43686f4cca7bc83a  ./app/src/androidTest/java/com/zadmuslim/app2/MushafPageLinesTest.kt
 784657033c0b1d8588d65f0e9a25b3b543ea22a7b2fc6b18cea1875393e4efee  ./app/src/androidTest/java/com/zadmuslim/app2/SelfCheckDeviceTimingTest.kt
+d7d52d886de30927844f2d7f0d051f98a76d8aa2dd218dfc5a9c253cad2aaff6  ./app/src/androidTest/java/com/zadmuslim/app2/ShipCorpusSmokeTest.kt
+5a71dd2b09cb5e156987092dd73fbfb11d59592a89d8c36b9ca332add927faab  ./app/src/androidTest/java/com/zadmuslim/app2/TestPackProvider.kt
 ae83456fca8b0d7a53494294f3cdf2cd60a72652a64061be28ce608d14004dbe  ./app/src/androidTest/java/com/zadmuslim/app2/UdSpecReachTest.kt
 cc202a302e62e8b5d2c39a7372f1acc6a40781c096b00dbd29d777d3c5724079  ./app/src/androidTest/java/com/zadmuslim/app2/ZadButtonSweepTest.kt
 90660e1a2d6104fc592928ecb7da0ce2ee12135b81e7517a243073402b77b4f4  ./app/src/androidTest/java/com/zadmuslim/app2/ZadDesignSweepTest.kt
