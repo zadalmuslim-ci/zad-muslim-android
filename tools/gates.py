@@ -11366,3 +11366,20 @@ if __name__ == "__main__":
         elif _a.startswith("--skip="):
             _skip = {x.strip() for x in _a.split("=", 1)[1].split(",") if x.strip()}
     sys.exit(run(_args[0], _skip))
+
+# ===== G625: نموذج مفتاح الكتالوج — مفتاح كود للكتاب، والنص المباشر مايبقاش صف مكتبة (2026-12-14) =====
+def G625(root):
+    """أي صف جديد بمفتاح data:/dp: بيفشّل، وأي غلاف مكرر جديد بيفشّل.
+
+    السبب الجذري: `oi_books.json` فيه نموذجين للمفاتيح بيتعايشوا، ونفس الكتاب متسجّل بالاتنين،
+    والغلاف بصمته (تصنيف + عنوان) فبيتصادم. الخط الأساسي في `tools/CATALOGUE_KEYS_BASELINE.tsv`
+    و`tools/CATALOGUE_COVER_BASELINE.tsv`، والاتنين بيتولّدوا بـ`tools/catalogue_keys.py`.
+    """
+    import gate_catalogue_keys as _gck
+    c, m = _gck.check(root)
+    if c == 2:
+        return None, m
+    return (c == 0), m
+
+
+GATES.append(("G625", "نموذج مفتاح الكتالوج: ممنوع صف جديد بمفتاح data:/dp: وممنوع غلاف مكرر جديد", G625))

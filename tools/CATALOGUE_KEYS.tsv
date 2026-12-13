@@ -1,0 +1,318 @@
+key	cat	name	role	direct	pins	disk	shape	glob	alias	code_sibling	src_dup
+admuf	sunna	الأدب المفرد	BOOK	0	2	2				data:الأدب المفرد	
+ansab	hist	الأنساب	BOOK	0	2	2					
+arb40	sunna	الأربعين النووية	BOOK	0	2	2					
+arbasharh	sunna	شرح الأربعين النووية لابن دقيق العيد	BOOK	0	2	2					
+asbab	tafsir	أسباب نزول القرآن	BOOK	0	2	2					data:أسباب النزول
+asbahan	hist	تاريخ أصبهان = أخبار أصبهان	BOOK	0	2	2					
+bagh	tafsir	معالم التنزيل	BOOK	0	2	2	ayah	tafsir_baghawi			
+bayan	adab	البيان والتبيين	BOOK	0	2	2					
+bidaya	fiqh	بداية المجتهد ونهاية المقتصد	BOOK	0	24	24				data:بداية المجتهد ونهاية المقتصد	data:بداية المجتهد ونهاية المقتصد
+bidayan	hist	البداية والنهاية	BOOK	0	22	22					
+bk110	sunna	صحيح البخاري — نسخة OpenITI	BOOK	0	7	7					
+bk1681	sunna	صحيح البخاري — نسخة الشاملة ١٦٨١	BOOK	0	10	10					
+buld	hist	معجم البلدان	BOOK	0	6	6					
+dalayl	sira	دلائل النبوة	BOOK	0	2	2					
+dalil140	sunna	دليل الفالحين لابن علان	BOOK	0	9	9					
+darm	sunna	سنن الدارمي	BOOK	0	3	3				data:سنن الدارمي	
+daud	sunna	سنن أبي داود	BOOK	0	5	5				data:سنن أبي داود	
+dimashq	hist	تاريخ مدينة دمشق وذكر فضلها وتسمية من حلها من الأماثل	BOOK	0	3	3					
+fathmajid	aqida	فتح المجيد شرح كتاب التوحيد	BOOK	0	3	3					
+fbmq	sunna	هدي الساري مقدمة فتح الباري	BOOK	0	2	2					
+fitan	hist	الفتن لنعيم بن حماد	BOOK	0	2	2					
+fmughith	sunna	فتح المغيث بشرح الفية الحديث للعراقي	BOOK	0	2	2					
+frq	lugha	الفروق اللغوية	BOOK	0	2	2					
+ghrb	lugha	غريب القرآن	BOOK	0	2	2					
+hisn	tafsir	حصن المسلم	BOOK	0	0	1	azkar	hisn106			
+hmsa	adab	شرح ديوان الحماسة	BOOK	0	2	2					
+ibnhs	sira	السيرة النبوية لابن هشام	BOOK	0	2	2				dp:السيرة النبوية لابن هشام	dp:السيرة النبوية لابن هشام
+ibnqyaclam	ibnqy	إعلام الموقعين عن رب العالمين	BOOK	0	5	5					
+ibnqyamthal	ibnqy	الأمثال في القرآن الكريم	BOOK	0	2	2					
+ibnqyasma	ibnqy	مؤلفات ابن تيمية	BOOK	0	2	2					
+ibnqyasrar	ibnqy	أسرار الصلاة	BOOK	0	2	2					
+ibnqybadai	ibnqy	بدائع الفوائد	BOOK	0	5	5					
+ibnqydhimma	ibnqy	أحكام أهل الذمة	BOOK	0	4	4					
+ibnqyfawaid	ibnqy	الفوائد	BOOK	0	2	2					
+ibnqyfawhad	ibnqy	الفوائد الحديثية	BOOK	0	2	2					
+ibnqyfurus	ibnqy	الفروسية	BOOK	0	2	2					
+ibnqyfutya	ibnqy	فتيا في صيغة الحمد - ت البطاطي ط عالم الفوائد	BOOK	0	2	2					
+ibnqyhadi	ibnqy	حادي الأرواح إلى بلاد الأفراح	BOOK	0	2	2					
+ibnqyhamd	ibnqy	جواب في صيغ الحمد	BOOK	0	2	2					
+ibnqyhashiya	ibnqy	حاشية ابن القيم على سنن أبي داود	BOOK	0	2	2					
+ibnqyhayara	ibnqy	هداية الحيارى - الجامعة الإسلامية	BOOK	0	2	2					
+ibnqyhijratayn	ibnqy	طريق الهجرتين وباب السعادتين	BOOK	0	2	2					
+ibnqyighatha	ibnqy	إغاثة اللهفان من مصائد الشيطان	BOOK	0	3	3					
+ibnqyijtima	ibnqy	اجتماع الجيوش الإسلامية على غزو المعطلة والجهمية	BOOK	0	2	2					
+ibnqyikhwan	ibnqy	رسالة ابن القيم إلى أحد إخوانه	BOOK	0	2	2					
+ibnqyjala	ibnqy	جلاء الأفهام في فضل الصلاة على محمد خير الأنام	BOOK	0	2	2					
+ibnqyjalila	ibnqy	فائدة جليلة في قواعد الأسماء الحسنى	BOOK	0	2	2					
+ibnqykafiya	ibnqy	الكافية الشافية في الإنتصار للفرقة الناجية (نونية ابن القيم)	BOOK	0	2	2					
+ibnqymadarij	ibnqy	مدارج السالكين بين منازل إياك نعبد وإياك نستعين	BOOK	0	4	4					
+ibnqymanar	ibnqy	المنار المنيف	BOOK	0	2	2					
+ibnqymiftah	ibnqy	مفتاح دار السعادة ومنشور ولاية العلم والإرادة	BOOK	0	3	3					
+ibnqymunaf	ibnqy	صفات المنافقين	BOOK	0	2	2					
+ibnqynaqd	ibnqy	نقد المنقول والمحك المميز بين المردود والمقبول - ط القادري	BOOK	0	2	2					
+ibnqyrafc	ibnqy	رفع اليدين في الصلاة	BOOK	0	2	2					
+ibnqyrawda	ibnqy	روضة المحبين	BOOK	0	2	2					
+ibnqyruh	ibnqy	الروح في الكلام على أرواح الأموات والأحياء بالدلائل من الكتاب والسنة	BOOK	0	2	2					
+ibnqysabirin	ibnqy	عدة الصابرين وذخيرة الشاكرين	BOOK	0	2	2					
+ibnqysalat	ibnqy	الصلاة وحكم تاركها وسياق صلاة النبي من حين كان يكبر إلى أن يفرغ منها	BOOK	0	2	2					
+ibnqysamac	ibnqy	الكلام على مسألة السماع	BOOK	0	2	2					
+ibnqysawaiq	ibnqy	الصواعق المرسلة على الجهمية والمعطلة	BOOK	0	5	5					
+ibnqyshifa	ibnqy	شفاء العليل في مسائل القضاء والقدر والحكمة والتعليل	BOOK	0	2	2					
+ibnqytabuk	ibnqy	الرسالة التبوكية زاد المهاجر إلى ربه	BOOK	0	2	2					
+ibnqytafsir	ibnqy	تفسير القرآن الكريم (ابن القيم)	BOOK	0	2	2					
+ibnqytahdhib	ibnqy	تهذيب سنن أبي داود وإيضاح مشكلاته	BOOK	0	3	3					
+ibnqytibb	ibnqy	الطب النبوي	BOOK	0	2	2					
+ibnqytibyan	ibnqy	التبيان في أقسام القرآن - الفكر	BOOK	0	2	2					
+ibnqytuhfa	ibnqy	تحفة المودود بأحكام المولود	BOOK	0	2	2					
+ibnqyturuq	ibnqy	الطرق الحكمية - مطبعة المدني	BOOK	0	2	2					
+ibnqyzad	ibnqy	زاد المعاد في هدي خير العباد	BOOK	0	6	6					
+icro	tafsir	إعراب القرآن	BOOK	0	2	2					
+ihkam	fiqh	الإحكام في أصول الأحكام	BOOK	0	9	9					
+ikmal	sunna	إكمال المعلم بفوائد مسلم	BOOK	0	2	2					
+iqd	adab	العقد الفريد	BOOK	0	2	2					
+ishaa	hist	الإشاعة لأشراط الساعة للبرزنجي	BOOK	0	2	2					
+ishq	sira	السيرة النبوية لابن إسحاق (رواية يونس بن بكير)	BOOK	0	2	2					
+kaml	adab	الكامل في اللغة والأدب	BOOK	0	2	2					
+kath	tafsir	تفسير ابن كثير	BOOK	0	5	5					
+khtb	adab	الخطب والمواعظ	BOOK	0	2	2					
+khuz	sunna	صحيح ابن خزيمة	BOOK	0	5	5				data:صحيح ابن خزيمة	
+kitsunna	sunna	السنة	BOOK	0	2	2					
+lisan	lugha	لسان العرب	BOOK	0	2	2					
+maja	sunna	سنن ابن ماجه	BOOK	0	3	3				data:سنن ابن ماجه	
+majmuc	fiqh	كتب ورسائل وفتاوى شيخ الإسلام ابن تيمية	BOOK	0	36	36					
+masabih	sunna	مصابيح السنة	BOOK	0	2	2					
+miraat	hist	مرآة الزمان في تواريخ الأعيان لسبط ابن الجوزي	BOOK	0	1	1					
+misbah	lugha	المصباح المنير في غريب الشرح الكبير للرافعي	BOOK	0	3	3					
+mishk	sunna	مشكاة المصابيح	BOOK	0	4	4					
+mizan	hist	ميزان الاعتدال في نقد الرجال	BOOK	0	2	2					
+mkht	tafsir	المختصر في التفسير	BOOK	0	0	1	ayah	tafsir_mokhtasar			
+mqys	lugha	معجم مقاييس اللغة	BOOK	0	2	2					
+ms109	sunna	صحيح مسلم — نسخة OpenITI	BOOK	0	5	5					
+ms1727	sunna	صحيح مسلم — نسخة الشاملة ١٧٢٧	BOOK	0	2	2					
+mtb	adab	شرح ديوان المتنبي	BOOK	0	2	2					
+mufhim	sunna	المفهم لما أشكل من تلخيص كتاب مسلم	BOOK	0	2	2					
+mukhtar	lugha	مختار الصحاح	BOOK	0	2	2					
+muntazam	hist	المنتظم في تاريخ الأمم والملوك	BOOK	0	2	2					
+muwafaqat	fiqh	الموافقات	BOOK	0	5	5					
+mwt	sunna	موطأ الإمام مالك	BOOK	0	3	3					
+mysr	tafsir	التفسير الميسر	BOOK	0	0	1	ayah	tafsir_muyassar			
+nasi	sunna	المجتبى من السنن	BOOK	0	9	9					
+nuryaq	sira	نور اليقين في سيرة سيد المرسلين	BOOK	0	2	2					
+nuzha	sunna	نزهة النظر في توضيح نخبة الفكر في مصطلح أهل الأثر	BOOK	0	2	2					
+oih	sira	السيرة النبوية لابن هشام — نسخة OpenITI	BOOK	0	2	2					
+oim	sira	مختصر سيرة الرسول ﷺ لمحمد بن عبد الوهاب	BOOK	0	2	2					
+oiq	hist	قصص الأنبياء لابن كثير (نسخة OpenITI)	BOOK	0	2	2					
+oir_hilal	sira	سيرة بني هلال	BOOK	0	2	2					
+oir_tabacina	sira	سيرة الملوك التَّبَاعِنَة	BOOK	0	2	2					
+oiu	sira	سيرة عمر بن عبد العزيز	BOOK	0	2	2					
+oja	sira	الطبقات الكبرى	BOOK	0	9	9					
+ojb	sira	وفيات الأعيان لابن خلكان	BOOK	0	2	2					
+ojc	sira	سير أعلام النبلاء	BOOK	0	24	24					
+ojd	sira	السيرة الحلبية = إنسان العيون في سيرة الأمين المأمون	BOOK	0	2	2					
+oje	hist	فتوح البلدان للبلاذري	BOOK	0	2	2					
+ojf	hist	تاريخ الطبري (تاريخ الرسل والملوك)	BOOK	0	2	2					
+ojg	hist	مروج الذهب	BOOK	0	2	2					
+ojh	hist	الكامل في التاريخ لابن الأثير	BOOK	0	2	2					
+oji	hist	العبر في خبر من غبر للذهبي	BOOK	0	2	2					
+ojj	hist	تاريخ ابن خلدون (العبر والمقدمة)	BOOK	0	2	2					
+ojk	hist	تاريخ الخلفاء	BOOK	0	2	2					
+ojm	fiqh	مختصر القدوري	BOOK	0	2	2					
+ojn	fiqh	الأحكام السلطانية للماوردي	BOOK	0	2	2					
+ojo	fiqh	متن بداية المبتدي في فقه الإمام أبي حنيفة	BOOK	0	2	2					
+ojp	fiqh	منهاج الطالبين وعمدة المفتين	BOOK	0	2	2					
+ojq	fiqh	مختصر خليل	BOOK	0	2	2					
+ojs	tibb	الطب النبوي لابن القيم	BOOK	0	2	2					
+ojt	tibb	الطب النبوي — الذهبي	BOOK	0	2	2					
+oju	tibb	المنهل الروي في الطب النبوي	BOOK	0	2	2					
+ojv	tibb	الطب النبوي — الاصبهاني	BOOK	0	2	2					
+ojw	tibb	أربعون حديثا من الجزء الرابع من كتاب الطب	BOOK	0	2	2					
+ojx	tibb	طب النبي للمستغفري	BOOK	0	2	2					
+ojy	tibb	كتاب الأمراض والكفارات والطب والرقيات للمقدسي	BOOK	0	2	2					
+ojz	sunna	أحاديث الحجامة للبوصيري	BOOK	0	2	2					
+oka	tibb	الجامع لمفردات الأدوية والأغذية لابن البيطار	BOOK	0	2	2					
+okb	tibb	المعتمد في الأدوية المفردة للتركماني	BOOK	0	2	2					
+okc	tibb	المنصوري في الطب	BOOK	0	2	2					
+okd	tibb	الحاوي في الطب للرازي	BOOK	0	2	2					
+oke	tibb	الكليات في الطب	BOOK	0	2	2					
+okf	tibb	أدب الطبيب للرهاوي	BOOK	0	2	2					
+ola	sunna	مسند الإمام أحمد بن حنبل	BOOK	0	2	2					
+olb	sunna	سنن البيهقي الكبرى	BOOK	0	2	2					
+old	sunna	المصنف	BOOK	0	2	2					
+ole	sunna	مصنف ابن أبي شيبة	BOOK	0	2	2					
+olf	sunna	صحيح ابن حبان بترتيب ابن بلبان (الإحسان)	BOOK	0	17	17					
+olg	sunna	الترغيب والترهيب من الحديث الشريف	BOOK	0	5	5					
+olh	sunna	مسند أبي داود الطيالسي	BOOK	0	2	2					
+oli	sunna	مسند الحميدي	BOOK	0	2	2					
+olj	sunna	المنتقى لابن الجارود	BOOK	0	2	2					
+olk	sunna	شرح معاني الآثار	BOOK	0	2	2					
+oll	sunna	سنن الدارقطني	BOOK	0	2	2					
+olm	sunna	بلوغ المرام من أدلة الأحكام	BOOK	0	2	2					
+oln	sunna	سبل السلام شرح بلوغ المرام من أدلة الأحكام	BOOK	0	5	5					
+olo	sunna	نيل الأوطار من أحاديث سيد الأخيار شرح منتقى الأخبار	BOOK	0	10	10					
+olp	hist	تاريخ اليعقوبي	BOOK	0	2	2					
+olq	hist	تاريخ بغداد	BOOK	0	2	2					
+olr	hist	تاريخ الإسلام ووفيات المشاهير والأعلام	BOOK	0	2	2					
+ols	hist	السلوك لمعرفة دول الملوك للمقريزي	BOOK	0	2	2					
+olt	hist	النجوم الزاهرة في ملوك مصر والقاهرة	BOOK	0	2	2					
+olu	fiqh	المدونة الكبرى	BOOK	0	17	17					
+olv	fiqh	مختصر المزني (فقه شافعي)	BOOK	0	2	2					
+olw	fiqh	رسالة ابن أبي زيد القيرواني	BOOK	0	2	2					
+olx	fiqh	الكافي في فقه أهل المدينة	BOOK	0	2	2					
+oly	fiqh	المهذب في فقه الإمام الشافعي	BOOK	0	2	2					
+olz	fiqh	إختلاف الأئمة العلماء	BOOK	0	2	2					
+oma	fiqh	الهداية شرح بداية المبتدي	BOOK	0	2	2					
+omb	fiqh	عمدة الفقه	BOOK	0	2	2					
+omc	fiqh	الكافي في فقه الإمام المبجل أحمد بن حنبل	BOOK	0	2	2					
+omd	fiqh	المغني في فقه الإمام أحمد بن حنبل الشيباني	BOOK	0	11	11					
+ome	fiqh	روضة الطالبين وعمدة المفتين	BOOK	0	13	13					
+omf	fiqh	الإقناع في فقه الإمام أحمد بن حنبل	BOOK	0	2	2					
+omg	fiqh	الشرح الكبير	BOOK	0	2	2					
+omh	fiqh	المحلى بالآثار لابن حزم (فقه ظاهري)	BOOK	0	13	13					
+omi	fiqh	المجموع	BOOK	0	10	10					
+omjsn	sunna	حاشية السندي على سنن ابن ماجه = كفاية الحاجة في شرح سنن ابن ماجه	BOOK	0	2	2					
+omk	fiqh	المبسوط	BOOK	0	2	2					
+oml	fiqh	الحاوي الكبير في فقه مذهب الإمام الشافعي وهو شرح مختصر المزني	BOOK	0	2	2					
+omm	sunna	حلية الأولياء وطبقات الأصفياء	BOOK	0	11	11					
+omn	sunna	المعجم الكبير للطبراني	BOOK	0	2	2					
+omo	sunna	المعجم الأوسط للطبراني	BOOK	0	2	2					
+omp	sunna	الروض الداني (المعجم الصغير) للطبراني	BOOK	0	2	2					
+omq	sunna	تهذيب الكمال في أسماء الرجال للمزي	BOOK	0	2	2					
+omr	adab	كليلة ودمنة	BOOK	0	2	2					
+onaw	sunna	المنهاج شرح صحيح مسلم بن الحجاج	BOOK	0	2	2					
+osndn	sunna	سنن النسائي بشرح السيوطي وحاشية السندي	BOOK	0	18	18					
+otuhf	sunna	تحفة الأحوذي بشرح جامع الترمذي	BOOK	0	2	2					
+qurt	tafsir	الجامع لأحكام القرآن	BOOK	0	21	21					
+rwdat	fiqh	روضة الناظر وجنة المناظر	BOOK	0	2	2					
+sadi	tafsir	تيسير الكريم الرحمن في تفسير كلام المنان للسعدي	BOOK	0	2	2					
+sham	sira	الشمائل المحمدية	BOOK	0	4	4					
+shamjk	sira	الشمائل المحمدية والخصائل المصطفوية	BOOK	0	2	2					
+shifa	sira	الشفا بتعريف حقوق المصطفى	BOOK	0	2	2					
+tabaqat_huffaz	hist	طبقات الحفاظ	BOOK	0	2	2					
+tabt	tafsir	جامع البيان عن تأويل آي القرآن	BOOK	0	31	31					
+tadhkira	soul	التذكرة بأحوال الموتى وأمور الآخرة	BOOK	0	4	4					
+tadhkirat	hist	تذكرة الحفاظ	BOOK	0	2	2					
+tadrib	sunna	تدريب الراوي	BOOK	0	3	3					
+taht	hist	تهذيب التهذيب لابن حجر	BOOK	0	2	8				dp:تهذيب التهذيب لابن حجر	dp:تهذيب التهذيب لابن حجر
+tm140	sunna	سنن الترمذي — نسخة OpenITI	BOOK	0	6	6					
+tqrb	sira	تقريب التهذيب لابن حجر	BOOK	0	2	5				dp:تقريب التهذيب لابن حجر	dp:تقريب التهذيب لابن حجر
+usul	aqida	ثلاثة الأصول وأدلتها	BOOK	0	2	2					
+uyun	sira	عيون الأثر في فنون المغازي والشمائل والسير	BOOK	0	2	2					
+wqdy	sira	مغازي الواقدي	BOOK	0	2	2					
+x014	sunna	التلخيص الحبير في تخريج أحاديث الرافعي الكبير	BOOK	0	2	2					
+x016	sunna	مجمع الزوائد ومنبع الفوائد	BOOK	0	2	2					
+x017	sunna	فيض القدير شرح الجامع الصغير	BOOK	0	2	2					
+x018	sunna	كنز العمال في سنن الأقوال والأفعال	BOOK	0	2	2					
+x019	sunna	جامع العلوم والحكم في شرح خمسين حديثا من جوامع الكلم	BOOK	0	3	3					
+x020	sunna	شعب الإيمان	BOOK	0	2	2					
+x022	sunna	الزهد والرقائق لابن المبارك (يليه «ما رواه نعيم بن حماد في نسخته زائدا على ما رواه المروزي عن ابن المبارك في كتاب الزهد»)	BOOK	0	3	3					
+x025	tafsir	زاد المسير في علم التفسير	BOOK	0	2	2					
+x026	tafsir	فتح القدير	BOOK	0	2	2					
+x027	tafsir	روح المعاني في تفسير القرآن العظيم والسبع المثاني	BOOK	0	2	2					
+x028	tafsir	مفاتيح الغيب (التفسير الكبير)	BOOK	0	2	2					
+x029	tafsir	تفسير البحر المحيط	BOOK	0	2	2					
+x030	tafsir	أنوار التنزيل وأسرار التأويل	BOOK	0	2	2					
+x031	tafsir	تفسير النسفي (مدارك التنزيل وحقائق التأويل)	BOOK	0	2	2					
+x032	tafsir	الجواهر الحسان في تفسير القرآن	BOOK	0	2	2					
+x033	tafsir	تفسير الماوردي = النكت والعيون	BOOK	0	2	2					
+x034	tafsir	محاسن التأويل	BOOK	0	2	2					
+x035	tafsir	الكشاف عن حقائق غوامض التنزيل	BOOK	0	2	2					
+x036	tafsir	الإتقان في علوم القرآن	BOOK	0	5	5					
+x037	tafsir	البرهان في علوم القرآن	BOOK	0	5	5					
+x039	tafsir	المفردات في غريب القرآن	BOOK	0	2	2					
+x049	fiqh	رد المحتار على الدر المختار	BOOK	0	2	2					
+x052	fiqh	المستصفى	BOOK	0	2	2					
+x053	fiqh	روضة الناظر وجنة المناظر في أصول الفقه على مذهب الإمام أحمد بن حنبل	BOOK	0	2	2					
+x054	fiqh	مجموع الفتاوى	BOOK	0	2	2					
+x057	soul	العقيدة الواسطية: اعتقاد الفرقة الناجية المنصورة إلى قيام الساعة أهل السنة والجماعة	BOOK	0	2	2					
+x058	soul	كتاب التوحيد وإثبات صفات الرب عز وجل	BOOK	0	3	3					
+x059	soul	الأسماء والصفات	BOOK	0	4	4					
+x060	soul	الشريعة	BOOK	0	6	6					
+x062	soul	لمعة الاعتقاد	BOOK	0	2	2					
+x063	soul	الفقه الأكبر	BOOK	0	2	2				dp:الفقه الأكبر	dp:الفقه الأكبر
+x064	soul	درء تعارض العقل والنقل	BOOK	0	2	2					
+x066	hist	الوفا بأحوال المصطفى	BOOK	0	2	2					
+x073	hist	الإصابة في تمييز الصحابة	BOOK	0	2	2					
+x074	hist	الاستيعاب في معرفة الأصحاب	BOOK	0	2	2					
+x085	soul	إحياء علوم الدين	BOOK	0	5	5					
+x086	soul	أدب الدنيا والدين	BOOK	0	2	2					
+x087	soul	عيون الأخبار	BOOK	0	2	2					
+x090	soul	حياة الحيوان الكبرى	BOOK	0	2	2					
+x091	soul	الجامع لأخلاق الراوي وآداب السامع	BOOK	0	2	2					
+x092	soul	الآداب الشرعية والمنح المرعية	BOOK	0	2	2					
+x093	lugha	الصحاح تاج اللغة وصحاح العربية	BOOK	0	2	2					
+x094	lugha	القاموس المحيط	BOOK	0	2	2					
+x095	lugha	تاج العروس من جواهر القاموس	BOOK	0	2	2					
+x096	lugha	تهذيب اللغة	BOOK	0	2	2					
+x097	lugha	النهاية في غريب الحديث والأثر	BOOK	0	2	2					
+x098	lugha	متن الآجرومية	BOOK	0	2	2					
+x099	lugha	شرح ابن عقيل على ألفية ابن مالك	BOOK	0	2	2					
+x100	lugha	متن قطر الندى وبل الصدى	BOOK	0	2	2					
+x101	lugha	مغني اللبيب عن كتب الأعاريب	BOOK	0	2	2					
+x102	lugha	ملحة الإعراب	BOOK	0	2	2					
+x103	lugha	دلائل الإعجاز في علم المعاني	BOOK	0	2	2					
+x104	soul	الأذكار	BOOK	0	2	2					
+x108	lugha	تحفة الأطفال والغلمان في تجويد القرآن	BOOK	0	2	2					
+x109	lugha	منظومة المقدمة فيما يجب على القارئ أن يعلمه (الجزرية)	BOOK	0	2	2					
+x110	lugha	متن الشاطبية = حرز الأماني ووجه التهاني في القراءات السبع	BOOK	0	2	2					
+x111	lugha	متن «طيبة النشر» في القراءات العشر	BOOK	0	2	2					
+x113	lugha	المنظومة البيقونية	BOOK	0	2	2					
+z048	fiqh	بدائع الصنائع في ترتيب الشرائع	BOOK	0	8	8					
+z077	hist	وفيات الأعيان وأنباء أبناء الزمان	BOOK	0	2	2					
+z105	soul	الكلم الطيب	BOOK	0	2	2					
+z143	fiqh	الروض المربع شرح زاد المستقنع	BOOK	0	2	2					
+z144	sira	فصول من السيرة	BOOK	0	2	2					
+z145	sira	جوامع السيرة	BOOK	0	2	2					
+z146	sunna	فضائل الخلفاء الأربعة وغيرهم لأبي نعيم الأصبهاني	BOOK	0	2	2					
+z147	sunna	التقريب	BOOK	0	2	2					
+z148	soul	التوابين	BOOK	0	2	2					
+z149	soul	بستان العارفين	BOOK	0	2	2					
+z150	soul	الزهد الكبير	BOOK	0	2	2					
+z151	soul	الدعاء للطبراني	BOOK	0	2	2					
+z152	sunna	اختلاف الحديث	BOOK	0	2	2					
+z153	hist	صفة الصفوة	BOOK	0	2	2					
+data/arbaeen_sharh	sunna	شروح الأربعين النووية (٤٢ شرحًا)	DATASET	1	0	1	secs	arbaeen_sharh			
+data/dp/burda_busiri	adab	الكواكب الدرية في مدح خير البرية (البردة) — البوصيري	DATASET	1	0	1	verses	burda			
+data/jazariyya	tajwid	المقدمة الجزرية في التجويد	DATASET	1	0	1	verses	jazariyya			
+data/mutun	sunna	متون الحفظ: الأربعون النووية وتحفة الأطفال	DATASET	1	0	1	mutun	mutun			
+data/omda	fiqh	أبواب الطهارة من «شرح العمدة في الفقه»	DATASET	1	0	1	blocks	omda			
+data/qis	sira	قصص الأنبياء — ابن كثير	DATASET	1	0	1	nested	qis			
+data:أبواب الطهارة من «شرح العمدة في الفقه» لشيخ الإسلام ابن تيمية (ت ٧٢٨هـ	fiqh	أبواب الطهارة من «شرح العمدة في الفقه» لشيخ الإسلام ابن تيمية (ت ٧٢٨هـ	DATASET	1	0	1	blocks	omda			
+data:أسباب النزول	tafsir	أسباب النزول	DATASET	1	0	1	secs	asbab			asbab
+data:الأدب المفرد	sunna	الأدب المفرد	DATASET	1	2	2	had	HAD_ADABMUFRAD	admuf	admuf	
+data:الأربعون النووية	sunna	الأربعون النووية	DATASET	1	0	0	had	HAD_ARBAEEN			
+data:المقدمة الجزرية في التجويد لابن الجزري (المتوفى ٨٣٣هـ)	tajwid	المقدمة الجزرية في التجويد لابن الجزري (المتوفى ٨٣٣هـ)	DATASET	1	0	1	verses	jazariyya			
+data:تفسير الجلالين لجلال الدين المحلي (ت ٨٦٤هـ) وجلال الدين السيوطي (ت ٩١١	tafsir	تفسير الجلالين	DATASET	1	0	1	ayah	tafsir_jalalayn			
+data:سنن أبي داود	sunna	سنن أبي داود	DATASET	1	2	2	had	HAD_ABUDAWUD	daud	daud	
+data:سنن ابن ماجه	sunna	سنن ابن ماجه	DATASET	1	2	2	had	HAD_IBNMAJAH	maja	maja	
+data:سنن الترمذي	sunna	سنن الترمذي	DATASET	1	2	2	had	HAD_TIRMIDHI	tm140		
+data:سنن الدارمي	sunna	سنن الدارمي	DATASET	1	2	2	had	HAD_DARIMI	darm	darm	
+data:سنن النسائي	sunna	سنن النسائي	DATASET	1	2	2	had	HAD_NASAI			
+data:صحيح ابن حبان	sunna	صحيح ابن حبان	DATASET	1	2	2	had	HAD_IBNHIBBAN	olf		
+data:صحيح ابن خزيمة	sunna	صحيح ابن خزيمة	DATASET	1	2	2	had	HAD_IBNKHUZAYMAH	khuz	khuz	
+data:صحيح البخاري	sunna	صحيح البخاري	DATASET	1	2	2	had	HAD_BUKHARI			
+data:صحيح مسلم	sunna	صحيح مسلم	DATASET	1	2	2	had	HAD_MUSLIM			
+data:موطأ مالك	sunna	موطأ مالك	DATASET	1	2	2	had	HAD_MALIK	mwt		
+dp:السيرة النبوية لابن هشام	sira	السيرة النبوية لابن هشام	DATASET	1	0	1	dp	dp	ibnhs	ibnhs	ibnhs
+dp:تقريب التهذيب لابن حجر	sira	تقريب التهذيب لابن حجر	DATASET	1	0	0	dp	dp		tqrb	tqrb
+dp:تهذيب التهذيب لابن حجر	sira	تهذيب التهذيب لابن حجر	DATASET	1	0	0	dp	dp		taht	taht
+fb166	sunna	فتح الباري شرح صحيح البخاري	DUP_SRC	0	14	14					fbari
+fbari	sunna	فتح الباري شرح صحيح البخاري لابن حجر	DUP_SRC	0	2	2			fb166		fb166
+ibnqydawa	ibnqy	الجواب الكافي لمن سأل عن الدواء الشافي (الداء والدواء)	DUP_SRC	0	2	2					okg
+ibnqywabil	ibnqy	الوابل الصيب من الكلم الطيب	DUP_SRC	0	2	2					okh
+nihaya	hist	النهاية في الفتن والملاحم	DUP_SRC	0	5	5					nihayatsul
+nihayatsul	hist	النهاية في الفتن والملاحم	DUP_SRC	0	3	3					nihaya
+ojl	fiqh	الأم	DUP_SRC	0	9	9					umm
+ojr	fiqh	زاد المستقنع	DUP_SRC	0	2	2					z043
+okg	soul	الجواب الكافي (الداء والدواء) لابن القيم	DUP_SRC	0	2	2					ibnqydawa
+okh	soul	الوابل الصيب من الكلم الطيب لابن القيم	DUP_SRC	0	2	2					ibnqywabil
+olc	sunna	المستدرك على الصحيحين	DUP_SRC	0	2	2			z004		z004
+oumd	sunna	عمدة القاري شرح صحيح البخاري للعيني	DUP_SRC	0	2	2					umdat
+umdat	sunna	عمدة القاري شرح صحيح البخاري	DUP_SRC	0	2	2					oumd
+umm	fiqh	الأم	DUP_SRC	0	2	2					ojl
+z004	sunna	المستدرك على الصحيحين	DUP_SRC	0	5	5					olc
+z043	fiqh	زاد المستقنع	DUP_SRC	0	2	2					ojr
+data:بداية المجتهد ونهاية المقتصد	fiqh	بداية المجتهد ونهاية المقتصد	STUB	1	0	0			bidaya	bidaya	bidaya
+dp:العقيدة الواسطية	aqida	العقيدة الواسطية	STUB	1	0	0			x057		
+dp:الفقه الأكبر	aqida	الفقه الأكبر	STUB	1	0	0				x063	x063
