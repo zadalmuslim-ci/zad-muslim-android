@@ -260,7 +260,11 @@ jobs:
           HP=""
           if [ "${{ matrix.shard }}" = "1" ]; then mkdir -p app/build/hprof; HP="-Pzad.hprof=app/build/hprof"; fi
           echo "HEAPDUMP=${HP:-off}"
-          gradle :app:testDebugUnitTest -PtestTimeoutMin=18 -DfuzzCycles=$CYCLES $HP --no-daemon --max-workers=2 ${ARGS[@]+"${ARGS[@]}"} 2>&1 | tail -400 | tee test.log
+          # 2026-12-13: الشِردات كانت بتجري بلا الكوربس (final_pack موجود والـsha متحقَّق منه، بس الأصول
+          # مش مضمَّنة) فكل تست بيقرا من الحزمة كان بيلاقي صفر — `hisnHasChaptersWithTexts` ١٣٢→٠،
+          # `HadithKeyTest`، `IsnadCorpusMeasureTest`، `LibDocsTest`، `ContentCheckTest`، `StartupTest`.
+          # الإصلاح في مكانه الصح: نفس الباك اللي الـworkflow بينزّله ويتحقق منه هو اللي بيتضمّن في أصول debug.
+          gradle :app:testDebugUnitTest -PtestTimeoutMin=18 -DfuzzCycles=$CYCLES $HP -Pzad.embedCorpus=YES --no-daemon --max-workers=2 ${ARGS[@]+"${ARGS[@]}"} 2>&1 | tail -400 | tee test.log
           rc=${PIPESTATUS[0]}
           XML=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
           echo "SHARD_XML=$XML"
