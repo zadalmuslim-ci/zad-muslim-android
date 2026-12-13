@@ -45,6 +45,9 @@ class RemindersTest {
         shadowOf(app).grantPermissions(NotificationGate.PERMISSION)
         Reminders.cancel(app, Reminders.ADHKAR)
         Reminders.cancel(app, Reminders.QUIET)
+        UserData.put("meds", "")
+        UserData.put("b20Meds", "")
+        Reminders.syncMeds(app)
     }
 
     @After fun tearDown() {
@@ -148,5 +151,56 @@ class RemindersTest {
         Reminders.set(app, Reminders.ADHKAR, true)
         Reminders.set(app, Reminders.QUIET, false)
         assertEquals(2, Reminders.armEnabled(app))
+    }
+
+    // ── تذكير الدواء ────────────────────────────────────────────────────────
+    @Test fun aTimeIsReadFromTheLine() {
+        assertEquals(listOf(8 to 0), Reminders.timesIn("أسبرين 8:00 ص"))
+        assertEquals(listOf(20 to 30), Reminders.timesIn("دواء الضغط ٨:٣٠ م"))
+        assertEquals(listOf(13 to 15), Reminders.timesIn("كونجستال 1:15 م"))
+        assertEquals(listOf(0 to 5), Reminders.timesIn("حبة 12:05 ص"))
+        assertEquals(listOf(7 to 0, 21 to 0), Reminders.timesIn("٧:٠٠ و ٩:٠٠ م"))
+    }
+
+    @Test fun aLineWithoutATimeGetsTheDeclaredDefault() {
+        assertEquals(9 to 0, Reminders.timeOf("أسبرين"))
+    }
+
+    @Test fun theNameLosesTheTime() {
+        assertEquals("أسبرين", Reminders.medName("أسبرين 8:00 ص"))
+        assertEquals("الدواء", Reminders.medName("8:00"))
+    }
+
+    @Test fun addingAMedArmsARealAlarmAtItsTime() {
+        UserData.add("meds", UDRow("أسبرين 8:00 ص", "", 0))
+        val before = shadowOf(am).scheduledAlarms.size
+        val note = Reminders.syncMeds(app)
+        assertTrue("لازم الشاشة تقول إنه اتسلّح: " + note, note.contains("متسلّح"))
+        assertEquals(before + 1, shadowOf(am).scheduledAlarms.size)
+        val med = shadowOf(am).scheduledAlarms
+            .filter { it.operation?.let { p -> shadowOf(p).savedIntent.action == Reminders.ACTION_PREFIX + Reminders.MEDS } == true }
+            .map { it.triggerAtTime }
+        assertEquals(listOf(millis(2026, Calendar.DECEMBER, 14, 8, 0)), med)
+    }
+
+    @Test fun bothMedStoresAreRead() {
+        UserData.add("meds", UDRow("أسبرين 8:00 ص", "", 0))
+        UserData.add("b20Meds", UDRow("حديد 21:00", "", 0))
+        assertEquals(2, Reminders.medList(app).size)
+        assertTrue(Reminders.syncMeds(app).contains("2"))
+    }
+
+    @Test fun aMedAlarmNotifiesWithTheStoredName() {
+        UserData.add("meds", UDRow("أسبرين 8:00 ص", "", 0))
+        Reminders.syncMeds(app)
+        Reminders.onFire(app, Reminders.ACTION_PREFIX + Reminders.MEDS, 0)
+        assertEquals(1, shadowOf(nm).size())
+        assertTrue(shadowOf(nm).allNotifications.first().extras.getString("android.title").orEmpty().contains("أسبرين"))
+    }
+
+    @Test fun anEmptyMedListSaysSoInsteadOfArmingNothingSilently() {
+        val note = Reminders.syncMeds(app)
+        assertTrue(note.isNotEmpty())
+        assertFalse(note.contains("متسلّح"))
     }
 }

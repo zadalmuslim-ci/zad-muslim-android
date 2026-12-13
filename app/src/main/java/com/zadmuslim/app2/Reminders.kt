@@ -35,6 +35,9 @@ object Reminders {
     /** الإشعارات اللطيفة — مرة واحدة في نص النهار. */
     const val QUIET = "quiet"
 
+    /** تذكير الدواء — منبّه لكل دواء في الوقت المكتوب في سطره. */
+    const val MEDS = "meds"
+
     /** أوقات كل تذكير (ساعة، دقيقة) في اليوم. */
     val TIMES: Map<String, List<IntArray>> = mapOf(
         ADHKAR to listOf(intArrayOf(7, 0), intArrayOf(19, 0)),
@@ -57,6 +60,7 @@ object Reminders {
     private fun channelName(kind: String): String = when (kind) {
         ADHKAR -> "تذكير الأذكار"
         QUIET -> "إشعارات لطيفة"
+        MEDS -> "تذكير الدواء"
         else -> kind
     }
 
@@ -118,7 +122,9 @@ object Reminders {
 
     /** كل المسارات المفتوحة — بتتنادى بعد إعادة التشغيل. */
     fun armEnabled(context: Context): Int =
-        TIMES.keys.sumOf { kind -> if (enabled(context, kind)) arm(context, kind) else 0 }
+        TIMES.keys.sumOf { kind -> if (enabled(context, kind)) arm(context, kind) else 0 } +
+            // الدواء مالوش مفتاح: وجود سطور في المخزن هو التشغيل.
+            if (medList(context).isEmpty()) 0 else medList(context).size.coerceAtMost(MED_MAX)
 
     /**
      * قلب المفتاح. `null` = نفّذ. نص = ما اتنفّذش، والشاشة بترجّع المفتاح مقفول وبتعرض النص.
@@ -198,9 +204,104 @@ object Reminders {
         }
     }
 
+    // ── تذكير الدواء ─────────────────────────────────────────────────────────
+    // الدواء مش مفتاح: المستخدم بيكتب «أسبرين 8:00 ص» في سطر، والسطر ده بيبقى منبّه. الوقت بيتقرا
+    // من نص السطر (رقم عربي أو إنجليزي، بـ: أو .، مع ص/م اختيارية)، ولو مفيش وقت بناخد ٩:٠٠ ص
+    // ونقولها في الشاشة — بدل ما السطر يفضل مخزّن وما يحصلش حاجة.
+
+    private const val MED_REQ_BASE = 7400
+    private const val MED_MAX = 20
+    private val TIME_RE = Regex("(\\d{1,2})[:.](\\d{2})\\s*(ص|صباحا|صباحًا|صباح|م|مساء|مساءً|مسا)?")
+
+    /** مخزنين للدواء في التطبيق (`meds` و`b20Meds`) — التذكير بيقرا الاتنين، فمافيش سطر بيتجاهل. */
+    fun medStores(): List<String> = listOf("meds", "b20Meds")
+
+    /** الأوقات اللي في نص السطر. نقي، بيتست على الـJVM. */
+    fun timesIn(text: String): List<Pair<Int, Int>> {
+        val norm = text.map { c -> if (c in '٠'..'٩') ('0' + (c - '٠')) else c }.joinToString("")
+        return TIME_RE.findAll(norm).mapNotNull { m ->
+            var h = m.groupValues[1].toIntOrNull() ?: return@mapNotNull null
+            val mi = m.groupValues[2].toIntOrNull() ?: return@mapNotNull null
+            if (h > 23 || mi > 59) return@mapNotNull null
+            val mark = m.groupValues[3]
+            if (mark == "م" || mark.startsWith("مسا")) { if (h < 12) h += 12 }
+            if (mark == "ص" || mark.startsWith("صباح")) { if (h == 12) h = 0 }
+            h to mi
+        }.toList()
+    }
+
+    /** وقت السطر: المكتوب، أو ٩:٠٠ ص كافتراضي معلن. */
+    fun timeOf(text: String): Pair<Int, Int> = timesIn(text).firstOrNull() ?: (9 to 0)
+
+    /** اسم الدواء بلا الوقت — اللي بيتقال في الإشعار. */
+    fun medName(text: String): String = text.replace(TIME_RE, "").trim().ifBlank { "الدواء" }
+
+    /** كل أدوية المستخدم من المخزنين: (اسم، وقت). */
+    fun medList(context: Context): List<Pair<String, Pair<Int, Int>>> = Guard.safe("rem:meds", emptyList()) {
+        medStores().flatMap { store -> UserData.rows(store).map { r -> medName(r.title) to timeOf(r.title) } }
+    }
+
+    private fun medPending(context: Context, slot: Int): PendingIntent {
+        val i = Intent(context, AlarmReceiver::class.java)
+            .setAction(ACTION_PREFIX + MEDS)
+            .putExtra("slot", slot)
+        return PendingIntent.getBroadcast(context, MED_REQ_BASE + slot, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    }
+
+    /**
+     * يعيد بناء منبّهات الدواء من المخزن. بيتنادى بعد كل إضافة، وبعد الإقلاع، وعند وصول أي منبّه.
+     * بيرجّع السطر اللي الشاشة بتعرضه — نجاح أو سبب الفشل، مفيش حالة ساكتة.
+     */
+    fun syncMeds(context: Context): String {
+        for (i in 0 until MED_MAX) AlarmScheduler.cancel(context, medPending(context, i))
+        val list = medList(context)
+        if (list.isEmpty()) return "مفيش دواء متسجّل — اكتب الاسم ووقته (مثال: أسبرين 8:00 ص)"
+        if (!PrayerAlarms.canNotify(context)) {
+            openNotificationSettings(context)
+            return "محتاج إذن الإشعارات — من غيره التذكير مش هيوصلك، والدواء محفوظ زي ما هو"
+        }
+        val tz = zone()
+        var armed = 0
+        list.take(MED_MAX).forEachIndexed { i, m ->
+            val at = nextAt(m.second.first, m.second.second, now(), tz)
+            if (AlarmScheduler.scheduleInexact(context, at, medPending(context, i)) != "failed") armed++
+        }
+        if (armed <= 0) return "النظام رفض تسليح تذكير الدواء — الدواء محفوظ بس مش هينبّهك"
+        val first = list.first()
+        val hh = first.second.first.toString().padStart(2, '0') + ":" + first.second.second.toString().padStart(2, '0')
+        return "متسلّح: " + armed + " تذكير · أول واحد " + first.first + " الساعة " + hh
+    }
+
+    private fun notifyMed(context: Context, name: String): Boolean {
+        val nm = context.getSystemService(NotificationManager::class.java) ?: return false
+        if (!NotifyGuard.allow(context, "rem_" + MEDS)) return false
+        val open = PendingIntent.getActivity(
+            context, MED_REQ_BASE + 90, Intent(context, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val n = android.app.Notification.Builder(context, channel(context, MEDS))
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle("وقت الدواء: " + name)
+            .setContentText("خد دواءك في ميعاده — التطبيق بيفكّرك كل يوم في نفس الوقت")
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .build()
+        return try { nm.notify(MED_REQ_BASE, n); true } catch (e: Exception) {
+            ErrLog.log("REM", "med notify failed: " + e.javaClass.simpleName); false
+        }
+    }
+
     /** وصول منبّه: إشعار ثم تسليح اليوم اللي بعده — بلا مؤقّت وبلا خدمة. */
     fun onFire(context: Context, action: String, slot: Int) {
         val kind = action.removePrefix(ACTION_PREFIX)
+        if (kind == MEDS) {
+            // الدواء: الاسم بيتقرا من المخزن دلوقتي (مش من الإكسترا)، فلو المستخدم عدّل السطر
+            // الإشعار بيقول الاسم الحالي. وبعدين كل المنبّهات بتتعاد من جديد.
+            val m = medList(context).getOrNull(slot) ?: run { syncMeds(context); return }
+            notifyMed(context, m.first)
+            syncMeds(context)
+            return
+        }
         if (TIMES[kind] == null) return
         if (!enabled(context, kind)) { cancel(context, kind); return }
         notify(context, kind)

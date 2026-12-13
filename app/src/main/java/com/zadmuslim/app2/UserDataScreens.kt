@@ -33,6 +33,11 @@ fun UserDataScreen(spec: UDSpec) {
 private fun RecordsScreen(spec: UDSpec) {
     var text by remember(spec.id) { mutableStateOf("") }
     val rows = remember(spec.id, text) { UserData.rows(spec.id) }
+    // 2026-12-13: تذكير الدواء — السطر اللي فيه وقت بيبقى منبّه حقيقي، والسطر ده بيقول للمستخدم
+    // إيه اللي اتسلّح فعلًا (أو ليه ما اتسلّحش). قبل كده الإضافة كانت بتخزّن نص وبس.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var note by remember(spec.id) { mutableStateOf<String?>(null) }
+    val isMeds = spec.id == "meds" || spec.id == "b20Meds"
     Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("ud_root_${spec.id}")) {
         Text(spec.title, style = MaterialTheme.typography.titleLarge)
         OutlinedTextField(
@@ -42,8 +47,15 @@ private fun RecordsScreen(spec: UDSpec) {
         )
         // 2026-12-13 (توصيل): القيد بياخد تاريخه وقت الإضافة. قبل كده كان `0L` دايمًا، فأي قراءة
         // «النهاردة» أو «سلسلة أيام» كانت مستحيلة — البيانات كانت بتتخزن بلا زمن.
-        ZadTextButton({ if (text.isNotBlank()) { UserData.add(spec.id, UDRow(text, "", UserDataDigest.todayEpochDay())); text = "" } },
-            Modifier.testTag("ud_add_${spec.id}")) { Text("أضف") }
+        ZadTextButton({
+            if (text.isNotBlank()) {
+                UserData.add(spec.id, UDRow(text, "", UserDataDigest.todayEpochDay()))
+                text = ""
+                if (isMeds) note = Reminders.syncMeds(context)
+            }
+        }, Modifier.testTag("ud_add_${spec.id}")) { Text("أضف") }
+        val mn = note
+        if (mn != null) Text(mn, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("ud_note_${spec.id}"))
         if (rows.isEmpty()) {
             Text("مفيش عناصر بعد — أضف أول واحد.", Modifier.testTag("ud_empty_${spec.id}"))
         } else {
