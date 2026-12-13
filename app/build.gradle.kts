@@ -233,7 +233,11 @@ val verifyIntegrityPins by tasks.registering {
         if (pins.isEmpty()) throw GradleException("no pins parsed from Integrity.kt — the check would be blind")
         var bad = 0
         for ((name, sha, size) in pins) {
-            val f = File(assetsDir, name)
+            // 2026-12-13 (main): الاسم في Integrity.kt هو **مدخل الـAPK**. AGP بيفك `*.gz` وقت التعبئة،
+            // فملف `X.gz` في الـAPK أصله `X.gz.gz` في الشجرة. من غير الطبقة دي البوابة بتقول MISSING
+            // والملف موجود — والاسم لازم يفضل اسم الـAPK لأن التطبيق وقت التشغيل بيدوّر بيه.
+            val direct = File(assetsDir, name)
+            val f = if (direct.isFile) direct else File(assetsDir, name + ".gz")
             if (!f.isFile) { logger.error("MISSING  " + name); bad++; continue }
             val md = MessageDigest.getInstance("SHA-256")
             f.inputStream().use { ins -> val buf = ByteArray(1 shl 20); while (true) { val n = ins.read(buf); if (n < 0) break; md.update(buf, 0, n) } }

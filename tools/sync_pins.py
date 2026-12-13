@@ -11,6 +11,7 @@ Usage: sync_pins.py [--check] [--drop-pin NAME]...
   --drop-pin NAME allows exactly this pin to disappear, by name. Repeat it per pin; no bulk or wildcard form.
                   Any other pin that would be lost still stops the write.
 """
+import apk_names
 import hashlib, os, sys, re, struct, lzma
 
 ROOT = os.environ.get('ZAD_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -319,11 +320,17 @@ def main():
     # Compare the FILES map with the FILES map. current_integrity() parses the whole file, so using it here made
     # every VOL_FILES pin look like an Integrity orphan (21 false positives on this tree).
     ci = parse_map(open(INTEGRITY, encoding='utf-8').read(), 'FILES')
+    # 2026-12-13 (main): `integ` مفاتيحه أسماء **ملفات الشجرة**، و`ci` مفاتيحه أسماء **مداخل الـAPK**.
+    # AGP بيفك `*.gz` وقت التعبئة، فـ`X.gz` في الـAPK = `X.gz.gz` على القرص. الطبقة في الاتجاهين.
     for n, (sha, size) in integ.items():
-        if n not in ci: stale.append('Integrity missing ' + n)
-        elif ci[n] != (sha, size): stale.append('Integrity stale ' + n)
+        apk = apk_names.apk_name(n)
+        if apk not in ci and n not in ci:
+            stale.append('Integrity missing ' + n)
+        elif ci.get(apk, ci.get(n)) != (sha, size):
+            stale.append('Integrity stale ' + n)
     for n in ci:
-        if n not in integ: stale.append('Integrity orphan ' + n)
+        if n not in integ and apk_names.tree_name(n) not in integ:
+            stale.append('Integrity orphan ' + n)
     cm = current_manifest()
     for path, sha in content.items():
         if cm.get(path) != sha: stale.append('manifest stale ' + path)
@@ -359,7 +366,9 @@ def main():
     integ['content_manifest.txt'] = (sha_file(CMANIFEST), os.path.getsize(CMANIFEST))
     # Both maps are written together so the two can never disagree with the tree or with each other.
     s = open(INTEGRITY, encoding='utf-8').read()
-    s = write_block(s, 'FILES', integ)
+    # 2026-12-13 (main): مفتاح FILES = **اسم مدخل الـAPK**. AGP بيفك `*.gz` وقت التعبئة،
+    # فملف `X.gz.gz` على القرص بيشحن `X.gz` — والاسم ده هو اللي التطبيق بيدوّر بيه وقت التشغيل.
+    s = write_block(s, 'FILES', {apk_names.apk_name(k): v for k, v in integ.items()})
     s = write_block(s, 'VOL_FILES', vol)
     s = write_block(s, 'HADITH_FILES', had)
     _write_pins(INTEGRITY, s, 'Integrity.kt FILES+VOL_FILES+HADITH_FILES')

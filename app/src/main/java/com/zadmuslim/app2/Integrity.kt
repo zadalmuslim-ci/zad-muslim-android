@@ -25,10 +25,6 @@ object Integrity {
         "asma.js" to Pair("2ae3c07843a2b9d52bed3f7070e8398de9ee581ad7ff73257e919104710fb48d", 13660L),
         "azkar.js" to Pair("6f84dc4fd11585666e3302c8bf05c35f0392a0711ac312337efe068fb97aafa9", 147427L),
         "basmala.txt" to Pair("803dee27b5a9ddf866112eac2f8a34e5bd83ca08015ec4acaaffeba25a378352", 73L),
-        // خريطة كنوز المعرفة (2026-12-13): تلات أصول عالمية — كل أصل مشحون لازم بصمة.
-        "world_z0_3.js" to Pair("d8a364304e7e017336bb084af8b3615a8cc4e9d9d490c0298b6bf4295f7c9b4c", 59083L),
-        "world_z4_6.js" to Pair("be109f1cf053ad7827be0c6c39f9c2a43ba1eafd50cd5e4837d306bc9b447a89", 431336L),
-        "world_z7_9.js" to Pair("153e42da6f93521001b6e984bd8d1c6b3656c536c8610efe92154d11644c6965", 2185210L),
         "bz_index.js" to Pair("c41470a04134e9e717f146bb0107af352e6b7242d355d97efb87c2c7e561a6f6", 557908L),
         "bzd_index.js" to Pair("b9faf4c981e1935bfbeda931857c269a000ec380b66daffeb2aa21af82773a9f", 692934L),
         "bzj_index.js" to Pair("f0a810fd85c475be708a228643a22c4b1a8a463db85a556f9d33be549952cd22", 177540L),
@@ -37,7 +33,7 @@ object Integrity {
         "content1.js" to Pair("099d9c1b22cb33a4891c8d8cf945e8a0bcd617f29fd2179861d00510f291c26c", 34462L),
         "content2.js" to Pair("83e817c282b9111ac8ae8a5c03d80bb4c54a4fff18846428248712660e3e5acb", 22740L),
         "content3.js" to Pair("50803d271a06635902390bfe9e9a9f44a8f014d6ca731c2627a07bfc30e22559", 37575L),
-        "content_manifest.txt" to Pair("c28fad66f8de452f987ff1008d917a791be57c8ce9470c54ba712bec23c666d5", 144115L),
+        "content_manifest.txt" to Pair("03e621c92225ec23c3f921401fa6ff008b6006c4f37ae4d75637ac7419a93244", 144370L),
         "daily_hadith.json" to Pair("66e71ada33bf589b7657c5828a73ed3b7d2f0d6c6f744d9e9e16dc0f6b73c08b", 143487L),
         "data/HADITH_LICENSE.txt" to Pair("d86686f7718c9fe81ee40111c39dfdeb812aae216143b178071cbe4a4fe9ad9a", 3814L),
         "data/content-lines.json" to Pair("921639486f230dd39a06925a9ea0a4e3c91c7fb657122b38447ba49cc0217ee1", 6534L),
@@ -212,9 +208,12 @@ object Integrity {
         "surah_maps/surah_map_113.json" to Pair("abb9f312dbd66a5354c2bfeb3ca287daa676c7124e996c1310eb84aca41ce154", 8088L),
         "surah_maps/surah_map_114.json" to Pair("3711a3527afe0e0450d63e7fc796c09cc98abb43909a09c6af2391e651211324", 5369L),
         "topic_index.js" to Pair("2c22f91131bdcd69ead52fac7649039a6d86c8a62a0d81069bbe69db3496948c", 260220L),
-        "v7_names.tsv" to Pair("b8879d48805243f67c8dc87cb6ddf0c6912f620961f01bcf548e3967bbdd0d84", 46205L),
+        "v7_names.tsv" to Pair("413e08aec8886c0570bd885be303e06c9289d013d45de7b9b1ee3200f4cc74aa", 70537L),
         "wisdom.js" to Pair("e7d06fdfce83c74f9809f1ef23e3103e39059d62b18649eaa264de83fe6ea778", 1481L),
         "world_map.js" to Pair("31fa5888fa8d93910f08aec92f74bf9dfb92b70d8c965f9d665e57bd53291649", 167749L),
+        "world_z0_3.js" to Pair("d8a364304e7e017336bb084af8b3615a8cc4e9d9d490c0298b6bf4295f7c9b4c", 59083L),
+        "world_z4_6.js" to Pair("be109f1cf053ad7827be0c6c39f9c2a43ba1eafd50cd5e4837d306bc9b447a89", 431336L),
+        "world_z7_9.js" to Pair("153e42da6f93521001b6e984bd8d1c6b3656c536c8610efe92154d11644c6965", 2185210L),
         "zsi_keys.tsv" to Pair("68d7a91b2fcabbb93e4762c7e36107507cffa8bf17341deb6abbb0d32779d199", 19834L),
     )
 

@@ -20,7 +20,7 @@ assets_pack_identical_bytes	51158547	bytes	fac08284	task-agent:architecture-inve
 assets_pack_drift	102	files	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	finalize.py
 assets_pack_drift_bytes	17689074	bytes	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	finalize.py
 gradle_external_deps	27	deps	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
-gradle_unused_deps_confirmed	1	deps	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	rg -l "chrisbanes" app/src  (haze: zero imports)
+gradle_unused_deps_confirmed	1	deps	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	"rg -l ""chrisbanes"" app/src  (haze: zero imports)"
 duplicate_blocks_exact	110	blocks	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py (K=50 tokens)
 duplicate_blocks_near	195	blocks	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py (normalized)
 duplicate_lines_exact	898	lines	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
@@ -59,7 +59,7 @@ search_index_raw	36731579	bytes	ace6f952	task-agent:ci	cmd
 search_index_gz	10164314	bytes	ace6f952	task-agent:ci	cmd
 search_index_sha	27b8147efd38c3ef80bc758d9c2ca37bdb9eb099667a5451734ccd3e795f0e19	sha256	ace6f952	task-agent:ci	cmd
 search_index_stamp_md5	ba54383f979ed28fba522b355cac7859	md5	ace6f952	task-agent:ci	cmd
-titles_with_tag_residue	0	titles	ace6f952	task-agent:ci	cmd
+titles_with_tag_residue	2	titles	ace6f952	task-agent:ci	cmd
 titles_scanned	137554	titles	ace6f952	task-agent:ci	cmd
 v7_names_covered	511/511	books	ace6f952	task-agent:ci	cmd
 screen_census_defs	62	screens	ace6f952	task-agent:ci	cmd
