@@ -43,7 +43,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-          cache-read-only: false
+          # 2026-12-13 (قياس): كان `false`، وده كان بيكتب مدخل كاش جديد ~0.75–1.1 جيجا
+          # **كل رن** (١٣ مدخل `gradle-home|shot[...]` = الجزء الأكبر من ٥.٣٧ جيجا).
+          # حد كاش الريبو المجاني ١٠ جيجا، وإحنا على ١١.٨٦ ⇒ GitHub بيطرد الأقدم، فالبناء
+          # بيرجع بارد. الرن ده بيرمز صورة شاشة؛ ما يحقّش يملك نص ميزانية الكاش.
+          # الكاتب الوحيد يفضل app-tests (اللي بيحتاج الكاش فعلًا لتستات الـ287 ملف).
+          cache-read-only: true
       - name: KVM
         run: |
           set -euo pipefail
