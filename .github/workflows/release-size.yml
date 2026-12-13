@@ -23,8 +23,10 @@ concurrency:
   # 2026-12-12 (قرار main): على الـref + cancel-in-progress. الـsha في المجموعة كان بيبني طابور
   # (١٥ دفع × ١٢ workflow = ١٨٠ رن). التمن: الكوميتات الوسيطة بيتلغى رنها.
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
+  # 2026-12-13 (قرار main، مقيس): الإلغاء التلقائي هو اللي خلّى المشروع كله يبان فيه «صفر قياس» —
+  # كل دفع بيقتل رن اللي قبله قبل ما يخلّص، والنتيجة بتتكتب على الـsha بتاعها فمفيش سبب يقتلها.
+  # الإلغاء يفضل للبناء بس. القياس مايتلغيش عشان فيه كوميت أحدث.
+  cancel-in-progress: false
 jobs:
   release-size:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
