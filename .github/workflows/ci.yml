@@ -72,9 +72,34 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      # 2026-12-13: `zpk.ShippedPackOpenTest` بيدوّر على الباك المشحون (fail-closed من 2026-12-13)،
+      # والـjob ده ما كانش بينزّله ⇒ كان بيسقط بـ`no *.zpkg in …` على كل رأس. نفس مصدر job الـapp:
+      # release asset `zad_corpus.pack` على تاج `corpus-v1`.
+      - name: Restore the corpus pack (cache keyed by the release tag)
+        id: corpus-cache
+        uses: actions/cache@v4
+        with:
+          path: final_pack/zad_corpus.pack
+          key: corpus-pack-corpus-v1
+
+      - name: Download the corpus pack from release corpus-v1 (first run only)
+        if: steps.corpus-cache.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p final_pack
+          if ! gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"; then
+            echo "::error::release corpus-v1 أو الأصل zad_corpus.pack مش موجود — ShippedPackOpenTest محتاجه. ارفع الأصل على التاج."
+            exit 1
+          fi
+          ls -l final_pack/zad_corpus.pack
+
       # 2026-12-11: zpk منفصل عن core، و EntryCapTest (سقف حجز المدخل الواحد) عايش فيه.
       # من غير السطر ده التست كان مش بيتشغّل في أي مكان ويفضل أخضر من غير ما يقيس حاجة.
       - name: Unit tests (core + zpk)
+        env:
+          ZAD_PACK: ${{ github.workspace }}/final_pack/zad_corpus.pack
         run: gradle :core:test :zpk:test --no-daemon --stacktrace
 
       - name: Summarize the run (counts + first 10 failures)

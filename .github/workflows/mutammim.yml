@@ -65,6 +65,26 @@ jobs:
           set -euo pipefail
           python3 tools/mutammim.py --tree . can-push
 
+      - name: ملخص الرن — كل مخرجات المتمم في صفحة الرن
+        if: always()
+        run: |
+          set -uo pipefail
+          {
+            echo "## المتمم — دورة ${{ github.sha }}"
+            for f in mutammim_cycle.txt mutammim_gate.txt mutammim_props.txt mutammim_alerts.txt mutammim_deliver.txt; do
+              echo
+              echo "### $f"
+              if [ -f "$f" ]; then
+                echo '```'
+                head -40 "$f"
+                echo '```'
+              else
+                echo "_(الملف مش موجود — الخطوة اللي بتكتبه ما اشتغلتش)_"
+              fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "MUTAMMIM_SUMMARY_WRITTEN"
+
       - name: تثبيت الحالة في الشجرة الحقيقية (السجل والإنذارات)
         if: always()
         run: |
