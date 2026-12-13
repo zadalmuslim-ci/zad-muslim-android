@@ -500,6 +500,9 @@ jobs:
             app/build/test-results/testDebugUnitTest/
             app/build/reports/tests/testDebugUnitTest/
             app/build/test-out/
+            # 2026-12-14 (أمر main): الرندرات بتتولد جوّه JVM التست وبتموت مع العامل،
+            # فأي مقارنة بيزلاين كانت بلا صورة حالية (صف 0030-0031 واقف INSUFFICIENT ساعتين).
+            app/build/screens/render/
             shard_classes.txt
             shard_xml_count.txt
             shard_numbers.txt
