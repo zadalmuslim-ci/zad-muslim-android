@@ -1091,7 +1091,7 @@ e52466efda706515a41d12ef1f808818f5a534ebb652b43824efd460f215c50c  ./app/src/main
 3a158d1412628cbed29ac7adbf893dd54cc914f750552e73e056dec5e088fbf4  ./app/src/main/java/com/zadmuslim/app2/NarratorCardsApp.kt
 155a2014cb3c82db0e0f2d2e14d9a79c0e0a869e5f782cfe0266a561540bacdc  ./app/src/main/java/com/zadmuslim/app2/NarratorRoute.kt
 8be73bd2905ded219689fb293e42f01922f71b84ac520970ebfb5e7b082eed4c  ./app/src/main/java/com/zadmuslim/app2/NarratorScreen.kt
-bfdfa3cb84e3d2caffeff3f933aa4cc411ca193c6733548d35dacd450a742bdb  ./app/src/main/java/com/zadmuslim/app2/Narrators.kt
+a2b36035a94c71cf00a437b0cde2472af477a1d1102a488b36af62642f069f73  ./app/src/main/java/com/zadmuslim/app2/Narrators.kt
 79bc6b13c68468520b760b2680356314f220d00a692e24b3bf02a68ba52b1a3d  ./app/src/main/java/com/zadmuslim/app2/NavShapes.kt
 f46c238b2d46f930fd435ad8957a0291d4a70761558e06f4753db83f234906e8  ./app/src/main/java/com/zadmuslim/app2/NotificationGate.kt
 247fd6ec6c645c6b29270cf973d08c778161dcdd2299b0ebed9f37216a52b21d  ./app/src/main/java/com/zadmuslim/app2/NotifyDeniedLine.kt
@@ -1700,7 +1700,7 @@ f2f0330e150b965d39604e73ea55c2850084afa5a568c53569614652f0d8df2f  ./app/src/test
 827ac00674153eb284d53aaf42265537a53971925df17973f77732fc925e39a9  ./app/src/test/java/com/zadmuslim/app2/MushafViewPrefsTest.kt
 b770a24efecab3e6beda538a51e70f00f36acf35aafe6bea4bb593e7a8fee5e6  ./app/src/test/java/com/zadmuslim/app2/MushafWordIntegrityTest.kt
 f9fac67765aeb5f63e4e2a93f610023076b185b6180f3ba33006218f678c886a  ./app/src/test/java/com/zadmuslim/app2/NarratorCardsAppTest.kt
-516af1d78591039f2ea9c5afc7382ffa42afcfd94c36237db7d1078eb1888fd7  ./app/src/test/java/com/zadmuslim/app2/NarratorIndexGateTest.kt
+bd7e49e91f9fad77c2fd779bc00f5873a414a0933703e5ebc8c60c2a3da23715  ./app/src/test/java/com/zadmuslim/app2/NarratorIndexGateTest.kt
 7ba7e63c5be128fbafd16cdad7ed62c3502994f701e65f66364df4917972f352  ./app/src/test/java/com/zadmuslim/app2/NarratorRouteTest.kt
 e14f64aa079219e4547230e8da631d266758c790f1bbfca7b65fa9a6e92232a2  ./app/src/test/java/com/zadmuslim/app2/NarratorsTest.kt
 8ae0249939a77caba79379068a978d0a421bf0171db11b4608464b4f4032e0b7  ./app/src/test/java/com/zadmuslim/app2/NavDiagTest.kt
@@ -1977,8 +1977,7 @@ f5473912448476772ea2ed9929dfb381f31cd2d70979e1b9fb757809e823a896  ./core/src/mai
 9cea3d0917c8e8fcce9c0d8df5a16c44f2cd8c710ae5a3298ca9993fe9ecb577  ./core/src/main/kotlin/zadcore/LibSearch.kt
 192717de9d7476335dd23b581d51431fbd6f09e2322c5323a6981dbd51e7157e  ./core/src/main/kotlin/zadcore/MushafTone.kt
 4d25665a5f5714019d359fbc8a1a2eb54b24a99bc69f78009d3efb037b2cb6fc  ./core/src/main/kotlin/zadcore/NarratorCard.kt
-80c6892ef3c9c5649bd4a0a0d988b2816ff3760c8160ad093b3a8e06b16f4d57  ./core/src/main/kotlin/zadcore/NarratorIndex.kt
-ae660456d235461e45083efc0a6b495ddafd2bde4029201a52fe5c0d4cb292cc  ./core/src/main/kotlin/zadcore/NarratorIndexBuild.kt
+726a0ab1bb272cb3fcc752581a88c3906b208b8dbea278d09e1afc76d03b873a  ./core/src/main/kotlin/zadcore/NarratorIndex.kt
 6b1153fa87abc56cadc79d509d95f984075f1638e06ae017e9228be3b3091119  ./core/src/main/kotlin/zadcore/NarratorKey.kt
 6d91d2c9f3e326049146f19d6e3291fa6ddad4fc7d28dd38219d8e21533952e8  ./core/src/main/kotlin/zadcore/NumberIndex.kt
 7f686d21cb7f81ac39abbd273c5162c2bf16853961a95ce64860e453ddc81731  ./core/src/main/kotlin/zadcore/P3Check.kt

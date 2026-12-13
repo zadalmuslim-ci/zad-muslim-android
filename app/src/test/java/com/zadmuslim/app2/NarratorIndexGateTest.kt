@@ -6,7 +6,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import zadcore.NarratorIndex
-import zadcore.NarratorIndexBuild
 
 /**
  * بوابة انحراف فهرس الرواة: الملف المشحون لازم يطابق توليده من الكتب المشحونة **بايتًا ببايت**.
@@ -25,7 +24,7 @@ class NarratorIndexGateTest {
             return
         }
         val data = File("src/main/assets/data")
-        val regenerated = NarratorIndex.build(NarratorIndexBuild.bookLabels(data), NarratorIndexBuild.entries(data))
+        val regenerated = NarratorIndex.buildFromDir(data)
         val onDisk = shipped.readBytes()
         val idx = NarratorIndex.read(onDisk)
         println("NARRATOR_INDEX_GATE shipped=" + onDisk.size + " regenerated=" + regenerated.size +
