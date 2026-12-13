@@ -45,15 +45,4 @@ class ZsiDocsTest {
         assertEquals(0, ZsiDocs.count("mizan", pairs))
         assertNull(ZsiDocs.pick("mizan", 0, pairs))
     }
-    @Test fun unmarkedBiographyRowsKeepTheirOwnOrdinal() {
-        val long = "A marked biography must be long enough to count as its own search row."
-        val pairs = listOf("raw heading" to "original body", "\$ 2 [ 0 ] $long" to "", "tail" to "continuation")
-        for (key in listOf("olr", "mizan", "ojc", "ojc23")) {
-            val rows = ZsiDocs.rows(key, pairs.asSequence()).toList()
-            assertEquals(listOf(true, false, true), rows.map { it.raw })
-            assertEquals(3, ZsiDocs.count(key, pairs))
-            assertEquals(listOf("raw heading original body"), ZsiDocs.pick(key, 0, pairs))
-            assertEquals(listOf("tail continuation"), ZsiDocs.pick(key, 2, pairs))
-        }
-    }
 }

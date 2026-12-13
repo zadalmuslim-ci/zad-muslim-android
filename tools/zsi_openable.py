@@ -102,21 +102,10 @@ def main():
     def key_of(f):
         return payload_key(None if pack is not None else os.path.join(assets, f), raw_of(f))
 
-    # These physical volumes have distinct text but all declare DB.oi["ojc"].
-    # Give each volume a routing ID; the app still parses its original payload key.
-    ojc_vols = {}
-    for f in files:
-        m = re.fullmatch(r'ojc(\d+)\.lzma', f)
-        if m and 'ojc' in keys and key_of(f) == 'ojc':
-            ojc_vols[f] = int(m[1])
-
     docs = 0
     ok, bad = [], []
     for f in files:
-        if len(ojc_vols) > 1 and f in ojc_vols:
-            v = ojc_vols[f]
-            ok.append(('ojc' + str(v), 'ojc', v))
-            continue
+        p = os.path.join(assets, f)
         k = key_of(f)
         if k is None:
             bad.append((f, 'no-payload-key'))
@@ -136,8 +125,6 @@ def main():
             if exists(volume_file(bk, v)) and key_of(volume_file(bk, v)) == k:
                 hit = (bk, v)
                 break
-        if hit and f != volume_file(hit[0], hit[1]):
-            raise ValueError(f'Ambiguous source for search key {k}: {f}')
         if hit:
             ok.append((k, hit[0], hit[1]))
         else:

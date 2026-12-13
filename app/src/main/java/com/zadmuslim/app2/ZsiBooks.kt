@@ -20,8 +20,6 @@ import zadcore.DisplayText
  */
 object ZsiBooks {
 
-    private val OJC_VOLUME = Regex("ojc[1-9][0-9]*")
-
     /** سطر من الجدول المشحون. */
     private class Ref(val bookKey: String, val vol: Int, val file: String)
 
@@ -105,7 +103,7 @@ object ZsiBooks {
                 if (ref.bookKey.isNotEmpty() && l != null) {
                     val book = l.books.firstOrNull { it.key == ref.bookKey }
                     if (book != null) {
-                        val secs = rawSections(key, ref.file) ?: if (book.src == "direct" && !ref.file.endsWith(".lzma")) sectionsOf(book, ref.vol) else null
+                        val secs = sectionsOf(book, ref.vol) ?: rawSections(key, ref.file)
                         if (secs != null && secs.isNotEmpty()) {
                             found = Entry(book, ref.vol, name(book, ref.vol), secs)
                         }
@@ -175,10 +173,8 @@ object ZsiBooks {
         val k = "raw#" + key
         synchronized(lock) { if (sectionsCache.containsKey(k)) return sectionsCache[k] }
         val s = try {
-            val js = if (file.endsWith(".lzma")) Oi.text(file) else BookPack.volumeBytes(file)?.toString(Charsets.UTF_8)
-            if (js == null) return null
-            val payloadKey = if (OJC_VOLUME.matches(key) && js.contains("oi[\"ojc\"]")) "ojc" else key
-            Books.sections(js, "oi[\"$payloadKey\"]")
+            val bytes = BookPack.volumeBytes(file) ?: return null
+            Books.sections(String(bytes, Charsets.UTF_8), "oi[\"$key\"]")
         } catch (e: Throwable) {
             ErrLog.log("zsi.raw", key + " " + file + ": " + e.javaClass.simpleName)
             null
