@@ -28,6 +28,24 @@ import tempfile
 
 PARA = 60
 
+# قاعدة 2026-12-13: العنوان ≥٢٥ حرف بفاتحة نثر ومش «و»+رأس بيتعرض متن مش عنوان.
+# مرآة OiSectionJoin.asText بالحرف — اختلافهم يعني البوابة بتقيس عرض تاني عن اللي بيشوفه المستخدم.
+PROSE_OPEN = re.compile(r'^\s*(?:و|قال|عن|ثم|وقد|وكان|وقال|وهو|فقال|وذكر|وولد|ومات|توفي|ولد)')
+HEAD_W = re.compile(r'^\s*و\s*(?:ذكر|باب|فصل|وفاة|ترجمة|مسألة|كتاب|الباب|الفصل|الترجمة|وفيات)(?![\w])')
+PROSE_MIN = 25
+
+
+def _as_text(title):
+    t = (title or "").strip()
+    if len(t) >= PARA:
+        return True
+    if len(t) < PROSE_MIN:
+        return False
+    if HEAD_W.search(t):
+        return False
+    return bool(PROSE_OPEN.search(t))
+
+
 
 def _join_sections(secs):
     """نسخة بايثون من `OiSectionJoin.join` (Kotlin) — نفس القواعد بالحرف."""
@@ -44,7 +62,7 @@ def _join_sections(secs):
 
 def _join_build(run):
     first_t, first_b = run[0][1], run[0][2]
-    head = first_t if (first_t.strip() and len(first_t.strip()) < PARA) else ""
+    head = first_t if (first_t.strip() and not _as_text(first_t)) else ""
     parts = []
     if not head:
         parts.append(first_t)

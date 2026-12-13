@@ -24,6 +24,34 @@ object OiSectionJoin {
     /** حد «العنوان اللي هو فقرة» — نفس الحد المقيس في الجرد (١٥٬٥٩٩ قسم ≥ ٦٠ حرفًا). */
     const val PARA = 60
 
+    /** فاتحة نثر: عنوان القسم اللي بيبدأ بكده هو نص، مش عنوان. */
+    private val PROSE = Regex(
+        "^\\s*(?:و|قال|عن|ثم|وقد|وكان|وقال|وهو|فقال|وذكر|وولد|ومات|توفي|ولد)"
+    )
+
+    /** استثناء: «و» + كلمة رأس ⇒ عنوان حقيقي («ووفاة فلان» · «وذكر كذا») — يفضل عنوان. */
+    private val HEAD_W = Regex(
+        "^\\s*و\\s*(?:ذكر|باب|فصل|وفاة|ترجمة|مسألة|كتاب|الباب|الفصل|الترجمة|وفيات)(?![\\p{L}\\p{N}_])"
+    )
+
+    /** أقل طول يتحوّل بيه العنوان نص بفاتحة نثر — تحته عناوين حقيقية زي «ذكر شجاعته». */
+    const val PROSE_MIN = 25
+
+    /**
+     * هل العنوان نص يتعرض كمتن؟
+     *   · ≥٦٠ حرف ⇒ نص دايمًا (فوق ٦٠ كل اللي اتقاس نثر ٨/٨).
+     *   · ٢٥–٥٩ + فاتحة نثر + مش «و»+رأس ⇒ نص (٢٤٬٦٨١ قسم · غلط ١٣٦ = ٠٫٦٪، أقل من حد ٢٪).
+     *   · غير كده ⇒ عنوان: بيتعرض عنوان ويفضل في الفهرس.
+     * القاعدة بتغيّر **مكان** النص (عنوان↔متن) مش حروفه — فمجموع الحروف قبل = بعد.
+     */
+    fun asText(title: String): Boolean {
+        val t = title.trim()
+        if (t.length >= PARA) return true
+        if (t.length < PROSE_MIN) return false
+        if (HEAD_W.find(t) != null) return false
+        return PROSE.find(t) != null
+    }
+
     /**
      * قسم للعرض. [title] فاضي معناه «مفيش عنوان» — يتعرض النص لوحده.
      * [parts] هي النصوص بالترتيب الأصلي، و[text] بيفصل بينها بسطرين (فاصل عرض، مش محتوى).
@@ -58,7 +86,7 @@ object OiSectionJoin {
 
         val firstT = run[0].second
         val firstB = run[0].third
-        val headAsTitle = firstT.isNotBlank() && firstT.trim().length < PARA
+        val headAsTitle = firstT.isNotBlank() && !asText(firstT)
         val parts = ArrayList<String>(run.size * 2)
         if (!headAsTitle) {
             parts.add(firstT)

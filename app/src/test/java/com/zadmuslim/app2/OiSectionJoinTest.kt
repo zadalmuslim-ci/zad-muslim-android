@@ -1,6 +1,7 @@
 package com.zadmuslim.app2
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -97,5 +98,25 @@ class OiSectionJoinTest {
         assertEquals(1, j.size)
         assertEquals("", j[0].title)
         assertEquals(0, allOf(j))
+    }
+
+    /** 2026-12-13: ٢٥+ حرف بفاتحة نثر = متن · «و»+رأس = عنوان. التستين بيمنعوا الرجوع. */
+    @Test
+    fun `عنوان ثلاثين حرفًا بيفتتح ب وكان يتعرض متن`() {
+        val t = "وكان ثقة من الحفاظ، مات سنة أربع"
+        assertTrue(t.length in 25..59)
+        assertTrue(OiSectionJoin.asText(t))
+        val j = OiSectionJoin.join(listOf(t to "", "ذكر وفاته" to ""))
+        assertEquals("", j[0].title)
+        assertTrue(j[0].text.contains("وكان ثقة"))
+    }
+
+    @Test
+    fun `عنوان ثلاثين حرفًا بيفتتح ب ووفاة يفضل عنوان`() {
+        val t = "ووفاة فلان بن فلان سنة أربعين ومائة"
+        assertTrue(t.length in 25..59)
+        assertFalse(OiSectionJoin.asText(t))
+        val j = OiSectionJoin.join(listOf(t to "", "ذكر خبره" to ""))
+        assertEquals(t, j[0].title)
     }
 }
