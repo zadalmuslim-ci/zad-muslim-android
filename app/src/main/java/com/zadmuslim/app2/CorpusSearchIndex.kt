@@ -41,8 +41,13 @@ object CorpusSearchIndex {
         class Failed(val reason: String) : State()
     }
 
-    /** سقف ذاكرة الفهرس البديل: ثلث كومة الجهاز، بين ٣٢ و١٦٠ ميجا. */
-    val BUDGET: Long = (Runtime.getRuntime().maxMemory() / 3).coerceIn(32L shl 20, 160L shl 20)
+    /**
+     * 2026-12-13 (قرار محمد عبر main): سقف **ثابت ٣٢ ميجا**، مش مشتق من كومة الجهاز.
+     * السبب: السقف المتغيّر كان بيوصل ١٦٠ ميجا على جهاز ٤ جيجا — يعني الجهاز الأكبر بياخد رام أكتر،
+     * وده عكس المطلوب: رام أكبر معناها مساحة أكبر لبرامج تانية، مش شهية أكبر عندنا.
+     * الفهرس نفسه على القرص، و٣٢ ميجا كافية لصفحة وقارئ.
+     */
+    val BUDGET: Long = 32L shl 20
 
     var state: State by mutableStateOf(State.Idle)
         private set
