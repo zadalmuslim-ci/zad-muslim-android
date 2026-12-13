@@ -628,26 +628,31 @@ private fun OrnateDailyBoard() {
         Modifier.fillMaxWidth().padding(top = dpx(DesignTokens.SPACE[4].toFloat())),
         verticalArrangement = Arrangement.spacedBy(dpx(DesignTokens.SPACE[2].toFloat())),
     ) {
-        BoardRow("أهدافي", ar(goals) + " هدف", "board_goals") { Nav.go("goals", 1) }
-        BoardRow("أولويات النهاردة", ar(prio), "board_prio") { Nav.go("b3Prio", 1) }
-        BoardRow("برنامجي اليومي", ar(program) + " بند", "board_program") { Nav.go("program", 1) }
-        BoardRow("آخر قيد صحي", health?.title ?: "مفيش قيد", "board_health") { Nav.go("health", 1) }
+        // 2026-12-14 (G202، قرار المالك): الرقم بيفضل والزرار الميّت بيتشال. الأربعة دول أهدافهم
+        // (goals · b3Prio · program · health) في GEN_ENTRIES ومش مسجّلة، فبيتعرضوا ككروت إحصائية.
+        // لما أي شاشة منهم تتسجّل، Registry.nav بترجّع الدالة لوحدها والصف يرجع زرار من غير أي تعديل هنا.
+        BoardRow("أهدافي", ar(goals) + " هدف", "board_goals", Registry.nav("goals"))
+        BoardRow("أولويات النهاردة", ar(prio), "board_prio", Registry.nav("b3Prio"))
+        BoardRow("برنامجي اليومي", ar(program) + " بند", "board_program", Registry.nav("program"))
+        BoardRow("آخر قيد صحي", health?.title ?: "مفيش قيد", "board_health", Registry.nav("health"))
     }
 }
 
 @Composable
-private fun BoardRow(label: String, value: String, tag: String, onOpen: () -> Unit) {
+private fun BoardRow(label: String, value: String, tag: String, onOpen: (() -> Unit)?) {
+    var m = Modifier.fillMaxWidth()
+        .border(
+            dpx(DesignTokens.HAIRLINE_THICK_DP),
+            GOLD.copy(alpha = 0.45f),
+            RoundedCornerShape(dpx(DesignTokens.SPACE[2].toFloat())),
+        )
+        .background(CARD_NAVY.copy(alpha = 0.45f), RoundedCornerShape(dpx(DesignTokens.SPACE[2].toFloat())))
+    // 2026-12-14 (G202): بلا هدف ⇒ مفيش clickable ولا ripple ولا pressed state — كارت إحصائي مش زرار.
+    if (onOpen != null) m = m.zadClickable { onOpen() }
+    m = m.padding(horizontal = dpx(DesignTokens.SPACE[3].toFloat()), vertical = dpx(DesignTokens.SPACE[2].toFloat()))
+        .testTag(tag)
     Row(
-        Modifier.fillMaxWidth()
-            .border(
-                dpx(DesignTokens.HAIRLINE_THICK_DP),
-                GOLD.copy(alpha = 0.45f),
-                RoundedCornerShape(dpx(DesignTokens.SPACE[2].toFloat())),
-            )
-            .background(CARD_NAVY.copy(alpha = 0.45f), RoundedCornerShape(dpx(DesignTokens.SPACE[2].toFloat())))
-            .zadClickable { onOpen() }
-            .padding(horizontal = dpx(DesignTokens.SPACE[3].toFloat()), vertical = dpx(DesignTokens.SPACE[2].toFloat()))
-            .testTag(tag),
+        m,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(label, color = CREAM, fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.LABEL)))

@@ -450,7 +450,12 @@ fun ScreenQuarantined(id: String, onClear: () -> Boolean) {
 
 @Composable
 fun App(quran: List<Surah>) {
-    val defs = remember(Registry.extra.size) { Registry.all() + Registry.extra.toList() }
+    val defs = remember(Registry.extra.size) {
+        (Registry.all() + Registry.extra.toList()).also { d ->
+            // 2026-12-14 (G202): الأزرار بتسأل القايمة دي قبل ما ترسم نفسها قابلة للضغط.
+            Registry.registeredIds = HashSet<String>(d.size).also { set -> d.forEach { set.add(it.id) } }
+        }
+    }
     // شكل التنقّل من السمة الشغالة: ٨ أشكال معلنة في حقل `layout`، و`NavShape.ofTheme` بيحوّلها.
     // الدوك القديم بقى الشكل ١ منها، فمفيش سمة اتغيّر شكلها من غير ما الشكل يبقى منفّذ.
     val navShape = NavShape.ofTheme(Theme22Material.active())
@@ -822,7 +827,9 @@ fun Prayer() {
                 .clip(V2.Shape.card())
                 .background(v.card)
                 .border(hair, v.cardEdge, V2.Shape.card())
-                .zadClickable { Nav.go("tracker", 1) }
+                // 2026-12-14 (G202): «متابعة صلوات اليوم» هدفها tracker ومش مسجّل — الرقم بيفضل والضغط بيتشال
+                // لحد ما الشاشة تتبنى، والضغط يرجع في نفس الكوميت اللي بيسجّلها.
+                .then(if ("tracker" in Registry.registeredIds) Modifier.zadClickable { Nav.go("tracker", 1) } else Modifier)
                 .padding(horizontal = v2space(2), vertical = v2space(2))
                 .testTag("digest_tracker_open"),
             verticalAlignment = Alignment.CenterVertically,
