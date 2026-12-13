@@ -98,7 +98,12 @@ jobs:
             echo "STATE_NO_CHANGE"
           else
             git commit -m "mutammim: دورة $(date -u +%FT%TZ)"
-            git push origin "HEAD:${{ github.ref_name }}"
+            # 2026-12-13 (قرار main): حالة المتمم مش كود. الدفع على فرع الكود بيحرّك الرأس
+            # اللي بنقيس عليه تحت إيدينا كل دورة — وده اللي بيكسر أي قياس ثابت.
+            # الفرع `mutammim/state` للقطة الحالة بس، و`ci/**` يفضل للكود والقياس.
+            # القوة مقصودة: كل دورة بتبني لقطة من رأس الكود الحالي، فالسجل مش تراكمي
+            # والفرع قابل للاستبدال.
+            git push --force origin "HEAD:mutammim/state"
             echo "STATE_PUSHED $(git rev-parse --short HEAD)"
           fi
 
