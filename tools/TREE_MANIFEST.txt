@@ -1894,7 +1894,7 @@ d2c4f1f9b8300b18d417fcc187bd434c22062cd8c7e6b7f42c1d293a8e217c85  ./app/src/test
 4628de04d4077216d61d42dd1bd8ac849f85fe44cf42f988e0cc16c898679324  ./app/src/test/java/com/zadmuslim/app2/VolIntegrityTest.kt
 340cef20edc0d2c6a79368d3bd7565cddb0e3ec59f1b55f4305b7215e3cb6a4f  ./app/src/test/java/com/zadmuslim/app2/VolIntegrityWiringTest.kt
 add4322f8ed985635887fdc5ee9f14e2eb36b8dfd407eef0ab9e49ce4a65a818  ./app/src/test/java/com/zadmuslim/app2/VolPackTest.kt
-5c624e490cab5e09a6c4fed5e7a1668b17cb2fc32763d7bba0292d645b2756f9  ./app/src/test/java/com/zadmuslim/app2/WaveOneScreensTest.kt
+48fab5fd4b4973fc22dfa05cc5eeeb198468864a9ef325985d287c78f209e835  ./app/src/test/java/com/zadmuslim/app2/WaveOneScreensTest.kt
 d543a30c28e6e231eacbe5fe0fa82e9592b22a18f475d09eac04b4132b895546  ./app/src/test/java/com/zadmuslim/app2/WhereAmIRowHeightTest.kt
 38c7912af7b184ae1dbf0b2be2dce473c6cbdccd444da2ea05423e802e4cd339  ./app/src/test/java/com/zadmuslim/app2/WidgetIqamaShotTest.kt
 33fd9fb9ffd58b7aa5a1002f144e2362e9a5ed6647756180d65892afc86ccff4  ./app/src/test/java/com/zadmuslim/app2/WidgetTest.kt
@@ -2195,7 +2195,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-b98f2cf8fd530f0202055a6f6857c4da48f59bba9203e43bb95b94d6a1499ce2  ./docs/NUMBERS.md
+4b9d07a23f35971ed2383e62696d49d53f59c793adb6761ed923b3d6a15dcb3c  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 822e5f51d3a2e53e85ca30e806442ad01e6103d678038a0e78d2328b5dd7b6b5  ./docs/SEARCH.md
