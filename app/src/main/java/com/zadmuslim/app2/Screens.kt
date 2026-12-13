@@ -511,8 +511,16 @@ object Registry {
 
 /** المعروض = اليدوي، أو له مدخل في screens_snap، أو له مسار تنقّل قديم معروف. */
 object Showable {
+    /**
+     * 2026-12-13 (جرد مقيس): شاشات `UDSpec` كانت بتتشال هنا قبل العرض. التلات شروط اللي فوق كلها عن
+     * **محتوى مشحون** (`screens_snap`) أو **مسار قديم**، وشاشة بيانات المستخدم مالهاش محتوى مشحون:
+     * محتواها بياناته هو، بتتخزن على الجهاز وبتتعرض من `UserDataSpecs.defs()`. فالسطر الرابع مش تسامح
+     * مع شاشة فاضية — ده الشرط الصح لنوع الشاشة. قبله: ٠ من ٦٢ واصلها المستخدم. بعده: ٦٢ من ٦٢ بقت
+     * مداخل حقيقية في `Registry.all()` (قايمة الشاشات وفهرس البحث).
+     */
     fun yes(id: String, hand: Boolean): Boolean =
-        hand || Snaps.map.containsKey(id) || LegacyRoutes.destinations.containsKey(id)
+        hand || Snaps.map.containsKey(id) || LegacyRoutes.destinations.containsKey(id) ||
+            UserDataSpecs.BY_ID.containsKey(id)
 }
 
 fun rowsOf(v: Any?, f: (Map<*, *>) -> Row): List<Row> = Casts.listOr(v)?.mapNotNull { Casts.mapOr(it)?.let(f) } ?: emptyList()

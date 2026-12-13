@@ -8669,6 +8669,24 @@ CANARY["G180"] = ("__files__", [
 ])
 
 
+# ---------------------------------------------------------------- G181: شاشات UDSpec موصولة
+# 2026-12-13: ٦٢ شاشة UDSpec في الكود و٠ واصلها المستخدم — `Showable.yes` كان بيشيلهم قبل العرض.
+def _g181(root):
+    import importlib.util
+    here = os.path.dirname(os.path.abspath(__file__))
+    p = os.path.join(here, 'gate_ud_reach.py')
+    spec = importlib.util.spec_from_file_location('g181_ud_reach', p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.gate(root)
+
+GATES.append(("G181", "شاشات بيانات المستخدم موصولة n/m (الأرضية ٦٢) — أحمر لو أقل أو لو بتقارن صفر", _g181))
+# كاناري G181: شاشة UDSpec معرّفة في شجرة `Showable` فيها مش بيعدّيها ⇒ لازم تحمرّ.
+CANARY["G181"] = ("__files__", [
+    ("app/src/main/java/com/zadmuslim/app2/ZzCanaryUdSpec.kt",
+     'package com.zadmuslim.app2\n\nval zzCanaryUd = UDSpec("zzcanary_ud", "كاناري", UDKind.RECORDS, listOf("أ"))\n'),
+])
+
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):
