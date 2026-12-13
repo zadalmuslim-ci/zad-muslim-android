@@ -8787,6 +8787,21 @@ CANARY["G185"] = ("__files__", [
     ("app/src/main/assets/oi_index.js", 'window.DB={};DB.oiIdx={"zz": [{"id": 1, "secs": []}]};\n'),
 ])
 
+# ---------------------------------------------------------------- G186: MANIFEST_ALL مطابق لمانيفست الباكات
+# 2026-12-13 (قرار main): MANIFEST_ALL.tsv كان لسه بيقول إن oi_new6.pack فيه data/oi_lz/risala.lzma
+# والحزمة مفيهاش المدخل ده من 28e43636. ملف قياس بيكذب أخطر من بوابة حمرا ⇒ بوابة تقارن سطر بسطر.
+import gate_manifest_all as _g186
+
+GATES.append(("G186", "مانيفست الباكات: MANIFEST_ALL مطابق لمانيفست كل حزمة سطر بسطر", _g186.G186))
+# كاناري G186: مانيفست حزمة فيه data/zz/a.js وMANIFEST_ALL بيقول data/zz/b.js ⇒ FAIL بالاسم.
+CANARY["G186"] = ("__files__", [
+    ("app/src/main/assets/zz.manifest",
+     "ZPKMANIFEST2 1\n" + "0" * 64 + " data/zz/a.js\nZPKMANIFEST2-END " + "0" * 64 + "\n"),
+    ("tools/MANIFEST_ALL.tsv",
+     "# pack\tpath\tbytes\nzz.pack\tdata/zz/b.js\t10\n"),
+])
+
+
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):
