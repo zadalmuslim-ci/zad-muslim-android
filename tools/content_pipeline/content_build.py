@@ -56,7 +56,7 @@ def build_one(r):
     key = r['key']
     dst = os.path.join(OUT, key + '01.lzma')
     if os.path.exists(dst) and os.path.getsize(dst) > 1000:
-        return [key, 'SKIP', 0, 0]
+        return [key, 'SKIP-EXISTS', 0, 0]
     path = os.path.join(SRC, key.replace('/', '_') + '.txt')
     if not os.path.exists(path):
         return [key, 'NOSRC', 0, 0]
@@ -83,7 +83,7 @@ def cmd_fetch(args):
     def one(r):
         p = os.path.join(SRC, r['key'].replace('/', '_') + '.txt')
         if os.path.exists(p) and os.path.getsize(p) > 1000:
-            return r['key'], 'SKIP', os.path.getsize(p)
+            return r['key'], 'SKIP-EXISTS', os.path.getsize(p)
         code = subprocess.run(['curl', '-sL', '--max-time', '240', '--retry', '2', '-o', p,
                                '-w', '%{http_code}', r['url']], capture_output=True, text=True).stdout.strip()
         size = os.path.getsize(p) if os.path.exists(p) else 0
@@ -95,10 +95,12 @@ def cmd_fetch(args):
 
     with cf.ThreadPoolExecutor(max_workers=args.workers) as ex:
         res = list(ex.map(one, rows))
-    ok = sum(1 for x in res if x[1] in ('OK', 'SKIP'))
-    print('fetch: %d/%d ok, %d bytes' % (ok, len(res), sum(x[2] for x in res)))
+    ok = sum(1 for x in res if x[1] == 'OK')
+    skip = sum(1 for x in res if x[1] == 'SKIP-EXISTS')
+    print('fetch: %d/%d ok, %d skipped (الملف موجود، مش محمّل)، %d bytes'
+          % (ok, len(res), skip, sum(x[2] for x in res)))
     for x in res:
-        if x[1] not in ('OK', 'SKIP'):
+        if x[1] not in ('OK', 'SKIP-EXISTS'):
             print('FAIL', x)
 
 

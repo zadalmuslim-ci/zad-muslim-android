@@ -124,6 +124,10 @@ private val ZAD_SETTINGS: List<ZadSetting> = listOf(
 @Composable
 fun ZadSettingsScreen(d: ZadIdentity.Direction = ZadIdentity.current) {
     val p = v2Palette(d)
+    // 2026-12-13: سطر واحد بيغطي **كل** مسارات الكتابة — حتى اللي بتكتب على خيط في الخلفية
+    // (`writeAsync`) واللي مالهاش شاشة تخصها. القاعدة: رسالة على الشاشة للحاجة اللي المستخدم
+    // بيعتمد عليها، وتسجيل ظاهر للباقي. مفيش حوار، ومفيش كتابة بتفشل من غير ما تتقال.
+    val writeFault = WriteFaults.lineOrNull()?.trim()
     LazyColumn(
         Modifier.fillMaxSize().testTag("settings_hub"),
         contentPadding = PaddingValues(bottom = dockReserve()),
@@ -136,6 +140,15 @@ fun ZadSettingsScreen(d: ZadIdentity.Direction = ZadIdentity.current) {
                 tag = "settings_title",
                 sub = "الصلاحيات والنسخ الاحتياطي والمصادر، كل واحدة في مجموعتها",
             )
+        }
+        if (writeFault != null) {
+            item(key = "write_faults") {
+                ZadType(
+                    writeFault + " — أعد المحاولة",
+                    ZadIdentity.Role.CAPTION, d, p.inkMuted,
+                    tag = "settings_write_faults",
+                )
+            }
         }
         item(key = "big_clear") {
             Box(Modifier.zadEnterD(d, 0)) {

@@ -45,9 +45,9 @@ object MyGroup {
         }.filter { it.name.isNotEmpty() }
     }
 
-    private fun save(list: List<Member>) {
+    /** `false` = المجموعة مش محفوظة. */
+    private fun save(list: List<Member>): Boolean =
         UserData.put(STORE, UserData.encodeRows(list.map { UDRow(it.name, it.target.toString(), it.done.toLong()) }))
-    }
 
     /** إضافة عضو. `null` = اتضاف، ونص = السبب (والشاشة بتعرضه). */
     fun add(name: String, target: Int = DEFAULT_TARGET): String? {
@@ -56,25 +56,31 @@ object MyGroup {
         val list = members()
         if (list.size >= MAX_MEMBERS) return "المجموعة وصلت الحد (" + MAX_MEMBERS + ") — امسح واحد الأول"
         if (list.any { it.name == n }) return "«" + n + "» موجود في مجموعتك خلاص"
-        save(list + Member(n, target.coerceIn(1, 100), 0))
+        // 2026-12-13: العضو بيظهر في القايمة بس لما يتكتب على القرص.
+        if (!save(list + Member(n, target.coerceIn(1, 100), 0))) return SaveNote.FAILED
         return null
     }
 
-    /** +١ لعضو. */
-    fun bump(index: Int) {
+    /** +١ لعضو. `null` = اتحفظ، ونص = السبب. */
+    fun bump(index: Int): String? {
         val l = members().toMutableList()
-        val m = l.getOrNull(index) ?: return
+        val m = l.getOrNull(index) ?: return null
         l[index] = m.copy(done = m.done + 1)
-        save(l)
+        return if (save(l)) null else SaveNote.FAILED
     }
 
-    fun remove(index: Int) {
+    fun remove(index: Int): String? {
         val l = members().toMutableList()
-        if (index in l.indices) { l.removeAt(index); save(l) }
+        if (index !in l.indices) return null
+        l.removeAt(index)
+        return if (save(l)) null else SaveNote.FAILED
     }
 
     /** «يوم جديد»: التقدّم بيبدأ من صفر والهدف بيفضل. */
-    fun resetDay() { save(members().map { it.copy(done = 0) }) }
+    fun resetDay(): String? {
+        val next = members().map { it.copy(done = 0) }
+        return if (save(next)) null else SaveNote.FAILED
+    }
 
     /** سطر واحد يلخّص المجموعة — للبروب والاختبار. */
     fun summary(): String {
@@ -133,12 +139,12 @@ fun MyGroupScreen() {
                                 modifier = Modifier.testTag("group_progress_" + i),
                             )
                         }
-                        ZadTextButton({ MyGroup.bump(i); tick++ }, Modifier.testTag("group_bump_" + i)) { Text("+1") }
-                        ZadTextButton({ MyGroup.remove(i); tick++ }, Modifier.testTag("group_del_" + i)) { Text("امسح") }
+                        ZadTextButton({ note = MyGroup.bump(i); tick++ }, Modifier.testTag("group_bump_" + i)) { Text("+1") }
+                        ZadTextButton({ note = MyGroup.remove(i); tick++ }, Modifier.testTag("group_del_" + i)) { Text("امسح") }
                     }
                 }
             }
-            ZadTextButton({ MyGroup.resetDay(); tick++ }, Modifier.testTag("group_reset")) { Text("يوم جديد") }
+            ZadTextButton({ note = MyGroup.resetDay(); tick++ }, Modifier.testTag("group_reset")) { Text("يوم جديد") }
         }
     }
 }

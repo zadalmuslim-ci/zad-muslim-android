@@ -185,7 +185,13 @@ fun BookReaderSurface(paras: List<String>, bookKey: String, source: String, tag:
             ruler = ToolToggle(ruler) { ruler = it },
             paper = ToolToggle(paper) { paper = it },
             ink = ToolToggle(inkMode) { inkMode = it },
-            lock = ToolToggle(lockOn) { lockOn = it; BiometricLock.setEnabled(it); SecureScreen.apply(ctx, it) },
+            lock = ToolToggle(lockOn) {
+                lockOn = it
+                // 2026-12-13: قفل البصمة بيتفعّل على الشاشة بس لما يتكتب على القرص؛
+                // الفشل بيتعدّ في WriteFaults وبيتسجل باسمه بدل ما يتبلع.
+                if (!BiometricLock.setEnabled(it)) ErrLog.log("STATE", "biometric lock pref not saved")
+                SecureScreen.apply(ctx, it)
+            },
             font = font,
             onFontUp = { font = Reader.bigger(font) },
             onFontDown = { font = Reader.smaller(font) },

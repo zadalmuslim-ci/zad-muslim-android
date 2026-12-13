@@ -5291,7 +5291,11 @@ def G81(root):
             g = "/downloads/toolchain/gradle-8.7/bin/gradle"
         gradle = g if os.path.isfile(g) else None
     if not gradle:
-        return None, "مفيش gradle متاح — التستات (" + str(len(tests)) + " ملف) ما اترجمتش (N/A مش PASS)"
+        # 2026-12-13 (قرار main): كانت `None` (N/A) — و«N/A» بتتقري «تمام» في التقرير، فـ٢١ تست
+        # مكتوب ومش متشغّل كانوا بيعدّوا. الملف موجود والتستات مكتوبة، واللي ناقص **الأداة** ⇒ FAIL
+        # على الشجرة الحقيقية، وN/A على الشجرة المصنوعة (الـfixture مالهاش toolchain).
+        return _fixture_absent("مفيش gradle متاح — التستات (" + str(len(tests)) + " ملف) ما اترجمتش، وصفر إثبات مش تمام: "
+                             "شغّلها على GitHub Actions (gates.yml بيجهّز JDK+Gradle+SDK)")
     import subprocess
     env = dict(os.environ)
     if not env.get("JAVA_HOME"):
@@ -5315,7 +5319,10 @@ def G81(root):
     # في الـCI فيه gradle حقيقي، فالبوابة هناك بتقيس وبتحكم فعلًا.
     _all = r.stdout + r.stderr
     if r.returncode in (126, 127) or "exec: gradle: not found" in _all or "exec: gradle: Permission denied" in _all:
-        return None, "مفيش gradle قابل للتشغيل على الجهاز — التستات (" + str(len(tests)) + " ملف) ما اترجمتش (N/A مش PASS)"
+        # 2026-12-13: نفس القاعدة فوق — `gradlew` موجود والتستات مكتوبة، واللي ناقص الأداة ⇒
+        # FAIL على الشجرة الحقيقية (صفر إثبات)، وN/A على المصنوعة بس.
+        return _fixture_absent("مفيش gradle قابل للتشغيل — التستات (" + str(len(tests)) + " ملف) ما اترجمتش، وصفر إثبات مش تمام: "
+                             "شغّلها على GitHub Actions (gates.yml بيجهّز JDK+Gradle+SDK ويشغّل بـZAD_CI=1)")
     errs = [l for l in _all.splitlines()
             if l.lstrip().startswith("e: ") or "error:" in l or "Could not resolve" in l]
     if not errs:
@@ -9607,20 +9614,47 @@ CANARY["G211"] = ("__files__", [
      "      - name: publish\n        run: gh release create t out/app.apk\n"),
 ])
 
-if __name__ == "__main__":
-    _args = sys.argv[1:]
-    if not _args or _args[0].startswith("--"):
-        if _args and _args[0] == "--selftest":
-            sys.exit(selftest())
-        print(__doc__); sys.exit(2)
-    _skip = set()
-    for _i, _a in enumerate(_args):
-        if _a == "--skip" and _i + 1 < len(_args):
-            _skip = {x.strip() for x in _args[_i + 1].split(",") if x.strip()}
-        elif _a.startswith("--skip="):
-            _skip = {x.strip() for x in _a.split("=", 1)[1].split(",") if x.strip()}
-    sys.exit(run(_args[0], _skip))
+# ===========================================================================
+# 2026-12-13 — أخطر عيب في الشجرة (جرد: ١٢ مسار كتابة بيفشل في السكوت):
+#   `CryptoStore.writeWait/writeNow/write` بترجّع Boolean، و`UserData.put` كانت بترميها ونوعها Unit
+#   ⇒ صفر مكان في التطبيق يعرف إن الحفظ فشل (ورد · ذكر · ملاحظة: الشاشة بتعرض، وبعد إعادة التشغيل بيروح).
+#   البوابة G212 بتقيس التلات قواعد: نتيجة Guard.safe مستهلكة · دوال الكتابة اللي بترجّع Boolean كل
+#   نداء ليها مستهلك · ونقطة الاختناق (CryptoStore.commit → WriteFaults) ظاهرة في تقرير الفحص.
+# ===========================================================================
+def G212(root):
+    """نتيجة الكتابة: مفيش حفظ فاشل بيتبلع (Guard.safe · دوال الكتابة · نقطة الاختناق)."""
+    # مش بنستخدم `_gate_script`: معرّفة بعد نقطة الدخول في الملف ده (وG108 بيمنع التسجيل بعدها)،
+    # فالنداء ليها هنا بيقع بـNameError. نفس العقد: الملف بيطبع verdict=PASS/FAIL وrc=0/1.
+    script = os.path.join(root, "tools", "gate", "gate_write_results.py")
+    if not os.path.isfile(script):
+        # الشجرة المصنوعة (selftest) مالهاش tools/gate — السكربت أداة، مش ملف بيتقاس، فبياخده من
+        # الشجرة الحقيقية ويقيس بيه الشجرة اللي ماسكها الإيد.
+        script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gate", "gate_write_results.py")
+    if not os.path.isfile(script):
+        return False, "البوابة نفسها مش موجودة: tools/gate/gate_write_results.py"
+    r = subprocess.run([sys.executable, script, "--tree", root], capture_output=True, text=True)
+    lines = [l.strip() for l in (r.stdout or "").splitlines() if l.strip()]
+    verdict = lines[-1] if lines else ""
+    if r.returncode == 0 and verdict == "verdict=PASS":
+        return True, (lines[-2] if len(lines) > 1 else verdict)
+    return False, (verdict or (r.stderr or "").strip()[:200] or "exit=%d" % r.returncode)
 
+
+GATES.append(("G212", "نتيجة الكتابة: مفيش حفظ فاشل بيتبلع", G212))
+# كاناري: كتابة بهدف مش Unit نتيجتها مرمية في دالة Unit ⇒ لازم تحمر
+# الكاناري بيزرع العيب + نقطة الاختناق والعدّاد (الشجرة المصنوعة مالهاش مصادر التطبيق)،
+# فاللي بيحمرّ هو الكتابة الصامتة نفسها مش غياب الملفات.
+CANARY["G212"] = ("__files__", [
+    ("app/src/main/java/com/zadmuslim/app2/Security.kt",
+     'package com.zadmuslim.app2\nobject CryptoStore { fun commit(n: String): Boolean { if (!ok) WriteFaults.fail(n); return ok } }\n'),
+    ("app/src/main/java/com/zadmuslim/app2/Guard.kt",
+     'package com.zadmuslim.app2\nobject StatusReport { fun f() = WriteFaults.line() }\n'),
+    ("app/src/main/java/com/zadmuslim/app2/SelfCheckScreen.kt",
+     'package com.zadmuslim.app2\nfun s() = WriteFaults.lineOrNull()\n'),
+    ("app/src/main/java/com/zadmuslim/app2/CanarySilentWrite.kt",
+     'package com.zadmuslim.app2\nobject CanarySilentWrite {\n    fun put(id: String) {\n'
+     '        Guard.safe("ud-write:" + id, false) { CryptoStore.writeWait(id, ByteArray(0)) }\n    }\n}\n'),
+])
 
 
 # ================== G203: بوابة على البوابات — التغطية (طلب main 2026-12-13) ==================
@@ -9779,6 +9813,10 @@ def _gate_script(root, name):
     """يشغّل بوابة بايثون مستقلة ويقرا سطر الحكم بتاعها."""
     script = os.path.join(root, "tools", "gate", name)
     if not os.path.isfile(script):
+        # الشجرة المصنوعة (selftest) مالهاش tools/gate — السكربت أداة مش ملف بيتقاس،
+        # فبياخده من الشجرة الحقيقية ويقيس بيه اللي الإيد ماسكاه (زي G212).
+        script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gate", name)
+    if not os.path.isfile(script):
         return False, "البوابة نفسها مش موجودة: tools/gate/" + name
     r = subprocess.run([sys.executable, script, "--tree", root], capture_output=True, text=True)
     lines = [l.strip() for l in (r.stdout or "").splitlines() if l.strip()]
@@ -9816,3 +9854,117 @@ CANARY["G210"] = [
          'package com.zadmuslim.app2\nclass CanaryNoWait { fun f() = 1 }\n'),
     ]),
 ]
+
+
+
+# ===========================================================================
+# 2026-12-13 — G203 كان أحمر قبل أي شغل ببندين، والاتنين من نفس الصنف اللي بيقفل البوابات:
+#   (١) `gate_guards_exit` (G221) كان **موديول معرّف ومحدش بيناديه**: بوابة كاملة على خطوات الـworkflow
+#       اللي بتقول «مامقاسش» وبتعدّي، ومكانت بتشتغل أصلًا.
+#   (٢) عيبين مقفولين في `tools/DEFECTS.tsv` بلا حارس حقيقي: `C-08` (ست شاشات بلا تست سلوك) و
+#       `A11Y-REDUCE-MOTION` (صفر قراءة لإعداد «تقليل الحركة»). الاتنين اتقفلوا بـ«وصف» مش ببوابة.
+# القاعدة اللي اتطبّقت هنا: كل واحدة منهم بقت بوابة ليها كاناري بيزرع العطل ⇒ البوابة تفشل عليه.
+# ===========================================================================
+def G221(root):
+    """خطوات الـworkflow اللي بتقول «مامقاسش» لازم تفشل، مش تعدّي."""
+    script = os.path.join(root, "tools", "gate_guards_exit.py")
+    if not os.path.isfile(script):
+        script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gate_guards_exit.py")
+    r = subprocess.run([sys.executable, script, "--tree", root], capture_output=True, text=True)
+    lines = [l.strip() for l in (r.stdout or "").splitlines() if l.strip()]
+    verdict = lines[-1] if lines else ""
+    if r.returncode == 0 and verdict == "verdict=PASS":
+        return True, (lines[-2] if len(lines) > 1 else verdict)
+    if r.returncode == 2:
+        return None, (lines[-2] if len(lines) > 1 else "مفيش ملفات workflow — غير مقيسة")
+    return False, (verdict or (r.stderr or "").strip()[:200] or "exit=%d" % r.returncode)
+
+
+def G223(root):
+    """A11Y-REDUCE-MOTION: التطبيق بيحترم «تقليل الحركة» — مصدر واحد + مدخل الحركة بيحترمه + تست بالاسم."""
+    script = os.path.join(root, "tools", "gate", "gate_reduce_motion.py")
+    if not os.path.isfile(script):
+        script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gate", "gate_reduce_motion.py")
+    r = subprocess.run([sys.executable, script, "--tree", root], capture_output=True, text=True)
+    lines = [l.strip() for l in (r.stdout or "").splitlines() if l.strip()]
+    verdict = lines[-1] if lines else ""
+    if r.returncode == 0 and verdict == "verdict=PASS":
+        return True, (lines[-2] if len(lines) > 1 else verdict)
+    if r.returncode == 2:
+        return None, (lines[-2] if len(lines) > 1 else "غير مقيسة على الشجرة المصنوعة")
+    return False, (verdict or (r.stderr or "").strip()[:200] or "exit=%d" % r.returncode)
+
+
+def G224(root):
+    """C-08: الشاشات الستة ليهم تست سلوك موجود فعلًا، والسقف (BASELINE_MAX) صفر."""
+    script = os.path.join(root, "tools", "gate", "gate_behavior_coverage.py")
+    if not os.path.isfile(script):
+        script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gate", "gate_behavior_coverage.py")
+    r = subprocess.run([sys.executable, script, "--tree", root], capture_output=True, text=True)
+    lines = [l.strip() for l in (r.stdout or "").splitlines() if l.strip()]
+    verdict = lines[-1] if lines else ""
+    if r.returncode == 0 and verdict == "verdict=PASS":
+        return True, (lines[-2] if len(lines) > 1 else verdict)
+    if r.returncode == 2:
+        return None, (lines[-2] if len(lines) > 1 else "غير مقيسة على الشجرة المصنوعة")
+    return False, (verdict or (r.stderr or "").strip()[:200] or "exit=%d" % r.returncode)
+
+
+GATES.append(("G221", "خطوات «مامقاسش» لازم تفشل مش تعدّي", G221))
+GATES.append(("G223", "A11Y: احترام «تقليل الحركة» مصدر واحد + مدخل موصول + تست", G223))
+GATES.append(("G224", "C-08: الشاشات الستة ليهم تست سلوك والسقف صفر", G224))
+
+# كاناري G221: خطوة بتقول «مامقاسش» وبتخلص بلا خروج غير صفري ⇒ لازم تحمر
+CANARY["G221"] = ("__files__", [
+    (".github/workflows/zz_canary_guards.yml",
+     "name: zz-canary-guards\non: workflow_dispatch\njobs:\n  g:\n    runs-on: ubuntu-latest\n"
+     "    steps:\n      - name: pretend-measured\n        run: |\n          echo 'مامقاسش'\n"),
+])
+# كاناري G223: مدخل الحركة بيبطل يحترم إعداد النظام ⇒ R3 تحمر
+CANARY["G223"] = ("__files__", [
+    ("app/src/main/java/com/zadmuslim/app2/MotionSpec.kt",
+     'package com.zadmuslim.app2\nobject MotionSpec {\n'
+     '    fun reduceMotion(context: Any): Boolean = Guard.safe("motion-reduce", false) {\n'
+     '        android.provider.Settings.Global.getFloat(context.contentResolver,\n'
+     '            android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f\n    }\n}\n'),
+    ("app/src/main/java/com/zadmuslim/app2/ZadDesign.kt",
+     'package com.zadmuslim.app2\nfun Modifier.zadEnter(index: Int = 0): Modifier {\n'
+     '    val reduce = false\n    return this\n}\n'),
+    ("app/src/test/java/com/zadmuslim/app2/SurahMapTest.kt",
+     'package com.zadmuslim.app2\nclass SurahMapTest {\n'
+     '    @Test fun motionIsSkippedWhenTheSystemAsksForReducedMotion() { }\n}\n'),
+])
+# كاناري G224: السقف اتفتح وشاشة بقت بلا تست ⇒ R2 تحمر
+CANARY["G224"] = ("__files__", [
+    ("app/src/test/java/com/zadmuslim/app2/BehaviorCoverageTest.kt",
+     'package com.zadmuslim.app2\nclass BehaviorCoverageTest {\n'
+     '    private val behaviour = mapOf(\n'
+     '        "answer" to "answerBehaviourTest", "situation" to "situationBehaviourTest",\n'
+     '        "tafsirCompare" to "tafsirCompareBehaviourTest", "whereAmI" to "whereAmIBehaviourTest",\n'
+     '        "unifiedSearch" to "unifiedSearchBehaviourTest", "talqeen" to "talqeenBehaviourTest",\n    )\n'
+     '    companion object {\n        const val BASELINE_MAX = 0\n'
+     '        val BASE_UNCOVERED: Set<String> = setOf("unifiedSearch")\n    }\n}\n'),
+    ("tools/INTEGRATION_MAP.tsv",
+     "screen\tkind\ttitle\tdraws\treads\tsources_reached\tmodules\ttest\ttest_present\tsnap_entry\tstatus\tremoved_reason\tremoved_ref\n"
+     "answer\thand\tt\tf\t-\t1\t2\tanswerBehaviourTest\tyes\tno\twired\t-\t-\n"
+     "situation\thand\tt\tf\t-\t1\t2\tsituationBehaviourTest\tyes\tno\twired\t-\t-\n"
+     "tafsirCompare\thand\tt\tf\t-\t1\t2\ttafsirCompareBehaviourTest\tyes\tno\twired\t-\t-\n"
+     "whereAmI\thand\tt\tf\t-\t1\t2\twhereAmIBehaviourTest\tyes\tno\twired\t-\t-\n"
+     "unifiedSearch\thand\tt\tf\t-\t1\t2\tunifiedSearchBehaviourTest\tyes\tno\twired\t-\t-\n"
+     "talqeen\thand\tt\tf\t-\t1\t2\ttalqeenBehaviourTest\tyes\tno\twired\t-\t-\n"),
+])
+
+
+if __name__ == "__main__":
+    _args = sys.argv[1:]
+    if not _args or _args[0].startswith("--"):
+        if _args and _args[0] == "--selftest":
+            sys.exit(selftest())
+        print(__doc__); sys.exit(2)
+    _skip = set()
+    for _i, _a in enumerate(_args):
+        if _a == "--skip" and _i + 1 < len(_args):
+            _skip = {x.strip() for x in _args[_i + 1].split(",") if x.strip()}
+        elif _a.startswith("--skip="):
+            _skip = {x.strip() for x in _a.split("=", 1)[1].split(",") if x.strip()}
+    sys.exit(run(_args[0], _skip))

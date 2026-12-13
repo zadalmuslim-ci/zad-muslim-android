@@ -19,7 +19,9 @@ object MushafViewPrefs {
 
     fun setTone(level: Int) {
         val v = MushafTone.clamp(level)
-        Guard.safe("ms-tone-write", false) { CryptoStore.writeAsync(KEY_TONE, v.toString().toByteArray()) }
+        // 2026-12-13: الهدّاف كان `false` والنتيجة بتترمي — قيمة فشل وهمية (النوع استقر `Any`، والكلمة
+        // ما كانتش بتتقري). الكتابة غير متزامنة عن قصد، والفشل بيتعدّ في CryptoStore.commit (WriteFaults).
+        Guard.safe("ms-tone-write", Unit) { CryptoStore.writeAsync(KEY_TONE, v.toString().toByteArray()) }
     }
 
     fun margin(): Float = Guard.safe("ms-margin-read", 0f) {
@@ -28,6 +30,7 @@ object MushafViewPrefs {
 
     fun setMargin(pct: Float) {
         val v = MushafTone.marginAt(MushafTone.marginIndex(pct))
-        Guard.safe("ms-margin-write", false) { CryptoStore.writeAsync(KEY_MARGIN, v.toString().toByteArray()) }
+        // 2026-12-13: نفس السبب — الفشل بيتعدّ في نقطة الاختناق، والهدّاف الوهمي اتشال.
+        Guard.safe("ms-margin-write", Unit) { CryptoStore.writeAsync(KEY_MARGIN, v.toString().toByteArray()) }
     }
 }

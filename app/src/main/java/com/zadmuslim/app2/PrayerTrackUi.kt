@@ -89,7 +89,9 @@ fun PrayerTrackChips(
                         RoundedCornerShape(SkinC.R.chip),
                     )
                     .zadClickable(onClick = {
-                        PrayerTracker.toggle(day, pr)
+                        // 2026-12-13: اللي اتحفظ هو اللي بيتعرض — القراءة تحت من المخزن. الضغطة اللي
+                        // كتابتها فشلت بتترجع لحالتها المحفوظة، والفشل بيتعدّ في WriteFaults (مش بيتبلع).
+                        if (!PrayerTracker.toggleAttempt(day, pr).ok) ErrLog.log("STATE", "prayer tick not saved: " + day)
                         tick++
                         onChanged()
                     })
@@ -171,7 +173,9 @@ fun PrayerWeekScreen(
                                     if (mask[i] == 1) p.gold else p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA),
                                     RoundedCornerShape(SkinC.R.chip),
                                 )
-                                .zadClickable(onClick = { PrayerTracker.toggle(day, pr) })
+                                .zadClickable(onClick = {
+                                    if (!PrayerTracker.toggleAttempt(day, pr).ok) ErrLog.log("STATE", "prayer tick not saved: " + day)
+                                })
                                 .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())),
                         )
                     }

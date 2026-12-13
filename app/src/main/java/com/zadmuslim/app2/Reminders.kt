@@ -141,7 +141,8 @@ object Reminders {
      */
     fun set(context: Context, kind: String, on: Boolean): String? {
         if (!on) {
-            UserData.setFlag(udId(kind), "on", false)
+            // 2026-12-13: المفتاح بيتغيّر على الشاشة بس لما يتكتب على القرص.
+            if (!UserData.setFlag(udId(kind), "on", false)) return SaveNote.PREFS_FAILED
             cancel(context, kind)
             return null
         }
@@ -149,11 +150,11 @@ object Reminders {
             openNotificationSettings(context)
             return "محتاج إذن الإشعارات — من الإعداد اللي فتحناه، اسمح بإشعارات التطبيق وارجع افتح المفتاح"
         }
-        UserData.setFlag(udId(kind), "on", true)
+        if (!UserData.setFlag(udId(kind), "on", true)) return SaveNote.PREFS_FAILED
         val n = arm(context, kind)
         return if (n <= 0) {
-            UserData.setFlag(udId(kind), "on", false)
-            "النظام رفض تسليح التذكير — المفتاح رجع مقفول"
+            if (!UserData.setFlag(udId(kind), "on", false)) SaveNote.PREFS_FAILED
+            else "النظام رفض تسليح التذكير — المفتاح رجع مقفول"
         } else null
     }
 

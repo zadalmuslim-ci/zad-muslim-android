@@ -39,12 +39,28 @@ fun UserDataScreen(spec: UDSpec) {
 @Composable
 private fun RecordsScreen(spec: UDSpec) {
     var text by remember(spec.id) { mutableStateOf("") }
-    val rows = remember(spec.id, text) { UserData.rows(spec.id) }
+    // 2026-12-13: القايمة بتتعاد قراءتها من المخزن بعد كل كتابة (tick) — اللي بيتعرض هو اللي **اتحفظ**،
+    // مش اللي اتكتب في الذاكرة. قبل كده كانت الشاشة بتعرض الصف الجديد والعنصر مش على القرص.
+    var tick by remember(spec.id) { mutableIntStateOf(0) }
+    val rows = remember(spec.id, text, tick) { UserData.rows(spec.id) }
     // 2026-12-13: تذكير الدواء — السطر اللي فيه وقت بيبقى منبّه حقيقي، والسطر ده بيقول للمستخدم
     // إيه اللي اتسلّح فعلًا (أو ليه ما اتسلّحش). قبل كده الإضافة كانت بتخزّن نص وبس.
     val context = androidx.compose.ui.platform.LocalContext.current
     var note by remember(spec.id) { mutableStateOf<String?>(null) }
+    // الصف اللي حفظه فشل: بيفضل معروض معاه زرار «أعد المحاولة»، ونصه بيفضل في الخانة.
+    var pending by remember(spec.id) { mutableStateOf<UDRow?>(null) }
     val isMeds = spec.id == "meds" || spec.id == "b20Meds"
+    // `true` = البايتات على القرص. `false` = مفيش حفظ، ومفيش «اتحفظ» على الشاشة، ومفيش تفريغ للخانة.
+    fun save(row: UDRow): Boolean {
+        if (UserData.add(spec.id, row)) {
+            pending = null; tick++
+            note = if (isMeds) Reminders.syncMeds(context) else null
+            return true
+        }
+        pending = row
+        note = SaveNote.FAILED
+        return false
+    }
     Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("ud_root_${spec.id}")) {
         Text(spec.title, style = MaterialTheme.typography.titleLarge)
         // 2026-12-13: سطر الملخّص — قراءة حقيقية من السجل لنفس المعرّف (عدّاد + آخر سطر)،
@@ -60,12 +76,12 @@ private fun RecordsScreen(spec: UDSpec) {
         // 2026-12-13 (توصيل): القيد بياخد تاريخه وقت الإضافة. قبل كده كان `0L` دايمًا، فأي قراءة
         // «النهاردة» أو «سلسلة أيام» كانت مستحيلة — البيانات كانت بتتخزن بلا زمن.
         ZadTextButton({
-            if (text.isNotBlank()) {
-                UserData.add(spec.id, UDRow(text, "", UserDataDigest.todayEpochDay()))
-                text = ""
-                if (isMeds) note = Reminders.syncMeds(context)
-            }
+            if (text.isNotBlank() && save(UDRow(text, "", UserDataDigest.todayEpochDay()))) text = ""
         }, Modifier.testTag("ud_add_${spec.id}")) { Text("أضف") }
+        val p = pending
+        if (p != null) {
+            ZadTextButton({ if (save(p)) text = "" }, Modifier.testTag("ud_retry_${spec.id}")) { Text(SaveNote.RETRY) }
+        }
         val mn = note
         if (mn != null) Text(mn, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("ud_note_${spec.id}"))
         if (rows.isEmpty()) {
@@ -100,6 +116,9 @@ private fun CalcScreen(spec: UDSpec) {
         return
     }
     val inputs = remember(spec.id) { mutableStateOf(UserData.inputs(spec.id)) }
+    // 2026-12-13: المدخل بيتكتب على القرص مع كل حرف؛ لو الكتابة فشلت الشاشة بتقولها في سطر
+    // والمحسوب بيرجع للقيمة المحفوظة فعلًا (القراءة بعد الكتابة) — مش قيمة في الذاكرة بس.
+    var note by remember(spec.id) { mutableStateOf<String?>(null) }
     Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("ud_root_${spec.id}")) {
         Text(spec.title, style = MaterialTheme.typography.titleLarge)
         spec.fields.forEach { f ->
@@ -107,13 +126,14 @@ private fun CalcScreen(spec: UDSpec) {
             OutlinedTextField(
                 value = v, onValueChange = { s ->
                     v = s.filter { it.isDigit() }
-                    UserData.setInput(spec.id, f, v.toLongOrNull() ?: 0L)
+                    note = SaveNote.prefs(UserData.setInput(spec.id, f, v.toLongOrNull() ?: 0L))
                     inputs.value = UserData.inputs(spec.id)
                 },
                 label = { Text(f) },
                 modifier = Modifier.zadFieldGlass().fillMaxWidth().testTag("ud_in_${spec.id}_$f"),
             )
         }
+        SaveNoteLine(note, "ud_note_${spec.id}")
         if (spec.rule.isBlank()) {
             Text("المعادلة محتاجة مصدر شرعي معلن قبل ما الشاشة تحسب.", Modifier.testTag("ud_rule_${spec.id}"))
         } else {
@@ -143,11 +163,13 @@ private fun TogglesScreen(spec: UDSpec) {
             val on = flags.value[k] == true
             ZadTextButton({
                 val next = !on
-                UserData.setFlag(spec.id, k, next)
+                // 2026-12-13: المفتاح بيتغيّر في الذاكرة والقرص مع بعض. لو القرص رفض، الشاشة بترجع
+                // للقيمة المحفوظة (القراءة اللي تحت) وبتقول للمستخدم — مفيش «✓» على إعداد مش محفوظ.
+                var saved = UserData.setFlag(spec.id, k, next)
                 // 2026-12-13: المفاتيح اللي بتحتاج وصول نظام بتطلب الإذن لحظة الفتح، ولو رفض
                 // المفتاح بيرجع مقفول والنص بيقول السبب — الوعد ما يفضلش معلّق.
                 val msg = SystemFlags.apply(spec.id, next, context)
-                if (msg != null) { UserData.setFlag(spec.id, k, false); note = msg } else note = null
+                if (msg != null) { saved = UserData.setFlag(spec.id, k, false); note = msg } else note = SaveNote.prefs(saved)
                 flags.value = UserData.flags(spec.id)
             }, Modifier.testTag("ud_flag_${spec.id}_$k")) { Text((if (on) "✓ " else "✗ ") + k) }
         }

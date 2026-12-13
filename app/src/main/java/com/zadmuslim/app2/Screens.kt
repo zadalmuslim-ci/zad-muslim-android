@@ -608,7 +608,11 @@ private fun BigClearHost() {
         onNextPrayer = { Nav.go("prayer", 1) },
         onMushaf = { Nav.go("mushaf", 1) },
         onAzkar = { Nav.go("azkar", 1) },
-        onExit = { BigClearPrefs.set(false); Nav.go("settings", 1) },
+        onExit = {
+            // 2026-12-13: الخروج من الوضع الكبير بيقفل المفتاح — والفشل بيتعدّ وبيتسجل، مش بيتبلع.
+            if (!BigClearPrefs.set(false)) ErrLog.log("STATE", "big clear flag not saved on exit")
+            Nav.go("settings", 1)
+        },
     )
 }
 

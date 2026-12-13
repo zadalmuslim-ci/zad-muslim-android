@@ -121,7 +121,7 @@ object BackupIo {
      */
     private fun apply(ctx: Context?, local: BackupState, merged: BackupState): Int {
         val c = ctx ?: appContext()
-        // عدد المفاتيح اللي الملف جابها واسمها مش صالح للحفظ. بتتقال للمستخدم، مش بتتسكت.
+        // عدد المفاتيح اللي الملف جابها واسمها مش صالح للحفظ، أو الكتابة بتاعتها فشلت. بتتقال للمستخدم، مش بتتسكت.
         var refused = 0
 
         if (merged.reading != local.reading) {
@@ -132,7 +132,8 @@ object BackupIo {
                 Store.resume.clear()
                 Store.resume.putAll(merged.reading.resume)
             }
-            Guard.safe("bak-apply-reading", Unit) { Store.persistNow() }
+            // 2026-12-13: الكتابة اللي فشلت بتتعدّ «مرفوضة» وتتقال للمستخدم، مش تتبلع.
+            if (!Guard.safe("bak-apply-reading", false) { Store.persistNow() }) refused++
         }
 
         if (merged.hifz != local.hifz) Guard.safe("bak-apply-hifz", Unit) { HifzStore.saveDeck(merged.hifz) }
@@ -149,7 +150,7 @@ object BackupIo {
             Guard.safe("bak-apply-theme", Unit) { Themes22.Chosen.select(ms.theme) }
         }
         if (ms.viewMode != ls.viewMode) {
-            Guard.safe("bak-apply-view", Unit) { DisplayModes.write(DisplayModes.byId(ms.viewMode)) }
+            if (!Guard.safe("bak-apply-view", false) { DisplayModes.write(DisplayModes.byId(ms.viewMode)) }) refused++
         }
         if (c != null && ms.appIcon != ls.appIcon) {
             Guard.safe("bak-apply-icon", Unit) { AppIcons.select(c, ms.appIcon.toIntOrNull() ?: AppIcons.DEFAULT) }
@@ -196,9 +197,8 @@ object BackupIo {
             if (!name.startsWith(UserData.PREFIX)) { ErrLog.log("BAK", "ud key refused"); refused++; continue }
             // 2026-12-11 (G22): نفس السبب — التفويض لخيط `crypto-writer` بلا executor جديد. بنستنى كل كتابة
             // عشان الاستيراد ما يرجّعش قبل ما القيم تتفلش، والشاشة اللي بعدها تقرا اللي اتكتب فعلًا.
-            Guard.safe("bak-apply-ud", false) {
-                CryptoStore.writeWait(name, value.toByteArray(Charsets.UTF_8))
-            }
+            // 2026-12-13: النتيجة كانت بتترمي — الاستيراد كان بيرجّع «نجح» ومفاتيح المستخدم ما اتكتبتش.
+            if (!Guard.safe("bak-apply-ud", false) { CryptoStore.writeWait(name, value.toByteArray(Charsets.UTF_8)) }) refused++
         }
         return refused
     }

@@ -53,15 +53,15 @@ object ReadingPrefs {
         TextKind.values().firstOrNull { it.key == k } ?: TextKind.MUSHAF
     }
 
-    /** حفظ فوري ومتزامن، نفس مسار [setIndex]. */
-    fun setKind(k: TextKind) {
-        Guard.safe("readsize-kind-write", false) { CryptoStore.writeNow(KIND_KEY, k.key.toByteArray()) }
+    /** حفظ فوري ومتزامن، نفس مسار [setIndex]. `false` = مش محفوظ. */
+    fun setKind(k: TextKind): Boolean {
+        return Guard.safe("readsize-kind-write", false) { CryptoStore.writeNow(KIND_KEY, k.key.toByteArray()) }
     }
 
-    /** الحفظ فوري ومتزامن: بيرجع بعد ما القيمة على القرص. */
-    fun setIndex(kind: TextKind, i: Int) {
+    /** الحفظ فوري ومتزامن: بيرجع بعد ما القيمة على القرص. `false` = مش محفوظ. */
+    fun setIndex(kind: TextKind, i: Int): Boolean {
         val v = i.coerceIn(0, SCALE.size - 1)
-        Guard.safe("readsize-write", false) { CryptoStore.writeNow(storeKey(kind), v.toString().toByteArray()) }
+        return Guard.safe("readsize-write", false) { CryptoStore.writeNow(storeKey(kind), v.toString().toByteArray()) }
     }
 
     fun spFor(kind: TextKind): Int = SCALE[index(kind)]

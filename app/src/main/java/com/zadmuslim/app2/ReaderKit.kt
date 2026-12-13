@@ -297,8 +297,8 @@ object BiometricLock {
         else LockPolicy.decide(java.io.File(CryptoStore.dir, PREF).isFile, CryptoStore.read(PREF)?.let { String(it) })
     }
 
-    fun setEnabled(on: Boolean) {
-        Guard.safe("bio-set", false) { CryptoStore.writeNow(PREF, (if (on) "1" else "0").toByteArray()) }
+    fun setEnabled(on: Boolean): Boolean {
+        return Guard.safe("bio-set", false) { CryptoStore.writeNow(PREF, (if (on) "1" else "0").toByteArray()) }
     }
 
     /** المستوى المطلوب من `BiometricManager`: بصمة قوية، ولو مش موجودة بيانات الجهاز. */

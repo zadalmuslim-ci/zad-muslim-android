@@ -70,14 +70,15 @@ object ElderVoice {
     /** قلب المفتاح. `null` = نفّذ، ونص = ما اتنفّذش (والمفتاح بيرجع مقفول). */
     fun set(context: Context, on: Boolean): String? {
         if (!on) {
-            UserData.setFlag("b12Elder", "on", false)
+            // 2026-12-13: اللي ما اتحفظش ما بيتعرضش كأنه محفوظ — والنص بيقول السبب.
+            if (!UserData.setFlag("b12Elder", "on", false)) return SaveNote.PREFS_FAILED
             stop()
             return null
         }
-        UserData.setFlag("b12Elder", "on", true)
+        if (!UserData.setFlag("b12Elder", "on", true)) return SaveNote.PREFS_FAILED
         val ok = speak(context, "النطق مفتوح — التطبيق هيقرا الشاشات بصوت عالي")
         if (!ok) {
-            UserData.setFlag("b12Elder", "on", false)
+            if (!UserData.setFlag("b12Elder", "on", false)) return SaveNote.PREFS_FAILED
             return "مفيش محرك نطق على الجهاز — نزّل محرك النطق (Google TTS) من إعدادات أندرويد وارجع افتح المفتاح"
         }
         return null

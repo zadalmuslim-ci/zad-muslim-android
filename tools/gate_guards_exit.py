@@ -23,7 +23,16 @@ NOT_MEASURED = re.compile(
     r'مامقاسش|مش مقيس|صفر\s+JUnit|ZERO_|NOT_MEASURED|not\s+measured|NO_TESTS|صفر\s+تست'
 )
 # دليل إن الخطوة بتفشل فعلًا.
-EXITS = re.compile(r'exit\s+[1-9]|raise\s+SystemExit\(\s*[1-9]|sys\.exit\(\s*[1-9]')
+# 2026-12-13: `exit $rc` (نشر كود خروج أمر) حارس سليم زي `exit 1` بالحرف — الشرط إن `rc` متحسوب
+# في نفس الخطوة من `PIPESTATUS` أو `$?`. قبل كده كان بيتحسب «بيعدّي» وهو بينشر الفشل.
+EXITS = re.compile(r'exit\s+[1-9]|exit\s+["\']?\$|raise\s+SystemExit\(\s*[1-9]|sys\.exit\(\s*[1-9]')
+RC_ASSIGNED = re.compile(r'\brc\s*=\s*(?:\$\{?PIPESTATUS|\$\?|"\$\{?PIPESTATUS)')
+
+
+def strip_comments(body):
+    """التعليق مش نداء. سطر بيقول «شغال ومش مقيس» جوه تعليق مش إعلان إن الخطوة مامقاسش.
+    (قِيس 2026-12-13: G221 كانت بتحمرّ على تعليق في خطوة بتنشر `rc` صح.)"""
+    return "\n".join(l for l in body.splitlines() if not l.strip().startswith('#'))
 
 
 def steps(text):
@@ -67,7 +76,8 @@ def main(root='.'):
     for f in files:
         text = open(os.path.join(wf, f), encoding='utf-8', errors='replace').read()
         for name, body in steps(text):
-            if not NOT_MEASURED.search(body):
+            code = strip_comments(body)
+            if not NOT_MEASURED.search(code):
                 continue
             # خطوة بشرط `if:` على مستوى الخطوة معناها «يجوز إنها ماتشتغلش» — GitHub بيطبعها
             # `skipped` في الواجهة، وده صادق وبيبان. المسموح: skipped. الممنوع: تحذير جوه خطوة خضرا.
@@ -75,7 +85,8 @@ def main(root='.'):
                 skipped += 1
                 continue
             checked += 1
-            if not EXITS.search(body):
+            guarded = EXITS.search(code) and (not code.count('exit $') or RC_ASSIGNED.search(code))
+            if not guarded:
                 first = (NOT_MEASURED.search(body).group(0) if NOT_MEASURED.search(body) else '')
                 bad.append((f, name, first))
     # الحكم بالعدّاد مش بكلمة: «أخضر» كلمة، `measured=7 · not_measured=0` رقم.
@@ -125,7 +136,29 @@ def selftest():
     return 0 if ok else 1
 
 
+def cli(argv):
+    """عقد `tools/gate/*`: `--tree <root>` و`verdict=PASS/FAIL` في آخر سطر، وrc=0/1/2.
+
+    2026-12-13: الموديول ده كان معرّف ومحدش بيناديه (G203: موديول بوابة مش متوصّل). اتوصّل بـG221،
+    وده العقد اللي `_gate_script` بيقراه.
+    """
+    if '--selftest' in argv:
+        return selftest()
+    root = '.'
+    for i, a in enumerate(argv):
+        if a == '--tree' and i + 1 < len(argv):
+            root = argv[i + 1]
+        elif a.startswith('--tree='):
+            root = a.split('=', 1)[1]
+        elif not a.startswith('--') and i == 0:
+            root = a
+    rc = main(root)
+    if rc == 2:
+        print('verdict=NOT_MEASURED')
+        return 2
+    print('verdict=' + ('PASS' if rc == 0 else 'FAIL'))
+    return 0 if rc == 0 else 1
+
+
 if __name__ == '__main__':
-    if len(sys.argv) > 1 and sys.argv[1] == '--selftest':
-        sys.exit(selftest())
-    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else '.'))
+    sys.exit(cli(sys.argv[1:]))

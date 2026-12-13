@@ -39,22 +39,21 @@ object AdhanPrefs {
         CryptoStore.read(key)?.let { String(it) }?.trim()?.toIntOrNull() ?: def
     }
 
-    private fun writeInt(key: String, v: Int) {
+    private fun writeInt(key: String, v: Int): Boolean =
         Guard.safe("adhan-write", false) { CryptoStore.writeNow(key, v.toString().toByteArray()) }
-    }
 
     /** دقايق التنبيه قبل الأذان لهذه الصلاة (٠ = مقفول). */
     fun lead(p: PrayerTracker.Prayer): Int = readInt(k(p, "lead"), 0).let { if (it in LEADS) it else 0 }
 
-    fun setLead(p: PrayerTracker.Prayer, minutes: Int) {
-        if (minutes !in LEADS) return
-        writeInt(k(p, "lead"), minutes)
+    fun setLead(p: PrayerTracker.Prayer, minutes: Int): Boolean {
+        if (minutes !in LEADS) return true
+        return writeInt(k(p, "lead"), minutes)
     }
 
     /** الصامت للصلاة دي: التنبيه شغّال، الصوت صفر. */
     fun silent(p: PrayerTracker.Prayer): Boolean = readInt(k(p, "silent"), 0) == 1
 
-    fun setSilent(p: PrayerTracker.Prayer, on: Boolean) = writeInt(k(p, "silent"), if (on) 1 else 0)
+    fun setSilent(p: PrayerTracker.Prayer, on: Boolean): Boolean = writeInt(k(p, "silent"), if (on) 1 else 0)
 
     /**
      * مستوى صوت الأذان لهذه الصلاة: **صفر لو «صامت»، و١ غير كده**.

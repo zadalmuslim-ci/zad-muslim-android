@@ -56,6 +56,16 @@ if [ "$MODE" = "--write" ]; then
   python3 tools/gen_tree_manifest.py >/tmp/preflight_manifest.log 2>&1 || block "MANIFEST-WRITE" "gen_tree_manifest.py فشل"
 fi
 
+# ---------- 1b) حالة خط أنابيب المحتوى: الشرط اللي بيوقف apply49/apply49b ----------
+# apply49/apply49b بيرفضوا يشتغلوا لو .pipeline_state ناقص (MISSING = FAIL مش «ابدأ من صفر»).
+# التهيئة صريحة وبصفر كتب: أول تشغيل نضيف بيمر من هنا، ومفيش إعادة ختم ولا محتوى بيتلمس.
+for _s in apply49 apply49b; do
+  if [ ! -f ".pipeline_state/${_s}_state.json" ]; then
+    echo "PREFLIGHT: [1b] ${_s} --init-state"
+    python3 "tools/content_pipeline/${_s}.py" --init-state >/tmp/preflight_${_s}_init.log 2>&1 || block "INIT-STATE-${_s}" "$(tail -2 /tmp/preflight_${_s}_init.log | tr '\n' ' ')"
+  fi
+done
+
 # ---------- 2) التحقق: كل مولّد بيتقارن بمخرجه ----------
 echo "PREFLIGHT: [verify] البصمات"
 python3 tools/sync_pins.py --check >/tmp/preflight_pins_check.log 2>&1 || block "G158-PINS" "مخازن البصمات مش متسقة مع القرص — $(grep -m2 -i 'stale\|متأخر' /tmp/preflight_pins_check.log | tr '\n' ' ')"

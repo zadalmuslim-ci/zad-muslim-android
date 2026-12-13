@@ -54,6 +54,9 @@ def main():
         print('  بلا فهرس:', ' '.join(noidx))
     if bad:
         return 1
+    if checked == 0:
+        print('  FAIL — صفر كتاب اتقارن (%d بلا فهرس): صفر مقارنة مش PASS' % len(noidx))
+        return 1
     print('  PASS'); return 0
 
 if __name__ == '__main__':

@@ -32,9 +32,18 @@ object Store {
     }
     private fun encodeState(): ByteArray =
         ("lastread=$lastRead;ayah=$lastAyah;bm=${bookmarks.joinToString(",")};r=${resume.entries.sortedBy { it.key }.joinToString(",") { "${it.key}:${it.value}" }}").toByteArray()
-    fun persist() { val b = encodeState(); writer.execute { Guard.safe("store-write", false) { CryptoStore.write("state", b) } } }
-    /** كتابة فورية: للاستيراد والاختبارات — ما ترجعش قبل ما الملف يتكتب. */
-    fun persistNow() { CryptoStore.write("state", encodeState()) }
+    fun persist() {
+        val b = encodeState()
+        writer.execute {
+            // 2026-12-13: خيط الخلفية مالوش مستدعي يقرا النتيجة — العدّاد في CryptoStore.commit
+            // بيغطي المسار ده، والسطر ده بيسجله باسم الحالة.
+            if (!Guard.safe("store-write", false) { CryptoStore.write("state", b) }) {
+                ErrLog.log("STATE", "reader state not saved")
+            }
+        }
+    }
+    /** كتابة فورية: للاستيراد والاختبارات — ما ترجعش قبل ما الملف يتكتب. `false` = مش محفوظ. */
+    fun persistNow(): Boolean = CryptoStore.write("state", encodeState())
     // SAFE-MAIN: منادى وحيد: LaunchedEffect في QuranScreens.kt:36 — على الـmain
     fun saveLastRead(n: Int) {
         if (n != lastRead) lastAyah = 0

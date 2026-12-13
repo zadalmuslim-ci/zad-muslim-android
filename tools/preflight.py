@@ -277,6 +277,10 @@ def _code_mask(text):
 IDENT = re.compile(r"[A-Za-z_]\w*")
 
 
+STDLIB = {'let', 'run', 'apply', 'also', 'takeIf', 'takeUnless', 'toString', 'equals',
+          'hashCode', 'copy', 'iterator', 'invoke', 'compareTo', 'component1', 'component2'}
+
+
 def p7_members(files):
     """`Obj.Member` والاسم Member مش متعرّف في أي مكان في الشجرة.
 
@@ -300,7 +304,10 @@ def p7_members(files):
             while j >= 0 and t[j] in " \t":
                 j -= 1
             if j >= 0 and t[j] == ".":
-                continue
+                # 2026-12-13: الامتداد `var Obj.member` / `fun Obj.member` تعريف كمان مش استخدام.
+                # من غير السطر ده الشجرة كلها بتطلع 10 انذارات كاذبة (Assets.worldZ03).
+                if not re.search(r"\b(?:val|var|fun)\s+(?:<[^>]*>\s*)?[A-Z]\w*$", t[:j]):
+                    continue
             declared.add(mm.group(0))
     objs = set()
     for p, t in texts.items():
@@ -315,7 +322,8 @@ def p7_members(files):
             if not m[mm.start()]:
                 continue
             obj, mem = mm.group(1), mm.group(2)
-            if obj not in objs or mem in declared:
+            # 2026-12-13: أعضاء المكتبة القياسية (PrayerSettings.let) مش أعضاء الشجرة.
+            if obj not in objs or mem in declared or mem in STDLIB:
                 continue
             line = t[:mm.start()].count("\n") + 1
             hits.append("%s:%d  %s.%s — %s مش متعرّف في الشجرة" % (os.path.relpath(p), line, obj, mem, mem))

@@ -45,7 +45,13 @@ object LibTabs {
 
     fun write(i: Int) {
         val v = clamp(i).toString()
-        writer.execute { Guard.safe("libtab-write", false) { CryptoStore.write(KEY, v.toByteArray()) } }
+        writer.execute {
+            // 2026-12-13: الكتابة على خيط منفصل، فالنتيجة مالهاش مستدعي — بس ما بتتبلاش:
+            // العدّاد في CryptoStore.commit بيسجلها، والسطر ده بيسجل الاسم.
+            if (!Guard.safe("libtab-write", false) { CryptoStore.write(KEY, v.toByteArray()) }) {
+                ErrLog.log("STATE", "libtab not saved: " + v)
+            }
+        }
     }
 }
 

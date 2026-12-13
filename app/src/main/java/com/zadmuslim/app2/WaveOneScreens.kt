@@ -59,6 +59,9 @@ private fun SadaqaScreen() {
     var amount by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
     var tick by remember { mutableIntStateOf(0) }
+    // 2026-12-13: فشل الحفظ بيتقال للمستخدم في سطر، والقايمة بترجع تقرا من المخزن — العنصر
+    // اللي ما اتحفظش ما بيظهرش كأنه اتحفظ، والخانة ما بتتفضّاش عشان المحاولة تبقى ممكنة.
+    var fail by remember { mutableStateOf<String?>(null) }
     val rows = remember(id, tick) { UserData.rows(id) }
     val total = rows.sumOf { it.text.toLongOrNull() ?: 0L }
     Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("sadaqa_root")) {
@@ -76,10 +79,12 @@ private fun SadaqaScreen() {
         ZadTextButton({
             val v = amount.toLongOrNull() ?: 0L
             if (v > 0) {
-                UserData.add(id, UDRow(note.ifBlank { "صدقة" }, v.toString(), today()))
-                amount = ""; note = ""; tick++
+                if (UserData.add(id, UDRow(note.ifBlank { "صدقة" }, v.toString(), today()))) {
+                    amount = ""; note = ""; tick++; fail = null
+                } else fail = SaveNote.FAILED
             }
         }, Modifier.testTag("sadaqa_add")) { Text("أضف") }
+        SaveNoteLine(fail, "sadaqa_save_note")
         Text(ar(total.toString()) + " · " + ar(rows.size) + " مرة", Modifier.testTag("sadaqa_total"))
         if (rows.isEmpty()) Text("مفيش صدقات مسجّلة بعد.", Modifier.testTag("sadaqa_empty"))
         else LazyColumn(Modifier.fillMaxWidth().testTag("sadaqa_list")) {
@@ -95,6 +100,7 @@ private fun CountdownScreen() {
     var name by remember { mutableStateOf("") }
     var date by remember { mutableStateOf("") }
     var tick by remember { mutableIntStateOf(0) }
+    var fail by remember { mutableStateOf<String?>(null) }
     val rows = remember(id, tick) { UserData.rows(id) }
     val now = today()
     val parsed = rows.mapNotNull { r ->
@@ -114,9 +120,11 @@ private fun CountdownScreen() {
         ZadTextButton({
             val ok = runCatching { LocalDate.parse(date.trim()) }.isSuccess
             if (name.isNotBlank() && ok) {
-                UserData.add(id, UDRow(name, date.trim(), now)); name = ""; date = ""; tick++
+                if (UserData.add(id, UDRow(name, date.trim(), now))) { name = ""; date = ""; tick++; fail = null }
+                else fail = SaveNote.FAILED
             }
         }, Modifier.testTag("countdown_add")) { Text("أضف") }
+        SaveNoteLine(fail, "countdown_save_note")
         val next = parsed.firstOrNull()
         Text(
             if (next == null) "مفيش مناسبات مسجّلة." else next.first + " · باقي " + ar(next.third.toString()) + " يوم",
@@ -132,6 +140,7 @@ private fun BudgetScreen() {
     val saved = remember(id) { mutableStateOf(UserData.inputs(id)) }
     var income by remember { mutableStateOf(saved.value["الدخل"]?.toString() ?: "") }
     var spend by remember { mutableStateOf(saved.value["المصروف"]?.toString() ?: "") }
+    var fail by remember { mutableStateOf<String?>(null) }
     val inc = income.toLongOrNull() ?: 0L
     val exp = spend.toLongOrNull() ?: 0L
     val left = inc - exp
@@ -141,7 +150,7 @@ private fun BudgetScreen() {
         OutlinedTextField(
             value = income, onValueChange = { s ->
                 income = s.filter { it.isDigit() }
-                UserData.setInput(id, "الدخل", income.toLongOrNull() ?: 0L); saved.value = UserData.inputs(id)
+                fail = SaveNote.prefs(UserData.setInput(id, "الدخل", income.toLongOrNull() ?: 0L)); saved.value = UserData.inputs(id)
             },
             label = { Text("الدخل") }, singleLine = true,
             modifier = Modifier.zadFieldGlass().fillMaxWidth().testTag("budget_income"),
@@ -149,12 +158,13 @@ private fun BudgetScreen() {
         OutlinedTextField(
             value = spend, onValueChange = { s ->
                 spend = s.filter { it.isDigit() }
-                UserData.setInput(id, "المصروف", spend.toLongOrNull() ?: 0L); saved.value = UserData.inputs(id)
+                fail = SaveNote.prefs(UserData.setInput(id, "المصروف", spend.toLongOrNull() ?: 0L)); saved.value = UserData.inputs(id)
             },
             label = { Text("المصروف") }, singleLine = true,
             modifier = Modifier.zadFieldGlass().fillMaxWidth().testTag("budget_spend"),
         )
         Text("الباقي " + ar(left.toString()) + " · " + ar(pct.toString()) + "٪", Modifier.testTag("budget_left"))
+        SaveNoteLine(fail, "budget_save_note")
     }
 }
 
@@ -163,6 +173,7 @@ private fun BudgetScreen() {
 private fun ListScreen(id: String, title: String, hint: String, tag: String) {
     var text by remember(id) { mutableStateOf("") }
     var tick by remember(id) { mutableIntStateOf(0) }
+    var fail by remember(id) { mutableStateOf<String?>(null) }
     val rows = remember(id, tick) { UserData.rows(id) }
     val done = rows.count { it.day == 1L }
     Column(Modifier.fillMaxSize().padding(Pad.s12).testTag(tag + "_root")) {
@@ -172,8 +183,11 @@ private fun ListScreen(id: String, title: String, hint: String, tag: String) {
             modifier = Modifier.zadFieldGlass().fillMaxWidth().testTag(tag + "_input"),
         )
         ZadTextButton({
-            if (text.isNotBlank()) { UserData.add(id, UDRow(text, "", 0L)); text = ""; tick++ }
+            if (text.isNotBlank()) {
+                if (UserData.add(id, UDRow(text, "", 0L))) { text = ""; tick++; fail = null } else fail = SaveNote.FAILED
+            }
         }, Modifier.testTag(tag + "_add")) { Text("أضف") }
+        SaveNoteLine(fail, tag + "_save_note")
         Text(ar(done) + " من " + ar(rows.size), Modifier.testTag(tag + "_progress"))
         LazyColumn(Modifier.fillMaxWidth().testTag(tag + "_list")) {
             itemsIndexed(rows) { i, r ->
@@ -182,7 +196,8 @@ private fun ListScreen(id: String, title: String, hint: String, tag: String) {
                     ZadTextButton({
                         val copy = UserData.rows(id).toMutableList()
                         copy[i] = UDRow(copy[i].title, copy[i].text, if (copy[i].day == 1L) 0L else 1L)
-                        UserData.put(id, UserData.encodeRows(copy)); tick++
+                        // 2026-12-13: العلامة بتتحفظ قبل ما الشاشة تعرضها — الفاشلة بتقولها في سطر.
+                        if (UserData.put(id, UserData.encodeRows(copy))) { tick++; fail = null } else fail = SaveNote.FAILED
                     }, Modifier.testTag(tag + "_toggle_$i")) { Text(r.title) }
                 }
             }

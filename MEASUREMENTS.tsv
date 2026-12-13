@@ -168,4 +168,30 @@ catalogue_hidden_short	13	books	6c37cc99dbe22a2b6762e392cabeaa759f5a66c7	content
 catalogue_hidden_no_text	138	books	6c37cc99dbe22a2b6762e392cabeaa759f5a66c7	content-agent	مخفي بلا متن
 books_verified_legacy	136	books	6c37cc99dbe22a2b6762e392cabeaa759f5a66c7	ci	اسم قديم اتشال — كان بيخلط محور المطابقة بمحور العرض. الصح source_verified=135
 books_partial_legacy	87	books	6c37cc99dbe22a2b6762e392cabeaa759f5a66c7	ci	اسم قديم اتشال — نفس السبب. محور العرض catalogue_partial=87
-books_no_text_visible_legacy	0	books	6c37cc99dbe22a2b6762e392cabeaa759f5a66c7	ci	اسم قديم اتشال — الظاهر بلا متن 0 · المخفي بلا متن catalogue_hidden_no_text=138
+books_no_text_visible_legacy	0	books	6c37cc99dbe22a2b6762e392cabeaa759f5a66c7	ci	اسم قديم اتشال — الظاهر بلا متن 0 · المخفي بلا متن catalogue_hidden_no_text=138write_silent_paths_before	13	sites	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	gate_write_results.py (W1) على HEAD
+write_silent_paths_after	0	sites	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	gate_write_results.py (W1) بعد الإصلاح
+gate_G212_violations_before	16	sites	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	W1=13 + W3=3
+gate_G212_violations_after	0	sites	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	verdict=PASS
+write_async_paths_counted	21	sites	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	CryptoStore.writeAsync في app/src/main — بتتعدّ في commit
+write_userdata_callsites_handled	18	sites	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	نداءات put/add/removeAt/setFlag/setInput في الشاشات
+tests_written_not_run	21	checks	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	مكتوب ومش متشغّل = صفر إثبات: WriteFaultsTest(4)+UserDataWriteFaultTest(5)+UserDataScreenWriteFaultTest(3)+SaveNoteTest(4)+UserDataReadPathTest(5) — محتاجة رانر
+tests_runner_unavailable	1	gates	29875bae	G81 (N/A)	«محتاج gradle + Android SDK» — البوابة اللي المفروض تشغّل التستات معطّلة على أي ماكينة مفيهاش الـSDK
+tests_run	0	checks	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	مفيش رانر على صندوق الوكيل — الرقم لازم يفضل 0 لحد ما الـCI يشغّلها
+tests_passed	0	checks	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	نفس السبب: مكتوب ≠ متشغّل ≠ عدّى
+gate_script_from_repo_when_absent	1	state	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	حالة معروفة مش تحايل: الشجرة المصنوعة مالهاش tools/gate، فـG209·G210·G212 بياخدوا سكربت البوابة من جنب gates.py (السكربت أداة، مش ملف بيتقاس)
+gate_G203_red_before_any_work	2	problems	29875bae	G203 على HEAD قبل أي شغل	أحمر قبل وبعد: gate_guards_exit مش متوصّل · C-08 وA11Y-REDUCE-MOTION بلا حارس حقيقي — محتاج مالك
+g81_measured_in_ci	0	runs	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	ZAD_CI=1 اتوصل في gates.yml:Run the gates — القياس الحقيقي لسه محتاج أول رن على Actions
+gate_G203_problems_before	2	problems	29875bae	G203 على HEAD قبل أي شغل	موديول ميت (gate_guards_exit) + عيبين مقفولين بلا حارس (C-08 · A11Y-REDUCE-MOTION)
+gate_G203_problems_after	0	problems	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	موديولات=91 (ميتة=0) · بوابات=187 (بلا كاناري=0) · عيوب مقفولة=10 (بلا بوابة=0)
+gate_G221_canary_caught	1/1	cases	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	خطوة «مامقاسش» بلا خروج غير صفري ⇒ G221 حمرا
+gate_G223_canary_caught	1/1	cases	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	مدخل الحركة بيبطل يحترم «تقليل الحركة» ⇒ G223 حمرا (R3)
+gate_G224_canary_caught	1/1	cases	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	BASE_UNCOVERED فيها اسم ⇒ G224 حمرا (R2)
+g81_canary_on_synthetic_tree	0	caught	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	حالة معروفة: G81 N/A على الشجرة المصنوعة (مفيش toolchain)، فكاناريها «فوتت» هناك — مش دليل فشل، وإثباتها رن حقيقي على Actions
+gate_text_scan_must_strip_comments	3	incidents	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	قاعدة اتكسرت ٣ مرات النهاردة: G221 وG223 حمرّوا على تعليق، وP7 لقى العضو في سطر الاستخدام — أي بوابة بتقرا نص لازم تشيل التعليقات والنصوص الحرفية بمحلل، مش بـregex
+a11y_motion_sites	22	sites	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	animateFloatAsState·animateDpAsState·AnimatedVisibility·AnimatedContent·Crossfade·Animatable·animateColorAsState في app/src/main
+a11y_motion_unguarded	18	sites	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	مش بتمر على reduceMotion: ModeReader(3)·ZadNavTop(2)·NavDrawerFab(2)·HomeStrip·HomeCarousel·ZadMushafPage·rememberBackProgress·skinPress·ZadButtonSurface·zadClickable·ZadRise (٤ محترمين بس)
+a11y_icon_calls	40	calls	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	Icon/Image/AsyncImage في app/src/main
+a11y_icon_null_description	16	calls	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	contentDescription = null (٤٠٪) — بعضها زخرفي جوه زرار بنص، والباقي محتاج وصف أو إخفاء صريح
+a11y_clickable_sites	90	sites	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	zadClickable·clickable·toggleable
+a11y_clickable_without_min_size	53	sites	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	مفيش TOUCH_TARGET_DP/heightIn(min في سلسلة الموديفاير (٥١ بره ملفات الأزرار) — حد أعلى تقريبي، القياس الدقيق محتاج تحليل سلسلة
+a11y_font_fixed_dp	0	sites	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	صفر حجم خط ثابت بالـdp — الـ١١٣ حجم كلهم على spx/sp فبيتجاوبوا مع إعداد التكبير في النظام

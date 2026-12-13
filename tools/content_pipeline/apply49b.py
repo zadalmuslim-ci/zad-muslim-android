@@ -31,7 +31,15 @@ rows = [r for r in list(csv.reader(open(_os.path.join(_os.path.dirname(_os.path.
 M = {r[0]: r[1] for r in rows}
 pat = re.compile(r'(?<![\u0621-\u064A])(' + '|'.join(sorted(map(re.escape, M), key=len, reverse=True)) + r')(?![\u0621-\u064A])')
 books = [f for f in sorted(os.listdir(D)) if f.endswith('.lzma') and '_idx' not in f]
-st = json.load(open(STATE)) if os.path.exists(STATE) else {'done': [], 'occ': 0, 'books': 0, 'zone': {}}
+if '--init-state' in sys.argv:
+    if os.path.exists(STATE):
+        print('INIT: %s موجود بالفعل — مش هلمسه' % STATE); sys.exit(0)
+    json.dump({"done": [], "occ": 0, "books": 0, "zone": {}}, open(STATE, 'w', encoding='utf-8'))
+    print('INIT: %s اتعمل (صفر كتب متنفّذة)' % STATE); sys.exit(0)
+if not os.path.exists(STATE):
+    print('FAIL — apply49b.py: STATE غايب، مفيش سجل للي اتعمل. أول تشغيل نضيف: شغّل نفس الأمر بـ --init-state')
+    sys.exit(2)
+st = json.load(open(STATE))
 budget = int(sys.argv[1]) if len(sys.argv) > 1 else 150
 todo = [b for b in books if b not in st['done']][:budget]
 occ = 0

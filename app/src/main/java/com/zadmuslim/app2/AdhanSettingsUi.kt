@@ -102,7 +102,9 @@ fun ZadAdhanSection(
                                 indication = LocalIndication.current,
                                 interactionSource = remember { MutableInteractionSource() },
                             ) {
-                                AdhanPrefs.setSilent(pr, !silent)
+                                // 2026-12-13: المفتاح بيتغيّر على الشاشة بس لما يتكتب على القرص.
+                                // الفاشل بيرجع للقيمة المحفوظة وبيقول السبب في سطر النتيجة تحت.
+                                if (!AdhanPrefs.setSilent(pr, !silent)) result = SaveNote.PREFS_FAILED
                                 tick++
                                 onChanged()
                             }
@@ -135,7 +137,8 @@ fun ZadAdhanSection(
                                     indication = LocalIndication.current,
                                     interactionSource = remember { MutableInteractionSource() },
                                 ) {
-                                    AdhanPrefs.setLead(pr, m)
+                                    // 2026-12-13: نفس قاعدة الصامت — اللي ما اتحفظش ما بيتعرضش كأنه محفوظ.
+                                    if (!AdhanPrefs.setLead(pr, m)) result = SaveNote.PREFS_FAILED
                                     tick++
                                     onChanged()
                                 }

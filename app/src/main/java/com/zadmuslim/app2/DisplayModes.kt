@@ -86,12 +86,12 @@ object DisplayModes {
      * لو الكتابة كبرت يومًا عن حجم بايتات، الحل هو قياس الزمن أولًا ثم نقلها — مش نقلها بالافتراض.
      */
     // WRITE-NOW-CAP: 32
-    fun write(m: Mode) {
-        persist(m)
+    fun write(m: Mode): Boolean {
+        return persist(m)
     }
 
-    private fun persist(m: Mode) {
-        Guard.safe("viewmode-persist", false) { CryptoStore.writeNow("viewmode", m.id.toByteArray()) }
+    private fun persist(m: Mode): Boolean {
+        return Guard.safe("viewmode-persist", false) { CryptoStore.writeNow("viewmode", m.id.toByteArray()) }
     }
 
     /** The words of one paragraph set, unchanged by the mode. Used by the parity check. */
@@ -190,7 +190,9 @@ fun ModeReader(paras: List<String>, tag: String = "reader",
                     val here = listState.firstVisibleItemIndex
                     pending = DisplayModes.carryPosition(mode, m, here, paras)
                     pos = here
-                    mode = m; DisplayModes.write(m)
+                    // 2026-12-13: الوضع بيتغيّر على الشاشة بس لما يتكتب على القرص. اللي ما اتحفظش
+                    // بيرجع للوضع المحفوظ — مفيش وضع «مختار» على شاشة وهو مش محفوظ.
+                    if (DisplayModes.write(m)) mode = m else mode = DisplayModes.read()
                 }, modifier = Modifier.testTag("${tag}_mode_${m.id}")) {
                     // لون الوضع المختار بيتحرك بنفس مدة المواصفة بدل ما ينقلب فجأة
                     val on = m == mode

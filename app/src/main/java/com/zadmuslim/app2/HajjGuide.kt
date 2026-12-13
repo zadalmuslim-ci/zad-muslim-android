@@ -40,10 +40,11 @@ object HajjGuide {
         return if (n == 0) 0 else saved.coerceIn(0, n - 1)
     }
 
-    fun setPosition(track: Track, i: Int) {
+    /** `false` = الموضع مش محفوظ (والشاشة بتقرا الموضع المحفوظ). */
+    fun setPosition(track: Track, i: Int): Boolean {
         val n = rites(track).size
-        if (n == 0) return
-        Guard.safe("hajj-pos-w", false) { CryptoStore.writeNow(key(track), i.coerceIn(0, n - 1).toString().toByteArray()) }
+        if (n == 0) return true
+        return Guard.safe("hajj-pos-w", false) { CryptoStore.writeNow(key(track), i.coerceIn(0, n - 1).toString().toByteArray()) }
     }
 
     /** الخطوة الجاية — بترجع الموضع الجديد، وبتوقف عند آخر خطوة (مفيش لف). */

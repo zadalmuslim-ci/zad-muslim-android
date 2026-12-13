@@ -75,6 +75,8 @@ fun SelfCheckScreen() {
             CrashRevive.lastLine()?.let { Text(it, Modifier.testTag("auto_revive_line")) }
             // 2026-12-10: المهام اللي بدأت ومخلصتش — من المسح عند الإقلاع، مش من تقدير.
             OpLedger.line()?.let { Text(it, Modifier.testTag("opleger_line")) }
+            // 2026-12-13: الكتابة اللي فشلت ما بتبقاش صامتة — عدّاد ظاهر هنا وفي التقرير المصدَّر.
+            WriteFaults.lineOrNull()?.let { Text(it, Modifier.testTag("write_faults_line")) }
             DataStore.deferredLine()?.let { Text(it, Modifier.testTag("deferred_line")) }
             // Never a silent degrade: if the device key is unavailable the user is told here, in one line, with what it means.
             if (KeyHolder.readOnly) Text(KeyHolder.why, Modifier.testTag("keys_readonly"))
@@ -181,7 +183,9 @@ fun SelfCheckScreen() {
                 busy = true; note = null; stop.set(false); live.value = SelfCheckLive(total = SELF_CHECK_CYCLES, running = true)
                 scope.launch {
                     withContext(Dispatchers.IO) {
-                        Guard.safe("selfcheck", null) {
+                        // 2026-12-13: الهدّاف بقى `Unit` — الدورة مش بترجع قيمة فشل تتوه، واللي كان
+                        // `null` كان بيترمي في السكوت (نتيجة `Guard.safe` مستهلكة على الورق وبلا معنى).
+                        Guard.safe("selfcheck", Unit) {
                             // 2026-12-13 (قرار main): دورة واحدة، والرقم من الثابت نفسه — مفيش رقم مكتوب
                             // بالإيد هنا تاني، فمافيش انزلاق بين اللي بيتقال واللي بيتنفّذ.
                             SelfCheck.run(SELF_CHECK_CYCLES, ctx, SelfCheck.Hooks(

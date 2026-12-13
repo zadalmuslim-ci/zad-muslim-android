@@ -636,7 +636,26 @@ object CryptoStore {
 
     fun write(name: String, plain: ByteArray): Boolean = commit(name, plain, "enc-write")
 
+    /**
+     * 2026-12-13: نقطة واحدة بتعدّ **كل** كتابة فاشلة ([WriteFaults]) قبل ما النتيجة ترجع.
+     *
+     * العيب اللي اتقاس: `commit` كانت بترجّع `false` واللي فوقها بيرمي القيمة — ١٢ مسار كتابة في
+     * الشجرة كانوا بيفشلوا في السكوت، وأخطرهم `UserData.put` (ورد · ذكر · ملاحظة: الشاشة بتعرض
+     * العنصر وبعد إعادة التشغيل بيروح). العدّ هنا بيغطي كمان المسارات اللي بتكتب على خيط في الخلفية
+     * (`writeAsync`) واللي معندهاش مستدعي يقرا النتيجة أصلًا، فمفيش كتابة تفشل من غير رقم. **النتيجة
+     * نفسها ما اتغيّرتش**: اللي بيقرا القيمة لسه بيشوف `false`.
+     */
     private fun commit(name: String, plain: ByteArray, tag: String): Boolean {
+        val ok = commitInner(name, plain, tag)
+        if (!ok) WriteFaults.fail(name)
+        return ok
+    }
+
+    /** خطّاف تست: كل كتابة تفشل كأن القرص رفض — لإثبات إن الشاشة بتقول للمستخدم بدل ما تعرض «اتحفظ». */
+    internal var failWritesForTest = false
+
+    private fun commitInner(name: String, plain: ByteArray, tag: String): Boolean {
+        if (failWritesForTest) { ErrLog.log("STATE", tag + ": injected write failure (test) — " + LogRedact.clean(name).take(80)); return false }
         // 2026-12-13: كان بيرجّع false في السكوت، و٢٤ موضع في التطبيق بينادوا `writeNow` جوه `Guard.safe`
         // وبيرموا النتيجة (PaperTone.set واحد منهم). يعني المستخدم يغيّر اختيار والشاشة تتغيّر والاختيار
         // ما يتكتبش ومحدش يعرف. السطر ده مش بيغيّر السلوك: بيخلّي الصمت مقروء في اللوج باسم المفتاح.

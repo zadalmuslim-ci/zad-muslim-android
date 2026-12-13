@@ -49,6 +49,9 @@ fun ZadReadingSection(
     val startKind = remember { ReadingPrefs.kind() }
     var kind by remember { mutableStateOf(startKind) }
     var index by remember { mutableIntStateOf(ReadingPrefs.index(startKind)) }
+    // 2026-12-13: كل اختيار هنا بيتكتب على القرص. اللي ما اتحفظش بيرجع للقيمة المحفوظة، والسطر ده
+    // بيقول للمستخدم — قبل كده الاختيار كان بيتعرض على إنه اتحفظ وهو ما اتكتبش.
+    var fail by remember { mutableStateOf<String?>(null) }
 
     Column(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -75,8 +78,8 @@ fun ZadReadingSection(
                         .testTag("read_kind_" + k.key)
                         .zadClickable {
                             kind = k
+                            fail = SaveNote.prefs(ReadingPrefs.setKind(k))
                             index = ReadingPrefs.index(k)
-                            ReadingPrefs.setKind(k)
                             onChanged()
                         },
                     contentAlignment = Alignment.Center,
@@ -106,8 +109,8 @@ fun ZadReadingSection(
                         )
                         .testTag("read_size_" + i)
                         .zadClickable {
-                            index = i
-                            ReadingPrefs.setIndex(kind, i)
+                            fail = SaveNote.prefs(ReadingPrefs.setIndex(kind, i))
+                            index = ReadingPrefs.index(kind)
                             onChanged()
                         },
                     contentAlignment = Alignment.Center,
@@ -144,13 +147,14 @@ fun ZadReadingSection(
                             RoundedCornerShape(SkinC.R.chip),
                         )
                         .testTag("read_mode_" + m.id)
-                        .zadClickable { DisplayModes.write(m); onChanged() },
+                        .zadClickable { fail = SaveNote.prefs(DisplayModes.write(m)); onChanged() },
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(m.label, style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts), maxLines = 1)
                 }
             }
         }
+        SaveNoteLine(fail, "read_save_note")
     }
 }
 

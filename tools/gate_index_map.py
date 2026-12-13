@@ -27,8 +27,11 @@ def gate(root='.'):
     if not os.path.exists(mp):
         return None, 'مفيش index_map.json — غير مقيس'
     j = json.load(open(mp, encoding='utf-8'))
+    books = j.get('books')
+    if not isinstance(books, dict) or not books:
+        return False, 'MISSING: index_map.json بلا books — صفر مدخل مقيس، مش PASS'
     bad, checked = [], 0
-    for key, runs in j.get('books', {}).items():
+    for key, runs in books.items():
         files = sorted(f for f in os.listdir(data)
                        if f.startswith(key) and f.endswith('.lzma') and '_idx' not in f)
         if not files:
@@ -51,8 +54,11 @@ def gate_long_title(root='.'):
     if not os.path.exists(mp):
         return None, 'مفيش long_title_map.json — غير مقيس'
     j = json.load(open(mp, encoding='utf-8'))
+    books = j.get('books')
+    if not isinstance(books, dict) or not books:
+        return False, 'MISSING: long_title_map.json بلا books — صفر قسم مقيس، مش PASS'
     bad, checked = [], 0
-    for key, secs in j.get('books', {}).items():
+    for key, secs in books.items():
         files = sorted(f for f in os.listdir(data)
                        if f.startswith(key) and f.endswith('.lzma') and '_idx' not in f)
         if not files:
@@ -63,8 +69,13 @@ def gate_long_title(root='.'):
             checked += 1
             if not (0 <= s < total):
                 bad.append(f'{key}: قسم {s} خارج {total}')
-    c = j.get('counts', {})
-    dist = ' · '.join(f'{k}={c.get(k, 0)}' for k in ('أ', 'ب', 'ج', 'مجهول'))
+    c = j.get('counts')
+    if not isinstance(c, dict):
+        return False, 'MISSING: long_title_map.json بلا counts — التصنيف مش مقيس'
+    lacking = [k for k in ('أ', 'ب', 'ج', 'مجهول') if k not in c]
+    if lacking:
+        return False, 'MISSING: counts ناقص ' + '، '.join(lacking) + ' — التصنيف مش مقيس كامل'
+    dist = ' · '.join(f'{k}={c[k]}' for k in ('أ', 'ب', 'ج', 'مجهول'))
     if bad:
         return False, f'{len(bad)} مدخل خارج المدى: ' + ' · '.join(bad[:5])
     return True, f'{checked} قسم موسوم · التصنيف: {dist}'

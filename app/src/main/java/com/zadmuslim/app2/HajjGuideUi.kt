@@ -148,7 +148,7 @@ fun HajjGuideScreen(
                                     if (on) p.gold else p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA),
                                     RoundedCornerShape(SkinC.R.chip),
                                 )
-                                .zadClickable(onClick = { HajjGuide.setPosition(track, i); tick++ })
+                                .zadClickable(onClick = { if (!HajjGuide.setPosition(track, i)) ErrLog.log("STATE", "hajj position not saved"); tick++ })
                                 .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())),
                             contentAlignment = Alignment.Center,
                         ) {

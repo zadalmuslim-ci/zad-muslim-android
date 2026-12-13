@@ -212,6 +212,10 @@ def gen(root):
 
 
 def measure(root, ledger):
+    # MISSING != صفر: ليدجر بلا مسارات كان بيطلّع «٠ غير مربوط» في تقرير أخضر.
+    if not isinstance(ledger.get('paths'), list) or not ledger.get('paths'):
+        raise SystemExit('FAIL — harmony_ledger.json بلا paths: صفر مسار مقيس. '
+                         'شغّل: python3 tools/harmony_gate.py --write-ledger')
     files = kt_files(os.path.join(root, SRC))
     live = {os.path.relpath(p, root): p for p in files}
     text = {}
@@ -284,7 +288,7 @@ def measure(root, ledger):
         "stale": stale,
         "unmeasured": unmeasured,
         "file_count": len(files),
-        "ledger_files": ledger.get("file_count", 0),
+        "ledger_files": ledger.get("file_count", "MISSING"),
         "orphans": orphans,
         "dups": dups,
         "unbound": unbound,

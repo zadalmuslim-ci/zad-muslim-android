@@ -1065,6 +1065,10 @@ def cmd_pin(root, out, write=False):
         return 1
     with open(summ, encoding='utf-8') as f:
         sm = json.load(f)
+    if 'fix_editable' not in sm and 'fix_total' not in sm:
+        print(json.dumps({'pins': None, 'error': 'MISSING: spell_summary.json بلا fix_total/fix_editable '
+                                                 '— مش هثبّت خط أساس على صفر مفبرك'}, ensure_ascii=False))
+        return 1
     left = sm.get('fix_editable', sm.get('fix_total', 0) - sm.get('fix_exempt_packs', 0))
     left = left - sm.get('fix_in_titles', 0)
     if left:

@@ -172,6 +172,13 @@ def main(argv):
     a = ap.parse_args(argv)
     root = os.path.abspath(a.tree)
     only = {x.strip() for x in a.only.split(",") if x.strip()}
+    known = {g[0] for g in gates.GATES}
+    if only and not (only & known):
+        print("FAIL — --only %r: مفيش ولا بوابة بالمعرّف ده (المعروف %d)" % (a.only, len(known)))
+        return 2
+    if only:
+        # --only معناه «ده بس»: كان لسه بيشغّل الـsubproc والتغطية والكاناري مع إن المستخدم طلب بوابة واحدة.
+        a.no_subproc = True
 
     report = {"tree": root, "started_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
               "gates": [], "subproc": [], "canary": {}, "summary": {}}
@@ -232,9 +239,13 @@ def main(argv):
                                           "seconds": round(dt, 2), "detail": detail})
         gates_seconds += time.time() - t1
 
-    cov = gate_coverage.check(root, gates.GATES, gates.CANARY)
-    report["coverage"] = {"verdict": "N/A" if cov[0] is None else ("PASS" if cov[0] else "FAIL"),
-                          "detail": cov[1]}
+    if only:
+        report["coverage"] = {"verdict": "N/A",
+                              "detail": "--only %s: التغطية مش متقاسة في تشغيل محدود" % a.only}
+    else:
+        cov = gate_coverage.check(root, gates.GATES, gates.CANARY)
+        report["coverage"] = {"verdict": "N/A" if cov[0] is None else ("PASS" if cov[0] else "FAIL"),
+                              "detail": cov[1]}
 
     if a.canary:
         per, counts, cdt, crc, csum = _canary_phase()
@@ -251,11 +262,14 @@ def main(argv):
     tally = {}
     for r in all_rows:
         tally[r["verdict"]] = tally.get(r["verdict"], 0) + 1
-    can = report["canary"].get("counts", {})
+    can = report["canary"].get("counts")
+    can_missing = not isinstance(can, dict) or not can
+    can = can if isinstance(can, dict) else {}
     report["summary"].update({
         "total": len(all_rows), "tally": tally,
         "gates_registry": len(report["gates"]), "subproc_modules": len(report["subproc"]),
         "canary_gates": len(can), "canary_failed": sorted([k for k, v in can.items() if v[0] != v[1]]),
+        "canary_missing": can_missing,
     })
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     json.dump(report, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -267,8 +281,9 @@ def main(argv):
     for gid in sorted(can):
         c, t = can[gid]
         print("%-*s %-5s %6s   كاناري %d/%d" % (w, gid, "PASS" if c == t else "FAIL", "", c, t))
-    print("# gate_all: total=%d %s gates=%.1fs canary=%ss" %
-          (len(all_rows), tally, gates_seconds, report["canary"].get("seconds", "-")))
+    print("# gate_all: total=%d %s gates=%.1fs canary=%s" %
+          (len(all_rows), tally, gates_seconds,
+           "MISSING (مش اتشغّل — مش صفر)" if can_missing else "%ss" % report["canary"].get("seconds", "-")))
     if report["canary"].get("summary"):
         print("# " + report["canary"]["summary"])
 

@@ -54,13 +54,16 @@ object UserData {
         String(b, Charset.forName("UTF-8"))
     }
 
-    fun put(id: String, body: String) {
+    fun put(id: String, body: String): Boolean {
         // 2026-12-11 (G22): الكتابة بتتفوّض لخيط `crypto-writer` اللي جوه CryptoStore (`writeWait`) — مش
         // بنفتح executor رابع: التلاتة اللي موجودة (LibTabs · CryptoStore · Store) كفاية، وواحد مشترك هنا
         // معناه ترتيب غير مضمون بين كتابتين على نفس الاسم.
         // `writeWait` **بتستنى** النتيجة عن قصد: `add`/`removeAt`/`setFlag`/`setInput` كلهم بيقروا ثم يكتبوا،
         // فلو الكتابة بقت fire-and-forget كان آخر نداءين هيقروا نفس القيمة القديمة ويضيّعوا الأولى.
-        Guard.safe("ud-write:$id", false) { CryptoStore.writeWait(key(id), body.toByteArray(Charset.forName("UTF-8"))) }
+        // 2026-12-13 (أخطر عيب في الشجرة): القيمة اللي `Guard.safe` بترجّعها كانت **بتترمي**، ونوع الدالة
+        // `Unit` — يعني صفر مكان في التطبيق يقدر يعرف إن الحفظ فشل. بقت ترجّع النتيجة: `true` = البايتات
+        // على القرص، `false` = مش محفوظة (والشاشة مسؤولة تقول للمستخدم، مش تعرض العنصر كأنه اتحفظ).
+        return Guard.safe("ud-write:$id", false) { CryptoStore.writeWait(key(id), body.toByteArray(Charset.forName("UTF-8"))) }
     }
 
     /** صفوف السجل. قائمة فاضية = سجل فاضي، مش عطل. */
@@ -71,11 +74,15 @@ object UserData {
 
     fun encodeRows(rows: List<UDRow>): String = rows.joinToString("\n") { it.encode() }
 
-    fun add(id: String, row: UDRow) { put(id, encodeRows(rows(id) + row)) }
+    /** إضافة صف. `false` = الصف مش محفوظ — والمنادي مسؤول يقول للمستخدم. */
+    fun add(id: String, row: UDRow): Boolean = put(id, encodeRows(rows(id) + row))
 
-    fun removeAt(id: String, index: Int) {
+    /** شيل صف. `true` = المخزن زي ما هو مطلوب (اتشال فعلًا، أو المؤشر بره النطاق فمافيش حاجة تتشال). */
+    fun removeAt(id: String, index: Int): Boolean {
         val r = rows(id).toMutableList()
-        if (index in r.indices) { r.removeAt(index); put(id, encodeRows(r)) }
+        if (index !in r.indices) return true
+        r.removeAt(index)
+        return put(id, encodeRows(r))
     }
 
     /** مفاتيح تشغيل/إيقاف: `k=1` أو `k=0`. الغياب = false (القيمة الافتراضية معلنة في السطر نفسه). */
@@ -89,7 +96,7 @@ object UserData {
 
     fun encodeFlags(m: Map<String, Boolean>): String = m.entries.joinToString("\n") { "${it.key}=${if (it.value) 1 else 0}" }
 
-    fun setFlag(id: String, k: String, v: Boolean) { put(id, encodeFlags(flags(id) + (k to v))) }
+    fun setFlag(id: String, k: String, v: Boolean): Boolean = put(id, encodeFlags(flags(id) + (k to v)))
 
     /** الحاسبة: المدخلات اللي المستخدم كتبها. الناتج محسوب في الشاشة من [UDSpec.rule]، ومش بيتخزن. */
     fun inputs(id: String): Map<String, Long> = raw(id).split('\n').filter { it.contains('=') }.mapNotNull { l ->
@@ -98,9 +105,8 @@ object UserData {
         if (k.isEmpty() || v == null) null else k to v
     }.toMap()
 
-    fun setInput(id: String, k: String, v: Long) {
+    fun setInput(id: String, k: String, v: Long): Boolean =
         put(id, (inputs(id) + (k to v)).entries.joinToString("\n") { "${it.key}=${it.value}" })
-    }
 }
 
 /**

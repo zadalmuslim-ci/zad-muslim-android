@@ -62,9 +62,11 @@ object BigClearPrefs {
 
     fun isOn(): Boolean = state.value
 
-    fun set(on: Boolean) {
-        state.value = on
-        Guard.safe("bigclear-write", false) { CryptoStore.writeNow(KEY, (if (on) "1" else "0").toByteArray()) }
+    /** `false` = الحفظ فشل (والحالة على الشاشة بترجع للمحفوظ). */
+    fun set(on: Boolean): Boolean {
+        val ok = Guard.safe("bigclear-write", false) { CryptoStore.writeNow(KEY, (if (on) "1" else "0").toByteArray()) }
+        state.value = if (ok) on else read()
+        return ok
     }
 }
 

@@ -36,7 +36,9 @@ def norm(s):
 def load_map(root):
     m = {}
     p = os.path.join(root, 'tools/SOURCE_MAP.tsv')
-    if os.path.exists(p):
+    if not os.path.exists(p):
+        return None                       # MISSING: the caller must fail, not measure against nothing
+    if True:
         for ln in open(p, encoding='utf-8'):
             if ln.startswith('#') or not ln.strip():
                 continue
@@ -57,6 +59,9 @@ def main():
     books = json.load(open(os.path.join(root, 'app/src/main/assets/oi_books.json'), encoding='utf-8'))['books']
     srcs = {f[:-4]: os.path.join(a.sources, f) for f in os.listdir(a.sources) if f.endswith('.txt')}
     smap = load_map(root)
+    if smap is None:
+        print('SOURCE_RATIOS: FAIL — tools/SOURCE_MAP.tsv غايب: مفيش مصدر معلن لأي كتاب، والنِسب مش هتتحسب')
+        return 2
     rows = []
     for b in books:
         k = b.get('key') or ''

@@ -90,6 +90,9 @@ def main():
             print(f'G_SOURCE_ANCHORS: FAIL — الذاكرة {peak}MB تعدّت السقف {a.max_rss_mb}MB')
             return 1
     peak = max(peak, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024)
+    if checked == 0:
+        print('G_SOURCE_ANCHORS: FAIL — صفر كتاب اتقارن: صفر مقارنة مش PASS')
+        return 1
     print(f'G_SOURCE_ANCHORS: peak_rss={peak}MB · مقارن {checked} كتاب · مطابق {checked - len(bad)} · غير مطابق {len(bad)} · مصدر غايب {len(missing)}')
     for k, s, h, t in bad:
         print(f'  FAIL: {k} — المصدر {s} · المراسي {h}/{t}')

@@ -66,11 +66,16 @@ jobs:
       - name: Regenerate TREE_MANIFEST.txt
         run: python3 tools/gen_tree_manifest.py --tree . --out tools/TREE_MANIFEST.txt
 
-      - name: Run the gates
+      # 2026-12-13: ZAD_CI=1 بيشغّل البوابات اللي محتاجة الأداة (G81: كومبايل التستات). قبله G81
+      # كانت بتتخطّى هنا كمان — يعني التستات مكانت بتترجم في أي مكان، ومكانش فيه بوابة تقول كده.
+      # G98/G100 لسه بيرجعوا N/A لغياب جهاز، فمفيش حمرا كاذبة من التفعيل ده.
       # 2026-12-11: G125 (صفر تعريف خامل) متخطّاة بالاسم لحد ما الـ٨ تعريفات الخاملة تتربط:
       # DeedsBackup · HadithScreen · ZadDirectedSwitch · ZadSharedBounds · ZadStateLayer ·
       # rememberBackProgress · AyahCard · ReadAloud. التخطّي بيطبع SKIP في اللوج ومش بيتحسب PASS،
       # وأول ما الـ٨ يخلصوا السطر ده يتشال وترجع blocking.
+      - name: Run the gates
+        env:
+          ZAD_CI: "1"
         run: |
           set +e
           # 2026-12-12 (قرار main): `--skip G125` اتشال. G125 حمرا على الحقيقة (٤ تعريفات خاملة:
