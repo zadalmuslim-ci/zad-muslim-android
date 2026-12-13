@@ -1615,7 +1615,7 @@ e952d557ed3a64521a83e8d191912088e65c9417e7ae89921daa9e55a07c2dc8  ./app/src/test
 3b0ee6735d511cadf62ff19d0181db5b51f4bc15fea223f68339286667b5e3aa  ./app/src/test/java/com/zadmuslim/app2/DeedsHonorsTest.kt
 df2d27471203276bb7aad6f8d288e004b63ebcc16da6d1b9db27ac1eb38568fc  ./app/src/test/java/com/zadmuslim/app2/DeedsMigrationTest.kt
 abd70688335510943e24e30411baf8eb284983f5456e1ca841d2cd75d0e12583  ./app/src/test/java/com/zadmuslim/app2/DeedsTest.kt
-b3569f56372bad47ae725e5f52be5fc47f8fecf532b32225dba352841a51d5c4  ./app/src/test/java/com/zadmuslim/app2/DesignRulesTest.kt
+7ea533abfcfba9efef3104b15f67fa8663efada77fa20068b833828e1f136956  ./app/src/test/java/com/zadmuslim/app2/DesignRulesTest.kt
 57829eb8db4f0c7fc868a506536fa9c300872d5927379ce917b4f52decaa26c9  ./app/src/test/java/com/zadmuslim/app2/DesignSpecTest.kt
 0c136d502061eaf6bd2d6fb094c10d098df4c0579f5cfdcec5c29bcb3b10f0e2  ./app/src/test/java/com/zadmuslim/app2/DesignV2Test.kt
 3c7fa0abac33a0c8d4207f402f38f53cb3079a5d51334ee8e2568a4b5c6d7cea  ./app/src/test/java/com/zadmuslim/app2/DirectBooksResolvableTest.kt

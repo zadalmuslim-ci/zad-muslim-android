@@ -129,38 +129,11 @@ class DesignRulesTest {
         return n
     }
 
-    @Test fun handWrittenDpSpDoNotGrow() {
-        // الفشل بيسمّي الملفات مش بس الرقم: العدّاد الكلي بيقول «زاد»، والتوزيع بيقول **فين**.
-        val perFile = src.filter { it.name != "Gen713.kt" }
-            .map { it.name to sizesIn(code(it.readText())) }
-            .filter { it.second > 0 }
-            .sortedByDescending { it.second }
-        val n = perFile.sumOf { it.second }
-        println("HAND_DP_SP=$n baseline=$BASE_DP perFile=$perFile")
-        assertTrue("the gate measured nothing, it is blind", n > 0)
-        assertTrue("grew to $n (baseline $BASE_DP) — التوزيع: $perFile", n <= BASE_DP)
-    }
-
-    /** الـ`lineHeight`/`letterSpacing` المكتوبة بالإيد: عدّاد منفصل عشان تفضل مرئية بلا ما تتلبّس على المقاسات. */
-    @Test fun lineHeightLiteralsAreCountedSeparately() {
-        val n = src.sumOf { f ->
-            Regex("(lineHeight|letterSpacing)\\s*=\\s*[0-9.]+\\.(dp|sp)\\b").findAll(code(f.readText())).count()
-        }
-        println("LINE_HEIGHT_LITERALS=$n baseline=$BASE_LINE_HEIGHT")
-        assertTrue("the gate measured nothing, it is blind", n > 0)
-        assertTrue("grew to $n", n <= BASE_LINE_HEIGHT)
-    }
     /**
-     * قرار ١١ ديسمبر (بند ٩): سقف **حجم** النص المكتوب بالإيد — ٤٠ للعناوين (TITLE · HEADLINE · DISPLAY)
-     * و٣٠ للباقي. السبب مقيس: الحجم بيتحوّل لـdp بالضرب في fontScale، وعلى إعداد خط ٢٫٠ (شائع عند كبار
-     * السن) ٧١sp = ١٤٢dp لسطر واحد — سطر واحد ياخد خُمس الشاشة.
-     *
-     * القياس على الحجم مش على عدد المواضع (العدّاد له تست تاني: [handWrittenDpSpDoNotGrow]، وبيسقط لما
-     * يقل — مش بيتغيّر بسبب التست ده). `lineHeight` و`letterSpacing` مش أحجام نص، فمش داخلين في السقف.
-     * الدور بيتقرا من أقرب `Role.X` في ±٦ أسطر؛ ولو مفيش دور، السطر بيتحسب BODY — يعني القراءة التقريبية
-     * بتغلط في اتجاه المنع مش في اتجاه السماح.
+     * فحص سقف أحجام النص على أي قايمة ملفات — مستخرج من التست عشان الكاناري يقيس **نفس** المنطق
+     * على ملف مزروع، مش نسخة تانية منه. بيرجّع (عدد المواضع المقاسة، المخالفات).
      */
-    @Test fun handWrittenTextSizeStaysUnderItsRoleCeiling() {
+    private fun scanTextSizes(files: List<java.io.File>): Pair<Int, List<String>> {
         val headingCeiling = 40.0
         val bodyCeiling = 30.0
         val headings = setOf("TITLE", "HEADLINE", "DISPLAY")
@@ -169,7 +142,7 @@ class DesignRulesTest {
         val notASize = Regex("(lineHeight|letterSpacing)\\s*=\\s*$")
         val bad = ArrayList<String>()
         var seen = 0
-        for (f in src) {
+        for (f in files) {
             val lines = f.readLines()
             for (i in lines.indices) {
                 for (m in size.findAll(lines[i])) {
@@ -189,9 +162,55 @@ class DesignRulesTest {
                 }
             }
         }
-        println("TEXT_SIZE_CEILING seen=" + seen + " bad=" + bad.size)
-        assertTrue("التست مقاسش حاجة — أعمى", seen > 0)
-        assertEquals("نص أكبر من سقف دوره", emptyList<String>(), bad)
+        return seen to bad
+    }
+
+    @Test fun handWrittenDpSpDoNotGrow() {
+        // الفشل بيسمّي الملفات مش بس الرقم: العدّاد الكلي بيقول «زاد»، والتوزيع بيقول **فين**.
+        val perFile = src.filter { it.name != "Gen713.kt" }
+            .map { it.name to sizesIn(code(it.readText())) }
+            .filter { it.second > 0 }
+            .sortedByDescending { it.second }
+        val n = perFile.sumOf { it.second }
+        println("HAND_DP_SP=$n baseline=$BASE_DP perFile=$perFile")
+        // 2026-12-13 (قرار main، نمط theBlockingCanaryKnowsScope): الحارس القديم `n > 0` كان بيفشل لما
+        // العدّاد يوصل صفر — يعني الشغل الصح كان بيحمّر التست، والحارس مش بيفرّق بين «صفر مخالفات»
+        // و«العدّاد أعمى». دلوقتي التست بيثبت حاجتين: العدّاد بيمسك مخالفة مزروعة، والشجرة عندها صفر.
+        assertTrue("البوابة عمياء — مسكتش المخالفة المزروعة", sizesIn("val pad = 12.dp\n") > 0)
+        assertEquals("مقاسات مكتوبة بالإيد في الشجرة", 0, n)
+    }
+
+    /** الـ`lineHeight`/`letterSpacing` المكتوبة بالإيد: عدّاد منفصل عشان تفضل مرئية بلا ما تتلبّس على المقاسات. */
+    @Test fun lineHeightLiteralsAreCountedSeparately() {
+        val n = src.sumOf { f ->
+            Regex("(lineHeight|letterSpacing)\\s*=\\s*[0-9.]+\\.(dp|sp)\\b").findAll(code(f.readText())).count()
+        }
+        println("LINE_HEIGHT_LITERALS=$n baseline=$BASE_LINE_HEIGHT")
+        // نفس النمط: كاناري الأول (العدّاد بيمسك `lineHeight = 12.dp` مزروع)، وبعدين صفر على الشجرة.
+        val lh = Regex("(lineHeight|letterSpacing)\\s*=\\s*[0-9.]+\\.(dp|sp)\\b")
+        assertTrue("البوابة عمياء — مسكتش المخالفة المزروعة", lh.findAll("val h = lineHeight = 12.dp\n").count() > 0)
+        assertEquals("lineHeight/letterSpacing مكتوبة بالإيد في الشجرة", 0, n)
+    }
+    /**
+     * قرار ١١ ديسمبر (بند ٩): سقف **حجم** النص المكتوب بالإيد — ٤٠ للعناوين (TITLE · HEADLINE · DISPLAY)
+     * و٣٠ للباقي. السبب مقيس: الحجم بيتحوّل لـdp بالضرب في fontScale، وعلى إعداد خط ٢٫٠ (شائع عند كبار
+     * السن) ٧١sp = ١٤٢dp لسطر واحد — سطر واحد ياخد خُمس الشاشة.
+     *
+     * القياس على الحجم مش على عدد المواضع (العدّاد له تست تاني: [handWrittenDpSpDoNotGrow]، وبيسقط لما
+     * يقل — مش بيتغيّر بسبب التست ده). `lineHeight` و`letterSpacing` مش أحجام نص، فمش داخلين في السقف.
+     * الدور بيتقرا من أقرب `Role.X` في ±٦ أسطر؛ ولو مفيش دور، السطر بيتحسب BODY — يعني القراءة التقريبية
+     * بتغلط في اتجاه المنع مش في اتجاه السماح.
+     */
+    @Test fun handWrittenTextSizeStaysUnderItsRoleCeiling() {
+        // الحدود والـregexes اتنقلوا لـ[scanTextSizes] عشان الكاناري يقيس نفس المنطق بالظبط.
+        // 2026-12-13 (قرار main): نفس النمط — كاناري مزروع الأول، وبعدين صفر مخالفات على الشجرة.
+        val planted = TestPaths.out("canary/SizeCanary.kt")
+        planted.writeText("val h = 70.sp\n")
+        val canaryBad = scanTextSizes(listOf(planted)).second
+        assertTrue("البوابة عمياء — مسكتش المخالفة المزروعة (70.sp في ملف مزروع)", canaryBad.isNotEmpty())
+        val real = scanTextSizes(src)
+        println("TEXT_SIZE_CEILING seen=" + real.first + " bad=" + real.second.size)
+        assertEquals("نص أكبر من سقف دوره", emptyList<String>(), real.second)
     }
 
     companion object {
