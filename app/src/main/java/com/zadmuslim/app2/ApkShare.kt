@@ -234,7 +234,7 @@ object ApkShare {
 
     /** الشهادة المتوقعة: نسخة الـCI ليها مفتاح مؤقت وبصمته محقونة وقت البناء؛ غير كده توقيع الإصدار. */
     fun expectedCert(ctx: Context): String =
-        if (BuildConfig.CI_CERT_SHA.isNotEmpty()) BuildConfig.CI_CERT_SHA else Security.EXPECTED_CERT_SHA256
+        if (BuildConfig.CI_CERT_SHA.isNotEmpty()) BuildConfig.CI_CERT_SHA else SignatureGuard.EXPECTED_CERT_SHA256
 
     /** ملف الـAPK المركّب على الجهاز. `null` لو مش مقروء (مسار غايب أو ملف فاضي). */
     fun sourceApk(ctx: Context): File? {
