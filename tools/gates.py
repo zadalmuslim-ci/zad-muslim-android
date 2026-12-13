@@ -1202,6 +1202,25 @@ def G235(root):
     _rc = _m.main([])
     return _rc == 0, "PATCH_PROOF_SELFTEST rc=%d" % _rc
 
+def _run_module(root, filename, func):
+    import importlib.util as _iu
+    import os as _os
+    _p = _os.path.join(root, "tools/gate", filename)
+    _spec = _iu.spec_from_file_location(filename[:-3], _p)
+    _m = _iu.module_from_spec(_spec)
+    _spec.loader.exec_module(_m)
+    return getattr(_m, func)(root)
+
+
+def G236(root):
+    """نص حالة التنبيه من رمز واحد — التستات ما بتقيسش الكلام العربي. (AE1)"""
+    return _run_module(root, "gate_status_symbol.py", "run")
+
+
+def G237(root):
+    """تست بيفتح الرئيسية لازم يتخطى بوابة استيراد المصحف. (AE2)"""
+    return _run_module(root, "gate_import_gate_skip.py", "run")
+
 def G232(root):
     """سجل تخصيص أرقام البوابات: رقم واحد = مالك واحد. (2026-12-13: G228 اتكتب مرتين عند وكيلين.)"""
     import importlib.util as _iu
@@ -1223,7 +1242,9 @@ GATES = [("G1","الصلاحيات",G1),("G2","المكوّنات المكشوف
          ("G232","رقم البوابة مملوك لمالك واحد (سجل تخصيص)",G232),
          ("G233","ملف مولّد بيتغير بمولّده مش بإيد (سجل بصمات)",G233),
          ("G234","شِردة بفشل تخرج بغير صفر (سكربت مقيس)",G234),
-         ("G235","باتش = اتطبق + صُرِّف مش apply --check",G235)]
+         ("G235","باتش = اتطبق + صُرِّف مش apply --check",G235),
+         ("G236","نص حالة التنبيه من رمز واحد (AE1)",G236),
+         ("G237","تست بيفتح الرئيسية يتخطى بوابة الاستيراد (AE2)",G237)]
 
 
 # ---------------------------------------------------------------------------
