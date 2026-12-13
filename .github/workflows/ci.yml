@@ -324,12 +324,20 @@ jobs:
       - name: Feature registry is generated from this tree
         run: |
           set -euo pipefail
+          # 2026-12-13 (مقاس): البوابة كانت بتحمر على شجرة مطابقة محليًا (المولّد حتمي: نفس sha256
+          # في ٣ تشغيلات ونفس النتيجة بـLC_ALL=C). يعني الفشل بيقول «مش مطابق» ومبيقولش **إيه** اللي
+          # اختلف — وده اللي بيعلّم الناس يتجاهلوا الأحمر. البصمة والفرق بيطبعوا قبل الفشل.
           python3 tools/gen_feature_registry.py
+          echo "REGISTRY_SHA256=$(sha256sum tools/feature_registry.tsv | cut -d' ' -f1)"
+          echo "HEAD_SHA256=$(git show HEAD:tools/feature_registry.tsv | sha256sum | cut -d' ' -f1)"
           python3 tools/gen_feature_registry.py --check
-          git diff --exit-code tools/feature_registry.tsv || {
-            echo "::error::feature_registry.tsv مش مطابق للكود — ده ملف مولَّد: شغّل tools/gen_feature_registry.py وادفع الناتج."
+          if ! git diff --exit-code --stat tools/feature_registry.tsv; then
+            echo "--- REGISTRY_DIFF (أول ٤٠ سطر) ---"
+            git diff -U0 tools/feature_registry.tsv | head -40
+            echo "--- END DIFF ---"
+            echo "::error::feature_registry.tsv مش مطابق للكود — الفرق فوق بالحرف (sha قبل/بعد كمان)."
             exit 1
-          }
+          fi
 
       # 2026-12-12 (قرار main): G58 — مانيفست الشجرة. ٧٣٣ انحرافًا و١٣٤ ملفًا مش في المانيفست كانت
       # بتعدّي، لأن كل وكيل بيولّد على نسخته فيمسح انحرافات التاني.
