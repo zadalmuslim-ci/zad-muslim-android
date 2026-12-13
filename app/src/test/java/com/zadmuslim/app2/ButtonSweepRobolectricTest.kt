@@ -114,6 +114,16 @@ class ButtonSweepRobolectricTest {
         return (t + " " + d + " " + g).trim().replace(',', '،').replace('\n', ' ').take(80)
     }
 
+    /**
+     * الزرار بلا أي اسم (لا نص ولا contentDescription ولا testTag) — في الـCSV بيتكتب «زرار #رقم».
+     * 2026-12-13 (قرار main): العدد ده يتقال لوحده، عشان «زرار #٣» في التقرير تبقى حالة معروفة مش غموض.
+     */
+    private fun unnamed(n: SemanticsNode): Boolean =
+        (n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text } ?: "").isBlank() &&
+            (n.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ") ?: "").isBlank() &&
+            (n.config.getOrNull(SemanticsProperties.TestTag) ?: "").isBlank()
+    }
+
     /** بصمتين بلا ضغط: الشاشة اللي بتتغيّر لوحدها (ساعة/عدّاد) بتخلّي أي ضغطة تطلع CHANGED كذب. */
     private fun unstable(): Boolean {
         val a = fingerprint()
@@ -268,7 +278,7 @@ class ButtonSweepRobolectricTest {
         var truncated = false
 
         val rows = ArrayList<String>()
-        rows.add("screen,index,label,outcome,px,filled")
+        rows.add("screen,index,label,outcome,px,filled,named")
         val textless = ArrayList<String>()
         var clicks = 0
         var changed = 0
@@ -280,6 +290,8 @@ class ButtonSweepRobolectricTest {
         // 2026-12-13: من ٢٧٦ شاشة اتفتحت في الرن، ٥٠ بس كان فيها عنصر قابل للضغط. الـ٢٢٦ الباقيين
         // لازم يطلعوا بالاسم عشان يتفرّقوا: شاشة عرض مقصودة (قايمة مسموحة بسبب) ولا شاشة مكسورة.
         val zeroClick = ArrayList<String>()
+        var unnamedCount = 0
+        val unnamedList = ArrayList<String>()
         val shotFail = ArrayList<String>()
 
         for (def in screens) {
@@ -314,7 +326,9 @@ class ButtonSweepRobolectricTest {
                 val filled = fillInputs()
                 val before = fingerprint()
                 val navBefore = Nav.target
-                val lbl = label(rule.onAllNodes(hasClickAction()).fetchSemanticsNodes()[i])
+                val node = rule.onAllNodes(hasClickAction()).fetchSemanticsNodes()[i]
+                val lbl = label(node)
+                if (unnamed(node)) { unnamedCount++; unnamedList.add(def.id + " #" + i) }
                 val beforeBmp = shot(def.id + "_" + i + "_before")
                 val verdict = try {
                     rule.onAllNodes(hasClickAction())[i].performSemanticsAction(SemanticsActions.OnClick)
@@ -327,7 +341,7 @@ class ButtonSweepRobolectricTest {
                 val afterBmp = shot(def.id + "_" + i + "_after")
                 // اتغيروا فعلًا؟ عمود مقيس، مش استنتاج من شجرة الـsemantics وحدها.
                 val px = diffPx(beforeBmp, afterBmp)
-                rows.add(def.id + "," + i + ",\"" + lbl + "\"," + verdict + "," + px + "," + filled)
+                rows.add(def.id + "," + i + ",\"" + lbl + "\"," + verdict + "," + px + "," + filled + "," + (if (unnamed(node)) 0 else 1))
                 clicks++
                 when (verdict) {
                     CHANGED -> changed++
@@ -344,6 +358,8 @@ class ButtonSweepRobolectricTest {
         zeroFile.parentFile?.mkdirs()
         zeroFile.writeText("screen\tvisible_texts\n" + zeroClick.joinToString("\n") + "\n")
         println("ZAD_ZERO_CLICK=" + zeroClick.size + " من " + screens.size)
+        println("ZAD_UNNAMED=" + unnamedCount + " من " + clicks + " ضغطة" +
+            (if (unnamedList.isEmpty()) "" else " | " + unnamedList.joinToString(" ")))
         val csv = TestPaths.tracked("screens/buttons_jvm.csv")
         csv.parentFile?.mkdirs()
         csv.writeText(rows.joinToString("\n") + "\n")
