@@ -237,6 +237,26 @@ jobs:
           # فبقى «No such file or directory» وset -e قتلت الخطوة، والرسالة طلعت APK_MISSING
           # والـAPK موجود (359,842,118 بايت على 03bf923c). بقى يطبع كل APK موجود.
           for f in out/*.apk; do [ -s "$f" ] && echo "APK_BYTES=$(wc -c < "$f") FILE=$(basename "$f")"; done
+      # 2026-12-13: الشاشة على المحاكي طلبت استيراد الباك رغم إنه مدموج، ومحدش كان بيقيس
+      # اللي جوّه الـAPK. السطور دي بتطبع الاسم والحجم وأول ٤ بايت في اللوج، فالحكم يبقى رقم مش تخمين.
+      - name: what the APK actually carries
+        if: always()
+        run: |
+          set -u
+          APK=$(ls app/build/outputs/apk/ciTest/*.apk 2>/dev/null | head -1)
+          if [ -z "$APK" ]; then echo "APK_ABSENT"; exit 0; fi
+          echo "APK_PATH=$APK"
+          echo "APK_BYTES=$(stat -c %s "$APK")"
+          echo "APK_SHA256=$(sha256sum "$APK" | cut -d' ' -f1)"
+          echo "--- index assets:"
+          unzip -l "$APK" | grep -E 'oi_search|zsi|zad_corpus' || echo "NO_INDEX_ASSET"
+          for n in oi_search.idx oi_search.idx.gz oi_search.idx.gz.gz oi_search.idx.xz; do
+            if unzip -l "$APK" | grep -q "assets/$n$"; then
+              printf "FIRST4_%s=" "$n"
+              unzip -p "$APK" "assets/$n" | head -c 4 | xxd -p
+            fi
+          done
+
       - name: Gate ONE-KEY (APK cert == keys.bin seal pin == code constant)
         run: |
           set -euo pipefail
