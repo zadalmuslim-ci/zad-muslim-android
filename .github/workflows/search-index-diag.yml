@@ -8,6 +8,12 @@ name: Search index diagnostic (build only — no publish)
 
 on:
   workflow_dispatch:
+  # 2026-12-13: GitHub مابيسجّلش زرار Run workflow لوركفلو موجود على فرع بس — لازم يكون على الفرع
+  # الافتراضي. عشان التشخيص يشتغل من غير ما نلمس الفرع الافتراضي ولا زرار التسليم، الإطلاق الوحيد
+  # التاني مسموح هو كوميت بيلمس الملف ده نفسه. صفر نشر في الحالتين.
+  push:
+    paths:
+      - '.github/workflows/search-index-diag.yml'
 
 permissions:
   contents: read
