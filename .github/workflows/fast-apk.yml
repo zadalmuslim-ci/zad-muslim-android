@@ -99,6 +99,9 @@ jobs:
           PIN="$(keytool -exportcert -keystore .ci/ci-key/zad-ci.jks -alias "$ALIAS" -storepass "$PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
           echo "CI_CERT_SHA=$PIN" >> "$GITHUB_ENV"
       - name: keys.bin تحت شهادة ciTest
+        # 2026-12-13: في وضع ship المفتاح هو نفسه مفتاح الإصدار الثابت اللي keys.bin مختوم بيه،
+        # فمفيش إعادة ختم. إعادة الختم للـciTest بس (شهادة مؤقتة).
+        if: ${{ hashFiles('.ship/release') == '' }}
         run: |
           set -euo pipefail
           python3 -m pip install --quiet --break-system-packages cryptography 2>/dev/null || true
