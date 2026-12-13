@@ -282,13 +282,28 @@ def main():
     ap.add_argument('--packs-dir', default='', help='أي *.pack هنا لازم يكون مسجّل ببصمته الصح')
     ap.add_argument('--canary', action='store_true', help='اختبار ذاتي للبوابة')
     ap.add_argument('--allow-absent-external', action='store_true')
+    ap.add_argument('--external-from-release', action='store_true',
+                    help='اكتب صف zad_corpus.pack من أصل الـrelease corpus-v1 (size+digest)')
+    ap.add_argument('--release-json', default='')
     a = ap.parse_args()
     if a.canary:
         return canary()
     pairs = tracked()
     got = measure(pairs)
+    if a.external_from_release:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            'gate_pack_currency', os.path.join(HERE, 'gate_pack_currency.py'))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        rb, rs, rw = mod.release_asset(a.release_json or None)
+        if rb is None or rs is None:
+            raise SystemExit('pin_pack: أصل الحزمة في الـrelease مش مقروء (size/digest ناقص)')
+        got['zad_corpus.pack'] = (rb, rs)
+        print('pin_pack: zad_corpus.pack من الـrelease = %d بايت · %s' % (rb, rs[:16]))
     if a.check:
-        errs = check(a.packs_dir or None, allow_absent=a.allow_absent_external)
+        errs = check(a.packs_dir or None,
+                     allow_absent=a.allow_absent_external or a.external_from_release)
         if errs:
             print('pin_pack: FAIL (%d)' % len(errs))
             return 1
@@ -299,7 +314,8 @@ def main():
     changed = write_integrity(sha, total)
     print('pin_pack: كتبت %d صفًا · CORPUS_SHA=%s · CORPUS_BYTES=%d · Integrity.kt %s'
           % (len(got), sha[:16], total, 'اتغيّر' if changed else 'ما اتغيّرش'))
-    errs = check(a.packs_dir or None, quiet=True, allow_absent=a.allow_absent_external)
+    errs = check(a.packs_dir or None, quiet=True,
+                 allow_absent=a.allow_absent_external or a.external_from_release)
     if errs:
         for e in errs:
             print('  FAIL: ' + e)

@@ -1756,7 +1756,11 @@ def status_all(root):
         except Exception as _e:
             out[gid] = ("BROKEN", "البوابة وقعت: %s: %s" % (type(_e).__name__, str(_e)[:200]))
             continue
-        if ok is False and synthetic and gid in _REQUIRES_REAL_DATA:
+        # 2026-12-13 (main): N/A في الـCI ممنوعة لبوابات الحداثة. الشجرة المصنوعة مالهاش شبكة،
+        # بس الـCI عنده — فـN/A هناك = «بوابة عدّت على صفر مدخلات». G364 بتقيس تثبيت الفرع
+        # اللي البناء شغال عليه (CorpusImport في نفس الشجرة)، فلازم تطلع PASS أو FAIL في الـCI.
+        if ok is False and synthetic and gid in _REQUIRES_REAL_DATA and not (
+                os.environ.get('CI') and gid in NO_NA_IN_CI):
             ok = None
             detail = "غير مقيس على الشجرة المصنوعة — مقيس في الـCI على الحقيقة: %s" % _REQUIRES_REAL_DATA[gid]
         out[gid] = ("N/A" if ok is None else ("PASS" if ok else "FAIL"), detail)
@@ -1992,6 +1996,8 @@ def _plant_text(root, text):
 
 # 2026-12-12 (قرار المالك): بوابات مقيسة على الشجرة الحقيقية بس — إثبات إنها بتمسك عطل مش
 # موجود، والسبب مكتوب هنا وبيتطبع بالاسم في كل رن. مش N/A صامت ومش PASS.
+NO_NA_IN_CI = {"G364"}   # 2026-12-13: no N/A for these in CI
+
 _REQUIRES_REAL_DATA = {
     "G364": "needs the GitHub API (release corpus-v1 asset digest) - proof: tools/gate_pack_currency.py --canary",
     "G362": "needs a work dir with src/<key>.txt (fetch from OpenITI RELEASE) - proof: tools/gate_source_parity.py --canary",
@@ -10446,14 +10452,17 @@ if __name__ == "__main__":
 # 2026-12-13 (content agent · block G360-G379): three content gates, each calling its own module,
 # and each module carries its own --canary that plants the defect.
 def _content_gate(root, mod, timeout=240):
+    # 2026-12-13: the registry unpacks (ok, detail) - this returned a bare bool, so every gate of
+    # mine (G360-G365) showed BROKEN in status_all while actually working. Returns both now.
     import os
     import subprocess
     import sys
     p = os.path.join(root, 'tools', mod + '.py')
     if not os.path.isfile(p):
-        return False
+        return False, 'missing module: tools/%s.py' % mod
     r = subprocess.run([sys.executable, p, root], capture_output=True, text=True, timeout=timeout)
-    return r.returncode == 0
+    lines = [l for l in ((r.stdout or '') + (r.stderr or '')).strip().split('\n') if l.strip()]
+    return r.returncode == 0, (lines[-1][:220] if lines else 'no output (rc=%d)' % r.returncode)
 
 
 def G360(root):
@@ -10483,3 +10492,10 @@ def G364(root):
 
 
 GATES.append(("G364", "branch pins the pack that release corpus-v1 actually holds", G364))
+
+
+def G365(root):
+    return _content_gate(root, 'pin_pack_check')
+
+
+GATES.append(("G365", "pack pins: table matches the files and CorpusImport", G365))

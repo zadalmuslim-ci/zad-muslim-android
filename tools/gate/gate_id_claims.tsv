@@ -4,3 +4,4 @@ G361	agent-01M9Q00BBZYA2ZXAMR9BR59HZV	one catalog row per book: no unmarked dupl
 G362	agent-01M9Q00BBZYA2ZXAMR9BR59HZV	shipped text matches its declared source, letters and windows (was G230)	2026-12-13
 G363	agent-01M9Q00BBZYA2ZXAMR9BR59HZV	every volume file opens on a real catalog key	2026-12-13
 G364	agent-01M9Q00BBZYA2ZXAMR9BR59HZV	branch pins the pack that release corpus-v1 holds (currency, not consistency)	2026-12-13
+G365	agent-01M9Q00BBZYA2ZXAMR9BR59HZV	pack pins: table matches files and CorpusImport (gate, not a tool)	2026-12-13
