@@ -15,7 +15,9 @@ val corpusEnv = System.getenv("ZAD_CORPUS")
 // كانت ٣٠٠ ثابتة في Guard.kt، فأي تقطيع بين ١٧ و٣٠٠ مللي كان بيمرّ بلا أثر.
 val slowOpMs: Long = run {
   val f = rootProject.file("tools/perf_limits.json")
-  if (!f.isFile) 16L else Regex("\"slow_op_ms\"\s*:\s*(\d+)").find(f.readText())
+  // 2026-12-13: كان في سلسلة عادية `\s` و`\d` = Illegal escape في Kotlin (كل بناء كان بيفشل قبل أي تاسك).
+  // السلسلة الثلاثية ما بتفسّرش الـbackslash، فالتعبير النمطي بقى زي ما هو مكتوب.
+  if (!f.isFile) 16L else Regex("""\"slow_op_ms\"\s*:\s*(\d+)""").find(f.readText())
     ?.groupValues?.get(1)?.toLongOrNull() ?: 16L
 }
 // 2026-12-12: الافتراضي هو المسار اللي CorpusImport.kt بيثبّت بصمته — **والرقم بيتقرا من الملف ده
