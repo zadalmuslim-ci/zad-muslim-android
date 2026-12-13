@@ -157,6 +157,36 @@ jobs:
           echo "ZAD_CI_STORE_FILE=$KS" >> "$GITHUB_ENV"
           echo "ZAD_CI_STORE_PW_FILE=$GITHUB_WORKSPACE/.ci/rel-key/store.pw" >> "$GITHUB_ENV"
           echo "ZAD_CI_KEY_ALIAS=zad" >> "$GITHUB_ENV"
+      # 2026-12-13: Maven Central بيرد 429 على الـciTest classpath، والبناء بيقعد ٤٥+٩٠+١٣٥+١٨٠
+      # ثانية (٤٥٠) ويفشل برضه. القاعدة اللي اتسجلت: أي تبعية بتفشل مرة، تتزرّع في الكاش.
+      # الـjar بيتحط في مسار كاش جرادل (modules-2/files-2.1/<group>/<artifact>/<version>/<sha1>/)
+      # فجرادل بيلاقيه بلا شبكة. لو الزرع فشل، البناء بيكمّل ويجرب بنفسه — الخطوة مش حاجز.
+      - name: seed the jars Maven 429s on
+        continue-on-error: true
+        run: |
+          set -u
+          seed() {
+            g="$1"; a="$2"; v="$3"
+            url="https://repo.maven.apache.org/maven2/$(echo "$g" | tr . /)/$a/$v/$a-$v.jar"
+            dest="$HOME/.gradle/caches/modules-2/files-2.1/$g/$a/$v"
+            for i in 1 2 3 4 5; do
+              tmp=$(mktemp)
+              if curl -fsSL --retry 3 --max-time 120 -o "$tmp" "$url"; then
+                sha=$(sha1sum "$tmp" | cut -d' ' -f1)
+                mkdir -p "$dest/$sha"
+                mv "$tmp" "$dest/$sha/$a-$v.jar"
+                echo "SEEDED $a-$v sha1=$sha"
+                return 0
+              fi
+              echo "SEED_RETRY $a-$v attempt=$i/5"
+              sleep $((i * 20))
+            done
+            echo "SEED_FAILED $a-$v"
+            return 1
+          }
+          seed org.jetbrains.kotlinx kotlinx-serialization-core-jvm 1.8.0 || true
+          seed org.jetbrains.kotlinx kotlinx-serialization-json-jvm 1.8.0 || true
+
       - name: assembleCiTest
         run: |
           set -o pipefail
