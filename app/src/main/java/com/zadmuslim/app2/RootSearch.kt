@@ -120,7 +120,8 @@ fun RootSearchScreen() {
             }
             itemsIndexed(a.positions) { i, pos ->
                 Column(Modifier.fillMaxWidth().padding(horizontal = Pad.s16, vertical = Pad.s6)) {
-                    Text(pos.text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("root_search_text_$i"))
+                    // 2026-12-13: مواضع «بحث بالجذر» من نص الكتب مباشرة — الوسوم بتتفكّ قبل العرض.
+                    Text(Markers.resolve(pos.text), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("root_search_text_$i"))
                     Text(
                         RootSearchData.bookOf(pos.book, pos.ref),
                         style = MaterialTheme.typography.labelSmall,

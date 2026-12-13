@@ -269,7 +269,9 @@ object CorpusSearchIndex {
             val r = s.search(query, limit) { doc -> textOf(doc) }
             lastQueryFault = null
             source = "scan"
-            r
+            // 2026-12-13: نفس عيب الوسوم الخام اللي اتصلّح في fromRows — المسار البديل كان لسه بيرجّع
+            // مقتطفات فيها {{صل}} من غير تفكيك. التحويل هنا كمان، مش في الشاشة.
+            resolveSnippets(r)
         } catch (e: Throwable) {
             ErrLog.log("search.run", "query failed: " + e.javaClass.simpleName + " — " + e.message)
             lastQueryFault = e.javaClass.simpleName + (e.message?.let { ": " + it.take(120) } ?: "")
@@ -280,7 +282,20 @@ object CorpusSearchIndex {
     /** بحث في المحرك البديل لو مبني خلاص؛ `null` لو لسه. */
     private fun scanQuery(query: String, limit: Int): SearchResult? {
         val s = searcher ?: return null
-        return try { s.search(query, limit) { doc -> textOf(doc) } } catch (e: Throwable) { null }
+        return try { resolveSnippets(s.search(query, limit) { doc -> textOf(doc) }) } catch (e: Throwable) { null }
+    }
+
+    /** مقتطفات المسار البديل بتتفكّ بنفس Markers اللي القارئ بيستخدمه. مفيش نص بيتغيّر في المصدر. */
+    private fun resolveSnippets(r: SearchResult): SearchResult {
+        if (r.hits.none { it.snippet.contains("{{") }) return r
+        return SearchResult(
+            r.total,
+            r.hits.map { h ->
+                SearchHit(h.doc, h.score, h.book, h.volume, h.section, h.line, h.start, h.end,
+                    h.words, h.matched, Markers.resolve(h.snippet), h.ranges)
+            },
+            r.partial, r.terms, r.missing, r.ms, r.indexCapped,
+        )
     }
 
     /** يبني البديل في الخلفية مرة واحدة — بيتنادى بس لما فهرس العناوين يرجّع أقل من [THIN]. */
@@ -385,7 +400,8 @@ object CorpusSearchIndex {
 
     fun hitTitle(h: zadcore.search.SearchHit): String {
         val key = slotKeys.getOrNull(h.book) ?: return ""
-        return try { ZsiBooks.entry(key)?.parts?.getOrNull(h.section)?.title ?: "" } catch (e: Throwable) { "" }
+        // 2026-12-13: العنوان بييجي من نص الفهرس المشحون، والوسوم فيه ممكن توصل للشاشة خام.
+        return try { Markers.resolve(ZsiBooks.entry(key)?.parts?.getOrNull(h.section)?.title ?: "") } catch (e: Throwable) { "" }
     }
 
     fun bookName(book: Int): String =
