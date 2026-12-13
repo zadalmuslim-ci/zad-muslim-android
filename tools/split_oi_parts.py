@@ -52,6 +52,10 @@ def main():
         t = t or ''
         if B.TITLE_MARK.match(t):
             t = B.TITLE_MARK.sub('', t, count=1).strip()
+        # نفس قاعدة الباني بالحرف: تنضيف الماركر من كل عنوان، وإسقاط القسم اللي عنوانه ومتنه فاضيين.
+        t = B.strip_markup(t).strip()
+        if not t and not (b or '').strip():
+            continue
         fixed.append((t, b))
     secs = fixed
     if a.parts == 1:
