@@ -96,8 +96,12 @@ jobs:
         id: runtest
         run: |
           set -o pipefail
-          gradle :app:testDebugUnitTest --tests "${{ github.event.inputs.filter }}" --no-daemon 2>&1 | tail -200
-          rc=${PIPESTATUS[0]}
+          # 2026-12-14 (أمر main، رن 49173511768): `| tail -200` كان بيقص السطر اللي بيقول سبب فشل
+          # `packageDebugUnitTestForUnitTest` — فرن كامل اتحرق عشان سطر واحد مش موجود في اللوج.
+          # دلوقتي اللوج الكامل بيتكتب ملف + بيترفع أرتفاكت، وآخر ٢٠٠ سطر للعرض بس.
+          gradle :app:testDebugUnitTest --tests "${{ github.event.inputs.filter }}" --no-daemon --stacktrace > single-test.log 2>&1
+          rc=$?
+          tail -200 single-test.log
           XML=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
           RUN=$(grep -ho 'tests="[0-9]*"' app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | sed 's/[^0-9]//g' | paste -sd+ - | bc 2>/dev/null || echo 0)
           echo "APP_TEST_XML=$XML"
@@ -108,6 +112,14 @@ jobs:
             exit 1
           fi
           exit "$rc"
+      - name: Upload the full gradle log (a clipped log costs a whole run)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: single-test-log
+          path: single-test.log
+          retention-days: 7
+
       # 2026-12-12: الـjob ده كان بيرجع بالكلام بس. السؤال الحاسم «الطبقة بتكتب XML ولا لأ؟» محتاج الملف نفسه.
       - name: Show the XML that was written (or say there is none)
         if: always()
