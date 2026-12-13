@@ -219,12 +219,7 @@ def walk_assets(assets):
     for root, dirs, files in os.walk(assets):
         rel = os.path.relpath(root, assets).replace(os.sep, "/")
         for f in files:
-            n = f if rel == "." else rel + "/" + f
-            names.add(n)
-            # `X.gz.gz` في الشجرة بيشحن `X.gz` في الـAPK — والمانيفست بيسمّي اسم الـAPK
-            a = apk_names.apk_name(n)
-            if a != n:
-                names.add(a)
+            names.add(f if rel == "." else rel + "/" + f)
     return names
 
 
@@ -261,10 +256,12 @@ def check(assets, pin=None, verbose=True):
         data = None
         src = None
         for v in variants(path):
-            if v in names:
+            # المانيفست بيسمّي **مدخل الـAPK**؛ والملف في الشجرة ممكن يكون `X.gz.gz`
+            real = apk_names.resolve(assets, v)
+            if real is not None:
                 try:
-                    data = open(os.path.join(assets, v), "rb").read()
-                    src = "assets/" + v
+                    data = open(real, "rb").read()
+                    src = "assets/" + os.path.relpath(real, assets).replace(os.sep, "/")
                 except Exception:
                     data = None
                 break

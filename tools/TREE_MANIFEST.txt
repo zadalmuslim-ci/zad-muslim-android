@@ -189,7 +189,7 @@ cc7121945f7fbc6e9cb44cb3dd5db5dec079ded0092e4639871594a5112523ca  ./app/src/main
 68dcfb0b417c9fadf0c746aab7220a7fbe9ec95fe4cf140eaceaec22c4616aa2  ./app/src/main/assets/oi_index.js
 4fafc04791496934a17f175142096c88501179a4aff02da4b497c86804cdbb4c  ./app/src/main/assets/oi_new6.manifest
 901e7315f3fb5587e874180316fdb1f7f356050dc800cfbd618dc0df23b96dd5  ./app/src/main/assets/oi_new6.pack
-27b8147efd38c3ef80bc758d9c2ca37bdb9eb099667a5451734ccd3e795f0e19  ./app/src/main/assets/oi_search.idx.gz
+27b8147efd38c3ef80bc758d9c2ca37bdb9eb099667a5451734ccd3e795f0e19  ./app/src/main/assets/oi_search.idx.gz.gz
 0aca79861953987ae6962cfc914018359503d124c902486260f2f2240ee29a14  ./app/src/main/assets/oi_search.stamp
 87691f736d64d80d6a8b7d93fda77d926d70ea4bc3c34706cd8af39c2d529ca6  ./app/src/main/assets/onthisday.json
 a0209a165452fd8148e03435c07e1352c4fa1816b89932773b081188caf0d457  ./app/src/main/assets/pages.js
@@ -2284,7 +2284,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-d3a34b7a18cf7a23366641d422e416b5b12643e1a5bf5886140b172647c93856  ./docs/NUMBERS.md
+cbf43537c37e0b8e8b4f8d0038994a1c84453871726e255dee221339c31ed361  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 7bf8778537ddbae46595f7d9c6b855a0daed192fad571b859f0b189f433f6490  ./docs/SEARCH.md
@@ -2461,6 +2461,7 @@ e0c081d370ad942f93547e13c3cfb1c902ca3172eaddbaa777df3fcfb2b88100  ./tools/apk_au
 fe6a95876a7060486bb62e754a5d28d9028eeae3a3b08be7825910d1ab33444a  ./tools/apk_audit/zad_expect.json
 b195d1e9c9e5205658854b58a24c597774eca298392023cebb5a75c7c61351a3  ./tools/apk_breakdown.py
 0c47de9ab43d18f1cbb00ed45172ef94cbad2102301e7e95d4d02c12b24d1bb9  ./tools/apk_manifest_gate.py
+78ab5cdaa4661eac8c892484f073481a1508e0e4b1a2d7e7adaf410677d30b47  ./tools/apk_names.py
 0d4ecc08967e61e433b6ff7b7cbdc3c074d071f96f967dd278d441c9df5447d1  ./tools/apk_sign_attacks.py
 4fb8eaf21b7812207bd070151115b38a8c5f69879c89bd4f1905368fff699a0d  ./tools/apk_sign_gate.py
 ecb7e24d5fa13d14fa664a9813f938c7e3660e7b4a7f73709c6705ad9e7dc7a2  ./tools/apk_size_delta.py
@@ -2658,7 +2659,7 @@ bba49e5462fc5b645cbdcc0a5d3bdf4922f27e4e64d10fdd8266157d38373ff1  ./tools/gate_c
 7885b67df36b22184c9b3b14903f0d8acc3c1930ebf1fff5943762abe021bbd1  ./tools/gate_comment_balance.py
 aaa2baaf3aad0fa546c9f2f7358c129fb5fa57f7eb343e126b97b392190e5c8d  ./tools/gate_common.py
 1543d15a7b5f99c5c849e88c1d6d01d5616a619fc7dd3e2607ad5fd6de0584d9  ./tools/gate_compose_state.py
-3af04684b328db3310fe47cfbed0f9c62da50a403569f51fbfe3205b03447b48  ./tools/gate_content_hash_parity.py
+45d81fbf421be3d20f768dd1ed33452e1bf0e974b9bdd35e001473d071267ecd  ./tools/gate_content_hash_parity.py
 063a44dd1eef7d8b11c3ca5d077698de297225b8e6bff20dc149317119aa2515  ./tools/gate_content_pipeline.py
 826b667defd32d5fb5deef91f359c7d5d9ff83c51835d3af1892bc4d9b1443aa  ./tools/gate_content_reproducible.py
 4ad0cf032f8c46cb550a0c880296b9c40dd239c77ed49b9f27c8cf8e52d20f9c  ./tools/gate_corpus_pin.py
@@ -2730,7 +2731,7 @@ ec180f07dffe972d06de74bdb63c64bfd3dad38de51160a157331ed208bcf805  ./tools/gate_t
 c4459a33c1aeb9b8f46f044f10e137aaf61efbdfcb555c8d00b5291a70f1d89c  ./tools/gate_ud_reach.py
 301cf38b7ab55aeec402e67796043aafed6b07db5403c9e1ec7c126a4342acd6  ./tools/gate_visible_books.py
 a005bcd92848f4955e9b8b89e6bc9fef3703d966db1ed7231a6fda4e9521b496  ./tools/gate_work_paths.py
-4be537cca02b8bda4e91dfefeae182d70dfdc515b6227b836f01260838595e03  ./tools/gates.py
+34e9a871356f8581ffdfd5ccbac85e7b4affd96b0ced4cd26e1b01f2eeb7d099  ./tools/gates.py
 b022bc25505a8dee890e0fcf64d5a17fbd23796bee23f17fc7133465bc65710a  ./tools/gen_app_icons.py
 3c641aa396744a28907f04e3ab0e471264f66d79a510e291fb9e88e489951120  ./tools/gen_catalogue.py
 19dcb43447c69b263bd1a251d3f79a6d9866e18ca73ae35d4cd6efb103c631a8  ./tools/gen_content_backlog.py

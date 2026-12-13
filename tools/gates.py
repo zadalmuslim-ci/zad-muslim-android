@@ -7013,13 +7013,20 @@ def _pin_entries(root):
 
 def _pin_resolve(root, rel, base=None):
     """base محدد ⇒ مسار واحد بالظبط. من غير base ⇒ يدوّر في الجذور التلاتة (سلوك قديم)."""
+    # 2026-12-13: الاسم في `Integrity.kt` هو **مدخل الـAPK**. AGP بيفك `*.gz` وقت التعبئة، فملف
+    # `X.gz` في الـAPK أصله `X.gz.gz` في الشجرة. بنجرّب الاتنين — والترتيب مهم: المباشر الأول.
+    import apk_names as _an
     if base is not None:
-        q = os.path.join(root, base, rel)
-        return q if os.path.isfile(q) else None
+        for cand in (rel, _an.tree_name(rel)):
+            q = os.path.join(root, base, cand)
+            if os.path.isfile(q):
+                return q
+        return None
     for base in _PIN_ROOTS:
-        q = os.path.join(root, base, rel)
-        if os.path.isfile(q):
-            return q
+        for cand in (rel, _an.tree_name(rel)):
+            q = os.path.join(root, base, cand)
+            if os.path.isfile(q):
+                return q
     return None
 
 
@@ -9111,8 +9118,14 @@ def G194(root):
             total += 1
             fp = os.path.join(root, "app/src/main/assets", rel)
             if not os.path.isfile(fp):
-                bad.append(rel + " (مش موجود)")
-                continue
+                # اسم الـAPK: `X.gz` أصله `X.gz.gz` في الشجرة (AGP بيفك طبقة .gz وقت التعبئة)
+                import apk_names as _an2
+                alt = os.path.join(root, "app/src/main/assets", _an2.tree_name(rel))
+                if os.path.isfile(alt):
+                    fp = alt
+                else:
+                    bad.append(rel + " (مش موجود)")
+                    continue
             d = open(fp, "rb").read()
             if _h.sha256(d).hexdigest() == sha and len(d) == int(size):
                 ok += 1
