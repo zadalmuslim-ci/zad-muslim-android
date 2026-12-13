@@ -71,7 +71,13 @@ def list_files(root, exclude):
     if not top:
         return walk(root, exclude)
     try:
-        raw = subprocess.run(["git", "-C", top, "ls-files", "-z"],
+        # 2026-12-13 (مقاس): `git ls-files` لوحده بيرجّع **المتتبَّع بس**، فملف جديد لسه
+        # untracked بيغيب عن المانيفست ⇒ لو اتولّد المانيفست قبل `git add`، الكوميت بيدخل
+        # ناقص ملف والبوابة G58 بتحمرّ بعد الدفع (حصل النهاردة على 0f9db5e: 3081 بدل 3084).
+        # و`--others --exclude-standard` بيضيف غير المتتبَّع **غير المستثنى في .gitignore**،
+        # فالناتج بقى نفسه قبل `git add` وبعده: الترتيب مبقاش بيفرق، والقاعدة الإجرائية اتشالت.
+        raw = subprocess.run(["git", "-C", top, "ls-files", "-z", "--cached", "--others",
+                              "--exclude-standard"],
                              capture_output=True, check=True).stdout.decode("utf-8", "replace")
     except Exception:
         return walk(root, exclude)
