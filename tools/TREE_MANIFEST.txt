@@ -1264,6 +1264,8 @@ de7e7bcf68a2cab8ee543a18dd4d7a30cd1028e93260849febf0759f83fa43a3  ./app/src/main
 2b7667226669c98695ac61299779af4c6fa7a46e3b661ec1cb305b6ae51f140e  ./app/src/main/java/com/zadmuslim/app2/ZadWidget.kt
 1727e6926226899a381406ddf9e6856fa5b9774fd907d712a8365f6392b73c09  ./app/src/main/java/com/zadmuslim/app2/ZsiBooks.kt
 2f62aad07f0870fa2c93989fc221a5134e86f9eef70886510d28871e71e4404b  ./app/src/main/java/com/zadmuslim/app2/ZsiIndex.kt
+276501b2d230d08bd19067a7a0a9e23cb27f241e350020e361916b49499976fa  ./app/src/main/java/com/zadmuslim/app2/assistant/AssistantRegistry.kt
+6555d95d70cff72dd82465a713274e195ae2a4f11dad5aa39e12d725a796934d  ./app/src/main/java/com/zadmuslim/app2/assistant/PollinationsAssistant.kt
 31eb7d4582416f8614c861a6290fbb7d8e4a509a2d41b662c79580b0ddd91f98  ./app/src/main/java/com/zadmuslim/app2/dailyhadith/DailyHadith.kt
 2048986175dbf3da98d6a8377bba02e3c99493608483035810abb331232fe115  ./app/src/main/java/com/zadmuslim/app2/dailyhadith/DailyHadithCard.kt
 212887bd8d9260fac2e59a1fd7cba376ebd80a25e597e1491dfb68c650615c5a  ./app/src/main/java/com/zadmuslim/app2/dailyhadith/DailyHadithScreen.kt
@@ -1956,6 +1958,7 @@ e8a4cb84205b698ea51a3616123281df3e38329e42b69523a721868fa2dbca53  ./app/src/test
 f636d29d3e1d8e6710a1d4805ba29b453debae5f5b0265381185024a924e599a  ./app/src/test/java/com/zadmuslim/app2/ZadShotsTest.kt
 1be74badd0a90ffc75645c235b118f387a042ce4a4af5e853a0490fd157900eb  ./app/src/test/java/com/zadmuslim/app2/ZadStatesTest.kt
 4f55ba4542f56db325665b88aa1a2d56d6af9161135d2a361f2c824799cabeb3  ./app/src/test/java/com/zadmuslim/app2/ZsiDirectBooksTest.kt
+5823d5c9e1efb183b4c0f715ea955dc53661fec3244d22f573d169ff3b37387a  ./app/src/test/java/com/zadmuslim/app2/assistant/AssistantAbsentTest.kt
 4644b161188fff2a720e09cfb5bbdf66b7528b5ab6bdea95e39f5ccb286e6b9b  ./app/src/test/java/zadcore/SearchNormTest.kt
 a835f7e9a931184f71d48344c948498a8465976119385d2f9362de9d57a4defe  ./app/src/test/resources/broken_sample.json
 8737a4826a4403f89cec7266d28c5e930eee99226ec094f072fa475a3fc6ec73  ./app/src/test/resources/golden/prayer_times_kufi.png
@@ -2245,7 +2248,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-d681e86b28ec300b21191680c66cbe409927219fb924830ed80f769f515407d9  ./docs/NUMBERS.md
+765868f6956eed533d5d6496036c7917567917c21fbfa27c3431ac477e32fb1c  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 7bf8778537ddbae46595f7d9c6b855a0daed192fad571b859f0b189f433f6490  ./docs/SEARCH.md
@@ -2302,7 +2305,7 @@ b2cf0c85bb3a0e3bf6efb36cd137c342e8e86911baf095f038e0af658426bb18  ./tools/CONTEN
 ea8133263cd06039379fb9ab17b64401b7f45db1316ea505f6d1b8d381fab781  ./tools/DEADEND_EXEMPT.tsv
 99b2ba134044ed8b78da71236e000c960c4d8a7174970adca18d7b0813688d4e  ./tools/DECISIONS.tsv
 df6007018511dff76c81d0a60e837934b461cf7cdc03d61f27b56712fae29e6f  ./tools/DECISIONS_LESSONS.md
-347cc46fa164c0e6eced4c2739fb98cb0762132cc7dbcaaa425ce34280a39a33  ./tools/DEFECTS.tsv
+24a4ba29714850e4f74d6ae315560ef970fa0ef54c9e418e516a3d1f2306b6a2  ./tools/DEFECTS.tsv
 65e337808ffd97db35a0d7be365690ff03abc7b58d43f549729e4e4c4d546187  ./tools/DEFECTS_D30.tsv
 328be29471fc8881d6e94c87e94bcbe77476380cfdef5ba152765c62d20129f7  ./tools/DISPLAY_SURFACES.tsv
 d340b9e1e26344918ae0972a221e35a88e13fe4a905c05a5a19d1c3c8b475e3a  ./tools/DRAWABLE_RESERVED.txt
