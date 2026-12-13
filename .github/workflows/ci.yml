@@ -276,6 +276,11 @@ jobs:
       - name: Gate G187 — no content deletion without a removal-log row
         run: python3 tools/gate_no_deletion.py .
 
+      # 2026-12-13 (قرار main): نداء API تجريبي في Compose من غير @OptIn بيكسر :app:compileCiTestKotlin
+      # بعد ٤ دقايق من الرن. البوابة دي بتلقطه في ثانية، من غير Gradle ولا Android SDK.
+      - name: Gate G188 — no experimental Compose API call without @OptIn
+        run: python3 tools/gate_optin_experimental.py .
+
       - name: Gate G142 — no conflict markers (a file with a marker is not a build)
         run: |
           set -euo pipefail
