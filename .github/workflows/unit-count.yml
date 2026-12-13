@@ -88,6 +88,20 @@ jobs:
           else
             echo "BUILD OK"
           fi
+      # 2026-12-13 (طلب main): SelfCheck30 عمره ما اشتغل على رانر. التست موجود في الشجرة
+      # (`SelfCheck30CyclesJvmTest`) وبيطبع السطر اللي محتاجينه — بيتشغّل هنا في **نفس الرن** مش رن زيادة.
+      - name: SelfCheck30 (نفس الرن — رقم من رانر مش من ذاكرة)
+        if: always()
+        run: |
+          set -uo pipefail
+          gradle :app:testDebugUnitTest -Pzad.embedCorpus=YES --tests '*SelfCheck*' \
+            --no-daemon --continue > selfcheck.log 2>&1 || true
+          echo "=== SELFCHECK_30 ==="
+          grep -h "SELFCHECK_30" selfcheck.log || echo "SELFCHECK_30: التست ما طبعش سطر — مش مقيس (مش صفر)"
+          grep -h "SELFCHECK_30_VERDICT\|SELFCHECK_30_FAILED\|SELFCHECK_30_REPAIRED" selfcheck.log || true
+          echo "=== أي فشل كومبايل/تست ==="
+          grep -nE "^e: |FAILED|Unresolved" selfcheck.log | head -20 || true
+
       - name: العدّ من XML — وحدة وحدة + أسماء الفاشلين
         if: always()
         run: |
@@ -127,6 +141,7 @@ jobs:
         with:
           name: unit-count
           path: |
+            selfcheck.log
             app/build/test-results/**
             core/build/test-results/**
             zpk/build/test-results/**
