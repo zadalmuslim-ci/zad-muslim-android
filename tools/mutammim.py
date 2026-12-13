@@ -582,9 +582,17 @@ def cycle(cfg, tree, now=None, verbose=True):
                         reason="شرط تسليم فاشل: %s" % c["code"])
 
     # ٧) الرقم: مقفول بدليل ÷ الكل، وممنوع يطلع بلا دليل جديد
-    live_rows = [r for r in all_rows if r["status"] != "REASSIGNED"]
+    # 2026-12-13 (عيب مقيس): العدّاد كان بيقارن `status == "CLOSED"` بحروف كبيرة والدفتر كله
+    # مكتوب `closed` بحروف صغيرة (٩ صفوف) ⇒ التسعة المقفولين مستحيل يتحسبوا، والرقم عالق عند صفر.
+    # وفصلنا رقمين مش رقم واحد: closed = حالة مقفولة، verified = منها اللي عليه دليل `verified=1`.
+    # `evidence` فاضي في الـ٨٦ صف كلهم — ده **اكتشاف** (مفيش بند مقفول بدليل مكتوب) مش عيب عدّاد،
+    # فممنوع نكتب دليل من عندنا؛ الرقم verified=0 لازم يفضل ظاهر.
+    def _st(r):
+        return (r.get("status") or "").strip().upper()
+    live_rows = [r for r in all_rows if _st(r) != "REASSIGNED"]
     total = len(live_rows)
-    closed_ok = [r for r in live_rows if r["status"] == "CLOSED" and "verified=1" in (r.get("evidence") or "")]
+    closed_all = [r for r in live_rows if _st(r) == "CLOSED"]
+    closed_ok = [r for r in closed_all if "verified=1" in (r.get("evidence") or "")]
     rate = round(100.0 * len(closed_ok) / total, 2) if total else 0.0
     prev = st.get("history", [])
     prev_rate = prev[-1]["rate"] if prev else None
@@ -618,7 +626,7 @@ def cycle(cfg, tree, now=None, verbose=True):
     verdict = "+".join(parts) if parts else "OK"
 
     for row in all_rows:
-        s = row["status"]
+        s = _st(row)
         if s == "OPEN":
             counts["open"] += 1
         elif s == "CLOSED":
@@ -645,7 +653,8 @@ def cycle(cfg, tree, now=None, verbose=True):
 
     st.setdefault("history", []).append({
         "cycle": cycle_no, "at": iso(now), "rate": rate, "total": total,
-        "closed": len(closed_ok), "verdict": verdict, "tree_sha": tree_sha(tree)})
+        "closed": len(closed_ok), "closed_status": len(closed_all),
+        "verdict": verdict, "tree_sha": tree_sha(tree)})
     st["cycle"] = cycle_no
     st["rate"] = rate
     st["last_wasted_minutes"] = disp["wasted_minutes"]
@@ -659,7 +668,16 @@ def cycle(cfg, tree, now=None, verbose=True):
     rep = {
         "cycle": cycle_no, "at": iso(now), "tree_sha": tree_sha(tree),
         "rate": rate, "prev_rate": prev_rate, "total": total,
-        "closed_with_evidence": len(closed_ok), "new_evidence": new_evidence,
+        "closed_with_evidence": len(closed_ok), "closed_status": len(closed_all),
+        "defects_line": "DEFECTS total=%d closed=%d verified=%d open=%d OPEN=%d HOLD=%d FAIL=%d N/A=%d accepted=%d" % (
+            total, len(closed_all), len(closed_ok),
+            len([r for r in live_rows if _st(r) == "OPEN" and (r.get("status") or "").strip() == "open"]),
+            len([r for r in live_rows if (r.get("status") or "").strip() == "OPEN"]),
+            len([r for r in live_rows if _st(r) == "HOLD"]),
+            len([r for r in live_rows if _st(r) == "FAIL"]),
+            len([r for r in live_rows if _st(r) == "N/A"]),
+            len([r for r in live_rows if _st(r) == "ACCEPTED"])),
+        "new_evidence": new_evidence,
         "rate_inflation_blocked": inflated, "verdict": verdict,
         "delivery": delivery, "counts": counts,
         "regressions": regressions, "events": events, "dup_ids": dups,
@@ -745,6 +763,7 @@ def eval_ledger_condition(spec, rows):
 
 def machine_line(rep):
     d = rep["delivery"]
+    print(rep.get("defects_line", ""))
     return ("MUTAMMIM cycle=%d rate=%.2f%% closed=%d/%d open=%d fail=%d na=%d hold=%d "
             "overdue=%d reassigned=%d regressions=%d waste_min=%d delivery=%s(%d/%d) verdict=%s tree=%s") % (
         rep["cycle"], rep["rate"], rep["closed_with_evidence"], rep["total"],
@@ -939,6 +958,23 @@ def cmd_status(args, cfg):
     for h in hist[-10:]:
         print("HIST cycle=%d at=%s rate=%.2f total=%d closed=%d verdict=%s" % (
             h["cycle"], h["at"], h["rate"], h["total"], h["closed"], h["verdict"]))
+    # 2026-12-13: سطر واحد بالحرف يبان لكل اللي بيبص على الرن — العدّادين منفصلين.
+    try:
+        rows = [r for led in load_ledgers(cfg, args.tree) for r in led.rows]
+        st_ = lambda r: (r.get("status") or "").strip().upper()
+        live = [r for r in rows if st_(r) != "REASSIGNED"]
+        print("DEFECTS total=%d closed=%d verified=%d open=%d OPEN=%d HOLD=%d FAIL=%d N/A=%d accepted=%d" % (
+            len(live),
+            len([r for r in live if st_(r) == "CLOSED"]),
+            len([r for r in live if st_(r) == "CLOSED" and "verified=1" in (r.get("evidence") or "")]),
+            len([r for r in live if (r.get("status") or "").strip() == "open"]),
+            len([r for r in live if (r.get("status") or "").strip() == "OPEN"]),
+            len([r for r in live if st_(r) == "HOLD"]),
+            len([r for r in live if st_(r) == "FAIL"]),
+            len([r for r in live if st_(r) == "N/A"]),
+            len([r for r in live if st_(r) == "ACCEPTED"])))
+    except BaseException as e:
+        print("DEFECTS UNMEASURED: %s" % str(e)[:120])
     return 0
 
 
