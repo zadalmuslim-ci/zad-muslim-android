@@ -3,12 +3,19 @@
 """قياس نسبة المتن لكل كتاب مقابل مصدره — يكتب `tools/SOURCE_RATIOS.tsv`.
 
 قاعدة العدّ (وحدة واحدة في البسط والمقام):
-  البسط  : حروف (عنوان + متن) في الأقسام المشحونة.
-  المقام : حروف المصدر بعد شيل أجهزة المصدر.
+  البسط  : حروف (عنوان + متن) في الأقسام المشحونة، **إلا عنوان بيكرّر نص المتن**
+           (كان بيكرّر سلسلة الإسناد فيعدّها مرتين وينفوخ النسبة).
+  المقام : حروف المصدر بعد شيل أجهزة المصدر **وسطر حاشية المحقق كامل**
+           (من «تعليق» لآخر السطر، مش اللي بعد النقطتين بس).
   الحروف : **عربية فقط** `[\\u0621-\\u064A\\u0671-\\u06D3]` — بدون لاتيني (أكواد OpenITI) وبدون تشكيل.
            (اللاتيني كان بيكبّر المقام ٣٫٤٪ ويخلي كل كتاب يبان ناقص.)
 الأجهزة المشالة: `#META#…` · `######OpenITI#` · `PageV\\d+P\\d+` · `ms\\d+` · `@[A-Z]{2,8}\\d+` · `[ص: N]` · `ص: N` · `[N]`
 
+تعريف 2026-12-13 (بعد قياس `ola` على مصدره بالبصمة): العنوان المكرر من المتن مش بيتحسب،
+وسطر الحاشية بيتشال كامل. القياس على 42 كتاب: مفيش كتاب اتحرك أكتر من 0.005 إلا `sadi` (كان صفه قديم).
+قيد معروف: نسبة `ola` 0.9942 وفيها 0.6% (75,038 حرف) هي ملاحظات محقق مكتوبة `#` من غير كلمة
+«تعليق» — الـregex مش بيفرّقها عن نص الكتاب في كتب تانية، فسايبها في المقام بدل ما يتحايل عليها.
+قاعدة: أي تغيير في تعريف المقياس لازم يتجرّب على كل الصفوف الأول — قاعدة بتكسر نص البيانات قاعدة غلط.
 المصدر: `tools/SOURCE_MAP.tsv` (مفتاح الكتاب → معرّف المصدر) بأولوية، وإلا معرّف OpenITI من `lic`.
 `supersededVolumes` في الكتالوج بتتشال من العدّ (مجلدات ميتة).
 """
@@ -22,6 +29,9 @@ ARABIC = re.compile(r'[\u0621-\u064A\u0671-\u06D3]')
 
 def letters(s):
     return len(ARABIC.findall(CODE.sub(' ', s)))
+
+def norm(s):
+    return re.sub(r'\s+', '', CODE.sub(' ', s))
 
 def load_map(root):
     m = {}
@@ -67,17 +77,24 @@ def main():
             raw = lzma.open(os.path.join(D, f), 'rt', encoding='utf-8').read()
             mm = HEAD.match(raw)
             d, _ = json.JSONDecoder().raw_decode(raw[mm.end():])
-            tot += sum(letters(x[0] or '') + letters(x[1] or '') for x in d)
+            body_all = norm('\n'.join((x[1] or '') for x in d))
+            for x in d:
+                tt, bd = x[0] or '', x[1] or ''
+                tot += letters(bd)
+                nt = norm(tt)
+                # العنوان بيتحسب إلا لو بيكرّر نص المتن (سلسلة الإسناد كانت بتتعدّ مرتين)
+                if not (len(nt) > 12 and nt in body_all):
+                    tot += letters(tt)
             nf += 1
         if not nf:
             continue
         blob = open(srcs[sid], 'rb').read()
         ssha = hashlib.sha256(blob).hexdigest()
         text = blob.decode('utf-8-sig', 'replace')
-        # المقام = متن المصدر بدون حواشي المحقق (سطر «تعليق <اسم> :»)
-        foot = [m.group(1) for ln in text.split('\n') if not ln.startswith('#META#')
-                for m in [FOOT.search(ln)] if m]
-        sl = letters(text) - letters(' '.join(foot))
+        # المقام = متن المصدر بدون حواشي المحقق — السطر كامل (اسم المحقق + نصه).
+        # النسخة القديمة كانت بتشيل اللي بعد النقطتين بس، فاسم المحقق يفضل في المقام.
+        foot = [ln for ln in text.split('\n') if not ln.startswith('#META#') and FOOT.search(ln)]
+        sl = letters(text) - letters('\n'.join(foot))
         rows.append((k, sid, nf, tot, sl, round(tot / sl, 4) if sl else 0.0, ssha))
     # عمود basis: استثناء مسمّى بسبب مقيس — بيتحفظ زي ما هو، مش بيتولّد
     old = {}
