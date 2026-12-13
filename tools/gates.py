@@ -10043,6 +10043,23 @@ def _g340(root):
 
 
 GATES.append(("G340", "الحكم بيتهرّب: مرفوض مش «مش متقاس» · وكل سؤال بصمة بيسأل كل الخرايط", _g340))
+
+# ---------------------------------------------------------------- G342: تدقيق المقامات
+# 2026-12-14: `verifyServed` كان بيعدّ ١٩٨ ملف و`PeriodicCheck` ١٩٩ والحارس ١٢٤٢ — كل فحص بيسأل
+# مجموعة أصول، وكل مجموعة مختلفة، والباقي بيتخدم بلا فحص. العيب مش في بوابة: مفيش حد بيسأل عن المقام.
+# البوابة بتاخد نطاق المصادر اللي كل بوابة بتفتحها وتقارنه بالكون (ملفات `app/src/main/assets`)،
+# وأي بوابة نطاقها أصغر من غير سطر `# DENOM: <المجموعة> = <العدد> — <السبب>` بتحمرّ باسمها.
+def _g342(root):
+    import importlib.util
+    here = os.path.dirname(os.path.abspath(__file__))
+    p = os.path.join(here, 'gate_denominators.py')
+    spec = importlib.util.spec_from_file_location('g342_denominators', p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.audit(root)
+
+
+GATES.append(("G342", "تدقيق المقامات: كل بوابة تعدّ الكون المشحون أو تعلن مقامها بسبب مكتوب", _g342))
 # كاناري G340: فرع null بيفتح من غير فصل الغياب عن الرفض ⇒ لازم تحمرّ بالاسم.
 CANARY["G340"] = ("__files__", [
     ("app/src/main/java/com/zadmuslim/app2/ZzCanaryFailOpen.kt",
