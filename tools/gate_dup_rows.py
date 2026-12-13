@@ -25,7 +25,25 @@ import tempfile
 import unicodedata
 
 HAR = re.compile('[\u064B-\u0652\u0670\u0653-\u0655\u06D6-\u06ED]')
-FILEID = re.compile(r'الملف:\s*([A-Za-z0-9_.\-]+)')
+# 2026-12-13: the catalog carries two id fields. Older rows say `الملف: <id>`; newer rows say
+# `معرّف OpenITI: <id>`. Reading only the first hid the `oumd`/`umdat` pair (same
+# 0855BadrDinCayni.CumdatQari...Shamela0005756-ara1) and reported duplicates=0 on a real duplicate.
+# `data` / `data:<name>` is not an OpenITI id: those rows are bundled assets, not a source file.
+FILEID = [re.compile(r'الملف:\s*([A-Za-z0-9_.\-]+)'),
+          re.compile(r'معرّف OpenITI:\s*([A-Za-z0-9_.\-]+)'),
+          re.compile(r'المصدر:\s*([A-Za-z0-9_.\-]+)')]
+
+
+def source_id(row):
+    lic = row.get('lic') or ''
+    for pat in FILEID:
+        m = pat.search(lic)
+        if m:
+            sid = m.group(1)
+            if len(sid) < 8 or '.' not in sid or sid.lower() in ('https', 'http', 'cc', 'data'):
+                continue
+            return sid
+    return None
 
 
 def norm_name(s):
@@ -55,9 +73,9 @@ def find_dups(books):
         n = norm_name(r.get('name', ''))
         if n:
             by_name.setdefault(n, []).append(k)
-        m = FILEID.search(r.get('lic') or '')
-        if m:
-            by_file.setdefault(m.group(1), []).append(k)
+        sid = source_id(r)
+        if sid:
+            by_file.setdefault(sid, []).append(k)
     byk = {r.get('key'): r for r in books}
     for n, ks in by_name.items():
         if len(ks) > 1:
@@ -65,12 +83,11 @@ def find_dups(books):
                 documented += 1
             else:
                 problems.append('اسم مكرر بلا تعليم (%s): %s' % (n[:24], ' '.join(ks)))
-    for f, ks in by_file.items():
+    # 2026-12-13 (rule from main): one source id = one book, no marking exception. Two rows on the
+    # same OpenITI file are the same book twice: the app shows two rows and one of them is a copy.
+    for sid, ks in sorted(by_file.items()):
         if len(ks) > 1:
-            if any(marked(byk.get(k, {})) for k in ks):
-                documented += 1
-            else:
-                problems.append('ملف مصدر مكرر بلا تعليم (%s): %s' % (f, ' '.join(ks)))
+            problems.append('نفس مصدر OpenITI لكتابين (%s): %s' % (sid[:52], ' '.join(ks)))
     return problems, documented
 
 
@@ -109,10 +126,18 @@ def main():
                 return 1
             print('G361 canary step2: زرعت صفًا مكررًا (نفس الاسم ونفس الملف) ⇒ %d مشكلة FAIL: %s'
                   % (len(p), p[0]))
+            books3 = [{'key': 'b1', 'name': 'كتاب أول', 'lic': 'معرّف OpenITI: X9-ara1. نص'},
+                      {'key': 'b2', 'name': 'كتاب تاني', 'lic': 'معرّف OpenITI: X9-ara1. نص'}]
+            p, _doc = find_dups(books3)
+            if not any('نفس مصدر OpenITI' in x for x in p):
+                print('G361 canary: كتابان بنفس source_id (بصيغة «معرّف OpenITI») ما حمرّتوش')
+                return 1
+            print('G361 canary step3: كتابان بنفس source_id ⇒ FAIL: %s'
+                  % [x for x in p if 'نفس مصدر' in x][0])
             if guard([]) != 'MISSING':
                 print('G361 canary step3: قايمة فاضية ما حمرّتش')
                 return 1
-            print('G361 canary step3: كتالوج فاضي ⇒ MISSING FAIL')
+            print('G361 canary step4: كتالوج فاضي ⇒ MISSING FAIL')
             return 0
         finally:
             import shutil

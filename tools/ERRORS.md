@@ -61,3 +61,11 @@ Rule: any error message naming an identifier must derive it with the same rule t
 (`VOL_LZMA`), and should confirm the identifier really exists. G363 fails if any file in `data/oi_lz`
 opens on a key absent from `tools/PACK_KEYS.txt` or absent from the catalog; its canary plants the
 wrong name (`arb`) and asserts the gate goes red.
+
+## (11) a gate that counts rows instead of books -> gate: G361 (fixed)
+G361 reported `books=310 duplicates=0` while `oumd` and `umdat` are the same book on the same
+OpenITI file. Two reasons: the rule compared row names only, and the id reader knew one phrasing
+(`الملف:`) while the catalog also writes `معرّف OpenITI:` and `المصدر:`. Reading all three finds 10
+pairs, not 1. Rule: a uniqueness gate must be defined on the identity the product uses (the source
+file), not on the row; and an id reader must cover every phrasing the data actually contains,
+measured rather than assumed.
