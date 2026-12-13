@@ -1,0 +1,99 @@
+name: ai-probe
+
+# Probe free local models on the runner (4 cores / 16 GB) instead of the agent box.
+# No source build: llama.cpp prebuilt binary + HF GGUF, both curl'd.
+# Manual trigger only, so it never runs on push.
+on:
+  workflow_dispatch:
+
+# 2026-12-13 (طلب main): مجموعة خاصة بالـworkflow، وإلغاء مقفول — فمش بيتصفّر مع الشِردات ولا السموك.
+concurrency:
+  group: ai-probe-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  jais:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        model:
+          - repo: IFM/Jais-3-7B-GGUF
+            file: Jais-3-7B-Q4_K_M.gguf
+            tag: jais3-7b-q4km
+          - repo: IFM/Jais-3-0.9B-GGUF
+            file: Jais-3-0.9B-Q4_K_M.gguf
+            tag: jais3-0.9b-q4km
+    steps:
+      - name: llama.cpp prebuilt (no build)
+        run: |
+          curl -fsSL -o /tmp/l.tgz \
+            https://github.com/ggml-org/llama.cpp/releases/download/b13171/llama-b13171-bin-ubuntu-x64.tar.gz
+          tar xzf /tmp/l.tgz -C /tmp
+          # اسم مجلد الحزمة بيتغيّر بين الإصدارات — بندوّر على الملف نفسه بدل ما نفترض المسار.
+          LL=$(find /tmp -maxdepth 3 -type f -name llama-cli | head -1)
+          if [ -z "$LL" ]; then echo "::error::LLAMA_CLI_MISSING — الحزمة نزلت ومفيش llama-cli جواها"; exit 1; fi
+          echo "LLAMA=$LL" >> "$GITHUB_ENV"
+
+      - name: fetch model (timed)
+        run: |
+          mkdir -p /tmp/m
+          start=$(date +%s)
+          curl -fsSL -o /tmp/m/model.gguf \
+            "https://huggingface.co/${{ matrix.model.repo }}/resolve/main/${{ matrix.model.file }}"
+          end=$(date +%s)
+          echo "DOWNLOAD_SECONDS=$((end-start))" >> "$GITHUB_ENV"
+          ls -l /tmp/m/model.gguf
+
+      - name: probe 10 arabic texts
+        env:
+          MODEL_TAG: ${{ matrix.model.tag }}
+        run: |
+          mkdir -p /tmp/in
+          cat > /tmp/in/ar10.txt <<'TEXTS'
+          الإصدار والمصادر والإهداء في صفحة واحدة، ومنها مدخل لسجل التغييرات
+          تانية من نفس الرقم هنا، فالصفحة ما تقدرش تكدب لو أي واحد فيهم اتغيّر.
+          التطبيق لا يطلب أي صلاحية غير المذكورة هنا، وكلها لخدمة الأذان فقط:
+          للتنبيه. الأذان بيتنادى زي ما هو، والإشعار بيتعرض زي ما هو، والفرق الوحيد إن الصوت مش مسموع.
+          الخدمة بتاخد الرقم ده من مكان واحد، فمفيش نسخة تانية من القرار.
+          فالجدولة تقدر تضيف تنبيه تاني من غير ما تلمس تنبيه الأذان نفسه.
+          فأي مفتاح هنا له ملف بالضرورة، وأي ملف جديد بيظهر لوحده بلا كود.
+          خدمة الأذان الأمامية: بتشغّل صوت الأذان في نافذته، وبعد ما يخلص بتقفل نفسها وبتشيل إشعارها.
+          الرقم اتشال من الواجهة (قرار المالك: لا بيانات شخصية في الشاشات).
+          بلا رقم مكتوب: العدد بيتغيّر من القائمة نفسها، فالنص ما بيكدبش لو صلاحية اتزادت أو اتشالت.
+          TEXTS
+
+          python3 - <<'PY' > "/tmp/out-${{ matrix.model.tag }}.tsv"
+          import subprocess, time, re, os
+          LL = os.environ["LLAMA"]
+          MODEL = "/tmp/m/model.gguf"
+          texts = [l.strip() for l in open("/tmp/in/ar10.txt", encoding="utf-8") if l.strip()]
+          print("model\tidx\tseconds\toutput_chars\tkept_base_text\tinput\toutput")
+          for i, t in enumerate(texts, 1):
+              p = ("أعد كتابة النص التالي كما هو مع تشكيل الحروف. "
+                   "لا تحذف ولا تعيد الصياغة. اكتب النص النهائي فقط بلا شرح.\nالنص: " + t)
+              t0 = time.time()
+              r = subprocess.run([LL, "-m", MODEL, "-c", "2048", "-t", "4",
+                                  "-n", "1200", "--temp", "0", "-st", "-p", p],
+                                 capture_output=True, text=True)
+              dt = time.time() - t0
+              out = r.stdout
+              # strip the CLI banner/thinking: keep what follows the last think block
+              for marker in ("</think>", "النص النهائي:", "Final:"):
+                  if marker in out:
+                      out = out.rsplit(marker, 1)[1]
+              out = " ".join(out.split())[:400]
+              base = re.sub(r"[\u064B-\u0652\u0670\u0640]", "", t)
+              obase = re.sub(r"[\u064B-\u0652\u0670\u0640]", "", out)
+              kept = int(base in obase or all(w in obase for w in base.split()))
+              print("\t".join([os.environ.get("MODEL_TAG", ""), str(i), f"{dt:.0f}",
+                               str(len(out)), str(kept), t, out]))
+          PY
+
+      - name: upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: probe-${{ matrix.model.tag }}
+          path: /tmp/out-*.tsv
