@@ -1,5 +1,6 @@
-# DEFECTS_CANONICAL — single reference. Rows: 300 · CODE 90 · HARNESS 48 · TEST 41 · DATA 51 · INFRA 2 · UNKNOWN 68 · FIXED(measured) 19
+# DEFECTS_CANONICAL — single reference. Rows: 308 · CODE 98 · HARNESS 48 · TEST 41 · DATA 52 · INFRA 2 · UNKNOWN 67
 # basis commit d958db7f (run 49146814058, 17/20 shards) · FIXED measured on 25dd56a (partial 14/20 shards)
+# 2026-12-14 00:46 — عيلة «الحكم بيتهرّب» اتسجلت كصفوف: ٤ اتقفلوا (f0b02bd · 829cab9 · b6f0ed6 · a7fe7ca) و٣ مقصودين بشرط مكتوب. البوابة: G340.
 # 2026-12-14 00:38 — pass على ٩ صفوف من جدول الـ٨٨ بعد قراءة الكود بنفسي: Integrity (verifyServed) CODE مصلَّح في b6f0ed6 ·
 # ثغرة «الرفض اتحوّل لمش متقاس» CODE مصلَّحة في f0b02bd · SecurityTest/SignatureNotMeasured TEST (تجاوز debug اتشال بقرار المالك) ·
 # LedgerOrderTest CODE على Security.kt:484/573 مش OpLedger · FiqhTopicsTest DATA (صفر ملف fiqh في الشجرة) ·
@@ -312,3 +313,10 @@ shaSpotCheckOnEverySourceKind	com.zadmuslim.app2.ContentCheckTest	DATA	content-g
 
 signatureRefusalIsNeverRelabelledNotMeasured	com.zadmuslim.app2.SignatureNotMeasuredTest	CODE	model-task (me)	CODE	f0b02bd	Security.kt signersPresent(): certOf بترجّع null للغياب والرفض معًا، وverify كان بيحوّل الرفض لـ«مش متقاس» ويعدّي — رن القياس لسه شغال
 navTargetMissingFromDefsLeavesADeadButton	com.zadmuslim.app2.MainActivity	CODE	model-task (me)	CODE	d958db7f	MainActivity.kt:464 — `open = defs.firstOrNull { it.id == nt }`؛ لو الهدف مش في defs يبقى open=null والمستخدم يفضل على الرئيسية: زرار بيضغط ومفيش حاجة بتحصل (G202). الخمسة اللي عندهم مسار تنقّل من قايمة صاحب المحتوى — مستني الأسماء عشان أتأكد منهم واحد واحد
+signatureRefusalIsNeverRelabelledNotMeasured	com.zadmuslim.app2.Security	CODE	model-task (me)	CODE	f0b02bd	عيلة «الحكم بيتهرّب» #1: certOf بترجّع null للغياب والرفض معًا، وverify كان بيحوّل الرفض لـ«مش متقاس» ويعدّي. مقصود؟ لأ. الحل: signersPresent(). البوابة: G340/R1. رن القياس: 49174403250 (في الطابور)
+keyRingOpensOnlyWhenTheCertificateIsAbsent	com.zadmuslim.app2.Security	CODE	model-task (me)	CODE	829cab9	عيلة #2: KeyRing.load كان بيفتح الـkeyring بالشهادة المتوقّعة لو الشهادة موجودة ومرفوضة. مقصود؟ لأ. البوابة: G340/R1
+verifyServedConsultsEveryPinMap	com.zadmuslim.app2.Guard	CODE	model-task (me)	CODE	b6f0ed6	عيلة #3: verifyServed كان بيسأل FILES بس ⇒ ١٠٤٣ ملف بيتخدموا ويتصلحوا بلا فحص. المقاس: ١٩٨ ⇒ ١٢٤١ من ١٢٤٢. البوابة: G340/R2
+periodicCheckCoversEveryPinnedFile	com.zadmuslim.app2.PeriodicCheck	CODE	model-task (me)	CODE	a7fe7ca	عيلة #4 (لقيتها G340 نفسها): الفحص الدورى كان بيغطي ١٩٨ من ١٢٤٢ ملف. اتصلح بـIntegrity.pin في covers() وفي حلقة الفحص
+tamperIndeterminateOnADebuggableBuild	com.zadmuslim.app2.TamperPolicy	CODE	model-task (me)	CODE	d958db7f	مقصود · السبب: بناء التطوير مش بيقدر يقرا /proc على كل مضيف، فغياب القياس مش دليل تلاعب. إيه اللي هيخلّيه غلط: لو نسخة إصدار بقت debuggable، أو لو /proc بقى مقروء على المضيف ⇒ التبرير بيسقط والشرط لازم يبقى !debuggable && absent
+schemaGuardPassesUnvalidatedNames	com.zadmuslim.app2.Security	CODE	model-task (me)	CODE	d958db7f	مقصود · السبب: اسم ملف مش في الجدول مش معناه ملف تالف؛ بيفتح مرة واحدة وبيتسجل باسمه. إيه اللي هيخلّيه غلط: لو بقى فيه مسار بيكتب ملفات جديدة بأسماء حرة، أو لو التسجيل اتشال ⇒ أي ملف غريب هيعدّي بصمت
+unpinnedAssetIsReadUnverifiedOutsideVol	com.zadmuslim.app2.MainActivity	CODE	model-task (me)	CODE	d958db7f	مقصود بنطاق V44 · السبب: البصمات في assetText/assetBytes تغطي vol/ بس، والباقي عليه Integrity.pin. إيه اللي هيخلّيه غلط: المقاس إن ١ من ١٢٤٢ ملف مشحون بلا بصمة (oi_search.idx.gz.gz) — لو العدد زاد، النطاق بقى ثقب
