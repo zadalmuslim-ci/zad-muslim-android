@@ -66,7 +66,12 @@ jobs:
           fi
           echo "COMPILE=OK"
 
-      - name: Release key (temporary, inside the job)
+      # 2026-12-13: المفتاح من أسرار المستودع — من غير الـenv دول السكربت بيقف
+      # بـ«ZAD_KEYSTORE_B64/ZAD_STORE_PASSWORD مش مضبوطين» (رن 49170343043).
+      - name: Release key (repo secrets)
+        env:
+          KS_B64: ${{ secrets.ZAD_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.ZAD_STORE_PASSWORD }}
         run: bash tools/ci_release_key.sh
 
       # ٢) الـAPK: ciTest — نفس اللي السموك بيسطّبه، بمفتاح مؤقت جوّه الـjob.
