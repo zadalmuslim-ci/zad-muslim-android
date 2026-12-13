@@ -77,8 +77,12 @@ jobs:
       # وأي ملف اتغيّر = فشل باسمه. الرقم الهدف صفر، وبيتطبع في كل رن.
       - name: Tree fingerprint before the gates
         run: |
-          find . -path ./.git -prune -o -type f -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/tree_before.txt"
-          echo "TREE_BEFORE files=$(wc -l < "$RUNNER_TEMP/tree_before.txt")"
+          # 2026-12-14 (تصحيح main): البصمة على **الملفات المتتبعة** بس (`git ls-files`).
+          # `find` كان بيشمل `__pycache__`/`*.pyc` اللي كل أداة بايثون بتكتبها عند الاستيراد،
+          # فكان هيطلع «الشجرة اتغيرت» في كل تشغيل ويفشل البوابة على فرق مش حقيقي.
+          git ls-files -z | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/tree_before.txt"
+          git status --porcelain -- . ':(exclude)**/__pycache__/**' ':(exclude)*.pyc' > "$RUNNER_TEMP/status_before.txt" || true
+          echo "TREE_BEFORE tracked=$(wc -l < "$RUNNER_TEMP/tree_before.txt") dirty=$(wc -l < "$RUNNER_TEMP/status_before.txt")"
       - name: Run the gates
         env:
           ZAD_CI: "1"
@@ -95,7 +99,7 @@ jobs:
       - name: Tree fingerprint after the gates (writes = FAIL)
         if: always()
         run: |
-          find . -path ./.git -prune -o -type f -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/tree_after.txt"
+          git ls-files -z | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/tree_after.txt"
           CHANGED=$(comm -13 <(sort "$RUNNER_TEMP/tree_before.txt") <(sort "$RUNNER_TEMP/tree_after.txt") | wc -l)
           echo "::notice::GATES_WROTE_FILES=$CHANGED — تشغيل البوابات لازم ما يغيّرش ولا ملف (الهدف صفر)"
           if [ "$CHANGED" -ne 0 ]; then
