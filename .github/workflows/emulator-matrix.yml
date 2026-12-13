@@ -57,6 +57,10 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
+      # 2026-12-13 (429 مقيس في رن 49050454236): ٥ جوبات بتنزّل نفس التبعيات في نفس الثانية ⇒
+      # Maven Central بيرد 429 Too Many Requests ويسقّط الـbuild. السقف مش خسارة —
+      # إعادة تشغيل بعد ٤٢٩ أكبر خسارة.
+      max-parallel: 2
       matrix:
         include:
           - { api: 33, arch: x86_64,    os: ubuntu-latest }
@@ -106,6 +110,19 @@ jobs:
           "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
           echo "platforms:"; ls "$SDK/platforms"
 
+      # 2026-12-13 (429 مقيس): كاش مشترك للتبعيات — أول جوب ينزّل، والباقي يقرأ من الكاش.
+      # ده بيحل الـ429 من جذره مش بيأجّله. المفتاح على ملفات Gradle مش على الـsha،
+      # فكل المصفوفة بتشارك نفس المدخل.
+      - name: Cache Gradle modules (shared across the matrix)
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-modules-${{ runner.os }}-${{ hashFiles('**/*.gradle*', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-modules-${{ runner.os }}-
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
@@ -150,9 +167,22 @@ jobs:
           # 2026-12-13: كان `| tail -60` بيقص رسالة Gradle نفسها (خطأ إعداد ١٨ ثانية وصلنا كـstack trace
           # بلا عنوان). اللوج كامل بيتحفظ، وعند الفشل بنطبع سطور العطل + آخر ٢٠٠ سطر، وباقي اللوج يطلع artifact.
           rc=0
-          gradle :app:assembleCiTest :app:assembleCiTestAndroidTest \
-              -Pzad.ciCertSha="$CI_CERT_SHA" -Pzad.testBuildType=ciTest \
-              --no-daemon --stacktrace > build.log 2>&1 || rc=$?
+          # 2026-12-13 (429 مقيس): Maven Central بيرد 429 Too Many Requests على تنزيل التبعيات
+          # وسقّط الـbuild. إعادة المحاولة على 429 **بس** — أي فشل تاني بيطلع زي ما هو بلا إعادة،
+          # عشان الفشل الحقيقي ما يتخبّاش ورا محاولات.
+          for attempt in 1 2 3; do
+            rc=0
+            gradle :app:assembleCiTest :app:assembleCiTestAndroidTest \
+                -Pzad.ciCertSha="$CI_CERT_SHA" -Pzad.testBuildType=ciTest \
+                --no-daemon --stacktrace > build.log 2>&1 || rc=$?
+            [ "$rc" -eq 0 ] && break
+            if grep -q 'status code 429' build.log; then
+              echo "MAVEN_429 attempt=$attempt/3 — إعادة بعد ٦٠ ثانية"
+              [ "$attempt" -lt 3 ] && sleep 60
+              continue
+            fi
+            break
+          done
           if [ "$rc" -ne 0 ]; then
             echo "=== سطور العطل (كاملة، بلا قص) ==="
             grep -nE "^(FAILURE|\* What went wrong|\* Where|\* Try|Caused by:|e: file|e: |Execution failed)" build.log || echo "(مفيش سطر عطل مطابق للأنماط)"
