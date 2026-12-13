@@ -5,6 +5,12 @@ name: ai-probe
 # Manual trigger only, so it never runs on push.
 on:
   workflow_dispatch:
+  # 2026-12-13: `workflow_dispatch` من الـAPI بيرجّع 404 من فرع شغل (مجرّب: POST .../workflows/ai-probe.yml/dispatches
+  # على ci/batch1 ⇒ 404، و`GET /actions/workflows` مش بيسجّل الملف أصلًا لأن جيتهاب بيسجّل ملفات الفرع الافتراضي بس).
+  # فالتريجر الصريح: ملف واحد تحت `.aiprobe/` — **مش على كل push**، زي smoke.yml بالحرف.
+  push:
+    paths:
+      - '.aiprobe/**'
 
 # 2026-12-13 (طلب main): مجموعة خاصة بالـworkflow، وإلغاء مقفول — فمش بيتصفّر مع الشِردات ولا السموك.
 concurrency:

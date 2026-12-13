@@ -1,4 +1,5 @@
 570ecc2a5789f79a69f9912cee93c549c1a7eb12c9d7d95edc17c9b3e54598bf  ./.githooks/pre-commit
+24f869ea307b6f546a5ed5305c84dab026828a2b155a31ee2e6c16fb5a3c5909  ./.github/workflows/ai-probe.yml
 d073c4882aafef3da348776a861ecc9fac437aee0d8141392f815e38d25f4c1e  ./.github/workflows/app-tests.yml
 2d57fba016c1020174d98e7cd8f13d48888a1dedf5e55e066ee48a05d733e7d2  ./.github/workflows/ci-apk.yml
 756a93576b44d8cd97a33c4742820a49710c2b076be8fed186cbdd9bbde5d406  ./.github/workflows/ci.yml
