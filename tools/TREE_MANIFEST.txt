@@ -45,7 +45,6 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.smoke/run-2
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.smoke/run-20261213T0614
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.smoke/run-20261213T0623
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.smoke/run-20261213T0653
-8a901a968d6698cce4c0d311f4faff60ce3d152025c45931e954e8cf48dae187  ./.unit/filter.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.unit/run-20261213T0736
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.unit/run-20261213T0746
 ad15943a906488675ce71ade4a92f97036dd26fd6df32e8114433523645d78c5  ./ASSETS_SIZES.txt
@@ -1013,7 +1012,7 @@ cb6aa72224edf91d9d3048cbd469609b3b0cc4401c7a553dbb98f944b206ec9f  ./app/src/main
 4706078121b77f477b722018901aab5734aa67f6c2523ac7ec2fa520f6470227  ./app/src/main/java/com/zadmuslim/app2/BackupState.kt
 5008967843c3e80091c7337253d1dd59910d0e52b796803dc4cc80a45d5c403c  ./app/src/main/java/com/zadmuslim/app2/BatteryAudit.kt
 0afc0c4ddc220add15793f91d97a6322a79721cd51ca1953869344cf8145326c  ./app/src/main/java/com/zadmuslim/app2/BigClearMode.kt
-dcd0ca957a561265c74472a4f93486fc506decd05466d2e9a8b69c1889062412  ./app/src/main/java/com/zadmuslim/app2/BilstmChunks.kt
+54fc49f4dd8d63bc081d1acfde44486e11a401be62e86d82ccae1f769788a5df  ./app/src/main/java/com/zadmuslim/app2/BilstmChunks.kt
 e2b2f9ac5276e367633d905540180c380b29fc4b4242173f411a29125e7179f3  ./app/src/main/java/com/zadmuslim/app2/BioPrompt.kt
 1ea58ce9526c0092a3f15ab085f7b5af070b711eb82d2c8f9c6d9abb58d1c652  ./app/src/main/java/com/zadmuslim/app2/BlindReader.kt
 b013e3575df53e29c13e0758576716776fc8b7a0cd239e0027780ce167dc1e5b  ./app/src/main/java/com/zadmuslim/app2/BookCover.kt
@@ -1599,7 +1598,7 @@ fbb7b1dd9cb2cc3374453cd91692faa9ec2a746fe97a066e1520b8f00f843145  ./app/src/test
 e5e4438bd46a06488977bec94c84c1c92b1f6d90f47b4710a30dd20cfbda3d9f  ./app/src/test/java/com/zadmuslim/app2/BigClearLaunchTest.kt
 c0c3e1b2f030440dda290a79ba9df941a922664a80c26fcde2c2efcc0ffe42af  ./app/src/test/java/com/zadmuslim/app2/BigClearRestartTest.kt
 0ab84a8cf6e2b2c6ed2dec2fae9bf9afaeb778f749429d82b59839092470301e  ./app/src/test/java/com/zadmuslim/app2/BigClearToggleTest.kt
-c62897b5cd6b087a4cef880545c34db695299d9ea910ef74a644f1ca0cf814a9  ./app/src/test/java/com/zadmuslim/app2/BilstmChunksTest.kt
+b564fb2962a4e63f6e550dca78b91ffb9ff5cc7bb2af307a946faf7fe21082f9  ./app/src/test/java/com/zadmuslim/app2/BilstmChunksTest.kt
 8794aeff3367a56e52595a1668052ceb35b8511429bebbda709f5c88e5c2b985  ./app/src/test/java/com/zadmuslim/app2/BioPromptTest.kt
 3c50f7a7c84dde257d30e141c6155de0afeee3fe75e3fb8844766552c8c02330  ./app/src/test/java/com/zadmuslim/app2/BiometricLockFailClosedTest.kt
 8135b5f2ccc0b52c066d467d3f3e266b5ff01b6b673f0c569da23c9f8cb8be0a  ./app/src/test/java/com/zadmuslim/app2/BookCoverTest.kt
@@ -2263,7 +2262,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-f2e39b47c8cd17249d9eca4c5c4daad8f9f2a5aece3768b1e36d9161a003671d  ./docs/NUMBERS.md
+3f1d56d87c229702276abd2f183508cf6d8cefb649751b7b0592564ffaf7dba7  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 7bf8778537ddbae46595f7d9c6b855a0daed192fad571b859f0b189f433f6490  ./docs/SEARCH.md
@@ -2319,7 +2318,7 @@ b2cf0c85bb3a0e3bf6efb36cd137c342e8e86911baf095f038e0af658426bb18  ./tools/CONTEN
 7b89db481fdf4de923188790a0e739a61621e2e61ee3bd348a42d78fd126806d  ./tools/CapExp2.kt
 71a6acdaea8ad8df260e76f17225dac08a8d854d538b0617a458ed60f1999619  ./tools/CombinedGold.kt
 ea8133263cd06039379fb9ab17b64401b7f45db1316ea505f6d1b8d381fab781  ./tools/DEADEND_EXEMPT.tsv
-06a6bf610f67aef91af74fa7645ca50182c38cce2e9296d06f3d57ae98150f85  ./tools/DECISIONS.tsv
+82c6a59f5efc9f88bb1cb2a88908a3454cccb1ab0301dc44a6ce1216f5e79b4d  ./tools/DECISIONS.tsv
 df6007018511dff76c81d0a60e837934b461cf7cdc03d61f27b56712fae29e6f  ./tools/DECISIONS_LESSONS.md
 24a4ba29714850e4f74d6ae315560ef970fa0ef54c9e418e516a3d1f2306b6a2  ./tools/DEFECTS.tsv
 65e337808ffd97db35a0d7be365690ff03abc7b58d43f549729e4e4c4d546187  ./tools/DEFECTS_D30.tsv
@@ -2446,6 +2445,9 @@ b344240060427369fc1e7f25d64aac8fd63b27fa2656e24e488d443c110ea746  ./tools/attack
 cdae43cfac6416d61a3bfefe761d9a422fe2c157ccf309eee83f5a2a18480036  ./tools/axes170.py
 d0ca325b3f92da24db3d30a9825ab128851aaf2fcfe3be3e8cf6f5fb41e99bff  ./tools/backup_compat.py
 3fef55ee28cfc277bcc91cd7f2a52e6cdb9fb6bdf8bca9137cd6212a971f86c7  ./tools/battery_numbers.py
+873cbdaa4c827386e85f88c2eba52274686e1106068dfd462a181e4fbe5e390c  ./tools/bench/harness_runner.py
+9733ae85f64461e631c66032e4dac2fab67e54bb68389170e399614b62968465  ./tools/bench/run_models.sh
+d2a354d590681dc70f480ae8b98bddd9140b19a44947735018234a5552705837  ./tools/bench/summarize.py
 5b41825b715cdaf4aef7518b8baaa7dd4207a82bf705e7ec75b2d88bc547cddb  ./tools/book_cover_preview.py
 1aa4cb544f8fb3f70839a07ee7779a70ce4b8ea98b5a8a0efe0623a224d3927a  ./tools/book_export.py
 9233ca04bed331e6839f358b89b321d0e1722e9a3415d7a84a1887ca8d37f8df  ./tools/book_fingerprint.py

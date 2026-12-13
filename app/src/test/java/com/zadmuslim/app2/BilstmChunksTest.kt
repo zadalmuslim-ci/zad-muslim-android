@@ -22,12 +22,12 @@ class BilstmChunksTest {
         val p = paragraph(874)
         val pieces = BilstmChunks.split(p)
         assertTrue("فقرة ٨٧٤ لازم تتفسم", pieces.size >= 5)
-        for (piece in pieces) assertTrue("قطعة ${piece.length} حرف > ٢٠٠", piece.length <= BilstmChunks.MAX)
+        for (piece in pieces) assertTrue("قطعة ${piece.length} حرف > ١٩٩", piece.length <= BilstmChunks.MAX)
         assertEquals("أطول قطعة", pieces.maxOf { it.length }, BilstmChunks.longest(p))
     }
 
     @Test fun noCharacterIsLost() {
-        for (n in listOf(1, 199, 200, 201, 874, 5000)) {
+        for (n in listOf(1, 198, 199, 200, 874, 5000)) {
             val p = paragraph(n)
             assertEquals("نص $n حرف: التقسيم لازم يرجّع نفس النص بالحرف", p, BilstmChunks.split(p).joinToString(""))
         }
@@ -46,8 +46,8 @@ class BilstmChunksTest {
         assertEquals(emptyList<String>(), BilstmChunks.split(""))
     }
 
-    @Test fun theLimitIsTwoHundredNotMore() {
-        assertEquals(200, BilstmChunks.MAX)
-        assertTrue("أي رقم أكبر من ٢٠٠ بيرجّع الرام للمربع", BilstmChunks.longest(paragraph(1000)) <= 200)
+    @Test fun theLimitIsOneHundredNinetyNine() {
+        assertEquals(199, BilstmChunks.MAX)
+        assertTrue("أي رقم أكبر من ١٩٩ بيرجّع الرام للمربع", BilstmChunks.longest(paragraph(1000)) <= 199)
     }
 }
