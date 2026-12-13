@@ -2004,7 +2004,6 @@ cd7ebcd252576b7e08f41016467c56628f1ff070e5e54c3e542c82a7c6346a45  ./core/src/mai
 5eec5c408fc57c1a174318cffa9ffc124434866bf5c35edd20802fc1baf6a192  ./core/src/main/kotlin/zadcore/ZsiDocs.kt
 5c3fa396ba3d93e9476a60874253e2c5c5d6f555918365748532ae912cc2b69b  ./core/src/main/kotlin/zadcore/search/ArabicNorm.kt
 1c8732ca12313e15a8a46156bd9a2844189bcd1a6915c33af6f13478c7780b4c  ./core/src/main/kotlin/zadcore/search/CorpusIndex.kt
-958e9b91fb6b16701c68c26d71030dc5cc576e3551f5a66cd3837f5b7422f153  ./core/src/main/kotlin/zadcore/search/CorpusIndexer.kt
 8ccc1da9ba6ee26b7233d60a52a3b401193dbd78deeca4242210427116942c21  ./core/src/main/kotlin/zadcore/search/CorpusSearch.kt
 9fbf36927ec70a8d6274e982e204b542e9003ac1f5cf2dd3cd7757fdc8e982e1  ./core/src/main/kotlin/zadcore/search/Paragraphs.kt
 0af87a8fa2366f6d3bd9f0b332fa02db9d2a035075cb11f74a81d262ed5d2d60  ./core/src/main/kotlin/zadcore/search/Snippet.kt
@@ -2048,6 +2047,7 @@ d0ff9d208f4dc13d1e3f1201c47ebe482fa36072dff7f4b74e3e0511da5ecc03  ./core/src/tes
 1e96e5160b6dec111060003128269e04b15cd72309c8a622379d6c49b8b42ae4  ./core/src/test/kotlin/zadcore/ZsiDocsTest.kt
 2638d86f92b327aa159013e538b077ac26876f04f3cb243669b3dc491e1415df  ./core/src/test/kotlin/zadcore/search/ArabicNormTest.kt
 b98eb102583e31d035bd1a18f6642ec88bb47ce3cffd5831bfd1b0c88a0bc5b0  ./core/src/test/kotlin/zadcore/search/CorpusIndexMeasureTest.kt
+958e9b91fb6b16701c68c26d71030dc5cc576e3551f5a66cd3837f5b7422f153  ./core/src/test/kotlin/zadcore/search/CorpusIndexer.kt
 abd1af4f5570e097445ffd4d528136329b6f8aa83f794eee35c1feadccf9028d  ./core/src/test/kotlin/zadcore/search/CorpusSearchTest.kt
 379cd83a89b43f8a243f67237d9eea72cef582052da1bcd7a3492335e4353712  ./core/src/test/kotlin/zadcore/search/ParagraphsTest.kt
 f92f69aed514f6538a8da0087239316fa2813627bc8e71e260759f0d6b88053e  ./core/src/test/kotlin/zadcore/search/SearchBench.kt
