@@ -83,6 +83,11 @@ def audit(root):
             | set(re.findall(r'UDSpec\(\s*"([A-Za-z0-9_]+)"', ud_t)))
     rmap = route_map_of(read(root, os.path.join(SRC, "LegacyRoutes.kt")))
     routes = set(rmap)
+    # 2026-12-13: `genDefs` كمان بيعرض المعرّفات اللي في `GEN_REAL_BODY` (لها كومبوزابل حقيقي مش
+    # لقطة ومش تحويل). من غير ما البوابة تعرفهم، كانت هتحسب `hifzSrs` «مخزون مش بيتعرض» وهو معروض.
+    gs_t = read(root, os.path.join(SRC, "GenScreens.kt")) or ""
+    m_rb = re.search(r'GEN_REAL_BODY[^=]*=\s*setOf\(([^)]*)\)', gs_t)
+    real_body = set(re.findall(r'"([A-Za-z0-9_]+)"', m_rb.group(1))) if m_rb else set()
     if not gen:
         return None, "مفيش GenEntry في الشجرة — البوابة مش مقاسة"
 
@@ -99,17 +104,26 @@ def audit(root):
     # يعني شاشة مولّدة **مستحيل** توصل `ContentScreen(id)` بلا نص: اللي مالهوش نص ولا مسار
     # مش بيتعرض أصلًا (مخزون). فالفحص الحقيقي هو: المسار بيوصل لشاشة معروفة؟ والمفاتيح اليتيمة.
     candidates = gen - hand
-    needed = {i for i in candidates if i in keys or i in routes}
+    needed = {i for i in candidates if i in keys or i in routes or i in real_body}
     hidden = sorted(candidates - needed)     # مخزون: بلا نص وبلا مسار ⇒ مش بتتعرض
-    direct = needed - routes                 # ContentScreen(id): مضمون إنه في keys بالبناء
+    direct = {i for i in needed - routes if i not in real_body}   # ContentScreen(id) ⇒ محتاج نص في keys
     archive = needed & routes                # LegacyForward(dest)
     dead_route = sorted(i for i in archive if rmap.get(i) not in hand)
     orphans = sorted(keys - (gen | hand))
 
-    head = ("مولّدة=%d (مباشرة=%d · أرشيف=%d · مخزون=%d) · يدوي=%d · مفاتيح=%d"
-            " · مسار_ميت=%d · مفاتيح_يتيمة=%d" % (
-                len(needed), len(direct), len(archive), len(hidden), len(hand), len(keys),
-                len(dead_route), len(orphans)))
+    # 2026-12-13 (اختبار التمييع): المقام والبسط لازم يطلعوا في سطر واحد، وإلا رقم بينزل
+    # لأن المقام صغر (شاشات اتنقلت من «مولّدة» لـ«يدوي») مش لأن العيب اتصالح.
+    # GEN = إجمالي GenEntry (المقام الأصلي، ما بيتغيّرش بإصلاح البوابة) · needed = اللي بيتعرض فعلًا
+    # · keys = المفاتيح المتاحة · ناقص = اللي بيقع فعلًا · مخزون = مولّد مش بيتعرض (بالأسماء، للمراجعة).
+    n_missing = len([i for i in direct if i not in keys]) + len(dead_route)
+    # ملاحظة على «ناقص»: `needed` معرّف كـ(keys ∪ routes ∪ real_body) فـ`ناقص` مش بيطلع غير لو
+    # مسار أرشيف بيوصل لشاشة مش معروفة. اللي بيتغير فعلاً هو «مخزون» — فبيتطبع بالأسماء.
+    head = ("GEN=%d · مولّدة=%d (مباشرة=%d · أرشيف=%d · مخزون=%d) · يدوي=%d · مفاتيح=%d"
+            " · ناقص=%d · مسار_ميت=%d · مفاتيح_يتيمة=%d" % (
+                len(gen), len(needed), len(direct), len(archive), len(hidden), len(hand), len(keys),
+                n_missing, len(dead_route), len(orphans)))
+    if hidden:
+        head += " · مخزون مش بيتعرض: " + ", ".join(hidden)
     bad = []
     if dead_route:
         bad.append("مسار أرشيف لشاشة مش معروفة=%d (أول ١٠: %s)" % (
