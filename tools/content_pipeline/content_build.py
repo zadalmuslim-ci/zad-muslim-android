@@ -43,7 +43,9 @@ MARK = re.compile(r'ms\d{2,}|PageV\d+P\d+|\$BIO_MAN\$|#META#|######OpenITI#')
 
 def rows_manifest():
     with open(MAN, encoding='utf-8') as f:
-        return [r for r in csv.DictReader(f, delimiter='\t') if r.get('url')]
+        # السطور اللي بتبدأ بـ# تعليقات — لازم تتشال قبل DictReader، وإلا أول تعليق يبقى هو الهيدر
+        lines = [l for l in f if not l.startswith('#')]
+    return [r for r in csv.DictReader(lines, delimiter='\t') if r.get('url')]
 
 
 def letters(u):
@@ -118,6 +120,29 @@ def cmd_build(args):
     print('build done:', n)
 
 
+def rows_of(js_text):
+    """الصفوف المعروضة من ملف متن، من غير المفتاح والغلاف."""
+    m = re.match(r'^/\*(.*?)\*/\nwindow\.DB=.*?DB\.oi\["[^"]+"\]=', js_text, re.S)
+    if not m:
+        return None
+    try:
+        return json.JSONDecoder().raw_decode(js_text[m.end():])[0]
+    except Exception:
+        return None
+
+
+def selftest_leak():
+    """سالب: مفتاح ms1091 ونصّه نضيف لازم يعدّي. موجب: ms123 في المتن لازم يتلقط."""
+    clean = '/*عنوان*/\nwindow.DB=window.DB||{};DB.oi=DB.oi||{};DB.oi["ms1091"]=[["باب", "نص نظيف بلا علامات"]];'
+    dirty = '/*عنوان*/\nwindow.DB=window.DB||{};DB.oi=DB.oi||{};DB.oi["ms1091"]=[["باب", "نص فيه ms123 علامة"]];'
+    rc, rd = rows_of(clean), rows_of(dirty)
+    gc = len(MARK.findall(''.join(a + b for a, b in rc))) if rc else -1
+    gd = len(MARK.findall(''.join(a + b for a, b in rd))) if rd else -1
+    ok = gc == 0 and gd == 1
+    print('selftest_leak: ms1091 نضيف => %d (لازم 0) · ms123 في المتن => %d (لازم 1) => %s' % (gc, gd, 'PASS' if ok else 'FAIL'))
+    return ok
+
+
 def cmd_gate(args):
     books = {b['key']: b for b in json.load(open(BOOKS, encoding='utf-8'))['books']}
     man = {r['key']: r for r in rows_manifest()}
@@ -136,7 +161,7 @@ def cmd_gate(args):
                 obj = None
         rows = len(obj) if obj else 0
         empty_blocks = sum(1 for a, b in (obj or []) if not (a or '').strip() and not (b or '').strip())
-        leaks = len(MARK.findall(t))
+        leaks = len(MARK.findall(''.join(a + b for a, b in obj))) if obj else len(MARK.findall(t))
         sp = os.path.join(SRC, key.replace('/', '_') + '.txt')
         lp = None
         if os.path.exists(sp) and obj:
@@ -191,10 +216,12 @@ def cmd_integrate(args):
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest='cmd', required=True)
-    for name in ('fetch', 'build', 'gate', 'integrate'):
+    for name in ('fetch', 'build', 'gate', 'integrate', 'selftest'):
         p = sub.add_parser(name)
         p.add_argument('--workers', type=int, default=4)
     a = ap.parse_args()
+    if a.cmd == 'selftest':
+        return 0 if selftest_leak() else 1
     {'fetch': cmd_fetch, 'build': cmd_build, 'gate': cmd_gate, 'integrate': cmd_integrate}[a.cmd](a)
 
 

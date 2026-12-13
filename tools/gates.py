@@ -10353,6 +10353,17 @@ def build(base):
     _plant_workflows(base)
     _plant_spell_pins(base)
 
+# ================= G214: المجلدات · G213: العناوين المولّدة =================
+# القياس على قاعدة OiLib.volumes نفسها، والماركرات اللي بتوصل لشاشة القارئ.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "gate"))
+import gate_volumes as _gvol
+import gate_titles as _gtit
+GATES.append(("G214", _gvol.NAME, _gvol.run))
+CANARY["G214"] = _gvol.CANARY
+GATES.append(("G213", _gtit.NAME, _gtit.run))
+CANARY["G213"] = _gtit.CANARY
+
+
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):
