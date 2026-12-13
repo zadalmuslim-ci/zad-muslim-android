@@ -48,6 +48,11 @@ def check(root, gates_list=None, canary_map=None):
     n_uncov = 0
     if gates_list is not None and canary_map is not None:
         ids = [g[0] for g in gates_list]
+        # 2026-12-13: رقم مكرر = بوابة بتمسح بوابة. `dict((id,fn))` بياخد الأخير، فالأولى
+        # بتختفي من كل رن بلا أثر. (حصلت فعليًا: G192 لإثبات البناء مسحت G192 لسجل التصحيح.)
+        dups = sorted({g for g in ids if ids.count(g) > 1})
+        if dups:
+            problems.append("%d رقم بوابة مكرر (بوابة بتمسح بوابة): %s" % (len(dups), ",".join(dups)))
         uncov = [g for g in ids if g not in canary_map]
         stray = [k for k in canary_map if k not in ids]
         n_uncov = len(uncov)

@@ -9726,7 +9726,7 @@ def _att_canary_case(mode):
         shutil.rmtree(d, ignore_errors=True)
 
 
-def G192(root):
+def G206(root):
     can = os.path.join(root, "tools", "ATT_CANARY.txt")
     if os.path.isfile(can):
         mode = open(can, encoding="utf-8").read().strip()
@@ -9743,11 +9743,11 @@ def G192(root):
     return ok, why
 
 
-GATES.append(("G192", "إثبات البناء: حتمي · موقّع بمفتاح مستقل · مطابق للـAPK بايت ببايت", G192))
+GATES.append(("G206", "إثبات البناء: حتمي · موقّع بمفتاح مستقل · مطابق للـAPK بايت ببايت", G206))
 # تلات حالات تحت نفس البوابة: بايت في الـAPK · sha مقلوب · توقيع مشيل.
-CANARY["G192"] = [
+CANARY["G206"] = [
     ("__files__", [("tools/ATT_CANARY.txt", "flip_apk")]),
     ("__files__", [("tools/ATT_CANARY.txt", "flip_sha")]),
     ("__files__", [("tools/ATT_CANARY.txt", "no_sig")]),
 ]
-_REQUIRES_REAL_DATA["G192"] = "محتاج APK مبني + BUILD_ATTESTATION.json + مفتاح عام (الـCI)"
+_REQUIRES_REAL_DATA["G206"] = "محتاج APK مبني + BUILD_ATTESTATION.json + مفتاح عام (الـCI)"
