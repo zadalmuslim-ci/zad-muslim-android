@@ -13,6 +13,9 @@ on:
       - 'arabic_bench.py'
       - '.github/workflows/bench.yml'
 
+concurrency:
+  group: arabic-bench-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
+  cancel-in-progress: false
 jobs:
   bench:
     runs-on: ubuntu-latest

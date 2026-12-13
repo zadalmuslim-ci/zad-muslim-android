@@ -4,6 +4,10 @@ on:
   schedule:
     - cron: '0 6 * * *'
   workflow_dispatch:
+concurrency:
+  # تقرير واحد في اليوم: مجموعة ثابتة، والجديد بيلغي القديم لو حصل تداخل.
+  group: mutammim-daily
+  cancel-in-progress: true
 jobs:
   daily:
     runs-on: ubuntu-latest

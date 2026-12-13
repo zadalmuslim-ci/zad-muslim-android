@@ -16,6 +16,9 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: prayer-times-engine-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
+  cancel-in-progress: false
 jobs:
   engine:
     runs-on: ubuntu-latest

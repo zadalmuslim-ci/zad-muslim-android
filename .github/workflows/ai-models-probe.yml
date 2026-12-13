@@ -16,6 +16,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  # 2026-12-14 (أمر main): بلا concurrency = تصرف بالصدفة. القياس بيدّي مجموعة لكل رن.
+  group: ai-models-probe-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
+  cancel-in-progress: false
 jobs:
   bench:
     timeout-minutes: 45
