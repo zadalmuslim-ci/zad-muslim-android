@@ -52,13 +52,31 @@ def main(root="."):
     src = rd(flow)
 
     # ١. مصدر واحد: مفيش نص بسملة مكتوب في الكود، والقراءة من الأصل المثبّت
+    # 2026-12-13 (تدقيق AI): الاستثناء لازم يكون بس لملف **بيقتبس** نص مصدر (زي عنوان باب في
+    # فتح الباري)، مش لنص بيتعرض للمستخدم. كل استثناء لازم سبب مكتوب، وإلا البوابة تفشل —
+    # نفس قاعدة PATH_EXEMPT.tsv. ملف الاستثناء: tools/BASMALA_EXEMPT.tsv (<file>\t<reason>).
+    exempt, exempt_bad = {}, []
+    ex_p = os.path.join(root, "tools/BASMALA_EXEMPT.tsv")
+    if os.path.isfile(ex_p):
+        for line in open(ex_p, encoding="utf-8"):
+            if not line.strip() or line.startswith("#"):
+                continue
+            f_, _, why = line.partition("\t")
+            if not why.strip():
+                exempt_bad.append(f_.strip())
+            exempt[f_.strip()] = why.strip()
     literals = []
     for dp, _, fns in os.walk(os.path.join(root, "app/src/main/java")):
         for fn in fns:
             if fn.endswith(".kt"):
                 q = os.path.join(dp, fn)
+                rel = os.path.relpath(q, root)
+                if rel in exempt:
+                    continue
                 if _full_basmala(rd(q)):
-                    literals.append(os.path.relpath(q, root))
+                    literals.append(rel)
+    if exempt_bad:
+        FAIL.append("استثناء بسملة بلا سبب: %s" % ", ".join(exempt_bad[:4]))
     if literals:
         FAIL.append("نص بسملة مكتوب في الكود: %s" % ", ".join(literals[:4]))
 

@@ -25,7 +25,10 @@ def norm(s):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('root', nargs='?', default='.')
-    ap.add_argument('--sources', default='/tmp/srcs')
+    # 2026-12-13 (تدقيق AI · gate_no_outside_paths): الافتراضي كان /tmp/srcs — مسار بره الشجرة
+    # مش موجود في البناء، فالبوابة كانت بترجع «مفيش مصدر» ومرحلة المطابقة ما كانتش بتقيس حاجة.
+    # بقى إلزامي: runall.sh لازم يمرر مجلد المصادر الحقيقي، وإلا الخطوة تفشل بصوت عالي.
+    ap.add_argument('--sources', required=True)
     a = ap.parse_args()
     D = os.path.join(a.root, 'app/src/main/assets/vol/data/oi_lz')
     rows = list(csv.DictReader(open(os.path.join(a.root, 'tools/SOURCE_RATIOS.tsv'), encoding='utf-8'), delimiter='\t'))

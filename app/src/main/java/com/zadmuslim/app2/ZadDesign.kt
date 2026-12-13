@@ -224,6 +224,10 @@ object ZadIcons {
         "emergency" -> R.drawable.ic_plus_96
         "emergencyCorner" -> R.drawable.ic_info_96
         "about" -> R.drawable.ic_info_96
+        // 2026-12-13 (تدقيق AI · gate_icons): تلات شاشات كانت بترجع null من section() —
+        // «حديث اليوم» و«الراوي» (حديث) و«محاسبة النفس» (تزكية).
+        "dailyHadith", "narrator" -> R.drawable.hadith
+        "muhasaba" -> R.drawable.tazkiya
         "sunan" -> R.drawable.hadith
         "dalil" -> R.drawable.ic_book_96
         "library" -> R.drawable.ic_book_96

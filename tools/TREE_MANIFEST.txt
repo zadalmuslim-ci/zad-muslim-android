@@ -1269,7 +1269,7 @@ be9be5175d05e11fd7fdb7d9cf56bce7cdf4fd8643b2913202e95819f86b764b  ./app/src/main
 478ca69a108460277695c4eeaa2bd0802ce1b96038757bcdc647a48e10e1b24c  ./app/src/main/java/com/zadmuslim/app2/ZadBoost.kt
 d1c19af57da7dce112f8b95c9b1aecd50ea8b4c6582c71912a2a1ed1789fa1ac  ./app/src/main/java/com/zadmuslim/app2/ZadButton.kt
 b021823feaf98339c338f904d88cda0099e21b70a4109cf32dc3717bb4d564ee  ./app/src/main/java/com/zadmuslim/app2/ZadChrome.kt
-9d36088be0adfa2c95b13c0604d1861b1eaec4d1c08755a91c104bebf882ea72  ./app/src/main/java/com/zadmuslim/app2/ZadDesign.kt
+273c29fb0a837369f880b559810c927dd125083c4b6657f9d433c94868f9f764  ./app/src/main/java/com/zadmuslim/app2/ZadDesign.kt
 2c83c0478f70623a74c1880b0ea3676bca93f9965dff62a78e9c66284861fe7e  ./app/src/main/java/com/zadmuslim/app2/ZadHaptic.kt
 9f461b750dc1b5d8909acd676f57d849509eb4bedf244c9cb5e15f97cf65475c  ./app/src/main/java/com/zadmuslim/app2/ZadIconV2.kt
 9b3423521e9bdc0ce054a818f28cddef4895c136de5d4c693ab7767ae129ab63  ./app/src/main/java/com/zadmuslim/app2/ZadIdentity.kt
@@ -2284,7 +2284,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-9201e9c8d45924c841246829de97c273a43d37dc5eceba7c3ae79bf3017c39f8  ./docs/NUMBERS.md
+0d580e706a58c307407c24d28b0da9d64c5eecc1a40fc5ba8ec4635a5f6a2b1b  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 7bf8778537ddbae46595f7d9c6b855a0daed192fad571b859f0b189f433f6490  ./docs/SEARCH.md
@@ -2494,6 +2494,7 @@ a22f94288271940030c9da1aa1aec08d1a6f0df4287e9618f9f7d8ee9b4b947f  ./tools/build_
 db799ecada4d6cffdb4b1b6fddf901d740b5a4a9dab09f57b901602a84870cf8  ./tools/calendar_ref.json
 6d74dcff38d33e5a37c7d8b93fd67ef5060652698540cb874414e5850ddee364  ./tools/calendar_ref.py
 e4af03c70496a3a584e088a94394e955df15c4708bfab986647b6bce49250eb1  ./tools/calendar_ref/CalendarRef.kt
+3c71662cafadaab4a6533a75da416cc3432a78788b4bb9626ce5a15d196de6b8  ./tools/canary_gate_asset_pack_parity.py
 ea1782e90a82e39262d6dca74bf94bc1ef58dbc923e3df12905614f46422976b  ./tools/carousel/README.md
 297bd73e8ecd9065fd2f35bcf67faeb75e2553c9a9fd7ba7ceac0f290853eeb5  ./tools/carousel/__init__.py
 b05914a9ab21aa15bcff58afef0c7bdfbe8e4db0e0a99aebda8fc6e551706cdc  ./tools/carousel/build.py
@@ -2530,7 +2531,7 @@ d3a88bedc102c3b5913c1b223c8f639596a83e6cd8d75ce0bbf80f3137d99a08  ./tools/conten
 544e0e3e8d483f14d81d077166e91a79883b0d6196b8cc317ef4c60d7ef34b14  ./tools/content_pipeline/gate_empty_index.py
 f324e66a83471330be98e63637cc59b7ba9d4316d18803b631a6d8c8b67c23a3  ./tools/content_pipeline/gate_index_sync.py
 880defc682c83c137e4d2192bf7e8fca084732f5ddd63236107810a35458b8be  ./tools/content_pipeline/gate_no_markers.py
-7284b5ca5c1da59799a370b07b9f69a565f2f8b42fa205d3f187465affe22873  ./tools/content_pipeline/gate_source_anchors.py
+2cbc3bed2eb016149e7324564a58b37d74b67dcebc730b9b02de5543c047840f  ./tools/content_pipeline/gate_source_anchors.py
 59b011464c7a38476b5110595144887e9018082b5a1e6b96efe6a60b385edc20  ./tools/content_pipeline/gen_derived_titles.py
 3be08a138cdc164f1adbdf12ba9259ea98ece3c4f81ff0bb2969f1a56b609db0  ./tools/content_pipeline/gen_index.py
 007b37af7a4c87f43a5864a97025325aaecad2cb6d22258547548a12bd53be95  ./tools/content_pipeline/manifest.tsv
@@ -2644,7 +2645,7 @@ eb6129beefd8d74201fabe07795ad5fca555abd3d2533337552a4d96d9bf1c0d  ./tools/gate_a
 3d37add741f84bb78dc31d88bc31107db6817af90b18a7fa77c7f105d05acb09  ./tools/gate_asset_pack_parity.py
 743aa96c8ed0eac9a0362fb4979f16134285d215d689d7cbb8f33bb1d0d0b95f  ./tools/gate_asset_pins.py
 12d4d1e9d93c02da8c3002a66972b7eb2918817a33a192872abe7782d12cbc92  ./tools/gate_assets_tracked.py
-c567775eba37ce840ae2d2388145347b462b9964da1cffb321f48166fd56d5c0  ./tools/gate_basmala.py
+c6033731edeb84ddec2304f49f8c31a0670100e4a19ad07f990075cee62ca0ac  ./tools/gate_basmala.py
 7a9d8d9cfbc6c2af99746a8d6c3043dd210410b2c528709e0240173918e8a957  ./tools/gate_benchmark_module.py
 008b71ffe8fb893520b6a3299e2afca6f88c4aa967f3b91ab29f2eb0a96f1977  ./tools/gate_book_has_file.py
 13847dab020c02ac4eaf4bcf1b2993da406239535cea7141c4a1b033b854da70  ./tools/gate_calc_rule.py
