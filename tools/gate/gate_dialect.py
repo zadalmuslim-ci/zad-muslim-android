@@ -54,12 +54,15 @@ def main(argv):
         if got is None:
             # 2026-12-13 (قاعدة main): بوابة ما قاستش حاجة في رن التسليم = مجهول، والمجهول مرفوض.
             # في رن عادي تفضل SKIP صريح (مش PASS)، وفي رن التسليم بتحمر.
-            import os as _os
+            # 2026-12-13 (تصحيح main): تلات حالات مش اتنين.
+            #   مفيش موديل في المسار ⇒ N/A · موديل وإعدادات ناقصة ⇒ FAIL في التسليم وSKIP في العادي.
+            import sys as _sys, os as _os
+            _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+            import delivery_mode as _dm
             _why = 'مفيش إعدادات مزوّد (DIALECT_ENDPOINT/DIALECT_KEY_FILE/DIALECT_MODEL)'
-            if _os.path.exists(_os.path.join('.ship', 'release')):
-                print('FAIL — حاجز اللهجة: %s (وضع التسليم: مجهول مرفوض)' % _why)
-                return 1
-            print('SKIP — %s' % _why)
+            if not _dm.model_touches_ui_text('.'):
+                return _dm.na_or_fail('صفر سكربت بينادي مزوّد على نص واجهة — ' + _why, '.', 'حاجز اللهجة')
+            return _dm.skip_or_fail(_why, '.', 'حاجز اللهجة')
             return 2
         if got != t:
             fails += 1

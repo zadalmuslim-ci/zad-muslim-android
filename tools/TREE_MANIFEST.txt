@@ -2243,7 +2243,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-32854c325ba4487935c0666935bfe6f5e64a51e47f2a1ed179d4cd742a1f2950  ./docs/NUMBERS.md
+755a174c947e800013e13977ac4aa1069940ade4e999936fe7a593db9b22c414  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 7bf8778537ddbae46595f7d9c6b855a0daed192fad571b859f0b189f433f6490  ./docs/SEARCH.md
@@ -2340,6 +2340,7 @@ b7488c309393e803f69c48a1d85be4a41abd7178ce28c8c0992f31d7acf7589c  ./tools/PACK_A
 36e12dcc9349ac05522d87018f4833dd2df1071423156e5844d2eb53b55d3950  ./tools/PACK_SHA256.txt
 fb1120fedceb9a06d6a39f58e7c992c2165123770b10d46d4466551224ad5a4b  ./tools/PATH_EXEMPT.tsv
 8d3de1ccb64657f39a0af4048244a5a300c0add64e21ceab048e8f89119c53b5  ./tools/PIN_FIX.tsv
+7dc4b632aba61d2e3c39e6d3c77c9edb90a5b108abaefc739aef951bc41a91ff  ./tools/PROMPT_DIALECT_GUARD.md
 88b147d78128deeb72c5066f82b559bca4fb5452b21b96144824e89f1ece18bf  ./tools/PROPERTIES.tsv
 6e15b865c14d06610ff94b453fb8f06e5a156ba1f32772424908b857a56af6e2  ./tools/QUEUE.tsv
 7d4109616ee8ec79c099f6f55a209af43429236e04f2691d459e9d2361aee336  ./tools/RANKING.md
@@ -2481,6 +2482,7 @@ b29ceb371e05fe6adc4ecc82c8810422ceb33947fa885203f6b4f4d98833d2cc  ./tools/defect
 ac90a2f307a2bb9e4bc5e19e932cdbcfa46f26b3429b395b2a531f307545dbcf  ./tools/defects/library-audit.tsv
 982ff24a0c4ad1106ea677a7f7e675a734b4785d5ae2d1ee180c1f55c4cf9ac2  ./tools/design_v2_gate.py
 07c8d606e42c8b2de5c4275bee04f3431cf3134a9bacf24da65a479653f828cd  ./tools/detect_footnotes.py
+fd4a1eb52310e80bec164fdcf59071d64e4edce97b0699cd918cb466ebb90f12  ./tools/dialect_negative_set.tsv
 0438eaf0b8799d62572ba66070b95879cc05f5eb6e65bfba420855aa315671b8  ./tools/diffdir.py
 ddcd556a287edb32f6f413ceafa074631da57c2f3bc42b53e173201b8b333bc9  ./tools/digits_baseline.txt
 188e947712ad1c4a2a63f25e35b25fa0a350c332be79b46b17df943195b575d3  ./tools/digits_states.tsv
@@ -2517,9 +2519,11 @@ c1e7087f07ad982fdcfd47094f128a1a31e2d752d68146bbd9c3dcf9fb796117  ./tools/fuzz_b
 588d2445bb4c7c51969d303703ec0343ff58776b53d253ab75b7984ea1673e58  ./tools/gate/apk_cert.py
 8366c5139739400e5f528ef29575c61aa03448c301cf7672db2b8568d7ad34c0  ./tools/gate/canonical_packs.tsv
 f595279c45f46f2a9b99a781a145f22a40fef3c84d0e080cc3c1be3a12035ff3  ./tools/gate/contentpack_canary.sh
+8a5a02e0cea74d3e13bb8013a5cae10a0239f3081f144a3cc91b14e055bf8faf  ./tools/gate/delivery_mode.py
 28ec76242c6a796076e6587718a1b2d58415a54d6c422aeecf4e19e08d5fdb42  ./tools/gate/dp_sp_baseline.txt
 e85bb995bdc8b936e033572fc5944a979fae66479d1f4d1a04382f350aedd719  ./tools/gate/gate_body_missing.py
 4f6ebea35ffedeb8c3127c588a70249d7908a7017c88b458f22158202f34a73a  ./tools/gate/gate_core.py
+082c510d3acc8f273c58604e41d732da82ae0dae4dd68c5d26f40a7b12b80378  ./tools/gate/gate_dialect.py
 a54879e7e0228266bcbad01ca8765b0bfe30ca3acbd120e793aba6837906b76f  ./tools/gate/gate_dp_sp.py
 48704d7af16bfe5a8e890551c37e5e1f96b1f443e49b6ada8c5e3720b01e62cd  ./tools/gate/gate_font_cov.py
 2a6a51080e6ad7a9d349e9bd3900c38f2060af8347a5ccc080a37a8c1e8162ac  ./tools/gate/gate_loadability.py
