@@ -308,3 +308,4 @@ everyContentFileIsReachable	com.zadmuslim.app2.ContentCheckTest	DATA	content-gat
 shaSpotCheckOnEverySourceKind	com.zadmuslim.app2.ContentCheckTest	DATA	content-gates-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
 
 signatureRefusalIsNeverRelabelledNotMeasured	com.zadmuslim.app2.SignatureNotMeasuredTest	CODE	model-task (me)	CODE	f0b02bd	Security.kt signersPresent(): certOf بترجّع null للغياب والرفض معًا، وverify كان بيحوّل الرفض لـ«مش متقاس» ويعدّي — رن القياس لسه شغال
+navTargetMissingFromDefsLeavesADeadButton	com.zadmuslim.app2.MainActivity	CODE	model-task (me)	CODE	d958db7f	MainActivity.kt:464 — `open = defs.firstOrNull { it.id == nt }`؛ لو الهدف مش في defs يبقى open=null والمستخدم يفضل على الرئيسية: زرار بيضغط ومفيش حاجة بتحصل (G202). الخمسة اللي عندهم مسار تنقّل من قايمة صاحب المحتوى — مستني الأسماء عشان أتأكد منهم واحد واحد
