@@ -67,6 +67,12 @@ jobs:
           set -euo pipefail
           if [ ! -e /dev/kvm ]; then echo "::error::NO_KVM — الرَنَر ماعندهوش /dev/kvm، والمحاكي مش هيقوم"; exit 1; fi
           echo "KVM_OK $(ls -l /dev/kvm)"
+          # 2026-12-13 (مقاس على run 49063732226): /dev/kvm موجود لكن ملكه root:kvm بصلاحية 660 والمستخدم
+          # مش في مجموعة kvm، فالـaction وقع على `-accel off` (ظاهر في اللوج) ⇒ إقلاع بمحاكاة كاملة
+          # ⇒ `Timeout waiting for emulator to boot` بعد ١٠ دقايق. الوجود لوحده مش كفاية — الصلاحية هي الحكم.
+          sudo chmod 666 /dev/kvm || true
+          ls -l /dev/kvm
+          "$ANDROID_HOME/emulator/emulator" -accel-check || true
 
       - name: المحتوى (الباك) — ShippedPackOpenTest محتاجه
         env:
