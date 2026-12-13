@@ -1,5 +1,5 @@
 # مفاتيح فهرس البحث اللي المكتبة تقدر تفتحها — يولّده tools/zsi_openable.py
-# keys=675
+# keys=678
 # key	book	volume	file
 admuf1	admuf	1	data/oi_lz/admuf01.lzma
 ansab1	ansab	1	data/oi_lz/ansab01.lzma
@@ -70,6 +70,7 @@ daud2	daud	2	data/oi_lz/daud02.lzma
 daud3	daud	3	data/oi_lz/daud03.lzma
 daud4	daud	4	data/oi_lz/daud04.lzma
 dimashq1	dimashq	1	data/oi_lz/dimashq01.lzma
+dimashq2	dimashq	2	data/oi_lz/dimashq02.lzma
 fathmajid1	fathmajid	1	data/oi_lz/fathmajid01.lzma
 fathmajid2	fathmajid	2	data/oi_lz/fathmajid02.lzma
 fb1661	fb166	1	data/oi_lz/fb16601.lzma
@@ -218,6 +219,7 @@ majmuc33	majmuc	33	data/oi_lz/majmuc33.lzma
 majmuc34	majmuc	34	data/oi_lz/majmuc34.lzma
 majmuc35	majmuc	35	data/oi_lz/majmuc35.lzma
 masabih1	masabih	1	data/oi_lz/masabih01.lzma
+miraat1	miraat	1	data/oi_lz/miraat01.lzma
 misbah1	misbah	1	data/oi_lz/misbah01.lzma
 misbah2	misbah	2	data/oi_lz/misbah02.lzma
 mishk1	mishk	1	data/oi_lz/mishk01.lzma
@@ -292,6 +294,7 @@ ojc23	ojc	23	data/oi_lz/ojc23.lzma
 ojd1	ojd	1	data/oi_lz/ojd01.lzma
 oje1	oje	1	data/oi_lz/oje01.lzma
 ojf1	ojf	1	data/oi_lz/ojf01.lzma
+ojg	ojg	1	data/oi_lz/ojg01.lzma
 ojh1	ojh	1	data/oi_lz/ojh01.lzma
 oji1	oji	1	data/oi_lz/oji01.lzma
 ojj1	ojj	1	data/oi_lz/ojj01.lzma
@@ -365,6 +368,7 @@ olo7	olo	7	data/oi_lz/olo07.lzma
 olo8	olo	8	data/oi_lz/olo08.lzma
 olo9	olo	9	data/oi_lz/olo09.lzma
 olp1	olp	1	data/oi_lz/olp01.lzma
+olq	olq	1	data/oi_lz/olq01.lzma
 olr	olr	1	data/oi_lz/olr01.lzma
 ols1	ols	1	data/oi_lz/ols01.lzma
 olt1	olt	1	data/oi_lz/olt01.lzma
@@ -614,7 +618,3 @@ x0981	x098	1	data/oi_lz/x09801.lzma
 x0991	x099	1	data/oi_lz/x09901.lzma
 x1001	x100	1	data/oi_lz/x10001.lzma
 x1011	x101	1	data/oi_lz/x10101.lzma
-x1021	x102	1	data/oi_lz/x10201.lzma
-x1031	x103	1	data/oi_lz/x10301.lzma
-x1041	x104	1	data/oi_lz/x10401.lzma
-x1081	x108	1	data/oi_lz/x10801.lzma

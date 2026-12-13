@@ -1,0 +1,4 @@
+# كتب مصدرها في OpenITI مجلد واحد، واتقسمت أجزاء عندنا عشان سقف مدخل الحزمة (8MB).
+# القياس هنا مجموع الأجزاء لأن CLENGTH في OI_CLENGTH.tsv طول الكتاب كله، مش الجزء الأول.
+# key	reason	measured_on
+dimashq	مجلد واحد 42,510,825 حرف في مصدر OpenITI؛ dimashq01 كان 10,328,722 بايت > MAX_ENTRY=8MB (zpk_write.py:55) ⇒ اتقسم dimashq01+dimashq02 واتعاد توليد dimashq_idx.lzma	SUM_OF_PARTS

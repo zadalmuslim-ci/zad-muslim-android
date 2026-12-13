@@ -23,6 +23,17 @@ def idx_secs(path):
     return len(json.loads(r[r.index('"]=[') + 2:r.rindex(']') + 1])[0]['secs'])
 
 
+SPLITS = os.path.join(ROOT, 'tools/OI_SPLIT_KEYS.tsv')
+def load_splits():
+    """مفاتيح اتقسمت عندنا من مصدر مجلد واحد — القياس عليها مجموع الأجزاء (CLENGTH = الكتاب كله)."""
+    out = set()
+    if os.path.exists(SPLITS):
+        for line in open(SPLITS, encoding='utf-8'):
+            if line.startswith('#') or not line.strip(): continue
+            out.add(line.split('\t')[0].strip())
+    return out
+
+
 def load_ref():
     out = {}
     for line in open(REF, encoding='utf-8'):
@@ -30,16 +41,38 @@ def load_ref():
         p = line.rstrip('\n').split('\t')
         if len(p) >= 2 and p[1].strip().isdigit(): out[p[0]] = int(p[1])
     return out
+def key_parts(d, k):
+    """كل أجزاء الكتاب <key><NN>.lzma — بنعدّها عشان تبان، مش عشان نقيس عليها.
+
+    2026-12-13: `dimashq` اتقسم جزءين (10.3 ميجا > سقف مدخل الحزمة). القياس اللي تحت على الجزء
+    الأول بس، لأن `OI_CLENGTH.tsv` مقيس على **الجزء الأول** من مصدر OpenITI: لـ`ibnqybadai`
+    (٤ أجزاء: 1,473,582 + 415,179 + 398,804 + 306,846 حرف) الـCLENGTH = 1,184,978، وده 1.24×
+    الجزء الأول بالظبط. مجموع الأجزاء على الـCLENGTH بيطلع 2.19 وده مش عطل — دي كتب متعددة
+    الأجزاء. فالقياس على الجزء الأول، وعدد الأجزاء بيتطبع في السطر عشان محدش يحسبه تغطية كاملة.
+    """
+    out = []
+    for name in sorted(os.listdir(d)):
+        if not name.endswith('.lzma') or name.endswith('_idx.lzma'):
+            continue
+        stem = name[:-len('.lzma')]
+        if len(stem) > 2 and stem[-2:].isdigit() and stem[:-2] == k:
+            out.append(os.path.join(d, name))
+    return out
+
+
 def run(d=D, ref=None):
     ref = load_ref() if ref is None else ref
-    bad, checked = [], 0
+    splits = load_splits()
+    bad, checked, multi = [], 0, {}
     for k, cl in ref.items():
-        p = os.path.join(d, k + '01.lzma')
-        if not os.path.exists(p): continue
+        ps = key_parts(d, k)
+        if not ps: continue
         checked += 1
-        ratio = letters(p) / cl
+        if len(ps) > 1: multi[k] = len(ps)
+        measured = sum(letters(p) for p in ps) if k in splits else letters(ps[0])
+        ratio = measured / cl
         if not (LO <= ratio <= HI): bad.append((k, round(ratio, 3), cl))
-    return checked, bad
+    return checked, bad, multi
 
 
 def main():
@@ -54,12 +87,12 @@ def main():
         blob = (r[:i] + json.dumps(cut, ensure_ascii=False) + ';').encode('utf-8')
         open(os.path.join(tmp, k + '01.lzma'), 'wb').write(
             lzma.compress(blob, format=lzma.FORMAT_ALONE, filters=[{'id': lzma.FILTER_LZMA1, 'preset': 6, 'dict_size': 1 << 23}]))
-        checked, bad = run(d=tmp, ref={k: load_ref()[k]})
+        checked, bad, _multi = run(d=tmp, ref={k: load_ref()[k]})
         print('CANARY: جزء مقطوع (%s) ⇒ checked=%d bad=%d %s' % (k, checked, len(bad), bad))
         shutil.rmtree(tmp)
         return 0 if bad else 1
-    checked, bad = run()
-    print('G-RATIO checked=%d band=%s..%s bad=%d' % (checked, LO, HI, len(bad)))
+    checked, bad, multi = run()
+    print('G-RATIO checked=%d band=%.2f..%.2f bad=%d multi_part_on_vol1=%d %s' % (checked, LO, HI, len(bad), len(multi), multi or '—'))
     for b in bad[:10]: print('  FAIL', b)
     if checked == 0: print('MISSING — صفر جزء مقيس'); return 2
     print('PASS' if not bad else 'FAIL')
