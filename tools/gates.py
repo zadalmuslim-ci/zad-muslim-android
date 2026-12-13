@@ -1574,6 +1574,7 @@ _REQUIRES_REAL_DATA = {
     "G84": "الفحص الإملائي: محتاج كوربس + tools/spell_pins.json — الشجرة المصنوعة مالهاش",
     "G81": "كومبايل التستات: محتاج gradle + Android SDK — الشجرة المصنوعة مالهاش",
     "G107": "أثر العناوين (tools/TITLES_PROVENANCE.tsv) — الشجرة المصنوعة مالهاش",
+    "G183": "سجل الشحنة corpus/archive/oi_lz_full/MANIFEST.tsv — الشجرة المصنوعة مالهاش",
     # 2026-12-12 (قرار الأب: «غير مقيس في بوابة = لا شيء»): الحداشر دول كانوا بيطبعوا
     # N/A وبيتحسبوا «غير مقيس» فالسيلفتست يفشل عليهم للأبد. كل واحد سبب N/A متقاس
     # من مخرجه على الشجرة المصنوعة، مكتوب هنا كمرجع — مش إعفاء عام.
@@ -7036,6 +7037,14 @@ CANARY["G134"] = ("__files__", [
 ])
 CANARY["G137"] = ("__edit__", [("tools/IDX_PARTS_BASELINE.tsv",
                                "count\tout_of_range\t586", "count\tout_of_range\t100")])
+
+# ===== G183: أصل الكوربس المشحون بره assets (2026-12-13) — ملف مستقل tools/gate/gate_corpus_origin.py =====
+# ١٩٢ ملف من ٦٤٣ (٤٢٫٢٪ من نص الكوربس) ملهاش نسخة مطابقة في main، و٢٧ كتاب ملهمش أي نص خالص،
+# و٣٢ كتاب بنص مختلف — لأن assets/vol/data/oi_lz هو المكان الوحيد اللي فيه النص المشحون.
+# البوابة دي بتطلب أصل بايت-ببايت لكل صف في corpus/archive/oi_lz_full/MANIFEST.tsv.
+import gate_corpus_origin as _g183
+GATES.append(("G183", _g183.NAME, _g183.gate_corpus_origin))
+CANARY["G183"] = _g183.CANARY["G183"]
 
 if __name__ == "__main__":
     _args = sys.argv[1:]
