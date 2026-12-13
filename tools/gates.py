@@ -9656,3 +9656,98 @@ CANARY["G205"] = ("__files__", [
      "package com.zadmuslim.app2\n// يرسم mushaf/frame_d09_1332x2808.webp\n"),
 ])
 _REQUIRES_REAL_DATA["G204"] = "محتاج .github/workflows/gates.yml الحقيقي"
+
+
+# ============ G192: BUILD_ATTESTATION — إثبات بناء حتمي موقّع (main، 2026-12-13) ============
+# جوّه الـAPK مستحيل (بيبقى جزء من بصمته ويكسر توقيع v3)، فبيتولّد جنبه بعد التوقيع ويتوقّع
+# بمفتاح مستقل (RSA PKCS#1 v1.5 — حتمي؛ ممنوع RSA-PSS لأنه عشوائي).
+# البوابة fail-closed: إثبات غايب = FAIL، والاستثناء بسطر مسبَّب في tools/ATTEST_EXEMPT.tsv.
+import make_attestation as _att_mk
+import verify_attestation as _att_vf
+
+
+def _att_paths(root):
+    apk = os.environ.get("ZAD_APK") or ""
+    att = os.environ.get("ZAD_ATTESTATION") or ""
+    pub = os.environ.get("ZAD_ATT_PUBKEY") or ""
+    if not apk:
+        d = os.path.join(root, "build", "outputs", "apk", "release")
+        if os.path.isdir(d):
+            apks = sorted(f for f in os.listdir(d) if f.endswith(".apk"))
+            if apks:
+                apk = os.path.join(d, apks[0])
+                att = att or os.path.join(d, "BUILD_ATTESTATION.json")
+    return apk, att, pub
+
+
+def _att_exempt(root):
+    p = os.path.join(root, "tools", "ATTEST_EXEMPT.tsv")
+    out = {}
+    if os.path.isfile(p):
+        for line in open(p, encoding="utf-8"):
+            if not line.strip() or line.startswith("#"):
+                continue
+            f_, _, why = line.partition("\t")
+            out[f_.strip()] = why.strip()
+    return out
+
+
+def _att_canary_case(mode):
+    """حالة كاناري معزولة: مفتاح RSA + APK مزيف + إثبات، وبعدها عطل واحد مزروع."""
+    import tempfile, shutil, subprocess as _sp
+    d = tempfile.mkdtemp()
+    try:
+        key = os.path.join(d, "k.pem"); pub = os.path.join(d, "k.pub")
+        _sp.run(["openssl", "genrsa", "-out", key, "2048"], capture_output=True)
+        _sp.run(["openssl", "rsa", "-in", key, "-pubout", "-out", pub], capture_output=True)
+        apk = os.path.join(d, "a.apk")
+        with open(apk, "wb") as f:
+            f.write(b"\x00" * 4096)
+        att = os.path.join(d, "A.json")
+        rc = _att_mk.main(["--apk", apk, "--out", att, "--key", key, "--root", d, "--cert", "aa" * 32])
+        if rc != 0:
+            return False, "الكاناري مش قادر يولّد الإثبات (بيئة ناقصة)"
+        if mode == "flip_apk":
+            with open(apk, "r+b") as f:
+                f.seek(100); f.write(b"X")
+        elif mode == "flip_sha":
+            import json as _j
+            o = _j.load(open(att, encoding="utf-8"))
+            o["artifact"]["sha256"] = "0" * 64
+            _j.dump(o, open(att, "w", encoding="utf-8"), ensure_ascii=False)
+        elif mode == "no_sig":
+            import json as _j
+            o = _j.load(open(att, encoding="utf-8"))
+            o.pop("signature", None)
+            _j.dump(o, open(att, "w", encoding="utf-8"), ensure_ascii=False)
+        ok, why = _att_vf.verify(apk, att, pub, "aa" * 32, d)
+        return ok, why
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
+def G192(root):
+    can = os.path.join(root, "tools", "ATT_CANARY.txt")
+    if os.path.isfile(can):
+        mode = open(can, encoding="utf-8").read().strip()
+        return _att_canary_case(mode)
+    apk, att, pub = _att_paths(root)
+    if not apk or not att:
+        ex = _att_exempt(root)
+        if ex and any(not v.strip() for v in ex.values()):
+            return False, "استثناء إثبات بلا سبب مكتوب: " + ", ".join(k for k, v in ex.items() if not v.strip())
+        if ex:
+            return None, "مستثنى بسبب مكتوب (%s) — الإثبات مش مقيس" % next(iter(ex))
+        return None, "محتاج APK مبني وإثباته جنبه (ZAD_APK/ZAD_ATTESTATION) — الإثبات مش مقيس"
+    ok, why = _att_vf.verify(apk, att, pub or None, os.environ.get("ZAD_APK_CERT") or None, root)
+    return ok, why
+
+
+GATES.append(("G192", "إثبات البناء: حتمي · موقّع بمفتاح مستقل · مطابق للـAPK بايت ببايت", G192))
+# تلات حالات تحت نفس البوابة: بايت في الـAPK · sha مقلوب · توقيع مشيل.
+CANARY["G192"] = [
+    ("__files__", [("tools/ATT_CANARY.txt", "flip_apk")]),
+    ("__files__", [("tools/ATT_CANARY.txt", "flip_sha")]),
+    ("__files__", [("tools/ATT_CANARY.txt", "no_sig")]),
+]
+_REQUIRES_REAL_DATA["G192"] = "محتاج APK مبني + BUILD_ATTESTATION.json + مفتاح عام (الـCI)"
