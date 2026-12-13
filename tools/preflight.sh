@@ -128,6 +128,43 @@ if [ "$RUN_PREFLIGHT_PY" = "1" ]; then
   python3 tools/preflight.py --root . >/tmp/preflight_code.log 2>&1 || block "PREFLIGHT-P1..P7" "$(grep -m3 'BLOCK' /tmp/preflight_code.log | tr '\n' ' ')"
 fi
 
+# ---------- 4b) الشجرة نفسها بتترجم؟ ----------
+# 2026-12-13 (مقاس): باتش دخل `tools/gates.py` سليم `git apply --check` = CLEAN، وبعد التطبيق
+# بقى `SyntaxError: unterminated string literal` عند سطر 6791. `--check` بيختبر السياق مش الصحة.
+# ملف واحد مكسور = الـCI بيفشل قبل أي بوابة. الفحص ده ثانية واحدة.
+echo "PREFLIGHT: [verify] كل .py يترجم وكل .sh صالح"
+PY_BAD=$(python3 - <<'PY2'
+import py_compile, glob, os, tempfile
+bad = []
+out = tempfile.mkdtemp()
+files = [f for f in glob.glob('**/*.py', recursive=True) if '/build/' not in f and not f.startswith('.git/')]
+for i, f in enumerate(files):
+    try:
+        py_compile.compile(f, doraise=True, cfile=os.path.join(out, 'x%d.pyc' % i))
+    except Exception:
+        bad.append(f)
+print('%d %s' % (len(files), ' '.join(bad)))
+PY2
+)
+PY_N=$(echo "$PY_BAD" | cut -d' ' -f1)
+PY_LIST=$(echo "$PY_BAD" | cut -d' ' -f2-)
+if [ "$PY_N" -eq 0 ]; then
+  block "PY-COMPILE" "صفر ملف .py اتفحص — الفحص أعمى"
+elif [ -n "${PY_LIST// /}" ]; then
+  block "PY-COMPILE" "$PY_N ملف .py · مش بيترجم: $PY_LIST"
+else
+  echo "PREFLIGHT: $PY_N ملف .py كلهم بيترجموا"
+fi
+SH_N=0; SH_BAD=""
+while IFS= read -r f; do
+  case "$f" in *.sh) SH_N=$((SH_N+1)); bash -n "$f" 2>/dev/null || SH_BAD="$SH_BAD $f" ;; esac
+done < <(git ls-files '*.sh')
+if [ -n "${SH_BAD// /}" ]; then
+  block "SH-SYNTAX" "$SH_N ملف .sh · مش صالح: $SH_BAD"
+else
+  echo "PREFLIGHT: $SH_N ملف .sh كلهم صالحين (bash -n)"
+fi
+
 # ---------- 5) الحكم + اللي لازم يتعمله git add ----------
 if [ "$BLOCKS" -ne 0 ]; then
   echo "PREFLIGHT: BLOCK — $BLOCKS فحص أحمر. الدفع مرفوض. الأسماء فوق."
