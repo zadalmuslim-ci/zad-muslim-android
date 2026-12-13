@@ -170,3 +170,4 @@ G366	pre-2026-12-13	بوابة تطابق الترميز في الكتل — ر�
 
 G329	agent-01M9PDZC69JBD7CKQXXR04Z6CZ	نص القرآن المشحون = مصدر مجمع الملك فهد بالبايت (6236 آية · 114 سورة · U+00A0 = 199) — tools/gate_quran_source.py · الرقم في بلوك 320-339 فالمالك هو صاحب البلوك	2026-12-14
 G392	agent-01M9Q28Q06JDKDK65951H0ZMVX	بصمات القرآن مولّدة ومتزامنة: QURAN_PINS.tsv = الشجرة — tools/gen_quran_pins.py --check	2026-12-14	
+G393	agent-01M9Q28Q06JDKDK65951H0ZMVX	أداة في وضع الفحص ما بتكتبش في الشجرة (صفر تغيير تحت assets/core) — tools/gate_tools_write_guard.py	2026-12-14	

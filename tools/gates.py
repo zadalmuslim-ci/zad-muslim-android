@@ -11357,3 +11357,19 @@ def G392(root):
 
 
 GATES.append(("G392", "بصمات القرآن مولّدة ومتزامنة مع الشجرة — tools/gen_quran_pins.py --check", G392))
+
+# ===== G393: أداة في وضع الفحص ما بتكتبش في الشجرة (2026-12-14) =====
+def G393(root):
+    """`tools/fix_quran_nbsp.py` كتبت في وضع الكتابة بالاتجاه الغلط ورجّعت ١٩٩ موضع U+00A0 في
+    `quran.js`. البوابة بتشغّل كل أداة معلنة في `tools/CHECK_MODE.tsv` في وضع الفحص وتقيس
+    الشجرة قبل وبعد: أي تغيير تحت `app/src/main/assets` أو `core/src` ⇒ FAIL بالاسم.
+    شجرة موسخة قبل القياس ⇒ «مش مقيس».
+    """
+    import gate_tools_write_guard as _gwg
+    c, m = _gwg.check(root)
+    if c == 2:
+        return None, m
+    return (c == 0), m
+
+
+GATES.append(("G393", "أداة في وضع الفحص ما بتكتبش في الشجرة — tools/gate_tools_write_guard.py", G393))

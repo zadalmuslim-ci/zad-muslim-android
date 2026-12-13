@@ -1,0 +1,16 @@
+tool	args	note
+tools/fix_qis_allah.py	--check	وضع الفحص لازم يكون صفر تغيير على الشجرة
+tools/fix_quran_nbsp.py	--tree . --check	وضع الفحص لازم يكون صفر تغيير على الشجرة
+tools/gen_content_backlog.py	--check	وضع الفحص لازم يكون صفر تغيير على الشجرة
+tools/gen_daily_hadith.py	--check	وضع الفحص لازم يكون صفر تغيير على الشجرة
+tools/gen_feature_registry.py	--check	وضع الفحص لازم يكون صفر تغيير على الشجرة
+tools/gen_hidden.py	--check	وضع الفحص لازم يكون صفر تغيير على الشجرة
+tools/gen_packs_manifest.py	--check	وضع الفحص لازم يكون صفر تغيير على الشجرة
+tools/gen_permissions.py	--check	وضع الفحص لازم يكون صفر تغيير على الشجرة
+tools/gen_quran_pins.py	--tree . --check	وضع الفحص لازم يكون صفر تغيير على الشجرة
+tools/gen_tree_manifest.py	--tree . --check	وضع الفحص لازم يكون صفر تغيير على الشجرة
+tools/pin_pack.py	--check	وضع الفحص لازم يكون صفر تغيير على الشجرة
+tools/pin_pack_check.py	--check	وضع الفحص لازم يكون صفر تغيير على الشجرة
+tools/pin_sync.py	--check	وضع الفحص لازم يكون صفر تغيير على الشجرة
+tools/sync_hidden_reasons.py	--tree . --check	وضع الفحص لازم يكون صفر تغيير على الشجرة
+tools/sync_pins.py	--check	وضع الفحص لازم يكون صفر تغيير على الشجرة
