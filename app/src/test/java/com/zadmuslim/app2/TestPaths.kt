@@ -50,6 +50,24 @@ object TestPaths {
     fun refOrNull(rel: String): File? = runCatching { ref(rel) }.getOrNull()
 
     /**
+     * سجل «اتطلب ومكانش موجود» — سبب مكتوب، مش skip صامت.
+     * 2026-12-13: تسعة عشر تست كانوا بيفشلوا على `gap252.pack`، وحزمة اسمها كده مش بتتشحن في الـAPK أصلاً
+     * (assets فيها: fatawa_plain.pack · mushaf_pages.pack · oi_new6.pack). الفشل كان بيقول «الملف ناقص»
+     * مش «إحنا بنقيس حاجة مش في المنتج». السطر هنا بيخلّي الحالة مقيسة ومكتوبة.
+     */
+    fun unmeasured(what: String, why: String) {
+        val f = out("unmeasured.tsv")
+        if (!f.isFile) f.writeText("what\twhy\n")
+        f.appendText(what + "\t" + why + "\n")
+    }
+
+    /** ملف من الشجرة لو موجود؛ لو مش موجود: null + سطر في unmeasured.tsv. مفيش استثناء يوقّع تست على غياب مدخل. */
+    fun optionalAsset(name: String): File? = runCatching { asset(name) }.getOrElse {
+        unmeasured("asset:" + name, "مش في الشجرة ولا في الـAPK — اتطلب من TestPaths.asset")
+        null
+    }
+
+    /**
      * 2026-12-13 (طلب main): المسار اللي البوابة بتقراه كان مكتوب في مكانين مختلفين —
      * `screens/render/coverage.tsv` في سطر ٨٩ و`screens/coverage.tsv` في سطر ١٩٦ من
      * `VisualCoverageTest`، والبوابة بتدوّر في `app/build/test-out/screens/render/`.

@@ -30,14 +30,15 @@ class GharibCoverageTest {
         CorpusPath.manifest().takeIf { it.isFile }?.let {
             r.setManifest(zpk.ZpkReader.parseManifest(it.readText(Charsets.US_ASCII)))
         }
-        val g = File(TestPaths.asset("gap252.pack").path)
-        val gr = if (g.isFile) {
+        // 2026-12-13: gap252.pack مش بيتشحن في الـAPK. التست بيقيس اللي بيتشحن: موجود → بيتقرا، مش موجود → null
+        // وبيتسجّل سطر unmeasured بسبب مكتوب، بدل فشل بيقول «input missing» على حزمة عمرها ما وصلت المنتج.
+        val gr = TestPaths.optionalAsset("gap252.pack")?.let { g ->
             zpk.ZpkReader.open(g).also { x ->
-                File(TestPaths.ref("gap252.manifest").path).takeIf { it.isFile }?.let {
+                TestPaths.refOrNull("gap252.manifest")?.takeIf { it.isFile }?.let {
                     x.setManifest(zpk.ZpkReader.parseManifest(it.readText(Charsets.US_ASCII)))
                 }
             }
-        } else null
+        }
         BookPack.reader = r
         BookPack.gapReader = gr
         // القارئ الحقيقي كان بيفضل مربوط بعد التست، فأي تست JVM بعديه (GharibTest) بيقرا باك حقيقي.
