@@ -1,0 +1,28 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""بوابة: كل كتاب في الشجرة له صف في SOURCES.md، وكل صف له ملف موجود.
+  python3 tools/gate_sources_rows.py
+"""
+import os, re, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+D = os.path.join(ROOT, 'app/src/main/assets/vol/data/oi_lz')
+SRC = os.path.join(ROOT, 'SOURCES.md')
+def main():
+    txt = open(SRC, encoding='utf-8').read()
+    rows = {}
+    for m in re.finditer(r'^\| ([^|]+?) \| ([^|]*?) \| ([^|]*?) \| ([^|]*?) \| (\d+) \| (\d+) \|$', txt, re.M):
+        rows[m.group(1).strip()] = m
+    parts = sorted({re.match(r'^(.*?)\d\d\.lzma$', f).group(1) for f in os.listdir(D)
+                    if f.endswith('.lzma') and not f.endswith('_idx.lzma') and re.match(r'^.+\d\d\.lzma$', f)})
+    no_row = [k for k in parts if k not in rows]
+    no_file = [k for k in rows if not os.path.exists(os.path.join(D, k + '01.lzma'))]
+    no_lic = [k for k, m in rows.items() if m.group(4).strip() in ('', '—', '-')]
+    no_src = [k for k, m in rows.items() if m.group(3).strip() in ('', '—', '-')]
+    print('parts=%d rows=%d' % (len(parts), len(rows)))
+    for label, lst in (('بلا صف', no_row), ('صف بلا ملف', no_file), ('صف بلا رخصة', no_lic), ('صف بلا مصدر', no_src)):
+        print('  %s: %d %s' % (label, len(lst), lst[:8]))
+    bad = bool(no_row or no_file or no_lic or no_src)
+    print('FAIL' if bad else 'PASS')
+    return 1 if bad else 0
+if __name__ == '__main__':
+    sys.exit(main())
