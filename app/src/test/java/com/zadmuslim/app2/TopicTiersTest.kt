@@ -21,7 +21,7 @@ import org.robolectric.annotation.Config
 class TopicTiersTest {
 
     private fun assetText(): String =
-        RuntimeEnvironment.getApplication().assets.open(TopicIndex.ASSET).bufferedReader().use { it.readText() }
+        AssetIo.open(RuntimeEnvironment.getApplication(), TopicIndex.ASSET).bufferedReader().use { it.readText() }
 
     @Before
     fun up() {

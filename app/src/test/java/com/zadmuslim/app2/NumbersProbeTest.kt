@@ -32,11 +32,11 @@ class NumbersProbeTest {
         num("themes") { Themes22.SPEC.size }
         num("screens") { Registry.all().size }
         num("library_books") {
-            val js = ctx.assets.open("oi_books.json").bufferedReader().use { it.readText() }
+            val js = AssetIo.open(ctx, "oi_books.json").bufferedReader().use { it.readText() }
             Oi.load(js)?.books?.size ?: throw IllegalStateException("Oi.load returned null")
         }
         num("catalog_rows") {
-            val js = ctx.assets.open("oi_books.json").bufferedReader().use { it.readText() }
+            val js = AssetIo.open(ctx, "oi_books.json").bufferedReader().use { it.readText() }
             val root = zadcore.Json(js).parse() as? Map<*, *> ?: throw IllegalStateException("not an object")
             (root["books"] as? List<*>)?.size ?: throw IllegalStateException("no books[]")
         }

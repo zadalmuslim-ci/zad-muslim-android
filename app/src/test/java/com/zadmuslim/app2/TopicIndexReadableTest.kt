@@ -21,7 +21,7 @@ import org.robolectric.annotation.Config
 class TopicIndexReadableTest {
 
     private fun asset(name: String): String =
-        RuntimeEnvironment.getApplication().assets.open(name).bufferedReader().use { it.readText() }
+        AssetIo.open(RuntimeEnvironment.getApplication(), name).bufferedReader().use { it.readText() }
 
     private var lib: OiLib? = null
     private var oiIdx = ""

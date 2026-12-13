@@ -26,14 +26,14 @@ class DirectBooksResolvableTest {
 
     private fun assetExists(path: String): Boolean =
         try {
-            ctx.assets.open(path).close()
+            AssetIo.open(ctx, path).close()
             true
         } catch (e: Throwable) {
             false
         }
 
     private fun directBooks(): List<Pair<String, List<String>>> {
-        val js = ctx.assets.open("oi_books.json").bufferedReader().use { it.readText() }
+        val js = AssetIo.open(ctx, "oi_books.json").bufferedReader().use { it.readText() }
         val books = JSONObject(js).getJSONArray("books")
         val out = ArrayList<Pair<String, List<String>>>()
         for (i in 0 until books.length()) {

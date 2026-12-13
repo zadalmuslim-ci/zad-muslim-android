@@ -55,7 +55,7 @@ class MosqueIndexTest {
 
     /** بصمة الملف جزء من العقد: تغيير بايت واحد لازم يرفض الفهرس كله (fail closed). */
     @Test fun thePinnedHashAndSizeAreTheOnesInTheApk() {
-        val bytes = ctx().assets.open(MosqueIndex.ASSET).use { it.readBytes() }
+        val bytes = AssetIo.open(ctx(), MosqueIndex.ASSET).use { it.readBytes() }
         assertEquals("الحجم المشحون", MosqueIndex.BYTES, bytes.size)
         val h = java.security.MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
         assertEquals("البصمة المشحونة", MosqueIndex.SHA256, h)

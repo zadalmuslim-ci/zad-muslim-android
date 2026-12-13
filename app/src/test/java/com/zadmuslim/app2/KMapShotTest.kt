@@ -53,8 +53,8 @@ class KMapShotTest {
 
     @Before fun loadShippedAssets() {
         val ctx = RuntimeEnvironment.getApplication()
-        Assets.kmap = ctx.assets.open("world_map.js").bufferedReader().use { it.readText() }
-        Assets.places = ctx.assets.open("places_all.js").bufferedReader().use { it.readText() }
+        Assets.kmap = AssetIo.open(ctx, "world_map.js").bufferedReader().use { it.readText() }
+        Assets.places = AssetIo.open(ctx, "places_all.js").bufferedReader().use { it.readText() }
         KPlaces.resetForTest()
         KMapFocus.key = null
         countries = KMapData.parse(Assets.kmap)

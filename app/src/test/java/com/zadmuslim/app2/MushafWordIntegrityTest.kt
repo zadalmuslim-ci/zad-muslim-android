@@ -22,8 +22,8 @@ class MushafWordIntegrityTest {
     @Test
     fun everyPageKeepsEveryWordInOrder() {
         val ctx = ApplicationProvider.getApplicationContext<Context>()
-        assertTrue("quran.js missing", ctx.assets.open("quran.js").available() > 0)
-        val q = Quran.parse(ctx.assets.open("quran.js").bufferedReader().use { it.readText() })
+        assertTrue("quran.js missing", AssetIo.open(ctx, "quran.js").use { it.read() >= 0 })
+        val q = Quran.parse(AssetIo.open(ctx, "quran.js").bufferedReader().use { it.readText() })
         assertTrue("MushafMap failed to load", MushafMap.ensure(ctx))
 
         val measure: (String) -> Float = { s -> s.length * 10f }

@@ -34,7 +34,7 @@ class StoryTimelineScreenBehaviourTest {
 
     @Before fun loadStories() {
         val ctx = RuntimeEnvironment.getApplication()
-        Assets.stories = ctx.assets.open("story_timeline_42.js").bufferedReader().use { it.readText() }
+        Assets.stories = AssetIo.open(ctx, "story_timeline_42.js").bufferedReader().use { it.readText() }
         StoryData.resetForTest()
     }
 

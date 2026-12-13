@@ -53,9 +53,9 @@ class AllContentReachableTest {
             val ref = File(tree, p); if (!ref.isFile) { missing.add(p); continue }
             val want = sha(ref.readBytes())
             val candidates = ArrayList<ByteArray?>()
-            candidates.add(Guard.safe("a1", null as ByteArray?) { ctx.assets.open(p).use { it.readBytes() } })
-            candidates.add(Guard.safe("a2", null as ByteArray?) { ctx.assets.open("vol/$p").use { it.readBytes() } })
-            if (p.startsWith("data/")) candidates.add(Guard.safe("a3", null as ByteArray?) { ctx.assets.open(p.substring(5)).use { it.readBytes() } })
+            candidates.add(Guard.safe("a1", null as ByteArray?) { AssetIo.open(ctx, p).use { it.readBytes() } })
+            candidates.add(Guard.safe("a2", null as ByteArray?) { AssetIo.open(ctx, "vol/$p").use { it.readBytes() } })
+            if (p.startsWith("data/")) candidates.add(Guard.safe("a3", null as ByteArray?) { AssetIo.open(ctx, p.substring(5)).use { it.readBytes() } })
             for (r in gaps) candidates.add(Guard.safe("pk", null as ByteArray?) { r.readAll(p) })
             val hit = candidates.firstOrNull { it != null && sha(it) == want }
             if (hit != null) ok++ else if (candidates.all { it == null }) missing.add(p) else bad.add(p)

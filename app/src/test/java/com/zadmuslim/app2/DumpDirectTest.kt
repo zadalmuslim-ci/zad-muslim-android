@@ -19,8 +19,8 @@ class DumpDirectTest {
         // build's v2 containers, which carry an identical entry list and identical plaintext.
         BookPack.newReader = TestPacks.open(File(TestPaths.asset("oi_new6.pack").path), "oi_new6")
         BookPack.fatawaReader = TestPacks.open(File(TestPaths.asset("fatawa_plain.pack").path), "fatawa_plain")
-        BookPack.rootLoader = { p -> try { app.assets.open(p).readBytes().toString(Charsets.UTF_8) } catch (e: Exception) { null } }
-        BookPack.assetLoader = { p -> try { app.assets.open(p).readBytes().toString(Charsets.UTF_8) } catch (e: Exception) { null } }
+        BookPack.rootLoader = { p -> try { AssetIo.open(app, p).readBytes().toString(Charsets.UTF_8) } catch (e: Exception) { null } }
+        BookPack.assetLoader = { p -> try { AssetIo.open(app, p).readBytes().toString(Charsets.UTF_8) } catch (e: Exception) { null } }
         val json = File("src/main/assets/oi_books.json").readText()
         val lib = Oi.load(json)!!
         val out = TestPaths.out("apptexts/direct_text")

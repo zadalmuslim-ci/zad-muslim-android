@@ -36,7 +36,7 @@ class PlacesScreenBehaviourTest {
 
     @Before fun loadPlaces() {
         val ctx = RuntimeEnvironment.getApplication()
-        Assets.places = ctx.assets.open("places_all.js").bufferedReader().use { it.readText() }
+        Assets.places = AssetIo.open(ctx, "places_all.js").bufferedReader().use { it.readText() }
         KPlaces.resetForTest()
     }
 

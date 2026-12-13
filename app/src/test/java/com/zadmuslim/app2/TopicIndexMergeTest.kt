@@ -23,7 +23,7 @@ import org.robolectric.annotation.Config
 class TopicIndexMergeTest {
 
     private fun assetText(): String =
-        RuntimeEnvironment.getApplication().assets.open(TopicIndex.ASSET).bufferedReader().use { it.readText() }
+        AssetIo.open(RuntimeEnvironment.getApplication(), TopicIndex.ASSET).bufferedReader().use { it.readText() }
 
     @Before
     fun up() {
@@ -84,7 +84,7 @@ class TopicIndexMergeTest {
 
     @Test
     fun firstPassageOpensTheFirstSectionOfARealBook() {
-        val books = RuntimeEnvironment.getApplication().assets.open("oi_books.json").bufferedReader().use { it.readText() }
+        val books = AssetIo.open(RuntimeEnvironment.getApplication(), "oi_books.json").bufferedReader().use { it.readText() }
         val lib = Oi.load(books)
         assertNotNull("فهرس المكتبة", lib)
         val direct = lib!!.books.firstOrNull { it.src == "direct" }

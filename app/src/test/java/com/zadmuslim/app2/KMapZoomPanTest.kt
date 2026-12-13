@@ -45,8 +45,8 @@ class KMapZoomPanTest {
     @Before fun loadShippedAssets() {
         val ctx = RuntimeEnvironment.getApplication()
         KeyHolder.init(ctx); CryptoStore.init(ctx)
-        Assets.kmap = ctx.assets.open("world_map.js").bufferedReader().use { it.readText() }
-        Assets.places = ctx.assets.open("places_all.js").bufferedReader().use { it.readText() }
+        Assets.kmap = AssetIo.open(ctx, "world_map.js").bufferedReader().use { it.readText() }
+        Assets.places = AssetIo.open(ctx, "places_all.js").bufferedReader().use { it.readText() }
         KPlaces.resetForTest()
     }
 

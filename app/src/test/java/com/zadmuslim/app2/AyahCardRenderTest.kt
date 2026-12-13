@@ -38,7 +38,7 @@ class AyahCardRenderTest {
 
     @Before fun loadQuran() {
         if (Data.quran.isEmpty()) {
-            Data.quran = zadcore.Quran.parse(ctx.assets.open("quran.js").bufferedReader().use { it.readText() })
+            Data.quran = zadcore.Quran.parse(AssetIo.open(ctx, "quran.js").bufferedReader().use { it.readText() })
         }
     }
 
@@ -103,7 +103,7 @@ class AyahCardRenderTest {
         assertTrue("الفراغ مش متوازن: فوق=$above تحت=$below", kotlin.math.abs(above - below) <= 30)
 
         // ٦) الأركان الأربعة زي الإطار الأصلي (بعد التحجيم من ٧٢٠×٩٠٠)
-        val frame = BitmapFactory.decodeStream(ctx.assets.open(MushafFrames.assetPath(9)))
+        val frame = BitmapFactory.decodeStream(AssetIo.open(ctx, MushafFrames.assetPath(9)))
         assertTrue("الإطار مش موجود", frame != null)
         val sw = frame.width / 10
         val sh = frame.height / 10

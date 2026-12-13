@@ -21,7 +21,7 @@ import org.robolectric.annotation.Config
 class TopicScreenBookNameTest {
 
     private fun asset(name: String): String =
-        RuntimeEnvironment.getApplication().assets.open(name).bufferedReader().use { it.readText() }
+        AssetIo.open(RuntimeEnvironment.getApplication(), name).bufferedReader().use { it.readText() }
 
     /** شكل المفتاح الخام: حروف لاتينية صغيرة + أرقام (`z144` · `fb1663` · `dalil1406`). */
     private val keyShape = Regex("^[a-z]+\\d+$")

@@ -34,7 +34,7 @@ class AyahCardPixelsTest {
      */
     @org.junit.Before fun loadQuran() {
         if (Data.quran.isEmpty()) {
-            val js = ctx.assets.open("quran.js").bufferedReader().use { it.readText() }
+            val js = AssetIo.open(ctx, "quran.js").bufferedReader().use { it.readText() }
             Data.quran = zadcore.Quran.parse(js)
         }
         assertTrue("quran.js ما اتحمّلش — التوليد هيقول «الآية مش موجودة»", Data.quran.isNotEmpty())

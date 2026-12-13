@@ -215,7 +215,7 @@ class RepairLayerAuditTest {
         DataStore.init(ctx)
         val f = File(DataStore.dir, "basmala.txt")
         assertTrue("the tree ships basmala.txt", f.isFile)
-        val good = ctx.assets.open("basmala.txt").use { it.readBytes() }
+        val good = AssetIo.open(ctx, "basmala.txt").use { it.readBytes() }
         assertEquals("the shipped file matches its pin", Integrity.FILES.getValue("basmala.txt").second, good.size.toLong())
         val mtime = f.lastModified()
         f.writeBytes(ByteArray(good.size) { (good[it].toInt() xor 0x20).toByte() }); f.setLastModified(mtime)

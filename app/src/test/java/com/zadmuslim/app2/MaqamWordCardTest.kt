@@ -28,20 +28,20 @@ class MaqamWordCardTest {
     private val ctx get() = RuntimeEnvironment.getApplication()
 
     private fun decoded(): String {
-        val bytes = ctx.assets.open(MaqamWords.ASSET).use { it.readBytes() }
+        val bytes = AssetIo.open(ctx, MaqamWords.ASSET).use { it.readBytes() }
         val r = LazyData.decode(bytes)
         assertTrue("الأصل مش بيتفك: " + (r as? LazyData.Result.Bad)?.reason, r is LazyData.Result.Ok)
         return String((r as LazyData.Result.Ok).bytes, Charsets.UTF_8)
     }
 
     private fun loaded() {
-        if (!MaqamWords.isLoaded()) MaqamWords.loader = { ctx.assets.open(MaqamWords.ASSET).use { it.readBytes() } }
+        if (!MaqamWords.isLoaded()) MaqamWords.loader = { AssetIo.open(ctx, MaqamWords.ASSET).use { it.readBytes() } }
         assertNotNull("أصل MAQAM مش محمّل: " + MaqamWords.failureReason(), MaqamWords.tag(1, 1, "الله"))
     }
 
     private fun quran() {
         if (Data.quran.isEmpty()) {
-            Data.quran = zadcore.Quran.parse(ctx.assets.open("quran.js").bufferedReader().use { it.readText() })
+            Data.quran = zadcore.Quran.parse(AssetIo.open(ctx, "quran.js").bufferedReader().use { it.readText() })
         }
         assertTrue("quran.js ما اتحمّلش", Data.quran.isNotEmpty())
     }
