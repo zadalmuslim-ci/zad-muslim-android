@@ -9,8 +9,6 @@ fetch	360	379
 contentline	380	399
 faults	400	419
 redtests	420	439
-silentwrite	440	459
-a11y-agent	440	459
 buttons	460	479
 scroll	480	499
 size	500	519
@@ -24,3 +22,4 @@ verify_apk	630	639
 conflicts	640	649
 vectors	650	659
 watcher	660	669
+agent-01M9QG8JGH2CQRZYNTJHSRRQ5F	440	459

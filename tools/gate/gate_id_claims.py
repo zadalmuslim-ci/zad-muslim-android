@@ -95,7 +95,7 @@ def claims(root):
         if not line.strip() or line.lstrip().startswith('#'):
             continue
         parts = line.split('\t')
-        if len(parts) != 4:
+        if len(parts) < 4:
             rows.append((None, None, None, None, i))
             continue
         rows.append((parts[0], parts[1], parts[2], parts[3], i))
@@ -178,7 +178,7 @@ def remote_claims(root):
             if not line or line.startswith('#'):
                 continue
             parts = line.split('\t')
-            if len(parts) != 4:
+            if len(parts) < 4:
                 continue
             out.setdefault(parts[0], {}).setdefault((parts[1], parts[2]), []).append(ref)
     return out, refs
