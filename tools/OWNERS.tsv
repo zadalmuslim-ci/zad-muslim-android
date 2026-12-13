@@ -78,3 +78,9 @@ app/src/benchmark/	struct	مانيفست <profileable> لنسخة القياس �
 .ship/	ci	ماركر التسليم (deliver/embed/release) — بيتولّد من CI
 .ship-import/	ci	ماركر استيراد الحزمة — بيتولّد من CI
 .smoke/	ci	ماركر الدخان — بيتولّد من CI
+themes/	ui	صور الثيمات (٤٢ صورة) — أصول واجهة، مش أصول محتوى
+corpus/	content	كوربس المصدر: oi_index.js (٦٠.٧ ميجا) وملفات البناء — مش بيتشحن في الـAPK
+arabic_bench.py	content	مقياس العربية على مستوى الجذر — بيقرا الكوربس، مش بيلمس التطبيق
+MEASUREMENTS.tsv	ci	سجل القياس الموثَّق — كل رقم بيتكتب هنا بمصدره
+MEASUREMENTS_GENERATED.tsv	ci	ناتج tools/measure.py — مولّد، مش بيتعدل بإيد
+.core-path/	ci	علامة تشغيل workflow core-path.yml (بيتفرّع على .core-path/**) — مش كود

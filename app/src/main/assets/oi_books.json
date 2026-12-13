@@ -65,7 +65,8 @@
     "الفصول في اختصار سيرة الرسول"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "z145",
@@ -78,7 +79,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "z146",
@@ -94,7 +96,8 @@
     "فضائل الخلفاء الراشدين"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "z147",
@@ -110,7 +113,8 @@
     "التقريب والتيسير لمعرفة سنن البشير النذير (مصطلح الحديث)"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "z148",
@@ -123,7 +127,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "z149",
@@ -136,7 +141,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "z150",
@@ -165,7 +171,8 @@
     "الدعاء"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "z152",
@@ -178,7 +185,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "z153",
@@ -228,7 +236,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "z143",
@@ -241,7 +250,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "z043",
@@ -257,7 +267,8 @@
     "زاد المستقنع في اختصار المقنع"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "z105",
@@ -270,7 +281,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x101",
@@ -283,7 +295,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x102",
@@ -296,7 +309,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x103",
@@ -312,7 +326,8 @@
     "دلائل الإعجاز"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x104",
@@ -340,7 +355,8 @@
     "تحفة الأطفال"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x109",
@@ -356,7 +372,8 @@
     "المقدمة الجزرية"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x110",
@@ -372,7 +389,8 @@
     "حرز الأماني ووجه التهاني (الشاطبية)"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x111",
@@ -388,7 +406,8 @@
     "طيبة النشر في القراءات العشر"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x113",
@@ -404,7 +423,8 @@
     "البيقونية في مصطلح الحديث"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x087",
@@ -417,7 +437,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x090",
@@ -430,7 +451,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x091",
@@ -443,7 +465,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x092",
@@ -459,7 +482,8 @@
     "الآداب الشرعية"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x093",
@@ -472,7 +496,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x094",
@@ -485,7 +510,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x095",
@@ -498,7 +524,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x096",
@@ -511,7 +538,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x097",
@@ -524,7 +552,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x098",
@@ -540,7 +569,8 @@
     "الآجرومية"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x099",
@@ -556,7 +586,8 @@
     "ألفية ابن مالك مع شرح ابن عقيل"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x100",
@@ -572,7 +603,8 @@
     "قطر الندى وبل الصدى"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x057",
@@ -651,7 +683,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x066",
@@ -664,7 +697,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x073",
@@ -677,7 +711,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x074",
@@ -690,7 +725,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x085",
@@ -715,7 +751,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x034",
@@ -728,7 +765,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x035",
@@ -744,7 +782,8 @@
     "الكشاف"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x036",
@@ -796,7 +835,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x052",
@@ -812,7 +852,8 @@
     "المستصفى من علم الأصول"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x053",
@@ -828,7 +869,8 @@
     "روضة الناظر وجنة المناظر"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "second-copy — نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: rwdat (روضة الناظر وجنة المناظر)"
   },
   {
    "key": "x054",
@@ -845,7 +887,8 @@
    ],
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x022",
@@ -873,7 +916,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x026",
@@ -886,7 +930,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x027",
@@ -902,7 +947,8 @@
     "روح المعاني"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x028",
@@ -915,7 +961,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x029",
@@ -931,7 +978,8 @@
     "البحر المحيط"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x030",
@@ -944,7 +992,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x031",
@@ -960,7 +1009,8 @@
     "مدارك التنزيل وحقائق التأويل"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x032",
@@ -977,7 +1027,8 @@
     "تفسير الثعالبي"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x033",
@@ -993,7 +1044,8 @@
     "النكت والعيون (تفسير الماوردي)"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x014",
@@ -1009,7 +1061,8 @@
     "تلخيص الحبير في تخريج أحاديث الرافعي الكبير"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x016",
@@ -1022,7 +1075,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x017",
@@ -1035,7 +1089,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x018",
@@ -1048,7 +1103,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "x019",
@@ -1076,7 +1132,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "otuhf",
@@ -1089,7 +1146,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "osndn",
@@ -1117,7 +1175,8 @@
     "حاشية السندي على سنن ابن ماجه (كفاية الحاجة)"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "ibnqyzad",
@@ -1245,7 +1304,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "ibnqyhijratayn",
@@ -1284,7 +1344,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "second-copy — نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: okh (الوابل الصيب من الكلم الطيب لابن القيم)"
   },
   {
    "key": "ibnqydawa",
@@ -1297,7 +1358,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "ibnqyfawaid",
@@ -1608,7 +1670,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "ibnqymunaf",
@@ -1729,7 +1792,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "ojc",
@@ -1762,7 +1826,8 @@
     "السيرة الحلبية (إنسان العيون)"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "oje",
@@ -1775,7 +1840,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "ojf",
@@ -1788,7 +1854,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "ojg",
@@ -1805,7 +1872,8 @@
    ],
    "chapters": 1613,
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "unverified-source — المتن مشحون في الأصول (ojg01.lzma). الإخفاء دلوقتي سببه إن مفيش مصدر نصي في OpenITI يتقاس عليه، فجودة النص غير متحققة. يتعرض لما تلاقي طبعة نصية تتقاس."
   },
   {
    "key": "ojh",
@@ -1818,7 +1886,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "oji",
@@ -1831,7 +1900,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "ojj",
@@ -1844,7 +1914,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "ojk",
@@ -1889,7 +1960,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "ojn",
@@ -1902,7 +1974,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "ojo",
@@ -1919,7 +1992,8 @@
     "بداية المبتدي"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "ojp",
@@ -1936,7 +2010,8 @@
     "منهاج الطالبين"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "ojq",
@@ -1949,7 +2024,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "ojr",
@@ -1965,7 +2041,8 @@
     "زاد المستقنع للحجاوي"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "ola",
@@ -1994,7 +2071,8 @@
     "السنن الكبرى للبيهقي"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "olc",
@@ -2011,7 +2089,8 @@
    ],
    "alias": "z004",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "alias — صف مرادف: اسم تاني لنفس الكتاب، محتواه في الصف المعتمد."
   },
   {
    "key": "old",
@@ -2027,7 +2106,8 @@
     "مصنف عبد الرزاق الصنعاني"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "ole",
@@ -2081,7 +2161,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "oli",
@@ -2094,7 +2175,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "olj",
@@ -2107,7 +2189,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "olk",
@@ -2123,7 +2206,8 @@
     "شرح معاني الآثار للطحاوي"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "oll",
@@ -2136,7 +2220,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "olm",
@@ -2196,7 +2281,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "olq",
@@ -2213,7 +2299,8 @@
    ],
    "chapters": 7901,
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "unverified-source — المتن مشحون في الأصول (olq01.lzma) لكن نسبة الحروف ٠٫٩٨٥٠ تحت البوابة، ففيه نقص حقيقي أو حواشي محرر في المقام. يتعرض بعد ما يتفسر الفرق أو يتصلّح."
   },
   {
    "key": "ols",
@@ -2226,7 +2313,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "olt",
@@ -2239,7 +2327,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "olu",
@@ -2267,7 +2356,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "olw",
@@ -2284,7 +2374,8 @@
     "رسالة القيرواني"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "olx",
@@ -2301,7 +2392,8 @@
     "الكافي لابن عبدالبر"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "oly",
@@ -2318,7 +2410,8 @@
     "المهذب"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "olz",
@@ -2334,7 +2427,8 @@
     "اختلاف الأئمة العلماء لابن هبيرة"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "oma",
@@ -2351,7 +2445,8 @@
     "الهداية شرح البداية"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "omb",
@@ -2367,7 +2462,8 @@
     "عمدة الفقه لابن قدامة (فقه حنبلي)"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "omc",
@@ -2384,7 +2480,8 @@
     "الكافي في فقه ابن حنبل"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "omd",
@@ -2432,7 +2529,8 @@
     "الإقناع للحجاوي (فقه حنبلي)"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "omg",
@@ -2448,7 +2546,8 @@
     "الشرح الكبير للدردير (فقه مالكي)"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "omh",
@@ -2492,7 +2591,8 @@
     "المبسوط للسرخسي"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "oml",
@@ -2509,7 +2609,8 @@
     "الحاوي الكبير"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "olr",
@@ -2551,7 +2652,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "omo",
@@ -2564,7 +2666,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "omp",
@@ -2577,7 +2680,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "omq",
@@ -2590,7 +2694,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "mizan",
@@ -2636,7 +2741,8 @@
     "مقاييس اللغة"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "sadi",
@@ -2789,7 +2895,8 @@
     "المنهاج شرح صحيح مسلم للنووي"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "oumd",
@@ -2819,7 +2926,8 @@
     "النهاية في الملاحم والفتن"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "alias — صف مرادف: نفس الكتاب مسجّل مرتين — `nihayatsul` عنده الملفات (nihayatsul01/02.lzma) وبطاقته كانت غلط (الإسنوي/فقه)، و`nihaya` بطاقته الصح (ابن كثير/تاريخ) ومالوش ملفات. وُحّدوا على `nihayatsul`: بطاقته اتصححت، و`nihaya` بقى مرادفًا مخفيًا. الملفات ما اتنقلتش ولا اتغيّر بايت فيها."
   },
   {
    "key": "tadhkira",
@@ -2835,7 +2943,8 @@
     "التذكرة بأحوال الموتى وأمور الآخرة للقرطبي"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "ishaa",
@@ -2848,7 +2957,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "fitan",
@@ -2861,7 +2971,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "lisan",
@@ -2877,7 +2988,8 @@
     "لسان العرب لابن منظور"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "hmsa",
@@ -2893,7 +3005,8 @@
     "الحماسة لأبي تمام (بشرح المرزوقي)"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "bayan",
@@ -2909,7 +3022,8 @@
     "البيان والتبيين للجاحظ"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "kaml",
@@ -2925,7 +3039,8 @@
     "الكامل في اللغة والأدب للمبرد"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "iqd",
@@ -2941,7 +3056,8 @@
     "العقد الفريد لابن عبد ربه"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "mtb",
@@ -2957,7 +3073,8 @@
     "ديوان المتنبي (بشرح الواحدي)"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "sham",
@@ -2973,7 +3090,8 @@
     "الشمائل المحمدية للترمذي"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "second-copy — نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: shamjk (الشمائل المحمدية والخصائل المصطفوية)"
   },
   {
    "key": "dalayl",
@@ -3015,7 +3133,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "uyun",
@@ -3028,7 +3147,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "nuryaq",
@@ -3041,7 +3161,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "ansab",
@@ -3057,7 +3178,8 @@
     "الأنساب للسمعاني"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "asbahan",
@@ -3073,7 +3195,8 @@
     "تاريخ أصبهان (أخبار أصبهان) لأبي نعيم"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "tadhkirat",
@@ -3089,7 +3212,8 @@
     "تذكرة الحفاظ للذهبي"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "tabaqat_huffaz",
@@ -3105,7 +3229,8 @@
     "طبقات الحفاظ للسيوطي (ليس للذهبي)"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "muntazam",
@@ -3121,7 +3246,8 @@
     "المنتظم في تاريخ الملوك والأمم لابن الجوزي"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "fbari",
@@ -3136,7 +3262,8 @@
    "src": "oi",
    "alias": "fb166",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "alias — صف مرادف: اسم تاني لنفس الكتاب، محتواه في الصف المعتمد."
   },
   {
    "key": "miraat",
@@ -3149,7 +3276,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "dimashq",
@@ -3166,7 +3294,8 @@
     "تاريخ مدينة دمشق"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "fbmq",
@@ -3179,7 +3308,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "ishq",
@@ -3192,7 +3322,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "shamjk",
@@ -3236,7 +3367,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "second-copy — نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: ibnhs (السيرة النبوية لابن هشام)"
   },
   {
    "key": "umdat",
@@ -3249,7 +3381,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "fb166",
@@ -3278,7 +3411,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "mufhim",
@@ -3291,7 +3425,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "bk110",
@@ -3379,7 +3514,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "khuz",
@@ -3437,7 +3573,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "kitsunna",
@@ -3454,7 +3591,8 @@
     "السنة لابن أبي عاصم"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "data:أسباب النزول",
@@ -3472,7 +3610,8 @@
     "data/asbab.js"
    ],
    "ed": "١ مجلد · ٨٢ قسمًا (المقدمة + عنوان المصدر + ٨٠ سورة)",
-   "hidden": true
+   "hidden": true,
+   "reason": "second-copy — نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: asbab (أسباب نزول القرآن)"
   },
   {
    "key": "data:بداية المجتهد ونهاية المقتصد",
@@ -3488,7 +3627,8 @@
    "files": [],
    "pending": "نسخة تانية من «بداية المجتهد ونهاية المقتصد» — مصدرها مختلف (Shamela0021739-ara1) ومش في الحزمة",
    "alias": "bidaya",
-   "hidden": true
+   "hidden": true,
+   "reason": "alias — صف مرادف: اسم تاني لنفس الكتاب، محتواه في الصف المعتمد."
   },
   {
    "key": "dp:العقيدة الواسطية",
@@ -3504,7 +3644,8 @@
    "files": [],
    "pending": "نسخة تانية من «العقيدة الواسطية: اعتقاد الفرقة الناجية المنصورة إلى قيام الساعة أهل السنة والجماعة» — مصدرها مختلف (JK000359-ara1) ومش في الحزمة",
    "alias": "x057",
-   "hidden": true
+   "hidden": true,
+   "reason": "alias — صف مرادف: اسم تاني لنفس الكتاب، محتواه في الصف المعتمد."
   },
   {
    "key": "dp:الفقه الأكبر",
@@ -3519,7 +3660,8 @@
    "ed": "",
    "files": [],
    "pending": "نسخة تانية من «الفقه الأكبر» — مصدرها مختلف (JK001085-ara1) ومش في الحزمة",
-   "hidden": true
+   "hidden": true,
+   "reason": "second-copy — نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: x063 (الفقه الأكبر)"
   },
   {
    "key": "dp:تهذيب التهذيب لابن حجر",
@@ -3535,7 +3677,8 @@
    "shape": "dp",
    "glob": "dp",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "second-copy — نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: taht (تهذيب التهذيب لابن حجر)"
   },
   {
    "key": "tqrb",
@@ -3554,7 +3697,8 @@
     "data/dp/rijal_taqrib_2.js",
     "data/dp/rijal_taqrib_3.js"
    ],
-   "hidden": true
+   "hidden": true,
+   "reason": "screen — متنه مشحون لكن بيقدّمه قسمه المستقل (Rijal.kt)، وصف المكتبة كان هيكرره."
   },
   {
    "key": "dp:السيرة النبوية لابن هشام",
@@ -3573,7 +3717,8 @@
    "files": [
     "data/dp/sira_hisham.js"
    ],
-   "hidden": true
+   "hidden": true,
+   "reason": "alias — صف مرادف: اسم تاني لنفس الكتاب، محتواه في الصف المعتمد."
   },
   {
    "key": "ghrb",
@@ -3587,7 +3732,8 @@
    "src": "oi",
    "ed": "",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "data:سنن أبي داود",
@@ -3605,7 +3751,8 @@
    "ed": "",
    "pending": "نسخة تانية من «سنن أبي داود» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
    "alias": "daud",
-   "hidden": true
+   "hidden": true,
+   "reason": "alias — صف مرادف: اسم تاني لنفس الكتاب، محتواه في الصف المعتمد."
   },
   {
    "key": "data:الأدب المفرد",
@@ -3623,7 +3770,8 @@
    "ed": "",
    "pending": "نسخة تانية من «الأدب المفرد» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
    "alias": "admuf",
-   "hidden": true
+   "hidden": true,
+   "reason": "alias — صف مرادف: اسم تاني لنفس الكتاب، محتواه في الصف المعتمد."
   },
   {
    "key": "data:الأربعون النووية",
@@ -3641,7 +3789,8 @@
     "data/had_arbaeen.js"
    ],
    "ed": "",
-   "hidden": true
+   "hidden": true,
+   "reason": "second-copy — نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: arb40 (الأربعين النووية)"
   },
   {
    "key": "data:صحيح البخاري",
@@ -3658,7 +3807,8 @@
    "files": [],
    "ed": "",
    "pending": "نسخة تانية من «صحيح البخاري — نسخة OpenITI» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
-   "hidden": true
+   "hidden": true,
+   "reason": "second-copy — نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: bk110 (صحيح البخاري — نسخة OpenITI) · bk1681 (صحيح البخاري — نسخة الشاملة ١٦٨١)"
   },
   {
    "key": "data:سنن الدارمي",
@@ -3676,7 +3826,8 @@
    "ed": "",
    "pending": "نسخة تانية من «سنن الدارمي» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
    "alias": "darm",
-   "hidden": true
+   "hidden": true,
+   "reason": "alias — صف مرادف: اسم تاني لنفس الكتاب، محتواه في الصف المعتمد."
   },
   {
    "key": "data:صحيح ابن حبان",
@@ -3694,7 +3845,8 @@
    "ed": "",
    "pending": "نسخة تانية من «صحيح ابن حبان بترتيب ابن بلبان (الإحسان)» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
    "alias": "olf",
-   "hidden": true
+   "hidden": true,
+   "reason": "alias — صف مرادف: اسم تاني لنفس الكتاب، محتواه في الصف المعتمد."
   },
   {
    "key": "data:صحيح ابن خزيمة",
@@ -3712,7 +3864,8 @@
    "ed": "",
    "pending": "نسخة تانية من «صحيح ابن خزيمة» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
    "alias": "khuz",
-   "hidden": true
+   "hidden": true,
+   "reason": "alias — صف مرادف: اسم تاني لنفس الكتاب، محتواه في الصف المعتمد."
   },
   {
    "key": "data:سنن ابن ماجه",
@@ -3730,7 +3883,8 @@
    "ed": "",
    "pending": "نسخة تانية من «سنن ابن ماجه» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
    "alias": "maja",
-   "hidden": true
+   "hidden": true,
+   "reason": "alias — صف مرادف: اسم تاني لنفس الكتاب، محتواه في الصف المعتمد."
   },
   {
    "key": "data:موطأ مالك",
@@ -3748,7 +3902,8 @@
    "ed": "",
    "pending": "نسخة تانية من «موطأ الإمام مالك» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
    "alias": "mwt",
-   "hidden": true
+   "hidden": true,
+   "reason": "alias — صف مرادف: اسم تاني لنفس الكتاب، محتواه في الصف المعتمد."
   },
   {
    "key": "data:صحيح مسلم",
@@ -3765,7 +3920,8 @@
    "files": [],
    "ed": "",
    "pending": "نسخة تانية من «صحيح مسلم» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
-   "hidden": true
+   "hidden": true,
+   "reason": "second-copy — نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: ms109 (صحيح مسلم — نسخة OpenITI) · ms1727 (صحيح مسلم — نسخة الشاملة ١٧٢٧)"
   },
   {
    "key": "data:سنن النسائي",
@@ -3782,7 +3938,8 @@
    "files": [],
    "ed": "",
    "pending": "نسخة تانية من «المجتبى من السنن» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
-   "hidden": true
+   "hidden": true,
+   "reason": "second-copy — نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: nasi (المجتبى من السنن)"
   },
   {
    "key": "data:سنن الترمذي",
@@ -3800,7 +3957,8 @@
    "ed": "",
    "pending": "نسخة تانية من «سنن الترمذي — نسخة OpenITI» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
    "alias": "tm140",
-   "hidden": true
+   "hidden": true,
+   "reason": "alias — صف مرادف: اسم تاني لنفس الكتاب، محتواه في الصف المعتمد."
   },
   {
    "key": "icro",
@@ -3831,7 +3989,8 @@
     "data/jazariyya.js"
    ],
    "ed": "",
-   "hidden": true
+   "hidden": true,
+   "reason": "second-copy — نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: data/jazariyya (المقدمة الجزرية في التجويد)"
   },
   {
    "key": "data:أبواب الطهارة من «شرح العمدة في الفقه» لشيخ الإسلام ابن تيمية (ت ٧٢٨هـ",
@@ -3849,7 +4008,8 @@
     "data/omda.js"
    ],
    "ed": "",
-   "hidden": true
+   "hidden": true,
+   "reason": "second-copy — نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: data/omda (أبواب الطهارة من «شرح العمدة في الفقه»)"
   },
   {
    "key": "bagh",
@@ -3882,7 +4042,8 @@
     "data/tafsir_jalalayn.js"
    ],
    "ed": "",
-   "hidden": true
+   "hidden": true,
+   "reason": "screen — متنه مشحون لكن بيقدّمه قسمه المستقل (Tafsir.kt)، وصف المكتبة كان هيكرره."
   },
   {
    "key": "x063",
@@ -3895,7 +4056,8 @@
    "idx": null,
    "src": "oi",
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "corpus-only — اسم الملف مذكور في tools/MANIFEST_ALL.tsv تحت zad_corpus.pack — ده إعلان مانيفست لباك اتبنى بره الشجرة، مش تحقق بايتات. مفيش ملف متن للصف في الشجرة (لا أصول الـAPK ولا corpus/archive)، فالمكتبة مش بتفتحه، وده سبب الإخفاء."
   },
   {
    "key": "taht",
@@ -3916,7 +4078,8 @@
     "data/dp/rijal_tahdhib_6.js"
    ],
    "alias": null,
-   "hidden": true
+   "hidden": true,
+   "reason": "screen — متنه مشحون لكن بيقدّمه قسمه المستقل (Rijal.kt)، وصف المكتبة كان هيكرره."
   },
   {
    "key": "bidaya",
@@ -4063,7 +4226,8 @@
    "glob": "dp",
    "files": [],
    "ed": "",
-   "hidden": true
+   "hidden": true,
+   "reason": "second-copy — نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: tqrb (تقريب التهذيب لابن حجر)"
   },
   {
    "key": "oir_hilal",
@@ -4110,7 +4274,8 @@
    "shape": "ayah",
    "glob": "tafsir_mokhtasar",
    "hidden": true,
-   "unavailable": true
+   "unavailable": true,
+   "reason": "screen — متنه مشحون لكن بيقدّمه قسمه المستقل (Tafsir.kt)، وصف المكتبة كان هيكرره."
   },
   {
    "key": "mysr",
@@ -4129,7 +4294,8 @@
    "shape": "ayah",
    "glob": "tafsir_muyassar",
    "hidden": true,
-   "unavailable": true
+   "unavailable": true,
+   "reason": "screen — متنه مشحون لكن بيقدّمه قسمه المستقل (Tafsir.kt)، وصف المكتبة كان هيكرره."
   },
   {
    "key": "hisn",
@@ -4148,7 +4314,8 @@
    "shape": "azkar",
    "glob": "hisn106",
    "hidden": true,
-   "unavailable": true
+   "unavailable": true,
+   "reason": "screen — متنه مشحون لكن بيقدّمه قسمه المستقل (Hisn.kt)، وصف المكتبة كان هيكرره."
   },
   {
    "key": "okg",

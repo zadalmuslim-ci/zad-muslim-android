@@ -238,3 +238,4 @@ content_design_labels_behavior	9	lines	ad1385a+patch15	number-gates	// design: b
 gate_G400_listed	20	files	ad1385a+patch15	G400 --tree .	python3 tools/gate/gate_content_numbers.py --tree . (listed=20 present=20)
 gate_canary_cases	6	cases	ad1385a+patch15	number-gates	٦ حالات مزروعة على ٥ بوابات: G400 حالتين (رقم بلا سبب · سبب مش مطابق) + G401 + G402 + G403 + G404
 c3_rows_closed_by_labels	0	rows	ad1385a+patch15	number-gates	التعليم بينزّل الدين، مش بيقفل صف: القفل محتاج XML
+canary_absent_ms	MISSING	ms	39fe818	task-agent:scroll-cap (agent-01M9QK1WJJEPKT2SNMG5Z10NFH)	gradle :app:testDebugUnitTest --tests '*UiWaitCanaryTest*' --no-daemon — مش مقيس: رن «App tests (sharded)» 49140605956 على 39fe818 فشل في «Compile every test source once» وكل الـ20 شِردة + button sweep = skipped ⇒ الكاناري ما اشتغلش؛ اللوج actions/jobs/*/logs = 403 بلا توكن؛ ومفيش تولتشين محلي (١ CPU · ٢ جيجا · لا SDK ولا Gradle ولا كاش)

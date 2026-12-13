@@ -339,7 +339,7 @@ fun AdhanSettings(ctx: Context, onPreview: (String) -> Unit = {}) {
         when (notifStep) {
             NotificationGate.Step.REQUEST -> {
                 // «اتسأل مرة» بيتسجل قبل الطلب: من اللحظة دي الحوار مش مضمون لو النظام رفضه.
-                NotificationGate.markAsked(ctx)
+                if (!NotificationGate.markAsked(ctx)) ErrLog.log("STATE", "notify-asked not persisted")
                 NotificationGate.onRequestForTest?.invoke(NotificationGate.PERMISSION)
                 // 2026-12-11: لو إطلاق حوار الإذن رمى (سجل نتائج مش جاهز، أو نشاط اتقفل في النص)
                 // الاستثناء كان بيطلع من onCheckedChange ويبلع اختيار المستخدم — الصلاة تفضل مقفولة

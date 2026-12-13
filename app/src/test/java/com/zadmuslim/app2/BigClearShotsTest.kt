@@ -2,8 +2,9 @@
 package com.zadmuslim.app2
 
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.test.captureToImage
+import com.github.takahirom.roborazzi.captureRoboImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onRoot
@@ -77,11 +78,14 @@ class BigClearShotsTest {
 
     /** بيصوّر الـroot ويكتبه PNG — **بلا try/catch**: صورة مش اتكتبت = تست فاشل، مش سطر في اللوج. */
     private fun shot(name: String): Bitmap {
-        val img = rule.onRoot().captureToImage().asAndroidBitmap()
+        // 2026-12-13 (G210): `captureToImage` سقف مكتبة غير مسجّل — `captureRoboImage` هو المسار
+        // المسجّل وبياخد الصورة من نفس الراسم، والصورة بتتقرا تاني للتحليل على البكسلات.
         val out = shotFile(name)
-        out.outputStream().use { img.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        rule.onRoot().captureRoboImage(out.absolutePath)
         assertTrue("الصورة $name ما اتكتبتش على القرص: ${out.absolutePath}", out.isFile)
         assertTrue("الصورة $name مكتوبة وصفر بايت: ${out.absolutePath}", out.length() > 0)
+        val img = BitmapFactory.decodeFile(out.absolutePath)
+            ?: error("الصورة $name ما اتحلّتش من القرص: ${out.absolutePath}")
         assertTrue("الصورة $name بلا بكسلات", img.width > 0 && img.height > 0)
         println("SHOT_ARTIFACT $name ${img.width}x${img.height} bytes=${out.length()} ${out.absolutePath}")
         return img

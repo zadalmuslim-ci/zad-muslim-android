@@ -41,7 +41,9 @@ class SearchHonestyTest {
         assertTrue("مفيش نص ⇒ مفيش اقتراح مخترع", v.suggestions.isEmpty())
     }
 
-    @Test fun خلط_قوي_وضعيف_بيعدّي_بلا_رسالة() {
+    // 2026-12-13 (كومبايل أحمر): الاسم كان فيه شدّة (ّ) — مش حرف تعريف في Kotlin، فالكومبايلر
+    // قراه «دالة بلا جسم». الاسم بقى ASCII، والتست نفسه ما اتغيّرش.
+    @Test fun mixedStrongAndWeakPassesWithoutMessage() {
         val v = SearchHonesty.judge("صلاة الجماعة", listOf(2, 1), 2, listOf("الصلاة", "الجماعة"))
         assertEquals(1, v.strong)
         assertEquals(1, v.weak)

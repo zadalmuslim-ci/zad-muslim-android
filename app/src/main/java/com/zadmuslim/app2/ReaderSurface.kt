@@ -263,12 +263,13 @@ fun BookReaderSurface(paras: List<String>, bookKey: String, source: String, tag:
                             if (hlPara == para && hlRange == r) {
                                 hlPara = -1
                                 hlRange = null
-                                ReaderHighlight.write(bookId, para, null)
+                                // 2026-12-13 (G212): مسح التظليل — الفشل بيتسجل بدل ما يتبلع.
+                                if (!ReaderHighlight.write(bookId, para, null)) ErrLog.log("HL", "highlight clear not saved")
                             } else {
                                 hlPara = para
                                 hlRange = r
-                                ReaderHighlight.write(bookId, para, r)
-                                hlHint = true
+                                // 2026-12-13 (G212): التلميح بيظهر لما التظليل يتحفظ فعلًا.
+                                hlHint = ReaderHighlight.write(bookId, para, r)
                             }
                         }
                     })

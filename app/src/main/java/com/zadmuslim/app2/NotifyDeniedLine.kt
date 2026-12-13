@@ -100,7 +100,7 @@ private fun NotifyDeniedCard(ctx: Context, onStateMaybeChanged: () -> Unit) {
                         .widthIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                         .border(hair, v.gold, V2.Shape.pill())
                         .zadClickable {
-                            NotificationGate.markAsked(ctx)
+                            if (!NotificationGate.markAsked(ctx)) ErrLog.log("STATE", "notify-asked not persisted")
                             NotificationGate.onRequestForTest?.invoke(NotificationGate.PERMISSION)
                             // إطلاق الحوار ممكن يرمي (سجل نتائج مش جاهز) — الطلب رفاهية، السطر مش رفاهية.
                             runCatching { ask.launch(NotificationGate.PERMISSION) }

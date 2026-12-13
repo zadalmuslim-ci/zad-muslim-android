@@ -76,7 +76,7 @@ object Integrity {
         "mushaf_frames/d10.png" to Pair("f1969f59491ed58e0f656ac768e8da35c5cd8919403b6664822e77461c43eb8a", 146506L),
         "mushaf_pages.pack" to Pair("2a9feae29aceb1b166482660474ab79c9fb5f20e3941bf26cb34bde6af0405b8", 44495963L),
         "oem_autostart.json" to Pair("cc7121945f7fbc6e9cb44cb3dd5db5dec079ded0092e4639871594a5112523ca", 11513L),
-        "oi_books.json" to Pair("69a1757e2ac6e78632945e23079e67c4e650645b10fdcc420687a24817fbf254", 319035L),
+        "oi_books.json" to Pair("e60c9c96b77cc33ba55f94b44f5cfa74b20fa025d24d973ea3eabff7a281eb0f", 375573L),
         "oi_new6.manifest" to Pair("4fafc04791496934a17f175142096c88501179a4aff02da4b497c86804cdbb4c", 532L),
         "oi_new6.pack" to Pair("901e7315f3fb5587e874180316fdb1f7f356050dc800cfbd618dc0df23b96dd5", 2542145L),
         "oi_search.idx.gz" to Pair("27b8147efd38c3ef80bc758d9c2ca37bdb9eb099667a5451734ccd3e795f0e19", 10164314L),

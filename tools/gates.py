@@ -8175,17 +8175,9 @@ GATES.append(("G442", _gra.NAME, _gra.gate))
 import gate_test_tag_exists as _gte
 GATES.append(("G443", _gte.NAME, _gte.gate))
 
-# G580: `*.gz` في assets بيتشال منه اللاحقة في الـAPK — كود بيقراه بـGZIPInputStream بيموت بصمت.
-# الموديول CLI (لازم --root) فمش مسجّل زي الباقي؛ الربط هنا بمهايء بياخد الجذر من الرن.
-import gate_no_implicit_gz as _gnig
-def _g580(root):
-    exc = _gnig.load_exceptions(root)
-    ok, total, bad = _gnig.report(root, exc, quiet=True)
-    if not ok:
-        return False, "أصل .gz مقروء بالاسم وبـGZIPInputStream: %d من %d — %s" % (
-            len(bad), total, " · ".join(str(b) for b in list(bad)[:4]))
-    return True, "أصول .gz=%d · صفر قراءة بالاسم الخام" % total
-GATES.append(("G580", "لا أصل .gz بيقراه الكود بنفس الاسم بـGZIPInputStream", _g580))
+# 2026-12-13: ربط G580 هنا كان **تكرار** — البوابة مسجّلة أصلًا من `gate/g580_g582.py`
+# باسم «gz asset name matches reader»، وG164 مسكت التكرار. الربط الزيادة اتشال.
+
 
 # G328: بوابة تقسيم أقسام oi — كانت مكتوبة براس G181، وG181 محجوز لبوابة «شاشات UDSpec موصولة»،
 # فكانت بتقرا نفسها بوابة تانية وعمرها ما اشتغلت. اتاخد ليها رقم من بلوكي (G320-G339).
@@ -8196,7 +8188,10 @@ def _g328(root):
     _m = _ilu.module_from_spec(_spec)
     _spec.loader.exec_module(_m)
     if hasattr(_m, 'check'):
-        fails, n = _m.check(root)
+        try:
+            fails, n = _m.check(root)
+        except Exception as e:  # 2026-12-13: كان بيرمي FileNotFoundError ⇒ «BROKEN» بلا سبب مقروء
+            return False, "البوابة وقعت: %s: %s" % (e.__class__.__name__, e)
         if fails:
             return False, "كتب=%d · %d مخالف: %s" % (n, len(fails), " · ".join(fails[:5]))
         return True, "كتب=%d · بصمة العناوين + نسبة التقسيم سليمة" % n
@@ -8205,6 +8200,24 @@ def _g328(root):
         return False, "gate_oi_split.py مفيهوش check() ولا gate() — البوابة مش قابلة للتنفيذ"
     return fn(root)
 GATES.append(("G328", "تقسيم أقسام oi مطابق للمصدر: بصمة العناوين + نسبة التقسيم", _g328))
+
+# 2026-12-13: الأربعة اللي فوق اتوصلوا بلا كاناري ⇒ «بوابة بلا عطل مزروع» = تغطية على الورق.
+# كل واحد بيزرع العيب اللي بيمنعه بالحرف. G442/G328 بياناتهم حقيقية بس، فسجلّهم «غير مقيس (مسموح)».
+CANARY["G441"] = ("__files__", [
+    ("app/src/main/java/com/zadmuslim/app2/ZzCanaryGuard.kt",
+     'package com.zadmuslim.app2\n\nfun save() {\n'
+     '    Guard.safe("w", Unit) { CryptoStore.writeNow("k", byteArrayOf(1)) }\n}\n')])
+CANARY["G442"] = ("__files__", [
+    ("tools/apple_limits.py",
+     'MIN_TOKENS = ("TOUCH", "TOUCH_TARGET_DP")\nR = r"(?:sizeIn|defaultMinSize)\\("\n')])
+CANARY["G443"] = ("__files__", [
+    ("app/src/main/java/com/zadmuslim/app2/ZzCanaryScreen.kt",
+     'package com.zadmuslim.app2\nobject ZzCanaryScreen {\n  fun a() { Box(Modifier.testTag("zz_direct")) }\n}\n'),
+    ("app/src/test/java/com/zadmuslim/app2/ZzCanaryTest.kt",
+     'package com.zadmuslim.app2\nclass ZzCanaryTest {\n  fun t() { onNodeWithTag("zz_invented") }\n}\n')])
+CANARY["G328"] = ("__files__", [
+    ("corpus/zz_canary_328.txt", "canary: مصدر oi مش موجود في الشجرة المصنوعة\n"),
+])
 
 
 # ---------------------------------------------------------------- G142: صفر علامة تعارض
@@ -10086,6 +10099,10 @@ CANARY["G205"] = ("__files__", [
      "package com.zadmuslim.app2\n// يرسم mushaf/frame_d09_1332x2808.webp\n"),
 ])
 _REQUIRES_REAL_DATA["G204"] = "محتاج .github/workflows/gates.yml الحقيقي"
+# 2026-12-13: البوابتين دول بيقيسوا ملفات/مصادر حقيقية بس، والشجرة المصنوعة بتعلن نفسها
+# بـ`tools/SYNTHETIC_TREE.txt` — فالغياب هناك مقصود، مش عطل.
+_REQUIRES_REAL_DATA["G442"] = "بيقرا tools/apple_limits.py الحقيقي (الشجرة المصنوعة معلّمة SYNTHETIC)"
+_REQUIRES_REAL_DATA["G328"] = "محتاج مصادر oi الحقيقية (corpus/) — الشجرة المصنوعة مالهاش" 
 
 
 # ============ G192: BUILD_ATTESTATION — إثبات بناء حتمي موقّع (main، 2026-12-13) ============

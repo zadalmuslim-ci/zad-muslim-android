@@ -74,6 +74,13 @@ class ButtonSweepRobolectricTest {
 
     @get:Rule val rule = createComposeRule()
 
+    /**
+     * 2026-12-13 (كومبايل أحمر — COMPILE=FAIL مقيس): الاتنين كانوا متعرّفين **جوّه** التست،
+     * و`shot()` دالة عضو فمش شايفاهم (Unresolved reference). اتنقلوا لمستوى الكلاس.
+     */
+    private val emptyShots = ArrayList<String>()
+    private val shotFail = ArrayList<String>()
+
     /** نفس حل `GoldenScreensTest`: المحتوى بيتحمّل من `MainActivity`، والقاعدة هنا بلا activity. */
     @org.junit.Before fun bootForContent() {
         if (!Data.ready.value && !Data.loadFailed.value) {
@@ -285,13 +292,11 @@ class ButtonSweepRobolectricTest {
         var guarded = 0
         var unstableRows = 0
         val deadList = ArrayList<String>()
-        val emptyShots = ArrayList<String>()
         // 2026-12-13: من ٢٧٦ شاشة اتفتحت في الرن، ٥٠ بس كان فيها عنصر قابل للضغط. الـ٢٢٦ الباقيين
         // لازم يطلعوا بالاسم عشان يتفرّقوا: شاشة عرض مقصودة (قايمة مسموحة بسبب) ولا شاشة مكسورة.
         val zeroClick = ArrayList<String>()
         var unnamedCount = 0
         val unnamedList = ArrayList<String>()
-        val shotFail = ArrayList<String>()
 
         for (def in screens) {
             if (System.currentTimeMillis() - startedAt > budgetMs) { truncated = true; break }

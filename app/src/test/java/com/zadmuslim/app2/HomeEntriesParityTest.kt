@@ -4,9 +4,9 @@ package com.zadmuslim.app2
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
-import androidx.compose.ui.test.onNode
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -34,7 +34,7 @@ class HomeEntriesParityTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
 
     @org.junit.Before fun dataReady() {
-        rule.waitUntil(15_000) { Data.ready.value || Data.loadFailed.value }
+        rule.waitUntil(UiWait.CAP_MS) { Data.ready.value || Data.loadFailed.value }   // G210: سقف واحد
         CorpusImport.skipped = true
     }
 

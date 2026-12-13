@@ -362,7 +362,8 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
     val searchState = remember { LibSearchState(searchList) }
     fun goTab(i: Int) {
         tab = i
-        LibTabs.write(i)
+        // 2026-12-13 (G212): نتيجة الحفظ مستهلكة — التبويب بيتغيّر على الشاشة، وفشل الحفظ بيتسجل.
+        if (!LibTabs.write(i)) ErrLog.log("STATE", "libtab not saved: " + i)
         view = when (i) {
             0 -> OiView.Cats
             1 -> OiView.AllBooks

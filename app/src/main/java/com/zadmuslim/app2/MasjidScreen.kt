@@ -50,14 +50,16 @@ fun MasjidScreen(onBack: () -> Unit = {}) {
 
     fun setMasjid(next: Masjid?) {
         if (next == null) {
+            // 2026-12-13 (G212): الفشل اتسجّل جوه MasjidStore؛ الشاشة بتفضل على المسجد المحفوظ
+            // بدل ما تعرض «مفيش مسجد» وهو لسه على القرص.
+            if (!MasjidStore.clear(ctx)) return
             masjid = null
-            MasjidStore.clear(ctx)
             IqamaAlarms.cancelAll(ctx)
         } else {
             // التفضيلات نقطة بداية للمسجد الجديد؛ مسجد عنده فروق ما بيتمسحش (seedFrom).
             val seeded = next.seedFrom(prefs)
+            if (!MasjidStore.save(ctx, seeded)) return
             masjid = seeded
-            MasjidStore.save(ctx, seeded)
             IqamaAlarms.armAll(ctx)
         }
     }

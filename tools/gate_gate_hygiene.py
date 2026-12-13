@@ -55,6 +55,40 @@ def audit(registry, canary, requires_real):
                 if os.path.isfile(cand):
                     src = open(cand, encoding="utf-8", errors="replace").read()
                     mod = m.group(1)
+            if mod in ("gates", "__main__", ""):
+                # 2026-12-13: تفويض بـalias — `def _g184(root): return _m184.gate(root)`.
+                # القياس كان بيقف على سطر التسجيل (٥٧ حرف) ويقول «بوابة فاضية» على بوابة حقيقية
+                # كودها في موديول. الحكم بقى على كود الموديول اللي الـalias بيشاور عليه.
+                m2 = re.search(r'return\s+([A-Za-z_]\w*)\s*\.\s*\w+\s*\(', src)
+                gfile = inspect.getsourcefile(fn) or ""
+                if m2 and gfile and os.path.isfile(gfile):
+                    alias = m2.group(1)
+                    gtext = open(gfile, encoding="utf-8", errors="replace").read()
+                    mm = re.search(r'^\s*(?:import\s+(gate_\w+)\s+as\s+' + alias +
+                                   r'|from\s+(gate_\w+)\s+import)\b', gtext, re.M)
+                    tgt = (mm.group(1) or mm.group(2)) if mm else ""
+                    if tgt:
+                        cand = os.path.join(os.path.dirname(gfile), tgt + ".py")
+                        if not os.path.isfile(cand):
+                            cand = os.path.join(os.path.dirname(gfile), "gate", tgt + ".py")
+                        if os.path.isfile(cand):
+                            src = open(cand, encoding="utf-8", errors="replace").read()
+                            mod = tgt
+        if mod in ("gates", "__main__", "") and len(src.strip()) < MIN_CODE_CHARS:
+            # 2026-12-13: الغلاف الرقيق `def _g184(root): return _lib_visibility(root, 'g184')`
+            # كان بيتقاس لوحده (٥٧ حرف) ويتقال عليه «بوابة فاضية» — والكود الحقيقي في الدالة
+            # المحلية اللي بيناديها. الحكم بقى على الغلاف + الدوال المحلية اللي بيناديها.
+            try:
+                _m3 = __import__(fn.__module__)
+                for _n in set(re.findall(r'\b([A-Za-z_]\w*)\s*\(', src)):
+                    _f2 = getattr(_m3, _n, None)
+                    if callable(_f2):
+                        try:
+                            src += inspect.getsource(_f2)
+                        except (OSError, TypeError):
+                            pass
+            except Exception:
+                pass
         need = MIN_MODULE_CHARS if mod not in ("gates", "__main__", "") else MIN_CODE_CHARS
         if len(src.strip()) < need:
             bad.append("%s (%s): الكود %d حرف (المطلوب %d) — بوابة فاضية أو سطر واحد"

@@ -62,7 +62,7 @@ class WriteLatencyTest {
             "ReaderHighlight.write" to { ReaderHighlight.write("book", 12, 3..9) },
             "Muezzins.choose" to { Muezzins.choose(ctx, "16dce64a") },
             "LibTabs.write" to { LibTabs.write(2) },
-            "RulerScreen.set" to { RulerScreen.set(ctx, 1.5f) },
+            "RulerCal.set" to { RulerCal.set(ctx, 1.5f) },
             "HifzStore.savePlan" to { HifzStore.savePlan(null) },
             "MasjidStore.save" to { MasjidStore.save(ctx, Masjid("مسجد", 30.0, 31.0, emptyMap())) },
         )

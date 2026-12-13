@@ -686,7 +686,7 @@ fun Prayer() {
     }
     LaunchedEffect(Unit) {
         if (!PrayerAlarms.canNotify(ctx) && !NotificationGate.askedBefore(ctx)) {
-            NotificationGate.markAsked(ctx)
+            if (!NotificationGate.markAsked(ctx)) ErrLog.log("STATE", "notify-asked not persisted")
             NotificationGate.onRequestForTest?.invoke(NotificationGate.PERMISSION)
             runCatching { askOnFirstVisit.launch(NotificationGate.PERMISSION) }
                 .onFailure { ErrLog.log("NOTIFY", "prayer-screen request failed: " + it.javaClass.simpleName) }
@@ -894,7 +894,7 @@ fun Prayer() {
                             .zadClickable {
                                 when (cardStep) {
                                     NotificationGate.Step.REQUEST -> {
-                                        NotificationGate.markAsked(ctx)
+                                        if (!NotificationGate.markAsked(ctx)) ErrLog.log("STATE", "notify-asked not persisted")
                                         NotificationGate.onRequestForTest?.invoke(NotificationGate.PERMISSION)
                                         runCatching { askNow.launch(NotificationGate.PERMISSION) }
                                     }

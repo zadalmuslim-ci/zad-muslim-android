@@ -491,8 +491,9 @@ class AdhanSettingsState(val ctx: Context) {
     // ويبلع الاختيار اللي المستخدم لسه عمله — المفتاح يرجع مكانه والمستخدم مش فاهم ليه.
     // القرار بيتحفظ ويتعرض؛ فشل التسليح يتسجل ويظهر في سطر الحالة، مش يقلب الاختيار.
     private fun commit(n: PrayerSettings.S): Int {
+        // 2026-12-13 (G212): النتيجة كانت بتتبلع — فشل حفظ المواقيت كان بيعدّي بلا أثر.
+        if (!PrayerSettings.save(ctx, n)) ErrLog.log("PRAYER", "prayer settings not persisted")
         s = n
-        PrayerSettings.save(ctx, n)
         return runCatching { rearm() }.getOrElse {
             ErrLog.log("PRAYER", "rearm after change failed: " + it.javaClass.simpleName); scheduled
         }

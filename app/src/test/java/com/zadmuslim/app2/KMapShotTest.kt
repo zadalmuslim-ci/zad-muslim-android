@@ -33,7 +33,7 @@ import java.io.File
  *
  * **إصلاح ٢٠٢٦-١٢-١٣ بعد رن الـCI الأول (تلات تستات حمرا):**
  * ١) `shot1` كان بيقع بـ«Condition still not satisfied after 2000 ms» — `waitForIdle()` بيستنى سكون،
- *    والخريطة بتبني المسارات على أول مقاس كانفس. بقى `waitUntil` على وجود `kmap_root` بميزانية ٣٠ ثانية.
+ *    والخريطة بتبني المسارات على أول مقاس كانفس. بقى `waitUntil` على وجود `kmap_root` بميزانية `UiWait.CAP_MS` (سقف واحد، G210).
  * ٢) `shot2` كان بيتوقّع إن pinch **للبرّه** يزوّد الرقم؛ الخريطة بتفتح أصلًا على إطار الأماكن (≈×٢١ قريب
  *    من السقف ٢٤)، فالتكبير للداخل كان بيتقفل على السقف. بقى الإيماءة **للداخل** (تقرّب على مصر والسعودية)
  *    والفحص إن الرقم **اتغيّر** في أي اتجاه — مش إنه كبر.
@@ -110,10 +110,10 @@ class KMapShotTest {
             ZadKnowledgeMap(countries = countries, modifier = Modifier.fillMaxSize())
         }
         // سكون مش مضمون بعد setContent (المسارات بتتبني على أول مقاس كانفس) — بنستنى وجود الجذر.
-        rule.waitUntil(30_000) {
+        rule.waitUntil(UiWait.CAP_MS) {
             rule.onAllNodesWithTag("kmap_root").fetchSemanticsNodes().isNotEmpty()
         }
-        rule.waitUntil(30_000) {
+        rule.waitUntil(UiWait.CAP_MS) {
             rule.onAllNodesWithTag("kmap_canvas").fetchSemanticsNodes().isNotEmpty()
         }
         rule.waitForIdle()

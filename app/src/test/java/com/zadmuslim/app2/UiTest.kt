@@ -559,6 +559,8 @@ class UiTest {
         rule.onAllNodesWithText("" + ch["title"], substring = true).onFirst().assertExists()
         rule.onNodeWithTag("back_home").performClick(); rule.waitForIdle()
         openHome("library")
+        // 2026-12-13 (كومبايل أحمر): `lib` كان متعرّف في تست تاني (سطر 436) — مش في النطاق هنا.
+        val lib = Oi.load(Assets.oi)!!
         rule.scrollToAndAssert(hasTestTag("oi_legacy_1"), scrollCapFor(lib.books.size))
         rule.onNodeWithTag("oi_legacy_1").performClick(); rule.waitForIdle()
         rule.onNodeWithTag("oi_bookname").assertTextEquals("دليل الفالحين لابن علان")

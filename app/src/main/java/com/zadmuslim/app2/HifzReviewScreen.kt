@@ -131,11 +131,16 @@ fun HifzReviewScreen() {
                             val item = Hifz.newItem(pick, t, ref, today)
                             val before = deck.size
                             val next = Hifz.add(deck, item)
-                            deck = next
-                            HifzStore.saveDeck(next)
-                            note = if (next.size == before) "العنصر ده موجود بالفعل" else null
-                            title = ""
-                            ref = ""
+                            // 2026-12-13 (G212): الحفظ الأول — القايمة على الشاشة ما بتتقدمش غير لما القرص
+                            // يقبل، والخانة بتفضل مليانة عشان المستخدم يعيد المحاولة بدل ما يكتب تاني.
+                            if (HifzStore.saveDeck(next)) {
+                                deck = next
+                                note = if (next.size == before) "العنصر ده موجود بالفعل" else null
+                                title = ""
+                                ref = ""
+                            } else {
+                                note = SaveNote.FAILED
+                            }
                         }
                     },
                     modifier = Modifier.testTag("hifz_add_btn"),

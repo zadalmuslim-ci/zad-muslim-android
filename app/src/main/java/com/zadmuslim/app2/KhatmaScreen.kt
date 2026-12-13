@@ -49,9 +49,13 @@ fun KhatmaScreen() {
 
     fun setPlan(next: Khatma.Plan) {
         // SAFE-MAIN: setPlan بيتنادى من أزرار الشاشة بس (onClick) — على الـmain
-        plan = next
-        HifzStore.savePlan(next)
-        error = null
+        // 2026-12-13 (G212): الخطة على الشاشة ما بتتغيّرش غير لما تتكتب على القرص.
+        if (HifzStore.savePlan(next)) {
+            plan = next
+            error = null
+        } else {
+            error = SaveNote.FAILED
+        }
     }
 
     val state = plan?.let { Khatma.reschedule(it, today) }
