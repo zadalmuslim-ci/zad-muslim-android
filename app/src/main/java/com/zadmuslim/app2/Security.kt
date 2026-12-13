@@ -865,7 +865,9 @@ object KeyRing {
         // تست JVM ⇒ كل شاشة محتوى بتقع على «تعذّر تحميل محتوى هذه الشاشة» (٦٥ من ٩٨) و`Packs.ready=false`.
         // الحزمة مختومة بالشهادة المتوقّعة، فالمفتاح بيتحسب منها؛ وعلى أي جهاز حقيقي `actual` مش بترجع null فالفرع ما بيتنفّذش.
         val actualPin = certPin ?: SignatureGuard.actual(ctx)
-        val pin = actualPin ?: if (SignatureGuard.onJvmHost()) {
+        // 2026-12-14: نفس ثغرة `verify` بالحرف — `actual` بترجّع null للغياب **وللرفض**، فالفرع ده كان بيفتح
+        // الـkeyring بالشهادة المتوقّعة لو الشهادة موجودة ومرفوضة. الشرط بقى يشترط **غياب الشهادة فعلًا**.
+        val pin = actualPin ?: if (SignatureGuard.onJvmHost() && !SignatureGuard.signersPresent(ctx)) {
             ErrLog.log("KEYRING", "not measured: no signingInfo on a JVM host — opening with the pinned release certificate")
             CertPolicy.EXPECTED_CERT_SHA256
         } else null
