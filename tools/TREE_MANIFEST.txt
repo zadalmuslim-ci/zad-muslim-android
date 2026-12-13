@@ -1153,7 +1153,7 @@ dacbe8a7e3b46293c16410cb839146b69ddedd15eddf7f11ee9f7125a4b07873  ./app/src/main
 ae37cb8211dc60afa0e01904cae0d96c4dfc719fbde93ed974e1e0a8b8c55567  ./app/src/main/java/com/zadmuslim/app2/Screens.kt
 3d56fc397aa35e15a06ffd76f3706a912f0c89d85785abbc2f533d460f8748b2  ./app/src/main/java/com/zadmuslim/app2/Seal.kt
 babbe69df31ea6ba0bb70b7d62b2001d12133c0df2eee0578706cdd701b0739e  ./app/src/main/java/com/zadmuslim/app2/SecureScreen.kt
-11386bd06e1e3fc75ee6510227917862dbebf1f1093abf330a2e7ad9dcc807d2  ./app/src/main/java/com/zadmuslim/app2/Security.kt
+d45663984fa274bf8efa068a654647870bb562dbd7a1b5010b56b59622ea5a50  ./app/src/main/java/com/zadmuslim/app2/Security.kt
 e50c22b7d3570bc14996276bf20300f1e58c4605220418ae05316be3973e342a  ./app/src/main/java/com/zadmuslim/app2/SecurityAudit.kt
 81456386d3c85af56a24addf77c7d33da08b4283ea186b434067447bc4f8801d  ./app/src/main/java/com/zadmuslim/app2/SelfCheckScreen.kt
 9149841436c6e7095d6ff3245c714f4306457b6c8b97b68c32735c537b1d8a40  ./app/src/main/java/com/zadmuslim/app2/SelfCheckVerdict.kt
@@ -2005,8 +2005,7 @@ aebfa095f94fe87bc64e6c9d6c5a4b7cf854779d6be7cfa00665126a389935ce  ./core/src/mai
 8f1f4dda991190c199a2425c7354931ddf37a35a7b34d5030f107dc82b25fded  ./core/src/main/kotlin/zadcore/Takhrij.kt
 cd7ebcd252576b7e08f41016467c56628f1ff070e5e54c3e542c82a7c6346a45  ./core/src/main/kotlin/zadcore/Wisdom.kt
 5eec5c408fc57c1a174318cffa9ffc124434866bf5c35edd20802fc1baf6a192  ./core/src/main/kotlin/zadcore/ZsiDocs.kt
-6b86ef9dd36e5b7ef8519f3d258c99f0f54641c9a3754bc9738d0840b61c60cc  ./core/src/main/kotlin/zadcore/search/ArabicNorm.kt
-55fd49baa2cfee717a533b7ce7a0cbb6347d41632ea1bded4c61f91d19fc27e7  ./core/src/main/kotlin/zadcore/search/ArabicVariants.kt
+5c3fa396ba3d93e9476a60874253e2c5c5d6f555918365748532ae912cc2b69b  ./core/src/main/kotlin/zadcore/search/ArabicNorm.kt
 1c8732ca12313e15a8a46156bd9a2844189bcd1a6915c33af6f13478c7780b4c  ./core/src/main/kotlin/zadcore/search/CorpusIndex.kt
 8ccc1da9ba6ee26b7233d60a52a3b401193dbd78deeca4242210427116942c21  ./core/src/main/kotlin/zadcore/search/CorpusSearch.kt
 9fbf36927ec70a8d6274e982e204b542e9003ac1f5cf2dd3cd7757fdc8e982e1  ./core/src/main/kotlin/zadcore/search/Paragraphs.kt
@@ -2058,7 +2057,6 @@ b98eb102583e31d035bd1a18f6642ec88bb47ce3cffd5831bfd1b0c88a0bc5b0  ./core/src/tes
 abd1af4f5570e097445ffd4d528136329b6f8aa83f794eee35c1feadccf9028d  ./core/src/test/kotlin/zadcore/search/CorpusSearchTest.kt
 379cd83a89b43f8a243f67237d9eea72cef582052da1bcd7a3492335e4353712  ./core/src/test/kotlin/zadcore/search/ParagraphsTest.kt
 f92f69aed514f6538a8da0087239316fa2813627bc8e71e260759f0d6b88053e  ./core/src/test/kotlin/zadcore/search/SearchBench.kt
-d1ccefbb2004120d66b21c51c9fe7d0104dc8bba3f87c380823f06fcb767d815  ./core/src/test/kotlin/zadcore/search/SearchVariantsTest.kt
 d818289b280d95274444ae4b882d12773d66143bc138bf62e82e75fe262638ec  ./corpus/archive/oi_lz/dalayl02.lzma
 10720652b503129ce20ea6b313b42d83b9b5961f7e7ab32be552b5c13f5aeb17  ./corpus/archive/oi_lz/dalayl03.lzma
 83fe5b98138951bb71cca2a3265b10a058f60c332309ee53d3245b1c8d8925bb  ./corpus/archive/oi_lz/dalayl04.lzma
@@ -2193,7 +2191,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-924487da602a13ed79d501b1401c4de8c47e4a0dd406a11ec6b3fddacb191920  ./docs/NUMBERS.md
+bec25fea0340375c15614083ee0dd55f1e0db2b9a25c6ab5ef79b9adce2d0806  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 822e5f51d3a2e53e85ca30e806442ad01e6103d678038a0e78d2328b5dd7b6b5  ./docs/SEARCH.md
@@ -2245,7 +2243,7 @@ b6010cc90b5b6876145e2ae80a616ab316757afa913af8038f4643b7a5c8bc49  ./tools/DEFECT
 d340b9e1e26344918ae0972a221e35a88e13fe4a905c05a5a19d1c3c8b475e3a  ./tools/DRAWABLE_RESERVED.txt
 8fdd785bf3860484079dbbd2d900d1763d02292ac4607377dff081264f85d367  ./tools/FOOTNOTE_SPANS.tsv
 0abf9f4b137a8e2c485ff136cffb68fdaa78188e1cb604e8fb8460d42a6e149a  ./tools/G82_SPEC.md
-6b89630d801a82d528aeadd0e63b528f6100e4edbeb858c33d7a82de6e97be78  ./tools/G85_EXCEPTIONS.tsv
+f23602118039f1760d16165b561afdfc6109dea2fdba90a7ccc61a8e6db216fa  ./tools/G85_EXCEPTIONS.tsv
 718370b20bc3581911bfab44f4e7c1b9ea9fd8631e10852c26d0a6951c480688  ./tools/GLOSSARY.tsv
 53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3  ./tools/GOLDEN_BASELINE.txt
 5c5f32d8500bfe8237a8dea01f2a029b61da40f19bd6cef050b4bd03fd756524  ./tools/HARDCODED_DIGEST_ALLOW.tsv
@@ -2416,7 +2414,6 @@ eb224bd65352f9c48c11ac0efde57f39b5f3d8245f78e23c7ee7a1a4e1478140  ./tools/defect
 b29ceb371e05fe6adc4ecc82c8810422ceb33947fa885203f6b4f4d98833d2cc  ./tools/defects/check_ref_editions.py
 82c775773db354628b89d3bd2b6d50f074e4d88c264259d881fa38a3bb3b8e65  ./tools/defects/compare_pack_hashes.py
 ac90a2f307a2bb9e4bc5e19e932cdbcfa46f26b3429b395b2a531f307545dbcf  ./tools/defects/library-audit.tsv
-5c69eecd398ce0dd5149688142760233026b3c6368627b0955227c879726f0b9  ./tools/defects/spell-variants-42563.tsv
 982ff24a0c4ad1106ea677a7f7e675a734b4785d5ae2d1ee180c1f55c4cf9ac2  ./tools/design_v2_gate.py
 07c8d606e42c8b2de5c4275bee04f3431cf3134a9bacf24da65a479653f828cd  ./tools/detect_footnotes.py
 0438eaf0b8799d62572ba66070b95879cc05f5eb6e65bfba420855aa315671b8  ./tools/diffdir.py
@@ -2606,14 +2603,14 @@ afd7e549def8ad6429b40e1f35a784022b0af57ae9cfcbee5f612c42e23d19f6  ./tools/mutamm
 c7060722e7d3ebf3448c8eaf05250a09e2b7b910f725610012e1b70814d51cb4  ./tools/mutammim_audit.py
 7be7ffbb3aa79df66897e9fa2fd6ee0bc4a3c89ec695de92763b96f66024bb3c  ./tools/mutammim_daemon.sh
 93853f9e22693967b0092711e40686fd041cb9c72f1a1500d4c012e3c989c771  ./tools/mutammim_fill.py
-ab3507d6eb82f5dc119500a8d78155fbe7853c423947f13a10e86815e378f0f9  ./tools/mutammim_heartbeat.txt
+4a8466b83f2e3bde8bfe50f679c6fc887ec238c30137448768decbf600f1ec43  ./tools/mutammim_heartbeat.txt
 52e7cdaca930ff8ad9c6cd70d5a59ceb093a3812277abc956cd7113ce8de1e49  ./tools/mutammim_install.py
-0a4e6aafbe0a18c49e489cc44a9b5f6389e45f1451e688a0c242f6793b56b048  ./tools/mutammim_log.tsv
+76e8fb972964d1820753b3e18a8e9679965b5d70bf9f1ad48a048f1545966fdf  ./tools/mutammim_log.tsv
 1b0314b8b5b4afa32d340b2fc22c82ce14899b8137c9fbd48b14176037abc190  ./tools/mutammim_plan_alerts.py
 df303109cbf7400ae416c77444f32a34637352e6138fd7bed66e9fbd5069427f  ./tools/mutammim_probes.py
-c5f05cfd85d1fb69415e30115074cd097f68340957e954673b852a22d13dd63b  ./tools/mutammim_report.md
+a39965a23c2602948bda112667a775ee84752b37d36966c7e21ba711a6e39dfd  ./tools/mutammim_report.md
 b95240f79b4895f38d4f4f5c1f369cf4f36784a76da6543ef14efd6f225744e6  ./tools/mutammim_seed.json
-b4115313294f3f03bd74a5f6745914fdfb0ab01d76c198ef3d1fdd30b80decaf  ./tools/mutammim_state.json
+60cc3dd97ebc31fad93916102025033ae100527e48d3f62214fd06d1f719682e  ./tools/mutammim_state.json
 548b1f87a4d691e1b9eb06bd56389df8ba351c64ef115379efe1fd0f34c2306a  ./tools/mutation_check.py
 2f52467923aa017f0cabc83e423d6fa6ac1abcfae435ed1e8949dfaa0365208f  ./tools/name_decisions.tsv
 affcde96d86a254f4547542cba2765d7388bafb09e20a9966500faeaa40cb97f  ./tools/next_id.py
@@ -2685,7 +2682,6 @@ f14efbddd43d92f1e97f535262c705c0607597c072c431f722a325cf5cfa4d39  ./tools/run_al
 a4224be53f52aad9661db87324928d4847bec8a57a53cd1f705bcf383f0c606c  ./tools/samples.py
 85f74e675d8541d150f2cb9d771c8491ff48e45fc783849619e9bb58f44366e8  ./tools/search_gold.py
 f15e01ebe6c3fe45b62bbb2111729161ba407d563e627cd4bf4949ddb742e00f  ./tools/search_index_build.py
-34a5a8510b96acd84d2b888cda8f288b6c77904e7354e28af352cc36b421b3b2  ./tools/search_reach.py
 f25b75b8e87419376a10f72203ea2fa95774e63fdf40a70b4f8f91626c8b6b03  ./tools/search_text_baseline.txt
 adc7a6f5459ff41c25a8796bc9f0d2309a09b6971ebd06f66a704e696b6ea749  ./tools/section_dup_allow.tsv
 742ed7f74c3f152a903390f52ff36047feaf7a41adb64620e504fe8bc593b7f7  ./tools/section_dup_gate.py
@@ -2734,7 +2730,7 @@ f6cba67772ac2d95ea3a69b45da10ffb0becb00447bf4c45421bef6b5e28b67a  ./tools/topic_
 42cd2d1309a7d70e9b528d3550bdc5c2fb7af40c65d42969951d0a25aab18d3c  ./tools/topics_build.py
 ac92ce6a0895765a85741b14a0d3daa4d84e204e1fd73e606d86af682a20df65  ./tools/topics_index.tsv
 31613f9b3738eb8aa418f88f860828d9c13e1d08acb3d6e5b4d3353868535121  ./tools/ui_audit.py
-0c40acd81b8a8496dbc4d1ef23c790f6dca20e1e856920e2f57638e1cdf2a133  ./tools/ui_pins.json
+91979e14bd110b4f35905d98551ccdda8ebd9ef817b54097ef34ba0ff11c0ccb  ./tools/ui_pins.json
 f450b908f10b419f567cb63de2b1c1e65ae9a4ab668ecf530f5cde685de00d43  ./tools/ui_spell_allow.tsv
 b13416911db32fecd48cb19312eeb99fae4c2eb8600ca677037736351b780b45  ./tools/ui_spell_forbidden.tsv
 8c7d479fb0f097b8973042685b4e11b1569875bc7ea23f742e27789e69d0300b  ./tools/unref_analyse.py
