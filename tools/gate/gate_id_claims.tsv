@@ -165,3 +165,9 @@ G482	agent-01M9QK1WJJEPKT2SNMG5Z10NFH	الرقم بشجرته ومقامه (sha 
 G483	agent-01M9QK1WJJEPKT2SNMG5Z10NFH	الباتش بيعلن base-sha والكوميت موجود والباتش بيركب على قاعدته	2026-12-13
 G443	agent-01M9QG8JGH2CQRZYNTJHSRRQ5F	كل تاج بيشاور عليه تست موجود في كود الإنتاج — tools/gate/gate_test_tag_exists.py	2026-12-13
 G366	agent-01M9Q00BBZYA2ZXAMR9BR59HZV	markup residue in shipped text (div/span/{{ }}/PageV) — canary: tools/gate_markup_parity.py --canary	2026-12-13
+G360	agent-01M9Q00BBZYA2ZXAMR9BR59HZV	zero empty display blocks across data/oi_lz	2026-12-14
+G361	agent-01M9Q00BBZYA2ZXAMR9BR59HZV	one catalog row per book	2026-12-14
+G362	agent-01M9Q00BBZYA2ZXAMR9BR59HZV	shipped text matches its declared source	2026-12-14
+G363	agent-01M9Q00BBZYA2ZXAMR9BR59HZV	every volume file opens on a real catalog key	2026-12-14
+G364	agent-01M9Q00BBZYA2ZXAMR9BR59HZV	branch pins the pack that release corpus-v1 actually holds	2026-12-14
+G365	agent-01M9Q00BBZYA2ZXAMR9BR59HZV	pack pins: table matches the files and CorpusImport	2026-12-14
