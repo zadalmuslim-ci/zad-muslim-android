@@ -187,6 +187,13 @@ jobs:
           APK="$(ls out/zad-ciTest-*.apk | head -1)"
           python3 tools/gate_search_index_apk.py --apk "$APK"
 
+      - name: Gate G500 ASSET-NAMES (كل أصل بيفتحه الكود موجود في الـAPK)
+        # 2026-12-13: الـAPK المسلَّم كان فيه assets/oi_search.idx خام والكود بيفتح oi_search.idx.gz.
+        run: |
+          set -euo pipefail
+          APK="out/zad-ciTest-${GITHUB_SHA::7}.apk"
+          python3 tools/gate_asset_names.py --apk "$APK" --tree .
+
       # الرفع قبل الهجوم وبـ always(): الحزمة المبنية لازم تفضل موجودة حتى لو بوابة الهجوم حمّرّت،
       # عشان الملف يتنزّل ويتقاس. الهجوم بوابة على نفس الملف، مش شرط لوجوده.
       - name: Gate APK-IS-THE-RIGHT-ONE (الملف هو نسخة الصوت، والتوقيع سليم، والحجم زي المتوقع)
