@@ -1,4 +1,4 @@
-MUTAMMIM cycle=3 at=2026-12-13T00:30:42+00:00 tree_sha=978aef94
+MUTAMMIM cycle=4 at=2026-12-13T00:48:57+00:00 tree_sha=fb64fc1a
 RATE closed_evidence=1 total=86 rate=0.00 prev=0.00 delta=+0.00 new_evidence=0 inflation_blocked=1 verdict=ESCALATE_MOHAMED+FAIL_STUCK_NUMBER+FAIL_NO_OUTPUT
 DELIVERY conditions=14 yes=2 no=12 deliver=NO
 COND id=build yes=NO code=NO inputs=1.0 BUILD_EXIT=1.0 ==0 NO; APK_BYTES=0.0 >0 NO
@@ -101,4 +101,4 @@ CLOSED|id|evidence
 
 EVENTS|id|event|owner|detail
 -|RATE_INFLATION_BLOCKED|-|claimed=1.16 prev=0.00
--|METHOD_CHANGE_REQUIRED|main|effort_probes=12 output_closed=0 streak=3
+-|METHOD_CHANGE_REQUIRED|main|effort_probes=12 output_closed=0 streak=4
