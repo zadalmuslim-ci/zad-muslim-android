@@ -34,6 +34,9 @@ object AboutApp {
     // السطر بقى الإهداء بس — الاسم والتليفون مكانهمش هنا ولا في أي شاشة.
     val dedicationLine: String get() = Dedication.LINE
 
+    /** 2026-12-13 (قرار main): إسناد إلزامي — رخصة MIT بتطلب ذكر المؤلف والمصدر. */
+    val creditsLine: String get() = "Zain Mahmood — arabic-diacritizer-public-release (MIT)"
+
     /** نص البروب: من مصدر حقيقي (BuildConfig)، مش ثابت مكتوب في الشاشة. */
     fun probe(): String = versionLine
 
@@ -59,6 +62,11 @@ fun AboutAppScreen(onOpen: (String) -> Unit) {
             modifier = Modifier.padding(top = Pad.s6),
         )
         Text(AboutApp.dedicationLine, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("aboutapp_dedication"))
+        Text(
+            AboutApp.creditsLine,
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.padding(top = Pad.s12).testTag("aboutapp_credits"),
+        )
         Text(
             AboutApp.sourcesLine(),
             style = MaterialTheme.typography.bodyMedium,

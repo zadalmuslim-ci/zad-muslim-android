@@ -1,6 +1,6 @@
 {
  "files": {
-  "app/src/main/java/com/zadmuslim/app2/AboutApp.kt": "7169bc0261ab84994b5b926a67140f8de39b09a64f70802f09b56ed96046c440",
+  "app/src/main/java/com/zadmuslim/app2/AboutApp.kt": "b12533079ab07a3ceaf2909f180e13d356659df04dc1d7a9ece3defc66b24029",
   "app/src/main/java/com/zadmuslim/app2/AboutPermissions.kt": "301a888eb307b6c7536256f34472586ec3c66e5cb78edaea0791c2caa4c291c9",
   "app/src/main/java/com/zadmuslim/app2/AdhanPrefs.kt": "445712473b2045741d1f270b5afd7ca40e17762cdb3820eb32a9c11faf55149d",
   "app/src/main/java/com/zadmuslim/app2/AdhanService.kt": "dfa01ca3f8bf7189a4396075cc62ff374fe5842dc95e77b2eb003f685bbb0393",
@@ -118,7 +118,7 @@
   "app/src/main/java/com/zadmuslim/app2/HomeOrnate.kt": "e33b7ff49ce335255cf2d97c5d6f8230959e9deb9c6010dd17846dc158fbc97c",
   "app/src/main/java/com/zadmuslim/app2/HomeScreen.kt": "07130defe00ebe537c676d294fadb9574b7b824be1b89ed03cd34e227634487c",
   "app/src/main/java/com/zadmuslim/app2/HonorBoardScreen.kt": "c1f934c50f115d2a965c0448c0b0cd94d964a0198ba141e131b2ddfaf6166bc4",
-  "app/src/main/java/com/zadmuslim/app2/Integrity.kt": "e3625a2b84c5ff22c5a6c668affd84eaf5be16a859cb7f5b667be61535ff013e",
+  "app/src/main/java/com/zadmuslim/app2/Integrity.kt": "d628815314e70d9ec3f745e94a1882e1dcb2508aff8149851b8ac5144c99caa9",
   "app/src/main/java/com/zadmuslim/app2/IqamaAlarms.kt": "9d480f5ba153eff0b850c3304cc008faf22f5ddcd6614111adba1e0533aa9de4",
   "app/src/main/java/com/zadmuslim/app2/IqamaPrefs.kt": "7ba1715bec34bdc069c10fa9658ddb9a7dc582e4813207ad9c6f307d5ff42a5b",
   "app/src/main/java/com/zadmuslim/app2/IqamaRules.kt": "aeabad8d25c6db0949fd9f7cd298ea9cecd1b284dc8a28e29b9dfe5920cd0960",

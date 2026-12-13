@@ -11,7 +11,7 @@ b5ba7caa9dde29a9ae3fc40d177d97f4ce01bfe690add655e2dbfcb6ade55865  ./.github/work
 679ddd67569a891cb4e30205c428a86e29dd3d81fbc58ecf41f202c8a0b63699  ./.github/workflows/deliver.yml
 2e3d476d9aa844b016f8889ee99731ce29eef479364809e63377bafe9d034d43  ./.github/workflows/emulator-matrix.yml
 d84a20d4c07d97792b9221519a71ba31c6a7f979fd737e68f0efa64b9df63246  ./.github/workflows/emulator.yml
-41d455592eec9c9c74629689583be2ae9db1716cacdc6c64c47f657d48d34050  ./.github/workflows/fast-apk.yml
+bb7e616245348c50b9fd260e80e8c20ef059c5d432dfb219de2e0f00d0ad85e3  ./.github/workflows/fast-apk.yml
 a38008cd2d69e7ca4fe32ede875d0dfee96f8d4d93f6d5136b272ab927747dde  ./.github/workflows/gates.yml
 cd61cf53d7228f64e59a0b3e370638530b90b9d8c414bdb508b55a19fb5a130c  ./.github/workflows/measures.yml
 ba59c45e74cc04f924dbed0eab2142242b76db2851d271969a7694d9361a5c5b  ./.github/workflows/motion.yml
@@ -969,7 +969,7 @@ bf31414d8b0ad2109d0391e660b10d786d84a5358c05e3d45547ef52d00b5c52  ./app/src/main
 e7d06fdfce83c74f9809f1ef23e3103e39059d62b18649eaa264de83fe6ea778  ./app/src/main/assets/wisdom.js
 31fa5888fa8d93910f08aec92f74bf9dfb92b70d8c965f9d665e57bd53291649  ./app/src/main/assets/world_map.js
 68d7a91b2fcabbb93e4762c7e36107507cffa8bf17341deb6abbb0d32779d199  ./app/src/main/assets/zsi_keys.tsv
-7169bc0261ab84994b5b926a67140f8de39b09a64f70802f09b56ed96046c440  ./app/src/main/java/com/zadmuslim/app2/AboutApp.kt
+b12533079ab07a3ceaf2909f180e13d356659df04dc1d7a9ece3defc66b24029  ./app/src/main/java/com/zadmuslim/app2/AboutApp.kt
 301a888eb307b6c7536256f34472586ec3c66e5cb78edaea0791c2caa4c291c9  ./app/src/main/java/com/zadmuslim/app2/AboutPermissions.kt
 445712473b2045741d1f270b5afd7ca40e17762cdb3820eb32a9c11faf55149d  ./app/src/main/java/com/zadmuslim/app2/AdhanPrefs.kt
 dfa01ca3f8bf7189a4396075cc62ff374fe5842dc95e77b2eb003f685bbb0393  ./app/src/main/java/com/zadmuslim/app2/AdhanService.kt
@@ -2251,7 +2251,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 9adcb03ab4438a97afdc7bc81ee02ccfadf908b2322fedbf5d907fa0cb8d5b0a  ./docs/HARMONY_PROBE.md
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
-efde859165ea5a1684f984dfe58fdb2ec5524bd531002d9fbdd057bfac1bd716  ./docs/NUMBERS.md
+76adf7b1b0170d04b31f9de04478d12974551a6fb27f40e1288499c228999597  ./docs/NUMBERS.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
 11f04703fe6c55989979e1f27e566d699a86229b6d210f9dd422d926601f5f0f  ./docs/README.md
 7bf8778537ddbae46595f7d9c6b855a0daed192fad571b859f0b189f433f6490  ./docs/SEARCH.md
@@ -2306,7 +2306,7 @@ b2cf0c85bb3a0e3bf6efb36cd137c342e8e86911baf095f038e0af658426bb18  ./tools/CONTEN
 7b89db481fdf4de923188790a0e739a61621e2e61ee3bd348a42d78fd126806d  ./tools/CapExp2.kt
 71a6acdaea8ad8df260e76f17225dac08a8d854d538b0617a458ed60f1999619  ./tools/CombinedGold.kt
 ea8133263cd06039379fb9ab17b64401b7f45db1316ea505f6d1b8d381fab781  ./tools/DEADEND_EXEMPT.tsv
-15596e6e06a4c268c0f90447e50b51ab19312ab0d901f8354d3cd4408b979509  ./tools/DECISIONS.tsv
+6d78ea83e1bdaa8bd82308743c42c31b28ca6a345661ed30b1dd973bb5030db3  ./tools/DECISIONS.tsv
 df6007018511dff76c81d0a60e837934b461cf7cdc03d61f27b56712fae29e6f  ./tools/DECISIONS_LESSONS.md
 24a4ba29714850e4f74d6ae315560ef970fa0ef54c9e418e516a3d1f2306b6a2  ./tools/DEFECTS.tsv
 65e337808ffd97db35a0d7be365690ff03abc7b58d43f549729e4e4c4d546187  ./tools/DEFECTS_D30.tsv
@@ -2835,7 +2835,7 @@ f6cba67772ac2d95ea3a69b45da10ffb0becb00447bf4c45421bef6b5e28b67a  ./tools/topic_
 42cd2d1309a7d70e9b528d3550bdc5c2fb7af40c65d42969951d0a25aab18d3c  ./tools/topics_build.py
 ac92ce6a0895765a85741b14a0d3daa4d84e204e1fd73e606d86af682a20df65  ./tools/topics_index.tsv
 0d8b4593f1abf32cc973046066e57d90f7215601c5b94373c657a11bab99ae58  ./tools/ui_audit.py
-f204142c34017fcd58ed1c0eaa438c0ef43a9ec845411306ba0ebcddfb47f2df  ./tools/ui_pins.json
+b36c155eb5058c029808c1848c70c71ef54ec1487433c506804ee9be2ac32ea1  ./tools/ui_pins.json
 f450b908f10b419f567cb63de2b1c1e65ae9a4ab668ecf530f5cde685de00d43  ./tools/ui_spell_allow.tsv
 b13416911db32fecd48cb19312eeb99fae4c2eb8600ca677037736351b780b45  ./tools/ui_spell_forbidden.tsv
 8c7d479fb0f097b8973042685b4e11b1569875bc7ea23f742e27789e69d0300b  ./tools/unref_analyse.py
