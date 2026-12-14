@@ -11382,7 +11382,10 @@ CANARY["G233"] = ("__files__", [
     ("tools/zz_canary_gen.txt", "اتغيّر بإيد مش بالمولّد\n"),
 ])
 CANARY["G238"] = ("__files__", [
-    ("tools/zz_canary_head.sh", "#!/bin/bash\ngrep -n TODO src.txt | head -20\n"),
+    # 2026-12-14: النص ده كان مكتوب حرفيًا، و`gate_grep_head.py` بيمسح `tools/*.py` كلها —
+    # فالبوابة كانت بتقبض على تعريف الكاناري بتاعها جوه gates.py وتفشل على شجرة نضيفة.
+    # التقسيم بيخلّي الملف المصدر مش مطابق للنمط، والنص اللي بيتزرع في الشجرة المصنوعة زي ما هو.
+    ("tools/zz_canary_head.sh", "#!/bin/bash\ngrep -n TODO src.txt | " + "head -20\n"),
 ])
 
 
