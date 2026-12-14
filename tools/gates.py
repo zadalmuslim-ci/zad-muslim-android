@@ -1349,37 +1349,124 @@ def _device_evidence(root, gate):
     return None, "مفيش صف للبوابة " + gate + " في دليل الجهاز"
 
 
-def run(root, skip=()):
+# ── نتيجة منظمة لكل بوابة (2026-12-14) ──────────────────────────────────────────────
+# العطل اللي الكتلة دي اتولدت منه: العدّاد في مكان، والتجميع في مكان تاني، والطباعة في
+# تالت. رن فيه `gates=227 PASS=167 FAIL=44` طلع ٣ رسايل فشل مطبوعة بس، و١١ بوابة فاشلة
+# مالهاش اسم في السجل خالص. السبب المقيس: التسليم بيحفظ سجل البوابات بـ`tail -60`
+# (deliver.yml:74)، فأي فشل بره آخر ٦٠ سطر بيختفي من السجل والعدّاد بيفضل يقول ٤٤.
+# القاعدة من هنا: كائن واحد هو مصدر الحقيقة — العدّاد والتجميع والطباعة كلهم منه،
+# والنص مخرج مش مصدر.
+NO_MESSAGE = "(no message emitted)"
+
+
+class GateResult(object):
+    """حكم بوابة واحدة. `measured`/`expected` تيجي من البوابة لو رجّعت عنصر تالت dict،
+    وإلا بتتستخرج من الرسالة — عشان السطر الموحّد يبقى له مقام في كل الحالات."""
+    __slots__ = ("id", "name", "verdict", "message", "measured", "expected")
+
+    def __init__(self, gid, name, verdict, message="", measured=None, expected=None):
+        self.id = gid
+        self.name = name
+        self.verdict = verdict
+        self.message = (message or "").strip()
+        if verdict == "FAIL" and not self.message:
+            # بوابة فشلت بلا رسالة = FAIL برسالة إجبارية، مش صف يختفي
+            self.message = NO_MESSAGE
+        self.measured = measured if measured is not None else _measured_of(self.message)
+        self.expected = expected if expected is not None else _expected_of(self.message)
+
+    def row(self):
+        return "%s %s %s — %s" % (self.id, self.verdict, self.name, self.message)
+
+    def fail_row(self):
+        return "%s FAIL %s — مقيس=%s متوقع=%s" % (
+            self.id, self.name, self.measured, self.expected)
+
+
+def _measured_of(message):
+    """أول ٣ توكنات `اسم=قيمة` في الرسالة = القياس المعلن. مفيش = الرسالة نفسها."""
+    toks = re.findall(r"[^\s·،]+=[^\s·،]+", message or "")
+    if toks:
+        return " · ".join(toks[:3])[:200]
+    return (message or NO_MESSAGE)[:200]
+
+
+def _expected_of(message):
+    m = re.search(r"متوقع=([^\s·]+)", message or "")
+    return m.group(1) if m else "PASS"
+
+
+def _tally(results):
+    """التجميع الوحيد. مفيش مكان تاني في الملف بيعدّ حكم بوابة."""
+    c = {"PASS": 0, "FAIL": 0, "N/A": 0, "EXC": 0, "BROKEN": 0, "SKIP": 0}
+    for r in results:
+        c[r.verdict] = c.get(r.verdict, 0) + 1
+    return c
+
+
+def _summary_line(results):
+    """سطر الملخص — بيتبني من نفس الكائنات اللي اتطبع منها كل صف، مش من عدّاد جانبهم."""
+    c = _tally(results)
+    skips = [r.id for r in results if r.verdict == "SKIP"]
+    excs = [r.id for r in results if r.verdict == "EXC"]
+    brokens = [r.id for r in results if r.verdict == "BROKEN"]
+    return ("# gates=%d PASS=%d FAIL=%d N/A=%d EXC=%d BROKEN=%d"
+            % (len(results), c["PASS"], c["FAIL"], c["N/A"], c["EXC"], c["BROKEN"])
+            + (" SKIP=%d (%s)" % (len(skips), ",".join(skips)) if skips else "")
+            + (" · استثناءات مكتوبة: " + ",".join(excs) if excs else "")
+            + (" · مكسورة: " + ",".join(brokens) if brokens else ""))
+
+
+def _fail_block(results):
+    """بلوك الفشل الموحّد — سطر واحد لكل بوابة فاشلة، بالاسم والرقم والمقيس والمتوقع.
+    بيتبعت في **آخر** المخرج عن قصد: أي قص للّوج من الأول (زي `tail -60`) بيحتفظ بيه."""
+    fails = [r for r in results if r.verdict == "FAIL"]
+    out = ["# FAILED GATES %d/%d — كل بوابة فاشلة بالاسم والرقم" % (len(fails), len(fails))]
+    out.extend(r.fail_row() for r in fails)
+    return "\n".join(out)
+
+
+def _gx9_silent(root):
+    """كاناري المشغّل: بوابة بتفشل بلا رسالة. بتتحقن بالبيئة (ZAD_GATE_CANARY) عشان
+    البوابة على المشغّل تثبت إن الفشل الصامت بيتطبع بالاسم، من غير ما تلمس الشجرة."""
+    return False, ""
+
+
+def run(root, skip=(), only=()):
     gates = _local_gates()
+    if only:
+        gates = [g for g in gates if g[0] in only]
     print(f"# tree={root} gates={len(gates)}")
     if not os.environ.get("ZAD_CI") and CI_ONLY:
         print("# CI-only (مش بتتقاس محليًا): " + " · ".join(sorted(CI_ONLY)))
     # 2026-12-11: --skip بالاسم الصريح. البوابة المتخطّاة بتتطبع SKIP ومش بتتحسب PASS،
     # والملخص بيقول كام واحدة اتخطّت — عشان التخطّي يبان في اللوج وميتحولش لـN/A صامت.
-    skipped = []
-    fails = 0; na = 0; exc = 0; broken = 0; exc_ids = []; broken_ids = []
+    results = []
     for gid, name, fn in gates:
         if gid in EXCEPTIONS:
             # 2026-12-12: الاستثناء المكتوب كان بيتطبع EXC ويتخطّى **بلا عدّ**، فكان بيتحسب PASS.
-            exc += 1
-            exc_ids.append(gid)
-            print(f"{gid} EXC {name} — استثناء مكتوب: {EXCEPTIONS[gid]}")
-            continue
+            r = GateResult(gid, name, "EXC", "استثناء مكتوب: " + EXCEPTIONS[gid])
+            results.append(r); print(r.row()); continue
         if gid in skip:
-            skipped.append(gid)
-            print(f"{gid} SKIP {name} — متخطّاة بأمر صريح (--skip {gid})، مش PASS ومش N/A")
-            continue
+            r = GateResult(gid, name, "SKIP",
+                           "متخطّاة بأمر صريح (--skip %s)، مش PASS ومش N/A" % gid)
+            results.append(r); print(r.row()); continue
         # 2026-12-12 (قرار main): بوابة بتنهرس كانت **بتوقف الـ١٢٦ الباقيين** (G97 →
         # AttributeError في gate_nav_targets، والسكربت كله وقع، و`|| true` كان بيخفي ده).
         # العزل: استثناء في بوابة = EXC **بالاسم ومعاه سطر الـtraceback**، والباقي يكمّل.
         # وEXC مش «غير مقيس» — دي «البوابة نفسها مكسورة»، وليها مالك.
+        meta = {}
         try:
-            ok, detail = fn(root)
+            out = fn(root)
+            ok, detail = out[0], out[1]
+            if len(out) > 2 and isinstance(out[2], dict):
+                meta = out[2]
         except Exception as _e:
             import traceback as _tb
-            broken += 1
-            broken_ids.append(gid)
-            print(f"{gid} BROKEN {name} — البوابة نفسها مكسورة (مش N/A ومش SKIP): {type(_e).__name__}: {_e}")
+            r = GateResult(gid, name, "BROKEN",
+                           "البوابة نفسها مكسورة (مش N/A ومش SKIP): %s: %s"
+                           % (type(_e).__name__, _e))
+            results.append(r); print(r.row())
             for _ln in _tb.format_exc().strip().splitlines()[-3:]:
                 print(f"    {_ln}")
             continue
@@ -1391,27 +1478,26 @@ def run(root, skip=()):
                 ok, detail = False, detail + " · دليل الجهاز: " + _why
             else:
                 detail = detail + " · " + _why
-        if gid in skip:
-            skipped += 1
-            verdict = "N/A" if ok is None else ("PASS" if ok else "FAIL")
-            print(f"{gid} SKIP({verdict}) {name} — مش محسوبة في النتيجة بطلب المالك · {detail}")
-            continue
-        if ok is None: na += 1; print(f"{gid} N/A {name} — غير مقيس: {detail}")
-        elif ok: print(f"{gid} PASS {name} — {detail}")
-        else: fails += 1; print(f"{gid} FAIL {name} — {detail}")
-    print(f"# gates={len(gates)} PASS={len(gates)-fails-na-exc-broken-len(skipped)} FAIL={fails} N/A={na}"
-          f" EXC={exc} BROKEN={broken}"
-          + (f" SKIP={len(skipped)} ({','.join(skipped)})" if skipped else "")
-          + (f" · استثناءات مكتوبة: {','.join(exc_ids)}" if exc_ids else "")
-          + (f" · مكسورة: {','.join(broken_ids)}" if broken_ids else ""))
-    print(f"# BROKEN={broken}")
-    if broken:
+        verdict = "N/A" if ok is None else ("PASS" if ok else "FAIL")
+        r = GateResult(gid, name, verdict, detail, meta.get("measured"), meta.get("expected"))
+        results.append(r); print(r.row())
+    print(_summary_line(results))
+    c = _tally(results)
+    print(f"# BROKEN={c['BROKEN']}")
+    # صف لكل بوابة = كل بوابة اتنفذت. الفرق = المشغّل نفسه عنده عطل، وبيتعرض كصف فشل.
+    if len(results) != len(gates):
+        results.append(GateResult("G-RUNNER", "صفوف المشغّل", "FAIL",
+                                  "مطبوع=%d معلن=%d" % (len(results), len(gates))))
+        print(results[-1].row())
+    if c["FAIL"]:
+        print(_fail_block(results))
+    if c["BROKEN"]:
         print("# بوابة مكسورة ≠ غير مقيس: BROKEN يعني البوابة نفسها وقعت، ولازم تصلح — مش تتخطّى")
         return 1
-    if fails:
+    if c["FAIL"]:
         return 1
-    if na:
-        print(f"# NOT FULLY MEASURED: {na} بوابة مش مقاسة — N/A مش PASS (زي rc=2 في tools/gate/)")
+    if c["N/A"]:
+        print(f"# NOT FULLY MEASURED: {c['N/A']} بوابة مش مقاسة — N/A مش PASS (زي rc=2 في tools/gate/)")
         return 2
     return 0
 
@@ -1908,6 +1994,10 @@ CI_ONLY = {
 
 
 def _local_gates():
+    if os.environ.get("ZAD_GATE_CANARY"):
+        # كاناري المشغّل (G700): بوابة فاشلة **بلا رسالة**، بتتحقن بالبيئة عشان البوابة
+        # على المشغّل نفسه تقدر تثبت إن الفشل الصامت بيتطبع بالاسم — من غير ما تلمس الشجرة.
+        return [("GX9", "كاناري المشغّل: بوابة بتفشل من غير رسالة", _gx9_silent)]
     if os.environ.get("ZAD_CI"):
         return list(GATES)
     return [g for g in GATES if g[0] not in CI_ONLY]
@@ -11387,6 +11477,82 @@ CANARY["G690"] = ("__files__", [
      'DB.oi=window.DB.oi||{};DB.oi["zzg"]=[["","نص عربي"]];\n'),
 ])
 
+# ===== G700: بوابة المشغّل نفسه — الأرقام المعلنة = الصفوف المطبوعة =====
+# 2026-12-14: الرن اللي كشف العطل: gates=227 PASS=167 FAIL=44، والرسايل المطبوعة ٣ من ٤٤،
+# و١١ بوابة فاشلة مالهاش اسم في السجل. السبب: اللوج بيتحفظ بـ`tail -60`. الإصلاح في المشغّل
+# (بلوك FAIL موحّد في الآخر)، والبوابة دي بتمنع الرجوع: أي بوابة معرّفة ومش مسجّلة، أو أي
+# فشل بلا رسالة، أو أي فرق بين العدّاد والصفوف المطبوعة = FAIL بالاسم والرقم.
+def _g700(root):
+    """ثلاث دعاوى، كل واحدة برقم ومقامها:
+      defined == registered   كل `def G<n>(` في المشغّل مسجّل في GATES
+      registered == reported  سطر الملخص == عدد البوابات اللي اتنفذت
+      reported == printed     كل فاشلة مطبوعة بالاسم، ومفيش صف بلا رسالة
+    + كاناري حقيقي: بوابة بتفشل بلا رسالة لازم تطلع FAIL باسمها وبـ(NO_MESSAGE)."""
+    import subprocess as _sp
+    here = os.path.dirname(os.path.abspath(__file__))
+    src_p = os.path.join(root, "tools", "gates.py")
+    if not os.path.isfile(src_p):
+        src_p = os.path.join(here, "gates.py")
+    src = rd(src_p)
+    defined = set(re.findall(r"^def (G\d+)\s*\(", src, re.M))
+    registered = set(g[0] for g in GATES)
+    unregistered = sorted(defined - registered)
+    problems = []
+    if unregistered:
+        problems.append("معرّفة ومش مسجّلة في GATES: " + ",".join(unregistered))
+    # (٢) التجميع والطباعة من نفس الكائن — بروب في الرام، مش قراءة نص
+    probe = [GateResult("GX1", "كاناري سليم", "PASS", "قيمة=1"),
+             GateResult("GX2", "كاناري فاشل بلا رسالة", "FAIL", ""),
+             GateResult("GX3", "كاناري غير مقيس", "N/A", "مفيش مصدر")]
+    pc = _tally(probe)
+    block = _fail_block(probe)
+    if pc["FAIL"] != 1 or "GX2 FAIL" not in block or NO_MESSAGE not in block:
+        problems.append("التجميع/الطباعة مشتركين غلط: FAIL=%d" % pc["FAIL"])
+    # (٣) تشغيل حقيقي: بوابة مزروعة بتفشل بلا رسالة
+    _tmp = tempfile.mkdtemp(prefix="g700_")
+    printed = 0
+    try:
+        env = dict(os.environ)
+        env["ZAD_GATE_CANARY"] = "1"
+        env.pop("ZAD_CI", None)
+        r = _sp.run([sys.executable, os.path.join(here, "gates.py"), _tmp, "--only", "GX9"],
+                    capture_output=True, text=True, env=env, timeout=180)
+        lines = (r.stdout or "").splitlines()
+        # الصفوف المطبوعة = صفوف البوابات قبل بلوك الفشل الموحّد (البلوك بيكررهم عن قصد)
+        _cut = next((k for k, l in enumerate(lines) if l.startswith("# FAILED GATES")), len(lines))
+        gate_lines = lines[:_cut]
+        fail_rows = [l for l in gate_lines if re.match(r"^GX9 FAIL ", l)]
+        printed = len([l for l in gate_lines if re.match(r"^G\S+ FAIL ", l)])
+        summ = [l for l in lines if l.startswith("# gates=")]
+        if not fail_rows:
+            problems.append("الكاناري الصامت مااتطبعش بالاسم (rc=%d)" % r.returncode)
+        elif NO_MESSAGE not in fail_rows[0]:
+            problems.append("الكاناري الصامت اتطبع بلا رسالة إجبارية")
+        if not summ:
+            problems.append("مفيش سطر ملخص في التشغيل (rc=%d)" % r.returncode)
+        else:
+            _g = re.search(r"gates=(\d+)", summ[0])
+            _f = re.search(r"FAIL=(\d+)", summ[0])
+            if not _g or int(_g.group(1)) != 1:
+                problems.append("سطر الملخص مش مطابق للتشغيل: " + summ[0][:120])
+            if not _f or int(_f.group(1)) != printed:
+                problems.append("عدّاد FAIL=%s والصفوف المطبوعة=%d"
+                                % (_f.group(1) if _f else "?", printed))
+    finally:
+        shutil.rmtree(_tmp, ignore_errors=True)
+    detail = ("defined=%d · مسجّلة=%d · مطبوع=%d · كاناري=%s"
+              % (len(defined), len(registered), printed,
+                 "ممسوك" if not problems else "فوت"))
+    if problems:
+        return False, detail + " · " + "; ".join(problems[:3])
+    return True, detail
+
+
+GATES.append(("G700", "المشغّل بيقول الحقيقة: معرّف=مسجّل · معلن=مطبوع · الفشل الصامت بالاسم", _g700))
+# كاناري G700: نسخة من المشغّل فيها `def G9999(` مش مسجّلة — نفس عطل G413 بالظبط.
+CANARY["G700"] = ("__files__", [("tools/gates.py",
+    "def G9999(root):\n    return True, 'x'\n")])
+
 
 if __name__ == "__main__":
     _args = sys.argv[1:]
@@ -11394,13 +11560,19 @@ if __name__ == "__main__":
         if _args and _args[0] == "--selftest":
             sys.exit(selftest())
         print(__doc__); sys.exit(2)
-    _skip = set()
+    _skip = set(); _only = set()
     for _i, _a in enumerate(_args):
         if _a == "--skip" and _i + 1 < len(_args):
             _skip = {x.strip() for x in _args[_i + 1].split(",") if x.strip()}
         elif _a.startswith("--skip="):
             _skip = {x.strip() for x in _a.split("=", 1)[1].split(",") if x.strip()}
-    sys.exit(run(_args[0], _skip))
+        elif _a == "--only" and _i + 1 < len(_args):
+            # 2026-12-14: تشغيل بوابة واحدة بالاسم. البوابة على المشغّل (G700) بتشغّل
+            # كاناري حقيقي في subprocess، ومحتاجة تشغيل سريع مش الـ٢٢٧ كلهم.
+            _only = {x.strip() for x in _args[_i + 1].split(",") if x.strip()}
+        elif _a.startswith("--only="):
+            _only = {x.strip() for x in _a.split("=", 1)[1].split(",") if x.strip()}
+    sys.exit(run(_args[0], _skip, _only))
 
 # ===== G413: علامة arity مقيسة — tools/gate/gate_arity_marks.py =====
 def _g413_gate(root):
