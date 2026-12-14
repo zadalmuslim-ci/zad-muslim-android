@@ -1639,7 +1639,7 @@ d8989d549dd627f3ae9374df5a9014fc24c6af2cadc27710ec8e34715e5980d9  ./app/src/main
 7ab7db8ae2d1811ae9fc4fbd326f2c2e5e40a90940db55ff33d908b0a5b67be9  ./app/src/main/java/com/zadmuslim/app2/Themes22.kt
 03356ee43138215efaf28c2f729a9f4ef56944e8d6c4a8a6940647b280143c97  ./app/src/main/java/com/zadmuslim/app2/Themes22Screen.kt
 fbead82911c3ca422d703a92bda8e6c2c7c16c5f48bc2b5baef10cf8af395cf5  ./app/src/main/java/com/zadmuslim/app2/Themes41.kt
-92d6c491af63505cadc0cf92df6a64f9f2b83778c532a6134a0b9e32f4f67365  ./app/src/main/java/com/zadmuslim/app2/TopicIndex.kt
+57498611d0b4c7905e8b6a9b51909a542695f3175f32aa188d3b5b69d31f6585  ./app/src/main/java/com/zadmuslim/app2/TopicIndex.kt
 ce2436f22a67a6bc30aa4be23db4aad53d67153efc9619eb100231106b3f5044  ./app/src/main/java/com/zadmuslim/app2/TopicIndexPins.kt
 9b77fd7b0d99b28cae95065df38aeba5ec32bbf800b22742fe09f6f00b27e19a  ./app/src/main/java/com/zadmuslim/app2/TopicIndexScreen.kt
 381cbb5ec8b3cbc345ec9013a2d6c7e46e3c0d34b1dd8630b0e94c1808e832ef  ./app/src/main/java/com/zadmuslim/app2/TopicPage.kt
@@ -2363,7 +2363,7 @@ be074e8039a16f2a17cebe03415f8c471c3cd93ff133633dc9f4e80d51af3aad  ./app/src/test
 586a0aadf1d2595f6be2efc5b26677afb0be575ddbb72343f8ae175d618fa6e4  ./app/src/test/java/com/zadmuslim/app2/TopicAyahNumberTest.kt
 c9a0528139e8a3c430e5f151984538cfd82b8f0ed5e454ae2bd877309e7c5e62  ./app/src/test/java/com/zadmuslim/app2/TopicIndexMergeTest.kt
 5f4aae74b9be65c209e10a815809005914fc3a2ed0690e7830bae8703a3c5c4e  ./app/src/test/java/com/zadmuslim/app2/TopicIndexReadableTest.kt
-f6e8f0a75896ad780ea3cf5df238f774d620fb0df1921399a90b4c96c70f5251  ./app/src/test/java/com/zadmuslim/app2/TopicIndexReadsTest.kt
+9a57dc01ea0f989cc2e896ee3ad5e8e83449db54a585ab19903909db1b22dbd5  ./app/src/test/java/com/zadmuslim/app2/TopicIndexReadsTest.kt
 60f232dec12b0fcad247cfa2cb8680a4326f2bea0c0078813bf7424f9fdee766  ./app/src/test/java/com/zadmuslim/app2/TopicIndexTest.kt
 52617945ebfb0588f05076e8035fdc1f6a4bddaa8fe889b7e304beb46178b56f  ./app/src/test/java/com/zadmuslim/app2/TopicPageLayoutTest.kt
 ff70864533cdfad4f18c51e21c5fe45a0e0717a70987e24aecd227f6927f05e6  ./app/src/test/java/com/zadmuslim/app2/TopicPageTapsTest.kt
@@ -2717,7 +2717,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
 6ac7fa403703444edb90663b2f78a2e0b37a96618ac2c2227a98abe05a16c5a9  ./docs/NEEDS_SOURCE.md
-abe71125fa2e2609dba56ea8df5841187ccba3edcddee667f0d1947c4ddd3c5d  ./docs/NUMBERS.md
+db3b9c4d0a578481d4856005557dae8c3a6cd1338b14419ce5999c0d5e3bc429  ./docs/NUMBERS.md
 966b3b11e987fc2df36dfe5d3172f6b461d0c1ecc0d7a50dbbb117852445fadc  ./docs/ORPHAN_ROWS.tsv
 3e84b8ffa831bc823f9bafdc6e36b3d227048b1bd026cf96936204e61c009efe  ./docs/PROCEDURE_VERIFY.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
@@ -3552,7 +3552,7 @@ f6cba67772ac2d95ea3a69b45da10ffb0becb00447bf4c45421bef6b5e28b67a  ./tools/topic_
 42cd2d1309a7d70e9b528d3550bdc5c2fb7af40c65d42969951d0a25aab18d3c  ./tools/topics_build.py
 ac92ce6a0895765a85741b14a0d3daa4d84e204e1fd73e606d86af682a20df65  ./tools/topics_index.tsv
 0d8b4593f1abf32cc973046066e57d90f7215601c5b94373c657a11bab99ae58  ./tools/ui_audit.py
-f5b76078b93df7e0e7cf619f375e92e6d3671be80c0af229e88b785e63144da6  ./tools/ui_pins.json
+61316055b94c505dd6de3e933881a0b751574736ac743e544fc30fac3b9715ba  ./tools/ui_pins.json
 f450b908f10b419f567cb63de2b1c1e65ae9a4ab668ecf530f5cde685de00d43  ./tools/ui_spell_allow.tsv
 b13416911db32fecd48cb19312eeb99fae4c2eb8600ca677037736351b780b45  ./tools/ui_spell_forbidden.tsv
 aca2a1b740e0ad9ad526ed707ca7c220c001a3929a92a31afc1d471d2a74e060  ./tools/unit_report.py
