@@ -236,6 +236,13 @@ class ScreenProbeDataTest {
         val unverified = mine.filter { it.state == "UNVERIFIED" }.map { it.screen }.sorted()
         val missing = mine.filter { it.state == "NO_DATA" }.map { it.screen }.sorted()
         val literal = mine.filter { it.state == "LITERAL" }.map { it.screen }.sorted()
+        // 2026-12-14: `UNMEASURED` — معرّف مسجّل في `handIds()` و`Registry.all()` ما بناهوش، فمفيش له صف أصلًا.
+        // ده **مش** NO_DATA (البروب ما اشتغلش) و**مش** UNVERIFIED (مفيش قيمة تتقاس) و**مش** CONFIRMED.
+        // الحالة دي موجودة عشان أي رقم جاي ما يبانش «صفر» وهو مش مقيس.
+        val measured = mine.map { it.screen }.toSet()
+        val unmeasured = hand.filter { it !in measured }.sorted()
+        for (u in unmeasured) println("PROBE_UNMEASURED " + u + " | in handIds() but Registry.all() did not build it")
+        println("PROBE_UNMEASURED_TOTAL=" + unmeasured.size)
         println("PROBE_TOTAL=" + mine.size + " CONFIRMED=" + confirmed.size +
             " UNVERIFIED=" + unverified.size + " NO_DATA=" + missing.size)
         println("PROBE_CONFIRMED " + confirmed.joinToString(", "))
@@ -270,5 +277,8 @@ class ScreenProbeDataTest {
         // الشرط الحقيقي: التلات مجموعات تغطي mine بالظبط، فبيتقاس على mine.size مش على رقم ثابت.
         assertEquals("a screen fell out of every bucket", mine.size,
             (confirmed + unverified + missing + literal).size)
+        // كل معرّف يد لازم يبقى له صف واحد أو يبقى في UNMEASURED بالاسم — مفيش معرّف بيختفي من العدّ.
+        assertEquals("every hand id must be either probed or named UNMEASURED",
+            hand.size, measured.size + unmeasured.size)
     }
 }
