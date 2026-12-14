@@ -28,6 +28,16 @@ class SecurityFixesTest {
         assertTrue("كل القيم منتهية", rings[0].all { it.isFinite() })
     }
 
+    /** 2026-12-14 (مقاس): العدد اللانهائي لوحده، في حلقة ست قيم بالضبط.
+     *  التعبير القديم كان بيقطّع `1e400` رقمين `1` و`400` — الاتنين منتهيين — فالحلقة بتوصل
+     *  سبع أرقام وتعدّي حارس `size >= 6`. الاختبار ده بيفصل التقطيع عن العدد نفسه: لو التعبير
+     *  رجع بلا أس، الحلقة دي هتدخل وهنا هتفشل. */
+    @Test fun anInfiniteNumberAloneIsNotSplitIntoTwoFiniteNumbers() {
+        val exactlySix = """{"rings":[[1e400,0.0,10.0,0.0,10.0,10.0]]}"""
+        assertTrue("ست قيم فيها لانهائي ما دخلتش", KMapData.rings(exactlySix).isEmpty())
+        val exponentZero = """{"rings":[[1e0,0.0,10.0,0.0,10.0,10.0]]}"""
+        assertEquals("أس عادي مش لانهائي — لازم يعدّي", 1, KMapData.rings(exponentZero).size)
+    }
     /** ٢) بناء `Regex` في كل نداء كان تجميع آلاف المرات على الخيط الرئيسي = ANR. */
     @Test fun theSamePatternIsCompiledOnce() {
         assertSame("نفس النص ⇒ نفس الكائن", rx("\"a\"\\s*:\\s*(-?[0-9]+)"), rx("\"a\"\\s*:\\s*(-?[0-9]+)"))

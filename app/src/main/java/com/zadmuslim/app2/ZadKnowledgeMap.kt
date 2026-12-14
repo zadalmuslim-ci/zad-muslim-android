@@ -1347,7 +1347,9 @@ object KMapData {
                 ']' -> {
                     if (depth == 2 && ringStart >= 0) {
                         val ringText = obj.substring(ringStart, i + 1)
-                        val nums = rx("-?[0-9]+(?:\\.[0-9]+)?").findAll(ringText)
+                        // 2026-12-14 (مقاس، SecurityFixesTest): التعبير كان بلا أس، فـ`1e400` بيتقطّع
+                        // رقمين `1` و`400` — الاتنين منتهيين، فالحلقة المكسورة بتعدّي الحارس.
+                        val nums = rx("-?[0-9]+(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?").findAll(ringText)
                             .map { it.value.toFloat() }.toList()
                         if (nums.size >= 6 && nums.all { it.isFinite() }) out.add(nums.toFloatArray())
                         ringStart = -1
