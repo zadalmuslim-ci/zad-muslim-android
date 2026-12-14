@@ -748,6 +748,28 @@ jobs:
           name: verify-gates-log
           path: ${{ runner.temp }}/gates.log
           if-no-files-found: warn
+      # 2026-12-14 (أمر محمد: «وصل gate_all في verify fail-closed»): `tools/gate_all.py` كان موجود
+      # وبيغطي ٤٣ موديول، ومحدش بيناديه من أي وركفلو — ١٥+ موديول «متوصلين على الورق».
+      # القاعدة دلوقتي: أي FAIL/BROKEN يفشل الرن، وأي حاجة **مش مقاسة** لازم تكون مكتوبة بالاسم
+      # في `tools/GATE_ALL_UNMEASURED.txt`؛ اسم جديد مش مسجّل = فشل. الملف بيرصّ (`--prune`).
+      - name: gate_all — كل موديولات البوابات (fail-closed)
+        run: |
+          set -o pipefail
+          python3 tools/gate_all.py . --jobs 4 --out "$RUNNER_TEMP/gate_all.json" 2>&1 \
+            | tee "$RUNNER_TEMP/gate_all.log" | tail -50
+          echo "GATE_ALL_EXIT=${PIPESTATUS[0]}"
+          # كود gate_all الخام (٠/١/٢) مش هو الحكم: الحكم في gate_all_wire — بيقيس الأحمر،
+          # وبيطالب إن كل «مش مقاس» ليه سطر مكتوب بالاسم والسبب.
+          python3 tools/gate_all_wire.py "$RUNNER_TEMP/gate_all.json" --prune
+      - name: Upload the gate_all log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-gate-all-log
+          path: |
+            ${{ runner.temp }}/gate_all.log
+            ${{ runner.temp }}/gate_all.json
+          if-no-files-found: warn
 
   # 2026-12-12: أمر بناء الحزمة الوحيد (tools/build_pack.py) لازم يثبت إنه حتمي قبل أي شحن:
   # نفس المفاتيح + نفس المصدر ⇒ نفس sha256. التست صناعي وصغير (ثوانٍ) — الأصول الكبيرة مش في الريبو،

@@ -52,8 +52,12 @@ def gate(root='.'):
     if cur != st.get('corpus'):
         bad.append('محتوى oi_lz اتغيّر بعد الختم (تعديل بالإيد؟)')
     if bad:
-        return False, ' · '.join(bad[:4])
-    return True, f'الخط اتشغّل · {st.get("books", "?")} كتاب · {cur[:12]}'
+        # 2026-12-14 (إصلاح): كان بيقصّ القايمة على 4، فخمس أعطال بتختفي والعطل الحقيقي
+        # (بصمة المحتوى) كان بيغيب عن الشاشة. القاعدة: العدّاد الكامل + أول 6 أسماء.
+        return False, '%d عطل · ' % len(bad) + ' · '.join(bad[:6])
+    rs = st.get('resealed') or {}
+    note = (' · معاد الختم: %s' % rs.get('at')) if rs else ''
+    return True, f'الخط اتشغّل · {st.get("books", "?")} كتاب · {cur[:12]}' + note
 
 
 if __name__ == '__main__':

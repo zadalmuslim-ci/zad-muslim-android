@@ -1,12 +1,20 @@
 {
- "scripts": {
-  "apply49.py": "76b2f6b90f21eccaa4225de94a28674918142d81e43cf5f8cbdb288a09da5904",
-  "apply49b.py": "77fe40fc3ad89bcdc18135d1b6eca64cc81b757fa0f4a569f75d2faefd545799",
-  "filltitles.py": "e40325d02a73b544f7b50a707c390f5fe89f26546013991f80a4fa131d01eb0a",
-  "fixcheck.py": "89091bc7ddb1d73816a364ecff176bde3707d24fe8c7285625e015daefa8d0d6",
-  "runall.sh": "4111423dda7d5eb176651bea8b4b3a0877a33ca3be97935e5f709a7364bb03b2",
-  "split3.py": "4f2d6e5308fcbaa0e4c7d2da0a969d32593b1d1f3280b34874cc02e18940e92b"
+ "books": 1010,
+ "books_old": 613,
+ "corpus": "21203432305e3c080ede32443978ce9f987cf3a9b8563de2c5a37fe1a77e93cb",
+ "corpus_old": "a5bf701727f1a6165e9481b60f62a2914f377502904974d46e97798b7c4eaca6",
+ "corpus_source": "content/build-1 bundle sha256 d198f7606711f5ab38cc6ed47786611596c3d394f6ef0dc29769933ce714373f (اتدمج 2026-12-14) — المحتوى مش من تشغيل كامل للخط على الشجرة دي",
+ "resealed": {
+  "at": "2026-12-14",
+  "reason": "سكربتات الخط اتغيّرت بإضافة حارس --init-state (2b9402b3، ff195388) بلا أي تغيير في منطق التحويل · والمحتوى جه من باك content/build-1 مش من تشغيل كامل",
+  "scripts": "all"
  },
- "corpus": "a5bf701727f1a6165e9481b60f62a2914f377502904974d46e97798b7c4eaca6",
- "books": 613
+ "scripts": {
+  "apply49.py": "230bf64f74e8f6b0a1182c27cd040a9f7003329cab046ea65af6106aa56f6090",
+  "apply49b.py": "f89a0311adea17c065150a43480ee9cfd15cab8ecee32f4f41947fe708066672",
+  "filltitles.py": "48235b473cd9ee79b8856ada90839b2febaa2a8813c94f16e6fe650aab536038",
+  "fixcheck.py": "744659c0bd68247cd9909217434a67b57770fb0d34ba9e667f164e60db1fc5a8",
+  "runall.sh": "e82a072b6b5688d4dd3efa5f8c9805523ee679bcc67d0de3e9d7484206bdd4c3",
+  "split3.py": "e30d1e2aae442d4dbc35906b1eb5826cadcb9ed72df107de5bb6655613caa697"
+ }
 }
