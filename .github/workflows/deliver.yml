@@ -67,27 +67,6 @@ jobs:
       # 2026-12-13 (main، ثغرة أمنية مقيسة): البوابات كانت workflow تاني، و`deliver` مالوش `needs` عليها —
       # يعني البناء والتسليم بيعدّوا والبوابات حمرا. «بوابة مش تبعية = صفر حماية». البوابات بقت خطوة
       # **قبل** أي بناء في نفس الـjob: أي بوابة حمرا = صفر بناء وصفر نشر.
-      - name: Gates must be green before anything is built or published
-        run: |
-          set -o pipefail
-          python3 tools/gen_tree_manifest.py --tree . --out tools/TREE_MANIFEST.txt
-          # 2026-12-14 (عطل مقيس، أولوية صفر): `| tail -60` كان بيمسح كل فشل فوق آخر ٦٠ سطر.
-          # تشغيل حقيقي: ١١٥ بوابة ⇒ ٢٤٥ سطر لوج ⇒ ١٠ فاشلة، **٢ بس** منهم فضلوا مرئيين.
-          # العدّاد بيقول ٤٤ وانت شايف ٢ — والفرق مش في البوابات، في القص. مفيش قص خلاص.
-          python3 tools/gates.py . 2>&1 | tee gates.log
-
-      # اللوج الكامل كأرتيفاكت: القراءة من الملف، مش من آخر الشاشة.
-      - name: ارفع لوج البوابات كامل
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: gates-log
-          path: gates.log
-          if-no-files-found: warn
-
-      # 2026-12-13 (قاعدة): مفتاح واحد للمشروع، من مكان واحد، ومحدش يولّد غيره.
-      # المفتاح المؤقت اللي كان هنا ولّد APK بشهادة c0be1001… (مش 96b3e0aa…) — يعني نسخة
-      # مش هتتحدّث فوقها بمفتاح المشروع. بقى المفتاح الثابت من أسرار الريبو.
       - name: المفتاح الثابت (secrets الريبو)
         env:
           KS_B64: ${{ secrets.ZAD_KEYSTORE_B64 }}
@@ -161,6 +140,38 @@ jobs:
           ls -l OUT/zad-ship.apk
           sha256sum OUT/zad-ship.apk | tee OUT/sha.txt
 
+      # 2026-12-14 (قرار main): الملف يتولّد الأول، ويترفع كأرتيفاكت للفحص، وبعدها البوابات تحكم.
+      # قبل كده البوابات كانت أول خطوة، فـ٤٣ بوابة حمرا = صفر ملف يتقاس = صفر قرار على أرقام.
+      # ⛔ ومفيش نشر: الأرتيفاكت للفحص بس، وأي بوابة حمرا بتوقف الـworkflow قبل خطوة الـrelease.
+      - name: Keep the built APK as an artifact (measured even when the gates are red)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ship-apk-unverified
+          path: OUT/zad-ship.apk
+          if-no-files-found: warn
+
+      - name: Gates must be green before anything is built or published
+        run: |
+          set -o pipefail
+          python3 tools/gen_tree_manifest.py --tree . --out tools/TREE_MANIFEST.txt
+          # 2026-12-14 (عطل مقيس، أولوية صفر): `| tail -60` كان بيمسح كل فشل فوق آخر ٦٠ سطر.
+          # تشغيل حقيقي: ١١٥ بوابة ⇒ ٢٤٥ سطر لوج ⇒ ١٠ فاشلة، **٢ بس** منهم فضلوا مرئيين.
+          # العدّاد بيقول ٤٤ وانت شايف ٢ — والفرق مش في البوابات، في القص. مفيش قص خلاص.
+          python3 tools/gates.py . 2>&1 | tee gates.log
+
+      # اللوج الكامل كأرتيفاكت: القراءة من الملف، مش من آخر الشاشة.
+      - name: ارفع لوج البوابات كامل
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gates-log
+          path: gates.log
+          if-no-files-found: warn
+
+      # 2026-12-13 (قاعدة): مفتاح واحد للمشروع، من مكان واحد، ومحدش يولّد غيره.
+      # المفتاح المؤقت اللي كان هنا ولّد APK بشهادة c0be1001… (مش 96b3e0aa…) — يعني نسخة
+      # مش هتتحدّث فوقها بمفتاح المشروع. بقى المفتاح الثابت من أسرار الريبو.
       - name: Attest build provenance (free for public repos)
         # الإثبات على الملف اللي اتبني هنا بالظبط: أي حد ينزّل الـAPK من الـRelease
         # يشغّل gh attestation verify zad-ship.apk --repo <owner>/<repo>
