@@ -6,7 +6,7 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.aiprobe/run
 ed491baca47fb2f269e7149b6d25c6cbdf2589d59a740383712a96a3f3e3fc0e  ./.github/dependabot.yml
 4b2714bb97ca0fc2d7eb84591f4b5855898186b5ca6e94e454ee5e368703c058  ./.github/workflows/ai-models-probe.yml
 42670c625894f5b2f7a480fd216f7b98f9a99eef04c061b89ec88fab606485ff  ./.github/workflows/ai-probe.yml
-9fac51f8c4fcb087998632d3ce09574797317d6dc72ade13dfead5d4b2158031  ./.github/workflows/app-tests.yml
+dd8552605cce18b32a2da2b2c406607bb8ea84eb0260d3e92043ce089e11a944  ./.github/workflows/app-tests.yml
 410b97779dd46a1cfb7f64d9720dd95584a30d6edc4eeeeb3326eb59d8c0df9f  ./.github/workflows/bench.yml
 98008996e741da9ca46232aa6930e9d27594bc6800bf3e51ec4ac1c603799021  ./.github/workflows/ci-apk.yml
 b12ac66631248ae9cb4fd30a5566c017dd502b1b60ed050fbed653110cbc6f7d  ./.github/workflows/ci.yml
@@ -20,7 +20,7 @@ bfedbad3bef3dc521360dcf580c3fc71f68176eb63d22bdb9286b7d5417ae7d0  ./.github/work
 7ba96d45c2759fe1dd50fd87afe4ba87c8b38596f997463d88aa571a59c90dc5  ./.github/workflows/fast-lane.yml
 9ba815b082829e90ac32ed99031bd12b5e4b8307e35b3c585e660dcafa11ff21  ./.github/workflows/gate-selftest.yml
 d053e041eedc610e8be81fe528ed098125b32027a77e31ed0128e5216f0208f2  ./.github/workflows/gates.yml
-d84242df11917ff37205cca060a558c4fd4fdbed30928e0eb991ef988db55728  ./.github/workflows/judge.yml
+9274048ed754186f9dceae695cb26b05bb4bbf3b86ff1b976eef5a173e9c0733  ./.github/workflows/judge.yml
 cd61cf53d7228f64e59a0b3e370638530b90b9d8c414bdb508b55a19fb5a130c  ./.github/workflows/measures.yml
 5842a686899dc0c78e0ffc0cb0e088c740a902c75454c55a22abe9c8a7e6a5df  ./.github/workflows/motion.yml
 bd9b540b499f468cd58d5fd6b5145142aded33315864ef2c0f5de1883247c0a1  ./.github/workflows/mushaf-pack.yml
@@ -83,7 +83,7 @@ ad15943a906488675ce71ade4a92f97036dd26fd6df32e8114433523645d78c5  ./ASSETS_SIZES
 489f6fdae197e8ccd2d1418db4753ee2aa81dfbf2e469d6b30e652a8e4e876ad  ./DEFECTS_CANONICAL.tsv
 40aec773e3780cbe88d5ee27682ab0c411ec93799e5f291aaad6a7f8ea5a192f  ./LIMITS.md
 9f09dab7adc56d8629cde6674d336c46e92477e6eff4559bb04d0840e1570dcd  ./MANIFEST.md
-0a02d80e3fba5bb18b6b50cd200159e0fc074e79e8a0ba6592077f368135f3aa  ./MEASUREMENTS.tsv
+13110152ea348590397f213e0396d553d1b6d5263893bd7cbb1968c650dc1ea3  ./MEASUREMENTS.tsv
 d4ee59d6727d7f8682a9cd561bd5d4b6e21e10244f4616c347533ce686efe388  ./MEASUREMENTS_GENERATED.tsv
 29e366fc47b07579fe20ea7107986071343a1b237fb639d761707bedb304d4d8  ./PATCH_QUEUE.md
 0bee9dcca36724a1cd52d46a9124bb367ff088bd84df10c7fec13fba0ec0ac4b  ./PROJECT_INDEX.md
@@ -2717,9 +2717,9 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
 6ac7fa403703444edb90663b2f78a2e0b37a96618ac2c2227a98abe05a16c5a9  ./docs/NEEDS_SOURCE.md
-dec24267ef6caf2d59e41cb52ec17422c312391d0ee650c50274b36549c03fc7  ./docs/NUMBERS.md
-dec24267ef6caf2d59e41cb52ec17422c312391d0ee650c50274b36549c03fc7  ./docs/NUMBERS.md
-dec24267ef6caf2d59e41cb52ec17422c312391d0ee650c50274b36549c03fc7  ./docs/NUMBERS.md
+52fe36930c7a63da3df493fa21faac84ba3f7cb6ba5eda4b99aa254d99361066  ./docs/NUMBERS.md
+52fe36930c7a63da3df493fa21faac84ba3f7cb6ba5eda4b99aa254d99361066  ./docs/NUMBERS.md
+52fe36930c7a63da3df493fa21faac84ba3f7cb6ba5eda4b99aa254d99361066  ./docs/NUMBERS.md
 966b3b11e987fc2df36dfe5d3172f6b461d0c1ecc0d7a50dbbb117852445fadc  ./docs/ORPHAN_ROWS.tsv
 3e84b8ffa831bc823f9bafdc6e36b3d227048b1bd026cf96936204e61c009efe  ./docs/PROCEDURE_VERIFY.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
@@ -3148,7 +3148,7 @@ ddddf5179cd83baccad326d38fbfc263a7e4ad0cbf15f63edc72937da6479714  ./tools/gate/g
 d39b8356cfe8df2e987633f6836793cd2a8ecee537e9ce62521a375274784f6e  ./tools/gate/gate_icon_label.py
 a7b9be617ee639b74d612d77a50695a53f51920ca78be33ad39e56e2876fe337  ./tools/gate/gate_id_blocks.tsv
 6a57753e6b89305ddb73e9e0e794556ba85f1ef5195569d9e844d4694d7954e7  ./tools/gate/gate_id_claims.py
-b069077db4559e0aa42bd76368e706b4041b2a4d664d407bfd36f3a26f9f06d4  ./tools/gate/gate_id_claims.tsv
+6029558b57342edb63ce7cb1c9269a074a180dcbcc464af8b343187c86c852b8  ./tools/gate/gate_id_claims.tsv
 a0088c98a4fd84a8af08744c0cec56a7f48b6281decc6aafd4c96315ceedc3af  ./tools/gate/gate_import_gate_skip.py
 2a6a51080e6ad7a9d349e9bd3900c38f2060af8347a5ccc080a37a8c1e8162ac  ./tools/gate/gate_loadability.py
 a68695093d3e3cf55a1028d249d33e95c5f99d5975b7b2f4060bc5112559e855  ./tools/gate/gate_lzma_format.py
@@ -3207,7 +3207,7 @@ d6af5f494ddf5bc603004e809a3c976d6ea6642c108a5f1f4558c4a557ca0cf7  ./tools/gate_a
 c6033731edeb84ddec2304f49f8c31a0670100e4a19ad07f990075cee62ca0ac  ./tools/gate_basmala.py
 7a9d8d9cfbc6c2af99746a8d6c3043dd210410b2c528709e0240173918e8a957  ./tools/gate_benchmark_module.py
 008b71ffe8fb893520b6a3299e2afca6f88c4aa967f3b91ab29f2eb0a96f1977  ./tools/gate_book_has_file.py
-3ee3e5c7d0d034207f51ec2d8fd5d030d30d412c5700f175ccdb186ac72365a0  ./tools/gate_book_key.py
+fa57f5d2654c2634321ffd456de7e9198a890b5f748a9e56cc2d571f0003f2e8  ./tools/gate_book_key.py
 13847dab020c02ac4eaf4bcf1b2993da406239535cea7141c4a1b033b854da70  ./tools/gate_calc_rule.py
 0b5975f2c2177698feb9241df0a35c0359982ca1851a732c57b0c30378b0852b  ./tools/gate_calibrate.py
 76ba2377fcdabd31502bb80245fc6a2581a1dd3653b9855d55f35258f5a993c7  ./tools/gate_canary_ledger.py

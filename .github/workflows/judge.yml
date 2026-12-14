@@ -53,6 +53,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      # 2026-12-14 (مقاس · رن 49184671946): الجوب ده كان بيستخدم gradle بتاع الرَنَر (٩.x) بدل الـwrapper،
+      # فسكربت البناء وقع: `Unresolved reference 'exec'/'commandLine'/'standardOutput'` في app/build.gradle.kts
+      # (السطور ١٠١ و٢٧٩–٢٨١). الخطوة دي هي اللي بتخلّي gradle يبقى نسخة المشروع.
+      - uses: gradle/actions/setup-gradle@v4
       - name: Android SDK
         run: |
           set -euo pipefail
@@ -179,6 +183,8 @@ jobs:
           retention-days: 7
 
   # الـsweep على ٤ شاردات — مش رن منفصل لكل شارد بره judge.
+  # قاعدة (أمر main 2026-12-14): أي جوب بيقرب من سقفه **يتقسّم، مش يتوسّع سقفه** — السقف اللي
+  # بيتمدد بيخفي المشكلة. الـsweep ٢٩د١٨ث على ٢٨٠ شاشة ⇒ ٤ شاردات ≈ ٧ دقايق، والدمج في sweep-merge.
   sweep:
     name: sweep · ${{ matrix.ref }} · shard ${{ matrix.shard }}/4
     runs-on: ubuntu-latest
@@ -201,6 +207,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      # 2026-12-14 (مقاس · رن 49184671946): الجوب ده كان بيستخدم gradle بتاع الرَنَر (٩.x) بدل الـwrapper،
+      # فسكربت البناء وقع: `Unresolved reference 'exec'/'commandLine'/'standardOutput'` في app/build.gradle.kts
+      # (السطور ١٠١ و٢٧٩–٢٨١). الخطوة دي هي اللي بتخلّي gradle يبقى نسخة المشروع.
+      - uses: gradle/actions/setup-gradle@v4
       - name: Android SDK
         run: |
           set -euo pipefail
@@ -210,12 +220,25 @@ jobs:
           SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SM" --licenses > /dev/null || true
           "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+      - name: المحتوى (الباك) — الـsweep محتاجه
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p final_pack
+          if ! gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"; then
+            echo "::error::release corpus-v1 مش موجود — الـsweep محتاج الباك"
+            exit 1
+          fi
+          echo "ZAD_CORPUS=$GITHUB_WORKSPACE/final_pack/zad_corpus.pack" >> "$GITHUB_ENV"
       - name: sweep shard
         run: |
           set -o pipefail
           echo "SWEEP_SHARD=${{ matrix.shard }}/4"
+          # 2026-12-14: `-Pzad.embedCorpus=YES` لازم — بدونه الهارنس ما بيلاقيش المحتوى وما بيكتبش CSV.
           gradle :app:testDebugUnitTest --tests '*ButtonSweepRobolectricTest*' \
-            -Dsweep.shard=${{ matrix.shard }} -Dsweep.shards=4 --no-daemon > sweep.log 2>&1 || true
+            -Dsweep.shard=${{ matrix.shard }} -Dsweep.shards=4 -Dsweep.budgetMin=15 \
+            -Pzad.embedCorpus=YES -PtestHeap=1200m --no-daemon > sweep.log 2>&1 || true
           grep -E 'SWEEP_SHARD|screen_failed=|ZAD_BUTTONS_JVM|ZAD_ZERO_CLICK|GESTURE_ONLY' sweep.log | head -40 || true
           find . -name 'buttons_jvm*.csv' -o -name 'buttons_zero*.tsv' | head -10
       - uses: actions/upload-artifact@v4
