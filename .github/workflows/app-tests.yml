@@ -677,7 +677,11 @@ jobs:
           done
           # 2026-12-14 (پاتش sweep-shard-atomic): الـsweep بقى ممكن يطلع شاردات (`buttons_jvm.shardK.csv`)،
           # فلازم دمج في الأسماء القديمة **قبل** القراءة — وإلا الخطوة بتحمر على اسم مش موجود.
-          if ls app/build/test-out/screens/buttons_jvm.shard*.csv screens/buttons_jvm.shard*.csv >/dev/null 2>&1; then
+          # 2026-12-14 (عطل مقيس): `ls` على glob بلا مطابقة بيرجّع ٢. هنا كان جوّه `if` فنجا، لكن
+          # القاعدة إن مفيش `ls` بيحكم على وجود ملف — `nullglob` بيمسح الـglob غير المطابق والمصفوفة بتقول.
+          shopt -s nullglob
+          shard_csvs=(app/build/test-out/screens/buttons_jvm.shard*.csv screens/buttons_jvm.shard*.csv)
+          if [ "${#shard_csvs[@]}" -gt 0 ]; then
             python3 tools/ci/merge_sweep_shards.py . || echo "::warning::دمج شاردات الـsweep رجّع خطأ"
           fi
           # 2026-12-13 (قرار محمد): الملف مش موجود = FAIL · موجود وفاضي = FAIL · فيه صفوف = PASS بالعدد.
@@ -686,8 +690,11 @@ jobs:
           # 2026-12-14: مع الشاردات الملف اسمه buttons_jvm.shardK.csv — والاتنين مقبولين.
           # 2026-12-14: `ls` بيرجّع ٢ لو أي وسيط مش موجود، والستيب فيه pipefail + bash -e افتراضيًا
           # ⇒ الإسناد كان بيقتل الستيب قبل فحص الـCSV وقبل نشر `::notice::ZAD_BUTTONS_JVM`.
-          CSV=$(ls screens/buttons_jvm.csv app/build/test-out/screens/buttons_jvm.csv app/build/test-out/buttons_jvm.csv build/test-out/buttons_jvm.csv \
-                   screens/buttons_jvm.shard*.csv app/build/test-out/screens/buttons_jvm.shard*.csv 2>/dev/null | head -1 || true)
+          CSV=""
+          for cand in screens/buttons_jvm.csv app/build/test-out/screens/buttons_jvm.csv app/build/test-out/buttons_jvm.csv build/test-out/buttons_jvm.csv \
+                      screens/buttons_jvm.shard*.csv app/build/test-out/screens/buttons_jvm.shard*.csv; do
+            if [ -f "$cand" ]; then CSV="$cand"; break; fi
+          done
           if [ -z "$CSV" ]; then
             echo "::error::buttons_jvm.csv مش موجود — الفحص مشتغلش (FAIL مش SKIP)"
             exit 1
