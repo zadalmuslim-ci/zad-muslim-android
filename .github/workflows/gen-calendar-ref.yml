@@ -36,10 +36,19 @@ jobs:
           test -x /opt/kotlinc/bin/kotlinc
           test -f /opt/kotlinc/lib/kotlin-stdlib.jar
           kotlinc -version
+          # 2026-12-14 (عطل مقيس، رن 49249706089): calendar_ref.py بيكومبايل **كل** core/ بـkotlinc
+          # عريان، و core فيها AdhanJavaTimes.kt اللي بيستورد com.batoulapps.adhan ⇒ unresolved reference.
+          # الجار متشحّن في الشجرة (tools/m2repo) ومابيحتاجش نت. بنلف kotlinc في wrapper بيضيف -cp.
+          ADHAN=$(ls tools/m2repo/com/batoulapps/adhan/adhan/*/adhan-*.jar | head -1)
+          test -f "$ADHAN"
+          echo "ADHAN_JAR=$ADHAN"
+          printf '#!/bin/bash\nexec /opt/kotlinc/bin/kotlinc -cp "%s/%s" "$@"\n' "$PWD" "$ADHAN" > /opt/kotlinc/bin/kotlinc-cp
+          chmod +x /opt/kotlinc/bin/kotlinc-cp
+          head -2 /opt/kotlinc/bin/kotlinc-cp
 
       - name: توليد المرجع
         env:
-          ZAD_KOTLINC: /opt/kotlinc/bin/kotlinc
+          ZAD_KOTLINC: /opt/kotlinc/bin/kotlinc-cp
         run: |
           set -euo pipefail
           test -n "${JAVA_HOME:?setup-java لازم يضبطه}"
