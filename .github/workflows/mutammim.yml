@@ -53,14 +53,22 @@ jobs:
       # 2026-12-14 (عطل مقيس · رن 49248762821): بوابة الإيقاع قفزت الدورة (الرن اللي قبله خلص قبلها
       # بـ٤٣ ثانية)، وخطوات ٥–١٩ كلها skipped، والرن طلع **success** وهو ماعملش ولا قياس.
       # success على رن ماقاسش أسوأ من skipped لأنه بيطمن على الفاضي.
-      - name: الدورة مش مستحقة — الرن ده ماقاسش حاجة (neutral + notice)
-        continue-on-error: true
+      # 2026-12-14 (قرار main): continue-on-error بيحوّل الأحمر أخضر — ممنوع. الخطوة عادية
+      # بتسجّل MEASURED=0، والخطوة الأخيرة هي اللي تفشّل الرن. «success على رن ماقاسش» أسوأ من skipped.
+      - name: الدورة مش مستحقة — الرن ده ماقاسش حاجة
+        id: notdue
         if: steps.due.outputs.CYCLE_DUE != '1'
         shell: bash
         run: |
           echo "::notice::CYCLE_NOT_DUE — الدورة مش مستحقة (أقل من ١٥ دقيقة من آخر دورة). الرن ده ماقاسش rate ولا missing_deadline ولا missing_owner. success هنا مش دليل."
-          echo "CYCLE_DUE=0 · MEASURED=0"
-          exit 78
+          echo "MEASURED=0" >> "$GITHUB_OUTPUT"
+
+      - name: الدورة مش مستحقة ⇒ الرن يفشل (مفيش قياس = مش نجاح)
+        if: steps.due.outputs.CYCLE_DUE != '1'
+        shell: bash
+        run: |
+          echo "::error::CYCLE_NOT_DUE_MEASURED_0 — الرن ده ماقاسش حاجة (MEASURED=${{ steps.notdue.outputs.MEASURED }}). الفشل مقصود: أخضر بلا قياس كدّاب."
+          exit 1
 
       # 2026-12-14 (قرار main): قفزة إيقاع واحدة طبيعية (دفعتين في ربع ساعة) مش مشكلة.
       # لكن قفزات متكررة معناها المتمم مش بيشتغل ومحدش واخد باله — «أخضر كدّاب».
@@ -68,14 +76,20 @@ jobs:
       - name: بوابة التعفّن — آخر دورة حقيقية أقدم من ٣ ساعات = أحمر
         shell: bash
         run: |
-          set -uo pipefail
-          LAST=$(python3 -c "import json,io;d=json.load(io.open('/tmp/mutammim_state.json',encoding='utf-8'));print(d.get('last_cycle_at') or d.get('last_measured_at') or d.get('updated_at') or d.get('ts') or '')" 2>/dev/null || true)
-          echo "LAST_REAL_CYCLE=${LAST:-<none>}"
-          if [ -z "${LAST:-}" ]; then
-            echo "::warning::مفيش وقت لآخر دورة في الحالة — مش قادر أحكم على التعفّن"
-            exit 0
+          set -euo pipefail
+          if [ ! -f /tmp/mutammim_state.json ]; then
+            echo "::error::/tmp/mutammim_state.json مش موجود — بوابة التعفّن مش قادرة تقيس"
+            exit 1
           fi
-          AGE_H=$(python3 -c "import sys,datetime;t=datetime.datetime.fromisoformat(sys.argv[1].replace('Z','+00:00'));t=t if t.tzinfo else t.replace(tzinfo=datetime.timezone.utc);print(int((datetime.datetime.now(datetime.timezone.utc)-t).total_seconds()//3600))" "$LAST" 2>/dev/null || echo 0)
+          # 2026-12-14: الوقت في history[-1].at — المفاتيح القديمة (last_cycle_at …) مش موجودة،
+          # فالبوابة كانت دايمًا بتاخد فرع «مفيش وقت» وتخرج ٠ ⇒ بوابة عمرها ما حمرّت.
+          LAST=$(python3 -c "import json,io;d=json.load(io.open('/tmp/mutammim_state.json',encoding='utf-8'));h=d.get('history') or [];print((h[-1].get('at') if h else '') or d.get('last_cycle_at') or '')")
+          echo "LAST_REAL_CYCLE=${LAST:-<none>}"
+          if [ -z "$LAST" ]; then
+            echo "::error::مفيش وقت لآخر دورة في الحالة (history[-1].at فاضي) — بوابة التعفّن مش قادرة تقيس"
+            exit 1
+          fi
+          AGE_H=$(python3 -c "import sys,datetime;t=datetime.datetime.fromisoformat(sys.argv[1].replace('Z','+00:00'));t=t if t.tzinfo else t.replace(tzinfo=datetime.timezone.utc);print(int((datetime.datetime.now(datetime.timezone.utc)-t).total_seconds()//3600))" "$LAST")
           echo "STALE_HOURS=$AGE_H"
           if [ "$AGE_H" -gt 3 ]; then
             echo "::error::آخر دورة حقيقية من $AGE_H ساعة — الإيقاع بيقفز بلا قياس. المتمم مش شغال."
