@@ -23,10 +23,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
@@ -129,7 +132,9 @@ fun PrayerWeekScreen(
 ) {
     val p = SkinC.pal(dark)
     val today = LocalDate.now()
-    val week = remember { PrayerTracker.week(today) }
+    // 2026-12-14 (سويب ٣٣٠ صف): الضغطة كانت بتتكتب على القرص فعلًا، لكن `week` كان `remember{}`
+    // فما بيتقراش تاني ⇒ لون المربع ما بيتغيّرش أبدًا ⇒ ٣٥ ضغطة «بلا أثر» على الشاشة دي.
+    var week by remember { mutableStateOf(PrayerTracker.week(today)) }
     val month = remember { PrayerTracker.monthCounts(YearMonth.now()) }
     val fmt = DateTimeFormatter.ofPattern("EEEE d", Locale("ar"))
     // الأيام اللي فيها صلاة واحدة على الأقل — منها بتتقرر حالة الفراغ.
@@ -177,7 +182,14 @@ fun PrayerWeekScreen(
                                 )
                                 .zadClickable(onClick = {
                                     if (!PrayerTracker.toggleAttempt(day, pr).ok) ErrLog.log("STATE", "prayer tick not saved: " + day)
+                                    week = PrayerTracker.week(today)
                                 })
+                                // الاسم: المربع كان بلا نص وبلا تاج وبلا وصف ⇒ عقدة قابلة للضغط بلا اسم.
+                                .testTag("pray_" + day + "_" + pr.ordinal)
+                                .semantics {
+                                    contentDescription = ar(LocalDate.parse(day).format(fmt)) + " · " + pr.label +
+                                        (if (mask[i] == 1) " ✓" else "")
+                                }
                                 .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())),
                         )
                     }

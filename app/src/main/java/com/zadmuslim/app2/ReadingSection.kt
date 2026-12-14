@@ -24,6 +24,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 
 /**
@@ -76,6 +78,9 @@ fun ZadReadingSection(
                         .background(if (on) p.gold else p.surface)
                         // تاج لكل نوع: العنصر بيتداس، فلازم اسم يتداس عليه من التست.
                         .testTag("read_kind_" + k.key)
+                        // 2026-12-14: الاختيار هنا بيبان باللون بس، وبصمة القياس نصوص+تاجات ⇒ الشريحة
+                        // كانت بتطلع «بلا أثر» وهي شغالة. `selected` بيخلي الحالة مقيسة بلا صور.
+                        .semantics { selected = on }
                         .zadClickable {
                             kind = k
                             fail = SaveNote.prefs(ReadingPrefs.setKind(k))
@@ -108,6 +113,7 @@ fun ZadReadingSection(
                             RoundedCornerShape(SkinC.R.chip),
                         )
                         .testTag("read_size_" + i)
+                        .semantics { selected = on }
                         .zadClickable {
                             fail = SaveNote.prefs(ReadingPrefs.setIndex(kind, i))
                             index = ReadingPrefs.index(kind)
@@ -136,8 +142,11 @@ fun ZadReadingSection(
         Spacer(Modifier.height(SkinC.S.g12))
         // (٣) الأوضاع الخمسة بأسمائها العربية
         Row(Modifier.fillMaxWidth()) {
+            // وضع العرض المحفوظ: الصف ده ما كانش بيعرض أي اختيار أصلًا (لا لون ولا semantics).
+            var mode by remember { mutableStateOf(DisplayModes.read()) }
             modes.forEachIndexed { i, m ->
                 if (i > 0) Spacer(Modifier.width(SkinC.S.g6))
+                val onMode = m == mode
                 Box(
                     Modifier.weight(1f).heightIn(SkinC.S.touch).clip(RoundedCornerShape(SkinC.R.chip))
                         .background(p.surface)
@@ -147,7 +156,8 @@ fun ZadReadingSection(
                             RoundedCornerShape(SkinC.R.chip),
                         )
                         .testTag("read_mode_" + m.id)
-                        .zadClickable { fail = SaveNote.prefs(DisplayModes.write(m)); onChanged() },
+                        .semantics { selected = onMode }
+                        .zadClickable { fail = SaveNote.prefs(DisplayModes.write(m)); mode = m; onChanged() },
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(m.label, style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts), maxLines = 1)

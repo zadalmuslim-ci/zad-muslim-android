@@ -93,6 +93,10 @@ private fun SadaqaScreen() {
     }
 }
 
+// نصوص رفض الإضافة في شاشة المناسبات — جملة واحدة تقول للمستخدم يعمل إيه، بلا مصطلحات.
+private const val CD_NEED_NAME = "اكتب اسم المناسبة الأول"
+private const val CD_BAD_DATE = "التاريخ مش مفهوم — اكتبه بالشكل ده: 2027-03-15"
+
 /** «المناسبات»: اسم + تاريخ، والمخرَج أقرب مناسبة والباقي عليها بالأيام. */
 @Composable
 private fun CountdownScreen() {
@@ -110,18 +114,23 @@ private fun CountdownScreen() {
     Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("countdown_root")) {
         Text("المناسبات الهجرية", style = MaterialTheme.typography.titleLarge)
         OutlinedTextField(
-            value = name, onValueChange = { name = it }, label = { Text("اسم المناسبة") }, singleLine = true,
+            value = name, onValueChange = { name = it; fail = null }, label = { Text("اسم المناسبة") }, singleLine = true,
             modifier = Modifier.zadFieldGlass().fillMaxWidth().testTag("countdown_name"),
         )
         OutlinedTextField(
-            value = date, onValueChange = { date = it }, label = { Text("التاريخ (سنة-شهر-يوم)") }, singleLine = true,
+            value = date, onValueChange = { date = it; fail = null }, label = { Text("التاريخ (سنة-شهر-يوم)") }, singleLine = true,
             modifier = Modifier.zadFieldGlass().fillMaxWidth().testTag("countdown_date"),
         )
+        // 2026-12-14 (سويب ٣٣٠ صف): الضغطة كانت بتتبلع في صمت — اسم فاضي أو تاريخ مش مفهوم = مفيش أي رد
+        // على الشاشة، فيبان الزرار ميت وهو شغال. كل رفض بقى ليه جملة تقول للمستخدم يعمل إيه.
         ZadTextButton({
-            val ok = runCatching { LocalDate.parse(date.trim()) }.isSuccess
-            if (name.isNotBlank() && ok) {
-                if (UserData.add(id, UDRow(name, date.trim(), now))) { name = ""; date = ""; tick++; fail = null }
-                else fail = SaveNote.FAILED
+            val d = date.trim()
+            val parsedDate = runCatching { LocalDate.parse(d) }.getOrNull()
+            when {
+                name.isBlank() -> fail = CD_NEED_NAME
+                parsedDate == null -> fail = CD_BAD_DATE
+                UserData.add(id, UDRow(name.trim(), d, now)) -> { name = ""; date = ""; tick++; fail = null }
+                else -> fail = SaveNote.FAILED
             }
         }, Modifier.testTag("countdown_add")) { Text("أضف") }
         SaveNoteLine(fail, "countdown_save_note")

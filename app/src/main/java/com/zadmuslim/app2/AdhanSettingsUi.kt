@@ -27,6 +27,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
@@ -133,6 +135,7 @@ fun ZadAdhanSection(
                                     RoundedCornerShape(SkinC.R.chip),
                                 )
                                 .testTag("adhan_lead_" + pr.id + "_" + m)
+                                .semantics { selected = on }
                                 .zadClickable(
                                     indication = LocalIndication.current,
                                     interactionSource = remember { MutableInteractionSource() },
@@ -166,6 +169,7 @@ fun ZadAdhanSection(
                                 .clip(RoundedCornerShape(SkinC.R.chip))
                                 .background(if (on) p.gold else p.surface)
                                 .testTag("adhan_voice_" + pr.id + "_" + v)
+                                .semantics { selected = on }
                                 .zadClickable(
                                     indication = LocalIndication.current,
                                     interactionSource = remember { MutableInteractionSource() },

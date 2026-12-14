@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.click
@@ -80,6 +81,15 @@ class ButtonSweepRobolectricTest {
     @get:Rule val rule = createComposeRule()
 
     /**
+     * 2026-12-14 (مقيس على ٣٣٠ صف): خانة الإدخال عندها `OnClick` (للتركيز)، فالهارنس كان بيعدّها «زرار»
+     * وبيضغطها فما بيتغيّرش حاجة ⇒ ٥٣ من ١٣٦ «زرار ميت» كانت خانات إدخال، مش زرار.
+     * الماتشر ده بيستثني أي عقدة عندها `SetText` من العدّ والضغط. الخانات ليها مسارها: `fillInputs()`.
+     */
+    private val CLICKABLE = SemanticsMatcher("قابل للضغط ومش خانة إدخال") { n ->
+        n.config.contains(SemanticsActions.OnClick) && !n.config.contains(SemanticsActions.SetText)
+    }
+
+    /**
      * 2026-12-13 (كومبايل أحمر — COMPILE=FAIL مقيس): الاتنين كانوا متعرّفين **جوّه** التست،
      * و`shot()` دالة عضو فمش شايفاهم (Unresolved reference). اتنقلوا لمستوى الكلاس.
      */
@@ -116,7 +126,12 @@ class ButtonSweepRobolectricTest {
     private fun fingerprint(): String = allNodes().joinToString("|") { n ->
         val t = n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text } ?: ""
         val g = n.config.getOrNull(SemanticsProperties.TestTag) ?: ""
-        (t + "#" + g).replace('\n', ' ')
+        // 2026-12-14: الحالة (مختار/مش مختار) كانت برّه البصمة، فأي عنصر بيغيّر لونه بس كان بيطلع
+        // NO_RESPONSE وهو شغال. الحالة بقت جوه البصمة.
+        val sel = n.config.getOrNull(SemanticsProperties.Selected)?.toString() ?: ""
+        val sd = n.config.getOrNull(SemanticsProperties.StateDescription) ?: ""
+        val tg = n.config.getOrNull(SemanticsProperties.ToggleableState)?.toString() ?: ""
+        (t + "#" + g + "#" + sel + "#" + sd + "#" + tg).replace('\n', ' ')
     }
 
     private fun label(n: SemanticsNode): String {
@@ -131,9 +146,18 @@ class ButtonSweepRobolectricTest {
      * 2026-12-13 (قرار main): العدد ده يتقال لوحده، عشان «زرار #٣» في التقرير تبقى حالة معروفة مش غموض.
      */
     private fun unnamed(n: SemanticsNode): Boolean =
-        (n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text } ?: "").isBlank() &&
-            (n.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ") ?: "").isBlank() &&
-            (n.config.getOrNull(SemanticsProperties.TestTag) ?: "").isBlank()
+        // 2026-12-14: العنصر القابل للضغط اللي نصّه في أبناء (ListItem/Row ونصّه جوه) كان بيتحسب «بلا اسم»،
+        // وده غلط: قارئ الشاشة بيقرا نص الأبناء. ٣٤ من ٦٩ «بلا اسم» كانوا صفوف قوايم بأسماء ظاهرة.
+        // الاسم = نص العقدة أو نص أي ابن (بأي عمق) أو تاج.
+        ownName(n).isBlank() && (n.config.getOrNull(SemanticsProperties.TestTag) ?: "").isBlank()
+
+    /** نص العقدة أو نص أبنائها — اللي قارئ الشاشة بيقراه فعلًا. */
+    private fun ownName(n: SemanticsNode): String {
+        val own = (n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text } ?: "") +
+            (n.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ") ?: "")
+        if (own.isNotBlank()) return own.trim()
+        return n.children.joinToString(" ") { ownName(it) }.trim()
+    }
 
     /** بصمتين بلا ضغط: الشاشة اللي بتتغيّر لوحدها (ساعة/عدّاد) بتخلّي أي ضغطة تطلع CHANGED كذب. */
     private fun unstable(): Boolean {
@@ -158,6 +182,8 @@ class ButtonSweepRobolectricTest {
      * 2026-12-13: إطار أبيض أو أسود بيكتب PNG سليم وبيعدّي فحوص الحجم — البكسلات نفسها هي الدليل.
      * صورة فاضية أو مش مكتوبة = MISSING، مش PASS.
      */
+    private var lastShotErr: String = ""
+
     private fun shot(name: String): Bitmap? {
         return try {
             val img = rule.onRoot().captureToImage().asAndroidBitmap()
@@ -170,6 +196,9 @@ class ButtonSweepRobolectricTest {
         } catch (e: AssertionError) {
             throw e
         } catch (e: Throwable) {
+            // 2026-12-14: سبب فشل الصورة كان بيروح على الـstdout اللي مش في الأرتيفاكت،
+            // فـ٣٣٠ صف طلعوا px=-1 بلا سبب مكتوب. السبب دلوقتي بيتكتب في الـCSV نفسه.
+            lastShotErr = (name + " " + e.javaClass.simpleName + ": " + (e.message ?: "")).replace('"', '\'').replace('\n', ' ').take(160)
             shotFail.add(name + "(" + e.javaClass.simpleName + ")")
             println("SHOT_FAIL $name ${e.javaClass.simpleName}: ${e.message}")
             null
@@ -326,7 +355,7 @@ class ButtonSweepRobolectricTest {
         val csv = TestPaths.tracked("screens/buttons_jvm" + suffix + ".csv")
         csv.parentFile?.mkdirs()
         val csvOut = java.io.BufferedWriter(java.io.OutputStreamWriter(csv.outputStream(), Charsets.UTF_8))
-        csvOut.write("screen,index,label,outcome,px,filled,named\n"); csvOut.flush()
+        csvOut.write("screen,index,label,outcome,px,filled,named,shot_err\n"); csvOut.flush()
         val zeroOut = TestPaths.tracked("screens/buttons_zero" + suffix + ".tsv")
         zeroOut.parentFile?.mkdirs()
         val zeroWriter = java.io.BufferedWriter(java.io.OutputStreamWriter(zeroOut.outputStream(), Charsets.UTF_8))
@@ -361,7 +390,9 @@ class ButtonSweepRobolectricTest {
             if (texts.isEmpty()) textless.add(def.id)
 
             val moving = unstable()
-            val n = rule.onAllNodes(hasClickAction()).fetchSemanticsNodes().size
+            val n = rule.onAllNodes(CLICKABLE).fetchSemanticsNodes().size
+            val rawClicks = rule.onAllNodes(hasClickAction()).fetchSemanticsNodes().size
+            if (rawClicks > n) println("INPUTS_SKIPPED " + def.id + " " + (rawClicks - n))
             println("SWEEP_SCREEN id=" + def.id + " clicks=" + n + " texts=" + texts.size + " unstable=" + moving)
             shot(def.id + "_screen")
 
@@ -396,18 +427,19 @@ class ButtonSweepRobolectricTest {
                 current.value = def
                 Nav.target = null
                 rule.waitForIdle()
-                if (rule.onAllNodes(hasClickAction()).fetchSemanticsNodes().size <= i) continue
+                if (rule.onAllNodes(CLICKABLE).fetchSemanticsNodes().size <= i) continue
 
                 // النص الأول، وبعدين البصمة: الضغط بيحصل على شاشة فيها محتوى، مش على خانة فاضية.
                 val filled = fillInputs()
                 val before = fingerprint()
                 val navBefore = Nav.target
-                val node = rule.onAllNodes(hasClickAction()).fetchSemanticsNodes()[i]
+                val node = rule.onAllNodes(CLICKABLE).fetchSemanticsNodes()[i]
                 val lbl = label(node)
                 if (unnamed(node)) { unnamedCount++; unnamedList.add(def.id + " #" + i) }
+                lastShotErr = ""
                 val beforeBmp = shot(def.id + "_" + i + "_before")
                 val verdict = try {
-                    rule.onAllNodes(hasClickAction())[i].performSemanticsAction(SemanticsActions.OnClick)
+                    rule.onAllNodes(CLICKABLE)[i].performSemanticsAction(SemanticsActions.OnClick)
                     rule.waitForIdle()
                     classify(lbl, before, fingerprint(), navBefore, Nav.target)
                 } catch (e: Throwable) {
@@ -417,7 +449,7 @@ class ButtonSweepRobolectricTest {
                 val afterBmp = shot(def.id + "_" + i + "_after")
                 // اتغيروا فعلًا؟ عمود مقيس، مش استنتاج من شجرة الـsemantics وحدها.
                 val px = diffPx(beforeBmp, afterBmp)
-                csvOut.write(def.id + "," + i + ",\"" + lbl + "\"," + verdict + "," + px + "," + filled + "," + (if (unnamed(node)) 0 else 1) + "\n")
+                csvOut.write(def.id + "," + i + ",\"" + lbl + "\"," + verdict + "," + px + "," + filled + "," + (if (unnamed(node)) 0 else 1) + ",\"" + lastShotErr + "\"\n")
                 csvOut.flush()
                 clicks++
                 when (verdict) {
@@ -439,17 +471,23 @@ class ButtonSweepRobolectricTest {
         zeroWriter.close()
 
         // الملفين اتكتبوا ويتعملهم flush شاشة بشاشة فوق — مفيش كتابة نهائية تضيع لو الجوب اتقتل.
-        println("ZAD_ZERO_CLICK=" + zeroClick.size + " من " + screens.size)
-        println("ZAD_UNNAMED=" + unnamedCount + " من " + clicks + " ضغطة" +
+        // 2026-12-14: الأسطر دي كانت على الـstdout بس، والـstdout مش في الأرتيفاكت (٠ سطر SWEEP_SCREEN
+        // في الـlog اللي وصلنا) — فالملخّص كان موجود ومش مقروء. بيتكتب دلوقتي ملف جوه مجلد الأرتيفاكت.
+        val summary = TestPaths.tracked("screens/buttons_jvm" + suffix + "_summary.txt")
+        val sumOut = java.io.BufferedWriter(java.io.OutputStreamWriter(summary.outputStream(), Charsets.UTF_8))
+        fun say(line: String) { println(line); sumOut.write(line + "\n"); sumOut.flush() }
+        say("ZAD_ZERO_CLICK=" + zeroClick.size + " من " + screens.size)
+        say("ZAD_UNNAMED=" + unnamedCount + " من " + clicks + " ضغطة" +
             (if (unnamedList.isEmpty()) "" else " | " + unnamedList.joinToString(" ")))
-        println("ZAD_BUTTONS_JVM shard=" + shardIdx + "/" + shards + " screens=" + screens.size + " clicks=" + clicks + " changed=" + changed +
+        say("ZAD_BUTTONS_JVM shard=" + shardIdx + "/" + shards + " screens=" + screens.size + " clicks=" + clicks + " changed=" + changed +
             " dead=" + dead + " guarded=" + guarded + " unstable=" + unstableRows + " textless=" + textless.size +
             " gesture_only=" + gestureOnly.size + " screen_failed=" + screenFailed.size +
             " trimmed=" + trimmed + " cap=" + maxPerScreen + " truncated=" + truncated +
             " elapsedMs=" + (System.currentTimeMillis() - startedAt))
-        if (deadList.isNotEmpty()) println("ZAD_DEAD_BUTTONS=" + deadList.joinToString(" | "))
-        if (screenFailed.isNotEmpty()) println("ZAD_SCREEN_FAILED=" + screenFailed.joinToString(" | "))
+        if (deadList.isNotEmpty()) say("ZAD_DEAD_BUTTONS=" + deadList.joinToString(" | "))
+        if (screenFailed.isNotEmpty()) say("ZAD_SCREEN_FAILED=" + screenFailed.joinToString(" | "))
 
+        sumOut.close()
         assertTrue(
             "القياس ناقص: الميزانية " + budgetMs / 60_000 + " دقيقة خلصت قبل آخر شاشة " +
                 "(screens=" + screens.size + " trimmed=" + trimmed + ") — " +
