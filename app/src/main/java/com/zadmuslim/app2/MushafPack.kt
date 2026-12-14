@@ -73,7 +73,11 @@ object MushafPack {
         if (cc != (total + cs - 1) / cs) return false
         if (fc < PAGES.toLong()) return false
         java.util.zip.CRC32().apply { update(hb, 0, HEADER_BYTES - 4) }.value.toInt() == h.getInt(HEADER_BYTES - 4)
-    }.getOrDefault(false)
+    }.getOrElse { e ->
+        // 2026-12-14: «الرأس مش سليم» و«الملف مش مقروء» حاجتين مختلفتين — السبب يتسجّل، والنتيجة تفضل fail-closed.
+        ErrLog.log("MUSHAF", "header read failed: " + e.javaClass.simpleName)
+        false
+    }
 
     /** بصمة الملف المستورد، مخزّنة بمفتاح (الطول + آخر تعديل) عشان ما تتكررش مع كل رسمة. */
     @Volatile private var hashStamp: String? = null
@@ -88,8 +92,10 @@ object MushafPack {
             sha256(f.inputStream()).equals(EXPECTED_SHA256, ignoreCase = true)
         } catch (e: Throwable) {
             // تعذّر حساب البصمة = «مش متحقق» (اتجاه آمن)، بس السبب بيتسجّل بدل ما يبان «الملف غلط».
+            // 2026-12-14: ومش بيتخزّن. قبل كده خطأ قراءة عابر كان بيتحفظ كحكم «تالف» للعملية كلها،
+            // فالتطبيق يطلب استيراد من المستخدم على حزمة سليمة لحد ما الملف يتغيّر.
             ErrLog.log("MUSHAF", "verify sha of pack failed: " + e.javaClass.simpleName)
-            false
+            return false
         }
         hashStamp = stamp; hashVerdict = ok
         return ok
@@ -242,7 +248,9 @@ object MushafPack {
                 ErrLog.log("MUSHAF", "manifest unreadable: " + e.javaClass.simpleName)
                 emptyList()
             }.filter { it.path.startsWith("mushaf/") }
-            mushafEntries = mine
+            // 2026-12-14: قراءة فاشلة ما تتخزّنش. صفر مدخل متخزّن كان بيخلّي كل فحص لاحق
+            // يقول «مانيفست الحزمة مش في التطبيق» على حزمة سليمة، لحد إعادة تشغيل التطبيق.
+            if (mine.isNotEmpty()) mushafEntries = mine
             mine
         }
     }
