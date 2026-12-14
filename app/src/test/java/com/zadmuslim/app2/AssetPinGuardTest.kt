@@ -77,7 +77,12 @@ class AssetPinGuardTest {
         var checked = 0
         for (f in sources()) {
             val t = f.readText()
-            val asset = assoc.find(t)?.groupValues?.get(1) ?: continue
+            val assetApk = assoc.find(t)?.groupValues?.get(1) ?: continue
+            // 2026-12-14 (عيب مقاس · شِردة ٧ في رن 49194609820): الثابت بيسمّي مدخل الـAPK،
+            // والملف في الشجرة اسمه مختلف — `tools/apk_names.py` بيوثّق القاعدة: `X.gz.gz` في الشجرة
+            // بيشحن `X.gz` في الـAPK (AGP بيفك طبقة). `gate_assets_tracked.py:63` بيعمل التحويل ده
+            // من زمان؛ الحارس ده كان بينساه فبيقول «مش في الشجرة» على ملف موجود.
+            val asset = if (assetApk.endsWith(".gz") && !assetApk.endsWith(".gz.gz")) assetApk + ".gz" else assetApk
             checked++
             val line = man[asset] ?: run { bad.add("${f.name}: $asset مش في tools/assets_sha256.txt"); null } ?: continue
             if (!File(a, asset).isFile && !File(File(a, "vol"), asset).isFile) bad.add("${f.name}: $asset مش في الشجرة")
