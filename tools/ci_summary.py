@@ -175,6 +175,8 @@ def main() -> int:
         bad_reason = "%d test(s) never started: they are counted as red, not as absent" % never_started
         lines.append("::error::" + bad_reason)
 
+    # 2026-12-14 (أمر main): سطر ثابت يتقرا من اللوج بلا ما حد يفتح الكود — rc والسبب في نفس السطر.
+    lines.append("CI_SUMMARY rc=%d reason=%s" % (1 if bad_reason else 0, bad_reason or "OK"))
     text = "\n".join(lines)
     print(text)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")

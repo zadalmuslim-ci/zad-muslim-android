@@ -263,8 +263,8 @@ jobs:
           python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest \
             --expected-from app/src/test \
             --compile "$([ "${{ steps.runtest.outcome }}" = success ] && echo ok || echo fail)" \
-            --compile-targets "compileDebugKotlin,compileDebugUnitTestKotlin" || echo "::warning::ci_summary.py وقع — العدّادات (TESTS/PASS/FAIL) مش هتطلع"
-          cat counters.txt 2>/dev/null || echo "::warning::counters.txt مش موجود — صفر عدّاد"
+            --compile-targets "compileDebugKotlin,compileDebugUnitTestKotlin" || { echo "::error::ci_summary.py وقع — العدّادات (TESTS/PASS/FAIL) مش هتطلع، والرن مش مقيس"; exit 1; }
+          cat counters.txt 2>/dev/null || { echo "::error::counters.txt مش موجود — صفر عدّاد"; exit 1; }
 
       - name: Keep the results (always)
         if: always()

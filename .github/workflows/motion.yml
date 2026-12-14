@@ -66,7 +66,13 @@ jobs:
           gradle :app:testDebugUnitTest --tests '*MotionBehaviorTest*' --no-daemon --stacktrace 2>&1 | tee motion.log
           rc=${PIPESTATUS[0]}
           python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest | tee -a motion.log
+          src=${PIPESTATUS[0]}
           echo "MOTION_EXIT=$rc" >> "$GITHUB_ENV"
+          # 2026-12-14 (أمر main): الخطوة دي `set +e`، فـ`-e` مش هيوقفها، والـ`tee` بياخد الـrc —
+          # يعني ci_summary.py كان بيقع والجوب بيعدّي. الانهيار بقى بيفشّل.
+          if [ "$src" -ne 0 ]; then
+            echo "::error::ci_summary.py رجع $src — العدّادات مش هتطلع، والرن مش مقيس"; exit 1
+          fi
       # 2026-12-13 (DEC-2026-12-13-ONE-KEY): مفتاح واحد من مكان واحد، جاي من أسرار الريبو. مفيش توليد مفتاح هنا.
       - name: The one release key (repo secrets) — no signing key is generated here
         env:
