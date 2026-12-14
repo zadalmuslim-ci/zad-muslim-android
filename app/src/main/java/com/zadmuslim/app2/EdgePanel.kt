@@ -15,14 +15,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemGestures
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Text
@@ -43,6 +41,7 @@ import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -53,7 +52,7 @@ import kotlinx.coroutines.delay
  *
  * **مشكلة الإيماءات، وحلّها بالترتيب:**
  *  ١. **الحافة بتاعة النظام.** أندرويد ١٠+ بيسحب «رجوع» من حرف الشاشة. فالحرف هنا **مش على الحرف**:
- *     بيقعد بعد منطقة إيماءة النظام ([WindowInsets.systemGestures]) وبحد أدنى [MIN_INSET_DP]،
+ *     بيقعد بعد منطقة إيماءة النظام (system gesture insets من النافذة) وبحد أدنى [MIN_INSET_DP]،
  *     والسحب اللي بيبدأ من الحرف نفسه بيسيب النظام يتصرّف فيه. الدليل: تست بيبدأ السحب من x=1dp.
  *  ٢. **مساحة لمس صغيرة، مش الحافة كلها.** [HIT_W_DP]×[HIT_H_DP] في نص الشاشة. أي سحب بره المستطيل
  *     ده مش بتاعنا خالص.
@@ -161,12 +160,19 @@ fun EdgeHandleHost(reader: Boolean, modifier: Modifier = Modifier) {
     val d = ZadIdentity.current
     val p = zadPalette(d)
     val density = LocalDensity.current
+    val view = LocalView.current
     val openNow = EdgePanel.open.value
     // بعد منطقة إيماءة النظام، وبحد أدنى محسوب — مش على الحرف.
+    // القراءة من نافذة الشاشة نفسها بالبكسل (`systemGestureInsets`، من API 29): رقم جاهز بلا أي
+    // استنتاج أنواع من Compose، وصفر على المضيف اللي ما بيردّش — وقتها الأرضية هي الحاكمة.
+    val gestureRightPx = remember(view) {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            view.rootWindowInsets?.systemGestureInsets?.right ?: 0
+        } else 0
+    }
     val insetDp = with(density) {
-        val system = WindowInsets.systemGestures.getRight(density)
         val floor = dpx(EdgePanel.MIN_INSET_DP).toPx()
-        maxOf(system, floor).toDp()
+        maxOf(gestureRightPx.toFloat(), floor).toDp()
     }
     val activationPx = with(density) { dpx(EdgePanel.ACTIVATION_DP).toPx() }
     Box(modifier.fillMaxSize()) {
