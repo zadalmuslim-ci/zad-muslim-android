@@ -34,7 +34,11 @@ class RepairOnePackGateTest {
                 if (!line.contains("repairOne(")) return@forEachIndexed
                 if (line.contains("fun repairOne")) return@forEachIndexed
                 val window = lines.subList(maxOf(0, i - 30), i + 1).joinToString("\n")
-                if (!window.contains(".pack")) out.add(f.name + ":" + (i + 1))
+                // 2026-12-14: الاستثناء ليه شكلين في الكود: سلسلة `".pack"` في المكان نفسه، أو دالة
+                // الحماية `covers(name)` اللي بترجّع false للحزم (PeriodicCheck.kt). التاني كان بيتحسب
+                // نداء غير محمي، فالبوابة كانت بتحمرّ على الكود الصح.
+                val guarded = window.contains(".pack") || window.contains("covers(")
+                if (!guarded) out.add(f.name + ":" + (i + 1))
             }
         }
         return out
