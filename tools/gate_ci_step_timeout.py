@@ -140,7 +140,10 @@ def scan_unbuffered(files):
                 if not isinstance(st, dict):
                     continue
                 run = str(st.get("run") or "")
-                if MARK not in run or "tee" not in run:
+                # 2026-12-14 (تصحيح من main): البوابة لازم تعدّ اللي هي بتسمّيه. اسمها
+                # `python3 … | tee`، فالمقام لازم يكون **python3 في نفس pipeline الـtee** —
+                # مش أي `run` فيه python3 وtee في مكانين مختلفين (ده كان بيطلّع ٣٨ بدل ٢١).
+                if not re.search(r"python3\b[^\n|]*\|[^\n]*\btee\b", run):
                     continue
                 if "python3 -u" in run or "python3 -u " in run:
                     continue
