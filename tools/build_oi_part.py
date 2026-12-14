@@ -266,7 +266,10 @@ def align(secs, want, hint=None):
             lo = 0
         else:
             return None
-    hi = lo + len(want) - 1
+    # العدد = الأقسام **غير الفاضية** في المشحون: الباني بيسقط القسم اللي عنوانه ومتنه فاضيين،
+    # فعدّها معاهم كان بيجرّ قسم زيادة في الآخر (buld01: +٨٬٥٧٦ حرف).
+    n = sum(1 for row in want if _norm(row[0]) or _norm(row[1] if len(row) > 1 else ""))
+    hi = lo + n - 1
     if hi >= len(secs):
         return None
     return lo, hi

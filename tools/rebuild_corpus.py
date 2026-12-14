@@ -172,15 +172,16 @@ def do_row(r, apply):
     if os.path.isfile(out):
         os.remove(out)
     cmd = [sys.executable, os.path.join(ROOT, "tools", "build_oi_part.py"),
-           "--source", src, "--key", want_key, "--out", out, "--keep-empty"]
-    if os.path.isfile(asset):
+           "--source", src, "--key", want_key, "--out", out]
+    # المحاذاة للكتب المشحونة أجزاءً بس. الجزء الواحد = المصدر كله: المحاذاة عليه كانت بتقصّ
+    # آخر أقسامه (mizan01: ٢٢٬٦٧٢ حرف في ٣٣٠ قسم).
+    if os.path.isfile(asset) and int(r.get("part_count") or 1) > 1:
         # النطاق من **الملف المشحون نفسه**، مش من أرقام البيان: `buld04` مسجّل 354..470
         # (١١٧ قسم) والمشحون ١١٨ قسم ⇒ نقص ٣٬٣٥٣ حرف. البايتات هي الحقيقة.
         cmd += ["--align-to", asset,
                 "--part-index", str(r.get("part_index") or 1),
                 "--part-count", str(r.get("part_count") or 1)]
-    elif r.get("section_start") not in (None, "") and r.get("section_end") not in (None, ""):
-        cmd += ["--section-start", str(r["section_start"]), "--section-end", str(r["section_end"])]
+
     rc, msg = _run(cmd)
     if rc != 0 or not os.path.isfile(out):
         return "build_fail", msg[:120]
