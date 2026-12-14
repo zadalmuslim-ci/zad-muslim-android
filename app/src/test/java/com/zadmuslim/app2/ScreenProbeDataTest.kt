@@ -119,7 +119,11 @@ class ScreenProbeDataTest {
      */
     private val literals = setOf(
         "challenge", "settings", "honor", "answer", "askCalc", "situation",
-        "ayahComplete", "ayahNow", "mosques", "takhrij", "clock", "libLicenses",
+        "ayahComplete", "ayahNow", "clock", "libLicenses",
+        // 2026-12-14: `mosques` و`takhrij` اتصلحوا (عدّاد من `MosqueIndex` و`TakhrijIndex`) فخرجوا من هنا.
+        // و`kbank` · `hifzHide` · `pdfReader` بيرجّعوا ثابت (`"الحديث"` · `HIFZ_HIDE_TITLE` · `PDF_TITLE`)
+        // وكانوا بيتصنّفوا CONFIRMED لو نصوصهم في الكوربس — فدخلوا الحالة الرابعة زي باقي الثوابت.
+        "kbank", "hifzHide", "pdfReader",
     )
 
     private class Row(val screen: String, val state: String, val value: String)

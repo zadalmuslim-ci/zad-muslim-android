@@ -81,7 +81,17 @@ object Registry {
     private fun previewCount(): String { val n = SkinCPreviews.size; if (n <= 0) throw IllegalStateException("no previews"); return "معاينات التصميم: " + n }
     /** A probe must touch the data its screen draws. A probe that returns a constant passes while the body throws,
      *  and the process dies in the body instead (V81). Empty or missing data is a failed probe, never a green one. */
-    private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateException("no data for $what"); return what + " " + n }
+    /** 2026-12-14: كتالوج المكتبة بتلات حالات صريحة — فيه / لسه مااتحمّلش / تلف. مفيش `?: ""`.
+ *  قبل كده `Oi.load(...) ?: ""` كان بيرجّع نفس النص الفاضي في الحالتين، فالبروب مش بيفرّق
+ *  بين «الكتالوج مش جاهز» و«الكتاب مش موجود» و«الملف تلف». */
+private fun oiBookProbe(key: String, what: String): String {
+    val js = Assets.oi
+    if (js.isBlank()) return "كتالوج المكتبة لسه مااتحمّلش — $what"
+    val oi = Oi.load(js) ?: return "كتالوج المكتبة تلف — $what مش مقروء"
+    val name = oi.book(key)?.name
+    return if (name.isNullOrBlank()) "مفيش كتاب $what في الكتالوج" else name
+}
+private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateException("no data for $what"); return what + " " + n }
 
     /** The ids the hand-written screens own; genDefs builds the snapshot views for every other id. */
     var lastSkip: Set<String> = emptySet()
@@ -239,15 +249,15 @@ object Registry {
             // 2026-12-11: كان نصًا ثابتًا، وأخوه `bukhari` بيقرا اسم الكتاب من الكتالوج (`Oi.load`).
             // بقى نفس النوع: الاسم من الكتالوج، ولو الكتالوج مش محمّل بيرجع فراغ (و`asd` مسجّل في
             // `allowedMissing` بسببه، زي باقي كتب المكتبة).
-            ScreenDef("asd", "أسد الغابة", { Oi.load(Assets.oi)?.book("usdg")?.name ?: "" }) { OiBookHost("usdg", "أسد الغابة", "asdlib") },
+            ScreenDef("asd", "أسد الغابة", { oiBookProbe("usdg", "أسد الغابة") }) { OiBookHost("usdg", "أسد الغابة", "asdlib") },
             ScreenDef("bz", "مجموع فتاوى ومقالات الشيخ ابن باز", { Fatawa.index(Assets.bz, "bzIndex").orEmpty().probeTitle({ it.file }, { it.title }) }) { FatawaScreen(Assets.bz, "bzMeta", "bzIndex", "bz", "bz") },
             ScreenDef("bzd", "فتاوى الدروس", { Fatawa.index(Assets.bzd, "bzdIndex").orEmpty().probeTitle({ it.file }, { it.title }) }) { FatawaScreen(Assets.bzd, "bzdMeta", "bzdIndex", "bzd", "bzd") },
             ScreenDef("bzj", "فتاوى الجامع الكبير", { Fatawa.index(Assets.bzj, "bzjIndex").orEmpty().probeTitle({ it.file }, { it.title }) }) { FatawaScreen(Assets.bzj, "bzjMeta", "bzjIndex", "bzj", "bzj") },
             ScreenDef("bzn", "نور على الدرب", { Fatawa.index(Assets.bzn, "bznIndex").orEmpty().probeTitle({ it.file }, { it.title }) }) { FatawaScreen(Assets.bzn, "bznMeta", "bznIndex", "bzn", "bzn") },
-            ScreenDef("fiqhTopics", "الفقه بالموضوع", { FiqhTopics.buildFromPack(Oi.load(Assets.oi)).probeTitle({ it.items.firstOrNull()?.title ?: "" }, { it.title }) }) { FiqhTopicsScreen(remember { Oi.load(Assets.oi) }) },
+            ScreenDef("fiqhTopics", "الفقه بالموضوع", { if (Assets.oi.isBlank()) "كتالوج المكتبة لسه مااتحمّلش — الفقه بالموضوع" else FiqhTopics.buildFromPack(Oi.load(Assets.oi)).probeTitle({ it.items.firstOrNull()?.title ?: "مفيش عنوان في الفهرس" }, { it.title }) }) { FiqhTopicsScreen(remember { Oi.load(Assets.oi) }) },
             ScreenDef("corpusImport", "استيراد المكتبة", { if (Packs.corpusReady) "مستوردة" else "اختياري" }) { ZadGlassPage { CorpusImportScreen() } },
             ScreenDef("mushafPack", "حزمة صفحات المصحف", { App.ctx?.let { MushafPack.statusLine(it) } ?: "مفيش حزمة مستوردة" }) { ZadGlassPage { MushafPackImportScreen() } },
-            ScreenDef("library", "المكتبة", { Oi.load(Assets.oi)?.cats?.firstOrNull()?.first ?: "" }) { OiLibScreen(remember { Oi.load(Assets.oi) }, Assets.oiIndexOrStart(), "oi", onImport = { Nav.go("corpusImport", 1) }) },
+            ScreenDef("library", "المكتبة", { Oi.load(Assets.oi)?.let { oi -> need("كتالوج", oi.cats.size) } ?: "تعذّر تحميل كتالوج المكتبة" }) { OiLibScreen(remember { Oi.load(Assets.oi) }, Assets.oiIndexOrStart(), "oi", onImport = { Nav.go("corpusImport", 1) }) },
             ScreenDef("tafsirJalalayn", "تفسير الجلالين", { "1. ${quranFirst()}" }) { TafsirScreen("jalalayn") },
             ScreenDef("tafsirBaghawi", "معالم التنزيل", { "1. ${quranFirst()}" }) { TafsirScreen("baghawi") },
             ScreenDef("tafsirSadi", "تيسير الكريم الرحمن", { "1. ${quranFirst()}" }) { TafsirScreen("sadi_qenc") },
@@ -305,9 +315,9 @@ object Registry {
             // `adhkar_hisn61.json` (٦١ ذكر في بابين) — ومحتواه موجود أصلًا في `adhkarHisn` تحت.
             // و`azkar` في `SpecRegistry` بيقرا `azkar.js`: ٣٤٥ ذكر في ١٣٥ باب. القياس حكم:
             // الاتنين ليهم محتوى، فالمكرر بيتشال مش المحتوى.
-            ScreenDef("wd117", "ويكي بيانات", { Wd117.entries().firstOrNull()?.name ?: "" }) { Wd117Screen() },
+            ScreenDef("wd117", "ويكي بيانات", { Wd117.entries().firstOrNull()?.name ?: "مفيش مدخلات ويكيبيديا محمّلة" }) { Wd117Screen() },
             ScreenDef("wiki118", "مقتطفات من ويكيبيديا", { Wiki118.articles().probeTitle({ it.body }, { it.title }) }) { Wiki118Screen() },
-            ScreenDef("wikt120", "ويكاموس", { Wikt120.words().firstOrNull()?.word ?: "" }) { Wikt120Screen() },
+            ScreenDef("wikt120", "ويكاموس", { Wikt120.words().firstOrNull()?.word ?: "مفيش كلمات محمّلة" }) { Wikt120Screen() },
             ScreenDef("kbank", "بنك المعرفة", { KBank.manifest(); "الحديث" }) { ZadGlassPage { KBankScreen() } },
             // 2026-12-12: **شاشة الأماكن** — الـ٥٣ كلهم (اللي على الخريطة واللي بلا دبوس) بآياتهم وأسبابهم،
             // وفيها بحث. القايمة واحدة من الأصل المشحون، والأقسام للقراءة بس.
@@ -345,42 +355,42 @@ object Registry {
             ScreenDef("masjid", "مسجدي والإقامة", { MosqueIndex.ASSET + " " + MosqueIndex.BYTES }) { ZadGlassPage { MasjidScreen(onBack = { Nav.go("settings", 1) }) } },
             // 2026-12-12 (طلب محمد، `mosques`): الفهرس المشحون كان بلا شاشة. المسافة بتتحسب من
             // مسجد المستخدم المحفوظ — صفر صلاحيات وصفر شبكة (شوف `MosquesScreen.kt`).
-            ScreenDef("mosques", "مساجد قريبة", { "مساجد قريبة" }) { ZadGlassPage { MosquesScreen() } },
+            ScreenDef("mosques", "مساجد قريبة", { App.ctx?.let { c -> need("مساجد", MosqueIndex.all(c).size) } ?: "فهرس المساجد محتاج Context" }) { ZadGlassPage { MosquesScreen() } },
             ScreenDef("about", "الصلاحيات", { AboutPermissions.items[0].title }) { ZadGlassPage { AboutPermissionsScreen() } },
             ScreenDef("jumua", "تذكير الجمعة", { need("جمعة", Jumua.nextLabel(System.currentTimeMillis()).length) }) { ZadGlassPage { JumuaScreen() } },
             // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
             // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
-            ScreenDef("bukhari", "صحيح البخاري", { Oi.load(Assets.oi)?.book("bk110")?.name ?: "" }) { OiBookHost("bk110", "صحيح البخاري", "bkh") },
+            ScreenDef("bukhari", "صحيح البخاري", { oiBookProbe("bk110", "صحيح البخاري") }) { OiBookHost("bk110", "صحيح البخاري", "bkh") },
             // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
             // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
-            ScreenDef("muslim", "صحيح مسلم", { Oi.load(Assets.oi)?.book("ms109")?.name ?: "" }) { OiBookHost("ms109", "صحيح مسلم", "msl") },
+            ScreenDef("muslim", "صحيح مسلم", { oiBookProbe("ms109", "صحيح مسلم") }) { OiBookHost("ms109", "صحيح مسلم", "msl") },
             // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
             // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
-            ScreenDef("tirmidhi", "سنن الترمذي", { Oi.load(Assets.oi)?.book("tm140")?.name ?: "" }) { OiBookHost("tm140", "سنن الترمذي", "trm") },
+            ScreenDef("tirmidhi", "سنن الترمذي", { oiBookProbe("tm140", "سنن الترمذي") }) { OiBookHost("tm140", "سنن الترمذي", "trm") },
             // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
             // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
-            ScreenDef("abudawud", "سنن أبي داود", { Oi.load(Assets.oi)?.book("daud")?.name ?: "" }) { OiBookHost("daud", "سنن أبي داود", "abd") },
+            ScreenDef("abudawud", "سنن أبي داود", { oiBookProbe("daud", "سنن أبي داود") }) { OiBookHost("daud", "سنن أبي داود", "abd") },
             // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
             // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
-            ScreenDef("nasai", "سنن النسائي", { Oi.load(Assets.oi)?.book("nasi")?.name ?: "" }) { OiBookHost("nasi", "سنن النسائي", "nsa") },
+            ScreenDef("nasai", "سنن النسائي", { oiBookProbe("nasi", "سنن النسائي") }) { OiBookHost("nasi", "سنن النسائي", "nsa") },
             // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
             // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
-            ScreenDef("ibnmajah", "سنن ابن ماجه", { Oi.load(Assets.oi)?.book("maja")?.name ?: "" }) { OiBookHost("maja", "سنن ابن ماجه", "imj") },
+            ScreenDef("ibnmajah", "سنن ابن ماجه", { oiBookProbe("maja", "سنن ابن ماجه") }) { OiBookHost("maja", "سنن ابن ماجه", "imj") },
             // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
             // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
-            ScreenDef("malik", "موطأ مالك", { Oi.load(Assets.oi)?.book("mwt")?.name ?: "" }) { OiBookHost("mwt", "موطأ مالك", "mlk") },
+            ScreenDef("malik", "موطأ مالك", { oiBookProbe("mwt", "موطأ مالك") }) { OiBookHost("mwt", "موطأ مالك", "mlk") },
             // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
             // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
-            ScreenDef("darimi", "سنن الدارمي", { Oi.load(Assets.oi)?.book("darm")?.name ?: "" }) { OiBookHost("darm", "سنن الدارمي", "drm") },
+            ScreenDef("darimi", "سنن الدارمي", { oiBookProbe("darm", "سنن الدارمي") }) { OiBookHost("darm", "سنن الدارمي", "drm") },
             // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
             // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
-            ScreenDef("ibnhibban", "صحيح ابن حبان", { Oi.load(Assets.oi)?.book("olf")?.name ?: "" }) { OiBookHost("olf", "صحيح ابن حبان", "hib") },
+            ScreenDef("ibnhibban", "صحيح ابن حبان", { oiBookProbe("olf", "صحيح ابن حبان") }) { OiBookHost("olf", "صحيح ابن حبان", "hib") },
             // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
             // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
-            ScreenDef("ibnkhuzaymah", "صحيح ابن خزيمة", { Oi.load(Assets.oi)?.book("khuz")?.name ?: "" }) { OiBookHost("khuz", "صحيح ابن خزيمة", "khz") },
+            ScreenDef("ibnkhuzaymah", "صحيح ابن خزيمة", { oiBookProbe("khuz", "صحيح ابن خزيمة") }) { OiBookHost("khuz", "صحيح ابن خزيمة", "khz") },
             // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
             // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
-            ScreenDef("adabmufrad", "الأدب المفرد", { Oi.load(Assets.oi)?.book("admuf")?.name ?: "" }) { OiBookHost("admuf", "الأدب المفرد", "adb") },
+            ScreenDef("adabmufrad", "الأدب المفرد", { oiBookProbe("admuf", "الأدب المفرد") }) { OiBookHost("admuf", "الأدب المفرد", "adb") },
             ScreenDef("licenses", "التراخيص", { "${ar(Licences.rows(Assets.oi).size)} كتابًا" }) { ZadGlassPage { LicencesScreen() } },
             ScreenDef("guide", "دليل الاستخدام", { need("قسم", Guide.sections(Assets.guide).size) }) { ZadGlassPage { GuideScreen(onOpen = { Nav.go(it, 1) }) } },
             ScreenDef("emergencyCorner", "ركن الطوارئ", { need("رقم", EmergencyCorner.count()) }) { ZadGlassPage { EmergencyCornerScreen() } },
@@ -405,7 +415,7 @@ object Registry {
             }) { ZadGlassPage { KhatmaScreen() } },
             // 2026-12-11: «تخريج الحديث» كان عنوانًا مكررًا للشاشة. الحالة المعلنة على الشاشة هي
             // «اكتب حديثًا أو جزءًا منه» (sub العنوان، `TakhrijScreen.kt:62`) — البروب بقى عليها.
-            ScreenDef("takhrij", "تخريج الحديث", { "اكتب حديثًا أو جزءًا منه" }) { ZadGlassPage { TakhrijScreen() } },
+            ScreenDef("takhrij", "تخريج الحديث", { need("كتب التخريج", TakhrijIndex.BOOKS.size) }) { ZadGlassPage { TakhrijScreen() } },
             // 2026-12-11: قارئ الحديث الواحد ([HadithScreen]) كان مبنيًا ومفيش حاجة بتناديه. الباب ده بيوصله:
             // نفس الكتب الأحد عشر اللي التخريج بيقراها من حزمة المحتوى، والبروب عدّادها نفسه.
             ScreenDef("hadithBooks", "كتب الحديث", { ar(TakhrijIndex.READABLE.size) + " كتابًا" }) { ZadGlassPage { HadithBooksScreen() } },
