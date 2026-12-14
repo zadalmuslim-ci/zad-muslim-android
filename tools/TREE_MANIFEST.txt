@@ -6,7 +6,7 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.aiprobe/run
 ed491baca47fb2f269e7149b6d25c6cbdf2589d59a740383712a96a3f3e3fc0e  ./.github/dependabot.yml
 4b2714bb97ca0fc2d7eb84591f4b5855898186b5ca6e94e454ee5e368703c058  ./.github/workflows/ai-models-probe.yml
 42670c625894f5b2f7a480fd216f7b98f9a99eef04c061b89ec88fab606485ff  ./.github/workflows/ai-probe.yml
-a674b4f1315909afa85e3878d55fbc54925f2057dc31f8613f0012c8774acdf0  ./.github/workflows/apk-only.yml
+4c43024994bb8b0f76ebe49f0e07d7eee596c4aeff82be3713881f253db31dba  ./.github/workflows/apk-only.yml
 4a3805680dc4d3dfdca0cd8291bcdfbd1934ffdb729a610d7eb171863529e5fb  ./.github/workflows/app-tests.yml
 410b97779dd46a1cfb7f64d9720dd95584a30d6edc4eeeeb3326eb59d8c0df9f  ./.github/workflows/bench.yml
 8e6bd254095b9543d57a8fb2ff83992d25b1cde60b5be44d38c196d1c115a474  ./.github/workflows/book-open.yml
@@ -1529,7 +1529,7 @@ f4f25902e0d959a84bcec4577702f8e7277daaa05b2ed92bf884bfa6c5c71e10  ./app/src/main
 dac698a3ab626aab35cd12314383b47ccb703be69ab280f0532e0b1cd49af38b  ./app/src/main/java/com/zadmuslim/app2/HomeOrnate.kt
 753efa2c0ba922c642d242accd0b5410fb07deda04957325824f168669a212e3  ./app/src/main/java/com/zadmuslim/app2/HomeScreen.kt
 c1f934c50f115d2a965c0448c0b0cd94d964a0198ba141e131b2ddfaf6166bc4  ./app/src/main/java/com/zadmuslim/app2/HonorBoardScreen.kt
-d137f4c24a3d5adfee156dba5c7bd1ca147a64df0cc67415cf46626826110761  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
+539dd9b35ca22c13d6978d912f167185004165d0db57c823977f7b1b5eef508f  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
 9d480f5ba153eff0b850c3304cc008faf22f5ddcd6614111adba1e0533aa9de4  ./app/src/main/java/com/zadmuslim/app2/IqamaAlarms.kt
 2d7acfc42a9fe33417e6e8ba9124a27ee86898a91e5f855af1e3b1fbc56a121b  ./app/src/main/java/com/zadmuslim/app2/IqamaPrefs.kt
 aeabad8d25c6db0949fd9f7cd298ea9cecd1b284dc8a28e29b9dfe5920cd0960  ./app/src/main/java/com/zadmuslim/app2/IqamaRules.kt
@@ -3026,7 +3026,7 @@ e1c3046f871dc49b5754874c2be3a103b89c867db40222e9eb996a9203dfe331  ./tools/apk_si
 cdc4ad24ee88f602ff3b0c3df598ebce9ca098f684a277bb2af6f788b645880e  ./tools/apple_limits.py
 05d60a128ed68985d328fdd7fac524eaabaec2a0ab0c70e2bfd08fd70a9817ff  ./tools/apply_surah_titles.py
 f73c20fb8d81f406940136aef4e12a9af10354c43941d714fecea797c60e297c  ./tools/askcalc_wire.py
-7447803b5f7e2ba637e132111dcadeaf948eec4b6988b76e65a44d30e37b121a  ./tools/assets_sha256.txt
+093aec68f69d56e3b76e8e8d7c897705709b8a75fe7e506de1a85bbf1ca8159e  ./tools/assets_sha256.txt
 74fd6f35dae2a157f4aa19f43e66fb4db9743c25eb02702cfe1f6c6819d7a40c  ./tools/assets_uncatalogued.py
 d051ad5aa41dab70e1c9b338d2ec9cbc27a7dd08faa24d615ae379fb09023027  ./tools/assume_count.py
 495ba94c44a6a4d5463aa4283d68415cfb813956d4f5a5d943e42add71a4033f  ./tools/atomic_write.py
@@ -3246,7 +3246,7 @@ bd02df2fa05d6c34047d768a3d151f11cb9808c574721181f6c5b6e9d26ce6b1  ./tools/gate/g
 0cec53c832c1c4721985523b6462ac2a9a325bb9502bbbd5dda5f33e44e4ef08  ./tools/gate/gate_unit_report.py
 0765be00129218f4f3fd5588084bb83b876c671f0e6093adf13247f8264f52dd  ./tools/gate/gate_volumes.py
 5933a4dd6f6770ae5c1f3ecb56354e043d498b041f061650e26fea7fc7b3d8b9  ./tools/gate/gate_write_results.py
-317d3a428cde30800b7d8dd95a780496940a8debe57fd34e58275b6004e47b91  ./tools/gate/generated_files.tsv
+96992b5334b53b61be8163b0494dd223015ed3c1f954eeeba0b5deecc6912aa6  ./tools/gate/generated_files.tsv
 d5e6998b5693c290b4ceb0cd08efb2e001b407e6f4f94fd90fc50f36e06be728  ./tools/gate/grep_head_allow.tsv
 42b2a6e05df61a73743ae7ef89c4f415fe682152af882e7a51c0ae3a8f2e1e3f  ./tools/gate/marker_coverage_allow.tsv
 fee12665511d45ee49055326100246ebbe2d91cf635d66d3c0eec343f26c7500  ./tools/gate/marker_fixtures/real.txt
@@ -3266,7 +3266,7 @@ eb6129beefd8d74201fabe07795ad5fca555abd3d2533337552a4d96d9bf1c0d  ./tools/gate_a
 d6af5f494ddf5bc603004e809a3c976d6ea6642c108a5f1f4558c4a557ca0cf7  ./tools/gate_asset_names.py
 f1cd388ba794c0353de06dade4e5bff8a5de99627935f50a338d9b7db54d3400  ./tools/gate_asset_pack_parity.py
 743aa96c8ed0eac9a0362fb4979f16134285d215d689d7cbb8f33bb1d0d0b95f  ./tools/gate_asset_pins.py
-a8e1e46a79e4f3e0fa61d95e9c021628812e81d42fec2e09edf8def1f19aebe7  ./tools/gate_assets_dead.py
+c9a792f9b0a2c10abd48c07fc51397ec75edb4992f8edcbeac588e465a5051ee  ./tools/gate_assets_dead.py
 03ccb83a9527753b7979ebcdeba15184144f1f6fa760253a9174ba5adf802ab0  ./tools/gate_assets_tracked.py
 c6033731edeb84ddec2304f49f8c31a0670100e4a19ad07f990075cee62ca0ac  ./tools/gate_basmala.py
 7a9d8d9cfbc6c2af99746a8d6c3043dd210410b2c528709e0240173918e8a957  ./tools/gate_benchmark_module.py
@@ -3669,7 +3669,7 @@ edc564e517e07dbe1dcb955adfa2e09f5ec6a77fe884da0d36285158ab2b3c57  ./tools/zpk_un
 a8c2a469543eea8c4e1bbcfb59a5ade8f9e2ddd22976179b3035fc74e7485ce8  ./tools/zpk_unseal.py
 23f6a6d7fd655571473c17c37940752ec4c4cdf53fac58c8d620a0c48833bdee  ./tools/zpk_v2.py
 6e7bc81d60beca29d6a28cee6e9de8f2815e061ba92bae7f934de3372f311103  ./tools/zpk_write.py
-b9ff4f171150d413b4f73271ca327a2dec55ae0302e98b91ad2ac6b1d693005d  ./tools/zsi_keys_pins.py
+3e11a9d6a457064affd546f2aafa044281169c2e5815f6ea838fb7363c7029d0  ./tools/zsi_keys_pins.py
 e1938926829e064b871f9323a4d12fc143d8cc175e2ea79267f822badf50187a  ./tools/zsi_openable.py
 18f0b00d70c88bfde31d07bc70790639b5c63f6898cd16433a0b3213357245dd  ./zad_cp.init.gradle
 76828cc8749b8413013c419ce2936659fa7a7588e2ade3a7c340e55f770bc3c2  ./zpk/build.gradle.kts
