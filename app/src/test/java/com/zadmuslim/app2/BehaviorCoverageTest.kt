@@ -2,13 +2,32 @@
 package com.zadmuslim.app2
 
 import java.io.File
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
  * BehaviorTestPerScreen ratchet. A screen has a behaviour test only when it appears here with a real
- * test method in UiTest.kt that interacts and checks the result. Opening alone does not count.
+ * test method that interacts with it and checks a result. Opening alone does not count.
  * Rule: no registered screen may be added without a behaviour test; the uncovered count may only fall.
+ *
+ * **2026-12-14 — البوابة كانت معطوبة، والرقم اللي كانت بتقوله مش مقيس.** أربع عيوب، كل واحد مقيس:
+ *
+ *  ١. **الشاشات اللي كانت مخفية عنها: ٦٢.** كانت بتقرا `Screens.kt` لوحده، فـ`HAND_SCREENS` كانت
+ *     بتطلع ١٣٢ بدل ١٩٤، وكل شاشات بيانات المستخدم (٦٢ معرّف في `UserDataSpecs`) كانت **بره الحساب**
+ *     — يعني الشاشات اللي بتخزّن ومحدش بيقرا كانت هي نفسها اللي البوابة مش شايفاها. دلوقتي الاكتشاف
+ *     على كل `app/src/main/java`: `ScreenDef("…")` · `SpecRegistry.of("…")` · `UDSpec("…")`.
+ *  ٢. **«فيه تست» كانت بتتقاس بالاسم.** `Regex("fun $t\\(")` بتعدّي على `fun x() {}` الفاضي.
+ *     بقى فيه شرط تاني: كل شاشة بيانات مستخدم لازم تستها **يقرا المخزن ويؤكّد عليه**
+ *     (`UserData.` أو `UserDataDigest.` + `assert`)، لأن ده الفرق بين «فتحت الشاشة» و«البيانات رجعت».
+ *  ٣. **`BASE_UNCOVERED` كان `setOf("libLicenses")` وسقفه ١.** الرقم الحقيقي كان ٦٣. السقف بقى
+ *     مطابق للقايمة بالظبط (مساواة، مش `<=`)، فأي شاشة تتغطى لازم تنزّل السقف، وأي شاشة جديدة
+ *     من غير تست بتفشل من أول يوم.
+ *  ٤. **`File("src/test/…")` كان بيتحسب من مجلد التشغيل.** لو الـCWD اتغيّر، كل تستات الخريطة
+ *     «مش موجودة» والبوابة تفشل على الفاضي. المسار بقى مشتق من جذر المشروع، زي `UserDataReadPathTest`.
+ *
+ * الملفات المولّدة والمداخل اللي مش شاشات (زي `GEN_ENTRIES` في `Gen713.kt`: ١٨٤ صف كتالوج بيتعرضوا
+ * بقوالب، مش `ScreenDef`) بره الحساب ده عن قصد — وده مكتوب هنا عشان يفضل مقيس، مش منسي.
  */
 class BehaviorCoverageTest {
     private val behaviour = mapOf(
@@ -21,7 +40,7 @@ class BehaviorCoverageTest {
         "calendars" to "calendarsShowTodayInFourCalendarsAndTheDeclaredHolidays", "clockdate" to "clockDateManualOffsetAndMonthCorrection", "corpusImport" to "corpusImportOffersImportAndSkipClearsTheNeed", "emergencyCorner" to "emergencyCornerListsItsSectionsFromTheDataFile", "fiqhTopics" to "fiqhTopicsListsTopicsAndOpensABookFromThem", "muezzin" to "muezzinListsEveryVoiceAndSelectingOneMarksIt", "settings" to "settingsRowsOpenTheirScreensAndTheDirectionSwitchSticks", "themes22" to "themes22ListsAllThemesAndPickingOneChangesTheCurrentTheme", "clock" to "clockTimerArmsAndShowsTheCountdownFromTheScreen", "ruler" to "rulerDrawsTwentyCentimetresAndCalibrationSticks",
         "adhkarHisn" to "adhkarHisnOpensItsListWithRealItems",
         // 2026-12-12 (إذن main): الشاشتين كانوا في الشجرة بلا سطر في الخريطة، والتست بتاعهم موجود
-        // في ملف تاني — مش ناقص. السقف ما اترفعش: BASE_UNCOVERED = setOf() و BASELINE_MAX = 0.
+        // في ملف تاني — مش ناقص. القايمة بالاسم والعدد مساواة (BASE_UNCOVERED == BASELINE_MAX).
         "tafsirList" to "listsEveryShippedTafsirAndEachRowOpensItsRegisteredScreen",
         "repair" to "theScreenCallsBothEnginesForReal",
         "appIcons" to "appIconsListsTenAndPickingOneSticks",
@@ -73,41 +92,512 @@ class BehaviorCoverageTest {
         "dailyHadith" to "dailyHadithArchiveAndSearchComeFromTheShippedAsset",
         // 2026-12-14: شاشة «خريطة العالم» — تست سلوك في ملفها (فتح من السجل + إيماءة تكبير + تغيّر اللافتة).
         "worldmap" to "worldMapScreenOpensItsShippedLayerAndZoomChangesTheLabel",
+        // 2026-12-14: الموجة الأولى دفعة ١ (WaveOneScreens.kt) — التستات كانت موجودة في
+        // WaveOneScreensTest ومش مسجّلة هنا، فالبوابة كانت بتعدّهم «مش مغطّيين» وهي غلط.
+        "b20Sadaqa" to "sadaqaAddsAndTotalsAndSurvivesReread",
+        "budget" to "budgetShowsRemainingAndPercent",
+        "b3Prio" to "prioritiesProgressMovesWhenToggled",
+        "b20Shop" to "shoppingListCountsWhatIsInIt",
+        "b20Countdown" to "countdownShowsTheNearestEventAndItsDays",
+        // 2026-12-14: الموجة الأولى دفعة ٢ (WaveOneRecords.kt) — ٨ قوالب كانت بتخزّن ومحدش بيقرا.
+        // كل تست بيكتب ويضغط ويقرا الرقم الظاهر ويقرا المخزن تاني.
+        // 2026-12-14: `libLicenses` كانت في القايمة — اتغطّت بأصل مولّد، فنزلت من القايمة (٥٠ ⇒ ٤٩).
+        "libLicenses" to "libLicensesListsTheLibrariesFromTheGeneratedResource",
+        // 2026-12-14: الـ٤٣ صف بتوع الموجة (docs/WAVE1_32.tsv) — ٣٨ صف جديد على الأساس ده.
+        // الإعلان بيتاخد من جسم تستها، والنداء الحقيقي مش اسم الكلاس.
+        "notes" to "notesShowTheStoredCountAndFilterToTheQuery",
+        "journal" to "journalCountsTodayAndSaysWhenTheLastEntryWas",
+        "ideas" to "ideasCountTheDoneOnesAndTheirPercent",
+        "contacts" to "contactsKeepTheNumberAndSearchFindsItByNameOrNumber",
+        "dates" to "datesShowTheNearestEventAndTheDaysLeft",
+        "debts" to "debtsNetTheTwoDirectionsFromTheStoredSigns",
+        "expenses" to "expensesTotalTodayAndTheLastThirtyDays",
+        "goals" to "goalsAdvanceStepsAndShowThePercentFromTheStore",
+        "program" to "programCountsTodaysDoneItems",
+        "health" to "healthShowsTheLastValueAndTheDifference",
+        "timetrack" to "timetrackTotalsTodaysMinutesAndTheTopProject",
+        "salahLog" to "salahLogCountsTodayOutOfFiveAndTheStreak",
+        "sadaqa" to "sadaqaOpensTheOneCardScreenAndWritesOneStore",
+        "myGloss" to "myGlossCountsWordsAndFiltersToTheQuery",
+        "noteTags" to "noteTagsCountsTheChosenTagFromTheStore",
+        "b3Dead" to "deadLogSaysHowLongSinceTheLatestDate",
+        "marks" to "marksMergesTheThreeStoresAndWritesOne",
+        "highs" to "marksMergesTheThreeStoresAndWritesOne",
+        "ahMarks" to "marksMergesTheThreeStoresAndWritesOne",
+        "tracker" to "trackerIsMergedIntoTheSalahLogTemplate",
+        "b20Ibadah" to "ibadahCountsTodayAndTheTotal",
+        "iweek" to "iweekCountsTheLastSevenDays",
+        "lifeChart" to "lifeChartShowsTheLastScoreAndTheAverage",
+        "spiritDash" to "spiritDashCountsScoresAndAverages",
+        "plans" to "plansTotalTheStepsOfTheStoredPlans",
+        "b3Teacher" to "teacherAveragesTheStoredGrades",
+        "b3Cert" to "certShowsTheCountAndTheLastCardText",
+        "duanames" to "duaNamesCountAndShowTheLast",
+        "b10vnote" to "verseNotesCountAndShowTheLastVerse",
+        "cards" to "shareCardsCountAndShowTheLastCard",
+        "hcards" to "hifzCardsTotalTheStoredAyahCounts",
+        "niyyat" to "niyyatTotalTheStoredParts",
+        "sharecodes" to "shareCodesCountAndShowTheLastCode",
+        "tadabburLog" to "tadabburCountsAllAndTodays",
+        "fontarch" to "fontArchiveTotalsTheSizes",
+        "imgindex144" to "imageIndexCountsAndShowsTheLastImage",
+        "b3Shared" to "sharedDeviceCountsAndShowsTheLastDevice",
+        "meds" to "medsCountTheStoredReminders",
     )
-    // 2026-12-12 (إذن main): كان `UiTest.kt` لوحده، فتست في أي ملف تاني كان بيتقرا «مش موجود».
-    // بوابة بتقول «التست مش موجود» وهو موجود أسوأ من بوابة مش موجودة — بتخلي الناس تكتب تستات مكررة.
-    private val ui = File("src/test/java/com/zadmuslim/app2").walkTopDown()
-        .filter { it.isFile && it.name.endsWith(".kt") }
-        .joinToString("\n") { it.readText() }
-    // 2026-12-11: الشاشة الموصوفة بتتسجّل بـ`SpecRegistry.of("id")` كمان، وإلا هتتعدّ مش مسجّلة.
-    private val handSrc = File("src/main/java/com/zadmuslim/app2/Screens.kt").readText()
-    private val handIds = (Regex("ScreenDef\\(\"([a-zA-Z0-9]+)\"").findAll(handSrc).map { it.groupValues[1] } +
-        Regex("SpecRegistry\\.of\\(\"([a-zA-Z0-9_]+)\"\\)").findAll(handSrc).map { it.groupValues[1] }).toSet()
+
+    /** جذر المشروع: أول أب فيه `app/src/main/java/com/zadmuslim/app2`. */
+    private val projectDir: File =
+        generateSequence(File("").absoluteFile) { it.parentFile }
+            .firstOrNull { File(it, "app/src/main/java/com/zadmuslim/app2").isDirectory }
+            ?: File("").absoluteFile
+
+    private val mainRoot: File = File(projectDir, "app/src/main/java")
+    private val testRoot: File = File(projectDir, "app/src/test/java")
+
+    /** كل شاشة مسجّلة في الشجرة، من أي ملف — مش `Screens.kt` بس. */
+    private val registered: Set<String> by lazy { discoverScreens(mainRoot) }
+
+    /** الشاشات اللي محتواها بيانات المستخدم: كل `UDSpec` — دي اللي لازم تستها يقرا المخزن. */
+    private val dataScreens: Set<String> by lazy {
+        idsIn(mainRoot, Regex("UDSpec\\(\\s*\"([A-Za-z0-9_]+)\"") )
+    }
+
+    /** اسم كل تست سلوك ← جسمه (بلا تعليقات)، من كل ملفات التست. */
+    private val testBodies: Map<String, String> by lazy {
+        val out = HashMap<String, String>()
+        val files = testRoot.walkTopDown().filter { it.isFile && it.name.endsWith(".kt") }.toList()
+        for (f in files) {
+            val code = codeOnly(f.readText())
+            for (m in Regex("fun\\s+([A-Za-z0-9_]+)\\s*\\(").findAll(code)) {
+                val body = bodyOf(code, m.range.last + 1) ?: continue
+                out[m.groupValues[1]] = body
+            }
+        }
+        out
+    }
+
+    // 2026-12-14 (أمر main): كل صف بيعلن مصدر بيانات الشاشة، والبوابة بتتحقق من الإعلان **في جسم
+    // التست اللي بيغطي الشاشة** (وجسم أي helper بيناديه) — مش في ملف التسجيل، ومتقارنش نص التست
+    // بالإعلان. التحقق القديم بحاجة من نوعين كان بيعدّي كذب: «فيه ملف بالاسم ده في الشجرة» كان
+    // بيسمح بإعلان أصل مالوش علاقة بالشاشة، و«الرمز معرّف في ملف الشاشة» كان بيسمح لسطر تسجيل
+    // واحد في UserData.kt إنه يبقى تذكرة دخول لكل شاشاته.
+    // الأنواع: asset:<مسار تحت app/src/main/assets> · model:<كائن> · none:<سبب مكتوب>
+        // ملاحظة (المراجع، 2026-12-14): بعض الإعلانات نداءات طويلة فيها نصوص بمعلامات تنصيص مهروبة
+    // (مثل `Books.sections(Oi.text("…")!!, "oi[\"usdg1\"]")`) — أي إعادة تنسيق للنداء هتحمّر
+    // البوابة على الإعلان مش على السلوك. مقبول، ومقصود: الإعلان لازم يطابق الكود حرفيًا.
+    private val dataSource = mapOf(
+        "surahSearch" to "model:QTools.filter(Data.quran, \"2\")",
+        "qTour" to "unread:جسم التست مابيسمّي نداء بيانات؛ المصدر جوه الشاشة",
+        "bookmarks" to "unread:جسم التست مابيسمّي نداء بيانات؛ المصدر جوه الشاشة",
+        "duaJami" to "model:Data.dua",
+        "emergency" to "asset:emergency_v3.json",
+        "cities" to "model:Data.cities",
+        "qisas" to "model:Data.content",
+        "seerah" to "model:Data.riyad",
+        "ulum" to "model:Data.riyad",
+        "healthy" to "model:Data.riyad",
+        "sunan" to "model:Data.riyad",
+        "occasions" to "model:Data.riyad",
+        "riyad" to "model:Data.riyad",
+        "dalil" to "model:Data.content",
+        "selfcheck" to "none:شاشة فحص داخلي بتشغّل ٣٠ دورة على المحرّك وتطبع العدّاد؛ مفيش ملف بيانات مشحون",
+        "textStats" to "model:Data.quran",
+        "juzMap" to "unread:جسم التست مابيسمّي نداء بيانات؛ المصدر جوه الشاشة",
+        "quran" to "model:Data.quran",
+        "asd" to "model:Oi.load(Assets.oi)",
+        "bz" to "model:Assets.bz",
+        "bzd" to "model:Assets.bzd",
+        "bzj" to "model:Assets.bzj",
+        "bzn" to "model:Assets.bzn",
+        "library" to "model:Oi.load(Assets.oi)",
+        "kbank" to "model:KBank.manifest()",
+        "about" to "model:AboutPermissions.items",
+        "jumua" to "model:Jumua.nextLabel(System.currentTimeMillis())",
+        "sirpop139" to "model:BookPack.corpusReader",
+        "tafsirJalalayn" to "model:Data.quran",
+        "tafsirBaghawi" to "model:Data.quran",
+        "hisn" to "model:Hisn.chapters()",
+        "wd117" to "model:Wd117.entries()",
+        "wiki118" to "model:Wiki118.articles()",
+        "wikt120" to "model:Wikt120.words()",
+        "bukhari" to "asset:data/had_bukhari.js",
+        "muslim" to "asset:data/had_muslim.js",
+        "tirmidhi" to "asset:data/had_tirmidhi.js",
+        "hijri" to "model:Hijri.g2h",
+        "prayer" to "model:PrayerCalc.computeTimes",
+        "wisdom" to "model:Data.ws",
+        "asma" to "model:Data.asma",
+        "azkar" to "model:Data.azkar",
+        "surah" to "unread:جسم التست مابيسمّي نداء بيانات؛ المصدر جوه الشاشة",
+        "mushaf" to "model:Mushaf.basmalaCount",
+        "places" to "model:KPlaces.listed()",
+        "placeDetail" to "model:KPlaceContent.of(PLACE_MADINAH)",
+        "stories" to "model:StoryData.topics()",
+        "hifzHide" to "unread:جسم التست مابيسمّي نداء بيانات؛ المصدر جوه الشاشة",
+        "pdfReader" to "none:قارئ PDF مابيقراش غير الملف اللي المستخدم يختاره؛ التست بيختبر حالة ما قبل الاختيار",
+        "placeItem" to "model:KPlaces.listed()",
+        "tasbih" to "none:عدّاد حالة في الذاكرة بيتزوّد ويتنقص ويترجع لصفر",
+        "calc" to "none:حساب مباشر من مدخلات المستخدم، مفيش بيانات مشحونة",
+        "datecalc" to "none:حساب فرق بين تاريخين من مدخلات المستخدم؛ مفيش بيانات مشحونة",
+        "tools" to "none:شاشة تجميع بتفتح أربع أدوات؛ مفيش بيانات مشحونة",
+        "qibla" to "model:PrayerSettings.load(ctx)",
+        "changelog" to "model:Changelog.entries",
+        "dedication" to "model:Dedication.LINE",
+        "licenses" to "model:Licences.rows(Assets.oi)",
+        "guide" to "model:Guide.sections(Assets.guide)",
+        "sources" to "model:Muezzins.list(ctx)",
+        "tafsirMuyassar" to "model:Data.quran",
+        "tafsirMokhtasar" to "model:Data.quran",
+        "abudawud" to "asset:data/had_abudawud.js",
+        "nasai" to "asset:data/had_nasai.js",
+        "ibnmajah" to "asset:data/had_ibnmajah.js",
+        "malik" to "asset:data/had_malik.js",
+        "darimi" to "asset:data/had_darimi.js",
+        "ibnhibban" to "asset:data/had_ibnhibban.js",
+        "ibnkhuzaymah" to "asset:data/had_ibnkhuzaymah.js",
+        "adabmufrad" to "asset:data/had_adabmufrad.js",
+        "tafsirSadi" to "model:Data.quran",
+        "calendars" to "model:Coptic.fromGregorian(today)",
+        "clockdate" to "model:AppClock.get(ctx)",
+        "corpusImport" to "model:CorpusImport.skipped",
+        "emergencyCorner" to "model:EmergencyCorner.load(ctx)",
+        "fiqhTopics" to "model:FiqhTopics.buildFromPack(Oi.load(Assets.oi))",
+        "muezzin" to "model:Muezzins.list(ctx)",
+        "settings" to "none:شاشة إعدادات بتفتح شاشات تانية؛ مفيش بيانات مشحونة",
+        "themes22" to "model:Themes22.SPEC",
+        "clock" to "model:ClockAlarms.forget()",
+        "ruler" to "model:RulerCal.forget()",
+        "adhkarHisn" to "unread:جسم التست مابيسمّي نداء بيانات؛ المصدر جوه الشاشة",
+        "tafsirList" to "model:Tafsir.title(TAFSIR_ROWS[i].key)",
+        "repair" to "model:RepairPass.run(\")",
+        "appIcons" to "model:AppIcons.current",
+        "aboutApp" to "model:AboutApp.versionLine",
+        "ayahframe" to "model:MushafFrames.COUNT",
+        "bigclear" to "model:BigClearPrefs.isOn()",
+        "gharib" to "unread:جسم التست مابيسمّي نداء بيانات؛ المصدر جوه الشاشة",
+        "surahmap" to "unread:جسم التست مابيسمّي نداء بيانات؛ المصدر جوه الشاشة",
+        "topics" to "model:TopicIndex.fault()",
+        "numbersVault" to "model:NumberIndex.scan(Data.quran)",
+        "hajj" to "model:HajjGuide.rites(HajjGuide.Track.HAJJ)",
+        "masjid" to "none:جدول إقامة المسجد من إعدادات المستخدم، مفيش ملف مشحون",
+        "prayerWeek" to "model:PrayerTracker.week()",
+        "skinPreviews" to "none:معاينات التصميم من قايمة في الكود؛ مفيش ملف مشحون",
+        "autostart" to "none:خطوات الروم من كائن OemAutostart في الكود؛ مفيش ملف مشحون",
+        "hifz" to "model:HifzStore.forget()",
+        "khatma" to "model:HifzStore.forget()",
+        "onthisday" to "model:AppClock.today()",
+        "facts" to "model:AppClock.today()",
+        "takhrij" to "unread:جسم التست مابيسمّي نداء بيانات؛ المصدر جوه الشاشة",
+        "wird" to "model:Store.resume",
+        "askCalc" to "model:ZadAsk.ask(\"كم آية في القرآن\")",
+        "folkSira" to "model:FolkSira.available",
+        "deeds" to "model:DeedsStore.save(ctx, com.zadmuslim.app2.deeds.DeedLog())",
+        "ayahNow" to "model:Data.quran",
+        "ayahComplete" to "model:Data.quran",
+        "mushafPack" to "unread:جسم التست مابيسمّي نداء بيانات؛ المصدر جوه الشاشة",
+        "answer" to "unread:جسم التست مابيسمّي نداء بيانات؛ المصدر جوه الشاشة",
+        "situation" to "unread:جسم التست مابيسمّي نداء بيانات؛ المصدر جوه الشاشة",
+        "feelings" to "unread:جسم التست مابيسمّي نداء بيانات؛ المصدر جوه الشاشة",
+        "whereAmI" to "model:Store.lastRead",
+        "unifiedSearch" to "unread:جسم التست مابيسمّي نداء بيانات؛ المصدر جوه الشاشة",
+        "talqeen" to "model:Data.quran",
+        "tafsirCompare" to "unread:جسم التست مابيسمّي نداء بيانات؛ المصدر جوه الشاشة",
+        "recovery" to "unread:جسم التست مابيسمّي نداء بيانات؛ المصدر جوه الشاشة",
+        "guides" to "unread:جسم التست مابيسمّي نداء بيانات؛ المصدر جوه الشاشة",
+        "shareApp" to "none:نص الدعوة وحالة الرابط من حالة التطبيق، مفيش بيانات مشحونة",
+        "rootSearch" to "model:RootSearchData.rootOf(\"الصابرين\")",
+        "blindReader" to "model:Data.quran",
+        "hadithBooks" to "asset:data/had_bukhari.js",
+        "narrator" to "asset:data/had_bukhari.js",
+        "surahPages" to "model:Data.quran",
+        "topicPage" to "model:TopicPageLoader.load(1)",
+        "challenge" to "model:MonthChallenge.progress(DeedLog(), 2026, 12, 25, today)",
+        "honor" to "model:Deed.HIFZ",
+        "mosques" to "model:MosqueIndex.forget()",
+        "muhasaba" to "model:MuhasabaBank.plan(day)",
+        "dailyHadith" to "asset:daily_hadith.json",
+        "worldmap" to "model:ZWorld.level(ZWORLD_NAME_Z03)",
+        "b20Sadaqa" to "model:UserData.rows(\"b20Sadaqa\")",
+        "budget" to "model:UserData.inputs(\"budget\")",
+        "b3Prio" to "model:UserData.rows(\"b3Prio\")",
+        "b20Shop" to "model:UserData.rows(\"b20Shop\")",
+        "b20Countdown" to "model:UserData.rows(\"b20Countdown\")",
+        "libLicenses" to "asset:res/raw/aboutlibraries",
+        "notes" to "model:UserData.rows(\"notes\")",
+        "journal" to "model:UserData.rows(\"journal\")",
+        "ideas" to "model:UserData.rows(\"ideas\")",
+        "contacts" to "model:UserData.rows(\"contacts\")",
+        "dates" to "model:UserData.rows(\"dates\")",
+        "debts" to "model:UserData.rows(\"debts\")",
+        "expenses" to "model:RecordsCalc.sum(UserData.rows(\"expenses\"))",
+        "goals" to "model:UserData.rows(\"goals\")",
+        "program" to "model:UserData.rows(\"program\")",
+        "health" to "model:UserData.rows(\"health\")",
+        "timetrack" to "model:RecordsCalc.sumOn(UserData.rows(\"timetrack\"), LocalDate.now().toEpochDay())",
+        "salahLog" to "model:UserData.rows(\"salahLog\")",
+        "sadaqa" to "model:UserData.rows(\"sadaqa\")",
+        "myGloss" to "model:UserData.rows(\"myGloss\")",
+        "noteTags" to "model:UserData.rows(\"noteTags\")",
+        "b3Dead" to "model:UserData.rows(\"b3Dead\")",
+        "marks" to "model:UserData.rows(\"marks\")",
+        "highs" to "model:UserData.put(\"highs\", UDRow(\"البقرة:٢٥٥\", \"\", 5L).encode())",
+        "ahMarks" to "model:UserData.rows(\"ahMarks\")",
+        "tracker" to "model:UserData.put(\"tracker\", UDRow(\"الفجر\", \"1\", 5L).encode())",
+        "b20Ibadah" to "model:UserData.rows(\"b20Ibadah\")",
+        "iweek" to "model:UserData.rows(\"iweek\")",
+        "lifeChart" to "model:UserData.rows(\"lifeChart\")",
+        "spiritDash" to "model:RecordsCalc.sum(UserData.rows(\"spiritDash\"))",
+        "plans" to "model:UserData.rows(\"plans\")",
+        "b3Teacher" to "model:UserData.rows(\"b3Teacher\")",
+        "b3Cert" to "model:UserData.rows(\"b3Cert\")",
+        "duanames" to "model:UserData.rows(\"duanames\")",
+        "b10vnote" to "model:UserData.rows(\"b10vnote\")",
+        "cards" to "model:UserData.rows(\"cards\")",
+        "hcards" to "model:RecordsCalc.sum(UserData.rows(\"hcards\"))",
+        "niyyat" to "model:UserData.rows(\"niyyat\")",
+        "sharecodes" to "model:UserData.rows(\"sharecodes\")",
+        "tadabburLog" to "model:UserData.rows(\"tadabburLog\")",
+        "fontarch" to "model:RecordsCalc.sum(UserData.rows(\"fontarch\"))",
+        "imgindex144" to "model:UserData.rows(\"imgindex144\")",
+        "b3Shared" to "model:UserData.rows(\"b3Shared\")",
+        "meds" to "model:UserData.rows(\"meds\")",
+    )
+
+    /** الشاشات اللي إعلانها مش `unread:` — دي بس اللي بتتعدّ مغطّاة. */
+    private fun coveredIds(): Set<String> = behaviour.keys.filter { !dataSource[it].isNullOrBlank() && !dataSource[it]!!.startsWith("unread:") }.toSet()
+
+    @Test fun everyMappedScreenDeclaresItsDataSource() {
+        val missing = behaviour.keys.filter { dataSource[it].isNullOrBlank() }.sorted()
+        val extra = dataSource.keys.filter { it !in behaviour }.sorted()
+        assertEquals("screens with no data-source declaration: $missing", emptyList<String>(), missing)
+        assertEquals("declarations for screens not in the map: $extra", emptyList<String>(), extra)
+        val bad = ArrayList<String>()
+        for ((id, d) in dataSource) {
+            val kind = d.substringBefore(":", "")
+            val v = d.substringAfter(":", "")
+            // 2026-12-14 (أمر main): جسم التست نفسه بلا helpers — الـhelper المشترك كان بيدي
+            // مصدر واحد لعشرات الصفوف (٩ صفوف على azkar.js). لو التست محتاج مصدر، يسمّيه بنفسه.
+            val code = testBodies[behaviour[id]] ?: ""
+            when (kind) {
+                "asset" -> {
+                    // الأصل لازم يتسمّى في كود التست نفسه. res/raw/<اسم> بيتكتب R.raw.<اسم>.
+                    val named = if (v.startsWith("res/raw/")) code.contains("R.raw." + v.removePrefix("res/raw/"))
+                    else code.contains("\"" + v + "\"")
+                    if (!named) bad += "$id→$d (asset not named by its test)"
+                }
+                // 2026-12-14 (أمر main): الرمز لازم يكون **النداء الكامل** زي ما هو مكتوب في جسم التست
+                // (`UserData.rows("notes")`)، مش اسم الكلاس. اسم الكلاس كان بيسمح لرمز واحد مشترك
+                // إنه يعدّي عشرات الصفوف.
+                "model" -> if (!code.contains(v) || !v.contains(".")) bad += "$id→$d (call not in its test)"
+                "none" -> if (v.trim().length < 20) bad += "$id→$d (no written reason)"
+                "unread" -> if (v.trim().length < 20) bad += "$id→$d (no written reason)"
+                else -> bad += "$id→$d (unknown kind)"
+            }
+        }
+        assertEquals("data-source declarations that do not hold: ${bad.sorted()}", emptyList<String>(), bad)
+        val by = dataSource.values.groupingBy { it.substringBefore(":") }.eachCount()
+        println("DATA_SOURCE=${dataSource.size}/${behaviour.size} asset=${by["asset"]} model=${by["model"]} none=${by["none"]} unread=${by["unread"]} COVERED=${coveredIds().size}")
+    }
 
     @Test fun everyMappedTestExistsAndMapsToARegisteredScreen() {
-        for ((id, t) in behaviour) { assertTrue("no screen $id", id in handIds); assertTrue("no test $t", Regex("fun $t\\(").containsMatchIn(ui)) }
+        val missingScreen = behaviour.keys.filter { it !in registered }
+        assertEquals("ids with no registered screen: ${missingScreen.sorted()}", emptyList<String>(), missingScreen)
+        val missingTest = behaviour.entries.filter { (_, t) -> !testBodies.containsKey(t) }
+            .map { it.key + "→" + it.value }
+        assertEquals("screens whose test does not exist: ${missingTest.sorted()}", emptyList<String>(), missingTest)
     }
-    @Test fun uncoveredHandScreensDoNotGrow() {
-        val uncovered = handIds - behaviour.keys
-        println("mapped_hand=${(handIds intersect behaviour.keys).size} BEHAVIOR_COVERED=${behaviour.size} HAND_SCREENS=${handIds.size} HAND_UNCOVERED=${uncovered.size} baseline=${BASE_UNCOVERED} uncovered=${uncovered.sorted()}")
-        val grown = uncovered - BASE_UNCOVERED
-        assertTrue("uncovered hand screens grew by ${grown.size}: ${grown.sorted()}", grown.isEmpty())
-        assertTrue("covered fell", behaviour.size >= 22)
-        // 2026-12-11: الـbaseline نفسه كان ثقب — أي حد يزوّد اسم ويفضل أخضر. الرقم ده بينزل بس.
-        assertTrue("baseline grew: ${BASE_UNCOVERED.size} > $BASELINE_MAX — الـbaseline ينزل مش يطلع",
-            BASE_UNCOVERED.size <= BASELINE_MAX)
+
+    /**
+     * شاشة بيانات مستخدم «مغطّاة» يعني تستها بيقرا المخزن فعلًا ويؤكّد على النتيجة.
+     * «فتح الشاشة» مش تغطية، و`fun x() {}` مش تغطية.
+     */
+    @Test fun everyDataScreenTestMeasuresTheStoredData() {
+        val bad = ArrayList<String>()
+        for ((id, t) in behaviour) {
+            if (id !in dataScreens) continue
+            val body = testBodies[t] ?: continue
+            val reads = body.contains("UserData.") || body.contains("UserDataDigest.")
+            val asserts = body.contains("assert")
+            if (!reads || !asserts) bad += "$id→$t (reads=$reads asserts=$asserts)"
+        }
+        assertEquals("data screens whose test does not read the store and assert: ${bad.sorted()}", emptyList<String>(), bad)
     }
+
+    /** الشاشات غير المغطّاة لازم تكون هي نفسها القايمة المعلنة بالاسم — مساواة، مش سقف. */
+    @Test fun uncoveredScreensAreExactlyTheDeclaredOnes() {
+        // 2026-12-14 (أمر main): `unread:` معناها الشاشة بتقرا بيانات والتست مابيسمّيهاش — فمش مغطّاة،
+        // وبتتحسب في القايمة. `none:` (مفيش بيانات مشحونة والسبب مكتوب) مغطّاة بحق.
+        val uncovered = (registered - coveredIds()).sorted()
+        println(
+            "REGISTERED_SCREENS=${registered.size} BEHAVIOR_COVERED=${behaviour.size} " +
+                "UNCOVERED=${uncovered.size} DATA_SCREENS=${dataScreens.size} " +
+                "DATA_COVERED=${(dataScreens intersect behaviour.keys).size} baseline=${BASE_UNCOVERED.size}",
+        )
+        assertEquals("uncovered screens changed: ${uncovered.sorted()}", BASE_UNCOVERED.sorted(), uncovered)
+    }
+
+    /** السقف ينزل مش يطلع: أي شاشة اتغطت لازم تخرج من القايمة، وأي شاشة جديدة من غير تست بتفشل. */
+    @Test fun baselineOnlyShrinks() {
+        val stale = (BASE_UNCOVERED intersect coveredIds()).sorted()
+        assertEquals("covered but still in BASE_UNCOVERED — شيلهم: $stale", emptyList<String>(), stale)
+        assertTrue(
+            "baseline grew: ${BASE_UNCOVERED.size} > $BASELINE_MAX — الـbaseline ينزل مش يطلع",
+            BASE_UNCOVERED.size <= BASELINE_MAX,
+        )
+    }
+
+    // ---------------------------------------------------------------- أدوات القراءة
+
+    private fun discoverScreens(root: File): Set<String> {
+        val out = HashSet<String>()
+        out += idsIn(root, Regex("ScreenDef\\(\\s*\"([A-Za-z0-9_]+)\"") )
+        out += idsIn(root, Regex("SpecRegistry\\.of\\(\\s*\"([A-Za-z0-9_]+)\"") )
+        out += idsIn(root, Regex("UDSpec\\(\\s*\"([A-Za-z0-9_]+)\"") )
+        return out
+    }
+
+    private fun idsIn(root: File, re: Regex): Set<String> {
+        val out = HashSet<String>()
+        val files = root.walkTopDown().filter { it.isFile && it.name.endsWith(".kt") }.toList()
+        for (f in files) for (m in re.findAll(codeOnly(f.readText()))) out += m.groupValues[1]
+        return out
+    }
+
+    /**
+     * الكود بلا تعليقات: تعليق سطر · تعليق كتلة متداخل · نص عادي · نص خام · حرف.
+     * النصوص بتفضل (المعرّفات اللي بنقيسها جوّاها)، والتعليقات بتتشال عشان `// ScreenDef("x")`
+     * مايبقاش شاشة.
+     */
+    private fun codeOnly(text: String): String {
+        val sb = StringBuilder()
+        var i = 0
+        val n = text.length
+        while (i < n) {
+            when {
+                text.startsWith("//", i) -> {
+                    val j = text.indexOf('\n', i)
+                    i = if (j < 0) n else j
+                }
+                text.startsWith("/*", i) -> {
+                    var depth = 0
+                    var j = i
+                    while (j < n) {
+                        if (text.startsWith("/*", j)) { depth++; j += 2; continue }
+                        if (text.startsWith("*/", j)) { depth--; j += 2; if (depth == 0) break; continue }
+                        j++
+                    }
+                    i = j
+                }
+                text.startsWith("\"\"\"", i) -> {
+                    val j = text.indexOf("\"\"\"", i + 3)
+                    val end = if (j < 0) n else j + 3
+                    sb.append(text, i, end); i = end
+                }
+                text[i] == '"' -> {
+                    var j = i + 1
+                    while (j < n) {
+                        if (text[j] == '\\') { j += 2; continue }
+                        if (text[j] == '"' || text[j] == '\n') break
+                        j++
+                    }
+                    val end = if (j < n && text[j] == '"') j + 1 else j
+                    sb.append(text, i, end); i = end
+                }
+                else -> { sb.append(text[i]); i++ }
+            }
+        }
+        return sb.toString()
+    }
+
+    /** جسم دالة: من أول `{` بعد توقيعها لحد القوس اللي يقفلها، مع تجاوز النصوص. */
+    private fun bodyOf(code: String, from: Int): String? {
+        var i = from
+        while (i < code.length) {
+            when {
+                code.startsWith("\"\"\"", i) -> {
+                    val j = code.indexOf("\"\"\"", i + 3)
+                    i = if (j < 0) code.length else j + 3
+                }
+                code[i] == '"' -> {
+                    var j = i + 1
+                    while (j < code.length) {
+                        if (code[j] == '\\') { j += 2; continue }
+                        if (code[j] == '"') break
+                        j++
+                    }
+                    i = j + 1
+                }
+                code[i] == '{' -> return matchBraces(code, i)
+                else -> i++
+            }
+        }
+        return null
+    }
+
+    private fun matchBraces(code: String, open: Int): String? {
+        var depth = 0
+        var i = open
+        while (i < code.length) {
+            when {
+                code.startsWith("\"\"\"", i) -> {
+                    val j = code.indexOf("\"\"\"", i + 3)
+                    i = if (j < 0) code.length else j + 3
+                }
+                code[i] == '"' -> {
+                    var j = i + 1
+                    while (j < code.length) {
+                        if (code[j] == '\\') { j += 2; continue }
+                        if (code[j] == '"') break
+                        j++
+                    }
+                    i = j + 1
+                }
+                code[i] == '{' -> { depth++; i++ }
+                code[i] == '}' -> {
+                    depth--; i++
+                    if (depth == 0) return code.substring(open, i)
+                }
+                else -> i++
+            }
+        }
+        return null
+    }
+
     companion object {
         /** سقف الـbaseline: بينزل كل مرة شاشة تتغطى، ومينفعش يطلع. */
-        const val BASELINE_MAX = 1
+        const val BASELINE_MAX = 36
 
-        /** الشاشات اللي لسه ملهاش تست سلوك، بالاسم مش بالعدد. أي شاشة جديدة من غير تست بتفشل. */
-        // 2026-12-13: `narrator` (شاشة شبكة الإسناد، پاتش الإسناد ١٩) دخلت الشجرة بلا صف تغطية.
-        // سقف واحد بالظبط (0 ⇒ 1) بقرار main وبصف في tools/DECISIONS.tsv (narrator-coverage-1).
-        // 2026-12-14 (قرار main): «سجّلهم في BASE_UNCOVERED — تسجيل العيب مش تغطيته».
-        // `libLicenses` (Screens.kt، من 9d2cd17c) و`worldmap` (من db3de174) دخلوا الشجرة على التكامل
-        // 84f90002 بلا صف تغطية، فـG79 وG46 كانوا حمرا قبل الدمج. السقف اترفع 0⇒2 بقرار main
-        // وبصف في tools/DECISIONS.tsv (screen-coverage-2). التستات بند منفصل.
-        val BASE_UNCOVERED: Set<String> = setOf("libLicenses")  // مكتوب setOf() مش emptySet() عشان G46 بتقرا الشكل ده.
+        /**
+         * الشاشات اللي لسه ملهاش تست سلوك، **بالاسم مش بالعدد** — والقايمة دي هي الرقم نفسه
+         * (البوابة بتقارنها مساواة باللي مقيس على الشجرة).
+         *
+         * ٦٢ شاشة بيانات مستخدم في `UserDataSpecs`: ١٣ منهم اتغطّوا بتستات حقيقية
+         * (٥ في `WaveOneScreensTest` + ٨ في `WaveOneRecordsTest`)، و٤٩ لسه.
+         * `libLicenses` كانت هنا واتغطّت (أصل مولّد) — فالقايمة ٤٩. الباقي ٤٩ شاشة بيانات مستخدم.
+         */
+                // 2026-12-14 (أمر main): القايمة بالاسم. الـ68 = 49 شاشة بيانات مستخدم بلا تست
+        // + 19 شاشة إعلانها `unread:` (بتقرا بيانات والتست مابيسمّيهاش) — دي مش مغطّاة.
+                // 2026-12-14 (أمر main): القايمة بالاسم. الـ71 = 65 شاشة بيانات مستخدم بلا تست
+        // + 22 شاشة إعلانها `unread:` (بتقرا بيانات وجسم التست مابيسمّيهاش) — مش مغطّاة.
+                // 2026-12-14 (أمر main): الأساس 051783b2 — القايمة بالاسم، والعدد مساواة. الـ79 =
+        // 57 شاشة بلا تست + 22 إعلانها unread: (بتقرا بيانات وجسم التست مابيسمّيهاش).
+                // 2026-12-14 (أمر main): الأساس 051783b2. القايمة بالاسم، والعدد مساواة مع BASELINE_MAX.
+        // الـ85 = شاشات بلا تست على الشجرة + الشاشات اللي إعلانها unread: (بتقرا بيانات
+        // وجسم التست مابيسمّي النداء). أي شاشة جديدة بلا تست بتفشل بالاسم.
+                // 2026-12-14 (أمر main): الأساس 051783b2 + پاتش الموجة. القايمة بالاسم، والعدد مساواة
+        // مع BASELINE_MAX. الـ47 = شاشات بلا تست + الشاشات اللي إعلانها unread: (بتقرا
+        // بيانات وجسم التست مابيسمّي النداء). أي شاشة جديدة بلا تست بتفشل بالاسم.
+                // 2026-12-14 (أمر main): الأساس 051783b2 + پاتش الموجة. القايمة بالاسم، والعدد مساواة
+        // مع BASELINE_MAX. الـ36 = شاشات بلا تست + الشاشات اللي إعلانها unread: (بتقرا
+        // بيانات وجسم التست مابيسمّي النداء). أي شاشة جديدة بلا تست بتفشل بالاسم.
+                // 2026-12-14 (أمر main): الأساس 051783b2 + پاتش الموجة (0ce3b748). القايمة بالاسم،
+        // والعدد مساواة مع BASELINE_MAX. الـ36 = شاشات بلا تست + الشاشات اللي إعلانها unread:.
+        val BASE_UNCOVERED: Set<String> = setOf(
+            "adhkarHisn", "adhkarRem", "answer", "b10dnd", "b12Elder", "b12Quiet", "b20Mawarith", "b20Meds",
+            "b2QuoteCard", "b7Calc", "b8MirathTree", "b8Quote", "bookmarks", "budgetPlan", "feelings", "focus",
+            "gharib", "guides", "hifzHide", "hijriage", "juzMap", "mushafPack", "protectionLimits", "qTour", "qada",
+            "qr", "recovery", "saver", "silat", "silence", "situation", "surah", "surahmap", "tafsirCompare",
+            "takhrij", "unifiedSearch",
+        )
     }
 }
