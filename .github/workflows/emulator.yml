@@ -132,9 +132,9 @@ jobs:
             APP_ID=com.zadmuslim.app2 ITERATIONS=5 OUT_DIR=perf-results bash tools/perf_device.sh
 
       # 2026-12-14 (أمر main): «الـAPK اتبنى» ≠ «التطبيق بيفتح كتاب».
-      # الشجرة دي أول مرة فيها البناء الموحّد + ٤٩٠ ملف محتوى جديد، فالدليل المطلوب:
-      # التطبيق ← المكتبة ← كتاب ← تقليب صفحة، مع ٣ لقطات وعدّ حروف عربية على الشاشة.
-      - name: اقرا كتاب على المحاكي (المكتبة ← كتاب ← تقليب صفحة)
+      # الهارنس `tools/emu_book_open.sh` (مراجَع من main): يسطّب ويفتح، يدخل المكتبة، يدوس كل صف،
+      # ويعدّ الحروف العربية على الشاشة اللي فتحت — صف بلا نص = NOT_OPENED بالاسم.
+      - name: الكتاب بيتقرأ (المكتبة ← كل صف ← تقليب صفحة)
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ env.API_LEVEL }}
@@ -143,15 +143,18 @@ jobs:
           profile: pixel_5
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash tools/ci/emu_read_book.sh
+          script: |
+            APK=$(ls out/zad-ciTest-*.apk 2>/dev/null | head -1)
+            [ -n "$APK" ] || APK=out/app-ciTest.apk
+            bash tools/emu_book_open.sh "$APK" book-open
 
-      - name: Upload the read-book evidence
+      - name: Upload the book-open evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: read-book
+          name: book-open
           path: |
-            read-book/
+            book-open/
           if-no-files-found: warn
 
       # الطبقة الثامنة: ٥ سيناريوهات كسر على محاكي حقيقي. الأداة بتطبع سطر FAULT_MEASURED
