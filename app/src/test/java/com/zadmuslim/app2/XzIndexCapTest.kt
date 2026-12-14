@@ -18,7 +18,7 @@ class XzIndexCapTest {
 
     /** نسخة حرفية من `ZsiIndex.CANDIDATES` — لو اتغيّرت هناك، التست ده بيتغيّر معاها. */
     private val candidates = listOf(
-        "oi_search.idx.xz", "oi_search.idx.gz", "oi_search.idx.gz.gz", "oi_search.idx",
+        "oi_search.idx.xz", "oi_search.idx.gz", "oi_search.idx",
     )
 
     @Test

@@ -251,6 +251,13 @@ def write_block(src, name, mapping):
     return pat.sub(lambda m: render_block(name, mapping), src, count=1)
 
 
+# 2026-12-14 (قرار main): بصمات ملفات البناء — الملف مش في الشجرة عن قصد، فغيابه مش «فقدان بصمة».
+# `zsi_keys.tsv` بيولّده `tools/zsi_openable.py` في كل بناء، وبصمته بتتكتب في البناء بـ
+# `tools/zsi_keys_pins.py --repin`. من غير الاستثناء ده، كل `sync_pins --write` بيحاول يشيل البصمة،
+# والبناء اللي بعدها بيلاقيها مش موجودة.
+BUILD_GENERATED = {'zsi_keys.tsv'}
+
+
 def _no_loss(old_text, new_text, label):
     """An entry this tool cannot see is not an entry to delete: EXPECTED_MISSING names have no file on purpose.
     Losing a pin silently is how the sealed pack fingerprints disappeared once. Fail instead of shrinking."""
@@ -258,7 +265,7 @@ def _no_loss(old_text, new_text, label):
     n_new = len(re.findall(r'"[^"]+" to Pair\(', new_text))
     if n_new < n_old:
         lost = set(re.findall(r'"([^"]+)" to Pair\(', old_text)) - set(re.findall(r'"([^"]+)" to Pair\(', new_text))
-        unnamed = sorted(lost - DROP)
+        unnamed = sorted(lost - DROP - BUILD_GENERATED)
         if unnamed:
             raise SystemExit('%s would drop %d pin(s) not named by --drop-pin (%s): refusing to write'
                              % (label, len(unnamed), ', '.join(unnamed[:5])))

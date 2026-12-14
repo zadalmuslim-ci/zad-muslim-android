@@ -64,13 +64,22 @@ def repin():
     t = open(INTEGRITY, encoding='utf-8').read()
     new, n = re.subn(r'"zsi_keys\.tsv" to Pair\("[0-9a-f]{64}", \d+L\)',
                      '"zsi_keys.tsv" to Pair("%s", %dL)' % (h, size), t)
+    if n == 0:
+        # 2026-12-14: الشجرة مابقتش تثبّت الملف ده — `sync_pins` بيبني البصمات من ملفات موجودة، والملف
+        # مولّد في البناء. فغياب البصمة هو الحالة الصح، مش خطأ. لو رجعت البصمة يومًا، الاتنين فوق بيحدّثوها.
+        print('PIN_ABSENT zsi_keys.tsv — الشجرة مش بتثبّته (مولّد في البناء)، مفيش بصمة تتحدّث')
+        print('ZSI_KEYS_TSV=%s %d' % (h, size))
+        return
     if n != 1:
-        die('بصمة zsi_keys.tsv مش موجودة في Integrity.kt (%d)' % n)
+        die('بصمة zsi_keys.tsv مكرّرة في Integrity.kt (%d)' % n)
 
     mt = open(MANIFEST, encoding='utf-8').read()
     mt2, mn = re.subn(r'(?m)^[0-9a-f]{64}([ \t]+\*?(?:data/)?zsi_keys\.tsv[ \t]*)$', h + r'\1', mt)
+    if mn == 0:
+        print('MANIFEST_LINE_ABSENT zsi_keys.tsv — المانيفست مش بيسطّره، مفيش سطر يتحدّث')
+        return
     if mn != 1:
-        die('سطر zsi_keys.tsv مش موجود في content_manifest.txt (%d)' % mn)
+        die('سطر zsi_keys.tsv مكرّر في content_manifest.txt (%d)' % mn)
     if mt2 != mt:
         open(MANIFEST, 'w', encoding='utf-8').write(mt2)
 

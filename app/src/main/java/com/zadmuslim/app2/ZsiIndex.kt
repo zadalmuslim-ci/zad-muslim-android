@@ -31,7 +31,7 @@ object ZsiIndex {
      * الحل: بنجرّب الأسماء المحتملة بالترتيب، وبنفكّ **حسب الامتداد اللي لقيناه**.
      */
     val CANDIDATES: List<String> = listOf(
-        "oi_search.idx.xz", "oi_search.idx.gz", "oi_search.idx.gz.gz", "oi_search.idx",
+        "oi_search.idx.xz", "oi_search.idx.gz", "oi_search.idx",
     )
 
     /** اسم الملف المفكوك في `filesDir`. */
