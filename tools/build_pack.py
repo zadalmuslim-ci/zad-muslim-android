@@ -510,21 +510,33 @@ def main():
             # دخلوا الشجرة (a632767) والقايمة فضلت ٦٢ مفتاحًا، فالبناء الموثّق بقى مستحيل. الرسالة
             # دلوقتي بتقول **المفاتيح الناقصة** والطريق اللي بيولّدها من الشجرة، مش سطور ملفات بس.
             def _key_of(rel):
-                # 2026-12-13: the old rule stripped every trailing digit, so `arb4001.lzma` was
-                # reported as key `arb` and `x01801.lzma` as `x` - a misleading list
-                # ("missing keys: arb bk dalil fb ms tm x z"). Same rule as resolve(): the file
-                # name minus the two-digit volume id is the key.
+                # 2026-12-14 (عطل مقيس): القاعدة القديمة كانت بتشيل الأرقام من آخر الاسم،
+                # فـ`arb4001.lzma` بقت مفتاحًا اسمه `arb` (والمفتاح الحقيقي `arb40` ومجلده `01`)،
+                # و`maqam_words.tsv` بقت «مفتاحًا» وهي ملف مش مجلد. الدالة كانت بتخترع مفتاحًا
+                # مش موجود وتقول عليه «ناقص». القاعدة دلوقتي: **أطول تطابق مع مفاتيح الكتالوج**،
+                # والباقي رقم مجلد. وملف مش بيبدأ بأي مفتاح = ملف غير معروف، مش مفتاح مزيف.
                 name = rel.rsplit('/', 1)[-1]
+                if not name.endswith('.lzma'):
+                    return None
                 if name.endswith('_idx.lzma'):
-                    return name[:-len('_idx.lzma')]
-                m = VOL_LZMA.match(name)
-                return m.group('key') if m else name[:-len('.lzma')]
-            missing = sorted({_key_of(r) for r in orphan})
+                    base = name[:-len('_idx.lzma')]
+                    return base if base in known_keys else None
+                base = name[:-len('.lzma')]
+                for k in known_keys_sorted:
+                    if base.startswith(k) and base[len(k):].isdigit():
+                        return k
+                return None
+            known_keys = {k for k, _l, _g in keys}
+            known_keys_sorted = sorted(known_keys, key=lambda k: (-len(k), k))
+            missing = sorted({k for k in (_key_of(r) for r in orphan) if k})
+            unknown = sorted(r for r in orphan if _key_of(r) is None)
             sys.stderr.write('build_pack.py: %d ملف .lzma في الشجرة مالوش مدخل في الحزمة:\n'
                              % len(orphan))
             for r in orphan[:30]:
                 sys.stderr.write('  %s\n' % r)
             sys.stderr.write('  المفاتيح الناقصة: %s\n' % ' '.join(missing))
+            if unknown:
+                sys.stderr.write('  ملفات غير معروفة (مش مجلدات كتب): %s\n' % ' '.join(unknown[:10]))
             sys.stderr.write('  ولّد القايمة من الشجرة: build_pack.py --keys-from-tree OUT --src %s\n'
                              % a.src)
             sys.stderr.write('  سبب الفشل المعتاد: القايمة مكتوبة بالإيد واتأخرت عن الشجرة.\n')
