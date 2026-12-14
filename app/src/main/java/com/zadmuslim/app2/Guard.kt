@@ -60,7 +60,12 @@ object ErrLog {
      */
     /** آخر [keep] بايت من UTF-8، مقطوعة على حدّ محرف: البايتات الاستمرارية (10xxxxxx) في الأول بتتخطى. */
     fun utf8Tail(b: ByteArray, keep: Long): ByteArray {
-        if (b.size <= keep) return b
+        // 2026-12-14: الحد بالظبط كان بيفلت من المحاذاة. القارئ بياخد آخر `keep` بايت بالحرف، فـ`b.size == keep`
+        // (الحالة العادية عند كل قَصّ) كانت بتخرج من الباب البدري وترجّع الذيل زي ما هو — يعني أول بايت
+        // استمراري (10xxxxxx) بيدخل، و`String(bytes, UTF_8)` بيطلّع U+FFFD في أول السطر المقصوص.
+        // المحاذاة بقت بتتنفّذ على أي مصفوفة بتبدأ بمحرف مكسور، مهما كان حجمها.
+        if (b.isEmpty()) return b
+        if (b.size < keep && (b[0].toInt() and 0xC0) != 0x80) return b
         var i = (b.size - keep).toInt().coerceAtLeast(0)
         while (i < b.size && (b[i].toInt() and 0xC0) == 0x80) i++
         return b.copyOfRange(i, b.size)
