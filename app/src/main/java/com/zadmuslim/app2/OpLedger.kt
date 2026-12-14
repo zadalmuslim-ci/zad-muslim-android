@@ -63,13 +63,9 @@ object OpLedger {
     // فآخر كاتب كان بيمسح سطور التاني (٨٠٪ من السطور ضاعت في محاكاة خيطين × ٥٠).
     @Synchronized
     private fun append(ctx: Context, l: String): Boolean {
-        val file = f(ctx)
-        val old = Guard.safe("ops-read", emptyList<String>()) {
-            if (file.isFile) SafeRead.text(file).lines().filter { it.isNotBlank() } else emptyList()
-        }
-        val keep = if (old.size >= MAX_LINES) old.takeLast(MAX_LINES - 1) else old
-        // 2026-12-13: سطر السجل بيتبلع لو الكتابة فشلت — والعملية تبقى بلا أثر.
-        if (Guard.safe("ops-write", false) { AtomicIo.writeText(file, (keep + l).joinToString("\n") + "\n"); true }) return true
+        // 2026-12-14: نفس الحكاية بقت في مكان واحد — `RowsFile` بتضمن إن السطر إما كامل على القرص
+        // أو مش موجود، وإن القتل في النص ما بيسيبش سطر مقطوع. الفشل بيرجع، وبيتسجل باسمه.
+        if (RowsFile.append(f(ctx), l, MAX_LINES)) return true
         WriteFaults.fail("op-ledger")
         return false
     }
