@@ -155,7 +155,9 @@ def summarise(results):
     results: [(gid, verdict, detail)] — verdict من PASS/FAIL/N/A/EXC/BROKEN.
     """
     printed, no_scanned, generic = 0, 0, 0
-    for gid, verdict, detail in results:
+    for row in results:
+        gid, verdict, detail = row[0], row[1], row[2]
+        auto = row[3] if len(row) > 3 else False
         if verdict in ('EXC', 'BROKEN', 'N/A', 'SKIP'):
             continue
         if (detail or '').startswith('NO_SCANNED:'):
@@ -164,7 +166,8 @@ def summarise(results):
         n, unit = measure(detail)
         if n is None:
             no_scanned += 1
-        elif unit == 'files':
+        elif auto:
+            # السطر أضافه العدّاد المركزي: رقم مقيس، بس البوابة لسه ماحددتش وحدتها.
             generic += 1
             printed += 1
         else:

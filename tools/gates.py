@@ -1418,11 +1418,12 @@ def run(root, skip=()):
                 ok, detail = False, detail + " · دليل الجهاز: " + _why
             else:
                 detail = detail + " · " + _why
-        if not _gs.has_scanned(detail):
+        _auto = not _gs.has_scanned(detail)
+        if _auto:
             _own = (detail or "").strip()
             detail = (_own + " · " if _own else "") + _gs.scanned(_nfiles, "files")
         ok, detail = _gs.enforce(gid, ok, detail)
-        _results.append((gid, "N/A" if ok is None else ("PASS" if ok else "FAIL"), detail))
+        _results.append((gid, "N/A" if ok is None else ("PASS" if ok else "FAIL"), detail, _auto))
         if gid in skip:
             skipped += 1
             verdict = "N/A" if ok is None else ("PASS" if ok else "FAIL")
@@ -8357,9 +8358,13 @@ def _g143(root):
     r = _sp.run([sys.executable, tool, "--root", root], capture_output=True, text=True, timeout=900)
     out = ((r.stdout or "") + (r.stderr or "")).strip()
     first = out.splitlines()[0] if out else ""
+    # 2026-12-14 (gate_scanned_enforce): الأداة بتتنادى subprocess، فالعدّاد المركزي مش شايف
+    # ملفاتها. الرقم من مخرجها هي: «ملفات N».
+    _mf = re.search(r"ملفات (\d+)", out)
+    _nf = int(_mf.group(1)) if _mf else 0
     if r.returncode == 0:
-        return True, first or "صفر ملف فاضي"
-    return False, first or "ملف فاضي/تالف"
+        return True, (first or "صفر ملف فاضي") + " · " + scanned(_nf, 'files')
+    return False, (first or "ملف فاضي/تالف") + " · " + scanned(_nf, 'files')
 
 
 GATES.append(("G143", "صفر ملف فاضي/تالف في الأصول (٠ بايت أو بصمة مختلفة)", _g143))
@@ -8584,6 +8589,7 @@ def _g144(root):
             % (len(rows) - counts["screen"], counts["wired"], counts["partial"],
                counts["queued"], counts["owed"], counts["unavailable"], counts["missing"],
                counts["screen"], len(info.get("new_ids") or [])))
+    head += " · " + scanned(len(rows) - counts["screen"], 'features')
 
     bad = []
     if dead:
@@ -11189,6 +11195,7 @@ def _g300(root):
         return False, "MISSING: صفر كاناري حمرّ — الملف مش إثبات"
     head = "حمرّ=%d · بلا_كاناري=%d · فوتت=%d · مستني_رن=%d" % (
         len(caught), len(nocan), len(missed), len(pending))
+    head += " · " + scanned(len(rows), 'canary-rows')
     if nocan or missed:
         return False, head + " || بلا_كاناري=%s · فوتت=%s" % (nocan, missed)
     return True, head + ((" · مستني_رن: " + " ".join(pending)) if pending else "")
