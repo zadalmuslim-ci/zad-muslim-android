@@ -31,25 +31,81 @@ GATE_DIR = 'tools/gate'
 # pattern skipped it entirely, so a four digit number could be taken twice with nothing to see.
 # The third element is not always a quoted string: GATES.append(("G227", _g227.NAME, _g227.gate))
 # has no quote after the id, and a pattern that required one missed 23 registrations (90 seen, 113 real).
-REG_RE = re.compile(r'\("(G\d{3,4})"\s*,')
+REG_RE = re.compile(r'\("(G\d{1,4})"\s*,')
 DEF_RE = re.compile(r'^def (G\d{3,4})\(', re.M)
 
 
 def registered_ids(root):
-    """{id: [files that declare it]} from the registry list and the gate functions."""
-    out = {}
-    for rel in [GATES] + sorted(
-        os.path.join(GATE_DIR, n) for n in os.listdir(os.path.join(root, GATE_DIR))
-        if n.endswith('.py')
-    ):
-        p = os.path.join(root, rel)
-        if not os.path.isfile(p):
-            continue
-        src = open(p, encoding='utf-8').read()
-        for gid in set(REG_RE.findall(src)) | set(DEF_RE.findall(src)):
-            out.setdefault(gid, []).append(rel)
-    return out
+    """{id: [files]} من **`GATES` فقط** — بتحليل الـAST، مش بالبحث عن نص.
 
+    2026-12-14 (G232): نسختين قبل دي غلطوا في اتجاهين:
+      · `G\d{3,4}` ماكانش شايف `G1`…`G99` (٩٢ بوابة).
+      · البحث النصّي كان بيمسك `G999` جوّه **نص كاناري** (`_G108_NEW = ... 'append(("G999", …))'`)،
+        فيعدّ رقم مش مسجّل.
+    التحليل بالـAST بيقرا **التسجيل الحقيقي** بس: صف في القايمة الثابتة `GATES = [...]`،
+    أو نداء `GATES.append((...))`.
+    """
+    import ast
+    p = os.path.join(root, GATES)
+    if not os.path.isfile(p):
+        return {}
+    src = open(p, encoding='utf-8').read()
+    try:
+        tree = ast.parse(src)
+    except SyntaxError:
+        return {gid: [GATES] for gid in set(REG_RE.findall(src))}
+    found = set()
+
+    def _first_str(t):
+        if isinstance(t, ast.Tuple) and t.elts:
+            e = t.elts[0]
+            if isinstance(e, ast.Constant) and isinstance(e.value, str):
+                if re.fullmatch(r'G\d{1,4}', e.value):
+                    return e.value
+        return None
+
+    for node in ast.walk(tree):
+        # GATES = [ ("G1", …), … ]
+        if isinstance(node, ast.Assign) and isinstance(node.value, (ast.List, ast.Tuple)):
+            if any(isinstance(t, ast.Name) and t.id == 'GATES' for t in node.targets):
+                for el in node.value.elts:
+                    gid = _first_str(el)
+                    if gid:
+                        found.add(gid)
+        # GATES.append(("G1", …)) · GATES.extend([("G1", …), …]) · GATES += [ … ]
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) \
+                and node.func.value.__class__ is ast.Name and node.func.value.id == 'GATES' and node.args:
+            if node.func.attr == 'append':
+                gid = _first_str(node.args[0])
+                if gid:
+                    found.add(gid)
+            elif node.func.attr == 'extend' and isinstance(node.args[0], (ast.List, ast.Tuple)):
+                for el in node.args[0].elts:
+                    gid = _first_str(el)
+                    if gid:
+                        found.add(gid)
+        if isinstance(node, ast.AugAssign) and isinstance(node.target, ast.Name) \
+                and node.target.id == 'GATES' and isinstance(node.value, (ast.List, ast.Tuple)):
+            for el in node.value.elts:
+                gid = _first_str(el)
+                if gid:
+                    found.add(gid)
+    return {gid: [GATES] for gid in found}
+
+
+def declared_elsewhere(root):
+    """{id: [module]} — أرقام معلنة في موديولات البوابات ومش في `GATES`. دي `orphan` مش `registered`."""
+    out = {}
+    d = os.path.join(root, GATE_DIR)
+    if not os.path.isdir(d):
+        return out
+    for n in sorted(os.listdir(d)):
+        if not n.endswith('.py'):
+            continue
+        src = open(os.path.join(d, n), encoding='utf-8', errors='replace').read()
+        for gid in set(REG_RE.findall(src)) | set(DEF_RE.findall(src)):
+            out.setdefault(gid, []).append(n)
+    return out
 
 
 def block_overlaps(root):
@@ -100,7 +156,10 @@ def claims(root):
         if len(parts) < 4:
             rows.append((None, None, None, None, i))
             continue
-        rows.append((parts[0], parts[1], parts[2], parts[3], i))
+        # العمود الخامس (اختياري) = حالة الصف: reserved | unmeasured | orphan.
+        # السجل بيقول حالته بنفسه، بدل ما الحالة تتكتب في ملف تاني وتتباعد عنه.
+        status = parts[4].strip() if len(parts) > 4 else ''
+        rows.append((parts[0], parts[1], parts[2], parts[3], i, status))
     return rows
 
 
@@ -113,8 +172,14 @@ def _base(root):
     return os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
-def check(root):
-    """(ok, problems, measured)."""
+def check(root, strict=False):
+    """(ok, problems, measured).
+
+    strict=True: صف بلا بوابة مسجّلة = مشكلة، **لكل المالكين** — إلا لو حالته المعلنة
+    `reserved` (رقم محجوز لبوابة لسه) أو `unmeasured` (اتقاس إنه مش مقيس).
+    ليه مش ديفولت: على فرع شغل، صف مالكه وكيل تاني بيوصف بوابة على فرعه، فاتهامه stale
+    هو false positive. على شجرة الشيب كل الفروع مدموجة، فالصف بلا بوابة = بوابة ضاعت.
+    """
     root = _base(root)
     problems = []
     reg = registered_ids(root)
@@ -122,11 +187,13 @@ def check(root):
     if rows is None:
         return False, ['CLAIMS_MISSING ' + CLAIMS], {'registered': len(reg), 'claims': 0}
     by_id = {}
-    for gid, owner, purpose, date, line in rows:
+    status_by_id = {}
+    for gid, owner, purpose, date, line, status in rows:
         if gid is None:
             problems.append('CLAIM_MALFORMED line %d' % line)
             continue
         by_id.setdefault(gid, []).append((owner, purpose, line))
+        status_by_id.setdefault(gid, set()).add(status)
     for gid, owners in sorted(by_id.items()):
         if len(owners) > 1:
             seen = {(o, p) for o, p, _ in owners}
@@ -165,9 +232,35 @@ def check(root):
     for gid in sorted(by_id):
         if gid in reg:
             continue
+        if status_by_id.get(gid, set()) & {'reserved', 'unmeasured'}:
+            continue          # معلن: مش مخالفة (نفس معاملة الـstrict)
         if any(o in local for o, _, _ in by_id[gid]):
             problems.append('STALE_CLAIM %s claimed but no gate registers it' % gid)
+    if strict:
+        orphans = []
+        for gid in sorted(by_id):
+            if gid in reg:
+                continue
+            if status_by_id.get(gid, set()) & {'reserved', 'unmeasured'}:
+                continue          # معلن: مش مخالفة على الشجرة المدموجة
+            orphans.append(gid)
+        declared = declared_elsewhere(root)
+        for gid in sorted(declared):
+            if gid in reg:
+                continue
+            if status_by_id.get(gid, set()) & {'reserved', 'unmeasured'}:
+                continue
+            if gid not in orphans:
+                orphans.append(gid)
+        if orphans:
+            problems.append('ORPHAN %d رقم بلا تسجيل في GATES (مش reserved/unmeasured): %s'
+                            % (len(orphans), ','.join(sorted(orphans)[:12])))
+        measured_orphans = len(orphans)
+    else:
+        measured_orphans = None
     measured = {'registered': len(reg), 'claims': len(by_id)}
+    if measured_orphans is not None:
+        measured['orphans'] = measured_orphans
     return not problems, problems, measured
 
 
@@ -285,8 +378,10 @@ def main(argv):
     root = '.'
     if '--tree' in argv:
         root = argv[argv.index('--tree') + 1]
-    ok, problems, m = check(root)
-    print('CLAIMED=%d REGISTERED=%d' % (m['claims'], m['registered']))
+    strict = '--strict-claims' in argv
+    ok, problems, m = check(root, strict=strict)
+    print('CLAIMED=%d REGISTERED=%d%s' % (m['claims'], m['registered'],
+          '' if 'orphans' not in m else ' ORPHAN=%d' % m['orphans']))
     if '--remote' in argv:
         rok, rproblems, rm = check_remote(root)
         print('CROSS_BRANCH_IDS=%d REFS=%d' % (rm['ids'], rm['refs']))

@@ -35,6 +35,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 1 }
+      # 2026-12-14 (G232): سجل أرقام البوابات بوضع strict على شجرة الشيب.
+      # على فرع شغل، صف مالكه وكيل تاني بيوصف بوابة على فرعه — اتهامه stale غلط.
+      # على شجرة الشيب كل الفروع مدموجة، فصف بلا بوابة = بوابة ضاعت. الحالات المعلنة
+      # (`reserved` · `unmeasured`) مش مخالفة؛ `orphan` هي اللي بتحمر.
+      - name: Claims register — strict (صفر orphan على شجرة الشيب)
+        run: python3 tools/gate/gate_id_claims.py --tree . --strict-claims
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - name: Android SDK

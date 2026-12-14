@@ -175,6 +175,11 @@ jobs:
           path: OUT/zad-ship.apk
           if-no-files-found: warn
 
+
+      # 2026-12-14 (G232): سجل أرقام البوابات بوضع strict على شجرة الشيب — صفر orphan.
+      - name: Claims register — strict (صفر orphan على شجرة الشيب)
+        run: python3 tools/gate/gate_id_claims.py --tree . --strict-claims
+
       - name: Gates must be green before anything is built or published
         run: |
           set -o pipefail
