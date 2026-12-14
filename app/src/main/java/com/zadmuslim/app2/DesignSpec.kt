@@ -11,6 +11,9 @@ object DesignTokens {
     const val AYAH_SMALL_TEXT_SP = 16f
     const val AYAH_SMALL_LINE_SP = 32f
     const val AYAH_NOW_TEXT_SP = 26f
+    /** 2026-12-14: ارتفاع سطر آية «الآن» — كان رقمًا مكتوب بالإيد في `AyahNowScreen` (52.sp)، وبوابة
+     *  `DesignRulesTest` بتمنع أي `lineHeight` رقمي في الشجرة. الرقم هو هو، مكانه بقى التوكن. */
+    const val AYAH_NOW_LINE_SP = 52f
     const val SIT_TEXT_SP = 24f
     const val SIT_LINE_SP = 42f
     const val WHERE_TEXT_SP = 13f
