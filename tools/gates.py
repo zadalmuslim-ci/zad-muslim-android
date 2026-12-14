@@ -11699,6 +11699,29 @@ CANARY["G709"] = ("__append__", ("app/src/main/assets/oi_search.stamp", "x"))
 
 
 
+# ================= G710: خطوة التحقق من بصمة فهرس البحث =================
+# 2026-12-14 (أمر main): البوابة بتقيس **وجود الخطوة وترتيبها**، مش البصمة. الفهرس مولَّد في البناء،
+# فبوابة على شجرة قبل البناء هتقول UNMEASURED كل رن — ودي مش بوابة. اللي بيتقاس: في apk-only.yml
+# خطوة بتقارن بصمة `oi_search.idx` بالمخرَج، بعد بناء الفهرس وقبل assemble، ومش معطّلة.
+def _g710(root):
+    import importlib.util as _iu
+    _p = _gate_mod_path(root, "gate_ship_index_step.py")
+    _spec = _iu.spec_from_file_location("gate_ship_index_step", _p)
+    _m = _iu.module_from_spec(_spec)
+    _spec.loader.exec_module(_m)
+    return _m.check(root)
+
+
+GATES.append(("G710", "خطوة بصمة فهرس البحث: موجودة · بعد البناء · قبل assemble · مش معطّلة", _g710))
+# كاناري G710: الخطوة تتعطّل بـ`if: false` ⇒ لازم FAIL بالاسم. لو عدّت، البوابة مش موجودة.
+CANARY["G710"] = ("__edit__", [
+    (".github/workflows/apk-only.yml",
+     "    - name: البصمة في Integrity.kt لازم تطابق فهرس البحث الناتج\n",
+     "    - name: البصمة في Integrity.kt لازم تطابق فهرس البحث الناتج\n      if: false\n"),
+])
+
+
+
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):
