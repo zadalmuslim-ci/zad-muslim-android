@@ -144,4 +144,39 @@ object SearchNorm {
         for (f in forms(text)) if (f.contains(queryNorm)) return true
         return false
     }
+
+    /**
+     * 2026-12-14 (عطل مقيس): [hit] بيوسّع **النص** بس، والاستعلام بيفضل بشكل واحد. فالمستخدم اللي بينسخ
+     * «الرَّحْمَٰن» من المصحف (ألف خنجرية) كان بيدوّر بـ«الرحمان» وما بيلاقيش السطر المكتوب «الرحمن» —
+     * والاتجاه التاني كان شغال. البحث لازم يبقى متماثل: **الشكلين في الاتجاهين**.
+     *
+     * [loose] بيطوي تكرار الحرف (يي→ي · وو→و · اا→ا) لأن رسم «إسرائيل» بيطلع «اسراييل» بعد ما الهمزة على
+     * الياء تتحوّل ياء، واللي بيكتبها «اسرائيل» بيطلع «اسرايل» — نفس الكلمة بحرف مكرر.
+     *
+     * مفيش أي تغيير في [norm]: الفهرس المشحون مبني عليه و`NormParityTest` بيحرس التطابق مع `js/search.js`.
+     * التوسيع هنا في **المطابقة** بس.
+     */
+    fun loose(s: String): String {
+        if (s.length < 2) return s
+        val out = StringBuilder(s.length)
+        var prev = '\u0000'
+        for (c in s) {
+            if (c == prev && c != ' ') continue
+            out.append(c)
+            prev = c
+        }
+        return out.toString()
+    }
+
+    /** مطابقة خام: الاستعلام والنص بأشكالهم كلها، والاتنين مطويين. الاستخدام: بحث القارئ والواجهة. */
+    fun hitAny(text: String?, rawQuery: String?): Boolean {
+        if (text.isNullOrEmpty() || rawQuery.isNullOrEmpty()) return false
+        val qs = forms(rawQuery).map { loose(it) }.filter { it.isNotEmpty() }
+        if (qs.isEmpty()) return false
+        for (t in forms(text)) {
+            val lt = loose(t)
+            for (q in qs) if (lt.contains(q)) return true
+        }
+        return false
+    }
 }

@@ -98,7 +98,9 @@ object SnapReader {
         val nq = norm(q)
         if (nq.isEmpty()) return all.indices.toList()
         val out = ArrayList<Int>()
-        for (i in all.indices) if (zadcore.SearchNorm.hit(all[i], nq)) out.add(i)
+        // 2026-12-14: `hit(all[i], nq)` كان بيوسّع النص بس؛ `hitAny` بيوسّع الاستعلام كمان، فاللي بينسخ
+        // «الرَّحْمَٰن» من المصحف بيلاقي «الرحمن» والعكس.
+        for (i in all.indices) if (zadcore.SearchNorm.hitAny(all[i], q)) out.add(i)
         return out
     }
 }
