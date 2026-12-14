@@ -199,7 +199,7 @@ class ScreenProbeDataTest {
         // محتاج `Context` — فبيرجع null على JVM. ده نفس عطل القراءة اللي بيمنع القارئ من إرجاع أي محتوى على JVM،
         // وإصلاحه في مسار القارئ نفسه (مش هنا) — ما بنكررش الإصلاح ولا بنلتف عليه. لما يتحل، الشاشة تطلع من
         // القايمة دي لوحدها (الخروج منها مسموح).
-        "surahmap" to "SurahMap.load reads DataStore.txtG: Context-bound reader, fixed in the reader path (not here)",
+        "surahmap" to "SurahMap.parse was on org.json (an android.jar stub on the JVM): parse threw, Guard.safe in load returned null, probe threw. Fixed in the reader (zadcore.Json) on 2026-12-14",
     )
 
     /** Non-empty probe text that is not found verbatim in the files: either computed or from data not shipped yet. */

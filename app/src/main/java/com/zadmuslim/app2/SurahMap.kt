@@ -30,8 +30,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import org.json.JSONArray
-import org.json.JSONObject
 
 /**
  * خريطة السورة — شاشة **من بيانات** (Compose)، مش صورة (قرار 2026-12-12).
@@ -121,50 +119,50 @@ object SurahMap {
 
     /** قارئ نقي: نص JSON ← كائن. بلا أندرويد وبلا ملفات، عشان يتقاس بتست عادي. */
     fun parse(json: String): Surah {
-        val o = JSONObject(json)
+        // 2026-12-14: كان `org.json.JSONObject` — و`org.json` في أندرويد **ستَب** على JVM، فـ`load` كان بيلقط
+        // الاستثناء في `Guard.safe` ويرجّع `null`، وبروب «محور» كان بيرمي ⇒ NO_DATA على ١١٤ ملفًا مشحونًا.
+        // نفس إصلاح `EmergencyV3.parse`: `zadcore.Json` (Kotlin خالص، بلا أندرويد). الدلالة مطابقة:
+        // `optString` الغايب ⇒ ""، `optInt` الغايب ⇒ ٠، و`isNull` ⇒ مفتاح غايب أو `null`.
+        val root = zadcore.Jx.map(zadcore.Json(json).parse()) ?: throw zadcore.JsonError("surah map: not an object")
+        val surahNo = zadcore.Jx.int(root["surah"]) ?: 0
         val out = ArrayList<Block>()
-        val bs = o.optJSONArray("blocks") ?: JSONArray()
-        for (i in 0 until bs.length()) {
-            val b = bs.optJSONObject(i) ?: continue
-            val br = b.optJSONArray("range")
+        for (bAny in zadcore.Jx.list(root["blocks"]) ?: emptyList<Any?>()) {
+            val b = zadcore.Jx.map(bAny) ?: continue
+            val br = zadcore.Jx.list(b["range"])
             val topics = ArrayList<Topic>()
-            val ts = b.optJSONArray("topics") ?: JSONArray()
-            for (j in 0 until ts.length()) {
-                val t = ts.optJSONObject(j) ?: continue
-                val tr = t.optJSONArray("range")
-                val tf = t.optJSONObject("tafsir")
-                val sn = t.optJSONObject("sunnah")
-                val ab = t.optJSONArray("asbab")
+            for (tAny in zadcore.Jx.list(b["topics"]) ?: emptyList<Any?>()) {
+                val t = zadcore.Jx.map(tAny) ?: continue
+                val tr = zadcore.Jx.list(t["range"])
+                val tf = zadcore.Jx.map(t["tafsir"])
+                val sn = zadcore.Jx.map(t["sunnah"])
                 val asbab = ArrayList<Asbab>()
-                if (ab != null) {
-                    for (k in 0 until ab.length()) {
-                        val a = ab.optJSONObject(k) ?: continue
-                        val quote = a.optString("quote").trim()
-                        val txt = a.optString("text").trim()
-                        // القاعدة ٥: نص الآية وكلام الواحدي الاتنين شرط — مفيش مدخل نصّه ناقص.
-                        if (quote.isEmpty() || txt.isEmpty()) continue
-                        asbab.add(Asbab(a.optString("span").trim(), quote, txt))
-                    }
+                for (aAny in zadcore.Jx.list(t["asbab"]) ?: emptyList<Any?>()) {
+                    val a = zadcore.Jx.map(aAny) ?: continue
+                    val quote = (zadcore.Jx.str(a["quote"]) ?: "").trim()
+                    val txt = (zadcore.Jx.str(a["text"]) ?: "").trim()
+                    // القاعدة ٥: نص الآية وكلام الواحدي الاتنين شرط — مفيش مدخل نصّه ناقص.
+                    if (quote.isEmpty() || txt.isEmpty()) continue
+                    asbab.add(Asbab((zadcore.Jx.str(a["span"]) ?: "").trim(), quote, txt))
                 }
-                val rawVerify = t.optString("verify")
+                val rawVerify = zadcore.Jx.str(t["verify"]) ?: ""
                 if (rawVerify !in VERIFY_LEVELS) ErrLog.log(
                     "SURAHMAP",
                     "verify='" + rawVerify + "' مش من " + VERIFY_LEVELS.joinToString("/") +
-                        " — بيتحسب غير متحقق (سورة " + o.optInt("surah") + " · موضوع " + t.optString("id") + ")",
+                        " — بيتحسب غير متحقق (سورة " + surahNo + " · موضوع " + (zadcore.Jx.str(t["id"]) ?: "") + ")",
                 )
-                val ref = if (sn == null || sn.isNull("ref")) "" else sn.optString("ref")
+                val ref = if (sn == null) "" else (zadcore.Jx.str(sn["ref"]) ?: "")
                 topics.add(
                     Topic(
-                        id = t.optString("id"),
-                        title = t.optString("title"),
+                        id = zadcore.Jx.str(t["id"]) ?: "",
+                        title = zadcore.Jx.str(t["title"]) ?: "",
                         // القاعدة ٤: `src_ayah` هو مفتاح الدوسة.
-                        srcAyah = t.optInt("src_ayah", tr?.optInt(0) ?: 1),
-                        from = tr?.optInt(0) ?: 0,
-                        to = tr?.optInt(1) ?: 0,
-                        tafsirBookAr = if (tf == null) "" else tf.optString("book_ar"),
-                        tafsirSpan = if (tf == null) "" else tf.optString("span"),
-                        tafsirText = if (tf == null) "" else tf.optString("text"),
-                        tafsirVerified = t.optString("verify") in TAFSIR_VERIFIED,
+                        srcAyah = zadcore.Jx.int(t["src_ayah"]) ?: (tr?.let { zadcore.Jx.int(it.getOrNull(0)) } ?: 1),
+                        from = (tr?.let { zadcore.Jx.int(it.getOrNull(0)) }) ?: 0,
+                        to = (tr?.let { zadcore.Jx.int(it.getOrNull(1)) }) ?: 0,
+                        tafsirBookAr = if (tf == null) "" else (zadcore.Jx.str(tf["book_ar"]) ?: ""),
+                        tafsirSpan = if (tf == null) "" else (zadcore.Jx.str(tf["span"]) ?: ""),
+                        tafsirText = if (tf == null) "" else (zadcore.Jx.str(tf["text"]) ?: ""),
+                        tafsirVerified = (zadcore.Jx.str(t["verify"]) ?: "") in TAFSIR_VERIFIED,
                         // القاعدة ٢: فاضي = مش موجود.
                         sunnahRef = ref.ifBlank { null },
                         asbab = asbab,
@@ -172,14 +170,21 @@ object SurahMap {
                 )
             }
             // القاعدة ١: `null` فاصل بلا عنوان — وممنوع نستعير عنوان أول موضوع.
-            val title = if (b.isNull("title")) null else b.optString("title").ifBlank { null }
-            out.add(Block(b.optString("id"), title, br?.optInt(0) ?: 0, br?.optInt(1) ?: 0, topics))
+            val title = if (b["title"] == null) null else (zadcore.Jx.str(b["title"]) ?: "").ifBlank { null }
+            out.add(
+                Block(
+                    zadcore.Jx.str(b["id"]) ?: "", title,
+                    (br?.let { zadcore.Jx.int(it.getOrNull(0)) }) ?: 0,
+                    (br?.let { zadcore.Jx.int(it.getOrNull(1)) }) ?: 0,
+                    topics,
+                )
+            )
         }
         return Surah(
-            number = o.optInt("surah"),
-            name = o.optString("name"),
-            ayahCount = o.optInt("ayah_count"),
-            revelation = o.optString("revelation"),
+            number = surahNo,
+            name = zadcore.Jx.str(root["name"]) ?: "",
+            ayahCount = zadcore.Jx.int(root["ayah_count"]) ?: 0,
+            revelation = zadcore.Jx.str(root["revelation"]) ?: "",
             blocks = out,
         )
     }
