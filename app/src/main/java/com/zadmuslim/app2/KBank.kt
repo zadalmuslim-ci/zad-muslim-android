@@ -154,7 +154,8 @@ object KBank {
             for (e in shard(k)) {
                 val t = Jx.str(e.getOrNull(3))
                 if (t == null) { rejected.add(k + ":" + e[0] + ": العمود ٣ مش نص"); continue }
-                val h = hitFor(k, e, t, terms) { a, b -> snippet(a, b) } ?: continue
+                // 2026-12-14: `shard()` بترجّع Array و`hitFor` بتاخد List — `asList()` عرض بلا نسخة.
+                val h = hitFor(k, e.asList(), t, terms) { a, b -> snippet(a, b) } ?: continue
                 batch.add(h)
                 if (emitted + batch.size >= limit) break
             }

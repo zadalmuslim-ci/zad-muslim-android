@@ -70,7 +70,9 @@ object MushafMap {
 
     /** تحميل من الأصول مرة واحدة. أي فشل بيسيب الخريطة فاضية، واللي بيستخدمها بيتعامل. */
     fun ensure(ctx: Context): Boolean {
-        if (raw != null) return raw.isNotEmpty()
+        // 2026-12-14: `raw` خاصية mutable، فالكوتلن مش بيسمح بالـsmart cast عليها. قراءة واحدة في متغيّر.
+        val loaded = raw
+        if (loaded != null) return loaded.isNotEmpty()
         return try {
             val txt = AssetIo.open(ctx, ASSET).use { String(readCapped(it, MAX_ASSET_BYTES), Charsets.UTF_8) }
             load(txt)

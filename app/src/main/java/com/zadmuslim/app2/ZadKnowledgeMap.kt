@@ -1256,10 +1256,14 @@ object KMapData {
             nodeIx++
             // 2026-12-14: العقدة بلا `k` كانت بتسقط بـ`?: continue` **بلا عدّ ولا اسم**.
             // دلوقتي بتتسمّى بموضعها وبـiso لو موجود، فتتحسب وتتعرف.
-            val k = num(obj, "k")?.toInt() ?: run {
+            // 2026-12-14: كان `?: run { ... continue }` — و`continue` جوّه lambda inline ميزة تجريبية
+            // في الكوتلن، فالشجرة ما كانتش بتترجم. نفس المنطق بجملة عادية.
+            val kNum = num(obj, "k")
+            if (kNum == null) {
                 rejected.add("عقدة#" + nodeIx + (str(obj, "iso")?.let { " iso=" + it } ?: "") + ": بلا k")
                 continue
             }
+            val k = kNum.toInt()
             // مركز غايب => العقدة تتخطّى **وتتعدّ باسمها**. (`pair` بترجّع الطول ٢ أو null،
             // فشرط `center.size < 2` كان كود ميت.)
             val center = pair(obj, "c")
