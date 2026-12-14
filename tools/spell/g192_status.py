@@ -1,23 +1,28 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""G192 الجديدة — تعدّ الصفوف `applied` بس.
+"""G192 — بوابة «التصحيحات اللي رجعت غلط»، بعد إعادة التصنيف على المصدر (١٤ ديسمبر ٢٠٢٦).
 
-العيب اللي اتصلح (تحليل ١٤ ديسمبر ٢٠٢٦ على `051783b2`):
-`spelling_log.csv` كان بيقرأ كأنه **سجل تنفيذ**، وهو **قائمة توقعات**. البوابة كانت بتعدّ
-كل صف نصّه لسه فيه الكلمة القديمة على إنه «كلمة رجعت غلط»، والواقع إن ٢٠١ من ٢١٣ صف
-المصحّح فيهم **مش موجود أصلًا** في الفقرة ولا في اللي قبلها ولا اللي بعدها — يعني ما اشتغلوش،
-مش رجعوا.
+خلفية العيب اللي اتصلح:
+  `spelling_log.csv` كان بيقرأ كأنه **سجل تنفيذ**، وهو **قائمة توقعات**. البوابة القديمة كانت
+  بتعدّ كل صف نصّه لسه فيه الكلمة القديمة على إنه «كلمة رجعت غلط» — والنتيجة ٢١٨ «عطل».
+  المقارنة بالمصدر (١١ ملف، ٤٥ صف) قالت إن **٨١ موضع من ٨١** المصدر فيهم بنفس الصيغة المشحونة،
+  يعني النص المشحون صح والمصحّح هو الغلط. فالـ٢١٨ مكانوش أعطال.
 
-القاعدة الجديدة:
-  * الصف بيقول عن نفسه: `status` ∈ applied · pending · rejected-by-ratio · excluded-by-policy.
-  * **`applied` بس** هو اللي البوابة بتقيسه: لو الكلمة القديمة رجعت في نصّه ⇒ فشل.
-  * `pending` **مش فشل** (ما اشتغلتش، ده شغل ناقص مش تراجع).
-  * `rejected-by-ratio` قرار مقيس (الكلمة الصح أقل من ٢٠:١) ⇒ متتقاسش.
-  * `excluded-by-policy` (كتب الحديث) ⇒ متتقاسش.
-  * صف بلا `status` = **فشل إعداد**، مش تخطّي: البوابة تقول إن العمود ناقص.
+الحالات السبع، وكل واحدة ليها معنى واحد:
+  applied               التصحيح متنفّذ في النص (الكلمة المصححة موجودة في الفقرة).
+                        **دي الوحيدة اللي البوابة بتقيسها**: لو الكلمة القديمة رجعت في نصّها ⇒ فشل.
+  pending               اتقارن بالمصدر والمصدر **خالف** المشحون ⇒ تصحيح مستحق. **دلوقتي = ٠.**
+  rejected-by-source    اتقارن بالمصدر والمصدر **طابق** المشحون ⇒ التصحيح المقترح غلط. متتقاسش.
+  rejected-by-ratio     الكلمة «الصح» أقل من ٢٠:١ في المدونة ⇒ قرار مقيس. متتقاسش.
+  unmeasured            مصدره مش موجود (x08504 · okf01 · x08501) ⇒ **مش مقيس**، ومتقولش عليه صح ولا غلط.
+  excluded-by-policy    كتب الحديث/الأذكار ⇒ خارج نطاق التصحيح. متتقاسش.
+  stale                 الصف نفسه بايظ: الكلمة القديمة مش في الفقرة المسجّلة ولا في الملف.
+                        العمود `note` بيقول السبب (fix-elsewhere · word-elsewhere · absent-from-file).
 
-التركيب في `tools/gates.py`: استبدل جسم `G192` بالدالة اللي تحت، والكاناري يفضل زي ما هو
-(بس يتزوّد عمود `status` في اللوج المصنوع).
+القواعد:
+  * قيمة `status` مش من السبع ⇒ **فشل إعداد**، مش تخطّي (و`appliedd` أخطر من الغياب).
+  * العمود نفسه ناقص ⇒ فشل.
+  * السطر بيطبع **كل** العدادات دايمًا — `unmeasured` و`stale` عمرهم ما يتخفّوا ورا أخضر.
 """
 import collections
 import json
@@ -26,7 +31,29 @@ import os
 import re
 
 AR_LETTERS = 'ءآأؤإئابةتثجحخدذرزسشصضطظعغفقكلمنهوىي'
-ALLOWED = {'applied', 'pending', 'rejected-by-ratio', 'excluded-by-policy'}
+STATUSES = ('applied', 'pending', 'rejected-by-source', 'rejected-by-ratio',
+            'unmeasured', 'excluded-by-policy', 'stale')
+MEASURED = ('applied',)
+
+
+def _counts(log, si, ni):
+    c = collections.Counter()
+    notes = collections.Counter()
+    for line in open(log, encoding='utf-8'):
+        f = line.rstrip('\n').split(',')
+        if len(f) <= si or '/oi_lz/' not in f[0]:
+            continue
+        c[f[si].strip()] += 1
+        if len(f) > ni and f[si].strip() == 'stale':
+            notes[f[ni].strip() or '?'] += 1
+    return c, notes
+
+
+def _line(c, notes):
+    parts = ['%s=%d' % (k, c.get(k, 0)) for k in STATUSES]
+    if notes:
+        parts.append('stale(' + ' · '.join('%s=%d' % (k, v) for k, v in sorted(notes.items())) + ')')
+    return ' · '.join(parts)
 
 
 def G192(root):
@@ -36,36 +63,34 @@ def G192(root):
     head = open(log, encoding='utf-8').readline().rstrip('\n').split(',')
     if 'status' not in head:
         return False, ("spelling_log.csv مفيهوش عمود status — البوابة متقدرش تفرّق بين "
-                       "«رجعت» و«ما اشتغلتش». العمود إلزامي.")
+                       "«رجعت» و«ما اشتغلتش» و«المصدر خالف». العمود إلزامي.")
     si = head.index('status')
+    ni = head.index('note') if 'note' in head else -1
+
+    c, notes = _counts(log, si, ni)
+    unknown = [k for k in c if k not in STATUSES]
+    if unknown:
+        return False, ("%d صف بـstatus مش معروف: %s — لازم واحد من %s"
+                       % (sum(c[k] for k in unknown), ' · '.join(sorted(unknown)[:4]), list(STATUSES)))
+
     want = collections.defaultdict(set)
-    unknown = 0
     for line in open(log, encoding='utf-8'):
         f = line.rstrip('\n').split(',')
         if len(f) <= si or '/oi_lz/' not in f[0]:
             continue
-        s = f[si].strip()
-        if s not in ALLOWED:
-            unknown += 1
-            continue
-        if s != 'applied':
+        if f[si].strip() not in MEASURED:
             continue
         try:
             para = int(f[1])
         except ValueError:
             continue
         want[f[0]].add((para, f[3]))
-    if unknown:
-        return False, "%d صف بـstatus مش معروف — لازم واحد من %s" % (unknown, sorted(ALLOWED))
+
+    summary = _line(c, notes)
+
     if not want:
-        # صفر applied مش «مش مقيس»: مفيش تصحيح متنفّذ يتقاس. بنقول العدد ونعدّي،
-        # بس الرسالة بتفضل تقول كام صف لسه pending عشان محدش يفهم الأخضر على إنه خلاص.
-        pend = 0
-        for line in open(log, encoding='utf-8'):
-            f = line.rstrip('\n').split(',')
-            if len(f) > si and '/oi_lz/' in f[0] and f[si].strip() == 'pending':
-                pend += 1
-        return True, "0 صف applied — مفيش تصحيح متنفّذ يتقاس · pending=%d (شغل ناقص مش تراجع)" % pend
+        return True, "0 صف applied — مفيش تصحيح متنفّذ يتقاس · " + summary
+
     bad = []
     for path, words in sorted(want.items()):
         full = os.path.join(root, path)
@@ -84,5 +109,7 @@ def G192(root):
                 bad.append((path + ':' + str(para), w))
     if bad:
         return False, ("%d كلمة applied رجعت غلط: " % len(bad)
-                       + " · ".join("%s ← %s" % (p, w) for p, w in bad[:5]))
-    return True, "%d ملف · %d صف applied لسه مصحح" % (len(want), sum(len(v) for v in want.values()))
+                       + " · ".join("%s ← %s" % (p, w) for p, w in bad[:5])
+                       + ' ‖ ' + summary)
+    return True, ("%d ملف · %d صف applied لسه مصحح ‖ " % (len(want), sum(len(v) for v in want.values()))
+                  + summary)

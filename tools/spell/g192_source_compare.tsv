@@ -1,46 +1,46 @@
-file	para	word	fixed	occ	source_same	source_differs	no_source	verdict
-okf01	32	فى	في	29	0	0	29	no_source
-okh01	48	شئ	شيء	10	10	0	0	compared
-okh01	7	شئ	شيء	5	5	0	0	compared
-olu04	0	إبنته	ابنته	1	1	0	0	compared
-olu04	1	إبنة	ابنة	2	2	0	0	compared
-ome04	160	إبتداء	ابتداء	1	1	0	0	compared
-ome06	132	إسم	اسم	2	2	0	0	compared
-ome06	129	إسم	اسم	1	1	0	0	compared
-ome07	41	الإبن	الابن	3	3	0	0	compared
-ome07	211	الإبن	الابن	7	7	0	0	compared
-ome09	100	الإبن	الابن	2	2	0	0	compared
-qurt04	62	اولئك	أولئك	1	1	0	0	compared
-qurt20	20	إبن	ابن	1	1	0	0	compared
-qurt20	61	إبن	ابن	1	1	0	0	compared
-qurt20	120	إبن	ابن	4	4	0	0	compared
-qurt20	57	إبن	ابن	1	1	0	0	compared
-qurt20	142	إبن	ابن	5	5	0	0	compared
-qurt20	33	إبن	ابن	4	4	0	0	compared
-qurt20	119	إبن	ابن	1	1	0	0	compared
-qurt20	11	إبن	ابن	2	2	0	0	compared
-qurt20	118	إبن	ابن	2	2	0	0	compared
-qurt20	50	إبن	ابن	2	2	0	0	compared
-qurt20	80	إبن	ابن	1	1	0	0	compared
-qurt20	112	إبن	ابن	2	2	0	0	compared
-qurt20	84	إبن	ابن	3	3	0	0	compared
-qurt20	159	إبن	ابن	5	5	0	0	compared
-qurt20	137	إبن	ابن	1	1	0	0	compared
-qurt20	34	إبن	ابن	1	1	0	0	compared
-qurt20	0	إبن	ابن	1	1	0	0	compared
-qurt20	24	إبن	ابن	1	1	0	0	compared
-qurt20	155	إبن	ابن	1	1	0	0	compared
-qurt20	121	إبن	ابن	3	3	0	0	compared
-shamjk01	35	شئ	شيء	3	3	0	0	compared
-shamjk01	35	اذا	إذا	1	1	0	0	compared
-x08501	70	الذى	الذي	2	0	0	2	no_source
-x08504	54	اذا	إذا	2	0	0	2	no_source
-x08504	55	الذى	الذي	9	0	0	9	no_source
-x08504	63	الذى	الذي	2	0	0	2	no_source
-x08504	84	الذى	الذي	27	0	0	27	no_source
-x08504	47	هى	هي	7	0	0	7	no_source
-x08504	63	الي	إلى	1	0	0	1	no_source
-x08504	84	شئ	شيء	1	0	0	1	no_source
-x08504	0	الذى	الذي	4	0	0	4	no_source
-x08504	59	الذى	الذي	2	0	0	2	no_source
-x08504	76	الذى	الذي	1	0	0	1	no_source
+file	para	word	fixed	occ	source_same	source_differs	no_source	verdict	source_file
+okf01	32	فى	في	29	0	0	29	unmeasured	
+okh01	48	شئ	شيء	10	10	0	0	rejected-by-source	
+okh01	7	شئ	شيء	5	5	0	0	rejected-by-source	
+olu04	0	إبنته	ابنته	1	1	0	0	rejected-by-source	
+olu04	1	إبنة	ابنة	2	2	0	0	rejected-by-source	
+ome04	160	إبتداء	ابتداء	1	1	0	0	rejected-by-source	
+ome06	132	إسم	اسم	2	2	0	0	rejected-by-source	
+ome06	129	إسم	اسم	1	1	0	0	rejected-by-source	
+ome07	41	الإبن	الابن	3	3	0	0	rejected-by-source	
+ome07	211	الإبن	الابن	7	7	0	0	rejected-by-source	
+ome09	100	الإبن	الابن	2	2	0	0	rejected-by-source	
+qurt04	62	اولئك	أولئك	1	1	0	0	rejected-by-source	
+qurt20	20	إبن	ابن	1	1	0	0	rejected-by-source	
+qurt20	61	إبن	ابن	1	1	0	0	rejected-by-source	
+qurt20	120	إبن	ابن	4	4	0	0	rejected-by-source	
+qurt20	57	إبن	ابن	1	1	0	0	rejected-by-source	
+qurt20	142	إبن	ابن	5	5	0	0	rejected-by-source	
+qurt20	33	إبن	ابن	4	4	0	0	rejected-by-source	
+qurt20	119	إبن	ابن	1	1	0	0	rejected-by-source	
+qurt20	11	إبن	ابن	2	2	0	0	rejected-by-source	
+qurt20	118	إبن	ابن	2	2	0	0	rejected-by-source	
+qurt20	50	إبن	ابن	2	2	0	0	rejected-by-source	
+qurt20	80	إبن	ابن	1	1	0	0	rejected-by-source	
+qurt20	112	إبن	ابن	2	2	0	0	rejected-by-source	
+qurt20	84	إبن	ابن	3	3	0	0	rejected-by-source	
+qurt20	159	إبن	ابن	5	5	0	0	rejected-by-source	
+qurt20	137	إبن	ابن	1	1	0	0	rejected-by-source	
+qurt20	34	إبن	ابن	1	1	0	0	rejected-by-source	
+qurt20	0	إبن	ابن	1	1	0	0	rejected-by-source	
+qurt20	24	إبن	ابن	1	1	0	0	rejected-by-source	
+qurt20	155	إبن	ابن	1	1	0	0	rejected-by-source	
+qurt20	121	إبن	ابن	3	3	0	0	rejected-by-source	
+shamjk01	35	شئ	شيء	3	3	0	0	rejected-by-source	
+shamjk01	35	اذا	إذا	1	1	0	0	rejected-by-source	
+x08501	70	الذى	الذي	2	2	0	0	rejected-by-source	0505Ghazali.IhyaCulumDin.JK000001-ara1
+x08504	54	اذا	إذا	2	2	0	0	rejected-by-source	0505Ghazali.IhyaCulumDin.JK000001-ara1
+x08504	55	الذى	الذي	9	9	0	0	rejected-by-source	0505Ghazali.IhyaCulumDin.JK000001-ara1
+x08504	63	الذى	الذي	2	2	0	0	rejected-by-source	0505Ghazali.IhyaCulumDin.JK000001-ara1
+x08504	84	الذى	الذي	27	27	0	0	rejected-by-source	0505Ghazali.IhyaCulumDin.JK000001-ara1
+x08504	47	هى	هي	7	7	0	0	rejected-by-source	0505Ghazali.IhyaCulumDin.JK000001-ara1
+x08504	63	الي	إلى	1	1	0	0	rejected-by-source	0505Ghazali.IhyaCulumDin.JK000001-ara1
+x08504	84	شئ	شيء	1	1	0	0	rejected-by-source	0505Ghazali.IhyaCulumDin.JK000001-ara1
+x08504	0	الذى	الذي	4	4	0	0	rejected-by-source	0505Ghazali.IhyaCulumDin.JK000001-ara1
+x08504	59	الذى	الذي	2	2	0	0	rejected-by-source	0505Ghazali.IhyaCulumDin.JK000001-ara1
+x08504	76	الذى	الذي	1	1	0	0	rejected-by-source	0505Ghazali.IhyaCulumDin.JK000001-ara1

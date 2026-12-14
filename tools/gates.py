@@ -9490,43 +9490,19 @@ AR_LETTERS = 'ءآأؤإئابةتثجحخدذرزسشصضطظعغفقكلمنه
 
 
 def G192(root):
-    """كل كلمة في `spelling_log.csv` اتصححت لازم تفضل مصححة في مقطع كتابها."""
-    import json as _j, lzma as _lz, re as _re, collections as _c
-    log = os.path.join(root, 'spelling_log.csv')
-    if not os.path.isfile(log):
-        return _fixture_absent("spelling_log.csv مش موجود — مفيش لوج تصحيحات يتقاس")
-    want = _c.defaultdict(set)
-    for line in open(log, encoding='utf-8'):
-        f = line.rstrip('\n').split(',')
-        if len(f) < 5 or '/oi_lz/' not in f[0]:
-            continue
-        try:
-            para = int(f[1])
-        except ValueError:
-            continue
-        want[f[0]].add((para, f[3]))
-    if not want:
-        return None, "اللوج فيه صفر صف لملفات الكتب — مش مقيس"
-    bad = []
-    for path, words in sorted(want.items()):
-        full = os.path.join(root, path)
-        if not os.path.exists(full):
-            bad.append((path, 'الملف مش موجود'))
-            continue
-        raw = _lz.decompress(open(full, 'rb').read()).decode('utf-8', 'replace')
-        m = _re.search(r'DB\.oi\["[^"]+"\]\s*=\s*(\[.*\]);?\s*$', raw.strip(), _re.S)
-        if not m:
-            bad.append((path, 'مفيش صفوف'))
-            continue
-        rows = _j.loads(m.group(1))
-        for para, w in words:
-            body = rows[para][1] if para < len(rows) and len(rows[para]) > 1 else ''
-            if _re.search(r'(?<![' + AR_LETTERS + r'])' + _re.escape(w) + r'(?![' + AR_LETTERS + r'])', body):
-                bad.append((path + ':' + str(para), w))
-    if bad:
-        return False, ("%d كلمة اتصححت رجعت غلط: " % len(bad)
-                       + " · ".join("%s ← %s" % (p, w) for p, w in bad[:5]))
-    return True, ("%d ملف · %d كلمة لسه مصححة" % (len(want), sum(len(v) for v in want.values())))
+    """كل صف `applied` في `spelling_log.csv` لازم يفضل مصحح. الباقي بيتعدّ ويتبان، مش بيتقاس.
+
+    المنطق في `tools/spell/g192_status.py` (سبع حالات: applied · pending · rejected-by-source ·
+    rejected-by-ratio · unmeasured · excluded-by-policy · stale). البوابة بتستورده من شجرة الريبو
+    نفسها مش من `root`، عشان الكاناري يبني شجرة صغيرة من غير `tools/` ويقيس **الكلمة الراجعة**،
+    مش غياب ملف.
+    """
+    import os as _o, sys as _s
+    _d = _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), 'spell')
+    if _d not in _s.path:
+        _s.path.insert(0, _d)
+    from g192_status import G192 as _impl
+    return _impl(root)
 
 
 GATES.append(("G192", "كل كلمة اتصححت في الكتب ما ترجعش غلط تاني (spelling_log.csv)", G192))
@@ -9540,8 +9516,8 @@ def _g192_blob(bad_word):
 
 
 CANARY["G192"] = ("__files__", [
-    ("spelling_log.csv", "path,line,kind,before,after,count\n"
-                         "app/src/main/assets/vol/data/oi_lz/c1.lzma,0,كلمة,لاكن,لكن,1\n"),
+    ("spelling_log.csv", "path,line,kind,before,after,count,status\n"
+                         "app/src/main/assets/vol/data/oi_lz/c1.lzma,0,كلمة,لاكن,لكن,1,applied\n"),
     ("app/src/main/assets/vol/data/oi_lz/c1.lzma", _g192_blob("لاكن")),
 ])
 
