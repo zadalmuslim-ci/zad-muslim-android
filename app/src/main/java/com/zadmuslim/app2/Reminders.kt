@@ -43,9 +43,13 @@ object Reminders {
 
     /** أوقات كل تذكير (ساعة، دقيقة) في اليوم. */
     val TIMES: Map<String, List<IntArray>> = mapOf(
+        // كل صف ساعتين [ساعة، دقيقة] — الحجم ثابت هنا، وhm[0]/hm[1] في arm() بتقرا عليه.
         ADHKAR to listOf(intArrayOf(7, 0), intArrayOf(19, 0)),
+        // arity:2 src:intArrayOf(7, 0)
         QUIET to listOf(intArrayOf(12, 30)),
+        // arity:2 src:intArrayOf(12, 30)
         MUHASABA to listOf(intArrayOf(21, 0)),
+        // arity:2 src:intArrayOf(21, 0)
     )
 
     /** معرّف المخزن في [UserData] — نفس المعرّف اللي الشاشة بتقراه. */
