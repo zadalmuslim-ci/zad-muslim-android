@@ -67,6 +67,18 @@ jobs:
         if: steps.due.outputs.CYCLE_DUE != '1'
         shell: bash
         run: |
+          # 2026-12-14 (أمر main): الأحمر ده **مش عطل**. لازم يتّميّز عن الأعطال الحقيقية في مكان
+          # واحد، وإلا رقم الحمرا بكرة يبقى ملوّث ومحدش يعرف العطل من الإيقاع.
+          {
+            echo "## CYCLE_NOT_DUE_MEASURED_0"
+            echo ""
+            echo "**مش عطل — الدورة مش مستحقة، والقياس عند بوابة التعفّن.**"
+            echo ""
+            echo "- MEASURED=0: الرن ده ماقاسش rate ولا missing_deadline ولا missing_owner."
+            echo "- حكم التعفّن (آخر دورة حقيقية) في الخطوة اللي بعد دي في نفس الـjob."
+            echo "- العتبة: ١٥ دقيقة بين الدورات (tools/mutammim.json: cycle_interval_minutes)."
+            echo "- لو عايز قياس فعلًا: أعد التشغيل بعد العتبة، أو شغّل الدورة يدويًا."
+          } >> "$GITHUB_STEP_SUMMARY"
           echo "::error::CYCLE_NOT_DUE_MEASURED_0 — الرن ده ماقاسش حاجة (MEASURED=${{ steps.notdue.outputs.MEASURED }}). الفشل مقصود: أخضر بلا قياس كدّاب."
           exit 1
 
