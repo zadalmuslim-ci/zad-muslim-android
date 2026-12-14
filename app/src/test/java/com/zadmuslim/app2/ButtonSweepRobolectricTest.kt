@@ -162,19 +162,28 @@ class ButtonSweepRobolectricTest {
      */
     private fun firstRoot(tag: String): androidx.compose.ui.test.SemanticsNodeInteraction {
         val roots = rule.onAllNodes(isRoot()).fetchSemanticsNodes()
+        // 2026-12-14: الجذر اللي بيتقاس هو اللي فيه أكبر شجرة — `[0]` مش مضمون إنه نافذة الشاشة،
+        // ولو الجذر التاني طلع الأول (نافذة قديمة/حوار) هنقيس شاشة فاضية ونسمّيها «بلا نص».
+        var pick = 0
+        if (roots.size > 1) {
+            val sizes = roots.map { r -> ArrayList<SemanticsNode>().also { walk(r, it) }.size }
+            pick = sizes.indices.maxByOrNull { sizes[it] } ?: 0
+        }
         if (roots.size != 1) {
             // 2026-12-14 (main): لازم نعرف **إيه** الجذر التاني، مش بس إنه موجود. في رن الـ٣٣٠ صف
             // `onRoot()` كان شغال والنصوص اتقرت لـ٨٥ شاشة — فالجذر التاني جديد على الشجرة دي،
             // ويحتمل يكون نافذة/حوار بيروح للمستخدم. بنطبع: الحدود · أول نص · عدد الأبناء.
-            println("ROOTS=" + roots.size + " at=" + tag + " · " + roots.joinToString(" | ") { r ->
-                val firstText = r.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text }
-                    ?: r.children.firstNotNullOfOrNull { it.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { t -> t.text } }
-                    ?: ""
-                "bounds=" + r.boundsInRoot + " children=" + r.children.size +
+            println("ROOTS=" + roots.size + " at=" + tag + " picked=" + pick + " · " + roots.joinToString(" | ") { r ->
+                val sub = ArrayList<SemanticsNode>().also { walk(r, it) }
+                val firstText = sub.mapNotNull { n -> n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { t -> t.text } }
+                    .firstOrNull { it.isNotBlank() } ?: ""
+                // `boundsInRoot` للجذر دايمًا نسبي لنفسه (٠٫٠) فالحدود مش بتفرّق بين النوافذ؛
+                // `boundsInWindow` هي اللي بتقول النافذة التانية صغيرة (حوار) ولا الشاشة كلها.
+                "boundsInWindow=" + r.boundsInWindow + " nodes=" + sub.size +
                     " text=" + firstText.take(40).replace('\n', ' ')
             })
         }
-        return rule.onAllNodes(isRoot())[0]
+        return rule.onAllNodes(isRoot())[pick]
     }
 
     /** نص العقدة أو نص أبنائها — اللي قارئ الشاشة بيقراه فعلًا. */
@@ -360,6 +369,17 @@ class ButtonSweepRobolectricTest {
                 // key بالجيل: كل ضغطة بتاخد تكوين جديد، فحالة remember ما بتتسرّبش من ضغطة للتانية
                 key(current.value.id, gen.intValue) { Box { current.value.content() } }
             }
+        }
+
+        // 2026-12-14 (قرار main): الحاسم هو **إمتى** ظهر الجذر التاني: قبل أي شاشة = الهارنس/الـrule،
+        // وأثناء شاشة معيّنة = نافذة التطبيق. السطر ده بيتطبع مرة واحدة قبل اللوب.
+        rule.waitForIdle()
+        run {
+            val rs = rule.onAllNodes(isRoot()).fetchSemanticsNodes()
+            println("ROOTS_AT_START=" + rs.size + " · " + rs.joinToString(" | ") { r ->
+                val sub = ArrayList<SemanticsNode>().also { walk(r, it) }
+                "boundsInWindow=" + r.boundsInWindow + " nodes=" + sub.size
+            })
         }
 
         // سقف لكل شاشة: الشاشة الواحدة ممكن يكون فيها عشرات المواقع، والـshard في الـCI مسقوف بـ١٨
