@@ -15,7 +15,7 @@
   file · target · injected_defects · caught · verdict · per_defect
 والحكم من ٣ حالات بس: مسك كل الأعطال · مسك بعضهم · مسك صفر.
 """
-import argparse, csv, os, re, shutil, subprocess, sys, tempfile
+import argparse, csv, os, re, shutil, subprocess, sys, tempfile, time
 
 ROOTS = ['app/src/main/java', 'app/src/main/kotlin', 'core/src/main/kotlin', 'zpk/src/main']
 TESTS = 'app/src/test'
@@ -92,13 +92,49 @@ def gradle_test(cls, workdir):
     return r.returncode == 0, (r.stdout or '')[-500:]
 
 
+def progress(i, total, name, k, t0):
+    """سطر تقدّم لكل حالة — بـflush.
+
+    2026-12-14 (مقاس · رن 49237811149): الخطوة طبعَت سطر واحد («شريحة 0/8: 58 ملف من 457»)
+    وبعدها ٢٠.٦ دقيقة صمت، والـJVMs شغالة. الشغل الحقيقي والتيبّس شكلهم واحد من برّه.
+    """
+    print('[%d/%d] file=%s mut=%d elapsed=%ds' % (i, total, name, k, int(time.time() - t0)),
+          flush=True)
+
+
+def selftest_progress():
+    """كاناري: السطر لازم يظهر **قبل** ما الحالات تخلص، مش في الآخر."""
+    import contextlib
+    import io
+    buf = io.StringIO()
+    t0 = time.time()
+    with contextlib.redirect_stdout(buf):
+        for i in range(1, 6):
+            progress(i, 5, 'F%dTest' % i, 1, t0)
+            if i == 1 and buf.getvalue().count('\n') < 1:
+                print('SELFTEST_PROGRESS FAIL — السطر الأول ما ظهرش بعد أول حالة', flush=True)
+                return 1
+            time.sleep(0.05)
+    lines = [l for l in buf.getvalue().split('\n') if l.strip()]
+    if len(lines) != 5 or not lines[0].startswith('[1/5]'):
+        print('SELFTEST_PROGRESS FAIL — %d سطر، أول سطر %r' % (len(lines), lines[:1]), flush=True)
+        return 1
+    print('SELFTEST_PROGRESS 5/5 — أول سطر ظهر بعد الحالة الأولى', flush=True)
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--shard', type=int, default=0)
     ap.add_argument('--shards', type=int, default=8)
     ap.add_argument('--mutations', type=int, default=3)
-    ap.add_argument('--out', required=True)
+    ap.add_argument('--out', default='')
+    ap.add_argument('--selftest-progress', action='store_true')
     a = ap.parse_args()
+    if a.selftest_progress:
+        return selftest_progress()
+    if not a.out:
+        ap.error('--out مطلوب')
 
     prod_by_name = {}
     for r in ROOTS:
@@ -108,7 +144,11 @@ def main():
 
     tests = sorted(p for p in kt_files(TESTS) if p.endswith('Test.kt'))
     mine = [p for i, p in enumerate(tests) if i % a.shards == a.shard]
-    print(f'شريحة {a.shard}/{a.shards}: {len(mine)} ملف من {len(tests)}', flush=True)
+    print(f'شريحة {a.shard}/{a.shards}: {len(mine)} ملف من {len(tests)} · '
+          f'أقصى حالات {len(mine) * a.mutations}', flush=True)
+    t0 = time.time()
+    total = max(1, len(mine) * a.mutations)
+    seen = 0
 
     with open(a.out, 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f, delimiter='\t')
@@ -125,6 +165,8 @@ def main():
             muts = pick_mutations(src, open(tp, encoding='utf-8').read(), a.mutations)
             defects, results = [], []
             for (s, e, old, new) in muts:
+                seen += 1
+                progress(seen, total, cls, seen, t0)
                 defects.append(f'{old} -> {new}')
                 tmp = tempfile.mkdtemp()
                 tree = os.path.join(tmp, 't')
@@ -140,7 +182,8 @@ def main():
                        ('مسك بعضهم' if c else 'مسك صفر'))
             w.writerow([fq, tgt, ' | '.join(defects), f'{c}/{n}', verdict, ' | '.join(results)])
             f.flush()
-    print('خلص', a.out)
+    print('خلص %s · حالات مقيسة %d في %ds' % (a.out, seen, int(time.time() - t0)), flush=True)
+    return 0
 
 
 if __name__ == '__main__':
