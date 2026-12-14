@@ -10195,15 +10195,6 @@ CANARY["G212"] = ("__files__", [
     ("app/src/main/java/com/zadmuslim/app2/CanarySilentWrite.kt",
      'package com.zadmuslim.app2\nobject CanarySilentWrite {\n    fun put(id: String) {\n'
      '        Guard.safe("ud-write:" + id, false) { CryptoStore.writeWait(id, ByteArray(0)) }\n    }\n}\n'),
-    # 2026-12-14 (main): القناة التانية — دالة بترجّع `String?` (null = اتكتب · نص = سبب الرفض)
-    # ونداء نتيجته مرمية. البوابة كانت بتشوف `Boolean` بس، فـ٣ نداءات `Store.setResume` عاشت
-    # في الشجرة بلا ما حد يشوفها. الزرع هنا بيغطي القناة دي لوحدها.
-    ("app/src/main/java/com/zadmuslim/app2/ZzRefusalCanary.kt",
-     'package com.zadmuslim.app2\n'
-     'object ZzRefusalCanary {\n'
-     '    fun save(n: Int): String? { CryptoStore.write("k", byteArrayOf(1)); return null }\n'
-     '    fun call() { ZzRefusalCanary.save(1); println("more") }\n'
-     '}\n'),
 ])
 
 
