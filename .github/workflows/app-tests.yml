@@ -195,9 +195,46 @@ jobs:
             zpk/build/classes/
           if-no-files-found: warn
 
+  # 2026-12-14 (عيب مقاس على رن 49194609820): ٢٠ شِردة بتنزّل نفس جَرّين Robolectric في نفس اللحظة
+  # من repo1.maven.org — شِردة ١٢ وقعت بـcurl exit 22 (HTTP 4xx) بعد ٨ محاولات، **وما شغّلتش ولا تست**،
+  # والتقرير طلع «مفيش XML» بدل ما يقول «الشِردة دي ما قاستش حاجة».
+  # الحل: التنزيل مرة واحدة هنا، والباقي بيستعيد من الأرتيفاكت — والشِردة اللي ما تلاقيش جرة تفشل بالاسم.
+  seed-jars:
+    name: "تنزيل جرار Robolectric مرة واحدة"
+    needs: compile
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Fetch the two android-all-instrumented artifacts (with backoff on 429/403)
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          for V in 13-robolectric-9030017-i6 14-robolectric-10818077-i6; do
+            for EXT in jar pom; do
+              F="out/android-all-instrumented-$V.$EXT"
+              for attempt in 1 2 3 4 5 6 7 8; do
+                code=$(curl -sS -L --max-time 600 -o "$F.tmp" -w '%{http_code}' \
+                  "https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/$V/android-all-instrumented-$V.$EXT" || echo 000)
+                if [ "$code" = "200" ]; then mv "$F.tmp" "$F"; echo "OK $V.$EXT $(stat -c%s "$F")"; break; fi
+                # 429/403 = حدّ معدل، مش غياب ملف: نستنى بمضاعفة ونعيد. أي كود تاني = فشل بالاسم.
+                case "$code" in
+                  429|403|503|000) sleep $((attempt * 10));;
+                  *) echo "::error::HTTP $code على $V.$EXT — مش مشكلة معدل، الملف نفسه"; exit 1;;
+                esac
+                if [ "$attempt" = "8" ]; then echo "::error::SEED_JARS_FAILED $V.$EXT آخر كود $code بعد ٨ محاولات"; exit 1; fi
+              done
+            done
+          done
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: robolectric-jars
+          path: out/*
+          if-no-files-found: error
+
   shard:
     name: shard ${{ matrix.shard }}/20
-    needs: compile
+    needs: [compile, seed-jars]
     runs-on: ubuntu-latest
     # 2026-12-13 (طلب main، جذري): ٤ شِردات × ~٢٩ دقيقة = رن ساعة، بعدها ١٢ شِردة × ~١٠ دقايق.
     # 2026-12-13 (قرار main، القاعدة الجديدة): الحساب عنده **٢٠ رَنَر متزامن** (٤ أنوية × ١٦ جيجا = ٨٠ نواة)،
@@ -334,21 +371,27 @@ jobs:
           path: ~/.m2/repository/org/robolectric/android-all-instrumented
           key: robolectric-android-all-i6-v1
 
-      - name: Seed the Robolectric android-all jars (no maven call during the tests)
+      - uses: actions/download-artifact@v4
+        with:
+          name: robolectric-jars
+          path: /tmp/robolectric-jars
+      - name: Seed the Robolectric android-all jars from the seeded artifact (no network here)
         run: |
           set -euo pipefail
           BASE="$HOME/.m2/repository/org/robolectric/android-all-instrumented"
+          n=0
           for V in 13-robolectric-9030017-i6 14-robolectric-10818077-i6; do
             D="$BASE/$V"; mkdir -p "$D"
             for EXT in jar pom; do
-              F="$D/android-all-instrumented-$V.$EXT"
-              if [ -s "$F" ]; then echo "have $V.$EXT"; continue; fi
-              curl -fsSL --retry 8 --retry-delay 5 --retry-all-errors --max-time 900 \
-                -o "$F.tmp" "https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/$V/android-all-instrumented-$V.$EXT"
-              mv "$F.tmp" "$F"
-              echo "fetched $V.$EXT $(stat -c%s "$F") bytes"
+              SRC="/tmp/robolectric-jars/android-all-instrumented-$V.$EXT"
+              if [ ! -s "$SRC" ]; then
+                echo "::error::SHARD_SEED_MISSING android-all-instrumented-$V.$EXT — الأرتيفاكت مش فيه الملف"
+                exit 1
+              fi
+              cp -f "$SRC" "$D/android-all-instrumented-$V.$EXT"; n=$((n+1))
             done
           done
+          echo "seeded=$n files from the artifact"
 
       - name: Run this shard
         id: run
@@ -486,6 +529,15 @@ jobs:
         if: always()
         run: |
           set -uo pipefail
+          # 2026-12-14 (عيب مقاس على شِردة ١٢ في رن 49194609820): الشِردة وقعت في تنزيل الجرار،
+          # وما شغّلتش ولا تست، وكل اللي طلع «مفيش XML» كتحذير — يعني شِردة صفر قياس بتعدّي.
+          # القاعدة دلوقتي: صفر ملف XML = فشل بالاسم SHARD_RAN_ZERO_TESTS.
+          n=$(find . -path '*/build/test-results/*' -name '*.xml' | wc -l)
+          if [ "$n" -eq 0 ]; then
+            echo "::error::SHARD_RAN_ZERO_TESTS — الشِردة ${{ matrix.shard }} ما انتجتش ولا ملف XML: صفر تستات اتنفّذت. القياس مش صفر، القياس ما حصلش."
+            exit 1
+          fi
+          echo "SHARD_XML_FILES=$n"
           python3 tools/test_execution_parity.py --tree . --results . --module app \
             --classes-file shard_classes.txt --allow tools/TEST_EXECUTION_ALLOW.tsv --list-missing
 
