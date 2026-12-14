@@ -212,8 +212,17 @@ def _canary_g614():
 
 
 def _canary_g615(catalog):
-    hits = g615_existing_row(catalog, 'رياض الصالحين')
-    return (len(hits) >= 1), 'رياض الصالحين ⇒ صفوف موجودة: %s' % hits
+    # الكاناري بيزرع الـfixture بتاعه: كتالوج الشحنة ممكن ما يكونش فيه الكتاب،
+    # والقراءة منه بتخلي البوابة تفشل للأبد من غير ما تثبت حاجة.
+    fixture = [
+        {'key': 'k1', 'name': 'رياض الصالحين'},
+        {'key': 'k2', 'name': 'رياض الصالحين من كلام سيد المرسلين'},
+        {'key': 'k3', 'name': 'صحيح البخاري'},
+    ]
+    dup = g615_existing_row(fixture, 'رياض الصالحين')
+    miss = g615_existing_row(fixture, 'زاد المستقنع')
+    ok = (len(dup) >= 1) and (miss == [])
+    return ok, 'مكرر⇒%s · غايب⇒%s · كتالوج الشحنة=%d صف' % (dup, miss, len(catalog))
 
 
 def _canary_g616():
