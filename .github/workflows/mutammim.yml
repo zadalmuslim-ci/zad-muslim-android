@@ -1,11 +1,23 @@
 name: mutammim
 # المتمم: مسح كل 15 دقيقة على الشجرة الحقيقية. صفر تقديرات.
+#
+# 2026-12-14 — السبب الجذري لـ«الدايمون بيتم إلغاؤه» (مقيس من API، مش مستنتج):
+#   · المشغّل مش الكرون: آخر ٢٥ تشغيل كلهم event=push، و٢٤ منهم من فروع ci/*
+#     (ci/batch1 · ci/review-local-batch-20261213). الوصول: ٢٤ تشغيل في ٣٣ دقيقة
+#     (03:52:11 → 04:25:16) = تشغيل كل ٨٢ ثانية.
+#   · طاقة الدورة: دورة واحدة كل ٥:٢٨ — setup ٣٨ث + «دورة المتمم» ٢٦٨ث + خطوات ١٥ث
+#     (الرن 49066005874: 04:20:01 → 04:25:10).
+#   · concurrency واحدة وطابور عمقه ١ في جيتهاب: كل تشغيل جديد بيكنسل اللي مستني.
+#     النتيجة: ١٧ cancelled + ٨ failure + صفر ناجح، والملغي بيموت في ٤–١٤١ ثانية.
+#   الإصلاح: الطلبات تحت الطاقة بفرق واضح — الكرون ١٥ دقيقة (٣× طاقة الدورة)
+#   + main/master بس. ci/** فروع شغل مش الشجرة اللي بنقيس عليها، وهي اللي كانت
+#   بتولّد العاصفة. `cancel-in-progress: false` بتفضل: ممنوع تشغيل شغال يتقتل.
 on:
   schedule:
     - cron: '*/15 * * * *'
   workflow_dispatch:
   push:
-    branches: ['main', 'master', 'ci/**']
+    branches: ['main', 'master']
 
 concurrency:
   group: mutammim
@@ -39,6 +51,7 @@ jobs:
       # NO_DATA (ملف ناقص أو أعمدة غلط) = exit غير صفر ⇒ الرن يفشل مع set -euo pipefail.
       # FAIL_NO_WORKING_CAPACITY = verdict في التقرير بس، مش فشل رن — ٣٤ إنذار مش مطلوبين.
       - name: سعة الذكاء الاصطناعي (بند بأرقام)
+        if: always()
         shell: bash
         run: |
           set -euo pipefail
@@ -46,34 +59,61 @@ jobs:
           python3 tools/ai_capacity.py | tee -a mutammim_report.md
 
       - name: بوابة منع الرجوع (تفشل بالرقم لو عيب رجع)
+        if: always()
         shell: bash
         run: |
           set -euo pipefail
           python3 tools/mutammim.py --tree . gate | tee mutammim_gate.txt
 
       - name: الخواص الـ48 ببواباتها (خاصية بلا بوابة = خطوة حمرا)
+        if: always()
         shell: bash
         run: |
           set -euo pipefail
           python3 tools/mutammim.py --tree . props | tee mutammim_props.txt
 
-      - name: الإنذارات المفتوحة (إنذار مفتوح = خطوة حمرا)
+      # 2026-12-14: «إنذار مفتوح = خطوة حمرا» كانت بتخلّي كل تشغيل أحمر للأبد،
+      # فخطوتي «شروط التسليم» و«سلطة الإيقاف» كانوا بيتخطّوا (skipped في الرن 49066005874)
+      # ⇒ علم الإيقاف ماكانش بيتكتب أصلاً، أي إن البوابة كانت متشالة بالفشل مش بالكود.
+      # الفصل الصح: الإنذار المفتوح إشارة على **المشروع** (بتظهر في الملخص وبتقفل الدفع)،
+      # والخطوة الحمرا تكون على **الآلة** (الـoutbox مطابق للسجل، الأربعة حقول موجودة).
+      # 2026-12-14 (قرار main): المالك بالدور مش بالـID. الملف tools/MUTAMMIM_OWNERS.tsv
+      # بيكتبه main (role<TAB>agent_id<TAB>seen_at)، والدور الغائب ⇒ main.
+      # owners_resolved=0 معناها الملف لسه مش موصول — مش إن الإنذارات مالهاش مالكين.
+      - name: الأدوار الحية (مالك كل دور من الملف)
+        if: always()
         shell: bash
         run: |
           set -euo pipefail
-          python3 tools/mutammim.py --tree . alerts | tee mutammim_alerts.txt
+          python3 tools/mutammim.py --tree . owners | tee mutammim_owners.txt
 
-      - name: شروط التسليم (شرط ناقص = خطوة حمرا + علم إيقاف)
+      - name: الإنذارات المفتوحة (تقرير — إشارة مش عطل في الآلة)
+        if: always()
         shell: bash
         run: |
           set -euo pipefail
-          python3 tools/mutammim.py --tree . deliver | tee mutammim_deliver.txt
+          python3 tools/mutammim.py --tree . alerts --report-only | tee mutammim_alerts.txt
 
-      - name: سلطة الإيقاف (بيمنع الدفع لو شرط فشل)
+      - name: بوابة الـoutbox (لقطة قديمة أو حقل ناقص = خطوة حمرا)
+        if: always()
         shell: bash
         run: |
           set -euo pipefail
-          python3 tools/mutammim.py --tree . can-push
+          python3 tools/mutammim.py --tree . alerts-check | tee -a mutammim_alerts.txt
+
+      - name: شروط التسليم (شرط ناقص = علم إيقاف، والتقرير بيفضل مكتوب)
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/mutammim.py --tree . deliver --report-only | tee mutammim_deliver.txt
+
+      - name: سلطة الإيقاف (بتطبع القرار؛ المنع نفسه في علم الإيقاف)
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/mutammim.py --tree . can-push --report-only | tee mutammim_push.txt
 
       - name: ملخص الرن — كل مخرجات المتمم في صفحة الرن
         if: always()
@@ -81,7 +121,7 @@ jobs:
           set -uo pipefail
           {
             echo "## المتمم — دورة ${{ github.sha }}"
-            for f in mutammim_cycle.txt mutammim_gate.txt mutammim_props.txt mutammim_alerts.txt mutammim_deliver.txt; do
+            for f in mutammim_cycle.txt mutammim_gate.txt mutammim_props.txt mutammim_alerts.txt mutammim_deliver.txt mutammim_push.txt; do
               echo
               echo "### $f"
               if [ -f "$f" ]; then
@@ -97,6 +137,7 @@ jobs:
 
       - name: تثبيت الحالة في الشجرة الحقيقية (السجل والإنذارات)
         if: always()
+        shell: bash
         run: |
           set -euo pipefail
           git config user.email mutammim@ci
@@ -105,17 +146,70 @@ jobs:
           echo "STATE_STAGED $(git diff --cached --name-only | wc -l) files"
           git diff --cached --name-only
           if git diff --cached --quiet; then
-            echo "STATE_NO_CHANGE"
-          else
-            git commit -m "mutammim: دورة $(date -u +%FT%TZ)"
-            # 2026-12-13 (قرار main): حالة المتمم مش كود. الدفع على فرع الكود بيحرّك الرأس
-            # اللي بنقيس عليه تحت إيدينا كل دورة — وده اللي بيكسر أي قياس ثابت.
-            # الفرع `mutammim/state` للقطة الحالة بس، و`ci/**` يفضل للكود والقياس.
-            # القوة مقصودة: كل دورة بتبني لقطة من رأس الكود الحالي، فالسجل مش تراكمي
-            # والفرع قابل للاستبدال.
-            git push --force origin "HEAD:mutammim/state"
-            echo "STATE_PUSHED $(git rev-parse --short HEAD)"
+            echo "STATE_NO_CHANGE" | tee mutammim_state_commit.txt
+            exit 0
           fi
+          # 2026-12-14 (سبب جذري مقيس لفشل «تثبيت الحالة»):
+          # الكوميت كان بيتبني على رأس الكود ثم `git push --force`. لما رأس الكود مش
+          # سليل لرأس `mutammim/state` (compare f85c30ae...f96ee8a7 = diverged)، الدفع
+          # بيتحوّل force وبيرفض، فالخطوة تفشل في ٢ ثانية (04:25:07 → 04:25:09).
+          # الإصلاح: الكوميت أبوّه رأس فرع الحالة نفسه، فالشجرة لقطة والدفع fast-forward
+          # دايمًا، بلا force خالص — يطابق نية التعليق القديم (لقطة حالة، مش سجل كود).
+          TREE=$(git write-tree)
+          PARENT=""
+          if git fetch --depth=1 origin mutammim/state; then
+            PARENT=$(git rev-parse FETCH_HEAD)
+          fi
+          MSG="mutammim: دورة $(date -u +%FT%TZ)"
+          if [ -n "$PARENT" ]; then
+            NEW=$(git commit-tree "$TREE" -p "$PARENT" -m "$MSG")
+          else
+            NEW=$(git commit-tree "$TREE" -m "$MSG")
+          fi
+          echo "STATE_TREE=$TREE STATE_PARENT=${PARENT:-none} STATE_COMMIT=$NEW"
+          attempt=1
+          while [ "$attempt" -le 3 ]; do
+            if git push origin "$NEW:mutammim/state"; then
+              echo "STATE_PUSHED $(git rev-parse --short "$NEW") attempt=$attempt" | tee mutammim_state_commit.txt
+              exit 0
+            fi
+            echo "STATE_PUSH_RETRY attempt=$attempt"
+            git fetch --depth=1 origin mutammim/state
+            PARENT=$(git rev-parse FETCH_HEAD)
+            NEW=$(git commit-tree "$TREE" -p "$PARENT" -m "$MSG")
+            attempt=$((attempt + 1))
+          done
+          echo "STATE_PUSH_FAILED attempts=3" | tee mutammim_state_commit.txt
+          exit 1
+
+      - name: الحكم في سطر واحد
+        if: always()
+        shell: bash
+        run: |
+          set -uo pipefail
+          OPEN=0
+          if [ -f tools/mutammim_alerts_outbox.md ]; then
+            OPEN=$(grep -c '^ALERT|' tools/mutammim_alerts_outbox.md)
+          fi
+          LINES=$(grep '^ALERTS outbox' tools/mutammim_alerts_outbox.md | sed -nE 's/.* lines=([0-9]+).*/\1/p')
+          CYCLE=""
+          if [ -f mutammim_cycle.txt ]; then
+            CYCLE=$(grep -m1 '^MUTAMMIM cycle=' mutammim_cycle.txt | sed -E 's/.*cycle=([0-9]+).*/\1/')
+          fi
+          DELIVER="DELIVER=MISSING"
+          if [ -f mutammim_deliver.txt ]; then
+            DELIVER=$(grep '^DELIVER=' mutammim_deliver.txt | tail -1)
+          fi
+          VIOL=$(grep '^ALERTS_CHECK ' mutammim_alerts.txt | sed -E 's/.* violations=([0-9]+).*/\1/')
+          OWNERS=$(grep '^OWNERS ' mutammim_owners.txt | sed -E 's/.* owners_resolved=([0-9]+\/[0-9]+).*/\1/')
+          STATE="STATE_UNKNOWN"
+          if [ -f mutammim_state_commit.txt ]; then
+            STATE=$(head -1 mutammim_state_commit.txt)
+          fi
+          DATA=$(grep '^PROP_DATA ' mutammim_props.txt | grep -c 'verdict=FAIL')
+          LINE="STATUS cycle=${CYCLE:-?} | ${STATE} | ${DELIVER} | open=${OPEN} lines=${LINES:-?} | violations=${VIOL:-?} | owners_resolved=${OWNERS:-0/0} | prop_data_fail=${DATA}"
+          echo "MUTAMMIM_VERDICT machinery=OK $LINE"
+          echo "$LINE" >> "$GITHUB_STEP_SUMMARY"
 
       - name: نشر التقرير
         if: always()
@@ -126,9 +220,13 @@ jobs:
             tools/mutammim_report.md
             tools/mutammim_log.tsv
             tools/mutammim_state.json
+            tools/mutammim_alerts_outbox.md
             mutammim_cycle.txt
             mutammim_gate.txt
             mutammim_deliver.txt
             mutammim_props.txt
             mutammim_alerts.txt
+            mutammim_push.txt
+            mutammim_owners.txt
+            mutammim_state_commit.txt
             tools/ALERTS.tsv

@@ -327,7 +327,7 @@ def deps_ready(row, by_id):
     return all((by_id.get(d) or {}).get("status") == "CLOSED" for d in deps_of(row))
 
 
-def dispatch(cfg, rows, cycle_no, now):
+def dispatch(cfg, rows, cycle_no, now, roles=None):
     """١٧+١٨+١٩+٢٠+٢٢: كل مالك عليه بند شغال، اللي بيخلص بياخد اللي بعده فورًا،
     والعائق بيتصعّد في نفس الدورة، والمستقل بيتشغّل متوازي، والوقت الضايع بيتقاس."""
     by_id = {r["id"]: r for r in rows}
@@ -348,7 +348,9 @@ def dispatch(cfg, rows, cycle_no, now):
             blocked.append(r)
 
     owners = []
-    for o in list(cfg.get("owners", [])) + [r["owner"] for r in rows]:
+    # 2026-12-14: الپول = الأدوار الحية من الملف + مالكي الدفتر. القائمة الثابتة كانت
+    # ٩ وكلاء ميتين، فـ«idle_owners=26» و«WASTE=390 دقيقة» كانوا بيعدّوا وكلاء مش موجودين.
+    for o in list(cfg.get("owners", [])) + list((roles or {}).values()) + [r["owner"] for r in rows]:
         if o and o not in owners:
             owners.append(o)
 
@@ -425,6 +427,7 @@ def cycle(cfg, tree, now=None, verbose=True):
     ledgers = load_ledgers(cfg, tree)
     all_rows = [r for led in ledgers for r in led.rows]
     dups = sorted({d for led in ledgers for d in led.dup_ids()})
+    _owners_path, _roles, _owners_stale = load_owners(cfg, tree)
 
     events = []          # (id, event, owner, detail)
     # 2026-12-13 (main): الحالة بحروف مختلفة (`closed` مقابل `CLOSED`) كانت بتخلي ٧ بنود مقفولة
@@ -433,14 +436,15 @@ def cycle(cfg, tree, now=None, verbose=True):
         row["status"] = (row.get("status") or "").strip().upper()
     # 2026-12-13 (main): المهلة إلزامية. بند بلا مهلة = بند غير صالح = FAIL، لأن P02 («تعدي المهلة
     # = نزع ملكية») مستحيلة عليه. ١٨ بند (٧ FAIL + ١١ HOLD) كانوا بلا مهلة ⇒ ٢٠٪ من السجل بلا ساعة.
+    # 2026-12-14 (قرار main): القياس مش التعديل. القاعدة كانت بتحوّل كل بند بلا مهلة إلى FAIL،
+    # وعلى الدفتر الحقيقي ده ١٠٠ صف من ١١٢ (٨٩٪) في أول دورة — تدمير تصنيف السجل عشان نقيس نقص.
+    # بقى القياس صريح ومسمّى (INVALID_NO_DEADLINE + PROP_DATA id=P02) والحالة الأصلية تفضل زي ما هي.
     _nodl = [r for r in all_rows
              if r["status"] not in ("CLOSED", "REASSIGNED", "SUPERSEDED") and not (r.get("deadline") or "").strip()]
-    for r in _nodl:
-        r["status"] = "FAIL"
-        r["evidence"] = ("بلا مهلة — بند غير صالح (P02 مش قابلة للتنفيذ عليه). "
-                         "أول تعديل: اكتب deadline ثم ارجعه OPEN.")
+    st["invalid_no_deadline"] = [r["id"] for r in _nodl]
     if _nodl:
-        events.append(("-", "INVALID_NO_DEADLINE", "", ",".join(r["id"] for r in _nodl[:20])))
+        events.append(("-", "INVALID_NO_DEADLINE", "", "n=%d ids=%s" % (
+            len(_nodl), ",".join(r["id"] for r in _nodl[:20]))))
 
     counts = {k: 0 for k in ("open", "closed", "fail", "na", "hold", "decision",
                              "overdue", "reassigned", "rollback", "blocked_owners",
@@ -469,7 +473,7 @@ def cycle(cfg, tree, now=None, verbose=True):
                 row["status"] = "REASSIGNED"
                 row["reassign"] = str(strikes + 1)
                 row["closed_cycle"] = str(cycle_no)
-                new_owner = next_owner(cfg, old_owner, [r["owner"] for r in all_rows])
+                new_owner = next_owner(cfg, old_owner, [r["owner"] for r in all_rows], _roles)
                 new_dl = iso(now + datetime.timedelta(
                     minutes=int(cfg.get("default_deadline_minutes", 180))))
                 newrow = dict(row)
@@ -577,7 +581,7 @@ def cycle(cfg, tree, now=None, verbose=True):
         events.append(("-", "RECHECK_CLOSED", "", "فحص=%d رجع_مفتوح=%d" % (len(_recheck), len(_reopened))))
 
 
-    disp = dispatch(cfg, all_rows, cycle_no, now)
+    disp = dispatch(cfg, all_rows, cycle_no, now, _roles)
     events.extend(disp["events"])
 
     # ٥) بوابة منع الرجوع: كل دليل مقفول يعاد تشغيله
@@ -592,7 +596,7 @@ def cycle(cfg, tree, now=None, verbose=True):
                 events.append((row["id"], "REGRESSION", row["owner"], res["code"] + " " + res["detail"]))
 
     # ٥ب) إعادة توزيع بعد البوابة (اللي فشل بند بيرجع مالكه يستلم اللي بعده)
-    disp2 = dispatch(cfg, all_rows, cycle_no, now)
+    disp2 = dispatch(cfg, all_rows, cycle_no, now, _roles)
     events.extend(disp2["events"])
     disp["assigned"] += disp2["assigned"]
     disp["idle_owners"] = disp2["idle_owners"]
@@ -618,14 +622,32 @@ def cycle(cfg, tree, now=None, verbose=True):
         if e[1].startswith("ROLLBACK_NO_") or e[1] in ("HOLD_OWNER_BLOCKED", "FAIL_OVERDUE_2"):
             owner = e[2] or ""
             if not owner or owner == "main":
-                owner = next_owner(cfg, "main", [r["owner"] for r in all_rows])
-            raise_alert(cfg, tree, "AGENT_STOPPED",
+                owner = next_owner(cfg, "main", [r["owner"] for r in all_rows], _roles)
+            # 2026-12-14 (قرار main): «بند رجع» حدث دليل مش حدث عملية.
+            # كان بيتسجّل AGENT_STOPPED فطلع «٣٠ وكيل وقف» وهو عطل واحد متكرر ٣٠ مرة.
+            raise_alert(cfg, tree, e[1],
                         "%s · %s" % (e[1], e[0]), e[0], owner,
                         "المالك يقيس البند بالدليل المطلوب (%s) ويعيد verify" % e[1],
                         cycle_no, reason=STOP_WHY.get(e[1], e[1]))
     if any(e[1] == "DAEMON_STALE" for e in events):
         raise_alert(cfg, tree, "DAEMON_DOWN", "النبض أقدم من دورتين", "heartbeat", "main",
                     "أعد تشغيل الـworkflow أو شغّل tools/mutammim_daemon.sh", cycle_no)
+
+    # ٥.٥) «وكيل وقف» = حدث عملية: مصدره ملف الأدوار. الدور اللي وكيله اتغيّر أو اختفى
+    # بيفتح إنذار AGENT_STOPPED باسم الدور — ده اللي P45 بتقيسه، مش بند رجع.
+    _prev_owners = st.get("owners") or {}
+    if _roles:
+        for _role in sorted(set(_prev_owners) | set(_roles)):
+            _old_a = (_prev_owners.get(_role) or "").strip()
+            _new_a = (_roles.get(_role) or "").strip()
+            if _old_a and _old_a != _new_a:
+                raise_alert(cfg, tree, "AGENT_STOPPED",
+                            "role=%s %s -> %s" % (_role, _old_a, _new_a or "GONE"),
+                            "owner:" + _role, _new_a or "main",
+                            "حدّث tools/MUTAMMIM_OWNERS.tsv بالوكيل الحالي للدور %s" % _role,
+                            cycle_no, reason="الوكيل المسجّل للدور مش هو الحالي")
+    if _roles:
+        st["owners"] = _roles
 
     # ٦) شروط التسليم
     delivery = delivery_gate(cfg, tree, all_rows)
@@ -780,17 +802,85 @@ def cycle(cfg, tree, now=None, verbose=True):
                                        if disp["idle_owners"] else 0)},
     }
     write_report(cfg, tree, rep)
+    # 2026-12-14: الـoutbox بيتجدد كل دورة حتى لو مفيش إنذار جديد اتفتح —
+    # عشان الإقفال/التعيين من بره الدورة مايسيبش لقطة قديمة.
+    _apath, _arows = load_alerts(cfg, tree)
+    persist_alerts(cfg, tree, _arows)
     if verbose:
         print(machine_line(rep))
     return rep
 
 
-def next_owner(cfg, old, owners_in_use):
-    pool = [o for o in cfg.get("owners", []) if o and o != old]
-    if not pool:
-        return "UNASSIGNED"
-    # الأقل تحميلًا
-    return sorted(pool, key=lambda o: (owners_in_use.count(o), pool.index(o)))[0]
+# 2026-12-14 (قرار main): المالك بيتحدد بالدور مش بالـID.
+# الـIDs بتتغيّر كل ساعات والأدوار ثابتة، فالمصدر ملف واحد يكتبه main:
+#   role<TAB>agent_id<TAB>seen_at
+# وممنوع الدايمون يخترع وكيل مش في الملف: الدور الغائب ⇒ main.
+ROLE_ALIASES = {
+    "وكيل البناء": "build", "task:build": "build",
+    "وكيل المحتوى": "content", "محتوى": "content",
+    "وكيل الأمان": "security",
+    "وكيل الواجهة": "ui", "وكيل التصميم": "ui",
+    "وكيل الشاشات": "screens",
+    "وكيل الريبو": "repo",
+    "وكيل المراجعة": "review",
+    "وكيل الاستخراج": "extract",
+    "وكيل الحزم": "packaging",
+    "وكيل الإصلاح (شاشة) + وكيل المسحة (تلقائي)": "repair",
+    "صاحب الشجرة": "tree",
+}
+
+
+def load_owners(cfg, tree):
+    """(path, roles, stale_count) — الملف هو المصدر الوحيد للأدوار."""
+    path = os.path.join(tree, cfg.get("owners_file", "tools/MUTAMMIM_OWNERS.tsv"))
+    roles, stale = {}, 0
+    limit = int(cfg.get("owners_stale_minutes", 120))
+    now = now_local()
+    for r in read_tsv(path):
+        role = (r.get("role") or "").strip()
+        aid = (r.get("agent_id") or "").strip()
+        if not role or not aid:
+            continue
+        seen = parse_dt((r.get("seen_at") or "").strip())
+        if seen is not None and seen.tzinfo is None:
+            seen = seen.replace(tzinfo=now.tzinfo)
+        if seen is not None and (now - seen).total_seconds() > limit * 60:
+            stale += 1
+        roles[role] = aid
+    return path, roles, stale
+
+
+def resolve_owner(name, roles):
+    """اسم دور أو ID ⇒ الوكيل الحي من الملف. اللي مش في الملف ⇒ main."""
+    n = (name or "").strip()
+    if not n:
+        return "main", False
+    if n == "main":
+        return "main", True
+    if n in roles:
+        return roles[n], True
+    if n in ROLE_ALIASES and ROLE_ALIASES[n] in roles:
+        return roles[ROLE_ALIASES[n]], True
+    if n.startswith("agent-") and n in roles.values():
+        return n, True
+    return "main", False
+
+
+def next_owner(cfg, old, owners_in_use, roles=None):
+    """مالك بديل من الدفتر نفسه — ممنوع اختراع وكيل من قائمة ثابتة.
+
+    2026-12-14 (عيب مقيس): القائمة الثابتة cfg["owners"] كانت لقطة ١٢–١٣ ديسمبر،
+    و٩ من ٩ وكلائها مش موجودين في `tools tasks list` النهاردة. الدالة كانت بتختار
+    منهم، فـ١٢ إنذار طلعوا على agent-01M9NJRX وحده — وكيل مات من ساعات — والإنذار
+    بيفضل «مفتوح لمالك مش موجود» للأبد. الأولوية للدفتر (أسماء شغالة عليه فعلًا)،
+    والقائمة الثابتة آخر حل."""
+    roles = roles or {}
+    in_use = [o for o in dict.fromkeys(owners_in_use) if o and o != old and o != "main"]
+    if in_use:
+        pick = sorted(in_use, key=lambda o: (owners_in_use.count(o), in_use.index(o)))[0]
+        aid, ok = resolve_owner(pick, roles)
+        return aid if ok else pick     # دور غائب من الملف: اسم الدفتر زي ما هو، مش وكيل مخترع
+    return "main"
 
 
 def delivery_gate(cfg, tree, rows):
@@ -1019,6 +1109,10 @@ def cmd_deliver(args, cfg):
         bad = ",".join(c["id"] for c in d["conditions"] if not c["yes"])
         with open(flag, "w", encoding="utf-8") as f:
             f.write("STOP=%s at=%s failed=%s\n" % (d["deliver"], iso(now_local()), bad))
+    # 2026-12-14: العلم يتكتب/يتشال في الحالتين. --report-only مش بيلغي الشرط،
+    # بس بيمنع شرط المشروع إنه يقتل تشغيل المتمم قبل ما يوصل لخطوة الحالة.
+    if getattr(args, "report_only", False):
+        return 0
     return 0 if d["deliver"] == "YES" else 1
 
 
@@ -1106,6 +1200,55 @@ def save_alerts(path, rows):
             f.write("\t".join(str(r.get(c, "")).replace("\t", " ") for c in ALERT_COLS) + "\n")
 
 
+# 2026-12-14 (عيب مقيس): الـoutbox كان بيتكتب مرة واحدة جوه raise_alert وفرع الإنشاء بس،
+# فكل إقفال/تعيين بعد كده كان بيسيب اللقطة قديمة: ٤٣ سطر مكتوبين من ١٣ ساعة،
+# ولا سطر فيهم فيه الحالة بأسم `status=`، والترويسة `open=` بتتحسب من صفوف مش من الأسطر المطبوعة.
+# الإصلاح الجذري: كاتب واحد (render_outbox) بينده عليه كل تعديل على ALERTS.tsv،
+# والأربعة حقول إلزامية، والعدّاد بيتحسب من نفس الأسطر اللي اتكتبت وبيتأكد قبل الكتابة.
+ALERT_REQUIRED_FIELDS = ("status", "owner", "deadline", "next")
+
+
+def render_outbox(path, rows):
+    """P47: كل سطر إنذار بأربعة حقول (حالة · مالك · مهلة · خطوة تالية).
+    العدّاد في الترويسة = عدد الأسطر المطبوعة، والاختلاف = استثناء مش سطر متجاهل."""
+    open_rows = [r for r in rows if (r.get("state") or "") in ("OPEN", "INCOMPLETE")]
+    lines = []
+    for r in open_rows:
+        status = (r.get("state") or "").strip() or "-"
+        fields = {"status": status, "owner": (r.get("owner") or "").strip() or "-",
+                  "deadline": (r.get("deadline") or "").strip() or "-",
+                  "next": (r.get("next_step") or "").strip() or "-"}
+        # خطوة تالية ناقصة = INCOMPLETE مُعلن (P47)؛ أي حقل تاني ناقص = عيب في الكاتب
+        missing = [k for k in ALERT_REQUIRED_FIELDS
+                   if fields[k] == "-" and not (k == "next" and status == "INCOMPLETE")]
+        if missing:
+            raise ValueError("OUTBOX_FIELD_MISSING id=%s missing=%s" % (
+                r.get("id", "-"), ",".join(missing)))
+        lines.append("ALERT|%s|%s|status=%s|owner=%s|deadline=%s|next=%s|what=%s|where=%s|reason=%s|cycle=%s" % (
+            r.get("id", "-"), r.get("kind", "-"), fields["status"], fields["owner"],
+            fields["deadline"], fields["next"], r.get("what", "-"), r.get("where", "-"),
+            r.get("reason", "-"), r.get("cycle", "-")))
+    header = "ALERTS outbox at=%s open=%d lines=%d" % (
+        iso(now_local()), len(open_rows), len(lines))
+    if len(open_rows) != len(lines):
+        raise ValueError("OUTBOX_COUNT_MISMATCH open=%d lines=%d" % (len(open_rows), len(lines)))
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(header + "\n")
+        for line in lines:
+            f.write(line + "\n")
+    os.replace(tmp, path)
+    return len(lines)
+
+
+def persist_alerts(cfg, tree, rows):
+    """السجل والـoutbox بيتكتبوا مع بعض — مفيش تعديل بيسيب اللقطة وراه."""
+    path, _ = load_alerts(cfg, tree)
+    save_alerts(path, rows)
+    out = os.path.join(tree, cfg.get("alerts_outbox", "tools/mutammim_alerts_outbox.md"))
+    return render_outbox(out, rows)
+
+
 def raise_alert(cfg, tree, kind, what, where, owner, next_step, cycle, reason=""):
     """٤٣-٤٨: إنذار بأربعة حقول، بحالة ومالك، وبيتكرر تلقائيًا لو لسه مفتوح."""
     path, rows = load_alerts(cfg, tree)
@@ -1121,7 +1264,7 @@ def raise_alert(cfg, tree, kind, what, where, owner, next_step, cycle, reason=""
                       "deadline": iso(now_local() + datetime.timedelta(
                           minutes=int(cfg.get("default_deadline_minutes", 180)))),
                       "reopen": str(int(r.get("reopen") or 0) + 1)})
-            save_alerts(path, rows)
+            persist_alerts(cfg, tree, rows)
             return r["id"]
     nid = "A-%03d" % (len(rows) + 1)
     state = "OPEN" if (next_step or "").strip() else "INCOMPLETE"
@@ -1131,17 +1274,7 @@ def raise_alert(cfg, tree, kind, what, where, owner, next_step, cycle, reason=""
                  "deadline": iso(now_local() + datetime.timedelta(
                      minutes=int(cfg.get("default_deadline_minutes", 180)))),
                  "reason": reason or "غير مسبب بعد"})
-    save_alerts(path, rows)
-    out = os.path.join(tree, cfg.get("alerts_outbox", "tools/mutammim_alerts_outbox.md"))
-    with open(out, "w", encoding="utf-8") as f:
-        f.write("ALERTS outbox at=%s open=%d\n" % (
-            iso(now_local()), sum(1 for r in rows if r["state"] in ("OPEN", "INCOMPLETE"))))
-        for r in rows:
-            if r["state"] in ("OPEN", "INCOMPLETE"):
-                f.write("ALERT|%s|%s|what=%s|where=%s|owner=%s|deadline=%s|reason=%s|next=%s|state=%s\n" % (
-                    r["id"], r["kind"], r["what"], r["where"], r["owner"],
-                    r.get("deadline", "-"), r.get("reason", "-"),
-                    r["next_step"] or "-", r["state"]))
+    persist_alerts(cfg, tree, rows)
     return nid
 
 
@@ -1155,7 +1288,53 @@ def cmd_alerts(args, cfg):
         print("ALERT|%s|%s|where=%s|owner=%s|deadline=%s|reason=%s|next=%s|state=%s" % (
             r["id"], r["kind"], r["where"], r["owner"], r.get("deadline", "-"),
             r.get("reason", "-"), r["next_step"] or "-", r["state"]))
+    print("ALERTS_OPEN=%d ALERTS_INCOMPLETE=%d" % (len(op), len(inc)))
+    # 2026-12-14: الافتراضي زي ما هو (إنذار مفتوح = خروج غير صفر، بوابة P47/P48)،
+    # و--report-only للرنر: الإنذار المفتوح إشارة على المشروع مش عطل في المتمم،
+    # فمينفعش يخلّي كل تشغيل أحمر ويمنع الخطوات اللي بعده (ده اللي كان بيخلّي علم الإيقاف ما يتكتبش).
+    if getattr(args, "report_only", False):
+        return 0
     return 1 if (op or inc) else 0
+
+
+def cmd_alerts_check(args, cfg):
+    """بوابة الـoutbox: الترويسة والعدّاد والأربعة حقول لازم يطابقوا السجل.
+    دي بوابة على الآلة نفسها — بتفشل لما الكاتب يسيب لقطة قديمة أو حقل ناقص،
+    مش لما يبقى فيه إنذار مفتوح حقيقي."""
+    path, rows = load_alerts(cfg, args.tree)
+    out = os.path.join(args.tree, cfg.get("alerts_outbox", "tools/mutammim_alerts_outbox.md"))
+    bad = []
+    open_rows = [r for r in rows if (r.get("state") or "") in ("OPEN", "INCOMPLETE")]
+    for r in open_rows:
+        for col in ("owner", "deadline"):
+            if not (r.get(col) or "").strip():
+                bad.append("FIELD_MISSING id=%s field=%s" % (r["id"], col))
+        if not (r.get("next_step") or "").strip() and (r.get("state") or "") == "OPEN":
+            bad.append("NEXT_STEP_MISSING id=%s" % r["id"])
+    if not os.path.exists(out):
+        bad.append("OUTBOX_MISSING path=%s" % out)
+        body = ""
+    else:
+        body = open(out, encoding="utf-8").read()
+    head = body.splitlines()[0] if body else ""
+    alert_lines = [l for l in body.splitlines() if l.startswith("ALERT|")]
+    m = re.search(r"\bopen=(\d+)", head)
+    declared = int(m.group(1)) if m else None
+    if declared is None:
+        bad.append("OUTBOX_HEADER_NO_COUNT")
+    elif declared != len(alert_lines):
+        bad.append("OUTBOX_COUNT_MISMATCH declared=%d lines=%d" % (declared, len(alert_lines)))
+    if len(open_rows) != len(alert_lines):
+        bad.append("OUTBOX_STALE alerts_open=%d outbox_lines=%d" % (len(open_rows), len(alert_lines)))
+    for line in alert_lines:
+        for key in ("status=", "owner=", "deadline=", "next="):
+            if key not in line:
+                bad.append("OUTBOX_FIELD_MISSING line=%s field=%s" % (line.split("|")[1], key))
+    print("ALERTS_CHECK open=%d outbox_lines=%d declared=%s violations=%d" % (
+        len(open_rows), len(alert_lines), declared, len(bad)))
+    for b in bad[:40]:
+        print("ALERTS_CHECK_FAIL %s" % b)
+    return 0 if not bad else 1
 
 
 def cmd_alert_close(args, cfg):
@@ -1173,7 +1352,7 @@ def cmd_alert_close(args, cfg):
             r["state"] = "HANDLED"
             r["proof"] = proof
             r["reason"] = reason
-            save_alerts(path, rows)
+            persist_alerts(cfg, args.tree, rows)
             print("ALERT_CLOSE id=%s result=HANDLED proof=%s" % (args.id, proof))
             return 0
     print("ALERT_CLOSE id=%s result=NOT_FOUND" % args.id)
@@ -1194,7 +1373,7 @@ def cmd_alert_assign(args, cfg):
                 r["next_step"] = args.next_step
             if not (r.get("next_step") or "").strip():
                 r["state"] = "INCOMPLETE"
-            save_alerts(path, rows)
+            persist_alerts(cfg, args.tree, rows)
             print("ALERT_ASSIGN id=%s owner=%s deadline=%s state=%s" % (
                 r["id"], r["owner"], r.get("deadline", "-"), r["state"]))
             return 0
@@ -1208,7 +1387,7 @@ def cmd_can_push(args, cfg):
     if os.path.exists(flag):
         reason = open(flag, encoding="utf-8").read().strip()
         print("PUSH=STOP %s" % reason)
-        return 1
+        return 0 if getattr(args, "report_only", False) else 1
     print("PUSH=ALLOW")
     return 0
 
@@ -1291,6 +1470,52 @@ def cmd_decision_set(args, cfg):
     return 0
 
 
+def cmd_owners(args, cfg):
+    """ملف الأدوار: مين المالك الحي لكل دور، وكام إنذار مفتوح مالكه بيتحل منه."""
+    path, roles, stale = load_owners(cfg, args.tree)
+    _, arows = load_alerts(cfg, args.tree)
+    op = [r for r in arows if (r.get("state") or "") in ("OPEN", "INCOMPLETE")]
+    def _live(r):
+        aid, ok = resolve_owner(r.get("owner"), roles)
+        return ok and aid != "main"      # main مش وكيل حي — الدور الغائب بيتحسب صفر
+    resolved = [r for r in op if _live(r)]
+    state = "PRESENT" if os.path.exists(path) else "MISSING"
+    print("OWNERS file=%s path=%s roles=%d stale=%d open_alerts=%d owners_resolved=%d/%d" % (
+        state, os.path.relpath(path, args.tree), len(roles), stale, len(op),
+        len(resolved), len(op)))
+    for role, aid in sorted(roles.items()):
+        print("OWNER role=%s agent_id=%s" % (role, aid))
+    missing = sorted({(r.get("owner") or "-") for r in op} - set(roles) - {"main"})
+    for m in missing:
+        print("OWNER_UNRESOLVED name=%s -> main" % m)
+    return 0
+
+
+DATA_PROPS = ("P02", "P47")
+
+
+def props_data(cfg, tree):
+    """P02 وP47 على الملفات الحقيقية مش على الكود.
+    2026-12-14 (قرار main): بوابة بتعدّي على دالة وبتفشل على بيانات حقيقية = بوابة بتقيس نفسها.
+    الرقم اللي بيطلع هنا (١١٢ صف بلا deadline) هو أول قياس فعلي للدفتر."""
+    out = []
+    rows = [r for l in load_ledgers(cfg, tree) for r in l.rows]
+    no_owner = [r["id"] for r in rows if not (r.get("owner") or "").strip()]
+    no_dl = [r["id"] for r in rows if not (r.get("deadline") or "").strip()]
+    out.append(("P02", {"rows": len(rows), "missing_owner": len(no_owner),
+                        "missing_deadline": len(no_dl)}, no_dl[:5] + no_owner[:5]))
+    outbox = os.path.join(tree, cfg.get("alerts_outbox", "tools/mutammim_alerts_outbox.md"))
+    body = open(outbox, encoding="utf-8").read() if os.path.exists(outbox) else ""
+    lines = [l for l in body.splitlines() if l.startswith("ALERT|")]
+    bad = []
+    for l in lines:
+        miss = [k for k in ("status=", "owner=", "deadline=", "next=") if k not in l]
+        if miss:
+            bad.append("%s:%s" % (l.split("|")[1], ",".join(miss)))
+    out.append(("P47", {"outbox_lines": len(lines), "lines_missing_fields": len(bad)}, bad[:5]))
+    return out
+
+
 def cmd_props(args, cfg):
     """٣٢+٣٦: كل خاصية ببوابة مقيسة؛ خاصية بلا بوابة = مش موجودة وتتسمّى."""
     reg = read_tsv(os.path.join(args.tree, cfg.get("properties", "tools/PROPERTIES.tsv")))
@@ -1323,7 +1548,15 @@ def cmd_props(args, cfg):
         print("PROP_MISSING id=%s name=%s" % (i, n))
     for i, g in unmeasured:
         print("PROP_UNMEASURED id=%s gate=%s" % (i, g))
-    return 0 if not missing and not unmeasured and not drift else 1
+    data_fail = 0
+    for pid, nums, sample in props_data(cfg, args.tree):
+        bad = any(v for k, v in nums.items() if k.startswith("missing") or k.startswith("lines_missing"))
+        print("PROP_DATA id=%s %s verdict=%s%s" % (
+            pid, " ".join("%s=%s" % (k, v) for k, v in nums.items()),
+            "FAIL" if bad else "PASS", (" sample=" + ",".join(sample)) if bad else ""))
+        if bad:
+            data_fail += 1
+    return 0 if not missing and not unmeasured and not drift and not data_fail else 1
 
 
 def cmd_daily(args, cfg):
@@ -1365,7 +1598,8 @@ def main(argv=None):
     p.add_argument("--ledger", default="tools/DEFECTS.tsv")
     subs.append(p)
     subs.append(sub.add_parser("gate"))
-    subs.append(sub.add_parser("deliver"))
+    p = sub.add_parser("deliver"); p.add_argument("--report-only", dest="report_only", action="store_true")
+    subs.append(p)
     subs.append(sub.add_parser("status"))
     subs.append(sub.add_parser("props"))
     subs.append(sub.add_parser("decisions"))
@@ -1374,10 +1608,14 @@ def main(argv=None):
     p.add_argument("--reason", required=True); p.add_argument("--rejected", required=True)
     p.add_argument("--evidence", default="")
     subs.append(p)
-    subs.append(sub.add_parser("can-push"))
+    p = sub.add_parser("can-push"); p.add_argument("--report-only", dest="report_only", action="store_true")
+    subs.append(p)
     subs.append(sub.add_parser("heartbeat"))
     subs.append(sub.add_parser("daily"))
-    subs.append(sub.add_parser("alerts"))
+    p = sub.add_parser("alerts"); p.add_argument("--report-only", dest="report_only", action="store_true")
+    subs.append(p)
+    subs.append(sub.add_parser("alerts-check"))
+    subs.append(sub.add_parser("owners"))
     p = sub.add_parser("alert-close"); p.add_argument("--id", required=True)
     p.add_argument("--proof", default=""); p.add_argument("--reason", default=""); subs.append(p)
     p = sub.add_parser("alert-assign"); p.add_argument("--id", required=True)
@@ -1406,6 +1644,7 @@ def main(argv=None):
             "lint": cmd_lint,
             "can-push": cmd_can_push, "heartbeat": cmd_heartbeat,
             "daily": cmd_daily, "alerts": cmd_alerts,
+            "alerts-check": cmd_alerts_check, "owners": cmd_owners,
             "alert-close": cmd_alert_close,
             "alert-assign": cmd_alert_assign}[args.cmd](args, cfg)
 

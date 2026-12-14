@@ -461,7 +461,11 @@ def t_blocked_owner_works_another_item(tree_ok):
 # ---------------------------------------------------------------- ٢٢: الوقت الضايع
 @test
 def t_waste_minutes_counted_with_reason(tree_ok):
-    d = mk_tree([row(id="D1", owner="A", probe=PASS_PROBE, expect="X==0")])
+    # مالكين اتنين من ملف الأدوار: واحد عليه شغل وواحد فاضي ⇒ الفاضي هو اللي بيتحسب وقت ضايع
+    d = mk_tree([row(id="D1", owner="agent-A", probe=PASS_PROBE, expect="X==0")])
+    with open(os.path.join(d, "tools/MUTAMMIM_OWNERS.tsv"), "w", encoding="utf-8") as f:
+        f.write("role\tagent_id\tseen_at\nbuild\tagent-A\t2026-05-31T23:00:00+00:00\n"
+                "content\tagent-B\t2026-05-31T23:00:00+00:00\n")
     run(d, "cycle", "--now", NOW)
     rep = open(os.path.join(d, "tools/mutammim_report.md"), encoding="utf-8").read()
     assert "WASTE minutes=" in rep and "reason=no_ready_item" in rep, rep[:900]
@@ -735,10 +739,30 @@ def t_gate_red_alert_has_name_and_number(tree_ok):
 
 @test
 def t_agent_stopped_raises_alert(tree_ok):
-    d = mk_tree([row(id="D1", status="CLOSED", evidence="تم", closed_cycle="1")])
+    """P45: «وكيل وقف» حدث عملية — الدور اللي وكيله اتغيّر أو اختفى من ملف الأدوار."""
+    d = mk_tree([row(id="D1", owner="build", probe=PASS_PROBE, expect="X==0",
+                     deadline="2026-06-02T00:00:00+00:00")])
+    with open(os.path.join(d, "tools/MUTAMMIM_OWNERS.tsv"), "w", encoding="utf-8") as f:
+        f.write("role\tagent_id\tseen_at\nbuild\tagent-AAA\t2026-05-31T23:00:00+00:00\n")
+    run(d, "cycle", "--now", NOW)
+    assert not [a for a in read_alerts(d) if a["kind"] == "AGENT_STOPPED"], read_alerts(d)
+    with open(os.path.join(d, "tools/MUTAMMIM_OWNERS.tsv"), "w", encoding="utf-8") as f:
+        f.write("role\tagent_id\tseen_at\nbuild\tagent-BBB\t2026-06-01T00:00:00+00:00\n")
+    run(d, "cycle", "--now", "2026-06-01T00:15:00+00:00")
+    al = [a for a in read_alerts(d) if a["kind"] == "AGENT_STOPPED"]
+    assert al, read_alerts(d)
+    assert "role=build" in al[0]["what"] and "agent-AAA" in al[0]["what"], al[0]
+
+
+@test
+def t_rollback_raises_rollback_alert_not_agent_stopped(tree_ok):
+    """بند رجع = حدث دليل، مش وكيل وقف. النوع لازم يبقى السبب نفسه."""
+    d = mk_tree([row(id="D1", status="CLOSED", evidence="تم", closed_cycle="1",
+                     owner="A", deadline="2026-06-02T00:00:00+00:00")])
     run(d, "cycle", "--now", NOW)
     al = read_alerts(d)
-    assert any(a["kind"] == "AGENT_STOPPED" for a in al), al
+    assert any(a["kind"] == "ROLLBACK_NO_EVIDENCE" for a in al), al
+    assert not [a for a in al if a["kind"] == "AGENT_STOPPED"], al
 
 
 @test
@@ -788,7 +812,7 @@ def t_rollback_alert_has_reason_and_real_owner(tree_ok):
     d = mk_tree([row(id="D1", status="CLOSED", evidence="تم", closed_cycle="1", owner="A")])
     run(d, "cycle", "--now", NOW)
     al = read_alerts(d)
-    stop = [a for a in al if a["kind"] == "AGENT_STOPPED"]
+    stop = [a for a in al if (a["kind"] or "").startswith("ROLLBACK_")]
     assert stop, al
     assert stop[0]["reason"] and stop[0]["reason"] != "غير مسبب بعد", stop[0]
     assert stop[0]["owner"] not in ("", "main", "-"), stop[0]
