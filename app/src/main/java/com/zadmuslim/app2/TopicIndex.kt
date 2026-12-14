@@ -94,9 +94,19 @@ object TopicIndex {
      * 2026-12-14: كان `model` بيفضل `null` بعد أي فشل، و`ScreenDef("topics")` الـlabel بتاعتها بتنادي
      * `load()` في **كل پروب** — يعني قراءة ٢٦٠ كيلو + SHA-256 + فشل، مع كل دورة recomposition، على كل شاشة.
      * النتيجة: الشجرة ما بتهداش (`Compose did not get idle`) و١٤ تست واقع على ٦ كلاسات مش مترابطة.
-     * بالفلاگ ده الفشل بيتحوّل لـ`return false` فوري، فالحلقة تموت حتى لو الثابت غلط تاني في المستقبل.
+     *
+     * **ونوعين فشل، مش نوع واحد (2026-12-14، عيب اتكشف بتست):** القفل الأعمى بيقتل الفهرس للجلسة كلها
+     * بسبب فشل **عابر** واحد (الأصول لسه مش متجهزة، مخزن مقفول، ترتيب بدء التشغيل).
+     *  • [failed] — **فشل حتمي**: الأصل اتقرا وبايتاته أو بصمته غلط، أو فك الترميز فشل. ده مش بيتصلّح
+     *    بإعادة المحاولة، فيتقفل فورًا.
+     *  • [absentAttempts] — **فشل عابر**: الأصل لسه مش متاح (`assetText` رجّعت null). بيتسمح بـ[3] محاولات
+     *    عشان فشل واحد ما يقتلش الفهرس، وبعدها يقفل — عشان الحلقة تموت في كل الأحوال.
      */
     @Volatile private var failed = false
+    /** عدّاد المحاولات اللي الأصل فيها مش موجود. صفر بعد أي قراءة ناجحة. */
+    @Volatile private var absentAttempts = 0
+    /** بعد كده الفشل العابر بيتعامل كحتمي — الحلقة لازم تموت حتى لو الأصل مش هييجي أبدًا. */
+    const val MAX_ABSENT_ATTEMPTS = 3
     /** عدد المواضع الفعلي — اتعادّ من الـblob مرة واحدة عند التحميل. */
     @Volatile private var postingsCount = 0
     /** تقدير الرام من الموديل المحمّل (بايت) — بيتحسب وقت التحميل، مش رقم مكتوب في الكود. */
@@ -118,7 +128,14 @@ object TopicIndex {
         model?.let { return true }
         if (failed) return false
         val text = assetText(ASSET)
-        if (text == null) { failed = true; loadFault = "الملف مش موجود في الأصول: $ASSET"; return false }
+        if (text == null) {
+            // عابر: الأصل لسه مش متاح. محاولات معدودة، وبعدها قفل — الحلقة تموت والحالة بتتقال.
+            absentAttempts++
+            loadFault = "الملف مش موجود في الأصول: $ASSET (محاولة $absentAttempts من $MAX_ABSENT_ATTEMPTS)"
+            if (absentAttempts >= MAX_ABSENT_ATTEMPTS) failed = true
+            return false
+        }
+        absentAttempts = 0
         val bytes = text.toByteArray(Charsets.UTF_8)
         if (bytes.size != BYTES) { failed = true; loadFault = "حجم غير مطابق: ${bytes.size} بدل $BYTES"; return false }
         val sha = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
@@ -128,6 +145,11 @@ object TopicIndex {
         } catch (e: Exception) {
             failed = true; loadFault = "فك الترميز فشل: ${e.message}"; false
         }
+    }
+
+    /** للاختبار فقط: تصفير الحالة عشان الحالات التلاتة تتقاس في نفس الـJVM. */
+    internal fun resetForTest() {
+        model = null; loadFault = null; failed = false; absentAttempts = 0
     }
 
     private fun parse(text: String): Model {
