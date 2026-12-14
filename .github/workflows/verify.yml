@@ -227,6 +227,10 @@ jobs:
           key: oi-search-${{ steps.srchash.outputs.hash }}
           # بلا restore-keys عن قصد: استرجاع بمفتاح قديم = فهرس محتوى تاني جوّه الـAPK.
 
+      - name: Re-pin zsi_keys.tsv after it is generated (the pin must follow the generated file)
+        run: |
+          set -euo pipefail
+          python3 tools/zsi_keys_pins.py --repin
       - name: Build the search index into assets (the verify build must carry it)
         if: steps.idxcache.outputs.cache-hit != 'true'
         run: |

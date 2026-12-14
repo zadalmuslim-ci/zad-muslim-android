@@ -30,15 +30,18 @@ jobs:
     - name: Gate - zsi_keys.tsv is generated, never committed
       run: |
         set -euo pipefail
-        # 2026-12-14 (قرار main): الملف مولّد بـ`tools/zsi_openable.py` وبينكتب في كل بناء، ومش بيتشحن.
-        # النسخة المشحونة كانت `keys=496` والمولّد بيكتب `keys=729` (رن 49213798900: 28,834 بايت مقابل
-        # 19,834 المشحونة)، وبصمتها في `Integrity.kt` + `content_manifest.txt` فضلت على القديم، فالـAPK
-        # المشحون بيعلن ملف بيانات غلط. النسخة المشحونة كمين، فالبناء بيفشل لو رجعت.
-        if [ -e app/src/main/assets/zsi_keys.tsv ]; then
-          echo "::error::app/src/main/assets/zsi_keys.tsv موجود في الشجرة — مولّد ومش بيتشحن. شيله: git rm app/src/main/assets/zsi_keys.tsv"
-          exit 1
-        fi
-        echo "ZSI_KEYS_NOT_COMMITTED=OK"
+        # 2026-12-14 (قرار main): الملف مولّد وبينكتب في كل بناء، ومش بيتشحن. النسخة المشحونة
+        # كانت `keys=496` والمولّد بيكتب `keys=729`، وبصمتها فضلت على القديم فالـAPK بيعلن ملف
+        # بيانات غلط. الفحص والـre-pin في سكربت واحد بيتنادي من كل الـworkflows: tools/zsi_keys_pins.py
+        python3 tools/zsi_keys_pins.py --gate
+    - name: Gate - no dead asset in app/src/main/assets
+      run: |
+        set -euo pipefail
+        # 2026-12-14 (قرار main): ملف 10,164,314 بايت (oi_search.idx.gz.gz) قعد في assets، مش في الـAPK،
+        # ومش هو اللي التطبيق بيفتحه — ومحدش شافه. البوابة: أي ملف مش مقروء من الكود ومش في المانيفست =
+        # بناء فاشل. وأسماء `ZsiIndex.CANDIDATES` بتتقري كقايمة: غيابها متوقع، مش ملف ميت.
+        python3 tools/gate_assets_dead.py --tree .
+
     - name: Gate tools referenced by the workflows exist
       run: |
         set -euo pipefail
@@ -161,42 +164,10 @@ jobs:
     - name: Re-pin zsi_keys.tsv after it is generated (the pin must follow the generated file)
       run: |
         set -euo pipefail
-        # 2026-12-14 (مقاس، رن 49213798900): المولّد كتب 28,834 بايت، والبصمة المثبتة في `Integrity.kt`
-        # وفي `content_manifest.txt` لسه على 19,834 / 68d7a91b، فالـAPK المشحون بيعلن ملف بيانات غلط.
-        # نفس قاعدة keys.bin: اللي بيغيّر الملف لازم يثبّت بصمته. والمانيفست يتبع الملف، وبصمته تتبع المانيفست.
-        K=app/src/main/assets/zsi_keys.tsv
-        test -s "$K" || { echo "::error::assets/zsi_keys.tsv مش موجود — التوليد ولا الـcache رجّعوه"; exit 1; }
-        H=$(sha256sum "$K" | cut -d' ' -f1)
-        S=$(stat -c%s "$K")
-        echo "ZSI_KEYS_TSV=$H $S"
-        python3 - "$H" "$S" <<'PYEOF'
-        import hashlib, re, sys
-        h, s = sys.argv[1], sys.argv[2]
-        p = 'app/src/main/java/com/zadmuslim/app2/Integrity.kt'
-        t = open(p, encoding='utf-8').read()
-        new, n = re.subn(r'"zsi_keys\.tsv" to Pair\("[0-9a-f]{64}", \d+L\)',
-                         '"zsi_keys.tsv" to Pair("%s", %sL)' % (h, s), t)
-        assert n == 1, 'zsi_keys.tsv pin not found in Integrity.kt (%d)' % n
-        mp = 'app/src/main/assets/content_manifest.txt'
-        mt = open(mp, encoding='utf-8').read()
-        mt2, mn = re.subn(r'(?m)^[0-9a-f]{64}([ \t]+\*?(?:data/)?zsi_keys\.tsv[ \t]*)$', h + r'\1', mt)
-        assert mn == 1, 'zsi_keys.tsv line not found in content_manifest.txt (%d)' % mn
-        open(mp, 'w', encoding='utf-8').write(mt2)
-        mb = mt2.encode('utf-8')
-        mh = hashlib.sha256(mb).hexdigest()
-        new2, n2 = re.subn(r'"content_manifest\.txt" to Pair\("[0-9a-f]{64}", \d+L\)',
-                           '"content_manifest.txt" to Pair("%s", %dL)' % (mh, len(mb)), new)
-        assert n2 == 1, 'content_manifest pin not found in Integrity.kt (%d)' % n2
-        open(p, 'w', encoding='utf-8').write(new2)
-        print('repinned zsi_keys.tsv ->', h, s)
-        print('repinned content_manifest ->', mh, len(mb))
-        PYEOF
-        grep -q "$H" app/src/main/java/com/zadmuslim/app2/Integrity.kt || {
-          echo "::error::zsi_keys.tsv repin did not land in Integrity.kt"; exit 1; }
-        MH=$(sha256sum app/src/main/assets/content_manifest.txt | cut -d' ' -f1)
-        grep -q "$MH" app/src/main/java/com/zadmuslim/app2/Integrity.kt || {
-          echo "::error::content_manifest pin did not follow the zsi_keys re-pin — the APK would report a bad data file"; exit 1; }
-        echo "CONTENT_MANIFEST_SHA=$MH"
+        # 2026-12-14 (مقاس، رن 49213798900): المولّد كتب 28,834 بايت والبصمة المثبتة كانت على
+        # 19,834 / 68d7a91b، فالـAPK المشحون بيعلن ملف بيانات غلط. السكربت بيتولّى الملف والمانيفست
+        # وبصمة المانيفست، وبيتحقق من التلاتة قبل ما يخرج.
+        python3 tools/zsi_keys_pins.py --repin
     - name: Build the search index into assets (the verify build must carry it)
       if: steps.idxcache.outputs.cache-hit != 'true'
       run: "set -euo pipefail\npython3 tools/search_index_build.py --tree . \\\n  --keys app/src/main/assets/zsi_keys.tsv \\\n  --work build/search_index\ncp build/search_index/oi_search.idx.gz app/src/main/assets/oi_search.idx.gz\n\

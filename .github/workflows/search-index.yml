@@ -52,6 +52,10 @@ jobs:
       # TODO(source-verify): العلم --verify-source كان مستدعى في الخطوة دي والسكربت مش بيعرفه،
       # فكان بيقتل الرن قبل ما يبدأ (argparse: unrecognized arguments). اتشال ٢٠٢٦-١٢-١٤ لأنه
       # استدعاء لدالة مش موجودة، مش لأنه مش محتاجينه — التحقق الحقيقي من المصدر لسه متكتب.
+      - name: Re-pin zsi_keys.tsv after it is generated (the pin must follow the generated file)
+        run: |
+          set -euo pipefail
+          python3 tools/zsi_keys_pins.py --repin
       - name: أسماء الكتب (TSV ← صيغة الباني) لو الملف موجود
         run: |
           if [ -f app/src/main/assets/v7_names.tsv ]; then

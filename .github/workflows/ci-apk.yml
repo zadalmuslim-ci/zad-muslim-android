@@ -128,6 +128,10 @@ jobs:
           cp build/search_index/oi_search.idx.xz app/src/main/assets/oi_search.idx.xz
           echo "SEARCH_INDEX=BUILT bytes=$(stat -c%s app/src/main/assets/oi_search.idx.xz)"
 
+      - name: Re-pin zsi_keys.tsv after it is generated (the pin must follow the generated file)
+        run: |
+          set -euo pipefail
+          python3 tools/zsi_keys_pins.py --repin
       - name: Gate OI-INDEX-REASSEMBLED (corpus/index/parts == oi_index.js, byte-exact)
         # 2026-12-13: oi_index.js بقى ناتج بناء من ٢٨٦ جزءًا تحت corpus/index/parts.
         # البوابة على البصمة: أي جزء اتغيّر بلا تحديث tools/oi_index.sha256 = فشل، مش تحذير.

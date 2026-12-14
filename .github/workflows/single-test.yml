@@ -122,6 +122,12 @@ jobs:
           du -sh app/src/main/assets app/build/intermediates 2>/dev/null || true
           find app/build -name '*.apk' -exec ls -l {} \; 2>/dev/null || echo "NO APK yet"
 
+      - name: Generate zsi_keys.tsv before the tests (generated, never committed)
+        run: |
+          set -euo pipefail
+          # FuzzTest iterates every Integrity.FILES entry and fails on a missing one, and
+          # app/src/main/assets/zsi_keys.tsv is generated (tools/zsi_keys_pins.py), not committed.
+          python3 tools/zsi_keys_pins.py --generate
       - name: Run the one test
         id: runtest
         run: |
