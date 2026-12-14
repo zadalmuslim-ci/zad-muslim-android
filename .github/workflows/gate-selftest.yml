@@ -41,6 +41,21 @@ jobs:
           python3 -m pip install --disable-pip-version-check --quiet 'cryptography==43.0.3' 'pillow==11.0.0'
           python3 -c "import cryptography; print('cryptography', cryptography.__version__)"
           python3 -c "import PIL; print('pillow', PIL.__version__)"
+      # 2026-12-14 (أربع مرات في ليلة واحدة): `assertExists` و`assertDoesNotExist` دوال **عضوية**
+      # في `SemanticsNodeInteraction`، مش دوال حرة — فـ`import androidx.compose.ui.test.assertExists`
+      # بيكسر `compileDebugUnitTestKotlin` بعد ~٢٠ دقيقة رن. البوابة دي بتلاقيه في ثانية.
+      - name: Gate — a member assertion is not imported
+        run: |
+          set -euo pipefail
+          HITS=$(grep -rnE '^import androidx\.compose\.ui\.test\.(assertExists|assertDoesNotExist)' app/src || true)
+          N=$(printf '%s' "$HITS" | grep -c . || true)
+          echo "MEMBER_ASSERT_IMPORTS=$N"
+          if [ "$N" != "0" ]; then
+            printf '%s\n' "$HITS"
+            echo "::error::$N سطر بيستورد دالة عضوية كأنها دالة حرة — الكومبايل هيفشل، شيل الـimport وسيب النداء"
+            exit 1
+          fi
+
       - name: selftest — الأرقام والأسماء
         run: python3 tools/gate_selftest_report.py .
       - name: الأرتيفاكت (اللوج الكامل)
