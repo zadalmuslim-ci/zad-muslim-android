@@ -7561,7 +7561,10 @@ def _pin_entries_rooted(root):
 # لو الإدعاء «ده ناتج بناء» نفسه مقيس: سكربت التوليد موجود + الـworkflow بيشغّله فعلًا.
 # ولو الملف موجود على القرص، البصمة بتتقاس زي أي ملف — مفيش مرور مجاني.
 BUILD_PRODUCTS = {
-    "oi_search.idx.gz": ("tools/search_index_build.py", ".github/workflows/search-index.yml"),
+    # (سكربت التوليد, الـworkflow/الـworkflows اللي بتشغّله). أي واحد منهم كفاية كإثبات.
+    "oi_search.idx.gz": ("tools/search_index_build.py",
+                         (".github/workflows/search-index.yml",
+                          ".github/workflows/apk-only.yml")),
 }
 
 
@@ -7570,16 +7573,22 @@ def _build_product_witness(root, rel):
     spec = BUILD_PRODUCTS.get(rel)
     if not spec:
         return None
-    gen, wf = spec
+    gen, wfs = spec
+    if isinstance(wfs, str):
+        wfs = (wfs,)
     if not os.path.isfile(os.path.join(root, gen)):
         return False, "المولّد %s مش موجود" % gen
-    wfp = os.path.join(root, wf)
-    if not os.path.isfile(wfp):
-        return False, "الـworkflow %s مش موجود" % wf
-    txt = open(wfp, encoding="utf-8", errors="replace").read()
-    if os.path.basename(gen) not in txt:
-        return False, "الـworkflow %s مش بيشغّل %s" % (wf, os.path.basename(gen))
-    return True, ""
+    seen = []
+    for wf in wfs:
+        wfp = os.path.join(root, wf)
+        if not os.path.isfile(wfp):
+            seen.append("%s مش موجود" % wf)
+            continue
+        txt = open(wfp, encoding="utf-8", errors="replace").read()
+        if os.path.basename(gen) in txt:
+            return True, ""
+        seen.append("%s مش بيشغّل %s" % (wf, os.path.basename(gen)))
+    return False, " · ".join(seen)
 
 
 def G117(root):
@@ -9845,6 +9854,7 @@ def G194(root):
     t = rd(ip)
     total = ok = 0
     bad = []
+    generated = []
     for blk in ("FILES", "VOL_FILES", "HADITH_FILES"):
         m = _re.search(blk + r'[^=]*=\s*mapOf\((.*?)\n\s*\)', t, _re.S)
         if not m:
@@ -9854,6 +9864,16 @@ def G194(root):
             total += 1
             fp = os.path.join(root, "app/src/main/assets", rel)
             if not os.path.isfile(fp):
+                # 2026-12-14 (أمر main): ناتج بناء مش في الريبو ⇒ **UNMEASURED** مش «مش مطابق»
+                # ومش PASS. البصمة مش متقاسة على ملف مش موجود، وبتتحقق بعد التوليد في البناء.
+                # إثبات «ده ناتج بناء» هو نفس إثبات G117: المولّد موجود + workflow بيشغّله.
+                _wit = _build_product_witness(root, rel)
+                if _wit is not None:
+                    if _wit[0]:
+                        generated.append(rel)
+                    else:
+                        bad.append(rel + " (مش موجود · ناتج بناء مزعوم والإثبات ناقص: " + _wit[1] + ")")
+                    continue
                 # اسم الـAPK: `X.gz` أصله `X.gz.gz` في الشجرة (AGP بيفك طبقة .gz وقت التعبئة)
                 import apk_names as _an2
                 alt = os.path.join(root, "app/src/main/assets", _an2.tree_name(rel))
@@ -9870,8 +9890,15 @@ def G194(root):
     if total == 0:
         return _fixture_absent("مفيش بصمات Integrity.kt في الشجرة المصنوعة")
     if bad:
-        return False, ("%d بصمة مش مطابقة من %d: %s" % (len(bad), total, " · ".join(bad[:5])))
-    return True, "بصمات=%d كلها مطابقة (sha256 + الحجم)" % total
+        return False, ("%d بصمة مش مطابقة من %d: %s · SCANNED=%d fingerprints"
+                       % (len(bad), total, " · ".join(bad[:5]), total - len(bad)))
+    if generated:
+        # 2026-12-14 (أمر main): الناتج المولَّد الغايب = **UNMEASURED** — مش FAIL ومش PASS.
+        # الفرق عن «مش مطابق»: هنا البصمة مش متقاسة أصلًا لأن الملف لسه ما اتولّدش.
+        return None, ("UNMEASURED %s (مولَّد) · SCANNED=%d مدخل من %d مطابق"
+                      % (" · ".join(generated), total - len(generated), total))
+    return True, ("بصمات=%d كلها مطابقة (sha256 + الحجم) · SCANNED=%d fingerprints"
+                  % (total, total))
 
 
 GATES.append(("G194", "كل بصمة في Integrity.kt تطابق بايتات الملف على القرص", G194))
@@ -10374,13 +10401,32 @@ CANARY["G195"] = ("__files__", [
      'DB.arbaeen_sharh=[{"t":"شرح الحديث الأول","x":"دل الحديث على أن النية معيار لتصحيح الأعمال."}];'),
 ])
 # كاناري: ملف أصل + بصمة قديمة له ⇒ لازم تفشل. (وهو نفس عيب الـ١٤ المقيس.)
-CANARY["G194"] = ("__files__", [
-    ("app/src/main/assets/basmala.txt", "بسم الله\n"),
-    (INTEGRITY_REL, 'object Integrity {\n    val FILES: Map<String, Pair<String, Long>> = mapOf(\n'
-                    '        "basmala.txt" to Pair("' + ("0" * 64) + '", 9L),\n    )\n'
-                    '    val VOL_FILES: Map<String, Pair<String, Long>> = mapOf(\n    )\n'
-                    '    val HADITH_FILES: Map<String, Pair<String, Long>> = mapOf(\n    )\n}\n'),
-])
+CANARY["G194"] = [
+    ("__files__", [
+        ("app/src/main/assets/basmala.txt", "بسم الله\n"),
+        (INTEGRITY_REL, 'object Integrity {\n    val FILES: Map<String, Pair<String, Long>> = mapOf(\n'
+                        '        "basmala.txt" to Pair("' + ("0" * 64) + '", 9L),\n    )\n'
+                        '    val VOL_FILES: Map<String, Pair<String, Long>> = mapOf(\n    )\n'
+                        '    val HADITH_FILES: Map<String, Pair<String, Long>> = mapOf(\n    )\n}\n'),
+    ]),
+    # 2026-12-14 (أمر main): الناتج المولَّد **الموجود** ببصمة غلط = FAIL، مش UNMEASURED.
+    # الفرق بين «مش موجود» و«موجود وبصمته غلط» لازم يبان في الحكم.
+    ("__files__", [
+        ("app/src/main/assets/oi_search.idx.gz", "not the built index\n"),
+        (INTEGRITY_REL, 'object Integrity {\n    val FILES: Map<String, Pair<String, Long>> = mapOf(\n'
+                        '        "oi_search.idx.gz" to Pair("' + ("0" * 64) + '", 50781386L),\n    )\n'
+                        '    val VOL_FILES: Map<String, Pair<String, Long>> = mapOf(\n    )\n'
+                        '    val HADITH_FILES: Map<String, Pair<String, Long>> = mapOf(\n    )\n}\n'),
+    ]),
+    # ونفس الملف **غايب** مع إثبات توليد ناقص (الشجرة المصنوعة مالهاش tools/) = FAIL،
+    # مش UNMEASURED: الإدعاء «ده ناتج بناء» نفسه لازم يتقاس.
+    ("__files__", [
+        (INTEGRITY_REL, 'object Integrity {\n    val FILES: Map<String, Pair<String, Long>> = mapOf(\n'
+                        '        "oi_search.idx.gz" to Pair("' + ("0" * 64) + '", 50781386L),\n    )\n'
+                        '    val VOL_FILES: Map<String, Pair<String, Long>> = mapOf(\n    )\n'
+                        '    val HADITH_FILES: Map<String, Pair<String, Long>> = mapOf(\n    )\n}\n'),
+    ]),
+]
 
 # ================= G211: صفر نشر بلا تحقق قبله في نفس الـjob =================
 # 2026-12-13 (تدقيق الإصدار): مسارا النشر الوحيدان هما deliver.yml وci-apk.yml. القاعدة: كل
