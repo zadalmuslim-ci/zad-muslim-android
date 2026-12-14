@@ -197,8 +197,12 @@ jobs:
             --expected-from app/src/test \
             --compile "$([ "${{ steps.compile.outcome }}" = success ] && echo ok || echo fail)" \
             --compile-targets "compileDebugKotlin,compileDebugUnitTestKotlin" || echo "::warning::ci_summary.py وقع — العدّادات مش هتطلع"
+          # 2026-12-14 (عطل مقيس، رن 49208779890): الرسالة كانت بتقول «مفيش XML» وXML موجود —
+          # ٨٢ تست اشتغلوا و١١ فشلوا، والملفات في المجلد. «الخطوة فشلت» ≠ «مفيش قياس».
+          # الرسالة بقيت بتقول العدد المقيس، والحكم من الملفات مش من الاسم.
+          NXML=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
           if [ "${{ steps.runtest.outcome }}" != "success" ]; then
-            echo "::error::خطوة التست ما نجحتش (outcome=${{ steps.runtest.outcome }}) — مفيش نتيجة تست، ومفيش XML يتحسب."
+            echo "::error::خطوة التست ما نجحتش (outcome=${{ steps.runtest.outcome }}) — XML=$NXML ملف. لو NXML>0 فيه نتيجة مقيسة فوق، والفلتر شغّل تستات."
             exit 1
           fi
       - name: Keep the XML
