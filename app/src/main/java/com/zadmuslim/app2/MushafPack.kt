@@ -135,19 +135,23 @@ object MushafPack {
      * 2026-12-11: الحزمة مدمجة مع التطبيق؟ الحجم **والبصمة** بنفس صرامة الاستيراد — «موجود» ≠ «سليم».
      * النتيجة بتتخزن للعملية كلها: ٥٧ ميجا هاش مش بيتكرر مع كل فتح شاشة.
      */
-    fun bundled(ctx: Context): Boolean = bundledVerdict ?: synchronized(this) {
-        bundledVerdict ?: run {
+    fun bundled(ctx: Context): Boolean {
+        bundledVerdict?.let { return it }
+        synchronized(this) {
+            bundledVerdict?.let { return it }
             val v = try {
                 val len = ctx.assets.openFd(ASSET_NAME).use { it.length }
                 len == EXPECTED_BYTES && sha256(AssetIo.open(ctx, ASSET_NAME)).equals(EXPECTED_SHA256, ignoreCase = true)
             } catch (e: Throwable) {
                 // فشل الفتح من الـAPK كان بيبان «الحزمة مش مدمجة» ⇒ التطبيق يطلب استيراد من المستخدم بلا سبب.
+                // 2026-12-14: ومش بيتخزّن. قبل كده كان بيتحفظ كحكم «مش مدمجة» للعملية كلها،
+                // فحزمة مدمجة مع التطبيق تفضل مرفوضة لحد إعادة التشغيل — نفس عيب verified() القديم.
                 ErrLog.log("MUSHAF", "bundled probe failed: " + e.javaClass.simpleName)
-                false
+                return false
             }
             bundledVerdict = v
-            v
         }
+        return bundledVerdict == true
     }
 
     /**
@@ -259,7 +263,10 @@ object MushafPack {
         val stamp = f.length().toString() + ":" + f.lastModified()
         synchronized(this) { if (scanDone && stamp == scanStamp) return scanBad }
         val bad = scanBad(f, manifest(ctx))
-        synchronized(this) { scanStamp = stamp; scanBad = bad; scanDone = true }
+        // 2026-12-14: حكم DECODE = «مقدرناش نقرا»، وهو الحكم اللي ممكن يكون عابرًا. تخزينه كان بيخلّي
+        // فشل قراءة واحد يتحوّل لـ«الحزمة تالفة» لحد ما الملف يتغيّر. أحكام المحتوى (MISSING/SIZE/CRC)
+        // حاسمة وبتتخزّن عادي، فالفحص الكامل مايتكررش على حزمة تالفة فعلًا.
+        if (bad?.fault != MushafScan.Fault.DECODE) synchronized(this) { scanStamp = stamp; scanBad = bad; scanDone = true }
         return bad
     }
 

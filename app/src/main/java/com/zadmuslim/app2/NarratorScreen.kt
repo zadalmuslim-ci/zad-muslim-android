@@ -34,15 +34,20 @@ fun NarratorScreen(
     name: String,
     onBack: () -> Unit,
     onOpenHadith: ((bookId: String, row: Int) -> Unit)? = null,
+    // نقطة حقن للتست: الشاشة بتقرا الصفوف من هنا بدل الأصول، فالسبب الفاضي بيتست بلا فهرس مكسور.
+    rowsSource: (String) -> List<NarratorCardsApp.Row> = NarratorCardsApp::hadithRows,
 ) {
     val d = ZadIdentity.current
     val p = zadPalette(d)
     var card by remember(name) { mutableStateOf<NarratorCard?>(null) }
     var rows by remember(name) { mutableStateOf<List<NarratorCardsApp.Row>>(emptyList()) }
+    // 2026-12-14 (أمر المالك): سبب القايمة الفاضية بيتعرض، مش يتكتب في مكان مستخبي.
+    var emptyReason by remember(name) { mutableStateOf<String?>(null) }
 
     LaunchedEffect(name) {
         card = withContext(Dispatchers.IO) { NarratorCardsApp.of(name) }
-        rows = withContext(Dispatchers.IO) { NarratorCardsApp.hadithRows(name) }
+        rows = withContext(Dispatchers.IO) { rowsSource(name) }
+        emptyReason = NarratorCardsApp.lastFailure
     }
 
     val c = card
@@ -56,6 +61,17 @@ fun NarratorScreen(
         item(key = "title") {
             // نفس نص البروب بالحرف: الشاشة والبروب بيقروا [NarratorCards.NO_NAME] مش نسختين.
             ZadLargeTitle(c?.name ?: if (name.isBlank()) NarratorCards.NO_NAME else name, d, p, tag = "narrator_title")
+        }
+        // القايمة فاضية لسبب معلن: السطر بيظهر فوقها بدل ما الشاشة تبان «الراوي مالهوش أحاديث».
+        val reason = emptyReason
+        if (rows.isEmpty() && reason != null) {
+            item(key = "empty_reason") {
+                Text(
+                    reason,
+                    style = ZadStyle(ZadIdentity.Role.CAPTION, d),
+                    modifier = Modifier.testTag("narrator_empty_reason"),
+                )
+            }
         }
         if (c != null) {
             item(key = "date") {
