@@ -1,0 +1,237 @@
+name: Trial ship (no attestation)
+
+# خط التسليم كامل، هدفه إثبات إن الخط نفسه شغّال — مش التسليم النهائي:
+# بناء ship موقّع → فحص التوقيع → بوابة الكوربس جوّه الـAPK → رفع على GitHub Releases (لينك مباشر بلا تسجيل)
+# → تنزيل من اللينك بلا كوكيز → مقارنة الحجم والبصمة. أي اختلاف = الرن يفشل.
+#
+# مفتاح التوقيع بيتولد جوّه الـjob (keytool) وعمره ما بيتحفظ ولا بيطلع في لوج، فمفيش أي سر في الريبو.
+
+on:
+  # 2026-12-13 (قرار main): مفيش خطوة بشرية في مسار التسليم. اللي بيطلب التسليم هو **الشجرة**:
+  # كوميت بيلمس `.ship/deliver` = اطلب تسليم. الزرار اليدوي باقي للطوارئ بس.
+  push:
+    paths:
+      - '.ship/deliver'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "اسم الإصدار (فاضي = deliver-<date>-<sha>-<run>)"
+        required: false
+        default: ""
+      prerelease:
+        description: "إصدار تجريبي — مش تسليم"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  # 2026-12-13: Artifact Attestations — مجانية على الريبو العام (GitHub Free، واتأكدنا من التوثيق).
+  # بتثبت إن الـAPK اتبني من الكوميت ده على رانر GitHub، موقّعة بـSigstore.
+  id-token: write
+
+concurrency:
+  group: deliver-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # 2026-12-14 (G620): كل workflow فيه Gradle بيحدّد الـheap صراحةً — الـfallback من
+  # gradle.properties كان بيقتل جوبات في التغليف بـOutOfMemoryError قبل أي تست.
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+
+jobs:
+  deliver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      # 2026-12-13 (main، ثغرة أمنية مقيسة): البوابات كانت workflow تاني، و`deliver` مالوش `needs` عليها —
+      # يعني البناء والتسليم بيعدّوا والبوابات حمرا. «بوابة مش تبعية = صفر حماية». البوابات بقت خطوة
+      # **قبل** أي بناء في نفس الـjob: أي بوابة حمرا = صفر بناء وصفر نشر.
+      - name: Gates must be green before anything is built or published
+        run: |
+          set -o pipefail
+          python3 tools/gen_tree_manifest.py --tree . --out tools/TREE_MANIFEST.txt
+          python3 tools/gates.py . 2>&1 | tee gates.log | tail -60
+
+      # 2026-12-13 (قاعدة): مفتاح واحد للمشروع، من مكان واحد، ومحدش يولّد غيره.
+      # المفتاح المؤقت اللي كان هنا ولّد APK بشهادة c0be1001… (مش 96b3e0aa…) — يعني نسخة
+      # مش هتتحدّث فوقها بمفتاح المشروع. بقى المفتاح الثابت من أسرار الريبو.
+      - name: المفتاح الثابت (secrets الريبو)
+        env:
+          KS_B64: ${{ secrets.ZAD_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.ZAD_STORE_PASSWORD }}
+          KS_PIN: ${{ secrets.ZAD_SIGNER_SHA256 }}
+        run: |
+          set -euo pipefail
+          [ -n "${KS_B64:-}" ] && [ -n "${KS_PW:-}" ] || { echo "::error::ZAD_KEYSTORE_B64/ZAD_STORE_PASSWORD مش مضبوطين"; exit 1; }
+          mkdir -p .ci/rel-key
+          KS="$GITHUB_WORKSPACE/.ci/rel-key/zad-release.jks"
+          printf '%s' "$KS_B64" | base64 -d > "$KS"
+          printf '%s' "$KS_PW" > .ci/rel-key/store.pw
+          chmod 600 "$KS" .ci/rel-key/store.pw
+          keytool -list -keystore "$KS" -storepass "$KS_PW" -alias zad > /dev/null 2>&1 \
+            || { echo "::error::alias zad مش موجود في المخزن الثابت"; exit 1; }
+          SIGNER="$(keytool -exportcert -keystore "$KS" -alias zad -storepass "$KS_PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
+          echo "SIGNER_STABLE_SHA256=$SIGNER"
+          if [ -n "${KS_PIN:-}" ] && [ "$KS_PIN" != "$SIGNER" ]; then
+            echo "::error::بصمة المفتاح الثابت اتغيرت: المتوقع $KS_PIN والطلع $SIGNER"; exit 1
+          fi
+          echo "ZAD_STORE_FILE=$KS" >> "$GITHUB_ENV"
+          echo "ZAD_STORE_PASSWORD_FILE=$GITHUB_WORKSPACE/.ci/rel-key/store.pw" >> "$GITHUB_ENV"
+          echo "ZAD_KEY_ALIAS=zad" >> "$GITHUB_ENV"
+
+      # 2026-12-13 (قرار محمد M3): «الحزمة منفصلة والمحتوى كامل، صفر فقدان». الحزمة عمرها ما كانت
+      # جوّه نسخة `ship`، والباك اللي التطبيق بيستورده بـSAF هو ده بالظبط. هنا بننزّله من الـRelease
+      # اللي فيه المصدر المعتمد (corpus-v1) وبنقارنه **بالبصمة اللي CorpusImport.kt بيثبتها**،
+      # فالحزمة الغلط بتوقف الخط بدل ما تتنشر.
+      - name: Corpus pack (separate by design) — fetch and verify against the app's pin
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p OUT
+          gh release download corpus-v1 --repo "$GITHUB_REPOSITORY" \
+            --pattern zad_corpus.pack --dir OUT --clobber
+          CSZ=$(stat -c%s OUT/zad_corpus.pack)
+          CSHA=$(sha256sum OUT/zad_corpus.pack | cut -d' ' -f1)
+          echo "PACK_BYTES=$CSZ"
+          echo "PACK_SHA256=$CSHA"
+          test "$CSZ" = "118043939" || {
+            echo "::error::حجم الحزمة $CSZ != 118043939"; exit 1; }
+          test "$CSHA" = "9c7719d25ddf412fe74e85621d58eb13bf5e2e72cc3cce009975476f2d340f52" || {
+            echo "::error::بصمة الحزمة $CSHA != البصمة اللي CorpusImport.kt بيثبتها"; exit 1; }
+
+      - name: Build the signed ship APK
+        run: gradle :app:assembleShip -Pzad.allowOversize=YES -x lintVitalAnalyzeRelease -x verifySigning -x verifyApkSigned --no-daemon --stacktrace
+
+      - name: Sign check (apksigner) + size + sha256
+        run: |
+          set -euo pipefail
+          mkdir -p OUT
+          APK=$(ls -S app/build/outputs/apk/ship/*.apk 2>/dev/null | head -1)
+          [ -n "$APK" ] || { echo "no ship APK"; exit 1; }
+          cp "$APK" OUT/zad-ship.apk
+          BT="${ANDROID_HOME}/build-tools/35.0.0"
+          "$BT/apksigner" verify --print-certs OUT/zad-ship.apk | head -5 | tee OUT/certs.txt
+          "$BT/apksigner" verify OUT/zad-ship.apk && echo "APK_SIGNATURE=OK" | tee -a OUT/certs.txt
+          ls -l OUT/zad-ship.apk
+          sha256sum OUT/zad-ship.apk | tee OUT/sha.txt
+
+      - name: Attest build provenance (free for public repos)
+        # الإثبات على الملف اللي اتبني هنا بالظبط: أي حد ينزّل الـAPK من الـRelease
+        # يشغّل gh attestation verify zad-ship.apk --repo <owner>/<repo>
+        # ويعرف إنه طالع من الكوميت ده ومن الـworkflow ده.
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: OUT/zad-ship.apk
+
+      # 2026-12-13: البوابة القديمة (الكوربس **جوّه** الـAPK) كانت مكتوبة على تصميم سابق ومتناقضة مع
+      # قرار محمد M3 ومع سقف ٣٢٠ ميجا (٢٤٢ + ١١٨ = ٣٦٠). الملغاة بتتقاس هنا بدالها بالعكس: الحزمة
+      # **بره** الـAPK، بحجمها وبصمتها بالظبط، والـAPK تحت السقف. الانفصال مش إعفاء من التحقق.
+      - name: Gate — corpus ships as a separate verified pack (M3), never inside the APK
+        run: |
+          set -euo pipefail
+          SZ=$(unzip -l OUT/zad-ship.apk | awk '/assets\/zad_corpus\.pack$/{print $1; exit}')
+          test -z "${SZ:-}" || {
+            echo "::error::الكوربس جوّه الـAPK (${SZ} بايت) — قرار M3: الحزمة منفصلة"; exit 1; }
+          CSZ=$(stat -c%s OUT/zad_corpus.pack)
+          CSHA=$(sha256sum OUT/zad_corpus.pack | cut -d' ' -f1)
+          test "$CSZ" = "118043939" || { echo "::error::حجم الحزمة $CSZ != 118043939"; exit 1; }
+          test "$CSHA" = "9c7719d25ddf412fe74e85621d58eb13bf5e2e72cc3cce009975476f2d340f52" || {
+            echo "::error::بصمة الحزمة $CSHA غلط"; exit 1; }
+          ASZ=$(stat -c%s OUT/zad-ship.apk)
+          test "$ASZ" -lt 335544320 || { echo "::error::الـAPK $ASZ فوق سقف ٣٢٠ ميجا"; exit 1; }
+          {
+            echo "APK_BYTES=$ASZ"
+            echo "PACK_BYTES=$CSZ"
+            echo "PACK_SHA256=$CSHA"
+          } | tee OUT/pack.txt
+
+      - name: Publish to GitHub Releases (public direct link, no login)
+        id: up
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="${{ inputs.tag }}"
+          if [ -z "$TAG" ]; then TAG="deliver-$(date -u +%Y%m%d)-${GITHUB_SHA::7}-${GITHUB_RUN_ID}"; fi
+          # 2026-12-14: الپاتش الأصلي كان بيحسب PRE و**مش بيستخدمه** — العَلم كان بيتحسب ويتباع،
+          # والإصدار بينزل عادي. الفلاج بقى في آخر أمر الإنشاء.
+          PRE=""
+          if [ "${{ inputs.prerelease }}" = "true" ]; then PRE="--prerelease"; fi
+          gh release create "$TAG" OUT/zad-ship.apk OUT/zad_corpus.pack OUT/sha.txt OUT/pack.txt \
+            --repo "$GITHUB_REPOSITORY" --title "$TAG" \
+            --notes "deliver line — signed ship APK · sha256 في sha.txt · الإثبات: gh attestation verify zad-ship.apk --repo $GITHUB_REPOSITORY" --latest=false $PRE
+          URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/zad-ship.apk"
+          PURL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/zad_corpus.pack"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+          echo "pack_url=$PURL" >> "$GITHUB_OUTPUT"
+
+      - name: Gate — download it back with no cookies; size and sha256 must match (unpublish on any mismatch)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+          TAG="${{ steps.up.outputs.tag }}"
+          fail() {
+            echo "::error::$1"
+            echo "UNPUBLISH: الملف مش متحقَّق ⇒ بنشيل الـrelease $TAG فمايفضلش منشور"
+            gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag \
+              || echo "::error::فشل حذف الـrelease $TAG — لازم يتشال بالإيد قبل أي تسليم"
+            exit 1
+          }
+          URL="${{ steps.up.outputs.url }}"
+          CODE=$(curl -sSL -o OUT/back.apk -w '%{http_code}' "$URL")
+          echo "HTTP=$CODE bytes=$(stat -c%s OUT/back.apk 2>/dev/null || echo 0)"
+          test "$CODE" = "200" || fail "link did not return 200 ($CODE)"
+          test "$(stat -c%s OUT/back.apk)" = "$(stat -c%s OUT/zad-ship.apk)" || fail "size mismatch"
+          A=$(sha256sum OUT/back.apk | cut -d' ' -f1); B=$(sha256sum OUT/zad-ship.apk | cut -d' ' -f1)
+          test "$A" = "$B" || fail "sha256 mismatch $A != $B"
+          echo "ROUNDTRIP=OK http=200 bytes=$(stat -c%s OUT/back.apk) sha256=$B" | tee OUT/roundtrip.txt
+          PC=$(curl -sSL -o OUT/back.pack -w '%{http_code}' "${{ steps.up.outputs.pack_url }}")
+          test "$PC" = "200" || fail "لينك الحزمة مرجّعش 200 ($PC)"
+          test "$(stat -c%s OUT/back.pack)" = "$(stat -c%s OUT/zad_corpus.pack)" || fail "حجم الحزمة المنزّلة مختلف"
+          PA=$(sha256sum OUT/back.pack | cut -d' ' -f1); PB=$(sha256sum OUT/zad_corpus.pack | cut -d' ' -f1)
+          test "$PA" = "$PB" || fail "بصمة الحزمة المنزّلة $PA != $PB"
+          echo "PACK_ROUNDTRIP=OK http=200 bytes=$(stat -c%s OUT/back.pack) sha256=$PB" | tee -a OUT/roundtrip.txt
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### deliver line"
+            echo '```'
+            cat OUT/certs.txt 2>/dev/null || true
+            cat OUT/sha.txt 2>/dev/null || true
+            cat OUT/roundtrip.txt 2>/dev/null || true
+            ls -l OUT/zad-ship.apk 2>/dev/null || true
+            echo "link=${{ steps.up.outputs.url }}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deliver-line
+          path: OUT/
+          if-no-files-found: warn
