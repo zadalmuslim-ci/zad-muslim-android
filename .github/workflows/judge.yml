@@ -179,6 +179,8 @@ jobs:
           retention-days: 7
 
   # الـsweep على ٤ شاردات — مش رن منفصل لكل شارد بره judge.
+  # قاعدة (أمر main 2026-12-14): أي جوب بيقرب من سقفه **يتقسّم، مش يتوسّع سقفه** — السقف اللي
+  # بيتمدد بيخفي المشكلة. الـsweep ٢٩د١٨ث على ٢٨٠ شاشة ⇒ ٤ شاردات ≈ ٧ دقايق، والدمج في sweep-merge.
   sweep:
     name: sweep · ${{ matrix.ref }} · shard ${{ matrix.shard }}/4
     runs-on: ubuntu-latest

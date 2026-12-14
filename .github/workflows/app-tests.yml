@@ -521,9 +521,15 @@ jobs:
   # الشِرد ١٨ دقيقة، وكلاس واحد مش بيتقسّم. فبياخد جوب لوحده بسقف أعلى، وصوره تترفع كأرتيفاكت.
   # مخرج غايب (مفيش CSV/صور) = FAIL مش SKIP: «الفحص مشتغلش» ≠ «التست رسب».
   sweep:
-    name: button sweep (Robolectric harness)
+    name: button sweep (Robolectric harness) · شارد ${{ matrix.sweep }}/4
     needs: compile
     runs-on: ubuntu-latest
+    # 2026-12-14 (أمر main): «أي جوب بيقرب من سقفه لازم يتقسّم، مش يتوسّع سقفه».
+    # الـsweep خد ٢٩ دقيقة و١٨ ثانية على ٢٨٠ شاشة = ٦٫٢ ث/شاشة. ٤ شاردات ⇒ ~٧ دقايق للواحد.
+    strategy:
+      fail-fast: false
+      matrix:
+        sweep: [0, 1, 2, 3]
     timeout-minutes: 35
     env:
       GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
@@ -598,7 +604,8 @@ jobs:
           export ZAD_CORPUS="$GITHUB_WORKSPACE/final_pack/zad_corpus.pack"
           gradle :app:testDebugUnitTest --tests '*ButtonSweepRobolectricTest*' \
             -PtestTimeoutMin=30 -PtestForks=2 -PtestHeap=1200m -PtestForkEvery=0 -Pzad.embedCorpus=YES --no-daemon --continue \
-            -Dsweep.budgetMin=25 \
+            -Dsweep.shard=${{ matrix.sweep }} -Dsweep.shards=4 \
+            -Dsweep.budgetMin=15 \
             > sweep.log 2>&1 || true
           grep -h "ZAD_BUTTONS_JVM" sweep.log || echo "::warning::التست ما طبعش سطر ZAD_BUTTONS_JVM — العدّادات بتتطبع من الـCSV تحت"
           # 2026-12-13 (أمر main): العدّادات كأنوتيشن، مش على stdout — أي حد بيقرا من الـAPI العام
@@ -614,7 +621,9 @@ jobs:
           # 2026-12-13 (قرار محمد): الملف مش موجود = FAIL · موجود وفاضي = FAIL · فيه صفوف = PASS بالعدد.
           # 2026-12-13: الـCSV بيتكتب في `test-out/screens/` والخطوة كانت بتدوّر عليه في `test-out/` —
           # فكانت بتحمر على فحص شغال، وكانت كمان بتشترط PNG وRobolectric مش بيرسم. الاتنين اتشالوا.
-          CSV=$(ls screens/buttons_jvm.csv app/build/test-out/screens/buttons_jvm.csv app/build/test-out/buttons_jvm.csv build/test-out/buttons_jvm.csv 2>/dev/null | head -1)
+          # 2026-12-14: مع الشاردات الملف اسمه buttons_jvm.shardK.csv — والاتنين مقبولين.
+          CSV=$(ls screens/buttons_jvm.csv app/build/test-out/screens/buttons_jvm.csv app/build/test-out/buttons_jvm.csv build/test-out/buttons_jvm.csv \
+                   screens/buttons_jvm.shard*.csv app/build/test-out/screens/buttons_jvm.shard*.csv 2>/dev/null | head -1)
           if [ -z "$CSV" ]; then
             echo "::error::buttons_jvm.csv مش موجود — الفحص مشتغلش (FAIL مش SKIP)"
             exit 1
@@ -637,11 +646,41 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: button-sweep
+          name: button-sweep-${{ matrix.sweep }}
           path: |
             screens/
             app/build/test-out/
             sweep.log
+          if-no-files-found: warn
+
+  # 2026-12-14: دمج شاردات الـsweep في الأسماء القديمة قبل أي خطوة بتقراها.
+  sweep-merge:
+    name: دمج شاردات sweep
+    needs: sweep
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: button-sweep-*
+          path: sweep-parts
+          merge-multiple: true
+      - name: دمج + تقرير
+        run: |
+          set -euo pipefail
+          python3 tools/ci/merge_sweep_shards.py sweep-parts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: button-sweep-merged
+          path: |
+            screens/buttons_jvm.csv
+            screens/buttons_zero.tsv
+            sweep-merge-report.txt
           if-no-files-found: warn
 
   summarize:
