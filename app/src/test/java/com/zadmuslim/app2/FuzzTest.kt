@@ -23,7 +23,7 @@ class FuzzTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
     private val ctx get() = rule.activity.applicationContext
     private val names = Integrity.FILES.keys.toList()
-    private val originals: Map<String, ByteArray> by lazy { names.associateWith { File("src/main/assets/$it").readBytes() } }
+    private val originals: Map<String, ByteArray> by lazy { names.associateWith { TestPaths.asset("$it").readBytes() } }
 
     private fun run(cycles: Int, seed: Long, round: String, kinds: List<String>, damage: (String, File, Random) -> Boolean) {
         val rnd = Random(seed); val d = DataStore.dir; DataStore.init(ctx, force = true)

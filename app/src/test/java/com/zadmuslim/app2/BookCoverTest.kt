@@ -22,7 +22,7 @@ import org.junit.Test
 class BookCoverTest {
 
     private fun catalogue(): OiLib {
-        val text = File("src/main/assets/oi_books.json").readText()
+        val text = TestPaths.asset("oi_books.json").readText()
         return requireNotNull(Oi.load(text)) { "the shipped catalogue must parse" }
     }
 

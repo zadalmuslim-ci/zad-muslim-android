@@ -21,7 +21,7 @@ class DumpDirectTest {
         BookPack.fatawaReader = TestPacks.open(File(TestPaths.asset("fatawa_plain.pack").path), "fatawa_plain")
         BookPack.rootLoader = { p -> try { AssetIo.open(app, p).readBytes().toString(Charsets.UTF_8) } catch (e: Exception) { null } }
         BookPack.assetLoader = { p -> try { AssetIo.open(app, p).readBytes().toString(Charsets.UTF_8) } catch (e: Exception) { null } }
-        val json = File("src/main/assets/oi_books.json").readText()
+        val json = TestPaths.asset("oi_books.json").readText()
         val lib = Oi.load(json)!!
         val out = TestPaths.out("apptexts/direct_text")
         out.mkdirs()

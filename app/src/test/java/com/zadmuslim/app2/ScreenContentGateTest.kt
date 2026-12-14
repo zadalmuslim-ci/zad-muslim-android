@@ -34,7 +34,7 @@ import org.robolectric.annotation.Config
 class ScreenContentGateTest {
 
     private val screensKt = java.io.File("src/main/java/com/zadmuslim/app2/Screens.kt")
-    private val shippedSnap = java.io.File("src/main/assets/screens_snap.json")
+    private val shippedSnap = java.io.TestPaths.asset("screens_snap.json")
     private val baseline = java.io.File("tools/SCREENS_BASELINE.tsv")
     private val removals = java.io.File("tools/SCREENS_REMOVED.tsv")
 

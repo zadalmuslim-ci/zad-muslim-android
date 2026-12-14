@@ -35,7 +35,7 @@ class ZsiDirectBooksTest {
         BookPack.assetLoader = { p ->
             try { AssetIo.open(app, p).readBytes().toString(Charsets.UTF_8) } catch (e: Exception) { null }
         }
-        val lib = Oi.load(File("src/main/assets/oi_books.json").readText())!!
+        val lib = Oi.load(TestPaths.asset("oi_books.json").readText())!!
         ZsiBooks.ensure(lib, "")
 
         val direct = lib.books.filter { it.src == "direct" && it.shape != "group" }

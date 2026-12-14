@@ -17,7 +17,7 @@ import java.io.File
  */
 class RijalTahdhibTest {
 
-    private val dpDir = File("src/main/assets/vol/data/dp")
+    private val dpDir = TestPaths.asset("vol/data/dp")
 
     @Before
     fun setUp() {

@@ -21,7 +21,7 @@ class ShotTest {
     @get:Rule val rule = createComposeRule()
 
     @Test fun licencesScreenShot() {
-        Assets.oi = File("src/main/assets/oi_books.json").readText()
+        Assets.oi = TestPaths.asset("oi_books.json").readText()
         rule.setContent { LicencesScreen() }
         val img = rule.onRoot().captureToImage().asAndroidBitmap()
         val out = TestPaths.out("screens/licenses.png")

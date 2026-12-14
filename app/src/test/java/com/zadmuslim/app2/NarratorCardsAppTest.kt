@@ -20,7 +20,7 @@ class NarratorCardsAppTest {
     @Before fun setUp() {
         idxFile = File.createTempFile("narrators", ".nix")
         Rijal.reader = { p ->
-            val f = File("src/main/assets/vol/data/dp", p.substringAfterLast('/'))
+            val f = File(TestPaths.assetRoot(), "vol/data/dp/" + p.substringAfterLast('/'))
             if (f.exists()) f.readText() else null
         }
         Rijal.resetForTest()

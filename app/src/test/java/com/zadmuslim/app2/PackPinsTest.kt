@@ -40,7 +40,7 @@ class PackPinsTest {
     fun everyShippedPackMatchesItsPin() {
         assertEquals("the two shipped packs are listed in CORPUS_PACKS", 2, Integrity.CORPUS_PACKS.size)
         for ((name, pin) in Integrity.FILES) {
-            val f = File("src/main/assets/$name")
+            val f = TestPaths.asset("$name")
             val bad = mismatch(name, f, pin.first, pin.second)
             assertTrue("PACK PIN FAIL: $bad", bad == null)
         }
@@ -72,7 +72,7 @@ class PackPinsTest {
     fun oneChangedByteFailsTheSameCheck() {
         val name = "oi_new6.pack"
         val pin = Integrity.FILES.getValue(name)
-        val src = File("src/main/assets/$name")
+        val src = TestPaths.asset("$name")
         assertTrue("fixture missing", src.isFile)
         val tmp = File.createTempFile("packpin", ".pack")
         try {

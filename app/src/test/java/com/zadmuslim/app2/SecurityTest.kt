@@ -94,21 +94,21 @@ class SecurityTest {
         assertTrue("quarantined dir keeps its child", File(qd, "a").isFile)
         // «مفيش ملف بيتشال» — على الملفات اللى النسخة دى بتشحنها فعلاً. الباكات الأربعة بتتجهز في نسخة الشحن بس،
         // فلو غايبة لازم تكون غايبة كلها مع بعض (نصها = عيب حقيقى)، واللى موجود يتطابق.
-        val packs = Integrity.CORPUS_PACKS.filter { File("src/main/assets", it).isFile }
+        val packs = Integrity.CORPUS_PACKS.filter { File(TestPaths.assetRoot(), it).isFile }
         assertTrue("corpus packs ship as a whole set or not at all", packs.isEmpty() || packs.size == Integrity.CORPUS_PACKS.size)
-        val checked = Integrity.FILES.filterKeys { File("src/main/assets", it).isFile }
+        val checked = Integrity.FILES.filterKeys { File(TestPaths.assetRoot(), it).isFile }
         assertTrue("nothing to check: no pinned file found in assets", checked.isNotEmpty())
         for ((n, e) in checked) assertEquals(e.first, sha256Hex(File(DataStore.dir, n).readBytes()))   // nothing else lost
     }
 
     @Test fun schemaGuardRejectsBrokenJsonAndTamperedStructure() {
-        val q = File("src/main/assets/quran.js").readText(); val r = File("src/main/assets/riyad.js").readText()
+        val q = TestPaths.asset("quran.js").readText(); val r = TestPaths.asset("riyad.js").readText()
         assertTrue(SchemaGuard.validate("quran.js", q)); assertTrue(SchemaGuard.validate("riyad.js", r))
         assertFalse(SchemaGuard.validate("quran.js", q.take(q.length / 2))); assertFalse(SchemaGuard.validate("emergency_v3.json", "{{{ nope"))
         assertFalse(SchemaGuard.validate("riyad.js", r.replaceFirst("chapters", "chaptersX"))); assertFalse(SchemaGuard.validate("cities.js", "DB.cities=[];"))
         // a bad file read through DataStore is restored from the original and the right text is returned
         File(DataStore.dir, "cities.js").writeText("DB.cities=[];")
-        val t = DataStore.read("cities.js"); assertEquals(sha256Hex(File("src/main/assets/cities.js").readBytes()), sha256Hex(t.toByteArray()))
+        val t = DataStore.read("cities.js"); assertEquals(sha256Hex(TestPaths.asset("cities.js").readBytes()), sha256Hex(t.toByteArray()))
         assertTrue(ErrLog.snapshot().any { it.contains("SCHEMA") && it.contains("cities.js") }); clean()
     }
 

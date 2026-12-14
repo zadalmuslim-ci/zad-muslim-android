@@ -63,7 +63,7 @@ class DisplayMarkerTest {
 
     // ── الاتجاه التاني: المحتوى المشحون ──────────────────────────────────
     @Test fun shippedCorpusStillCarriesTheMarkersAndDisplayRemovesThem() {
-        val dir = File("src/main/assets/vol/data/oi_lz")
+        val dir = TestPaths.asset("vol/data/oi_lz")
         assertTrue("مجلد الكوربس المشحون مش موجود: ${dir.absolutePath}", dir.isDirectory)
         val files = dir.listFiles { f -> f.name.endsWith(".lzma") }?.sortedBy { it.name } ?: emptyList()
         assertTrue("صفر ملف مشحون — القياس مش مقيس", files.isNotEmpty())

@@ -69,7 +69,7 @@ class SurahMapTest {
 
     /** الملفات المشحونة بتتقرا: العدد والنطاق، مش «اتفتح من غير خطأ». */
     @Test fun shippedMapsParseWithExpectedCounts() {
-        val s1 = SurahMap.parse(File("src/main/assets/surah_maps/surah_map_001.json").readText())
+        val s1 = SurahMap.parse(TestPaths.asset("surah_maps/surah_map_001.json").readText())
         assertEquals(1, s1.number)  // design: pinned-by-contract
         assertEquals("الفاتحة", s1.name)
         assertEquals(7, s1.ayahCount)  // design: pinned-by-contract
@@ -81,7 +81,7 @@ class SurahMapTest {
         assertTrue("سورة الفاتحة لازم يكون فيها محاور", s1.blocks.isNotEmpty())
         for (b in s1.blocks) for (t in b.topics) assertTrue("آية خارج السورة: ${t.srcAyah}", t.srcAyah in 1..7)
 
-        val s2 = SurahMap.parse(File("src/main/assets/surah_maps/surah_map_002.json").readText())
+        val s2 = SurahMap.parse(TestPaths.asset("surah_maps/surah_map_002.json").readText())
         assertEquals(2, s2.number)  // design: pinned-by-contract
         assertEquals(286, s2.ayahCount)  // design: pinned-by-contract
         assertEquals(10, s2.blocks.size)  // design: pinned-by-contract
@@ -99,7 +99,7 @@ class SurahMapTest {
         assertFalse("١١٥ مش سورة", SurahMap.has(115))
         assertNull(SurahMap.load(115))
         // الملفات نفسها: ١١٤ ملفًا، وكل واحد اسمه رقم سورته.
-        val files = File("src/main/assets/surah_maps").listFiles { f -> f.name.endsWith(".json") }!!
+        val files = TestPaths.asset("surah_maps").listFiles { f -> f.name.endsWith(".json") }!!
         assertEquals(114, files.size)  // design: pinned-by-contract
     }
 
@@ -123,7 +123,7 @@ class SurahMapTest {
 
     /** الملف المشحون: البقرة فيها أسباب نزول، وكل مدخل نطاقه جوّه نطاق موضوعه. */
     @Test fun shippedBaqarahAsbabStayInsideTheirTopic() {
-        val s2 = SurahMap.parse(File("src/main/assets/surah_maps/surah_map_002.json").readText())
+        val s2 = SurahMap.parse(TestPaths.asset("surah_maps/surah_map_002.json").readText())
         var n = 0
         for (b in s2.blocks) for (t in b.topics) for (a in t.asbab) {
             n++
@@ -157,7 +157,7 @@ class SurahMapTest {
     @Test fun shippedMapsCarryAVerifyLevelForEveryTopic() {
         var loose = 0
         for (n in 1..114) {
-            val m = SurahMap.parse(File("src/main/assets/surah_maps/surah_map_%03d.json".format(n)).readText())
+            val m = SurahMap.parse(TestPaths.asset("surah_maps/surah_map_%03d.json".format(n)).readText())
             for (b in m.blocks) for (t in b.topics) {
                 if (!t.tafsirVerified) loose++
                 assertTrue("موضوع بلا مرجع تفسير في سورة $n", t.tafsirBookAr.isNotEmpty())
@@ -172,7 +172,7 @@ class SurahMapTest {
     @Test fun shippedTitlesComeFromInsideTheirOwnRange() {
         var checked = 0
         for (n in 1..114) {
-            val m = SurahMap.parse(File("src/main/assets/surah_maps/surah_map_%03d.json".format(n)).readText())
+            val m = SurahMap.parse(TestPaths.asset("surah_maps/surah_map_%03d.json".format(n)).readText())
             for (b in m.blocks) for (t in b.topics) {
                 checked++
                 assertTrue("سورة $n: title فارغ", t.title.isNotBlank())

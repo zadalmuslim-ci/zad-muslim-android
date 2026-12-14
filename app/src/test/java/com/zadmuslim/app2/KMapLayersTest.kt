@@ -497,7 +497,7 @@ class KMapLayersTest {
     }
 
     private fun shippedPlaces(): String {
-        val f = java.io.File("src/main/assets/places_all.js")
+        val f = java.io.TestPaths.asset("places_all.js")
         assertTrue("الأصل موجود في الشجرة: " + f.absolutePath, f.exists())
         return f.readText()
     }

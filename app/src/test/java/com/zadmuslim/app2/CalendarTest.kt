@@ -35,7 +35,7 @@ class CalendarTest {
             // 3) the Egyptian seasons over the Coptic months
             if (Coptic.monthName(c[1]) == r[4] && Coptic.season(c[1]) == r[5]) ok++ else bad.add("season ${r[0]} got ${Coptic.monthName(c[1])}/${Coptic.season(c[1])} want ${r[4]}/${r[5]}")
             // 4) Hijri from the app's own Umm al-Qura table
-            val t = Hijri.table(zadcore.DataJs.parse(File("src/main/assets/hijri.js").readText(), "umalqura"))
+            val t = Hijri.table(zadcore.DataJs.parse(TestPaths.asset("hijri.js").readText(), "umalqura"))
             val h = Hijri.g2h(t, d.year, d.monthValue, d.dayOfMonth)
             if (h != null && h[0] == r[6].toInt() && h[1] == r[7].toInt() && h[2] == r[8].toInt()) ok++ else bad.add("hijri ${r[0]} got ${h?.toList()} want ${r.subList(6, 9)}")
             // round trip

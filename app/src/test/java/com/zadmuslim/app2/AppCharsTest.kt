@@ -37,14 +37,14 @@ class AppCharsTest {
         CorpusPath.manifest().also { org.junit.Assert.assertTrue("input missing: ${it.path}", it.isFile) }.takeIf { it.isFile }?.let { r.setManifest(zpk.ZpkReader.parseManifest(it.readText(Charsets.US_ASCII))) }
         /* Every pack the app opens must be wired here, or a book with text measures zero.
            The shipped set is the corpus + oi_new6.pack + fatawa_plain.pack; the legacy three are retired. */
-        val n6 = File("src/main/assets/oi_new6.pack")
+        val n6 = TestPaths.asset("oi_new6.pack")
         val nr = if (n6.also { org.junit.Assert.assertTrue("input missing: ${it.path}", it.isFile) }.isFile) TestPacks.open(n6, "oi_new6") else null
-        val fp = File("src/main/assets/fatawa_plain.pack")
+        val fp = TestPaths.asset("fatawa_plain.pack")
         val fr = if (fp.also { org.junit.Assert.assertTrue("input missing: ${it.path}", it.isFile) }.isFile) TestPacks.open(fp, "fatawa_plain") else null
         BookPack.reader = r; BookPack.newReader = nr; BookPack.fatawaReader = fr
         try {
-            val lib = Oi.load(File("src/main/assets/oi_books.json").readText())!!
-            val oiIndex = File("src/main/assets/oi_index.js").readText()
+            val lib = Oi.load(TestPaths.asset("oi_books.json").readText())!!
+            val oiIndex = TestPaths.asset("oi_index.js").readText()
             if (!out.isFile) out.writeText("key,chars,vols,sections\n")
             var books = 0
             for (b in lib.books) {

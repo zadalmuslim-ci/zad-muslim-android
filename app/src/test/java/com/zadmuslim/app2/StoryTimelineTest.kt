@@ -15,7 +15,7 @@ import java.io.File
 class StoryTimelineTest {
 
     private fun shipped(): String {
-        val f = File("src/main/assets/story_timeline_42.js")
+        val f = TestPaths.asset("story_timeline_42.js")
         assertTrue("الأصل موجود: " + f.absolutePath, f.exists())
         return f.readText()
     }

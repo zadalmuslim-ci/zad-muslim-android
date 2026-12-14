@@ -20,7 +20,7 @@ class GuideScreenTest {
     @get:Rule val rule = createComposeRule()
 
     @Test fun theGuideScreenRendersAndLinks() {
-        Assets.guide = File("src/main/assets/guide.js").readText()
+        Assets.guide = TestPaths.asset("guide.js").readText()
         var opened = ""
         rule.setContent { GuideScreen(onOpen = { opened = it }) }
         rule.onNodeWithTag("guide_head").assertExists()

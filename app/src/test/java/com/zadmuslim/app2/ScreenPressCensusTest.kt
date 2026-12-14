@@ -118,7 +118,7 @@ class ScreenPressCensusTest {
     // ------------------------------------------------------------------ الأذكار
 
     @Test fun azkarScreenCensus() {
-        val asset = File("src/main/assets/adhkar_hisn61.json")
+        val asset = TestPaths.asset("adhkar_hisn61.json")
         assertTrue("ملف الأذكار مش موجود: " + asset.absolutePath, asset.isFile)
         val items = AdhkarData.parse(asset.readText(Charsets.UTF_8))
         println("AZKAR_ITEMS " + items.size)
@@ -186,7 +186,7 @@ class ScreenPressCensusTest {
     // ------------------------------------------------------------------ المكتبة
 
     @Test fun libraryScreenCensus() {
-        val asset = File("src/main/assets/oi_books.json")
+        val asset = TestPaths.asset("oi_books.json")
         assertTrue("ملف المكتبة مش موجود: " + asset.absolutePath, asset.isFile)
         val lib = Oi.load(asset.readText(Charsets.UTF_8))
         assertTrue("oi_books.json اتفكّر فاضي", lib != null)

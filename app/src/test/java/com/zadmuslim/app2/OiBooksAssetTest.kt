@@ -8,7 +8,7 @@ import org.junit.Test
 /** The shipped catalogue must be exactly what the generator writes from the frozen source, and every row must
  *  still name its book and its licence. The generator output is compared byte-for-byte: no hand edits allowed. */
 class OiBooksAssetTest {
-    private val asset = File("src/main/assets/oi_books.json")
+    private val asset = TestPaths.asset("oi_books.json")
     private val generated = File("/tmp/oi_books.new.json")
 
     @Test fun assetIsTheGeneratorsOutput() {

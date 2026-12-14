@@ -25,8 +25,8 @@ import java.io.File
 class LicencesTest {
     @get:Rule val rule = createComposeRule()
 
-    private val json by lazy { File("src/main/assets/oi_books.json").readText() }
-    private val lic by lazy { File("src/main/assets/LICENSES.txt").readText() }
+    private val json by lazy { TestPaths.asset("oi_books.json").readText() }
+    private val lic by lazy { TestPaths.asset("LICENSES.txt").readText() }
 
     /** The catalogue, read through the same layer the app reads it with. */
     private val books: List<Map<*, *>> by lazy {
@@ -108,7 +108,7 @@ class LicencesTest {
     }
 
     @Test fun theLicenceFileTravelsInsideTheApp() {
-        assertTrue("LICENSES.txt must be in assets", File("src/main/assets/LICENSES.txt").isFile)
+        assertTrue("LICENSES.txt must be in assets", TestPaths.asset("LICENSES.txt").isFile)
         assertTrue("the legend must stay its own section", legend.size >= 10)
         assertTrue("the full CC text must be present",
             lic.contains("Attribution-NonCommercial-ShareAlike 4.0 International Public License"))

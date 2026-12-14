@@ -27,7 +27,7 @@ class GuideTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
     @org.junit.Before fun ready() { rule.waitUntil(UiWait.CAP_MS) { Data.ready.value || Data.loadFailed.value }; assertTrue("content load failed: " + ErrLog.snapshot().takeLast(3), Data.ready.value) }
 
-    private val js: String get() = Assets.guide.ifBlank { File("src/main/assets/guide.js").readText() }
+    private val js: String get() = Assets.guide.ifBlank { TestPaths.asset("guide.js").readText() }
 
     @Test fun sixSectionsAndEveryTargetIsReal() {
         val secs = Guide.sections(js)

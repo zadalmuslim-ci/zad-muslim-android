@@ -17,7 +17,7 @@ import zadcore.Hijri
  */
 class CalendarGapsTest {
     private val table by lazy {
-        Hijri.table(DataJs.parse(File("src/main/assets/hijri.js").readText(), "umalqura"))
+        Hijri.table(DataJs.parse(TestPaths.asset("hijri.js").readText(), "umalqura"))
     }
 
     @Test fun hijriMonthsAreTwentyNineOrThirty() {
