@@ -38,7 +38,11 @@ mkdir -p shots
 mv home.png shots/00_home.png
 adb logcat -d -b crash > crash.txt 2>/dev/null || true
 # السويب الحقيقي: كل شاشة مسجّلة، صورة لكل واحدة، والحالة من الرندر نفسه.
-adb shell am instrument -w -r -e class com.zadmuslim.app2.ZadLiveSweepTest "$APP_ID.test/androidx.test.runner.AndroidJUnitRunner" > sweep.txt 2>&1; echo "SWEEP_EXIT=$?"
+# 2026-12-14 (عطل مقيس · رن 49182560424): السطر ده علّق **٤٦ دقيقة** (بدأ 00:18:44 وانتهى بالإلغاء
+# 01:04:51) من غير أي سقف — الرن كله اتاكل وأرتفاكت الصور طلع صفر. المحاكي نفسه كان سليم
+# (adb شغال 00:18:23 والتطبيق في المقدمة) فالعطل في `am instrument` مش في الـAVD.
+# السقف هنا ١٥ دقيقة، وبعده بنطبع آخر ٢٠ سطر من sweep.txt عشان السبب يبان مش يتخبى.
+timeout 900 adb shell am instrument -w -r -e class com.zadmuslim.app2.ZadLiveSweepTest "$APP_ID.test/androidx.test.runner.AndroidJUnitRunner" > sweep.txt 2>&1; echo "SWEEP_EXIT=$?" | tee -a sweep.txt
 tail -20 sweep.txt
 adb pull "/sdcard/Android/data/$APP_ID/files/screens/." shots/ || echo "::warning::سحب صور الشاشات فشل"
 adb pull "/data/data/$APP_ID/files/../cache/." shots_cache/ 2>/dev/null || true

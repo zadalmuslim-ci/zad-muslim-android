@@ -41,7 +41,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event.workflow_run.conclusion == 'success'
     name: "API ${{ matrix.api }} · ${{ matrix.arch }} · ${{ matrix.mode }}"
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 120
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       # 2026-12-13 (429 مقيس في رن 49050454236): ٥ جوبات بتنزّل نفس التبعيات في نفس الثانية ⇒

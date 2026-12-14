@@ -43,7 +43,7 @@ jobs:
   smoke:
     name: AVD smoke (API ${{ github.event.inputs.api_level || '34' }})
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 45
     env:
       APP_ID: com.zadmuslim.app2
       API_LEVEL: ${{ github.event.inputs.api_level || '34' }}
