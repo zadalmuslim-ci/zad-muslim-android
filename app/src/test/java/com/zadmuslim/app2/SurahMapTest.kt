@@ -74,9 +74,10 @@ class SurahMapTest {
         assertEquals("الفاتحة", s1.name)
         assertEquals(7, s1.ayahCount)  // design: pinned-by-contract
         assertEquals(1, s1.blocks.size)  // design: pinned-by-contract
-        // 2026-12-14 (عائلة أ): العدد ٢ كان مكتوبًا بالإيد جنب الملف المشحون (بقى ٤). العقد الباقي: الموضوعات
-        // مش فاضية، وكل `srcAyah` جوّه السورة.
-        assertTrue("الفاتحة لازم يكون فيها موضوعات", s1.blocks.sumOf { it.topics.size } > 0)
+        // 2026-12-14 (عائلة أ): العدد ٢ كان مكتوبًا بالإيد جنب الملف المشحون (بقى ٤). العدد المولّد
+        // من الملفات نفسها بيمسك النزول (٤ ← ١ يفشل)، والشرط الباقي: كل srcAyah جوّه السورة.
+        assertEquals("surahmap.001.topics (مولّد من surah_maps/surah_map_001.json)",
+            ContentCounts.pinned("surahmap.001.topics"), s1.blocks.sumOf { it.topics.size })
         assertTrue("سورة الفاتحة لازم يكون فيها محاور", s1.blocks.isNotEmpty())
         for (b in s1.blocks) for (t in b.topics) assertTrue("آية خارج السورة: ${t.srcAyah}", t.srcAyah in 1..7)
 
@@ -159,9 +160,9 @@ class SurahMapTest {
                 assertTrue("موضوع بلا مرجع تفسير في سورة $n", t.tafsirBookAr.isNotEmpty())
             }
         }
-        // 2026-12-14 (عائلة أ): ٩١ كان رقمًا مكتوبًا بالإيد جنب الملفات المشحونة (بقيت ١٧٠).
-        // العدّاد بيتطبع للسجل؛ العقد الباقي هو إن كل موضوع له مرجع تفسير (الشرط اللي فوق).
-        println("SURAHMAP_LOOSE=$loose")
+        // 2026-12-14 (عائلة أ): ٩١ كان رقمًا مكتوبًا بالإيد (بقى ١٧٠). العدد المولّد من الملفات المشحونة
+        // بيمسك التغيّر، والشرط الباقي: كل موضوع له مرجع تفسير (اللي فوق).
+        assertEquals("surahmap.loose (مولّد من surah_maps/*.json)", ContentCounts.pinned("surahmap.loose"), loose)
     }
 
     /** كل عنوان مرجعه جوّه نطاق موضوعه — مش آية من برّه النطاق (قرار ٠٨:٤٢). */
@@ -178,9 +179,9 @@ class SurahMapTest {
                 )
             }
         }
-        // 2026-12-14 (عائلة أ): ١٠٦٣ كان رقمًا مكتوبًا بالإيد جنب الملفات المشحونة (بقيت ٢٤٠٧).
-        // العدّاد بيتطبع للسجل؛ العقد الباقي هو إن كل عنوان جوّه نطاق موضوعه (الشروط اللي فوق).
-        println("SURAHMAP_TOPICS=$checked")
+        // 2026-12-14 (عائلة أ): ١٠٦٣ كان رقمًا مكتوبًا بالإيد (بقى ٢٤٠٧). العدد المولّد من الملفات
+        // المشحونة بيمسك النزول، والشرط الباقي: كل عنوان جوّه نطاق موضوعه (اللي فوق).
+        assertEquals("surahmap.topics (مولّد من surah_maps/*.json)", ContentCounts.pinned("surahmap.topics"), checked)
     }
 
     /** الحركة بتتخطى لما النظام يطلب تقليل الحركة — دي مش اختيارية. */

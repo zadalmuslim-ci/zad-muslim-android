@@ -81,7 +81,9 @@ class TafsirHisnTest {
         // 2026-12-14 (عائلة أ): ١٣٢/٢٦٧ كانوا أرقامًا مكتوبة بالإيد جنب المحتوى المشحون، والمحتوى بقى ١٣٥.
         // العدّاد بيتطبع للسجل، والعقد الباقي هو الخصائص اللي تحت (عنوان لكل باب، وكل باب فيه نص).
         println("HISN_CHAPTERS=${chs.size} HISN_TEXTS=${texts}")
-        assertTrue("hisn must have chapters", chs.isNotEmpty())
+        assertEquals("hisn.chapters (مولّد من vol/data/hisn106.js)", ContentCounts.pinned("hisn.chapters"), chs.size)
+        // عدد النصوص ما بيتولّدش: عدّاد الأب في التطبيق (٢٦٧) مش نفس عدّاد الملف الخام (٣٤٥)،
+        // ومولّد بيطلّع رقم مختلف عن القارئ أسوأ من مفيش مولّد. الشرط الباقي: كل باب له نص.
         assertTrue("hisn must have texts", texts > 0)
         assertTrue(chs.all { it.title.isNotBlank() })
         assertTrue(chs.count { it.texts.isEmpty() } == 0)
