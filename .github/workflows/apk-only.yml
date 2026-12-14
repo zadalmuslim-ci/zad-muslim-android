@@ -27,6 +27,18 @@ jobs:
       GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g
     steps:
     - uses: actions/checkout@v4
+    - name: Gate - zsi_keys.tsv is generated, never committed
+      run: |
+        set -euo pipefail
+        # 2026-12-14 (قرار main): الملف مولّد بـ`tools/zsi_openable.py` وبينكتب في كل بناء، ومش بيتشحن.
+        # النسخة المشحونة كانت `keys=496` والمولّد بيكتب `keys=729` (رن 49213798900: 28,834 بايت مقابل
+        # 19,834 المشحونة)، وبصمتها في `Integrity.kt` + `content_manifest.txt` فضلت على القديم، فالـAPK
+        # المشحون بيعلن ملف بيانات غلط. النسخة المشحونة كمين، فالبناء بيفشل لو رجعت.
+        if [ -e app/src/main/assets/zsi_keys.tsv ]; then
+          echo "::error::app/src/main/assets/zsi_keys.tsv موجود في الشجرة — مولّد ومش بيتشحن. شيله: git rm app/src/main/assets/zsi_keys.tsv"
+          exit 1
+        fi
+        echo "ZSI_KEYS_NOT_COMMITTED=OK"
     - name: Gate tools referenced by the workflows exist
       run: |
         set -euo pipefail
