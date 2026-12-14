@@ -86,13 +86,11 @@ jobs:
       # cryptography.exceptions.InvalidTag (tools/zpk_unseal.py:55 عبر :99): keys.bin متلفّف
       # بمفتاح مش اللي الـCI بيشتقّه. CI_CERT_SHA=17a76fba مقابل RELEASE_CERT_PIN=96b3e0aa.
       # الهدف من الرن ده رقم واحد: الحجم. الـAPK ده موقّع بالمفتاح الأصلي، مش بمفتاح الـCI.
-      if: false
       run: "set -euo pipefail\npython3 -m pip install --quiet --break-system-packages cryptography 2>/dev/null \\\n  || python3 -m pip install --quiet cryptography 2>/dev/null || true\npython3 tools/zpk_unseal.py\
         \ --keys-bin app/src/main/assets/keys.bin \\\n  --from-pin \"$RELEASE_CERT_PIN\" --to-pin \"$CI_CERT_SHA\" --out app/src/debug/assets/keys.bin\n"
     - name: Re-pin keys.bin after the re-wrap (the dex and the asset must agree)
       # 2026-12-14: معطّل مع خطوة الـre-wrap اللي فوقها — بيقرا ملفها الناتج (app/src/debug/assets/keys.bin)
       # وبيعيد تثبيت بصمته في Integrity.kt. الرن 49213592253 وقع هنا بعد تعطيل الـre-wrap.
-      if: false
       run: "set -euo pipefail\nK=app/src/debug/assets/keys.bin\nH=$(sha256sum \"$K\" | cut -d' ' -f1)\nS=$(stat -c%s \"$K\")\necho \"REWRAPPED_KEYS_BIN=$H $S\"\npython3 - \"$H\" \"$S\" <<'PY'\nimport re,\
         \ sys\nh, s = sys.argv[1], sys.argv[2]\np = 'app/src/main/java/com/zadmuslim/app2/Integrity.kt'\nt = open(p, encoding='utf-8').read()\nnew, n = re.subn(r'\"keys\\.bin\" to Pair\\(\"[0-9a-f]{64}\"\
         , \\d+L\\)',\n                 '\"keys.bin\" to Pair(\"%s\", %sL)' % (h, s), t)\nassert n == 1, 'keys.bin pin not found in Integrity.kt (%d)' % n\nprint('repinned keys.bin ->', h, s)\n# 2026-12-13\
