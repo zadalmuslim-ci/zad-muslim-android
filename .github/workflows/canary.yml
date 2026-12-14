@@ -1,0 +1,47 @@
+# canary.yml — يحقن أعطالًا حقيقية في الكود اللي كل ملف تست بيغطيه، ويشغّل التست.
+# التست اللي بيفضل أخضر والعطل جوّه = ما بيمسكش العطل. مفيش حذف ومفيش تعديل على الشجرة.
+#
+# التشغيل: workflow_dispatch، وتقدر تحدد الشريحة (shard) وعدد الأعطال لكل ملف.
+# المخرج: artifact اسمه canary-<shard> فيه canary.tsv — نفس أعمدة canary-core.tsv.
+name: gate-test-canary
+on:
+  workflow_dispatch:
+    inputs:
+      shard:
+        description: 'رقم الشريحة (0-based)'
+        required: false
+        default: '0'
+      shards:
+        description: 'عدد الشرائح'
+        required: false
+        default: '8'
+      mutations:
+        description: 'عدد الأعطال لكل ملف'
+        required: false
+        default: '3'
+jobs:
+  canary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: شغّل الكاناري على شريحة
+        env:
+          SHARD: ${{ github.event.inputs.shard }}
+          SHARDS: ${{ github.event.inputs.shards }}
+          MUT: ${{ github.event.inputs.mutations }}
+        run: |
+          set -euo pipefail
+          python3 tools/canary_run.py \
+            --shard "$SHARD" --shards "$SHARDS" --mutations "$MUT" \
+            --out canary-$SHARD.tsv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: canary-${{ github.event.inputs.shard }}
+          path: canary-${{ github.event.inputs.shard }}.tsv
