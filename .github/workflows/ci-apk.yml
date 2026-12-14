@@ -207,13 +207,15 @@ jobs:
           test -n "${sz:-}" || { echo "::error::assets/oi_search.idx.xz مش جوه الـAPK"; exit 1; }
           test "$sz" -gt 4000000 || { echo "::error::الفهرس في الـAPK $sz بايت — مش فهرس حقيقي"; exit 1; }
 
-      - name: Gate STDLIB-SHADOW (مفيش ملف في tools/ اسمه اسم وحدة stdlib)
+      - name: Gate STDLIB-SHADOW + TOOL-IMPORTS (كل أداة في tools/ قادرة تشتغل)
         # 2026-12-14 (عيب مقيس): tools/numbers.py كان بيحجب numbers بتاعة stdlib ⇒ numpy وdecimal
         # بيفشلوا ⇒ ٣ أدوات صور عمرها ما اشتغلت. البوابة بتمنع الصنف كله من الرجوع.
         run: |
           set -euo pipefail
           python3 tools/gate_stdlib_shadow.py --tree .
           python3 tools/gate_stdlib_shadow.py --tree . --canary
+          python3 tools/gate_tool_imports.py --tree . --allow tools/TOOL_IMPORTS_ALLOW.tsv
+          python3 tools/gate_tool_imports.py --tree . --canary
 
       - name: Gate XZ-EXT-PARITY (static — نفس الامتدادات في الأداة والقارئ)
         run: |

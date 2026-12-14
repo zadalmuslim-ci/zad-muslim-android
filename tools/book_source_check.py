@@ -20,8 +20,8 @@
 """
 import argparse, json, lzma, re, sys, unicodedata, os
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from oiconv import convert
+# 2026-12-14: `oiconv` (تحويل mARkdown) اتشال من الريبو ومش هيتكتب. الكتب بقت `.lzma` سايبة في
+# `app/src/main/assets/vol/data/oi_lz/`، والفك بـ`lzma` من الـstdlib — أداة واحدة، صفر موديول جديد.
 
 HAR = re.compile('[\u064B-\u0652\u0670\u0653-\u0655\u06D6-\u06ED]')
 NONAR = re.compile('[^\u0621-\u063A\u0641-\u064A\u0671-\u06D3 ]+')
@@ -31,14 +31,22 @@ HEAD = re.compile(r'^/\*.*?\*/\nwindow\.DB=.*?DB\.oi\["[^"]+"\]=', re.S)
 
 
 def words_of(path, lzma_in=False):
+    """المدخل `.lzma` (lzma-alone) زي اللي في الشجرة — الفك بـstdlib، والكشف تلقائي.
+
+    `lzma_in` مسيبة للتوصيف القديم: بقى الافتراضي، والملف غير المضغوط بيترفض برسالة صريحة
+    بدل ما يتحوّل بتحويل مش موجود.
+    """
     raw = open(path, 'rb').read()
-    if lzma_in:
+    try:
         t = lzma.decompress(raw, format=lzma.FORMAT_ALONE).decode('utf-8')
-        m = HEAD.match(t)
+    except lzma.LZMAError:
+        raise SystemExit('%s: مش .lzma (lzma-alone). مرّر ملف .lzma من app/src/main/assets/vol/data/oi_lz' % path)
+    m = HEAD.match(t)
+    if m:
         obj, _ = json.JSONDecoder().raw_decode(t[m.end():])
         stream = '\n'.join(a + ('\n' + b if b else '') for a, b in obj)
     else:
-        stream = '\n'.join(a + ('\n' + b if b else '') for a, b in convert(raw.decode('utf-8', 'replace')))
+        stream = t
     t = HAR.sub('', unicodedata.normalize('NFC', stream))
     return [w for w in NONAR.sub(' ', t).translate(SPELL).split() if w]
 
