@@ -152,10 +152,22 @@ class ScreenProbeDataTest {
         if (!src.isFile) throw IllegalStateException("Screens.kt not found at " + src.path)
         // 2026-12-11: الشاشة الموصوفة بتتسجّل بـ`SpecRegistry.of("id")` كمان، والعدد ٨٢ ما اتغيّرش
         // لأنها لسه شاشات يد (بقت موصوفة، مش مولّدة).
-        val text = src.readText()
+        // 2026-12-14: العدّ على **نص الملف** كامل، والتعليقات بتتعدّ معاه. النهارده الأثر صفر — كل معرّف مكتوب في
+        // تعليق (`azkar` · `placeItem` · `hifzHide` · `pdfReader`) له تعريف حقيقي كمان، فالمجموعة ١٣٢ قبل وبعد.
+        // بس العدد مصدره النص، فأي تعليق بمعرّف مش موجود هيدخل العدّ من غير ما حد يقصد. التعليقات بتتشال الأول
+        // فالعدّ على تعريفات حقيقية بس. (الحل الأمثل العدّ من `Registry.all()` نفسه، بس ده بيلغي الفرق بين شاشة
+        // يد وشاشة مولّدة اللي التست ده موجود عشانه.)
+        val text = withoutComments(src.readText())
         return (Regex("ScreenDef\\(\"([a-zA-Z0-9]+)\"").findAll(text).map { it.groupValues[1] } +
             Regex("SpecRegistry\\.of\\(\"([a-zA-Z0-9_]+)\"\\)").findAll(text).map { it.groupValues[1] }).toSet()
     }
+
+    /** نص المصدر بلا تعليقات: `/* … *\/` و`// …` — عشان الـregex ما يعدّش تعريفًا مكتوبًا في تعليق. */
+    private fun withoutComments(t: String): String =
+        Regex("/\\*[\\s\\S]*?\\*/").replace(t, " ").lineSequence().joinToString("\n") { l ->
+            val i = l.indexOf("//")
+            if (i >= 0) l.substring(0, i) else l
+        }
 
     /**
      * Screens with no data on a tree that has the small content files but not the pack: each one is here with its
