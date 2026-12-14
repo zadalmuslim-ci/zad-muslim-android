@@ -16,11 +16,13 @@
 """
 import glob
 import os
+import re
 from collections import Counter
 import subprocess
 import sys
 
 BASELINE = os.path.join("tools", "ci_step_timeout_baseline.tsv")
+UNBUF_BASELINE = os.path.join("tools", "ci_python_unbuffered_baseline.tsv")
 MARK = "python3"
 
 
@@ -113,8 +115,44 @@ def scan(root):
     return None
 
 
-def load_baseline(root):
-    p = os.path.join(root, BASELINE)
+def scan_unbuffered(files):
+    """قاعدة تانية على نفس الخطوات: `python3` بلا `-u` ومخرجاته على `tee` = لوج أعمى.
+
+    2026-12-14 (باتش المتمم، مقيس): `python3 tools/mutammim.py cycle | tee mutammim_cycle.txt`
+    بلا `-u` بيكتب مخرجاته في بلوك، فالملف يفضل **صفر بايت** لحد ما العملية تخلص. أنا استنتجت
+    «الخطوة ماعملتش حاجة في ١٢ دقيقة» من ملف فاضي، والملف كان هيفضل فاضي حتى لو الدورة خلصت
+    في ثانية. الصنف السادس من أصناف البلع: **بافر الـpipe بيدّي «صفر مخرجات» على شغل شغّال.**
+    """
+    try:
+        import yaml
+    except ImportError:
+        return None
+    out = []
+    for f in files:
+        try:
+            doc = yaml.safe_load(open(f, encoding="utf-8")) or {}
+        except Exception:
+            continue
+        for job_name, job in (doc.get("jobs") or {}).items():
+            if not isinstance(job, dict):
+                continue
+            for st in job.get("steps") or []:
+                if not isinstance(st, dict):
+                    continue
+                run = str(st.get("run") or "")
+                if MARK not in run or "tee" not in run:
+                    continue
+                if "python3 -u" in run or "python3 -u " in run:
+                    continue
+                if re.search(r"python3\s+-(?!u)\w", run):  # فلاج تاني مش -u
+                    continue
+                label = str(st.get("name") or "").strip() or " ".join(run.split())[:60]
+                out.append((os.path.basename(f), str(job_name), label))
+    return out
+
+
+def load_baseline(root, name=None):
+    p = os.path.join(root, name or BASELINE)
     if not os.path.exists(p):
         return set()
     out = set()
@@ -146,7 +184,22 @@ def measure(root):
     for k in want:
         for _ in range(max(0, want[k] - have.get(k, 0))):
             stale.append(k)
+    ub = scan_unbuffered(files) or []
+    ub_keys = [key(t) for t in ub]
+    ub_base = load_baseline(root, UNBUF_BASELINE)
+    uh, uw = Counter(ub_keys), Counter(ub_base)
+    ub_new, ub_stale = [], []
+    for k in uh:
+        for _ in range(max(0, uh[k] - uw.get(k, 0))):
+            ub_new.append(k)
+    for k in uw:
+        for _ in range(max(0, uw[k] - uh.get(k, 0))):
+            ub_stale.append(k)
     return {
+        "unbuf": ub_keys,
+        "unbuf_new": sorted(ub_new),
+        "unbuf_stale": sorted(ub_stale),
+        "unbuf_baseline": sum(uw.values()),
         "parser": label,
         "files": len(files),
         "steps": steps,
@@ -174,7 +227,7 @@ def canary():
             os.remove(f)
         open(os.path.join(w, "wf.yml"), "w").write(body)
         m = measure(root)
-        got = (m is not None and len(m["new"]) > 0)
+        got = (m is not None and (len(m["new"]) > 0 or len(m["unbuf_new"]) > 0))
         cases.append((name, got == expect_new, m))
 
     case("python3 بلا سقف ⇒ لازم تمسك",
@@ -187,6 +240,10 @@ def canary():
          "jobs:\n  a:\n    steps:\n      - name: s\n        run: echo hi\n", False)
     case("python3 في اسم الخطوة بس، والـrun بلا python3 ⇒ ماتمسكش",
          "jobs:\n  a:\n    steps:\n      - name: python3 helper\n        run: echo hi\n", False)
+    case("python3 | tee بلا -u ⇒ لازم تمسك (بافر = لوج أعمى)",
+         "jobs:\n  a:\n    steps:\n      - name: s\n        timeout-minutes: 9\n        run: python3 tools/x.py cycle | tee out.txt\n", True)
+    case("python3 -u | tee ⇒ لازم تعدّي",
+         "jobs:\n  a:\n    steps:\n      - name: s\n        timeout-minutes: 9\n        run: python3 -u tools/x.py cycle | tee out.txt\n", False)
     shutil.rmtree(root, ignore_errors=True)
     bad = [c for c in cases if not c[1]]
     for name, ok, m in cases:
@@ -216,6 +273,10 @@ def main(argv):
           % (m["files"], m["steps"], m["python_steps"], m["parser"]))
     print("BASELINE=%d OFFENDERS=%d distinct=%d NEW=%d STALE=%d"
           % (m["baseline_lines"], len(m["offenders"]), m["distinct"], len(m["new"]), len(m["stale"])))
+    print("UNBUFFERED=%d BASELINE=%d NEW=%d STALE=%d"
+          % (len(m["unbuf"]), m["unbuf_baseline"], len(m["unbuf_new"]), len(m["unbuf_stale"])))
+    for k in m["unbuf_new"]:
+        print("UNBUF-NEW\t" + k.replace("\t", " · "))
     for k in m["new"]:
         print("NEW\t" + k.replace("\t", " · "))
     for k in m["stale"][:20]:
@@ -237,9 +298,17 @@ def main(argv):
                 fh.write(k + "\n")
         print("BASELINE_WRITTEN=%d lines, %d distinct keys -> %s"
               % (len(m["offenders"]), m["distinct"], p))
+        q = os.path.join(root, UNBUF_BASELINE)
+        with open(q, "w", encoding="utf-8") as fh:
+            fh.write("# خطوات python3 بلا -u ومخرجها على tee — لوج أعمى (بافر). دَين قديم مسجّل.\n")
+            fh.write("# كل سطر: ملف · جوب · اسم الخطوة. امسح السطر لما تضيف -u.\n")
+            for k in sorted(m["unbuf"]):
+                fh.write(k + "\n")
+        print("UNBUF_BASELINE_WRITTEN=%d lines -> %s" % (len(m["unbuf"]), q))
         return 0
 
-    fail = bool(m["new"]) or ("--strict-stale" in flags and bool(m["stale"]))
+    fail = (bool(m["new"]) or bool(m["unbuf_new"])
+            or ("--strict-stale" in flags and bool(m["stale"] or m["unbuf_stale"])))
     print("VERDICT=%s" % ("FAIL" if fail else "PASS"))
     return 1 if fail else 0
 
