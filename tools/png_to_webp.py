@@ -16,6 +16,14 @@ import argparse
 import glob
 import os
 import sys
+
+# 2026-12-14 (عيب مقيس): `python3 tools/png_to_webp.py` بيفشل قبل ما يبدأ —
+#   AttributeError: module 'numbers' has no attribute 'Integral'
+# السبب: `sys.path[0]` بيبقى `tools/`، وفيه `tools/numbers.py` (سجل الأرقام)، فـ`import numpy`
+# بياخد `numbers` الغلط بدل الـstdlib. الإصلاح: نشيل مجلد السكربت من المسار **قبل** numpy.
+_HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:] = [q for q in sys.path if os.path.abspath(q or '.') != _HERE]
+
 import numpy as np
 from PIL import Image
 
