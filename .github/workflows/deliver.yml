@@ -13,6 +13,15 @@ on:
     paths:
       - '.ship/deliver'
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "اسم الإصدار (فاضي = deliver-<date>-<sha>-<run>)"
+        required: false
+        default: ""
+      prerelease:
+        description: "إصدار تجريبي — مش تسليم"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -164,10 +173,15 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          TAG="deliver-$(date -u +%Y%m%d)-${GITHUB_SHA::7}-${GITHUB_RUN_ID}"
+          TAG="${{ inputs.tag }}"
+          if [ -z "$TAG" ]; then TAG="deliver-$(date -u +%Y%m%d)-${GITHUB_SHA::7}-${GITHUB_RUN_ID}"; fi
+          # 2026-12-14: الپاتش الأصلي كان بيحسب PRE و**مش بيستخدمه** — العَلم كان بيتحسب ويتباع،
+          # والإصدار بينزل عادي. الفلاج بقى في آخر أمر الإنشاء.
+          PRE=""
+          if [ "${{ inputs.prerelease }}" = "true" ]; then PRE="--prerelease"; fi
           gh release create "$TAG" OUT/zad-ship.apk OUT/zad_corpus.pack OUT/sha.txt OUT/pack.txt \
             --repo "$GITHUB_REPOSITORY" --title "$TAG" \
-            --notes "deliver line — signed ship APK · sha256 في sha.txt · الإثبات: gh attestation verify zad-ship.apk --repo $GITHUB_REPOSITORY" --latest=false
+            --notes "deliver line — signed ship APK · sha256 في sha.txt · الإثبات: gh attestation verify zad-ship.apk --repo $GITHUB_REPOSITORY" --latest=false $PRE
           URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/zad-ship.apk"
           PURL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/zad_corpus.pack"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"

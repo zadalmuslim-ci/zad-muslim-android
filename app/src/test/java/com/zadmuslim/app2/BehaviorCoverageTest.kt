@@ -99,7 +99,7 @@ class BehaviorCoverageTest {
     }
     companion object {
         /** سقف الـbaseline: بينزل كل مرة شاشة تتغطى، ومينفعش يطلع. */
-        const val BASELINE_MAX = 2
+        const val BASELINE_MAX = 1
 
         /** الشاشات اللي لسه ملهاش تست سلوك، بالاسم مش بالعدد. أي شاشة جديدة من غير تست بتفشل. */
         // 2026-12-13: `narrator` (شاشة شبكة الإسناد، پاتش الإسناد ١٩) دخلت الشجرة بلا صف تغطية.
@@ -108,6 +108,6 @@ class BehaviorCoverageTest {
         // `libLicenses` (Screens.kt، من 9d2cd17c) و`worldmap` (من db3de174) دخلوا الشجرة على التكامل
         // 84f90002 بلا صف تغطية، فـG79 وG46 كانوا حمرا قبل الدمج. السقف اترفع 0⇒2 بقرار main
         // وبصف في tools/DECISIONS.tsv (screen-coverage-2). التستات بند منفصل.
-        val BASE_UNCOVERED: Set<String> = setOf("libLicenses", "worldmap")  // مكتوب setOf() مش emptySet() عشان G46 بتقرا الشكل ده.
+        val BASE_UNCOVERED: Set<String> = setOf("libLicenses")  // مكتوب setOf() مش emptySet() عشان G46 بتقرا الشكل ده.
     }
 }
