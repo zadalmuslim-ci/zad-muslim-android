@@ -95,7 +95,10 @@ def actionlint(paths):
             continue
     if exe is None:
         return None, []
-    r = subprocess.run([exe] + paths, capture_output=True, text=True)
+    # `if: false` هو العُرف المتعارف عليه لخطوة معطّلة عن قصد مع تعليق مكتوب؛ actionlint بيعلّم عليه
+    # كـ`if-cond`. بنستثني الرسالة دي بالحرف (مش القاعدة كلها) عشان خطوة معطّلة صراحةً تفضل مقروءة.
+    r = subprocess.run([exe, "-ignore", 'constant expression "false" in condition'] + paths,
+                       capture_output=True, text=True)
     out = [l for l in (r.stdout + r.stderr).splitlines() if l.strip()]
     return exe, out
 
