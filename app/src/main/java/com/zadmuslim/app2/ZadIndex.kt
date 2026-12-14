@@ -1,6 +1,8 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import zadcore.ReadFail
+
 /**
  * فهرس واحد لكل محتوى التطبيق — الدمج الشامل.
  *
@@ -143,7 +145,11 @@ internal object ZadIndex {
     /** نص الشاشات المحفوظ في `screens_snap.json`: بيتفهرس مرة واحدة، وكل سطر بيرجع لشاشته. */
     private fun snapHits(out: MutableList<IndexHit>, registered: Set<String>) {
         val m = runCatching { Snaps.map }
-            .onFailure { ErrLog.log("search.snap", it.message ?: it.javaClass.simpleName) }
+            .onFailure {
+                // 2026-12-14: فشل قراءة لقطات الشاشات كان بيقلّل نتايج البحث بلا ما حد يعرف.
+                ReadFail.fail("search.snap", "screens_snap.json", it.message ?: it.javaClass.simpleName)
+                ErrLog.log("search.snap", it.message ?: it.javaClass.simpleName)
+            }
             .getOrNull() ?: return
         for ((id, entry) in m) {
             val sid = id?.toString() ?: continue

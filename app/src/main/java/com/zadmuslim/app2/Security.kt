@@ -4,6 +4,8 @@
  */
 package com.zadmuslim.app2
 
+import zadcore.ReadFail
+
 
 import android.content.Context
 import java.io.File
@@ -381,7 +383,11 @@ class SoftKeys : Keys {
     override fun encrypt(plain: ByteArray, aad: String): ByteArray { val iv = ByteArray(Seal.IV).also { java.security.SecureRandom().nextBytes(it) }; return Seal.encrypt(aes, plain, aad, iv) }
     override fun decrypt(blob: ByteArray, aad: String): ByteArray? {
         val r = Seal.open(aes, blob, aad)
-        if (!r.ok) ErrLog.log("SEAL", "open " + aad + ": " + r.fault + " " + r.why)
+        if (!r.ok) {
+            ErrLog.log("SEAL", "open " + aad + ": " + r.fault + " " + r.why)
+            // 2026-12-14: نفس العيب بتاع الكيستور: `null` بلا سبب معناه «مفيش بيانات». السبب بقى مسمّى.
+            CryptoFault.note(aad.take(60) + ": " + r.fault)
+        }
         return r.plain
     }
     override fun hmac(data: ByteArray): ByteArray = Mac.getInstance("HmacSHA256").also { it.init(mac) }.doFinal(data)
@@ -412,10 +418,24 @@ class KeystoreKeys : Keys {
         c.updateAAD(aad.toByteArray(Charsets.UTF_8)); c.doFinal(blob.copyOfRange(12, blob.size))
     } catch (e: Throwable) {
         // المفتاح في الكيستور مش بيطلع بره، فالتشخيص هنا هو اسم الاستثناء بس — ومن غيره كان `null` بلا سبب.
-        ErrLog.log("KEYSTORE", "decrypt " + aad + ": " + e.javaClass.simpleName)
+        // 2026-12-14: السبب بقى مسمّى ومتعدّد، و`NO_KEY` بتفرّق «مفتاح الجهاز مش موجود» عن «الملف اتغيّر».
+        CryptoFault.note((if (KeyHolder.readOnly) "NO_KEY " else "") + aad.take(60) + ": " + e.javaClass.simpleName)
         null
     }
     override fun hmac(data: ByteArray): ByteArray = Mac.getInstance("HmacSHA256").also { it.init(macKey()) }.doFinal(data)
+}
+
+/**
+ * سبب فشل الفكّ الأخير. قبل 2026-12-14 كان `decrypt` بيرجّع `null` لمّا يفشل،
+ * و`null` نفسه معناه «مفيش بيانات» عند كل مستدعي: تفضيل مشفّر بيرجع لافتراضي
+ * بلا رسالة، والفرق بين «مفتاح غلط» و«الملف اتغيّر» كان ضايع.
+ * السبب بقى مسمّى هنا، و`CryptoStore.read` بيعدّه في [ReadFail] باسم الملف المنطقي.
+ */
+object CryptoFault {
+    @Volatile var last: String? = null
+    @Volatile var count: Int = 0
+    fun note(why: String) { last = why; count++; ErrLog.log("KEYSTORE", "decrypt failed: " + why) }
+    fun resetForTest() { last = null; count = 0 }
 }
 
 object KeyHolder {
@@ -716,11 +736,21 @@ object CryptoStore {
            كانت لسه بتحوّل الاسم مسارًا: `read("../zad_corpus.pack")` بيفتح ملف بره المجلد، والاسم المتخزن
            في `stale/` محمي، لكن **المصدر** مش محمي — ولما الفك يفشل `keepStale` بينقل الملف من مكانه.
            يعني قراءة واحدة باسم فيه `../` بتشيل الكوربس. التحقق هنا قبل أي `File(dir, name)` وقبل `keepStale`. */
-        if (!nameOk(name)) { ErrLog.log("STATE", "enc-read: refused name " + LogRedact.clean(name).take(80)); return null }
+        if (!nameOk(name)) {
+            ErrLog.log("STATE", "enc-read: refused name " + LogRedact.clean(name).take(80))
+            // 2026-12-14: اسم مرفوض مش «مفيش بيانات» — طلب خراب ولازم يتعدّ.
+            ReadFail.fail("crypto.name", LogRedact.clean(name).take(80), "BAD_NAME")
+            return null
+        }
         val stored = File(dir, diskName(name))
         // ملف قديم بالاسم المنطقي (أو في مجلد متداخل من قبل الترميز) بيتقري مرة، وبيتنقل لاسمه المشتق.
         ledgerLoad()
-        if (locked) { ErrLog.log("CRYPTO", name + " not served: state is locked, no counter ledger survived"); return null }
+        if (locked) {
+            ErrLog.log("CRYPTO", name + " not served: state is locked, no counter ledger survived")
+            // 2026-12-14: الحالة المقفولة كانت بترجّع `null` لكل مفتاح — أي تفضيل يبان كأنه مش محفوظ.
+            ReadFail.fail("crypto.locked", name, "STATE_LOCKED")
+            return null
+        }
         val oldPath: File? = if (stored.isFile) null else legacyFile(name)
         val f = if (stored.isFile) stored else (oldPath ?: return null)
         var legacy = false
@@ -729,6 +759,9 @@ object CryptoStore {
         if (raw == null) {
             if (StatePolicy.outcome(existed = true, opened = false) == StatePolicy.Outcome.LOST) keepStale(name, f, "will not authenticate")
             ErrLog.log("CRYPTO", name + " failed authentication and was ignored")
+            // 2026-12-14 (فقدان بيانات): البلوب موجود ومش بيفكّ — وده مش «مفيش بيانات».
+            // الاثنين كانوا `null`، فالمستدعي كان بيرجع للافتراضي بلا رسالة. السبب من [CryptoFault].
+            ReadFail.fail("crypto.read", name, CryptoFault.last ?: "AUTH_FAILED")
             return null
         }
         if (oldPath != null && oldPath.name != stored.name) Guard.safe("enc-migrate", Unit) { if (oldPath.renameTo(stored)) ErrLog.log("STATE", name + " moved to its derived file name") }
@@ -740,6 +773,7 @@ object CryptoStore {
             if (!Seq.verdict(seen, n)) {
                 keepStale(name, f, "counter " + n + " older than " + seen)
                 ErrLog.log("ROLLBACK", name + ": counter " + n + " is older than " + seen + " — refused")
+                ReadFail.fail("crypto.rollback", name, "counter " + n + " < " + seen)
                 return null
             }
             if (n > seen) { seqs[key] = n; ledgerSave() }

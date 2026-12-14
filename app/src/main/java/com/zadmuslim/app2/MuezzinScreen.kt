@@ -1,6 +1,8 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import zadcore.ReadFail
+
 import com.zadmuslim.app2.ui.Pad
 
 import android.content.Context
@@ -337,6 +339,8 @@ fun AdhanSettings(ctx: Context, onPreview: (String) -> Unit = {}) {
     // 2026-12-14: الخطوة بقت state زي `notifOk`. قبل كده كانت بتتحسب مرة عند التركيب، فبعد ما المستخدم
     // يرجع من إعدادات النظام الزرار كان لسه شايل قرار قديم (رفض دائم اتغيّر، أو إذن اتاخد).
     var notifStep by remember { mutableStateOf(NotificationGate.stepNow(ctx)) }
+    // 2026-12-14: زرار «افتح إعدادات النظام» كان لمّا يفشل يضغط ومايحصلش حاجة.
+    var openFail by remember { mutableStateOf(false) }
     val askNotification: () -> Unit = {
         when (notifStep) {
             NotificationGate.Step.REQUEST -> {
@@ -382,10 +386,21 @@ fun AdhanSettings(ctx: Context, onPreview: (String) -> Unit = {}) {
                 val i = if (Build.VERSION.SDK_INT >= 31) Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + ctx.packageName))
                         else Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + ctx.packageName))
                 i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); ctx.startActivity(i)
-            }.onFailure { ErrLog.log("adhan.settings", "settings intent refused: " + (it.message ?: it.javaClass.simpleName)) }
+            }.onFailure {
+                openFail = true
+                ErrLog.log("adhan.settings", "settings intent refused: " + (it.message ?: it.javaClass.simpleName))
+                ReadFail.fail("adhan.settings", "openAppSettings", it.message ?: it.javaClass.simpleName)
+            }
         }, Modifier.testTag("adhan_perm_button")) {
             Text(if (notifStep == NotificationGate.Step.REQUEST) "اسمح بالإشعارات" else "افتح إعدادات النظام")
         }
+    }
+    if (openFail) {
+        Text(
+            "مقدرتش أفتح إعدادات النظام — افتحها بنفسك: إعدادات الجهاز ← التطبيقات ← زاد المسلم ← الإشعارات.",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.testTag("adhan_settings_fault"),
+        )
     }
     Row {
         Text("المدينة: ", Modifier.padding(top = Pad.s12))

@@ -1,5 +1,7 @@
 package com.zadmuslim.app2
 
+import zadcore.ReadFail
+
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -49,6 +51,8 @@ object PeriodicCheck {
         if (!f.isFile || f.length() > 24L) null
         else f.readText().trim().toLongOrNull()?.takeIf { it > 0L }
     } catch (t: Throwable) {
+        // 2026-12-14: ختم موجود ومش مقروء كان بيترجم لـ«مفيش ختم» — فالفحص الدوري يتكرر بلا سبب معروف.
+        ReadFail.fail("periodic.stamp", f.name, t.javaClass.simpleName)
         null
     }
 

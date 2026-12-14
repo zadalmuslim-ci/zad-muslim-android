@@ -1,6 +1,8 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import zadcore.ReadFail
+
 import zadcore.SearchIndex
 import java.io.ByteArrayInputStream
 import java.io.File
@@ -48,6 +50,12 @@ object ZsiIndex {
     @Volatile var opens: Int = 0
         private set
 
+    /** سبب آخر فشل في فتح الفهرس المشحون، أو `null` لو الفتح نجح.
+     *  2026-12-14: كل مسار فشل كان بيرجّع `null` بس، فاللي برّا كان بيقول
+     *  «no-shipped-index» وهو مايعرفش إذا كان الأصل مش موجود، ولا الفكّ فشل، ولا الملف مش فهرس. */
+    @Volatile var lastFault: String? = null
+        private set
+
     /** مسار الملف المفكوك — بيتعرض في شاشة الفحص. */
     fun path(): File? = try { File(DataStore.dir.parentFile, NAME) } catch (e: Throwable) { null }
 
@@ -73,13 +81,17 @@ object ZsiIndex {
         if (f.isFile) SafeRead.sha256(f) else null
     } catch (e: Throwable) {
         ErrLog.log("zsi", "حساب بصمة المفكوك فشل: " + e.javaClass.simpleName)
+        // بصمة مش محسوبة = «مش متحقّق»، وده مش «سليم».
+        ReadFail.fail("zsi.sha", f.name, e.javaClass.simpleName)
         null
     }
 
     fun open(): Open? {
         val t0 = System.nanoTime()
+        lastFault = null
         val dir = try { DataStore.dir.parentFile } catch (e: Throwable) {
             ErrLog.log("zsi", "filesDir مش جاهز: " + e.javaClass.simpleName)
+            lastFault = ReadFail.fail("zsi.open", "filesDir", e.javaClass.simpleName)
             return null
         }
         val out = File(dir, NAME)
@@ -89,7 +101,12 @@ object ZsiIndex {
         // 2026-12-12: الفهرس اللي في filesDir كان بيتفتح لو بيفتح، والأصل المشحون ما بيتقريش تاني.
         // يعني أي نسخة جديدة من oi_search.idx.gz (تغطية أوسع) مكانت هتوصل لجهاز فتح التطبيق قبل كده.
         // البصمة بقت من البناء (oi_search.stamp = md5 الـ.gz): مختلفة ⇒ المفكوك القديم بيتشال ويتفك من جديد.
-        val assetStamp = try { BookPack.rootLoader?.invoke(STAMP_ASSET)?.trim() ?: "" } catch (e: Throwable) { "" }
+        val assetStamp = try { BookPack.rootLoader?.invoke(STAMP_ASSET)?.trim() ?: "" } catch (e: Throwable) {
+            // 2026-12-14: الختم المشحون لو مش مقروء، مقارنته بتتخطّى والنسخة القديمة
+            // من الفهرس بتفضل مستخدمة بعد تحديث الأصل — وده مش «مفيش ختم».
+            ReadFail.fail("zsi.stamp", STAMP_ASSET, e.javaClass.simpleName)
+            ""
+        }
         val localStamp = try { if (stamp.isFile) stamp.readText().trim() else "" } catch (e: Throwable) { "" }
         val storedSha = try { if (shaFile.isFile) shaFile.readText().trim().lowercase() else "" } catch (e: Throwable) { "" }
         if (assetStamp.isNotEmpty() && assetStamp != localStamp) {
@@ -113,6 +130,7 @@ object ZsiIndex {
         if (ix == null) {
             val loader = BookPack.assetBytesLoader ?: run {
                 ErrLog.log("zsi", "asset loader مش جاهز")
+                lastFault = ReadFail.fail("zsi.open", "assetBytesLoader", "مش موصّل")
                 return null
             }
             var picked = ""
@@ -123,6 +141,7 @@ object ZsiIndex {
             }
             if (gz == null) {
                 ErrLog.log("zsi", "مفيش أصل فهرس تحت أي اسم من: " + CANDIDATES.joinToString(" · "))
+                lastFault = ReadFail.fail("zsi.open", CANDIDATES.joinToString("|"), "مفيش أصل مشحون")
                 return null
             }
             // 2026-12-13 (عيب مقيس): الامتداد بيكدب. الشحنة `oi_search.idx.gz` والـFIRST4 = 5a534931
@@ -144,19 +163,28 @@ object ZsiIndex {
                 if (!isZsi1(cur)) {
                     ErrLog.log("zsi", "الأصل المشحون مش gzip ومش ZSI1: asset=" + picked +
                         " first4=" + hex4(cur) + " gzipLayers=" + layers)
+                    lastFault = ReadFail.fail("zsi.open", picked, "الأصل مش ZSI1: first4=" + hex4(cur))
                     tmp.delete()
                     return null
                 }
                 FileOutputStream(tmp).use { fos -> fos.write(cur) }
             } catch (e: Throwable) {
                 ErrLog.log("zsi", "فك الضغط فشل: " + e.javaClass.simpleName)
+                lastFault = ReadFail.fail("zsi.open", picked, "فك الضغط فشل: " + e.javaClass.simpleName)
                 tmp.delete()
                 return null
             }
-            if (out.exists() && !out.delete()) { tmp.delete(); return null }
-            if (!tmp.renameTo(out)) { tmp.delete(); return null }
+            if (out.exists() && !out.delete()) {
+                lastFault = ReadFail.fail("zsi.open", NAME, "مقدرتش أشيل المفكوك القديم")
+                tmp.delete(); return null
+            }
+            if (!tmp.renameTo(out)) {
+                lastFault = ReadFail.fail("zsi.open", NAME, "نقل المفكوك فشل (rename)")
+                tmp.delete(); return null
+            }
             ix = try { SearchIndex.open(out) } catch (e: Throwable) {
                 ErrLog.log("zsi", "المفكوك مش فهرس صالح: " + e.javaClass.simpleName + " " + (e.message ?: ""))
+                lastFault = ReadFail.fail("zsi.open", NAME, "مش فهرس صالح: " + e.javaClass.simpleName)
                 out.delete()
                 return null
             }

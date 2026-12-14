@@ -1,5 +1,7 @@
 package com.zadmuslim.app2
 
+import zadcore.ReadFail
+
 import com.zadmuslim.app2.ui.Pad
 
 import android.content.Intent
@@ -77,6 +79,8 @@ fun SelfCheckScreen() {
             OpLedger.line()?.let { Text(it, Modifier.testTag("opleger_line")) }
             // 2026-12-13: الكتابة اللي فشلت ما بتبقاش صامتة — عدّاد ظاهر هنا وفي التقرير المصدَّر.
             WriteFaults.lineOrNull()?.let { Text(it, Modifier.testTag("write_faults_line")) }
+            // 2026-12-14: القراءة اللي فشلت ماتبقاش صامتة — عدّاد بالاسم ظاهر هنا وفي التقرير المصدّر.
+            ReadFail.lineOrNull()?.let { Text(it, Modifier.testTag("read_faults_line")) }
             DataStore.deferredLine()?.let { Text(it, Modifier.testTag("deferred_line")) }
             // Never a silent degrade: if the device key is unavailable the user is told here, in one line, with what it means.
             if (KeyHolder.readOnly) Text(KeyHolder.why, Modifier.testTag("keys_readonly"))

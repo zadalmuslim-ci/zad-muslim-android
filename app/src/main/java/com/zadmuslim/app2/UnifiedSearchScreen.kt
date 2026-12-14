@@ -1,6 +1,8 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import zadcore.ReadFail
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -84,16 +86,21 @@ fun UnifiedSearchScreen() {
             corpusResult = null; corpusBusy = false; return@LaunchedEffect
         }
         corpusBusy = true
+        var threw: Throwable? = null
         corpusResult = withContext(Dispatchers.IO) {
             try {
                 CorpusSearchIndex.search(q)
             } catch (e: Throwable) {
                 // بحث بيرمي استثناء كان بيظهر «صفر نتيجة» — والفرق بين «مفيش نتايج» و«البحث وقع» هو كل حاجة.
                 ErrLog.log("SEARCH", "corpus search threw: " + e.javaClass.simpleName)
+                threw = e
+                ReadFail.fail("search.corpus", q.take(40), e.javaClass.simpleName)
                 null
             }
         }
-        corpusFault = CorpusSearchIndex.lastQueryFault
+        // 2026-12-14: `lastQueryFault` بيفضل null لو الاستثناء طلع **قبل** ما المحرك يسجّله،
+        // فالشاشة كانت بتقول «مفيش نتيجة». الاستثناء نفسه بقى سببًا مسمّى.
+        corpusFault = CorpusSearchIndex.lastQueryFault ?: threw?.let { it.javaClass.simpleName + (it.message?.let { m -> ": " + m.take(80) } ?: "") }
         corpusBusy = false
     }
     // نص الفصل بيتقرأ من الحزمة على خيط خلفي وقت فتح الموضع بس (فك ضغط جزء مش شغل الـmain).
@@ -116,10 +123,16 @@ fun UnifiedSearchScreen() {
     // 2026-12-11 (مسحة): نفس عيب تبويب الكتب اللي اتصلّح فوق — فشل البحث كان بيظهر «مفيش نتيجة».
     var appFault by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) {
+        var ensureFault: String? = null
         withContext(Dispatchers.IO) {
             runCatching { ZadIndex.ensure() }
-                .onFailure { ErrLog.log("search.index", "ensure failed: " + (it.message ?: it.javaClass.simpleName)) }
+                .onFailure {
+                    // 2026-12-14: فشل تجهيز فهرس التطبيق كان بيخلّي كل بحث يرجّع «مفيش نتيجة».
+                    ensureFault = ReadFail.fail("search.app", "ZadIndex.ensure", it.message ?: it.javaClass.simpleName)
+                    ErrLog.log("search.index", "ensure failed: " + (it.message ?: it.javaClass.simpleName))
+                }
         }
+        if (ensureFault != null) appFault = ensureFault
         ready = true
     }
     LaunchedEffect(q, ready, tab) {

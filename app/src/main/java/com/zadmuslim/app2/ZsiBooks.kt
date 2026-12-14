@@ -1,6 +1,8 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import zadcore.ReadFail
+
 import zadcore.LibSearch
 import zadcore.ZsiDocs
 import zadcore.DisplayText
@@ -31,6 +33,9 @@ object ZsiBooks {
     private val sectionsCache = HashMap<String, List<BookSection>?>()
     @Volatile private var tableLoaded = false
     @Volatile private var tableKeys = 0
+    /** سبب فشل تحميل الجدول المشحون، أو `null` لمّا الجدول اتقرأ فعلًا.
+     *  2026-12-14: الفرق بين «مفيش جدول» و«الجدول مقروء ومفيه المفتاح» كان ضايع. */
+    @Volatile private var tableFault: String? = null
     @Volatile private var lib: OiLib? = null
     @Volatile private var oiJs: String = ""
     @Volatile private var keysLongestFirst: List<String> = emptyList()
@@ -54,8 +59,21 @@ object ZsiBooks {
         if (tableLoaded) return
         synchronized(lock) {
             if (tableLoaded) return
-            tableLoaded = true
-            val text = try { BookPack.rootLoader?.invoke("zsi_keys.tsv") } catch (e: Throwable) { null } ?: return
+            // 2026-12-14 (فقدان بيانات): `tableLoaded = true` كانت بتتعلّم **قبل** المحاولة،
+            // فأول فشل — عابر أو دائم — بيتخزّن ك«الجدول اتقرأ»، والجدول بيفضل فاضي للأبد:
+            // كل مفتاح «مش موجود» ⇒ المكتبة كلها تبان مقفولة، والسبب في errors.log لوحده.
+            // بقى: الفشل بيتسمّى في [tableFault] وبيتعدّ في [ReadFail]،
+            // و«اتقرأ» بتتعلّم بعد النجاح بس، فمحاولة تانية بتنجح لمّا الأصل يبقى مقروء.
+            val text = try {
+                BookPack.rootLoader?.invoke("zsi_keys.tsv")
+            } catch (e: Throwable) {
+                tableFault = ReadFail.fail("zsi.table", "zsi_keys.tsv", "قراءة الجدول فشلت: " + e.javaClass.simpleName)
+                return
+            }
+            if (text == null) {
+                tableFault = ReadFail.fail("zsi.table", "zsi_keys.tsv", "الجدول مش موجود في الحزمة (rootLoader رجّع null)")
+                return
+            }
             for (line in text.lineSequence()) {
                 val t = line.trim()
                 if (t.startsWith("# keys=")) { tableKeys = t.removePrefix("# keys=").trim().toIntOrNull() ?: 0; continue }
@@ -64,6 +82,13 @@ object ZsiBooks {
                 if (a.size < 4) continue
                 table[a[0]] = Ref(a[1].trim(), a[2].trim().toIntOrNull() ?: 0, a[3].trim())
             }
+            // جدول مقروء وفاضي مش «مفيش جدول» ولا «كل الكتب مختفية»: عطل مسمّى.
+            if (table.isEmpty()) {
+                tableFault = ReadFail.fail("zsi.table", "zsi_keys.tsv", "الجدول اتقرأ وطلع صفر مفتاح (" + text.length + " حرفًا)")
+                return
+            }
+            tableFault = null
+            tableLoaded = true
         }
     }
 
@@ -75,7 +100,12 @@ object ZsiBooks {
         loadTable()
         val ref = synchronized(lock) { table[key] } ?: return false
         if (ref.file.isEmpty()) return false
-        return try { BookPack.readableNow(ref.file) } catch (e: Throwable) { false }
+        return try { BookPack.readableNow(ref.file) } catch (e: Throwable) {
+            // 2026-12-14: استثناء هنا كان بيترجم لـ«المفتاح مش موجود»، والفهرس بعديها بيرفض
+            // الفهرس المشحون كله ويقول «مفتاح مش في الحزمة». السبب الحقيقي (القراءة فشلت) بقى مسمّى ومتعدّ.
+            ReadFail.fail("zsi.hasFile", key, "readableNow " + ref.file + ": " + e.javaClass.simpleName)
+            false
+        }
     }
 
     /**
@@ -92,6 +122,14 @@ object ZsiBooks {
 
     /** عدد المفاتيح اللي الجدول المشحون بيتكلم عنها — بيتقارن بعدد مفاتيح الفهرس وقت الفتح. */
     fun tableKeyCount(): Int { loadTable(); return tableKeys }
+
+    /** سبب فشل تحميل الجدول المشحون، أو `null` لمّا الجدول مقروء.
+     *  اللي بيقرا المكتبة لازم يسأل عنه قبل ما يعرض «الكتاب مش موجود»:
+     *  جدول مش مقروء معناه أن كل الكتب غير معروفة، مش أنها مش موجودة. */
+    fun tableFault(): String? { loadTable(); return tableFault }
+
+    /** للتست: نرجّع الحالة لما كانت قبل أول قراءة. */
+    internal fun forgetTableForTest() { synchronized(lock) { tableLoaded = false; tableFault = null; table.clear(); tableKeys = 0 } }
 
     /** تحويل مفتاح الفهرس لكتاب+جزء. `null` لو المفتاح مش في الجدول والحزمة مش بتفتحه. */
     fun entry(key: String): Entry? {
@@ -183,6 +221,8 @@ object ZsiBooks {
             Books.sections(js, "oi[\"$payloadKey\"]")
         } catch (e: Throwable) {
             ErrLog.log("zsi.raw", key + " " + file + ": " + e.javaClass.simpleName)
+            // قراءة ملف القسم فشلت ⇒ المفتاح بيبقى غير قابل للفتح، وده مش «القسم مش موجود».
+            ReadFail.fail("zsi.raw", key + " " + file, e.javaClass.simpleName)
             null
         }
         synchronized(lock) { sectionsCache[k] = s }
@@ -203,6 +243,7 @@ object ZsiBooks {
         synchronized(lock) { if (sectionsCache.containsKey(k)) return sectionsCache[k] }
         val s = try { Oi.sections(book, vol) } catch (e: Throwable) {
             ErrLog.log("zsi.sections", book.key + " " + vol + ": " + e.javaClass.simpleName)
+            ReadFail.fail("zsi.sections", book.key + " · " + vol, e.javaClass.simpleName)
             null
         }
         synchronized(lock) { sectionsCache[k] = s }
@@ -214,7 +255,11 @@ object ZsiBooks {
         val e = entry(key) ?: return null
         val pairs = ArrayList<Pair<String, String>>(e.parts.size)
         for (s in e.parts) pairs.add(Pair(s.title, s.text))
-        return try { ZsiDocs.pick(key, ordinal, pairs)?.map { DisplayText.of(it) } } catch (t: Throwable) { null }
+        return try { ZsiDocs.pick(key, ordinal, pairs)?.map { DisplayText.of(it) } } catch (t: Throwable) {
+            // نص القسم مش مقروء ⇒ القارئ بيقول «مش متاح»، والسبب لازم يتعرف باسمه.
+            ReadFail.fail("zsi.lines", key + " #" + ordinal, t.javaClass.simpleName)
+            null
+        }
     }
 
     /** [LibSearch.Doc] جاهز للفتح — نفس الشكل اللي [zadcore.LibFastRows] بيطلبه. */

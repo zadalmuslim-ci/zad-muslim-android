@@ -1,6 +1,8 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import zadcore.ReadFail
+
 import android.content.Context
 import java.io.File
 import java.security.MessageDigest
@@ -844,6 +846,8 @@ object StatusReport {
             if (r.repaired > 0) sb.append("  أُصلح تلقائيًا أثناء الفحص: ").append(r.repaired).append(" ملف\n")
             // 2026-12-13: عدد الكتابات اللي فشلت في الجلسة دي — الرقم اللي بيقول إن الحفظ مش مضمون.
             sb.append(WriteFaults.line()).append('\n')
+            // 2026-12-14: عدّاد القراءات الفاشلة في التقرير المصدّر جنب عدّاد الكتابات.
+            sb.append(ReadFail.line()).append('\n')
             if (r.firstFailures.isNotEmpty()) sb.append("أول الفشل: ").append(r.firstFailures.joinToString("، ")).append('\n')
         }
         sb.append("  بطارية: ").append(AlarmPlan.rows.size).append(" منبّه • ")

@@ -4,6 +4,8 @@
  */
 package com.zadmuslim.app2
 
+import zadcore.ReadFail
+
 import androidx.compose.material3.*
 
 import zadcore.NarratorCards
@@ -157,6 +159,8 @@ object Registry {
                         OemAutostart.roms(c).size
                     } catch (e: Throwable) {
                         ErrLog.log("SCREENS", "roms probe failed: " + e.javaClass.simpleName)
+                        // 2026-12-14: فشل الفحص كان بيرجّع 0 والعنوان الفرعي بيبقى ثابت بلا ما حد يعرف.
+                        ReadFail.fail("screens.roms", "OemAutostart.roms", e.javaClass.simpleName)
                         0
                     }
                 } ?: 0

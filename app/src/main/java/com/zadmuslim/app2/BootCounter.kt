@@ -1,5 +1,7 @@
 package com.zadmuslim.app2
 
+import zadcore.ReadFail
+
 import java.io.File
 
 /**
@@ -38,6 +40,8 @@ object BootCounter {
         if (!f.isFile || f.length() > 16L) null
         else f.readText().trim().toIntOrNull()?.takeIf { it in 0..MAX_VALUE }
     } catch (t: Throwable) {
+        // 2026-12-14: ملف موجود ومش مقروء كان بيترجم لـ«مفيش عدّاد»، فالعدّاد يبدأ من صفر بلا أثر.
+        ReadFail.fail("boot.count", f.name, t.javaClass.simpleName)
         null
     }
 
