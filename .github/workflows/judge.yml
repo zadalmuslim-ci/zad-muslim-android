@@ -37,7 +37,7 @@ jobs:
       fail-fast: false
       matrix:
         # الفروع اللي بتتحاكم في نفس الرن. اتعدّل هنا وخلاص.
-        ref: ['72cde89d', 'ci/patches-30']
+        ref: ['72cde89d', 'ci/patches-31']
     steps:
       - uses: actions/checkout@v4
         with:
@@ -78,6 +78,10 @@ jobs:
           fi
           echo "ZAD_CORPUS=$GITHUB_WORKSPACE/final_pack/zad_corpus.pack" >> "$GITHUB_ENV"
           ls -l final_pack/zad_corpus.pack
+          # 2026-12-14: `:zpk:test` (ShippedPackOpenTest) بيفشل قبل ما يقيس بايت لو مفيش
+          # مانيفست وباك. نفس خطوة unit-count بالحرف — عشان عدّاد :zpk يكون قياس مش صفر مجهول.
+          python3 tools/zpk_manifest.py final_pack/zad_corpus.pack final_pack/zad_corpus.manifest
+          echo "ZAD_PACK=$GITHUB_WORKSPACE/final_pack/zad_corpus.pack" >> "$GITHUB_ENV"
       # ١) الكومبايل
       - name: ١ · كومبايل (main + unit-test)
         run: |
@@ -91,23 +95,20 @@ jobs:
           fi
           echo "COMPILE=OK"
       # ٢) التستات كلها
-      - name: ٢ · testDebugUnitTest كله
+      # 2026-12-14 (أمر main): العدّاد القديم كان بيقرا `app/` بس، فكان **أعمى** عن
+      # :core و:zpk و:content — تستات تفشل هناك والرقم يطلع زي الفل. و«رقم واحد للكل»
+      # بيخفي نفس العيب. فالتشغيل والعدّ بقوا لكل موديول باسمه، ومفيش رقم ملزوق.
+      - name: ٢ · التستات — كل موديول باسمه (:core · :zpk · :content · :app)
         run: |
-          set -o pipefail
+          set -uo pipefail
           rc=0
-          gradle :app:testDebugUnitTest --no-daemon --continue > full-test.log 2>&1 || rc=$?
-          python3 - <<'PY'
-          import glob, xml.etree.ElementTree as ET
-          tests=fail=skip=files=0
-          for p in glob.glob('app/build/test-results/testDebugUnitTest/*.xml'):
-              files+=1
-              try: r=ET.parse(p).getroot()
-              except Exception: continue
-              tests+=int(r.get('tests') or 0); fail+=int(r.get('failures') or 0)+int(r.get('errors') or 0); skip+=int(r.get('skipped') or 0)
-          print('JUDGE_TESTS files=%d tests=%d failures=%d skipped=%d' % (files,tests,fail,skip))
-          if files==0: print('::error::صفر XML — التستات ما اشتغلتش')
-          PY
+          gradle :core:test :zpk:test :content:test :app:testDebugUnitTest \
+            -Pzad.embedCorpus=YES --no-daemon --continue > full-test.log 2>&1 || rc=$?
           echo "TEST_RC=$rc" | tee -a "$GITHUB_ENV"
+          mkdir -p judge-out
+          crc=0
+          python3 tools/ci/per_module_counts.py --tree . --out judge-out/per-module-counts.tsv || crc=$?
+          echo "COUNTS_RC=$crc" | tee -a "$GITHUB_ENV"
       # ٣) البوابات
       - name: ٣ · البوابات (كل واحدة باسمها)
         run: |
@@ -117,6 +118,19 @@ jobs:
           echo '--- FAIL:'
           grep -E '^G[0-9]+ FAIL' gates.log | cut -c1-200 || echo 'صفر FAIL'
           echo "GATES_FAIL_COUNT=$(grep -cE '^G[0-9]+ FAIL' gates.log || true)"
+      # 2026-12-14 (أمر main): موديول عنده ملفات تست ومفيش له XML = «ما اتقاسش»،
+      # وده فشل مش صفر. البوابة دي بتقرا نتيجة العدّاد بعد ما البوابات تتنفّذ،
+      # عشان الأرقام تفضل في الأرتفاكت حتى لو الجوب وقع.
+      - name: ٣ب · بوابة العدّادات لكل موديول
+        if: always()
+        run: |
+          set -euo pipefail
+          echo "--- العدّاد لكل موديول:"
+          cat judge-out/per-module-counts.tsv 2>/dev/null || echo "::error::ملف العدّاد مش موجود"
+          if [ "${COUNTS_RC:-1}" != "0" ]; then
+            echo "::error::COUNTS_FAIL rc=$COUNTS_RC — موديول عنده تستات ومفيش له XML (ما اتقاسش)"
+            exit 1
+          fi
       # ٤) TopicIndexReadsTest — الرقم من الـXML نفسه
       - name: ٤ · TopicIndexReadsTest + IdleProbeTest
         run: |
@@ -177,7 +191,10 @@ jobs:
             gates.log
             filter-*.log
             judge-out/
-            app/build/test-results/testDebugUnitTest/
+            app/build/test-results/
+            core/build/test-results/
+            zpk/build/test-results/
+            content/build/test-results/
             out/
           if-no-files-found: warn
           retention-days: 7
@@ -192,7 +209,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ref: ['72cde89d', 'ci/patches-30']
+        ref: ['72cde89d', 'ci/patches-31']
         shard: [0, 1, 2, 3]
     steps:
       - uses: actions/checkout@v4
