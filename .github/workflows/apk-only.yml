@@ -201,7 +201,6 @@ jobs:
       #   PIN  36,731,579 / 6b4905e7…   ·   SHIP 50,781,386 / a83bba46…   (LAYERS=1 FIRST4=5a534931)
       # الفهرس كبر لأن محتوى الكتب اتغيّر بالدمج (١٢ ملف .lzma اتصلحوا)، فالبصمة بايتة — مش منطق البوابة.
       # البصمة لازم تتولّد من البناء (BUILD_GENERATED) مش بالإيد؛ الپاتش zad-pins-generated في الطابور.
-      if: false
       run: |
         set -euo pipefail
         A=app/src/main/assets/oi_search.idx.gz
