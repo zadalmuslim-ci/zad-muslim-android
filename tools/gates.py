@@ -11642,6 +11642,21 @@ CANARY["G702"] = ("__files__", [(".github/workflows/zz_canary.yml",
     "name: canary\non: push\nenv:\n  A: 1\nenv:\n  B: 2\njobs:\n  x:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo hi\n")])
 
 
+# ===== G413: علامة arity مقيسة — tools/gate/gate_arity_marks.py =====
+def _g413_gate(root):
+    import importlib.util as _iu
+    _p = _gate_mod_path(root, "gate_arity_marks.py")
+    _spec = _iu.spec_from_file_location("gate_arity_marks", _p)
+    _m = _iu.module_from_spec(_spec)
+    _spec.loader.exec_module(_m)
+    return _m.gate(root)
+
+GATES.append(("G413", "علامة arity مقيسة: المصدر فوق العلامة وعدد عناصره = المعلن", _g413_gate))
+CANARY["G413"] = ("__files__", [
+    ("app/src/main/java/com/zadmuslim/app2/CanaryArity.kt",
+     "object CanaryArity {\n    fun f() {\n        val v = intArrayOf(1)\n        // arity:2 src:intArrayOf(1)\n        use(v[1])\n    }\n}\n"),
+])
+
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):
@@ -11662,17 +11677,3 @@ if __name__ == "__main__":
             _only = {x.strip() for x in _a.split("=", 1)[1].split(",") if x.strip()}
     sys.exit(run(_args[0], _skip, _only))
 
-# ===== G413: علامة arity مقيسة — tools/gate/gate_arity_marks.py =====
-def _g413_gate(root):
-    import importlib.util as _iu
-    _p = _gate_mod_path(root, "gate_arity_marks.py")
-    _spec = _iu.spec_from_file_location("gate_arity_marks", _p)
-    _m = _iu.module_from_spec(_spec)
-    _spec.loader.exec_module(_m)
-    return _m.gate(root)
-
-GATES.append(("G413", "علامة arity مقيسة: المصدر فوق العلامة وعدد عناصره = المعلن", _g413_gate))
-CANARY["G413"] = ("__files__", [
-    ("app/src/main/java/com/zadmuslim/app2/CanaryArity.kt",
-     "object CanaryArity {\n    fun f() {\n        val v = intArrayOf(1)\n        // arity:2 src:intArrayOf(1)\n        use(v[1])\n    }\n}\n"),
-])
