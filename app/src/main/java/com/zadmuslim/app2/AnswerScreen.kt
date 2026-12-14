@@ -32,8 +32,10 @@ import kotlinx.coroutines.withContext
  * اسأل التطبيق: موقف واحد بيرجع منه جوابين — آية من المصحف المشحون بتفسيرها، ونصوص من المكتبة
  * المشحونة بمصدرها (اسم الكتاب).
  *
- * المحرك هو [KBank] اللي بيدوّر في كل المجموعات المشحونة، مش فهرس جديد. مفيش نت ومفيش توليد نص:
- * كل حرف بيظهر للمستخدم جاي من حزمة في التطبيق، وجنبه اسم اللي جابه.
+ * المحرك هو [CorpusSearchIndex] — نفس محرك شاشة «بحث شامل» اللي بيقرا الفهرس المشحون
+ * `oi_search.idx.gz`. قبل كده كان `KBank` اللي بيقرا `data/search/*.js` من حزمة `gap252`
+ * المتقاعدة (`Packs.kt:12`)، فكان بيرجّع صفر نتيجة دايمًا. مفيش نت ومفيش توليد نص:
+ * كل حرف بيظهر للمستخدم جاي من الفهرس المشحون في التطبيق، وجنبه اسم اللي جابه.
  */
 @Composable
 fun AnswerScreen() {
@@ -41,23 +43,26 @@ fun AnswerScreen() {
     val p = zadPalette(d)
     var q by remember { mutableStateOf("") }
     var generation by remember { mutableIntStateOf(0) }
-    var hits by remember { mutableStateOf(listOf<KBank.Hit>()) }
+    var hits by remember { mutableStateOf(listOf<AnswerHit>()) }
     var running by remember { mutableStateOf(false) }
 
     val ayah = remember(q) { zadAnswerSituation(q) }
+
+    // الفهرس المشحون بيتفتح مرة واحدة، زي شاشة «بحث شامل» بالظبط.
+    LaunchedEffect(Unit) {
+        val js = Assets.oiIndexOrStart()
+        withContext(Dispatchers.IO) { CorpusSearchIndex.ensure(Oi.load(Assets.oi), js) }
+    }
 
     LaunchedEffect(generation) {
         val text = q.trim()
         if (text.length < 2) { hits = emptyList(); running = false; return@LaunchedEffect }
         val my = generation
         hits = emptyList(); running = true
-        withContext(Dispatchers.Default) {
-            KBank.searchStream("الكل", text, 12,
-                isCancelled = { generation != my },
-                onProgress = { },
-                onBatch = { b -> withContext(Dispatchers.Main) { if (generation == my) hits = hits + b } })
-        }
-        if (generation == my) running = false
+        val r = withContext(Dispatchers.Default) { CorpusSearchIndex.search(text, 12) }
+        if (generation != my) return@LaunchedEffect
+        hits = r?.hits?.map { AnswerHit(answerLabel(it), it.snippet) } ?: emptyList()
+        running = false
     }
 
     LazyColumn(
@@ -107,6 +112,11 @@ fun AnswerScreen() {
                 V2Type(
                     when {
                         running && hits.isEmpty() -> "بيدوّر في المكتبة…"
+                        // الفهرس مش جاهز ≠ «مفيش نتايج». قبل كده الاتنين كانوا بيقولوا نفس الكلمة.
+                        CorpusSearchIndex.state !is CorpusSearchIndex.State.Ready ->
+                            "فهرس البحث لسه بيتجهّز — مش إن مفيش نتيجة"
+                        CorpusSearchIndex.lastQueryFault != null ->
+                            "البحث مش شغال: " + CorpusSearchIndex.lastQueryFault
                         hits.isEmpty() -> "مفيش نص في المكتبة بكلامك ده"
                         else -> "من المكتبة — ${ar(hits.size)} نص"
                     },
@@ -133,4 +143,14 @@ fun AnswerScreen() {
             }
         }
     }
+}
+
+/** صف نتيجة واحد على الشاشة: اسم المصدر، ونص الفقرة زي ما الفهرس المشحون رجّعها. */
+private data class AnswerHit(val label: String, val text: String)
+
+/** اسم المصدر من الفهرس المشحون — اسم الكتاب، والجزء لو معروف. */
+private fun answerLabel(h: zadcore.search.SearchHit): String {
+    val b = CorpusSearchIndex.hitBookName(h)
+    val base = if (b.isBlank()) "كتاب" else b
+    return if (h.volume > 0) base + " · ج" + h.volume else base
 }

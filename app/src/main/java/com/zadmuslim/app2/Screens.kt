@@ -308,7 +308,17 @@ object Registry {
             ScreenDef("wd117", "ويكي بيانات", { Wd117.entries().firstOrNull()?.name ?: "" }) { Wd117Screen() },
             ScreenDef("wiki118", "مقتطفات من ويكيبيديا", { Wiki118.articles().probeTitle({ it.body }, { it.title }) }) { Wiki118Screen() },
             ScreenDef("wikt120", "ويكاموس", { Wikt120.words().firstOrNull()?.word ?: "" }) { Wikt120Screen() },
-            ScreenDef("kbank", "بنك المعرفة", { KBank.manifest(); "الحديث" }) { ZadGlassPage { KBankScreen() } },
+            // 2026-12-14: البروب كان بيرجّع «الحديث» نصًّا ثابتًا — شاشة مش مقيسة. بقى بيرجّع سطر
+            // الفهرس الحقيقي من `CorpusSearchIndex.state` (نفس الدالة اللي الشاشة بترسمها)، ولو الفهرس
+            // ما اتبناش بيرمي بالسبب بدل ما يعدّي على نص ثابت.
+            ScreenDef("kbank", "بنك المعرفة", {
+                CorpusSearchIndex.ensure(Oi.load(Assets.oi), Assets.oiIndexOrStart())
+                val deadline = System.currentTimeMillis() + 20_000
+                while (System.currentTimeMillis() < deadline &&
+                    (CorpusSearchIndex.state is CorpusSearchIndex.State.Idle || CorpusSearchIndex.state is CorpusSearchIndex.State.Building)
+                ) Thread.sleep(50)
+                kbankProbe()
+            }) { ZadGlassPage { KbankCorpusScreen() } },
             // 2026-12-12: **شاشة الأماكن** — الـ٥٣ كلهم (اللي على الخريطة واللي بلا دبوس) بآياتهم وأسبابهم،
             // وفيها بحث. القايمة واحدة من الأصل المشحون، والأقسام للقراءة بس.
             ScreenDef("places", "أماكن القرآن والسيرة", { need("مكان", KPlaces.listed().size) }) { ZadGlassPage { PlacesScreen() } },
