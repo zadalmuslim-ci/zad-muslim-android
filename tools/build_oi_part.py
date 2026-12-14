@@ -481,8 +481,32 @@ def prepare(text, by_volume=None, by_fraction=None, keep_empty=False, align_to=N
         seg, _pg = inject_page_headings(seg)
         print('page_headings=%d dropped=%d merged_tiny=%d' % _pg, file=sys.stderr)
     elif split_pages:
-        text, _pg = inject_page_headings(text)
-        print('page_headings=%d dropped=%d merged_tiny=%d' % _pg, file=sys.stderr)
+        # نفس معالجة المقدمة زي مسار المجلد: اللي قبل أول عنوان بيتلزق بأول قسم (منضّف).
+        # من غيرها `parse` بيرميه (مقيس على مقطع omm05: −٥٧٢ حرفًا).
+        _m0 = re.search(r'^#+\s*\|', text, re.M)
+        if _m0:
+            _head, _rest = text[:_m0.start()], text[_m0.start():]
+            _rest, _pg = inject_page_headings(_rest)
+            print('page_headings=%d dropped=%d merged_tiny=%d' % _pg, file=sys.stderr)
+            text = _rest
+        else:
+            # مقطع بلا ولا عنوان في المصدر (omm05): عناوين الصفحات نفسها هي العناوين.
+            text, _pg = inject_page_headings(text)
+            print('page_headings=%d dropped=%d merged_tiny=%d' % _pg, file=sys.stderr)
+            _head = ''
+        # اللي قبل أول عنوان (من المصدر أو من العناوين المحقونة) بيتلزق بأول قسم منضّف.
+        # `parse` بيرميه لو سبناه (مقيس: omm05 −٥٧٢ · omm10 −٢٬٧٨١ حرفًا).
+        _m = re.search(r'^#+\s*\|', text, re.M)
+        if _m:
+            _head = _head + text[:_m.start()]
+            text = text[_m.start():]
+        _pre_glue = re.sub(r'(?m)^~~', '', strip_markup(_head)).strip()
+        # المقدمة بتعدّي `parse` نفسه — لا `strip_markup` لوحدها. `strip_markup` مش بتشيل
+        # علامة السطر (`#` · `### $`) فكانت بتوصل للمتن: مقيس في omm05 — `#` زيادة بعد
+        # «دنياه»، وفي omm02 — `### $` قبل «عبدالله بن أم مكتوب».
+        if _pre_glue:
+            _ps = parse('### | __pre__\n' + _pre_glue)
+            _pre_glue = ' '.join(b for t, b in _ps if (b or '').strip()).strip()
     if drop_ms:
         text = re.sub(r'\s?\bms\d+', '', text)
     if by_volume is not None:
@@ -499,7 +523,7 @@ def prepare(text, by_volume=None, by_fraction=None, keep_empty=False, align_to=N
     if fallback:
         n_alt = sum(1 for l in text.split(chr(10)) if re.match(r'^#+\s+\S', l))
         if n_alt == 0 and not any(x.strip() for x in text.split(chr(10))):
-            print('REFUSED — صفر عنوان وصفر سطر غير فاضي ⇒ مفيش قاعدة · ' + a.source, file=sys.stderr)
+            print('REFUSED — صفر عنوان وصفر سطر غير فاضي ⇒ مفيش قاعدة', file=sys.stderr)
             return None, (3, 'صفر عنوان وصفر سطر غير فاضي')
     # 2026-12-14: النص اللي قبل أول عنوان في **مقطع مجلد** هو آخر كلام القسم اللي قبله اللي
     # امتد على حدّ المجلد، مش مقدمة. `parse` بيرميه، فبنمسكه وبنلزقه بمتن أول قسم.
