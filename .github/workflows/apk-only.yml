@@ -273,6 +273,22 @@ jobs:
         \ اسمه `verify-debug-apk` من بناء أحمر بيخلّي أي حد يفترض\n# إن البناء سليم. الـAPK بيتنشر على بناء أخضر بس، والفشل بينشر اللوج.\nif [ \"$rc\" = 0 ]; then echo \"BUILD_OK=1\" >> \"$GITHUB_ENV\"\
         ; else echo \"BUILD_OK=0\" >> \"$GITHUB_ENV\"; fi\n# 2026-12-11: الخطوة كانت بترجع 0 دايمًا، فالـjob بيطلع «success» وهو مش بيكومبايل،\n# وإشارة الكومبايل الحقيقية كانت بتضيع. دلوقتي الفشل بيطلع\
         \ فشل.\nexit \"$rc\"\n"
+    # 2026-12-14: أربع أرقام من الـAPK نفسه، عشان التقرير ما يبقاش كلام.
+    - name: محتوى الـAPK بالأرقام (oi_lz · الفهرس · keys.bin · zsi_keys)
+      run: |
+        set -euo pipefail
+        APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
+        OILZ=$(unzip -l "$APK" | grep -c 'vol/data/oi_lz' || true)
+        SZ=$(unzip -l "$APK" | awk '{print $1" "$4}')
+        IDX=$(echo "$SZ" | awk '$2=="assets/oi_search.idx.gz"{print $1}')
+        KEYS=$(echo "$SZ" | awk '$2=="assets/keys.bin"{print $1}')
+        ZSI=$(echo "$SZ" | awk '$2=="assets/zsi_keys.tsv"{print $1}')
+        echo "APK=$(basename "$APK") BYTES=$(stat -c%s "$APK")"
+        echo "OI_LZ_ENTRIES=$OILZ"
+        echo "IDX_BYTES=${IDX:-MISSING}"
+        echo "KEYS_BIN_BYTES=${KEYS:-MISSING}"
+        echo "ZSI_KEYS_BYTES=${ZSI:-MISSING}"
+        if [ "$OILZ" != "0" ]; then echo "::error::oi_lz جوّه الـAPK: $OILZ مدخل — لازم صفر"; exit 1; fi
     - name: Upload the APK (the only output of this workflow)
       if: always()
       uses: actions/upload-artifact@v4
