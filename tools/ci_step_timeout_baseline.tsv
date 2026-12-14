@@ -1,0 +1,173 @@
+# خطوات python3 بلا timeout-minutes — دَين قديم مسجّل، البوابة بتمنع الجديد بس.
+# كل سطر: ملف · جوب · اسم الخطوة. امسح السطر لما تضيف السقف.
+ai-models-probe.yml	bench	SUMMARY (من الـjsonl نفسه، مش من الذاكرة)
+ai-models-probe.yml	bench	القياس (موديل واحد في المرة · ٤ threads · ctx ٢٠٤٨ · -ngl 0)
+ai-models-probe.yml	bench	الموارد قبل أي حاجة (الرقم اللي بيحدد لو الموديل مش هيدخل)
+ai-probe.yml	jais	probe 10 arabic texts
+apk-only.yml	apk	Build the search index into assets (the verify build must carry it)
+apk-only.yml	apk	Gate - no dead asset in app/src/main/assets
+apk-only.yml	apk	Gate - zsi_keys.tsv is generated, never committed
+apk-only.yml	apk	Gate tools referenced by the workflows exist
+apk-only.yml	apk	Generate zsi_keys.tsv (generated, not committed — the next step reads it)
+apk-only.yml	apk	Re-pin keys.bin after the re-wrap (the dex and the asset must agree)
+apk-only.yml	apk	Re-pin zsi_keys.tsv after it is generated (the pin must follow the generated file)
+apk-only.yml	apk	Re-wrap keys.bin for the debug variant
+apk-only.yml	apk	assembleDebug
+apk-only.yml	apk	البصمة في Integrity.kt لازم تطابق فهرس البحث الناتج
+apk-only.yml	apk	بوابة محتوى الحزمة — الـAPK نفسه، مش الشجرة
+app-tests.yml	compile	Rebuild screens_snap.json from the corpus pack (G330)
+app-tests.yml	shard	Derive the corpus manifest from the pack (the release ships the pack only)
+app-tests.yml	shard	Generate zsi_keys.tsv before the tests (generated, never committed)
+app-tests.yml	shard	Pick this shard's classes (deterministic round-robin)
+app-tests.yml	shard	Run this shard
+app-tests.yml	shard	بوابة التنفيذ — كلاسات الشارد لها XML
+app-tests.yml	summarize	Aggregate all twenty shards into ONE line
+app-tests.yml	sweep	Generate zsi_keys.tsv before the tests (generated, never committed)
+app-tests.yml	sweep	Run the sweep
+app-tests.yml	sweep-merge	دمج + تقرير
+ci-apk.yml	ci-apk	Attack the build (50 attacks, apk + tree from the same build)
+ci-apk.yml	ci-apk	Build the search index into assets (the shipped APK must carry it)
+ci-apk.yml	ci-apk	Gate ASSET-NAMES (كل أصل بيفتحه الكود موجود في الـAPK)
+ci-apk.yml	ci-apk	Gate ASSET-UNPINNED (كل أصل في الـAPK له بصمة)
+ci-apk.yml	ci-apk	Gate OI-INDEX-REASSEMBLED (corpus/index/parts == oi_index.js, byte-exact)
+ci-apk.yml	ci-apk	Gate ONE-KEY (APK cert == keys.bin seal pin == code constant)
+ci-apk.yml	ci-apk	Gate PINS-MATCH-INSIDE-THE-APK (الأصول كما شُحنت)
+ci-apk.yml	ci-apk	Gate SEARCH-INDEX-IN-APK (the tested script, on the file itself)
+ci-apk.yml	ci-apk	Gate STDLIB-SHADOW + TOOL-IMPORTS (كل أداة في tools/ قادرة تشتغل)
+ci-apk.yml	ci-apk	Gate XZ-COVERAGE (كل أصل نصي مضغوط، والمانيفست بيغطيه)
+ci-apk.yml	ci-apk	Gate XZ-EXT-PARITY (static — نفس الامتدادات في الأداة والقارئ)
+ci-apk.yml	ci-apk	Re-pin zsi_keys.tsv after it is generated (the pin must follow the generated file)
+ci.yml	core-tests	Apple rules — canary matrix (one fault per sub-rule)
+ci.yml	core-tests	Apple rules — gates are alive (canary per rule)
+ci.yml	core-tests	Apple rules — ratchet (may only fall)
+ci.yml	core-tests	Content pipeline ran (tools/CONTENT_PIPELINE.stamp)
+ci.yml	core-tests	Emulator matrix script gate
+ci.yml	core-tests	Emulator matrix script is a real gate (canary per check)
+ci.yml	core-tests	Numbers are generated from this tree (docs/NUMBERS.md)
+ci.yml	core-tests	Regression gates (no fix may come back)
+ci.yml	core-tests	Summarize the run (counts + first 10 failures)
+ci.yml	core-tests	Visible books have a title and text
+ci.yml	corpus-pin	Measure it against CorpusImport.kt before any gradle
+ci.yml	gates-files	Feature registry is generated from this tree
+ci.yml	gates-files	Gate G142 — no conflict markers (a file with a marker is not a build)
+ci.yml	gates-files	Gate G143 — no empty or corrupt asset (0 bytes / sha mismatch)
+ci.yml	gates-files	Gate G146 — every manual screen is a ScreenDef, and the count is capped
+ci.yml	gates-files	Gate G147 — no literal string split across a tag/route
+ci.yml	gates-files	Gate G148 — every --tests filter matches a tracked file
+ci.yml	gates-files	Gate G187 — no experimental Compose API call without @OptIn
+ci.yml	gates-files	Gate G189 — no content deletion without a removal-log row
+ci.yml	gates-files	Gate G58 — TREE_MANIFEST matches the tree
+ci.yml	gates-files	Gate PINS-MATCH-THE-TREE (Integrity.FILES ضد القرص)
+ci.yml	gates-files	Pins, TREE_MANIFEST and NUMBERS were generated on THIS tree (central generation)
+ci.yml	gates-files	Python deps for the pin checks and the carousel gate (cryptography · pillow)
+ci.yml	gates-files	ui_pins was generated on THIS tree (central generation)
+ci.yml	triggers	Guard (canary + real tree)
+compile-check.yml	compile	Generate zsi_keys.tsv (generated, never committed)
+content-rebuild.yml	fetch-build	build — يستأنف (بيتخطى الموجود في build/oi_lz)
+content-rebuild.yml	fetch-build	fetch — ١٣٧ مصدرًا من OpenITI RELEASE
+content-rebuild.yml	fetch-build	الموارد (الرقم قبل الشغل)
+content-rebuild.yml	gate	البوابة الخمسة شروط
+content-rebuild.yml	integrate	integrate — نسخ إلى vol/data/oi_lz + تحديث oi_index.js
+content-rebuild.yml	integrate	المشتقات (G58 + الفهرس + البصمات)
+content-rebuild.yml	integrate	بوابات الشجرة (لو حمرا، الدفع بيتوقف)
+core-path.yml	shard	Numbers from the JUnit XML (ran / failed / timed out / seconds)
+core-path.yml	shard	Pick this shard's classes from tools/CORE_PATH_TESTS.tsv
+core-path.yml	shard	Run the core-path classes of this shard
+deliver.yml	deliver	Canary proof fresh (G300 reads this file)
+deliver.yml	deliver	Gate — the shipped pack matches the tree's content, entry by entry
+deliver.yml	deliver	Gates must be green before anything is built or published
+deliver.yml	deliver	Search index (generated, never committed) — without it ship cannot build
+emulator-matrix.yml	android	Assert the matrix is honest (green must mean the app ran)
+emulator-matrix.yml	android	Write the on-device script
+fast-apk.yml	shot	Gate ONE-KEY (APK cert == keys.bin seal pin == code constant)
+gate-selftest.yml	selftest	Python deps (cryptography · pillow) — بناء الشجرة المصنوعة وبوابة الكاروسيل محتاجينهم
+gate-selftest.yml	selftest	selftest — الأرقام والأسماء
+gates.yml	char-gate	التست الذاتي لبوابة الاقتباس (٦ حالات)
+gates.yml	char-gate	التست الذاتي للبوابة (٦ حالات)
+gates.yml	char-gate	بوابة — الجلالين (حرف بحرف)
+gates.yml	char-gate	بوابة — كلام المفسر جوّه قوس الآية (الجلالين)
+gates.yml	char-gate	تقرير — البغوي (أقواس مدورة، مش بوابة)
+gates.yml	gates	Canary proof fresh (G300 reads this file)
+gates.yml	gates	Counters read Kotlin without comments
+gates.yml	gates	Every book has a display name
+gates.yml	gates	G482 — الرقم بشجرته ومقامه (sha + المفحوص + مجموع الأصناف)
+gates.yml	gates	Regenerate TREE_MANIFEST.txt
+gates.yml	gates	Run the gates
+gates.yml	gates	ضوابط بوابات السكرول والقياس (كاناري كل بوابة بيتشغّل كل دفع)
+gates.yml	provenance	أثر كل قسم إلى مصدره
+gates.yml	provenance	تنزيل المصادر
+gates.yml	screens	Render the screens
+judge.yml	judge	المحتوى (الباك)
+judge.yml	judge	٢ · التستات — كل موديول باسمه (:core · :zpk · :content · :app)
+judge.yml	judge	٢ب · كاناري دوال صدق المصدر (G610-G619 · G680)
+judge.yml	judge	٣ · البوابات (كل واحدة باسمها)
+judge.yml	judge	٤ · TopicIndexReadsTest + IdleProbeTest
+judge.yml	sweep	sweep shard
+judge.yml	sweep-merge	دمج + تقرير
+judge.yml	workflow-step-canary	كاناري خطوات القياس
+measures.yml	screens-snap	Count the keys G111 needs
+measures.yml	screens-snap	Generate screens_snap.json from the shipped assets
+measures.yml	spell-pin	Audit then pin
+motion.yml	motion-behavior	MotionBehaviorTest
+mushaf-pack.yml	build-pack	Build the pack
+mushaf-pack.yml	build-pack	Check pages (604 · no blank · no duplicate)
+mushaf-pack.yml	build-pack	Record versions and size
+mushaf-pack.yml	build-pack	Tools (ImageMagick 7 + librsvg + PIL)
+mushaf-pack.yml	build-pack	Verify the pack (byte for byte, 604/604)
+mutammim-daily.yml	daily	python3 tools/mutammim.py --tree . alerts
+mutammim-daily.yml	daily	python3 tools/mutammim.py --tree . cycle
+mutammim-daily.yml	daily	python3 tools/mutammim.py --tree . daily
+mutammim.yml	cycle	الإنذارات المفتوحة (إنذار مفتوح = خطوة حمرا)
+mutammim.yml	cycle	الخواص الـ48 ببواباتها (خاصية بلا بوابة = خطوة حمرا)
+mutammim.yml	cycle	المتمم بيفحص نفسه (كاناري 34 حالة)
+mutammim.yml	cycle	بوابة منع الرجوع (تفشل بالرقم لو عيب رجع)
+mutammim.yml	cycle	دورة المتمم
+mutammim.yml	cycle	سعة الذكاء الاصطناعي (بند بأرقام)
+mutammim.yml	cycle	سلطة الإيقاف (بيمنع الدفع لو شرط فشل)
+mutammim.yml	cycle	شروط التسليم (شرط ناقص = خطوة حمرا + علم إيقاف)
+prayer-times-engine.yml	engine	البوابة
+prayer-times-engine.yml	engine	تشغيل المحرك على مرجع الهيئة (٥٦ صف)
+release-size.yml	release-plain	Measure the plain release APK
+release-size.yml	release-size	Measure size, top entries, dex and class counts
+release-size.yml	release-size	Search index (generated, never committed) — ship cannot build without it
+ship-import.yml	import-smoke	helper — يقرا الشاشة ويضغط بالاسم
+single-test.yml	one	Derive the corpus manifest from the pack (the release ships the pack only)
+single-test.yml	one	Generate zsi_keys.tsv before the tests (generated, never committed)
+single-test.yml	one	Run the one test
+single-test.yml	one	Show the XML that was written (or say there is none)
+smoke-ship.yml	ship	Search index (generated, never committed) — ship cannot build without it
+smoke.yml	smoke	Gate ONE-KEY (APK cert == keys.bin seal pin == code constant)
+smoke.yml	smoke	Gate SMOKE-ROWS (صف بلا حكم أو بلا اسم شاشة = FAIL)
+smoke.yml	smoke	Search index (generated, never committed) — ship cannot build without it
+smoke.yml	smoke	apk-size.tsv — الـAPK مركّب من إيه
+smoke.yml	smoke	emulator_smoke.tsv — من الرندر مش من السجل
+spell-report.yml	spell-refused	Audit (no writes)
+spell-report.yml	spell-refused	Refused table (human decisions)
+ui-audit.yml	ui-audit	Gate
+unit-count.yml	count	SelfCheck30 (نفس الرن — رقم من رانر مش من ذاكرة)
+unit-count.yml	count	unit tests — core + zpk + app
+unit-count.yml	count	اشتقّ مانيفست الحزمة من الباك (نفس خطوة app-tests)
+unit-count.yml	count	العدّ من XML — وحدة وحدة + أسماء الفاشلين
+unit-count.yml	count	بوابة التنفيذ — كل ملف تست له نتيجة XML
+verify-patch.yml	verify	Compile main sources
+verify-patch.yml	verify	Counters from the XML (always)
+verify-patch.yml	verify	Derive the corpus manifest from the pack (the release ships the pack only)
+verify.yml	gates	Gate TREE_MANIFEST is current (G58 measures the committed file, not a regenerated one)
+verify.yml	gates	Run the gates
+verify.yml	gates	gate_all — كل موديولات البوابات (fail-closed)
+verify.yml	gates	كاناري دوال صدق المصدر (G610-G619 · G680)
+verify.yml	pack-determinism	Determinism + zero-loss test (build_pack)
+verify.yml	sections-gate	Section duplication gate
+verify.yml	sections-gate	Sections ratchet (baseline per book)
+verify.yml	tests-and-debug-apk	APK audit on the ciTest build (always)
+verify.yml	tests-and-debug-apk	Build the search index into assets (the verify build must carry it)
+verify.yml	tests-and-debug-apk	G174 no camera or microphone in merged APK manifests
+verify.yml	tests-and-debug-apk	Gate APK duplication (derived file + its source in the same APK)
+verify.yml	tests-and-debug-apk	Gate SEARCH-TEXT (no template markers reach the screen, every key is openable)
+verify.yml	tests-and-debug-apk	Gate tools referenced by the workflows exist
+verify.yml	tests-and-debug-apk	Generate app test shards
+verify.yml	tests-and-debug-apk	Generate zsi_keys.tsv (generated, not committed — the next step reads it)
+verify.yml	tests-and-debug-apk	Re-pin keys.bin after the re-wrap (the dex and the asset must agree)
+verify.yml	tests-and-debug-apk	Re-pin zsi_keys.tsv after it is generated (the pin must follow the generated file)
+verify.yml	tests-and-debug-apk	Re-wrap keys.bin for the debug variant
+verify.yml	tests-and-debug-apk	assembleDebug
