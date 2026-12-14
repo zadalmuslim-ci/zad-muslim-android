@@ -398,6 +398,12 @@ jobs:
           done
           echo "seeded=$n files from the artifact"
 
+      - name: Generate zsi_keys.tsv before the tests (generated, never committed)
+        run: |
+          set -euo pipefail
+          # FuzzTest iterates every Integrity.FILES entry and fails on a missing one, and
+          # app/src/main/assets/zsi_keys.tsv is generated (tools/zsi_keys_pins.py), not committed.
+          python3 tools/zsi_keys_pins.py --generate
       - name: Run this shard
         id: run
         run: |
@@ -659,6 +665,12 @@ jobs:
           done
           ls -l "$BASE"/*/android-all-instrumented-*.jar
 
+      - name: Generate zsi_keys.tsv before the tests (generated, never committed)
+        run: |
+          set -euo pipefail
+          # FuzzTest iterates every Integrity.FILES entry and fails on a missing one, and
+          # app/src/main/assets/zsi_keys.tsv is generated (tools/zsi_keys_pins.py), not committed.
+          python3 tools/zsi_keys_pins.py --generate
       - name: Run the sweep
         id: sweep
         run: |
