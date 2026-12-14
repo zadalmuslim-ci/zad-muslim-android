@@ -236,6 +236,13 @@ def check(root, strict=False):
             continue          # معلن: مش مخالفة (نفس معاملة الـstrict)
         if any(o in local for o, _, _ in by_id[gid]):
             problems.append('STALE_CLAIM %s claimed but no gate registers it' % gid)
+    # 2026-12-14: الحجز اللي بقى حقيقة. صف `reserved` ورقمه اتسجّل في GATES ⇒ البوابة ظهرت،
+    # والحالة لازم تتحوّل لـ`registered`. من غير ده، الحجز بيفضل شكله «مستقبلي» بعد ما اتحقّق،
+    # وبند متابعة في مكان تاني بيتنسى. القاعدة دي بتخلّي السجل يصحّح نفسه بنفسه.
+    for gid in sorted(by_id):
+        if gid in reg and status_by_id.get(gid, set()) == {'reserved'}:
+            problems.append('RESERVED_BUT_REGISTERED %s — الرقم اتحجز ثم اتسجّل؛ حوّل الحالة لـregistered' % gid)
+
     if strict:
         orphans = []
         for gid in sorted(by_id):
