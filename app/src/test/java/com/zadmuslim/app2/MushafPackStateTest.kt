@@ -7,7 +7,6 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -166,11 +165,28 @@ class MushafPackStateTest {
         File(dir, MushafPack.FILE_NAME).writeBytes(ByteArray(16))
         File(dir, MushafPack.FILE_NAME + ".prev").writeBytes(ByteArray(16))
         File(dir, MushafPack.FILE_NAME + ".incoming").writeBytes(ByteArray(16))
-        assertNull("remove() لازم ترجّع null لما الجهاز نضيف", MushafPack.remove(ctx))
+        assertTrue("remove() لازم ترجّع قايمة فاضية لما الجهاز نضيف", MushafPack.remove(ctx).isEmpty())
         for (n in listOf(MushafPack.FILE_NAME, MushafPack.FILE_NAME + ".prev", MushafPack.FILE_NAME + ".incoming")) {
             assertFalse("$n لسه موجود بعد المسح", File(dir, n).exists())
         }
-        assertNull("مسح تاني وهو نضيف لازم يفضل null", MushafPack.remove(ctx))
+        assertTrue("مسح تاني وهو نضيف لازم يفضل فاضي", MushafPack.remove(ctx).isEmpty())
+    }
+
+    /**
+     * 2026-12-14: الملف اللي مش بيتحذف لازم **يتسمّى**. قبل كده `remove()` كانت ترجّع `false` بس،
+     * والشاشة تقول «المسح ما نجحش» بلا اسم — المستخدم مايعرفش يعمل إيه.
+     * مدخل مستحيل يتحذف: مجلد بنفس الاسم وجوّاه ملف (File.delete() بترفض المجلد غير الفاضي).
+     */
+    @Test fun removeNamesTheFileThatSurvived() {
+        val ctx = app()
+        val dir = ctx.filesDir
+        val stubborn = File(dir, MushafPack.FILE_NAME)
+        stubborn.mkdirs()
+        File(stubborn, "blocker").writeBytes(ByteArray(4))
+        val stuck = MushafPack.remove(ctx)
+        assertTrue("لازم يقول إن فيه ملف فضل، رجع: $stuck", stuck.isNotEmpty())
+        assertTrue("الاسم لازم يكون بالنص مش عدّاد: $stuck", stuck.any { it == MushafPack.FILE_NAME })
+        stubborn.deleteRecursively()
     }
 
     /** العيب #١-أ: الصفحة اللي مش بتتفتح لازم تقول كده — قبل كده كانت مستطيل فاضي بلا نص وبلا وصف. */

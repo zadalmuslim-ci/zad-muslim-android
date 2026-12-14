@@ -95,7 +95,8 @@ fun MushafPackImportScreen(
                     // 2026-12-11: الرسالة كانت بتحط `e.message` الخام على الشاشة. أغلب رسائل
                     // MushafPack.import عربية ومفيدة (بصمة/حجم/مش باك)، فبتفضل — بس بخطوة تالية،
                     // وبسقف عربي لما الرسالة تبقى فاضية.
-                    message = "الاستيراد مرفوض: " + (e.message ?: "سبب غير معروف") +
+                    // 2026-12-14: «سبب غير معروف» كانت بتظهر لما الاستثناء بلا رسالة؛ اسم الصنف أدق.
+                    message = "الاستيراد مرفوض: " + (e.message ?: e.javaClass.simpleName) +
                         " — نزّل ملف الحزمة تاني وجرّب"
                 },
             )
@@ -215,8 +216,10 @@ fun MushafPackImportScreen(
                                 // 2026-12-11 (red team #7): نتيجة remove() كانت بتترمي. بقت تتعرض للمستخدم.
                                 val stuck = withContext(Dispatchers.IO) { MushafPack.remove(ctx) }
                                 refresh()
-                                failed = stuck != null
-                                message = stuck ?: "تم مسح الملف المرفوض"
+                                failed = stuck.isNotEmpty()
+                                // النص هنا مش في طبقة البيانات: صياغة واحدة للشاشة، وباقي الكود بنفس النمط.
+                                message = if (stuck.isEmpty()) "تم مسح الملف المرفوض"
+                                else "المسح ما نجحش — ملفات فضلت: " + stuck.joinToString(" · ")
                             }
                         },
                         modifier = Modifier.testTag("mimp_remove_rejected"),
@@ -244,8 +247,9 @@ fun MushafPackImportScreen(
                             scope.launch {
                                 val stuck = withContext(Dispatchers.IO) { MushafPack.remove(ctx) }
                                 refresh()
-                                failed = stuck != null
-                                message = stuck ?: "تم مسح الحزمة"
+                                failed = stuck.isNotEmpty()
+                                message = if (stuck.isEmpty()) "تم مسح الحزمة"
+                                else "المسح ما نجحش — ملفات فضلت: " + stuck.joinToString(" · ")
                             }
                         },
                         modifier = Modifier.testTag("mimp_remove"),
