@@ -158,6 +158,24 @@ jobs:
           path: OUT/zad-ship.apk
           if-no-files-found: warn
 
+      # 2026-12-14 (G672): `--release` كان مفيش حد بيناديه، و١٤ بوابة اسمها في gate_all بموديل
+      # "artifact" بتتخطى قبل أي محاولة ⇒ صفر تغطية بغطاء أخضر. الوضع ده بيفشل على أي UNMEASURED>0،
+      # والـAPK مبني هنا فوق فالمدخلات اللي تتولّد في الـCI متاحة للبوابات اللي بتقبلها.
+      # لو الخطوة دي حمرا: البوابات الـ١٤ ناقصة مدخلاتها (مش عطل في التطبيق) — واللي بيمنع الشيب
+      # هو إن حاجة مش مقيسة، وده المقصود.
+      - name: Gates --release — no ship while anything is UNMEASURED
+        run: |
+          set -o pipefail
+          python3 tools/gate_all.py . --release --jobs 4 --out "$RUNNER_TEMP/gate_all_release.json" 2>&1 | tee gate_all_release.log
+
+      - name: ارفع لوج --release
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-all-release-log
+          path: gate_all_release.log
+          if-no-files-found: warn
+
       - name: Gates must be green before anything is built or published
         run: |
           set -o pipefail

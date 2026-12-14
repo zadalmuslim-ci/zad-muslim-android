@@ -210,6 +210,22 @@ jobs:
           # فبقى «No such file or directory» وset -e قتلت الخطوة، والرسالة طلعت APK_MISSING
           # والـAPK موجود (359,842,118 بايت على 03bf923c). بقى يطبع كل APK موجود.
           for f in out/*.apk; do [ -s "$f" ] && echo "APK_BYTES=$(wc -c < "$f") FILE=$(basename "$f")"; done
+      # 2026-12-14 (G672): `--release` كان مفيش حد بيناديه، و١٤ بوابة اسمها في gate_all بموديل
+      # "artifact" بتتخطى قبل أي محاولة ⇒ صفر تغطية بغطاء أخضر. الوضع ده بيفشل على أي UNMEASURED>0.
+      # حمرا هنا معناها «حاجة مش مقيسة»، مش عطل في التطبيق — وده اللي بيمنع الشيب.
+      - name: Gates --release — no ship while anything is UNMEASURED
+        run: |
+          set -o pipefail
+          python3 tools/gate_all.py . --release --jobs 4 --out "$RUNNER_TEMP/gate_all_release.json" 2>&1 | tee gate_all_release.log
+
+      - name: ارفع لوج --release
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-all-release-log
+          path: gate_all_release.log
+          if-no-files-found: warn
+
       - name: Gate ONE-KEY (APK cert == keys.bin seal pin == code constant)
         run: |
           set -euo pipefail
