@@ -61,6 +61,7 @@ SUBPROC = [
     ("gate_no_outside_paths", "root", 60, ""),
     ("gate_one_key", "artifact", 60, "محتاج --apk"),
     ("gate_pack_hash", "root", 90, ""),
+    ("gate_pack_matches_tree", "root", 60, ""),
     ("gate_pins_match", "root", 60, ""),
     ("gate_provenance", "artifact", 60, "محتاج مدخلات أثر"),
     ("gate_search_index_apk", "artifact", 60, "محتاج APK مبنى"),
