@@ -41,6 +41,7 @@ SUBPROC = [
     ("gate_canary_ledger", "root", 150, ""),
     ("gate_cancelled", "artifact", 60, "NEEDS_CI_INPUT: محتاج --terms (CANCELLED_TERMS في أسرار الـCI)"),
     ("gate_compose_state", "root", 60, ""),
+    ("gate_content_counts", "root", 60, ""),
     ("gate_content_pipeline", "root", 90, ""),
     ("gate_corpus_pin", "artifact", 60, "محتاج باك + pin كاملين"),
     ("gate_cover_distinct", "root", 60, ""),
