@@ -205,12 +205,97 @@ def selftest():
     return 0 if ok else 1
 
 
+def _norm(t):
+    return re.sub(r"\s+", " ", (t or "")).strip()
+
+
+def _norm_body(b):
+    """متن للمقارنة: بلا علامات صفحات وبلا فرق مسافات (المشحون اتبنى بباني قديم شال العلامات)."""
+    return _norm(re.sub(r"ms\d+", " ", b or ""))[:40]
+
+
+def shipped_secs(path):
+    """أقسام ملف مشحون كما هي — دي الحقيقة اللي بنطابق عليها، مش أرقام على ورق."""
+    raw = lzma.decompress(open(path, "rb").read()).decode("utf-8", "replace")
+    m = re.search(r'DB\.oi\["[^"]+"\]\s*=\s*(\[.*\]);?\s*$', raw.strip(), re.S)
+    if not m:
+        return None
+    try:
+        return json.loads(m.group(1))
+    except Exception:
+        return None
+
+
+def align(secs, want, hint=None):
+    """(lo, hi) في `secs` اللي بيطابق `want` (أقسام الملف المشحون)، أو None.
+
+    2026-12-14: نطاقات البيان مش كلها مظبوطة — `buld04` مسجّل 354..470 (١١٧ قسم) والمشحون
+    ١١٨ قسم، فنقص ٣٬٣٥٣ حرف. المرساة على أول قسم **غير فاضي** في المشحون، والأقسام الفاضية
+    اللي قبله بتتحسب من أول المصدر (buld01 بيبدأ بقسم فاضي).
+
+    `hint` = بداية البيان: البحث حواليه ±٨ أقسام بس. البحث في المصدر كله بيلقط عنوان مكرر
+    في مكان تاني (مقيس: dalil14003 ناقص ٤٥٬١٠٧ حرف)، فالمصدر كله بيتفتح بس لو مفيش مطابقة
+    حوالين الدليل وكانت المطابقة **وحيدة**.
+    """
+    anchor = None
+    for i, row in enumerate(want):
+        t, b = (row[0] or ""), (row[1] if len(row) > 1 else "")
+        if _norm(t) or _norm(b):
+            anchor = i
+            break
+    if anchor is None:
+        return None
+    wt, wb = _norm(want[anchor][0]), _norm_body(want[anchor][1] if len(want[anchor]) > 1 else "")
+
+    def matches(row):
+        t, b = (row[0] or ""), (row[1] or "")
+        if _norm(t) != wt:
+            return False
+        return wb == "" or _norm_body(b) == wb
+
+    cands = [j for j, row in enumerate(secs) if matches(row)]
+    if not cands:
+        return None
+    # الأقرب للدليل الأول، وبعده الأصغر
+    # الأقرب للموضع المتوقّع (بداية البيان): العناوين بتتكرر (أرقام صفحات)، والبحث
+    # في نافذة ضيقة حوالين رقم غلط بيلقط عنوان مكرر قبل مكانه (مقيس: dalil14003 ناقص ٤٥٬١٠٧).
+    hit = min(cands, key=lambda j: (abs(j - anchor - hint), j)) if hint is not None else cands[0]
+    lo = hit - anchor
+    if lo < 0:
+        if all(not _norm(r[0]) and not _norm(r[1] if len(r) > 1 else "") for r in want[:anchor]):
+            lo = 0
+        else:
+            return None
+    # العدد = الأقسام **غير الفاضية** في المشحون: الباني بيسقط القسم اللي عنوانه ومتنه فاضيين،
+    # فعدّها معاهم كان بيجرّ قسم زيادة في الآخر (buld01: +٨٬٥٧٦ حرف).
+    n = sum(1 for row in want if _norm(row[0]) or _norm(row[1] if len(row) > 1 else ""))
+    hi = lo + n - 1
+    if hi >= len(secs):
+        return None
+    return lo, hi
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument('--source')
     ap.add_argument('--key')
     ap.add_argument('--out')
+    # 2026-12-14: الكتب المشحونة أجزاءً (١١٧ من ١٥٢) بتتبني من **نطاق أقسام** في مصدر واحد،
+    # زي ما البيان مسجّل بالحرف (section_start..section_end). من غيرها الباني بيطلّع المصدر كله:
+    # قياس على omi03 — ٥٬٦٧٠٬٤٢٠ حرف بدل ٣٨٬٠٩١.
+    # 2026-12-14: إسقاط القسم اللي عنوانه ومتنه فاضيين قاعدة بناء كامل. مع نطاق صريح من البيان
+    # القسم الفاضي جزء من العدد: ٤ ملفات مشحونة بتبدأ بقسم فاضي (buld01 · ibnqydhimma01 ·
+    # ibnqyruh01 · z15001)، وإسقاطه بيزحزح كل الأقسام بواحد ويقصّ آخر قسم.
+    ap.add_argument('--keep-empty', action='store_true')
+    # 2026-12-14: النطاق يتحدد من الملف المشحون نفسه — أرقام البيان بتغلط (buld04 ناقص ٣٬٣٥٣ حرف).
+    ap.add_argument('--align-to', default=None)
+    # موضع الجزء في الكتاب: بداية متوقّعة = نسبة أقسام المصدر. أرقام `section_start` في البيان
+    # بتغلط (dalil14003: 532 والصحيح 592 — ٨ أجزاء × ٢٩٦ قسم)، والنسبة بتطلع صح.
+    ap.add_argument('--part-index', type=int, default=None)
+    ap.add_argument('--part-count', type=int, default=None)
+    ap.add_argument('--section-start', type=int, default=None)
+    ap.add_argument('--section-end', type=int, default=None)
     a = ap.parse_args(argv)
     if a.selftest:
         return selftest()
@@ -245,10 +330,33 @@ def main(argv=None):
             if t2 != t:
                 marks += 1
                 t = t2
-            if not t and not (b or '').strip():
+            if not t and not (b or '').strip() and not a.keep_empty:
                 continue
             fixed.append((t, b))
         secs = fixed
+    if a.align_to:
+        want = shipped_secs(a.align_to)
+        if want is None:
+            print('REFUSED — الملف المشحون مش مقروء: %s' % a.align_to, file=sys.stderr)
+            return 5
+        hint = a.section_start
+        if a.part_index and a.part_count and a.part_count > 1:
+            hint = int(round(len(secs) * (a.part_index - 1) / float(a.part_count)))
+        rng = align(secs, want, hint)
+        if rng is None:
+            print('REFUSED — مش لاقي أول قسم المشحون في المصدر: %s' % a.align_to, file=sys.stderr)
+            return 5
+        secs = secs[rng[0]:rng[1] + 1]
+    elif a.section_start is not None or a.section_end is not None:
+        # نفس ترتيب التحضير اللي `split_oi_parts.py` بيعمل بيه (تحليل ⇒ ترويسة ⇒ تنضيف ⇒ إسقاط
+        # الفاضي)، وبعدين القصّ — فالحدود اللي في البيان بتقع على نفس الأقسام.
+        lo = a.section_start or 0
+        hi = (a.section_end + 1) if a.section_end is not None else len(secs)
+        if lo < 0 or hi > len(secs) or lo >= hi:
+            print('REFUSED — نطاق أقسام بره المصدر: %d..%d من %d' % (lo, hi, len(secs)),
+                  file=sys.stderr)
+            return 4
+        secs = secs[lo:hi]
     arr = [[t, b] for t, b in secs]
     head = 'DB.oi=window.DB.oi||{};DB.oi["%s"]=' % a.key
     blob = (head + json.dumps(arr, ensure_ascii=False) + ';').encode('utf-8')

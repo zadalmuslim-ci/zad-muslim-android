@@ -11325,6 +11325,19 @@ CANARY["G303"] = ("__files__", [
      'DB.oi["zzorphan"]=[["","x"]];\n'),
 ])
 
+# 2026-12-14: مفتاح الكتاب جوّه الملف = المفتاح اللي القارئ بيدوّر عليه (OiPaths.dbKeys).
+# القياس بـcorpus_lz (نفس كود G53/G54). بلا استثناءات: قياس الشجرة المشحونة ٢٠١ ميت + ٧٢ ناقص من ٧٥٤.
+import gate_book_key as _g372
+GATES.append(("G372", "مفتاح الكتاب جوّه الملف = مفتاح القارئ · كل المجلدات · بلا استثناءات", _g372.run))
+_REQUIRES_REAL_DATA["G372"] = "محتاج oi_books.json والملفات المشحونة — الشجرة المصنوعة مالهاش"
+# كاناري G372: كتاب واحد مفتاحه جوّه الملف غلط ⇒ لازم تحمرّ باسم الملف والمفتاحين (zzk01 مقابل zzk1).
+CANARY["G372"] = ("__files__", [
+    ("app/src/main/assets/oi_books.json",
+     '{"books": [{"key": "zzk", "cat": "sira", "name": "canary", "n": 1, "src": "oi"}]}\n'),
+    ("app/src/main/assets/vol/data/oi_lz/zzk01.lzma",
+     'DB.oi=window.DB.oi||{};DB.oi["zzk01"]=[["","x"]];\n'),
+])
+
 
 if __name__ == "__main__":
     _args = sys.argv[1:]
