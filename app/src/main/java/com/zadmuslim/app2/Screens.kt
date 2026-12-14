@@ -136,7 +136,7 @@ private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateE
             // الإصلاح والإنعاش: الوصلة اليدوية الوحيدة لـRevive. كان معرّف ومتست ومش بيتنادى من
             // التطبيق خالص (صفر مستهلك في app/src/main غير ملفه)، والتقرير كان بيقول «الإنعاش جاهز» وهو مش موصول.
             // 2026-12-12 (طلب محمد، `monthChallenge`): هدف شهري لعدد الأيام الكاملة، والتقدّم من السجل.
-            ScreenDef("challenge", "تحدّي الشهر", { "تحدّي الشهر" }) { ZadGlassPage { MonthChallengeScreen() } },
+            ScreenDef("challenge", "تحدّي الشهر", { if (App.ctx == null) "مخزن التحدّي مش متاح على JVM — مش متقاس" else need("هدف التحدّي", ChallengeStore.load(App.ctx!!)) }) { ZadGlassPage { MonthChallengeScreen() } },
             ScreenDef("repair", "الإصلاح والإنعاش", {
                 val n = RepairPass.onDiskCount
                 if (n <= 0) throw IllegalStateException("خريطة البصمات فاضية")
@@ -157,7 +157,7 @@ private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateE
             },
             ScreenDef("settings", "الإعدادات", { "الإعدادات" }) { ZadGlassPage { SettingsHub() } },
             // 2026-12-12 (طلب محمد، `honorBoard`): ترتيب أعمال المستخدم على إنجازه هو — محلي، بلا شبكة.
-            ScreenDef("honor", "اللوحة الشرفية", { "اللوحة الشرفية" }) { ZadGlassPage { HonorBoardScreen() } },
+            ScreenDef("honor", "اللوحة الشرفية", { if (App.ctx == null) "مخزن الأعمال مش متاح على JVM — مش متقاس" else need("أعمال", DeedsStore.load(App.ctx!!).size) }) { ZadGlassPage { HonorBoardScreen() } },
             // 2026-12-11: بروب بيانات بدل نص ثابت — عدد الرومات المدعومة اللي الشاشة بتعرضه في
             // `autostart_roms` (AutostartScreen.kt:187). `App.ctx` ممكن يكون null وقت بناء السجل،
             // فبنرجع لعنوان الشاشة اللي مطبوع في نفس الشاشة (سطر ٦٤) — الاتنين بيظهروا، فالتست مش بيتأثر.
@@ -271,7 +271,7 @@ private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateE
             ScreenDef("whereAmI", "أنا فين", { Store.lastRead.toString() }) { WhereAmIScreen() },
             ScreenDef("answer", "اسأل التطبيق", { need("أحاديث بنك المعرفة", KBank.manifest()?.total ?: 0) }) { AnswerScreen() },
             ScreenDef("askCalc", "اسأل التطبيق — محسوب", { need("آيات", ZadAsk.ask("كم آية في القرآن").number) }) { AskComputedScreen() },
-            ScreenDef("situation", "اسأل بموقفك", { "أنا خايف" }) { SituationScreen() },
+            ScreenDef("situation", "اسأل بموقفك", { need("سور", Data.quran.size); zadAnswerSituation("خايف")?.let { "موقف مطابق" } ?: throw IllegalStateException("مفيش موقف مطابق في البيانات المحمّلة") }) { SituationScreen() },
             // «إنت حاسس بإيه؟» — محتوى منتقًى بمصدر من كتب ابن القيم، مش ربط بكلمات مفتاحية.
             // البروب بيقرا نفس الأصل اللي الشاشة بترسمه (FeelingsScreen)، فلو المحتوى ناقص الشاشة بتحمر.
             ScreenDef("feelings", "إنت حاسس بإيه؟", {
@@ -461,11 +461,11 @@ private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateE
             // 2026-12-12 (طلب محمد، `pdfReader`): «قارئ PDF» كان صف كتالوج بعنوان وبلا شاشة.
             // `PdfRenderer` من أندرويد نفسه: صفر ديپندنسي، صفر إذن (منتقي SAF)، صفر شبكة.
             // @feature pdfReader | قارئ PDF | app/src/main/java/com/zadmuslim/app2/PdfReaderScreen.kt::fun pdfPageLabel | app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("pdfReader" | wired | PdfRenderer من أندرويد نفسه — صفر ديپندنسي وصفر إذن، ملف المستخدم من SAF وبيترسم محليًا
-            ScreenDef("pdfReader", "قارئ PDF", { PDF_TITLE }) { ZadGlassPage { PdfReaderScreen() } },
+            ScreenDef("pdfReader", "قارئ PDF", { "افتح ملف PDF من مكتبتك" }) { ZadGlassPage { PdfReaderScreen() } },
             ScreenDef("calendars", "التقويمات", { Coptic.monthName(Coptic.fromGregorian(AppClock.gregorianToday())[1]) }) { ZadGlassPage { CalendarsScreen() } },
             ScreenDef("hijri", "التاريخ", { need("شهر", d.hijOrNull()?.months?.size ?: 0) }) { ZadGlassPage { HijriHost() } },
             ScreenDef("prayer", "المواقيت", { need("موقّت", PrayerCalc.computeTimes(2026, 1, 1, 30.0444, 31.2357, 2.0, "egypt").size) }) { ZadGlassPage { PrayerHost() } },
-            ScreenDef("clock", "المؤقّت والمنبّه", { "مؤقّت عدّ تنازلي ومنبّه" }) { ZadGlassPage { ClockScreen() } },
+            ScreenDef("clock", "المؤقّت والمنبّه", { if (App.ctx == null) "منبّهات المخزن مش متاحة على JVM — مش متقاس" else ClockAlarms.saved(App.ctx!!)?.let { "منبّهات محفوظة" } ?: "مفيش منبّهات محفوظة" }) { ZadGlassPage { ClockScreen() } },
             ScreenDef("ruler", "مسطرة ٢٠ سم", { "مسطرة ٢٠ سم · " + zadcore.Ruler.MAX_CM.toInt() + " سم" }) { ZadGlassPage { RulerScreen() } },
             // 2026-12-11: الشاشتان كانتا مولّدتين بلا مدخل في screens_snap (بتظهر «تعذّر تحميل محتوى هذه الشاشة»).
             // بقوا شاشتين حقيقيتين: الخطة بتتحسب من عدد صفحات المصحف المشحون، والورد من مواضع القراءة المحفوظة،

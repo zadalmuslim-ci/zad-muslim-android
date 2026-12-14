@@ -118,12 +118,16 @@ class ScreenProbeDataTest {
      * CONFIRMED وده مش دليل على أي بيانات. ليهم حالة رابعة: LITERAL، بره CONFIRMED وبره الأرضية.
      */
     private val literals = setOf(
-        "challenge", "settings", "honor", "answer", "askCalc", "situation",
-        "ayahComplete", "ayahNow", "clock", "libLicenses",
+        "settings", "answer", "askCalc",
+        "ayahComplete", "ayahNow", "libLicenses",
         // 2026-12-14: `mosques` و`takhrij` اتصلحوا (عدّاد من `MosqueIndex` و`TakhrijIndex`) فخرجوا من هنا.
         // و`kbank` · `hifzHide` · `pdfReader` بيرجّعوا ثابت (`"الحديث"` · `HIFZ_HIDE_TITLE` · `PDF_TITLE`)
         // وكانوا بيتصنّفوا CONFIRMED لو نصوصهم في الكوربس — فدخلوا الحالة الرابعة زي باقي الثوابت.
         "kbank", "hifzHide", "pdfReader",
+        // 2026-12-14: `challenge` · `honor` · `clock` · `situation` خرجوا من هنا لأنهم بقوا **يقرأوا بيانات**:
+        // التلاتة الأولى بترجّع حالة صريحة «المخزن مش متاح على JVM» (مش عذر — أثر إن الحاجة مش متقاسة)،
+        // و`situation` بقى بيقرأ `Data.quran` ويجيب جوابًا من `zadAnswerSituation`. تصنيفهم UNVERIFIED في
+        // `allowedUnverified`، مش LITERAL، عشان الأثر يفضل باين.
     )
 
     private class Row(val screen: String, val state: String, val value: String)
@@ -217,6 +221,10 @@ class ScreenProbeDataTest {
         // والنص مش موجود حرفيًا في أي ملف، فالتصنيف UNVERIFIED مش CONFIRMED. سايبه في `allowedMissing` كمان
         // لحد ما الرن يوري حالته الفعلية: واحد من الاتنين لازم يتغطى، وإلا التست بيقع على تحسّن.
         "surahmap",
+        // 2026-12-14: الحالة الصريحة «المخزن مش متاح على JVM» (DeedsStore · ChallengeStore · ClockAlarms.saved
+        // كلهم `Context`-bound) — نص عربي مركّب مش موجود حرفيًا في أي ملف. و`situation` بيرجّع «موقف مطابق» من
+        // `zadAnswerSituation`، والنص مش في الكوربس.
+        "challenge", "honor", "clock", "situation",
     )
 
     /**
