@@ -34,6 +34,14 @@ jobs:
         # كانت `keys=496` والمولّد بيكتب `keys=729`، وبصمتها فضلت على القديم فالـAPK بيعلن ملف
         # بيانات غلط. الفحص والـre-pin في سكربت واحد بيتنادي من كل الـworkflows: tools/zsi_keys_pins.py
         python3 tools/zsi_keys_pins.py --gate
+    - name: Gate - no dead asset in app/src/main/assets
+      run: |
+        set -euo pipefail
+        # 2026-12-14 (قرار main): ملف 10,164,314 بايت (oi_search.idx.gz.gz) قعد في assets، مش في الـAPK،
+        # ومش هو اللي التطبيق بيفتحه — ومحدش شافه. البوابة: أي ملف مش مقروء من الكود ومش في المانيفست =
+        # بناء فاشل. وأسماء `ZsiIndex.CANDIDATES` بتتقري كقايمة: غيابها متوقع، مش ملف ميت.
+        python3 tools/gate_assets_dead.py --tree .
+
     - name: Gate tools referenced by the workflows exist
       run: |
         set -euo pipefail
