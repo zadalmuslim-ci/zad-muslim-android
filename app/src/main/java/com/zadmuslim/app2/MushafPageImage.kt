@@ -75,9 +75,26 @@ fun <T : MushafPageSource> rememberMushafSource(open: suspend () -> T?): T? {
     // الحل: الـeffect بياخد المفتاح في متغيّر محلي ويقفل هو هو.
     DisposableEffect(src) {
         val owned = src
-        onDispose { runCatching { owned?.close() } }
+        // 2026-12-14 (تشخيص main من الكود): `produceState` بتبدأ بـnull، فلمّا الكومبوزيبل يخرج ويرجع
+        // المفتاح بيبقى `#1 → null → #1`، فالـeffect القديم بيتفك ويقفل `#1` تاني — قفل مزدوج،
+        // وقفل بدري لمصدر لسه معروض. الحارس بقى **على المصدر نفسه** مش على الكومبوزيبل،
+        // لأن `remember(src)` بيموت مع المفتاح والمفتاح هو نفسه اللي بيتغيّر. القاعدة: قفلة واحدة لكل مصدر، مهما اتنادى.
+        onDispose { closeSourceOnce(owned) }
     }
     return src
+}
+
+/** مجموعة هوية (مش مساوات): مصدر واحد بيتقفل مرة واحدة، مهما اتنادى القفل.
+ *  `WeakHashMap` عشان مايمسكش المصدر حيًّا بعد ما يخلص. */
+private val closedSources = java.util.Collections.synchronizedSet(
+    java.util.Collections.newSetFromMap(java.util.WeakHashMap<MushafPageSource, Boolean>())
+)
+
+/** قفلة واحدة لكل مصدر: أول نداء بيقفل، وكل نداء بعده مالوش أثر. */
+internal fun closeSourceOnce(s: MushafPageSource?) {
+    if (s == null) return
+    if (!closedSources.add(s)) return
+    runCatching { s.close() }
 }
 
 /**
