@@ -556,7 +556,11 @@ android {
     // فالبصمات في Integrity.kt ما بتتحركش.
     noCompress += listOf("pack", "manifest", "p8", "xz", "lzma")
     // 2026-12-13: النصوص بتتشحن .xz — الأصل بيفضل في الشجرة للاختبارات، الـAPK بياخد المضغوط بس.
-    ignoreAssetsPattern = "*.js:*.json:*.txt:*.tsv:oi_search.idx.gz"
+    // 2026-12-14 (عطل مقيس، رن 49221997576): `oi_search.idx.gz` كان مكتوب هنا بالاسم، فالفهرس
+    // اللي ZsiIndex بيدوّر عليه ما وصلش الـAPK خالص — والـ٢٤ خطوة عدّوا خضر لأن محدش فتح الحزمة.
+    // اتشال من الاستبعاد، وبقى يتشحن. و`oi_index.js.xz` (٨ ميجا) اتضاف: الأصل `*.js` مستبعد
+    // أصلًا، والـ.xz كان بيفلت ويدخل حزمة محمد كأصل تستات.
+    ignoreAssetsPattern = "*.js:*.json:*.txt:*.tsv:oi_index.js.xz"
   }
 
 // 2026-12-14 (مقاس): مع embedCorpus=NO، `assets/vol/data/oi_lz/**` (٣٠٥٫٦ م.ب · ١٠٤٢ ملف) كانت
@@ -590,8 +594,13 @@ if (!embedCorpus) {
 // و`Data.ready=false` مع `failedFiles=0` — يعني صفر قياس على ١٥٩٤ تست.
 // الإصلاح: بعد دمج أصول debug، بننسخ الأصول النصية الأصلية جوه مجلد الدمج. نسخ مش توليد: نفس البايتات
 // اللي في الشجرة، والـAPK المسلَّم ما بيتغيّرش (النسخ على debug بس، والـship بياخد .xz).
+// 2026-12-14 (main، مقاس على الأرتيفاكت 16722386422): `oi_index.js` (60,842,663 بايت) و`.xz`
+// (8,126,104) كانوا جوّه الـAPK — ٦٨ ميجا ملف تست في إيد المستخدم. المصدر: السطر اللي تحت كان
+// بينسخ `oi_index.js` في مجلد دمج أصول debug، والنسخ بيعدّي بعد `ignoreAssetsPattern` فبيفلت منه.
+// اتشال من القائمة: التستات اللي بتقراه بتقراه من `File("src/main/assets/oi_index.js")` على القرص
+// (LibraryAltTest:39، ApkOnlyCharsTest:35، AppCharsTest:47، ContentCycleSuite:1114)، مش من ctx.assets.
 val zadTestAssetNames = listOf(
-    "quran.js", "cities.js", "topic_index.js", "oi_index.js",
+    "quran.js", "cities.js", "topic_index.js",
     "adhan/muezzins.json", "keys.bin", "oi_search.stamp",
 )
 tasks.matching { it.name == "mergeDebugAssets" }.configureEach {

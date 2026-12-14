@@ -270,7 +270,7 @@ jobs:
         APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
         OILZ=$(unzip -l "$APK" | grep -c 'vol/data/oi_lz' || true)
         SZ=$(unzip -l "$APK" | awk '{print $1" "$4}')
-        IDX=$(echo "$SZ" | awk '$2=="assets/oi_search.idx.gz"{print $1}')
+        IDX=$(echo "$SZ" | awk 'index($2,"assets/oi_search.idx")==1{print $1}')
         KEYS=$(echo "$SZ" | awk '$2=="assets/keys.bin"{print $1}')
         ZSI=$(echo "$SZ" | awk '$2=="assets/zsi_keys.tsv"{print $1}')
         echo "APK=$(basename "$APK") BYTES=$(stat -c%s "$APK")"
@@ -279,6 +279,16 @@ jobs:
         echo "KEYS_BIN_BYTES=${KEYS:-MISSING}"
         echo "ZSI_KEYS_BYTES=${ZSI:-MISSING}"
         if [ "$OILZ" != "0" ]; then echo "::error::oi_lz جوّه الـAPK: $OILZ مدخل — لازم صفر"; exit 1; fi
+    # 2026-12-14 (main، عطل مقيس): الرن ده عدّى ٢٤ خطوة خضر وطلع APK مفيهوش فهرس بحث. كل خطوة
+    # قبله كانت بتقيس الشجرة أو الملف على القرص، ومفيش خطوة واحدة فتحت الحزمة. دي بتفتحها.
+    - name: بوابة محتوى الحزمة — الـAPK نفسه، مش الشجرة
+      run: |
+        set -euo pipefail
+        APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
+        echo "APK=$(basename "$APK") BYTES=$(stat -c%s "$APK")"
+        echo "--- unzip -l | grep -E 'oi_search|oi_index|keys' ---"
+        unzip -l "$APK" | grep -E 'oi_search|oi_index|keys' || echo "(مفيش أي مطابقة)"
+        python3 tools/gate_apk_contents.py "$APK"
     - name: Upload the APK (the only output of this workflow)
       if: always()
       uses: actions/upload-artifact@v4
