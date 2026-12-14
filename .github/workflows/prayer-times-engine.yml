@@ -46,8 +46,16 @@ jobs:
       - name: تشغيل المحرك على مرجع الهيئة (٥٦ صف)
         run: |
           set -uo pipefail
-          gradle :core:test --tests 'zadcore.PrayerTimesEngineMeasureTest' --no-daemon --stacktrace 2>&1 | tail -30
+          set -o pipefail
+          rc=0
+          gradle :core:test --tests 'zadcore.PrayerTimesEngineMeasureTest' --no-daemon --stacktrace 2>&1 | tee prayer-engine.log | tail -30 || rc=${PIPESTATUS[0]}
+          # 2026-12-14 (أمر main): كان `| tail -30` بلا `rc` — rc بيتاخد من tail. العدّاد
+          # بيثبت إن الصنف اتقاس أصلًا، والـrc بيحكم على فشله.
+          python3 tools/ci_summary.py core/build/test-results/test --expected-from core/src/test \
+            --filter 'PrayerTimesEngineMeasureTest' --compile ok \
+            || { echo '::error::عدّاد المحرك ما اتقاسش'; exit 1; }
           ls -l core/build/prayer_engine.tsv
+          exit "$rc"
           head -3 core/build/prayer_engine.tsv
       - name: البوابة
         run: |

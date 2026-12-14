@@ -86,6 +86,12 @@ jobs:
             break
           done
           echo "GRADLE_RC=$rc"
+          # 2026-12-14 (أمر main): العدّاد جنب الـrc — الـrc بيقول «تست فشل»، والعدّاد بيقول
+          # «القياس حصل». موديول بلا XML = صفر قياس، مش صفر فشل.
+          python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest --expected-from app/src/test --compile ok \
+            || { echo '::error::عدّاد :app ما اتقاسش'; exit 1; }
+          python3 tools/ci_summary.py core/build/test-results/test --expected-from core/src/test --compile ok \
+            || { echo '::error::عدّاد :core ما اتقاسش'; exit 1; }
           # 2026-12-13 (قرار main): الخطوة دي كانت **بتاخد rc ومش بتستخدمه** — فالـtimeout على
           # `:app:testDebugUnitTest` (٤٥ دقيقة) قتل ٤٢٤ كلاس وساب الـjob أخضر. أي فشل دلوقتي = أحمر.
           if [ "$rc" -ne 0 ]; then
@@ -116,6 +122,9 @@ jobs:
           echo "=== SELFCHECK_30 ==="
           grep -h "SELFCHECK_30" selfcheck.log \
             || { echo "::error::SELFCHECK_30 مش مقيس — التست ما طبعش السطر، والرقم ده بيدخل التقرير"; exit 1; }
+          python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest \
+            --expected-from app/src/test --filter "$(grep -l SelfCheck app/src/test/java/com/zadmuslim/app2/*.kt 2>/dev/null | xargs -r -n1 basename | sed 's/\.kt$//' | paste -sd,)" --compile ok \
+            || { echo '::error::عدّاد SelfCheck ما اتقاسش'; exit 1; }
           grep -h "SELFCHECK_30_VERDICT\|SELFCHECK_30_FAILED\|SELFCHECK_30_REPAIRED" selfcheck.log || true
           echo "=== أي فشل كومبايل/تست ==="
           grep -nE "^e: |FAILED|Unresolved" selfcheck.log | head -20 || true

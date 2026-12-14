@@ -144,6 +144,15 @@ jobs:
           tail -60 app.log 2>/dev/null || true
           tail -40 core.log 2>/dev/null || true
           echo "GRADLE_RC=$rc"
+          # 2026-12-14 (أمر main): `GRADLE_RC` كان بيُطبع ومحدش بيقراه — شِردة فاشلة كانت بتعدّي.
+          # العدّادان بمقام كل موديول من ملف أصنافه، والـrc بيحكم في الآخر.
+          python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest \
+            --expected-from app/src/test --filter "$(paste -sd, app_classes.txt)" --compile ok \
+            || { echo '::error::عدّاد :app ما اتقاسش'; exit 1; }
+          python3 tools/ci_summary.py core/build/test-results/test \
+            --expected-from core/src/test --filter "$(paste -sd, core_classes.txt)" --compile ok \
+            || { echo '::error::عدّاد :core ما اتقاسش'; exit 1; }
+          exit "$rc"
       - name: Numbers from the JUnit XML (ran / failed / timed out / seconds)
         if: always()
         run: |
