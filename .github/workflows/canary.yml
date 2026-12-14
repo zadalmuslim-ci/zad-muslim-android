@@ -30,7 +30,10 @@ on:
 jobs:
   canary:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    # 2026-12-14 (مقاس · رن 49237811149): الجوب كان ١٨٠ دقيقة والخطوة بلا سقف. الشريحة الواحدة
+    # ٥٨ ملف × ٣ تحويرات = ١٧٤ حالة، ~٢٠ دقيقة. ٦٠ للجوب و٤٥ للخطوة = سقف واسع مرتين ونص،
+    # ولسه بيمنع جوب ٣ ساعات.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -39,6 +42,7 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
       - name: شغّل الكاناري على شريحة
+        timeout-minutes: 45
         env:
           # على `push` مفيش inputs — الفallback لازم، وإلا الشريحة تطلع فاضية والجوب يفشل على سبب مش حقيقي.
           SHARD: ${{ github.event.inputs.shard || '0' }}
