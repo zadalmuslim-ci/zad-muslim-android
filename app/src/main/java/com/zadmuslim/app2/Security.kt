@@ -548,38 +548,6 @@ class KeystoreKeys : Keys {
  * `AEADBadTag` زي التلاعب بالحرف — الفصل الكامل بينهم محتاج العلامة تتحفظ جوّه البلوب نفسه، وده
  * تغيير صيغة بيتكتب في بند لوحده.
  */
-object KeyGen {
-    private const val NAME = "keygen.id"
-    @Volatile private var file: java.io.File? = null
-    @Volatile var id: String? = null
-        private set
-    /** اتغيّرت العلامة في التشغيل ده؟ (يعني المفتاح اللي في اليد اتولّد دلوقتي). */
-    @Volatile var rotatedInThisRun: Boolean = false
-        private set
-
-    /** بيتنادى من `KeyHolder.init`: بيقرا العلامة. ملف مش موجود = تثبيت جديد أو ترقية من نسخة قبل العلامة. */
-    fun attach(dir: java.io.File) {
-        val f = java.io.File(dir, NAME)
-        file = f
-        rotatedInThisRun = false
-        id = try { if (f.isFile) f.readText().trim().ifEmpty { null } else null } catch (e: Throwable) {
-            ErrLog.log("KEYGEN", "marker unreadable: " + e.javaClass.simpleName)
-            null
-        }
-    }
-
-    /** مفتاح جديد = جيل جديد. بتتنادى من `aesKey()` وقت التوليد بس. */
-    fun rotate() {
-        val v = java.util.UUID.randomUUID().toString()
-        id = v
-        rotatedInThisRun = true
-        ErrLog.log("KEYGEN", "keystore key regenerated; marker rotated")
-        try { file?.writeText(v) } catch (e: Throwable) { ErrLog.log("KEYGEN", "marker write failed: " + e.javaClass.simpleName) }
-    }
-
-    fun resetForTest() { id = null; rotatedInThisRun = false; file = null }
-}
-
 object CryptoFault {
     @Volatile var last: String? = null
     @Volatile var count: Int = 0
