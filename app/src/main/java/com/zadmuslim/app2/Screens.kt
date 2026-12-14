@@ -269,8 +269,8 @@ private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateE
             ScreenDef("tafsirMuyassar", "التفسير الميسر", { "1. ${quranFirst()}" }) { TafsirScreen("muyassar") },
             ScreenDef("tafsirMokhtasar", "المختصر في التفسير", { "1. ${quranFirst()}" }) { TafsirScreen("mokhtasar") },
             ScreenDef("whereAmI", "أنا فين", { Store.lastRead.toString() }) { WhereAmIScreen() },
-            ScreenDef("answer", "اسأل التطبيق", { "الصبر" }) { AnswerScreen() },
-            ScreenDef("askCalc", "اسأل التطبيق — محسوب", { "اسأل التطبيق" }) { AskComputedScreen() },
+            ScreenDef("answer", "اسأل التطبيق", { need("أحاديث بنك المعرفة", KBank.manifest()?.total ?: 0) }) { AnswerScreen() },
+            ScreenDef("askCalc", "اسأل التطبيق — محسوب", { need("آيات", ZadAsk.ask("كم آية في القرآن").number) }) { AskComputedScreen() },
             ScreenDef("situation", "اسأل بموقفك", { "أنا خايف" }) { SituationScreen() },
             // «إنت حاسس بإيه؟» — محتوى منتقًى بمصدر من كتب ابن القيم، مش ربط بكلمات مفتاحية.
             // البروب بيقرا نفس الأصل اللي الشاشة بترسمه (FeelingsScreen)، فلو المحتوى ناقص الشاشة بتحمر.
@@ -279,9 +279,9 @@ private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateE
                 if (st.size != FeelingStates.STATES) throw IllegalStateException("حالات ناقصة: " + st.size)
                 st.firstOrNull()?.name ?: throw IllegalStateException("مفيش حالات")
             }) { FeelingsScreen() },
-            ScreenDef("ayahComplete", "كمّل الآية", { "قل هو الله" }) { AyahCompleteScreen() },
+            ScreenDef("ayahComplete", "كمّل الآية", { need("سور", Data.quran.size) }) { AyahCompleteScreen() },
             ScreenDef("tafsirCompare", "مقارنة التفاسير", { "1. ${quranFirst()}" }) { TafsirCompareScreen() },
-            ScreenDef("ayahNow", "آية اللحظة", { "خايف" }) { AyahNowScreen() },
+            ScreenDef("ayahNow", "آية اللحظة", { need("سور", Data.quran.size) }) { AyahNowScreen() },
             ScreenDef("ayahframe", "إطار مشاركة الآية", { need("إطار", MushafFrames.COUNT) }) { ZadGlassPage { AyahFrameScreen() } },
             // 2026-12-11: بروب بيانات: وقت الصلاة الجاية اللي الشاشة بتطبعه في `bigclear_next_time`.
             // نفس تعبير الشاشة (`NextPrayer.compute`)، ولو `App.ctx` مش متاح بنرجع للعنوان المطبوع
@@ -404,7 +404,7 @@ private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateE
             // 2026-12-12 (طلب محمد، `hifzHide`): «مصحف يتكيّف مع حفظك» — الآيات المعلّمة تظهر والباقي يتخفي.
             // التعليم بيتخزّن لكل سورة في المخزن المشفّر؛ صفر شبكة وصفر صلاحية.
             // @feature hifzHide | مصحف يتكيّف مع حفظك | core/src/main/kotlin/zadcore/HifzHide.kt::fun hideMask | app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hifzHide" | wired | الآيات اللي حفظتها تظهر والباقي مخفي وراء ضغطة — التعليم محلي مشفّر
-            ScreenDef("hifzHide", "مصحف يتكيّف مع حفظك", { HIFZ_HIDE_TITLE }) {
+            ScreenDef("hifzHide", "مصحف يتكيّف مع حفظك", { need("سور", Data.quran.size) }) {
                 // 2026-12-13: السورة من `Nav.arg` (زرار «مصحف يراعي حالتك» في شاشة السورة)، والافتراضي ٦٧.
                 ZadGlassPage { HifzHideScreen(surah = Nav.arg.takeIf { it in 1..114 } ?: 67) }
             },
