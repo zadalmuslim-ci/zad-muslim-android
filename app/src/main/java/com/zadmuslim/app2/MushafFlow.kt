@@ -66,6 +66,18 @@ internal fun isArabicMark(c: Char): Boolean =
  * والمواضع بقت ١٠–١٧ في السطر، وده اللي خلّى ص٦٠٤ (نصها قصير) تقدر تتمدّد.
  * النص ما بيتغيّرش: التطويلة بتتحط بين حرفين وبعد الحركة، مش جوّه حرف ولا قبل حركة.
  */
+/**
+ * الحروف اللي **ما بتوصلش** بالحرف اللي بعدها — الكشيدة بعدها ممنوعة.
+ *
+ * 2026-12-14 (D-168): `kashidaSites("اب")` كانت ترجّع `[1]`، يعني كشيدة **بعد الألف** — قاعدة
+ * مطبعية غلط: الألف والدال والراء والزاي والواو مش بتوصل للي بعدها، فالكشيدة بعدها بتكسر الوصلة
+ * بدل ما تطوّلها. القاعدة دي مش رأي: كل الحروف دي نهائية-الاتجاه في العربية.
+ */
+private val NON_JOINING = "اأإآٱدذرزوؤةىء".toSet()
+
+/** هل الحرف ده بيوصل باللي بعده؟ (شرط وجود موضع كشيدة بعده) */
+internal fun connectsForward(c: Char): Boolean = c !in NON_JOINING
+
 fun kashidaSites(word: String): List<Int> {
     val out = ArrayList<Int>(4)
     var i = 0
@@ -77,7 +89,8 @@ fun kashidaSites(word: String): List<Int> {
         }
         var j = i + 1
         while (j < word.length && isArabicMark(word[j])) j++
-        if (j < word.length && word[j] != ' ' && word[j] != AYAH_MARK) out.add(j)
+        // الموضع عند j معناه «كشيدة بعد الحرف i» ⇒ لازم الحرف i يوصل للي بعده.
+        if (j < word.length && word[j] != ' ' && word[j] != AYAH_MARK && connectsForward(c)) out.add(j)
         i = j
     }
     return out

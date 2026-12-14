@@ -74,16 +74,25 @@ class MushafFlowTest {
     }
 
     @Test fun basmalaTakesItsOwnLineWhenASurahStarts() {
-        // سورة ٢ آية ١: البسملة سطر لوحدها، وبعدها الآية في سطر جديد.
-        val verses = listOf(PageAyah(2, 1, "بب بب"), PageAyah(2, 2, "ببب"))
-        val lines = MushafFlow.layout(verses, 1000f, m10)
-        assertEquals("عدد السطور", 3, lines.size) // design: behavior
-        assertEquals("سطر البسملة", BASMALA, lines[0].text)
-        assertTrue("البسملة مش متوسّطة", lines[0].centre)
-        assertTrue("الآية التانية مش في سطر لوحدها", !lines[1].centre)
-        // سورة ١: البسملة هي الآية الأولى، مفيش سطر زيادة.
-        val fatiha = MushafFlow.layout(listOf(PageAyah(1, 1, "بب بب")), 1000f, m10)
-        assertEquals("الفاتحة اتزادت فيها بسملة", 1, fatiha.size) // design: behavior
+        // 2026-12-14 (D-166): `Basmala.text` **متغيّر عام** بيتحدد وقت التشغيل من الأصول، والتست
+        // ماكانش بيحدده ⇒ فاضي ⇒ `layout` مابتحطش سطر البسملة ⇒ ١ بدل ٣. **إصلاح تست**، ومعاه
+        // ملاحظة منتج: لو الأصل ماقراش، البسملة بتختفي بلا رسالة.
+        val before = Basmala.text
+        Basmala.text = "بسم الله الرحمن الرحيم"
+        try {
+            // سورة ٢ آية ١: البسملة سطر لوحدها، وبعدها الآية في سطر جديد.
+            val verses = listOf(PageAyah(2, 1, "بب بب"), PageAyah(2, 2, "ببب"))
+            val lines = MushafFlow.layout(verses, 1000f, m10)
+            assertEquals("عدد السطور", 3, lines.size) // design: behavior
+            assertEquals("سطر البسملة", BASMALA, lines[0].text)
+            assertTrue("البسملة مش متوسّطة", lines[0].centre)
+            assertTrue("الآية التانية مش في سطر لوحدها", !lines[1].centre)
+            // سورة ١: البسملة هي الآية الأولى، مفيش سطر زيادة.
+            val fatiha = MushafFlow.layout(listOf(PageAyah(1, 1, "بب بب")), 1000f, m10)
+            assertEquals("الفاتحة اتزادت فيها بسملة", 1, fatiha.size) // design: behavior
+        } finally {
+            Basmala.text = before
+        }
     }
 
     @Test fun mapLoadsAndPaginates() {
