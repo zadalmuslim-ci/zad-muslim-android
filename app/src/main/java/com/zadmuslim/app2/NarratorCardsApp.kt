@@ -44,7 +44,9 @@ object NarratorCardsApp {
     /** أحاديث الراوي جاهزة للعرض: اسم الكتاب ورقم الحديث من الملف نفسه. */
     fun hadithRows(name: String): List<Row> {
         val idx = Narrators.index() ?: return emptyList()
-        return idx.hadiths(name).map { ref ->
+        // 2026-12-14: الصف لازم ٣ أعمدة قبل ref[0]/[1]/[2] — صف قصير كان بيوقع الشاشة.
+        return idx.hadiths(name).mapNotNull { ref ->
+            if (ref.size < 3) return@mapNotNull null
             val label = idx.bookLabel(ref[0])
             Row(label, ref[2], bookIdOf(label), ref[1])
         }
