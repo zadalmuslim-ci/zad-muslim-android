@@ -182,3 +182,4 @@ G619	agent-01M9Q4W6GGC4X1MF85XFKDSB7G	كاتب واحد على الملف (قف�
 G670	agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F	كل workflow فيه Gradle بيحدّد GRADLE_OPTS + أرضية 4g في gradle.properties (OOM في zipflinger قتل ٤ جوبات في يوم)	2026-12-14
 G671	agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F	صفر علامة ميتاداتا/ناشر في أي متن مشحون (#VERS# · ISSUES### · .completed · masaha.org · URI#)	2026-12-14
 G680	agent-01M9Q4W6GGC4X1MF85XFKDSB7G	مفتاح الكتاب جوّه الملف المشحون = مفتاح صفّه في الكتالوج، لكل كتاب مشحون — العطل مش إن السكربت يغلط، العطل إن كتاب يتشحن وميفتحش أبدًا ومحدش يلاحظ	2026-12-14
+G690	agent-01M9Q00BBZYA2ZXAMR9BR59HZV	حفظ النص: المقدمة + المقاطع = نص المصدر بلا ماركرات، لكل كتاب — والبناء يفشل مش ينبّه (بلوك G690-G699)	2026-12-14

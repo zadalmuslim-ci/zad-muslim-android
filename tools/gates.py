@@ -11355,6 +11355,20 @@ CANARY["G372"] = ("__files__", [
      'DB.oi=window.DB.oi||{};DB.oi["zzk01"]=[["","x"]];\n'),
 ])
 
+# 2026-12-14: حفظ النص — المقدمة + مقاطع المجلدات = نص المصدر بلا ماركرات، وحروف الملف = حروف
+# مقطعه بعد تحضير الباني. FAIL بالاسم والفرق، مش تحذير. (بلوك G690-G699)
+import gate_text_conservation as _g690
+GATES.append(("G690", "حفظ النص: المصدر = الملف بالحرف · لكل كتاب ليه مصدر", _g690.run))
+_REQUIRES_REAL_DATA["G690"] = "محتاج المصادر والملفات المشحونة — الشجرة المصنوعة مالهاش"
+# كاناري G690: كتاب سليم ⇒ PASS · نفس الملف بحرف واحد ناقص ⇒ FAIL باسمه والفرق.
+CANARY["G690"] = ("__files__", [
+    ("tools/REBUILD_MANIFEST.tsv",
+     "asset_path\tsrc_url\tsrc_sha256\tpart_index\tpart_count\n"
+     "app/src/main/assets/vol/data/oi_lz/zzg01.lzma\t/app/src/main/assets/vol/data/oi_lz/zzg01.lzma\tx\t1\t1\n"),
+    ("app/src/main/assets/vol/data/oi_lz/zzg01.lzma",
+     'DB.oi=window.DB.oi||{};DB.oi["zzg"]=[["","نص عربي"]];\n'),
+])
+
 
 if __name__ == "__main__":
     _args = sys.argv[1:]
