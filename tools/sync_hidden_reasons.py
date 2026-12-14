@@ -28,8 +28,12 @@ def ledger(root):
         if not f or not f[0]:
             continue
         kind = f[2] if len(f) > 2 else ''
+        # عمود `reason_source` هو المرجع: الصف المعتمد للنسخة التانية/المرادف، أو الموديول لصف الشاشة.
+        # قبل كده كان بيتشال، فالسبب المكتوب في الـjson كان لافتة بلا مرجع («نسخة تانية» بلا اسم النسخة الأولى).
+        src = f[3].strip() if len(f) > 3 else ''
         note = f[6] if len(f) > 6 else ''
-        out[f[0]] = (kind + ' — ' + note).strip(' —') if note else kind
+        head = kind + (' [' + src + ']' if src else '')
+        out[f[0]] = (head + ' — ' + note).strip(' —') if note else head
     return out
 
 
