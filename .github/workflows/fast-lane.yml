@@ -129,10 +129,13 @@ jobs:
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -accel on
           script: |
             set -uo pipefail
-            APKFILE=out/app-ciTest.apk
-            [ -s "$APKFILE" ] || { echo "::error::APK_MISSING — اللي في out:"; ls -l out; exit 1; }
-            echo "APK=$APKFILE bytes=$(wc -c < "$APKFILE")"
-            adb install -r -t "$APKFILE" || { adb kill-server; adb start-server; adb wait-for-device; adb install -r -t "$APKFILE"; }
+            # 2026-12-14 (مقاس · رن 49182560462): المحاكي قلع (`Emulator booted.` 00:13:33) والـAPK موجود
+            # (`out/app-ciTest.apk` = 454,805,176 بايت) — والخطوة قالت APK_MISSING. السبب: الـaction بينفّذ
+            # كل سطر في `sh -c` مستقل، فـ`APKFILE` ما بيعيشش للسطر اللي بعده و`[ -s "" ]` بترجع خطأ.
+            # نفس عيب smoke خطوة ١١. الحل: المسار بالحرف في كل سطر، والفحص والطباعة في سطر واحد.
+            [ -s out/app-ciTest.apk ] || { echo "::error::APK_MISSING — اللي في out:"; ls -l out; exit 1; }
+            echo "APK=out/app-ciTest.apk bytes=$(wc -c < out/app-ciTest.apk)"
+            adb install -r -t out/app-ciTest.apk || { adb kill-server; adb start-server; adb wait-for-device; adb install -r -t out/app-ciTest.apk; }
             adb shell pm list packages | grep -F "$APP_ID" > installed.txt || true
             grep -qF "package:$APP_ID" installed.txt || { echo "::error::NOT_INSTALLED"; exit 1; }
             adb logcat -c || true
