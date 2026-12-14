@@ -55,12 +55,16 @@ object MushafMap {
             if (row != null) m[k] = row
         }
         loadRejected = rejected
-        raw = m.takeIf { it.isNotEmpty() }
+        // 2026-12-14 (أمر المالك · المراجعة المستقلة): صف واحد مرفوض ⇒ **الخريطة كلها غير صالحة**.
+        // قبل كده كانت بتتحمّل ناقصة و`ensure()` ترجّع true، فالصفحة بترسم بخرم: آية ناقصة بلا أي رسالة،
+        // وfallback النص الكامل مايشتغلش. صفحة قرآن ناقصة أخطر من أي رسالة خطأ — المستخدم يقرا قرآن
+        // غلط وهو مش عارف. صفر صفحة جزئية مهما كان عدد الصفوف المرفوضة.
+        // مُتحقَّق على الأصول المشحونة: ٦٢٣٦ مفتاحًا كلها s:a، كل صف ٥ أعمدة أرقام ⇒ أي رفض = عطل حقيقي.
+        raw = m.takeIf { rejected.isEmpty() && it.isNotEmpty() }
         byPage = null
-        if (m.isEmpty()) {
-            ErrLog.log("MUSHAFMAP", "خريطة فاضية: صفر صف مقروء من " + o.length() + " مفتاح · صفوف مرفوضة " + rejected.size)
-        } else if (rejected.isNotEmpty()) {
-            ErrLog.log("MUSHAFMAP", "خريطة ناقصة: " + rejected.size + " صف مرفوض (" + rejected.first() + ") من " + (m.size + rejected.size))
+        if (raw == null) {
+            ErrLog.log("MUSHAFMAP", "خريطة غير صالحة: " + rejected.size + " صف مرفوض من " + o.length() +
+                " مفتاح — الخريطة كلها مرفوضة، النص الكامل هو المسار" + (if (rejected.isEmpty()) " (صفر صف مقروء)" else " (" + rejected.first() + ")"))
         }
     }
 
