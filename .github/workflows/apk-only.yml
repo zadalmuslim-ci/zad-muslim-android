@@ -82,6 +82,11 @@ jobs:
         \n  echo \"ZAD_STORE_PASSWORD_FILE=$GITHUB_WORKSPACE/.ci/ci-key/store.pw\"\n  echo \"ZAD_CI_STORE_FILE=$KS\"\n  echo \"ZAD_CI_STORE_PW_FILE=$GITHUB_WORKSPACE/.ci/ci-key/store.pw\"\n} >> \"$GITHUB_ENV\"\
         \necho \"::notice title=stable signing key::SIGNER_SHA256=$SIGNER (alias zad · من repo secret · $VALID)\"\n"
     - name: Re-wrap keys.bin for the debug variant
+      # 2026-12-14 (أمر main): معطّل صراحةً ومش محذوف. الرن 49213378708 وقع هنا بـ
+      # cryptography.exceptions.InvalidTag (tools/zpk_unseal.py:55 عبر :99): keys.bin متلفّف
+      # بمفتاح مش اللي الـCI بيشتقّه. CI_CERT_SHA=17a76fba مقابل RELEASE_CERT_PIN=96b3e0aa.
+      # الهدف من الرن ده رقم واحد: الحجم. الـAPK ده موقّع بالمفتاح الأصلي، مش بمفتاح الـCI.
+      if: false
       run: "set -euo pipefail\npython3 -m pip install --quiet --break-system-packages cryptography 2>/dev/null \\\n  || python3 -m pip install --quiet cryptography 2>/dev/null || true\npython3 tools/zpk_unseal.py\
         \ --keys-bin app/src/main/assets/keys.bin \\\n  --from-pin \"$RELEASE_CERT_PIN\" --to-pin \"$CI_CERT_SHA\" --out app/src/debug/assets/keys.bin\n"
     - name: Re-pin keys.bin after the re-wrap (the dex and the asset must agree)
