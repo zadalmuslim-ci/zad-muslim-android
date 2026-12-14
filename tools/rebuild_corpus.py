@@ -78,6 +78,22 @@ def fetch(url, dest):
         return False
 
 
+def _segment_text(src, r):
+    """نص الصف من المصدر: مجلد بعينه لو الكتاب متعدد الأجزاء، وإلا المصدر كله."""
+    txt = open(src, encoding="utf-8", errors="replace").read()
+    if int(r.get("part_count") or 1) <= 1:
+        return txt
+    import build_oi_part as _B
+    return _B.volume_text(txt, int(r.get("part_index") or 1))
+
+
+def shipped_sections(path):
+    """أقسام الملف المشحون كقائمة — عشان نعرف هل بيبدأ بقسم فاضي (عدد الأقسام = ترقيم الحواشي)."""
+    raw = lzma.decompress(open(path, "rb").read()).decode("utf-8", "replace")
+    m = ROWS.search(raw.strip())
+    return json.loads(m.group(1)) if m else []
+
+
 def text_of(path):
     raw = lzma.decompress(open(path, "rb").read()).decode("utf-8", "replace")
     m = ROWS.search(raw.strip())
@@ -173,32 +189,61 @@ def do_row(r, apply):
         os.remove(out)
     cmd = [sys.executable, os.path.join(ROOT, "tools", "build_oi_part.py"),
            "--source", src, "--key", want_key, "--out", out]
-    # المحاذاة للكتب المشحونة أجزاءً بس. الجزء الواحد = المصدر كله: المحاذاة عليه كانت بتقصّ
-    # آخر أقسامه (mizan01: ٢٢٬٦٧٢ حرف في ٣٣٠ قسم).
-    if os.path.isfile(asset) and int(r.get("part_count") or 1) > 1:
-        # النطاق من **الملف المشحون نفسه**، مش من أرقام البيان: `buld04` مسجّل 354..470
-        # (١١٧ قسم) والمشحون ١١٨ قسم ⇒ نقص ٣٬٣٥٣ حرف. البايتات هي الحقيقة.
-        cmd += ["--align-to", asset,
-                "--part-index", str(r.get("part_index") or 1),
-                "--part-count", str(r.get("part_count") or 1)]
-
+    # المشحون بيقرر: لو فيه قسم فاضي (عنوان ومتن) الباني بيحتفظ بيه، وإلا بيسقطه —
+    # عشان عدد الأقسام يفضل زي المشحون بالحرف (الحواشي مربوطة برقم القسم).
+    if os.path.isfile(asset):
+        try:
+            _sh = shipped_sections(asset)
+            if any(not (row[0] or "").strip() and not ((row[1] if len(row) > 1 else "") or "").strip()
+                   for row in _sh):
+                cmd.append("--keep-empty")
+        except Exception:
+            pass
+    # حدود الأجزاء من المصدر (قرار main 2026-12-14): علامات المجلد `PageV##P###` لو موجودة،
+    # وإلا تقسيم نسبي مسجّل. المحاذاة على المشحون اتشالت — المشحون مش مرجع.
+    pc = int(r.get("part_count") or 1)
+    if pc > 1:
+        try:
+            _t = open(src, encoding="utf-8", errors="replace").read()
+            _vols = {int(x) for x in re.findall(r"PageV(\d+)P\d+", _t)}
+        except Exception:
+            _vols = set()
+        pi = int(r.get("part_index") or 1)
+        if pi in _vols:
+            cmd += ["--by-volume", str(pi)]
+        else:
+            cmd += ["--by-fraction", "%d/%d" % (pi, pc)]
+            print("  ملاحظة: %s مفيش فيه علامة مجلد %d — اتقسم نسبيًا %d/%d"
+                  % (base, pi, pi, pc))
     rc, msg = _run(cmd)
     if rc != 0 or not os.path.isfile(out):
         return "build_fail", msg[:120]
-    a, ma = text_of(asset) if os.path.isfile(asset) else ("", 0)
+    # 2026-12-14 (قرار main): المعيار هو **المصدر** مش المشحون. المصدر هو اللي بيحدد
+    # حدود الجزء (علامة المجلد) والنص، والفحص حروف عربية في المصدر = حروف عربية في الناتج.
+    # 2026-12-14 (قرار main): المعيار هو **المصدر** مش المشحون، والتحضير مسار واحد
+    # (`build_oi_part.prepare`) — مش نسخة تانية في السكربت ده.
+    import build_oi_part as _B
+    _txt = open(src, encoding="utf-8", errors="replace").read()
+    _pc = int(r.get("part_count") or 1)
+    _pi = int(r.get("part_index") or 1)
+    _vols = {int(x) for x in re.findall(r"PageV(\d+)P\d+", _txt)}
+    _kw = {}
+    if _pc > 1:
+        _kw = {"by_volume": _pi} if _pi in _vols else {"by_fraction": "%d/%d" % (_pi, _pc)}
+    _secs, _err = _B.prepare(_txt, **_kw)
+    if _err:
+        return "refused", _err[1]
+    la = sum(len(AR.sub("", t or "")) + len(AR.sub("", b or "")) for t, b in _secs)
     b, mb = text_of(out)
     if b is None:
         return "build_fail", "الناتج مش مقروء"
-    got_key = shipped_key(out)
-    if got_key != want_key:
-        return "key_missing", "الناتج مفتاحه %s والمشحون %s" % (got_key, want_key)
-    la, lb = len(AR.sub("", a or "")), len(AR.sub("", b))
-    if a and la != lb:
-        return "letters_changed", "حروف عربية %d → %d (%+d)" % (la, lb, lb - la)
+    lb = len(AR.sub("", b))
+    if la != lb:
+        return "letters_changed", "حروف المصدر %d → الناتج %d (%+d)" % (la, lb, lb - la)
     size = os.path.getsize(out)
     if apply:
         os.replace(out, asset)
-    return "ok", "ms مشحون=%d باني=%d · حروف %d=%d · %d بايت" % (ma, mb, la, lb, size)
+    return "ok", "حروف المصدر=%d الناتج=%d · علامات=%d · %d بايت" % (la, lb, mb, size)
 
 
 def main(argv):
