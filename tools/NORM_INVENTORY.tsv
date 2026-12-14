@@ -43,7 +43,7 @@ tools/gen_v7_names.py	1	debt	أداة قياس بتطبّع بنفسها — م�
 tools/measure.py	1	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
 tools/measure_source.py	2	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
 tools/mk_search_dump.py	1	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
-tools/norm_parity_measure.py	19	other	أداة القياس نفسها: كل نسخة تطبيع لازم تتكتب فيها زي ما هي عشان تتقاس مقابل SearchNorm — لو نادت zadnorm مش هيقيس حاجة.
+tools/norm_parity_measure.py	20	other	أداة القياس نفسها: كل نسخة تطبيع لازم تتكتب فيها زي ما هي عشان تتقاس مقابل SearchNorm — لو نادت zadnorm مش هيقيس حاجة.
 tools/pack_content_probe.py	1	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
 tools/provenance_trace.py	2	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
 tools/quran_brackets.py	2	debt	أداة قياس بتطبّع بنفسها — مستنية تحويل على tools/zadnorm.py + إعادة قياس
