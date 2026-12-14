@@ -1250,9 +1250,13 @@ object KMapData {
         val arr = text.indexOf('[', start)
         if (arr < 0) return emptyList()
         val out = ArrayList<KCountry>(200)
+        val rejected = ArrayList<String>()
         for (obj in objectsInArray(text, arr)) {
             val k = num(obj, "k")?.toInt() ?: continue
-            val center = pair(obj, "c") ?: continue
+            // 2026-12-14: مركز ناقص (أقل من إحداثيتين) => العقدة تتخطّى **وتتعدّ باسمها**.
+            // تخطّي صامت = عقدة علم تختفي ومحدش يعرف؛ وإيقاف الخريطة = عيب واحد يضيّع ١٢٦٢ سليمة.
+            val center = pair(obj, "c")
+            if (center == null || center.size < 2) { rejected.add("k" + k); continue }
             out.add(
                 KCountry(
                     k = k,
@@ -1264,6 +1268,10 @@ object KMapData {
                     rings = rings(obj),
                 )
             )
+        }
+        if (rejected.isNotEmpty()) {
+            ErrLog.log("KMAP", "عقد بلا مركز: " + rejected.size + " (" + rejected.take(3).joinToString(",") +
+                ") من " + (out.size + rejected.size))
         }
         return out
     }
