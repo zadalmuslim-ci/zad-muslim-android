@@ -9453,6 +9453,15 @@ GATES.append(("G191", _g191.NAME, _g191.gate))
 # الأرضية في `gradle.properties`، والبوابة دي بتمنع أي workflow جديد يتنسى.
 import gate_gradle_heap as _g670
 GATES.append(("G670", _g670.NAME, _g670.gate))
+# ================= G672: كل أداة بوابة ليها مستدعٍ فعلي =================
+# 2026-12-14 (عطل مقيس): tools/gate/gate_source_truth.py عنده ١١ كاناري كلهم PASS، و--check بيطبع
+# سطر ويرجع ٠ من غير ما ينفّذ فحص، ومفيش workflow بيناديه. البوابة اللي محدش بينفّذها مش بوابة.
+import gate_harness_called as _g672
+GATES.append(("G672", _g672.NAME, _g672.gate))
+CANARY["G672"] = ("__files__", [
+    ("tools/gates.py", 'import gate_called as _x\nGATES = [("G1", "x", _x.gate)]\n'),
+    ("tools/gate/gate_called.py", "def gate(root='.'):\n    return True, 'ok'\n\nif __name__ == '__main__':\n    print(gate())\n"),
+])
 # ================= G671: صفر علامة ميتاداتا/ناشر في أي متن مشحون =================
 # 2026-12-14 (مقاس على main @ 4f699de2): ١٥ من ٥٨٧ ملف مشحون فيهم #VERS# / ISSUES### / .completed /
 # masaha.org / URI# جوّه المتن — منهم صحيح البخاري وصحيح مسلم. المستخدم بيفتح الكتاب فيلاقي نص خام.
