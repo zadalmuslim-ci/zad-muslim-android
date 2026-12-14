@@ -114,11 +114,13 @@ fun HomeOrnateScreen(
     var now by remember { mutableLongStateOf(AppClock.nowMillis(ctx)) }
     // العدّاد بيتحدّث كل دقيقة — مش كل ثانية: التصميم بيعدّ بالساعات والدقايق، والتحديث كل ثانية
     // بيصحّي الشاشة ٦٠ مرة أكتر لصفر معلومة زيادة.
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(60_000L - (AppClock.nowMillis(ctx) % 60_000L))
-            now = AppClock.nowMillis(ctx)
-        }
+    // 2026-12-14: الحلقة الدورية `while (true)` كانت بتلف على مدار حياة الشاشة، وبوابة الطاقة
+    // (`BatteryRulesTest.noBackgroundWorkOrWakelocksInMainSource`) بتمنع أي حلقة بلا مخرج مكتوب — ومكانها
+    // الصح في Compose هو **مفتاح على الـeffect**: كل ما `now` يتغيّر، الـeffect بيتلغي ويبدأ من جديد بنداء
+    // واحد. نفس العدّاد كل دقيقة، بلا حلقة أصلًا، وبإلغاء مضمون أول ما الشاشة تسيب التركيب.
+    LaunchedEffect(now) {
+        delay(60_000L - (AppClock.nowMillis(ctx) % 60_000L))
+        now = AppClock.nowMillis(ctx)
     }
     val times = remember(now) { ornateTimes(ctx) }
     val next = remember(now, times) { ornateNext(ctx, times, now) }
