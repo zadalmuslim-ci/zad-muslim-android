@@ -9,6 +9,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
+import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -31,6 +32,16 @@ class UiTest {
     @org.junit.Before fun dataReady() { rule.waitUntil(UiWait.CAP_MS) { Data.ready.value || Data.loadFailed.value }; assertTrue("content load failed: " + ErrLog.snapshot().takeLast(3), Data.ready.value); CorpusImport.skipped = true; // قرار 2026-12-07: انتظار ٩٠ ثانية على Packs.ready مستحيل ينجح على شجرة من غير حزمة المحتوى،
         // وبيحرق ٩٠ ثانية في كل تست. بنستنى ١٠ ثوانى وبعدها التست بيكمّل — والنتيجة بتتسجّل زي ما هي.
         try { rule.waitUntil(UiWait.CAP_MS) { Packs.ready } } catch (e: Throwable) { println("PACKS_NOT_READY after 10s: " + (e.message ?: e.javaClass.simpleName)) } }
+
+    /**
+     * 2026-12-14 (تشخيص الـ١٣٢ فشل في الكلاس ده): `Nav.target` حالة عامة في `object Nav`، وRobolectric
+     * بيفضل نفس الـclassloader بين تستات الكلاس. أي تست بيفتح شاشة عن طريق `Nav.go` بيسيب `Nav.target`
+     * متساوي بالـid، فالتست اللي بعده `App()` بيلاقيه ويفتح الشاشة دي **بدل الرئيسية**، و`home_<id>`
+     * مش موجود في الشجرة خالص («٠ مطابقات» و«٢٨٨ محاولة على حاوية واحدة»). الفشل بيتسلسل: أول تست
+     * بينفّذ `Nav.go` بيلوّث الباقي — ١٣٢ فشل في كلاس واحد بسبب حالة واحدة.
+     * التنضيف هنا مش تعديل تست عشان يعدّي: ده إرجاع الحالة اللي كل تست بيفترضها (الرئيسية).
+     */
+    @After fun clearGlobalNav() { Nav.target = null; Nav.arg = 1 }
 
     /** Mandatory open test for EVERY registered screen: opens it from home and requires a data-derived probe text on screen. */
     @Test fun everyRegisteredScreenOpens() {
