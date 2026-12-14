@@ -298,6 +298,30 @@ PAGE_MARK = re.compile(r'PageV(\d+)P(\d+)')
 PAGE_MIN_CHARS = 20   # مقطع أقصر من كده بين صفحتين = صفحة فاضية/علامة مكررة ⇒ بيتدمج
 
 
+def _safe_cut(text, pos):
+    """حدّ سطر آمن للحقن: بداية سطر مش `~~` **واللي قبله مش `~~`**.
+
+    2026-12-14 (كاناري `omi01/06/07/08`): حقن العنوان جوّه سلسلة تكملة `~~` بيقطع السطر من
+    اللي قبله، فالكلمات بتلزق في بعضها (الحروف ثابتة والكلمات بتنقص — omi01: −٧٠ · omi06: −٩ ·
+    omi07: −٤٢ · omi08: −٦٦) و`~~` بيفضل في المتن. القطع عند حدّ سطر بين سطرين عاديين بيحمي السلسلة.
+    يرجّع None لو مفيش حدّ آمن بعد الموضع (آخر النص).
+    """
+    i = pos
+    n = len(text)
+    while True:
+        le = text.find('\n', i)
+        if le < 0 or le + 1 >= n:
+            return None
+        ls = le + 1
+        nle = text.find('\n', ls)
+        line = text[ls:(nle if nle >= 0 else n)]
+        ps = text.rfind('\n', 0, ls - 1) + 1 if ls > 0 else 0
+        prev_line = text[ps:ls - 1] if ls > 0 else ''
+        if not line.startswith('~~') and not prev_line.startswith('~~'):
+            return ls
+        i = ls
+
+
 def inject_page_headings(text, min_chars=PAGE_MIN_CHARS):
     """يحوّل علامات الصفحة لعناوين أقسام `### | المجلد V · ص P` ويرجّع (النص، (محقون، مشال، مدموج)).
 
@@ -322,9 +346,14 @@ def inject_page_headings(text, min_chars=PAGE_MIN_CHARS):
             tiny += 1
             curp = p
             continue
-        out.append(text[prev:m.start()])
+        cut = _safe_cut(text, m.start())
+        if cut is None or cut <= prev:
+            dropped += 1          # مفيش حدّ سطر آمن (جوّه سلسلة `~~` أو آخر النص): الصفحة تتشال
+            curp = p
+            continue
+        out.append(text[prev:cut])
         out.append('\n### | المجلد %d · ص %d\n' % (v, p))
-        prev = m.end()
+        prev = cut
         curp = p
         kept += 1
     out.append(text[prev:])
@@ -434,12 +463,23 @@ def prepare(text, by_volume=None, by_fraction=None, keep_empty=False, align_to=N
         seg = text[spans[idx[0]][1]:spans[idx[-1]][2]]
         if by_volume == spans[0][0]:
             seg = front + seg
-        seg, _pg = inject_page_headings(seg)
+        # الحقن **بعد** أول عنوان في المصدر فقط: كل اللي قبله (المقدمة) بيتعامل زي مسار by_volume
+        # بالحرف — يتلزق بأول قسم. لو حقننا قبله، العنوان المحقون يبقى «أول عنوان»، والمقدمة
+        # كلها تروح مسار `pre` الخام (بلا strip_markup) ⇒ `PageV` و`~~` بيرجعوا في المتن
+        # (مقيس على omi01: PageV01P119 في المتن · الكلمات +١١٤).
+        _m0 = re.search(r'^#+\s*\|', seg, re.M)
+        head_part, rest = (seg[:_m0.start()], seg[_m0.start():]) if _m0 else (seg, '')
+        rest, _pg = inject_page_headings(rest)
         print('page_headings=%d dropped=%d merged_tiny=%d' % _pg, file=sys.stderr)
+        seg = head_part + rest
         _m = re.search(r'^#+\s*\|', seg, re.M)
-        _pre_glue = seg[:_m.start()].strip() if _m else ''
+        # المقدمة بتعدي strip_markup زي أي سطر متن: مسار `pre` في prepare بيلزقها خام، فأي
+        # `PageV`/وسم فيها كان بيوصل للمتن (مقيس: omi01 — ١٣٩ علامة + ١١٤ كلمة).
+        _pre_glue = re.sub(r'(?m)^~~', '', strip_markup(seg[:_m.start()] if _m else seg)).strip()
         text = seg[_m.start():] if _m else seg
         by_volume = None
+        seg, _pg = inject_page_headings(seg)
+        print('page_headings=%d dropped=%d merged_tiny=%d' % _pg, file=sys.stderr)
     elif split_pages:
         text, _pg = inject_page_headings(text)
         print('page_headings=%d dropped=%d merged_tiny=%d' % _pg, file=sys.stderr)
