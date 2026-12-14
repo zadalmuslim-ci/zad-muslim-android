@@ -273,6 +273,8 @@ object MushafPack {
     private fun scanBad(f: File, entries: List<Entry>): MushafScan.Bad? {
         if (entries.isEmpty()) return MushafScan.Bad(FILE_NAME, MushafScan.Fault.MISSING, "مانيفست الحزمة مش في التطبيق")
         val r = runCatching { ZpkReader.open(f, 8L shl 20) }.getOrElse { e ->
+            // 2026-12-14: الحكم بيوصل للشاشة، والسبب بيتسجّل كمان — الاتنين مش بديلين لبعض.
+            ErrLog.log("MUSHAF", "scan open failed: " + e.javaClass.simpleName)
             return MushafScan.Bad(FILE_NAME, MushafScan.Fault.DECODE, e.javaClass.simpleName)
         }
         return r.use { z -> MushafScan.firstBad(z, entries) }
@@ -308,15 +310,22 @@ object MushafPack {
             val entries = manifest(ctx)
             if (entries.isEmpty()) return Pair(State.Rejected("مانيفست الحزمة مش في التطبيق"), null)
             val hadVerdict = bundledScanDone
-            if (!bundledScanDone) { bundledScanBad = scanBundled(ctx, entries, cacheBudget); bundledScanDone = true }
-            val bad = bundledScanBad
+            var bad = bundledScanBad
+            if (!bundledScanDone) {
+                val v = scanBundled(ctx, entries, cacheBudget)
+                // 2026-12-14 (قاعدة «الحكم العابر مش حكم»): DECODE = «مقدرناش نقرا»، وده اللي ممكن يكون عابرًا.
+                // قبل كده كان بيتخزّن، ففشل قراءة واحد كان بيخلّي كل فتح شاشة يقول «الحزمة تالفة»
+                // لحد إعادة تشغيل التطبيق أو ضغط «أصلح». أحكام المحتوى (CRC/size/missing) لسه بتتخزّن.
+                if (v?.fault != MushafScan.Fault.DECODE) { bundledScanBad = v; bundledScanDone = true }
+                bad = v
+            }
             if (bad != null) {
                 // «أصلح» على المسار المدمج: مفيش نسخة على القرص تتصلح، والأصل هو بايتات الـAPK نفسها
                 // (وبصمتها اتأكدت في [bundled]). اللي بيتعمل هو إعادة فحص واحدة — عطل قراية عابر بيتصلح
                 // لوحده — والنتيجة بتتكتب في سجل الإصلاح عشان الشاشة تعرضها بدل ما الزرار يبان كأنه ساكت.
                 if (allowRepair && hadVerdict) {
                     val again = scanBundled(ctx, entries, cacheBudget)
-                    bundledScanBad = again
+                    if (again?.fault != MushafScan.Fault.DECODE) { bundledScanBad = again; bundledScanDone = true }
                     note(ctx, again ?: bad, "إعادة فحص الحزمة المدمجة", if (again == null) "نجح" else "فشل")
                     if (again == null) {
                         val r = openBundled(ctx, cacheBudget)
