@@ -16,6 +16,7 @@ import os
 import re
 import shutil
 import sys
+import hashlib
 import tempfile
 
 # grep ... | head  (also  grep ... | tail)
@@ -191,6 +192,50 @@ def selftest():
     return 1 if bad else 0
 
 
+BASE = os.path.join('tools', 'gate', 'g238_baseline.tsv')
+
+
+def _key(path, line):
+    """هوية الموقع: المسار + بصمة السطر. رقم السطر بيتحرك، النص لأ."""
+    return (path, hashlib.sha256(line.encode('utf-8')).hexdigest()[:16])
+
+
+def load_baseline(root):
+    """(set of keys, count) — الخط المكتوب. ملف غايب ⇒ None (يعني مفيش أساس، وكل مطابقة فشل)."""
+    p = os.path.join(root, BASE)
+    if not os.path.isfile(p):
+        return None
+    keys = set()
+    with open(p, encoding='utf-8') as f:
+        head = f.readline()
+        if not head.startswith('path'):
+            return None
+        for row in f:
+            c = row.rstrip('\n').split('\t')
+            if len(c) >= 3:
+                keys.add((c[0], c[2]))
+    return keys
+
+
+def ratchet(root, problems):
+    """2026-12-14 (قرار main): خط أساس مكتوب — مش إسكات.
+      مخالفة جديدة  ⇒ FAIL  (ده اللي بيمنع `| tail -60` جديد)
+      موقع اتصلح ولسه في الخط ⇒ FAIL  (عشان الخط مايبقاش أبدي)
+      الملف غايب ⇒ السلوك القديم: كل مطابقة فشل."""
+    base = load_baseline(root)
+    cur = set()
+    for x in problems:
+        m = re.match(r'(?:PIPE_\w+|GREP_\w+) ([^:]+):(\d+) — (.*)', x)
+        if m:
+            cur.add(_key(m.group(1), m.group(3).split('  (مسموح')[0].rstrip()))
+    if base is None:
+        return (not problems), 'baseline=MISSING · new=%d' % len(cur), cur
+    new = sorted(cur - base)
+    fixed = sorted(base - cur)
+    ok = not new and not fixed
+    return ok, 'baseline=%d · new=%d · fixed=%d' % (len(base), len(new), len(fixed)), (new, fixed)
+
+
 def main(argv):
     if '--selftest' in argv:
         return selftest()
@@ -199,6 +244,16 @@ def main(argv):
     print('SCANNED=%d HITS=%d scope=%s' % (m['scanned'], len(problems), ','.join(SCAN_DIRS)))
     for x in problems:
         print('::error::' + x)
+    rok, rline, extra = ratchet(root, problems)
+    print('G238 ' + ('PASS' if rok else 'FAIL') + ' · ' + rline)
+    if isinstance(extra, tuple):
+        new, fixed = extra
+        for k in new[:20]:
+            print('::error::G238_NEW ' + k[0] + ' sha16=' + k[1])
+        for k in fixed[:20]:
+            print('::error::G238_FIXED_BUT_STILL_LISTED ' + k[0] + ' sha16=' + k[1])
+    # لو فيه خط أساس، هو الحكم: المواقع القديمة متوقعة، والجديد/اللي اتصلح هما اللي بيحكموا.
+    ok = rok if load_baseline(root) is not None else (ok and rok)
     print('PASS' if ok else 'FAIL')
     return 0 if ok else 1
 
