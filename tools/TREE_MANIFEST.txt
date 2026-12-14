@@ -2717,7 +2717,9 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
 6ac7fa403703444edb90663b2f78a2e0b37a96618ac2c2227a98abe05a16c5a9  ./docs/NEEDS_SOURCE.md
-10b6d791497f8d31b26cf49a481096396706851e276ee00db34c0ab03ca281df  ./docs/NUMBERS.md
+658d961e9dab3ccad54e1503f785525c64dfdfcf276794d293c4b90a73fd26e3  ./docs/NUMBERS.md
+658d961e9dab3ccad54e1503f785525c64dfdfcf276794d293c4b90a73fd26e3  ./docs/NUMBERS.md
+658d961e9dab3ccad54e1503f785525c64dfdfcf276794d293c4b90a73fd26e3  ./docs/NUMBERS.md
 966b3b11e987fc2df36dfe5d3172f6b461d0c1ecc0d7a50dbbb117852445fadc  ./docs/ORPHAN_ROWS.tsv
 3e84b8ffa831bc823f9bafdc6e36b3d227048b1bd026cf96936204e61c009efe  ./docs/PROCEDURE_VERIFY.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
@@ -3023,7 +3025,6 @@ b440cc8a3cab68fe24eaa757c2d75e1c21bbee8d8e53c45a152a273fc073a911  ./tools/ci/jud
 c7b0212fe205ae587b92dd6bb16b46dfb2a29618ab9e224a13326e0a3df91e21  ./tools/ci_guard_triggers.py
 95567969a8862edeb6d3331411648dad759f673a00b59ec2b77da308fc5d25e3  ./tools/ci_release_key.sh
 f4d031d88ea1f32c6ad93d930ab102b41700f570c8fbe6fc96b1e4187ad73abd  ./tools/ci_summary.py
-30d0271d6b09a773f7134b5cff44c622dbbd2fdbee1be85eef9a15a16d00d5e5  ./tools/clean_markers.py
 9c53aef1f954f1628f8df694b591a64e6cf591ba9e961a8820814311faee122a  ./tools/clean_markup.py
 808af61930e2537530ba34c8730145bcc36fabef6549f9e8ca9f12da31c50bf0  ./tools/clean_titles.py
 e42aa5b23afd1c00f385d078ac53aac597466e2dd773664dfb82e0625ce94a31  ./tools/close_stage.sh
@@ -3141,7 +3142,7 @@ bfa3ebab711c51ced1a12d5ecaa4bb7617b8ad4f7ac8531a8f4c04ee7af3dd7f  ./tools/gate/g
 b4a43d57b74a95eaa4bb13f8c03e6156ff8d99664e61b263aef1ea93982c8c4f  ./tools/gate/gate_grep_head.py
 ddddf5179cd83baccad326d38fbfc263a7e4ad0cbf15f63edc72937da6479714  ./tools/gate/gate_guard_discard.py
 d39b8356cfe8df2e987633f6836793cd2a8ecee537e9ce62521a375274784f6e  ./tools/gate/gate_icon_label.py
-c784d72c6f28855df9fa0de9278ebc11f9a145ddddc3a24d31179edf560a4075  ./tools/gate/gate_id_blocks.tsv
+6daf209538c48333eb90b926c7e3a8f8ea54afb5a75493b7d3c86bb1242ecc4a  ./tools/gate/gate_id_blocks.tsv
 6a57753e6b89305ddb73e9e0e794556ba85f1ef5195569d9e844d4694d7954e7  ./tools/gate/gate_id_claims.py
 cdff94692676a79a0a1d2ae6aea5d79d48f0ac3251ab0ae9c2fefaa2a3d4d7cc  ./tools/gate/gate_id_claims.tsv
 a0088c98a4fd84a8af08744c0cec56a7f48b6281decc6aafd4c96315ceedc3af  ./tools/gate/gate_import_gate_skip.py
