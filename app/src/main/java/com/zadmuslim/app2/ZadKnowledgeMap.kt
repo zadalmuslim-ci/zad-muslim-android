@@ -1,8 +1,6 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
-import zadcore.ReadFail
-
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -514,10 +512,6 @@ const val KMAP_REGION_MIN_R_DP = 22f
 
 /** نصف قطر علامة «منطقة بلا دقة» الأساسي على الشاشة — حلقة متقطّعة، مش دايرة بحجم مخترع. */
 const val KMAP_AREA_MARK_R_DP = 13f
-
-/** نصف قطر نقطة المدينة في خريطة العالم — كان `0.7f` مكتوب بالإيد جوّه `ZadWorldMap`، فعدّاد
- *  «مقاسات مكتوبة بالإيد» (DesignRulesTest.handWrittenDpSpDoNotGrow) كان أحمر بسببه. نفس الرقم بالحرف. */
-const val KMAP_CITY_DOT_DP = 0.7f
 
 /** مضاعفات حجم المنطقة من `region_scale` — **نسبة من نوع الكيان في المصدر، مش مساحة مخترعة**. */
 const val AREA_SCALE_LARGE = 1.6f
@@ -1326,10 +1320,7 @@ object KMapData {
 
     /** حلقات `"g":[[[lon,lat],…],…]` — كل حلقة مصفوفة أزواج مسطّحة. */
     internal fun rings(obj: String): List<FloatArray> {
-        // 2026-12-14: المفتاح الرسمي في الأصول `"g"`، والقارئ كان بيرجّع **فاضي بصمت** لأي مصدر بيسمّي
-        // الحقل `"rings"` — خريطة بلا حدود ومفيش أي رسالة. بنقبل الاسمين، والرسمي الأول.
-        var gi = obj.indexOf("\"g\"")
-        if (gi < 0) gi = obj.indexOf("\"rings\"")
+        val gi = obj.indexOf("\"g\"")
         if (gi < 0) return emptyList()
         val open = obj.indexOf('[', gi)
         if (open < 0) return emptyList()
@@ -1374,10 +1365,6 @@ object KMapData {
 fun rememberMapView(initialScale: Float = 1f): MapViewState {
     val st = remember {
         var saved = false
-        var fault: String? = null
-        // 2026-12-14: نفس عيب `uiDir` — القراءة بترجّع `null` لمّا البلوب مش بيفكّ،
-        // فالموضع بيرجع للابتدائي والمستخدم مايعرفش ليه.
-        val faultsBefore = CryptoFault.count
         val v = try {
             val raw = CryptoStore.read(MAPVIEW_KEY)?.let { String(it) }
             saved = raw != null
@@ -1388,25 +1375,16 @@ fun rememberMapView(initialScale: Float = 1f): MapViewState {
         } catch (e: Throwable) {
             // موضع الخريطة المحفوظ مش مقروء ⇒ بيرجع للموضع الابتدائي. السبب مسجّل بدل ما يبان «المستخدم مش بيحفظ».
             ErrLog.log("MAPVIEW", "saved view unreadable: " + e.javaClass.simpleName)
-            fault = ReadFail.fail("mapview", MAPVIEW_KEY, e.javaClass.simpleName)
             null
         } ?: floatArrayOf(initialScale, 0f, 0f)
-        if (fault == null && !saved && CryptoFault.count > faultsBefore) {
-            fault = ReadFail.fail("mapview", MAPVIEW_KEY, "البلوب موجود ومش بيفكّ: " + (CryptoFault.last ?: ""))
-        }
-        MapViewState(v[0], v[1], v[2], restored = saved, fault = fault)
+        MapViewState(v[0], v[1], v[2], restored = saved)
     }
     LaunchedEffect(st.scale, st.dx, st.dy) {
         delay(400)
         val line = "${st.scale},${st.dx},${st.dy}"
         // writeAsync بيكتب على خيط الكاتب الوحيد بتاع CryptoStore (V47) — مفيش كتابة قرص على الـmain.
         runCatching { CryptoStore.writeAsync(MAPVIEW_KEY, line.toByteArray()) }
-            .onFailure {
-                // 2026-12-14: الرفض كان بيروح للسجل بس. الكتابة اللي بتفشل جوّه المنفّذ بتتعدّ
-                // في [WriteFaults] من `CryptoStore.commit`، بس الرفض اللي بيحصل قبل ما توصل للمنفّذ ماكانش متعدّ أصلًا.
-                WriteFaults.fail("mapview")
-                ErrLog.log("STATE", "mapview write rejected: " + (it.message ?: it.javaClass.simpleName))
-            }
+            .onFailure { ErrLog.log("STATE", "mapview write rejected: " + (it.message ?: it.javaClass.simpleName)) }
     }
     return st
 }
@@ -1414,7 +1392,7 @@ fun rememberMapView(initialScale: Float = 1f): MapViewState {
 private const val MAPVIEW_KEY = "mapview"
 
 /** حالة عرض الخريطة: تكبير + إزاحة، قابلة للتعديل من اللمس. */
-class MapViewState(scale0: Float, dx0: Float, dy0: Float, val restored: Boolean = false, val fault: String? = null) {
+class MapViewState(scale0: Float, dx0: Float, dy0: Float, val restored: Boolean = false) {
     var scale by mutableFloatStateOf(scale0)
     var dx by mutableFloatStateOf(dx0)
     var dy by mutableFloatStateOf(dy0)
