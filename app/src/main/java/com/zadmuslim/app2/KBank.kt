@@ -118,15 +118,18 @@ object KBank {
      */
 
     /**
-     * نقطة الحقن للتست: صف شارد ⇒ Hit أو null.
-     * 2026-12-14: الصف بيتقرا بـgetOrNull قبل الفهرسة — صف قصير في الشارد كان بيوقع الدالة.
+     * نقطة الحقن للتست: نص الصف جاهز ⇒ Hit أو null (null = مفيش تطابق، وده طبيعي مش رفض).
+     * 2026-12-14: `shard()` بيبني كل صف بـ٤ أعمدة (`if (row.size < 4) continue`)، فالحراسة على الطول
+     * كانت **كود ميت**. اللي مش ميت: العمود ٣ ممكن يكون مش نص — وده بيتسقّط باسمه في `searchStream`.
      */
-    internal fun hitFor(shard: String, row: List<*>, terms: List<String>, snippet: (String, String) -> String): Hit? {
-        val t = Jx.str(row.getOrNull(3)) ?: return null
-        for (term in terms) if (!t.contains(term)) return null
+    internal fun hitFor(shard: String, row: List<*>, text: String, terms: List<String>, snippet: (String, String) -> String): Hit? {
+        for (term in terms) if (!text.contains(term)) return null
         return Hit(shard, label(shard), Jx.str(row.getOrNull(0)) ?: "",
-            Jx.int(row.getOrNull(1)) ?: 0, Jx.int(row.getOrNull(2)) ?: 0, snippet(t, terms.first()))
+            Jx.int(row.getOrNull(1)) ?: 0, Jx.int(row.getOrNull(2)) ?: 0, snippet(text, terms.first()))
     }
+
+    /** صفوف اتسقّطت في آخر بحث — بأسمائها (الشارد:المفتاح:السبب). العدد = .size. */
+    @Volatile var lastRejected: List<String> = emptyList()
 
     suspend fun searchStream(group: String, query: String, limit: Int = 40,
                              isCancelled: () -> Boolean = { false },
@@ -134,7 +137,14 @@ object KBank {
                              onBatch: suspend (List<Hit>) -> Unit = {}): Int {
         val terms = SearchNorm.terms(query)
         if (terms.isEmpty()) return 0
-        val m = manifest() ?: return 0
+        val rejected = ArrayList<String>()
+        lastRejected = rejected
+        // 2026-12-14: `manifest() ?: return 0` كان **صفر نتائج صامت**: المستخدم يشوف «مفيش نتائج» وهو
+        // مش عارف إن الفهرس نفسه مش مقروء. السبب بقى مسجّل ومقروء في شاشة الفحص، والصفر مايتقالش كأنه إجابة.
+        val m = manifest() ?: run {
+            ErrLog.log("KBANK", "manifest unreadable — صفر نتائج مش صفر تطابق")
+            return 0
+        }
         val members = (groups.firstOrNull { it.first == group }?.second?.takeIf { it.isNotEmpty() } ?: m.order)
             .filter { it in m.counts }
         var emitted = 0; var done = 0
@@ -142,7 +152,9 @@ object KBank {
             if (isCancelled()) return emitted
             val batch = ArrayList<Hit>()
             for (e in shard(k)) {
-                val h = hitFor(k, e, terms) { a, b -> snippet(a, b) } ?: continue
+                val t = Jx.str(e.getOrNull(3))
+                if (t == null) { rejected.add(k + ":" + e[0] + ": العمود ٣ مش نص"); continue }
+                val h = hitFor(k, e, t, terms) { a, b -> snippet(a, b) } ?: continue
                 batch.add(h)
                 if (emitted + batch.size >= limit) break
             }
@@ -152,6 +164,9 @@ object KBank {
             if (emitted >= limit) return emitted
         }
         onProgress(Progress(done, members.size, emitted, false))
+        if (rejected.isNotEmpty()) {
+            ErrLog.log("KBANK", "صفوف مسقوطة: " + rejected.size + " (" + rejected.first() + ") من " + members.size + " شارد")
+        }
         return emitted
     }
 
