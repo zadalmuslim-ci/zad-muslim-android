@@ -723,6 +723,11 @@ jobs:
           python3 tools/gen_tree_manifest.py --tree . --out tools/TREE_MANIFEST.txt --check || {
             echo "::error::tools/TREE_MANIFEST.txt متقادم — الملف الملتزم مش مطابق للشجرة. أعد توليده في الشجرة والزمه (توليد مركزي)، مش في الـCI."
             exit 1; }
+      # 2026-12-14 (أمر main): الـ١١ دوال مساعدة في بايبلاين الكوربس، مش بوابات شجرة — فمش
+      # بيتسجلوا في GATES. لكن كاناريهم محدش كان بينفّذه في أي رن. الخطوة دي بتنفّذهم فعليًا.
+      - name: كاناري دوال صدق المصدر (G610-G619 · G680)
+        run: python3 tools/gate/gate_source_truth.py --canary
+
       - name: Run the gates
       # 2026-12-11: G125 (صفر تعريف خامل) متخطّاة بالاسم لحد ما الـ٨ تعريفات الخاملة تتربط:
       # DeedsBackup · HadithScreen · ZadDirectedSwitch · ZadSharedBounds · ZadStateLayer ·

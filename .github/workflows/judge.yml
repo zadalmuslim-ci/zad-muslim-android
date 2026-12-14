@@ -126,6 +126,8 @@ jobs:
           python3 tools/ci/per_module_counts.py --tree . --out judge-out/per-module-counts.tsv || crc=$?
           echo "COUNTS_RC=$crc" | tee -a "$GITHUB_ENV"
       # ٣) البوابات
+      - name: ٢ب · كاناري دوال صدق المصدر (G610-G619 · G680)
+        run: python3 tools/gate/gate_source_truth.py --canary
       - name: ٣ · البوابات (كل واحدة باسمها)
         run: |
           set -o pipefail
