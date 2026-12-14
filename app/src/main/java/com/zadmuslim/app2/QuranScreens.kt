@@ -104,6 +104,9 @@ fun SurahScreen() {
     var word by remember { mutableStateOf<String?>(null) }
     var wordAyah by remember { mutableIntStateOf(0) }
     LaunchedEffect(n) { Store.saveLastRead(n) }
+    // 2026-12-14: اللي بيحفظ الموضع **قبل** الفتح (AskComputed.openPos) مالوش شاشة يعرض فيها الفشل،
+    // فبيسجّله في Store.lastRefusal — والقارئ بياخده ويعرضه مرة واحدة بدل ما يضيع.
+    LaunchedEffect(n) { Store.takeRefusal()?.let { toast = it } }
     // مساحة الصغط: اللمسة بتتحسب على أقرب آية بسماحية ١٠dp من التوكن، والصف بيفضل بارتفاعه المرئى (٢٨dp).
     // **الفتح على آية محددة:** الخريطة وشاشة الأماكن بيحطوا الطلب في [QuranOpen] قبل `Nav.go`.
     // من غير الطلب (٠) القارئ بيفتح من أول السورة زي ما كان — السلوك القديم ما اتغيّرش.

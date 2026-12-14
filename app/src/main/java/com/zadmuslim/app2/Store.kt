@@ -85,11 +85,22 @@ object Store {
     /** null = اتكتبت. نص = الكتابة اترفضت وده السطر اللي المستخدم بيقراه.
      *  قبل كده كانت return فاضية والشاشة بتقول «حُفظت» — تأكيد لحفظ ما حصلش. */
     var lastRefusal: String? = null
+    /** ياخد سبب الرفض مرة واحدة (وبيفضّيه) — الشاشة اللي بتفتح بعد الرفض هي اللي بتعرضه. */
+    fun takeRefusal(): String? { val r = lastRefusal; lastRefusal = null; return r }
     fun setResume(n: Int, a: Int): String? {
         val why = WriteRefusal.reason(SafeMode.on, KeyHolder.readOnly, KeyHolder.why)
         if (why != null) { lastRefusal = why; ErrLog.log("STORE", "resume write refused: $why"); return why }
+        // 2026-12-14: `persist()` بيكتب على خيط في الخلفية ومفيش مستدعي يقرا نتيجتها — فالشاشة
+        // كانت بتقول «حُفظت» والكتابة ممكن تكون فشلت. `persistNow()` بترجّع الحقيقة، وبنرجّعها للمستدعي.
+        val before = resume[n]
         resume[n] = a
-        persist()
+        if (!persistNow()) {
+            if (before == null) resume.remove(n) else resume[n] = before
+            lastRefusal = SaveNote.FAILED
+            ErrLog.log("STORE", "resume write failed")
+            return SaveNote.FAILED
+        }
+        lastRefusal = null
         return null
     }
 }

@@ -676,10 +676,13 @@ fun SurahList(q: List<Surah>, onOpen: (Surah) -> Unit) {
 
 @Composable
 fun Reader(s: Surah, back: () -> Unit) {
+    // 2026-12-14: نتيجة `setResume` كانت بتتبلع — موضع القراءة ممكن يفشل في الحفظ والشاشة ساكتة.
+    var saveNote by remember { mutableStateOf<String?>(null) }
     Column(Modifier.fillMaxSize()) {
         ZadTextButton(onClick = back) { Text("رجوع") }
+        saveNote?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("reader_save_note")) }
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = Pad.s16)) {
-            items(s.verses.size, key = { it }) { i -> Text("${s.verses[i]} (${i + 1})", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(vertical = Pad.s6).zadClickable { Store.setResume(s.n, i + 1); Unit }.heightIn(min = dpx(ZadIdentity.space(10))).testTag("verse_${i + 1}")) }
+            items(s.verses.size, key = { it }) { i -> Text("${s.verses[i]} (${i + 1})", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(vertical = Pad.s6).zadClickable { saveNote = Store.setResume(s.n, i + 1) }.heightIn(min = dpx(ZadIdentity.space(10))).testTag("verse_${i + 1}")) }
         }
     }
 }
