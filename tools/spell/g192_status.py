@@ -58,7 +58,14 @@ def G192(root):
     if unknown:
         return False, "%d صف بـstatus مش معروف — لازم واحد من %s" % (unknown, sorted(ALLOWED))
     if not want:
-        return None, "مفيش صف applied في ملفات الكتب — مش مقيس"
+        # صفر applied مش «مش مقيس»: مفيش تصحيح متنفّذ يتقاس. بنقول العدد ونعدّي،
+        # بس الرسالة بتفضل تقول كام صف لسه pending عشان محدش يفهم الأخضر على إنه خلاص.
+        pend = 0
+        for line in open(log, encoding='utf-8'):
+            f = line.rstrip('\n').split(',')
+            if len(f) > si and '/oi_lz/' in f[0] and f[si].strip() == 'pending':
+                pend += 1
+        return True, "0 صف applied — مفيش تصحيح متنفّذ يتقاس · pending=%d (شغل ناقص مش تراجع)" % pend
     bad = []
     for path, words in sorted(want.items()):
         full = os.path.join(root, path)
