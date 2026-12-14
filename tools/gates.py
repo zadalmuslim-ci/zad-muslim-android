@@ -16,6 +16,7 @@ import sys, os, re, glob, tempfile, shutil, json, subprocess
 import gate_common as _gc
 # 2026-12-14 (gate_scanned_enforce): عقد SCANNED — كل بوابة تقول كام حاجة فحصتها.
 from gate_scanned import scanned
+import gate_scanned as _gsm
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 try:
     import pngdiff, visual_heal
@@ -292,6 +293,7 @@ def G8(root):
         prod_n += c
         prod_hits.append("%s(%d)" % (rel, c))
     detail = "!!=%d · ملفات=%d · تستات_مستثناة=%d · كود_مقيس=%d حرف" % (prod_n, len(files), test_n, chars)
+    detail += " · " + scanned(len(files), 'kt-files')
     if chars == 0:
         return False, detail + " — ملفات فاضية: صفر كود مقيس (PASS على صفر = تدليس)"
     if prod_hits:
@@ -482,7 +484,8 @@ def G19(root):
             n+=1; where.append(tag)                       # تعليق بلا سبب مسجّل
     if scanned == 0:
         return False, "مفيش ولا catch اتقاس — صفر مقيس (PASS على صفر = تدليس)"
-    return n==0, ("catch_فاضى=%d %s · استثناء_مسجّل=%d %s · catch_مقيس=%d" % (n, where[:3], len(allowed), allowed[:2], scanned))
+    return n==0, (("catch_فاضى=%d %s · استثناء_مسجّل=%d %s · catch_مقيس=%d" % (n, where[:3], len(allowed), allowed[:2], scanned))
+                   + " · " + _gsm.scanned(scanned, 'catch-sites'))
 
 def G20(root):
     """V45: النسخة الاحتياطية ليها وضعان — keystore + كلمة سر PBKDF2، والقديم لسه مقبول"""
@@ -976,7 +979,7 @@ def G189(root):
     if noscreen:
         return False, ("%d id في ZAD_READER_IDS بلا شاشة (مفيش ScreenDef ولا SpecRegistry.of): %s"
                        % (len(noscreen), noscreen))
-    return True, "كل_id_له_شاشة=%d/%d · سجل=%d" % (len(ids), len(ids), regs)
+    return True, ("كل_id_له_شاشة=%d/%d · سجل=%d" % (len(ids), len(ids), regs)) + " · " + scanned(len(ids), 'reader-ids')
 
 
 def _read_any(fp):
@@ -1053,7 +1056,8 @@ def G53(root):
         if not found: dead.append(b.get("key") or b.get("name") or "?")
     if checked == 0: return False, "مفيش كتاب واحد اتفحص ملفه"
     return (not dead), (f"كتب_اتفحصت={checked} ماركر_ميت={len(dead)} {dead[:3]} · "
-                        f"في_الباك_ماركره_مش_مقيس={in_pack} · ملف_مش_على_الشجرة_ولا_في_الباك={missing_file}")
+                        f"في_الباك_ماركره_مش_مقيس={in_pack} · ملف_مش_على_الشجرة_ولا_في_الباك={missing_file}"
+                        + " · " + scanned(checked, 'books'))
 
 def G54(root):
     """حضور الكتاب من **مانيفست الباكات**، مش من فك الباكات.
@@ -1166,7 +1170,8 @@ def G55(root):
         bad.append("ملفات مش مربوطة بصف: %d (%s)" % (len(orph), ", ".join(sorted(orph)[:3])))
     if bad:
         return False, " | ".join(bad[:4])[:300]
-    return True, "صفوف direct=%d · ملفات مربوطة=%d · ملفات يتيمة=0" % (len(direct), len(claimed))
+    return True, ("صفوف direct=%d · ملفات مربوطة=%d · ملفات يتيمة=0" % (len(direct), len(claimed))
+                  ) + " · " + scanned(len(direct), 'direct-rows')
 
 def _gate_mod_path(root, filename):
     """مسار وحدة بوابة: من الشجرة لو موجودة، وإلا من مجلد gates.py نفسه.
@@ -3960,7 +3965,7 @@ def G64(root):
     h = hashlib.sha256("\n".join(seq).encode("utf-8")).hexdigest()
     if h != QURAN_TEXT_SHA256:
         return False, "البصمة اختلفت عن المصدر الموقّع — %s" % h[:16]
-    return True, "٦٢٣٦ آية · البصمة مطابقة لـKFGQPC Hafs V3.0 — %s" % h[:16]
+    return True, ("٦٢٣٦ آية · البصمة مطابقة لـKFGQPC Hafs V3.0 — %s" % h[:16]) + " · " + scanned(len(seq), 'ayahs')
 
 
 def _plant_quran_text(root):
@@ -7405,7 +7410,7 @@ def G117(root):
             len(bad), len(missing), " | ".join((bad + missing)[:3]))
     n_vol = len([1 for _r, _s, _z, b in ent if b.endswith("/vol")])
     return True, ("بصمات=%d كلها مطابقة للقرص · منها %d في assets/vol و%d في assets/"
-                  % (len(ent), n_vol, len(ent) - n_vol))
+                  % (len(ent), n_vol, len(ent) - n_vol)) + " · " + scanned(len(ent), 'fingerprints')
 
 
 GATES.append(("G117", "بصمات Integrity.kt مطابقة للملفات على القرص", G117))
@@ -7430,7 +7435,7 @@ def G118(root):
         seen.add(rel)
     if dups:
         return False, "مسارات مكرّرة=%d — %s" % (len(dups), " · ".join(dups[:5]))
-    return True, "مسارات=%d بلا تكرار" % len(seen)
+    return True, ("مسارات=%d بلا تكرار" % len(seen)) + " · " + scanned(len(seen), 'paths')
 
 
 GATES.append(("G118", "ممنوع مسار مكرّر في بصمات Integrity.kt", G118))
@@ -9595,7 +9600,7 @@ def G193(root):
         return _fixture_absent("ملفات البحث مش في الشجرة")
     if missing:
         return False, ("%d مسار بحث بيرجّع نص بلا تفكيك وسوم: %s" % (len(missing), " · ".join(missing)))
-    return True, "%d مسار بحث كلهم بيفكوا الوسوم (مباشر أو بالتفويض)" % checked
+    return True, ("%d مسار بحث كلهم بيفكوا الوسوم (مباشر أو بالتفويض)" % checked) + " · " + scanned(checked, 'search-paths')
 
 
 GATES.append(("G193", "مسارات البحث بتفك وسوم المحتوى قبل العرض ({{صل}} ما توصلش للمستخدم)", G193))
