@@ -170,13 +170,13 @@ G366	pre-2026-12-13	بوابة تطابق الترميز في الكتل — ر�
 
 G329	agent-01M9PDZC69JBD7CKQXXR04Z6CZ	نص القرآن المشحون = مصدر مجمع الملك فهد بالبايت (6236 آية · 114 سورة · U+00A0 = 199) — tools/gate_quran_source.py · الرقم في بلوك 320-339 فالمالك هو صاحب البلوك	2026-12-14
 G372	agent-01M9Q00BBZYA2ZXAMR9BR59HZV	مفتاح الكتاب جوّه الملف = مفتاح القارئ (OiPaths.dbKeys) لكل مجلد مشحون — بلا استثناءات	2026-12-14
-G610	agent-01M9Q4W6GGC4X1MF85XFKDSB7G	صدق التقرير: صفر تخطي صامت	2026-12-13
+G610	agent-01M9Q4W6GGC4X1MF85XFKDSB7G	صدق التقرير: صفر تخطي صامت · N/N · لا ALL DONE مع ناقص · كل صف بأداته وبصمتها	2026-12-13
 G611	agent-01M9Q4W6GGC4X1MF85XFKDSB7G	الإصدار الأساسي المثبّت	2026-12-13
 G612	agent-01M9Q4W6GGC4X1MF85XFKDSB7G	المرجع المثبّت من الميتاداتا	2026-12-13
 G613	agent-01M9Q4W6GGC4X1MF85XFKDSB7G	SIGKILL حالة رابعة مش fail	2026-12-13
-G614	agent-01M9Q4W6GGC4X1MF85XFKDSB7G	الهوية = مؤلف + وفاة + عنوان	2026-12-13
-G615	agent-01M9Q4W6GGC4X1MF85XFKDSB7G	ممنوع صف كتالوج مكرر	2026-12-13
-G616	agent-01M9Q4W6GGC4X1MF85XFKDSB7G	المرفق من الملف النهائي	2026-12-13
+G614	agent-01M9Q4W6GGC4X1MF85XFKDSB7G	الهوية = مؤلف + وفاة + عنوان (الـslug مش دليل)	2026-12-13
+G615	agent-01M9Q4W6GGC4X1MF85XFKDSB7G	ممنوع صف كتالوج مكرّر	2026-12-13
+G616	agent-01M9Q4W6GGC4X1MF85XFKDSB7G	المرفق من الملف النهائي بعدد صفوف مطابق	2026-12-13
 G617	agent-01M9Q4W6GGC4X1MF85XFKDSB7G	end_in_appendix ⇒ order_differs	2026-12-13
 G618	agent-01M9Q4W6GGC4X1MF85XFKDSB7G	كمال الطابور + محاسبة التحميل	2026-12-13
-G619	agent-01M9Q4W6GGC4X1MF85XFKDSB7G	كاتب واحد على الملف	2026-12-13
+G619	agent-01M9Q4W6GGC4X1MF85XFKDSB7G	كاتب واحد على الملف (قفل)	2026-12-13

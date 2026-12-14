@@ -256,3 +256,10 @@ robolectric_fetchfail_runs_clean	6	runs	d958db7	task-agent:ci-build (agent-01M9Q
 screens_without_test	2	screens	e50026ef	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	libLicenses + worldmap — مسجّلين في BASE_UNCOVERED (G79/G46)؛ التستات بند منفصل
 gates_py_evaluated_before_oom	86	gates	e50026ef	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	tools/gates.py محليًا: 69 PASS · 10 FAIL · 7 N/A قبل ما العملية تتقتل (exit 137) — البوابة مش قادرة تشغّل كل بواباتها، وده بند
 gate_G233_red_on_integration	3	mismatches	84f90002	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	gate_generated_files.py على شجرة 84f90002 = CHECKED=3 MISMATCH=3 rc=1 — السجل عمره ما طابق الشجرة؛ بصمات السجل = ملفات ab46f9f7 بالظبط
+idle_probe_a_bare_text	1	pass	72cde89d	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	IdleProbeTest.a_bareTextSettles — البيئة سليمة والـIdling شغال (رن 49183712417 بعد GRADLE_OPTS=-Xmx4g)
+idle_probe_c_zadlist	1	pass	72cde89d	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	IdleProbeTest.c_zadListStateSettles — مسار ZadListState بيسكن
+idle_probe_d_calendars	1	pass	72cde89d	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	IdleProbeTest.d_calendarsScreenSettles — سكنت **قبل** پاتش N1 ⇒ فرضية قراءة Faults بره التركيب مرفوضة بالقياس
+appnotidle_verdict	code	verdict	72cde89d	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	a عدّى ⇒ صفوف AppNotIdle كود حقيقي مش INFRA ⇒ الـ203 كلهم عيوب حقيقية لحد ما يثبت العكس
+single_test_oom_before_fix	1100	MiB	8fec70c5	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	gradle.properties -Xmx1100m ⇒ packageDebugUnitTestForUnitTest OutOfMemoryError بعد 2m28s · STARTED=0 (رن 49182605593)
+emulator_boot_after_kvm_fix	1	boot	8fec70c5	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	Emulator booted 00:13:33Z بعد chmod 666 /dev/kvm + -accel on (رن 49182560462) — قبل الإصلاح: Timeout بعد ١٠ دقايق
+ci_test_apk_bytes	454805176	bytes	8fec70c5	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	out/app-ciTest.apk — ciTest مش release · الحجم بند تسليم

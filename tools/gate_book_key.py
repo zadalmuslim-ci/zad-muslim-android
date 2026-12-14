@@ -62,16 +62,26 @@ def scan(root):
     dead, miss = [], []
     total = 0
     for b in books:
-        for path, dbkey in C.oi_paths(b):
+        paths = C.oi_paths(b)
+        multi = len(paths) > 1   # كتاب بأكتر من مجلد ⇒ القارئ لازم يلاقي المفتاح المرقّم جوّه كل مجلد
+        for path, dbkey in paths:
             total += 1
             txt, why = _txt(src, path)
             if txt is None:
                 miss.append((b["key"], path, why))
                 continue
-            bare = 'DB.oi["%s"]=' % ((b.get("parts") or [""])[0].split("|")[0].strip() or b["key"])
+            # 2026-12-14 (أمر main): كان هنا استثناء بيقبل المفتاح **بلا رقم المجلد** كمان
+            # (`marks = [numbered, bare]`)، فمجلد فيه `DB.oi["ojc"]` بينما القارئ بيطلب `ojc01`
+            # كان بيتحسب **سليم** — والحالة دي بالظبط سبب إن الكتاب ما بيفتحش (٨ كتب: bagh · mizan ·
+            # ojc · ojg · ojk · olq · olr · oumd). القارئ بيطلب المفتاح المرقّم، فالبوابة تطلبه هو بالحرف.
             numbered = 'DB.oi["%s"]=' % dbkey
-            marks = [numbered] if bare == numbered else [numbered, bare]
-            if any(m in txt for m in marks):
+            bare = 'DB.oi["%s"]=' % ((b.get("parts") or [""])[0].split("|")[0].strip() or b["key"])
+            if numbered in txt:
+                sound += 1
+                continue
+            # المفتاح بلا رقم مقبول **للكتب ذات المجلد الواحد بس** (المرقّم والعارِي نفس السلسلة عندها).
+            # في كتاب متعدد المجلدات، ملف فيه المفتاح العاري = كل المجلدات بعد الأول مش هتتلاقى.
+            if bare == numbered or (bare in txt and not multi):
                 sound += 1
                 continue
             m = re.search(r'DB\.oi\["([^"]+)"\]', txt)
@@ -160,6 +170,22 @@ def selftest():
         if not named:
             print("  ⛔ الرسالة مش سامّة الملف والمفتاحين")
         ok_all = ok_all and (not ok2) and named
+        # 2026-12-14 (أمر main): الحالة التانية — مفتاح جوّه الملف **ناقص رقم المجلد**
+        # (`DB.oi["ojc"]` في ojc01..ojc10). لازم تتلقط بردو، مش الحالة المرقّمة الزيادة بس.
+        # لازم كتاب **متعدد المجلدات** عشان القاعدة تنطبق: جزئين، وكل ملف فيه المفتاح العاري.
+        json.dump({"books": [{"key": "zzk", "cat": "sira", "name": "كاناري", "n": 2,
+                              "parts": ["zzk", "zzm"], "src": "oi"}]},
+                  open(os.path.join(ad, "oi_books.json"), "w", encoding="utf-8"))
+        missing_num = 'DB.oi=window.DB.oi||{};DB.oi["zzk"]=[["","نص"]];'
+        for fn in ("zzk01.lzma", "zzm01.lzma"):
+            open(os.path.join(ol, fn), "wb").write(
+                lzma.compress(missing_num.encode(), format=lzma.FORMAT_ALONE))
+        ok3, msg3 = run(d)
+        named3 = ("zzk01.lzma" in msg3) and ("zzk01" in msg3) and ("zzk" in msg3)
+        print("  كاناري ناقص الرقم: %s — %s" % ("FAIL (المطلوب)" if not ok3 else "PASS (غلط!)", msg3))
+        if not named3:
+            print("  ⛔ الرسالة مش سامّة الحالة التانية (ناقص رقم المجلد)")
+        ok_all = ok_all and (not ok3) and named3
     finally:
         shutil.rmtree(d, ignore_errors=True)
     return ok_all
