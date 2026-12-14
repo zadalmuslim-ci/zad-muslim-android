@@ -18,7 +18,11 @@ import sys
 import tempfile
 
 # grep ... | head  (also  grep ... | tail)
-BAD = re.compile(r'grep\b[^\n|]*\|\s*(head|tail)\b')
+# 2026-12-14 (قرار main): `head` ممنوع مطلقًا — بيخفي مطابقات لاحقة وترتيبها مش مضمون.
+# `tail -1` على سجل آخر-كتابة-بتكسب حتمي، بس «حتمي» مش «واضح»: يعدي بس بسطر في
+# `grep_head_allow.tsv` مكتوب فيه السبب (`path:line<TAB>السبب`). غير كده أحمر.
+BAD = re.compile(r'grep\b[^\n|]*\|\s*head\b')
+TAIL = re.compile(r'grep\b[^\n|]*\|\s*tail\b')
 # 2026-12-14 (قرار main، بدليل من الليلة): النطاق `tools` + `.github`.
 # السبب: خطوات الشِل جوّه الـworkflows هي نفس الصنف — أمر بيطلّع إجابة والإجابة بتتخد كحقيقة.
 # (في نفس الليلة: `ls` رجّع 2 وقتل خطوة، و`$NF` قرا العمود الغلط، والرقم اللي طلع اتاخد كقياس.)
@@ -46,7 +50,10 @@ def _allowed(root):
     for line in open(p, encoding='utf-8'):
         line = line.strip()
         if line and not line.startswith('#'):
-            out.add(line.split('\t')[0])
+            parts = line.split('\t')
+            out.add(parts[0].strip())
+            if len(parts) > 1 and not parts[1].strip():
+                continue  # سطر استثناء بلا سبب مش استثناء
     return out
 
 
@@ -69,6 +76,9 @@ def check(root):
                 continue
             if BAD.search(line):
                 problems.append('GREP_HEAD %s:%d — %s' % (rel, i, line.strip()[:120]))
+            elif TAIL.search(line) and ('%s:%d' % (rel, i)) not in allow:
+                problems.append('GREP_TAIL %s:%d — %s  (مسموح بس بسطر في %s بسبب مكتوب)'
+                                % (rel, i, line.strip()[:100], ALLOW))
     return not problems, problems, {'scanned': scanned}
 
 
