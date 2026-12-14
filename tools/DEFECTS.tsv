@@ -1,96 +1,98 @@
 id	kind	title	owner	deadline	status	severity	probe	expect	before_ref	evidence	na_reason	na_streak	reassign	opened_cycle	closed_cycle	source	deps	claimed	blocked_since	root_cause	canary	probe2	reviewer	na_prev_reason
-READER-PAPERTONE-UNWIRED			وكيل التصميم		closed					verified=0 PaperToneTest.kt موجود في الشجرة at 3994aa76 — PASS لسه مش مقيس في رن (مش هدّعي قياس مش حاصل)	—										PaperToneTest
-G54			وكيل الحزم		open
-G50			وكيل الحزم		N/A						غير مقيس: مفيش باك في الشجرة ولا في app/build/outputs/content ولا في ZAD_CORPUS — المحتوى غير مقيس (N/A مش PASS)
-G56			وكيل الحزم		N/A						غير مقيس: كل المانيفستات يتيمة بلا .pack (5) — مفيش باك متشحن يخفي حاجة
-G57			صاحب الشجرة		open
-G58			صاحب الشجرة		open
-G63			وكيل المحتوى		N/A						غير مقيس: مفيش quran.js أو quran_pages.json مقروء
-G64			وكيل المحتوى		N/A						غير مقيس: مفيش quran.js مقروء
-G65			وكيل المحتوى		N/A						غير مقيس: مفيش quran.js أو quran_pages.json مقروء
-G68			وكيل المحتوى		N/A						غير مقيس: [G68] مش لاقي app/src/main/assets/data/content-lines.json
-G69			وكيل الاستخراج		N/A						غير مقيس: مفيش أي مجلد مقيس — العناوين مش متحققة
-G79			صاحب الشجرة		open
-G80			صاحب الشجرة		N/A						غير مقيس: الكيستور مش موجود: /tmp/kt/keys/zad-release.jks (ظبّط ZAD_STORE_FILE)
-G81			صاحب الشجرة		N/A						غير مقيس: الكومبايل الأخضر مش معناه الشجرة بتختبر — التستات مش بتترجم (1 خطأ) — /downloads/head/gradlew: 5: exec: gradle: Permission denied
-G82			صاحب الشجرة		N/A						غير مقيس: مفيش رسم متولد (app/build/test-out/screens/render) — التست مرسمش، فالمراجع مش مقارنة (N/A مش PASS)
-G83			وكيل الشاشات		open
-G84			وكيل المحتوى		N/A						غير مقيس: مفيش مجلد نصوص كتب على الشجرة (app/src/main/assets/vol/data) — N/A مش PASS
-G86			وكيل الحزم		N/A						غير مقيس: مفيش حزمة مشحونة — بصمات الحزم غير مقيسة (N/A مش PASS)
-G99			صاحب الشجرة		open
-G100			صاحب الشجرة		open
-C-01			وكيل الاستخراج		open
-C-02			وكيل الاستخراج		open
-C-03			وكيل الاستخراج		open
-C-04			وكيل الاستخراج		open
-C-05			وكيل الاستخراج		open
-C-06			قرار محمد		accepted
-C-07			قرار محمد		accepted
-C-08			وكيل المراجعة		closed					description_only — tools/defects/library-audit.tsv:29 (BASE_UNCOVERED=setOf() · BASELINE_MAX=0 · تستات سلوك بالاسم في INTEGRATION_MAP.tsv) — مفيش رقم قبل/بعد											G224
-C-09			وكيل المراجعة		open
-C-10			صاحب الشجرة		N/A						غير مقيس: مفيش بيئة تشغيل
-C-11			صاحب الشجرة		N/A						غير مقيس: البوابة على شجرتي بس؛ الشجرة الرسمية لسه ما استلمتش الباتش
-D-01			main		FAIL						—				1
-D-02			وكيل جيت هاب		OPEN						—							1
-D-03			وكيل الأمان		HOLD						—
-D-04			وكيل الأمان		HOLD						—
-D-05			وكيل الأمان		HOLD						—
-D-06			وكيل الأمان		FAIL						—				1
-D-07			وكيل الواجهة		OPEN						—							1
-D-08			main		HOLD						—
-D-09			وكيل الواجهة		OPEN						—
-D-10			main		HOLD						—
-D-11			main		HOLD						—
-D-12			main		HOLD						—
-D-13			main		HOLD						—
-D-14			main		HOLD						—
-D-15			main		FAIL						—				1
-D-16			main		HOLD						—
-D-17			main		HOLD						—
-D-18			main		FAIL						—				1
-D-19			وكيل الكوربس		OPEN						—							1
-D-20			main		FAIL						—				1
-D-21			وكيل المراجعة		OPEN						—							1
-D-22			main		FAIL						—				1
-D-23			task:build		FAIL										1
-D_FRAME_D09			وكيل المحتوى		closed					description_only — tools/defects/library-audit.tsv:56 (الكود اتشال مع الأصل mushaf/frame_d09_1332x2808.webp) — مفيش رقم قبل/بعد											G205
-D-25			agent		OPEN													1
-D-26			agent		OPEN
-D-27			content		OPEN													1
-D-28			content		OPEN
-D-29			content		OPEN
-A11Y-REDUCE-MOTION			وكيل الواجهة		closed					description_only — tools/defects/library-audit.tsv:62 (٠ قراءة لـANIMATOR_DURATION_SCALE قبل 2026-12-12، اتصلح في zadEnter) — مفيش رقم قبل/بعد في الدفتر											G223
-NAV-LIB-BOOK-DEEP			وكيل الواجهة		open						مؤجل بقرار المالك 2026-12-12
-GATES-PATHS-APP			وكيل الريبو		closed					description_only — tools/defects/library-audit.tsv:64 (paths في gates.yml اتوسّعت على ab8d425: 5 مجلدات + assets، كانت tools/** بس) — مفيش رقم قبل/بعد في الدفتر											G204
-G140-SOURCE-GATE			وكيل الواجهة		closed					verified=1 G140 PASS at 9368e36d (محليًا على الشجرة المدفوعة: باقي_في_العرض=0 · غير_ASCII_قبل=113754096 بعد=113754096)											G140
-HIFZ-WRITE-NO-SIGNAL			وكيل الريبو		open
-UNMEASURED-REF-TREE			main		open						—
-GATE-XML-NO-EVIDENCE			main		open						—
-D-30			وكيل المحتوى		N/A						الملف مش مقروء من الكود؛ الإشارة الوحيدة تعليق تاريخي
-REVIVE-UNWIRED			وكيل الإصلاح (شاشة) + وكيل المسحة (تلقائي)		closed					verified=0 RepairWiringTest.kt موجود في الشجرة at 3994aa76 — PASS لسه مش مقيس في رن (مش هدّعي قياس مش حاصل)											RepairWiringTest
-FEATURE-NO-CONSUMER-SURAHMAP			وكيل الواجهة		open						—
-TEST-IN-WRONG-MODULE-GHARIB			الـCI		open					صفر أثر في الشجرة — رجع open (كان مقفول بكلام)	—
-OJ C01-LINE-SPLIT			وكيل المحتوى		open						—
-FEATURE-NO-CONSUMER-BOOKSCREEN			وكيل المكتبة		open						—
-FEATURE-NO-CONSUMER-PLACELINE			وكيل الواجهة		open						—
-FEATURE-NO-CONSUMER-LIBFAST			وكيل المكتبة		open						—
-ASK-BID-SOURCE-MISSING			task:build		open						—
-ASK-HADITH-SCOPE-TWO-FILES			task:build		open						—
-CATALOG-MISSING-8			وكيل المحتوى		open
-INDEX-COUNTS-FOOTNOTES			وكيل المحتوى		open
-BAGH-TRUNCATED-NO-SOURCE			وكيل المحتوى		open					صفر أثر في الشجرة — رجع open (كان مقفول بكلام)
-HADITH-PART-FILES-EMPTY			task:build		open						—
-ASK-PATTERNS-GAPS			task:build		open						—
-OI-BOOKS-HANDMAINTAINED			وكيل المحتوى		open						—
-BID-DELETE-QUESTION			محمد		open						—
-OI-EMPTY-BOTH-258			محتوى		open
-G125-BOOKSCREEN-ORPHAN			وكيل البناء		open						—
-GATES-READ-DISK-LZMA-ONLY			وكيل البناء		open					مقيس 2026-12-13 على 042b598f: كل 511 ملف .lzma على القرص شكلهم DB.oi["…"]= · أقسام=645,422 (نفس رقم G122 بالحرف) · صفر ملف بشكل DB.fiqhBooks على القرص. oi_new6.pack (2,542,145 بايت) مش بيتقرا من _g107_load (gates.py:6369 بيدوّر في مجلدات .lzma بس) ولا من بوابات العناوين. الحدود: جوّه الباك مش مقيس — الباك مش بيفك بالأداة المتاحة.	—
-OI-PACK-DISK-DUPLICATE-Q			محتوى		open					سؤال مفتوح، مش مقيس: خمس كتب (admuf · asbab · khuz · umm · kitsunna) موجودة كـ.lzma على القرص (admuf01 · asbab01 · khuz01-04 متأكدين على القرص) ومحتواها كمان في oi_new6.pack بشكل DB.fiqhBooks. لو الاتنين نفس المحتوى ⇒ بايتات مكررة في APK حجمه 294 ميجا. مش مقيس: الباك مش بيفك عندي (Corrupt input data) فمفيش مقارنة بايتات. مفيش حذف ولا تغيير لحد ما يتقاس.	—
-APP-UNIT-TESTS-NEVER-COMPILED			وكيل البناء		open					مقيس 2026-12-13: أول رأس بيوصل لـ:app:compileDebugUnitTestKotlin (87e050a6 ثم ff00ec19) طلع ٥ ملفات بأخطاء كومبايل — NarratorCardsAppTest.kt:70/71/72 (.first/.second على Row مش Pair) · NarratorIndexGateTest.kt:27 (buildFromDir مش موجود — اسم في تعليق توثيقي بس) · PerfJankTest.kt:23 (FrameData(Long,Boolean) والتوقيع (Long,Long,Boolean)) · RemindersTest.kt:110 (shadowOf(Context).denyPermissions — الميثود على ShadowApplication) · SelfCheckContractTest.kt:28 (interpolation لـ r جوّه نص عادي). كل الرؤوس اللي قبل كده كانت بتقع في كومبايل الـmain، فمجموعة app/src/test ما اترجمتش ولا مرة وتستات الوحدة فيها ما اتقاستش ولا مرة — وكانت محسوبة في التقارير على إنها موجودة.	—
-ATOMIC-RESTORE-LEAK			وكيل البناء		open					مقيس 2026-12-13 في أول تشغيل لـ:app:testDebugUnitTest (رن 150895990680 · bb70ba99): ٢٣ DirectoryNotEmptyException + ٣ NoSuchFileException في «ERROR: Failed to destroy temp directory» من Robolectric. الأسماء: files/data (مجلد) وملفات *.restore زي surah_map_048.json.9811806052567998408.restore و topic_index.js.10476527398985415313.restore. مش فشل تست (الـ١٢١ فشل مابينهم ولا واحد) — تسريب: المسار بيسب وراه ملفات مؤقتة/restore مفتوحة أو غير محذوفة، فRobolectric مايقدرش يمسح مجلد البيانات بعد التست.						tools/../app/src/main/java/com/zadmuslim/app2/AtomicIo.kt + مسار الاستبدال (.restore)
-MUSHAF-FONT-COVERAGE-GAP	font	خط المصحف المشحون ناقص ٣ محارف (U+00AB U+00BB U+0622) — التأثير: اسم سورة + نص ترويسة غير معروض، صفر محارف ناقصة داخل آية			open	medium	python3 tools/font_cov_quran.py	صفر محرف ناقص		مقيس 2026-12-13 من cmap الملف نفسه (tools/font_cov_quran.py) ومن quran.js: الخط فيه 75 من 78 محرفًا غير آسكي؛ الناقص U+00AB×1 وU+00BB×1 وU+0622×4. والمواضع الستة: ٥ داخل تعليق الترويسة في quran.js (غير معروض) وواحد في اسم السورة «آل عمران» داخل بنية JSON. صفر محارف ناقصة داخل الـ6236 آية. الحل: «آل عمران» تتعرض بخط النص (NotoNaskh المشحون وفيه التلاتة) — سطر إعداد، صفر تغيير في المحتوى. البديلان Amiri/AmiriQuran يغطوا 78/78 لكن رسمهم مش مطابق (DEC-2029).						tools/font_cov_quran.py · tools/FONT_AMIRI_MEASURED.tsv
-PACKPIN-SIDECAR-IGNORED	bug	PackPin.verdict بيتجاهل الـsidecar: Verdict.RECORD ميت وأي باك غير مثبّت بيترفض	main		fixed	critical			fac08284	PackPinTest.kt:54 verdict(null,null,sha) ⇒ RECORD والكود REFUSE · :55 verdict("","  ",sha) ⇒ RECORD والكود REFUSE · :61 verdict(null,sha,sha.uppercase()) ⇒ ACCEPT والكود REFUSE · Packs.kt:97 بيسجل البصمة جنب الباك ومش بيتنفذ										verdict() كانت `val w = normalise(buildPin) ?: return Verdict.REFUSE` — البصمة الجانبية مش مقروءة خالص	PackPinTest.verdictRecordsTheFirstExtractOfAnUnpinnedPack + verdictAcceptsOnlyAMatch
-ZPK-TEST-NEEDS-PACK	bug	ShippedPackOpenTest بيفشل قبل القياس: مفيش باك في أصول :zpk:test ⇒ تغطية البايتات عمرها ما اتقاست	main		fixed	high			fac08284	زpk.ShippedPackOpenTest.shippedCorpusOpensAndCoversEveryByte FAILED — AssertionError at ShippedPackOpenTest.kt:49 «no *.zpkg in …» (رن 49082256840 · آرتيفاكت 16664418338) · الصح = الباك المشحون على corpus-v1 = 118,043,939 بايت (هو اللي بيتنزّل في الـCI وبيتشحن) · الرقم القديم 1759 ملف كان مقاس على 339,132,509 بايت (باك أكبر من MANIFEST_ALL.tsv، مش اللي بيتشحن) · الفرق 221,088,570 بايت = 1.87× — فالعدد المثبّت كان بيوصف باك تاني خالص										التست بياخد الباك من أصول الموديول أو ZAD_PACK، والـCI ما كانش بيظبط أي منهم لمهمة :zpk:test	ShippedPackOpenTest (assert total == bytes read)
-PACKS-STAMP-STREAM-LEAK	code	قراءة ختم الكوربس بتسرب مقبض الملف (readCapped(stamp.inputStream()) بلا use)			open	متوسط	PacksStampStreamClosedTest.everyReadCappedFromAStreamIsClosed	0 offenders · stamp.inputStream().use { readCapped(it, MAX_STAMP_BYTES) }		Packs.kt:270 — كل باقي نداءات readCapped في الشجرة داخل .use (MosqueIndex:48 · OnThisDay:107 · OemAutostart:50 · OiLib:592 · EmergencyCorner:68 · MushafMap:54)
-G135-G139-CANARY-CLAIM	canary-audit	ادعاء «G135/G139 فوتوا العطل المزروع» — قديم: الكاناري اتقوّى ١٢ ديسمبر	ci		closed	low	كاناري كل بوابة على شجرة مصنوعة	الاتنين FAIL على العطل المزروع		مقيس 2026-12-13 على الرأس: G135 ⇒ «سبب مسحوب no-reason» · G139 ⇒ «ملف مجلد مشحون بلا صف ظاهر وبلا تسجيل في ORPHANS.tsv». الكانارتين اتقوّوا 2026-12-12 (جزء متن حقيقي بدل رأس فاضي · صف مخفي بسبب no-reason بدل سجل فاضي). الادعاء من رن أقدم.					2026-12-13	canary-run				رأي قديم على كاناري قبل التقوية	G135
+READER-PAPERTONE-UNWIRED			وكيل التصميم		closed					verified=0 PaperToneTest.kt موجود في الشجرة at 3994aa76 — PASS لسه مش مقيس في رن (مش هدّعي قياس مش حاصل)	—										PaperToneTest			
+G54			وكيل الحزم		open																			
+G50			وكيل الحزم		N/A						غير مقيس: مفيش باك في الشجرة ولا في app/build/outputs/content ولا في ZAD_CORPUS — المحتوى غير مقيس (N/A مش PASS)													
+G56			وكيل الحزم		N/A						غير مقيس: كل المانيفستات يتيمة بلا .pack (5) — مفيش باك متشحن يخفي حاجة													
+G57			صاحب الشجرة		open																			
+G58			صاحب الشجرة		open																			
+G63			وكيل المحتوى		N/A						غير مقيس: مفيش quran.js أو quran_pages.json مقروء													
+G64			وكيل المحتوى		N/A						غير مقيس: مفيش quran.js مقروء													
+G65			وكيل المحتوى		N/A						غير مقيس: مفيش quran.js أو quran_pages.json مقروء													
+G68			وكيل المحتوى		N/A						غير مقيس: [G68] مش لاقي app/src/main/assets/data/content-lines.json													
+G69			وكيل الاستخراج		N/A						غير مقيس: مفيش أي مجلد مقيس — العناوين مش متحققة													
+G79			صاحب الشجرة		open																			
+G80			صاحب الشجرة		N/A						غير مقيس: الكيستور مش موجود: /tmp/kt/keys/zad-release.jks (ظبّط ZAD_STORE_FILE)													
+G81			صاحب الشجرة		N/A						غير مقيس: الكومبايل الأخضر مش معناه الشجرة بتختبر — التستات مش بتترجم (1 خطأ) — /downloads/head/gradlew: 5: exec: gradle: Permission denied													
+G82			صاحب الشجرة		N/A						غير مقيس: مفيش رسم متولد (app/build/test-out/screens/render) — التست مرسمش، فالمراجع مش مقارنة (N/A مش PASS)													
+G83			وكيل الشاشات		open																			
+G84			وكيل المحتوى		N/A						غير مقيس: مفيش مجلد نصوص كتب على الشجرة (app/src/main/assets/vol/data) — N/A مش PASS													
+G86			وكيل الحزم		N/A						غير مقيس: مفيش حزمة مشحونة — بصمات الحزم غير مقيسة (N/A مش PASS)													
+G99			صاحب الشجرة		open																			
+G100			صاحب الشجرة		open																			
+C-01			وكيل الاستخراج		open																			
+C-02			وكيل الاستخراج		open																			
+C-03			وكيل الاستخراج		open																			
+C-04			وكيل الاستخراج		open																			
+C-05			وكيل الاستخراج		open																			
+C-06			قرار محمد		accepted																			
+C-07			قرار محمد		accepted																			
+C-08			وكيل المراجعة		closed					description_only — tools/defects/library-audit.tsv:29 (BASE_UNCOVERED=setOf() · BASELINE_MAX=0 · تستات سلوك بالاسم في INTEGRATION_MAP.tsv) — مفيش رقم قبل/بعد											G224			
+C-09			وكيل المراجعة		open																			
+C-10			صاحب الشجرة		N/A						غير مقيس: مفيش بيئة تشغيل													
+C-11			صاحب الشجرة		N/A						غير مقيس: البوابة على شجرتي بس؛ الشجرة الرسمية لسه ما استلمتش الباتش													
+D-01			main		FAIL		python3 -c 'import sys;sys.path.insert(0,"tools");import gates;print("G111_PASS=%d"%(1 if gates.G111(".")[0] is True else 0))'	G111_PASS==1			—				1					سجل المخزون CONTENT_BACKLOG.tsv كان بمفاتيح من مساحة تانية (٠ من ٢٩٧ صف في الـ٢٢٤ الحقيقيين) فـG111 كان أحمر؛ أعيد توليده من حساب البوابة نفسه — اتقفل في 94ca93f (tools/defects/library-audit.tsv)	G111	python3 tools/gates.py . --skip "$(python3 -c 'import sys;sys.path.insert(0,"tools");import gates;print(",".join(g[0] for g in gates.GATES if g[0] not in ("G111",)))')" | grep -c '^G111 PASS' | awk '{print "G111_PASS="$1}'		
+D-02			وكيل جيت هاب		OPEN						—							1						
+D-03			وكيل الأمان		HOLD						—													
+D-04			وكيل الأمان		HOLD						—													
+D-05			وكيل الأمان		HOLD						—													
+D-06			وكيل الأمان		FAIL						—				1									
+D-07			وكيل الواجهة		OPEN						—							1						
+D-08			main		HOLD						—													
+D-09			وكيل الواجهة		OPEN						—													
+D-10			main		HOLD						—													
+D-11			main		HOLD						—													
+D-12			main		HOLD						—													
+D-13			main		HOLD						—													
+D-14			main		HOLD						—													
+D-15			main		FAIL		python3 -c 'import sys;sys.path.insert(0,"tools");import gates;print("G85_PASS=%d"%(1 if gates.G85(".")[0] is True else 0))'	G85_PASS==1			—				1					خطأ إملائي مؤكد في نص التطبيق (Talqeen.kt:108 «فى» مع «دى») اتصلح لـ«في النسخة دي» — اتقفل في e24c7db (tools/defects/library-audit.tsv)	G85	python3 tools/gates.py . --skip "$(python3 -c 'import sys;sys.path.insert(0,"tools");import gates;print(",".join(g[0] for g in gates.GATES if g[0] not in ("G85",)))')" | grep -c '^G85 PASS' | awk '{print "G85_PASS="$1}'		
+D-16			main		HOLD						—													
+D-17			main		HOLD						—													
+D-18			main		FAIL						—				1									
+D-19			وكيل الكوربس		OPEN						—							1						
+D-20			main		FAIL		grep -rE 'scanCount|ScannedPageView' app/src/main | wc -l | awk '{print "SCAN_HITS="$1}'	SCAN_HITS==0			—				1					فرع ميت في ContentScreen (scanCount=0 · ScannedPageView) اتشال مع إزالة أداة الصفحات الممسوحة — اتقفل في 3c7f863 (tools/defects/library-audit.tsv)		grep -rE 'ScannedPageView|scannedPageView' app/src | wc -l | awk '{print "SCAN_HITS="$1}'		
+D-21			وكيل المراجعة		OPEN						—							1						
+D-22			main		FAIL						—				1									
+D-23			task:build		FAIL										1									
+D_FRAME_D09			وكيل المحتوى		closed					description_only — tools/defects/library-audit.tsv:56 (الكود اتشال مع الأصل mushaf/frame_d09_1332x2808.webp) — مفيش رقم قبل/بعد											G205			
+D-25			agent		OPEN													1						
+D-26			agent		OPEN																			
+D-27			content		OPEN													1						
+D-28			content		OPEN																			
+D-29			content		OPEN																			
+A11Y-REDUCE-MOTION			وكيل الواجهة		closed					description_only — tools/defects/library-audit.tsv:62 (٠ قراءة لـANIMATOR_DURATION_SCALE قبل 2026-12-12، اتصلح في zadEnter) — مفيش رقم قبل/بعد في الدفتر											G223			
+NAV-LIB-BOOK-DEEP			وكيل الواجهة		open						مؤجل بقرار المالك 2026-12-12													
+GATES-PATHS-APP			وكيل الريبو		closed					description_only — tools/defects/library-audit.tsv:64 (paths في gates.yml اتوسّعت على ab8d425: 5 مجلدات + assets، كانت tools/** بس) — مفيش رقم قبل/بعد في الدفتر											G204			
+G140-SOURCE-GATE			وكيل الواجهة		closed					verified=1 G140 PASS at 9368e36d (محليًا على الشجرة المدفوعة: باقي_في_العرض=0 · غير_ASCII_قبل=113754096 بعد=113754096)											G140			
+HIFZ-WRITE-NO-SIGNAL			وكيل الريبو		open																			
+UNMEASURED-REF-TREE			main		open						—													
+GATE-XML-NO-EVIDENCE			main		open						—													
+D-30			وكيل المحتوى		N/A						الملف مش مقروء من الكود؛ الإشارة الوحيدة تعليق تاريخي													
+REVIVE-UNWIRED			وكيل الإصلاح (شاشة) + وكيل المسحة (تلقائي)		closed					verified=0 RepairWiringTest.kt موجود في الشجرة at 3994aa76 — PASS لسه مش مقيس في رن (مش هدّعي قياس مش حاصل)											RepairWiringTest			
+FEATURE-NO-CONSUMER-SURAHMAP			وكيل الواجهة		open						—													
+TEST-IN-WRONG-MODULE-GHARIB			الـCI		open					صفر أثر في الشجرة — رجع open (كان مقفول بكلام)	—													
+OJ C01-LINE-SPLIT			وكيل المحتوى		open						—													
+FEATURE-NO-CONSUMER-BOOKSCREEN			وكيل المكتبة		open						—													
+FEATURE-NO-CONSUMER-PLACELINE			وكيل الواجهة		open						—													
+FEATURE-NO-CONSUMER-LIBFAST			وكيل المكتبة		open						—													
+ASK-BID-SOURCE-MISSING			task:build		open						—													
+ASK-HADITH-SCOPE-TWO-FILES			task:build		open						—													
+CATALOG-MISSING-8			وكيل المحتوى		open																			
+INDEX-COUNTS-FOOTNOTES			وكيل المحتوى		open																			
+BAGH-TRUNCATED-NO-SOURCE			وكيل المحتوى		open					صفر أثر في الشجرة — رجع open (كان مقفول بكلام)														
+HADITH-PART-FILES-EMPTY			task:build		open						—													
+ASK-PATTERNS-GAPS			task:build		open						—													
+OI-BOOKS-HANDMAINTAINED			وكيل المحتوى		open						—													
+BID-DELETE-QUESTION			محمد		open						—													
+OI-EMPTY-BOTH-258			محتوى		open																			
+G125-BOOKSCREEN-ORPHAN			وكيل البناء		open						—													
+GATES-READ-DISK-LZMA-ONLY			وكيل البناء		open					مقيس 2026-12-13 على 042b598f: كل 511 ملف .lzma على القرص شكلهم DB.oi["…"]= · أقسام=645,422 (نفس رقم G122 بالحرف) · صفر ملف بشكل DB.fiqhBooks على القرص. oi_new6.pack (2,542,145 بايت) مش بيتقرا من _g107_load (gates.py:6369 بيدوّر في مجلدات .lzma بس) ولا من بوابات العناوين. الحدود: جوّه الباك مش مقيس — الباك مش بيفك بالأداة المتاحة.	—													
+OI-PACK-DISK-DUPLICATE-Q			محتوى		open					سؤال مفتوح، مش مقيس: خمس كتب (admuf · asbab · khuz · umm · kitsunna) موجودة كـ.lzma على القرص (admuf01 · asbab01 · khuz01-04 متأكدين على القرص) ومحتواها كمان في oi_new6.pack بشكل DB.fiqhBooks. لو الاتنين نفس المحتوى ⇒ بايتات مكررة في APK حجمه 294 ميجا. مش مقيس: الباك مش بيفك عندي (Corrupt input data) فمفيش مقارنة بايتات. مفيش حذف ولا تغيير لحد ما يتقاس.	—													
+APP-UNIT-TESTS-NEVER-COMPILED			وكيل البناء		open					مقيس 2026-12-13: أول رأس بيوصل لـ:app:compileDebugUnitTestKotlin (87e050a6 ثم ff00ec19) طلع ٥ ملفات بأخطاء كومبايل — NarratorCardsAppTest.kt:70/71/72 (.first/.second على Row مش Pair) · NarratorIndexGateTest.kt:27 (buildFromDir مش موجود — اسم في تعليق توثيقي بس) · PerfJankTest.kt:23 (FrameData(Long,Boolean) والتوقيع (Long,Long,Boolean)) · RemindersTest.kt:110 (shadowOf(Context).denyPermissions — الميثود على ShadowApplication) · SelfCheckContractTest.kt:28 (interpolation لـ r جوّه نص عادي). كل الرؤوس اللي قبل كده كانت بتقع في كومبايل الـmain، فمجموعة app/src/test ما اترجمتش ولا مرة وتستات الوحدة فيها ما اتقاستش ولا مرة — وكانت محسوبة في التقارير على إنها موجودة.	—													
+ATOMIC-RESTORE-LEAK			وكيل البناء		open					مقيس 2026-12-13 في أول تشغيل لـ:app:testDebugUnitTest (رن 150895990680 · bb70ba99): ٢٣ DirectoryNotEmptyException + ٣ NoSuchFileException في «ERROR: Failed to destroy temp directory» من Robolectric. الأسماء: files/data (مجلد) وملفات *.restore زي surah_map_048.json.9811806052567998408.restore و topic_index.js.10476527398985415313.restore. مش فشل تست (الـ١٢١ فشل مابينهم ولا واحد) — تسريب: المسار بيسب وراه ملفات مؤقتة/restore مفتوحة أو غير محذوفة، فRobolectric مايقدرش يمسح مجلد البيانات بعد التست.						tools/../app/src/main/java/com/zadmuslim/app2/AtomicIo.kt + مسار الاستبدال (.restore)								
+MUSHAF-FONT-COVERAGE-GAP	font	خط المصحف المشحون ناقص ٣ محارف (U+00AB U+00BB U+0622) — التأثير: اسم سورة + نص ترويسة غير معروض، صفر محارف ناقصة داخل آية			open	medium	python3 tools/font_cov_quran.py	صفر محرف ناقص		مقيس 2026-12-13 من cmap الملف نفسه (tools/font_cov_quran.py) ومن quran.js: الخط فيه 75 من 78 محرفًا غير آسكي؛ الناقص U+00AB×1 وU+00BB×1 وU+0622×4. والمواضع الستة: ٥ داخل تعليق الترويسة في quran.js (غير معروض) وواحد في اسم السورة «آل عمران» داخل بنية JSON. صفر محارف ناقصة داخل الـ6236 آية. الحل: «آل عمران» تتعرض بخط النص (NotoNaskh المشحون وفيه التلاتة) — سطر إعداد، صفر تغيير في المحتوى. البديلان Amiri/AmiriQuran يغطوا 78/78 لكن رسمهم مش مطابق (DEC-2029).						tools/font_cov_quran.py · tools/FONT_AMIRI_MEASURED.tsv								
+PACKPIN-SIDECAR-IGNORED	bug	PackPin.verdict بيتجاهل الـsidecar: Verdict.RECORD ميت وأي باك غير مثبّت بيترفض	main		fixed	critical			fac08284	PackPinTest.kt:54 verdict(null,null,sha) ⇒ RECORD والكود REFUSE · :55 verdict("","  ",sha) ⇒ RECORD والكود REFUSE · :61 verdict(null,sha,sha.uppercase()) ⇒ ACCEPT والكود REFUSE · Packs.kt:97 بيسجل البصمة جنب الباك ومش بيتنفذ										verdict() كانت `val w = normalise(buildPin) ?: return Verdict.REFUSE` — البصمة الجانبية مش مقروءة خالص	PackPinTest.verdictRecordsTheFirstExtractOfAnUnpinnedPack + verdictAcceptsOnlyAMatch			
+ZPK-TEST-NEEDS-PACK	bug	ShippedPackOpenTest بيفشل قبل القياس: مفيش باك في أصول :zpk:test ⇒ تغطية البايتات عمرها ما اتقاست	main		fixed	high			fac08284	زpk.ShippedPackOpenTest.shippedCorpusOpensAndCoversEveryByte FAILED — AssertionError at ShippedPackOpenTest.kt:49 «no *.zpkg in …» (رن 49082256840 · آرتيفاكت 16664418338) · الصح = الباك المشحون على corpus-v1 = 118,043,939 بايت (هو اللي بيتنزّل في الـCI وبيتشحن) · الرقم القديم 1759 ملف كان مقاس على 339,132,509 بايت (باك أكبر من MANIFEST_ALL.tsv، مش اللي بيتشحن) · الفرق 221,088,570 بايت = 1.87× — فالعدد المثبّت كان بيوصف باك تاني خالص										التست بياخد الباك من أصول الموديول أو ZAD_PACK، والـCI ما كانش بيظبط أي منهم لمهمة :zpk:test	ShippedPackOpenTest (assert total == bytes read)			
+PACKS-STAMP-STREAM-LEAK	code	قراءة ختم الكوربس بتسرب مقبض الملف (readCapped(stamp.inputStream()) بلا use)			open	متوسط	PacksStampStreamClosedTest.everyReadCappedFromAStreamIsClosed	0 offenders · stamp.inputStream().use { readCapped(it, MAX_STAMP_BYTES) }		Packs.kt:270 — كل باقي نداءات readCapped في الشجرة داخل .use (MosqueIndex:48 · OnThisDay:107 · OemAutostart:50 · OiLib:592 · EmergencyCorner:68 · MushafMap:54)														
+G135-G139-CANARY-CLAIM	canary-audit	ادعاء «G135/G139 فوتوا العطل المزروع» — قديم: الكاناري اتقوّى ١٢ ديسمبر	ci		closed	low	كاناري كل بوابة على شجرة مصنوعة	الاتنين FAIL على العطل المزروع		مقيس 2026-12-13 على الرأس: G135 ⇒ «سبب مسحوب no-reason» · G139 ⇒ «ملف مجلد مشحون بلا صف ظاهر وبلا تسجيل في ORPHANS.tsv». الكانارتين اتقوّوا 2026-12-12 (جزء متن حقيقي بدل رأس فاضي · صف مخفي بسبب no-reason بدل سجل فاضي). الادعاء من رن أقدم.					2026-12-13	canary-run				رأي قديم على كاناري قبل التقوية	G135			
+M-01	number	الدفتر مش بيكتب مهل: كل صف بلا مهلة حقيقية	main	2026-12-20T00:00:00+02:00	OPEN	P1	python3 -c "import sys,json,datetime;sys.path.insert(0,'tools');import mutammim as M;cfg=json.load(open('tools/mutammim.json'));p=M.default_deadline_policy(cfg,'.');rows=[r for l in M.load_ledgers(cfg,'.') for r in l.rows];d=M.iso(p[1]+datetime.timedelta(days=p[0])) if p else '';print('NO_REAL_DEADLINE=%d'%sum(1 for r in rows if (not (r.get('deadline') or '')) or (d and r.get('deadline')==d)))"	NO_REAL_DEADLINE==0	051783b2			0	0	10		mutammim:p02				PROP_DATA id=P02 (أول قياس حقيقي للدفتر، 2026-12-14): الدفتر ما بيكتبش deadline خالص. القياس مش الضجيج: صف واحد للعيب كله، مش إنذار لكل صف.		python3 -c "import json,sys;sys.path.insert(0,'tools');import mutammim as M;cfg=json.load(open('tools/mutammim.json'));rows=[r for l in M.load_ledgers(cfg,'.') for r in l.rows];print('NO_REAL_DEADLINE=%d'%sum(1 for r in rows if not (r.get('deadline') or '').strip()))"		
+M-02	number	وركفلو مجدول بلا ref صريح أو مش على main — الكرون مايشتغلش ومحدش عارف	main	2026-12-20T00:00:00+02:00	OPEN	P0	python3 -c "import glob,re;bad=[f for f in glob.glob('.github/workflows/*.yml') if re.search(r'^  schedule:',open(f,encoding='utf-8').read(),re.M) and 'ref:' not in open(f,encoding='utf-8').read()];print('SCHEDULED_NO_REF=%d'%len(bad))"	SCHEDULED_NO_REF==0	051783b2			0	0	10		mutammim:workflow-rule				جيتهاب بيشغّل schedule من الفرع الافتراضي بس، والكرون في الريبو ده صفر تشغيل مجدول (event=schedule=0). القاعدة: الملف على main + ref صريح للشجرة اللي بتتقاس.		python3 -c "import glob;bad=[f for f in glob.glob('.github/workflows/*.yml') if 'cron:' in open(f,encoding='utf-8').read() and 'ref:' not in open(f,encoding='utf-8').read()];print('SCHEDULED_NO_REF=%d'%len(bad))"		
