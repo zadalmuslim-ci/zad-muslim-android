@@ -809,12 +809,24 @@ def G35(root):
                 f"layout_ناقص={lay_missing} مراجع_ناقصة={sorted(set(ref_missing))} نص_مكتوب_فى_xml={hard}")
 
 def G30(root):
-    """الزجاج: المواصفة موجودة بأرقامها، وفيه تنفيذ حقيقى بياخد رقمه من التوكن.
-    قرار 2026-12-06: التنفيذ قاعد فى Glass.kt (realBlur/Budget)؛ البوابة بتقيس وجوده ومصدر رقمه،
-    مش اسم الملف.
-    2026-12-11: النطاق كان `endswith("Screen.kt")` — يعني `QuranScreens.kt` و`Screens.kt` و
-    `SettingsV2.kt` و`MushafFlow.kt` بره العدّ. النطاق بقى كل ملف فيه @Composable ما عدا ملفات
-    تعريف الزجاج، والعدد المطبوع بيقول كام شاشة من كام بتستخدم الزجاج."""
+    """تغطية الزجاج: كل شاشة مسجّلة بتاخد لوح زجاج واحد من الـhost، أو بتفضل مصمتة بقرار مكتوب.
+
+    2026-12-14 (قرار main بعد قياس): العدّاد القديم كان بيعدّ **ملفات فيها `@Composable`** وبيطلب
+    `GlassSurface(` / `.blur(blurDp` جوه كل ملف. الدليل على الغلط: ٥ ملفات (`WaveOneRecords*.kt`)
+    دخلت في كوميت واحد فزوّدت «بلا_زجاج» ٥، والزجاج ما اتغيّرش والمنتج ما اتغيّرش. يعني البوابة كانت
+    بتعدّ **ملفات** مش **شاشات**، وبتزيد لوحدها مع أي ملف جديد.
+      · الزجاج مش بيتنادى من الشاشة: بيتحط مرة واحدة في `ZadScreenHost` (ZadDesign.kt).
+      · ٤٠ معرّف في `ZAD_READER_IDS` (٣٩ منهم مسجّلين) **ممنوع** يكون فيهم زجاج بقرار المالك
+        ٧ ديسمبر ٢٠٢٦ (نص شرعى على أرضية مصمتة)، وG33 بتفرضه من نفس المصدر.
+    فالنطاق بقى **الشاشات المسجّلة** (`ScreenDef("id"`) مش الملفات، والنواميس:
+      A) المواصفة: ٣ مستويات زجاج على الأقل، وكلها > ٠.
+      B) الوصل: `ZadScreenHost(` بيتنادى بره تعريفه، وإلا كل شاشة chrome بلا لوح.
+      C) الرئيسية ملفوفة في `GlassSurface(` (الرئيسية مش بتمر على الـhost).
+      D) الحساب: `glassFor` لازم تكون `id !in ZAD_READER_IDS` وبس. أي شرط زيادة معناها شاشة مسجّلة
+         بلا زجاج وبلا سبب مكتوب، والبوابة بتحمرّ باسمها.
+    العدّادات (`شاشات_مسجّلة` · `زجاج` · `قرّاء_مصمتون` · `بلا_تفسير`) تقرير في سطر الطباعة،
+    والفشل على النواميس بس.
+    """
     spec = ""
     for p in kt_files(root):
         if os.path.basename(p) == "DesignSpec.kt":
@@ -826,33 +838,52 @@ def G30(root):
         return False, "مستويات_الزجاج=%d (المطلوب 3) %s" % (len(blurs), blurs)
     if any(b <= 0 for b in blurs):
         return False, "blurDp<=0 %s" % blurs
-    GLASS_DEFS = {"Glass.kt", "GlassSurface.kt", "DesignSpec.kt", "ZadDesign.kt"}
-    uses = 0; files = []; screens = 0; no_glass = []
+    zt = ""
+    registered = set()
+    host_callers = []
+    home_glass = False
+    nav_switch = False
     for p in kt_files(root):
         b = os.path.basename(p)
-        if b in GLASS_DEFS:
-            continue
         body = code_only(rd(p))
-        if "@Composable" not in body:
+        if b == "ZadDesign.kt":
+            zt = body
             continue
-        screens += 1
-        # graphicsLayer/RenderEffect كانوا بيتحسبوا «زجاج مستعمل» وهم مش زجاج؛ القياس على blurDp/GlassSurface
-        n = len(re.findall(r'\.blur\([^)]*blurDp', body)) + len(re.findall(r'(?<!fun )GlassSurface\(', body))
-        if n:
-            uses += n; files.append(b)
-        else:
-            no_glass.append(b)
-    if uses == 0:
-        return False, "مستويات=%s استخدام_فعلي=0 في %d شاشة (الزجاج معرّف بس، مش مستعمل)" % (blurs, screens)
-    hard = []
-    for p in kt_files(root):
-        for m in re.finditer(r'\.blur\(([^)]*)', code_only(rd(p))):
-            if "blurDp" not in m.group(1):
-                hard.append(os.path.basename(p) + ":" + m.group(1).strip())
-    if hard:
-        return False, "تمويه برقم مكتوب مش من التوكن %s" % hard[:3]
-    return True, ("مستويات=%s استخدام_فعلي=%d في %d من %d شاشة · بلا_زجاج=%d %s"
-                  % (blurs, uses, len(set(files)), screens, len(no_glass), sorted(set(files))[:3]))
+        registered.update(re.findall(r'ScreenDef\(\s*"([^"]+)"', body))
+        if "ZadScreenHost(" in body:
+            host_callers.append(b)
+        if "GlassSurface(" in body:
+            home_glass = True
+        if b == "MainActivity.kt" and re.search(r'\bNav\.|ZadScreenSwitch\(', body):
+            nav_switch = True
+    if not zt:
+        return None, "ZadDesign.kt مش موجود"
+    if not registered:
+        return None, "مفيش شاشة مسجّلة في الشجرة (ScreenDef) — التغطية مش مقاسة"
+    m = re.search(r'ZAD_READER_IDS: Set<String>\s*=\s*setOf\((.*?)\)', zt, re.S)
+    readers = set(re.findall(r'"([^"]+)"', m.group(1))) if m else set()
+    readers_reg = registered & readers
+    gf = re.search(r'fun glassFor\(id: String\): Boolean\s*=\s*([^\n]+)', zt)
+    if not gf:
+        return False, "glassFor مش موجودة في ZadDesign.kt"
+    expr = gf.group(1).strip()
+    chrome = registered - readers
+    if re.sub(r'\s+', '', expr) != "id!inZAD_READER_IDS":
+        denied = (chrome & set(re.findall(r'"([^"]+)"', expr))) or chrome
+        return False, ("شاشات مسجّلة بلا زجاج وبلا تفسير: %s · `glassFor` = `%s` "
+                       "(المسموح `id !in ZAD_READER_IDS` وبس — أي شرط زيادة = شاشة من غير لوح)"
+                       % (sorted(denied)[:8], expr[:120]))
+    unaccounted = registered - chrome - readers_reg
+    if nav_switch and not host_callers:
+        return False, ("الـhost مش موصول: `ZadScreenHost(` مش بيتنادى في أي شاشة — "
+                       "%d شاشة chrome بلا لوح زجاج" % len(chrome))
+    if not home_glass:
+        return False, "الرئيسية مش ملفوفة في GlassSurface( — سقف زجاج الرئيسية ضايع"
+    if unaccounted:
+        return False, "شاشات مسجّلة بلا زجاج وبلا تفسير: %s" % sorted(unaccounted)[:8]
+    return True, ("شاشات_مسجّلة=%d · زجاج=%d · قرّاء_مصمتون=%d · بلا_تفسير=%d · مستويات=%s · الـhost=%s (تقرير)"
+                  % (len(registered), len(chrome), len(readers_reg), len(unaccounted), blurs,
+                     ",".join(sorted(host_callers)[:2])))
 
 
 def G33(root):
@@ -2662,6 +2693,15 @@ def selftest():
             results.append((gid, fname, False))
             print(f"{gid} BROKEN [{fname}] {_pe}")
             continue
+        # 2026-12-14 (أمر main): زرع كاناري ما بيغيّرش حكم أي بوابة تانية.
+        # G58 بتقارن الشجرة بمانيفستها، فأي كاناري بيزرع ملف كان بيوقّعها بلا عيب حقيقي. بعد الزرع
+        # بنعيد توليد مانيفست الشجرة المعزولة، فG58 بتفضل تقيس اللي اتزرعش. الاستثناء: كاناري G58
+        # نفسه (`__manifest__`) بيزرع مانيفست غلط **عن قصد**، فإعادة التوليد كانت هتمسح العطل.
+        if fname != "__manifest__":
+            try:
+                _plant_tree_manifest(b2)
+            except Exception as _me:
+                print("!! تعذّر تجديد مانيفست الشجرة بعد الزرع: %s" % _me)
         planted_ok += 1
         st = status_all(b2, excuse=False); shutil.rmtree(b2)
         if override is not None:
@@ -11923,6 +11963,24 @@ CANARY["G710"] = ("__edit__", [
      "    - name: البصمة في Integrity.kt لازم تطابق فهرس البحث الناتج\n      if: false\n"),
 ])
 
+
+
+# 2026-12-14 (G30): تلات كاناري، كل واحد بيخلّي G30 تحمرّ **باسمها** على عيب واحد.
+#  ١) `glassFor` بشرط زيادة على ZAD_READER_IDS ⇒ شاشة مسجّلة بلا زجاج وبلا تفسير (باسمها).
+#  ٢) الشجرة فيها تنقّل ومفيش `ZadScreenHost(` ⇒ كل شاشة chrome بلا لوح.
+#  ٣) الرئيسية بلا `GlassSurface(` ⇒ سقف زجاج الرئيسية ضايع.
+# الكاناري بيتنفّذ على البوابة **المسجّلة في GATES** (المدوّرة بالـwrapper)، فبيلفّ جوّه
+# `gate_pass_counters` زي أي بوابة تانية، ومالوش طريق يتخطّاه.
+CANARY["G30"] = [
+    ("__edit__", [("app/src/main/java/pkg/ZadDesign.kt",
+                   "fun glassFor(id: String): Boolean = id !in ZAD_READER_IDS",
+                   "fun glassFor(id: String): Boolean = id !in ZAD_READER_IDS && id != \"ScreenA\"")]),
+    ("__edit__", [("app/src/main/java/pkg/MainActivity.kt",
+                   "fun ui() { if (loadFailed) retry() }",
+                   "fun ui() { Nav.target = null; if (loadFailed) retry() }")]),
+    ("__files__", [("app/src/main/java/pkg/HomeScreen.kt",
+                    CLEAN["HomeScreen.kt"].replace("GlassSurface(", "Box("))]),
+]
 
 
 def _wrap_selftest():
