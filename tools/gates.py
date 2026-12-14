@@ -6872,7 +6872,8 @@ CANARY["G98"] = ("__files__", [
 # ---------------- G107: عزل العنوان عن المتن (لا عنوان = سطر مقصوص من المتن) ----------------
 def _g107_load(root):
     import lzma, json as _j, re as _re, glob as _g, os as _o
-    out = []
+    # 2026-12-14: كان بيبني list بكل الكتب (٧٢٩ مصفوفة / ٣٠٠ ميجا lzma) ⇒ G107 وG124 بيموتوا OOM
+    # على الشجرة الحقيقية، يعني بوابة صفر. بقى مولدًا: كل ملف بيتقرا ويتحسب وبيتنسي.
     for base in ("app/src/main/assets/data/oi_lz", "app/src/main/assets/vol/data/oi_lz"):
         d = _o.path.join(root, base)
         for f in sorted(_g.glob(_o.path.join(d, "*.lzma"))):
@@ -6889,8 +6890,7 @@ def _g107_load(root):
                 arr = _j.loads(raw[m.end():].rstrip().rstrip(";"))
             except Exception:
                 continue
-            out.append((_o.path.basename(f), arr))
-    return out
+            yield (_o.path.basename(f), arr)
 
 
 def _g107_measure(books):
