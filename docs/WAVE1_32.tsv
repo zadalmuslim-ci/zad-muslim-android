@@ -1,0 +1,44 @@
+# WAVE1_31 — قوالب بتخزّن وبتتعرض كعدّاد، ومحتاجة مخرج محسوب.
+# **الاسم المصحّح (مراجعة ٢٠٢٦-١٢-١٤):** «قوالب بتخزّن وبتتعرض كعدّاد، ومحتاجة مخرج محسوب».
+# كل صف هنا **بيتقري فعلًا** (عدّاد + آخر عنوان من `UserDataDigest`) — مفيش «بيتكتب وما بيتقراش».
+# اللي ناقص هو **مخرج محسوب من المخزن** (مبلغ · نسبة · صافي · مجموع اليوم) + تست بيقيس الرقم ده.
+# الحكم على «قالب مخصص» = رقم محسوب من المخزن ومعروض على الشاشة، مش شاشة فتحت.
+#
+# المصدر: كل `UDSpec` من نوع `UDKind.RECORDS` في app/src/main/java/com/zadmuslim/app2/UserData.kt (٤٤ صفًا).
+# الحساب: ٤٤ − ٤ (دفعة ١: b20Sadaqa · b20Countdown · b20Shop · b3Prio) − ٨ (دفعة ٢) − ١ (`b20Meds` صف مكرر،
+# بيفتح شاشة `meds` على نفس المخزن `ud:meds` — اتشال من القايمة) = ٣١ صفًا.
+# الحالة النهاردة: 30 «نعم» · 1 «لأ» (`qr` مبلوكر — محتاج مولّد QR بمتجه مرجعي).
+# التخزين في كل الصفوف: CryptoStore تحت المفتاح `ud:<key>` (UserData.kt:56)؛ عمود «ملف التخزين» بيدّي سطر
+# تعريف الشاشة في UserData.kt، مش مكان جديد.
+# key	اسم القالب	ملف التخزين	مكان القراءة الحالي	الناقص بالظبط	موصول؟	الحالة
+ahMarks	آياتي المظلَّلة	UserData.kt:139	OiLib.kt:433	دمج: بيفتح قالب marks	نعم	marksMergesTheThreeStoresAndWritesOne
+b10vnote	ملاحظات على الآيات	UserData.kt:140	OiLib.kt:434	قالب مخصص	نعم	verseNotesCountAndShowTheLastVerse
+b20Ibadah	سجل العبادات	UserData.kt:142	HonorBoardScreen.kt:46	قالب مخصص	نعم	ibadahCountsTodayAndTheTotal
+b3Cert	بطاقة شكر	UserData.kt:146	OiLib.kt:429	قالب مخصص + مشاركة (shareText)	نعم	certShowsTheCountAndTheLastCardText
+b3Dead	سجل الأموات	UserData.kt:147	Dedication.kt:51	قالب مخصص	نعم	deadLogSaysHowLongSinceTheLatestDate
+b3Shared	الجهاز المشترك	UserData.kt:149	OiLib.kt:430	قالب مخصص	نعم	sharedDeviceCountsAndShowsTheLastDevice
+b3Teacher	سجل الطالب	UserData.kt:150	OiLib.kt:431	قالب مخصص	نعم	teacherAveragesTheStoredGrades
+cards	بطاقات للمشاركة	UserData.kt:151	OiLib.kt:424	قالب مخصص (مستقل عن b2QuoteCard وعن qr)	نعم	shareCardsCountAndShowTheLastCard
+duanames	الدعاء لمتوفّى بالاسم	UserData.kt:155	Dedication.kt:50	قالب مخصص	نعم	duaNamesCountAndShowTheLast
+fontarch	أرشيف الخطوط	UserData.kt:157	SettingsV2.kt:239	قالب مخصص	نعم	fontArchiveTotalsTheSizes
+hcards	بطاقات الحفظ الجاهزة	UserData.kt:159	OiLib.kt:423	قالب مخصص	نعم	hifzCardsTotalTheStoredAyahCounts
+health	متتبع صحتي	UserData.kt:160	HomeOrnate.kt:628	قالب مخصص	نعم	healthShowsTheLastValueAndTheDifference
+highs	مظلَّلاتي المحفوظة	UserData.kt:161	OiLib.kt:426	دمج: بيفتح قالب marks	نعم	marksMergesTheThreeStoresAndWritesOne
+imgindex144	فهرس الصور الداخلية	UserData.kt:163	OiLib.kt:427	قالب مخصص	نعم	imageIndexCountsAndShowsTheLastImage
+iweek	أسبوعك الإيماني	UserData.kt:164	HonorBoardScreen.kt:49	قالب مخصص	نعم	iweekCountsTheLastSevenDays
+lifeChart	لوحة الحياة الإيمانية	UserData.kt:166	HonorBoardScreen.kt:50	قالب مخصص	نعم	lifeChartShowsTheLastScoreAndTheAverage
+marks	مظلَّلاتي	UserData.kt:167	OiLib.kt:425	قالب واحد للتلاتة (marks · highs · ahMarks)	نعم	marksMergesTheThreeStoresAndWritesOne
+meds	تذكير الدواء	UserData.kt:168	UdSummary.kt:37	قالب مخصص + منبّه (Reminders.syncMeds)	نعم	medsCountTheStoredReminders
+myGloss	قاموسي الشخصي	UserData.kt:169	UdSummary.kt:39	قالب مخصص	نعم	myGlossCountsWordsAndFiltersToTheQuery
+niyyat	دفتر نيّات الختمات	UserData.kt:170	KhatmaScreen.kt:63	قالب مخصص	نعم	niyyatTotalTheStoredParts
+noteTags	ملاحظاتي بالوسوم	UserData.kt:171	OiLib.kt:421	قالب مخصص	نعم	noteTagsCountsTheChosenTagFromTheStore
+plans	قوالب الخطط	UserData.kt:173	OiLib.kt:422	قالب مخصص	نعم	plansTotalTheStepsOfTheStoredPlans
+program	برنامجك اليومي	UserData.kt:174	HomeOrnate.kt:627	قالب مخصص	نعم	programCountsTodaysDoneItems
+qr	الباركود و QR	UserData.kt:175	UdSummary.kt:40	قالب مخصص + مولّد QR (مكتبة خارجية)	لأ	مش ممكن دلوقتي بلا مكتبة — مفيش zxing في التبعيات
+sadaqa	أرشيف الصدقة الجارية	UserData.kt:176	HonorBoardScreen.kt:44	دمج: بيفتح شاشة b20Sadaqa	نعم	sadaqaOpensTheOneCardScreenAndWritesOneStore
+salahLog	سجلي وإنجازاتي	UserData.kt:177	HonorBoardScreen.kt:43	قالب مخصص	نعم	salahLogCountsTodayOutOfFiveAndTheStreak
+sharecodes	مجتمع التجارب — رموز بلا خادم	UserData.kt:178	SettingsV2.kt:240	قالب مخصص	نعم	shareCodesCountAndShowTheLastCode
+spiritDash	لوحتي الروحية	UserData.kt:179	HonorBoardScreen.kt:51	قالب مخصص	نعم	spiritDashCountsScoresAndAverages
+tadabburLog	مفكرة التدبّر	UserData.kt:180	TopicPageScreen.kt:133	قالب مخصص	نعم	tadabburCountsAllAndTodays
+timetrack	ساعة المشاريع	UserData.kt:181	SettingsV2.kt:237	قالب مخصص	نعم	timetrackTotalsTodaysMinutesAndTheTopProject
+tracker	متابعة صلوات اليوم	UserData.kt:182	MainActivity.kt:846	دمج: بيفتح قالب salahLog	نعم	trackerIsMergedIntoTheSalahLogTemplate
