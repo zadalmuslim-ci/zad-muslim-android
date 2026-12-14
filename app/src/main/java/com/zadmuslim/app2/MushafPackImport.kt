@@ -213,11 +213,10 @@ fun MushafPackImportScreen(
                         onClick = {
                             scope.launch {
                                 // 2026-12-11 (red team #7): نتيجة remove() كانت بتترمي. بقت تتعرض للمستخدم.
-                                val gone = withContext(Dispatchers.IO) { MushafPack.remove(ctx) }
+                                val stuck = withContext(Dispatchers.IO) { MushafPack.remove(ctx) }
                                 refresh()
-                                failed = !gone
-                                message = if (gone) "تم مسح الملف المرفوض"
-                                else "المسح ما نجحش — الملف لسه على الجهاز"
+                                failed = stuck != null
+                                message = stuck ?: "تم مسح الملف المرفوض"
                             }
                         },
                         modifier = Modifier.testTag("mimp_remove_rejected"),
@@ -243,11 +242,10 @@ fun MushafPackImportScreen(
                     ZadTextButton(
                         onClick = {
                             scope.launch {
-                                val gone = withContext(Dispatchers.IO) { MushafPack.remove(ctx) }
+                                val stuck = withContext(Dispatchers.IO) { MushafPack.remove(ctx) }
                                 refresh()
-                                failed = !gone
-                                message = if (gone) "تم مسح الحزمة"
-                                else "المسح ما نجحش — الملف لسه على الجهاز"
+                                failed = stuck != null
+                                message = stuck ?: "تم مسح الحزمة"
                             }
                         },
                         modifier = Modifier.testTag("mimp_remove"),
