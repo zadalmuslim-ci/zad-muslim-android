@@ -1369,6 +1369,15 @@ class GateResult(object):
         self.name = name
         self.verdict = verdict
         self.message = (message or "").strip()
+        # 2026-12-14 (قرار main): سطر PASS بعدّاد عيب مش صفر = FAIL. القاعدة هنا في نقطة التجميع
+        # الوحيدة، فكل مسار (run · status_all · أي مشغّل) بيعدّي عليها، ومفيش بوابة بتقدر تصفّر
+        # عدّادها وتعدّي. العدّاد يتصلّح بالشغل، أو البوابة تفشل.
+        if self.verdict == "PASS":
+            _bad = _passc.find(self.message)
+            if _bad:
+                self.verdict = "FAIL"
+                self.message = (self.message + " · عدّاد عيب في سطر PASS (%s): " % gid
+                                + " · ".join("%s=%d" % (n, v) for n, v in _bad))
         if verdict == "FAIL" and not self.message:
             # بوابة فشلت بلا رسالة = FAIL برسالة إجبارية، مش صف يختفي
             self.message = NO_MESSAGE
@@ -1481,10 +1490,6 @@ def run(root, skip=(), only=()):
                 ok, detail = False, detail + " · دليل الجهاز: " + _why
             else:
                 detail = detail + " · " + _why
-        # 2026-12-14 (قرار main): سطر PASS بعدّاد عيب مش صفر = فشل. الصنف اللي خلّى D-01
-        # يقعد يوم: بوابة بتطبع «مفاتيح يتيمة=3» وبتقول PASS. القاعدة في موديول واحد
-        # (tools/gate_pass_counters.py) وبتتطبّق على كل بوابة، ومفيش بوابة بتصفّر عدّادها بنفسها.
-        ok, detail = _passc.check(gid, ok, detail)
         verdict = "N/A" if ok is None else ("PASS" if ok else "FAIL")
         r = GateResult(gid, name, verdict, detail, meta.get("measured"), meta.get("expected"))
         results.append(r); print(r.row())
@@ -2356,6 +2361,19 @@ def selftest():
     globals()["_SYNTHETIC"] = True
     os.environ["ZAD_SYNTHETIC"] = "1"   # عشان الموديولات المستقلة (fixture_absent) تعرف
     _gc.set_synthetic(True)
+    # 2026-12-14 (قرار main): كاناري قاعدة «عدّاد عيب في سطر PASS». الموديول بيقرا نص بس،
+    # فالدليل إنه بيمسك = سطر PASS مزروع بعدّاد مش صفر يخرج FAIL، وعدّاد صفر يفضل PASS.
+    _pc = [("بلا_زجاج=3", "FAIL"), ("بلا_زجاج=0", "PASS"), ("ناقص=[]", "PASS"),
+           ("مولّدة_بلا_مدخل=118", "FAIL"), ("مسارات_مكررة=3", "FAIL")]
+    for _txt, _want in _pc:
+        _r = GateResult("GX-PC", "كاناري عدّاد العيب", "PASS", _txt)
+        if _r.verdict != _want:
+            print("CANARY_PASS_COUNTER FAIL: %s ⇒ %s (متوقع %s)" % (_txt, _r.verdict, _want))
+            return 1
+        if _want == "FAIL" and "عدّاد عيب في سطر PASS" not in _r.message:
+            print("CANARY_PASS_COUNTER FAIL: الرسالة مش بتسمّي العدّاد: %s" % _r.message[:80])
+            return 1
+    print("CANARY_PASS_COUNTER %d/%d" % (len(_pc), len(_pc)))
     base = tempfile.mkdtemp(); build(base)
     print("== selftest: شجرة نظيفة")
     st0 = status_all(base)
