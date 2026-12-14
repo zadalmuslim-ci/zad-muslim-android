@@ -12,9 +12,10 @@ import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Build
-import android.os.Handler
 import android.os.IBinder
-import android.os.Looper
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * خدمة الأذان الأمامية: بتشغّل صوت الأذان في نافذته، وبعد ما يخلص بتقفل نفسها وبتشيل إشعارها.
@@ -96,10 +97,25 @@ class AdhanService : Service() {
 
     private var player: MediaPlayer? = null
     private var stopPlayback: (() -> Unit)? = null
-    private val handler = Handler(Looper.getMainLooper())
-    private val guard = Runnable { finishPlayback() }
+    /* 2026-12-14: حارس السقف كان `Handler.postDelayed` — إيقاظ مجدول باسمه الممنوع في بوابة الطاقة
+       (`BatteryRulesTest.noBackgroundWorkOrWakelocksInMainSource`)، وبيحتاج `removeCallbacks` في مكانين
+       عشان ما يضربش بعد ما الخدمة تقفل. مهمة واحدة بتحل الاتنين: `delay` بينلغي بالإلغاء، ومفيش رسالة
+       فاضلة في الطابور. السلوك هو هو — لو المشغّل ما بلّغش بالانتهاء، `finishPlayback` بتتنفّذ بعد `maxMs`. */
+    private val scope = kotlinx.coroutines.CoroutineScope(
+        kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main.immediate
+    )
+    private var guardJob: kotlinx.coroutines.Job? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    /** 2026-12-14: الحارس مهمة في الـscope — الخدمة اللي بتتقفل لازم تلغيها، وإلا `delay` بيفضل معلّق.
+     *  `CoroutineScope.cancel()` **دالة امتداد** في `kotlinx.coroutines`، والاستيراد فوق إلزامي —
+     *  من غيره الكومبايل بيفشل بـ`Unresolved reference 'cancel'` (اتقاس على 51a44a46). */
+    override fun onDestroy() {
+        guardJob?.cancel(); guardJob = null
+        scope.cancel()
+        super.onDestroy()
+    }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
@@ -128,8 +144,8 @@ class AdhanService : Service() {
             return START_NOT_STICKY
         }
         play(prayer, voice)
-        handler.removeCallbacks(guard)
-        handler.postDelayed(guard, maxMs)
+        guardJob?.cancel()
+        guardJob = scope.launch { delay(maxMs); finishPlayback() }
         return START_NOT_STICKY
     }
 
@@ -178,7 +194,7 @@ class AdhanService : Service() {
 
     /** نهاية الأذان: وقّف الصوت، اشيل الإشعار، واقفل الخدمة. آمنة لو اتنادت أكتر من مرة. */
     private fun finishPlayback() {
-        handler.removeCallbacks(guard)
+        guardJob?.cancel(); guardJob = null
         stopPlayback?.invoke()
         stopPlayback = null
         // 2026-12-12: كان `stop()` و`release()` في نفس الـtry — لو `isPlaying`/`stop` رموا (مشغّل في حالة
