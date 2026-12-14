@@ -28,7 +28,7 @@ object QTools {
     class Part(val n: Int, val name: String, val from: Int, val to: Int, val part: Boolean)
     private fun spans(q: List<Surah>, st: IntArray, en: IntArray): List<Part> {
         // 2026-12-14: صف تالف (أقل من ٣ أعمدة) => مفيش أجزاء، مش رقم بديل ومش آية مخترعة.
-        if (st.size < 3 || en.size < 3) return emptyList()
+        if (st.size < 3 || en.size < 3) { reject("spans", if (st.size < 3) st else en); return emptyList() }
         val out = ArrayList<Part>()
         for (s in st[1]..minOf(114, en[1])) {
             val sq = q.getOrNull(s - 1) ?: continue; val a0 = if (s == st[1]) st[2] else 1; val a1 = if (s == en[1]) en[2] - 1 else sq.verses.size
@@ -40,6 +40,7 @@ object QTools {
     class PageCard(val pg: Int, val juz: Int, val suras: List<Part>, val verses: Int, val words: Int)
     fun card(q: List<Surah>, p: List<IntArray>, j: List<IntArray>, pg: Int): PageCard? {
         // 2026-12-14: الصف لازم ٣ أعمدة قبل أي قراءة [0]/[1]/[2] — الصف التالف مايتقراش أصلاً.
+        p.firstOrNull { it.size < 3 }?.let { reject("card", it) }
         val i = p.indexOfFirst { it.size >= 3 && it[0] == pg }; if (i < 0) return null
         val st = p[i]; val en = p.getOrNull(i + 1)?.takeIf { it.size >= 3 } ?: intArrayOf(pg + 1, 115, 1)
         val sp = spans(q, st, en); var vs = 0; var w = 0
@@ -51,7 +52,7 @@ object QTools {
         // A juz number outside the table used to index out of bounds, and en[1]==1 produced q[-1] (V74).
         // 2026-12-14: صف الجزء التالف => كارت فاضي بالرقم، مش فهرسة على صف قصير.
         val raw = j.getOrNull(n - 1)
-        if (raw != null && raw.size < 3) return JuzCard(n, emptyList(), 0, 1, 1)
+        if (raw != null && raw.size < 3) { reject("juz", raw); return JuzCard(n, emptyList(), 0, 1, 1) }
         val st = raw ?: intArrayOf(1, 1, 1)
         val en = j.getOrNull(n)?.takeIf { it.size >= 3 } ?: intArrayOf(n + 1, 115, 1)
         val sp = spans(q, st, en); val vs = sp.sumOf { it.to - it.from + 1 }
@@ -89,6 +90,11 @@ object QTools {
      * من المصدر. العدد = `tableRejected.size`.
      */
     @Volatile var tableRejected: List<String> = emptyList()
+
+    /** بيسجّل صفًا مرفوضًا في نفس القايمة اللي table بيملاها — مصدر واحد للحقيقة. */
+    private fun reject(where: String, row: IntArray?) {
+        tableRejected = tableRejected + (where + ":" + (row?.joinToString("|") ?: "null"))
+    }
 }
 
 /** Ports of _flatIndex/_verseAt/pageOfAyah and the page model of Views.mushaf (extra.js). */
