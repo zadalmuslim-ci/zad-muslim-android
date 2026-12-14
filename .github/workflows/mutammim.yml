@@ -50,6 +50,17 @@ jobs:
             echo "CYCLE_DUE=0" >> "$GITHUB_OUTPUT"
           fi
 
+      # 2026-12-14 (عطل مقيس · رن 49248762821): بوابة الإيقاع قفزت الدورة (الرن اللي قبله خلص قبلها
+      # بـ٤٣ ثانية)، وخطوات ٥–١٩ كلها skipped، والرن طلع **success** وهو ماعملش ولا قياس.
+      # success على رن ماقاسش أسوأ من skipped لأنه بيطمن على الفاضي.
+      - name: الدورة مش مستحقة — الرن ده ماقاسش حاجة (مش success)
+        if: steps.due.outputs.CYCLE_DUE != '1'
+        shell: bash
+        run: |
+          echo "::notice::CYCLE_NOT_DUE — الدورة مش مستحقة (أقل من ١٥ دقيقة من آخر دورة). الرن ده ماقاسش rate ولا missing_deadline ولا missing_owner. success هنا مش دليل."
+          echo "CYCLE_DUE=0 · MEASURED=0"
+          exit 78
+
       - name: المتمم بيفحص نفسه (كاناري 34 حالة)
         if: steps.due.outputs.CYCLE_DUE == '1'
         run: python3 tools/test_mutammim.py
