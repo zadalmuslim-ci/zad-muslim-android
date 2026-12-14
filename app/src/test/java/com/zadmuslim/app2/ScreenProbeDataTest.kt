@@ -162,7 +162,7 @@ class ScreenProbeDataTest {
             Regex("SpecRegistry\\.of\\(\"([a-zA-Z0-9_]+)\"\\)").findAll(text).map { it.groupValues[1] }).toSet()
     }
 
-    /** نص المصدر بلا تعليقات: `/* … *\/` و`// …` — عشان الـregex ما يعدّش تعريفًا مكتوبًا في تعليق. */
+    /** نص المصدر بلا تعليقات: قوس-نجمة … نجمة-سلاش، و`// …` — عشان الـregex ما يعدّش تعريفًا مكتوبًا في تعليق. */
     private fun withoutComments(t: String): String =
         Regex("/\\*[\\s\\S]*?\\*/").replace(t, " ").lineSequence().joinToString("\n") { l ->
             val i = l.indexOf("//")
