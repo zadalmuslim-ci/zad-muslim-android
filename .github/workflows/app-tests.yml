@@ -606,6 +606,11 @@ jobs:
           for pat in ZAD_UNNAMED ZAD_ZERO_CLICK CONTENT_WAIT CANARY_DEAD_BUTTON ZAD_DEAD_BUTTONS; do
             grep -h -m1 "$pat" sweep.log | sed 's/^/::notice::/' || true
           done
+          # 2026-12-14 (پاتش sweep-shard-atomic): الـsweep بقى ممكن يطلع شاردات (`buttons_jvm.shardK.csv`)،
+          # فلازم دمج في الأسماء القديمة **قبل** القراءة — وإلا الخطوة بتحمر على اسم مش موجود.
+          if ls app/build/test-out/screens/buttons_jvm.shard*.csv screens/buttons_jvm.shard*.csv >/dev/null 2>&1; then
+            python3 tools/ci/merge_sweep_shards.py . || echo "::warning::دمج شاردات الـsweep رجّع خطأ"
+          fi
           # 2026-12-13 (قرار محمد): الملف مش موجود = FAIL · موجود وفاضي = FAIL · فيه صفوف = PASS بالعدد.
           # 2026-12-13: الـCSV بيتكتب في `test-out/screens/` والخطوة كانت بتدوّر عليه في `test-out/` —
           # فكانت بتحمر على فحص شغال، وكانت كمان بتشترط PNG وRobolectric مش بيرسم. الاتنين اتشالوا.

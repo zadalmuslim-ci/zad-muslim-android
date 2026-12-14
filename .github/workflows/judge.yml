@@ -1,0 +1,256 @@
+name: judge
+
+# 2026-12-14 (أمر main): رن واحد بيحكم على كل حاجة — كومبايل · التستات كلها · البوابات ·
+# TopicIndexReadsTest · المحاكي (قلوع + فتح + لقطة + logcat) — وأرتفاكت واحد.
+# السبب المقيس: صندوق كل وكيل ٢ جيجا وبيقتل الـGradle daemon بـOOM، فالحكم كله لازم على الـCI.
+# وكل رن ٦–١٥ دقيقة، فبدل ما كل حاجة تبقى رن منفصل، الـworkflow ده هو الحكم الرسمي.
+#
+# التشغيل: دفع ملف تحت `.judge/` (نفس مسار `.shard` و`.smoke` — `workflow_dispatch` بيشتغل من
+# الفرع الافتراضي بس). والمصفوفة تحت بتحدد الفروع اللي بتتحاكم في نفس الرن.
+on:
+  push:
+    branches: ['ci/**']
+    paths:
+      - '.judge/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: judge-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # 2026-12-14: `gradle.properties` عندنا `-Xmx1100m` وده اللي قتل `packageDebugUnitTestForUnitTest`
+  # بـ`OutOfMemoryError: Java heap space` (رن 49182605593). نفس قيمة app-tests.
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+  APP_ID: com.zadmuslim.app2
+  CI_CERT_SHA: e9dfd9a4368fed0c0c47e00239a9bd767ff94c624d715fbd97ec270e34a05428
+
+jobs:
+  judge:
+    name: judge · ${{ matrix.ref }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        # الفروع اللي بتتحاكم في نفس الرن. اتعدّل هنا وخلاص.
+        ref: ['72cde89d', 'ci/patches-30']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: اذهب إلى الفرع/الـsha المطلوب
+        run: |
+          set -euo pipefail
+          git fetch origin '+refs/heads/*:refs/remotes/origin/*' --tags
+          git checkout --force "${{ matrix.ref }}"
+          echo "JUDGE_REF=$(git rev-parse HEAD)" | tee -a "$GITHUB_ENV"
+          git log --oneline -1
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Android SDK
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+      - name: المحتوى (الباك)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p final_pack
+          if ! gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"; then
+            echo "::error::release corpus-v1 مش موجود — الحكم محتاج الباك"
+            exit 1
+          fi
+          echo "ZAD_CORPUS=$GITHUB_WORKSPACE/final_pack/zad_corpus.pack" >> "$GITHUB_ENV"
+          ls -l final_pack/zad_corpus.pack
+      # ١) الكومبايل
+      - name: ١ · كومبايل (main + unit-test)
+        run: |
+          set -o pipefail
+          if ! gradle :app:compileDebugKotlin :app:compileDebugUnitTestKotlin :core:compileTestKotlin :zpk:compileTestKotlin \
+                --no-daemon --build-cache > compile.log 2>&1; then
+            L=$(grep -E "^e: |error:" compile.log | head -20 | sed ':a;N;$!ba;s/\n/%0A/g' || true)
+            echo "::error::COMPILE=FAIL — $L"
+            tail -40 compile.log || true
+            exit 1
+          fi
+          echo "COMPILE=OK"
+      # ٢) التستات كلها
+      - name: ٢ · testDebugUnitTest كله
+        run: |
+          set -o pipefail
+          rc=0
+          gradle :app:testDebugUnitTest --no-daemon --continue > full-test.log 2>&1 || rc=$?
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          tests=fail=skip=files=0
+          for p in glob.glob('app/build/test-results/testDebugUnitTest/*.xml'):
+              files+=1
+              try: r=ET.parse(p).getroot()
+              except Exception: continue
+              tests+=int(r.get('tests') or 0); fail+=int(r.get('failures') or 0)+int(r.get('errors') or 0); skip+=int(r.get('skipped') or 0)
+          print('JUDGE_TESTS files=%d tests=%d failures=%d skipped=%d' % (files,tests,fail,skip))
+          if files==0: print('::error::صفر XML — التستات ما اشتغلتش')
+          PY
+          echo "TEST_RC=$rc" | tee -a "$GITHUB_ENV"
+      # ٣) البوابات
+      - name: ٣ · البوابات (كل واحدة باسمها)
+        run: |
+          set -o pipefail
+          timeout 1500 python3 tools/gates.py . > gates.log 2>&1 || true
+          grep -E '^(G[0-9]+|V[0-9]+) (PASS|FAIL|N/A)' gates.log | awk '{print $1"\t"$2}' | sort | uniq -c | sort -rn | head -5 || true
+          echo '--- FAIL:'
+          grep -E '^G[0-9]+ FAIL' gates.log | cut -c1-200 || echo 'صفر FAIL'
+          echo "GATES_FAIL_COUNT=$(grep -cE '^G[0-9]+ FAIL' gates.log || true)"
+      # ٤) TopicIndexReadsTest — الرقم من الـXML نفسه
+      - name: ٤ · TopicIndexReadsTest + IdleProbeTest
+        run: |
+          set -o pipefail
+          for F in '*TopicIndexReadsTest*' '*IdleProbeTest*'; do
+            echo "=== FILTER $F"
+            gradle :app:testDebugUnitTest --tests "$F" --no-daemon > "filter-$(echo $F | tr -d '*').log" 2>&1 || true
+            python3 - "$F" <<'PY'
+          import glob, sys, xml.etree.ElementTree as ET
+          f=sys.argv[1]
+          hits=0
+          for p in glob.glob('app/build/test-results/testDebugUnitTest/*.xml'):
+              try: r=ET.parse(p).getroot()
+              except Exception: continue
+              for tc in r.iter('testcase'):
+                  if f.strip('*').lower() not in (tc.get('classname') or '').lower(): continue
+                  hits+=1
+                  bad=list(tc.iter('failure'))+list(tc.iter('error'))
+                  msg=(bad[0].get('message') or '')[:160] if bad else 'PASS'
+                  print('  %s#%s -> %s' % (tc.get('classname'), tc.get('name'), msg))
+          if hits==0: print('  ::error::الفلتر %s شغّل صفر تست' % f)
+          PY
+          done
+      # ٥) APK للمحاكي
+      - name: ٥ · بناء APK ciTest
+        run: |
+          set -o pipefail
+          mkdir -p out
+          gradle :app:assembleCiTest :app:assembleCiTestAndroidTest -Pzad.ciCertSha=$CI_CERT_SHA \
+            -Pzad.testBuildType=ciTest --no-daemon --stacktrace > build.log 2>&1 || { tail -40 build.log; exit 1; }
+          ls -l out || true
+      - name: ٥ب · KVM
+        run: |
+          set -euo pipefail
+          if [ ! -e /dev/kvm ]; then echo "::error::NO_KVM"; exit 1; fi
+          sudo chmod 666 /dev/kvm || true
+          ls -l /dev/kvm
+          "$ANDROID_HOME/emulator/emulator" -accel-check || true
+      - name: ٦ · المحاكي — قلوع + فتح + لقطة + logcat
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          disable-animations: true
+          emulator-boot-timeout: 1200
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -accel on
+          script: bash tools/ci/judge_emulator.sh
+      # ٧) أرتفاكت واحد
+      - name: ٧ · أرتفاكت واحد
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: judge-${{ strategy.job-index }}
+          path: |
+            compile.log
+            full-test.log
+            gates.log
+            filter-*.log
+            judge-out/
+            app/build/test-results/testDebugUnitTest/
+            out/
+          if-no-files-found: warn
+          retention-days: 7
+
+  # الـsweep على ٤ شاردات — مش رن منفصل لكل شارد بره judge.
+  sweep:
+    name: sweep · ${{ matrix.ref }} · shard ${{ matrix.shard }}/4
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: ['72cde89d', 'ci/patches-30']
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          set -euo pipefail
+          git fetch origin '+refs/heads/*:refs/remotes/origin/*' --tags
+          git checkout --force "${{ matrix.ref }}"
+          echo "SWEEP_REF=$(git rev-parse HEAD)"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Android SDK
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+      - name: sweep shard
+        run: |
+          set -o pipefail
+          echo "SWEEP_SHARD=${{ matrix.shard }}/4"
+          gradle :app:testDebugUnitTest --tests '*ButtonSweepRobolectricTest*' \
+            -Dsweep.shard=${{ matrix.shard }} -Dsweep.shards=4 --no-daemon > sweep.log 2>&1 || true
+          grep -E 'SWEEP_SHARD|screen_failed=|ZAD_BUTTONS_JVM|ZAD_ZERO_CLICK|GESTURE_ONLY' sweep.log | head -40 || true
+          find . -name 'buttons_jvm*.csv' -o -name 'buttons_zero*.tsv' | head -10
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sweep-${{ strategy.job-index }}
+          path: |
+            sweep.log
+            **/buttons_jvm*.csv
+            **/buttons_zero*.tsv
+          if-no-files-found: warn
+          retention-days: 7
+
+  # دمج شاردات الـsweep في الأسماء القديمة قبل أي خطوة بتقراها.
+  sweep-merge:
+    name: دمج شاردات sweep
+    needs: sweep
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: sweep-*
+          path: sweep-parts
+          merge-multiple: true
+      - name: دمج + تقرير
+        run: |
+          set -euo pipefail
+          python3 tools/ci/merge_sweep_shards.py sweep-parts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sweep-merged
+          path: |
+            screens/buttons_jvm.csv
+            screens/buttons_zero.tsv
+            sweep-merge-report.txt
+          if-no-files-found: warn
+          retention-days: 7
