@@ -48,15 +48,18 @@ jobs:
           unzip -q /tmp/kotlin.zip -d /opt
           echo "/opt/kotlinc/bin" >> $GITHUB_PATH
       - name: جدول المفاتيح (مفتاح · كتاب · جزء · ملف)
+        timeout-minutes: 15
         run: python3 tools/zsi_openable.py --tree . --out app/src/main/assets/zsi_keys.tsv
       # TODO(source-verify): العلم --verify-source كان مستدعى في الخطوة دي والسكربت مش بيعرفه،
       # فكان بيقتل الرن قبل ما يبدأ (argparse: unrecognized arguments). اتشال ٢٠٢٦-١٢-١٤ لأنه
       # استدعاء لدالة مش موجودة، مش لأنه مش محتاجينه — التحقق الحقيقي من المصدر لسه متكتب.
       - name: Re-pin zsi_keys.tsv after it is generated (the pin must follow the generated file)
+        timeout-minutes: 10
         run: |
           set -euo pipefail
           python3 tools/zsi_keys_pins.py --repin
       - name: أسماء الكتب (TSV ← صيغة الباني) لو الملف موجود
+        timeout-minutes: 5
         run: |
           if [ -f app/src/main/assets/v7_names.tsv ]; then
             python3 tools/v7_names_to_json.py \
@@ -67,6 +70,7 @@ jobs:
             echo "v7_names.tsv مش موجود — الفهرس هيتحسب بأسماء = مفاتيح"
           fi
       - name: بناء الفهرس
+        timeout-minutes: 10
         run: |
           NAMES=""
           if [ -f build/search_index/names.json ]; then NAMES="--names build/search_index/names.json"; fi
@@ -80,6 +84,7 @@ jobs:
           [ "$SI_RC" = 0 ] || { echo "::error::بناء الفهرس رجع $SI_RC — الفهرس اللي في الـAPK مش مقيس"; exit 1; }
           cp build/search_index/oi_search.idx.gz app/src/main/assets/oi_search.idx.gz
       - name: تحقق الحتمية (بناء تاني ومقارنة بايت-ببايت)
+        timeout-minutes: 10
         # 2026-12-12 (تشخيص): الخطوة دي كانت بتقارن بناءين **بمدخلين مختلفين** — البناء الأول بياخد
         # `--names build/search_index/names.json` والتاني لأ، فالفرق كان في أسماء الكتب المحفوظة في كل
         # سطر، مش في مولّد الفهرس. الدليل من رن 48930009109: `docs=282233` و`chars=210386883` و
