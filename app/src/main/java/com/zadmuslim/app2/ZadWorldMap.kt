@@ -440,7 +440,7 @@ fun ZadWorldMap(
     val clusterPx = with(density) { dpx(KMAP_CLUSTER_DP).toPx() }
     val regionMinPx = with(density) { dpx(KMAP_REGION_MIN_R_DP).toPx() }
     val areaMarkPx = with(density) { dpx(KMAP_AREA_MARK_R_DP).toPx() }
-    val cityPx = with(density) { dpx(0.7f).toPx() }
+    val cityPx = with(density) { dpx(KMAP_CITY_DOT_DP).toPx() }
     val measurer = rememberTextMeasurer()
 
     val level = remember(scale, enableDetailLevel) { ZWorld.pick(scale, enableDetailLevel) }

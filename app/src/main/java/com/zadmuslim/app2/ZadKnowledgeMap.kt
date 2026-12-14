@@ -513,6 +513,10 @@ const val KMAP_REGION_MIN_R_DP = 22f
 /** نصف قطر علامة «منطقة بلا دقة» الأساسي على الشاشة — حلقة متقطّعة، مش دايرة بحجم مخترع. */
 const val KMAP_AREA_MARK_R_DP = 13f
 
+/** نصف قطر نقطة المدينة في خريطة العالم — كان `0.7f` مكتوب بالإيد جوّه `ZadWorldMap`، فعدّاد
+ *  «مقاسات مكتوبة بالإيد» (DesignRulesTest.handWrittenDpSpDoNotGrow) كان أحمر بسببه. نفس الرقم بالحرف. */
+const val KMAP_CITY_DOT_DP = 0.7f
+
 /** مضاعفات حجم المنطقة من `region_scale` — **نسبة من نوع الكيان في المصدر، مش مساحة مخترعة**. */
 const val AREA_SCALE_LARGE = 1.6f
 const val AREA_SCALE_MEDIUM = 1.0f
