@@ -134,6 +134,16 @@ jobs:
           crc=0
           python3 tools/ci/per_module_counts.py --tree . --out judge-out/per-module-counts.tsv || crc=$?
           echo "COUNTS_RC=$crc" | tee -a "$GITHUB_ENV"
+          # 2026-12-14 (أمر main): `TEST_RC` كان بيتكتب في `GITHUB_ENV` ومحدش بيقراه —
+          # يعني rc بتاع التشغيل الرئيسي ماكانش بيحكم على حاجة. و`COUNTS_RC` بيتفحص في خطوة
+          # تانية، فهو بيمسك «موديول بلا XML» بس مش «تست فشل». الاتنين هنا.
+          python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest \
+            --expected-from app/src/test --compile ok \
+            || { echo '::error::عدّاد الـapp ما اتقاسش — الرقم مش مقيس'; exit 1; }
+          if [ "${rc:-1}" -ne 0 ]; then
+            echo "::error::gradle رجع rc=$rc في التشغيل الرئيسي — التستات فشلت أو ما اشتغلتش"
+            exit 1
+          fi
       # ٣) البوابات
       - name: ٢ب · كاناري دوال صدق المصدر (G610-G619 · G680)
         run: python3 tools/gate/gate_source_truth.py --canary
@@ -305,12 +315,20 @@ jobs:
       - name: sweep shard
         run: |
           set -o pipefail
+          rc=0
           echo "SWEEP_SHARD=${{ matrix.shard }}/6"
           # 2026-12-14: `-Pzad.embedCorpus=YES` لازم — بدونه الهارنس ما بيلاقيش المحتوى وما بيكتبش CSV.
           gradle :app:testDebugUnitTest --tests '*ButtonSweepRobolectricTest*' \
             -Dsweep.shard=${{ matrix.shard }} -Dsweep.shards=6 -Dsweep.budgetMin=35 \
-            -Pzad.embedCorpus=YES -PtestHeap=1200m --no-daemon > sweep.log 2>&1 || true
+            -Pzad.embedCorpus=YES -PtestHeap=1200m --no-daemon > sweep.log 2>&1 || rc=$?
           grep -E 'SWEEP_SHARD|screen_failed=|ZAD_BUTTONS_JVM|ZAD_ZERO_CLICK|GESTURE_ONLY' sweep.log | head -40 || true
+          # 2026-12-14 (أمر main): `|| true` هنا كان بيبلع rc الشارد. شارد واحد بيسقط والدمج
+          # بينجح على ٥ من ٦ ⇒ الرقم بيصغر بصمت. الشارد اللي ما اشتغلش خالص = فشل.
+          python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest \
+            --expected-from app/src/test --filter 'ButtonSweepRobolectricTest' --compile ok \
+            || { echo '::error::عدّاد شارد الـsweep ما اتقاسش'; exit 1; }
+          echo "SWEEP_SHARD_RC=$rc"
+          exit "${rc:-1}"
           find . -name 'buttons_jvm*.csv' -o -name 'buttons_zero*.tsv' | head -10
       - uses: actions/upload-artifact@v4
         if: always()
