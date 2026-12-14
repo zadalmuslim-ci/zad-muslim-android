@@ -49,6 +49,9 @@ object DisplayText {
      */
     private val INVISIBLE = Regex("[\u200B-\u200F\u00AD\u2060-\u2064\u202A-\u202E\u2066-\u2069\uFEFF]")
 
+    /** 2026-12-14: مسافات/تاب متتالية على نفس السطر. شيل مرساة بيسيب اللي حواليها، والناتج بيوصل القارئ. */
+    private val HORIZONTAL_RUNS = Regex("[ \t]{2,}")
+
     private fun hasInvisible(s: String): Boolean {
         for (c in s) {
             val t = c.code
@@ -70,6 +73,11 @@ object DisplayText {
             val after = t.getOrNull(m.range.last + 1)
             if (before?.isLetterOrDigit() == true && after?.isLetterOrDigit() == true) " " else ""
         }
+        // 2026-12-14 (عيب مقيس: SiraAnchorStripTest.doubleSpacesLeftBehindAreCollapsed — «أ  ms07  ب»
+        // طلعت «أ    ب»): المرساة بتتشال والأربع مسافات حواليها بتفضل، فالمستخدم بيقرأ فراغًا بعرض ٣
+        // مسافات في نص تاريخ. المسافات المتتالية مش محتوى: بتضم لواحدة، **على نفس السطر بس** —
+        // الأسطر الجديدة جزء من التنسيق وبتفضل زي ما هي.
+        t = HORIZONTAL_RUNS.replace(t, " ")
         // Unknown wiki tags keep their text; the caller may resolve known tags first.
         return BRACES.replace(t) { it.groupValues[1] }
     }
