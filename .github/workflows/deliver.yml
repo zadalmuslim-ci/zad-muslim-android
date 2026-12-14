@@ -121,6 +121,15 @@ jobs:
           test "$CSHA" = "9c7719d25ddf412fe74e85621d58eb13bf5e2e72cc3cce009975476f2d340f52" || {
             echo "::error::بصمة الحزمة $CSHA != البصمة اللي CorpusImport.kt بيثبتها"; exit 1; }
 
+      # 2026-12-14 (أمر main): الباك اللي بيتنزّل لازم يطابق محتوى الشجرة مدخلًا بمدخل.
+      # يوم ما اتكتبت الخطوة دي: الباك ٦٣٧ مدخلًا والشجرة ١٧٣٨ — يعني التطبيق والتستات
+      # كانوا بيقروا كوربس أقدم من مصدره بـ١١٠١ مدخل، وكل «expected:N but was:0» كان عَرَض له.
+      - name: Gate — the shipped pack matches the tree's content, entry by entry
+        run: |
+          set -euo pipefail
+          python3 tools/zpk_manifest.py OUT/zad_corpus.pack OUT/zad_corpus.manifest
+          python3 tools/gate_pack_matches_tree.py --manifest OUT/zad_corpus.manifest
+
       - name: Build the signed ship APK
         run: gradle :app:assembleShip -Pzad.allowOversize=YES -x lintVitalAnalyzeRelease -x verifySigning -x verifyApkSigned --no-daemon --stacktrace
 
