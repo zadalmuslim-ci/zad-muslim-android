@@ -27,6 +27,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 // 2026-12-13: `onAllNodes` **دالة عضو** في `SemanticsNodeInteractionsProvider` مش extension في الحزمة،
 // فالـimport ليها بيفشل بـ«Unresolved reference: onAllNodes» — والنداء `rule.onAllNodes(...)` شغال بدونها.
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.performSemanticsAction
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -112,7 +113,7 @@ class ButtonSweepRobolectricTest {
 
     private fun allNodes(): List<SemanticsNode> {
         val out = ArrayList<SemanticsNode>()
-        walk(rule.onRoot().fetchSemanticsNode(), out)
+        walk(firstRoot("allNodes").fetchSemanticsNode(), out)
         return out
     }
 
@@ -151,6 +152,24 @@ class ButtonSweepRobolectricTest {
         // الاسم = نص العقدة أو نص أي ابن (بأي عمق) أو تاج.
         ownName(n).isBlank() && (n.config.getOrNull(SemanticsProperties.TestTag) ?: "").isBlank()
 
+    /**
+     * 2026-12-14 (عيب مقاس · رن 49194609820): كل الـ٧٠ شاشة وقعت بـ
+     * `Failed: assertExists. Reason: Expected exactly '1' node but found '2' nodes`.
+     * السبب: `rule.onRoot()` = `onNode(isRoot())`، وبيطلب **جذر واحد بالظبط**. الشاشة اللي فيها
+     * حوار/نافذة (أو أي تركيب تاني) بتعمل جذر تاني، فالماتشر بيرمي قبل أي قياس — عشان كده
+     * clicks=0 وscreen_failed=70 وPX_MISSING=330/330: الهارنس ما وصلش لأي صورة ولا ضغطة.
+     * الحل: نختار الجذر الأول **صراحةً** بدل ما نفترض إن فيه واحد، ونطبع عددهم وحدودهم.
+     */
+    private fun firstRoot(tag: String): androidx.compose.ui.test.SemanticsNodeInteraction {
+        val roots = rule.onAllNodes(isRoot()).fetchSemanticsNodes()
+        if (roots.size != 1) {
+            println("ROOTS=" + roots.size + " at=" + tag + " · " + roots.joinToString(" | ") {
+                "bounds=" + it.boundsInRoot + " children=" + it.children.size
+            })
+        }
+        return rule.onAllNodes(isRoot())[0]
+    }
+
     /** نص العقدة أو نص أبنائها — اللي قارئ الشاشة بيقراه فعلًا. */
     private fun ownName(n: SemanticsNode): String {
         val own = (n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text } ?: "") +
@@ -186,7 +205,7 @@ class ButtonSweepRobolectricTest {
 
     private fun shot(name: String): Bitmap? {
         return try {
-            val img = rule.onRoot().captureToImage().asAndroidBitmap()
+            val img = firstRoot("shot").captureToImage().asAndroidBitmap()
             val out = TestPaths.tracked("screens/btn/" + name + ".png")
             out.parentFile?.mkdirs()
             out.outputStream().use { img.compress(Bitmap.CompressFormat.PNG, 90, it) }
@@ -401,7 +420,7 @@ class ButtonSweepRobolectricTest {
                 val beforeTap = fingerprint()
                 var gesture = false
                 try {
-                    rule.onRoot().performTouchInput { click(center) }
+                    firstRoot("click").performTouchInput { click(center) }
                     rule.waitForIdle()
                     gesture = fingerprint() != beforeTap
                 } catch (e: Throwable) {
