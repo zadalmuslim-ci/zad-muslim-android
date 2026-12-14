@@ -59,16 +59,22 @@ class BootCounterTest {
         // الإقلاع اللى بعده كامل
         complete()
         assertEquals(0, BootCounter.read()) // design: behavior
-        assertFalse("إقلاع كامل ⇒ مفيش وضع آمن", SafeMode.on)
+        // 2026-12-14: الوضع الآمن ما بيتشالش بإقلاع كامل. الخروج ليه طريقين، والاتنين مش في `BootCounter`:
+        // زرار «حاول التشغيل الكامل» (`BootCounter.retry` ⇒ `SafeMode.reset`) أو `SafeMode.sync()` لما
+        // السبب ما يتلقطش تانى (`MainActivity.kt:144`). التست ده بيدوّر `BootCounter` وحده، فالحالة بتفضل زي ما هى.
+        assertTrue("الوضع الآمن بيفضل لحد ما المستخدم يدوس الزرار", SafeMode.on)
     }
 
     @Test fun counterStaysBumpedWhenBootDiesBeforeHome() {
         incomplete()
         // مفيش done() — كأن العملية ماتت
         assertEquals("الزيادة بتفضل لو الإقلاع ما وصلش", 1, BootCounter.read()) // design: behavior
+        // 2026-12-14: الإقلاع التانى بيدخّل الوضع الآمن **وبيصفّر العدّاد** (`put(0)` بعد
+        // `SafeMode.enter` في `BootCounter.begin`) — مفيش عدّ وإحنا فى الوضع الآمن أصلًا.
+        // اللي بيتأكد هنا: الزيادة بتفضل على القرص لحد لحظة الدخول، والدخول بيحصل عند ٢.
         incomplete()
-        assertEquals("والتانية بتكمّلها", 2, BootCounter.read()) // design: behavior
-        assertTrue(SafeMode.on)
+        assertTrue("الإقلاع التانى بيدخّل الوضع الآمن", SafeMode.on)
+        assertEquals("العدّاد بيتصفّر عند دخول الوضع الآمن", 0, BootCounter.read()) // design: behavior
     }
 
     @Test fun corruptCounterCountsAsZero() {
