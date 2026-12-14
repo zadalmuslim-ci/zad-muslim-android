@@ -138,6 +138,11 @@ jobs:
     name: "GoldenScreensTest + ZadShotsTest (real renders)"
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    # 2026-12-14 (مقاس · رن 49184701669): الخطوة وقعت في `:app:packageDebugUnitTestForUnitTest`
+    # بـ`java.lang.OutOfMemoryError: Java heap space` جوّه `com.android.zipflinger.Compressor.deflate`،
+    # فـRENDERED=0 وCOVERAGE_ROWS=0 وصفر صورة. الـheap هنا هو اللي بيحكم على الرندر كله.
+    env:
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
     steps:
       - uses: actions/checkout@v4
 
