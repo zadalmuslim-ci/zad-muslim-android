@@ -24,9 +24,13 @@ class MushafFlowTest {
         val rebuilt = lines.flatMap { r -> words.subList(r.first, r.last + 1) }
         assertEquals("الكلمات اتغيّرت أو اتكررت", words, rebuilt)
         for (r in lines) assertTrue("سطر فاضي", r.last >= r.first)
-        for (w in words) {
-            val hits = lines.count { r -> words.subList(r.first, r.last + 1).contains(w) }
-            assertEquals("كلمة اتقسمت على سطرين: " + w, 1, hits)
+        // 2026-12-14: كان بيدوّر بالقيمة (`contains(w)`) والقايمة فيها «ببٰب» **مرتين**، فالكلمتين
+        // الاتنين بيتحسبوا في نفس العدّ ⇒ ٢ بدل ١ على كود سليم. القياس الصح **بالموضع**: كل موضع
+        // في سطر واحد بالظبط. **ده إصلاح تست، مش عطل منتج** — `breakLines` بتقطّع على حدود الكلمات
+        // (بترجّع IntRange على المواضع) وما بتقسّمش كلمة أبدًا.
+        for (i in words.indices) {
+            val hits = lines.count { r -> i in r }
+            assertEquals("كلمة اتقسمت على سطرين: موضع " + i + " («" + words[i] + "»)", 1, hits)
         }
     }
 
