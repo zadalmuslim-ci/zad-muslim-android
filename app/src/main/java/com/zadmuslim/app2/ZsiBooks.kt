@@ -250,11 +250,29 @@ object ZsiBooks {
         return s
     }
 
-    /** نص القسم اللي الفهرس رقمه، أو `null` لو القسم مش متاح. */
-    fun lines(key: String, ordinal: Int): List<String>? {
+    /**
+     * نص القسم اللي الفهرس رقمه، أو `null` لو القسم مش متاح.
+     *
+     * 2026-12-14: [expectTitle] هو عنوان القسم **زي ما الفهرس شايله**. الرقم لوحده مكانش كفاية:
+     * مفتاح موجود في الفهرس وفي الحزمة بعدد أقسام مختلف = رقم بيفتح على نص قسم تاني، ومفيش حاجة
+     * كانت بتمنعها. العنوان اللي بيتبني من الحزمة لازم يبدأ بالعنوان اللي الفهرس شايله (الباني بيقطع
+     * العنوان عند سقف، فالبادئة هي المقارنة الصح). مش مطابق ⇒ سطر `zsi.drift` بالاسم والرقم، و`null` —
+     * القارئ بيقول «مش متاح»، مش بيعرض نص من مكان تاني.
+     */
+    fun lines(key: String, ordinal: Int, expectTitle: String = ""): List<String>? {
         val e = entry(key) ?: return null
         val pairs = ArrayList<Pair<String, String>>(e.parts.size)
         for (s in e.parts) pairs.add(Pair(s.title, s.text))
+        if (expectTitle.isNotEmpty()) {
+            val raw = try { ZsiDocs.titleOf(key, ordinal, pairs) } catch (t: Throwable) { null }
+            if (raw == null || !raw.startsWith(expectTitle)) {
+                // الرقم صح والحزمة اتغيرت ⇒ قسم تاني. عطل مسمّى ومتعدّ، مش `null` صامت.
+                ErrLog.log("zsi.drift", key + "#" + ordinal + ": عنوان الفهرس «" + expectTitle.take(40) +
+                    "» مش بداية عنوان الحزمة «" + (raw ?: "").take(40) + "» — مش هيتعرض")
+                ReadFail.fail("zsi.drift", key + " #" + ordinal, "عنوان الفهرس مش بداية عنوان الحزمة")
+                return null
+            }
+        }
         return try { ZsiDocs.pick(key, ordinal, pairs)?.map { DisplayText.of(it) } } catch (t: Throwable) {
             // نص القسم مش مقروء ⇒ القارئ بيقول «مش متاح»، والسبب لازم يتعرف باسمه.
             ReadFail.fail("zsi.lines", key + " #" + ordinal, t.javaClass.simpleName)

@@ -387,7 +387,7 @@ object CorpusSearchIndex {
         for (r in rows) {
             var bi = keys.indexOf(r.bookKey)
             if (bi < 0) { keys.add(r.bookKey); names.add(ZsiBooks.name(r.bookKey)); bi = keys.size - 1 }
-            val text = ZsiBooks.lines(r.bookKey, r.ordinal)?.firstOrNull()
+            val text = ZsiBooks.lines(r.bookKey, r.ordinal, r.title)?.firstOrNull()
             // 2026-12-13 (عيب مقيس على المسلَّم): ٧٢٨ وسم `{{صل}}` في `qis.js` (٥٣٨) و`arbaeen_sharh.js` (١٨٦)
             // كانوا بيوصلوا للمستخدم **خام** في نتائج البحث. القارئ سليم لأنه بيمرّ على `Markers`،
             // ومسار البحث ما كانش. التحويل هنا **قبل** `Snippet` عشان التمييز (ranges) يتحسب على

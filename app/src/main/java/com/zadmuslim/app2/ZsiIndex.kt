@@ -37,7 +37,11 @@ object ZsiIndex {
     /** اسم الملف المفكوك في `filesDir`. */
     const val NAME = "oi_search.idx"
 
-    /** 2026-12-13 (محقق مستقل): بصمة البايتات المفكوكة نفسها، مكتوبة وقت الفك ومقارنة عند كل فتح. */
+    /**
+     * 2026-12-13 (محقق مستقل): بصمة البايتات المفكوكة، مكتوبة وقت الفك.
+     * 2026-12-14 (أمر main): بقت **تشخيص**، مش أساس قبول. القبول بقى على بصمة الأصل المشحون
+     * (`Integrity.pin`) — بصمة التطبيق كتبها بنفسه عمرها ما تبقى إثبات إن الأصل سليم.
+     */
     const val SHA_NAME = "oi_search.idx.sha"
 
     /** بصمة الأصل المشحون: يكتبها البناء في `assets/oi_search.stamp` (md5 ملف الـ`.gz`). مفيش رقم بالإيد. */
@@ -86,6 +90,11 @@ object ZsiIndex {
         null
     }
 
+    /** بصمة أي أصل مشحون بالـsha نفسه — تلاقي البصمة حتى لو الاسم المشحون اتغير. null = مفيش بصمة. */
+    private fun pinByContent(sha: String): String? =
+        (Integrity.FILES.values.asSequence() + Integrity.VOL_FILES.values.asSequence() +
+            Integrity.HADITH_FILES.values.asSequence()).firstOrNull { it.first == sha }?.first
+
     fun open(): Open? {
         val t0 = System.nanoTime()
         lastFault = null
@@ -108,7 +117,10 @@ object ZsiIndex {
             ""
         }
         val localStamp = try { if (stamp.isFile) stamp.readText().trim() else "" } catch (e: Throwable) { "" }
-        val storedSha = try { if (shaFile.isFile) shaFile.readText().trim().lowercase() else "" } catch (e: Throwable) { "" }
+        // 2026-12-14 (سلسلة المصدر): اللي المفكوك بيتقبل عليه هو بصمة **الأصل المشحون** من `Integrity`،
+        // مش `oi_search.idx.sha` اللي التطبيق كتبه بنفسه. الاسم المشحون مش مضمون (CANDIDATES)، فالبصمة
+        // بتتاخد بالاسم الأول؛ ولو الاسم مش في الخرايط بتتاخد بالمحتوى بعد تحميل البايتات.
+        val expected: String? = CANDIDATES.asSequence().mapNotNull { c -> Integrity.pin(c)?.first }.firstOrNull()
         if (assetStamp.isNotEmpty() && assetStamp != localStamp) {
             out.delete()
             stamp.delete()
@@ -120,7 +132,7 @@ object ZsiIndex {
         // 2026-12-13 (محقق مستقل): كان الفهرس المفكوك بيتقبل لو «بيفتح» بنيويًا، والختم الوحيد
         // المقارَن هو md5 الأصل المشحون — يعني اللي بيقدر يكتب في filesDir يكتب الختم معاه.
         // دلوقتي البايتات نفسها ليها بصمة: مش مطابقة أو مش موجودة ⇒ حذف وإعادة فك من الأصل المشحون.
-        var ix: SearchIndex? = if (out.isFile && shaOf(out) == storedSha) {
+        var ix: SearchIndex? = if (out.isFile && expected != null && shaOf(out) == expected) {
             try { SearchIndex.open(out) } catch (e: Throwable) {
                 ErrLog.log("zsi", "النسخة المفكوكة القديمة مش مقروءة، هتفك من الأصل: " + e.javaClass.simpleName)
                 out.delete()
@@ -142,6 +154,19 @@ object ZsiIndex {
             if (gz == null) {
                 ErrLog.log("zsi", "مفيش أصل فهرس تحت أي اسم من: " + CANDIDATES.joinToString(" · "))
                 lastFault = ReadFail.fail("zsi.open", CANDIDATES.joinToString("|"), "مفيش أصل مشحون")
+                return null
+            }
+            // 2026-12-14 (أمر main): البايتات تتقارن بالبصمة **قبل** الفك. مفيش بصمة ⇒ رفض بالاسم،
+            // مش «الشكل سليم يبقى ماشي». الرفض بيتكتب بالاسم والمتوقع والموجود.
+            val got = sha256Hex(gz)
+            val want = expected ?: pinByContent(got)
+            if (want == null) {
+                ErrLog.log("zsi", "«" + picked + "»: مفيش بصمة في Integrity لأي اسم من " + CANDIDATES.joinToString(" · ") +
+                    " ولا بصمة مطابقة للمحتوى (" + got.take(12) + "…) — مش هيتفك")
+                return null
+            }
+            if (want != got) {
+                ErrLog.log("zsi", "«" + picked + "»: البصمة مش مطابقة — متوقع " + want + "، موجود " + got)
                 return null
             }
             // 2026-12-13 (عيب مقيس): الامتداد بيكدب. الشحنة `oi_search.idx.gz` والـFIRST4 = 5a534931
@@ -194,10 +219,15 @@ object ZsiIndex {
                     ErrLog.log("zsi", "كتابة بصمة الفهرس فشلت: " + e.javaClass.simpleName)
                 }
             }
+            // المفكوك لازم يطابق الأصل المشحون اللي اتفحص فوق، مش بس يفتح بنيويًا.
             try {
                 val h = shaOf(out)
-                if (h == null) { ErrLog.log("zsi", "مفيش بصمة للمفكوك — مش هيتقبل في الفتح الجاي") }
-                else shaFile.writeText(h)
+                if (h == null || h != got) {
+                    ErrLog.log("zsi", "المفكوك مش مطابق للأصل المشحون — متوقع " + got + "، موجود " + (h ?: "مفيش"))
+                    out.delete()
+                    return null
+                }
+                shaFile.writeText(h)
             } catch (e: Throwable) {
                 ErrLog.log("zsi", "كتابة بصمة المفكوك فشلت: " + e.javaClass.simpleName)
             }

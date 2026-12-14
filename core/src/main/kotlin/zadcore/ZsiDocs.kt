@@ -88,6 +88,17 @@ object ZsiDocs {
         }
     }
 
+    /**
+     * 2026-12-14: العنوان الخام عند رقم معيّن — نفس اختيار [pick] بالحرف، بلا تحويل عرض.
+     * الفهرس بيخزّن عنوان كل قسم (مقطوع عند سقف الباني)، فمقارنة العنوان اللي بيتبني من الحزمة
+     * بالعنوان اللي الفهرس شايله هي اللي بتمسك انحراف الرقم: رقم صحيح على حزمة اتغيرت = قسم تاني.
+     */
+    fun titleOf(key: String, ordinal: Int, pairs: List<Pair<String, String>>): String? {
+        if (ordinal < 0) return null
+        if (!isTarajim(key)) return pairs.getOrNull(ordinal)?.let { title(key, it.first, it.second) }
+        return rows(key, pairs.asSequence()).elementAtOrNull(ordinal)?.title
+    }
+
     fun pick(key: String, ordinal: Int, pairs: List<Pair<String, String>>): List<String>? {
         if (ordinal < 0) return null
         if (!isTarajim(key)) return pairs.getOrNull(ordinal)?.let { listOf(body(key, it.first, it.second)) }

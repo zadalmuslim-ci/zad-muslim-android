@@ -8295,6 +8295,12 @@ import gate_regex_alt_order as _gra
 GATES.append(("G442", _gra.NAME, _gra.gate))
 import gate_test_tag_exists as _gte
 GATES.append(("G443", _gte.NAME, _gte.gate))
+# 2026-12-14: البصمة بتتكتب باسم **مدخل الـAPK** (`sync_pins.py:379` بـ`apk_names.apk_name`)،
+# واسم الملف على القرص ممكن يختلف (`X.gz.gz` ⇒ `X.gz`). أي بوابة بتقارن الاتنين بلا القاعدة دي
+# بتطلّع «أصل بلا بصمة» وهو مثبّت — حصل معايا النهاردة وكنت هبعت الرقم لمحمد غلط.
+import gate_asset_pin_name as _gap
+GATES.append(("G444", _gap.NAME, _gap.gate))
+CANARY["G444"] = _gap.CANARY
 
 # 2026-12-13: ربط G580 هنا كان **تكرار** — البوابة مسجّلة أصلًا من `gate/g580_g582.py`
 # باسم «gz asset name matches reader»، وG164 مسكت التكرار. الربط الزيادة اتشال.
