@@ -591,19 +591,21 @@ object MushafPack {
      * إعادة الاستخراج بتكتب `FILE_NAME + ".incoming"` (٤٤٬٤٩٥٬٩٦٣ بايت)، وقبل كده `remove()` كانت بتسيبه
      * يتيم على القرص بعد «امسح الحزمة». النتيجة `true` = مفيش حاجة فضلت، والواجهة بتعرضها للمستخدم.
      */
-    fun remove(ctx: Context): String? {
+    /**
+     * 2026-12-14: `Boolean` كان بيقول «المسح ما نجحش» بلا اسم الملف اللي فضل، والمستخدم مايعرفش يعمل إيه.
+     * بترجّع **أسماء** الملفات اللي فضلت: قايمة فاضية = نضيف.
+     * النص اللي المستخدم بيشوفه بيتصاغ في الشاشة، مش هنا — طبقة البيانات ما بتكتبش كلام مستخدم.
+     */
+    fun remove(ctx: Context): List<String> {
         val dir = ctx.filesDir
-        // 2026-12-14: `Boolean` كان بيقول «المسح ما نجحش» بلا اسم الملف اللي فضل، والمستخدم مايعرفش
-        // يعمل إيه. دلوقتي بترجّع أسماء اللي فضل: null = نضيف، غير كده الاسم بالنص.
         val stuck = ArrayList<String>()
         for (n in listOf(FILE_NAME + ".prev", FILE_NAME + ".incoming", FILE_NAME)) {
             val f = File(dir, n)
             if (f.exists() && !f.delete()) stuck.add(n)
         }
         synchronized(this) { scanDone = false; scanStamp = null; scanBad = null }
-        if (stuck.isEmpty()) return null
-        note(ctx, "الحزمة", "مسح", "مسح الحزمة من الجهاز", "فشل: فضل " + stuck.joinToString(" · "))
-        return "ملفات فضلت على الجهاز: " + stuck.joinToString(" · ")
+        if (stuck.isNotEmpty()) note(ctx, "الحزمة", "مسح", "مسح الحزمة من الجهاز", "فشل: فضل " + stuck.joinToString(" · "))
+        return stuck
     }
 }
 
