@@ -334,7 +334,9 @@ fun AdhanSettings(ctx: Context, onPreview: (String) -> Unit = {}) {
         notifOk = PrayerAlarms.canNotify(ctx)
     }
     // 2026-12-12: الخطوة بتتحسب من النظام (رفض قبل كده؟) — والزرار بيقول اللي هيحصل فعلًا.
-    val notifStep = NotificationGate.stepNow(ctx)
+    // 2026-12-14: الخطوة بقت state زي `notifOk`. قبل كده كانت بتتحسب مرة عند التركيب، فبعد ما المستخدم
+    // يرجع من إعدادات النظام الزرار كان لسه شايل قرار قديم (رفض دائم اتغيّر، أو إذن اتاخد).
+    var notifStep by remember { mutableStateOf(NotificationGate.stepNow(ctx)) }
     val askNotification: () -> Unit = {
         when (notifStep) {
             NotificationGate.Step.REQUEST -> {
@@ -355,7 +357,10 @@ fun AdhanSettings(ctx: Context, onPreview: (String) -> Unit = {}) {
     val owner = ctx as? androidx.lifecycle.LifecycleOwner
     DisposableEffect(owner) {
         val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
-            if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) notifOk = PrayerAlarms.canNotify(ctx)
+            if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                notifOk = PrayerAlarms.canNotify(ctx)
+                notifStep = NotificationGate.stepNow(ctx)
+            }
         }
         owner?.lifecycle?.addObserver(obs)
         onDispose { owner?.lifecycle?.removeObserver(obs) }
@@ -369,7 +374,10 @@ fun AdhanSettings(ctx: Context, onPreview: (String) -> Unit = {}) {
              else "المنبّه الدقيق مقفول — إشعارات الأذان هتوصل متأخرة. افتح إعدادات النظام واسمح به.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("adhan_perm_warning"))
         ZadTextButton({
-            if (!notifOk) askNotification()
+            // 2026-12-14: القرار من **خطوة البوابة**، مش من `notifOk`. قبل كده لو `canNotify` رجعت true
+            // والخطوة SETTINGS (رفض دائم مسجّل في `notify_asked`)، الزرار كان بيروح لشاشة المنبّه الدقيق —
+            // صلاحية تانية خالص — والمستخدم بيفضل محبوس من غير طريق لإشعارات الأذان.
+            if (notifStep != NotificationGate.Step.NONE) askNotification()
             else runCatching {
                 val i = if (Build.VERSION.SDK_INT >= 31) Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + ctx.packageName))
                         else Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + ctx.packageName))
