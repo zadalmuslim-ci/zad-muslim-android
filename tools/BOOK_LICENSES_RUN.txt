@@ -1,0 +1,20 @@
+# BOOK_LICENSES.tsv — سجل الرَّن اللي أنتج الجدول (كل رقم له رَن واحد وشجرة واحدة)
+base_commit	25258d25
+date	2026-12-14 03:48 EET
+command_fill	python3 tools/fill_source_urls.py . --meta /tmp/openiti_meta.tsv --commit cfc4157a3cf2054c0888f133970a4eaa3e22e58c --write
+command_gate	python3 tools/gate_license.py .
+fill_out	ADDED_ROWS 155 · FILLED_URL 292 · UNKNOWN 2 · TOTAL_ROWS 298 · SHIPPED 293
+rows_before	142
+rows_after	298
+rows_with_source_url	296 (285 raw.githubusercontent.com · 7 ar.wikisource.org · 1 huggingface.co · 1 github.com · 1 app.turath.io)
+licence_host_urls	0 — مفيش صف مصدره رابط رخصة (كان صف واحد: shamjk)
+url_verify	curl -sS -L -o /dev/null -w %{http_code} -r 0-0 <url>  ⇒ مقبول 200/206/302 فقط قبل الكتابة
+source_of_url	(1) مفتاح OpenITI من ميتاداتا RELEASE عند commit cfc4157a (2) revid ويكي مصدر مكتوب في نص الكتالوج (3) رابط مصدر مكتوب نصًّا (4) ترويسة الملف نفسه (ry12014 ← تراث 2348)
+license_source	https://zenodo.org/records/17767721 (CC BY-NC-SA 4.0، تحقق 13 ديسمبر 2026)
+source_unknown	oir_hilal · oir_tabacina — مؤسسة هنداوي، مفيش مصدر مرخّص ولا رابط؛ السبب مكتوب في عمود source_id_how
+gate_line	FAIL — G_License: كتب=321 · متخطّى(مخفي)=39 · موثّق=89 · ناقص=193 · بلا صف=0 · بلا رخصة=0 · رابط رخصة ناقص=0 · معرّف مصدر ناقص=0 · رابط مصدر ناقص=0 · تعارض=0 · ترتيب معكوس=0 · شروط ناشر=0 · نطاق غير محدد=193 · نطاق مشتق=69 · رابط مشتق=199 · مصدر مجهول موثّق=0
+gate_red_reason	«نطاق غير محدد»=193 صف CC بلا licence_scope — خارج نطاق التصليح المطلوب (بلا صف · بلا رخصة · معرّف مصدر · رابط مصدر = صفر)
+gate_change	gate_license.py: صف origin_class=unknown بسبب مكتوب = «مصدر مجهول موثّق» ومش بيتحسب «رابط مصدر ناقص»؛ مجهول بلا سبب يفضل نقص
+scope_derivation	licence_scope من نص الصف نفسه: (أ) «النص الرقمي/النسخة الرقمية» + «ملك عام» ⇒ «مشتق: الإصدار الرقمي من OpenITI — النص نفسه ملك عام» (ب) «ويكي مصدر» بلا OpenITI ⇒ «مشتق: النص الرقمي من ويكي مصدر» (ج) ذكر OpenITI بلا ملك عام ⇒ «مشتق: النص الرقمي من إصدار OpenITI 2025.1.9» (د) نص مايحسمش ⇒ يفضل فاضي ويتعدّ في SCOPE_UNSET
+scope_run	SCOPE_SET 205 · SCOPE_UNSET 0 · SCOPE_FIXED 1 (data/dp/burda_busiri: نطاقه كان «ويكي مصدر» ومصدره OpenITI)
+gate_line_after_scope	PASS — G_License: كتب=321 · متخطّى(مخفي)=39 · موثّق=282 · ناقص=0 · بلا صف=0 · بلا رخصة=0 · رابط رخصة ناقص=0 · معرّف مصدر ناقص=0 · رابط مصدر ناقص=0 · تعارض=0 · ترتيب معكوس=0 · شروط ناشر=0 · نطاق غير محدد=0 · نطاق مشتق=263 · رابط مشتق=199 · مصدر مجهول موثّق=0
