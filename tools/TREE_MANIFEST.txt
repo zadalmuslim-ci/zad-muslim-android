@@ -1491,7 +1491,7 @@ c716743b177c836901672d527b79d6154cb1e85e1092d790223a44c82f57de45  ./app/src/main
 13599132dbd8d9e0ea411db3aee55df3999524920a31b78ec55dfdeef7d1125d  ./app/src/main/java/com/zadmuslim/app2/DisplayModes.kt
 99348dcbf907c79b4523a308972a1be01710ff67fdcaeb36029856f493f55e82  ./app/src/main/java/com/zadmuslim/app2/DriftGuard.kt
 3da20e647bce7eddc466ac2a248bd65ca1293802bdd201ca0df0f42bf1a9a7da  ./app/src/main/java/com/zadmuslim/app2/ElderVoice.kt
-fb30d0d24407d9f205ef897fdc4d3ae94f7dbdaf4af1e533bd9f61d99fdc1cdd  ./app/src/main/java/com/zadmuslim/app2/EmergencyCorner.kt
+6a0d6a07b92998ae3e0d5ac4334a532685288ac1053084d222da27cf5bb9aae5  ./app/src/main/java/com/zadmuslim/app2/EmergencyCorner.kt
 79d46afd285144aa5efc2a6df0da72ec7a94d322bdc5adc2a96965b37bd89ae9  ./app/src/main/java/com/zadmuslim/app2/EmergencyV3.kt
 7feb827f21733e15d2a91a898b93f92df69d1717c9e499ce5b968037a7c94da0  ./app/src/main/java/com/zadmuslim/app2/ExportedPolicy.kt
 f9b458315656c97426aafe68a21b09e2e0a61a1edef22cec9d593d512e5c0e91  ./app/src/main/java/com/zadmuslim/app2/Fatawa.kt
@@ -2888,8 +2888,10 @@ cfeda2c118eb379bd3d7013de40b229bebd74f0af0baae870525518bc2d6e665  ./tools/DIFFRU
 328be29471fc8881d6e94c87e94bcbe77476380cfdef5ba152765c62d20129f7  ./tools/DISPLAY_SURFACES.tsv
 aff895de8cb13f7a2777cb160aaff64c420c83788313b480506ab7c2fea82417  ./tools/DOCLING_BAGH_MEASURED.tsv
 d340b9e1e26344918ae0972a221e35a88e13fe4a905c05a5a19d1c3c8b475e3a  ./tools/DRAWABLE_RESERVED.txt
-1bcc6d9d8dcfa11fac5ce392c9a3915f75dc54cec8c9564935f7a271047dab63  ./tools/ERRORS.md
+35e1c7a6f34762d017d8c8e7bf8cdac7147f562b69268da609b543f0db16d18c  ./tools/ERRORS.md
 97ae7c1c0f5de0cccb693903c43bf84a5b16dcdd3e9a050cca9b069689741d45  ./tools/EXPORTED_ALLOW.tsv
+cdfa330663ccdef8c4311494f4e7134951d6c46be58cc4e6d7a14ec36c5f7774  ./tools/FAKE_ZERO_BASELINE.tsv
+8ac962f06788dcdcd30fdd0030348599dd4b3230bd652f533abdb6a6b2add948  ./tools/FAKE_ZERO_TRIAGE.tsv
 7554f70723472438363d0ad269910ac0f817cc8fa51b6042f0bcb0ce292e6206  ./tools/FONT_AMIRI_MEASURED.tsv
 8fdd785bf3860484079dbbd2d900d1763d02292ac4607377dff081264f85d367  ./tools/FOOTNOTE_SPANS.tsv
 0abf9f4b137a8e2c485ff136cffb68fdaa78188e1cb604e8fb8460d42a6e149a  ./tools/G82_SPEC.md
@@ -3308,6 +3310,7 @@ bf29247b00092f5a60a9396c80abefc0bedbee9ef85c3836ad2214f3ca1d7f8c  ./tools/gate_d
 9beb52115f4fcdda906a760cd8985af2a08d03193a8fc99fd1f871e001f95a9f  ./tools/gate_drawable_refs.py
 fdc27931c7656cf856744f7dd67037bd2b1dbb94ffef5a7ecf4ee1802bb92d9d  ./tools/gate_dup_rows.py
 139e7c7050b3665546a4e14180ae6c0a1fe918b0a3bb4829dbaddc270b286514  ./tools/gate_fail_open.py
+4a30adc934714a24086a8c1d21e83b143e241a392b1a0a450aed62c7ec171b1d  ./tools/gate_fake_zero.py
 c6631dd4932cb9971dd6458b5c2c511a5b41ec689156907874c83aabb04bd68f  ./tools/gate_faults.sh
 b539519e026e0f02cbd06243c21e2fe8b7b4841e8bb667960eb162c355386698  ./tools/gate_footnote_asset.py
 3ec3fedeb7f61fb614faf6cc9b2832c382913a9d74531b5c268e6791710ab991  ./tools/gate_footnote_spans.py
