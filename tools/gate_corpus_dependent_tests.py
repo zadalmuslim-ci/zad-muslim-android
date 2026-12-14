@@ -25,18 +25,27 @@ PKG = "com.zadmuslim.app2"
 
 
 def _tests(path):
-    """(class, [test names]) من ملف Kotlin — بيدوّر على آخر `class`/`object` قبل كل @Test."""
+    """(class, [test names]) — الحكم على **جسم الدالة** مش على الملف.
+
+    كان الحكم على الملف كله: `UiTest.kt` فيه ١٥٠ تست، وواحد منهم بس بيقرا الفهرس —
+    فالفلتر كان بيجرّ الـ١٥٠ كلهم جوه الجوب. الفصل على `@Test` هو اللي بيخلّي الرقم معنى.
+    """
     src = open(path, encoding="utf-8").read()
     if not MARKERS.search(src):
         return None
     cls = None
     out = []
-    for line in src.split("\n"):
-        m = re.search(r"^\s*(?:private |internal )?(?:class|object)\s+([A-Za-z0-9_]+)", line)
-        if m:
-            cls = m.group(1)
-        m = re.search(r"@Test\s+(?:@[A-Za-z0-9_.]+(?:\([^)]*\))?\s+)*fun\s+`?([A-Za-z0-9_]+)", line)
-        if m and cls:
+    chunks = re.split(r"(?m)^(?=\s*@Test\b)", src)
+    head = chunks[0]
+    for m in re.finditer(r"^\s*(?:private |internal )?(?:class|object)\s+([A-Za-z0-9_]+)", head, re.M):
+        cls = m.group(1)
+    for chunk in chunks[1:]:
+        m = re.search(r"@Test\s+(?:@[A-Za-z0-9_.]+(?:\([^)]*\))?\s+)*fun\s+`?([A-Za-z0-9_]+)", chunk)
+        if not m:
+            continue
+        # جسم الدالة = لحد أول @Test تاني (الـsplit ضمنه)، فبنشيل أي تعريف كلاس جديد في الآخر.
+        body = chunk
+        if MARKERS.search(body) and cls:
             out.append((cls, m.group(1)))
     return out or None
 
