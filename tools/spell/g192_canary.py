@@ -90,6 +90,19 @@ print('%-38s want=%-5s got=%-5s %s | %s' % ('stale + note', True, bool(ok), 'OK'
 if not good:
     fails.append('stale+note')
 
+# طبقة إملاء فوق نص الكتب ⇒ لازم تفشل مهما كان اللوج نضيف
+root = make_tree('applied', 'قال المؤلف لكن الصواب')
+lp = os.path.join(root, 'app/src/main/assets/vol/data/oi_fix')
+os.makedirs(lp, exist_ok=True)
+open(os.path.join(lp, 't1.json'), 'w', encoding='utf-8').write(
+    json.dumps({'v': 1, 'book': 'x', 'cat': 'x', 'edits': [[0, 1, 0, 'لاكن', 'لكن']]}, ensure_ascii=False))
+ok, msg = G192(root)
+shutil.rmtree(root, ignore_errors=True)
+good = (not ok) and 'طبقة' in msg
+print('%-38s want=%-5s got=%-5s %s | %s' % ('طبقة إملاء موجودة', False, bool(ok), 'OK' if good else 'BAD', msg[:95]))
+if not good:
+    fails.append('layer-present')
+
 root = make_tree('applied', 'قال المؤلف لاكن الصواب', with_status=False)
 ok, msg = G192(root)
 shutil.rmtree(root, ignore_errors=True)

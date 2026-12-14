@@ -56,7 +56,32 @@ def _line(c, notes):
     return ' · '.join(parts)
 
 
+LAYER_DIR = os.path.join('app', 'src', 'main', 'assets', 'vol', 'data', 'oi_fix')
+
+
+def _layer_edits(root):
+    """عدد تعديلات الطبقة الإملائية فوق نص الكتب (صفر = مفيش طبقة)."""
+    d = os.path.join(root, LAYER_DIR)
+    if not os.path.isdir(d):
+        return 0
+    n = 0
+    for f in sorted(os.listdir(d)):
+        if f.startswith('_') or not f.endswith('.json'):
+            continue
+        try:
+            n += len(json.load(open(os.path.join(d, f), encoding='utf-8')).get('edits') or [])
+        except Exception:
+            n += 1
+    return n
+
+
 def G192(root):
+    # البوابة الأولى: مفيش طبقة إملاء فوق نص الكتب. كل تعديل مش مقارن بمصدره تغيير لنص الكتاب
+    # (٢٬٢٥٧ من ٢٬٣٦٧ اتقاسوا والمصدر كان فيهم بالصيغة الأصلية — tools/spell/LAYER_REMOVED.md).
+    n = _layer_edits(root)
+    if n:
+        return False, ("طبقة إملاء فوق نص الكتب: %d تعديل في oi_fix — نص الكتاب لازم يطابق مصدره. "
+                       "شوف tools/spell/LAYER_REMOVED.md" % n)
     log = os.path.join(root, 'spelling_log.csv')
     if not os.path.isfile(log):
         return None, "spelling_log.csv مش موجود — مفيش لوج تصحيحات يتقاس"
