@@ -414,13 +414,33 @@ def prepare(text, by_volume=None, by_fraction=None, keep_empty=False, align_to=N
     بيرجع (secs, None) أو (None, (كود, رسالة)).
     """
     text = text if isinstance(text, str) else open(text, encoding='utf-8', errors='replace').read()
-    if split_pages:
-        # لازم قبل `by_volume`: `volume_text` بيشيل علامات المجلد من المقطع، فمفيش علامة صفحة
-        # تفضل بعدها. والاتنين مع بعض مرفوضين لأن تجزئة المجلدات بتتحقق من تغطية النص بالعلامات.
-        if by_volume is not None:
-            print('REFUSED — --split-pages مع --by-volume: العلامات بتتشال قبل التقسيم',
-                  file=sys.stderr)
-            return None, (8, 'split_pages مع by_volume')
+    _pre_glue = ''
+    if split_pages and by_volume is not None:
+        # 2026-12-14: التقسيم بالصفحات **جوّه مجلد واحد** (omi · omm · …): بناخد مقطع المجلد من
+        # النص الخام **قبل** ما علاماته تتشال، وبعدين بنحقن العناوين جوّاه. الترتيب العكسي مستحيل:
+        # `volume_text` بيشيل `PageV` فمفيش حاجة نحقنها. والمقدمة بتلزق بأول مجلد زي مسار by_volume.
+        r = volume_spans(text)
+        if r is None:
+            print('REFUSED — مفيش علامة مجلد في المصدر', file=sys.stderr)
+            return None, (6, 'مفيش علامة مجلد في المصدر')
+        front, spans = r
+        # 2026-12-14: مقطع المجلد = من نهاية أول علامة ليه لحد **بداية أول علامة في المجلد اللي بعده**.
+        # جمع `text[a:b]` لكل علامة كان بيدي المقاطع اللي **بين** العلامات (يعني بلا ولا علامة)،
+        # فـ`inject_page_headings` كانت بتلاقي صفر علامة في omi/omm وتطلّع قسم واحد.
+        idx = [i for i, (v, a, b) in enumerate(spans) if v == by_volume]
+        if not idx:
+            print('REFUSED — مفيش علامة مجلد %d في المصدر' % by_volume, file=sys.stderr)
+            return None, (6, 'مفيش علامة مجلد %d في المصدر' % by_volume)
+        seg = text[spans[idx[0]][1]:spans[idx[-1]][2]]
+        if by_volume == spans[0][0]:
+            seg = front + seg
+        seg, _pg = inject_page_headings(seg)
+        print('page_headings=%d dropped=%d merged_tiny=%d' % _pg, file=sys.stderr)
+        _m = re.search(r'^#+\s*\|', seg, re.M)
+        _pre_glue = seg[:_m.start()].strip() if _m else ''
+        text = seg[_m.start():] if _m else seg
+        by_volume = None
+    elif split_pages:
         text, _pg = inject_page_headings(text)
         print('page_headings=%d dropped=%d merged_tiny=%d' % _pg, file=sys.stderr)
     if drop_ms:
@@ -443,7 +463,7 @@ def prepare(text, by_volume=None, by_fraction=None, keep_empty=False, align_to=N
             return None, (3, 'صفر عنوان وصفر سطر غير فاضي')
     # 2026-12-14: النص اللي قبل أول عنوان في **مقطع مجلد** هو آخر كلام القسم اللي قبله اللي
     # امتد على حدّ المجلد، مش مقدمة. `parse` بيرميه، فبنمسكه وبنلزقه بمتن أول قسم.
-    pre = ""
+    pre = _pre_glue or ""
     if by_volume is not None:
         m = re.search(r'^#+\s*\|', text, re.M)
         if m:
