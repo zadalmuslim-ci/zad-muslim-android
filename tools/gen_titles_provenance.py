@@ -28,8 +28,14 @@ VOLMARK = re.compile(r'^\[الجزء\s*[٠-٩0-9]+\]$')
 PAGETITLE = re.compile(r'^\s*[٠-٩0-9]*\s*\(|PageV\d+P\d+')
 
 
+_FAST = re.compile(r'^(?![#\s])(?!.*\b(?:AUTO|EDITOR|CHECK)\b)(?!.*\s\s)')
+
+
 def clean_title(t):
-    t = B.TITLE_MARK_ANY.sub(' ', t or '')
+    t = t or ''
+    if _FAST.match(t):                 # مسار سريع: الأغلبية الساحقة عناوين نظيفة أصلًا
+        return t if t == t.strip() else t.strip()
+    t = B.TITLE_MARK_ANY.sub(' ', t)
     t = B.TITLE_HASH.sub('', t)
     return ' '.join(t.split())
 
@@ -47,11 +53,14 @@ def source_index(path):
     for i, l in enumerate(lines):
         if not l.strip():
             continue
-        if B.HEAD.match(l):
+        if l.startswith('#'):
+            # كل سطر يبدأ بـ`#` (بأي مستوى) — مش `### |` بس. ملفات اتبنت بقاعدة أقدم عناوينها
+            # طلعت من سطور متن `#`، فحصر الفهرس في `### |` كان بيرميها ويطلّع «غياب» كاذب.
             h = re.sub(r'^#+\s*\|*\s*', '', l).strip()
-            q[clean_title(h)].append(i)
-            q[clean_title(B.strip_markup(h))].append(i)
-        elif B.PAGE.match(l):
+            if h:
+                q[clean_title(h)].append(i)
+                q[clean_title(B.strip_markup(h))].append(i)
+        if B.PAGE.match(l):
             m = B.PAGE_NUM.match(l)
             rest = l[m.end():].strip() if m else ''
             if rest:
@@ -81,40 +90,54 @@ def build(tree, sources):
     unmeasured = []
     stat = collections.Counter()
     absent = collections.Counter()
+    # تجميع بالمصدر: الكتاب متعدد المجلدات بيستخدم نفس المصدر ٣٠ مرة. فهرس واحد لكل مصدر
+    # وبيتفضّي بعده — الكاش العام كان بيبلع ١.٦ جيجا نص وبيتقفل OOM.
+    by_src = collections.OrderedDict()
+    meta = {}
     for fn in files:
-        key, arr = load_shipped(os.path.join(d, fn))
+        key, _arr = load_shipped(os.path.join(d, fn))
         b = books.get(key)
+        k2 = key or ''
+        while b is None and k2 and k2[-1].isdigit():
+            k2 = k2[:-1]
+            b = books.get(k2)
         ids = IDS.findall(str((b or {}).get('lic') or ''))
         path = next((p for i in ids for p in src_files if os.path.basename(p).startswith(i)), None)
         if not path:
             unmeasured.append(fn)
             continue
-        scanned += 1
+        by_src.setdefault(path, []).append(fn)
+    for path, items in by_src.items():
         q, lines = source_index(path)
-        cursor = 0
-        for i, it in enumerate(arr):
-            if not isinstance(it, list) or len(it) < 2:
-                continue
-            t = (it[0] or '').strip()
-            if not t:
-                continue
-            k = clean_title(t)
-            dq = q.get(k)
-            if dq:
-                ln = dq.popleft()
-                esrc = 1 if not (it[1] or '').strip() else 0
-                rows.append(('vol/data/oi_lz/' + fn, i, ln + 1,
-                             hashlib.sha256(lines[ln].encode('utf-8')).hexdigest(), t, esrc))
-                stat['traced'] += 1
-            else:
-                stat['untraced'] += 1
-                if VOLMARK.match(t):
-                    stat['مجلد_مولّد'] += 1
-                elif PAGETITLE.search(t):
-                    stat['علامة_صفحة'] += 1
+        for fn in items:
+            _k, arr = load_shipped(os.path.join(d, fn))   # ملف ملف: مصفوفة واحدة في الرام
+            scanned += 1
+            for i, it in enumerate(arr):
+                if not isinstance(it, list) or len(it) < 2:
+                    continue
+                t = (it[0] or '').strip()
+                if not t:
+                    continue
+                k = clean_title(t)
+                dq = q.get(k)
+                if not dq and ' · ' in t:
+                    dq = q.get(clean_title(t.split(' · ')[-1]))
+                if dq:
+                    ln = dq.popleft()
+                    esrc = 1 if not (it[1] or '').strip() else 0
+                    rows.append(('vol/data/oi_lz/' + fn, i, ln + 1,
+                                 hashlib.sha256(lines[ln].encode('utf-8')).hexdigest(), t, esrc))
+                    stat['traced'] += 1
                 else:
-                    stat['غياب_حقيقي'] += 1
-                    absent[(fn, t[:40])] += 1
+                    stat['untraced'] += 1
+                    if VOLMARK.match(t):
+                        stat['مجلد_مولّد'] += 1
+                    elif PAGETITLE.search(t):
+                        stat['علامة_صفحة'] += 1
+                    else:
+                        stat['غياب_حقيقي'] += 1
+                        absent[(fn, t[:40])] += 1
+        del q, lines
     return rows, files, scanned, unmeasured, stat, absent
 
 
