@@ -296,16 +296,28 @@ def host_of(text, at):
     return name
 
 
-def bool_write_functions(tree):
-    """دوال بترجّع Boolean وبتحفظ — من الشجرة نفسها، مش قايمة بالإيد. (المستقبِل، الاسم)."""
-    out = set()
+# قنوات نتيجة الكتابة. الاتنين بيتحفظوا: `Boolean` (نجح/فشل) و`String?` (null = اتكتب ·
+# نص = سبب الرفض اللي المستخدم بيقراه). بوابة بتشوف نوع واحد بس = ٢٩ كتابة صامتة عاشت في الشجرة
+# (مقاس ٢٠٢٦-١٢-١٤: `Store.setResume` بترجّع `String?` و٣ نداءات ليها كانت بترمي النتيجة،
+# وG212 ما شافتهاش لأنها كانت بتدور على `Boolean` بس).
+RESULT_TYPES = ("Boolean", "String?")
+
+
+def write_functions(tree, types=RESULT_TYPES):
+    """دوال بتحفظ وبترجّع نتيجة (Boolean · String?) — من الشجرة نفسها، مش قايمة بالإيد.
+    (المستقبِل، الاسم، نوع النتيجة).
+
+    **التدفّق مش قايمة:** دالة بتكتب مباشرة (`CryptoStore.write*`) أو بتنادي دالة كاتبة
+    (`Store.persistNow`) هي كاتبة برضه. من غير التدفّق ده، `Store.setResume` (بترجّع `String?`
+    وبتحفظ عبر `persistNow`) ما كانتش هتتشاف — و٣ نداءات ليها كانوا بيرموا نتيجتها.
+    """
+    funcs = []          # (host, name, kind, body)
     for p in sorted((tree / MAIN).glob("*.kt")):
         text = p.read_text(encoding="utf-8", errors="replace")
         mask = mask_code(text)
         for m in FUN_HEAD.finditer(text):
             if not mask[m.start()]:
                 continue
-            # الرأس: لحد `{` (جسم بلوك) أو `=` (جسم تعبير). دالة بتعبير واحد جسمها سطرها.
             stop = len(text)
             for ch in "{=":
                 k = text.find(ch, m.end())
@@ -315,18 +327,31 @@ def bool_write_functions(tree):
             if ")" not in head:
                 continue
             tail = head[head.rfind(")") + 1:].strip()
-            if not tail.startswith(":") or "Boolean" not in tail:
+            if not tail.startswith(":"):
+                continue
+            kind = next((t for t in types if tail.replace(" ", "").startswith(":" + t.replace(" ", ""))), None)
+            if kind is None:
                 continue
             if stop < len(text) and text[stop] == "{":
                 body = text[stop:close_brace(text, mask, stop)]
             else:
                 eol = text.find("\n", stop)
                 body = text[stop:(len(text) if eol < 0 else eol)]
-            if any(w in body for w in WRITE_APIS):
-                host = host_of(text, m.start())
-                if host:
-                    out.add((host, m.group(1)))
-    return out
+            host = host_of(text, m.start())
+            if host:
+                funcs.append((host, m.group(1), kind, body))
+
+    writers = set(n for (_h, n, _k, b) in funcs if any(w in b for w in WRITE_APIS))
+    for _ in range(6):                     # تثبيت: دالة بتنادي كاتب بتبقى كاتبة
+        grew = False
+        for (_h, n, _k, b) in funcs:
+            if n in writers:
+                continue
+            if any(re.search(r"\b" + re.escape(w) + r"\s*\(", b) for w in writers):
+                writers.add(n); grew = True
+        if not grew:
+            break
+    return set((h, n, k) for (h, n, k, _b) in funcs if n in writers)
 
 
 def scan_w2(tree, writers):
@@ -335,7 +360,7 @@ def scan_w2(tree, writers):
     for p in sorted((tree / MAIN).glob("*.kt")):
         text = p.read_text(encoding="utf-8", errors="replace")
         mask = mask_code(text)
-        for host, name in sorted(writers):
+        for host, name, kind in sorted(writers):
             for m in re.finditer(r"\b" + re.escape(host) + r"\s*\.\s*" + re.escape(name) + r"\s*\(", text):
                 if not mask[m.start()]:
                     continue
@@ -348,7 +373,7 @@ def scan_w2(tree, writers):
                 gone, why = discarded(text, mask, st, end, after)
                 if gone:
                     line = text.count("\n", 0, st) + 1
-                    bad.append("%s:%d %s(...) نتيجتها مرمية (%s)" % (p.name, line, name, why))
+                    bad.append("%s:%d %s(...) [%s] نتيجتها مرمية (%s)" % (p.name, line, name, kind, why))
     return bad, sites
 
 
@@ -383,7 +408,7 @@ def verdict(tree):
         # الملفات اللي بيقيسها فبيتحمر على العيب المزروع، مش على غياب الملفات.
         return [], 0, 0, []
     bad1, calls = scan_w1(tree)
-    writers = bool_write_functions(tree)
+    writers = write_functions(tree)
     bad2, sites = scan_w2(tree, writers)
     bad3 = scan_w3(tree)
     return bad1 + bad2 + bad3, calls, sites, sorted(writers)
