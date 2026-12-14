@@ -1324,7 +1324,10 @@ object KMapData {
                 ']' -> {
                     if (depth == 2 && ringStart >= 0) {
                         val ringText = obj.substring(ringStart, i + 1)
-                        val nums = rx("-?[0-9]+(?:\\.[0-9]+)?").findAll(ringText)
+                        // 2026-12-14 (عيب مقيس في SecurityFixesTest.aRingWithAnInfiniteNumberIsDropped): النمط ماكانش
+                        // بيشمل الأس التعريفي، فـ`1e400` كان بيتقرا كـ`1` — رقم مستحيل بيتحوّل لرقم
+                        // عادي وبيعدّي. النمط بقى بياخد الأس كاملاً، فيطلع +Infinity ويترفض بـ`isFinite()`.
+                        val nums = rx("-?(?:[0-9]+\\.[0-9]+|[0-9]+|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?").findAll(ringText)
                             .map { it.value.toFloat() }.toList()
                         if (nums.size >= 6 && nums.all { it.isFinite() }) out.add(nums.toFloatArray())
                         ringStart = -1

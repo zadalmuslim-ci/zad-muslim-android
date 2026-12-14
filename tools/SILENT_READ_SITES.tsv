@@ -46,3 +46,4 @@ OiLib.readerChapterMap	app/src/main/java/com/zadmuslim/app2/OiLib.kt	586	SILENT_
 OiLib.chapters.loading	app/src/main/java/com/zadmuslim/app2/OiLib.kt	586	SILENT_EMPTY	_chapters_loading
 OiLib.chapters.unreadable	app/src/main/java/com/zadmuslim/app2/OiLib.kt	586	SILENT_EMPTY	_chapters_unreadable
 OiLib.chapters.none	app/src/main/java/com/zadmuslim/app2/OiLib.kt	586	SILENT_EMPTY	_chapters_none
+KMapData.rings.infinite	app/src/main/java/com/zadmuslim/app2/ZadKnowledgeMap.kt	1325	SILENT_EMPTY	(?:[eE][+-]?[0-9]+)?

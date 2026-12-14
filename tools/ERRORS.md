@@ -225,3 +225,6 @@ followed by another statement inside a branch **red** (`statement-then-more`), a
 - **حدّ معلوم مش محلول يتكتب في التقرير كحدّ، مش يتساب بره.**
   المقياس: علامة جيل المفتاح (`KeyGen`) بتكشف التوليد في نفس التشغيل؛ مفتاح اتولّد في تشغيل سابق لسه بيتجمّع مع التلاعب.
   الفصل الكامل محتاج العلامة جوّه البلوب = تغيير صيغة وترحيل، بند لوحده. الحدّ بيتقال، مش بيتساب.
+- **`assertExists` و`assertDoesNotExist` دوال عضوية في `SemanticsNodeInteraction`، مش imports.**
+  الـimport بيتحوّل لـ«unresolved reference» في الكومبايل، فأي `import androidx.compose.ui.test.assertExists` = خطأ بناء.
+  المقياس: تلات تستات حمرا في رن واحد بنفس السبب.
