@@ -4,7 +4,15 @@
 # التشغيل: workflow_dispatch، وتقدر تحدد الشريحة (shard) وعدد الأعطال لكل ملف.
 # المخرج: artifact اسمه canary-<shard> فيه canary.tsv — نفس أعمدة canary-core.tsv.
 name: gate-test-canary
+# 2026-12-14 (أمر main): `workflow_dispatch` مش بيتشاف غير لما الملف يبقى على الفرع الافتراضي،
+# والدفع على `main` مرفوض. فالتشغيل بقى على `push`، **بمسارين بس**: الملف ده و`tools/canary_run.py`.
+# السبب: الجوب ١٨٠ دقيقة — لو اشتغل على كل دفع بيقفل الطابور. وبكده أي تعديل في آلية الكاناري
+# بيتقاس فورًا، وأي دفع تاني مش بيفجّره.
 on:
+  push:
+    paths:
+      - '.github/workflows/canary.yml'
+      - 'tools/canary_run.py'
   workflow_dispatch:
     inputs:
       shard:
@@ -32,9 +40,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: شغّل الكاناري على شريحة
         env:
-          SHARD: ${{ github.event.inputs.shard }}
-          SHARDS: ${{ github.event.inputs.shards }}
-          MUT: ${{ github.event.inputs.mutations }}
+          # على `push` مفيش inputs — الفallback لازم، وإلا الشريحة تطلع فاضية والجوب يفشل على سبب مش حقيقي.
+          SHARD: ${{ github.event.inputs.shard || '0' }}
+          SHARDS: ${{ github.event.inputs.shards || '8' }}
+          MUT: ${{ github.event.inputs.mutations || '3' }}
         run: |
           set -euo pipefail
           python3 tools/canary_run.py \
