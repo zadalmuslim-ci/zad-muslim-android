@@ -11708,6 +11708,69 @@ CANARY["G704"] = ("__files__", [(".github/workflows/zz_canary_ship.yml",
 # كاناري G705: بوابة بتطبع حكم بلا SCANNED= ⇒ البوابة لازم تحمرّ.
 CANARY["G705"] = ("__files__", [("tools/gate_zz_canary_noscanned.py",
     "#!/usr/bin/env python3\nimport sys\nprint('PASS — كله تمام')\nsys.exit(0)\n")])
+# ================= G708: حارس انحدار — صف `coord=parent` في places_all.js معاه parent_id =================
+# 2026-12-14 (أمر main): حارس انحدار مش إصلاح عطل. الخريطة مابتقراش `places_content.js` ولا
+# `places_hist.js`: `MainActivity.kt:221` بيملا `Assets.places` من `places_all.js`، و
+# `ZadKnowledgeMap.kt:585-591` بيقرا منه بس. والصف اللي `coord="parent"` بلا `parent_id` بيرجع
+# COORD_NONE، والمكان بيختفي من الخريطة بلا رسالة. القياس على الشجرة: ٥٣ صف · ١٧ جوّه مكان ·
+# صفر بلا مفتاح · صفر قيمة coord مش معروفة.
+def _g708(root):
+    import importlib.util as _iu
+    _p = _gate_mod_path(root, "check_places_parents.py")
+    _spec = _iu.spec_from_file_location("check_places_parents", _p)
+    _m = _iu.module_from_spec(_spec)
+    _spec.loader.exec_module(_m)
+    return _m.check(root)
+
+
+GATES.append(("G708", "places_all.js: كل صف coord=parent معاه parent_id · وقيمة coord معروفة — حارس انحدار", _g708))
+# كاناري G708: صف `coord="parent"` بلا `parent_id` ⇒ لازم FAIL. لو عدّى، الحارس مش موجود.
+CANARY["G708"] = ("__files__", [
+    ("app/src/main/assets/places_all.js",
+     '[{"id":"zzcanary","coord":"parent","name":"كاناري"}]\n'),
+])
+
+
+
+# ================= G709: بصمات Integrity.kt تطابق البايتات والحجم =================
+# 2026-12-14 (أمر main): بوابة مستقلة. المولَّد في البناء (oi_search.idx.gz) بيتسجّل UNMEASURED
+# بالاسم في نفس السطر — مش بيتخطّى. بوابة بتعدّي على UNMEASURED بلا أثر = PASS بعدّاد مش صفر.
+def _g709(root):
+    import importlib.util as _iu
+    _p = _gate_mod_path(root, "gate_pins_integrity.py")
+    _spec = _iu.spec_from_file_location("gate_pins_integrity", _p)
+    _m = _iu.module_from_spec(_spec)
+    _spec.loader.exec_module(_m)
+    return _m.check(root)
+
+
+GATES.append(("G709", "بصمات Integrity.kt تطابق البايتات والحجم · المولَّد UNMEASURED بالاسم · SCANNED", _g709))
+# كاناري G709: بايت زايد في ملف مثبَّت ⇒ لازم FAIL باسمه. لو عدّى، البوابة مش موجودة.
+CANARY["G709"] = ("__append__", ("app/src/main/assets/oi_search.stamp", "x"))
+
+
+
+# ================= G710: خطوة التحقق من بصمة فهرس البحث =================
+# 2026-12-14 (أمر main): البوابة بتقيس **وجود الخطوة وترتيبها**، مش البصمة. الفهرس مولَّد في البناء،
+# فبوابة على شجرة قبل البناء هتقول UNMEASURED كل رن — ودي مش بوابة. اللي بيتقاس: في apk-only.yml
+# خطوة بتقارن بصمة `oi_search.idx` بالمخرَج، بعد بناء الفهرس وقبل assemble، ومش معطّلة.
+def _g710(root):
+    import importlib.util as _iu
+    _p = _gate_mod_path(root, "gate_ship_index_step.py")
+    _spec = _iu.spec_from_file_location("gate_ship_index_step", _p)
+    _m = _iu.module_from_spec(_spec)
+    _spec.loader.exec_module(_m)
+    return _m.check(root)
+
+
+GATES.append(("G710", "خطوة بصمة فهرس البحث: موجودة · بعد البناء · قبل assemble · مش معطّلة", _g710))
+# كاناري G710: الخطوة تتعطّل بـ`if: false` ⇒ لازم FAIL بالاسم. لو عدّت، البوابة مش موجودة.
+CANARY["G710"] = ("__edit__", [
+    (".github/workflows/apk-only.yml",
+     "    - name: البصمة في Integrity.kt لازم تطابق فهرس البحث الناتج\n",
+     "    - name: البصمة في Integrity.kt لازم تطابق فهرس البحث الناتج\n      if: false\n"),
+])
+
 
 
 if __name__ == "__main__":
