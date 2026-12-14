@@ -809,7 +809,12 @@ class UiTest {
     }
 
     // ===== BehaviorCoverage دفعة ١: tasbih · calc · datecalc · tools · qibla  (تُلصق داخل class UiTest) =====
-    private fun openHomeScreen(id: String) { rule.scrollToAndAssert(hasTestTag("home_$id"), scrollCapFor(Registry.all().size)); rule.onNodeWithTag("home_$id").performClick() }
+    private fun openHomeScreen(id: String) {
+        // 2026-12-14 (main): الرقم اللي بيحوّل «١١١ فشل» لـ«سبب»: كم بلاطة في السجل وقت رسم الرئيسية، وهل المحتوى جاهز.
+        // بيتطبع في كل مرة — ناجح أو فاشل — فسطر واحد في اللوج بيقول السبب بلا تخمين.
+        println("DEFS=" + Registry.homeEntries(Registry.all()).size + " READY=" + Data.ready.value)
+        rule.scrollToAndAssert(hasTestTag("home_$id"), scrollCapFor(Registry.all().size)); rule.onNodeWithTag("home_$id").performClick()
+    }
 
     @Test fun tasbihCountsUndoesAndResets() {
         openHomeScreen("tasbih")

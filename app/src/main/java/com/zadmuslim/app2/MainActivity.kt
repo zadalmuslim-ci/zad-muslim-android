@@ -467,7 +467,10 @@ fun ScreenQuarantined(id: String, onClear: () -> Boolean) {
 
 @Composable
 fun App(quran: List<Surah>) {
-    val defs = remember(Registry.extra.size) { Registry.all() + Registry.extra.toList() }
+    // 2026-12-14 (main): المفتاح كان `Registry.extra.size` بس — يعني لو الرئيسية اترسمت قبل ما المحتوى يخلص،
+    // `Registry.all()` بيرجع سجل ناقص و`remember` بيثبّته للأبد: المستخدم يشوف رئيسية من غير بلاطات وما ترجعش
+    // لوحدها. `Data.ready` بيتقرا هنا (snapshot) فالسجل بيتحسب تاني أول ما المحتوى يخلص.
+    val defs = remember(Registry.extra.size, Data.ready.value) { Registry.all() + Registry.extra.toList() }
     // شكل التنقّل من السمة الشغالة: ٨ أشكال معلنة في حقل `layout`، و`NavShape.ofTheme` بيحوّلها.
     // الدوك القديم بقى الشكل ١ منها، فمفيش سمة اتغيّر شكلها من غير ما الشكل يبقى منفّذ.
     val navShape = NavShape.ofTheme(Theme22Material.active())
