@@ -99,10 +99,23 @@ object FiqhTopics {
     }
 
     /** Loads the extracts and groups them; a file the pack does not carry is skipped quietly. */
-    fun buildFromPack(lib: OiLib?): List<Topic> = build(lib) { slug ->
-        val js = Oi.text(path(slug)) ?: ""
-        val f = if (js.isEmpty()) null else firstSection(js)
-        if (f == null) null else listOf(BookSection(f.first, f.second))
+    /** سبب فشل بناء المواضيع — `null` = نجح. */
+    @Volatile var lastBuildError: String? = null
+        private set
+
+    fun buildFromPack(lib: OiLib?): List<Topic> {
+        // 2026-12-14: `?: ""` كانت بتخلي «مجلد مش مقروء» يبان «مجلد فاضي» — صفر موضوع بلا سبب.
+        var missing = 0
+        val out = build(lib) { slug ->
+            val js = Oi.text(path(slug))
+            if (js == null || js.isEmpty()) { missing++; null } else {
+                val f = firstSection(js)
+                if (f == null) null else listOf(BookSection(f.first, f.second))
+            }
+        }
+        lastBuildError = if (missing > 0) "المواضيع — تعذّرت قراءة " + missing + " مجلد من الباك" else null
+        lastBuildError?.let { ErrLog.log("READ", it) }
+        return out
     }
 }
 

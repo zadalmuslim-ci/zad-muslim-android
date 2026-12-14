@@ -30,8 +30,21 @@ object SpecRegistry {
      * الفلتر في `EmergencyV3.displayed` نفسه: بلا مصدر نصّي (٢٣) والمتعارض (٢) مش بيتعرضوا.
      * `Data.emergency` (ملف v1، ١٢ رقم) اتشال مع الملف وبصمته في نفس الكوميت — مفيش نسختين.
      */
-    private fun emergencyRowsV3(): List<EmergencyV3.Row> = Guard.safe("emergency-v3", emptyList()) {
-        EmergencyV3.displayed(EmergencyV3.parse(Assets.emergencyV3))
+    /** سبب آخر فشل قراءة لصفوف الطوارئ — `null` = نجحت. */
+    @Volatile var lastEmergencyError: String? = null
+        private set
+
+    private fun emergencyRowsV3(): List<EmergencyV3.Row> {
+        // 2026-12-14: نص فاضي كان بيبان «ملف فاضي»، والاتنين نتيجتهم صفر صف بلا سبب يقول للمستخدم.
+        val txt = Assets.emergencyV3
+        if (txt.isBlank()) {
+            lastEmergencyError = "صفوف الطوارئ — emergency_v3.json مش مقروء أو فاضي"
+            ErrLog.log("READ", lastEmergencyError!!)
+            return emptyList()
+        }
+        val rows = Guard.safe("emergency-v3", emptyList()) { EmergencyV3.displayed(EmergencyV3.parse(txt)) }
+        lastEmergencyError = if (rows.isEmpty()) "صفوف الطوارئ — الملف اتقرا ومفيش صف معروض" else null
+        return rows
     }
 
     /** بحث بالمعرّف — التسجيل في `Screens.kt` بيحتاج الكائن نفسه، ومكانش فيه دالة بحث.

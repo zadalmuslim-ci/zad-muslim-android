@@ -87,6 +87,8 @@ fun BookReaderSurface(paras: List<String>, bookKey: String, source: String, tag:
     var book by remember(bookKey) { mutableStateOf(Reader.bookmark(bookId)) }
     var lockOn by remember(bookKey) { mutableStateOf(BiometricLock.enabled()) }
     var noteText by remember(bookKey) { mutableStateOf(Notes.read(bookId, SECTION_REF)) }
+    // 2026-12-14: «مفيش ملاحظة» و«مش قادر أقرأ» بقوا مختلفين — الشاشة بتقول التاني.
+    var noteError by remember(bookKey) { mutableStateOf(Notes.lastError) }
     var noteState by remember(bookKey) { mutableStateOf("") }
     // التظليل المحفوظ بيبدأ الشاشة: كان بيتصفّر مع آخر كلمة قُرِئت، فالمستخدم كان بيضيّع علامته.
     val savedHl = remember(bookKey) { ReaderHighlight.read(bookId) }
@@ -149,6 +151,11 @@ fun BookReaderSurface(paras: List<String>, bookKey: String, source: String, tag:
             }
             Text(ar(noteText.length) + " من " + ar(Notes.MAX_CHARS), color = bar, fontSize = Type.caption,
                 modifier = Modifier.testTag(tag + "_note_count"))
+            // 2026-12-14: فشل القراءة بيظهر هنا؛ «مفيش ملاحظة» مش هيتقال غلط بدل «مش قادر أقرا».
+            noteError?.let {
+                Text(it, color = bar, fontSize = Type.caption,
+                    modifier = Modifier.testTag(tag + "_note_read_error"))
+            }
             if (noteState.isNotEmpty()) {
                 Text(noteState, color = bar, fontSize = Type.caption,
                     modifier = Modifier.testTag(tag + "_note_state"))
