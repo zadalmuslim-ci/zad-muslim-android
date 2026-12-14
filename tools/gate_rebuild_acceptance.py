@@ -99,6 +99,20 @@ def compare_texts(a, b):
     return la - lb, len(MS.findall(a)) - len(MS.findall(b)), (a == b)
 
 
+def sha_text(s):
+    return hashlib.sha256(s.encode("utf-8")).hexdigest()
+
+
+def first_diff(a, b):
+    n = min(len(a), len(b))
+    for i in range(n):
+        if a[i] != b[i]:
+            return i, a[i], b[i]
+    if len(a) != len(b):
+        return n, (a[n:n + 1] or ""), (b[n:n + 1] or "")
+    return None
+
+
 def selftest_file(limit=1):
     """كاناري على المقارنة النصية نفسها: صفر فرق لازم يكون دليل، مش نتيجة أداة صامتة."""
     man = os.path.join(ROOT, "tools", "REBUILD_MANIFEST.tsv")
@@ -127,12 +141,14 @@ def selftest_file(limit=1):
               % (d2[0], d2[1], d2[2], "مكشوف" if d2[0] != 0 else "**مش مكشوف**"))
         print("  (3) بلا تغيير:  فرق حروف=%+d · فرق علامات=%+d · متطابق=%s"
               % (d3[0], d3[1], d3[2]))
-        if d1[2]:
+        if sha_text(ta) == sha_text(sub):
             bad += 1
-            print("  X عدّاد الحروف ما بيلقطش استبدال حرف — البوابة بتقيس عدد الحروف مش النص.")
-        elif d1[0] == 0:
-            print("  ! عدّاد الحروف شاف 0 رغم إن النص اتغيّر — العدّاد أعمى عن الاستبدال،"
-                  " والمقارنة الحرفية هي اللي مسكته.")
+            print("  X TEXT_SHA_EXACT ما مسكش استبدال حرف.")
+        if sha_text(AR.sub("", ta)) == sha_text(AR.sub("", sub)):
+            bad += 1
+            print("  X TEXT_SHA_CORE ما مسكش استبدال حرف.")
+        if d1[0] == 0:
+            print("  ! عدّاد الحروف شاف 0 رغم إن النص اتغيّر (العدّاد القديم) — البصمة هي اللي مسكته.")
         if d2[0] == 0:
             bad += 1
         if not d3[2]:
@@ -168,6 +184,7 @@ def main(argv):
     if a.limit:
         rows = rows[:a.limit]
     letters_bad, ms_bad, checked = [], [], 0
+    exact_bad, core_bad, exact_first = [], [], []
     for r in rows:
         rel = r["asset_path"]
         full = os.path.join(ROOT, rel)
@@ -189,17 +206,32 @@ def main(argv):
             letters_bad.append((os.path.basename(rel), la, lb))
         if msa != msb:
             ms_bad.append((os.path.basename(rel), msa, msb))
+        if sha_text(ta) != sha_text(tb):
+            exact_bad.append(os.path.basename(rel))
+            if not exact_first:
+                exact_first.append((os.path.basename(rel), first_diff(ta, tb)))
+        if sha_text(AR.sub("", ta)) != sha_text(AR.sub("", tb)):
+            core_bad.append(os.path.basename(rel))
     print("ملفات مقيسة نصًا=%d · حروف عربية مختلفة=%d · علامات مختلفة=%d" % (checked, len(letters_bad), len(ms_bad)))
+    print("TEXT_SHA_EXACT مختلف=%d · TEXT_SHA_CORE مختلف=%d  (الأول يشمل التشكيل، التاني لا)"
+          % (len(exact_bad), len(core_bad)))
+    for name, d in exact_first[:5]:
+        if d:
+            print("  أول اختلاف %s: موضع %d · أ=%r · ب=%r" % (name, d[0], d[1], d[2]))
     # 2026-12-14 (قرار main): حكم واحد في سطر واحد. قبل كده كان `مختلف=152` (بايتات)
     # جنبه `حروف عربية مختلفة=0` (نص) — رقمين متعارضين بلا حكم. الحكم هو النص؛ البايتات تفصيل تحته.
     _bytes_diff = len(fails) and sum(1 for f in fails if "مختلف" in f) and 1
     print("الحكم: المحتوى %s · البايتات %s" % (
-        "متطابق" if not (letters_bad or ms_bad) else "مختلف",
+        "متطابق" if not (exact_bad or core_bad or ms_bad) else "مختلف",
         "مختلفة" if _bytes_diff else "مطابقة"))
     for x in letters_bad[:5]:
         print("  LETTERS %s: %d → %d" % x)
     for x in ms_bad[:5]:
         print("  MS %s: مشحون=%d مصدر=%d" % x)
+    if exact_bad:
+        fails.append("TEXT_SHA_EXACT: النص اختلف في %d ملف" % len(exact_bad))
+    if core_bad:
+        fails.append("TEXT_SHA_CORE: حروف عربية اختلفت في %d ملف" % len(core_bad))
     if letters_bad:
         fails.append("حروف عربية اتغيّرت في %d ملف" % len(letters_bad))
     if ms_bad:
