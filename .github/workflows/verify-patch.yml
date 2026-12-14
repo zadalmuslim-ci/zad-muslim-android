@@ -265,7 +265,13 @@ jobs:
             --compile "$([ "${{ steps.runtest.outcome }}" = success ] && echo ok || echo fail)" \
             --compile-targets "compileDebugKotlin,compileDebugUnitTestKotlin" \
             || { echo "::error::ci_summary.py وقع — الحكم مش مقروء (rc≠0)"; exit 1; }
-          cat counters.txt 2>/dev/null || echo "::warning::counters.txt مش موجود — صفر عدّاد"
+          # 2026-12-14 (أمر main): الملف مش موجود ما يتقريش «صفر» — السطر ده بيفرّق بينهم.
+          if [ -f counters.txt ]; then
+            echo "COUNTERS_SHOWN=1"
+            cat counters.txt
+          else
+            echo "COUNTERS_SHOWN=0 — counters.txt مش موجود (الأرقام اللي فوق من ci_summary بس)"
+          fi
 
       - name: Keep the results (always)
         if: always()
