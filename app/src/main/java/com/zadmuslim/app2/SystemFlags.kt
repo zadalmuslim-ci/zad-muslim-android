@@ -95,7 +95,7 @@ object SystemFlags {
         id == BATTERY -> {
             if (on && !batteryExempt(context)) {
                 openBatterySettings(context)
-                "اختار «بلا قيود» للتطبيق من شاشة النظام، وارجع فعّل المفتاح"
+                "اختار «بلا قيود» للتطبيق من شاشة تحسين البطارية، وارجع فعّل المفتاح"
             } else null
         }
         else -> null
