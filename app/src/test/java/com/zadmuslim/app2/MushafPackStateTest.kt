@@ -172,6 +172,24 @@ class MushafPackStateTest {
         assertTrue("مسح تاني وهو نضيف لازم يفضل فاضي", MushafPack.remove(ctx).isEmpty())
     }
 
+
+    /**
+     * 2026-12-14: سجل الإصلاح كان بيتمسح كله عند ٦٤ ك.ب (`log.delete()`)، يعني بيختفي بالظبط وقت كتر
+     * الإصلاح. دلوقتي بيحتفظ بالذيل، وآخر سطر مكتوب لازم يفضل موجود.
+     */
+    @Test fun repairLogKeepsItsTailInsteadOfVanishing() {
+        val log = File(app().filesDir, MushafPack.REPAIR_LOG)
+        val old = StringBuilder()
+        while (old.length < 70 * 1024) old.append("2026-12-01T00:00:00\tقديم\tقديم\tقديم\tقديم\n")
+        log.writeText(old.toString())
+        val last = "2026-12-14T23:59:59\tالحزمة\tمسح\tمسح الحزمة من الجهاز\tفشل: فضل a.زاد\n"
+        log.appendText(last)
+        MushafPack.trimRepairLogIfNeeded(log)
+        assertTrue("السجل لازم يتقصّر: " + log.length(), log.length() < 40L * 1024)
+        assertTrue("آخر سطر لازم يفضل موجود", log.readText().endsWith(last))
+        log.delete()
+    }
+
     /**
      * 2026-12-14: الملف اللي مش بيتحذف لازم **يتسمّى**. قبل كده `remove()` كانت ترجّع `false` بس،
      * والشاشة تقول «المسح ما نجحش» بلا اسم — المستخدم مايعرفش يعمل إيه.

@@ -53,7 +53,13 @@ object MushafMap {
                 intArrayOf(a.getInt(0), a.getInt(1), a.getInt(2), a.getInt(3), a.getInt(4))
             } catch (e: Exception) { rejected.add(k + ": قيمة مش رقم"); null }
             // arity:5 src:intArrayOf(a.getInt(0), a.getInt(1), a.getInt(2), a.getInt(3), a.getInt(4))
-            if (row != null) m[k] = row
+            if (row != null) {
+                // 2026-12-14: صفحة بره ١..٦٠٤ كانت بتتسقّط **بصمت** في page() (`if (pg in 1..PAGES)`)،
+                // فالصفحة ترسم ناقصة آية والخريطة تقول إنها صالحة — نفس عيب الصفحة الناقصة من باب تاني.
+                // القياس على الأصول المشحونة: ٦٢٣٦ صفًا كلها ١..٦٠٤ ⇒ الرفض مايطلعش غلط.
+                if (row[0] !in 1..PAGES) rejected.add(k + ": صفحة " + row[0] + " بره 1.." + PAGES)
+                else m[k] = row
+            }
         }
         loadRejected = rejected
         // 2026-12-14 (أمر المالك · المراجعة المستقلة): صف واحد مرفوض ⇒ **الخريطة كلها غير صالحة**.
