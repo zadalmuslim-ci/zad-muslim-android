@@ -24,16 +24,24 @@ object Wd117 {
             cached?.let { return it }
             val out = ArrayList<Entry>(160)
             val js = BookPack.volumeJs("data/wd117.js")
+            // 2026-12-14 (تشخيص main): التست بيقرأ صفر بلا رسالة ولا استثناء. الحاجة دي بترجّع قايمة
+            // فاضية من تلات مسارات صامتة (الملف مش مقروء · العلامة مش موجودة · التحليل رمى واتبلع في
+            // orNull). السطور دي بتطبع أي مسار منهم اتاخد، وبتخرج في XML التست كـsystem-out.
+            println("WD117_LOAD js=" + (if (js == null) "NULL" else js.length.toString()))
             if (js != null) {
                 val at = js.indexOf("globalThis.WD117")
                 val st = if (at >= 0) js.indexOf('{', at) else -1
+                println("WD117_LOAD markerAt=" + at + " braceAt=" + st)
                 val root = if (st >= 0) Jx.map(orNull { Json(js.substring(st)).parsePrefix() }) else null
+                println("WD117_LOAD root=" + (if (root == null) "NULL" else root.size.toString()) +
+                    " entries=" + (Jx.list(root?.get("entries"))?.size ?: -1))
                 for (e in Jx.list(root?.get("entries")) ?: emptyList<Any?>()) {
                     val m = Jx.map(e) ?: continue
                     val name = Jx.str(m["n"]) ?: continue
                     out.add(Entry(Jx.str(m["g"]) ?: "", name, Jx.str(m["d"]) ?: ""))
                 }
             }
+            println("WD117_LOAD out=" + out.size)
             cached = out
             return out
         }
