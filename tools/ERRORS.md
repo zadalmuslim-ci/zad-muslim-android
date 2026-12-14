@@ -132,12 +132,13 @@ return of `inkHex` left `G88` green with byte-identical output. **So a `G88` gre
 not every ink the app draws.** Closing it means either making `inkHex` read from the palettes or adding
 a check that compares the two; until then, treat this line as the limit.
 
-`G212` (write results) does not flag a write whose value is dropped as the **tail of a `when` branch**:
+`G212` (write results) **did not** flag a write whose value is dropped as the tail of a `when` branch:
 ```kotlin
 fun f(p: Int) { when (p) { 1 -> CryptoStore.write("k", byteArrayOf(2)); else -> println("y") } }
 ```
-Measured 2026-12-14: the same write followed by another statement in the branch is caught
-(`statement-then-more`), and a write used as the `when` **condition** is correctly treated as consumed —
-but the branch-tail form is missed, because deciding it needs the `when`'s own context (is the whole
-`when` a value or a statement?). `Guard.safe(…, Unit) { write }` is covered by `G441`; this form has no
-other gate.
+It was caught 2026-12-14 and closed the same day: `discarded()` now resolves the `when`'s own context —
+a branch value is consumed when the `when` is assigned, returned, or passed as an argument, and thrown
+away when the `when` is a statement. Planted four ways on a real tree, all as intended: statement
+`when` branch tail **red** (`when-branch-tail`), assigned `when` branch tail **green**, a write
+followed by another statement inside a branch **red** (`statement-then-more`), and a write used as the
+`when` condition **green**.

@@ -183,6 +183,23 @@ def unit_body(head):
     return True, name
 
 
+def when_is_expression(text, mask, pos):
+    """الـ`when` اللي بيحتوي [pos] — تعبير (قيم فروعه مستهلكة) ولا بيان (مترمية)؟"""
+    k = text.rfind("when", 0, pos)
+    if k < 0:
+        return False
+    j = k - 1
+    while j >= 0 and (text[j].isspace() or not mask[j]):
+        j -= 1
+    if j < 0:
+        return False
+    if text[j] in "=(,:":
+        return True
+    if text[j] == ">" and text[max(0, j - 1):j + 1].endswith("->"):
+        return True
+    return text[max(0, j - 5):j + 1] == "return"
+
+
 def discarded(text, mask, start, end, after):
     """هل قيمة التعبير اللي بيبدأ عند start وبيخلص عند end بتترمي؟"""
     nxt = text[after] if after < len(text) else ""
@@ -202,6 +219,10 @@ def discarded(text, mask, start, end, after):
                 k -= 1
             if k >= 0 and "\n" in text[k + 1:start]:
                 pv = "{"
+    # 2026-12-14: ذيل فرع `when` (`1 -> write()`). الحرف اللي قبله `>` من `->`، وكان بيتقرا
+    # «معامل» فيعدّي. القيمة مستهلكة لو الـ`when` نفسه تعبير (متسنّد/مرجَّع)، ومترمية لو بيان.
+    if pv == ">" and re.search(r"->\s*$", text[max(0, start - 12):start]):
+        return (not when_is_expression(text, mask, start)), "when-branch-tail"
     if pv in "=(,[!+-*/%<>&|?:" or pw in ("return", "else", "in", "by", "and", "or",
                                          "if", "while", "when", "require", "check"):
         return False, "operand"
