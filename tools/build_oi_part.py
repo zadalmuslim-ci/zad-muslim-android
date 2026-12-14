@@ -109,10 +109,18 @@ def parse(text, fallback=False):
     carry = None
     for t, b in flat:
         if carry is not None:
-            # 2026-12-14 (قرار main): الحد ١٢٠ ما يتجاوزش. لو الدمج عدّاه، عنوان الباب بس —
-            # عنوان الكتاب معروض في القارئ والرف أصلًا، ومش لازم يتكرر في عنوان القسم.
+            # 2026-12-14 (قرار main): الحد ١٢٠ ما يتجاوزش — والعنوان الموروث ما يتشالش.
             joined = (carry + " · " + t) if t else carry
-            t = joined if len(joined) <= ENTRY_TITLE_MAX else (t or carry)
+            # 2026-12-14 (إصلاح): كان بيرمي `carry` لما العنوان المدموج يعدّي ١٢٠، والتعليق
+            # فوق كان بيقول «الدمج بيحفظ كل كلمة» — والكود ما كانش بيحفظها. مقيس: ٢٬٤٨٦ عنوان
+            # باب ضايع في `lisan` و٦٬٣٧٦ في `x087`. دلوقتي العنوان الموروث بيتقدّم على أول سطر
+            # متن: كل كلمة بتفضل، وطول العنوان ما بيتعدّاش الحد.
+            if len(joined) <= ENTRY_TITLE_MAX:
+                t = joined
+            elif t:
+                b = (carry + " · " + b) if (b or "").strip() else carry
+            else:
+                t = carry
             carry = None
         if not (b or '').strip():
             carry = t
