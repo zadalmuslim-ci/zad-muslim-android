@@ -183,6 +183,13 @@ object DataStore {
     /** lateinit `isInitialized` can only be read inside the declaring object, so expose it as a function (V89 compile fix). */
     fun isReady(): Boolean = this::dir.isInitialized
     private var assetsRef: android.content.res.AssetManager? = null
+    /** نصوص محقونة من الشجرة: على JVM مفيش `Context`، فـ`dir` و`assetsRef` مش موجودين وكل قراءة بترجع فاضي —
+     *  وكل شاشة محتواها من الشجرة بتبان فاضية. اللي بيحقن نفس الملفات المشحونة بياخد نفس النص اللي التطبيق بياخده
+     *  بالحرف. على الجهاز تفضل `null`، فمسار القراءة الحقيقي ما بيتغيّرش ولا بيتقرا الملف مرتين. */
+    @Volatile private var injected: Map<String, String>? = null
+    fun injectTexts(m: Map<String, String>) { injected = m }
+    fun injectedTexts(): Int = injected?.size ?: 0
+    fun resetInjected() { injected = null }
     var report = Report(0, emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList())
     private val keep = setOf("derived_pages.idx", "data.sums", "quarantine") + PackNames.manifestKeepNames()
     /** True once a full pass finished. Two overlapping passes wrote data.sums with different exclusion sets and the
@@ -502,6 +509,8 @@ object DataStore {
     }
 
     fun read(name: String): String {
+        // 2026-12-14: المحقون الأول — نفس الملف المشحون، بلا `dir` وبلا AssetManager (قياس JVM بلا `Context`).
+        injected?.let { m -> m[name]?.let { return it } }
         val t = if (name in report.servedFromOriginal) checkedText((assetOpen(name) ?: error("assets unavailable for $name")).bufferedReader()) else { verifyServed(name); checkedText(File(dir, name)) }
         // No schema is not the same as corrupt: a file outside the schema list is read as it is, once logged by name.
         if (SchemaGuard.policy(name) == SchemaGuard.Policy.PASS_UNVALIDATED) {

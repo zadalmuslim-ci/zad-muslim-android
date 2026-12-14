@@ -311,7 +311,7 @@ object Registry {
             ScreenDef("kbank", "بنك المعرفة", { KBank.manifest(); "الحديث" }) { ZadGlassPage { KBankScreen() } },
             // 2026-12-12: **شاشة الأماكن** — الـ٥٣ كلهم (اللي على الخريطة واللي بلا دبوس) بآياتهم وأسبابهم،
             // وفيها بحث. القايمة واحدة من الأصل المشحون، والأقسام للقراءة بس.
-            ScreenDef("places", "أماكن القرآن والسيرة", { KPlaces.listed().size.toString() }) { ZadGlassPage { PlacesScreen() } },
+            ScreenDef("places", "أماكن القرآن والسيرة", { need("مكان", KPlaces.listed().size) }) { ZadGlassPage { PlacesScreen() } },
             // 2026-12-13 (قرار main): **شاشة مستقلة «خريطة العالم»** — نفس الـcomposable اللي في أول شاشة
             // الأماكن، مدخل تاني. السبب: طبقة z0-3 (٥٩ كيلو) بقت بتتعرض من إطار العالم، وشاشة باسمها هي اللي
             // توصلها للمستخدم بدل ما تكون مدفونة في بلاطة «أماكن القرآن والسيرة» (بلاطة من ~١٢٠).
@@ -322,9 +322,9 @@ object Registry {
             }) { ZadGlassPage { ZadWorldMap(Modifier.fillMaxSize()) } },
             // 2026-12-12: **قصص القرآن** — ٤٢ موضوعًا و١١١ مقطعًا من `story_timeline_42.js`،
             // والنوع (`story_kind`) على المقطع: الذكر والجدال والخطاب مش سرد.
-            ScreenDef("stories", "قصص القرآن", { StoryData.topics().size.toString() }) { ZadGlassPage { StoryTimelineScreen() } },
+            ScreenDef("stories", "قصص القرآن", { need("موضوع", StoryData.topics().size) }) { ZadGlassPage { StoryTimelineScreen() } },
             // 2026-12-12: **تفاصيل المكان** — صفحة بسكرول (ملخص · آيات بنصها · قصة · تفسير · مصادر).
-            ScreenDef("placeDetail", "تفاصيل المكان", { KPlaceContent.byId().size.toString() }) { ZadGlassPage { PlaceDetailScreen() } },
+            ScreenDef("placeDetail", "تفاصيل المكان", { need("محتوى", KPlaceContent.byId().size) }) { ZadGlassPage { PlaceDetailScreen() } },
             // 2026-12-12 (طلب محمد، `placeItem`): مدخل الكتالوج «المدينة المنورة (يثرب)» كان بلا شاشة،
             // وصفحة المكان موجودة أصلًا — اللي كان ناقص إن حد يفتحها على مكان محدد.
             // @feature placeItem | المدينة المنورة (يثرب) | app/src/main/java/com/zadmuslim/app2/PlaceDetailScreen.kt::fun placeTitle | app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("placeItem" | partial | الشاشة بتفتح · محتواها من places_content.js: آياتها وتفسيرها على قد اللي في البيانات
@@ -336,7 +336,7 @@ object Registry {
             ScreenDef("aboutApp", "عن التطبيق", { AboutApp.versionLine }) { ZadGlassPage { AboutAppScreen(onOpen = { Nav.go(it, 1) }) } },
             // 2026-12-11: نفس قاعدة «null من قارئ محتوى = مش جاهز»: لو ملف الأذكار مش مقروء، الشاشة كانت بتترسم
             // فاضية (التبويبات والأبواب من نفس القايمة). الكارت بيقول السبب ويدّي زر استيراد.
-            ScreenDef("adhkarHisn", "أذكار الصباح والمساء", { AdhkarHost.items().size.toString() }) { ZadGlassPage {
+            ScreenDef("adhkarHisn", "أذكار الصباح والمساء", { need("ذكر", AdhkarHost.items().size) }) { ZadGlassPage {
                 val adhkarItems = remember { AdhkarHost.items() }
                 if (adhkarItems.isEmpty()) BookUnavailableCard("أذكار الصباح والمساء", "adhkarHisn", "محتوى الأذكار مش جاهز. بييجي مع حزمة المحتوى.", { Nav.go("corpusImport", 1) })
                 else AdhkarScreen(dark = Theme22Material.active().mode == "dark", fonts = rememberSkinCFonts(), title = "الأذكار", items = adhkarItems)

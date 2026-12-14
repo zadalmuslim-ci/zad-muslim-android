@@ -5,7 +5,13 @@ name: APK only (build, no tests, no gates)
 'on':
   push:
     branches: [ci/apk-only]
-  workflow_dispatch: null
+  workflow_dispatch:
+    inputs:
+      embed_corpus:
+        description: 'YES = embed the corpus in the APK; NO = keep it out'
+        type: choice
+        options: ['NO', 'YES']
+        default: 'NO'
 concurrency:
   group: apk-only-${{ github.sha }}
   cancel-in-progress: false
