@@ -260,8 +260,26 @@ object Notes {
 
     fun sanitize(text: String): String = text.trim().take(MAX_CHARS)
 
-    fun read(book: String, ref: String): String =
-        Guard.safe("note-read", "") { CryptoStore.read(key(book, ref))?.let { String(it) } ?: "" }
+    /** سبب آخر فشل قراءة — `null` = القراءة نفسها نجحت (وساعتها `""` معناها «مفيش ملاحظة»). */
+    @Volatile var lastError: String? = null
+        private set
+
+    /**
+     * 2026-12-14: «مفيش ملاحظة» و«مش قادر أقرأ الملاحظة» كانوا نفس النص الفاضي — وده اللي بيخلي
+     * المستخدم يفتكر اللي كتبه ضاع. دلوقتي: `lastError == null` ⇒ القراءة نجحت، و`""` معناها مفيش
+     * ملاحظة محفوظة. `lastError != null` ⇒ القراءة فشلت، والشاشة بتقولها.
+     */
+    fun read(book: String, ref: String): String {
+        val raw = try {
+            CryptoStore.read(key(book, ref))
+        } catch (e: Throwable) {
+            lastError = "تعذّرت قراءة ملاحظة «" + ref.trim() + "» في " + book.trim() + ": " + e.javaClass.simpleName
+            ErrLog.log("NOTE", lastError!!)
+            return ""
+        }
+        lastError = null
+        return raw?.let { String(it) } ?: ""
+    }
 
     // WRITE-NOW-CAP: 2048
     // WRITE-NOW-NAME-OK: اسم المخزن مبني من معرّف الكتاب والمرجع — نص محتوى مقصوص بـtrim، مش حمولة. البايتات هي اللي مقصوصة على MAX_CHARS.

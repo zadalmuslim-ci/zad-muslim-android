@@ -70,9 +70,20 @@ object SnapReader {
         l.isNotEmpty() && l.any { it.isNotBlank() }
     }
 
-    fun total(id: String): Int = Guard.safe("snap-total:$id", 0) {
-        val e = Jx.map(Snaps.map[id]) ?: return@safe 0
-        Jx.int(e["n"]) ?: 0
+    /** سبب فشل قراءة العدد — `null` = الرقم حقيقي. */
+    @Volatile var lastTotalError: String? = null
+        private set
+
+    fun total(id: String): Int {
+        // 2026-12-14: `0` كانت معناها «الملف مش مقروء» و«العدد صفر» في نفس الوقت.
+        val e = Jx.map(Snaps.map[id])
+        if (e == null) {
+            lastTotalError = "عدد «" + id + "» — تعذّرت قراءة اللقطة"
+            ErrLog.log("READ", lastTotalError!!)
+            return 0
+        }
+        lastTotalError = null
+        return Jx.int(e["n"]) ?: 0
     }
 
     /**
@@ -190,6 +201,8 @@ fun ContentScreen(id: String) {
     var dual by remember(id) { mutableStateOf(false) }
     var ruler by remember(id) { mutableStateOf(false) }
     var noteText by remember(id) { mutableStateOf(Notes.read(id, "screen")) }
+    // 2026-12-14: لو قراءة الملاحظة نفسها فشلت، الشاشة بتقولها بدل ما تعرض خانة فاضية كأن مفيش ملاحظة.
+    var noteReadError by remember(id) { mutableStateOf(Notes.lastError) }
     // الأربعة اللى كانت ناقصة + مفتاح القفل
     var paper by remember(id) { mutableStateOf(false) }
     var inkMode by remember(id) { mutableStateOf(false) }
@@ -280,6 +293,10 @@ fun ContentScreen(id: String) {
             }
             Text(ar(noteText.length) + " من " + ar(Notes.MAX_CHARS), color = ink, fontSize = Type.caption,
                 modifier = Modifier.testTag("cs_note_count"))
+            noteReadError?.let {
+                Text(it, color = ink, fontSize = Type.caption,
+                    modifier = Modifier.testTag("cs_note_read_error"))
+            }
             if (noteState.isNotEmpty()) {
                 Text(noteState, color = ink, fontSize = Type.caption,
                     modifier = Modifier.testTag("cs_note_state"))
