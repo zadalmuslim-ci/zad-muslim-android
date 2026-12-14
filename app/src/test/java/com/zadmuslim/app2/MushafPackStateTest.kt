@@ -35,13 +35,13 @@ class MushafPackStateTest {
     private fun packFile(): File? {
         val prop = System.getProperty("zad.mushafPack")
         if (prop != null && File(prop).isFile) return File(prop)
-        val rels = listOf(
-            "mushaf_pages.pack",
-            "build/outputs/content/mushaf_pages.pack",
-            "../build/outputs/content/mushaf_pages.pack",
-            "app/src/main/assets/mushaf_pages.pack",
-        )
-        for (rel in rels) {
+        // 2026-12-14 (عطل مقيس، رن 49208779890): التست كان بيقول UNMEASURED والحزمة في الشجرة.
+        // السبب: `refOrNull` بتحل نسبةً لمجلد `testdata/` (ref() = File(refRoot, rel))، فـ
+        // "app/src/main/assets/mushaf_pages.pack" بيبقى "testdata/app/src/main/assets/…" — مش موجود.
+        // `TestPaths.asset` هي اللي بتطلع لفوق ٥ مستويات وتلاقي `app/src/main/assets/`. جرّبتها: بتلاقيه.
+        runCatching { TestPaths.asset("mushaf_pages.pack") }.getOrNull()?.let { if (it.isFile) return it }
+        for (rel in listOf("mushaf_pages.pack", "build/outputs/content/mushaf_pages.pack",
+                           "../build/outputs/content/mushaf_pages.pack")) {
             val f = TestPaths.refOrNull(rel)
             if (f != null && f.isFile) return f
         }
