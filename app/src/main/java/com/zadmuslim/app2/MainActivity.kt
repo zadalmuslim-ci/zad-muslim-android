@@ -392,7 +392,10 @@ class MainActivity : ComponentActivity() {
                     // shown first — it always carries a working skip button, so it is an offer and never a wall.
                     // الأولوية القصوى: شهادة غلط ⇒ الشاشة دي بس، قبل أي تحميل وقبل أي شاشة تانية.
                     if (SignatureGuard.blocked) SigBlockedScreen(onExit = { finish() })
-                    else Column(Modifier.fillMaxSize()) {
+                    // 2026-12-14: صندوق واحد حوالين الشجرة كلها — اللوحة السريعة (EdgePanel.kt) طبقة فوق
+                    // أى شاشة. مفيش مسّ بالتنقّل: فتح اللوحة وقفلها مش بيمسّوا Nav ولا الـback stack.
+                    else Box(Modifier.fillMaxSize()) {
+                    Column(Modifier.fillMaxSize()) {
                         // وضع القراءة فقط: شريط واضح فوق كل الشاشات وسببه من SafeMode.line().
                         // 2026-12-12: الإقلاع اكتمل لما الشاشة الرئيسية تتركّب فعلًا — مش لما
                         // التحميل يخلص. الدالة دى اللى بتصفّر عدّاد الإقلاعات.
@@ -416,6 +419,8 @@ class MainActivity : ComponentActivity() {
                             else if (CorpusImport.needed && !CorpusImport.skipped) CorpusImportScreen()
                             else App(Data.quran)
                         }
+                    }
+                    EdgeHandleHost(reader = EdgePanel.isReaderRoute(Nav.target))
                     }
                     }
                 }

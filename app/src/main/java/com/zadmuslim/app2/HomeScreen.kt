@@ -41,6 +41,12 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextMeasurer
@@ -49,6 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import zadcore.Hijri
 import java.util.Calendar
@@ -82,6 +89,7 @@ import kotlin.math.roundToInt
  * عقدة تمرير تانية تنافس القائمة، وكل الشاشات بتفضل مركّبة فتاجاتها موجودة في كل التخطيطات.
  */
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 fun HomeScreen(defs: List<ScreenDef>, modifier: Modifier = Modifier, onOpen: (ScreenDef) -> Unit) {
     val d = ZadIdentity.current
     val theme = Theme22Material.active()
@@ -138,10 +146,35 @@ fun HomeScreen(defs: List<ScreenDef>, modifier: Modifier = Modifier, onOpen: (Sc
             // المجموعات المفتوحة في «أقسام قابلة للطي». الافتراضي مفتوح: التخطيط بيقفل بإيد المستخدم،
             // مش بيخبّي محتوى من أول مرة.
             val folded = remember(pages.size) { mutableStateMapOf<Int, Boolean>() }
+            // سحب لتحت في الرئيسية = يوم جديد. السحب هنا بس — الرئيسية هي المكان الوحيد اللي فيه
+            // تحديث، فسكرول القارئ وسحب صفحات المصحف ما بيتلمسوش (WardDay + WardToday.kt).
+            var refreshing by remember { mutableStateOf(false) }
+            LaunchedEffect(refreshing) {
+                if (!refreshing) return@LaunchedEffect
+                // الورد بيتحسب من جديد لما اليوم يتغيّر: نفس اليوم = نفس الورد، ويوم جديد = ورد جديد.
+                WardDay.version.intValue = WardDay.version.intValue + 1
+                delay(REFRESH_SPINNER_MS)
+                refreshing = false
+            }
+            PullToRefreshBox(
+                isRefreshing = refreshing,
+                onRefresh = {
+                    // SAFE-MAIN: معالج سحب من نظام الـrefresh، بيتنادى على الـmain thread.
+                    refreshing = true
+                },
+                modifier = Modifier.fillMaxSize(),
+            ) {
             LazyColumn(
                 Modifier.fillMaxSize().testTag("home_scroller"),
                 contentPadding = PaddingValues(bottom = dockReserve()),
             ) {
+                // ورد النهاردة أول عنصر في الرئيسية، والشعلة جوّاه — أول حاجة المستخدم بيشوفها.
+                item(key = "ward") {
+                    Box(
+                        Modifier.zadEnterD(d, 0)
+                            .padding(horizontal = dpx(DesignTokens.SCREEN_MARGIN.toFloat()), vertical = dpx(DesignTokens.SPACE[3].toFloat())),
+                    ) { WardTodayCard() }
+                }
                 item(key = "head") {
                     Box(Modifier.zadEnterD(d, 0)) { HomeHead(d, p, date, user, next, d.grid || layout.hero) }
                 }
@@ -229,6 +262,7 @@ fun HomeScreen(defs: List<ScreenDef>, modifier: Modifier = Modifier, onOpen: (Sc
                     Box(Modifier.zadEnterD(d, 1)) { ZadGroupHeader("الأقسام", d, p, tag = "home_sections") }
                 }
                 homeContent(d, p, layout, defs, pages, times, folded, ringTileH, onOpen)
+            }
             }
         }
     }

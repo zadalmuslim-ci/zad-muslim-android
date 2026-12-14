@@ -21,6 +21,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -105,6 +108,7 @@ private val ORNATE_NAME_BASE_SP: Float get() = ZadIdentity.textSp(ZadIdentity.Ro
 private val ORNATE_PRAYER_LABELS = listOf("الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء")
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 fun HomeOrnateScreen(
     modifier: Modifier = Modifier,
     defs: List<ScreenDef> = emptyList(),
@@ -138,6 +142,23 @@ fun HomeOrnateScreen(
         // المقاس من الشاشة نفسها مش من رقم ثابت: الميدالية بتاخد ٣٤٪ من الارتفاع كحد أقصى،
         // فالشاشة القصيرة (٦٤٠dp) مش بتدفع الكارت اللي تحت برّه — والباقي بيتسحب عموديًا.
         val medallionDp = min(maxWidth * 0.80f, maxHeight * 0.34f).coerceAtLeast(dpx(OrnateGeometry.MEDALLION_MIN_DP))
+        // سحب لتحت هنا كمان: التصميم الزخرفي رئيسية برضه، والمستخدم مش مطالب يعرف إن التحديث
+        // موجود في تخطيط واحد بس. نفس الحالة ونفس الحساب (WardDay).
+        var refreshing by remember { mutableStateOf(false) }
+        LaunchedEffect(refreshing) {
+            if (!refreshing) return@LaunchedEffect
+            WardDay.version.intValue = WardDay.version.intValue + 1
+            kotlinx.coroutines.delay(REFRESH_SPINNER_MS)
+            refreshing = false
+        }
+        PullToRefreshBox(
+            isRefreshing = refreshing,
+            onRefresh = {
+                    // SAFE-MAIN: معالج سحب من نظام الـrefresh، بيتنادى على الـmain thread.
+                    refreshing = true
+                },
+            modifier = Modifier.fillMaxSize(),
+        ) {
         LazyColumn(
             Modifier.fillMaxSize().padding(horizontal = dpx(ORNATE_FRAME_INSET_DP)),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
@@ -146,6 +167,9 @@ fun HomeOrnateScreen(
             ),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            item(key = "ward") {
+                Box(Modifier.fillMaxWidth().padding(bottom = dpx(ZadIdentity.space(2)))) { WardTodayCard() }
+            }
             item(key = "head") { OrnateHead() }
             item(key = "next") { OrnateNextLabel() }
             item(key = "medallion") {
@@ -185,6 +209,7 @@ fun HomeOrnateScreen(
             }
             item(key = "place") { OrnatePlaceCard(place, date) }
             item(key = "tail") { OrnateTail() }
+        }
         }
         // الإطار فوق المحتوى: بيتقيس على أبعاد الشاشة نفسها، فمش بيتأثر بالتمرير ولا بالمقاس.
         OrnateFrame(Modifier.fillMaxSize())
