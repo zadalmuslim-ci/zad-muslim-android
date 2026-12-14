@@ -99,8 +99,8 @@ and `CorpusImportCheckTest.contentInTheApkTreeMeansNoImportScreenEvenWithNoPack`
 
 ## (14) four gates reported green; only a planted fault tells you whether the green is real -> gates: G88 · G442 · G203 · G_License
 2026-12-14. A gate that stays green with the fault it exists to catch is worse than no gate: it is a
-promise the project relies on. So each of these four was given the fault it exists to catch, planted on
-a real copy of `c81653d2`, measured, then removed. **All four went red and named what they found.**
+promise the project relies on. Each of these four was given the fault it exists to catch, planted on a
+real copy of the tree, measured, then removed. **All four went red and named what they found.**
 
 | gate | fault planted | line it printed |
 |---|---|---|
@@ -122,3 +122,22 @@ own header row being read as data) and `ry12014` (a key absent from `oi_books.js
 **A planted fault must land where the gate actually measures.** The first `G88` attempt put the pale
 ink in `PaperTone.inkHex`; the gate did not move, because `L2` computes contrast from the `Themes22`
 palettes. The gate was right and the experiment was wrong — say so before reporting a gate as blind.
+
+## (15) known scope limits of gates that are otherwise honest — do not read these greens as coverage
+`G88` (contrast) computes from the `Themes22` palettes and its own `inkOn` logic. It does **not** read
+`PaperTone.inkHex` (`app/src/main/java/com/zadmuslim/app2/PaperTone.kt`), which is the function the
+screens actually call to pick the ink. A defect that lands inside `inkHex` — a pale colour returned
+there — moves no counter and prints the same numbers. Proven 2026-12-14: planting `"#DDDDDD"` as the
+return of `inkHex` left `G88` green with byte-identical output. **So a `G88` green covers the palettes,
+not every ink the app draws.** Closing it means either making `inkHex` read from the palettes or adding
+a check that compares the two; until then, treat this line as the limit.
+
+`G212` (write results) does not flag a write whose value is dropped as the **tail of a `when` branch**:
+```kotlin
+fun f(p: Int) { when (p) { 1 -> CryptoStore.write("k", byteArrayOf(2)); else -> println("y") } }
+```
+Measured 2026-12-14: the same write followed by another statement in the branch is caught
+(`statement-then-more`), and a write used as the `when` **condition** is correctly treated as consumed —
+but the branch-tail form is missed, because deciding it needs the `when`'s own context (is the whole
+`when` a value or a statement?). `Guard.safe(…, Unit) { write }` is covered by `G441`; this form has no
+other gate.

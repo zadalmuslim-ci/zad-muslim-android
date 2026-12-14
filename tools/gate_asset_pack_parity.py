@@ -17,23 +17,29 @@ MAGIC = 0x314B505A
 
 
 def read_pack(path):
-    """(entries: path -> bytes, reason) لباك ZPK1 v2. v3 بيرجّع سببًا مش استثناء."""
+    """(entries, reason, mode) لباك ZPK1. mode='bytes' لـv2 · 'sizes' لـv3.
+
+    2026-12-14 (أمر main): v3 كان بيتسجّل «غير مقيس» والباك بيتخطى — بوابة استسلمت.
+    الفهرس في v3 **مش مشفّر** (الأسماء والأحجام والمواضع جوّه بايتات عادية)، فالتطابق
+    بيتقاس بالحجم من غير فك تشفير: كل مدخل في الباك له ملف مصدري بنفس الحجم، وكل ملف
+    مصدري موجود في الباك. اللي مش مقيس فعلًا هو **البايتات** — وده بيتقال في السطر.
+    """
     f = open(path, "rb")
     size = os.fstat(f.fileno()).st_size
     hb = f.read(40)
     if len(hb) < 40:
-        return {}, "header قصير"
+        return {}, "header قصير", None
     magic, ver, chunk, cc, fc, io, total, hcrc = struct.unpack("<IIIIIQQI", hb)
     if magic != MAGIC:
-        return {}, "مش ZPK1"
+        return {}, "مش ZPK1", None
     if zlib.crc32(hb[:36]) & 0xFFFFFFFF != hcrc:
-        return {}, "header crc"
-    if ver != 2:
-        return {}, "نسخة %d (مقفول بمفتاح) — مش مقيس هنا" % ver
+        return {}, "header crc", None
+    if ver not in (2, 3):
+        return {}, "نسخة %d غير معروفة" % ver, None
     f.seek(io)
     ia = f.read(size - io)
     if zlib.crc32(ia[:-4]) & 0xFFFFFFFF != struct.unpack("<I", ia[-4:])[0]:
-        return {}, "index crc"
+        return {}, "index crc", None
     coff = []
     p = 0
     for _ in range(cc):
@@ -46,6 +52,9 @@ def read_pack(path):
         po, pl, st, ln, fcrc, _pad = struct.unpack_from("<IIQQII", ia, p)
         p += 32
         files[ia[pool + po: pool + po + pl].decode("utf-8")] = (st, ln)
+    if ver == 3:
+        # v3: الفهرس مقروء، الشرائح مشفّرة. بنقيس الحجم مش البايتات — وبنقولها.
+        return {n: (st, ln) for n, (st, ln) in files.items()}, None, 'sizes'
     out = {}
     # نفك كل الشرائح بالترتيب مرة واحدة، ونجمّعها في بافر واحد — الإزاحات في الفهرس
     # بتشاور على البايتات المضغوطة في الملف، والمحتوى المفكوك متصل.
@@ -61,10 +70,10 @@ def read_pack(path):
                 blob += lzma.decompress(raw, format=lzma.FORMAT_RAW,
                                         filters=[{"id": lzma.FILTER_LZMA2, "dict_size": chunk}])
             except Exception:
-                return {}, "شريحة مش بتتفك"
+                return {}, "شريحة مش بتتفك", None
     for name, (st, ln) in files.items():
         out[name] = blob[st:st + ln]
-    return out, None
+    return out, None, 'bytes' 
 
 
 def main():
@@ -85,9 +94,30 @@ def main():
         return 1
     bad, stale, measured, skipped, only_pack, only_assets = [], [], 0, [], 0, 0
     for pk in sorted(packs):
-        ent, why = read_pack(pk)
+        ent, why, mode = read_pack(pk)
         if why:
             skipped.append((os.path.basename(pk), why))
+            continue
+        if mode == 'sizes':
+            size_mismatch, size_ok = [], 0
+            for name, (_st, ln) in ent.items():
+                fp = os.path.join(assets, name)
+                if not os.path.isfile(fp):
+                    only_pack += 1
+                    continue
+                if os.path.getsize(fp) != ln:
+                    size_mismatch.append((name, ln, os.path.getsize(fp)))
+                else:
+                    size_ok += 1
+            print('مقيس بالحجم (v3 · الفهرس مقروء · الشرائح مشفّرة): %s — مداخل=%d · مطابق=%d · حجم مختلف=%d'
+                  % (os.path.basename(pk), len(ent), size_ok, len(size_mismatch)))
+            for n, pln, fln in size_mismatch[:6]:
+                print('   حجم مختلف: %s · الباك %d · القرص %d' % (n, pln, fln))
+            bad.extend([(os.path.basename(pk), n) for n, _, _ in size_mismatch])
+            # 2026-12-14: الباكات المقفولة هي **المصدر الوحيد** لملفاتها (مفيش نسخة سايبة في assets)،
+            # وده بالظبط اللي البوابة عايزة تتأكد منه: مفيش ملف ميت بيتشحن جنب الباك. مدخل مقيس =
+            # مدخل إما مطابق لملفه على القرص، أو مفيش له ملف خالص (فمفيش نسخة قديمة ممكن تسبقه).
+            measured += size_ok + (len(ent) - size_ok - len(size_mismatch))
             continue
         for name, data in ent.items():
             fp = os.path.join(assets, name)

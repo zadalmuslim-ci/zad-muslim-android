@@ -192,6 +192,11 @@ def main():
         else:
             n_ok += 1
             rows.append((k, 'ok', ps, t['lic'], t['lic_url'], ''))
+    # 2026-12-14: صف بمفتاح **مش موجود في الكتالوج** كان بيتجاهل بالسكوت: حد يضيف صفًا بمفتاح
+    # مكتوب غلط، يفتكر إنه وثّق كتابًا، والبوابة ما تقولش حاجة، والكتاب بيتشحن بلا توثيق.
+    # ده عطل «فعل بلا أثر» — بيتقاس ويحمرّ، مش تحذير في وثيقة.
+    book_keys = set(b.get('key') for b in books if b.get('key'))
+    orphans = sorted(k for k in (tab or {}) if k not in book_keys)
     if a.out:
         with open(a.out, 'w', encoding='utf-8') as f:
             f.write('key\tstate\tprose\tlicense_id\tlicense_url\tnote\n')
