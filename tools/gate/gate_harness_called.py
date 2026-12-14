@@ -28,19 +28,52 @@ NAME = "كل أداة بوابة ليها مستدعٍ فعلي (مستوردة 
 SKIP = {'gate_common', 'gate_id_claims', 'gate_harness_called', '__init__'}
 
 
+def _call_types(root):
+    """كل مسارات الاستدعاء الفعلية، بنوعها — مش `import` بس.
+
+    2026-12-14 (G672): الفحص القديم كان بيدوّر على `import X` في أول سطر أو اسم الملف في نص
+    الـworkflow. أربع طرق استدعاء موجودة في الشجرة كانت بتتفوّت، فـ٥٧ أداة شغالة اتقال عليها «ميتة»:
+      · `tools/gate_all.py` قايمة SUBPROC (بتتنفّذ كـsubprocess من `verify.yml`)
+      · `tools/gates.py` بينادي بالمسار: `os.path.join(here, 'X.py')` أو `_gate_mod_path(root, "X.py")`
+      · `importlib.import_module("X")`
+      · `app/build.gradle.kts` بينفّذها وقت التغليف (verifySigning)
+    و`gate_all-artifact` مش استدعاء حقيقي: `gate_all._subproc_job` بترجّع SKIP قبل أي محاولة.
+    """
+    out = {}
+    gpy = os.path.join(root, 'tools', 'gates.py')
+    src = open(gpy, encoding='utf-8').read() if os.path.isfile(gpy) else ''
+    for m in re.findall(r'^\s*import\s+([A-Za-z_][A-Za-z0-9_]*)', src, re.M):
+        out.setdefault(m, set()).add('direct')
+    for m in re.findall(r'import_module\(\s*["\']([A-Za-z0-9_]+)["\']', src):
+        out.setdefault(m, set()).add('importlib')
+    for m in re.findall(r'["\']([A-Za-z0-9_]+)\.py["\']', src):
+        out.setdefault(m, set()).add('path')
+    ga = os.path.join(root, 'tools', 'gate_all.py')
+    if os.path.isfile(ga):
+        gasrc = open(ga, encoding='utf-8').read()
+        for m, mode in re.findall(r'\(\s*["\']([A-Za-z0-9_]+)["\']\s*,\s*["\'](root|artifact|dir)["\']', gasrc):
+            out.setdefault(m, set()).add('gate_all-' + mode)
+    for p in sorted(glob.glob(os.path.join(root, '.github', 'workflows', '*.yml'))) + \
+            sorted(glob.glob(os.path.join(root, '.github', 'workflows', '*.yaml'))):
+        wf = open(p, encoding='utf-8', errors='replace').read()
+        for m in re.findall(r'([A-Za-z0-9_]+)\.py', wf):
+            out.setdefault(m, set()).add('workflow')
+    gr = os.path.join(root, 'app', 'build.gradle.kts')
+    if os.path.isfile(gr):
+        gsrc = open(gr, encoding='utf-8', errors='replace').read()
+        for m in re.findall(r'([A-Za-z0-9_]+)\.py', gsrc):
+            out.setdefault(m, set()).add('gradle')
+    return out
+
+
 def scan(root):
     gpy = os.path.join(root, 'tools', 'gates.py')
-    wf_dir = os.path.join(root, '.github', 'workflows')
     if not os.path.isfile(gpy):
         return None, 'MISSING tools/gates.py'
-    src = open(gpy, encoding='utf-8').read()
-    imported = set(re.findall(r'^\s*import\s+([A-Za-z_][A-Za-z0-9_]*)', src, re.M))
-    wf = ''
-    for p in sorted(glob.glob(os.path.join(wf_dir, '*.yml'))) + sorted(glob.glob(os.path.join(wf_dir, '*.yaml'))):
-        wf += open(p, encoding='utf-8', errors='replace').read()
+    calls = _call_types(root)
     mods = sorted(glob.glob(os.path.join(root, 'tools', 'gate_*.py'))) + \
         sorted(glob.glob(os.path.join(root, 'tools', 'gate', '*.py')))
-    checked, orphans = 0, []
+    checked, orphans, unmeasured = 0, [], []
     for p in mods:
         base = os.path.basename(p)[:-3]
         if base in SKIP:
@@ -49,22 +82,31 @@ def scan(root):
         if "__name__ == '__main__'" not in text and '__name__ == "__main__"' not in text:
             continue          # مكتبة، مش أداة بتنفّذ
         checked += 1
-        if base in imported or base in wf:
+        kinds = calls.get(base, set())
+        if not kinds:
+            orphans.append(base)
             continue
-        orphans.append(base)
-    return (checked, orphans), ''
+        live = {k for k in kinds if k != 'gate_all-artifact'}
+        if not live:
+            unmeasured.append(base)
+    return (checked, orphans, unmeasured), ''
 
 
 def gate(root='.'):
     res, err = scan(root)
     if res is None:
         return False, err
-    checked, orphans = res
+    checked, orphans, unmeasured = res
     if checked == 0:
         return False, 'صفر أداة بوابة اتفحصت — الفحص مش قايس حاجة (FAIL مش PASS)'
     if orphans:
         return False, '%d/%d أداة بوابة مالهاش مستدعٍ: %s' % (len(orphans), checked, ' · '.join(orphans[:6]))
-    return True, '%d/%d أداة بوابة ليها مستدعٍ (مستوردة في gates.py أو في workflow)' % (checked, checked)
+    if unmeasured:
+        return False, ('%d/%d أداة اسمها في gate_all بموديل artifact — بتتخطى قبل أي محاولة '
+                       '(gate_all._subproc_job) ⇒ UNMEASURED مش مستدعاة: %s'
+                       % (len(unmeasured), checked, ' · '.join(unmeasured[:6])))
+    return True, ('%d/%d أداة بوابة ليها مستدعٍ حقيقي '
+                  '(direct/importlib/path/gate_all-root/dir/workflow/gradle)' % (checked, checked))
 
 
 def selftest():

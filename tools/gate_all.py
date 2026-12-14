@@ -75,6 +75,7 @@ SUBPROC = [
 ]
 
 SKIP = "SKIP"
+UNMEASURED = "UNMEASURED"   # مسجّل في gate_all لكن مش بينفّذ: موديل artifact بلا مدخلات
 
 
 def _last_line(text, n=160):
@@ -111,7 +112,9 @@ def _gate_job(args):
 def _subproc_job(args):
     root, mod, mode, to, why = args
     if mode == "artifact":
-        return mod, "SKIP", 0.0, "مش مقيسة محليًا: " + why
+        # 2026-12-14 (G672): SKIP كانت بتتطبع وتعدّي. الحالة اسمها UNMEASURED وبتتعدّ
+        # في الملخص، و--release بيفشل عليها: بوابة مكتوبة ومستحيل تشتغل مش تغطية.
+        return mod, UNMEASURED, 0.0, "UNMEASURED: " + why
     t0 = time.time()
     # "dir": البوابة بتاخد `--dir` على مجلد أجزاء oi_lz مش جذر الشجرة
     argv = ([sys.executable, os.path.join(HERE, mod + ".py"), "--dir",
@@ -291,6 +294,7 @@ def main(argv):
 
     bad = [r for r in all_rows if r["verdict"] in ("FAIL", "BROKEN")]
     skipped = [r["id"] for r in all_rows if r["verdict"] == SKIP]
+    unmeasured = [r["id"] for r in all_rows if r["verdict"] == UNMEASURED]
     na = [r["id"] for r in all_rows if r["verdict"] == "N/A"]
     miss = [g for g, v in can.items() if v[0] != v[1]] if can else []
     if bad:
@@ -299,6 +303,8 @@ def main(argv):
         print("# SKIP(%d): %s" % (len(skipped), ",".join(skipped)))
     if na:
         print("# N/A(%d): %s" % (len(na), ",".join(na)))
+    if unmeasured:
+        print("# UNMEASURED(%d): %s" % (len(unmeasured), ",".join(unmeasured)))
     if miss:
         print("# كاناري فوتت: " + ",".join(miss))
     # 2026-12-13 (main): N/A بلا سبب مكتوب = FAIL في وضع الإصدار. السبب لازم يكون نص مقيس،
@@ -308,10 +314,10 @@ def main(argv):
     if na_noreason:
         print("# N/A بلا سبب مكتوب (FAIL): " + ",".join(na_noreason))
         bad = bad + [{"id": x, "verdict": "FAIL"} for x in na_noreason]
-    if a.release and (bad or skipped or na or miss):
-        print("# RELEASE: فشل — SKIP/N-A/كاناري-فوتت ممنوعين في وضع الإصدار")
+    if a.release and (bad or skipped or na or unmeasured or miss):
+        print("# RELEASE: فشل — SKIP/UNMEASURED/N-A/كاناري-فوتت ممنوعين في وضع الإصدار")
         return 1
-    return 1 if bad else (2 if (na or skipped) else 0)
+    return 1 if bad else (2 if (na or skipped or unmeasured) else 0)
 
 
 if __name__ == "__main__":
