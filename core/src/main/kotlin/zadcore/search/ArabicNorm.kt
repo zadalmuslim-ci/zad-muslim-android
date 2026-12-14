@@ -58,7 +58,7 @@ object ArabicNorm {
     /** التشكيل والتطويل: حركات، تنوين، شدّة، سكون، مدّة، علامات الوقف القرآنية، والكشيدة. */
     private fun isMark(c: Char): Boolean {
         val t = c.code
-        return t in 0x0610..0x061A || t in 0x064B..0x065F || t == 0x0670 || t in 0x06D6..0x06ED ||
+        return t in 0x0610..0x061A || t in 0x064B..0x065F || t in 0x06D6..0x06ED ||
             t == 0x0640 || t in 0x08D3..0x08FF
     }
 
@@ -77,6 +77,11 @@ object ArabicNorm {
         val nfkc = Normalizer.normalize(cs.subSequence(from, to), Normalizer.Form.NFKC)
         val sb = StringBuilder(nfkc.length)
         for (c in nfkc) {
+            // 2026-12-14 (G620): الألف الخنجرية كانت بتتشال (إِبۡرَٰهِيمَ ⇒ ابرهيم) و`SearchNorm` بيحوّلها ألف
+            // (⇒ ابراهيم)، فالكلمة الواحدة كان ليها شكلين حسب التبويب. المقاس على ١٠٥٬٧١١ كلمة من الكوربس
+            // (`tools/norm_parity_measure.py`): ١٠٢٬٧٣٠ مطابقة و٢٬٩٨١ مختلفة، وكل الـ٢٬٩٨١ ألف خنجرية.
+            // الفهرس المشحون فيه الشكلين أصلًا (`SearchNorm.daggerForms`) فمفيش إعادة بناء.
+            if (c.code == 0x0670) { sb.append('ا'); continue }
             if (isInvisible(c) || isMark(c)) continue
             val u = UNIFY[c]
             if (u != null) { sb.append(u); continue }

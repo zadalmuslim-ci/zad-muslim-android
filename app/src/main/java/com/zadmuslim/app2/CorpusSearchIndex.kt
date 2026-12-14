@@ -534,7 +534,10 @@ object CorpusSearchIndex {
     fun unknownTerms(query: String): List<String> {
         val ix = zsi ?: return emptyList()
         return try {
-            zadcore.SearchNorm.terms(query).filter { ix.docFreq(it) <= 0 }
+            // 2026-12-14 (G620): نفس التطبيع اللي بيتبحث بيه فوق (٢٦٢ · ٣٣٩) — كان `SearchNorm` هنا
+            // و`ArabicNorm` هناك، فالكلمة الواحدة تتطبّع بشكلين في نفس الملف: البحث يلاقيها و«مش في الفهرس»
+            // يقول عليها مش موجودة. الألف الخنجرية كانت الفرق (٢٬٩٨١ كلمة مقيسة بـ`tools/norm_parity_measure.py`).
+            ArabicNorm.terms(query).filter { ix.docFreq(it) <= 0 }
         } catch (e: Throwable) {
             // قائمة «كلمات مش موجودة» فاضية معناها «كل الكلمات موجودة» — وده استنتاج غلط من فشل قراءة.
             ReadFail.fail("search.unknown", query.take(40), e.javaClass.simpleName)
