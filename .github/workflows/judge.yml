@@ -13,6 +13,22 @@ on:
     paths:
       - '.judge/**'
   workflow_dispatch:
+    inputs:
+      # مصفوفة الفروع بصيغة JSON — عشان نقارن أكتر من شجرة في رن واحد.
+      refs_json:
+        description: 'فروع/الـshas بصيغة JSON، مثال: ["72cde89d","ci/patches-30"]'
+        required: false
+        default: '["72cde89d","ci/patches-30"]'
+      # X1 (أمر main 2026-12-14): عدّاد الفشل لازم يتقاس على إعداد واحد ثابت — لو اتغيّر مع
+      # الـheap يبقى عدّاد الـ٢٠٣ مضلّل. الافتراضي 1600m (نفس app/build.gradle.kts:540).
+      test_heap:
+        description: 'heap الـtest JVM (testHeap) — 1600m أو 4000m'
+        required: false
+        default: '1600m'
+      filter:
+        description: 'فلتر --tests اختياري (فاضي = كل التستات)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -36,8 +52,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # الفروع اللي بتتحاكم في نفس الرن. اتعدّل هنا وخلاص.
-        ref: ['72cde89d', 'ci/patches-30']
+        # الفروع اللي بتتحاكم في نفس الرن — من الـinput، والافتراضي زي ما كان.
+        ref: ${{ fromJSON(github.event.inputs.refs_json || '["72cde89d","ci/patches-30"]') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -91,7 +107,12 @@ jobs:
         run: |
           set -o pipefail
           rc=0
-          gradle :app:testDebugUnitTest --no-daemon --continue > full-test.log 2>&1 || rc=$?
+          # X1: heap التست نفسه من الـinput — رقم واحد ثابت لكل مقارنة.
+          TARGS=()
+          if [ -n "${{ github.event.inputs.filter }}" ]; then TARGS=(--tests "${{ github.event.inputs.filter }}"); fi
+          echo "TEST_HEAP=${{ github.event.inputs.test_heap || '1600m' }} FILTER=${TARGS[*]:-كل التستات}"
+          gradle :app:testDebugUnitTest -PtestHeap=${{ github.event.inputs.test_heap || '1600m' }} \
+            "${TARGS[@]}" --no-daemon --continue > full-test.log 2>&1 || rc=$?
           python3 - <<'PY'
           import glob, xml.etree.ElementTree as ET
           tests=fail=skip=files=0
@@ -186,7 +207,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ref: ['72cde89d', 'ci/patches-30']
+        ref: ${{ fromJSON(github.event.inputs.refs_json || '["72cde89d","ci/patches-30"]') }}
         shard: [0, 1, 2, 3]
     steps:
       - uses: actions/checkout@v4
