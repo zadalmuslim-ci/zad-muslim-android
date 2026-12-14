@@ -24,3 +24,4 @@ androidx.compose.ui:ui-test-manifest	BOM 2024.09.00	Apache-2.0	Google Maven	none
 androidx.benchmark:benchmark-macro-junit4	1.5.0	Apache-2.0	Google Maven	none	n	https://dl.google.com/dl/android/maven2/androidx/benchmark/benchmark-macro-junit4/1.5.0/benchmark-macro-junit4-1.5.0.pom
 androidx.test.uiautomator:uiautomator	2.3.0	Apache-2.0	Google Maven	none	n	https://dl.google.com/dl/android/maven2/androidx/test/uiautomator/uiautomator/2.3.0/uiautomator-2.3.0.pom
 com.batoulapps.adhan:adhan	1.2.1	MIT	Maven Central	none	y	https://raw.githubusercontent.com/batoulapps/adhan-java/v1.2.1/LICENSE
+com.mikepenz:aboutlibraries-compose-m3	11.6.3	Apache-2.0	https://github.com/mikepenz/AboutLibraries	none	y	https://repo1.maven.org/maven2/com/mikepenz/aboutlibraries-compose-m3/11.6.3/aboutlibraries-compose-m3-11.6.3.pom · permissions: aboutlibraries-compose-m3-android-11.6.3.aar AndroidManifest فيه صفر سطر permission
