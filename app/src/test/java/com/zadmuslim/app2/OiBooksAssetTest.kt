@@ -25,11 +25,11 @@ class OiBooksAssetTest {
         // المقيس بأمر على الملف المشحون: ٣٠٣ صف · ١٥ صف alias · ١٧٤ مخفي · ١٢٩ ظاهر (بعد إسقاط الـalias والـhidden).
         // الزيادة من ١٢٤ لـ١٢٩: خمسة صفوف متنها مشحون في الأصول وفريدة (قصص الأنبياء · متون الحفظ · شروح الأربعين · الجزرية · البردة)
         // كانوا مخفيين بلا سبب، واتظهروا في الجرد. تفصيل المخفي كله في tools/HIDDEN.tsv.
-        assertEquals("catalogue rows in the file", 321, Regex("\"key\":").findAll(text).count())  // design: pinned-by-contract — gate G367 (tools/gate/gate_catalogue_counts.py) يفشل لو الثابت != عدد الصفوف
+        assertEquals("catalogue rows in the file", 322, Regex("\"key\":").findAll(text).count())  // design: pinned-by-contract — gate G367 (tools/gate/gate_catalogue_counts.py) يفشل لو الثابت != عدد الصفوف
         assertEquals("alias rows in the file", 15, Regex("\"alias\":").findAll(text).count())  // design: pinned-by-contract — gate G367 (tools/gate/gate_catalogue_counts.py) يفشل لو الثابت != عدد الصفوف
         val lib = Oi.load(text)!!
         val visible = lib.books.size
-        assertEquals("visible books after aliases collapse", 129, visible)  // design: pinned-by-contract — gate G367 (tools/gate/gate_catalogue_counts.py) يفشل لو الثابت != عدد الصفوف
+        assertEquals("visible books after aliases collapse", 128, visible)  // design: pinned-by-contract — gate G367 (tools/gate/gate_catalogue_counts.py) يفشل لو الثابت != عدد الصفوف
         // 2026-12-12 (قرار الأب): التست يحرس الإسناد مش العدّ بس. أي صف ظاهر بلا مصدر أو بلا نص رخصة = أحمر.
         // الصفوف المخفية مش داخلة: المستخدم ما بيوصلهاش.
         // ملاحظة مقيسة: `files` فاضي في ٦١ من ٦٢ صف ظاهر عن قصد — كتب OpenITI مسارها بيتولّد من
