@@ -694,7 +694,7 @@ jobs:
           shopt -s nullglob
           shard_csvs=(app/build/test-out/screens/buttons_jvm.shard*.csv screens/buttons_jvm.shard*.csv)
           if [ "${#shard_csvs[@]}" -gt 0 ]; then
-            python3 tools/ci/merge_sweep_shards.py . || echo "::warning::دمج شاردات الـsweep رجّع خطأ"
+            python3 tools/ci/merge_sweep_shards.py . || { echo "::error::دمج شاردات الـsweep رجّع خطأ — الأرقام اللي تحت مش دمج"; exit 1; }
           fi
           # 2026-12-13 (قرار محمد): الملف مش موجود = FAIL · موجود وفاضي = FAIL · فيه صفوف = PASS بالعدد.
           # 2026-12-13: الـCSV بيتكتب في `test-out/screens/` والخطوة كانت بتدوّر عليه في `test-out/` —

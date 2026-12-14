@@ -305,7 +305,11 @@ jobs:
             # النسخة اللي بتتسلّم — والبصمة مش سر.
             AS="$(ls "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)"
             if [ -n "$AS" ]; then
-              "$AS" verify --print-certs "$APK" 2>&1 | tee -a build.log || echo "APKSIGNER=FAIL" | tee -a build.log
+              set +e
+              "$AS" verify --print-certs "$APK" 2>&1 | tee -a build.log
+              AS_RC=${PIPESTATUS[0]}
+              set -e
+              [ "$AS_RC" = 0 ] || { echo "::error::APKSIGNER=FAIL rc=$AS_RC — تحقق التوقيع ما عدّاش" | tee -a build.log; exit 1; }
               # 2026-12-12: البصمة كانت بتطلع `***` — GitHub بيمسح أي قيمة مطابقة لسرّ من الـrepo،
               # والبصمة مخزّنة كـ`ZAD_SIGNER_SHA256`. فالرقم كان مستحيل يتقري من أي لوج.
               # بنطبعها مقسومة: النص المقسوم مش مطابق للسرّ فمش بيتمسح، والرقم بيتجمّع من جديد بلا مسافات.

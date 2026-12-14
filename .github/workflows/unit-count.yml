@@ -114,7 +114,8 @@ jobs:
           gradle :app:testDebugUnitTest -Pzad.embedCorpus=YES --tests '*SelfCheck*' \
             --no-daemon --continue > selfcheck.log 2>&1 || true
           echo "=== SELFCHECK_30 ==="
-          grep -h "SELFCHECK_30" selfcheck.log || echo "SELFCHECK_30: التست ما طبعش سطر — مش مقيس (مش صفر)"
+          grep -h "SELFCHECK_30" selfcheck.log \
+            || { echo "::error::SELFCHECK_30 مش مقيس — التست ما طبعش السطر، والرقم ده بيدخل التقرير"; exit 1; }
           grep -h "SELFCHECK_30_VERDICT\|SELFCHECK_30_FAILED\|SELFCHECK_30_REPAIRED" selfcheck.log || true
           echo "=== أي فشل كومبايل/تست ==="
           grep -nE "^e: |FAILED|Unresolved" selfcheck.log | head -20 || true

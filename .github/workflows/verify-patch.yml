@@ -173,7 +173,7 @@ jobs:
             # غير المعرّفة (اسم · استعمالات · أول موضع). بتتقرا من كوميت الدفع نفسه لأن الشيكأوت
             # على الأساس، والأداة مش في الأساس.
             if git show "$GITHUB_SHA:tools/parse_compile_errors.py" > "$RUNNER_TEMP/pce.py" 2>/dev/null; then
-              python3 "$RUNNER_TEMP/pce.py" compile-main.log || echo "::warning::parse_compile_errors.py وقع — قايمة الأسماء الناقصة مش هتطلع (اللوج فيه الأخطاء الخام تحت)"
+              python3 "$RUNNER_TEMP/pce.py" compile-main.log || echo "::error::parse_compile_errors.py وقع — قايمة الأسماء الناقصة مش هتطلع (اللوج فيه الأخطاء الخام تحت)"
             else
               echo "::warning::tools/parse_compile_errors.py مش في كوميت الدفع — قايمة الأسماء الناقصة مش هتطلع"
             fi

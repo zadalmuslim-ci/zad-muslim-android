@@ -73,7 +73,8 @@ jobs:
       - name: Canary proof fresh (G300 reads this file)
         run: |
           set -uo pipefail
-          python3 tools/canary_proof.py --out tools/CANARY_PROOF.tsv || echo "::warning::canary_proof exited $? — G300 will report PROOF STALE"
+          python3 tools/canary_proof.py --out tools/CANARY_PROOF.tsv \
+            || { echo "::error::canary_proof exited $? — G300 هتقرا ملف دليل ناقص، والرن مش مقيس"; exit 1; }
       - name: المفتاح الثابت (secrets الريبو)
         env:
           KS_B64: ${{ secrets.ZAD_KEYSTORE_B64 }}
