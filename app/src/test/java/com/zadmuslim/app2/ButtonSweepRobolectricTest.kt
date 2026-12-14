@@ -289,7 +289,13 @@ class ButtonSweepRobolectricTest {
 
         val only = System.getProperty("sweep.ids")?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet()
         val all = Registry.all()
-        val screens = if (only == null) all else all.filter { it.id in only }
+        val base = if (only == null) all else all.filter { it.id in only }
+        /* 2026-12-14 (قرار main، مقيس): ٢٩ دقيقة على ٢٨٠ شاشة = ٦.٢ ثانية/شاشة، والجوب مسقوف ٣٥ دقيقة.
+           التقسيم بالـindex على الكل بالتساوي — مش بالاسم ولا بنوع الشاشة، عشان التوزيع يبقى مضمون. */
+        val shardIdx = (System.getProperty("sweep.shard")?.toIntOrNull() ?: 0).coerceAtLeast(0)
+        val shards = (System.getProperty("sweep.shards")?.toIntOrNull() ?: 1).coerceAtLeast(1)
+        val screens = if (shards <= 1) base else base.filterIndexed { i, _ -> i % shards == shardIdx }
+        println("SWEEP_SHARD shard=" + shardIdx + "/" + shards + " screens=" + screens.size + " of=" + base.size)
         assertTrue("مفيش شاشة مسجّلة (registry=" + all.size + ")", screens.isNotEmpty())
 
         val current = mutableStateOf(screens.first())
@@ -313,8 +319,18 @@ class ButtonSweepRobolectricTest {
         val startedAt = System.currentTimeMillis()
         var truncated = false
 
-        val rows = ArrayList<String>()
-        rows.add("screen,index,label,outcome,px,filled,named")
+        /* 2026-12-14 (قرار main): الصفوف كانت بتتجمّع في الذاكرة وتتكتب في الآخر — فأي قتل للجوب
+           (٣٥ دقيقة · OOM · إلغاء) كان بيضيّع كل القياس. دلوقتي الصف بيتكتب ويتعمله flush فور ما يخلص:
+           اقتل الجوب في النص، والملف فيه عدد صفوف = عدد الضغطات اللي خلصت فعلًا. */
+        val suffix = if (shards <= 1) "" else ".shard" + shardIdx
+        val csv = TestPaths.tracked("screens/buttons_jvm" + suffix + ".csv")
+        csv.parentFile?.mkdirs()
+        val csvOut = java.io.BufferedWriter(java.io.OutputStreamWriter(csv.outputStream(), Charsets.UTF_8))
+        csvOut.write("screen,index,label,outcome,px,filled,named\n"); csvOut.flush()
+        val zeroOut = TestPaths.tracked("screens/buttons_zero" + suffix + ".tsv")
+        zeroOut.parentFile?.mkdirs()
+        val zeroWriter = java.io.BufferedWriter(java.io.OutputStreamWriter(zeroOut.outputStream(), Charsets.UTF_8))
+        zeroWriter.write("screen\tvisible_texts\n"); zeroWriter.flush()
         val textless = ArrayList<String>()
         var clicks = 0
         var changed = 0
@@ -328,11 +344,14 @@ class ButtonSweepRobolectricTest {
         // 2026-12-14 (قرار main): hasClickAction() ما بيشوفش pointerInput/detectTapGestures.
         // الشاشة الإيمائية (خريطة العالم) كانت هتتحسب «صفر عنصر» وهي شغّالة. دي بتتفصل لوحدها.
         val gestureOnly = ArrayList<String>()
+        // 2026-12-14 (پاتش sweep-shard-atomic): شاشة وقعت في try/catch بتتسمى، مش تضيّع الرن كله.
+        val screenFailed = ArrayList<String>()
         var unnamedCount = 0
         val unnamedList = ArrayList<String>()
 
         for (def in screens) {
             if (System.currentTimeMillis() - startedAt > budgetMs) { truncated = true; break }
+            try {
             gen.intValue = gen.intValue + 1
             current.value = def
             Nav.target = null
@@ -362,6 +381,9 @@ class ButtonSweepRobolectricTest {
                     println("GESTURE_ONLY " + def.id + " texts=" + texts.size)
                 } else {
                     zeroClick.add(def.id + "\t" + texts.size)
+                    // flush شاشة بشاشة: قتل الجوب مبيضيّعش القياس
+                    zeroWriter.write(def.id + "\t" + texts.size + "\n")
+                    zeroWriter.flush()
                 }
             }
             if (n > maxPerScreen) {
@@ -395,7 +417,8 @@ class ButtonSweepRobolectricTest {
                 val afterBmp = shot(def.id + "_" + i + "_after")
                 // اتغيروا فعلًا؟ عمود مقيس، مش استنتاج من شجرة الـsemantics وحدها.
                 val px = diffPx(beforeBmp, afterBmp)
-                rows.add(def.id + "," + i + ",\"" + lbl + "\"," + verdict + "," + px + "," + filled + "," + (if (unnamed(node)) 0 else 1))
+                csvOut.write(def.id + "," + i + ",\"" + lbl + "\"," + verdict + "," + px + "," + filled + "," + (if (unnamed(node)) 0 else 1) + "\n")
+                csvOut.flush()
                 clicks++
                 when (verdict) {
                     CHANGED -> changed++
@@ -405,23 +428,27 @@ class ButtonSweepRobolectricTest {
                 }
                 if (moving && verdict == CHANGED) unstableRows++
             }
+            } catch (e: Throwable) {
+                // شاشة واحدة بترمي كانت بتقتل الرن كله (رن b51f992: ٢٩ دقيقة وبلا ملخّص).
+                val why = e.javaClass.simpleName + (e.message?.let { ": " + it.take(80) } ?: "")
+                screenFailed.add(def.id + "(" + why + ")")
+                println("SCREEN_FAILED " + def.id + " " + why)
+            }
         }
+        csvOut.close()
+        zeroWriter.close()
 
-        // قايمة الشاشات بلا أي عنصر قابل للضغط: الاسم + عدد النصوص الظاهرة (صفر نص = شاشة فاضية كمان).
-        val zeroFile = TestPaths.tracked("screens/buttons_zero.tsv")
-        zeroFile.parentFile?.mkdirs()
-        zeroFile.writeText("screen\tvisible_texts\n" + zeroClick.joinToString("\n") + "\n")
+        // الملفين اتكتبوا ويتعملهم flush شاشة بشاشة فوق — مفيش كتابة نهائية تضيع لو الجوب اتقتل.
         println("ZAD_ZERO_CLICK=" + zeroClick.size + " من " + screens.size)
         println("ZAD_UNNAMED=" + unnamedCount + " من " + clicks + " ضغطة" +
             (if (unnamedList.isEmpty()) "" else " | " + unnamedList.joinToString(" ")))
-        val csv = TestPaths.tracked("screens/buttons_jvm.csv")
-        csv.parentFile?.mkdirs()
-        csv.writeText(rows.joinToString("\n") + "\n")
-        println("ZAD_BUTTONS_JVM screens=" + screens.size + " clicks=" + clicks + " changed=" + changed +
+        println("ZAD_BUTTONS_JVM shard=" + shardIdx + "/" + shards + " screens=" + screens.size + " clicks=" + clicks + " changed=" + changed +
             " dead=" + dead + " guarded=" + guarded + " unstable=" + unstableRows + " textless=" + textless.size +
-            " gesture_only=" + gestureOnly.size + " trimmed=" + trimmed + " cap=" + maxPerScreen + " truncated=" + truncated +
+            " gesture_only=" + gestureOnly.size + " screen_failed=" + screenFailed.size +
+            " trimmed=" + trimmed + " cap=" + maxPerScreen + " truncated=" + truncated +
             " elapsedMs=" + (System.currentTimeMillis() - startedAt))
         if (deadList.isNotEmpty()) println("ZAD_DEAD_BUTTONS=" + deadList.joinToString(" | "))
+        if (screenFailed.isNotEmpty()) println("ZAD_SCREEN_FAILED=" + screenFailed.joinToString(" | "))
 
         assertTrue(
             "القياس ناقص: الميزانية " + budgetMs / 60_000 + " دقيقة خلصت قبل آخر شاشة " +
