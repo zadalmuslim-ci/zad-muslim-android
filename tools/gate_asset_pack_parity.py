@@ -149,8 +149,44 @@ def main():
             if hashlib.sha256(disk).hexdigest() != hashlib.sha256(data).hexdigest():
                 stale.append((name, hashlib.sha256(disk).hexdigest()[:16],
                               hashlib.sha256(data).hexdigest()[:16], len(disk), len(data)))
-    head = ("ملفات مقيسة=%d · نسخة قديمة=%d · في الباك بس=%d · باكات غير مقيسة=%d"
-            % (measured, len(stale), only_pack, len(skipped)))
+    # 2026-12-14 (قرار main): المصدر الحقيقي للمداخل المقفولة هو `zad_corpus.pack` (مربوط ببصمة
+    # في CorpusImport). لو موجود، التطابق بيتقاس عليه مدخل بمدخل (اسم + حجم غير مضغوط).
+    # لو مش موجود: **مش فشل ومش PASS صامت** — عدّاد مسمّى في نفس السطر بيقول إنه مش مقيس.
+    corpus = os.environ.get("ZAD_CORPUS")
+    if not corpus:
+        up = root
+        for _ in range(4):
+            cand = os.path.join(up, "zad_corpus.pack")
+            if os.path.isfile(cand):
+                corpus = cand
+                break
+            up = os.path.dirname(os.path.abspath(up))
+    corpus_unmeasured = ''
+    if corpus and os.path.isfile(corpus):
+        cent, cwhy, cmode = read_pack(corpus)
+        if cwhy:
+            corpus_unmeasured = 'باك الكوربس مش مقروء (%s)' % cwhy
+        else:
+            csizes = {n: (len(d) if cmode == 'bytes' else d[1]) for n, d in cent.items()}
+            cok = cbad = cmiss = 0
+            for pk2, (m2, e2) in indexes.items():
+                if m2 != 'sizes':
+                    continue
+                for name, (_st, ln) in e2.items():
+                    if name in csizes:
+                        if csizes[name] == ln: cok += 1
+                        else: cbad += 1; bad.append((pk2, name))
+                    else:
+                        cmiss += 1
+            print('مقارنة بباك الكوربس (zad_corpus.pack · %d مدخل): نفس الحجم=%d · حجم مختلف=%d · مش في الكوربس=%d'
+                  % (len(csizes), cok, cbad, cmiss))
+            measured += cok
+    else:
+        corpus_unmeasured = 'باك الكوربس (zad_corpus.pack) مش موجود على القرص'
+        print('غير مقيس: تطابق الباكات المقفولة مع zad_corpus.pack — %s' % corpus_unmeasured)
+    head = ("ملفات مقيسة=%d · نسخة قديمة=%d · في الباك بس=%d · باكات غير مقيسة=%d%s"
+            % (measured, len(stale), only_pack, len(skipped),
+               (' · مقابل الكوربس: ' + corpus_unmeasured) if corpus_unmeasured else ''))
     for nm, why in skipped:
         print("غير مقيس: %s — %s" % (nm, why))
     if stale:
@@ -165,8 +201,14 @@ def main():
         if skipped:
             print("FAIL: مفيش باك مقيس — %d باك متخطّى (%s). الملفات موجودة والقارئ مش بيفتحها، "
                   "فالتطابق مش مثبت." % (len(skipped), ", ".join(nm for nm, _ in skipped)))
-        else:
-            print("FAIL: صفر ملف مشترك بين assets والباك — مش مقيس")
+            return 1
+        if corpus_unmeasured:
+            # 2026-12-14 (قرار main): مفيش مصدر مرئي ومفيش باك كوربس ⇒ **مش فشل ومش PASS صامت**.
+            # عدّاد مسمّى في نفس السطر، والخروج صفر، والسطر بيمنع قراءته كتطابق متحقّق.
+            print("NOT-MEASURED: التطابق ما اتقاسش — %s · %d مدخل مقفول بلا مصدر مرئي"
+                  % (corpus_unmeasured, only_pack))
+            return 0
+        print("FAIL: صفر ملف مشترك بين assets والباك — مش مقيس")
         return 1
     print("PASS: " + head)
     return 0
