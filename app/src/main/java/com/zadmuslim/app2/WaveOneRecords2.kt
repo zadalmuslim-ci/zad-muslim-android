@@ -328,7 +328,11 @@ private fun MarksScreen() {
     var note by remember(id) { mutableStateOf("") }
     var tick by remember(id) { mutableIntStateOf(0) }
     var fail by remember(id) { mutableStateOf<String?>(null) }
-    val rows = remember(id, tick) { sources.flatMap { UserData.rows(it) } }
+    // 2026-12-14 (عيب مقيس في CI): «آخرها» كانت بتاخد آخر صف في ترتيب المخازين، فالصف القديم
+    // في `highs` (يوم ٥) كان بيطلع بعد الجديد اللي اتكتب النهاردة في `marks`. «آخرها» معناها
+    // **آخر آية اتسجّلت زمنيًا** — ده اللي المستخدم بيفهمه. الترتيب باليوم، والصفوف بلا تاريخ
+    // (`day = 0`) بتيجي الأول. الترتيب مستقر، فصفوف نفس اليوم بيفضلوا بترتيب إدخالهم.
+    val rows = remember(id, tick) { sources.flatMap { UserData.rows(it) }.sortedBy { it.day } }
     Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("marks_root")) {
         Text("مظلَّلاتي", style = MaterialTheme.typography.titleLarge)
         WaveField(ref, { ref = it; fail = null }, "الآية (السورة:الآية)", "marks_input")
