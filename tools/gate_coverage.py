@@ -135,6 +135,29 @@ def check(root, gates_list=None, canary_map=None):
                     if isinstance(key, str):
                         cass.setdefault(key, []).append(node.lineno)
         dupc = {k: v for k, v in cass.items() if len(v) > 1}
+        # 2026-12-14: الاسم المتكرر مش دايمًا بيضيع. لو التعريف الأول اتعمله alias بين التعريفين
+        # والتاني بينادي الـalias، يبقى الاتنين شغالين عن قصد: `_build_inner = build` (11103) و
+        # `def build(): _build_inner(base)` (11130). ده مش عطل، ده تركيب. البوابة كانت بتقول
+        # «الأولى بتختفي» وهو مش مختفي.
+        real_dups = {}
+        for _name, _lines in dupf.items():
+            if len(_lines) == 2:
+                _a, _b = _lines
+                _alias = None
+                for _n in tree_ast.body:
+                    if isinstance(_n, _ast.Assign) and _a < _n.lineno < _b and len(_n.targets) == 1:
+                        _tg = _n.targets[0]
+                        if (isinstance(_tg, _ast.Name) and isinstance(_n.value, _ast.Name)
+                                and _n.value.id == _name):
+                            _alias = _tg.id
+                if _alias:
+                    _second = [n for n in tree_ast.body
+                               if isinstance(n, _ast.FunctionDef) and n.name == _name and n.lineno == _b]
+                    if _second and any(isinstance(x, _ast.Call) and isinstance(x.func, _ast.Name)
+                                       and x.func.id == _alias for x in _ast.walk(_second[0])):
+                        continue
+            real_dups[_name] = _lines
+        dupf = real_dups
         if dupf:
             problems.append("%d دالة معرّفة مرتين في gates.py (الأولى بتختفي): %s"
                             % (len(dupf), ", ".join("%s@%s" % (k, v) for k, v in list(dupf.items())[:6])))
