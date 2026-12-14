@@ -11705,6 +11705,22 @@ def _g705(root):
 GATES.append(("G703", "ملف أصل ميت: مش مقروء من كود ولا في المانيفست — gate_assets_dead", _g703))
 GATES.append(("G704", "وركفلو شحن بيبني ship/release بلا توليد oi_search.idx — gate_ci_ship_index", _g704))
 GATES.append(("G705", "بوابة بتطبع حكم من غير SCANNED= = حكم مرفوض — gate_scanned_enforce", _g705))
+
+# ===== G706: الصفر الكدّاب (display defaults) — سكربت مستقل + بيزلاين (2026-12-14) =====
+def _g706(root):
+    return _script_gate(root, 'gate_fake_zero.py', [root], timeout=180)
+
+
+GATES.append(("G706", "صفر كدّاب: افتراضي عرض بيرجّع قيمة بدل ما يفشل — gate_fake_zero", _g706))
+# كاناري G706: افتراضي عرض جديد في ملف مش في البيزلاين ⇒ البوابة لازم تحمرّ.
+CANARY["G706"] = ("__files__", [("tools/FAKE_ZERO_BASELINE.tsv", "# file\tdisplay_defaults\n"),
+                                 ("app/src/main/java/com/zadmuslim/app2/ZzCanaryFakeZero.kt",
+                                  "package com.zadmuslim.app2\n"
+                                  "@Composable\n"
+                                  "fun ZzCanaryFakeZero() {\n"
+                                  "    val v = missing() ?: \"\"\n"
+                                  "    Text(v)\n"
+                                  "}\n")])
 # كاناري G703: أصل مش مقروء ومش في المانيفست ⇒ البوابة لازم تحمرّ.
 CANARY["G703"] = ("__files__", [("app/src/main/assets/zz_dead_canary_probe.txt", "probe\n")])
 # كاناري G704: وركفلو شحن بلا خطوة توليد الفهرس ⇒ البوابة لازم تحمرّ.
