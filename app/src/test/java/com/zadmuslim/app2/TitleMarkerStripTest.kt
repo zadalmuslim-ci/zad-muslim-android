@@ -14,7 +14,7 @@ import java.io.File
  * وكلهم محاطين بمسافتين (٠ ملزوق بحرف) ⇒ شيل العلامة بمسافة آمن ومش بيخلط كلمتين.
  *
  * السبب: `OiLib.sectionsRaw` بتطبّق `stripAnchors` على **المتن** بس، والعنوان كان بيعدي زي ما هو.
- * الإصلاح: `OiLib.sections` بتمرّر العنوان على `OiLib.shownTitle`. **العرض بس — `oi_lz` ما بيتغيّرش.**
+ * الإصلاح: `Oi.sections` بتمرّر العنوان على `Oi.shownTitle`. **العرض بس — `oi_lz` ما بيتغيّرش.**
  */
 class TitleMarkerStripTest {
 
@@ -24,14 +24,14 @@ class TitleMarkerStripTest {
     }
 
     @Test fun shownTitleHasNoScanMarker() {
-        val shown = OiLib.shownTitle(RAW)
+        val shown = Oi.shownTitle(RAW)
         assertTrue("العنوان المعروض لسه فيه ms: $shown", !shown.contains("ms"))
         assertEquals("سورة النجم", shown.trim())
     }
 
     /** العلامة بين كلمتين بتتشال **بمسافة** — مش بتلزقهم: `ما ms2817 جاء` → `ما جاء`، مش `ماجاء`. */
     @Test fun markerBetweenTwoWordsKeepsThemApart() {
-        val shown = OiLib.shownTitle("ما ms2817 جاء في حد الرجل أمته إذا زنت")
+        val shown = Oi.shownTitle("ما ms2817 جاء في حد الرجل أمته إذا زنت")
         assertTrue("العنوان لسه فيه ms: $shown", !shown.contains("ms"))
         assertTrue("الكلمتان التزقتا: $shown", shown.contains("ما جاء"))
     }
@@ -39,7 +39,7 @@ class TitleMarkerStripTest {
     /** كلمات العنوان ما بتتغيّرش: عدد الكلمات بعد التنظيف = عددها قبل ناقص العلامة. */
     @Test fun theWordsAreAllStillThere() {
         val raw = "فصل في إحضار ms073 الأطباء"
-        val shown = OiLib.shownTitle(raw)
+        val shown = Oi.shownTitle(raw)
         assertEquals(raw.split(" ").count { it.isNotBlank() && !it.startsWith("ms") },
             shown.split(" ").count { it.isNotBlank() })
     }
