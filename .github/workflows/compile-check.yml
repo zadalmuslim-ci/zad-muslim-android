@@ -1,0 +1,47 @@
+name: compile-check
+
+# 2026-12-14 (أمر main): خمس رنات كاملة (٢٠+ دقيقة للواحد) ضاعت على خطأين كومبايل —
+# `Unresolved reference 'shardDropped'` و`Unresolved reference 'pagesRun'` — وأصحاب الپاتشات
+# ماعندهمش Gradle. الـjob ده بيعمل الحاجة الوحيدة اللي بتوقف كل حاجة تانية: **هل الشجرة بتترجم؟**
+# مفيش تستات · مفيش بوابات · مفيش شجرات · مفيش كوربس · مفيش APK.
+# الاستخدام: workflow_dispatch على أي فرع، **قبل** أي رن كامل.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compile-check-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Generate zsi_keys.tsv (generated, never committed)
+        run: python3 tools/zsi_keys_pins.py --generate
+      # المقصود: التسلسل اللي بيترجم. `compileDebugUnitTestKotlin` بيعتمد على `compileDebugKotlin`،
+      # والاتنين هما اللي بيوقفوا كل رن تاني. مفيش `--continue`: أول خطأ يكفي.
+      - name: Compile the app and the unit tests
+        run: |
+          set -o pipefail
+          gradle :app:compileDebugKotlin :app:compileDebugUnitTestKotlin --no-daemon --stacktrace 2>&1 | tee compile-check.log
+          rc=${PIPESTATUS[0]}
+          # الخطأ بالاسم والسطر — من غير ما حد يفتح الأرتيفاكت.
+          grep -E '^e: file:///' compile-check.log | sed 's#^e: file://[^ ]*/##' | head -20 || true
+          echo "COMPILE_CHECK_RC=$rc"
+          exit $rc
+      - name: Upload the compile log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compile-check-log
+          path: compile-check.log
+          if-no-files-found: warn

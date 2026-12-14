@@ -3,15 +3,13 @@ name: gate-selftest
 # 2026-12-13 (أمر main): رقم البوابات مبقاش يتقال من ذاكرة حد. الـjob ده بيشغّل `gates.py --selftest`
 # ويطبع: len(GATES) · عدد الكاناري · اللي فاتوا بالاسم · اللي «غير مقيس» بالاسم.
 # **بوابة إلزامية:** أي فوتة أو «غير مقيس» توقف البناء. بوابة مش متحققة = بوابة مش موجودة.
+# 2026-12-14 (أمر main): الـpush trigger اتشال. الرن ده بيلف على كل الكاناريات (~٢٧٦) وبياخد
+# ساعتين+، فكان بيقفل الطابور على كل پاتش يلمس `tools/gates.py`. بقى **جوب لوحده**: ليلي +
+# عند الطلب. أي پاتش بوابات يتقاس بـ`compile-check` الأول (٤ دقايق) وبعدين يدخل الرن الكامل.
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - '.gate-selftest/**'
-      - 'tools/gates.py'
-      - 'tools/gate/**'
-      - 'tools/carousel/**'
-      - '.github/workflows/gate-selftest.yml'
+  schedule:
+    - cron: '0 3 * * *'
 
 permissions:
   contents: read
