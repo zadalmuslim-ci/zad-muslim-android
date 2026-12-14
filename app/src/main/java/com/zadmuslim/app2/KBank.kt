@@ -116,6 +116,18 @@ object KBank {
      * فالبحث القديم يتوقف عند أول حد بدل أن يستمر لآخره. عند السقف يتوقف المرور ويُعلَن `capped`.
      * يرجع عدد النتائج المُسلَّمة.
      */
+
+    /**
+     * نقطة الحقن للتست: صف شارد ⇒ Hit أو null.
+     * 2026-12-14: الصف بيتقرا بـgetOrNull قبل الفهرسة — صف قصير في الشارد كان بيوقع الدالة.
+     */
+    internal fun hitFor(shard: String, row: List<*>, terms: List<String>, snippet: (String, String) -> String): Hit? {
+        val t = Jx.str(row.getOrNull(3)) ?: return null
+        for (term in terms) if (!t.contains(term)) return null
+        return Hit(shard, label(shard), Jx.str(row.getOrNull(0)) ?: "",
+            Jx.int(row.getOrNull(1)) ?: 0, Jx.int(row.getOrNull(2)) ?: 0, snippet(t, terms.first()))
+    }
+
     suspend fun searchStream(group: String, query: String, limit: Int = 40,
                              isCancelled: () -> Boolean = { false },
                              onProgress: suspend (Progress) -> Unit = {},
@@ -130,12 +142,8 @@ object KBank {
             if (isCancelled()) return emitted
             val batch = ArrayList<Hit>()
             for (e in shard(k)) {
-                // 2026-12-14: الصف بيتقرا بـgetOrNull قبل الفهرسة — صف قصير في الشارد كان بيوقع الدالة.
-                val t = Jx.str(e.getOrNull(3)) ?: continue
-                var all = true
-                for (term in terms) if (!t.contains(term)) { all = false; break }
-                if (!all) continue
-                batch.add(Hit(k, label(k), Jx.str(e.getOrNull(0)) ?: "", Jx.int(e.getOrNull(1)) ?: 0, Jx.int(e.getOrNull(2)) ?: 0, snippet(t, terms.first())))
+                val h = hitFor(k, e, terms) { a, b -> snippet(a, b) } ?: continue
+                batch.add(h)
                 if (emitted + batch.size >= limit) break
             }
             done++; emitted += batch.size
