@@ -1,0 +1,3 @@
+# موضع	ما اتصلح	ليه بلا تست	الخطوة اللي تقفله
+app/src/main/java/com/zadmuslim/app2/KBank.kt:137	فهرسة صف الشارد بقت getOrNull(0..3)	searchStream دالة suspend محتاجة مانيفست شاردات كامل ومفيش نقطة حقن للصفوف	internal fun rowsFor(refs: List<IntArray>) + تست صف قصير/سليم
+app/src/main/java/com/zadmuslim/app2/NarratorCardsApp.kt:49	mapNotNull + ref.size < 3	hadithRows بيعتمد على Narrators.index() المحمّل من الأصول	internal fun rowsFor(refs: List<IntArray>) + تست صف قصير/سليم
