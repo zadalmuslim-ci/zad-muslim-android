@@ -272,9 +272,12 @@ private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateE
             // 2026-12-14: كان `need(…, manifest()?.total ?: 0)` — والمانيفست بيقرا `data/search/manifest.js` من
             // **حزمة البحث** (مش في الأصول)، فـ`null` ⇒ ٠ ⇒ `need` بيرمي ⇒ NO_DATA على «مفيش بيانات» مش على
             // «الحزمة مش مثبّتة». الحالة بقت صريحة، وباقي المسار بيقيس زي ما هو.
+            // 2026-12-14: البروب القديم كان `KBank.manifest()?.total` — **النص الميت** من الشاشة، بينما نصها
+            // الحي (كارت الآية من `zadAnswerSituation`) مكانش مقاس هنا خالص. بقى بيقيس الحي: نص آية حقيقي
+            // من `Data.quran` (وهو نفسه اللي الشاشة بترسمه في `answer_ayah_card`).
             ScreenDef("answer", "اسأل التطبيق", {
-                val m = KBank.manifest()
-                if (m == null) "حزمة البحث مش مثبّتة — مش متقاس" else need("أحاديث بنك المعرفة", m.total)
+                val a = zadAnswerSituation("خايف")
+                if (a == null) throw IllegalStateException("مفيش جواب موقف في البيانات المحمّلة") else a.text
             }) { AnswerScreen() },
             // 2026-12-14: نفس العيب — `ZadAsk.ensure()` بيبني الفهرس من `ZadAskReader` اللي بيقرا
             // `DataStore.txtG("quran.js")`؛ على JVM الملف مش محقون ⇒ فهرس بلا قرآن ⇒ `number = 0` ⇒ NO_DATA.

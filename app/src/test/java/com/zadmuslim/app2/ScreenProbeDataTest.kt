@@ -120,7 +120,7 @@ class ScreenProbeDataTest {
      * 2026-12-14: بروبات نصّها **ثابت** — مش بتقيس محتوى أصلًا، بتقيس إن الشاشة بتوصل. (`settings` ·
      * `ayahComplete` · `ayahNow`) نصوصهم موجودة في الكوربس، فكانوا بيتصنّفوا CONFIRMED وده مش دليل على أي
      * بيانات. ليهم حالة رابعة: LITERAL، بره CONFIRMED وبره الأرضية. و`answer` خرج من هنا ٢٠٢٦-١٢-١٤:
-     * بقى بيرجّع حالة صريحة («حزمة البحث مش مثبّتة — مش متقاس») مش نصًا ثابتًا.
+     * بروبها بقى بيرجّع **نص آية** من `zadAnswerSituation` — نص حقيقي من `quran.js` المشحون.
      */
     private val literals = setOf(
         "settings",
@@ -230,9 +230,10 @@ class ScreenProbeDataTest {
         // كلهم `Context`-bound) — نص عربي مركّب مش موجود حرفيًا في أي ملف. و`situation` بيرجّع «موقف مطابق» من
         // `zadAnswerSituation`، والنص مش في الكوربس.
         "challenge", "honor", "clock", "situation",
-        // 2026-12-14: `answer` بترجّع «حزمة البحث مش مثبّتة — مش متقاس» (المانيفست من حزمة، مش من الأصول)،
-        // و`askCalc` بترجّع «آيات <عدد>» — نص مركّب من `need`، مش موجود حرفيًا في أي ملف.
-        "answer", "askCalc",
+        // 2026-12-14: `askCalc` بترجّع «آيات <عدد>» — نص مركّب من `need`، مش موجود حرفيًا في أي ملف.
+        // (`answer` خرجت من هنا: بروبها بقى بيرجّع نص آية من `Data.quran`، وهو نص مشحون حرفيًا في
+        // `quran.js` — فتصنيفها CONFIRMED، مش UNVERIFIED. ونص المكتبة في الشاشة اتوصّل بـ`CorpusSearchIndex`.)
+        "askCalc",
     )
 
     /**

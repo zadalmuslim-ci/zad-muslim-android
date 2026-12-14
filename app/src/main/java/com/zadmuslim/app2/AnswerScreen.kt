@@ -43,21 +43,38 @@ fun AnswerScreen() {
     var generation by remember { mutableIntStateOf(0) }
     var hits by remember { mutableStateOf(listOf<KBank.Hit>()) }
     var running by remember { mutableStateOf(false) }
+    var note by remember { mutableStateOf<String?>(null) }
 
     val ayah = remember(q) { zadAnswerSituation(q) }
 
     LaunchedEffect(generation) {
         val text = q.trim()
-        if (text.length < 2) { hits = emptyList(); running = false; return@LaunchedEffect }
+        if (text.length < 2) { hits = emptyList(); note = null; running = false; return@LaunchedEffect }
         val my = generation
-        hits = emptyList(); running = true
-        withContext(Dispatchers.Default) {
-            KBank.searchStream("الكل", text, 12,
-                isCancelled = { generation != my },
-                onProgress = { },
-                onBatch = { b -> withContext(Dispatchers.Main) { if (generation == my) hits = hits + b } })
+        hits = emptyList(); note = null; running = true
+        // 2026-12-14: كان `KBank.searchStream("الكل", …)`، ومصدره `data/search/manifest.js` — وده مش في أي
+        // باك مشحون (موجود بس في `gap252` المتقاعد، `LIMITS.md:126`)، فالقايمة كانت بتفضل فاضية على الجهاز
+        // كمان. الفهرس المشحون فعلًا هو `CorpusSearchIndex` (ببصمة في Integrity)، وبيعطي نفس اللي الكارت
+        // بيرسمه: مقتطف + اسم الكتاب + موضع. صفر بايت زيادة.
+        val r = withContext(Dispatchers.Default) {
+            try { CorpusSearchIndex.search(text, 12) } catch (e: Throwable) { null }
         }
-        if (generation == my) running = false
+        if (generation != my) return@LaunchedEffect
+        if (r == null) {
+            // مش «مفيش نتايج»: الفهرس نفسه مش متاح (لسه بيتحمّل، أو الكوربوس مش مستورد بعد).
+            note = "فهرس المكتبة مش متاح دلوقتي"
+        } else {
+            hits = r.hits.map { h ->
+                KBank.Hit(
+                    "lib",
+                    CorpusSearchIndex.hitBookName(h).ifBlank { CorpusSearchIndex.bookName(h.book) },
+                    CorpusSearchIndex.bookKey(h.book),
+                    h.volume, h.line, h.snippet,
+                )
+            }
+            if (hits.isEmpty()) note = "مفيش نص في المكتبة بكلامك ده"
+        }
+        running = false
     }
 
     LazyColumn(
@@ -106,6 +123,7 @@ fun AnswerScreen() {
             item(key = "hdr") {
                 V2Type(
                     when {
+                        note != null -> note!!
                         running && hits.isEmpty() -> "بيدوّر في المكتبة…"
                         hits.isEmpty() -> "مفيش نص في المكتبة بكلامك ده"
                         else -> "من المكتبة — ${ar(hits.size)} نص"
