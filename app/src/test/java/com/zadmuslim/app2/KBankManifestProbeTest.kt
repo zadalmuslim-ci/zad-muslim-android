@@ -40,7 +40,10 @@ class KBankManifestProbeTest {
                     if (rows.isNotEmpty()) { readable++; shardRows += rows.size }
                 }
             }
-            println("KBANK_PROBE order=$order counts=$counts readable=$readable shard_rows=$shardRows dropped=${KBank.shardDropped.size}")
+            // 2026-12-14: `shardDropped` موجود على فرع `fix/silent-2` (قاعدته مش على الريموت)، ومش
+            // موجود على الأساس ده — فالسطر كان بيكسر الكومبايل في ٣ فروع. القياس هنا مبني على
+            // `order/counts/readable/shard_rows` بس، وكلهم من API موجود.
+            println("KBANK_PROBE order=$order counts=$counts readable=$readable shard_rows=$shardRows")
             assertTrue(
                 "مانيفست البحث: order=$order counts=$counts readable=$readable — " +
                     "order=0 يعني الكوربس مش مقروء (بيئة) مش منطق بحث",
