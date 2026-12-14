@@ -93,14 +93,65 @@ def selftest():
     return 1 if bad else 0
 
 
+def compare_texts(a, b):
+    """(فرق عدد الحروف العربية، فرق عدد العلامات، هل النص متطابق حرفيًا)."""
+    la, lb = len(AR.sub("", a)), len(AR.sub("", b))
+    return la - lb, len(MS.findall(a)) - len(MS.findall(b)), (a == b)
+
+
+def selftest_file(limit=1):
+    """كاناري على المقارنة النصية نفسها: صفر فرق لازم يكون دليل، مش نتيجة أداة صامتة."""
+    man = os.path.join(ROOT, "tools", "REBUILD_MANIFEST.tsv")
+    rows = list(csv.DictReader(open(man, encoding="utf-8"), delimiter="\t"))
+    picked = [r for r in rows if os.path.isfile(os.path.join(ROOT, r["asset_path"]))][:limit]
+    if not picked:
+        print("selftest-file: مفيش ملف مشحون في البيان ⇒ غير مقيس")
+        return 2
+    bad = 0
+    for r in picked:
+        full = os.path.join(ROOT, r["asset_path"])
+        ta, _ = text_and_ms(open(full, "rb").read())
+        if ta is None:
+            print("selftest-file: %s مش مقروء" % r["asset_path"])
+            return 2
+        i = next((k for k, ch in enumerate(ta) if "\u0621" <= ch <= "\u064A"), None)
+        sub = ta[:i] + ("\u0628" if ta[i] != "\u0628" else "\u062A") + ta[i + 1:]
+        d1 = compare_texts(ta, sub)
+        dele = ta[:i] + ta[i + 1:]
+        d2 = compare_texts(ta, dele)
+        d3 = compare_texts(ta, ta)
+        print("ملف: %s · طول النص=%d" % (os.path.basename(r["asset_path"]), len(ta)))
+        print("  (1) استبدال حرف: فرق حروف=%+d · فرق علامات=%+d · متطابق=%s  %s"
+              % (d1[0], d1[1], d1[2], "مكشوف" if not d1[2] else "**مش مكشوف**"))
+        print("  (2) حذف حرف:    فرق حروف=%+d · فرق علامات=%+d · متطابق=%s  %s"
+              % (d2[0], d2[1], d2[2], "مكشوف" if d2[0] != 0 else "**مش مكشوف**"))
+        print("  (3) بلا تغيير:  فرق حروف=%+d · فرق علامات=%+d · متطابق=%s"
+              % (d3[0], d3[1], d3[2]))
+        if d1[2]:
+            bad += 1
+            print("  X عدّاد الحروف ما بيلقطش استبدال حرف — البوابة بتقيس عدد الحروف مش النص.")
+        elif d1[0] == 0:
+            print("  ! عدّاد الحروف شاف 0 رغم إن النص اتغيّر — العدّاد أعمى عن الاستبدال،"
+                  " والمقارنة الحرفية هي اللي مسكته.")
+        if d2[0] == 0:
+            bad += 1
+        if not d3[2]:
+            bad += 1
+    print("selftest-file: %d مشكلة" % bad)
+    return 1 if bad else 0
+
+
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="HEAD")
     ap.add_argument("--limit", type=int)
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--selftest-file", action="store_true")
     a = ap.parse_args(argv)
     if a.selftest:
         return selftest()
+    if a.selftest_file:
+        return selftest_file()
     fails = []
     # ١+٢: البيانين
     for man in ("REBUILD_MANIFEST.tsv", "DIFFRULE_MANIFEST.tsv"):
