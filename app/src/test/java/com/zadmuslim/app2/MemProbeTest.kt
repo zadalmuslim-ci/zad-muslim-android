@@ -28,6 +28,17 @@ class MemProbeTest {
         return (rt.totalMemory() - rt.freeMemory()) / 1048576.0
     }
 
+    /** مجلد الأصول كما يراه التست من جذر الشجرة. */
+    private fun assetsDir(): File {
+        var d = File("").absoluteFile
+        repeat(5) {
+            val f = File(d, "app/src/main/assets")
+            if (f.isDirectory) return f
+            d = d.parentFile ?: return File("app/src/main/assets")
+        }
+        return File("app/src/main/assets")
+    }
+
     /** Parses [text] from the first `{` after [marker] and prints what the parse cost. Returns true when it parsed. */
     private fun probe(label: String, file: File, marker: String): Boolean {
         val rt = Runtime.getRuntime()
@@ -50,9 +61,31 @@ class MemProbeTest {
     }
 
     @Test fun largestRealFileParseCost() {
-        // The shipped index, from the tree's own assets: the same bytes the APK carries and the app parses at startup.
-        val index = TestPaths.asset("oi_index.js")
-        val okIndex = probe("label=oi_index", index, "DB.oiIdx=")
+        // 2026-12-14 (أمر main، بعد فشل مقاس في شِردة ٧ · رن 49194609820): القياس كان على `oi_index.js`
+        // (٦٠,٨٤٢,٦٦٣ بايت في `corpus/`) — وده ملف **أدوات**، مش في الـAPK: `Books.kt:320` بيقول
+        // «it lives at corpus/oi_index.js for the build tools and gates, and the app no longer carries it».
+        // فالقياس بقى على **أكبر ملف بيشحنه التطبيق فعلًا**: أكبر `.lzma` في `vol/data/oi_lz/`،
+        // بيتفك بنفس مسار القارئ (lzma) وبيتطبّق عليه نفس سقف المحلّل. السقف بيفضل في الـassert،
+        // لأن تجاوزه على ملف مشحون عيب حقيقي لازم يفشل بصوت عالي.
+        val lz = File(assetsDir(), "vol/data/oi_lz").listFiles { f -> f.name.endsWith(".lzma") }
+            ?.filter { !it.name.endsWith("_idx.lzma") }?.maxByOrNull { it.length() }
+        var okIndex = false
+        if (lz != null) {
+            // نفس مسار القارئ بالظبط: BookPack.volumeBytes -> LazyData.decode -> نص UTF-8.
+            val decoded = LazyData.decode(lz.readBytes())
+            if (decoded is LazyData.Result.Ok) {
+                val text = String(decoded.bytes, Charsets.UTF_8)
+                println("MEM_PROBE shipped_largest=" + lz.name + " compressed=" + lz.length() + " expanded=" + text.length)
+                val tmp = File.createTempFile("memprobe", ".js")
+                try {
+                    tmp.writeText(text)
+                    okIndex = probe("label=shipped_largest", tmp, "DB.oi")
+                } finally { tmp.delete() }
+            } else {
+                println("MEM_PROBE label=shipped_largest file=" + lz.name + " decode_failed")
+            }
+        }
+        if (!okIndex) println("MEM_PROBE note=no_shipped_lzma_measured")
 
         // The old tree's tafsir file, when the machine has it. Absent is not a failure: the probe above already ran.
         val tafsir = TestPaths.refOrNull("app_patched/data/tafsir_baghawi.js")
