@@ -99,6 +99,10 @@ def scan(root):
     return sound, dead, miss, total
 
 
+# 2026-12-14: سقف «كتب بلا مصدر» كرقم مسجّل (المقيس على 051783b2 = ٢٣٤). بينزل بالشغل، وأي زيادة عنه = FAIL.
+NO_SOURCE_CEILING = 234
+
+
 def no_source_books(root):
     """كتب الكتالوج (oi، بلا files) اللي مالهاش صف في بيان الإعادة — مالهاش مصدر ⇒ مش قابلة للإنتاج."""
     cp = os.path.join(root, "app", "src", "main", "assets", "oi_books.json")
@@ -127,8 +131,14 @@ def run(root):
     if total == 0:
         return False, "صفر مجلد مقيس — بوابة على صفر مدخلات مش بوابة"
     ns = no_source_books(root)
-    msg = ("مجلدات=%d · سليم=%d · ميت=%d · ناقص=%d · كتب بلا مصدر=%d"
-           % (total, sound, len(dead), len(miss), len(ns)))
+    # 2026-12-14: العدّاد كان بيتطبع ومش داخل الحكم (`return (not dead and not miss)`) — يعني ٢٣٤ كتاب
+    # بلا مصدر كانوا بيعدّوا وأي قارئ للسطر يفترض إنهم متقاسين. السقف بقى **رقم مسجّل**، والزيادة عنه FAIL
+    # بالاسم. السقف ينزل بالشغل وميطلعش: ٢٣٤ هي المقيسة على 051783b2.
+    over = ns[NO_SOURCE_CEILING:]
+    msg = ("مجلدات=%d · سليم=%d · ميت=%d · ناقص=%d · كتب بلا مصدر=%d/%d"
+           % (total, sound, len(dead), len(miss), len(ns), NO_SOURCE_CEILING))
+    if over:
+        msg += " · زادوا عن السقف %d: %s" % (len(over), ", ".join(over[:5]))
     bits = []
     for b, p, got, want in dead[:3]:
         bits.append("ميت %s: الملف فيه %s والقارئ بيطلب %s" % (p, got, want))
@@ -136,7 +146,7 @@ def run(root):
         bits.append("ناقص %s: %s" % (p, why))
     if bits:
         msg += " · " + "; ".join(bits)
-    return (not dead and not miss), msg[:500]
+    return (not dead and not miss and not over), msg[:500]
 
 
 def write_no_source(root, path=None):

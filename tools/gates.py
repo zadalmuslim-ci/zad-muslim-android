@@ -3239,7 +3239,8 @@ def G48(root):
     if seen == 0:
         return False, "مفيش أي تست بيرسم صورة — البوابة عمياء"
     if bad:
-        return False, " | ".join(bad[:3])
+        # 2026-12-14: كان بيرجّع الأسماء بلا عدّ — «بيسجل من غير record» مرتين ومفيش رقم.
+        return False, ("تستات_الرسم=%d · مخالفة=%d من %d · " % (seen, len(bad), seen)) + " | ".join(bad[:3])
     return True, "تستات_الرسم=%d كلها بتتأكد من الملف" % seen
 
 
@@ -3261,6 +3262,10 @@ def G49(root):
         num = [l for l in r.stdout.splitlines() if l.startswith("NUMBERS")]
         return True, (num[0] if num else "PASS")
     verdict = [l for l in r.stdout.splitlines() if l.startswith("VERDICT")]
+    # 2026-12-14: `NUMBERS rows=… alias=… visible=…` كان بيتطبع في الأداة وبيضيع هنا، فالرفض كان بلا رقم.
+    nums = [l for l in r.stdout.splitlines() if l.startswith("NUMBERS")]
+    if nums:
+        return False, (nums[0] + " · " + (verdict[0] if verdict else ""))[:200]
     return False, (verdict[0][:170] if verdict else (r.stdout or r.stderr)[-170:])
 
 
@@ -10369,6 +10374,11 @@ def G212(root):
     verdict = lines[-1] if lines else ""
     if r.returncode == 0 and verdict == "verdict=PASS":
         return True, (lines[-2] if len(lines) > 1 else verdict)
+    # 2026-12-14: الأداة بتطبع العدّادات في السطر اللي قبل الحكم (`G221 FAIL · …` / `required=… · violations=…`)
+    # وكنّا بناخد `lines[-1]` بس، فالرفض كان بيطلع «verdict=FAIL» لوحده.
+    counted = [l for l in lines[-3:] if l != verdict and re.search(r"\d", l)]
+    if counted:
+        return False, (counted[-1] + " · " + verdict)[:200]
     return False, (verdict or (r.stderr or "").strip()[:200] or "exit=%d" % r.returncode)
 
 
@@ -10568,6 +10578,11 @@ def _gate_script(root, name):
     verdict = lines[-1] if lines else ""
     if r.returncode == 0 and verdict == "verdict=PASS":
         return True, (lines[-2] if len(lines) > 1 else verdict)
+    # 2026-12-14: الأداة بتطبع العدّادات في السطر اللي قبل الحكم (`G221 FAIL · …` / `required=… · violations=…`)
+    # وكنّا بناخد `lines[-1]` بس، فالرفض كان بيطلع «verdict=FAIL» لوحده.
+    counted = [l for l in lines[-3:] if l != verdict and re.search(r"\d", l)]
+    if counted:
+        return False, (counted[-1] + " · " + verdict)[:200]
     return False, (verdict or (r.stderr or "").strip()[:200] or "exit=%d" % r.returncode)
 
 
@@ -10622,6 +10637,11 @@ def G221(root):
         return True, (lines[-2] if len(lines) > 1 else verdict)
     if r.returncode == 2:
         return None, (lines[-2] if len(lines) > 1 else "مفيش ملفات workflow — غير مقيسة")
+    # 2026-12-14: الأداة بتطبع العدّادات في السطر اللي قبل الحكم (`G221 FAIL · …` / `required=… · violations=…`)
+    # وكنّا بناخد `lines[-1]` بس، فالرفض كان بيطلع «verdict=FAIL» لوحده.
+    counted = [l for l in lines[-3:] if l != verdict and re.search(r"\d", l)]
+    if counted:
+        return False, (counted[-1] + " · " + verdict)[:200]
     return False, (verdict or (r.stderr or "").strip()[:200] or "exit=%d" % r.returncode)
 
 
@@ -10637,6 +10657,11 @@ def G223(root):
         return True, (lines[-2] if len(lines) > 1 else verdict)
     if r.returncode == 2:
         return None, (lines[-2] if len(lines) > 1 else "غير مقيسة على الشجرة المصنوعة")
+    # 2026-12-14: الأداة بتطبع العدّادات في السطر اللي قبل الحكم (`G221 FAIL · …` / `required=… · violations=…`)
+    # وكنّا بناخد `lines[-1]` بس، فالرفض كان بيطلع «verdict=FAIL» لوحده.
+    counted = [l for l in lines[-3:] if l != verdict and re.search(r"\d", l)]
+    if counted:
+        return False, (counted[-1] + " · " + verdict)[:200]
     return False, (verdict or (r.stderr or "").strip()[:200] or "exit=%d" % r.returncode)
 
 
@@ -10652,6 +10677,11 @@ def G224(root):
         return True, (lines[-2] if len(lines) > 1 else verdict)
     if r.returncode == 2:
         return None, (lines[-2] if len(lines) > 1 else "غير مقيسة على الشجرة المصنوعة")
+    # 2026-12-14: الأداة بتطبع العدّادات في السطر اللي قبل الحكم (`G221 FAIL · …` / `required=… · violations=…`)
+    # وكنّا بناخد `lines[-1]` بس، فالرفض كان بيطلع «verdict=FAIL» لوحده.
+    counted = [l for l in lines[-3:] if l != verdict and re.search(r"\d", l)]
+    if counted:
+        return False, (counted[-1] + " · " + verdict)[:200]
     return False, (verdict or (r.stderr or "").strip()[:200] or "exit=%d" % r.returncode)
 
 
@@ -10672,6 +10702,11 @@ def G226(root):
         return True, (lines[-2] if len(lines) > 1 else verdict)
     if r.returncode == 2:
         return None, "غير مقيسة على الشجرة المصنوعة"
+    # 2026-12-14: الأداة بتطبع العدّادات في السطر اللي قبل الحكم (`G221 FAIL · …` / `required=… · violations=…`)
+    # وكنّا بناخد `lines[-1]` بس، فالرفض كان بيطلع «verdict=FAIL» لوحده.
+    counted = [l for l in lines[-3:] if l != verdict and re.search(r"\d", l)]
+    if counted:
+        return False, (counted[-1] + " · " + verdict)[:200]
     return False, (verdict or (r.stderr or "").strip()[:200] or "exit=%d" % r.returncode)
 
 
