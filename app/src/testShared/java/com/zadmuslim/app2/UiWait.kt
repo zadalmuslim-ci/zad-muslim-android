@@ -4,6 +4,8 @@ package com.zadmuslim.app2
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
@@ -89,6 +91,21 @@ fun SemanticsNodeInteractionsProvider.scrollToAndAssert(
  * آخر فرصة قبل الفشل: الهدف موجود في الشجرة بس بره الحاويات اللي لفّيناها (شريط علوي، فوتر، حوار)؟
  * لو موجود بنرجّعه — ده «موجود على الشاشة» بمعنى المستخدم. ولو مش موجود الرسالة بتقول كده صراحة.
  */
+/**
+ * طباعة شكل الشجرة عند الفشل: عدد العُقد، عدد الحاويات القابلة للسكرول، وأول ٢٠ TestTag موجودة.
+ *
+ * ليه: في رن `49239276287` فشلت ١٤٥ حالة، منها ١٠١ بـ«بعد ٢٨٨ محاولة على 1 حاوية»، وواحدة
+ * (`dateCalc`) بـ«مفيش حاوية قابلة للسكرول في الشجرة». الاتنين رسالة واحدة، ومعنى مختلف تمامًا:
+ * الأولى الهدف أعمق من السقف، والتانية الشجرة نفسها مفيهاش سكرول ⇒ الشاشة اللي اتعملها compose
+ * مش الرئيسية. الرقم اللي بيفصل بينهم هو اللي بيتطبع هنا.
+ */
+private fun SemanticsNodeInteractionsProvider.dumpTreeOnFailure(target: SemanticsMatcher) {
+    val all = onAllNodes(SemanticsMatcher("أي عقدة") { true }).fetchSemanticsNodes()
+    val scrollables = all.count { it.config.contains(SemanticsActions.ScrollBy) }
+    val tags = all.mapNotNull { it.config.getOrNull(SemanticsProperties.TestTag) }.take(20)
+    println("TREE_DUMP target=${target.description} nodes=${all.size} scrollables=$scrollables tags=$tags")
+}
+
 private fun SemanticsNodeInteractionsProvider.assertAnywhere(
     target: SemanticsMatcher,
     what: String,
@@ -98,6 +115,9 @@ private fun SemanticsNodeInteractionsProvider.assertAnywhere(
         println("SCROLL_FOUND_OUTSIDE_CONTAINER «${target.description}»")
         return onAllNodes(target)[0]
     }
+    // 2026-12-14 (أمر main، تشخيص): في مسار الفشل بس، اطبع شكل الشجرة. الرسالة بتقول «مش موجود»
+    // وده بيخلط بين «الشاشة غلط» و«الهدف أعمق من السقف». الطباعة هنا مش بتلمس مسار النجاح.
+    dumpTreeOnFailure(target)
     throw AssertionError(
         "الهدف «${target.description}» مش موجود في الشجرة — $what، وعدد المطابقات في الشجرة كلها $hits. " +
             "لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه."
