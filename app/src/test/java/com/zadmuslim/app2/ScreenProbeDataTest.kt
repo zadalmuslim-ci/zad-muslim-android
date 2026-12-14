@@ -101,7 +101,11 @@ class ScreenProbeDataTest {
         // كل اسم بينده عليه `DataStore.txtG` في الشجرة (`grep -rn 'DataStore.txtG' app/src/main`).
         for (n in listOf("emergency_v3.json", "adhkar_hisn61.json", "content3.js", "LICENSES.txt",
                          "world_z0_3.js", "world_z4_6.js", "world_z7_9.js", "ar-stems.tsv", "basmala.txt",
-                         "footnote_spans.bin", "quran_pages.json", "had_arbaeen.js")) inject(n)
+                         "footnote_spans.bin", "quran_pages.json", "had_arbaeen.js",
+                         // 2026-12-14: `ZadAskReader` بيقرا `quran.js` و`riyad.js` بـ`DataStore.txtG` لبناء فهرس
+                         // «اسأل التطبيق». من غيرهم الفهرس بيتبني فاضي و`askCalc` بترجّع صفر ⇒ NO_DATA على
+                         // بيانات مشحونة. الحقن بيديهم القارئ نفسه، ومش بيضيفهم لكوربس التصنيف.
+                         "quran.js", "riyad.js")) inject(n)
         // التانيين بروبهم بيرجّع نص الشاشة نفسه (عنوان «حدث في مثل هذا اليوم» / «حقائق»)، فلو حقنّاهم بلا
         // ما يدخلوا الكوربس يبقوا UNVERIFIED بسبب الهارنس مش بسبب البيانات. `take` بيعمل الاتنين.
         for (n in listOf("onthisday.json", "facts.json")) take(n)?.let { injected[n] = it }
@@ -113,12 +117,13 @@ class ScreenProbeDataTest {
     }
 
     /**
-     * 2026-12-14: بروبات نصّها **ثابت** — مش بتقيس محتوى أصلًا، بتقيس إن الشاشة بتوصل. أربعة منهم
-     * (`settings` · `answer` · `ayahComplete` · `ayahNow`) نصوصهم موجودة في الكوربس، فكانوا بيتصنّفوا
-     * CONFIRMED وده مش دليل على أي بيانات. ليهم حالة رابعة: LITERAL، بره CONFIRMED وبره الأرضية.
+     * 2026-12-14: بروبات نصّها **ثابت** — مش بتقيس محتوى أصلًا، بتقيس إن الشاشة بتوصل. (`settings` ·
+     * `ayahComplete` · `ayahNow`) نصوصهم موجودة في الكوربس، فكانوا بيتصنّفوا CONFIRMED وده مش دليل على أي
+     * بيانات. ليهم حالة رابعة: LITERAL، بره CONFIRMED وبره الأرضية. و`answer` خرج من هنا ٢٠٢٦-١٢-١٤:
+     * بقى بيرجّع حالة صريحة («حزمة البحث مش مثبّتة — مش متقاس») مش نصًا ثابتًا.
      */
     private val literals = setOf(
-        "settings", "answer", "askCalc",
+        "settings",
         "ayahComplete", "ayahNow", "libLicenses",
         // 2026-12-14: `mosques` و`takhrij` اتصلحوا (عدّاد من `MosqueIndex` و`TakhrijIndex`) فخرجوا من هنا.
         // و`kbank` · `hifzHide` · `pdfReader` بيرجّعوا ثابت (`"الحديث"` · `HIFZ_HIDE_TITLE` · `PDF_TITLE`)
@@ -225,6 +230,9 @@ class ScreenProbeDataTest {
         // كلهم `Context`-bound) — نص عربي مركّب مش موجود حرفيًا في أي ملف. و`situation` بيرجّع «موقف مطابق» من
         // `zadAnswerSituation`، والنص مش في الكوربس.
         "challenge", "honor", "clock", "situation",
+        // 2026-12-14: `answer` بترجّع «حزمة البحث مش مثبّتة — مش متقاس» (المانيفست من حزمة، مش من الأصول)،
+        // و`askCalc` بترجّع «آيات <عدد>» — نص مركّب من `need`، مش موجود حرفيًا في أي ملف.
+        "answer", "askCalc",
     )
 
     /**

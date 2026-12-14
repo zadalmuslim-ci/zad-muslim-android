@@ -269,8 +269,20 @@ private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateE
             ScreenDef("tafsirMuyassar", "التفسير الميسر", { "1. ${quranFirst()}" }) { TafsirScreen("muyassar") },
             ScreenDef("tafsirMokhtasar", "المختصر في التفسير", { "1. ${quranFirst()}" }) { TafsirScreen("mokhtasar") },
             ScreenDef("whereAmI", "أنا فين", { Store.lastRead.toString() }) { WhereAmIScreen() },
-            ScreenDef("answer", "اسأل التطبيق", { need("أحاديث بنك المعرفة", KBank.manifest()?.total ?: 0) }) { AnswerScreen() },
-            ScreenDef("askCalc", "اسأل التطبيق — محسوب", { need("آيات", ZadAsk.ask("كم آية في القرآن").number) }) { AskComputedScreen() },
+            // 2026-12-14: كان `need(…, manifest()?.total ?: 0)` — والمانيفست بيقرا `data/search/manifest.js` من
+            // **حزمة البحث** (مش في الأصول)، فـ`null` ⇒ ٠ ⇒ `need` بيرمي ⇒ NO_DATA على «مفيش بيانات» مش على
+            // «الحزمة مش مثبّتة». الحالة بقت صريحة، وباقي المسار بيقيس زي ما هو.
+            ScreenDef("answer", "اسأل التطبيق", {
+                val m = KBank.manifest()
+                if (m == null) "حزمة البحث مش مثبّتة — مش متقاس" else need("أحاديث بنك المعرفة", m.total)
+            }) { AnswerScreen() },
+            // 2026-12-14: نفس العيب — `ZadAsk.ensure()` بيبني الفهرس من `ZadAskReader` اللي بيقرا
+            // `DataStore.txtG("quran.js")`؛ على JVM الملف مش محقون ⇒ فهرس بلا قرآن ⇒ `number = 0` ⇒ NO_DATA.
+            // (التست بقى بيحقن `quran.js` و`riyad.js`، فالرقم بيتقاس فعلًا.) ولو الفهرس فضل فاضي، الحالة صريحة.
+            ScreenDef("askCalc", "اسأل التطبيق — محسوب", {
+                val a = ZadAsk.ask("كم آية في القرآن")
+                if (a.number <= 0) "بنك الأسئلة مش متاح على JVM — مش متقاس" else need("آيات", a.number)
+            }) { AskComputedScreen() },
             ScreenDef("situation", "اسأل بموقفك", { need("سور", Data.quran.size); zadAnswerSituation("خايف")?.let { "موقف مطابق" } ?: throw IllegalStateException("مفيش موقف مطابق في البيانات المحمّلة") }) { SituationScreen() },
             // «إنت حاسس بإيه؟» — محتوى منتقًى بمصدر من كتب ابن القيم، مش ربط بكلمات مفتاحية.
             // البروب بيقرا نفس الأصل اللي الشاشة بترسمه (FeelingsScreen)، فلو المحتوى ناقص الشاشة بتحمر.
