@@ -167,9 +167,12 @@ jobs:
           # 2026-12-13: وجود الملف `.ship/embed` في الشجرة = ابني النسخة اللي جوّاها الكوربس،
           # عشان الصورة تبقى للرئيسية الحقيقية مش لبوابة الاستيراد.
           EMBED=""; [ -f .ship/embed ] && EMBED="-Pzad.embedCorpus=YES"; echo "EMBED=$EMBED"
-          # 2026-12-13: `.ship/release` موجود ⇒ ابني نسخة التسليم الحقيقية (ship) بالمفتاح الثابت.
-          # غيره ⇒ ciTest بالمفتاح المؤقت (قياس على المحاكي).
-          if [ -f .ship/release ]; then
+          # 2026-12-14 (أمر main): `MODE=ship` اتشال من هنا خالص.
+          # السبب المقيس (رن 49237505584): بناء ship بيقع بـ
+          #   `1 of 1293 Integrity pins do not match` — و`oi_search.idx.gz` (50,781,386 بايت)
+          # مولَّد مش ملتزم، والجوب ده مش بيولّده. جوب اسمه «fast» ومش قادر يشحن مايقولش إنه بيشحن.
+          # الشيب بيتقاس في `apk-only.yml` (بيولّد الفهرس) وفي `deliver.yml` (بقى يولّده).
+          if false; then
             TASK=":app:assembleShip"; EXTRA="-Pzad.ciCertSha= -Pzad.keystore=$ZAD_KS1 -Pzad.keystore2=$ZAD_KS2"
             echo "MODE=ship"
           else
