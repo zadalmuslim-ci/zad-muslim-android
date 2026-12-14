@@ -18,8 +18,10 @@ import java.security.MessageDigest
  */
 object TopicIndex {
     const val ASSET = "topic_index.js"
-    const val BYTES = 260220
-    const val SHA256 = "2c22f91131bdcd69ead52fac7649039a6d86c8a62a0d81069bbe69db3496948c"
+    /** **مولّدة من الأصل** — `tools/gen_topic_index_pins.py`، و`--check` بيرجّع ١ لو اتأخرت.
+     *  ممنوع تتكتب بالإيد: الرقم المكتوب (٢٦٠٢٢٠) فضل ثابت والأصل بقى ٢٦٠٢٢٤، فكل `load()` كان بيفشل. */
+    const val BYTES = TopicIndexPins.BYTES
+    const val SHA256 = TopicIndexPins.SHA256
 
     /** سقف الملف: أي ملف أكبر من ده بيترفض قبل القراءة. */
     /** سقف مواضع الموضوع الواحد (نفس سقف الباني). */
@@ -86,6 +88,15 @@ object TopicIndex {
 
     @Volatile private var model: Model? = null
     @Volatile private var loadFault: String? = null
+    /**
+     * فشل مرة واحدة بس وافتكره.
+     *
+     * 2026-12-14: كان `model` بيفضل `null` بعد أي فشل، و`ScreenDef("topics")` الـlabel بتاعتها بتنادي
+     * `load()` في **كل پروب** — يعني قراءة ٢٦٠ كيلو + SHA-256 + فشل، مع كل دورة recomposition، على كل شاشة.
+     * النتيجة: الشجرة ما بتهداش (`Compose did not get idle`) و١٤ تست واقع على ٦ كلاسات مش مترابطة.
+     * بالفلاگ ده الفشل بيتحوّل لـ`return false` فوري، فالحلقة تموت حتى لو الثابت غلط تاني في المستقبل.
+     */
+    @Volatile private var failed = false
     /** عدد المواضع الفعلي — اتعادّ من الـblob مرة واحدة عند التحميل. */
     @Volatile private var postingsCount = 0
     /** تقدير الرام من الموديل المحمّل (بايت) — بيتحسب وقت التحميل، مش رقم مكتوب في الكود. */
@@ -105,16 +116,17 @@ object TopicIndex {
     @Synchronized
     fun load(assetText: (String) -> String? = { BookPack.assetLoader?.invoke(it) }): Boolean {
         model?.let { return true }
+        if (failed) return false
         val text = assetText(ASSET)
-        if (text == null) { loadFault = "الملف مش موجود في الأصول: $ASSET"; return false }
+        if (text == null) { failed = true; loadFault = "الملف مش موجود في الأصول: $ASSET"; return false }
         val bytes = text.toByteArray(Charsets.UTF_8)
-        if (bytes.size != BYTES) { loadFault = "حجم غير مطابق: ${bytes.size} بدل $BYTES"; return false }
+        if (bytes.size != BYTES) { failed = true; loadFault = "حجم غير مطابق: ${bytes.size} بدل $BYTES"; return false }
         val sha = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
-        if (!sha.equals(SHA256, ignoreCase = true)) { loadFault = "بصمة غير مطابقة: $sha"; return false }
+        if (!sha.equals(SHA256, ignoreCase = true)) { failed = true; loadFault = "بصمة غير مطابقة: $sha"; return false }
         return try {
             model = parse(text); true
         } catch (e: Exception) {
-            loadFault = "فك الترميز فشل: ${e.message}"; false
+            failed = true; loadFault = "فك الترميز فشل: ${e.message}"; false
         }
     }
 
