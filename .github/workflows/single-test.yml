@@ -35,6 +35,22 @@ jobs:
       GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
     steps:
       - uses: actions/checkout@v4
+
+      # 2026-12-14 (أمر main، عطل مقيس): فرع بيتحرّك تحت رن = الرقم مش رقم. `ci/keys-only` اتبدّل
+      # من `d6068ad6` لـ`5fb746b9` والرنات كانت بتقيس شجرة تانية غير اللي انطلقت عليها.
+      # الحارس: رأس الفرع على الريموت لازم يفضل = الـsha اللي الرن انطلق عليه، وإلا الرن يرفض يشتغل.
+      - name: بوابة تجميد الفرع — رأس الفرع لازم يفضل نفس الـsha
+        run: |
+          set -euo pipefail
+          WANT="${GITHUB_SHA}"
+          BRANCH="${GITHUB_REF_NAME}"
+          HEAD_NOW=$(git ls-remote origin "refs/heads/$BRANCH" | cut -f1)
+          echo "FROZEN_REF branch=$BRANCH want=$WANT head=$HEAD_NOW"
+          if [ "$HEAD_NOW" != "$WANT" ]; then
+            echo "::error::REF_MOVED — الفرع $BRANCH رأسه $HEAD_NOW والرن على $WANT. القياس مرفوض."
+            exit 1
+          fi
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
