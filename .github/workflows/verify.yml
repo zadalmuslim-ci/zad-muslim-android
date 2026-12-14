@@ -56,15 +56,22 @@ jobs:
       - name: Gate tools referenced by the workflows exist
         run: |
           set -euo pipefail
-          miss=0
-          for f in $(grep -hoE 'tools/[A-Za-z0-9_]+\.py' .github/workflows/*.yml | sort -u); do
-            if [ ! -f "$f" ]; then echo "::error::الـworkflow بيشاور على أداة مش موجودة في الشجرة: $f"; miss=1; fi
-          done
-          if [ "$miss" != 0 ]; then
-            echo "::error::أداة مذكورة في workflow ومش موجودة — الخطوة دي بتفشل قبل أي بناء، عشان ما حدش يقرا غياب القياس على إنه قياس."
-            exit 1
-          fi
-          echo "كل أدوات البوابات المذكورة في الـworkflows موجودة ($(grep -hoE 'tools/[A-Za-z0-9_]+\.py' .github/workflows/*.yml | sort -u | wc -l) أداة)"
+          # 2026-12-14 (عطل مقيس، رن 49208890070): الأمر كان `grep` على الـYAML كله **بما فيه التعليقات**،
+          # فتعليق بيقول «tools/x.py مش موجود» كان بيتقرا كأنه نداء ويوقف البناء قبل أي كومبايل.
+          # التعليق مش نداء. القياس بقى على الكود بعد شيل التعليق، والعدّ بيتطبع بالمقام.
+          python3 - <<'PY'
+          import glob, os, re
+          refs = set()
+          for f in glob.glob('.github/workflows/*.yml'):
+              for ln in open(f, encoding='utf-8'):
+                  code = ln.split('#', 1)[0]          # تعليق = مش نداء
+                  refs.update(re.findall(r'tools/[A-Za-z0-9_]+\.py', code))
+          missing = sorted(r for r in refs if not os.path.isfile(r))
+          print('TOOLS_REFERENCED=%d missing=%d' % (len(refs), len(missing)))
+          for m in missing:
+              print('::error::الـworkflow بيشاور على أداة مش موجودة في الشجرة: ' + m)
+          raise SystemExit(1 if missing else 0)
+          PY
 
       - uses: actions/setup-java@v4
         with:
