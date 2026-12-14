@@ -672,7 +672,7 @@ tasks.withType<Test>().configureEach {
     listOf("zad.ref", "zad.out").forEach { k -> providers.systemProperty(k).orNull?.let { systemProperty(k, it) } }
     // 2026-12-13: هارنس الزراير بيقرا ميزانيته/سقفه/شاشاته من خصائص نظام، وكانت مش متمرّرة —
     // فكل تمرير من الـCI كان بيتوه، والافتراضي (٨ دقايق) هو اللي بيحكم.
-    listOf("sweep.budgetMin", "sweep.max", "sweep.ids")
+    listOf("sweep.budgetMin", "sweep.max", "sweep.ids", "sweep.shard", "sweep.shards")
       .forEach { k -> providers.systemProperty(k).orNull?.let { systemProperty(k, it) } }
     /* 2026-12-13 (طلب main، جذري): القياس الثقيل ميتشغّلش كامل في كل دفع.
        `FuzzTest` بيقرا fuzzCycles/fuzzSeed من خصائص النظام، لكن خاصية على سطر أوامر Gradle
