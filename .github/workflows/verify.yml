@@ -877,3 +877,35 @@ jobs:
       # الانحدار +٠٫٠١ يفشل، وأي كتاب جديد فوق ٢٫٥ لازم يكون في SECTIONS_DEBT.tsv بسببه.
       - name: Sections ratchet (baseline per book)
         run: python3 tools/sections_ratchet.py --scan app/src/main/assets/vol/data/oi_lz
+
+  # 2026-12-14 (G672): `tools/gate_quran_untouched.py` موجودة وبتقيس تطابق النص القرآني بالبايت،
+  # ومحدش بيناديها في أي workflow — يعني البوابة اللي بتحمي النص القرآني من التعديل **مش بتتنفّذ**.
+  # ليها وظيفتها لوحدها (بتقرا تاريخ git عشان سطر `QURAN-SOURCE: <url> sha256=<64hex>`) فبتتشغّل
+  # في جوب مستقل بـ`fetch-depth: 0` — مش بنغيّر عمق clone بتاع الجوبات التانية.
+  quran-untouched:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Gate — النص القرآني ما اتغيّرش (بالبايت)
+        run: |
+          set -o pipefail
+          python3 tools/gate_quran_untouched.py . 2>&1 | tee quran-gate.log
+      - name: كاناري — البوابة لازم تمسك بايت مزروع
+        run: |
+          set -o pipefail
+          python3 tools/gate_quran_untouched.py . --canary 2>&1 | tee quran-canary.log
+      - name: ارفع اللوج
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quran-gate-log
+          path: |
+            quran-gate.log
+            quran-canary.log
+          if-no-files-found: warn
