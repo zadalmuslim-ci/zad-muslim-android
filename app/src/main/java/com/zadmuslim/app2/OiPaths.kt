@@ -27,6 +27,18 @@ object OiPaths {
      *  shipped corpus store the bare key (`DB.oi["z150"]=`) while [dbKey] asks for `z1501`, so a reader that
      *  only tries the numbered key leaves all twelve unopenable. Measured 2026-12-11 on the tree: 12 of 14
      *  single-volume books carry the bare key, 2 carry the numbered one. Both are accepted, numbered first. */
+    /** عيب مفتاح: كتاب متعدد المجلدات وملف المجلد بيخزّن المفتاح المجرّد (`DB.oi["ojc"]`) بدل المميّز برقم
+     *  المجلد (`DB.oi["ojc7"]`). القارئ بيطلب المميّز فمش بيجد حاجة، والمجلد بيطلع فاضي. الدالة بترجّع السبب
+     *  عشان الطبقة اللي فوق تسجّله وتقول للمستخدم، بدل ما ترجّع أول مجلد وتدّي انطباع إن الكتاب شغال.
+     *  اتقاست على الشجرة 2026-12-14: سير أعلام النبلاء (ojc · 23 مجلد) كل ملفاته بالمفتاح المجرّد. */
+    fun keyFault(book: OiBook, volId: Int, js: String): String? {
+        if (maxOf(book.n, 1) <= 1 && book.parts.isEmpty()) return null
+        val numbered = dbKey(book, volId)
+        if (js.contains("oi[\"$numbered\"]")) return null
+        val bare = partKey(book, volId)
+        return if (bare != numbered && js.contains("oi[\"$bare\"]")) "key_not_distinct:$bare" else null
+    }
+
     fun dbKeys(book: OiBook, volId: Int): List<String> {
         val numbered = dbKey(book, volId)
         if (maxOf(book.n, 1) > 1 || book.parts.isNotEmpty()) return listOf(numbered)
