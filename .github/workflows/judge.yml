@@ -44,6 +44,8 @@ jobs:
         ref: ['72cde89d', 'ci/patches-31']
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       # 2026-12-14 (أمر main، عطل مقيس): فرع بيتحرّك تحت رن = الرقم مش رقم. `ci/keys-only` اتبدّل
       # من `d6068ad6` لـ`5fb746b9` والرنات كانت بتقيس شجرة تانية غير اللي انطلقت عليها.
@@ -60,8 +62,6 @@ jobs:
             exit 1
           fi
 
-        with:
-          fetch-depth: 0
       - name: اذهب إلى الفرع/الـsha المطلوب
         run: |
           set -euo pipefail
