@@ -142,3 +142,20 @@ away when the `when` is a statement. Planted four ways on a real tree, all as in
 `when` branch tail **red** (`when-branch-tail`), assigned `when` branch tail **green**, a write
 followed by another statement inside a branch **red** (`statement-then-more`), and a write used as the
 `when` condition **green**.
+
+## SHARD_RAN_ZERO_TESTS — شِردة ما نفّذتش ولا تست وعدّت كأنها خضرا (2026-12-14)
+
+**العطل:** رن `49194609820` · `shard 12/20` · خطوة «Seed the Robolectric android-all jars» وقعت
+بـ`curl exit code 22` (٢٠ شِردة بتنزّل نفس جرّين Robolectric في نفس اللحظة من repo1.maven.org).
+الشِردة **ما شغّلتش ولا تست**، واللي طلع هو تحذير `No files were found with the provided path:
+**/build/test-results/**/*.xml`. يعني شِردة بصفر قياس بتعدّي، والطقم يبان أخضر لأن محدش ناقضه.
+
+**الحارس:** بوابة التنفيذ في `app-tests.yml` بقت تعدّ ملفات XML: صفر ملف ⇒
+`::error::SHARD_RAN_ZERO_TESTS` وخروج ١. الجملة المطبوعة: «القياس مش صفر، القياس ما حصلش».
+
+**الإصلاح الجذري:** جوب `seed-jars` بينزّل الأربع ملفات مرة واحدة ويرفعهم أرتيفاكت، والشِردات
+بتستعيد منهم (صفر شبكة جوه الشِردة). والفشل مفرّق: `429/403/503` = استنى بمضاعفة وأعد، أي كود
+تاني = فشل بالاسم. والأرتيفاكت الناقص = `SHARD_SEED_MISSING`.
+
+**القاعدة اللي طلعت من الليل (مرتين):** كاش قديم أو ملف ناقص بيخلي «أخضر» يعني «ما اتقاسش».
+امسح الكاش، اذكر الـsha، وتأكد إن عدد المدخلات المقيسة أكبر من صفر قبل ما تصدّق أي أخضر.
