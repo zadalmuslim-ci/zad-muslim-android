@@ -1301,7 +1301,10 @@ object KMapData {
 
     /** حلقات `"g":[[[lon,lat],…],…]` — كل حلقة مصفوفة أزواج مسطّحة. */
     internal fun rings(obj: String): List<FloatArray> {
-        val gi = obj.indexOf("\"g\"")
+        // 2026-12-14: المفتاح الرسمي في الأصول `"g"`، والقارئ كان بيرجّع **فاضي بصمت** لأي مصدر بيسمّي
+        // الحقل `"rings"` — خريطة بلا حدود ومفيش أي رسالة. بنقبل الاسمين، والرسمي الأول.
+        var gi = obj.indexOf("\"g\"")
+        if (gi < 0) gi = obj.indexOf("\"rings\"")
         if (gi < 0) return emptyList()
         val open = obj.indexOf('[', gi)
         if (open < 0) return emptyList()
