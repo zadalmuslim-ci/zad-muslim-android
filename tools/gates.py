@@ -1432,6 +1432,9 @@ def _gx9_silent(root):
     return False, ""
 
 
+import gate_pass_counters as _passc  # noqa: E402  (بوابة الصنف: عدّاد عيب في سطر PASS)
+
+
 def run(root, skip=(), only=()):
     gates = _local_gates()
     if only:
@@ -1478,6 +1481,10 @@ def run(root, skip=(), only=()):
                 ok, detail = False, detail + " · دليل الجهاز: " + _why
             else:
                 detail = detail + " · " + _why
+        # 2026-12-14 (قرار main): سطر PASS بعدّاد عيب مش صفر = فشل. الصنف اللي خلّى D-01
+        # يقعد يوم: بوابة بتطبع «مفاتيح يتيمة=3» وبتقول PASS. القاعدة في موديول واحد
+        # (tools/gate_pass_counters.py) وبتتطبّق على كل بوابة، ومفيش بوابة بتصفّر عدّادها بنفسها.
+        ok, detail = _passc.check(gid, ok, detail)
         verdict = "N/A" if ok is None else ("PASS" if ok else "FAIL")
         r = GateResult(gid, name, verdict, detail, meta.get("measured"), meta.get("expected"))
         results.append(r); print(r.row())
