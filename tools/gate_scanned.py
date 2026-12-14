@@ -170,3 +170,19 @@ def summarise(results):
         else:
             printed += 1
     return {'printed': printed, 'no_scanned': no_scanned, 'generic': generic}
+
+
+def capture_stdout(fn):
+    """ينفّذ fn ويرجّع (rc, النص) — النص بيتطبع زي ما هو، والبوابة بتقرا منه رقمها المقيس.
+
+    البوابات اللي بتشغّل سيلفست جوّاها (G234 · G235) بتقيس في شجرة مؤقتة بره الشجرة، فالعدّاد
+    المركزي مابيشوفش ملفاتها. رقمها الصح من مخرج السيلفست نفسه (عدد الحالات المقيسة).
+    """
+    import contextlib
+    import io as _io
+    buf = _io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        rc = fn()
+    txt = buf.getvalue()
+    print(txt, end='')
+    return rc, txt

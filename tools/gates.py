@@ -1099,9 +1099,13 @@ def G54(root):
         return None, "مخرج الأداة مش مفهوم — غير مقيس: " + out.strip()[:160]
     no_reason = int(m.group(1))
     summary = out.strip().splitlines()[0] if out.strip() else ""
+    # 2026-12-14 (gate_scanned_enforce): الأداة بتتنادى subprocess، فالعدّاد المركزي مش شايف
+    # ملفاتها. الرقم من مخرجها هي: «كتب=N» — نفس الكون اللي البوابة بتحكم عليه.
+    _mb = re.search(r"كتب=(\d+)", out)
+    _nbooks = int(_mb.group(1)) if _mb else 0
     if no_reason:
-        return False, "%d كتاب غير متاح بلا سبب مكتوب · %s" % (no_reason, summary)
-    return True, summary
+        return False, "%d كتاب غير متاح بلا سبب مكتوب · %s · %s" % (no_reason, summary, scanned(_nbooks, 'books'))
+    return True, summary + " · " + scanned(_nbooks, 'books')
 
 
 def G55(root):
@@ -1210,8 +1214,12 @@ def G234(root):
     _spec = _iu.spec_from_file_location("gate_shard_exit", _p)
     _m = _iu.module_from_spec(_spec)
     _spec.loader.exec_module(_m)
-    _rc = _m.main([])
-    return _rc == 0, "SHARD_EXIT_SELFTEST rc=%d" % _rc
+    # 2026-12-14 (gate_scanned_enforce): السيلفست بيقيس في شجرة مؤقتة بره الشجرة، والعدّاد
+    # المركزي مابيشوفهاش. الرقم من مخرج السيلفست: عدد الحالات اللي اتنفّذت.
+    _rc, _txt = _gsm.capture_stdout(lambda: _m.main([]))
+    _mm = re.search(r"SELFTEST (\d+)/(\d+)", _txt)
+    _cases = int(_mm.group(2)) if _mm else 0
+    return _rc == 0, "SHARD_EXIT_SELFTEST rc=%d · %s" % (_rc, scanned(_cases, 'cases'))
 
 def G235(root):
     """باتش بيتحسب «اتطبق» بس لما يتطبق فعلًا والنتيجة تُصرَّف (2026-12-13: ستة عيوب عدّت --check)."""
@@ -1221,8 +1229,11 @@ def G235(root):
     _spec = _iu.spec_from_file_location("gate_patch_proof", _p)
     _m = _iu.module_from_spec(_spec)
     _spec.loader.exec_module(_m)
-    _rc = _m.main([])
-    return _rc == 0, "PATCH_PROOF_SELFTEST rc=%d" % _rc
+    # 2026-12-14 (gate_scanned_enforce): نفس قاعدة G234 — الرقم من مخرج السيلفست.
+    _rc, _txt = _gsm.capture_stdout(lambda: _m.main([]))
+    _mm = re.search(r"SELFTEST (\d+)/(\d+)", _txt)
+    _cases = int(_mm.group(2)) if _mm else 0
+    return _rc == 0, "PATCH_PROOF_SELFTEST rc=%d · %s" % (_rc, scanned(_cases, 'cases'))
 
 def _run_module(root, filename, func):
     import importlib.util as _iu
@@ -3403,7 +3414,7 @@ def G58(root):
     body = _gtm.render(os.path.abspath(root), set(_gtm.DEFAULT_EXCLUDE), out)
     cur = rd(out)
     if cur == body:
-        return True, "مطابق · ملفات=%d · %s" % (body.count("\n"), scanned(len(n), 'files'))
+        return True, "مطابق · ملفات=%d · %s" % (body.count("\n"), scanned(body.count("\n"), 'files'))
 
     def parse(t):
         d = {}
