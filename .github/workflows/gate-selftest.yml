@@ -6,6 +6,12 @@ name: gate-selftest
 on:
   workflow_dispatch:
   push:
+    # 2026-12-14 (main، عطل مقاس): الـpush هنا كان بلا فلتر `branches` خالص، فأي فرع
+    # بيلمس `tools/gates.py` أو `tools/gate/**` بيشغّل الـselftest. النتيجة: ٥ رنات على
+    # `gate/scanned-enforce` ورن على `gate/pins-stale` من نفس الپاتشات، كلهم بياكلوا الـrunner
+    # وفروع العمل واقفة في الطابور وراهم. الفلتر بقى على main و`ci/**` بس —
+    # واللي عايز يقيسه على فرع يستخدم `workflow_dispatch`.
+    branches: [main, 'ci/**']
     paths:
       - '.gate-selftest/**'
       - 'tools/gates.py'
