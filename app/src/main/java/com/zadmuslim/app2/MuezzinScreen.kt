@@ -184,7 +184,7 @@ object Muezzins {
     fun choose(ctx: Context, id: String): Boolean {
         // 2026-12-13: اختيار المؤذن — نتيجة الحفظ كانت بتتبلع في سطر واحد.
         if (SafeMode.on) return false
-        if (CryptoStore.write("muezzin", id.toByteArray())) return true
+        if (CryptoStore.writeWait("muezzin", id.toByteArray())) return true
         WriteFaults.fail("muezzin")
         return false
     }

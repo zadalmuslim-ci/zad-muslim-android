@@ -113,7 +113,7 @@ object Reader {
     private fun put(name: String, v: String): Boolean {
         // 2026-12-13: كان `Guard.safe(..., Unit)` — نتيجة الكتابة بتترمي جوه الحارس، والقيمة في
         // `written` بتتحدث قبل القرص. دلوقتي اللي بيتعرض هو اللي اتحفظ.
-        val ok = Guard.safe("reader-write", false) { CryptoStore.write(name, v.toByteArray()) }
+        val ok = Guard.safe("reader-write", false) { CryptoStore.writeWait(name, v.toByteArray()) }
         if (!ok) { WriteFaults.fail("reader-" + name.take(40)); return false }
         written[name] = v
         return true

@@ -47,7 +47,7 @@ object LibTabs {
         val v = clamp(i).toString()
         // 2026-12-13: الكتابة كانت على خيط منفصل، فالنتيجة مالهاش مستدعي أصلًا — يعني الاختيار كان
         // بيتقال عليه «محفوظ» بلا دليل. الكتابة هنا تزامنية وصغيرة، والنتيجة بترجع للمستدعي.
-        if (Guard.safe("libtab-write", false) { CryptoStore.write(KEY, v.toByteArray()) }) return true
+        if (Guard.safe("libtab-write", false) { CryptoStore.writeWait(KEY, v.toByteArray()) }) return true
         WriteFaults.fail("libtab")
         return false
     }

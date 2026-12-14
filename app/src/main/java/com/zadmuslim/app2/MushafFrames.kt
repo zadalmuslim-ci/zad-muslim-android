@@ -70,7 +70,7 @@ object AyahFrameStore {
 
     fun select(id: Int): Boolean {
         if (!MushafFrames.valid(id)) return false
-        if (!CryptoStore.write(KEY, id.toString().toByteArray())) { WriteFaults.fail("mushaf-frame"); return false }
+        if (!CryptoStore.writeWait(KEY, id.toString().toByteArray())) { WriteFaults.fail("mushaf-frame"); return false }
         Chosen.id = id
         return true
     }

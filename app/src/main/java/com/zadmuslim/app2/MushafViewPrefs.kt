@@ -20,7 +20,7 @@ object MushafViewPrefs {
     fun setTone(level: Int): Boolean {
         val v = MushafTone.clamp(level)
         // 2026-12-13: القيمة بترجع للمستدعي — الكتابة المتزامنة هي اللي بتعرف الحقيقة.
-        if (CryptoStore.write(KEY_TONE, v.toString().toByteArray())) return true
+        if (CryptoStore.writeWait(KEY_TONE, v.toString().toByteArray())) return true
         WriteFaults.fail("mushaf-tone")
         return false
     }
@@ -31,7 +31,7 @@ object MushafViewPrefs {
 
     fun setMargin(pct: Float): Boolean {
         val v = MushafTone.marginAt(MushafTone.marginIndex(pct))
-        if (CryptoStore.write(KEY_MARGIN, v.toString().toByteArray())) return true
+        if (CryptoStore.writeWait(KEY_MARGIN, v.toString().toByteArray())) return true
         WriteFaults.fail("mushaf-margin")
         return false
     }

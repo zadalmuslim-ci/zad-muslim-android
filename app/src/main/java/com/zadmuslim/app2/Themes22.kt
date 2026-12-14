@@ -239,7 +239,7 @@ object Themes22 {
         fun select(n: String): Boolean {
         // 2026-12-13: الثيم المختار — الاسم في الذاكرة كان بيتغير قبل ما القرص يقول أيوة.
         val ok = legal(n) ?: return false
-        if (!CryptoStore.write("theme", ok.toByteArray())) { WriteFaults.fail("theme"); return false }
+        if (!CryptoStore.writeWait("theme", ok.toByteArray())) { WriteFaults.fail("theme"); return false }
         Chosen.name = ok
         return true
     }

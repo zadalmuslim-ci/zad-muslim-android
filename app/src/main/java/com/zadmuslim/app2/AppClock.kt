@@ -54,7 +54,7 @@ object AppClock {
         // 2026-12-13: النتيجة بترجع للمستدعي. `writeAsync` كانت بتقول «اتحفظ» وهي لسه ما عرفتش،
         // والقيمة في الذاكرة كانت بتتحدث قبل الكتابة — يعني الشاشة بتعرض نجاح مش مضمون.
         val next = clamp(v)
-        if (!CryptoStore.write("clock", next.toString().toByteArray())) { WriteFaults.fail("app-clock"); return false }
+        if (!CryptoStore.writeWait("clock", next.toString().toByteArray())) { WriteFaults.fail("app-clock"); return false }
         current = next; loaded = true
         return true
     }

@@ -133,7 +133,7 @@ object HifzStore {
     fun saveDeck(items: List<Hifz.Item>): Boolean {
         // 2026-12-13: الكاش كان بيتحدث قبل الكتابة، والنتيجة بتترمي في الحارس.
         val ok = Guard.safe("hifz-write", false) {
-            CryptoStore.write(KEY_DECK, HifzCodec.encode(items).toByteArray(Charsets.UTF_8))
+            CryptoStore.writeWait(KEY_DECK, HifzCodec.encode(items).toByteArray(Charsets.UTF_8))
         }
         if (!ok) { WriteFaults.fail("hifz-deck"); return false }
         deckCache = items
@@ -185,7 +185,7 @@ object HifzStore {
         val text = if (plan == null) "" else
             PLAN_HEADER + "\n" + plan.targetDay + "\t" + plan.nextPage + "\t" + plan.maxDailyPages + "\n"
         val ok = Guard.safe("khatma-write", false) {
-            CryptoStore.write(KEY_PLAN, text.toByteArray(Charsets.UTF_8))
+            CryptoStore.writeWait(KEY_PLAN, text.toByteArray(Charsets.UTF_8))
         }
         // 2026-12-14 (عيب مقيس: PlanStatusTest — «expected 21 but was 0» في ٣ تستات): الحفظ كان بيرجع
         // **قبل** ما يحدّث الكاش، فأي فشل كتابة (قرص ممتلئ · SafeMode · المخزن مقفول · مفيش مخزن أصلًا)

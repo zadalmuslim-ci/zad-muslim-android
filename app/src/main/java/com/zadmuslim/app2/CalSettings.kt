@@ -44,7 +44,7 @@ object CalSettings {
     fun save(context: Context, v: Int): Boolean {
         // 2026-12-13: النتيجة بترجع للمستدعي (كانت `writeAsync` والذاكرة بتتحدث قبل القرص).
         val next = Calendars.HijriOffset.clamp(v)
-        if (!CryptoStore.write("cal", next.toString().toByteArray())) { WriteFaults.fail("hijri-offset"); return false }
+        if (!CryptoStore.writeWait("cal", next.toString().toByteArray())) { WriteFaults.fail("hijri-offset"); return false }
         current = next; loaded = true
         return true
     }
@@ -52,7 +52,7 @@ object CalSettings {
     /** تصحيح اليوم الميلادي — مفتاح مستقل، فمش بيلمس `cal`. */
     fun saveGregorian(context: Context, v: Int): Boolean {
         val next = Calendars.GregorianOffset.clamp(v)
-        if (!CryptoStore.write("calg", next.toString().toByteArray())) { WriteFaults.fail("greg-offset"); return false }
+        if (!CryptoStore.writeWait("calg", next.toString().toByteArray())) { WriteFaults.fail("greg-offset"); return false }
         greg = next; loaded = true
         return true
     }

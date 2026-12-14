@@ -251,7 +251,7 @@ object ZadIdentity {
         // الحفظ على القرص اختيارى: لو المخزن المشفّر لسه ما اتهيّأش (بداية العملية، أو تست)،
         // الاختيار بيفضل شغّال في الذاكرة ومش بيرمي.
         if (!CryptoStore.ready) return true   // المخزن لسه ما اتهيّأش: الاختيار في الذاكرة، مش وعد بحفظ
-        val saved = runCatching { CryptoStore.write("uiDir", id.toByteArray()) }
+        val saved = runCatching { CryptoStore.writeWait("uiDir", id.toByteArray()) }
             .getOrElse { ErrLog.log("STATE", "uiDir write rejected: " + (it.message ?: it.javaClass.simpleName)); false }
         if (!saved) WriteFaults.fail("ui-dir")
         return saved

@@ -49,7 +49,7 @@ object ReaderHighlight {
     /** يحفظ مدى فقرة واحدة. range == null ⇒ يمسح التظليل. */
     fun write(book: String, para: Int, range: IntRange?): Boolean {
         val v = encode(para, range)
-        if (Guard.safe("hl-write", false) { CryptoStore.write(key(book), v.toByteArray()) }) return true
+        if (Guard.safe("hl-write", false) { CryptoStore.writeWait(key(book), v.toByteArray()) }) return true
         WriteFaults.fail("reader-highlight")
         return false
     }

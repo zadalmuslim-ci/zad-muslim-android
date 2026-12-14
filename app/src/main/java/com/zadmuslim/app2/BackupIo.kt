@@ -251,7 +251,7 @@ object BackupIo {
     /** كتابة إعداد قارئ واحد (rf · rn · rb_* · rp_*). العائلة معلنة في BackupSchema.DYNAMIC_WRITE_SITES. */
     private fun applyReader(name: String, value: String): Boolean {
         if (!readerNameOk(name)) { ErrLog.log("BAK", "reader key refused: " + LogRedact.clean(name).take(80)); return false }
-        if (CryptoStore.write(name, value.toByteArray(Charsets.UTF_8))) return true
+        if (CryptoStore.writeWait(name, value.toByteArray(Charsets.UTF_8))) return true
         WriteFaults.fail("bak-reader-" + LogRedact.clean(name).take(40))
         return false
     }

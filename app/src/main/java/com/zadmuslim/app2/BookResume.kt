@@ -41,7 +41,7 @@ object BookResume {
      */
     fun write(p: Pos): Boolean {
         // 2026-12-13: آخر موضع قراءة — لو ما اتحفظش، المستخدم بيرجع لأول صفحة بلا سبب مفهوم.
-        if (CryptoStore.write(KEY, encode(p).toByteArray(Charsets.UTF_8))) return true
+        if (CryptoStore.writeWait(KEY, encode(p).toByteArray(Charsets.UTF_8))) return true
         WriteFaults.fail("book-resume")
         return false
     }
