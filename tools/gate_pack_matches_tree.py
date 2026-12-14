@@ -63,6 +63,10 @@ def gate(root='.', manifest=None):
     if pack_names is None:
         return 2, ('مفيش مانيفست للباك (%s) — شغّل: python3 tools/zpk_manifest.py %s %s'
                    % (man, PACK, MANIFEST))
+    empty = sorted(n for n, sz in tree.items() if sz == 0)
+    if empty:
+        return 1, ('محتوى بصفر بايت: %d مدخلًا في الشجرة حجمه صفر — وجود الملف مش كفاية: %s'
+                   % (len(empty), ', '.join(empty[:5])))
     missing = sorted(set(tree) - pack_names)
     extra = sorted(pack_names - set(tree))
     if missing or extra:

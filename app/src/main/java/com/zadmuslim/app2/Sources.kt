@@ -42,7 +42,10 @@ object Wd117 {
                     out.add(Entry(Jx.str(m["g"]) ?: "", name, Jx.str(m["d"]) ?: ""))
                 }
             }
-            if (out.isEmpty()) throw IllegalStateException("WD117_VOLUME_EMPTY: " + vol + " — اتقرأ " + (js?.length ?: 0) + " حرفًا وطلعت صفر مدخل")
+            if (out.isEmpty()) throw IllegalStateException(
+                "WD117_VOLUME_EMPTY: " + vol + " — " +
+                    (if (js == null) "المجلد مش مقروء من الحزمة (volumeJs رجّع null)" else "المجلد اتقرأ " + js.length + " حرفًا") +
+                    " وطلعت صفر مدخل")
             println("WD117_LOAD out=" + out.size)
             cached = out
             return out
