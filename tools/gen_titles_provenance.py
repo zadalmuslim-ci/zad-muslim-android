@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""مولّد `tools/TITLES_PROVENANCE.tsv` — كل عنوان بيتسند لسطر في مصدره، أو يتعلن بلا سطر.
+
+القاعدة (2026-12-14): **مفيش قيمة بتتكتب من غير قراءة سطر من المصدر.** لكل قسم مشحون:
+`ملف · فهرس · رقم السطر في المصدر · sha256 للسطر · العنوان · سند-المتن-الفاضي`.
+
+**مش پارسر جديد.** بيستخدم `tools/build_oi_part.py` نفسه: `parse()` و`strip_markup()` ونفس
+تنقية العنوان (`AUTO|EDITOR|CHECK`) عشان العنوان المشحون والمصدر يتقارنوا بنفس الشكل.
+مطابقة العنوان بسطر المصدر **بالترتيب** (طابور لكل عنوان): العنوان المتكرر بيتستهلك مرة واحدة.
+
+الملفات اللي مالهاش مصدر في البيئة: **`UNMEASURED` بالاسم**، ومش بتتكتب صفوف كاذبة.
+
+  python3 tools/gen_titles_provenance.py --tree . --sources /tmp/sources --out tools/TITLES_PROVENANCE.tsv
+  python3 tools/gen_titles_provenance.py --tree . --sources … --check     # ٠ = صفر فرق بايت
+  python3 tools/gen_titles_provenance.py --tree . --sources … --report    # التقسيم التلاتي بلا كتابة
+
+كود الخروج: ٠ = اتكتب/متزامن · ١ = `--check` لقى فرق · ٢ = صفر ملفات مقيسة (مش PASS).
+"""
+import argparse, collections, hashlib, io, json, lzma, os, re, sys
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(HERE, 'tools'))
+import build_oi_part as B
+
+IDS = re.compile(r'([0-9]{4}[A-Z][A-Za-z]+\.[A-Za-z]+\.[A-Za-z0-9]+-ara\d)')
+VOLMARK = re.compile(r'^\[الجزء\s*[٠-٩0-9]+\]$')
+PAGETITLE = re.compile(r'^\s*[٠-٩0-9]*\s*\(|PageV\d+P\d+')
+
+
+def clean_title(t):
+    t = B.TITLE_MARK_ANY.sub(' ', t or '')
+    t = B.TITLE_HASH.sub('', t)
+    return ' '.join(t.split())
+
+
+def source_index(path):
+    """فهرس سطور المصدر: نص السطر المنزوع العلامات ← مواضع السطور (بالترتيب).
+
+    ملاحظة (WIP): النسخة دي بتفهرس سطور `###`/علامة صفحة بس. القياس على asbahan01 بيقول إن
+    **كل** عناوينه (٢٠٩٠) موجودة نصًا في المصدر لكن ٥٧ ألف عنوان في الشجرة ما بيلاقوش سطر
+    بالفهرس ده ⇒ المطابقة نفسها محتاجة تتوسّع (سطر متن `#` كمان، ومؤشر متحرك) قبل ما الرقم يطلع.
+    """
+    text = io.open(path, encoding='utf-8', errors='replace').read()
+    lines = text.split('\n')
+    q = collections.defaultdict(collections.deque)
+    for i, l in enumerate(lines):
+        if not l.strip():
+            continue
+        if B.HEAD.match(l):
+            h = re.sub(r'^#+\s*\|*\s*', '', l).strip()
+            q[clean_title(h)].append(i)
+            q[clean_title(B.strip_markup(h))].append(i)
+        elif B.PAGE.match(l):
+            m = B.PAGE_NUM.match(l)
+            rest = l[m.end():].strip() if m else ''
+            if rest:
+                q[clean_title(B.strip_markup(rest))].append(i)
+    return q, lines
+
+
+def load_shipped(path):
+    raw = lzma.decompress(open(path, 'rb').read(), format=lzma.FORMAT_AUTO).decode('utf-8', 'replace')
+    m = re.search(r'DB\.oi\["([^"]+)"\]=', raw)
+    if not m:
+        return None, None
+    return m.group(1), json.loads(raw[m.end():].rstrip().rstrip(';'))
+
+
+def build(tree, sources):
+    books = {b['key']: b for b in json.load(
+        open(os.path.join(tree, 'app/src/main/assets/oi_books.json'), encoding='utf-8'))['books']}
+    d = os.path.join(tree, 'app/src/main/assets/vol/data/oi_lz')
+    files = sorted(f for f in os.listdir(d) if f.endswith('.lzma') and '_idx' not in f)
+    src_files = []
+    for s in sources:
+        if os.path.isdir(s):
+            src_files += [os.path.join(s, f) for f in os.listdir(s)]
+    rows = []
+    scanned = 0
+    unmeasured = []
+    stat = collections.Counter()
+    absent = collections.Counter()
+    for fn in files:
+        key, arr = load_shipped(os.path.join(d, fn))
+        b = books.get(key)
+        ids = IDS.findall(str((b or {}).get('lic') or ''))
+        path = next((p for i in ids for p in src_files if os.path.basename(p).startswith(i)), None)
+        if not path:
+            unmeasured.append(fn)
+            continue
+        scanned += 1
+        q, lines = source_index(path)
+        cursor = 0
+        for i, it in enumerate(arr):
+            if not isinstance(it, list) or len(it) < 2:
+                continue
+            t = (it[0] or '').strip()
+            if not t:
+                continue
+            k = clean_title(t)
+            dq = q.get(k)
+            if dq:
+                ln = dq.popleft()
+                esrc = 1 if not (it[1] or '').strip() else 0
+                rows.append(('vol/data/oi_lz/' + fn, i, ln + 1,
+                             hashlib.sha256(lines[ln].encode('utf-8')).hexdigest(), t, esrc))
+                stat['traced'] += 1
+            else:
+                stat['untraced'] += 1
+                if VOLMARK.match(t):
+                    stat['مجلد_مولّد'] += 1
+                elif PAGETITLE.search(t):
+                    stat['علامة_صفحة'] += 1
+                else:
+                    stat['غياب_حقيقي'] += 1
+                    absent[(fn, t[:40])] += 1
+    return rows, files, scanned, unmeasured, stat, absent
+
+
+def render(rows):
+    return '\n'.join('%s\t%d\t%d\t%s\t%s\t%d' % r for r in rows) + '\n'
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--tree', default='.')
+    ap.add_argument('--sources', action='append', default=[])
+    ap.add_argument('--out', default=os.path.join('tools', 'TITLES_PROVENANCE.tsv'))
+    ap.add_argument('--check', action='store_true')
+    ap.add_argument('--report', action='store_true')
+    a = ap.parse_args()
+    if not a.sources:
+        print('مدخل ناقص: --sources مطلوب (مصادر OpenITI) — مفيش قياس', file=sys.stderr)
+        return 2
+    rows, files, scanned, unmeasured, stat, absent = build(a.tree, a.sources)
+    print('SCANNED=%d files of %d' % (scanned, len(files)))
+    print('عناوين: مسنودة=%d · بلا سطر=%d (مجلد_مولّد=%d · علامة_صفحة=%d · **غياب_حقيقي=%d**)'
+          % (stat['traced'], stat['untraced'], stat['مجلد_مولّد'], stat['علامة_صفحة'], stat['غياب_حقيقي']))
+    if unmeasured:
+        print('UNMEASURED %d ملف بلا مصدر في البيئة (أول ٦): %s'
+              % (len(unmeasured), ', '.join(unmeasured[:6])))
+    if absent:
+        print('أمثلة غياب حقيقي: ' + ' · '.join('%s «%s»' % (f, t) for f, t in list(absent)[:5]))
+    if a.report:
+        return 0
+    if scanned == 0:
+        print('صفر ملف مقيس — مش PASS', file=sys.stderr)
+        return 2
+    want = render(rows)
+    p = os.path.join(a.tree, a.out)
+    have = io.open(p, encoding='utf-8').read() if os.path.isfile(p) else ''
+    if a.check:
+        if have == want:
+            print('PASS — الأثر متزامن (%d صف)' % len(rows))
+            return 0
+        hl = set(have.splitlines())
+        first = next((l for l in want.splitlines() if l not in hl), '')
+        print('FAIL — الأثر متأخر: %d صف متوقّع مقابل %d موجود · أول فرق: %s'
+              % (len(rows), len(hl), first[:90]))
+        return 1
+    io.open(p, 'w', encoding='utf-8', newline='\n').write(want)
+    print('كتبت %s · %d صف' % (p, len(rows)))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
