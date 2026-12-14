@@ -8,6 +8,7 @@
 import argparse, hashlib, json, lzma, os, re, sys
 
 META_END = '#META#Header#End#'
+_LAST_INFO = (0, 0)   # (bib_removed, markers_cleaned) من آخر prepare
 # ضغط حتمي: كل المعاملات مكتوبة — صفر اعتماد على الافتراضي (2026-12-13)
 FILTERS = [{'id': lzma.FILTER_LZMA1, 'preset': 6, 'dict_size': 1 << 23}]
 HEAD = re.compile(r'^#+\s*\|')  # عنوان = أي مستوى # + شرطة، مش النص اللي بيبدأ بـ#
@@ -353,6 +354,101 @@ def align(secs, want, hint=None):
     return lo, hi
 
 
+def prepare(text, by_volume=None, by_fraction=None, keep_empty=False, align_to=None,
+            section_start=None, section_end=None, part_index=None, part_count=None):
+    """الأقسام كما سيكتبها الباني — **مسار واحد** للبناء وللفحص.
+
+    2026-12-14: الفحص في `rebuild_corpus` و`G690` كان بيكرر التحضير، وأول ما الباني
+    اتغيّر (لزق المقدمة بمتن أول قسم) الفحص بقى يقول +45 حرفًا وهي مش موجودة. المصدر
+    الواحد ده يمنع الافتراق من أصله.
+    بيرجع (secs, None) أو (None, (كود, رسالة)).
+    """
+    text = text if isinstance(text, str) else open(text, encoding='utf-8', errors='replace').read()
+    if by_volume is not None:
+        seg = volume_text(text, by_volume)
+        if seg is None:
+            print('REFUSED — مفيش علامة مجلد %d في المصدر' % by_volume, file=sys.stderr)
+            return None, (6, 'مفيش علامة مجلد %d في المصدر' % by_volume)
+        text = seg
+    # fail-closed: مصدر بلا ### مالوش قاعدة معروفة — القاعدة الحالية بتحوّله قسم واحد،
+    # وده يمسح الكتاب. فبنرفض البناء بدل ما نطلّع ناتج غلط (2026-12-13، عيّنة ٣ من ٦).
+    # `######OpenITI#` بيبدأ بـ### كمان — فبنعدّ العناوين الحقيقية `#+ |` (أي مستوى)
+    n_head = sum(1 for l in text.split(chr(10)) if re.match(r'^#+\s*\|', l))
+    fallback = (n_head == 0)
+    if fallback:
+        n_alt = sum(1 for l in text.split(chr(10)) if re.match(r'^#+\s+\S', l))
+        if n_alt == 0 and not any(x.strip() for x in text.split(chr(10))):
+            print('REFUSED — صفر عنوان وصفر سطر غير فاضي ⇒ مفيش قاعدة · ' + a.source, file=sys.stderr)
+            return None, (3, 'صفر عنوان وصفر سطر غير فاضي')
+    # 2026-12-14: النص اللي قبل أول عنوان في **مقطع مجلد** هو آخر كلام القسم اللي قبله اللي
+    # امتد على حدّ المجلد، مش مقدمة. `parse` بيرميه، فبنمسكه وبنلزقه بمتن أول قسم.
+    pre = ""
+    if by_volume is not None:
+        m = re.search(r'^#+\s*\|', text, re.M)
+        if m:
+            pre = text[:m.start()].strip()
+            text = text[m.start():]
+    secs = parse(text, fallback=fallback)
+    if pre and secs:
+        t0, b0 = secs[0]
+        secs[0] = (t0, (pre + " " + (b0 or "")).strip())
+    # 2026-12-13 (قرار main): الترويسة الببليوغرافية بتتشال هنا — في الباني — مش في أداة بعده.
+    secs, bib_removed = strip_bib_header(secs)
+    marks = 0
+    if secs:
+        fixed = []
+        for t, b in secs:
+            t = t or ''
+            if TITLE_MARK.match(t):
+                t = TITLE_MARK.sub('', t, count=1).strip()
+                marks += 1
+            # 2026-12-13 (main): ماركر الصفحة ممكن يبقى **ملزوق في آخر عنوان حقيقي**
+            # («كتاب الوحي PageV01P216» في olf01) أو وسم span في آخره («…</span>» في oumd01).
+            # فالتنضيف بيتطبق على كل عنوان، مش بس اللي بيبدأ بعلامة صفحة.
+            t2 = strip_markup(t).strip()
+            if t2 != t:
+                marks += 1
+                t = t2
+            if not t and not (b or '').strip() and not keep_empty:
+                continue
+            fixed.append((t, b))
+        secs = fixed
+    if by_fraction:
+        i, n = [int(x) for x in by_fraction.split("/")]
+        lo = int(round(len(secs) * (i - 1) / float(n)))
+        hi = int(round(len(secs) * i / float(n)))
+        if not (0 <= lo < hi <= len(secs)):
+            print('REFUSED — نسبة جزء بره المصدر: %d/%d' % (i, n), file=sys.stderr)
+            return None, (7, 'نسبة جزء بره المصدر')
+        secs = secs[lo:hi]
+    elif align_to:
+        want = shipped_secs(align_to)
+        if want is None:
+            print('REFUSED — الملف المشحون مش مقروء: %s' % align_to, file=sys.stderr)
+            return None, (5, 'الملف المشحون مش مقروء')
+        hint = section_start
+        if part_index and part_count and part_count > 1:
+            hint = int(round(len(secs) * (part_index - 1) / float(part_count)))
+        rng = align(secs, want, hint)
+        if rng is None:
+            print('REFUSED — مش لاقي أول قسم المشحون في المصدر: %s' % align_to, file=sys.stderr)
+            return None, (5, 'الملف المشحون مش مقروء')
+        secs = secs[rng[0]:rng[1] + 1]
+    elif section_start is not None or section_end is not None:
+        # نفس ترتيب التحضير اللي `split_oi_parts.py` بيعمل بيه (تحليل ⇒ ترويسة ⇒ تنضيف ⇒ إسقاط
+        # الفاضي)، وبعدين القصّ — فالحدود اللي في البيان بتقع على نفس الأقسام.
+        lo = section_start or 0
+        hi = (section_end + 1) if section_end is not None else len(secs)
+        if lo < 0 or hi > len(secs) or lo >= hi:
+            print('REFUSED — نطاق أقسام بره المصدر: %d..%d من %d' % (lo, hi, len(secs)),
+                  file=sys.stderr)
+            return 4
+        secs = secs[lo:hi]
+    global _LAST_INFO
+    _LAST_INFO = (bib_removed, marks)
+    return secs, None
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--selftest", action="store_true")
@@ -384,87 +480,16 @@ def main(argv=None):
         return selftest()
     if not (a.source and a.key and a.out):
         ap.error('--source --key --out required (أو --selftest)')
-    text = open(a.source, encoding='utf-8', errors='replace').read()
-    if a.by_volume is not None:
-        seg = volume_text(text, a.by_volume)
-        if seg is None:
-            print('REFUSED — مفيش علامة مجلد %d في المصدر' % a.by_volume, file=sys.stderr)
-            return 6
-        text = seg
-    # fail-closed: مصدر بلا ### مالوش قاعدة معروفة — القاعدة الحالية بتحوّله قسم واحد،
-    # وده يمسح الكتاب. فبنرفض البناء بدل ما نطلّع ناتج غلط (2026-12-13، عيّنة ٣ من ٦).
-    # `######OpenITI#` بيبدأ بـ### كمان — فبنعدّ العناوين الحقيقية `#+ |` (أي مستوى)
-    n_head = sum(1 for l in text.split(chr(10)) if re.match(r'^#+\s*\|', l))
-    fallback = (n_head == 0)
-    if fallback:
-        n_alt = sum(1 for l in text.split(chr(10)) if re.match(r'^#+\s+\S', l))
-        if n_alt == 0 and not any(x.strip() for x in text.split(chr(10))):
-            print('REFUSED — صفر عنوان وصفر سطر غير فاضي ⇒ مفيش قاعدة · ' + a.source, file=sys.stderr)
-            return 3
-    # 2026-12-14: النص اللي قبل أول عنوان في **مقطع مجلد** هو آخر كلام القسم اللي قبله اللي
-    # امتد على حدّ المجلد، مش مقدمة. `parse` بيرميه، فبنمسكه وبنلزقه بمتن أول قسم.
-    pre = ""
-    if a.by_volume is not None:
-        m = re.search(r'^#+\s*\|', text, re.M)
-        if m:
-            pre = text[:m.start()].strip()
-            text = text[m.start():]
-    secs = parse(text, fallback=fallback)
-    if pre and secs:
-        t0, b0 = secs[0]
-        secs[0] = (t0, (pre + " " + (b0 or "")).strip())
-    # 2026-12-13 (قرار main): الترويسة الببليوغرافية بتتشال هنا — في الباني — مش في أداة بعده.
-    secs, bib_removed = strip_bib_header(secs)
-    marks = 0
-    if secs:
-        fixed = []
-        for t, b in secs:
-            t = t or ''
-            if TITLE_MARK.match(t):
-                t = TITLE_MARK.sub('', t, count=1).strip()
-                marks += 1
-            # 2026-12-13 (main): ماركر الصفحة ممكن يبقى **ملزوق في آخر عنوان حقيقي**
-            # («كتاب الوحي PageV01P216» في olf01) أو وسم span في آخره («…</span>» في oumd01).
-            # فالتنضيف بيتطبق على كل عنوان، مش بس اللي بيبدأ بعلامة صفحة.
-            t2 = strip_markup(t).strip()
-            if t2 != t:
-                marks += 1
-                t = t2
-            if not t and not (b or '').strip() and not a.keep_empty:
-                continue
-            fixed.append((t, b))
-        secs = fixed
-    if a.by_fraction:
-        i, n = [int(x) for x in a.by_fraction.split("/")]
-        lo = int(round(len(secs) * (i - 1) / float(n)))
-        hi = int(round(len(secs) * i / float(n)))
-        if not (0 <= lo < hi <= len(secs)):
-            print('REFUSED — نسبة جزء بره المصدر: %d/%d' % (i, n), file=sys.stderr)
-            return 7
-        secs = secs[lo:hi]
-    elif a.align_to:
-        want = shipped_secs(a.align_to)
-        if want is None:
-            print('REFUSED — الملف المشحون مش مقروء: %s' % a.align_to, file=sys.stderr)
-            return 5
-        hint = a.section_start
-        if a.part_index and a.part_count and a.part_count > 1:
-            hint = int(round(len(secs) * (a.part_index - 1) / float(a.part_count)))
-        rng = align(secs, want, hint)
-        if rng is None:
-            print('REFUSED — مش لاقي أول قسم المشحون في المصدر: %s' % a.align_to, file=sys.stderr)
-            return 5
-        secs = secs[rng[0]:rng[1] + 1]
-    elif a.section_start is not None or a.section_end is not None:
-        # نفس ترتيب التحضير اللي `split_oi_parts.py` بيعمل بيه (تحليل ⇒ ترويسة ⇒ تنضيف ⇒ إسقاط
-        # الفاضي)، وبعدين القصّ — فالحدود اللي في البيان بتقع على نفس الأقسام.
-        lo = a.section_start or 0
-        hi = (a.section_end + 1) if a.section_end is not None else len(secs)
-        if lo < 0 or hi > len(secs) or lo >= hi:
-            print('REFUSED — نطاق أقسام بره المصدر: %d..%d من %d' % (lo, hi, len(secs)),
-                  file=sys.stderr)
-            return 4
-        secs = secs[lo:hi]
+    secs, err = prepare(
+        open(a.source, encoding='utf-8', errors='replace').read(),
+        by_volume=a.by_volume, by_fraction=a.by_fraction, keep_empty=a.keep_empty,
+        align_to=a.align_to, section_start=a.section_start, section_end=a.section_end,
+        part_index=a.part_index, part_count=a.part_count)
+    if err:
+        code, msg = err
+        print('REFUSED — ' + msg, file=sys.stderr)
+        return code
+    bib_removed, marks = _LAST_INFO
     arr = [[t, b] for t, b in secs]
     head = 'DB.oi=window.DB.oi||{};DB.oi["%s"]=' % a.key
     blob = (head + json.dumps(arr, ensure_ascii=False) + ';').encode('utf-8')
