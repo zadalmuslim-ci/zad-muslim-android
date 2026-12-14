@@ -819,13 +819,14 @@ ROLE_ALIASES = {
     "وكيل البناء": "build", "task:build": "build",
     "وكيل المحتوى": "content", "محتوى": "content",
     "وكيل الأمان": "security",
-    "وكيل الواجهة": "ui", "وكيل التصميم": "ui",
+    "وكيل الواجهة": "screens", "وكيل التصميم": "buttons",
     "وكيل الشاشات": "screens",
-    "وكيل الريبو": "repo",
+    "وكيل الريبو": "build",
     "وكيل المراجعة": "review",
     "وكيل الاستخراج": "extract",
     "وكيل الحزم": "packaging",
-    "وكيل الإصلاح (شاشة) + وكيل المسحة (تلقائي)": "repair",
+    "وكيل الإصلاح (شاشة) + وكيل المسحة (تلقائي)": "defects",
+    "وكيل الإصلاح": "defects", "وكيل المسحة": "gates",
     "صاحب الشجرة": "tree",
 }
 
@@ -1476,8 +1477,8 @@ def cmd_owners(args, cfg):
     _, arows = load_alerts(cfg, args.tree)
     op = [r for r in arows if (r.get("state") or "") in ("OPEN", "INCOMPLETE")]
     def _live(r):
-        aid, ok = resolve_owner(r.get("owner"), roles)
-        return ok and aid != "main"      # main مش وكيل حي — الدور الغائب بيتحسب صفر
+        # 2026-12-14 (أمر main): `main` مالك حقيقي — كان مستثنى فكل إنذار عليه بيتحسب محلولش.
+        return resolve_owner(r.get("owner"), roles)[1]
     resolved = [r for r in op if _live(r)]
     state = "PRESENT" if os.path.exists(path) else "MISSING"
     print("OWNERS file=%s path=%s roles=%d stale=%d open_alerts=%d owners_resolved=%d/%d" % (
@@ -1485,7 +1486,9 @@ def cmd_owners(args, cfg):
         len(resolved), len(op)))
     for role, aid in sorted(roles.items()):
         print("OWNER role=%s agent_id=%s" % (role, aid))
-    missing = sorted({(r.get("owner") or "-") for r in op} - set(roles) - {"main"})
+    # 2026-12-14 (عيب مقيس): كان فرق مجموعات خام، فبيطبع أسماء بتتحل فعلًا بـROLE_ALIASES —
+    # رقمين لنفس الحاجة على نفس الشاشة. الطباعة من نفس دالة الحل.
+    missing = sorted({(r.get("owner") or "-") for r in op if not _live(r)})
     for m in missing:
         print("OWNER_UNRESOLVED name=%s -> main" % m)
     return 0
