@@ -29,6 +29,11 @@ VOL_MARK = re.compile(r'PageV(\d+)P\d+')
 META_END = '#META#Header#End#'
 
 
+def _devnull():
+    import io as _io
+    return _io.StringIO()
+
+
 def arabic(s):
     return len(AR.sub("", s or ""))
 
@@ -115,14 +120,19 @@ def run(root, rows_path=None):
             continue
         pc = int(r.get("part_count") or 1)
         pi = int(r.get("part_index") or 1)
-        seg = volume_of(text, pi) if pc > 1 else text
-        if seg is None:
-            bad.append((os.path.basename(r["asset_path"]), "مفيش مقطع للمجلد %d" % pi, 0))
+        # 2026-12-14: البوابة كانت بتعيد تنفيذ التحضير بيدها (parse + strip_bib_header وبس)، وده
+        # بيسيب «لزق المقدمة بمتن أول قسم» وتنضيف الماركرات بره القياس — فبتقارن ملفًا مبنيًا بقاعدة
+        # بقاعدة تانية وتقول +45 حرفًا وهي مش موجودة (buld03: 781,366 في الملف = 781,366 من prepare()).
+        # مسار واحد للبناء وللفحص: prepare() نفسها.
+        import contextlib
+        with contextlib.redirect_stderr(_devnull()):
+            secs, err = B.prepare(text, by_volume=pi) if pc > 1 else B.prepare(text)
+        if err and pc > 1:
+            # مصدر بلا علامات مجلد بيتقسّم بالنسبة (`--by-fraction`) — نفس الطريقة اللي الباني استعملها.
+            secs, err = B.prepare(text, by_fraction="%d/%d" % (pi, pc))
+        if err:
+            bad.append((os.path.basename(r["asset_path"]), "تحضير المصدر اترفض: %s" % (err[1],), 0))
             continue
-        # تحضير الباني: نفس القواعد بالحرف
-        n_head = sum(1 for l in seg.split("\n") if re.match(r'^#+\s*\|', l))
-        secs = B.parse(seg, fallback=(n_head == 0))
-        secs, _bib = B.strip_bib_header(secs)
         want = sum(arabic(t) + arabic(b) for t, b in secs)
         got_secs = asset_sections(asset)
         if got_secs is None:
