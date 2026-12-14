@@ -45,8 +45,6 @@ jobs:
             print('::error::الـworkflow بيشاور على أداة مش موجودة في الشجرة: ' + m)
         raise SystemExit(1 if missing else 0)
         PY
-        \ في الشجرة: $f\"; miss=1; fi\ndone\nif [ \"$miss\" != 0 ]; then\n  echo \"::error::أداة مذكورة في workflow ومش موجودة — الخطوة دي بتفشل قبل أي بناء، عشان ما حدش يقرا غياب القياس على إنه قياس.\"\
-        \n  exit 1\nfi\necho \"كل أدوات البوابات المذكورة في الـworkflows موجودة ($(grep -hoE 'tools/[A-Za-z0-9_]+\\.py' .github/workflows/*.yml | sort -u | wc -l) أداة)\"\n"
     - uses: actions/setup-java@v4
       with:
         distribution: temurin
