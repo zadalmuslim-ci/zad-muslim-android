@@ -163,8 +163,15 @@ class ButtonSweepRobolectricTest {
     private fun firstRoot(tag: String): androidx.compose.ui.test.SemanticsNodeInteraction {
         val roots = rule.onAllNodes(isRoot()).fetchSemanticsNodes()
         if (roots.size != 1) {
-            println("ROOTS=" + roots.size + " at=" + tag + " · " + roots.joinToString(" | ") {
-                "bounds=" + it.boundsInRoot + " children=" + it.children.size
+            // 2026-12-14 (main): لازم نعرف **إيه** الجذر التاني، مش بس إنه موجود. في رن الـ٣٣٠ صف
+            // `onRoot()` كان شغال والنصوص اتقرت لـ٨٥ شاشة — فالجذر التاني جديد على الشجرة دي،
+            // ويحتمل يكون نافذة/حوار بيروح للمستخدم. بنطبع: الحدود · أول نص · عدد الأبناء.
+            println("ROOTS=" + roots.size + " at=" + tag + " · " + roots.joinToString(" | ") { r ->
+                val firstText = r.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text }
+                    ?: r.children.firstNotNullOfOrNull { it.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { t -> t.text } }
+                    ?: ""
+                "bounds=" + r.boundsInRoot + " children=" + r.children.size +
+                    " text=" + firstText.take(40).replace('\n', ' ')
             })
         }
         return rule.onAllNodes(isRoot())[0]
