@@ -1,4 +1,6 @@
 package com.zadmuslim.app2
+
+import zadcore.ReadFail
 import zadcore.DisplayText
 
 import androidx.compose.foundation.layout.Column
@@ -583,7 +585,27 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
                 // فهرس الجزء (من الفهرس المشحون أو ملف الكتاب المباشر) لأبواب خريطة الكتاب.
                 // 2026-12-13: خريطة الأبواب كانت بتاخد الأقسام **الخام**، وقايمة الأقسام تحت بتاخد
                 // المفلتر (`shown`) — فاختيار باب من الخريطة بيوصل لقسم متنه فاضي. الفلتر بقى واحد.
-                val chapterSecs = readerChapters(rememberVolumeSections(cur.b, cur.v.id).secs)
+                val volNow = rememberVolumeSections(cur.b, cur.v.id)
+                val chapterSecs = readerChapters(volNow.secs)
+                // 2026-12-14 (جرد الأقسام بلا متن): خريطة الأبواب كانت بتتعرض فاضية في تلات حالات
+                // مختلفة: لسه بتتحمّل · ملف الجزء مش مقروء · الجزء مفيهوش أبواب. الاتنين الأولانين خطأ،
+                // والتالت مش خطأ — والمستخدم ماكانش يقدر يفرّق. كل واحدة بقى ليها سطرها.
+                if (!volNow.loaded) {
+                    Text("بيتم تحميل فهرس الأبواب…", Modifier.testTag("${tag}_chapters_loading"))
+                } else if (chapterSecs == null) {
+                    // التسجيل في LaunchedEffect مش في التركيب: كتابة في التركيب بتتنفّذ مع كل إعادة تركيب
+                    // فالعدّاد يتضاعف بلا فائدة. مفتاحه الكتاب + الجزء فيتسجّل مرة لكل جزء.
+                    LaunchedEffect(cur.b.key, cur.v.id) {
+                        ReadFail.fail("oilib.chapters", cur.b.key + " · " + cur.v.id, "VOLUME_UNREADABLE")
+                    }
+                    Text(
+                        "فهرس الأبواب مش متاح — ملف الجزء ده مش مقروء، والنص اللي فوق لسه معروض. ارجع للأجزاء وافتحه تاني.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.testTag("${tag}_chapters_unreadable"),
+                    )
+                } else if (chapterSecs.isEmpty()) {
+                    Text("الجزء ده مفيهوش أبواب مسمّاة — النص كامل فوق.", Modifier.testTag("${tag}_chapters_none"))
+                }
                 // 2026-12-13: حفظ الموضع لكل مقطع بيتفتح — عشان «متابعة قراءة الكتاب» ترجع لنفس المكان.
                 // بيتكتب بس لما قايمة أقسام الجزء تكون وصلت، وإلا الفهرس بيبقى -1 ونحفظ صفر بالغلط.
                 LaunchedEffect(cur.b.key, cur.v.id, chapterSecs) {

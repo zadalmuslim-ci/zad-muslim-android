@@ -42,3 +42,4 @@ ZadIndex.snapHits	app/src/main/java/com/zadmuslim/app2/ZadIndex.kt	145	SILENT_EM
 MushafPack.reinstallFromAsset	app/src/main/java/com/zadmuslim/app2/MushafPack.kt	374	SILENT_EMPTY	MUSHAF_ASSET_UNREADABLE: 
 MushafPack.tryRepair	app/src/main/java/com/zadmuslim/app2/MushafPack.kt	338	SILENT_EMPTY	note(ctx, bad, "إعادة استخراج من الأصل المشحون", why ?: 
 MushafPack.inspect	app/src/main/java/com/zadmuslim/app2/MushafPack.kt	287	SILENT_EMPTY	lastOpenBundledFault ?: 
+OiLib.readerChapterMap	app/src/main/java/com/zadmuslim/app2/OiLib.kt	586	SILENT_EMPTY	ReadFail.fail("oilib.chapters"
