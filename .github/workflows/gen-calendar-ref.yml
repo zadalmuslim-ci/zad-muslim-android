@@ -3,6 +3,10 @@
 name: Gen calendar reference
 
 on:
+  # 2026-12-14: `workflow_dispatch` بيتسجّل من الفرع الافتراضي بس، و`main` متجمّد.
+  # فالـpush على فرع مؤقت هو الطريق اللي بيشتغل من أي فرع. **متضيفش integ10 هنا.**
+  push:
+    branches: [gen-calendar-ref]
   workflow_dispatch:
 
 permissions:

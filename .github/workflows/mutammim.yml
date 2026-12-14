@@ -53,13 +53,34 @@ jobs:
       # 2026-12-14 (عطل مقيس · رن 49248762821): بوابة الإيقاع قفزت الدورة (الرن اللي قبله خلص قبلها
       # بـ٤٣ ثانية)، وخطوات ٥–١٩ كلها skipped، والرن طلع **success** وهو ماعملش ولا قياس.
       # success على رن ماقاسش أسوأ من skipped لأنه بيطمن على الفاضي.
-      - name: الدورة مش مستحقة — الرن ده ماقاسش حاجة (مش success)
+      - name: الدورة مش مستحقة — الرن ده ماقاسش حاجة (neutral + notice)
+        continue-on-error: true
         if: steps.due.outputs.CYCLE_DUE != '1'
         shell: bash
         run: |
           echo "::notice::CYCLE_NOT_DUE — الدورة مش مستحقة (أقل من ١٥ دقيقة من آخر دورة). الرن ده ماقاسش rate ولا missing_deadline ولا missing_owner. success هنا مش دليل."
           echo "CYCLE_DUE=0 · MEASURED=0"
           exit 78
+
+      # 2026-12-14 (قرار main): قفزة إيقاع واحدة طبيعية (دفعتين في ربع ساعة) مش مشكلة.
+      # لكن قفزات متكررة معناها المتمم مش بيشتغل ومحدش واخد باله — «أخضر كدّاب».
+      # العتبة ٣ ساعات = ١٢ ضعف جدول الدورة (١٥ دقيقة).
+      - name: بوابة التعفّن — آخر دورة حقيقية أقدم من ٣ ساعات = أحمر
+        shell: bash
+        run: |
+          set -uo pipefail
+          LAST=$(python3 -c "import json,io;d=json.load(io.open('/tmp/mutammim_state.json',encoding='utf-8'));print(d.get('last_cycle_at') or d.get('last_measured_at') or d.get('updated_at') or d.get('ts') or '')" 2>/dev/null || true)
+          echo "LAST_REAL_CYCLE=${LAST:-<none>}"
+          if [ -z "${LAST:-}" ]; then
+            echo "::warning::مفيش وقت لآخر دورة في الحالة — مش قادر أحكم على التعفّن"
+            exit 0
+          fi
+          AGE_H=$(python3 -c "import sys,datetime;t=datetime.datetime.fromisoformat(sys.argv[1].replace('Z','+00:00'));t=t if t.tzinfo else t.replace(tzinfo=datetime.timezone.utc);print(int((datetime.datetime.now(datetime.timezone.utc)-t).total_seconds()//3600))" "$LAST" 2>/dev/null || echo 0)
+          echo "STALE_HOURS=$AGE_H"
+          if [ "$AGE_H" -gt 3 ]; then
+            echo "::error::آخر دورة حقيقية من $AGE_H ساعة — الإيقاع بيقفز بلا قياس. المتمم مش شغال."
+            exit 1
+          fi
 
       - name: المتمم بيفحص نفسه (كاناري 34 حالة)
         if: steps.due.outputs.CYCLE_DUE == '1'
