@@ -62,8 +62,8 @@ class WorldMapScreenTest {
         assertTrue("البروب مش فيه عدد الدول: «$probe»", probe.contains(ar(z03!!.countries.size)))
 
         rule.setContent { def.content() }
-        rule.waitUntil(30_000) { rule.onAllNodesWithTag("zworld_root").fetchSemanticsNodes().isNotEmpty() }
-        rule.waitUntil(30_000) { rule.onAllNodesWithTag("zworld_canvas").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("zworld_root").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("zworld_canvas").fetchSemanticsNodes().isNotEmpty() }
         rule.waitForIdle()
 
         val before = zoomText()
