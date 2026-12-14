@@ -111,7 +111,10 @@ class SelfCheckTrialButtonsTest {
         // النسخة القديمة كانت بتنسخ الـAPK في الكاش قبل كل مشاركة؛ البايت الناقص لو التخزين خلص
         // بيطلع ملف مكسور عند اللي بيستلم. المزوّد بيلغى النسخة دي.
         assertFalse("لسه بينسخ الـAPK في الكاش قبل الشير", apk.contains("dir.listFiles()?.forEach { it.delete() }"))
-        assertTrue("مفيش سبب عربي لما الملف مش مقروء", apk.contains("مش قادر أقرا ملف التطبيق"))
+        // 2026-12-14: الرسالة المشحونة `ApkShareTexts.NO_FILE` مكتوبة «مش قادر أقرأ ملف التطبيق المثبَّت»
+        // (ApkShare.kt:58)، والتست كان بيدوّر على «أقرا» بلا همزة — نص مش موجود في الشجرة أصلًا، فالتست
+        // كان بيحمرّ على رسم إملائي مش على غياب السبب. النداء بقى على النص الحقيقي.
+        assertTrue("مفيش سبب عربي لما الملف مش مقروء", apk.contains("مش قادر أقرأ ملف التطبيق"))
         val man = File("src/main/AndroidManifest.xml").readText()
         assertTrue("مزوّد الـAPK مش معلن", man.contains("android:name=\".ApkProvider\""))
         assertTrue(
