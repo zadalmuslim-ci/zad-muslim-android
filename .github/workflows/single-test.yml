@@ -113,7 +113,16 @@ jobs:
           # 2026-12-14 (أمر main، رن 49173511768): `| tail -200` كان بيقص السطر اللي بيقول سبب فشل
           # `packageDebugUnitTestForUnitTest` — فرن كامل اتحرق عشان سطر واحد مش موجود في اللوج.
           # دلوقتي اللوج الكامل بيتكتب ملف + بيترفع أرتفاكت، وآخر ٢٠٠ سطر للعرض بس.
-          gradle :app:testDebugUnitTest --tests "${{ github.event.inputs.filter }}" --no-daemon --stacktrace > single-test.log 2>&1
+          # 2026-12-14: الفلتر بيقبل أكتر من نمط مفصول بفاصلة — عشان بِسكت التلوث بين التستات
+          # (تشغيل ZadStatesTest مع نص الكلاسات اللي في نفس الشارد، نص بنص لحد ما المتهم يتحدد).
+          ARGS=()
+          IFS=',' read -ra PATS <<< "${{ github.event.inputs.filter }}"
+          for P in "${PATS[@]}"; do
+            P="$(echo "$P" | xargs)"
+            [ -n "$P" ] && ARGS+=(--tests "$P")
+          done
+          echo "FILTERS=${#ARGS[@]} => ${{ github.event.inputs.filter }}"
+          gradle :app:testDebugUnitTest "${ARGS[@]}" --no-daemon --stacktrace > single-test.log 2>&1
           rc=$?
           tail -200 single-test.log
           # 2026-12-14: لو التغليف فشل، المساحة والأحجام هي أول حاجة تتشوف — مش تخمين.
