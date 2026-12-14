@@ -2716,7 +2716,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
 6ac7fa403703444edb90663b2f78a2e0b37a96618ac2c2227a98abe05a16c5a9  ./docs/NEEDS_SOURCE.md
-792929387f13a5b01b9a7c3ea0949571afbff159336b34b32ab4915a1dbb473d  ./docs/NUMBERS.md
+079b40779c67591ee7fa4af21e88424a59bfe0df96a625c777c5eb6620dd590d  ./docs/NUMBERS.md
 966b3b11e987fc2df36dfe5d3172f6b461d0c1ecc0d7a50dbbb117852445fadc  ./docs/ORPHAN_ROWS.tsv
 3e84b8ffa831bc823f9bafdc6e36b3d227048b1bd026cf96936204e61c009efe  ./docs/PROCEDURE_VERIFY.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
@@ -3169,7 +3169,7 @@ afd8780f0487414229ec1f166bcc8c9f3a6e04fb1eb3e75d628a8c06123203d5  ./tools/gate/g
 b37c7264310a1b11731a156170bea794c6cf86915b33c2cceb1f44ecfbfa8865  ./tools/gate/gate_shard_exit.py
 34af1af57f2ac283e5561cb88ab36a963809e90b05a0df8072fc1c824570d81f  ./tools/gate/gate_signkey.py
 2039c2cb50622d69520e1a8260ed4675e487c1f409710eb91619bbadabe02782  ./tools/gate/gate_signkey_selftest.py
-a7d4e8a3109eb46618af3b51c18792a017bca8d4634172f636b172a3f244f674  ./tools/gate/gate_source_truth.py
+e2d34094f5065daeb78511b165ddce2ebc951423d31df649174e3be42a726710  ./tools/gate/gate_source_truth.py
 dd5722b1dd96a8c3941403e4a21bb909cc928da3fb116c01c8fe06932b0608af  ./tools/gate/gate_sources_pin.py
 bf76150aaddc9a27b21981542ca00ef389a1885c48cd7660264d6dea215076b3  ./tools/gate/gate_status_symbol.py
 5136d7c76ea40999f486009a66008f48d7876d991589ba99b6d15664cc8fb507  ./tools/gate/gate_sunni_sources.py
