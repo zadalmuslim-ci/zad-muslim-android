@@ -76,8 +76,31 @@ def scan(tree):
     return marks
 
 
-def main():
-    if "--selftest" in sys.argv:
+NAME = "علامة arity مقيسة: المصدر موجود فوق العلامة وعدد عناصره = المعلن"
+
+
+def gate(root):
+    """مدخل البوابة لـgates.py: (ok, msg). كاناري داخلي أولًا، وبعده القياس على الشجرة."""
+    import io as _io
+    import contextlib as _ctx
+    _buf = _io.StringIO()
+    with _ctx.redirect_stdout(_buf):
+        _sel = main(["--selftest"])
+    if _sel != 0:
+        return False, "ARITY_SELFTEST_FAIL — البوابة نفسها مش متحققة (P36)"
+    marks = scan(root)
+    bad = [m for m in marks if not m["ok"]]
+    msg = "MARKERS=%d VERIFIED=%d BAD=%d" % (len(marks), len(marks) - len(bad), len(bad))
+    if not marks:
+        return False, "MISSING: " + msg + " — مفيش ولا علامة، البوابة مش قايسة حاجة"
+    if bad:
+        msg += " · " + "; ".join("%s:%d معلن=%d مقيس=%s" % (b["file"], b["line"], b["want"], b["got"]) for b in bad[:3])
+    return (not bad), msg[:300]
+
+
+def main(argv=None):
+    argv = sys.argv if argv is None else argv
+    if "--selftest" in argv:
         t = tempfile.mkdtemp()
         os.makedirs(os.path.join(t, "core/src/main/kotlin"))
         p = os.path.join(t, "core/src/main/kotlin/A.kt")
@@ -101,7 +124,7 @@ def main():
         ok = ok1 and ok2 and ok3 and ok4
         print("SELFTEST", "PASS" if ok else "FAIL")
         return 0 if ok else 1
-    tree = sys.argv[1] if len(sys.argv) > 1 else "."
+    tree = argv[1] if len(argv) > 1 else "."
     marks = scan(tree)
     bad = [m for m in marks if not m["ok"]]
     print("علامات arity: %d · متحققة: %d · بايظة: %d" % (len(marks), len(marks) - len(bad), len(bad)))
