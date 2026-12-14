@@ -8,6 +8,9 @@
 import argparse, hashlib, json, lzma, os, re, sys
 
 META_END = '#META#Header#End#'
+# وسم span السايب من المصدر: إغلاق أو فتح، وبأي خصائص لحد 40 حرفًا. النص اللي جوّه الوسم
+# **بيفضل** — بيتشال الوسم نفسه بس.
+SPAN_TAG = re.compile(r'</?span[^>]{0,40}>')
 _LAST_INFO = (0, 0)   # (bib_removed, markers_cleaned) من آخر prepare
 # ضغط حتمي: كل المعاملات مكتوبة — صفر اعتماد على الافتراضي (2026-12-13)
 FILTERS = [{'id': lzma.FILTER_LZMA1, 'preset': 6, 'dict_size': 1 << 23}]
@@ -137,6 +140,12 @@ def parse(text, fallback=False):
 # G161 قاس ١٬٢١٩ عنوان في ١١ مجلد. الماركر أثر أداة، مش نص كتاب، فبيتشال هنا في الباني:
 # من **أول** العنوان بس، وبقية العنوان ما تتلمسش (نفس قاعدة tools/clean_titles.py).
 TITLE_MARK = re.compile(r'^\s*(AUTO|EDITOR|CHECK)\s*[|\]:\-]?\s*')
+# 2026-12-14: الماركر مش دايماً في أول العنوان — `مقدمات · AUTO مقدمة الأمير` و`كتاب الطلاق ·
+# AUTO ذكر الأمر…`. فالقاعدة بقت على أي موضع في العنوان، **وبتستبدل بمسافة مش بحذف**:
+# حذف الفواصل حوالين الماركر بيلزق الكلمات في بعضها («مقدماتمقدمة») وده عدّ الحروف ما بيكشفهوش.
+TITLE_MARK_ANY = re.compile(r'\s*[|·:#\-]*\s*\b(?:CHECK|EDITOR|AUTO)\b\s*[|·:\-]*\s*')
+# `###` ماركداون سايب في أول العنوان بس — مش أي `#` في النص.
+TITLE_HASH = re.compile(r'^#+\s*')
 
 
 BIB_LABELS = ("الكتاب", "المؤلف", "المحقق", "الناشر", "الطبعة", "عدد الأجزاء", "عدد الصفحات",
@@ -409,6 +418,22 @@ def prepare(text, by_volume=None, by_fraction=None, keep_empty=False, align_to=N
             if t2 != t:
                 marks += 1
                 t = t2
+            # ماركر في أي موضع، ثم `###` في الأول
+            t3 = TITLE_MARK_ANY.sub(' ', t)
+            t3 = TITLE_HASH.sub('', t3).strip()
+            t3 = re.sub(r'\s{2,}', ' ', t3).strip()
+            if t3 != t:
+                marks += 1
+                t = t3
+            # 2026-12-14: وسم `span` السايب من المصدر بيوصل للمستخدم **جوّه المتن**، مش في
+            # العنوان بس — `dalil14007/8` عندهم `<span class="matn">` في أول المتن و`jarh01`
+            # عنده ٦ `</span>` في أول متن أقسام. الريجيكس ضيّق عمدًا (≤40 حرفًا للوسم): أي وسم
+            # أطول بيتسجّل ويتبلّغ عنه، مش بيتوسّع له الريجيكس.
+            if b:
+                b2 = SPAN_TAG.sub('', b)
+                if b2 != b:
+                    marks += 1
+                    b = b2
             if not t and not (b or '').strip() and not keep_empty:
                 continue
             fixed.append((t, b))
