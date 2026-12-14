@@ -535,6 +535,10 @@ jobs:
           fi
           # القاعدة في سكربت عشان تتقاس: tools/gate/gate_shard_exit.py بيزرع الأرقام وبيتأكد من كود الخروج.
           bash tools/shard_exit_gate.sh . || exit 1
+          # 2026-12-14 (أمر main): العدّاد بمقام الشِردة — لو الشِردة ما شغّلتش أصنافها كلها، الرقم بيبان.
+          python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest \
+            --expected-from app/src/test --filter "$(paste -sd, shard_classes.txt)" --compile ok \
+            || { echo '::error::عدّاد الشِردة ما اتقاسش — الشِردة مش مقاسة'; exit 1; }
           exit 0
 
       - name: Upload the heap dump when the shard fails (shard 1 only)
@@ -683,11 +687,15 @@ jobs:
         run: |
           set -o pipefail
           export ZAD_CORPUS="$GITHUB_WORKSPACE/final_pack/zad_corpus.pack"
+          # 2026-12-14 (أمر main): `|| true` هنا كان بيخلي التست يبقى أحمر والجوب أخضر.
+          # الفصل الصح: `ls` ميفشّلش، والتست يفشل. الـrc بيتحفظ هنا والحكم في آخر الستيب.
+          rc=0
           gradle :app:testDebugUnitTest --tests '*ButtonSweepRobolectricTest*' \
             -PtestTimeoutMin=30 -PtestForks=2 -PtestHeap=1200m -PtestForkEvery=0 -Pzad.embedCorpus=YES --no-daemon --continue \
             -Dsweep.shard=${{ matrix.sweep }} -Dsweep.shards=4 \
             -Dsweep.budgetMin=15 \
-            > sweep.log 2>&1 || true
+            > sweep.log 2>&1 || rc=$?
+          echo "SWEEP_GRADLE_RC=$rc"
           grep -h "ZAD_BUTTONS_JVM" sweep.log || echo "::warning::التست ما طبعش سطر ZAD_BUTTONS_JVM — العدّادات بتتطبع من الـCSV تحت"
           # 2026-12-13 (أمر main): العدّادات كأنوتيشن، مش على stdout — أي حد بيقرا من الـAPI العام
           # بيشوف العنوان بس والباقي ورا التوكن. نفس اللي اتعمل مع COMPILE=FAIL.
@@ -733,6 +741,25 @@ jobs:
           # مش شاملة ZAD_BUTTONS_JVM — فحد كان لازم يطلب اللوج بتوكن. سطر أنوتيشن واحد يخلّيه مقروء.
           echo "::notice::$LINE"
           echo "$LINE" >> "$GITHUB_STEP_SUMMARY"
+          # 2026-12-14 (أمر main): الحكم. المقطوع وNO_RESPONSE والشاشة اللي وقعت بيفشّلوا الجوب.
+          # `noop_boundary` بيتطبع ومش بيفشّل: الضغط على حد زر مابيعملش حاجة بالتصميم.
+          TRUNC=0; SFAIL=0; NOOP=0; TRIM=0
+          for s in screens/buttons_jvm.shard*_summary.txt app/build/test-out/screens/buttons_jvm.shard*_summary.txt; do
+            [ -f "$s" ] || continue
+            if grep -q 'truncated=true' "$s"; then TRUNC=$((TRUNC+1)); fi
+            v=$(grep -o 'screen_failed=[0-9]*' "$s" | head -1 | cut -d= -f2); SFAIL=$((SFAIL + ${v:-0}))
+            v=$(grep -o 'noop_boundary=[0-9]*' "$s" | head -1 | cut -d= -f2); NOOP=$((NOOP + ${v:-0}))
+            v=$(grep -o 'trimmed=[0-9]*' "$s" | head -1 | cut -d= -f2); TRIM=$((TRIM + ${v:-0}))
+          done
+          # العدّاد بمقام الـsweep: صنف واحد. صفر XML = صفر قياس، مش صفر فشل.
+          python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest \
+            --expected-from app/src/test --filter 'ButtonSweepRobolectricTest' --compile ok \
+            || { echo '::error::عدّاد الـsweep ما اتقاسش'; exit 1; }
+          echo "SWEEP_VERDICT gradle_rc=$rc truncated_shards=$TRUNC screen_failed=$SFAIL noop_boundary=$NOOP trimmed=$TRIM NO_RESPONSE=$NORESP"
+          if [ "$rc" -ne 0 ] || [ "$TRUNC" -gt 0 ] || [ "$NORESP" -gt 0 ] || [ "$SFAIL" -gt 0 ]; then
+            echo "::error::sweep فاشل: gradle_rc=$rc · شاردات_مقطوعة=$TRUNC · NO_RESPONSE=$NORESP · screen_failed=$SFAIL"
+            exit 1
+          fi
       - name: Upload the sweep evidence
         if: always()
         uses: actions/upload-artifact@v4
