@@ -27,7 +27,8 @@ object MushafMap {
     const val PAGES = 604
     const val AYAT = 6236
 
-    private var raw: HashMap<String, IntArray>? = null
+    // 2026-12-14: بتتكتب من مسار التحميل وبتتقرا من الرسم، فالتزامن مقصود — `@Volatile` تثبّت الرؤية.
+    @Volatile private var raw: HashMap<String, IntArray>? = null
     private var byPage: Array<ArrayList<PageAyahRef>>? = null
 
     fun isLoaded(): Boolean = raw != null

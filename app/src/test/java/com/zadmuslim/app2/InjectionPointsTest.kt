@@ -49,7 +49,7 @@ class InjectionPointsTest {
     // ---------- KBank.hitFor ----------
 
     private val snip: (String, String) -> String = { t, term -> "$t|$term" }
-    private fun row() = listOf<Any?>("k1", 5.0, 7.0, "نص فيه كلمة")
+    private fun row() = arrayOf<Any?>("k1", 5.0, 7.0, "نص فيه كلمة")
 
     @Test
     fun hitFor_goodRow_buildsHit() {
@@ -76,7 +76,7 @@ class InjectionPointsTest {
     @Test
     fun hitFor_missingKeyAndNumbers_degradeToEmptyNotCrash() {
         // صف سليم الطول لكن قيمه مش من النوع المتوقع: المفتاح والأرقام ترجع فاضية/صفر، والنص يفضل هو الحكم.
-        val odd = listOf<Any?>(null, "٥", null, "نص فيه كلمة")
+        val odd = arrayOf<Any?>(null, "٥", null, "نص فيه كلمة")
         val h = KBank.hitFor("sr_bukhari", odd, "نص فيه كلمة", listOf("كلمة"), snip)
         assertNotNull(h)
         assertEquals("", h!!.key)

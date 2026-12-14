@@ -122,7 +122,8 @@ object KBank {
      * 2026-12-14: `shard()` بيبني كل صف بـ٤ أعمدة (`if (row.size < 4) continue`)، فالحراسة على الطول
      * كانت **كود ميت**. اللي مش ميت: العمود ٣ ممكن يكون مش نص — وده بيتسقّط باسمه في `searchStream`.
      */
-    internal fun hitFor(shard: String, row: List<*>, text: String, terms: List<String>, snippet: (String, String) -> String): Hit? {
+    // 2026-12-14: `shard()` بترجّع `Array<Any?>`، والتوقيع كان `List<*>` — فنداء واحد ما كانش بيتصرّف.
+    internal fun hitFor(shard: String, row: Array<Any?>, text: String, terms: List<String>, snippet: (String, String) -> String): Hit? {
         for (term in terms) if (!text.contains(term)) return null
         return Hit(shard, label(shard), Jx.str(row.getOrNull(0)) ?: "",
             Jx.int(row.getOrNull(1)) ?: 0, Jx.int(row.getOrNull(2)) ?: 0, snippet(text, terms.first()))
@@ -154,8 +155,7 @@ object KBank {
             for (e in shard(k)) {
                 val t = Jx.str(e.getOrNull(3))
                 if (t == null) { rejected.add(k + ":" + e[0] + ": العمود ٣ مش نص"); continue }
-                // 2026-12-14: `shard()` بترجّع Array و`hitFor` بتاخد List — `asList()` عرض بلا نسخة.
-                val h = hitFor(k, e.asList(), t, terms) { a, b -> snippet(a, b) } ?: continue
+                val h = hitFor(k, e, t, terms) { a, b -> snippet(a, b) } ?: continue
                 batch.add(h)
                 if (emitted + batch.size >= limit) break
             }
