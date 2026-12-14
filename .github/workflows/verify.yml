@@ -202,7 +202,33 @@ jobs:
           python3 tools/zsi_openable.py --tree . --out app/src/main/assets/zsi_keys.tsv
           ls -l app/src/main/assets/zsi_keys.tsv
 
+      - name: مفتاح cache فهرس البحث (hash على محتوى المصدر، مش الـcommit)
+        id: srchash
+        run: |
+          set -euo pipefail
+          {
+            find app/src/main/assets/vol/data/oi_lz corpus/archive -type f -print0 2>/dev/null \
+              | sort -z | xargs -0 -r sha256sum
+            for f in app/src/main/assets/oi_books.json app/src/main/assets/v7_names.tsv; do
+              [ -f "$f" ] && sha256sum "$f"
+            done
+            sha256sum tools/zsi_openable.py tools/search_index_build.py tools/v7_names_to_json.py
+            sha256sum core/src/main/kotlin/zadcore/SearchNorm.kt core/src/main/kotlin/zadcore/SearchIndex.kt
+          } | sha256sum | cut -d' ' -f1 > /tmp/srchash
+          echo "hash=$(cat /tmp/srchash)" >> "$GITHUB_OUTPUT"
+
+      - name: استرجاع فهرس البحث من الـcache
+        id: idxcache
+        uses: actions/cache@v4
+        with:
+          path: |
+            app/src/main/assets/oi_search.idx.xz
+            app/src/main/assets/zsi_keys.tsv
+          key: oi-search-${{ steps.srchash.outputs.hash }}
+          # بلا restore-keys عن قصد: استرجاع بمفتاح قديم = فهرس محتوى تاني جوّه الـAPK.
+
       - name: Build the search index into assets (the verify build must carry it)
+        if: steps.idxcache.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
           python3 tools/search_index_build.py --tree . \
