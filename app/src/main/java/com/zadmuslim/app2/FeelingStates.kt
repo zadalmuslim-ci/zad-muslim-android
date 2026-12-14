@@ -1,6 +1,8 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import zadcore.ReadFail
+
 import zadcore.DataJs
 import zadcore.Jx
 
@@ -57,6 +59,11 @@ object FeelingStates {
 
     @Volatile private var cache: List<FeelingState>? = null
 
+    /** سبب عدم تحميل الحالات، أو `null`. الشاشة بتفرّق بين «الأصل فاضي» و«التحليل فشل».
+     *  2026-12-14: الاتنين كانوا قائمة فاضية بلا فرق. */
+    @Volatile var lastFault: String? = null
+        private set
+
     fun all(): List<FeelingState> {
         cache?.let { return it }
         val v = parse(Assets.feelings)
@@ -74,14 +81,22 @@ object FeelingStates {
      * ومطابقة الآيات للمصحف) في `FeelingsTest`، مش هنا: الشاشة ما تفشلش لو الأصل ناقص.
      */
     fun parse(text: String): List<FeelingState> {
-        if (text.isBlank()) return emptyList()
+        if (text.isBlank()) {
+            // أصل فاضي = مفيش محتوى متحمّل؛ تحليل فشل = المحتوى موجود ومش مقروء. الفرق لازم يبان.
+            lastFault = ReadFail.fail("feelings", ASSET, "الأصل فاضي")
+            return emptyList()
+        }
         val root = try {
             Jx.map(DataJs.parse(text, "feelings"))
         } catch (e: Throwable) {
             ErrLog.log("FEELINGS", "parse failed: " + e.javaClass.simpleName)
+            lastFault = ReadFail.fail("feelings", ASSET, "التحليل فشل: " + e.javaClass.simpleName)
             null
         } ?: return emptyList()
-        val arr = Jx.list(root["states"]) ?: return emptyList()
+        val arr = Jx.list(root["states"]) ?: run {
+            lastFault = ReadFail.fail("feelings", ASSET, "مفتاح states مش موجود")
+            return emptyList()
+        }
         val out = ArrayList<FeelingState>(arr.size)
         for (s in arr) {
             val m = Jx.map(s) ?: continue
@@ -108,6 +123,7 @@ object FeelingStates {
             }
             out.add(FeelingState(id, name, Jx.str(m["hint"])?.trim().orEmpty(), texts))
         }
+        lastFault = null
         return out
     }
 

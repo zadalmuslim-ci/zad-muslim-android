@@ -1,6 +1,8 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import zadcore.ReadFail
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -97,6 +99,13 @@ private fun SadaqaScreen() {
 private const val CD_NEED_NAME = "اكتب اسم المناسبة الأول"
 private const val CD_BAD_DATE = "التاريخ مش مفهوم — اكتبه بالشكل ده: 2027-03-15"
 
+/**
+ * عدد الصفوف اللي تاريخها مش مفهوم. دالة نقيّة عشان تتقاس بتست،
+ * والشاشة بتعرض الرقم بدل ما المناسبة تختفي من القايمة بلا أثر.
+ */
+internal fun countdownBadDateCount(rows: List<UDRow>): Int =
+    rows.count { r -> runCatching { LocalDate.parse(r.text.trim()) }.isFailure }
+
 /** «المناسبات»: اسم + تاريخ، والمخرَج أقرب مناسبة والباقي عليها بالأيام. */
 @Composable
 private fun CountdownScreen() {
@@ -111,6 +120,9 @@ private fun CountdownScreen() {
         val d = runCatching { LocalDate.parse(r.text.trim()) }.getOrNull() ?: return@mapNotNull null
         Triple(r.title, d, ChronoUnit.DAYS.between(LocalDate.now(), d))
     }.sortedBy { it.third }
+    // 2026-12-14: مناسبة محفوظة بتاريخ مش مفهوم كانت بتختفي من القايمة بلا أثر:
+    // المستخدم يشوف المناسبة مختفية ومايعرفش ليه. العدد بقى معلن ومسمّى.
+    val badDates = countdownBadDateCount(rows)
     Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("countdown_root")) {
         Text("المناسبات الهجرية", style = MaterialTheme.typography.titleLarge)
         OutlinedTextField(
@@ -139,6 +151,12 @@ private fun CountdownScreen() {
             if (next == null) "مفيش مناسبات مسجّلة." else next.first + " · باقي " + ar(next.third.toString()) + " يوم",
             Modifier.testTag("countdown_next"),
         )
+        if (badDates > 0) {
+            Text(
+                "تاريخ غير مفهوم: " + ar(badDates.toString()) + " مناسبة مش ظاهرة في القايمة — امسحها وضيفها بالشكل ده: 2027-03-15.",
+                Modifier.testTag("countdown_bad_dates"),
+            )
+        }
     }
 }
 

@@ -1,6 +1,8 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import zadcore.ReadFail
+
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -128,6 +130,9 @@ fun ZadSettingsScreen(d: ZadIdentity.Direction = ZadIdentity.current) {
     // (`writeAsync`) واللي مالهاش شاشة تخصها. القاعدة: رسالة على الشاشة للحاجة اللي المستخدم
     // بيعتمد عليها، وتسجيل ظاهر للباقي. مفيش حوار، ومفيش كتابة بتفشل من غير ما تتقال.
     val writeFault = WriteFaults.lineOrNull()?.trim()
+    // 2026-12-14: القراءة اللي فشلت لها سطر هنا زي الكتابة اللي فشلت — العدّاد بالاسم، مش رقم بس.
+    val readFault = ReadFail.lineOrNull()?.trim()
+    val dirFault = ZadIdentity.fault
     LazyColumn(
         Modifier.fillMaxSize().testTag("settings_hub"),
         contentPadding = PaddingValues(bottom = dockReserve()),
@@ -147,6 +152,24 @@ fun ZadSettingsScreen(d: ZadIdentity.Direction = ZadIdentity.current) {
                     writeFault + " — أعد المحاولة",
                     ZadIdentity.Role.CAPTION, d, p.inkMuted,
                     tag = "settings_write_faults",
+                )
+            }
+        }
+        if (readFault != null) {
+            item(key = "read_faults") {
+                ZadType(
+                    readFault + " — بيانات مش مقروءة، والشاشة اللي بتعتمد عليها بتقول كده",
+                    ZadIdentity.Role.CAPTION, d, p.inkMuted,
+                    tag = "settings_read_faults",
+                )
+            }
+        }
+        if (dirFault != null) {
+            item(key = "dir_fault") {
+                ZadType(
+                    "اتجاه الواجهة المحفوظ مش مقروء — رجع للافتراضي (" + dirFault + ")",
+                    ZadIdentity.Role.CAPTION, d, p.inkMuted,
+                    tag = "settings_dir_fault",
                 )
             }
         }
@@ -439,16 +462,20 @@ private fun ZadFullTestButton(d: ZadIdentity.Direction, p: ZadIdentity.Palette) 
                 busy = true
                 line = "جارٍ الفحص: " + ar(SELF_CHECK_CYCLES) + " دورة على كل المحاور…"
                 scope.launch {
+                    var why: String? = null
                     val r = withContext(Dispatchers.Default) {
                         try {
                             SelfCheck.run(SELF_CHECK_CYCLES, ctx)
                         } catch (e: Throwable) {
                             ErrLog.log("SELFCHECK", "run failed: " + e.javaClass.simpleName)
+                            // 2026-12-14: السطر كان بيقول «السبب في السجل الداخلي» والسجل مش مقروء للمستخدم.
+                            // السبب بقى في السطر نفسه.
+                            why = ReadFail.fail("selfcheck.run", "SelfCheck.run", e.javaClass.simpleName + (e.message?.let { m -> ": " + m.take(80) } ?: ""))
                             null
                         }
                     }
                     busy = false
-                    line = if (r == null) "الفحص ما اشتغلش — السبب في السجل الداخلي"
+                    line = if (r == null) "الفحص ما اشتغلش — دوس تاني (" + (why ?: "السبب مش معروف") + ")"
                     else "الدورات: " + ar(r.passedCycles) + " من " + ar(r.cycles) +
                         " · فحوص " + ar(r.checks) + " · فاشلة " + ar(r.failed) +
                         " · " + ar(r.ms.toString()) + " مللي"

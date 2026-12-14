@@ -4,6 +4,8 @@
  */
 package com.zadmuslim.app2
 
+import zadcore.ReadFail
+
 
 import android.content.Context
 import java.io.File
@@ -363,11 +365,57 @@ object SchemaGuard {
 }
 
 /** Keys: Android Keystore (StrongBox when present) on the device. If the Keystore is not available (JVM tests) a software key is used and that is logged. */
+/**
+ * نتيجة فكّ بلوب — **الفرق محفوظ في النوع، مش في نصّ رسالة** (طلب main، 2026-12-14).
+ *
+ * ليه: `decrypt` كانت بترجّع `null` لكل فشل، فـ«مفتاح الجهاز اتلغى» و«الملف اتلاعب فيه» بقوا نفس
+ * النتيجة. والخطوة مختلفة تمامًا: مفتاح ملغي ⇒ **تصريح جديد**؛ ملف متلاعب فيه ⇒ **بلاغ ومراجعة،
+ * ومفيش حاجة تتصدّق**. رسالة واحدة للاتنين = قرار غلط وارد عند المستخدم.
+ */
+sealed class Decrypt {
+    class Ok(val plain: ByteArray) : Decrypt()
+    /** مفتاح الجهاز نفسه مش متاح (الكيستور فشل) — التفضيلات للقراءة بس ومفيش كتابة. */
+    object NoKey : Decrypt()
+    /** مفتاح الكيستور اتولّد من جديد (الكيستور اتمسح أو الجهاز اتغيّر): ده **مش** مفتاح البلوب.
+     *  الدليل علامة الجيل في [KeyGen]، والخطوة إعادة دخول/تصريح — مش بلاغ عن تلاعب. */
+    object KeyChanged : Decrypt()
+    /** البلوب مش بيفكّ بمفتاح سليم: اتغيّر أو جه من مكان/جهاز تاني. */
+    object Tampered : Decrypt()
+    /** بلوب مبتور: تلف نقل، مش بالضرورة تلاعب. */
+    object Truncated : Decrypt()
+
+    val plainOrNull: ByteArray? get() = (this as? Ok)?.plain
+
+    /** الكود اللي بيتسجّل وبيتحط في معرّف العطل. */
+    val code: String get() = when (this) {
+        is Ok -> "OK"
+        NoKey -> "NO_KEY"
+        KeyChanged -> "KEY_CHANGED"
+        Tampered -> "TAMPERED"
+        Truncated -> "TRUNCATED"
+    }
+
+    /** النص اللي الشاشة بتعرضه: اللي حصل **و** الخطوة اللي بعدها — مختلف لكل حالة. */
+    fun step(): String = when (this) {
+        is Ok -> ""
+        NoKey -> "مفتاح الجهاز مش متاح، فالتفضيلات للقراءة بس. الخطوة: اقفل التطبيق وافتحه تاني؛ ولو فضل كده افتح «الفحص الشامل» وابعت التقرير."
+        KeyChanged -> "مفتاح التشفير على الجهاز اتولّد من جديد (الكيستور اتمسح أو الجهاز اتغيّر)، فالملفات القديمة مش بتفتح بيه. الخطوة: إعادة دخول/تصريح جديد — «إعادة تهيئة» من شاشة الفحص الشامل بتحفظ الملفات القديمة في مجلد جانبى ومش بتمسحها."
+        Tampered -> "ملف محفوظ مش بيفكّ بمفتاح سليم — اتغيّر أو جه من جهاز تاني، فمفيش حاجة تتصدّق منه. الخطوة: متغيّرش إعداداتك، وابعت «تقرير الفحص» من الإعدادات؛ الملف بيتحفظ في مجلد جانبى للمراجعة."
+        Truncated -> "ملف محفوظ ناقص (اتقطع في النص). الخطوة: اقفل التطبيق وافتحه تاني؛ ولو فضل كده ابعت «تقرير الفحص»."
+    }
+}
+
 interface Keys {
     val kind: String
     fun encrypt(plain: ByteArray, aad: String): ByteArray
     fun decrypt(blob: ByteArray, aad: String): ByteArray?
     fun hmac(data: ByteArray): ByteArray
+    /** زي [decrypt] بس بيرجّع النوع. الافتراضي بيحافظ على العقد القديم؛ التنفيذات بتفرّق الحالات. */
+    fun open(blob: ByteArray, aad: String): Decrypt =
+        when (val b = decrypt(blob, aad)) {
+            null -> Decrypt.Tampered
+            else -> Decrypt.Ok(b)
+        }
     /** No AAD. For tests and for a payload that has no name. */
     fun encrypt(plain: ByteArray): ByteArray = encrypt(plain, "")
     fun decrypt(blob: ByteArray): ByteArray? = decrypt(blob, "")
@@ -381,8 +429,27 @@ class SoftKeys : Keys {
     override fun encrypt(plain: ByteArray, aad: String): ByteArray { val iv = ByteArray(Seal.IV).also { java.security.SecureRandom().nextBytes(it) }; return Seal.encrypt(aes, plain, aad, iv) }
     override fun decrypt(blob: ByteArray, aad: String): ByteArray? {
         val r = Seal.open(aes, blob, aad)
-        if (!r.ok) ErrLog.log("SEAL", "open " + aad + ": " + r.fault + " " + r.why)
+        if (!r.ok) {
+            ErrLog.log("SEAL", "open " + aad + ": " + r.fault + " " + r.why)
+            // 2026-12-14: نفس العيب بتاع الكيستور: `null` بلا سبب معناه «مفيش بيانات». السبب بقى مسمّى.
+            CryptoFault.note(aad.take(60) + ": " + r.fault)
+        }
         return r.plain
+    }
+
+    /** التصنيف من `Seal.Fault` نفسه: مبتور ≠ متلاعب فيه، والاتنين مش «مفيش بيانات». */
+    override fun open(blob: ByteArray, aad: String): Decrypt {
+        val r = Seal.open(aes, blob, aad)
+        if (r.ok) return Decrypt.Ok(r.plain!!)
+        val d = when (r.fault) {
+            Seal.Fault.TOO_SHORT -> Decrypt.Truncated
+            Seal.Fault.TAG_MISMATCH -> Decrypt.Tampered
+            Seal.Fault.UNAVAILABLE -> Decrypt.Tampered
+            Seal.Fault.NONE -> Decrypt.Tampered
+        }
+        ErrLog.log("SEAL", "open " + aad + ": " + r.fault + " " + r.why)
+        CryptoFault.mark(d, aad)
+        return d
     }
     override fun hmac(data: ByteArray): ByteArray = Mac.getInstance("HmacSHA256").also { it.init(mac) }.doFinal(data)
 }
@@ -393,6 +460,9 @@ class KeystoreKeys : Keys {
     private val ks = KeyStore.getInstance("AndroidKeyStore").also { it.load(null) }
     private fun aesKey(): SecretKey {
         (ks.getKey("zad_aes", null) as? SecretKey)?.let { return it }
+        // 2026-12-14: الوصول لهنا معناه إن الكيستور مالوش مفتاح — يعني اللي جاي مفتاح **جديد**.
+        // العلامة بتتحرّك هنا، فالبلوبات القديمة بتتعرف كـ«مفتاح تاني» مش كتلاعب.
+        KeyGen.rotate()
         fun gen(strong: Boolean) { val g = javax.crypto.KeyGenerator.getInstance(android.security.keystore.KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
             val b = android.security.keystore.KeyGenParameterSpec.Builder("zad_aes", android.security.keystore.KeyProperties.PURPOSE_ENCRYPT or android.security.keystore.KeyProperties.PURPOSE_DECRYPT)
                 .setBlockModes(android.security.keystore.KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(android.security.keystore.KeyProperties.ENCRYPTION_PADDING_NONE).setKeySize(256).setRandomizedEncryptionRequired(true)
@@ -412,10 +482,115 @@ class KeystoreKeys : Keys {
         c.updateAAD(aad.toByteArray(Charsets.UTF_8)); c.doFinal(blob.copyOfRange(12, blob.size))
     } catch (e: Throwable) {
         // المفتاح في الكيستور مش بيطلع بره، فالتشخيص هنا هو اسم الاستثناء بس — ومن غيره كان `null` بلا سبب.
-        ErrLog.log("KEYSTORE", "decrypt " + aad + ": " + e.javaClass.simpleName)
+        // 2026-12-14: السبب بقى مسمّى ومتعدّد، و`NO_KEY` بتفرّق «مفتاح الجهاز مش موجود» عن «الملف اتغيّر».
+        CryptoFault.note((if (KeyHolder.readOnly) "NO_KEY " else "") + aad.take(60) + ": " + e.javaClass.simpleName)
         null
     }
     override fun hmac(data: ByteArray): ByteArray = Mac.getInstance("HmacSHA256").also { it.init(macKey()) }.doFinal(data)
+
+    /**
+     * 2026-12-14 (طلب main): «مفتاح ملغي» و«ملف متلاعب فيه» كانوا بيرجّعوا نفس `null`.
+     * أندرويد بيدي استثناء مختلف لكل حالة، والتصنيف هنا هو الفرق بين «اعمل تصريح جديد» و«بلّغ».
+     */
+    override fun open(blob: ByteArray, aad: String): Decrypt {
+        if (KeyHolder.readOnly) {
+            val d = Decrypt.NoKey
+            CryptoFault.mark(d, aad)
+            return d
+        }
+        if (blob.size < 12 + 16) {
+            val d = Decrypt.Truncated
+            CryptoFault.mark(d, aad)
+            return d
+        }
+        // المقارنة **قبل** الفك: مفتاح اتولّد في التشغيل ده مش مفتاح البلوب، ومحاولة الفك هترمي
+        // نفس استثناء التلاعب بالحرف — فالعلامة هي اللي بتفرّق، مش الاستثناء.
+        if (KeyGen.rotatedInThisRun) {
+            val d = Decrypt.KeyChanged
+            CryptoFault.mark(d, aad)
+            return d
+        }
+        return try {
+            val c = Cipher.getInstance("AES/GCM/NoPadding"); c.init(Cipher.DECRYPT_MODE, aesKey(), GCMParameterSpec(128, blob.copyOf(12)))
+            c.updateAAD(aad.toByteArray(Charsets.UTF_8)); Decrypt.Ok(c.doFinal(blob.copyOfRange(12, blob.size)))
+        } catch (e: java.security.UnrecoverableKeyException) {
+            // المفتاح اختفى من الكيستور في النص: اللي جاي مفتاح جديد = مسار إعادة الدخول.
+            CryptoFault.mark(Decrypt.KeyChanged, aad); Decrypt.KeyChanged
+        } catch (e: javax.crypto.AEADBadTagException) {
+            CryptoFault.mark(Decrypt.Tampered, aad); Decrypt.Tampered
+        } catch (e: Throwable) {
+            // فشل aesKey()/المزوّد: مفيش مفتاح نشتغل بيه أصلًا — حالة تالتة، مش تلاعب.
+            val d = if (e is java.security.GeneralSecurityException) Decrypt.Tampered else Decrypt.NoKey
+            CryptoFault.mark(d, aad); d
+        }
+    }
+}
+
+/**
+ * سبب فشل الفكّ الأخير. قبل 2026-12-14 كان `decrypt` بيرجّع `null` لمّا يفشل،
+ * و`null` نفسه معناه «مفيش بيانات» عند كل مستدعي: تفضيل مشفّر بيرجع لافتراضي
+ * بلا رسالة، والفرق بين «مفتاح غلط» و«الملف اتغيّر» كان ضايع.
+ * السبب بقى مسمّى هنا، و`CryptoStore.read` بيعدّه في [ReadFail] باسم الملف المنطقي.
+ */
+/**
+ * علامة جيل مفتاح الكيستور (2026-12-14، تشخيص main).
+ *
+ * العيب الحقيقي مكانش `catch` واسع: `aesKey()` لما `ks.getKey("zad_aes")` يرجّع `null` (كيستور متمسوح،
+ * أو جهاز اتغيّر) **بيولّد مفتاح جديد ويكمّل بصمت**. بعدها كل بلوب قديم بيرمي `AEADBadTagException` —
+ * نفس الاستثناء اللي التلاعب بيرميه بالحرف. فالفرق بين «المفتاح اتغيّر» و«الملف اتلعب فيه» كان بيضيع
+ * في **توليد مفتاح بلا علامة**، مش في الـ`catch`.
+ *
+ * الحل: علامة عشوائية بتتكتب أول مرة، وبتتغيّر **كل مرة** المفتاح بيتولّد من جديد. `open` بيقارنها
+ * **قبل** الفك: علامة اتغيّرت في نفس تشغيل التطبيق ⇒ المفتاح ده مش مفتاح البلوب ⇒ [Decrypt.KeyChanged]
+ * (مسار إعادة دخول)، مش [Decrypt.Tampered] (مسار بلاغ).
+ *
+ * حد مقيس: العلامة بتتكشف التوليد **في نفس التشغيل**. لو المفتاح اتولّد في تشغيل سابق، البلوب بيترمي
+ * `AEADBadTag` زي التلاعب بالحرف — الفصل الكامل بينهم محتاج العلامة تتحفظ جوّه البلوب نفسه، وده
+ * تغيير صيغة بيتكتب في بند لوحده.
+ */
+object KeyGen {
+    private const val NAME = "keygen.id"
+    @Volatile private var file: java.io.File? = null
+    @Volatile var id: String? = null
+        private set
+    /** اتغيّرت العلامة في التشغيل ده؟ (يعني المفتاح اللي في اليد اتولّد دلوقتي). */
+    @Volatile var rotatedInThisRun: Boolean = false
+        private set
+
+    /** بيتنادى من `KeyHolder.init`: بيقرا العلامة. ملف مش موجود = تثبيت جديد أو ترقية من نسخة قبل العلامة. */
+    fun attach(dir: java.io.File) {
+        val f = java.io.File(dir, NAME)
+        file = f
+        rotatedInThisRun = false
+        id = try { if (f.isFile) f.readText().trim().ifEmpty { null } else null } catch (e: Throwable) {
+            ErrLog.log("KEYGEN", "marker unreadable: " + e.javaClass.simpleName)
+            null
+        }
+    }
+
+    /** مفتاح جديد = جيل جديد. بتتنادى من `aesKey()` وقت التوليد بس. */
+    fun rotate() {
+        val v = java.util.UUID.randomUUID().toString()
+        id = v
+        rotatedInThisRun = true
+        ErrLog.log("KEYGEN", "keystore key regenerated; marker rotated")
+        try { file?.writeText(v) } catch (e: Throwable) { ErrLog.log("KEYGEN", "marker write failed: " + e.javaClass.simpleName) }
+    }
+
+    fun resetForTest() { id = null; rotatedInThisRun = false; file = null }
+}
+
+object CryptoFault {
+    @Volatile var last: String? = null
+    @Volatile var count: Int = 0
+    /** نوع آخر فشل — الفرق اللي المستخدم بيعتمد عليه في الخطوة الجاية. */
+    @Volatile var kind: Decrypt? = null
+    fun note(why: String) { last = why; count++; ErrLog.log("KEYSTORE", "decrypt failed: " + why) }
+    fun mark(d: Decrypt, aad: String) {
+        kind = d
+        note(aad.take(60) + ": " + d.code)
+    }
+    fun resetForTest() { last = null; count = 0; kind = null }
 }
 
 object KeyHolder {
@@ -429,6 +604,7 @@ object KeyHolder {
 
     fun init(ctx: Context) {
         val k = Guard.safe("keystore", null as Keys?) { val k = KeystoreKeys(); check((k.decrypt(k.encrypt(byteArrayOf(1, 2, 3))) ?: ByteArray(0)).contentEquals(byteArrayOf(1, 2, 3))); k }
+        KeyGen.attach(ctx.filesDir)
         if (k != null) { keys = k; readOnly = false; persistent = true; why = ""; return }
         // A JVM test runtime has no Android Keystore. The key stays in memory and there is no earlier state to lose.
         if (android.os.Build.FINGERPRINT.startsWith("robolectric")) {
@@ -481,6 +657,9 @@ object CryptoStore {
     private const val LEDGER_AAD = "zad.state.seq"
     /** true لما مفيش أي كوبي لوحة سليم والقرص فيه بلوبات: مفيش خدمة ولا كتابة، والبلوبات بتفضل مكانها. */
     var locked = false; private set
+    /** نوع آخر بلوب مش بيفكّ — الشاشة بتعرض [Decrypt.step] بتاعه، فكل حالة ليها خطوتها. */
+    @Volatile var lastOpen: Decrypt? = null
+        private set
 
     /** العدّاد بيكبر بس، فبعد أي قتل أقصى قيمة بين الكوبيين هي الصح. */
     private fun mergeCounters(body: String) {
@@ -716,19 +895,36 @@ object CryptoStore {
            كانت لسه بتحوّل الاسم مسارًا: `read("../zad_corpus.pack")` بيفتح ملف بره المجلد، والاسم المتخزن
            في `stale/` محمي، لكن **المصدر** مش محمي — ولما الفك يفشل `keepStale` بينقل الملف من مكانه.
            يعني قراءة واحدة باسم فيه `../` بتشيل الكوربس. التحقق هنا قبل أي `File(dir, name)` وقبل `keepStale`. */
-        if (!nameOk(name)) { ErrLog.log("STATE", "enc-read: refused name " + LogRedact.clean(name).take(80)); return null }
+        if (!nameOk(name)) {
+            ErrLog.log("STATE", "enc-read: refused name " + LogRedact.clean(name).take(80))
+            // 2026-12-14: اسم مرفوض مش «مفيش بيانات» — طلب خراب ولازم يتعدّ.
+            ReadFail.fail("crypto.name", LogRedact.clean(name).take(80), "BAD_NAME")
+            return null
+        }
         val stored = File(dir, diskName(name))
         // ملف قديم بالاسم المنطقي (أو في مجلد متداخل من قبل الترميز) بيتقري مرة، وبيتنقل لاسمه المشتق.
         ledgerLoad()
-        if (locked) { ErrLog.log("CRYPTO", name + " not served: state is locked, no counter ledger survived"); return null }
+        if (locked) {
+            ErrLog.log("CRYPTO", name + " not served: state is locked, no counter ledger survived")
+            // 2026-12-14: الحالة المقفولة كانت بترجّع `null` لكل مفتاح — أي تفضيل يبان كأنه مش محفوظ.
+            ReadFail.fail("crypto.locked", name, "STATE_LOCKED")
+            return null
+        }
         val oldPath: File? = if (stored.isFile) null else legacyFile(name)
         val f = if (stored.isFile) stored else (oldPath ?: return null)
         var legacy = false
-        val raw = Guard.safe("enc-read", null as ByteArray?) { SafeRead.bytesOrNull(f, SafeRead.MAX_PACK)?.let { b ->
-            KeyHolder.keys.decrypt(b, name) ?: KeyHolder.keys.decrypt(b, "").also { if (it != null) legacy = true } } }
+        val opened = Guard.safe("enc-read", null as Decrypt?) { SafeRead.bytesOrNull(f, SafeRead.MAX_PACK)?.let { b ->
+            val first = KeyHolder.keys.open(b, name)
+            if (first is Decrypt.Ok) first else KeyHolder.keys.open(b, "").also { if (it is Decrypt.Ok) legacy = true } } }
+        val raw = opened?.plainOrNull
         if (raw == null) {
+            // 2026-12-14 (فقدان بيانات، وطلب main): الحالة محفوظة في النوع في [lastOpen]، مش في نصّ.
+            // مفتاح ملغي ⇒ تصريح جديد · ملف متلاعب فيه ⇒ بلاغ. الاتنين كانوا `null` واحد.
+            val kind = opened ?: Decrypt.NoKey
+            lastOpen = kind
             if (StatePolicy.outcome(existed = true, opened = false) == StatePolicy.Outcome.LOST) keepStale(name, f, "will not authenticate")
-            ErrLog.log("CRYPTO", name + " failed authentication and was ignored")
+            ErrLog.log("CRYPTO", name + " failed authentication and was ignored: " + kind.code)
+            ReadFail.fail("crypto." + kind.code.lowercase(), name, kind.code + " " + (CryptoFault.last ?: ""))
             return null
         }
         if (oldPath != null && oldPath.name != stored.name) Guard.safe("enc-migrate", Unit) { if (oldPath.renameTo(stored)) ErrLog.log("STATE", name + " moved to its derived file name") }
@@ -740,6 +936,7 @@ object CryptoStore {
             if (!Seq.verdict(seen, n)) {
                 keepStale(name, f, "counter " + n + " older than " + seen)
                 ErrLog.log("ROLLBACK", name + ": counter " + n + " is older than " + seen + " — refused")
+                ReadFail.fail("crypto.rollback", name, "counter " + n + " < " + seen)
                 return null
             }
             if (n > seen) { seqs[key] = n; ledgerSave() }

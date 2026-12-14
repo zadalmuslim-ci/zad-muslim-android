@@ -1,5 +1,7 @@
 package com.zadmuslim.app2
 
+import zadcore.ReadFail
+
 import com.zadmuslim.app2.ui.Pad
 
 import android.os.Bundle
@@ -245,6 +247,9 @@ internal fun loadAll(ctx: android.content.Context): Int {
             cap = indexCapFor(p))
     }
     BookPack.rootLoader = { p -> assetText(ctx, p) }
+    // 2026-12-14: فشل القراءة من المحرك (`zadcore`) بيتكتب في سجل الأخطاء من مكان واحد،
+    // والعدّاد نفسه بيتعرض في الإعدادات وتقرير الفحص.
+    ReadFail.onFault = { line -> ErrLog.log("READ_FAIL", line) }
     // Each step in its own guard: one failure must not skip the import screen (a missing corpus would then be silent).
     Thread {
         // كل واحدة مسجّلة في سجل المهام: لو العملية اتقتلت في نصها، الإقلاع اللي بعده بيقول أي واحدة ما خلصتش.

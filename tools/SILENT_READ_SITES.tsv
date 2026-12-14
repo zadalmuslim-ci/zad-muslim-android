@@ -1,0 +1,48 @@
+# sites of the silent-failure sweep, 4f10be1f · gate_silent_read.py reads this
+# id	file	line	verdict	needle (must appear in the file; selftest deletes it and expects the gate to name the id)
+ZsiBooks.loadTable	app/src/main/java/com/zadmuslim/app2/ZsiBooks.kt	58	DATA_LOSS	قراءة الجدول فشلت:
+ZsiBooks.hasFile	app/src/main/java/com/zadmuslim/app2/ZsiBooks.kt	78	SILENT_EMPTY	ReadFail.fail("zsi.hasFile"
+ZsiBooks.rawSections	app/src/main/java/com/zadmuslim/app2/ZsiBooks.kt	184	SILENT_EMPTY	ReadFail.fail("zsi.raw"
+ZsiBooks.sections	app/src/main/java/com/zadmuslim/app2/ZsiBooks.kt	204	SILENT_EMPTY	ReadFail.fail("zsi.sections"
+ZsiBooks.lines	app/src/main/java/com/zadmuslim/app2/ZsiBooks.kt	217	SILENT_EMPTY	ReadFail.fail("zsi.lines"
+Security.decrypt	app/src/main/java/com/zadmuslim/app2/Security.kt	413	DATA_LOSS	KeyGen.rotatedInThisRun
+Security.CryptoStore.read	app/src/main/java/com/zadmuslim/app2/Security.kt	412	DATA_LOSS	ReadFail.fail("crypto." + kind.code.lowercase()
+ZadIdentity.load	app/src/main/java/com/zadmuslim/app2/ZadIdentity.kt	219	DATA_LOSS	ReadFail.fail("identity.dir"
+ZadKnowledgeMap.rememberMapView	app/src/main/java/com/zadmuslim/app2/ZadKnowledgeMap.kt	1367	DATA_LOSS	ReadFail.fail("mapview"
+ZadKnowledgeMap.mapviewWrite	app/src/main/java/com/zadmuslim/app2/ZadKnowledgeMap.kt	1378	SILENT_EMPTY	WriteFaults.fail("mapview")
+ZsiIndex.shaOf	app/src/main/java/com/zadmuslim/app2/ZsiIndex.kt	52	SILENT_EMPTY	ReadFail.fail("zsi.sha"
+ZsiIndex.open.dir	app/src/main/java/com/zadmuslim/app2/ZsiIndex.kt	74	SILENT_EMPTY	ReadFail.fail("zsi.open", "filesDir"
+ZsiIndex.open.stamp	app/src/main/java/com/zadmuslim/app2/ZsiIndex.kt	81	SILENT_EMPTY	ReadFail.fail("zsi.stamp"
+ZsiIndex.open.inflate	app/src/main/java/com/zadmuslim/app2/ZsiIndex.kt	151	SILENT_EMPTY	فك الضغط فشل: " + e.javaClass.simpleName)
+ZsiIndex.open.parse	app/src/main/java/com/zadmuslim/app2/ZsiIndex.kt	158	SILENT_EMPTY	مش فهرس صالح: " + e.javaClass.simpleName)
+LibFastRows.aliases	core/src/main/kotlin/zadcore/LibFastRows.kt	32	SILENT_EMPTY	ReadFail.fail("aliases"
+LibFastRows.qTerms	core/src/main/kotlin/zadcore/LibFastRows.kt	187	SILENT_EMPTY	ReadFail.fail("search.terms"
+LibFastRows.docFreq	core/src/main/kotlin/zadcore/LibFastRows.kt	193	SILENT_EMPTY	ReadFail.fail("search.df"
+LibFastRows.norm	core/src/main/kotlin/zadcore/LibFastRows.kt	206	SILENT_EMPTY	ReadFail.fail("search.title"
+LibFastRows.body	core/src/main/kotlin/zadcore/LibFastRows.kt	240	SILENT_EMPTY	ReadFail.fail("search.body"
+LibFastRows.section	core/src/main/kotlin/zadcore/LibFastRows.kt	263	SILENT_EMPTY	ReadFail.fail("search.section"
+CorpusSearchIndex.ensure	app/src/main/java/com/zadmuslim/app2/CorpusSearchIndex.kt	122	SILENT_EMPTY	ReadFail.fail("corpus.books"
+CorpusSearchIndex.bookKeyAt	app/src/main/java/com/zadmuslim/app2/CorpusSearchIndex.kt	132	SILENT_EMPTY	ReadFail.fail("corpus.bookkey"
+CorpusSearchIndex.close	app/src/main/java/com/zadmuslim/app2/CorpusSearchIndex.kt	157	OK_SWALLOWED	OK_SWALLOWED:
+CorpusSearchIndex.scanQuery	app/src/main/java/com/zadmuslim/app2/CorpusSearchIndex.kt	285	SILENT_EMPTY	ReadFail.fail("search.scan"
+CorpusSearchIndex.hitTitle	app/src/main/java/com/zadmuslim/app2/CorpusSearchIndex.kt	404	SILENT_EMPTY	ReadFail.fail("corpus.title"
+CorpusSearchIndex.unknownTerms	app/src/main/java/com/zadmuslim/app2/CorpusSearchIndex.kt	491	SILENT_EMPTY	ReadFail.fail("search.unknown"
+UnifiedSearchScreen.corpusThrow	app/src/main/java/com/zadmuslim/app2/UnifiedSearchScreen.kt	90	SILENT_EMPTY	ReadFail.fail("search.corpus"
+UnifiedSearchScreen.ensure	app/src/main/java/com/zadmuslim/app2/UnifiedSearchScreen.kt	120	SILENT_EMPTY	ReadFail.fail("search.app"
+Screens.roms	app/src/main/java/com/zadmuslim/app2/Screens.kt	158	SILENT_EMPTY	ReadFail.fail("screens.roms"
+BootCounter.num	app/src/main/java/com/zadmuslim/app2/BootCounter.kt	40	OK_SWALLOWED	OK_SWALLOWED: عدّاد الإقلاع
+PeriodicCheck.num	app/src/main/java/com/zadmuslim/app2/PeriodicCheck.kt	51	SILENT_EMPTY	ReadFail.fail("periodic.stamp"
+SettingsV2.selfCheck	app/src/main/java/com/zadmuslim/app2/SettingsV2.kt	445	SILENT_EMPTY	ReadFail.fail("selfcheck.run"
+FeelingStates.parse	app/src/main/java/com/zadmuslim/app2/FeelingStates.kt	80	SILENT_EMPTY	ReadFail.fail("feelings"
+MuezzinScreen.settingsIntent	app/src/main/java/com/zadmuslim/app2/MuezzinScreen.kt	381	SILENT_EMPTY	ReadFail.fail("adhan.settings"
+WaveOneScreens.badDate	app/src/main/java/com/zadmuslim/app2/WaveOneScreens.kt	111	SILENT_EMPTY	countdown_bad_dates
+WordTap.longPress	app/src/main/java/com/zadmuslim/app2/WordTap.kt	138	SILENT_EMPTY	Faults.bad("tap.long"
+WordTap.tap	app/src/main/java/com/zadmuslim/app2/WordTap.kt	149	SILENT_EMPTY	Faults.bad("tap.word"
+ZadIndex.snapHits	app/src/main/java/com/zadmuslim/app2/ZadIndex.kt	145	SILENT_EMPTY	ReadFail.fail("search.snap"
+MushafPack.reinstallFromAsset	app/src/main/java/com/zadmuslim/app2/MushafPack.kt	374	SILENT_EMPTY	MUSHAF_ASSET_UNREADABLE: 
+MushafPack.tryRepair	app/src/main/java/com/zadmuslim/app2/MushafPack.kt	338	SILENT_EMPTY	note(ctx, bad, "إعادة استخراج من الأصل المشحون", why ?: 
+MushafPack.inspect	app/src/main/java/com/zadmuslim/app2/MushafPack.kt	287	SILENT_EMPTY	lastOpenBundledFault ?: 
+OiLib.readerChapterMap	app/src/main/java/com/zadmuslim/app2/OiLib.kt	586	SILENT_EMPTY	ReadFail.fail("oilib.chapters"
+OiLib.chapters.loading	app/src/main/java/com/zadmuslim/app2/OiLib.kt	586	SILENT_EMPTY	_chapters_loading
+OiLib.chapters.unreadable	app/src/main/java/com/zadmuslim/app2/OiLib.kt	586	SILENT_EMPTY	_chapters_unreadable
+OiLib.chapters.none	app/src/main/java/com/zadmuslim/app2/OiLib.kt	586	SILENT_EMPTY	_chapters_none

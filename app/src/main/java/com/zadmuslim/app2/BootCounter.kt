@@ -1,5 +1,7 @@
 package com.zadmuslim.app2
 
+import zadcore.ReadFail
+
 import java.io.File
 
 /**
@@ -38,6 +40,9 @@ object BootCounter {
         if (!f.isFile || f.length() > 16L) null
         else f.readText().trim().toIntOrNull()?.takeIf { it in 0..MAX_VALUE }
     } catch (t: Throwable) {
+        // OK_SWALLOWED: عدّاد الإقلاع رقم داخلي مايتعرضش ومالوش خطوة للمستخدم —
+        // قرار main 2026-12-14: «مش رسالة أصلًا». السبب في السجل بس، ومابيتعدّش في عدّاد القراءات الفاشلة.
+        ErrLog.log("BOOT", "counter unreadable: " + f.name + " " + t.javaClass.simpleName)
         null
     }
 

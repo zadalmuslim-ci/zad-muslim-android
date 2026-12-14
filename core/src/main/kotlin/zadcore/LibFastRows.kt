@@ -29,7 +29,11 @@ object SearchAliases {
 
     fun ensure(loader: ((String) -> String?)?) {
         if (rules != null || loader == null) return
-        val text = try { loader("search_aliases.tsv") } catch (e: Throwable) { null } ?: return
+        val text = try { loader("search_aliases.tsv") } catch (e: Throwable) {
+            // 2026-12-14: فشل قراءة المرادفات كان بيسكت: البحث يفضل شغّال بدونها والمستخدم مايعرفش إن نتايجه أقل.
+            ReadFail.fail("aliases", "search_aliases.tsv", e.javaClass.simpleName)
+            null
+        } ?: return
         val out = ArrayList<Rule>()
         for (line in text.lineSequence()) {
             val l = line.trim()
@@ -184,13 +188,20 @@ object LibFastRows {
         // تغطية العنوان: كام كلمة من السؤال موجودة في عنوان القسم. قاعدة على **السؤال** مش على
         // المحتوى: «فضل بيت المقدس» لازم يسبق «صخرة بيت المقدس» (٣ من ٣ مقابل ٢ من ٣).
         // المقيس على ٣٠ سؤالًا: ١٩/٣٠ ← ٢٣/٣٠، وصفر سؤال كان صح واتكسر.
-        val qTerms = try { SearchNorm.terms(expanded) } catch (e: Throwable) { emptyList<String>() }
+        val qTerms = try { SearchNorm.terms(expanded) } catch (e: Throwable) {
+            // تحليل السؤال فشل ⇒ ترتيب بلا كلمات السؤال. مش صفر نتايج، بس ترتيب أضعف — ولازم يتعدّ.
+            ReadFail.fail("search.terms", expanded.take(40), e.javaClass.simpleName)
+            emptyList<String>()
+        }
         // وزن النُدرة (IDF): «أبو» في ٢٨٧٩٩ قسم و«هريرة» في ٣٧٦ — الكلمة النادرة هي اللي بتحدد
         // الموضوع، فوزنها أعلى. قاعدة على المحرك كله، مش على كلمة بعينها.
         val idf = HashMap<String, Double>(qTerms.size)
         for (t in qTerms) {
             if (t.isEmpty()) continue
-            val df = try { index.docFreq(t) } catch (e: Throwable) { 0 }
+            val df = try { index.docFreq(t) } catch (e: Throwable) {
+                ReadFail.fail("search.df", t, e.javaClass.simpleName)
+                0
+            }
             idf[t] = if (df > 0) ln(1.0 + index.docCount.toDouble() / df) else 0.0
         }
         // تطبيع الجمع الصحيح (صرفي، مش جدول): غزوات ⇄ غزوة · مسلمون/مسلمين ⇄ مسلم.
@@ -203,7 +214,10 @@ object LibFastRows {
         val cover = HashMap<String, Int>(hits.size)
         val wcover = HashMap<String, Double>(hits.size)
         for (h in hits) {
-            val nt = try { SearchNorm.norm(h.title) } catch (e: Throwable) { "" }
+            val nt = try { SearchNorm.norm(h.title) } catch (e: Throwable) {
+                ReadFail.fail("search.title", h.bookKey + " #" + h.ordinal, e.javaClass.simpleName)
+                ""
+            }
             val words = HashSet<String>()
             for (w in nt.split(' ')) if (w.isNotEmpty()) { words.add(w); words.add(foldPlural(w)) }
             var c = 0
@@ -237,7 +251,11 @@ object LibFastRows {
         // عنوان بلا متن: جسمه مكرر عنوانه أو رمز. الفلتر محتاج العنوان والجسم مع بعض، فبيتم هنا
         // بعد الترتيب على المرشحين اللي هيتعرضوا بس (مش على كل الـpool).
         val shown = ordered.filter { h ->
-            val body = try { resolve(h.bookKey, h.ordinal)?.paras?.joinToString(" ") ?: "" } catch (e: Throwable) { "" }
+            val body = try { resolve(h.bookKey, h.ordinal)?.paras?.joinToString(" ") ?: "" } catch (e: Throwable) {
+                // الجسم مش مقروء ⇒ فلتر «عنوان بلا متن» بيبقى أعمى ويسيب صفوف ماكانش لازم تطلع.
+                ReadFail.fail("search.body", h.bookKey + " #" + h.ordinal, e.javaClass.simpleName)
+                ""
+            }
             !isHeadingOnly(h.title, body)
         }
         lastTermCount = qTerms.size
@@ -261,6 +279,8 @@ object LibFastRows {
     ): List<String>? = try {
         resolve(bookKey, ordinal)?.paras
     } catch (e: Throwable) {
+        // القسم مش مقروء ⇒ الشاشة بتقول «مش متاح»؛ والسبب لازم يتعدّ باسم القسم.
+        ReadFail.fail("search.section", bookKey + " #" + ordinal, e.javaClass.simpleName)
         null
     }
 

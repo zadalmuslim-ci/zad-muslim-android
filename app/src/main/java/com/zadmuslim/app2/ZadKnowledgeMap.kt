@@ -1,6 +1,8 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import zadcore.ReadFail
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -1372,6 +1374,10 @@ object KMapData {
 fun rememberMapView(initialScale: Float = 1f): MapViewState {
     val st = remember {
         var saved = false
+        var fault: String? = null
+        // 2026-12-14: نفس عيب `uiDir` — القراءة بترجّع `null` لمّا البلوب مش بيفكّ،
+        // فالموضع بيرجع للابتدائي والمستخدم مايعرفش ليه.
+        val faultsBefore = CryptoFault.count
         val v = try {
             val raw = CryptoStore.read(MAPVIEW_KEY)?.let { String(it) }
             saved = raw != null
@@ -1382,16 +1388,25 @@ fun rememberMapView(initialScale: Float = 1f): MapViewState {
         } catch (e: Throwable) {
             // موضع الخريطة المحفوظ مش مقروء ⇒ بيرجع للموضع الابتدائي. السبب مسجّل بدل ما يبان «المستخدم مش بيحفظ».
             ErrLog.log("MAPVIEW", "saved view unreadable: " + e.javaClass.simpleName)
+            fault = ReadFail.fail("mapview", MAPVIEW_KEY, e.javaClass.simpleName)
             null
         } ?: floatArrayOf(initialScale, 0f, 0f)
-        MapViewState(v[0], v[1], v[2], restored = saved)
+        if (fault == null && !saved && CryptoFault.count > faultsBefore) {
+            fault = ReadFail.fail("mapview", MAPVIEW_KEY, "البلوب موجود ومش بيفكّ: " + (CryptoFault.last ?: ""))
+        }
+        MapViewState(v[0], v[1], v[2], restored = saved, fault = fault)
     }
     LaunchedEffect(st.scale, st.dx, st.dy) {
         delay(400)
         val line = "${st.scale},${st.dx},${st.dy}"
         // writeAsync بيكتب على خيط الكاتب الوحيد بتاع CryptoStore (V47) — مفيش كتابة قرص على الـmain.
         runCatching { CryptoStore.writeAsync(MAPVIEW_KEY, line.toByteArray()) }
-            .onFailure { ErrLog.log("STATE", "mapview write rejected: " + (it.message ?: it.javaClass.simpleName)) }
+            .onFailure {
+                // 2026-12-14: الرفض كان بيروح للسجل بس. الكتابة اللي بتفشل جوّه المنفّذ بتتعدّ
+                // في [WriteFaults] من `CryptoStore.commit`، بس الرفض اللي بيحصل قبل ما توصل للمنفّذ ماكانش متعدّ أصلًا.
+                WriteFaults.fail("mapview")
+                ErrLog.log("STATE", "mapview write rejected: " + (it.message ?: it.javaClass.simpleName))
+            }
     }
     return st
 }
@@ -1399,7 +1414,7 @@ fun rememberMapView(initialScale: Float = 1f): MapViewState {
 private const val MAPVIEW_KEY = "mapview"
 
 /** حالة عرض الخريطة: تكبير + إزاحة، قابلة للتعديل من اللمس. */
-class MapViewState(scale0: Float, dx0: Float, dy0: Float, val restored: Boolean = false) {
+class MapViewState(scale0: Float, dx0: Float, dy0: Float, val restored: Boolean = false, val fault: String? = null) {
     var scale by mutableFloatStateOf(scale0)
     var dx by mutableFloatStateOf(dx0)
     var dy by mutableFloatStateOf(dy0)

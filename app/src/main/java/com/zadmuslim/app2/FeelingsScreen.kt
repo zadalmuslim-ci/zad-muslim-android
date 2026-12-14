@@ -58,7 +58,9 @@ fun FeelingsScreen() {
         if (states.isEmpty()) {
             item(key = "empty") {
                 V2Type(
-                    "محتوى الحالات مش متحمّل (" + FeelingStates.ASSET + ").",
+                    // 2026-12-14: الشاشة بتقول السبب بالنصّ، مش «مش متحمّل» بس لمّا يبقى فيه سبب معروف.
+                    "محتوى الحالات مش متحمّل (" + FeelingStates.ASSET + ")." +
+                        (FeelingStates.lastFault?.let { " — السبب: " + it } ?: ""),
                     V2.Role.BODY, p.inkMuted,
                     modifier = Modifier.fillMaxWidth()
                         .padding(horizontal = v2space(3), vertical = v2space(2)),
