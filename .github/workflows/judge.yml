@@ -346,6 +346,9 @@ jobs:
     name: دمج شاردات sweep
     needs: sweep
     runs-on: ubuntu-latest
+    # 2026-12-14: الجوب ده كان الوحيد في الريبو اللي فيه خطوة `python3` بلا أي سقف — لا على الخطوة
+    # ولا على الجوب (بوابة gate_ci_step_timeout.py). الدمج بيقرا ٦ شاردات ويكتب ملف واحد.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -354,6 +357,7 @@ jobs:
           path: sweep-parts
           merge-multiple: true
       - name: دمج + تقرير
+        timeout-minutes: 15
         run: |
           set -euo pipefail
           python3 tools/ci/merge_sweep_shards.py sweep-parts
