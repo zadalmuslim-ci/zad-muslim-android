@@ -1,4 +1,4 @@
 # path	sha256	generator — run the generator, then --record. Never edit the file.
-app/src/main/java/com/zadmuslim/app2/Integrity.kt	22df261f86658855a1c588645d3d22efc6e6401ae179866358c6ec136cc3d176	python3 tools/sync_pins.py
-tools/assets_sha256.txt	a576e82f2d48aecf7d5658949c30799da0062835731a99053a7de02464241a2e	python3 tools/sync_pins.py
-app/src/main/assets/content_manifest.txt	7703ecf890fcfd9e6e97adc3fe5e1a6a9d33e696c84c0f4ca8bb85dcd81a4325	python3 tools/sync_pins.py
+app/src/main/java/com/zadmuslim/app2/Integrity.kt	555479dd64fb40582ea5644421be85c99bddaa7f8c4b0192f09a613915bb53cf	python3 tools/sync_pins.py
+tools/assets_sha256.txt	3543c7279d79c9fa175e6ba8a68758f4d04270dce77c7b157420aad8e32eb386	python3 tools/sync_pins.py
+app/src/main/assets/content_manifest.txt	b2a35051d2d58f94dacbe1d3f36205baf923c148e27026760d4df51526d655e0	python3 tools/sync_pins.py
