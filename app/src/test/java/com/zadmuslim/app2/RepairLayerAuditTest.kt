@@ -169,6 +169,12 @@ class RepairLayerAuditTest {
     @Test fun skippedFoldersAreCountedAndReported() {
         val nested = "data/oi_lz/a.js".toByteArray()
         val files = mapOf("data/oi_lz/a.js" to Pair(sha256Hex(nested), nested.size.toLong()))
+        // 2026-12-14: المسح بيمشي على **مستوى واحد** جوّه `DataStore.dir` (Guard.kt:203-204)، و`dir` نفسه
+        // `File(filesDir, "data")` (Guard.kt:190). فبصمة اسمها `data/oi_lz/a.js` بتتحط على `File(dir, name)` =
+        // `filesDir/data/data/oi_lz/a.js` (Guard.kt:230) — يعني المجلد اللي المسح بيشوفه اسمه `data`.
+        // التست كان بيبعت الماب بس ومفيش أي مجلد على القرص، فالمسح مش لاقي حاجة يتخطّاها و`skippedDirs`
+        // بيفضل فاضي. السطر ده بيحط المجلد في نفس المكان اللي الإنتاج بيحطه فيه.
+        File(File(ctx.filesDir, "data"), "data/oi_lz").mkdirs()
         DataStore.init(ctx, files)
         val r = DataStore.init(ctx, files)
         assertEquals("the pinned folder is reported as skipped", listOf("data"), r.skippedDirs)
