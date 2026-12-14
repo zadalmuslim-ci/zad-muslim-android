@@ -157,7 +157,7 @@ private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateE
             },
             ScreenDef("settings", "الإعدادات", { "الإعدادات" }) { ZadGlassPage { SettingsHub() } },
             // 2026-12-12 (طلب محمد، `honorBoard`): ترتيب أعمال المستخدم على إنجازه هو — محلي، بلا شبكة.
-            ScreenDef("honor", "اللوحة الشرفية", { if (App.ctx == null) "مخزن الأعمال مش متاح على JVM — مش متقاس" else need("أعمال", DeedsStore.load(App.ctx!!).size) }) { ZadGlassPage { HonorBoardScreen() } },
+            ScreenDef("honor", "اللوحة الشرفية", { if (App.ctx == null) "مخزن الأعمال مش متاح على JVM — مش متقاس" else need("أعمال", DeedsStore.load(App.ctx!!).days.size) }) { ZadGlassPage { HonorBoardScreen() } },
             // 2026-12-11: بروب بيانات بدل نص ثابت — عدد الرومات المدعومة اللي الشاشة بتعرضه في
             // `autostart_roms` (AutostartScreen.kt:187). `App.ctx` ممكن يكون null وقت بناء السجل،
             // فبنرجع لعنوان الشاشة اللي مطبوع في نفس الشاشة (سطر ٦٤) — الاتنين بيظهروا، فالتست مش بيتأثر.

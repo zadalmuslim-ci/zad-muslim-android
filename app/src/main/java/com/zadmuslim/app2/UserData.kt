@@ -192,15 +192,15 @@ object UserDataSpecs {
      */
     fun probe(s: UDSpec): String {
         val body: String = try {
-            val b = CryptoStore.read(key(s.id))
+            val b = CryptoStore.read(UserData.key(s.id))
             if (b == null) "" else String(b, Charset.forName("UTF-8"))
         } catch (e: Exception) {
             return "تعذّر قراءة المخزن: " + (e.message ?: e.javaClass.simpleName)
         }
         val n = when (s.kind) {
-            UDKind.RECORDS -> decodeRows(body).size
+            UDKind.RECORDS -> UserData.decodeRows(body).size
             UDKind.CALC -> body.split('\n').count { it.contains('=') }
-            UDKind.TOGGLES -> decodeFlags(body).size
+            UDKind.TOGGLES -> UserData.decodeFlags(body).size
             UDKind.CARD -> body.length
         }
         return if (n == 0) "مفيش بيانات محفوظة بعد" else ar(n) + " عنصرًا محفوظًا"
