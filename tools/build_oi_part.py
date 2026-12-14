@@ -291,6 +291,46 @@ def volume_text(text, vol):
     return "".join(out)
 
 
+# 2026-12-14 (main): كتب مصدرها فيه علامات صفحات كتير وعنوان واحد بس (osndn01: ١٧ مجلدًا
+# في ملف واحد، قسم واحد بـ١٬٣٦١٬٧٦٩ حرفًا) — المستخدم بيفتح الكتاب ومش قادر يتنقّل فيه.
+# الحل: علامة الصفحة نفسها تبقى عنوان قسم. التقسيم من المصدر، مش اختراع من عندنا.
+PAGE_MARK = re.compile(r'PageV(\d+)P(\d+)')
+PAGE_MIN_CHARS = 20   # مقطع أقصر من كده بين صفحتين = صفحة فاضية/علامة مكررة ⇒ بيتدمج
+
+
+def inject_page_headings(text, min_chars=PAGE_MIN_CHARS):
+    """يحوّل علامات الصفحة لعناوين أقسام `### | المجلد V · ص P` ويرجّع (النص، (محقون، مشال، مدموج)).
+
+    علامات المصدر مش نظيفة: في osndn01 من ٥٬٧١٨ علامة فيه **٣٬٢١٦ تكرار متتالي** و**١٨ تراجعًا**
+    (رقم صفحة بيقل جوّه نفس المجلد) و١٢ قفزة أكبر من ٥ صفحات. فبنسيب العلامة اللي رقمها **زاد**
+    داخل المجلد بس، وبنشيل المقطع اللي أقصر من min_chars.
+    مقيس على osndn01: ٢٬٢١٢ عنوان صفحة · الحروف ١٬٣٦١٬٧٦٩ قبل = بعد · الكلمات قبل = بعد.
+    مفيش حرف واحد بيضيع: العلامة كانت بتتشال أصلًا في strip_markup، مكانها بقى عنوان.
+    """
+    out, prev = [], 0
+    curv, curp = None, -1
+    kept = dropped = tiny = 0
+    for m in PAGE_MARK.finditer(text):
+        v, p = int(m.group(1)), int(m.group(2))
+        if v != curv:
+            curv, curp = v, -1
+        if p <= curp:
+            dropped += 1
+            continue
+        seg = re.sub(r'\s+', ' ', VOL_MARK.sub('', text[prev:m.start()])).strip()
+        if len(seg) < min_chars and kept:
+            tiny += 1
+            curp = p
+            continue
+        out.append(text[prev:m.start()])
+        out.append('\n### | المجلد %d · ص %d\n' % (v, p))
+        prev = m.end()
+        curp = p
+        kept += 1
+    out.append(text[prev:])
+    return ''.join(out), (kept, dropped, tiny)
+
+
 def _norm(t):
     return re.sub(r"\s+", " ", (t or "")).strip()
 
@@ -364,7 +404,8 @@ def align(secs, want, hint=None):
 
 
 def prepare(text, by_volume=None, by_fraction=None, keep_empty=False, align_to=None,
-            section_start=None, section_end=None, part_index=None, part_count=None):
+            section_start=None, section_end=None, part_index=None, part_count=None,
+            split_pages=False, drop_ms=False):
     """الأقسام كما سيكتبها الباني — **مسار واحد** للبناء وللفحص.
 
     2026-12-14: الفحص في `rebuild_corpus` و`G690` كان بيكرر التحضير، وأول ما الباني
@@ -373,6 +414,17 @@ def prepare(text, by_volume=None, by_fraction=None, keep_empty=False, align_to=N
     بيرجع (secs, None) أو (None, (كود, رسالة)).
     """
     text = text if isinstance(text, str) else open(text, encoding='utf-8', errors='replace').read()
+    if split_pages:
+        # لازم قبل `by_volume`: `volume_text` بيشيل علامات المجلد من المقطع، فمفيش علامة صفحة
+        # تفضل بعدها. والاتنين مع بعض مرفوضين لأن تجزئة المجلدات بتتحقق من تغطية النص بالعلامات.
+        if by_volume is not None:
+            print('REFUSED — --split-pages مع --by-volume: العلامات بتتشال قبل التقسيم',
+                  file=sys.stderr)
+            return None, (8, 'split_pages مع by_volume')
+        text, _pg = inject_page_headings(text)
+        print('page_headings=%d dropped=%d merged_tiny=%d' % _pg, file=sys.stderr)
+    if drop_ms:
+        text = re.sub(r'\s?\bms\d+', '', text)
     if by_volume is not None:
         seg = volume_text(text, by_volume)
         if seg is None:
@@ -495,6 +547,14 @@ def main(argv=None):
     # 2026-12-14 (قرار main): حدود الأجزاء من **المصدر** — علامات المجلد `PageV##P###`.
     # التقسيم النسبي بيحط ١٨٩ قسم في جزء و٢٠٠ في تاني، والمستخدم شايف «المجلد ٢ من ١٦».
     ap.add_argument('--by-volume', type=int, default=None)
+    # 2026-12-14 (main): كتاب مصدره فيه علامات صفحات وعنوان واحد ⇒ قسم واحد مستحيل يتنقّل فيه.
+    # التقسيم عند علامات الصفحة (المصدر) بدل قسم واحد.
+    ap.add_argument('--split-pages', action='store_true')
+    # 2026-12-14: osndn01 المشحون اتبنى **قبل** قرار «`ms###` ما يتشالش» (١٤ ديسمبر) — مش فيه ولا
+    # علامة ms، وكلماته ٣٦٦٬٣٩٢. إعادة بنائه بالباني الحالي بترجّع ١٬٢٠١ علامة ms من المصدر
+    # (زيادة مش نقص: ٣٦٧٬٥٩٣ كلمة). الفلاج ده للكتب اللي مشحونها اتبنى بالطريقة القديمة، وبيتسجّل
+    # في التقرير — مش بيغيّر الافتراضي ولا قرار ms.
+    ap.add_argument('--drop-ms', action='store_true')
     # للكتب اللي مصدرها مفيهوش علامات مجلد: تقسيم نسبي، وبيتسجّل بالاسم في التقرير.
     ap.add_argument('--by-fraction', default=None)
     ap.add_argument('--part-count', type=int, default=None)
@@ -509,7 +569,8 @@ def main(argv=None):
         open(a.source, encoding='utf-8', errors='replace').read(),
         by_volume=a.by_volume, by_fraction=a.by_fraction, keep_empty=a.keep_empty,
         align_to=a.align_to, section_start=a.section_start, section_end=a.section_end,
-        part_index=a.part_index, part_count=a.part_count)
+        part_index=a.part_index, part_count=a.part_count, split_pages=a.split_pages,
+        drop_ms=a.drop_ms)
     if err:
         code, msg = err
         print('REFUSED — ' + msg, file=sys.stderr)
