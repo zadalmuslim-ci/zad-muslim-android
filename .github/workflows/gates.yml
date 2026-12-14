@@ -11,7 +11,9 @@ on:
     # 2026-12-12 (قرار main): كان ['**'] — و٢٣ فرع على origin بيفجّروا ٧ رَنّات لكل دفعة
     # (CI · Gates · Verify · UI audit · search-index · Emulator · Single test)، والطابور بيأكل
     # الرَنّات اللي بتهمنا. الفروع التانية تتشغّل بـworkflow_dispatch لما حد يحتاجها.
-    branches: [main, 'ci/**', 'merge/**']
+    # 2026-12-14 (بند عيب): الفرع اللي بنسلّم منه (`integ10`) وفروع الإصلاح (`fix/**`) كانوا بره الـtrigger،
+    # فكانوا الوحيدين اللي بيتبنوا وبلا أي بوابة تلقائية — وكل «PASS» كان من dispatch يدوي.
+    branches: [main, 'ci/**', 'merge/**', 'integ10', 'fix/**']
     paths:
       - 'tools/**'
       - 'app/**'
