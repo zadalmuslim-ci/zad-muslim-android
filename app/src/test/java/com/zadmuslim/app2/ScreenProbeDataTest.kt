@@ -174,7 +174,9 @@ class ScreenProbeDataTest {
         // 2026-12-11: كان ١٠٥؛ شاشة `topicIndex` المكرّرة اتشالت من Screens.kt (بقى `topics` بس)،
         // فالعدد نزل واحد. الرقم ده لازم يطابق عدد الشاشات اليدوية في السجل، وإلا التست مش بيقيس حاجة.
         // 2026-12-14 (عائلة أ): كان `assertEquals(..., 104, mine.size)` — رقم مكتوب بالإيد جنب سجل بيتغيّر
-        // (104 ≠ 132 في الرن). العقد الحقيقي مش العدد، هو إن كل شاشة بتتقاس **مرة واحدة**: مفيش شاشة مكرّرة.
+        // (104 ≠ 132 في الرن). **مفيش عدّاد مولّد هنا، والسبب مسمّى:** العدد هو عدد الشاشات اليدوية في
+        // `Screens.kt` نفسه — مصدره الكود مش ملف مشحون — والعقد الحقيقي مش العدد، هو إن كل شاشة بتتقاس
+        // **مرة واحدة** بالظبط: مفيش شاشة مكرّرة ولا شاشة غايبة من العدّ.
         assertEquals("every hand-registered screen must be probed exactly once",
             mine.size, mine.map { it.screen }.toSet().size)
         assertTrue("no screen confirmed from the data at all: assets=" + assetRoot.path +
