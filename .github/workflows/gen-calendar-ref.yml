@@ -1,0 +1,53 @@
+# توليد مرجع التقويم مرة واحدة (G67). مفيش كوميت من جوه الرن: الملف بيطلع artifact،
+# واللي بيدفعه بيدفعه كوميت عادي بالـsha. (2026-12-14: Coptic.kt اتغيّر بعد آخر قياس.)
+name: Gen calendar reference
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gen:
+    name: tools/calendar_ref.json
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # نفس الوصفة المستخدمة في apk-only.yml:120 و deliver.yml — الـstdlib جوّه الـzip
+      # في /opt/kotlinc/lib، و calendar_ref.py:60 بيدوّر عليه جنب الـcompiler.
+      - name: kotlinc
+        run: |
+          set -euo pipefail
+          curl -sSL -o /tmp/kotlin.zip https://github.com/JetBrains/kotlin/releases/download/v2.0.21/kotlin-compiler-2.0.21.zip
+          unzip -q /tmp/kotlin.zip -d /opt
+          echo "/opt/kotlinc/bin" >> $GITHUB_PATH
+          test -x /opt/kotlinc/bin/kotlinc
+          test -f /opt/kotlinc/lib/kotlin-stdlib.jar
+          kotlinc -version
+
+      - name: توليد المرجع
+        env:
+          ZAD_KOTLINC: /opt/kotlinc/bin/kotlinc
+        run: |
+          set -euo pipefail
+          test -n "${JAVA_HOME:?setup-java لازم يضبطه}"
+          python3 tools/calendar_ref.py .
+          echo "=== الملف اتغيّر؟ ==="
+          git status --porcelain tools/calendar_ref.json
+          echo "=== أول مفاتيح الملف ==="
+          head -c 400 tools/calendar_ref.json
+          echo
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: calendar-ref
+          path: tools/calendar_ref.json
+          if-no-files-found: error
