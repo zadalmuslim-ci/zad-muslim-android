@@ -39,8 +39,12 @@ object DisplayText {
     private val VERS_BLOCK = Regex("\\d{0,2}#VERS#[A-Z]+#*:.*?(?=\\s\\d{2}#VERS#|\\n|$)")
     // ماركرات التحويل داخل المتن: `QUR@016` (آية) · `@HAD@` (حديث) · `FOOTNOTE`.
     private val INLINE_MARK = Regex("@?QUR@\\d*|@HAD@|FOOTNOTE")
-    private val MARKERS = listOf(META_BLOCK, MS, PAGE, BIO, BARE, OPENITI, ENDNOTES, NO_PAGE, EMPTY_TAG,
-        TITLE_MARK, TILDE, HTML_TAG, PIPE_MARK, PAGE_REF, VERS_BLOCK, INLINE_MARK, LINE_MARK)
+    // 2026-12-14 (F5b): `LINE_MARK` اتقدّم ليكون **بعد** META_BLOCK وقبل الباقي.
+    // السبب مقيس: `"| باب PageV09P999 كتاب"` كان الـ`|` بيتشال بـPIPE_MARK الأول، فالفراغ اللي بعده
+    // بيفضل في أول السطر ⇒ الناتج « باب  كتاب» بفراغ بادئ (والتست القائم بيتوقع «باب  كتاب»).
+    // علامة السطر بنية سطرية، فلازم تتشال هي وحشوتها قبل أي نمط جوه السطر.
+    private val MARKERS = listOf(META_BLOCK, OPENITI, BIO, BARE, ENDNOTES, NO_PAGE, LINE_MARK, MS, PAGE,
+        EMPTY_TAG, TITLE_MARK, TILDE, HTML_TAG, PIPE_MARK, PAGE_REF, VERS_BLOCK, INLINE_MARK)
 
     /**
      * محارف غير مرئية: رابط صفري (ZWJ) جوّه الكلمة زي «ضعيف‍الحديث» بيخلّي الكلمة تتقري غلط في بعض
@@ -48,6 +52,10 @@ object DisplayText {
      * النص المخزّن ما بيتغيّرش ولا بايت.
      */
     private val INVISIBLE = Regex("[\u200B-\u200F\u00AD\u2060-\u2064\u202A-\u202E\u2066-\u2069\uFEFF]")
+
+    /** 2026-12-14 (F5b): مسافات/تاب متتالية على نفس السطر. مش محتوى: بتضم لواحدة.
+     *  **على نفس السطر بس** — الأسطر الجديدة جزء من التنسيق وبتفضل زي ما هي. */
+    private val HORIZONTAL_RUNS = Regex("[ \t]{2,}")
 
     private fun hasInvisible(s: String): Boolean {
         for (c in s) {
@@ -63,16 +71,22 @@ object DisplayText {
     fun of(s: String): String {
         if ("ms" !in s && "PageV" !in s && '$' !in s && "OpenITI" !in s &&
             "ENDNOTES" !in s && "NO PAGE NO" !in s && '<' !in s && "{{" !in s &&
-            '#' !in s && '|' !in s && '@' !in s && !hasInvisible(s)) return s
+            '#' !in s && '|' !in s && '@' !in s && !hasInvisible(s) &&
+            // F5b: المسافات المتتالية لوحدها كانت بتعدّي من المسار السريع، فـ«أ    ب» كانت بترجع زي ما هي.
+            // الإصلاح الأول كان جوه المسار البطيء بس (اللي بيتفعّل بعلامة تانية في النص) — عيب مقيس.
+            !HORIZONTAL_RUNS.containsMatchIn(s)) return s
         var t = if (hasInvisible(s)) INVISIBLE.replace(s, "") else s
         for (rule in MARKERS) t = rule.replace(t) { m ->
             val before = t.getOrNull(m.range.first - 1)
             val after = t.getOrNull(m.range.last + 1)
             if (before?.isLetterOrDigit() == true && after?.isLetterOrDigit() == true) " " else ""
         }
+        // F5b: الضم لكل نص، مش للنص اللي فيه علامة. (SiraAnchorStripTest: «أ  ms07  ب» طلعت «أ    ب».)
+        t = HORIZONTAL_RUNS.replace(t, " ")
         // Unknown wiki tags keep their text; the caller may resolve known tags first.
         return BRACES.replace(t) { it.groupValues[1] }
     }
 
-    fun has(s: String): Boolean = hasInvisible(s) || MARKERS.any { it.containsMatchIn(s) } || BRACES.containsMatchIn(s)
+    fun has(s: String): Boolean = hasInvisible(s) || HORIZONTAL_RUNS.containsMatchIn(s) ||
+        MARKERS.any { it.containsMatchIn(s) } || BRACES.containsMatchIn(s)
 }

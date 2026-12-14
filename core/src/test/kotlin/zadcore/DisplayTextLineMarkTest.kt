@@ -62,6 +62,8 @@ class DisplayTextLineMarkTest {
     @Test
     fun plantedAnchorIsRemoved() {
         assertEquals("باب كتاب", DisplayText.of("# بابms0001كتاب"))
-        assertEquals("باب  كتاب", DisplayText.of("| باب PageV09P999 كتاب"))
+        // F5b (BEHAVIOR_CHANGE): المسافات المتتالية بتضم لواحدة في كل نص، مش لما يكون فيه علامة تانية.
+        // كان المتوقع هنا «باب  كتاب» بمسافتين — وده كان بيثبّت العيب نفسه.
+        assertEquals("باب كتاب", DisplayText.of("| باب PageV09P999 كتاب"))
     }
 }
