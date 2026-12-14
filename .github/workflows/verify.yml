@@ -451,7 +451,14 @@ jobs:
       - name: Run actual DisplayText marker tests
         if: ${{ !cancelled() && env.BUILD_OK == '1' }}
         timeout-minutes: 15
-        run: gradle :core:test --tests zadcore.DisplayTextMarkerTest --no-daemon
+        run: |
+          set -o pipefail
+          gradle :core:test --tests zadcore.DisplayTextMarkerTest --no-daemon 2>&1 | tee marker.log
+          rc=${PIPESTATUS[0]}
+          python3 tools/ci_summary.py core/build/test-results/test --compile ok \
+            --expected-from core/src/test --filter 'DisplayTextMarkerTest' \
+            || { echo '::error::عدّاد الماركر ما اتقاسش'; exit 1; }
+          exit $rc
 
       # 2026-12-13 (قرار main): بناء ciTest هو أقرب بديل مقيس لبناء الشحنة (isDebuggable=false)،
       # وبناء ship مش قابل للبناء في رانر لأن المفتاح الحقيقي مش بيدخل رانر. كل رقم M06 يتسمّى بالكوميت.
@@ -554,6 +561,11 @@ jobs:
           n=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
           echo "SHARD-1 gradle_rc=$rc xml_files=$n classes=${#classes[@]}"
           [ "$n" -gt 0 ] || { echo '::error::shard 1 produced no app XML'; exit 1; }
+          # 2026-12-14 (أمر main): العدّاد جوه الشِردة وبمقامها. كل شِردة بتمسح مجلد الـXML
+          # في أولها، فعدّاد واحد بعد الستة كان هيقيس الشِردة الأخيرة بس. المقام = أصناف الشِردة.
+          python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest \
+            --expected-from app/src/test --filter "$(IFS=,; echo "${classes[*]}")" --compile ok \
+            || { echo '::error::عدّاد الشِردة ما اتقاسش — الشِردة مش مقاسة'; exit 1; }
           exit $rc
 
       - name: Upload app XML shard 1 (always)
@@ -580,6 +592,11 @@ jobs:
           n=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
           echo "SHARD-2 gradle_rc=$rc xml_files=$n classes=${#classes[@]}"
           [ "$n" -gt 0 ] || { echo '::error::shard 2 produced no app XML'; exit 1; }
+          # 2026-12-14 (أمر main): العدّاد جوه الشِردة وبمقامها. كل شِردة بتمسح مجلد الـXML
+          # في أولها، فعدّاد واحد بعد الستة كان هيقيس الشِردة الأخيرة بس. المقام = أصناف الشِردة.
+          python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest \
+            --expected-from app/src/test --filter "$(IFS=,; echo "${classes[*]}")" --compile ok \
+            || { echo '::error::عدّاد الشِردة ما اتقاسش — الشِردة مش مقاسة'; exit 1; }
           exit $rc
 
       - name: Upload app XML shard 2 (always)
@@ -606,6 +623,11 @@ jobs:
           n=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
           echo "SHARD-3 gradle_rc=$rc xml_files=$n classes=${#classes[@]}"
           [ "$n" -gt 0 ] || { echo '::error::shard 3 produced no app XML'; exit 1; }
+          # 2026-12-14 (أمر main): العدّاد جوه الشِردة وبمقامها. كل شِردة بتمسح مجلد الـXML
+          # في أولها، فعدّاد واحد بعد الستة كان هيقيس الشِردة الأخيرة بس. المقام = أصناف الشِردة.
+          python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest \
+            --expected-from app/src/test --filter "$(IFS=,; echo "${classes[*]}")" --compile ok \
+            || { echo '::error::عدّاد الشِردة ما اتقاسش — الشِردة مش مقاسة'; exit 1; }
           exit $rc
 
       - name: Upload app XML shard 3 (always)
@@ -632,6 +654,11 @@ jobs:
           n=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
           echo "SHARD-4 gradle_rc=$rc xml_files=$n classes=${#classes[@]}"
           [ "$n" -gt 0 ] || { echo '::error::shard 4 produced no app XML'; exit 1; }
+          # 2026-12-14 (أمر main): العدّاد جوه الشِردة وبمقامها. كل شِردة بتمسح مجلد الـXML
+          # في أولها، فعدّاد واحد بعد الستة كان هيقيس الشِردة الأخيرة بس. المقام = أصناف الشِردة.
+          python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest \
+            --expected-from app/src/test --filter "$(IFS=,; echo "${classes[*]}")" --compile ok \
+            || { echo '::error::عدّاد الشِردة ما اتقاسش — الشِردة مش مقاسة'; exit 1; }
           exit $rc
 
       - name: Upload app XML shard 4 (always)
@@ -658,6 +685,11 @@ jobs:
           n=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
           echo "SHARD-5 gradle_rc=$rc xml_files=$n classes=${#classes[@]}"
           [ "$n" -gt 0 ] || { echo '::error::shard 5 produced no app XML'; exit 1; }
+          # 2026-12-14 (أمر main): العدّاد جوه الشِردة وبمقامها. كل شِردة بتمسح مجلد الـXML
+          # في أولها، فعدّاد واحد بعد الستة كان هيقيس الشِردة الأخيرة بس. المقام = أصناف الشِردة.
+          python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest \
+            --expected-from app/src/test --filter "$(IFS=,; echo "${classes[*]}")" --compile ok \
+            || { echo '::error::عدّاد الشِردة ما اتقاسش — الشِردة مش مقاسة'; exit 1; }
           exit $rc
 
       - name: Upload app XML shard 5 (always)
@@ -684,6 +716,11 @@ jobs:
           n=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
           echo "SHARD-6 gradle_rc=$rc xml_files=$n classes=${#classes[@]}"
           [ "$n" -gt 0 ] || { echo '::error::shard 6 produced no app XML'; exit 1; }
+          # 2026-12-14 (أمر main): العدّاد جوه الشِردة وبمقامها. كل شِردة بتمسح مجلد الـXML
+          # في أولها، فعدّاد واحد بعد الستة كان هيقيس الشِردة الأخيرة بس. المقام = أصناف الشِردة.
+          python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest \
+            --expected-from app/src/test --filter "$(IFS=,; echo "${classes[*]}")" --compile ok \
+            || { echo '::error::عدّاد الشِردة ما اتقاسش — الشِردة مش مقاسة'; exit 1; }
           exit $rc
 
       - name: Upload app XML shard 6 (always)
@@ -708,6 +745,9 @@ jobs:
           n=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
           echo "FUZZ gradle_rc=$rc xml_files=$n"
           [ "$n" -gt 0 ] || { echo '::error::FuzzTest produced no app XML'; exit 1; }
+          python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest \
+            --expected-from app/src/test --filter 'com.zadmuslim.app2.FuzzTest' --compile ok \
+            || { echo '::error::عدّاد FuzzTest ما اتقاسش'; exit 1; }
           exit $rc
 
       - name: Upload app XML FuzzTest (always)
