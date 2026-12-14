@@ -99,6 +99,18 @@ jobs:
           unzip -q /tmp/kotlin.zip -d /opt
           echo "/opt/kotlinc/bin" >> $GITHUB_PATH
 
+      # 2026-12-14 (مقاس · رن 49000672724 على 4f699de2): الخطوة اللي تحت بتقرا
+      # `app/src/main/assets/zsi_keys.tsv` وهو **مولّد ومش متتبَّع** في الشجرة دي، فالجوب كان بيموت
+      # بـ`FileNotFoundError` في `tools/search_index_build.py:246` قبل أي APK — يعني شجرة التسليم
+      # ما بتطلّعش ملف خالص. التوليد بقى خطوة صريحة **قبل** بناء الفهرس، وبعدها فحص وجوده.
+      - name: Generate zsi_keys.tsv (generated, not committed — the next step reads it)
+        run: |
+          set -euo pipefail
+          python3 tools/zsi_openable.py --tree . --out app/src/main/assets/zsi_keys.tsv
+          test -s app/src/main/assets/zsi_keys.tsv || {
+            echo "::error::zsi_keys.tsv اتولّد فاضي — الفهرس هيتبني على صفر كتب"; exit 1; }
+          wc -l app/src/main/assets/zsi_keys.tsv
+
       - name: Build the search index into assets (the verify build must carry it)
         run: |
           set -euo pipefail
