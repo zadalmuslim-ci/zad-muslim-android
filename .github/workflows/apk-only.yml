@@ -28,7 +28,23 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     - name: Gate tools referenced by the workflows exist
-      run: "set -euo pipefail\nmiss=0\nfor f in $(grep -hoE 'tools/[A-Za-z0-9_]+\\.py' .github/workflows/*.yml | sort -u); do\n  if [ ! -f \"$f\" ]; then echo \"::error::الـworkflow بيشاور على أداة مش موجودة\
+      run: |
+        set -euo pipefail
+        # 2026-12-14: نفس إصلاح verify.yml — التعليق مش نداء. النسخة القديمة كانت بتقرا
+        # `tools/x.py` و`tools/numbers.py` من جوّه تعليقات وتفشل قبل أي بناء.
+        python3 - <<PY
+        import glob, os, re
+        refs = set()
+        for f in glob.glob('.github/workflows/*.yml'):
+            for ln in open(f, encoding="utf-8"):
+                code = ln.split('#', 1)[0]
+                refs.update(re.findall(r'tools/[A-Za-z0-9_]+\.py', code))
+        missing = sorted(r for r in refs if not os.path.isfile(r))
+        print('TOOLS_REFERENCED=%d missing=%d' % (len(refs), len(missing)))
+        for m in missing:
+            print('::error::الـworkflow بيشاور على أداة مش موجودة في الشجرة: ' + m)
+        raise SystemExit(1 if missing else 0)
+        PY
         \ في الشجرة: $f\"; miss=1; fi\ndone\nif [ \"$miss\" != 0 ]; then\n  echo \"::error::أداة مذكورة في workflow ومش موجودة — الخطوة دي بتفشل قبل أي بناء، عشان ما حدش يقرا غياب القياس على إنه قياس.\"\
         \n  exit 1\nfi\necho \"كل أدوات البوابات المذكورة في الـworkflows موجودة ($(grep -hoE 'tools/[A-Za-z0-9_]+\\.py' .github/workflows/*.yml | sort -u | wc -l) أداة)\"\n"
     - uses: actions/setup-java@v4
