@@ -28,7 +28,9 @@ class Themes22CircleGateTest {
 
     @Test fun thereIsExactlyOneCentralElementInsideTheCircle() {
         assertEquals("عنصر مركزي واحد لكل صف", 1, Regex("_circle_center_").findAll(src).count())
-        assertEquals("دايرة واحدة لكل صف", 1, Regex("_circle_\\$\\{i\\}").findAll(src).count())
+        // 2026-12-14: الوسم في المصدر `${tag}_circle_$i` (بلا أقواس حوالين `i`)، والنمط القديم
+        // كان بيدوّر على `_circle_${i}` فبقى صفر على كود سليم. النمط بقى على النص اللي بيتكتب فعلًا.
+        assertEquals("دايرة واحدة لكل صف", 1, src.split("_circle_\$i").size - 1)
         // العنصر المركزي لازم يكون جوه حاوية الدايرة (contentAlignment = Center مرتين: الحاوية والدايرة).
         assertTrue("الدايرة بتوسّط اللي جواها", Regex("contentAlignment = Alignment\\.Center").findAll(src).count() >= 2)
     }
@@ -40,8 +42,13 @@ class Themes22CircleGateTest {
     }
 
     @Test fun theSwatchPreviewIsNoLongerTheOnlyShape() {
-        // الشكل القديم كان بيستخدم radiusDp في مستطيل؛ لو رجع للمعاينة يبقى المواصفة اتكسرت تاني.
-        assertFalse("مفيش مستطيل بزوايا مدوّرة في المعاينة",
-            src.contains("RoundedCornerShape(dpx(sh.radiusDp.toFloat()))"))
+        // 2026-12-14: الحظر على **الملف كله** بقى يحمرّ على استخدام سليم — حدود الصف وبلاطات اللون
+        // (`Box(primary, shape, …)`) لسه بتستعمل `RoundedCornerShape(radiusDp)` عن قصد.
+        // المقيس هنا هو المعاينة وحدها: البلوك اللي بيبدأ من `val band = dpx(` لحد سطر `t.layout`.
+        val from = src.indexOf("val band = dpx(")
+        assertTrue("بلوك المعاينة مش موجود — راجع البوابة قبل ما تعدّي", from >= 0)
+        val block = src.substring(from).substringBefore("Text(t.layout")
+        assertFalse("المعاينة رجعت مستطيل بزوايا مدوّرة", block.contains("RoundedCornerShape"))
+        assertTrue("المعاينة مش دايرة", block.contains(".clip(CircleShape)"))
     }
 }
