@@ -91,15 +91,24 @@ object DailyHadith {
 
     fun load(ctx: android.content.Context): List<DailyHadithEntry> {
         if (loaded) return list
+        val text = try {
+            ctx.applicationContext.assets.open(FILE).use { String(readCapped(it, MAX_BYTES), Charsets.UTF_8) }
+        } catch (e: Exception) {
+            lastError = "assets: " + e.javaClass.simpleName
+            loaded = true
+            return list
+        }
+        return loadText(text)
+    }
+
+    /**
+     * 2026-12-14: نفس مسار [load] من غير `Context` — بياخد نص الأصل اللي معاه. الاتنين بينادوا الدالة دي،
+     * فالشاشة والبروب (والتست على JVM) بيمشوا على نفس الكود بالحرف بدل ما كل واحد يبني قايمة لوحده.
+     */
+    fun loadText(text: String): List<DailyHadithEntry> {
+        if (loaded) return list
         synchronized(this) {
             if (loaded) return list
-            val text = try {
-                ctx.applicationContext.assets.open(FILE).use { String(readCapped(it, MAX_BYTES), Charsets.UTF_8) }
-            } catch (e: Exception) {
-                lastError = "assets: " + e.javaClass.simpleName
-                loaded = true
-                return list
-            }
             adopt(parse(text))
             return list
         }

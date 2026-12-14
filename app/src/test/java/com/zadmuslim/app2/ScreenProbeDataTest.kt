@@ -53,6 +53,9 @@ class ScreenProbeDataTest {
         val content = LinkedHashMap<String, Any?>()
         for (n in listOf("content1.js", "content2.js", "content3.js")) take(n)?.let { zadcore.DataAll.parse(it, content) }
         @Suppress("UNCHECKED_CAST") (content["content"] as? Map<*, *>)?.let { Data.content = it }
+        // `loadAll` بينشر الخريطة كلها (مش `content` بس): `guides` و`recoveryFull` جذور في content3.js،
+        // وشاشة «الأدلة خطوة بخطوة» بتقراها من هنا بدل قراءة الملف تاني.
+        Data.contentRoots = content
         take("cities.js")?.let { Data.cities = zadcore.DataAll.parse(it)["cities"] as List<*> }
         take("riyad.js")?.let { Data.riyad = zadcore.DataAll.parse(it)["riyad"] as Map<*, *> }
         take("pages.js")?.let { val pj = zadcore.DataAll.parse(it); Data.pages = zadcore.QTools.table(pj["pages"]); Data.juz = zadcore.QTools.table(pj["juz"]) }
@@ -73,6 +76,17 @@ class ScreenProbeDataTest {
         Assets.guide = take("guide.js") ?: ""
         Assets.holidays = take("holidays_declared.js") ?: ""
         Assets.events = take("events.js") ?: ""
+        // 2026-12-14 (عائلة أ): الست شاشات اللي كانت بترجع NO_DATA وهي مش في القايمة كانت بتقرا محتواها من
+        // مسار محتاج `Context` (`DataStore.txtG` — مفيش DataStore على JVM) أو من حقل أصل الإقلاع بيملاه
+        // (`Assets.*`) والهارنس ده ما كانش بيعمّره. السطور دي بتعمّر نفس الحقول اللي `loadAll` بيعمّرها،
+        // من نفس الملفات المشحونة، وبعدها البروب بيمشي على نفس دالة الشاشة.
+        take("feelings_states.js")?.let { Assets.feelings = it }
+        take("world_z0_3.js")?.let { Assets.worldZ03 = it }
+        take("emergency_v3.json")?.let { Assets.emergencyV3 = it }
+        take("daily_hadith.json")?.let { com.zadmuslim.app2.dailyhadith.DailyHadith.loadText(it) }
+        // الكاشات اللي بتتحسب من الأصل لازم تتفضّى بعد حقن النص، وإلا البروب بيقرا نتيجة تشغيل سابق.
+        FeelingStates.resetForTest()
+        ZWorld.reset()
         return raw.toString()
     }
 
@@ -127,6 +141,12 @@ class ScreenProbeDataTest {
         "wiki118" to "wikipedia rows are not in the shipped small files",
         "wikt120" to "wiktionary rows are not in the shipped small files",
         "emergencyCorner" to "reads EmergencyCorner.load(ctx): needs a Context",
+        // 2026-12-14 (عائلة أ): المصدر موجود ومشحون (`surah_maps/surah_map_001.json` · ١١٤ ملف)، والبروب
+        // بيمشي على نفس دالة الشاشة (`SurahMap.load(Nav.arg)`)، بس `load` بيقرا من `DataStore.txtG` والـDataStore
+        // محتاج `Context` — فبيرجع null على JVM. ده نفس عطل القراءة اللي بيمنع القارئ من إرجاع أي محتوى على JVM،
+        // وإصلاحه في مسار القارئ نفسه (مش هنا) — ما بنكررش الإصلاح ولا بنلتف عليه. لما يتحل، الشاشة تطلع من
+        // القايمة دي لوحدها (الخروج منها مسموح).
+        "surahmap" to "SurahMap.load reads DataStore.txtG: Context-bound reader, fixed in the reader path (not here)",
     )
 
     /** Non-empty probe text that is not found verbatim in the files: either computed or from data not shipped yet. */
@@ -139,6 +159,10 @@ class ScreenProbeDataTest {
         "tafsirMuyassar", "tafsirSadi", "tasbih", "textStats", "themes22", "wisdom",
         // بروبات محسوبة من الدالة نفسها (مش نصًا في الأصول): الغريب · فهرس موضوعي · خزانة الأرقام
         "gharib", "numbersVault",
+        // 2026-12-14 (عائلة أ): البيانات بقت موجودة (الأصل مشحون ومقروء)، والبروب بيرجّع عدّادًا مركّبًا
+        // («دليل ١٠ · <عنوان>» · «طبقة z0-3: ١٦٧ دولة») — النص المركّب مش موجود حرفيًا في أي ملف، فالتصنيف
+        // الصح UNVERIFIED مش CONFIRMED. تحويله لـCONFIRMED يحتاج نصًا ترسمه الشاشة حرفيًا (قرار شاشات، مش هنا).
+        "guides", "worldmap",
     )
 
     /**

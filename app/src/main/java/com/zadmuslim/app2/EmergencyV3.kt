@@ -68,3 +68,16 @@ object EmergencyV3 {
 
     fun emails(json: String): Int = JSONObject(json).optJSONArray("emails")?.length() ?: 0
 }
+
+/**
+ * نص `emergency_v3.json` المشحون — **تحميل عند أول احتياج** (نفس نمط `Assets.worldZ03` في ZadWorldMap.kt):
+ * صفر قراءة في الإقلاع، وقراءة واحدة بدل قراءة+بارس في كل استدعاء، ومخرج واحد للاختبار يقدر يحقن النص
+ * من غير `Context` (وهو اللي كان بيخلي شاشة «الطوارئ» ترجع فاضية على JVM).
+ */
+private object EmergencyText { @Volatile var t: String? = null }
+
+var Assets.emergencyV3: String
+    get() = EmergencyText.t ?: synchronized(EmergencyText) {
+        EmergencyText.t ?: (DataStore.txtG("emergency_v3.json") ?: "").also { EmergencyText.t = it }
+    }
+    set(v) { EmergencyText.t = v }
