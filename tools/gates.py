@@ -11681,6 +11681,24 @@ CANARY["G708"] = ("__files__", [
 
 
 
+# ================= G709: بصمات Integrity.kt تطابق البايتات والحجم =================
+# 2026-12-14 (أمر main): بوابة مستقلة. المولَّد في البناء (oi_search.idx.gz) بيتسجّل UNMEASURED
+# بالاسم في نفس السطر — مش بيتخطّى. بوابة بتعدّي على UNMEASURED بلا أثر = PASS بعدّاد مش صفر.
+def _g709(root):
+    import importlib.util as _iu
+    _p = _gate_mod_path(root, "gate_pins_integrity.py")
+    _spec = _iu.spec_from_file_location("gate_pins_integrity", _p)
+    _m = _iu.module_from_spec(_spec)
+    _spec.loader.exec_module(_m)
+    return _m.check(root)
+
+
+GATES.append(("G709", "بصمات Integrity.kt تطابق البايتات والحجم · المولَّد UNMEASURED بالاسم · SCANNED", _g709))
+# كاناري G709: بايت زايد في ملف مثبَّت ⇒ لازم FAIL باسمه. لو عدّى، البوابة مش موجودة.
+CANARY["G709"] = ("__append__", ("app/src/main/assets/oi_search.stamp", "x"))
+
+
+
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):
