@@ -130,6 +130,11 @@ class UiTest {
     private fun openHome(id: String) { rule.scrollToAndAssert(hasTestTag("home_$id"), scrollCapFor(Registry.all().size)); rule.onNodeWithTag("home_$id").performClick() }
 
     @Test fun surahBehaviour() {
+        try { surahBehaviourBody() } catch (e: Throwable) { diagOnFamilyB(e); throw e }
+    }
+
+    /** 2026-12-14: عائلة ب — الجسم الأصلي زي ما هو بالحرف، والتشخيص حواليه بس. */
+    private fun surahBehaviourBody() {
         Store.resume.clear(); Store.bookmarks.clear()
         openHome("surah")
         sc("sname"); rule.onNodeWithTag("sname").assertTextEquals("﴿ سورة ${Data.quran[0].name} ﴾")
@@ -149,6 +154,22 @@ class UiTest {
         // ayah menu saves resume
         sc("ay_2"); rule.onNodeWithTag("ay_2").performClick(); rule.onNodeWithTag("save_resume").performClick()
         assertEquals(2, Store.resume[2]); assertEquals(2, Store.lastRead)
+    }
+
+    /**
+     * 2026-12-14 (عائلة ب): بيطبع الشجرة والحالة عند الفشل، وبس — مفيش أي تغيير في السلوك.
+     * السؤال الوحيد اللي بيجاوبه: الرئيسية هي الشاشة المركّبة، ولا شاشة تانية (استيراد/تحميل)؟
+     */
+    private fun diagOnFamilyB(e: Throwable) {
+        val tags = try {
+            Regex("TestTag\\s*=\\s*'([^']+)'").findAll(rule.onRoot().printToString(maxDepth = 14))
+                .map { it.groupValues[1] }.toList()
+        } catch (t: Throwable) { listOf("TREE_UNPRINTABLE:" + t.javaClass.simpleName) }
+        val scrollables = try { rule.onAllNodes(hasScrollAction()).fetchSemanticsNodes().size } catch (t: Throwable) { -1 }
+        println("DIAG_B test=surahBehaviour fail=" + e.javaClass.simpleName + " msg=" + (e.message ?: "").take(180))
+        println("DIAG_B needed=" + CorpusImport.needed + " skipped=" + CorpusImport.skipped +
+            " dataReady=" + Data.ready.value + " loadFailed=" + Data.loadFailed.value + " scrollables=" + scrollables)
+        println("DIAG_B tags(" + tags.size + ")=" + tags)
     }
 
     @Test fun surah9HasNoBasmalaAndLimit() {
