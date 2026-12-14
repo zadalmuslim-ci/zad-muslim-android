@@ -181,3 +181,4 @@ G617	agent-01M9Q4W6GGC4X1MF85XFKDSB7G	end_in_appendix ⇒ order_differs	2026-12-
 G618	agent-01M9Q4W6GGC4X1MF85XFKDSB7G	كمال الطابور + محاسبة التحميل	2026-12-13
 G619	agent-01M9Q4W6GGC4X1MF85XFKDSB7G	كاتب واحد على الملف (قفل)	2026-12-13
 G670	agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F	كل workflow فيه Gradle بيحدّد GRADLE_OPTS + أرضية 4g في gradle.properties (OOM في zipflinger قتل ٤ جوبات في يوم)	2026-12-14
+G671	agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F	صفر علامة ميتاداتا/ناشر في أي متن مشحون (#VERS# · ISSUES### · .completed · masaha.org · URI#)	2026-12-14

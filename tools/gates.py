@@ -9453,6 +9453,14 @@ GATES.append(("G191", _g191.NAME, _g191.gate))
 # الأرضية في `gradle.properties`، والبوابة دي بتمنع أي workflow جديد يتنسى.
 import gate_gradle_heap as _g670
 GATES.append(("G670", _g670.NAME, _g670.gate))
+# ================= G671: صفر علامة ميتاداتا/ناشر في أي متن مشحون =================
+# 2026-12-14 (مقاس على main @ 4f699de2): ١٥ من ٥٨٧ ملف مشحون فيهم #VERS# / ISSUES### / .completed /
+# masaha.org / URI# جوّه المتن — منهم صحيح البخاري وصحيح مسلم. المستخدم بيفتح الكتاب فيلاقي نص خام.
+import gate_text_markers as _g671
+GATES.append(("G671", _g671.NAME, _g671.gate))
+CANARY["G671"] = ("__files__", [
+    ("app/src/main/assets/vol/data/oi_lz/clean01.lzma", "x"),
+])
 CANARY["G670"] = ("__files__", [
     ("gradle.properties", "org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g\n"),
     (".github/workflows/ci.yml", 'env:\n  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g"\nsteps:\n  - run: gradle :app:assembleCiTest\n'),
