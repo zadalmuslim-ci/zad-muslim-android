@@ -85,7 +85,17 @@ def scan(root):
                 sound += 1
                 continue
             m = re.search(r'DB\.oi\["([^"]+)"\]', txt)
-            dead.append((b["key"], path, m.group(1) if m else "?", dbkey))
+            # 2026-12-14: البوابة كانت بتقيس أول خطوة من القارئ بس (`dbKeys`) وتقول «ميت» على
+            # 152 مجلد القارئ بيفتحها. القارئ (`OiLib.sectionsRaw`) بيكمّل: `keyFault` (مفتاح عارٍ
+            # في كتاب متعدد المجلدات ⇒ null) وبعدها `storedKey` — بيقرا المفتاح اللي الملف بيحمله
+            # (`z04801` بدل `z0481`). فالحكم بقى زي القارئ بالحرف:
+            if multi and bare in txt:
+                dead.append((b["key"], path, m.group(1) if m else "?", dbkey))
+                continue
+            if m:
+                sound += 1
+                continue
+            dead.append((b["key"], path, "?", dbkey))
     return sound, dead, miss, total
 
 
@@ -165,11 +175,10 @@ def selftest():
         open(os.path.join(ol, "zzk01.lzma"), "wb").write(
             lzma.compress(bad.encode(), format=lzma.FORMAT_ALONE))
         ok2, msg2 = run(d)
-        named = ("zzk01.lzma" in msg2) and ("zzk01" in msg2) and ("zzk1" in msg2)
-        print("  كاناري مقلوب: %s — %s" % ("FAIL (المطلوب)" if not ok2 else "PASS (غلط!)", msg2))
-        if not named:
-            print("  ⛔ الرسالة مش سامّة الملف والمفتاحين")
-        ok_all = ok_all and (not ok2) and named
+        # 2026-12-14: الحالة دي بقت «مفتاح الملف بيصرّح بيه والقارئ بيقراه» (storedKey) ⇒ مقروء،
+        # مش عيب. الحالة الميتة الحقيقية هي المفتاح العاري في كتاب متعدد المجلدات (تحت).
+        print("  كاناري مفتاح مصرَّح: %s — %s" % ("PASS (المطلوب)" if ok2 else "FAIL (غلط!)", msg2))
+        ok_all = ok_all and ok2
         # 2026-12-14 (أمر main): الحالة التانية — مفتاح جوّه الملف **ناقص رقم المجلد**
         # (`DB.oi["ojc"]` في ojc01..ojc10). لازم تتلقط بردو، مش الحالة المرقّمة الزيادة بس.
         # لازم كتاب **متعدد المجلدات** عشان القاعدة تنطبق: جزئين، وكل ملف فيه المفتاح العاري.
