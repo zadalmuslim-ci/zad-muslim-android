@@ -166,11 +166,11 @@ class MushafPackStateTest {
         File(dir, MushafPack.FILE_NAME).writeBytes(ByteArray(16))
         File(dir, MushafPack.FILE_NAME + ".prev").writeBytes(ByteArray(16))
         File(dir, MushafPack.FILE_NAME + ".incoming").writeBytes(ByteArray(16))
-        assertTrue("remove() لازم تقول إن الجهاز نضيف", MushafPack.remove(ctx))
+        assertNull("remove() لازم ترجّع null لما الجهاز نضيف", MushafPack.remove(ctx))
         for (n in listOf(MushafPack.FILE_NAME, MushafPack.FILE_NAME + ".prev", MushafPack.FILE_NAME + ".incoming")) {
             assertFalse("$n لسه موجود بعد المسح", File(dir, n).exists())
         }
-        assertTrue("مسح تاني وهو نضيف لازم يفضل true", MushafPack.remove(ctx))
+        assertNull("مسح تاني وهو نضيف لازم يفضل null", MushafPack.remove(ctx))
     }
 
     /** العيب #١-أ: الصفحة اللي مش بتتفتح لازم تقول كده — قبل كده كانت مستطيل فاضي بلا نص وبلا وصف. */

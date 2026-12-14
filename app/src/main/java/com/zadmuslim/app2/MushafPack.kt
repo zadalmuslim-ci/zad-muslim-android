@@ -415,8 +415,12 @@ object MushafPack {
     }
 
     /** سطر واحد في السجل: في الذاكرة للشاشة، وعلى القرص للإثبات. */
-    private fun note(ctx: Context, bad: MushafScan.Bad, action: String, result: String) {
-        val line = RepairLine(bad.path, MushafScan.faultName(bad.fault) + " (" + bad.detail + ")", action, result)
+    private fun note(ctx: Context, bad: MushafScan.Bad, action: String, result: String) =
+        note(ctx, bad.path, MushafScan.faultName(bad.fault) + " (" + bad.detail + ")", action, result)
+
+    /** سطر في السجل لعملية مستخدم بلا مدخل محدد (استيراد · مسح). 2026-12-14. */
+    private fun note(ctx: Context, entry: String, fault: String, action: String, result: String) {
+        val line = RepairLine(entry, fault, action, result)
         synchronized(this) { lastRepair = lastRepair + line }
         runCatching {
             val log = File(ctx.filesDir, REPAIR_LOG)
@@ -511,6 +515,11 @@ object MushafPack {
             if (!installFile(tmp, dest)) error("مش قادر أثبّت الملف في مجلد التطبيق")
             seedClean(dest)
             dest
+        }.onFailure { e ->
+            // 2026-12-14: فشل الاستيراد كان بيتعرض على الشاشة بس، وسجل الإصلاح مايعرفش عنه حاجة.
+            // دلوقتي السبب بيتكتب في RepairLine (اللي الشاشة بتعرضه) وفي السجل على القرص.
+            note(ctx, "الحزمة المستوردة", "استيراد", "استيراد ملف المستخدم",
+                "مرفوض: " + (e.message ?: e.javaClass.simpleName))
         }
     }
 
@@ -582,17 +591,19 @@ object MushafPack {
      * إعادة الاستخراج بتكتب `FILE_NAME + ".incoming"` (٤٤٬٤٩٥٬٩٦٣ بايت)، وقبل كده `remove()` كانت بتسيبه
      * يتيم على القرص بعد «امسح الحزمة». النتيجة `true` = مفيش حاجة فضلت، والواجهة بتعرضها للمستخدم.
      */
-    fun remove(ctx: Context): Boolean {
+    fun remove(ctx: Context): String? {
         val dir = ctx.filesDir
-        var clean = true
-        for (n in listOf(FILE_NAME + ".prev", FILE_NAME + ".incoming")) {
+        // 2026-12-14: `Boolean` كان بيقول «المسح ما نجحش» بلا اسم الملف اللي فضل، والمستخدم مايعرفش
+        // يعمل إيه. دلوقتي بترجّع أسماء اللي فضل: null = نضيف، غير كده الاسم بالنص.
+        val stuck = ArrayList<String>()
+        for (n in listOf(FILE_NAME + ".prev", FILE_NAME + ".incoming", FILE_NAME)) {
             val f = File(dir, n)
-            if (f.exists() && !f.delete()) clean = false
+            if (f.exists() && !f.delete()) stuck.add(n)
         }
-        val dest = File(dir, FILE_NAME)
-        if (dest.exists() && !dest.delete()) clean = false
         synchronized(this) { scanDone = false; scanStamp = null; scanBad = null }
-        return clean
+        if (stuck.isEmpty()) return null
+        note(ctx, "الحزمة", "مسح", "مسح الحزمة من الجهاز", "فشل: فضل " + stuck.joinToString(" · "))
+        return "ملفات فضلت على الجهاز: " + stuck.joinToString(" · ")
     }
 }
 
