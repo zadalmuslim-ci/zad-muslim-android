@@ -228,3 +228,6 @@ followed by another statement inside a branch **red** (`statement-then-more`), a
 - **`assertExists` و`assertDoesNotExist` دوال عضوية في `SemanticsNodeInteraction`، مش imports.**
   الـimport بيتحوّل لـ«unresolved reference» في الكومبايل، فأي `import androidx.compose.ui.test.assertExists` = خطأ بناء.
   المقياس: تلات تستات حمرا في رن واحد بنفس السبب.
+- **clone ضحل بينسب الملف لكوميت على حدّ النافذة.**
+  أي حكم على تاريخ ملف لازم `git fetch --unshallow` (أو `--deepen`) الأول.
+  المقياس: `git log -- quran.js` على depth=50 نسب الملف لكوميت أدوات مالوش علاقة؛ بعد التعميق طلع كوميت استيراد واحد بس، والاتهام كان غلط.
