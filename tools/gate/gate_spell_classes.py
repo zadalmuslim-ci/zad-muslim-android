@@ -53,6 +53,7 @@ def run(root):
     cats = _cats(root)
     bad = []
     scanned = 0
+    seen = set()
     for p in files:
         name = os.path.basename(p)[:-5]
         if _cat_of(name, cats) == "sunna":
@@ -63,6 +64,7 @@ def run(root):
             bad.append("%s غير مقروء: %s" % (name, e))
             continue
         scanned += 1
+        seen.update(re.findall(r"[\u0621-\u064a]+", text))
         for w, r in RULES:
             pat = re.compile(r"(?<![\u0621-\u064a])%s(?![\u0621-\u064a])" % re.escape(w))
             hits = 0
@@ -75,8 +77,9 @@ def run(root):
                 hits += 1
             if hits:
                 bad.append("%s: «%s» ×%d" % (name, w, hits))
-            if r not in text:
-                bad.append("%s: الصيغة الصحيحة «%s» مش موجودة" % (name, r))
+    missing = [r for w, r in RULES if r not in seen]
+    if missing:
+        bad.append("الصيغ الصحيحة دي مش موجودة في الشجرة خالص: %s" % "، ".join(missing))
     if bad:
         return False, "صيغ رجعت/ناقصة = %d — %s" % (len(bad), " · ".join(bad[:6]))
     return True, "ملفات مقروءة=%d · الصيغ الـ١١ صفر خارج الاقتباس · كتب الحديث مستثناة" % scanned
