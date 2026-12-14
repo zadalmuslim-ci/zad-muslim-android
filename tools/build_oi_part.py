@@ -5,7 +5,7 @@
 صفر سطر يتحوّل قسمًا من غير `###`.
   python3 build_oi_part.py --source X.mARkdown --key olr --out /tmp/olr01.lzma
 """
-import argparse, hashlib, json, lzma, re, sys
+import argparse, hashlib, json, lzma, os, re, sys
 
 META_END = '#META#Header#End#'
 # ضغط حتمي: كل المعاملات مكتوبة — صفر اعتماد على الافتراضي (2026-12-13)
@@ -23,7 +23,10 @@ ENTRY_TITLE_MAX = 120   # مدخل قصير ⇒ عنوان قسم؛ أطول ⇒
 
 def strip_markup(s):
     s = re.sub(r'\s?PageV\d+P\d+', '', s)
-    s = re.sub(r'\s?ms\d+', '', s)
+    # 2026-12-14 (قرار main): `ms###` **ما يتشالش**. أمر محمد ١٢ ديسمبر «اوعى تحذف حاجة من المحتوى
+    # نهائيا صلح اه اما يحذف لا»، وقاعدة التنقية: المادة الدخيلة تتخطاها طبقة العرض ومتشالش من المشحون.
+    # المشحون الحالي فيه العلامات، والباني كان بيشيلها ⇒ إعادة بناء كانت هتحذفها من ١٠٢ كتاب.
+    # الفلتر في العرض (G140 · G227) هو اللي بيخفيها عن المستخدم، مش الباني.
     # 2026-12-13 (main): تفريغات ويكي مصدر بتسيب وسوم HTML وأقواس قوالب جوّه المتن.
     # مقيس في `x033` (النكت والعيون للماوردي): ٤٬٤٣٩ سطر فيه <div dir="rtl" id="book-container">
     # و`{{` حوالين آية. الوسم والقوس مش نص كتاب، والنص اللي بينهم بيفضل زي ما هو.
@@ -180,12 +183,39 @@ def strip_bib_header(secs):
     return [tuple(x) for x in out], removed
 
 
-def main():
+def selftest():
+    """كاناري: مصدر فيه علامة صفحة ⇒ العلامة لازم تفضل في الناتج.
+
+    قرار 2026-12-14: `ms###` ما يتشالش من المحتوى (أمر المالك «اوعى تحذف حاجة من المحتوى»).
+    كاناري بيفشل لو رجع حد يشيلها تاني.
+    """
+    import tempfile
+    d = tempfile.mkdtemp()
+    src = os.path.join(d, "src.txt")
+    open(src, "w", encoding="utf-8").write(
+        "### باب الطهارة\n# قال النبي ms001 إنما الأعمال بالنيات ms002 وقال\n"
+        "### باب الصلاة\n# الصلاة عماد الدين ms003\n")
+    out = os.path.join(d, "out.lzma")
+    main(["--source", src, "--key", "canary", "--out", out])
+    raw = lzma.decompress(open(out, "rb").read()).decode("utf-8")
+    n = len(re.findall(r"ms\d+", raw))
+    ok = n == 3 and "ms001" in raw
+    print("CANARY %s — علامات في الناتج=%d (المطلوب ٣) · ms001=%s"
+          % ("PASS" if ok else "FAIL", n, "ms001" in raw))
+    return 0 if ok else 1
+
+
+def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument('--source', required=True)
-    ap.add_argument('--key', required=True)
-    ap.add_argument('--out', required=True)
-    a = ap.parse_args()
+    ap.add_argument("--selftest", action="store_true")
+    ap.add_argument('--source')
+    ap.add_argument('--key')
+    ap.add_argument('--out')
+    a = ap.parse_args(argv)
+    if a.selftest:
+        return selftest()
+    if not (a.source and a.key and a.out):
+        ap.error('--source --key --out required (أو --selftest)')
     text = open(a.source, encoding='utf-8', errors='replace').read()
     # fail-closed: مصدر بلا ### مالوش قاعدة معروفة — القاعدة الحالية بتحوّله قسم واحد،
     # وده يمسح الكتاب. فبنرفض البناء بدل ما نطلّع ناتج غلط (2026-12-13، عيّنة ٣ من ٦).
