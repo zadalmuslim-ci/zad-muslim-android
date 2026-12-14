@@ -551,7 +551,10 @@ android {
         } } }
   // 2026-12-12: ملفات التكافؤ بيانات عشوائية — الضغط بيضيّع وقت بناء مقابل صفر.
   androidResources {
-    noCompress += listOf("pack", "manifest", "p8", "xz")
+    // 2026-12-14 (مقاس على zad-ship.apk 252,314,673): ملفات `.lzma` (644) AGP بيحاول يضغطها
+    // فتكبر +38,836 بايت. تخزينها كما هي بيوفّر الرقم ده بالحرف — والبايتات نفسها مش بتتغير،
+    // فالبصمات في Integrity.kt ما بتتحركش.
+    noCompress += listOf("pack", "manifest", "p8", "xz", "lzma")
     // 2026-12-13: النصوص بتتشحن .xz — الأصل بيفضل في الشجرة للاختبارات، الـAPK بياخد المضغوط بس.
     ignoreAssetsPattern = "*.js:*.json:*.txt:*.tsv:oi_search.idx.gz"
   }
@@ -824,6 +827,15 @@ val oiIndexBuild = tasks.register<Exec>("oiIndexBuild") {
               "--out", "app/src/main/assets/oi_index.js")
 }
 tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }.configureEach { dependsOn(oiIndexBuild) }
+
+// 2026-12-14 (مقاس): res/**/*.png → WebP lossless، 221 صورة، 1,529,760 → 947,026 = −582,734 بايت.
+// الأداة بتقارن البكسل بكسل قبل ما تحذف الـPNG (221/221 مطابقة)، وبتسيب أي صورة مش مطابقة أو مش
+// كسبانة. المورد بيتنادى بالـID المترجم، فتغيير الامتداد مش بيكسر كود.
+val pngToWebp = tasks.register<Exec>("pngToWebp") {
+  workingDir = rootProject.projectDir
+  commandLine("python3", "tools/png_to_webp.py", "--root", "app/src/main/res")
+}
+tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Res") }.configureEach { dependsOn(pngToWebp) }
 
 // الرخص والنسبة (AboutLibraries 11.6.3): بلوك منفصل عن بلوك الاعتماديات الأساسي عشان الپاتش
 // يتطبق لوحده. 12.2.4 بتطلب androidx.core 1.16.0 اللي عايز AGP 8.6+.
