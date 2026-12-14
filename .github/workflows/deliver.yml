@@ -180,6 +180,23 @@ jobs:
       - name: Claims register — strict (صفر orphan على شجرة الشيب)
         run: python3 tools/gate/gate_id_claims.py --tree . --strict-claims
 
+      # 2026-12-14 (G67 بلوكر تسليم): `calendar_ref.py` بيترجم كوتلن فعلًا (سطر ٥٥) وبيدوّر على
+      # kotlin-stdlib.jar جنب الـcompiler (سطر ٦٠). setup-java بيدي JAVA_HOME بس مش kotlinc،
+      # فـG67 كان بيرجع «غير مقيس» ⇒ أحمر ⇒ «Gates must be green» بيفشل ⇒ مفيش APK.
+      # نفس الوصفة المستخدمة في apk-only.yml:120.
+      - name: kotlinc (G67 بيحتاجه — من غيره البوابة «غير مقيس» وبتقفل الشيب)
+        run: |
+          set -euo pipefail
+          curl -sSL -o /tmp/kotlin.zip https://github.com/JetBrains/kotlin/releases/download/v2.0.21/kotlin-compiler-2.0.21.zip
+          unzip -q /tmp/kotlin.zip -d /opt
+          echo "/opt/kotlinc/bin" >> $GITHUB_PATH
+          export PATH="/opt/kotlinc/bin:$PATH"
+          test -x /opt/kotlinc/bin/kotlinc
+          test -f /opt/kotlinc/lib/kotlin-stdlib.jar
+          kotlinc -version
+          echo "ZAD_KOTLINC=/opt/kotlinc/bin/kotlinc" >> $GITHUB_ENV
+          echo "JAVA_HOME=${JAVA_HOME:?setup-java لازم يضبطه}"
+
       - name: Gates must be green before anything is built or published
         run: |
           set -o pipefail
