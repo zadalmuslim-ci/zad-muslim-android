@@ -98,7 +98,13 @@ object DisplayText {
         // F5b: الضم لكل نص، مش للنص اللي فيه علامة. (SiraAnchorStripTest: «أ  ms07  ب» طلعت «أ    ب».)
         t = HORIZONTAL_RUNS.replace(t, " ")
         // Unknown wiki tags keep their text; the caller may resolve known tags first.
-        return BRACES.replace(t) { it.groupValues[1] }
+        // 2026-12-14 (قرار main): trim() **اخر خطوة** بعد كل القواعد.
+        // مقيس: "### $ طلحة بن مصرف" ⇒ LINE_MARK بيشيل "### " ثم BARE_DOLLAR بيشيل "$"
+        // فيفضل " طلحة…" بمسافة بادئة، وHORIZONTAL_RUNS بيضم **مسافتين متتاليتين** مش واحدة.
+        // مسافة بادئة في اول العنوان مش محتوى (والبوابة بتحرس المسافات المتتالية اصلا).
+        // اخر خطوة مقصود: قبلها HORIZONTAL_RUNS كانت هتلاقي مسافات اقل فتتغير نتايج قواعد تانية.
+        // مسافات/تاب بس — **مش أسطر جديدة**: الحالة "\uFEFF######OpenITI#\nباب" بتتوقع "\nباب".
+        return BRACES.replace(t) { it.groupValues[1] }.trim { it == ' ' || it == '\t' }
     }
 
     fun has(s: String): Boolean = hasInvisible(s) || HORIZONTAL_RUNS.containsMatchIn(s) ||

@@ -96,8 +96,13 @@ jobs:
           mkdir -p out
           if ! gradle :app:assembleCiTest -Pzad.ciCertSha="$CI_CERT_SHA" -Pzad.testBuildType=ciTest \
                --no-daemon --stacktrace > build.log 2>&1; then
-            L=$(grep -E "^e: |^FAILURE|What went wrong|Execution failed|Caused by:" build.log | head -20 | sed ':a;N;$!ba;s/\n/%0A/g')
+            # 2026-12-14 (أمر main · صنف أ): `grep` بيرجع 1 على صفر مطابقات، والرَنَر بيشغّل
+            # `bash -e` ⇒ الخطوة كانت بتموت **قبل** الأنوتيشن، فيطلع `COMPILE=FAIL — ` بلا سبب.
+            L=$(grep -E "^e: |^FAILURE|What went wrong|Execution failed|Caused by:" build.log | head -20 | sed ':a;N;$!ba;s/\n/%0A/g') || true
+            [ -n "$L" ] || L="مفيش سطر يطابق فلتر الأخطاء في اللوج — السبب في آخر ٤٠ سطر تحت"
             echo "::error::APK_BUILD=FAIL — $L"
+            echo "----- آخر ٤٠ سطر من build.log -----"
+            tail -40 build.log || true
             exit 1
           fi
           find app/build/outputs/apk -name '*.apk' -exec cp {} out/ \; 2>/dev/null || true

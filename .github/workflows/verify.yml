@@ -364,8 +364,12 @@ jobs:
           set -euo pipefail
           # --keys لازم يشاور على الملف اللي الخطوة اللي فوق ولّدته. الافتراضي في البوابة
           # `tools/zsi_keys.tsv` وده **مش موجود** في الشجرة ⇒ كان هيحمر بـFileNotFoundError.
+          # 2026-12-14 (وكيل الأعطال · مقيس): `check_idx` بيفكّ الملف utf-8 ويدوّر على `{{…}}`.
+          # على `.gz` ده بيقرا **بايتات مضغوطة**، فالواسم مش بيظهر أبدًا — فحص أعمى اسمه فحص.
+          # الكاناري: ٥٠ واسمًا في نص واحد ⇒ gz: صفر موجود · خام: ٥ موجودة.
+          # فالبوابة بتقرا الفهرس **الخام** اللي المولّد بيكتبه في نفس المجلد (سطر ٣٦٥).
           python3 tools/gate_search_text.py --docs build/search_index/docs.tsv \
-            --idx build/search_index/oi_search.idx.gz \
+            --idx build/search_index/oi_search.idx \
             --keys app/src/main/assets/zsi_keys.tsv
 
       # 2026-12-12 (P0 · قرار main): نفس بوابة `KEYS-BIN-MATCHES-THE-DEX` اللي في `ci-apk.yml`، بس على
@@ -378,10 +382,15 @@ jobs:
       # عدّ `res/raw/` من `unzip -l` مش دليل — AAPT2 بيقصّر المسارات (`res/kM.ogg`) فالعدّ بيطلع صفر
       # على نسخة سليمة. العدّ من جدول الموارد نفسه: `type raw`.
       - name: Gate APK-IS-THE-RIGHT-ONE (الحجم · التوقيع · موارد raw من جدول الموارد)
+        if: always()
         run: |
           set -euo pipefail
+          # 2026-12-14 (وكيل الأعطال): الخطوة دي كانت بتتخطّى بصمت لما اللي قبلها يحمر
+          # (مفيش if: always()) — و«متخطّية» كانت بتتقري «ناجحة». مع if: always() الحالة
+          # بقت واحدة من تلاتة: PASS / FAIL / UNMEASURED بسبب مسمّى. والغياب بقى اسمه.
           # 2026-12-14 (قرار main): مفيش اختيار صامت من بين ملفات. عدّ الأول، وأكتر من واحد = فشل بالاسم.
           mapfile -t _cand < <(ls app/build/outputs/apk/debug/*.apk 2>/dev/null)
+          if [ "${#_cand[@]}" -eq 0 ]; then echo "APK-IS-THE-RIGHT-ONE: UNMEASURED — الـAPK مش موجود، صفر قياس (البناء اللي فوق فشل)"; exit 1; fi
           [ "${#_cand[@]}" -eq 1 ] || { echo "::error::expected exactly 1 APK, found ${#_cand[@]}: ${_cand[*]:-none}"; exit 1; }
           APK="${_cand[0]}"
           SZ="$(stat -c%s "$APK")"
@@ -403,10 +412,15 @@ jobs:
           echo "APK-IS-THE-RIGHT-ONE: OK (raw=$RAW · bytes=$SZ)"
 
       - name: Gate KEYS-BIN-MATCHES-THE-DEX (من جوه الـAPK)
+        if: always()
         run: |
           set -euo pipefail
+          # 2026-12-14 (وكيل الأعطال): الخطوة دي كانت بتتخطّى بصمت لما اللي قبلها يحمر
+          # (مفيش if: always()) — و«متخطّية» كانت بتتقري «ناجحة». مع if: always() الحالة
+          # بقت واحدة من تلاتة: PASS / FAIL / UNMEASURED بسبب مسمّى. والغياب بقى اسمه.
           # 2026-12-14 (قرار main): مفيش اختيار صامت من بين ملفات. عدّ الأول، وأكتر من واحد = فشل بالاسم.
           mapfile -t _cand < <(ls app/build/outputs/apk/debug/*.apk 2>/dev/null)
+          if [ "${#_cand[@]}" -eq 0 ]; then echo "KEYS-BIN-MATCHES-THE-DEX: UNMEASURED — الـAPK مش موجود، صفر قياس (البناء اللي فوق فشل)"; exit 1; fi
           [ "${#_cand[@]}" -eq 1 ] || { echo "::error::expected exactly 1 APK, found ${#_cand[@]}: ${_cand[*]:-none}"; exit 1; }
           APK="${_cand[0]}"
           H=$(unzip -p "$APK" assets/keys.bin | sha256sum | cut -d' ' -f1)

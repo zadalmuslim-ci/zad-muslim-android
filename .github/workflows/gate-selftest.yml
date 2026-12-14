@@ -58,6 +58,12 @@ jobs:
 
       - name: selftest — الأرقام والأسماء
         run: python3 tools/gate_selftest_report.py .
+      # 2026-12-14 (أمر main · صنف ج): تأكيدين كانوا بيفشلوا بـ`exit 1` بلا سبب مسمّى.
+      - name: كاناري — التأكيد يقول سببه
+        run: |
+          set -euo pipefail
+          python3 tools/grep_e_assert_selftest.py
+
       - name: الأرتيفاكت (اللوج الكامل)
         if: always()
         uses: actions/upload-artifact@v4
@@ -65,3 +71,17 @@ jobs:
           name: gate-selftest
           path: gate_selftest.log
           if-no-files-found: warn
+
+  compile-fail-has-reason:
+    # 2026-12-14 (أمر main · صنف أ): ٩ مواضع في الوركفلوات كان الأنوتيشن فيها بيطلع
+    # «COMPILE=FAIL — » بلا نص، لأن `grep` بيرجع 1 على صفر مطابقات والرَنَر بيشغّل `bash -e`.
+    # الكاناري ده بيثبت إن الشكل القديم بيموت والجديد بيطلع سبب — على لوج فاشل ونضيف.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - name: كاناري — الفشل لازم يطلع بسببه
+        run: |
+          set -euo pipefail
+          python3 tools/compile_reason_selftest.py

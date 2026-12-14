@@ -196,7 +196,8 @@ jobs:
             break
           done
           if [ "$rc" -ne 0 ]; then
-            grep -nE "^(FAILURE|\* What went wrong|Caused by:|e: file|e: )" build.log | head -40
+            # 2026-12-14 (أمر main · صنف أ): السطور اللي تحت بتطبع السبب أصلًا، بس السطر ده كان بيقتل الخطوة قبلهم.
+            grep -nE "^(FAILURE|\* What went wrong|Caused by:|e: file|e: )" build.log | head -40 || true
             # 2026-12-13: البوابة بتطبع سببها في سطور مش مطابقة للفلتر فوق، فالسبب كان بيضيع ويوصل
             # للمستخدم «failed (exit 1)» بس. بنطبع كل اللي بين «What went wrong» و«Caused by» بالحرف.
             sed -n '/\* What went wrong/,/Caused by:/p' build.log | head -60

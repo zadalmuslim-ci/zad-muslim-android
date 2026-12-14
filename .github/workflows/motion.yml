@@ -56,8 +56,14 @@ jobs:
           if ! gradle :app:compileDebugKotlin :app:compileDebugUnitTestKotlin --no-daemon 2>&1 | tee compile.log; then
             # 2026-12-13 (أمر main): النص جوّه الأنوتيشن، مش على stdout — اللي بيقرا من
             # الـAPI العام بيشوف العنوان بس، والباقي مقفول ورا التوكن.
-            L=$(grep -E "^e: |error:" compile.log | head -40 | sed ':a;N;$!ba;s/\n/%0A/g')
-            echo "::error::COMPILE=FAIL — $L"; exit 1
+            # 2026-12-14 (أمر main · صنف أ): `grep` بيرجع 1 على صفر مطابقات، والرَنَر بيشغّل
+            # `bash -e` ⇒ الخطوة كانت بتموت **قبل** الأنوتيشن، فيطلع `COMPILE=FAIL — ` بلا سبب.
+            L=$(grep -E "^e: |error:" compile.log | head -40 | sed ':a;N;$!ba;s/\n/%0A/g') || true
+            [ -n "$L" ] || L="مفيش سطر يطابق فلتر الأخطاء في اللوج — السبب في آخر ٤٠ سطر تحت"
+            echo "::error::COMPILE=FAIL — $L"
+            echo "----- آخر ٤٠ سطر من compile.log -----"
+            tail -40 compile.log || true
+            exit 1
           fi
           echo "COMPILE=OK targets=compileDebugKotlin,compileDebugUnitTestKotlin"
       - name: MotionBehaviorTest

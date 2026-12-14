@@ -8,6 +8,8 @@ import argparse
 import io
 import os
 import re
+import shutil
+import subprocess
 import sys
 
 TEMPLATE = re.compile(r'\{\{[^{}]{0,60}\}\}')
@@ -93,6 +95,71 @@ def load_baseline(path):
     return out
 
 
+
+def _run(script, args):
+    p = subprocess.run([sys.executable, script] + args, capture_output=True, text=True)
+    return p.returncode, (p.stdout or '') + (p.stderr or '')
+
+
+def selftest():
+    """٣ حالات + إثبات إن السلوك القديم كان PASS على نفس المدخل."""
+    import tempfile
+    here = os.path.dirname(os.path.abspath(__file__))
+    before = os.path.join(here, 'defects', 'search_text_before_fix.py')
+    d = tempfile.mkdtemp(prefix='search-text-')
+    os.makedirs(os.path.join(d, 'assets', 'data', 'oi_lz'))
+    open(os.path.join(d, 'assets', 'data', 'oi_lz', 'ok1.lzma'), 'wb').close()
+    table = os.path.join(d, 'k.tsv')
+    io.open(table, 'w', encoding='utf-8').write(
+        '# key\tbook\tvolume\tfile\nok1\tكتاب\t1\tdata/oi_lz/ok1.lzma\n')
+    docs = os.path.join(d, 'd.tsv')
+    io.open(docs, 'w', encoding='utf-8').write('ok1\tعنوان\t1\tعنوان\tمتن\n')
+    bad_docs = os.path.join(d, 'bad.tsv')
+    io.open(bad_docs, 'w', encoding='utf-8').write('ok1\t{{cite}}\t1\t{{cite}}\tمتن\n')
+    bad = 0
+
+    rc, out = _run(__file__, ['--docs', docs, '--keys', table,
+                              '--assets', os.path.join(d, 'nope')])
+    if rc != 0 and 'مجلد الأصول مش موجود' in out:
+        print('CAUGHT\tمجلد أصول غايب ⇒ غير صفر + السبب')
+    else:
+        print('MISSED\tمجلد أصول غايب لم يفشل: rc=%d' % rc); bad += 1
+
+    if os.path.isfile(before):
+        rc0, out0 = _run(before, ['--docs', docs, '--keys', table,
+                                  '--assets', os.path.join(d, 'nope')])
+        if rc0 == 0 and 'GATE PASS' in out0:
+            print('CAUGHT\tالسلوك القديم كان PASS على نفس المدخل (rc=0)')
+        else:
+            print('MISSED\tالسلوك القديم لم يعد PASS كما كان: rc=%d' % rc0); bad += 1
+    else:
+        print('MISSED\tمفيش نسخة قديمة محفوظة (%s) — الدليل على العيب القديم مش قابل للتكرار' % before)
+        bad += 1
+
+    rc, out = _run(__file__, ['--docs', docs, '--keys', table, '--assets', os.path.join(d, 'assets')])
+    if rc == 0 and 'GATE PASS' in out:
+        print('CAUGHT\tمدخل سليم ⇒ PASS')
+    else:
+        print('MISSED\tمدخل سليم لم ينجح: rc=%d' % rc); bad += 1
+
+    rc, out = _run(__file__, ['--docs', bad_docs, '--keys', table, '--assets', os.path.join(d, 'assets')])
+    if rc != 0 and 'وسم ويكي' in out:
+        print('CAUGHT\tقالب {{cite}} ⇒ FAIL بالاسم')
+    else:
+        print('MISSED\tالقالب لم يفشل: rc=%d' % rc); bad += 1
+
+    rc, out = _run(__file__, ['--docs', docs, '--keys', os.path.join(d, 'nope.tsv'),
+                              '--assets', os.path.join(d, 'assets')])
+    if rc != 0 and 'جدول الفتح مش موجود' in out:
+        print('CAUGHT\tجدول فتح غايب ⇒ FAIL بالاسم')
+    else:
+        print('MISSED\tجدول فتح غايب لم يفشل: rc=%d' % rc); bad += 1
+
+    shutil.rmtree(d, ignore_errors=True)
+    print('SELFTEST: 5 cases · %d missed · %s' % (bad, 'PASS' if bad == 0 else 'FAIL'))
+    return 0 if bad == 0 else 1
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--docs', help='docs.tsv (مفتاح · اسم · ترتيب · عنوان · متن)')
@@ -104,7 +171,11 @@ def main():
                     help='مفاتيح مش قابلة للفتح مسجّلة بمالكها وسببها (لا تفشل)')
     ap.add_argument('--assets', default='app/src/main/assets/vol',
                     help='جذر الأصول لفحص وجود الملفات (افتراضي: app/src/main/assets/vol)')
+    ap.add_argument('--selftest', action='store_true',
+                    help='كاناري: بيشغّل البوابة على مدخلات مصنوعة، ويثبت إن السلوك القديم كان PASS')
     a = ap.parse_args()
+    if a.selftest:
+        return selftest()
     if not a.docs and not a.idx:
         sys.exit('محتاج --docs أو --idx')
 
@@ -125,8 +196,12 @@ def main():
     if keys:
         ph = sorted(k for k, (book, _) in keys.items() if not book)
         miss = missing_files(keys, a.assets)
-        print('TABLE routes=%d placeholder=%d%s' % (
-            len(keys), len(ph), '' if miss is not None else ' (وجود الملفات مش متفحص: مجلد الأصول مش موجود)'))
+        if miss is None:
+            # 2026-12-14: كان بيكتب «مش متفحص» ويكمّل لحد PASS — فحص وجود الملفات كان بيتقفل بصمت.
+            # غياب مجلد الأصول = صفر قياس، مش نجاح.
+            sys.exit('FAIL مجلد الأصول مش موجود (%s) — فحص وجود ملفات المسارات متقفل · صفر قياس.'
+                     % a.assets)
+        print('TABLE routes=%d placeholder=%d' % (len(keys), len(ph)))
         if ph:
             print('REPORT مفاتيح بتتفتح من ملفها وبتتعرض باسم مؤقت «كتاب غير مسمّى» (%d): %s'
                   % (len(ph), ' · '.join(ph)))

@@ -230,7 +230,8 @@ jobs:
           # من عناصر التطبيق وnav.tsv طلع NOT_FOUND على الستة. منمنح الصلاحية قبل التشغيل.
           adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS || echo "::warning::منح إذن التنبيهات فشل — نتايج التنبيه مش موثوقة"
           adb install -r -t "$TAPK" || { adb kill-server; adb start-server; adb wait-for-device; adb install -r -t "$TAPK"; }
-          adb shell pm list packages | grep "$APP_ID"
+          # 2026-12-14 (أمر main · صنف ج): غياب المطابقة فشل حقيقي، بس كان بيطلع «exit 1» بلا سبب مسمّى.
+          adb shell pm list packages | grep "$APP_ID" || { echo "::error::APP_NOT_INSTALLED app=$APP_ID — التطبيق مش في قايمة الحزم بعد التسطيب"; exit 1; }
 
           # 1) فتح أول مرة: Cold start + هل العملية عايشة بعد 20 ثانية
           adb logcat -c >/dev/null 2>&1

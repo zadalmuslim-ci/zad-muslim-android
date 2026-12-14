@@ -63,6 +63,35 @@ FONT_FIELD = re.compile(r'font = "([^"]*)"')
 FACE_ROW = re.compile(r'^\s*([A-Z_0-9]+)\("fonts/([^"]+)",\s*"fonts/([^"]+)"\)', re.M)
 CHAIN_FN = re.compile(r'fun chain\([^)]*\)[^=]*=\s*(.+?)\n', re.S)
 
+# 2026-12-14: الملف اللي بيتقرا كنص لازم يكون نص **بالنوع**، مش بالامتداد.
+# الحادثة: `scan_content` كان بيتخطّى بقايمة امتدادات (`.ttf .otf .pack .opus .bin .png .jpg`)،
+# و`.lzma` مش فيها — فـ٧٢٩ ملف مضغوط (٣٠٢ ميجا) كانوا بيتقراوا UTF-8، وقاموس الحروف
+# كان بيتبني من بايتات مضغوطة. تغطية الخط ما تتحكمش من زبالة.
+# القاعدة: النوع من بايتات الملف. الامتداد بيتنسى، والنوع لأ.
+BINARY_MAGIC = (
+    (b'\xfd7zXZ\x00', 'xz'),
+    (b'\x1f\x8b', 'gzip'),
+    (b'BZh', 'bzip2'),
+    (b'\x28\xb5\x2f\xfd', 'zstd'),
+    (b'PK\x03\x04', 'zip'),
+    (b'7z\xbc\xaf\x27\x1c', '7z'),
+    (b'\x5d\x00\x00', 'lzma-alone'),
+    (b'\x89PNG\r\n\x1a\n', 'png'),
+    (b'SQLite format 3\x00', 'sqlite'),
+    (b'%PDF-', 'pdf'),
+)
+
+# ملفات نصية لكنها مش نص مرسوم: فهرس مفاتيح بيتقرا بالكود، مش محتوى بيتعرض على شاشة.
+SKIP_BY_NAME = {'zsi_keys.tsv'}
+
+
+def looks_binary(head):
+    """نوع الملف من بايتاته: magic معروف أو NUL في أول كيلوبايتات ⇒ ثنائي، وبنوعه."""
+    for magic, kind in BINARY_MAGIC:
+        if head.startswith(magic):
+            return kind
+    return 'nul' if b'\x00' in head else ''
+
 # Formatting characters have no glyph of their own and take the face of the character before them.
 SKIP_CPS = {0x200C, 0x200D, 0xFEFF, 0x00AD, 0x2066, 0x2067, 0x2068, 0x2069, 0x202A, 0x202B, 0x202C, 0x202D, 0x202E}
 
@@ -135,32 +164,44 @@ def scan_content(tree):
     draw somewhere, and a parser that guesses wrong would hide characters instead of measuring them.
     """
     base = os.path.join(tree, 'app', 'src', 'main', 'assets')
-    files = {}
+    files, skipped = {}, []
     for root, _dirs, names in os.walk(base):
         for n in sorted(names):
             p = os.path.join(root, n)
             rel = os.path.relpath(p, tree)
-            if rel.endswith(('.ttf', '.otf', '.pack', '.opus', '.bin', '.png', '.jpg')):
+            if n in SKIP_BY_NAME:
+                skipped.append((rel, 'name'))
                 continue
             try:
-                text = open(p, encoding='utf-8').read()
-            except (OSError, UnicodeDecodeError):
+                with open(p, 'rb') as fh:
+                    head = fh.read(8192)
+                    kind = looks_binary(head)
+                    if kind:
+                        skipped.append((rel, kind))
+                        continue
+                    raw = head + fh.read()
+            except OSError:
                 continue
+            try:
+                text = raw.decode('utf-8')
+            except UnicodeDecodeError:
+                skipped.append((rel, 'not-utf8'))
+                continue
+            # 2026-12-14: العدّ بـ`Counter` (C) بدل لوب Python على كل حرف. نفس النتيجة بالظبط:
+            # العدّ لكل كودبوينت، والمثال من **أول** ظهور — بس ١٩٠ ميجا نص كانت بتاخد دقايق في لوب حرف-حرف.
+            from collections import Counter
             cps = {}
-            for i, ch in enumerate(text):
+            for ch, n in Counter(text).items():
                 cp = ord(ch)
                 if not is_arabic_script(cp) and cp < 0x0600:
                     continue
                 if cp in SKIP_CPS:
                     continue
-                e = cps.get(cp)
-                if e is None:
-                    cps[cp] = [1, text[max(0, i - 18):i + 18].replace('\n', ' ')]
-                else:
-                    e[0] += 1
+                i = text.find(ch)
+                cps[cp] = [n, text[max(0, i - 18):i + 18].replace('\n', ' ')]
             if cps:
                 files[rel] = dict(cps=cps, chars=sum(v[0] for v in cps.values()), size=len(text))
-    return files
+    return files, skipped
 
 
 def parse_themes(path):
@@ -331,7 +372,7 @@ def check_face_files(tree, fonts):
 
 def run(tree, themes_path, font_dirs, out_path, quiet=False):
     ui = scan_ui(tree)
-    content = scan_content(tree)
+    content, skipped = scan_content(tree)
     themes = parse_themes(themes_path)
     fonts = load_fonts(font_dirs)
     ui_cps = {}
@@ -450,7 +491,15 @@ def run(tree, themes_path, font_dirs, out_path, quiet=False):
         for label, info in per_theme.items():
             fh.write('%s\t%s\t%s\t%d\t%d\n' % (label, info['chain'], info['status'], info['fail_ui'], info['fail_files']))
 
+    with open(os.path.join(base, 'font_cov_skipped.tsv'), 'w', encoding='utf-8') as fh:
+        fh.write('file\treason\n')
+        for rel, why in skipped:
+            fh.write('%s\t%s\n' % (rel.replace('\t', ' '), why))
+
     if not quiet:
+        print('FONTCOV SKIPPED files=%d %s' % (len(skipped), ' '.join(
+            '%s=%d' % (k, sum(1 for _r, w in skipped if w == k))
+            for k in sorted({w for _r, w in skipped})) or '(none)'))
         print('FONTCOV themes=%d weights=2 ui_strings=%d ui_cps=%d content_files=%d content_cps=%d content_chars=%d fonts_loaded=%d'
               % (len(themes), len(ui), len(ui_cps), len(content), len(content_cps),
                  sum(i['chars'] for i in content.values()), len(fonts)))
@@ -499,13 +548,13 @@ def selftest():
         src = os.path.join(app, 'Screens.kt')
         out = os.path.join(tmp, 'out', 'font_cov.tsv')
         CHAIN_OK = ('enum class Face(val regular: String, val bold: String) {\n'
-                    '    KUFI("fonts/NotoKufiArabic-Regular.ttf", "fonts/NotoKufiArabic-Bold.ttf"),\n'
-                    '    QURAN("fonts/ScheherazadeNew-Regular.ttf", "fonts/ScheherazadeNew-Bold.ttf"),\n'
-                    '    LATIN("fonts/DejaVuSans.ttf", "fonts/DejaVuSans-Bold.ttf"),\n'
+                    '    KUFI("fonts/KFGQPCUthmanicScriptHAFS.ttf", "fonts/KFGQPCUthmanicScriptHAFS.ttf"),\n'
+                    '    QURAN("fonts/NotoNaskhArabicVar.ttf", "fonts/NotoNaskhArabicVar.ttf"),\n'
+                    '    LATIN("fonts/DejaVuSans-Subset.ttf", "fonts/DejaVuSans-Subset.ttf"),\n'
                     '}\n'
                     'fun chain(theme: Themes22.Theme22): List<Face> =\n'
                     '    listOfNotNull(faceOf(theme.font)) + listOf(Face.QURAN, Face.LATIN)\n')
-        THEMES_OK = ('Theme22("kufi", "#1", "#2", "#3", font = "Noto Kufi Arabic Regular")\n'
+        THEMES_OK = ('Theme22("kufi", "#1", "#2", "#3", font = "KFGQPC Hafs V3")\n'
                      'Theme22("naskh", "#1", "#2", "#3", font = "Noto Naskh Arabic Regular")\n'
                      'Theme22("plain", "#1", "#2", "#3")\n')
 
@@ -542,7 +591,7 @@ def selftest():
         sub = os.path.join(tmp, 'fonts')
         shutil.copytree(fonts, sub)
         from fontTools import subset as ftsubset
-        for fn in ('ScheherazadeNew-Regular.ttf', 'ScheherazadeNew-Bold.ttf'):
+        for fn in ('NotoNaskhArabicVar.ttf',):
             fp = os.path.join(sub, fn)
             opts = ftsubset.Options()
             opts.name_IDs = ['*']
@@ -558,6 +607,21 @@ def selftest():
             ss.subset(font)
             ftsubset.save_font(font, fp, opts)
             font.close()
+        # 2026-12-14: الفرع ده (CONTROL) ما كانش ممكن يشتغل بخطوط الشحنة: الوش اللاتيني
+        # (`DejaVuSans-Subset`، ٢٩ كودبوينت) مش بيحمل أي حرف عربي، فالحرف كان بيطلع
+        # «مفيش وش بيحملها» (uncovered) مش «رسمه الوش اللاتيني» (control). عشان الحالة
+        # تبقى قابلة للفشل، الوش اللاتيني في الـfixture بيدّعي U+0627 (بيستعير شكل موجود)،
+        # والوش القرآني بيتشال منه U+0627 — فالحرف لازم يوصل للاتيني، والبوابة لازم تحمرّ بـ4.
+        dv = os.path.join(sub, 'DejaVuSans-Subset.ttf')
+        if os.path.isfile(dv):
+            from fontTools.ttLib import TTFont as _TTF
+            _f = _TTF(dv)
+            for _t in _f['cmap'].tables:
+                if _t.isUnicode() and _t.cmap:
+                    _donor = sorted(_t.cmap)[0]
+                    _t.cmap[0x0627] = _t.cmap[_donor]
+            _f.save(dv)
+            _f.close()
         write(src, 'val a = "الحمد لله"\n')
         rc = measure(sub)
         ctl = read('font_cov_control.tsv')
@@ -592,6 +656,34 @@ def selftest():
 
         # 7. Nothing is substituted to make text fit a font: the table stays empty.
         cases.append(('no substitutions recorded', read('font_substitutions.tsv').count('\n') == 1))
+
+        # 8. التخطّي بالنوع مش بالامتداد. الكاناري بيحط تلات ملفات في نفس المجلد:
+        #    مضغوط، وثنائي بامتداد نص، ونص عربي حقيقي — وبيتأكد إن الأولين اتخطّوا بالاسم
+        #    والسبب، والتالت **ما اتخطّاش**. من غير التالت ده التخطّي ممكن ياكل نص سليم.
+        import json
+        import lzma
+        assets = os.path.join(tree, 'app', 'src', 'main', 'assets', 'data', 'oi_lz')
+        os.makedirs(assets, exist_ok=True)
+        payload = ('DB.oi["canary"]=' + json.dumps([["عنوان", "متن عربي"]], ensure_ascii=False)).encode('utf-8')
+        packed = lzma.compress(payload, format=lzma.FORMAT_XZ)
+        canary = os.path.join(assets, 'canary01.lzma')
+        with open(canary, 'wb') as fh:
+            fh.write(packed)
+        sneaky = os.path.join(assets, 'sneaky.txt')
+        with open(sneaky, 'wb') as fh:
+            fh.write(packed)
+        real = os.path.join(assets, 'real_text.txt')
+        with open(real, 'w', encoding='utf-8') as fh:
+            fh.write('الحمد لله رب العالمين')
+        measure()
+        skipped = read('font_cov_skipped.tsv')
+        cases.append(('canary: المضغوط اتخطّى بالاسم ومعاه السبب', 'canary01.lzma\txz' in skipped))
+        cases.append(('canary: ثنائي بامتداد .txt اتخطّى برضه — القاعدة بالنوع', 'sneaky.txt\t' in skipped))
+        cases.append(('canary: نص عربي حقيقي **ما اتخطّاش** — التخطّي مش بياكل نص', 'real_text.txt' not in skipped))
+        for q in (canary, sneaky, real):
+            os.remove(q)
+        measure()
+        cases.append(('canary: بعد شيل التلاتة، صفر ملف متخطّى', read('font_cov_skipped.tsv').count('\n') == 1))
 
         for name, passed in cases:
             print('SELFTEST %s %s' % ('ok  ' if passed else 'FAIL', name))
