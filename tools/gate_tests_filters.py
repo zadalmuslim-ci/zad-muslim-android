@@ -33,6 +33,14 @@ GUARD = re.compile(r'XML[^\n]*?-eq\s*0|APP_TEST_XML|APP_TESTS_RUN')
 #       كل كلاس طلع موجود فعلًا كملف متتبَّع. مش تسامح — تحقّق بديل بنفس القوة.
 SHARD_GUARD = re.compile(r'\[\s*"?\$n"?\s*-gt\s*0\s*\]')
 SHARD_GEN = re.compile(r'tools/app_test_shards\.py')
+# 2026-12-14: الحارس وقت التشغيل بيتبني بأشكال. `judge.yml` خطوة ٤ بتلف على فلترين وتعدّ
+# `testcase` اللي بيطابق من `test-results/testDebugUnitTest/*.xml`، وبتطبع `::error::` وتخرج
+# بـ`sys.exit(1)` لما `hits==0`. ده نفس الحارس اللي GUARD بيدوّر عليه، بشكل تالت — والبوابة
+# كانت بتحمرّ عليه وتقول «فلتر ديناميكي بدون حارس». الشكل الجديد بيتقبل **بشرطين مع بعض**:
+# الملف بيقرا XML نتائج فعلًا، وفيه خروج غير صفري على صفر إصابة.
+XML_READ = re.compile(r'test-results/[^\s\'"]*\.xml|test-results/testDebugUnitTest')
+ZERO_EXIT = re.compile(r'hits\s*==\s*0[\s\S]{0,240}?sys\.exit\(1\)')
+XML_ZERO_GUARD = (XML_READ, ZERO_EXIT)
 
 
 def _patterns(text):
@@ -106,7 +114,8 @@ def scan(root):
             # وإلا يبقى الطريق مفتوح لخطوة تقول «نجحت» وهي شغّلت صفر تست.
             if "${{" in pat or "$" in pat:
                 dynamic.append((name, pat))
-                if not (GUARD.search(text) or SHARD_GUARD.search(text)):
+                if not (GUARD.search(text) or SHARD_GUARD.search(text)
+                        or (XML_READ.search(text) and ZERO_EXIT.search(text))):
                     fails.append((name, pat, "فلتر ديناميكي بدون حارس صفر-XML وقت التشغيل"))
                 if SHARD_GEN.search(text):
                     missing = _untracked_classes(root, tracked)
@@ -148,7 +157,9 @@ def gate(root="."):
     if files == 0:
         return False, "صفر ملف workflow — مش مقيس"
     if fails:
-        first = " · ".join("%s: %s" % (f[0], f[1]) for f in fails[:5])
+        # 2026-12-14: الرسالة كانت بتطبع اسم الملف والنمط **وتسقط السبب** — فاللي بيقراها
+        # يشوف `judge.yml: $F` ويفتكر إن المتغير مش متوسّع، بدل «مفيش حارس». السبب هو الحكم.
+        first = " · ".join("%s: %s (%s)" % (f[0], f[1], f[2]) for f in fails[:5])
         return False, ("فلاتر ما بتطابقش أي ملف=%d من %d [%s]" % (len(fails), checked, first))
     return True, ("كل فلاتر --tests بتطابق ملف متتبَّع · فلاتر=%d · ملفات=%d · ديناميكي متحقَّق من مولّد الشظايا=%d"
                   % (checked, files, len(verified))

@@ -11241,6 +11241,29 @@ def _g300(root):
         return False, "MISSING: صفر كاناري حمرّ — الملف مش إثبات"
     head = "حمرّ=%d · بلا_كاناري=%d · فوتت=%d · مستني_رن=%d" % (
         len(caught), len(nocan), len(missed), len(pending))
+    # 2026-12-14: الملف ده متسجّل في الشجرة، فبينضب مع أول كوميت — وكان بيقول «بوابة بلا كاناري»
+    # عن بوابات كاناري بتاعها موجود في السجل فوق. «الإثبات قديم» مش «البوابة غلط»: التاني إصلاح
+    # دقيقة، والأول إصلاح ساعة. الفرق لازم يتقال في الرسالة.
+    stale = []
+    try:
+        _h = subprocess.run(["git", "-C", root, "rev-parse", "--short", "HEAD"],
+                            capture_output=True, text=True).stdout.strip()
+    except Exception:
+        _h = ""
+    try:
+        _first = open(p, encoding="utf-8", errors="replace").readline()
+    except Exception:
+        _first = ""
+    _m = re.search(r"head=([0-9a-f]{6,})", _first)
+    _fh = _m.group(1) if _m else ""
+    if _h and _fh and not (_h.startswith(_fh) or _fh.startswith(_h)):
+        stale.append("الملف على %s والشجرة %s" % (_fh, _h))
+    _stale_nocan = [g for g in nocan if g in CANARY]
+    if _stale_nocan:
+        stale.append("كاناري موجود في السجل والملف بيقول مفيش: " + ",".join(_stale_nocan))
+    if stale:
+        return False, ("PROOF STALE — %s || %s · شغّل: python3 tools/canary_proof.py --out tools/CANARY_PROOF.tsv"
+                       % (" · ".join(stale), head))
     if nocan or missed:
         return False, head + " || بلا_كاناري=%s · فوتت=%s" % (nocan, missed)
     return True, head + ((" · مستني_رن: " + " ".join(pending)) if pending else "")
@@ -11272,13 +11295,16 @@ def _g302(root):
 
 
 GATES.append(("G302", "نظافة الأدوات: بدائل regex مرتبة · صفر \\b على عربي · مطابقة عربية سليمة", _g302))
+# 2026-12-14 (قرار main): الكاناري القديم كان بيقيس القاعدة الغلط — كان بيزرع ذيل `\s:`،
+# والذيل ده محتاج «:» فمستحيل البديل القصير يكسب فيه (الـregex بيرجع للطويل). الكاناري الجديد
+# بيزرع الحالة اللي فيها العيب حقيقي: بديل قصير بادئة لبديل طويل **والذيل يقدر يطابق فاضي**.
 CANARY["G302"] = ("__files__", [
     ("tools/zz_canary_alt.py",
-     "# كاناري G302: بدائل بلا ترتيب بالأطول في سياق regex\n"
+     "# كاناري G302: بديل قصير بادئة لبديل طويل والذيل `\\s*$` يقدر يطابق فاضي ⇒ لازم تحمرّ\n"
      "import re\n"
      "LABELS = (\"أ\", \"أحمد\")\n"
      "ALT = \"|\".join(LABELS)\n"
-     "RX = re.compile(r'^(?:' + ALT + r')\\s:')\n"),
+     "RX = re.compile(r'^(?:' + ALT + r')\\s*$')\n"),
 ])
 
 

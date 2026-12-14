@@ -75,6 +75,13 @@ jobs:
       # وأول ما الـ٨ يخلصوا السطر ده يتشال وترجع blocking.
       # 2026-12-14 (أمر main): تشغيل البوابات لازم يكون **قراءة**. بناخد بصمة الشجرة قبل وبعد،
       # وأي ملف اتغيّر = فشل باسمه. الرقم الهدف صفر، وبيتطبع في كل رن.
+      # 2026-12-14 (G300، أمر main): الملف متسجّل في الشجرة فبينضب مع أول كوميت — والبوابة كانت
+      # بتقراه وتقول «بوابة بلا كاناري» عن بوابات كاناري بتاعها موجود في السجل فوق. التجديد هنا
+      # وقبل بصمة الشجرة، عشان الكتابة تبقى جزء من الشجرة اللي بتتقاس مش تغيير أثناء القياس.
+      - name: Canary proof fresh (G300 reads this file)
+        run: |
+          set -uo pipefail
+          python3 tools/canary_proof.py --out tools/CANARY_PROOF.tsv || echo "::warning::canary_proof exited $? — G300 will report PROOF STALE"
       - name: Tree fingerprint before the gates
         run: |
           # 2026-12-14 (تصحيح main): البصمة على **الملفات المتتبعة** بس (`git ls-files`).

@@ -67,6 +67,13 @@ jobs:
       # 2026-12-13 (main، ثغرة أمنية مقيسة): البوابات كانت workflow تاني، و`deliver` مالوش `needs` عليها —
       # يعني البناء والتسليم بيعدّوا والبوابات حمرا. «بوابة مش تبعية = صفر حماية». البوابات بقت خطوة
       # **قبل** أي بناء في نفس الـjob: أي بوابة حمرا = صفر بناء وصفر نشر.
+      # 2026-12-14 (G300، أمر main): الملف متسجّل في الشجرة فبينضب مع أول كوميت — والبوابة كانت
+      # بتقراه وتقول «بوابة بلا كاناري» عن بوابات كاناري بتاعها موجود في السجل فوق. التجديد هنا
+      # وقبل بصمة الشجرة، عشان الكتابة تبقى جزء من الشجرة اللي بتتقاس مش تغيير أثناء القياس.
+      - name: Canary proof fresh (G300 reads this file)
+        run: |
+          set -uo pipefail
+          python3 tools/canary_proof.py --out tools/CANARY_PROOF.tsv || echo "::warning::canary_proof exited $? — G300 will report PROOF STALE"
       - name: المفتاح الثابت (secrets الريبو)
         env:
           KS_B64: ${{ secrets.ZAD_KEYSTORE_B64 }}
