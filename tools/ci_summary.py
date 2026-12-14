@@ -89,6 +89,8 @@ def main() -> int:
             else:
                 expected_from = args[i + 1]
             del args[i:i + 2]
+    if "--selftest" in args:
+        return selftest()
     dirs = args or ["."]
 
     total = passed = failed = skipped = 0
@@ -184,6 +186,75 @@ def main() -> int:
         with open(summary, "a", encoding="utf-8") as f:
             f.write("```\n" + text + "\n```\n")
     return 1 if bad_reason else 0
+
+
+def selftest():
+    """كاناري لفلتر الاستبعاد: NOT_IN_FILTER لازم يستثني من المقام، ومش من الحكم.
+
+    2026-12-14 (أمر main): «كل فلتر استبعاد لازم يكون معاه كاناري يثبت إنه بيمسك المدخل السيئ».
+    الاستبعاد الوحيد هنا هو NOT_IN_FILTER (تستات بره الفلتر). الحالات تحت بتثبت إن:
+      · فشل **جوه** الفلتر بيحمرّ،  · الفشل **بره** الفلتر بيحمرّ برضه (الاستبعاد للمقام بس)،
+      · «ما بدأش» جوه الفلتر بيحمرّ، · فلتر مطابق صفر بيفشل، · وبلا فلتر السلوك القديم.
+    """
+    import shutil
+    import subprocess
+    import tempfile
+    root = tempfile.mkdtemp(prefix="ciselftest-")
+    try:
+        src = os.path.join(root, "src")
+        os.makedirs(src)
+        open(os.path.join(src, "AlphaTest.kt"), "w", encoding="utf-8").write(
+            "class AlphaTest {\n    @Test fun a1() {}\n    @Test fun a2() {}\n}\n")
+        open(os.path.join(src, "BetaTest.kt"), "w", encoding="utf-8").write(
+            "class BetaTest {\n    @Test fun b1() {}\n}\n")
+
+        def xmldir(name, cases):
+            d = os.path.join(root, name)
+            os.makedirs(d, exist_ok=True)
+            body = "".join(
+                '<testcase classname="com.x.%s" name="%s">%s</testcase>'
+                % (c[0], c[1], '<failure message="boom"/>' if c[2] else "") for c in cases)
+            open(os.path.join(d, "TEST-com.x.xml"), "w", encoding="utf-8").write(
+                '<testsuite name="com.x">%s</testsuite>' % body)
+            return d
+
+        ok_in_fail = xmldir("in_fail", [("AlphaTest", "a1", False), ("AlphaTest", "a2", True)])
+        short = xmldir("short", [("AlphaTest", "a1", False)])
+        green = xmldir("green", [("AlphaTest", "a1", False), ("AlphaTest", "a2", False)])
+        out_fail = xmldir("out_fail", [("AlphaTest", "a1", False), ("AlphaTest", "a2", False),
+                                       ("BetaTest", "b1", True)])
+
+        # العقد: rc بيتكلم عن **القياس** (مفيش XML · ما بدأش · فلتر مطابق صفر). فشل تست بيطلع
+        # رقم في FAILED وrc بيفضل ٠ — الحكم على فشل التست من gradle. فالحالات اللي فيها فشل
+        # بتتحقق من الرقم المطبوع، والحالات اللي فيها نقص في القياس بتتحقق من الـrc.
+        cases = [
+            ("فشل جوه الفلتر", "AlphaTest", ok_in_fail, 0, "FAILED=1"),
+            ("فشل بره الفلتر", "AlphaTest", out_fail, 0, "FAILED=1"),
+            ("ما بدأش جوه الفلتر", "AlphaTest", short, 1, "NEVER_STARTED=1"),
+            ("كله أخضر جوه الفلتر", "AlphaTest", green, 0, "NOT_IN_FILTER=1"),
+            ("فلتر مطابق صفر", "NoSuchTestXyz", green, 1, "MATCHED_EXPECTED=0"),
+            ("بلا فلتر (السلوك القديم)", None, short, 1, "expected_from_source=3"),
+        ]
+        good = bad = 0
+        for label, filt, d, want, must in cases:
+            argv = [sys.executable, os.path.abspath(__file__), d, "--expected-from", src]
+            if filt:
+                argv += ["--filter", filt]
+            env = {k: v for k, v in os.environ.items() if k != "GITHUB_STEP_SUMMARY"}
+            r = subprocess.run(argv, capture_output=True, text=True, env=env)
+            got = 1 if r.returncode else 0
+            if got == want and must in r.stdout:
+                good += 1
+                print("ok   %-28s rc=%d · %s" % (label, got, must))
+            else:
+                bad += 1
+                print("FAIL %-28s rc=%d want=%d · %s %s\n%s"
+                      % (label, got, want, must, "موجود" if must in r.stdout else "مش موجود",
+                         r.stdout[-400:]))
+        print("CI_SUMMARY_SELFTEST ok=%d bad=%d" % (good, bad))
+        return 1 if bad else 0
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
 
 
 if __name__ == "__main__":
