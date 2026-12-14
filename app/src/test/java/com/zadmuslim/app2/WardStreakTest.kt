@@ -1,10 +1,12 @@
 /* © زاد المسلم · 2026 */
-package zadcore
+package com.zadmuslim.app2
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import zadcore.Hijri
+import zadcore.WardStreak
 
 /**
  * شعلة الورد — الحساب كله هنا دوال خالصة، فبيتقاس على JVM بلا أندرويد ولا واجهة.
