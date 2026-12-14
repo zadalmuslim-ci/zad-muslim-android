@@ -379,12 +379,12 @@ class UiTest {
     @Test fun snapScroll3() = snapScroll(3, 4)
 
 
-    @Test fun bidayaWithoutPackShowsOneLineNotCrash() {
-        BookPack.reader = null
-        openHome("bidaya")
-        rule.onNodeWithTag("bid_vol_1").performClick(); rule.waitForIdle()
-        rule.onNodeWithTag("bid_missing").assertExists()
-    }
+    // 2026-12-14 (قرار main): اتشال `bidayaWithoutPackShowsOneLineNotCrash`. `bidaya` **مش شاشة مسجّلة**:
+    // مفيش `ScreenDef("bidaya")` ولا `GenEntry("bidaya")` ولا `SpecRegistry.of("bidaya")` ولا نص لقطة في
+    // `screens_snap.json` — فـ`openHome("bidaya")` كان بيدوّر على بلاطة مش موجودة، والتست كان بيفشل على
+    // غياب الشاشة مش على سلوكها. إضافة شاشة باسمها من غير مصدر = شاشة فاضية بتدّعي إنها موجودة، وده أسوأ
+    // من تست بيتشال. الكتاب نفسه (`bidayan` في `vol/data/oi_lz/`) مقيس في `BooksDiffTest` و`Integrity.kt`
+    // — اللي اتشال هو ادّعاء وجود شاشة ليه.
     private fun withRealPack(block: (zpk.ZpkReader) -> Unit) {
         val pack = CorpusPath.pack(); val man = CorpusPath.manifest()
         org.junit.Assert.assertTrue("input missing: ${pack.path}", pack.isFile); org.junit.Assert.assertTrue("input missing: ${man.path}", man.isFile)
