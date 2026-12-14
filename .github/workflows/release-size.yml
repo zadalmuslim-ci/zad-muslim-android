@@ -20,6 +20,11 @@ concurrency:
   # كل دفع بيقتل رن اللي قبله قبل ما يخلّص، والنتيجة بتتكتب على الـsha بتاعها فمفيش سبب يقتلها.
   # الإلغاء يفضل للبناء بس. القياس مايتلغيش عشان فيه كوميت أحدث.
   cancel-in-progress: false
+env:
+  # 2026-12-14 (G620): كل workflow فيه Gradle بيحدّد الـheap صراحةً — الـfallback من
+  # gradle.properties كان بيقتل جوبات في التغليف بـOutOfMemoryError قبل أي تست.
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+
 jobs:
   release-size:
     env:

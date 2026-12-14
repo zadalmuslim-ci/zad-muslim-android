@@ -26,6 +26,11 @@ env:
   APP_ID: com.zadmuslim.app2
   API_LEVEL: 34
 
+env:
+  # 2026-12-14 (G620): كل workflow فيه Gradle بيحدّد الـheap صراحةً — الـfallback من
+  # gradle.properties كان بيقتل جوبات في التغليف بـOutOfMemoryError قبل أي تست.
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+
 jobs:
   fast:
     name: "كومبايل → APK → المحاكي"

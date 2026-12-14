@@ -33,6 +33,11 @@ concurrency:
   # الإلغاء فضل على gates.yml و ui-audit.yml (بيخلصوا في دقايق). نفس منطق verify.yml.
   cancel-in-progress: false
 
+env:
+  # 2026-12-14 (G620): كل workflow فيه Gradle بيحدّد الـheap صراحةً — الـfallback من
+  # gradle.properties كان بيقتل جوبات في التغليف بـOutOfMemoryError قبل أي تست.
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+
 jobs:
   # 2026-12-13 (طلب main، جذري): مفيش سوييت كاملة على كل دفعة. الـjob ده بيقول أي مجلد اتغيّر
   # في الدفعة دي، والجوبات التقيلة بتشتغل بس لو مجلدها اتغيّر. السوييت الكاملة بقت على

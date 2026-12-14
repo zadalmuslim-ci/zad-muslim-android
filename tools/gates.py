@@ -9448,6 +9448,15 @@ CANARY["G188"] = ("__files__", [
 # مفيش بوابة كانت بتقارن البايتات اللي المصدر بيرجّعها بالبصمة المعلنة: التثبيت ≠ المطابقة.
 import gate_content_hash_parity as _g191
 GATES.append(("G191", _g191.NAME, _g191.gate))
+# ================= G670: كل workflow فيه Gradle بيحدّد GRADLE_OPTS =================
+# 2026-12-14 (أمر main، مقاس ٤ مرات في يوم): الإصلاح الجذري مش سطر في كل workflow.
+# الأرضية في `gradle.properties`، والبوابة دي بتمنع أي workflow جديد يتنسى.
+import gate_gradle_heap as _g670
+GATES.append(("G670", _g670.NAME, _g670.gate))
+CANARY["G670"] = ("__files__", [
+    ("gradle.properties", "org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g\n"),
+    (".github/workflows/ci.yml", 'env:\n  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g"\nsteps:\n  - run: gradle :app:assembleCiTest\n'),
+])
 CANARY["G191"] = ("__files__", [
     ("app/src/main/assets/basmala.txt", "بسم الله\n"),
     ("app/src/main/assets/content_manifest.txt", "0" * 64 + " data/basmala.txt\n"),
