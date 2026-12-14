@@ -11,6 +11,7 @@
 أو `02 00 00 20`. أي ترويسة تانية (ومنها XZ وgzip وzstd) = FAIL بالاسم.
 """
 import os
+from gate_scanned import scanned
 
 NAME = "كل ملف .lzma في الشجرة بصيغة LZMA-alone (مش XZ)"
 DIRS = ("app/src/main/assets/vol/data/oi_lz", "app/src/main/assets/data/oi_lz")
@@ -38,7 +39,7 @@ def run(root):
             bad.append("%s (ترويسة %s)" % (os.path.basename(p), full.hex()))
     if bad:
         return False, "ملفات بترويسة مش LZMA-alone=%d — %s" % (len(bad), " · ".join(bad[:5]))
-    return True, "ملفات=%d كلها LZMA-alone (5d 00 00 80)" % len(files)
+    return True, ("ملفات=%d كلها LZMA-alone (5d 00 00 80)" % len(files)) + " · " + scanned(len(files), 'lzma-files')
 
 
 def gate_lzma_format(root):

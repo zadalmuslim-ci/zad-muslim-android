@@ -34,6 +34,7 @@ import os
 import re
 import sys
 from gate_common import missing_artifact
+from gate_scanned import scanned
 
 GID = "G135"
 NAME = "الصفوف المخفية مسجّلة ومفسّرة — صفر إخفاء بلا سبب مكتوب"
@@ -251,7 +252,7 @@ def gate_hidden(root):
         return False, "%d مشكلة: %s" % (len(problems), " · ".join(problems[:8]))
     detail = " · ".join("%s=%d" % (k, reasons[k]) for k in sorted(reasons))
     return True, "مخفي=%d · مسجّل=%d · معروض=%d · %s · صفر بلا سبب · صفر سطر بايت" % (
-        len(hid), len(rows), len(shown), detail)
+        len(hid), len(rows), len(shown), detail) + ' · ' + scanned(len(rows), 'rows')
 
 
 def main(root="."):

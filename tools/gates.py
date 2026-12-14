@@ -1202,6 +1202,7 @@ def G233(root):
     _spec.loader.exec_module(_m)
     ok, problems, meas = _m.check(root)
     msg = "CHECKED=%d MISMATCH=%d" % (meas["checked"], meas["mismatch"])
+    msg += " · " + scanned(meas["checked"], 'verses')
     if problems:
         msg += " · " + "; ".join(problems[:3])
     return ok, msg[:300]
@@ -4471,10 +4472,12 @@ def _text_scan(assets_dir):
         "non_arabic_letter": lambda t: sum(1 for ch in t if ch in "\u067e\u0686\u0698\u06af\u06a9\u06cb\u06d0\u06c0"),
     }
     total = _c.Counter(); per = {}
+    n_files = 0
     for dp, _dn, names in _os.walk(assets_dir):
         for n in names:
             if not n.endswith((".js", ".json", ".txt", ".html", ".css", ".xml", ".tsv", ".md")): continue
             fp = _os.path.join(dp, n); rel = _os.path.relpath(fp, assets_dir)
+            n_files += 1
             try:
                 t = open(fp, "rb").read().decode("utf-8")
             except UnicodeDecodeError:
@@ -4484,7 +4487,7 @@ def _text_scan(assets_dir):
                 v = fn(t)
                 if v: c[k] = v
             if c: per[rel] = c; total.update(c)
-    return total, per
+    return total, per, n_files
 
 
 def G70(root):
@@ -4492,7 +4495,7 @@ def G70(root):
     assets = _os.path.join(root, "app/src/main/assets")
     if not _os.path.isdir(assets):
         return None, "مفيش مجلد أصول — التدقيق النصي مش مقيس"
-    total, per_file = _text_scan(assets)
+    total, per_file, n_assets = _text_scan(assets)
     bad = []
     for rel, c in per_file.items():
         allow = _TEXT_ALLOW.get(rel, {})
@@ -4503,7 +4506,8 @@ def G70(root):
     fatal = sum(total.values()) - allowed
     if bad:
         return False, "ملفات_فيها_عيوب=%d · عيوب_غير_معروفة=%d · أولها: %s" % (len(per_file), fatal, " · ".join(bad[:4]))
-    return True, "ملفات_فيها_عيوب=%d · عيوب_قاتلة=%d (كلها من الأصل ومسجّلة)" % (len(per_file), max(fatal, 0))
+    return True, ("ملفات_فيها_عيوب=%d · عيوب_قاتلة=%d (كلها من الأصل ومسجّلة)" % (len(per_file), max(fatal, 0))
+                  ) + " · " + scanned(n_assets, 'assets')
 
 
 GATES.append(("G68", "كتلة المصحف ٨٤٪ والجدول ٦٠٤ صفحة", G68))
@@ -8259,8 +8263,8 @@ def _g328(root):
         except Exception as e:  # 2026-12-13: كان بيرمي FileNotFoundError ⇒ «BROKEN» بلا سبب مقروء
             return False, "البوابة وقعت: %s: %s" % (e.__class__.__name__, e)
         if fails:
-            return False, "كتب=%d · %d مخالف: %s" % (n, len(fails), " · ".join(fails[:5]))
-        return True, "كتب=%d · بصمة العناوين + نسبة التقسيم سليمة" % n
+            return False, ("كتب=%d · %d مخالف: %s" % (n, len(fails), " · ".join(fails[:5]))) + " · " + scanned(n, 'books')
+        return True, ("كتب=%d · بصمة العناوين + نسبة التقسيم سليمة" % n) + " · " + scanned(n, 'books')
     fn = getattr(_m, 'gate', None) or getattr(_m, 'run', None)
     if fn is None:
         return False, "gate_oi_split.py مفيهوش check() ولا gate() — البوابة مش قابلة للتنفيذ"

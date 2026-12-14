@@ -18,6 +18,7 @@ import os
 import re
 import sys
 from gate_common import missing_artifact
+from gate_scanned import scanned
 
 GID = "G159"
 NAME = "كل شاشة معلنة ملفها موجود — شاشة بلا أصل = FAIL"
@@ -109,4 +110,4 @@ def gate_screen_assets(root):
         screens, refs, len(used), len(missing))
     if missing:
         return False, head + " || " + " · ".join(missing[:6])
-    return True, head
+    return True, head + " · " + scanned(screens, 'screens')

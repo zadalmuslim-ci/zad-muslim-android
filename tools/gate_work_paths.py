@@ -22,6 +22,7 @@ import glob
 import json
 import os
 import sys
+from gate_scanned import scanned
 
 GID = "G139"
 NAME = "كل عمل بيشحن نص له صف واحد بالمسار المعلن — صفر مجلد بلا صف وصفر صف بلا ملف"
@@ -104,7 +105,8 @@ def gate_work_paths(root):
     # 2026-12-12: ORPHANS.tsv بقى فيه صفوف مش lzma (تدقيق أصول بلا قارئ) — العدّ هنا للمجلدات المشحونة بس.
     lz_reg = [k for k in reg if k in set(orphans)]
     return True, ("كتب=%d · مجلدات مشحونة=%d · معلنة=%d · صف مباشر=%d · orphan مسجّل=%d"
-                  % (len(visible), len(shipped), len(claimed), len(direct), len(lz_reg)))
+                  % (len(visible), len(shipped), len(claimed), len(direct), len(lz_reg))
+                  + " · " + scanned(len(visible), 'books'))
 
 
 def main(root="."):

@@ -17,6 +17,7 @@ import os
 import signal
 import sys
 import tempfile
+from gate_scanned import scanned
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PER_GATE_SECONDS = 5
@@ -110,7 +111,7 @@ def check(root, registry=None):
                  known, len(ids)))
     if problems:
         return False, detail + ' || ' + ' · '.join(problems[:8])
-    return True, detail
+    return True, detail + ' · ' + scanned(len(ids), 'gates')
 
 
 def main(argv=None):

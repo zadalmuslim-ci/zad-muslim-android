@@ -22,6 +22,7 @@ import inspect
 import re
 import os
 import sys
+from gate_scanned import scanned
 
 MIN_CODE_CHARS = 120
 MIN_MODULE_CHARS = 500
@@ -147,7 +148,8 @@ def gate(root, _mod=None):
                        % (len(bad), "\n  ".join(bad[:12])))
     return True, ("%d بوابة مسجّلة · كودها موجود ولها دليل (كاناري=%d · شجرة حقيقية=%d) · "
                   "تحذير: %d بترجّع مقارنة مباشرة بلا كلمة False حرفية (مش عيب)"
-                  % (stats["checked"], stats["canary"], stats["real_only"], stats["no_literal_fail"]))
+                  % (stats["checked"], stats["canary"], stats["real_only"], stats["no_literal_fail"])
+                  ) + " · " + scanned(stats["checked"], 'gates')
 
 
 def _stub_ok(root):

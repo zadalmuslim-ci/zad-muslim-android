@@ -11,6 +11,7 @@
 """
 import os
 import re
+from gate_scanned import scanned
 
 DEFECTS = os.path.join("tools", "DEFECTS.tsv")
 CLOSED = {"fixed", "closed", "done"}
@@ -144,6 +145,7 @@ def check(root, gates_list=None, canary_map=None):
     except Exception as e:
         problems.append("تحليل gates.py فشل (%s) — فحص التكرار مش مقيس" % type(e).__name__)
     if problems:
-        return False, "%d مشكلة: %s" % (len(problems), " · ".join(problems))
+        return False, ("%d مشكلة: %s" % (len(problems), " · ".join(problems))) + " · " + scanned(len(gates_list) if gates_list is not None else 0, 'gates')
     return True, ("موديولات=%d (ميتة=0) · بوابات=%d (بلا كاناري=%d) · عيوب مقفولة=%d (بلا بوابة=0)"
-                  % (len(mods), len(gates_list) if gates_list is not None else 0, n_uncov, n_def))
+                  % (len(mods), len(gates_list) if gates_list is not None else 0, n_uncov, n_def)
+                  ) + ' · ' + scanned(len(gates_list) if gates_list is not None else 0, 'gates')

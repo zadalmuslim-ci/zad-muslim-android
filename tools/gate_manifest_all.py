@@ -12,6 +12,7 @@
 الحالة المقبولة: مفيش ولا زوج (حزمة + مانيفست) مقروء ⇒ N/A «مش مقيس»، مش PASS.
 """
 import os
+from gate_scanned import scanned
 
 MANIFEST_ALL = "tools/MANIFEST_ALL.tsv"
 ASSETS = "app/src/main/assets"
@@ -90,7 +91,7 @@ def G186(root):
         return None, "مفيش زوج (حزمة + مانيفست) مقروء — مش مقيس (N/A مش PASS)"
     if bad:
         return False, " · ".join(bad[:4])
-    return True, "مطابق سطر بسطر: " + " · ".join(checked)
+    return True, ("مطابق سطر بسطر: " + " · ".join(checked)) + " · " + scanned(len(checked), 'packs')
 
 
 if __name__ == "__main__":
