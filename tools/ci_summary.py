@@ -135,6 +135,8 @@ def main() -> int:
 
     text = "\n".join(lines)
     print(text)
+    # 2026-12-14 (أمر main): سطر حكم ثابت يتقرا من اللوج من غير ما حد يفتح الكود.
+    print("CI_SUMMARY rc=%d reason=%s" % (1 if bad_reason else 0, bad_reason or "-"))
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a", encoding="utf-8") as f:

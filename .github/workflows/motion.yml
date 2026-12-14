@@ -66,6 +66,10 @@ jobs:
           gradle :app:testDebugUnitTest --tests '*MotionBehaviorTest*' --no-daemon --stacktrace 2>&1 | tee motion.log
           rc=${PIPESTATUS[0]}
           python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest | tee -a motion.log
+          # 2026-12-14 (أمر main): `| tee` بيبلع rc الأداة. بنضمّه لـrc اللي بيتحكم بيه في سطر ٩٤.
+          SUM_RC=${PIPESTATUS[0]}
+          echo "CI_SUMMARY_EXIT=$SUM_RC"
+          [ "$SUM_RC" = 0 ] || rc=$SUM_RC
           echo "MOTION_EXIT=$rc" >> "$GITHUB_ENV"
       # 2026-12-13 (DEC-2026-12-13-ONE-KEY): مفتاح واحد من مكان واحد، جاي من أسرار الريبو. مفيش توليد مفتاح هنا.
       - name: The one release key (repo secrets) — no signing key is generated here

@@ -202,7 +202,8 @@ jobs:
           python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest \
             --expected-from app/src/test \
             --compile "$([ "${{ steps.compile.outcome }}" = success ] && echo ok || echo fail)" \
-            --compile-targets "compileDebugKotlin,compileDebugUnitTestKotlin" || echo "::warning::ci_summary.py وقع — العدّادات مش هتطلع"
+            --compile-targets "compileDebugKotlin,compileDebugUnitTestKotlin" \
+            || { echo "::error::ci_summary.py وقع — الحكم مش مقروء (rc≠0)"; exit 1; }
           # 2026-12-14 (عطل مقيس، رن 49208779890): الرسالة كانت بتقول «مفيش XML» وXML موجود —
           # ٨٢ تست اشتغلوا و١١ فشلوا، والملفات في المجلد. «الخطوة فشلت» ≠ «مفيش قياس».
           # الرسالة بقيت بتقول العدد المقيس، والحكم من الملفات مش من الاسم.

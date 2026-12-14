@@ -152,8 +152,8 @@ jobs:
       - name: Summarize the run (counts + first 10 failures)
         if: always()
         run: |
-          python3 tools/ci_summary.py core/build/test-results/test
-          python3 tools/ci_summary.py zpk/build/test-results/test
+          python3 tools/ci_summary.py core/build/test-results/test || exit 1
+          python3 tools/ci_summary.py zpk/build/test-results/test || exit 1
       # 2026-12-11: بوابات «عدم الرجوع» (regression_gates.py) — بايثون نقي، ٠٫٢ ثانية، وrc=1 = فشل.
       # إجبارية: كل عيب اتقفل لازم يفضل مقفول.
       - name: Regression gates (no fix may come back)

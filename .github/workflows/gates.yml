@@ -202,6 +202,10 @@ jobs:
           COV=$([ -f app/build/test-out/screens/render/coverage.tsv ] && grep -c . app/build/test-out/screens/render/coverage.tsv || echo 0)
           echo "SHOTS_EXIT=$rc RENDERED=$RENDERED COVERAGE_ROWS=$COV" | tee -a "$RUNNER_TEMP/shots.log"
           python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest --unmeasured app/build/test-out/unmeasured.txt | tee -a "$RUNNER_TEMP/shots.log"
+          # 2026-12-14 (أمر main): `| tee` بيبلع rc الأداة. الحكم بيتحوّل لـ`rc` اللي بيخرج بيه الجوب.
+          SUM_RC=${PIPESTATUS[0]}
+          echo "CI_SUMMARY_EXIT=$SUM_RC"
+          [ "$SUM_RC" = 0 ] || rc=$SUM_RC
           mkdir -p shots-out
           # 2026-12-13: الملف كان ممكن يتكتب في مكانين (screens/ أو screens/render/) حسب نسخة التست.
           # بنجمع من الاتنين، والأولوية لملف render/ لو الاتنين موجودين.
