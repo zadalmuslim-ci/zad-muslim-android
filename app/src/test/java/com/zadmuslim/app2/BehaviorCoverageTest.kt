@@ -71,6 +71,8 @@ class BehaviorCoverageTest {
         // 2026-12-13: البندين الناقصين عن المنافس — لكل شاشة تست سلوك في ملفها.
         "muhasaba" to "muhasabaAnswersScoreAndReviewListMissed",
         "dailyHadith" to "dailyHadithArchiveAndSearchComeFromTheShippedAsset",
+        // 2026-12-14: شاشة «خريطة العالم» — تست سلوك في ملفها (فتح من السجل + إيماءة تكبير + تغيّر اللافتة).
+        "worldmap" to "worldMapScreenOpensItsShippedLayerAndZoomChangesTheLabel",
     )
     // 2026-12-12 (إذن main): كان `UiTest.kt` لوحده، فتست في أي ملف تاني كان بيتقرا «مش موجود».
     // بوابة بتقول «التست مش موجود» وهو موجود أسوأ من بوابة مش موجودة — بتخلي الناس تكتب تستات مكررة.
@@ -97,7 +99,7 @@ class BehaviorCoverageTest {
     }
     companion object {
         /** سقف الـbaseline: بينزل كل مرة شاشة تتغطى، ومينفعش يطلع. */
-        const val BASELINE_MAX = 2
+        const val BASELINE_MAX = 1
 
         /** الشاشات اللي لسه ملهاش تست سلوك، بالاسم مش بالعدد. أي شاشة جديدة من غير تست بتفشل. */
         // 2026-12-13: `narrator` (شاشة شبكة الإسناد، پاتش الإسناد ١٩) دخلت الشجرة بلا صف تغطية.
@@ -106,6 +108,8 @@ class BehaviorCoverageTest {
         // `libLicenses` (Screens.kt، من 9d2cd17c) و`worldmap` (من db3de174) دخلوا الشجرة على التكامل
         // 84f90002 بلا صف تغطية، فـG79 وG46 كانوا حمرا قبل الدمج. السقف اترفع 0⇒2 بقرار main
         // وبصف في tools/DECISIONS.tsv (screen-coverage-2). التستات بند منفصل.
-        val BASE_UNCOVERED: Set<String> = setOf("libLicenses", "worldmap")  // مكتوب setOf() مش emptySet() عشان G46 بتقرا الشكل ده.
+        // 2026-12-14 (پاتش kmap_worldmap_coverage): `worldmap` بقى ليه تست سلوك حقيقي
+        // (`WorldMapScreenTest` — pinch ولافتة zoom بتتغيّر)، فخرج من الاستثناءات. السقف نزل ٢⇒١.
+        val BASE_UNCOVERED: Set<String> = setOf("libLicenses")  // مكتوب setOf() مش emptySet() عشان G46 بتقرا الشكل ده.
     }
 }
