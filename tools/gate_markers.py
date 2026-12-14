@@ -75,7 +75,11 @@ def check_content(root):
             print("     FAIL: العدّاد اتغيّر عن خط الأساس %s (دلوقتي %s)" % (want, counts)); return 1
         print("     ok: العدّاد مطابق لخط الأساس")
     else:
-        print("     WARN: tools/marker_baseline.txt مش موجود (Markers.kt بيشير ليه) — شغّل --write-baseline")
+        # 2026-12-14: كان WARN + return 0 — البوابة بتخضر وهي مش بتقارن عدّاد. النهارده:
+        # عدّاد اتقاس ومفيش خط أساس ⇒ «صفر قياس» ⇒ غير صفر.
+        print("     UNMEASURED: tools/marker_baseline.txt مش موجود (Markers.kt بيشير ليه) — "
+              "العدّاد اتقاس ومفيش حاجة يتقارن بيها · صفر قياس. شغّل --write-baseline")
+        return 2
     print("     ok: كل وسم في الخريطة"); return 0
 
 
@@ -140,10 +144,20 @@ def check_output(path, root, quiet=False):
 
 def self_test(root, path):
     """كل بوابة لازم تحمر على عيب مزروع. الزرع هنا في نسخة من اللقطات، مش في الشجرة."""
+    # كاناري ٠: محتوى موجود وخط أساس ناقص ⇒ UNMEASURED (rc=2).
+    # السلوك القديم كان WARN + rc=0، والفحص ده بيثبت إن العيب كان موجود.
+    t0 = tempfile.mkdtemp(prefix="markers-nobase-")
+    os.makedirs(os.path.join(t0, "app/src/main/assets/data"))
+    open(os.path.join(t0, "app/src/main/assets/data/x.js"), "w", encoding="utf8").write("نص بلا وسوم")
+    rc0 = check_content(t0)
+    print("SELF-TEST canary0 (خط الأساس ناقص): rc=%d %s" % (
+        rc0, "RED ✓ (كان قبل كده PASS)" if rc0 == 2 else "GREEN ✗ — بوابة بلا خط أساس عدّت"))
+    ok0 = rc0 == 2
     if not os.path.exists(path):
-        print("SELF-TEST: مفيش لقطات (%s) — شغّل tools/mk_search_dump.py الأول" % path); return 2
+        print("SELF-TEST: مفيش لقطات (%s) — شغّل tools/mk_search_dump.py الأول" % path)
+        return 0 if ok0 else 1
     prov, rows = load_dump(path)
-    ok = True
+    ok = ok0
     if rows:
         r0 = dict(rows[0]); i = r0["snippet"].find(" ")
         r0["snippet"] = r0["snippet"][:i] + " {{صل}} " + r0["snippet"][i:]

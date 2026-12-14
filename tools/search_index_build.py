@@ -309,15 +309,41 @@ def main():
     if a.keys:
         only = {l.split('\t')[0].strip() for l in open(a.keys, encoding='utf-8')
                 if l.strip() and not l.startswith('#')}
+        # عمود الكتاب الفاضي **مش** معناه «مش قابل للفتح»: التطبيق بيفتح المفتاح من ملفه ويعرضه
+        # باسم مؤقت «كتاب غير مسمّى · <المفتاح>» (ZsiBooks.entry → rawSections → unknownName)،
+        # والقاعدة الموثقة هناك: «نتيجة مجهولة المصدر أنفع من لا نتيجة».
+        # فالمعيار الحقيقي للفتح = الملف موجود. المفاتيح دي بتتطبع بالاسم العربي عشان تتحوّل
+        # لمدخل كتالوج، ومش بتوقف البناء؛ واللي بيوقف البناء = مسار ملفه مش موجود.
+        placeholder = []
         for line in open(a.keys, encoding='utf-8'):
             if not line.strip() or line.startswith('#'):
                 continue
             fields = line.rstrip('\n').split('\t')
             if len(fields) >= 4 and fields[3].startswith('data/oi_lz/'):
+                if len(fields) < 2 or not fields[1].strip():
+                    placeholder.append(fields[0])
                 if fields[0] in routes or fields[3] in routes.values():
                     raise ValueError(f'Duplicate search route: {fields[0]} {fields[3]}')
                 routes[fields[0]] = fields[3]
-        print('KEYS filter=%d' % len(only))
+        print('KEYS filter=%d routes=%d placeholder=%d' % (len(only), len(routes), len(placeholder)))
+        if placeholder:
+            book_name = {}
+            try:
+                for b in json.load(open(names, encoding='utf-8'))['books']:
+                    if b.get('key'):
+                        book_name[b['key']] = b.get('name') or ''
+            except Exception:
+                pass
+            for k in placeholder:
+                base = k.rstrip('0123456789')
+                print('  PLACEHOLDER-KEY %s\t%s' % (k, book_name.get(k) or book_name.get(base) or '(مش في الكتالوج)'))
+        # مسار الملف في الجدول نسبي لجذر الأصول (`.../assets/vol`)، و`assets` هو مجلد `data/oi_lz` نفسه.
+        root = assets[:-len('/data/oi_lz')] if assets.endswith('/data/oi_lz') else os.path.dirname(assets)
+        missing = sorted(f for f in routes.values() if not os.path.exists(os.path.join(root, f)))
+        if missing:
+            for f in missing[:10]:
+                print('  MISSING-FILE %s' % f)
+            ap.error('مسارات بحث ملفها مش موجود (%d) — المستخدم بيشوف نتيجة وما بيقدرش يفتحها.' % len(missing))
     pairs = os.path.join(work, 'raw_pairs.tsv') if a.verify_source else None
     if a.verify_source and (a.docs_only or not routes or a.extra_docs or a.text != 'title' or a.no_store_title):
         ap.error('--verify-source requires an LZMA routing table and the normal title-only index build')

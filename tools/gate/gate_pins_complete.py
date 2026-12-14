@@ -69,15 +69,36 @@ def tree(root, sub):
     return out
 
 
-def check(root):
-    """Every problem the release gate can find, as readable lines. Empty means in step."""
-    bad = []
+# أصول بيتولّدوا في البناء ومش في الشجرة عن قصد: غيابهم مش «بصمة ضايعة».
+# `oi_search.idx.gz` بيتولّد بـtools/search_index_build.py، و`zsi_keys.tsv` بـtools/zsi_openable.py.
+BUILD_GENERATED = ('oi_search.idx.gz', 'zsi_keys.tsv')
+GENERATED_WHY = 'مولَّد في البناء ومش في الشجرة عن قصد'
+
+
+def _vol_norm(n):
+    """مفتاح VOL_FILES: التطبيق بيقرا `"vol/" + path` والمولّد بيكتب المفتاح بالبادئة،
+    والقرص نسبةً لـassets/vol من غيرها. المقارنة بتشيل البادئة من الطرفين."""
+    return n[4:] if n.startswith('vol/') else n
+
+
+def check_full(root):
+    """التلات حالات بالاسم: موجود ومطابق · مولَّد وغايب (UNMEASURED بالسبب) · غايب وضايع (FAIL).
+
+    قبل 2026-12-14 كانت البوابة بتخلط التلاتة في عدّاد واحد (2161 على 2125462)، والرقم ده
+    مكانش فيه ولا بصمة ضايعة واحدة: 2128 منهم اختلاف شكل مفتاح vol (البوابة كانت بتقارن
+    `vol/data/x` بـ`data/x`)، و32 بصمة حديث في HADITH_FILES البوابة مكانتش بتقراها أصلًا،
+    و1 هو `oi_search.idx.gz` المولَّد. القياس على 2125462: FILES 196/197 مطابق وواحد مولَّد،
+    VOL_FILES 1064/1064، HADITH_FILES 32/32.
+    """
+    bad, unmeasured = [], []
+    counts = {'match': 0, 'generated': 0, 'lost': 0, 'unpinned': 0}
     ipath = os.path.join(root, INTEGRITY)
     if not os.path.isfile(ipath):
-        return ['no Integrity.kt at ' + ipath]
+        return {'problems': ['no Integrity.kt at ' + ipath], 'unmeasured': [], 'counts': counts}
     src = open(ipath, encoding='utf-8').read()
     files = parse_pins(src, 'FILES')
     vol = parse_pins(src, 'VOL_FILES')
+    had = parse_pins(src, 'HADITH_FILES') or {}
     missing = parse_expected_missing(src)
     if files is None:
         bad.append('Integrity.FILES block not found')
@@ -86,41 +107,70 @@ def check(root):
     if missing is None:
         bad.append('Integrity.EXPECTED_MISSING block not found')
     if bad:
-        return bad
+        return {'problems': bad, 'unmeasured': unmeasured, 'counts': counts}
 
-    # كل أصول الجذر = كل حاجة تحت assets ما عدا vol، مش المستوى الأول بس.
-    # 2026-12-10: الفلتر القديم كان بياخد الأسماء اللي مفيهاش '/' فكان بيسقط ١٦ خط
-    # (كل الخطوط والتراخيص) ويقول «pin with no asset» على ملفات موجودة. العدّ بعد الإصلاح:
-    # ٣٨ في المستوى الأول + ١٦ في fonts = ٥٤، وهو نفس عدد FILES بالحرف.
     root_assets = {n: p for n, p in tree(root, ASSETS).items() if not n.startswith('vol/')}
     vol_assets = tree(root, os.path.join(ASSETS, 'vol'))
+    # بصمة الحديث في HADITH_FILES مش FILES: البوابة كانت بتقرا FILES بس فعدّت 32 بصمة
+    # سليمة على إنها «أصل بلا بصمة».
+    pins_root = dict(files)
+    pins_root.update(had)
 
-    # 1. root files: pin set == shipped files plus exactly the names declared absent
-    if set(files) != set(root_assets) | missing:
-        for n in sorted(set(root_assets) - set(files)):
-            bad.append('root asset with no pin: ' + n)
-        for n in sorted(set(files) - set(root_assets) - missing):
-            bad.append('root pin with no asset: ' + n)
-    # 2. vol files: both directions, so a file added under vol/ without a pin fails the release
-    for n in sorted(set(vol_assets) - set(vol)):
-        bad.append('vol asset with no pin: ' + n)
-    for n in sorted(set(vol) - set(vol_assets)):
-        bad.append('vol pin with no asset: ' + n)
-    # 3. a name declared missing must really be missing, and must still be pinned
-    for n in sorted(missing & set(root_assets)):
-        bad.append('declared missing but present in assets: ' + n)
-    for n in sorted(missing - set(files)):
-        bad.append('declared missing but not pinned: ' + n)
-    # 4. every pin matches the bytes it names
-    for label, pins_, files_ in (('root', files, root_assets), ('vol', vol, vol_assets)):
-        for n in sorted(set(pins_) & set(files_)):
-            s, size = pins_[n]
-            p = files_[n]
+    # ١) أصل موجود ومفيش له بصمة في أي خريطة (ولا هو معلَن غايب)
+    for n in sorted(set(root_assets) - set(pins_root) - (missing or set())):
+        bad.append('root asset with no pin: ' + n)
+        counts['unpinned'] += 1
+
+    # ٢) كل بصمة أصل: موجود ومطابق · معلَن غايب · مولَّد وغايب · غايب وضايع
+    for n in sorted(pins_root):
+        p = root_assets.get(n)
+        if p is not None:
+            s, size = pins_root[n]
             if os.path.getsize(p) != size:
-                bad.append('%s size mismatch: %s pinned %d, file %d' % (label, n, size, os.path.getsize(p)))
+                bad.append('root size mismatch: %s pinned %d, file %d' % (n, size, os.path.getsize(p)))
             elif sha(p) != s:
-                bad.append('%s sha mismatch: %s' % (label, n))
-    return bad
+                bad.append('root sha mismatch: ' + n)
+            else:
+                counts['match'] += 1
+            continue
+        if missing and n in missing:
+            continue
+        if n in BUILD_GENERATED:
+            unmeasured.append('%s — %s' % (n, GENERATED_WHY))
+            counts['generated'] += 1
+            continue
+        bad.append('root pin with no asset: %s — ضايع (مش مولَّد ومش معلَن)' % n)
+        counts['lost'] += 1
+
+    # ٣) vol: نفس الحالات بمفتاح من غير بادئة
+    vpins = {_vol_norm(k): v for k, v in (vol or {}).items()}
+    for n in sorted(set(vol_assets) - set(vpins)):
+        bad.append('vol asset with no pin: ' + n)
+        counts['unpinned'] += 1
+    for n in sorted(vpins):
+        p = vol_assets.get(n)
+        if p is None:
+            bad.append('vol pin with no asset: %s — ضايع' % n)
+            counts['lost'] += 1
+            continue
+        s, size = vpins[n]
+        if os.path.getsize(p) != size:
+            bad.append('vol size mismatch: %s pinned %d, file %d' % (n, size, os.path.getsize(p)))
+        elif sha(p) != s:
+            bad.append('vol sha mismatch: ' + n)
+        else:
+            counts['match'] += 1
+
+    # ٤) معلَن غايب: لازم يكون غايب فعلًا، وله بصمة
+    for n in sorted((missing or set()) & set(root_assets)):
+        bad.append('declared missing but present in assets: ' + n)
+    for n in sorted((missing or set()) - set(pins_root)):
+        bad.append('declared missing but not pinned: ' + n)
+    return {'problems': bad, 'unmeasured': unmeasured, 'counts': counts}
+
+
+def check(root):
+    return check_full(root)['problems']
 
 
 def selftest():
@@ -198,6 +248,16 @@ def selftest():
 
     case('emptySet() form is read', empty_set_form, 'root pin with no asset: sealed.pack')
     case('unpinned root file', unpinned_root, 'root asset with no pin: c.js')
+
+    def stale_root_sha(d, src):
+        # 2026-12-14: مفيش حالة كانت بتقيس «بصمة أصل في الجذر بقيمة غلط بنفس الحجم» — اللي هي
+        # بالظبط عطل screens_snap.json (93636 مقابل 87054 كان بيطلع size mismatch، لكن نفس الحجم
+        # ببايتات مختلفة كان بيعدّي من غير حالة).
+        bad_sha = '0' * 64
+        open(os.path.join(d, INTEGRITY), 'w', encoding='utf-8').write(
+            re.sub(r'("a\.js" to Pair\(")[0-9a-f]{64}', r'\g<1>' + bad_sha, src))
+
+    case('stale root sha', stale_root_sha, 'root sha mismatch: a.js')
     ok = all(r[1] for r in results)
     for n, o, m in results:
         print('SELFTEST %-32s %s %s' % (n, 'PASS' if o else 'FAIL', m))
@@ -212,20 +272,21 @@ def main():
     root = '.'
     if '--tree' in args:
         root = args[args.index('--tree') + 1]
-    bad = check(root)
+    full = check_full(root)
+    bad, unm, c = full['problems'], full['unmeasured'], full['counts']
     src = open(os.path.join(root, INTEGRITY), encoding='utf-8').read()
-    files, vol, missing = parse_pins(src, 'FILES') or {}, parse_pins(src, 'VOL_FILES') or {}, parse_expected_missing(src) or set()
-    root_assets, vol_assets = tree(root, ASSETS), tree(root, os.path.join(ASSETS, 'vol'))
-    print('PINS files=%d vol_pins=%d vol_files=%d expected_missing=%d root_assets=%d'
-          % (len(files), len(vol), len(vol_assets), len(missing),
-             len([n for n in root_assets if '/' not in n])))
-    if bad:
-        for x in bad:
-            print('FAIL ' + x)
-        print('RESULT FAIL problems=%d' % len(bad))
-        return 1
-    print('RESULT PASS')
-    return 0
+    files, vol, missing = parse_pins(src, 'FILES') or {}, parse_pins(src, 'VOL_FILES') or {}, \
+        parse_expected_missing(src) or set()
+    vol_assets = tree(root, os.path.join(ASSETS, 'vol'))
+    print('PINS files=%d vol_pins=%d vol_files=%d expected_missing=%d build_generated=%d'
+          % (len(files), len(vol), len(vol_assets), len(missing), len(BUILD_GENERATED)))
+    for x in unm:
+        print('UNMEASURED ' + x)
+    for x in bad:
+        print('FAIL ' + x)
+    print('RESULT %s · موجود_ومطابق=%d · مولَّد_وغايب=%d · ضايع=%d · بلا_بصمة=%d · مشاكل=%d'
+          % ('FAIL' if bad else 'PASS', c['match'], c['generated'], c['lost'], c['unpinned'], len(bad)))
+    return 1 if bad else 0
 
 
 if __name__ == '__main__':

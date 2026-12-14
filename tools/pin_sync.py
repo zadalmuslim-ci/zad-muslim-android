@@ -51,6 +51,10 @@ def read_entries(path):
 def main(argv):
     root = argv[1] if len(argv) > 1 else '.'
     check = '--check' in argv
+    # 2026-12-14 (رن 49266360098): `--skip NAME` — البصمة دي اتثبتت من مخرج بناء مش من القرص،
+    # فإعادة القراءة من القرص بتمسحها. الأداة كانت بتكتب قيمة القرص فوق الـoverride وتقول PASS،
+    # والـAPK بيطلع ببصمة مش بتاعة الملف اللي جوّاه. الاسم بيتخطّى بالاسم، مش بنمط.
+    skip = {argv[i + 1] for i, a in enumerate(argv) if a == '--skip' and i + 1 < len(argv)}
     kt = os.path.join(root, 'app/src/main/java/com/zadmuslim/app2/Integrity.kt')
     if not os.path.isfile(kt):
         print('pin_sync: مفيش Integrity.kt')
@@ -60,13 +64,17 @@ def main(argv):
         print('pin_sync: مفيش صفوف بصمات في Integrity.kt — الأداة عمياء')
         return 2
 
-    seen, dups, missing, mismatch = {}, [], [], []
+    seen, dups, missing, mismatch, skipped = {}, [], [], [], []
     rows = []
     for line_no, ind, rel, sha, size, ln in entries:
         if rel in seen:
             dups.append(rel)
             continue
         seen[rel] = line_no
+        if rel in skip:
+            skipped.append(rel)
+            rows.append((ind, rel, sha, size, None, None, ln))
+            continue
         p = resolve(root, rel)
         if p is None:
             missing.append(rel)
@@ -77,8 +85,10 @@ def main(argv):
             mismatch.append((rel, sha, a_sha, size, a_size))
         rows.append((ind, rel, sha, size, a_sha, a_size, ln))
 
-    print('صفوف=%d · مسارات_فريدة=%d · مكرر=%d · مفقود=%d · مش_مطابق=%d'
-          % (len(entries), len(seen), len(dups), len(missing), len(mismatch)))
+    print('صفوف=%d · مسارات_فريدة=%d · مكرر=%d · مفقود=%d · مش_مطابق=%d · متخطّى=%d'
+          % (len(entries), len(seen), len(dups), len(missing), len(mismatch), len(skipped)))
+    if skipped:
+        print('  متخطّى (بصمته من مخرج بناء، مش من القرص): ' + ' '.join(sorted(skipped)[:6]))
     for rel, sha, a_sha, size, a_size in mismatch[:10]:
         print('  مش مطابق: %s (مثبّت %s/%d · فعلى %s/%d)' % (rel, sha[:12], size, a_sha[:12], a_size))
     for rel in missing[:10]:

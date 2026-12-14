@@ -65,12 +65,14 @@ def compare(base, inv, inv_order):
 
 
 def run(inv_path, base_path, out=sys.stdout):
+    # 2026-12-14: التلات حالات بس — قاس ونضيف ⇒ 0 · مش قادر يقيس ⇒ غير صفر · قاس ولقى عيب ⇒ غير صفر.
+    # «مش قادر أقيس» + «نجاح» كانت حالة موجودة هنا (return 0) وكانت بتخضر البوابة وهي مش بتقيس.
     if not os.path.isfile(inv_path):
-        out.write("OI SECTIONS: NOT MEASURED — %s is absent (the corpus pack is not in the tree)\n" % inv_path)
-        return 0
+        out.write("OI SECTIONS: UNMEASURED — %s مش موجود (حزمة الكوربس مش في الشجرة) · صفر قياس\n" % inv_path)
+        return 2
     if not os.path.isfile(base_path):
-        out.write("OI SECTIONS: NO BASELINE — %s is absent; inventory present, nothing to compare\n" % base_path)
-        return 0
+        out.write("OI SECTIONS: UNMEASURED — %s مش موجود؛ فيه جرد ومفيش خط أساس ⇒ صفر قياس\n" % base_path)
+        return 2
     inv, inv_order = read_tsv(inv_path)
     base, _ = read_tsv(base_path)
     reg, new, gone, t = compare(base, inv, inv_order)
@@ -116,14 +118,23 @@ def selftest(root):
         print("CAUGHT\ta part disappeared and the gate named it")
     else:
         print("MISSED\ta part disappeared and the gate did not name it"); bad += 1
-    # (د) المدخل غايب ⇒ NOT MEASURED وخروج 0 (قرار main: البناء يمشي)
+    # (د) المدخل غايب ⇒ UNMEASURED وخروج غير صفر.
+    # السلوك القديم كان «NOT MEASURED + خروج 0»، والفحص ده بيثبت إن العيب كان موجود.
     buf = io.StringIO()
     rc = run(os.path.join(d, "nope.tsv"), base, buf)
-    if rc == 0 and "NOT MEASURED" in buf.getvalue():
-        print("CAUGHT\tmissing inventory says NOT MEASURED and does not fail the build")
+    if rc == 2 and "UNMEASURED" in buf.getvalue() and "صفر قياس" in buf.getvalue():
+        print("CAUGHT\tmissing inventory ⇒ UNMEASURED + غير صفر (كان قبل كده PASS)")
     else:
-        print("MISSED\tmissing inventory did not behave as decided"); bad += 1
-    print("SELFTEST: 4 cases · %d missed · %s" % (bad, "PASS" if bad == 0 else "FAIL"))
+        print("MISSED\tmissing inventory did not fail: rc=%d" % rc); bad += 1
+    # (هـ) جرد موجود وخط أساس غايب ⇒ UNMEASURED، مش PASS
+    io.open(inv, "w", encoding="utf-8").write("k1\t1\t100\t5\n")
+    buf = io.StringIO()
+    rc = run(inv, os.path.join(d, "nobase.tsv"), buf)
+    if rc == 2 and "UNMEASURED" in buf.getvalue():
+        print("CAUGHT\tmissing baseline ⇒ UNMEASURED + غير صفر (كان قبل كده PASS)")
+    else:
+        print("MISSED\tmissing baseline did not fail: rc=%d" % rc); bad += 1
+    print("SELFTEST: 5 cases · %d missed · %s" % (bad, "PASS" if bad == 0 else "FAIL"))
     return 0 if bad == 0 else 1
 
 

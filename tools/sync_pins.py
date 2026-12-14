@@ -257,7 +257,11 @@ def write_block(src, name, mapping):
     this script owns the two pin maps, not the whole file."""
     # 2026-12-13: كان لازم سطر واحد على الأقل جوه الخريطة، فخريطة فاضية (`mapOf(\n    )`) مكانتتش
     # بتتلقى والكتابة عليها كانت بتفشل بالـassert. `(?:.*?\n)?` بيسمح بالفاضي عشان HADITH_FILES تتعمّر أول مرة.
-    pat = re.compile(r'    val %s: Map<String, Pair<String, Long>> = mapOf\(\n(?:.*?\n)?    \)\n' % name, re.S)
+    # 2026-12-14 (مسكها سيلفتست --pin-from): النمط القديم `(?:.*?\n)?` كان **بيبلع الخريطة اللي بعدها**
+    # لما الخريطة تكون فاضية (`mapOf(\n    )`): المجموعة الاختيارية بتاخد سطر الإقفال نفسه وتكمّل
+    # لحد `    )` التالي ⇒ VOL_FILES تختفي من الملف. الصفوف شكلها ثابت، فالنمط بيعدّها بالشكل.
+    pat = re.compile(r'    val %s: Map<String, Pair<String, Long>> = mapOf\(\n'
+                     r'(?:        "[^"]+" to Pair\([^\n]*\n)*    \)\n' % name)
     assert pat.search(src), 'block %s not found' % name
     return pat.sub(lambda m: render_block(name, mapping), src, count=1)
 
@@ -457,6 +461,10 @@ def generate(root=None, index_work=None, pins_from=None):
         sb = stamp_new.encode('utf-8')
         integ['oi_search.stamp'] = (hashlib.sha256(sb).hexdigest(), len(sb))
         content['data/oi_search.stamp'] = integ['oi_search.stamp'][0]
+    # أصل اتثبت من مخرج بناء (--pin-from): المانيفست بيتبع نفس البايتات، زي ما التطبيق بيتحقق.
+    for name in sorted(pins_from):
+        if 'data/' + name in content:
+            content['data/' + name] = integ[name][0]
 
     # ---- ٥. المانيفست الأول: بصمته هي اللي بتتثبت في Integrity
     manifest_text = ''.join('%s %s\n' % (content[path], path) for path in sorted(content))
@@ -491,7 +499,8 @@ def generate(root=None, index_work=None, pins_from=None):
     counts = {'integrity': len(integ), 'hadith': len(had), 'content': len(content),
               'assets_sha256': len(aa), 'carried': len(carried), 'clashes': len(clashes)}
     return {'files': files, 'measured': measured, 'notes': notes, 'counts': counts,
-            'carried': carried, 'clashes': clashes, 'root': ROOT}
+            'carried': carried, 'clashes': clashes, 'root': ROOT,
+            'overrides': sorted(pins_from)}
 
 
 def _name_of(line):
@@ -538,8 +547,90 @@ def compare(root, gen):
     return problems
 
 
+def _selftest_tree(tmp):
+    """شجرة صغيرة كفاية: أصلين + vol + الخمسة + الخرائط التلاتة."""
+    A = os.path.join(tmp, 'app/src/main/assets')
+    os.makedirs(os.path.join(A, 'vol/data'))
+    os.makedirs(os.path.join(tmp, 'app/src/main/java/com/zadmuslim/app2'))
+    os.makedirs(os.path.join(tmp, 'tools'))
+    open(os.path.join(A, 'keys.bin'), 'wb').write(b'MAIN-KEYS')
+    open(os.path.join(A, 'a.js'), 'wb').write(b'A')
+    open(os.path.join(A, 'vol/data/v.js'), 'wb').write(b'V')
+    open(os.path.join(A, 'oi_search.stamp'), 'w', encoding='utf-8').write('0' * 32 + '\n')
+    open(os.path.join(A, 'content_manifest.txt'), 'w', encoding='utf-8').write('')
+    open(os.path.join(tmp, 'tools/oi_search.idx.md5'), 'w', encoding='utf-8').write('0' * 32 + '  oi_search.idx.gz\n')
+    open(os.path.join(tmp, 'tools/assets_sha256.txt'), 'w', encoding='utf-8').write('# empty\n')
+    open(os.path.join(tmp, 'app/src/main/java/com/zadmuslim/app2/Integrity.kt'), 'w', encoding='utf-8').write(
+        'package x\n\nobject Integrity {\n'
+        '    val FILES: Map<String, Pair<String, Long>> = mapOf(\n    )\n'
+        '    val VOL_FILES: Map<String, Pair<String, Long>> = mapOf(\n    )\n'
+        '    val HADITH_FILES: Map<String, Pair<String, Long>> = mapOf(\n    )\n'
+        '    val EXPECTED_MISSING: Set<String> = emptySet()\n}\n')
+    return tmp
+
+
+def selftest():
+    """كاناري `--pin-from`: بصمة أصل مولّد في البناء لازم تتحط في الملف، مش قيمة القرص.
+
+    2026-12-14 (رن 49266360098): الـoverride كان بيتقرا ويتطبع، وpost-pass بيقرا القرص فيمسحه،
+    والأداة تقول PASS. الحالتين اللي بيتقاسوا هنا: (١) البصمة الجديدة في الملف، (٢) لو الملف
+    اختلف عن مخرَج المولّد، الفحص بيقول FAIL بالاسم — يعني مستحيل يطلع PASS بقيمة قديمة.
+    """
+    import shutil
+    import tempfile
+    cases = []
+    env = dict(os.environ)
+    os.environ['ZAD_SEAL_RECORD'] = '1'
+    try:
+        d = _selftest_tree(tempfile.mkdtemp(prefix='pinsft-'))
+        ov = os.path.join(d, 'debug-keys.bin')
+        open(ov, 'wb').write(b'DEBUG-KEYS')          # ١٠ بايت، مش زي اللي في الشجرة
+        want = hashlib.sha256(open(ov, 'rb').read()).hexdigest()
+        rc = _run(['sync_pins.py', '--write', d, '--pin-from', 'keys.bin=' + ov])
+        text = open(os.path.join(d, 'app/src/main/java/com/zadmuslim/app2/Integrity.kt'), encoding='utf-8').read()
+        cases.append(('override_value_lands', rc == 0 and want in text,
+                      'rc=%d · البصمة في الملف: %s' % (rc, 'الـoverride' if want in text else 'قيمة القرص')))
+
+        # (٢) الملف اتغيّر بعد الكتابة ⇒ الفحص لازم يمسكه بالاسم (ده اللي بيمنع PASS بقيمة قديمة)
+        disk = hashlib.sha256(open(os.path.join(d, 'app/src/main/assets/keys.bin'), 'rb').read()).hexdigest()
+        clob = text.replace(want, disk)
+        open(os.path.join(d, 'app/src/main/java/com/zadmuslim/app2/Integrity.kt'), 'w', encoding='utf-8').write(clob)
+        left = compare(d, generate(d, None, {'keys.bin': ov}))
+        cases.append(('clobbered_pin_is_caught', any('keys.bin' in x for x in left),
+                      'فروق=%d · أولها: %s' % (len(left), (left[0][:70] if left else 'مفيش'))))
+
+        # (٣) بلا override: البصمة من القرص، والتحقق يعدّي
+        d2 = _selftest_tree(tempfile.mkdtemp(prefix='pinsft-'))
+        rc2 = _run(['sync_pins.py', '--write', d2])
+        text2 = open(os.path.join(d2, 'app/src/main/java/com/zadmuslim/app2/Integrity.kt'), encoding='utf-8').read()
+        want2 = hashlib.sha256(b'MAIN-KEYS').hexdigest()
+        cases.append(('no_override_uses_disk', rc2 == 0 and want2 in text2, 'rc=%d' % rc2))
+        shutil.rmtree(d, ignore_errors=True)
+        shutil.rmtree(d2, ignore_errors=True)
+    finally:
+        os.environ.clear()
+        os.environ.update(env)
+    bad = 0
+    for name, ok, note in cases:
+        print('SELFTEST %-28s %s %s' % (name, 'PASS' if ok else 'FAIL', note))
+        bad += 0 if ok else 1
+    print('SELFTEST %d/%d' % (len(cases) - bad, len(cases)))
+    return 1 if bad else 0
+
+
+def _run(argv):
+    old = sys.argv
+    sys.argv = argv
+    try:
+        return main()
+    finally:
+        sys.argv = old
+
+
 def main():
     args = sys.argv[1:]
+    if '--selftest' in args:
+        return selftest()
     check = '--check' in args
     root = _opt(args, '--tree') or next((a for a in args if not a.startswith('-') and os.path.isdir(a)), ROOT)
     index_work = _opt(args, '--index-work')
@@ -614,6 +705,26 @@ def main():
         print('  carried (بصمة مش مقاسة من بايتات، مش من الشجرة):', ' '.join(gen['carried']))
     for name, pk in gen['clashes'][:10]:
         print('  CLASH:', name, pk)
+
+    # 2026-12-14 (رن 49266360098): post-pass `pin_sync` بيقرا كل بصمة من القرص، فبيمسح بصمة
+    # أصل مولّد في البناء (`--pin-from`) ويكتب قيمة القرص، والأداة تقول PASS. الـoverride بيتخطّى
+    # بالاسم، وبعد كل الكتابة فيه تحقق: الشجرة لازم تكون **حرفيًا** اللي المولّد طلعه.
+    try:
+        import pin_sync
+        _argv = ['pin_sync', root]
+        for n in gen.get('overrides', []):
+            _argv += ['--skip', n]
+        pin_sync.main(_argv)
+    except BaseException as e:
+        print('pin_sync: ' + str(e)[:120])
+
+    left = compare(root, generate(root, index_work, pins_from))
+    if left:
+        print('FAIL — الشجرة بعد الكتابة مش زي مخرَج المولّد (%d فرق):' % len(left))
+        for x in left[:8]:
+            print('  ' + x)
+        return 1
+    print('VERIFIED — الشجرة = مخرَج المولّد، بالاسم والقيمة')
     return 0
 
 
@@ -625,10 +736,4 @@ if __name__ == '__main__':
     # 2026-12-12: `--check` كان بيكتب. pin_sync بينده بعد main() من غير شرط، فـ`--check` كان
     # بيصلّح الشجرة ويسيبها متسخة بدل ما يبلّغ. مقيس: `--check` على c0e804f عدّل Integrity.kt
     # (v7_names.tsv 02f472ec/44803 → b8879d48/46205) ورجّع rc=1 في نفس اللحظة. الفحص ما بيكتبش.
-    if '--check' not in sys.argv and '--check-fast' not in sys.argv and '--vol-only' not in sys.argv:
-        try:
-            import pin_sync
-            pin_sync.main(['pin_sync', ROOT])
-        except BaseException as e:
-            print('pin_sync: ' + str(e)[:80])
     sys.exit(_rc)
