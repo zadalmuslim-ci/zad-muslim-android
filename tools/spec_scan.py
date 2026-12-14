@@ -304,6 +304,24 @@ def scan(root):
         fields = _keys(probe)
         rows.append((sid, " · ".join(src), " · ".join(fields) if fields else "—",
                      _empty_state(body, inner_txt, [c[0] for c in calls])))
+    # 2026-12-14 (عطل مقيس): الملف كان بيطلع صفوف لشاشات **مش مسجّلة** — الجدول بيوصف شاشة
+    # مش موجودة في السجل، فـG83 بتقول «صفوف لشاشات مش مسجّلة». الفلتر على السجل نفسه.
+    try:
+        import importlib.util as _iu2
+        _sp2 = _iu2.spec_from_file_location("_g2", os.path.join(root, "tools", "gates.py"))
+        _g2 = _iu2.module_from_spec(_sp2)
+        _sys_path = list(sys.path)
+        sys.path.insert(0, os.path.join(root, "tools"))
+        sys.path.insert(0, os.path.join(root, "tools", "gate"))
+        _sp2.loader.exec_module(_g2)
+        registered = set(_g2._screen_ids(root))
+        sys.path[:] = _sys_path
+        dropped = [r[0] for r in rows if r[0] not in registered]
+        rows = [r for r in rows if r[0] in registered]
+        if dropped:
+            print("# شال %d صف لشاشة مش مسجّلة: %s" % (len(dropped), dropped[:6]))
+    except Exception as e:  # noqa: BLE001
+        print("# ⚠️ فلتر السجل مش اشتغل (%s) — الصفوف زي ما هي" % e)
     return rows, unclear, ""
 
 
@@ -343,11 +361,27 @@ def main():
             f.write("%s\t%s\tspec\t%s\t%s\n"
                     % (sid, _flat(src), _flat(fields), _flat(empty)))
     print("# كتبت %s (%d صف)" % (out, len(rows)))
-    # العدد اليدوي = شاشات مسجّلة من غير صف. بيتكتب مع الجدول عشان G83 تطابق من غير خطوة يدوية.
+    # 2026-12-14 (عطل مقيس · G83): كان بيكتب عدد «مش واضح» (صفر) في حين إن «اليدوي» عند G83
+    # = الشاشات المسجّلة اللي **مالهاش صف** في الجدول (٧١). رقمين لمعنيين مختلفين، والسقف بيطلع صفر
+    # والباقي يعدّي على الفاضي. السقف بقى بنفس تعريف G83: مسجّلة − ليها صف.
     base = os.path.join(root, "tools", "SPEC_BASELINE.txt")
+    try:
+        sys.path.insert(0, os.path.join(root, "tools"))
+        import importlib.util as _iu
+        _sp = _iu.spec_from_file_location("_g", os.path.join(root, "tools", "gates.py"))
+        _g = _iu.module_from_spec(_sp)
+        sys.path.insert(0, os.path.join(root, "tools", "gate"))
+        _sp.loader.exec_module(_g)
+        registered = set(_g._screen_ids(root))
+    except Exception as e:  # noqa: BLE001
+        print("# ⛔ مش قادر أقرا الشاشات المسجّلة (%s) — السقف مش هيتكتب" % e)
+        return 3
+    have = {r[0] for r in rows}
+    manual = sorted(registered - have)
     with open(base, "w", encoding="utf-8") as f:
-        f.write("%d\n" % len(unclear))
-    print("# كتبت %s (=%d)" % (base, len(unclear)))
+        f.write("%d\n" % len(manual))
+    print("# كتبت %s (=%d) · المسجّلة=%d · ليها صف=%d · يدوي=%d %s"
+          % (base, len(manual), len(registered), len(registered & have), len(manual), manual[:6]))
     return 0
 
 
