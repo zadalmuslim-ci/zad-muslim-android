@@ -139,6 +139,34 @@ class DesignRulesTest {
     }
 
     /**
+     * 2026-12-14 (عطل مقيس، رن 49208779890): `scanTextSizes` كان بيقرا السطور **خام**، فالتقط
+     * `52.sp` من **تعليق** في `DesignSpec.kt:14` وسمّاه «نص أكبر من سقف دوره». التعليق مش كود —
+     * نفس العيلة اللي في `ERRORS.md`. الفاحص بقى بيشيل التعليقات **مع الحفاظ على عدد السطور**،
+     * عشان أرقام السطور في الرسايل تفضل صح.
+     */
+    private fun stripCommentsKeepingLines(t: String): List<String> {
+        var inBlock = false
+        return t.lines().map { raw ->
+            val sb = StringBuilder(); var i = 0
+            while (i < raw.length) {
+                if (inBlock) {
+                    val e = raw.indexOf("*/", i)
+                    if (e < 0) i = raw.length else { inBlock = false; i = e + 2 }
+                } else {
+                    val b = raw.indexOf("/*", i); val l = raw.indexOf("//", i)
+                    val line = if (b < 0) Int.MAX_VALUE else b
+                    when {
+                        l in 0 until line -> { sb.append(raw, i, l); i = raw.length }
+                        b >= 0 -> { sb.append(raw, i, b); inBlock = true; i = b + 2 }
+                        else -> { sb.append(raw, i, raw.length); i = raw.length }
+                    }
+                }
+            }
+            sb.toString()
+        }
+    }
+
+    /**
      * فحص سقف أحجام النص على أي قايمة ملفات — مستخرج من التست عشان الكاناري يقيس **نفس** المنطق
      * على ملف مزروع، مش نسخة تانية منه. بيرجّع (عدد المواضع المقاسة، المخالفات).
      */
@@ -152,7 +180,7 @@ class DesignRulesTest {
         val bad = ArrayList<String>()
         var seen = 0
         for (f in files) {
-            val lines = f.readLines()
+            val lines = stripCommentsKeepingLines(f.readText())
             for (i in lines.indices) {
                 for (m in size.findAll(lines[i])) {
                     if (notASize.containsMatchIn(lines[i].substring(0, m.range.first))) continue
@@ -210,6 +238,20 @@ class DesignRulesTest {
      * الدور بيتقرا من أقرب `Role.X` في ±٦ أسطر؛ ولو مفيش دور، السطر بيتحسب BODY — يعني القراءة التقريبية
      * بتغلط في اتجاه المنع مش في اتجاه السماح.
      */
+    /**
+     * 2026-12-14 (شرط main): الاستثناء لازم يبقى **بالفئة** ومعه كاناري يثبت إنه مش بيبلع مخالفة حقيقية.
+     * التعليق مايتحسبش، والكود الحقيقي بيتحسب — الاتنين على نفس الملف المزروع.
+     */
+    @Test fun canaryACommentIsNotATextSize() {
+        val planted = TestPaths.out("canary/SizeCommentCanary.kt")
+        planted.writeText("// fontSize = 70.sp\n/* TextUnit(80f) */\nval ok = 1\n")
+        val fromComment = scanTextSizes(listOf(planted)).second
+        assertTrue("تعليق اتحسب مقاس: " + fromComment, fromComment.isEmpty())
+        planted.writeText("val t = 70.sp\n")
+        val fromCode = scanTextSizes(listOf(planted)).second
+        assertTrue("مقاس حقيقي في الكود مااتمسكش", fromCode.isNotEmpty())
+    }
+
     @Test fun handWrittenTextSizeStaysUnderItsRoleCeiling() {
         // الحدود والـregexes اتنقلوا لـ[scanTextSizes] عشان الكاناري يقيس نفس المنطق بالظبط.
         // 2026-12-13 (قرار main): نفس النمط — كاناري مزروع الأول، وبعدين صفر مخالفات على الشجرة.
