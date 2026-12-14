@@ -30,7 +30,7 @@ CorpusSearchIndex.unknownTerms	app/src/main/java/com/zadmuslim/app2/CorpusSearch
 UnifiedSearchScreen.corpusThrow	app/src/main/java/com/zadmuslim/app2/UnifiedSearchScreen.kt	90	SILENT_EMPTY	ReadFail.fail("search.corpus"
 UnifiedSearchScreen.ensure	app/src/main/java/com/zadmuslim/app2/UnifiedSearchScreen.kt	120	SILENT_EMPTY	ReadFail.fail("search.app"
 Screens.roms	app/src/main/java/com/zadmuslim/app2/Screens.kt	158	SILENT_EMPTY	ReadFail.fail("screens.roms"
-BootCounter.num	app/src/main/java/com/zadmuslim/app2/BootCounter.kt	40	SILENT_EMPTY	ReadFail.fail("boot.count"
+BootCounter.num	app/src/main/java/com/zadmuslim/app2/BootCounter.kt	40	OK_SWALLOWED	OK_SWALLOWED: عدّاد الإقلاع
 PeriodicCheck.num	app/src/main/java/com/zadmuslim/app2/PeriodicCheck.kt	51	SILENT_EMPTY	ReadFail.fail("periodic.stamp"
 SettingsV2.selfCheck	app/src/main/java/com/zadmuslim/app2/SettingsV2.kt	445	SILENT_EMPTY	ReadFail.fail("selfcheck.run"
 FeelingStates.parse	app/src/main/java/com/zadmuslim/app2/FeelingStates.kt	80	SILENT_EMPTY	ReadFail.fail("feelings"

@@ -350,7 +350,7 @@ private fun CorpusStatus(q: String, busy: Boolean, r: SearchResult?, fault: Stri
             CorpusSearchIndex.statusLine()
         busy -> "بدوّر…"
         q.trim().length < 2 -> "اكتب حرفين على الأقل · " + CorpusSearchIndex.statusLine()
-        qs == CorpusSearchIndex.QueryState.BROKEN -> "البحث مش شغال — تعذّر تنفيذ الاستعلام. جرّب تاني، ولو فضل كده افتح التطبيق من جديد."
+        qs == CorpusSearchIndex.QueryState.BROKEN -> "النتايج ناقصة — البحث ماتنفّذش. دوس تاني، ولو فضل كده افتح التطبيق من جديد."
         r == null -> CorpusSearchIndex.statusLine()
         r.total == 0 -> "مفيش فقرة فيها " + r.terms.joinToString(" ")
         r.partial -> "مفيش فقرة فيها كل الكلمات. أقرب ${ar("${r.hits.size}")} نتيجة" +

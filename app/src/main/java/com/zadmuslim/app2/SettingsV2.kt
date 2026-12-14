@@ -475,7 +475,7 @@ private fun ZadFullTestButton(d: ZadIdentity.Direction, p: ZadIdentity.Palette) 
                         }
                     }
                     busy = false
-                    line = if (r == null) "الفحص ما اشتغلش — " + (why ?: "السبب مش معروف")
+                    line = if (r == null) "الفحص ما اشتغلش — دوس تاني (" + (why ?: "السبب مش معروف") + ")"
                     else "الدورات: " + ar(r.passedCycles) + " من " + ar(r.cycles) +
                         " · فحوص " + ar(r.checks) + " · فاشلة " + ar(r.failed) +
                         " · " + ar(r.ms.toString()) + " مللي"

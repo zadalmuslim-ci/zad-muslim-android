@@ -397,7 +397,7 @@ fun AdhanSettings(ctx: Context, onPreview: (String) -> Unit = {}) {
     }
     if (openFail) {
         Text(
-            "مقدرتش أفتح إعدادات النظام — افتحها بنفسك: إعدادات الجهاز ← التطبيقات ← زاد المسلم ← الإشعارات.",
+            "مقدرتش أفتح إعدادات النظام — المواقيت محسوبة يدوي دلوقت، راجعها. افتح الإعدادات بنفسك: إعدادات الجهاز ← التطبيقات ← زاد المسلم ← الإشعارات.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error,
             modifier = Modifier.testTag("adhan_settings_fault"),
         )

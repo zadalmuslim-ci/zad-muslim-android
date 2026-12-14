@@ -140,7 +140,7 @@ fun WordTapText(
                             } catch (e: Throwable) {
                                 ErrLog.log("TAP", "long-press offset failed: " + e.javaClass.simpleName)
                                 // 2026-12-14: ضغطة طويلة مش قادرة تتحوّل لموضع = الضغطة بتضيع بلا أثر.
-                                Faults.bad("tap.long", "تعذّر تحديد الكلمة تحت الإصبع", e)
+                                Faults.bad("tap.long", "الضغطة ماوصلتش — دوس تاني", e)
                                 -1
                             }
                             if (off >= 0) onLongPressOffset(off)
@@ -153,7 +153,7 @@ fun WordTapText(
                     } catch (e: Throwable) {
                         // ضغطة مش قادرة تتحوّل لكلمة = الضغطة بتضيع بلا أثر. السبب بيتسجّل بدل ما تختفي.
                         ErrLog.log("TAP", "getOffsetForPosition failed: " + e.javaClass.simpleName)
-                        Faults.bad("tap.word", "تعذّر تحويل الضغطة لكلمة", e)
+                        Faults.bad("tap.word", "الضغطة ماوصلتش — دوس تاني", e)
                         return@detectTapGestures
                     }
                     val w = AyahWords.at(text, off) ?: return@detectTapGestures

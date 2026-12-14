@@ -552,7 +552,7 @@ object CorpusSearchIndex {
             } else if (source == "index") {
                 "الفهرس المشحون: ${ar(s.books)} كتابًا · ${ar(s.paragraphs)} قسمًا · ${ar(s.terms)} كلمة · ${ar(mb)} م.ب · اتفتح ${ar(ZsiIndex.opens)} مرة" +
                     // 2026-12-14: ناقص في الفهرس المشحون لازم يتقال حتّى وهو مستخدم؛ قبل كده كان بيتعرض في مسار البديل بس.
-                    (if (lastWhy.isEmpty()) "" else " · ناقص ($lastWhy)")
+                    (if (lastWhy.isEmpty()) "" else " · النتايج ناقصة ($lastWhy)")
             } else {
                 "الفهرس: ${ar(s.books)}/${ar(s.total)} كتابًا · ${ar(s.paragraphs)} فقرة · ${ar(s.terms)} كلمة · ${ar(mb)} م.ب" +
                     (if (s.capped) " (وقف عند سقف الذاكرة)" else "") +
