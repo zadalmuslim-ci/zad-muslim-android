@@ -202,7 +202,27 @@ object Oi {
      * مقيس على المشحون (١٬٠٤٢ ملف · ٨٢٦٬٩٣١ عنوان): 7,198 عنوان فيهم `ms`+أرقام (0.870%)، وكلهم
      * محاطين بمسافتين ⇒ شيل العلامة بمسافة آمن. **العرض بس — `oi_lz` ما بيتغيّرش.**
      */
-    fun shownTitle(title: String): String = DisplayText.of(title)
+    fun shownTitle(title: String): String {
+        if ("ms" !in title) return title
+        var t = title
+        // بالعكس عشان الإزاحات تفضل صح بعد كل شيل.
+        MS_ONLY.findAll(title).toList().asReversed().forEach { m ->
+            val before = title.getOrNull(m.range.first - 1)
+            val after = title.getOrNull(m.range.last + 1)
+            t = when {
+                // محاط بمسافتين (١٠٠٪ من الـ7,198): يتشال هو والمسافة اللي بعده ⇒ «ما جاء» مش «ماجاء».
+                before == ' ' && after == ' ' -> t.removeRange(m.range.first, m.range.last + 2)
+                // ملزوق بحرفين: مسافة مكانه عشان الكلمتين ما يتلزقوش.
+                before?.isLetterOrDigit() == true && after?.isLetterOrDigit() == true ->
+                    t.replaceRange(m.range, " ")
+                else -> t.removeRange(m.range)
+            }
+        }
+        return t
+    }
+
+    /** علامة المسح وحدها — **مش** `DisplayText.of` كله. */
+    private val MS_ONLY = Regex("ms[0-9]+")
 
     /** الأقسام كما تُعرض: كل نص يعدّي تفكيك وسوم ويكي مصدر (Markers)، وبعده ضم وقت العرض. */
     fun sections(book: OiBook, volId: Int): List<BookSection>? {
