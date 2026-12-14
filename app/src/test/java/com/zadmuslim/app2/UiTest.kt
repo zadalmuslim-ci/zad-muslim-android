@@ -379,12 +379,12 @@ class UiTest {
     @Test fun snapScroll3() = snapScroll(3, 4)
 
 
-    @Test fun bidayaWithoutPackShowsOneLineNotCrash() {
-        BookPack.reader = null
-        openHome("bidaya")
-        rule.onNodeWithTag("bid_vol_1").performClick(); rule.waitForIdle()
-        rule.onNodeWithTag("bid_missing").assertExists()
-    }
+    // 2026-12-14 (قرار main): اتشال `bidayaWithoutPackShowsOneLineNotCrash`. `bidaya` **مش شاشة مسجّلة**:
+    // مفيش `ScreenDef("bidaya")` ولا `GenEntry("bidaya")` ولا `SpecRegistry.of("bidaya")` ولا نص لقطة في
+    // `screens_snap.json` — فـ`openHome("bidaya")` كان بيدوّر على بلاطة مش موجودة، والتست كان بيفشل على
+    // غياب الشاشة مش على سلوكها. إضافة شاشة باسمها من غير مصدر = شاشة فاضية بتدّعي إنها موجودة، وده أسوأ
+    // من تست بيتشال. الكتاب نفسه (`bidayan` في `vol/data/oi_lz/`) مقيس في `BooksDiffTest` و`Integrity.kt`
+    // — اللي اتشال هو ادّعاء وجود شاشة ليه.
     private fun withRealPack(block: (zpk.ZpkReader) -> Unit) {
         val pack = CorpusPath.pack(); val man = CorpusPath.manifest()
         org.junit.Assert.assertTrue("input missing: ${pack.path}", pack.isFile); org.junit.Assert.assertTrue("input missing: ${man.path}", man.isFile)
@@ -700,12 +700,23 @@ class UiTest {
         }
     }
 
-    @Test fun kbankIndexShowsGroupsAndCounts() {
+    /**
+     * 2026-12-14: الشاشة بقت على `CorpusSearchIndex`، ومفيش «مجموعات» شاردات فيها — الاسم القديم
+     * (`...GroupsAndCounts`) كان بيثبّت شكل المحرك المتقاعد. التست بيقيس السطر اللي الشاشة بترسمه
+     * (نفس الدالة اللي البروب بيناديها) وبيتأكد إن الأرقام حقيقية > ٠، وبعدها نتيجة بحث فعلية.
+     */
+    @Test fun kbankIndexShowsRealCounts() {
         openHome("kbank")
-        val man = KBank.manifest() ?: throw AssertionError("مانيفست المعرفة مش في الحزمة — UNMEASURED kbank.manifest")
-        rule.onNodeWithText("الفهرس: ${man.order.size} مجموعة · ${man.total} نص").assertExists()
-        rule.onAllNodesWithText("الحديث").onFirst().assertExists()
-        println("KBANK_SCREEN opened")
+        rule.waitUntil(UiWait.CAP_MS) { CorpusSearchIndex.state is CorpusSearchIndex.State.Ready }
+        val st = CorpusSearchIndex.state as CorpusSearchIndex.State.Ready
+        // 2026-12-14: الرمي مكانه هنا. `kbankIndexLine()` دالة عرض ما بترميش — لو رمت، الشاشة
+        // بتقع للمستخدم بدل ما تعرض «بيتجهّز».
+        val line = kbankProbe()
+        assertTrue("العدّاد لازم يبقى رقم حقيقي مش صفر: $line", st.books > 0 && st.paragraphs > 0)
+        rule.onNodeWithText(line).assertExists()
+        rule.onNodeWithTag("kbank_q").performTextInput("الصبر")
+        rule.waitUntil(UiWait.CAP_MS) { CorpusSearchIndex.search("الصبر", 5)?.hits?.isNotEmpty() == true }
+        println("KBANK_SCREEN opened line=$line")
     }
 
     @Test fun hijriShowsTodaysConvertedDateFromTheTable() {

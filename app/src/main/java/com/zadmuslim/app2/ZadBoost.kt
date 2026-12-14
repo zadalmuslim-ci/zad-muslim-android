@@ -84,9 +84,16 @@ object ZadBoost {
             )
             t.size.toString() + " موقّت"
         }
+        // 2026-12-14: كان بيسأل `KBank.manifest()`، والمانيفست ده مش في أي حزمة مشحونة
+        // (`data/search` صفر مدخل في zad_corpus.pack، و gap252 متقاعدة) ⇒ الخطوة كانت بترمي استثناء
+        // في كل تشخيص. الفهرس الحقيقي هو `oi_search.idx.gz`، وحالته بتتقال زي ما هي بدل رمي كاذب.
         steps += timed("فهرس المكتبة") {
-            KBank.manifest() ?: throw IllegalStateException("بحث المكتبة مش مستورد")
-            "فهرس البحث جاهز"
+            when (val st = CorpusSearchIndex.state) {
+                is CorpusSearchIndex.State.Ready -> "فهرس البحث جاهز: " + st.books + " كتاب · " + st.paragraphs + " فقرة"
+                is CorpusSearchIndex.State.Failed -> throw IllegalStateException("فهرس البحث فشل: " + st.reason)
+                is CorpusSearchIndex.State.Building -> "فهرس البحث بيتجهّز: " + st.paragraphs + " فقرة من " + st.total
+                CorpusSearchIndex.State.Idle -> "فهرس البحث لسه ما اتبناش — بيتفتح مع شاشة البحث"
+            }
         }
         steps += timed("ذاكرة النصوص المؤقتة") {
             val bytes = LazyData.cacheBytes()
