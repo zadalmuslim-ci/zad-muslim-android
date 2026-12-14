@@ -20,7 +20,7 @@ bfedbad3bef3dc521360dcf580c3fc71f68176eb63d22bdb9286b7d5417ae7d0  ./.github/work
 7ba96d45c2759fe1dd50fd87afe4ba87c8b38596f997463d88aa571a59c90dc5  ./.github/workflows/fast-lane.yml
 9ba815b082829e90ac32ed99031bd12b5e4b8307e35b3c585e660dcafa11ff21  ./.github/workflows/gate-selftest.yml
 d053e041eedc610e8be81fe528ed098125b32027a77e31ed0128e5216f0208f2  ./.github/workflows/gates.yml
-d304718ccbb5f6e51264315059c9316a8610f325848480745ca6013474fbe965  ./.github/workflows/judge.yml
+9274048ed754186f9dceae695cb26b05bb4bbf3b86ff1b976eef5a173e9c0733  ./.github/workflows/judge.yml
 cd61cf53d7228f64e59a0b3e370638530b90b9d8c414bdb508b55a19fb5a130c  ./.github/workflows/measures.yml
 5842a686899dc0c78e0ffc0cb0e088c740a902c75454c55a22abe9c8a7e6a5df  ./.github/workflows/motion.yml
 bd9b540b499f468cd58d5fd6b5145142aded33315864ef2c0f5de1883247c0a1  ./.github/workflows/mushaf-pack.yml
@@ -2716,7 +2716,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
 6ac7fa403703444edb90663b2f78a2e0b37a96618ac2c2227a98abe05a16c5a9  ./docs/NEEDS_SOURCE.md
-91a4669165a3be3d3d5c5dba86cf3f2a3d2f5b6c1cee54ef23f74bf0b23ef66f  ./docs/NUMBERS.md
+ef6cfb3b7e7373a574060e05f64870bdccae517ce4fa7f9e62c404365d7d762e  ./docs/NUMBERS.md
 966b3b11e987fc2df36dfe5d3172f6b461d0c1ecc0d7a50dbbb117852445fadc  ./docs/ORPHAN_ROWS.tsv
 3e84b8ffa831bc823f9bafdc6e36b3d227048b1bd026cf96936204e61c009efe  ./docs/PROCEDURE_VERIFY.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
