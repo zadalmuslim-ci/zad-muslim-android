@@ -12,7 +12,7 @@ import java.io.File
  *
  * العيب: `table` كانت `(it as Double).toInt()`، فقيمة مش رقم ⇒ `ClassCastException`، وصف بعمودين ⇒
  * `IndexOutOfBoundsException` جوّه `spans`/`card`/`juz` (نفس صنف V74). الإصلاح على أربع نقاط:
- * `table` (صف ٣ أعمدة أرقام + عدّاد `tableRejected`)، `spans` (فاضي لصف قصير)، `card` (فلترة قبل
+ * `table` (صف ٣ أعمدة أرقام + قايمة `tableRejected` بمعرّف كل صف)، `spans` (فاضي لصف قصير)، `card` (فلترة قبل
  * القراءة)، `juz` (كارت فاضي للصف التالف). كل نقطة ليها كاناري هنا.
  */
 class QToolsTableTest {
@@ -39,7 +39,8 @@ class QToolsTableTest {
         )
         val t = zadcore.QTools.table(raw)
         assertEquals("الصفوف المقبولة", 1, t.size)
-        assertEquals("الصفوف المرفوضة", 3, zadcore.QTools.tableRejected)
+        assertEquals("الصفوف المرفوضة", 3, zadcore.QTools.tableRejected.size)
+        assertTrue("كل صف مرفوض ليه معرّف", zadcore.QTools.tableRejected.all { it.startsWith("row[") })
         assertEquals("الصف المقبول", listOf(1, 2, 3), t[0].toList())
     }
 
@@ -71,11 +72,11 @@ class QToolsTableTest {
         val pagesRejected = zadcore.QTools.tableRejected
         val juz = zadcore.QTools.table(parsed["juz"])
         val juzRejected = zadcore.QTools.tableRejected
-        println("PAGES rows=" + pages.size + " rejected=" + pagesRejected + " · JUZ rows=" + juz.size + " rejected=" + juzRejected)
+        println("PAGES rows=" + pages.size + " rejected=" + pagesRejected.size + " · JUZ rows=" + juz.size + " rejected=" + juzRejected.size)
         assertTrue("جدول الصفحات مش فاضي", pages.size > 0)
-        assertEquals("صفوف صفحات مرفوضة", 0, pagesRejected)
+        assertTrue("صفوف صفحات مرفوضة: " + pagesRejected, pagesRejected.isEmpty())
         assertTrue("جدول الأجزاء مش فاضي", juz.size > 0)
-        assertEquals("صفوف أجزاء مرفوضة", 0, juzRejected)
+        assertTrue("صفوف أجزاء مرفوضة: " + juzRejected, juzRejected.isEmpty())
         for (r in pages) assertEquals("صف صفحة", 3, r.size)
         for (r in juz) assertEquals("صف جزء", 3, r.size)
     }

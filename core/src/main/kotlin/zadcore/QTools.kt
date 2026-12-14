@@ -73,17 +73,22 @@ object QTools {
      * IndexOutOfBounds في st[1]/x[2] (نفس صنف V74). الصف مش ثلاثي بيتسقّط، والعدد في tableRejected.
      */
     fun table(v: Any?): List<IntArray> {
-        var rejected = 0
-        val out = (v as? List<*>).orEmpty().mapNotNull { r ->
+        val rejected = ArrayList<String>()
+        val out = (v as? List<*>).orEmpty().mapIndexedNotNull { idx, r ->
             val row = (r as? List<*>)?.mapNotNull { (it as? Number)?.toInt() }
-            if (row != null && row.size == 3) row.toIntArray() else { rejected++; null }
+            if (row != null && row.size == 3) row.toIntArray()
+            else { rejected.add("row[" + idx + "]: " + (r?.toString() ?: "null").take(40)); null }
         }
         tableRejected = rejected
         return out
     }
 
-    /** عدد الصفوف المرفوضة في آخر نداء لـtable — للتشخيص والتست، مش قرار. */
-    @Volatile var tableRejected: Int = 0
+    /**
+     * الصفوف المرفوضة في آخر نداء لـ[table] — **معرّف كل صف**، مش عدّاد: `row[42]: …`.
+     * 2026-12-14 (قرار main): العدّاد بيقول «فيه ٣ تالفين»، والقايمة بتقول **أنهي** صفوف فيتصلّحوا
+     * من المصدر. العدد = `tableRejected.size`.
+     */
+    @Volatile var tableRejected: List<String> = emptyList()
 }
 
 /** Ports of _flatIndex/_verseAt/pageOfAyah and the page model of Views.mushaf (extra.js). */

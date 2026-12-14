@@ -93,9 +93,12 @@ def main():
         open(p, "w").write(gone)
         m3 = scan(t)
         ok3 = len(m3) == 1 and not m3[0]["ok"] and not m3[0]["found"]
+        os.remove(p)
+        open(os.path.join(t, "core/src/main/kotlin/B.kt"), "w").write("fun g() { use(1) }\n")
+        ok4 = len(scan(t)) == 0
         shutil.rmtree(t)
-        print("سليم: %s · علامة غلط: %s · مصدر مش موجود: %s" % (ok1, ok2, ok3))
-        ok = ok1 and ok2 and ok3
+        print("سليم: %s · علامة غلط: %s · مصدر مش موجود: %s · بلا علامات: %s" % (ok1, ok2, ok3, ok4))
+        ok = ok1 and ok2 and ok3 and ok4
         print("SELFTEST", "PASS" if ok else "FAIL")
         return 0 if ok else 1
     tree = sys.argv[1] if len(sys.argv) > 1 else "."

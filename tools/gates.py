@@ -11401,3 +11401,28 @@ if __name__ == "__main__":
         elif _a.startswith("--skip="):
             _skip = {x.strip() for x in _a.split("=", 1)[1].split(",") if x.strip()}
     sys.exit(run(_args[0], _skip))
+
+def G413(root):
+    """علامة arity مقيسة: كل `// arity:N src:…` لازم يكون مصدرها موجودًا فوقها بعدد عناصر = N.
+
+    2026-12-14: مواضع فهرسة [1] على قوائم متغيّرة الطول اتقفلت بالكلام («آمن بالبناء»)، والكلام
+    ما بيمنعش الرجوع. العلامة هنا شكل بيتقرا آليًا، والبوابة بتتحقق من تلات حاجات: الرقم صحيح،
+    المصدر موجود حرفيًا في السطور اللي فوق، وعدد عناصره == المعلن. شجرة بلا علامات = MISSING.
+    """
+    import importlib.util as _iu
+    _p = _gate_mod_path(root, "gate_arity_marks.py")
+    _spec = _iu.spec_from_file_location("gate_arity_marks", _p)
+    _m = _iu.module_from_spec(_spec)
+    _spec.loader.exec_module(_m)
+    _sel = _m.main(["--selftest"])
+    if _sel != 0:
+        return False, "ARITY_SELFTEST_FAIL — البوابة نفسها مش متحققة (P36)"
+    _marks = _m.scan(root)
+    _bad = [x for x in _marks if not x["ok"]]
+    _msg = "MARKERS=%d VERIFIED=%d BAD=%d" % (len(_marks), len(_marks) - len(_bad), len(_bad))
+    if not _marks:
+        return False, "MISSING: " + _msg + " — مفيش ولا علامة، البوابة مش قايسة حاجة"
+    if _bad:
+        _msg += " · " + "; ".join("%s:%d معلن=%d مقيس=%s" % (x["file"], x["line"], x["want"], x["got"]) for x in _bad[:3])
+    return (not _bad), _msg[:300]
+
