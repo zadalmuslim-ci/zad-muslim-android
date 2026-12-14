@@ -78,7 +78,7 @@ object Integrity {
         "oi_books.json" to Pair("4afd450bea60c0c05c47c394cf2653a83a164dc68e0730f9834566907d5054f7", 341962L),
         "oi_new6.manifest" to Pair("4fafc04791496934a17f175142096c88501179a4aff02da4b497c86804cdbb4c", 532L),
         "oi_new6.pack" to Pair("901e7315f3fb5587e874180316fdb1f7f356050dc800cfbd618dc0df23b96dd5", 2542145L),
-        "oi_search.idx.gz" to Pair("27b8147efd38c3ef80bc758d9c2ca37bdb9eb099667a5451734ccd3e795f0e19", 10164314L),
+        "oi_search.idx.gz" to Pair("6b4905e738d6533c8b1f75ce7bbd8d20401363fe2cfe5fc06ee36aaae75b709e", 36731579L),
         "oi_search.stamp" to Pair("0aca79861953987ae6962cfc914018359503d124c902486260f2f2240ee29a14", 33L),
         "onthisday.json" to Pair("87691f736d64d80d6a8b7d93fda77d926d70ea4bc3c34706cd8af39c2d529ca6", 220887L),
         "pages.js" to Pair("a0209a165452fd8148e03435c07e1352c4fa1816b89932773b081188caf0d457", 7301L),
@@ -1352,7 +1352,7 @@ object Integrity {
      * 2026-12-14: `Guard.verifyServed` asked `FILES` only, so every file pinned in `HADITH_FILES` or
      * `VOL_FILES` was served and repaired with no verification at all. Measured before this: 198 of the
      * 1,242 shipped files were reachable through the serve path; after: 1,241 (the one left is
-     * `oi_search.idx.gz.gz`, which carries no pin in any map).
+     * `oi_search.idx.gz.gz`, which carries no pin in any map — and note that name has gz twice, so it names no real file).
      */
     fun pin(name: String): Pair<String, Long>? = FILES[name]
         ?: HADITH_FILES[name] ?: HADITH_FILES["data/$name"]
