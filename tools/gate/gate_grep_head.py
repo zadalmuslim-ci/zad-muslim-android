@@ -19,8 +19,12 @@ import tempfile
 
 # grep ... | head  (also  grep ... | tail)
 BAD = re.compile(r'grep\b[^\n|]*\|\s*(head|tail)\b')
-SCAN_DIRS = ('tools',)
-SCAN_EXT = ('.sh', '.py', '.bash')
+# 2026-12-14 (قرار main، بدليل من الليلة): النطاق `tools` + `.github`.
+# السبب: خطوات الشِل جوّه الـworkflows هي نفس الصنف — أمر بيطلّع إجابة والإجابة بتتخد كحقيقة.
+# (في نفس الليلة: `ls` رجّع 2 وقتل خطوة، و`$NF` قرا العمود الغلط، والرقم اللي طلع اتاخد كقياس.)
+# بره النطاق: `app/` و`content/` — القاعدة دي بتقرا سكربتات شِل/بايثون، والكوتلن مش من مدخلاتها.
+SCAN_DIRS = ('tools', '.github')
+SCAN_EXT = ('.sh', '.py', '.bash', '.yml', '.yaml')  # الـworkflows نفسها: خطوة `run:` شِل
 ALLOW = 'tools/gate/grep_head_allow.tsv'
 SELF = 'tools/gate/gate_grep_head.py'   # the gate quotes the pattern; scanning itself always hits
 
@@ -107,7 +111,7 @@ def main(argv):
         return selftest()
     root = argv[argv.index('--tree') + 1] if '--tree' in argv else '.'
     ok, problems, m = check(root)
-    print('SCANNED=%d HITS=%d' % (m['scanned'], len(problems)))
+    print('SCANNED=%d HITS=%d scope=%s' % (m['scanned'], len(problems), ','.join(SCAN_DIRS)))
     for x in problems:
         print('::error::' + x)
     print('PASS' if ok else 'FAIL')
