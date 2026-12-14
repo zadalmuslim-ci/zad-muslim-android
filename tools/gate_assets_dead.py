@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+# © زاد المسلم · 2026
+"""ملف في `app/src/main/assets/` محدش بيقراه ومش في المانيفست = بناء فاشل.
+
+**المشكلة اللي بتحلها (مقاسة 2026-12-14):** `app/src/main/assets/oi_search.idx.gz.gz` — **10,164,314
+بايت** — كان في الشجرة، مش في الـAPK، ومش هو اللي التطبيق بيفتحه، ومع ذلك بصمته كانت قاعدة على اسم
+الفهرس الحقيقي في `Integrity.kt`. ملف ميت ١٠ ميجا عدّى من غير ما حد يشوفه.
+
+**القاعدة:** الملف بيتحسب «مقروء» لو واحد من التلاتة:
+  ١. اسمه (basename) أو مساره النسبي مكتوب كنص في أي مصدر كوتلن (`app/src/main`, `app/src/main/kotlin`,
+     `core/src`).
+  ٢. اسمه في `app/src/main/assets/content_manifest.txt`.
+  ٣. اسمه في `tools/assets_sha256.txt`.
+
+غير كده = ميت. `--list` بيطبع القايمة بس (خروج 0)، والافتراضي بيحكم (خروج 1 لو فيه واحد).
+
+    python3 tools/gate_assets_dead.py --tree .            # يحكم
+    python3 tools/gate_assets_dead.py --tree . --list     # يعرض بس
+"""
+import argparse
+import os
+import re
+import sys
+
+SRC_DIRS = ('app/src/main/java', 'app/src/main/kotlin', 'core/src')
+ASSETS = 'app/src/main/assets'
+MANIFEST = os.path.join(ASSETS, 'content_manifest.txt')
+ASSETS_SHA = 'tools/assets_sha256.txt'
+
+
+def kotlin_literals(tree):
+    lits = set()
+    for d in SRC_DIRS:
+        base = os.path.join(tree, d)
+        if not os.path.isdir(base):
+            continue
+        for cur, _dirs, names in os.walk(base):
+            for n in names:
+                if not n.endswith('.kt'):
+                    continue
+                try:
+                    t = open(os.path.join(cur, n), encoding='utf-8').read()
+                except OSError:
+                    continue
+                for m in re.finditer(r'"([^"\\\n]{1,200})"', t):
+                    lits.add(m.group(1))
+    return lits
+
+
+def names_from_file(path, first_field=None):
+    out = set()
+    if not os.path.isfile(path):
+        return out
+    for ln in open(path, encoding='utf-8', errors='replace'):
+        ln = ln.strip()
+        if not ln or ln.startswith('#'):
+            continue
+        parts = ln.split('\t') if first_field is None else ln.split()
+        out.add(parts[0].strip())
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--tree', default='.')
+    ap.add_argument('--list', action='store_true')
+    a = ap.parse_args()
+    tree = a.tree
+    assets = os.path.join(tree, ASSETS)
+    if not os.path.isdir(assets):
+        print('::error::مفيش %s' % assets)
+        return 1
+
+    lits = kotlin_literals(tree)
+    man = names_from_file(os.path.join(tree, MANIFEST))
+    sha = names_from_file(os.path.join(tree, ASSETS_SHA))
+
+    # المانيفست بيكتب `data/<name>` — الاسم لوحده كفاية.
+    man = {m[len('data/'):] if m.startswith('data/') else m for m in man}
+
+    dead = []
+    total = 0
+    for cur, _dirs, names in os.walk(assets):
+        for n in names:
+            total += 1
+            rel = os.path.relpath(os.path.join(cur, n), assets)
+            if n in man or rel in man or n in sha or rel in sha:
+                continue
+            if n in lits or rel in lits:
+                continue
+            dead.append((os.path.getsize(os.path.join(cur, n)), rel))
+
+    dead.sort(reverse=True)
+    print('ASSETS=%d referenced_by_pin=%d referenced_by_code=%d dead=%d'
+          % (total, len(man), len(lits), len(dead)))
+    for size, rel in dead[:40]:
+        print('  DEAD %10d  %s' % (size, rel))
+    if len(dead) > 40:
+        print('  ... and %d more' % (len(dead) - 40))
+    if a.list:
+        return 0
+    if dead:
+        print('::error::%d ملف في assets محدش بيقراه ومش في المانيفست — أولهم %s (%d بايت)'
+              % (len(dead), dead[0][1], dead[0][0]))
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
