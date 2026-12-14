@@ -131,6 +131,29 @@ jobs:
             mkdir -p perf-results && printf 'commit=%s\ndevice=%s api=%s\n' "$GITHUB_SHA" "$(adb shell getprop ro.product.model | tr -d '\r')" "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" > perf-results/BUILD_INFO.txt
             APP_ID=com.zadmuslim.app2 ITERATIONS=5 OUT_DIR=perf-results bash tools/perf_device.sh
 
+      # 2026-12-14 (أمر main): «الـAPK اتبنى» ≠ «التطبيق بيفتح كتاب».
+      # الشجرة دي أول مرة فيها البناء الموحّد + ٤٩٠ ملف محتوى جديد، فالدليل المطلوب:
+      # التطبيق ← المكتبة ← كتاب ← تقليب صفحة، مع ٣ لقطات وعدّ حروف عربية على الشاشة.
+      - name: اقرا كتاب على المحاكي (المكتبة ← كتاب ← تقليب صفحة)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ env.API_LEVEL }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash tools/ci/emu_read_book.sh
+
+      - name: Upload the read-book evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: read-book
+          path: |
+            read-book/
+          if-no-files-found: warn
+
       # الطبقة الثامنة: ٥ سيناريوهات كسر على محاكي حقيقي. الأداة بتطبع سطر FAULT_MEASURED
       # لكل سيناريو، والفشل بيطلّع detected=0 مسمّى (مش سطر ناقص بيبان كأنه عدّى).
       # أكواد الخروج: 0 = كل الأعطال اتلقطت · 1 = واحد ما اتلقطش أو الرن غير صالح · 2 = INCONCLUSIVE.
