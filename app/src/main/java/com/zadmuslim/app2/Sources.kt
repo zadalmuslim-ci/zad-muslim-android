@@ -23,7 +23,8 @@ object Wd117 {
         synchronized(this) {
             cached?.let { return it }
             val out = ArrayList<Entry>(160)
-            val js = BookPack.volumeJs("data/wd117.js")
+            val vol = "data/wd117.js"
+            val js = BookPack.volumeJs(vol)
             // 2026-12-14 (تشخيص main): التست بيقرأ صفر بلا رسالة ولا استثناء. الحاجة دي بترجّع قايمة
             // فاضية من تلات مسارات صامتة (الملف مش مقروء · العلامة مش موجودة · التحليل رمى واتبلع في
             // orNull). السطور دي بتطبع أي مسار منهم اتاخد، وبتخرج في XML التست كـsystem-out.
@@ -41,6 +42,7 @@ object Wd117 {
                     out.add(Entry(Jx.str(m["g"]) ?: "", name, Jx.str(m["d"]) ?: ""))
                 }
             }
+            if (out.isEmpty()) throw IllegalStateException("WD117_VOLUME_EMPTY: " + vol + " — اتقرأ " + (js?.length ?: 0) + " حرفًا وطلعت صفر مدخل")
             println("WD117_LOAD out=" + out.size)
             cached = out
             return out

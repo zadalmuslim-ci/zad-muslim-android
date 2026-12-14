@@ -19,11 +19,19 @@ object Hisn {
         cached?.let { return it }
         synchronized(this) {
             cached?.let { return it }
-            val js = BookPack.volumeJs("data/hisn106.js") ?: return emptyList()
+            // 2026-12-14 (قرار main): القارئ مايرجّعش `emptyList()` وهو مش قادر يقرأ. القايمة الفاضية
+            // الصامتة هي اللي خلت خمس تستات ونص الليل guesses: «مفيش محتوى» و«مش قادر أقرأ» بقوا نفس
+            // الشكل. دلوقتي كل مسار فشل بيرمي باسم المجلد واللي دوّر عليه، واللي بينادي يمسك ويوري
+            // حالة خطأ مسمّاة. صفر محتوى حقيقي (ملف موجود وفاضي) لسه بيرجّع قايمة فاضية — ده مش فشل قراءة.
+            val vol = "data/hisn106.js"
+            val js = BookPack.volumeJs(vol)
+                ?: throw IllegalStateException("HISN_VOLUME_UNREADABLE: " + vol + " — مفيش مجلد مقروء من الحزمة (BookPack.volumeJs رجّع null)")
             val start = js.indexOf('{', js.lastIndexOf("*/").coerceAtLeast(0))
-            if (start < 0) return emptyList()
-            val root = Jx.map(orNull { Json(js.substring(start)).parsePrefix() }) ?: return emptyList()
-            val arr = Jx.list(root["chapters"]) ?: return emptyList()
+            if (start < 0) throw IllegalStateException("HISN_VOLUME_NOMARKER: " + vol + " — مفيش كائن JSON بعد الترويسة (طول النص " + js.length + ")")
+            val root = Jx.map(orNull { Json(js.substring(start)).parsePrefix() })
+                ?: throw IllegalStateException("HISN_VOLUME_UNPARSEABLE: " + vol + " — التحليل فشل من الموضع " + start)
+            val arr = Jx.list(root["chapters"])
+                ?: throw IllegalStateException("HISN_VOLUME_NOKEY: " + vol + " — مفتاح chapters مش موجود")
             val out = ArrayList<Chapter>(arr.size)
             for (c in arr) {
                 val m = Jx.map(c) ?: continue
