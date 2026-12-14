@@ -11657,6 +11657,30 @@ CANARY["G413"] = ("__files__", [
      "object CanaryArity {\n    fun f() {\n        val v = intArrayOf(1)\n        // arity:2 src:intArrayOf(1)\n        use(v[1])\n    }\n}\n"),
 ])
 
+# ================= G708: حارس انحدار — صف `coord=parent` في places_all.js معاه parent_id =================
+# 2026-12-14 (أمر main): حارس انحدار مش إصلاح عطل. الخريطة مابتقراش `places_content.js` ولا
+# `places_hist.js`: `MainActivity.kt:221` بيملا `Assets.places` من `places_all.js`، و
+# `ZadKnowledgeMap.kt:585-591` بيقرا منه بس. والصف اللي `coord="parent"` بلا `parent_id` بيرجع
+# COORD_NONE، والمكان بيختفي من الخريطة بلا رسالة. القياس على الشجرة: ٥٣ صف · ١٧ جوّه مكان ·
+# صفر بلا مفتاح · صفر قيمة coord مش معروفة.
+def _g708(root):
+    import importlib.util as _iu
+    _p = _gate_mod_path(root, "check_places_parents.py")
+    _spec = _iu.spec_from_file_location("check_places_parents", _p)
+    _m = _iu.module_from_spec(_spec)
+    _spec.loader.exec_module(_m)
+    return _m.check(root)
+
+
+GATES.append(("G708", "places_all.js: كل صف coord=parent معاه parent_id · وقيمة coord معروفة — حارس انحدار", _g708))
+# كاناري G708: صف `coord="parent"` بلا `parent_id` ⇒ لازم FAIL. لو عدّى، الحارس مش موجود.
+CANARY["G708"] = ("__files__", [
+    ("app/src/main/assets/places_all.js",
+     '[{"id":"zzcanary","coord":"parent","name":"كاناري"}]\n'),
+])
+
+
+
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):
