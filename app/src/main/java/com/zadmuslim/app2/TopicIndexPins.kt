@@ -9,6 +9,6 @@ package com.zadmuslim.app2
  * والثابت ما اتحركش — ٢٦٠٢٢٠ مقابل ٢٦٠٢٢٤ — فكل `load()` كان بيفشل ويقرا الملف من الأول.)
  */
 object TopicIndexPins {
-    const val BYTES = 260224
-    const val SHA256 = "235a4c882e7b95df27509107ddbd78c2eecce3d139ad06b52f0fdaf8e1aa2d82"
+    const val BYTES = 260220
+    const val SHA256 = "2c22f91131bdcd69ead52fac7649039a6d86c8a62a0d81069bbe69db3496948c"
 }
