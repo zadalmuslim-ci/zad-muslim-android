@@ -166,7 +166,19 @@ fun SelfCheckScreen() {
             note?.let { Text(it, Modifier.testTag("sc_note")) }
 
             Text(StatusReport.text(), Modifier.testTag("status_report"))
-            Text("سجل الأخطاء: ${synchronized(ErrLog.memory) { ErrLog.memory.size }} سطر", Modifier.testTag("sc_log"))
+            // 2026-12-14 (أمر المالك · المراجعة المستقلة): السجل كان بيتعرض كعدّاد بس، فكل تبرير
+            // «الخطأ مسجّل» كان صامت للمستخدم. من هنا: آخر ٥٠ سطر بنصهم (الوقت · الوسم · الرسالة).
+            val logAll = ErrLog.snapshot()
+            Text("سجل الأخطاء: ${logAll.size} سطر — آخر ${minOf(50, logAll.size)} تحت", Modifier.testTag("sc_log"))
+            val clip = LocalClipboardManager.current
+            val shown = logAll.takeLast(50)
+            if (shown.isNotEmpty()) {
+                ZadOutlinedButton(onClick = {
+                    clip.setText(AnnotatedString(shown.joinToString("\n")))
+                    note = "اتنسخ السجل — ابعته مع الشكوى"
+                }, Modifier.testTag("sc_log_copy")) { Text("انسخ السجل") }
+                shown.forEach { l -> Text(l, Modifier.testTag("sc_log_line")) }
+            }
             Perf.last.entries.toList().takeLast(3).forEach { Text("${it.key}: ${it.value} مللي ثانية") }
         }
         // الإجراء الأساسي على الحافة السفلية: متاح والإبهام تحت، والتقرير بيتسكرول فوقه (G94).
