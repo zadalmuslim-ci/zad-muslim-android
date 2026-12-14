@@ -5,7 +5,7 @@
  "na_repeat_limit": 2,
  "overdue_strike_limit": 2,
  "stuck_cycles_to_escalate": 3,
- "probe_timeout_seconds": 900,
+ "probe_timeout_seconds": 60,
  "screen_min_bytes": 2048,
  "ledgers": [
   "tools/DEFECTS.tsv",
@@ -16,17 +16,9 @@
  "log": "tools/mutammim_log.tsv",
  "report": "tools/mutammim_report.md",
  "screens": "tools/screens.tsv",
- "owners": [
-  "agent-01M9NJRX2QCG06QQGBC8SBMKT7",
-  "agent-01M9HWE2V896QYPK3AFGYH1CYE",
-  "agent-01M9P52BDMQX6D979G3TSMHFF3",
-  "agent-01M9P527KCCQG1F02MYC4TZ2F3",
-  "agent-01M9P5249TKJPBAHVD0T2DJFN5",
-  "agent-01M9P520N8SRPVY210CRPGH8RE",
-  "agent-01M9NJDQ8M90HW30R310FDAYWB",
-  "agent-01M9NJ8061GJAZ2BTXEQ6P6SES",
-  "agent-01M8EQS55MFJ5T64RJF5DF7VHJ"
- ],
+ "owners": [],
+ "owners_file": "tools/MUTAMMIM_OWNERS.tsv",
+ "owners_stale_minutes": 120,
  "delivery": [
   {
    "id": "build",

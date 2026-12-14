@@ -120,6 +120,7 @@ def main():
     expected_absent = sorted(c for c in cands if not os.path.exists(os.path.join(assets, c)))
     print('CANDIDATES=%d expected_absent=%s' % (len(cands), expected_absent or 'none'))
     dead.sort(reverse=True)
+    print('SCANNED=%d' % total)
     print('ASSETS=%d referenced_by_pin=%d referenced_by_code=%d dead=%d'
           % (total, len(man), len(lits), len(dead)))
     for size, rel in dead[:40]:

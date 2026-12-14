@@ -13,6 +13,7 @@
   python3 tools/search_index_build.py --tree . --keys tools/zsi_keys.tsv --ship
 """
 import argparse
+import functools
 import json
 import lzma
 import os
@@ -22,9 +23,20 @@ import sys
 PAYLOAD = re.compile(r'DB\.oi\["([^"]+)"\]\s*=')
 
 
+PREFIX_BYTES = 16384
+
+
 def payload_key(path, raw=None):
     try:
-        t = (lzma.decompress(raw) if raw is not None else lzma.open(path).read()).decode('utf-8', 'replace')
+        if raw is not None:
+            t = lzma.decompress(raw).decode('utf-8', 'replace')
+        else:
+            with lzma.open(path) as fh:
+                t = fh.read(PREFIX_BYTES).decode('utf-8', 'replace')
+            if not PAYLOAD.search(t):
+                # احتياط: مفتاح مش في البادئة ⇒ نفك الجزء كله زي الأول (مش بنغيّر نتيجة أبدًا)
+                with lzma.open(path) as fh:
+                    t = fh.read().decode('utf-8', 'replace')
     except Exception:
         return None
     m = PAYLOAD.search(t)
@@ -99,6 +111,7 @@ def main():
             return ('data/oi_lz/' + f) in pack.entries
         return os.path.exists(os.path.join(assets, f))
 
+    @functools.lru_cache(maxsize=None)
     def key_of(f):
         return payload_key(None if pack is not None else os.path.join(assets, f), raw_of(f))
 

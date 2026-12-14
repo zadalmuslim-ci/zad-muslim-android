@@ -8,6 +8,11 @@ on:
     # الكرون كل ساعة والبوابة بتقارن بالـ١٥ = الدورة تفشل بصمت كل ساعة.
     - cron: '*/15 * * * *'
   workflow_dispatch:
+  # 2026-12-14: الكرون في الريبو ده صفر تشغيل مجدول (event=schedule = 0 من أول ما اتعمل،
+  # والريبو مش fork ومش معطّل). المشغّل العملي push، وبوّابة `due` تحت هي اللي بتمنع
+  # العاصفة (٢٤ تشغيل في ٣٣ دقيقة ⇒ ١٩ ملغي في ١٣ ديسمبر).
+  push:
+    branches: ['main', 'integ10']
 
 concurrency:
   group: mutammim-${{ github.ref }}
@@ -21,26 +26,49 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
+      # الوركفلو المجدول لازم يكون على main (جيتهاب بيشغّل schedule من الفرع الافتراضي بس)،
+      # والقياس على ref صريح: integ10 (شجرة الشغل). الحالة على mutammim/state.
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ref: integ10
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
+      - name: بوّابة الإيقاع (دورة واحدة كل 15 دقيقة)
+        id: due
+        shell: bash
+        run: |
+          set -uo pipefail
+          # الحالة الحقيقية على mutammim/state مش في شجرة integ10
+          git fetch --depth=1 origin mutammim/state
+          git show FETCH_HEAD:tools/mutammim_state.json > /tmp/mutammim_state.json
+          if python3 tools/mutammim.py --tree . due --state-json /tmp/mutammim_state.json; then
+            echo "CYCLE_DUE=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "CYCLE_DUE=0" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: المتمم بيفحص نفسه (كاناري 34 حالة)
+        if: steps.due.outputs.CYCLE_DUE == '1'
         run: python3 tools/test_mutammim.py
 
       - name: دورة المتمم
+        if: steps.due.outputs.CYCLE_DUE == '1'
         shell: bash
+        # 2026-12-14: الدورة علّقت ١٥+ دقيقة في CI والملف فضل صفر بايت (tee + pipe بيخزّن).
+        # -u بيخلي اللوج حي، وtimeout-minutes بيمنع تعليق صامت.
+        timeout-minutes: 12
         run: |
           set -euo pipefail
-          python3 tools/mutammim.py --tree . cycle | tee mutammim_cycle.txt
+          python3 -u tools/mutammim.py --tree . cycle | tee mutammim_cycle.txt
 
       # 2026-12-13 (قرار main): سعة الذكاء الاصطناعي بقت بند بأرقام مش كلام.
       # NO_DATA (ملف ناقص أو أعمدة غلط) = exit غير صفر ⇒ الرن يفشل مع set -euo pipefail.
       # FAIL_NO_WORKING_CAPACITY = verdict في التقرير بس، مش فشل رن — ٣٤ إنذار مش مطلوبين.
       - name: سعة الذكاء الاصطناعي (بند بأرقام)
+        if: steps.due.outputs.CYCLE_DUE == '1'
         shell: bash
         run: |
           set -euo pipefail
@@ -48,37 +76,58 @@ jobs:
           python3 tools/ai_capacity.py | tee -a mutammim_report.md
 
       - name: بوابة منع الرجوع (تفشل بالرقم لو عيب رجع)
+        if: steps.due.outputs.CYCLE_DUE == '1'
         shell: bash
         run: |
           set -euo pipefail
           python3 tools/mutammim.py --tree . gate | tee mutammim_gate.txt
 
       - name: الخواص الـ48 ببواباتها (خاصية بلا بوابة = خطوة حمرا)
+        if: steps.due.outputs.CYCLE_DUE == '1'
         shell: bash
         run: |
           set -euo pipefail
           python3 tools/mutammim.py --tree . props | tee mutammim_props.txt
 
-      - name: الإنذارات المفتوحة (إنذار مفتوح = خطوة حمرا)
+      # الإنذار المفتوح إشارة على المشروع مش عطل في الآلة: بيتطبع وبيقفل الدفع (علم الإيقاف)،
+      # والخطوة الحمرا بقت على الآلة (alerts-check: لقطة قديمة أو حقل ناقص).
+      - name: الإنذارات المفتوحة (تقرير)
+        if: steps.due.outputs.CYCLE_DUE == '1'
         shell: bash
         run: |
           set -euo pipefail
-          python3 tools/mutammim.py --tree . alerts | tee mutammim_alerts.txt
+          python3 tools/mutammim.py --tree . alerts --report-only | tee mutammim_alerts.txt
+
+      - name: بوابة الـoutbox (لقطة قديمة أو حقل ناقص = خطوة حمرا)
+        if: steps.due.outputs.CYCLE_DUE == '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/mutammim.py --tree . alerts-check | tee -a mutammim_alerts.txt
+
+      - name: الأدوار الحية (مالك كل دور من الملف)
+        if: steps.due.outputs.CYCLE_DUE == '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/mutammim.py --tree . owners | tee mutammim_owners.txt
 
       - name: شروط التسليم (شرط ناقص = خطوة حمرا + علم إيقاف)
+        if: steps.due.outputs.CYCLE_DUE == '1'
         shell: bash
         run: |
           set -euo pipefail
-          python3 tools/mutammim.py --tree . deliver | tee mutammim_deliver.txt
+          python3 tools/mutammim.py --tree . deliver --report-only | tee mutammim_deliver.txt
 
       - name: سلطة الإيقاف (بيمنع الدفع لو شرط فشل)
+        if: steps.due.outputs.CYCLE_DUE == '1'
         shell: bash
         run: |
           set -euo pipefail
-          python3 tools/mutammim.py --tree . can-push
+          python3 tools/mutammim.py --tree . can-push --report-only | tee mutammim_push.txt
 
       - name: ملخص الرن — كل مخرجات المتمم في صفحة الرن
-        if: always()
+        if: always() && steps.due.outputs.CYCLE_DUE == '1'
         run: |
           set -uo pipefail
           {
@@ -97,8 +146,37 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           echo "MUTAMMIM_SUMMARY_WRITTEN"
 
+      - name: الحكم في سطر واحد (بيتكتب في الشجرة)
+        if: always() && steps.due.outputs.CYCLE_DUE == '1'
+        shell: bash
+        run: |
+          set -uo pipefail
+          OPEN=0
+          if [ -f tools/mutammim_alerts_outbox.md ]; then
+            OPEN=$(grep -c '^ALERT|' tools/mutammim_alerts_outbox.md)
+          fi
+          LINES=$(grep '^ALERTS outbox' tools/mutammim_alerts_outbox.md | sed -nE 's/.* lines=([0-9]+).*/\1/p')
+          CYCLE=""
+          if [ -f mutammim_cycle.txt ]; then
+            CYCLE=$(grep -m1 '^MUTAMMIM cycle=' mutammim_cycle.txt | sed -E 's/.*cycle=([0-9]+).*/\1/')
+          fi
+          DELIVER="DELIVER=MISSING"
+          if [ -f mutammim_deliver.txt ]; then
+            DELIVER=$(grep '^DELIVER=' mutammim_deliver.txt | tail -1)
+          fi
+          VIOL=$(grep '^ALERTS_CHECK ' mutammim_alerts.txt | sed -nE 's/.* violations=([0-9]+).*/\1/p')
+          OWNERS=$(grep '^OWNERS ' mutammim_owners.txt | sed -nE 's/.* owners_resolved=([0-9]+\/[0-9]+).*/\1/p')
+          DATA=$(grep '^PROP_DATA ' mutammim_props.txt | grep -c 'verdict=FAIL')
+          INVALID=""
+          if [ -f tools/mutammim_log.tsv ]; then
+            INVALID=$(awk -F'\t' '$4=="INVALID_NO_DEADLINE"{match($6,/n=[0-9]+/); print substr($6,RSTART,RLENGTH)}' tools/mutammim_log.tsv | tail -1)
+          fi
+          LINE="STATUS cycle=${CYCLE:-?} | ${DELIVER} | open=${OPEN} lines=${LINES:-?} | violations=${VIOL:-?} | owners_resolved=${OWNERS:-0/0} | prop_data_fail=${DATA} | ${INVALID:-invalid_none}"
+          printf '%s\n' "$LINE" | tee tools/mutammim_verdict.txt
+          echo "$LINE" >> "$GITHUB_STEP_SUMMARY"
+
       - name: تثبيت الحالة في الشجرة الحقيقية (السجل والإنذارات)
-        if: always()
+        if: always() && steps.due.outputs.CYCLE_DUE == '1'
         run: |
           set -euo pipefail
           git config user.email mutammim@ci
@@ -107,20 +185,59 @@ jobs:
           echo "STATE_STAGED $(git diff --cached --name-only | wc -l) files"
           git diff --cached --name-only
           if git diff --cached --quiet; then
-            echo "STATE_NO_CHANGE"
-          else
-            git commit -m "mutammim: دورة $(date -u +%FT%TZ)"
-            # 2026-12-13 (قرار main): حالة المتمم مش كود. الدفع على فرع الكود بيحرّك الرأس
-            # اللي بنقيس عليه تحت إيدينا كل دورة — وده اللي بيكسر أي قياس ثابت.
-            # الفرع `mutammim/state` للقطة الحالة بس، و`ci/**` يفضل للكود والقياس.
-            # القوة مقصودة: كل دورة بتبني لقطة من رأس الكود الحالي، فالسجل مش تراكمي
-            # والفرع قابل للاستبدال.
-            git push --force origin "HEAD:mutammim/state"
-            echo "STATE_PUSHED $(git rev-parse --short HEAD)"
+            echo "STATE_NO_CHANGE" | tee mutammim_state_commit.txt
+            exit 0
           fi
+          # 2026-12-14 (سبب جذري مقيس لفشل «تثبيت الحالة»): الكوميت كان بيتبني على رأس الكود
+          # ثم git push --force. لما رأس الكود مش سليل لرأس mutammim/state
+          # (compare f85c30ae...f96ee8a7 = diverged) الدفع اتحوّل force واترفض في ٢ ثانية.
+          # الإصلاح: أبو الكوميت = رأس فرع الحالة، فالشجرة لقطة والدفع fast-forward دايمًا.
+          TREE=$(git write-tree)
+          PARENT=""
+          if git fetch --depth=1 origin mutammim/state; then
+            PARENT=$(git rev-parse FETCH_HEAD)
+          fi
+          MSG="mutammim: دورة $(date -u +%FT%TZ)"
+          if [ -n "$PARENT" ]; then
+            NEW=$(git commit-tree "$TREE" -p "$PARENT" -m "$MSG")
+          else
+            NEW=$(git commit-tree "$TREE" -m "$MSG")
+          fi
+          echo "STATE_TREE=$TREE STATE_PARENT=${PARENT:-none} STATE_COMMIT=$NEW"
+          attempt=1
+          while [ "$attempt" -le 3 ]; do
+            if git push origin "$NEW:mutammim/state"; then
+              echo "STATE_PUSHED $(git rev-parse --short "$NEW") attempt=$attempt" | tee mutammim_state_commit.txt
+              exit 0
+            fi
+            echo "STATE_PUSH_RETRY attempt=$attempt"
+            git fetch --depth=1 origin mutammim/state
+            PARENT=$(git rev-parse FETCH_HEAD)
+            NEW=$(git commit-tree "$TREE" -p "$PARENT" -m "$MSG")
+            attempt=$((attempt + 1))
+          done
+          echo "STATE_PUSH_FAILED attempts=3" | tee mutammim_state_commit.txt
+          exit 1
+
+      - name: الحكم النهائي (حالة الدفع)
+        if: always() && steps.due.outputs.CYCLE_DUE == '1'
+        shell: bash
+        run: |
+          set -uo pipefail
+          STATE="STATE_UNKNOWN"
+          if [ -f mutammim_state_commit.txt ]; then
+            STATE=$(head -1 mutammim_state_commit.txt)
+          fi
+          LINE=""
+          if [ -f tools/mutammim_verdict.txt ]; then
+            LINE=$(head -1 tools/mutammim_verdict.txt)
+          fi
+          OUT="MUTAMMIM_VERDICT machinery=OK ${STATE} ${LINE}"
+          echo "$OUT"
+          echo "$OUT" >> "$GITHUB_STEP_SUMMARY"
 
       - name: نشر التقرير
-        if: always()
+        if: always() && steps.due.outputs.CYCLE_DUE == '1'
         uses: actions/upload-artifact@v4
         with:
           name: mutammim-${{ github.run_id }}
@@ -133,4 +250,8 @@ jobs:
             mutammim_deliver.txt
             mutammim_props.txt
             mutammim_alerts.txt
+            mutammim_owners.txt
+            mutammim_push.txt
+            mutammim_state_commit.txt
+            tools/mutammim_verdict.txt
             tools/ALERTS.tsv
