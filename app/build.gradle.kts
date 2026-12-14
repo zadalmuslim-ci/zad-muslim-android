@@ -559,6 +559,31 @@ android {
     ignoreAssetsPattern = "*.js:*.json:*.txt:*.tsv:oi_search.idx.gz"
   }
 
+// 2026-12-14 (مقاس): مع embedCorpus=NO، `assets/vol/data/oi_lz/**` (٣٠٥٫٦ م.ب · ١٠٤٢ ملف) كانت
+// **بتتشحن جوّه الـAPK** — `ignoreAssetsPattern` بيطابق أسماء ملفات مش مسارات، فـ`.lzma` كان بيفلت.
+// والحساب: lzma 305.6 + pack 56.1 + png/ttf 2.4 = 364.1 م.ب أصول قبل أي كود، والسقف 350 MiB
+// (367,001,600) ⇒ مستحيل يطلع APK تحت السقف. والدليل: APK_BASELINE_BYTES=599,448,401.
+// المحتوى بيتستورد من الحزمة المنفصلة (CorpusImport)، فمش لازم يكون جوّه الـAPK.
+// `maqam_words.tsv.lzma` **مش** هنا (بره oi_lz) وبيتشحن عادي.
+// الإصلاح بالمسار مش بالنمط: نشيل المجلد من مجلد الدمج، بنفس أسلوب نسخ أصول التست تحت.
+if (!embedCorpus) {
+    tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }.configureEach {
+        doLast {
+            var droppedFiles = 0
+            var droppedBytes = 0L
+            outputs.files.files.filter { it.isDirectory }.forEach { out ->
+                val dir = out.resolve("vol/data/oi_lz")
+                if (dir.exists()) {
+                    dir.walkTopDown().filter { it.isFile }.forEach { droppedFiles++; droppedBytes += it.length() }
+                    dir.deleteRecursively()
+                }
+            }
+            logger.lifecycle("ZAD: embedCorpus=NO => oi_lz excluded from the APK: files=" + droppedFiles +
+                " bytes=" + droppedBytes)
+        }
+    }
+}
+
 // 2026-12-13: `ignoreAssetsPattern` فوق بيشيل الأصول النصية من مجلد الدمج، و`AssetIo.open` بيدوّر على
 // `.xz` الأول وبعده الاسم الخام — والـ.xz بيتولّد وقت البناء مش في `src/main/assets`. النتيجة في
 // اختبارات الوحدة (Robolectric): `FileNotFoundException: quran.js · topic_index.js · adhan/muezzins.json`،

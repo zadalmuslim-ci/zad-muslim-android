@@ -308,6 +308,23 @@ jobs:
       # 2026-12-12 (قرار main): الحجم مش سقف — الرقم مطبوع من البناء. اللي بيفشل هو **التكرار**:
       # ملف مشتق كبير (فهرس) ومصدره (نص الكتب) جوّه نفس الـAPK. مقاس النهاردة: oi_search.idx ٦٤٫٤ ميجا
       # وoi_index.js ١٨٫٣ مبنيين من نفس نص vol/data (١٤٠٫٩) وdata (١٣٣٫٢).
+      # 2026-12-14 (مقاس): مع embedCorpus=NO كانت ١٠٤٢ ملف lzma (٣٠٥٫٦ م.ب) بتتشحن جوّه الـAPK،
+      # والـAPK المستحيل (599,448,401 بايت) هو الدليل. القاعدة: المحتوى في الحزمة المنفصلة،
+      # وأي ملف oi_lz جوّه الـAPK مع embedCorpus=NO = فشل بالاسم والعدد.
+      - name: Gate — oi_lz is not inside the APK when embedCorpus=NO
+        env:
+          EMBED: ${{ github.event.inputs.embed_corpus }}
+        run: |
+          set -euo pipefail
+          mapfile -t _apk < <(ls app/build/outputs/apk/debug/*.apk 2>/dev/null)
+          [ "${#_apk[@]}" -eq 1 ] || { echo "::error::expected exactly 1 APK, found ${#_apk[@]}"; exit 1; }
+          N=$(unzip -l "${_apk[0]}" | grep -c 'vol/data/oi_lz' || true)
+          echo "OI_LZ_IN_APK=$N embed=${EMBED:-NO} bytes=$(stat -c%s "${_apk[0]}")"
+          if [ "${EMBED:-NO}" != "YES" ] && [ "$N" != "0" ]; then
+            echo "::error::$N ملف oi_lz جوّه الـAPK مع embedCorpus=NO — المحتوى لازم يكون في الحزمة المنفصلة"
+            exit 1
+          fi
+
       - name: G174 no camera or microphone in merged APK manifests
         run: |
           set -euo pipefail
