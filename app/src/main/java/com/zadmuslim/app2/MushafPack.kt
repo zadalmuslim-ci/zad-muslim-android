@@ -153,6 +153,10 @@ object MushafPack {
      * 44,495,963 بايت زيادة على القرص. البايتات دي متجرّدة (noCompress "pack" في `app/build.gradle.kts:390`)،
      * فـ`openFd` بيرجّع واصف جوّه الـAPK — والبصمة اتأكدت على الستريم في [bundled] قبل أي فتح.
      */
+    /** سبب آخر فشل في فتح الحزمة المدمجة — بيتبني عليه نص الحالة اللي المستخدم بيشوفه. */
+    @Volatile var lastOpenBundledFault: String? = null
+        private set
+
     internal fun openBundled(ctx: Context, cacheBudget: Long = 8L shl 20): ZpkReader? = try {
         val afd = ctx.assets.openFd(ASSET_NAME)
         try {
@@ -165,6 +169,8 @@ object MushafPack {
         }
     } catch (e: Throwable) {
         // الرسالة اللي بيشوفها المستخدم «الحزمة المدمجة مش مقروءة» — والسبب الحقيقي بيتسجّل هنا.
+        // 2026-12-14: وبقى بيوصل لنص الحالة كمان، مش السجل بس.
+        lastOpenBundledFault = "MUSHAF_BUNDLED_OPEN: " + e.javaClass.simpleName
         ErrLog.log("MUSHAF", "openBundled failed: " + e.javaClass.simpleName)
         null
     }
@@ -305,7 +311,7 @@ object MushafPack {
                     note(ctx, again ?: bad, "إعادة فحص الحزمة المدمجة", if (again == null) "نجح" else "فشل")
                     if (again == null) {
                         val r = openBundled(ctx, cacheBudget)
-                            ?: return Pair(State.Rejected("الحزمة المدمجة مش مقروءة"), null)
+                            ?: return Pair(State.Rejected("الحزمة المدمجة مش مقروءة (" + (lastOpenBundledFault ?: "سبب غير معروف") + ")"), null)
                         return Pair(State.Ready, r)
                     }
                     return Pair(State.Broken(repairReason(again, lastRepair), lastRepair), null)
@@ -313,7 +319,7 @@ object MushafPack {
                 return Pair(State.Broken(repairReason(bad, lastRepair), lastRepair), null)
             }
             val r = openBundled(ctx, cacheBudget)
-                ?: return Pair(State.Rejected("الحزمة المدمجة مش مقروءة"), null)
+                ?: return Pair(State.Rejected("الحزمة المدمجة مش مقروءة (" + (lastOpenBundledFault ?: "سبب غير معروف") + ")"), null)
             return Pair(State.Ready, r)
         }
         if (!f.isFile) return Pair(State.Missing, null)
@@ -340,14 +346,15 @@ object MushafPack {
         val before = lastRepair.size
         // (أ) الأصل المشحون
         if (bundled(ctx)) {
-            val ok = try {
+            // 2026-12-14: النتيجة بقت تقول ليه فشلت، مش «فشل» بس.
+            val why = try {
                 reinstallFromAsset(ctx)
             } catch (e: Throwable) {
                 ErrLog.log("MUSHAF", "reinstall from asset threw: " + e.javaClass.simpleName)
-                false
+                "MUSHAF_REINSTALL_THREW: " + e.javaClass.simpleName
             }
-            note(ctx, bad, "إعادة استخراج من الأصل المشحون", if (ok) "نجح" else "فشل")
-            if (ok) return inspect(ctx, cacheBudget, false).first
+            note(ctx, bad, "إعادة استخراج من الأصل المشحون", why ?: "نجح")
+            if (why == null) return inspect(ctx, cacheBudget, false).first
         } else {
             note(ctx, bad, "إعادة استخراج من الأصل المشحون", "الأصل المشحون نفسه مش مطابق لبصمته — اتجاهل")
         }
@@ -371,7 +378,12 @@ object MushafPack {
     internal var assetForTest: (() -> java.io.InputStream?)? = null
 
     /** إعادة الاستخراج من الأصل المشحون بكل الحواجز: سقف النسخ، الحجم، البصمة، والتبديل الذرّي. */
-    private fun reinstallFromAsset(ctx: Context): Boolean {
+    /**
+     * النتيجة: `null` = نجح، غير كده = سبب مسمّى بيتحط في سجل الإصلاح والشاشة بتعرضه.
+     *  2026-12-14: كانت `Boolean`، وخمسة مسارات فشل كانوا بيرجّعوا `false` بلا سبب:
+     *  الأصل مش مفتوح · النسخ عدّى السقف · الحجم غلط · البصمة مش مطابقة · التبديل رفض.
+     */
+    internal fun reinstallFromAsset(ctx: Context): String? {
         val tmp = File(ctx.filesDir, FILE_NAME + ".incoming")
         if (tmp.exists()) tmp.delete()
         val open: () -> java.io.InputStream? = assetForTest ?: { AssetIo.open(ctx, ASSET_NAME) }
@@ -381,13 +393,14 @@ object MushafPack {
             // فشل النسخ بسببه — قبل كده كان null واحد معناه «فشل» بلا أي أثر.
             ErrLog.log("MUSHAF", "copy from asset failed: " + e.javaClass.simpleName)
             null
-        } ?: run { tmp.delete(); return false }
-        if (copied > MAX_COPY_BYTES || tmp.length() != EXPECTED_BYTES) { tmp.delete(); return false }
-        if (!sha256(tmp).equals(EXPECTED_SHA256, ignoreCase = true)) { tmp.delete(); return false }
+        } ?: run { tmp.delete(); return "MUSHAF_ASSET_UNREADABLE: " + ASSET_NAME }
+        if (copied > MAX_COPY_BYTES) { tmp.delete(); return "MUSHAF_COPY_OVER_CAP: " + copied + " > " + MAX_COPY_BYTES }
+        if (tmp.length() != EXPECTED_BYTES) { tmp.delete(); return "MUSHAF_SIZE_MISMATCH: " + tmp.length() + " != " + EXPECTED_BYTES }
+        if (!sha256(tmp).equals(EXPECTED_SHA256, ignoreCase = true)) { tmp.delete(); return "MUSHAF_SHA_MISMATCH: " + ASSET_NAME }
         val ok = installFile(tmp, file(ctx))
         if (!ok) tmp.delete()
         synchronized(this) { scanDone = false }
-        return ok
+        return if (ok) null else "MUSHAF_SWAP_REFUSED: " + FILE_NAME
     }
 
     /** سطر واحد في السجل: في الذاكرة للشاشة، وعلى القرص للإثبات. */
