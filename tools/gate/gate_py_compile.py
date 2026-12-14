@@ -15,6 +15,8 @@ import argparse
 import pathlib
 import shutil
 import sys
+
+from gate_scanned import scanned
 import tempfile
 
 NAME = "كل ملف بايثون في tools/ بيتكومبايل"
@@ -43,7 +45,7 @@ def measure(tree: pathlib.Path):
         return False, "صفر ملف بايثون مفحوص — MISSING مش PASS"
     if bad:
         return False, "%d ملف مكسور: %s" % (len(bad), "؛ ".join(bad[:3]))
-    return True, "files=%d all compile" % total
+    return True, "files=%d all compile · %s" % (total, scanned(total, "files"))
 
 
 def gate(root="."):

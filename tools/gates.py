@@ -14,6 +14,8 @@ usage: gates.py <tree> [--skip G125,...]  |  gates.py --selftest
 # ──────────────────────────────────────────────────────────────────────────────────────
 import sys, os, re, glob, tempfile, shutil, json, subprocess
 import gate_common as _gc
+# 2026-12-14 (gate_scanned_enforce): عقد SCANNED — كل بوابة تقول كام حاجة فحصتها.
+from gate_scanned import scanned
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 try:
     import pngdiff, visual_heal
@@ -1239,7 +1241,7 @@ def G237(root):
 def G238(root):
     """`grep | head` ممنوع كحكم في سكربتات الأدوات (2026-12-13: head -20 خبّى السطر ٥٩٢)."""
     ok, problems, meas = _run_module(root, "gate_grep_head.py", "check")
-    msg = "SCANNED=%d HITS=%d" % (meas["scanned"], len(problems))
+    msg = "SCANNED=%d scripts · HITS=%d" % (meas["scanned"], len(problems))
     if problems:
         msg += " · " + "; ".join(problems[:3])
     return ok, msg[:300]
@@ -1297,7 +1299,7 @@ def G232(root):
     _m = _iu.module_from_spec(_spec)
     _spec.loader.exec_module(_m)
     ok, problems, meas = _m.check(root)
-    msg = "CLAIMED=%d REGISTERED=%d" % (meas["claims"], meas["registered"])
+    msg = "CLAIMED=%d REGISTERED=%d · %s" % (meas["claims"], meas["registered"], scanned(meas["claims"], 'claims'))
     if problems:
         msg += " · " + "; ".join(problems[:3])
     return ok, msg[:300]
@@ -1358,6 +1360,9 @@ def run(root, skip=()):
     # والملخص بيقول كام واحدة اتخطّت — عشان التخطّي يبان في اللوج وميتحولش لـN/A صامت.
     skipped = []
     fails = 0; na = 0; exc = 0; broken = 0; exc_ids = []; broken_ids = []
+    # 2026-12-14 (gate_scanned_enforce): تقفيلة SCANNED — كل بوابة بتقول كام حاجة فحصتها.
+    _results = []
+    import gate_scanned as _gs
     for gid, name, fn in gates:
         if gid in EXCEPTIONS:
             # 2026-12-12: الاستثناء المكتوب كان بيتطبع EXC ويتخطّى **بلا عدّ**، فكان بيتحسب PASS.
@@ -1373,8 +1378,13 @@ def run(root, skip=()):
         # AttributeError في gate_nav_targets، والسكربت كله وقع، و`|| true` كان بيخفي ده).
         # العزل: استثناء في بوابة = EXC **بالاسم ومعاه سطر الـtraceback**، والباقي يكمّل.
         # وEXC مش «غير مقيس» — دي «البوابة نفسها مكسورة»، وليها مالك.
+        # 2026-12-14 (gate_scanned_enforce): البوابة بتتشغّل جوّه عدّاد مركزي بيقيس الملفات اللي
+        # قريتها فعلًا من الشجرة. البوابة اللي مابتطبعش SCANNED بتاخد العدد المقيس، واللي ماقرتش
+        # ولا ملف بتفشل — صفر مدخل مش نجاح.
         try:
-            ok, detail = fn(root)
+            with _gs.Probe(root) as _probe:
+                ok, detail = fn(root)
+            _nfiles, _ndirs = _probe.count()
         except Exception as _e:
             import traceback as _tb
             broken += 1
@@ -1391,6 +1401,11 @@ def run(root, skip=()):
                 ok, detail = False, detail + " · دليل الجهاز: " + _why
             else:
                 detail = detail + " · " + _why
+        if not _gs.has_scanned(detail):
+            _own = (detail or "").strip()
+            detail = (_own + " · " if _own else "") + _gs.scanned(_nfiles, "files")
+        ok, detail = _gs.enforce(gid, ok, detail)
+        _results.append((gid, "N/A" if ok is None else ("PASS" if ok else "FAIL"), detail))
         if gid in skip:
             skipped += 1
             verdict = "N/A" if ok is None else ("PASS" if ok else "FAIL")
@@ -1399,6 +1414,9 @@ def run(root, skip=()):
         if ok is None: na += 1; print(f"{gid} N/A {name} — غير مقيس: {detail}")
         elif ok: print(f"{gid} PASS {name} — {detail}")
         else: fails += 1; print(f"{gid} FAIL {name} — {detail}")
+    _sc = _gs.summarise(_results)
+    print(f"# SCANNED printed={_sc['printed']} NO_SCANNED={_sc['no_scanned']} generic_unit={_sc['generic']}"
+          f" (generic_unit = بوابة بتطبع العدد المقيس بوحدة files ولسه محتاجة وحدتها)")
     print(f"# gates={len(gates)} PASS={len(gates)-fails-na-exc-broken-len(skipped)} FAIL={fails} N/A={na}"
           f" EXC={exc} BROKEN={broken}"
           + (f" SKIP={len(skipped)} ({','.join(skipped)})" if skipped else "")
@@ -3380,7 +3398,7 @@ def G58(root):
     body = _gtm.render(os.path.abspath(root), set(_gtm.DEFAULT_EXCLUDE), out)
     cur = rd(out)
     if cur == body:
-        return True, "مطابق · ملفات=%d" % body.count("\n")
+        return True, "مطابق · ملفات=%d · %s" % (body.count("\n"), scanned(len(n), 'files'))
 
     def parse(t):
         d = {}
@@ -3398,7 +3416,7 @@ def G58(root):
     show = changed[:4] + gone[:2] + new[:2]
     if show:
         detail += " · " + " · ".join(show[:6]) + (" …" if len(changed) + len(gone) + len(new) > 6 else "")
-    return False, detail
+    return False, detail + " · " + scanned(len(n), 'files')
 
 GATES.append(("G58", "مانيفست الشجرة مطابق", G58))
 # كانارين: سطر هاشه غلط · وملف المانيفست غايب
@@ -11345,8 +11363,9 @@ def _g303(root):
     if bad:
         return False, '%d ملف بلا مفتاح كتالوج · %d بايت · أولها: %s' % (
             len(bad), sum(s for s, _ in bad),
-            ' · '.join('%s(%d)' % (f, s) for s, f in sorted(bad, reverse=True)[:4]))
-    return True, 'مجلدات=%d · كلها لها مفتاح كتالوج' % len(volumes)
+            ' · '.join('%s(%d)' % (f, s) for s, f in sorted(bad, reverse=True)[:4]),
+            scanned(len(volumes), 'volumes'))
+    return True, 'مجلدات=%d · كلها لها مفتاح كتالوج · %s' % (len(volumes), scanned(len(volumes), 'volumes'))
 
 
 GATES.append(("G303", "أصول بلا مفتاح كتالوج: صفر ملف كتب مشحون ومش موصول", _g303))

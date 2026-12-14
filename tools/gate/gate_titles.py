@@ -6,6 +6,8 @@
 """
 import io, json, os, re
 
+from gate_scanned import scanned
+
 NAME = "صفر عنوان معروض يبدأ بماركر آلي (AUTO · EDITOR · CHECK)"
 MARK = re.compile(r'^\s*(AUTO|EDITOR|CHECK)\s*[|\]:\-]?\s*')
 
@@ -35,8 +37,8 @@ def gate(root):
         if MARK.match(s or ''):
             bad.append('%s/%s: %s' % (k, kind, (s or '')[:40]))
     if bad:
-        return False, 'عناوين بماركر آلي: %d من %d — %s' % (len(bad), n, ' · '.join(bad[:6]))
-    return True, 'عناوين بماركر آلي: 0 من %d عنوانًا معروضًا' % n
+        return False, 'عناوين بماركر آلي: %d من %d — %s · %s' % (len(bad), n, ' · '.join(bad[:6]), scanned(n, 'titles'))
+    return True, 'عناوين بماركر آلي: 0 من %d عنوانًا معروضًا · %s' % (n, scanned(n, 'titles'))
 
 
 run = gate

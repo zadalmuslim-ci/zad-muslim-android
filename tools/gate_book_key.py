@@ -18,6 +18,8 @@
 """
 import argparse
 import csv
+
+from gate_scanned import scanned
 import json
 import os
 import re
@@ -136,6 +138,8 @@ def run(root):
         bits.append("ناقص %s: %s" % (p, why))
     if bits:
         msg += " · " + "; ".join(bits)
+    # SCANNED في الأول مش في الآخر: الرسالة بتتقصّ على ٥٠٠ حرف، والرقم لازم يعيش.
+    msg = scanned(total, 'volumes') + " · " + msg
     return (not dead and not miss), msg[:500]
 
 

@@ -107,7 +107,7 @@ def main(argv):
         return selftest()
     root = argv[argv.index('--tree') + 1] if '--tree' in argv else '.'
     ok, problems, m = check(root)
-    print('SCANNED=%d HITS=%d' % (m['scanned'], len(problems)))
+    print('SCANNED=%d scripts · HITS=%d' % (m['scanned'], len(problems)))
     for x in problems:
         print('::error::' + x)
     print('PASS' if ok else 'FAIL')

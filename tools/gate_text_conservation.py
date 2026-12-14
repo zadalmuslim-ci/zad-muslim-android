@@ -23,6 +23,8 @@ import os
 import re
 import sys
 
+from gate_scanned import scanned
+
 AR = re.compile(r"[^\u0621-\u063A\u0641-\u064A\u0671-\u06D3]")
 ROWS_RX = re.compile(r'DB\.oi\["[^"]+"\]\s*=\s*(\[.*\]);?\s*$', re.S)
 VOL_MARK = re.compile(r'PageV(\d+)P\d+')
@@ -143,6 +145,8 @@ def run(root, rows_path=None):
         if got != want:
             bad.append((os.path.basename(r["asset_path"]), "حروف %d في الملف مقابل %d في المصدر" % (got, want), got - want))
     msg = ("صفوف=%d · مقيس=%d · بلا مصدر=%d · مخالف=%d" % (len(rows), checked, skipped_nosrc, len(bad)))
+    # SCANNED في الأول مش في الآخر: الرسالة بتتقصّ على ٤٠٠ حرف، والرقم لازم يعيش.
+    msg = scanned(checked, 'rows') + " · " + msg
     if checked == 0:
         return False, msg + " — صفر صف مقيس"
     if bad:
