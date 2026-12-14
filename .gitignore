@@ -27,3 +27,4 @@ app/src/main/assets/oi_index.js
 
 # 2026-12-13: أجزاء الفهرس (286) مولّدة من corpus/oi_index.js — مش مصدر.
 corpus/index/
+tools/REBUILD_STATE.tsv
