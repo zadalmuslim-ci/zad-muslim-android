@@ -87,10 +87,12 @@ object PeriodicCheck {
     }
 
     fun batteryLevel(ctx: Context): Int = Guard.safe("periodic-batt", -1) {
-        val i = ctx.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-        val l = i?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
-        val s = i?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
-        if (l < 0 || s <= 0) -1 else (l * 100) / s
+        // 2026-12-14: `registerReceiver(null, …)` بيقرا البطارية من بث لاصق. النداء بلا مستقبل مش تسجيل،
+        // بس أي بوابة بتعدّ `registerReceiver` بتراه تسجيل بلا `unregisterReceiver` (PowerBudgetTest:
+        // ١ مقابل ٠)، والفحص الدورى مش محتاج يتسلّح للبث أصلًا. `BatteryManager` بيقرا نفس الرقم بلا مستقبل.
+        val bm = ctx.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager ?: return@safe -1
+        val p = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+        if (p in 0..100) p else -1
     }
 
     /**
