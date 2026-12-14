@@ -17,6 +17,8 @@
   * المباشرة = الشاشة بترسم `ContentScreen(id)` بنفسها ⇒ ناقص المفتاح = FALLBACK فورًا.
   * الأرشيف = ليها `LegacyRoutes.destinations[id]` ⇒ بتفتح قسم حقيقي، بس «عرض النص القديم» فاضي.
   * مفاتيح يتيمة = مفتاح في الـsnap مالوش شاشة مسجّلة ⇒ محتوى مبيتعرضش أبدًا.
+    2026-12-14: ده **عيب** بيفشل البوابة، مش سطر بيتطبع. كان بيتطبع بس، فـ٣ مفاتيح
+    (`home` · `imam169` · `mnq`) قعدوا في الـsnap بعد DEC-083 ومحدش شافهم.
 
 الاستخدام: python3 tools/gate_snap_keys.py <tree> | --selftest
 الخروج: 0 PASS · 1 FAIL · 2 N/A
@@ -126,6 +128,11 @@ def audit(root):
     if dead_route:
         bad.append("مسار لشاشة مش معروفة=%d: %s" % (
             len(dead_route), ", ".join(dead_route[:15])))
+    # 2026-12-14 (D-01 على integ10): المفتاح اليتيم محتوى مستخبي — مفيش شاشة بتقراه، فمبيتعرضش
+    # أبدًا. كان بيتطبع في السطر ومش بيحمر، فـ٣ مفاتيح قعدوا من DEC-083 لـ2026-12-14.
+    if orphans:
+        bad.append("مفاتيح يتيمة=%d (محتوى مبيتعرضش): %s" % (
+            len(orphans), ", ".join(orphans[:15])))
     if bad:
         return False, head + " · " + " | ".join(bad)
     return True, head + (" · مفاتيح_يتيمة=%s" % (", ".join(orphans[:10]) if orphans else "صفر"))
@@ -136,7 +143,7 @@ def run(root):
 
 
 def selftest():
-    """شجرة مصنوعة بحتة على دلالة 2026-12-13: الحالة السليمة تعدّي، والناقص يفشل، واليتيم يتطبع،
+    """شجرة مصنوعة بحتة على دلالة 2026-12-13 + 2026-12-14: السليمة تعدّي، والناقص يفشل، واليتيم يفشل،
     والمسار الميت يفشل، والمخزون (بلا نص ولا مسار) ما بيتحسبش عيب."""
     def plant(base, snap, gen_ids=("a", "b", "c"), hand=("h", "x"), routes=None):
         routes = routes if routes is not None else ['"c" to "x"']
@@ -170,10 +177,11 @@ def selftest():
         if st is not False or "مسار ميت=1" not in msg:
             print("selftest: المسار الميت ما فشلش: %s" % msg); return 1
         ok += 1
+        # 2026-12-14: اليتيم بقى فشل. الشجرة اللي فيها مفتاح بلا شاشة = محتوى مستخبي.
         c = os.path.join(t, "orphan"); plant(c, ["a", "b", "c", "zzz"])
         st, msg = audit(c)
-        if st is not True or "مفاتيح يتيمة=1" not in msg:
-            print("selftest: اليتيم ما اتطبعش: %s" % msg); return 1
+        if st is not False or "مفاتيح يتيمة=1" not in msg:
+            print("selftest: اليتيم ما فشلش: %s" % msg); return 1
         ok += 1
         # مخزون: id مولّد مالهوش نص ولا مسار ⇒ مش بيتعرض ⇒ مش عيب
         h = os.path.join(t, "stock"); plant(h, ["a", "b", "c"], gen_ids=("a", "b", "c", "stock1"))
