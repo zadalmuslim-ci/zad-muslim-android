@@ -502,9 +502,16 @@ class KMapLayersTest {
         return f.readText()
     }
 
-    /** `tools/places_manifest.tsv`: سطور `<key>\t<count>`، والتعليقات بتبدأ بـ`#`. */
+    /**
+     * `tools/places_manifest.tsv`: سطور `<key>\t<count>`، والتعليقات بتبدأ بـ`#`.
+     *
+     * 2026-12-14 (D-140، مقيس من رسالة الرن): مجلد عمل التست هو `app/` (شوف [shippedPlaces] اللي بيقرا
+     * `src/main/assets/...`)، فـ`tools/places_manifest.tsv` كان بيتحلّ لـ`app/tools/...` — ملف مش موجود
+     * في الشجرة. الرن طبع المسار: `.../zad-muslim-android/app/tools/places_manifest.tsv`. المانيفست نفسه
+     * موجود في جذر الريبو ومطابق للأصل (total=53 · point=21 · region=8 · parent=17 · none=7 · quran=42 · seerah=11).
+     */
     private fun readManifest(): Map<String, Int> {
-        val f = java.io.File("tools/places_manifest.tsv")
+        val f = java.io.File("../tools/places_manifest.tsv")
         assertTrue("مانيفست العدّ موجود: " + f.absolutePath, f.exists())
         val out = LinkedHashMap<String, Int>()
         for (line in f.readLines()) {
