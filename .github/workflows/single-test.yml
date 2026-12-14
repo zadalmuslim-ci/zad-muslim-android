@@ -199,8 +199,11 @@ jobs:
           # بيقدر يعدّي بصفر تست. فالخطوة دي بتفشل بنفسها لو خطوة التست ما خلّصتش بنجاح.
           # و`--compile` بقى من outcome خطوة الكومبايل مش من كلمة ثابتة، و`--compile-targets` ممرَّر
           # عشان الملخص ما يطبعش `targets=UNKNOWN` على حاجة إحنا عارفينها.
+          # 2026-12-14 (أمر main): المقام على رن مفلتر = عدد التستات اللي طابقت الأنماط، مش ٢٣٢٥.
+          # اللي بره الفلتر بيتطبع NOT_IN_FILTER وبيتشمّن من الحكم؛ وفلتر مطابق صفر = فشل.
           python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest \
             --expected-from app/src/test \
+            --filter "${{ github.event.inputs.filter }}" \
             --compile "$([ "${{ steps.compile.outcome }}" = success ] && echo ok || echo fail)" \
             --compile-targets "compileDebugKotlin,compileDebugUnitTestKotlin" \
             || { echo "::error::ci_summary.py وقع — الحكم مش مقروء (rc≠0)"; exit 1; }
