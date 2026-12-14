@@ -38,7 +38,7 @@ class LibDocsTest {
             lib(book("a", "كتاب أ")), "", needsPack = { true },
             volumes = oneVolume, sections = oneSection,
         ).toList()
-        assertEquals("كتاب محتاج باك لازم يتخطّى", 0, gated.size)
+        assertEquals("كتاب محتاج باك لازم يتخطّى", 0, gated.size) // design: behavior
     }
 
     @Test fun aBookThatNeedsAPackIsSkippedWithoutStoppingTheWalk() {
