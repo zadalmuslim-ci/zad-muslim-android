@@ -113,6 +113,9 @@ private object C3 {
 
     fun map(): Map<*, *> {
         cached?.let { return it }
+        // 2026-12-14: جذور الملف اللي الإقلاع حلّلها بالفعل ([Data.contentRoots]) الأول — نفس الملف ونفس البارس،
+        // بلا قراءة تانية عند فتح «الأدلة»/«ركن التعافي». مسار DataStore بيفضل للمسارات اللي ما عدّتش على `loadAll`.
+        Data.contentRoots?.let { cached = it; return it }
         val js = Guard.safe("c3-read", "") { DataStore.txtG("content3.js") ?: "" }
         val m = Guard.safe("c3-parse", emptyMap<Any?, Any?>()) { zadcore.DataAll.parse(js) }
         cached = m

@@ -31,7 +31,7 @@ object SpecRegistry {
      * `Data.emergency` (ملف v1، ١٢ رقم) اتشال مع الملف وبصمته في نفس الكوميت — مفيش نسختين.
      */
     private fun emergencyRowsV3(): List<EmergencyV3.Row> = Guard.safe("emergency-v3", emptyList()) {
-        EmergencyV3.displayed(EmergencyV3.parse(DataStore.txtG("emergency_v3.json") ?: ""))
+        EmergencyV3.displayed(EmergencyV3.parse(Assets.emergencyV3))
     }
 
     /** بحث بالمعرّف — التسجيل في `Screens.kt` بيحتاج الكائن نفسه، ومكانش فيه دالة بحث.

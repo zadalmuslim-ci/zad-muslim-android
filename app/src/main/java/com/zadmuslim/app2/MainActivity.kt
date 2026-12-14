@@ -195,6 +195,10 @@ internal fun loadAll(ctx: android.content.Context): Int {
     val wsrc = txtG("wisdom.js"); Data.ws = file("wisdom.js", emptyList<zadcore.WsEntry>()) { Wisdom.list(zadcore.ParseCache.get("wisdom.js", wsrc) { DataJs.parse(wsrc, "wisdomQ") }, DataJs.parse(wsrc, "wisdomH"), DataJs.parse(wsrc, "wisdomR")) }; Data.quran = quran
     val content = LinkedHashMap<String, Any?>(); for (f in listOf("content1.js", "content2.js", "content3.js")) file(f, Unit) { DataAll.parse(raw(f), content) }
     Data.content = file("content", emptyMap<Any?, Any?>()) { content["content"] as Map<*, *> }
+    // 2026-12-14: `content3.js` جذوره (`guides` · `recoveryFull` · `healthyFull`) كانت بتتحلّل هنا وتترمي —
+    // `Data.content` بياخد `content["content"]` بس، وشاشة «الأدلة خطوة بخطوة» كانت بتعيد قراءة نفس الملف من
+    // `DataStore` عند الفتح (قراءة وبارس تانيين لملف اتقرا في الإقلاع). الخريطة اللي في الإيد بتتنشر كما هي: صفر نسخ.
+    Data.contentRoots = content
     // cities.js and riyad.js cache the whole DataAll map, the same value the shape check caches for them; the
     // key they are stored under is the file name, so the two callers must ask for the same object.
     Data.cities = file("cities.js", emptyList<Any?>()) { val t = raw("cities.js"); zadcore.ParseCache.get("cities.js", t) { DataAll.parse(t) }["cities"] as List<*> }
@@ -955,7 +959,7 @@ fun Prayer() {
 private fun snap(block: () -> Unit) {
     try { androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot { block() } } catch (t: Throwable) { block() }
 }
-object Data { val ready = androidx.compose.runtime.mutableStateOf(false); val loadFailed = androidx.compose.runtime.mutableStateOf(false); val failedFiles = androidx.compose.runtime.mutableStateOf(0); @Volatile var content: Map<*, *> = emptyMap<Any, Any>(); @Volatile var cities: List<*> = emptyList<Any>(); @Volatile var riyad: Map<*, *> = emptyMap<Any, Any>(); @Volatile var ws: List<zadcore.WsEntry> = emptyList(); @Volatile var quran: List<Surah> = emptyList(); @Volatile var pages: List<IntArray> = emptyList(); @Volatile var juz: List<IntArray> = emptyList(); @Volatile var asma: List<*> = emptyList<Any>(); @Volatile var azkar: Map<*, *> = emptyMap<Any, Any>(); @Volatile var dua: Map<*, *> = emptyMap<Any, Any>(); @Volatile lateinit var hij: Hijri.Table
+object Data { val ready = androidx.compose.runtime.mutableStateOf(false); val loadFailed = androidx.compose.runtime.mutableStateOf(false); val failedFiles = androidx.compose.runtime.mutableStateOf(0); @Volatile var content: Map<*, *> = emptyMap<Any, Any>(); @Volatile var cities: List<*> = emptyList<Any>(); @Volatile var riyad: Map<*, *> = emptyMap<Any, Any>(); @Volatile var ws: List<zadcore.WsEntry> = emptyList(); @Volatile var quran: List<Surah> = emptyList(); @Volatile var pages: List<IntArray> = emptyList(); @Volatile var juz: List<IntArray> = emptyList(); @Volatile var asma: List<*> = emptyList<Any>(); @Volatile var azkar: Map<*, *> = emptyMap<Any, Any>(); @Volatile var dua: Map<*, *> = emptyMap<Any, Any>(); @Volatile lateinit var hij: Hijri.Table; /** جذور `content1..3` كلها كما حُلّلت في الإقلاع (`content` · `guides` · `recoveryFull` · `healthyFull`) — نفس الخريطة، بلا نسخة تانية وبلا قراءة تانية للملف. */ @Volatile var contentRoots: Map<*, *>? = null
     /** الجدول أو null — `isInitialized` ما بيتقراش من برّه الكائن، فالمدخل الرسمي ده (نفس نمط DataStore.isReady). */
     fun hijOrNull(): Hijri.Table? = if (this::hij.isInitialized) hij else null
 }
