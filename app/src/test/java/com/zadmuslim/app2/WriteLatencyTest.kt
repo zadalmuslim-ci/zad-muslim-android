@@ -87,7 +87,10 @@ class WriteLatencyTest {
         val ctx = RuntimeEnvironment.getApplication()
         var n = 0
         val ms = medianMs("AppClock.save") { AppClock.save(ctx, 60); n++ }
-        assertEquals("النداء ما اتنفذش", reps, n)
+        // 2026-12-14: `medianMs` بتنفّذ ٣ نداءات تسخين + `reps` نداء قياس، والعدّاد جوّه اللامبدا بيعدّ
+        // الاتنين. الرقم المتوقع بقى ٣ + ٢١ = ٢٤ بالحرف — مش «أكبر من صفر»، فالتست لسه بيثبت إن النداء
+        // اتنفذ كل مرة.
+        assertEquals("النداء ما اتنفذش", reps + 3, n)
         assertTrue("الزمن اتقاس صفر — الساعة أو النداء مش شغال", ms >= 0.0)
     }
 }
