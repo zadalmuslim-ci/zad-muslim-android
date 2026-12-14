@@ -99,6 +99,34 @@ def g184(root):
                   % (len(hidden), without, len(excused)))
 
 
+def _shipped_secs(root, key):
+    """عدد الأقسام في فهرس الكتاب المشحون `<key>_idx.lzma` — اللي التطبيق بيقراه الأول.
+
+    2026-12-14 (مقاس): `Books.kt:322` بيقول إن `Oi.volumes` بيقرا قايمة الأجزاء من
+    `data/oi_lz/<key>_idx.lzma` الأول ويرجع لـ`corpus/oi_index.js` لو الملف مش موجود.
+    و`oi_index.js` نفسه اتشال من الـAPK (`Books.kt:320`). فالبوابة كانت بتقيس طبقة التطبيق
+    مابيقراهاش، وبتقول «بيفتح على فراغ» عن كتب فهرسها المشحون فيه آلاف الأقسام.
+    """
+    import lzma as _lz
+    for d in ("app/src/main/assets/vol/data/oi_lz", "app/src/main/assets/data/oi_lz"):
+        p = os.path.join(root, d, "%s_idx.lzma" % key)
+        if not os.path.isfile(p):
+            continue
+        try:
+            raw = _lz.decompress(open(p, "rb").read()).decode("utf-8", "replace")
+        except Exception:
+            return None
+        m = re.search(r'DB\.oiIdx\[[^\]]*\]\s*=\s*(\[.*\]);?\s*$', raw.strip(), re.S)
+        if not m:
+            return None
+        try:
+            vols = json.loads(m.group(1))
+        except Exception:
+            return None
+        return sum(len([x for x in v.get("secs", []) if x]) for v in vols if isinstance(v, dict))
+    return None
+
+
 def g185(root):
     rows, idx = _books(root), _index(root)
     if rows is None:
@@ -106,10 +134,20 @@ def g185(root):
     if idx is None:
         return None, "غير مقيسة: %s مش موجود أو مش مقروء" % INDEX
     visible = [r for r in rows if not _hidden(r)]
-    bad = [str(r.get("key")) for r in visible
-           if str(r.get("key")) in idx and _secs(idx, str(r.get("key"))) == 0]
+    bad, shipped_ok = [], 0
+    for r in visible:
+        key = str(r.get("key"))
+        n = _shipped_secs(root, key)          # اللي التطبيق بيقراه
+        if n is None:                          # مفيش فهرس مشحون ⇒ التطبيق بيرجع لـoi_index.js
+            n = _secs(idx, key) if key in idx else None
+        if n is None:
+            continue                           # بيتفتح من الباك — مش مدخل فهرس
+        if n == 0:
+            bad.append(key)
+        else:
+            shipped_ok += 1
     if bad:
         return False, ("%d كتاب ظاهر مدخله في الفهرس بأقسام فاضية — بيفتح على فراغ (من %d معروض) — %s"
                        % (len(bad), len(visible), " · ".join(bad[:12])))
-    return True, "كل كتاب ظاهر مدخله فيه أقسام — معروض=%d · في الفهرس=%d" % (
-        len(visible), sum(1 for r in visible if str(r.get("key")) in idx))
+    return True, ("كل كتاب ظاهر مدخله فيه أقسام — معروض=%d · بأقسام=%d · في الفهرس=%d"
+                  % (len(visible), shipped_ok, sum(1 for r in visible if str(r.get("key")) in idx)))
