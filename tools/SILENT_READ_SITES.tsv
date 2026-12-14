@@ -43,3 +43,6 @@ MushafPack.reinstallFromAsset	app/src/main/java/com/zadmuslim/app2/MushafPack.kt
 MushafPack.tryRepair	app/src/main/java/com/zadmuslim/app2/MushafPack.kt	338	SILENT_EMPTY	note(ctx, bad, "إعادة استخراج من الأصل المشحون", why ?: 
 MushafPack.inspect	app/src/main/java/com/zadmuslim/app2/MushafPack.kt	287	SILENT_EMPTY	lastOpenBundledFault ?: 
 OiLib.readerChapterMap	app/src/main/java/com/zadmuslim/app2/OiLib.kt	586	SILENT_EMPTY	ReadFail.fail("oilib.chapters"
+OiLib.chapters.loading	app/src/main/java/com/zadmuslim/app2/OiLib.kt	586	SILENT_EMPTY	_chapters_loading
+OiLib.chapters.unreadable	app/src/main/java/com/zadmuslim/app2/OiLib.kt	586	SILENT_EMPTY	_chapters_unreadable
+OiLib.chapters.none	app/src/main/java/com/zadmuslim/app2/OiLib.kt	586	SILENT_EMPTY	_chapters_none
