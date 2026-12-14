@@ -770,18 +770,23 @@ jobs:
       # مقيس على رن 49033588094: البوابات الـ١٤٤ قالت PASS=111 والكود ما كانش بيترجم
       # (AboutApp.kt:33 Unresolved reference 'PHONE'). القياس قبل الترجمة عمى في نظام القياس:
       # بوابات بتعدّي على كود مش موجود. الخطوة دي بتوقف الـjob قبل G58 وقبل gates.py.
+      # 2026-12-14 (عطل مقيس · رن 49257115731 على e23e60f): `tee compile-first.log` كان بيكتب الملف في
+      # **جذر الشجرة**، وخطوة G58 اللي بعده بتفشل على أي ملف على القرص مش متتبَّع:
+      #   ? untracked compile-first.log · FAIL: 1 ملف على القرص ومش متتبَّع في git
+      # ⇒ من يوم ما اتضافت الخطوة دي (13 ديسمبر) G58 مستحيل تعدّي، و«Run the gates» بتتقفل بعدها،
+      #   فالـ٢٤١ بوابة عمرها ما اشتغلت في أي رن. اللوج يتكتب في $RUNNER_TEMP زي gates.log بالظبط.
       - name: Compile first — لا بوابة قبل الترجمة
         run: |
           set -euo pipefail
           gradle :app:compileDebugKotlin :app:compileDebugUnitTestKotlin \
-            --no-daemon --stacktrace 2>&1 | tee compile-first.log
-          echo "COMPILE_OK=1" | tee -a compile-first.log
+            --no-daemon --stacktrace 2>&1 | tee "$RUNNER_TEMP/compile-first.log"
+          echo "COMPILE_OK=1" | tee -a "$RUNNER_TEMP/compile-first.log"
       - name: Upload the compile log (always)
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: compile-first
-          path: compile-first.log
+          path: ${{ runner.temp }}/compile-first.log
           if-no-files-found: ignore
       - name: Gate TREE_MANIFEST is current (G58 measures the committed file, not a regenerated one)
         run: |
