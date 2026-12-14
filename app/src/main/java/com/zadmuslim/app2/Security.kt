@@ -768,7 +768,27 @@ object HmacManifest {
         if (!f.isFile) return@safe emptyMap<String, Entry>()
         val t = SafeRead.text(f); val i = t.indexOf('\n'); val b = t.substring(i + 1)
         if (t.substring(0, i) != KeyHolder.keys.hmac(b.toByteArray()).joinToString("") { "%02x".format(it) }) { ErrLog.log("HMAC", "fingerprint cache failed its HMAC check, re-hashing everything"); return@safe emptyMap<String, Entry>() }
-        b.lines().filter { it.isNotEmpty() }.associate { l -> val p = l.split("|"); p[0] to Entry(p[1].toLong(), p[2].toLong(), p[3]) } }
+        b.lines().filter { it.isNotEmpty() }.let { rows ->
+            // 2026-12-14: كان `associate { val p = l.split("|"); Entry(p[1], p[2], p[3]) }` — سطر مش مطابق
+            // للصيغة (أو ناقص) كان بيفهرس بره الحدود فيوقع الشاشة. والأخطر: التخطّي الصامت كان بيحوّل
+            // ملف حالة متلاعب بيه لملف سليم. القرار هنا **fail-closed**: أي سطر مش مطابق ⇒ الحالة كلها
+            // INVALID بسبب مكتوب، و`emptyMap` (يعني كل البصمات تتعاد) — صفر تخطّي وصفر كريش.
+            val out = LinkedHashMap<String, Entry>()
+            val bad = ArrayList<String>()
+            for ((n, l) in rows.withIndex()) {
+                val p = l.split("|")
+                if (p.size != 4) { bad.add("سطر " + (n + 1)); continue }
+                val a = p[1].toLongOrNull(); val b2 = p[2].toLongOrNull()
+                if (a == null || b2 == null) { bad.add("سطر " + (n + 1)); continue }
+                out[p[0]] = Entry(a, b2, p[3])
+            }
+            if (bad.isNotEmpty()) {
+                ErrLog.log("HMAC", "state INVALID: " + bad.size + " سطر مش مطابق للصيغة (" + bad.first() +
+                    " من " + rows.size + ") — الحالة اتقفلت وكل البصمات هتتعاد")
+                return@safe emptyMap<String, Entry>()
+            }
+            out
+        } }
 }
 
 /**
