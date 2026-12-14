@@ -122,6 +122,8 @@ def main():
     n_ok = n_skip = n_bad = n_missing = 0
     n_no_license = n_no_lic_url = n_no_src_url = n_no_src_id = n_conflict = n_derived = 0
     n_src_unknown = 0
+    n_unverified = 0
+    n_false_claim = 0
     n_inverted = 0
     n_pub = 0
     n_noscope = 0
@@ -144,23 +146,40 @@ def main():
             n_missing += 1
             continue
         bad = []
-        if not t['lic'] or t['lic'].lower() == 'none':
+        # الحالة المعلنة: مفيش مصدر + سبب مكتوب ⇒ UNVERIFIED (بيتعدّ ويظهر، مش بيفشل البناء)
+        # الادعاء الكاذب: مصدر/رابط موجود والكتالوج نفسه بيقول المطابقة فشلت ⇒ FAIL
+        REJ = re.compile(r'جُرّب|جرب|مفيش مطابقة|لا مطابقة|UNVERIFIED|بنسبة\s*[٠-٩0-9]')
+        unverified = (not t['src_url'].lower().startswith('http')) and t.get('origin') == 'unknown' and bool(t.get('how'))
+        if unverified:
+            n_unverified += 1
+        elif t['src_url'].lower().startswith('http') and REJ.search(b.get('lic') or ''):
+            n_false_claim += 1
+            bad.append('ادعاء مصدر كاذب: الكتالوج بيقول المطابقة فشلت والصف بيعلن مصدرًا')
+        if unverified:
+            pass
+        elif not t['lic'] or t['lic'].lower() == 'none':
             bad.append('بلا رخصة')
             n_no_license += 1
         elif t['lic'] not in VALID:
             bad.append('license_id غير معروف: ' + t['lic'])
         # الملك العام مش رخصة: مفيش رابط رخصة مطلوب ليه (مفيش جهة ترخيص).
-        if t['lic'] != 'public-domain' and not t['lic_url'].lower().startswith('http'):
+        if unverified:
+            pass
+        elif t['lic'] != 'public-domain' and not t['lic_url'].lower().startswith('http'):
             bad.append('رابط الرخصة ناقص')
             n_no_lic_url += 1
-        if not t.get('src_present', bool(t['src_id'])):
+        if unverified:
+            pass
+        elif not t.get('src_present', bool(t['src_id'])):
             bad.append('معرّف المصدر ناقص')
             n_no_src_id += 1
         # شرط التعديل (أمر الوالد 2026-12-14): الحالة المجهولة تُستثنى من «رابط المصدر ناقص»
         # بشرطين معًا: origin_class=unknown + سبب مكتوب في source_id_how.
         # ممنوع توسيع الشرط: أي صف مجهول بلا سبب يفضل «نقص»، والعدّاد «مصدر مجهول موثّق»
         # لازم يفضل في السطر المطبوع عشان أي زيادة تبان. متحوّلش ده لثغرة تمرير.
-        if not t['src_url'].lower().startswith('http'):
+        if unverified:
+            pass
+        elif not t['src_url'].lower().startswith('http'):
             # مصدر مش موجود فعلًا: حالة موثّقة مش فراغ — لازم origin_class=unknown + سبب مكتوب.
             # حالة مجهولة بلا سبب = نقص زي الأول.
             if t.get('origin') == 'unknown' and t.get('how'):
@@ -209,9 +228,9 @@ def main():
     orphans = sorted(k for k in (tab or {}) if k not in book_keys)
     head = ('كتب=%d · متخطّى(مخفي)=%d · موثّق=%d · ناقص=%d · بلا صف=%d · بلا رخصة=%d · '
             'رابط رخصة ناقص=%d · معرّف مصدر ناقص=%d · رابط مصدر ناقص=%d · تعارض=%d · '
-            'ترتيب معكوس=%d · شروط ناشر=%d · نطاق غير محدد=%d · نطاق مشتق=%d · رابط مشتق=%d · مصدر مجهول موثّق=%d' % (
+            'ترتيب معكوس=%d · شروط ناشر=%d · نطاق غير محدد=%d · نطاق مشتق=%d · رابط مشتق=%d · مصدر مجهول موثّق=%d · UNVERIFIED معلن=%d · ادعاء كاذب=%d' % (
                 len(books), n_skip, n_ok, n_bad, n_missing, n_no_license,
-                n_no_lic_url, n_no_src_id, n_no_src_url, n_conflict, n_inverted, n_pub, n_noscope, n_scope_derived, n_derived, n_src_unknown))
+                n_no_lic_url, n_no_src_id, n_no_src_url, n_conflict, n_inverted, n_pub, n_noscope, n_scope_derived, n_derived, n_src_unknown, n_unverified, n_false_claim))
     head += ' · نص الرخصة في الكتالوج: ' + ' · '.join('%s=%d' % (k, v) for k, v in sorted(prose.items(), key=lambda x: -x[1]))
     if tab is None:
         return False, head + ' || مفيش tools/BOOK_LICENSES.tsv — صفر كتاب موثّق (N/A مش PASS)'

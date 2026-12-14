@@ -105,7 +105,11 @@ def main():
             continue
         seen.add(k)
         text = ' '.join(str(b.get(x) or '') for x in ('lic', 'src', 'note'))
-        ids = ID_TOKEN.findall(text)
+        # ⚠️ معرّف جوّه جملة رفض مش مصدر: نقصّ النص عند أول علامة رفض قبل أي استخراج
+        REJECT = re.compile(r'جُرّب|جرب|مفيش مطابقة|لا مطابقة|UNVERIFIED|بنسبة\s*[٠-٩0-9]')
+        rm = REJECT.search(text)
+        scan = text[:rm.start()] if rm else text
+        ids = ID_TOKEN.findall(scan)
         url_in_text = URL_IN_TEXT.search(text)
         if url_in_text and any(h in url_in_text.group(0) for h in LICENSE_HOSTS):
             url_in_text = None
