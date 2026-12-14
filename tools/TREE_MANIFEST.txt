@@ -2184,7 +2184,7 @@ a3a9ca4c91bb64b1bf6998b07fb956e0b4c92410a424c8c158c3d215446058cb  ./app/src/test
 66a7c29105790148195c4a28059fb01561361dc795cbe24e188d760fadb366c1  ./app/src/test/java/com/zadmuslim/app2/KBankStreamTest.kt
 ad91cab97f3d408bfaf662e9bea87dcdc93da66fe3ff96cb3e540bbb7f5fad85  ./app/src/test/java/com/zadmuslim/app2/KBankTest.kt
 def12a3907d42961aba8878fda69222c51b1b644104841ee663ff65d51ba2bf4  ./app/src/test/java/com/zadmuslim/app2/KMapLabelsTest.kt
-32355d44ee2d3cc0f4aeea6aca0ddee102104201ec264c384930447387c4c67c  ./app/src/test/java/com/zadmuslim/app2/KMapLayersTest.kt
+f5caf70e7cb64662a513508d3a62dc751bcd166a8a78400b977ab7b5ed22a4d4  ./app/src/test/java/com/zadmuslim/app2/KMapLayersTest.kt
 21384a110f0621298a93fb87dfb949a0e6fcca8f7c78b68cdb7dfcd5b6b0921a  ./app/src/test/java/com/zadmuslim/app2/KMapShotTest.kt
 86ebdd8aaa84db5cd62314b181a9d0e239f2625c25d985a15ba8123614851a28  ./app/src/test/java/com/zadmuslim/app2/KMapZoomPanTest.kt
 be9cb2a625f0f6e1c09e4cff7c9dc446a6f138157765d473aa113cac30bdb858  ./app/src/test/java/com/zadmuslim/app2/KeyGenTest.kt
