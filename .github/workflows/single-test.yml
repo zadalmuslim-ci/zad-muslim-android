@@ -27,6 +27,12 @@ jobs:
     name: app unit test ${{ github.event.inputs.filter }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    # 2026-12-14 (مقاس · رن 49182605593): البروب ما اشتغلش خالص. `gradle.properties` بيحدد
+    # `-Xmx1100m`، والجوب ده ما كانش بيعلّي الـheap، فـ`:app:packageDebugUnitTestForUnitTest`
+    # مات بـ`java.lang.OutOfMemoryError: Java heap space` بعد 2m28s ⇒ صفر تست وصفر XML.
+    # app-tests بيمرّر 4g من 2026-12-13، وده اللي بيخلّي شِرداته تشتغل. نفس القيمة هنا.
+    env:
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
