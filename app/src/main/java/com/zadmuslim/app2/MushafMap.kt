@@ -42,6 +42,8 @@ object MushafMap {
             val a = o.optJSONArray(k) ?: continue
             if (a.length() < 5) continue
             m[k] = intArrayOf(a.getInt(0), a.getInt(1), a.getInt(2), a.getInt(3), a.getInt(4))
+            // arity:5 src:intArrayOf(a.getInt(0), a.getInt(1), a.getInt(2), a.getInt(3), a.getInt(4))
+            // الحجم ثابت هنا (السطر اللي فوق) و`a.length() < 5` مستبعد قبله، فقراءات v[1..4] تحت آمنة.
         }
         raw = m
         byPage = null
