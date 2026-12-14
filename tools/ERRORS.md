@@ -374,3 +374,18 @@ MushafMap.load: صف مرفوض كان بيوقّع الاستثناء فيطل�
 - **والقفل بيقفل `workflow_dispatch` كمان، وده مقيس مش مفترض:** `POST .../actions/workflows/mutammim-daily.yml/dispatches {"ref":"main"}` بعد القفل → **`422 {"message":"Cannot trigger a 'workflow_dispatch' on a disabled workflow"}`**. يعني «مقفول للجدولة ومفتوح لليد» مش حالة موجودة في الـAPI.
 - **إحصاء الريبو وقت القفل:** 40 وركفلو، كلهم `active` قبل القفل؛ **المجدول منهم 2 بس** (`mutammim.yml` · `mutammim-daily.yml`)، والاتنين `on: schedule,workflow_dispatch`. **الناقص على `main` من أدواتهم: `mutammim-daily` واحد (`tools/mutammim.py`)؛ `mutammim` تلاتة (`tools/mutammim.py` · `tools/ai_capacity.py` · `tools/test_mutammim.py`) — والتلاتة دول موجودين على `integ10` عشان كده الكاناري في الخطوة 4 نجح والخطوة 5 علّقت.**
   **القاعدة: أي وركفلو مجدول لازم `ref:` صريح، وأي قفل جدولة لازم يتحسب معاه إن التشغيل اليدوي بيتقفل كمان.** **قاعدة مش بوابة.**
+
+### بافر الـpipe بيدّي «صفر مخرجات» على شغل شغّال (2026-12-14)
+
+- **الصنف السادس من أصناف البلع: أداة القياس نفسها بتكدب.** `python3 tools/mutammim.py --tree . cycle | tee mutammim_cycle.txt` بلا `-u`: Python بيخزّن مخرجاته في بلوك لأنه مش على TTY، فالملف يفضل **صفر بايت** لحد ما العملية تخلص.
+- **المقياس:** الرن `49237262466` (schedule · `main`/`188c3f36`) قعد ١٣ دقيقة ٢٠ ثانية في الخطوة 5، و`mutammim_cycle.txt` كان صفر بايت لما الإلغاء قتل `python3` و`tee`. **الملف كان هيفضل صفر بايت حتى لو الدورة خلصت في ثانية.** فاستنتاج «الخطوة ماعملتش حاجة» كان استنتاج من أداة قياس معطوبة، مش من الكود.
+- **الإصلاح في نفس المكان اللي بيكتب اللوج:** `python3 -u` + سطر `PROBE <id> timeout=60s :: <أول ٩٠ حرف>` قبل كل مسبار بـflush + `timeout-minutes: 12` على الخطوة. **وتعليق المسبار الواحد نزل من 900 ثانية لـ60** — مسبار واحد معلّق كان ياكل ١٥ دقيقة، أطول من عمر الرن (`integ10` = `36d87ef2`).
+- **والبوابة:** `tools/gate_ci_step_timeout.py` بقى فيه قاعدة تانية — أي `run:` فيه `python3` و`tee` بلا `-u` = فشل. **الدَين المسجّل: 38 خطوة** (`tools/ci_python_unbuffered_baseline.tsv`)، **وكل واحدة منهم لوج أعمى، مش دَين مقبول.** الكاناري 7/7 (بما فيها `python3 -u | tee` لازم يعدّي).
+  **القاعدة: أي سكربت بيطبع تقدّم وبيتصبّ في `tee` لازم `-u`، وإلا الأداة اللي بتقيس بيه بتقول «صفر» وهي شغالة.** **قاعدة مش بوابة.**
+
+### `mutammim-daily` مقفول لحد ما `main` يتفتح (2026-12-14)
+
+- **الجدولة بتقرا ملف الوركفلو من الفرع الافتراضي، فالـ`ref:` اللي جوه الملف على `integ10` مش بيحكم الكرون.** `mutammim-daily.yml` على `main` (`188c3f36`) **بلا `ref:`** ⇒ بيشيك آوت `main` ⇒ `tools/mutammim.py` مش على `main` ⇒ الرن `49239506376` فشل في **33 ثانية** بـ`python3: can't open file '.../tools/mutammim.py': [Errno 2] No such file or directory` و`exit code 2`.
+- **الاتنين اتقفلوا `disabled_manually` من الـAPI** (`PUT /actions/workflows/<file>/disable` → 204)، **والقفل بيقفل `workflow_dispatch` كمان:** `POST .../dispatches` على وركفلو مقفول → `422 Cannot trigger a 'workflow_dispatch' on a disabled workflow`. يعني «مقفول للجدولة ومفتوح لليد» مش حالة موجودة.
+- **`mutammim.yml` اتفتح تاني** بعد ما الإصلاح وصل `integ10` (`36d87ef2`)، لأنه على `main` فيه `ref: integ10` ⇒ الكرون بيشيك آوت الفرع اللي فيه الأداة والإصلاح. **`mutammim-daily` فضل مقفول:** إصلاحه محتاج كوميت على `main` فيه `.github/workflows` بس (صفر كود تطبيق)، وده مستني قرار محمد.
+  **القاعدة: الوركفلو المجدول بيتصلّح على `main`، مش على فرع الشغل.** **قاعدة مش بوابة.**
