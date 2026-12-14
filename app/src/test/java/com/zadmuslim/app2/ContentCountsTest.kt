@@ -62,10 +62,12 @@ class ContentCountsTest {
         var topics = 0
         var loose = 0
         var s1 = 0
+        var s2 = 0
         for (n in 1..114) {
             val p = repoFile("app/src/main/assets/surah_maps/surah_map_%03d.json".format(n))
             val m = SurahMap.parse(p.readText())
             if (n == 1) s1 = m.blocks.sumOf { it.topics.size }
+            if (n == 2) s2 = m.blocks.sumOf { it.topics.size }
             for (b in m.blocks) for (t in b.topics) {
                 topics++
                 if (!t.tafsirVerified) loose++
@@ -74,6 +76,7 @@ class ContentCountsTest {
         out["surahmap.topics"] = topics
         out["surahmap.loose"] = loose
         out["surahmap.001.topics"] = s1
+        out["surahmap.002.topics"] = s2
         return out
     }
 

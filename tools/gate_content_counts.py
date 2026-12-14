@@ -1,38 +1,43 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""G_CONTENT_COUNTS — `tools/content_counts.tsv` لازم يكون مطابق للمحتوى المشحون.
+"""G_CONTENT_COUNTS — `tools/content_counts.tsv` موجود ومش صفر، واللي بيحرسه الحقيقي تست القارئ.
 
-ليه (أمر main 2026-12-14): التستات بقت بتقارن أعداد المحتوى بمساواة صارمة مع ملف مولّد
-(`tools/gen_content_counts.py` → `tools/content_counts.tsv`) بدل أرقام مكتوبة بالإيد.
-**ومولّد محدش بيشغّله هو مصدر رقم بايت**: لو المحتوى اتغيّر والملف لأ، التست بيقارن
-بماضٍ مش بحاضر، ويفضل أخضر وهو بيقيس غلط — وده بالظبط العطل اللي البوابة دي بتمنعه.
+**تاريخ:** الإصدار الأول (2026-12-14) كان بيشغّل `tools/gen_content_counts.py --check`. المولّد ده
+**اتشال** في دورة عائلة أ التالتة وحلّ محله `ContentCountsTest` — تست JVM بيعدّ بقارئ التطبيق نفسه
+(`Hisn.chapters()` و`SurahMap.parse`) وبيولّد الملف بأمر `-Dzad.writeContentCounts=1`.
+**والحارس الحقيقي على «الملف متأخر» بقى هو التست نفسه** (مساواة صارمة، وبيفشل بالاسم لو مفتاح غايب)،
+وبيشتغل في كل شريحة.
 
-البوابة بتشغّل نفس أمر الـcheck اللي المؤلف شغّله، وبتحكم على كود الخروج بس.
+البوابة دي بتحرس اللي ينفع يتقاس من غير gradle: الملف موجود، فيه ٣ عدّادات على الأقل، ومفيش عدّاد صفر
+(صفر = قياس بايظ، مش محتوى ناقص).
 """
 import os
-import subprocess
 import sys
 
-GEN = os.path.join('tools', 'gen_content_counts.py')
+REL = os.path.join('tools', 'content_counts.tsv')
 
 
 def gate(root='.'):
-    gen = os.path.join(root, GEN)
-    if not os.path.exists(gen):
-        return False, 'مفيش tools/gen_content_counts.py — المولّد مش موجود'
-    tsv = os.path.join(root, 'tools', 'content_counts.tsv')
-    if not os.path.exists(tsv):
+    p = os.path.join(root, REL)
+    if not os.path.exists(p):
         return False, 'مفيش tools/content_counts.tsv — التستات بتقارن بملف مش موجود'
-    r = subprocess.run([sys.executable, gen, root, '--check'], capture_output=True, text=True)
-    out = ((r.stdout or '') + (r.stderr or '')).strip().splitlines()
-    head = out[0] if out else '(بلا مخرجات)'
-    if r.returncode != 0:
-        diff = ' · '.join(out[1:4])
-        return False, 'الملف متأخر عن المحتوى: ' + head + ((' · ' + diff) if diff else '')
-    rows = sum(1 for _ in open(tsv, encoding='utf-8'))
-    if rows == 0:
-        return False, 'الملف فاضي — صفر عدّادات مش نجاح'
-    return True, 'المولّد مطابق · %d عدّاد · %s' % (rows, head)
+    rows = []
+    for line in open(p, encoding='utf-8'):
+        if not line.strip() or line.startswith('#'):
+            continue
+        parts = line.split('\t')
+        if len(parts) < 2:
+            continue
+        v = parts[1].strip()
+        if not v.isdigit():
+            return False, 'عدّاد مش رقم: ' + line.strip()[:60]
+        rows.append((parts[0].strip(), int(v)))
+    if len(rows) < 3:
+        return False, 'الملف فيه %d عدّاد بس — مش قايس حاجة' % len(rows)
+    zeros = [k for k, v in rows if v == 0]
+    if zeros:
+        return False, 'عدّادات صفر: ' + ', '.join(zeros[:4]) + ' — صفر قياس بايظ مش محتوى ناقص'
+    return True, '%d عدّاد · كلها أكبر من صفر · الحارس على التأخّر: ContentCountsTest' % len(rows)
 
 
 def main(argv):

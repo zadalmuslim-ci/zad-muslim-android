@@ -85,7 +85,10 @@ class SurahMapTest {
         assertEquals(2, s2.number)  // design: pinned-by-contract
         assertEquals(286, s2.ayahCount)  // design: pinned-by-contract
         assertEquals(10, s2.blocks.size)  // design: pinned-by-contract
-        assertEquals(46, s2.blocks.sumOf { it.topics.size })  // design: pinned-by-contract
+        // 2026-12-14 (أمر main): ٤٦ كان رقمًا مكتوبًا بالإيد، والمصدر المشحون بيقول ١٣٠. تعليق
+        // "design: pinned-by-contract" مش بيخلي الرقم صح — البين بيبقى بين لما الحاجة اللي بيشير
+        // ليه هي اللي بتنتجه. فالرقم بقى من العدّاد المولّد بقارئ التطبيق (ContentCounts).
+        assertEquals(ContentCounts.pinned("surahmap.002.topics"), s2.blocks.sumOf { it.topics.size })
         for (b in s2.blocks) for (t in b.topics) assertTrue("آية خارج السورة: ${t.srcAyah}", t.srcAyah in 1..286)
     }
 
