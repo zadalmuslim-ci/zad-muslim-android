@@ -192,9 +192,43 @@ def main():
             print('  - ' + line)
         print('STALE: %s (%d -> %d lines)' % (a.out, cur.count('\n'), body.count('\n')))
         return 1
+    # 2026-12-14 (main، عطل مقيس): الكتابة كانت بتكمّل مهما كان، فملف untracked بيتشال من
+    # المانيفست بصمت. السبب الحقيقي: `render` بيقرا `git ls-files` (المتتبّع بس)، فأي ملف
+    # لسه ما اتعملهش `git add` ما بيدخلش. القاعدة كانت مكتوبة في كومنت فوق («ولّد المانيفست
+    # بعد git add») — والقاعدة المكتوبة في كومنت مش بوابة. دي بقت بوابة.
+    tree = os.path.abspath(a.tree)
+    loose = untracked(tree, exclude, a.out)
+    if loose:
+        for rel in loose[:20]:
+            print('  ? UNTRACKED ' + rel)
+        print('UNTracked: %d ملف على القرص ومش متتبّع في git — اعمل git add الأول، '
+              'وإلا المانيفست هيسيبهم بره. متكتبتش حاجة.' % len(loose))
+        return 1
     with open(a.out, 'w', encoding='utf-8') as f:
         f.write(body)
-    print('WROTE %s (%d lines)' % (a.out, body.count('\n')))
+    # واقرا اللي كتبته، متثقش إنك كتبت صح.
+    # 2026-12-14: الغلطة اللي ولّدت الحارس ده — كتب المانيفست قبل `git add` وقال 3694 سطر،
+    # والملف اللي اتضاف في نفس الكوميت ما دخلش، وG58 بقت حمرا على integ10.
+    src = sorted(rel for rel, full in list_files(tree, exclude)
+                 if os.path.abspath(full) != os.path.abspath(a.out))
+    got = []
+    with open(a.out, encoding='utf-8') as f:
+        for line in f:
+            if '  ./' in line:
+                got.append(line.split('  ./', 1)[1].rstrip('\n'))
+    got.sort()
+    if got != src:
+        missing = sorted(set(src) - set(got))[:20]
+        extra = sorted(set(got) - set(src))[:20]
+        for rel in missing:
+            print('  - ناقص من المانيفست ' + rel)
+        for rel in extra:
+            print('  + زايد في المانيفست ' + rel)
+        print('MANIFEST_VERIFY FAIL: المصدر %d مسار · المكتوب %d سطر · ناقص %d · زايد %d'
+              % (len(src), len(got), len(set(src) - set(got)), len(set(got) - set(src))))
+        return 1
+    print('WROTE %s (%d lines) · MANIFEST_VERIFY OK المصدر=%d المكتوب=%d'
+          % (a.out, body.count('\n'), len(src), len(got)))
     return 0
 
 
