@@ -609,6 +609,11 @@ object CryptoStore {
         if (name.startsWith(".")) return false
         if (name.contains('\\')) return false
         if (name.contains("..")) return false
+        // 2026-12-14 (BEHAVIOR_CHANGE): اسم بشكل مسار نسبي (`a/b`) كان بيعدّي هنا ويتحوّل base64url على
+        // القرص — القرص آمن، بس المخزن كان بيقبل **مسار** جاي من إدخال (ملف نسخة احتياطية مثلًا) ويخزّنه
+        // كأنه مفتاح. الأسماء الشرعية اللي فيها `/` كلها مؤهّلة بعائلة (`note:data/asd/asd01.js:screen`)،
+        // فالقاعدة: `/` مسموح بس مع مؤهّل عائلة (`:`)، وغير كده مرفوض.
+        if (name.contains('/') && !name.contains(':')) return false
         // `x-` reserved for the derived name.
         if (name.startsWith("x-")) return false
         // محارف التحكّم بتكسر اللوحة (سطر جديد = مدخل وهمى باسم تانى) وبتخلى الاسم غير قابل للتسجيل.
