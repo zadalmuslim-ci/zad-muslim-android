@@ -5,8 +5,8 @@ ZsiBooks.hasFile	app/src/main/java/com/zadmuslim/app2/ZsiBooks.kt	78	SILENT_EMPT
 ZsiBooks.rawSections	app/src/main/java/com/zadmuslim/app2/ZsiBooks.kt	184	SILENT_EMPTY	ReadFail.fail("zsi.raw"
 ZsiBooks.sections	app/src/main/java/com/zadmuslim/app2/ZsiBooks.kt	204	SILENT_EMPTY	ReadFail.fail("zsi.sections"
 ZsiBooks.lines	app/src/main/java/com/zadmuslim/app2/ZsiBooks.kt	217	SILENT_EMPTY	ReadFail.fail("zsi.lines"
-Security.decrypt	app/src/main/java/com/zadmuslim/app2/Security.kt	413	DATA_LOSS	CryptoFault.note((if (KeyHolder.readOnly)
-Security.CryptoStore.read	app/src/main/java/com/zadmuslim/app2/Security.kt	412	DATA_LOSS	ReadFail.fail("crypto.read"
+Security.decrypt	app/src/main/java/com/zadmuslim/app2/Security.kt	413	DATA_LOSS	KeyGen.rotatedInThisRun
+Security.CryptoStore.read	app/src/main/java/com/zadmuslim/app2/Security.kt	412	DATA_LOSS	ReadFail.fail("crypto." + kind.code.lowercase()
 ZadIdentity.load	app/src/main/java/com/zadmuslim/app2/ZadIdentity.kt	219	DATA_LOSS	ReadFail.fail("identity.dir"
 ZadKnowledgeMap.rememberMapView	app/src/main/java/com/zadmuslim/app2/ZadKnowledgeMap.kt	1367	DATA_LOSS	ReadFail.fail("mapview"
 ZadKnowledgeMap.mapviewWrite	app/src/main/java/com/zadmuslim/app2/ZadKnowledgeMap.kt	1378	SILENT_EMPTY	WriteFaults.fail("mapview")
