@@ -41,8 +41,12 @@ class RepairLayerAuditTest {
      * المجلد نفسه مش بصمة، فكان بيتعزل كـ«ملف غريب» كل إقلاع وتترجع الملفات من الأصل من جديد.
      */
     @Test fun pinnedDirectoryIsNotAStrayFile() {
-        val d = ctx.filesDir
-        val nested = File(d, "data/oi_lz/probe.lzma")
+        // 2026-12-14: نفس مسار الإنتاج بالحرف — البصمة `data/oi_lz/probe.lzma` بتتكتب `File(dir, name)`
+        // (Guard.kt:230) و`dir` = `File(filesDir, "data")` (Guard.kt:190)، يعني على القرص
+        // `filesDir/data/data/oi_lz/…`. التست كان بيكتب `filesDir/data/oi_lz/…` (مستوى أعلى)، فالمجلد اللي
+        // المسح بيشوفه اسمه `oi_lz` مش `data`، و`knownTops` (أول مقطع من البصمة = `data`) ما بيغطيهوش
+        // ⇒ اتعزل كملف غريب والملف اتحرك من مساره.
+        val nested = File(File(ctx.filesDir, "data"), "data/oi_lz/probe.lzma")
         nested.parentFile.mkdirs()
         nested.writeBytes(ByteArray(4) { 7 })
         val files = mapOf("data/oi_lz/probe.lzma" to Pair(sha256Hex(nested.readBytes()), 4L))
