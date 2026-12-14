@@ -1,11 +1,18 @@
+# تاريخ 2026-12-14: الملف ده مرآة **حرفية** لمجموعة المخزون المقيسة في G111 (`g111_state`):
+# مولّد مخفي = له GenEntry بس مفيش لقطة ولا مسار ولا جسم حقيقي. أي صف لشاشة خارجة عن المجموعة
+# بيتحسب «السجل فيه شاشات ليها محتوى» والبواية بتحمر. ٧ صفوف كانت كده واتشالت، وسببها محفوظ هنا:
+#   imam169 · needs_content · صفر مصدر محتوى — اتشال من GEN_ENTRIES 2026-12-13 (جرد الـ٣٣ لقطة)
+#   mnq · needs_content · صفر مصدر محتوى — اتشال من GEN_ENTRIES 2026-12-13 (جرد الـ٣٣ لقطة)
+#   matn · needs_generation · المصدر: vol/data/mutun.js (oi_books.json key data/mutun) — محتاج توليد شاشة من المصدر
+#   arbaeenT · needs_generation · المصدر: vol/data/arbaeen_sharh.js (oi_books.json key data/arbaeen_sharh) — محتاج توليد
+#   qiyam · needs_generation · المصدر: كتب الفضائل في الكوربس — محتاج توليد بمصدر مكتوب لكل نص
+#   mutashabih · needs_index · فهرس الآيات المتشابهة مش موجود — توليده من غير مصدر = تأليف، مؤجّل
+#   b20Mutash · needs_index · نفس فهرس المتشابهات — مؤجّل
+#   ← arbaeenT · b20Mutash · matn · mutashabih: بقى ليها GenEntry + لقطة ⇒ معروضة، الصف خلص.
+#   ← imam169 · mnq: الـGenEntry اتشال 2026-12-13، والمحتوى باقي لقطة في screens_snap ⇒ «مفتاح يتيم»
+#     عند G111، وصفّهم في السجل بقى partial في tools/feature_probes.tsv (الدليل الحيّ = اللقطة).
+#   ← qiyam: مش مدخل كتالوج أصلًا (مفيش GenEntry/مسار/لقطة) ⇒ مكانه tools/requested_features.tsv لو المالك طلبه.
 screen	state	missing_source
 b3Group	needs_content	مفيش مدخل في screens_snap.json · مفيش مسار في LegacyRoutes
 futuhat	needs_content	مفيش مدخل في screens_snap.json · مفيش مسار في LegacyRoutes
 hifzSrs	needs_content	مفيش مدخل في screens_snap.json · مفيش مسار في LegacyRoutes
-imam169	needs_content	صفر مصدر محتوى — اتشال من GEN_ENTRIES 2026-12-13 (جرد الـ٣٣ لقطة)
-mnq	needs_content	صفر مصدر محتوى — اتشال من GEN_ENTRIES 2026-12-13 (جرد الـ٣٣ لقطة)
-matn	needs_generation	المصدر: vol/data/mutun.js (oi_books.json key data/mutun) — محتاج توليد شاشة من المصدر
-arbaeenT	needs_generation	المصدر: vol/data/arbaeen_sharh.js (oi_books.json key data/arbaeen_sharh) — محتاج توليد
-qiyam	needs_generation	المصدر: كتب الفضائل في الكوربس — محتاج توليد بمصدر مكتوب لكل نص
-mutashabih	needs_index	فهرس الآيات المتشابهة مش موجود — توليده من غير مصدر = تأليف، مؤجّل
-b20Mutash	needs_index	نفس فهرس المتشابهات — مؤجّل
