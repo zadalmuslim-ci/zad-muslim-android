@@ -9,9 +9,13 @@ name: judge
 # الفرع الافتراضي بس). والمصفوفة تحت بتحدد الفروع اللي بتتحاكم في نفس الرن.
 on:
   push:
-    branches: ['ci/**']
+    # 2026-12-14 (أمر main): judge كان بيشتغل بس على ci/** + .judge/**، فما حكمش ولا مرة:
+    # ٧٤ رن · success=0 · ٧٢ بصفر جوب. المسارات والفروع اتوسّعت على الخطوط اللي بنشتغل عليها.
+    branches: ['ci/**', 'main', 'integ9', 'integ10']
     paths:
       - '.judge/**'
+      - '.github/workflows/**'
+      - 'tools/**'
   workflow_dispatch:
 
 permissions:
