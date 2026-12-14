@@ -4,6 +4,6 @@
 # 2026-12-13 (قطار الدمج): اتعاد بناؤه مرة واحدة بعد ZSI parity + إعادة تقسيم olr01، من الشجرة النهائية.
 # olr بقى 33,866 قسمًا (كان 204,683) وRAW_BIO=77,107 — فالفهرس المتعقَّب بقى إنتاج الباني ده بالبايت.
 #
-bbca1588934ae51ecb1f25a42dc6a1ba  oi_search.idx
-ba54383f979ed28fba522b355cac7859  oi_search.idx.gz
+f94ed45d871b0e93b96dc4e127358975  oi_search.idx
+99125b1d60179c6d896bdea2a768b9a3  oi_search.idx.gz
 0a7b412dc3a21f3ef5df70aab544cce9  docs.tsv
