@@ -34,6 +34,12 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          # 2026-12-14 (عطل مقيس، أول تشغيل للجوب): بلا نسخة صريحة، setup-gradle بياخد أحدث
+          # Gradle، و`exec` في `app/build.gradle.kts:57` اتشال من الـKotlin DSL في النسخ الأحدث —
+          # فالجوب طلّع أربع «Unresolved reference» على سطور سليمة في نسخة المشروع. النسخة من
+          # بقية الوركفلو، مش من الاختيار الافتراضي.
+          gradle-version: '8.7'
       - name: Generate zsi_keys.tsv (generated, never committed)
         run: python3 tools/zsi_keys_pins.py --generate
       # المقصود: التسلسل اللي بيترجم. `compileDebugUnitTestKotlin` بيعتمد على `compileDebugKotlin`،
