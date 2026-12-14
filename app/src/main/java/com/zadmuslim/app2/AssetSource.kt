@@ -38,6 +38,12 @@ class AssetSource(private val ctx: Context) : ByteSource {
     @Volatile var walkFault: String? = null
         private set
 
+    /**
+     * 2026-12-14: **عدد** الأصول اللي السرد شافها. الرقم ده هو الفرق بين «الملف مش موجود»
+     * و«الـAssetManager مش شايف حاجة أصلًا» (بيئة، مش كود). صفر = فشل بيئة، مش صفر محتوى.
+     */
+    val nameCount: Int get() = names.size
+
     private fun walk(dir: String, into: MutableSet<String>, depth: Int) {
         if (depth > 12) return
         val kids: Array<String> = try { ctx.assets.list(dir) } catch (t: Throwable) {
