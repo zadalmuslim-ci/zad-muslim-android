@@ -513,6 +513,27 @@ jobs:
       # 2026-12-12: سقف الـ45 دقيقة في Gradle كان بيقتل الـtask **قبل** ما يكتب تقارير JUnit،
       # فرن كامل (727 تست) خلص بـ«صفر app XML» — يعني بلا قياس. الحل: شظايا، كل واحدة تحت
       # السقف فبتكتب XML، وخطوة لوحدها للـFuzzTest (10000 دورة) بسقف أطول.
+      # 2026-12-14 (أمر main): `grep ZAD_CORPUS .github/workflows/verify.yml` كان بيرجّع صفر،
+      # و`:app:testDebugUnitTest` بيتنادى مرتين — فتسع تستات محتوى (ستة KBank · تلاتة MushafToneRender)
+      # بتقرا الباك من `ZAD_CORPUS` ومابتلاقيهوش. الشرط `embed_corpus == 'YES'` بيخص ضمّ الباك في
+      # الـAPK، مش التجربة. البصمة بتتقارن بـ`EXPECTED_SHA` من `CorpusImport.kt` نفسه.
+      - name: Fetch the corpus pack for the unit tests + export ZAD_CORPUS
+        if: ${{ !cancelled() && env.BUILD_OK == '1' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p final_pack
+          P="$GITHUB_WORKSPACE/final_pack/zad_corpus.pack"
+          if [ ! -f "$P" ]; then
+            gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --clobber
+          fi
+          WANT=$(grep -oE 'EXPECTED_SHA = "[0-9a-f]{64}"' app/src/main/java/com/zadmuslim/app2/CorpusImport.kt | grep -oE '[0-9a-f]{64}')
+          GOT=$(sha256sum "$P" | cut -d' ' -f1)
+          test "$GOT" = "$WANT" || { echo "::error::corpus pack sha $GOT != code $WANT"; exit 1; }
+          echo "ZAD_CORPUS=$P" >> "$GITHUB_ENV"
+          echo "CORPUS_BYTES=$(stat -c%s "$P") CORPUS_SHA256=$GOT"
+
       - name: Generate app test shards
         if: ${{ !cancelled() && env.BUILD_OK == '1' }}
         run: |

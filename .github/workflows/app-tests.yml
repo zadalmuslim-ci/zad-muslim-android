@@ -526,6 +526,13 @@ jobs:
           fi
           # 2026-12-13: شِردة فيها فشل لازم تفشل. قبل كده كانت تطبع SHARD_FAIL=11 وتخرج 0،
           # فالـjob يبقى أخضر و«18/20 نجحت» مكانش معناها صفر فشل (رن 49109171256: شردة ١ FAIL=11 · شردة ٢ FAIL=9).
+          # 2026-12-14 (أمر main): `wait "$GRADLE_PID" || true` مش مبلوع — الـrc بييجي من
+          # `gradle_rc.txt` اللي السابشل بيكتبه. بس `shard_exit_gate.sh` بيقيس FAIL وNO_XML بس،
+          # والـrc ده ماكانش بيحكم على حاجة (سطر ٥١٩ بيطبعه وخلاص). شِردة gradle وقعت = مش مقاسة.
+          if [ "${rc:-1}" -ne 0 ]; then
+            echo "::error::gradle رجع rc=$rc في الشِردة — الشِردة مش مقيسة (FAIL/NO_XML مش كفاية)"
+            exit 1
+          fi
           # القاعدة في سكربت عشان تتقاس: tools/gate/gate_shard_exit.py بيزرع الأرقام وبيتأكد من كود الخروج.
           bash tools/shard_exit_gate.sh . || exit 1
           exit 0
