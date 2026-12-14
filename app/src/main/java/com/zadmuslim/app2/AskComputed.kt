@@ -89,9 +89,6 @@ object ZadAsk {
 /** فتح موضع: آية → المصحف عند السورة/الآية، حديث → شاشة المجموعة. */
 private fun openPos(p: zadcore.AskPos) {
     if (p.surah > 0) {
-        // 2026-12-14: النتيجة مش بتتبلع — `setResume` بتسجّل سبب الرفض في `Store.lastRefusal`،
-        // وشاشة السورة اللي بنفتحها دلوقتي بتاخده بـ`takeRefusal()` وتعرضه سطرًا للمستخدم.
-        // (الدالة دي مش composable، فمفيش حالة واجهة تشيل الرسالة هنا.)
         Store.setResume(p.surah, if (p.ayah > 0) p.ayah else 1)
         Nav.go("surah", p.surah)
         return

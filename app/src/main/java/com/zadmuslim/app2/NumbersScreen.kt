@@ -37,8 +37,6 @@ fun NumbersVaultScreen() {
     var rows by remember { mutableStateOf<List<NumberIndex.Row>>(emptyList()) }
     var ready by remember { mutableStateOf(false) }
     var q by remember { mutableStateOf("") }
-    // 2026-12-14: حفظ موضع القراءة من هنا كان بيتبلع — سطر واحد بيقول للمستخدم إن الموضع ما اتحفظش.
-    var saveNote by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
         val h = withContext(Dispatchers.Default) { NumberIndex.scan(Data.quran) }
@@ -71,12 +69,6 @@ fun NumbersVaultScreen() {
                 modifier = Modifier.fillMaxWidth().padding(horizontal = dpx(ScreenTokens.PAD_20_DP), vertical = Pad.s6).testTag("numbers_status"),
             )
         }
-        item(key = "save_note") {
-            saveNote?.let {
-                Text(it, color = p.inkMuted, fontSize = spx(ScreenTokens.TEXT_12_SP),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = dpx(ScreenTokens.PAD_20_DP)).testTag("numbers_save_note"))
-            }
-        }
         item(key = "f") {
             OutlinedTextField(
                 value = q,
@@ -106,7 +98,7 @@ fun NumbersVaultScreen() {
                 Column(
                     Modifier.fillMaxWidth().padding(horizontal = Pad.s16, vertical = Pad.s6).testTag("numbers_hit_$i")
                         .testTag("numbersVault_b").zadClickable {
-                            saveNote = Store.setResume(h.surah, h.ayah)
+                            Store.setResume(h.surah, h.ayah)
                             Nav.go("surah", h.surah)
                         }
                         .padding(horizontal = dpx(ScreenTokens.PAD_14_DP), vertical = dpx(ScreenTokens.PAD_10_DP)),
