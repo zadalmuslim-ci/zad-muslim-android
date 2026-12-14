@@ -82,20 +82,6 @@ object Faults {
     var recent by mutableStateOf<List<Notice>>(emptyList())
         private set
 
-    /** عمق نداءات [quiet] على الخيط الحالي. ThreadLocal لأن التحميل بيحصل على خيط تاني غير الـmain. */
-    private val quietDepth = ThreadLocal<Int>()
-
-    /** بيلفّ أي حساب بيتنادى من **التركيب** (زي Calendars.hijriLabel جوّه remember): بيسجّل العطل في errors.log
-     *  ويرجّع نفس [Res.Bad]، بس **ما بيكتبش حالة snapshot**. السبب: كتابة `last`/`recent` من التركيب وفي نفس
-     *  الوقت `FaultLine` بيقرا `recent` في التركيب = الشجرة ما بتسكنش (AppNotIdle في ZadDockTest وZadStatesTest)
-     *  وبتطلع `IllegalStateException: Reading a state that was created after the snapshot was taken`
-     *  (الستاك: Faults.getRecent(Res.kt) ← FaultLine(MainActivity.kt)). */
-    fun <T> quiet(block: () -> T): T {
-        val prev = quietDepth.get() ?: 0
-        quietDepth.set(prev + 1)
-        try { return block() } finally { quietDepth.set(prev) }
-    }
-
     /** الشاشة اللى حصل فيها الخطأ. الإشعار كان بيظهر فوق كل الشاشات، فخطأ بحث قديم كان بيفضل
      *  فوق المصحف والإعدادات. بقى يظهر على شاشته بس. */
     var where: String? = null
@@ -104,8 +90,6 @@ object Faults {
         val reason = (e.message ?: e.javaClass.simpleName).take(160)
         ErrLog.log(tag, reason)
         val b = Res.Bad(reason, msg)
-        // من التركيب: اتسجّل في errors.log فوق، ومفيش كتابة حالة هنا (شوف quiet).
-        if ((quietDepth.get() ?: 0) > 0) return b
         val here = Nav.target
         where = here
         val n = Notice(tag, reason, msg, here)

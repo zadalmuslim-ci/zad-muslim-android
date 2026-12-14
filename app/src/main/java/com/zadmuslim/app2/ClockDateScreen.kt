@@ -50,8 +50,7 @@ fun ClockDateScreen(tag: String = "clockdate") {
     val deviceLabel = remember(off) { AppClock.clockLabel(System.currentTimeMillis()) }
     val gregToday = remember(off, greg) { AppClock.gregorianToday(ctx) }
     val hijriLine = remember(off, hij) {
-        // quiet: الحساب ده جوّه remember، يعني من التركيب — ممنوع يكتب حالة snapshot (AppNotIdle).
-        val l = Faults.quiet { Calendars.hijriLabel(Assets.hijri, AppClock.hijriToday(ctx), Calendars.HijriOffset.DEFAULT) }
+        val l = Calendars.hijriLabel(Assets.hijri, AppClock.hijriToday(ctx), Calendars.HijriOffset.DEFAULT)
         if (l.isEmpty()) "التاريخ الهجري غير متاح" else l
     }
     val rowPad = dpx(d.rowPadDp)

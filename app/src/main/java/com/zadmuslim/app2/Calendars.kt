@@ -248,9 +248,9 @@ fun CalendarsScreen(tag: String = "calendars", today: LocalDate = AppClock.grego
 
     val cop = Coptic.fromGregorian(today)
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    val hij = remember { Faults.quiet { Calendars.hijriLabel(Assets.hijri, today, CalSettings.get(ctx)) } }
+    val hij = remember { Calendars.hijriLabel(Assets.hijri, today, CalSettings.get(ctx)) }
     // قرار المستخدم: العطلات من الجدول المعلن بالتاريخ الميلادي، مش محسوبة من الهجري.
-    val hol = remember { Faults.quiet { Calendars.upcomingDeclared(Assets.holidays, today, 5) } }
+    val hol = remember { Calendars.upcomingDeclared(Assets.holidays, today, 5) }
     LazyColumn(Modifier.fillMaxSize().testTag(tag)) {
         item(key = "today") {
             Column {

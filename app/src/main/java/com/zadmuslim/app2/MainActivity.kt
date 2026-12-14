@@ -594,15 +594,7 @@ fun FaultLine() {
     //    والسبب الأول — اللي هو العطل الحقيقي — عمره ما بيتقري.
     //  · التاج fault_line فضل على نص `msg` بتاع الأحدث، لأن FaultLineTest.kt:58 بيقيس نصه بالحرف.
     val target = Nav.target
-    // 2026-12-14: القراءة برّه التركيب. `Faults.recent` كانت بتتقرا في جسم الكومبوزيبل، و`Faults.bad` بيكتبها
-    // من التركيب كمان (Calendars.hijriLabel جوّه remember) ⇒ قراءة وكتابة لنفس الحالة في نفس التركيب = الشجرة
-    // ما بتسكنش (AppNotIdle) وبتطلع IllegalStateException: state created after the snapshot.
-    // snapshotFlow بيقرا برّه التركيب، والكتابة في `shown` من الكوروتين مش من التركيب.
-    var shown by remember { mutableStateOf<List<Faults.Notice>>(emptyList()) }
-    LaunchedEffect(target) {
-        snapshotFlow { Faults.recent.filter { it.where == target }.take(Faults.KEPT) }
-            .collect { shown = it }
-    }
+    val shown = Faults.recent.filter { it.where == target }.take(Faults.KEPT)
     if (shown.isEmpty()) return
     Column(Modifier.fillMaxWidth()) {
         for ((i, n) in shown.withIndex()) {
