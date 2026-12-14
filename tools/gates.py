@@ -4052,7 +4052,11 @@ def _plant_quran_text(root):
     v[0] = v[0][:-1] + ("ه" if v[0][-1] != "ه" else "و")
     open(os.path.join(d, "quran.js"), "w", encoding="utf-8").write(
         "DB.quran=" + _json.dumps(suras, ensure_ascii=False) + ";\n")
-    shutil.copyfile(rp, os.path.join(d, "quran_pages.json"))
+    # 2026-12-14: لو الزرع في نفس الشجرة، المصدر والهدف نفس الملف ⇒ shutil بيرمي SameFileError
+    # والكاناري ما بيكملش (G64 كانت بتطلع PLANT_ERR بدل ما تتقاس). الحل: ما تنسخش على نفسك.
+    _dst = os.path.join(d, "quran_pages.json")
+    if os.path.abspath(rp) != os.path.abspath(_dst):
+        shutil.copyfile(rp, _dst)
 
 
 GATES.append(("G64", "نص المصحف مطابق للمصدر الموقّع", G64))
@@ -9686,6 +9690,12 @@ CANARY["G193"] = ("__files__", [
 INTEGRITY_REL = "app/src/main/java/com/zadmuslim/app2/Integrity.kt"
 
 
+# 2026-12-14 (مقاس على 051783b): البصمات اللي ملفاتها بتتولّد في البناء ومش متتبَّعة في الشجرة.
+# الدليل: `git ls-tree -r HEAD | grep oi_search` بيرجّع `oi_search.stamp` بس، والفهرس بيتولّد في
+# `tools/search_index_build.py` (apk-only.yml:171-174) وبصمته بتتكتب بعده. أي اسم هنا لازم خطوة توليد بالدليل.
+BUILD_GENERATED = {"oi_search.idx.gz"}
+
+
 def G194(root):
     # DENOM: بصمات Integrity (الخرايط التلاتة) = 1241 — مجموعة البوابة هي البصمات نفسها | else: الملف الوحيد اللي بلا بصمة في أي خريطة (oi_search.idx.gz.gz، مقاس 1 من 1242) مسجّل صف بيانات
     import hashlib as _h, re as _re
@@ -9695,6 +9705,7 @@ def G194(root):
     t = rd(ip)
     total = ok = 0
     bad = []
+    generated = []
     for blk in ("FILES", "VOL_FILES", "HADITH_FILES"):
         m = _re.search(blk + r'[^=]*=\s*mapOf\((.*?)\n\s*\)', t, _re.S)
         if not m:
@@ -9704,11 +9715,13 @@ def G194(root):
             total += 1
             fp = os.path.join(root, "app/src/main/assets", rel)
             if not os.path.isfile(fp):
-                # اسم الـAPK: `X.gz` أصله `X.gz.gz` في الشجرة (AGP بيفك طبقة .gz وقت التعبئة)
-                import apk_names as _an2
-                alt = os.path.join(root, "app/src/main/assets", _an2.tree_name(rel))
-                if os.path.isfile(alt):
-                    fp = alt
+                # 2026-12-14 (أمر main): استثناء `X.gz` ↔ `X.gz.gz` اتشال — الملف مش على الشجرة
+                # (`git ls-tree -r --long 051783b2 | grep -i oi_search` = سطرين بس)، فمفيش استثناء محتاج.
+                if rel in BUILD_GENERATED:
+                    # غيابه من شجرة المصدر مش بصمة قديمة: أصل لسه ما اتولّدش. بيتعدّ ويظهر بالاسم،
+                    # ومش بيتحوّل لاستثناء صامت. التحقق الحقيقي بعد التوليد في البناء.
+                    generated.append(rel)
+                    continue
                 else:
                     bad.append(rel + " (مش موجود)")
                     continue
@@ -9718,10 +9731,19 @@ def G194(root):
             else:
                 bad.append(rel + " (%+d بايت)" % (len(d) - int(size)))
     if total == 0:
-        return _fixture_absent("مفيش بصمات Integrity.kt في الشجرة المصنوعة")
+        # 2026-12-14 (أمر main): صفر مدخل مقروء = MISSING مش PASS.
+        return _fixture_absent("صفر بصمة مقروءة من Integrity.kt — MISSING مش PASS")
     if bad:
-        return False, ("%d بصمة مش مطابقة من %d: %s" % (len(bad), total, " · ".join(bad[:5])))
-    return True, "بصمات=%d كلها مطابقة (sha256 + الحجم)" % total
+        return False, ("SCANNED=%d مدخل من %d — %d بصمة مش مطابقة: %s"
+                       % (total - len(bad), total, len(bad), " · ".join(bad[:5])))
+    if generated:
+        # 2026-12-14 (أمر main): قبل التوليد الملف مش موجود ⇒ **UNMEASURED مش PASS ومش FAIL**.
+        # البوابة مكانها بعد خطوة التوليد في البناء؛ على شجرة نظيفة هي مش مقاسة.
+        return None, ("UNMEASURED %s (مولَّد) · SCANNED=%d مدخل من %d مطابق"
+                      % (" · ".join(generated), total - len(generated), total))
+    return True, ("SCANNED=%d مدخل من %d — كلها مطابقة بالبصمة والحجم%s"
+                  % (total - len(generated), total,
+                     (" · مولَّد في البناء=%d (%s)" % (len(generated), " · ".join(generated))) if generated else ""))
 
 
 GATES.append(("G194", "كل بصمة في Integrity.kt تطابق بايتات الملف على القرص", G194))
@@ -11656,6 +11678,30 @@ CANARY["G413"] = ("__files__", [
     ("app/src/main/java/com/zadmuslim/app2/CanaryArity.kt",
      "object CanaryArity {\n    fun f() {\n        val v = intArrayOf(1)\n        // arity:2 src:intArrayOf(1)\n        use(v[1])\n    }\n}\n"),
 ])
+
+# ================= G703: حارس انحدار — صف `coord=parent` في places_all.js معاه parent_id =================
+# 2026-12-14 (أمر main): دي **حارس انحدار** مش إصلاح عطل. الخريطة مابتقراش `places_content.js` ولا
+# `places_hist.js`: `MainActivity.kt:221` بيملا `Assets.places` من `places_all.js`، و
+# `ZadKnowledgeMap.kt:585-591` بيقرا منه بس. والصف اللي `coord="parent"` بلا `parent_id` بيرجع
+# COORD_NONE، والمكان بيختفي من الخريطة بلا رسالة. القياس على الشجرة: ٥٣ صف · ١٧ جوّه مكان ·
+# صفر بلا مفتاح · صفر قيمة coord مش معروفة.
+def _g703(root):
+    import importlib.util as _iu
+    _p = _gate_mod_path(root, "check_places_parents.py")
+    _spec = _iu.spec_from_file_location("check_places_parents", _p)
+    _m = _iu.module_from_spec(_spec)
+    _spec.loader.exec_module(_m)
+    return _m.check(root)
+
+
+GATES.append(("G703", "places_all.js: كل صف coord=parent معاه parent_id · وقيمة coord معروفة — حارس انحدار", _g703))
+# كاناري G703: صف `coord="parent"` بلا `parent_id` ⇒ لازم FAIL. لو عدّى، الحارس مش موجود.
+CANARY["G703"] = ("__files__", [
+    ("app/src/main/assets/places_all.js",
+     '[{"id":"zzcanary","coord":"parent","name":"كاناري"}]\n'),
+])
+
+
 
 if __name__ == "__main__":
     _args = sys.argv[1:]

@@ -13,11 +13,10 @@
   · أقل أو غايب ⇒ PASS (تحسين، ويُحدَّث الأساس بأمر صريح).
 
     python3 tools/gate_page_titles.py <tree>                    # فحص
-    python3 tools/gate_page_titles.py <tree> --write-baseline    # توليد الأساس بعد دمج محتوى
-    python3 tools/gate_page_titles.py <tree> --write-baseline --force
+    python3 tools/gate_page_titles.py <tree>    # البوابة بتقرا الأساس المتتبَّع؛ مفيش مفتاح بيكتبه
 
 الأساس بيتولّد مش بيتكتب بالإيد. --write-baseline بيرفض يكتب لو أي كتاب زاد عدّاده
-إلا بـ--force. النقص دايماً مسموح، فالأساس سقّاطة بتنزل بس.
+الأساس ملف متتبَّع في git، بيتغيّر بكوميت مراجَع — مفيش مفتاح بيكتبه من جوه البوابة.
 """
 import json
 import lzma
@@ -148,8 +147,9 @@ def main(argv=None):
             break
     ok, msg = gate_page_titles(root)
     print("%s %s %s — %s" % (GID, "PASS" if ok else "FAIL", NAME, msg))
-    if "--write-baseline" not in argv:
-        return 0 if ok else 1
+    # 2026-12-14 (أمر main): `--write-baseline` و`--force` اتشالوا. `--force` كان بيسمح بكتابة الأساس
+    # على شجرة **فيها العيب** — أسوأ حالة في العيلة. الأساس ملف متتبَّع في git بيتغيّر بكوميت مراجَع.
+    return 0 if ok else 1
     base = _baseline(root)
     counts = {}
     books = json.load(open(os.path.join(root, CAT), encoding="utf-8"))["books"]

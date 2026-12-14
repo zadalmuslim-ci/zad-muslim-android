@@ -4,10 +4,10 @@
 القاعدة: أي مقاس فى الواجهة يجى من توكن (DesignTokens / Pad / Type / dpx / spx)، مش رقم مكتوب.
 البوابة بتقارن العدد الحالى بـ**baseline متسجّل في المستودع** (tools/gate/dp_sp_baseline.txt)، مش بسقف ثابت:
 سقف ٣٠ والعدد ٢٣ كان معناه إن ٧ أرقام مكتوبة بالإيد تقدروا تدخلوا والبواية تفضل PASS.
-الـbaseline معناه «ما يزيدش عن اللي كان». لو العدد قل، اكتب الـbaseline الجديد بـ --write-baseline عشان الرقم ينزل معاك.
+الـbaseline معناه «ما يزيدش عن اللي كان». لو العدد قل، الـbaseline الجديد بيتكتب **بكوميت متتبَّع** (مش بمفتاح).
 ملف تعريف التوكنز نفسه (ui/Pad.kt) مستثنى: هو المكان الوحيد المسموح فيه الرقم.
 
-usage: gate_dp_sp.py <tree> [--write-baseline] [--limit N] [--selftest]
+usage: gate_dp_sp.py <tree> [--limit N] [--selftest]
 exit:  0 = العدد ≤ الـbaseline · 1 = زاد · 2 = مفيش baseline (غير مقيس)
 """
 import sys, os, re, glob, tempfile, shutil
@@ -50,7 +50,7 @@ def read_baseline(path):
 def write_baseline(path, total, per):
     with open(path, "w", encoding="utf-8") as f:
         f.write("# baseline بوابة handWrittenDpSpDoNotGrow — العدد المقيس يوم ما الـbaseline اتكتب.\n")
-        f.write("# البوابة بتفشل لو العدد زاد عنه. لو قل، شغّل --write-baseline تانى عشان الرقم ينزل.\n")
+        f.write("# البوابة بتفشل لو العدد زاد عنه. لو قل، الـbaseline الجديد بيتكتب بكوميت متتبَّع.\n")
         for k, v in sorted(per.items(), key=lambda kv: (-kv[1], kv[0])):
             f.write("#   %s = %d\n" % (k, v))
         f.write("%d\n" % total)
@@ -75,14 +75,12 @@ def main():
     total, per = count(root)
     top = sorted(per.items(), key=lambda kv: -kv[1])[:5]
     detail = " · ".join(f"{k}={v}" for k, v in top)
-    if "--write-baseline" in args:
-        write_baseline(BASELINE, total, per)
-        print(f"GATE handWrittenDpSpDoNotGrow BASELINE WRITTEN — literals={total} baseline_file={BASELINE}")
-        return 0
+    # 2026-12-14 (أمر main): `--write-baseline` اتشال — خط أساس بتكتبه نفس الأداة اللي بتقيسه
+    # هو بوابة بتقارن الرقم بنفسها. الملف متتبَّع في git وبيتغيّر بكوميت ومراجعة.
     base = read_baseline(BASELINE)
     if base is None:
         print(f"GATE handWrittenDpSpDoNotGrow NOT MEASURED — literals={total} but no baseline at {BASELINE}")
-        print("  SETUP (غير مقيس): python3 tools/gate/gate_dp_sp.py . --write-baseline")
+        print("  SETUP (غير مقيس): اكتب %s بكوميت متتبَّع (خط الأساس ملف في git، مش مفتاح)" % BASELINE)
         return 2
     cap = int(args[args.index("--limit") + 1]) if "--limit" in args else None
     grew = total > base
@@ -92,7 +90,8 @@ def main():
     if grew:
         print(f"  +{total - base} over the baseline: a literal came in that should have been a token. [{detail}]")
     elif total < base:
-        print(f"  the count came down: baseline can be {total} (python3 tools/gate/gate_dp_sp.py . --write-baseline)")
+        # 2026-12-14 (أمر main): الماركر بالاسم — الأساس القديم بيبان، مش بيعدّي بصمت.
+        print(f"BASELINE_STALE={BASELINE} — القياس {total} والمتتبَّع {base} (−{base - total}) · شغّل الأداة واعمل كوميت")
     return 0 if verdict == "PASS" else 1
 
 if __name__ == "__main__":

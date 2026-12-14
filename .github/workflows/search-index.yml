@@ -92,6 +92,23 @@ jobs:
             --work /tmp/rebuild
           cmp /tmp/rebuild/oi_search.idx.gz app/src/main/assets/oi_search.idx.gz
           echo "deterministic: identical bytes"
+      - name: بصمة الفهرس المتتبَّعة في git لازم تطابق البناء
+        # 2026-12-14 (أمر main): `tools/oi_search.idx.md5` **متتبَّع في git** (اتغيّر آخر مرة في 051783b)،
+        # و`search_index_build.py` **مابيكتبهوش** — بيقراه بس تحت `--check` (س٣٦٣–٣٧٢ مكتوب فيهم
+        # `open(pin_path)` للقراءة، وصفر `open(pin_path,'w')`). فالرقم مش من نفس النداء.
+        # لكن **مفيش workflow بينده `--check`** — فالبصمة بتتقادم بصمت. الخطوة دي بتقفل الفجوة:
+        # لو الرقم المتتبَّع اختلف عن الفهرس المبني ⇒ الخطوة تفشل وexit 1.
+        # 2026-12-14 (أمر main): **بوابة مفعّلة، مش مخبّية.** ممنوع `continue-on-error` (نفس مرض `|| true`).
+        # التطبيق: تتشغّل الأول على **فرع تجريبي** (مش `integ10`) وتتقاس، وبعد ما تطلع خضرا على شجرة
+        # التسليم تتنزّل مفعّلة زي ما هي. لو حمرا: البصمة المتتبَّعة بتتحدّث في كوميت مستقل بسبب مكتوب.
+        run: |
+          set -euo pipefail
+          NAMES=""
+          if [ -f build/search_index/names.json ]; then NAMES="--names build/search_index/names.json"; fi
+          python3 tools/search_index_build.py --tree . \
+            --keys app/src/main/assets/zsi_keys.tsv \
+            $NAMES \
+            --work /tmp/pincheck --check
       - name: الأرقام
         run: |
           echo "### فهرس البحث المشحون" >> $GITHUB_STEP_SUMMARY

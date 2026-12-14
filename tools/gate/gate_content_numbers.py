@@ -16,7 +16,7 @@
 
   python3 tools/gate/gate_content_numbers.py --tree .
   python3 tools/gate/gate_content_numbers.py --tree . --selftest
-  python3 tools/gate/gate_content_numbers.py --tree . --write-baseline
+  python3 tools/gate/gate_content_numbers.py --tree .
 """
 import argparse
 import pathlib
@@ -109,19 +109,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tree", default=".")
     ap.add_argument("--selftest", action="store_true")
-    ap.add_argument("--write-baseline", action="store_true")
     a = ap.parse_args()
     tree = pathlib.Path(a.tree).resolve()
 
-    if a.write_baseline:
-        counts, total, _ = scan(tree)
-        lines = ["# أرقام مثبتة في تستات المحتوى — الدين المسجّل. السدّاد: العدد ما يزيدش.",
-                 "# file\tcount\treason", "# يتنزّل صف كل ما رقم يتشتق من الملف. الملف ده ما يتكبرش."]
-        for f, n in sorted(counts.items()):
-            lines.append("%s\t%d\t%s" % (f, n, "لسه حرفي — يتحوّل لمشتق من الملف أو // design: <سبب>"))
-        (tree / BASELINE).write_text("\n".join(lines) + "\n", encoding="utf-8")
-        print("baseline written: files=%d sites=%d" % (len(counts), total))
-        return 0
+    # 2026-12-14 (أمر main): المفتاح `--write-baseline` اتشال. خط الأساس اللي بتكتبه نفس الأداة اللي
+    # بتقيسه = البوابة بتقارن الرقم بنفسها (نفس مرض `oi_search.idx.md5`). خط الأساس ملف **متتبَّع في git**
+    # بيتغيّر بكوميت ومراجعة، مش بمفتاح سطر أوامر.
 
     if a.selftest:
         tmp = pathlib.Path(tempfile.mkdtemp(prefix="gate-g211-"))
@@ -164,6 +157,12 @@ def main():
         print("  مثال:", e)
     print("listed=%d present=%d files_with_literals=%d literal_sites=%d baseline_sites=%d"
           % (len(listed(tree)), len([f for f in listed(tree) if (tree / f).is_file()]), len(counts), total, sum(base.values())))
+    # 2026-12-14 (أمر main): الأساس المتتبَّع لو أعلى من القياس، يبقى قديم — والقديم بيبان بالاسم
+    # بدل ما يعدّي بصمت. التحديث يدوي بكوميت مراجَع، والماركر بيقول الحل.
+    _stale = sum(base.values()) - total
+    if _stale > 0:
+        print("BASELINE_STALE=%s — القياس %d والمتتبَّع %d (−%d) · شغّل الأداة واعمل كوميت"
+              % (BASELINE, total, sum(base.values()), _stale))
     print("verdict=" + ("PASS" if not problems else "FAIL"))
     return 0 if not problems else 1
 
@@ -182,8 +181,10 @@ def gate(root="."):
     problems = [(f, n, base.get(f, 0)) for f, n in sorted(counts.items()) if n > base.get(f, 0)]
     if problems:
         return False, "؛ ".join("%s: %d > %d" % (f.split('/')[-1], n, b) for f, n, b in problems[:4])
-    return True, "listed=%d present=%d files_with_literals=%d literal_sites=%d baseline_sites=%d" % (
-        len(listed(tree)), len(present), len(counts), total, sum(base.values()))
+    _stale = sum(base.values()) - total
+    return True, ("listed=%d present=%d files_with_literals=%d literal_sites=%d baseline_sites=%d%s"
+                  % (len(listed(tree)), len(present), len(counts), total, sum(base.values()),
+                     (" · BASELINE_STALE=%s (القياس %d والمتتبَّع %d)" % (BASELINE, total, sum(base.values()))) if _stale > 0 else ""))
 
 
 if __name__ == "__main__":
