@@ -559,7 +559,11 @@ object Showable {
      */
     fun yes(id: String, hand: Boolean): Boolean =
         hand || Snaps.map.containsKey(id) || LegacyRoutes.destinations.containsKey(id) ||
-            UserDataSpecs.BY_ID.containsKey(id)
+            UserDataSpecs.BY_ID.containsKey(id) ||
+            // 2026-12-14: معرّف له **جسم حقيقي** في `genDefs` ([GEN_REAL_BODY]) هو شاشة شغّالة بلا محتوى مشحون
+            // ولا مسار قديم — نفس سبب السطر اللي فوقه بالحرف. قبل السطر ده `b3Group` كان بيتبني في `genDefs`
+            // وبعدين يتشال هنا، فالسجل (`Registry.all()`) ما كانش يعرفه والشاشة ما كانتش توصل للمستخدم.
+            id in GEN_REAL_BODY
 }
 
 fun rowsOf(v: Any?, f: (Map<*, *>) -> Row): List<Row> = Casts.listOr(v)?.mapNotNull { Casts.mapOr(it)?.let(f) } ?: emptyList()
