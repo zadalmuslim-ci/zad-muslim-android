@@ -113,3 +113,107 @@ jobs:
           path: |
             app/src/main/assets/oi_search.idx.gz
             app/src/main/assets/zsi_keys.tsv
+
+  # 2026-12-14 (قرار main): التستات اللي بتقرا `oi_search.idx.gz` المشحون بتشتغل هنا، مش في `app-tests`.
+  # السبب مقيس: الفهرس 50,781,386 بايت وبيتولّد في ~٤ دقايق — إضافته لـ`app-tests` بتدفع التمن في كل رن
+  # (عشرات في اليوم)، وغيابه هناك بيخلّي التست يقف لحد المهلة ويفشل كأنه عيب كود.
+  # التستات بتتحدد من `tools/gate_corpus_dependent_tests.py` (مصدر واحد)، وصفر XML = فشل،
+  # لأن `--tests` اللي ما بيطابقش بيرجّع نجاح.
+  corpus-dependent-tests:
+    name: التستات اللي بتقرا فهرس البحث المشحون
+    needs: index
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Android SDK
+        timeout-minutes: 15
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Bring the generated index from the index job
+        timeout-minutes: 5
+        uses: actions/download-artifact@v4
+        with:
+          name: search-index
+          path: /tmp/idx
+      - name: Put the index in the assets and say what arrived
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          IDX=$(find /tmp/idx -name oi_search.idx.gz | head -1)
+          KEY=$(find /tmp/idx -name zsi_keys.tsv | head -1)
+          [ -n "$IDX" ] || { echo "::error::oi_search.idx.gz مش في الـartifact"; exit 1; }
+          [ -n "$KEY" ] || { echo "::error::zsi_keys.tsv مش في الـartifact"; exit 1; }
+          cp "$IDX" app/src/main/assets/oi_search.idx.gz
+          cp "$KEY" app/src/main/assets/zsi_keys.tsv
+          B=$(stat -c%s app/src/main/assets/oi_search.idx.gz)
+          S=$(sha256sum app/src/main/assets/oi_search.idx.gz | cut -d' ' -f1)
+          echo "INDEX_BYTES=$B INDEX_SHA=$S"
+          if grep -q "$S" tools/oi_search.idx.md5; then echo "PIN_MATCH=yes"; else echo "PIN_MATCH=no — الفهرس اتبنى بغير اللي البصمة بتقوله (رقم للسجل، مش فشل هنا)"; fi
+      - name: Which tests need the index (the gate is the only list)
+        id: filters
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          python3 tools/gate_corpus_dependent_tests.py . --print-filters > /tmp/corpus_filters.txt
+          N=$(( $(wc -l < /tmp/corpus_filters.txt) / 2 ))
+          echo "CORPUS_TESTS=$N"
+          cat /tmp/corpus_filters.txt
+          [ "$N" -gt 0 ] || { echo "::error::CORPUS_TESTS=0 — مفيش تست محتاج الفهرس، فالجوب ده مش قايس حاجة"; exit 1; }
+      - name: Compile first (a tree that does not compile must not look like a failing test)
+        timeout-minutes: 25
+        run: |
+          set -o pipefail
+          if ! gradle :app:compileDebugKotlin :app:compileDebugUnitTestKotlin --no-daemon 2>&1 | tee compile.log; then
+            L=$(grep -E "^e: |error:" compile.log | head -40 | sed ':a;N;$!ba;s/\n/%0A/g')
+            echo "::error::COMPILE=FAIL — الشجرة مش بتترجم — $L"
+            exit 1
+          fi
+          echo "COMPILE=OK"
+      - name: Run the corpus-dependent tests
+        id: runtests
+        timeout-minutes: 30
+        run: |
+          set -o pipefail
+          mapfile -t T < /tmp/corpus_filters.txt
+          gradle :app:testDebugUnitTest --no-daemon "${T[@]}" 2>&1 | tee corpus_tests.log
+      - name: Zero XML is a failure, not a pass
+        if: always()
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          D=app/build/test-results/testDebugUnitTest
+          N=$(ls "$D"/*.xml 2>/dev/null | wc -l)
+          echo "XML_FILES=$N"
+          if [ "$N" -gt 0 ]; then
+            grep -ho 'tests="[0-9]*"' "$D"/*.xml | grep -o '[0-9]*' | awk '{s+=$1} END{printf "TESTS_STARTED=%d\n", s+0}'
+            grep -ho 'failures="[0-9]*"' "$D"/*.xml | grep -o '[0-9]*' | awk '{s+=$1} END{printf "TESTS_FAILED=%d\n", s+0}'
+            grep -ho 'errors="[0-9]*"' "$D"/*.xml | grep -o '[0-9]*' | awk '{s+=$1} END{printf "TESTS_ERRORS=%d\n", s+0}'
+            grep -ho 'name="[^"]*"' "$D"/*.xml | head -40
+          else
+            echo "::error::XML_FILES=0 — الفلتر ما طابقش ولا تست، وصفر تست = فشل مش نجاح"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: corpus-dependent-tests
+          path: |
+            app/build/test-results/testDebugUnitTest/*.xml
+            corpus_tests.log
+          if-no-files-found: warn
+          retention-days: 7
