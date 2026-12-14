@@ -172,12 +172,20 @@ internal fun loadAll(ctx: android.content.Context): Int {
        this loop reads: quran.js 1.4 MB, riyad.js 1.5 MB, bzn_index.js 1.5 MB, and oi_index.js where the duplicate
        parse alone was 420 ms and 69 MB of heap. */
     fun <T> parsed(name: String, def: T, f: (String) -> T): T =
-        file(name, def) { val t = raw(name); zadcore.ParseCache.get(name, t) { f(t) } }
+        file(name, def) {
+            val t = raw(name)
+            // 2026-12-14 (تشخيص main): القيمة الافتراضية `def` بتخبّي الفشل — قراءة فاشلة لملف واحد
+            // بتتحوّل قائمة فاضية، و`Data.ready` بيفضل false، والرئيسية تفضل «بتحمّل» بلا سبب مكتوب.
+            // السطر ده بيطبع الطول اللي رجع فعلًا قبل أي تحليل.
+            ErrLog.log("LOAD", "read " + name + " chars=" + t.length)
+            zadcore.ParseCache.get(name, t) { f(t) }
+        }
     fun txtG(n: String): String { val v = DataStore.txtG(n); if (v == null) bad++; return v ?: "" }
     // رندر كاش للشاشات المولّدة، مش محتوى: غيابه طبيعي ومايسلّحش الإصلاح. عدّ الملف الغايب
     // عطل هنا كان بيخلي التطبيق «يصلّح» ملفًا مش موجود في الأصل.
     fun txtOpt(n: String): String = DataStore.txtG(n) ?: ""
     val quran = parsed("quran.js", emptyList<Surah>()) { Quran.parse(it) }
+    ErrLog.log("LOAD", "quran.js surahs=" + quran.size + " bad=" + bad)
     val asma = parsed("asma.js", emptyList<Any?>()) { DataJs.parse(it, "asma") as List<*> }
     val azkar = parsed("azkar.js", emptyMap<Any?, Any?>()) { DataJs.parse(it, "azkar") as Map<*, *> }
     val dua = parsed("dua_jami107.js", emptyMap<Any?, Any?>()) { DataJs.parse(it, "duaJami") as Map<*, *> }

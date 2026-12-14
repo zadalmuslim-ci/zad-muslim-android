@@ -275,6 +275,14 @@ def _write_pins(path, text, label):
 def main():
     args = sys.argv[1:]
     check = '--check' in args
+    # 2026-12-14 (أمر main): `--write` لوحده بيكتب Integrity.kt و**مابيحدّثش** سجل الملفات المولّدة
+    # (tools/gate/generated_files.tsv)، فـG233 يقول HAND_EDITED — وهي عيلة «اتغيّر بعد الختم» كلها.
+    # الخطوة الواحدة اللي بتختم وتولّد وتسجّل هي tools/seal_and_record.py؛ والكتابة اليدوية بترفض.
+    if not check and '--vol-only' not in args and not os.environ.get('ZAD_SEAL_RECORD'):
+        raise SystemExit(
+            'sync_pins --write ممنوع لوحده: بيكتب البصمات ومابيسجّلش الملفات المولّدة، فـG233 هيفشل.\n'
+            '  شغّل: python3 tools/seal_and_record.py .\n'
+            '  (وبيسجّل tools/gate/generated_files.tsv في نفس الخطوة)')
     global DROP
     DROP = {args[i + 1] for i, a in enumerate(args) if a == '--drop-pin' and i + 1 < len(args)}
     if '--drop-pin' in args and not DROP:
