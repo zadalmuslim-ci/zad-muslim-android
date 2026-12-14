@@ -124,7 +124,7 @@ object Muezzins {
     fun inspectFrom(text: String, rawKeys: Set<String>, has: (String) -> Boolean, playable: (String) -> Boolean): Report {
         if (text.isBlank()) return Report(emptyList(), listOf("muezzins.json غائب أو فارغ"), emptyList(), emptyList())
         val arr = runCatching { org.json.JSONArray(text) }.getOrNull()
-            ?: return Report(emptyList(), listOf("muezzins.json لا يُقرأ"), emptyList(), emptyList())
+            ?: return Report(emptyList(), listOf("muezzins.json موجود لكن بارسه فشل"), emptyList(), emptyList())
         val healthy = ArrayList<Muezzin>(); val dropped = ArrayList<String>(); val broken = ArrayList<String>(); val seen = HashSet<String>()
         for (i in 0 until arr.length()) {
             val o = try {
