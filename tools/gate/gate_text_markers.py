@@ -22,7 +22,15 @@ import sys
 import tempfile
 
 NAME = "صفر علامة ميتاداتا/ناشر في أي متن مشحون (#VERS# · ISSUES### · .completed · masaha.org · URI#)"
-MARKERS = [b'#VERS#', b'ISSUES###', b'.completed', b'masaha.org', b'URI#', b'#META#']
+MARKERS = [b'#VERS#', b'ISSUES###', b'masaha.org', b'URI#', b'#META#']
+# 2026-12-14 (قرار main): `.completed` **مش علامة ناشر** — هو امتداد اسم ملف مصدر OpenITI الحقيقي،
+# وبيظهر جوّه **نص الإسناد** اللي المستخدم بيقراه. مستخدم في ٥ مواضع:
+#   tools/BOOK_LICENSES.tsv (source_url لـbk110، مسجّل source_url_missing=false يعني الرابط بيفتح)
+#   tools/content_pipeline/manifest_extra.tsv · app/src/main/assets/oi_books.json (حقل lic)
+#   app/src/main/assets/LICENSES.txt · tools/defects/REF_COVERAGE.tsv
+# شيله من المتن بيخلي الإسناد جوّه الكتاب مختلف عن سجل الترخيص. فبيتسجّل **استثناء بسبب مكتوب**،
+# مش بيتصلّح بالكسر. الاستثناء ده **بند واحد** — أي علامة تانية ما زالت FAIL.
+EXCEPTIONS = ['.completed']
 LZ = os.path.join('app', 'src', 'main', 'assets', 'vol', 'data', 'oi_lz')
 DATA = os.path.join('app', 'src', 'main', 'assets', 'data')
 
@@ -80,7 +88,12 @@ def selftest():
         os.remove(os.path.join(lz, 'dirty01.lzma'))
         os.remove(os.path.join(lz, 'clean01.lzma'))
         ok3 = gate(d)   # صفر ملفات = FAIL
-        good = ok1[0] and (not ok2[0]) and (not ok3[0]) and ('dirty01.lzma' in ok2[1])
+        exc = lzma.compress('0256Bukhari.Sahih.JK000110-ara1.completed نص'.encode(), format=lzma.FORMAT_ALONE)
+        open(os.path.join(lz, 'exc01.lzma'), 'wb').write(exc)
+        ok4 = gate(d)   # استثناء موثّق: لازم يعدّي
+        os.remove(os.path.join(lz, 'exc01.lzma'))
+        print('  استثناء .completed: %s — %s' % ('PASS (المطلوب)' if ok4[0] else 'FAIL (غلط!)', ok4[1]))
+        good = ok1[0] and (not ok2[0]) and (not ok3[0]) and ok4[0] and ('dirty01.lzma' in ok2[1])
         print('  سليم: %s — %s' % ('PASS' if ok1[0] else 'FAIL (غلط!)', ok1[1]))
         print('  مزروع #VERS#: %s — %s' % ('FAIL (المطلوب)' if not ok2[0] else 'PASS (غلط!)', ok2[1]))
         print('  صفر ملفات: %s — %s' % ('FAIL (المطلوب)' if not ok3[0] else 'PASS (غلط!)', ok3[1]))
