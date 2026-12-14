@@ -69,7 +69,14 @@ interface MushafPageSource {
 @Composable
 fun <T : MushafPageSource> rememberMushafSource(open: suspend () -> T?): T? {
     val src by produceState<T?>(initialValue = null) { value = open() }
-    DisposableEffect(src) { onDispose { runCatching { src?.close() } } }
+    // 2026-12-14 (عيب مقيس: MushafSourceCloseTest.everyNewSourceGetsItsOwnClose — متوقع قفلة واحدة،
+    // اتنفذت ٣): `onDispose` كان بيقرا `src` وقت التنفيذ، وده بيكون **المصدر الجديد** مش اللي الـeffect
+    // اتعمل عشانه. فكل تغيير للمفتاح كان بيقفل المصدر اللي لسه فاتح، واللي خارج كان بيسيب قناته مفتوحة.
+    // الحل: الـeffect بياخد المفتاح في متغيّر محلي ويقفل هو هو.
+    DisposableEffect(src) {
+        val owned = src
+        onDispose { runCatching { owned?.close() } }
+    }
     return src
 }
 
