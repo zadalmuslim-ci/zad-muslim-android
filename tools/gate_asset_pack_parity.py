@@ -93,31 +93,51 @@ def main():
         print("FAIL: مفيش باك تحت %s — البوابة مش قادرة تقيس" % assets)
         return 1
     bad, stale, measured, skipped, only_pack, only_assets = [], [], 0, [], 0, 0
+    # 2026-12-14 (أمر main): مدخل الباك المقفول مالوش ملف سايب في assets، فمقارنته بنفسه
+    # بتطلع «مطابق=0 · مختلف=0» = صفر مقارنة. المقارنة الحقيقية: نفس المسار في باك تاني
+    # (zad_corpus.pack بيشيل data/bz/bz_001.js بنفس الحجم) أو ملف سايب على القرص.
+    indexes = {}
+    for pk0 in sorted(packs):
+        e0, w0, m0 = read_pack(pk0)
+        if not w0:
+            indexes[os.path.basename(pk0)] = (m0, e0)
     for pk in sorted(packs):
         ent, why, mode = read_pack(pk)
         if why:
             skipped.append((os.path.basename(pk), why))
             continue
         if mode == 'sizes':
-            size_mismatch, size_ok = [], 0
+            me = os.path.basename(pk)
+            matched = size_ok = 0; size_mismatch = []; unmatched = []
             for name, (_st, ln) in ent.items():
+                # مسارات الباك بتبدأ data/ والملفات على القرص تحت assets/vol/data/ — كان
+                # بيدوّر في assets/data فميلقاش حاجة ويقول «مالوش مصدر» على كل مدخل.
                 fp = os.path.join(assets, name)
                 if not os.path.isfile(fp):
-                    only_pack += 1
+                    fp2 = os.path.join(assets, 'vol', name)
+                    if os.path.isfile(fp2): fp = fp2
+                if os.path.isfile(fp):
+                    matched += 1
+                    if os.path.getsize(fp) == ln: size_ok += 1
+                    else: size_mismatch.append((name + ' (قرص)', ln, os.path.getsize(fp)))
                     continue
-                if os.path.getsize(fp) != ln:
-                    size_mismatch.append((name, ln, os.path.getsize(fp)))
-                else:
-                    size_ok += 1
-            print('مقيس بالحجم (v3 · الفهرس مقروء · الشرائح مشفّرة): %s — مداخل=%d · مطابق=%d · حجم مختلف=%d'
-                  % (os.path.basename(pk), len(ent), size_ok, len(size_mismatch)))
+                other = [(k, e[name][1]) for k, (m, e) in indexes.items() if k != me and name in e]
+                if other:
+                    matched += 1
+                    k0, ln0 = other[0]
+                    if ln0 == ln: size_ok += 1
+                    else: size_mismatch.append((name + ' (في ' + k0 + ')', ln, ln0))
+                    continue
+                unmatched.append(name)
+            print('%s — مداخل=%d · اتطابق=%d · نفس الحجم=%d · حجم مختلف=%d · مالوش مصدر=%d'
+                  % (me, len(ent), matched, size_ok, len(size_mismatch), len(unmatched)))
             for n, pln, fln in size_mismatch[:6]:
-                print('   حجم مختلف: %s · الباك %d · القرص %d' % (n, pln, fln))
-            bad.extend([(os.path.basename(pk), n) for n, _, _ in size_mismatch])
-            # 2026-12-14: الباكات المقفولة هي **المصدر الوحيد** لملفاتها (مفيش نسخة سايبة في assets)،
-            # وده بالظبط اللي البوابة عايزة تتأكد منه: مفيش ملف ميت بيتشحن جنب الباك. مدخل مقيس =
-            # مدخل إما مطابق لملفه على القرص، أو مفيش له ملف خالص (فمفيش نسخة قديمة ممكن تسبقه).
-            measured += size_ok + (len(ent) - size_ok - len(size_mismatch))
+                print('   حجم مختلف: %s · الباك %d · المقابل %d' % (n, pln, fln))
+            if unmatched:
+                print('   مالوش مصدر خالص (أول ٣): ' + ', '.join(unmatched[:3]))
+            bad.extend([(me, n) for n, _, _ in size_mismatch])
+            measured += size_ok
+            only_pack += len(unmatched)
             continue
         for name, data in ent.items():
             fp = os.path.join(assets, name)
