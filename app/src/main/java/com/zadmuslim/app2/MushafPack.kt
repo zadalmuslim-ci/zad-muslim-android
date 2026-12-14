@@ -424,12 +424,27 @@ object MushafPack {
         synchronized(this) { lastRepair = lastRepair + line }
         runCatching {
             val log = File(ctx.filesDir, REPAIR_LOG)
-            if (log.length() > 64L * 1024) log.delete()
+            trimRepairLogIfNeeded(log)
             log.appendText(
                 java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", java.util.Locale.US).format(java.util.Date()) +
                     "\t" + line.entry + "\t" + line.fault + "\t" + line.action + "\t" + line.result + "\n"
             )
         }.onFailure { ErrLog.log("mushaf.repair", "repair log not written: " + (it.message ?: it.javaClass.simpleName)) }
+    }
+
+    /**
+     * 2026-12-14: القَصّ كان `log.delete()` — سجل الإصلاح كان **بيتمسح كله** عند ٦٤ ك.ب، يعني بيختفي
+     * بالظبط وقت كتر الإصلاح، وده أسوأ وقت يختفي فيه. بقى يحتفظ بالذيل (٣٢ ك.ب) بنفس أداة `ErrLog`.
+     */
+    internal fun trimRepairLogIfNeeded(log: File, maxBytes: Long = 64L * 1024, keepBytes: Long = 32L * 1024) {
+        if (!log.isFile || log.length() <= maxBytes) return
+        val tail = java.io.RandomAccessFile(log, "r").use { raf ->
+            val len = raf.length()
+            val start = (len - keepBytes).coerceAtLeast(0L)
+            raf.seek(start)
+            ByteArray((len - start).toInt()).also { raf.readFully(it) }
+        }
+        AtomicIo.write(log, ErrLog.utf8Tail(tail, keepBytes))
     }
 
     private fun repairReason(bad: MushafScan.Bad, attempts: List<RepairLine>): String =
