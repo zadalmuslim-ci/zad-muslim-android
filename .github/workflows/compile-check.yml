@@ -4,9 +4,18 @@ name: compile-check
 # `Unresolved reference 'shardDropped'` و`Unresolved reference 'pagesRun'` — وأصحاب الپاتشات
 # ماعندهمش Gradle. الـjob ده بيعمل الحاجة الوحيدة اللي بتوقف كل حاجة تانية: **هل الشجرة بتترجم؟**
 # مفيش تستات · مفيش بوابات · مفيش شجرات · مفيش كوربس · مفيش APK.
-# الاستخدام: workflow_dispatch على أي فرع، **قبل** أي رن كامل.
+# 2026-12-14 (أمر main): `workflow_dispatch` مش بيتشاف غير لما الملف يبقى على الفرع الافتراضي،
+# و`push` بيشتغل على أي فرع من أول لحظة. فالتشغيل بقى تلقائي على أي دفع بيلمس كود — وده أحسن
+# من زر يدوي حد ينساه. الـ`workflow_dispatch` سايب للطوارئ بعد أول مرة على main.
 on:
-  workflow_dispatch:
+  push:
+    paths:
+      - 'app/src/**/*.kt'
+      - 'app/src/**/*.kts'
+      - '**/*.gradle.kts'
+      - 'gradle/**'
+      - '.github/workflows/compile-check.yml'
+  workflow_dispatch: {}
 
 permissions:
   contents: read
