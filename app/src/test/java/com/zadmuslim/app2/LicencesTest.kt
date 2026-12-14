@@ -87,11 +87,15 @@ class LicencesTest {
 
     @Test fun theLicenceFileGivesEveryVisibleBookAnAttributionLine() {
         val names = attribution.map { lineName(it) }
-        val declared = names.filter { n -> visible.any { name(it) == n } }.toSet()
+        // 2026-12-14 (قرار main): الكتاب المخفي كتاب بنحوزه، فسطر إسناده بيفضل في الملف المشحون
+        // وبيشاور عليه. الشرط اتوسّع من «ظاهر» لـ«معروف» — مش أوسع من كده: الكتاب اللي مش في
+        // الكتالوج خالص سطره اتنقل لـLICENSES_UNSHIPPED.txt، مش اتساب هنا.
+        val held = books.filter { zadcore.Jx.str(it["alias"]) == null }
+        val declared = names.filter { n -> held.any { name(it) == n } }.toSet()
         val covered = visible.map { name(it) }.filter { n -> n in declared || legacy.values.any { it == n } }
         val missing = visible.map { name(it) }.filter { it !in covered }
         val undeclared = names.filter { n -> n !in declared && n !in legacy.keys }.distinct()
-        val danglingTarget = legacy.filterValues { t -> t != "(بلا كتاب ظاهر)" && visible.none { name(it) == t } }
+        val danglingTarget = legacy.filterValues { t -> t != "(بلا كتاب ظاهر)" && held.none { name(it) == t } }
         val phantomSource = legacy.keys.filter { k -> k !in names }
         assertEquals("visible books with no attribution line and no legacy mapping: $missing", emptyList<String>(), missing)
         assertEquals("attribution lines that are neither a visible book nor declared in legacy_editions: $undeclared",
