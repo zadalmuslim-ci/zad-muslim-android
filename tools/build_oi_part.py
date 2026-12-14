@@ -66,9 +66,18 @@ def parse(text, fallback=False):
                 cur[1].append(strip_markup(rest))
             continue
         if head_rx.match(l):
+            # 2026-12-14: عنوان أطول من ENTRY_TITLE_MAX سطر متن في القسم الحالي، مش قسم جديد.
+            # مقيس على ١٤٨ كتابًا: ١٬٥٨٧ عنوانًا أطول من ١٢٠ حرفًا، كلهم سطور متن معلّمة `### |`
+            # في المصدر. نفس قاعدة علامة الصفحة (مدخل قصير ⇒ عنوان، أطول ⇒ متن).
+            htext = re.sub(r'^#+\s*\|*\s*', '', l).strip()
+            if len(htext) > ENTRY_TITLE_MAX:
+                if cur is None:
+                    cur = ['', []]
+                cur[1].append(strip_markup(htext))
+                continue
             if cur:
                 secs.append(cur)
-            cur = [re.sub(r'^#+\s*\|*\s*', '', l).strip(), []]
+            cur = [htext, []]
             continue
         if l.startswith('~~'):
             t = strip_markup(l[2:].strip())
@@ -88,7 +97,26 @@ def parse(text, fallback=False):
             cur[1].append(strip_markup(l.strip()))
     if cur:
         secs.append(cur)
-    out = [(t, ' '.join(b).strip()) for t, b in secs]
+    # 2026-12-14: قسم عنوانه بلا متن = المستخدم بيفتحه على صفحة فاضية. مقيس: ٧٬٨٩٠ قسمًا
+    # في ١٤٨ كتابًا، كلهم عناوين `### |` (كتاب/باب) لازق فيها العنوان اللي بعدها. الدمج بيحفظ
+    # كل كلمة: العنوان بيتقدّم على عنوان القسم اللي بعده، ومفيش قسم فاضي بيفتح.
+    flat = [(t, ' '.join(b).strip()) for t, b in secs]
+    merged = []
+    carry = None
+    for t, b in flat:
+        if carry is not None:
+            # 2026-12-14 (قرار main): الحد ١٢٠ ما يتجاوزش. لو الدمج عدّاه، عنوان الباب بس —
+            # عنوان الكتاب معروض في القارئ والرف أصلًا، ومش لازم يتكرر في عنوان القسم.
+            joined = (carry + " · " + t) if t else carry
+            t = joined if len(joined) <= ENTRY_TITLE_MAX else (t or carry)
+            carry = None
+        if not (b or '').strip():
+            carry = t
+            continue
+        merged.append((t, b))
+    if carry:                      # آخر قسم فاضي: يفضل قسمًا بعنوانه بدل ما يضيع
+        merged.append((carry, ''))
+    out = merged
     if fallback and not any(t for t, _b in out):
         # مفيش عنوان خالص: أول سطر غير فاضي يبقى عنوان القسم الوحيد (قرار main)، وإلا رفض.
         body = ' '.join(b for _t, b in out).strip()
@@ -205,6 +233,54 @@ def selftest():
     return 0 if ok else 1
 
 
+VOL_MARK = re.compile(r'PageV(\d+)P\d+')
+
+
+def volume_spans(text):
+    """(مقدمة, [(رقم المجلد, بداية, نهاية)]) — **تجزئة** بالنص: كل حرف في مجلد واحد بالظبط.
+
+    2026-12-14: النسخة اللي كانت بتقسّم بـ`re.split` وتجمع كانت بتكرر سطر الترويسة (+٩٧ حرفًا
+    في olu). النسخة دي إزاحات: مقدمة الكتاب قبل أول علامة، وبعدها مقطع لكل مجلد،
+    وكل مقطع يبدأ **بعد** علامته وينتهي عند بداية العلامة اللي بعدها.
+    """
+    marks = [(int(m.group(1)), m.start(), m.end()) for m in VOL_MARK.finditer(text)]
+    if not marks:
+        return None
+    # المقدمة تبدأ **بعد** كتلة `#META#`: جواها اسم المؤلف والعنوان وURI — بيانات وصفية
+    # مش نص كتاب، و`parse` بيرميها. دخولها في مقطع كان بيزوّد ٩٧ حرفًا في olu و١٥٢ في buld
+    # (مقيس: نفس عدد حروف كتلة الـMETA بالظبط).
+    _m = text.find(META_END)
+    _start = text.find("\n", _m) + 1 if _m >= 0 else 0
+    front = text[_start:marks[0][1]]
+    spans = []
+    for i, (v, a, b) in enumerate(marks):
+        nxt = marks[i + 1][1] if i + 1 < len(marks) else len(text)
+        spans.append((v, b, nxt))
+    return front, spans
+
+
+def volume_text(text, vol):
+    """نص مجلد واحد. المقدمة بتروح لمجلد البداية مرة واحدة، ومجموع الكل = النص بلا ماركرات."""
+    r = volume_spans(text)
+    if r is None:
+        return None
+    front, spans = r
+    out = [text[a:b] for v, a, b in spans if v == vol]
+    if not out:
+        return None
+    # تحقق: تغطية كاملة، مرة واحدة، صفر فجوة وصفر تكرار — وإلا رفض، مش تحذير.
+    _m = text.find(META_END)
+    _start = text.find("\n", _m) + 1 if _m >= 0 else 0
+    joined = front + "".join(text[a:b] for v, a, b in spans)
+    stripped = VOL_MARK.sub("", text[_start:])
+    if joined != stripped:
+        raise SystemExit("REFUSED — تجزئة المجلدات مش تغطية كاملة: %d مقابل %d"
+                         % (len(joined), len(stripped)))
+    if vol == spans[0][0]:
+        return front + "".join(out)
+    return "".join(out)
+
+
 def _norm(t):
     return re.sub(r"\s+", " ", (t or "")).strip()
 
@@ -266,9 +342,11 @@ def align(secs, want, hint=None):
             lo = 0
         else:
             return None
-    # العدد = الأقسام **غير الفاضية** في المشحون: الباني بيسقط القسم اللي عنوانه ومتنه فاضيين،
-    # فعدّها معاهم كان بيجرّ قسم زيادة في الآخر (buld01: +٨٬٥٧٦ حرف).
-    n = sum(1 for row in want if _norm(row[0]) or _norm(row[1] if len(row) > 1 else ""))
+    # العدد = كل أقسام المشحون بالحرف، الفاضي معاهم: الحواشي مربوطة بـ`key|vol|sec`
+    # (Footnotes.spans)، فأي زحزحة في الترقيم بتزحزح الحواشي. المشحون فيه كتب بتبدأ بقسم
+    # فاضي (buld01 · ibnqydhimma01 · ibnqyruh01 · z15001) وكتب أسقطته (mizan01) — فالباني
+    # بيتبعت له `--keep-empty` من المشحون نفسه، والعدد هنا بيبقى عدد المشحون بالحرف.
+    n = len(want)
     hi = lo + n - 1
     if hi >= len(secs):
         return None
@@ -293,6 +371,11 @@ def main(argv=None):
     # موضع الجزء في الكتاب: بداية متوقّعة = نسبة أقسام المصدر. أرقام `section_start` في البيان
     # بتغلط (dalil14003: 532 والصحيح 592 — ٨ أجزاء × ٢٩٦ قسم)، والنسبة بتطلع صح.
     ap.add_argument('--part-index', type=int, default=None)
+    # 2026-12-14 (قرار main): حدود الأجزاء من **المصدر** — علامات المجلد `PageV##P###`.
+    # التقسيم النسبي بيحط ١٨٩ قسم في جزء و٢٠٠ في تاني، والمستخدم شايف «المجلد ٢ من ١٦».
+    ap.add_argument('--by-volume', type=int, default=None)
+    # للكتب اللي مصدرها مفيهوش علامات مجلد: تقسيم نسبي، وبيتسجّل بالاسم في التقرير.
+    ap.add_argument('--by-fraction', default=None)
     ap.add_argument('--part-count', type=int, default=None)
     ap.add_argument('--section-start', type=int, default=None)
     ap.add_argument('--section-end', type=int, default=None)
@@ -302,6 +385,12 @@ def main(argv=None):
     if not (a.source and a.key and a.out):
         ap.error('--source --key --out required (أو --selftest)')
     text = open(a.source, encoding='utf-8', errors='replace').read()
+    if a.by_volume is not None:
+        seg = volume_text(text, a.by_volume)
+        if seg is None:
+            print('REFUSED — مفيش علامة مجلد %d في المصدر' % a.by_volume, file=sys.stderr)
+            return 6
+        text = seg
     # fail-closed: مصدر بلا ### مالوش قاعدة معروفة — القاعدة الحالية بتحوّله قسم واحد،
     # وده يمسح الكتاب. فبنرفض البناء بدل ما نطلّع ناتج غلط (2026-12-13، عيّنة ٣ من ٦).
     # `######OpenITI#` بيبدأ بـ### كمان — فبنعدّ العناوين الحقيقية `#+ |` (أي مستوى)
@@ -312,7 +401,18 @@ def main(argv=None):
         if n_alt == 0 and not any(x.strip() for x in text.split(chr(10))):
             print('REFUSED — صفر عنوان وصفر سطر غير فاضي ⇒ مفيش قاعدة · ' + a.source, file=sys.stderr)
             return 3
+    # 2026-12-14: النص اللي قبل أول عنوان في **مقطع مجلد** هو آخر كلام القسم اللي قبله اللي
+    # امتد على حدّ المجلد، مش مقدمة. `parse` بيرميه، فبنمسكه وبنلزقه بمتن أول قسم.
+    pre = ""
+    if a.by_volume is not None:
+        m = re.search(r'^#+\s*\|', text, re.M)
+        if m:
+            pre = text[:m.start()].strip()
+            text = text[m.start():]
     secs = parse(text, fallback=fallback)
+    if pre and secs:
+        t0, b0 = secs[0]
+        secs[0] = (t0, (pre + " " + (b0 or "")).strip())
     # 2026-12-13 (قرار main): الترويسة الببليوغرافية بتتشال هنا — في الباني — مش في أداة بعده.
     secs, bib_removed = strip_bib_header(secs)
     marks = 0
@@ -334,7 +434,15 @@ def main(argv=None):
                 continue
             fixed.append((t, b))
         secs = fixed
-    if a.align_to:
+    if a.by_fraction:
+        i, n = [int(x) for x in a.by_fraction.split("/")]
+        lo = int(round(len(secs) * (i - 1) / float(n)))
+        hi = int(round(len(secs) * i / float(n)))
+        if not (0 <= lo < hi <= len(secs)):
+            print('REFUSED — نسبة جزء بره المصدر: %d/%d' % (i, n), file=sys.stderr)
+            return 7
+        secs = secs[lo:hi]
+    elif a.align_to:
         want = shipped_secs(a.align_to)
         if want is None:
             print('REFUSED — الملف المشحون مش مقروء: %s' % a.align_to, file=sys.stderr)
