@@ -42,10 +42,17 @@ def load_table(path):
     if not os.path.isfile(path):
         return None
     with open(path, encoding="utf-8") as f:
+        first = True
         for ln in f:
             if ln.lstrip().startswith("#"):
                 continue
             q = ln.rstrip("\n").split("\t")
+            # 2026-12-14 (تدقيق الصفوف اليتيمة): سطر العناوين كان بيتقري صف بيانات،
+            # فطلع «key» كمفتاح مش في الكتالوج. العناوين مش كتاب ومش صف.
+            if first:
+                first = False
+                if q and q[0].strip() == 'key':
+                    continue
             if len(q) < 5 or not q[0].strip():
                 continue
             # صيغة ٢٠٢٦-١٢-١٣ (١١ عمود):
@@ -190,6 +197,11 @@ def main():
             f.write('key\tstate\tprose\tlicense_id\tlicense_url\tnote\n')
             for r in rows:
                 f.write('\t'.join(str(x) for x in r) + '\n')
+    # 2026-12-14: صف بمفتاح **مش موجود في الكتالوج** كان بيتجاهل بالسكوت: حد يضيف صفًا بمفتاح
+    # مكتوب غلط، يفتكر إنه وثّق كتابًا، والبوابة ما تقولش حاجة، والكتاب بيتشحن بلا توثيق.
+    # ده عطل «فعل بلا أثر» — بيتقاس ويحمرّ، مش تحذير في وثيقة.
+    book_keys = set(b.get('key') for b in books if b.get('key'))
+    orphans = sorted(k for k in (tab or {}) if k not in book_keys)
     head = ('كتب=%d · متخطّى(مخفي)=%d · موثّق=%d · ناقص=%d · بلا صف=%d · بلا رخصة=%d · '
             'رابط رخصة ناقص=%d · معرّف مصدر ناقص=%d · رابط مصدر ناقص=%d · تعارض=%d · '
             'ترتيب معكوس=%d · شروط ناشر=%d · نطاق غير محدد=%d · نطاق مشتق=%d · رابط مشتق=%d · مصدر مجهول موثّق=%d' % (
@@ -198,7 +210,10 @@ def main():
     head += ' · نص الرخصة في الكتالوج: ' + ' · '.join('%s=%d' % (k, v) for k, v in sorted(prose.items(), key=lambda x: -x[1]))
     if tab is None:
         return False, head + ' || مفيش tools/BOOK_LICENSES.tsv — صفر كتاب موثّق (N/A مش PASS)'
-    if n_bad or n_missing:
+    head += ' · صفوف بمفتاح مش في الكتالوج=%d' % len(orphans)
+    if orphans:
+        head += ' [' + ' · '.join(orphans[:10]) + (' …' if len(orphans) > 10 else '') + ']'
+    if n_bad or n_missing or orphans:
         return False, head
     return True, head
 

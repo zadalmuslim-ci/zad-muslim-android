@@ -96,3 +96,29 @@ declaration (`Integrity.VOL_FILES`) and the actual `assets/vol/data/oi_lz` listi
 -1 ("unknown"), never 0 ("none"). Tests: `CorpusImportPolicyTest.theImportScreenIsForMissingContentNotForAMissingPack`
 and `CorpusImportCheckTest.contentInTheApkTreeMeansNoImportScreenEvenWithNoPack`.
 
+
+## (14) four gates reported green; only a planted fault tells you whether the green is real -> gates: G88 · G442 · G203 · G_License
+2026-12-14. A gate that stays green with the fault it exists to catch is worse than no gate: it is a
+promise the project relies on. So each of these four was given the fault it exists to catch, planted on
+a real copy of `c81653d2`, measured, then removed. **All four went red and named what they found.**
+
+| gate | fault planted | line it printed |
+|---|---|---|
+| `G88` (contrast 4.5) | `CONTRAST_TEXT_SMALL_MIN` 4.5f -> 4.6f (ink sits at 4.50) | `L2 FAIL التباين ٤٫٥ — جمر/A: الحبر الباهت 4.57 · كهرمان/A: الحبر الباهت 4.59 · كهرمان/A: حبر التمييز 4.51` |
+| `G442` (alternation order) | `apple_limits.py:196` `zadClickable\|clickable` -> `clickable\|zadClickable` | `FAIL tools/apple_limits.py:196 «clickable» جوه «zadClickable» · shadowed_alternatives=1` |
+| `G203` (gate coverage) | a gate module with `AUTO_REGISTER` and no canary | `G203 ⇒ FAIL · 3 مشكلة` (2 before the plant; it counted the new one) |
+| `G_License` (book licences) | a row for real key `z144` with no licence, no source, no reason | `بلا رخصة 0⇒1 · معرّف مصدر ناقص 2⇒3 · رابط مصدر ناقص 137⇒138` (seven counters moved) |
+
+**Rule:** a green means nothing until someone has planted the fault and watched it go red. Record the
+planted fault next to the gate, not the green.
+
+**And the finding that came out of the last row:** a licence row whose key is **not in the shipped
+catalog** was ignored in silence. Someone adds a row with a mistyped key, believes a book is
+documented, the gate says nothing, and the book ships undocumented — a false belief about coverage,
+which is the same class as a silent write. `gate_license` now counts those rows and fails, naming the
+keys. It found three on the day it was added: `ar-stems` (a stem file, not a book), `key` (the table's
+own header row being read as data) and `ry12014` (a key absent from `oi_books.json`).
+
+**A planted fault must land where the gate actually measures.** The first `G88` attempt put the pale
+ink in `PaperTone.inkHex`; the gate did not move, because `L2` computes contrast from the `Themes22`
+palettes. The gate was right and the experiment was wrong — say so before reporting a gate as blind.
