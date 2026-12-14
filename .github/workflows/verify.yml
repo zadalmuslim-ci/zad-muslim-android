@@ -146,33 +146,10 @@ jobs:
           H=$(sha256sum "$K" | cut -d' ' -f1)
           S=$(stat -c%s "$K")
           echo "REWRAPPED_KEYS_BIN=$H $S"
-          python3 - "$H" "$S" <<'PY'
-          import re, sys
-          h, s = sys.argv[1], sys.argv[2]
-          p = 'app/src/main/java/com/zadmuslim/app2/Integrity.kt'
-          t = open(p, encoding='utf-8').read()
-          new, n = re.subn(r'"keys\.bin" to Pair\("[0-9a-f]{64}", \d+L\)',
-                           '"keys.bin" to Pair("%s", %sL)' % (h, s), t)
-          assert n == 1, 'keys.bin pin not found in Integrity.kt (%d)' % n
-          print('repinned keys.bin ->', h, s)
-          # 2026-12-13 (قرار main · I01): اللفّ بيغيّر assets/keys.bin، وcontent_manifest.txt فضل على
-          # بصمة الملف القديمة ⇒ الـAPK المشحون بيقول «١ ملف بيانات» في الفحص الذاتي (مقيس على رن
-          # 49033588094: assets/keys.bin manifest 582bde7c != file 4523551876). المانيفست يتبع الملف،
-          # وبصمة المانيفست نفسه (متثبتة في Integrity.kt) تتبع المانيفست. تلاتة ورا بعض، مش واحدة.
-          import hashlib
-          mp = 'app/src/main/assets/content_manifest.txt'
-          mt = open(mp, encoding='utf-8').read()
-          mt2, mn = re.subn(r'(?m)^[0-9a-f]{64}([ \t]+\*?(?:data/)?keys\.bin[ \t]*)$', h + r'\1', mt)
-          assert mn == 1, 'keys.bin line not found in content_manifest.txt (%d)' % mn
-          open(mp, 'w', encoding='utf-8').write(mt2)
-          mb = mt2.encode('utf-8')
-          mh = hashlib.sha256(mb).hexdigest()
-          new2, n2 = re.subn(r'"content_manifest\.txt" to Pair\("[0-9a-f]{64}", \d+L\)',
-                             '"content_manifest.txt" to Pair("%s", %dL)' % (mh, len(mb)), new)
-          assert n2 == 1, 'content_manifest pin not found in Integrity.kt (%d)' % n2
-          open(p, 'w', encoding='utf-8').write(new2)
-          print('repinned content_manifest ->', mh, len(mb))
-          PY
+          # 2026-12-14 (أمر main): كان هنا بايثون بيكتب بصمة keys.bin في Integrity.kt وبصمة
+          # content_manifest.txt في نفس الخطوة — كاتب تاني للبصمة، وأول واحد ينسى سطر يكسّر
+          # السلسلة. المولّد الواحد بياخد الملف الملفّف ويولّد الخمسة من القرص.
+          python3 tools/seal_and_record.py . --pin-from keys.bin=app/src/debug/assets/keys.bin
           # الحارس: البصمة في dex لازم تساوي الملف المشحون، وإلا الرن يفشل هنا مش عند المستخدم.
           grep -q "$H" app/src/main/java/com/zadmuslim/app2/Integrity.kt || {
             echo "::error::keys.bin repin did not land in Integrity.kt"; exit 1; }
@@ -240,6 +217,10 @@ jobs:
             --verify-source \
             --work build/search_index
           cp build/search_index/oi_search.idx.xz app/src/main/assets/oi_search.idx.xz
+          # 2026-12-14 (أمر main): نسخ الفهرس في assets بيغيّر أصلًا مشحونًا، فلازم المولّد
+          # يشتغل في نفس الخطوة — وإلا oi_search.stamp وoi_search.idx.md5 وبصمة المانيفست
+          # وبصمة المانيفست في Integrity.kt تفضل على القديم، والتطبيق يقول «ملف تالف».
+          python3 tools/seal_and_record.py . --index-work build/search_index
           ls -l app/src/main/assets/oi_search.idx.xz
 
       # 2026-12-12 (وكيل البحث): بوابة نص البحث — بتمسك `{{` في العنوان والمتن، وأي مفتاح مش في

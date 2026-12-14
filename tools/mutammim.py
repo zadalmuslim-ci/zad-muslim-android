@@ -33,6 +33,18 @@ DONE_STATES = ("CLOSED",)
 
 
 # ---------------------------------------------------------------- utilities
+def _overdue_minutes(rows, now):
+    """مجموع (الآن − المهلة) بالدقايق للبنود اللي عدّت مهلتها — وحدة: minutes."""
+    tot = 0
+    for r in rows:
+        if (r.get("status") or "").strip().upper() in ("CLOSED", "REASSIGNED", "SUPERSEDED"):
+            continue
+        dl = parse_dt(r.get("deadline") or "")
+        if dl and now > dl:
+            tot += int((now - dl).total_seconds() // 60)
+    return tot
+
+
 def now_local():
     return datetime.datetime.now().astimezone().replace(microsecond=0)
 
@@ -393,8 +405,13 @@ def dispatch(cfg, rows, cycle_no, now, roles=None):
         else:
             reason = "no_ready_item"
         waste.append((o, interval, reason))
+    # 2026-12-14 (قرار main): الرقم لازم يبقى له مقام مكتوب.
+    # الوحدة: owner_minutes — دقايق طاقة مالك مش مستغلة، = دورة الإيقاع × عدد الملاك اللي مالهمش بند جاهز.
+    # مش «دقايق تأخير بنود»: دي محسوبة لوحدها في overdue_minutes.
     return {"assigned": assigned, "idle_owners": idle, "blocked": [r["id"] for r in blocked],
-            "waste": waste, "wasted_minutes": interval * len(idle),
+            "waste": waste, "waste_unit": "owner_minutes",
+            "waste_definition": "cycle_interval_minutes × عدد الملاك اللي مالهمش بند جاهز",
+            "wasted_minutes": interval * len(idle),
             "events": events,
             "active_owners": [o for o in owners if active(o)]}
 
@@ -923,11 +940,15 @@ def machine_line(rep):
     d = rep["delivery"]
     print(rep.get("defects_line", ""))
     return ("MUTAMMIM cycle=%d rate=%.2f%% closed=%d/%d open=%d fail=%d na=%d hold=%d "
-            "overdue=%d reassigned=%d regressions=%d waste_min=%d delivery=%s(%d/%d) verdict=%s tree=%s") % (
+            "overdue=%d reassigned=%d regressions=%d waste_min=%d owners_idle=%d "
+            "waste_unit=owner_minutes overdue_min=%d delivery=%s(%d/%d) verdict=%s tree=%s") % (
         rep["cycle"], rep["rate"], rep["closed_with_evidence"], rep["total"],
         rep["counts"]["open"], rep["counts"]["fail"], rep["counts"]["na"],
         rep["counts"]["hold"], rep["counts"]["overdue"], rep["counts"]["reassigned"],
-        len(rep["regressions"]), rep["dispatch"]["wasted_minutes"], d["deliver"], d["yes"], d["total"],
+        len(rep["regressions"]), rep["dispatch"]["wasted_minutes"],
+        len(rep["dispatch"]["waste"]),
+        _overdue_minutes(rep["rows"], parse_dt(rep["at"]) if rep.get("at") else now_local()),
+        d["deliver"], d["yes"], d["total"],
         rep["verdict"], rep["tree_sha"])
 
 
@@ -953,7 +974,8 @@ def write_report(cfg, tree, rep):
     L.append("DISPATCH assigned=%d idle_owners=%d active_owners=%d independent_ready=%d dependency_ordered=%d" % (
         dp["assigned"], len(dp["idle_owners"]), rep["parallel"]["active_owners"],
         rep["parallel"]["independent_ready"], rep["parallel"]["dependency_ordered"]))
-    L.append("WASTE minutes=%d owners=%d target=0" % (dp["wasted_minutes"], len(dp["waste"])))
+    L.append("WASTE minutes=%d unit=owner_minutes definition=%s owners=%d target=0" % (
+        dp["wasted_minutes"], dp.get("waste_definition", ""), len(dp["waste"])))
     for w in dp["waste"]:
         L.append("WASTE|owner=%s|minutes=%d|reason=%s" % w)
     L.append("ESCALATIONS n=%d" % len(rep["escalations"]))
@@ -1306,6 +1328,74 @@ def cmd_alert_close(args, cfg):
     return 2
 
 
+def cmd_read_outbox(args, cfg):
+    """قارئ الـoutbox — مش مُرسِل.
+
+    2026-12-14 (قرار main): الأداة ممنوعة توصّل لمحمد بنفسها (صفر مسار إرسال، وده مقصود).
+    فالـoutbox ملف **بيقراه وكيل** — هو اللي يقرر إيه يوصل. الأمر ده بيرجّع الإنذارات بحالتها
+    (open/acked/handled) ومالكها ومهلتها وكام دقيقة فاتت، عشان اللي بيقرا يقدر يعمل حاجة.
+    """
+    path, rows = load_alerts(cfg, args.tree)
+    now = now_local()
+    out = []
+    for r in rows:
+        st = (r.get("state") or "").strip() or "OPEN"
+        dl = parse_dt(r.get("deadline") or "")
+        od = int((now - dl).total_seconds() // 60) if (dl and now > dl) else 0
+        out.append({"id": r.get("id"), "kind": r.get("kind"), "state": st,
+                    "owner": r.get("owner"), "deadline": r.get("deadline"),
+                    "overdue_minutes": od, "what": r.get("what"),
+                    "next_step": r.get("next_step"), "proof": r.get("proof")})
+    live = [a for a in out if a["state"] in ("OPEN", "INCOMPLETE")]
+    for a in out:                      # إقرار = حد شاف، مش إقفال: بيفضل في open
+        pr = a.get("proof") or ""
+        a["acked_by"] = pr.split("acked_by=")[1].split(" ")[0] if "acked_by=" in pr else None
+    acked = [a for a in live if a.get("acked_by")]
+    od_total = sum(a["overdue_minutes"] for a in live)
+    if getattr(args, "json", False):
+        print(json.dumps({"path": os.path.relpath(path, args.tree), "total": len(out),
+                          "open": len(live), "acked": len(acked),
+                          "overdue_minutes_total": od_total, "alerts": out},
+                         ensure_ascii=False, indent=1))
+    else:
+        lines = ["ALERT id=%s kind=%s state=%s acked_by=%s owner=%s deadline=%s overdue_min=%d next=%s" % (
+            a["id"], a["kind"], a["state"], a.get("acked_by") or "-", a["owner"],
+            a["deadline"], a["overdue_minutes"], (a["next_step"] or "")[:80]) for a in live]
+        print("OUTBOX total=%d open=%d acked=%d overdue_min=%d" % (
+            len(out), len(lines), len(acked), od_total))
+        for ln in lines:
+            print(ln)
+    return 0
+
+
+def cmd_alert_ack(args, cfg):
+    """إقرار إن وكيل شاف الإنذار — بيسجّل مين وامتى، ومش بيقلّل العدّاد.
+
+    2026-12-14: قرار main «العدّاد يتصلّح بالشغل». فالإقرار مش بينزّل state ولا بيشيل
+    الإنذار من قايمة open؛ بيكتب acked_by=<مين> في عمود proof، والإنذار بيفضل OPEN
+    لحد ما يتقفل بدليل مقيس بـalert-close. عشان كده open_count عمره ما يقل بإقرار.
+    """
+    path, rows = load_alerts(cfg, args.tree)
+    for r in rows:
+        if r.get("id") == args.id:
+            who = (args.by or "").strip()
+            if not who:
+                print("ALERT_ACK id=%s result=REFUSED code=NO_ACKER" % args.id)
+                return 1
+            prev = (r.get("proof") or "").strip()
+            if "acked_by=" + who in prev:
+                print("ALERT_ACK id=%s result=ALREADY_ACKED by=%s state=%s" % (
+                    args.id, who, r.get("state")))
+                return 0
+            r["proof"] = (prev + "; " if prev else "") + "acked_by=%s at=%s" % (who, iso(now_local()))
+            persist_alerts(cfg, args.tree, rows)
+            print("ALERT_ACK id=%s result=ACKED by=%s state=%s open_unchanged=1" % (
+                args.id, who, r.get("state")))
+            return 0
+    print("ALERT_ACK id=%s result=NOT_FOUND" % args.id)
+    return 2
+
+
 def cmd_alert_assign(args, cfg):
     path, rows = load_alerts(cfg, args.tree)
     for r in rows:
@@ -1649,6 +1739,9 @@ def main(argv=None):
     subs.append(p)
     subs.append(sub.add_parser("alerts-check"))
     subs.append(sub.add_parser("owners"))
+    p = sub.add_parser("read-outbox"); p.add_argument("--json", action="store_true"); subs.append(p)
+    p = sub.add_parser("alert-ack"); p.add_argument("--id", required=True)
+    p.add_argument("--by", default=""); subs.append(p)
     p = sub.add_parser("due"); p.add_argument("--state-json", dest="state_json", default="")
     subs.append(p)
     p = sub.add_parser("alert-close"); p.add_argument("--id", required=True)
@@ -1663,6 +1756,12 @@ def main(argv=None):
     for sp in subs:                       # --tree مقبول قبل الأمر أو بعده
         sp.add_argument("--tree", dest="tree2", default=None)
 
+    if argv is None:
+        argv = sys.argv[1:]
+    if "--read-outbox" in argv:      # 2026-12-14: الصيغة المطلوبة بالحرف `mutammim.py --read-outbox --json`
+        argv = [a for a in argv if a != "--read-outbox"]
+        i = argv.index("--json") if "--json" in argv else len(argv)
+        argv = argv[:i] + ["read-outbox"] + argv[i:]
     args = ap.parse_args(argv)
     if getattr(args, "tree2", None):
         args.tree = args.tree2
@@ -1681,6 +1780,7 @@ def main(argv=None):
             "daily": cmd_daily, "alerts": cmd_alerts,
             "alerts-check": cmd_alerts_check, "owners": cmd_owners, "due": cmd_due,
             "alert-close": cmd_alert_close,
+            "read-outbox": cmd_read_outbox, "alert-ack": cmd_alert_ack,
             "alert-assign": cmd_alert_assign}[args.cmd](args, cfg)
 
 

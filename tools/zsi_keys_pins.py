@@ -55,53 +55,35 @@ def generate():
 
 
 def repin():
+    """تثبيت بصمة الملف المولَّد — بيمرّ من المولّد الواحد، مش بيكتب بنفسه.
+
+    2026-12-14 (أمر main): السكربت ده كان بيكتب `Integrity.kt` و`content_manifest.txt` بإيده،
+    فهو كاتب سادس لنفس البصمة — وأي واحد يتصلّح لوحده والتاني لأ، ودي بالظبط السلسلة اللي
+    كسرت البناء مرتين في يوم. دلوقتي بيسلّم الملف للمولّد كأصل مولَّد في البناء (`--pin-from`)،
+    والمولّد (`tools/sync_pins.py` عبر `tools/seal_and_record.py`) بيكتب الخمسة من مكان واحد.
+    """
     if not os.path.exists(ASSET) or not os.path.getsize(ASSET):
         die('%s مش موجود — التوليد ولا الـcache رجّعوه' % ASSET)
     h = hashlib.sha256(open(ASSET, 'rb').read()).hexdigest()
     size = os.path.getsize(ASSET)
     print('ZSI_KEYS_TSV=%s %d' % (h, size))
-
-    t = open(INTEGRITY, encoding='utf-8').read()
-    new, n = re.subn(r'"zsi_keys\.tsv" to Pair\("[0-9a-f]{64}", \d+L\)',
-                     '"zsi_keys.tsv" to Pair("%s", %dL)' % (h, size), t)
-    if n == 0:
-        # 2026-12-14: الشجرة مابقتش تثبّت الملف ده — `sync_pins` بيبني البصمات من ملفات موجودة، والملف
-        # مولّد في البناء. فغياب البصمة هو الحالة الصح، مش خطأ. لو رجعت البصمة يومًا، الاتنين فوق بيحدّثوها.
-        print('PIN_ABSENT zsi_keys.tsv — الشجرة مش بتثبّته (مولّد في البناء)، مفيش بصمة تتحدّث')
-        print('ZSI_KEYS_TSV=%s %d' % (h, size))
-        return
-    if n != 1:
-        die('بصمة zsi_keys.tsv مكرّرة في Integrity.kt (%d)' % n)
-
-    mt = open(MANIFEST, encoding='utf-8').read()
-    mt2, mn = re.subn(r'(?m)^[0-9a-f]{64}([ \t]+\*?(?:data/)?zsi_keys\.tsv[ \t]*)$', h + r'\1', mt)
-    if mn == 0:
-        print('MANIFEST_LINE_ABSENT zsi_keys.tsv — المانيفست مش بيسطّره، مفيش سطر يتحدّث')
-        return
-    if mn != 1:
-        die('سطر zsi_keys.tsv مكرّر في content_manifest.txt (%d)' % mn)
-    if mt2 != mt:
-        open(MANIFEST, 'w', encoding='utf-8').write(mt2)
-
-    mb = mt2.encode('utf-8')
-    mh = hashlib.sha256(mb).hexdigest()
-    new2, n2 = re.subn(r'"content_manifest\.txt" to Pair\("[0-9a-f]{64}", \d+L\)',
-                       '"content_manifest.txt" to Pair("%s", %dL)' % (mh, len(mb)), new)
-    if n2 != 1:
-        die('بصمة content_manifest.txt مش موجودة في Integrity.kt (%d)' % n2)
-    if new2 != t:
-        open(INTEGRITY, 'w', encoding='utf-8').write(new2)
-
-    print('repinned zsi_keys.tsv -> %s %d' % (h, size))
-    print('repinned content_manifest -> %s %d' % (mh, len(mb)))
-
-    # الحارس: البصمة في dex لازم تساوي الملف المشحون، وإلا الرن يفشل هنا مش عند المستخدم.
+    seal = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'seal_and_record.py')
+    env = dict(os.environ)
+    env['ZAD_SEAL_RECORD'] = '1'
+    r = subprocess.run([sys.executable, seal, '.', '--pin-from', 'zsi_keys.tsv=' + ASSET],
+                       capture_output=True, text=True, env=env)
+    out = (r.stdout or '').strip().splitlines()
+    for ln in out[-6:]:
+        print('  ' + ln[:200])
+    if r.returncode != 0:
+        sys.stderr.write((r.stderr or '')[-1500:])
+        die('seal_and_record فشل (%d) — البصمات مااتكتبتش' % r.returncode)
     if h not in open(INTEGRITY, encoding='utf-8').read():
-        die('بصمة zsi_keys.tsv ما وصلتش لـIntegrity.kt')
-    mh_now = hashlib.sha256(open(MANIFEST, 'rb').read()).hexdigest()
-    if mh_now not in open(INTEGRITY, encoding='utf-8').read():
-        die('بصمة content_manifest ما تبعتش الـre-pin — الـAPK هيعلن ملف بيانات غلط')
-    print('CONTENT_MANIFEST_SHA=' + mh_now)
+        # 2026-12-14: الشجرة مابقتش تثبّت الملف ده — `sync_pins` بيبني البصمات من ملفات موجودة، والملف
+        # مولّد في البناء. فغياب البصمة هو الحالة الصح، مش خطأ.
+        print('PIN_ABSENT zsi_keys.tsv — الشجرة مش بتثبّته (مولّد في البناء)، مفيش بصمة تتحدّث')
+    mh = hashlib.sha256(open(MANIFEST, 'rb').read()).hexdigest()
+    print('CONTENT_MANIFEST_SHA=' + mh)
 
 
 def main():

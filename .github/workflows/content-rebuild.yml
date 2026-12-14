@@ -120,7 +120,9 @@ jobs:
           set -uo pipefail
           python3 tools/gen_tree_manifest.py --tree . --out tools/TREE_MANIFEST.txt || true
           python3 tools/gen_feature_registry.py || true
-          python3 tools/sync_pins.py || true
+          # 2026-12-14 (أمر main): كان `sync_pins.py || true` — الأمر بيرفض الكتابة من بره الخطوة
+          # الواحدة، والـ`|| true` كان بيبلع الرفض فالشجرة تفضل ببصمات قديمة والرن يبان أخضر.
+          python3 tools/seal_and_record.py .
           python3 tools/gen_tree_manifest.py --tree . --out tools/TREE_MANIFEST.txt
       - name: بوابات الشجرة (لو حمرا، الدفع بيتوقف)
         run: |

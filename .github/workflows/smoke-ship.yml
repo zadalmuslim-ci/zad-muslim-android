@@ -75,6 +75,10 @@ jobs:
           python3 tools/search_index_build.py --tree . \\
             --keys app/src/main/assets/zsi_keys.tsv --work build/search_index
           cp build/search_index/oi_search.idx.gz app/src/main/assets/oi_search.idx.gz
+          # 2026-12-14 (أمر main): نسخ الفهرس في assets بيغيّر أصلًا مشحونًا، فلازم المولّد
+          # يشتغل في نفس الخطوة — وإلا oi_search.stamp وoi_search.idx.md5 وبصمة المانيفست
+          # وبصمة المانيفست في Integrity.kt تفضل على القديم، والتطبيق يقول «ملف تالف».
+          python3 tools/seal_and_record.py . --index-work build/search_index
           ls -l app/src/main/assets/oi_search.idx.gz
 
       - name: بناء نسخة ship + تيستاتها

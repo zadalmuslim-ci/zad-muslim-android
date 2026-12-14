@@ -75,13 +75,19 @@ object Oi {
         val root = try { Json(js).parse() } catch (e: Exception) { Faults.bad("oi.load", Faults.MSG_LIB, e); return null }
         if (root !is Map<*, *>) return null
         val cats = root["cats"]; val strip = root["tibbStrip"]; val bs = root["books"]
-        if (cats !is Map<*, *> || strip !is String || bs !is List<*>) return null
+        // 2026-12-14: `cats` و`tibbStrip` بقوا **اختياريين**. الشكل المشحون (`assets/oi_books.json`) فيه
+        // `books` بس — ٣٢٢ كتابًا — والقارئ كان بيرفض الملف كله عشان حقلين مش موجودين، فكل شاشات الكتب
+        // بتقول «الكتالوج تلف» في التطبيق (`Assets.oi` مصدره نفس الملف، `MainActivity.kt:214`). الشكل
+        // المشحون هو الحقيقة: التصنيفات بتتشتق من `cat` في كل صف، وسطر الطِّب بيتخفي.
+        if (bs !is List<*>) return null
         val catOrder = ArrayList<String>(); val catPairs = ArrayList<Pair<String, String>>()
-        for ((k, v) in cats) {
-            if (k !is String || v !is List<*> || v.size < 2) return null
-            val a = str(v[0]); val b = str(v[1])
-            if (a == null || b == null) return null
-            catOrder.add(k); catPairs.add(Pair(a, b))
+        if (cats is Map<*, *>) {
+            for ((k, v) in cats) {
+                if (k !is String || v !is List<*> || v.size < 2) return null
+                val a = str(v[0]); val b = str(v[1])
+                if (a == null || b == null) return null
+                catOrder.add(k); catPairs.add(Pair(a, b))
+            }
         }
         val books = ArrayList<OiBook>()
         val aliasTargets = LinkedHashMap<String, String>()
@@ -106,7 +112,36 @@ object Oi {
                 files, str(x["ed"]) ?: "", zadcore.Jx.strings(x["parts"]) ?: emptyList(),
                 zadcore.Jx.strings(x["aka"]) ?: emptyList()))
         }
-        return OiLib(catPairs, catOrder, strip, books, aliasTargets).also { it.aliasNames = aliasNames }
+        // التصنيفات الغايبة بتتشتق من الكتب نفسها، بنفس ترتيب ظهورها في الملف — والاتنين (catOrder وcatPairs)
+        // بيتبنوا مع بعض عشان `cats[i]` يفضل مطابق لـ`catOrder[i]` في `OiLib.kt:468`.
+        if (catOrder.isEmpty()) {
+            for (b in books) {
+                if (b.cat.isNotBlank() && !catOrder.contains(b.cat)) {
+                    catOrder.add(b.cat); catPairs.add(Pair(catLabel(b.cat), b.cat))
+                }
+            }
+        }
+        return OiLib(catPairs, catOrder, if (strip is String) strip else "", books, aliasTargets).also { it.aliasNames = aliasNames }
+    }
+
+    /**
+     * اسم عربي لمفتاح التصنيف. المفاتيح في الملف المشحون لاتينية (`sunna` · `fiqh` · `tibb` …)، والمستخدم
+     * عربي — فالعرض من الخريطة دي، والمفتاح الغريب بيتعرض كما هو بدل ما يختفي.
+     */
+    fun catLabel(key: String): String = when (key) {
+        "sunna" -> "السنة"
+        "ibnqy" -> "ابن قيم الجوزية"
+        "fiqh" -> "الفقه"
+        "hist" -> "التاريخ"
+        "tafsir" -> "التفسير"
+        "sira" -> "السيرة"
+        "soul" -> "الرقائق والسلوك"
+        "lugha" -> "اللغة"
+        "tibb" -> "الطب النبوي"
+        "adab" -> "الأدب"
+        "aqida" -> "العقيدة"
+        "tajwid" -> "التجويد"
+        else -> key
     }
 
     /** Decompressed text of one lzma entry in the pack (single-file books and the fiqh extracts). */
@@ -504,7 +539,8 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
             }
             is OiView.Cat -> Column(Modifier.fillMaxSize()) {
                 ZadTextButton({ view = OiView.Cats }, Modifier.testTag("${tag}_back")) { Text("المكتبة") }
-                if (cur.cat == "tibb") Text(lib.tibbStrip, Modifier.testTag("${tag}_tibb"))
+                // 2026-12-14: `tibbStrip` بقى اختياريًا (الشكل المشحون مش فيه)، فالسطر بيتخفي بدل ما يتعرض فاضي.
+                if (cur.cat == "tibb" && lib.tibbStrip.isNotBlank()) Text(lib.tibbStrip, Modifier.testTag("${tag}_tibb"))
                 // 2026-12-12 (أمر محمد: «كل كتب هيبقى ليه غلاف واضح في البرنامج»): الكتب بتتعرض أغطية مولّدة
                 // من بياناتها، مش صفوف نصّية. نفس التاجين القديمين (`_book_` و`_need_`) على الغلاف نفسه،
                 // فالضغط ومسار الاستيراد ما اتغيروش والتستات القايمة على التاجين تفضل شغالة.

@@ -10,9 +10,15 @@
 القاعدة: مفيش كتابة بصمات من بره الخطوة دي. `sync_pins.py --write` بيرفض إلا لو
 `ZAD_SEAL_RECORD=1` (اللي السكربت ده بيحطه).
 
-  python3 tools/seal_and_record.py [tree] [--seal]
-    --seal   كمان يشغّل tools/stage_packs.py (ختم الباكات + keys.bin) قبل التوليد
+  python3 tools/seal_and_record.py [tree] [--seal] [--index-work DIR] [--pin-from NAME=PATH]...
+    --seal            كمان يشغّل tools/stage_packs.py (ختم الباكات + keys.bin) قبل التوليد
+    --index-work DIR  مخرجات بناء فهرس البحث: منها تتكتب oi_search.stamp وtools/oi_search.idx.md5
+    --pin-from N=P    أصل مولّد في البناء مش في الشجرة (zsi_keys.tsv · keys.bin للـdebug)
 كود الخروج: ٠ = البصمات والسجل متزامنين · غير كده فشل.
+
+**الملفات الخمسة كلها بتتولّد هنا، مرة واحدة، من القرص:** Integrity.kt · assets_sha256.txt ·
+content_manifest.txt · oi_search.idx.md5 · oi_search.stamp. مفيش سكربت تاني بيكتب أي واحد فيهم
+(بوابة G711 بتقيس ده بالاسم).
 """
 import os
 import subprocess
@@ -38,12 +44,18 @@ def run(args, env=None):
 
 def main():
     seal = '--seal' in sys.argv
+    # 2026-12-14: المولّد بياخد مخرجات البناء من هنا — الفهرس وزسي_keys وملف الـdebug الملفّف.
+    # من غير الباسبورت ده، كان لازم حد يكتب بصمة الفهرس بإيده من لوج رن CI.
+    passthru = []
+    for i, a in enumerate(sys.argv):
+        if a in ('--index-work', '--pin-from') and i + 1 < len(sys.argv):
+            passthru += [a, sys.argv[i + 1]]
     print('1/3 ' + ('seal packs' if seal else 'seal skipped (--seal مش مطلوب)'))
     if seal:
         if run([os.path.join(TOOLS, 'stage_packs.py')]) != 0:
             print('FAIL: stage_packs.py'); return 1
-    print('2/3 generate pins (sync_pins --write)')
-    if run([os.path.join(TOOLS, 'sync_pins.py'), '--write', ROOT]) != 0:
+    print('2/3 generate pins (sync_pins --write)' + (' ' + ' '.join(passthru) if passthru else ''))
+    if run([os.path.join(TOOLS, 'sync_pins.py'), '--write', ROOT] + passthru) != 0:
         print('FAIL: sync_pins --write'); return 1
     print('3/3 record generated files')
     if run([os.path.join(TOOLS, 'gate', 'gate_generated_files.py'), '--tree', ROOT, '--record']) != 0:

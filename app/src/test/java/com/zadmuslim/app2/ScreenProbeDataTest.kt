@@ -125,6 +125,10 @@ class ScreenProbeDataTest {
     private val literals = setOf(
         "settings",
         "ayahComplete", "ayahNow", "libLicenses",
+        // 2026-12-14: `aboutApp` (سطر الإصدار من `BuildConfig`) و`ruler` (سطر المسطرة من `Ruler.MAX_CM`) —
+        // **ثابتان بطبيعتهما** زي `libLicenses`: الشاشة كلها سطر واحد مكتوب في الكود، مفيش بيانات تتقاس.
+        // دخولهم هنا بيخرجهم من `UNVERIFIED` بلا سبب ويسيبهم `LITERAL` باسمهم.
+        "aboutApp", "ruler",
         // 2026-12-14: `mosques` و`takhrij` اتصلحوا (عدّاد من `MosqueIndex` و`TakhrijIndex`) فخرجوا من هنا.
         // و`kbank` · `hifzHide` · `pdfReader` بيرجّعوا ثابت (`"الحديث"` · `HIFZ_HIDE_TITLE` · `PDF_TITLE`)
         // وكانوا بيتصنّفوا CONFIRMED لو نصوصهم في الكوربس — فدخلوا الحالة الرابعة زي باقي الثوابت.
@@ -230,6 +234,9 @@ class ScreenProbeDataTest {
         // كلهم `Context`-bound) — نص عربي مركّب مش موجود حرفيًا في أي ملف. و`situation` بيرجّع «موقف مطابق» من
         // `zadAnswerSituation`، والنص مش في الكوربس.
         "challenge", "honor", "clock", "situation",
+        // 2026-12-14: `masjid` بترجّع «مفيش مسجد محفوظ بعد» أو اسم المسجد المحفوظ — نص من المخزن مش من
+        // الأصول، و`clockdate` بترجّع «ساعة الجهاز مش متاحة على JVM — مش مقاسة». الاتنين حالة صريحة بسبب.
+        "masjid", "clockdate",
         // 2026-12-14: `askCalc` بترجّع «آيات <عدد>» — نص مركّب من `need`، مش موجود حرفيًا في أي ملف.
         // (`answer` خرجت من هنا: بروبها بقى بيرجّع نص آية من `Data.quran`، وهو نص مشحون حرفيًا في
         // `quran.js` — فتصنيفها CONFIRMED، مش UNVERIFIED. ونص المكتبة في الشاشة اتوصّل بـ`CorpusSearchIndex`.)

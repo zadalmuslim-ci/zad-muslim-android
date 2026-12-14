@@ -367,7 +367,13 @@ private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateE
                 else AdhkarScreen(dark = Theme22Material.active().mode == "dark", fonts = rememberSkinCFonts(), title = "الأذكار", items = adhkarItems)
             } },
             ScreenDef("hajj", "الحج والعمرة", { HajjGuide.rites(HajjGuide.Track.OMRA).size.toString() + "/" + HajjGuide.rites(HajjGuide.Track.HAJJ).size }) { ZadGlassPage { HajjHost() } },
-            ScreenDef("masjid", "مسجدي والإقامة", { MosqueIndex.ASSET + " " + MosqueIndex.BYTES }) { ZadGlassPage { MasjidScreen(onBack = { Nav.go("settings", 1) }) } },
+            // 2026-12-14: كان `MosqueIndex.ASSET + " " + MosqueIndex.BYTES` — **اسم ملف وحجمه**، مش بيانات.
+            // الشاشة بتقرا المسجد المحفوظ (`MasjidStore.load`) والفهرس بيتفتح للاختيار؛ البروب بقى يقيس
+            // المسجد المحفوظ نفسه، ويفرّق «مفيش مسجد محفوظ بعد» (أول تشغيل — فاضي بحق) عن «المخزن مش متاح».
+            ScreenDef("masjid", "مسجدي والإقامة", {
+                App.ctx?.let { c -> MasjidStore.load(c)?.name ?: "مفيش مسجد محفوظ بعد" }
+                    ?: "مخزن المسجد مش متاح على JVM — مش متقاس"
+            }) { ZadGlassPage { MasjidScreen(onBack = { Nav.go("settings", 1) }) } },
             // 2026-12-12 (طلب محمد، `mosques`): الفهرس المشحون كان بلا شاشة. المسافة بتتحسب من
             // مسجد المستخدم المحفوظ — صفر صلاحيات وصفر شبكة (شوف `MosquesScreen.kt`).
             ScreenDef("mosques", "مساجد قريبة", { App.ctx?.let { c -> need("مساجد", MosqueIndex.all(c).size) } ?: "فهرس المساجد محتاج Context" }) { ZadGlassPage { MosquesScreen() } },
@@ -487,7 +493,11 @@ private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateE
             // والضغط على أي صف بيفتح المصحف على الصفحة الصح (Nav.go("mushaf", page)).
             ScreenDef("wird", "ورد القراءة", { ar(Store.resume.size) + " موضعًا محفوظًا" }) { WirdScreen() },
             // أمر ٤ ديسمبر ٢٠٢٦: تعديل يدوي للساعة، ولليوم الهجري والميلادي.
-            ScreenDef("clockdate", "الساعة والتاريخ", { AppClock.label(AppClock.get(App.ctx)) }) { ZadGlassPage { ClockDateScreen() } },
+            // 2026-12-14: `AppClock.get(null)` بترجّع تسمية من حالة فاضية — نص غير مقاس. الحالة بقت صريحة.
+            ScreenDef("clockdate", "الساعة والتاريخ", {
+                if (App.ctx == null) "ساعة الجهاز مش متاحة على JVM — مش مقاسة"
+                else AppClock.label(AppClock.get(App.ctx))
+            }) { ZadGlassPage { ClockDateScreen() } },
             // 2026-12-13 (البند الناقص عن المنافس): محاسبة النفس — البروب من خطة اليوم نفسها ومن السجل
             // المشفّر، مش نص مكتوب بالإيد. الشاشة ما بتفتحش لو الخطة فاضية.
             ScreenDef("muhasaba", "محاسبة النفس", {

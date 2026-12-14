@@ -6,10 +6,21 @@ Pins:
   content_manifest.txt  "<sha256> <path>" for every content file: raw tree files (as data/...)
                         plus every entry of every shipped pack. Entries with no file are dropped.
 
-Usage: sync_pins.py [--check] [--drop-pin NAME]...
+Usage: sync_pins.py [--check] [--drop-pin NAME]... [--index-work DIR] [--pin-from NAME=PATH]...
   --check         exits 1 and prints what is stale, writes nothing.
   --drop-pin NAME allows exactly this pin to disappear, by name. Repeat it per pin; no bulk or wildcard form.
                   Any other pin that would be lost still stops the write.
+  --index-work DIR  build outputs of tools/search_index_build.py (oi_search.idx.gz · docs.tsv).
+                    From them this writes tools/oi_search.idx.md5 and app/src/main/assets/oi_search.stamp.
+                    Without it the two keep their stored values and are reported UNMEASURED by name.
+  --pin-from N=P    an asset generated in the build and not in the tree (zsi_keys.tsv · a re-wrapped
+                    keys.bin): pin it from P in the same run, instead of a second script writing the pin.
+
+**The five files are one output.** `generate()` is the only place that produces the content of
+Integrity.kt · tools/assets_sha256.txt · app/src/main/assets/content_manifest.txt ·
+tools/oi_search.idx.md5 · app/src/main/assets/oi_search.stamp. `--write` writes what it produces,
+`--check` compares what it produces with the tree, and gate G711 compares with the same function.
+No other script writes any of the five (G711 scans for that and names the file and line).
 """
 import apk_names
 import hashlib, os, sys, re, struct, lzma
@@ -279,9 +290,260 @@ def _write_pins(path, text, label):
     open(path, 'w', encoding='utf-8').write(text)
 
 
+# ---------------------------------------------------------------- الملفات الخمسة: مولّد واحد
+
+# 2026-12-14 (أمر main): البصمة كانت مكتوبة في خمسة مواضع، وكل موضع بيتصلّح لوحده:
+#   app/src/main/java/.../Integrity.kt · tools/assets_sha256.txt · app/src/main/assets/content_manifest.txt
+#   · tools/oi_search.idx.md5 · app/src/main/assets/oi_search.stamp
+# واتنين من الخمسة (oi_search.stamp وoi_search.idx.md5) مكانش ليهم مولّد أصلًا — بيتكتبوا بالإيد من لوج
+# رن CI. والنتيجة اتشافت مرتين في يوم واحد: الفهرس يتغيّر، خمسة مواضع تتغيّر، والمانيفست فيه بصمة
+# oi_search.stamp فبصمته هو تتغيّر، فبصمة المانيفست في Integrity.kt تبقى بايتة ⇒ «ملف تالف» عند كل إقلاع.
+#
+# القاعدة دلوقتي: `generate()` هي الدالة الوحيدة اللي بتطلّع محتوى الخمسة. `--write` بيكتب اللي
+# طلع منها، و`--check` بيقارن اللي طلع منها بالشجرة، وبوابة G711 بتقارن بنفس الدالة. يعني اللي
+# بيكتب هو اللي بيقيس — مفيش نسخة تانية من القاعدة تتفرّع عنها.
+FIVE = (
+    'app/src/main/java/com/zadmuslim/app2/Integrity.kt',
+    'tools/assets_sha256.txt',
+    'app/src/main/assets/content_manifest.txt',
+    'tools/oi_search.idx.md5',
+    'app/src/main/assets/oi_search.stamp',
+)
+IDX_LINE = re.compile(r'^([0-9a-f]{32})[ \t]+(\S+)[ \t]*$')
+# أصول مولّدة في البناء ومش في الشجرة: بصمتها لازم تفضل موجودة، وتتقاس من مخرج البناء لو معانا.
+# غيابها من الشجرة مش سبب لشيل بصمتها — ده بالظبط اللي كان بيخلّي `--write` يرفض على شجرة نضيفة،
+# فاللي بيعمل إصلاح سريع يعدّل البصمة بالإيد بدل ما يشغّل المولّد.
+BUILD_ASSETS = ('oi_search.idx.gz', 'zsi_keys.tsv')
+
+
+def _md5_file(p):
+    h = hashlib.md5()
+    with open(p, 'rb') as f:
+        for b in iter(lambda: f.read(1 << 20), b''):
+            h.update(b)
+    return h.hexdigest()
+
+
+def _opt(args, name):
+    for i, a in enumerate(args):
+        if a == name and i + 1 < len(args):
+            return args[i + 1]
+    return None
+
+
+def _pins_from(args):
+    out = {}
+    for i, a in enumerate(args):
+        if a == '--pin-from' and i + 1 < len(args):
+            spec = args[i + 1]
+            if '=' not in spec:
+                raise SystemExit('--pin-from محتاج NAME=PATH (اسم الأصل في الشجرة = الملف اللي اتولّد)')
+            n, p = spec.split('=', 1)
+            out[n.strip()] = p
+    return out
+
+
+def _set_tree(root):
+    """كل المسارات في الملف ده مربوطة بالشجرة اللي فوق. `generate()` بيوجّهها مرة واحدة،
+    فمفيش دالة بتقرا شجرة وتكتب في شجرة تانية."""
+    global ROOT, ASSETS, INTEGRITY, CMANIFEST, ASSETS_MAN
+    ROOT = os.path.abspath(root)
+    ASSETS = os.path.join(ROOT, 'app/src/main/assets')
+    INTEGRITY = os.path.join(ROOT, 'app/src/main/java/com/zadmuslim/app2/Integrity.kt')
+    CMANIFEST = os.path.join(ASSETS, 'content_manifest.txt')
+    ASSETS_MAN = os.path.join(ROOT, 'tools/assets_sha256.txt')
+
+
+def generate(root=None, index_work=None, pins_from=None):
+    """محتوى الملفات الخمسة من القرص ومن مخرجات البناء — بلا كتابة.
+
+    index_work: مجلد مخرجات `tools/search_index_build.py` (فيه `oi_search.idx.gz` و`docs.tsv`).
+                لو مش موجود، البصمات اللي محتاجة الفهرس بتتقرا من المخزن القائم وتتسجّل UNMEASURED.
+    pins_from : {اسم الأصل: مساره} لأصل مولّد في البناء ومش في الشجرة (زي `zsi_keys.tsv`).
+
+    بيرجّع dict:
+      files     {مسار نسبي: نص} — الملفات الخمسة كما المفروض تكون
+      measured  {اسم: True/False} — True اتقاست من بايتات، False اتقرت من مخزن تاني
+      notes     سطور بالاسم لأي بصمة مش مقاسة (UNMEASURED)، مش PASS
+      counts    أعداد للطبع
+    """
+    _set_tree(root or ROOT)
+    pins_from = {k: os.path.abspath(v) for k, v in (pins_from or {}).items()}
+    work = os.path.abspath(index_work) if index_work else None
+    notes, measured = [], {}
+
+    # ---- ١. الفهرس المشحون: gz + بصمات md5 في tools/oi_search.idx.md5
+    idx_path = os.path.join(ROOT, 'tools/oi_search.idx.md5')
+    idx_old = open(idx_path, encoding='utf-8').read() if os.path.isfile(idx_path) else None
+    gz = None
+    for cand in ([os.path.join(work, 'oi_search.idx.gz')] if work else []) + \
+                [os.path.join(ASSETS, 'oi_search.idx.gz')]:
+        if os.path.isfile(cand):
+            gz = cand
+            break
+    idx_new = idx_old
+    if idx_old is not None and work:
+        lines = []
+        for line in idx_old.split('\n'):
+            m = IDX_LINE.match(line)
+            if not m:
+                lines.append(line)
+                continue
+            name = m.group(2)
+            src = os.path.join(work, name)
+            if os.path.isfile(src):
+                lines.append('%s  %s' % (_md5_file(src), name))
+                measured['oi_search.idx.md5:' + name] = True
+            else:
+                lines.append(line)
+                measured['oi_search.idx.md5:' + name] = False
+                notes.append('UNMEASURED oi_search.idx.md5 %s — مش في مخرجات البناء (%s)' % (name, work))
+        idx_new = '\n'.join(lines)
+    elif idx_old is not None:
+        notes.append('UNMEASURED oi_search.idx.md5 — مفيش --index-work؛ القيم دي مقاسة على المخزن '
+                     'القائم، ومفيش دليل من البناء في الرن ده')
+
+    # ---- ٢. oi_search.stamp = md5(الفهرس المشحون). من البايتات لو معانا، وإلا من سطر gz (نفس العقد)
+    stamp_path = os.path.join(ASSETS, 'oi_search.stamp')
+    stamp_old = open(stamp_path, encoding='utf-8').read() if os.path.isfile(stamp_path) else ''
+    if gz:
+        gz_md5 = _md5_file(gz)
+        measured['oi_search.stamp'] = True
+    else:
+        m = re.search(r'(?m)^([0-9a-f]{32})[ \t]+oi_search\.idx\.gz[ \t]*$', idx_new or '')
+        if m:
+            gz_md5 = m.group(1)
+            measured['oi_search.stamp'] = False
+            notes.append('UNMEASURED oi_search.stamp — مفيش بايتات الفهرس في الشجرة؛ اتطابق مع سطر '
+                         'oi_search.idx.gz في tools/oi_search.idx.md5')
+        else:
+            gz_md5 = stamp_old.strip() or None
+            measured['oi_search.stamp'] = False
+            notes.append('UNMEASURED oi_search.stamp — لا فهرس ولا سطر gz في oi_search.idx.md5')
+    stamp_new = (gz_md5 + '\n') if gz_md5 else stamp_old
+
+    # ---- ٣. الخرائط من القرص
+    vol = vol_pins()
+    had = hadith_pins()
+    integ, content, clashes = build()
+    src_now = open(INTEGRITY, encoding='utf-8').read()
+    ci_now = parse_map(src_now, 'FILES')
+    carried = []
+    # أصل مولّد في البناء: بصمته من مخرجه لو معانا (اللي بيتشحن فعلًا)، وإلا بتتنقل زي EXPECTED_MISSING.
+    gen_paths = dict(pins_from)
+    if gz:
+        gen_paths['oi_search.idx.gz'] = gz
+    for name, p in sorted(gen_paths.items()):
+        integ[name] = (sha_file(p), os.path.getsize(p))
+        measured['Integrity.kt:' + name] = True
+    for name in BUILD_ASSETS:
+        if name in integ:
+            continue
+        if name in ci_now:
+            integ[name] = ci_now[name]
+            carried.append(name)
+            measured.setdefault('Integrity.kt:' + name, False)
+            notes.append('UNMEASURED Integrity.kt %s — مش في الشجرة ولا في مخرجات البناء؛ البصمة القائمة '
+                         'اتنقلت زي ما هي (مش بصمة مقاسة)' % name)
+    for n in sorted(current_expected_missing()):
+        if n not in integ and n in ci_now:
+            integ[n] = ci_now[n]
+            carried.append(n)
+
+    # ---- ٤. الختم الجديد يدخل الخريطة والمانيفست قبل أي بصمة بتتحسب منه.
+    # 2026-12-14 (مقاس): لو اتكتب بعد المانيفست، سطر `data/oi_search.stamp` في المانيفست يفضل على
+    # بصمة الختم القديم، فبصمة المانيفست وبصمتها في Integrity.kt تطلع من بايتات مش هي اللي بتتشحن.
+    if stamp_new:
+        sb = stamp_new.encode('utf-8')
+        integ['oi_search.stamp'] = (hashlib.sha256(sb).hexdigest(), len(sb))
+        content['data/oi_search.stamp'] = integ['oi_search.stamp'][0]
+
+    # ---- ٥. المانيفست الأول: بصمته هي اللي بتتثبت في Integrity
+    manifest_text = ''.join('%s %s\n' % (content[path], path) for path in sorted(content))
+    mb = manifest_text.encode('utf-8')
+    integ['content_manifest.txt'] = (hashlib.sha256(mb).hexdigest(), len(mb))
+
+    # ---- ٦. Integrity.kt: الخرائط التلاتة بس؛ CORPUS_SHA وEXPECTED_MISSING وكل حاجة تانية زي ما هي
+    src = write_block(src_now, 'FILES', {apk_names.apk_name(k): v for k, v in integ.items()})
+    src = write_block(src, 'VOL_FILES', vol)
+    src = write_block(src, 'HADITH_FILES', had)
+
+    # ---- ٧. assets_sha256: كل ملف تحت assets/ (بما فيهم الخمسة نفسهم)
+    aa = all_assets()
+    # الأصل المولّد في البناء مش على القرص، لكن بصمته في assets_sha256 موجودة وبتشحن. سقوطها من
+    # القائمة كان بيزحزح كل سطر بعدها (مقاس على bd9cf87: oi_search.idx.gz سطر 97، والقائمة اتزحزحت ١).
+    for name in list(gen_paths) + [n for n in BUILD_ASSETS if n in integ]:
+        if name not in aa and name in integ:
+            aa[name] = (integ[name][0], integ[name][1])
+    for name in ('content_manifest.txt', 'oi_search.stamp'):
+        if name in integ:
+            aa[name] = (integ[name][0], integ[name][1])
+    ast = '# assets manifest: <path inside assets>\t<bytes>\t<sha256>\n'
+    ast += ''.join('%s\t%d\t%s\n' % (n, aa[n][1], aa[n][0]) for n in sorted(aa))
+
+    files = {
+        'app/src/main/java/com/zadmuslim/app2/Integrity.kt': src,
+        'tools/assets_sha256.txt': ast,
+        'app/src/main/assets/content_manifest.txt': manifest_text,
+        'tools/oi_search.idx.md5': idx_new,
+        'app/src/main/assets/oi_search.stamp': stamp_new,
+    }
+    counts = {'integrity': len(integ), 'hadith': len(had), 'content': len(content),
+              'assets_sha256': len(aa), 'carried': len(carried), 'clashes': len(clashes)}
+    return {'files': files, 'measured': measured, 'notes': notes, 'counts': counts,
+            'carried': carried, 'clashes': clashes, 'root': ROOT}
+
+
+def _name_of(line):
+    """اسم المدخل اللي السطر بيثبّته — عشان الرسالة تقول الملف اللي اختلف، مش بس رقم سطر."""
+    m = re.search(r'"([^"]+)" to Pair\(', line)
+    if m:
+        return m.group(1)
+    m = IDX_LINE.match(line)
+    if m:
+        return m.group(2)
+    parts = line.split()
+    if len(parts) >= 2 and re.fullmatch(r'[0-9a-f]{64}', parts[0]):
+        return parts[-1]
+    return line.strip()[:40] or '<فاضي>'
+
+
+def compare(root, gen):
+    """كل فرق بين الشجرة واللي المولّد بيطلعه، بسطر: الملف:السطر · المدخل · الشجرة · المولّد."""
+    problems = []
+    for rel in FIVE:
+        want = gen['files'].get(rel)
+        if want is None:
+            continue
+        full = os.path.join(root, rel)
+        if not os.path.isfile(full):
+            problems.append('STALE %s — المولّد بيطلعه والملف مش في الشجرة' % rel)
+            continue
+        have = open(full, encoding='utf-8').read()
+        if have == want:
+            continue
+        hl, wl = have.split('\n'), want.split('\n')
+        shown = 0
+        for i in range(max(len(hl), len(wl))):
+            h = hl[i] if i < len(hl) else '<مفيش سطر>'
+            w = wl[i] if i < len(wl) else '<مفيش سطر>'
+            if h == w:
+                continue
+            shown += 1
+            problems.append('STALE %s:%d [%s] الشجرة=%s · المولّد=%s'
+                            % (rel, i + 1, _name_of(h if h != '<مفيش سطر>' else w), h[:200], w[:200]))
+            if shown >= 40:
+                problems.append('STALE %s — فيه فروق تانية بعد ٤٠ سطر' % rel)
+                break
+    return problems
+
+
 def main():
     args = sys.argv[1:]
     check = '--check' in args
+    root = _opt(args, '--tree') or next((a for a in args if not a.startswith('-') and os.path.isdir(a)), ROOT)
+    index_work = _opt(args, '--index-work')
+    pins_from = _pins_from(args)
     # 2026-12-14 (أمر main): `--write` لوحده بيكتب Integrity.kt و**مابيحدّثش** سجل الملفات المولّدة
     # (tools/gate/generated_files.tsv)، فـG233 يقول HAND_EDITED — وهي عيلة «اتغيّر بعد الختم» كلها.
     # الخطوة الواحدة اللي بتختم وتولّد وتسجّل هي tools/seal_and_record.py؛ والكتابة اليدوية بترفض.
@@ -294,120 +556,76 @@ def main():
     DROP = {args[i + 1] for i, a in enumerate(args) if a == '--drop-pin' and i + 1 < len(args)}
     if '--drop-pin' in args and not DROP:
         raise SystemExit('--drop-pin needs a pin name')
-    # vol/ is generated and checked the same way as the root assets, and a file under vol/ with no pin is a release
-    # failure. It needs no pack reading, so it runs first and --vol-only can use it on a tree without the sealed packs.
-    vol = vol_pins()
-    cv = current_vol()
-    stale = []
-    for n in sorted(vol):
-        if n not in cv: stale.append('VOL_FILES missing ' + n)
-        elif cv[n] != vol[n]: stale.append('VOL_FILES stale ' + n)
-    for n in sorted(cv):
-        if n not in vol: stale.append('VOL_FILES orphan ' + n)
+    _set_tree(root)
+
+    # vol/ بيتولّد ويتقاس زي أصول الجذر، وبلا قراءة باكات — عشان --vol-only يشتغل على شجرة بلا باكات.
     if '--vol-only' in args:
+        vol = vol_pins()
+        cv = current_vol()
+        stale = ['VOL_FILES missing ' + n for n in sorted(vol) if n not in cv]
+        stale += ['VOL_FILES stale ' + n for n in sorted(vol) if n in cv and cv[n] != vol[n]]
+        stale += ['VOL_FILES orphan ' + n for n in sorted(cv) if n not in vol]
         if check:
             print('\n'.join(stale) if stale else 'vol pins in step')
             return 1 if stale else 0
-        s = write_block(open(INTEGRITY, encoding='utf-8').read(), 'VOL_FILES', vol)
-        _write_pins(INTEGRITY, s, 'VOL_FILES')
+        _write_pins(INTEGRITY, write_block(open(INTEGRITY, encoding='utf-8').read(), 'VOL_FILES', vol),
+                    'VOL_FILES')
         print('VOL_FILES=%d written' % len(vol))
         return 0
-    had = hadith_pins()
-    ch = parse_map(open(INTEGRITY, encoding='utf-8').read(), 'HADITH_FILES')
-    for n in sorted(had):
-        if n not in ch: stale.append('HADITH_FILES missing ' + n)
-        elif ch[n] != had[n]: stale.append('HADITH_FILES stale ' + n)
-    for n in sorted(ch):
-        if n not in had: stale.append('HADITH_FILES orphan ' + n)
-    integ, content, clashes = build()
-    # A name declared absent has no file to hash, so build() cannot see it. Carry its stored pin over instead of
-    # dropping it: EXPECTED_MISSING means "absent on purpose", not "delete the fingerprint".
-    _ci_all = parse_map(open(INTEGRITY, encoding='utf-8').read(), 'FILES')
-    _carried = []
-    for n in sorted(current_expected_missing()):
-        if n not in integ and n in _ci_all:
-            integ[n] = _ci_all[n]
-            _carried.append(n)
-    # A name declared absent must still be pinned, and must really be absent.
-    for n in sorted(current_expected_missing()):
-        if n not in integ: stale.append('EXPECTED_MISSING not pinned ' + n)
-        if os.path.isfile(os.path.join(ASSETS, n)): stale.append('EXPECTED_MISSING present in assets ' + n)
-    # Compare the FILES map with the FILES map. current_integrity() parses the whole file, so using it here made
-    # every VOL_FILES pin look like an Integrity orphan (21 false positives on this tree).
-    ci = parse_map(open(INTEGRITY, encoding='utf-8').read(), 'FILES')
-    # 2026-12-13 (main): `integ` مفاتيحه أسماء **ملفات الشجرة**، و`ci` مفاتيحه أسماء **مداخل الـAPK**.
-    # AGP بيفك `*.gz` وقت التعبئة، فـ`X.gz` في الـAPK = `X.gz.gz` على القرص. الطبقة في الاتجاهين.
-    for n, (sha, size) in integ.items():
-        apk = apk_names.apk_name(n)
-        if apk not in ci and n not in ci:
-            stale.append('Integrity missing ' + n)
-        elif ci.get(apk, ci.get(n)) != (sha, size):
-            stale.append('Integrity stale ' + n)
-    for n in ci:
-        if n not in integ and apk_names.tree_name(n) not in integ:
-            stale.append('Integrity orphan ' + n)
-    cm = current_manifest()
-    for path, sha in content.items():
-        if cm.get(path) != sha: stale.append('manifest stale ' + path)
-    for path in cm:
-        if path not in content: stale.append('manifest orphan ' + path)
-    fast = '--check-fast' in sys.argv
-    am = current_assets_manifest()
-    if fast:
-        # Fast loop check: size + mtime, no hashing of the 92 MB of assets. The full --check (sha256 of every
-        # asset) is the build gate; this one is for the inner loop and says which mode it ran in.
-        aa = {}
-        for root, dirs, files in os.walk(ASSETS):
-            for f in files:
-                full = os.path.join(root, f)
-                rel = os.path.relpath(full, ASSETS).replace(os.sep, '/')
-                aa[rel] = (am.get(rel, ('', -1))[1], os.path.getsize(full))
-        print('CHECK_MODE fast (size only; the build gate uses the full sha256 check)')
-    else:
-        aa = all_assets()
-        print('CHECK_MODE full (sha256 of every asset)')
-    for n, (sha, size) in aa.items():
-        if am.get(n) != (size, sha): stale.append('assets_sha256 stale ' + n)
-    for n in am:
-        if n not in aa: stale.append('assets_sha256 orphan ' + n)
-    for name, pk in clashes: stale.append('CLASH %s in %s' % (name, pk))
+
+    gen = generate(root, index_work, pins_from)
+    for note in gen['notes']:
+        print(note)
+
     if check:
-        print('\n'.join(stale) if stale else 'pins in step')
-        return 1 if stale else 0
-    with open(CMANIFEST, 'w', encoding='utf-8') as f:
-        for path in sorted(content):
-            f.write('%s %s\n' % (content[path], path))
-    # The manifest is written first so its own pin is the file that ships.
-    integ['content_manifest.txt'] = (sha_file(CMANIFEST), os.path.getsize(CMANIFEST))
-    # Both maps are written together so the two can never disagree with the tree or with each other.
-    s = open(INTEGRITY, encoding='utf-8').read()
-    # 2026-12-13 (main): مفتاح FILES = **اسم مدخل الـAPK**. AGP بيفك `*.gz` وقت التعبئة،
-    # فملف `X.gz.gz` على القرص بيشحن `X.gz` — والاسم ده هو اللي التطبيق بيدوّر بيه وقت التشغيل.
-    s = write_block(s, 'FILES', {apk_names.apk_name(k): v for k, v in integ.items()})
-    s = write_block(s, 'VOL_FILES', vol)
-    s = write_block(s, 'HADITH_FILES', had)
-    _write_pins(INTEGRITY, s, 'Integrity.kt FILES+VOL_FILES+HADITH_FILES')
-    aa = all_assets()
-    with open(ASSETS_MAN, 'w', encoding='utf-8') as f:
-        f.write('# assets manifest: <path inside assets>\t<bytes>\t<sha256>\n')
-        for n in sorted(aa):
-            sha, size = aa[n]
-            f.write('%s\t%d\t%s\n' % (n, size, sha))
-    print('integrity=%d hadith=%d content=%d assets_sha256=%d stale_fixed=%d clashes=%d carried=%d' % (len(integ), len(had), len(content), len(aa), len(stale), len(clashes), len(_carried)))
-    if _carried: print('  carried (EXPECTED_MISSING, pinned but not on disk):', ' '.join(_carried))
-    for x in stale[:12]: print('  fixed:', x)
-    for name, pk in clashes[:10]: print('  CLASH:', name, pk)
+        problems = compare(root, gen)
+        c = gen['counts']
+        print('CHECKED five=5 · integrity=%d · hadith=%d · content=%d · assets_sha256=%d'
+              % (c['integrity'], c['hadith'], c['content'], c['assets_sha256']))
+        for x in problems:
+            print(x)
+        if gen['clashes']:
+            for name, pk in gen['clashes'][:10]:
+                print('CLASH %s in %s' % (name, pk))
+        print('pins in step' if not problems else 'pins OUT OF STEP (%d)' % len(problems))
+        return 0 if not problems else 1
+
+    # الكتابة: كل المحتوى اتولّد في الذاكرة الأول، وبعدين يتكتب. مفيش كتابة جزئية:
+    # 2026-12-14 (مقاس على bd9cf87): النسخة القديمة كانت بتكتب content_manifest.txt وبعدين
+    # ترفض على Integrity.kt، فتسيب الشجرة نصها متولّد ونصها قديم — ودي نفس السلسلة اللي بنقفلها.
+    written = []
+    for rel in FIVE:
+        text = gen['files'].get(rel)
+        if text is None:
+            continue
+        full = os.path.join(root, rel)
+        old = open(full, encoding='utf-8').read() if os.path.isfile(full) else ''
+        if old == text:
+            continue
+        _write_pins(full, text, rel)
+        written.append(rel)
+    c = gen['counts']
+    print('integrity=%d hadith=%d content=%d assets_sha256=%d clashes=%d carried=%d written=%d'
+          % (c['integrity'], c['hadith'], c['content'], c['assets_sha256'], c['clashes'],
+             c['carried'], len(written)))
+    for rel in written:
+        print('  wrote: ' + rel)
+    if gen['carried']:
+        print('  carried (بصمة مش مقاسة من بايتات، مش من الشجرة):', ' '.join(gen['carried']))
+    for name, pk in gen['clashes'][:10]:
+        print('  CLASH:', name, pk)
     return 0
+
 
 if __name__ == '__main__':
     _rc = main()
     # 2026-12-11 (الأب): `sync_pins` بيكتب Integrity.FILES من الشجرة، وفيه مسارات بتتكرر
     # (٣٠٩ صف مقابل ٢٠٧ مسار فريد) — والتكرار بيخلي نص البصمات ميتة. `pin_sync` هو اللي
     # بيضمن إن كل مسار مرة واحدة وبصمته من القرص، فبيتشغّل بعد الكتابة مباشرة.
-    # 2026-12-12: `--check` كان بيكتب. pin_sync بينده بعد main() من غير شرط، فـ`--check` كان بيصلّح
-    # الشجرة ويسيبها متسخة بدل ما يبلّغ. مقيس: `--check` على c0e804f عدّل Integrity.kt (v7_names.tsv
-    # 02f472ec/44803 → b8879d48/46205) ورجّع rc=1 في نفس اللحظة. الفحص ما بيكتبش.
-    if '--check' not in sys.argv and '--check-fast' not in sys.argv:
+    # 2026-12-12: `--check` كان بيكتب. pin_sync بينده بعد main() من غير شرط، فـ`--check` كان
+    # بيصلّح الشجرة ويسيبها متسخة بدل ما يبلّغ. مقيس: `--check` على c0e804f عدّل Integrity.kt
+    # (v7_names.tsv 02f472ec/44803 → b8879d48/46205) ورجّع rc=1 في نفس اللحظة. الفحص ما بيكتبش.
+    if '--check' not in sys.argv and '--check-fast' not in sys.argv and '--vol-only' not in sys.argv:
         try:
             import pin_sync
             pin_sync.main(['pin_sync', ROOT])

@@ -287,3 +287,4 @@ G709	pre-2026-12-13	بصمات Integrity.kt تطابق البايتات والح
 G710	pre-2026-12-13	خطوة بصمة فهرس البحث: موجودة · بعد البناء · قبل assemble · مش معطّلة	2026-12-14	registered	نعم
 G706	agent-01M9S7VXMZFRZPZ868GT7QHKF3	محجوز لبواابة fake_zero (الصفر المزيف) — الملف مش في 84414401 ولا في أي شجرة عندي 2026-12-14	2026-12-14	registered	نعم
 G444	agent-01M9QG8JGH2CQRZYNTJHSRRQ5F	أصل مشحون أو اسم في الكود لازم يحلّه Integrity.pin() باسم مدخل الـAPK — تمنع رجوع شكل، مش بتمسك عطل حي (مقيسة صفر على 4f10be1f و8863a1f1) — tools/gate/gate_asset_pin_name.py	2026-12-14
+G445	agent-01M9QG8JGH2CQRZYNTJHSRRQ5F	دالة Unit فيها كتابة وفشلها مهضوم — النتيجة مش مستخدمة ومش متحوّلة لرسالة/عدّاد/استثناء — tools/gate/gate_swallowed_write.py	2026-12-14

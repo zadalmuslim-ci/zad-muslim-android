@@ -68,25 +68,6 @@ jobs:
           echo "::notice::CYCLE_NOT_DUE — الدورة مش مستحقة (أقل من ١٥ دقيقة من آخر دورة). الرن ده ماقاسش rate ولا missing_deadline ولا missing_owner. success هنا مش دليل."
           echo "MEASURED=0" >> "$GITHUB_OUTPUT"
 
-      - name: الدورة مش مستحقة ⇒ الرن يفشل (مفيش قياس = مش نجاح)
-        if: steps.due.outputs.CYCLE_DUE != '1'
-        shell: bash
-        run: |
-          # 2026-12-14 (أمر main): الأحمر ده **مش عطل**. لازم يتّميّز عن الأعطال الحقيقية في مكان
-          # واحد، وإلا رقم الحمرا بكرة يبقى ملوّث ومحدش يعرف العطل من الإيقاع.
-          {
-            echo "## CYCLE_NOT_DUE_MEASURED_0"
-            echo ""
-            echo "**مش عطل — الدورة مش مستحقة، والقياس عند بوابة التعفّن.**"
-            echo ""
-            echo "- MEASURED=0: الرن ده ماقاسش rate ولا missing_deadline ولا missing_owner."
-            echo "- حكم التعفّن (آخر دورة حقيقية) في الخطوة اللي بعد دي في نفس الـjob."
-            echo "- العتبة: ١٥ دقيقة بين الدورات (tools/mutammim.json: cycle_interval_minutes)."
-            echo "- لو عايز قياس فعلًا: أعد التشغيل بعد العتبة، أو شغّل الدورة يدويًا."
-          } >> "$GITHUB_STEP_SUMMARY"
-          echo "::error::CYCLE_NOT_DUE_MEASURED_0 — الرن ده ماقاسش حاجة (MEASURED=${{ steps.notdue.outputs.MEASURED }}). الفشل مقصود: أخضر بلا قياس كدّاب."
-          exit 1
-
       # 2026-12-14 (قرار main): قفزة إيقاع واحدة طبيعية (دفعتين في ربع ساعة) مش مشكلة.
       # لكن قفزات متكررة معناها المتمم مش بيشتغل ومحدش واخد باله — «أخضر كدّاب».
       # العتبة ٣ ساعات = ١٢ ضعف جدول الدورة (١٥ دقيقة).
@@ -113,8 +94,10 @@ jobs:
             exit 1
           fi
 
+      # 2026-12-14: الكاناري ١٠ ثواني ومفيد في كل رن. ربطه بالإيقاع كان بيقفّله في كل رن
+      # «مش مستحق» — البوابة الرخيصة كانت بتتقفّل قبل ما تشتغل.
       - name: المتمم بيفحص نفسه (كاناري 34 حالة)
-        if: steps.due.outputs.CYCLE_DUE == '1'
+        if: always()
         run: python3 tools/test_mutammim.py
 
       - name: دورة المتمم
@@ -306,6 +289,25 @@ jobs:
           OUT="MUTAMMIM_VERDICT machinery=OK ${STATE} ${LINE}"
           echo "$OUT"
           echo "$OUT" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: الدورة مش مستحقة ⇒ الرن يفشل (مفيش قياس = مش نجاح)
+        if: steps.due.outputs.CYCLE_DUE != '1'
+        shell: bash
+        run: |
+          # 2026-12-14 (أمر main): الأحمر ده **مش عطل**. لازم يتّميّز عن الأعطال الحقيقية في مكان
+          # واحد، وإلا رقم الحمرا بكرة يبقى ملوّث ومحدش يعرف العطل من الإيقاع.
+          {
+            echo "## CYCLE_NOT_DUE_MEASURED_0"
+            echo ""
+            echo "**مش عطل — الدورة مش مستحقة، والقياس عند بوابة التعفّن.**"
+            echo ""
+            echo "- MEASURED=0: الرن ده ماقاسش rate ولا missing_deadline ولا missing_owner."
+            echo "- حكم التعفّن (آخر دورة حقيقية) في الخطوة اللي بعد دي في نفس الـjob."
+            echo "- العتبة: ١٥ دقيقة بين الدورات (tools/mutammim.json: cycle_interval_minutes)."
+            echo "- لو عايز قياس فعلًا: أعد التشغيل بعد العتبة، أو شغّل الدورة يدويًا."
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::error::CYCLE_NOT_DUE_MEASURED_0 — الرن ده ماقاسش حاجة (MEASURED=${{ steps.notdue.outputs.MEASURED }}). الفشل مقصود: أخضر بلا قياس كدّاب."
+          exit 1
 
       - name: نشر التقرير
         if: always() && steps.due.outputs.CYCLE_DUE == '1'

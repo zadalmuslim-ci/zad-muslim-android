@@ -8435,6 +8435,11 @@ import gate_regex_alt_order as _gra
 GATES.append(("G442", _gra.NAME, _gra.gate))
 import gate_test_tag_exists as _gte
 GATES.append(("G443", _gte.NAME, _gte.gate))
+# 2026-12-14: G441 بتقيس `Guard.safe` اللي بيرمي نتيجته. دي بتقيس العيب اللي تحته: دالة `Unit`
+# فيها كتابة وفشلها مهضوم — النتيجة مش مستخدمة ومش متحوّلة لرسالة/عدّاد/استثناء ولا منادي بيتعامل معاه.
+import gate_swallowed_write as _gsw
+GATES.append(("G445", _gsw.NAME, _gsw.gate))
+CANARY["G445"] = _gsw.CANARY
 # 2026-12-14: البصمة بتتكتب باسم **مدخل الـAPK** (`sync_pins.py:379` بـ`apk_names.apk_name`)،
 # واسم الملف على القرص ممكن يختلف (`X.gz.gz` ⇒ `X.gz`). أي بوابة بتقارن الاتنين بلا القاعدة دي
 # بتطلّع «أصل بلا بصمة» وهو مثبّت — حصل معايا النهاردة وكنت هبعت الرقم لمحمد غلط.
@@ -11962,6 +11967,27 @@ CANARY["G710"] = ("__edit__", [
      "    - name: البصمة في Integrity.kt لازم تطابق فهرس البحث الناتج\n",
      "    - name: البصمة في Integrity.kt لازم تطابق فهرس البحث الناتج\n      if: false\n"),
 ])
+
+
+# ================= G711: الملفات الخمسة = مخرَج المولّد الواحد =================
+# 2026-12-14 (أمر main): البصمة كانت مكتوبة في خمسة مواضع، ولها ستة كتّاب. اتغيّر أصل واحد
+# (screens_snap.json) ومااتجددش، فالتطبيق قال «ملف تالف» على ملف سليم — والبصمة كانت متأخرة
+# في تلات مخازن في نفس الوقت (مقاس على bd9cf87). البوابة بتقارن الخمسة بمخرَج `generate()`
+# نفسها اللي بتكتبهم، وبتسمّي أي ملف تاني بيحاول يكتب فيهم.
+def _g711(root):
+    import importlib.util as _iu
+    _p = _gate_mod_path(root, "gate_five_pins.py")
+    _spec = _iu.spec_from_file_location("gate_five_pins", _p)
+    _m = _iu.module_from_spec(_spec)
+    _spec.loader.exec_module(_m)
+    return _m.check(root)
+
+
+GATES.append(("G711", "الملفات الخمسة = مخرَج المولّد الواحد · صفر كاتب تاني · كل فرق بالملف والسطر والقيمتين", _g711))
+# كاناري G711: بايت زايد في أصل مثبَّت ⇒ لازم FAIL باسم الملف. لو عدّى، البوابة مش موجودة.
+CANARY["G711"] = ("__append__", ("app/src/main/assets/basmala.txt", "x"))
+_REQUIRES_REAL_DATA["G711"] = ("محتاج الشجرة الحقيقية: المولّد بيقرا كل أصول assets/ + الباكات "
+                              "عشان يطلّع الخمسة — الشجرة المصنوعة مالهاش")
 
 
 
