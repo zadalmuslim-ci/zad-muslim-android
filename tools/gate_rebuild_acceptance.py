@@ -53,11 +53,54 @@ def git_show(base, rel):
     return r.stdout
 
 
+# 2026-12-14 (قرار main): «مش قادر أشغّل» مش «فشل».
+# مقيس: في بيئة بلا Gradle، `./gradlew` بيرجع `gradlew: 5: exec: gradle: Permission denied`،
+# والبوابة كانت بتترجم أي خروج بغير صفر لـ`FAIL` ⇒ بوابة حمراء كدّابة على ١٥٢ ملف سليمة.
+# نفس عيب «صفر مدخلات ≠ نجاح»، بس بالعكس.
+LAUNCH_FAIL = re.compile(
+    r"command not found|Permission denied|not found: gradle|gradlew: not found|"
+    r"Could not resolve|Could not find or load main class|Unable to locate a Java Runtime|"
+    r"No such file or directory", re.I)
+
+
+def gradle_launch_failed(out):
+    """الفرق بين «التست فشل» و«الأداة مش اشتغلت أصلًا» — الأول FAIL والتاني غير مقيس."""
+    return bool(LAUNCH_FAIL.search(out or ""))
+
+
+def selftest():
+    """كاناري على المميّز نفسه: «مش قادر أشغّل» ≠ «فشل».
+
+    2026-12-14: البوابة كانت بتقول FAIL على 152 ملفًا سليمة لأن gradle مش موجود أصلًا.
+    """
+    cases = [
+        ("gradlew: 5: exec: gradle: Permission denied", True, "مفيش صلاحية تشغيل"),
+        ("./gradlew: gradle: command not found", True, "مفيش gradle"),
+        ("Could not resolve all dependencies for configuration ':app:debugUnitTestRuntimeClasspath'", True, "مفيش شبكة"),
+        ("Unable to locate a Java Runtime", True, "مفيش JDK"),
+        ("FAILED: 2 tests completed, 1 failed", False, "تست فشل فعلًا"),
+        ("com.zadmuslim.app2.DisplayMarkerTest > markerIsStripped FAILED", False, "تست فشل فعلًا"),
+        ("", False, "خرج فاضي = مش مشكلة تشغيل"),
+    ]
+    bad = 0
+    for out, want, why in cases:
+        got = gradle_launch_failed(out)
+        mark = "ok" if got == want else "**غلط**"
+        if got != want:
+            bad += 1
+        print("  %-8s launch_failed=%-5s متوقع=%-5s · %s" % (mark, got, want, why))
+    print("selftest: %d من %d غلط" % (bad, len(cases)))
+    return 1 if bad else 0
+
+
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="HEAD")
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args(argv)
+    if a.selftest:
+        return selftest()
     fails = []
     # ١+٢: البيانين
     for man in ("REBUILD_MANIFEST.tsv", "DIFFRULE_MANIFEST.tsv"):
@@ -96,6 +139,12 @@ def main(argv):
         if msa != msb:
             ms_bad.append((os.path.basename(rel), msa, msb))
     print("ملفات مقيسة نصًا=%d · حروف عربية مختلفة=%d · علامات مختلفة=%d" % (checked, len(letters_bad), len(ms_bad)))
+    # 2026-12-14 (قرار main): حكم واحد في سطر واحد. قبل كده كان `مختلف=152` (بايتات)
+    # جنبه `حروف عربية مختلفة=0` (نص) — رقمين متعارضين بلا حكم. الحكم هو النص؛ البايتات تفصيل تحته.
+    _bytes_diff = len(fails) and sum(1 for f in fails if "مختلف" in f) and 1
+    print("الحكم: المحتوى %s · البايتات %s" % (
+        "متطابق" if not (letters_bad or ms_bad) else "مختلف",
+        "مختلفة" if _bytes_diff else "مطابقة"))
     for x in letters_bad[:5]:
         print("  LETTERS %s: %d → %d" % x)
     for x in ms_bad[:5]:
@@ -109,10 +158,16 @@ def main(argv):
     if os.path.isfile(gradlew) and os.environ.get("ZAD_SKIP_GRADLE") != "1":
         res = subprocess.run(["./gradlew", "-q", "testDebugUnitTest", "--tests",
                               "com.zadmuslim.app2.DisplayMarkerTest"], cwd=ROOT, capture_output=True, text=True)
-        ok = res.returncode == 0
-        print("DisplayMarkerTest: %s" % ("PASS" if ok else "FAIL"))
-        if not ok:
-            fails.append("DisplayMarkerTest فشل")
+        out = (res.stderr or "") + (res.stdout or "")
+        if gradle_launch_failed(out):
+            # الأداة نفسها مش اشتغلت (مفيش Gradle / مفيش JDK / مفيش شبكة) ⇒ مش حكم على التست.
+            print("DisplayMarkerTest: غير مقيس هنا (جرادل مش بيشتغل) — يُقاس في الـCI")
+            print("  سبب: %s" % out.strip().splitlines()[0][:120])
+        else:
+            ok = res.returncode == 0
+            print("DisplayMarkerTest: %s" % ("PASS" if ok else "FAIL"))
+            if not ok:
+                fails.append("DisplayMarkerTest فشل")
     else:
         print("DisplayMarkerTest: غير مقيس هنا (محتاج gradle) — يُقاس في الـCI")
     if fails:
