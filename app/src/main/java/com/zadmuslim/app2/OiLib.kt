@@ -215,7 +215,10 @@ object Oi {
             // The volume file names its own sections: numbered key first, then the bare key for the
             // single-volume books that store it that way. `contains` picks the key without a second parse,
             // so a miss does not log a fault the way a failed DataJs.parse would.
-            val key = OiPaths.dbKeys(book, volId).firstOrNull { js.contains("oi[\"$it\"]") } ?: return null
+            // 2026-12-14: لو مفيش مفتاح محسوب مطابق، المفتاح اللي الملف بيحمله هو الحقيقة —
+            // ٢٠١ مجلد مشحون مفتاحه مرقّم (`z04801`) والقارئ بيطلب `z0481`، فكانوا ما بيفتحوش.
+            val key = OiPaths.dbKeys(book, volId).firstOrNull { js.contains("oi[\"$it\"]") }
+                ?: OiPaths.storedKey(js) ?: return null
             val secs = Books.sections(js, "oi[\"$key\"]") ?: return null
             if (book.key == "dalil140") return secs.map { BookSection(dalilTitle(it.title, it.text), it.text) }
             // 2026-12-13 (main): العيب كان شرط فئة — `stripAnchors` للسير بس، فـ`ms####` و`PageV`

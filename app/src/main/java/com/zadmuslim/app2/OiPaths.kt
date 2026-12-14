@@ -33,4 +33,14 @@ object OiPaths {
         val bare = partKey(book, volId)
         return if (bare == numbered) listOf(numbered) else listOf(numbered, bare)
     }
+
+    /** المفتاح اللي الملف بيحمله **فعلًا**: `DB.oi["..."]` من بايتاته.
+
+     *  2026-12-14: القارئ كان بيشترط مفتاح محسوب، والمشحون فيه ٢٠١ مجلد من ٧٥٤ مفتاحه مرقّم
+     *  (`z04801`) والقارئ بيطلب `z0481` ⇒ `sectionsRaw` بترجع null ⇒ الكتاب ما بيفتحش أبدًا.
+     *  هوية الملف اللي جوّاه، مش اللي إحنا حسبناه: المفتاح بيتقرا من الملف. */
+    fun storedKey(js: String): String? =
+        STORED_KEY.find(js)?.groupValues?.getOrNull(1)?.takeIf { it.isNotEmpty() }
+
+    private val STORED_KEY = Regex("DB\\.oi\\[\"([^\"]+)\"\\]")
 }

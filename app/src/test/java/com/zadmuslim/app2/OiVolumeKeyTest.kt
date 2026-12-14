@@ -29,4 +29,15 @@ class OiVolumeKeyTest {
         val keys = OiPaths.dbKeys(book("shifa"), 1)
         assertEquals("shifa1", keys.first())
     }
+
+    /** 2026-12-14: الملف اللي مفتاحه جوّاه مش المفتاح المحسوب — القارئ بياخد اللي في البايتات.
+     *  مقيس على الشجرة: ٢٠١ مجلد من ٧٥٤ مفتاحهم مرقّم (`z04801` مقابل `z0481`). */
+    @Test fun storedKeyReadsTheKeyInsideTheFile() {
+        assertEquals("z04801", OiPaths.storedKey("DB.oi=window.DB.oi||{};DB.oi[\"z04801\"]=[[\"\",\"نص\"]];"))
+        assertEquals("arb40", OiPaths.storedKey("DB.oi[\"arb40\"]=[];"))
+    }
+
+    @Test fun storedKeyIsNullWhenTheFileCarriesNone() {
+        assertEquals(null, OiPaths.storedKey("window.DB=window.DB||{};DB.dp[\"k1\"]=[];"))
+    }
 }
