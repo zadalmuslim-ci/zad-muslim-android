@@ -596,7 +596,17 @@ object SelfCheck {
     class Result(val cycles: Int, val passedCycles: Int, val checks: Int, val failed: Int, val ms: Long, val firstFailures: List<String>, val byName: Map<String, Int> = emptyMap(), val failedByName: Map<String, Int> = emptyMap(), val contentFailed: Int = failed, val envChecks: Int = 0, val selfChecks: Int = 0, val repaired: Int = 0,
         /** عدد الحزم اللي بتتحقق في مكانها في الـAPK — من غير نسخ على جهاز المستخدم. */ val packs: Int = 0,
         val cancelled: Boolean = false,
-        val done: Int = cycles) {
+        val done: Int = cycles,
+        /** Pages the run actually walked (`for (p in 1..604)`). Counted, not typed: a run that stopped early must not
+         *  claim 604. 2026-12-14 (main): this is what the boot line reports as `pages=`. */
+        val pages: Int = 0) {
+
+        /** The one line every run leaves behind, pass or fail: `startup cycles=1 pages=604 problems=0 ms=812`.
+         *  2026-12-14 (main): the boot check used to log only when `failed > 0`, so a clean run left no trace at all
+         *  and "the self-check ran" was unprovable. Elapsed ms is in the line because the cost of this check is the
+         *  whole reason it was switched off. */
+        fun checkLine(tag: String): String =
+            "$tag cycles=" + cycles + " pages=" + pages + " problems=" + failed + " ms=" + ms
         /** The reader's score: the environment checks and the seeded self-test states are shown on their own line
          *  and never subtracted here. A check that feeds the checker a broken input to prove it refuses it measures
          *  the checker, not the app: counted in the score it was 60 free passes in a 30-cycle run (V117). */
@@ -648,7 +658,7 @@ object SelfCheck {
     )
 
     fun run(cycles: Int = 30, ctx: android.content.Context? = null, hooks: Hooks? = null): Result {
-        val t0 = System.nanoTime(); var checks = 0; var failed = 0; var passed = 0; var contentFails = 0; var envChecks = 0; var selfChecks = 0; var repairedNow = 0
+        val t0 = System.nanoTime(); var checks = 0; var failed = 0; var passed = 0; var contentFails = 0; var envChecks = 0; var selfChecks = 0; var repairedNow = 0; var pagesRun = 0
         val fails = ArrayList<String>()
         val byName = HashMap<String, Int>(); val failedByName = HashMap<String, Int>()
         fun chk(name: String, ok: Boolean) { checks++; byName[name] = (byName[name] ?: 0) + 1
@@ -717,7 +727,7 @@ object SelfCheck {
             chk("cities58", Guard.safe("sc:cities58", false) { Data.cities.size == 58 }); chk("content10", Guard.safe("sc:content10", false) { Data.content.size == 10 }); chk("asma99", Guard.safe("sc:asma99", false) { Data.asma.size == 99 })
             var cover = 0; var prevEnd = 0; var contiguous = true
             val pagesOk = Guard.safe("sc:run", false) {
-                for (p in 1..604) { val g = zadcore.Mushaf.page(Data.quran, Data.pages, Data.juz, p); if (g.i0 != prevEnd) contiguous = false; cover += g.i1 - g.i0; prevEnd = g.i1 }
+                for (p in 1..604) { val g = zadcore.Mushaf.page(Data.quran, Data.pages, Data.juz, p); if (g.i0 != prevEnd) contiguous = false; cover += g.i1 - g.i0; prevEnd = g.i1; pagesRun++ }
                 true
             }
             chk("pages_contiguous", pagesOk && contiguous); chk("pages_cover6236", pagesOk && cover == 6236)
@@ -769,7 +779,7 @@ object SelfCheck {
             hooks?.onCycle?.invoke(c)
             if (contentFails == before) passed++
         }
-        val out = Result(cycles, passed, checks, failed, (System.nanoTime() - t0) / 1_000_000, fails, byName, failedByName, contentFails, envChecks, selfChecks, repairedNow, packNames.size, stoppedEarly, doneCycles)
+        val out = Result(cycles, passed, checks, failed, (System.nanoTime() - t0) / 1_000_000, fails, byName, failedByName, contentFails, envChecks, selfChecks, repairedNow, packNames.size, stoppedEarly, doneCycles, pagesRun)
         // V112: run() بيتنادى من خيط IO (زرار «فحص شامل») ومن Thread (فحص الإقلاع)، و`last` حالة Compose.
         // الكتابة العارية من خيط تانى هى نفس عيلة V111 ⇒ القارئ بيلاقى حالة اتعملت بعد لقطته.
         androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot { last = out }
@@ -796,8 +806,11 @@ object Startup {
     /** 2026-12-11 (fix 6): the 30-cycle self-check no longer runs on every boot. It is a proof the user can ask for
      *  (the self-check screen runs it with SelfCheck.run(SELF_CHECK_CYCLES, ctx) = دورة واحدة); running it at every launch spent that cost on every
      *  user to produce a number nothing blocks on, and it competed with the content load for the same thread pool.
-     *  A build that wants the old behaviour sets this back to true. */
-    var auto = false
+     *  2026-12-14 (main): that left the shipped build with the check **never running at all** — `auto` was false and
+     *  nothing in production code set it true, so the only way to learn the shipped app was healthy was to press a
+     *  button. It now follows the build type: ship and release run one cycle at boot; debug and ciTest do not, so the
+     *  tests that pin `auto = false` keep their own value. Every run leaves one line (Result.checkLine) — pass or fail. */
+    var auto: Boolean = BuildConfig.BUILD_TYPE == "ship" || BuildConfig.BUILD_TYPE == "release"
 }
 
 /** The content count the app itself reports (filled once packs are open; the number is derived, never typed). */
