@@ -70,14 +70,29 @@ fun SemanticsNodeInteractionsProvider.scrollToAndAssert(
     val order = nodes.indices.sortedByDescending { n -> nodes[n].size.width.toLong() * nodes[n].size.height.toLong() }
     var attempts = 0
     var containers = 0
+    // 2026-12-14 (مقاس · رن 49239276287): السكرول كان `+dx,+dy` دايمًا — اتجاه واحد. الهدف اللي فوق
+    // نقطة البداية كان **مستحيل** يتوصل مهما زاد السقف: `range3..6` (٣٢٢–٧٠٠) عدّوا و`range0..2`
+    // (٢٢–٣٢٢) فشلوا بنفس الكود. الميزانية تفضل واحدة (قرار main)، بس بتتقسم على الحاويات بالتبادل،
+    // وكل حاوية بتلف للأمام وبعدها بترجع بنفس العدد وبتكمّل فوق.
+    // 2026-12-14 (مقاس · رن 49243088921): مع حاوية واحدة `share` = الميزانية كلها (281/1)، فالرجوع
+    // عمره ما بيشتغل. النصيب بقى نصّين: أمامي وخلفي.
+    val share = (maxAttempts / (nodes.size.coerceAtLeast(1) * 2)).coerceAtLeast(1)
     for (i in order) {
         if (attempts >= maxAttempts) break
         val sc = all[i]
         containers++
         if (visible(sc, target)) return sc
-        while (attempts < maxAttempts) {
-            attempts++
+        var forward = 0
+        while (forward < share && attempts < maxAttempts) {
+            attempts++; forward++
             scrollOneScreen(sc)
+            if (visible(sc, target)) return sc
+        }
+        // رجوع لنقطة البداية (forward خطوة) + نفس العدد فوقها، في حدود الميزانية.
+        var back = 0
+        while (back < forward * 2 && attempts < maxAttempts) {
+            attempts++; back++
+            scrollOneScreen(sc, backwards = true)
             if (visible(sc, target)) return sc
         }
     }
@@ -162,9 +177,10 @@ private fun descendants(node: SemanticsNode): Sequence<SemanticsNode> = sequence
  * شاشة واحدة لقدّام. بنبعت الاتنين (عرض، طول) والـ`ScrollBy` بتاعة الحاوية بتاخد المحور
  * بتاعها وتتجاهل التاني — فالحل اللي بيشتغل للطول وللعرض من غير ما نسأل الحاوية نوعها.
  */
-private fun scrollOneScreen(scrollable: SemanticsNodeInteraction) {
+private fun scrollOneScreen(scrollable: SemanticsNodeInteraction, backwards: Boolean = false) {
     val node = scrollable.fetchSemanticsNode()
-    val dx = (node.size.width * 0.8f).coerceAtLeast(1f)
-    val dy = (node.size.height * 0.8f).coerceAtLeast(1f)
+    val sign = if (backwards) -1f else 1f
+    val dx = (node.size.width * 0.8f).coerceAtLeast(1f) * sign
+    val dy = (node.size.height * 0.8f).coerceAtLeast(1f) * sign
     scrollable.performSemanticsAction(SemanticsActions.ScrollBy) { it(dx, dy) }
 }
