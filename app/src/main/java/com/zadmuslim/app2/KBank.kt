@@ -130,11 +130,12 @@ object KBank {
             if (isCancelled()) return emitted
             val batch = ArrayList<Hit>()
             for (e in shard(k)) {
-                val t = Jx.str(e[3]) ?: continue
+                // 2026-12-14: الصف بيتقرا بـgetOrNull قبل الفهرسة — صف قصير في الشارد كان بيوقع الدالة.
+                val t = Jx.str(e.getOrNull(3)) ?: continue
                 var all = true
                 for (term in terms) if (!t.contains(term)) { all = false; break }
                 if (!all) continue
-                batch.add(Hit(k, label(k), Jx.str(e[0]) ?: "", Jx.int(e[1]) ?: 0, Jx.int(e[2]) ?: 0, snippet(t, terms.first())))
+                batch.add(Hit(k, label(k), Jx.str(e.getOrNull(0)) ?: "", Jx.int(e.getOrNull(1)) ?: 0, Jx.int(e.getOrNull(2)) ?: 0, snippet(t, terms.first())))
                 if (emitted + batch.size >= limit) break
             }
             done++; emitted += batch.size
