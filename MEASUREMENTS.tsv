@@ -263,3 +263,13 @@ appnotidle_verdict	code	verdict	72cde89d	task-agent:ci-build (agent-01M9QGMXY4Z3
 single_test_oom_before_fix	1100	MiB	8fec70c5	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	gradle.properties -Xmx1100m ⇒ packageDebugUnitTestForUnitTest OutOfMemoryError بعد 2m28s · STARTED=0 (رن 49182605593)
 emulator_boot_after_kvm_fix	1	boot	8fec70c5	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	Emulator booted 00:13:33Z بعد chmod 666 /dev/kvm + -accel on (رن 49182560462) — قبل الإصلاح: Timeout بعد ١٠ دقايق
 ci_test_apk_bytes	454805176	bytes	8fec70c5	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	out/app-ciTest.apk — ciTest مش release · الحجم بند تسليم
+catalogue_books_checked	293	books	1d5ac175	task-agent:defects (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	tools/gen_catalogue_volumes.py . --check
+catalogue_volumes_stale_before	4	books	c81653d2	task-agent:defects (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	olc 4→1 · omq 35→1 · fbari 13→1 · umdat 25→1
+catalogue_volumes_stale_after	0	books	1d5ac175	task-agent:defects (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	--write ثم --check = exit 0
+catalogue_books_absent	3	books	1d5ac175	task-agent:defects (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	mkht · mysr · hisn — مش في الشجرة ولا في باك
+oi_vol_files	697	files	1d5ac175	task-agent:defects (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	app/src/main/assets/vol/data/oi_lz/*.lzma بلا _idx
+oi_vol_readable_stored_key	660	files	1d5ac175	task-agent:defects (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	DB.oi من بايتات الملف — tools/_measure_keys_new.py
+oi_vol_key_fault	23	files	1d5ac175	task-agent:defects (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	ojc: مفتاح مجرّد في كتاب متعدد — Faults.bad بقصد
+oi_vol_no_db_key	0	files	1d5ac175	task-agent:defects (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	tools/_measure_keys_new.py
+oi_vol_unreadable_before	231	files	b51f9921	task-agent:defects (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	201 مرقّم غلط + 23 ojc + 7 بلا مفتاح
+sync_pins_stale_lines_before_6664ec88	1193	lines	c81653d2	task-agent:defects (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	sync_pins.py --check exit 1 — اتقفل بـ6664ec88
