@@ -32,7 +32,7 @@ object Integrity {
         "content1.js" to Pair("099d9c1b22cb33a4891c8d8cf945e8a0bcd617f29fd2179861d00510f291c26c", 34462L),
         "content2.js" to Pair("83e817c282b9111ac8ae8a5c03d80bb4c54a4fff18846428248712660e3e5acb", 22740L),
         "content3.js" to Pair("50803d271a06635902390bfe9e9a9f44a8f014d6ca731c2627a07bfc30e22559", 37575L),
-        "content_manifest.txt" to Pair("1c4eba3be991544fb6857db6baad4bb6b7dd9b8b104c889793fbe1ead38094af", 183642L),
+        "content_manifest.txt" to Pair("985df0768daa4a5aaacb921dbb210c7c78800675f06a5a33e442d8c07436fa76", 183642L),
         "daily_hadith.json" to Pair("66e71ada33bf589b7657c5828a73ed3b7d2f0d6c6f744d9e9e16dc0f6b73c08b", 143487L),
         "data/HADITH_LICENSE.txt" to Pair("d86686f7718c9fe81ee40111c39dfdeb812aae216143b178071cbe4a4fe9ad9a", 3814L),
         "data/content-lines.json" to Pair("921639486f230dd39a06925a9ea0a4e3c91c7fb657122b38447ba49cc0217ee1", 6534L),
