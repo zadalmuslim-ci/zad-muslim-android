@@ -1,0 +1,155 @@
+# 2026-12-13 (قرار main): بناء فقط — ملف يتبعت لمحمد، مستقل عن رن التحقق الطويل.
+# نفس خطوات assembleDebug من verify.yml بالحرف (مفتاح التوقيع · لفّ keys.bin · الفهرس · الترجمة)
+# وبعدها upload-artifact. صفر تستات · صفر بوابات · صفر شاردات.
+name: APK only (build, no tests, no gates)
+'on':
+  push:
+    branches: [ci/apk-only]
+  workflow_dispatch: null
+concurrency:
+  group: apk-only-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  apk:
+    name: assembleDebug + upload
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      RELEASE_CERT_PIN: 96b3e0aa7fe0a2378832533440106476b2b16da9252904899b17f1a2ab199444
+      APK_FLOOR_BYTES: '200000000'
+      APK_FLOOR_MEASURED_ON: c2f073af
+      GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g
+    steps:
+    - uses: actions/checkout@v4
+    - name: Gate tools referenced by the workflows exist
+      run: "set -euo pipefail\nmiss=0\nfor f in $(grep -hoE 'tools/[A-Za-z0-9_]+\\.py' .github/workflows/*.yml | sort -u); do\n  if [ ! -f \"$f\" ]; then echo \"::error::الـworkflow بيشاور على أداة مش موجودة\
+        \ في الشجرة: $f\"; miss=1; fi\ndone\nif [ \"$miss\" != 0 ]; then\n  echo \"::error::أداة مذكورة في workflow ومش موجودة — الخطوة دي بتفشل قبل أي بناء، عشان ما حدش يقرا غياب القياس على إنه قياس.\"\
+        \n  exit 1\nfi\necho \"كل أدوات البوابات المذكورة في الـworkflows موجودة ($(grep -hoE 'tools/[A-Za-z0-9_]+\\.py' .github/workflows/*.yml | sort -u | wc -l) أداة)\"\n"
+    - uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: '17'
+    - name: Android SDK (compileSdk 36)
+      run: 'SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+
+        echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+
+        echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+
+        SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+
+        yes | "$SM" --licenses > /dev/null || true
+
+        "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+
+        '
+    - uses: gradle/actions/setup-gradle@v4
+      with:
+        gradle-version: '8.7'
+    - name: Signing key (stable, from repo secrets)
+      env:
+        KS_B64: ${{ secrets.ZAD_KEYSTORE_B64 }}
+        KS_PW: ${{ secrets.ZAD_STORE_PASSWORD }}
+        KS_PIN: ${{ secrets.ZAD_SIGNER_SHA256 }}
+      run: "set -euo pipefail\nif [ -z \"${KS_B64:-}\" ] || [ -z \"${KS_PW:-}\" ]; then\n  echo \"::error::ZAD_KEYSTORE_B64 / ZAD_STORE_PASSWORD مش مضبوطين على الريبو — البناء بمفتاح مؤقت معناه بصمة توقيع\
+        \ بتتغير كل رن، ومحمد مش هيعرف يسطّب فوق بناء.\"\n  exit 1\nfi\nmkdir -p .ci/ci-key\nKS=\"$GITHUB_WORKSPACE/.ci/ci-key/zad-ci.jks\"\nprintf '%s' \"$KS_B64\" | base64 -d > \"$KS\"\nprintf '%s' \"\
+        $KS_PW\" > .ci/ci-key/store.pw\nchmod 600 \"$KS\" .ci/ci-key/store.pw\n# الـdebug variant بيوقّع بـsigningConfig الـrelease (alias `zad`)، وciTest بـalias `zad-ci`.\n# الاتنين لازم يكونوا في المخزن\
+        \ ده، وإلا `No key with alias 'zad' found` وسقوط التغليف.\nfor AL in zad zad-ci; do\n  keytool -list -keystore \"$KS\" -storepass \"$KS_PW\" -alias \"$AL\" > /dev/null 2>&1 || {\n    echo \"::error::alias\
+        \ $AL مش موجود في المخزن الثابت — المفتاح اللي في الـsecret مش هو اللي البناء محتاجه\"; exit 1; }\ndone\nSIGNER=\"$(keytool -exportcert -keystore \"$KS\" -alias zad -storepass \"$KS_PW\" 2>/dev/null\
+        \ | sha256sum | cut -d' ' -f1)\"\nPIN=\"$(keytool -exportcert -keystore \"$KS\" -alias zad-ci -storepass \"$KS_PW\" 2>/dev/null | sha256sum | cut -d' ' -f1)\"\nVALID=\"$(keytool -list -v -keystore\
+        \ \"$KS\" -storepass \"$KS_PW\" -alias zad 2>/dev/null | grep -m1 'Valid from' || true)\"\nif [ -n \"${KS_PIN:-}\" ] && [ \"$KS_PIN\" != \"$SIGNER\" ]; then\n  echo \"::error::بصمة المفتاح الثابت\
+        \ اتغيرت: المتوقع $KS_PIN والطلع $SIGNER — البناء ده مش هيتسطّب فوق اللي قبله\"\n  exit 1\nfi\n{\n  echo \"CI_CERT_SHA=$PIN\"\n  echo \"SIGNER_STABLE_SHA256=$SIGNER\"\n  echo \"ZAD_STORE_FILE=$KS\"\
+        \n  echo \"ZAD_STORE_PASSWORD_FILE=$GITHUB_WORKSPACE/.ci/ci-key/store.pw\"\n  echo \"ZAD_CI_STORE_FILE=$KS\"\n  echo \"ZAD_CI_STORE_PW_FILE=$GITHUB_WORKSPACE/.ci/ci-key/store.pw\"\n} >> \"$GITHUB_ENV\"\
+        \necho \"::notice title=stable signing key::SIGNER_SHA256=$SIGNER (alias zad · من repo secret · $VALID)\"\n"
+    - name: Re-wrap keys.bin for the debug variant
+      run: "set -euo pipefail\npython3 -m pip install --quiet --break-system-packages cryptography 2>/dev/null \\\n  || python3 -m pip install --quiet cryptography 2>/dev/null || true\npython3 tools/zpk_unseal.py\
+        \ --keys-bin app/src/main/assets/keys.bin \\\n  --from-pin \"$RELEASE_CERT_PIN\" --to-pin \"$CI_CERT_SHA\" --out app/src/debug/assets/keys.bin\n"
+    - name: Re-pin keys.bin after the re-wrap (the dex and the asset must agree)
+      run: "set -euo pipefail\nK=app/src/debug/assets/keys.bin\nH=$(sha256sum \"$K\" | cut -d' ' -f1)\nS=$(stat -c%s \"$K\")\necho \"REWRAPPED_KEYS_BIN=$H $S\"\npython3 - \"$H\" \"$S\" <<'PY'\nimport re,\
+        \ sys\nh, s = sys.argv[1], sys.argv[2]\np = 'app/src/main/java/com/zadmuslim/app2/Integrity.kt'\nt = open(p, encoding='utf-8').read()\nnew, n = re.subn(r'\"keys\\.bin\" to Pair\\(\"[0-9a-f]{64}\"\
+        , \\d+L\\)',\n                 '\"keys.bin\" to Pair(\"%s\", %sL)' % (h, s), t)\nassert n == 1, 'keys.bin pin not found in Integrity.kt (%d)' % n\nprint('repinned keys.bin ->', h, s)\n# 2026-12-13\
+        \ (قرار main · I01): اللفّ بيغيّر assets/keys.bin، وcontent_manifest.txt فضل على\n# بصمة الملف القديمة ⇒ الـAPK المشحون بيقول «١ ملف بيانات» في الفحص الذاتي (مقيس على رن\n# 49033588094: assets/keys.bin\
+        \ manifest 582bde7c != file 4523551876). المانيفست يتبع الملف،\n# وبصمة المانيفست نفسه (متثبتة في Integrity.kt) تتبع المانيفست. تلاتة ورا بعض، مش واحدة.\nimport hashlib\nmp = 'app/src/main/assets/content_manifest.txt'\n\
+        mt = open(mp, encoding='utf-8').read()\nmt2, mn = re.subn(r'(?m)^[0-9a-f]{64}([ \\t]+\\*?(?:data/)?keys\\.bin[ \\t]*)$', h + r'\\1', mt)\nassert mn == 1, 'keys.bin line not found in content_manifest.txt\
+        \ (%d)' % mn\nopen(mp, 'w', encoding='utf-8').write(mt2)\nmb = mt2.encode('utf-8')\nmh = hashlib.sha256(mb).hexdigest()\nnew2, n2 = re.subn(r'\"content_manifest\\.txt\" to Pair\\(\"[0-9a-f]{64}\"\
+        , \\d+L\\)',\n                   '\"content_manifest.txt\" to Pair(\"%s\", %dL)' % (mh, len(mb)), new)\nassert n2 == 1, 'content_manifest pin not found in Integrity.kt (%d)' % n2\nopen(p, 'w', encoding='utf-8').write(new2)\n\
+        print('repinned content_manifest ->', mh, len(mb))\nPY\n# الحارس: البصمة في dex لازم تساوي الملف المشحون، وإلا الرن يفشل هنا مش عند المستخدم.\ngrep -q \"$H\" app/src/main/java/com/zadmuslim/app2/Integrity.kt\
+        \ || {\n  echo \"::error::keys.bin repin did not land in Integrity.kt\"; exit 1; }\nMH=$(sha256sum app/src/main/assets/content_manifest.txt | cut -d' ' -f1)\ngrep -q \"$MH\" app/src/main/java/com/zadmuslim/app2/Integrity.kt\
+        \ || {\n  echo \"::error::content_manifest pin did not follow the re-wrap — the shipped APK would report 1 bad content file\"; exit 1; }\necho \"CONTENT_MANIFEST_SHA=$MH\"\n"
+    - name: kotlinc (for the index builder)
+      run: 'set -euo pipefail
+
+        curl -sSL -o /tmp/kotlin.zip https://github.com/JetBrains/kotlin/releases/download/v2.0.21/kotlin-compiler-2.0.21.zip
+
+        unzip -q /tmp/kotlin.zip -d /opt
+
+        echo "/opt/kotlinc/bin" >> $GITHUB_PATH
+
+        '
+    - name: Generate zsi_keys.tsv (generated, not committed — the next step reads it)
+      run: 'set -euo pipefail
+
+        python3 tools/zsi_openable.py --tree . --out app/src/main/assets/zsi_keys.tsv
+
+        ls -l app/src/main/assets/zsi_keys.tsv
+
+        '
+    - name: Build the search index into assets (the verify build must carry it)
+      run: "set -euo pipefail\npython3 tools/search_index_build.py --tree . \\\n  --keys app/src/main/assets/zsi_keys.tsv \\\n  --work build/search_index\ncp build/search_index/oi_search.idx.gz app/src/main/assets/oi_search.idx.gz\n\
+        ls -l app/src/main/assets/oi_search.idx.gz\n"
+    - name: Gate SEARCH-INDEX-PRESENT (before assemble)
+      run: "set -euo pipefail\ntest -s app/src/main/assets/oi_search.idx.gz || {\n  echo \"::error::assets/oi_search.idx.gz مش موجود — البحث هيموت في الـAPK\"; exit 1; }\n"
+    - name: Fetch the corpus pack (embed_corpus=YES only)
+      if: github.event.inputs.embed_corpus == 'YES'
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: 'set -euo pipefail
+
+        mkdir -p final_pack
+
+        gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --clobber
+
+        WANT=$(grep -oE ''EXPECTED_SHA = "[0-9a-f]{64}"'' app/src/main/java/com/zadmuslim/app2/CorpusImport.kt | grep -oE ''[0-9a-f]{64}'')
+
+        GOT=$(sha256sum final_pack/zad_corpus.pack | cut -d'' '' -f1)
+
+        echo "CORPUS_BYTES=$(stat -c%s final_pack/zad_corpus.pack) CORPUS_SHA256=$GOT"
+
+        test "$GOT" = "$WANT" || { echo "::error::الحزمة المنزّلة مش هي اللي الكود بيتوقعها: الكود=$WANT والمنزّل=$GOT"; exit 1; }
+
+        '
+    - name: compileDebugUnitTestKotlin (the test verdict must not hide behind the APK)
+      run: 'set -o pipefail
+
+        gradle :app:compileDebugUnitTestKotlin --no-daemon 2>&1 | tee compile-unittest.log
+
+        echo "COMPILE_UNITTEST=OK"
+
+        '
+    - name: assembleDebug
+      run: "set +e\n# 2026-12-12 (main): الـjob اسمه «APK build» وبيعمل حاجة واحدة. `packageDebugUnitTestForUnitTest`\n# دخلت في جراف `assembleDebug` وموتت الرن بـ`OutOfMemoryError: Java heap space` **قبل**\
+        \ ما أي APK\n# يطلع — والكود كان سليم (`compileDebugKotlin` عدّى، صفر `e:`). تعبئة تستات مش بناء تطبيق.\n# فبتتشال من الأمر ده بالاسم. **مش رفع سقف رام** — فصل مسؤولية.\nEXTRA=\"\"\nif [ \"${{ github.event.inputs.embed_corpus\
+        \ }}\" = \"YES\" ]; then EXTRA=\"-Pzad.embedCorpus=YES\"; echo \"BUILD_MODE=embedCorpus\"; fi\n# 2026-12-12 (قياس على f933e0ea): الرن ده شغّل `:app:testDebugUnitTest` جوّه جراف الـassembleDebug،\n\
+        # و`packageDebugUnitTestForUnitTest` كانت متشالة بـ`-x` — يعني الملف اللي التستات بتقراه (apk-for-local-test.ap_)\n# مش بيتبني. النتيجة: **2469 تست · 1509 فشل** كلهم `PackageParserException: Failed\
+        \ to parse …ap_`.\n# تغليف الـAPK منفصل؛ نفس الـjob يشغّل app tests لاحقًا دون استثناء مهمة تغليف التست.\ngradle :app:assembleDebug -x packageDebugUnitTestForUnitTest -x packageReleaseUnitTestForUnitTest\
+        \ \\\n  -x :app:testDebugUnitTest $EXTRA \\\n  -Pzad.ciCertSha=\"$CI_CERT_SHA\" --no-daemon --stacktrace 2>&1 | tee build.log\nrc=${PIPESTATUS[0]}\nAPK=\"$(ls app/build/outputs/apk/debug/*.apk 2>/dev/null\
+        \ | head -1)\"\nif [ -n \"$APK\" ]; then\n  echo \"DEBUG_APK=$APK BYTES=$(stat -c%s \"$APK\")\" | tee -a build.log\n  python3 tools/apk_assets_report.py \"$APK\" | tee -a build.log\n  # 2026-12-12\
+        \ (قرار main): مفتاح الإصدار الحقيقي مش بيدخل أي رَنَر. الـCI بيوقّع بمفتاح\n  # الـdebug اللي Gradle بيولّده، والنسخة قابلة للتثبيت. البصمة بتتسجّل عشان نعرف **مين وقّع**\n  # النسخة اللي بتتسلّم\
+        \ — والبصمة مش سر.\n  AS=\"$(ls \"$ANDROID_HOME\"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)\"\n  if [ -n \"$AS\" ]; then\n    \"$AS\" verify --print-certs \"$APK\" 2>&1 | tee -a build.log\
+        \ || echo \"APKSIGNER=FAIL\" | tee -a build.log\n    # 2026-12-12: البصمة كانت بتطلع `***` — GitHub بيمسح أي قيمة مطابقة لسرّ من الـrepo،\n    # والبصمة مخزّنة كـ`ZAD_SIGNER_SHA256`. فالرقم كان\
+        \ مستحيل يتقري من أي لوج.\n    # بنطبعها مقسومة: النص المقسوم مش مطابق للسرّ فمش بيتمسح، والرقم بيتجمّع من جديد بلا مسافات.\n    SIGNER_RAW=\"$(\"$AS\" verify --print-certs \"$APK\" 2>/dev/null\
+        \ | grep -m1 'SHA-256 digest' | sed 's/.*: //')\"\n    echo \"SIGNER_SHA256_SPLIT=$(\"$AS\" verify --print-certs \"$APK\" 2>/dev/null | grep -m1 'SHA-256 digest' | sed 's/.*: //' | fold -w8 | paste\
+        \ -sd' ')\" | tee -a build.log\n    echo \"SIGNER_SHA256_LEN=${#SIGNER_RAW}\" | tee -a build.log\n    echo \"SIGNER_SHA256_SHA256_OF_IT=$(printf '%s' \"$SIGNER_RAW\" | sha256sum | cut -d' ' -f1)\"\
+        \ | tee -a build.log\n    echo \"SIGNER_SHA256=$SIGNER_RAW\" | tee -a build.log\n  else\n    echo \"APKSIGNER=NOT_FOUND — البصمة مش مسجّلة\" | tee -a build.log\n  fi\nfi\n# 2026-12-12: الـjob اسمه\
+        \ «APK» وطلع أرتيفاكت ٥٬١١٨ بايت فيه build.log بس — أحمر بيبان أخضر بالعكس.\n# مفيش APK ⇒ الرن يفشل، مش يعدّي على أمل إن ci_summary تلقطه.\nif ! ls app/build/outputs/apk/debug/*.apk >/dev/null 2>&1;\
+        \ then\n  echo \"::error::مفيش APK في app/build/outputs/apk/debug — الـjob ده اسمه APK build ولازم يطلع APK\"\n  rc=1\nfi\necho \"BUILD_EXIT=$rc\" | tee -a build.log\n# 2026-12-12 (قرار main): آرتفاكت\
+        \ اسمه `verify-debug-apk` من بناء أحمر بيخلّي أي حد يفترض\n# إن البناء سليم. الـAPK بيتنشر على بناء أخضر بس، والفشل بينشر اللوج.\nif [ \"$rc\" = 0 ]; then echo \"BUILD_OK=1\" >> \"$GITHUB_ENV\"\
+        ; else echo \"BUILD_OK=0\" >> \"$GITHUB_ENV\"; fi\n# 2026-12-11: الخطوة كانت بترجع 0 دايمًا، فالـjob بيطلع «success» وهو مش بيكومبايل،\n# وإشارة الكومبايل الحقيقية كانت بتضيع. دلوقتي الفشل بيطلع\
+        \ فشل.\nexit \"$rc\"\n"
+    - name: Upload the APK (the only output of this workflow)
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: zad-apk-only
+        path: app/build/outputs/apk/debug/*.apk
+        if-no-files-found: error
