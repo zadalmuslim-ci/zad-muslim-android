@@ -110,8 +110,53 @@ def index_source(src):
     return by_base
 
 
-def resolve(key, src, by_base):
-    """(مسارات نسبية, نوع) — نوع: exact | book | missing."""
+def catalog_files(src):
+    """key -> مسارات حقل `files` من الكتالوج (١٧ مفتاحًا معلنًا).
+
+    2026-12-14: `resolve` كانت بتشتق الملفات من اسم المفتاح بس، والكتالوج بيعلن `files`
+    لمفاتيح نصها في ملف مش باسمها: mkht → data/tafsir_mokhtasar.js، mysr → data/tafsir_muyassar.js،
+    hisn → data/hisn106.js. النتيجة كانت ١٤ مفتاحًا «مالهاش ملف» و`data/hisn106.js` مش بيتشحن.
+    """
+    cat = os.path.join(src, 'oi_books.json')
+    if not os.path.isfile(cat):
+        return {}
+    try:
+        books = json.load(open(cat, encoding='utf-8')).get('books') or []
+    except Exception:
+        return {}
+    return {b['key']: [f for f in (b.get('files') or []) if isinstance(f, str) and f]
+            for b in books if b.get('key') and b.get('files')}
+
+
+def _strip_vol(p):
+    """`vol/data/x.js` و`data/x.js` نفس الملف — البادئة تتطبّع في مكان واحد."""
+    return p[4:] if p.startswith('vol/') else p
+
+
+def resolve(key, src, by_base, files_map=None):
+    """(مسارات نسبية, نوع) — نوع: exact | book | missing.
+
+    2026-12-14: الكتالوج **أولًا**، وبعدين منطق الاسم زي ما هو. فرع الكتالوج مايرجّعش
+    `missing` — بينزل على الاسم، لأن مفتاح مش معلن في `files` مش معناه إنه غايب.
+    """
+    if files_map and key in files_map:
+        got = []
+        for p in files_map[key]:
+            q = _strip_vol(p)
+            for cand in (q, 'vol/' + q):
+                if os.path.isfile(os.path.join(src, cand)):
+                    got.append(cand)
+                    break
+            else:
+                base = q.rsplit('/', 1)[-1]
+                for name in sorted(by_base):
+                    if name == base or name.startswith(base[:-3] + '__p' if base.endswith('.js') else base):
+                        got.extend(by_base[name])
+        got = sorted(set(got))
+        if got:
+            return got, 'exact'
+        # fall through — مفيش رجوع بـmissing من هنا
+
     # مسار صريح
     if '/' in key or key in by_base or os.path.isfile(os.path.join(src, key)):
         if os.path.isfile(os.path.join(src, key)):
@@ -121,7 +166,8 @@ def resolve(key, src, by_base):
         return [], 'missing'
 
     hits = []
-    for name, rels in by_base.items():
+    for name in sorted(by_base):
+        rels = by_base[name]
         if name == key + '.js' or (name.startswith(key + '__p') and name.endswith('.js')):
             hits.extend(rels)
         else:
@@ -132,8 +178,8 @@ def resolve(key, src, by_base):
                 hits.extend(rels)
     if not hits:
         pref = key + '/'
-        for name, rels in by_base.items():
-            for r in rels:
+        for name in sorted(by_base):
+            for r in by_base[name]:
                 if r.startswith(pref):
                     hits.append(r)
     vols = sorted([h for h in hits if isinstance(h, tuple)])
@@ -395,6 +441,7 @@ def main():
     if not keys:
         sys.exit('build_pack.py: بعد الاستبعاد مفيش ولا مفتاح — مفيش حزمة فاضية')
 
+    files_map = catalog_files(a.src)
     by_base = index_source(a.src)
     if a.under:
         pref = tuple(a.under)
@@ -403,7 +450,7 @@ def main():
 
     entries, missing, claimed, key_kind = [], [], {}, {}
     for key, line, _g in keys:
-        rels, kind = resolve(key, a.src, by_base)
+        rels, kind = resolve(key, a.src, by_base, files_map)
         if kind == 'missing' or not rels:
             missing.append((key, line))
             continue
