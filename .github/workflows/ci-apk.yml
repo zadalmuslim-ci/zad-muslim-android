@@ -103,16 +103,30 @@ jobs:
           unzip -q /tmp/kotlin.zip -d /opt
           echo "/opt/kotlinc/bin" >> $GITHUB_PATH
 
+      # 2026-12-14 (مقاس): الخطوة دي كانت بتاخد ~٢٥ دقيقة في كل رن، بلا كاش — بناء فهرس كامل
+      # + `--verify-source` على ٣١١ م.ب، حتى لو المحتوى ما اتغيّرش بايت. المفتاح = بصمة **المحتوى
+      # والأداة**، مش الوقت: كاش مطابق ⇒ تخطّي، كاش مش مطابق ⇒ بناء كامل بالتحقق (مش تخطّي).
+      - name: Restore the search index (keyed on content + tool, never on time)
+        id: idx_cache
+        uses: actions/cache@v4
+        with:
+          path: app/src/main/assets/oi_search.idx.xz
+          key: search-index-${{ hashFiles('app/src/main/assets/oi_books.json', 'app/src/main/assets/vol/data/oi_lz/*.lzma', 'tools/search_index_build.py', 'tools/zsi_openable.py') }}
+
       - name: Build the search index into assets (the shipped APK must carry it)
         run: |
           set -euo pipefail
+          if [ -f app/src/main/assets/oi_search.idx.xz ]; then
+            echo "SEARCH_INDEX=CACHED bytes=$(stat -c%s app/src/main/assets/oi_search.idx.xz)"
+            exit 0
+          fi
           python3 tools/zsi_openable.py --tree . --out app/src/main/assets/zsi_keys.tsv
           python3 tools/search_index_build.py --tree . \
             --keys app/src/main/assets/zsi_keys.tsv \
             --verify-source \
             --work build/search_index
           cp build/search_index/oi_search.idx.xz app/src/main/assets/oi_search.idx.xz
-          ls -l app/src/main/assets/oi_search.idx.xz
+          echo "SEARCH_INDEX=BUILT bytes=$(stat -c%s app/src/main/assets/oi_search.idx.xz)"
 
       - name: Gate OI-INDEX-REASSEMBLED (corpus/index/parts == oi_index.js, byte-exact)
         # 2026-12-13: oi_index.js بقى ناتج بناء من ٢٨٦ جزءًا تحت corpus/index/parts.
