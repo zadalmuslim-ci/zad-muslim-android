@@ -113,7 +113,18 @@ jobs:
           # 2026-12-14 (أمر main، رن 49173511768): `| tail -200` كان بيقص السطر اللي بيقول سبب فشل
           # `packageDebugUnitTestForUnitTest` — فرن كامل اتحرق عشان سطر واحد مش موجود في اللوج.
           # دلوقتي اللوج الكامل بيتكتب ملف + بيترفع أرتفاكت، وآخر ٢٠٠ سطر للعرض بس.
-          gradle :app:testDebugUnitTest --tests "${{ github.event.inputs.filter }}" --no-daemon --stacktrace > single-test.log 2>&1
+          # 2026-12-14 (مقاس · رن 49185154194): الفلتر كان بيتحط في `--tests` **واحد**، فقيمة
+          # `*RowDurabilityKillTest*,*OiVolumeKeyTest*` وصلت كسلسلة واحدة وGradle رد
+          # «No tests found for given includes: [... *RowDurabilityKillTest*,*OiVolumeKeyTest*]» ⇒ صفر تست.
+          # الفاصلة هنا فاصلة **قوائم**، فبتتقسّم لفلاج `--tests` لكل نمط.
+          TESTS=()
+          IFS=',' read -ra PATS <<< "${{ github.event.inputs.filter }}"
+          for p in "${PATS[@]}"; do
+            p="$(echo "$p" | xargs)"
+            [ -n "$p" ] && TESTS+=(--tests "$p")
+          done
+          echo "FILTER_PATTERNS=${#TESTS[@]} ⇒ ${TESTS[*]}"
+          gradle :app:testDebugUnitTest "${TESTS[@]}" --no-daemon --stacktrace > single-test.log 2>&1
           rc=$?
           tail -200 single-test.log
           # 2026-12-14: لو التغليف فشل، المساحة والأحجام هي أول حاجة تتشوف — مش تخمين.
