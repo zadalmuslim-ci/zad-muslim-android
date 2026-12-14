@@ -1302,7 +1302,77 @@ def G232(root):
         msg += " · " + "; ".join(problems[:3])
     return ok, msg[:300]
 
-GATES = [("G1","الصلاحيات",G1),("G2","المكوّنات المكشوفة",G2),("G3","لا منبّه متكرر",G3),
+# ────────────────── لفّ البوابات عند التسجيل (2026-12-14، أمر main) ──────────────────
+# العيب المقيس: دالة البوابة بترجّع tuple `(ok, detail)`، وكل إنفاذ المشغّل كان بيحصل في
+# `run()` بس. أي حد بيقيس بوابة باستدعاء الدالة مباشرة (سكربت وكيل · أداة · كاناري) كان
+# بيشوف `True` عريان وهي حمرا في المشغّل ⇒ كل رقم يبقى قابل للتشكيك.
+#
+# الحل: **اللفّ وقت التسجيل**. اللي في `GATES` هي الدالة الملفوفة، فمفيش مسارين:
+# الاستدعاء المباشر بيرجّع نفس الحكم المنفَّذ اللي المشغّل بيشوفه. و`run()` مابيتغيّرش.
+#
+# قيد مقروء، مش مخبّي: الإنفاذ هنا بيمشي **لما `gate_pass_counters` موجود في الشجرة**.
+# لو مش موجود، اللفّ pass-through والحكم زي ما الدالة رجّعته بالحرف — مفيش حكم بيتغيّر
+# ومفيش رقم بيتحسّن من غير دليل. متقراهاش «الإنفاذ شغّال» من غير ما تتأكد من وجود الموديول.
+def _enforce_counters(gid, ok, detail):
+    try:
+        import gate_pass_counters as _pc
+    except Exception:
+        return ok, detail
+    try:
+        return _pc.check(gid, ok, detail)
+    except Exception:
+        return ok, detail
+
+
+def _wrap_gate(gid, fn):
+    """الدالة المسجّلة = الملفوفة. الشكل الراجع زي ما هو: (ok, detail) أو (ok, detail, meta)."""
+    if getattr(fn, "__wrapped_gate__", None) is not None:
+        return fn          # ملفوفة قبل كده — مفيش لفّ مزدوج
+    def _g(root):
+        out = fn(root)
+        ok, detail = out[0], out[1]
+        ok, detail = _enforce_counters(gid, ok, detail)
+        if len(out) > 2:
+            return (ok, detail, out[2])
+        return (ok, detail)
+    _g.__name__ = getattr(fn, "__name__", "_wrapped")
+    _g.__wrapped_gate__ = fn
+    return _g
+
+
+class _WrappedGates(list):
+    """قايمة البوابات: أي إضافة — وقت الاستيراد أو في وقت التشغيل — بتلفّ الدالة عند الإضافة.
+
+    السبب: كاناري المشغّل وأي كاناري بيزرع بوابة في `GATES` بيضيفوا بعد الاستيراد،
+    ولفّ القايمة مرة واحدة بعد آخر `append` كان بيسيبهم بره اللفّ.
+    """
+
+    def __init__(self, items=()):
+        super().__init__()
+        self.extend(items)
+
+    def append(self, item):
+        gid, name, fn = item
+        super().append((gid, name, _wrap_gate(gid, fn)))
+
+    def extend(self, items):
+        for it in items:
+            self.append(it)
+
+    def __iadd__(self, items):
+        # `GATES += [...]` بتتخطّى `append`/`extend` في CPython، فكانت بتسيب بوابات بره اللفّ.
+        self.extend(items)
+        return self
+
+    def __setitem__(self, key, value):
+        if isinstance(key, slice):
+            super().__setitem__(key, [(g, n, _wrap_gate(g, f)) for g, n, f in value])
+        else:
+            g, n, f = value
+            super().__setitem__(key, (g, n, _wrap_gate(g, f)))
+
+
+GATES = _WrappedGates([("G1","الصلاحيات",G1),("G2","المكوّنات المكشوفة",G2),("G3","لا منبّه متكرر",G3),
          ("G4","مسار المنبّه الدقيق",G4),("G5","V58 مصدر المواقيت",G5),("G6","V57 مؤقت فريد",G6),
          ("G7","V56 init محمى",G7),("G8","V69 بلا !!",G8),("G9","V86 decode آمن",G9),("G10","V60/V62 شاشات بلا cast",G10),("G11","V71 loadFailed مقروء",G11),("G12","V74 juz مفحوص",G12),("G13","V75 manifest فاضى",G13),("G14","Data.kt بلا فشل صامت",G14),("G15","Hijri.table مفحوص",G15),("G16","V51 كل باك فى ready",G16),("G17","V80 كل ملف له schema",G17),("G18","V46 حدود الفهرس",G18),("G19","صفر catch فاضى",G19),("G20","V45 وضعان للنسخة",G20),("G21","V76/V78 مانيفست إلزامى",G21),("G22","V47 كتابة على خيط منفصل",G22),("G23","V73 أدوات الفحص مش متشحنة",G23),("G24","V59 قراءة الباك بتتحقق",G24),("G25","V44 تحويل بالمنطقة الزمنية",G25),("G26","V67 كاش شارد بلا سباق",G26),("G27","V89 باك مُتحقَّق ومُسجَّل",G27),("G28","فهرس محسوب مفحوص",G28),("G29","V89 مسار واحد للباكات",G29),("G35","ودجت معلن ومكمّل",G35),("G30","الزجاج منفّذ",G30),("G33","القارئات مصمتة",G33),("G53","كل كتاب ماركره موجود",G53),("G54","ماركر الكتب جوّه الباك",G54),("G55","كل صف direct بيفتح فعلًا ومفيش ملف يتيم",G55),
          ("G189","كل معرّف قارئ له شاشة فعلية (ScreenDef أو SpecRegistry.of)",G189),
@@ -1313,7 +1383,7 @@ GATES = [("G1","الصلاحيات",G1),("G2","المكوّنات المكشوف
          ("G236","نص حالة التنبيه من رمز واحد (AE1)",G236),
          ("G237","تست بيفتح الرئيسية يتخطى بوابة الاستيراد (AE2)",G237),
          ("G238","grep | head ممنوع كحكم في سكربتات الأدوات",G238),
-         ("G465","الواجهة تقول الحقيقة: صفر نتيجة قوية ⇒ NO_STRONG · الضعيف «قريب»",G465)]
+         ("G465","الواجهة تقول الحقيقة: صفر نتيجة قوية ⇒ NO_STRONG · الضعيف «قريب»",G465)])
 
 
 
@@ -11820,11 +11890,53 @@ CANARY["G710"] = ("__edit__", [
 
 
 
+def _wrap_selftest():
+    """كاناري اللفّ: بوابة مزروعة بترجّع True وبعدّاد مخالف ⇒ **الاستدعاء المباشر** يفشل."""
+    import types
+    real = sys.modules.get("gate_pass_counters")
+
+    def _check(gid, ok, detail):
+        if ok is not True:
+            return ok, detail
+        m = re.search(r"بلا_زجاج=(\d+)", detail or "")
+        if m and int(m.group(1)) > 0:
+            return False, ("PASS_COUNTERS: بلا_زجاج=%s — صفر مدخل مش نجاح · " % m.group(1)) + detail
+        return ok, detail
+
+    stub = types.ModuleType("gate_pass_counters")
+    stub.check = _check
+    sys.modules["gate_pass_counters"] = stub
+    cases = [
+        ("بلا_زجاج=3 ⇒ FAIL", lambda root: (True, "بلا_زجاج=3"), False),
+        ("بلا_زجاج=0 ⇒ PASS", lambda root: (True, "بلا_زجاج=0"), True),
+        ("بوابة فاشلة أصلًا ⇒ FAIL", lambda root: (False, "بلا_زجاج=0"), False),
+        ("tuple تلاتة (meta) محفوظ", lambda root: (True, "بلا_زجاج=0", {"measured": 1}), True),
+    ]
+    good = 0
+    try:
+        for i, (label, raw, want_ok) in enumerate(cases):
+            g = _wrap_gate("GWRAP%d" % i, raw)
+            out = g(".")                      # الاستدعاء المباشر، مش run()
+            shape_ok = (len(out) == 3) if label.startswith("tuple تلاتة") else (len(out) == 2)
+            hit = (out[0] is want_ok) and shape_ok
+            good += 1 if hit else 0
+            print(("OK   " if hit else "FAIL ") + label + " · استدعاء مباشر ⇒ %r" % (out[0],))
+    finally:
+        if real is not None:
+            sys.modules["gate_pass_counters"] = real
+        else:
+            sys.modules.pop("gate_pass_counters", None)
+    print("WRAP_SELFTEST %d/%d" % (good, len(cases)))
+    return 0 if good == len(cases) else 1
+
+
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):
         if _args and _args[0] == "--selftest":
             sys.exit(selftest())
+        if _args and _args[0] == "--wrap-selftest":
+            sys.exit(_wrap_selftest())
         print(__doc__); sys.exit(2)
     _skip = set(); _only = set()
     for _i, _a in enumerate(_args):
