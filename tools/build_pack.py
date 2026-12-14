@@ -346,6 +346,8 @@ def main():
     ap.add_argument('--repro', action='store_true', help='ابني مرتين وقارن البايتات')
     ap.add_argument('--forbid-prefix', action='append', default=[],
                     help='افشل لو أي مفتاح بيبدأ بالبادئة دي (مثال: had_ عشان الحديث مش في حزمة المحتوى)')
+    ap.add_argument('--allow-orphans', action='store_true',
+                    help='الملفات اللي في الشجرة ومش في الحزمة تتسجل بالاسم والبناء يكمّل')
     ap.add_argument('--allow-unmeasured', action='store_true',
                     help='اقبل ملفات غير مقيسة (الافتراضي: فشل)')
     ap.add_argument('--json', action='store_true', help='ملخص للـCI بصيغة JSON')
@@ -540,7 +542,10 @@ def main():
             sys.stderr.write('  ولّد القايمة من الشجرة: build_pack.py --keys-from-tree OUT --src %s\n'
                              % a.src)
             sys.stderr.write('  سبب الفشل المعتاد: القايمة مكتوبة بالإيد واتأخرت عن الشجرة.\n')
-            sys.exit(9)
+            if not a.allow_orphans:
+                sys.exit(9)
+            else:
+                sys.stderr.write('  --allow-orphans: البناء هيكمّل، والملفات دي هتبقى غايبة بالاسم.\n')
         print('  تغطية الشجرة: %d/%d ملف .lzma' % (len(allf), len(allf)))
 
     # القياس من البايتات
