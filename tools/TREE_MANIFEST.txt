@@ -2006,7 +2006,7 @@ c6d60d9be018521e1975ddd4c58f162f5de4478a4a1287c03c4b1a48e2cdb324  ./app/src/test
 6cea07e7dd17244a028776354219ac8bf28eb3a5bcb198bc09ed1973f3ef702e  ./app/src/test/java/com/zadmuslim/app2/BatteryIdleTest.kt
 e08ba9d9c68035b4ad29d1043a3004aa843c1849150cbe3e011f19c9837f73d7  ./app/src/test/java/com/zadmuslim/app2/BatteryPlanTest.kt
 0188601ff8c7b0efe147c992de71ec97c3dc1ef50eb27c63aee612fe66a514f0  ./app/src/test/java/com/zadmuslim/app2/BatteryRulesTest.kt
-2f0e4a29f9267794080b92ac307da5b13a9422274c6377530bf65d55d4753c1a  ./app/src/test/java/com/zadmuslim/app2/BehaviorCoverageTest.kt
+9c7ed1c92f96c4febea9d76b35014b4c12c953246d7edc9bea97f92440f2720b  ./app/src/test/java/com/zadmuslim/app2/BehaviorCoverageTest.kt
 b0aceae7613c98fb9a796d35c393850fcbbee8cdb6dda5970adeb64bbc58520c  ./app/src/test/java/com/zadmuslim/app2/BigClearLaunchTest.kt
 3ec9776aec5873a3f657d6c01e2a8e5a71dee193d60e7402f31596835124e7eb  ./app/src/test/java/com/zadmuslim/app2/BigClearRestartTest.kt
 8910c529770cb34a4b3e6557625d994eb0f614ad509ebfc8f1b8c5d243ff1a9e  ./app/src/test/java/com/zadmuslim/app2/BigClearShotsTest.kt
@@ -2395,6 +2395,7 @@ d543a30c28e6e231eacbe5fe0fa82e9592b22a18f475d09eac04b4132b895546  ./app/src/test
 38c7912af7b184ae1dbf0b2be2dce473c6cbdccd444da2ea05423e802e4cd339  ./app/src/test/java/com/zadmuslim/app2/WidgetIqamaShotTest.kt
 33fd9fb9ffd58b7aa5a1002f144e2362e9a5ed6647756180d65892afc86ccff4  ./app/src/test/java/com/zadmuslim/app2/WidgetTest.kt
 4bb89452c71ca620dd47b0d178b99869c6bc60e4658bc04cd2ac6fd0874f126b  ./app/src/test/java/com/zadmuslim/app2/WordTapTest.kt
+64ff845edae7f81474c8f0ae1e501b435edfe4c7766daca5f658fdec58bcb8ba  ./app/src/test/java/com/zadmuslim/app2/WorldMapScreenTest.kt
 d883335c84432c502e8c97e6037e6558f1d9ff9c2d8503b8ff54523fd3828c21  ./app/src/test/java/com/zadmuslim/app2/WriteFaultsTest.kt
 5e1d76de709a719d50289c2dabc438fd5e5c11963f06bf0e7b3ffaa79391b39d  ./app/src/test/java/com/zadmuslim/app2/WriteLatencyTest.kt
 f77de5859a296af8fb42379e1888ac10cf4a9039a487fcf27fa55e5a60822674  ./app/src/test/java/com/zadmuslim/app2/WriteRefusalTest.kt
@@ -2715,7 +2716,7 @@ bd866319f09c580676bea25c8a619dcac7122fd70b47ee9f1557809c4076b3b2  ./docs/CLAIM_R
 a64b6c2bfced7740e510483098b11c5fb6e6ec848dd45422ef5bc1e195874439  ./docs/IDEAS.md
 d7590faca64a8894673e0ef767935e5644adf89a3678e2708fc0ffe422bc7f6e  ./docs/MOTION.md
 6ac7fa403703444edb90663b2f78a2e0b37a96618ac2c2227a98abe05a16c5a9  ./docs/NEEDS_SOURCE.md
-3f804e08f026f1f1d0af05b1713859b04ff1fa912e842201b19184541d02bb32  ./docs/NUMBERS.md
+c8d967a0a52634f75c559229f0a69284a58f466fe5a385959528edf30280abb3  ./docs/NUMBERS.md
 966b3b11e987fc2df36dfe5d3172f6b461d0c1ecc0d7a50dbbb117852445fadc  ./docs/ORPHAN_ROWS.tsv
 3e84b8ffa831bc823f9bafdc6e36b3d227048b1bd026cf96936204e61c009efe  ./docs/PROCEDURE_VERIFY.md
 4e7ea9b85683600fbf78933e1c74629ba28d1e57eb141749768ee0d9277a0c17  ./docs/READER.md
