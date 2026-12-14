@@ -33,25 +33,40 @@ object MushafMap {
     fun isLoaded(): Boolean = raw != null
 
     /** قراءة الخريطة من نص JSON. */
+    /** الصفوف اللي اتسقّطت في آخر [load] — بأسمائها، مش عدّاد. العدد = .size. */
+    @Volatile var loadRejected: List<String> = emptyList()
+
     fun load(json: String) {
         val o = JSONObject(json)
         val m = HashMap<String, IntArray>(AYAT * 2)
+        val rejected = ArrayList<String>()
         val it = o.keys()
         while (it.hasNext()) {
             val k = it.next()
-            val a = o.optJSONArray(k) ?: continue
-            if (a.length() < 5) continue
-            m[k] = intArrayOf(a.getInt(0), a.getInt(1), a.getInt(2), a.getInt(3), a.getInt(4))
+            val a = o.optJSONArray(k)
+            if (a == null || a.length() < 5) { rejected.add(k + ": " + (a?.length() ?: -1) + " أعمدة"); continue }
+            // 2026-12-14: a.getInt بترمي JSONException على قيمة نص أو null، والرمية كانت بتتبلع في
+            // ensure (catch Throwable) وترجّع false => خريطة فاضية بصمت. دلوقتي الصف بيتسقّط باسمه،
+            // والصفوف الناقصة معلومة، والخريطة الفاضية خطأ ظاهر في السجل مش صمت.
+            val row = try {
+                intArrayOf(a.getInt(0), a.getInt(1), a.getInt(2), a.getInt(3), a.getInt(4))
+            } catch (e: Exception) { rejected.add(k + ": قيمة مش رقم"); null }
             // arity:5 src:intArrayOf(a.getInt(0), a.getInt(1), a.getInt(2), a.getInt(3), a.getInt(4))
-            // الحجم ثابت هنا (السطر اللي فوق) و`a.length() < 5` مستبعد قبله، فقراءات v[1..4] تحت آمنة.
+            if (row != null) m[k] = row
         }
-        raw = m
+        loadRejected = rejected
+        raw = m.takeIf { it.isNotEmpty() }
         byPage = null
+        if (m.isEmpty()) {
+            ErrLog.log("MUSHAFMAP", "خريطة فاضية: صفر صف مقروء من " + o.length() + " مفتاح · صفوف مرفوضة " + rejected.size)
+        } else if (rejected.isNotEmpty()) {
+            ErrLog.log("MUSHAFMAP", "خريطة ناقصة: " + rejected.size + " صف مرفوض (" + rejected.first() + ") من " + (m.size + rejected.size))
+        }
     }
 
     /** تحميل من الأصول مرة واحدة. أي فشل بيسيب الخريطة فاضية، واللي بيستخدمها بيتعامل. */
     fun ensure(ctx: Context): Boolean {
-        if (raw != null) return true
+        if (raw != null) return raw.isNotEmpty()
         return try {
             val txt = AssetIo.open(ctx, ASSET).use { String(readCapped(it, MAX_ASSET_BYTES), Charsets.UTF_8) }
             load(txt)
@@ -84,6 +99,7 @@ object MushafMap {
 
     fun of(surah: Int, ayah: Int): AyahMeta? {
         val v = raw?.get("$surah:$ayah") ?: return null
+        // assertion مش إصلاح: المنتج (load) بيضمن ٥ أعمدة، فالسطر ده بيثبت العقد فقط.
         return AyahMeta(v[1], v[2], v[3], v[4] == 1)
     }
 
