@@ -99,7 +99,7 @@ object EmergencyCorner {
             for (r in (m["needs_confirmation"] as? List<*>) ?: emptyList<Any?>()) {
                 val rm = zadcore.Jx.map(r) ?: continue
                 val num = zadcore.Jx.str(rm["number"]) ?: ""
-                unc.add(Row(zadcore.Jx.str(rm["entity"]) ?: "", num, "غير مؤكد", zadcore.Jx.str(rm["scope"]) ?: "",
+                unc.add(Row(zadcore.Jx.str(rm["entity"]) ?: "جهة غير مسمّاة", num, "غير مؤكد", zadcore.Jx.str(rm["scope"]) ?: "",
                     zadcore.Jx.str(rm["reason"]) ?: "", !dialable(num)))
             }
             val conf = ArrayList<Pair<String, String>>()
@@ -111,7 +111,7 @@ object EmergencyCorner {
             val mails = ArrayList<EmailRow>()
             for (e in (m["emails"] as? List<*>) ?: emptyList<Any?>()) {
                 val em = zadcore.Jx.map(e) ?: continue
-                mails.add(EmailRow(zadcore.Jx.str(em["entity"]) ?: "", zadcore.Jx.str(em["email"]) ?: "",
+                mails.add(EmailRow(zadcore.Jx.str(em["entity"]) ?: "جهة غير مسمّاة", zadcore.Jx.str(em["email"]) ?: "بلا بريد مسجّل",
                     zadcore.Jx.str(em["section"]) ?: "", zadcore.Jx.str(em["source_url"]) ?: ""))
             }
             val cov = LinkedHashMap<String, String?>()
