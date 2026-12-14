@@ -173,6 +173,30 @@ jobs:
         test "$GOT" = "$WANT" || { echo "::error::الحزمة المنزّلة مش هي اللي الكود بيتوقعها: الكود=$WANT والمنزّل=$GOT"; exit 1; }
 
         '
+    # 2026-12-14: البصمة في Integrity.kt كانت بتشاور على حجم فهرس من بناء قديم (10,164,314) والملف
+    # اللي بيتشحن 36,731,579 — والعطل ده عدّى خمس رنات لأن محدش قارن الرقم بالملف الناتج. الخطوة دي
+    # بتفشل البناء وبتطبع الرقمين جنب بعض.
+    - name: البصمة في Integrity.kt لازم تطابق فهرس البحث الناتج
+      run: |
+        set -euo pipefail
+        A=app/src/main/assets/oi_search.idx.gz
+        if [ ! -f "$A" ]; then echo "::error::فهرس البحث مش موجود — مش هينفع أقارن البصمة"; exit 1; fi
+        S=$(stat -c%s "$A"); H=$(sha256sum "$A" | cut -d' ' -f1)
+        PS=$(python3 - <<'PY'
+        import re
+        t = open('app/src/main/java/com/zadmuslim/app2/Integrity.kt', encoding='utf-8').read()
+        m = re.search(r'"oi_search\.idx\.gz" to Pair\("([0-9a-f]{64})", (\d+)L\)', t)
+        print(m.group(1), m.group(2)) if m else print('MISSING', '0')
+        PY
+        )
+        PH=${PS%% *}; PN=${PS##* }
+        echo "PIN size=$PN sha=$PH"
+        echo "FILE size=$S sha=$H"
+        if [ "$PN" != "$S" ] || [ "$PH" != "$H" ]; then
+          echo "::error::بصمة فهرس البحث مش مطابقة — Integrity.kt: size=$PN sha=$PH · الملف: size=$S sha=$H"
+          exit 1
+        fi
+        echo "PIN_OK size=$S sha=$H"
     - name: compileDebugUnitTestKotlin (the test verdict must not hide behind the APK)
       run: 'set -o pipefail
 
