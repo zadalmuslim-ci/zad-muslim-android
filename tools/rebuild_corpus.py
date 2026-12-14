@@ -7,14 +7,25 @@
   المشحون مالوش نسخة باني في التاريخ). الباني اتصلّح (يقفل شيل العلامات)، فالملفات لازم تتعاد
   بناء من مصادرها عشان تبقى قابلة لإعادة الإنتاج من الكود اللي في الشجرة.
 
+قاعدتان اتقاسوا 2026-12-14 (والاتنين كانوا عيب في النسخة الأولى من السكربت):
+  • **المفتاح مش من اسم الملف.** المشحون `arb4001.lzma` جواه `DB.oi["arb40"]`، و`buld01.lzma`
+    جواه `DB.oi["buld01"]`، و`ojw01.lzma` جواه `DB.oi["ojw"]`. قياس: ٣٢/١٥٢ بس مطابقين لقاعدة
+    «اسم الملف بلا أرقام»، و«المفتاح = اسم الملف» ٩٠/١٥٢. فالمفتاح بيتقرا **من الملف المشحون نفسه**.
+  • **١١٧ من ١٥٢ صف أجزاء من مصدر واحد.** الباني (`build_oi_part.py`) بيبني مصدر كامل، فبنى omi03
+    طلّع ٥٬٦٧٠٬٤٢٠ حرف بدل ٣٨٬٠٩١. الحل: الصف بيتبني من **نطاق أقسامه** المسجّل في البيان
+    (`--section-start/--section-end`) + `--keep-empty`. مُتحقَّق: buld01 ١٬٢٤٥٬٩٣٨=١٬٢٤٥٬٩٣٨ ·
+    omi03 ٣٨٬٠٩١=٣٨٬٠٩١ · arb4001 ٢٧٬٣١٥=٢٧٬٣١٥.
+
 الأمان:
   • كل صف: تنزيل المصدر ⇒ التحقق من بصمته مقابل `src_sha256` في البيان ⇒ بناء ⇒ مقارنة نص
     (حروف عربية قبل = بعد) ⇒ **وبعدها بس** الكتابة.
   • أي فرق في الحروف العربية = **توقف فوري**، والملف ما بيتكتبش.
   • الكتابة في مكانها بتحصل بس مع `--apply`. بلا `--apply` كل حاجة في مجلد مؤقت.
+  • ملف الحالة بيتكتب **بعد كل صف** وبكتابة ذرّية (`tmp` + `os.replace`) — قتل في النص ما بيضيّعش
+    الشغل اللي خلص. `--resume` بيتخطى الصفوف اللي حالتها `ok` بس، ويعيد اللي فشل.
 
 الاستخدام:
-  python3 tools/rebuild_corpus.py --estimate          # تقدير بلا تنزيل كامل
+  python3 tools/rebuild_corpus.py --estimate          # تقدير بلا تنزيل
   python3 tools/rebuild_corpus.py --only arb4001 --apply
   python3 tools/rebuild_corpus.py --apply --resume    # يكمل من state
   python3 tools/rebuild_corpus.py --apply             # الكل
@@ -36,7 +47,9 @@ MANIFEST = os.path.join(ROOT, "tools", "REBUILD_MANIFEST.tsv")
 STATE = os.path.join(ROOT, "tools", "REBUILD_STATE.tsv")
 CACHE = os.environ.get("ZAD_SRC_CACHE") or "/tmp/zad_src_cache"
 AR = re.compile(r"[^\u0621-\u063A\u0641-\u064A\u0671-\u06D3]")
+KEYS = {}
 ROWS = re.compile(r'DB\.oi\["[^"]+"\]\s*=\s*(\[.*\]);?\s*$', re.S)
+KEY = re.compile(r'DB\.oi\["([^"]+)"\]')
 
 
 def sha_file(p):
@@ -74,12 +87,40 @@ def text_of(path):
     return " ".join(((r[0] or "") + " " + ((r[1] if len(r) > 1 else "") or "")) for r in arr), len(re.findall(r"ms\d+", raw))
 
 
-def rows():
-    out = []
-    with open(MANIFEST, encoding="utf-8") as f:
-        for r in csv.DictReader(f, delimiter="\t"):
-            out.append(r)
+def shipped_key(path):
+    """المفتاح اللي الملف المشحون بيحمل نفسه — `DB.oi["..."]`. مفيش اشتقاق من الاسم (قياس: ١٢٠/١٥٢)."""
+    if not os.path.isfile(path):
+        return None
+    raw = lzma.decompress(open(path, "rb").read()).decode("utf-8", "replace")
+    m = KEY.search(raw)
+    return m.group(1) if m else None
+
+
+def canonical_keys():
+    """اسم الملف ⇒ المفتاح القياسي اللي القارئ بيطلبه (`OiPaths.dbKey`: <key><volId> بلا حشو).
+
+    قرار main 2026-12-14: الباني يكتب المفتاح القياسي من دلوقتي. المشحون فيه ٢٠١ مجلد مفتاحه
+    مرقّم (`z04801`) والقارئ بيطلب `z0481` — والملفات دي ما بتفتحش.
+    """
+    cp = os.path.join(ROOT, "app", "src", "main", "assets", "oi_books.json")
+    out = {}
+    if not os.path.isfile(cp):
+        return out
+    for b in json.load(open(cp, encoding="utf-8")).get("books", []):
+        if b.get("src", "oi") != "oi" or b.get("files"):
+            continue
+        k = b.get("key")
+        parts = b.get("parts") or []
+        for v in range(1, int(b.get("n") or 1) + 1):
+            pk = (parts[v - 1].split("|")[0].strip() if v - 1 < len(parts) else k) or k
+            fn = ("%s01.lzma" % pk) if parts else ("%s%s%d.lzma" % (k, "0" if v < 10 else "", v))
+            out[fn] = ("%s%d" % (pk, v)) if not parts else ("%s1" % pk)
     return out
+
+
+def rows():
+    with open(MANIFEST, encoding="utf-8") as f:
+        return list(csv.DictReader(f, delimiter="\t"))
 
 
 def load_state():
@@ -90,36 +131,67 @@ def load_state():
                 continue
             f = line.rstrip("\n").split("\t")
             if len(f) >= 2:
-                done[f[0]] = f[1]
+                done[f[0]] = (f[1], f[2] if len(f) > 2 else "", f[3] if len(f) > 3 else "")
     return done
 
 
 def save_state(done):
-    with open(STATE, "w", encoding="utf-8") as f:
-        f.write("# asset\tstatus\tsha\tbytes\tms\n")
+    """ذرّية: قتل أثناء الكتابة ما بيسيبش ملف حالة نص-نص. (النسخة الأولى كانت بتكتب بـ`w` في الآخر بس.)"""
+    tmp = STATE + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write("# asset\tstatus\tdetail\tbytes\n")
         for k in sorted(done):
-            f.write("\t".join([k] + list(done[k])) + "\n")
+            st, det, by = done[k]
+            f.write("\t".join([k, st, det.replace("\t", " "), by]) + "\n")
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, STATE)
+
+
+def _run(cmd):
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    return r.returncode, (r.stderr or r.stdout).strip()
 
 
 def do_row(r, apply):
-    """بيرجّع (status, detail) — status ∈ ok/refused/download_fail/build_fail/letters_changed."""
+    """(status, detail) — status ∈ ok/refused/download_fail/build_fail/letters_changed/key_missing."""
     asset = os.path.join(ROOT, r["asset_path"])
-    key = os.path.basename(r["asset_path"])[:-5].rstrip("0123456789") or r["asset_path"]
+    base = os.path.basename(r["asset_path"])[:-5]
     src = os.path.join(CACHE, hashlib.sha1(r["src_url"].encode()).hexdigest()[:16] + ".txt")
     if not fetch(r["src_url"], src):
         return "download_fail", "المصدر مش موجود"
     if sha_file(src) != r["src_sha256"]:
         return "refused", "بصمة المصدر مختلفة عن البيان"
-    out = os.path.join(CACHE, "built_" + os.path.basename(r["asset_path"]))
-    res = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "build_oi_part.py"),
-                          "--source", src, "--key", key, "--out", out],
-                         capture_output=True, text=True)
-    if res.returncode != 0 or not os.path.isfile(out):
-        return "build_fail", (res.stderr or res.stdout).strip()[:120]
+    want_key = KEYS.get(os.path.basename(r["asset_path"]))
+    if not want_key:
+        return "key_missing", "مفيش مفتاح قياسي في الكتالوج لهذا الملف"
+    # كل صف بيتبني من **نطاق أقسامه** في البيان (section_start..section_end) — ١١٧ من ١٥٢ صف
+    # أجزاء من مصدر واحد، والباني بيبني المصدر كله من غير النطاق. `--keep-empty` لأن ٤ ملفات
+    # مشحونة بتبدأ بقسم فاضي، وإسقاطه بيزحزح الأقسام ويقصّ آخر قسم (مقيس: buld01 +٨٬٥٧٦ حرف).
+    out = os.path.join(CACHE, "built_" + base + ".lzma")
+    if os.path.isfile(out):
+        os.remove(out)
+    cmd = [sys.executable, os.path.join(ROOT, "tools", "build_oi_part.py"),
+           "--source", src, "--key", want_key, "--out", out]
+    # المحاذاة للكتب المشحونة أجزاءً بس. الجزء الواحد = المصدر كله: المحاذاة عليه كانت بتقصّ
+    # آخر أقسامه (mizan01: ٢٢٬٦٧٢ حرف في ٣٣٠ قسم).
+    if os.path.isfile(asset) and int(r.get("part_count") or 1) > 1:
+        # النطاق من **الملف المشحون نفسه**، مش من أرقام البيان: `buld04` مسجّل 354..470
+        # (١١٧ قسم) والمشحون ١١٨ قسم ⇒ نقص ٣٬٣٥٣ حرف. البايتات هي الحقيقة.
+        cmd += ["--align-to", asset,
+                "--part-index", str(r.get("part_index") or 1),
+                "--part-count", str(r.get("part_count") or 1)]
+
+    rc, msg = _run(cmd)
+    if rc != 0 or not os.path.isfile(out):
+        return "build_fail", msg[:120]
     a, ma = text_of(asset) if os.path.isfile(asset) else ("", 0)
     b, mb = text_of(out)
     if b is None:
         return "build_fail", "الناتج مش مقروء"
+    got_key = shipped_key(out)
+    if got_key != want_key:
+        return "key_missing", "الناتج مفتاحه %s والمشحون %s" % (got_key, want_key)
     la, lb = len(AR.sub("", a or "")), len(AR.sub("", b))
     if a and la != lb:
         return "letters_changed", "حروف عربية %d → %d (%+d)" % (la, lb, lb - la)
@@ -137,38 +209,46 @@ def main(argv):
     ap.add_argument("--limit", type=int)
     ap.add_argument("--estimate", action="store_true")
     a = ap.parse_args(argv)
+    global KEYS
+    KEYS = canonical_keys()
     all_rows = rows()
     if a.only:
         all_rows = [r for r in all_rows if a.only in r["asset_path"]]
     if a.estimate:
         tot = sum(int(r["bytes"]) for r in all_rows)
-        print("تقدير: %d صف · مجموع بايتات الناتج=%d (%.1f م.ب)" % (len(all_rows), tot, tot / 1048576))
-        print("      كل صف = تنزيل مصدر + بناء + فك الملفين ومقارنة نص.")
-        print("      مقيس على ٣ كتب صغيرة: ١.٢ ثانية للصف (arb4001 · ojw01 · ibnqyjalila01).")
-        print("      ⇒ التقدير: %.0f–%.0f دقيقة (المتوسط أعلى للكتب الكبيرة)."
-              % (len(all_rows) * 1.2 / 60, len(all_rows) * 4 / 60))
+        n_multi = sum(1 for r in all_rows if int(r.get("part_count") or 1) > 1)
+        print("تقدير: %d صف · مجموع بايتات الناتج=%d (%.1f م.ب) · صفوف أجزاء=%d"
+              % (len(all_rows), tot, tot / 1048576, n_multi))
+        print("      كل صف = تنزيل مصدر + بناء + فك الملفين ومقارنة نص؛ صفوف الأجزاء كمان تقسيم المصدر كامل.")
+        print("      مقيس 2026-12-14: جزء واحد (arb4001) ١.٢ ثانية · جزء من مصدر ١٣ م.ب (omi03) ٦.١ ثانية.")
+        print("      ⇒ التقدير: %.0f–%.0f دقيقة." % (len(all_rows) * 3.0 / 60, len(all_rows) * 8 / 60))
         return 0
     done = load_state() if a.resume else {}
-    todo = [r for r in all_rows if r["asset_path"] not in done]
-    if a.limit:
+    keep = {k for k, v in done.items() if v[0] == "ok"}
+    todo = [r for r in all_rows if r["asset_path"] not in keep]
+    skipped = len(all_rows) - len(todo)
+    truncated = 0
+    if a.limit and len(todo) > a.limit:
+        truncated = len(todo) - a.limit
         todo = todo[:a.limit]
-    print("صفوف: %d · متخطّاة (resume): %d · هيتعملوا: %d · apply=%s"
-          % (len(all_rows), len(all_rows) - len(todo), len(todo), a.apply))
+    print("صفوف: %d · متخطّاة (خلصت ok): %d · هيتعملوا: %d · مقصوصة بـ--limit: %d · apply=%s"
+          % (len(all_rows), skipped, len(todo), truncated, a.apply))
     t0 = time.time()
     bad = []
     for i, r in enumerate(todo, 1):
         st, det = do_row(r, a.apply)
-        done[r["asset_path"]] = (st, det, str(os.path.getsize(os.path.join(ROOT, r["asset_path"]))) if os.path.isfile(os.path.join(ROOT, r["asset_path"])) else "0")
+        size = str(os.path.getsize(os.path.join(ROOT, r["asset_path"]))) \
+            if os.path.isfile(os.path.join(ROOT, r["asset_path"])) else "0"
+        done[r["asset_path"]] = (st, det, size)
+        save_state(done)                      # بعد كل صف: قتل في النص ما بيضيّعش اللي خلص
         if st != "ok":
             bad.append((os.path.basename(r["asset_path"]), st, det))
             print("  %3d/%d %-22s %s — %s" % (i, len(todo), os.path.basename(r["asset_path"]), st, det))
             if st == "letters_changed":
-                save_state(done)
                 print("⛔ وقفة: حروف عربية اتغيّرت في %s — الملف ما اتكتبش" % r["asset_path"])
                 return 2
-        elif i % 10 == 0 or i == len(todo):
+        else:
             print("  %3d/%d %-22s ok — %s" % (i, len(todo), os.path.basename(r["asset_path"]), det))
-    save_state(done)
     print("خلص في %.0f ثانية · ok=%d · مشاكل=%d" % (time.time() - t0, len(todo) - len(bad), len(bad)))
     return 1 if bad else 0
 
