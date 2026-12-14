@@ -187,7 +187,7 @@ fun AyahNowScreen() {
                                         ayahText,
                                         color = p.ink,
                                         fontSize = spx(DesignTokens.AYAH_NOW_TEXT_SP),
-                                        lineHeight = 52.sp,
+                                        lineHeight = spx(DesignTokens.AYAH_NOW_LINE_SP),
                                         textAlign = TextAlign.Center,
                                         modifier = Modifier.fillMaxWidth()
                                     )
