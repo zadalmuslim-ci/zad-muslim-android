@@ -63,11 +63,12 @@ def block_overlaps(root):
     out = []
     for i, a in enumerate(names):
         for b in names[i + 1:]:
-            lo1, hi1 = bl[a]
-            lo2, hi2 = bl[b]
-            lo, hi = max(lo1, lo2), min(hi1, hi2)
-            if lo <= hi:
-                out.append((a, b, lo, hi))
+            # مالك ممكن يكون له أكتر من نطاق (2026-12-14) — بنقارن كل نطاق بكل نطاق
+            for lo1, hi1 in bl[a]:
+                for lo2, hi2 in bl[b]:
+                    lo, hi = max(lo1, lo2), min(hi1, hi2)
+                    if lo <= hi:
+                        out.append((a, b, lo, hi))
     return out
 
 
@@ -76,6 +77,9 @@ def blocks(root):
     p = os.path.join(root, BLOCKS)
     if not os.path.isfile(p):
         return None
+    # 2026-12-14: المالك ممكن يكون له **أكتر من بلوك** (main أدّى G690-G699 لمالك عنده G360-G379
+    # أصلًا). الخريطة القديمة كانت `out[owner] = (lo, hi)` فالسطر التاني بيمسح الأول، والرقم
+    # الجديد بيطلع OUT_OF_BLOCK. بقت قايمة نطاقات، والفحص بيقبل أي نطاق للمالك.
     out = {}
     for line in open(p, encoding='utf-8'):
         line = line.strip()
@@ -83,7 +87,7 @@ def blocks(root):
             continue
         parts = line.split('\t')
         if len(parts) == 3 and parts[1].isdigit() and parts[2].isdigit():
-            out[parts[0]] = (int(parts[1]), int(parts[2]))
+            out.setdefault(parts[0], []).append((int(parts[1]), int(parts[2])))
     return out
 
 def claims(root):
@@ -152,10 +156,10 @@ def check(root):
             num = int(gid[1:])
             for owner, purpose, line in owners:
                 if owner in bl:
-                    lo, hi = bl[owner]
-                    if not (lo <= num <= hi):
-                        problems.append('OUT_OF_BLOCK %s owner=%s block=G%d-G%d (line %d)'
-                                        % (gid, owner, lo, hi, line))
+                    ranges = bl[owner]
+                    if not any(lo <= num <= hi for lo, hi in ranges):
+                        problems.append('OUT_OF_BLOCK %s owner=%s block=%s (line %d)'
+                                        % (gid, owner, ' · '.join('G%d-G%d' % r for r in ranges), line))
     for gid in sorted(reg):
         if gid not in by_id:
             problems.append('UNCLAIMED %s registered in %s' % (gid, ','.join(reg[gid])))
