@@ -172,9 +172,12 @@ jobs:
       - name: ٤ · TopicIndexReadsTest + IdleProbeTest
         run: |
           set -o pipefail
+          # 2026-12-14: `|| true` هنا كانت بتخلي فشل gradle يعدّي لو الـXML فيه أي إصابة.
+          # الفشل بقى محفوظ وبيخرج في آخر الخطوة؛ و«صفر تست» لسه بيفشل من البلوك اللي تحت.
+          rc_all=0
           for F in '*TopicIndexReadsTest*' '*IdleProbeTest*'; do
             echo "=== FILTER $F"
-            gradle :app:testDebugUnitTest --tests "$F" --no-daemon > "filter-$(echo $F | tr -d '*').log" 2>&1 || true
+            gradle :app:testDebugUnitTest --tests "$F" --no-daemon > "filter-$(echo $F | tr -d '*').log" 2>&1 || rc_all=$?
             python3 - "$F" <<'PY'
           import glob, sys, xml.etree.ElementTree as ET
           f=sys.argv[1]
@@ -191,6 +194,10 @@ jobs:
           if hits==0: print('  ::error::الفلتر %s شغّل صفر تست' % f); sys.exit(1)
           PY
           done
+          if [ "$rc_all" != 0 ]; then
+            echo "::error::gradle فشل (rc=$rc_all) — الفلتر شغّل تستات وفشلت، والخطوة مش هتعدّي"
+            exit "$rc_all"
+          fi
       # ٥) APK للمحاكي
       - name: ٥ · بناء APK ciTest
         run: |
@@ -331,3 +338,16 @@ jobs:
             sweep-merge-report.txt
           if-no-files-found: warn
           retention-days: 7
+
+  # 2026-12-14 (قرار main): الخطوة اللي بتقيس جودة وبتخلّي الفشل يعدّي = بوابة ميتة.
+  # الجوب ده بيشغّل كل خطوة قياس بأمر بيفشل عمدًا ويتأكد إنها بترجّع غير صفر (والعكس بالعكس).
+  # الأول: الأربعة المعروفين. أي خطوة جديدة بتتقيس، تتسجّل في tools/gate/workflow_step_canary.py.
+  workflow-step-canary:
+    name: workflow step canary · كل خطوة قياس لازم تفشل لما القياس يفشل
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: كاناري خطوات القياس
+        # بلا --verbose بقصد: مخرجات الخطوة ممكن تشيل أسرار، والملخص كفاية للتشخيص.
+        run: python3 tools/gate/workflow_step_canary.py --tree .
