@@ -169,7 +169,7 @@ jobs:
                   bad=list(tc.iter('failure'))+list(tc.iter('error'))
                   msg=(bad[0].get('message') or '')[:160] if bad else 'PASS'
                   print('  %s#%s -> %s' % (tc.get('classname'), tc.get('name'), msg))
-          if hits==0: print('  ::error::الفلتر %s شغّل صفر تست' % f)
+          if hits==0: print('  ::error::الفلتر %s شغّل صفر تست' % f); sys.exit(1)
           PY
           done
       # ٥) APK للمحاكي
