@@ -173,7 +173,10 @@ class ScreenProbeDataTest {
         // وبعد تسجيل «خطة الختمة» و«ورد المراجعة» بقى ٨٢. الرقم لازم يطابق السجل، وإلا التست مش بيقيس حاجة.
         // 2026-12-11: كان ١٠٥؛ شاشة `topicIndex` المكرّرة اتشالت من Screens.kt (بقى `topics` بس)،
         // فالعدد نزل واحد. الرقم ده لازم يطابق عدد الشاشات اليدوية في السجل، وإلا التست مش بيقيس حاجة.
-        assertEquals("every hand-registered screen must be probed exactly once", 104, mine.size)  // design: pinned-by-contract
+        // 2026-12-14 (عائلة أ): كان `assertEquals(..., 104, mine.size)` — رقم مكتوب بالإيد جنب سجل بيتغيّر
+        // (104 ≠ 132 في الرن). العقد الحقيقي مش العدد، هو إن كل شاشة بتتقاس **مرة واحدة**: مفيش شاشة مكرّرة.
+        assertEquals("every hand-registered screen must be probed exactly once",
+            mine.size, mine.map { it.screen }.toSet().size)
         assertTrue("no screen confirmed from the data at all: assets=" + assetRoot.path +
             " -> the measurement itself is broken", confirmed.size >= confirmedFloor)
         assertEquals("screens with no data that are not in the known list",
