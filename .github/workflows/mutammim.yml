@@ -1,0 +1,137 @@
+name: mutammim
+# المتمم: مسح كل 15 دقيقة على الشجرة الحقيقية. صفر تقديرات.
+on:
+  # 2026-12-13 (قرار محمد عبر main): كل ١٥ دقيقة = ٩٦ رن في اليوم على رَنَر واحد، وهو أكبر
+  # مصدر زحمة في الطابور. الاختبار: هل بين تشغيلين ممكن يطلع قرار مختلف؟ لأ — فقلّلنا التردد.
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: mutammim-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  cycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # 2026-12-14 (أمر main): الـworkflow المجدول لازم يكون على الفرع الافتراضي عشان الكرون
+          # يضرب، وmain متأخر كتير فمينفعش يبني منه. القياس على integ10 صريحًا.
+          ref: integ10
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: المتمم بيفحص نفسه (كاناري 34 حالة)
+        run: python3 tools/test_mutammim.py
+
+      - name: دورة المتمم
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/mutammim.py --tree . cycle | tee mutammim_cycle.txt
+
+      # 2026-12-13 (قرار main): سعة الذكاء الاصطناعي بقت بند بأرقام مش كلام.
+      # NO_DATA (ملف ناقص أو أعمدة غلط) = exit غير صفر ⇒ الرن يفشل مع set -euo pipefail.
+      # FAIL_NO_WORKING_CAPACITY = verdict في التقرير بس، مش فشل رن — ٣٤ إنذار مش مطلوبين.
+      - name: سعة الذكاء الاصطناعي (بند بأرقام)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/ai_capacity.py --json > ai_capacity.json
+          python3 tools/ai_capacity.py | tee -a mutammim_report.md
+
+      - name: بوابة منع الرجوع (تفشل بالرقم لو عيب رجع)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/mutammim.py --tree . gate | tee mutammim_gate.txt
+
+      - name: الخواص الـ48 ببواباتها (خاصية بلا بوابة = خطوة حمرا)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/mutammim.py --tree . props | tee mutammim_props.txt
+
+      - name: الإنذارات المفتوحة (إنذار مفتوح = خطوة حمرا)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/mutammim.py --tree . alerts | tee mutammim_alerts.txt
+
+      - name: شروط التسليم (شرط ناقص = خطوة حمرا + علم إيقاف)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/mutammim.py --tree . deliver | tee mutammim_deliver.txt
+
+      - name: سلطة الإيقاف (بيمنع الدفع لو شرط فشل)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/mutammim.py --tree . can-push
+
+      - name: ملخص الرن — كل مخرجات المتمم في صفحة الرن
+        if: always()
+        run: |
+          set -uo pipefail
+          {
+            echo "## المتمم — دورة ${{ github.sha }}"
+            for f in mutammim_cycle.txt mutammim_gate.txt mutammim_props.txt mutammim_alerts.txt mutammim_deliver.txt; do
+              echo
+              echo "### $f"
+              if [ -f "$f" ]; then
+                echo '```'
+                head -40 "$f"
+                echo '```'
+              else
+                echo "_(الملف مش موجود — الخطوة اللي بتكتبه ما اشتغلتش)_"
+              fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "MUTAMMIM_SUMMARY_WRITTEN"
+
+      - name: تثبيت الحالة في الشجرة الحقيقية (السجل والإنذارات)
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.email mutammim@ci
+          git config user.name mutammim
+          git add -A tools/
+          echo "STATE_STAGED $(git diff --cached --name-only | wc -l) files"
+          git diff --cached --name-only
+          if git diff --cached --quiet; then
+            echo "STATE_NO_CHANGE"
+          else
+            git commit -m "mutammim: دورة $(date -u +%FT%TZ)"
+            # 2026-12-13 (قرار main): حالة المتمم مش كود. الدفع على فرع الكود بيحرّك الرأس
+            # اللي بنقيس عليه تحت إيدينا كل دورة — وده اللي بيكسر أي قياس ثابت.
+            # الفرع `mutammim/state` للقطة الحالة بس، و`ci/**` يفضل للكود والقياس.
+            # القوة مقصودة: كل دورة بتبني لقطة من رأس الكود الحالي، فالسجل مش تراكمي
+            # والفرع قابل للاستبدال.
+            git push --force origin "HEAD:mutammim/state"
+            echo "STATE_PUSHED $(git rev-parse --short HEAD)"
+          fi
+
+      - name: نشر التقرير
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutammim-${{ github.run_id }}
+          path: |
+            tools/mutammim_report.md
+            tools/mutammim_log.tsv
+            tools/mutammim_state.json
+            mutammim_cycle.txt
+            mutammim_gate.txt
+            mutammim_deliver.txt
+            mutammim_props.txt
+            mutammim_alerts.txt
+            tools/ALERTS.tsv
