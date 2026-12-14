@@ -44,7 +44,7 @@ object NarratorCardsApp {
     /** أحاديث الراوي جاهزة للعرض: اسم الكتاب ورقم الحديث من الملف نفسه. */
     /** سبب آخر فشل في بناء صفوف الراوي — للشاشة. null = سليم. */
     @Volatile var lastFailure: String? = null
-        private set
+        internal set
 
     fun hadithRows(name: String): List<Row> {
         // 2026-12-14: `index() ?: return emptyList()` كانت **شاشة راوٍ فاضية بلا رسالة**: المستخدم
