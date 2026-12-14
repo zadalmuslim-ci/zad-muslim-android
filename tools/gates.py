@@ -11657,6 +11657,59 @@ CANARY["G413"] = ("__files__", [
      "object CanaryArity {\n    fun f() {\n        val v = intArrayOf(1)\n        // arity:2 src:intArrayOf(1)\n        use(v[1])\n    }\n}\n"),
 ])
 
+
+
+# ===== G703–G705: بوابات سكربتات مستقلة (من bundle 2026-12-14 على integ10) =====
+# التسجيل مش تنفيذ: البوابة دي بتشغّل السكربت وتقرا كود خروجه. 0=PASS · 2=UNMEASURED (مش صفر) · غير كده FAIL.
+def _script_gate(root, script, args, timeout=180):
+    import subprocess as _sp
+    p = os.path.join(root, 'tools', script)
+    if not os.path.isfile(p):
+        p = os.path.join(os.path.dirname(os.path.abspath(__file__)), script)
+    if not os.path.isfile(p):
+        return None, 'UNMEASURED: السكربت مش موجود ' + script
+    try:
+        r = _sp.run([sys.executable, p] + args, capture_output=True, text=True, timeout=timeout)
+    except _sp.TimeoutExpired:
+        return False, 'FAIL: تجاوزت المهلة %ds' % timeout
+    out = ((r.stdout or '') + (r.stderr or '')).strip()
+    last = (out.splitlines() or [''])[-1][:300]
+    if r.returncode == 0:
+        return True, last
+    if r.returncode == 2:
+        return None, 'UNMEASURED: ' + last
+    return False, last
+
+
+def _g703(root):
+    """ملف أصل في app/src/main/assets محدش بيقراه ومش في المانيفست = ميت."""
+    return _script_gate(root, 'gate_assets_dead.py', ['--tree', root])
+
+
+def _g704(root):
+    """أي وركفلو بيبني ship/release لازم يولّد oi_search.idx قبله."""
+    return _script_gate(root, 'gate_ci_ship_index.py', [root])
+
+
+def _g705(root):
+    """أي بوابة تطبع حكم من غير SCANNED= = حكم مرفوض."""
+    return _script_gate(root, 'gate_scanned_enforce.py', ['--tree', root], timeout=300)
+
+
+GATES.append(("G703", "ملف أصل ميت: مش مقروء من كود ولا في المانيفست — gate_assets_dead", _g703))
+GATES.append(("G704", "وركفلو شحن بيبني ship/release بلا توليد oi_search.idx — gate_ci_ship_index", _g704))
+GATES.append(("G705", "بوابة بتطبع حكم من غير SCANNED= = حكم مرفوض — gate_scanned_enforce", _g705))
+# كاناري G703: أصل مش مقروء ومش في المانيفست ⇒ البوابة لازم تحمرّ.
+CANARY["G703"] = ("__files__", [("app/src/main/assets/zz_dead_canary_probe.txt", "probe\n")])
+# كاناري G704: وركفلو شحن بلا خطوة توليد الفهرس ⇒ البوابة لازم تحمرّ.
+CANARY["G704"] = ("__files__", [(".github/workflows/zz_canary_ship.yml",
+    "name: zz-canary-ship\non: workflow_dispatch\njobs:\n  g:\n    runs-on: ubuntu-latest\n"
+    "    steps:\n      - run: gradle :app:assembleShip\n")])
+# كاناري G705: بوابة بتطبع حكم بلا SCANNED= ⇒ البوابة لازم تحمرّ.
+CANARY["G705"] = ("__files__", [("tools/gate_zz_canary_noscanned.py",
+    "#!/usr/bin/env python3\nimport sys\nprint('PASS — كله تمام')\nsys.exit(0)\n")])
+
+
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):
