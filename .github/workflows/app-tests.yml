@@ -32,6 +32,11 @@ on:
 permissions:
   contents: read
 
+# 2026-12-14 (أمر main): مصدر واحد لعدد الشرائح. المصفوفة تحت لازم تطابقه،
+# والـaggregator بيفشل لو المبلِّغ ≠ المعلن — فأي إضافة شريحة بلا تحديث الرقم بتفشل بصوت عالي.
+env:
+  SHARD_COUNT: 20
+
 concurrency:
   # 2026-12-13 (مقاس): المجموعة على الفرع كانت بتخلي كل دفع جديد **يلغي الرن المعلّق** اللي قبله
   # (GitHub بيحتفظ برن معلّق واحد لكل مجموعة) — فسبع تشغيلات متتالية اتلغت قبل ما تشتغل ولا تست.
@@ -777,7 +782,20 @@ jobs:
                       names.append(tc.get("classname", "?") + "." + tc.get("name", "?"))
                   elif tc.findall("skipped"):
                       skip += 1
-          print("SHARDS=%d XML_FILES=%d" % (len(glob.glob("shards/app-shard-*")), len(files)))
+          # 2026-12-14 (أمر main): المقام أولًا. شِردة بتُقتل عند السقف ما بتطبعش XML،
+          # فالرقم اللي كان بيطلع هو مجموع اللي خلص — ويتقري كأنه الطقم كله.
+          # المعلن من المصفوفة (مصدر واحد)، والمبلِّغ من الأرتيفاكتس، والفرق = FAIL بالاسم.
+          announced = int(os.environ.get("SHARD_COUNT") or 0)
+          if announced <= 0:
+              print("::error::SHARD_COUNT مش متعرّف — مفيش مقام، مفيش قياس.")
+              raise SystemExit(1)
+          reported = sorted(int(p.split("app-shard-")[-1]) for p in glob.glob("shards/app-shard-*")
+                            if p.split("app-shard-")[-1].isdigit())
+          print("SHARDS=%d/%d REPORTED=%s" % (len(reported), announced, ",".join(str(x) for x in reported)))
+          missing = [n for n in range(1, announced + 1) if n not in reported]
+          if missing:
+              print("::error::SHARDS_INCOMPLETE shards=%d/%d — شرائح ماقاستش: %s"
+                    % (len(reported), announced, ",".join(str(x) for x in missing)))
           print("TESTS=%d PASS=%d FAIL=%d SKIP=%d" % (tests, tests - fail - skip, fail, skip))
           if groups:
               print("FAIL_GROUPS=%d" % len(groups))
@@ -787,6 +805,9 @@ jobs:
               print("FIRST_FAILURES=" + " | ".join(names[:20]))
           if tests == 0:
               print("::error::صفر testcase في العشرين — التقسيم شغّل صفر تست، وده مش نجاح.")
+              raise SystemExit(1)
+          if missing:
+              # 2026-12-14: رقم بلا مقام مرفوض — تغطية ناقصة = فشل، مش تحذير.
               raise SystemExit(1)
           if fail:
               print("::error::%d فشل من %d — الأسماء والسبب فوق." % (fail, tests))
