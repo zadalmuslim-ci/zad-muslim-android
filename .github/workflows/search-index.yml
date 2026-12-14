@@ -38,6 +38,13 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: نسخة بايثون اللي بتبني الفهرس (لازم تبان في اللوج)
+        run: python3 -V
+        # 2026-12-14 (قرار main): الفهرس اللي بيتشحن لازم يتبنى ببايثون مثبّتة. البناء حتمي
+        # جوّه البيئة (بنائين بنفس الـraw_md5)، لكن النسخة كانت مجهولة، وubuntu-latest بيغيّرها مع الوقت.
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
