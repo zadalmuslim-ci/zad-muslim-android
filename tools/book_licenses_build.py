@@ -33,10 +33,10 @@ CC = re.compile(r'CC[ -]?BY(?:[ -]?(NC|SA))?(?:[ -]?(NC|SA))?[ -]?(\d\.\d)', re.
 # JK000796-ara1 · Shamela0011496-ara1 · ShamAY0034314 · ALCorpus00034 · GRAR000078 · Sham19Y0147927-ara2
 # (النسخ اللي في الشجرة مش كلها بـ-araN، والقاعدة القديمة اللي كانت بتشترط JK سابت ٤٨ كتاب)
 OPENITI_ID = re.compile(
-    r'^[0-9]{4}[A-Z][A-Za-z0-9]*(?:\.[A-Za-z0-9]+){2,}(?:-[a-z]{2,}\d+)?(?:\.completed)?$')
+    r'^[0-9]{4}[A-Z][A-Za-z0-9]*(?:\.[A-Za-z0-9]+){2,}(?:-[a-z]{2,}\d+)?$')
 EDITION = re.compile(r'^(?=[A-Za-z0-9]*\d{3})[A-Za-z][A-Za-z0-9]{4,}$')
 ID_TOKEN = re.compile(
-    r'\b[0-9]{4}[A-Z][A-Za-z0-9]*(?:\.[A-Za-z0-9]+){2,}(?:-[a-z]{2,}\d+)?(?:\.completed)?')
+    r'\b[0-9]{4}[A-Z][A-Za-z0-9]*(?:\.[A-Za-z0-9]+){2,}(?:-[a-z]{2,}\d+)?')
 
 # كتب رخصتها في الكتالوج بتستند لترويسة ملف OpenITI، لكن شروط الناشر نفسه بتقول حاجة تانية.
 # ده مش حكم مني: النص الحرفي لشروط هنداوي (hindawi.org/ar/terms بند ١.٦) بيمنح «ترخيصًا غير
@@ -112,6 +112,14 @@ def license_id_of(t):
     return ''
 
 
+def dedupe_id(sid):
+    """`A.B.A.B.x` → `A.B.x` — صفوف ترخيص بتكرر المعرّف مرتين، والنمط بيلقط الضعف."""
+    p = sid.split('.')
+    if len(p) >= 5 and p[0] == p[2] and p[1] == p[3]:
+        return '.'.join(p[:2] + p[4:])
+    return sid
+
+
 def source_id_of(L):
     """يرجّع (المعرّف, طريقة الاستخراج). نمسح النص كله عن أي توكن مطابق تمامًا لصيغة
        معرّف OpenITI — الصيغة صارمة فمفيش تخمين. بعدها: ملف مشروع (direct)، بعدها revid
@@ -119,7 +127,7 @@ def source_id_of(L):
     for m in ID_TOKEN.finditer(L or ''):
         tok = m.group(0)
         if OPENITI_ID.match(tok) and any(EDITION.match(s.split('-')[0]) for s in tok.split('.')[2:]):
-            return tok, 'توكن معرّف OpenITI'
+            return dedupe_id(tok), 'توكن معرّف OpenITI'
     if re.search(r'ملف التطبيق|نفس ملف التطبيق', L or ''):
         m = re.search(r'\b([A-Za-z0-9_]+\.js)\b', L)
         if m:

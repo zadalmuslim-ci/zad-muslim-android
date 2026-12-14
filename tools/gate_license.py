@@ -57,7 +57,7 @@ def load_table(path):
                     'derived': q[3].strip().lower() == 'true',
                     'src_id': q[4].strip(), 'src_present': q[5].strip().lower() == 'true',
                     'src_url': q[6].strip(), 'src_missing': q[7].strip().lower() == 'true',
-                    'origin': q[8].strip(), 'conflict': q[10].strip().lower() == 'true',
+                    'origin': q[8].strip(), 'how': q[9].strip(), 'conflict': q[10].strip().lower() == 'true',
                     'pub_conflict': q[11].strip(), 'scope': q[12].strip(),
                     'quality': q[13].strip(), 'action': q[14].strip()}
             elif len(q) >= 12:
@@ -114,6 +114,7 @@ def main():
     rows = []
     n_ok = n_skip = n_bad = n_missing = 0
     n_no_license = n_no_lic_url = n_no_src_url = n_no_src_id = n_conflict = n_derived = 0
+    n_src_unknown = 0
     n_inverted = 0
     n_pub = 0
     n_noscope = 0
@@ -148,9 +149,18 @@ def main():
         if not t.get('src_present', bool(t['src_id'])):
             bad.append('معرّف المصدر ناقص')
             n_no_src_id += 1
+        # شرط التعديل (أمر الوالد 2026-12-14): الحالة المجهولة تُستثنى من «رابط المصدر ناقص»
+        # بشرطين معًا: origin_class=unknown + سبب مكتوب في source_id_how.
+        # ممنوع توسيع الشرط: أي صف مجهول بلا سبب يفضل «نقص»، والعدّاد «مصدر مجهول موثّق»
+        # لازم يفضل في السطر المطبوع عشان أي زيادة تبان. متحوّلش ده لثغرة تمرير.
         if not t['src_url'].lower().startswith('http'):
-            bad.append('رابط المصدر ناقص')
-            n_no_src_url += 1
+            # مصدر مش موجود فعلًا: حالة موثّقة مش فراغ — لازم origin_class=unknown + سبب مكتوب.
+            # حالة مجهولة بلا سبب = نقص زي الأول.
+            if t.get('origin') == 'unknown' and t.get('how'):
+                n_src_unknown += 1
+            else:
+                bad.append('رابط المصدر ناقص')
+                n_no_src_url += 1
         if order_inverted(b.get('lic'), t['lic']):
             bad.append('ترتيب رخصة معكوس (CC اتقري كملك عام)')
             n_inverted += 1
@@ -182,9 +192,9 @@ def main():
                 f.write('\t'.join(str(x) for x in r) + '\n')
     head = ('كتب=%d · متخطّى(مخفي)=%d · موثّق=%d · ناقص=%d · بلا صف=%d · بلا رخصة=%d · '
             'رابط رخصة ناقص=%d · معرّف مصدر ناقص=%d · رابط مصدر ناقص=%d · تعارض=%d · '
-            'ترتيب معكوس=%d · شروط ناشر=%d · نطاق غير محدد=%d · نطاق مشتق=%d · رابط مشتق=%d' % (
+            'ترتيب معكوس=%d · شروط ناشر=%d · نطاق غير محدد=%d · نطاق مشتق=%d · رابط مشتق=%d · مصدر مجهول موثّق=%d' % (
                 len(books), n_skip, n_ok, n_bad, n_missing, n_no_license,
-                n_no_lic_url, n_no_src_id, n_no_src_url, n_conflict, n_inverted, n_pub, n_noscope, n_scope_derived, n_derived))
+                n_no_lic_url, n_no_src_id, n_no_src_url, n_conflict, n_inverted, n_pub, n_noscope, n_scope_derived, n_derived, n_src_unknown))
     head += ' · نص الرخصة في الكتالوج: ' + ' · '.join('%s=%d' % (k, v) for k, v in sorted(prose.items(), key=lambda x: -x[1]))
     if tab is None:
         return False, head + ' || مفيش tools/BOOK_LICENSES.tsv — صفر كتاب موثّق (N/A مش PASS)'

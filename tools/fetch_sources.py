@@ -18,7 +18,11 @@
 """
 import argparse, json, os, re, sys, urllib.request, urllib.error
 
-PAT = re.compile(r'\b\d{4}[A-Za-z][A-Za-z0-9]*(?:\.[A-Za-z0-9]+)+-ara\d(?:\.completed)?')
+# المعرّف القانوني **بلا** لاحقة الملف: `.completed` و`.mARkdown` أسماء ملفات في الإصدار،
+# مش جزء من المعرّف. كانت اللاحقة جوّه النمط فبتطلع في المفتاح وفي الرابط، والاتنين بيفشلوا.
+PAT = re.compile(r'\b\d{4}[A-Za-z][A-Za-z0-9]*(?:\.[A-Za-z0-9]+)+-ara\d')
+# أسماء الملف الممكنة لنفس المعرّف على الإصدار، بالترتيب اللي بيتجرّب بيه.
+VARIANTS = ('', '.completed', '.mARkdown')
 BASE = 'https://raw.githubusercontent.com/OpenITI/RELEASE/%s/data/%s/%s/%s'
 UA = {'User-Agent': 'zad-muslim-ci/1.0'}
 
@@ -42,8 +46,17 @@ def source_ids(root):
             m = PAT.search(lic)
             sid = m.group(0) if m else ''
         if sid:
-            out[b['key']] = sid
+            out[b['key']] = dedupe_id(sid)
     return out
+
+
+def dedupe_id(sid):
+    """`A.B.A.B.x` → `A.B.x`. بعض صفوف الترخيص بتكتب المعرّف مرتين ورا بعض،
+       فالنمط بيلقط الضعف كله والرابط يبقى ٤٠٤. التسوية هنا مش تحرير نص."""
+    p = sid.split('.')
+    if len(p) >= 5 and p[0] == p[2] and p[1] == p[3]:
+        return '.'.join(p[:2] + p[4:])
+    return sid
 
 
 def url_of(sid, sha):
@@ -84,33 +97,45 @@ def main():
         if os.path.isfile(dst) and os.path.getsize(dst) > 0:
             skipped += 1
             continue
-        u = url_of(sid, a.sha)
-        if not u:
-            rows404.append((k, sid, '-', 'معرّف مش صالح للبناء'))
-            notfound += 1
-            continue
-        try:
-            req = urllib.request.Request(u, headers=UA)
-            with urllib.request.urlopen(req, timeout=a.timeout) as r:
-                data = r.read()
+        # المعرّف واحد، واسم الملف على الإصدار ممكن يكون بإحدى اللواحق.
+        # بنجرّب الأشكال بالترتيب؛ ٤٠٤ على شكل معناه «جرّب اللي بعده»، مش «الكتاب مش موجود».
+        settled = False
+        last_u = '-'
+        for suf in VARIANTS:
+            u = url_of(sid + suf, a.sha)
+            if not u:
+                continue
+            last_u = u
+            try:
+                req = urllib.request.Request(u, headers=UA)
+                with urllib.request.urlopen(req, timeout=a.timeout) as r:
+                    data = r.read()
+            except urllib.error.HTTPError as e:
+                if e.code == 404:
+                    continue
+                rows404.append((k, sid, u, 'HTTP %d' % e.code))
+                failed += 1
+                settled = True
+                break
+            except Exception as e:
+                rows404.append((k, sid, u, type(e).__name__))
+                failed += 1
+                settled = True
+                break
             if not data.strip():
                 rows404.append((k, sid, u, 'ملف فاضي'))
                 notfound += 1
-                continue
+                settled = True
+                break
             with open(dst, 'wb') as fh:
                 fh.write(data)
             got += 1
-            print('%s\t%s\t%d' % (k, sid, len(data)), flush=True)
-        except urllib.error.HTTPError as e:
-            if e.code == 404:
-                rows404.append((k, sid, u, '404'))
-                notfound += 1
-            else:
-                rows404.append((k, sid, u, 'HTTP %d' % e.code))
-                failed += 1
-        except Exception as e:
-            rows404.append((k, sid, u, type(e).__name__))
-            failed += 1
+            print('%s\t%s%s\t%d' % (k, sid, suf, len(data)), flush=True)
+            settled = True
+            break
+        if not settled:
+            rows404.append((k, sid, last_u, '404 على كل أشكال الاسم'))
+            notfound += 1
 
     rec = os.path.join(a.root, 'tools', 'SOURCE_404.tsv')
     if rows404:
