@@ -1,5 +1,5 @@
-MUTAMMIM cycle=9 at=2026-12-13T04:11:42+00:00 tree_sha=509fa30e
-RATE closed_evidence=1 total=112 rate=0.00 prev=0.00 delta=+0.00 new_evidence=0 inflation_blocked=1 verdict=ESCALATE_MOHAMED+FAIL_STUCK_NUMBER+FAIL_NO_OUTPUT
+MUTAMMIM cycle=10 at=2026-12-14T03:52:32+00:00 tree_sha=6e16a30d
+RATE closed_evidence=0 total=112 rate=0.00 prev=0.00 delta=+0.00 new_evidence=0 inflation_blocked=0 verdict=ESCALATE_MOHAMED+FAIL_STUCK_NUMBER+FAIL_NO_OUTPUT
 DELIVERY conditions=14 yes=3 no=11 deliver=NO
 COND id=build yes=NO code=NO inputs=1.0 BUILD_EXIT=1.0 ==0 NO; APK_BYTES=0.0 >0 NO
 COND id=screens_open yes=NO code=EMPTY_INPUTS inputs=0.0 INPUTS=0.0; SCREENS_EMPTY=0.0; SCREENS_NO_CONTENT=0.0; SCREENS_OPENED=0.0; SCREENS_REGISTERED=0.0; WHY=NO_REGISTRY; exit=0
@@ -7,7 +7,7 @@ COND id=no_empty_screens yes=NO code=EMPTY_INPUTS inputs=0.0 INPUTS=0.0; SCREENS
 COND id=no_dupe_ids yes=YES code=OK inputs=119.0 DUPES=0.0 ==0 OK
 COND id=main_tests_green yes=NO code=NO inputs=1.0 TESTS_FAILED=16.0 ==0 NO
 COND id=no_open_na yes=YES code=OK inputs=112 open_na=0
-COND id=no_overdue_fail yes=NO code=NO inputs=112 overdue=0 fail=7
+COND id=no_overdue_fail yes=NO code=NO inputs=112 overdue=0 fail=19
 COND id=no_jank yes=NO code=EMPTY_INPUTS inputs=0.0 INPUTS=0.0; JANK_FRAMES=0.0; JANK_FREEZE_MS=0.0; WHY=NO_PERF_REPORT; exit=0
 COND id=no_dead_error yes=NO code=EMPTY_INPUTS inputs=0.0 ERRORS_LIST=-; ERRORS_NO_NEXT_STEP=0.0; ERRORS_TOTAL=0.0; INPUTS=0.0; exit=0
 COND id=text_sourced yes=NO code=EMPTY_INPUTS inputs=0.0 INPUTS=0.0; TEXTS_LIST=-; TEXTS_NO_SOURCE=0.0; TEXTS_TOTAL=0.0; exit=0
@@ -15,42 +15,27 @@ COND id=no_empty_sections yes=NO code=EMPTY_INPUTS inputs=0.0 BID_CHARS=0.0; BID
 COND id=spelling_content yes=NO code=EMPTY_INPUTS inputs=0.0 INPUTS=0.0; SPELLING_ERRORS=0.0; SPELLING_WORDS=0.0; WHY=NO_DICT; exit=0
 COND id=no_orphans yes=NO code=NO inputs=113.0 ORPHAN_FILES=1.0 ==0 NO; SCREENS_NO_ROUTE=0.0 ==0 OK
 COND id=decisions_written yes=YES code=OK inputs=57.0 DECISIONS_INCOMPLETE=0.0 ==0 OK
-COUNTS open=65 closed=12 fail=7 na=0 hold=11 decision=0 overdue=0 reassigned=0 rollback=0 blocked_owners=0 no_probe=100 dup_ids=0
-DISPATCH assigned=0 idle_owners=26 active_owners=6 independent_ready=10 dependency_ordered=8
-WASTE minutes=390 owners=26 target=0
-WASTE|owner=agent-01M9NJRX2QCG06QQGBC8SBMKT7|minutes=15|reason=no_ready_item
-WASTE|owner=agent-01M9HWE2V896QYPK3AFGYH1CYE|minutes=15|reason=no_ready_item
-WASTE|owner=agent-01M9P52BDMQX6D979G3TSMHFF3|minutes=15|reason=no_ready_item
-WASTE|owner=agent-01M9P527KCCQG1F02MYC4TZ2F3|minutes=15|reason=no_ready_item
-WASTE|owner=agent-01M9P5249TKJPBAHVD0T2DJFN5|minutes=15|reason=no_ready_item
-WASTE|owner=agent-01M9P520N8SRPVY210CRPGH8RE|minutes=15|reason=no_ready_item
-WASTE|owner=agent-01M9NJDQ8M90HW30R310FDAYWB|minutes=15|reason=no_ready_item
-WASTE|owner=agent-01M9NJ8061GJAZ2BTXEQ6P6SES|minutes=15|reason=no_ready_item
-WASTE|owner=agent-01M8EQS55MFJ5T64RJF5DF7VHJ|minutes=15|reason=no_ready_item
-WASTE|owner=وكيل التصميم|minutes=15|reason=no_ready_item
-WASTE|owner=وكيل الحزم|minutes=15|reason=no_ready_item
-WASTE|owner=صاحب الشجرة|minutes=15|reason=no_ready_item
-WASTE|owner=وكيل المحتوى|minutes=15|reason=no_ready_item
-WASTE|owner=وكيل الاستخراج|minutes=15|reason=no_ready_item
-WASTE|owner=وكيل الشاشات|minutes=15|reason=no_ready_item
-WASTE|owner=قرار محمد|minutes=15|reason=no_ready_item
-WASTE|owner=main|minutes=15|reason=blocked_owner_no_evidence
+COUNTS open=31 closed=0 fail=19 na=0 hold=45 decision=0 overdue=0 reassigned=0 rollback=0 blocked_owners=7 no_probe=112 dup_ids=0
+DISPATCH assigned=31 idle_owners=6 active_owners=31 independent_ready=31 dependency_ordered=8
+WASTE minutes=90 owners=6 target=0
+WASTE|owner=وكيل المراجعة|minutes=15|reason=blocked_owner_no_evidence
 WASTE|owner=وكيل الأمان|minutes=15|reason=blocked_owner_no_evidence
-WASTE|owner=task:build|minutes=15|reason=failed_item_needs_owner
-WASTE|owner=وكيل الريبو|minutes=15|reason=no_ready_item
-WASTE|owner=وكيل الإصلاح (شاشة) + وكيل المسحة (تلقائي)|minutes=15|reason=no_ready_item
-WASTE|owner=الـCI|minutes=15|reason=no_ready_item
-WASTE|owner=وكيل المكتبة|minutes=15|reason=no_ready_item
-WASTE|owner=محمد|minutes=15|reason=no_ready_item
-WASTE|owner=محتوى|minutes=15|reason=no_ready_item
-WASTE|owner=وكيل البناء|minutes=15|reason=no_ready_item
-ESCALATIONS n=18
+WASTE|owner=وكيل الواجهة|minutes=15|reason=blocked_owner_no_evidence
+WASTE|owner=وكيل الريبو|minutes=15|reason=blocked_owner_no_evidence
+WASTE|owner=وكيل الإصلاح (شاشة) + وكيل المسحة (تلقائي)|minutes=15|reason=failed_item_needs_owner
+WASTE|owner=وكيل البناء|minutes=15|reason=blocked_owner_no_evidence
+ESCALATIONS n=64
+ESCALATE|READER-PAPERTONE-UNWIRED|وكيل التصميم|FAIL|—
+ESCALATE|C-08|وكيل المراجعة|FAIL|
+ESCALATE|C-09|وكيل المراجعة|HOLD|
 ESCALATE|D-01|main|FAIL|—
 ESCALATE|D-03|وكيل الأمان|HOLD|—
 ESCALATE|D-04|وكيل الأمان|HOLD|—
 ESCALATE|D-05|وكيل الأمان|HOLD|—
 ESCALATE|D-06|وكيل الأمان|FAIL|—
+ESCALATE|D-07|وكيل الواجهة|HOLD|—
 ESCALATE|D-08|main|HOLD|—
+ESCALATE|D-09|وكيل الواجهة|HOLD|—
 ESCALATE|D-10|main|HOLD|—
 ESCALATE|D-11|main|HOLD|—
 ESCALATE|D-12|main|HOLD|—
@@ -61,22 +46,78 @@ ESCALATE|D-16|main|HOLD|—
 ESCALATE|D-17|main|HOLD|—
 ESCALATE|D-18|main|FAIL|—
 ESCALATE|D-20|main|FAIL|—
+ESCALATE|D-21|وكيل المراجعة|HOLD|—
 ESCALATE|D-22|main|FAIL|—
 ESCALATE|D-23|task:build|FAIL|
-EFFORT probes=12 agents_active=6 dispatched=0 OUTPUT closed=0 rate=0.00 ratio=0.00
-PARALLEL agents=6 independent=10 serial_forced=4 waiting_on_agent=0 unclaimed_ready=4
-CYCLE_DELTA changed=0 broke=0 reverted=0 dispatched=0 escalated=18
+ESCALATE|D_FRAME_D09|وكيل المحتوى|FAIL|
+ESCALATE|A11Y-REDUCE-MOTION|وكيل الواجهة|FAIL|
+ESCALATE|NAV-LIB-BOOK-DEEP|وكيل الواجهة|HOLD|مؤجل بقرار المالك 2026-12-12
+ESCALATE|GATES-PATHS-APP|وكيل الريبو|FAIL|
+ESCALATE|G140-SOURCE-GATE|وكيل الواجهة|FAIL|
+ESCALATE|HIFZ-WRITE-NO-SIGNAL|وكيل الريبو|HOLD|
+ESCALATE|REVIVE-UNWIRED|وكيل الإصلاح (شاشة) + وكيل المسحة (تلقائي)|FAIL|
+ESCALATE|FEATURE-NO-CONSUMER-SURAHMAP|وكيل الواجهة|HOLD|—
+ESCALATE|OJ C01-LINE-SPLIT|وكيل المحتوى|HOLD|—
+ESCALATE|FEATURE-NO-CONSUMER-PLACELINE|وكيل الواجهة|HOLD|—
+ESCALATE|CATALOG-MISSING-8|وكيل المحتوى|HOLD|
+ESCALATE|INDEX-COUNTS-FOOTNOTES|وكيل المحتوى|HOLD|
+ESCALATE|BAGH-TRUNCATED-NO-SOURCE|وكيل المحتوى|HOLD|
+ESCALATE|OI-BOOKS-HANDMAINTAINED|وكيل المحتوى|HOLD|—
+ESCALATE|G125-BOOKSCREEN-ORPHAN|وكيل البناء|HOLD|—
+ESCALATE|GATES-READ-DISK-LZMA-ONLY|وكيل البناء|HOLD|—
+ESCALATE|APP-UNIT-TESTS-NEVER-COMPILED|وكيل البناء|HOLD|—
+ESCALATE|ATOMIC-RESTORE-LEAK|وكيل البناء|HOLD|
+ESCALATE|LINT-NEVER-RUNS|وكيل البناء|HOLD|بعد الشِردات والـAPK الموقّع
+ESCALATE|DETEKT-NO-BASELINE|وكيل البناء|HOLD|بعد الشِردات والـAPK الموقّع
+ESCALATE|BASELINE-PROFILES-MISSING|وكيل البناء|HOLD|بعد الشِردات والـAPK الموقّع
+ESCALATE|B20TOOLS-TEXT-CLIPPED|وكيل التصميم|HOLD|
+ESCALATE|RTL-LINT-DISABLED|وكيل البناء|HOLD|LINT-NEVER-RUNS
+ESCALATE|SCREEN-CHIP-DESIGN|وكيل التصميم|HOLD|بعد الشِردات والـAPK الموقّع
+ESCALATE|APP-SUITE-MOVED-TO-SHARDS|وكيل البناء|FAIL|
+ESCALATE|CI-CHECKOUT-SIZE|وكيل البناء|HOLD|
+ESCALATE|CI-FORKS-PARALLEL|وكيل البناء|HOLD|
+ESCALATE|ROBOLECTRIC-JARS-CACHE|وكيل البناء|HOLD|
+ESCALATE|CONTENT-PIPELINE-SPLIT|وكيل البناء|HOLD|
+ESCALATE|NIGHTLY-WARMUP-JOB|وكيل البناء|HOLD|
+ESCALATE|MUHASABA-DAILYHADITH|وكيل البناء|HOLD|
+ESCALATE|HIDDEN-BOOKS-142|وكيل المحتوى|HOLD|
+ESCALATE|EMPTY-INDEX-VISIBLE-18|وكيل المحتوى|HOLD|
+ESCALATE|R19-COMMENT-FALSE-POSITIVE|وكيل البناء|FAIL|
+ESCALATE|CONFIG-CACHE-REGRESSION|وكيل البناء|HOLD|بعد الـAPK والصور
+ESCALATE|PACK-GROWTH-UNEXPLAINED|وكيل البناء|FAIL|
+ESCALATE|TAHAWIYYA-REMOVAL-CONFIRMED|وكيل المحتوى|FAIL|
+ESCALATE|CANARY-GUARDS-SWEEP|وكيل البناء|HOLD|بعد الست أسباب
+ESCALATE|RED-GATES-G8-G22-G23|وكيل البناء|HOLD|بعد التسليم
+ESCALATE|SICO-GUI-REJECTED|وكيل المحتوى|FAIL|
+EFFORT probes=12 agents_active=31 dispatched=31 OUTPUT closed=0 rate=0.00 ratio=0.00
+PARALLEL agents=31 independent=31 serial_forced=0 waiting_on_agent=0 unclaimed_ready=0
+CYCLE_DELTA changed=0 broke=0 reverted=12 dispatched=31 escalated=64
 
 OPEN|id|owner|deadline|status|severity|probe|source
+READER-PAPERTONE-UNWIRED|وكيل التصميم||FAIL||-|-
+G54|وكيل الحزم||OPEN||-|-
+G57|صاحب الشجرة||OPEN||-|-
+G58|agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F||OPEN||-|-
+G79|agent-01M9S814EZWWRJ3C2M29YRD6XD||OPEN||-|-
+G83|وكيل الشاشات||OPEN||-|-
+G99|agent-01M9SA46N8C91VSY2G6QF1HPZ1||OPEN||-|-
+G100|agent-01M9Q9M064PVSJXG3XY8N93V3Z||OPEN||-|-
+C-01|وكيل الاستخراج||OPEN||-|-
+C-02|agent-01M9SA4YPPXQX4300XQRZDF9ZS||OPEN||-|-
+C-03|agent-01M9SAC8ZAZDKQM6FCK6ZNETZM||OPEN||-|-
+C-04|agent-01M9Q00BBZYA2ZXAMR9BR59HZV||OPEN||-|-
+C-05|agent-01M9Q28Q06JDKDK65951H0ZMVX||OPEN||-|-
+C-08|وكيل المراجعة||FAIL||-|-
+C-09|وكيل المراجعة||HOLD||-|-
 D-01|main||FAIL||-|-
-D-02|وكيل جيت هاب||OPEN||-|-
+D-02|agent-01M9S841RSN59FE8HHK1X3HH19||OPEN||-|-
 D-03|وكيل الأمان||HOLD||-|-
 D-04|وكيل الأمان||HOLD||-|-
 D-05|وكيل الأمان||HOLD||-|-
 D-06|وكيل الأمان||FAIL||-|-
-D-07|وكيل الواجهة||OPEN||-|-
+D-07|وكيل الواجهة||HOLD||-|-
 D-08|main||HOLD||-|-
-D-09|وكيل الواجهة||OPEN||-|-
+D-09|وكيل الواجهة||HOLD||-|-
 D-10|main||HOLD||-|-
 D-11|main||HOLD||-|-
 D-12|main||HOLD||-|-
@@ -86,20 +127,149 @@ D-15|main||FAIL||-|-
 D-16|main||HOLD||-|-
 D-17|main||HOLD||-|-
 D-18|main||FAIL||-|-
-D-19|وكيل الكوربس||OPEN||-|-
+D-19|agent-01M9R1R3TCTD4BZ74X38DAA8Q4||OPEN||-|-
 D-20|main||FAIL||-|-
-D-21|وكيل المراجعة||OPEN||-|-
+D-21|وكيل المراجعة||HOLD||-|-
 D-22|main||FAIL||-|-
 D-23|task:build||FAIL||-|-
-D-25|agent||OPEN||-|-
-D-26|agent||OPEN||-|-
-D-27|content||OPEN||-|-
-D-28|content||OPEN||-|-
-D-29|content||OPEN||-|-
+D_FRAME_D09|وكيل المحتوى||FAIL||-|-
+D-25|agent-01M9S7DX15PQNZD96FXCVTXKM3||OPEN||-|-
+D-26|agent-01M9S81DS1D64Y9CD62Q6YF07N||OPEN||-|-
+D-27|agent-01M9QG8JGH2CQRZYNTJHSRRQ5F||OPEN||-|-
+D-28|agent-01M9Q4W6GGC4X1MF85XFKDSB7G||OPEN||-|-
+D-29|agent-01M9S7RBXF1C7Y1MZY9405V8C6||OPEN||-|-
+A11Y-REDUCE-MOTION|وكيل الواجهة||FAIL||-|-
+NAV-LIB-BOOK-DEEP|وكيل الواجهة||HOLD||-|-
+GATES-PATHS-APP|وكيل الريبو||FAIL||-|-
+G140-SOURCE-GATE|وكيل الواجهة||FAIL||-|-
+HIFZ-WRITE-NO-SIGNAL|وكيل الريبو||HOLD||-|-
+UNMEASURED-REF-TREE|main||OPEN||-|-
+GATE-XML-NO-EVIDENCE|agent-01M9RZ0G4JHMRWHWTRZGY17F20||OPEN||-|-
+REVIVE-UNWIRED|وكيل الإصلاح (شاشة) + وكيل المسحة (تلقائي)||FAIL||-|-
+FEATURE-NO-CONSUMER-SURAHMAP|وكيل الواجهة||HOLD||-|-
+TEST-IN-WRONG-MODULE-GHARIB|الـCI||OPEN||-|-
+OJ C01-LINE-SPLIT|وكيل المحتوى||HOLD||-|-
+FEATURE-NO-CONSUMER-BOOKSCREEN|وكيل المكتبة||OPEN||-|-
+FEATURE-NO-CONSUMER-PLACELINE|وكيل الواجهة||HOLD||-|-
+FEATURE-NO-CONSUMER-LIBFAST|agent-01M9QP4NX7KGG5YRP5X0JQWEAF||OPEN||-|-
+ASK-BID-SOURCE-MISSING|task:build||OPEN||-|-
+ASK-HADITH-SCOPE-TWO-FILES|agent-01M9S9WMBCB70K70WJ69MZ2B24||OPEN||-|-
+CATALOG-MISSING-8|وكيل المحتوى||HOLD||-|-
+INDEX-COUNTS-FOOTNOTES|وكيل المحتوى||HOLD||-|-
+BAGH-TRUNCATED-NO-SOURCE|وكيل المحتوى||HOLD||-|-
+HADITH-PART-FILES-EMPTY|وكيل التصميم||OPEN||-|-
+ASK-PATTERNS-GAPS|وكيل المحتوى||OPEN||-|-
+OI-BOOKS-HANDMAINTAINED|وكيل المحتوى||HOLD||-|-
+BID-DELETE-QUESTION|محمد||OPEN||-|-
+OI-EMPTY-BOTH-258|محتوى||OPEN||-|-
+G125-BOOKSCREEN-ORPHAN|وكيل البناء||HOLD||-|-
+GATES-READ-DISK-LZMA-ONLY|وكيل البناء||HOLD||-|-
+OI-PACK-DISK-DUPLICATE-Q|قرار محمد||OPEN||-|-
+APP-UNIT-TESTS-NEVER-COMPILED|وكيل البناء||HOLD||-|-
+ATOMIC-RESTORE-LEAK|وكيل البناء||HOLD||-|tools/../app/src/main/java/com/zadmuslim/app2/AtomicIo.kt + 
+LINT-NEVER-RUNS|وكيل البناء||HOLD||-|طلب main 2026-12-13
+DETEKT-NO-BASELINE|وكيل البناء||HOLD||-|طلب main 2026-12-13
+BASELINE-PROFILES-MISSING|وكيل البناء||HOLD||-|طلب main 2026-12-13
+B20TOOLS-TEXT-CLIPPED|وكيل التصميم||HOLD||-|تقرير task 2026-12-13
+RTL-LINT-DISABLED|وكيل البناء||HOLD||-|طلب main 2026-12-13
+SCREEN-CHIP-DESIGN|وكيل التصميم||HOLD||-|طلب main 2026-12-13 (من محمد)
+APP-SUITE-MOVED-TO-SHARDS|وكيل البناء||FAIL||-|قرار task بتفويض main 2026-12-13
+CI-CHECKOUT-SIZE|وكيل البناء||HOLD||-|طلب main 2026-12-13
+CI-FORKS-PARALLEL|وكيل البناء||HOLD||-|طلب main 2026-12-13
+ROBOLECTRIC-JARS-CACHE|وكيل البناء||HOLD||-|طلب main 2026-12-13
+CONTENT-PIPELINE-SPLIT|وكيل البناء||HOLD||-|طلب main 2026-12-13
+NIGHTLY-WARMUP-JOB|وكيل البناء||HOLD||-|طلب main 2026-12-13
+MUHASABA-DAILYHADITH|وكيل البناء||HOLD||-|باتش من main 2026-12-13
+HIDDEN-BOOKS-142|وكيل المحتوى||HOLD||-|طلب main 2026-12-13
+EMPTY-INDEX-VISIBLE-18|وكيل المحتوى||HOLD||-|طلب main 2026-12-13
+R19-COMMENT-FALSE-POSITIVE|وكيل البناء||FAIL||-|بوابة R19 نفسها
+CONFIG-CACHE-REGRESSION|وكيل البناء||HOLD||-|أمر main 2026-12-13
+PACK-GROWTH-UNEXPLAINED|وكيل البناء||FAIL||-|طلب main 2026-12-13
+TAHAWIYYA-REMOVAL-CONFIRMED|وكيل المحتوى||FAIL||-|أمر main 2026-12-13
+CANARY-GUARDS-SWEEP|وكيل البناء||HOLD||-|أمر main 2026-12-13
+RED-GATES-G8-G22-G23|وكيل البناء||HOLD||-|أمر main 2026-12-13
+SICO-GUI-REJECTED|وكيل المحتوى||FAIL||-|قياس main على الجهاز الصغير 2026-12-13
 
 CLOSED|id|evidence
 
 EVENTS|id|event|owner|detail
--|DAEMON_STALE|daemon|gap_minutes=124
--|RATE_INFLATION_BLOCKED|-|claimed=0.89 prev=0.00
--|METHOD_CHANGE_REQUIRED|main|effort_probes=12 output_closed=0 streak=9
+-|INVALID_NO_DEADLINE|-|n=100 ids=G54,G50,G56,G57,G58,G63,G64,G65,G68,G69,G79,G80,G81,G82,G83,G84,G86,G99,G100,C-01
+READER-PAPERTONE-UNWIRED|ROLLBACK_NO_EVIDENCE|وكيل التصميم|-
+C-08|ROLLBACK_NO_EVIDENCE|وكيل المراجعة|-
+D_FRAME_D09|ROLLBACK_NO_EVIDENCE|وكيل المحتوى|-
+A11Y-REDUCE-MOTION|ROLLBACK_NO_EVIDENCE|وكيل الواجهة|-
+GATES-PATHS-APP|ROLLBACK_NO_EVIDENCE|وكيل الريبو|-
+G140-SOURCE-GATE|ROLLBACK_NO_ROOT_CAUSE|وكيل الواجهة|-
+REVIVE-UNWIRED|ROLLBACK_NO_EVIDENCE|وكيل الإصلاح (شاشة) + وكيل المسحة (تلقائي)|-
+APP-SUITE-MOVED-TO-SHARDS|ROLLBACK_NO_EVIDENCE|وكيل البناء|-
+R19-COMMENT-FALSE-POSITIVE|ROLLBACK_NO_EVIDENCE|وكيل البناء|-
+PACK-GROWTH-UNEXPLAINED|ROLLBACK_NO_EVIDENCE|وكيل البناء|-
+TAHAWIYYA-REMOVAL-CONFIRMED|ROLLBACK_NO_EVIDENCE|وكيل المحتوى|-
+SICO-GUI-REJECTED|ROLLBACK_NO_EVIDENCE|وكيل المحتوى|-
+C-09|HOLD_OWNER_BLOCKED|وكيل المراجعة|-
+D-07|HOLD_OWNER_BLOCKED|وكيل الواجهة|-
+D-09|HOLD_OWNER_BLOCKED|وكيل الواجهة|-
+D-21|HOLD_OWNER_BLOCKED|وكيل المراجعة|-
+NAV-LIB-BOOK-DEEP|HOLD_OWNER_BLOCKED|وكيل الواجهة|-
+HIFZ-WRITE-NO-SIGNAL|HOLD_OWNER_BLOCKED|وكيل الريبو|-
+FEATURE-NO-CONSUMER-SURAHMAP|HOLD_OWNER_BLOCKED|وكيل الواجهة|-
+OJ C01-LINE-SPLIT|HOLD_OWNER_BLOCKED|وكيل المحتوى|-
+FEATURE-NO-CONSUMER-PLACELINE|HOLD_OWNER_BLOCKED|وكيل الواجهة|-
+CATALOG-MISSING-8|HOLD_OWNER_BLOCKED|وكيل المحتوى|-
+INDEX-COUNTS-FOOTNOTES|HOLD_OWNER_BLOCKED|وكيل المحتوى|-
+BAGH-TRUNCATED-NO-SOURCE|HOLD_OWNER_BLOCKED|وكيل المحتوى|-
+OI-BOOKS-HANDMAINTAINED|HOLD_OWNER_BLOCKED|وكيل المحتوى|-
+G125-BOOKSCREEN-ORPHAN|HOLD_OWNER_BLOCKED|وكيل البناء|-
+GATES-READ-DISK-LZMA-ONLY|HOLD_OWNER_BLOCKED|وكيل البناء|-
+APP-UNIT-TESTS-NEVER-COMPILED|HOLD_OWNER_BLOCKED|وكيل البناء|-
+ATOMIC-RESTORE-LEAK|HOLD_OWNER_BLOCKED|وكيل البناء|-
+LINT-NEVER-RUNS|HOLD_OWNER_BLOCKED|وكيل البناء|-
+DETEKT-NO-BASELINE|HOLD_OWNER_BLOCKED|وكيل البناء|-
+BASELINE-PROFILES-MISSING|HOLD_OWNER_BLOCKED|وكيل البناء|-
+B20TOOLS-TEXT-CLIPPED|HOLD_OWNER_BLOCKED|وكيل التصميم|-
+RTL-LINT-DISABLED|HOLD_OWNER_BLOCKED|وكيل البناء|-
+SCREEN-CHIP-DESIGN|HOLD_OWNER_BLOCKED|وكيل التصميم|-
+CI-CHECKOUT-SIZE|HOLD_OWNER_BLOCKED|وكيل البناء|-
+CI-FORKS-PARALLEL|HOLD_OWNER_BLOCKED|وكيل البناء|-
+ROBOLECTRIC-JARS-CACHE|HOLD_OWNER_BLOCKED|وكيل البناء|-
+CONTENT-PIPELINE-SPLIT|HOLD_OWNER_BLOCKED|وكيل البناء|-
+NIGHTLY-WARMUP-JOB|HOLD_OWNER_BLOCKED|وكيل البناء|-
+MUHASABA-DAILYHADITH|HOLD_OWNER_BLOCKED|وكيل البناء|-
+HIDDEN-BOOKS-142|HOLD_OWNER_BLOCKED|وكيل المحتوى|-
+EMPTY-INDEX-VISIBLE-18|HOLD_OWNER_BLOCKED|وكيل المحتوى|-
+CONFIG-CACHE-REGRESSION|HOLD_OWNER_BLOCKED|وكيل البناء|-
+CANARY-GUARDS-SWEEP|HOLD_OWNER_BLOCKED|وكيل البناء|-
+RED-GATES-G8-G22-G23|HOLD_OWNER_BLOCKED|وكيل البناء|-
+-|DAEMON_STALE|daemon|gap_minutes=1105
+UNMEASURED-REF-TREE|DISPATCH|main|severity=
+G54|DISPATCH|وكيل الحزم|severity=
+G57|DISPATCH|صاحب الشجرة|severity=
+C-01|DISPATCH|وكيل الاستخراج|severity=
+G83|DISPATCH|وكيل الشاشات|severity=
+ASK-BID-SOURCE-MISSING|DISPATCH|task:build|severity=
+TEST-IN-WRONG-MODULE-GHARIB|DISPATCH|الـCI|severity=
+FEATURE-NO-CONSUMER-BOOKSCREEN|DISPATCH|وكيل المكتبة|severity=
+BID-DELETE-QUESTION|DISPATCH|محمد|severity=
+OI-EMPTY-BOTH-258|DISPATCH|محتوى|severity=
+G58|DISPATCH_READY|agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F|from=صاحب الشجرة severity=
+G79|DISPATCH_READY|agent-01M9S814EZWWRJ3C2M29YRD6XD|from=صاحب الشجرة severity=
+G99|DISPATCH_READY|agent-01M9SA46N8C91VSY2G6QF1HPZ1|from=صاحب الشجرة severity=
+G100|DISPATCH_READY|agent-01M9Q9M064PVSJXG3XY8N93V3Z|from=صاحب الشجرة severity=
+C-02|DISPATCH_READY|agent-01M9SA4YPPXQX4300XQRZDF9ZS|from=وكيل الاستخراج severity=
+C-03|DISPATCH_READY|agent-01M9SAC8ZAZDKQM6FCK6ZNETZM|from=وكيل الاستخراج severity=
+C-04|DISPATCH_READY|agent-01M9Q00BBZYA2ZXAMR9BR59HZV|from=وكيل الاستخراج severity=
+C-05|DISPATCH_READY|agent-01M9Q28Q06JDKDK65951H0ZMVX|from=وكيل الاستخراج severity=
+D-02|DISPATCH_READY|agent-01M9S841RSN59FE8HHK1X3HH19|from=وكيل جيت هاب severity=
+D-19|DISPATCH_READY|agent-01M9R1R3TCTD4BZ74X38DAA8Q4|from=وكيل الكوربس severity=
+D-25|DISPATCH_READY|agent-01M9S7DX15PQNZD96FXCVTXKM3|from=agent severity=
+D-26|DISPATCH_READY|agent-01M9S81DS1D64Y9CD62Q6YF07N|from=agent severity=
+D-27|DISPATCH_READY|agent-01M9QG8JGH2CQRZYNTJHSRRQ5F|from=content severity=
+D-28|DISPATCH_READY|agent-01M9Q4W6GGC4X1MF85XFKDSB7G|from=content severity=
+D-29|DISPATCH_READY|agent-01M9S7RBXF1C7Y1MZY9405V8C6|from=content severity=
+GATE-XML-NO-EVIDENCE|DISPATCH_READY|agent-01M9RZ0G4JHMRWHWTRZGY17F20|from=main severity=
+FEATURE-NO-CONSUMER-LIBFAST|DISPATCH_READY|agent-01M9QP4NX7KGG5YRP5X0JQWEAF|from=وكيل المكتبة severity=
+ASK-HADITH-SCOPE-TWO-FILES|DISPATCH_READY|agent-01M9S9WMBCB70K70WJ69MZ2B24|from=task:build severity=
+HADITH-PART-FILES-EMPTY|DISPATCH_READY|وكيل التصميم|from=task:build severity=
+ASK-PATTERNS-GAPS|DISPATCH_READY|وكيل المحتوى|from=task:build severity=
+OI-PACK-DISK-DUPLICATE-Q|DISPATCH_READY|قرار محمد|from=محتوى severity=
+-|METHOD_CHANGE_REQUIRED|main|effort_probes=12 output_closed=0 streak=10

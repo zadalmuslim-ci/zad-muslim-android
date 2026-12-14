@@ -1,44 +1,44 @@
 id	kind	title	owner	deadline	status	severity	probe	expect	before_ref	evidence	na_reason	na_streak	reassign	opened_cycle	closed_cycle	source	deps	claimed	blocked_since	root_cause	canary	probe2	reviewer	na_prev_reason
-READER-PAPERTONE-UNWIRED			وكيل التصميم		closed					verified=0 PaperToneTest.kt موجود في الشجرة at 3994aa76 — PASS لسه مش مقيس في رن (مش هدّعي قياس مش حاصل)	—													
-G54			وكيل الحزم		open																			
+READER-PAPERTONE-UNWIRED			وكيل التصميم		FAIL					verified=0 PaperToneTest.kt موجود في الشجرة at 3994aa76 — PASS لسه مش مقيس في رن (مش هدّعي قياس مش حاصل)	—				10									
+G54			وكيل الحزم		OPEN													10						
 G50			وكيل الحزم		N/A						غير مقيس: مفيش باك في الشجرة ولا في app/build/outputs/content ولا في ZAD_CORPUS — المحتوى غير مقيس (N/A مش PASS)													
 G56			وكيل الحزم		N/A						غير مقيس: كل المانيفستات يتيمة بلا .pack (5) — مفيش باك متشحن يخفي حاجة													
-G57			صاحب الشجرة		open																			
-G58			صاحب الشجرة		open																			
+G57			صاحب الشجرة		OPEN													10						
+G58			agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F		OPEN													10						
 G63			وكيل المحتوى		N/A						غير مقيس: مفيش quran.js أو quran_pages.json مقروء													
 G64			وكيل المحتوى		N/A						غير مقيس: مفيش quran.js مقروء													
 G65			وكيل المحتوى		N/A						غير مقيس: مفيش quran.js أو quran_pages.json مقروء													
 G68			وكيل المحتوى		N/A						غير مقيس: [G68] مش لاقي app/src/main/assets/data/content-lines.json													
 G69			وكيل الاستخراج		N/A						غير مقيس: مفيش أي مجلد مقيس — العناوين مش متحققة													
-G79			صاحب الشجرة		open																			
+G79			agent-01M9S814EZWWRJ3C2M29YRD6XD		OPEN													10						
 G80			صاحب الشجرة		N/A						غير مقيس: الكيستور مش موجود: /tmp/kt/keys/zad-release.jks (ظبّط ZAD_STORE_FILE)													
 G81			صاحب الشجرة		N/A						غير مقيس: الكومبايل الأخضر مش معناه الشجرة بتختبر — التستات مش بتترجم (1 خطأ) — /downloads/head/gradlew: 5: exec: gradle: Permission denied													
 G82			صاحب الشجرة		N/A						غير مقيس: مفيش رسم متولد (app/build/test-out/screens/render) — التست مرسمش، فالمراجع مش مقارنة (N/A مش PASS)													
-G83			وكيل الشاشات		open																			
+G83			وكيل الشاشات		OPEN													10						
 G84			وكيل المحتوى		N/A						غير مقيس: مفيش مجلد نصوص كتب على الشجرة (app/src/main/assets/vol/data) — N/A مش PASS													
 G86			وكيل الحزم		N/A						غير مقيس: مفيش حزمة مشحونة — بصمات الحزم غير مقيسة (N/A مش PASS)													
-G99			صاحب الشجرة		open																			
-G100			صاحب الشجرة		open																			
-C-01			وكيل الاستخراج		open																			
-C-02			وكيل الاستخراج		open																			
-C-03			وكيل الاستخراج		open																			
-C-04			وكيل الاستخراج		open																			
-C-05			وكيل الاستخراج		open																			
-C-06			قرار محمد		accepted																			
-C-07			قرار محمد		accepted																			
-C-08			وكيل المراجعة		closed					description_only — tools/defects/library-audit.tsv:29 (BASE_UNCOVERED=setOf() · BASELINE_MAX=0 · تستات سلوك بالاسم في INTEGRATION_MAP.tsv) — مفيش رقم قبل/بعد														
-C-09			وكيل المراجعة		open																			
+G99			agent-01M9SA46N8C91VSY2G6QF1HPZ1		OPEN													10						
+G100			agent-01M9Q9M064PVSJXG3XY8N93V3Z		OPEN													10						
+C-01			وكيل الاستخراج		OPEN													10						
+C-02			agent-01M9SA4YPPXQX4300XQRZDF9ZS		OPEN													10						
+C-03			agent-01M9SAC8ZAZDKQM6FCK6ZNETZM		OPEN													10						
+C-04			agent-01M9Q00BBZYA2ZXAMR9BR59HZV		OPEN													10						
+C-05			agent-01M9Q28Q06JDKDK65951H0ZMVX		OPEN													10						
+C-06			قرار محمد		ACCEPTED																			
+C-07			قرار محمد		ACCEPTED																			
+C-08			وكيل المراجعة		FAIL					description_only — tools/defects/library-audit.tsv:29 (BASE_UNCOVERED=setOf() · BASELINE_MAX=0 · تستات سلوك بالاسم في INTEGRATION_MAP.tsv) — مفيش رقم قبل/بعد					10									
+C-09			وكيل المراجعة		HOLD																			
 C-10			صاحب الشجرة		N/A						غير مقيس: مفيش بيئة تشغيل													
 C-11			صاحب الشجرة		N/A						غير مقيس: البوابة على شجرتي بس؛ الشجرة الرسمية لسه ما استلمتش الباتش													
 D-01			main		FAIL						—				1									
-D-02			وكيل جيت هاب		OPEN						—							1						
+D-02			agent-01M9S841RSN59FE8HHK1X3HH19		OPEN						—							10						
 D-03			وكيل الأمان		HOLD						—													
 D-04			وكيل الأمان		HOLD						—													
 D-05			وكيل الأمان		HOLD						—													
 D-06			وكيل الأمان		FAIL						—				1									
-D-07			وكيل الواجهة		OPEN						—							1						
+D-07			وكيل الواجهة		HOLD						—							1						
 D-08			main		HOLD						—													
-D-09			وكيل الواجهة		OPEN						—													
+D-09			وكيل الواجهة		HOLD						—													
 D-10			main		HOLD						—													
 D-11			main		HOLD						—													
 D-12			main		HOLD						—													
@@ -48,44 +48,44 @@ D-15			main		FAIL						—				1
 D-16			main		HOLD						—													
 D-17			main		HOLD						—													
 D-18			main		FAIL						—				1									
-D-19			وكيل الكوربس		OPEN						—							1						
+D-19			agent-01M9R1R3TCTD4BZ74X38DAA8Q4		OPEN						—							10						
 D-20			main		FAIL						—				1									
-D-21			وكيل المراجعة		OPEN						—							1						
+D-21			وكيل المراجعة		HOLD						—							1						
 D-22			main		FAIL						—				1									
 D-23			task:build		FAIL										1									
-D_FRAME_D09			وكيل المحتوى		closed					description_only — tools/defects/library-audit.tsv:56 (الكود اتشال مع الأصل mushaf/frame_d09_1332x2808.webp) — مفيش رقم قبل/بعد														
-D-25			agent		OPEN													1						
-D-26			agent		OPEN																			
-D-27			content		OPEN													1						
-D-28			content		OPEN																			
-D-29			content		OPEN																			
-A11Y-REDUCE-MOTION			وكيل الواجهة		closed					description_only — tools/defects/library-audit.tsv:62 (٠ قراءة لـANIMATOR_DURATION_SCALE قبل 2026-12-12، اتصلح في zadEnter) — مفيش رقم قبل/بعد في الدفتر														
-NAV-LIB-BOOK-DEEP			وكيل الواجهة		open						مؤجل بقرار المالك 2026-12-12													
-GATES-PATHS-APP			وكيل الريبو		closed					description_only — tools/defects/library-audit.tsv:64 (paths في gates.yml اتوسّعت على ab8d425: 5 مجلدات + assets، كانت tools/** بس) — مفيش رقم قبل/بعد في الدفتر														
-G140-SOURCE-GATE			وكيل الواجهة		closed					verified=1 G140 PASS at 9368e36d (محليًا على الشجرة المدفوعة: باقي_في_العرض=0 · غير_ASCII_قبل=113754096 بعد=113754096)														
-HIFZ-WRITE-NO-SIGNAL			وكيل الريبو		open																			
-UNMEASURED-REF-TREE			main		open						—													
-GATE-XML-NO-EVIDENCE			main		open						—													
+D_FRAME_D09			وكيل المحتوى		FAIL					description_only — tools/defects/library-audit.tsv:56 (الكود اتشال مع الأصل mushaf/frame_d09_1332x2808.webp) — مفيش رقم قبل/بعد					10									
+D-25			agent-01M9S7DX15PQNZD96FXCVTXKM3		OPEN													10						
+D-26			agent-01M9S81DS1D64Y9CD62Q6YF07N		OPEN													10						
+D-27			agent-01M9QG8JGH2CQRZYNTJHSRRQ5F		OPEN													10						
+D-28			agent-01M9Q4W6GGC4X1MF85XFKDSB7G		OPEN													10						
+D-29			agent-01M9S7RBXF1C7Y1MZY9405V8C6		OPEN													10						
+A11Y-REDUCE-MOTION			وكيل الواجهة		FAIL					description_only — tools/defects/library-audit.tsv:62 (٠ قراءة لـANIMATOR_DURATION_SCALE قبل 2026-12-12، اتصلح في zadEnter) — مفيش رقم قبل/بعد في الدفتر					10									
+NAV-LIB-BOOK-DEEP			وكيل الواجهة		HOLD						مؤجل بقرار المالك 2026-12-12													
+GATES-PATHS-APP			وكيل الريبو		FAIL					description_only — tools/defects/library-audit.tsv:64 (paths في gates.yml اتوسّعت على ab8d425: 5 مجلدات + assets، كانت tools/** بس) — مفيش رقم قبل/بعد في الدفتر					10									
+G140-SOURCE-GATE			وكيل الواجهة		FAIL					verified=1 G140 PASS at 9368e36d (محليًا على الشجرة المدفوعة: باقي_في_العرض=0 · غير_ASCII_قبل=113754096 بعد=113754096)					10									
+HIFZ-WRITE-NO-SIGNAL			وكيل الريبو		HOLD																			
+UNMEASURED-REF-TREE			main		OPEN						—							10						
+GATE-XML-NO-EVIDENCE			agent-01M9RZ0G4JHMRWHWTRZGY17F20		OPEN						—							10						
 D-30			وكيل المحتوى		N/A						الملف مش مقروء من الكود؛ الإشارة الوحيدة تعليق تاريخي													
-REVIVE-UNWIRED			وكيل الإصلاح (شاشة) + وكيل المسحة (تلقائي)		closed					verified=0 RepairWiringTest.kt موجود في الشجرة at 3994aa76 — PASS لسه مش مقيس في رن (مش هدّعي قياس مش حاصل)														
-FEATURE-NO-CONSUMER-SURAHMAP			وكيل الواجهة		open						—													
-TEST-IN-WRONG-MODULE-GHARIB			الـCI		open					صفر أثر في الشجرة — رجع open (كان مقفول بكلام)	—													
-OJ C01-LINE-SPLIT			وكيل المحتوى		open						—													
-FEATURE-NO-CONSUMER-BOOKSCREEN			وكيل المكتبة		open						—													
-FEATURE-NO-CONSUMER-PLACELINE			وكيل الواجهة		open						—													
-FEATURE-NO-CONSUMER-LIBFAST			وكيل المكتبة		open						—													
-ASK-BID-SOURCE-MISSING			task:build		open						—													
-ASK-HADITH-SCOPE-TWO-FILES			task:build		open						—													
-CATALOG-MISSING-8			وكيل المحتوى		open																			
-INDEX-COUNTS-FOOTNOTES			وكيل المحتوى		open																			
-BAGH-TRUNCATED-NO-SOURCE			وكيل المحتوى		open					صفر أثر في الشجرة — رجع open (كان مقفول بكلام)														
-HADITH-PART-FILES-EMPTY			task:build		open						—													
-ASK-PATTERNS-GAPS			task:build		open						—													
-OI-BOOKS-HANDMAINTAINED			وكيل المحتوى		open						—													
-BID-DELETE-QUESTION			محمد		open						—													
-OI-EMPTY-BOTH-258			محتوى		open																			
-G125-BOOKSCREEN-ORPHAN			وكيل البناء		open						—													
-GATES-READ-DISK-LZMA-ONLY			وكيل البناء		open					"مقيس 2026-12-13 على 042b598f: كل 511 ملف .lzma على القرص شكلهم DB.oi[""…""]= · أقسام=645,422 (نفس رقم G122 بالحرف) · صفر ملف بشكل DB.fiqhBooks على القرص. oi_new6.pack (2,542,145 بايت) مش بيتقرا من _g107_load (gates.py:6369 بيدوّر في مجلدات .lzma بس) ولا من بوابات العناوين. الحدود: جوّه الباك مش مقيس — الباك مش بيفك بالأداة المتاحة."	—													
-OI-PACK-DISK-DUPLICATE-Q			محتوى		open					سؤال مفتوح، مش مقيس: خمس كتب (admuf · asbab · khuz · umm · kitsunna) موجودة كـ.lzma على القرص (admuf01 · asbab01 · khuz01-04 متأكدين على القرص) ومحتواها كمان في oi_new6.pack بشكل DB.fiqhBooks. لو الاتنين نفس المحتوى ⇒ بايتات مكررة في APK حجمه 294 ميجا. مش مقيس: الباك مش بيفك عندي (Corrupt input data) فمفيش مقارنة بايتات. مفيش حذف ولا تغيير لحد ما يتقاس.	—													
-APP-UNIT-TESTS-NEVER-COMPILED			وكيل البناء		open					مقيس 2026-12-13: أول رأس بيوصل لـ:app:compileDebugUnitTestKotlin (87e050a6 ثم ff00ec19) طلع ٥ ملفات بأخطاء كومبايل — NarratorCardsAppTest.kt:70/71/72 (.first/.second على Row مش Pair) · NarratorIndexGateTest.kt:27 (buildFromDir مش موجود — اسم في تعليق توثيقي بس) · PerfJankTest.kt:23 (FrameData(Long,Boolean) والتوقيع (Long,Long,Boolean)) · RemindersTest.kt:110 (shadowOf(Context).denyPermissions — الميثود على ShadowApplication) · SelfCheckContractTest.kt:28 (interpolation لـ r جوّه نص عادي). كل الرؤوس اللي قبل كده كانت بتقع في كومبايل الـmain، فمجموعة app/src/test ما اترجمتش ولا مرة وتستات الوحدة فيها ما اتقاستش ولا مرة — وكانت محسوبة في التقارير على إنها موجودة.	—													
-ATOMIC-RESTORE-LEAK			وكيل البناء		open					مقيس 2026-12-13 في أول تشغيل لـ:app:testDebugUnitTest (رن 150895990680 · bb70ba99): ٢٣ DirectoryNotEmptyException + ٣ NoSuchFileException في «ERROR: Failed to destroy temp directory» من Robolectric. الأسماء: files/data (مجلد) وملفات *.restore زي surah_map_048.json.9811806052567998408.restore و topic_index.js.10476527398985415313.restore. مش فشل تست (الـ١٢١ فشل مابينهم ولا واحد) — تسريب: المسار بيسب وراه ملفات مؤقتة/restore مفتوحة أو غير محذوفة، فRobolectric مايقدرش يمسح مجلد البيانات بعد التست.						tools/../app/src/main/java/com/zadmuslim/app2/AtomicIo.kt + مسار الاستبدال (.restore)								
+REVIVE-UNWIRED			وكيل الإصلاح (شاشة) + وكيل المسحة (تلقائي)		FAIL					verified=0 RepairWiringTest.kt موجود في الشجرة at 3994aa76 — PASS لسه مش مقيس في رن (مش هدّعي قياس مش حاصل)					10									
+FEATURE-NO-CONSUMER-SURAHMAP			وكيل الواجهة		HOLD						—													
+TEST-IN-WRONG-MODULE-GHARIB			الـCI		OPEN					صفر أثر في الشجرة — رجع open (كان مقفول بكلام)	—							10						
+OJ C01-LINE-SPLIT			وكيل المحتوى		HOLD						—													
+FEATURE-NO-CONSUMER-BOOKSCREEN			وكيل المكتبة		OPEN						—							10						
+FEATURE-NO-CONSUMER-PLACELINE			وكيل الواجهة		HOLD						—													
+FEATURE-NO-CONSUMER-LIBFAST			agent-01M9QP4NX7KGG5YRP5X0JQWEAF		OPEN						—							10						
+ASK-BID-SOURCE-MISSING			task:build		OPEN						—							10						
+ASK-HADITH-SCOPE-TWO-FILES			agent-01M9S9WMBCB70K70WJ69MZ2B24		OPEN						—							10						
+CATALOG-MISSING-8			وكيل المحتوى		HOLD																			
+INDEX-COUNTS-FOOTNOTES			وكيل المحتوى		HOLD																			
+BAGH-TRUNCATED-NO-SOURCE			وكيل المحتوى		HOLD					صفر أثر في الشجرة — رجع open (كان مقفول بكلام)														
+HADITH-PART-FILES-EMPTY			وكيل التصميم		OPEN						—							10						
+ASK-PATTERNS-GAPS			وكيل المحتوى		OPEN						—							10						
+OI-BOOKS-HANDMAINTAINED			وكيل المحتوى		HOLD						—													
+BID-DELETE-QUESTION			محمد		OPEN						—							10						
+OI-EMPTY-BOTH-258			محتوى		OPEN													10						
+G125-BOOKSCREEN-ORPHAN			وكيل البناء		HOLD						—													
+GATES-READ-DISK-LZMA-ONLY			وكيل البناء		HOLD					"مقيس 2026-12-13 على 042b598f: كل 511 ملف .lzma على القرص شكلهم DB.oi[""…""]= · أقسام=645,422 (نفس رقم G122 بالحرف) · صفر ملف بشكل DB.fiqhBooks على القرص. oi_new6.pack (2,542,145 بايت) مش بيتقرا من _g107_load (gates.py:6369 بيدوّر في مجلدات .lzma بس) ولا من بوابات العناوين. الحدود: جوّه الباك مش مقيس — الباك مش بيفك بالأداة المتاحة."	—													
+OI-PACK-DISK-DUPLICATE-Q			قرار محمد		OPEN					سؤال مفتوح، مش مقيس: خمس كتب (admuf · asbab · khuz · umm · kitsunna) موجودة كـ.lzma على القرص (admuf01 · asbab01 · khuz01-04 متأكدين على القرص) ومحتواها كمان في oi_new6.pack بشكل DB.fiqhBooks. لو الاتنين نفس المحتوى ⇒ بايتات مكررة في APK حجمه 294 ميجا. مش مقيس: الباك مش بيفك عندي (Corrupt input data) فمفيش مقارنة بايتات. مفيش حذف ولا تغيير لحد ما يتقاس.	—							10						
+APP-UNIT-TESTS-NEVER-COMPILED			وكيل البناء		HOLD					مقيس 2026-12-13: أول رأس بيوصل لـ:app:compileDebugUnitTestKotlin (87e050a6 ثم ff00ec19) طلع ٥ ملفات بأخطاء كومبايل — NarratorCardsAppTest.kt:70/71/72 (.first/.second على Row مش Pair) · NarratorIndexGateTest.kt:27 (buildFromDir مش موجود — اسم في تعليق توثيقي بس) · PerfJankTest.kt:23 (FrameData(Long,Boolean) والتوقيع (Long,Long,Boolean)) · RemindersTest.kt:110 (shadowOf(Context).denyPermissions — الميثود على ShadowApplication) · SelfCheckContractTest.kt:28 (interpolation لـ r جوّه نص عادي). كل الرؤوس اللي قبل كده كانت بتقع في كومبايل الـmain، فمجموعة app/src/test ما اترجمتش ولا مرة وتستات الوحدة فيها ما اتقاستش ولا مرة — وكانت محسوبة في التقارير على إنها موجودة.	—													
+ATOMIC-RESTORE-LEAK			وكيل البناء		HOLD					مقيس 2026-12-13 في أول تشغيل لـ:app:testDebugUnitTest (رن 150895990680 · bb70ba99): ٢٣ DirectoryNotEmptyException + ٣ NoSuchFileException في «ERROR: Failed to destroy temp directory» من Robolectric. الأسماء: files/data (مجلد) وملفات *.restore زي surah_map_048.json.9811806052567998408.restore و topic_index.js.10476527398985415313.restore. مش فشل تست (الـ١٢١ فشل مابينهم ولا واحد) — تسريب: المسار بيسب وراه ملفات مؤقتة/restore مفتوحة أو غير محذوفة، فRobolectric مايقدرش يمسح مجلد البيانات بعد التست.						tools/../app/src/main/java/com/zadmuslim/app2/AtomicIo.kt + مسار الاستبدال (.restore)								
