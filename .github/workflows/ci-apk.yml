@@ -38,6 +38,14 @@ jobs:
       RELEASE_CERT_PIN: e9dfd9a4368fed0c0c47e00239a9bd767ff94c624d715fbd97ec270e34a05428
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          # 2026-12-14 (قرار main): الفهرس اللي بيتشحن لازم يتبنى ببايثون مثبّتة. البناء حتمي
+          # جوّه البيئة (بنائين بنفس الـraw_md5)، لكن النسخة كانت مجهولة: مفيش setup-python
+          # ومفيش سطر بيطبعها، وubuntu-latest بيغيّرها مع الوقت ⇒ البصمة في Integrity.kt مستعصية على الاستقرار.
+          python-version: '3.10'
+      - name: نسخة بايثون اللي بتبني الفهرس (لازم تبان في اللوج)
+        run: python3 -V
         with:
           # نفس الـsha اللي CI قاسه — مش رأس الفرع، لأنه ممكن يكون اتحرك
           ref: ${{ github.event.workflow_run.head_sha || github.ref }}
