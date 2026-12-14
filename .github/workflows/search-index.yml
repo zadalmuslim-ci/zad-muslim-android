@@ -49,13 +49,15 @@ jobs:
           echo "/opt/kotlinc/bin" >> $GITHUB_PATH
       - name: جدول المفاتيح (مفتاح · كتاب · جزء · ملف)
         run: python3 tools/zsi_openable.py --tree . --out app/src/main/assets/zsi_keys.tsv
+      # TODO(source-verify): العلم --verify-source كان مستدعى في الخطوة دي والسكربت مش بيعرفه،
+      # فكان بيقتل الرن قبل ما يبدأ (argparse: unrecognized arguments). اتشال ٢٠٢٦-١٢-١٤ لأنه
+      # استدعاء لدالة مش موجودة، مش لأنه مش محتاجينه — التحقق الحقيقي من المصدر لسه متكتب.
       - name: أسماء الكتب (TSV ← صيغة الباني) لو الملف موجود
         run: |
           if [ -f app/src/main/assets/v7_names.tsv ]; then
             python3 tools/v7_names_to_json.py \
               --names app/src/main/assets/v7_names.tsv \
               --keys app/src/main/assets/zsi_keys.tsv \
-            --verify-source \
               --out build/search_index/names.json
           else
             echo "v7_names.tsv مش موجود — الفهرس هيتحسب بأسماء = مفاتيح"
