@@ -444,7 +444,12 @@ jobs:
           i=0
           while kill -0 "$GRADLE_PID" 2>/dev/null; do
             i=$((i+1))
-            for pid in $(pgrep -f "Gradle Test Executor" 2>/dev/null | head -4); do
+            # 2026-12-14 (G238/E1d): كان `pgrep ... | head -4`. مفيش pipe دلوقتي — عدّاد بيوقف
+            # عند ٤. نفس السلوك بالحرف (أول ٤ عمليات بس)، بلا سطر مقصوص يتقرا كأنه القايمة كلها.
+            n_pid=0
+            for pid in $(pgrep -f "Gradle Test Executor" 2>/dev/null || true); do
+              [ "$n_pid" -ge 4 ] && break
+              n_pid=$((n_pid+1))
               jstack "$pid" > "jstack/w${pid}-$(printf %03d $i).log" 2>/dev/null || true
             done
             sleep 30
