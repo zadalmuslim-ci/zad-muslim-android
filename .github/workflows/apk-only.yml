@@ -201,7 +201,22 @@ jobs:
         set -euo pipefail
         A=app/src/main/assets/oi_search.idx.gz
         if [ ! -f "$A" ]; then echo "::error::فهرس البحث مش موجود — مش هينفع أقارن البصمة"; exit 1; fi
-        S=$(stat -c%s "$A"); H=$(sha256sum "$A" | cut -d' ' -f1)
+        # 2026-12-14 (مقاس، رن 49217523663): البصمة لازم تتقاس على البايتات اللي التطبيق بيهشها،
+        # مش على ملف الـ.gz على القرص. aapt2 بيفك الـgzip وقت التغليف ويسيبه بنفس الاسم، فاللي
+        # بيتشحن 36,731,579 بايت (ZSI1 خام) بينما الملف على القرص 14,011,197 بايت (gzip).
+        # فالمقارنة بتبقى على المخرَج بعد فك أي طبقات gzip — نفس منطق ZsiIndex.kt:149-166.
+        T=$(mktemp)
+        python3 - "$A" "$T" <<'PY'
+        import gzip, sys
+        raw = open(sys.argv[1], 'rb').read()
+        layers = 0
+        while layers < 4 and raw[:2] == b'\x1f\x8b':
+            raw = gzip.decompress(raw)
+            layers += 1
+        open(sys.argv[2], 'wb').write(raw)
+        print('LAYERS=%d RAW=%d FIRST4=%s' % (layers, len(raw), raw[:4].hex()))
+        PY
+        S=$(stat -c%s "$T"); H=$(sha256sum "$T" | cut -d' ' -f1)
         PS=$(python3 - <<'PY'
         import re
         t = open('app/src/main/java/com/zadmuslim/app2/Integrity.kt', encoding='utf-8').read()
@@ -210,10 +225,10 @@ jobs:
         PY
         )
         PH=${PS%% *}; PN=${PS##* }
-        echo "PIN size=$PN sha=$PH"
-        echo "FILE size=$S sha=$H"
+        echo "PIN  size=$PN sha=$PH"
+        echo "SHIP size=$S sha=$H"
         if [ "$PN" != "$S" ] || [ "$PH" != "$H" ]; then
-          echo "::error::بصمة فهرس البحث مش مطابقة — Integrity.kt: size=$PN sha=$PH · الملف: size=$S sha=$H"
+          echo "::error::بصمة فهرس البحث مش مطابقة — Integrity.kt: size=$PN sha=$PH · المشحون: size=$S sha=$H"
           exit 1
         fi
         echo "PIN_OK size=$S sha=$H"
