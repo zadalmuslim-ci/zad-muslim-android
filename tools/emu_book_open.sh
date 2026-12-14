@@ -67,7 +67,13 @@ PY
   return 0
 }
 
-arabic_chars() {  # characters of Arabic text on the current screen
+# 2026-12-14 (أمر main): عتبة ٤٠ حرف **ضعيفة** — عنوان الشاشة + أزرار + شرايط بيعدّوا ٤٠ من غير
+# أي متن، فالهارنس يعدّي شاشة فاضية ويقول «الكتاب بيفتح». العتبة بقت ≥ ٢٠٠ حرف عربي في **متن**
+# الصفحة بعد استبعاد شريط العنوان (أعلى ١٥٪ من الشاشة)، و≥ ٢٠٠ كمان بعد قلبة صفحة واحدة.
+MIN_ARABIC=200
+MIN_ARABIC_AFTER_TURN=200
+
+arabic_chars() {  # characters of Arabic text in the page body (title bar excluded)
   python3 - "$1" <<'PY'
 import re, sys, xml.etree.ElementTree as ET
 try:
@@ -75,7 +81,20 @@ try:
 except Exception:
     print(0); sys.exit(0)
 text = []
+# أعلى ١٥٪ من الشاشة = شريط العنوان/الحالة، مش متن. بنستبعده عشان العتبة تقيس المتن مش الكروم.
+ys = []
 for n in tree.iter('node'):
+    b = n.get('bounds') or ''
+    m = re.findall(r'\d+', b)
+    if len(m) == 4:
+        ys.append((int(m[1]), int(m[3])))
+maxy = max((y2 for _, y2 in ys), default=0)
+cut = int(maxy * 0.15)
+for n in tree.iter('node'):
+    b = n.get('bounds') or ''
+    m = re.findall(r'\d+', b)
+    if len(m) == 4 and int(m[3]) <= cut:
+        continue
     text.append(n.get('text') or '')
     text.append(n.get('content-desc') or '')
 s = '\n'.join(text)
@@ -146,7 +165,7 @@ while IFS=$'\t' read -r idx label cx cy; do
   dump "/tmp/row.xml"
   chars=$(arabic_chars /tmp/row.xml)
   $ADB exec-out screencap -p > "$OUT/row_${idx}.png"
-  if [ "$chars" -ge 40 ]; then
+  if [ "$chars" -ge "$MIN_ARABIC" ]; then
     state=OPENED
     opened=$((opened + 1))
     # a page turn: swipe up once and confirm the screen still carries text
@@ -155,12 +174,12 @@ while IFS=$'\t' read -r idx label cx cy; do
     dump "/tmp/row2.xml"
     chars2=$(arabic_chars /tmp/row2.xml)
     $ADB exec-out screencap -p > "$OUT/row_${idx}_turned.png"
-    [ "$chars2" -ge 40 ] && turn=OK || turn=EMPTY
+    [ "$chars2" -ge "$MIN_ARABIC_AFTER_TURN" ] && turn=OK || turn=EMPTY
   else
     state=NOT_OPENED
     turn=-
     failed=$((failed + 1))
-    say "NOT_OPENED: $label (arabic chars on the page: $chars)"
+    say "NOT_OPENED: $label (arabic chars in the page body: $chars · المطلوب ≥ $MIN_ARABIC)"
   fi
   printf '%s\t%s\t%s\t%d\t%s\t%s\n' "$idx" "$label" "$state" "$chars" "$turn" \
     "row_${idx}.png" >> "$OUT/books_open.tsv"
