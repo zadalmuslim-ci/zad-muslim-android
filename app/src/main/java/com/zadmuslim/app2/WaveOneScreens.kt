@@ -36,11 +36,18 @@ import java.time.temporal.ChronoUnit
  */
 object WaveOne {
     /** المعرّفات اللي الشاشة العامة بتتستبدل فيها بالشاشة المكتوبة. */
-    val IDS: Set<String> = setOf("b20Sadaqa", "b20Countdown", "budget", "b3Prio", "b20Shop")
+    val IDS: Set<String> = setOf("b20Sadaqa", "b20Countdown", "budget", "b3Prio", "b20Shop") + WaveOneRecords.IDS + WaveOneRecords2.IDS + WaveOneRecords3.IDS + WaveOneRecords4.IDS + WaveOneRecords5.IDS
 
     /** بترسم الشاشة المكتوبة لو الـid واحد منهم، وبترجع false لو الشاشة العامة هي اللي ترسم. */
     @Composable
     fun render(id: String): Boolean {
+        // 2026-12-14: دفعة ٢ من الموجة الأولى (ملاحظات · دفتر · أفكار · أرقام · مناسبات · ديون ·
+        // مصاريف · أهداف) — كل واحدة بقت شاشة مكتوبة بتقرا اللي اتخزن وبتطلع رقم محسوب.
+        if (WaveOneRecords.render(id)) return true
+        if (WaveOneRecords2.render(id)) return true
+        if (WaveOneRecords3.render(id)) return true
+        if (WaveOneRecords4.render(id)) return true
+        if (WaveOneRecords5.render(id)) return true
         when (id) {
             "b20Sadaqa" -> { SadaqaScreen(); return true }
             "b20Countdown" -> { CountdownScreen(); return true }

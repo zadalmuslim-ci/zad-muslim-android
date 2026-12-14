@@ -184,7 +184,29 @@ object UserDataSpecs {
 
     val BY_ID: Map<String, UDSpec> = ALL.associateBy { it.id }
 
+    /**
+     * بروب الشاشة: **عدد البيانات اللي الشاشة بترسمها**، ويفرّق التلات حالات بالنص:
+     * فيه بيانات ⇒ عدد · مفيش ⇒ «مفيش بيانات محفوظة بعد» · فشل قراءة ⇒ «تعذّر قراءة المخزن: <السبب>».
+     * 2026-12-14: كان `{ s.title }` — عنوان البلاطة. ٦٢ شاشة كانت بوابتها بتعدّي على ترويسة
+     * بترسمها الشاشة أصلًا، من غير ما تقيس أي بيانات. و`0` مكانش صالح: الصفر بيعدّي زي العدد.
+     */
+    fun probe(s: UDSpec): String {
+        val body: String = try {
+            val b = CryptoStore.read(key(s.id))
+            if (b == null) "" else String(b, Charset.forName("UTF-8"))
+        } catch (e: Exception) {
+            return "تعذّر قراءة المخزن: " + (e.message ?: e.javaClass.simpleName)
+        }
+        val n = when (s.kind) {
+            UDKind.RECORDS -> decodeRows(body).size
+            UDKind.CALC -> body.split('\n').count { it.contains('=') }
+            UDKind.TOGGLES -> decodeFlags(body).size
+            UDKind.CARD -> body.length
+        }
+        return if (n == 0) "مفيش بيانات محفوظة بعد" else ar(n) + " عنصرًا محفوظًا"
+    }
+
     fun defs(): List<ScreenDef> = ALL.map { s ->
-        ScreenDef(s.id, s.title, { s.title }) { ZadGlassPage { if (!WaveOne.render(s.id)) UserDataScreen(s) } }
+        ScreenDef(s.id, s.title, { probe(s) }) { ZadGlassPage { if (!WaveOne.render(s.id)) UserDataScreen(s) } }
     }
 }
