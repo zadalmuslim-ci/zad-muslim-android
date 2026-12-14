@@ -1,0 +1,5 @@
+id	reason	searched_where	code_and_comments	restored_by_review
+FEATURE-NO-CONSUMER-SURAHMAP	الاسم بيقول «بلا مستهلك» والرمز له مستهلكين حقيقيين	app/src/main/**/*.kt · app/src/test/**/*.kt · tools/gates.py · tools/defects/ · tools/QUEUE.tsv · tools/DEFECTS.tsv · tools/REMOVED*.tsv	code=8 في 4 ملفات (TopicPage.kt · KMapLabels.kt …) · comments=3	—
+FEATURE-NO-CONSUMER-LIBFAST	نفس السبب: LibFastRoute/LibFastRows لهم مستهلك	نفس القايمة	LibFastRoute code=2 comments=3 · LibFastRows code=3 comments=1 (CorpusSearchIndex.kt)	—
+FEATURE-NO-CONSUMER-PLACELINE	مفيش رمز بالاسم ده في الشجرة كلها	app/src · core/src · zpk · tools (PlaceLine · placeLine · place_line · b20Place) = ٠ · أقرب رمز PlaceRow معرّف ومُنادى في PlacesScreen.kt:178/:188	٠	—
+TEST-IN-WRONG-MODULE-GHARIB	التستات في نفس موديول الكود	app/src/main · app/src/test · core/src · feature/* (٠ في الشجرة)	Gharib.kt في app/src/main/java/com/zadmuslim/app2 · التلات تستات في app/src/test/java/com/zadmuslim/app2 · صفر Gharib في core/src	—

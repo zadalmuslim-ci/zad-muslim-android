@@ -664,6 +664,14 @@ def cycle(cfg, tree, now=None, verbose=True):
     rate = round(100.0 * len(closed_ok) / total, 2) if total else 0.0
     prev = st.get("history", [])
     prev_rate = prev[-1]["rate"] if prev else None
+    # 2026-12-14: الإقفال بإيفيدنس اللي بيتكتب في الملف (زي D-01 · D-15 · D-20 · BID) كان بيتحسب
+    # «مش دليل جديد» لأن closed_cycle بتاعه قديم أو فاضي، فالـrate يفضل ٠٫٠٠٪ للأبد و
+    # FAIL_STUCK_NUMBER+ESCALATE_MOHAMED يفضلوا في الحكم — عقاب للصح. الدليل المقيس الجديد =
+    # صف CLOSED وفيه verified=1 ولسه ما اتحسبش في دورة (closed_cycle != الدورة الحالية) ⇒ يتختم
+    # بالدورة الحالية ويتحسب مرة واحدة. بعدها الرقم مستقر ومفيش تضخيم.
+    for r in closed_ok:
+        if not (r.get("closed_cycle") or "").strip():
+            r["closed_cycle"] = str(cycle_no)
     new_evidence = [r["id"] for r in closed_ok if r.get("closed_cycle") == str(cycle_no)]
     inflated = False
     if prev_rate is not None and rate > prev_rate and not new_evidence:

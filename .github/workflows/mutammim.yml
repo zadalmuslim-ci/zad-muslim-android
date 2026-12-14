@@ -196,7 +196,15 @@ jobs:
           if [ -f mutammim_deliver.txt ]; then
             DELIVER=$(grep '^DELIVER=' mutammim_deliver.txt | tail -1)
           fi
-          VIOL=$(grep '^ALERTS_CHECK ' mutammim_alerts.txt | sed -nE 's/.* violations=([0-9]+).*/\1/p')
+          # 2026-12-14: الخطوة اللي بتكتب mutammim_alerts.txt ممكن تفشل قبلها، فالسكربت كان بيطلع
+          # exit 2 من grep بلا ملف — رسالة مضللة تقول «فشل بلا سبب». الحرس + رسالة صريحة.
+          VIOL="?"
+          if [ -f mutammim_alerts.txt ]; then
+            VIOL=$(grep '^ALERTS_CHECK ' mutammim_alerts.txt | sed -nE 's/.* violations=([0-9]+).*/\1/p')
+          else
+            echo "::warning::mutammim_alerts.txt مش موجود — الخطوة اللي قبله (الإنذارات المفتوحة) فشلت"
+            VIOL="MISSING:mutammim_alerts.txt"
+          fi
           OWNERS=$(grep '^OWNERS ' mutammim_owners.txt | sed -nE 's/.* owners_resolved=([0-9]+\/[0-9]+).*/\1/p')
           DATA=$(grep '^PROP_DATA ' mutammim_props.txt | grep -c 'verdict=FAIL')
           INVALID=""
