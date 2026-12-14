@@ -18,6 +18,7 @@
 import argparse
 import csv
 import json
+import lzma
 import os
 import re
 import sys
@@ -261,6 +262,55 @@ def _canary_g619():
     return (ok1 is True and ok2 is False), 'الأول %s · التاني %s (%s)' % (ok1, ok2, n2)
 
 
+# ============================================================ G680
+def g680_key_of_path(fn):
+    """مفتاح الكتاب من اسم الملف: "x05201.lzma" -> ("x052", 1). يرجّع (key, vol) أو (None, None)."""
+    m = re.match(r'^([a-z0-9_]+?)(\d{2})\.lzma$', fn)
+    if not m:
+        return None, None
+    return m.group(1), int(m.group(2))
+
+
+def g680_check(dirpath):
+    """مفتاح الكتاب جوّه الملف المشحون = مفتاح صفّه في الكتالوج، لكل كتاب مشحون.
+
+    العطل الحقيقي مش إن السكربت يغلط — العطل إن كتاب يتشحن وميفتحش أبدًا ومحدش يلاحظ.
+    سير أعلام النبلاء: ٢٣ مجلد كلهم `DB.oi["ojc"]` مجرّد، والقارئ بيطلب ojc1..ojc23 ⇒ ٢٣ مجلد ميت.
+    """
+    bad = []
+    tot = 0
+    for fn in sorted(os.listdir(dirpath)):
+        if '_idx' in fn or not fn.endswith('.lzma'):
+            continue
+        key, vol = g680_key_of_path(fn)
+        if key is None:
+            continue
+        raw = lzma.decompress(open(os.path.join(dirpath, fn), 'rb').read(), format=lzma.FORMAT_ALONE).decode('utf-8', 'replace')
+        want = '%s%d' % (key, vol)
+        tot += 1
+        if ('oi["%s"]' % want) not in raw:
+            found = re.findall(r'oi\["([^"]+)"\]', raw)[:2]
+            bad.append((fn, want, found))
+    return tot, bad
+
+
+def _canary_g680():
+    import tempfile
+    d = tempfile.mkdtemp()
+    # كتاب متعدد المجلدات بمفتاح مجرّد: لازم يترصد
+    for v in (1, 7, 23):
+        js = 'DB.oi=window.DB.oi||{};DB.oi["ojc"]=[["","نص"]];'
+        open(os.path.join(d, 'ojc%02d.lzma' % v), 'wb').write(lzma.compress(js.encode(), format=lzma.FORMAT_ALONE))
+    tot1, bad1 = g680_check(d)
+    # ونفس الملفات بمفتاح مميّز: لازم تعدّي
+    for v in (1, 7, 23):
+        js = 'DB.oi=window.DB.oi||{};DB.oi["ojc%d"]=[["","نص"]];' % v
+        open(os.path.join(d, 'ojc%02d.lzma' % v), 'wb').write(lzma.compress(js.encode(), format=lzma.FORMAT_ALONE))
+    tot2, bad2 = g680_check(d)
+    return (tot1 == 3 and len(bad1) == 3 and tot2 == 3 and not bad2), \
+        'مجرّد: %d/%d مرصود · مميّز: %d/%d مرصود' % (len(bad1), tot1, len(bad2), tot2)
+
+
 CANARIES = [
     ('G610', 'صفر تخطي صامت · N/N · لا ALL DONE مع ناقص · كل صف بأداته وبصمتها', _canary_g610),
     ('G611', 'الإصدار الأساسي المثبّت (ممنوع النزول لغيره)', _canary_g611),
@@ -272,6 +322,7 @@ CANARIES = [
     ('G617', 'end_in_appendix ⇒ order_differs مش partial', _canary_g617),
     ('G618', 'كمال الطابور + محاسبة التحميل', _canary_g618),
     ('G619', 'كاتب واحد على الملف (قفل)', _canary_g619),
+    ('G680', 'مفتاح الكتاب جوّه الملف = مفتاح صفّه في الكتالوج', _canary_g680),
 ]
 
 

@@ -63,16 +63,16 @@ def block_overlaps(root):
     out = []
     for i, a in enumerate(names):
         for b in names[i + 1:]:
-            lo1, hi1 = bl[a]
-            lo2, hi2 = bl[b]
-            lo, hi = max(lo1, lo2), min(hi1, hi2)
-            if lo <= hi:
-                out.append((a, b, lo, hi))
+            for lo1, hi1 in bl[a]:
+                for lo2, hi2 in bl[b]:
+                    lo, hi = max(lo1, lo2), min(hi1, hi2)
+                    if lo <= hi:
+                        out.append((a, b, lo, hi))
     return out
 
 
 def blocks(root):
-    """{owner: (first, last)} — the range an owner may take a number from."""
+    """{owner: [(first, last), ...]} — كل المديات المسموحة للمالك (المالك ممكن ياخد أكتر من بلوك)."""
     p = os.path.join(root, BLOCKS)
     if not os.path.isfile(p):
         return None
@@ -83,7 +83,7 @@ def blocks(root):
             continue
         parts = line.split('\t')
         if len(parts) == 3 and parts[1].isdigit() and parts[2].isdigit():
-            out[parts[0]] = (int(parts[1]), int(parts[2]))
+            out.setdefault(parts[0], []).append((int(parts[1]), int(parts[2])))
     return out
 
 def claims(root):
@@ -152,10 +152,10 @@ def check(root):
             num = int(gid[1:])
             for owner, purpose, line in owners:
                 if owner in bl:
-                    lo, hi = bl[owner]
-                    if not (lo <= num <= hi):
-                        problems.append('OUT_OF_BLOCK %s owner=%s block=G%d-G%d (line %d)'
-                                        % (gid, owner, lo, hi, line))
+                    ranges = bl[owner]
+                    if not any(lo <= num <= hi for lo, hi in ranges):
+                        problems.append('OUT_OF_BLOCK %s owner=%s block=%s (line %d)'
+                                        % (gid, owner, ','.join('G%d-G%d' % r for r in ranges), line))
     for gid in sorted(reg):
         if gid not in by_id:
             problems.append('UNCLAIMED %s registered in %s' % (gid, ','.join(reg[gid])))

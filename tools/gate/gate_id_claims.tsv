@@ -167,7 +167,6 @@ G443	agent-01M9QG8JGH2CQRZYNTJHSRRQ5F	كل تاج بيشاور عليه تست �
 G328	agent-01M9PDZC69JBD7CKQXXR04Z6CZ	تقسيم أقسام oi مطابق للمصدر (كان براس G181 المحجوز) — tools/gate/gate_oi_split.py	2026-12-13
 G303	agent-01M9PZ2MN9J660D48B6P9MTMV6	أصول بلا مفتاح كتالوج — tools/assets_uncatalogued.py: صفر ملف كتب مشحون ومش موصول	2026-12-14
 G366	pre-2026-12-13	بوابة تطابق الترميز في الكتل — رقم في نطاق ما قبل السجل؛ اللي ربطها هو task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F) 2026-12-14	2026-12-14
-
 G329	agent-01M9PDZC69JBD7CKQXXR04Z6CZ	نص القرآن المشحون = مصدر مجمع الملك فهد بالبايت (6236 آية · 114 سورة · U+00A0 = 199) — tools/gate_quran_source.py · الرقم في بلوك 320-339 فالمالك هو صاحب البلوك	2026-12-14
 G372	agent-01M9Q00BBZYA2ZXAMR9BR59HZV	مفتاح الكتاب جوّه الملف = مفتاح القارئ (OiPaths.dbKeys) لكل مجلد مشحون — بلا استثناءات	2026-12-14
 G610	agent-01M9Q4W6GGC4X1MF85XFKDSB7G	صدق التقرير: صفر تخطي صامت · N/N · لا ALL DONE مع ناقص · كل صف بأداته وبصمتها	2026-12-13
@@ -182,3 +181,4 @@ G618	agent-01M9Q4W6GGC4X1MF85XFKDSB7G	كمال الطابور + محاسبة ا�
 G619	agent-01M9Q4W6GGC4X1MF85XFKDSB7G	كاتب واحد على الملف (قفل)	2026-12-13
 G670	agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F	كل workflow فيه Gradle بيحدّد GRADLE_OPTS + أرضية 4g في gradle.properties (OOM في zipflinger قتل ٤ جوبات في يوم)	2026-12-14
 G671	agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F	صفر علامة ميتاداتا/ناشر في أي متن مشحون (#VERS# · ISSUES### · .completed · masaha.org · URI#)	2026-12-14
+G680	agent-01M9Q4W6GGC4X1MF85XFKDSB7G	مفتاح الكتاب جوّه الملف المشحون = مفتاح صفّه في الكتالوج، لكل كتاب مشحون — العطل مش إن السكربت يغلط، العطل إن كتاب يتشحن وميفتحش أبدًا ومحدش يلاحظ	2026-12-14
