@@ -71,7 +71,19 @@ jobs:
         run: |
           set -o pipefail
           python3 tools/gen_tree_manifest.py --tree . --out tools/TREE_MANIFEST.txt
-          python3 tools/gates.py . 2>&1 | tee gates.log | tail -60
+          # 2026-12-14 (عطل مقيس، أولوية صفر): `| tail -60` كان بيمسح كل فشل فوق آخر ٦٠ سطر.
+          # تشغيل حقيقي: ١١٥ بوابة ⇒ ٢٤٥ سطر لوج ⇒ ١٠ فاشلة، **٢ بس** منهم فضلوا مرئيين.
+          # العدّاد بيقول ٤٤ وانت شايف ٢ — والفرق مش في البوابات، في القص. مفيش قص خلاص.
+          python3 tools/gates.py . 2>&1 | tee gates.log
+
+      # اللوج الكامل كأرتيفاكت: القراءة من الملف، مش من آخر الشاشة.
+      - name: ارفع لوج البوابات كامل
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gates-log
+          path: gates.log
+          if-no-files-found: warn
 
       # 2026-12-13 (قاعدة): مفتاح واحد للمشروع، من مكان واحد، ومحدش يولّد غيره.
       # المفتاح المؤقت اللي كان هنا ولّد APK بشهادة c0be1001… (مش 96b3e0aa…) — يعني نسخة
