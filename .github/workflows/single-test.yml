@@ -147,10 +147,27 @@ jobs:
           df -h / /home/runner /tmp || true
           find app/build -name '*.apk' -exec ls -l {} \; 2>/dev/null || echo "NO APK produced"
           du -sh app/build/intermediates/apk_for_local_test 2>/dev/null || true
-          XML=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
-          RUN=$(grep -ho 'tests="[0-9]*"' app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | sed 's/[^0-9]//g' | paste -sd+ - | bc 2>/dev/null || echo 0)
+          # 2026-12-14 (عطل مقيس): العدّ كان بيعتمد على `bc` وعلى grep بلا ملفات فطلع «0 XML»
+          # والملفات موجودة في app/build/test-results/testDebugUnitTest/. العدّ بايثون، وبسطر
+          # واحد فيه المقام: xml=N tests=M failures=K.
+          python3 - <<'PYEOF' > /tmp/xml_counts
+          import glob, re
+          files = sorted(glob.glob("app/build/test-results/testDebugUnitTest/*.xml"))
+          tests = fails = 0
+          for f in files:
+              try:
+                  t = open(f, encoding="utf-8", errors="replace").read()
+              except Exception:
+                  continue
+              m = re.search(r'tests="(\d+)"[^>]*failures="(\d+)"', t)
+              if m:
+                  tests += int(m.group(1)); fails += int(m.group(2))
+          print("%d %d %d" % (len(files), tests, fails))
+          PYEOF
+          read XML RUN FAILS < /tmp/xml_counts
+          echo "xml=$XML tests=$RUN failures=$FAILS"
           echo "APP_TEST_XML=$XML"
-          echo "APP_TESTS_RUN=${RUN:-0}"
+          echo "APP_TESTS_RUN=$RUN"
           echo "GRADLE_EXIT=$rc"
           if [ "${XML:-0}" -eq 0 ] || [ "${RUN:-0}" -eq 0 ]; then
             echo "::error::الفلتر '${{ github.event.inputs.filter }}' شغّل صفر تست (XML=$XML · tests=${RUN:-0}). Gradle بيرجّع نجاح على صفر مطابقة — ده مش نجاح."
