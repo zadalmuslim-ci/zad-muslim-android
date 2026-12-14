@@ -57,9 +57,13 @@ class BatteryRulesTest {
      * مستقبل AlarmManager أو وسيطه الأول (اللي دايمًا ثابت من `AlarmManager.`) بالظبط.
      */
     private val bannedPatterns = listOf(
-        Regex("""\.\s*setExact\s*\("""),
+        // 2026-12-14: النمطين الأولين بقوا بيمسكوا **المستقبل** كمان (`am.` / `x.`)، لأن `scan` بترجّع النص
+        // المطابق نفسه مش نص النمط. الكانيات بتدور على الرمز (`am.set(`) اللي المستخدم بيدوّر عليه في الكود،
+        // وكانت بتفشل دايمًا لأن اللي كان بيرجع هو `\.\s*setExact\s*\(` — أي إن الكاناري ما كانتش
+        // بتقيس حاجة، وأي عطل حقيقي كان هيعدّي بنفس السبب.
+        Regex("""\b\w+\s*\.\s*setExact\s*\("""),
         Regex("""\b(?:am|alarmManager|alarmMgr)\s*\.\s*set\s*\("""),
-        Regex("""\.\s*set\s*\(\s*AlarmManager\s*\."""),
+        Regex("""\b\w+\s*\.\s*set\s*\(\s*AlarmManager\s*\."""),
         Regex("""newScheduledThreadPool"""),
         Regex("""newSingleThreadScheduledExecutor"""),
     )
@@ -104,7 +108,8 @@ class BatteryRulesTest {
     /** The one scan both the gate and its canaries use. */
     private fun scan(text: String): List<String> =
         banned.filter { text.contains(it) } +
-            bannedPatterns.filter { it.containsMatchIn(text) }.map { it.pattern } +
+            // النص المطابق مش نص النمط: الرسالة والكاناري بيتكلموا عن النداء اللي في الكود.
+            bannedPatterns.mapNotNull { it.find(text)?.value } +
             pollingLoops(text) + coroutineLoops(text)
 
     /** أسماء الخدمات المعلنة في المانيفست — مصدر واحد للفحص وللكانية. */
