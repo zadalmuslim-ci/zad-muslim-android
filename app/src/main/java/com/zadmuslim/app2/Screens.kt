@@ -529,8 +529,9 @@ object Registry {
             // 2026-12-13 (قرار محمد: «الزرار ده موجود أساسي»): «فحص شامل» بقى مسجّل في **release** كمان،
             // مش نسخة المطوّر بس. سبع مداخل (deviceCheck · devicecheck149 · appHealth · packCenter ·
             // qmetrics145 · reports · securityCenter) بتودّي عليه، وكانت بتفتح بابًا مقفولًا في الـAPK الرسمي.
-            // الزرار بيشتغل **بالضغط بس**: `Startup.auto = false` (Guard.kt:759) من 2026-12-11، فمفيش
-            // أي دورات فحص عند الإقلاع — التكلفة صفر على كل فتح.
+            // 2026-12-14 (main): الزرار بيشتغل بالضغط، **و** نسخة الشيب بقت بتعمل دورة واحدة عند الإقلاع:
+            // `Startup.auto` (Guard.kt:813) = `BuildConfig.BUILD_TYPE == "ship" || == "release"`، وكل دورة
+            // بتسيب سطر `CHECK startup cycles=1 pages=604 problems=0 ms=…`. debug/ciTest لسه صفر عند الإقلاع.
             ScreenDef("selfcheck", "فحص شامل", { need("سورة", d.quran.size) }) { ZadGlassPage { SelfCheckScreen() } },
             // 2026-12-13 (G125): شاشة الرخص كانت مبنية وصفر مستهلك — مفيش ScreenDef ليها، فمفيش
             // طريق يوصّل لها. الوصل هنا بيفتحها من السجل بدل ما تفضل ملف مش بيتنفّذ في الإنتاج.

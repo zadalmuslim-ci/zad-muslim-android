@@ -283,7 +283,17 @@ internal fun loadAll(ctx: android.content.Context): Int {
         }
         /* DataStore.init already ran in loadAll: a second concurrent init re-read and re-wrote data.sums while the
          first one was still writing, which is how a half-written HMAC made every file look damaged (V56). */
-        val res = Guard.safe("startcheck", null) { SelfCheck.run(1, ctx) }; if (gen == StatusReport.generation) StatusReport.startup = res; res?.let { if (it.failed > 0) ErrLog.log("CHECK", "startup check found ${it.failed} problems: ${it.firstFailures}") } }.start()
+        val res = Guard.safe("startcheck", null) { SelfCheck.run(1, ctx) }; if (gen == StatusReport.generation) StatusReport.startup = res
+        // 2026-12-14 (main): one line per run, pass or fail. The old form logged only `if (it.failed > 0)`, so a clean
+        // boot check left no trace and "it ran" could not be shown — which is how it stayed switched off unnoticed.
+        // ErrLog is the app's own log (file + in-memory snapshot); logcat carries the same line so a device run proves
+        // it without pulling a file off the phone.
+        res?.let {
+            val line = it.checkLine("startup")
+            ErrLog.log("CHECK", line)
+            android.util.Log.i("ZAD", "CHECK " + line)
+            if (it.failed > 0) ErrLog.log("CHECK", "startup problems: " + it.firstFailures)
+        } }.start()
     OpLedger.end(ctx, opLoad, bad >= 0)
     return bad
 }
