@@ -82,6 +82,20 @@ object Faults {
     var recent by mutableStateOf<List<Notice>>(emptyList())
         private set
 
+    /** عمق نداءات [quiet] على الخيط الحالي. ThreadLocal لأن التحميل بيحصل على خيط تاني غير الـmain. */
+    private val quietDepth = ThreadLocal<Int>()
+
+    /** بيلفّ أي حساب بيتنادى من **التركيب** (زي Calendars.hijriLabel جوّه remember): بيسجّل العطل في errors.log
+     *  ويرجّع نفس [Res.Bad]، بس **ما بيكتبش حالة snapshot**. السبب: كتابة `last`/`recent` من التركيب وفي نفس
+     *  الوقت `FaultLine` بيقرا `recent` في التركيب = الشجرة ما بتسكنش (AppNotIdle في ZadDockTest وZadStatesTest)
+     *  وبتطلع `IllegalStateException: Reading a state that was created after the snapshot was taken`
+     *  (الستاك: Faults.getRecent(Res.kt) ← FaultLine(MainActivity.kt)). */
+    fun <T> quiet(block: () -> T): T {
+        val prev = quietDepth.get() ?: 0
+        quietDepth.set(prev + 1)
+        try { return block() } finally { quietDepth.set(prev) }
+    }
+
     /** الشاشة اللى حصل فيها الخطأ. الإشعار كان بيظهر فوق كل الشاشات، فخطأ بحث قديم كان بيفضل
      *  فوق المصحف والإعدادات. بقى يظهر على شاشته بس. */
     var where: String? = null
@@ -90,6 +104,8 @@ object Faults {
         val reason = (e.message ?: e.javaClass.simpleName).take(160)
         ErrLog.log(tag, reason)
         val b = Res.Bad(reason, msg)
+        // من التركيب: اتسجّل في errors.log فوق، ومفيش كتابة حالة هنا (شوف quiet).
+        if ((quietDepth.get() ?: 0) > 0) return b
         val here = Nav.target
         where = here
         val n = Notice(tag, reason, msg, here)
@@ -98,19 +114,21 @@ object Faults {
         // (MainActivity.startLoad -> loadAll -> assetText/SafeRead/Books/Fatawa/Hadith/OiLib) ومنهم اللي
         // بيتنادى من التركيب على الـMain (Calendars.hijriLabel جوّه remember). withMutableSnapshot آمن من
         // الاتنين، فبنلف الكتابة مرة واحدة هنا بدل ما نلف ٣٤ موضع.
+        // 2026-12-14 (N1b): الكتابة **مباشرة**، بدون `Snapshot.withMutableSnapshot`.
+        // السبب من ستاك حقيقي: `IllegalStateException: Reading a state that was created after the snapshot was
+        // taken` عند `Faults.getRecent` من `FaultLine` في التركيب. الـwithMutableSnapshot بيفتح snapshot جديد
+        // وبيطبّقه؛ اللي بيقرا الحالة من snapshot أقدم (التركيب) بيقع. حالة Compose بتتكتب بأمان من أي خيط
+        // من غير اللف ده — فاللف مالوش فايدة هنا وبيفتح الكراش من أي خيط، جوّه quiet أو برّه.
         if (b != last || recent.firstOrNull() != n) {
-            androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot {
-                last = b
-                if (recent.firstOrNull() != n) recent = (listOf(n) + recent).take(KEPT)
-            }
+            last = b
+            if (recent.firstOrNull() != n) recent = (listOf(n) + recent).take(KEPT)
         }
         return b
     }
 
     fun clear() {
-        androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot {
-            last = null
-            recent = emptyList()
-        }
+        // نفس السبب: كتابة مباشرة، بلا snapshot جديد (N1b).
+        last = null
+        recent = emptyList()
     }
 }
