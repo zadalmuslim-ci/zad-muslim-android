@@ -22,6 +22,19 @@ class LogRedactTest {
         assertEquals("sig=<token>", LogRedact.clean("sig=$token"))
     }
 
+    /** F3b: الحشو (`=`) جزء من التوكن. قبل الإصلاح السجل كان بيطلع `sig=<token>==` — نص التوكن مكشوف. */
+    @Test fun tokenPaddingIsRedactedWithTheToken() {
+        val t = "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789+/ab"
+        assertEquals("sig=<token>", LogRedact.clean("sig=$t=="))
+        assertEquals("sig=<token>", LogRedact.clean("sig=$t-=="))
+        assertEquals("sig=<token>", LogRedact.clean("sig=$t==="))
+    }
+
+    /** F3b: عائلة base64url — `-` و`_` في الأبجدية، وكانت بتفلت كاملة قبل التوسيع. */
+    @Test fun aBase64UrlTokenIsReplaced() {
+        assertEquals("sig=<token>", LogRedact.clean("sig=AbCdEfGhIj-KlMnOpQr_StUvWxYz0123456789abcdefgh"))
+    }
+
     @Test fun aContentHashStaysForDiagnosis() {
         // بصمة سداسية صغيرة: مش سر، وتستات قائمة بتتأكد إنها مكتوبة فى السجل.
         val sha = "ab".repeat(32)
