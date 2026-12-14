@@ -11,6 +11,7 @@ answer. Use a counter (`grep -c`) or drop the head.
 Usage: gate_grep_head.py [--tree DIR] [--selftest]
 Exit 0 when no tool script pipes grep into head, 1 otherwise.
 """
+import ast
 import os
 import re
 import shutil
@@ -21,8 +22,18 @@ import tempfile
 # 2026-12-14 (قرار main): `head` ممنوع مطلقًا — بيخفي مطابقات لاحقة وترتيبها مش مضمون.
 # `tail -1` على سجل آخر-كتابة-بتكسب حتمي، بس «حتمي» مش «واضح»: يعدي بس بسطر في
 # `grep_head_allow.tsv` مكتوب فيه السبب (`path:line<TAB>السبب`). غير كده أحمر.
-BAD = re.compile(r'grep\b[^\n|]*\|\s*head\b')
-TAIL = re.compile(r'grep\b[^\n|]*\|\s*tail\b')
+# 2026-12-14 (مقيس في نفس الليلة): القاعدة القديمة كانت بتطلب `grep` قبل الـpipe، فالسطر اللي
+# خبّى ٤١ بوابة من ٤٤ — `python3 tools/gates.py . 2>&1 | tee gates.log | tail -60` — عدّى منها
+# لأن مفيش `grep` فيه. القاعدة بقت على **أي** pipe لمخرج بيحمل إجابة، مش على `grep` بس:
+# `tee … | tail -N` · `cat x | head -N` · `python … | tail -N` · `awk … | head`.
+BAD = re.compile(r'\|\s*head\b')
+TAIL = re.compile(r'\|\s*tail\b')
+# في ملفات بايثون السطر مش أمر: ممكن يكون regex أو نص جوّه كود. فالقاعدة الواسعة للشِل والـYAML،
+# وفي بايثون تفضل مربوط بالـ`grep` (اللي هو أمر جوّه نص، مش تعبير).
+GREP_BAD = re.compile(r'grep\b[^\n|]*\|\s*head\b')
+GREP_TAIL = re.compile(r'grep\b[^\n|]*\|\s*tail\b')
+SHELLISH = ('.sh', '.bash', '.yml', '.yaml')
+TAIL_F = re.compile(r'\|\s*tail\s+-[fF]\b')   # متابعة تفاعلية = عرض، مش حكم
 # 2026-12-14 (قرار main، بدليل من الليلة): النطاق `tools` + `.github`.
 # السبب: خطوات الشِل جوّه الـworkflows هي نفس الصنف — أمر بيطلّع إجابة والإجابة بتتخد كحقيقة.
 # (في نفس الليلة: `ls` رجّع 2 وقتل خطوة، و`$NF` قرا العمود الغلط، والرقم اللي طلع اتاخد كقياس.)
@@ -40,6 +51,30 @@ def _files(root):
             for n in names:
                 if n.endswith(SCAN_EXT):
                     yield os.path.join(cur, n)
+
+
+def _canary_spans(full):
+    """أسطر كاناري في ملف بايثون: بيانات مزروعة، مش سكربت بيتنفّذ.
+
+    2026-12-14 (مقيس): البوابة كانت بتحمرّ على `tools/gates.py` بسبب سطر الكاناري اللي جواها
+    (`("tools/zz_canary_head.sh", "#!/bin/bash\\ngrep -n TODO src.txt | head -20\\n")`).
+    ده بيانات اختبار مش أمر بيتنفّذ. التخطّي على **قيمة `CANARY[...]`** بمسار الـAST، مش على
+    «أي string» — لأن الأمر الحقيقي ممكن يكون هو نفسه نص (`subprocess.run(["bash","-c",...])`).
+    ولو `ast.parse` رمى: مفيش تخطّي ⇒ البوابة تقرا كل سطر (fail closed، مش open).
+    """
+    try:
+        tree = ast.parse(open(full, encoding='utf-8', errors='replace').read())
+    except SyntaxError:
+        return set()
+    spans = set()
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Assign):
+            continue
+        if not any(isinstance(t, ast.Subscript) and isinstance(getattr(t, 'value', None), ast.Name)
+                   and t.value.id == 'CANARY' for t in node.targets):
+            continue
+        spans.update(range(node.lineno, (getattr(node, 'end_lineno', None) or node.lineno) + 1))
+    return spans
 
 
 def _allowed(root):
@@ -66,7 +101,10 @@ def check(root):
         if rel in allow or rel == SELF:
             continue
         scanned += 1
+        fixture_lines = _canary_spans(full) if full.endswith('.py') else set()
         for i, line in enumerate(open(full, encoding='utf-8', errors='replace'), 1):
+            if i in fixture_lines:
+                continue  # كاناري مزروع — بيانات، مش أمر
             # Prose is not a command: a comment or a docstring may quote the pattern (this gate does).
             stripped = line.lstrip()
             if stripped.startswith(('#', '"""', "'''", '*')):
@@ -74,10 +112,13 @@ def check(root):
             # A registry row is a description, not a command: ("G238","grep | head ...",G238)
             if re.match(r'\s*\("G\d{3}",', line):
                 continue
-            if BAD.search(line):
-                problems.append('GREP_HEAD %s:%d — %s' % (rel, i, line.strip()[:120]))
-            elif TAIL.search(line) and ('%s:%d' % (rel, i)) not in allow:
-                problems.append('GREP_TAIL %s:%d — %s  (مسموح بس بسطر في %s بسبب مكتوب)'
+            shell = full.endswith(SHELLISH)
+            head_hit = BAD.search(line) if shell else GREP_BAD.search(line)
+            tail_hit = (TAIL.search(line) and not TAIL_F.search(line)) if shell else GREP_TAIL.search(line)
+            if head_hit:
+                problems.append('PIPE_HEAD %s:%d — %s' % (rel, i, line.strip()[:120]))
+            elif tail_hit and ('%s:%d' % (rel, i)) not in allow:
+                problems.append('PIPE_TAIL %s:%d — %s  (مسموح بس بسطر في %s بسبب مكتوب)'
                                 % (rel, i, line.strip()[:100], ALLOW))
     return not problems, problems, {'scanned': scanned}
 
@@ -100,7 +141,41 @@ def selftest():
             'x=$(grep -n dependsOn app/build.gradle.kts | head -20)\necho "$x"\n')
         ok, probs, _ = check(root)
         cases.append(('grep piped to head', ok is False
-                      and any(p.startswith('GREP_HEAD tools/report.py:1') for p in probs), probs[:1]))
+                      and any(p.startswith('PIPE_HEAD tools/report.py:1') for p in probs), probs[:1]))
+
+        # a CANARY fixture is data, not a command (the false positive that made the gate red on itself)
+        open(os.path.join(root, 'tools', 'report.py'), 'w', encoding='utf-8').write(
+            'n = subprocess.run(["grep", "-c", "x", "f"])\nprint(n)\n')
+        open(os.path.join(root, 'tools', 'gates.py'), 'w', encoding='utf-8').write(
+            'CANARY["G238"] = ("__files__", [\n'
+            '    ("tools/zz_canary_head.sh", "#!/bin/bash\\ngrep -n TODO src.txt | head -20\\n"),\n'
+            '])\n')
+        ok, probs, _ = check(root)
+        cases.append(('canary fixture is not a hit', ok is True, probs[:1]))
+
+        # ...but a real command in the same file is still a command, even inside a string
+        with open(os.path.join(root, 'tools', 'gates.py'), 'a', encoding='utf-8') as f:
+            f.write('def bad():\n    return subprocess.run(["bash", "-c", "grep -n x f | head -20"])\n'
+                    'def bad2():\n    return os.system("grep -n x f|head -3")\n')
+        ok, probs, _ = check(root)
+        cases.append(('real command in a string still fails',
+                      ok is False and any(p.startswith('PIPE_HEAD tools/gates.py:') for p in probs), probs[:1]))
+        os.remove(os.path.join(root, 'tools', 'gates.py'))
+
+        # the defect that hid 41 of 44 gates: no `grep` in the pipeline, so the old rule never saw it
+        os.makedirs(os.path.join(root, '.github', 'workflows'), exist_ok=True)
+        open(os.path.join(root, '.github', 'workflows', 'deliver.yml'), 'w', encoding='utf-8').write(
+            'jobs:\n  d:\n    steps:\n      - run: |\n'
+            '          python3 tools/gates.py . 2>&1 | tee gates.log | tail -60\n')
+        ok, probs, _ = check(root)
+        cases.append(('tee piped to tail with no grep fails',
+                      ok is False and any('deliver.yml' in p for p in probs), probs[:1]))
+        open(os.path.join(root, '.github', 'workflows', 'deliver.yml'), 'w', encoding='utf-8').write(
+            'jobs:\n  d:\n    steps:\n      - run: python3 tools/gates.py . | tail -60\n')
+        ok, probs, _ = check(root)
+        cases.append(('python piped to tail fails',
+                      ok is False and any('deliver.yml' in p for p in probs), probs[:1]))
+        os.remove(os.path.join(root, '.github', 'workflows', 'deliver.yml'))
 
         # an allowlisted file is skipped
         open(os.path.join(root, ALLOW), 'w', encoding='utf-8').write('tools/report.py\n')
