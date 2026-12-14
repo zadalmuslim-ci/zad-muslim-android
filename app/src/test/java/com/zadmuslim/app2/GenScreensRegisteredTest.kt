@@ -51,7 +51,14 @@ class GenScreensRegisteredTest {
 
     @Test
     fun noRegisteredScreenDrawsTheFallbackLine() {
-        val drawn = Registry.all().filter { SnapReader.lines(it.id) == listOf(SnapReader.FALLBACK) }
+        // 2026-12-14: المعرّف اللي له **جسم حقيقي** في genDefs (`GEN_REAL_BODY`) مش بيرسم ContentScreen
+        // أصلًا — بيرسم شاشته هو (MyGroupScreen · HifzDueToday · FutuhatScreen)، فسؤاله «إيه سطور اللقطة
+        // بتاعته» سؤال غلط وبيتحسب FALLBACK على شاشة مش بترسمه. الشرط الأصلي باقي زي ما هو على كل شاشة
+        // لقطة، وبيتضاف عليه شرط موجب: الجسم الحقيقي لازم يبقى مسجّل فعلًا في القائمة.
+        assertTrue("مفيش ولا شاشة بجسم حقيقي مسجّلة", Registry.all().any { it.id in GEN_REAL_BODY })
+        val drawn = Registry.all()
+            .filter { it.id !in GEN_REAL_BODY }
+            .filter { SnapReader.lines(it.id) == listOf(SnapReader.FALLBACK) }
         assertEquals(
             "شاشات مسجّلة وهترسم «تعذّر تحميل محتوى هذه الشاشة»: " + drawn.joinToString(",") { it.id },
             0, drawn.size,
