@@ -160,10 +160,23 @@ jobs:
           [ -n "$KEY" ] || { echo "::error::zsi_keys.tsv مش في الـartifact"; exit 1; }
           cp "$IDX" app/src/main/assets/oi_search.idx.gz
           cp "$KEY" app/src/main/assets/zsi_keys.tsv
+          # 2026-12-14 (مقاس · رن 49240371185): السطر ده كان بيقارن **sha256 للملف المضغوط**
+          # بجدول فيه **md5** لملفين مختلفين (raw و.gz) — فالمقارنة كانت مستحيلة تنجح، وطبعت
+          # PIN_MATCH=no على فهرس سليم. القياس بيقيس حاجة تانية. دلوقتي: md5 للـ.gz مقابل سطره.
           B=$(stat -c%s app/src/main/assets/oi_search.idx.gz)
           S=$(sha256sum app/src/main/assets/oi_search.idx.gz | cut -d' ' -f1)
-          echo "INDEX_BYTES=$B INDEX_SHA=$S"
-          if grep -q "$S" tools/oi_search.idx.md5; then echo "PIN_MATCH=yes"; else echo "PIN_MATCH=no — الفهرس اتبنى بغير اللي البصمة بتقوله (رقم للسجل، مش فشل هنا)"; fi
+          M=$(md5sum app/src/main/assets/oi_search.idx.gz | cut -d' ' -f1)
+          echo "INDEX_GZ_BYTES=$B INDEX_GZ_SHA256=$S INDEX_GZ_MD5=$M"
+          WANT=$(grep -E '^[0-9a-f]{32}[[:space:]]+oi_search\.idx\.gz$' tools/oi_search.idx.md5 | cut -d' ' -f1)
+          echo "INDEX_GZ_MD5_TRACKED=${WANT:-none}"
+          if [ -z "$WANT" ]; then
+            echo "::warning::مفيش بصمة متعقَّبة لـoi_search.idx.gz — الجوب مش قايس مطابقة"
+          elif [ "$M" = "$WANT" ]; then
+            echo "PIN_MATCH=yes"
+          else
+            echo "::error::INDEX_DRIFT — الـ.gz اللي اتبنى md5=$M والمتعقَّب md5=$WANT. التستات هتقيس فهرس غير اللي في الشجرة."
+            exit 1
+          fi
       - name: Which tests need the index (the gate is the only list)
         id: filters
         timeout-minutes: 5
