@@ -77,6 +77,11 @@ jobs:
       # فسكربت البناء وقع: `Unresolved reference 'exec'/'commandLine'/'standardOutput'` في app/build.gradle.kts
       # (السطور ١٠١ و٢٧٩–٢٨١). الخطوة دي هي اللي بتخلّي gradle يبقى نسخة المشروع.
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          # 2026-12-14: من غير التثبيت ده الـrunner بياخد Gradle 9، و`Project.exec` اتشال منه،
+          # فـapp/build.gradle.kts:57 بيرمي `Unresolved reference 'exec'/'commandLine'` والبناء ما بيبدأش.
+          # نفس النسخة المثبتة في single-test/app-tests/ci.
+          gradle-version: '8.7'
       - name: Android SDK
         run: |
           set -euo pipefail
@@ -272,6 +277,11 @@ jobs:
       # فسكربت البناء وقع: `Unresolved reference 'exec'/'commandLine'/'standardOutput'` في app/build.gradle.kts
       # (السطور ١٠١ و٢٧٩–٢٨١). الخطوة دي هي اللي بتخلّي gradle يبقى نسخة المشروع.
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          # 2026-12-14: من غير التثبيت ده الـrunner بياخد Gradle 9، و`Project.exec` اتشال منه،
+          # فـapp/build.gradle.kts:57 بيرمي `Unresolved reference 'exec'/'commandLine'` والبناء ما بيبدأش.
+          # نفس النسخة المثبتة في single-test/app-tests/ci.
+          gradle-version: '8.7'
       - name: Android SDK
         run: |
           set -euo pipefail
