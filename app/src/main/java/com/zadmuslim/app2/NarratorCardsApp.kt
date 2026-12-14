@@ -42,18 +42,29 @@ object NarratorCardsApp {
     fun bookIdOf(label: String): String = TakhrijIndex.READABLE.firstOrNull { it.label == label }?.id ?: ""
 
     /** أحاديث الراوي جاهزة للعرض: اسم الكتاب ورقم الحديث من الملف نفسه. */
+    /** سبب آخر فشل في بناء صفوف الراوي — للشاشة. null = سليم. */
+    @Volatile var lastFailure: String? = null
+        private set
+
     fun hadithRows(name: String): List<Row> {
-        val idx = Narrators.index() ?: return emptyList()
+        // 2026-12-14: `index() ?: return emptyList()` كانت **شاشة راوٍ فاضية بلا رسالة**: المستخدم
+        // يشوف قايمة فاضية ويحسب الراوي مالهوش أحاديث. السبب بقى مسجّل ومتاح للشاشة في `lastFailure`.
+        val idx = Narrators.index() ?: run {
+            lastFailure = "فهرس الرواة مش مقروء — القايمة فاضية لسبب، مش لأن الراوي بلا أحاديث"
+            ErrLog.log("NARRATOR", lastFailure!!)
+            return emptyList()
+        }
+        lastFailure = null
         return rowsFor({ idx.bookLabel(it) }, idx.hadiths(name))
     }
 
     /**
      * نقطة الحقن للتست: صفوف جاهزة بلا اعتماد على الأصول.
-     * 2026-12-14: الصف لازم ٣ أعمدة قبل ref[0]/[1]/[2]؛ صف قصير كان بيوقع الشاشة.
+     * `NarratorIndex.hadiths()` بيبني `intArrayOf(bookIds[j], rows[j], nums[j])` — الطول ٣ بالبناء،
+     * فالحراسة على الطول كانت كود ميت (2026-12-14).
      */
     internal fun rowsFor(bookLabel: (Int) -> String, refs: List<IntArray>): List<Row> =
-        refs.mapNotNull { ref ->
-            if (ref.size < 3) return@mapNotNull null
+        refs.map { ref ->
             val label = bookLabel(ref[0])
             Row(label, ref[2], bookIdOf(label), ref[1])
         }
