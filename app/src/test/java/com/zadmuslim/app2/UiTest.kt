@@ -10,6 +10,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.After
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -29,7 +30,7 @@ import org.robolectric.annotation.Config
 class UiTest {
     companion object { @org.junit.BeforeClass @JvmStatic fun noBackground() { Startup.auto = false } }
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
-    @org.junit.Before fun dataReady() { rule.waitUntil(UiWait.CAP_MS) { Data.ready.value || Data.loadFailed.value }; assertTrue("content load failed: " + ErrLog.snapshot().takeLast(3), Data.ready.value); CorpusImport.skipped = true; // قرار 2026-12-07: انتظار ٩٠ ثانية على Packs.ready مستحيل ينجح على شجرة من غير حزمة المحتوى،
+    @org.junit.Before fun dataReady() { // 2026-12-14 (أمر main · إزالة ضجيج، مش إصلاح منتج): UiTest ما كانش بيحمّل مفاتيح المحتوى خالص، // فـKeyRing.count = 0 ⇒ ContentGate.message بيرجّع «النسخة دي مش متوقّعة بالمفتاح الصح» ⇒ كارت // content_not_ready في كل شجرة UiTest. التحميل هنا **قبل** انتظار Data.ready، وإلا الانتظار بيفشل على حالة مقفولة. val kctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>(); KeyRing.load(kctx); println("UITEST_KEYRING state=${KeyRing.state} count=${KeyRing.count}"); rule.waitUntil(UiWait.CAP_MS) { Data.ready.value || Data.loadFailed.value }; assertTrue("content load failed: " + ErrLog.snapshot().takeLast(3), Data.ready.value); CorpusImport.skipped = true; // قرار 2026-12-07: انتظار ٩٠ ثانية على Packs.ready مستحيل ينجح على شجرة من غير حزمة المحتوى،
         // وبيحرق ٩٠ ثانية في كل تست. بنستنى ١٠ ثوانى وبعدها التست بيكمّل — والنتيجة بتتسجّل زي ما هي.
         try { rule.waitUntil(UiWait.CAP_MS) { Packs.ready } } catch (e: Throwable) { println("PACKS_NOT_READY after 10s: " + (e.message ?: e.javaClass.simpleName)) } }
 
