@@ -28,6 +28,15 @@ object DisplayText {
     // «AUTO مقدمة» ⇒ `' O مقدمة'`. الاتنين اتكشفوا **بالاختبار** مش بالمراجعة.
     private val TITLE_MARK = Regex("(?<![\\u0621-\\u064A])(?:AUTO|AUT|CHECK|EDITOR|NOTMATCH|PARATEXT)(?![\\u0621-\\u064A])")
     private val TILDE = Regex("~~")
+    // 2026-12-14 (قرار main): `$` العاري — علامة صفحة/مدخل من المسح (`### $ طلحة بن مصرف`)
+    // بتوصل للمستخدم في **104 من 729** كتاب مشحون، ومفيهاش قاعدة هنا ولا في G671 ولا G140.
+    // بعد `$BIO_MAN$` (اللي بيتشال فوق)، أي `$` فاضل مش محتوى.
+    private val BARE_DOLLAR = Regex("\\${'$'}")
+    // ماركداون صور/روابط من مصدر مساحة حرة: `[![](../Images/logo4.png)](http://www.masaha.org)`.
+    // المسار `../Images/...` **مش موجود في التطبيق**، فالصورة مكسورة وبتظهر خام للمستخدم.
+    // الصورة بتتشال كلها؛ الرابط بيتشال وبيفضل **نصه** (العنوان المرئي محتوى).
+    private val MD_IMAGE = Regex("!\\[[^\\]]{0,80}\\]\\([^)]{0,200}\\)")
+    private val MD_LINK = Regex("\\[([^\\]]{0,120})\\]\\([^)]{0,200}\\)")
     private val HTML_TAG = Regex("<[a-zA-Z/][^>]{0,40}>")
     // `|` في OpenITI علامة كسر سطر: عيّنة ٢٠/٢٠ كسر سطر، مفيش جدول واحد.
     private val PIPE_MARK = Regex("\\|")
@@ -44,7 +53,7 @@ object DisplayText {
     // بيفضل في أول السطر ⇒ الناتج « باب  كتاب» بفراغ بادئ (والتست القائم بيتوقع «باب  كتاب»).
     // علامة السطر بنية سطرية، فلازم تتشال هي وحشوتها قبل أي نمط جوه السطر.
     private val MARKERS = listOf(META_BLOCK, OPENITI, BIO, BARE, ENDNOTES, NO_PAGE, LINE_MARK, MS, PAGE,
-        EMPTY_TAG, TITLE_MARK, TILDE, HTML_TAG, PIPE_MARK, PAGE_REF, VERS_BLOCK, INLINE_MARK)
+        EMPTY_TAG, TITLE_MARK, TILDE, BARE_DOLLAR, HTML_TAG, PIPE_MARK, PAGE_REF, VERS_BLOCK, INLINE_MARK)
 
     /**
      * محارف غير مرئية: رابط صفري (ZWJ) جوّه الكلمة زي «ضعيف‍الحديث» بيخلّي الكلمة تتقري غلط في بعض
@@ -71,11 +80,16 @@ object DisplayText {
     fun of(s: String): String {
         if ("ms" !in s && "PageV" !in s && '$' !in s && "OpenITI" !in s &&
             "ENDNOTES" !in s && "NO PAGE NO" !in s && '<' !in s && "{{" !in s &&
-            '#' !in s && '|' !in s && '@' !in s && !hasInvisible(s) &&
+            '#' !in s && '|' !in s && '@' !in s && "![" !in s && "](" !in s && !hasInvisible(s) &&
             // F5b: المسافات المتتالية لوحدها كانت بتعدّي من المسار السريع، فـ«أ    ب» كانت بترجع زي ما هي.
             // الإصلاح الأول كان جوه المسار البطيء بس (اللي بيتفعّل بعلامة تانية في النص) — عيب مقيس.
             !HORIZONTAL_RUNS.containsMatchIn(s)) return s
         var t = if (hasInvisible(s)) INVISIBLE.replace(s, "") else s
+        // الماركداون قبل أي قاعدة تانية: الصورة بتتشال، والرابط بيفضل نصه.
+        if ("![" in t || "](" in t) {
+            t = MD_IMAGE.replace(t, " ")
+            t = MD_LINK.replace(t) { it.groupValues[1] }
+        }
         for (rule in MARKERS) t = rule.replace(t) { m ->
             val before = t.getOrNull(m.range.first - 1)
             val after = t.getOrNull(m.range.last + 1)
@@ -88,5 +102,6 @@ object DisplayText {
     }
 
     fun has(s: String): Boolean = hasInvisible(s) || HORIZONTAL_RUNS.containsMatchIn(s) ||
-        MARKERS.any { it.containsMatchIn(s) } || BRACES.containsMatchIn(s)
+        MARKERS.any { it.containsMatchIn(s) } || BRACES.containsMatchIn(s) ||
+        MD_IMAGE.containsMatchIn(s) || MD_LINK.containsMatchIn(s)
 }
