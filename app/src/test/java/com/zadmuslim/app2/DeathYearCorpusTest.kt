@@ -19,7 +19,7 @@ class DeathYearCorpusTest {
     private class Entry(val num: Int, val title: String, val body: String)
 
     private fun entries(): List<Entry> {
-        val dir = TestPaths.asset("vol/data/dp")
+        val dir = File("src/main/assets/vol/data/dp")
         val out = ArrayList<Entry>()
         for (i in 1..3) {
             val f = File(dir, "rijal_taqrib_$i.js")

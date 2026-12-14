@@ -17,7 +17,7 @@ import java.io.File
  */
 class PlaceHistTest {
 
-    private fun shipped() = KPlaceHist.parse(TestPaths.asset("places_hist.js").readText())
+    private fun shipped() = KPlaceHist.parse(File("src/main/assets/places_hist.js").readText())
 
     @Test fun theShippedFileHasElevenRowsEightVerifiedAndThreeEmpty() {
         val rows = shipped()
@@ -27,7 +27,7 @@ class PlaceHistTest {
     }
 
     @Test fun everyRowPointsAtAPlaceThatExists() {
-        val keys = KPlacesData.parse(TestPaths.asset("places_all.js").readText())
+        val keys = KPlacesData.parse(File("src/main/assets/places_all.js").readText())
             .map { it.key.ifBlank { it.id } }.toSet()
         val orphans = shipped().map { it.id }.filter { it !in keys }
         assertEquals("مصدر لمكان مش موجود: $orphans", emptyList<String>(), orphans)

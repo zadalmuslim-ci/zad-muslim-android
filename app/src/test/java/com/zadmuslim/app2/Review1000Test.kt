@@ -18,7 +18,7 @@ import javax.crypto.spec.SecretKeySpec
  * Plain JVM, no Robolectric: the checks read the shipped files and do one real encryption round-trip.
  */
 class Review1000Test {
-    private val assets = TestPaths.assetRoot()
+    private val assets = File("src/main/assets")
     private val a1 = File(assets, "asma.js")
     private val a2 = File(assets, "azkar.js")
 

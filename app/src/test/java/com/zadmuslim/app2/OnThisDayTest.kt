@@ -21,7 +21,7 @@ import org.junit.Test
  *  ٦) الأرقام في النصوص عربية (مفيش 0-9 لاتينية).
  */
 class OnThisDayTest {
-    private val root = TestPaths.assetRoot()
+    private val root = File("src/main/assets")
     private val eventsJson by lazy { File(root, "onthisday.json").readText() }
     private val factsJson by lazy { File(root, "facts.json").readText() }
 

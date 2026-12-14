@@ -41,7 +41,7 @@ class PlaceVerseTest {
 
     /** على البيانات المشحونة: مفيش مكان بلا أساس، وكل رقم آية صالح. */
     @Test fun everyShippedPlaceCanShowSomething() {
-        val rows = KPlacesData.parse(TestPaths.asset("places_all.js").readText())
+        val rows = KPlacesData.parse(File("src/main/assets/places_all.js").readText())
         assertTrue("فيه صفوف", rows.isNotEmpty())
         val noBasis = rows.filter { KPlaces.basisLine(it).isNullOrBlank() }.map { it.id }
         assertEquals("أماكن بلا أساس: $noBasis", emptyList<String>(), noBasis)
@@ -54,8 +54,8 @@ class PlaceVerseTest {
 
     /** وعدد اللي ليهم آية مفيدة من الـ٤٣ — الرقم اللي في التقرير. */
     @Test fun theThinPlacesWithAVerseAreTheExpectedShare() {
-        val rows = KPlacesData.parse(TestPaths.asset("places_all.js").readText())
-        val content = KPlaceContent.parse(TestPaths.asset("places_content.js").readText()).map { it.id }.toSet()
+        val rows = KPlacesData.parse(File("src/main/assets/places_all.js").readText())
+        val content = KPlaceContent.parse(File("src/main/assets/places_content.js").readText()).map { it.id }.toSet()
         val keys = rows.map { it.key.ifBlank { it.id } }.toSet()
         assertEquals("مفاتيح المحتوى لازم تكون في الأماكن", emptySet<String>(), content - keys)
         val thin = rows.filter { (it.key.ifBlank { it.id }) !in content }

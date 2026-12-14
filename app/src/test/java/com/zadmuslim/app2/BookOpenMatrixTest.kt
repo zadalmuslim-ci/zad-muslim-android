@@ -24,7 +24,7 @@ import java.io.File
 @Config(sdk = [33, 34])
 class BookOpenMatrixTest {
 
-    private val catalogue = TestPaths.asset("oi_books.json")
+    private val catalogue = File("src/main/assets/oi_books.json")
 
     @Test fun everyVisibleBookSaysWhetherItOpens() {
         assertTrue("الكتالوج مش موجود: " + catalogue.absolutePath, catalogue.isFile)

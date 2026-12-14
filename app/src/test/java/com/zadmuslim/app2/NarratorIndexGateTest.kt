@@ -18,12 +18,12 @@ import zadcore.NarratorIndex
 class NarratorIndexGateTest {
 
     @Test fun theShippedIndexMatchesAGenerationFromTheShippedBooks() {
-        val shipped = TestPaths.asset("data/narrators.nix")
+        val shipped = File("src/main/assets/data/narrators.nix")
         if (!shipped.exists()) {
             println("NARRATOR_INDEX_GATE UNMEASURED — الملف المشحون مش موجود في الشجرة: " + shipped.path)
             return
         }
-        val data = TestPaths.asset("data")
+        val data = File("src/main/assets/data")
         // 2026-12-13: `buildFromDir` **مش موجود** في `zadcore.NarratorIndex` — الدالة اللي في الـcompanion
         // هي `build(books, entries)`، و`main` نفسه بيبنيها كده: `build(bookLabels(dir), entries(dir))`.
         // التست كان بينادي اسم في تعليق توثيقي بس، فماكانش بيترجم (ومجموعة تستات الـapp ما اترجمتش ولا مرة).

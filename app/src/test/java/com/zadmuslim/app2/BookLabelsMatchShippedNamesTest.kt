@@ -17,7 +17,7 @@ import org.junit.Test
 class BookLabelsMatchShippedNamesTest {
 
     @Test fun everyReaderLabelIsTheNameInsideTheShippedFile() {
-        val dir = TestPaths.asset("data")
+        val dir = File("src/main/assets/data")
         var checked = 0
         for (b in TakhrijIndex.READABLE) {
             val f = File(dir, b.file.substringAfterLast('/'))

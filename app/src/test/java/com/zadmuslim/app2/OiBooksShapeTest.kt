@@ -13,7 +13,7 @@ import org.junit.Test
  * "n": 1 emptied the library. This test names the entry and the field instead of leaving a null behind.
  */
 class OiBooksShapeTest {
-    private val json by lazy { TestPaths.asset("oi_books.json").readText() }
+    private val json by lazy { File("src/main/assets/oi_books.json").readText() }
 
     @Test fun everyEntryHasTheTypesTheLoaderRequires() {
         val root = zadcore.Jx.map(zadcore.Json(json).parsePrefix())!!

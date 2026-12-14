@@ -34,9 +34,9 @@ class MemProbeTest {
         repeat(5) {
             val f = File(d, "app/src/main/assets")
             if (f.isDirectory) return f
-            d = d.parentFile ?: return TestPaths.assetRoot()
+            d = d.parentFile ?: return File("app/src/main/assets")
         }
-        return TestPaths.assetRoot()
+        return File("app/src/main/assets")
     }
 
     /** Parses [text] from the first `{` after [marker] and prints what the parse cost. Returns true when it parsed. */

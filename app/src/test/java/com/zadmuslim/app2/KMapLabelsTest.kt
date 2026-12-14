@@ -25,7 +25,7 @@ class KMapLabelsTest {
 
     private fun loadShipped() {
         if (Assets.places.isBlank()) {
-            Assets.places = TestPaths.asset("places_all.js").readText()
+            Assets.places = File("src/main/assets/places_all.js").readText()
             KPlaces.resetForTest()
         }
     }

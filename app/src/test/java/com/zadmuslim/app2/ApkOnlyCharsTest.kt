@@ -26,13 +26,13 @@ class ApkOnlyCharsTest {
     }
 
     @Test fun libraryWithoutTheImportedCorpus() {
-        val dir = TestPaths.assetRoot()
+        val dir = File("src/main/assets")
         val s = TestPacks.open(File(dir, "oi_new6.pack"), "oi_new6")
         val f = TestPacks.open(File(dir, "fatawa_plain.pack"), "fatawa_plain")
         BookPack.newReader = s; BookPack.fatawaReader = f
         try {
-            val lib = Oi.load(TestPaths.asset("oi_books.json").readText())!!
-            val oiIndex = TestPaths.asset("oi_index.js").readText()
+            val lib = Oi.load(File("src/main/assets/oi_books.json").readText())!!
+            val oiIndex = File("src/main/assets/oi_index.js").readText()
             val out = TestPaths.out("app_chars_apk.csv")
             out.writeText("key,chars,vols,sections\n")
             var withText = 0; var empty = 0; var totalChars = 0L

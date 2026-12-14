@@ -16,8 +16,8 @@ class TopicIndexTest {
     private fun assetText(): String {
         val cands = listOf(
             TestPaths.refOrNull("topic_index.js"),
-            TestPaths.asset("topic_index.js"),
-            TestPaths.asset("topic_index.js"),
+            File("app/src/main/assets/topic_index.js"),
+            File("src/main/assets/topic_index.js"),
         )
         val f = cands.firstOrNull { it != null && it.isFile }
         assertNotNull("topic_index.js مش موجود في testdata ولا في assets", f)

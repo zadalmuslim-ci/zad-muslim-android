@@ -29,7 +29,7 @@ class TopicPageTest {
 
     companion object {
         private val quran: List<zadcore.Surah> by lazy {
-            Quran.parse(TestPaths.asset("quran.js").readText())
+            Quran.parse(File("src/main/assets/quran.js").readText())
         }
 
         /** كتب التفسير المشحونة في الأصول، بنفس المفاتيح اللي الكود بيقرا بيها. */
@@ -38,7 +38,7 @@ class TopicPageTest {
         }
 
         private fun loadTafsir(id: String): Map<String, String> {
-            val f = TestPaths.asset("vol/data/tafsir_$id.js")
+            val f = File("src/main/assets/vol/data/tafsir_$id.js")
             assertTrue("كتاب التفسير $id مش مشحون في الأصول: ${f.path}", f.isFile)
             val js = f.readText()
             val body = js.substringAfter("DB.tafsir_$id=").trimEnd().removeSuffix(";")

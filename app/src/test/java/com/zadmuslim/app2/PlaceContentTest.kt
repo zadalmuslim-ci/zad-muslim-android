@@ -15,7 +15,7 @@ import java.io.File
 class PlaceContentTest {
 
     private fun shipped(name: String): String {
-        val f = TestPaths.asset(name)
+        val f = File("src/main/assets/" + name)
         assertTrue("الأصل موجود: " + f.absolutePath, f.exists())
         return f.readText()
     }

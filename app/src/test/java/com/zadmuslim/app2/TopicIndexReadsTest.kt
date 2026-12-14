@@ -23,8 +23,8 @@ class TopicIndexReadsTest {
 
     private fun assetText(): String {
         val candidates = listOf(
-            TestPaths.asset("topic_index.js"),
-            TestPaths.asset("topic_index.js"),
+            File("src/main/assets/topic_index.js"),
+            File("app/src/main/assets/topic_index.js"),
         )
         val f = candidates.firstOrNull { it.isFile }
         assertTrue("أصل الفهرس مش موجود في أي مسار متوقع: " + candidates.joinToString { it.absolutePath }, f != null)

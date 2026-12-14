@@ -36,7 +36,7 @@ class LibraryAltTest {
         try { block() } finally { BookPack.reader = null; BookPack.gapReader = null; r.close(); gr?.close() }
     }
 
-    private fun asset(name: String): String = TestPaths.asset("$name").readText()
+    private fun asset(name: String): String = File("src/main/assets/$name").readText()
 
     @Test fun licensedAlternativesAreInTheShippedLibrary() = withPacks {
         val lib = Oi.load(asset("oi_books.json"))

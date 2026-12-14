@@ -18,7 +18,7 @@ import org.junit.Test
  */
 class RijalTest {
 
-    private val dir = TestPaths.asset("vol/data/dp")
+    private val dir = File("src/main/assets/vol/data/dp")
 
     @Before fun useTheShippedFiles() {
         Rijal.reader = { path ->

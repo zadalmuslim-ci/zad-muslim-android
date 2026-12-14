@@ -39,7 +39,7 @@ class SelfRepairTest {
         // The book files that ship under vol/ are the content the user actually reads: unpinned content can change
         // without anyone noticing. This walks the subtree, so a file added there with no pin fails the same way a
         // stale pin does.
-        val dir = TestPaths.asset("vol")
+        val dir = File("src/main/assets/vol")
         assertTrue("no vol/ tree at " + dir.absolutePath, dir.isDirectory)
         val names = dir.walkTopDown().filter { it.isFile }
             .map { "vol/" + it.relativeTo(dir).invariantSeparatorsPath }.toSet()
@@ -60,7 +60,7 @@ class SelfRepairTest {
     }
 
     @Test fun integrityListMatchesAssets() {
-        val dir = TestPaths.assetRoot(); val names = dir.listFiles()!!.filter { it.isFile }.map { it.name }.toSet()
+        val dir = File("src/main/assets"); val names = dir.listFiles()!!.filter { it.isFile }.map { it.name }.toSet()
         // The six sealed names are pinned but not shipped here: the pin set is the assets plus exactly that list.
         assertEquals(names + Integrity.EXPECTED_MISSING, Integrity.FILES.keys)
         assertTrue("EXPECTED_MISSING must be a subset of FILES", Integrity.FILES.keys.containsAll(Integrity.EXPECTED_MISSING))
@@ -204,7 +204,7 @@ class SelfRepairTest {
         try {
             val r = DataStore.init(ctx)
             assertEquals(listOf("cities.js"), r.servedFromOriginal); assertTrue(r.unrecoverable.isEmpty())
-            assertEquals(sha256Hex(TestPaths.asset("cities.js").readBytes()), sha256Hex(DataStore.read("cities.js").toByteArray()))
+            assertEquals(sha256Hex(File("src/main/assets/cities.js").readBytes()), sha256Hex(DataStore.read("cities.js").toByteArray()))
             assertNotNull(DataStore.userLine())
         } finally { d.setWritable(true); d.listFiles()!!.forEach { it.setWritable(true) }; DataStore.init(ctx) }
     }
@@ -270,7 +270,7 @@ class SelfRepairTest {
     }
 
     @Test fun everyDataAssetParses() {
-        val dir = TestPaths.assetRoot(); val bad = ArrayList<String>()
+        val dir = File("src/main/assets"); val bad = ArrayList<String>()
         for (f in dir.listFiles()!!.filter { it.isFile }) {
             // A .pack is binary (magic ZPK1). Reading it as text was the old behaviour and it flagged the biggest
             // pack as unparsable; the pack's own bytes are covered by the integrity pins and by the damage tests.

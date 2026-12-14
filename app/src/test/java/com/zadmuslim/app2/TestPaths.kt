@@ -47,20 +47,6 @@ object TestPaths {
         throw IllegalStateException("asset not found in the tree: '$name'")
     }
 
-
-    /** مجلد الأصول نفسه (مش ملف) — نفس ترتيب البحث بتاع [asset]، وبيفشل بصوت عالي لو مش لاقيه. */
-    fun assetRoot(): File {
-        var d = File("").absoluteFile
-        repeat(5) {
-            for (c in listOf("app/src/main/assets", "src/main/assets")) {
-                val f = File(d, c)
-                if (f.isDirectory) return f
-            }
-            d = d.parentFile ?: d
-        }
-        throw IllegalStateException("assets dir not found from " + File("").absoluteFile)
-    }
-
     fun refOrNull(rel: String): File? = runCatching { ref(rel) }.getOrNull()
 
     /**

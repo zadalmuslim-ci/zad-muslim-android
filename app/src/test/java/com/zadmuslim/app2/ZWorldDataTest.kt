@@ -19,7 +19,7 @@ import java.io.File
 class ZWorldDataTest {
 
     private fun level(file: String, name: String, upTo: Float): ZLevel {
-        val f = TestPaths.asset("$file")
+        val f = File("src/main/assets/$file")
         assertTrue("الأصل مش موجود: $file", f.exists())
         val l = ZWorldData.parse(f.readText(), name, upTo)
         assertNotNull("القارئ رجّع null لـ$file — الشكل اتغيّر", l)

@@ -78,7 +78,7 @@ class ContentScreenTest {
         // قبل كده كان setUp بيخترع ٢٠ سطر تجريبي لكل شاشة لما الملف يغيب، فالاختبار كان بيمرّ
         // بـ٦٠٦ شاشة «عندها نص» والتطبيق بيوري «تعذّر تحميل محتوى هذه الشاشة» في ٥٥٦ منها.
         // الغياب هو المقاس، ومش حاجة تتغطى.
-        Snaps.raw = java.io.TestPaths.asset("screens_snap.json").takeIf { it.isFile }?.readText() ?: "{}"
+        Snaps.raw = java.io.File("src/main/assets/screens_snap.json").takeIf { it.isFile }?.readText() ?: "{}"
     }
 
     /**

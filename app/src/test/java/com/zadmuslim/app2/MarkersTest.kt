@@ -69,7 +69,7 @@ class MarkersTest {
 
     /** كل ملفات الكتب النصية المشحونة (`.js` في vol/data). ملفات `.lzma` تُفكّ في مسارها الخاص. */
     private fun assetBooks(): List<File> {
-        val roots = listOf(TestPaths.asset("vol/data"), TestPaths.asset("data"))
+        val roots = listOf(File("src/main/assets/vol/data"), File("src/main/assets/data"))
         return roots.filter { it.isDirectory }.flatMap { r ->
             (r.listFiles() ?: emptyArray()).filter { it.isFile && it.name.endsWith(".js") }
         }

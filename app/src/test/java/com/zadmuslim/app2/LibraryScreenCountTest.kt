@@ -31,7 +31,7 @@ class LibraryScreenCountTest {
     }
 
     @Test fun libraryScreenPrintsItsBookCount() {
-        val asset = java.io.TestPaths.asset("oi_books.json")
+        val asset = java.io.File("src/main/assets/oi_books.json")
         assertTrue("asset file missing: " + asset.absolutePath, asset.isFile)
         val lib = Oi.load(asset.readText(Charsets.UTF_8))
         assertTrue("oi_books.json asset did not parse", lib != null)

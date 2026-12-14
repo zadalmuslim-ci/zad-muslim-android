@@ -90,7 +90,7 @@ class SecurityFixesTest {
     }
 
     @Test fun theShippedAssetHasNoDuplicateIds() {
-        val rows = KPlaceContent.parse(java.io.TestPaths.asset("places_content.js").readText())
+        val rows = KPlaceContent.parse(java.io.File("src/main/assets/places_content.js").readText())
         assertTrue("فيه محتوى", rows.isNotEmpty())
         val ids = rows.map { it.id }
         val dup = ids.groupBy { it }.filter { it.value.size > 1 }.keys

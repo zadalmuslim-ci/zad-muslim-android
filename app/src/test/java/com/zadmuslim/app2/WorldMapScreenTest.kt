@@ -37,11 +37,11 @@ class WorldMapScreenTest {
     @get:Rule val rule = createComposeRule()
 
     @Before fun loadShippedAssets() {
-        Assets.worldZ03 = TestPaths.asset("world_z0_3.js").readText()
-        Assets.worldZ46 = TestPaths.asset("world_z4_6.js").readText()
-        Assets.worldZ79 = TestPaths.asset("world_z7_9.js").readText()
-        Assets.places = TestPaths.asset("places_all.js").readText()
-        Assets.kmap = TestPaths.asset("world_map.js").readText()
+        Assets.worldZ03 = File("src/main/assets/world_z0_3.js").readText()
+        Assets.worldZ46 = File("src/main/assets/world_z4_6.js").readText()
+        Assets.worldZ79 = File("src/main/assets/world_z7_9.js").readText()
+        Assets.places = File("src/main/assets/places_all.js").readText()
+        Assets.kmap = File("src/main/assets/world_map.js").readText()
         ZWorld.reset()
         KPlaces.resetForTest()
     }

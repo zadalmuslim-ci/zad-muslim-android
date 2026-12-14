@@ -17,7 +17,7 @@ import org.robolectric.RobolectricTestRunner
  */
 @RunWith(RobolectricTestRunner::class)
 class EmergencyV3Test {
-    private val file = TestPaths.asset("emergency_v3.json")
+    private val file = File("src/main/assets/emergency_v3.json")
     private val json by lazy { file.readText() }
     private val all by lazy { EmergencyV3.parse(json) }
 
