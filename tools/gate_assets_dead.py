@@ -47,6 +47,24 @@ def kotlin_literals(tree):
     return lits
 
 
+CANDIDATES_RE = re.compile(r'val CANDIDATES: List<String> = listOf\(([^)]*)\)', re.S)
+
+
+def candidate_names(tree):
+    """أسماء `ZsiIndex.CANDIDATES` — قايمة مرشّحين، مش قارئ.
+
+    2026-12-14 (قرار main): الاسم اللي في القايمة دي ومش موجود في الشجرة **غياب متوقع**، مش ملف ميت.
+    والملف اللي موجود في الشجرة وكل ذكره في الكود هو القايمة دي **ميت**: مفيش حاجة بتفتحه.
+    """
+    p = os.path.join(tree, 'app/src/main/java/com/zadmuslim/app2/ZsiIndex.kt')
+    if not os.path.isfile(p):
+        return set()
+    m = CANDIDATES_RE.search(open(p, encoding='utf-8').read())
+    if not m:
+        return set()
+    return set(re.findall(r'"([^"]+)"', m.group(1)))
+
+
 def names_from_file(path, first_field=None):
     out = set()
     if not os.path.isfile(path):
@@ -72,6 +90,15 @@ def main():
         return 1
 
     lits = kotlin_literals(tree)
+    cands = candidate_names(tree)
+    if cands:
+        # القايمة مش قارئ: الاسم اللي كل ذكره فيها يخرج من «مقروء بالكود».
+        zs = os.path.join(tree, 'app/src/main/java/com/zadmuslim/app2/ZsiIndex.kt')
+        zt = open(zs, encoding='utf-8').read()
+        m = CANDIDATES_RE.search(zt)
+        without = zt[:m.start()] + zt[m.end():]
+        elsewhere = set(mm.group(1) for mm in re.finditer(r'"([^"\\\n]{1,200})"', without))
+        lits = (lits - cands) | (cands & elsewhere)
     man = names_from_file(os.path.join(tree, MANIFEST))
     sha = names_from_file(os.path.join(tree, ASSETS_SHA))
 
@@ -90,6 +117,8 @@ def main():
                 continue
             dead.append((os.path.getsize(os.path.join(cur, n)), rel))
 
+    expected_absent = sorted(c for c in cands if not os.path.exists(os.path.join(assets, c)))
+    print('CANDIDATES=%d expected_absent=%s' % (len(cands), expected_absent or 'none'))
     dead.sort(reverse=True)
     print('ASSETS=%d referenced_by_pin=%d referenced_by_code=%d dead=%d'
           % (total, len(man), len(lits), len(dead)))
