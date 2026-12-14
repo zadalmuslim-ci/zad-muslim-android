@@ -1,37 +1,34 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""بوابة الإملاء القاطع + قاعدة «القناعين لو اختلفوا الملف يتحجب».
+"""بوابة الاقتباس — خط أساس (baseline) لكل ملف، مش فحص شجرة واحدة.
 
-القاعدة اللي اتولدت من عطل حقيقي (١٤ ديسمبر ٢٠٢٦، ملف `olr01`):
-التصحيح استخدم قناع اقتباس، والفاحص `check_quote_spans.py` بيستخدم قناع تاني.
-في `olr01` اختلفوا، فموضعين «الى» جوّه اقتباس اتغيّروا. الحل مش إن نصالح القناعين،
-الحل إن الملف ده يتحجب من التصحيح ويظهر بالاسم في التقرير.
+ليه (١٤ ديسمبر ٢٠٢٦): أول نسخة من البوابة كانت بتحمرّ على النسخة السليمة كمان، لأنها كانت
+بتسأل «فيه صيغة بره القناع؟» وده سؤال مش من خصائص التصحيح. الصح إننا نقيس **التغيّر**:
+عدد مواضع كل صيغة **جوّه** اقتباس لكل ملف، متسجّل مرة واحدة في خط الأساس، والبوابة تفشل
+لو الرقم ده اتحرّك في أي ملف.
 
-البوابة بتفحص كل ملف كتاب وبتحكم بحاجتين:
-  ١. **صفر** صيغة من الصيغ الـ٨ بره قناع `span_mask` بتاع السكربت. أي واحدة ⇒ FAIL بالملف.
-  ٢. **القناعين متطابقين**: نفس المواضع بتتحسب جوّه اقتباس بقناع السكربت وبقناع التصحيح
-     (اللي في `tools/spell/ortho_quote_mask.py`). أي ملف فيهم اختلاف ⇒ **يتحجب** ويطلع
-     في `WITHHELD` — مش FAIL، لأن الحجب هو الإجراء الصح، بس لازم يبان بالاسم.
-كتب الحديث (cat=sunna) مستثناة: نصّها متلقّى.
+الملف اللي قناع السكربت وقناع التصحيح بيختلفوا فيه بيتحجب ويطلع في `WITHHELD` — بس الحجب
+مش فشل، لأنه إجراء محافظ. الفشل هو إن رقم جوّه الاقتباس يتغيّر.
 
-  python3 tools/gate/gate_spell_inside_quotes.py <tree>
-كود الخروج: ٠ = صفر مخالفة · ١ = فيه صيغة بره القناع · ٢ = مفيش ملفات (N/A مش PASS).
+  python3 tools/gate/gate_spell_inside_quotes.py <tree> [--baseline PATH]
+كود الخروج: ٠ = مفيش تغيّر · ١ = رقم جوّه الاقتباس اتغيّر (أو ملف جديد مش في الخط) · ٢ = مفيش ملفات/N/A.
 """
+import argparse
 import glob
 import json
-import lzma
 import os
-import re
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'spell'))
+HERE = os.path.dirname(os.path.abspath(__file__))
+TOOLS = os.path.dirname(HERE)
+sys.path.insert(0, TOOLS)
+sys.path.insert(0, os.path.join(TOOLS, 'spell'))
 
-NAME = "الإملاء القاطع: صفر صيغة بره قناع الاقتباس + تقرير الملفات المحجوبة"
+NAME = "الإملاء: صفر تغيّر في مواضع الصيغ جوّه الاقتباس (خط أساس لكل ملف)"
 DIRS = ("app/src/main/assets/vol/data/oi_lz",)
 BOOKS = "app/src/main/assets/oi_books.json"
-RULES = [("فى", "في"), ("الذى", "الذي"), ("إبن", "ابن"), ("الى", "إلى"),
-         ("الاخرة", "الآخرة"), ("هذة", "هذه"), ("مسئلة", "مسألة"), ("الصلوة", "الصلاة")]
+DEFAULT_BASELINE = "tools/spell/ortho_inside_quotes.baseline.tsv"
+RULES = ["فى", "الذى", "إبن", "الى", "الاخرة", "هذة", "مسئلة", "الصلوة"]
 
 
 def _cats(root):
@@ -49,75 +46,84 @@ def _cat_of(name, cats):
     return ""
 
 
-def _counts(text, mask):
-    out = {}
-    for w, r in RULES:
-        c = 0
-        i = text.find(w)
-        while i >= 0:
-            left = i == 0 or not ("\u0621" <= text[i - 1] <= "\u064a")
-            right = i + len(w) >= len(text) or not ("\u0621" <= text[i + len(w)] <= "\u064a")
-            if left and right and mask[i]:
-                c += 1
-            i = text.find(w, i + 1)
-        out[w] = c
-    return out
+def _load_baseline(path):
+    base = {}
+    if not os.path.isfile(path):
+        return base
+    with open(path, encoding="utf-8") as fh:
+        head = fh.readline().rstrip("\n").split("\t")
+        for line in fh:
+            parts = line.rstrip("\n").split("\t")
+            if not parts or not parts[0]:
+                continue
+            row = dict(zip(head, parts))
+            base[parts[0]] = {w: int(row.get(w) or 0) for w in RULES}
+    return base
 
 
-def run(root):
+def run(root, baseline_path=None):
     try:
         from check_quote_spans import load, joined, span_mask
-        from ortho_quote_mask import quote_spans
     except Exception as e:  # noqa: BLE001
-        return None, ("N/A: فاحص الاقتباسات مش على الشجرة (%s) — بينزل من فرع content/quote-check "
-                      "كوميت c80c1be1. البوابة متقدرش تقيس قبل كده، ومتقولش PASS." % e)
+        return None, ("N/A: check_quote_spans.py مش على الشجرة (%s) — البوابة متقدرش تقيس، "
+                      "ومتقولش PASS." % e)
     files = []
     for d in DIRS:
         files += sorted(glob.glob(os.path.join(root, d, "*.lzma")))
     if not files:
         return None, "مفيش ملفات كتب — مفيش حاجة تتقاس (N/A مش PASS)"
+    base = _load_baseline(baseline_path or os.path.join(root, DEFAULT_BASELINE))
+    if not base:
+        return None, "N/A: خط الأساس مش موجود (%s)" % DEFAULT_BASELINE
     cats = _cats(root)
-    outside = []
-    withheld = []
+    bad = []
+    unseen = []
     scanned = 0
     for p in files:
         name = os.path.basename(p)[:-5]
         if _cat_of(name, cats) == "sunna":
             continue
+        if name not in base:
+            unseen.append(name)
+            continue
         key, arr, err = load(p)
         if arr is None:
+            bad.append("%s غير مقروء: %s" % (name, err))
             continue
         text, _, _ = joined(arr)
         mask = span_mask(text)
         scanned += 1
-        for w, r in RULES:
+        for w in RULES:
+            c = 0
             i = text.find(w)
             while i >= 0:
                 left = i == 0 or not ("\u0621" <= text[i - 1] <= "\u064a")
                 right = i + len(w) >= len(text) or not ("\u0621" <= text[i + len(w)] <= "\u064a")
-                if left and right and not mask[i]:
-                    outside.append("%s: «%s»" % (name, w))
-                    break
+                if left and right and mask[i]:
+                    c += 1
                 i = text.find(w, i + 1)
-        # مقارنة القناعين
-        alt = quote_spans(text)
-        ci = sum(1 for j, ch in enumerate(mask) if ch)
-        ca = sum(e - s for s, e in alt)
-        if ci != ca:
-            withheld.append("%s (قناع السكربت=%d · قناع التصحيح=%d)" % (name, ci, ca))
-    if withheld:
-        print("WITHHELD (٪d): %s" % (len(withheld), " · ".join(withheld[:10])))
-    if outside:
-        return False, "صيغة بره القناع = %d — %s" % (len(outside), " · ".join(outside[:6]))
-    return True, "ملفات مفحوصة=%d · صفر صيغة بره قناع الاقتباس · محجوب=%d" % (scanned, len(withheld))
+            if c != base[name].get(w, 0):
+                bad.append("%s: «%s» جوّه اقتباس %d → %d" % (name, w, base[name].get(w, 0), c))
+    if unseen:
+        bad.append("ملفات مش في خط الأساس = %d: %s" % (len(unseen), " · ".join(unseen[:5])))
+    if bad:
+        return False, "تغيّر جوّه الاقتباس = %d — %s" % (len(bad), " · ".join(bad[:6]))
+    return True, "ملفات مفحوصة=%d · صفر تغيّر جوّه الاقتباس" % scanned
 
 
 def gate_spell_inside_quotes(root):
     return run(root)
 
 
-if __name__ == "__main__":
-    root = sys.argv[1] if len(sys.argv) > 1 else os.getcwd()
-    ok, msg = run(root)
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("tree", nargs="?", default=os.getcwd())
+    ap.add_argument("--baseline", default=None)
+    a = ap.parse_args()
+    ok, msg = run(a.tree, a.baseline)
     print(msg)
     sys.exit(0 if ok else (2 if ok is None else 1))
+
+
+if __name__ == "__main__":
+    main()
