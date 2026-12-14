@@ -40,7 +40,62 @@ def clean_title(t):
     return ' '.join(t.split())
 
 
-def source_index(path):
+def index_path(index_dir, src):
+    return os.path.join(index_dir, os.path.basename(src) + '.idx')
+
+
+def build_index_file(src, index_dir):
+    """فهرس مصدر واحد على القرص: `عنوان<TAB>رقم السطر` لكل سطر غير فاضي، بلا شرط `#`.
+
+    البناء مرة واحدة ويتعاد استخدامه في كل تشغيل — عشان الفهرسة الكاملة متبقاش هي العائق.
+    """
+    text = io.open(src, encoding='utf-8', errors='replace').read()
+    out = []
+    for i, l in enumerate(text.split('\n'), 1):
+        if not l.strip():
+            continue
+        h = re.sub(r'^#+\s*\|*\s*', '', l).strip()
+        k = clean_title(h)
+        if k:
+            k = k.replace('\t', ' ')
+            out.append('%s\t%d' % (k, i))
+            if len(k) > 40:                      # مطابقة بالبادئة: العنوان المشحون مقصوص عند ١٢٠
+                out.append('%s\t%d' % (k[:40], i))
+        # علامة صفحة بنص: `### $ 21 - <نص>`. الباني القديم كان بياخد أول ١٢٠ حرف عنوانًا،
+        # فالعنوان المشحون بادئة لنص العلامة — لازم يتفهرس النص نفسه كمان.
+        mp = B.PAGE_NUM.match(h)
+        if mp:
+            rest = clean_title(B.strip_markup(h[mp.end():]).strip()).replace('\t', ' ')
+            if rest:
+                out.append('%s\t%d' % (rest, i))
+                out.append('%s\t%d' % (rest[:40], i))
+                out.append('%s\t%d' % (rest[:120], i))
+    os.makedirs(index_dir, exist_ok=True)
+    tmp = index_path(index_dir, src) + '.tmp'
+    io.open(tmp, 'w', encoding='utf-8', newline='\n').write('\n'.join(out) + '\n')
+    os.replace(tmp, index_path(index_dir, src))
+    return len(out)
+
+
+def load_index(src, index_dir):
+    p = index_path(index_dir, src)
+    q = collections.defaultdict(collections.deque)
+    lines = None
+    if not os.path.isfile(p):
+        return None, None
+    for row in io.open(p, encoding='utf-8'):
+        t, _, n = row.rstrip('\n').rpartition('\t')
+        if n.isdigit():
+            q[t].append(int(n) - 1)
+    return q, None
+
+
+def source_index(path, index_dir=None):
+    if index_dir:
+        q, _ = load_index(path, index_dir)
+        if q is not None:
+            text = io.open(path, encoding='utf-8', errors='replace').read()
+            return q, text.split('\n')
     """فهرس سطور المصدر: نص السطر المنزوع العلامات ← مواضع السطور (بالترتيب).
 
     ملاحظة (WIP): النسخة دي بتفهرس سطور `###`/علامة صفحة بس. القياس على asbahan01 بيقول إن
@@ -76,7 +131,7 @@ def load_shipped(path):
     return m.group(1), json.loads(raw[m.end():].rstrip().rstrip(';'))
 
 
-def build(tree, sources):
+def build(tree, sources, index_dir=''):
     books = {b['key']: b for b in json.load(
         open(os.path.join(tree, 'app/src/main/assets/oi_books.json'), encoding='utf-8'))['books']}
     d = os.path.join(tree, 'app/src/main/assets/vol/data/oi_lz')
@@ -108,7 +163,7 @@ def build(tree, sources):
             continue
         by_src.setdefault(path, []).append(fn)
     for path, items in by_src.items():
-        q, lines = source_index(path)
+        q, lines = source_index(path, index_dir or None)
         for fn in items:
             _k, arr = load_shipped(os.path.join(d, fn))   # ملف ملف: مصفوفة واحدة في الرام
             scanned += 1
@@ -122,6 +177,8 @@ def build(tree, sources):
                 dq = q.get(k)
                 if not dq and ' · ' in t:
                     dq = q.get(clean_title(t.split(' · ')[-1]))
+                if not dq and len(k) >= 25:
+                    dq = q.get(k[:40]) if len(k) > 40 else q.get(k)
                 if dq:
                     ln = dq.popleft()
                     esrc = 1 if not (it[1] or '').strip() else 0
@@ -152,11 +209,26 @@ def main():
     ap.add_argument('--out', default=os.path.join('tools', 'TITLES_PROVENANCE.tsv'))
     ap.add_argument('--check', action='store_true')
     ap.add_argument('--report', action='store_true')
+    ap.add_argument('--index-dir', default='')
+    ap.add_argument('--build-index', type=int, default=0)
     a = ap.parse_args()
     if not a.sources:
         print('مدخل ناقص: --sources مطلوب (مصادر OpenITI) — مفيش قياس', file=sys.stderr)
         return 2
-    rows, files, scanned, unmeasured, stat, absent = build(a.tree, a.sources)
+    if a.build_index:
+        srcs = []
+        for sd in a.sources:
+            if os.path.isdir(sd):
+                srcs += [os.path.join(sd, f) for f in sorted(os.listdir(sd))]
+        todo = [x for x in srcs if not os.path.isfile(index_path(a.index_dir, x))]
+        n = 0
+        for x in todo[:a.build_index]:
+            build_index_file(x, a.index_dir)
+            n += 1
+        left = len(todo) - n
+        print('INDEX built=%d · باقي=%d من %d مصدر' % (n, left, len(srcs)))
+        return 0 if left else 0
+    rows, files, scanned, unmeasured, stat, absent = build(a.tree, a.sources, a.index_dir)
     print('SCANNED=%d files of %d' % (scanned, len(files)))
     print('عناوين: مسنودة=%d · بلا سطر=%d (مجلد_مولّد=%d · علامة_صفحة=%d · **غياب_حقيقي=%d**)'
           % (stat['traced'], stat['untraced'], stat['مجلد_مولّد'], stat['علامة_صفحة'], stat['غياب_حقيقي']))

@@ -208,7 +208,7 @@ ee13dffbe59204732f2690b9923dd5fbfd54efb777e9fbd6ad83282d0f86374f  ./app/src/main
 f1969f59491ed58e0f656ac768e8da35c5cd8919403b6664822e77461c43eb8a  ./app/src/main/assets/mushaf_frames/d10.png
 2a9feae29aceb1b166482660474ab79c9fb5f20e3941bf26cb34bde6af0405b8  ./app/src/main/assets/mushaf_pages.pack
 cc7121945f7fbc6e9cb44cb3dd5db5dec079ded0092e4639871594a5112523ca  ./app/src/main/assets/oem_autostart.json
-cd33da8bca3177b8cb6a4e7dc55a54dbda36001e209f0158999eb49de7a6f48a  ./app/src/main/assets/oi_books.json
+f12a406b1b6ce6af57d2927e58ad75358ece50a475d39338619601102a43a647  ./app/src/main/assets/oi_books.json
 4fafc04791496934a17f175142096c88501179a4aff02da4b497c86804cdbb4c  ./app/src/main/assets/oi_new6.manifest
 901e7315f3fb5587e874180316fdb1f7f356050dc800cfbd618dc0df23b96dd5  ./app/src/main/assets/oi_new6.pack
 0aca79861953987ae6962cfc914018359503d124c902486260f2f2240ee29a14  ./app/src/main/assets/oi_search.stamp
@@ -3259,6 +3259,7 @@ f5d32397235592a177cfb75cd1211973a181dfc60271baaba9d35ea5829658a1  ./tools/gate/t
 da9694c852b7ed4f9f29286abda824b51fc1b7e68ff372e0a883488780f9f8e6  ./tools/gate/workflow_step_canary.py
 8b2127a51daf1c0146e015b692e1d7e826a039fec3c6815c5d53dd01fcfbc1ff  ./tools/gate_all.py
 695cc49daf135ef65159446c17b165f5fcbdbe553e1cb3c4744608d953636372  ./tools/gate_all_wire.py
+7419cc72bd59661da19983cb8dc561d8cdab7e1f3821ca16cc0b6d24a68db8a7  ./tools/gate_apk_contents.py
 11956569f385a1ad847ac1545f6b6023994375685ea6d75a374ffebe47ccfbc1  ./tools/gate_apk_duplication.py
 79cd9d5cab8e951054b9f35b5be7277f6dafcca3c2e4e919c0eed72571679f6e  ./tools/gate_apk_parity.py
 7adde0a3dbb3a3b1b4bd41ad1103416fbc32045a6fefd878136195b9b9fd7901  ./tools/gate_apk_raw.py
@@ -3399,6 +3400,7 @@ a66a0e8e15e6f2f66b172e1db7075d4df5db1418426945a7767b98c61957ba5e  ./tools/gen_pa
 82b4f0b0ce0fee6626f39715e3edbede4f79a1b11c9819c2931bef4f3464fc98  ./tools/gen_screens_baseline.py
 3d8c5d152ce104225d9eb7c5920c1cf4879ebc69345c7d460c6ce1f352c904fc  ./tools/gen_screens_removed.py
 973947a0710204c29f2beb70f968b6b8fd949ca96c441c1b57b790f678602280  ./tools/gen_screens_snap.py
+1e8bac660eb8b9113e3094845165784e7705d2c35a8c19413f79e4e8a5450944  ./tools/gen_titles_provenance.py
 a9178421afa905b62fefc6aa9abc97479a8570aeae7603b8ed87511938a67f56  ./tools/gen_topic_index_pins.py
 f1634afca37cfe8676a1e774c48f6d93ebfb197a6778c6dad6bdf04d2f33dd71  ./tools/gen_tree_manifest.py
 ec7d265a952553412af35a838aa52a8595c48a56148c29388a2ba2b53f510114  ./tools/gen_v7_names.py

@@ -1763,7 +1763,8 @@
     "الأم للشافعي"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "second-copy [dup→umm] — 2026-12-14: النص 1,717,426 بايت مقابل 170,639 في ojl — نفس الكتاب بنص أكمل"
   },
   {
    "key": "ojm",
@@ -1847,7 +1848,8 @@
     "زاد المستقنع للحجاوي"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "second-copy [dup→z043] — 2026-12-14: نفس نص z043 بالحرف (64,364 بايت للاتنين) ونفس نص الترخيص — z043 هو الصف المعتمد، والصف ده نسخة تانية."
   },
   {
    "key": "ola",
@@ -3312,7 +3314,8 @@
    ],
    "ed": "١ مجلد · ٨٢ قسمًا (المقدمة + عنوان المصدر + ٨٠ سورة)",
    "hidden": true,
-   "reason": "second-copy [dup→asbab] — نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: asbab (أسباب نزول القرآن)"
+   "reason": "second-copy [dup→asbab] — نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: asbab (أسباب نزول القرآن)",
+   "direct_reason": "src=direct: المحتوى في glob=asbab — بيقراه Direct.kt، مش مجلد oi_lz، فملف _idx مش مستخدم"
   },
   {
    "key": "data:بداية المجتهد ونهاية المقتصد",
@@ -3329,7 +3332,8 @@
    "pending": "نسخة تانية من «بداية المجتهد ونهاية المقتصد» — مصدرها مختلف (Shamela0021739-ara1) ومش في الحزمة",
    "alias": "bidaya",
    "hidden": true,
-   "reason": "second-copy [dup→bidaya] — 2026-12-13: الكتاب له صف ظاهر بالفعل (bidaya) — الملف المشحون نسخة تانية، فالإخفاء اتحول لـsecond-copy بدل corpus-only اللي بقى غلط، ومفيش صف تاني لنفس الكتاب."
+   "reason": "second-copy [dup→bidaya] — 2026-12-13: الكتاب له صف ظاهر بالفعل (bidaya) — الملف المشحون نسخة تانية، فالإخفاء اتحول لـsecond-copy بدل corpus-only اللي بقى غلط، ومفيش صف تاني لنفس الكتاب.",
+   "direct_reason": "src=direct بلا glob: صف مخفي، ومفيش ملف متن في oi_lz — مفيش _idx يتولّد"
   },
   {
    "key": "dp:العقيدة الواسطية",
@@ -3346,7 +3350,8 @@
    "pending": "نسخة تانية من «العقيدة الواسطية: اعتقاد الفرقة الناجية المنصورة إلى قيام الساعة أهل السنة والجماعة» — مصدرها مختلف (JK000359-ara1) ومش في الحزمة",
    "alias": "x057",
    "hidden": true,
-   "reason": "alias [alias→x057] — صف مرادف: اسم تاني لنفس الكتاب، محتواه في الصف المعتمد."
+   "reason": "alias [alias→x057] — صف مرادف: اسم تاني لنفس الكتاب، محتواه في الصف المعتمد.",
+   "direct_reason": "src=direct بلا glob: صف مخفي، ومفيش ملف متن في oi_lz — مفيش _idx يتولّد"
   },
   {
    "key": "dp:الفقه الأكبر",
@@ -3362,7 +3367,8 @@
    "files": [],
    "pending": "نسخة تانية من «الفقه الأكبر» — مصدرها مختلف (JK001085-ara1) ومش في الحزمة",
    "hidden": true,
-   "reason": "second-copy [dup→x063] — نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: x063 (الفقه الأكبر)"
+   "reason": "second-copy [dup→x063] — نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: x063 (الفقه الأكبر)",
+   "direct_reason": "src=direct بلا glob: صف مخفي، ومفيش ملف متن في oi_lz — مفيش _idx يتولّد"
   },
   {
    "key": "dp:تهذيب التهذيب لابن حجر",
@@ -3379,7 +3385,8 @@
    "glob": "dp",
    "files": [],
    "hidden": true,
-   "reason": "second-copy [dup→taht] — نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: taht (تهذيب التهذيب لابن حجر)"
+   "reason": "second-copy [dup→taht] — نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: taht (تهذيب التهذيب لابن حجر)",
+   "direct_reason": "src=direct: المحتوى في glob=dp — بيقراه Direct.kt، مش مجلد oi_lz، فملف _idx مش مستخدم"
   },
   {
    "key": "tqrb",
@@ -3419,7 +3426,8 @@
     "data/dp/sira_hisham.js"
    ],
    "hidden": true,
-   "reason": "alias [alias→ibnhs] — صف مرادف: اسم تاني لنفس الكتاب، محتواه في الصف المعتمد."
+   "reason": "alias [alias→ibnhs] — صف مرادف: اسم تاني لنفس الكتاب، محتواه في الصف المعتمد.",
+   "direct_reason": "src=direct: المحتوى في glob=dp — بيقراه Direct.kt، مش مجلد oi_lz، فملف _idx مش مستخدم"
   },
   {
    "key": "ghrb",
@@ -3451,7 +3459,8 @@
    "pending": "نسخة تانية من «سنن أبي داود» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
    "alias": "daud",
    "hidden": true,
-   "reason": "second-copy [dup→ibnqytahdhib,ibnqyhashiya] — 2026-12-13: الكتاب له صف ظاهر بالفعل (ibnqytahdhib,ibnqyhashiya) — الملف المشحون نسخة تانية، فالإخفاء اتحول لـsecond-copy بدل corpus-only اللي بقى غلط، ومفيش صف تاني لنفس الكتاب."
+   "reason": "second-copy [dup→ibnqytahdhib,ibnqyhashiya] — 2026-12-13: الكتاب له صف ظاهر بالفعل (ibnqytahdhib,ibnqyhashiya) — الملف المشحون نسخة تانية، فالإخفاء اتحول لـsecond-copy بدل corpus-only اللي بقى غلط، ومفيش صف تاني لنفس الكتاب.",
+   "direct_reason": "src=direct: المحتوى في glob=HAD_ABUDAWUD — بيقراه Direct.kt، مش مجلد oi_lz، فملف _idx مش مستخدم"
   },
   {
    "key": "data:الأدب المفرد",
@@ -3470,7 +3479,8 @@
    "pending": "نسخة تانية من «الأدب المفرد» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
    "alias": "admuf",
    "hidden": true,
-   "reason": "second-copy [dup→admuf] — 2026-12-13: الكتاب له صف ظاهر بالفعل (admuf) — الملف المشحون نسخة تانية، فالإخفاء اتحول لـsecond-copy بدل corpus-only اللي بقى غلط، ومفيش صف تاني لنفس الكتاب."
+   "reason": "second-copy [dup→admuf] — 2026-12-13: الكتاب له صف ظاهر بالفعل (admuf) — الملف المشحون نسخة تانية، فالإخفاء اتحول لـsecond-copy بدل corpus-only اللي بقى غلط، ومفيش صف تاني لنفس الكتاب.",
+   "direct_reason": "src=direct: المحتوى في glob=HAD_ADABMUFRAD — بيقراه Direct.kt، مش مجلد oi_lz، فملف _idx مش مستخدم"
   },
   {
    "key": "data:الأربعون النووية",
@@ -3489,7 +3499,8 @@
    ],
    "ed": "",
    "hidden": true,
-   "reason": "second-copy [dup→arb40] — نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: arb40 (الأربعين النووية)"
+   "reason": "second-copy [dup→arb40] — نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: arb40 (الأربعين النووية)",
+   "direct_reason": "src=direct: المحتوى في glob=HAD_ARBAEEN — بيقراه Direct.kt، مش مجلد oi_lz، فملف _idx مش مستخدم"
   },
   {
    "key": "data:صحيح البخاري",
@@ -3507,7 +3518,8 @@
    "ed": "",
    "pending": "نسخة تانية من «صحيح البخاري — نسخة OpenITI» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
    "hidden": true,
-   "reason": "second-copy [dup→oumd,fb166] — 2026-12-13: الكتاب له صف ظاهر بالفعل (oumd,fb166) — الملف المشحون نسخة تانية، فالإخفاء اتحول لـsecond-copy بدل corpus-only اللي بقى غلط، ومفيش صف تاني لنفس الكتاب."
+   "reason": "second-copy [dup→oumd,fb166] — 2026-12-13: الكتاب له صف ظاهر بالفعل (oumd,fb166) — الملف المشحون نسخة تانية، فالإخفاء اتحول لـsecond-copy بدل corpus-only اللي بقى غلط، ومفيش صف تاني لنفس الكتاب.",
+   "direct_reason": "src=direct: المحتوى في glob=HAD_BUKHARI — بيقراه Direct.kt، مش مجلد oi_lz، فملف _idx مش مستخدم"
   },
   {
    "key": "data:سنن الدارمي",
@@ -3526,7 +3538,8 @@
    "pending": "نسخة تانية من «سنن الدارمي» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
    "alias": "darm",
    "hidden": true,
-   "reason": "second-copy [dup→darm] — 2026-12-13: الكتاب له صف ظاهر بالفعل (darm) — الملف المشحون نسخة تانية، فالإخفاء اتحول لـsecond-copy بدل corpus-only اللي بقى غلط، ومفيش صف تاني لنفس الكتاب."
+   "reason": "second-copy [dup→darm] — 2026-12-13: الكتاب له صف ظاهر بالفعل (darm) — الملف المشحون نسخة تانية، فالإخفاء اتحول لـsecond-copy بدل corpus-only اللي بقى غلط، ومفيش صف تاني لنفس الكتاب.",
+   "direct_reason": "src=direct: المحتوى في glob=HAD_DARIMI — بيقراه Direct.kt، مش مجلد oi_lz، فملف _idx مش مستخدم"
   },
   {
    "key": "data:صحيح ابن حبان",
@@ -3545,7 +3558,8 @@
    "pending": "نسخة تانية من «صحيح ابن حبان بترتيب ابن بلبان (الإحسان)» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
    "alias": "olf",
    "hidden": true,
-   "reason": "second-copy [dup→olf] — 2026-12-13: الكتاب له صف ظاهر بالفعل (olf) — الملف المشحون نسخة تانية، فالإخفاء اتحول لـsecond-copy بدل corpus-only اللي بقى غلط، ومفيش صف تاني لنفس الكتاب."
+   "reason": "second-copy [dup→olf] — 2026-12-13: الكتاب له صف ظاهر بالفعل (olf) — الملف المشحون نسخة تانية، فالإخفاء اتحول لـsecond-copy بدل corpus-only اللي بقى غلط، ومفيش صف تاني لنفس الكتاب.",
+   "direct_reason": "src=direct: المحتوى في glob=HAD_IBNHIBBAN — بيقراه Direct.kt، مش مجلد oi_lz، فملف _idx مش مستخدم"
   },
   {
    "key": "data:صحيح ابن خزيمة",
@@ -3564,7 +3578,8 @@
    "pending": "نسخة تانية من «صحيح ابن خزيمة» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
    "alias": "khuz",
    "hidden": true,
-   "reason": "second-copy [dup→khuz] — 2026-12-13: الكتاب له صف ظاهر بالفعل (khuz) — الملف المشحون نسخة تانية، فالإخفاء اتحول لـsecond-copy بدل corpus-only اللي بقى غلط، ومفيش صف تاني لنفس الكتاب."
+   "reason": "second-copy [dup→khuz] — 2026-12-13: الكتاب له صف ظاهر بالفعل (khuz) — الملف المشحون نسخة تانية، فالإخفاء اتحول لـsecond-copy بدل corpus-only اللي بقى غلط، ومفيش صف تاني لنفس الكتاب.",
+   "direct_reason": "src=direct: المحتوى في glob=HAD_IBNKHUZAYMAH — بيقراه Direct.kt، مش مجلد oi_lz، فملف _idx مش مستخدم"
   },
   {
    "key": "data:سنن ابن ماجه",
@@ -3583,7 +3598,8 @@
    "pending": "نسخة تانية من «سنن ابن ماجه» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
    "alias": "maja",
    "hidden": true,
-   "reason": "second-copy [dup→omjsn,maja] — 2026-12-13: الكتاب له صف ظاهر بالفعل (omjsn,maja) — الملف المشحون نسخة تانية، فالإخفاء اتحول لـsecond-copy بدل corpus-only اللي بقى غلط، ومفيش صف تاني لنفس الكتاب."
+   "reason": "second-copy [dup→omjsn,maja] — 2026-12-13: الكتاب له صف ظاهر بالفعل (omjsn,maja) — الملف المشحون نسخة تانية، فالإخفاء اتحول لـsecond-copy بدل corpus-only اللي بقى غلط، ومفيش صف تاني لنفس الكتاب.",
+   "direct_reason": "src=direct: المحتوى في glob=HAD_IBNMAJAH — بيقراه Direct.kt، مش مجلد oi_lz، فملف _idx مش مستخدم"
   },
   {
    "key": "data:موطأ مالك",
@@ -3602,7 +3618,8 @@
    "pending": "نسخة تانية من «موطأ الإمام مالك» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
    "alias": "mwt",
    "hidden": true,
-   "reason": "alias [alias→mwt] — صف مرادف: اسم تاني لنفس الكتاب، محتواه في الصف المعتمد."
+   "reason": "alias [alias→mwt] — صف مرادف: اسم تاني لنفس الكتاب، محتواه في الصف المعتمد.",
+   "direct_reason": "src=direct: المحتوى في glob=HAD_MALIK — بيقراه Direct.kt، مش مجلد oi_lz، فملف _idx مش مستخدم"
   },
   {
    "key": "data:صحيح مسلم",
@@ -3620,7 +3637,8 @@
    "ed": "",
    "pending": "نسخة تانية من «صحيح مسلم» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
    "hidden": true,
-   "reason": "second-copy [dup→onaw,ms109] — 2026-12-13: الكتاب له صف ظاهر بالفعل (onaw,ms109) — الملف المشحون نسخة تانية، فالإخفاء اتحول لـsecond-copy بدل corpus-only اللي بقى غلط، ومفيش صف تاني لنفس الكتاب."
+   "reason": "second-copy [dup→onaw,ms109] — 2026-12-13: الكتاب له صف ظاهر بالفعل (onaw,ms109) — الملف المشحون نسخة تانية، فالإخفاء اتحول لـsecond-copy بدل corpus-only اللي بقى غلط، ومفيش صف تاني لنفس الكتاب.",
+   "direct_reason": "src=direct: المحتوى في glob=HAD_MUSLIM — بيقراه Direct.kt، مش مجلد oi_lz، فملف _idx مش مستخدم"
   },
   {
    "key": "data:سنن النسائي",
@@ -3638,7 +3656,8 @@
    "ed": "",
    "pending": "نسخة تانية من «المجتبى من السنن» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
    "hidden": true,
-   "reason": "second-copy [dup→osndn] — 2026-12-13: الكتاب له صف ظاهر بالفعل (osndn) — الملف المشحون نسخة تانية، فالإخفاء اتحول لـsecond-copy بدل corpus-only اللي بقى غلط، ومفيش صف تاني لنفس الكتاب."
+   "reason": "second-copy [dup→osndn] — 2026-12-13: الكتاب له صف ظاهر بالفعل (osndn) — الملف المشحون نسخة تانية، فالإخفاء اتحول لـsecond-copy بدل corpus-only اللي بقى غلط، ومفيش صف تاني لنفس الكتاب.",
+   "direct_reason": "src=direct: المحتوى في glob=HAD_NASAI — بيقراه Direct.kt، مش مجلد oi_lz، فملف _idx مش مستخدم"
   },
   {
    "key": "data:سنن الترمذي",
@@ -3657,7 +3676,8 @@
    "pending": "نسخة تانية من «سنن الترمذي — نسخة OpenITI» — مصدرها مختلف (غير مسمّى) ومش في الحزمة",
    "alias": "tm140",
    "hidden": true,
-   "reason": "second-copy [dup→tm140] — 2026-12-13: الكتاب له صف ظاهر بالفعل (tm140) — الملف المشحون نسخة تانية، فالإخفاء اتحول لـsecond-copy بدل corpus-only اللي بقى غلط، ومفيش صف تاني لنفس الكتاب."
+   "reason": "second-copy [dup→tm140] — 2026-12-13: الكتاب له صف ظاهر بالفعل (tm140) — الملف المشحون نسخة تانية، فالإخفاء اتحول لـsecond-copy بدل corpus-only اللي بقى غلط، ومفيش صف تاني لنفس الكتاب.",
+   "direct_reason": "src=direct: المحتوى في glob=HAD_TIRMIDHI — بيقراه Direct.kt، مش مجلد oi_lz، فملف _idx مش مستخدم"
   },
   {
    "key": "icro",
@@ -3689,7 +3709,8 @@
    ],
    "ed": "",
    "hidden": true,
-   "reason": "second-copy [dup→data/jazariyya] — نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: data/jazariyya (المقدمة الجزرية في التجويد)"
+   "reason": "second-copy [dup→data/jazariyya] — نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: data/jazariyya (المقدمة الجزرية في التجويد)",
+   "direct_reason": "src=direct: المحتوى في glob=jazariyya — بيقراه Direct.kt، مش مجلد oi_lz، فملف _idx مش مستخدم"
   },
   {
    "key": "data:أبواب الطهارة من «شرح العمدة في الفقه» لشيخ الإسلام ابن تيمية (ت ٧٢٨هـ",
@@ -3708,7 +3729,8 @@
    ],
    "ed": "",
    "hidden": true,
-   "reason": "second-copy [dup→data/omda] — نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: data/omda (أبواب الطهارة من «شرح العمدة في الفقه»)"
+   "reason": "second-copy [dup→data/omda] — نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: data/omda (أبواب الطهارة من «شرح العمدة في الفقه»)",
+   "direct_reason": "src=direct: المحتوى في glob=omda — بيقراه Direct.kt، مش مجلد oi_lz، فملف _idx مش مستخدم"
   },
   {
    "key": "bagh",
@@ -3742,7 +3764,8 @@
    ],
    "ed": "",
    "hidden": true,
-   "reason": "screen [screen→vol/data/tafsir_jalalayn.js@Tafsir.kt] — متنه مشحون لكن بيقدّمه قسمه المستقل (Tafsir.kt)، وصف المكتبة كان هيكرره."
+   "reason": "screen [screen→vol/data/tafsir_jalalayn.js@Tafsir.kt] — متنه مشحون لكن بيقدّمه قسمه المستقل (Tafsir.kt)، وصف المكتبة كان هيكرره.",
+   "direct_reason": "src=direct: المحتوى في glob=tafsir_jalalayn — بيقراه Direct.kt، مش مجلد oi_lz، فملف _idx مش مستخدم"
   },
   {
    "key": "x063",
@@ -3817,7 +3840,8 @@
    "files": [
     "vol/data/omda.js"
    ],
-   "ed": "١ مجلد · ١٠ أبواب"
+   "ed": "١ مجلد · ١٠ أبواب",
+   "direct_reason": "src=direct: المحتوى في glob=omda — بيقراه Direct.kt، مش مجلد oi_lz، فملف _idx مش مستخدم"
   },
   {
    "key": "data/qis",
@@ -3835,7 +3859,8 @@
     "vol/data/qis.js"
    ],
    "ed": "٢ مجلد · ٨٧ قسمًا",
-   "hidden": false
+   "hidden": false,
+   "direct_reason": "src=direct: المحتوى في glob=qis — بيقراه Direct.kt، مش مجلد oi_lz، فملف _idx مش مستخدم"
   },
   {
    "key": "data/mutun",
@@ -3853,7 +3878,8 @@
     "vol/data/mutun.js"
    ],
    "ed": "٢ مجلد · ٥٢ متنًا",
-   "hidden": false
+   "hidden": false,
+   "direct_reason": "src=direct: المحتوى في glob=mutun — بيقراه Direct.kt، مش مجلد oi_lz، فملف _idx مش مستخدم"
   },
   {
    "key": "data/arbaeen_sharh",
@@ -3871,7 +3897,8 @@
     "vol/data/arbaeen_sharh.js"
    ],
    "ed": "١ مجلد · ٤٢ شرحًا",
-   "hidden": false
+   "hidden": false,
+   "direct_reason": "src=direct: المحتوى في glob=arbaeen_sharh — بيقراه Direct.kt، مش مجلد oi_lz، فملف _idx مش مستخدم"
   },
   {
    "key": "data/jazariyya",
@@ -3889,7 +3916,8 @@
     "vol/data/jazariyya.js"
    ],
    "ed": "١ مجلد · ١٦ بابًا · ١٠٨ أبيات",
-   "hidden": false
+   "hidden": false,
+   "direct_reason": "src=direct: المحتوى في glob=jazariyya — بيقراه Direct.kt، مش مجلد oi_lz، فملف _idx مش مستخدم"
   },
   {
    "key": "data/dp/burda_busiri",
@@ -3907,7 +3935,8 @@
     "vol/data/dp/burda_busiri.js"
    ],
    "ed": "١ مجلد · ١٥٩ بيتًا",
-   "hidden": false
+   "hidden": false,
+   "direct_reason": "src=direct: المحتوى في glob=burda — بيقراه Direct.kt، مش مجلد oi_lz، فملف _idx مش مستخدم"
   },
   {
    "key": "dp:تقريب التهذيب لابن حجر",
@@ -3924,7 +3953,8 @@
    "files": [],
    "ed": "",
    "hidden": true,
-   "reason": "second-copy [dup→tqrb] — نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: tqrb (تقريب التهذيب لابن حجر)"
+   "reason": "second-copy [dup→tqrb] — نسخة تانية من نفس الكتاب؛ الصف المعتمد في المكتبة: tqrb (تقريب التهذيب لابن حجر)",
+   "direct_reason": "src=direct: المحتوى في glob=dp — بيقراه Direct.kt، مش مجلد oi_lz، فملف _idx مش مستخدم"
   },
   {
    "key": "oir_hilal",
@@ -3972,7 +4002,8 @@
    "glob": "tafsir_mokhtasar",
    "hidden": true,
    "unavailable": true,
-   "reason": "screen [screen→vol/data/tafsir_mokhtasar.js@Tafsir.kt] — متنه مشحون لكن بيقدّمه قسمه المستقل (Tafsir.kt)، وصف المكتبة كان هيكرره."
+   "reason": "screen [screen→vol/data/tafsir_mokhtasar.js@Tafsir.kt] — متنه مشحون لكن بيقدّمه قسمه المستقل (Tafsir.kt)، وصف المكتبة كان هيكرره.",
+   "direct_reason": "src=direct: المحتوى في glob=tafsir_mokhtasar — بيقراه Direct.kt، مش مجلد oi_lz، فملف _idx مش مستخدم"
   },
   {
    "key": "mysr",
@@ -3992,7 +4023,8 @@
    "glob": "tafsir_muyassar",
    "hidden": true,
    "unavailable": true,
-   "reason": "screen [screen→vol/data/tafsir_muyassar.js@Tafsir.kt] — متنه مشحون لكن بيقدّمه قسمه المستقل (Tafsir.kt)، وصف المكتبة كان هيكرره."
+   "reason": "screen [screen→vol/data/tafsir_muyassar.js@Tafsir.kt] — متنه مشحون لكن بيقدّمه قسمه المستقل (Tafsir.kt)، وصف المكتبة كان هيكرره.",
+   "direct_reason": "src=direct: المحتوى في glob=tafsir_muyassar — بيقراه Direct.kt، مش مجلد oi_lz، فملف _idx مش مستخدم"
   },
   {
    "key": "hisn",
@@ -4012,7 +4044,8 @@
    "glob": "hisn106",
    "hidden": true,
    "unavailable": true,
-   "reason": "screen [screen→vol/data/hisn106.js@Hisn.kt] — متنه مشحون لكن بيقدّمه قسمه المستقل (Hisn.kt)، وصف المكتبة كان هيكرره."
+   "reason": "screen [screen→vol/data/hisn106.js@Hisn.kt] — متنه مشحون لكن بيقدّمه قسمه المستقل (Hisn.kt)، وصف المكتبة كان هيكرره.",
+   "direct_reason": "src=direct: المحتوى في glob=hisn106 — بيقراه Direct.kt، مش مجلد oi_lz، فملف _idx مش مستخدم"
   },
   {
    "key": "okg",
@@ -4214,7 +4247,8 @@
     "النهاية في الملاحم والفتن"
    ],
    "files": [],
-   "hidden": true
+   "hidden": true,
+   "reason": "second-copy [dup→nihaya] — 2026-12-14: النص 250,959 بايت مقابل 136,041 في nihayatsul — نفس الكتاب بنص أكمل"
   },
   {
    "key": "nuzha",
