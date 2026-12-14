@@ -103,7 +103,6 @@ judge.yml	judge	٢ب · كاناري دوال صدق المصدر (G610-G619 · 
 judge.yml	judge	٣ · البوابات (كل واحدة باسمها)
 judge.yml	judge	٤ · TopicIndexReadsTest + IdleProbeTest
 judge.yml	sweep	sweep shard
-judge.yml	sweep-merge	دمج + تقرير
 judge.yml	workflow-step-canary	كاناري خطوات القياس
 measures.yml	screens-snap	Count the keys G111 needs
 measures.yml	screens-snap	Generate screens_snap.json from the shipped assets
