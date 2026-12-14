@@ -206,7 +206,11 @@ object Oi {
         return joined.map { j ->
             val notes = j.sources.sumOf { resolved[it].notes }
             val full = j.sources.lastOrNull()?.let { resolved[it].full }
-            BookSection(j.title, j.text, notes, full)
+            // 2026-12-14: **العنوان** كان بيوصل للمستخدم بعلامات المسح زي `ms2817` — `stripAnchors`
+            // بتتطبق على المتن بس (`sectionsRaw`)، والعنوان كان بيعدي زي ما هو. مقيس على المشحون
+            // (١٬٠٤٢ ملف · ٨٢٦٬٩٣١ عنوان): **7,198 عنوان فيه `ms`+أرقام** (0.870%)، وكلهم محاطين
+            // بمسافتين (٠ ملزوق بحرف) ⇒ شيل العلامة بمسافة آمن. الإصلاح في العرض بس: `oi_lz` ما بيتغيّرش.
+            BookSection(DisplayText.of(j.title), j.text, notes, full)
         }
     }
 
