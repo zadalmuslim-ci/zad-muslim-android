@@ -276,8 +276,9 @@ fun SurahMapScreen(surah: Int) {
                                             // الحركة: التتابع والمسافة والمدة من التوكنز، ومفيش حركة بره الدفعة.
                                             .zadEnter(gi)
                                             .testTag("surahmap_topic_${bi}_$ti")
-                                            // القاعدة ٤: الدوسة على `src_ayah`، والحركة تسبق التنقّل بمدة التوكن.
-                                            .testTag("surahmap_open").zadClickable {
+                                            // 2026-12-14: كان هنا `testTag("surahmap_open")` تاني على نفس العقدة،
+                                            // والتاني بيكسب ⇒ كل المواضيع بتتسمّى باسم واحد والعداد بيمسكهم «ميت».
+                                            .zadClickable {
                                                 scope.launch {
                                                     delay(ZadMotion.DUR_FAST_MS.toLong())
                                                     Nav.go(

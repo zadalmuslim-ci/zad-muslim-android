@@ -674,8 +674,10 @@ jobs:
           # 2026-12-13: الـCSV بيتكتب في `test-out/screens/` والخطوة كانت بتدوّر عليه في `test-out/` —
           # فكانت بتحمر على فحص شغال، وكانت كمان بتشترط PNG وRobolectric مش بيرسم. الاتنين اتشالوا.
           # 2026-12-14: مع الشاردات الملف اسمه buttons_jvm.shardK.csv — والاتنين مقبولين.
+          # 2026-12-14: `ls` بيرجّع ٢ لو أي وسيط مش موجود، والستيب فيه pipefail + bash -e افتراضيًا
+          # ⇒ الإسناد كان بيقتل الستيب قبل فحص الـCSV وقبل نشر `::notice::ZAD_BUTTONS_JVM`.
           CSV=$(ls screens/buttons_jvm.csv app/build/test-out/screens/buttons_jvm.csv app/build/test-out/buttons_jvm.csv build/test-out/buttons_jvm.csv \
-                   screens/buttons_jvm.shard*.csv app/build/test-out/screens/buttons_jvm.shard*.csv 2>/dev/null | head -1)
+                   screens/buttons_jvm.shard*.csv app/build/test-out/screens/buttons_jvm.shard*.csv 2>/dev/null | head -1 || true)
           if [ -z "$CSV" ]; then
             echo "::error::buttons_jvm.csv مش موجود — الفحص مشتغلش (FAIL مش SKIP)"
             exit 1
@@ -685,8 +687,9 @@ jobs:
             echo "::error::buttons_jvm.csv فاضي — صفر صف = FAIL مش SKIP"
             exit 1
           fi
-          CHANGED=$(awk -F, 'NR>1 && $NF=="CHANGED"' "$CSV" | wc -l)
-          NORESP=$(awk -F, 'NR>1 && $NF=="NO_RESPONSE"' "$CSV" | wc -l)
+          # 2026-12-14: العمود الأخير بقى `shot_err`، والرابع هو `outcome` دايمًا.
+          CHANGED=$(awk -F, 'NR>1 && $4=="CHANGED"' "$CSV" | wc -l)
+          NORESP=$(awk -F, 'NR>1 && $4=="NO_RESPONSE"' "$CSV" | wc -l)
           SCREENS=$(awk -F, 'NR>1 {print $1}' "$CSV" | sort -u | wc -l)
           LINE="ZAD_BUTTONS_JVM rows=$ROWS screens=$SCREENS CHANGED=$CHANGED NO_RESPONSE=$NORESP"
           echo "$LINE"

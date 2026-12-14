@@ -75,6 +75,12 @@ class ButtonSweepRobolectricTest {
         const val GUARDED = "GUARDED"
         const val UNSTABLE = "UNSTABLE"
 
+        /**
+         * 2026-12-14 (أمر main): عنصر عند الحد — مختار بالفعل أو معطّل — فمفيش تغيير متوقّع منه.
+         * «ناقص دقايق عند الصفر» و«اختيار بدون وهو المختار» و«الشهر الحالي وهو معروض» كلهم هنا.
+         */
+        const val NO_OP_AT_BOUNDARY = "NO_OP_AT_BOUNDARY"
+
         /** سقف انتظار تحميل المحتوى — أوسع من `UiWait.CAP_MS` (٦٠ث) لأن الشجرة بتحمّل حزمة محتوى كاملة. */
         const val CONTENT_WAIT_MS = 240_000L
     }
@@ -111,9 +117,17 @@ class ButtonSweepRobolectricTest {
         n.children.forEach { walk(it, out) }
     }
 
+    private fun roots(): List<SemanticsNode> = rule.onAllNodes(isRoot()).fetchSemanticsNodes()
+
+    /**
+     * 2026-12-14 (أمر main): الشجرة كلها من **كل** الجذور. `firstRoot` حلّ كراش `onRoot()`، بس ساب
+     * النافذة التانية برّه القياس: قوايم `DropdownMenu` (Picker في muezzin، اختيار السنة في MonthGrid)
+     * بتفتح في نافذة تانية، والضغط عليها كان بيطلع NO_RESPONSE وهي بتفتح قايمة.
+     * الصورة واللمس على الجذر الأول (`firstRoot`)، والنصوص/البصمة على الكل.
+     */
     private fun allNodes(): List<SemanticsNode> {
         val out = ArrayList<SemanticsNode>()
-        walk(firstRoot("allNodes").fetchSemanticsNode(), out)
+        roots().forEach { walk(it, out) }
         return out
     }
 
@@ -132,7 +146,10 @@ class ButtonSweepRobolectricTest {
         val sel = n.config.getOrNull(SemanticsProperties.Selected)?.toString() ?: ""
         val sd = n.config.getOrNull(SemanticsProperties.StateDescription) ?: ""
         val tg = n.config.getOrNull(SemanticsProperties.ToggleableState)?.toString() ?: ""
-        (t + "#" + g + "#" + sel + "#" + sd + "#" + tg).replace('\n', ' ')
+        // 2026-12-14 (أمر main): مربعات prayerWeek بتحط «✓» في contentDescription لما تتعلّم —
+        // ومن غيرها في البصمة، الضغطة كانت بتتكتب وتفضل NO_RESPONSE (٣٥ صف كاذب).
+        val cd = n.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ") ?: ""
+        (t + "#" + g + "#" + sel + "#" + sd + "#" + tg + "#" + cd).replace('\n', ' ')
     }
 
     private fun label(n: SemanticsNode): String {
@@ -205,12 +222,32 @@ class ButtonSweepRobolectricTest {
     /**
      * تصنيف ضغطة واحدة. دالة نقية عشان الكاناري يقدر يقيسها على حالة مزروعة.
      */
-    private fun classify(label: String, before: String, after: String, navBefore: String?, navAfter: String?): String =
-        when {
-            DESTRUCTIVE.any { label.contains(it) } -> GUARDED
-            after != before || navAfter != navBefore -> CHANGED
-            else -> NO_RESPONSE
-        }
+    /**
+     * تصنيف ضغطة واحدة. الترتيب مقصود:
+     * 1) المدمر بيوقف قبل أي حكم. 2) شاشة بتتحرك لوحدها ⇒ UNSTABLE مهما كانت البصمة (قبل كده زرار
+     * ميت كان بيستخبّي جوه CHANGED). 3) تغيّر فعلي ⇒ CHANGED. 4) مفيش تغيير والعنصر عند الحد ⇒
+     * NO_OP_AT_BOUNDARY. 5) الباقي ⇒ NO_RESPONSE.
+     */
+    private fun classify(
+        label: String,
+        before: String,
+        after: String,
+        navBefore: String?,
+        navAfter: String?,
+        moving: Boolean = false,
+        boundary: Boolean = false,
+    ): String = when {
+        DESTRUCTIVE.any { label.contains(it) } -> GUARDED
+        moving -> UNSTABLE
+        after != before || navAfter != navBefore -> CHANGED
+        boundary -> NO_OP_AT_BOUNDARY
+        else -> NO_RESPONSE
+    }
+
+    /** العنصر عند الحد: مختار بالفعل، أو معطّل. */
+    private fun atBoundary(n: SemanticsNode): Boolean =
+        n.config.getOrNull(SemanticsProperties.Selected) == true ||
+            n.config.getOrNull(SemanticsProperties.Disabled) != null
 
     /**
      * صورة + دليل إنها **فيها حبر**، مكتوبة في الشجرة المتعقَّبة (`screens/btn/`).
@@ -317,6 +354,12 @@ class ButtonSweepRobolectricTest {
         assertTrue("زرار بلا معالج اتصنّف " + dead + " مش " + NO_RESPONSE, dead == NO_RESPONSE)
         assertTrue("زرار بيغيّر الشجرة اتصنّف " + alive + " مش " + CHANGED, alive == CHANGED)
         assertTrue("زرار بينقل اتصنّف " + nav + " مش " + CHANGED, nav == CHANGED)
+        // 2026-12-14: كاناري للنتيجتين الجديدتين — الحدّ والحركة.
+        val edge = classify("ناقص عند الصفر", "a|b", "a|b", null, null, moving = false, boundary = true)
+        val shaky = classify("زرار على شاشة بتتحرك", "a|b", "a|c", null, null, moving = true)
+        println("CANARY_BOUNDARY edge=" + edge + " moving=" + shaky)
+        assertTrue("عنصر عند الحد اتصنّف " + edge + " مش " + NO_OP_AT_BOUNDARY, edge == NO_OP_AT_BOUNDARY)
+        assertTrue("ضغطة على شاشة متحركة اتصنّفت " + shaky + " مش " + UNSTABLE, shaky == UNSTABLE)
     }
 
     // ---------------------------------------------------------------- القياس الحقيقي
@@ -412,6 +455,10 @@ class ButtonSweepRobolectricTest {
         var dead = 0
         var guarded = 0
         var unstableRows = 0
+        var noopRows = 0
+        var disambiguated = 0
+        val tagCollisions = ArrayList<String>()
+        val tagOrdinal = HashMap<Int, String>()
         val deadList = ArrayList<String>()
         // 2026-12-13: من ٢٧٦ شاشة اتفتحت في الرن، ٥٠ بس كان فيها عنصر قابل للضغط. الـ٢٢٦ الباقيين
         // لازم يطلعوا بالاسم عشان يتفرّقوا: شاشة عرض مقصودة (قايمة مسموحة بسبب) ولا شاشة مكسورة.
@@ -431,6 +478,29 @@ class ButtonSweepRobolectricTest {
             current.value = def
             Nav.target = null
             rule.waitForIdle()
+
+            // 2026-12-14 (قرار main): التكرار الشرعي (ayahNow_open على ٦ شرائح) **بيترقّم** بدل ما يفشل:
+            // التاج في التقرير بيبقى `ayahNow_open#0..#5`، و`ZAD_TAG_DISAMBIGUATED` بيقول كام واحد اترقّم.
+            // الفشل على التصادم الحقيقي بس: نفس التاج على عقدتين بنص أو دور مختلف ⇒ زرارين بيتباعوا كواحد.
+            tagOrdinal.clear()
+            run {
+                val byTag = HashMap<String, MutableList<SemanticsNode>>()
+                rule.onAllNodes(CLICKABLE).fetchSemanticsNodes().forEach { n ->
+                    val g = n.config.getOrNull(SemanticsProperties.TestTag) ?: return@forEach
+                    byTag.getOrPut(g) { ArrayList() }.add(n)
+                }
+                byTag.forEach { (g, nodes) ->
+                    if (nodes.size < 2) return@forEach
+                    disambiguated += nodes.size
+                    val names = nodes.map { ownName(it) }.toSet()
+                    val roles = nodes.map { it.config.getOrNull(SemanticsProperties.Role)?.toString() ?: "" }.toSet()
+                    if (names.size > 1 || roles.size > 1) {
+                        tagCollisions.add(def.id + " tag=" + g + " ×" + nodes.size +
+                            " names=" + names.joinToString("/") + " roles=" + roles.joinToString("/"))
+                    }
+                    nodes.forEachIndexed { k, n -> tagOrdinal[n.id] = g + "#" + k }
+                }
+            }
 
             val texts = visibleTexts()
             if (texts.isEmpty()) textless.add(def.id)
@@ -480,14 +550,14 @@ class ButtonSweepRobolectricTest {
                 val before = fingerprint()
                 val navBefore = Nav.target
                 val node = rule.onAllNodes(CLICKABLE).fetchSemanticsNodes()[i]
-                val lbl = label(node)
+                val lbl = label(node) + (tagOrdinal[node.id]?.let { " ~" + it } ?: "")
                 if (unnamed(node)) { unnamedCount++; unnamedList.add(def.id + " #" + i) }
                 lastShotErr = ""
                 val beforeBmp = shot(def.id + "_" + i + "_before")
                 val verdict = try {
                     rule.onAllNodes(CLICKABLE)[i].performSemanticsAction(SemanticsActions.OnClick)
                     rule.waitForIdle()
-                    classify(lbl, before, fingerprint(), navBefore, Nav.target)
+                    classify(lbl, before, fingerprint(), navBefore, Nav.target, moving = moving, boundary = atBoundary(node))
                 } catch (e: Throwable) {
                     println("CLICK_FAIL " + def.id + " i=" + i + " " + e.javaClass.simpleName + ": " + e.message)
                     "CLICK_FAILED"
@@ -502,15 +572,21 @@ class ButtonSweepRobolectricTest {
                     CHANGED -> changed++
                     GUARDED -> guarded++
                     NO_RESPONSE -> { dead++; deadList.add(def.id + " #" + i + " «" + lbl + "»") }
+                    NO_OP_AT_BOUNDARY -> noopRows++
                     UNSTABLE -> unstableRows++
                 }
                 if (moving && verdict == CHANGED) unstableRows++
             }
             } catch (e: Throwable) {
                 // شاشة واحدة بترمي كانت بتقتل الرن كله (رن b51f992: ٢٩ دقيقة وبلا ملخّص).
+                // 2026-12-14 (طلب main): الستاك كان بيضيع — الـcatch كان بيحفظ الاسم والرسالة بس.
                 val why = e.javaClass.simpleName + (e.message?.let { ": " + it.take(80) } ?: "")
-                screenFailed.add(def.id + "(" + why + ")")
+                val stack = e.stackTrace.take(10).joinToString(" ← ") {
+                    it.className.substringAfterLast('.') + "." + it.methodName + "(" + it.fileName + ":" + it.lineNumber + ")"
+                }
+                screenFailed.add(def.id + "(" + why + " · " + stack + ")")
                 println("SCREEN_FAILED " + def.id + " " + why)
+                println("SCREEN_FAILED_STACK " + def.id + " " + stack)
             }
         }
         csvOut.close()
@@ -525,8 +601,15 @@ class ButtonSweepRobolectricTest {
         say("ZAD_ZERO_CLICK=" + zeroClick.size + " من " + screens.size)
         say("ZAD_UNNAMED=" + unnamedCount + " من " + clicks + " ضغطة" +
             (if (unnamedList.isEmpty()) "" else " | " + unnamedList.joinToString(" ")))
+        // TODO(BAD_ROWS): بعد ما bundle الـqtools ينزل، السطر ده بيتضاف هنا — العدّاد من مكان واحد
+        // (`QTools.tableRejected: List<String>`، معرّف كل صف مرفوض، مش Int):
+        //   say("ZAD_BAD_ROWS=" + QTools.tableRejected.size +
+        //       (if (QTools.tableRejected.isEmpty()) "" else " " + QTools.tableRejected.joinToString(" | ")))
+        if (disambiguated > 0) say("ZAD_TAG_DISAMBIGUATED=" + disambiguated)
+        if (tagCollisions.isNotEmpty()) say("ZAD_TAG_COLLISION=" + tagCollisions.joinToString(" | "))
         say("ZAD_BUTTONS_JVM shard=" + shardIdx + "/" + shards + " screens=" + screens.size + " clicks=" + clicks + " changed=" + changed +
-            " dead=" + dead + " guarded=" + guarded + " unstable=" + unstableRows + " textless=" + textless.size +
+            " dead=" + dead + " noop_boundary=" + noopRows + " guarded=" + guarded + " unstable=" + unstableRows +
+            " tag_collisions=" + tagCollisions.size + " disambiguated=" + disambiguated + " textless=" + textless.size +
             " gesture_only=" + gestureOnly.size + " screen_failed=" + screenFailed.size +
             " trimmed=" + trimmed + " cap=" + maxPerScreen + " truncated=" + truncated +
             " elapsedMs=" + (System.currentTimeMillis() - startedAt))
@@ -542,6 +625,7 @@ class ButtonSweepRobolectricTest {
         assertTrue("صور فاضية أو مش مكتوبة (MISSING مش PASS): " + (emptyShots + shotFail), emptyShots.isEmpty() && shotFail.isEmpty())
         assertTrue("شاشات بلا أي نص ظاهر: " + textless, textless.isEmpty())
         assertTrue("الهارنس ما ضغطش ولا زرار (screens=" + screens.size + ")", clicks > 0)
+        assertTrue("تصادم تاجات (نفس التاج بنص أو دور مختلف): " + tagCollisions, tagCollisions.isEmpty())
         assertTrue("أزرار ميتة (مفيش أي أثر للضغط): " + deadList, deadList.isEmpty())
     }
 }
