@@ -17,18 +17,18 @@ SHA="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo unknown)"
 ok_all() {
   python3 "$ROOT/tools/ui_audit.py" gate "$ROOT" 2>&1 | grep -q '"changed": 0' || return 1
   python3 "$ROOT/tools/gen_tree_manifest.py" --tree "$ROOT" --check 2>&1 | grep -qE '^(IN STEP|OK)' || return 1
-  python3 "$ROOT/tools/numbers.py" --root "$ROOT" --sha "$SHA" --check 2>&1 | grep -q 'CHECK OK' || return 1
+  python3 "$ROOT/tools/numbers_registry.py" --root "$ROOT" --sha "$SHA" --check 2>&1 | grep -q 'CHECK OK' || return 1
   return 0
 }
 
 for i in $(seq 1 "$MAX"); do
   python3 "$ROOT/tools/ui_audit.py" pin "$ROOT" --write >/dev/null 2>&1 || true
   python3 "$ROOT/tools/gen_tree_manifest.py" --tree "$ROOT" --out "$ROOT/tools/TREE_MANIFEST.txt" >/dev/null 2>&1 || true
-  python3 "$ROOT/tools/numbers.py" --root "$ROOT" --sha "$SHA" --write >/dev/null 2>&1 || true
+  python3 "$ROOT/tools/numbers_registry.py" --root "$ROOT" --sha "$SHA" --write >/dev/null 2>&1 || true
   if ok_all; then
     echo "REGEN OK بعد $i لفة (sha=$SHA)"
     exit 0
   fi
 done
-echo "REGEN FAIL — ما استقرّش بعد $MAX لفة. شوف: ui_audit.py gate · gen_tree_manifest.py --check · numbers.py --check"
+echo "REGEN FAIL — ما استقرّش بعد $MAX لفة. شوف: ui_audit.py gate · gen_tree_manifest.py --check · numbers_registry.py --check"
 exit 1

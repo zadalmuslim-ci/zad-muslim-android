@@ -8,7 +8,7 @@
 #     + dad5d589…  ./docs/NUMBERS.md
 #     - 0d006c6c…  ./docs/NUMBERS.md
 #     STALE: tools/TREE_MANIFEST.txt (3070 -> 3070 lines)
-# الأرقام كانت سليمة (numbers.py --check = OK) والبصمات سليمة (sync_pins --check = in step)؛
+# الأرقام كانت سليمة (numbers_registry.py --check = OK) والبصمات سليمة (sync_pins --check = in step)؛
 # اللي ناقص كان **تجديد المانيفست بعد كتابة NUMBERS.md**. توليد مركزي بيحصل بالإيد بيتنسى.
 #
 # الاستخدام:
@@ -48,10 +48,10 @@ fi
 if [ "$MODE" = "--write" ]; then
   echo "PREFLIGHT: [1/3] sync_pins.py (بصمات الأصول)"
   python3 tools/sync_pins.py >/tmp/preflight_pins.log 2>&1 || block "SYNC-PINS-WRITE" "sync_pins.py فشل — $(tail -3 /tmp/preflight_pins.log | tr '\n' ' ')"
-  # الترتيب مهم: numbers.py بيكتب docs/NUMBERS.md، والمانيفست بيهشّ الملف ده.
+  # الترتيب مهم: numbers_registry.py بيكتب docs/NUMBERS.md، والمانيفست بيهشّ الملف ده.
   # لو المانيفست اتولّد قبل الأرقام، المانيفست بيبقى قديم في نفس الثانية (وده بالظبط G58).
-  echo "PREFLIGHT: [2/3] numbers.py (docs/NUMBERS.md)"
-  python3 tools/numbers.py --root . --sha "$SHA" --write >/tmp/preflight_numbers.log 2>&1 || block "NUMBERS-WRITE" "numbers.py --write فشل — $(tail -3 /tmp/preflight_numbers.log | tr '\n' ' ')"
+  echo "PREFLIGHT: [2/3] numbers_registry.py (docs/NUMBERS.md)"
+  python3 tools/numbers_registry.py --root . --sha "$SHA" --write >/tmp/preflight_numbers.log 2>&1 || block "NUMBERS-WRITE" "numbers_registry.py --write فشل — $(tail -3 /tmp/preflight_numbers.log | tr '\n' ' ')"
   echo "PREFLIGHT: [3/3] gen_tree_manifest.py (TREE_MANIFEST) — آخر خطوة دايمًا"
   python3 tools/gen_tree_manifest.py >/tmp/preflight_manifest.log 2>&1 || block "MANIFEST-WRITE" "gen_tree_manifest.py فشل"
 fi
@@ -72,7 +72,7 @@ python3 tools/sync_pins.py --check >/tmp/preflight_pins_check.log 2>&1 || block 
 echo "PREFLIGHT: [verify] المانيفست (G58)"
 python3 tools/gen_tree_manifest.py --check >/tmp/preflight_manifest_check.log 2>&1 || block "G58-MANIFEST" "TREE_MANIFEST مش مطابق للشجرة — $(grep -m2 '^  [+-] ' /tmp/preflight_manifest_check.log | tr '\n' ' ')"
 echo "PREFLIGHT: [verify] الأرقام (NUMBERS)"
-python3 tools/numbers.py --root . --sha "$SHA" --check >/tmp/preflight_numbers_check.log 2>&1 || block "NUMBERS" "docs/NUMBERS.md مش مطابق للحساب — $(tail -2 /tmp/preflight_numbers_check.log | tr '\n' ' ')"
+python3 tools/numbers_registry.py --root . --sha "$SHA" --check >/tmp/preflight_numbers_check.log 2>&1 || block "NUMBERS" "docs/NUMBERS.md مش مطابق للحساب — $(tail -2 /tmp/preflight_numbers_check.log | tr '\n' ' ')"
 # ختم خط أنابيب المحتوى: مقاس على 29875bae = FAIL حقيقي (الستة سكربتات اتغيّروا بعد الختم،
 # وبصمة المحتوى نفسها مختلفة: 0a48c4bb… على القرص مقابل a5bf7017… في الختم). يعني المحتوى
 # اتغيّر بعد آخر تشغيل للخط. ده عيب سلامة محتوى، مش سبب فشل بناء — والبوابة مش مربوطة بأي
@@ -98,8 +98,8 @@ if python3 tools/gen_tree_manifest.py --check --out /tmp/preflight_canary_manife
 fi
 rm -f /tmp/preflight_canary_manifest.txt
 
-# الأرقام: numbers.py --canary بيزرع رقماً غلطاً ويتأكد إن --check بيمسكه.
-if ! python3 tools/numbers.py --root . --sha "$SHA" --canary >/tmp/preflight_numbers_canary.log 2>&1; then
+# الأرقام: numbers_registry.py --canary بيزرع رقماً غلطاً ويتأكد إن --check بيمسكه.
+if ! python3 tools/numbers_registry.py --root . --sha "$SHA" --canary >/tmp/preflight_numbers_canary.log 2>&1; then
   block "CANARY-NUMBERS" "كاناري الأرقام فشل — $(tail -2 /tmp/preflight_numbers_canary.log | tr '\n' ' ')"
 fi
 

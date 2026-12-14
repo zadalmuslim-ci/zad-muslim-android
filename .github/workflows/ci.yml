@@ -157,7 +157,7 @@ jobs:
       # 2026-12-12: الأرقام اللي بتتقال لازم تكون متولّدة من نفس الشجرة. الفحص بيعيد الحساب ويقارن
       # حرف بحرف — أي رقم اتعدّل بالإيد أو اتقاس على شجرة قديمة بيوقّف الـjob.
       - name: Numbers are generated from this tree (docs/NUMBERS.md)
-        run: python3 tools/numbers.py --root . --sha "${{ github.sha }}" --check
+        run: python3 tools/numbers_registry.py --root . --sha "${{ github.sha }}" --check
 
       # 2026-12-12: خط أنابيب المحتوى (إملاء · فصل عناوين · عناوين من المتن) لازم يكون اتشغّل.
       # الختم tools/CONTENT_PIPELINE.stamp بيثبت إن المحتوى مولّد من السكربتات، مش معدّل بالإيد،
@@ -376,9 +376,9 @@ jobs:
           rc=0
           python3 tools/sync_pins.py --check || rc=1
           python3 tools/gen_tree_manifest.py --check || rc=1
-          python3 tools/numbers.py --root . --sha "${{ github.sha }}" --check || rc=1
+          python3 tools/numbers_registry.py --root . --sha "${{ github.sha }}" --check || rc=1
           if [ "$rc" -ne 0 ]; then
-            echo "::error::المانيست/البصمات مش متولّدة على الشجرة دي — شغّل التوليد المركزي (tools/sync_pins.py --write · tools/gen_tree_manifest.py · tools/numbers.py --write) وادفع الناتج مع الشجرة. مفيش وكيل يولّد لنفسه."
+            echo "::error::المانيست/البصمات مش متولّدة على الشجرة دي — شغّل التوليد المركزي (tools/sync_pins.py --write · tools/gen_tree_manifest.py · tools/numbers_registry.py --write) وادفع الناتج مع الشجرة. مفيش وكيل يولّد لنفسه."
             exit 1
           fi
           echo "PINS=IN STEP · TREE_MANIFEST=IN STEP · NUMBERS=IN STEP"
