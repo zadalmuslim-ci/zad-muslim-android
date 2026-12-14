@@ -263,7 +263,10 @@ jobs:
             -x :app:testDebugUnitTest $EXTRA \
             -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace 2>&1 | tee build.log
           rc=${PIPESTATUS[0]}
-          APK="$(ls app/build/outputs/apk/debug/*.apk 2>/dev/null | head -1)"
+          # 2026-12-14 (قرار main): مفيش اختيار صامت من بين ملفات. عدّ الأول، وأكتر من واحد = فشل بالاسم.
+          mapfile -t _cand < <(ls app/build/outputs/apk/debug/*.apk 2>/dev/null)
+          [ "${#_cand[@]}" -eq 1 ] || { echo "::error::expected exactly 1 APK, found ${#_cand[@]}: ${_cand[*]:-none}"; exit 1; }
+          APK="${_cand[0]}"
           if [ -n "$APK" ]; then
             echo "DEBUG_APK=$APK BYTES=$(stat -c%s "$APK")" | tee -a build.log
             python3 tools/apk_assets_report.py "$APK" | tee -a build.log
@@ -319,7 +322,10 @@ jobs:
         if: always()
         run: |
           set -o pipefail
-          APK="$(ls app/build/outputs/apk/debug/*.apk 2>/dev/null | head -1)"
+          # 2026-12-14 (قرار main): مفيش اختيار صامت من بين ملفات. عدّ الأول، وأكتر من واحد = فشل بالاسم.
+          mapfile -t _cand < <(ls app/build/outputs/apk/debug/*.apk 2>/dev/null)
+          [ "${#_cand[@]}" -eq 1 ] || { echo "::error::expected exactly 1 APK, found ${#_cand[@]}: ${_cand[*]:-none}"; exit 1; }
+          APK="${_cand[0]}"
           if [ -z "$APK" ]; then
             echo "NO_APK — مفيش APK يتقاس (البناء فوق فشل، والـjob أحمر بالفعل)"
             exit 0
@@ -346,7 +352,10 @@ jobs:
       - name: Gate APK-IS-THE-RIGHT-ONE (الحجم · التوقيع · موارد raw من جدول الموارد)
         run: |
           set -euo pipefail
-          APK="$(ls app/build/outputs/apk/debug/*.apk | head -1)"
+          # 2026-12-14 (قرار main): مفيش اختيار صامت من بين ملفات. عدّ الأول، وأكتر من واحد = فشل بالاسم.
+          mapfile -t _cand < <(ls app/build/outputs/apk/debug/*.apk 2>/dev/null)
+          [ "${#_cand[@]}" -eq 1 ] || { echo "::error::expected exactly 1 APK, found ${#_cand[@]}: ${_cand[*]:-none}"; exit 1; }
+          APK="${_cand[0]}"
           SZ="$(stat -c%s "$APK")"
           echo "APK_BYTES=$SZ"
           # أرضية المحتوى (مش سقف حجم — السقف في tools/APK_CEILING_MB.txt).
@@ -368,7 +377,10 @@ jobs:
       - name: Gate KEYS-BIN-MATCHES-THE-DEX (من جوه الـAPK)
         run: |
           set -euo pipefail
-          APK="$(ls app/build/outputs/apk/debug/*.apk | head -1)"
+          # 2026-12-14 (قرار main): مفيش اختيار صامت من بين ملفات. عدّ الأول، وأكتر من واحد = فشل بالاسم.
+          mapfile -t _cand < <(ls app/build/outputs/apk/debug/*.apk 2>/dev/null)
+          [ "${#_cand[@]}" -eq 1 ] || { echo "::error::expected exactly 1 APK, found ${#_cand[@]}: ${_cand[*]:-none}"; exit 1; }
+          APK="${_cand[0]}"
           H=$(unzip -p "$APK" assets/keys.bin | sha256sum | cut -d' ' -f1)
           P=$(grep -o '"keys\.bin" to Pair("[0-9a-f]*"' app/src/main/java/com/zadmuslim/app2/Integrity.kt | grep -o '[0-9a-f]\{64\}')
           echo "APK_KEYS_BIN=$H"

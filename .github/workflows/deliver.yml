@@ -149,7 +149,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p OUT
-          APK=$(ls -S app/build/outputs/apk/ship/*.apk 2>/dev/null | head -1)
+          # 2026-12-14 (قرار main): مفيش اختيار صامت من بين ملفات. عدّ الأول، وأكتر من واحد = فشل بالاسم.
+          mapfile -t _cand < <(ls app/build/outputs/apk/ship/*.apk 2>/dev/null)
+          [ "${#_cand[@]}" -eq 1 ] || { echo "::error::expected exactly 1 APK, found ${#_cand[@]}: ${_cand[*]:-none}"; exit 1; }
+          APK="${_cand[0]}"
           [ -n "$APK" ] || { echo "no ship APK"; exit 1; }
           cp "$APK" OUT/zad-ship.apk
           BT="${ANDROID_HOME}/build-tools/35.0.0"
