@@ -22,6 +22,29 @@ class LogRedactTest {
         assertEquals("sig=<token>", LogRedact.clean("sig=$token"))
     }
 
+    /** F7 (2026-12-14): عائلة base64url — `-` و`_` في الأبجدية، وكانت بتفلت زي اللي بـ`_` من قدام. */
+    @Test fun aBase64UrlTokenIsReplaced() {
+        assertEquals("sig=<token>", LogRedact.clean("sig=AbCdEfGhIj-KlMnOpQr_StUvWxYz0123456789abcdefgh"))
+    }
+
+    /** F7: JWT بالنقط — كان الرأس والتوقيع بيتقروا كتوكينين منفصلين، والرأس ٣٦ حرف فبيفلت. */
+    @Test fun aJwtIsReplacedAsOneToken() {
+        val jwt = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0" +
+            ".dBjftJeZ4CVPmB92K27uhbUJU1p1r_wW1gFWFOEjXk"
+        assertEquals("auth=<jwt>", LogRedact.clean("auth=$jwt"))
+    }
+
+    /** F7: UUID بشرطات — ٣٦ حرف إجمالي، فكان بيفلت من عتبة الـ٤٠ كلها. */
+    @Test fun aUuidIsReplaced() {
+        assertEquals("id=<uuid>", LogRedact.clean("id=550e8400-e29b-41d4-a716-446655440000"))
+    }
+
+    /** F7 كاناري: نص عادي فيه نقط كتير مش توكن — لازم يفضل زي ما هو. */
+    @Test fun aDottedSentenceIsNotAJwt() {
+        val line = "failed in com.zadmuslim.app2 at 12.5.3"
+        assertEquals(line, LogRedact.clean(line))
+    }
+
     @Test fun aContentHashStaysForDiagnosis() {
         // بصمة سداسية صغيرة: مش سر، وتستات قائمة بتتأكد إنها مكتوبة فى السجل.
         val sha = "ab".repeat(32)
