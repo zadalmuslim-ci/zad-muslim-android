@@ -15,6 +15,7 @@
 البوابات اللي فحصتها، لأنها بتخضع لقاعدتها.
 """
 import argparse
+import re
 import glob
 import os
 import shutil
@@ -44,32 +45,52 @@ def run_gate(path, tree, timeout=90):
         return str(e), -1
 
 
+SCANNED_NUM = re.compile(r'SCANNED=(\d+)')
+EMPTY_OK_RE = re.compile(r'EMPTY_OK=([^\s·،]+)')
+
+
 def enforce(tree, only=None, quiet=False):
     gates = gate_files(tree, only)
-    silent, ok, timed_out = [], [], []
+    silent, ok, zero_declared, zero_silent, timed_out = [], [], [], [], []
     for g in gates:
         out, rc = run_gate(g, tree)
         name = os.path.basename(g)
         if rc == -9:
             timed_out.append(name)
             continue
-        if 'SCANNED=' in out:
-            ok.append(name)
-        else:
+        m = SCANNED_NUM.search(out)
+        if m is None:
+            # مفيش `SCANNED=<رقم>` — التوكن وحده مش كفاية: `SCANNED=` بلا رقم = مش مقيس.
             silent.append(name)
+            continue
+        n = int(m.group(1))
+        if n > 0:
+            ok.append(name)
+            continue
+        # SCANNED=0: مسموح **بإعلان**، مش بالصمت.
+        e = EMPTY_OK_RE.search(out)
+        reason = (e.group(1) if e else '').strip()
+        if reason and reason not in ('-', '—', '0', 'None', 'null'):
+            zero_declared.append(name)
+        else:
+            zero_silent.append(name)
     print('SCANNED=%d' % len(gates))
-    print('SCANNED_ENFORCE gates=%d with_SCANNED=%d without=%d timeout=%d'
-          % (len(gates), len(ok), len(silent), len(timed_out)))
+    print('SCANNED_ENFORCE gates=%d with_SCANNED=%d zero_declared=%d zero_silent=%d without=%d timeout=%d'
+          % (len(gates), len(ok), len(zero_declared), len(zero_silent), len(silent), len(timed_out)))
     for n in silent:
         print('::error::بوابة بتحكم بلا SCANNED=: %s' % n)
+    for n in zero_silent:
+        print('::error::بوابة عدّادها صفر بلا EMPTY_OK=<سبب>: %s — صفر مدخل مش نجاح' % n)
     if not quiet:
         for n in ok:
             print('  OK      %s' % n)
+        for n in zero_declared:
+            print('  EMPTY_OK %s' % n)
         for n in timed_out:
             print('  TIMEOUT %s' % n)
-    verdict = 'PASS' if not silent else 'FAIL'
+    verdict = 'PASS' if not (silent or zero_silent) else 'FAIL'
     print('SCANNED_ENFORCE %s' % verdict)
-    return 0 if not silent else 1
+    return 0 if verdict == 'PASS' else 1
 
 
 def selftest():
@@ -78,25 +99,42 @@ def selftest():
         t = os.path.join(tmp, 'tree')
         g = os.path.join(t, 'tools/gate')
         os.makedirs(g)
-        # بوابة كويسة: بتطبع SCANNED=
-        open(os.path.join(g, 'gate_good.py'), 'w', encoding='utf-8').write(
-            'import sys\nprint("SCANNED=3")\nprint("GOOD PASS")\nsys.exit(0)\n')
-        # بوابة بتطبع حكم بلا SCANNED
-        open(os.path.join(g, 'gate_silent.py'), 'w', encoding='utf-8').write(
-            'import sys\nprint("SILENT PASS")\nsys.exit(0)\n')
-        rc = enforce(t, only={'gate_good.py'}, quiet=True)
-        case1 = rc == 0
-        rc = enforce(t, only={'gate_silent.py'}, quiet=True)
-        case2 = rc == 1
-        rc = enforce(t, only={'gate_good.py', 'gate_silent.py'}, quiet=True)
-        case3 = rc == 1
-        cases = [('gate_with_scanned_passes', case1), ('gate_without_scanned_fails', case2),
-                 ('mixed_set_fails', case3)]
-        bad = [n for n, okk in cases if not okk]
-        print('SELFTEST %d/%d' % (len(cases) - len(bad), len(cases)))
-        for n, okk in cases:
-            print('  %-30s %s' % (n, 'OK' if okk else 'FAIL'))
-        return 0 if not bad else 1
+
+        def mk(name, body):
+            open(os.path.join(g, name), 'w', encoding='utf-8').write(body)
+
+        # عدّاد موجب ⇒ PASS
+        mk('gate_good.py', 'import sys\nprint("SCANNED=3")\nprint("GOOD PASS")\nsys.exit(0)\n')
+        # بلا SCANNED خالص ⇒ FAIL
+        mk('gate_silent.py', 'import sys\nprint("SILENT PASS")\nsys.exit(0)\n')
+        # SCANNED= بلا رقم ⇒ FAIL (التوكن وحده مش قياس)
+        mk('gate_nodigit.py', 'import sys\nprint("SCANNED=")\nprint("NODIGIT PASS")\nsys.exit(0)\n')
+        # SCANNED=0 بلا إعلان ⇒ FAIL
+        mk('gate_zero.py', 'import sys\nprint("SCANNED=0")\nprint("ZERO PASS")\nsys.exit(0)\n')
+        # SCANNED=0 مع EMPTY_OK=<سبب> ⇒ PASS
+        mk('gate_zero_ok.py',
+           'import sys\nprint("SCANNED=0")\nprint("EMPTY_OK=الشجرة بلا ملفات مصادر في هذا الفحص")\n'
+           'print("ZERO_DECLARED PASS")\nsys.exit(0)\n')
+        # SCANNED=0 مع EMPTY_OK= فاضي ⇒ FAIL (الإعلان لازم يقول سبب)
+        mk('gate_zero_emptyok.py',
+           'import sys\nprint("SCANNED=0")\nprint("EMPTY_OK=")\nprint("ZERO_EMPTY PASS")\nsys.exit(0)\n')
+        cases = [
+            ('gate_with_scanned_passes', {'gate_good.py'}, 0),
+            ('gate_without_scanned_fails', {'gate_silent.py'}, 1),
+            ('scanned_token_without_digit_fails', {'gate_nodigit.py'}, 1),
+            ('scanned_zero_without_empty_ok_fails', {'gate_zero.py'}, 1),
+            ('scanned_zero_with_empty_ok_passes', {'gate_zero_ok.py'}, 0),
+            ('scanned_zero_with_empty_reason_fails', {'gate_zero_emptyok.py'}, 1),
+            ('mixed_set_fails', {'gate_good.py', 'gate_zero.py'}, 1),
+        ]
+        good = 0
+        for name, only, want in cases:
+            rc = enforce(t, only=only, quiet=True)
+            hit = rc == want
+            good += 1 if hit else 0
+            print('  %-40s rc=%d (متوقع %d) %s' % (name, rc, want, 'OK' if hit else 'FAIL'))
+        print('SELFTEST %d/%d' % (good, len(cases)))
+        return 0 if good == len(cases) else 1
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
