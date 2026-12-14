@@ -173,8 +173,7 @@ jobs:
           # مولَّد مش ملتزم، والجوب ده مش بيولّده. جوب اسمه «fast» ومش قادر يشحن مايقولش إنه بيشحن.
           # الشيب بيتقاس في `apk-only.yml` (بيولّد الفهرس) وفي `deliver.yml` (بقى يولّده).
           if false; then
-            TASK=":app:assembleShip"; EXTRA="-Pzad.ciCertSha= -Pzad.keystore=$ZAD_KS1 -Pzad.keystore2=$ZAD_KS2"
-            echo "MODE=ship"
+            echo "MODE=ship — محجوز: محتاج توليد oi_search.idx.gz الأول"
           else
             # 2026-12-13 (مقاس على رن 49085133725): `assembleCiTest` بيبني نسخة فيها الكوربس كامل،
             # وحارس الحجم بيقارنها بأساس نسخة `ship` ⇒ `verifyApkSize` بيرمي «كبرت أكتر من 5% فوق

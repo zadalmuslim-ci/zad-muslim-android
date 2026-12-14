@@ -398,3 +398,19 @@ PASS)، والسيلفتست بيعتبر `BROKEN` على شجرة نضيفة ف
 
 **وليه دي قاعدة مش ملاحظة:** الاستثناء اللي بيعيش بعد ما سببه يختفي بيبقى **فتحة دايمة** في البوابة —
 بعد شهر محدش هيفتكر ليه الكتاب مستثنى، وحد هيستثني كتاب تاني بنفس الحجة.
+
+## قبل أي بناء `ship` أو `release` (2026-12-14)
+
+`oi_search.idx.gz` **مولَّد ومش ملتزم** (٥٠٬٧٨١٬٣٨٦ بايت). بناء `ship` بيتحقق من ١٢٩٣ pin في
+`Integrity.kt`، وواحد منهم للملف ده — **فبدونه البناء بيقع بـ`1 of 1293 Integrity pins do not match`
+قبل ما R8 يشتغل أصلًا.** الخطوة:
+
+```bash
+python3 tools/zsi_keys_pins.py --generate
+python3 tools/search_index_build.py --tree . --keys app/src/main/assets/zsi_keys.tsv --work build/search_index
+cp build/search_index/oi_search.idx.gz app/src/main/assets/oi_search.idx.gz
+```
+
+**والفهرس الناتج مطابق للـpin بالبايت:** `IDX_BYTES=50781386` · `sha=a83bba4688a0f4d0…`
+(مقيس على رن `apk-only` ٤٩٢٢٤٧٨٠٤١٢ عند `051783b2`). **يعني الـpin حديث — اللي كان ناقص هو التوليد.**
+البوابة `tools/gate_ci_ship_index.py` بتفشل أي وركفلو بيبني `ship`/`release` بلا الخطوة دي.
