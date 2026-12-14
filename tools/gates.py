@@ -11569,9 +11569,27 @@ def _g700(root):
                                 % (_f.group(1) if _f else "?", printed))
     finally:
         shutil.rmtree(_tmp, ignore_errors=True)
-    detail = ("defined=%d · مسجّلة=%d · مطبوع=%d · كاناري=%s"
+    # (٤) 2026-12-14 (أمر المالك): كل بوابة FAIL في السجل لازم يكون لها سبب مكتوب.
+    # اللي يخرج من الحمرا بلا سبب = الرن يفشل. السجل هو tools/GATE_REGISTRY.md.
+    _reg = os.path.join(root, "tools", "GATE_REGISTRY.md")
+    _noReason = []
+    if os.path.isfile(_reg):
+        for _l in rd(_reg).splitlines():
+            if not _l.startswith("| G"):
+                continue
+            _c = [x.strip() for x in _l.strip().strip("|").split("|")]
+            if len(_c) < 6 or _c[1] != "FAIL":
+                continue
+            if _c[4] in ("", "—", "-"):
+                _noReason.append(_c[0])
+    else:
+        problems.append("مفيش tools/GATE_REGISTRY.md — مفيش سجل أسباب")
+    if _noReason:
+        problems.append("FAIL بلا سبب مكتوب في السجل: " + ",".join(_noReason[:6]))
+    _regstat = ("مفيش" if not os.path.isfile(_reg) else ("سبب مكتوب لكل FAIL" if not _noReason else "ناقص"))
+    detail = ("defined=%d · مسجّلة=%d · مطبوع=%d · كاناري=%s · سجل=%s"
               % (len(defined), len(registered), printed,
-                 "ممسوك" if not problems else "فوت"))
+                 "ممسوك" if not problems else "فوت", _regstat))
     if problems:
         return False, detail + " · " + "; ".join(problems[:3])
     return True, detail
@@ -11581,6 +11599,47 @@ GATES.append(("G700", "المشغّل بيقول الحقيقة: معرّف=مس
 # كاناري G700: نسخة من المشغّل فيها `def G9999(` مش مسجّلة — نفس عطل G413 بالظبط.
 CANARY["G700"] = ("__files__", [("tools/gates.py",
     "def G9999(root):\n    return True, 'x'\n")])
+
+# ===== G702: صيغة الـworkflows — actionlint + عدّاد مفاتيح YAML مكررة =====
+# 2026-12-14: `judge.yml` قعد ٧٤ رن بصفر جوب بسبب `with:` في المكان الغلط، و`fast-lane.yml`
+# كان فيه `env:` مرتين — GitHub بيرفض الملف كله بصمت. المنطق كله في tools/gate_workflows.py،
+# والبوابة دي بتستدعيه زي ما هو وبتترجم مخرجاته لحكم (ok, detail). N/A بالاسم لو actionlint
+# مش موجود — مش PASS.
+def _g702(root):
+    import importlib.util as _iu
+    import io as _io
+    import contextlib as _ctx
+    _p = os.path.join(root, "tools", "gate_workflows.py")
+    if not os.path.isfile(_p):
+        _p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gate_workflows.py")
+    _spec = _iu.spec_from_file_location("gate_workflows", _p)
+    _m = _iu.module_from_spec(_spec)
+    _spec.loader.exec_module(_m)
+    _old = sys.argv
+    _buf = _io.StringIO()
+    sys.argv = ["gate_workflows.py", root]
+    try:
+        with _ctx.redirect_stdout(_buf):
+            _rc = _m.main()
+    finally:
+        sys.argv = _old
+    _txt = _buf.getvalue().strip()
+    _last = _txt.splitlines()[-1] if _txt else ""
+    if "G702: N/A" in _last:
+        _tail = _last.split("N/A", 1)[1].strip(" —·")[:280]
+        # الموديول بيرجّع 1 في مسار N/A لما يلاقي مفتاح مكرر — الفحص البديل مسك عيب، مش N/A
+        if _rc != 0:
+            return False, _tail
+        return None, _tail
+    if "G702: FAIL" in _last:
+        return False, _last.split("FAIL", 1)[1].strip(" —")[:280]
+    return (_rc == 0), _last.split("PASS", 1)[-1].strip(" —·")[:280]
+
+
+GATES.append(("G702", "صيغة الـworkflows: صفر مفتاح YAML مكرر + actionlint نضيف (GitHub بيرفض الملف كله بصمت)", _g702))
+# كاناري G702: نفس عطل fast-lane.yml — `env:` مرتين على نفس المستوى.
+CANARY["G702"] = ("__files__", [(".github/workflows/zz_canary.yml",
+    "name: canary\non: push\nenv:\n  A: 1\nenv:\n  B: 2\njobs:\n  x:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo hi\n")])
 
 
 if __name__ == "__main__":
